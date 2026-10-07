@@ -17,9 +17,10 @@ AUTHOR_RESULT="$("$NODE_BIN" "$PODCAST_DIR/tools/run-podcast-author-job.mjs")"
 AUTHOR_RC=$?
 printf '%s\n' "$AUTHOR_RESULT"
 if [ "$AUTHOR_RC" -ne 0 ]; then exit "$AUTHOR_RC"; fi
-AUTHOR_STATUS="$(printf '%s' "$AUTHOR_RESULT" | "$NODE_BIN" -e 'const r=JSON.parse(require("node:fs").readFileSync(0,"utf8")); if (typeof r.status !== "string") process.exit(2); process.stdout.write(r.status)')"
+AUTHOR_STATUS="$(printf '%s' "$AUTHOR_RESULT" | "$NODE_BIN" -e 'const r=JSON.parse(require("node:fs").readFileSync(0,"utf8")); if (typeof r.status !== "string") process.exit(2); process.stdout.write(r.status === "WINDOW_ATTEMPT_USED" && ["SELF_REVIEWED_DRAFT", "NOOP_SELF_REVIEWED_DRAFT"].includes(r.previous_status) ? "NOOP_SELF_REVIEWED_DRAFT" : r.status)')"
 if [ "$?" -ne 0 ]; then echo "AUTHOR_HANDOFF_INVALID_RECEIPT" >&2; exit 2; fi
 
+# A completed author window still retries delivery for its self-reviewed draft.
 # Once the author has released its writer guard, start the recording-delivery
 # lane immediately. The ten-minute production tick remains the retry path;
 # delivery takes that same production lock, so this cannot double-run a model.

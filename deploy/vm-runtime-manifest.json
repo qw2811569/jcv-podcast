@@ -887,7 +887,7 @@
     },
     {
       "path": "podcast/tools/podcast-friday-author-trigger.sh",
-      "sha256": "3120422599c0e85934a856ba6e3829d5addd905c46cd72fc0676fbf4bbc06559"
+      "sha256": "3fb8956b4526e8cc88baeb55136c83b9f1f472583d7277d195d9a0e3be96e0d3"
     },
     {
       "path": "podcast/tools/podcast-mainline-preflight-trigger.sh",
