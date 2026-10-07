@@ -66,10 +66,12 @@ function makePodcastRoot(t, prefix) {
   t.after(() => fs.rmSync(workspace, { recursive: true, force: true }))
   const root = path.join(workspace, 'docs/self-media/podcast')
   fs.mkdirSync(root, { recursive: true })
+  writeJson(path.join(path.dirname(root), '.podcast-local.json'), { workspaceRoot: workspace })
   return root
 }
 
 function writeTrackingSnapshot(root) {
+  writeJson(path.join(path.dirname(root), '.podcast-local.json'), { workspaceRoot: path.resolve(root, '../../..') })
   writeText(path.resolve(root, '../../podcast/tracking-universe.md'), `---
 universe_version: 2026-07-27.002
 last_updated: 2026-09-02T15:00:00+08:00
@@ -2809,11 +2811,11 @@ test('portable consumer：Mac producer 綁 canonical 後，VM 掛載形狀用真
   // producer 入口在同一形狀仍紅：canonical 缺就是缺，不因 consumer 可過而放寬；失敗也不動既有檔
   const producerCheck = syncCli(vm, '--check')
   assert.equal(producerCheck.status, 1)
-  assert.match(producerCheck.stderr, /TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔/u)
+  assert.match(producerCheck.stderr, /PODCAST_WORKSPACE_ROOT_UNSET/u)
   assert.equal(syncCli(vm, '--write').status, 1)
   const producerBrief = run(vm)
   assert.equal(producerBrief.status, 1)
-  assert.match(producerBrief.stderr, /COWORK_BRIEF_BLOCKED TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔/u)
+  assert.match(producerBrief.stderr, /COWORK_BRIEF_BLOCKED TRACKING_UNIVERSE_SNAPSHOT_BLOCKED PODCAST_WORKSPACE_ROOT_UNSET/u)
   assert.deepEqual(fileState(snapshotFile), snapshotBefore)
   assert.deepEqual(fileState(researchBriefFile), researchBriefBefore)
 })

@@ -6,6 +6,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
+import { resolveTrackingUniverseSource, WORKSPACE_TRACKING_SOURCE_PATH } from './sync-tracking-universe.mjs'
 import { freezeRaw } from './lib/market-fetch.mjs'
 import {
   assertLateStartWindow,
@@ -231,7 +232,7 @@ export function priorContextReceipts({ podcastDir, contract }) {
 }
 
 function trackingUniversePath(podcastDir) {
-  return path.resolve(podcastDir, '..', '..', 'podcast', 'tracking-universe.md')
+  return resolveTrackingUniverseSource(podcastDir)
 }
 
 function stageDirectory(episodeDir, phase) {
@@ -447,7 +448,7 @@ async function collectPreclose({ podcastDir, contract, week, baseline }) {
     conferenceReceipts: rewriteReceiptPaths(stageMopsReceipts, stage, finalSources, podcastDir),
     trackingStocks: parseTrackingUniverse(trackingRaw),
     trackingReceipt: stagedReceipt(podcastDir, trackingSnapshot, finalTracking, {
-      canonical_source: path.relative(podcastDir, trackingPath).split(path.sep).join('/'),
+      canonical_source: WORKSPACE_TRACKING_SOURCE_PATH,
     }),
     priorContext: priorContextReceipts({ podcastDir, contract }),
   })
@@ -641,7 +642,7 @@ async function collectLateStart({ podcastDir, contract, week, baseline }) {
     conferenceReceipts: rewriteReceiptPaths(mops.receipts, stage, finalSources, podcastDir),
     trackingStocks: parseTrackingUniverse(trackingRaw),
     trackingReceipt: stagedReceipt(podcastDir, trackingSnapshot, finalTracking, {
-      canonical_source: path.relative(podcastDir, trackingPath).split(path.sep).join('/'),
+      canonical_source: WORKSPACE_TRACKING_SOURCE_PATH,
     }),
     priorContext: priorContextReceipts({ podcastDir, contract }),
   })

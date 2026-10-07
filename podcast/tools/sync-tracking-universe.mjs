@@ -5,10 +5,12 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
 import { fileURLToPath } from 'node:url'
+import { resolveWorkspaceRoot } from './lib/workspace-roots.mjs'
 
 export const TRACKING_SNAPSHOT_SCHEMA_VERSION = 'cowork-tracking-universe-snapshot/v1'
 export const TRACKING_SNAPSHOT_PATH = 'data/cowork/tracking-universe.snapshot.json'
 export const TRACKING_SOURCE_PATH = '../../podcast/tracking-universe.md'
+export const WORKSPACE_TRACKING_SOURCE_PATH = 'workspace:docs/podcast/tracking-universe.md'
 // snapshot 的欄位集合是封閉的：consumer 端只拿得到這份檔，沒有 canonical 可以對，
 // 所以形狀本身就是契約——多一個、少一個 key 都不是 producer 產的。
 const SNAPSHOT_KEYS = Object.freeze(['schema_version', 'source', 'universe_version', 'last_updated', 'content_hash', 'markdown'])
@@ -55,9 +57,17 @@ function sameKeys(value, keys) {
   return isDeepStrictEqual([...Object.keys(value)].sort(), [...keys].sort())
 }
 
+export function resolveTrackingUniverseSource(podcastDir = DEFAULT_PODCAST_DIR) {
+  try {
+    return path.join(resolveWorkspaceRoot(podcastDir), 'docs/podcast/tracking-universe.md')
+  } catch (error) {
+    fail(error.message)
+  }
+}
+
 export function buildTrackingUniverseSnapshot(podcastDir = DEFAULT_PODCAST_DIR) {
   const root = path.resolve(podcastDir)
-  const sourceFile = path.resolve(root, TRACKING_SOURCE_PATH)
+  const sourceFile = resolveTrackingUniverseSource(root)
   regularFile(sourceFile, 'tracking universe canonical source')
   const source = fs.readFileSync(sourceFile)
   if (!source.length) fail('tracking universe canonical source 不得為空')
@@ -66,7 +76,7 @@ export function buildTrackingUniverseSnapshot(podcastDir = DEFAULT_PODCAST_DIR) 
   return {
     schema_version: TRACKING_SNAPSHOT_SCHEMA_VERSION,
     source: {
-      path: TRACKING_SOURCE_PATH,
+      path: WORKSPACE_TRACKING_SOURCE_PATH,
       sha256: crypto.createHash('sha256').update(source).digest('hex'),
       bytes: source.length,
     },
@@ -90,7 +100,10 @@ export function readCurrentTrackingUniverseSnapshot(podcastDir = DEFAULT_PODCAST
   } catch (error) {
     fail(`tracking universe snapshot JSON 解析失敗：${error.message}`)
   }
-  if (!isDeepStrictEqual(actual, expected)) {
+  const comparable = actual?.source?.path === TRACKING_SOURCE_PATH
+    ? { ...actual, source: { ...actual.source, path: WORKSPACE_TRACKING_SOURCE_PATH } }
+    : actual
+  if (!isDeepStrictEqual(comparable, expected)) {
     fail(`tracking universe snapshot 已漂移；先執行 node tools/sync-tracking-universe.mjs --write`)
   }
   return actual
@@ -130,8 +143,10 @@ export function readBoundTrackingUniverseSnapshot(podcastDir = DEFAULT_PODCAST_D
   if (!actual.source || typeof actual.source !== 'object' || Array.isArray(actual.source) || !sameKeys(actual.source, SNAPSHOT_SOURCE_KEYS)) {
     fail('tracking universe snapshot source 欄位集合不符')
   }
-  if (actual.source.path !== TRACKING_SOURCE_PATH) {
-    fail(`tracking universe snapshot source.path 不是 canonical 相對路徑：${String(actual.source.path)}`)
+  // 舊凍結 snapshot 保留原布局的 provenance；新 producer 使用明示的 workspace authority。
+  // consumer 只驗這兩種 locator 與已綁 bytes，不查掛載外的 canonical。
+  if (![TRACKING_SOURCE_PATH, WORKSPACE_TRACKING_SOURCE_PATH].includes(actual.source.path)) {
+    fail(`tracking universe snapshot source.path 不是已知 canonical locator：${String(actual.source.path)}`)
   }
   if (typeof actual.markdown !== 'string' || !actual.markdown.length) fail('tracking universe snapshot markdown 不得為空')
   const markdownBytes = Buffer.from(actual.markdown, 'utf8')
@@ -195,6 +210,12 @@ function main() {
     const target = trackingSnapshotFile(options.podcastDir)
     if (options.mode === 'write') {
       const snapshot = buildTrackingUniverseSnapshot(options.podcastDir)
+      // 不因 locator 格式遷移改寫已綁的合法 snapshot；其他 bytes 仍須與 canonical 全等。
+      try {
+        const current = readCurrentTrackingUniverseSnapshot(options.podcastDir)
+        console.log(`TRACKING_UNIVERSE_SNAPSHOT_CURRENT version=${current.universe_version} stocks_source_bytes=${current.source.bytes} path=${TRACKING_SNAPSHOT_PATH}`)
+        return
+      } catch {}
       const changed = writeAtomic(target, snapshot)
       console.log(
         `TRACKING_UNIVERSE_SNAPSHOT_${changed ? 'WRITTEN' : 'CURRENT'} ` +

@@ -15,6 +15,7 @@ function fixture(t) {
   const source = path.join(workspace, 'docs/podcast/tracking-universe.md')
   fs.mkdirSync(path.dirname(source), { recursive: true })
   fs.mkdirSync(podcastDir, { recursive: true })
+  fs.writeFileSync(path.join(path.dirname(podcastDir), '.podcast-local.json'), JSON.stringify({ workspaceRoot: workspace }))
   fs.writeFileSync(source, `---
 universe_version: 2026-07-27.002
 last_updated: 2026-09-02T15:00:00+08:00
@@ -23,7 +24,7 @@ content_hash: ${'a'.repeat(64)}
 
 # Tracking Universe
 `)
-  return { podcastDir, source }
+  return { podcastDir, source, workspace }
 }
 
 function run(podcastDir, mode) {
@@ -42,7 +43,7 @@ test('folder-local snapshot 保存外層 canonical provenance 且 current check 
     path.join(fx.podcastDir, 'data/cowork/tracking-universe.snapshot.json'),
     'utf8',
   ))
-  assert.equal(snapshot.source.path, '../../podcast/tracking-universe.md')
+  assert.equal(snapshot.source.path, 'workspace:docs/podcast/tracking-universe.md')
   assert.match(snapshot.source.sha256, /^[a-f0-9]{64}$/u)
   assert.ok(snapshot.source.bytes > 0)
   assert.match(snapshot.markdown, /# Tracking Universe/u)
@@ -131,7 +132,7 @@ test('consumer：Cowork VM 掛載形狀（<vm>/mnt/podcast，無 docs 上層）�
   assert.equal(bound.status, 0, `${bound.stdout}${bound.stderr}`)
   const producer = run(mounted, '--check')
   assert.equal(producer.status, 1)
-  assert.ok(producer.stderr.includes(`canonical source 缺檔：${outside}`), producer.stderr)
+  assert.match(producer.stderr, /PODCAST_WORKSPACE_ROOT_UNSET/u)
 })
 
 const SNAPSHOT_MUTATIONS = [
@@ -139,7 +140,7 @@ const SNAPSHOT_MUTATIONS = [
   ['markdown 同長度改字', (s) => { s.markdown = s.markdown.replace('Tracking', 'Trucking') }, /source\.sha256 與 markdown 不符/u],
   ['source.bytes 改值', (s) => { s.source.bytes += 1 }, /source\.bytes 與 markdown 不符/u],
   ['source.sha256 改值', (s) => { s.source.sha256 = 'b'.repeat(64) }, /source\.sha256 與 markdown 不符/u],
-  ['source.path 指向掛載內別的檔', (s) => { s.source.path = 'tracking-universe.md' }, /source\.path 不是 canonical 相對路徑/u],
+  ['source.path 指向掛載內別的檔', (s) => { s.source.path = 'tracking-universe.md' }, /source\.path 不是已知 canonical locator/u],
   ['頂層 universe_version 與 frontmatter 不符', (s) => { s.universe_version = '2026-09-09.001' }, /universe_version 與 markdown frontmatter 不符/u],
   ['頂層 last_updated 與 frontmatter 不符', (s) => { s.last_updated = '2026-09-09T15:00:00+08:00' }, /last_updated 與 markdown frontmatter 不符/u],
   ['頂層 content_hash 與 frontmatter 不符', (s) => { s.content_hash = 'c'.repeat(64) }, /content_hash 與 markdown frontmatter 不符/u],
@@ -217,4 +218,71 @@ test('CLI：--check-bound 與 --check／--write 互斥；沒有模式就 BLOCK',
   const none = spawnSync(process.execPath, [TOOL, '--podcast-dir', fx.podcastDir], { encoding: 'utf8' })
   assert.equal(none.status, 1)
   assert.match(none.stderr, /必須指定 --write、--check 或 --check-bound/u)
+})
+
+test('獨立 repo 從明示的另一個 workspace 讀 canonical；bound consumer 不需要 host config 或 canonical', (t) => {
+  const fx = fixture(t)
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'tracking-standalone-'))
+  t.after(() => fs.rmSync(repo, { recursive: true, force: true }))
+  const standalone = path.join(repo, 'podcast')
+  fs.mkdirSync(standalone)
+  const config = path.join(repo, '.podcast-local.json')
+  fs.writeFileSync(config, JSON.stringify({ workspaceRoot: fx.workspace }))
+  const written = run(standalone, '--write')
+  assert.equal(written.status, 0, `${written.stdout}${written.stderr}`)
+  const snapshot = JSON.parse(fs.readFileSync(path.join(standalone, 'data/cowork/tracking-universe.snapshot.json')))
+  assert.equal(snapshot.markdown, fs.readFileSync(fx.source, 'utf8'))
+  assert.equal(snapshot.source.path, 'workspace:docs/podcast/tracking-universe.md')
+  assert.equal(run(standalone, '--check').status, 0)
+  fs.renameSync(config, `${config}.saved`)
+  fs.renameSync(fx.source, `${fx.source}.saved`)
+  assert.equal(run(standalone, '--check-bound').status, 0)
+})
+
+test('舊合法 snapshot 的 locator 仍能作 bound consumer；source bytes 漂移仍 BLOCK', (t) => {
+  const fx = fixture(t)
+  assert.equal(run(fx.podcastDir, '--write').status, 0)
+  const target = snapshotFile(fx)
+  const snapshot = JSON.parse(fs.readFileSync(target))
+  snapshot.source.path = '../../podcast/tracking-universe.md'
+  fs.writeFileSync(target, JSON.stringify(snapshot))
+  removeCanonical(fx)
+  assert.equal(run(fx.podcastDir, '--check-bound').status, 0)
+  snapshot.markdown += '\nDRIFT\n'
+  fs.writeFileSync(target, JSON.stringify(snapshot))
+  const checked = run(fx.podcastDir, '--check-bound')
+  assert.equal(checked.status, 1)
+  assert.match(checked.stderr, /source.bytes 與 markdown 不符/u)
+})
+
+test('canonical 未變時，舊 locator 的 current check 與 write 保留原 bytes 及 mtime；canonical 真漂移仍要求更新', (t) => {
+  const fx = fixture(t)
+  assert.equal(run(fx.podcastDir, '--write').status, 0)
+  const target = snapshotFile(fx)
+  const value = JSON.parse(fs.readFileSync(target))
+  value.source.path = '../../podcast/tracking-universe.md'
+  const original = JSON.stringify(value)
+  fs.writeFileSync(target, original)
+  const before = fs.statSync(target).mtimeMs
+  assert.equal(run(fx.podcastDir, '--check').status, 0)
+  assert.equal(run(fx.podcastDir, '--write').status, 0)
+  assert.equal(fs.readFileSync(target, 'utf8'), original)
+  assert.equal(fs.statSync(target).mtimeMs, before)
+  fs.appendFileSync(fx.source, '\nNEW CANONICAL\n')
+  assert.equal(run(fx.podcastDir, '--check').status, 1)
+  assert.equal(run(fx.podcastDir, '--write').status, 0)
+  const updated = JSON.parse(fs.readFileSync(target))
+  assert.equal(updated.source.path, 'workspace:docs/podcast/tracking-universe.md')
+  assert.equal(updated.markdown, fs.readFileSync(fx.source, 'utf8'))
+})
+
+test('producer 缺明示 workspace 時不回退到碰巧存在的舊布局', (t) => {
+  const fx = fixture(t)
+  fs.unlinkSync(path.join(path.dirname(fx.podcastDir), '.podcast-local.json'))
+  const checked = spawnSync(process.execPath, [TOOL, '--write', '--podcast-dir', fx.podcastDir], {
+    encoding: 'utf8', env: { ...process.env, PODCAST_WORKSPACE_ROOT: '' },
+  })
+  assert.equal(checked.status, 1)
+  assert.match(checked.stderr, /PODCAST_WORKSPACE_ROOT_UNSET/u)
+  assert.equal(fs.existsSync(snapshotFile(fx)), false)
 })

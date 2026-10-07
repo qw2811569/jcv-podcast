@@ -135,6 +135,7 @@ function makeFixture(t) {
   t.after(() => fs.rmSync(workspace, { recursive: true, force: true }))
   const root = path.join(workspace, 'docs/self-media/podcast')
   fs.mkdirSync(root, { recursive: true })
+  writeJson(path.join(path.dirname(root), '.podcast-local.json'), { workspaceRoot: workspace })
   fs.mkdirSync(path.join(root, 'tools'), { recursive: true })
   fs.copyFileSync(EPISODE_TYPES, path.join(root, 'tools/episode-types.json'))
   writePostCloseWitness(root)

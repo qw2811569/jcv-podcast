@@ -351,7 +351,7 @@
     },
     {
       "path": "podcast/tools/collect-editorial-intake.mjs",
-      "sha256": "600eb4637ccbc0ae81264967915b8fa7f493691f2b5b0ace1a69924a5aa02064"
+      "sha256": "a2fecad6d7b3a9decadc97de23f31e73c23fe428c8f440162dc92a7db3127044"
     },
     {
       "path": "podcast/tools/collect-market-pack.mjs",
@@ -1123,7 +1123,7 @@
     },
     {
       "path": "podcast/tools/sync-tracking-universe.mjs",
-      "sha256": "6beaff05c639fa94c1b8c5f346feefd11c9d0c7b2314f3a2f102a954c4be30bc"
+      "sha256": "40bcc16dca1d0b772e33a9ecfe1e62da1d732efde700719ac7969f8974713682"
     },
     {
       "path": "podcast/tools/sync-transcript-to-notion.mjs",
