@@ -1,0 +1,1580 @@
+{
+  "scope": "2026-09-14 owner-authorized paras exception; Claude Code implementation and Codex independent review",
+  "status": "PARAS_FIX_MUTUALLY_VERIFIED",
+  "final_readback": {"cmd":"node --input-type=module -e 'import fs from '\\''node:fs'\\''; import crypto from '\\''node:crypto'\\''; const sha=b=>crypto.createHash('\\''sha256'\\'').update(b).digest('\\''hex'\\''); const j=JSON.parse(fs.readFileSync('\\''review/paras-fix-2026-09-14-evidence.json'\\'','\\''utf8'\\'')); const old=j.captured_source_proof.captured_before_source, now=fs.readFileSync('\\''tools/script-vs-delivery.py'\\'','\\''utf8'\\''); const expected=j.captured_source_proof.captured_before_sha256; const sourceOk=sha(Buffer.from(old))===expected; const pre=old.slice(0,old.indexOf('\\''def paras('\\''))===now.slice(0,now.indexOf('\\''def _hard_chunk('\\'')); const post=old.slice(old.indexOf('\\''def grams('\\'')).trim()===now.slice(now.indexOf('\\''def grams('\\'')).trim(); const mutable=['\\''tools/script-vs-delivery.py'\\'','\\''tools/voice-paras-layout.test.mjs'\\'','\\''cowork-workflow.md'\\'','\\''data/voice-lexicon-candidates/ep54.json'\\'','\\''review/voice-memory-cowork-followup-2026-09-14.md'\\''];const immutable=j.before.filter(x=>!mutable.includes(x.path));const drift=immutable.filter(x=>sha(fs.readFileSync(x.path))!==x.sha256).map(x=>x.path); const files=['\\''tools/script-vs-delivery.py'\\'','\\''tools/voice-paras-layout.test.mjs'\\'','\\''tools/voice-paras-adversarial.test.mjs'\\'','\\''cowork-workflow.md'\\'','\\''data/voice-lexicon-candidates/ep54.json'\\'','\\''review/long-term-memory-2026-09-14.md'\\'','\\''review/voice-memory-cowork-followup-2026-09-14.md'\\'','\\''review/long-term-memory-mutual-review-2026-09-14.md'\\'','\\''review/paras-fix-2026-09-14.md'\\''].map(path=>{const b=fs.readFileSync(path);return{path,bytes:b.length,sha256:sha(b)}}); console.log(JSON.stringify({source_sha_verified:sourceOk,prefix_unchanged:pre,suffix_unchanged:post,protected_files:immutable.length,drift,files})); if(!sourceOk||!pre||!post||drift.length)process.exit(1);'","output":"{\"source_sha_verified\":true,\"prefix_unchanged\":true,\"suffix_unchanged\":true,\"protected_files\":21,\"drift\":[],\"files\":[{\"path\":\"tools/script-vs-delivery.py\",\"bytes\":15391,\"sha256\":\"33cb2d0b02ca27b82daf8317546a2471ab1e52ba03345180645ff687c6b4ac70\"},{\"path\":\"tools/voice-paras-layout.test.mjs\",\"bytes\":5325,\"sha256\":\"b5f44ccc6c6fff60e328b03bfe6a7d57ef9bb134282dc6b891a87950bb8d149c\"},{\"path\":\"tools/voice-paras-adversarial.test.mjs\",\"bytes\":4068,\"sha256\":\"0c95f6901da242e9f1bfa15f745e95894080fde94fa242fa5fa09097db245a06\"},{\"path\":\"cowork-workflow.md\",\"bytes\":50740,\"sha256\":\"4be45e8720e5d8214af336b3dfff2b890010edf533268cab1cea1c3484b67b84\"},{\"path\":\"data/voice-lexicon-candidates/ep54.json\",\"bytes\":225887,\"sha256\":\"00437d877fc43a547712b8046b357b41212c89e3f3a4417b9863f0fb5591edda\"},{\"path\":\"review/long-term-memory-2026-09-14.md\",\"bytes\":10880,\"sha256\":\"dcbf926231a995f164d40286527c4c6e38e04d626a82e58b705f6a7f895c2566\"},{\"path\":\"review/voice-memory-cowork-followup-2026-09-14.md\",\"bytes\":3636,\"sha256\":\"4dc451bb68d62104c3be808cc2d2074126e81c8aaea2a7cd8bfdbe53b396ed2e\"},{\"path\":\"review/long-term-memory-mutual-review-2026-09-14.md\",\"bytes\":36993,\"sha256\":\"5996aca5c1f1d36d79eb51673386d4e5343b4ca1d0cc0dd751936c61fe27f371\"},{\"path\":\"review/paras-fix-2026-09-14.md\",\"bytes\":9923,\"sha256\":\"03ba4964050dc2998ee44f8a3d2e2d91501c5a8876f162ce03cefdc81eca199b\"}]}\n","exit_code":0},
+  "final_suite": {"command":"node --test tools/build-transcript.test.mjs tools/run-cowork-handoff.test.mjs tools/voice-lexicon-candidates.test.mjs tools/voice-tools.test.mjs tools/voice-paras-layout.test.mjs tools/voice-paras-adversarial.test.mjs tools/voice-revision-gate.test.mjs tools/post-transcript-voice.test.mjs tools/lib/voice-05-contract.test.mjs","output":"✔ 逐字稿寫出後自動產生候選，且候選綁 current transcript-timing sha (127.349625ms)\n✔ --check 維持只驗不寫，不偷生候選檔 (42.253583ms)\n✔ 真 build-transcript 寫出後直接完成詞庫候選與累積時序，不必第二條人工指令 (122.163042ms)\n✔ 歸屬工具故障不毀逐字稿，舊 READY 改 GAP，避免新實錄誤吃舊候選 (160.261875ms)\n✔ 上架音檔的廣告與非母帶界線直接寫入逐字稿，錯集來源不接受 (133.674625ms)\n✔ scanner 收窄 contrast、收 b/c、排除 broad/內部文字，且候選永遠不是 exit failure (100.794708ms)\n✔ automatic discovery 拒絕 root/nested artifact 與 public-dir symlink，一般檔案仍可掃描 (11.705042ms)\n✔ episode root symlink 對 scanner 與 --write 都 fail-closed (42.529042ms)\n✔ nested draft/title/caption 與 Audience artifact universe 對齊，不能藏掉 VOICE-05 candidate (3.1515ms)\n✔ shorts 公開文字、rendered entity 與 Unicode default-ignorable 不得形成 zero-candidate blind spot (20.378375ms)\n✔ 中文 directive 跨 TXT physical line／SRT cue 或帶受眾 modifier 都不能漏掃 (6.645875ms)\n✔ reserved namespace 單一不變式：root/nested 的 file/dir/symlink 都是 operational failure (8.841833ms)\n✔ deterministic writer、zero candidate 與 malformed SRT 的 operational boundary (2.305416ms)\n✔ canonical transcript、derived txt 與 SRT 同 utterance 去重，但保留每份 current provenance (1.644167ms)\n✔ 同一 final sentence 的不同 directive hit 不得被 dedupe 成一個 candidate (2.234583ms)\n✔ annotation-only final transcript 仍在 deterministic universe，不得用空 receipt 繞過 (3.221708ms)\n✔ transition 依 anchor rel 配對 candidate 任一 current source，不固定第一個 source anchor (8.733791ms)\n✔ 純文字逐字稿以 physical line 分 unit，typed transition 可引用候選前後行 (6.209125ms)\n✔ 純文字逐字稿跨 physical line 的反差仍要命中，不能為 typed anchors 犧牲 scanner recall (0.943583ms)\n✔ TXT candidate location 綁 scan-time paragraph，不得被跨空段的 phantom occurrence 劫持 (1.630375ms)\n✔ handoff 要求 current manifest、每位 reviewer exact coverage、peer SHA、agreement 與結構 anchor (14.855083ms)\n✔ handoff full discovery 不信 submitted manifest 自己宣告的 universe (1.3625ms)\n✔ rewrite candidate 阻擋 handoff；zero candidate 仍可由兩份空 structured receipt 完整簽核 (2.043916ms)\n✔ first_person_self_strategy 要有外部 typed anchor 與第一人稱策略 marker (1.68425ms)\n✔ duplicate reviewer、漂移 quote、transition 假錨點與同句 occurrence 都有 mutation killer (18.005959ms)\n✔ 候選與 receipt 失敗後，清理 EACCES 也不得逃出錄後 hook (71.330333ms)\nCOWORK_TRANSCRIPT_REVIEW_GAP ep55 exit=1 summary_target=ep55/cowork/review.md\nCOWORK_TRANSCRIPT_REVIEW_GAP ep55 exit=error summary_target=ep55/cowork/review.md\nCOWORK_TRANSCRIPT_REVIEW_GAP ep56 exit=1 summary_target=ep56/cowork/review.md\nCOWORK_TRANSCRIPT_REVIEW_GAP ep56 exit=error summary_target=ep56/cowork/review.md\n回看工具未完成：timeout；記缺件，寫稿繼續。\n回看工具未完成：timeout；記缺件，寫稿繼續。\n✔ consumer status 在同一隔離目錄從缺件走到當版自審；查詢永不叫 producer (22.519708ms)\n✔ consumer status 真 CLI 在非錄音日、published 與 raw 缺件零寫入，不能拿狀態當已交稿 (210.708291ms)\n✔ research prepare 將週三 snapshot、witness 與 brief 收成單一入口 (0.47525ms)\n✔ research prepare 不需要 caller 提供 daily path，builder 由 registry air_date 自動定位 (0.138416ms)\n✔ writing prepare 先驗 research staged，再建立 writing brief (0.149541ms)\n✔ EP55+ 週三週五 writing prepare 真入口有稿錄回看，缺件仍接 writing builder (1.70925ms)\n✔ check mode 只驗當期 staged，不會重建任何檔案 (0.161333ms)\n✔ child 非零原樣 fail closed，後續步驟不執行 (0.495459ms)\n✔ 非法 phase 直接 usage BLOCK (0.152291ms)\n✔ 明示 recording 接續先驗 canonical receipt，再把模式傳給 builder (0.180417ms)\n✔ 週三接續只重驗 snapshot，不同步改寫已存在的研究來源 (0.144167ms)\n✔ writing 接續仍須先通過 research staged 驗收 (0.106417ms)\n✔ receipt 驗收失敗時接續入口不執行 builder、不自動切回其他 authority (0.223958ms)\n✔ 接續旗標只能用於 prepare，不能以字串冒充 boolean (0.174667ms)\n✔ CLI 拒絕重複接續／日期回填旗標，尚未讀 registry 就停止 (140.597792ms)\n✔ 真 CLI＋stub child 接線：resume（只驗參數與順序） (140.770167ms)\n✔ 真 CLI＋stub child 接線：receipt failure（只驗參數與順序） (70.233541ms)\n✔ 真 CLI＋stub child 接線：ordinary（只驗參數與順序） (108.041709ms)\n✔ 經 symlink script path 啟動仍會執行 main，錯誤必須非零且有輸出 (33.720042ms)\n✔ EP53 起週三正式供料先驗當日證據，再按整季課表準備本週進度 (0.091416ms)\n✔ 課表自動準備不回填 pilot、週五、writing、check、recording 接續或 replay (0.061709ms)\n✔ check-post-close-witness.mjs 不通過就停止供料，不能越過本週證據或課程進度 (0.180417ms)\n✔ prepare-industry-map-week.mjs 不通過就停止供料，不能越過本週證據或課程進度 (0.10175ms)\n✔ 正式週三 prepare 遇到既有 brief.research.json，任何 writer 前就保留已交接來源 (0.547084ms)\n✔ 正式週三 prepare 遇到既有 staged/research-pack.md，任何 writer 前就保留已交接來源 (0.679709ms)\n✔ 研究來源在 check-post-close-witness.mjs 後出現，下一步 writer 前再次停止 (0.615542ms)\n✔ 研究來源在 prepare-industry-map-week.mjs 後出現，下一步 writer 前再次停止 (0.585292ms)\n✔ 研究來源在 prepare-cowork-materials.mjs 後出現，下一步 writer 前再次停止 (0.574166ms)\n✔ EP55 真 CLI＋stub children 確認未來週三七步接線與 podcast-dir（不抓未來資料） (194.545708ms)\n✔ EP54 Friday research prepare 在 build-cowork-brief 之前跑 selection-validation (0.084833ms)\n✔ selection-validation 只掛 Friday research prepare，且 EP52 及更早不追溯 (0.062375ms)\n✔ resume-recording 的 Friday prepare 仍然重跑 selection-validation，不吃上次結果 (0.030958ms)\n✔ executor 對 selection-validation 補 --podcast-dir，且它失敗時 builder 不執行 (0.1035ms)\n✔ EP54 Friday writing prepare 在 research staged 驗過後、build-cowork-brief 之前升格事件檔 (0.043083ms)\n✔ promote-friday-events 只掛 Friday writing prepare，EP52 pilot 與週三不追溯，check／research 不掛 (0.076167ms)\n✔ executor 對 promote-friday-events 補 --podcast-dir，且它失敗時 builder 不執行 (0.091042ms)\n✔ replay research plan replaces witness and propagates flag to material + brief writers (0.046416ms)\n✔ replay writing rechecks research before building writing contract (0.040334ms)\n✔ replay cannot combine recording resume authority (0.059625ms)\n✔ real production CLI rejects replay before running steps (33.305ms)\n✔ dedicated root without replay flag refuses before opening registry or spawning child (36.95475ms)\n✔ consumer 入口（research check、writing prepare／check）不排 sync-tracking-universe：canonical 同步只屬 Mac 的 research prepare (0.085875ms)\n✔ Claude 反證：短影音標題不污染 cleaned 趨勢；raw 僅供舊 CLI 重現 (155.664625ms)\n✔ 三個不同集數門檻／零次錄音／自發門檻；只寫候選，不改來源 (77.187917ms)\n✔ 單集重複多次不湊三集；稿曾寫一次不稱純自發；錄曾出現不稱拒唸 (79.904083ms)\n✔ 本人明定可用、額外詞三集及未來集排除；重跑 idempotent (126.4195ms)\n✔ 訪談、廣告、錄後改稿不算語料；UTF8 損壞明確失敗 (108.23725ms)\n✔ 缺本集不得冒充；缺稿留 GAP；完全同文零候選；現行算法一致 (126.600291ms)\n✔ 錄音 binding 相符留來源證據；片頭註記不能當詞彙 (52.406ms)\nCHAINED_BOUND {\"cases\":200,\"pieces_per_case\":60,\"maximum_han\":80}\nBUFFER_BOUND {\"lengths\":[39,80,11],\"retained\":130}\n✔ Codex 獨立反證：固定種子 200 組連續合併壓力測試，保字序與上界 (397.629375ms)\n✔ Codex 獨立反證：短段緩衝與短尾再合併仍有 80 字上界 (36.445208ms)\n✔ Codex 獨立反證：混合全形數字、希臘字與英文原序保留 (44.819083ms)\n✔ Codex 獨立反證：純長串與逗號長串保留字序，不丟尾字且長度有界 (121.682042ms)\n✔ Codex 獨立反證：CRLF短尾、數字英文與中間標記不能吞字或造出標記內容 (28.607333ms)\nASR_LAYOUT a_normal {\"legacy_segments\":150,\"current_segments\":150,\"input_han\":6000,\"retained_han\":6000,\"ascii_runs_input\":0,\"ascii_runs_output\":0}\nASR_LAYOUT b_comma_only {\"legacy_segments\":150,\"current_segments\":150,\"input_han\":6000,\"retained_han\":6000,\"ascii_runs_input\":0,\"ascii_runs_output\":0}\nASR_LAYOUT c_short_lines {\"legacy_segments\":0,\"current_segments\":150,\"input_han\":6000,\"retained_han\":6000,\"ascii_runs_input\":0,\"ascii_runs_output\":0}\nASR_LAYOUT b_flat_comma_only {\"legacy_segments\":1,\"current_segments\":150,\"input_han\":6000,\"retained_han\":6000,\"ascii_runs_input\":0,\"ascii_runs_output\":0}\nASR_LAYOUT e_no_punct_at_all {\"legacy_segments\":1,\"current_segments\":120,\"input_han\":4800,\"retained_han\":4800,\"ascii_runs_input\":0,\"ascii_runs_output\":0}\nASR_LAYOUT f_short_tail {\"legacy_segments\":1,\"current_segments\":150,\"input_han\":6008,\"retained_han\":6008,\"ascii_runs_input\":0,\"ascii_runs_output\":0}\nASR_LAYOUT g_crlf {\"legacy_segments\":150,\"current_segments\":150,\"input_han\":6000,\"retained_han\":6000,\"ascii_runs_input\":0,\"ascii_runs_output\":0}\nASR_LAYOUT h_digits_with_commas {\"legacy_segments\":1,\"current_segments\":150,\"input_han\":6000,\"retained_han\":6000,\"ascii_runs_input\":750,\"ascii_runs_output\":750}\nASR_LAYOUT i_digits_no_punct {\"legacy_segments\":1,\"current_segments\":120,\"input_han\":4800,\"retained_han\":4800,\"ascii_runs_input\":600,\"ascii_runs_output\":600}\nASR_LAYOUT j_buffer_bound {\"parts_han\":[39,80,11],\"input_han\":130,\"retained_han\":130}\n✔ D 三種 ASR 排版：正常標點／只有逗號的多行／每行不足十二字 (153.200333ms)\n✔ D 修正：零句號也零換行、只有逗號的長串要切成可比段落且不丟字 (47.751291ms)\n✔ D 修正：連逗號都沒有的純長串也要有硬上界，不整篇變 1 段 (33.065208ms)\n✔ D 修正：短尾不能被吞——逗號長串長度非 chunk 整數倍時尾段仍要保留 (47.627125ms)\n✔ D 修正：CRLF 換行不能讓長段落規則失效 (33.711417ms)\n✔ D 修正：數字/英文夾在漢字之間，逗號長串不能把 ABC123 切斷 (47.338917ms)\n✔ D 修正：數字/英文夾在漢字之間，連逗號都沒有時硬上界也不能切斷 ABC123 (33.346417ms)\n✔ D 修正（Round7）：短 buf 累積到快滿又接大 piece，收尾短尾不能把段推過 chunk*2 (38.153666ms)\n✔ 真 Python 通過純口吻；四種改動各非零，不能靠自審宣稱 PASS (202.417166ms)\n✔ 原稿 SHA 比原始 bytes，非法 UTF-8 在 Python 之前就擋下 (4.263917ms)\n✔ 初稿無 voice-only 宣稱與 EP54 舊集均不追套 (1.463083ms)\n✔ 來源漂移、缺件、越界、symlink與自比均擋下 (3.078084ms)\n✔ Python失敗與驗證途中稿變動不放行 (3.60625ms)\n✔ parent symlink 自比／跨集與 hardlink 自比均拒絕 (1.929959ms)\n✔ 實際 self-review consumer 接到 Python，當版來源與四問有效仍擋數字改寫 (49.163958ms)\n✔ --latest-before 挑最近一集「稿與逐字稿都有」的，不是機械 ep-1 (50.732583ms)\n✔ --latest-before 收 epNN 寫法，且是嚴格小於 (92.091333ms)\n✔ 稿源 draft.md 優先、staged 為 fallback (94.720667ms)\n✔ 完全同文不得報成全段遺漏（舊版 quartile<=1.0 會把整份稿當候選） (69.71525ms)\n✔ 開場 0/0 判無法判定，不得擅自當直接進盤 (96.582542ms)\n✔ 逐字稿檔頭從**最早**的招呼語切，不照詞表順序（各位好在前、大家好在後） (53.700292ms)\n✔ 候選段落與數字都明講是候選，不宣稱是拒唸／唸錯 (33.474458ms)\n✔ 預設 podcast 根取工具檔位置，不看 cwd (29.514375ms)\n✔ 缺件給清楚訊息與非 0 exit，並寫明不阻擋寫稿 (116.832958ms)\n✔ 真 repo：既有 `script-vs-delivery.py 49` 數字用法照舊可跑 (33.151209ms)\n✔ 四項硬比較：同文 PASS，且只宣稱這四項 (24.568292ms)\n✔ 動到阿拉伯數字必 FAIL 且 exit 1 (21.655ms)\n✔ 動到中文數字串必 FAIL 且 exit 1 (29.465916ms)\n✔ 動到單字中文數字+量詞必 FAIL 且 exit 1 (22.951958ms)\n✔ 動到標題必 FAIL 且 exit 1 (22.010333ms)\n✔ 動到marker必 FAIL 且 exit 1 (25.191792ms)\n✔ 普通中文字不當數字：只改口吻不誤擋 (71.494667ms)\n✔ --metrics-json 走 stdout，不寫任何檔（舊版可用它覆寫原稿） (46.050667ms)\n✔ --metrics-json 的 exit code 與逐項結果跟人看模式一致（FAIL 不得被 JSON 吞掉） (50.676959ms)\n✔ 舊寫法 `--metrics-json <out.json>` 明確退回，不默默把路徑當第三個稿 (23.513458ms)\n✔ IO 與用法錯誤可解讀、exit 2、無 traceback (90.359667ms)\n✔ 歸屬分類：自發／拒唸／無法歸屬各自要有證據 (22.752667ms)\n✔ 錄音講過的詞永遠不會被標成拒唸（舊版 j>0 && s==0 就判拒唸） (25.337041ms)\n✔ 稿寫過又自發講過的詞不得標成「純自發」 (27.170209ms)\n✔ 0 組成對集不假裝有證據：不印判定表、exit 2 (68.957041ms)\n✔ 真 repo：語料隨新增實錄增長，逐集都有 draft 與逐字稿，不鎖死歷史集數 (45.799708ms)\n✔ errors=ignore 下這兩份壞檔會被看成同一份（fixture 本身的前提要成立） (0.139167ms)\n✔ voice-edit-verify：非法 UTF-8 不得印 PASS，要 exit 2 且訊息可讀 (43.051959ms)\n✔ script-vs-delivery：非法 UTF-8 是資料問題 exit 2，與缺件 exit 1 分得開 (48.714875ms)\n✔ voice-lexicon-attribution：語料非法 UTF-8 不得靜默略過 (21.558875ms)\n✔ 三支工具沒有任何寫檔路徑 —— 「唯讀」是可反證的，不是 docstring 的自述 (0.744291ms)\nℹ tests 126\nℹ suites 0\nℹ pass 126\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1474.815834\n","exit_code":0,"tests":126,"pass":126,"fail":0,"todo":0},
+  "captured_source_proof": {"captured_before_source":"#!/usr/bin/env python3\n\"\"\"稿 vs 實錄 落差報告（唯讀，不改任何檔案）\n\n用法:\n  python3 tools/script-vs-delivery.py 49                  指定集號\n  python3 tools/script-vs-delivery.py ep49                epNN 寫法也收\n  python3 tools/script-vs-delivery.py --latest-before 55  自動挑 EP55 之前最近一集「稿與逐字稿都有」的\n  --all               第 2/3 段印完整清單（預設各 20 段）\n  --podcast-dir DIR   指定 podcast 根；預設取本檔所在 tools/ 的上一層，不看 cwd\n  --json              改印 JSON（給測試與下游工具）\n\n報告四件事（全部是**候選**，不是判定）：\n  1) 開場是生活話題還是直接進盤        → 餵裁決 #31\n  2) 稿上寫了、實錄比對不到的段落      → 他跳過的候選\n  3) 實錄有、稿上沒有的段落            → 他自己加的候選（價值最高）\n  4) 稿內數字在實錄對不上的            → 唸錯／唸漏候選\n\n⚠ 低覆蓋率 ≠ 他拒唸。同一件事他換句話講、ASR 誤字（實測 撿便宜→減便宜、尾盤→違反）、\n  稿寫阿拉伯數字他唸中文數字，三種都會落進第 2 與第 4 段。一律人眼複核，\n  引用原句回 Notion 版。比對用 4-gram 覆蓋率，門檻按當集分佈自動抓，不是固定值。\n\"\"\"\nimport json\nimport os\nimport re\nimport sys\n\nTOOLS_DIR = os.path.dirname(os.path.abspath(__file__))\nDEFAULT_PODCAST_DIR = os.path.dirname(TOOLS_DIR)\nFULL_COVER = 1.0\n\n\ndef strip(t):\n    t = re.sub(r'\\\\?\\[\\d{1,2}:\\d{2}(\\.\\d+)?\\\\?\\]', '', t)\n    t = re.sub(r'〔[^〕]*〕', '', t)\n    t = re.sub(r'~~[^~]*~~', '', t)\n    t = re.sub(r'<!--.*?-->', '', t, flags=re.S)\n    t = re.sub(r'^\\s*奎叔[:：]', '', t, flags=re.M)\n    return t\n\n\ndef han(t):\n    return re.sub(r'[^\\u4e00-\\u9fff]', '', strip(t))\n\n\ndef body(t):\n    \"\"\"砍掉逐字稿檔頭，從**最早出現**的那句招呼語開始。\n\n    不能照詞表順序找：逐字稿若先出現「各位好」、後面才有「大家好」，\n    依序比對會停在較後面的「大家好」，把前面整段實錄靜默截掉。\n    \"\"\"\n    hits = [i for i in (t.find(k) for k in ('大家好', '各位好', '哈囉')) if i >= 0]\n    return t[min(hits):] if hits else t\n\n\ndef paras(t, minlen=12, chunk=40):\n    \"\"\"切句，對 ASR 的三種排版都要穩：\n    (a) 正常標點；(b) 全篇只有逗號、零句號（實測 EP45 6,789 字僅 1 個終止符、EP52 為 0）；\n    (c) 一行一短語、每行不足 minlen（實測 EP52 1,130 行只切出 13 句）。\n    作法：先切換行與終止符，再把過短的相鄰片段併成約 chunk 字的段，避免整篇被當成一句或被濾光。\"\"\"\n    pieces = []\n    for ln in strip(t).split('\\n'):\n        s = ln.strip()\n        if not s or s.startswith(('#', '>', '|', '---', '!')):\n            continue\n        for seg in re.split(r'(?<=[。！？!?])', s):\n            seg = seg.strip()\n            if seg:\n                pieces.append(seg)\n    out, buf = [], ''\n    for seg in pieces:\n        if len(han(seg)) >= minlen and not buf:\n            out.append(seg)\n            continue\n        buf = (buf + ' ' + seg).strip() if buf else seg\n        if len(han(buf)) >= chunk:\n            out.append(buf)\n            buf = ''\n    if len(han(buf)) >= minlen:\n        out.append(buf)\n    return out\n\n\ndef grams(h, n=4, step=2):\n    return [h[i:i + n] for i in range(0, max(len(h) - n + 1, 1), step)]\n\n\ndef cover(p, pool):\n    g = grams(han(p))\n    return (sum(1 for x in g if x in pool) / len(g)) if g else FULL_COVER\n\n\ndef quartile(rows):\n    \"\"\"當集覆蓋率分佈的下四分位（rows 已升冪）\"\"\"\n    v = [r for r, _ in rows]\n    return v[len(v) // 4] if v else 0\n\n\ndef candidates(rows):\n    \"\"\"低覆蓋率候選。\n\n    完全對上（覆蓋率 == 1.0）的段落一律不算候選——同文比同文時下四分位本身就是\n    1.0，舊版的 `<= thr` 會把整份稿報成全段遺漏。\n    \"\"\"\n    scored = [r for r in rows if r[0] < FULL_COVER]\n    if not scored:\n        return []\n    t = quartile(rows)\n    return [r for r in scored if r[0] <= t]\n\n\n# ---------- 集號解析 ----------\n\ndef parse_ep(raw):\n    m = re.fullmatch(r'(?:ep)?(\\d+)', str(raw).strip(), flags=re.I)\n    if not m:\n        return None\n    return int(m.group(1))\n\n\ndef script_path(podcast_dir, n):\n    \"\"\"稿源：draft.md 優先，cowork/staged/broadcast-script.md fallback\"\"\"\n    for rel in (f'ep{n}/draft.md', f'ep{n}/cowork/staged/broadcast-script.md'):\n        p = os.path.join(podcast_dir, rel)\n        if os.path.exists(p):\n            return rel, p\n    return None, None\n\n\ndef transcript_path(podcast_dir, n):\n    rel = f'ep{n}/ep{n}-逐字稿.md'\n    p = os.path.join(podcast_dir, rel)\n    return (rel, p) if os.path.exists(p) else (None, None)\n\n\ndef known_episodes(podcast_dir):\n    out = []\n    try:\n        entries = os.listdir(podcast_dir)\n    except OSError:\n        return out\n    for name in entries:\n        m = re.fullmatch(r'ep(\\d+)', name)\n        if m and os.path.isdir(os.path.join(podcast_dir, name)):\n            out.append(int(m.group(1)))\n    return sorted(out)\n\n\ndef survey(podcast_dir, n):\n    srel, spath = script_path(podcast_dir, n)\n    trel, tpath = transcript_path(podcast_dir, n)\n    missing = []\n    if not srel:\n        missing.append('稿（draft.md／cowork/staged/broadcast-script.md 都沒有）')\n    if not trel:\n        missing.append(f'逐字稿（ep{n}/ep{n}-逐字稿.md）')\n    return dict(ep=n, script_rel=srel, script_path=spath,\n                transcript_rel=trel, transcript_path=tpath,\n                comparable=not missing, missing=missing)\n\n\ndef pick_latest_before(podcast_dir, before):\n    \"\"\"挑 before 之前最近一集「稿與逐字稿都有」的。不是機械地 before-1。\"\"\"\n    checked = []\n    for n in sorted((e for e in known_episodes(podcast_dir) if e < before), reverse=True):\n        s = survey(podcast_dir, n)\n        checked.append(s)\n        if s['comparable']:\n            return s, checked\n    return None, checked\n\n\n# ---------- 報告 ----------\n\ndef report(label, items, cap):\n    print(f'\\n--- {label}：{len(items)} 段 ---')\n    for r, p in items[:cap]:\n        print(f'  [{r:.0%}] {p[:76]}')\n    if len(items) > cap:\n        print(f'  …另 {len(items) - cap} 段（完整清單見 --all）')\n\n\nMK = ['指數', '加權', '櫃買', '收盤', '法人', '外資', '投信', '成交', '漲', '跌']\nLF = ['禮拜', '錄', '麥克風', '見面會', '天氣', '下雨', '朋友', '社團', '健身', '心情', '壓力', '最近']\n\n\ndef opening(head):\n    mk = sum(head.count(w) for w in MK)\n    lf = sum(head.count(w) for w in LF)\n    if mk == 0 and lf == 0:\n        verdict = '無法判定'\n        why = '前 400 字盤面詞與生活詞都是 0，沒有證據可判，不當成直接進盤'\n    elif mk == lf:\n        verdict = '無法判定'\n        why = f'盤面詞與生活詞同為 {mk}，平手不判'\n    elif lf > mk:\n        verdict, why = '生活開場', ''\n    else:\n        verdict, why = '直接進盤', ''\n    return mk, lf, verdict, why\n\n\ndef die(msg, code=1):\n    print(msg, file=sys.stderr)\n    raise SystemExit(code)\n\n\ndef read_text(path):\n    \"\"\"UTF-8 strict。解碼失敗 exit 2，訊息可讀、不吐 traceback。\"\"\"\n    try:\n        with open(path, encoding='utf-8') as f:\n            return f.read()\n    except UnicodeDecodeError as e:\n        die(f'{path} 不是合法 UTF-8（byte {e.start} 起）：{e.reason}\\n'\n            '落差報告建立在文字比對上，丟棄壞位元組會讓報告本身不可信，請先修檔案編碼。', 2)\n\n\ndef main(argv):\n    args = list(argv)\n    show_all = '--all' in args\n    as_json = '--json' in args\n    args = [a for a in args if a not in ('--all', '--json')]\n\n    def take(flag):\n        if flag in args:\n            i = args.index(flag)\n            if i + 1 >= len(args):\n                die(f'用法錯誤：{flag} 後面要接值\\n\\n{__doc__}', 2)\n            v = args[i + 1]\n            del args[i:i + 2]\n            return v\n        return None\n\n    podcast_dir = take('--podcast-dir') or DEFAULT_PODCAST_DIR\n    latest_before = take('--latest-before')\n\n    if not os.path.isdir(podcast_dir):\n        die(f'--podcast-dir 不是目錄: {podcast_dir}', 2)\n\n    rest = [a for a in args if not a.startswith('-')]\n    unknown = [a for a in args if a.startswith('-')]\n    if unknown:\n        die(f'不認得的參數: {\" \".join(unknown)}\\n\\n{__doc__}', 2)\n\n    if latest_before is not None:\n        if rest:\n            die(f'--latest-before 與集號只能給一個（收到集號 {rest[0]}）', 2)\n        before = parse_ep(latest_before)\n        if before is None:\n            die(f'--latest-before 要給數字或 epNN，收到: {latest_before}', 2)\n        chosen, checked = pick_latest_before(podcast_dir, before)\n        if not chosen:\n            lines = [f'缺件：EP{before} 之前找不到「稿與逐字稿都有」的集數，無法比對。',\n                     '缺件只記進本集 review，不阻擋寫稿。',\n                     f'已檢查（{podcast_dir}）：']\n            lines += [f'  ep{c[\"ep\"]}: 缺 {\"、\".join(c[\"missing\"])}' for c in checked[:10]] or ['  （沒有任何 ep* 目錄）']\n            die('\\n'.join(lines), 1)\n        picked_from = f'--latest-before {before}'\n        skipped = [c for c in checked if not c['comparable']]\n    else:\n        if len(rest) != 1:\n            die(f'用法錯誤：要給一個集號，或用 --latest-before\\n\\n{__doc__}', 2)\n        n = parse_ep(rest[0])\n        if n is None:\n            die(f'集號要是數字或 epNN，收到: {rest[0]}\\n\\n{__doc__}', 2)\n        chosen = survey(podcast_dir, n)\n        if not chosen['comparable']:\n            die(f'缺檔 ep{n}: 缺 {\"、\".join(chosen[\"missing\"])}\\n'\n                f'（podcast 根 = {podcast_dir}；缺件只記進本集 review，不阻擋寫稿）', 1)\n        picked_from = '指定集號'\n        skipped = []\n\n    n = chosen['ep']\n    # UTF-8 strict：errors='ignore' 會把壞位元組靜默丟掉，落差報告就建在一份\n    # 被偷改過的文字上。解碼失敗是資料問題（exit 2），不是缺件（exit 1）。\n    try:\n        D = read_text(chosen['script_path'])\n        S = body(read_text(chosen['transcript_path']))\n    except OSError as e:\n        die(f'讀不到檔: {e}', 1)\n\n    Dh, Sh = han(D), han(S)\n    Dpool, Spool = set(grams(Dh, 4, 1)), set(grams(Sh, 4, 1))\n\n    dc = sorted(((cover(p, Spool), p) for p in paras(D)), key=lambda x: x[0])\n    sc = sorted(((cover(p, Dpool), p) for p in paras(S)), key=lambda x: x[0])\n    skipped_cands = candidates(dc)\n    added_cands = candidates(sc)\n\n    mk, lf, verdict, why = opening(Sh[:400])\n\n    dn = set(re.findall(r'\\d+(?:[.,]\\d+)*', strip(D)))\n    sn = set(re.findall(r'\\d+(?:[.,]\\d+)*', strip(S)))\n    miss = sorted(dn - sn, key=lambda x: -len(x))\n\n    if as_json:\n        print(json.dumps(dict(\n            schema='script-vs-delivery/1', episode=n, picked_from=picked_from,\n            podcast_dir=podcast_dir, script=chosen['script_rel'], transcript=chosen['transcript_rel'],\n            skipped_episodes=[dict(ep=c['ep'], missing=c['missing']) for c in skipped],\n            script_han_chars=len(Dh), transcript_han_chars=len(Sh),\n            opening=dict(market_hits=mk, life_hits=lf, verdict=verdict, note=why),\n            skipped_candidates=[dict(cover=r, text=p) for r, p in skipped_cands],\n            added_candidates=[dict(cover=r, text=p) for r, p in added_cands],\n            numbers=dict(in_script=len(dn), unmatched=miss),\n        ), ensure_ascii=False))\n        return 0\n\n    print(f'=== EP{n} 稿 vs 實錄 ===')\n    print(f'比對集號 EP{n}（{picked_from}）  稿源 {chosen[\"script_rel\"]}  實錄 {chosen[\"transcript_rel\"]}')\n    for c in skipped:\n        print(f'  ↑ 跳過 ep{c[\"ep\"]}：缺 {\"、\".join(c[\"missing\"])}')\n    print(f'稿 {len(Dh):,} 字 / 實錄 {len(Sh):,} 字 → 實錄是稿的 {len(Sh) / max(len(Dh), 1):.0%}')\n\n    print('\\n--- 1) 開場（前 400 字）---')\n    print(f'  盤面詞 {mk} / 生活詞 {lf} → {verdict}' + (f'（{why}）' if why else ''))\n    print(f'  {Sh[:100]}…')\n\n    cap = 999 if show_all else 20\n    report('2) 稿上有、實錄比對不到（他跳過的候選，非拒唸判定）', skipped_cands, cap)\n    report('3) 實錄有、稿上沒有（他自己加的候選 — 最該學的）', added_cands, cap)\n\n    print(f'\\n--- 4) 稿內數字 {len(dn)} 個，實錄對不上 {len(miss)} 個（候選，非唸錯判定）---')\n    print('  ' + ('  '.join(miss[:30]) if miss else '（全數對上）'))\n    print('  ⚠ 稿寫「1397」他唸「一千三百九十七」也會落進這裡，不等於他唸錯。')\n    return 0\n\n\nif __name__ == '__main__':\n    raise SystemExit(main(sys.argv[1:]))\n","captured_before_bytes":12789,"captured_before_sha256":"8049fb7b7d0d629b175850caa9eb0d9df56fc263f8d7a73133e54262e59ed216","git_note":"private repo has commit history; this untracked file compared to captured pre-edit bytes, not git diff","outside_function_compare":{"outside_paras_prefix_unchanged":true,"outside_paras_suffix_unchanged":true}},
+  "peer_review": {"path":"long-term-memory-mutual-review-2026-09-14.md", "section":"Round 8", "reviewer":"Claude Code Sonnet", "correctness":10,"regression_safety":10,"coverage":10,"scope":"paras repair only; future unattended schedule and A/C not verified", "note":"Peer reran candidate producer despite read-only brief; final candidate bytes matched Codex output exactly. No source changes observed."},
+  "before": [
+    {
+      "path": "tools/voice-lexicon-candidates.py",
+      "bytes": 11873,
+      "sha256": "04185f2617acd757bdd09c9b2db9a84e2d73db4a5a1fb5248e0ad789ff198971"
+    },
+    {
+      "path": "tools/lib/post-transcript-voice.mjs",
+      "bytes": 2020,
+      "sha256": "aa77ebbd0b3feb3316c0ead31f6c290deb5cc1cc94845676919600fa7953d738"
+    },
+    {
+      "path": "tools/build-transcript.mjs",
+      "bytes": 16233,
+      "sha256": "43ea0cab0fd07bb2a0f22ea286f56579111b059d30572c55721bdc89cbb2f116"
+    },
+    {
+      "path": "tools/build-transcript.test.mjs",
+      "bytes": 6481,
+      "sha256": "e30ce971c230993e25de27c79a885224eb9755ac448ed654e58e8340e24efbee"
+    },
+    {
+      "path": "tools/voice-lexicon-candidates.test.mjs",
+      "bytes": 6590,
+      "sha256": "46f6286ca32d3528df65cdb62ce99d761c4611fb31aad572bd40bace44ab31b4"
+    },
+    {
+      "path": "tools/voice-tools.test.mjs",
+      "bytes": 22618,
+      "sha256": "4fe2860484063529ee2c514168b58d7387c4f8c2da451a24d650887128f6a08c"
+    },
+    {
+      "path": "tools/voice-paras-layout.test.mjs",
+      "bytes": 2385,
+      "sha256": "074d580c5b61e48b13ddb73fcdd758acdbeddb84c2448da63f2a93c2ac6f47d0"
+    },
+    {
+      "path": "cowork-workflow.md",
+      "bytes": 50298,
+      "sha256": "f2df45ad0c7c3f9ea8226fe6cbfe049467cd53fa21bccbe6729ae204dd56b292"
+    },
+    {
+      "path": "decisions/README.md",
+      "bytes": 2425,
+      "sha256": "64aabaa36b080cad742f71c5e70959d3eee3e09306e00a769d1a9f23c7494eda"
+    },
+    {
+      "path": "review/voice-memory-cowork-followup-2026-09-14.md",
+      "bytes": 2593,
+      "sha256": "f66a08669a97874453fcd39d8e5b828dffc98f4abcf5d60a45579233d0462256"
+    },
+    {
+      "path": "data/voice-lexicon-candidates/ep54.json",
+      "bytes": 225887,
+      "sha256": "4f58e1c8185fbe788eafd8db0372b4d40e01c752f53709cac3b3ab48d956a9b5"
+    },
+    {
+      "path": "tools/build-cowork-brief.mjs",
+      "bytes": 106050,
+      "sha256": "ac3a769420370fe3d97cdc93bf42626d6386757f6a15e6280be508e8895fc37e"
+    },
+    {
+      "path": "tools/check-cowork-brief.mjs",
+      "bytes": 11696,
+      "sha256": "70475b4bade05512250ed08f146287ed36d5760bb9d196b82c312d82836f9218"
+    },
+    {
+      "path": "tools/script-vs-delivery.py",
+      "bytes": 12789,
+      "sha256": "8049fb7b7d0d629b175850caa9eb0d9df56fc263f8d7a73133e54262e59ed216"
+    },
+    {
+      "path": "tools/voice-edit-verify.py",
+      "bytes": 7748,
+      "sha256": "c64ad0ccacfd303e496a90d57fbbe2ba6cb4b27d37a52a65be9b9b81cc3aff5c"
+    },
+    {
+      "path": "tools/voice-lexicon-attribution.py",
+      "bytes": 9135,
+      "sha256": "f836f0300a59178f66e0dbcd34dc046532a29ba921f8cc79effb116d92faa005"
+    },
+    {
+      "path": "pre-write-transcript-review.md",
+      "bytes": 5307,
+      "sha256": "d164abbb3ef6a3e61e3a5bca604df22d5df5f01e0e5d7cd9ecec5f8a158d3f2b"
+    },
+    {
+      "path": "voice-lexicon-奎叔.md",
+      "bytes": 13260,
+      "sha256": "758e673b18778e9fcd0807775aa6527cdd6db2185c05f7bf53c2e378c1cef8ef"
+    },
+    {
+      "path": "decisions/owner-rulings.jsonl",
+      "bytes": 16005,
+      "sha256": "f4c8c9d98ab141c597fd26eab032d6b9c19d9de5dcf49ee97c6903e921838889"
+    },
+    {
+      "path": "review/error-ledger.jsonl",
+      "bytes": 10061,
+      "sha256": "99e7a8932f67415237ec11970e1ceb4ef692efcffb204ce213e298f909c4814d"
+    },
+    {
+      "path": "episode-registry.json",
+      "bytes": 5383,
+      "sha256": "f46a31bbbfb6989ab446ac2f799ce8ebe8fc88fbea91e12e1c12e021e6a7b903"
+    },
+    {
+      "path": "ep54/draft.md",
+      "bytes": 20947,
+      "sha256": "e0660264a9bfdf42635b3d16805ff46e9a5f39edf8a75f50074ffabb4755629b"
+    },
+    {
+      "path": "ep54/title-and-description.md",
+      "bytes": 598,
+      "sha256": "a1d8624aacbf14822d05b148e79e061668f38ab8cb03faeebc4fcec9a12e5740"
+    },
+    {
+      "path": "ep54/ep54-逐字稿.md",
+      "bytes": 27901,
+      "sha256": "edd91da7d25cbabc0430809c5c57c0496e246f643a03c6368937e07fafb03627"
+    },
+    {
+      "path": "ep54/cowork/brief.research.json",
+      "bytes": 81472,
+      "sha256": "fdd16217adc496d1cfd57f5f991897ae841e701e7f3eb43043f37d005e347246"
+    },
+    {
+      "path": "ep54/cowork/brief.writing.json",
+      "bytes": 80284,
+      "sha256": "21cf4dbacb22aba02f6628eab2fee18c60661566b44cc5b79db152675aada86a"
+    }
+  ],
+  "current": [
+    {
+      "path": "tools/voice-lexicon-candidates.py",
+      "bytes": 11873,
+      "sha256": "04185f2617acd757bdd09c9b2db9a84e2d73db4a5a1fb5248e0ad789ff198971"
+    },
+    {
+      "path": "tools/lib/post-transcript-voice.mjs",
+      "bytes": 2020,
+      "sha256": "aa77ebbd0b3feb3316c0ead31f6c290deb5cc1cc94845676919600fa7953d738"
+    },
+    {
+      "path": "tools/build-transcript.mjs",
+      "bytes": 16233,
+      "sha256": "43ea0cab0fd07bb2a0f22ea286f56579111b059d30572c55721bdc89cbb2f116"
+    },
+    {
+      "path": "tools/build-transcript.test.mjs",
+      "bytes": 6481,
+      "sha256": "e30ce971c230993e25de27c79a885224eb9755ac448ed654e58e8340e24efbee"
+    },
+    {
+      "path": "tools/voice-lexicon-candidates.test.mjs",
+      "bytes": 6590,
+      "sha256": "46f6286ca32d3528df65cdb62ce99d761c4611fb31aad572bd40bace44ab31b4"
+    },
+    {
+      "path": "tools/voice-tools.test.mjs",
+      "bytes": 22618,
+      "sha256": "4fe2860484063529ee2c514168b58d7387c4f8c2da451a24d650887128f6a08c"
+    },
+    {
+      "path": "tools/voice-paras-layout.test.mjs",
+      "bytes": 5325,
+      "sha256": "b5f44ccc6c6fff60e328b03bfe6a7d57ef9bb134282dc6b891a87950bb8d149c"
+    },
+    {
+      "path": "cowork-workflow.md",
+      "bytes": 50740,
+      "sha256": "4be45e8720e5d8214af336b3dfff2b890010edf533268cab1cea1c3484b67b84"
+    },
+    {
+      "path": "decisions/README.md",
+      "bytes": 2425,
+      "sha256": "64aabaa36b080cad742f71c5e70959d3eee3e09306e00a769d1a9f23c7494eda"
+    },
+    {
+      "path": "review/voice-memory-cowork-followup-2026-09-14.md",
+      "bytes": 2593,
+      "sha256": "f66a08669a97874453fcd39d8e5b828dffc98f4abcf5d60a45579233d0462256"
+    },
+    {
+      "path": "data/voice-lexicon-candidates/ep54.json",
+      "bytes": 225887,
+      "sha256": "00437d877fc43a547712b8046b357b41212c89e3f3a4417b9863f0fb5591edda"
+    },
+    {
+      "path": "tools/build-cowork-brief.mjs",
+      "bytes": 106050,
+      "sha256": "ac3a769420370fe3d97cdc93bf42626d6386757f6a15e6280be508e8895fc37e"
+    },
+    {
+      "path": "tools/check-cowork-brief.mjs",
+      "bytes": 11696,
+      "sha256": "70475b4bade05512250ed08f146287ed36d5760bb9d196b82c312d82836f9218"
+    },
+    {
+      "path": "tools/script-vs-delivery.py",
+      "bytes": 15391,
+      "sha256": "33cb2d0b02ca27b82daf8317546a2471ab1e52ba03345180645ff687c6b4ac70"
+    },
+    {
+      "path": "tools/voice-edit-verify.py",
+      "bytes": 7748,
+      "sha256": "c64ad0ccacfd303e496a90d57fbbe2ba6cb4b27d37a52a65be9b9b81cc3aff5c"
+    },
+    {
+      "path": "tools/voice-lexicon-attribution.py",
+      "bytes": 9135,
+      "sha256": "f836f0300a59178f66e0dbcd34dc046532a29ba921f8cc79effb116d92faa005"
+    },
+    {
+      "path": "pre-write-transcript-review.md",
+      "bytes": 5307,
+      "sha256": "d164abbb3ef6a3e61e3a5bca604df22d5df5f01e0e5d7cd9ecec5f8a158d3f2b"
+    },
+    {
+      "path": "voice-lexicon-奎叔.md",
+      "bytes": 13260,
+      "sha256": "758e673b18778e9fcd0807775aa6527cdd6db2185c05f7bf53c2e378c1cef8ef"
+    },
+    {
+      "path": "decisions/owner-rulings.jsonl",
+      "bytes": 16005,
+      "sha256": "f4c8c9d98ab141c597fd26eab032d6b9c19d9de5dcf49ee97c6903e921838889"
+    },
+    {
+      "path": "review/error-ledger.jsonl",
+      "bytes": 10061,
+      "sha256": "99e7a8932f67415237ec11970e1ceb4ef692efcffb204ce213e298f909c4814d"
+    },
+    {
+      "path": "episode-registry.json",
+      "bytes": 5383,
+      "sha256": "f46a31bbbfb6989ab446ac2f799ce8ebe8fc88fbea91e12e1c12e021e6a7b903"
+    },
+    {
+      "path": "ep54/draft.md",
+      "bytes": 20947,
+      "sha256": "e0660264a9bfdf42635b3d16805ff46e9a5f39edf8a75f50074ffabb4755629b"
+    },
+    {
+      "path": "ep54/title-and-description.md",
+      "bytes": 598,
+      "sha256": "a1d8624aacbf14822d05b148e79e061668f38ab8cb03faeebc4fcec9a12e5740"
+    },
+    {
+      "path": "ep54/ep54-逐字稿.md",
+      "bytes": 27901,
+      "sha256": "edd91da7d25cbabc0430809c5c57c0496e246f643a03c6368937e07fafb03627"
+    },
+    {
+      "path": "ep54/cowork/brief.research.json",
+      "bytes": 81472,
+      "sha256": "fdd16217adc496d1cfd57f5f991897ae841e701e7f3eb43043f37d005e347246"
+    },
+    {
+      "path": "ep54/cowork/brief.writing.json",
+      "bytes": 80284,
+      "sha256": "21cf4dbacb22aba02f6628eab2fee18c60661566b44cc5b79db152675aada86a"
+    },
+    {
+      "path": "tools/voice-paras-adversarial.test.mjs",
+      "bytes": 4068,
+      "sha256": "0c95f6901da242e9f1bfa15f745e95894080fde94fa242fa5fa09097db245a06"
+    }
+  ],
+  "outside_function_compare": {
+    "outside_paras_prefix_unchanged": true,
+    "outside_paras_suffix_unchanged": true
+  },
+  "commands": {
+    "before_red": {
+      "chunk_id": "cf8ea4",
+      "wall_time_seconds": 0.433771042,
+      "exit_code": 1,
+      "original_token_count": 658,
+      "output": "✖ Codex 獨立反證：純長串與逗號長串保留字序，不丟尾字且長度有界 (27.608709ms)\n✖ Codex 獨立反證：CRLF短尾、數字英文與中間標記不能吞字或造出標記內容 (22.155792ms)\nℹ tests 2\nℹ suites 0\nℹ pass 0\nℹ fail 2\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 89.161416\n\n✖ failing tests:\n\ntest at tools/voice-paras-adversarial.test.mjs:21:1\n✖ Codex 獨立反證：純長串與逗號長串保留字序，不丟尾字且長度有界 (27.608709ms)\n  AssertionError [ERR_ASSERTION]: plain-81\n      at TestContext.<anonymous> (file:///Users/chenkuichen/app/test/docs/self-media/podcast/tools/voice-paras-adversarial.test.mjs:28:12)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.start (node:internal/test_runner/test:1000:17)\n      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {\n    generatedMessage: false,\n    code: 'ERR_ASSERTION',\n    actual: false,\n    expected: true,\n    operator: '==',\n    diff: 'simple'\n  }\n\ntest at tools/voice-paras-adversarial.test.mjs:33:1\n✖ Codex 獨立反證：CRLF短尾、數字英文與中間標記不能吞字或造出標記內容 (22.155792ms)\n  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:\n  + actual - expected\n  \n  + '這是固定的測試內容這是固定的測試內容這是固定的測試內容這是固定的測試內容這是固定的測試內容'\n  - '這是固定的測試內容這是固定的測試內容這是固定的測試內容這是固定的測試內容這是固定的測試內容尾端這七個漢字'\n  \n      at TestContext.<anonymous> (file:///Users/chenkuichen/app/test/docs/self-media/podcast/tools/voice-paras-adversarial.test.mjs:38:10)\n      at Test.runInAsyncScope (node:async_hooks:214:14)\n      at Test.run (node:internal/test_runner/test:1103:25)\n      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)\n      at Test.postRun (node:internal/test_runner/test:1232:19)\n      at Test.run (node:internal/test_runner/test:1160:12)\n      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {\n    generatedMessage: true,\n    code: 'ERR_ASSERTION',\n    actual: '這是固定的測試內容這是固定的測試內容這是固定的測試內容這是固定的測試內容這是固定的測試內容',\n    expected: '這是固定的測試內容這是固定的測試內容這是固定的測試內容這是固定的測試內容這是固定的測試內容尾端這七個漢字',\n    operator: 'strictEqual',\n    diff: 'simple'\n  }\n"
+    },
+    "suite": {
+      "command": "node --test tools/build-transcript.test.mjs tools/run-cowork-handoff.test.mjs tools/voice-lexicon-candidates.test.mjs tools/voice-tools.test.mjs tools/voice-paras-layout.test.mjs tools/voice-paras-adversarial.test.mjs tools/voice-revision-gate.test.mjs tools/post-transcript-voice.test.mjs tools/lib/voice-05-contract.test.mjs",
+      "output": "✔ 逐字稿寫出後自動產生候選，且候選綁 current transcript-timing sha (135.356875ms)\n✔ --check 維持只驗不寫，不偷生候選檔 (47.561542ms)\n✔ 真 build-transcript 寫出後直接完成詞庫候選與累積時序，不必第二條人工指令 (120.014125ms)\n✔ 歸屬工具故障不毀逐字稿，舊 READY 改 GAP，避免新實錄誤吃舊候選 (149.083792ms)\n✔ 上架音檔的廣告與非母帶界線直接寫入逐字稿，錯集來源不接受 (113.445584ms)\n✔ scanner 收窄 contrast、收 b/c、排除 broad/內部文字，且候選永遠不是 exit failure (106.049291ms)\n✔ automatic discovery 拒絕 root/nested artifact 與 public-dir symlink，一般檔案仍可掃描 (10.910667ms)\n✔ episode root symlink 對 scanner 與 --write 都 fail-closed (35.605166ms)\n✔ nested draft/title/caption 與 Audience artifact universe 對齊，不能藏掉 VOICE-05 candidate (3.66975ms)\n✔ shorts 公開文字、rendered entity 與 Unicode default-ignorable 不得形成 zero-candidate blind spot (12.91025ms)\n✔ 中文 directive 跨 TXT physical line／SRT cue 或帶受眾 modifier 都不能漏掃 (4.594708ms)\n✔ reserved namespace 單一不變式：root/nested 的 file/dir/symlink 都是 operational failure (11.245292ms)\n✔ deterministic writer、zero candidate 與 malformed SRT 的 operational boundary (2.386584ms)\n✔ canonical transcript、derived txt 與 SRT 同 utterance 去重，但保留每份 current provenance (1.682125ms)\n✔ 同一 final sentence 的不同 directive hit 不得被 dedupe 成一個 candidate (2.255ms)\n✔ annotation-only final transcript 仍在 deterministic universe，不得用空 receipt 繞過 (1.02975ms)\n✔ transition 依 anchor rel 配對 candidate 任一 current source，不固定第一個 source anchor (1.77375ms)\n✔ 純文字逐字稿以 physical line 分 unit，typed transition 可引用候選前後行 (4.840959ms)\n✔ 純文字逐字稿跨 physical line 的反差仍要命中，不能為 typed anchors 犧牲 scanner recall (2.757958ms)\n✔ TXT candidate location 綁 scan-time paragraph，不得被跨空段的 phantom occurrence 劫持 (5.514084ms)\n✔ handoff 要求 current manifest、每位 reviewer exact coverage、peer SHA、agreement 與結構 anchor (12.260875ms)\n✔ handoff full discovery 不信 submitted manifest 自己宣告的 universe (1.397042ms)\n✔ rewrite candidate 阻擋 handoff；zero candidate 仍可由兩份空 structured receipt 完整簽核 (2.874625ms)\n✔ first_person_self_strategy 要有外部 typed anchor 與第一人稱策略 marker (2.037292ms)\n✔ duplicate reviewer、漂移 quote、transition 假錨點與同句 occurrence 都有 mutation killer (10.112083ms)\n✔ 候選與 receipt 失敗後，清理 EACCES 也不得逃出錄後 hook (81.59ms)\nCOWORK_TRANSCRIPT_REVIEW_GAP ep55 exit=1 summary_target=ep55/cowork/review.md\nCOWORK_TRANSCRIPT_REVIEW_GAP ep55 exit=error summary_target=ep55/cowork/review.md\n回看工具未完成：timeout；記缺件，寫稿繼續。\nCOWORK_TRANSCRIPT_REVIEW_GAP ep56 exit=1 summary_target=ep56/cowork/review.md\nCOWORK_TRANSCRIPT_REVIEW_GAP ep56 exit=error summary_target=ep56/cowork/review.md\n回看工具未完成：timeout；記缺件，寫稿繼續。\n✔ consumer status 在同一隔離目錄從缺件走到當版自審；查詢永不叫 producer (25.10375ms)\n✔ consumer status 真 CLI 在非錄音日、published 與 raw 缺件零寫入，不能拿狀態當已交稿 (230.806125ms)\n✔ research prepare 將週三 snapshot、witness 與 brief 收成單一入口 (0.438167ms)\n✔ research prepare 不需要 caller 提供 daily path，builder 由 registry air_date 自動定位 (0.19975ms)\n✔ writing prepare 先驗 research staged，再建立 writing brief (0.170542ms)\n✔ EP55+ 週三週五 writing prepare 真入口有稿錄回看，缺件仍接 writing builder (2.181333ms)\n✔ check mode 只驗當期 staged，不會重建任何檔案 (0.213083ms)\n✔ child 非零原樣 fail closed，後續步驟不執行 (0.735583ms)\n✔ 非法 phase 直接 usage BLOCK (0.131083ms)\n✔ 明示 recording 接續先驗 canonical receipt，再把模式傳給 builder (0.098042ms)\n✔ 週三接續只重驗 snapshot，不同步改寫已存在的研究來源 (0.056334ms)\n✔ writing 接續仍須先通過 research staged 驗收 (0.042125ms)\n✔ receipt 驗收失敗時接續入口不執行 builder、不自動切回其他 authority (0.119792ms)\n✔ 接續旗標只能用於 prepare，不能以字串冒充 boolean (0.093834ms)\n✔ CLI 拒絕重複接續／日期回填旗標，尚未讀 registry 就停止 (123.928208ms)\n✔ 真 CLI＋stub child 接線：resume（只驗參數與順序） (120.549333ms)\n✔ 真 CLI＋stub child 接線：receipt failure（只驗參數與順序） (56.924584ms)\n✔ 真 CLI＋stub child 接線：ordinary（只驗參數與順序） (104.900084ms)\n✔ 經 symlink script path 啟動仍會執行 main，錯誤必須非零且有輸出 (32.266167ms)\n✔ EP53 起週三正式供料先驗當日證據，再按整季課表準備本週進度 (0.092417ms)\n✔ 課表自動準備不回填 pilot、週五、writing、check、recording 接續或 replay (0.057541ms)\n✔ check-post-close-witness.mjs 不通過就停止供料，不能越過本週證據或課程進度 (0.180416ms)\n✔ prepare-industry-map-week.mjs 不通過就停止供料，不能越過本週證據或課程進度 (0.100625ms)\n✔ 正式週三 prepare 遇到既有 brief.research.json，任何 writer 前就保留已交接來源 (0.626417ms)\n✔ 正式週三 prepare 遇到既有 staged/research-pack.md，任何 writer 前就保留已交接來源 (0.730209ms)\n✔ 研究來源在 check-post-close-witness.mjs 後出現，下一步 writer 前再次停止 (0.583125ms)\n✔ 研究來源在 prepare-industry-map-week.mjs 後出現，下一步 writer 前再次停止 (0.586041ms)\n✔ 研究來源在 prepare-cowork-materials.mjs 後出現，下一步 writer 前再次停止 (0.589458ms)\n✔ EP55 真 CLI＋stub children 確認未來週三七步接線與 podcast-dir（不抓未來資料） (182.621167ms)\n✔ EP54 Friday research prepare 在 build-cowork-brief 之前跑 selection-validation (0.08325ms)\n✔ selection-validation 只掛 Friday research prepare，且 EP52 及更早不追溯 (0.066625ms)\n✔ resume-recording 的 Friday prepare 仍然重跑 selection-validation，不吃上次結果 (0.029167ms)\n✔ executor 對 selection-validation 補 --podcast-dir，且它失敗時 builder 不執行 (0.1055ms)\n✔ EP54 Friday writing prepare 在 research staged 驗過後、build-cowork-brief 之前升格事件檔 (0.039417ms)\n✔ promote-friday-events 只掛 Friday writing prepare，EP52 pilot 與週三不追溯，check／research 不掛 (0.073708ms)\n✔ executor 對 promote-friday-events 補 --podcast-dir，且它失敗時 builder 不執行 (0.100083ms)\n✔ replay research plan replaces witness and propagates flag to material + brief writers (0.054042ms)\n✔ replay writing rechecks research before building writing contract (0.038666ms)\n✔ replay cannot combine recording resume authority (0.052208ms)\n✔ real production CLI rejects replay before running steps (30.881292ms)\n✔ dedicated root without replay flag refuses before opening registry or spawning child (33.531166ms)\n✔ consumer 入口（research check、writing prepare／check）不排 sync-tracking-universe：canonical 同步只屬 Mac 的 research prepare (0.101625ms)\n✔ Claude 反證：短影音標題不污染 cleaned 趨勢；raw 僅供舊 CLI 重現 (171.675292ms)\n✔ 三個不同集數門檻／零次錄音／自發門檻；只寫候選，不改來源 (87.85925ms)\n✔ 單集重複多次不湊三集；稿曾寫一次不稱純自發；錄曾出現不稱拒唸 (66.332708ms)\n✔ 本人明定可用、額外詞三集及未來集排除；重跑 idempotent (119.310416ms)\n✔ 訪談、廣告、錄後改稿不算語料；UTF8 損壞明確失敗 (114.871ms)\n✔ 缺本集不得冒充；缺稿留 GAP；完全同文零候選；現行算法一致 (114.117916ms)\n✔ 錄音 binding 相符留來源證據；片頭註記不能當詞彙 (55.175958ms)\nBUFFER_BOUND {\"lengths\":[39,80,11],\"retained\":130}\n✔ Codex 獨立反證：短段緩衝與短尾再合併仍有 80 字上界 (41.141125ms)\n✔ Codex 獨立反證：混合全形數字、希臘字與英文原序保留 (59.068792ms)\n✔ Codex 獨立反證：純長串與逗號長串保留字序，不丟尾字且長度有界 (172.567ms)\n✔ Codex 獨立反證：CRLF短尾、數字英文與中間標記不能吞字或造出標記內容 (39.463292ms)\nASR_LAYOUT a_normal {\"legacy_segments\":150,\"current_segments\":150,\"input_han\":6000,\"retained_han\":6000,\"ascii_runs_input\":0,\"ascii_runs_output\":0}\nASR_LAYOUT b_comma_only {\"legacy_segments\":150,\"current_segments\":150,\"input_han\":6000,\"retained_han\":6000,\"ascii_runs_input\":0,\"ascii_runs_output\":0}\nASR_LAYOUT c_short_lines {\"legacy_segments\":0,\"current_segments\":150,\"input_han\":6000,\"retained_han\":6000,\"ascii_runs_input\":0,\"ascii_runs_output\":0}\nASR_LAYOUT b_flat_comma_only {\"legacy_segments\":1,\"current_segments\":150,\"input_han\":6000,\"retained_han\":6000,\"ascii_runs_input\":0,\"ascii_runs_output\":0}\nASR_LAYOUT e_no_punct_at_all {\"legacy_segments\":1,\"current_segments\":120,\"input_han\":4800,\"retained_han\":4800,\"ascii_runs_input\":0,\"ascii_runs_output\":0}\nASR_LAYOUT f_short_tail {\"legacy_segments\":1,\"current_segments\":150,\"input_han\":6008,\"retained_han\":6008,\"ascii_runs_input\":0,\"ascii_runs_output\":0}\nASR_LAYOUT g_crlf {\"legacy_segments\":150,\"current_segments\":150,\"input_han\":6000,\"retained_han\":6000,\"ascii_runs_input\":0,\"ascii_runs_output\":0}\nASR_LAYOUT h_digits_with_commas {\"legacy_segments\":1,\"current_segments\":150,\"input_han\":6000,\"retained_han\":6000,\"ascii_runs_input\":750,\"ascii_runs_output\":750}\nASR_LAYOUT i_digits_no_punct {\"legacy_segments\":1,\"current_segments\":120,\"input_han\":4800,\"retained_han\":4800,\"ascii_runs_input\":600,\"ascii_runs_output\":600}\nASR_LAYOUT j_buffer_bound {\"parts_han\":[39,80,11],\"input_han\":130,\"retained_han\":130}\n✔ D 三種 ASR 排版：正常標點／只有逗號的多行／每行不足十二字 (140.719875ms)\n✔ D 修正：零句號也零換行、只有逗號的長串要切成可比段落且不丟字 (42.014583ms)\n✔ D 修正：連逗號都沒有的純長串也要有硬上界，不整篇變 1 段 (46.851958ms)\n✔ D 修正：短尾不能被吞——逗號長串長度非 chunk 整數倍時尾段仍要保留 (54.544417ms)\n✔ D 修正：CRLF 換行不能讓長段落規則失效 (29.588334ms)\n✔ D 修正：數字/英文夾在漢字之間，逗號長串不能把 ABC123 切斷 (46.725625ms)\n✔ D 修正：數字/英文夾在漢字之間，連逗號都沒有時硬上界也不能切斷 ABC123 (31.501333ms)\n✔ D 修正（Round7）：短 buf 累積到快滿又接大 piece，收尾短尾不能把段推過 chunk*2 (36.015542ms)\n✔ 真 Python 通過純口吻；四種改動各非零，不能靠自審宣稱 PASS (202.45375ms)\n✔ 原稿 SHA 比原始 bytes，非法 UTF-8 在 Python 之前就擋下 (1.515334ms)\n✔ 初稿無 voice-only 宣稱與 EP54 舊集均不追套 (1.2555ms)\n✔ 來源漂移、缺件、越界、symlink與自比均擋下 (2.962041ms)\n✔ Python失敗與驗證途中稿變動不放行 (2.795042ms)\n✔ parent symlink 自比／跨集與 hardlink 自比均拒絕 (5.227125ms)\n✔ 實際 self-review consumer 接到 Python，當版來源與四問有效仍擋數字改寫 (35.770792ms)\n✔ --latest-before 挑最近一集「稿與逐字稿都有」的，不是機械 ep-1 (41.152042ms)\n✔ --latest-before 收 epNN 寫法，且是嚴格小於 (89.421292ms)\n✔ 稿源 draft.md 優先、staged 為 fallback (85.431125ms)\n✔ 完全同文不得報成全段遺漏（舊版 quartile<=1.0 會把整份稿當候選） (66.990583ms)\n✔ 開場 0/0 判無法判定，不得擅自當直接進盤 (89.999458ms)\n✔ 逐字稿檔頭從**最早**的招呼語切，不照詞表順序（各位好在前、大家好在後） (50.5585ms)\n✔ 候選段落與數字都明講是候選，不宣稱是拒唸／唸錯 (24.982375ms)\n✔ 預設 podcast 根取工具檔位置，不看 cwd (26.194ms)\n✔ 缺件給清楚訊息與非 0 exit，並寫明不阻擋寫稿 (102.766292ms)\n✔ 真 repo：既有 `script-vs-delivery.py 49` 數字用法照舊可跑 (36.258791ms)\n✔ 四項硬比較：同文 PASS，且只宣稱這四項 (23.507417ms)\n✔ 動到阿拉伯數字必 FAIL 且 exit 1 (19.581ms)\n✔ 動到中文數字串必 FAIL 且 exit 1 (24.047ms)\n✔ 動到單字中文數字+量詞必 FAIL 且 exit 1 (23.344042ms)\n✔ 動到標題必 FAIL 且 exit 1 (21.779875ms)\n✔ 動到marker必 FAIL 且 exit 1 (22.629833ms)\n✔ 普通中文字不當數字：只改口吻不誤擋 (66.245291ms)\n✔ --metrics-json 走 stdout，不寫任何檔（舊版可用它覆寫原稿） (48.110625ms)\n✔ --metrics-json 的 exit code 與逐項結果跟人看模式一致（FAIL 不得被 JSON 吞掉） (45.79925ms)\n✔ 舊寫法 `--metrics-json <out.json>` 明確退回，不默默把路徑當第三個稿 (19.76425ms)\n✔ IO 與用法錯誤可解讀、exit 2、無 traceback (94.515666ms)\n✔ 歸屬分類：自發／拒唸／無法歸屬各自要有證據 (23.9155ms)\n✔ 錄音講過的詞永遠不會被標成拒唸（舊版 j>0 && s==0 就判拒唸） (24.879208ms)\n✔ 稿寫過又自發講過的詞不得標成「純自發」 (21.498708ms)\n✔ 0 組成對集不假裝有證據：不印判定表、exit 2 (61.350416ms)\n✔ 真 repo：語料隨新增實錄增長，逐集都有 draft 與逐字稿，不鎖死歷史集數 (37.997333ms)\n✔ errors=ignore 下這兩份壞檔會被看成同一份（fixture 本身的前提要成立） (0.109708ms)\n✔ voice-edit-verify：非法 UTF-8 不得印 PASS，要 exit 2 且訊息可讀 (43.362625ms)\n✔ script-vs-delivery：非法 UTF-8 是資料問題 exit 2，與缺件 exit 1 分得開 (40.37075ms)\n✔ voice-lexicon-attribution：語料非法 UTF-8 不得靜默略過 (22.783459ms)\n✔ 三支工具沒有任何寫檔路徑 —— 「唯讀」是可反證的，不是 docstring 的自述 (0.450834ms)\nℹ tests 125\nℹ suites 0\nℹ pass 125\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 1374.215542\n",
+      "exit_code": 0
+    },
+    "chain": {
+      "chunk_id": "7dffc8",
+      "wall_time_seconds": 0.844957958,
+      "exit_code": 0,
+      "original_token_count": 185,
+      "output": "CHAINED_BOUND {\"cases\":200,\"pieces_per_case\":60,\"maximum_han\":80}\nBUFFER_BOUND {\"lengths\":[39,80,11],\"retained\":130}\n✔ Codex 獨立反證：固定種子 200 組連續合併壓力測試，保字序與上界 (253.697583ms)\n✔ Codex 獨立反證：短段緩衝與短尾再合併仍有 80 字上界 (24.397792ms)\n✔ Codex 獨立反證：混合全形數字、希臘字與英文原序保留 (37.134625ms)\n✔ Codex 獨立反證：純長串與逗號長串保留字序，不丟尾字且長度有界 (105.352167ms)\n✔ Codex 獨立反證：CRLF短尾、數字英文與中間標記不能吞字或造出標記內容 (26.654542ms)\nℹ tests 5\nℹ suites 0\nℹ pass 5\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 499.971084\n"
+    },
+    "regenerate": {
+      "cmd": "python3 tools/voice-lexicon-candidates.py ep54",
+      "chunk_id": "e1982d",
+      "wall_time_seconds": 0.701688292,
+      "exit_code": 0,
+      "original_token_count": 35,
+      "output": "VOICE_CANDIDATES_CANDIDATES_READY ep54 pairs=14 candidates=14 filtered=42 path=data/voice-lexicon-candidates/ep54.json auto_promote=false\n"
+    },
+    "ep54_report": {
+      "cmd": "python3 tools/script-vs-delivery.py 54",
+      "chunk_id": "5fb74d",
+      "wall_time_seconds": 0.352701083,
+      "exit_code": 0,
+      "original_token_count": 1351,
+      "output": "=== EP54 稿 vs 實錄 ===\n比對集號 EP54（指定集號）  稿源 ep54/draft.md  實錄 ep54/ep54-逐字稿.md\n稿 5,997 字 / 實錄 6,671 字 → 實錄是稿的 111%\n\n--- 1) 開場（前 400 字）---\n  盤面詞 0 / 生活詞 3 → 生活開場\n  大家好歡迎收聽韭菜之聲我是奎叔最近天氣不知道大家有沒有感受到反正南部這邊我是覺得終於可以穿上薄外套然後不用怕曬黑的日子了但是就是換季就會過敏嘛不知道是不是年紀到了這樣然後有觀眾視訊我說上一集我說我現在…\n\n--- 2) 稿上有、實錄比對不到（他跳過的候選，非拒唸判定）：72 段 ---\n  [0%] 大家好，我是奎叔，歡迎回到韭菜之聲。\n  [0%] 不能只看到指數紅，就提高持股的信心。\n  [0%] 那看到什麼，我會把判斷改掉？\n  [0%] 下禮拜有一大堆公司要出來講話。\n  [0%] 台股電子從上游到下游，基本上整條鏈都要站到法人面前，一家一家講第三季。\n  [0%] 面試週有一個特性，同一天走出面試間的人，結果不會一樣。\n  [0%] 這件事等一下第二段會很重要。\n  [0%] 結果呢？ 這禮拜加權跌百分之零點七九、櫃買跌百分之一點七三。 空手這一格其實沒有虧到。 不過我要講清楚，空手不計入命中率。\n  [0%] 我們的分母只算正式點名的預測，沒點名就不算。\n  [0%] 所以這一格是做對了決定，不是加了一分。\n  [0%] - 全新，二四五五，當時寫「已發動、追高別上」。\n  [0%] 這禮拜跌百分之二點四六。 - 順達，三二一一，「流出要避」。 跌百分之六點二二。 - 和桐，一七一四，「流出要避」。 跌百分之七點八一。\n  [0%] - 昇達科，三四九一，「看戲別當佈局」。\n  [0%] 跌百分之五點九八。 - 邁科，六八三一，「看戲別當佈局」。 跌百分之六點二八。 這五檔本週全部收跌，提醒追價風險的方向是有對上的。\n  [0%] 不過我要講，這是避開跌幅的觀察，買進能不能賺錢，要另外驗證。\n  [0%] 這裡有個值得接著想的問題：這週避開它們有幫助，那下週還能不能用同樣的理由判斷？\n  [0%] 第一件，這五檔全部是「不要碰」，不是「去買」。\n  [0%] 全新是叫你別追高，其他提醒也是避開。\n  [0%] 它們「中」的意思其實是，沒去碰是對的，不是賺了百分之六。\n  [0%] 這中間差很多。 你避開一檔跌百分之七的股票，帳戶不會多一毛錢，只是沒有少。 我不想把這個講成戰績。\n  …另 52 段（完整清單見 --all）\n\n--- 3) 實錄有、稿上沒有（他自己加的候選 — 最該學的）：88 段 ---\n  [0%] 大家好,歡迎收聽韭菜之聲，我是奎叔，最近天氣不知道大家有沒有感受到,反正南部這邊我是覺得終於可以穿上薄外套,然後不用怕曬黑的日子了。\n  [0%] 但是就是,換季就會過敏嘛。 不知道是不是年紀到了這樣。 然後有觀眾視訊我說,上一集我說,我現在是看多嘛。\n  [0%] 可是為什麼? 就是叫大家要保守,就是資金部位不要。 放太多了。 其實我覺得這是不衝突的,因為我是說過嘛,就是我的判斷理由還是不變,就是九月是震盪還是很多\n  [0%] 所以,大家要保留現金部位,但是我不會去看空臺股,尤其是科技型別的股票。\n  [0%] 整個市場雖然跟現在的產業是有所背離,但是我還是覺得,大家就是慢慢地等待機會,然後逢低逢低地慢慢佈局。\n  [0%] 我覺得就是,如果從明年來看,我覺得今年的九月應該是,\n  [0%] 相對蠻甜蜜的一個低點。 但最近的近期低點,我是覺得在七月底那一波嘛。 我發現基本上,大家如果持股比較多的話,你會發現基本上,持股的那個線圖,是七月底,然\n  [0%] 那,回頭來看的話,大家是不是覺得七月底那一波,沒跟到是不是覺得有點可惜?\n  [0%] 是我的話,我會覺得很可惜。 如果是七月底才開始玩股票,人會覺得,哇,那怎麼買,你怎麼賺。 那,我們先到第一段的大盤周報好了。\n  [0%] 雖然我是說,如果權值股先上漲,那櫃買的這種小型股應該會有一個延續的波段,但是延續好像只有一天就沒有。\n  [0%] 那成交金額其實它也在說,從禮拜一的9979點,然後收在47億,收在今天的成交的金額只剩下7607億。\n  [0%] 就是,我覺得一整年下來啦,就是從,大家就是如果也常常在聽我的股票的話,\n  [0%] 從今年1月到現在,基本上外資基本上都站在賣方,但是臺股還是不斷的創新高。\n  [0%] 那加權只小跌了0.79%,所以櫃買還是跌了兩倍多。\n  [0%] 所以,我相信大家的傷害是真的不小,但是如果,\n  [0%] 禮拜五,其實因為大家都會忘記說,我禮拜一其實是獲利多少,然後今天獲利多少。\n  [0%] 大家只會說,跟昨天比,跟前一天比。\n  [0%] 或者是跟自己的那個,總會損益嘛。\n  [0%] 那其實如果你有記禮拜一跟今天,你就會發現,啊,其實是差不多的。\n  [0%] 因為,或我用我那個,持倉看板嘛。\n  …另 68 段（完整清單見 --all）\n\n--- 4) 稿內數字 8 個，實錄對不上 6 個（候選，非唸錯判定）---\n  2026  56  54  52  09  3\n  ⚠ 稿寫「1397」他唸「一千三百九十七」也會落進這裡，不等於他唸錯。\n"
+    },
+    "next_episode": {
+      "cmd": "python3 tools/script-vs-delivery.py --latest-before ep55 --json",
+      "chunk_id": "33fbdb",
+      "wall_time_seconds": 0.357766625,
+      "exit_code": 0,
+      "original_token_count": 5116,
+      "output": "{\"schema\": \"script-vs-delivery/1\", \"episode\": 54, \"picked_from\": \"--latest-before 55\", \"podcast_dir\": \"/Users/chenkuichen/app/test/docs/self-media/podcast\", \"script\": \"ep54/draft.md\", \"transcript\": \"ep54/ep54-逐字稿.md\", \"skipped_episodes\": [], \"script_han_chars\": 5997, \"transcript_han_chars\": 6671, \"opening\": {\"market_hits\": 0, \"life_hits\": 3, \"verdict\": \"生活開場\", \"note\": \"\"}, \"skipped_candidates\": [{\"cover\": 0.0, \"text\": \"大家好，我是奎叔，歡迎回到韭菜之聲。\"}, {\"cover\": 0.0, \"text\": \"不能只看到指數紅，就提高持股的信心。\"}, {\"cover\": 0.0, \"text\": \"那看到什麼，我會把判斷改掉？\"}, {\"cover\": 0.0, \"text\": \"下禮拜有一大堆公司要出來講話。\"}, {\"cover\": 0.0, \"text\": \"台股電子從上游到下游，基本上整條鏈都要站到法人面前，一家一家講第三季。\"}, {\"cover\": 0.0, \"text\": \"面試週有一個特性，同一天走出面試間的人，結果不會一樣。\"}, {\"cover\": 0.0, \"text\": \"這件事等一下第二段會很重要。\"}, {\"cover\": 0.0, \"text\": \"結果呢？ 這禮拜加權跌百分之零點七九、櫃買跌百分之一點七三。 空手這一格其實沒有虧到。 不過我要講清楚，空手不計入命中率。\"}, {\"cover\": 0.0, \"text\": \"我們的分母只算正式點名的預測，沒點名就不算。\"}, {\"cover\": 0.0, \"text\": \"所以這一格是做對了決定，不是加了一分。\"}, {\"cover\": 0.0, \"text\": \"- 全新，二四五五，當時寫「已發動、追高別上」。\"}, {\"cover\": 0.0, \"text\": \"這禮拜跌百分之二點四六。 - 順達，三二一一，「流出要避」。 跌百分之六點二二。 - 和桐，一七一四，「流出要避」。 跌百分之七點八一。\"}, {\"cover\": 0.0, \"text\": \"- 昇達科，三四九一，「看戲別當佈局」。\"}, {\"cover\": 0.0, \"text\": \"跌百分之五點九八。 - 邁科，六八三一，「看戲別當佈局」。 跌百分之六點二八。 這五檔本週全部收跌，提醒追價風險的方向是有對上的。\"}, {\"cover\": 0.0, \"text\": \"不過我要講，這是避開跌幅的觀察，買進能不能賺錢，要另外驗證。\"}, {\"cover\": 0.0, \"text\": \"這裡有個值得接著想的問題：這週避開它們有幫助，那下週還能不能用同樣的理由判斷？\"}, {\"cover\": 0.0, \"text\": \"第一件，這五檔全部是「不要碰」，不是「去買」。\"}, {\"cover\": 0.0, \"text\": \"全新是叫你別追高，其他提醒也是避開。\"}, {\"cover\": 0.0, \"text\": \"它們「中」的意思其實是，沒去碰是對的，不是賺了百分之六。\"}, {\"cover\": 0.0, \"text\": \"這中間差很多。 你避開一檔跌百分之七的股票，帳戶不會多一毛錢，只是沒有少。 我不想把這個講成戰績。\"}, {\"cover\": 0.0, \"text\": \"這禮拜這兩檔全中，紀錄才變成四筆裡中兩筆。\"}, {\"cover\": 0.0, \"text\": \"另外那個「已發動、追高別上」的方法，過去十一筆可比的，命中四筆、失準七筆。\"}, {\"cover\": 0.0, \"text\": \"我寧可現在講清楚，也不要等到哪一週連錯三檔，再回頭跟大家解釋。\"}, {\"cover\": 0.0, \"text\": \"保留警告、結果卻錯的：沛亨，六二九一。\"}, {\"cover\": 0.0, \"text\": \"同一週的信驊，五二七四，判「分歧避開」，漲了百分之十一點七七。\"}, {\"cover\": 0.0, \"text\": \"這兩檔就是實實在在打臉的例子。\"}, {\"cover\": 0.0, \"text\": \"籌碼只能幫我看買盤，公司的獲利能不能往上，還是得回到財報。\"}, {\"cover\": 0.0, \"text\": \"我知道講這段不好聽。 但如果我們只在濾網有效的時候拿出來講，那這個節目就沒有存在的必要了。\"}, {\"cover\": 0.0, \"text\": \"上一集留下的三件事，這週已經有兩件能看結果。\"}, {\"cover\": 0.0, \"text\": \"禾伸堂八月營收十四點四億元，年增百分之三十三點二二，低於原先要求的百分之三十七。\"}, {\"cover\": 0.0, \"text\": \"若低於七月四千六百七十五點八億元，\"}, {\"cover\": 0.0, \"text\": \"台積電八月營收五千一百四十八點零六億元，比七月增加百分之十點一，也超過原先四千七百九十八億元的門檻。\"}, {\"cover\": 0.0, \"text\": \"我問的不是哪一檔公司最好，我問的是哪一檔最有機會在這個窗口動起來。\"}, {\"cover\": 0.0, \"text\": \"AI 晶片算得越快、吃電越兇，就越熱，熱到一個程度它就會自己降速。\"}, {\"cover\": 0.0, \"text\": \"營收沒有增加，獲利率卻還在往上爬。\"}, {\"cover\": 0.0, \"text\": \"但我也要講，它本益比仍然高，跌過一段還是需要成長來撐。\"}, {\"cover\": 0.0, \"text\": \"這禮拜下跌的公司很多，下禮拜要面試的也很多。\"}, {\"cover\": 0.0, \"text\": \"體質真的在改善，下禮拜還有兩場法說。\"}, {\"cover\": 0.0, \"text\": \"籌碼不能幫我提名股票，可是可以幫我否決，這檔過不了。\"}, {\"cover\": 0.0, \"text\": \"營收在增，賺錢的效率在退。 方向跟我要找的東西是反的。 這檔我一定要單獨講。 上詮這禮拜跌百分之七點三五，下禮拜九月十六號也在瑞銀那一場。\"}, {\"cover\": 0.0, \"text\": \"但是把財報打開，方向完全相反。\"}, {\"cover\": 0.0, \"text\": \"毛利率從快二十趴掉到零點二趴。\"}, {\"cover\": 0.0, \"text\": \"現在要談反彈，就需要公司拿出獲利恢復的理由。\"}, {\"cover\": 0.0, \"text\": \"我為什麼要花時間講它？ 因為這其實正是我以前犯過的錯。 錯誤帳裡有一筆，當時我把一整個族群貼上同一個標籤說「同步流出」，結果族裡有的爆買、有的被外資反手買回來，方向直接分裂，被打臉。\"}, {\"cover\": 0.0, \"text\": \"那其實是同一個錯誤再犯一次。\"}, {\"cover\": 0.0, \"text\": \"不能包成一句話講。 面試週那句話我再講一次，同一天走出面試間的人，結果不會一樣。 第二順位我看的是亞德客，一五九○，做氣動元件，工廠自動化在用。\"}, {\"cover\": 0.0, \"text\": \"上半年營收年增百分之二十四、稅後純益年增百分之四十三，毛利率百分之四十八點九二、營業利益率百分之三十四點二一，都比去年全年高。\"}, {\"cover\": 0.0, \"text\": \"這禮拜跌百分之七點八九，外資只賣六十張，本益比二十四點六九，比奇鋐便宜一大截，下禮拜還有兩場法說。\"}, {\"cover\": 0.0, \"text\": \"亞德客則是要看工廠自動化需求的復甦。\"}, {\"cover\": 0.0, \"text\": \"兩家公司賺錢的原因不一樣，我這週先把奇鋐這個判斷追完整。\"}, {\"cover\": 0.0, \"text\": \"所以我不會為了湊滿兩個名額，硬把它塞進來。\"}, {\"cover\": 0.0, \"text\": \"這禮拜就一檔。 進場：下禮拜一可成交的價格。 開獎：下禮拜五收盤。 開獎那一集是 EP56。 下面任何一條成立，我就認這個判斷失效，不拖：\"}, {\"cover\": 0.0, \"text\": \"下禮拜我優先觀察奇鋐九月十六日下午三點四十分的論壇。\"}, {\"cover\": 0.0, \"text\": \"如果公司確認伺服器產品組合改善延續，獲利成長的理由就多一份支持。\"}, {\"cover\": 0.0, \"text\": \"如果第三季毛利率展望低於百分之三十，或者明確下修伺服器產品佔比，我就撤回這個判斷。\"}, {\"cover\": 0.0, \"text\": \"公司沒有新增展望的時候，維持待確認，我不把沉默當成變差。\"}, {\"cover\": 0.0, \"text\": \"第三季存貨週轉天數要等財報公布後再追，這是更長期的檢查，不能拿還沒公布的數字判定下週成敗。\"}, {\"cover\": 0.0, \"text\": \"價格這邊，收盤跌破三千一百元。\"}, {\"cover\": 0.0, \"text\": \"大概是這禮拜收盤再往下百分之八。\"}, {\"cover\": 0.0, \"text\": \"籌碼這邊，觀察期間外資單日賣超超過三千張。\"}, {\"cover\": 0.0, \"text\": \"這禮拜外資單日最多賣八百多張，如果單日賣超擴大到三千張，我就會把買盤轉弱的風險提高。\"}, {\"cover\": 0.0, \"text\": \"不講這段，前面那些就只是推銷。\"}, {\"cover\": 0.0, \"text\": \"這個方向要是繼續，前面講的組合故事就要重算。\"}, {\"cover\": 0.0, \"text\": \"第二，營收動能其實已經平了。\"}, {\"cover\": 0.0, \"text\": \"季增百分之零點一七。 現在撐住獲利的是組合跟毛利率，不是出貨量。 如果第三季營收還是持平、毛利率又不再升，那就是兩個引擎一起熄火。\"}, {\"cover\": 0.0, \"text\": \"第三，它在大花錢。 上半年資本支出七十一億，年增百分之一百二十一。 需求沒跟上，後面就是折舊壓在那裡。\"}, {\"cover\": 0.0, \"text\": \"第五，需求端最亮的那條證據，公司沒有背書。\"}, {\"cover\": 0.0, \"text\": \"微軟那個三十八 GW，是彭博報導、路透轉、中央社寫，微軟沒有回應置評。\"}, {\"cover\": 0.0, \"text\": \"這代表遠期擴建計畫要轉成奇鋐的收入，中間還隔著採購、供應商選擇和實際交貨。\"}, {\"cover\": 0.0, \"text\": \"最後一個風險，是這一集結構上的風險。\"}, {\"cover\": 0.0, \"text\": \"伺服器、散熱、封裝，講到底吃的是同一筆雲端資本支出。\"}, {\"cover\": 0.0, \"text\": \"如果 AI 資本支出這個敘事在這五天裡轉向，這一檔會自己承受全部。\"}], \"added_candidates\": [{\"cover\": 0.0, \"text\": \"大家好,歡迎收聽韭菜之聲，我是奎叔，最近天氣不知道大家有沒有感受到,反正南部這邊我是覺得終於可以穿上薄外套,然後不用怕曬黑的日子了。\"}, {\"cover\": 0.0, \"text\": \"但是就是,換季就會過敏嘛。 不知道是不是年紀到了這樣。 然後有觀眾視訊我說,上一集我說,我現在是看多嘛。\"}, {\"cover\": 0.0, \"text\": \"可是為什麼? 就是叫大家要保守,就是資金部位不要。 放太多了。 其實我覺得這是不衝突的,因為我是說過嘛,就是我的判斷理由還是不變,就是九月是震盪還是很多。\"}, {\"cover\": 0.0, \"text\": \"所以,大家要保留現金部位,但是我不會去看空臺股,尤其是科技型別的股票。\"}, {\"cover\": 0.0, \"text\": \"整個市場雖然跟現在的產業是有所背離,但是我還是覺得,大家就是慢慢地等待機會,然後逢低逢低地慢慢佈局。\"}, {\"cover\": 0.0, \"text\": \"我覺得就是,如果從明年來看,我覺得今年的九月應該是,\"}, {\"cover\": 0.0, \"text\": \"相對蠻甜蜜的一個低點。 但最近的近期低點,我是覺得在七月底那一波嘛。 我發現基本上,大家如果持股比較多的話,你會發現基本上,持股的那個線圖,是七月底,然後在八月之後,直接一個反彈。\"}, {\"cover\": 0.0, \"text\": \"那,回頭來看的話,大家是不是覺得七月底那一波,沒跟到是不是覺得有點可惜?\"}, {\"cover\": 0.0, \"text\": \"是我的話,我會覺得很可惜。 如果是七月底才開始玩股票,人會覺得,哇,那怎麼買,你怎麼賺。 那,我們先到第一段的大盤周報好了。\"}, {\"cover\": 0.0, \"text\": \"雖然我是說,如果權值股先上漲,那櫃買的這種小型股應該會有一個延續的波段,但是延續好像只有一天就沒有。\"}, {\"cover\": 0.0, \"text\": \"那成交金額其實它也在說,從禮拜一的9979點,然後收在47億,收在今天的成交的金額只剩下7607億。\"}, {\"cover\": 0.0, \"text\": \"就是,我覺得一整年下來啦,就是從,大家就是如果也常常在聽我的股票的話,\"}, {\"cover\": 0.0, \"text\": \"從今年1月到現在,基本上外資基本上都站在賣方,但是臺股還是不斷的創新高。\"}, {\"cover\": 0.0, \"text\": \"那加權只小跌了0.79%,所以櫃買還是跌了兩倍多。\"}, {\"cover\": 0.0, \"text\": \"所以,我相信大家的傷害是真的不小,但是如果,\"}, {\"cover\": 0.0, \"text\": \"禮拜五,其實因為大家都會忘記說,我禮拜一其實是獲利多少,然後今天獲利多少。\"}, {\"cover\": 0.0, \"text\": \"大家只會說,跟昨天比,跟前一天比。\"}, {\"cover\": 0.0, \"text\": \"或者是跟自己的那個,總會損益嘛。\"}, {\"cover\": 0.0, \"text\": \"那其實如果你有記禮拜一跟今天,你就會發現,啊,其實是差不多的。\"}, {\"cover\": 0.0, \"text\": \"因為,或我用我那個,持倉看板嘛。\"}, {\"cover\": 0.0, \"text\": \"那我就是,他每天都會去記錄說你的波動多少。\"}, {\"cover\": 0.0, \"text\": \"那這樣其實蠻方便的。 那大家會發現說,這禮拜為什麼我沒有, 沒有發圖卡,只有發那個, 本週的臺股大小事。\"}, {\"cover\": 0.0, \"text\": \"因為,我這禮拜都在專心揹我的那個課程。\"}, {\"cover\": 0.0, \"text\": \"那真的是花蠻多心思的,就覺得,啊,有必要嘛。\"}, {\"cover\": 0.0, \"text\": \"就是,找很多資料,然後,不斷地去反覆印證。\"}, {\"cover\": 0.0, \"text\": \"因為畢竟,下半年的波段就是,我發現很少人,\"}, {\"cover\": 0.0, \"text\": \"我發現研討會很少人在講這個東西。\"}, {\"cover\": 0.0, \"text\": \"當然,你說投信投顧業者,他們會去講,但是他們是蠻保守。\"}, {\"cover\": 0.0, \"text\": \"所以我覺得,我也不要去講得太滿。\"}, {\"cover\": 0.0, \"text\": \"然後,我一直在調整我課程的方向。\"}, {\"cover\": 0.0, \"text\": \"然後,課程我有設計一個小遊戲,我覺得這個小遊戲還蠻好玩的。\"}, {\"cover\": 0.0, \"text\": \"就是,跟大家分享一下就是,我設計一個遊戲就是,\"}, {\"cover\": 0.0, \"text\": \"呃,呃,大家都看華爾街,知道嗎?\"}, {\"cover\": 0.0, \"text\": \"然後,他不是在講說,呃,賣一支筆,\"}, {\"cover\": 0.0, \"text\": \"Sell a pen,這是大家印象的蠻深刻的。 然後,我把它變成就是狼人殺的版本。 哈哈哈哈。 去用,透過遊戲去讓大家快速去了解,\"}, {\"cover\": 0.0, \"text\": \"派籌,吸籌, 那籌碼面,然後,呃, 主力的想法是什麼? 那,讓大家在這個遊戲裡面當主力。 然後切身的去說,呃,你今天有持有這個筆,\"}, {\"cover\": 0.0, \"text\": \"你要怎麼賣這一支筆? 那怎麼賣你才會賺得更多? 那怎麼賣你賠的時候,你要怎麼處理才不會賠更多?\"}, {\"cover\": 0.0, \"text\": \"哦,所以,呃,這個就是我覺得,呃,\"}, {\"cover\": 0.0, \"text\": \"因為我發現說,呃,填問卷的人很多都是,\"}, {\"cover\": 0.0, \"text\": \"大家說,哦,呃,因為我把課程設定的時候,\"}, {\"cover\": 0.0, \"text\": \"大家都有買過股票,但是我發現基本上一半的人都是隻有持有ETF。\"}, {\"cover\": 0.0, \"text\": \"那我覺得滿驚訝,就是持有ETF還願意來上這種課程。\"}, {\"cover\": 0.0, \"text\": \"我是覺得滿神奇的。 所以我的課程的難度呢,我要如何快速的在前15分鐘內, 讓大家,哦,至少一個奇品,就是說至少大家的程度是快速被拉到一個概念,\"}, {\"cover\": 0.0, \"text\": \"不能說大家的程度,說一個概念大家都有的狀態下。\"}, {\"cover\": 0.0, \"text\": \"所以我覺得遊戲是一個滿不錯的點子。\"}, {\"cover\": 0.0, \"text\": \"所以是花我這禮拜滿多時間在設計這個遊戲。\"}, {\"cover\": 0.0, \"text\": \"這種高貝塔的股就會直接下殺。\"}, {\"cover\": 0.0, \"text\": \"就是現在這些訊息都是新聞媒體出來的。\"}, {\"cover\": 0.0, \"text\": \"這是我這個訊息所示。 所以大家就把它當作的線索, 但不能只是說, 直接把它當作, 訂單已經出來。 公司端呢,\"}, {\"cover\": 0.0, \"text\": \"不用在為一支個股裡面去做支柱比較,\"}, {\"cover\": 0.0, \"text\": \"為什麼他七八月會直接下殺,\"}, {\"cover\": 0.0, \"text\": \"就是因為七八月, 基本上就是這個, price in的價格, 已經反映在這個財報裡面, 那接下來呢, 就是這個, 我們要看九月說,\"}, {\"cover\": 0.0, \"text\": \"當然你可以說, 我剛剛歸因為剛剛那幾個訊息, 但是我覺得, 這個市場是有刻意在把這個, 因為利空訊息本來就一直在,\"}, {\"cover\": 0.0, \"text\": \"利空這訊息, 其實提前大家都已經知道的事情, 所以大家只是說, 趁這個利空, 提前倒貨出來, 反正每次利空都會有很多,\"}, {\"cover\": 0.0, \"text\": \"這個法人會不會翻轉他們的看法,\"}, {\"cover\": 0.0, \"text\": \"是因為上禮拜的盤面實在, 太亂了, 籌碼真的都不好看, 所以那時候我就選擇留空, 但我不會去硬擠一隻個股,\"}, {\"cover\": 0.0, \"text\": \"有啊, 當然像那個巨有, 巨有真的很猛, 因為我之前賣在, 我記得那時候我的獲利大概, 40%吧, 是台燿還是巨有,\"}, {\"cover\": 0.0, \"text\": \"有一個獲利100%的, 然後反正那時候我就退, 然後我現在看到巨有說, 終於快回到原本的價格了, 這也是蠻令我驚奇的,\"}, {\"cover\": 0.0, \"text\": \"那基本上, 方向都是對的啦, 像全新的話, 像全新的話, 2455, 那時候就說, 這個已發動別最高的一個向線嘛,\"}, {\"cover\": 0.0, \"text\": \"那這禮拜它跌了, 20.6%, 那順達呢, 跌了6.22%, 那和桐跌了7.81%, 那昇達科呢, 跌了5.98%, 邁科跌了6.28%, 看了這個有沒有什麼感覺,\"}, {\"cover\": 0.0, \"text\": \"所以再講幾個, 兩個具體的反例好了, 因為光講比例我覺得太空, 像之前的那個50幾啊, 我說沛亨, 就是那個6291那一隻,\"}, {\"cover\": 0.0, \"text\": \"不能說證明整體都好, 所以我還是, 這個東西下週族群表態, 我覺得這只是一個, 這樣講好像有點太直接,\"}, {\"cover\": 0.0, \"text\": \"但我是覺得說這是一個吸引大家來觀看我節目的方法,\"}, {\"cover\": 0.0, \"text\": \"那老觀眾就是說, 聽聽看看, 然後我還是會去不斷最佳化這個選股方法, 因為我覺得單靠籌碼, 在這個7、8、9月,\"}, {\"cover\": 0.0, \"text\": \"真的是吃力不討好, 我覺得這順風去, 順風去判斷一定是, 準確定會提高, 但是順風的時候誰不會去看股票,\"}, {\"cover\": 0.0, \"text\": \"就是這個族群應該是慢慢的我就會起來,\"}, {\"cover\": 0.0, \"text\": \"所以, 這個我還會繼續觀察, 所以下一步我們就看說, 它才把我增加, 我們就看它的產品有沒有漲價,\"}, {\"cover\": 0.0, \"text\": \"然後再看後續的, 營收的增加速度有沒有再加速, 然後這禮拜大家最關注的應該是不是臺積電的營收嘛,\"}, {\"cover\": 0.0, \"text\": \"哇, 非常漂亮就是, 5148.06億, 那比7月還增加了10%, 而且超過原先的這個門檻, 它自己就是下修那個, 但是大家都知道就是說,\"}, {\"cover\": 0.0, \"text\": \"就是我剛剛有提的就是奇鋐,\"}, {\"cover\": 0.0, \"text\": \"我覺得AI晶片越算越快, 但它吃電越來越兇, 但是裡面也會越來越熱, 那到一定的程度, 他就自己需要降溫,\"}, {\"cover\": 0.0, \"text\": \"因為它不是多靠賣幾臺在賺錢,\"}, {\"cover\": 0.0, \"text\": \"如果有的話, 我還是會再還, 大家就是可以看一下我的, IG後續的發文, 所以奇鋐, 大家要關注的是下禮拜,\"}, {\"cover\": 0.0, \"text\": \"然後營業利率是24%, 去年同期只有16.7%, 他體質是真的有在改善, 但為什麼我這禮拜, 為什麼我沒有選他, 而是選奇鋐,\"}, {\"cover\": 0.0, \"text\": \"是因為這禮拜他其實漲滿多,\"}, {\"cover\": 0.0, \"text\": \"然後大家可以去關注一下, 光寶科跟嘉澤, 光寶科他這禮拜也跌了10.6%, 那毛利率呢, 是從22%一路上升到27%, 他是有改善的,\"}, {\"cover\": 0.0, \"text\": \"但是最近的充滿很難看, 說不定他會, 我現在講上學, 說不定那個外資會打我的臉, 這樣, 先給自己立一個flag,\"}, {\"cover\": 0.0, \"text\": \"好, 那今天的內容, 就分享到這, 因為這禮拜, 其實我沒有做太多的持股的變化, 就是一直在觀察, 當然手還是會癢,\"}, {\"cover\": 0.0, \"text\": \"但是自己盡量不要去做那些動作,\"}, {\"cover\": 0.0, \"text\": \"我之前有在那邊住過辦公室,\"}, {\"cover\": 0.0, \"text\": \"因為之前你在做文藍的時候,\"}, {\"cover\": 0.0, \"text\": \"自己在那邊做一個工作室這樣,\"}, {\"cover\": 0.0, \"text\": \"然後明天呢, 還要開一個小會, 就是我之前不是跟大家講過, 我一個Obsidian的一個社團嗎, 然後他們就是第一場的分享子,\"}, {\"cover\": 0.0, \"text\": \"他們就突發起想說, 要不要就是, 他們覺得說那一天, 他們自己的簡報不太好, 所以他們希望錄影反饋可以第一場,\"}, {\"cover\": 0.0, \"text\": \"那我覺得他們能滿好的, 因為這對我來講也有授音, 我之後要辦臺中場, 那臺中場是9月16號, 然後高雄場也是要接著辦,\"}, {\"cover\": 0.0, \"text\": \"我想說如果可以直接錄影的話,\"}, {\"cover\": 0.0, \"text\": \"那我就是在臺中直接播影片就好,\"}, {\"cover\": 0.0, \"text\": \"我也不用在那邊很緊張的講話,\"}], \"numbers\": {\"in_script\": 8, \"unmatched\": [\"2026\", \"56\", \"52\", \"09\", \"54\", \"3\"]}}\n"
+    }
+  },
+  "comparison": {
+    "baseline": {
+      "eligible_pairs": 14,
+      "ep54": 26.833,
+      "prior_median": 24.777,
+      "rank_low_first": 10
+    },
+    "diffs": [
+      {
+        "episode": "ep33",
+        "before": {
+          "episode": "ep33",
+          "script_han_chars": 5618,
+          "transcript_han_chars": 7470,
+          "script_segments": 184,
+          "transcript_segments": 205,
+          "skipped_candidates": 60,
+          "added_candidates": 84,
+          "fixed_cover_lt_035": {
+            "skipped": 148,
+            "added": 179,
+            "skipped_per_1000_script_han": 26.344,
+            "added_per_1000_transcript_han": 23.963
+          },
+          "mean_script_cover": 0.19217,
+          "mean_transcript_cover": 0.1338
+        },
+        "after": {
+          "episode": "ep33",
+          "script_han_chars": 5618,
+          "transcript_han_chars": 7470,
+          "script_segments": 185,
+          "transcript_segments": 206,
+          "skipped_candidates": 61,
+          "added_candidates": 84,
+          "fixed_cover_lt_035": {
+            "skipped": 149,
+            "added": 180,
+            "skipped_per_1000_script_han": 26.522,
+            "added_per_1000_transcript_han": 24.096
+          },
+          "mean_script_cover": 0.19114,
+          "mean_transcript_cover": 0.13329
+        }
+      },
+      {
+        "episode": "ep35",
+        "before": {
+          "episode": "ep35",
+          "script_han_chars": 2853,
+          "transcript_han_chars": 4953,
+          "script_segments": 85,
+          "transcript_segments": 157,
+          "skipped_candidates": 22,
+          "added_candidates": 82,
+          "fixed_cover_lt_035": {
+            "skipped": 62,
+            "added": 133,
+            "skipped_per_1000_script_han": 21.732,
+            "added_per_1000_transcript_han": 26.852
+          },
+          "mean_script_cover": 0.21869,
+          "mean_transcript_cover": 0.12768
+        },
+        "after": {
+          "episode": "ep35",
+          "script_han_chars": 2853,
+          "transcript_han_chars": 4953,
+          "script_segments": 85,
+          "transcript_segments": 157,
+          "skipped_candidates": 22,
+          "added_candidates": 82,
+          "fixed_cover_lt_035": {
+            "skipped": 62,
+            "added": 133,
+            "skipped_per_1000_script_han": 21.732,
+            "added_per_1000_transcript_han": 26.852
+          },
+          "mean_script_cover": 0.21869,
+          "mean_transcript_cover": 0.12768
+        }
+      },
+      {
+        "episode": "ep36",
+        "before": {
+          "episode": "ep36",
+          "script_han_chars": 4359,
+          "transcript_han_chars": 5558,
+          "script_segments": 136,
+          "transcript_segments": 155,
+          "skipped_candidates": 35,
+          "added_candidates": 63,
+          "fixed_cover_lt_035": {
+            "skipped": 89,
+            "added": 111,
+            "skipped_per_1000_script_han": 20.418,
+            "added_per_1000_transcript_han": 19.971
+          },
+          "mean_script_cover": 0.27417,
+          "mean_transcript_cover": 0.21389
+        },
+        "after": {
+          "episode": "ep36",
+          "script_han_chars": 4359,
+          "transcript_han_chars": 5558,
+          "script_segments": 136,
+          "transcript_segments": 156,
+          "skipped_candidates": 35,
+          "added_candidates": 64,
+          "fixed_cover_lt_035": {
+            "skipped": 89,
+            "added": 112,
+            "skipped_per_1000_script_han": 20.418,
+            "added_per_1000_transcript_han": 20.151
+          },
+          "mean_script_cover": 0.27417,
+          "mean_transcript_cover": 0.21252
+        }
+      },
+      {
+        "episode": "ep39",
+        "before": {
+          "episode": "ep39",
+          "script_han_chars": 4424,
+          "transcript_han_chars": 7672,
+          "script_segments": 131,
+          "transcript_segments": 206,
+          "skipped_candidates": 50,
+          "added_candidates": 122,
+          "fixed_cover_lt_035": {
+            "skipped": 122,
+            "added": 197,
+            "skipped_per_1000_script_han": 27.577,
+            "added_per_1000_transcript_han": 25.678
+          },
+          "mean_script_cover": 0.12048,
+          "mean_transcript_cover": 0.06397
+        },
+        "after": {
+          "episode": "ep39",
+          "script_han_chars": 4424,
+          "transcript_han_chars": 7672,
+          "script_segments": 137,
+          "transcript_segments": 206,
+          "skipped_candidates": 52,
+          "added_candidates": 122,
+          "fixed_cover_lt_035": {
+            "skipped": 125,
+            "added": 197,
+            "skipped_per_1000_script_han": 28.255,
+            "added_per_1000_transcript_han": 25.678
+          },
+          "mean_script_cover": 0.12284,
+          "mean_transcript_cover": 0.06397
+        }
+      },
+      {
+        "episode": "ep42",
+        "before": {
+          "episode": "ep42",
+          "script_han_chars": 6297,
+          "transcript_han_chars": 6711,
+          "script_segments": 191,
+          "transcript_segments": 177,
+          "skipped_candidates": 87,
+          "added_candidates": 81,
+          "fixed_cover_lt_035": {
+            "skipped": 170,
+            "added": 165,
+            "skipped_per_1000_script_han": 26.997,
+            "added_per_1000_transcript_han": 24.586
+          },
+          "mean_script_cover": 0.11553,
+          "mean_transcript_cover": 0.10552
+        },
+        "after": {
+          "episode": "ep42",
+          "script_han_chars": 6297,
+          "transcript_han_chars": 6711,
+          "script_segments": 192,
+          "transcript_segments": 177,
+          "skipped_candidates": 87,
+          "added_candidates": 81,
+          "fixed_cover_lt_035": {
+            "skipped": 171,
+            "added": 165,
+            "skipped_per_1000_script_han": 27.156,
+            "added_per_1000_transcript_han": 24.586
+          },
+          "mean_script_cover": 0.11698,
+          "mean_transcript_cover": 0.10552
+        }
+      },
+      {
+        "episode": "ep44",
+        "before": {
+          "episode": "ep44",
+          "script_han_chars": 3700,
+          "transcript_han_chars": 4498,
+          "script_segments": 108,
+          "transcript_segments": 121,
+          "skipped_candidates": 47,
+          "added_candidates": 64,
+          "fixed_cover_lt_035": {
+            "skipped": 101,
+            "added": 119,
+            "skipped_per_1000_script_han": 27.297,
+            "added_per_1000_transcript_han": 26.456
+          },
+          "mean_script_cover": 0.10317,
+          "mean_transcript_cover": 0.06717
+        },
+        "after": {
+          "episode": "ep44",
+          "script_han_chars": 3700,
+          "transcript_han_chars": 4498,
+          "script_segments": 109,
+          "transcript_segments": 121,
+          "skipped_candidates": 48,
+          "added_candidates": 64,
+          "fixed_cover_lt_035": {
+            "skipped": 102,
+            "added": 119,
+            "skipped_per_1000_script_han": 27.568,
+            "added_per_1000_transcript_han": 26.456
+          },
+          "mean_script_cover": 0.10087,
+          "mean_transcript_cover": 0.06717
+        }
+      },
+      {
+        "episode": "ep45",
+        "before": {
+          "episode": "ep45",
+          "script_han_chars": 5634,
+          "transcript_han_chars": 6789,
+          "script_segments": 200,
+          "transcript_segments": 186,
+          "skipped_candidates": 53,
+          "added_candidates": 52,
+          "fixed_cover_lt_035": {
+            "skipped": 141,
+            "added": 151,
+            "skipped_per_1000_script_han": 25.027,
+            "added_per_1000_transcript_han": 22.242
+          },
+          "mean_script_cover": 0.23992,
+          "mean_transcript_cover": 0.17864
+        },
+        "after": {
+          "episode": "ep45",
+          "script_han_chars": 5634,
+          "transcript_han_chars": 6789,
+          "script_segments": 201,
+          "transcript_segments": 189,
+          "skipped_candidates": 53,
+          "added_candidates": 56,
+          "fixed_cover_lt_035": {
+            "skipped": 142,
+            "added": 154,
+            "skipped_per_1000_script_han": 25.204,
+            "added_per_1000_transcript_han": 22.684
+          },
+          "mean_script_cover": 0.23854,
+          "mean_transcript_cover": 0.17604
+        }
+      },
+      {
+        "episode": "ep46",
+        "before": {
+          "episode": "ep46",
+          "script_han_chars": 5034,
+          "transcript_han_chars": 7475,
+          "script_segments": 177,
+          "transcript_segments": 191,
+          "skipped_candidates": 52,
+          "added_candidates": 70,
+          "fixed_cover_lt_035": {
+            "skipped": 139,
+            "added": 175,
+            "skipped_per_1000_script_han": 27.612,
+            "added_per_1000_transcript_han": 23.411
+          },
+          "mean_script_cover": 0.18859,
+          "mean_transcript_cover": 0.12127
+        },
+        "after": {
+          "episode": "ep46",
+          "script_han_chars": 5034,
+          "transcript_han_chars": 7475,
+          "script_segments": 177,
+          "transcript_segments": 191,
+          "skipped_candidates": 52,
+          "added_candidates": 70,
+          "fixed_cover_lt_035": {
+            "skipped": 139,
+            "added": 175,
+            "skipped_per_1000_script_han": 27.612,
+            "added_per_1000_transcript_han": 23.411
+          },
+          "mean_script_cover": 0.18846,
+          "mean_transcript_cover": 0.12127
+        }
+      },
+      {
+        "episode": "ep47",
+        "before": {
+          "episode": "ep47",
+          "script_han_chars": 4091,
+          "transcript_han_chars": 5166,
+          "script_segments": 137,
+          "transcript_segments": 133,
+          "skipped_candidates": 69,
+          "added_candidates": 73,
+          "fixed_cover_lt_035": {
+            "skipped": 126,
+            "added": 128,
+            "skipped_per_1000_script_han": 30.799,
+            "added_per_1000_transcript_han": 24.777
+          },
+          "mean_script_cover": 0.1119,
+          "mean_transcript_cover": 0.07093
+        },
+        "after": {
+          "episode": "ep47",
+          "script_han_chars": 4091,
+          "transcript_han_chars": 5166,
+          "script_segments": 138,
+          "transcript_segments": 133,
+          "skipped_candidates": 70,
+          "added_candidates": 73,
+          "fixed_cover_lt_035": {
+            "skipped": 127,
+            "added": 128,
+            "skipped_per_1000_script_han": 31.044,
+            "added_per_1000_transcript_han": 24.777
+          },
+          "mean_script_cover": 0.10905,
+          "mean_transcript_cover": 0.07093
+        }
+      },
+      {
+        "episode": "ep48",
+        "before": {
+          "episode": "ep48",
+          "script_han_chars": 5953,
+          "transcript_han_chars": 6272,
+          "script_segments": 180,
+          "transcript_segments": 188,
+          "skipped_candidates": 79,
+          "added_candidates": 89,
+          "fixed_cover_lt_035": {
+            "skipped": 153,
+            "added": 169,
+            "skipped_per_1000_script_han": 25.701,
+            "added_per_1000_transcript_han": 26.945
+          },
+          "mean_script_cover": 0.13876,
+          "mean_transcript_cover": 0.11288
+        },
+        "after": {
+          "episode": "ep48",
+          "script_han_chars": 5953,
+          "transcript_han_chars": 6272,
+          "script_segments": 182,
+          "transcript_segments": 188,
+          "skipped_candidates": 79,
+          "added_candidates": 89,
+          "fixed_cover_lt_035": {
+            "skipped": 154,
+            "added": 169,
+            "skipped_per_1000_script_han": 25.869,
+            "added_per_1000_transcript_han": 26.945
+          },
+          "mean_script_cover": 0.13876,
+          "mean_transcript_cover": 0.11288
+        }
+      },
+      {
+        "episode": "ep49",
+        "before": {
+          "episode": "ep49",
+          "script_han_chars": 3654,
+          "transcript_han_chars": 6524,
+          "script_segments": 115,
+          "transcript_segments": 208,
+          "skipped_candidates": 54,
+          "added_candidates": 150,
+          "fixed_cover_lt_035": {
+            "skipped": 103,
+            "added": 199,
+            "skipped_per_1000_script_han": 28.188,
+            "added_per_1000_transcript_han": 30.503
+          },
+          "mean_script_cover": 0.12373,
+          "mean_transcript_cover": 0.05611
+        },
+        "after": {
+          "episode": "ep49",
+          "script_han_chars": 3654,
+          "transcript_han_chars": 6524,
+          "script_segments": 116,
+          "transcript_segments": 208,
+          "skipped_candidates": 54,
+          "added_candidates": 150,
+          "fixed_cover_lt_035": {
+            "skipped": 104,
+            "added": 199,
+            "skipped_per_1000_script_han": 28.462,
+            "added_per_1000_transcript_han": 30.503
+          },
+          "mean_script_cover": 0.12337,
+          "mean_transcript_cover": 0.05504
+        }
+      },
+      {
+        "episode": "ep50",
+        "before": {
+          "episode": "ep50",
+          "script_han_chars": 3317,
+          "transcript_han_chars": 6529,
+          "script_segments": 114,
+          "transcript_segments": 206,
+          "skipped_candidates": 30,
+          "added_candidates": 109,
+          "fixed_cover_lt_035": {
+            "skipped": 84,
+            "added": 183,
+            "skipped_per_1000_script_han": 25.324,
+            "added_per_1000_transcript_han": 28.029
+          },
+          "mean_script_cover": 0.22418,
+          "mean_transcript_cover": 0.11075
+        },
+        "after": {
+          "episode": "ep50",
+          "script_han_chars": 3317,
+          "transcript_han_chars": 6529,
+          "script_segments": 114,
+          "transcript_segments": 206,
+          "skipped_candidates": 30,
+          "added_candidates": 109,
+          "fixed_cover_lt_035": {
+            "skipped": 84,
+            "added": 183,
+            "skipped_per_1000_script_han": 25.324,
+            "added_per_1000_transcript_han": 28.029
+          },
+          "mean_script_cover": 0.22445,
+          "mean_transcript_cover": 0.11075
+        }
+      },
+      {
+        "episode": "ep51",
+        "before": {
+          "episode": "ep51",
+          "script_han_chars": 2255,
+          "transcript_han_chars": 6575,
+          "script_segments": 78,
+          "transcript_segments": 174,
+          "skipped_candidates": 27,
+          "added_candidates": 124,
+          "fixed_cover_lt_035": {
+            "skipped": 52,
+            "added": 161,
+            "skipped_per_1000_script_han": 23.06,
+            "added_per_1000_transcript_han": 24.487
+          },
+          "mean_script_cover": 0.2357,
+          "mean_transcript_cover": 0.07032
+        },
+        "after": {
+          "episode": "ep51",
+          "script_han_chars": 2255,
+          "transcript_han_chars": 6575,
+          "script_segments": 78,
+          "transcript_segments": 174,
+          "skipped_candidates": 27,
+          "added_candidates": 124,
+          "fixed_cover_lt_035": {
+            "skipped": 52,
+            "added": 161,
+            "skipped_per_1000_script_han": 23.06,
+            "added_per_1000_transcript_han": 24.487
+          },
+          "mean_script_cover": 0.2362,
+          "mean_transcript_cover": 0.07047
+        }
+      },
+      {
+        "episode": "ep54",
+        "before": {
+          "episode": "ep54",
+          "script_han_chars": 5808,
+          "transcript_han_chars": 6671,
+          "script_segments": 176,
+          "transcript_segments": 192,
+          "skipped_candidates": 71,
+          "added_candidates": 88,
+          "fixed_cover_lt_035": {
+            "skipped": 159,
+            "added": 178,
+            "skipped_per_1000_script_han": 27.376,
+            "added_per_1000_transcript_han": 26.683
+          },
+          "mean_script_cover": 0.12175,
+          "mean_transcript_cover": 0.10115
+        },
+        "after": {
+          "episode": "ep54",
+          "script_han_chars": 5808,
+          "transcript_han_chars": 6671,
+          "script_segments": 179,
+          "transcript_segments": 193,
+          "skipped_candidates": 72,
+          "added_candidates": 89,
+          "fixed_cover_lt_035": {
+            "skipped": 161,
+            "added": 179,
+            "skipped_per_1000_script_han": 27.72,
+            "added_per_1000_transcript_han": 26.833
+          },
+          "mean_script_cover": 0.12282,
+          "mean_transcript_cover": 0.101
+        }
+      }
+    ],
+    "old_candidates": [
+      {
+        "word": "沒辦法",
+        "kind": "own_word_candidate",
+        "script_total": 0,
+        "transcript_total": 16
+      },
+      {
+        "word": "我相信",
+        "kind": "own_word_candidate",
+        "script_total": 0,
+        "transcript_total": 18
+      },
+      {
+        "word": "看一下",
+        "kind": "own_word_candidate",
+        "script_total": 0,
+        "transcript_total": 43
+      },
+      {
+        "word": "說真的",
+        "kind": "own_word_candidate",
+        "script_total": 0,
+        "transcript_total": 3
+      },
+      {
+        "word": "齁",
+        "kind": "own_word_candidate",
+        "script_total": 0,
+        "transcript_total": 19
+      },
+      {
+        "word": "扯",
+        "kind": "own_word_candidate",
+        "script_total": 0,
+        "transcript_total": 3
+      },
+      {
+        "word": "各位好",
+        "kind": "refusal_candidate",
+        "script_total": 11,
+        "transcript_total": 0
+      },
+      {
+        "word": "非投資建議",
+        "kind": "refusal_candidate",
+        "script_total": 12,
+        "transcript_total": 0
+      },
+      {
+        "word": "不報明牌",
+        "kind": "refusal_candidate",
+        "script_total": 10,
+        "transcript_total": 0
+      },
+      {
+        "word": "觀念分享",
+        "kind": "refusal_candidate",
+        "script_total": 10,
+        "transcript_total": 0
+      },
+      {
+        "word": "用散戶視角",
+        "kind": "refusal_candidate",
+        "script_total": 7,
+        "transcript_total": 0
+      },
+      {
+        "word": "與大戶座談",
+        "kind": "refusal_candidate",
+        "script_total": 7,
+        "transcript_total": 0
+      },
+      {
+        "word": "韭菜之力",
+        "kind": "refusal_candidate",
+        "script_total": 7,
+        "transcript_total": 0
+      },
+      {
+        "word": "我手上",
+        "kind": "refusal_candidate",
+        "script_total": 10,
+        "transcript_total": 0
+      }
+    ],
+    "new_candidates": [
+      {
+        "word": "沒辦法",
+        "kind": "own_word_candidate",
+        "script_total": 0,
+        "transcript_total": 16
+      },
+      {
+        "word": "我相信",
+        "kind": "own_word_candidate",
+        "script_total": 0,
+        "transcript_total": 18
+      },
+      {
+        "word": "看一下",
+        "kind": "own_word_candidate",
+        "script_total": 0,
+        "transcript_total": 43
+      },
+      {
+        "word": "說真的",
+        "kind": "own_word_candidate",
+        "script_total": 0,
+        "transcript_total": 3
+      },
+      {
+        "word": "齁",
+        "kind": "own_word_candidate",
+        "script_total": 0,
+        "transcript_total": 19
+      },
+      {
+        "word": "扯",
+        "kind": "own_word_candidate",
+        "script_total": 0,
+        "transcript_total": 3
+      },
+      {
+        "word": "各位好",
+        "kind": "refusal_candidate",
+        "script_total": 11,
+        "transcript_total": 0
+      },
+      {
+        "word": "非投資建議",
+        "kind": "refusal_candidate",
+        "script_total": 12,
+        "transcript_total": 0
+      },
+      {
+        "word": "不報明牌",
+        "kind": "refusal_candidate",
+        "script_total": 10,
+        "transcript_total": 0
+      },
+      {
+        "word": "觀念分享",
+        "kind": "refusal_candidate",
+        "script_total": 10,
+        "transcript_total": 0
+      },
+      {
+        "word": "用散戶視角",
+        "kind": "refusal_candidate",
+        "script_total": 7,
+        "transcript_total": 0
+      },
+      {
+        "word": "與大戶座談",
+        "kind": "refusal_candidate",
+        "script_total": 7,
+        "transcript_total": 0
+      },
+      {
+        "word": "韭菜之力",
+        "kind": "refusal_candidate",
+        "script_total": 7,
+        "transcript_total": 0
+      },
+      {
+        "word": "我手上",
+        "kind": "refusal_candidate",
+        "script_total": 10,
+        "transcript_total": 0
+      }
+    ]
+  },
+  "candidate_summary": [
+    {
+      "word": "沒辦法",
+      "kind": "own_word_candidate",
+      "script_total": 0,
+      "transcript_total": 16
+    },
+    {
+      "word": "我相信",
+      "kind": "own_word_candidate",
+      "script_total": 0,
+      "transcript_total": 18
+    },
+    {
+      "word": "看一下",
+      "kind": "own_word_candidate",
+      "script_total": 0,
+      "transcript_total": 43
+    },
+    {
+      "word": "說真的",
+      "kind": "own_word_candidate",
+      "script_total": 0,
+      "transcript_total": 3
+    },
+    {
+      "word": "齁",
+      "kind": "own_word_candidate",
+      "script_total": 0,
+      "transcript_total": 19
+    },
+    {
+      "word": "扯",
+      "kind": "own_word_candidate",
+      "script_total": 0,
+      "transcript_total": 3
+    },
+    {
+      "word": "各位好",
+      "kind": "refusal_candidate",
+      "script_total": 11,
+      "transcript_total": 0
+    },
+    {
+      "word": "非投資建議",
+      "kind": "refusal_candidate",
+      "script_total": 12,
+      "transcript_total": 0
+    },
+    {
+      "word": "不報明牌",
+      "kind": "refusal_candidate",
+      "script_total": 10,
+      "transcript_total": 0
+    },
+    {
+      "word": "觀念分享",
+      "kind": "refusal_candidate",
+      "script_total": 10,
+      "transcript_total": 0
+    },
+    {
+      "word": "用散戶視角",
+      "kind": "refusal_candidate",
+      "script_total": 7,
+      "transcript_total": 0
+    },
+    {
+      "word": "與大戶座談",
+      "kind": "refusal_candidate",
+      "script_total": 7,
+      "transcript_total": 0
+    },
+    {
+      "word": "韭菜之力",
+      "kind": "refusal_candidate",
+      "script_total": 7,
+      "transcript_total": 0
+    },
+    {
+      "word": "我手上",
+      "kind": "refusal_candidate",
+      "script_total": 10,
+      "transcript_total": 0
+    }
+  ],
+  "filtered_summary": [
+    {
+      "word": "我覺得",
+      "kind": null,
+      "script_total": 10,
+      "transcript_total": 271,
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "其實",
+      "kind": null,
+      "script_total": 32,
+      "transcript_total": 482,
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "基本上",
+      "kind": null,
+      "script_total": 3,
+      "transcript_total": 55,
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "真的",
+      "kind": null,
+      "script_total": 40,
+      "transcript_total": 215,
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "講一下",
+      "kind": null,
+      "script_total": 1,
+      "transcript_total": 30,
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "老實說",
+      "kind": null,
+      "script_total": 1,
+      "transcript_total": 1,
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "坦白講",
+      "kind": null,
+      "script_total": 0,
+      "transcript_total": 1,
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "有趣",
+      "kind": null,
+      "script_total": 3,
+      "transcript_total": 27,
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "漂亮",
+      "kind": null,
+      "script_total": 10,
+      "transcript_total": 40,
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "開心",
+      "kind": null,
+      "script_total": 1,
+      "transcript_total": 22,
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "嚇到",
+      "kind": null,
+      "script_total": 0,
+      "transcript_total": 3,
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "慘",
+      "kind": null,
+      "script_total": 6,
+      "transcript_total": 17,
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "猛",
+      "kind": null,
+      "script_total": 3,
+      "transcript_total": 8,
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "誇張",
+      "kind": null,
+      "script_total": 3,
+      "transcript_total": 5,
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "痛苦",
+      "kind": null,
+      "script_total": 0,
+      "transcript_total": 2,
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "舒服",
+      "kind": null,
+      "script_total": 2,
+      "transcript_total": 3,
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "難看",
+      "kind": null,
+      "script_total": 2,
+      "transcript_total": 4,
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "分點",
+      "kind": null,
+      "script_total": 68,
+      "transcript_total": 52,
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "主力",
+      "kind": null,
+      "script_total": 12,
+      "transcript_total": 31,
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "出貨",
+      "kind": null,
+      "script_total": 15,
+      "transcript_total": 16,
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "表態",
+      "kind": null,
+      "script_total": 5,
+      "transcript_total": 17,
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "發動",
+      "kind": null,
+      "script_total": 20,
+      "transcript_total": 12,
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "下車",
+      "kind": null,
+      "script_total": 12,
+      "transcript_total": 14,
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "埋伏",
+      "kind": null,
+      "script_total": 20,
+      "transcript_total": 20,
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "惜售",
+      "kind": null,
+      "script_total": 3,
+      "transcript_total": 4,
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "偷偷收貨",
+      "kind": null,
+      "script_total": 0,
+      "transcript_total": 2,
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "量縮反彈",
+      "kind": null,
+      "script_total": 1,
+      "transcript_total": 1,
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "枯竭",
+      "kind": null,
+      "script_total": 0,
+      "transcript_total": 1,
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "人道走廊",
+      "kind": null,
+      "script_total": 0,
+      "transcript_total": 2,
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "隔日沖",
+      "kind": null,
+      "script_total": 5,
+      "transcript_total": 9,
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "對做",
+      "kind": null,
+      "script_total": 6,
+      "transcript_total": 8,
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "箱形整理",
+      "kind": null,
+      "script_total": 0,
+      "transcript_total": 1,
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "毛利率",
+      "kind": null,
+      "script_total": 34,
+      "transcript_total": 28,
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "本益比",
+      "kind": null,
+      "script_total": 19,
+      "transcript_total": 20,
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "業外",
+      "kind": null,
+      "script_total": 10,
+      "transcript_total": 10,
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "歸母淨利",
+      "kind": null,
+      "script_total": 5,
+      "transcript_total": 4,
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "基期",
+      "kind": null,
+      "script_total": 2,
+      "transcript_total": 2,
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "除息",
+      "kind": null,
+      "script_total": 38,
+      "transcript_total": 10,
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "法說",
+      "kind": null,
+      "script_total": 39,
+      "transcript_total": 32,
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "財報",
+      "kind": null,
+      "script_total": 38,
+      "transcript_total": 41,
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "大家好",
+      "kind": null,
+      "script_total": 1,
+      "transcript_total": 15,
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "transcript_count_not_zero",
+        "script_count_not_zero"
+      ]
+    },
+    {
+      "word": "買進就漲停",
+      "kind": null,
+      "script_total": 14,
+      "transcript_total": 10,
+      "filtered_reasons": [
+        "transcript_count_not_zero",
+        "script_count_not_zero",
+        "spontaneous_episode_count_lt_3"
+      ]
+    }
+  ],
+  "deferred": [
+    "A binding owner-rulings until actual Wed unattended receipt",
+    "C digested research contract until actual Wed unattended receipt"
+  ],
+  "untouched_verified": true
+}

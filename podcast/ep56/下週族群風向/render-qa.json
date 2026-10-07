@@ -1,0 +1,325 @@
+{
+  "status": "DRAFT_RENDERED_PENDING_MUTUAL_REVIEW",
+  "draft": true,
+  "release_ready": false,
+  "generated_at": "2026-09-19T09:53:03.760Z",
+  "source_hashes": {
+    "definition-lock.json": "3cb5b0a9c84447884ccad50bbb681264c559e1a16637d0eba7a704b471beb3bd",
+    "verdicts.computed.json": "f2c150454e702511a5155cbe6e51f6aa8980b95375c9a1526f6871d5456c0c09",
+    "scoring-population.json": "ebb3b063a0639ca9d91373517e1d92888f712beb1e97b03402451cc3080776f7",
+    "market-pack.json": "cd760a9d034953abce8deacfa0b17c8ab371d0bacddb65fba6ce8a0bdca17eae",
+    "biaotai-scan.json": "b09b37d3d4632842ee77d837eee659a2629111b04bfe9c6b03c0ef75a7719ad1",
+    "selection-first-pass.json": "6bd5875daee821921275982a4e260e4d91535453a52a30177a9653d2baea78b9",
+    "selection-preflight.json": "e739e41b77c595a7af5f85abc9caba3fb2cc0f8f9972679c431a392d187facd9",
+    "selection-finalization.json": "0f96229938ee714c01d25375e85df72ab2d387cd1b7827f351480a4b7c395ee0",
+    "publication-confirmations/ep54-owner-20260919.json": "02b834e24151ca76c4ac7041436de69bc618a8fb12084f4c163a816e8210c487",
+    "下週族群風向/twse-holiday-schedule.json": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+    "research-mainline-shadow-settlement.json": "b1d2b621355eb4939487d0c6d8585b0a0e780d62a18781e8ad8e62e693c2962e",
+    "research-mainline-shadow-policy-v1.json": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307",
+    "frozen-calls.json": "e8115451035e6cdc79bf1257ef6f38ad75438b9024ea80a0384b2600682764af"
+  },
+  "canonical_frozen_calls": {
+    "path": "ep56/frozen-calls.json",
+    "sha256": "e8115451035e6cdc79bf1257ef6f38ad75438b9024ea80a0384b2600682764af",
+    "written_by_renderer": false
+  },
+  "card2_reveal_mode": "owner-confirmed-publication",
+  "source_publication_proof": "owner_confirmed",
+  "publication_confirmation": "publication-confirmations/ep54-owner-20260919.json",
+  "market_as_of": "2026-09-18",
+  "market_advancing_share_pct": 66.8,
+  "q1_research_issuance": {
+    "lane": "research_mainline",
+    "state": "MISSED_ISSUANCE",
+    "verified_empty": false,
+    "issuance_ref": null,
+    "process_settlement_ref": {
+      "path": "ep56/research-mainline-shadow-settlement.json",
+      "sha256": "b1d2b621355eb4939487d0c6d8585b0a0e780d62a18781e8ad8e62e693c2962e"
+    },
+    "index_entry": {
+      "episode": "ep56",
+      "cohort_kind": "WEEKLY",
+      "sequence": 3,
+      "selection_date": "2026-09-18"
+    },
+    "scanner_main_ranking_not_public": {
+      "codes": [
+        "3034",
+        "2027"
+      ],
+      "note": "A3 scanner Q1 是已停用策略的研究軌跡，只留內部；不回填公開 Q1（card-format-system §4.1 榜單來源 v3）。"
+    },
+    "release_blocker": null
+  },
+  "observation_window": {
+    "start": "2026-09-21",
+    "end": "2026-09-24",
+    "sessions": [
+      "2026-09-21",
+      "2026-09-22",
+      "2026-09-23",
+      "2026-09-24"
+    ],
+    "note": "觀察窗 4 個交易日；2026-09-25(Fri) 中秋節休市（TWSE holidaySchedule sha256=7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117）"
+  },
+  "trial_counts_internal_not_public": {
+    "大中": 0,
+    "中": 1,
+    "失準": 1,
+    "平手": 3
+  },
+  "trial_hit_rate_internal_not_public": 50,
+  "rows": [
+    {
+      "code": "3017",
+      "name": "奇鋐",
+      "slot": "值得埋伏",
+      "verdict": "平手",
+      "return_pct": 5.376344086,
+      "excess_pct_points": -0.5038,
+      "return_basis": "monday_open_to_friday_close_total_return",
+      "quadrant": "q1"
+    },
+    {
+      "code": "3211",
+      "name": "順達",
+      "slot": "雙賣，流出要避",
+      "verdict": "平手",
+      "return_pct": 1.657459,
+      "excess_pct_points": -0.6267,
+      "return_basis": "previous_close_to_friday_close_total_return",
+      "quadrant": "q3"
+    },
+    {
+      "code": "3227",
+      "name": "原相",
+      "slot": "雙賣，流出要避",
+      "verdict": "平手",
+      "return_pct": 2.479339,
+      "excess_pct_points": 0.1951,
+      "return_basis": "previous_close_to_friday_close_total_return",
+      "quadrant": "q3"
+    },
+    {
+      "code": "3406",
+      "name": "玉晶光",
+      "slot": "看戲別當佈局",
+      "verdict": "中",
+      "return_pct": -8.301887,
+      "excess_pct_points": -10.5861,
+      "return_basis": "previous_close_to_friday_close_total_return",
+      "quadrant": "q4"
+    },
+    {
+      "code": "3105",
+      "name": "穩懋",
+      "slot": "看戲別當佈局",
+      "verdict": "失準",
+      "return_pct": 14.285714,
+      "excess_pct_points": 12.0015,
+      "return_basis": "previous_close_to_friday_close_total_return",
+      "quadrant": "q4"
+    }
+  ],
+  "fonts_loaded": {
+    "Noto Serif TC": true,
+    "Noto Sans TC": true,
+    "Gloock": true,
+    "PlexMono": true,
+    "PlexMonoB": true
+  },
+  "generic": {
+    "cardCount": 4,
+    "sizes": [
+      {
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "width": 1080,
+        "height": 1080
+      }
+    ],
+    "overflow": [],
+    "clipping": [],
+    "scrollNoCut": [],
+    "safeAreaErrors": [],
+    "weekdayErrors": [],
+    "weekdayMatches": [
+      "2026-09-18(Fri)",
+      "2026-09-21(Mon)",
+      "2026-09-24(Thu)",
+      "2026-09-18(Fri)",
+      "2026-09-14(Mon)",
+      "2026-09-18(Fri)",
+      "2026-09-11(Fri)",
+      "2026-09-18(Fri)",
+      "2026-09-18(Fri)",
+      "2026-09-14(Mon)",
+      "2026-09-18(Fri)",
+      "2026-09-11(Fri)",
+      "2026-09-18(Fri)",
+      "2026-09-18(Fri)",
+      "2026-09-21(Mon)",
+      "2026-09-24(Thu)",
+      "2026-09-25(Fri)"
+    ],
+    "unpairedDates": [],
+    "colors": [
+      "rgb(244, 238, 225)",
+      "rgb(244, 238, 225)",
+      "rgb(244, 238, 225)",
+      "rgb(35, 32, 27)"
+    ],
+    "cornerColors": [
+      [
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)"
+      ],
+      [
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)"
+      ],
+      [
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)"
+      ],
+      [
+        "rgb(35, 32, 27)",
+        "rgb(35, 32, 27)",
+        "rgb(35, 32, 27)",
+        "rgb(35, 32, 27)"
+      ]
+    ],
+    "emDash": 0,
+    "fonts": {
+      "Noto Sans TC": true,
+      "Noto Serif TC": true,
+      "Gloock": true,
+      "PlexMono": true,
+      "PlexMonoB": true
+    },
+    "dupFootnotes": [],
+    "balance": [
+      {
+        "card": 1,
+        "firstTop": 64,
+        "maxGap": 357,
+        "gapAt": 251
+      },
+      {
+        "card": 2,
+        "firstTop": 64,
+        "maxGap": 79,
+        "gapAt": 581
+      },
+      {
+        "card": 3,
+        "firstTop": 64,
+        "maxGap": 124,
+        "gapAt": 175
+      },
+      {
+        "card": 4,
+        "firstTop": 64,
+        "maxGap": 141,
+        "gapAt": 464
+      }
+    ]
+  },
+  "actual": {
+    "roles": [
+      "cover",
+      "opening",
+      "matrix",
+      "quadrants"
+    ],
+    "scoreStripCount": 1,
+    "trialMode": "owner-confirmed-publication",
+    "trialNote": "",
+    "openingText": "韭菜之聲 EP.56 · 下週族群表態\n截至 2026-09-18(Fri) · 2/4\n上週 5 檔，這週對答案\n0\n大中\n1\n中\n1\n失準\n3\n平手\nEP54 上週判斷\t9/14–9/18 本週實際\t判定\n奇鋐 3017\n值得埋伏\n\t漲 5.4%\n週一開盤至週五收盤\n\t平手\n順達 3211\n雙賣，流出要避\n\t漲 1.7%\n落後大盤 0.6 個百分點\n\t平手\n原相 3227\n雙賣，流出要避\n\t漲 2.5%\n領先大盤 0.2 個百分點\n\t平手\n玉晶光 3406\n看戲別當佈局\n\t跌 8.3%\n落後大盤 10.6 個百分點\n\t中\n穩懋 3105\n看戲別當佈局\n\t漲 14.3%\n領先大盤 12.0 個百分點\n\t失準\n開獎\n奇鋐：2026-09-14(Mon) 開盤 → 2026-09-18(Fri) 收盤\n其餘 4 檔：2026-09-11(Fri) 收盤 → 2026-09-18(Fri) 收盤\n依原卡判定 · 漲跌幅已納入除權息",
+    "openingPills": 5,
+    "rows": [
+      {
+        "code": "3017",
+        "count": 1,
+        "verdict": "tbd"
+      },
+      {
+        "code": "3211",
+        "count": 1,
+        "verdict": "tbd"
+      },
+      {
+        "code": "3227",
+        "count": 1,
+        "verdict": "tbd"
+      },
+      {
+        "code": "3406",
+        "count": 1,
+        "verdict": "hit"
+      },
+      {
+        "code": "3105",
+        "count": 1,
+        "verdict": "miss"
+      }
+    ],
+    "revealDetails": [
+      "週一開盤至週五收盤",
+      "落後大盤 0.6 個百分點",
+      "領先大盤 0.2 個百分點",
+      "落後大盤 10.6 個百分點",
+      "領先大盤 12.0 個百分點"
+    ],
+    "coverTitle": "下週誰先表態？",
+    "coverKicker": "週五兩市 67% 上漲之後",
+    "coverHighlights": [
+      "埋伏 0 檔"
+    ],
+    "matrix": [
+      "6147",
+      "6620",
+      "3227",
+      "3533",
+      "2472",
+      "6274"
+    ],
+    "ranking": [
+      "6147",
+      "6620",
+      "3227",
+      "3533",
+      "2472",
+      "6274"
+    ],
+    "quadrantCounts": [
+      0,
+      2,
+      2,
+      2
+    ],
+    "forbiddenStructures": 0,
+    "releaseReady": "false"
+  },
+  "errors": [],
+  "blockers": [
+    "本 renderer 的 render-qa 只驗渲染，不取代 check-card-qa、公開版本存證與跨模型驗收。"
+  ]
+}

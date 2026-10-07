@@ -1,0 +1,22 @@
+{
+  "_note": "錄音開獎線專用。本檔不得放本集新 call contracts；post_result_adjudication 只能在 owner 真有事後裁定時手動填入。",
+  "schema_version": "reveal-adjudication-v1",
+  "target_episode": "EP52",
+  "source_episode": "EP50",
+  "evaluation_order": [
+    "data_pending",
+    "invalidation",
+    "threshold",
+    "large_hit_upgrade"
+  ],
+  "reveal_profile_source": {
+    "path": "ep50/forecast-contracts.json",
+    "sha256": "26c27ce5996b199c4d6191c14459113c42ac26f930200c8d3fbbbe9f57b75385"
+  },
+  "reveal_population_source": {
+    "path": "ep50/published-calls.json",
+    "sha256": "2039acebc633a01165f6189b3b30abc06d7bac129e8d73aa16b2d5dcffacd960"
+  },
+  "profile_snapshots": {},
+  "post_result_adjudication": null
+}

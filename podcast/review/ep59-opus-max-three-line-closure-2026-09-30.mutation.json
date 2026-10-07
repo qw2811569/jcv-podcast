@@ -1,0 +1,341 @@
+{
+  "baseline": {
+    "gate": {
+      "tests": 8,
+      "pass": 8,
+      "fail": 0,
+      "failed": []
+    },
+    "notion": {
+      "tests": 13,
+      "pass": 13,
+      "fail": 0,
+      "failed": []
+    },
+    "delivery": {
+      "tests": 62,
+      "pass": 62,
+      "fail": 0,
+      "failed": []
+    },
+    "author": {
+      "tests": 4,
+      "pass": 4,
+      "fail": 0,
+      "failed": []
+    },
+    "trigger": {
+      "tests": 5,
+      "pass": 5,
+      "fail": 0,
+      "failed": []
+    }
+  },
+  "results": [
+    {
+      "id": "G1 標題行算進第一段正文",
+      "verdict": "KILLED",
+      "fail": 5,
+      "tests": 8,
+      "failed": [
+        "EP59 真稿節錄：族群榜獨立段、強弱代表與當期數據都在正文，毫秒級通過",
+        "只有 H2 標題寫「本週族群榜」、正文沒有榜：必紅（EP59 漏洞）",
+        "有起點句但正文缺正式榜強／弱代表或當期數據：逐項紅；明說沒有主軸可免數據門檻",
+        "起點寫在 HTML 註解或只有起點沒有正文都不算；缺正式榜 fail closed"
+      ]
+    },
+    {
+      "id": "G2 拿掉強勢代表檢查",
+      "verdict": "KILLED",
+      "fail": 1,
+      "tests": 8,
+      "failed": [
+        "有起點句但正文缺正式榜強／弱代表或當期數據：逐項紅；明說沒有主軸可免數據門檻"
+      ]
+    },
+    {
+      "id": "G3 拿掉弱勢代表檢查",
+      "verdict": "KILLED",
+      "fail": 1,
+      "tests": 8,
+      "failed": [
+        "有起點句但正文缺正式榜強／弱代表或當期數據：逐項紅；明說沒有主軸可免數據門檻"
+      ]
+    },
+    {
+      "id": "G4 數據門檻歸零",
+      "verdict": "KILLED",
+      "fail": 1,
+      "tests": 8,
+      "failed": [
+        "有起點句但正文缺正式榜強／弱代表或當期數據：逐項紅；明說沒有主軸可免數據門檻"
+      ]
+    },
+    {
+      "id": "G5 任何行都當起點",
+      "verdict": "KILLED",
+      "fail": 6,
+      "tests": 8,
+      "failed": [
+        "EP59 真稿節錄：族群榜獨立段、強弱代表與當期數據都在正文，毫秒級通過",
+        "只有 H2 標題寫「本週族群榜」、正文沒有榜：必紅（EP59 漏洞）",
+        "有起點句但正文缺正式榜強／弱代表或當期數據：逐項紅；明說沒有主軸可免數據門檻",
+        "起點寫在 HTML 註解或只有起點沒有正文都不算；缺正式榜 fail closed"
+      ]
+    },
+    {
+      "id": "G6 沒有主軸永遠不認",
+      "verdict": "KILLED",
+      "fail": 1,
+      "tests": 8,
+      "failed": [
+        "有起點句但正文缺正式榜強／弱代表或當期數據：逐項紅；明說沒有主軸可免數據門檻"
+      ]
+    },
+    {
+      "id": "G7 拿掉對帳單正文檢查",
+      "verdict": "KILLED",
+      "fail": 1,
+      "tests": 8,
+      "failed": [
+        "第二段每週對帳單只在段落標題、正文沒講：必紅"
+      ]
+    },
+    {
+      "id": "W1 錄前 gate 不接 EP60+ 正文檢查",
+      "verdict": "KILLED",
+      "fail": 1,
+      "tests": 8,
+      "failed": [
+        "寫稿驗收與錄前 gate 都呼叫同一支正文檢查：真稿不報族群榜，只有標題必紅"
+      ]
+    },
+    {
+      "id": "W2 寫稿驗收不接正文檢查",
+      "verdict": "KILLED",
+      "fail": 1,
+      "tests": 8,
+      "failed": [
+        "寫稿驗收與錄前 gate 都呼叫同一支正文檢查：真稿不報族群榜，只有標題必紅"
+      ]
+    },
+    {
+      "id": "W3 錄音頁不把起點變 heading",
+      "verdict": "KILLED",
+      "fail": 1,
+      "tests": 8,
+      "failed": [
+        "gate 認可的起點在 EP60+ 錄音頁一定是 heading；下一層 Markdown 標題也可當起點"
+      ]
+    },
+    {
+      "id": "N1 拿掉 block 型別比對（F1）",
+      "verdict": "KILLED",
+      "fail": 2,
+      "tests": 13,
+      "failed": [
+        "EP60 recording page makes fixed Wednesday units visible without changing spoken words",
+        "EP60 本人把段落轉成標題（文字相同）也是本人手改：保留頁面、零寫入"
+      ]
+    },
+    {
+      "id": "N2 讀回指紋不含型別（F5）",
+      "verdict": "KILLED",
+      "fail": 1,
+      "tests": 13,
+      "failed": [
+        "型別讀回指紋與 v2 投影指紋都含 block 型別；EP59 舊版投影只看文字（F5）"
+      ]
+    },
+    {
+      "id": "N3 v2 投影指紋不含型別（F5）",
+      "verdict": "KILLED",
+      "fail": 1,
+      "tests": 13,
+      "failed": [
+        "型別讀回指紋與 v2 投影指紋都含 block 型別；EP59 舊版投影只看文字（F5）"
+      ]
+    },
+    {
+      "id": "D1 投影指紋換成讀回指紋（F3）",
+      "verdict": "KILLED",
+      "fail": 2,
+      "tests": 62,
+      "failed": [
+        "F3：recording_version 與通知綁獨立重算的當版值，不是自己比自己；EP60 用 v2 版型",
+        "EP60 可錄先交：Claude 關鍵事實讀 ACCEPT 後、Codex 之前就交 Notion 頁並通知；正式採用沿用同頁零寫入"
+      ]
+    },
+    {
+      "id": "D2 layout_version 寫死 1（F3）",
+      "verdict": "KILLED",
+      "fail": 1,
+      "tests": 62,
+      "failed": [
+        "F3：recording_version 與通知綁獨立重算的當版值，不是自己比自己；EP60 用 v2 版型"
+      ]
+    },
+    {
+      "id": "D5 標題 SHA 換成稿 SHA（F3）",
+      "verdict": "KILLED",
+      "fail": 1,
+      "tests": 62,
+      "failed": [
+        "F3：recording_version 與通知綁獨立重算的當版值，不是自己比自己；EP60 用 v2 版型"
+      ]
+    },
+    {
+      "id": "P1 通知前綴改用讀回指紋（F3）",
+      "verdict": "KILLED",
+      "fail": 1,
+      "tests": 62,
+      "failed": [
+        "F3：recording_version 與通知綁獨立重算的當版值，不是自己比自己；EP60 用 v2 版型"
+      ]
+    },
+    {
+      "id": "P2 通知網址不讀 recording_version（F3）",
+      "verdict": "KILLED",
+      "fail": 1,
+      "tests": 62,
+      "failed": [
+        "F3：recording_version 與通知綁獨立重算的當版值，不是自己比自己；EP60 用 v2 版型"
+      ]
+    },
+    {
+      "id": "D3 拿掉 staged 同版沿用（F4）",
+      "verdict": "KILLED",
+      "fail": 5,
+      "tests": 62,
+      "failed": [
+        "F4a：staged 頁與當版同一投影 → 沿用同一頁，零新頁零寫入，recording_version 指向 staged 頁",
+        "F4b＋F2：staged 頁停在舊投影 → fail closed、零寫入；分叉訊號具名新舊投影、責任在 Code",
+        "EP60 可錄先交：Claude 關鍵事實讀 ACCEPT 後、Codex 之前就交 Notion 頁並通知；正式採用沿用同頁零寫入",
+        "EP60 可錄稿已交後 Codex 失敗：錄音頁不動、通知先講錄音不受影響；同版重試重用 Claude 且不重發"
+      ]
+    },
+    {
+      "id": "F2 拿掉正式層分叉訊號",
+      "verdict": "KILLED",
+      "fail": 2,
+      "tests": 62,
+      "failed": [
+        "F4b＋F2：staged 頁停在舊投影 → fail closed、零寫入；分叉訊號具名新舊投影、責任在 Code",
+        "可錄頁已交後新版出現：可錄與正式兩層都只發 Code 分叉訊號、零覆寫；Claude 差異重審只在錄音路徑"
+      ]
+    },
+    {
+      "id": "R1 關掉可錄先交",
+      "verdict": "KILLED",
+      "fail": 4,
+      "tests": 62,
+      "failed": [
+        "EP60 可錄先交：Claude 關鍵事實讀 ACCEPT 後、Codex 之前就交 Notion 頁並通知；正式採用沿用同頁零寫入",
+        "EP60 可錄稿已交後 Codex 失敗：錄音頁不動、通知先講錄音不受影響；同版重試重用 Claude 且不重發",
+        "EP60+ 週三可錄頁先過固定單元 gate：缺族群榜正文不先上 Notion，互審 lane 照常",
+        "可錄頁已交後新版出現：可錄與正式兩層都只發 Code 分叉訊號、零覆寫；Claude 差異重審只在錄音路徑"
+      ]
+    },
+    {
+      "id": "R3 可錄頁不過固定單元 gate",
+      "verdict": "KILLED",
+      "fail": 1,
+      "tests": 62,
+      "failed": [
+        "EP60+ 週三可錄頁先過固定單元 gate：缺族群榜正文不先上 Notion，互審 lane 照常"
+      ]
+    },
+    {
+      "id": "R4 卡關通知不先講錄音不受影響",
+      "verdict": "KILLED",
+      "fail": 2,
+      "tests": 62,
+      "failed": [
+        "EP60 可錄稿已交後 Codex 失敗：錄音頁不動、通知先講錄音不受影響；同版重試重用 Claude 且不重發",
+        "可錄頁已交後新版出現：可錄與正式兩層都只發 Code 分叉訊號、零覆寫；Claude 差異重審只在錄音路徑"
+      ]
+    },
+    {
+      "id": "S1 Claude 不做差異重審",
+      "verdict": "KILLED",
+      "fail": 1,
+      "tests": 62,
+      "failed": [
+        "Claude 初讀退稿後的修訂版：Codex 仍全稿，Claude 錄音路徑只重審差異"
+      ]
+    },
+    {
+      "id": "S2 差異依據只在 mode=diff 才驗",
+      "verdict": "KILLED",
+      "fail": 1,
+      "tests": 62,
+      "failed": [
+        "Claude 初讀退稿後的修訂版：Codex 仍全稿，Claude 錄音路徑只重審差異"
+      ]
+    },
+    {
+      "id": "O1 拿掉 --check 錄完覆蓋",
+      "verdict": "KILLED",
+      "fail": 1,
+      "tests": 62,
+      "failed": [
+        "本人已錄完：--check 唯讀覆蓋成 RECORDED_PROTECTED、歷史 REVIEWING 原樣保留；下一個排程 tick 不叫模型"
+      ]
+    },
+    {
+      "id": "F6 拿掉 recording_version 缺件阻擋",
+      "verdict": "KILLED",
+      "fail": 1,
+      "tests": 62,
+      "failed": [
+        "F6：EP60 起 DELIVERED 缺 recording_version 不發完成；EP58 舊收據照舊後備網址"
+      ]
+    },
+    {
+      "id": "A1 同窗修訂永不允許",
+      "verdict": "KILLED",
+      "fail": 1,
+      "tests": 4,
+      "failed": [
+        "同窗有限重試：18:30 寫稿後當版被具體退稿，同窗補一次修訂；新版再被退才交 Code"
+      ]
+    },
+    {
+      "id": "A2 同窗修訂額度放寬到 2",
+      "verdict": "KILLED",
+      "fail": 1,
+      "tests": 4,
+      "failed": [
+        "同窗有限重試：18:30 寫稿後當版被具體退稿，同窗補一次修訂；新版再被退才交 Code"
+      ]
+    },
+    {
+      "id": "A3 不記同窗修訂次數",
+      "verdict": "KILLED",
+      "fail": 1,
+      "tests": 4,
+      "failed": [
+        "同窗有限重試：18:30 寫稿後當版被具體退稿，同窗補一次修訂；新版再被退才交 Code"
+      ]
+    },
+    {
+      "id": "PC1 重試回到硬驗 preclose",
+      "verdict": "KILLED",
+      "fail": 2,
+      "tests": 5,
+      "failed": [
+        "EP59 重試：late-start 集補跑交接只驗 late-start，不再因 preclose ENOENT 空轉；仍不重抓、不改 witness",
+        "EP59 重試 negative：late-start 與 preclose 並存時停下，不混用候選底、不補跑交接"
+      ]
+    },
+    {
+      "id": "PC2 重試不擋 provenance 並存",
+      "verdict": "KILLED",
+      "fail": 1,
+      "tests": 5,
+      "failed": [
+        "EP59 重試 negative：late-start 與 preclose 並存時停下，不混用候選底、不補跑交接"
+      ]
+    }
+  ]
+}

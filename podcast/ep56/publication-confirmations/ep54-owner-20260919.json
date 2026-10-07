@@ -1,0 +1,17 @@
+{
+  "schema_version": "publication-owner-confirmation-v1",
+  "episode": "EP54",
+  "recorded_at": "2026-09-19T09:22:55Z",
+  "source_type": "direct_owner_reply",
+  "question": "EP54「下週誰先表態」那組圖卡，你有實際發到 IG／Threads 嗎？有的話貼文連結可直接貼給我；我同時查現有紀錄並繼續修卡，不等這個答案才作業。",
+  "owner_words": "有，已發布",
+  "owner_words_verbatim": true,
+  "published": true,
+  "published_at": null,
+  "published_urls": [],
+  "local_population_ref": {
+    "path": "ep54/published-calls.json",
+    "sha256": "1562173e3f26b7b94b97a18e8658c5cda393893c0d7d6293ccd8f6772bc4f65c"
+  },
+  "note": "本人確認 EP54 圖卡已發布；未提供網址或確切發布時間，不捏造平台讀回。沿用既有五檔原卡母體，不改原件、評分或報酬。recorded_at 是本次落檔時間，不是發布時間。"
+}

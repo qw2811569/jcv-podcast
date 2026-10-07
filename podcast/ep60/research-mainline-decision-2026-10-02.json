@@ -1,0 +1,41 @@
+{
+  "contract_version": "research-mainline-decision-proposal-v0",
+  "strategy_id": "research-mainline-shadow-v1",
+  "episode": "ep60",
+  "selection_date": "2026-10-02",
+  "evidence_as_of": "2026-10-02",
+  "calls": [
+    {
+      "kind": "CASH",
+      "reason": "提案 CASH（零檔）。這不是把分歧或缺證據改名成 CASH：Codex 與 Claude 兩份獨立 memo 在未讀對方的情況下都選 CASH。窗口為 v3 官方日曆推導的 2026-10-05(Mon) 開盤進場、2026-10-08(Thu) 收盤出場，2026-10-09(Fri) 休市不構成空手理由。最接近入選的台星科 3265（兩方都深挖）：2026 第二季營收 +20.25%、毛利率 29.37% 對 27.38%、營益率 24.01% 對 21.39% 是真的改善，但上半年毛利率 27.53% 對 28.04% 略降，8 月營收年增只剩 +3.36%、5 月到 8 月連三月下滑；2026-10-06(Tue) 凱基法說主旨只是「說明本公司營運概況」，CPO／擴產故事在 2026-09-01 報導與 2026-09-09 資本支出重訊已公開，截點前沒有官方＋第二源可驗的新增訂單、認證完成或收入時程，跨過 10% 需要「法說有新東西、超乎預期、兩天內重估」三個未證環節。矽格 6257 基本面最一致，但兩種 lane 口徑都 >3%（+5.56%／+5.97%），policy 不准進埋伏股。京元電子 2449 本業強但窗口內無具名催化。台達電 2308 Jefferies 場次說明的是已公開的第二季財報，沒有預期差。大立光、信音的場次在出場日收盤後。漢磊、系統電、安碁為動能 lane。保留給互審逐條裁決的分歧：(1) 台達電是否算完整深挖——Claude 有同期財務但來自未封存 scratch，Codex 寫未完成；(2) lane 口徑——Codex 用 2026-09-24 至 2026-10-01 preclose 暫行值，Claude 用至 2026-10-02 收盤，南茂、力成等同層數字差異大，台達電 −1.31% 被 Claude 標反轉但依 −3% 門檻屬安靜；(3) 台星科凸塊／SiPh 製程角色的官方證據等級。已知缺口：未做法人 flow＋stock 交叉、可比估值與市場共識、任何一檔 9 月營收公布日；candidate-financials.json 取得於 2026-10-02 16:04:55 晚於 Codex 截點且不含窗口內任一檔，本提案不把它釘為事前來源。",
+      "reentry_checkpoint": "2026-10-06(Tue) 14:30 台星科、矽格凱基法說後：核對台星科是否提出新增且可量化的客戶認證、量產收入或產能利用率時程；只重述第二季或舊擴產故事＝預期差仍未證成。若窗口內公布 9 月營收，台星科低於 8 月 401,868 仟元則延續 CASH 判斷。本週 CASH 不得事後改成事前 STOCK；任何新證據只供下一個選股週五重新研究，屆時需重驗 lane（≤3%）、同期三率、窗口內具名催化與同層比較。"
+    }
+  ],
+  "source_refs": [
+    {
+      "role": "MAINLINE",
+      "path": "data/strategy-evaluation/research-mainline-shadow-v1.md",
+      "sha256": "6072e81af63387ba71feaf4962d7998c26f1d0da7912ddfc7cab17729093f929"
+    },
+    {
+      "role": "UNIVERSE",
+      "path": "ep60/research-mainline-candidate-universe-2026-10-02.json",
+      "sha256": "279fc381855d5863db2da65f9cb4f5c38e026a9ecaf7a3df8dff9b2acdcb81ab"
+    },
+    {
+      "role": "CATALYST",
+      "path": "ep60/editorial-intake-sources/preclose/mops-conferences-sii-202610.json",
+      "sha256": "d29edb52d7f3063d7da5a62dd5cbac2e783e058d037d395602964a5294e8e691"
+    },
+    {
+      "role": "CATALYST",
+      "path": "ep60/editorial-intake-sources/preclose/mops-conferences-otc-202610.json",
+      "sha256": "1559fb26cac200cbb8268e1ff74d8f298da5dbe370d90b8d70c25c9225097526"
+    },
+    {
+      "role": "MARKET",
+      "path": "ep60/editorial-intake-sources/preclose/sector-board.preclose.json",
+      "sha256": "14604bfad3d25af84c45b96c32bd2a0cba26fa44ad5c12f19e09e5e0f307fdad"
+    }
+  ]
+}

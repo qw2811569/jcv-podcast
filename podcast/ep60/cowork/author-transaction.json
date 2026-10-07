@@ -1,0 +1,9 @@
+{
+  "schema_version": "podcast-author/v1",
+  "episode": "ep60",
+  "window": "18:30",
+  "attempt": 1,
+  "opened_at": "2026-10-02T11:04:20.672Z",
+  "state_file": "data/author-jobs/ep60/latest.json",
+  "note": "本機 Claude Code 主筆交易進行中；所有 consumer 停止消費 staged，直到 Code 核對後移除。"
+}

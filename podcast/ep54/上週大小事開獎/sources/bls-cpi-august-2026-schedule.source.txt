@@ -1,0 +1,41 @@
+Parsed web tool output; retrieved 2026-09-11T13:50:18Z. Not raw HTTP HTML.
+Schedule of Releases for the Consumer Price Index (https://www.bls.gov/schedule/news_release/cpi.htm)
+citeturn623view1 [wordlim: 200] Crawled: today; Content type: text/html; Source: find({"ref_id":"turn622view1","pattern":"Sep. 11"}); Total lines: 268
+L166:   * cite127†Release Calendar L167:   * By News Release
+L168:     * cite146†Consumer Price Index L169:     * cite147†Employment Cost Index L170:     * cite148†Employment Situation L171:     * cite149†Job Openings and Labor Turnover L172:     * cite150†Producer Price Index L173:     * cite151†Productivity and Costs L174:     * cite152†Real Earnings L175:     * cite153†U.S. Export and Import Price Indexes L176:     * cite154†Metropolitan Area Employment and Unemployment L183:   * cite156†FEBRUARY 2026 L184:   * cite157†MARCH 2026 L185:   * cite158†APRIL 2026 L186:   * cite159†MAY 2026 L187:   * cite160†JUNE 2026 L188:   * cite161†JULY 2026 L189:   * cite162†AUGUST 2026 L190:   * cite163†SEPTEMBER 2026 L191:   * cite164†OCTOBER 2026 L192:   * cite165†NOVEMBER 2026 L193:   * cite166†DECEMBER 2026 L194:   * cite167†ENTIRE YEAR, 2026 L195:   * cite131†PRIOR YEARS L196:   * BY NEWS RELEASE
+L197:   * cite168†BUSINESS EMPLOYMENT DYNAMICS L198:   * cite146†CONSUMER PRICE INDEX L199:   * cite169†COUNTY EMPLOYMENT AND WAGES L200:   * cite170†EMPLOYER COSTS FOR EMPLOYEE COMPENSATION L201:   * cite147†EMPLOYMENT COST INDEX L202:   * cite148†EMPLOYMENT SITUATION L203:   * cite149†JOB OPENINGS AND LABOR TURNOVER L204:   * cite150†PRODUCER PRICE INDEX L205:   * cite151†PRODUCTIVITY AND COSTS L206:   * cite152†REAL EARNINGS L207:   * cite153†U.S. EXPORT AND IMPORT PRICE INDEXES L208:   * cite154†METROPOLITAN AREA EMPLOYMENT AND UNEMPLOYMENT L209:   * cite155†STATE EMPLOYMENT AND UNEMPLOYMENT L210:  |
+L211: ## Schedule of Releases for the Consumer Price Index
+L212: 
+L213: * * *
+L214: Reference Month Release Date Release Time
+L215: November 2025 Dec. 18, 2025 08:30 AM
+L216: December 2025 Jan. 13, 2026 08:30 AM
+L217: January 2026 Feb. 13, 2026 08:30 AM
+L218: February 2026 Mar. 11, 2026 08:30 AM
+L219: March 2026 Apr. 10, 2026 08:30 AM
+L220: April 2026 May 12, 2026 08:30 AM
+L221: May 2026 Jun. 10, 2026 08:30 AM
+L222: June 2026 Jul. 14, 2026 08:30 AM
+L223: July 2026 Aug. 12, 2026 08:30 AM
+L224: August 2026 Sep. 11, 2026 08:30 AM
+L225: September 2026 Oct. 14, 2026 08:30 AM
+L226: October 2026 Nov. 10, 2026 08:30 AM
+L227: November 2026 Dec. 10, 2026 08:30 AM
+L228:   Subscribe to the BLS Online Calendar Online calendar subscription — automatically updated: If you use a recent version of an electronic calendar, you may be able to subscribe to the BLS Online Calendar.
+L229: See details below for users of different types of calendars.
+L230:   * Instructions for Outlook and Apple iCal Users:
+L231:     * Simply click on the link (Note: Link may seem to be broken if you do not have Outlook or Apple iCal installed.)
+L232:     * If the link doesn't work for you, try downloading the file at cite171†www.bls.gov and then open it as a new calendar or import its items into your calendar.
+L233:   * Instructions for Google Calendar, Mozilla, and Evolution Users:
+L234:     * Copy and paste the URL address https://www.bls.gov/schedule/news_release/bls.ics into your calendar.
+L235: NOTE: We do not recommend using this online calendar with Outlook 2003 or older versions. The calendar will not update automatically in those applications.
+L236: The BLS calendar contains publication dates for most news releases scheduled to be issued by the BLS national office in upcoming months. It is updated as needed with additional news releases, usually at least a week before their scheduled publication date.
+L237:   * cite1†Home L238:   * cite31†Subjects L239:   * cite81†Data Tools L240:   * cite109†Publications L241:   * cite124†Economic Releases L242:   * cite139†Classroom L243:   * cite172†Beta L244: 
+L245: cite173†Image: U.S. Bureau of Labor Statistics Logo  L246: 
+L247: U.S. Bureau of Labor Statistics Office of Publications and Special Studies Suitland Federal Center Floor 7 4600 Silver Hill Road Washington, DC 20212-0002 Telephone: 202-691-5200 Telecommunications Relay Service: 7-1-1 cite174†www.bls.gov cite175†Contact Us†data.bls.gov L248: 
+L249: resources
+L250:   * cite176†Inspector General (OIG)†www.oig.dol.gov L251:   * cite5†Budget and Performance L252:   * cite177†Department of Labor Grants†www.dol.gov L253:   * cite178†No Fear Act L254:   * cite179†USA.gov†www.usa.gov L255: 
+L256: about the site
+L257: 
+L258:   * cite180†Sitemap L259:   * cite181†Freedom of Information Act L260:   * cite182†Privacy and Security Statement L261:   * cite183†Disclaimers L262:   * cite184†Linking and Copyright Info L263:   * cite185†Important Website Notices L264:   * cite186†Help and Tutorials L265:   * cite187†Accessibility Statement L266: 
+L267: Connect With BLS

@@ -1,0 +1,35 @@
+{
+  "schema_version": "script-focus/v1",
+  "episode": "ep56",
+  "draft_sha256": "109716a6120a7bf8ab20e0e4e0c6ab9e22bfe9d745421ad409afbeff9f2d6465",
+  "counted_sets": [
+    {
+      "id": "ep56-five-public-calls",
+      "triggers": ["五檔", "這五檔", "五檔全部", "今天開獎的這五檔"],
+      "expected_count": 5,
+      "members": ["奇鋐", "順達", "原相", "玉晶光", "穩懋"]
+    },
+    {
+      "id": "ep56-two-third-quadrant",
+      "triggers": ["這兩檔"],
+      "expected_count": 2,
+      "members": ["順達", "原相"]
+    }
+  ],
+  "counted_set_exemptions": [
+    {"trigger": "九檔", "reason": "固定追蹤名單的統計母體，本段不逐一列名。"},
+    {"trigger": "一檔", "reason": "單一股票或泛指標的，不是多位成員集合。"}
+  ],
+  "topics": [
+    {
+      "id": "market-breadth-vs-selection",
+      "labels": ["這是大盤幫的忙"],
+      "roles": [{"id": "weekly-thesis", "required": true, "new_information_any_of": ["不是選股能力"]}]
+    },
+    {
+      "id": "cooling-chain-margin",
+      "labels": ["這就是我說的中間那一節"],
+      "roles": [{"id": "next-week-checkpoint", "required": true, "new_information_any_of": ["奇鋐維持在觀察中的主線候選"]}]
+    }
+  ]
+}

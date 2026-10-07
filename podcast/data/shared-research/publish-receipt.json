@@ -1,0 +1,15 @@
+{
+  "source_sha": "ba9da69558948dd575cffd0ec07d1827ca6ec6e50ce5c54bffffe0a58e514dd8",
+  "snapshot": "ep60/cowork/shared-research.json",
+  "observed_at": "2026-10-02T11:04:03.762Z",
+  "status": "PUBLISHED_REMOTE",
+  "exit_code": 0,
+  "error_code": null,
+  "storage_readback": {
+    "status": "PUBLISHED_REMOTE",
+    "immutableBackend": "remote",
+    "latestBackend": "remote",
+    "latestPointsHere": true
+  },
+  "vm_consumer_verified": false
+}

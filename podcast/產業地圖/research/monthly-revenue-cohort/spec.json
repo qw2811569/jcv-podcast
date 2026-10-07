@@ -1,0 +1,142 @@
+{
+  "schema_version": 2,
+  "study_id": "tw-full-market-monthly-revenue-wave-stress-test-v2",
+  "created_on": "2026-09-02",
+  "created_on_label": "2026-09-02(Wed)",
+  "status": "predeclared-before-v2-recomputation-after-v1-method-audit",
+  "supersedes": {
+    "study_id": "tw-full-market-monthly-revenue-wave-stress-test-v1",
+    "spec_sha256": "c8076c8bf18bcf4a6b813203a96d9fa71dcff278e3a72a5aaf57544abdd14be5",
+    "location": "v1-superseded/",
+    "reason": "Independent hostile review found that v1 required a complete 60-session future path before admitting a stock-period to the 5- and 20-session cohorts. V2 makes eligibility horizon-specific, removing that ex-post survival gate. Signal thresholds, checkpoint, benchmark, date clustering, and mandatory 1M/3M reporting are unchanged. This is a data-integrity correction, not performance-driven parameter tuning."
+  },
+  "study_type": "exploratory-historical-stress-test-not-causal-backtest",
+  "purpose": "Describe whether price momentum measured before the revenue month end and subsequent monthly-revenue acceleration are followed by different 5-, 20-, or 60-session paths in a broad Taiwan equity cohort reconstructed from historical period records.",
+  "public_claim_boundary": [
+    "May describe historical conditional medians and positive-return rates.",
+    "May not describe p-values, statistical significance, causality, or a deployable trading strategy.",
+    "May not treat repeated stock-month observations as independent bets.",
+    "May not select the better-looking of the 1M and 3M signals; both are mandatory primary outputs."
+  ],
+  "source_contract": {
+    "provider": "FinMind",
+    "datasets": [
+      {
+        "dataset": "TaiwanStockMonthRevenue",
+        "data_id": null,
+        "role": "full-market monthly revenue period records and historical eligible-company reconstruction; not a release-vintage database"
+      },
+      {
+        "dataset": "TaiwanStockPriceAdj",
+        "data_id": null,
+        "role": "full-market adjusted stock prices, fetched by single trading date"
+      },
+      {
+        "dataset": "TaiwanStockTotalReturnIndex",
+        "data_id": "TAIEX",
+        "role": "primary benchmark total-return series and common-session calendar"
+      }
+    ],
+    "token_source": ".env.local FINMIND_TOKEN",
+    "token_logging": "forbidden",
+    "raw_cache_policy": "immutable response cache keyed by dataset, data_id, start_date, end_date; each normalized input series carries row count and SHA-256",
+    "full_market_snapshot_integrity": "Each no-data_id price snapshot must contain only the requested date, have unique stock_id rows, contain at least 1,000 total rows and at least 500 four-digit stock rows. Each no-data_id monthly-revenue snapshot must contain only its requested date and represented period, have unique four-digit stock_id rows, contain at least 1,000 four-digit rows, and may not fall more than 20% from the immediately prior snapshot without aborting for source audit. Both datasets must return exactly the documented top-level msg/status/data payload with no pagination cursor. A failure aborts the run rather than silently shrinking the universe."
+  },
+  "sample_contract": {
+    "revenue_period_start": "2023-01",
+    "revenue_period_end": "2026-07",
+    "eligible_at_each_checkpoint": [
+      "stock_id is exactly four ASCII digits",
+      "current and required lagged monthly-revenue rows exist and revenue denominators are positive",
+      "the stock has a valid adjusted close on every required stock-benchmark common session for the pre20 signal window",
+      "for each reported horizon separately, the stock has valid adjusted closes on every TAIEX session from checkpoint through that horizon endpoint",
+      "a missing 60-session path may exclude the 60-session observation but must not exclude an otherwise complete 5- or 20-session observation"
+    ],
+    "forbidden_universe_inputs": [
+      "the current 2026 hot-sector list",
+      "future membership or survival information",
+      "post-outcome performance",
+      "manual company-by-company inclusion"
+    ],
+    "survivorship_note": "Universe membership is reconstructed from current FinMind historical period records, which may contain later corrections and are not release-vintage snapshots. Delisting status is not inferred from the last price row. Each horizon is a separately reported complete-case cohort with its own attrition audit; future completeness for a longer horizon never filters a shorter horizon.",
+    "exclusions_policy": "Every rejected stock-period-horizon candidate is retained with one or more machine-readable reason codes. Counts reconcile independently for 5, 20, and 60 sessions."
+  },
+  "calendar_contract": {
+    "revenue_month_price_cutoff": "last TaiwanStockTotalReturnIndex TAIEX session on or before the revenue month's calendar month-end",
+    "pre20_window": "20 session-to-session returns ending at the revenue_month_price_cutoff; start is 20 TAIEX sessions earlier and no price after month-end may enter",
+    "checkpoint": "first TaiwanStockTotalReturnIndex TAIEX session strictly after calendar day 10 of the following month",
+    "entry_price": "stock adjusted close and TAIEX total-return-index close at checkpoint",
+    "forward_horizons_sessions": [5, 20, 60],
+    "forward_endpoint": "the TAIEX session exactly H sessions after checkpoint; return is checkpoint close to endpoint close",
+    "common_calendar": "Signal eligibility requires every pre20 TAIEX session. Outcome eligibility is then tested independently for each 5-, 20-, and 60-session path. A stock is excluded only from the horizon whose TAIEX path is incomplete; no stock-specific compressed calendar."
+  },
+  "signal_contract": {
+    "price_signal": {
+      "name": "pre20_excess_positive",
+      "definition": "Stock adjusted-close return from 20 TAIEX sessions before revenue-month-end through revenue-month-end, minus TAIEX total-return-index return over identical dates, is greater than zero."
+    },
+    "revenue_signals": [
+      {
+        "name": "revenue_yoy_acceleration_1m_positive",
+        "definition": "YoY(t) - YoY(t-1) is greater than zero percentage points."
+      },
+      {
+        "name": "revenue_yoy_acceleration_3m_ma_positive",
+        "definition": "mean[YoY(t), YoY(t-1), YoY(t-2)] - mean[YoY(t-1), YoY(t-2), YoY(t-3)] is greater than zero percentage points."
+      }
+    ],
+    "quadrants": "For each mandatory revenue signal, cross price_signal positive/nonpositive with revenue_signal positive/nonpositive; zero belongs to nonpositive.",
+    "missing_signal_policy": "exclude candidate and preserve reason; never coerce missing to zero"
+  },
+  "outcome_contract": {
+    "primary_benchmark": "For each horizon, stock return minus TaiwanStockTotalReturnIndex TAIEX return on identical checkpoint and endpoint dates.",
+    "cross_sectional_benchmark": "For each checkpoint and horizon, stock return minus the median raw stock return of every eligible candidate at that same checkpoint and horizon.",
+    "path_metrics": "For each horizon-specific eligible row, record terminal relative return plus MFE and MAE of daily close-to-close relative returns from checkpoint through that horizon endpoint on the common TAIEX calendar.",
+    "round_trip_cost_bps": 0,
+    "dividend_note": "Stock uses adjusted prices and the primary benchmark uses a total-return index. The cross-sectional comparator uses adjusted stock returns."
+  },
+  "aggregation_contract": {
+    "cluster_unit": "checkpoint_date",
+    "mandatory_counts": ["n_dates", "n_obs", "n_candidates", "n_excluded"],
+    "date_level_step": "Within each checkpoint date, compute the median outcome across qualifying stocks in the selected signal cell.",
+    "reported_summary": "Across checkpoint-date medians, report median and the percentage above zero; observation-level figures may appear only as clearly labelled audit diagnostics.",
+    "uncertainty_display": "Do not publish an i.i.d. checkpoint bootstrap interval. Adjacent monthly checkpoints have overlapping 20- and 60-session outcome windows, so simple date resampling would understate serial dependence. Report date-cluster median, positive-date rate, n_dates, and n_obs only.",
+    "interpretation_contract": {
+      "horizons": "5, 20, and 60 sessions are co-primary descriptive views; no single horizon is selected as the decision target.",
+      "signals": "The 1M and 3M-MA revenue-acceleration definitions are co-primary and must be shown together.",
+      "method_status": "GO-DESCRIPTIVE-ONLY is a data-integrity status, not a positive thesis rating.",
+      "thesis_status": "No binary supported/rejected thesis label, minimum-date cutoff, or interval-based pass/fail rule is permitted under v2.",
+      "public_wording": "State the observed paired median differences and positive-date rates. Regardless of sign, do not convert them into proof that a monthly-revenue receipt is a buy signal or an executable edge."
+    },
+    "time_splits": [
+      {
+        "id": "calibration",
+        "rule": "checkpoint year <= 2024"
+      },
+      {
+        "id": "holdout",
+        "rule": "checkpoint year >= 2025"
+      }
+    ],
+    "yearly_breakdown": "Report every checkpoint calendar year separately for both mandatory signals and both benchmark definitions.",
+    "prohibited_statistics": ["p_value", "statistical_significance", "causal_effect", "independent_bet_count"]
+  },
+  "go_no_go_contract": {
+    "go_requires": [
+      "All three named datasets are successfully fetched and normalized.",
+      "The TAIEX total-return series spans each horizon endpoint claimed in that horizon's result family.",
+      "Full-market date snapshots are not truncated or paginated without detection.",
+      "Both 1M and 3M signal result families are complete.",
+      "Exclusions ledger reconciles candidate counts at every checkpoint and horizon.",
+      "Every output embeds this exact spec SHA-256."
+    ],
+    "no_go_if": [
+      "Primary benchmark dataset is unavailable or substituted.",
+      "A full-market response cannot be shown complete.",
+      "Stock-specific trading calendars replace the common TAIEX calendar.",
+      "Completeness of a longer future horizon is used to filter a shorter-horizon cohort.",
+      "Only one of the two predeclared revenue signals is reported.",
+      "Historical results are used to revise thresholds under this same spec."
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": "podcast-source-freeze/v1",
+  "episode": "ep57",
+  "air_date": "2026-09-23",
+  "brief_research_sha256": "cee47ff9fb1098934da5202f6fa00728831075ce16bc55f0bb8deb64a63657f2",
+  "created_at": "2026-09-23T08:53:59.107Z",
+  "created_by": "claude-code-author",
+  "window": "16:30",
+  "attempt": 1,
+  "note": "主筆開始消費研究 brief 後，盤後 producer 不得自動重抓或覆寫本集研究原料。"
+}

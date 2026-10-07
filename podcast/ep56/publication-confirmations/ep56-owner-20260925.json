@@ -1,0 +1,19 @@
+{
+  "schema_version": "publication-owner-confirmation-v1",
+  "episode": "EP56",
+  "recorded_at": "2026-09-25T07:20:37Z",
+  "source_type": "direct_owner_reply",
+  "owner_words": "9/19 後已發布（我補連結或日期）",
+  "owner_words_verbatim": false,
+  "published": true,
+  "published_url": "https://www.instagram.com/p/DdhJLLLI7Nu/?img_index=1",
+  "publication_date": null,
+  "published_version_verified": true,
+  "verification": {
+    "method": "Instagram embed edge_sidecar_to_children 四張原圖與本機 EP56 四張 PNG 同序比較；皆為 1080x1080，JPEG 重壓後 ffmpeg PSNR average 依序 50.22、50.14、49.97、48.40 dB；第四張另有人眼對照，內容與名單一致",
+    "instagram_item_shortcodes": ["DdhJK9Qo1ZQ", "DdhJK8_o3Xw", "DdhJK9Go5ro", "DdhJK8_o4s-"],
+    "local_source": "ep56/下週族群風向/EP56-下週族群風向-01-封面.png 至 -04-排行.png",
+    "verified_at": "2026-09-25T07:27:02Z"
+  },
+  "note": "本人提供公開貼文；Instagram embed 公開 sidecar 四張與本機四張視覺對應。publication_date 未獨立取得，維持 null；本確認不改寫 9/19 當時尚未發布的歷史紀錄。"
+}

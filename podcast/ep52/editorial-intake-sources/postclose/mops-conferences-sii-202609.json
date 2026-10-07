@@ -1,0 +1,2776 @@
+{
+  "source": "MOPS t100sb02_1",
+  "endpoint": "https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1",
+  "market": "sii",
+  "year": 2026,
+  "month": 9,
+  "fetched_at": "2026-09-04T18:47:34+08:00",
+  "html_sha256": "76d7252ec6a410d16588a5b5bdc052be6493c67444f214eecedac958bdd374dd",
+  "raw_sha256": "0373d1c5efc6761886a4fc00adafdd8d953b14c1c26bfbea533d6afd8c73785d",
+  "events": [
+    {
+      "market": "sii",
+      "stock_id": "2360",
+      "name": "致茂",
+      "start_date": "2026-08-25",
+      "end_date": "2026-09-08",
+      "time": "09:00",
+      "location": "(1)Tokyo:8/25~8/26\n(2)New York+London:9/2~9/8",
+      "summary": "本公司受邀參加(1).麥格里證券於8/25 ~ 8/26舉辦之Macquarie Japan Tokyo NDR (2).永豐金證券於9/2 ~ 9/8舉辦之2026紐約&倫敦Corporate Access Day，向投資人說明本公司2026年第2季之營運概況。",
+      "presentation_files_zh": [
+        "236020260730M001.pdf"
+      ],
+      "presentation_files_en": [
+        "236020260730E001.pdf"
+      ],
+      "company_ir_url": "http://www.chromaate.com",
+      "event_id": "sii:2360:2026-08-25:da145608a32a"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2317",
+      "name": "鴻海",
+      "start_date": "2026-08-28",
+      "end_date": "2026-09-03",
+      "time": "15:30",
+      "location": "台北市內湖區基湖路32號、台北君悅酒店",
+      "summary": "115年8月28日受富邦證券邀請參加投資人會議，說明本公司營運概況。\n115年9月1日受RBC邀請參加投資人會議，說明本公司營運概況。\n115年9月3日受UOB邀請參加投資人會議，說明本公司營運概況。",
+      "presentation_files_zh": [
+        "231720260812M001.pdf"
+      ],
+      "presentation_files_en": [
+        "231720260812E001.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:2317:2026-08-28:4fcc7c7c695c"
+    },
+    {
+      "market": "sii",
+      "stock_id": "1504",
+      "name": "東元",
+      "start_date": "2026-08-31",
+      "end_date": "2026-09-01",
+      "time": "09:00",
+      "location": "Hong Kong",
+      "summary": "本公司受邀參加Goldman Sachs舉辦之 Asia Leaders Conference 2026，並就本公司營運狀況做一說明。",
+      "presentation_files_zh": [
+        "150420260813M001.pdf"
+      ],
+      "presentation_files_en": [
+        "150420260813E001.pdf"
+      ],
+      "company_ir_url": "https://www.teco.com.tw/announce",
+      "event_id": "sii:1504:2026-08-31:96277d63aa18"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2881",
+      "name": "富邦金",
+      "start_date": "2026-08-31",
+      "end_date": "2026-09-01",
+      "time": "16:00",
+      "location": "香港",
+      "summary": "討論富邦金控財務及業務相關資訊",
+      "presentation_files_zh": [
+        "288120260826M001.pdf"
+      ],
+      "presentation_files_en": [
+        "288120260826E001.pdf"
+      ],
+      "company_ir_url": "https://fubon.irpro.co/tw/event.php",
+      "event_id": "sii:2881:2026-08-31:85e0bc55f585"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2885",
+      "name": "元大金",
+      "start_date": "2026-08-31",
+      "end_date": "2026-09-01",
+      "time": "09:00",
+      "location": "香港",
+      "summary": "公告本公司擬於民國115年8月31日至9月1日受邀參加高盛證券於香港舉行之投資人會議—Goldman Sachs Asia Leaders Conference 2026",
+      "presentation_files_zh": [
+        "288520260827M002.pdf"
+      ],
+      "presentation_files_en": [
+        "288520260827E002.pdf"
+      ],
+      "company_ir_url": "https://www.yuanta.com/TW/IR/Financials/Presentations-and-Events",
+      "event_id": "sii:2885:2026-08-31:21e62600450c"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2886",
+      "name": "兆豐金",
+      "start_date": "2026-08-31",
+      "end_date": "2026-09-02",
+      "time": "09:00",
+      "location": "香港",
+      "summary": "揭露本公司2026年第2季營運概況",
+      "presentation_files_zh": [
+        "288620260827M002.pdf"
+      ],
+      "presentation_files_en": [
+        "288620260827E002.pdf"
+      ],
+      "company_ir_url": "https://www.megaholdings.com.tw/",
+      "event_id": "sii:2886:2026-08-31:ed75c6575a91"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2890",
+      "name": "永豐金",
+      "start_date": "2026-08-31",
+      "end_date": "2026-09-09",
+      "time": "22:00",
+      "location": "紐約/倫敦",
+      "summary": "永豐金控將於115年8月31日至9月9日赴紐約及倫敦會晤當地投資機構，說明115年第二季財務業務相關資訊",
+      "presentation_files_zh": [
+        "289020260826M001.pdf"
+      ],
+      "presentation_files_en": [
+        "289020260826E001.pdf"
+      ],
+      "company_ir_url": "https://www.sinopac.com/irCalendar/list.html",
+      "event_id": "sii:2890:2026-08-31:3bd17acda448"
+    },
+    {
+      "market": "sii",
+      "stock_id": "1454",
+      "name": "台富",
+      "start_date": "2026-09-01",
+      "end_date": "2026-09-01",
+      "time": "14:00",
+      "location": "線上法說會",
+      "summary": "營運概況說明",
+      "presentation_files_zh": [
+        "145420260901M001.pdf"
+      ],
+      "presentation_files_en": [
+        "145420260901E001.pdf"
+      ],
+      "company_ir_url": "https://www.ttfco.com/",
+      "event_id": "sii:1454:2026-09-01:8d6c8703fb60"
+    },
+    {
+      "market": "sii",
+      "stock_id": "1590",
+      "name": "亞德客-KY",
+      "start_date": "2026-09-01",
+      "end_date": "2026-09-01",
+      "time": "09:00",
+      "location": "中國深圳",
+      "summary": "本公司受邀參加香港上海匯豐證券舉辦之法人說明會「13th Annual China Conference」，說明本公司2026年第2季營運狀況。",
+      "presentation_files_zh": [
+        "159020260819M002.pdf"
+      ],
+      "presentation_files_en": [
+        "159020260819E002.pdf"
+      ],
+      "company_ir_url": "https://as-tw.airtac.com/about.aspx?c_kind=5&c_kind2=134&c_kind3=311",
+      "event_id": "sii:1590:2026-09-01:26d70246359e"
+    },
+    {
+      "market": "sii",
+      "stock_id": "1735",
+      "name": "日勝化",
+      "start_date": "2026-09-01",
+      "end_date": "2026-09-01",
+      "time": "14:30",
+      "location": "線上法人說明會",
+      "summary": "本公司受邀參加凱基證券所舉辦之線上法人說明會",
+      "presentation_files_zh": [
+        "173520260901M001.pdf"
+      ],
+      "presentation_files_en": [
+        "173520260901E001.pdf"
+      ],
+      "company_ir_url": "https://www.twemc.com",
+      "event_id": "sii:1735:2026-09-01:060bf6759c90"
+    },
+    {
+      "market": "sii",
+      "stock_id": "1795",
+      "name": "美時",
+      "start_date": "2026-09-01",
+      "end_date": "2026-09-01",
+      "time": "14:00",
+      "location": "線上法人說明會",
+      "summary": "本公司受邀參加元大證券舉辦之中文法人說明會，將就本公司財務及營運狀況向投資法人說明。",
+      "presentation_files_zh": [
+        "179520260814M001.pdf"
+      ],
+      "presentation_files_en": [
+        "179520260814E001.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:1795:2026-09-01:f9be9ee338cd"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2024",
+      "name": "志聯",
+      "start_date": "2026-09-01",
+      "end_date": "2026-09-01",
+      "time": "14:00",
+      "location": "線上法人說明會",
+      "summary": "本公司受邀參加群益金鼎證券所舉辦之法人說明會，說明本公司115年第二季營運狀況。",
+      "presentation_files_zh": [
+        "202420260901M001.pdf"
+      ],
+      "presentation_files_en": [
+        "202420260901E001.pdf"
+      ],
+      "company_ir_url": "http://www.chihlien.com.tw",
+      "event_id": "sii:2024:2026-09-01:f32adb32ee50"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2356",
+      "name": "英業達",
+      "start_date": "2026-09-01",
+      "end_date": "2026-09-01",
+      "time": "09:00",
+      "location": "香港",
+      "summary": "本公司受邀參加Goldman Sachs Asia Leaders Conference 2026，說明本公司營運概況",
+      "presentation_files_zh": [
+        "235620260819M006.pdf"
+      ],
+      "presentation_files_en": [
+        "235620260819E006.pdf"
+      ],
+      "company_ir_url": "https://www.inventec.com",
+      "event_id": "sii:2356:2026-09-01:80bbda4042d9"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2882",
+      "name": "國泰金",
+      "start_date": "2026-09-01",
+      "end_date": "2026-09-01",
+      "time": "11:00",
+      "location": "香港",
+      "summary": "本公司受邀參加Goldman Sachs舉辦之投資人會議，說明公司營運概況。",
+      "presentation_files_zh": [
+        "288220260831M001.pdf"
+      ],
+      "presentation_files_en": [
+        "288220260831E001.pdf"
+      ],
+      "company_ir_url": "https://www.cathayholdings.com/holdings/ir/events_and_announcements/events",
+      "event_id": "sii:2882:2026-09-01:1385acbe61db"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2887",
+      "name": "台新新光金",
+      "start_date": "2026-09-01",
+      "end_date": "2026-09-01",
+      "time": "14:00",
+      "location": "台新新光金控大樓2F元廳 (台北市大安區仁愛路四段118號)",
+      "summary": "公告本公司將於115年09月01日召開115年第二季法人說明會",
+      "presentation_files_zh": [
+        "288720260901M001.pdf"
+      ],
+      "presentation_files_en": [
+        "288720260901E001.pdf"
+      ],
+      "company_ir_url": "https://www.tsholdings.com.tw/tsh/",
+      "event_id": "sii:2887:2026-09-01:84525c4baf8a"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3356",
+      "name": "奇偶",
+      "start_date": "2026-09-01",
+      "end_date": "2026-09-01",
+      "time": "14:30",
+      "location": "統一證券大樓(台北市松山區東興路8號13樓)",
+      "summary": "受邀參加統一證券舉辦之法人說明會",
+      "presentation_files_zh": [
+        "335620260901M001.pdf"
+      ],
+      "presentation_files_en": [
+        "335620260901E001.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:3356:2026-09-01:6ecb5c25fe61"
+    },
+    {
+      "market": "sii",
+      "stock_id": "5471",
+      "name": "松翰",
+      "start_date": "2026-09-01",
+      "end_date": "2026-09-01",
+      "time": "14:30",
+      "location": "華南永昌綜合證券(台北市民生東路4段54號4樓 大會議室)",
+      "summary": "本公司受邀參加華南永昌證券舉辦之法人說明會，報告本公司營運狀況。",
+      "presentation_files_zh": [
+        "547120260827M001.pdf"
+      ],
+      "presentation_files_en": [
+        "547120260827E001.pdf"
+      ],
+      "company_ir_url": "https://www.sonix.com.tw/article-tw-181-6645",
+      "event_id": "sii:5471:2026-09-01:48ca55e7a84b"
+    },
+    {
+      "market": "sii",
+      "stock_id": "5871",
+      "name": "中租-KY",
+      "start_date": "2026-09-01",
+      "end_date": "2026-09-02",
+      "time": "09:00",
+      "location": "香港",
+      "summary": "報告公司財務業務狀況及經營績效",
+      "presentation_files_zh": [
+        "587120260825M002.pdf"
+      ],
+      "presentation_files_en": [
+        "587120260825E002.pdf"
+      ],
+      "company_ir_url": "https://www.chaileaseholding.com/en/InvestorRelations/InvestorArea#secondTab",
+      "event_id": "sii:5871:2026-09-01:4098052cd3e1"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6197",
+      "name": "佳必琪",
+      "start_date": "2026-09-01",
+      "end_date": "2026-09-01",
+      "time": "14:00",
+      "location": "線上法說會",
+      "summary": "本公司受邀參加凱基證券舉辦之「線上法人說明會」，\n向投資人說明本公司2026年第三季營運概況。",
+      "presentation_files_zh": [
+        "619720260901M001.pdf"
+      ],
+      "presentation_files_en": [
+        "619720260901E001.pdf"
+      ],
+      "company_ir_url": "https://www.jpcco.com/lang/tw/news/content/210",
+      "event_id": "sii:6197:2026-09-01:e86e545a140e"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6658",
+      "name": "聯策",
+      "start_date": "2026-09-01",
+      "end_date": "2026-09-01",
+      "time": "13:30",
+      "location": "台北寒舍艾美酒店2樓",
+      "summary": "受邀參加櫃買中心及永豐金證券舉辦之2026年半導體展高峰論壇，說明本公司營運及業務狀況。",
+      "presentation_files_zh": [
+        "665820260831M001.pdf"
+      ],
+      "presentation_files_en": [
+        "665820260831E001.pdf"
+      ],
+      "company_ir_url": "https://www.synpower.com.tw/tw/Investors/7/investor-conferences",
+      "event_id": "sii:6658:2026-09-01:79d0800832b8"
+    },
+    {
+      "market": "sii",
+      "stock_id": "7721",
+      "name": "微程式",
+      "start_date": "2026-09-01",
+      "end_date": "2026-09-01",
+      "time": "13:30",
+      "location": "台北寒舍艾美酒店2F 北河+畢宿廳",
+      "summary": "本公司受邀參加櫃買中心暨永豐金證券合作舉辦之「2026年半導體展高峰論壇」，說明本公司簡介與營運概況。",
+      "presentation_files_zh": [
+        "772120260828M002.pdf"
+      ],
+      "presentation_files_en": [
+        "772120260828E002.pdf"
+      ],
+      "company_ir_url": "https://www.program.com.tw/zh-Hant/investor/shareholder/conference/",
+      "event_id": "sii:7721:2026-09-01:e876960f914d"
+    },
+    {
+      "market": "sii",
+      "stock_id": "7768",
+      "name": "頌勝科技",
+      "start_date": "2026-09-01",
+      "end_date": "2026-09-01",
+      "time": "13:30",
+      "location": "台北寒舍艾美酒店2樓",
+      "summary": "受邀參加櫃買中心及永豐金證券舉辦之2026年半導體展高峰論壇，說明本公司營運及財務概況。",
+      "presentation_files_zh": [
+        "776820260831M001.pdf"
+      ],
+      "presentation_files_en": [
+        "776820260831E001.pdf"
+      ],
+      "company_ir_url": "https://www.pvichem.com.tw/投資人專區/財務/法說會",
+      "event_id": "sii:7768:2026-09-01:5cd2be801b8f"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2511",
+      "name": "太子",
+      "start_date": "2026-09-02",
+      "end_date": "2026-09-02",
+      "time": "14:00",
+      "location": "採線上與實體現場模式舉辦(台北市信義區松高路11號21樓)",
+      "summary": "受邀參加兆豐證券舉辦之法人說明會，說明本公司財務及營運展望。",
+      "presentation_files_zh": [
+        "251120260831M001.pdf"
+      ],
+      "presentation_files_en": [
+        "251120260831E001.pdf"
+      ],
+      "company_ir_url": "https://www.prince.com.tw/stakeholders/institutional-presentations.html",
+      "event_id": "sii:2511:2026-09-02:833bb09b50ce"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2834",
+      "name": "臺企銀",
+      "start_date": "2026-09-02",
+      "end_date": "2026-09-02",
+      "time": "14:00",
+      "location": "線上直播",
+      "summary": "公告本公司召開2026年第二季中文法人說明會，\n公佈2026年第二季營運概況。",
+      "presentation_files_zh": [
+        "283420260902M001.pdf"
+      ],
+      "presentation_files_en": [
+        "283420260902E001.pdf"
+      ],
+      "company_ir_url": "https://ir.tbb.com.tw/events/investors-conference",
+      "event_id": "sii:2834:2026-09-02:fff26f6547c8"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2849",
+      "name": "安泰銀",
+      "start_date": "2026-09-02",
+      "end_date": "2026-09-02",
+      "time": "14:30",
+      "location": "線上法說會",
+      "summary": "公布115年上半年度營運概況",
+      "presentation_files_zh": [
+        "284920260902M001.pdf"
+      ],
+      "presentation_files_en": [
+        "284920260902E001.pdf"
+      ],
+      "company_ir_url": "https://www.entiebank.com.tw/entie/0.2.5",
+      "event_id": "sii:2849:2026-09-02:ce998e418386"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6285",
+      "name": "啟碁",
+      "start_date": "2026-09-02",
+      "end_date": "2026-09-02",
+      "time": "10:00",
+      "location": "香港JW萬豪酒店",
+      "summary": "本公司受高盛證券邀請參加「Goldman Sachs Asia Leaders Conference 2026」，主要內容為公司營運概況",
+      "presentation_files_zh": [
+        "628520260820M001.pdf"
+      ],
+      "presentation_files_en": [
+        "628520260820E001.pdf"
+      ],
+      "company_ir_url": "https://www.wnc.com.tw",
+      "event_id": "sii:6285:2026-09-02:bb5438d46a1b"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6838",
+      "name": "台新藥",
+      "start_date": "2026-09-02",
+      "end_date": "2026-09-02",
+      "time": "15:00",
+      "location": "凱基證券 (台北市明水路700號)",
+      "summary": "本公司受邀參加凱基證券舉辦之法人說明會，說明本公司營運狀況",
+      "presentation_files_zh": [
+        "683820260902M002.pdf"
+      ],
+      "presentation_files_en": [
+        "683820260902E002.pdf"
+      ],
+      "company_ir_url": "https://www.formosapharma.com/zh/%e8%82%a1%e6%9d%b1%e5%b0%88%e5%8d%80/",
+      "event_id": "sii:6838:2026-09-02:267e3b44bb08"
+    },
+    {
+      "market": "sii",
+      "stock_id": "8114",
+      "name": "振樺電",
+      "start_date": "2026-09-02",
+      "end_date": "2026-09-02",
+      "time": "14:00",
+      "location": "Web線上會議",
+      "summary": "本公司受邀參加凱基證券舉辦之線上法說會議，向投資人說明本公司115年第二季營運成果。",
+      "presentation_files_zh": [
+        "811420260902M001.pdf"
+      ],
+      "presentation_files_en": [
+        "811420260902E001.pdf"
+      ],
+      "company_ir_url": "https://www.posiflex.com/tw/investor/report/Investor_Conference/",
+      "event_id": "sii:8114:2026-09-02:2d7bb1836313"
+    },
+    {
+      "market": "sii",
+      "stock_id": "1456",
+      "name": "怡華",
+      "start_date": "2026-09-03",
+      "end_date": "2026-09-03",
+      "time": "14:30",
+      "location": "臺灣證券交易所1樓資訊展示中心(台北市信義區信義路五段7號1樓)",
+      "summary": "簡報說明公司營運情形\n5.",
+      "presentation_files_zh": [
+        "145620260828M001.pdf"
+      ],
+      "presentation_files_en": [
+        "145620260828E001.pdf"
+      ],
+      "company_ir_url": "https://www.ihwa.com.tw/investment_tw.php?id=630",
+      "event_id": "sii:1456:2026-09-03:a9dca9a029c4"
+    },
+    {
+      "market": "sii",
+      "stock_id": "1468",
+      "name": "昶和",
+      "start_date": "2026-09-03",
+      "end_date": "2026-09-03",
+      "time": "14:30",
+      "location": "台北市忠孝東路四段270號9樓",
+      "summary": "本公司自辦法人說明會",
+      "presentation_files_zh": [
+        "146820260902M001.pdf"
+      ],
+      "presentation_files_en": [
+        "146820260902E001.pdf"
+      ],
+      "company_ir_url": "https://www.chang-ho.com.tw/",
+      "event_id": "sii:1468:2026-09-03:73c9027a61e6"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2368",
+      "name": "金像電",
+      "start_date": "2026-09-03",
+      "end_date": "2026-09-08",
+      "time": "09:00",
+      "location": "New York+London:9/3~9/8",
+      "summary": "本公司受邀參加永豐金證券舉辦之2026紐約&倫敦Corporate Access Day",
+      "presentation_files_zh": [
+        "236820260819M001.pdf"
+      ],
+      "presentation_files_en": [
+        "236820260819E001.pdf"
+      ],
+      "company_ir_url": "https://www.gce.com.tw/legal.html",
+      "event_id": "sii:2368:2026-09-03:00a201bbd540"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2454",
+      "name": "聯發科",
+      "start_date": "2026-09-03",
+      "end_date": "2026-09-23",
+      "time": "09:00",
+      "location": "紐約、倫敦、香港、台北",
+      "summary": "公告本公司115年9月3日至9月8日受邀參加臺灣證券交易所與永豐金證券於紐約及倫敦舉辦之Corporate Access Day、115‎年9月7日至9月8日受邀參加麥格里證券於香港舉辦之Macquarie NEXT INNOVATIONS Tech Conference 2026、115年9‎月14日受邀參加瑞銀證券於台北舉辦之Taiwan Summit ‎‎2026、115年9月21日至9月22日受邀參加中信證券於香港舉辦之 International Investors’ Forum 2026及115年9月23日受邀參加美林證券於香港舉辦之2026 Asia Pacific Conference，簡報資料請參閱公開資訊觀測站。‎",
+      "presentation_files_zh": [
+        "245420260731M002.pdf"
+      ],
+      "presentation_files_en": [
+        "245420260731E002.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:2454:2026-09-03:cff47c41b5d3"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2881",
+      "name": "富邦金",
+      "start_date": "2026-09-03",
+      "end_date": "2026-09-04",
+      "time": "08:00",
+      "location": "日本",
+      "summary": "討論富邦金控財務及業務相關資訊",
+      "presentation_files_zh": [
+        "288120260902M001.pdf"
+      ],
+      "presentation_files_en": [
+        "288120260902E001.pdf"
+      ],
+      "company_ir_url": "https://fubon.irpro.co/tw/event.php",
+      "event_id": "sii:2881:2026-09-03:dd3342a1dabb"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3017",
+      "name": "奇鋐",
+      "start_date": "2026-09-03",
+      "end_date": "2026-09-03",
+      "time": "12:00",
+      "location": "W Hotel",
+      "summary": "受邀參加Citi Semicon Tour法人說明會，說明115年第二季營運結果與未來展望。",
+      "presentation_files_zh": [
+        "301720260812M001.pdf"
+      ],
+      "presentation_files_en": [
+        "301720260812E001.pdf"
+      ],
+      "company_ir_url": "https://www.avc.co",
+      "event_id": "sii:3017:2026-09-03:2ee4fc2f0664"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3037",
+      "name": "欣興",
+      "start_date": "2026-09-03",
+      "end_date": "2026-09-03",
+      "time": "09:00",
+      "location": "台北W飯店",
+      "summary": "本公司受邀參加Citi舉辦之Citi 2026 Semicon Tour\n，會中就本公司已公開發布之\n財務數字、經營績效等相關資訊作說明。",
+      "presentation_files_zh": [
+        "303720260730M001.pdf"
+      ],
+      "presentation_files_en": [
+        "303720260730E001.pdf"
+      ],
+      "company_ir_url": "http://www.unimicron.com/",
+      "event_id": "sii:3037:2026-09-03:84972848e9dc"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3045",
+      "name": "台灣大",
+      "start_date": "2026-09-03",
+      "end_date": "2026-09-03",
+      "time": "15:00",
+      "location": "線上法說會",
+      "summary": "本公司受邀參加高盛證券所舉辦之「2026 Asia Leaders Conference」，會中說明115年第二季法說會簡報與其他已公開發佈之財務數字、經營績效等相關資訊。",
+      "presentation_files_zh": [
+        "304520260814M002.pdf"
+      ],
+      "presentation_files_en": [
+        "304520260814E002.pdf"
+      ],
+      "company_ir_url": "https://www.taiwanmobile.com/index.html",
+      "event_id": "sii:3045:2026-09-03:661ab8672a88"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3167",
+      "name": "大量",
+      "start_date": "2026-09-03",
+      "end_date": "2026-09-03",
+      "time": "10:00",
+      "location": "台北W飯店",
+      "summary": "本公司受邀參加Citi 2026 Semicon Tour，說明營運概況。",
+      "presentation_files_zh": [
+        "316720260902M001.pdf"
+      ],
+      "presentation_files_en": [
+        "316720260902E001.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:3167:2026-09-03:b8249ec79b7c"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3583",
+      "name": "辛耘",
+      "start_date": "2026-09-03",
+      "end_date": "2026-09-03",
+      "time": "13:00",
+      "location": "南港展覽館1館 506會議室",
+      "summary": "本公司受邀參加由台灣證券交易所與富邦證券所合辦的「SEMICON Taiwan」主題式業績發表會，說明2026/H1財務報告資訊",
+      "presentation_files_zh": [
+        "358320260827M001.pdf"
+      ],
+      "presentation_files_en": [
+        "358320260827E001.pdf"
+      ],
+      "company_ir_url": "https://www.scientech.com.tw/zh-hant/Investor/Shareholder/InvestorConference",
+      "event_id": "sii:3583:2026-09-03:2dad392519f5"
+    },
+    {
+      "market": "sii",
+      "stock_id": "4571",
+      "name": "鈞興-KY",
+      "start_date": "2026-09-03",
+      "end_date": "2026-09-03",
+      "time": "14:30",
+      "location": "台北市重慶南路一段2號19樓會議室(永豐金證券)",
+      "summary": "本公司受邀參加永豐金證券舉辦之法人座談會，說明公司營運回顧及業務展望",
+      "presentation_files_zh": [
+        "457120260903M001.pptx"
+      ],
+      "presentation_files_en": [
+        "457120260903E001.pptx"
+      ],
+      "company_ir_url": "http://www.khgears.com/ft/gudong.php?id=25",
+      "event_id": "sii:4571:2026-09-03:9630a5c47b17"
+    },
+    {
+      "market": "sii",
+      "stock_id": "4770",
+      "name": "上品",
+      "start_date": "2026-09-03",
+      "end_date": "2026-09-03",
+      "time": "11:20",
+      "location": "南港展覽館一館5樓會議室",
+      "summary": "本公司受邀參加富邦證券與台灣證交所舉辦之SEMICON Taiwan Corporate Day，說明本公司財務及業務相關資訊。",
+      "presentation_files_zh": [
+        "477020260902M001.pdf"
+      ],
+      "presentation_files_en": [
+        "477020260902E001.pdf"
+      ],
+      "company_ir_url": "https://www.alliedsupreme.com/tw/investor/investor-2/investor-9",
+      "event_id": "sii:4770:2026-09-03:efa3900609a6"
+    },
+    {
+      "market": "sii",
+      "stock_id": "4904",
+      "name": "遠傳",
+      "start_date": "2026-09-03",
+      "end_date": "2026-09-03",
+      "time": "10:00",
+      "location": "香港",
+      "summary": "說明本公司115年度第二季營運與財務概況",
+      "presentation_files_zh": [
+        "490420260806M001.pdf"
+      ],
+      "presentation_files_en": [
+        "490420260806E001.pdf"
+      ],
+      "company_ir_url": "https://corporate.fetnet.net",
+      "event_id": "sii:4904:2026-09-03:cb4c470e6cc9"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6805",
+      "name": "富世達",
+      "start_date": "2026-09-03",
+      "end_date": "2026-09-03",
+      "time": "13:00",
+      "location": "台北W Hotel",
+      "summary": "本公司於115/09/03受邀參加由Citi舉辦之 \"Citi 2026 Semicon Tour\"，說明本公司之營運概況",
+      "presentation_files_zh": [
+        "680520260804M001.pdf"
+      ],
+      "presentation_files_en": [
+        "680520260804E001.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:6805:2026-09-03:fd5eaf394123"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6854",
+      "name": "錼創科技-KY創",
+      "start_date": "2026-09-03",
+      "end_date": "2026-09-03",
+      "time": "10:40",
+      "location": "南港展覽館1館506會議室",
+      "summary": "受邀參加證交所與富邦證券合辦之115年「SEMICON Taiwan」法人說明會",
+      "presentation_files_zh": [
+        "685420260901M001.pdf"
+      ],
+      "presentation_files_en": [
+        "685420260901E001.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:6854:2026-09-03:fa82abfe8656"
+    },
+    {
+      "market": "sii",
+      "stock_id": "7610",
+      "name": "聯友金屬-創",
+      "start_date": "2026-09-03",
+      "end_date": "2026-09-03",
+      "time": "13:40",
+      "location": "臺北市南港區三重里經貿二路1號(南港展覽館1館 506會議室)",
+      "summary": "本公司受邀參加證交所及富邦證券舉辦之法人說明會，說明本公司財務、業務、營運概況及未來展望。",
+      "presentation_files_zh": [
+        "761020260831M001.pdf"
+      ],
+      "presentation_files_en": [
+        "761020260831E001.pdf"
+      ],
+      "company_ir_url": "https://www.lianyoucorp.com/tw/about/Investor_Conference",
+      "event_id": "sii:7610:2026-09-03:60fde359edf0"
+    },
+    {
+      "market": "sii",
+      "stock_id": "7730",
+      "name": "暉盛-創",
+      "start_date": "2026-09-03",
+      "end_date": "2026-09-03",
+      "time": "15:40",
+      "location": "台北市南港區經貿二路1號5樓(南港展覽館一館5樓506會議室)",
+      "summary": "本公司受邀參加 2026 TWSE&Fubon SEMICON Taiwan Corporate Day。",
+      "presentation_files_zh": [
+        "773020260903M001.pdf"
+      ],
+      "presentation_files_en": [
+        "773020260903E001.pdf"
+      ],
+      "company_ir_url": "https://www.nemstek.com.tw/ZH/InvestorBriefings",
+      "event_id": "sii:7730:2026-09-03:54f553d97edf"
+    },
+    {
+      "market": "sii",
+      "stock_id": "7823",
+      "name": "奧義賽博-KY創",
+      "start_date": "2026-09-03",
+      "end_date": "2026-09-03",
+      "time": "15:00",
+      "location": "南港展覽館1館506會議室(臺北市南港區三重里經貿二路1號)",
+      "summary": "本公司受邀參加證交所與富邦證券合辦之SEMICON Taiwan法人說明會，說明本公司營運成果以及未來展望。",
+      "presentation_files_zh": [
+        "782320260903M001.pdf"
+      ],
+      "presentation_files_en": [
+        "782320260903E001.pdf"
+      ],
+      "company_ir_url": "https://www.cycraft.com/investor-relations/investor-conference",
+      "event_id": "sii:7823:2026-09-03:ea3cb404f974"
+    },
+    {
+      "market": "sii",
+      "stock_id": "1303",
+      "name": "南亞",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "11:15",
+      "location": "台北君悅酒店",
+      "summary": "本公司受邀參加統一證券舉辦之法人說明會，說明本公司之營運概況",
+      "presentation_files_zh": [
+        "130320260820M001.pdf"
+      ],
+      "presentation_files_en": [
+        "130320260820E001.pdf"
+      ],
+      "company_ir_url": "http://www.npc.com.tw",
+      "event_id": "sii:1303:2026-09-04:b489c6f754fc"
+    },
+    {
+      "market": "sii",
+      "stock_id": "1477",
+      "name": "聚陽",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "11:00",
+      "location": "台北君悅酒店",
+      "summary": "介紹本公司之營運概況及經營策略等財務業務相關資料",
+      "presentation_files_zh": [
+        "147720260903M001.pdf"
+      ],
+      "presentation_files_en": [
+        "147720260903E001.pdf"
+      ],
+      "company_ir_url": "https://www.makalot.com.tw",
+      "event_id": "sii:1477:2026-09-04:cdfbe680c20d"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2313",
+      "name": "華通",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "15:15",
+      "location": "台北君悅酒店(台北市信義區松壽路2號)",
+      "summary": "本公司受邀參加統一證券舉辦之2026Q3秋季投資論壇,於會中說明公司營運概況與產業趨勢",
+      "presentation_files_zh": [
+        "231320260818M001.pdf"
+      ],
+      "presentation_files_en": [
+        "231320260818E001.pdf"
+      ],
+      "company_ir_url": "https://www.compeq.com.tw/accomplishments01_4_2.php",
+      "event_id": "sii:2313:2026-09-04:b5f6a0076d25"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2327",
+      "name": "國巨*",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "15:00",
+      "location": "台北W Hotel",
+      "summary": "本公司於115/09/04受邀參加由Citi舉辦之 \"Citi 2026 Semicon Tour\"投資人說明會，\n就公司營運及產業概況向投資機構做說明。",
+      "presentation_files_zh": [
+        "232720260828M001.pdf"
+      ],
+      "presentation_files_en": [
+        "232720260828E001.pdf"
+      ],
+      "company_ir_url": "https://yageogroup.com/About/InvestorRelations/InvestorConference",
+      "event_id": "sii:2327:2026-09-04:902ab5136701"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2352",
+      "name": "佳世達",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "11:15",
+      "location": "台北君悅酒店(台北市信義區松壽路2號)",
+      "summary": "本公司受邀參加統一證券投資論壇",
+      "presentation_files_zh": [
+        "235220260810M001.pdf"
+      ],
+      "presentation_files_en": [
+        "235220260810E001.pdf"
+      ],
+      "company_ir_url": "https://www.qisda.com/tw/investor/ir-activities",
+      "event_id": "sii:2352:2026-09-04:af59845a7330"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2383",
+      "name": "台光電",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "09:00",
+      "location": "台北",
+      "summary": "本公司受邀參加花旗證券舉辦之法人說明會，說明本公司之營運概況。",
+      "presentation_files_zh": [
+        "238320260729M001.pdf"
+      ],
+      "presentation_files_en": [
+        "238320260729E001.pdf"
+      ],
+      "company_ir_url": "http://www.emctw.com",
+      "event_id": "sii:2383:2026-09-04:638a86a842e0"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2455",
+      "name": "全新",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "13:30",
+      "location": "台北艾麗酒店/台北市信義區松高路18號5樓",
+      "summary": "本公司受邀參加中國信託證券舉辦中信證券2026第三季前瞻論壇，會中就公司業務狀況等說明。",
+      "presentation_files_zh": [
+        "245520260902M001.pdf"
+      ],
+      "presentation_files_en": [
+        "245520260902E001.pdf"
+      ],
+      "company_ir_url": "http://www.vpec.com.tw",
+      "event_id": "sii:2455:2026-09-04:187ffd287551"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2481",
+      "name": "強茂",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "14:00",
+      "location": "台北君悅酒店",
+      "summary": "本公司受邀參加統一證券舉辦之投資論壇，說明115年第二季本公司營運成果。",
+      "presentation_files_zh": [
+        "248120260903M001.pdf"
+      ],
+      "presentation_files_en": [
+        "248120260903E001.pdf"
+      ],
+      "company_ir_url": "https://www.panjit.com.tw/tw/Investors/Financial_information/Investors_conference",
+      "event_id": "sii:2481:2026-09-04:3e65ad674d58"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2548",
+      "name": "華固",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "14:30",
+      "location": "富邦金融中心",
+      "summary": "本公司受邀參加富邦證券舉辦之實體法說會，說明本公司營運現況及展望",
+      "presentation_files_zh": [
+        "254820260903M001.pdf"
+      ],
+      "presentation_files_en": [
+        "254820260903E001.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:2548:2026-09-04:a95366f20ec2"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2851",
+      "name": "中再保",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "16:00",
+      "location": "證券交易所101大樓一樓資訊展示中心(台北市信義路五段7號)",
+      "summary": "說明公司營運狀況",
+      "presentation_files_zh": [
+        "285120260904M001.pdf"
+      ],
+      "presentation_files_en": [
+        "285120260904E001.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:2851:2026-09-04:793c8fdd971e"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3010",
+      "name": "華立",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "10:00",
+      "location": "臺北君悅酒店-台北市信義區松壽路2號",
+      "summary": "本公司受邀參加統一證券所舉辦之「2026年Q3秋季投資論壇」\n，就公司已公開之財務業務資訊做說明。",
+      "presentation_files_zh": [
+        "301020260903M001.pdf"
+      ],
+      "presentation_files_en": [
+        "301020260903E001.pdf"
+      ],
+      "company_ir_url": "https://www.wahlee.com",
+      "event_id": "sii:3010:2026-09-04:a8c5de26e7e5"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3026",
+      "name": "禾伸堂",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "15:15",
+      "location": "台北君悅酒店(台北市信義區松壽路2號)",
+      "summary": "本公司受邀參加統一證券舉辦之2026 Q3秋季投資論壇，說明公司近期營運概況。",
+      "presentation_files_zh": [
+        "302620260904M001.pdf"
+      ],
+      "presentation_files_en": [
+        "302620260904E001.pdf"
+      ],
+      "company_ir_url": "www.holystone.com.tw",
+      "event_id": "sii:3026:2026-09-04:a1088540d4a9"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3037",
+      "name": "欣興",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "10:00",
+      "location": "台北君悅酒店",
+      "summary": "本公司受邀參加統一證券舉辦之2026 Q3投資論壇\n，會中就本公司已公開發布之\n財務數字、經營績效等相關資訊作說明。",
+      "presentation_files_zh": [
+        "303720260730M001.pdf"
+      ],
+      "presentation_files_en": [
+        "303720260730E001.pdf"
+      ],
+      "company_ir_url": "http://www.unimicron.com/",
+      "event_id": "sii:3037:2026-09-04:7d7070f6943a"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3167",
+      "name": "大量",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "09:30",
+      "location": "台北艾麗酒店",
+      "summary": "本公司受邀參加中國信託證券2026年第三季前瞻論壇，說明營運概況。",
+      "presentation_files_zh": [
+        "316720260903M001.pdf"
+      ],
+      "presentation_files_en": [
+        "316720260903E001.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:3167:2026-09-04:f678e91b05e7"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3189",
+      "name": "景碩",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "12:00",
+      "location": "台北市 W Hotel",
+      "summary": "向法人說明產業狀況與本公司經營績效",
+      "presentation_files_zh": [
+        "318920260903M002.pdf"
+      ],
+      "presentation_files_en": [
+        "318920260903E002.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:3189:2026-09-04:29d684095afd"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3189",
+      "name": "景碩",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "11:15",
+      "location": "台北市君悅飯店",
+      "summary": "向法人說明產業狀況與本公司經營績效",
+      "presentation_files_zh": [
+        "318920260903M001.pdf"
+      ],
+      "presentation_files_en": [
+        "318920260903E001.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:3189:2026-09-04:9d180efd7279"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3376",
+      "name": "新日興",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "15:00",
+      "location": "台北艾麗酒店 (台北市信義區松高路18號5樓)",
+      "summary": "本公司受邀參加中信證券舉辦之「2026第三季前瞻論壇」，就公司營運概況等說明。",
+      "presentation_files_zh": [
+        "337620260901M001.pdf"
+      ],
+      "presentation_files_en": [
+        "337620260901E001.pdf"
+      ],
+      "company_ir_url": "https://www.szs-group.com/investor/conference",
+      "event_id": "sii:3376:2026-09-04:195131f29294"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3443",
+      "name": "創意",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "15:00",
+      "location": "台北君悅飯店",
+      "summary": "本公司受邀參加統一證券2026 Q3全球展望秋季投資論壇，說明本公司營運概況。",
+      "presentation_files_zh": [
+        "344320260730M001.pdf"
+      ],
+      "presentation_files_en": [
+        "344320260730E001.pdf"
+      ],
+      "company_ir_url": "https://www.guc-asic.com/tw/investor/financial?financial-tab=option3",
+      "event_id": "sii:3443:2026-09-04:dc55fea62171"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3443",
+      "name": "創意",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "09:30",
+      "location": "台北艾麗酒店",
+      "summary": "本公司受邀參加中國信託證券投資論壇，說明本公司營運概況。",
+      "presentation_files_zh": [
+        "344320260730M001.pdf"
+      ],
+      "presentation_files_en": [
+        "344320260730E001.pdf"
+      ],
+      "company_ir_url": "https://www.guc-asic.com/tw/investor/financial?financial-tab=option3",
+      "event_id": "sii:3443:2026-09-04:eb3b3946c4ae"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3533",
+      "name": "嘉澤",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "11:00",
+      "location": "台北W飯店",
+      "summary": "本公司受邀參加花旗證券舉辦之Citi 2026 Semicon Tour，說明本公司之營運概況、財務及業務相關訊息",
+      "presentation_files_zh": [
+        "353320260812M002.pdf"
+      ],
+      "presentation_files_en": [
+        "353320260812E002.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:3533:2026-09-04:23ef8d8db6e3"
+    },
+    {
+      "market": "sii",
+      "stock_id": "5284",
+      "name": "jpp-KY",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "10:00",
+      "location": "台北君悅酒店",
+      "summary": "受邀參加統一證券2026Q3全球展望秋季投資論壇",
+      "presentation_files_zh": [
+        "528420260903M001.pptx"
+      ],
+      "presentation_files_en": [
+        "528420260903E001.pptx"
+      ],
+      "company_ir_url": "https://www.jppholding.com/conferencepresentation",
+      "event_id": "sii:5284:2026-09-04:b2a9ed0712e7"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6213",
+      "name": "聯茂",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "15:15",
+      "location": "台北君悅酒店(台北市信義區松壽路2號)",
+      "summary": "本公司將於2026/09/04參加統一證券舉辦之\"2026Q3全球展望秋季投資論壇\"，就本公司已公布之經營績效等相關資訊做說明。",
+      "presentation_files_zh": [
+        "621320260813M002.pdf"
+      ],
+      "presentation_files_en": [
+        "621320260813E002.pdf"
+      ],
+      "company_ir_url": "https://www.iteqcorp.com",
+      "event_id": "sii:6213:2026-09-04:25d2312fde5e"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6213",
+      "name": "聯茂",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "13:30",
+      "location": "台北艾麗酒店(台北市信義區松高路18號)",
+      "summary": "本公司將於2026/09/04參加中信證券舉辦之\"2026年第三季前瞻論壇\"，就本公司已公布之經營績效等相關資訊做說明。",
+      "presentation_files_zh": [
+        "621320260813M002.pdf"
+      ],
+      "presentation_files_en": [
+        "621320260813E002.pdf"
+      ],
+      "company_ir_url": "https://www.iteqcorp.com",
+      "event_id": "sii:6213:2026-09-04:2f0c3403198a"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6415",
+      "name": "矽力*-KY",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "11:00",
+      "location": "台北艾麗酒店",
+      "summary": "本公司受邀參加中國信託證券前瞻論壇，就本公司已公開發布之財務數字、經營績效等相關資訊做說明。",
+      "presentation_files_zh": [
+        "641520260828M001.pdf"
+      ],
+      "presentation_files_en": [
+        "641520260828E001.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:6415:2026-09-04:e8c8818917a6"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6491",
+      "name": "晶碩",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "14:00",
+      "location": "台北市 君悅飯店(台北市信義區松壽路2號)",
+      "summary": "本公司受邀參加統一證券所舉辦之投資論壇，會中就本公司之財務數字、經營績效等相關資訊做說明。",
+      "presentation_files_zh": [
+        "649120260828M001.pdf"
+      ],
+      "presentation_files_en": [
+        "649120260828E001.pdf"
+      ],
+      "company_ir_url": "https://www.pegavision.com/tw/investor3_page03.php",
+      "event_id": "sii:6491:2026-09-04:cc75319dcc81"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6742",
+      "name": "澤米",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "09:30",
+      "location": "台北艾麗酒店(台北市信義區松高路18號5樓)",
+      "summary": "本公司受邀參與中國信託證券2026第三季前瞻論壇",
+      "presentation_files_zh": [
+        "674220260903M001.ppt"
+      ],
+      "presentation_files_en": [
+        "674220260903E001.ppt"
+      ],
+      "company_ir_url": "https://www.vactronics.com.tw/article/法人說明會資訊",
+      "event_id": "sii:6742:2026-09-04:3b32b4bf4c42"
+    },
+    {
+      "market": "sii",
+      "stock_id": "7827",
+      "name": "漢康-KY創",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "10:00",
+      "location": "台北君悅飯店(台北市信義區松壽路2號3樓)",
+      "summary": "本公司受邀參加統一證券2026Q3全球展望秋季投資論壇，說明本公司營運狀況",
+      "presentation_files_zh": [
+        "782720260903M001.pdf"
+      ],
+      "presentation_files_en": [
+        "782720260903E001.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:7827:2026-09-04:a05302de5733"
+    },
+    {
+      "market": "sii",
+      "stock_id": "8210",
+      "name": "勤誠",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "14:00",
+      "location": "台北君悅酒店3樓",
+      "summary": "本公司受邀參加統一證券主辦之第三季論壇",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.chenbro.com/",
+      "event_id": "sii:8210:2026-09-04:26f03932e3fa"
+    },
+    {
+      "market": "sii",
+      "stock_id": "9904",
+      "name": "寶成",
+      "start_date": "2026-09-04",
+      "end_date": "2026-09-04",
+      "time": "14:00",
+      "location": "線上法說會",
+      "summary": "應邀參加富邦證券舉辦之法人說明會，介紹本公司及說明115年第二季營運績效",
+      "presentation_files_zh": [
+        "990420260903M001.pdf"
+      ],
+      "presentation_files_en": [
+        "990420260903E001.pdf"
+      ],
+      "company_ir_url": "https://www.pouchen.com/",
+      "event_id": "sii:9904:2026-09-04:4b6877d5efa2"
+    },
+    {
+      "market": "sii",
+      "stock_id": "1560",
+      "name": "中砂",
+      "start_date": "2026-09-07",
+      "end_date": "2026-09-08",
+      "time": "09:00",
+      "location": "香港港島香格里拉大飯店（金鐘法院道太古廣場)",
+      "summary": "本公司受邀參加麥格理資本舉辦之法人說明會「Asia Technology Conference 2026」，說明本公司第二季之營運及財務概況。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.kinik.com.tw/zh-tw/",
+      "event_id": "sii:1560:2026-09-07:8fda4dc8252a"
+    },
+    {
+      "market": "sii",
+      "stock_id": "1560",
+      "name": "中砂",
+      "start_date": "2026-09-07",
+      "end_date": "2026-09-08",
+      "time": "16:00",
+      "location": "Leonardo Royal London St Paul's, London, UK",
+      "summary": "本公司受邀參加Daiwa Capital Markets Europe Ltd舉辦之Daiwa Asia Mini-Conference 2026，說明本公司第二季業務與財務概況。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.kinik.com.tw/zh-tw/",
+      "event_id": "sii:1560:2026-09-07:e5f94d9dc7ed"
+    },
+    {
+      "market": "sii",
+      "stock_id": "1563",
+      "name": "巧新",
+      "start_date": "2026-09-07",
+      "end_date": "2026-09-08",
+      "time": "09:00",
+      "location": "香港港島香格里拉酒店",
+      "summary": "本公司受邀參加麥格理證券舉辦之Macquarie Asia Technology Conference 2026",
+      "presentation_files_zh": [
+        "156320260904M001.pdf"
+      ],
+      "presentation_files_en": [
+        "156320260904E001.pdf"
+      ],
+      "company_ir_url": "https://www.superalloy.tw/news/",
+      "event_id": "sii:1563:2026-09-07:8d0a3f5f9c1c"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2072",
+      "name": "世紀風電",
+      "start_date": "2026-09-07",
+      "end_date": "2026-09-08",
+      "time": "09:00",
+      "location": "英國倫敦",
+      "summary": "本公司受邀參加永豐金證券主辦之SinoPac Taiwan Corporate Access Day，向投資人說明本公司未來營運發展計劃、財務及業務等相關資訊。",
+      "presentation_files_zh": [
+        "207220260904M001.pdf"
+      ],
+      "presentation_files_en": [
+        "207220260904E001.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:2072:2026-09-07:376abeb2840b"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2301",
+      "name": "光寶科",
+      "start_date": "2026-09-07",
+      "end_date": "2026-09-08",
+      "time": "09:00",
+      "location": "Island Shangri-la Hotel, Hong Kong",
+      "summary": "Macquarie NEXT INNOVATIONS Tech Conference 2026",
+      "presentation_files_zh": [
+        "230120260731M001.pdf"
+      ],
+      "presentation_files_en": [
+        "230120260731E001.pdf"
+      ],
+      "company_ir_url": "https://www.liteon.com/zh-tw",
+      "event_id": "sii:2301:2026-09-07:5e05a88ec64e"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2481",
+      "name": "強茂",
+      "start_date": "2026-09-07",
+      "end_date": "2026-09-08",
+      "time": "10:00",
+      "location": "港島香格里拉",
+      "summary": "本公司受邀參加麥格理證券舉辦之投資論壇，說明115年第二季本公司營運成果。",
+      "presentation_files_zh": [
+        "248120260903M001.pdf"
+      ],
+      "presentation_files_en": [
+        "248120260903E001.pdf"
+      ],
+      "company_ir_url": "https://www.panjit.com.tw/tw/Investors/Financial_information/Investors_conference",
+      "event_id": "sii:2481:2026-09-07:1fc54ca4931f"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2887",
+      "name": "台新新光金",
+      "start_date": "2026-09-07",
+      "end_date": "2026-09-09",
+      "time": "17:00",
+      "location": "歐洲",
+      "summary": "公告本公司受邀赴歐洲於115年9月7日至9月9日會晤當地投資機構，說明營運概況",
+      "presentation_files_zh": [
+        "288720260901M001.pdf"
+      ],
+      "presentation_files_en": [
+        "288720260901E001.pdf"
+      ],
+      "company_ir_url": "https://www.tsholdings.com.tw/tsh/",
+      "event_id": "sii:2887:2026-09-07:c22c0a54488a"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6415",
+      "name": "矽力*-KY",
+      "start_date": "2026-09-07",
+      "end_date": "2026-09-08",
+      "time": "09:00",
+      "location": "Island Shangri-La Hotel, Hong Kong",
+      "summary": "本公司受邀參加Macquarie NEXT INNOVATIONS Tech conference 2026，就本公司已公開發布之財務數字、經營績效等相關資訊做說明。",
+      "presentation_files_zh": [
+        "641520260828M002.pdf"
+      ],
+      "presentation_files_en": [
+        "641520260828E002.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:6415:2026-09-07:cdf5096272d8"
+    },
+    {
+      "market": "sii",
+      "stock_id": "7750",
+      "name": "新代",
+      "start_date": "2026-09-07",
+      "end_date": "2026-09-07",
+      "time": "10:00",
+      "location": "港島香格里拉酒店",
+      "summary": "本公司受邀參加 Macquarie Asia Technology Conference 2026，說明本公司2026年第二季營運概況。",
+      "presentation_files_zh": [
+        "775020260824M001.pdf"
+      ],
+      "presentation_files_en": [
+        "775020260824E001.pdf"
+      ],
+      "company_ir_url": "https://www.syntecclub.com/EarningsCall.aspx",
+      "event_id": "sii:7750:2026-09-07:25072695cb7a"
+    },
+    {
+      "market": "sii",
+      "stock_id": "7786",
+      "name": "東方風能",
+      "start_date": "2026-09-07",
+      "end_date": "2026-09-08",
+      "time": "09:00",
+      "location": "英國倫敦",
+      "summary": "本公司受邀參加永豐金證券主辦之SinoPac Taiwan Corporate Access Day，向投資人說明本公司未來營運發展計劃、財務及業務等相關資訊。",
+      "presentation_files_zh": [
+        "778620260814M001.pdf"
+      ],
+      "presentation_files_en": [
+        "778620260814E001.pdf"
+      ],
+      "company_ir_url": "https://www.dfo.com.tw",
+      "event_id": "sii:7786:2026-09-07:376abeb2840b"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3037",
+      "name": "欣興",
+      "start_date": "2026-09-08",
+      "end_date": "2026-09-08",
+      "time": "15:30",
+      "location": "台北宏遠證券辦公室",
+      "summary": "本公司受邀參加宏遠證券舉辦之2026年趨勢產業論壇\n，會中就本公司已公開發布之\n財務數字、經營績效等相關資訊作說明。",
+      "presentation_files_zh": [
+        "303720260730M001.pdf"
+      ],
+      "presentation_files_en": [
+        "303720260730E001.pdf"
+      ],
+      "company_ir_url": "http://www.unimicron.com/",
+      "event_id": "sii:3037:2026-09-08:5c95b4af3e74"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3443",
+      "name": "創意",
+      "start_date": "2026-09-08",
+      "end_date": "2026-09-08",
+      "time": "15:30",
+      "location": "台北市宏遠證券會議室",
+      "summary": "本公司受邀參加宏遠證券投資論壇，說明本公司營運概況。",
+      "presentation_files_zh": [
+        "344320260730M001.pdf"
+      ],
+      "presentation_files_en": [
+        "344320260730E001.pdf"
+      ],
+      "company_ir_url": "https://www.guc-asic.com/tw/investor/financial?financial-tab=option3",
+      "event_id": "sii:3443:2026-09-08:74a3d8bcd868"
+    },
+    {
+      "market": "sii",
+      "stock_id": "4441",
+      "name": "振大環球",
+      "start_date": "2026-09-08",
+      "end_date": "2026-09-08",
+      "time": "14:30",
+      "location": "台北市松山區南京東路五段188號15樓",
+      "summary": "本公司受邀參加國票證券舉辦之法人說明會",
+      "presentation_files_zh": [
+        "444120260810M001.pdf"
+      ],
+      "presentation_files_en": [
+        "444120260810E001.pdf"
+      ],
+      "company_ir_url": "https://www.greatg.com.tw/investment.php",
+      "event_id": "sii:4441:2026-09-08:8516ce594dbd"
+    },
+    {
+      "market": "sii",
+      "stock_id": "5284",
+      "name": "jpp-KY",
+      "start_date": "2026-09-08",
+      "end_date": "2026-09-08",
+      "time": "14:00",
+      "location": "宏遠證券總公司",
+      "summary": "受邀參加宏遠證券舉辦之產業趨勢論壇",
+      "presentation_files_zh": [
+        "528420260903M001.pptx"
+      ],
+      "presentation_files_en": [
+        "528420260903E001.pptx"
+      ],
+      "company_ir_url": "https://www.jppholding.com/conferencepresentation",
+      "event_id": "sii:5284:2026-09-08:bdb8cf1fb4ad"
+    },
+    {
+      "market": "sii",
+      "stock_id": "7788",
+      "name": "松川精密",
+      "start_date": "2026-09-08",
+      "end_date": "2026-09-08",
+      "time": "14:30",
+      "location": "元大金融廣場3樓D廳(台北市仁愛路三段157號)",
+      "summary": "本公司受邀參加元大證券舉辦之法人說明會，報告最新營運成果及未來展望。",
+      "presentation_files_zh": [
+        "778820260903M001.pdf"
+      ],
+      "presentation_files_en": [
+        "778820260903E001.pdf"
+      ],
+      "company_ir_url": "https://www.songchuan.com/sc/?page_id=5594",
+      "event_id": "sii:7788:2026-09-08:e89d67b63fa8"
+    },
+    {
+      "market": "sii",
+      "stock_id": "9917",
+      "name": "中保科",
+      "start_date": "2026-09-08",
+      "end_date": "2026-09-08",
+      "time": "14:30",
+      "location": "中興保全科技會議室",
+      "summary": "本公司受邀參加元大證券所舉辦之線上法人說明會，說明本公司營運成果及營運展望。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.secom.com.tw/investors.html?cid=83",
+      "event_id": "sii:9917:2026-09-08:155a9bd88ec6"
+    },
+    {
+      "market": "sii",
+      "stock_id": "1590",
+      "name": "亞德客-KY",
+      "start_date": "2026-09-09",
+      "end_date": "2026-09-10",
+      "time": "09:00",
+      "location": "馬來西亞及新加坡",
+      "summary": "本公司受邀參加大和國泰證券舉辦之法人說明會「Daiwa-Affin Hwuang Greater China Conference」，說明本公司2026年第2季營運狀況。",
+      "presentation_files_zh": [
+        "159020260819M003.pdf"
+      ],
+      "presentation_files_en": [
+        "159020260819E003.pdf"
+      ],
+      "company_ir_url": "https://as-tw.airtac.com/about.aspx?c_kind=5&c_kind2=134&c_kind3=311",
+      "event_id": "sii:1590:2026-09-09:6f74cb00b14a"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2301",
+      "name": "光寶科",
+      "start_date": "2026-09-09",
+      "end_date": "2026-09-09",
+      "time": "10:50",
+      "location": "台北晶華酒店",
+      "summary": "元大2026第三季投資論壇",
+      "presentation_files_zh": [
+        "230120260731M001.pdf"
+      ],
+      "presentation_files_en": [
+        "230120260731E001.pdf"
+      ],
+      "company_ir_url": "https://www.liteon.com/zh-tw",
+      "event_id": "sii:2301:2026-09-09:c11c5b672a16"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2351",
+      "name": "順德",
+      "start_date": "2026-09-09",
+      "end_date": "2026-09-09",
+      "time": "13:30",
+      "location": "台北晶華酒店",
+      "summary": "本公司受邀參加元大證券舉辦之投資人說明會",
+      "presentation_files_zh": [
+        "235120260820M002.pdf"
+      ],
+      "presentation_files_en": [
+        "235120260820E002.pdf"
+      ],
+      "company_ir_url": "http://www.sdi.com.tw",
+      "event_id": "sii:2351:2026-09-09:5825bd8b9e8b"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2379",
+      "name": "瑞昱",
+      "start_date": "2026-09-09",
+      "end_date": "2026-09-22",
+      "time": "09:00",
+      "location": "09/09 Affin Hwang’s HQ，09/10 Daiwa SG office，09/22 Island Shangri-La HK。",
+      "summary": "公告本公司115 年09 月09 日參加Daiwa-Affin Hwang Greater China\nConference，115 年09 月10 日參加Daiwa Taiwan Corporate Day，以及115年09 月22 日參加BofA Asia Pacific Conference，會中就公司營運及產業概況向投資機構做說明。",
+      "presentation_files_zh": [
+        "237920260730M002.pdf"
+      ],
+      "presentation_files_en": [
+        "237920260730E002.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:2379:2026-09-09:8e2864d0ce42"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2382",
+      "name": "廣達",
+      "start_date": "2026-09-09",
+      "end_date": "2026-09-10",
+      "time": "09:00",
+      "location": "馬來西亞與新加坡",
+      "summary": "本公司受邀參加大和國泰證券所舉辦之\"Daiwa-Affin Hwang Greater China Conference & Taiwan Corporate Day\"投資論壇就本公司目前之營運概況，作回顧及展望說明。",
+      "presentation_files_zh": [
+        "238220260813M001.pdf"
+      ],
+      "presentation_files_en": [
+        "238220260813E001.pdf"
+      ],
+      "company_ir_url": "http://www.quantatw.com",
+      "event_id": "sii:2382:2026-09-09:d5431973239d"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3413",
+      "name": "京鼎",
+      "start_date": "2026-09-09",
+      "end_date": "2026-09-09",
+      "time": "15:00",
+      "location": "台北晶華酒店4樓 (台北市中山區中山北路二段39號)",
+      "summary": "本公司受邀參加元大證券舉辦之「2026 年第三季投資論壇」，會中將說明本公司 2026 年第二季營運及財務成果。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "http://www.foxsemicon.com.tw",
+      "event_id": "sii:3413:2026-09-09:edf889e8a440"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3533",
+      "name": "嘉澤",
+      "start_date": "2026-09-09",
+      "end_date": "2026-09-10",
+      "time": "09:00",
+      "location": "馬來西亞及新加坡",
+      "summary": "本公司受邀參加大和國泰證券舉辦之\"Daiwa-Affin Hwang Greater China Conference & Taiwan Corporate Day\"說明本公司之營運概況、財務及業務相關訊息",
+      "presentation_files_zh": [
+        "353320260812M002.pdf"
+      ],
+      "presentation_files_en": [
+        "353320260812E002.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:3533:2026-09-09:a75171441df6"
+    },
+    {
+      "market": "sii",
+      "stock_id": "4739",
+      "name": "康普",
+      "start_date": "2026-09-09",
+      "end_date": "2026-09-09",
+      "time": "16:00",
+      "location": "臺灣證券交易所1樓資訊展示中心(台北市信義路五段7號)",
+      "summary": "就本公司已公開之財務業務資訊作說明。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.coremaxcorp.com/zh-tw/investor-conference",
+      "event_id": "sii:4739:2026-09-09:05b54b13d97d"
+    },
+    {
+      "market": "sii",
+      "stock_id": "4770",
+      "name": "上品",
+      "start_date": "2026-09-09",
+      "end_date": "2026-09-09",
+      "time": "09:30",
+      "location": "台北晶華酒店 (台北市中山北路二段39巷3號)",
+      "summary": "本公司受邀參加元大證券所舉辦之「2026年第三季投資論壇」，將於會中說明本公司財務及業務相關資訊。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.alliedsupreme.com/tw/investor/investor-2/investor-9",
+      "event_id": "sii:4770:2026-09-09:92548e112f6f"
+    },
+    {
+      "market": "sii",
+      "stock_id": "4958",
+      "name": "臻鼎-KY",
+      "start_date": "2026-09-09",
+      "end_date": "2026-09-09",
+      "time": "09:30",
+      "location": "台北 晶華酒店4F(地址: 台北市中山區中山北路二段39巷3號)",
+      "summary": "本公司受邀參加元大證券舉辦之2026第三季投資論壇，說明PCB產業展望、公司營運績效相關資訊。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.zdtco.com/tw/investor/events",
+      "event_id": "sii:4958:2026-09-09:ca4fed868bd8"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6526",
+      "name": "達發",
+      "start_date": "2026-09-09",
+      "end_date": "2026-09-09",
+      "time": "10:50",
+      "location": "台北",
+      "summary": "公告本公司115年09月09日受邀參加元大證券於台北舉辦之第三季投資論壇，\n簡報資料請參閱公開資訊觀測站。",
+      "presentation_files_zh": [
+        "652620260731M001.pdf"
+      ],
+      "presentation_files_en": [
+        "652620260731E001.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:6526:2026-09-09:2d486becb7fa"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6890",
+      "name": "來億-KY",
+      "start_date": "2026-09-09",
+      "end_date": "2026-09-09",
+      "time": "13:30",
+      "location": "台北晶華酒店(臺北市中山區康樂里中山北路二段39巷3號)",
+      "summary": "本公司受邀參加元大證券辦理之2026年第三季投資論壇，會中說明本公司115年第二季業績狀況及營運展望。",
+      "presentation_files_zh": [
+        "689020260901M001.pdf"
+      ],
+      "presentation_files_en": [
+        "689020260901E001.pdf"
+      ],
+      "company_ir_url": "https://www.laiyih.com/investor-conference",
+      "event_id": "sii:6890:2026-09-09:7d6cd2875c1b"
+    },
+    {
+      "market": "sii",
+      "stock_id": "7786",
+      "name": "東方風能",
+      "start_date": "2026-09-09",
+      "end_date": "2026-09-10",
+      "time": "09:00",
+      "location": "北歐",
+      "summary": "本公司受邀參加Daiwa Securities主辦之法人說明會，向投資人說明本公司未來營運發展計劃、財務及業務等相關資訊。",
+      "presentation_files_zh": [
+        "778620260814M001.pdf"
+      ],
+      "presentation_files_en": [
+        "778620260814E001.pdf"
+      ],
+      "company_ir_url": "https://www.dfo.com.tw",
+      "event_id": "sii:7786:2026-09-09:1531a4f012b4"
+    },
+    {
+      "market": "sii",
+      "stock_id": "7799",
+      "name": "禾榮科",
+      "start_date": "2026-09-09",
+      "end_date": "2026-09-09",
+      "time": "14:30",
+      "location": "台北市仁愛路4段169號15樓(富邦金融大樓15樓會議室)",
+      "summary": "本公司受邀參加富邦證券舉辦之法人說明會，會中就公司業務狀況等說明。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.heron-neutron.com/investors/conference",
+      "event_id": "sii:7799:2026-09-09:b56c8b4f6c25"
+    },
+    {
+      "market": "sii",
+      "stock_id": "1455",
+      "name": "集盛",
+      "start_date": "2026-09-10",
+      "end_date": "2026-09-10",
+      "time": "14:30",
+      "location": "台北市松山區東興路8號13樓1302會議室 (統一證券大樓)",
+      "summary": "報告本公司115年前兩季之營運結果及未來展望",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "http://www.zigsheng.com/investor-area-zh/financial-information-zh/legal-zh",
+      "event_id": "sii:1455:2026-09-10:92ed4a16870d"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2303",
+      "name": "聯電",
+      "start_date": "2026-09-10",
+      "end_date": "2026-09-10",
+      "time": "21:30",
+      "location": "紐約市中心希爾頓酒店",
+      "summary": "本公司受邀參加花旗證券舉辦之法人說明會「2026 GEMs Conference」。",
+      "presentation_files_zh": [
+        "230320260729M001.pdf"
+      ],
+      "presentation_files_en": [
+        "230320260729E001.pdf"
+      ],
+      "company_ir_url": "http://www.umc.com",
+      "event_id": "sii:2303:2026-09-10:d419b3367253"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2395",
+      "name": "研華",
+      "start_date": "2026-09-10",
+      "end_date": "2026-09-10",
+      "time": "09:40",
+      "location": "集思北科大會議中心",
+      "summary": "本公司將受邀參加凱基證券舉辦之「2026年第三季投資論壇」，會中就本公司115年第二季財務數字、經營績效等資訊做相關說明。",
+      "presentation_files_zh": [
+        "239520260805M001.pdf"
+      ],
+      "presentation_files_en": [
+        "239520260805E001.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:2395:2026-09-10:9054f70f8891"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2481",
+      "name": "強茂",
+      "start_date": "2026-09-10",
+      "end_date": "2026-09-10",
+      "time": "15:20",
+      "location": "集思北科大會議中心",
+      "summary": "本公司受邀參加凱基證券舉辦之投資論壇，說明115年第二季本公司營運成果。",
+      "presentation_files_zh": [
+        "248120260903M001.pdf"
+      ],
+      "presentation_files_en": [
+        "248120260903E001.pdf"
+      ],
+      "company_ir_url": "https://www.panjit.com.tw/tw/Investors/Financial_information/Investors_conference",
+      "event_id": "sii:2481:2026-09-10:2301268f018c"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2762",
+      "name": "世界健身-KY",
+      "start_date": "2026-09-10",
+      "end_date": "2026-09-10",
+      "time": "14:30",
+      "location": "線上會議室",
+      "summary": "本公司受邀請參加富邦證券舉辦之線上法人說明會",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://investor.worldgymtaiwan.com/",
+      "event_id": "sii:2762:2026-09-10:e84ac3dcacbe"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3014",
+      "name": "聯陽",
+      "start_date": "2026-09-10",
+      "end_date": "2026-09-10",
+      "time": "14:00",
+      "location": "宏遠證券股份有限公司(台北市大安區信義路四段236號7樓)",
+      "summary": "本公司受邀參加宏遠證券股份有限公司所舉辦之2026年趨勢產業論壇",
+      "presentation_files_zh": [
+        "301420260901M001.ppt"
+      ],
+      "presentation_files_en": [
+        "301420260901E001.ppt"
+      ],
+      "company_ir_url": "https://www.ite.com.tw/tw/news?cate=cate3&year=all&page=1",
+      "event_id": "sii:3014:2026-09-10:436a154ddd93"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3017",
+      "name": "奇鋐",
+      "start_date": "2026-09-10",
+      "end_date": "2026-09-10",
+      "time": "15:00",
+      "location": "集思北科大會議中心",
+      "summary": "受邀參加第三季凱基投資論壇，說明115年第二季營運結果與未來展望。",
+      "presentation_files_zh": [
+        "301720260812M001.pdf"
+      ],
+      "presentation_files_en": [
+        "301720260812E001.pdf"
+      ],
+      "company_ir_url": "https://www.avc.co",
+      "event_id": "sii:3017:2026-09-10:bfc851ab5e25"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3042",
+      "name": "晶技",
+      "start_date": "2026-09-10",
+      "end_date": "2026-09-10",
+      "time": "11:00",
+      "location": "集思北科大會議中心(台北市大安區忠孝東路三段1號)",
+      "summary": "本公司受邀參加凱基證券2026年第三季投資論壇，說明本公司營運概況。",
+      "presentation_files_zh": [
+        "304220260901M001.pdf"
+      ],
+      "presentation_files_en": [
+        "304220260901E001.pdf"
+      ],
+      "company_ir_url": "https://www.txccorp.com/investor/corporatebriefing/175/461/",
+      "event_id": "sii:3042:2026-09-10:d144e5d546e4"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3055",
+      "name": "蔚華科",
+      "start_date": "2026-09-10",
+      "end_date": "2026-09-10",
+      "time": "15:30",
+      "location": "台北市信義路四段236號7樓(宏遠證券會議室)",
+      "summary": "本公司受邀參加宏遠證券舉辦「2026年趨勢產業論壇」",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.spirox.com.tw/tw/investor/ir/ir-earnings-conference",
+      "event_id": "sii:3055:2026-09-10:3b8cb7b47454"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6136",
+      "name": "富爾特",
+      "start_date": "2026-09-10",
+      "end_date": "2026-09-10",
+      "time": "16:00",
+      "location": "臺灣證券交易所1樓資訊展示中心(台北市信義區信義路五段7號1F)",
+      "summary": "公司簡介及公司營運狀況說明",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://ir.fullerton.com.tw/financial/3",
+      "event_id": "sii:6136:2026-09-10:1cb8878c9b48"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6415",
+      "name": "矽力*-KY",
+      "start_date": "2026-09-10",
+      "end_date": "2026-09-10",
+      "time": "11:00",
+      "location": "集思北科大會議中心",
+      "summary": "本公司受邀參加凱基證券投資論壇，就本公司已公開發布之財務數字、經營績效等相關資訊做說明。",
+      "presentation_files_zh": [
+        "641520260828M001.pdf"
+      ],
+      "presentation_files_en": [
+        "641520260828E001.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:6415:2026-09-10:aa8bf836c1a1"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6669",
+      "name": "緯穎",
+      "start_date": "2026-09-10",
+      "end_date": "2026-09-10",
+      "time": "09:40",
+      "location": "集思北科大會議中心",
+      "summary": "本公司受邀參加凱基證券舉辦之2026年第三季投資論壇",
+      "presentation_files_zh": [
+        "666920260903M001.pdf"
+      ],
+      "presentation_files_en": [
+        "666920260903E001.pdf"
+      ],
+      "company_ir_url": "https://www.wiwynn.com/zh/investors/shareholders-services#investor-conference",
+      "event_id": "sii:6669:2026-09-10:1e8c749c7686"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6861",
+      "name": "睿生光電",
+      "start_date": "2026-09-10",
+      "end_date": "2026-09-10",
+      "time": "14:30",
+      "location": "台北市忠孝西路一段6號14樓",
+      "summary": "公司受邀參加福邦證券舉辦之法人說明會，說明營運現況及前景。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.innocare-x.com/investor-relations/investor-conference_list/#",
+      "event_id": "sii:6861:2026-09-10:0006f4b79ee6"
+    },
+    {
+      "market": "sii",
+      "stock_id": "8028",
+      "name": "昇陽半導體",
+      "start_date": "2026-09-10",
+      "end_date": "2026-09-10",
+      "time": "14:00",
+      "location": "106 台北市大安區忠孝東路三段1號",
+      "summary": "本公司受邀參加凱基證券舉辦之投資論壇，會中就本公司115年第2季營運實績進行說明。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.psi.com.tw/share_news2.asp",
+      "event_id": "sii:8028:2026-09-10:e8b331ee5e71"
+    },
+    {
+      "market": "sii",
+      "stock_id": "9921",
+      "name": "巨大",
+      "start_date": "2026-09-10",
+      "end_date": "2026-09-10",
+      "time": "11:00",
+      "location": "集思北科大會議中心",
+      "summary": "本公司受邀參加凱基證券於台北舉辦的\n\"2026年第三季投資論壇\"",
+      "presentation_files_zh": [
+        "992120260902M001.pdf"
+      ],
+      "presentation_files_en": [
+        "992120260902E001.pdf"
+      ],
+      "company_ir_url": "https://www.giantgroup-cycling.com/ir-shareholderconference",
+      "event_id": "sii:9921:2026-09-10:115cf2edc052"
+    },
+    {
+      "market": "sii",
+      "stock_id": "1217",
+      "name": "愛之味",
+      "start_date": "2026-09-11",
+      "end_date": "2026-09-11",
+      "time": "14:30",
+      "location": "台北市敦化南路⼆段97號16樓第⼀會議室",
+      "summary": "公司簡介與營運狀況說明",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.agv.com.tw/ir/shareholder-column/investor-conference/",
+      "event_id": "sii:1217:2026-09-11:3ec189731bf5"
+    },
+    {
+      "market": "sii",
+      "stock_id": "7786",
+      "name": "東方風能",
+      "start_date": "2026-09-11",
+      "end_date": "2026-09-11",
+      "time": "09:00",
+      "location": "法國巴黎",
+      "summary": "本公司受邀參加JP Morgan主辦之法人說明會，向投資人說明本公司未來營運發展計劃、財務及業務等相關資訊。",
+      "presentation_files_zh": [
+        "778620260814M001.pdf"
+      ],
+      "presentation_files_en": [
+        "778620260814E001.pdf"
+      ],
+      "company_ir_url": "https://www.dfo.com.tw",
+      "event_id": "sii:7786:2026-09-11:9ac1a8a860e9"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2303",
+      "name": "聯電",
+      "start_date": "2026-09-14",
+      "end_date": "2026-09-15",
+      "time": "09:00",
+      "location": "台北W飯店",
+      "summary": "本公司受邀參加瑞銀證券舉辦之法人說明會「Taiwan Summit 2026」。",
+      "presentation_files_zh": [
+        "230320260729M001.pdf"
+      ],
+      "presentation_files_en": [
+        "230320260729E001.pdf"
+      ],
+      "company_ir_url": "http://www.umc.com",
+      "event_id": "sii:2303:2026-09-14:1273ebe816bd"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2356",
+      "name": "英業達",
+      "start_date": "2026-09-14",
+      "end_date": "2026-09-14",
+      "time": "10:00",
+      "location": "台北W飯店(台北市信義區忠孝東路五段10號)",
+      "summary": "本公司受邀參加UBS Taiwan Summit 2026，說明本公司營運概況",
+      "presentation_files_zh": [
+        "235620260819M007.pdf"
+      ],
+      "presentation_files_en": [
+        "235620260819E007.pdf"
+      ],
+      "company_ir_url": "https://www.inventec.com",
+      "event_id": "sii:2356:2026-09-14:defe7d4e64f7"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2395",
+      "name": "研華",
+      "start_date": "2026-09-14",
+      "end_date": "2026-09-14",
+      "time": "14:00",
+      "location": "W Taipei Hotel",
+      "summary": "本公司將受邀參加瑞銀證券舉辦之「Taiwan Summit 2026」，會中就本公司115年第二季財務數字、經營績效等資訊做相關說明。",
+      "presentation_files_zh": [
+        "239520260805M001.pdf"
+      ],
+      "presentation_files_en": [
+        "239520260805E001.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:2395:2026-09-14:f0dfe8d7b0ea"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2449",
+      "name": "京元電子",
+      "start_date": "2026-09-14",
+      "end_date": "2026-09-15",
+      "time": "09:00",
+      "location": "W hotel (台北W飯店)",
+      "summary": "本公司受邀參加瑞銀證券(UBS)舉辦的Taiwan Summit，簡報資料請參閱公開資訊觀測站。",
+      "presentation_files_zh": [
+        "244920260904M001.pdf"
+      ],
+      "presentation_files_en": [
+        "244920260904E001.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:2449:2026-09-14:b516a55b3b23"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3034",
+      "name": "聯詠",
+      "start_date": "2026-09-14",
+      "end_date": "2026-09-14",
+      "time": "15:00",
+      "location": "台北W飯店",
+      "summary": "受邀參加由UBS所舉辦\"UBS Taiwan Summit 2026\"，就115年第2季營運績效等相關資訊作說明。",
+      "presentation_files_zh": [
+        "303420260806M001.pdf"
+      ],
+      "presentation_files_en": [
+        "303420260806E001.pdf"
+      ],
+      "company_ir_url": "www.novatek.com.tw",
+      "event_id": "sii:3034:2026-09-14:850683203561"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3533",
+      "name": "嘉澤",
+      "start_date": "2026-09-14",
+      "end_date": "2026-09-14",
+      "time": "10:00",
+      "location": "台北W飯店",
+      "summary": "本公司受邀參加瑞銀證券舉辦之UBS Taiwan Summit 2026，說明本公司之營運概況、財務及業務相關訊息",
+      "presentation_files_zh": [
+        "353320260812M002.pdf"
+      ],
+      "presentation_files_en": [
+        "353320260812E002.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:3533:2026-09-14:39a906253915"
+    },
+    {
+      "market": "sii",
+      "stock_id": "4958",
+      "name": "臻鼎-KY",
+      "start_date": "2026-09-14",
+      "end_date": "2026-09-16",
+      "time": "09:00",
+      "location": "台北 W Hotel (地址: 台北市信義區忠孝東路五段10號)",
+      "summary": "本公司受邀參加UBS證券舉辦之\"Taiwan Summit 2026\"投資論壇，說明PCB產業展望、公司營運績效相關資訊。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.zdtco.com/tw/investor/events",
+      "event_id": "sii:4958:2026-09-14:fcf77e1eb3d7"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6415",
+      "name": "矽力*-KY",
+      "start_date": "2026-09-14",
+      "end_date": "2026-09-15",
+      "time": "10:00",
+      "location": "W Hotel Taipei",
+      "summary": "本公司受邀參加UBS Taiwan Summit 2026，就本公司已公開發布之財務數字、經營績效等相關資訊做說明。",
+      "presentation_files_zh": [
+        "641520260828M001.pdf"
+      ],
+      "presentation_files_en": [
+        "641520260828E001.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:6415:2026-09-14:ec32d993d0e7"
+    },
+    {
+      "market": "sii",
+      "stock_id": "1590",
+      "name": "亞德客-KY",
+      "start_date": "2026-09-15",
+      "end_date": "2026-09-15",
+      "time": "09:00",
+      "location": "台北W飯店",
+      "summary": "本公司受邀參加瑞銀證券舉辦之法人說明會「Taiwan Summit 2026」，說明本公司2026年第2季營運狀況。",
+      "presentation_files_zh": [
+        "159020260819M004.pdf"
+      ],
+      "presentation_files_en": [
+        "159020260819E004.pdf"
+      ],
+      "company_ir_url": "https://as-tw.airtac.com/about.aspx?c_kind=5&c_kind2=134&c_kind3=311",
+      "event_id": "sii:1590:2026-09-15:51f9d2b44a80"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2301",
+      "name": "光寶科",
+      "start_date": "2026-09-15",
+      "end_date": "2026-09-16",
+      "time": "09:00",
+      "location": "W Taipei",
+      "summary": "UBS Taiwan Summit 2026",
+      "presentation_files_zh": [
+        "230120260731M001.pdf"
+      ],
+      "presentation_files_en": [
+        "230120260731E001.pdf"
+      ],
+      "company_ir_url": "https://www.liteon.com/zh-tw",
+      "event_id": "sii:2301:2026-09-15:cbc42510c675"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2353",
+      "name": "宏碁",
+      "start_date": "2026-09-15",
+      "end_date": "2026-09-16",
+      "time": "14:00",
+      "location": "台北W Hotel 飯店",
+      "summary": "本公司受邀參加瑞銀證券舉辦 Taiwan Summit 2026，將於上述時間地點，向法人投資者就已公開發佈之財務數字、經營績效等相關資訊做說明。",
+      "presentation_files_zh": [
+        "235320260818M002.pdf"
+      ],
+      "presentation_files_en": [
+        "235320260818E002.pdf"
+      ],
+      "company_ir_url": "http://www.acer-group.com",
+      "event_id": "sii:2353:2026-09-15:846ed982990c"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2360",
+      "name": "致茂",
+      "start_date": "2026-09-15",
+      "end_date": "2026-09-15",
+      "time": "15:30",
+      "location": "台北喜來登大飯店",
+      "summary": "本公司受邀參加第一金證券於9/15舉辦之第一金證券論壇，向投資人說明本公司2026年第2季之營運概況。",
+      "presentation_files_zh": [
+        "236020260730M001.pdf"
+      ],
+      "presentation_files_en": [
+        "236020260730E001.pdf"
+      ],
+      "company_ir_url": "http://www.chromaate.com",
+      "event_id": "sii:2360:2026-09-15:fe19d8f088ed"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2379",
+      "name": "瑞昱",
+      "start_date": "2026-09-15",
+      "end_date": "2026-09-15",
+      "time": "10:00",
+      "location": "09/15 W Hotel Taipei",
+      "summary": "公告本公司115 年09 月15 日參加UBS Taiwan Summit，會中就公司營運及產業概況向投資機構做說明。",
+      "presentation_files_zh": [
+        "237920260730M002.pdf"
+      ],
+      "presentation_files_en": [
+        "237920260730E002.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:2379:2026-09-15:6347ec6d6d69"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3038",
+      "name": "全台",
+      "start_date": "2026-09-15",
+      "end_date": "2026-09-15",
+      "time": "14:00",
+      "location": "線上法說會",
+      "summary": "本公司受邀參加元大證券舉辦之線上法說會，報告本公司營運狀況暨財務報告。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.edtc.com/edtcweb/",
+      "event_id": "sii:3038:2026-09-15:d32177a43db3"
+    },
+    {
+      "market": "sii",
+      "stock_id": "4807",
+      "name": "日成-KY",
+      "start_date": "2026-09-15",
+      "end_date": "2026-09-15",
+      "time": "14:30",
+      "location": "台北市信義區基隆路一段176號B2",
+      "summary": "本公司受邀參加康和證券舉辦法人說明會，說明本公司2026年第二季營運概況及未來展望。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "http://www.regaljewelrygroup.com/TW/NewsGallery/ugC_NewsGallery_Detail.asp?hidNewsGalleryID=61",
+      "event_id": "sii:4807:2026-09-15:650c2fda551b"
+    },
+    {
+      "market": "sii",
+      "stock_id": "5284",
+      "name": "jpp-KY",
+      "start_date": "2026-09-15",
+      "end_date": "2026-09-15",
+      "time": "13:30",
+      "location": "喜來登飯店",
+      "summary": "受邀參加第一金證券舉辦之2026第三季投資論壇",
+      "presentation_files_zh": [
+        "528420260903M001.pptx"
+      ],
+      "presentation_files_en": [
+        "528420260903E001.pptx"
+      ],
+      "company_ir_url": "https://www.jppholding.com/conferencepresentation",
+      "event_id": "sii:5284:2026-09-15:e77cf2bf3ec8"
+    },
+    {
+      "market": "sii",
+      "stock_id": "7711",
+      "name": "永擎",
+      "start_date": "2026-09-15",
+      "end_date": "2026-09-15",
+      "time": "15:00",
+      "location": "台北茹曦酒店(臺北市松山區敦化北路100號)",
+      "summary": "本公司受群益金鼎證券股份有限公司邀請召開法人說明會，說明公司近期營運概況。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.asrockrack.com/general/Investor.tw.asp?cat=Finance",
+      "event_id": "sii:7711:2026-09-15:2aad83018bbe"
+    },
+    {
+      "market": "sii",
+      "stock_id": "1307",
+      "name": "三芳",
+      "start_date": "2026-09-16",
+      "end_date": "2026-09-16",
+      "time": "14:00",
+      "location": "中信南港金融園區B棟13樓會議室 (南港區經貿二路188號)",
+      "summary": "本公司受邀參加中信證券法人說明會，說明本公司之營運概況。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.sanfang.com/zh/investors/",
+      "event_id": "sii:1307:2026-09-16:ef7a9c36f133"
+    },
+    {
+      "market": "sii",
+      "stock_id": "1560",
+      "name": "中砂",
+      "start_date": "2026-09-16",
+      "end_date": "2026-09-16",
+      "time": "14:30",
+      "location": "台北君悅酒店3樓 (台北市信義區松壽路2號)",
+      "summary": "本公司受邀參加永豐金證券舉辦之「2026Q3產業投資論壇」，說明本公司第二季業務與財務概況。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.kinik.com.tw/zh-tw/",
+      "event_id": "sii:1560:2026-09-16:4fd8d41949b4"
+    },
+    {
+      "market": "sii",
+      "stock_id": "1590",
+      "name": "亞德客-KY",
+      "start_date": "2026-09-16",
+      "end_date": "2026-09-16",
+      "time": "11:10",
+      "location": "台北君悅酒店",
+      "summary": "本公司受邀參加永豐金證券舉辦之法人說明會「2026年第三季產業高峰論壇」，說明本公司2026年第2季營運狀況。。",
+      "presentation_files_zh": [
+        "159020260819M005.pdf"
+      ],
+      "presentation_files_en": [
+        "159020260819E005.pdf"
+      ],
+      "company_ir_url": "https://as-tw.airtac.com/about.aspx?c_kind=5&c_kind2=134&c_kind3=311",
+      "event_id": "sii:1590:2026-09-16:7e7b6906d451"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2006",
+      "name": "東和鋼鐵",
+      "start_date": "2026-09-16",
+      "end_date": "2026-09-16",
+      "time": "15:00",
+      "location": "線上法說會",
+      "summary": "本公司受邀參加元大證券舉辦之線上法說會，\n報告本公司營運狀況",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.tunghosteel.com/Home/Index",
+      "event_id": "sii:2006:2026-09-16:1d7397995b61"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2382",
+      "name": "廣達",
+      "start_date": "2026-09-16",
+      "end_date": "2026-09-16",
+      "time": "14:00",
+      "location": "兆豐證券總公司",
+      "summary": "本公司受邀參加兆豐證券所舉辦之\"兆豐證券2026 Q3產業論壇\"就本公司目前之營運概況，作回顧及展望說明",
+      "presentation_files_zh": [
+        "238220260813M001.pdf"
+      ],
+      "presentation_files_en": [
+        "238220260813E001.pdf"
+      ],
+      "company_ir_url": "http://www.quantatw.com",
+      "event_id": "sii:2382:2026-09-16:0e15c94cda24"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2382",
+      "name": "廣達",
+      "start_date": "2026-09-16",
+      "end_date": "2026-09-16",
+      "time": "09:00",
+      "location": "台北W飯店",
+      "summary": "本公司受邀參加UBS證券所舉辦之\"Taiwan Summit 2026\"投資論壇就本公司目前之營運概況，作回顧及展望說明。",
+      "presentation_files_zh": [
+        "238220260813M001.pdf"
+      ],
+      "presentation_files_en": [
+        "238220260813E001.pdf"
+      ],
+      "company_ir_url": "http://www.quantatw.com",
+      "event_id": "sii:2382:2026-09-16:bad5b4d9c49d"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3017",
+      "name": "奇鋐",
+      "start_date": "2026-09-16",
+      "end_date": "2026-09-16",
+      "time": "15:40",
+      "location": "台北君悅酒店",
+      "summary": "受邀參加永豐金證券 2026 Q3產業投資論壇，說明115年第二季營運結果與未來展望。",
+      "presentation_files_zh": [
+        "301720260812M001.pdf"
+      ],
+      "presentation_files_en": [
+        "301720260812E001.pdf"
+      ],
+      "company_ir_url": "https://www.avc.co",
+      "event_id": "sii:3017:2026-09-16:7ae98d9fa66f"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3515",
+      "name": "華擎",
+      "start_date": "2026-09-16",
+      "end_date": "2026-09-16",
+      "time": "15:30",
+      "location": "兆豐證券總公司(台北市大安區忠孝東路二段95號)",
+      "summary": "本公司受邀參加兆豐證券舉辦之產業論壇",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.asrock.com/general/investor.tw.asp?cat=Finance",
+      "event_id": "sii:3515:2026-09-16:cbb4b28ac76e"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6415",
+      "name": "矽力*-KY",
+      "start_date": "2026-09-16",
+      "end_date": "2026-09-16",
+      "time": "11:00",
+      "location": "台北君悅酒店",
+      "summary": "本公司受邀參加永豐金證券2026年產業投資論壇，就本公司已公開發布之財務數字、經營績效等相關資訊做說明。",
+      "presentation_files_zh": [
+        "641520260828M001.pdf"
+      ],
+      "presentation_files_en": [
+        "641520260828E001.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:6415:2026-09-16:fa21f40983a0"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6805",
+      "name": "富世達",
+      "start_date": "2026-09-16",
+      "end_date": "2026-09-16",
+      "time": "14:30",
+      "location": "台北君悅酒店3樓 (台北市信義區松壽路2號)",
+      "summary": "本公司於115/09/16受邀參加永豐金證券 2026 Q3產業投資論壇，說明本公司之營運概況。",
+      "presentation_files_zh": [
+        "680520260804M001.pdf"
+      ],
+      "presentation_files_en": [
+        "680520260804E001.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "sii:6805:2026-09-16:61580a7751c4"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3605",
+      "name": "宏致",
+      "start_date": "2026-09-17",
+      "end_date": "2026-09-17",
+      "time": "14:30",
+      "location": "台北市大安區敦化南路二段97號11樓(敦南摩天大樓11樓教育訓練室)",
+      "summary": "本公司受邀參加台新證券舉辦之法人說明會，說明公司營運概況及未來展望。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.acesconn.com/tw/investors6",
+      "event_id": "sii:3605:2026-09-17:2a7446abe01d"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6906",
+      "name": "現觀科",
+      "start_date": "2026-09-18",
+      "end_date": "2026-09-18",
+      "time": "14:30",
+      "location": "台北市松山區東興路8號13樓",
+      "summary": "本公司受邀參加統一證券所舉辦之活動，說明本公司近期營運概況。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.ghtinc.com/tw/investors/ir-events/",
+      "event_id": "sii:6906:2026-09-18:75692ab596ca"
+    },
+    {
+      "market": "sii",
+      "stock_id": "1560",
+      "name": "中砂",
+      "start_date": "2026-09-21",
+      "end_date": "2026-09-22",
+      "time": "13:00",
+      "location": "香港港島香格里拉酒店(香港金鐘法院道太古廣場)",
+      "summary": "本公司受邀參加 BofA Securities 在香港舉辦之「2026 Asia Pacific Conference」，說明本公司第二季業務與財務概況。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.kinik.com.tw/zh-tw/",
+      "event_id": "sii:1560:2026-09-21:6e9107bd2386"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2360",
+      "name": "致茂",
+      "start_date": "2026-09-21",
+      "end_date": "2026-09-24",
+      "time": "09:00",
+      "location": "Hong Kong",
+      "summary": "本公司受邀參加(1).CLSA於9/21 ~ 9/23舉辦之CLSA Investor Forum;(2). BofA Securities 於9/23 ~ 9/24舉辦之BofA Securities 2026 Asia Pacific Conference，向投資人說明本公司2026年第2季之營運概況。",
+      "presentation_files_zh": [
+        "236020260730M001.pdf"
+      ],
+      "presentation_files_en": [
+        "236020260730E001.pdf"
+      ],
+      "company_ir_url": "http://www.chromaate.com",
+      "event_id": "sii:2360:2026-09-21:52c96fc31015"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2382",
+      "name": "廣達",
+      "start_date": "2026-09-21",
+      "end_date": "2026-09-23",
+      "time": "09:00",
+      "location": "香港君悅酒店",
+      "summary": "本公司受邀參加CITIC CLSA證券所舉辦之\"Investors Forum 2026\"投資論壇就本公司目前之營運概況，作回顧及展望說明",
+      "presentation_files_zh": [
+        "238220260813M001.pdf"
+      ],
+      "presentation_files_en": [
+        "238220260813E001.pdf"
+      ],
+      "company_ir_url": "http://www.quantatw.com",
+      "event_id": "sii:2382:2026-09-21:39a74f0a3442"
+    },
+    {
+      "market": "sii",
+      "stock_id": "1590",
+      "name": "亞德客-KY",
+      "start_date": "2026-09-22",
+      "end_date": "2026-09-22",
+      "time": "09:00",
+      "location": "香港",
+      "summary": "本公司受邀參加香港美銀證券舉辦之法人說明會「2026 Asia Pacific Conference」，說明本公司2026年第2季營運狀況。",
+      "presentation_files_zh": [
+        "159020260819M006.pdf"
+      ],
+      "presentation_files_en": [
+        "159020260819E006.pdf"
+      ],
+      "company_ir_url": "https://as-tw.airtac.com/about.aspx?c_kind=5&c_kind2=134&c_kind3=311",
+      "event_id": "sii:1590:2026-09-22:04a5f2b2945b"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3017",
+      "name": "奇鋐",
+      "start_date": "2026-09-22",
+      "end_date": "2026-09-24",
+      "time": "08:00",
+      "location": "Hong Kong",
+      "summary": "本公司受邀參加(1) BofA Securities 於9/22 ~ 9/23舉辦之BofA Securities 2026 Asia Pacific Conference. (2) CLSA於9/23 ~ 9/24舉辦之33rd Investors' Forum 2026，說明115年第二季營運結果與未來展望。",
+      "presentation_files_zh": [
+        "301720260812M001.pdf"
+      ],
+      "presentation_files_en": [
+        "301720260812E001.pdf"
+      ],
+      "company_ir_url": "https://www.avc.co",
+      "event_id": "sii:3017:2026-09-22:7b5692f6d26c"
+    },
+    {
+      "market": "sii",
+      "stock_id": "8464",
+      "name": "億豐",
+      "start_date": "2026-09-22",
+      "end_date": "2026-09-23",
+      "time": "09:00",
+      "location": "Island Shangri-La Hotel (Hong Kong)",
+      "summary": "本公司受邀參加美林證券舉辦的論壇。",
+      "presentation_files_zh": [
+        "846420260827M001.pdf"
+      ],
+      "presentation_files_en": [
+        "846420260827E001.pdf"
+      ],
+      "company_ir_url": "http://www.nienmade.com.tw/ShareholderArea.aspx",
+      "event_id": "sii:8464:2026-09-22:171d80a568a0"
+    },
+    {
+      "market": "sii",
+      "stock_id": "4557",
+      "name": "永新-KY",
+      "start_date": "2026-09-23",
+      "end_date": "2026-09-23",
+      "time": "15:30",
+      "location": "臺灣證券交易所1樓資訊展示中心(台北市信義路五段7號)",
+      "summary": "本公司辦理第一上市公司財務業務說明會",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.yusin.com/tw",
+      "event_id": "sii:4557:2026-09-23:7d835495d70d"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2356",
+      "name": "英業達",
+      "start_date": "2026-09-24",
+      "end_date": "2026-09-24",
+      "time": "09:00",
+      "location": "香港",
+      "summary": "本公司受邀參加BofA Securities 2026 Asia Pacific Conference，說明本公司營運概況",
+      "presentation_files_zh": [
+        "235620260819M008.pdf"
+      ],
+      "presentation_files_en": [
+        "235620260819E008.pdf"
+      ],
+      "company_ir_url": "https://www.inventec.com",
+      "event_id": "sii:2356:2026-09-24:6627b6e39c0a"
+    },
+    {
+      "market": "sii",
+      "stock_id": "3563",
+      "name": "牧德",
+      "start_date": "2026-09-30",
+      "end_date": "2026-09-30",
+      "time": "14:30",
+      "location": "台北市大安區敦化南路二段97號11樓(敦南摩天大廈)",
+      "summary": "本公司受邀參加台新綜合證券舉辦之法人說明會，針對公司營運狀況說明。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.machvision.com.tw",
+      "event_id": "sii:3563:2026-09-30:1276df46e3ec"
+    }
+  ]
+}

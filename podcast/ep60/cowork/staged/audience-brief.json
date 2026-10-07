@@ -1,0 +1,92 @@
+{
+  "schema_version": "audience-brief/v1",
+  "episode": "EP60",
+  "audience_version": "1.6",
+  "canonical_refs": [
+    {"rel": "audience-and-tone.md", "sha256": "a2004667c8990fa0972d3e649119da4cd30d560266092f6b4343d203c173ffb4"},
+    {"rel": "voice-profile-奎叔.md", "sha256": "712d15fb02da02dc3d0955034b62aa1c02875d78450b126bc34f120adb68b687"},
+    {"rel": "card-format-system.md", "sha256": "247cc4dd2eaefda075bb57725b627bc52f5c10ea0e8e25869f31f7e85af94e55"}
+  ],
+  "primary_entry_state": "newcomer",
+  "secondary_entry_state": "loyal",
+  "planned_outputs": ["podcast", "carousel"],
+  "carousel_scopes": [
+    {
+      "scope": "下週族群風向",
+      "audience_binding": "override",
+      "named_subject": "EP58 已發布五檔的正式開獎，以及播出日晚間掃描定案的下一輪正式名單",
+      "current_conflict": "上一輪五檔只中一檔，失準集中在被標成別追或流出要避的載板鏈；下一輪名單要按原契約重新驗證，不能拿這週的錯直接反過來追。",
+      "stock_or_financial_payoff": "分開看上一輪事前主張照原尺的結果，與下一輪各格按自己契約可採的行動；EP58 研究主線未發行就如實寫未發行。",
+      "next_public_checkpoint": "下一輪名單依 v3 契約，以 2026-10-05(Mon) 開盤至 2026-10-08(Thu) 收盤驗證；2026-10-09(Fri) 國慶補假休市。"
+    },
+    {
+      "scope": "每週台股大小事",
+      "audience_binding": "override",
+      "named_subject": "台股創收盤新高與美國十年期殖利率整週在百分之五點二上下",
+      "current_conflict": "同一個高利率環境，載板一週大漲、液冷大跌、AI電源小跌；指數創高，但上市四天裡有三天下跌家數多於上漲家數。",
+      "stock_or_financial_payoff": "利率和外資總額只用來決定新錢放多少，各產業看自己的營收、股價和公司事件。",
+      "next_public_checkpoint": "2026-10-06(Tue) 台星科與矽格法說、2026-10-08(Thu) 大立光第三季財報，以及 2026-10-10 前公布的九月營收。"
+    },
+    {
+      "scope": "上週大小事開獎",
+      "audience_binding": "override",
+      "named_subject": "EP58 預告的十年期殖利率加外資連賣條件，與載板、嘉晶九月營收守線",
+      "current_conflict": "殖利率條件成立、外資連兩天賣超沒有成立，三條線也沒有一起動；九月營收到播出日還沒公布。",
+      "stock_or_financial_payoff": "收回把三條線綁在一起升降級的做法；載板營收門檻照原樣保留，到期再對。",
+      "next_public_checkpoint": "2026-10-12(Mon) 收盤前核對欣興一百七十億、南電五十四億、景碩四十七億、嘉晶四億九千萬的九月營收門檻。"
+    }
+  ],
+  "content_job_primary": "交付判讀",
+  "content_job_secondary": ["公開對帳", "留下下一步"],
+  "named_subject": "EP58 五檔開獎與本週載板、液冷、AI 電源在同一個高利率下走出三個方向",
+  "current_conflict": "美國十年期殖利率整週在百分之五點一七到五點二九，指數仍創收盤新高；載板一週漲一到兩成，液冷跌近一成，上週被標成別追、流出要避的欣興和臻鼎反而大漲。",
+  "one_sentence_answer": "上週把三條線綁在利率上一起升降級的做法要收回，開獎照原尺認列一中三失準；下週新錢先留現金，最接近的是台星科，等它十月六日法說講出新數字。",
+  "minimum_context_for_newcomer": "公開的研究名單、四象限警示、事件預告和主持人的實際持倉是四件不同的事；指數、外資總額和單一產業的股價也不能互相代替。",
+  "evidence": [
+    {"claim": "EP58 已發布五檔照原契約開獎：緯穎中、新應材平手，欣興、立隆電、臻鼎-KY 失準，原尺命中率 25%。", "source": "ep60/cowork/staged/research-pack.md#上次公開主張逐條開獎、原始尺度、結果與錯誤分類"},
+    {"claim": "2026-09-24 至 10-02 南電 +17.74%、欣興 +10.13%、雙鴻 −11.99%、富世達 −8.70%、台達電 −1.31%，同期加權 +0.94%。", "source": "ep60/cowork/staged/research-pack.md#第一段大盤走勢如何改變本集主張的優先順序"},
+    {"claim": "美國十年期殖利率 2026-09-25 5.17%、09-30 5.29%；上市外資 09-29 賣超約 626 億、09-30 與 10-01 轉買超。", "source": "ep60/cowork/staged/research-pack.md#資料截點、來源台帳與互相矛盾的證據"},
+    {"claim": "台星科 2026Q2 毛利率 29.37%、營益率 24.01% 較去年同期改善，但 8 月營收年增僅 3.36%，10-06 法說主旨只寫營運概況。", "source": "ep60/cowork/staged/research-pack.md#下週事件、產業鏈傳導、候選同業比較與資金替代"}
+  ],
+  "stock_or_financial_payoff": "聽眾知道哪個上週判斷要收回、哪件事還沒到期，以及下週為什麼先留現金、離買點最近的那一檔還缺什麼。",
+  "next_public_checkpoint": "2026-10-06(Tue) 台星科法說、2026-10-08(Thu) 收盤相對報酬與大立光第三季毛利率、2026-10-12(Mon) 九月營收門檻。",
+  "conditional_topics": {
+    "performance": {
+      "applies": true,
+      "not_applicable_reason": null,
+      "denominator": "EP58 已發布五檔全部納入（scored=true），不排除失準與平手；EP58 研究主線為未發行，不計入也不稱空手。",
+      "basis": "ep58/forecast-contracts.json 原 profile 與 ep60/verdicts.computed.json 機械結果；計價 2026-09-24 收盤至 2026-10-02 收盤。",
+      "tracking_vs_holdings_boundary": "五檔是公開研究名單，不是主持人交易；持倉只依本人確認的事實（本週無新交易，09-30 買緯穎權證為前集已確認）。"
+    },
+    "valuation": {
+      "applies": true,
+      "not_applicable_reason": null,
+      "as_of": "2026-10-02（星期五）",
+      "method_by_subject": "台達電、大立光、京元電用最新一季 EPS 年化反推本益比與回到 25 倍所需獲利倍數；大立光業外異常先拆本業；載板本集無凍結 EPS 原料，不重算倍數。",
+      "financial_quality_check": "毛利率、營益率與去年同期及上一季並列；大立光上半年稅後成長主要來自業外由負轉正，本業持平。",
+      "post_snapshot_evidence": "10-05 起的法說與九月營收尚未發生，不倒灌為 10-02 的事前證據。"
+    }
+  },
+  "audience_evidence": {
+    "observed_facts": [
+      "EP58、EP59 公開上架說明都以估值警告看待載板與聯茂，本週兩者續漲。",
+      "本週上市四個交易日有三天下跌家數多於上漲家數，指數仍創收盤新高。"
+    ],
+    "inferences": [
+      "INFERRED：同一利率下三條線反向，代表資金依產業各自題材移動，總體利率不足以單獨決定產業排序。"
+    ],
+    "unknowns": [
+      "九月營收實際值、台星科法說是否有新數字、美國 9 月就業數據對下週開盤的影響。",
+      "EP58 下週族群風向卡在 IG 的公開版本與卡面內容本輪未能核對。"
+    ],
+    "forbidden_inferences": [
+      "不得把本週濾網剛好擋掉兩筆失準說成濾網有效或勝率。",
+      "不得從載板一週大漲推成九月營收必然守住。",
+      "不得把 EP58 研究主線未發行說成主動空手。"
+    ]
+  },
+  "measurement": {
+    "hypothesis": "第二段先講被推翻的方法、再講現金與最接近的一檔，比逐檔重播觀察條件更能讓聽眾記得下週要看什麼。",
+    "primary_metric": "EP60 實錄第二段中『觀察／不追』類未行動句的段落數，對照 EP58 實錄同段。"
+  }
+}

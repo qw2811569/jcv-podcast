@@ -1,0 +1,92 @@
+{
+  "schema_version": "weekly-taiwan-watch-editorial/v3",
+  "scope_id": "weekly_event_review",
+  "episode": "EP52",
+  "window": {
+    "start": "2026-08-31",
+    "end": "2026-09-06",
+    "timezone": "Asia/Taipei"
+  },
+  "calendar_sha256": "5c5ff3dacd8d0e9e9ad4d0bee4e13fd1b09e27514d27fd35594e70d3fe8d5a45",
+  "authored_from": "ep52/event-review-verdicts.json；ep50/event-forward-register.json；ep52/research.md；TWSE 每日收盤行情 2026-08-31 至 2026-09-04 重新覆核",
+  "cover": {
+    "kicker": "Broadcom 財報、MSCI 換股、載板三檔",
+    "headline": "AI 需求創高，南電同日跌停",
+    "headline_subject": {
+      "event_id": "abf-verification-window-result",
+      "stock_name": "南電",
+      "stock_code": "8046",
+      "evidence_claim_ids": ["abf-limit-down-session-20260903"]
+    },
+    "question": "Broadcom 的 AI 需求創了高，台灣載板三檔同一週卻大跌。這條供應鏈的錢，停在哪一層？",
+    "scope": "兩件消息＋一次台股檢查，價格看到 2026-09-04(Fri)",
+    "date_range": "2026-08-31(Mon) 至 2026-09-06(Sun)",
+    "box_label": "主要衝突",
+    "footer_left": "台灣事件 × 2",
+    "footer_right": "全球事件 × 1｜資料回收 2026-09-06(Sun)"
+  },
+  "slots": [
+    {
+      "role": "review-1",
+      "event_id": "msci-august-review-effective-close",
+      "evidence_claim_ids": ["msci-august-review-effective-date", "abf-trio-msci-sessions"],
+      "section": "review",
+      "box_label": "消息之後",
+      "date_label": "2026-08-31(Mon) 至 2026-09-01(Tue)",
+      "time_label": null,
+      "tone": "light",
+      "headline": "被動買盤退場，三檔就散了",
+      "watch": "換股那一盤的量來自指數調整，屬於被動配置。隔天南電、欣興續跌，只有景碩反彈。",
+      "details": [
+        {"label": "隔天分歧", "text": "南電收 1,225 元、欣興收 971 元續跌，景碩收 874 元反彈。"},
+        {"label": "為什麼重要", "text": "同一條供應鏈的三家公司走不同方向，就還不是族群行情。"},
+        {"label": "目前判斷", "text": "這一段停在事件等級，還不能當成載板產業轉強。"},
+        {"label": "下一個檢查點", "text": "2026-09-10(Thu) 看三家八月營收能不能同步回升。"}
+      ],
+      "footer_note": "被動換股的量由指數規則決定，真正的承接看隔天"
+    },
+    {
+      "role": "review-2",
+      "event_id": "broadcom-fy26q3-results",
+      "evidence_claim_ids": ["broadcom-fy26q3-ai-revenue"],
+      "section": "review",
+      "box_label": "消息之後",
+      "date_label": "2026-09-03(Thu)",
+      "time_label": "美國 2026-09-02(Wed) 盤後公布",
+      "tone": "light",
+      "headline": "需求這一關過了，載板還沒接到",
+      "watch": "客製 AI 加速器與網路晶片的訂單仍強。這只回答終端需求，還沒回答台灣哪一層賺得到獲利。",
+      "details": [
+        {"label": "第三季", "text": "AI 半導體營收 167 億美元，季增 54%。"},
+        {"label": "第四季指引", "text": "217 億美元，公司預期動能延續到下一季。"},
+        {"label": "目前判斷", "text": "需求條件成立；載板股價仍落後，待報價跟上。"},
+        {"label": "下一個檢查點", "text": "2026-09-10(Thu) 台積電八月營收，看需求走到哪一層。"}
+      ],
+      "footer_note": "需求數字驗終端，台灣各層仍要各自看營收與獲利"
+    },
+    {
+      "role": "review-3-close",
+      "event_id": "abf-verification-window-result",
+      "evidence_claim_ids": ["abf-window-open-and-close", "abf-limit-down-session-20260903"],
+      "section": "review",
+      "box_label": "消息之後",
+      "date_label": "2026-08-31(Mon) 至 2026-09-04(Fri)",
+      "time_label": null,
+      "tone": "dark",
+      "headline": "同一週，載板跌了組裝漲了",
+      "watch": "財報後第一個交易日 2026-09-03(Thu)，三檔等權單日跌 7.88%；完整一週的比較看下方。",
+      "details": [
+        {"label": "這一週", "text": "載板三檔平均跌 8.73%，組裝三檔平均漲 7.18%。"},
+        {"label": "差距", "text": "載板落後組裝 15.9 個百分點，落後加權指數 9.4 個百分點。"},
+        {"label": "目前判斷", "text": "博通需求強，ABF股價仍落後；先回觀察，待驗證。"},
+        {"label": "下一個檢查點", "text": "2026-09-10(Thu) 看南電、欣興、景碩八月營收與報價。"}
+      ],
+      "footer_note": "組裝三檔為英業達、廣達、緯創；兩組名單在 2026-08-28(Fri) 就固定，事後沒有換過"
+    }
+  ],
+  "review": {
+    "status": "approved",
+    "reviewers": ["Codex", "Claude Sonnet"],
+    "approved_at": "2026-09-06T14:40:22Z"
+  }
+}

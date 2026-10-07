@@ -1,0 +1,1908 @@
+{
+  "schema_version": "cowork-brief/v1",
+  "episode": "ep54",
+  "episode_number": 54,
+  "phase": "writing",
+  "slot_type": "fri",
+  "air_date": "2026-09-11",
+  "post_close_witness": {
+    "status": "RECORDING_DATA_READY_RELEASE_BLOCKED",
+    "recording_lane_exit_code": 3,
+    "release_lane_exit_code": -1
+  },
+  "canonical_contract": {
+    "priority": "本 repo 的 episode-registry.json、tools/episode-types.json、episode-workflow.md 與 editorial-method.md 是本次工作的 current canonical；與外部 skill、舊提示或範例衝突時，以本 repo 為準。",
+    "segment_count": 3,
+    "segments": [
+      {
+        "n": 1,
+        "role_id": "market_weekly",
+        "note": "大盤週報｜市場劇本與必要行事曆，依內容估時；無三分鐘或900字硬上限，不套週三族群定調LOCK"
+      },
+      {
+        "n": 2,
+        "role_id": "reveal_and_outlook",
+        "note": "上週開獎＋下週可反駁預判（12–18 分鐘，硬上限 20 分鐘）"
+      },
+      {
+        "n": 3,
+        "role_id": "holdings",
+        "note": "持倉動作（無交易 ≤15 秒；只有買進 ≤60 秒；有賣出 3–4 分鐘）"
+      }
+    ]
+  },
+  "task": {
+    "owner": "claude-cowork",
+    "goal": "依同批研究原料與採用主張，交付三段廣播腳本、節目標題與敘述；例行受眾與口吻由既有 canonical 自行承接，重大主張分歧或未確認交易才交主持人。",
+    "required_sections": [
+      "第 1 段 market_weekly：大盤週報｜市場劇本與必要行事曆，依內容估時；無三分鐘或900字硬上限，不套週三族群定調LOCK",
+      "第 2 段 reveal_and_outlook：上週開獎＋下週可反駁預判（12–18 分鐘，硬上限 20 分鐘）",
+      "第 3 段 holdings：持倉動作（無交易 ≤15 秒；只有買進 ≤60 秒；有賣出 3–4 分鐘）"
+    ],
+    "responsibility_boundary": "程式定時供原料；課表、月份機會理由與本週三主題由 Codex＋Claude Code 先排定並隨供料交付，Cowork 在這個已定範圍內自主研究、整稿、全稿自審、修訂與標題敘述；Code 平行反證、IG 圖卡與 Notion 稿件交付。一般寫作不等 root 逐次指令；新證據會動到本週主題或投資主張時回報 Code，不自行排課或換題。完整自審稿、實質互審、Notion 同步及正式可錄各自驗證。真音檔到位後才轉逐字稿與短影音。"
+  },
+  "guardrails": {
+    "obsolete_template_policy": "禁止套用過時 jiucai-podcast skill 的「拔韭甚歡／凡夫視角／狀態回報／下飯結尾」四段模板；本集固定服從 current repo 的三段 canonical。",
+    "staged_output_only": true,
+    "canonical_write_policy": "forbidden",
+    "forbidden_paths": [
+      "ep54/research-codex.md",
+      "ep54/research-claude.md",
+      "ep54/editorial-debate.md",
+      "ep54/editorial-thesis.md",
+      "ep54/research.md",
+      "ep54/rundown.md",
+      "ep54/draft.md",
+      "ep54/title-and-description.md",
+      "ep54/deliverables.json"
+    ],
+    "forbidden_path_baseline": [
+      {
+        "path": "ep54/research-codex.md",
+        "state": "present",
+        "sha256": "ccb3b15c058272890226d5f2bc4584ec73849df817c00f1dfe02e7f5a9b2f61b",
+        "bytes": 2713
+      },
+      {
+        "path": "ep54/research-claude.md",
+        "state": "present",
+        "sha256": "7b52b03ca7319fa373d6a369d01136f08074dc58a38d203db68b5a9efdc1f61c",
+        "bytes": 2249
+      },
+      {
+        "path": "ep54/editorial-debate.md",
+        "state": "present",
+        "sha256": "c454553da6d48c9398c3a8da05a7f2127311ffe00f731d5174eb1a675a5d5e8a",
+        "bytes": 1653
+      },
+      {
+        "path": "ep54/editorial-thesis.md",
+        "state": "present",
+        "sha256": "1ba36d55a0af1fef55568f952593cad5e1e64171c7e0c402a36e67dc22c6a562",
+        "bytes": 912
+      },
+      {
+        "path": "ep54/research.md",
+        "state": "present",
+        "sha256": "ecb21c535c104d115db4623e5b45560611bf95f6077f7e355702b43d07b3f842",
+        "bytes": 31854
+      },
+      {
+        "path": "ep54/rundown.md",
+        "state": "present",
+        "sha256": "e0fd471845fa2b1658ab7e96337a532d76335cec4da0a87ec5d235a629afa857",
+        "bytes": 1420
+      },
+      {
+        "path": "ep54/draft.md",
+        "state": "present",
+        "sha256": "35a5ef194841345c783e10943e6144feb93dcdba38c4dc834221ba0324d5fca2",
+        "bytes": 20883
+      },
+      {
+        "path": "ep54/title-and-description.md",
+        "state": "present",
+        "sha256": "a1d8624aacbf14822d05b148e79e061668f38ab8cb03faeebc4fcec9a12e5740",
+        "bytes": 598
+      },
+      {
+        "path": "ep54/deliverables.json",
+        "state": "present",
+        "sha256": "07ee1b9f34230bdc6a4e24f5343e54e03ed0d9025089e39db49f922800ea8d76",
+        "bytes": 2450
+      }
+    ],
+    "source_policy": [
+      "第一段依本週盤勢原因、關鍵矛盾與下週情境估時，沒有三分鐘或900字硬上限，不按每日拆講。核心判斷自然寫進正文，不要求MUST-SAY或OPTIONAL標籤；無標籤不能作為退稿理由。",
+      "口吻沿用本人與Cowork已完成的校準，不再重寫舊集測口吻。Code先確認完整原料並與本人核對當次主題，再由Cowork寫正式錄音稿；圖卡及真音檔後的逐字稿、短影音段落由Code負責。",
+      "觀點同時承接 voice_profile／audience_and_tone 的人設、research_news 的可追溯媒體線索、error_ledger／selection_validation_report 的已驗教訓；排名與媒體說法都不直接等於結論。",
+      "research_news 的 coverage／gaps 與 articles 分開讀：來源抓完不代表研究完整；RSS 標題或摘要不當完整觀點。補查原文須留下 URL、發布與取得時間、原句和採用理由，進同集 review，不能用取得時間冒充歷史公告。",
+      "cowork/review.md 是可讀寫的協作對話紀錄，不是自動核實的市場證據；其中新增事實須附可追溯原件，與 required inputs 分清。",
+      "新聞原料是來源提供的標題與摘要；只看到摘要時不能宣稱讀過全文或作者完整論證。針對主張補查的原連結、發布／取得时间與引文寫在研究包來源台帳，事實、媒體看法、自己的推論分開。",
+      "每週檢討保留原 call、期限、分母與績效；將新教訓和適用範圍列入本次研究，不倒改舊規則。正式策略變更沿既有四週檢討、新 policy 向後生效。",
+      "required_inputs 每一筆都是鎖定來源；寫作前逐筆核對 path、sha256 與 bytes。",
+      "input_dispositions 中 consumable=true 的 optional input 也是鎖定來源；使用前逐筆核對 path、sha256 與 bytes。",
+      "input_dispositions 中 consumable=false 的 path 不得讀取或引用；它只記錄不屬於本階段的邊界。",
+      "所有市場日期寫完整西元年與星期；不同來源矛盾時保留矛盾並標出重驗點，不得替可疑數據編故事。",
+      "來源身份、日期或完整性驗證失敗才停止並交程式修復；一般論點證據不足，Cowork 自主定點補讀、刪去不成立主張，或在本週已定主題內換一個有證據的切角，不等 root 逐次指令；換的是切角不是題目，改題與改課表仍回報 Code。缺件、課表待修與來源錯誤只寫進 review.md／研究包內部附錄，公開稿直接講判斷，不念流程自保旁白。",
+      "Cowork 負責最後整稿的敘事取捨與章節重排，範圍限於 Code 已排定的本週主題與課表格：一般敘述順序、素材取捨、定點查證自主決定，不自行選題、不改課表、不換本週題目。重要反證改變開場或角色時重構受影響章節，再從頭讀完整稿；反證若動到本週主題或投資主張本身，寫進 review.md 回報 Code，由 Code 決定是否改課表，本集稿不先斬後奏。review.md 的 cowork-self-review 區塊必須綁最後 research/script/title 三檔 SHA；writing check 只驗當版自審證據，不認證敘事好壞或 Notion 交付。",
+      "編輯回饋另可讀 ep53/cowork/review.md 的最近自審與 next_check；它與同集 review 一樣是可變協作紀錄，不列凍結 raw inputs，不作行情、交易或已驗投資主張。讀取後在本集自審記來源 path/SHA/原句/讀取時間、case_id、採用 change/evidence；缺檔或未有新版自審則沿 error_ledger，不自行補造。前集晚加 Notion 回執不能擋本集原料。普通編輯改善可向後試用，實錄到位再驗，策略仍按原四週檢討。",
+      "研究結論要分清產業長線、當週動能與可執行波段時間點；教學順序不能假裝成買點。",
+      "recording receipt 與 current SHA 只驗出處及一致性；editorial intake 另做 current 語意檢查，並未重新抓行情、重算 verdict 或認證研究結論。",
+      "intake_* 與 postclose_* 是實際市場／事件原料。candidate_financials 與其 source receipts 提供財務原件；按 period_basis、unit、retrieved_at 與 retro_collected 比較，累計半年不可當單季，後補資料不可冒充事前已知。",
+      "current_research_* 是本期決策與原始論證，source_research_mainline_issuance 是上一期原預測。分別標記 preclose captured_at、候選池截點及正式 issued_at；過時的 PENDING 不能蓋過較晚原件，也不能把收盤後決策倒填為盤前。"
+    ]
+  },
+  "required_inputs": [
+    {
+      "role": "audience_and_tone",
+      "path": "audience-and-tone.md",
+      "sha256": "2e2a28e12ca3dee09b64f23bf56501c48bd56d29741965427dee51da0935f35b",
+      "bytes": 33441,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_1",
+      "path": "data/raw/0887ceef8add8f5fc2a26fc1610303380af60875f981976a6ac45df17c5f1db5.json",
+      "sha256": "0887ceef8add8f5fc2a26fc1610303380af60875f981976a6ac45df17c5f1db5",
+      "bytes": 603388,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_10",
+      "path": "data/raw/f4762d349a17b9f235ccb8aef8e5a641ed9906e79f960bb5e1fd39e338b3b640.json",
+      "sha256": "f4762d349a17b9f235ccb8aef8e5a641ed9906e79f960bb5e1fd39e338b3b640",
+      "bytes": 28723,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_100",
+      "path": "data/raw/5ad2fd05bafdc5581fb7ea2716ab7e318cc6d0b790e01b241b329362c9e782dd.json",
+      "sha256": "5ad2fd05bafdc5581fb7ea2716ab7e318cc6d0b790e01b241b329362c9e782dd",
+      "bytes": 30292,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_101",
+      "path": "data/raw/ac201e260546f3e11f0c727e2f5f9534e28043e02bb13d2b3dd7ecb5753a4523.json",
+      "sha256": "ac201e260546f3e11f0c727e2f5f9534e28043e02bb13d2b3dd7ecb5753a4523",
+      "bytes": 27221,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_102",
+      "path": "data/raw/60453b11e24abb192c61e61e093e68faab28ee4729e09bd3cf2173a699ff58ae.json",
+      "sha256": "60453b11e24abb192c61e61e093e68faab28ee4729e09bd3cf2173a699ff58ae",
+      "bytes": 29229,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_103",
+      "path": "data/raw/84f4f3f4aff179c014c4537122eaba7f14edba30f224f5d7d5f0c00168ab7df6.json",
+      "sha256": "84f4f3f4aff179c014c4537122eaba7f14edba30f224f5d7d5f0c00168ab7df6",
+      "bytes": 28014,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_104",
+      "path": "data/raw/f0909d6f5fa7e56547d8337792cb1f1ae838fdf3c824a4e456c0de0fa69f52ea.json",
+      "sha256": "f0909d6f5fa7e56547d8337792cb1f1ae838fdf3c824a4e456c0de0fa69f52ea",
+      "bytes": 28460,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_105",
+      "path": "data/raw/630a0d14faa49e15d85fa03a0184245c804b4e64628aa0ab5a5d20115acb7c67.json",
+      "sha256": "630a0d14faa49e15d85fa03a0184245c804b4e64628aa0ab5a5d20115acb7c67",
+      "bytes": 30695,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_106",
+      "path": "data/raw/222d26c8bff7980b2d19f23b8875540a49fd47c421f6bd15abe88e251a6dba1b.json",
+      "sha256": "222d26c8bff7980b2d19f23b8875540a49fd47c421f6bd15abe88e251a6dba1b",
+      "bytes": 29267,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_107",
+      "path": "data/raw/30773f5dc4173d63c7183823a361002b7945e4e1df1c121833ca9833532c1ed5.json",
+      "sha256": "30773f5dc4173d63c7183823a361002b7945e4e1df1c121833ca9833532c1ed5",
+      "bytes": 27200,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_108",
+      "path": "data/raw/540733543dabb460163fb5904b2ea3a1e7ed0b0fde789e6fc370afef57ec03b8.json",
+      "sha256": "540733543dabb460163fb5904b2ea3a1e7ed0b0fde789e6fc370afef57ec03b8",
+      "bytes": 29926,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_109",
+      "path": "data/raw/fced992283e4329417518bc7b827b3d20b45f8887233e625352a3ebf04737cad.json",
+      "sha256": "fced992283e4329417518bc7b827b3d20b45f8887233e625352a3ebf04737cad",
+      "bytes": 32182,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_11",
+      "path": "data/raw/4c435490deed02f4b46a4e432f2b723dcc720534466c955284e0d597ab16ede8.json",
+      "sha256": "4c435490deed02f4b46a4e432f2b723dcc720534466c955284e0d597ab16ede8",
+      "bytes": 28732,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_110",
+      "path": "data/raw/c7a66d3a95ae7e14d9b05a7208e2e08a64615f5e4918ccec83ca2e1cac627d3f.json",
+      "sha256": "c7a66d3a95ae7e14d9b05a7208e2e08a64615f5e4918ccec83ca2e1cac627d3f",
+      "bytes": 28705,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_111",
+      "path": "data/raw/55d928282cf52e05326291bbb4ea55c8437675f816d62648e987f0aa8ec78152.json",
+      "sha256": "55d928282cf52e05326291bbb4ea55c8437675f816d62648e987f0aa8ec78152",
+      "bytes": 32409,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_112",
+      "path": "data/raw/f8fd8f2ea4092049d22c1d1e7135f63fd07e757324b22198a1c7260ff5870480.json",
+      "sha256": "f8fd8f2ea4092049d22c1d1e7135f63fd07e757324b22198a1c7260ff5870480",
+      "bytes": 28517,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_113",
+      "path": "data/raw/464c7cf781c3b7abe9c81295401864582918d2bd5446ea48f7d4af688aef5f27.json",
+      "sha256": "464c7cf781c3b7abe9c81295401864582918d2bd5446ea48f7d4af688aef5f27",
+      "bytes": 28499,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_114",
+      "path": "data/raw/6565c71f380eea852ded7349ba73602cea3e7fadd2bd31d632c6b12f5ce1eb3e.json",
+      "sha256": "6565c71f380eea852ded7349ba73602cea3e7fadd2bd31d632c6b12f5ce1eb3e",
+      "bytes": 23092,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_115",
+      "path": "data/raw/6fe6d7366b188b8d4a1bd8b3c413f85760cecc1212c50f17ed1d8c6372b4dee9.json",
+      "sha256": "6fe6d7366b188b8d4a1bd8b3c413f85760cecc1212c50f17ed1d8c6372b4dee9",
+      "bytes": 30367,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_116",
+      "path": "data/raw/65f7fa9c301b16e9605cd0b53f70244d4e8a497f0dfd89b3d08c2f19f2c98989.json",
+      "sha256": "65f7fa9c301b16e9605cd0b53f70244d4e8a497f0dfd89b3d08c2f19f2c98989",
+      "bytes": 21141,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_117",
+      "path": "data/raw/247d6002137f4a6451ba31fec2993c6a85381255b46bfe147270692acce0add3.json",
+      "sha256": "247d6002137f4a6451ba31fec2993c6a85381255b46bfe147270692acce0add3",
+      "bytes": 29271,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_118",
+      "path": "data/raw/eafe7c8f119a3fd5e3d385c3d94f7d7e144c021aef11049fa51c1476337d0526.json",
+      "sha256": "eafe7c8f119a3fd5e3d385c3d94f7d7e144c021aef11049fa51c1476337d0526",
+      "bytes": 27739,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_119",
+      "path": "data/raw/530371e58fef6d1083b86e1d105fdaad67e55e73d4ba9e050f1bb679e5a92acc.json",
+      "sha256": "530371e58fef6d1083b86e1d105fdaad67e55e73d4ba9e050f1bb679e5a92acc",
+      "bytes": 33076,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_12",
+      "path": "data/raw/f06d3e6c30c2336aafe9cf27ed0f453a9178b81a0c4d2a45790bfe36b9bb69a1.json",
+      "sha256": "f06d3e6c30c2336aafe9cf27ed0f453a9178b81a0c4d2a45790bfe36b9bb69a1",
+      "bytes": 40961,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_120",
+      "path": "data/raw/f84ec8302957226222bbc00ae1cb42708e16086901c238a7d95481df2efb6b71.json",
+      "sha256": "f84ec8302957226222bbc00ae1cb42708e16086901c238a7d95481df2efb6b71",
+      "bytes": 27242,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_121",
+      "path": "data/raw/4cf19c964ca88d336a4cbc5341aae4717a219b9c699ed70b445201d244abd94c.json",
+      "sha256": "4cf19c964ca88d336a4cbc5341aae4717a219b9c699ed70b445201d244abd94c",
+      "bytes": 33266,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_122",
+      "path": "data/raw/54c953a42e987691c9ab46fa11b3e5847d80f9446cf7598f1feff56aafffed4c.json",
+      "sha256": "54c953a42e987691c9ab46fa11b3e5847d80f9446cf7598f1feff56aafffed4c",
+      "bytes": 37190,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_123",
+      "path": "data/raw/843eee1be0544f6ecdea069d07740a16897224da51da031af27ba03796f62cfb.json",
+      "sha256": "843eee1be0544f6ecdea069d07740a16897224da51da031af27ba03796f62cfb",
+      "bytes": 33366,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_13",
+      "path": "data/raw/dabb888bf6ec121331ca452e291fdb19058c04b269a110c8104c195ed36f9c6c.json",
+      "sha256": "dabb888bf6ec121331ca452e291fdb19058c04b269a110c8104c195ed36f9c6c",
+      "bytes": 34480,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_14",
+      "path": "data/raw/844dd347a9c85058060bcce6f3ccce4eba31442431cc1c8f3dccf0d4730c9421.json",
+      "sha256": "844dd347a9c85058060bcce6f3ccce4eba31442431cc1c8f3dccf0d4730c9421",
+      "bytes": 30683,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_15",
+      "path": "data/raw/9f41330c45bbcb5b4c9df122129b24bceb57b72134a858b87e21defa5b53bc96.json",
+      "sha256": "9f41330c45bbcb5b4c9df122129b24bceb57b72134a858b87e21defa5b53bc96",
+      "bytes": 32122,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_16",
+      "path": "data/raw/a4eb9ea502044c0b5dc74fd9feb545ba50da7687cc77f21bb364bf28caa541ac.json",
+      "sha256": "a4eb9ea502044c0b5dc74fd9feb545ba50da7687cc77f21bb364bf28caa541ac",
+      "bytes": 30979,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_17",
+      "path": "data/raw/733f0a0de6edec1a84cd2ea1c6bc9d1ffda2c0acd28bc987676bb528972112af.json",
+      "sha256": "733f0a0de6edec1a84cd2ea1c6bc9d1ffda2c0acd28bc987676bb528972112af",
+      "bytes": 31886,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_18",
+      "path": "data/raw/df1cccadcb720b9fe1c0456dbe4ee8eb046cecb15e0839009c0a91a043089173.json",
+      "sha256": "df1cccadcb720b9fe1c0456dbe4ee8eb046cecb15e0839009c0a91a043089173",
+      "bytes": 25312,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_19",
+      "path": "data/raw/54ec685743b6fceae4cb828e9ff18c98b9c78cac2424f4b4faa0e5fc4c23351d.json",
+      "sha256": "54ec685743b6fceae4cb828e9ff18c98b9c78cac2424f4b4faa0e5fc4c23351d",
+      "bytes": 31455,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_2",
+      "path": "data/raw/f61d3e69e92a95a1ba87d2a7ff5713b25db7ac1e8684ddf7514e0a1a7cf9684b.json",
+      "sha256": "f61d3e69e92a95a1ba87d2a7ff5713b25db7ac1e8684ddf7514e0a1a7cf9684b",
+      "bytes": 495118,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_20",
+      "path": "data/raw/76f9e749172e9b87f0937119a83e18ea5bdcfd1138cabc971daa0f35cd36be75.json",
+      "sha256": "76f9e749172e9b87f0937119a83e18ea5bdcfd1138cabc971daa0f35cd36be75",
+      "bytes": 30916,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_21",
+      "path": "data/raw/7a74980c73def6f3a4c40db434a2cedb173ba6d8222470bc21d438d0d8d17ee7.json",
+      "sha256": "7a74980c73def6f3a4c40db434a2cedb173ba6d8222470bc21d438d0d8d17ee7",
+      "bytes": 33369,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_22",
+      "path": "data/raw/34c2817171e15889e34785906e854aacd1bde89443acfd186fa00b0cdad549ec.json",
+      "sha256": "34c2817171e15889e34785906e854aacd1bde89443acfd186fa00b0cdad549ec",
+      "bytes": 36547,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_23",
+      "path": "data/raw/89e0326d27da3e055b75929cba98555fef72c355f97749efb91f1ce22ec95961.json",
+      "sha256": "89e0326d27da3e055b75929cba98555fef72c355f97749efb91f1ce22ec95961",
+      "bytes": 29441,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_24",
+      "path": "data/raw/fb888ad4f1218c594625d7a998535fb1614004341532fd6a7e4cb21c029d9054.json",
+      "sha256": "fb888ad4f1218c594625d7a998535fb1614004341532fd6a7e4cb21c029d9054",
+      "bytes": 30246,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_25",
+      "path": "data/raw/fb11f4e549700d66122f8cf7cf2428903d4b248b0c6f762f133009b18ee40e10.json",
+      "sha256": "fb11f4e549700d66122f8cf7cf2428903d4b248b0c6f762f133009b18ee40e10",
+      "bytes": 35341,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_26",
+      "path": "data/raw/5e767cf6e9482661b663e1b40dc8182365cbdf3aa7f3967ed9f3ebd7033d065a.json",
+      "sha256": "5e767cf6e9482661b663e1b40dc8182365cbdf3aa7f3967ed9f3ebd7033d065a",
+      "bytes": 34806,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_27",
+      "path": "data/raw/e0b23d5b00e3ff07605559abf33c7da951af9e30b13cffa9fd079c221e8a477a.json",
+      "sha256": "e0b23d5b00e3ff07605559abf33c7da951af9e30b13cffa9fd079c221e8a477a",
+      "bytes": 35350,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_28",
+      "path": "data/raw/35f69eeb2e4e20a0126c0862eef44231c3618ac8f020fbb740e075da0dae797a.json",
+      "sha256": "35f69eeb2e4e20a0126c0862eef44231c3618ac8f020fbb740e075da0dae797a",
+      "bytes": 34945,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_29",
+      "path": "data/raw/ffe99a1addd4b595de7a19cba3375bb69045b55f6c28843b0e13b64fe8fe99b4.json",
+      "sha256": "ffe99a1addd4b595de7a19cba3375bb69045b55f6c28843b0e13b64fe8fe99b4",
+      "bytes": 36792,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_3",
+      "path": "data/raw/87d94b75f7450d013be07a6c764da4a79cf6183fdb0edf57a3053551cf277705.json",
+      "sha256": "87d94b75f7450d013be07a6c764da4a79cf6183fdb0edf57a3053551cf277705",
+      "bytes": 1415743,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_30",
+      "path": "data/raw/aadbb90f80e819d6328a82764e5d3b7dbd3965e7816034f1c066d95f6efce6e1.json",
+      "sha256": "aadbb90f80e819d6328a82764e5d3b7dbd3965e7816034f1c066d95f6efce6e1",
+      "bytes": 34114,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_31",
+      "path": "data/raw/d62f565504e49c954509cf8208a25393ba8177d840798982816f8fe463952dcd.json",
+      "sha256": "d62f565504e49c954509cf8208a25393ba8177d840798982816f8fe463952dcd",
+      "bytes": 34581,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_32",
+      "path": "data/raw/61bdafc6717fdb61f239992c264a3be227afe0db692e9ec74bc376e4df4cdfaa.json",
+      "sha256": "61bdafc6717fdb61f239992c264a3be227afe0db692e9ec74bc376e4df4cdfaa",
+      "bytes": 31078,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_33",
+      "path": "data/raw/039980d14bb2bbe4ceae9d7217b41c856a39b9878852ae10facba6bdffcf3224.json",
+      "sha256": "039980d14bb2bbe4ceae9d7217b41c856a39b9878852ae10facba6bdffcf3224",
+      "bytes": 32221,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_34",
+      "path": "data/raw/42515678221b534ecca5eeff1daf65303ac69f4b1c6e5325818534b79b1d264f.json",
+      "sha256": "42515678221b534ecca5eeff1daf65303ac69f4b1c6e5325818534b79b1d264f",
+      "bytes": 32221,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_35",
+      "path": "data/raw/71c3878a198b16d11a77dd8a78643c9fd21a5b8e97f3cd959ae0576732d52cd1.json",
+      "sha256": "71c3878a198b16d11a77dd8a78643c9fd21a5b8e97f3cd959ae0576732d52cd1",
+      "bytes": 31873,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_36",
+      "path": "data/raw/464b8dd44940472403c72f34c762c16a45eee7e30f59deab5a4467dbbdf9fa8f.json",
+      "sha256": "464b8dd44940472403c72f34c762c16a45eee7e30f59deab5a4467dbbdf9fa8f",
+      "bytes": 34608,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_37",
+      "path": "data/raw/59d3265796dd8f61d74d3f1ab073025645cc98190eff5fcb0527467a3e18792d.json",
+      "sha256": "59d3265796dd8f61d74d3f1ab073025645cc98190eff5fcb0527467a3e18792d",
+      "bytes": 35496,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_38",
+      "path": "data/raw/179e1a99dd90cf1334723bcaac2c365dc43f8a95e40f8c6bc2c2332c0be70b51.json",
+      "sha256": "179e1a99dd90cf1334723bcaac2c365dc43f8a95e40f8c6bc2c2332c0be70b51",
+      "bytes": 37787,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_39",
+      "path": "data/raw/5c99dac7b72f45df7ce03a50f568379ca702bc27ec7b57c2e3e02afc45bc2414.json",
+      "sha256": "5c99dac7b72f45df7ce03a50f568379ca702bc27ec7b57c2e3e02afc45bc2414",
+      "bytes": 35398,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_4",
+      "path": "data/raw/e7422a8bdef11a83259cdeab9cd09943a5bf2f32d0402fd31cfed7d0f27dedb4.json",
+      "sha256": "e7422a8bdef11a83259cdeab9cd09943a5bf2f32d0402fd31cfed7d0f27dedb4",
+      "bytes": 1179803,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_40",
+      "path": "data/raw/2d76f61c2f15f91cd66b958e6c9d0a1b6f08b4b64e7490105cd0b1212c19c5b0.json",
+      "sha256": "2d76f61c2f15f91cd66b958e6c9d0a1b6f08b4b64e7490105cd0b1212c19c5b0",
+      "bytes": 32481,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_41",
+      "path": "data/raw/e8f924427317e0f8e305a61df6d7ffe051df9c290ea436a444901d8cd138595d.json",
+      "sha256": "e8f924427317e0f8e305a61df6d7ffe051df9c290ea436a444901d8cd138595d",
+      "bytes": 29622,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_42",
+      "path": "data/raw/c1f5ba3bab975e1e8c900ef610034bfdda98e0543195595d10156eb2b37ad50b.json",
+      "sha256": "c1f5ba3bab975e1e8c900ef610034bfdda98e0543195595d10156eb2b37ad50b",
+      "bytes": 27353,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_43",
+      "path": "data/raw/13a8bc5b1a206d285c3cca1fa5d867dfb9df5c2dde89dfeb3362556935153682.json",
+      "sha256": "13a8bc5b1a206d285c3cca1fa5d867dfb9df5c2dde89dfeb3362556935153682",
+      "bytes": 29965,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_44",
+      "path": "data/raw/1048a36dd35758932a7a8b344587d9cea8dc584987e5f21766eab7cb648e1a13.json",
+      "sha256": "1048a36dd35758932a7a8b344587d9cea8dc584987e5f21766eab7cb648e1a13",
+      "bytes": 28514,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_45",
+      "path": "data/raw/ee1f7ff0be9c4e4989190d912fb195d55a63e3493604897486f8b6ebb3caa466.json",
+      "sha256": "ee1f7ff0be9c4e4989190d912fb195d55a63e3493604897486f8b6ebb3caa466",
+      "bytes": 31703,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_46",
+      "path": "data/raw/a6827e3ff51694350bcd9efe65fbd93d41041d45b55e9ee68ed4bf3f2bb42992.json",
+      "sha256": "a6827e3ff51694350bcd9efe65fbd93d41041d45b55e9ee68ed4bf3f2bb42992",
+      "bytes": 32557,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_47",
+      "path": "data/raw/155f00099d326ae499c32a05fe92512602a29e3f0e85d43b3e8140e7ffbbea74.json",
+      "sha256": "155f00099d326ae499c32a05fe92512602a29e3f0e85d43b3e8140e7ffbbea74",
+      "bytes": 38422,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_48",
+      "path": "data/raw/3ed470b36d49dde98d14400659952e8fa869c04ed26f1af700486e13d5f9efe9.json",
+      "sha256": "3ed470b36d49dde98d14400659952e8fa869c04ed26f1af700486e13d5f9efe9",
+      "bytes": 30255,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_49",
+      "path": "data/raw/a09cc26f857693984cb25800aa49121103a94594772893bacbfe0e4f324ac4ec.json",
+      "sha256": "a09cc26f857693984cb25800aa49121103a94594772893bacbfe0e4f324ac4ec",
+      "bytes": 35066,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_5",
+      "path": "data/raw/41c5bbb659315b9406096f5f9d7c4a52d1c670fb6fd0f8b955e3ac5f39cf15c3.json",
+      "sha256": "41c5bbb659315b9406096f5f9d7c4a52d1c670fb6fd0f8b955e3ac5f39cf15c3",
+      "bytes": 38046,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_50",
+      "path": "data/raw/66f508e43384bb62febc3781db1f7a95539df7402009ef19c96ea393cec0a61a.json",
+      "sha256": "66f508e43384bb62febc3781db1f7a95539df7402009ef19c96ea393cec0a61a",
+      "bytes": 34539,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_51",
+      "path": "data/raw/45db94406eb0343fe9f23bc489a249602339450aceb381140cb1a8820a27884e.json",
+      "sha256": "45db94406eb0343fe9f23bc489a249602339450aceb381140cb1a8820a27884e",
+      "bytes": 29927,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_52",
+      "path": "data/raw/962fde21b7eaf299aeeba967de8135df18f8bd8844ac2d3e7ce9c562a6b7d154.json",
+      "sha256": "962fde21b7eaf299aeeba967de8135df18f8bd8844ac2d3e7ce9c562a6b7d154",
+      "bytes": 32912,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_53",
+      "path": "data/raw/1d36683f9cdce1216b24533a42717ed187466a50cfb704c55ade1d2dd95b7d42.json",
+      "sha256": "1d36683f9cdce1216b24533a42717ed187466a50cfb704c55ade1d2dd95b7d42",
+      "bytes": 26063,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_54",
+      "path": "data/raw/427822e70497fba27f1c9c2ed5236f0304633d61c0e1dcf2ed9078b097523ddc.json",
+      "sha256": "427822e70497fba27f1c9c2ed5236f0304633d61c0e1dcf2ed9078b097523ddc",
+      "bytes": 28457,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_55",
+      "path": "data/raw/8be211a9de809d63ec625bfbf1d8cf23ad19b47fe7df708a4e0f54f6b407a42c.json",
+      "sha256": "8be211a9de809d63ec625bfbf1d8cf23ad19b47fe7df708a4e0f54f6b407a42c",
+      "bytes": 32242,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_56",
+      "path": "data/raw/d161a28f6a02d60b47b5d3434824c575749cbde7d8f89f267ce3ea17a27ede27.json",
+      "sha256": "d161a28f6a02d60b47b5d3434824c575749cbde7d8f89f267ce3ea17a27ede27",
+      "bytes": 30207,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_57",
+      "path": "data/raw/410761fb2fa4f1e9b90762101c3b828556384dc703064e39ced0a56d20f5a99d.json",
+      "sha256": "410761fb2fa4f1e9b90762101c3b828556384dc703064e39ced0a56d20f5a99d",
+      "bytes": 27236,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_58",
+      "path": "data/raw/3433b6268fb5a308a2f8db5cbf08820dc01b3204119d0fd85e6274b8cb66c8df.json",
+      "sha256": "3433b6268fb5a308a2f8db5cbf08820dc01b3204119d0fd85e6274b8cb66c8df",
+      "bytes": 31809,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_59",
+      "path": "data/raw/a77a9c2f2dd4b5bcb0fa5e3c85af26ce6045ae3cb384048ce8b40cfca440f41c.json",
+      "sha256": "a77a9c2f2dd4b5bcb0fa5e3c85af26ce6045ae3cb384048ce8b40cfca440f41c",
+      "bytes": 28744,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_6",
+      "path": "data/raw/b524a55f5b943329f0635913d93ed4a56f56a83dbcba36be9ed021917959ba8b.json",
+      "sha256": "b524a55f5b943329f0635913d93ed4a56f56a83dbcba36be9ed021917959ba8b",
+      "bytes": 31503,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_60",
+      "path": "data/raw/86d282aa95eeba5039fd9c5bd5d2f3cf8096ec383b3347d46c3234370511bfb6.json",
+      "sha256": "86d282aa95eeba5039fd9c5bd5d2f3cf8096ec383b3347d46c3234370511bfb6",
+      "bytes": 28457,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_61",
+      "path": "data/raw/0c24af36d92e0c3d2a8647e3df30d92d0327b16f0ca9faa195c86acab010af18.json",
+      "sha256": "0c24af36d92e0c3d2a8647e3df30d92d0327b16f0ca9faa195c86acab010af18",
+      "bytes": 33045,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_62",
+      "path": "data/raw/2127e15441626a918cadb3513c9f3380833350e6473593829cce34405a5754e1.json",
+      "sha256": "2127e15441626a918cadb3513c9f3380833350e6473593829cce34405a5754e1",
+      "bytes": 30743,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_63",
+      "path": "data/raw/2c5314c5201e10014f4e48eada1af6b13d9226c1ef12ce8199c3462781b2144b.json",
+      "sha256": "2c5314c5201e10014f4e48eada1af6b13d9226c1ef12ce8199c3462781b2144b",
+      "bytes": 28777,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_64",
+      "path": "data/raw/15b8b2e7a10c081689eab64d37c2b6c399731cc0e4e6a1048efdca8941d15e5f.json",
+      "sha256": "15b8b2e7a10c081689eab64d37c2b6c399731cc0e4e6a1048efdca8941d15e5f",
+      "bytes": 33787,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_65",
+      "path": "data/raw/dbc1e012bda41342c3e638f095eadde1118275a47fac89e1ccfcb6054cf9dac2.json",
+      "sha256": "dbc1e012bda41342c3e638f095eadde1118275a47fac89e1ccfcb6054cf9dac2",
+      "bytes": 27215,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_66",
+      "path": "data/raw/fc6ca201bcb21db9b64b6df2cd8edf38c88d2b6a7db5a4f25efa0c6c5357320e.json",
+      "sha256": "fc6ca201bcb21db9b64b6df2cd8edf38c88d2b6a7db5a4f25efa0c6c5357320e",
+      "bytes": 28457,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_67",
+      "path": "data/raw/8f71e66d2186450a0794e0decd2bb44a28b4886ed78e9ae1c75a8c94cea8fbf6.json",
+      "sha256": "8f71e66d2186450a0794e0decd2bb44a28b4886ed78e9ae1c75a8c94cea8fbf6",
+      "bytes": 35039,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_68",
+      "path": "data/raw/db0c8f8828f8f22cd71aa2f96fbdc8a647bf7a16d53cd7ddd584acb7b5ee2a26.json",
+      "sha256": "db0c8f8828f8f22cd71aa2f96fbdc8a647bf7a16d53cd7ddd584acb7b5ee2a26",
+      "bytes": 27001,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_69",
+      "path": "data/raw/834bb17c984f42e8f970b8e6933063b05ba26ecc9d2c7ee9a57c257c56595dd6.json",
+      "sha256": "834bb17c984f42e8f970b8e6933063b05ba26ecc9d2c7ee9a57c257c56595dd6",
+      "bytes": 32981,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_7",
+      "path": "data/raw/bdc4748e42166645c052bb3263fa492456632edb0ef04983ead18cf945f21940.json",
+      "sha256": "bdc4748e42166645c052bb3263fa492456632edb0ef04983ead18cf945f21940",
+      "bytes": 27763,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_70",
+      "path": "data/raw/ae83b885c20dd428613f1538894e3d07a3f5d5dc1d088aed84f1990756876de0.json",
+      "sha256": "ae83b885c20dd428613f1538894e3d07a3f5d5dc1d088aed84f1990756876de0",
+      "bytes": 31800,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_71",
+      "path": "data/raw/8cddb22c975f1bfff7c22f2b29e7b1a27776cbf3bac9a85c9b1a8019236503c3.json",
+      "sha256": "8cddb22c975f1bfff7c22f2b29e7b1a27776cbf3bac9a85c9b1a8019236503c3",
+      "bytes": 33266,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_72",
+      "path": "data/raw/747ee8ca24cf3f677fa714b431b6de5a51858220096b81dd681bbf90cd178a50.json",
+      "sha256": "747ee8ca24cf3f677fa714b431b6de5a51858220096b81dd681bbf90cd178a50",
+      "bytes": 31012,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_73",
+      "path": "data/raw/cedb501a61ef0c63aaa9576738002c1262d3bc3683fa3cb4070853bf43f913e6.json",
+      "sha256": "cedb501a61ef0c63aaa9576738002c1262d3bc3683fa3cb4070853bf43f913e6",
+      "bytes": 35912,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_74",
+      "path": "data/raw/0223d227df5d00c794f12389995a10dbd7d08a5cab3270cae64af3bae0a002fb.json",
+      "sha256": "0223d227df5d00c794f12389995a10dbd7d08a5cab3270cae64af3bae0a002fb",
+      "bytes": 31595,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_75",
+      "path": "data/raw/7e47aea70559039205b149fd558e6f3129e95410876716ccc34f188202645098.json",
+      "sha256": "7e47aea70559039205b149fd558e6f3129e95410876716ccc34f188202645098",
+      "bytes": 29926,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_76",
+      "path": "data/raw/1782c593f54d263cef21235f3f49506b3002a7a330afb56bb7ed2acd31ca6120.json",
+      "sha256": "1782c593f54d263cef21235f3f49506b3002a7a330afb56bb7ed2acd31ca6120",
+      "bytes": 35219,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_77",
+      "path": "data/raw/116dea504d1b61dff76d7ef34474ed8e63ca497c8014e8287fe0eed4413e31fe.json",
+      "sha256": "116dea504d1b61dff76d7ef34474ed8e63ca497c8014e8287fe0eed4413e31fe",
+      "bytes": 32693,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_78",
+      "path": "data/raw/173b2f16af8e60f6ce433e448faf46419d59ec6272cf1f6d6902f84c9ca5c591.json",
+      "sha256": "173b2f16af8e60f6ce433e448faf46419d59ec6272cf1f6d6902f84c9ca5c591",
+      "bytes": 28690,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_79",
+      "path": "data/raw/6a2dbd71bfc1537982a03d3d9fb81a2d97ae91268fc669b9357dfd05ea6b9554.json",
+      "sha256": "6a2dbd71bfc1537982a03d3d9fb81a2d97ae91268fc669b9357dfd05ea6b9554",
+      "bytes": 31488,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_8",
+      "path": "data/raw/1512a9af6777c42c5d347940fbf1c729b0abbf9709730cf31d6de4e8948297d8.json",
+      "sha256": "1512a9af6777c42c5d347940fbf1c729b0abbf9709730cf31d6de4e8948297d8",
+      "bytes": 32181,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_80",
+      "path": "data/raw/4d8f01cc369ac4077949e0f91edc5b0e0063f22ca285c05311acb5e5681eca41.json",
+      "sha256": "4d8f01cc369ac4077949e0f91edc5b0e0063f22ca285c05311acb5e5681eca41",
+      "bytes": 30752,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_81",
+      "path": "data/raw/9faccbcfad5a4dd06a639372a0d2dcce5d7b68d353a8c24390010cc87d433616.json",
+      "sha256": "9faccbcfad5a4dd06a639372a0d2dcce5d7b68d353a8c24390010cc87d433616",
+      "bytes": 28008,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_82",
+      "path": "data/raw/569c829350484392339124f2d2f6e1ba40fa1430abc0e73089dba2a178639e05.json",
+      "sha256": "569c829350484392339124f2d2f6e1ba40fa1430abc0e73089dba2a178639e05",
+      "bytes": 28528,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_83",
+      "path": "data/raw/a5df0d230165d9ee5f381ea42f7758d14d01c2de161b7a618a09c0607d766bc0.json",
+      "sha256": "a5df0d230165d9ee5f381ea42f7758d14d01c2de161b7a618a09c0607d766bc0",
+      "bytes": 29441,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_84",
+      "path": "data/raw/17d7c9cf6872a83f12257f1aa0a5bcd1375700cfb0031d288da921ba7f3a67bf.json",
+      "sha256": "17d7c9cf6872a83f12257f1aa0a5bcd1375700cfb0031d288da921ba7f3a67bf",
+      "bytes": 28457,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_85",
+      "path": "data/raw/4577c04d384dd6a330ddd6397f97931ccd139e9e122971387454657d52b5b874.json",
+      "sha256": "4577c04d384dd6a330ddd6397f97931ccd139e9e122971387454657d52b5b874",
+      "bytes": 29411,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_86",
+      "path": "data/raw/5b416e038f6daca68ab061048e8e9eb8a84e54885fb7f7a8983b49cae85dcc31.json",
+      "sha256": "5b416e038f6daca68ab061048e8e9eb8a84e54885fb7f7a8983b49cae85dcc31",
+      "bytes": 30174,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_87",
+      "path": "data/raw/6adb47f6e8e8631b8ec0ff9ef94dc2fab7434fed86cc619cdfd9306284137cc3.json",
+      "sha256": "6adb47f6e8e8631b8ec0ff9ef94dc2fab7434fed86cc619cdfd9306284137cc3",
+      "bytes": 32969,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_88",
+      "path": "data/raw/651c2919def45753f1e4a983bebfe4412fad88ef8d6d88424784c9fa713d0178.json",
+      "sha256": "651c2919def45753f1e4a983bebfe4412fad88ef8d6d88424784c9fa713d0178",
+      "bytes": 27000,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_89",
+      "path": "data/raw/50128f39c034c09f2d324e70afea9c8188405170405f7611f7abcc371e5d9641.json",
+      "sha256": "50128f39c034c09f2d324e70afea9c8188405170405f7611f7abcc371e5d9641",
+      "bytes": 33790,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_9",
+      "path": "data/raw/5f25aaf0d56a98e74e01951a308b3465d783f7efa07009f182c120f399fc4abd.json",
+      "sha256": "5f25aaf0d56a98e74e01951a308b3465d783f7efa07009f182c120f399fc4abd",
+      "bytes": 37298,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_90",
+      "path": "data/raw/fb659b1bba679be807ff09844c386263ab74612f599d227c81b05090cb83cfc4.json",
+      "sha256": "fb659b1bba679be807ff09844c386263ab74612f599d227c81b05090cb83cfc4",
+      "bytes": 31712,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_91",
+      "path": "data/raw/9f6a17402a1afec19eddb1de72d07defb2232187174034ada7a83f68c108e515.json",
+      "sha256": "9f6a17402a1afec19eddb1de72d07defb2232187174034ada7a83f68c108e515",
+      "bytes": 34393,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_92",
+      "path": "data/raw/2b8874acdf4959c3738c6e8b69fc34a4b97b9707996298c50328ebbf214bf73a.json",
+      "sha256": "2b8874acdf4959c3738c6e8b69fc34a4b97b9707996298c50328ebbf214bf73a",
+      "bytes": 34031,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_93",
+      "path": "data/raw/4ba44774b7d756ba645efc5a5df9a2c1f9b5412dfe9b23a05681cbaa11dcab0b.json",
+      "sha256": "4ba44774b7d756ba645efc5a5df9a2c1f9b5412dfe9b23a05681cbaa11dcab0b",
+      "bytes": 31770,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_94",
+      "path": "data/raw/d3b48d2127617f55ea40da87c0680163aab6dd1f49003d4ddc904081c79fe919.json",
+      "sha256": "d3b48d2127617f55ea40da87c0680163aab6dd1f49003d4ddc904081c79fe919",
+      "bytes": 32254,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_95",
+      "path": "data/raw/c91d4728c6a7aa4e7bbfc5c53adecd13cc8f723a27d428493cc8f9b467684dee.json",
+      "sha256": "c91d4728c6a7aa4e7bbfc5c53adecd13cc8f723a27d428493cc8f9b467684dee",
+      "bytes": 32403,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_96",
+      "path": "data/raw/5cc581176299d26bb3a3bd1c8c03ee6b1fc0fc2d2cd07a59cc22056830903107.json",
+      "sha256": "5cc581176299d26bb3a3bd1c8c03ee6b1fc0fc2d2cd07a59cc22056830903107",
+      "bytes": 30994,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_97",
+      "path": "data/raw/f72a6898d4f6428d1546ff91385a752375fadefc858e926d2cc5776d6f2ac4a6.json",
+      "sha256": "f72a6898d4f6428d1546ff91385a752375fadefc858e926d2cc5776d6f2ac4a6",
+      "bytes": 33905,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_98",
+      "path": "data/raw/57112b8f2a1852628d145e755e5d31f40cea3c348a48cfbb4747973e6a7847d6.json",
+      "sha256": "57112b8f2a1852628d145e755e5d31f40cea3c348a48cfbb4747973e6a7847d6",
+      "bytes": 30267,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financial_source_99",
+      "path": "data/raw/6374cee0278727424e23ca001c287f5a4155e35d4652d10340fb6753bfcacb28.json",
+      "sha256": "6374cee0278727424e23ca001c287f5a4155e35d4652d10340fb6753bfcacb28",
+      "bytes": 32658,
+      "producer_lane": "none"
+    },
+    {
+      "role": "candidate_financials",
+      "path": "ep54/editorial-intake-sources/research/candidate-financials.json",
+      "sha256": "c9a537ee2daacdb4b8e4f11c80574835e0bbfba7aebe07e59dfd03f48e020286",
+      "bytes": 951968,
+      "producer_lane": "none"
+    },
+    {
+      "role": "editorial_intake",
+      "path": "ep54/editorial-intake.preclose.json",
+      "sha256": "fb1731dabc66dd3c177e186e1eee246ee83578b523f87569c6fb291d7926d767",
+      "bytes": 124168,
+      "producer_lane": "none"
+    },
+    {
+      "role": "editorial_intake_postclose",
+      "path": "ep54/editorial-intake.postclose-delta.json",
+      "sha256": "c3a8b539d9f3f9454a812d1f87a6b52256e92d8192e9bc8a415b9726e063b3db",
+      "bytes": 17685,
+      "producer_lane": "none"
+    },
+    {
+      "role": "editorial_method",
+      "path": "editorial-method.md",
+      "sha256": "41185707d8b30f6ff94ac2a5a9244e18fb64372b049905adba2efba54b8cfe8c",
+      "bytes": 19739,
+      "producer_lane": "none"
+    },
+    {
+      "role": "episode_registry",
+      "path": "episode-registry.json",
+      "sha256": "f46a31bbbfb6989ab446ac2f799ce8ebe8fc88fbea91e12e1c12e021e6a7b903",
+      "bytes": 5383,
+      "producer_lane": "none"
+    },
+    {
+      "role": "episode_types",
+      "path": "tools/episode-types.json",
+      "sha256": "5593041fe7ee9486e938a9c7f109029dab43cc5d57dab8cc1d2f90268f1ea150",
+      "bytes": 5014,
+      "producer_lane": "none"
+    },
+    {
+      "role": "episode_workflow",
+      "path": "episode-workflow.md",
+      "sha256": "43ef19f34e0c9dedf0e0762f4e7ee20a97e5d3e2d690c58b27d0c3d345c16fd0",
+      "bytes": 19958,
+      "producer_lane": "none"
+    },
+    {
+      "role": "error_ledger",
+      "path": "review/error-ledger.jsonl",
+      "sha256": "aec1a1236b99582d1712229e7ec4039541388e26c42f0f29ff7587054715d98c",
+      "bytes": 7785,
+      "producer_lane": "none"
+    },
+    {
+      "role": "event_forward_register",
+      "path": "ep54/event-forward-register.json",
+      "sha256": "8ca3adcfdaf342b052b7fd30096595b1d56fbd06870a8d3ad224701c5f544c01",
+      "bytes": 1284,
+      "producer_lane": "none"
+    },
+    {
+      "role": "event_review_verdicts",
+      "path": "ep54/event-review-verdicts.json",
+      "sha256": "8f4d3f70516d75d598b180e2b62c1d5403f13d51f540342873ca3b6da7535027",
+      "bytes": 4866,
+      "producer_lane": "none"
+    },
+    {
+      "role": "holdings_source",
+      "path": "ep54/holdings-source.md",
+      "sha256": "577a5de1a6d8f43f91dc40004bb53857808e60755bfc14e9c9ba188b637856f9",
+      "bytes": 1373,
+      "producer_lane": "none"
+    },
+    {
+      "role": "intake_mops_conferences_1",
+      "path": "ep54/editorial-intake-sources/preclose/mops-conferences-sii-202609.json",
+      "sha256": "3b8db5f5bfba0580985937236ebd256683dae12704d64a445b15ecfd202806a6",
+      "bytes": 134737,
+      "producer_lane": "none"
+    },
+    {
+      "role": "intake_mops_conferences_2",
+      "path": "ep54/editorial-intake-sources/preclose/mops-conferences-otc-202609.json",
+      "sha256": "5e21e0db95fb28bac1e5abc30232f3eee298ff2609326106ffa15c971eb04708",
+      "bytes": 50180,
+      "producer_lane": "none"
+    },
+    {
+      "role": "intake_preclose_sector_board",
+      "path": "ep54/editorial-intake-sources/preclose/sector-board.preclose.json",
+      "sha256": "c76eb99da9003812dbd810b6e9eb8e9793f45d50a5d1f6f0bbf6079482293e3d",
+      "bytes": 1758136,
+      "producer_lane": "none"
+    },
+    {
+      "role": "intake_provisional_market_pack",
+      "path": "ep54/editorial-intake-sources/preclose/market-pack.provisional.json",
+      "sha256": "d121d4451e008f27b010d97cce855242088a9655141da413817d6e234b929fef",
+      "bytes": 28390,
+      "producer_lane": "none"
+    },
+    {
+      "role": "intake_tracking_universe",
+      "path": "ep54/editorial-intake-sources/preclose/tracking-universe.snapshot.md",
+      "sha256": "e6f37c02c996d436d236916cf5bc324984cb37114cb7075a9d95645d0c90cc7b",
+      "bytes": 18392,
+      "producer_lane": "none"
+    },
+    {
+      "role": "parent_published_calls",
+      "path": "ep52/published-calls.json",
+      "sha256": "c68aae7b3fd24408ff8f6ce9eaa977fb34d17584d2c219c02cabd0d8dd390cfc",
+      "bytes": 7809,
+      "producer_lane": "none"
+    },
+    {
+      "role": "post_close_witness",
+      "path": ".tmp/post-close/latest.json",
+      "sha256": "29f73a948187224b80d5ec9606495bf780a55db0c22eceefe9a0689bfdbd3111",
+      "bytes": 824,
+      "producer_lane": "none"
+    },
+    {
+      "role": "postclose_current_market_pack",
+      "path": "ep54/editorial-intake-sources/postclose/market-pack.postclose.json",
+      "sha256": "89a09cd9c4e510ebc664c108a2e8d241bf0e99e730981975210c176006bfcbe2",
+      "bytes": 35272,
+      "producer_lane": "none"
+    },
+    {
+      "role": "postclose_current_sector_board",
+      "path": "ep54/editorial-intake-sources/postclose/sector-board.postclose.json",
+      "sha256": "ce8cdff0605d5c0ca1e7c96f72a77e9e9e18cb5a12fe5f94254308037456d55b",
+      "bytes": 1757858,
+      "producer_lane": "none"
+    },
+    {
+      "role": "postclose_mops_conferences_1",
+      "path": "ep54/editorial-intake-sources/postclose/mops-conferences-sii-202609.json",
+      "sha256": "4730fadb6647fa5007447abe78d5f8c10499ef3a9c426ac0d14aa856f3379fc2",
+      "bytes": 142422,
+      "producer_lane": "none"
+    },
+    {
+      "role": "postclose_mops_conferences_2",
+      "path": "ep54/editorial-intake-sources/postclose/mops-conferences-otc-202609.json",
+      "sha256": "a52b0aae631f387fb36adf0d3c69324bf31372014b22cb4ea3bed6f87f5387f9",
+      "bytes": 53254,
+      "producer_lane": "none"
+    },
+    {
+      "role": "prior_actual_transcript",
+      "path": "ep53/ep53-逐字稿.md",
+      "sha256": "a5e2bfbf274c2a94c56985f93dd037cba8ef1f083eb35f73d10080846dffb32b",
+      "bytes": 21452,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_document_source_1",
+      "path": "data/raw/081387d16b9a2d027dfadf9bf16f4cc9fad979e86a349fd713000daf9ccadf2f.pdf",
+      "sha256": "081387d16b9a2d027dfadf9bf16f4cc9fad979e86a349fd713000daf9ccadf2f",
+      "bytes": 313934,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_document_source_10",
+      "path": "data/raw/8f97289d3434af88a29295a1652b6ad41028b796b247d8bee3c655cf11701e82.pdf",
+      "sha256": "8f97289d3434af88a29295a1652b6ad41028b796b247d8bee3c655cf11701e82",
+      "bytes": 1767422,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_document_source_11",
+      "path": "data/raw/72bc8fa001b929e1fe4e1f3b7e6f62576ffa4430a6b5647d43193a86c3d22c27.pdf",
+      "sha256": "72bc8fa001b929e1fe4e1f3b7e6f62576ffa4430a6b5647d43193a86c3d22c27",
+      "bytes": 1356344,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_document_source_12",
+      "path": "data/raw/4b287ffddf6baaacd36920024178fec4ebe3f3ac192c4e04c4f94b2c85fc98fa.pdf",
+      "sha256": "4b287ffddf6baaacd36920024178fec4ebe3f3ac192c4e04c4f94b2c85fc98fa",
+      "bytes": 750530,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_document_source_13",
+      "path": "data/raw/03d0f332e333992684c2b8ac3fe677120bb1d0b1eab54629c1c93cae895b6119.pdf",
+      "sha256": "03d0f332e333992684c2b8ac3fe677120bb1d0b1eab54629c1c93cae895b6119",
+      "bytes": 1636589,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_document_source_14",
+      "path": "data/raw/621f10b5c80b00fbb1344edf107b0cac3fff70e7702c4864cb481cad11f8353e.pdf",
+      "sha256": "621f10b5c80b00fbb1344edf107b0cac3fff70e7702c4864cb481cad11f8353e",
+      "bytes": 2254356,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_document_source_15",
+      "path": "data/raw/45839a41b192b2407c2c3d3141c37a8ae82f22f5986a5b326f7ac92c1c848c0e.pdf",
+      "sha256": "45839a41b192b2407c2c3d3141c37a8ae82f22f5986a5b326f7ac92c1c848c0e",
+      "bytes": 1611705,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_document_source_16",
+      "path": "data/raw/7bff7cfe1f46f30c0b1fdaf711cef8879be31c1637ccdd97cd81adefc343e348.pdf",
+      "sha256": "7bff7cfe1f46f30c0b1fdaf711cef8879be31c1637ccdd97cd81adefc343e348",
+      "bytes": 520892,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_document_source_17",
+      "path": "data/raw/9818b747ccde7ebfd18d743e78f98f61d1dbcfabe96957a03dcb5c5dda1c0247.pdf",
+      "sha256": "9818b747ccde7ebfd18d743e78f98f61d1dbcfabe96957a03dcb5c5dda1c0247",
+      "bytes": 692266,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_document_source_2",
+      "path": "data/raw/8c41f906e8b50147456cf6052be2d21f841a28b9bd732b6c8f9a1e069a06dc83.pdf",
+      "sha256": "8c41f906e8b50147456cf6052be2d21f841a28b9bd732b6c8f9a1e069a06dc83",
+      "bytes": 3851014,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_document_source_3",
+      "path": "data/raw/8b62a56aa1cd123262a397f5dda4fd912dc2843c615b1820159dffba76497032.pdf",
+      "sha256": "8b62a56aa1cd123262a397f5dda4fd912dc2843c615b1820159dffba76497032",
+      "bytes": 666832,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_document_source_4",
+      "path": "data/raw/98ad1a7a6dfa6a89a33d1a757c9aa97358ce1cc3c13f0cae4cf94c5b43c8e0b6.pdf",
+      "sha256": "98ad1a7a6dfa6a89a33d1a757c9aa97358ce1cc3c13f0cae4cf94c5b43c8e0b6",
+      "bytes": 688692,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_document_source_5",
+      "path": "data/raw/c9d41e9123a1284743a72f81b0c49c9dd1367095dd912986031696e47d40bfa1.pdf",
+      "sha256": "c9d41e9123a1284743a72f81b0c49c9dd1367095dd912986031696e47d40bfa1",
+      "bytes": 2531015,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_document_source_6",
+      "path": "data/raw/88cd952495567c6927fb34886c8defbc07832fd81941af2ccfe08966d11598b6.pdf",
+      "sha256": "88cd952495567c6927fb34886c8defbc07832fd81941af2ccfe08966d11598b6",
+      "bytes": 956529,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_document_source_7",
+      "path": "data/raw/b58d8c9416118f949518e963600d7e9897670345af42e9006e4529c4b518fe7f.pdf",
+      "sha256": "b58d8c9416118f949518e963600d7e9897670345af42e9006e4529c4b518fe7f",
+      "bytes": 1220703,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_document_source_8",
+      "path": "data/raw/4490a76682ab9655cbe78c30736ede3749c31577c35eaa95ef187f7af8511d4c.pdf",
+      "sha256": "4490a76682ab9655cbe78c30736ede3749c31577c35eaa95ef187f7af8511d4c",
+      "bytes": 8125407,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_document_source_9",
+      "path": "data/raw/d154d28ba6de62991e6dc0b308dd19c7cbdf90855afdf7e94ceef5d2d0410512.pdf",
+      "sha256": "d154d28ba6de62991e6dc0b308dd19c7cbdf90855afdf7e94ceef5d2d0410512",
+      "bytes": 3326191,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_documents",
+      "path": "ep54/editorial-intake-sources/research/research-documents.json",
+      "sha256": "8ad18179cec7a7bdb74c1d73b63016cf3cfc53eb1cfdbd49b314403aff0ce2b8",
+      "bytes": 42156,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_context_1",
+      "path": "data/sector-taxonomy.json",
+      "sha256": "f4297b2bbf852290aa6f580b262b9b5ae82d729ceadd2bd40129cfae2b274a43",
+      "bytes": 2470,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_context_2",
+      "path": "holdings-disclosure-ledger.json",
+      "sha256": "dcfccdcb84482cb3358ef7087b1159d2180f9ea4341f86b3ba257e0cbe61022d",
+      "bytes": 7911,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_10",
+      "path": "data/raw/3a5a9ab671b0cd0bb06f8eae1fd2231cc00b4d3e217555e358943ee7f7eeb0e2.json",
+      "sha256": "3a5a9ab671b0cd0bb06f8eae1fd2231cc00b4d3e217555e358943ee7f7eeb0e2",
+      "bytes": 145431,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_11",
+      "path": "data/raw/9c85942a25ca992ed661e2dee8516930f2333f6e2d3aa8109f319746d75c8ea2.json",
+      "sha256": "9c85942a25ca992ed661e2dee8516930f2333f6e2d3aa8109f319746d75c8ea2",
+      "bytes": 239733,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_12",
+      "path": "data/raw/0e756df5e68cf6faf3488d0d3d4dcbb613432ddb704386825ce12baeb30c79ff.json",
+      "sha256": "0e756df5e68cf6faf3488d0d3d4dcbb613432ddb704386825ce12baeb30c79ff",
+      "bytes": 1626824,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_13",
+      "path": "data/raw/001e612f8f746fcf5ccc317d26571257de5ca6eea6b9edc14e400cb88d289fe2.json",
+      "sha256": "001e612f8f746fcf5ccc317d26571257de5ca6eea6b9edc14e400cb88d289fe2",
+      "bytes": 192062,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_14",
+      "path": "data/raw/958188b336149c765bb9f6e0777a6e18eceb92d27c9a709e48a1a868d80029d1.json",
+      "sha256": "958188b336149c765bb9f6e0777a6e18eceb92d27c9a709e48a1a868d80029d1",
+      "bytes": 143567,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_15",
+      "path": "data/raw/81bb0fb06ba4c9a24abd5359f902a135f5d1625dfe7e5308d7cf35877189526d.json",
+      "sha256": "81bb0fb06ba4c9a24abd5359f902a135f5d1625dfe7e5308d7cf35877189526d",
+      "bytes": 240523,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_16",
+      "path": "data/raw/47ddc38e746cf1a31a293bced82fe3a9066b3b319b5d06b9adec37010faf6269.json",
+      "sha256": "47ddc38e746cf1a31a293bced82fe3a9066b3b319b5d06b9adec37010faf6269",
+      "bytes": 1647770,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_17",
+      "path": "data/raw/9aeeaae2ade3c60cebcd05d839f126ebccc00fdc1b016ef16945acf081bbe6c3.json",
+      "sha256": "9aeeaae2ade3c60cebcd05d839f126ebccc00fdc1b016ef16945acf081bbe6c3",
+      "bytes": 191620,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_18",
+      "path": "data/raw/c743786473dbcc6819421b528c0d3fb4698d12fef30afa6851272b69de832c0f.json",
+      "sha256": "c743786473dbcc6819421b528c0d3fb4698d12fef30afa6851272b69de832c0f",
+      "bytes": 147028,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_19",
+      "path": "data/raw/c5d6cf3d15639eae33e90e79ffa77ed1cd68246b363cc11041d4710a7be4a6ae.json",
+      "sha256": "c5d6cf3d15639eae33e90e79ffa77ed1cd68246b363cc11041d4710a7be4a6ae",
+      "bytes": 238169,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_20",
+      "path": "data/raw/f367283aea82e3aed97717332a971a1dfc1495cd9d78d17d172776bd740f2331.json",
+      "sha256": "f367283aea82e3aed97717332a971a1dfc1495cd9d78d17d172776bd740f2331",
+      "bytes": 1639451,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_21",
+      "path": "data/raw/70293e5abf598df397131d366f50e3d4b8a60aed42964f12550981dead7d5352.json",
+      "sha256": "70293e5abf598df397131d366f50e3d4b8a60aed42964f12550981dead7d5352",
+      "bytes": 192340,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_22",
+      "path": "data/raw/66b91f1c9d47c2f6e89f1c88386b5c15a3af5150bcd87f324b1923d17a0613f0.json",
+      "sha256": "66b91f1c9d47c2f6e89f1c88386b5c15a3af5150bcd87f324b1923d17a0613f0",
+      "bytes": 143526,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_23",
+      "path": "data/raw/09c963e63bbcb292e5326245656922234b895ec15efbf022ab61c5ee95b91b5f.json",
+      "sha256": "09c963e63bbcb292e5326245656922234b895ec15efbf022ab61c5ee95b91b5f",
+      "bytes": 240135,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_24",
+      "path": "data/raw/fc93d8e71548f179597d51475fa3f12a2cf474637442f7abf52b4a3ebc830298.json",
+      "sha256": "fc93d8e71548f179597d51475fa3f12a2cf474637442f7abf52b4a3ebc830298",
+      "bytes": 1648730,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_25",
+      "path": "data/raw/225243a23491ff7d820de92a57002be23bdbf5e46bdeaf6dc9789e7113bce176.json",
+      "sha256": "225243a23491ff7d820de92a57002be23bdbf5e46bdeaf6dc9789e7113bce176",
+      "bytes": 195627,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_26",
+      "path": "data/raw/059fe7a6bdffc547f4faeecbf9225e9091753d16adb4d9dc1f6aad9dcaf1b186.json",
+      "sha256": "059fe7a6bdffc547f4faeecbf9225e9091753d16adb4d9dc1f6aad9dcaf1b186",
+      "bytes": 148396,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_27",
+      "path": "data/raw/3f96a56e94715e26c10f0f3025f37e12bcd39c42c15b82d395634c6a39602f6f.json",
+      "sha256": "3f96a56e94715e26c10f0f3025f37e12bcd39c42c15b82d395634c6a39602f6f",
+      "bytes": 240587,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_28",
+      "path": "data/raw/dd3b24b65ca8359f116fba25c56617ac428df0134b0ee7ca00948c30fb130970.json",
+      "sha256": "dd3b24b65ca8359f116fba25c56617ac428df0134b0ee7ca00948c30fb130970",
+      "bytes": 1646842,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_29",
+      "path": "data/raw/5a8fde5279ed1025122ace0c7c344aba52fc208fc269e7c6bd9c9308a889bfe1.json",
+      "sha256": "5a8fde5279ed1025122ace0c7c344aba52fc208fc269e7c6bd9c9308a889bfe1",
+      "bytes": 194423,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_3",
+      "path": "data/raw/1059ce4dac2cff48e3a700f98db83806618590d4ebd6fb911f3122950c7b8f15.json",
+      "sha256": "1059ce4dac2cff48e3a700f98db83806618590d4ebd6fb911f3122950c7b8f15",
+      "bytes": 239763,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_30",
+      "path": "data/raw/55134c515634479c778818df5de72f8bad6b22b6f3036090068020841ff4df22.json",
+      "sha256": "55134c515634479c778818df5de72f8bad6b22b6f3036090068020841ff4df22",
+      "bytes": 146071,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_31",
+      "path": "data/raw/2578cc90317b7d386a846d5756b245335bb1c84748e3704979aad4b21262bb4b.json",
+      "sha256": "2578cc90317b7d386a846d5756b245335bb1c84748e3704979aad4b21262bb4b",
+      "bytes": 238601,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_32",
+      "path": "data/raw/b696b4b9d609ed83fd1a4feef5b4c2c6ea6b53628a2a3eda61727bbb13ad873c.json",
+      "sha256": "b696b4b9d609ed83fd1a4feef5b4c2c6ea6b53628a2a3eda61727bbb13ad873c",
+      "bytes": 1648922,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_33",
+      "path": "data/raw/7477196b92ca1626de0fb55f0487a0274e94ee3996c290d95508b6b72157982d.json",
+      "sha256": "7477196b92ca1626de0fb55f0487a0274e94ee3996c290d95508b6b72157982d",
+      "bytes": 193379,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_34",
+      "path": "data/raw/7578b5534c750f989b413b19d5e5532a318fa1988f0481590a464746cad5d2ce.json",
+      "sha256": "7578b5534c750f989b413b19d5e5532a318fa1988f0481590a464746cad5d2ce",
+      "bytes": 144415,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_35",
+      "path": "data/raw/61a9b84f2ed452dc63f2a53a3df977cb70f67454d672fc920a1b4b5dd5f8833e.json",
+      "sha256": "61a9b84f2ed452dc63f2a53a3df977cb70f67454d672fc920a1b4b5dd5f8833e",
+      "bytes": 240101,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_36",
+      "path": "data/raw/42f87ff2e3addae888125a9d256d36a3ffcf7d980ea55a4f294c8712e4f02e65.json",
+      "sha256": "42f87ff2e3addae888125a9d256d36a3ffcf7d980ea55a4f294c8712e4f02e65",
+      "bytes": 1670936,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_37",
+      "path": "data/raw/bb1947af16ab1018c04554889e5b17b46923103dd73f4a21aecf228401ee8799.json",
+      "sha256": "bb1947af16ab1018c04554889e5b17b46923103dd73f4a21aecf228401ee8799",
+      "bytes": 192727,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_38",
+      "path": "data/raw/977d3c98fdb62135d8a14b7a96f42ac838b4626c847c7b79024f515159994c0d.json",
+      "sha256": "977d3c98fdb62135d8a14b7a96f42ac838b4626c847c7b79024f515159994c0d",
+      "bytes": 143076,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_39",
+      "path": "data/raw/c3b76c2424e6fe0f2b109303e987caca62ceaa7082465cfe486b616bfb16755b.json",
+      "sha256": "c3b76c2424e6fe0f2b109303e987caca62ceaa7082465cfe486b616bfb16755b",
+      "bytes": 240837,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_4",
+      "path": "data/raw/ef9f7f25f5fa6ba939ac07f683d9dbf2c0fd9f77ac308ebd047bc3d5669162a6.json",
+      "sha256": "ef9f7f25f5fa6ba939ac07f683d9dbf2c0fd9f77ac308ebd047bc3d5669162a6",
+      "bytes": 1612049,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_40",
+      "path": "data/raw/a1f53716a834250e5d1b24d4a816f6b5445df6eb5b4e78a73c607713bf0950a7.json",
+      "sha256": "a1f53716a834250e5d1b24d4a816f6b5445df6eb5b4e78a73c607713bf0950a7",
+      "bytes": 1672498,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_41",
+      "path": "data/raw/3d33455f9a0e03610e3090fcfb2c06054e117576acc310f9c7849f80f991d4cc.json",
+      "sha256": "3d33455f9a0e03610e3090fcfb2c06054e117576acc310f9c7849f80f991d4cc",
+      "bytes": 192049,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_42",
+      "path": "data/raw/5cc77623adc942812408c0edc5fd1fad58ce255f5b803d075e4d389e66db32fc.json",
+      "sha256": "5cc77623adc942812408c0edc5fd1fad58ce255f5b803d075e4d389e66db32fc",
+      "bytes": 145791,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_5",
+      "path": "data/raw/dfb6ed462c84aeb9c7d8bcd29a6baaac8ce894f0bb5d67a34b78433517844a8a.json",
+      "sha256": "dfb6ed462c84aeb9c7d8bcd29a6baaac8ce894f0bb5d67a34b78433517844a8a",
+      "bytes": 195034,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_6",
+      "path": "data/raw/e978e56d088d7c8f705a344ebc13e2e3e142110bdba4422543b2d899b303cdc7.json",
+      "sha256": "e978e56d088d7c8f705a344ebc13e2e3e142110bdba4422543b2d899b303cdc7",
+      "bytes": 146490,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_7",
+      "path": "data/raw/7acf4154cc85838eb93b96b7703f40e09e6fdc1a5918c4213c2c6adaacaa5d3d.json",
+      "sha256": "7acf4154cc85838eb93b96b7703f40e09e6fdc1a5918c4213c2c6adaacaa5d3d",
+      "bytes": 238158,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_8",
+      "path": "data/raw/cb17a5cc6ba16d166f17a6243bd130d5413d11da75bc53017b7ee176ff1a8304.json",
+      "sha256": "cb17a5cc6ba16d166f17a6243bd130d5413d11da75bc53017b7ee176ff1a8304",
+      "bytes": 1625001,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_histor_source_9",
+      "path": "data/raw/be8cfb05445846b68a9a6b57f51e96f35bc6e264e9798b454d00aa73c5cce19a.json",
+      "sha256": "be8cfb05445846b68a9a6b57f51e96f35bc6e264e9798b454d00aa73c5cce19a",
+      "bytes": 196969,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_market_history",
+      "path": "ep54/editorial-intake-sources/research/market-history.json",
+      "sha256": "9acee91636716fbc8b7628339eb3ffe3f4c0e185e38f8c708dc25d57fadc080e",
+      "bytes": 2184688,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_news",
+      "path": "ep54/editorial-intake-sources/research/research-news.json",
+      "sha256": "18d8a06f039d571165c83f47b056a15d040fe634c8cfb849c04088fb3b8690b2",
+      "bytes": 54129,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_news_source_1",
+      "path": "data/raw/89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189.txt",
+      "sha256": "89c35a66fdd425228518b44d74318dbffca846fce7112e509207269aa80cd189",
+      "bytes": 13552,
+      "producer_lane": "none"
+    },
+    {
+      "role": "research_news_source_2",
+      "path": "data/raw/7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356.txt",
+      "sha256": "7a2a3f216a2100eadd6bb2d99118043b4aef2ea65f67f0dc26cf1467539a3356",
+      "bytes": 13935,
+      "producer_lane": "none"
+    },
+    {
+      "role": "reveal_daily",
+      "path": "ep54/reveal-daily.json",
+      "sha256": "bc54ea9ae817d628c68fdc50242507d6105c101bcb06c13575137c6595996857",
+      "bytes": 4612,
+      "producer_lane": "recording"
+    },
+    {
+      "role": "reveal_scan",
+      "path": "ep54/reveal-scan-contract.json",
+      "sha256": "6870f4828c785a50f927b0292bf74768aefbc1cd860a3130ce20d5423a8190ff",
+      "bytes": 17900,
+      "producer_lane": "recording"
+    },
+    {
+      "role": "selection_validation_report",
+      "path": "ep54/selection-validation-report.json",
+      "sha256": "e3fb54a3de74c26a2b3e834275510993e7160b09379bad905b8c0f6f14dc08dd",
+      "bytes": 236554,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_1",
+      "path": "data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json",
+      "sha256": "f89f86d91567308880df5b3a44dd4cc165a7c3439fc566a656f612b51a5e275e",
+      "bytes": 2002,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_10",
+      "path": "ep44/forecast-contracts.json",
+      "sha256": "84580a189326d2eb3b9e7f519c5b7016dae2f7be445420d59157b3b85c8e7e88",
+      "bytes": 13542,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_11",
+      "path": "ep44/published-calls.json",
+      "sha256": "354395eaedc58ca3d48972f4a66260f261686ea261e31a51de3d6eaaa67a75c2",
+      "bytes": 8912,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_12",
+      "path": "ep44/verdicts.computed.json",
+      "sha256": "164848d47c203e9dbc843b321f21815df3a42624e18f80ea47b7e98b5a8fb6a6",
+      "bytes": 3876,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_13",
+      "path": "ep46/biaotai-scan.json",
+      "sha256": "42e0de0b7145276bbda8b9b577c329b916b0e3c5389429efbf389cea1ed6ff5a",
+      "bytes": 11947090,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_14",
+      "path": "ep46/forecast-contracts.json",
+      "sha256": "0b7d9c20ed83fc265b309e7c8e4421403efd6bfe83d508af5ab6d4db58c8821a",
+      "bytes": 18676,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_15",
+      "path": "ep46/published-calls.json",
+      "sha256": "38661ae8123c75beb17d4457c8b50a2d579d42ac6d64f6581d4d9137186f9a62",
+      "bytes": 10127,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_16",
+      "path": "ep46/verdicts.computed.json",
+      "sha256": "c7722e28d3da9a83ef42749f303d60e3592c4f969b4c2c1af78e82e5257d206b",
+      "bytes": 6496,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_17",
+      "path": "ep48/biaotai-scan.json",
+      "sha256": "4d3cc0b50f0de9d32672d0a4a85d6929de959d4239ab82986d676bb31962449e",
+      "bytes": 14716604,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_18",
+      "path": "ep48/forecast-contracts.json",
+      "sha256": "fc20572e4c3e8f30c8db7bc5d89494632fa749a8d6c351f0f52da6de07998ccb",
+      "bytes": 16642,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_19",
+      "path": "ep48/published-calls.json",
+      "sha256": "c5017bc19d9add48220bd9c6d93d7a253c4118056c7165fa24548f6b9300f72c",
+      "bytes": 9765,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_2",
+      "path": "ep40/biaotai-scan.json",
+      "sha256": "74cd529e96618ff8e4279b33c426644dc8c76e32597a60dc54ef113130bcb091",
+      "bytes": 7986533,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_20",
+      "path": "ep48/verdicts.computed.json",
+      "sha256": "8fa163d1b5a87d7c43a65ba0df0765bed3cf437c2d7d149f926d66b3e6e96daf",
+      "bytes": 13694,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_21",
+      "path": "ep50/biaotai-scan.json",
+      "sha256": "29db988c7d87b39fdbfe941234c75761308cd56bbcee3962e80457cbe5626574",
+      "bytes": 14647758,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_22",
+      "path": "ep50/forecast-contracts.json",
+      "sha256": "26c27ce5996b199c4d6191c14459113c42ac26f930200c8d3fbbbe9f57b75385",
+      "bytes": 17681,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_23",
+      "path": "ep50/published-calls.json",
+      "sha256": "2039acebc633a01165f6189b3b30abc06d7bac129e8d73aa16b2d5dcffacd960",
+      "bytes": 10391,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_24",
+      "path": "ep50/verdicts.computed.json",
+      "sha256": "1fb7c9dcf56a21f0c56c5b0071607456da2e1442f1175e82fce1406a8ffaad82",
+      "bytes": 7818,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_25",
+      "path": "ep52/biaotai-scan.json",
+      "sha256": "addd7282277d93e5a8ef7f1f4a52a322c625df6edf027bceaaf473d61941eeab",
+      "bytes": 14930267,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_26",
+      "path": "ep52/selection-validation-issuance.json",
+      "sha256": "16e2d88ade7a645de035ba19808585958c6c380fbdb88be223daa399ece23cfc",
+      "bytes": 9792,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_27",
+      "path": "ep52/verdicts.computed.json",
+      "sha256": "9bfa94b480eb59964b5cc4871349f0edc62d1664fafb8317f870190e3f6ae704",
+      "bytes": 8251,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_3",
+      "path": "ep40/forecast-contracts.json",
+      "sha256": "89c27fcdd64383bbb10954383309d27736066b198b41bf3494ec932cca0bbd80",
+      "bytes": 5588,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_4",
+      "path": "ep40/published-calls.json",
+      "sha256": "3ba7c725ef37aa6500982edbdae11f76831993af116ed67ba525e1aa375f843b",
+      "bytes": 9523,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_5",
+      "path": "ep42/biaotai-scan.json",
+      "sha256": "4ba475ec3aae4659385a9fc2ca5185fb913bac8d77bde8021cf620a9cf6aa684",
+      "bytes": 8035121,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_6",
+      "path": "ep42/forecast-contracts.json",
+      "sha256": "3a61f61c218b033f0620c1b0db8d137cb346a18f204918aaa3de241fd04ed658",
+      "bytes": 17633,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_7",
+      "path": "ep42/published-calls.json",
+      "sha256": "11787263a84c861c97a4a4097a4af1b7cd8e07bf91b91c3559443cffda143280",
+      "bytes": 11202,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_8",
+      "path": "ep42/verdicts.computed.json",
+      "sha256": "11ae7b35758f36117facfc3387df0f028084104a1bdfd886c61a7e4932de6b19",
+      "bytes": 3540,
+      "producer_lane": "none"
+    },
+    {
+      "role": "selection_validation_source_9",
+      "path": "ep44/biaotai-scan.json",
+      "sha256": "ea4eaccd398f817e28c376e7cdf3864d0d3433fb50cdd39e1a20b8c90dc16fe9",
+      "bytes": 10934683,
+      "producer_lane": "none"
+    },
+    {
+      "role": "source_forecast_contracts",
+      "path": "ep52/forecast-contracts.json",
+      "sha256": "2cd6b8d43bde636e37f5373a824e2486d8317f19e6afd0cd9922c64169d0d971",
+      "bytes": 15650,
+      "producer_lane": "none"
+    },
+    {
+      "role": "source_frozen_calls",
+      "path": "ep52/frozen-calls.json",
+      "sha256": "bcbca0a78cff4642f09a8d9fa15f3d29654e9d435e7bb06f25b91020d1691463",
+      "bytes": 16551,
+      "producer_lane": "none"
+    },
+    {
+      "role": "staged_research_pack",
+      "path": "ep54/cowork/staged/research-pack.md",
+      "sha256": "ecb21c535c104d115db4623e5b45560611bf95f6077f7e355702b43d07b3f842",
+      "bytes": 31854,
+      "producer_lane": "none"
+    },
+    {
+      "role": "verdicts",
+      "path": "ep54/verdicts.computed.json",
+      "sha256": "bbc436e16c6575feeeecb28f59736228260e73d6dc4d27338d4eca7e18c27eb4",
+      "bytes": 6120,
+      "producer_lane": "recording"
+    },
+    {
+      "role": "voice_profile",
+      "path": "voice-profile-奎叔.md",
+      "sha256": "166121b138724dd23463e41cfebd6cf3b5ed469bdcc8df3890f34286707d91b6",
+      "bytes": 29115,
+      "producer_lane": "none"
+    }
+  ],
+  "input_dispositions": {
+    "daily_analysis": {
+      "role": "daily_analysis",
+      "path": "data/cowork-daily/2026-09-11.md",
+      "requirement": "optional",
+      "state": "absent",
+      "producer_lane": "none",
+      "consumable": false,
+      "reason": "not_present_at_prepare"
+    },
+    "recording_market_pack": {
+      "role": "recording_market_pack",
+      "path": "ep54/recording-market-pack.json",
+      "requirement": "conditional",
+      "state": "unbound",
+      "producer_lane": "release",
+      "consumable": false,
+      "reason": "immutable_snapshot_not_bound"
+    },
+    "market_pack": {
+      "role": "market_pack",
+      "path": "ep54/market-pack.json",
+      "requirement": "deferred_release",
+      "state": "deferred",
+      "producer_lane": "release",
+      "consumable": false
+    },
+    "biaotai_scan": {
+      "role": "biaotai_scan",
+      "path": "ep54/biaotai-scan.json",
+      "requirement": "deferred_release",
+      "state": "deferred",
+      "producer_lane": "release",
+      "consumable": false
+    }
+  },
+  "output_contract": {
+    "staged_path": "ep54/cowork/staged/broadcast-script.md",
+    "title_and_description_path": "ep54/cowork/staged/title-and-description.md",
+    "format": "markdown",
+    "direct_canonical_write": false,
+    "required_sections": [
+      "第 1 段 market_weekly：大盤週報｜市場劇本與必要行事曆，依內容估時；無三分鐘或900字硬上限，不套週三族群定調LOCK",
+      "第 2 段 reveal_and_outlook：上週開獎＋下週可反駁預判（12–18 分鐘，硬上限 20 分鐘）",
+      "第 3 段 holdings：持倉動作（無交易 ≤15 秒；只有買進 ≤60 秒；有賣出 3–4 分鐘）"
+    ],
+    "handoff": "廣播腳本留在 staged path；Codex 驗收後再負責逐字稿、IG 圖卡、短影音段落標題與貼文。"
+  }
+}

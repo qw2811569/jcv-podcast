@@ -1,0 +1,2955 @@
+{
+  "schema_version": 1,
+  "study_id": "official-industry-relay-baseline-v1",
+  "spec_status": "locked-before-baseline-outcome-computation-retrospective-descriptive",
+  "conclusion_status": "GO-DESCRIPTIVE-ONLY",
+  "six_chain_target_gate": "NOT_VALIDATED",
+  "user_target": "六條細產業接棒在相似環境下，未來60交易日全市場前三強",
+  "user_target_validated": false,
+  "baseline_scope": "官方上市大類、上櫃大類各自評分，另列市場乘產業的雙市場桶；非全市場唯一子產業分類",
+  "published_scopes": [
+    "tpex"
+  ],
+  "withheld_scopes": [
+    {
+      "scope": "twse",
+      "scope_label": "上市大類（TWSE）",
+      "reason": "來源缺該市場的原始日報，input.available_scopes 未列入"
+    },
+    {
+      "scope": "pooled",
+      "scope_label": "雙市場桶（pooled）",
+      "reason": "只有一個市場可用時，pooled 的桶集合等於該市場本身，不是第三組獨立結果"
+    }
+  ],
+  "available_scopes": [
+    "tpex"
+  ],
+  "data": {
+    "calendar_sessions": 1179,
+    "calendar_start_label": "2021-11-01(Mon)",
+    "calendar_end_label": "2026-09-08(Tue)",
+    "series_n": 21,
+    "series": [
+      {
+        "id": "tpex:04",
+        "name": "紡織纖維",
+        "market": "tpex"
+      },
+      {
+        "id": "tpex:05",
+        "name": "電機機械",
+        "market": "tpex"
+      },
+      {
+        "id": "tpex:09",
+        "name": "鋼鐵",
+        "market": "tpex"
+      },
+      {
+        "id": "tpex:12",
+        "name": "建材營造",
+        "market": "tpex"
+      },
+      {
+        "id": "tpex:13",
+        "name": "航運",
+        "market": "tpex"
+      },
+      {
+        "id": "tpex:14",
+        "name": "觀光餐旅",
+        "market": "tpex"
+      },
+      {
+        "id": "tpex:17",
+        "name": "其他",
+        "market": "tpex"
+      },
+      {
+        "id": "tpex:18",
+        "name": "化學",
+        "market": "tpex"
+      },
+      {
+        "id": "tpex:19",
+        "name": "生技醫療",
+        "market": "tpex"
+      },
+      {
+        "id": "tpex:21",
+        "name": "半導體",
+        "market": "tpex"
+      },
+      {
+        "id": "tpex:22",
+        "name": "電腦及週邊設備",
+        "market": "tpex"
+      },
+      {
+        "id": "tpex:23",
+        "name": "光電",
+        "market": "tpex"
+      },
+      {
+        "id": "tpex:24",
+        "name": "通信網路",
+        "market": "tpex"
+      },
+      {
+        "id": "tpex:25",
+        "name": "電子零組件",
+        "market": "tpex"
+      },
+      {
+        "id": "tpex:26",
+        "name": "電子通路",
+        "market": "tpex"
+      },
+      {
+        "id": "tpex:27",
+        "name": "資訊服務",
+        "market": "tpex"
+      },
+      {
+        "id": "tpex:28",
+        "name": "其他電子",
+        "market": "tpex"
+      },
+      {
+        "id": "tpex:29",
+        "name": "文化創意",
+        "market": "tpex"
+      },
+      {
+        "id": "tpex:30",
+        "name": "綠能環保",
+        "market": "tpex"
+      },
+      {
+        "id": "tpex:31",
+        "name": "數位雲端",
+        "market": "tpex"
+      },
+      {
+        "id": "tpex:33",
+        "name": "居家生活",
+        "market": "tpex"
+      }
+    ],
+    "series_coverage": [
+      {
+        "id": "tpex:30",
+        "name": "綠能環保",
+        "sessions": 776,
+        "calendar_sessions": 1179,
+        "covers_full_calendar": false,
+        "first_label": "2023-07-03(Mon)",
+        "last_label": "2026-09-08(Tue)",
+        "contiguous": true
+      },
+      {
+        "id": "tpex:31",
+        "name": "數位雲端",
+        "sessions": 776,
+        "calendar_sessions": 1179,
+        "covers_full_calendar": false,
+        "first_label": "2023-07-03(Mon)",
+        "last_label": "2026-09-08(Tue)",
+        "contiguous": true
+      },
+      {
+        "id": "tpex:33",
+        "name": "居家生活",
+        "sessions": 776,
+        "calendar_sessions": 1179,
+        "covers_full_calendar": false,
+        "first_label": "2023-07-03(Mon)",
+        "last_label": "2026-09-08(Tue)",
+        "contiguous": true
+      }
+    ],
+    "source_packets": 149,
+    "source_gaps_n": 1090,
+    "source_gaps_by_market": {
+      "twse": 1090
+    },
+    "source_gap_reasons": [
+      "NETWORK_DISABLED_AFTER_OFFICIAL_SECURITY_RESPONSE"
+    ],
+    "audit_cells": 0,
+    "audit_by_series": {},
+    "benchmark_cross_check": {
+      "n": 89,
+      "total_sessions": 1179,
+      "max_difference": 0,
+      "first": {
+        "date": "2021-11-01",
+        "official": 33809.74,
+        "finmind": 33809.74,
+        "difference": 0
+      },
+      "last": {
+        "date": "2022-03-16",
+        "official": 33658.87,
+        "finmind": 33658.87,
+        "difference": 0
+      },
+      "benchmark_source": "FinMind TaiwanStockTotalReturnIndex/TAIEX; consistency check against available original TWSE dates (same-origin republication, not independent economic observations)"
+    }
+  },
+  "checkpoints": {
+    "n": 45,
+    "step_sessions": 20,
+    "first_label": "2023-01-03(Tue)",
+    "last_label": "2026-08-27(Thu)",
+    "last_is_as_of_calendar_end": false,
+    "nonoverlap_anchor_counts": {
+      "h20": 45,
+      "h60": 15
+    }
+  },
+  "pools": [
+    {
+      "scope": "tpex",
+      "checkpoints": 45,
+      "pool_n_min": 18,
+      "pool_n_max": 21,
+      "pool_n_first": 18,
+      "pool_n_last": 21,
+      "distinct_pool_n": [
+        18,
+        21
+      ]
+    }
+  ],
+  "groups": [
+    {
+      "scope": "tpex",
+      "strategy": "leader",
+      "horizon": 20,
+      "slice": "all",
+      "view": "all_updates",
+      "n": 45,
+      "settled": 44,
+      "pending": 1,
+      "unresolved": 0,
+      "cash": 0,
+      "hits": 9,
+      "hit_rate": 0.204545,
+      "random_single_pick_top3_rate": 0.147727,
+      "return_n": 44,
+      "mean_return_pct": 2.801659,
+      "median_return_pct": 3.274113,
+      "mean_benchmark_return_pct": 3.168848,
+      "mean_excess_pp": -0.367189,
+      "median_excess_pp": -1.253737,
+      "mean_top3_coverage": 0.234848,
+      "sparse": false,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 39,
+            "settled": 38,
+            "hits": 9,
+            "hit_rate": 0.236842,
+            "sparse": false
+          },
+          {
+            "label": "down",
+            "n": 6,
+            "settled": 6,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 21,
+            "settled": 20,
+            "hits": 5,
+            "hit_rate": 0.25,
+            "sparse": false
+          },
+          {
+            "label": "up|low",
+            "n": 18,
+            "settled": 18,
+            "hits": 4,
+            "hit_rate": 0.222222,
+            "sparse": false
+          },
+          {
+            "label": "down|high",
+            "n": 3,
+            "settled": 3,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 3,
+            "settled": 3,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 44,
+        "excess_n": 44,
+        "benchmark_rows_n": 44,
+        "unpaired_benchmark_rows": 0,
+        "mean_return_pct": 2.801659,
+        "median_return_pct": 3.274113,
+        "mean_benchmark_return_pct": 3.168848,
+        "median_benchmark_return_pct": 2.798752,
+        "mean_excess_pp": -0.367189,
+        "median_excess_pp": -1.253737
+      }
+    },
+    {
+      "scope": "tpex",
+      "strategy": "leader",
+      "horizon": 20,
+      "slice": "all",
+      "view": "handoffs_only",
+      "n": 26,
+      "settled": 25,
+      "pending": 1,
+      "unresolved": 0,
+      "cash": 0,
+      "hits": 4,
+      "hit_rate": 0.16,
+      "random_single_pick_top3_rate": 0.149524,
+      "return_n": 25,
+      "mean_return_pct": 3.11768,
+      "median_return_pct": 3.619873,
+      "mean_benchmark_return_pct": 2.695421,
+      "mean_excess_pp": 0.422259,
+      "median_excess_pp": -0.331832,
+      "mean_top3_coverage": 0.253333,
+      "sparse": false,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 22,
+            "settled": 21,
+            "hits": 4,
+            "hit_rate": 0.190476,
+            "sparse": false
+          },
+          {
+            "label": "down",
+            "n": 4,
+            "settled": 4,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 9,
+            "settled": 8,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "up|low",
+            "n": 13,
+            "settled": 13,
+            "hits": 4,
+            "hit_rate": 0.307692,
+            "sparse": false
+          },
+          {
+            "label": "down|high",
+            "n": 2,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 2,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 25,
+        "excess_n": 25,
+        "benchmark_rows_n": 25,
+        "unpaired_benchmark_rows": 0,
+        "mean_return_pct": 3.11768,
+        "median_return_pct": 3.619873,
+        "mean_benchmark_return_pct": 2.695421,
+        "median_benchmark_return_pct": 3.213072,
+        "mean_excess_pp": 0.422259,
+        "median_excess_pp": -0.331832
+      }
+    },
+    {
+      "scope": "tpex",
+      "strategy": "leader",
+      "horizon": 20,
+      "slice": "all",
+      "view": "nonoverlap_anchors",
+      "n": 45,
+      "settled": 44,
+      "pending": 1,
+      "unresolved": 0,
+      "cash": 0,
+      "hits": 9,
+      "hit_rate": 0.204545,
+      "random_single_pick_top3_rate": 0.147727,
+      "return_n": 44,
+      "mean_return_pct": 2.801659,
+      "median_return_pct": 3.274113,
+      "mean_benchmark_return_pct": 3.168848,
+      "mean_excess_pp": -0.367189,
+      "median_excess_pp": -1.253737,
+      "mean_top3_coverage": 0.234848,
+      "sparse": false,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 39,
+            "settled": 38,
+            "hits": 9,
+            "hit_rate": 0.236842,
+            "sparse": false
+          },
+          {
+            "label": "down",
+            "n": 6,
+            "settled": 6,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 21,
+            "settled": 20,
+            "hits": 5,
+            "hit_rate": 0.25,
+            "sparse": false
+          },
+          {
+            "label": "up|low",
+            "n": 18,
+            "settled": 18,
+            "hits": 4,
+            "hit_rate": 0.222222,
+            "sparse": false
+          },
+          {
+            "label": "down|high",
+            "n": 3,
+            "settled": 3,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 3,
+            "settled": 3,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 44,
+        "excess_n": 44,
+        "benchmark_rows_n": 44,
+        "unpaired_benchmark_rows": 0,
+        "mean_return_pct": 2.801659,
+        "median_return_pct": 3.274113,
+        "mean_benchmark_return_pct": 3.168848,
+        "median_benchmark_return_pct": 2.798752,
+        "mean_excess_pp": -0.367189,
+        "median_excess_pp": -1.253737
+      }
+    },
+    {
+      "scope": "tpex",
+      "strategy": "leader",
+      "horizon": 20,
+      "slice": "validation_2025_on",
+      "view": "all_updates",
+      "n": 20,
+      "settled": 19,
+      "pending": 1,
+      "unresolved": 0,
+      "cash": 0,
+      "hits": 4,
+      "hit_rate": 0.210526,
+      "random_single_pick_top3_rate": 0.142857,
+      "return_n": 19,
+      "mean_return_pct": 2.381458,
+      "median_return_pct": 4.348465,
+      "mean_benchmark_return_pct": 4.242356,
+      "mean_excess_pp": -1.860897,
+      "median_excess_pp": -4.599576,
+      "mean_top3_coverage": 0.22807,
+      "sparse": false,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 16,
+            "settled": 15,
+            "hits": 4,
+            "hit_rate": 0.266667,
+            "sparse": false
+          },
+          {
+            "label": "down",
+            "n": 4,
+            "settled": 4,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 10,
+            "settled": 9,
+            "hits": 1,
+            "hit_rate": 0.111111,
+            "sparse": true
+          },
+          {
+            "label": "up|low",
+            "n": 6,
+            "settled": 6,
+            "hits": 3,
+            "hit_rate": 0.5,
+            "sparse": true
+          },
+          {
+            "label": "down|high",
+            "n": 2,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 2,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 19,
+        "excess_n": 19,
+        "benchmark_rows_n": 19,
+        "unpaired_benchmark_rows": 0,
+        "mean_return_pct": 2.381458,
+        "median_return_pct": 4.348465,
+        "mean_benchmark_return_pct": 4.242356,
+        "median_benchmark_return_pct": 4.314552,
+        "mean_excess_pp": -1.860897,
+        "median_excess_pp": -4.599576
+      }
+    },
+    {
+      "scope": "tpex",
+      "strategy": "leader",
+      "horizon": 20,
+      "slice": "validation_2025_on",
+      "view": "handoffs_only",
+      "n": 12,
+      "settled": 11,
+      "pending": 1,
+      "unresolved": 0,
+      "cash": 0,
+      "hits": 3,
+      "hit_rate": 0.272727,
+      "random_single_pick_top3_rate": 0.142857,
+      "return_n": 11,
+      "mean_return_pct": 3.812829,
+      "median_return_pct": 4.544778,
+      "mean_benchmark_return_pct": 3.468583,
+      "mean_excess_pp": 0.344247,
+      "median_excess_pp": -2.947968,
+      "mean_top3_coverage": 0.30303,
+      "sparse": false,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 10,
+            "settled": 9,
+            "hits": 3,
+            "hit_rate": 0.333333,
+            "sparse": true
+          },
+          {
+            "label": "down",
+            "n": 2,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 5,
+            "settled": 4,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "up|low",
+            "n": 5,
+            "settled": 5,
+            "hits": 3,
+            "hit_rate": 0.6,
+            "sparse": true
+          },
+          {
+            "label": "down|high",
+            "n": 1,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 1,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 11,
+        "excess_n": 11,
+        "benchmark_rows_n": 11,
+        "unpaired_benchmark_rows": 0,
+        "mean_return_pct": 3.812829,
+        "median_return_pct": 4.544778,
+        "mean_benchmark_return_pct": 3.468583,
+        "median_benchmark_return_pct": 4.439964,
+        "mean_excess_pp": 0.344247,
+        "median_excess_pp": -2.947968
+      }
+    },
+    {
+      "scope": "tpex",
+      "strategy": "leader",
+      "horizon": 20,
+      "slice": "validation_2025_on",
+      "view": "nonoverlap_anchors",
+      "n": 20,
+      "settled": 19,
+      "pending": 1,
+      "unresolved": 0,
+      "cash": 0,
+      "hits": 4,
+      "hit_rate": 0.210526,
+      "random_single_pick_top3_rate": 0.142857,
+      "return_n": 19,
+      "mean_return_pct": 2.381458,
+      "median_return_pct": 4.348465,
+      "mean_benchmark_return_pct": 4.242356,
+      "mean_excess_pp": -1.860897,
+      "median_excess_pp": -4.599576,
+      "mean_top3_coverage": 0.22807,
+      "sparse": false,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 16,
+            "settled": 15,
+            "hits": 4,
+            "hit_rate": 0.266667,
+            "sparse": false
+          },
+          {
+            "label": "down",
+            "n": 4,
+            "settled": 4,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 10,
+            "settled": 9,
+            "hits": 1,
+            "hit_rate": 0.111111,
+            "sparse": true
+          },
+          {
+            "label": "up|low",
+            "n": 6,
+            "settled": 6,
+            "hits": 3,
+            "hit_rate": 0.5,
+            "sparse": true
+          },
+          {
+            "label": "down|high",
+            "n": 2,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 2,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 19,
+        "excess_n": 19,
+        "benchmark_rows_n": 19,
+        "unpaired_benchmark_rows": 0,
+        "mean_return_pct": 2.381458,
+        "median_return_pct": 4.348465,
+        "mean_benchmark_return_pct": 4.242356,
+        "median_benchmark_return_pct": 4.314552,
+        "mean_excess_pp": -1.860897,
+        "median_excess_pp": -4.599576
+      }
+    },
+    {
+      "scope": "tpex",
+      "strategy": "leader",
+      "horizon": 60,
+      "slice": "all",
+      "view": "all_updates",
+      "n": 45,
+      "settled": 42,
+      "pending": 3,
+      "unresolved": 0,
+      "cash": 0,
+      "hits": 12,
+      "hit_rate": 0.285714,
+      "random_single_pick_top3_rate": 0.147959,
+      "return_n": 42,
+      "mean_return_pct": 7.836079,
+      "median_return_pct": 5.257831,
+      "mean_benchmark_return_pct": 9.573827,
+      "mean_excess_pp": -1.737748,
+      "median_excess_pp": -1.231587,
+      "mean_top3_coverage": 0.309524,
+      "sparse": false,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 39,
+            "settled": 36,
+            "hits": 11,
+            "hit_rate": 0.305556,
+            "sparse": false
+          },
+          {
+            "label": "down",
+            "n": 6,
+            "settled": 6,
+            "hits": 1,
+            "hit_rate": 0.166667,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 21,
+            "settled": 18,
+            "hits": 7,
+            "hit_rate": 0.388889,
+            "sparse": false
+          },
+          {
+            "label": "up|low",
+            "n": 18,
+            "settled": 18,
+            "hits": 4,
+            "hit_rate": 0.222222,
+            "sparse": false
+          },
+          {
+            "label": "down|high",
+            "n": 3,
+            "settled": 3,
+            "hits": 1,
+            "hit_rate": 0.333333,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 3,
+            "settled": 3,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 42,
+        "excess_n": 42,
+        "benchmark_rows_n": 42,
+        "unpaired_benchmark_rows": 0,
+        "mean_return_pct": 7.836079,
+        "median_return_pct": 5.257831,
+        "mean_benchmark_return_pct": 9.573827,
+        "median_benchmark_return_pct": 9.797128,
+        "mean_excess_pp": -1.737748,
+        "median_excess_pp": -1.231587
+      }
+    },
+    {
+      "scope": "tpex",
+      "strategy": "leader",
+      "horizon": 60,
+      "slice": "all",
+      "view": "handoffs_only",
+      "n": 26,
+      "settled": 24,
+      "pending": 2,
+      "unresolved": 0,
+      "cash": 0,
+      "hits": 7,
+      "hit_rate": 0.291667,
+      "random_single_pick_top3_rate": 0.149802,
+      "return_n": 24,
+      "mean_return_pct": 10.725951,
+      "median_return_pct": 6.80906,
+      "mean_benchmark_return_pct": 8.355342,
+      "mean_excess_pp": 2.370609,
+      "median_excess_pp": 0.161362,
+      "mean_top3_coverage": 0.347222,
+      "sparse": false,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 22,
+            "settled": 20,
+            "hits": 6,
+            "hit_rate": 0.3,
+            "sparse": false
+          },
+          {
+            "label": "down",
+            "n": 4,
+            "settled": 4,
+            "hits": 1,
+            "hit_rate": 0.25,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 9,
+            "settled": 7,
+            "hits": 2,
+            "hit_rate": 0.285714,
+            "sparse": true
+          },
+          {
+            "label": "up|low",
+            "n": 13,
+            "settled": 13,
+            "hits": 4,
+            "hit_rate": 0.307692,
+            "sparse": false
+          },
+          {
+            "label": "down|high",
+            "n": 2,
+            "settled": 2,
+            "hits": 1,
+            "hit_rate": 0.5,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 2,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 24,
+        "excess_n": 24,
+        "benchmark_rows_n": 24,
+        "unpaired_benchmark_rows": 0,
+        "mean_return_pct": 10.725951,
+        "median_return_pct": 6.80906,
+        "mean_benchmark_return_pct": 8.355342,
+        "median_benchmark_return_pct": 9.358332,
+        "mean_excess_pp": 2.370609,
+        "median_excess_pp": 0.161363
+      }
+    },
+    {
+      "scope": "tpex",
+      "strategy": "leader",
+      "horizon": 60,
+      "slice": "all",
+      "view": "nonoverlap_anchors",
+      "n": 15,
+      "settled": 14,
+      "pending": 1,
+      "unresolved": 0,
+      "cash": 0,
+      "hits": 2,
+      "hit_rate": 0.142857,
+      "random_single_pick_top3_rate": 0.147959,
+      "return_n": 14,
+      "mean_return_pct": 5.291811,
+      "median_return_pct": 4.213629,
+      "mean_benchmark_return_pct": 10.437441,
+      "mean_excess_pp": -5.14563,
+      "median_excess_pp": -2.137911,
+      "mean_top3_coverage": 0.309524,
+      "sparse": false,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 13,
+            "settled": 12,
+            "hits": 2,
+            "hit_rate": 0.166667,
+            "sparse": false
+          },
+          {
+            "label": "down",
+            "n": 2,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 6,
+            "settled": 5,
+            "hits": 1,
+            "hit_rate": 0.2,
+            "sparse": true
+          },
+          {
+            "label": "up|low",
+            "n": 7,
+            "settled": 7,
+            "hits": 1,
+            "hit_rate": 0.142857,
+            "sparse": true
+          },
+          {
+            "label": "down|high",
+            "n": 1,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 1,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 14,
+        "excess_n": 14,
+        "benchmark_rows_n": 14,
+        "unpaired_benchmark_rows": 0,
+        "mean_return_pct": 5.291811,
+        "median_return_pct": 4.213629,
+        "mean_benchmark_return_pct": 10.437441,
+        "median_benchmark_return_pct": 12.257728,
+        "mean_excess_pp": -5.14563,
+        "median_excess_pp": -2.13791
+      }
+    },
+    {
+      "scope": "tpex",
+      "strategy": "leader",
+      "horizon": 60,
+      "slice": "validation_2025_on",
+      "view": "all_updates",
+      "n": 20,
+      "settled": 17,
+      "pending": 3,
+      "unresolved": 0,
+      "cash": 0,
+      "hits": 6,
+      "hit_rate": 0.352941,
+      "random_single_pick_top3_rate": 0.142857,
+      "return_n": 17,
+      "mean_return_pct": 11.276975,
+      "median_return_pct": 5.433647,
+      "mean_benchmark_return_pct": 15.702831,
+      "mean_excess_pp": -4.425855,
+      "median_excess_pp": -6.783218,
+      "mean_top3_coverage": 0.372549,
+      "sparse": false,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 16,
+            "settled": 13,
+            "hits": 6,
+            "hit_rate": 0.461538,
+            "sparse": false
+          },
+          {
+            "label": "down",
+            "n": 4,
+            "settled": 4,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 10,
+            "settled": 7,
+            "hits": 3,
+            "hit_rate": 0.428571,
+            "sparse": true
+          },
+          {
+            "label": "up|low",
+            "n": 6,
+            "settled": 6,
+            "hits": 3,
+            "hit_rate": 0.5,
+            "sparse": true
+          },
+          {
+            "label": "down|high",
+            "n": 2,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 2,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 17,
+        "excess_n": 17,
+        "benchmark_rows_n": 17,
+        "unpaired_benchmark_rows": 0,
+        "mean_return_pct": 11.276975,
+        "median_return_pct": 5.433647,
+        "mean_benchmark_return_pct": 15.702831,
+        "median_benchmark_return_pct": 15.02383,
+        "mean_excess_pp": -4.425855,
+        "median_excess_pp": -6.783218
+      }
+    },
+    {
+      "scope": "tpex",
+      "strategy": "leader",
+      "horizon": 60,
+      "slice": "validation_2025_on",
+      "view": "handoffs_only",
+      "n": 12,
+      "settled": 10,
+      "pending": 2,
+      "unresolved": 0,
+      "cash": 0,
+      "hits": 4,
+      "hit_rate": 0.4,
+      "random_single_pick_top3_rate": 0.142857,
+      "return_n": 10,
+      "mean_return_pct": 16.04423,
+      "median_return_pct": 10.05371,
+      "mean_benchmark_return_pct": 12.431169,
+      "mean_excess_pp": 3.61306,
+      "median_excess_pp": -3.557925,
+      "mean_top3_coverage": 0.433333,
+      "sparse": false,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 10,
+            "settled": 8,
+            "hits": 4,
+            "hit_rate": 0.5,
+            "sparse": true
+          },
+          {
+            "label": "down",
+            "n": 2,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 5,
+            "settled": 3,
+            "hits": 1,
+            "hit_rate": 0.333333,
+            "sparse": true
+          },
+          {
+            "label": "up|low",
+            "n": 5,
+            "settled": 5,
+            "hits": 3,
+            "hit_rate": 0.6,
+            "sparse": true
+          },
+          {
+            "label": "down|high",
+            "n": 1,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 1,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 10,
+        "excess_n": 10,
+        "benchmark_rows_n": 10,
+        "unpaired_benchmark_rows": 0,
+        "mean_return_pct": 16.04423,
+        "median_return_pct": 10.05371,
+        "mean_benchmark_return_pct": 12.431169,
+        "median_benchmark_return_pct": 15.994673,
+        "mean_excess_pp": 3.61306,
+        "median_excess_pp": -3.557925
+      }
+    },
+    {
+      "scope": "tpex",
+      "strategy": "leader",
+      "horizon": 60,
+      "slice": "validation_2025_on",
+      "view": "nonoverlap_anchors",
+      "n": 6,
+      "settled": 5,
+      "pending": 1,
+      "unresolved": 0,
+      "cash": 0,
+      "hits": 1,
+      "hit_rate": 0.2,
+      "random_single_pick_top3_rate": 0.142857,
+      "return_n": 5,
+      "mean_return_pct": 9.655908,
+      "median_return_pct": 5.433647,
+      "mean_benchmark_return_pct": 20.984833,
+      "mean_excess_pp": -11.328925,
+      "median_excess_pp": -7.442565,
+      "mean_top3_coverage": 0.4,
+      "sparse": true,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 5,
+            "settled": 4,
+            "hits": 1,
+            "hit_rate": 0.25,
+            "sparse": true
+          },
+          {
+            "label": "down",
+            "n": 1,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 2,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "up|low",
+            "n": 3,
+            "settled": 3,
+            "hits": 1,
+            "hit_rate": 0.333333,
+            "sparse": true
+          },
+          {
+            "label": "down|high",
+            "n": 1,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 5,
+        "excess_n": 5,
+        "benchmark_rows_n": 5,
+        "unpaired_benchmark_rows": 0,
+        "mean_return_pct": 9.655908,
+        "median_return_pct": 5.433647,
+        "mean_benchmark_return_pct": 20.984833,
+        "median_benchmark_return_pct": 16.367144,
+        "mean_excess_pp": -11.328925,
+        "median_excess_pp": -7.442565
+      }
+    },
+    {
+      "scope": "tpex",
+      "strategy": "sticky",
+      "horizon": 20,
+      "slice": "all",
+      "view": "all_updates",
+      "n": 45,
+      "settled": 42,
+      "pending": 1,
+      "unresolved": 0,
+      "cash": 2,
+      "hits": 8,
+      "hit_rate": 0.190476,
+      "random_single_pick_top3_rate": 0.147959,
+      "return_n": 42,
+      "mean_return_pct": 3.200114,
+      "median_return_pct": 1.985232,
+      "mean_benchmark_return_pct": 3.168848,
+      "mean_excess_pp": 0.223461,
+      "median_excess_pp": -0.775276,
+      "mean_top3_coverage": 0.234848,
+      "sparse": false,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 39,
+            "settled": 38,
+            "hits": 8,
+            "hit_rate": 0.210526,
+            "sparse": false
+          },
+          {
+            "label": "down",
+            "n": 6,
+            "settled": 4,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 21,
+            "settled": 20,
+            "hits": 5,
+            "hit_rate": 0.25,
+            "sparse": false
+          },
+          {
+            "label": "up|low",
+            "n": 18,
+            "settled": 18,
+            "hits": 3,
+            "hit_rate": 0.166667,
+            "sparse": false
+          },
+          {
+            "label": "down|high",
+            "n": 3,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 3,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 42,
+        "excess_n": 42,
+        "benchmark_rows_n": 44,
+        "unpaired_benchmark_rows": 2,
+        "mean_return_pct": 3.200114,
+        "median_return_pct": 1.985232,
+        "mean_benchmark_return_pct": 2.976653,
+        "median_benchmark_return_pct": 2.327249,
+        "mean_excess_pp": 0.223461,
+        "median_excess_pp": -0.775276
+      }
+    },
+    {
+      "scope": "tpex",
+      "strategy": "sticky",
+      "horizon": 20,
+      "slice": "all",
+      "view": "handoffs_only",
+      "n": 16,
+      "settled": 16,
+      "pending": 0,
+      "unresolved": 0,
+      "cash": 0,
+      "hits": 2,
+      "hit_rate": 0.125,
+      "random_single_pick_top3_rate": 0.14881,
+      "return_n": 16,
+      "mean_return_pct": 1.12615,
+      "median_return_pct": 3.243295,
+      "mean_benchmark_return_pct": 2.316015,
+      "mean_excess_pp": -1.189866,
+      "median_excess_pp": -0.475784,
+      "mean_top3_coverage": 0.208333,
+      "sparse": false,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 13,
+            "settled": 13,
+            "hits": 2,
+            "hit_rate": 0.153846,
+            "sparse": false
+          },
+          {
+            "label": "down",
+            "n": 3,
+            "settled": 3,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 7,
+            "settled": 7,
+            "hits": 1,
+            "hit_rate": 0.142857,
+            "sparse": true
+          },
+          {
+            "label": "up|low",
+            "n": 6,
+            "settled": 6,
+            "hits": 1,
+            "hit_rate": 0.166667,
+            "sparse": true
+          },
+          {
+            "label": "down|high",
+            "n": 1,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 2,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 16,
+        "excess_n": 16,
+        "benchmark_rows_n": 16,
+        "unpaired_benchmark_rows": 0,
+        "mean_return_pct": 1.12615,
+        "median_return_pct": 3.243295,
+        "mean_benchmark_return_pct": 2.316015,
+        "median_benchmark_return_pct": 3.044792,
+        "mean_excess_pp": -1.189866,
+        "median_excess_pp": -0.475784
+      }
+    },
+    {
+      "scope": "tpex",
+      "strategy": "sticky",
+      "horizon": 20,
+      "slice": "all",
+      "view": "nonoverlap_anchors",
+      "n": 45,
+      "settled": 42,
+      "pending": 1,
+      "unresolved": 0,
+      "cash": 2,
+      "hits": 8,
+      "hit_rate": 0.190476,
+      "random_single_pick_top3_rate": 0.147959,
+      "return_n": 42,
+      "mean_return_pct": 3.200114,
+      "median_return_pct": 1.985232,
+      "mean_benchmark_return_pct": 3.168848,
+      "mean_excess_pp": 0.223461,
+      "median_excess_pp": -0.775276,
+      "mean_top3_coverage": 0.234848,
+      "sparse": false,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 39,
+            "settled": 38,
+            "hits": 8,
+            "hit_rate": 0.210526,
+            "sparse": false
+          },
+          {
+            "label": "down",
+            "n": 6,
+            "settled": 4,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 21,
+            "settled": 20,
+            "hits": 5,
+            "hit_rate": 0.25,
+            "sparse": false
+          },
+          {
+            "label": "up|low",
+            "n": 18,
+            "settled": 18,
+            "hits": 3,
+            "hit_rate": 0.166667,
+            "sparse": false
+          },
+          {
+            "label": "down|high",
+            "n": 3,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 3,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 42,
+        "excess_n": 42,
+        "benchmark_rows_n": 44,
+        "unpaired_benchmark_rows": 2,
+        "mean_return_pct": 3.200114,
+        "median_return_pct": 1.985232,
+        "mean_benchmark_return_pct": 2.976653,
+        "median_benchmark_return_pct": 2.327249,
+        "mean_excess_pp": 0.223461,
+        "median_excess_pp": -0.775276
+      }
+    },
+    {
+      "scope": "tpex",
+      "strategy": "sticky",
+      "horizon": 20,
+      "slice": "validation_2025_on",
+      "view": "all_updates",
+      "n": 20,
+      "settled": 17,
+      "pending": 1,
+      "unresolved": 0,
+      "cash": 2,
+      "hits": 3,
+      "hit_rate": 0.176471,
+      "random_single_pick_top3_rate": 0.142857,
+      "return_n": 17,
+      "mean_return_pct": 3.718465,
+      "median_return_pct": 2.317037,
+      "mean_benchmark_return_pct": 4.242356,
+      "mean_excess_pp": -0.175353,
+      "median_excess_pp": -4.627817,
+      "mean_top3_coverage": 0.22807,
+      "sparse": false,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 16,
+            "settled": 15,
+            "hits": 3,
+            "hit_rate": 0.2,
+            "sparse": false
+          },
+          {
+            "label": "down",
+            "n": 4,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 10,
+            "settled": 9,
+            "hits": 1,
+            "hit_rate": 0.111111,
+            "sparse": true
+          },
+          {
+            "label": "up|low",
+            "n": 6,
+            "settled": 6,
+            "hits": 2,
+            "hit_rate": 0.333333,
+            "sparse": true
+          },
+          {
+            "label": "down|high",
+            "n": 2,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 2,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 17,
+        "excess_n": 17,
+        "benchmark_rows_n": 19,
+        "unpaired_benchmark_rows": 2,
+        "mean_return_pct": 3.718465,
+        "median_return_pct": 2.317037,
+        "mean_benchmark_return_pct": 3.893818,
+        "median_benchmark_return_pct": 4.236656,
+        "mean_excess_pp": -0.175353,
+        "median_excess_pp": -4.627817
+      }
+    },
+    {
+      "scope": "tpex",
+      "strategy": "sticky",
+      "horizon": 20,
+      "slice": "validation_2025_on",
+      "view": "handoffs_only",
+      "n": 6,
+      "settled": 6,
+      "pending": 0,
+      "unresolved": 0,
+      "cash": 0,
+      "hits": 0,
+      "hit_rate": 0,
+      "random_single_pick_top3_rate": 0.142857,
+      "return_n": 6,
+      "mean_return_pct": -3.860929,
+      "median_return_pct": 0.104741,
+      "mean_benchmark_return_pct": 0.395195,
+      "mean_excess_pp": -4.256124,
+      "median_excess_pp": -4.962251,
+      "mean_top3_coverage": 0.111111,
+      "sparse": true,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 4,
+            "settled": 4,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "down",
+            "n": 2,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 3,
+            "settled": 3,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "up|low",
+            "n": 1,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "down|high",
+            "n": 1,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 1,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 6,
+        "excess_n": 6,
+        "benchmark_rows_n": 6,
+        "unpaired_benchmark_rows": 0,
+        "mean_return_pct": -3.860929,
+        "median_return_pct": 0.104741,
+        "mean_benchmark_return_pct": 0.395195,
+        "median_benchmark_return_pct": 4.33831,
+        "mean_excess_pp": -4.256124,
+        "median_excess_pp": -4.962251
+      }
+    },
+    {
+      "scope": "tpex",
+      "strategy": "sticky",
+      "horizon": 20,
+      "slice": "validation_2025_on",
+      "view": "nonoverlap_anchors",
+      "n": 20,
+      "settled": 17,
+      "pending": 1,
+      "unresolved": 0,
+      "cash": 2,
+      "hits": 3,
+      "hit_rate": 0.176471,
+      "random_single_pick_top3_rate": 0.142857,
+      "return_n": 17,
+      "mean_return_pct": 3.718465,
+      "median_return_pct": 2.317037,
+      "mean_benchmark_return_pct": 4.242356,
+      "mean_excess_pp": -0.175353,
+      "median_excess_pp": -4.627817,
+      "mean_top3_coverage": 0.22807,
+      "sparse": false,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 16,
+            "settled": 15,
+            "hits": 3,
+            "hit_rate": 0.2,
+            "sparse": false
+          },
+          {
+            "label": "down",
+            "n": 4,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 10,
+            "settled": 9,
+            "hits": 1,
+            "hit_rate": 0.111111,
+            "sparse": true
+          },
+          {
+            "label": "up|low",
+            "n": 6,
+            "settled": 6,
+            "hits": 2,
+            "hit_rate": 0.333333,
+            "sparse": true
+          },
+          {
+            "label": "down|high",
+            "n": 2,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 2,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 17,
+        "excess_n": 17,
+        "benchmark_rows_n": 19,
+        "unpaired_benchmark_rows": 2,
+        "mean_return_pct": 3.718465,
+        "median_return_pct": 2.317037,
+        "mean_benchmark_return_pct": 3.893818,
+        "median_benchmark_return_pct": 4.236656,
+        "mean_excess_pp": -0.175353,
+        "median_excess_pp": -4.627817
+      }
+    },
+    {
+      "scope": "tpex",
+      "strategy": "sticky",
+      "horizon": 60,
+      "slice": "all",
+      "view": "all_updates",
+      "n": 45,
+      "settled": 40,
+      "pending": 3,
+      "unresolved": 0,
+      "cash": 2,
+      "hits": 9,
+      "hit_rate": 0.225,
+      "random_single_pick_top3_rate": 0.148214,
+      "return_n": 40,
+      "mean_return_pct": 7.79786,
+      "median_return_pct": 3.496993,
+      "mean_benchmark_return_pct": 9.573827,
+      "mean_excess_pp": -1.438965,
+      "median_excess_pp": -1.318386,
+      "mean_top3_coverage": 0.309524,
+      "sparse": false,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 39,
+            "settled": 36,
+            "hits": 9,
+            "hit_rate": 0.25,
+            "sparse": false
+          },
+          {
+            "label": "down",
+            "n": 6,
+            "settled": 4,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 21,
+            "settled": 18,
+            "hits": 6,
+            "hit_rate": 0.333333,
+            "sparse": false
+          },
+          {
+            "label": "up|low",
+            "n": 18,
+            "settled": 18,
+            "hits": 3,
+            "hit_rate": 0.166667,
+            "sparse": false
+          },
+          {
+            "label": "down|high",
+            "n": 3,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 3,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 40,
+        "excess_n": 40,
+        "benchmark_rows_n": 42,
+        "unpaired_benchmark_rows": 2,
+        "mean_return_pct": 7.79786,
+        "median_return_pct": 3.496993,
+        "mean_benchmark_return_pct": 9.236825,
+        "median_benchmark_return_pct": 9.358332,
+        "mean_excess_pp": -1.438965,
+        "median_excess_pp": -1.318387
+      }
+    },
+    {
+      "scope": "tpex",
+      "strategy": "sticky",
+      "horizon": 60,
+      "slice": "all",
+      "view": "handoffs_only",
+      "n": 16,
+      "settled": 15,
+      "pending": 1,
+      "unresolved": 0,
+      "cash": 0,
+      "hits": 5,
+      "hit_rate": 0.333333,
+      "random_single_pick_top3_rate": 0.149206,
+      "return_n": 15,
+      "mean_return_pct": 6.876477,
+      "median_return_pct": 7.096646,
+      "mean_benchmark_return_pct": 6.541046,
+      "mean_excess_pp": 0.335432,
+      "median_excess_pp": 3.02461,
+      "mean_top3_coverage": 0.333333,
+      "sparse": false,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 13,
+            "settled": 12,
+            "hits": 5,
+            "hit_rate": 0.416667,
+            "sparse": false
+          },
+          {
+            "label": "down",
+            "n": 3,
+            "settled": 3,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 7,
+            "settled": 6,
+            "hits": 4,
+            "hit_rate": 0.666667,
+            "sparse": true
+          },
+          {
+            "label": "up|low",
+            "n": 6,
+            "settled": 6,
+            "hits": 1,
+            "hit_rate": 0.166667,
+            "sparse": true
+          },
+          {
+            "label": "down|high",
+            "n": 1,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 2,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 15,
+        "excess_n": 15,
+        "benchmark_rows_n": 15,
+        "unpaired_benchmark_rows": 0,
+        "mean_return_pct": 6.876477,
+        "median_return_pct": 7.096646,
+        "mean_benchmark_return_pct": 6.541046,
+        "median_benchmark_return_pct": 9.233627,
+        "mean_excess_pp": 0.335432,
+        "median_excess_pp": 3.02461
+      }
+    },
+    {
+      "scope": "tpex",
+      "strategy": "sticky",
+      "horizon": 60,
+      "slice": "all",
+      "view": "nonoverlap_anchors",
+      "n": 15,
+      "settled": 13,
+      "pending": 1,
+      "unresolved": 0,
+      "cash": 1,
+      "hits": 4,
+      "hit_rate": 0.307692,
+      "random_single_pick_top3_rate": 0.148352,
+      "return_n": 13,
+      "mean_return_pct": 12.196759,
+      "median_return_pct": 6.347158,
+      "mean_benchmark_return_pct": 10.437441,
+      "mean_excess_pp": 2.47267,
+      "median_excess_pp": 0.843782,
+      "mean_top3_coverage": 0.309524,
+      "sparse": false,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 13,
+            "settled": 12,
+            "hits": 4,
+            "hit_rate": 0.333333,
+            "sparse": false
+          },
+          {
+            "label": "down",
+            "n": 2,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 6,
+            "settled": 5,
+            "hits": 2,
+            "hit_rate": 0.4,
+            "sparse": true
+          },
+          {
+            "label": "up|low",
+            "n": 7,
+            "settled": 7,
+            "hits": 2,
+            "hit_rate": 0.285714,
+            "sparse": true
+          },
+          {
+            "label": "down|high",
+            "n": 1,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 1,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 13,
+        "excess_n": 13,
+        "benchmark_rows_n": 14,
+        "unpaired_benchmark_rows": 1,
+        "mean_return_pct": 12.196759,
+        "median_return_pct": 6.347158,
+        "mean_benchmark_return_pct": 9.724088,
+        "median_benchmark_return_pct": 11.74742,
+        "mean_excess_pp": 2.47267,
+        "median_excess_pp": 0.843783
+      }
+    },
+    {
+      "scope": "tpex",
+      "strategy": "sticky",
+      "horizon": 60,
+      "slice": "validation_2025_on",
+      "view": "all_updates",
+      "n": 20,
+      "settled": 15,
+      "pending": 3,
+      "unresolved": 0,
+      "cash": 2,
+      "hits": 6,
+      "hit_rate": 0.4,
+      "random_single_pick_top3_rate": 0.142857,
+      "return_n": 15,
+      "mean_return_pct": 16.831925,
+      "median_return_pct": 4.078941,
+      "mean_benchmark_return_pct": 15.702831,
+      "mean_excess_pp": 1.210566,
+      "median_excess_pp": -6.167421,
+      "mean_top3_coverage": 0.372549,
+      "sparse": false,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 16,
+            "settled": 13,
+            "hits": 6,
+            "hit_rate": 0.461538,
+            "sparse": false
+          },
+          {
+            "label": "down",
+            "n": 4,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 10,
+            "settled": 7,
+            "hits": 3,
+            "hit_rate": 0.428571,
+            "sparse": true
+          },
+          {
+            "label": "up|low",
+            "n": 6,
+            "settled": 6,
+            "hits": 3,
+            "hit_rate": 0.5,
+            "sparse": true
+          },
+          {
+            "label": "down|high",
+            "n": 2,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 2,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 15,
+        "excess_n": 15,
+        "benchmark_rows_n": 17,
+        "unpaired_benchmark_rows": 2,
+        "mean_return_pct": 16.831925,
+        "median_return_pct": 4.078941,
+        "mean_benchmark_return_pct": 15.621359,
+        "median_benchmark_return_pct": 15.02383,
+        "mean_excess_pp": 1.210566,
+        "median_excess_pp": -6.167421
+      }
+    },
+    {
+      "scope": "tpex",
+      "strategy": "sticky",
+      "horizon": 60,
+      "slice": "validation_2025_on",
+      "view": "handoffs_only",
+      "n": 6,
+      "settled": 5,
+      "pending": 1,
+      "unresolved": 0,
+      "cash": 0,
+      "hits": 2,
+      "hit_rate": 0.4,
+      "random_single_pick_top3_rate": 0.142857,
+      "return_n": 5,
+      "mean_return_pct": 6.706462,
+      "median_return_pct": -1.716403,
+      "mean_benchmark_return_pct": 8.293654,
+      "mean_excess_pp": -1.587191,
+      "median_excess_pp": -6.167421,
+      "mean_top3_coverage": 0.333333,
+      "sparse": true,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 4,
+            "settled": 3,
+            "hits": 2,
+            "hit_rate": 0.666667,
+            "sparse": true
+          },
+          {
+            "label": "down",
+            "n": 2,
+            "settled": 2,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 3,
+            "settled": 2,
+            "hits": 1,
+            "hit_rate": 0.5,
+            "sparse": true
+          },
+          {
+            "label": "up|low",
+            "n": 1,
+            "settled": 1,
+            "hits": 1,
+            "hit_rate": 1,
+            "sparse": true
+          },
+          {
+            "label": "down|high",
+            "n": 1,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 1,
+            "settled": 1,
+            "hits": 0,
+            "hit_rate": 0,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 5,
+        "excess_n": 5,
+        "benchmark_rows_n": 5,
+        "unpaired_benchmark_rows": 0,
+        "mean_return_pct": 6.706462,
+        "median_return_pct": -1.716403,
+        "mean_benchmark_return_pct": 8.293654,
+        "median_benchmark_return_pct": 14.036533,
+        "mean_excess_pp": -1.587192,
+        "median_excess_pp": -6.167421
+      }
+    },
+    {
+      "scope": "tpex",
+      "strategy": "sticky",
+      "horizon": 60,
+      "slice": "validation_2025_on",
+      "view": "nonoverlap_anchors",
+      "n": 6,
+      "settled": 4,
+      "pending": 1,
+      "unresolved": 0,
+      "cash": 1,
+      "hits": 3,
+      "hit_rate": 0.75,
+      "random_single_pick_top3_rate": 0.142857,
+      "return_n": 4,
+      "mean_return_pct": 32.631824,
+      "median_return_pct": 35.484859,
+      "mean_benchmark_return_pct": 20.984833,
+      "mean_excess_pp": 11.32854,
+      "median_excess_pp": 14.311798,
+      "mean_top3_coverage": 0.4,
+      "sparse": true,
+      "regime": {
+        "trend": [
+          {
+            "label": "up",
+            "n": 5,
+            "settled": 4,
+            "hits": 3,
+            "hit_rate": 0.75,
+            "sparse": true
+          },
+          {
+            "label": "down",
+            "n": 1,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ],
+        "trend_vol": [
+          {
+            "label": "up|high",
+            "n": 2,
+            "settled": 1,
+            "hits": 1,
+            "hit_rate": 1,
+            "sparse": true
+          },
+          {
+            "label": "up|low",
+            "n": 3,
+            "settled": 3,
+            "hits": 2,
+            "hit_rate": 0.666667,
+            "sparse": true
+          },
+          {
+            "label": "down|high",
+            "n": 1,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          },
+          {
+            "label": "down|low",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          },
+          {
+            "label": "unknown",
+            "n": 0,
+            "settled": 0,
+            "hits": 0,
+            "hit_rate": null,
+            "sparse": true
+          }
+        ]
+      },
+      "paired": {
+        "return_n": 4,
+        "excess_n": 4,
+        "benchmark_rows_n": 5,
+        "unpaired_benchmark_rows": 1,
+        "mean_return_pct": 32.631824,
+        "median_return_pct": 35.484859,
+        "mean_benchmark_return_pct": 21.303284,
+        "median_benchmark_return_pct": 15.994673,
+        "mean_excess_pp": 11.328539,
+        "median_excess_pp": 14.311798
+      }
+    }
+  ],
+  "latest": {
+    "checkpoint": 44,
+    "decision_date": "2026-08-27",
+    "decision_date_label": "2026-08-27(Thu)",
+    "regime": {
+      "trend": "up",
+      "vol": "high"
+    },
+    "scopes": [
+      {
+        "scope": "tpex",
+        "pool_n": 21,
+        "pool_ids": [
+          "tpex:04",
+          "tpex:05",
+          "tpex:09",
+          "tpex:12",
+          "tpex:13",
+          "tpex:14",
+          "tpex:17",
+          "tpex:18",
+          "tpex:19",
+          "tpex:21",
+          "tpex:22",
+          "tpex:23",
+          "tpex:24",
+          "tpex:25",
+          "tpex:26",
+          "tpex:27",
+          "tpex:28",
+          "tpex:29",
+          "tpex:30",
+          "tpex:31",
+          "tpex:33"
+        ],
+        "signal_top3": [
+          "tpex:17",
+          "tpex:33",
+          "tpex:12"
+        ],
+        "signal_top3_detail": [
+          {
+            "id": "tpex:17",
+            "signal_return_pct": 22.718143,
+            "name": "其他"
+          },
+          {
+            "id": "tpex:33",
+            "signal_return_pct": 16.025947,
+            "name": "居家生活"
+          },
+          {
+            "id": "tpex:12",
+            "signal_return_pct": 5.934407,
+            "name": "建材營造"
+          }
+        ],
+        "strategies": [
+          {
+            "strategy": "leader",
+            "selected_id": "tpex:17",
+            "selected_name": "其他",
+            "action": "switch",
+            "cash_reason": null,
+            "horizons": [
+              {
+                "horizon": 20,
+                "status": "pending",
+                "entry_date": "2026-08-28",
+                "entry_date_label": "2026-08-28(Fri)",
+                "end_date": null,
+                "end_date_label": null,
+                "rank": null,
+                "hit": null,
+                "return_pct": null,
+                "benchmark_return_pct": null,
+                "excess_pp": null
+              },
+              {
+                "horizon": 60,
+                "status": "pending",
+                "entry_date": "2026-08-28",
+                "entry_date_label": "2026-08-28(Fri)",
+                "end_date": null,
+                "end_date_label": null,
+                "rank": null,
+                "hit": null,
+                "return_pct": null,
+                "benchmark_return_pct": null,
+                "excess_pp": null
+              }
+            ]
+          },
+          {
+            "strategy": "sticky",
+            "selected_id": "tpex:33",
+            "selected_name": "居家生活",
+            "action": "continue",
+            "cash_reason": null,
+            "horizons": [
+              {
+                "horizon": 20,
+                "status": "pending",
+                "entry_date": "2026-08-28",
+                "entry_date_label": "2026-08-28(Fri)",
+                "end_date": null,
+                "end_date_label": null,
+                "rank": null,
+                "hit": null,
+                "return_pct": null,
+                "benchmark_return_pct": null,
+                "excess_pp": null
+              },
+              {
+                "horizon": 60,
+                "status": "pending",
+                "entry_date": "2026-08-28",
+                "entry_date_label": "2026-08-28(Fri)",
+                "end_date": null,
+                "end_date_label": null,
+                "rank": null,
+                "hit": null,
+                "return_pct": null,
+                "benchmark_return_pct": null,
+                "excess_pp": null
+              }
+            ]
+          }
+        ],
+        "signal_top3_names": [
+          "其他",
+          "居家生活",
+          "建材營造"
+        ]
+      }
+    ]
+  },
+  "meta": {
+    "schema_version": 1,
+    "conclusion_status": "GO-DESCRIPTIVE-ONLY",
+    "six_chain_target_gate": "NOT_VALIDATED",
+    "signal_sessions": 60,
+    "checkpoint_stride_sessions": 20,
+    "horizons": [
+      20,
+      60
+    ],
+    "top_k": 3,
+    "trend_sessions": 120,
+    "volatility_sessions": 20,
+    "volatility_reference_sessions": 252,
+    "sparse_settled_below": 10,
+    "validation_slice_from": "2025-01-01",
+    "evaluation_start": "2023-01-03",
+    "calendar_sessions": 1179,
+    "calendar_start": "2021-11-01",
+    "calendar_start_label": "2021-11-01(Mon)",
+    "calendar_end": "2026-09-08",
+    "calendar_end_label": "2026-09-08(Tue)",
+    "series_n": 21,
+    "checkpoints": 45,
+    "rows": 180,
+    "first_checkpoint": "2023-01-03(Tue)",
+    "diagnostics": {
+      "evaluation_start_found": true,
+      "warmup_short_checkpoints": 0,
+      "series_absent": false
+    },
+    "rules": {
+      "pool_eligibility": "complete 61 levels (60 returns) ending at t; missing future values never shrink the pool",
+      "signal": "60-session total return ending at t, descending, ties broken by ascending id (strict ordinal)",
+      "entry": "close of t+1; the t -> t+1 return is never part of any measured outcome",
+      "exit": "close of t+1+H; signal window [t-60, t] and outcome window [t+1, t+1+H] share no return interval",
+      "unresolved": "if any pool member lacks a level at t+1 or t+1+H the whole ranking for that horizon is unknown; rank/hit/future_top3 null, pool_n unchanged",
+      "path_metrics": "null when the selected path has a gap; endpoint metrics are still reported",
+      "horizons_independent": "a missing 60-session endpoint never invalidates the 20-session row",
+      "nonoverlap_anchor": "checkpoint ordinal % ceil(horizon / 20) === 0; for H=60 this is checkpoints 0, 3, 6...; for H=20 every checkpoint is already non-overlapping",
+      "trend_regime": "benchmark close at t >= mean of the 120 closes ending at t (inclusive of t)",
+      "volatility_regime": "sample std of the 20 daily log returns ending at t vs the median of the 252 preceding 20-session vols (t excluded)",
+      "cash": "cash rows carry no position: return_pct and excess_pp are null, benchmark_return_pct is still reported for context",
+      "statistics": "overlapping outcome windows; no IID confidence interval or p-value is produced anywhere",
+      "out_of_scope": "this module never validates the population itself: parent/child index overlap, constituent overlap and point-in-time classification are the collector spec responsibility"
+    },
+    "evaluated_rows_before_scope_filter": 540,
+    "published_scopes": [
+      "tpex"
+    ],
+    "withheld_scopes": [
+      "twse",
+      "pooled"
+    ],
+    "source_coverage_status": {
+      "available_scopes": [
+        "tpex"
+      ],
+      "markets_available": [
+        "tpex"
+      ],
+      "markets_declared": [
+        "twse",
+        "tpex"
+      ],
+      "source_gaps_n": 1090,
+      "status": "PARTIAL_SOURCE_COVERAGE"
+    }
+  },
+  "rows_n": 180
+}

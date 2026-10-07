@@ -1,0 +1,11 @@
+{
+  "schema_version": "podcast-source-freeze/v1",
+  "episode": "ep56",
+  "air_date": "2026-09-18",
+  "brief_research_sha256": "956419ecd34f44913497cde052fd486993803f3856fa836ab3691b33f9d60ace",
+  "created_at": "2026-09-19T13:11:00+08:00",
+  "created_by": "codex-repair-after-delivery",
+  "window": "post-delivery",
+  "attempt": 2,
+  "note": "EP56 已交付後封存目前研究 brief；後到 producer 不得自動重抓或覆寫本集原料。"
+}

@@ -1,0 +1,20 @@
+{
+  "episode": "ep57",
+  "source_audio": "../ep57-firstory.mp3",
+  "source_audio_sha256": "5249e56635f4c04804dd52498be4b3f9ccb768b26f4ff525eb1b5c38797d7be9",
+  "engine": "faster-whisper",
+  "engine_version": "1.2.1",
+  "model": "Systran/faster-whisper-large-v3",
+  "model_source": "existing local Hugging Face cache; offline mode; no model download",
+  "device": "cpu",
+  "compute_type": "int8",
+  "beam_size": 5,
+  "vad_filter": true,
+  "prompt_file": "../../../tools/kuishu-prompt.txt",
+  "duration_seconds": 1480.791,
+  "raw_srt": "ep57-firstory.srt",
+  "raw_srt_sha256": "6778f22e74becff6ce42e197580e485389ebcecc3ee9226035c904dde74359b3",
+  "raw_txt_sha256": "c3625e866973590d4ae25e4a4a4b651d491a790d413ac1573b8f65c926653be6",
+  "transcript_status": "raw ASR; not human-listened or proofread",
+  "notes": "The model emitted audio feature divide/overflow/invalid runtime warnings while completing successfully (zh probability 1.00)."
+}

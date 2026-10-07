@@ -1,0 +1,253 @@
+{
+  "episode": "EP54",
+  "reviews": [
+    {
+      "scope": "上週大小事開獎",
+      "reviewed_at": "2026-09-11T13:56:39Z",
+      "reviewers": [
+        "Codex",
+        "Claude Sonnet"
+      ],
+      "audited": [
+        "audience-and-tone.md",
+        "voice-profile-奎叔.md",
+        "card-format-system.md",
+        "ep52/上週大小事開獎/editorial.json",
+        "ep54/audience-brief.json",
+        "ep54/event-review-verdicts.json",
+        "ep54/event-forward-register.json",
+        "ep54/上週大小事開獎/calendar-feed.json",
+        "ep54/上週大小事開獎/editorial.json",
+        "ep54/reviews/codex-event-cards-2026-09-11.md",
+        "ep54/reviews/claude-event-review-final-2026-09-11.md"
+      ],
+      "items": {
+        "CARD-COPY-04": {
+          "status": "pass",
+          "note": "退修並刪去沒有回頭改、營收兌現報價等旁白與倒置因果；数字改阿拉伯數字，CPI改收盤截點。"
+        },
+        "CARD-COPY-05": {
+          "status": "pass",
+          "note": "none。卡面只保留事件條件、來源與截至日期；未放模型、製作流程或互審旁白。"
+        },
+        "CARD-ILLO-02": {
+          "status": "n_a",
+          "note": "沿用既有HTML/CSS資訊卡，沒有生成式插畫，0輪生圖。"
+        },
+        "CARD-PROC-01": {
+          "status": "pass",
+          "note": "先讀EP52同scope既有calendar/editorial/HTML與card-format-system規範，使用既有四張renderer，不另造款式。"
+        },
+        "CARD-PROC-02": {
+          "status": "pass",
+          "note": "Codex整合與逐張1080/240目視；實際Claude Sonnet獨立審閱最終卡圖與文案，原文見audited末項，未沿用初稿簽名。"
+        },
+        "CARD-COVER-02": {
+          "status": "pass",
+          "note": "主標：台積電營收創高，禾伸堂沒達標\n具體錨點：5,148.06億元對4,798億元，33.22%對37%。\n觀眾問題：成長證據各有快慢，接著看什麼條件？\n淘汰平淡候選：初稿誰先把數字兌現成報價因果不清，改成毛利與股價能否跟上；刪除沒有回頭改的製作旁白。"
+        },
+        "CARD-AUD-01": {
+          "status": "pass",
+          "note": "newcomer：①兩家公司營收分歧；②台積電超觀察條件但供應商另驗；③禾伸堂增速不足維持觀察；④CPI保留收盤截點、9/14驗利率與股價反應。營運條件驗證未混成股價報酬勝率。"
+        }
+      },
+      "cards": [
+        {
+          "rel": "上週大小事開獎/EP54-上週大小事開獎.html",
+          "sha256": "5ec323ad7d7c538f218acfa338232cdc6b1f27b61db690e711e8b2209ec5ec1b"
+        }
+      ],
+      "audience": {
+        "brief_sha256": "f315c4ae1cd8f52f9b643826293a49d90c6cb4a14358f4a6835ab733cccb7dda",
+        "audience_version": "1.6",
+        "primary_entry_state": "newcomer",
+        "scope": "上週大小事開獎",
+        "audience_binding": "override",
+        "named_subject": "台積電八月營收、禾伸堂營收增速與美國物價事件後續",
+        "current_conflict": "營收成長須對照原先條件與股價反應；台積電超過原觀察條件，禾伸堂增速仍低於原要求。",
+        "stock_or_financial_payoff": "回收每一件舊事件並區分營運結果、價格反應與尚未發生的驗證，不把營收達標寫成交易獲利。",
+        "next_public_checkpoint": "2026-09-14(Mon)觀察物價公布後台股與利率反應，後續追設備材料訂單及被動元件毛利。",
+        "canonical_refs": [
+          {
+            "rel": "audience-and-tone.md",
+            "sha256": "2e2a28e12ca3dee09b64f23bf56501c48bd56d29741965427dee51da0935f35b"
+          },
+          {
+            "rel": "voice-profile-奎叔.md",
+            "sha256": "166121b138724dd23463e41cfebd6cf3b5ed469bdcc8df3890f34286707d91b6"
+          },
+          {
+            "rel": "card-format-system.md",
+            "sha256": "f1a91c537018c4aa8242c6b3295465fa2b7c4d6096e643ecb7a57e653c623a3c"
+          }
+        ]
+      }
+    },
+    {
+      "scope": "下週族群風向",
+      "reviewed_at": "2026-09-11 21:15:29",
+      "reviewers": [
+        "Codex",
+        "Claude Sonnet"
+      ],
+      "audited": [
+        "audience-and-tone.md",
+        "voice-profile-奎叔.md",
+        "card-format-system.md",
+        "ep52/下週族群風向/shot.mjs",
+        "ep50/下週族群風向/shot.mjs",
+        "ep54/audience-brief.json",
+        "ep54/biaotai-scan.json",
+        "ep54/research-mainline-shadow-issuance.json",
+        "ep54/verdicts.computed.json",
+        "ep54/scoring-population.json",
+        "ep54/reviews/codex-four-quadrant-cards-2026-09-11.md",
+        "ep54/reviews/claude-four-quadrant-cards-2026-09-11.md"
+      ],
+      "items": {
+        "CARD-COPY-04": {
+          "status": "pass",
+          "note": "逐張讀完：沒有不是…而是、內部審稿旁白或空泛對仗。封面先交五檔/一檔研究提名，舊榜原避開與觀望判斷可辨；資料日期與下週窗口分開，沒有宣稱五筆買進均獲利。"
+        },
+        "CARD-COPY-05": {
+          "status": "pass",
+          "note": "none。卡面沒有製作分工、補件或模型自評；已發生資料、報酬窗及免責屬讀者判斷所需說明。"
+        },
+        "CARD-ILLO-02": {
+          "status": "n_a",
+          "note": "既有HTML/CSS資訊卡，生成式插畫0輪；沿用既有品牌款式與數據表格。"
+        },
+        "CARD-PROC-01": {
+          "status": "pass",
+          "note": "先讀ep52/下週族群風向/shot.mjs與build-authority.mjs、ep50同系列STOCK範例及card-format-system.md，沿用固定core4與三淺一深，不改原五筆計分尺。"
+        },
+        "CARD-PROC-02": {
+          "status": "pass",
+          "note": "Codex整合出圖並逐張看1080/240，實際Claude Sonnet兩輪唯讀目視；末輪原文見ep54/reviews/claude-four-quadrant-cards-2026-09-11.md。Codex修正本週/下週時窗、家數占比及Q1位置標籤後重畫，雙方看的是末版，非代簽。"
+        },
+        "CARD-COVER-02": {
+          "status": "pass",
+          "note": "主標：下週誰先表態？\n具體錨點：兩市僅22%個股上漲；下週五檔中研究埋伏一檔，其餘四檔為風險觀察。\n觀眾問題：市場回檔後，哪些公司值得研究，哪些法人訊號需要避開？\n淘汰平淡候選：EP52模板預覽只以『前次五檔逐一開獎』當封面內容；正式版把完整對帳放第二張，封面先交下一週主角與用途，固定主標保留。"
+        },
+        "CARD-AUD-01": {
+          "status": "pass",
+          "note": "entry=newcomer。①兩市22%個股上漲後，下週五檔、一檔埋伏先交主角；②前集五筆風險提醒完整對帳，五中不是五筆做多獲利；③五檔當週法人加總與已發生報酬同表，列各自數據日期；④一檔研究提名/第二格空/雙賣兩檔/分歧兩檔，奇鋐毛利與9/16論壇展望形成可驗理由。下一個公開追蹤窗2026-09-14(Mon)至2026-09-18(Fri)，EP56逐檔回收。 本輪僅增加另外兩系列scope；已比對本scope四個語意欄位原樣保留，更新整份brief雜湊。"
+        }
+      },
+      "cards": [
+        {
+          "rel": "下週族群風向/EP54-下週族群風向.html",
+          "sha256": "d08e33be9f9200fd6bfc4dc052e1c9056dc191ed7311ee304dc01f4b9f479ccd"
+        }
+      ],
+      "audience": {
+        "brief_sha256": "f315c4ae1cd8f52f9b643826293a49d90c6cb4a14358f4a6835ab733cccb7dda",
+        "audience_version": "1.6",
+        "primary_entry_state": "newcomer",
+        "scope": "下週族群風向",
+        "audience_binding": "override",
+        "named_subject": "EP54 下週四象限正式入選股與 EP52 五檔預測回顧",
+        "current_conflict": "同樣遇到市場回檔，具名研究機會、法人追買與雙賣風險需要分開判讀。",
+        "stock_or_financial_payoff": "先呈現前次五檔的完整結果，再把本週法人方向與正式四象限位置放在一起比較。",
+        "next_public_checkpoint": "觀察 2026-09-14(Mon) 至 2026-09-18(Fri) 的新一週表現，依各筆原先公開判斷分別開獎。",
+        "canonical_refs": [
+          {
+            "rel": "audience-and-tone.md",
+            "sha256": "2e2a28e12ca3dee09b64f23bf56501c48bd56d29741965427dee51da0935f35b"
+          },
+          {
+            "rel": "voice-profile-奎叔.md",
+            "sha256": "166121b138724dd23463e41cfebd6cf3b5ed469bdcc8df3890f34286707d91b6"
+          },
+          {
+            "rel": "card-format-system.md",
+            "sha256": "f1a91c537018c4aa8242c6b3295465fa2b7c4d6096e643ecb7a57e653c623a3c"
+          }
+        ]
+      }
+    },
+    {
+      "scope": "每週台股大小事",
+      "reviewed_at": "2026-09-11T13:56:39Z",
+      "reviewers": [
+        "Codex",
+        "Claude Sonnet"
+      ],
+      "audited": [
+        "audience-and-tone.md",
+        "voice-profile-奎叔.md",
+        "card-format-system.md",
+        "ep52/每週台股大小事/editorial.json",
+        "ep54/audience-brief.json",
+        "ep54/event-review-verdicts.json",
+        "ep54/event-forward-register.json",
+        "ep54/每週台股大小事/calendar-feed.json",
+        "ep54/每週台股大小事/editorial.json",
+        "ep54/reviews/codex-event-cards-2026-09-11.md",
+        "ep54/reviews/claude-weekly-watch-2026-09-11.md"
+      ],
+      "items": {
+        "CARD-COPY-04": {
+          "status": "pass",
+          "note": "逐張實看：營收、訂單、利率分開解釋；台積電論壇重述既有資訊，沒有新財測推論。"
+        },
+        "CARD-COPY-05": {
+          "status": "pass",
+          "note": "none。卡面只保留事件條件、來源與截至日期；未放模型、製作流程或互審旁白。"
+        },
+        "CARD-ILLO-02": {
+          "status": "n_a",
+          "note": "沿用既有HTML/CSS資訊卡，沒有生成式插畫，0輪生圖。"
+        },
+        "CARD-PROC-01": {
+          "status": "pass",
+          "note": "先讀EP52同scope既有calendar/editorial/HTML與card-format-system規範，使用既有四張renderer，不另造款式。"
+        },
+        "CARD-PROC-02": {
+          "status": "pass",
+          "note": "Codex整合與逐張1080/240目視；實際Claude Sonnet獨立審閱最終卡圖與文案，原文見audited末項，未沿用初稿簽名。"
+        },
+        "CARD-COVER-02": {
+          "status": "n_a",
+          "note": "固定主標每週台股大小事，依CARD-WEEKLY-H1-01驗收；本scope不另造動態h1。"
+        },
+        "CARD-AUD-01": {
+          "status": "pass",
+          "note": "newcomer：①台積電禾伸堂回看切入；②台積電論壇與供應商訂單；③奇鋐產品組合、毛利改判；④Fed利率與股價反應。下一公開檢查點9/14、9/16、9/17，週五回收。"
+        }
+      },
+      "cards": [
+        {
+          "rel": "每週台股大小事/EP54-每週台股大小事.html",
+          "sha256": "4de49cb4dfc4caea4f455f04cce8a286d3f1b3589f78a24a476aea3ac4d5a30f"
+        }
+      ],
+      "audience": {
+        "brief_sha256": "f315c4ae1cd8f52f9b643826293a49d90c6cb4a14358f4a6835ab733cccb7dda",
+        "audience_version": "1.6",
+        "primary_entry_state": "newcomer",
+        "scope": "每週台股大小事",
+        "audience_binding": "override",
+        "named_subject": "台積電瑞銀論壇、奇鋐永豐金論壇與聯準會九月利率決策",
+        "current_conflict": "台積電收入已有成長支持，供應商是否受惠仍要個別驗證；利率上升可能壓低市場給成長股的評價。",
+        "stock_or_financial_payoff": "讓讀者按本週日期分別核對供應商訂單、奇鋐產品組合與毛利展望，以及決議後的殖利率和股價反應。",
+        "next_public_checkpoint": "2026-09-14(Mon)台積電論壇、2026-09-16(Wed)奇鋐論壇、2026-09-17(Thu)台灣時間02:00利率決議；週五回看結果。",
+        "canonical_refs": [
+          {
+            "rel": "audience-and-tone.md",
+            "sha256": "2e2a28e12ca3dee09b64f23bf56501c48bd56d29741965427dee51da0935f35b"
+          },
+          {
+            "rel": "voice-profile-奎叔.md",
+            "sha256": "166121b138724dd23463e41cfebd6cf3b5ed469bdcc8df3890f34286707d91b6"
+          },
+          {
+            "rel": "card-format-system.md",
+            "sha256": "f1a91c537018c4aa8242c6b3295465fa2b7c4d6096e643ecb7a57e653c623a3c"
+          }
+        ]
+      }
+    }
+  ],
+  "_purpose": "§Z 矩陣「只能靠人」那幾條的收據。綁卡面 source 的 SHA-256，綁定檔一改就失效。"
+}

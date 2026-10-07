@@ -1,0 +1,3769 @@
+{
+  "version": "candidate-financials/1",
+  "episode": "ep59",
+  "as_of_date": "2026-09-30",
+  "retrieved_at": "2026-09-30T18:08:31+08:00",
+  "retro_collected": false,
+  "request_fingerprint": "f4e7a502c8d6ffc56459763efb59ef4290916a3ba6914a0075fb37b643d05b58",
+  "requested_stock_ids": [
+    "2317",
+    "2356",
+    "2376",
+    "2382",
+    "2383",
+    "3037",
+    "3081",
+    "3189",
+    "3231",
+    "3363",
+    "3711",
+    "6213",
+    "6274",
+    "6442",
+    "6669",
+    "8046",
+    "8086"
+  ],
+  "unit_policy": {
+    "monthly_revenue": "TWD_thousand",
+    "quarterly_income": "TWD_thousand",
+    "note": "公開 TWSE／TPEx 與 MOPS 都以新台幣仟元申報；不與 FinMind 的元（amountNTD）混用。"
+  },
+  "period_basis_policy": {
+    "monthly_revenue": "monthly",
+    "quarterly_income_cumulative": "cumulative_ytd",
+    "quarterly_income_mops": "single_quarter_and_cumulative_ytd",
+    "statement_scope": "MOPS表題明標 consolidated／individual；缺失或衝突為null。個別與合併口徑不得直接跨公司排名；單檔同文件的同期比較仍保留原值，跨來源累計分歧須先釐清。",
+    "note": "開放 API 的季損益是年初至季末累計；單季只從 MOPS 的單季欄取，禁止用累計冒充單季。"
+  },
+  "timing_policy": {
+    "note": "retro_collected 只比較 retrieved_at 的西曆日期與 as_of_date，是否同一天不代表也不證明抓取當下的實際時刻早於或晚於任何盤中／盤後截點；同日不等於「事前已知」。公告可用時間未知時本檔不猜，manifest 只記官方出表日／抓取時刻。"
+  },
+  "selection_context": {
+    "coverage": "本集機械課綱的同層席位與本週估值範圍、持倉揭露與追蹤池的聯集；這是研究原料，教學順序與持倉身分都不當作買進訊號，也不改寫正式選股池。",
+    "membership": {
+      "2317": [
+        "valuation_scope"
+      ],
+      "2356": [
+        "ledger_holding",
+        "tracking_universe"
+      ],
+      "2376": [
+        "ledger_holding",
+        "tracking_universe"
+      ],
+      "2382": [
+        "valuation_scope"
+      ],
+      "2383": [
+        "valuation_scope"
+      ],
+      "3037": [
+        "valuation_scope",
+        "tracking_universe"
+      ],
+      "3081": [
+        "valuation_scope"
+      ],
+      "3189": [
+        "valuation_scope",
+        "tracking_universe"
+      ],
+      "3231": [
+        "ledger_holding",
+        "tracking_universe"
+      ],
+      "3363": [
+        "valuation_scope"
+      ],
+      "3711": [
+        "tracking_universe"
+      ],
+      "6213": [
+        "valuation_scope"
+      ],
+      "6274": [
+        "valuation_scope"
+      ],
+      "6442": [
+        "valuation_scope"
+      ],
+      "6669": [
+        "valuation_scope",
+        "tracking_universe"
+      ],
+      "8046": [
+        "valuation_scope",
+        "ledger_holding",
+        "tracking_universe"
+      ],
+      "8086": [
+        "ledger_holding",
+        "tracking_universe"
+      ]
+    },
+    "source_refs": [
+      {
+        "path": "episode-registry.json",
+        "sha256": "bc9003861d45e904897a14dfdae2c8f4ccc3563f1e08329b7a211df6155affaa",
+        "bytes": 6488
+      },
+      {
+        "path": "ep59/editorial-intake.late-start.json",
+        "sha256": "95b4ebb53fd56aa3e863fae5a5ee56e676b7233812a2836025474c06fbcda25c",
+        "bytes": 58343
+      },
+      {
+        "path": "data/industry-map-series-state.json",
+        "sha256": "0c7e5d7fc4b66454bfc00c1e7d7036b1bceb0ad6de2c155d75678fadae219c85",
+        "bytes": 9099
+      },
+      {
+        "path": "data/industry-map-curriculum.json",
+        "sha256": "aac8792ea3105bfa3c4f318919279588c2f65103947be29ea0253cc749cbfce4",
+        "bytes": 17708
+      },
+      {
+        "path": "產業地圖/data/valuation.json",
+        "sha256": "d60bfae54b6bfc7c2abdc15a63a371bdf75c674c45bad43efa5eb5b7b05263ab",
+        "bytes": 54950
+      },
+      {
+        "path": "holdings-disclosure-ledger.json",
+        "sha256": "dcfccdcb84482cb3358ef7087b1159d2180f9ea4341f86b3ba257e0cbe61022d",
+        "bytes": 7911
+      }
+    ]
+  },
+  "candidates": [
+    {
+      "stock_id": "2317",
+      "company_name": "鴻海",
+      "market": "TWSE",
+      "monthly_revenue": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap05_L",
+        "period_roc": "11508",
+        "period_iso": "2026-08",
+        "period_basis": "monthly",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-17",
+        "company_name": "鴻海",
+        "revenue": 921766023,
+        "revenue_prior_month": 946512543,
+        "revenue_prior_year_same_month": 606512275,
+        "revenue_yoy_pct_reported": 51.978131522564816,
+        "revenue_yoy_pct_computed": 51.978132,
+        "cumulative_revenue": 6511139274,
+        "cumulative_revenue_prior_year": 4659897316,
+        "cumulative_yoy_pct_reported": 39.72709766894786,
+        "note": "主要受惠於伺服器產品出貨持續成長，帶動營收較去年同期增加。"
+      },
+      "quarterly_income_cumulative": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap06_L_ci",
+        "roc_year": "115",
+        "calendar_year": "2026",
+        "season": "2",
+        "period_basis": "cumulative_ytd",
+        "period_label": "民國115年第2季累計",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-30",
+        "company_name": "鴻海",
+        "revenue": 4645427824,
+        "cost": 4359913943,
+        "gross_profit": 285513881,
+        "operating_income": 170451721,
+        "net_income": 127012192,
+        "eps": 7.84,
+        "gross_margin_pct": 6.146127,
+        "operating_margin_pct": 3.669236
+      },
+      "quarterly_income_mops": {
+        "roc_year": "115",
+        "season": "2",
+        "unit_declared": "新台幣仟元",
+        "unit": "TWD_thousand",
+        "statement_scope": "consolidated",
+        "columns": [
+          {
+            "label": "115年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "114"
+          },
+          {
+            "label": "115年01月01日至115年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年01月01日至114年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "114"
+          }
+        ],
+        "matched_labels": {
+          "revenue": "營業收入合計",
+          "gross_profit": "營業毛利（毛損）淨額",
+          "operating_income": "營業利益（損失）",
+          "net_income": "本期淨利（淨損）"
+        },
+        "single_quarter": {
+          "current": {
+            "period_basis": "single_quarter",
+            "period_label": "115年第2季",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 2525894433,
+            "gross_profit": 154533321,
+            "operating_income": 94803032,
+            "net_income": 70055915,
+            "gross_margin_pct": 6.117964,
+            "operating_margin_pct": 3.753246,
+            "gross_margin_pct_reported": 6.12,
+            "operating_margin_pct_reported": 3.75
+          },
+          "prior_year": {
+            "period_basis": "single_quarter",
+            "period_label": "114年第2季",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 1793468046,
+            "gross_profit": 113528996,
+            "operating_income": 56596217,
+            "net_income": 49536711,
+            "gross_margin_pct": 6.330138,
+            "operating_margin_pct": 3.155686,
+            "gross_margin_pct_reported": 6.33,
+            "operating_margin_pct_reported": 3.16
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "single_quarter",
+            "revenue_yoy_pct": 40.838552,
+            "gross_margin_pp_diff": -0.212174,
+            "operating_margin_pp_diff": 0.59756
+          }
+        },
+        "cumulative_ytd": {
+          "current": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "115年01月01日至115年06月30日",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 4645427824,
+            "gross_profit": 285513881,
+            "operating_income": 170451721,
+            "net_income": 127012192,
+            "gross_margin_pct": 6.146127,
+            "operating_margin_pct": 3.669236,
+            "gross_margin_pct_reported": 6.15,
+            "operating_margin_pct_reported": 3.67
+          },
+          "prior_year": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "114年01月01日至114年06月30日",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 3437783609,
+            "gross_profit": 214077423,
+            "operating_income": 103096179,
+            "net_income": 95370317,
+            "gross_margin_pct": 6.227193,
+            "operating_margin_pct": 2.998914,
+            "gross_margin_pct_reported": 6.23,
+            "operating_margin_pct_reported": 3
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "cumulative_ytd",
+            "revenue_yoy_pct": 35.12857,
+            "gross_margin_pp_diff": -0.081066,
+            "operating_margin_pp_diff": 0.670322
+          }
+        }
+      },
+      "unit_cross_check": {
+        "status": "INAPPLICABLE",
+        "reason": "MONTHS_AFTER_QUARTER_END=2"
+      },
+      "gaps": [],
+      "complete": true
+    },
+    {
+      "stock_id": "2356",
+      "company_name": "英業達",
+      "market": "TWSE",
+      "monthly_revenue": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap05_L",
+        "period_roc": "11508",
+        "period_iso": "2026-08",
+        "period_basis": "monthly",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-17",
+        "company_name": "英業達",
+        "revenue": 83267681,
+        "revenue_prior_month": 90190327,
+        "revenue_prior_year_same_month": 61304263,
+        "revenue_yoy_pct_reported": 35.82690162998942,
+        "revenue_yoy_pct_computed": 35.826902,
+        "cumulative_revenue": 643625608,
+        "cumulative_revenue_prior_year": 459336530,
+        "cumulative_yoy_pct_reported": 40.120710190413114,
+        "note": "-"
+      },
+      "quarterly_income_cumulative": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap06_L_ci",
+        "roc_year": "115",
+        "calendar_year": "2026",
+        "season": "2",
+        "period_basis": "cumulative_ytd",
+        "period_label": "民國115年第2季累計",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-30",
+        "company_name": "英業達",
+        "revenue": 470167600,
+        "cost": 448574830,
+        "gross_profit": 21592770,
+        "operating_income": 8356310,
+        "net_income": 6334194,
+        "eps": 1.76,
+        "gross_margin_pct": 4.592569,
+        "operating_margin_pct": 1.777305
+      },
+      "quarterly_income_mops": {
+        "roc_year": "115",
+        "season": "2",
+        "unit_declared": "新台幣仟元",
+        "unit": "TWD_thousand",
+        "statement_scope": "consolidated",
+        "columns": [
+          {
+            "label": "115年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "114"
+          },
+          {
+            "label": "115年01月01日至115年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年01月01日至114年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "114"
+          }
+        ],
+        "matched_labels": {
+          "revenue": "營業收入合計",
+          "gross_profit": "營業毛利（毛損）淨額",
+          "operating_income": "營業利益（損失）",
+          "net_income": "本期淨利（淨損）"
+        },
+        "single_quarter": {
+          "current": {
+            "period_basis": "single_quarter",
+            "period_label": "115年第2季",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 269857095,
+            "gross_profit": 11416218,
+            "operating_income": 4741330,
+            "net_income": 3900328,
+            "gross_margin_pct": 4.230468,
+            "operating_margin_pct": 1.756978,
+            "gross_margin_pct_reported": 4.23,
+            "operating_margin_pct_reported": 1.76
+          },
+          "prior_year": {
+            "period_basis": "single_quarter",
+            "period_label": "114年第2季",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 186577389,
+            "gross_profit": 9502764,
+            "operating_income": 3635181,
+            "net_income": 2194406,
+            "gross_margin_pct": 5.093202,
+            "operating_margin_pct": 1.94835,
+            "gross_margin_pct_reported": 5.09,
+            "operating_margin_pct_reported": 1.95
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "single_quarter",
+            "revenue_yoy_pct": 44.635476,
+            "gross_margin_pp_diff": -0.862734,
+            "operating_margin_pp_diff": -0.191372
+          }
+        },
+        "cumulative_ytd": {
+          "current": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "115年01月01日至115年06月30日",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 470167600,
+            "gross_profit": 21592770,
+            "operating_income": 8356310,
+            "net_income": 6334194,
+            "gross_margin_pct": 4.592569,
+            "operating_margin_pct": 1.777305,
+            "gross_margin_pct_reported": 4.59,
+            "operating_margin_pct_reported": 1.78
+          },
+          "prior_year": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "114年01月01日至114年06月30日",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 343611725,
+            "gross_profit": 18915389,
+            "operating_income": 7108017,
+            "net_income": 3898479,
+            "gross_margin_pct": 5.504873,
+            "operating_margin_pct": 2.068619,
+            "gross_margin_pct_reported": 5.5,
+            "operating_margin_pct_reported": 2.07
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "cumulative_ytd",
+            "revenue_yoy_pct": 36.83107,
+            "gross_margin_pp_diff": -0.912304,
+            "operating_margin_pp_diff": -0.291314
+          }
+        }
+      },
+      "unit_cross_check": {
+        "status": "INAPPLICABLE",
+        "reason": "MONTHS_AFTER_QUARTER_END=2"
+      },
+      "gaps": [],
+      "complete": true
+    },
+    {
+      "stock_id": "2376",
+      "company_name": "技嘉",
+      "market": "TWSE",
+      "monthly_revenue": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap05_L",
+        "period_roc": "11508",
+        "period_iso": "2026-08",
+        "period_basis": "monthly",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-17",
+        "company_name": "技嘉",
+        "revenue": 47400848,
+        "revenue_prior_month": 44213037,
+        "revenue_prior_year_same_month": 23888296,
+        "revenue_yoy_pct_reported": 98.42707910183296,
+        "revenue_yoy_pct_computed": 98.427079,
+        "cumulative_revenue": 340883090,
+        "cumulative_revenue_prior_year": 219593106,
+        "cumulative_yoy_pct_reported": 55.23396713556208,
+        "note": "AI訂單需求暢旺"
+      },
+      "quarterly_income_cumulative": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap06_L_ci",
+        "roc_year": "115",
+        "calendar_year": "2026",
+        "season": "2",
+        "period_basis": "cumulative_ytd",
+        "period_label": "民國115年第2季累計",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-30",
+        "company_name": "技嘉",
+        "revenue": 249271763,
+        "cost": 222784004,
+        "gross_profit": 26487759,
+        "operating_income": 15533953,
+        "net_income": 13108902,
+        "eps": 17.73,
+        "gross_margin_pct": 10.626057,
+        "operating_margin_pct": 6.231734
+      },
+      "quarterly_income_mops": {
+        "roc_year": "115",
+        "season": "2",
+        "unit_declared": "新台幣仟元",
+        "unit": "TWD_thousand",
+        "statement_scope": "consolidated",
+        "columns": [
+          {
+            "label": "115年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "114"
+          },
+          {
+            "label": "115年01月01日至115年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年01月01日至114年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "114"
+          }
+        ],
+        "matched_labels": {
+          "revenue": "營業收入合計",
+          "gross_profit": "營業毛利（毛損）淨額",
+          "operating_income": "營業利益（損失）",
+          "net_income": "本期淨利（淨損）"
+        },
+        "single_quarter": {
+          "current": {
+            "period_basis": "single_quarter",
+            "period_label": "115年第2季",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 144214433,
+            "gross_profit": 13873129,
+            "operating_income": 8120243,
+            "net_income": 7464588,
+            "gross_margin_pct": 9.619792,
+            "operating_margin_pct": 5.630673,
+            "gross_margin_pct_reported": 9.62,
+            "operating_margin_pct_reported": 5.63
+          },
+          "prior_year": {
+            "period_basis": "single_quarter",
+            "period_label": "114年第2季",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 102258116,
+            "gross_profit": 9632946,
+            "operating_income": 5293212,
+            "net_income": 3367486,
+            "gross_margin_pct": 9.420226,
+            "operating_margin_pct": 5.176325,
+            "gross_margin_pct_reported": 9.42,
+            "operating_margin_pct_reported": 5.18
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "single_quarter",
+            "revenue_yoy_pct": 41.029816,
+            "gross_margin_pp_diff": 0.199566,
+            "operating_margin_pp_diff": 0.454348
+          }
+        },
+        "cumulative_ytd": {
+          "current": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "115年01月01日至115年06月30日",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 249271763,
+            "gross_profit": 26487759,
+            "operating_income": 15533953,
+            "net_income": 13108902,
+            "gross_margin_pct": 10.626057,
+            "operating_margin_pct": 6.231734,
+            "gross_margin_pct_reported": 10.63,
+            "operating_margin_pct_reported": 6.23
+          },
+          "prior_year": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "114年01月01日至114年06月30日",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 168005546,
+            "gross_profit": 18113257,
+            "operating_income": 9532742,
+            "net_income": 6759916,
+            "gross_margin_pct": 10.781345,
+            "operating_margin_pct": 5.674064,
+            "gross_margin_pct_reported": 10.78,
+            "operating_margin_pct_reported": 5.67
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "cumulative_ytd",
+            "revenue_yoy_pct": 48.371151,
+            "gross_margin_pp_diff": -0.155288,
+            "operating_margin_pp_diff": 0.55767
+          }
+        }
+      },
+      "unit_cross_check": {
+        "status": "INAPPLICABLE",
+        "reason": "MONTHS_AFTER_QUARTER_END=2"
+      },
+      "gaps": [],
+      "complete": true
+    },
+    {
+      "stock_id": "2382",
+      "company_name": "廣達",
+      "market": "TWSE",
+      "monthly_revenue": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap05_L",
+        "period_roc": "11508",
+        "period_iso": "2026-08",
+        "period_basis": "monthly",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-17",
+        "company_name": "廣達",
+        "revenue": 423970932,
+        "revenue_prior_month": 366274080,
+        "revenue_prior_year_same_month": 152807846,
+        "revenue_yoy_pct_reported": 177.453640698528,
+        "revenue_yoy_pct_computed": 177.453641,
+        "cumulative_revenue": 2636058779,
+        "cumulative_revenue_prior_year": 1300943510,
+        "cumulative_yoy_pct_reported": 102.62669045483766,
+        "note": "產品組合變更"
+      },
+      "quarterly_income_cumulative": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap06_L_ci",
+        "roc_year": "115",
+        "calendar_year": "2026",
+        "season": "2",
+        "period_basis": "cumulative_ytd",
+        "period_label": "民國115年第2季累計",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-30",
+        "company_name": "廣達",
+        "revenue": 1845813767,
+        "cost": 1755037883,
+        "gross_profit": 90775884,
+        "operating_income": 57268079,
+        "net_income": 50093575,
+        "eps": 12.93,
+        "gross_margin_pct": 4.917933,
+        "operating_margin_pct": 3.102592
+      },
+      "quarterly_income_mops": {
+        "roc_year": "115",
+        "season": "2",
+        "unit_declared": "新台幣仟元",
+        "unit": "TWD_thousand",
+        "statement_scope": "consolidated",
+        "columns": [
+          {
+            "label": "115年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "114"
+          },
+          {
+            "label": "115年01月01日至115年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年01月01日至114年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "114"
+          }
+        ],
+        "matched_labels": {
+          "revenue": "營業收入合計",
+          "gross_profit": "營業毛利（毛損）淨額",
+          "operating_income": "營業利益（損失）",
+          "net_income": "本期淨利（淨損）"
+        },
+        "single_quarter": {
+          "current": {
+            "period_basis": "single_quarter",
+            "period_label": "115年第2季",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 1036592712,
+            "gross_profit": 52078853,
+            "operating_income": 34244067,
+            "net_income": 28787462,
+            "gross_margin_pct": 5.024042,
+            "operating_margin_pct": 3.303522,
+            "gross_margin_pct_reported": 5.02,
+            "operating_margin_pct_reported": 3.3
+          },
+          "prior_year": {
+            "period_basis": "single_quarter",
+            "period_label": "114年第2季",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 504121652,
+            "gross_profit": 35533230,
+            "operating_income": 20402821,
+            "net_income": 17075413,
+            "gross_margin_pct": 7.048543,
+            "operating_margin_pct": 4.047202,
+            "gross_margin_pct_reported": 7.05,
+            "operating_margin_pct_reported": 4.05
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "single_quarter",
+            "revenue_yoy_pct": 105.623525,
+            "gross_margin_pp_diff": -2.024501,
+            "operating_margin_pp_diff": -0.74368
+          }
+        },
+        "cumulative_ytd": {
+          "current": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "115年01月01日至115年06月30日",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 1845813767,
+            "gross_profit": 90775884,
+            "operating_income": 57268079,
+            "net_income": 50093575,
+            "gross_margin_pct": 4.917933,
+            "operating_margin_pct": 3.102592,
+            "gross_margin_pct_reported": 4.92,
+            "operating_margin_pct_reported": 3.1
+          },
+          "prior_year": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "114年01月01日至114年06月30日",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 989793642,
+            "gross_profit": 74015885,
+            "operating_income": 45003270,
+            "net_income": 36772555,
+            "gross_margin_pct": 7.477911,
+            "operating_margin_pct": 4.546733,
+            "gross_margin_pct_reported": 7.48,
+            "operating_margin_pct_reported": 4.55
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "cumulative_ytd",
+            "revenue_yoy_pct": 86.484706,
+            "gross_margin_pp_diff": -2.559978,
+            "operating_margin_pp_diff": -1.444141
+          }
+        }
+      },
+      "unit_cross_check": {
+        "status": "INAPPLICABLE",
+        "reason": "MONTHS_AFTER_QUARTER_END=2"
+      },
+      "gaps": [],
+      "complete": true
+    },
+    {
+      "stock_id": "2383",
+      "company_name": "台光電",
+      "market": "TWSE",
+      "monthly_revenue": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap05_L",
+        "period_roc": "11508",
+        "period_iso": "2026-08",
+        "period_basis": "monthly",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-17",
+        "company_name": "台光電",
+        "revenue": 20145589,
+        "revenue_prior_month": 19206698,
+        "revenue_prior_year_same_month": 8764793,
+        "revenue_yoy_pct_reported": 129.84671742960728,
+        "revenue_yoy_pct_computed": 129.846717,
+        "cumulative_revenue": 119694731,
+        "cumulative_revenue_prior_year": 61325050,
+        "cumulative_yoy_pct_reported": 95.18081273476336,
+        "note": "受惠於AI伺服器成長力道"
+      },
+      "quarterly_income_cumulative": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap06_L_ci",
+        "roc_year": "115",
+        "calendar_year": "2026",
+        "season": "2",
+        "period_basis": "cumulative_ytd",
+        "period_label": "民國115年第2季累計",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-30",
+        "company_name": "台光電",
+        "revenue": 80342455,
+        "cost": 54610311,
+        "gross_profit": 25732144,
+        "operating_income": 19862153,
+        "net_income": 15210423,
+        "eps": 42.46,
+        "gross_margin_pct": 32.028078,
+        "operating_margin_pct": 24.721865
+      },
+      "quarterly_income_mops": {
+        "roc_year": "115",
+        "season": "2",
+        "unit_declared": "新台幣仟元",
+        "unit": "TWD_thousand",
+        "statement_scope": "consolidated",
+        "columns": [
+          {
+            "label": "115年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "114"
+          },
+          {
+            "label": "115年01月01日至115年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年01月01日至114年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "114"
+          }
+        ],
+        "matched_labels": {
+          "revenue": "營業收入合計",
+          "gross_profit": "營業毛利（毛損）淨額",
+          "operating_income": "營業利益（損失）",
+          "net_income": "本期淨利（淨損）"
+        },
+        "single_quarter": {
+          "current": {
+            "period_basis": "single_quarter",
+            "period_label": "115年第2季",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 47275194,
+            "gross_profit": 16002991,
+            "operating_income": 12733683,
+            "net_income": 9871646,
+            "gross_margin_pct": 33.850715,
+            "operating_margin_pct": 26.935232,
+            "gross_margin_pct_reported": 33.85,
+            "operating_margin_pct_reported": 26.94
+          },
+          "prior_year": {
+            "period_basis": "single_quarter",
+            "period_label": "114年第2季",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 22507694,
+            "gross_profit": 6829215,
+            "operating_income": 4643585,
+            "net_income": 3477606,
+            "gross_margin_pct": 30.341691,
+            "operating_margin_pct": 20.631101,
+            "gross_margin_pct_reported": 30.34,
+            "operating_margin_pct_reported": 20.63
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "single_quarter",
+            "revenue_yoy_pct": 110.040149,
+            "gross_margin_pp_diff": 3.509024,
+            "operating_margin_pp_diff": 6.304131
+          }
+        },
+        "cumulative_ytd": {
+          "current": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "115年01月01日至115年06月30日",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 80342455,
+            "gross_profit": 25732144,
+            "operating_income": 19862153,
+            "net_income": 15210423,
+            "gross_margin_pct": 32.028078,
+            "operating_margin_pct": 24.721865,
+            "gross_margin_pct_reported": 32.03,
+            "operating_margin_pct_reported": 24.72
+          },
+          "prior_year": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "114年01月01日至114年06月30日",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 44187758,
+            "gross_profit": 13419541,
+            "operating_income": 9183320,
+            "net_income": 6944760,
+            "gross_margin_pct": 30.369364,
+            "operating_margin_pct": 20.782498,
+            "gross_margin_pct_reported": 30.37,
+            "operating_margin_pct_reported": 20.78
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "cumulative_ytd",
+            "revenue_yoy_pct": 81.820619,
+            "gross_margin_pp_diff": 1.658714,
+            "operating_margin_pp_diff": 3.939367
+          }
+        }
+      },
+      "unit_cross_check": {
+        "status": "INAPPLICABLE",
+        "reason": "MONTHS_AFTER_QUARTER_END=2"
+      },
+      "gaps": [],
+      "complete": true
+    },
+    {
+      "stock_id": "3037",
+      "company_name": "欣興",
+      "market": "TWSE",
+      "monthly_revenue": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap05_L",
+        "period_roc": "11508",
+        "period_iso": "2026-08",
+        "period_basis": "monthly",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-17",
+        "company_name": "欣興",
+        "revenue": 17745519,
+        "revenue_prior_month": 16253637,
+        "revenue_prior_year_same_month": 11356606,
+        "revenue_yoy_pct_reported": 56.25723917867715,
+        "revenue_yoy_pct_computed": 56.257239,
+        "cumulative_revenue": 114335429,
+        "cumulative_revenue_prior_year": 85223657,
+        "cumulative_yoy_pct_reported": 34.15926167073539,
+        "note": "產能及客戶需求增加"
+      },
+      "quarterly_income_cumulative": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap06_L_ci",
+        "roc_year": "115",
+        "calendar_year": "2026",
+        "season": "2",
+        "period_basis": "cumulative_ytd",
+        "period_label": "民國115年第2季累計",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-30",
+        "company_name": "欣興",
+        "revenue": 80336273,
+        "cost": 62972093,
+        "gross_profit": 17364180,
+        "operating_income": 9407786,
+        "net_income": 18723125,
+        "eps": 11.7,
+        "gross_margin_pct": 21.614371,
+        "operating_margin_pct": 11.710508
+      },
+      "quarterly_income_mops": {
+        "roc_year": "115",
+        "season": "2",
+        "unit_declared": "新台幣仟元",
+        "unit": "TWD_thousand",
+        "statement_scope": "consolidated",
+        "columns": [
+          {
+            "label": "115年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "114"
+          },
+          {
+            "label": "115年01月01日至115年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年01月01日至114年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "114"
+          }
+        ],
+        "matched_labels": {
+          "revenue": "營業收入合計",
+          "gross_profit": "營業毛利（毛損）淨額",
+          "operating_income": "營業利益（損失）",
+          "net_income": "本期淨利（淨損）"
+        },
+        "single_quarter": {
+          "current": {
+            "period_basis": "single_quarter",
+            "period_label": "115年第2季",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 42889818,
+            "gross_profit": 10638138,
+            "operating_income": 6651152,
+            "net_income": 13342387,
+            "gross_margin_pct": 24.803411,
+            "operating_margin_pct": 15.507531,
+            "gross_margin_pct_reported": 24.8,
+            "operating_margin_pct_reported": 15.51
+          },
+          "prior_year": {
+            "period_basis": "single_quarter",
+            "period_label": "114年第2季",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 32466045,
+            "gross_profit": 4245516,
+            "operating_income": 1509357,
+            "net_income": 260125,
+            "gross_margin_pct": 13.076788,
+            "operating_margin_pct": 4.649033,
+            "gross_margin_pct_reported": 13.08,
+            "operating_margin_pct_reported": 4.65
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "single_quarter",
+            "revenue_yoy_pct": 32.106692,
+            "gross_margin_pp_diff": 11.726623,
+            "operating_margin_pp_diff": 10.858498
+          }
+        },
+        "cumulative_ytd": {
+          "current": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "115年01月01日至115年06月30日",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 80336273,
+            "gross_profit": 17364180,
+            "operating_income": 9407786,
+            "net_income": 18723125,
+            "gross_margin_pct": 21.614371,
+            "operating_margin_pct": 11.710508,
+            "gross_margin_pct_reported": 21.61,
+            "operating_margin_pct_reported": 11.71
+          },
+          "prior_year": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "114年01月01日至114年06月30日",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 62555577,
+            "gross_profit": 8271610,
+            "operating_income": 2776172,
+            "net_income": 1183686,
+            "gross_margin_pct": 13.222818,
+            "operating_margin_pct": 4.437929,
+            "gross_margin_pct_reported": 13.22,
+            "operating_margin_pct_reported": 4.44
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "cumulative_ytd",
+            "revenue_yoy_pct": 28.423838,
+            "gross_margin_pp_diff": 8.391553,
+            "operating_margin_pp_diff": 7.272579
+          }
+        }
+      },
+      "unit_cross_check": {
+        "status": "INAPPLICABLE",
+        "reason": "MONTHS_AFTER_QUARTER_END=2"
+      },
+      "gaps": [],
+      "complete": true
+    },
+    {
+      "stock_id": "3081",
+      "company_name": "聯亞",
+      "market": "TPEx",
+      "monthly_revenue": {
+        "market": "TPEx",
+        "dataset": "tpex_openapi_mopsfin_t187ap05_O",
+        "period_roc": "11508",
+        "period_iso": "2026-08",
+        "period_basis": "monthly",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-17",
+        "company_name": "聯亞",
+        "revenue": 520469,
+        "revenue_prior_month": 501210,
+        "revenue_prior_year_same_month": 185285,
+        "revenue_yoy_pct_reported": 180.9018539007475,
+        "revenue_yoy_pct_computed": 180.901854,
+        "cumulative_revenue": 3147247,
+        "cumulative_revenue_prior_year": 1374127,
+        "cumulative_yoy_pct_reported": 129.03610801621684,
+        "note": "數據中心產品出貨量較同期增加"
+      },
+      "quarterly_income_cumulative": {
+        "market": "TPEx",
+        "dataset": "tpex_openapi_mopsfin_t187ap06_O_ci",
+        "roc_year": "115",
+        "calendar_year": "2026",
+        "season": "2",
+        "period_basis": "cumulative_ytd",
+        "period_label": "民國115年第2季累計",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-30",
+        "company_name": "聯亞",
+        "revenue": 2125567,
+        "cost": 928723,
+        "gross_profit": 1196844,
+        "operating_income": 945800,
+        "net_income": 786002,
+        "eps": 7.75,
+        "gross_margin_pct": 56.307047,
+        "operating_margin_pct": 44.496363
+      },
+      "quarterly_income_mops": {
+        "roc_year": "115",
+        "season": "2",
+        "unit_declared": "新台幣仟元",
+        "unit": "TWD_thousand",
+        "statement_scope": "individual",
+        "columns": [
+          {
+            "label": "115年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "114"
+          },
+          {
+            "label": "115年01月01日至115年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年01月01日至114年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "114"
+          }
+        ],
+        "matched_labels": {
+          "revenue": "營業收入合計",
+          "gross_profit": "營業毛利（毛損）淨額",
+          "operating_income": "營業利益（損失）",
+          "net_income": "本期淨利（淨損）"
+        },
+        "single_quarter": {
+          "current": {
+            "period_basis": "single_quarter",
+            "period_label": "115年第2季",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 1221178,
+            "gross_profit": 701611,
+            "operating_income": 572570,
+            "net_income": 468487,
+            "gross_margin_pct": 57.453623,
+            "operating_margin_pct": 46.886695,
+            "gross_margin_pct_reported": 57.45,
+            "operating_margin_pct_reported": 46.89
+          },
+          "prior_year": {
+            "period_basis": "single_quarter",
+            "period_label": "114年第2季",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 553094,
+            "gross_profit": 239659,
+            "operating_income": 149033,
+            "net_income": 96786,
+            "gross_margin_pct": 43.330609,
+            "operating_margin_pct": 26.945329,
+            "gross_margin_pct_reported": 43.33,
+            "operating_margin_pct_reported": 26.95
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "single_quarter",
+            "revenue_yoy_pct": 120.790318,
+            "gross_margin_pp_diff": 14.123014,
+            "operating_margin_pp_diff": 19.941366
+          }
+        },
+        "cumulative_ytd": {
+          "current": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "115年01月01日至115年06月30日",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 2125567,
+            "gross_profit": 1196844,
+            "operating_income": 945800,
+            "net_income": 786002,
+            "gross_margin_pct": 56.307047,
+            "operating_margin_pct": 44.496363,
+            "gross_margin_pct_reported": 56.31,
+            "operating_margin_pct_reported": 44.5
+          },
+          "prior_year": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "114年01月01日至114年06月30日",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 1007596,
+            "gross_profit": 386672,
+            "operating_income": 193798,
+            "net_income": 139055,
+            "gross_margin_pct": 38.375698,
+            "operating_margin_pct": 19.233701,
+            "gross_margin_pct_reported": 38.38,
+            "operating_margin_pct_reported": 19.23
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "cumulative_ytd",
+            "revenue_yoy_pct": 110.954291,
+            "gross_margin_pp_diff": 17.931349,
+            "operating_margin_pp_diff": 25.262662
+          }
+        }
+      },
+      "unit_cross_check": {
+        "status": "INAPPLICABLE",
+        "reason": "MONTHS_AFTER_QUARTER_END=2"
+      },
+      "gaps": [],
+      "complete": true
+    },
+    {
+      "stock_id": "3189",
+      "company_name": "景碩",
+      "market": "TWSE",
+      "monthly_revenue": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap05_L",
+        "period_roc": "11508",
+        "period_iso": "2026-08",
+        "period_basis": "monthly",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-17",
+        "company_name": "景碩",
+        "revenue": 4809631,
+        "revenue_prior_month": 4548833,
+        "revenue_prior_year_same_month": 3421382,
+        "revenue_yoy_pct_reported": 40.57567965225748,
+        "revenue_yoy_pct_computed": 40.57568,
+        "cumulative_revenue": 32959684,
+        "cumulative_revenue_prior_year": 24953219,
+        "cumulative_yoy_pct_reported": 32.08590042030249,
+        "note": "-"
+      },
+      "quarterly_income_cumulative": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap06_L_ci",
+        "roc_year": "115",
+        "calendar_year": "2026",
+        "season": "2",
+        "period_basis": "cumulative_ytd",
+        "period_label": "民國115年第2季累計",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-30",
+        "company_name": "景碩",
+        "revenue": 23601219,
+        "cost": 17990900,
+        "gross_profit": 5610319,
+        "operating_income": 2569277,
+        "net_income": 2559246,
+        "eps": 3.74,
+        "gross_margin_pct": 23.77131,
+        "operating_margin_pct": 10.886205
+      },
+      "quarterly_income_mops": {
+        "roc_year": "115",
+        "season": "2",
+        "unit_declared": "新台幣仟元",
+        "unit": "TWD_thousand",
+        "statement_scope": "consolidated",
+        "columns": [
+          {
+            "label": "115年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "114"
+          },
+          {
+            "label": "115年01月01日至115年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年01月01日至114年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "114"
+          }
+        ],
+        "matched_labels": {
+          "revenue": "營業收入合計",
+          "gross_profit": "營業毛利（毛損）淨額",
+          "operating_income": "營業利益（損失）",
+          "net_income": "本期淨利（淨損）"
+        },
+        "single_quarter": {
+          "current": {
+            "period_basis": "single_quarter",
+            "period_label": "115年第2季",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 12496254,
+            "gross_profit": 3260820,
+            "operating_income": 1678639,
+            "net_income": 1683443,
+            "gross_margin_pct": 26.09438,
+            "operating_margin_pct": 13.433138,
+            "gross_margin_pct_reported": 26.09,
+            "operating_margin_pct_reported": 13.43
+          },
+          "prior_year": {
+            "period_basis": "single_quarter",
+            "period_label": "114年第2季",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 9563726,
+            "gross_profit": 2015768,
+            "operating_income": 619997,
+            "net_income": 554734,
+            "gross_margin_pct": 21.077225,
+            "operating_margin_pct": 6.482798,
+            "gross_margin_pct_reported": 21.08,
+            "operating_margin_pct_reported": 6.48
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "single_quarter",
+            "revenue_yoy_pct": 30.663028,
+            "gross_margin_pp_diff": 5.017155,
+            "operating_margin_pp_diff": 6.95034
+          }
+        },
+        "cumulative_ytd": {
+          "current": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "115年01月01日至115年06月30日",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 23601219,
+            "gross_profit": 5610319,
+            "operating_income": 2569277,
+            "net_income": 2559246,
+            "gross_margin_pct": 23.77131,
+            "operating_margin_pct": 10.886205,
+            "gross_margin_pct_reported": 23.77,
+            "operating_margin_pct_reported": 10.89
+          },
+          "prior_year": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "114年01月01日至114年06月30日",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 18183470,
+            "gross_profit": 3957307,
+            "operating_income": 1121089,
+            "net_income": 1166693,
+            "gross_margin_pct": 21.763211,
+            "operating_margin_pct": 6.165429,
+            "gross_margin_pct_reported": 21.76,
+            "operating_margin_pct_reported": 6.17
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "cumulative_ytd",
+            "revenue_yoy_pct": 29.794913,
+            "gross_margin_pp_diff": 2.008099,
+            "operating_margin_pp_diff": 4.720776
+          }
+        }
+      },
+      "unit_cross_check": {
+        "status": "INAPPLICABLE",
+        "reason": "MONTHS_AFTER_QUARTER_END=2"
+      },
+      "gaps": [],
+      "complete": true
+    },
+    {
+      "stock_id": "3231",
+      "company_name": "緯創",
+      "market": "TWSE",
+      "monthly_revenue": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap05_L",
+        "period_roc": "11508",
+        "period_iso": "2026-08",
+        "period_basis": "monthly",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-17",
+        "company_name": "緯創",
+        "revenue": 460065063,
+        "revenue_prior_month": 308219198,
+        "revenue_prior_year_same_month": 172642595,
+        "revenue_yoy_pct_reported": 166.4840985505344,
+        "revenue_yoy_pct_computed": 166.484099,
+        "cumulative_revenue": 2510029903,
+        "cumulative_revenue_prior_year": 1262144863,
+        "cumulative_yoy_pct_reported": 98.8701912579111,
+        "note": "主係客戶需求增加，較去年同期成長。"
+      },
+      "quarterly_income_cumulative": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap06_L_ci",
+        "roc_year": "115",
+        "calendar_year": "2026",
+        "season": "2",
+        "period_basis": "cumulative_ytd",
+        "period_label": "民國115年第2季累計",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-30",
+        "company_name": "緯創",
+        "revenue": 1741745642,
+        "cost": 1646988066,
+        "gross_profit": 94757576,
+        "operating_income": 62584549,
+        "net_income": 41764953,
+        "eps": 7.78,
+        "gross_margin_pct": 5.44038,
+        "operating_margin_pct": 3.593208
+      },
+      "quarterly_income_mops": {
+        "roc_year": "115",
+        "season": "2",
+        "unit_declared": "新台幣仟元",
+        "unit": "TWD_thousand",
+        "statement_scope": "consolidated",
+        "columns": [
+          {
+            "label": "115年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "114"
+          },
+          {
+            "label": "115年01月01日至115年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年01月01日至114年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "114"
+          }
+        ],
+        "matched_labels": {
+          "revenue": "營業收入合計",
+          "gross_profit": "營業毛利（毛損）淨額",
+          "operating_income": "營業利益（損失）",
+          "net_income": "本期淨利（淨損）"
+        },
+        "single_quarter": {
+          "current": {
+            "period_basis": "single_quarter",
+            "period_label": "115年第2季",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 895442616,
+            "gross_profit": 50663629,
+            "operating_income": 33447284,
+            "net_income": 23744190,
+            "gross_margin_pct": 5.657943,
+            "operating_margin_pct": 3.735279,
+            "gross_margin_pct_reported": 5.66,
+            "operating_margin_pct_reported": 3.74
+          },
+          "prior_year": {
+            "period_basis": "single_quarter",
+            "period_label": "114年第2季",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 551291451,
+            "gross_profit": 24453488,
+            "operating_income": 10787344,
+            "net_income": 13737544,
+            "gross_margin_pct": 4.435673,
+            "operating_margin_pct": 1.956741,
+            "gross_margin_pct_reported": 4.44,
+            "operating_margin_pct_reported": 1.96
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "single_quarter",
+            "revenue_yoy_pct": 62.426356,
+            "gross_margin_pp_diff": 1.22227,
+            "operating_margin_pp_diff": 1.778538
+          }
+        },
+        "cumulative_ytd": {
+          "current": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "115年01月01日至115年06月30日",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 1741745642,
+            "gross_profit": 94757576,
+            "operating_income": 62584549,
+            "net_income": 41764953,
+            "gross_margin_pct": 5.44038,
+            "operating_margin_pct": 3.593208,
+            "gross_margin_pct_reported": 5.44,
+            "operating_margin_pct_reported": 3.59
+          },
+          "prior_year": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "114年01月01日至114年06月30日",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 897776520,
+            "gross_profit": 51509047,
+            "operating_income": 25937287,
+            "net_income": 24906672,
+            "gross_margin_pct": 5.737402,
+            "operating_margin_pct": 2.889058,
+            "gross_margin_pct_reported": 5.74,
+            "operating_margin_pct_reported": 2.89
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "cumulative_ytd",
+            "revenue_yoy_pct": 94.006593,
+            "gross_margin_pp_diff": -0.297022,
+            "operating_margin_pp_diff": 0.70415
+          }
+        }
+      },
+      "unit_cross_check": {
+        "status": "INAPPLICABLE",
+        "reason": "MONTHS_AFTER_QUARTER_END=2"
+      },
+      "gaps": [],
+      "complete": true
+    },
+    {
+      "stock_id": "3363",
+      "company_name": "上詮",
+      "market": "TPEx",
+      "monthly_revenue": {
+        "market": "TPEx",
+        "dataset": "tpex_openapi_mopsfin_t187ap05_O",
+        "period_roc": "11508",
+        "period_iso": "2026-08",
+        "period_basis": "monthly",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-17",
+        "company_name": "上詮",
+        "revenue": 204482,
+        "revenue_prior_month": 170843,
+        "revenue_prior_year_same_month": 180642,
+        "revenue_yoy_pct_reported": 13.197373811184553,
+        "revenue_yoy_pct_computed": 13.197374,
+        "cumulative_revenue": 1186482,
+        "cumulative_revenue_prior_year": 1326532,
+        "cumulative_yoy_pct_reported": -10.557604339736999,
+        "note": "-"
+      },
+      "quarterly_income_cumulative": {
+        "market": "TPEx",
+        "dataset": "tpex_openapi_mopsfin_t187ap06_O_ci",
+        "roc_year": "115",
+        "calendar_year": "2026",
+        "season": "2",
+        "period_basis": "cumulative_ytd",
+        "period_label": "民國115年第2季累計",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-30",
+        "company_name": "上詮",
+        "revenue": 811157,
+        "cost": 802981,
+        "gross_profit": 8176,
+        "operating_income": -248050,
+        "net_income": -131897,
+        "eps": -1.18,
+        "gross_margin_pct": 1.007943,
+        "operating_margin_pct": -30.579777
+      },
+      "quarterly_income_mops": {
+        "roc_year": "115",
+        "season": "2",
+        "unit_declared": "新台幣仟元",
+        "unit": "TWD_thousand",
+        "statement_scope": "consolidated",
+        "columns": [
+          {
+            "label": "115年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "114"
+          },
+          {
+            "label": "115年01月01日至115年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年01月01日至114年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "114"
+          }
+        ],
+        "matched_labels": {
+          "revenue": "營業收入合計",
+          "gross_profit": "營業毛利（毛損）淨額",
+          "operating_income": "營業利益（損失）",
+          "net_income": "本期淨利（淨損）"
+        },
+        "single_quarter": {
+          "current": {
+            "period_basis": "single_quarter",
+            "period_label": "115年第2季",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 429188,
+            "gross_profit": 979,
+            "operating_income": -91973,
+            "net_income": -24861,
+            "gross_margin_pct": 0.228105,
+            "operating_margin_pct": -21.429537,
+            "gross_margin_pct_reported": 0.23,
+            "operating_margin_pct_reported": -21.43
+          },
+          "prior_year": {
+            "period_basis": "single_quarter",
+            "period_label": "114年第2季",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 582076,
+            "gross_profit": 114919,
+            "operating_income": 32150,
+            "net_income": 16870,
+            "gross_margin_pct": 19.742955,
+            "operating_margin_pct": 5.523334,
+            "gross_margin_pct_reported": 19.74,
+            "operating_margin_pct_reported": 5.52
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "single_quarter",
+            "revenue_yoy_pct": -26.265986,
+            "gross_margin_pp_diff": -19.51485,
+            "operating_margin_pp_diff": -26.952871
+          }
+        },
+        "cumulative_ytd": {
+          "current": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "115年01月01日至115年06月30日",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 811157,
+            "gross_profit": 8176,
+            "operating_income": -248050,
+            "net_income": -131897,
+            "gross_margin_pct": 1.007943,
+            "operating_margin_pct": -30.579777,
+            "gross_margin_pct_reported": 1.01,
+            "operating_margin_pct_reported": -30.58
+          },
+          "prior_year": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "114年01月01日至114年06月30日",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 993479,
+            "gross_profit": 185463,
+            "operating_income": 25317,
+            "net_income": 17980,
+            "gross_margin_pct": 18.668034,
+            "operating_margin_pct": 2.548318,
+            "gross_margin_pct_reported": 18.67,
+            "operating_margin_pct_reported": 2.55
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "cumulative_ytd",
+            "revenue_yoy_pct": -18.351873,
+            "gross_margin_pp_diff": -17.660091,
+            "operating_margin_pp_diff": -33.128095
+          }
+        }
+      },
+      "unit_cross_check": {
+        "status": "INAPPLICABLE",
+        "reason": "MONTHS_AFTER_QUARTER_END=2"
+      },
+      "gaps": [],
+      "complete": true
+    },
+    {
+      "stock_id": "3711",
+      "company_name": "日月光投控",
+      "market": "TWSE",
+      "monthly_revenue": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap05_L",
+        "period_roc": "11508",
+        "period_iso": "2026-08",
+        "period_basis": "monthly",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-17",
+        "company_name": "日月光投控",
+        "revenue": 82247374,
+        "revenue_prior_month": 73783701,
+        "revenue_prior_year_same_month": 56465628,
+        "revenue_yoy_pct_reported": 45.65918579706578,
+        "revenue_yoy_pct_computed": 45.659186,
+        "cumulative_revenue": 520756749,
+        "cumulative_revenue_prior_year": 406911246,
+        "cumulative_yoy_pct_reported": 27.977969181023816,
+        "note": "-"
+      },
+      "quarterly_income_cumulative": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap06_L_ci",
+        "roc_year": "115",
+        "calendar_year": "2026",
+        "season": "2",
+        "period_basis": "cumulative_ytd",
+        "period_label": "民國115年第2季累計",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-30",
+        "company_name": "日月光投控",
+        "revenue": 364725674,
+        "cost": 289757480,
+        "gross_profit": 74968194,
+        "operating_income": 38626544,
+        "net_income": 36059433,
+        "eps": 8.04,
+        "gross_margin_pct": 20.55468,
+        "operating_margin_pct": 10.590574
+      },
+      "quarterly_income_mops": {
+        "roc_year": "115",
+        "season": "2",
+        "unit_declared": "新台幣仟元",
+        "unit": "TWD_thousand",
+        "statement_scope": "consolidated",
+        "columns": [
+          {
+            "label": "115年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "114"
+          },
+          {
+            "label": "115年01月01日至115年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年01月01日至114年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "114"
+          }
+        ],
+        "matched_labels": {
+          "revenue": "營業收入合計",
+          "gross_profit": "營業毛利（毛損）淨額",
+          "operating_income": "營業利益（損失）",
+          "net_income": "本期淨利（淨損）"
+        },
+        "single_quarter": {
+          "current": {
+            "period_basis": "single_quarter",
+            "period_label": "115年第2季",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 191063522,
+            "gross_profit": 40150057,
+            "operating_income": 21133677,
+            "net_income": 21527525,
+            "gross_margin_pct": 21.013984,
+            "operating_margin_pct": 11.061074,
+            "gross_margin_pct_reported": 21.01,
+            "operating_margin_pct_reported": 11.06
+          },
+          "prior_year": {
+            "period_basis": "single_quarter",
+            "period_label": "114年第2季",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 150750323,
+            "gross_profit": 25687520,
+            "operating_income": 10193082,
+            "net_income": 7678678,
+            "gross_margin_pct": 17.039778,
+            "operating_margin_pct": 6.761566,
+            "gross_margin_pct_reported": 17.04,
+            "operating_margin_pct_reported": 6.76
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "single_quarter",
+            "revenue_yoy_pct": 26.7417,
+            "gross_margin_pp_diff": 3.974206,
+            "operating_margin_pp_diff": 4.299508
+          }
+        },
+        "cumulative_ytd": {
+          "current": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "115年01月01日至115年06月30日",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 364725674,
+            "gross_profit": 74968194,
+            "operating_income": 38626544,
+            "net_income": 36059433,
+            "gross_margin_pct": 20.55468,
+            "operating_margin_pct": 10.590574,
+            "gross_margin_pct_reported": 20.55,
+            "operating_margin_pct_reported": 10.59
+          },
+          "prior_year": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "114年01月01日至114年06月30日",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 298903585,
+            "gross_profit": 50580256,
+            "operating_income": 19864383,
+            "net_income": 15466983,
+            "gross_margin_pct": 16.92193,
+            "operating_margin_pct": 6.645749,
+            "gross_margin_pct_reported": 16.92,
+            "operating_margin_pct_reported": 6.65
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "cumulative_ytd",
+            "revenue_yoy_pct": 22.021177,
+            "gross_margin_pp_diff": 3.63275,
+            "operating_margin_pp_diff": 3.944825
+          }
+        }
+      },
+      "unit_cross_check": {
+        "status": "INAPPLICABLE",
+        "reason": "MONTHS_AFTER_QUARTER_END=2"
+      },
+      "gaps": [],
+      "complete": true
+    },
+    {
+      "stock_id": "6213",
+      "company_name": "聯茂",
+      "market": "TWSE",
+      "monthly_revenue": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap05_L",
+        "period_roc": "11508",
+        "period_iso": "2026-08",
+        "period_basis": "monthly",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-17",
+        "company_name": "聯茂",
+        "revenue": 5044034,
+        "revenue_prior_month": 4749174,
+        "revenue_prior_year_same_month": 2548408,
+        "revenue_yoy_pct_reported": 97.92882458381861,
+        "revenue_yoy_pct_computed": 97.928825,
+        "cumulative_revenue": 30466286,
+        "cumulative_revenue_prior_year": 21417841,
+        "cumulative_yoy_pct_reported": 42.24723210896934,
+        "note": "受惠於漲價效應和AI相關需求成長"
+      },
+      "quarterly_income_cumulative": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap06_L_ci",
+        "roc_year": "115",
+        "calendar_year": "2026",
+        "season": "2",
+        "period_basis": "cumulative_ytd",
+        "period_label": "民國115年第2季累計",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-30",
+        "company_name": "聯茂",
+        "revenue": 20673078,
+        "cost": 17089749,
+        "gross_profit": 3583329,
+        "operating_income": 2272292,
+        "net_income": 1593884,
+        "eps": 4.39,
+        "gross_margin_pct": 17.333311,
+        "operating_margin_pct": 10.991551
+      },
+      "quarterly_income_mops": {
+        "roc_year": "115",
+        "season": "2",
+        "unit_declared": "新台幣仟元",
+        "unit": "TWD_thousand",
+        "statement_scope": "consolidated",
+        "columns": [
+          {
+            "label": "115年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "114"
+          },
+          {
+            "label": "115年01月01日至115年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年01月01日至114年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "114"
+          }
+        ],
+        "matched_labels": {
+          "revenue": "營業收入合計",
+          "gross_profit": "營業毛利（毛損）淨額",
+          "operating_income": "營業利益（損失）",
+          "net_income": "本期淨利（淨損）"
+        },
+        "single_quarter": {
+          "current": {
+            "period_basis": "single_quarter",
+            "period_label": "115年第2季",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 11530007,
+            "gross_profit": 2539078,
+            "operating_income": 1848093,
+            "net_income": 1279361,
+            "gross_margin_pct": 22.021478,
+            "operating_margin_pct": 16.028551,
+            "gross_margin_pct_reported": 22.02,
+            "operating_margin_pct_reported": 16.03
+          },
+          "prior_year": {
+            "period_basis": "single_quarter",
+            "period_label": "114年第2季",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 8877144,
+            "gross_profit": 1383574,
+            "operating_income": 788061,
+            "net_income": 420443,
+            "gross_margin_pct": 15.585801,
+            "operating_margin_pct": 8.877416,
+            "gross_margin_pct_reported": 15.59,
+            "operating_margin_pct_reported": 8.88
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "single_quarter",
+            "revenue_yoy_pct": 29.884195,
+            "gross_margin_pp_diff": 6.435677,
+            "operating_margin_pp_diff": 7.151135
+          }
+        },
+        "cumulative_ytd": {
+          "current": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "115年01月01日至115年06月30日",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 20673078,
+            "gross_profit": 3583329,
+            "operating_income": 2272292,
+            "net_income": 1593884,
+            "gross_margin_pct": 17.333311,
+            "operating_margin_pct": 10.991551,
+            "gross_margin_pct_reported": 17.33,
+            "operating_margin_pct_reported": 10.99
+          },
+          "prior_year": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "114年01月01日至114年06月30日",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 16457210,
+            "gross_profit": 2463197,
+            "operating_income": 1309526,
+            "net_income": 757245,
+            "gross_margin_pct": 14.967282,
+            "operating_margin_pct": 7.957157,
+            "gross_margin_pct_reported": 14.97,
+            "operating_margin_pct_reported": 7.96
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "cumulative_ytd",
+            "revenue_yoy_pct": 25.617149,
+            "gross_margin_pp_diff": 2.366029,
+            "operating_margin_pp_diff": 3.034394
+          }
+        }
+      },
+      "unit_cross_check": {
+        "status": "INAPPLICABLE",
+        "reason": "MONTHS_AFTER_QUARTER_END=2"
+      },
+      "gaps": [],
+      "complete": true
+    },
+    {
+      "stock_id": "6274",
+      "company_name": "台燿",
+      "market": "TPEx",
+      "monthly_revenue": {
+        "market": "TPEx",
+        "dataset": "tpex_openapi_mopsfin_t187ap05_O",
+        "period_roc": "11508",
+        "period_iso": "2026-08",
+        "period_basis": "monthly",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-17",
+        "company_name": "台燿",
+        "revenue": 5914540,
+        "revenue_prior_month": 5908074,
+        "revenue_prior_year_same_month": 2544064,
+        "revenue_yoy_pct_reported": 132.48393122185607,
+        "revenue_yoy_pct_computed": 132.483931,
+        "cumulative_revenue": 36178244,
+        "cumulative_revenue_prior_year": 18363676,
+        "cumulative_yoy_pct_reported": 97.0098143748561,
+        "note": "產品組合優化"
+      },
+      "quarterly_income_cumulative": {
+        "market": "TPEx",
+        "dataset": "tpex_openapi_mopsfin_t187ap06_O_ci",
+        "roc_year": "115",
+        "calendar_year": "2026",
+        "season": "2",
+        "period_basis": "cumulative_ytd",
+        "period_label": "民國115年第2季累計",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-30",
+        "company_name": "台燿",
+        "revenue": 24355008,
+        "cost": 17576879,
+        "gross_profit": 6778129,
+        "operating_income": 5185472,
+        "net_income": 3601714,
+        "eps": 12.4,
+        "gross_margin_pct": 27.830535,
+        "operating_margin_pct": 21.291194
+      },
+      "quarterly_income_mops": {
+        "roc_year": "115",
+        "season": "2",
+        "unit_declared": "新台幣仟元",
+        "unit": "TWD_thousand",
+        "statement_scope": "consolidated",
+        "columns": [
+          {
+            "label": "115年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "114"
+          },
+          {
+            "label": "115年01月01日至115年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年01月01日至114年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "114"
+          }
+        ],
+        "matched_labels": {
+          "revenue": "營業收入合計",
+          "gross_profit": "營業毛利（毛損）淨額",
+          "operating_income": "營業利益（損失）",
+          "net_income": "本期淨利（淨損）"
+        },
+        "single_quarter": {
+          "current": {
+            "period_basis": "single_quarter",
+            "period_label": "115年第2季",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 14301042,
+            "gross_profit": 4249571,
+            "operating_income": 3357936,
+            "net_income": 2341670,
+            "gross_margin_pct": 29.715114,
+            "operating_margin_pct": 23.480359,
+            "gross_margin_pct_reported": 29.72,
+            "operating_margin_pct_reported": 23.48
+          },
+          "prior_year": {
+            "period_basis": "single_quarter",
+            "period_label": "114年第2季",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 6780435,
+            "gross_profit": 1435244,
+            "operating_income": 852572,
+            "net_income": 651731,
+            "gross_margin_pct": 21.167432,
+            "operating_margin_pct": 12.574002,
+            "gross_margin_pct_reported": 21.17,
+            "operating_margin_pct_reported": 12.57
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "single_quarter",
+            "revenue_yoy_pct": 110.916291,
+            "gross_margin_pp_diff": 8.547682,
+            "operating_margin_pp_diff": 10.906357
+          }
+        },
+        "cumulative_ytd": {
+          "current": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "115年01月01日至115年06月30日",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 24355008,
+            "gross_profit": 6778129,
+            "operating_income": 5185472,
+            "net_income": 3601714,
+            "gross_margin_pct": 27.830535,
+            "operating_margin_pct": 21.291194,
+            "gross_margin_pct_reported": 27.83,
+            "operating_margin_pct_reported": 21.29
+          },
+          "prior_year": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "114年01月01日至114年06月30日",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 13152579,
+            "gross_profit": 2968266,
+            "operating_income": 1787990,
+            "net_income": 1323678,
+            "gross_margin_pct": 22.567939,
+            "operating_margin_pct": 13.594216,
+            "gross_margin_pct_reported": 22.57,
+            "operating_margin_pct_reported": 13.59
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "cumulative_ytd",
+            "revenue_yoy_pct": 85.17287,
+            "gross_margin_pp_diff": 5.262596,
+            "operating_margin_pp_diff": 7.696978
+          }
+        }
+      },
+      "unit_cross_check": {
+        "status": "INAPPLICABLE",
+        "reason": "MONTHS_AFTER_QUARTER_END=2"
+      },
+      "gaps": [],
+      "complete": true
+    },
+    {
+      "stock_id": "6442",
+      "company_name": "光聖",
+      "market": "TWSE",
+      "monthly_revenue": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap05_L",
+        "period_roc": "11508",
+        "period_iso": "2026-08",
+        "period_basis": "monthly",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-17",
+        "company_name": "光聖",
+        "revenue": 1628177,
+        "revenue_prior_month": 1229355,
+        "revenue_prior_year_same_month": 645477,
+        "revenue_yoy_pct_reported": 152.24399939889415,
+        "revenue_yoy_pct_computed": 152.243999,
+        "cumulative_revenue": 9244181,
+        "cumulative_revenue_prior_year": 6482636,
+        "cumulative_yoy_pct_reported": 42.59910628947854,
+        "note": "市場需求增加"
+      },
+      "quarterly_income_cumulative": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap06_L_ci",
+        "roc_year": "115",
+        "calendar_year": "2026",
+        "season": "2",
+        "period_basis": "cumulative_ytd",
+        "period_label": "民國115年第2季累計",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-30",
+        "company_name": "光聖",
+        "revenue": 6386649,
+        "cost": 2586444,
+        "gross_profit": 3800205,
+        "operating_income": 1894217,
+        "net_income": 1496641,
+        "eps": 19.07,
+        "gross_margin_pct": 59.502331,
+        "operating_margin_pct": 29.659012
+      },
+      "quarterly_income_mops": {
+        "roc_year": "115",
+        "season": "2",
+        "unit_declared": "新台幣仟元",
+        "unit": "TWD_thousand",
+        "statement_scope": "consolidated",
+        "columns": [
+          {
+            "label": "115年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "114"
+          },
+          {
+            "label": "115年01月01日至115年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年01月01日至114年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "114"
+          }
+        ],
+        "matched_labels": {
+          "revenue": "營業收入合計",
+          "gross_profit": "營業毛利（毛損）淨額",
+          "operating_income": "營業利益（損失）",
+          "net_income": "本期淨利（淨損）"
+        },
+        "single_quarter": {
+          "current": {
+            "period_basis": "single_quarter",
+            "period_label": "115年第2季",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 3680968,
+            "gross_profit": 2301025,
+            "operating_income": 1179950,
+            "net_income": 890415,
+            "gross_margin_pct": 62.51141,
+            "operating_margin_pct": 32.055427,
+            "gross_margin_pct_reported": 62.51,
+            "operating_margin_pct_reported": 32.06
+          },
+          "prior_year": {
+            "period_basis": "single_quarter",
+            "period_label": "114年第2季",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 2908774,
+            "gross_profit": 1793874,
+            "operating_income": 793966,
+            "net_income": 195253,
+            "gross_margin_pct": 61.671137,
+            "operating_margin_pct": 27.295555,
+            "gross_margin_pct_reported": 61.67,
+            "operating_margin_pct_reported": 27.3
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "single_quarter",
+            "revenue_yoy_pct": 26.547061,
+            "gross_margin_pp_diff": 0.840273,
+            "operating_margin_pp_diff": 4.759872
+          }
+        },
+        "cumulative_ytd": {
+          "current": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "115年01月01日至115年06月30日",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 6386649,
+            "gross_profit": 3800205,
+            "operating_income": 1894217,
+            "net_income": 1496641,
+            "gross_margin_pct": 59.502331,
+            "operating_margin_pct": 29.659012,
+            "gross_margin_pct_reported": 59.5,
+            "operating_margin_pct_reported": 29.66
+          },
+          "prior_year": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "114年01月01日至114年06月30日",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 5013497,
+            "gross_profit": 2834074,
+            "operating_income": 1176246,
+            "net_income": 516493,
+            "gross_margin_pct": 56.528886,
+            "operating_margin_pct": 23.461588,
+            "gross_margin_pct_reported": 56.53,
+            "operating_margin_pct_reported": 23.46
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "cumulative_ytd",
+            "revenue_yoy_pct": 27.389106,
+            "gross_margin_pp_diff": 2.973445,
+            "operating_margin_pp_diff": 6.197424
+          }
+        }
+      },
+      "unit_cross_check": {
+        "status": "INAPPLICABLE",
+        "reason": "MONTHS_AFTER_QUARTER_END=2"
+      },
+      "gaps": [],
+      "complete": true
+    },
+    {
+      "stock_id": "6669",
+      "company_name": "緯穎",
+      "market": "TWSE",
+      "monthly_revenue": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap05_L",
+        "period_roc": "11508",
+        "period_iso": "2026-08",
+        "period_basis": "monthly",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-17",
+        "company_name": "緯穎",
+        "revenue": 144311808,
+        "revenue_prior_month": 117685530,
+        "revenue_prior_year_same_month": 95978718,
+        "revenue_yoy_pct_reported": 50.35813251850269,
+        "revenue_yoy_pct_computed": 50.358133,
+        "cumulative_revenue": 816657663,
+        "cumulative_revenue_prior_year": 571906228,
+        "cumulative_yoy_pct_reported": 42.79572821857782,
+        "note": "主要係客戶需求強勁"
+      },
+      "quarterly_income_cumulative": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap06_L_ci",
+        "roc_year": "115",
+        "calendar_year": "2026",
+        "season": "2",
+        "period_basis": "cumulative_ytd",
+        "period_label": "民國115年第2季累計",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-30",
+        "company_name": "緯穎",
+        "revenue": 554660326,
+        "cost": 508016209,
+        "gross_profit": 46644117,
+        "operating_income": 37676176,
+        "net_income": 29083507,
+        "eps": 156.38,
+        "gross_margin_pct": 8.409492,
+        "operating_margin_pct": 6.792657
+      },
+      "quarterly_income_mops": {
+        "roc_year": "115",
+        "season": "2",
+        "unit_declared": "新台幣仟元",
+        "unit": "TWD_thousand",
+        "statement_scope": "consolidated",
+        "columns": [
+          {
+            "label": "115年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "114"
+          },
+          {
+            "label": "115年01月01日至115年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年01月01日至114年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "114"
+          }
+        ],
+        "matched_labels": {
+          "revenue": "營業收入合計",
+          "gross_profit": "營業毛利（毛損）淨額",
+          "operating_income": "營業利益（損失）",
+          "net_income": "本期淨利（淨損）"
+        },
+        "single_quarter": {
+          "current": {
+            "period_basis": "single_quarter",
+            "period_label": "115年第2季",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 278152592,
+            "gross_profit": 25762949,
+            "operating_income": 20217784,
+            "net_income": 14969098,
+            "gross_margin_pct": 9.262164,
+            "operating_margin_pct": 7.268594,
+            "gross_margin_pct_reported": 9.26,
+            "operating_margin_pct_reported": 7.27
+          },
+          "prior_year": {
+            "period_basis": "single_quarter",
+            "period_label": "114年第2季",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 220743500,
+            "gross_profit": 18943441,
+            "operating_income": 15899244,
+            "net_income": 12122374,
+            "gross_margin_pct": 8.581653,
+            "operating_margin_pct": 7.202588,
+            "gross_margin_pct_reported": 8.58,
+            "operating_margin_pct_reported": 7.2
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "single_quarter",
+            "revenue_yoy_pct": 26.007149,
+            "gross_margin_pp_diff": 0.680511,
+            "operating_margin_pp_diff": 0.066006
+          }
+        },
+        "cumulative_ytd": {
+          "current": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "115年01月01日至115年06月30日",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 554660326,
+            "gross_profit": 46644117,
+            "operating_income": 37676176,
+            "net_income": 29083507,
+            "gross_margin_pct": 8.409492,
+            "operating_margin_pct": 6.792657,
+            "gross_margin_pct_reported": 8.41,
+            "operating_margin_pct_reported": 6.79
+          },
+          "prior_year": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "114年01月01日至114年06月30日",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 391398784,
+            "gross_profit": 33792916,
+            "operating_income": 27879923,
+            "net_income": 21915744,
+            "gross_margin_pct": 8.633884,
+            "operating_margin_pct": 7.12315,
+            "gross_margin_pct_reported": 8.63,
+            "operating_margin_pct_reported": 7.12
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "cumulative_ytd",
+            "revenue_yoy_pct": 41.712327,
+            "gross_margin_pp_diff": -0.224392,
+            "operating_margin_pp_diff": -0.330493
+          }
+        }
+      },
+      "unit_cross_check": {
+        "status": "INAPPLICABLE",
+        "reason": "MONTHS_AFTER_QUARTER_END=2"
+      },
+      "gaps": [],
+      "complete": true
+    },
+    {
+      "stock_id": "8046",
+      "company_name": "南電",
+      "market": "TWSE",
+      "monthly_revenue": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap05_L",
+        "period_roc": "11508",
+        "period_iso": "2026-08",
+        "period_basis": "monthly",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-17",
+        "company_name": "南電",
+        "revenue": 5352700,
+        "revenue_prior_month": 5439751,
+        "revenue_prior_year_same_month": 3807312,
+        "revenue_yoy_pct_reported": 40.59000155490278,
+        "revenue_yoy_pct_computed": 40.590002,
+        "cumulative_revenue": 35545167,
+        "cumulative_revenue_prior_year": 25468942,
+        "cumulative_yoy_pct_reported": 39.56279377447245,
+        "note": "-"
+      },
+      "quarterly_income_cumulative": {
+        "market": "TWSE",
+        "dataset": "twse_opendata_t187ap06_L_ci",
+        "roc_year": "115",
+        "calendar_year": "2026",
+        "season": "2",
+        "period_basis": "cumulative_ytd",
+        "period_label": "民國115年第2季累計",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-30",
+        "company_name": "南電",
+        "revenue": 24752716,
+        "cost": 19621661,
+        "gross_profit": 5131055,
+        "operating_income": 4251605,
+        "net_income": 3570410,
+        "eps": 5.53,
+        "gross_margin_pct": 20.729261,
+        "operating_margin_pct": 17.176317
+      },
+      "quarterly_income_mops": {
+        "roc_year": "115",
+        "season": "2",
+        "unit_declared": "新台幣仟元",
+        "unit": "TWD_thousand",
+        "statement_scope": "consolidated",
+        "columns": [
+          {
+            "label": "115年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "114"
+          },
+          {
+            "label": "115年01月01日至115年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年01月01日至114年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "114"
+          }
+        ],
+        "matched_labels": {
+          "revenue": "營業收入合計",
+          "gross_profit": "營業毛利（毛損）淨額",
+          "operating_income": "營業利益（損失）",
+          "net_income": "本期淨利（淨損）"
+        },
+        "single_quarter": {
+          "current": {
+            "period_basis": "single_quarter",
+            "period_label": "115年第2季",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 13575475,
+            "gross_profit": 3359610,
+            "operating_income": 2899368,
+            "net_income": 2261784,
+            "gross_margin_pct": 24.747642,
+            "operating_margin_pct": 21.357396,
+            "gross_margin_pct_reported": 24.75,
+            "operating_margin_pct_reported": 21.36
+          },
+          "prior_year": {
+            "period_basis": "single_quarter",
+            "period_label": "114年第2季",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 9582919,
+            "gross_profit": 768811,
+            "operating_income": 366079,
+            "net_income": -187429,
+            "gross_margin_pct": 8.022723,
+            "operating_margin_pct": 3.82012,
+            "gross_margin_pct_reported": 8.02,
+            "operating_margin_pct_reported": 3.82
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "single_quarter",
+            "revenue_yoy_pct": 41.663255,
+            "gross_margin_pp_diff": 16.724919,
+            "operating_margin_pp_diff": 17.537276
+          }
+        },
+        "cumulative_ytd": {
+          "current": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "115年01月01日至115年06月30日",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 24752716,
+            "gross_profit": 5131055,
+            "operating_income": 4251605,
+            "net_income": 3570410,
+            "gross_margin_pct": 20.729261,
+            "operating_margin_pct": 17.176317,
+            "gross_margin_pct_reported": 20.73,
+            "operating_margin_pct_reported": 17.18
+          },
+          "prior_year": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "114年01月01日至114年06月30日",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 18040951,
+            "gross_profit": 1199094,
+            "operating_income": 399170,
+            "net_income": 20044,
+            "gross_margin_pct": 6.646512,
+            "operating_margin_pct": 2.212577,
+            "gross_margin_pct_reported": 6.65,
+            "operating_margin_pct_reported": 2.21
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "cumulative_ytd",
+            "revenue_yoy_pct": 37.202945,
+            "gross_margin_pp_diff": 14.082749,
+            "operating_margin_pp_diff": 14.96374
+          }
+        }
+      },
+      "unit_cross_check": {
+        "status": "INAPPLICABLE",
+        "reason": "MONTHS_AFTER_QUARTER_END=2"
+      },
+      "gaps": [],
+      "complete": true
+    },
+    {
+      "stock_id": "8086",
+      "company_name": "宏捷科",
+      "market": "TPEx",
+      "monthly_revenue": {
+        "market": "TPEx",
+        "dataset": "tpex_openapi_mopsfin_t187ap05_O",
+        "period_roc": "11508",
+        "period_iso": "2026-08",
+        "period_basis": "monthly",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-17",
+        "company_name": "宏捷科",
+        "revenue": 421572,
+        "revenue_prior_month": 418583,
+        "revenue_prior_year_same_month": 374538,
+        "revenue_yoy_pct_reported": 12.557871297438444,
+        "revenue_yoy_pct_computed": 12.557871,
+        "cumulative_revenue": 3360912,
+        "cumulative_revenue_prior_year": 2474283,
+        "cumulative_yoy_pct_reported": 35.833774875388144,
+        "note": "-"
+      },
+      "quarterly_income_cumulative": {
+        "market": "TPEx",
+        "dataset": "tpex_openapi_mopsfin_t187ap06_O_ci",
+        "roc_year": "115",
+        "calendar_year": "2026",
+        "season": "2",
+        "period_basis": "cumulative_ytd",
+        "period_label": "民國115年第2季累計",
+        "unit": "TWD_thousand",
+        "issued_date_iso": "2026-09-30",
+        "company_name": "宏捷科",
+        "revenue": 2520757,
+        "cost": 1708197,
+        "gross_profit": 812560,
+        "operating_income": 623896,
+        "net_income": 575232,
+        "eps": 2.93,
+        "gross_margin_pct": 32.234761,
+        "operating_margin_pct": 24.750343
+      },
+      "quarterly_income_mops": {
+        "roc_year": "115",
+        "season": "2",
+        "unit_declared": "新台幣仟元",
+        "unit": "TWD_thousand",
+        "statement_scope": "individual",
+        "columns": [
+          {
+            "label": "115年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年第2季",
+            "period_basis": "single_quarter",
+            "roc_year": "114"
+          },
+          {
+            "label": "115年01月01日至115年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "115"
+          },
+          {
+            "label": "114年01月01日至114年06月30日",
+            "period_basis": "cumulative_ytd",
+            "roc_year": "114"
+          }
+        ],
+        "matched_labels": {
+          "revenue": "營業收入合計",
+          "gross_profit": "營業毛利（毛損）淨額",
+          "operating_income": "營業利益（損失）",
+          "net_income": "本期淨利（淨損）"
+        },
+        "single_quarter": {
+          "current": {
+            "period_basis": "single_quarter",
+            "period_label": "115年第2季",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 1298439,
+            "gross_profit": 389259,
+            "operating_income": 289543,
+            "net_income": 278375,
+            "gross_margin_pct": 29.978998,
+            "operating_margin_pct": 22.299315,
+            "gross_margin_pct_reported": 29.98,
+            "operating_margin_pct_reported": 22.3
+          },
+          "prior_year": {
+            "period_basis": "single_quarter",
+            "period_label": "114年第2季",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": "2",
+            "period_end_month": null,
+            "period_end_day": null,
+            "period_start_month": null,
+            "period_start_day": null,
+            "revenue": 974422,
+            "gross_profit": 232221,
+            "operating_income": 158347,
+            "net_income": 98951,
+            "gross_margin_pct": 23.831666,
+            "operating_margin_pct": 16.250351,
+            "gross_margin_pct_reported": 23.83,
+            "operating_margin_pct_reported": 16.25
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "single_quarter",
+            "revenue_yoy_pct": 33.252225,
+            "gross_margin_pp_diff": 6.147332,
+            "operating_margin_pp_diff": 6.048964
+          }
+        },
+        "cumulative_ytd": {
+          "current": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "115年01月01日至115年06月30日",
+            "roc_year": "115",
+            "calendar_year": "2026",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 2520757,
+            "gross_profit": 812560,
+            "operating_income": 623896,
+            "net_income": 575232,
+            "gross_margin_pct": 32.234761,
+            "operating_margin_pct": 24.750343,
+            "gross_margin_pct_reported": 32.23,
+            "operating_margin_pct_reported": 24.75
+          },
+          "prior_year": {
+            "period_basis": "cumulative_ytd",
+            "period_label": "114年01月01日至114年06月30日",
+            "roc_year": "114",
+            "calendar_year": "2025",
+            "season": null,
+            "period_end_month": 6,
+            "period_end_day": 30,
+            "period_start_month": 1,
+            "period_start_day": 1,
+            "revenue": 1746180,
+            "gross_profit": 393604,
+            "operating_income": 237428,
+            "net_income": 181475,
+            "gross_margin_pct": 22.540861,
+            "operating_margin_pct": 13.596995,
+            "gross_margin_pct_reported": 22.54,
+            "operating_margin_pct_reported": 13.6
+          },
+          "comparable": true,
+          "reason": null,
+          "yoy": {
+            "period_basis": "cumulative_ytd",
+            "revenue_yoy_pct": 44.358371,
+            "gross_margin_pp_diff": 9.6939,
+            "operating_margin_pp_diff": 11.153348
+          }
+        }
+      },
+      "unit_cross_check": {
+        "status": "INAPPLICABLE",
+        "reason": "MONTHS_AFTER_QUARTER_END=2"
+      },
+      "gaps": [],
+      "complete": true
+    }
+  ],
+  "mops_transport_summary": {
+    "planned": 17,
+    "count": 0,
+    "stock_ids": [],
+    "threshold": 4,
+    "transport_success_count": 17,
+    "transport_success_ratio": 1,
+    "engineering_policy": "MOPS暫時傳輸錯誤耗盡達max(3,ceil(本批有季度錨點候選數*20%))即熔斷。分母在逐檔請求前固定；這是工程可用性政策，不是財務完整率或資料準確率。"
+  },
+  "source_receipts": [
+    {
+      "dataset": "twse_opendata_t187ap05_L",
+      "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+      "market": "TWSE",
+      "kind": "monthly_revenue",
+      "period_basis": "monthly",
+      "unit": "TWD_thousand",
+      "path": "data/raw/1433847c51bcf84d9c3400d2f775cad6f393b6d85ab6d965b39518261fc45953.json",
+      "sha256": "1433847c51bcf84d9c3400d2f775cad6f393b6d85ab6d965b39518261fc45953",
+      "bytes": 605268,
+      "response_bytes": 606355,
+      "row_count": 1086,
+      "fetched_at": "2026-09-30T18:08:31+08:00"
+    },
+    {
+      "dataset": "tpex_openapi_mopsfin_t187ap05_O",
+      "source_url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap05_O",
+      "market": "TPEx",
+      "kind": "monthly_revenue",
+      "period_basis": "monthly",
+      "unit": "TWD_thousand",
+      "path": "data/raw/f293330ebb58898bb27877758212fefe0359d8a62e37cbbc8e897bb0059a1f33.json",
+      "sha256": "f293330ebb58898bb27877758212fefe0359d8a62e37cbbc8e897bb0059a1f33",
+      "bytes": 495654,
+      "response_bytes": 496547,
+      "row_count": 892,
+      "fetched_at": "2026-09-30T18:08:31+08:00"
+    },
+    {
+      "dataset": "twse_opendata_t187ap06_L_ci",
+      "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap06_L_ci",
+      "market": "TWSE",
+      "kind": "quarterly_income",
+      "period_basis": "cumulative_ytd",
+      "unit": "TWD_thousand",
+      "path": "data/raw/abcd592de599c07d4bfe8dab410e7eeedf7fb57a1ead947e7527300c4f8531c9.json",
+      "sha256": "abcd592de599c07d4bfe8dab410e7eeedf7fb57a1ead947e7527300c4f8531c9",
+      "bytes": 1417062,
+      "response_bytes": 1418112,
+      "row_count": 1049,
+      "fetched_at": "2026-09-30T18:08:31+08:00"
+    },
+    {
+      "dataset": "tpex_openapi_mopsfin_t187ap06_O_ci",
+      "source_url": "https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap06_O_ci",
+      "market": "TPEx",
+      "kind": "quarterly_income",
+      "period_basis": "cumulative_ytd",
+      "unit": "TWD_thousand",
+      "path": "data/raw/8480a493fe1432f0c5f3dac0154bf6ca45b8f8bb778eb29ff01c885b6cf05440.json",
+      "sha256": "8480a493fe1432f0c5f3dac0154bf6ca45b8f8bb778eb29ff01c885b6cf05440",
+      "bytes": 1182478,
+      "response_bytes": 1183364,
+      "row_count": 885,
+      "fetched_at": "2026-09-30T18:08:31+08:00"
+    },
+    {
+      "dataset": "mops_ajax_t164sb04",
+      "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t164sb04",
+      "stock_id": "2317",
+      "market": "TWSE",
+      "kind": "mops_income_statement",
+      "request": {
+        "encodeURIComponent": "1",
+        "step": "1",
+        "firstin": "1",
+        "off": "1",
+        "queryName": "co_id",
+        "inpuType": "co_id",
+        "TYPEK": "all",
+        "isnew": "false",
+        "co_id": "2317",
+        "year": "115",
+        "season": "02"
+      },
+      "period_basis": "single_quarter_and_cumulative_ytd",
+      "statement_scope": "consolidated",
+      "unit": "declared_in_document",
+      "path": "data/raw/fb11f4e549700d66122f8cf7cf2428903d4b248b0c6f762f133009b18ee40e10.json",
+      "sha256": "fb11f4e549700d66122f8cf7cf2428903d4b248b0c6f762f133009b18ee40e10",
+      "bytes": 35341,
+      "response_bytes": 34808,
+      "fetched_at": "2026-09-30T18:08:31+08:00"
+    },
+    {
+      "dataset": "mops_ajax_t164sb04",
+      "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t164sb04",
+      "stock_id": "2356",
+      "market": "TWSE",
+      "kind": "mops_income_statement",
+      "request": {
+        "encodeURIComponent": "1",
+        "step": "1",
+        "firstin": "1",
+        "off": "1",
+        "queryName": "co_id",
+        "inpuType": "co_id",
+        "TYPEK": "all",
+        "isnew": "false",
+        "co_id": "2356",
+        "year": "115",
+        "season": "02"
+      },
+      "period_basis": "single_quarter_and_cumulative_ytd",
+      "statement_scope": "consolidated",
+      "unit": "declared_in_document",
+      "path": "data/raw/aadbb90f80e819d6328a82764e5d3b7dbd3965e7816034f1c066d95f6efce6e1.json",
+      "sha256": "aadbb90f80e819d6328a82764e5d3b7dbd3965e7816034f1c066d95f6efce6e1",
+      "bytes": 34114,
+      "response_bytes": 33581,
+      "fetched_at": "2026-09-30T18:08:31+08:00"
+    },
+    {
+      "dataset": "mops_ajax_t164sb04",
+      "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t164sb04",
+      "stock_id": "2376",
+      "market": "TWSE",
+      "kind": "mops_income_statement",
+      "request": {
+        "encodeURIComponent": "1",
+        "step": "1",
+        "firstin": "1",
+        "off": "1",
+        "queryName": "co_id",
+        "inpuType": "co_id",
+        "TYPEK": "all",
+        "isnew": "false",
+        "co_id": "2376",
+        "year": "115",
+        "season": "02"
+      },
+      "period_basis": "single_quarter_and_cumulative_ytd",
+      "statement_scope": "consolidated",
+      "unit": "declared_in_document",
+      "path": "data/raw/039980d14bb2bbe4ceae9d7217b41c856a39b9878852ae10facba6bdffcf3224.json",
+      "sha256": "039980d14bb2bbe4ceae9d7217b41c856a39b9878852ae10facba6bdffcf3224",
+      "bytes": 32221,
+      "response_bytes": 31688,
+      "fetched_at": "2026-09-30T18:08:31+08:00"
+    },
+    {
+      "dataset": "mops_ajax_t164sb04",
+      "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t164sb04",
+      "stock_id": "2382",
+      "market": "TWSE",
+      "kind": "mops_income_statement",
+      "request": {
+        "encodeURIComponent": "1",
+        "step": "1",
+        "firstin": "1",
+        "off": "1",
+        "queryName": "co_id",
+        "inpuType": "co_id",
+        "TYPEK": "all",
+        "isnew": "false",
+        "co_id": "2382",
+        "year": "115",
+        "season": "02"
+      },
+      "period_basis": "single_quarter_and_cumulative_ytd",
+      "statement_scope": "consolidated",
+      "unit": "declared_in_document",
+      "path": "data/raw/71c3878a198b16d11a77dd8a78643c9fd21a5b8e97f3cd959ae0576732d52cd1.json",
+      "sha256": "71c3878a198b16d11a77dd8a78643c9fd21a5b8e97f3cd959ae0576732d52cd1",
+      "bytes": 31873,
+      "response_bytes": 31340,
+      "fetched_at": "2026-09-30T18:08:31+08:00"
+    },
+    {
+      "dataset": "mops_ajax_t164sb04",
+      "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t164sb04",
+      "stock_id": "2383",
+      "market": "TWSE",
+      "kind": "mops_income_statement",
+      "request": {
+        "encodeURIComponent": "1",
+        "step": "1",
+        "firstin": "1",
+        "off": "1",
+        "queryName": "co_id",
+        "inpuType": "co_id",
+        "TYPEK": "all",
+        "isnew": "false",
+        "co_id": "2383",
+        "year": "115",
+        "season": "02"
+      },
+      "period_basis": "single_quarter_and_cumulative_ytd",
+      "statement_scope": "consolidated",
+      "unit": "declared_in_document",
+      "path": "data/raw/fce97f9b8e90c05a6903c2c95dc9f919586d67aca8f7c5a27c5fa8dc7addc4a4.json",
+      "sha256": "fce97f9b8e90c05a6903c2c95dc9f919586d67aca8f7c5a27c5fa8dc7addc4a4",
+      "bytes": 28723,
+      "response_bytes": 28190,
+      "fetched_at": "2026-09-30T18:08:31+08:00"
+    },
+    {
+      "dataset": "mops_ajax_t164sb04",
+      "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t164sb04",
+      "stock_id": "3037",
+      "market": "TWSE",
+      "kind": "mops_income_statement",
+      "request": {
+        "encodeURIComponent": "1",
+        "step": "1",
+        "firstin": "1",
+        "off": "1",
+        "queryName": "co_id",
+        "inpuType": "co_id",
+        "TYPEK": "all",
+        "isnew": "false",
+        "co_id": "3037",
+        "year": "115",
+        "season": "02"
+      },
+      "period_basis": "single_quarter_and_cumulative_ytd",
+      "statement_scope": "consolidated",
+      "unit": "declared_in_document",
+      "path": "data/raw/a09cc26f857693984cb25800aa49121103a94594772893bacbfe0e4f324ac4ec.json",
+      "sha256": "a09cc26f857693984cb25800aa49121103a94594772893bacbfe0e4f324ac4ec",
+      "bytes": 35066,
+      "response_bytes": 34533,
+      "fetched_at": "2026-09-30T18:08:31+08:00"
+    },
+    {
+      "dataset": "mops_ajax_t164sb04",
+      "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t164sb04",
+      "stock_id": "3081",
+      "market": "TPEx",
+      "kind": "mops_income_statement",
+      "request": {
+        "encodeURIComponent": "1",
+        "step": "1",
+        "firstin": "1",
+        "off": "1",
+        "queryName": "co_id",
+        "inpuType": "co_id",
+        "TYPEK": "all",
+        "isnew": "false",
+        "co_id": "3081",
+        "year": "115",
+        "season": "02"
+      },
+      "period_basis": "single_quarter_and_cumulative_ytd",
+      "statement_scope": "individual",
+      "unit": "declared_in_document",
+      "path": "data/raw/1d36683f9cdce1216b24533a42717ed187466a50cfb704c55ade1d2dd95b7d42.json",
+      "sha256": "1d36683f9cdce1216b24533a42717ed187466a50cfb704c55ade1d2dd95b7d42",
+      "bytes": 26063,
+      "response_bytes": 25530,
+      "fetched_at": "2026-09-30T18:08:31+08:00"
+    },
+    {
+      "dataset": "mops_ajax_t164sb04",
+      "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t164sb04",
+      "stock_id": "3189",
+      "market": "TWSE",
+      "kind": "mops_income_statement",
+      "request": {
+        "encodeURIComponent": "1",
+        "step": "1",
+        "firstin": "1",
+        "off": "1",
+        "queryName": "co_id",
+        "inpuType": "co_id",
+        "TYPEK": "all",
+        "isnew": "false",
+        "co_id": "3189",
+        "year": "115",
+        "season": "02"
+      },
+      "period_basis": "single_quarter_and_cumulative_ytd",
+      "statement_scope": "consolidated",
+      "unit": "declared_in_document",
+      "path": "data/raw/d161a28f6a02d60b47b5d3434824c575749cbde7d8f89f267ce3ea17a27ede27.json",
+      "sha256": "d161a28f6a02d60b47b5d3434824c575749cbde7d8f89f267ce3ea17a27ede27",
+      "bytes": 30207,
+      "response_bytes": 29674,
+      "fetched_at": "2026-09-30T18:08:31+08:00"
+    },
+    {
+      "dataset": "mops_ajax_t164sb04",
+      "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t164sb04",
+      "stock_id": "3231",
+      "market": "TWSE",
+      "kind": "mops_income_statement",
+      "request": {
+        "encodeURIComponent": "1",
+        "step": "1",
+        "firstin": "1",
+        "off": "1",
+        "queryName": "co_id",
+        "inpuType": "co_id",
+        "TYPEK": "all",
+        "isnew": "false",
+        "co_id": "3231",
+        "year": "115",
+        "season": "02"
+      },
+      "period_basis": "single_quarter_and_cumulative_ytd",
+      "statement_scope": "consolidated",
+      "unit": "declared_in_document",
+      "path": "data/raw/3433b6268fb5a308a2f8db5cbf08820dc01b3204119d0fd85e6274b8cb66c8df.json",
+      "sha256": "3433b6268fb5a308a2f8db5cbf08820dc01b3204119d0fd85e6274b8cb66c8df",
+      "bytes": 31809,
+      "response_bytes": 31276,
+      "fetched_at": "2026-09-30T18:08:31+08:00"
+    },
+    {
+      "dataset": "mops_ajax_t164sb04",
+      "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t164sb04",
+      "stock_id": "3363",
+      "market": "TPEx",
+      "kind": "mops_income_statement",
+      "request": {
+        "encodeURIComponent": "1",
+        "step": "1",
+        "firstin": "1",
+        "off": "1",
+        "queryName": "co_id",
+        "inpuType": "co_id",
+        "TYPEK": "all",
+        "isnew": "false",
+        "co_id": "3363",
+        "year": "115",
+        "season": "02"
+      },
+      "period_basis": "single_quarter_and_cumulative_ytd",
+      "statement_scope": "consolidated",
+      "unit": "declared_in_document",
+      "path": "data/raw/2127e15441626a918cadb3513c9f3380833350e6473593829cce34405a5754e1.json",
+      "sha256": "2127e15441626a918cadb3513c9f3380833350e6473593829cce34405a5754e1",
+      "bytes": 30743,
+      "response_bytes": 30210,
+      "fetched_at": "2026-09-30T18:08:31+08:00"
+    },
+    {
+      "dataset": "mops_ajax_t164sb04",
+      "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t164sb04",
+      "stock_id": "3711",
+      "market": "TWSE",
+      "kind": "mops_income_statement",
+      "request": {
+        "encodeURIComponent": "1",
+        "step": "1",
+        "firstin": "1",
+        "off": "1",
+        "queryName": "co_id",
+        "inpuType": "co_id",
+        "TYPEK": "all",
+        "isnew": "false",
+        "co_id": "3711",
+        "year": "115",
+        "season": "02"
+      },
+      "period_basis": "single_quarter_and_cumulative_ytd",
+      "statement_scope": "consolidated",
+      "unit": "declared_in_document",
+      "path": "data/raw/116dea504d1b61dff76d7ef34474ed8e63ca497c8014e8287fe0eed4413e31fe.json",
+      "sha256": "116dea504d1b61dff76d7ef34474ed8e63ca497c8014e8287fe0eed4413e31fe",
+      "bytes": 32693,
+      "response_bytes": 32160,
+      "fetched_at": "2026-09-30T18:08:31+08:00"
+    },
+    {
+      "dataset": "mops_ajax_t164sb04",
+      "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t164sb04",
+      "stock_id": "6213",
+      "market": "TWSE",
+      "kind": "mops_income_statement",
+      "request": {
+        "encodeURIComponent": "1",
+        "step": "1",
+        "firstin": "1",
+        "off": "1",
+        "queryName": "co_id",
+        "inpuType": "co_id",
+        "TYPEK": "all",
+        "isnew": "false",
+        "co_id": "6213",
+        "year": "115",
+        "season": "02"
+      },
+      "period_basis": "single_quarter_and_cumulative_ytd",
+      "statement_scope": "consolidated",
+      "unit": "declared_in_document",
+      "path": "data/raw/95033c4abc8087ce1186d48597847012271cb5fde11923657925329186286aa6.json",
+      "sha256": "95033c4abc8087ce1186d48597847012271cb5fde11923657925329186286aa6",
+      "bytes": 30267,
+      "response_bytes": 29734,
+      "fetched_at": "2026-09-30T18:08:31+08:00"
+    },
+    {
+      "dataset": "mops_ajax_t164sb04",
+      "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t164sb04",
+      "stock_id": "6274",
+      "market": "TPEx",
+      "kind": "mops_income_statement",
+      "request": {
+        "encodeURIComponent": "1",
+        "step": "1",
+        "firstin": "1",
+        "off": "1",
+        "queryName": "co_id",
+        "inpuType": "co_id",
+        "TYPEK": "all",
+        "isnew": "false",
+        "co_id": "6274",
+        "year": "115",
+        "season": "02"
+      },
+      "period_basis": "single_quarter_and_cumulative_ytd",
+      "statement_scope": "consolidated",
+      "unit": "declared_in_document",
+      "path": "data/raw/d1c4c995dadc85810ce55549a82ebc495565737c9b5e7bfd7bc670724f43aea5.json",
+      "sha256": "d1c4c995dadc85810ce55549a82ebc495565737c9b5e7bfd7bc670724f43aea5",
+      "bytes": 29160,
+      "response_bytes": 28627,
+      "fetched_at": "2026-09-30T18:08:31+08:00"
+    },
+    {
+      "dataset": "mops_ajax_t164sb04",
+      "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t164sb04",
+      "stock_id": "6442",
+      "market": "TWSE",
+      "kind": "mops_income_statement",
+      "request": {
+        "encodeURIComponent": "1",
+        "step": "1",
+        "firstin": "1",
+        "off": "1",
+        "queryName": "co_id",
+        "inpuType": "co_id",
+        "TYPEK": "all",
+        "isnew": "false",
+        "co_id": "6442",
+        "year": "115",
+        "season": "02"
+      },
+      "period_basis": "single_quarter_and_cumulative_ytd",
+      "statement_scope": "consolidated",
+      "unit": "declared_in_document",
+      "path": "data/raw/f72a6898d4f6428d1546ff91385a752375fadefc858e926d2cc5776d6f2ac4a6.json",
+      "sha256": "f72a6898d4f6428d1546ff91385a752375fadefc858e926d2cc5776d6f2ac4a6",
+      "bytes": 33905,
+      "response_bytes": 33372,
+      "fetched_at": "2026-09-30T18:08:31+08:00"
+    },
+    {
+      "dataset": "mops_ajax_t164sb04",
+      "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t164sb04",
+      "stock_id": "6669",
+      "market": "TWSE",
+      "kind": "mops_income_statement",
+      "request": {
+        "encodeURIComponent": "1",
+        "step": "1",
+        "firstin": "1",
+        "off": "1",
+        "queryName": "co_id",
+        "inpuType": "co_id",
+        "TYPEK": "all",
+        "isnew": "false",
+        "co_id": "6669",
+        "year": "115",
+        "season": "02"
+      },
+      "period_basis": "single_quarter_and_cumulative_ytd",
+      "statement_scope": "consolidated",
+      "unit": "declared_in_document",
+      "path": "data/raw/1e6e79315882bcfc1747575412539e093e0a81b23980c0cfbe0f13199168f3ae.json",
+      "sha256": "1e6e79315882bcfc1747575412539e093e0a81b23980c0cfbe0f13199168f3ae",
+      "bytes": 30355,
+      "response_bytes": 29822,
+      "fetched_at": "2026-09-30T18:08:31+08:00"
+    },
+    {
+      "dataset": "mops_ajax_t164sb04",
+      "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t164sb04",
+      "stock_id": "8046",
+      "market": "TWSE",
+      "kind": "mops_income_statement",
+      "request": {
+        "encodeURIComponent": "1",
+        "step": "1",
+        "firstin": "1",
+        "off": "1",
+        "queryName": "co_id",
+        "inpuType": "co_id",
+        "TYPEK": "all",
+        "isnew": "false",
+        "co_id": "8046",
+        "year": "115",
+        "season": "02"
+      },
+      "period_basis": "single_quarter_and_cumulative_ytd",
+      "statement_scope": "consolidated",
+      "unit": "declared_in_document",
+      "path": "data/raw/6fe6d7366b188b8d4a1bd8b3c413f85760cecc1212c50f17ed1d8c6372b4dee9.json",
+      "sha256": "6fe6d7366b188b8d4a1bd8b3c413f85760cecc1212c50f17ed1d8c6372b4dee9",
+      "bytes": 30367,
+      "response_bytes": 29834,
+      "fetched_at": "2026-09-30T18:08:31+08:00"
+    },
+    {
+      "dataset": "mops_ajax_t164sb04",
+      "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t164sb04",
+      "stock_id": "8086",
+      "market": "TPEx",
+      "kind": "mops_income_statement",
+      "request": {
+        "encodeURIComponent": "1",
+        "step": "1",
+        "firstin": "1",
+        "off": "1",
+        "queryName": "co_id",
+        "inpuType": "co_id",
+        "TYPEK": "all",
+        "isnew": "false",
+        "co_id": "8086",
+        "year": "115",
+        "season": "02"
+      },
+      "period_basis": "single_quarter_and_cumulative_ytd",
+      "statement_scope": "individual",
+      "unit": "declared_in_document",
+      "path": "data/raw/65f7fa9c301b16e9605cd0b53f70244d4e8a497f0dfd89b3d08c2f19f2c98989.json",
+      "sha256": "65f7fa9c301b16e9605cd0b53f70244d4e8a497f0dfd89b3d08c2f19f2c98989",
+      "bytes": 21141,
+      "response_bytes": 20608,
+      "fetched_at": "2026-09-30T18:08:31+08:00"
+    }
+  ],
+  "warnings": [],
+  "cache": {
+    "hit": false
+  },
+  "output": {
+    "path": "ep59/editorial-intake-sources/research/candidate-financials.json",
+    "bytes": null
+  }
+}

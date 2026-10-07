@@ -1,0 +1,261 @@
+{
+  "status": "CARD_QA_PASSED",
+  "release_ready": true,
+  "generated_at": "2026-09-11T13:15:01.021Z",
+  "source_hashes": {
+    "market-pack.json": "2300af58758ccd0cbc6b7ca5462f1cb65147d16c8db376ddd7cd6fd05975b868",
+    "verdicts.computed.json": "bbc436e16c6575feeeecb28f59736228260e73d6dc4d27338d4eca7e18c27eb4",
+    "scoring-population.json": "122b245639e05a6a7f2f190d162f06bc85a9e19f135295a58b38897ffedd54ef",
+    "biaotai-scan.json": "60c8b68f8794ec7362571fb9d4bd2b077d66235d670baa0dbe5c36adc3e9baa5",
+    "selection-first-pass.json": "236789fb700da79e9293c5f0500d11f3bd151a9ea3dc55ea6b6dbfcbf7b8431f",
+    "selection-preflight.json": "4936de899a6c64b925a779fbb4e204d006ff5aa6567cfdc957652c88c667c48e",
+    "selection-finalization.json": "747e8256b09640eadcb51c3aa895a1bedf488ffd6d758afdbca5dac7c8b5786d",
+    "research-mainline-shadow-issuance.json": "90d324deca0f355cc0394e7c06ca7f4c2efe22dee267b592fcd8c0f1cee26333",
+    "research-mainline-shadow-policy-v1.json": "43f188b3947675874fe4c286285675228f42fa2b7d345efe8eebd2e0530b5307",
+    "frozen-calls.json": "22207fa5db6fe7c65c1055e17a4e7a3e032289e0903b691cfc45447a5167f812",
+    "forecast-contracts.json": "bf9aa11e7e3076400b146ba823044524f06d3c5b4dd775d23a69ab093e0a11e6"
+  },
+  "source_publication_proof": "absent",
+  "market_as_of": "2026-09-11",
+  "market_advancing_share_pct": 21.6,
+  "counts": {
+    "大中": 0,
+    "中": 5,
+    "失準": 0,
+    "平手": 0
+  },
+  "hit_rate_pct": 100,
+  "rows": [
+    {
+      "code": "2455",
+      "name": "全新",
+      "slot": "已發動 · 追高別上",
+      "verdict": "中",
+      "return_pct": -2.462121,
+      "excess_pct_points": -1.6886,
+      "return_basis": "previous_close_to_friday_close_total_return"
+    },
+    {
+      "code": "3211",
+      "name": "順達",
+      "slot": "雙賣，流出要避",
+      "verdict": "中",
+      "return_pct": -6.217617,
+      "excess_pct_points": -5.4441,
+      "return_basis": "previous_close_to_friday_close_total_return"
+    },
+    {
+      "code": "1714",
+      "name": "和桐",
+      "slot": "雙賣，流出要避",
+      "verdict": "中",
+      "return_pct": -7.807808,
+      "excess_pct_points": -7.0343,
+      "return_basis": "previous_close_to_friday_close_total_return"
+    },
+    {
+      "code": "3491",
+      "name": "昇達科",
+      "slot": "看戲別當佈局",
+      "verdict": "中",
+      "return_pct": -5.980066,
+      "excess_pct_points": -5.2066,
+      "return_basis": "previous_close_to_friday_close_total_return"
+    },
+    {
+      "code": "6831",
+      "name": "邁科",
+      "slot": "看戲別當佈局",
+      "verdict": "中",
+      "return_pct": -6.280992,
+      "excess_pct_points": -5.5075,
+      "return_basis": "previous_close_to_friday_close_total_return"
+    }
+  ],
+  "generic": {
+    "cardCount": 4,
+    "sizes": [
+      {
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "width": 1080,
+        "height": 1080
+      },
+      {
+        "width": 1080,
+        "height": 1080
+      }
+    ],
+    "overflow": [],
+    "clipping": [],
+    "scrollNoCut": [],
+    "safeAreaErrors": [],
+    "weekdayErrors": [],
+    "weekdayMatches": [
+      "2026-09-11(Fri)",
+      "2026-09-14(Mon)",
+      "2026-09-18(Fri)",
+      "2026-09-11(Fri)",
+      "2026-09-04(Fri)",
+      "2026-09-11(Fri)",
+      "2026-09-11(Fri)",
+      "2026-09-07(Mon)",
+      "2026-09-11(Fri)",
+      "2026-09-04(Fri)",
+      "2026-09-11(Fri)",
+      "2026-09-11(Fri)",
+      "2026-09-14(Mon)",
+      "2026-09-18(Fri)",
+      "2026-09-16(Wed)"
+    ],
+    "unpairedDates": [],
+    "colors": [
+      "rgb(244, 238, 225)",
+      "rgb(244, 238, 225)",
+      "rgb(244, 238, 225)",
+      "rgb(35, 32, 27)"
+    ],
+    "cornerColors": [
+      [
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)"
+      ],
+      [
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)"
+      ],
+      [
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)",
+        "rgb(244, 238, 225)"
+      ],
+      [
+        "rgb(35, 32, 27)",
+        "rgb(35, 32, 27)",
+        "rgb(35, 32, 27)",
+        "rgb(35, 32, 27)"
+      ]
+    ],
+    "emDash": 0,
+    "fonts": {
+      "Noto Sans TC": true,
+      "Noto Serif TC": true,
+      "Gloock": true,
+      "PlexMono": true,
+      "PlexMonoB": true
+    },
+    "dupFootnotes": [],
+    "balance": [
+      {
+        "card": 1,
+        "firstTop": 64,
+        "maxGap": 357,
+        "gapAt": 251
+      },
+      {
+        "card": 2,
+        "firstTop": 64,
+        "maxGap": 59,
+        "gapAt": 368
+      },
+      {
+        "card": 3,
+        "firstTop": 64,
+        "maxGap": 124,
+        "gapAt": 175
+      },
+      {
+        "card": 4,
+        "firstTop": 64,
+        "maxGap": 213,
+        "gapAt": 392
+      }
+    ]
+  },
+  "actual": {
+    "roles": [
+      "cover",
+      "opening",
+      "matrix",
+      "quadrants"
+    ],
+    "scores": {
+      "大中": 0,
+      "中": 5,
+      "失準": 0,
+      "平手": 0
+    },
+    "rows": [
+      {
+        "code": "2455",
+        "count": 1,
+        "verdict": "hit"
+      },
+      {
+        "code": "3211",
+        "count": 1,
+        "verdict": "hit"
+      },
+      {
+        "code": "1714",
+        "count": 1,
+        "verdict": "hit"
+      },
+      {
+        "code": "3491",
+        "count": 1,
+        "verdict": "hit"
+      },
+      {
+        "code": "6831",
+        "count": 1,
+        "verdict": "hit"
+      }
+    ],
+    "revealDetails": [
+      "落後大盤 1.7 個百分點",
+      "落後大盤 5.4 個百分點",
+      "落後大盤 7.0 個百分點",
+      "落後大盤 5.2 個百分點",
+      "落後大盤 5.5 個百分點"
+    ],
+    "coverTitle": "下週誰先表態？",
+    "bodyText": "韭菜之聲 EP.54 · 下週族群表態\n截至 2026-09-11(Fri) · 1/4\n兩市僅 22% 個股上漲之後\n下週\n誰先表態？\n下週＝2026-09-14(Mon)–2026-09-18(Fri)\n\n下週 5 檔，埋伏 1 檔；\n其餘 4 檔看發動與風險。\n\n表態\n觀念分享 · 非投資建議\n四象限看位置，不是買進排序\n韭菜之聲 EP.54 · 下週族群表態\n截至 2026-09-11(Fri) · 2/4\nEP52 四象限卡 · 5檔開獎\n0\n大中\n5\n中\n0\n失準\n0\n平手\n5 中／5 檔\n前次觀點\t本週實際\t判定\n全新 2455\n已發動 · 追高別上\n\t跌 2.5%\n落後大盤 1.7 個百分點\n\t中\n順達 3211\n雙賣，流出要避\n\t跌 6.2%\n落後大盤 5.4 個百分點\n\t中\n和桐 1714\n雙賣，流出要避\n\t跌 7.8%\n落後大盤 7.0 個百分點\n\t中\n昇達科 3491\n看戲別當佈局\n\t跌 6.0%\n落後大盤 5.2 個百分點\n\t中\n邁科 6831\n看戲別當佈局\n\t跌 6.3%\n落後大盤 5.5 個百分點\n\t中\n五檔：2026-09-04(Fri) 收盤 → 2026-09-11(Fri) 收盤\n開獎\n漲跌幅已納入除權息\n避開／觀望判斷逐筆結算\n韭菜之聲 EP.54 · 下週族群表態\n截至 2026-09-11(Fri) · 3/4\n下週 5 檔｜本週籌碼\n\n① 1 檔・② 0 檔・③ 2 檔・④ 2 檔｜以下為已發生資料\n籌碼：2026-09-07(Mon)–2026-09-11(Fri)\n週報酬：2026-09-04(Fri)收盤–2026-09-11(Fri)收盤\n\n代表股\t外資\t投信\t週報酬\t位置\n奇鋐 3017\n電腦及週邊設備・上市\n\t−134\t−311\t−5.6%\t① 埋伏股\n順達 3211\n電腦及週邊設備・上櫃\n\t−847\t−1,187\t−6.2%\t③ 雙賣風險\n原相 3227\n半導體・上櫃\n\t−1,441\t−349\t−5.5%\t③ 雙賣風險\n玉晶光 3406\n光電・上市\n\t−4,812\t+3,874\t+0.5%\t④ 法人分歧\n穩懋 3105\n半導體・上櫃\n\t−6,552\t+9,222\t−2.7%\t④ 法人分歧\n籌碼\n上市／上櫃普通股 · 單位：張\n① 1 · ② 0 · ③ 2 · ④ 2\n韭菜之聲 EP.54 · 下週族群表態\n截至 2026-09-11(Fri) · 4/4\n埋伏格 1 檔\n\n觀察週 2026-09-14(Mon)–2026-09-18(Fri)｜EP56 逐檔開獎。\n格內百分比為本週已發生報酬。\n\n① 埋伏股\n值得埋伏\n奇鋐 3017埋伏\n−5.6%\n毛利率改善，股價本週回落。\n2026-09-16(Wed)論壇看公司展望。\n② 法人買＋價已噴\n已發動 · 追高別上\n③ 外資投信雙賣＋股價貼近大盤\n雙賣，流出要避\n順達 3211流出要避\n−6.2%\n原相 3227流出要避\n−5.5%\n④ 外資投信對做／背離\n看戲別當佈局\n玉晶光 3406看戲別當佈局\n+0.5%\n穩懋 3105看戲別當佈局\n−2.7%\n④ 歷史 16 筆：10 中、1 平手、5 失準。\n表態\n下週 5 檔 · 四象限觀察\n觀念分享 · 非投資建議"
+  },
+  "errors": [],
+  "blockers": [],
+  "render_status_at_generation": "RENDERED_PENDING_MUTUAL_REVIEW",
+  "release_scope": "friday_carousel_only",
+  "published": false,
+  "independent_review": {
+    "status": "PASS",
+    "reviewers": [
+      "Codex",
+      "Claude Sonnet"
+    ],
+    "evidence": [
+      "ep54/reviews/codex-four-quadrant-cards-2026-09-11.md",
+      "ep54/reviews/claude-four-quadrant-cards-2026-09-11.md"
+    ],
+    "checks": [
+      "check-card-qa",
+      "check-card-process",
+      "verify-published-calls",
+      "check-forecast-contracts",
+      "check-biaotai-card-disclosure",
+      "check-card-source-alignment"
+    ],
+    "note": "僅四張圖卡驗收完成；尚未上IG，不代表全集後製或其他兩組圖卡已交付。"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": "script-focus/v1",
+  "episode": "ep52",
+  "draft_sha256": "3d757eb94b831f224f32a4deb8ddbfb0cbfe62f7d392292b147d0d0ddc19421b",
+  "counted_sets": [],
+  "counted_set_exemptions": [],
+  "topics": [
+    {
+      "id": "demand-vs-transmission",
+      "labels": [
+        "需求跟股價傳導"
+      ],
+      "roles": [
+        {
+          "id": "main-thesis",
+          "required": true,
+          "new_information_any_of": [
+            "兩道門"
+          ]
+        }
+      ]
+    }
+  ]
+}

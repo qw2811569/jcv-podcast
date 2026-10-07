@@ -1,0 +1,36 @@
+# 韭菜之聲 Podcast
+
+此 repo 在 `/home/chenkuichen/app/jcv-podcast` 獨立運行。節目入口與規範：[podcast/INDEX.md](podcast/INDEX.md)、[podcast/cowork-workflow.md](podcast/cowork-workflow.md)。
+
+2026-10-07 本人指定今天先在 `jcv-code-dev` 暫時運行，正式 VM 接線之後處理。原本 `app/test/docs/self-media` 的稿件與工作樹保留。新 repo 含 P3 原件與必要 P5 模組，沒有 lecture／research repo 全量複製。
+
+P1 行情治理、追蹤池及 P2 模型 launcher 暫時由 `.podcast-local.json` 的絕對 workspaceRoot 呼叫；envFile 指向主機既有入口。沒有設定時明確失敗。憑證、host config、模型、.venv、job state 與通知回執不進 git。
+
+今天啟用收料、author、錄音前檢、行情刷新與截止備援。排程時間由原 plist 轉為 systemd user timer；錄音 gate、兩方互審及交易事實確認維持原工具。圖卡、研究主線及 release 排程保留範本，今天未啟用。每個製作 child 都先核對 source manifest、lane 白名單與當日日期；過了 2026-10-07 就停止啟動製作。公開上架仍須本人當次授權。
+
+查看排程：
+
+```bash
+systemctl --user list-timers 'jcv-podcast-today-*' --all
+```
+
+查看錄音前檢：
+
+```bash
+cat podcast/data/recording-preflight/ep61/latest.json
+cat podcast/data/vm-runtime/recording-preflight/latest.json
+```
+
+`COMMAND_COMPLETED` 只證明該次 child exit 0。可否錄音看完整當版錄音 gate 與稿件；Notion／Telegram 看各自回執，不能用 timer active 或舊成功代替。今天持倉確認與完整稿未收到之前不稱 READY。
+
+停用今天的排程：
+
+```bash
+systemctl --user disable --now jcv-podcast-today-postclose.timer jcv-podcast-today-author.timer jcv-podcast-today-recording-preflight.timer jcv-podcast-today-recording-refresh.timer jcv-podcast-today-recording-deadline.timer
+```
+
+排程 log 和終端回執放 `podcast/data/vm-runtime/`，製作原工具的回執仍在各自 `data/*-jobs/` 與 `.tmp/post-close/`。不要刪鎖檔搶鎖，不把這些目錄當可任意清理的 cache。
+
+本 repo 的 `systemd --user` 路徑限制在此主機實測沒有作用；source manifest 是偵測原件變動的證據，不是 OS 權限隔離。正式 VM 的狀態、唯一 writer 與認證對接另行驗收。
+
+語音引擎保留原 CLI，可用 `.venv/bin/python podcast/tools/transcribe.py <音檔> [model]`；沒有收到錄音前不虛構逐字稿。首次 Whisper 模型取得及真实錄音品質另留收據。

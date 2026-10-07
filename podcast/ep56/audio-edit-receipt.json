@@ -1,0 +1,50 @@
+{
+ "schema_version": "audio-edit-receipt/v2",
+ "episode": "ep56",
+ "_purpose": "上傳 MP3 直接作為正式音檔；沒有剪母帶。identity keep map 僅描述同一音檔時間，不宣稱重新編碼。",
+ "source_timeline": {
+  "rel": "ep56/transcript-timing.json",
+  "sha256": "f30f55aadab49a40766f69bf76972fe23755fbb6eb81694cf21069d381177e0a",
+  "bytes": 87058
+ },
+ "source_srt": {
+  "rel": "ep56/EP56-mlx.srt",
+  "sha256": "392e309031d3f33c5e5636425dc38bc79dbac2a81c528016be2566baa09ff199",
+  "bytes": 36351
+ },
+ "source": {
+  "rel": "ep56/EP56.mp3",
+  "sha256": "28cbb6e01f7d5444c6801a254b9a8730c6ae58bbf7bac41c60ad343b5693b3ee",
+  "bytes": 49053198,
+  "duration_seconds": 1226.28
+ },
+ "output": {
+  "rel": "ep56/EP56.mp3",
+  "sha256": "28cbb6e01f7d5444c6801a254b9a8730c6ae58bbf7bac41c60ad343b5693b3ee",
+  "bytes": 49053198,
+  "duration_seconds": 1226.28,
+  "container_start_seconds": 0.023021
+ },
+ "filter_script": {
+  "rel": "ep56/ep56-audio-edit-filter.txt",
+  "sha256": "0bd827d2b21c5d4ec77a4ae328266aeea0b86563fbbf4dc836a446dfc73f51d5",
+  "bytes": 90
+ },
+ "keep_segments": [
+  [
+   0,
+   1226.28
+  ]
+ ],
+ "kept_duration_seconds": 1226.28,
+ "filter_chain": "anull",
+ "encoder": {
+  "codec": "source_mp3_identity",
+  "mode": "no_reencode"
+ },
+ "provenance": {
+  "verified_at": "2026-09-23T16:22:46.805Z",
+  "method": "ffprobe + SHA256",
+  "note": "source/output 是同一份上傳音檔；filter 是 identity 時間軸宣告，不是原錄音的製作紀錄。未重寫原音檔。"
+ }
+}

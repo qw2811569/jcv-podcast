@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-label="HBM stack with DRAM layers, through-silicon vias, base die, test gate and GPU integration">
+  <defs>
+    <pattern id="hbm-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M40 0H0V40" fill="none" stroke="#6A6C72" stroke-width="2" opacity="0.25"/>
+    </pattern>
+    <marker id="hbm-arrow" viewBox="0 0 16 16" refX="13" refY="8" markerWidth="16" markerHeight="16" orient="auto" markerUnits="userSpaceOnUse">
+      <path d="M1 1L15 8L1 15Z" fill="#B46240"/>
+    </marker>
+  </defs>
+
+  <rect width="800" height="800" rx="34" fill="#17161C"/>
+  <rect x="24" y="24" width="752" height="752" rx="24" fill="url(#hbm-grid)" stroke="#6A6C72" stroke-width="5"/>
+  <path d="M60 76H188M612 724H740" fill="none" stroke="#B46240" stroke-width="8" stroke-linecap="round"/>
+
+  <g id="dram-stack" stroke="#D2B39D" stroke-width="6" stroke-linejoin="round">
+    <rect data-concept="dram-dies" x="100" y="90" width="200" height="250" rx="8" fill="#17161C"/>
+    <rect x="64" y="104" width="476" height="42" rx="4" fill="#6A6C72"/>
+    <rect x="64" y="162" width="476" height="42" rx="4" fill="#6A6C72"/>
+    <rect x="64" y="220" width="476" height="42" rx="4" fill="#6A6C72"/>
+    <rect x="64" y="278" width="476" height="42" rx="4" fill="#6A6C72"/>
+    <path d="M82 125H522M82 183H522M82 241H522M82 299H522" fill="none" stroke="#17161C" stroke-width="5"/>
+  </g>
+
+  <g id="tsv-columns" stroke="#D2B39D" stroke-width="6" stroke-linejoin="round">
+    <rect data-concept="tsv" x="330" y="80" width="60" height="264" rx="8" fill="#5C3B2B"/>
+    <path d="M434 103V321M450 103V321M466 103V321" fill="none" stroke="#B46240" stroke-width="7" stroke-linecap="round"/>
+    <g fill="#D2B39D" stroke="none">
+      <circle cx="434" cy="125" r="6"/><circle cx="434" cy="183" r="6"/><circle cx="434" cy="241" r="6"/><circle cx="434" cy="299" r="6"/>
+      <circle cx="450" cy="125" r="6"/><circle cx="450" cy="183" r="6"/><circle cx="450" cy="241" r="6"/><circle cx="450" cy="299" r="6"/>
+      <circle cx="466" cy="125" r="6"/><circle cx="466" cy="183" r="6"/><circle cx="466" cy="241" r="6"/><circle cx="466" cy="299" r="6"/>
+    </g>
+  </g>
+
+  <path d="M302 350V382" fill="none" stroke="#B46240" stroke-width="9" marker-end="url(#hbm-arrow)" data-flow="physical" data-from="dram-tsv-stack" data-to="base-die"/>
+
+  <g id="base-logic" stroke="#D2B39D" stroke-width="6" stroke-linejoin="round">
+    <rect data-concept="base-die" x="368" y="410" width="64" height="60" rx="8" fill="#B46240"/>
+    <path d="M90 426H160V470H230V424H300V470H370V424H440V470H516" fill="none" stroke="#17161C"/>
+    <path d="M98 482H516" fill="none" stroke="#5C3B2B"/>
+  </g>
+
+  <path d="M548 448H598" fill="none" stroke="#B46240" stroke-width="9" marker-end="url(#hbm-arrow)" data-flow="test" data-from="base-die" data-to="test"/>
+
+  <g id="ate-gate" stroke="#D2B39D" stroke-width="6" stroke-linejoin="round">
+    <rect data-concept="test" x="610" y="294" width="128" height="190" rx="8" fill="#17161C"/>
+    <rect x="630" y="320" width="88" height="60" fill="#5C3B2B"/>
+    <path d="M640 356L652 344L664 362L678 334L690 352L708 336" fill="none" stroke="#B46240" stroke-width="6"/>
+    <g fill="#6A6C72" stroke="none">
+      <circle cx="642" cy="410" r="7"/><circle cx="666" cy="410" r="7"/><circle cx="690" cy="410" r="7"/><circle cx="714" cy="410" r="7"/>
+      <circle cx="642" cy="434" r="7"/><circle cx="666" cy="434" r="7"/><circle cx="690" cy="434" r="7"/><circle cx="714" cy="434" r="7"/>
+    </g>
+    <path d="M632 462H716" fill="none" stroke="#B46240"/>
+  </g>
+
+  <path d="M675 492C675 548 630 566 596 584" fill="none" stroke="#B46240" stroke-width="9" marker-end="url(#hbm-arrow)" data-flow="qualified-output" data-from="test" data-to="integration"/>
+
+  <g id="gpu-integration" stroke="#D2B39D" stroke-width="6" stroke-linejoin="round">
+    <rect data-concept="integration" x="248" y="594" width="64" height="60" rx="8" fill="#6A6C72"/>
+    <rect x="178" y="620" width="188" height="92" rx="5" fill="#B46240" stroke="#17161C"/>
+    <path d="M198 644H344M198 668H344M198 692H320" fill="none" stroke="#D2B39D" stroke-width="5"/>
+    <g fill="#17161C" stroke="#D2B39D" stroke-width="4">
+      <rect x="430" y="626" width="112" height="18"/><rect x="430" y="646" width="112" height="18"/>
+      <rect x="430" y="666" width="112" height="18"/><rect x="430" y="686" width="112" height="18"/>
+    </g>
+    <path d="M382 614V720" fill="none" stroke="#5C3B2B"/>
+    <path d="M394 710H576" fill="none" stroke="#B46240" stroke-width="5"/>
+  </g>
+</svg>

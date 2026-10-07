@@ -1,0 +1,58 @@
+✔ check-all 呼叫的 29 支 child tool 全部進版控 (394.977ms)
+✔ report-only operator tool 全部進版控 (11.296458ms)
+✖ EP49+ recording workflow production files 全部進版控 (41.719166ms)
+✔ 寫死的清單與 check-all 實際呼叫的一致（雙向） (0.5635ms)
+✖ 資料與共用模組進版控 · module-load 必需（缺了 import 就 throw） (87.244958ms)
+✔ 資料與共用模組進版控 · runtime 必需（載得起來，但那一關跑不完） (96.4915ms)
+✔ 資料與共用模組進版控 · 缺了會降級而不是失敗（仍要進版控，否則降級是隱形的） (21.73175ms)
+✔ 29 支 child tool 語法正確，且每一個 import 目標都解析得到 (581.938167ms)
+✔ negative fixture：相對 import 指向不存在的檔，必須被抓到 (0.855709ms)
+✔ 工具用到的外部套件都在 package.json 宣告過 (3.567167ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 8
+ℹ fail 2
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1291.49975
+
+✖ failing tests:
+
+test at docs/self-media/podcast/tools/gate-inventory.test.mjs:215:1
+✖ EP49+ recording workflow production files 全部進版控 (41.719166ms)
+  AssertionError [ERR_ASSERTION]: tools/check-industry-map-curriculum.mjs 存在但**沒進版控**——錄音快速路徑或 scheduler 直接引用，漏檔會讓 clean clone 到錄音日才壞。工作樹跑得動不算數，別人 clone 下來就沒有。
+      at assertShipped (file:///Users/chenkuichen/app/test/docs/self-media/podcast/tools/gate-inventory.test.mjs:192:12)
+      at TestContext.<anonymous> (file:///Users/chenkuichen/app/test/docs/self-media/podcast/tools/gate-inventory.test.mjs:217:5)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at docs/self-media/podcast/tools/gate-inventory.test.mjs:245:3
+✖ 資料與共用模組進版控 · module-load 必需（缺了 import 就 throw） (87.244958ms)
+  AssertionError [ERR_ASSERTION]: tools/lib/weekly-scorecard-dividend.mjs 存在但**沒進版控**——module-load 必需（缺了 import 就 throw）。工作樹跑得動不算數，別人 clone 下來就沒有。
+      at assertShipped (file:///Users/chenkuichen/app/test/docs/self-media/podcast/tools/gate-inventory.test.mjs:192:12)
+      at TestContext.<anonymous> (file:///Users/chenkuichen/app/test/docs/self-media/podcast/tools/gate-inventory.test.mjs:246:30)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

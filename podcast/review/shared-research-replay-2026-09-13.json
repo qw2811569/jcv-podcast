@@ -1,0 +1,71 @@
+{
+  "status": "PASS",
+  "as_of": "2026-09-13",
+  "source_sha": "434fa55cf7b7df34b1a5b3b4b9e74cb84d982e2cb7c6cb0c7e8aba71933f8f6a",
+  "records": 97,
+  "source_files": 11,
+  "backend": "isolated-local-real-hybrid-store",
+  "live_remote_verified": false,
+  "model_called": false,
+  "real_packet_selections": [
+    {
+      "code": "2317",
+      "source_sha": "434fa55cf7b7df34b1a5b3b4b9e74cb84d982e2cb7c6cb0c7e8aba71933f8f6a",
+      "record_ids": [
+        "company:ai-server:2317",
+        "outcome:EP40-2317",
+        "chain:ai-server:ai-nvda-dc-q2",
+        "lesson:EP32-記憶體",
+        "selection:method"
+      ],
+      "chars": 3959
+    },
+    {
+      "code": "8227",
+      "source_sha": "434fa55cf7b7df34b1a5b3b4b9e74cb84d982e2cb7c6cb0c7e8aba71933f8f6a",
+      "record_ids": [
+        "company:directory:8227",
+        "lesson:EP32-記憶體",
+        "selection:method"
+      ],
+      "chars": 2461
+    }
+  ],
+  "diagnostic_selection_max_chars": 6000,
+  "default_budget_selection": {
+    "max_chars": 1500,
+    "chars": 1490,
+    "record_ids": [
+      "company:ai-server:2317",
+      "outcome:EP40-2317"
+    ],
+    "excluded": [
+      {
+        "id": "chain:ai-server:ai-nvda-dc-q2",
+        "reason": "maxChars-exceeded"
+      },
+      {
+        "id": "lesson:EP32-記憶體",
+        "reason": "maxChars-exceeded"
+      },
+      {
+        "id": "selection:method",
+        "reason": "maxChars-exceeded"
+      }
+    ]
+  },
+  "publication": {
+    "status": "LOCAL_ONLY",
+    "readback": {
+      "status": "LOCAL_ONLY",
+      "immutableBackend": "local",
+      "latestBackend": "local",
+      "latestPointsHere": true
+    }
+  },
+  "pinned_old_version_preserved": true,
+  "pinned_missing_blocked": true,
+  "historical_future_excluded": true,
+  "course_source_same_sha": true,
+  "briefing_fixture_receipt": "shared-research-binding-2026-09-13.json"
+}

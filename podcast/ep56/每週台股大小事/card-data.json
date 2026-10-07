@@ -1,0 +1,166 @@
+{
+  "schema_version": "weekly-taiwan-watch-card-data/v3",
+  "episode": "EP56",
+  "series": "每週台股大小事",
+  "window": {
+    "start": "2026-09-21",
+    "end": "2026-09-25",
+    "timezone": "Asia/Taipei"
+  },
+  "built_from": {
+    "feed_sha256": "974fcf104d650daa31d7eb2c3ad651eb3df10c6f3e067c26f2e47d16b8117044",
+    "calendar_sha256": "9d13afe499233d013e4ae5acf6fc2cbf3213f0bf3c5b7f42d29c755cedbbc1c7",
+    "editorial_sha256": "3e4c54f7f7888d03001e81243c4afcbd21baa1447f5312e34f278237f1ddc3dd"
+  },
+  "cover": {
+    "index": 1,
+    "role": "cover",
+    "kicker": "國巨、奇鋐、雙鴻",
+    "scope": "三場海外法說接力登場",
+    "date_range": "2026-09-21(Mon) 至 2026-09-25(Fri)",
+    "headline": "每週台股大小事",
+    "box_label": "本週法說重點",
+    "question": "被動元件與散熱模組三家公司本週接連在香港對法人說明，第三季展望能不能延續上季的成長理由？",
+    "footer_left": "台灣事件 × 3",
+    "footer_right": "全球事件 × 0｜資料截至 2026-09-18(Fri)",
+    "events": [
+      {
+        "date_label": "2026-09-21(Mon)",
+        "market_label": "台灣",
+        "title": "國巨香港法說登場",
+        "lens_label": "上季理由",
+        "lens_text": "毛利改善來自報價調整與AI產品組合擴大。"
+      },
+      {
+        "date_label": "2026-09-22(Tue) 至 2026-09-24(Thu)",
+        "market_label": "台灣",
+        "title": "奇鋐香港連場法說",
+        "lens_label": "對照基準",
+        "lens_text": "第二季毛利率三成二五七，本場看是否延續。"
+      },
+      {
+        "date_label": "2026-09-23(Wed)",
+        "market_label": "台灣",
+        "title": "雙鴻香港法說登場",
+        "lens_label": "本週分岔",
+        "lens_text": "雙鴻與奇鋐本週漲幅出現六個百分點以上落差。"
+      }
+    ]
+  },
+  "cards": [
+    {
+      "index": 2,
+      "role": "preview-1",
+      "event_id": "yageo-hk-conference",
+      "evidence_claim_ids": [
+        "yageo-hk-conference-date"
+      ],
+      "market": "taiwan",
+      "section": "preview",
+      "date_label": "2026-09-21(Mon)",
+      "time_label": "台灣時間 14:00 美銀亞太投資論壇",
+      "title": "國巨香港法說登場",
+      "headline": "國巨第三季，要聽報價還是 AI？",
+      "fact": "國巨（2327）2026-09-21(Mon) 14:00於香港受邀參加美銀2026亞太投資論壇。",
+      "box_label": "重點看什麼",
+      "watch": "第二季毛利改善的理由是報價調整與AI產品組合，這場要聽第三季這兩項是否延續。",
+      "details": [
+        {
+          "label": "上季理由",
+          "text": "毛利改善來自報價調整與AI產品組合擴大。"
+        },
+        {
+          "label": "觀察重點",
+          "text": "積層陶瓷電容一成九、運算與企業系統約兩成七；第三季能再提高嗎？"
+        },
+        {
+          "label": "下修條件",
+          "text": "公司若講第三季報價回落或運算與企業系統占比下滑即降級。"
+        }
+      ],
+      "uncertainty": null,
+      "source_labels": [
+        "官方：公開資訊觀測站（國巨）",
+        "交叉：MoneyDJ（國巨）"
+      ],
+      "footer_note": null,
+      "tone": "light"
+    },
+    {
+      "index": 3,
+      "role": "preview-2",
+      "event_id": "avc-hk-conference",
+      "evidence_claim_ids": [
+        "avc-hk-conference-date"
+      ],
+      "market": "taiwan",
+      "section": "preview",
+      "date_label": "2026-09-22(Tue) 至 2026-09-24(Thu)",
+      "time_label": "台灣時間 08:00 香港法說起始",
+      "title": "奇鋐香港連場法說",
+      "headline": "奇鋐連兩場，毛利率是關鍵字",
+      "fact": "奇鋐（3017）2026-09-22(Tue) 起在香港連續參加美銀與里昂兩場亞太投資論壇。",
+      "box_label": "重點看什麼",
+      "watch": "這兩場論壇要追的是伺服器產品組合能否延續，決定第三季毛利率方向。",
+      "details": [
+        {
+          "label": "對照基準",
+          "text": "第二季毛利率三成二五七，本場看是否延續。"
+        },
+        {
+          "label": "撤回條件",
+          "text": "毛利率下探三成以下，或伺服器占比明確下修即撤回。"
+        },
+        {
+          "label": "沉默處理",
+          "text": "公司未新增展望時，維持原判斷不降級。"
+        }
+      ],
+      "uncertainty": null,
+      "source_labels": [
+        "官方：公開資訊觀測站（奇鋐）",
+        "交叉：MoneyDJ（奇鋐）"
+      ],
+      "footer_note": null,
+      "tone": "light"
+    },
+    {
+      "index": 4,
+      "role": "preview-3",
+      "event_id": "auras-hk-conference",
+      "evidence_claim_ids": [
+        "auras-hk-conference-date"
+      ],
+      "market": "taiwan",
+      "section": "preview",
+      "date_label": "2026-09-23(Wed)",
+      "time_label": "台灣時間 09:00 美銀亞太投資論壇",
+      "title": "雙鴻香港法說登場",
+      "headline": "雙鴻同場競爭，用來對照奇鋐",
+      "fact": "雙鴻（3324）2026-09-23(Wed) 09:00於香港受邀參加2026美銀亞太投資論壇。",
+      "box_label": "重點看什麼",
+      "watch": "雙鴻與奇鋐同屬散熱模組，本週股價表現已經分岔，這場法說用來檢驗分岔是否有公司特有的理由。",
+      "details": [
+        {
+          "label": "本週分岔",
+          "text": "雙鴻與奇鋐本週漲幅出現六個百分點以上落差。"
+        },
+        {
+          "label": "整層假設",
+          "text": "若差距收斂，代表這波是整層一起被買。"
+        },
+        {
+          "label": "個股假設",
+          "text": "若雙鴻轉弱、奇鋐守住，才多一分公司特有理由。"
+        }
+      ],
+      "uncertainty": null,
+      "source_labels": [
+        "官方：公開資訊觀測站（雙鴻）",
+        "交叉：MoneyDJ（雙鴻）"
+      ],
+      "footer_note": null,
+      "tone": "dark"
+    }
+  ]
+}

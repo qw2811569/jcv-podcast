@@ -1,0 +1,55 @@
+{
+  "page_id": "3df41c31-5276-8161-8ab0-ce40e1112593",
+  "toggle_id": "3e441c31-5276-81ca-b333-d7a82725e413",
+  "before_child_blocks": 544,
+  "after_child_blocks": 548,
+  "changed_text_blocks": 56,
+  "inserted_marker_blocks": 4,
+  "inserted_marker_block_ids": [
+    "3e441c31-5276-81f7-9966-ef80e6c35a94",
+    "3e441c31-5276-811f-b63b-ca435551f955",
+    "3e441c31-5276-81a5-8dca-f1eac27093a8",
+    "3e441c31-5276-81dd-b605-d17a9e6deeff"
+  ],
+  "replaced_block_ids": [],
+  "update_method": "Existing paragraph blocks updated by exact old_str to new_str via notion update_content; marker blocks inserted with patch_block_children as heading_2.",
+  "transcript_exact": true,
+  "start_markers": 2,
+  "end_markers": 2,
+  "anchor_adjacency": {
+    "all_pass": true,
+    "starts": [
+      {
+        "marker_block_id": "3e441c31-5276-81f7-9966-ef80e6c35a94",
+        "next_block_id": "3e441c31-5276-81d1-86af-f5242515e1c5",
+        "next_text": "[01:35] 但是這禮拜其實,從禮拜到禮拜十啊,外資還是在上市這邊賣掉1050億。",
+        "pass": true
+      },
+      {
+        "marker_block_id": "3e441c31-5276-81a5-8dca-f1eac27093a8",
+        "next_block_id": "3e441c31-5276-8150-9c99-e1e6c0352303",
+        "next_text": "[16:52] 同一禮拜啊",
+        "pass": true
+      }
+    ],
+    "ends": [
+      {
+        "marker_block_id": "3e441c31-5276-811f-b63b-ca435551f955",
+        "previous_block_id": "3e441c31-5276-81f8-8abe-db3564c02b70",
+        "previous_text": "[03:51] 不是資金結構的換手。",
+        "pass": true
+      },
+      {
+        "marker_block_id": "3e441c31-5276-81dd-b605-d17a9e6deeff",
+        "previous_block_id": "3e441c31-5276-815b-b51a-e7821f6437d8",
+        "previous_text": "[17:54] 它在營收的佔比跟毛利率的走向比較重要",
+        "pass": true
+      }
+    ]
+  },
+  "root_blocks_unchanged": true,
+  "properties_unchanged": true,
+  "forbidden_annotations": [],
+  "projection_sha256": "87ee96b17857e07ae02792e2ca45196e80358cb7291b643fc76b612751dde0c0",
+  "verified_at": "2026-09-23T15:11:18Z"
+}

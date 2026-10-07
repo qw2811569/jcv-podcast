@@ -1,0 +1,102 @@
+{
+  "schema_version": "friday-event-review/v3",
+  "episode": "ep56",
+  "air_date": "2026-09-18",
+  "status": "recording_ready",
+  "source_register": {
+    "path": "ep52/event-forward-register.json",
+    "sha256": "4bff72b18ba03ff26ca68d8a1498a342d09b51a0e87b2ea5ed8739b6a95dada6"
+  },
+  "events": [
+    {
+      "broadcast": true,
+      "checkpoint": "2026-09-21",
+      "date": "2026-09-10",
+      "event_id": "mlcc-august-revenue-checkpoint",
+      "linked_call_id": null,
+      "observed_result": "禾伸堂八月合併營收十四億三千九百七十六萬元，年增百分之三十三點二二、月減百分之四點零八，比原先要求的百分之三十七低了三點七八個百分點；同一個月國巨年增百分之五十一點八零、華新科年增百分之四十五點五四，三家都在成長。",
+      "outcome": "未兌現",
+      "prior_view": "九月十日前看國巨、華新科與禾伸堂八月營收；禾伸堂年增至少守住百分之三十七，且三家公司同步成長，才把高階 MLCC 從觀察升成主線候選，任一條件落空就維持現金。",
+      "source": [
+        {
+          "kind": "official",
+          "title": "TWSE 開放資料 t187ap05_L 上市公司 115 年 8 月營業收入彙總表（資料年月 11508，2026-09-18 讀取）",
+          "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+          "as_of": "2026-09-18"
+        },
+        {
+          "kind": "news",
+          "title": "MoneyDJ｜禾伸堂 8 月營收年增 33%，今/明年營運可期（2026-09-08 發布，2026-09-18 複核）",
+          "url": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=18349e1c-38fe-41bf-affd-964e6a47da22",
+          "as_of": "2026-09-18"
+        }
+      ],
+      "source_event_id": "mlcc-august-revenue-checkpoint",
+      "stance": "修正",
+      "taiwan_market_implication": "禾伸堂的合併營收裡混著毛利率只有百分之五到十的代理業務，被動元件本業毛利率是百分之三十五到四十，代理長得比較快就會把合併年增拉低，所以這個門檻量到的是營收組合而不是高階 MLCC 的溫度。",
+      "updated_view": "我換一個標準：下一次不看合併營收年增，改看被動元件占營收的比重和毛利率走向，九月二十一日國巨在香港對美銀的場次是第一個查核點。高階 MLCC 這一段在那之前還是留現金。"
+    },
+    {
+      "broadcast": true,
+      "checkpoint": "2026-10-09",
+      "date": "2026-09-10",
+      "event_id": "tsmc-august-sales",
+      "linked_call_id": null,
+      "observed_result": "台積電八月合併營收五千一百四十八億零五百萬元，比七月的四千六百七十五億八千萬元多百分之十點一，年增百分之五十三點三二，比原先四千七百九十八億元的門檻多出三百五十億元。",
+      "outcome": "兌現",
+      "prior_view": "台積電九月十日公布八月營收；單月若達四千七百九十八億元，代表第三季財測下緣需要的月均速度先達標，若低於七月四千六百七十五點八億元，先降低先進製程向設備與材料擴散的預期。",
+      "source": [
+        {
+          "kind": "official",
+          "title": "TWSE 開放資料 t187ap05_L 上市公司 115 年 8 月營業收入彙總表（台積電當月營收 514,805,337 仟元，2026-09-18 讀取）",
+          "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+          "as_of": "2026-09-18"
+        },
+        {
+          "kind": "news",
+          "title": "Focus Taiwan｜TSMC posts record monthly revenue for August on strong AI demand（2026-09-10 發布，2026-09-18 複核）",
+          "url": "https://focustaiwan.tw/business/202609100014",
+          "as_of": "2026-09-18"
+        }
+      ],
+      "source_event_id": "tsmc-august-sales",
+      "stance": "維持",
+      "taiwan_market_implication": "七月加八月合計九千八百二十三億八千六百萬元，第三季財測下緣用一美元兌三十二元換算大約一萬四千二百七十二億元，九月只要再四千四百四十八億元就到得了，比八月實際少七百億元，所以下緣這一關幾乎不是變數了。",
+      "updated_view": "我把先進製程的關注順位往上提一格，但不把台積電的營收速度直接當成設備和材料同業的訂單，要各家自己的月營收和法說對上才算數；下一個查核點是十月九日前後的九月營收。"
+    },
+    {
+      "broadcast": true,
+      "checkpoint": "2026-09-25",
+      "date": "2026-09-11",
+      "event_id": "us-august-cpi",
+      "linked_call_id": null,
+      "observed_result": "八月消費者物價指數年增百分之三點四零，七月是百分之三點三七，只加速零點零三個百分點；核心年增反而從百分之二點四八降到百分之二點四五。十年期公債殖利率九月十一日百分之四點九六，九月十六日升到百分之五點零一，聯準會同一天升息一碼到百分之三點七五至四之後，九月十七日回落到百分之四點九四。",
+      "outcome": "兌現",
+      "prior_view": "美國九月十一日公布八月消費者物價指數；年增若重新加速且十年債殖利率同步上行，先壓低高估值電子股權重，通膨降溫且殖利率回落，才提高門檻層成長股的勝率。",
+      "source": [
+        {
+          "kind": "official",
+          "title": "BLS Public Data API 時間序列 CUUR0000SA0／CUUR0000SA0L1E（2026 年 8 月 334.980／338.041，2026-09-18 讀取）",
+          "url": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+          "as_of": "2026-09-18"
+        },
+        {
+          "kind": "official",
+          "title": "聯準會 2026-09-16 FOMC 聲明：升息一碼至 3-3/4 至 4 百分比，12 比 0 通過",
+          "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm",
+          "as_of": "2026-09-18"
+        },
+        {
+          "kind": "secondary",
+          "title": "美國財政部每日公債殖利率曲線 2026 年全年 CSV（09/11 4.96、09/16 5.01、09/17 4.94，2026-09-18 讀取）",
+          "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv",
+          "as_of": "2026-09-18"
+        }
+      ],
+      "source_event_id": "us-august-cpi",
+      "stance": "修正",
+      "taiwan_market_implication": "通膨沒有真的重新加速，殖利率在升息當天見高就回頭，壓在高評價電子頭上的利率風險本週先解除；台股這一週加權漲百分之二點一六、櫃買漲百分之四點三四，漲得最猛的正是估值最高的那一群。",
+      "updated_view": "這條規則我寫成兩個條件同時成立才動作，實際上兩邊都只動了零點零幾個百分點，等於整週沒有給任何訊號，而真正推動價格的是升息決議本身。我改成單看十年期殖利率的方向，並把聯準會決議日當成觸發點，九月二十五日收盤先驗一次殖利率有沒有繼續回落。"
+    }
+  ]
+}

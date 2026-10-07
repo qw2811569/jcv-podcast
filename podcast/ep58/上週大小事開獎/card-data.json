@@ -1,0 +1,175 @@
+{
+  "schema_version": "weekly-taiwan-watch-card-data/v3",
+  "episode": "EP58",
+  "series": "大小事後來呢",
+  "window": {
+    "start": "2026-09-21",
+    "end": "2026-10-02",
+    "timezone": "Asia/Taipei"
+  },
+  "built_from": {
+    "feed_sha256": "a7f5de6fb1bc74c9acbca66df752beb6686693ea29b031781acfd5de86dd595b",
+    "calendar_sha256": "30b88006f46d88d5994c8b19175f4f2e5ac6e35bc4f27fa1b95ec70c87cca1e8",
+    "editorial_sha256": "ea61f739955b1f665b404503c4f41707e9d24a10b4409761772006851ddc1750"
+  },
+  "cover": {
+    "index": 1,
+    "role": "cover",
+    "kicker": "國巨、奇鋐、雙鴻、健策",
+    "scope": "後來股價：2026-09-24(Thu) 至 2026-10-02(Fri)",
+    "date_range": "2026-09-21(Mon) 至 2026-10-02(Fri)",
+    "headline": "雙鴻贏奇鋐，國巨輸大盤",
+    "box_label": "接下來的預測（倍數＝未來本益比）",
+    "question": "照公司展望與假設算本益比：雙鴻25倍、奇鋐29倍、國巨31倍。看到十一月十三日收盤：雙鴻表現贏奇鋐，國巨落後大盤。",
+    "footer_left": "台灣事件 × 3",
+    "footer_right": "全球事件 × 0｜收盤截至 2026-10-02(Fri)｜預測日 2026-10-03(Sat)",
+    "events": [
+      {
+        "date_label": "2026-09-21(Mon) 至 2026-09-23(Wed)",
+        "market_label": "台灣",
+        "title": "國巨香港兩場法說之後",
+        "lens_label": "估值",
+        "lens_text": "未來本益比31倍：照七八月營收速度推未來四季每股賺約20.1元；同業未來本益比華新科35倍、凱美25倍。"
+      },
+      {
+        "date_label": "2026-09-22(Tue) 至 2026-09-24(Thu)",
+        "market_label": "台灣",
+        "title": "奇鋐香港連場法說之後",
+        "lens_label": "估值",
+        "lens_text": "未來本益比29倍：公司說ASIC第四季大量生產，推未來四季每股賺117元。"
+      },
+      {
+        "date_label": "2026-09-23(Wed)",
+        "market_label": "台灣",
+        "title": "雙鴻法說後，與奇鋐的差距",
+        "lens_label": "估值",
+        "lens_text": "雙鴻董事長看明年營收成長更快，以明年上半年增七成估；未來四季本益比雙鴻25倍、健策79倍。"
+      }
+    ]
+  },
+  "cards": [
+    {
+      "index": 2,
+      "role": "review-1",
+      "event_id": "yageo-hk-conference",
+      "evidence_claim_ids": [
+        "yageo-hk-conference-result",
+        "yageo-after-20261002",
+        "yageo-forward-pe-20261002"
+      ],
+      "market": "taiwan",
+      "section": "review",
+      "date_label": "2026-09-21(Mon) 至 2026-09-23(Wed)",
+      "time_label": null,
+      "title": "國巨香港兩場法說之後",
+      "headline": "國巨反彈後，預測落後大盤",
+      "fact": "國巨（2327）九月二十一日與二十二至二十三日在香港兩場論壇都掛九月八日簡報；九月十八日收550元，二十四日收580元。",
+      "box_label": "消息之後",
+      "watch": "九月二十四日到十月二日再漲7.93%，收626元；七月曾從1,140元跌到456.5元。",
+      "details": [
+        {
+          "label": "估值",
+          "text": "未來本益比31倍：照七八月營收速度推未來四季每股賺約20.1元；同業未來本益比華新科35倍、凱美25倍。"
+        },
+        {
+          "label": "目前判斷",
+          "text": "先當作營收不再加速，預測國巨表現落後加權指數。"
+        },
+        {
+          "label": "下一個檢查點",
+          "text": "九月營收超過179億，就代表營收還在加速，看法要改。"
+        }
+      ],
+      "uncertainty": null,
+      "source_labels": [
+        "官方：公開資訊觀測站（上市）／證交所／公開資訊觀測站",
+        "交叉：股市神探／FinMind"
+      ],
+      "footer_note": null,
+      "tone": "light"
+    },
+    {
+      "index": 3,
+      "role": "review-2",
+      "event_id": "avc-hk-conference",
+      "evidence_claim_ids": [
+        "avc-hk-conference-result",
+        "avc-after-20261002",
+        "avc-q2-mops",
+        "avc-forward-pe-20261002"
+      ],
+      "market": "taiwan",
+      "section": "review",
+      "date_label": "2026-09-22(Tue) 至 2026-09-24(Thu)",
+      "time_label": null,
+      "title": "奇鋐香港連場法說之後",
+      "headline": "差距縮回十點內，改看雙鴻",
+      "fact": "奇鋐（3017）九月二十二至二十四日赴香港兩場論壇，仍掛八月十二日第二季簡報。",
+      "box_label": "消息之後",
+      "watch": "九月十一日起雙鴻比奇鋐多漲的幅度，從20.25縮到8.58個百分點，碰到上週定的重評線。",
+      "details": [
+        {
+          "label": "估值",
+          "text": "未來本益比29倍：公司說ASIC第四季大量生產，推未來四季每股賺117元。"
+        },
+        {
+          "label": "目前判斷",
+          "text": "奇鋐獲利較實但未來本益比較高：預測雙鴻表現贏奇鋐。"
+        },
+        {
+          "label": "下一個檢查點",
+          "text": "雙鴻九月營收若不到31億，第三季沒達指引，改回看奇鋐。"
+        }
+      ],
+      "uncertainty": null,
+      "source_labels": [
+        "官方：公開資訊觀測站（上市）／證交所／櫃買中心／公開資訊觀測站",
+        "交叉：股市神探／FinMind／鉅亨網"
+      ],
+      "footer_note": null,
+      "tone": "light"
+    },
+    {
+      "index": 4,
+      "role": "review-3",
+      "event_id": "auras-hk-conference",
+      "evidence_claim_ids": [
+        "auras-hk-conference-result",
+        "cooling-after-20261002",
+        "cooling-q2-mops",
+        "cooling-forward-pe-20261002",
+        "jentech-aug-self-20260929"
+      ],
+      "market": "taiwan",
+      "section": "review",
+      "date_label": "2026-09-23(Wed)",
+      "time_label": null,
+      "title": "雙鴻法說後，與奇鋐的差距",
+      "headline": "雙鴻贏奇鋐，健策先漲一成",
+      "fact": "雙鴻（3324）九月二十三日香港論壇仍掛八月十八日簡報。",
+      "box_label": "消息之後",
+      "watch": "九月二十四日到十月二日，雙鴻跌11.99%、健策跌1.73%；健策近四季本益比153倍。",
+      "details": [
+        {
+          "label": "估值",
+          "text": "雙鴻董事長看明年營收成長更快，以明年上半年增七成估；未來四季本益比雙鴻25倍、健策79倍。"
+        },
+        {
+          "label": "目前判斷",
+          "text": "健策毛利率創新高、八月獲利還在加速，預測先漲一成。"
+        },
+        {
+          "label": "下一個檢查點",
+          "text": "健策先跌破6,120元就不看多；結果看十一月十三日收盤。"
+        }
+      ],
+      "uncertainty": null,
+      "source_labels": [
+        "官方：公開資訊觀測站（上櫃）／證交所／櫃買中心／公開資訊觀測站",
+        "交叉：股市神探／FinMind／MoneyDJ／鉅亨網／富聯網"
+      ],
+      "footer_note": null,
+      "tone": "dark"
+    }
+  ]
+}

@@ -1,0 +1,121 @@
+{
+  "schema_version": "sector-card-editorial/v1",
+  "episode": 55,
+  "headline": "這週沒有主軸，強股分散",
+  "subtitle": "價格前段跨光電、資訊服務、半導體等多類；\n壓力端各別承壓，沒有共同子產業。",
+  "next_checkpoint": "2026-09-23(Wed) 收盤再看：前段是否收斂到共同子產業，並有成交占比支持。",
+  "selection_scope": "沿全市場排名往後檢查，確認前段仍分散在不同大類；這不是完整排除所有同鏈公司的結果。",
+  "card_verdict_path": "ep55/本週族群榜/card-verdict.json",
+  "business_tags": [
+    {
+      "stock_id": "6226",
+      "business_tag": "光電",
+      "source_keys": ["canonical_ranking", "product_research"]
+    },
+    {
+      "stock_id": "6221",
+      "business_tag": "資訊服務",
+      "source_keys": ["canonical_ranking", "product_research"]
+    },
+    {
+      "stock_id": "6683",
+      "business_tag": "半導體",
+      "source_keys": ["canonical_ranking", "product_research"]
+    },
+    {
+      "stock_id": "6715",
+      "business_tag": "電子零組件",
+      "source_keys": ["canonical_ranking", "product_research"]
+    },
+    {
+      "stock_id": "3467",
+      "business_tag": "半導體",
+      "source_keys": ["canonical_ranking", "product_research"]
+    },
+    {
+      "stock_id": "2468",
+      "business_tag": "資訊服務",
+      "source_keys": ["canonical_ranking", "product_research"]
+    },
+    {
+      "stock_id": "6945",
+      "business_tag": "生技醫療",
+      "source_keys": ["canonical_ranking", "product_research"]
+    },
+    {
+      "stock_id": "6739",
+      "business_tag": "其他電子",
+      "source_keys": ["canonical_ranking", "product_research"]
+    },
+    {
+      "stock_id": "7825",
+      "business_tag": "其他電子",
+      "source_keys": ["canonical_ranking", "product_research"]
+    },
+    {
+      "stock_id": "5314",
+      "business_tag": "其他",
+      "source_keys": ["canonical_ranking", "product_research"]
+    }
+  ],
+  "strong_signal": {
+    "stock_ids": ["6226", "6221", "6683", "6715", "3467", "2468", "6945"],
+    "members": [
+      { "stock_id": "6226", "rank": 1, "return_pct": 33 },
+      { "stock_id": "6221", "rank": 2, "return_pct": 24.89 },
+      { "stock_id": "6683", "rank": 3, "return_pct": 23.64 },
+      { "stock_id": "6715", "rank": 4, "return_pct": 22.24 },
+      { "stock_id": "3467", "rank": 5, "return_pct": 22.18 },
+      { "stock_id": "2468", "rank": 6, "return_pct": 21.93 },
+      { "stock_id": "6945", "rank": 7, "return_pct": 21.83 }
+    ],
+    "role_groups": [
+      { "label": "光電", "stock_ids": ["6226"] },
+      { "label": "資訊服務", "stock_ids": ["6221", "2468"] },
+      { "label": "半導體", "stock_ids": ["6683", "3467"] },
+      { "label": "電子零組件", "stock_ids": ["6715"] },
+      { "label": "生技醫療", "stock_ids": ["6945"] }
+    ],
+    "source_keys": ["canonical_ranking", "product_research"]
+  },
+  "pressure_signal": {
+    "stock_ids": ["6739", "7825", "5314"],
+    "product_scope": "其他電子與其他類別各別承壓",
+    "source_keys": ["canonical_ranking", "product_research"]
+  },
+  "boundary": "前段分散多類；沒有共同子產業＋成交占比證據",
+  "sources": {
+    "canonical_ranking": {
+      "kind": "local",
+      "path": "ep55/sector-board.json",
+      "sha256": "ba847374d4440345a91d785baf22540e87e9e8ccfac3f160bf4375aa7a6acd6a"
+    },
+    "product_research": {
+      "kind": "local",
+      "path": "ep55/cowork/staged/research-pack.md",
+      "sha256": "100d677d13cad577fc5a1bdc49bf31d27406dced6e62021c6ae31377625b3f66"
+    }
+  },
+  "official_sources": [
+    {
+      "source_id": "twse-company-master",
+      "stock_ids": ["6226", "6715", "2468"],
+      "source_tier": "official_exchange",
+      "publisher": "TWSE",
+      "supports_public_labels": ["光電", "電子零組件", "資訊服務"],
+      "urls": ["https://openapi.twse.com.tw/v1/opendata/t187ap03_L"],
+      "checked_on": "2026-09-16(Wed)"
+    },
+    {
+      "source_id": "tpex-company-master",
+      "stock_ids": ["6221", "6683", "3467", "6945", "6739", "7825", "5314"],
+      "source_tier": "official_exchange",
+      "publisher": "TPEx",
+      "supports_public_labels": ["資訊服務", "半導體", "生技醫療", "其他電子", "其他"],
+      "urls": ["https://www.tpex.org.tw/openapi/v1/mopsfin_t187ap03_O"],
+      "checked_on": "2026-09-16(Wed)"
+    }
+  ],
+  "_review_status": "codex-round-2-current-source-fix",
+  "_claims_boundary": "官方大類、同窗價格與研究包的無主軸定調；未宣稱共同訂單、客戶或上漲催化。"
+}

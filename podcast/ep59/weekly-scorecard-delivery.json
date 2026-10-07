@@ -1,0 +1,126 @@
+{
+  "schema_version": "weekly-scorecard-delivery/v1",
+  "status": "CARD_READY",
+  "episode": "ep59",
+  "window": {
+    "week_start": "2026-09-22",
+    "end": "2026-09-29",
+    "label": "2026-09-22(Tue) → 2026-09-29(Tue)"
+  },
+  "generated_at": "2026-09-30T11:19:00.125Z",
+  "published": false,
+  "input_binding_scope": "delivery_checked_sources_not_historical_capture",
+  "unbound_render_inputs": [
+    "local_font_bytes",
+    "browser_runtime"
+  ],
+  "inputs": [
+    {
+      "path": "../../podcast/tracking-universe.md",
+      "sha256": "e6f37c02c996d436d236916cf5bc324984cb37114cb7075a9d95645d0c90cc7b"
+    },
+    {
+      "path": "holdings-disclosure-ledger.json",
+      "sha256": "dcfccdcb84482cb3358ef7087b1159d2180f9ea4341f86b3ba257e0cbe61022d"
+    },
+    {
+      "path": "ep57/weekly-scorecard-2026-09-22-data.json",
+      "sha256": "cbf126c2b2384f9f1f0269edd82d91f84ddc009414205a09cde891a2c8a067de"
+    },
+    {
+      "path": "tools/run-weekly-scorecard.mjs",
+      "sha256": "8ab7bbb7b3da973f69d2e1bfad5fbb9c4a995d89fd1774783f35f8344488f774"
+    },
+    {
+      "path": "tools/collect-weekly-scorecard.mjs",
+      "sha256": "712d36a2d06236656f563a63ef2ce6d293c6a61526f85581afe0d6775c8b0528"
+    },
+    {
+      "path": "tools/verify-weekly-scorecard.mjs",
+      "sha256": "4de764f9d3fb209e7f96f571c4a36db7a5d9cfd7fd1fa6f89063045c23d1c292"
+    },
+    {
+      "path": "tools/gen-weekly-scorecard.mjs",
+      "sha256": "c4ba057bb9308450a82b363da892806486f00ce95b59071a85f5a9a0b6cd7b9a"
+    },
+    {
+      "path": "tools/episode-types.json",
+      "sha256": "5593041fe7ee9486e938a9c7f109029dab43cc5d57dab8cc1d2f90268f1ea150"
+    },
+    {
+      "path": "tools/lib/episode-contract.mjs",
+      "sha256": "ffa80f613b964bdca0f1c1715919045b93419d19ae65e017cc9a224245d79b7d"
+    },
+    {
+      "path": "tools/lib/scorecard-render.mjs",
+      "sha256": "90fb86915a8eb812306e040ceb7f9de8e4769a47eabd52bcc43dd4cedbdc0cf3"
+    },
+    {
+      "path": "tools/lib/correction-display-decisions.mjs",
+      "sha256": "94df0f65b30583b0ce9e5e801463bda2be6384fc19d9aa34f96a30f248442550"
+    },
+    {
+      "path": "tools/lib/episode-artifacts.mjs",
+      "sha256": "8574b605a053fbab3fb400c76256474a0ad2355fd52b7cadee0d96ebdd4feb2d"
+    },
+    {
+      "path": "tools/lib/disclosure-ledger.mjs",
+      "sha256": "148061244556095f8e29ede4af464004cc0cfe71a9f82a6671d76a3fed877424"
+    },
+    {
+      "path": "tools/lib/scorecard-sources.mjs",
+      "sha256": "b02083792df6d43c56601fdcbcda09a4d003c726bbdc3e1c7eb1751765d289aa"
+    },
+    {
+      "path": "tools/lib/weekly-scorecard-dividend.mjs",
+      "sha256": "430ffbe00ea89327836e61a586d0323b8f8a15341a36c029d1411a874cbb42f6"
+    },
+    {
+      "path": "tools/lib/official-capital-events.mjs",
+      "sha256": "52a43ab23ca4fa4b875824ae953b86c3d16fd678a621840ecdffa3c8bf1201b8"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "ep59/weekly-scorecard-2026-09-29-data.csv",
+      "sha256": "ab05b47dae423f1581e2ff56af369949cea43901767ea9c03df05740233f72ec"
+    },
+    {
+      "path": "ep59/weekly-scorecard-2026-09-29-cumulative-scan.json",
+      "sha256": "8170287b2da83076dbb33bf45df3a17fb27601e494975fbc5c5be9235adda764"
+    },
+    {
+      "path": "ep59/weekly-scorecard-2026-09-29-weekly-scan.json",
+      "sha256": "ba4240dd0a61adda920a2250daa4c6dcc897dd47ba428a3fcfbfc53a050520fa"
+    },
+    {
+      "path": "ep59/weekly-scorecard-2026-09-29-cumulative-events.json",
+      "sha256": "93fa5cc2dd45c784ed2aa29cc92f70cabd375cc9517806a1da0a343422a6786f"
+    },
+    {
+      "path": "ep59/weekly-scorecard-2026-09-29-weekly-events.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "ep59/weekly-scorecard-2026-09-29-capital-events.json",
+      "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
+    },
+    {
+      "path": "ep59/weekly-scorecard-2026-09-29-data.json",
+      "sha256": "00f56d6cc9e0368488fd84c8082ec6257592bedddda49ea0bc3c81a1d21eb79a"
+    },
+    {
+      "path": "ep59/每週對帳單/EP59-每週對帳單-2026-09-29.html",
+      "sha256": "71b86323afd3358df5ddd8de73703ffd23480cf12655b93a253572a2902c15e7"
+    },
+    {
+      "path": "ep59/每週對帳單/EP59-每週對帳單-2026-09-29.jpg",
+      "sha256": "20bba240a0dcec1b857bace08f2762a6aac3b879c18b163f845fe34ddba99e99"
+    }
+  ],
+  "image": {
+    "width": 1080,
+    "height": 1920
+  },
+  "review": "2026-09-30(Wed) 同一份已驗資料重新 render，修正 4 漲 4 跌 1 平與宏捷科 0.00% 灰色；獨立互審仍依 card-process receipt。"
+}

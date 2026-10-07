@@ -1,0 +1,69 @@
+{
+  "_purpose": "錄音 × 稿 × 卡 的三方指紋綁定。錄完立刻跑，之後任一邊改動 --verify 會指出是哪一邊漂了。",
+  "episode": "EP49",
+  "bound_at": "2026-08-27 08:41:04",
+  "audio": {
+    "rel": "ep49/20260826-EP49-MP3.mp3",
+    "sha256": "5ff62c45e6a4e929e8aa11eea5bccf95aadbad0f0a549ce72f189506640f29af",
+    "bytes": 19064667,
+    "duration_seconds": 1309,
+    "duration_source": "ffprobe"
+  },
+  "targets": [
+    {
+      "kind": "text",
+      "rel": "draft.md",
+      "sha256": "5654e8b155a8f49cf70cde2110625d43a401a459b94556c58cfad455a8c5c70b",
+      "bytes": 13745
+    },
+    {
+      "kind": "text",
+      "rel": "title-and-description.md",
+      "sha256": "7d68a4ebff432bd2d87a0b796fcd6bd7635412fce5fdb0cd310ae9d71f321708",
+      "bytes": 2360
+    },
+    {
+      "kind": "text",
+      "rel": "rundown.md",
+      "sha256": "7cca619f55bab3f86312f2871e8dd6d11449be9122d157b4d052a9286fa2e4da",
+      "bytes": 12326
+    },
+    {
+      "kind": "text",
+      "rel": "research.md",
+      "sha256": "663f27309f134825073dfb6e9c3a80a97bf81d964fcea25cffe48881e8ff178a",
+      "bytes": 49887
+    },
+    {
+      "kind": "card_html",
+      "rel": "EP49-每週對帳單-2026-08-25.html",
+      "sha256": "3de40c4ec24b7610786f9af91af6ad9c8c1c112a960b8c6995be038219c59575",
+      "bytes": 11410
+    },
+    {
+      "kind": "card_image",
+      "rel": "EP49-每週對帳單-2026-08-25.jpg",
+      "sha256": "a435a75fb4ab4e82f62f3b6d0556b470931c94983b614c26897461d8c2858309",
+      "bytes": 275266
+    },
+    {
+      "kind": "card_html",
+      "rel": "本週族群榜/EP49-本週族群榜-2026-08-26.html",
+      "sha256": "19c3da2fc7b82450e02ab7a19fb4398e0abd8a0f3b74d5750c52c8e20e7abbb7",
+      "bytes": 11360
+    },
+    {
+      "kind": "card_image",
+      "rel": "本週族群榜/EP49-本週族群榜-2026-08-26.jpg",
+      "sha256": "4e56a601fd3b08e2e1aaca8f400cc6bb07a70307ac8d93a497d3df529b006a87",
+      "bytes": 493701
+    }
+  ],
+  "out_of_scope": null,
+  "post_record_adaptations": [],
+  "post_record_adaptation_chain_schema": "recording-card-adaptation-chain/v1",
+  "post_record_adaptation_chain_roots": [],
+  "post_record_adaptation_chain_heads": [],
+  "signed_off_by": null,
+  "signed_off_note": null
+}

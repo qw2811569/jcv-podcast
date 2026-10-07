@@ -1,0 +1,20 @@
+{
+  "episode": "ep49",
+  "_why": "被當成 ASR 重複吐句刪掉的行。刪錯了就把該筆抄進 keep-repeats.json。",
+  "collapsed": [
+    {
+      "at": "07:59",
+      "start": 479.46,
+      "text": "然後就變成說,原本是三跟五練腿。"
+    }
+  ],
+  "kept_by_keep_repeats": [],
+  "dropped_by_drop_cues": [
+    {
+      "at": "06:58",
+      "dur": 3,
+      "text": "因為簡大是一個隨時都可以講出非常高品質的,",
+      "why": "large-v3 把前一 cue 的後半句重吐一次；獨立 small 與 MLX 轉錄都只辨識一次，下一 cue 直接接「內容」。"
+    }
+  ]
+}

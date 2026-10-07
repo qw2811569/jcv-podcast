@@ -1,0 +1,21 @@
+{
+  "schema_version": "audience-brief-correction/v1",
+  "episode": "ep59",
+  "corrected_at": "2026-09-30T10:58:22Z",
+  "corrected_by": "codex",
+  "reason_code": "SOURCE_UNIT_CONVERSION_ERROR",
+  "reason": "緯創模型的 money 單位是 TWD billion；九月營收 330／370／410 billion 應為 3,300／3,700／4,100 億，不是 330／370／410 億。原升格收據保留，不能冒充原主筆產出更正版。",
+  "original_promotion_sha256": "b944a37fa83d99dfee70210766e49637808653db74051025826094bbc38f5058",
+  "original_canonical_sha256": "a99769495b622bdddde32a50c4e6d4ea3e8b9d24768aee4ad67a84e540618823",
+  "corrected_canonical_sha256": "ad10ccd333b12449c04c2ff9307db04360f8b177253c7cc7581dac1a34d5d3a1",
+  "corrected_bytes": 7305,
+  "source": {
+    "path": "data/challenger-models/wistron-forward-model-20260917.json",
+    "sha256": "5256b241f55094c6a441b8b5220d9178834d75559d10269d06534e3b7e22aa17",
+    "unit": "TWD billion",
+    "september_revenue_billion": [330, 370, 410],
+    "september_revenue_yi": [3300, 3700, 4100]
+  },
+  "scope": ["one_sentence_answer", "next_public_checkpoint", "conditional_topics.valuation.method_by_subject"],
+  "not_a_new_model_output": true
+}

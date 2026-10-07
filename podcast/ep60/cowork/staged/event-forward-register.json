@@ -1,0 +1,52 @@
+{
+  "schema_version": "friday-event-forward/v1",
+  "episode": "ep60",
+  "air_date": "2026-10-02",
+  "status": "recording_ready",
+  "events": [
+    {
+      "broadcast": true,
+      "checkpoint": "2026-10-08",
+      "date": "2026-10-06",
+      "event_id": "ardentec-sigurd-kgi-conference-20261006",
+      "linked_call_id": null,
+      "source": [
+        {
+          "kind": "official",
+          "url": "https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1",
+          "title": "MOPS 法人說明會一覽表 2026-10：台星科 3265（上櫃）、矽格 6257（上市）2026-10-06 14:30 凱基證券聯合法人說明會，主旨「說明本公司營運概況」，皆未掛簡報檔；ep60 preclose intake 2026-10-01 18:32 封存、postclose 2026-10-02 16:03 複核",
+          "as_of": "2026-10-02"
+        },
+        {
+          "kind": "news",
+          "url": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=e467b452-37ce-4330-beda-4bcb75754291",
+          "title": "MoneyDJ 2026-09-22 15:34〈台星科10/6參加凱基證舉辦之聯合法說會〉：轉載重大訊息，主旨只有「說明本公司營運概況」",
+          "as_of": "2026-09-22"
+        }
+      ],
+      "stance": "十月六日台星科和矽格一起在凱基講營運概況，我只看一件事：台星科有沒有講出新的、有數字的東西，例如新客戶認證完成、量產收入從哪一季開始、或產能利用率。只重述第二季，或只講已經報導過的擴產和光通訊封裝，我就維持這週的判斷，不把它當成測試層的進場理由；有新數字，而且十月八日收盤台星科相對矽格追上三個百分點以上，我才把它升回候選。"
+    },
+    {
+      "broadcast": true,
+      "checkpoint": "2026-10-12",
+      "date": "2026-10-08",
+      "event_id": "largan-q3-results-20261008",
+      "linked_call_id": null,
+      "source": [
+        {
+          "kind": "official",
+          "url": "https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1",
+          "title": "MOPS 法人說明會一覽表 2026-10（上市）：大立光 3008 2026-10-08 14:30「115年第三季營運報告及說明115年第四季營運展望」，未掛簡報檔；ep60 preclose intake 2026-10-01 18:32 封存",
+          "as_of": "2026-10-01"
+        },
+        {
+          "kind": "news",
+          "url": "https://www.cna.com.tw/news/afe/202609300323.aspx",
+          "title": "中央社 2026-09-30 19:12〈大立光法說會10/8登場 CPO布局進展成焦點〉（趙敏雅）：董事長稱可變光圈第2季出貨量少、第3季才放量；光纖陣列首張訂單 7 月送樣、第 3 季底試產；屬公司說法與媒體整理",
+          "as_of": "2026-09-30"
+        }
+      ],
+      "stance": "大立光十月八日收盤後公布第三季，我拿第二季當尺：毛利率百分之四十九點四、營業利益率百分之三十七點七。董事長說可變光圈第三季才放量、良率好毛利會比較好，那第三季毛利率就該回到五成以上；回不到，而八月營收又已經年減一成六，我就認定新產品還沒變成獲利，不追。第三季毛利率站上五成、第四季展望沒有下修，我才把光學從觀察往上調，十月十二日收盤看市場怎麼回應。"
+    }
+  ]
+}

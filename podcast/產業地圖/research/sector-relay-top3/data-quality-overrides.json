@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "declared_on": "2026-09-09(Wed)",
+  "phase": "DATA_DEFECT_FOUND_AFTER_INITIAL_EXPLORATORY_RUN",
+  "purpose": "既有停用與新原件交叉核對；修復資料品質，不改窗、策略、成員或背景門檻",
+  "overrides": [
+    {
+      "stock_id": "6669",
+      "field": "PBR",
+      "from": "2026-09-02",
+      "through": null,
+      "reason": "CORPORATE_ACTION_PER_SHARE_BASIS_UNRECONCILED",
+      "evidence": "data-quality-findings.md",
+      "effect": "該日期起的估值特徵為UNKNOWN，連帶要求全成員的背景匹配停用；不猜修倍數，歷史早期列保留"
+    }
+  ]
+}

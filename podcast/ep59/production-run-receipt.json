@@ -1,0 +1,88 @@
+{
+  "schema_version": "production-run-receipt/v2",
+  "episode": "ep59",
+  "slot_type": "wed",
+  "started_at": "2026-09-30T08:29:48.411Z",
+  "completed_at": "2026-09-30T08:29:48.422Z",
+  "node": {
+    "exec_path": "/Users/chenkuichen/.nvm/versions/node/v24.13.1/bin/node",
+    "version": "v24.13.1"
+  },
+  "runner": {
+    "path": "tools/run-slot.mjs",
+    "sha256": "3b3355116bb51541f6111dd5e79e8d08b079298e9fd91d94b0575ad17aad776d"
+  },
+  "contract": {
+    "episode_types_sha256": "5593041fe7ee9486e938a9c7f109029dab43cc5d57dab8cc1d2f90268f1ea150",
+    "episode_registry_sha256": "bc9003861d45e904897a14dfdae2c8f4ccc3563f1e08329b7a211df6155affaa"
+  },
+  "disposition": "REVIEW_REQUIRED",
+  "requested_lane": "recording",
+  "recording_data_status": "READY",
+  "release_data_status": "INCOMPLETE",
+  "ran": [],
+  "failures": [],
+  "artifacts": [
+    {
+      "id": "recordingMarketPack",
+      "lane": "release",
+      "state": "absent",
+      "patterns": [
+        "recording-market-pack.json"
+      ],
+      "files": []
+    },
+    {
+      "id": "marketPack",
+      "lane": "release",
+      "state": "canonical",
+      "patterns": [
+        "market-pack.json"
+      ],
+      "files": [
+        {
+          "path": "ep59/market-pack.json",
+          "sha256": "0ebb4c5149848234b656021d7ea1b0fed8641c13fdaf95e2010674c8191028dd"
+        }
+      ]
+    },
+    {
+      "id": "sectorBoard",
+      "lane": "release",
+      "state": "canonical",
+      "patterns": [
+        "sector-board.json"
+      ],
+      "files": [
+        {
+          "path": "ep59/sector-board.json",
+          "sha256": "54b49904f97b66aa079a853d7133ff7e382c739de94a3cc1ef7fac50feeee135"
+        }
+      ]
+    },
+    {
+      "id": "weeklyScorecard",
+      "lane": "release",
+      "state": "draft",
+      "patterns": [
+        "weekly-scorecard-*-data.json",
+        "每週對帳單/EP{episode}-每週對帳單-*.html",
+        "每週對帳單/EP{episode}-每週對帳單-*.jpg"
+      ],
+      "files": [
+        {
+          "path": "ep59/weekly-scorecard-2026-09-29-data.json",
+          "sha256": "00f56d6cc9e0368488fd84c8082ec6257592bedddda49ea0bc3c81a1d21eb79a"
+        },
+        {
+          "path": "ep59/每週對帳單/EP59-每週對帳單-2026-09-29.html",
+          "sha256": "c0659790e017dbb663b35d31bb349a04bf5ac6aeacf2ef5aec77daacd60dc211"
+        },
+        {
+          "path": "ep59/每週對帳單/EP59-每週對帳單-2026-09-29.jpg",
+          "sha256": "a80f042f1dc520f8102e3ce497a4fbbf69c492c1bd125b7549916e472a3ce299"
+        }
+      ]
+    }
+  ]
+}

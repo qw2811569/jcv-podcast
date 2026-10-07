@@ -1,0 +1,158 @@
+{
+ "schema_version": 2,
+ "_comment": "EP56 三組卡面均納入同一輪 QA；friday_carousel 使用本集 biaotai-scan、selection-preflight 與 selection-finalization 的已驗結果。",
+ "scopes": {
+  "friday_carousel": {
+   "allowed_canvas": [
+    [
+     1080,
+     1080
+    ]
+   ],
+   "required_full_names": [
+    "頎邦",
+    "漢達",
+    "原相",
+    "嘉澤",
+    "立隆電",
+    "台燿"
+   ],
+   "forbidden_words": [
+    "建議買",
+    "可以買",
+    "跟著我",
+    "進場訊號",
+    "目標價",
+    "明牌",
+    "命中",
+    "勝率",
+    "原公開名單待核對",
+    "本週未發行",
+    "非正式試算"
+   ],
+   "required_phrases": [
+    "下週",
+    "誰先表態",
+    "非投資建議",
+    "2026-09-21(Mon)",
+    "2026-09-24(Thu)",
+    "下週 6 檔"
+   ],
+   "font_integrity": {
+    "declarations": "40ed1b10be4b5552f51c7783d51e63226c0420f2657c4eb0b570ef9c7e1deccd",
+    "localFonts": "44966d4104894ea8749888d3ba84b9f1270d1a9fb5e571fc3f348414ce60244e",
+    "platformFonts": "8d8060417e816afa96c9f2733ee7017940d394a6939b20f8159f1edbb91faba3",
+    "remoteResources": "1940a820130146149e0b5a1c610ab7b0a43717521c64400744827e1eab9b58ec",
+    "systemFontFiles": [
+     {
+      "postScriptNames": [
+       "PingFangTC-Regular",
+       "PingFangTC-Semibold"
+      ],
+      "path": "/System/Library/AssetsV2/com_apple_MobileAsset_Font8/86ba2c91f017a3749571a82f2c6d890ac7ffb2fb.asset/AssetData/PingFang.ttc",
+      "sha256": "9ff3ce9439fe285cdabb46f9ceb46b1ac58f1ca07e6f4a764e8286db621a0af9"
+     }
+    ]
+   },
+   "check_balance": false
+  },
+  "weekly_taiwan_watch": {
+   "allowed_canvas": [
+    [
+     1080,
+     1080
+    ]
+   ],
+   "required_full_names": [
+    "國巨",
+    "奇鋐",
+    "雙鴻"
+   ],
+   "forbidden_words": [
+    "建議買",
+    "可以買",
+    "跟著我",
+    "進場訊號",
+    "目標價",
+    "明牌"
+   ],
+   "required_phrases": [
+    "每週台股大小事",
+    "非投資建議",
+    "2026-09-21(Mon)",
+    "2026-09-23(Wed)"
+   ],
+   "font_integrity": {
+    "declarations": "ca9f42c0240abdd853a213e1c1d7de8458f455fad83e749e8503e6fd2adba1ce",
+    "localFonts": "27f3d16553b160c0d5d3d4b6d16ce8715e0082f445cf5be95b22898ad1386402",
+    "platformFonts": "428c3b662a6cd91c80997305f1d1a5e0f1cd8427cffd91afbec064fd77cfb52f",
+    "remoteResources": "b2a9fa9ef142ffa4fe468ba7c7de7dd5080c197b46c14cd923ef1a80df3b946c",
+    "systemFontFiles": [
+     {
+      "postScriptNames": [
+       "PingFangTC-Regular",
+       "PingFangTC-Semibold"
+      ],
+      "path": "/System/Library/AssetsV2/com_apple_MobileAsset_Font8/86ba2c91f017a3749571a82f2c6d890ac7ffb2fb.asset/AssetData/PingFang.ttc",
+      "sha256": "9ff3ce9439fe285cdabb46f9ceb46b1ac58f1ca07e6f4a764e8286db621a0af9"
+     }
+    ]
+   },
+   "check_balance": false
+  },
+  "weekly_event_review": {
+   "allowed_canvas": [
+    [
+     1080,
+     1080
+    ]
+   ],
+   "required_full_names": [
+    "台積電",
+    "奇鋐",
+    "雙鴻",
+    "聯準會"
+   ],
+   "forbidden_words": [
+    "建議買",
+    "可以買",
+    "跟著我",
+    "進場訊號",
+    "目標價",
+    "明牌",
+    "開獎",
+    "對答案",
+    "命中",
+    "勝率",
+    "失準"
+   ],
+   "required_phrases": [
+    "大小事後來呢",
+    "非投資建議",
+    "2026-09-14(Mon)",
+    "2026-09-16(Wed)",
+    "2026-09-17(Thu)",
+    "5.01%",
+    "4.94%"
+   ],
+   "font_integrity": {
+    "declarations": "ca9f42c0240abdd853a213e1c1d7de8458f455fad83e749e8503e6fd2adba1ce",
+    "localFonts": "27f3d16553b160c0d5d3d4b6d16ce8715e0082f445cf5be95b22898ad1386402",
+    "platformFonts": "428c3b662a6cd91c80997305f1d1a5e0f1cd8427cffd91afbec064fd77cfb52f",
+    "remoteResources": "4d3bef298755a561003c36bac660fd62efeb926f0363ccfc41bed222ac2697a7",
+    "systemFontFiles": [
+     {
+      "postScriptNames": [
+       "PingFangTC-Regular",
+       "PingFangTC-Semibold"
+      ],
+      "path": "/System/Library/AssetsV2/com_apple_MobileAsset_Font8/86ba2c91f017a3749571a82f2c6d890ac7ffb2fb.asset/AssetData/PingFang.ttc",
+      "sha256": "9ff3ce9439fe285cdabb46f9ceb46b1ac58f1ca07e6f4a764e8286db621a0af9"
+     }
+    ]
+   },
+   "check_balance": false
+  }
+ },
+ "rhythm_groups": []
+}

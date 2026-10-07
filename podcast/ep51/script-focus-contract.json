@@ -1,0 +1,25 @@
+{
+  "schema_version": "script-focus/v1",
+  "episode": "ep51",
+  "draft_sha256": "c3db3ab3ac942770f68f6c6d4b2b75801c80ee57aad33d86a857b9defc052158",
+  "counted_sets": [],
+  "counted_set_exemptions": [],
+  "topics": [
+    {
+      "id": "industry-map-start",
+      "labels": [
+        "產業地圖第一站"
+      ],
+      "roles": [
+        {
+          "id": "main-thesis",
+          "required": true,
+          "new_information_any_of": [
+            "內容價值",
+            "現金"
+          ]
+        }
+      ]
+    }
+  ]
+}

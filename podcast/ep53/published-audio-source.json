@@ -1,0 +1,19 @@
+{
+  "episode": "ep53",
+  "kind": "official_published_audio_not_recording_master",
+  "feed_url": "https://open.firstory.me/rss/user/cmmlxzdca1gpj01y9fau407u4",
+  "guid": "cmtu7b6i80qbp01wn3b0j4sk8",
+  "title": "EP.53｜昨天買 9 萬張、今天大賣 5.7 萬張？台積電最貴的「晶片地基」，誰才是真正的營收收銀機？",
+  "published_at": "2026-09-09T14:38:06Z",
+  "published_date_taipei": "2026-09-09(Wed) 22:38:06",
+  "verified_date_taipei": "2026-09-10(Thu) 01:04:41",
+  "verification": "Codex 與 Claude Code 各自讀取官方 RSS；同一 item 精確命中 EP.53｜、非空 guid、pubDate、enclosure。非依總集數推定。",
+  "episode_url": "https://open.firstory.me/story/cmtu7b6i80qbp01wn3b0j4sk8",
+  "enclosure_url": "https://m.cdn.firstory.me/track/cmmlxzdca1gpj01y9fau407u4/cmtu7b6i80qbp01wn3b0j4sk8/https%3A%2F%2Ffile.cdn.firstory.me%2FRecord%2Fcmmlxzdca1gpj01y9fau407u4%2Fcmtu7b6i80qbq01wnbnz22cnp.mp3?v=1788964606091",
+  "path": "ep53/20260909-EP53-published.mp3",
+  "bytes": 19859022,
+  "sha256": "e45d53c831ca4d1236267cfb8ce3bcaa12c04295ba549b0dac3dc3f784c8c22e",
+  "duration_seconds": 1241.136,
+  "full_decode": "ffmpeg -v error -xerror full decode exit 0",
+  "transcript_policy": "公開上架音檔用於前集銜接；不是錄音母帶、不建立 recording binding。ASR 未回聽校訂前只供脈絡，不作股名、數字、成交或過往預測原文的最終證據；不據此改寫 frozen calls、持倉或績效。不推定廣告時間偏移。"
+}

@@ -1,0 +1,180 @@
+{
+  "schema_version": "weekly-taiwan-watch-card-data/v3",
+  "episode": "EP52",
+  "series": "大小事後來呢",
+  "window": {
+    "start": "2026-08-31",
+    "end": "2026-09-06",
+    "timezone": "Asia/Taipei"
+  },
+  "built_from": {
+    "feed_sha256": "4410780e159f95bd8c273443dc4a91b5ebe32149149505445a26414a5bf87aea",
+    "calendar_sha256": "5c5ff3dacd8d0e9e9ad4d0bee4e13fd1b09e27514d27fd35594e70d3fe8d5a45",
+    "editorial_sha256": "88e2794942a6e8fd37a277768b7bd83c423223dac0d36b8237e0717e4f86c281"
+  },
+  "cover": {
+    "index": 1,
+    "role": "cover",
+    "kicker": "Broadcom 財報、MSCI 換股、載板三檔",
+    "scope": "兩件消息＋一次台股檢查，價格看到 2026-09-04(Fri)",
+    "date_range": "2026-08-31(Mon) 至 2026-09-06(Sun)",
+    "headline": "AI 需求創高，南電同日跌停",
+    "box_label": "主要衝突",
+    "question": "Broadcom 的 AI 需求創了高，台灣載板三檔同一週卻大跌。這條供應鏈的錢，停在哪一層？",
+    "footer_left": "台灣事件 × 2",
+    "footer_right": "全球事件 × 1｜資料回收 2026-09-06(Sun)",
+    "events": [
+      {
+        "date_label": "2026-08-31(Mon) 至 2026-09-01(Tue)",
+        "market_label": "台灣",
+        "title": "MSCI 季度調整生效",
+        "lens_label": "隔天分歧",
+        "lens_text": "南電收 1,225 元、欣興收 971 元續跌，景碩收 874 元反彈。"
+      },
+      {
+        "date_label": "2026-09-03(Thu)",
+        "market_label": "全球",
+        "title": "Broadcom 第三季財報",
+        "lens_label": "第三季",
+        "lens_text": "AI 半導體營收 167 億美元，季增 54%。"
+      },
+      {
+        "date_label": "2026-08-31(Mon) 至 2026-09-04(Fri)",
+        "market_label": "台灣",
+        "title": "載板三檔的比較窗",
+        "lens_label": "這一週",
+        "lens_text": "載板三檔平均跌 8.73%，組裝三檔平均漲 7.18%。"
+      }
+    ]
+  },
+  "cards": [
+    {
+      "index": 2,
+      "role": "review-1",
+      "event_id": "msci-august-review-effective-close",
+      "evidence_claim_ids": [
+        "msci-august-review-effective-date",
+        "abf-trio-msci-sessions"
+      ],
+      "market": "taiwan",
+      "section": "review",
+      "date_label": "2026-08-31(Mon) 至 2026-09-01(Tue)",
+      "time_label": null,
+      "title": "MSCI 季度調整生效",
+      "headline": "被動買盤退場，三檔就散了",
+      "fact": "MSCI 八月季度調整於 2026-08-31(Mon) 收盤生效，尾盤出現大量被動換股。當天南電（8046）收 1,230 元、欣興（3037）以跌停 999 元作收、景碩（3189）收 819 元，三檔同步下跌。",
+      "box_label": "消息之後",
+      "watch": "換股那一盤的量來自指數調整，屬於被動配置。隔天南電、欣興續跌，只有景碩反彈。",
+      "details": [
+        {
+          "label": "隔天分歧",
+          "text": "南電收 1,225 元、欣興收 971 元續跌，景碩收 874 元反彈。"
+        },
+        {
+          "label": "為什麼重要",
+          "text": "同一條供應鏈的三家公司走不同方向，就還不是族群行情。"
+        },
+        {
+          "label": "目前判斷",
+          "text": "這一段停在事件等級，還不能當成載板產業轉強。"
+        },
+        {
+          "label": "下一個檢查點",
+          "text": "2026-09-10(Thu) 看三家八月營收能不能同步回升。"
+        }
+      ],
+      "uncertainty": null,
+      "source_labels": [
+        "官方：MSCI／TWSE",
+        "交叉：鉅亨網／Taiwan News"
+      ],
+      "footer_note": "被動換股的量由指數規則決定，真正的承接看隔天",
+      "tone": "light"
+    },
+    {
+      "index": 3,
+      "role": "review-2",
+      "event_id": "broadcom-fy26q3-results",
+      "evidence_claim_ids": [
+        "broadcom-fy26q3-ai-revenue"
+      ],
+      "market": "global",
+      "section": "review",
+      "date_label": "2026-09-03(Thu)",
+      "time_label": "美國 2026-09-02(Wed) 盤後公布",
+      "title": "Broadcom 第三季財報",
+      "headline": "需求這一關過了，載板還沒接到",
+      "fact": "Broadcom 於美國時間 2026-09-02(Wed) 盤後公布第三季財報：AI 半導體營收 167 億美元、年增 221%，第四季指引 217 億美元、年增 236%，整體營收 296 億美元。",
+      "box_label": "消息之後",
+      "watch": "客製 AI 加速器與網路晶片的訂單仍強。這只回答終端需求，還沒回答台灣哪一層賺得到獲利。",
+      "details": [
+        {
+          "label": "第三季",
+          "text": "AI 半導體營收 167 億美元，季增 54%。"
+        },
+        {
+          "label": "第四季指引",
+          "text": "217 億美元，公司預期動能延續到下一季。"
+        },
+        {
+          "label": "目前判斷",
+          "text": "需求條件成立；載板股價仍落後，待報價跟上。"
+        },
+        {
+          "label": "下一個檢查點",
+          "text": "2026-09-10(Thu) 台積電八月營收，看需求走到哪一層。"
+        }
+      ],
+      "uncertainty": null,
+      "source_labels": [
+        "官方：SEC EDGAR",
+        "交叉：CRN"
+      ],
+      "footer_note": "需求數字驗終端，台灣各層仍要各自看營收與獲利",
+      "tone": "light"
+    },
+    {
+      "index": 4,
+      "role": "review-3-close",
+      "event_id": "abf-verification-window-result",
+      "evidence_claim_ids": [
+        "abf-window-open-and-close",
+        "abf-limit-down-session-20260903"
+      ],
+      "market": "taiwan",
+      "section": "review",
+      "date_label": "2026-08-31(Mon) 至 2026-09-04(Fri)",
+      "time_label": null,
+      "title": "載板三檔的比較窗",
+      "headline": "同一週，載板跌了組裝漲了",
+      "fact": "比較窗在 2026-08-28(Fri) 就先設定，從 2026-08-31(Mon) 開盤算到 2026-09-04(Fri) 收盤。南電（8046）由 1,220 元到 1,055 元，2026-09-03(Thu) 收在跌停 1,080 元；欣興（3037）到 902 元，景碩（3189）到 819 元。",
+      "box_label": "消息之後",
+      "watch": "財報後第一個交易日 2026-09-03(Thu)，三檔等權單日跌 7.88%；完整一週的比較看下方。",
+      "details": [
+        {
+          "label": "這一週",
+          "text": "載板三檔平均跌 8.73%，組裝三檔平均漲 7.18%。"
+        },
+        {
+          "label": "差距",
+          "text": "載板落後組裝 15.9 個百分點，落後加權指數 9.4 個百分點。"
+        },
+        {
+          "label": "目前判斷",
+          "text": "博通需求強，ABF股價仍落後；先回觀察，待驗證。"
+        },
+        {
+          "label": "下一個檢查點",
+          "text": "2026-09-10(Thu) 看南電、欣興、景碩八月營收與報價。"
+        }
+      ],
+      "uncertainty": null,
+      "source_labels": [
+        "官方：TWSE",
+        "交叉：MoneyDJ"
+      ],
+      "footer_note": "組裝三檔為英業達、廣達、緯創；兩組名單在 2026-08-28(Fri) 就固定，事後沒有換過",
+      "tone": "dark"
+    }
+  ]
+}

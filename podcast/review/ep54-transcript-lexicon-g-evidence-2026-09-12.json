@@ -1,0 +1,324 @@
+{
+  "protected_result": {
+    "checked": 131,
+    "changed": []
+  },
+  "current_manifest": [
+    {
+      "path": "voice-lexicon-奎叔.md",
+      "bytes": 12249,
+      "sha256": "1a89feaa0425f466a2fb916749c8b2522c4bf1ed21e92b7b56f5c7409339a594"
+    },
+    {
+      "path": "production-guideline.md",
+      "bytes": 31787,
+      "sha256": "f67df8dab2de03d557b1f325c769ca3e986d919c17da7c99a2de09d1c92e001f"
+    },
+    {
+      "path": "cowork-workflow.md",
+      "bytes": 43707,
+      "sha256": "2f56f4e5ae96d25ba8db00311a3d89e9057dd8d3762a34412f7fbf5365e7e74f"
+    },
+    {
+      "path": "tools/build-cowork-brief.mjs",
+      "bytes": 105090,
+      "sha256": "cb00c8493b744d88d9263d0e5e0bdfbb8cdb23780e50a0367f762d30352cd0d8"
+    },
+    {
+      "path": "tools/build-cowork-brief.test.mjs",
+      "bytes": 180424,
+      "sha256": "73557daa3d1392d731e5e2c6643dd7dd9f4f9674162b883dba02159bebd68920"
+    },
+    {
+      "path": "review/cowork-voice-handoff-evidence-2026-09-12.json",
+      "bytes": 117760,
+      "sha256": "7ceafb6263002a0241a41cc9bece36368839b9eb76bcd13a010a525cb8bb550f"
+    },
+    {
+      "path": "review/cowork-voice-handoff-verification-2026-09-12.md",
+      "bytes": 20203,
+      "sha256": "1751192c0450fd1e4b6791fdeb6f1e30dbabd07c8579e025378306c4b0d199e3"
+    },
+    {
+      "path": "ep54/韭菜54.mp3",
+      "bytes": 22530075,
+      "sha256": "59896c7a9ff557485c01b0876ce2f470fe7a4caa08c4059b3e09b616ccc7c8dc"
+    }
+  ],
+  "binding_rebuild": {
+    "generated_by": "tools/build-cowork-brief.test.mjs",
+    "real_podcast_root": "/Users/chenkuichen/app/test/docs/self-media/podcast",
+    "isolation": "隔離 fixture root（tmp）；市場原料為 fixture，非 EP55 真實行情。registry active_episode（ep54）未被觸碰。",
+    "sources": [
+      {
+        "role": "voice_lexicon",
+        "path": "voice-lexicon-奎叔.md",
+        "sha256": "1a89feaa0425f466a2fb916749c8b2522c4bf1ed21e92b7b56f5c7409339a594",
+        "bytes": 12249
+      },
+      {
+        "role": "pre_write_transcript_review",
+        "path": "pre-write-transcript-review.md",
+        "sha256": "8e0832b142553c649e79b26223574fa0a4c9772450a9510e25f42d73c9d47f53",
+        "bytes": 5068
+      }
+    ],
+    "builds": [
+      {
+        "slot_type": "wed",
+        "phase": "research",
+        "episode": "ep55",
+        "required_inputs_total": 46,
+        "brief_bytes": 35659,
+        "brief_sha256": "8929d2b1587dce865d86e03d9ea532f00198b376a9e7c52042b601616f468b54",
+        "checker_ok": true,
+        "voice_calibration_inputs": [
+          {
+            "role": "voice_lexicon",
+            "path": "voice-lexicon-奎叔.md",
+            "sha256": "1a89feaa0425f466a2fb916749c8b2522c4bf1ed21e92b7b56f5c7409339a594",
+            "bytes": 12249,
+            "producer_lane": "none"
+          },
+          {
+            "role": "pre_write_transcript_review",
+            "path": "pre-write-transcript-review.md",
+            "sha256": "8e0832b142553c649e79b26223574fa0a4c9772450a9510e25f42d73c9d47f53",
+            "bytes": 5068,
+            "producer_lane": "none"
+          }
+        ],
+        "read_order": "口吻校準讀序（research）：依 cowork_workflow 的每階段讀序，本檔與 editorial_method 之後才讀這兩份。先讀 voice_lexicon 的 A 區四象限專名（週三稿不得借用）與 C 區裡本人已裁定的拒唸詞，避免研究包先把本人否決過的講法寫成既定用語；並讀 G 區的本人裁示及效力邊界。再讀 pre_write_transcript_review，知道寫稿階段會拿上一集實錄回頭比對什麼，研究包就把可能被跳過的段落與數字先標出來。研究階段只取判準與禁用詞，不在研究包裡寫成口播句；本集新詞候選只寫進 cowork/review.md，不回寫詞庫檔本身（v2 候選區是 E 區，D 區是歸屬備查；回看規範裡「更新詞庫／D 區」是舊操作，不直接執行）。"
+      },
+      {
+        "slot_type": "wed",
+        "phase": "writing",
+        "episode": "ep55",
+        "required_inputs_total": 47,
+        "brief_bytes": 28154,
+        "brief_sha256": "b2b722cd9b9444606b57fab11fd7af6c4e1a735282b653a0ab81cc2f6898c204",
+        "checker_ok": true,
+        "voice_calibration_inputs": [
+          {
+            "role": "voice_lexicon",
+            "path": "voice-lexicon-奎叔.md",
+            "sha256": "1a89feaa0425f466a2fb916749c8b2522c4bf1ed21e92b7b56f5c7409339a594",
+            "bytes": 12249,
+            "producer_lane": "none"
+          },
+          {
+            "role": "pre_write_transcript_review",
+            "path": "pre-write-transcript-review.md",
+            "sha256": "8e0832b142553c649e79b26223574fa0a4c9772450a9510e25f42d73c9d47f53",
+            "bytes": 5068,
+            "producer_lane": "none"
+          }
+        ],
+        "read_order": "口吻校準讀序（writing）：依 cowork_workflow 的每階段讀序，本檔之後、讀 staged research pack 之前先做這兩份。pre_write_transcript_review 的回看程序是寫稿的第一個實作動作——用最近一集「已經有逐字稿」的那一集（不是機械地集號減一），把四項輸出（開場是生活還是直接進盤／他跳過的段落／他自己加的段落／數字對不上的）摘三到五行寫進本集 cowork/review.md，並依第一項決定本集開場寫法。接著讀 voice_lexicon：B 區是他的詞；再讀 G 區逐條裁示與效力邊界，不能只查 B／C 詞彙。C 區只有本人已明確裁定的那幾個（各位好、我手上、先講清楚、醜話講在前面、一句話版本）不得寫進稿，「老實說／坦白講」依本人裁示可自然使用。2026-09-12 本人已裁示：口播不放免責聲明，免責保留於 Podcast 節目描述；不在口播收尾加「觀念分享、非投資建議、不報明牌」的免責套句。用散戶視角、與大戶座談、韭菜之力等標語不因這項免責裁示一併增刪，沿 cowork_workflow 現行分工。兩份都先於動筆，規範本身不是本集素材，不得把規範原文寫進稿裡。落差報告跑不出來只記缺件，不阻擋寫稿、不升級成錄音 blocker。"
+      },
+      {
+        "slot_type": "fri",
+        "phase": "research",
+        "episode": "ep55",
+        "required_inputs_total": 39,
+        "brief_bytes": 25737,
+        "brief_sha256": "5395ad3942223a67fc243390b5817a13517a0bfe6f9c333ae2b76ab87308cca0",
+        "checker_ok": true,
+        "voice_calibration_inputs": [
+          {
+            "role": "voice_lexicon",
+            "path": "voice-lexicon-奎叔.md",
+            "sha256": "1a89feaa0425f466a2fb916749c8b2522c4bf1ed21e92b7b56f5c7409339a594",
+            "bytes": 12249,
+            "producer_lane": "none"
+          },
+          {
+            "role": "pre_write_transcript_review",
+            "path": "pre-write-transcript-review.md",
+            "sha256": "8e0832b142553c649e79b26223574fa0a4c9772450a9510e25f42d73c9d47f53",
+            "bytes": 5068,
+            "producer_lane": "none"
+          }
+        ],
+        "read_order": "口吻校準讀序（research）：依 cowork_workflow 的每階段讀序，本檔與 editorial_method 之後才讀這兩份。先讀 voice_lexicon 的 A 區四象限專名（週三稿不得借用）與 C 區裡本人已裁定的拒唸詞，避免研究包先把本人否決過的講法寫成既定用語；並讀 G 區的本人裁示及效力邊界。再讀 pre_write_transcript_review，知道寫稿階段會拿上一集實錄回頭比對什麼，研究包就把可能被跳過的段落與數字先標出來。研究階段只取判準與禁用詞，不在研究包裡寫成口播句；本集新詞候選只寫進 cowork/review.md，不回寫詞庫檔本身（v2 候選區是 E 區，D 區是歸屬備查；回看規範裡「更新詞庫／D 區」是舊操作，不直接執行）。"
+      },
+      {
+        "slot_type": "fri",
+        "phase": "writing",
+        "episode": "ep55",
+        "required_inputs_total": 42,
+        "brief_bytes": 25092,
+        "brief_sha256": "5c844d4672244d9d5bfc265d88ad72ee38f1424134bc4f3b8dec47f4e280b3fa",
+        "checker_ok": true,
+        "voice_calibration_inputs": [
+          {
+            "role": "voice_lexicon",
+            "path": "voice-lexicon-奎叔.md",
+            "sha256": "1a89feaa0425f466a2fb916749c8b2522c4bf1ed21e92b7b56f5c7409339a594",
+            "bytes": 12249,
+            "producer_lane": "none"
+          },
+          {
+            "role": "pre_write_transcript_review",
+            "path": "pre-write-transcript-review.md",
+            "sha256": "8e0832b142553c649e79b26223574fa0a4c9772450a9510e25f42d73c9d47f53",
+            "bytes": 5068,
+            "producer_lane": "none"
+          }
+        ],
+        "read_order": "口吻校準讀序（writing）：依 cowork_workflow 的每階段讀序，本檔之後、讀 staged research pack 之前先做這兩份。pre_write_transcript_review 的回看程序是寫稿的第一個實作動作——用最近一集「已經有逐字稿」的那一集（不是機械地集號減一），把四項輸出（開場是生活還是直接進盤／他跳過的段落／他自己加的段落／數字對不上的）摘三到五行寫進本集 cowork/review.md，並依第一項決定本集開場寫法。接著讀 voice_lexicon：B 區是他的詞；再讀 G 區逐條裁示與效力邊界，不能只查 B／C 詞彙。C 區只有本人已明確裁定的那幾個（各位好、我手上、先講清楚、醜話講在前面、一句話版本）不得寫進稿，「老實說／坦白講」依本人裁示可自然使用。2026-09-12 本人已裁示：口播不放免責聲明，免責保留於 Podcast 節目描述；不在口播收尾加「觀念分享、非投資建議、不報明牌」的免責套句。用散戶視角、與大戶座談、韭菜之力等標語不因這項免責裁示一併增刪，沿 cowork_workflow 現行分工。兩份都先於動筆，規範本身不是本集素材，不得把規範原文寫進稿裡。落差報告跑不出來只記缺件，不阻擋寫稿、不升級成錄音 blocker。"
+      }
+    ]
+  },
+  "scope": "2026-09-12(Sat) local G-rule and binding validation; EP54 ASR transcript and four-part comparison generated; not fully listened/corrected; no live scheduled run",
+  "lexicon_received_from_cowork": {
+    "bytes": 10886,
+    "sha256": "91445a2470f555602845dc530b2f1c00fde79e35ce7c4a8fb7cdcac3d0b5f021",
+    "note": "Verified before edits. Current manifest separately records corrections against original owner rulings."
+  },
+  "commands": [
+    {
+      "command": "BINDING_RECEIPT_OUT=.tmp/.../binding-rebuild-receipt.json node --test tools/build-cowork-brief.test.mjs tools/cowork-voice-tools.test.mjs",
+      "chunk_id": "9b6883",
+      "wall_time_seconds": 0.000008708,
+      "exit_code": 0,
+      "original_token_count": 3665,
+      "output": "BINDING_REBUILD_PASS wed/research ep55 required_inputs=46 voice_inputs=2 checker_ok=true\nBINDING_REBUILD_PASS wed/writing ep55 required_inputs=47 voice_inputs=2 checker_ok=true\nBINDING_REBUILD_PASS fri/research ep55 required_inputs=39 voice_inputs=2 checker_ok=true\nBINDING_REBUILD_PASS fri/writing ep55 required_inputs=42 voice_inputs=2 checker_ok=true\n✔ EP53 研究與寫稿均綁已驗研究原件並交代接棒邊界 (193.883083ms)\n✔ EP53 實際研究報告可被兩階段 consumer 讀取且不冒稱策略通過 (94.100375ms)\n✔ 接棒原件缺失或漂移、待驗／失敗收據、錯誤窗口／未來驗收均拒絕供稿 (1032.566292ms)\n✔ isolated EP53 Wednesday replay excludes later relay reports in both phases (125.447333ms)\n✔ 已交 brief 刪掉研究來源／採用責任、或驗收後改研究，實際 checker 轉紅 (363.2975ms)\n✔ EP53 新聞必須綁 raw：缺件、SHA漂移、無 gap 空交付及越權 context 都擋 (116.488792ms)\n✔ EP53 research 先綁人設及歷史教訓；writing 無人工 audience 前置並宣告標題敘述 (110.474333ms)\n✔ EP53 Wednesday delta missing 不可悄悄改掉已交付版本 (70.851792ms)\n✔ EP53 Wednesday delta malformed 不可悄悄改掉已交付版本 (77.329667ms)\n✔ EP53 Wednesday delta missing-tpex 不可悄悄改掉已交付版本 (72.389542ms)\n✔ EP53 Wednesday delta raw-drift 不可悄悄改掉已交付版本 (77.620084ms)\n✔ EP53 Wednesday delta valid-change 不可悄悄改掉已交付版本 (80.061334ms)\n✔ EP53 writing 主稿與標題敘述都完整才過；缺檔、空段、錯集、symlink、canonical覆寫均紅 (196.211833ms)\n✔ isolated historical EP52 uses raw-first research/writing gates and keeps production authority closed (106.466667ms)\n✔ 兩階段交接沿用已確認口吻、第一段不限時，只有週三要求兩維度定調 (367.588667ms)\n✔ EP51 Wednesday research brief 只從 registry 取 slot/air_date，並綁 current tracking snapshot (257.154084ms)\n✔ writing phase 才加入 staged research、audience 與 voice 三類輸入 (115.912292ms)\n✔ Friday research brief 綁 reveal/calls，並把 release-only inputs 留在 non-consumable disposition (80.253459ms)\n✔ Friday research不以本集事件裁決為前置；writing仍要求兩件且checker拒絕research偷綁 (352.689833ms)\n✔ W1 negative：只允許 active episode 且 status 必須 planned/in_production (126.671ms)\n✔ W2 negative：daily as_of 必須等於 air_date，首行不得 agent 操作自述 (147.57625ms)\n✔ daily_analysis 由 air_date 自動定位；缺檔是 explicit optional absent，不阻擋 research (201.203084ms)\n✔ derived daily 存在時是 content-addressed optional present，且不混入 required_inputs (189.907334ms)\n✔ daily caller path 沒有 authority：不是 registry air_date 的 exact path 就 BLOCK (72.659917ms)\n✔ daily optional state 或 bytes 在 prepare 後改變都 BLOCK；重跑 prepare才重新綁定 (550.916083ms)\n✔ schema-valid daily 跨日 path 仍由 checker exact rebuild BLOCK (188.459041ms)\n✔ editorial intake base 必須 preclose XOR late-start；零個或兩個都 BLOCK (147.683625ms)\n✔ editorial intake nested source receipt 漂移就 BLOCK，不能只綁 container SHA (258.848958ms)\n✔ late-start 是合法且唯一的 base intake 時，research 綁該 canonical receipt (80.498625ms)\n✔ post-close witness 未證明錄音資料就緒時，在建立 brief 前 fail closed (89.761792ms)\n✔ Wed：canonical 漂移後 producer（sync --check／research --write）BLOCK 且不動舊 brief；consumer check 只綁 folder-local snapshot，照過 (299.476375ms)\n✔ negative：缺任何必要檔案即 fail closed，不產生 brief (103.615542ms)\n✔ negative：registry weekday 與 slot_type 錯配即 fail closed，不接受 CLI 猜 slot (89.645167ms)\n✔ Friday required input 與 non-consumable disposition 都記下 episode-types producer lane (74.963ms)\n✔ release-blocked witness + release-only 產物缺檔：research 仍放行且留下 closed disposition (88.494334ms)\n✔ release/background canonical 後續出現或改寫，不得使已建立的 research staged gate 失效 (242.656791ms)\n✔ closed disposition 不得把 deferred release input 竄改成 consumable (162.912ms)\n✔ closed disposition 缺任何 policy-declared role 都 BLOCK (171.54425ms)\n✔ checker 會重建 exact disposition，不接受 schema-valid 的跨集 path (198.470083ms)\n✔ present-invalid recording market pack 維持 unbound/non-consumable，不成為可信來源 (84.064584ms)\n✔ recording lane 產物缺檔時，訊息指名 recording lane 而不是 release (69.75275ms)\n✔ 校準：deferred input 被改成 recording lane 時 fail closed (61.967ms)\n✔ episode-types.json 出現無法歸屬的 canonical_files 形狀時 fail closed，不預設 none (66.432375ms)\n✔ Wed weekly-scorecard 的 glob canonical_files 仍歸給 release lane (110.487917ms)\n✔ Friday original sources: 兩原件具名綁定，沿 used profile 的 ref 而非固定檔名 (17.431917ms)\n✔ Friday original sources: missing contracts BLOCK (10.016041ms)\n✔ Friday original sources: missing source path BLOCK (9.585583ms)\n✔ Friday original sources: wrong source episode BLOCK (9.497625ms)\n✔ Friday original sources: wrong contracts parent BLOCK (9.170458ms)\n✔ Friday original sources: used research missing ref BLOCK (10.508708ms)\n✔ Friday original sources: missing issuance BLOCK (10.279125ms)\n✔ Friday original sources: wrong issuance SHA BLOCK (10.694875ms)\n✔ Friday original sources: malformed issuance SHA BLOCK (13.311209ms)\n✔ Friday original sources: foreign issuance ref BLOCK (10.010375ms)\n✔ Friday original sources: traversal issuance ref BLOCK (9.757042ms)\n✔ Friday original sources: null issuance ref BLOCK (9.503917ms)\n✔ Friday original sources: missing used profile BLOCK (9.372291ms)\n✔ Friday original sources: duplicate contract BLOCK (9.779417ms)\n✔ Friday original sources: duplicate published call BLOCK (9.99325ms)\n✔ Friday original sources: duplicate frozen call BLOCK (8.67925ms)\n✔ Friday original sources: duplicate verdict call BLOCK (10.409083ms)\n✔ Friday original sources: missing scored contract BLOCK (10.188209ms)\n✔ Friday original sources: missing frozen call BLOCK (9.490625ms)\n✔ Friday original sources: wrong frozen profile BLOCK (10.874834ms)\n✔ Friday original sources: missing verdict call BLOCK (8.882167ms)\n✔ Friday original sources: wrong original verdict profile BLOCK (8.576417ms)\n✔ Friday original sources: missing nonpending verdict profile BLOCK (9.052667ms)\n✔ Friday original sources: 非研究母體合法，unused research profile 不收錄也不要求原件 (15.639459ms)\n✔ Friday original sources: 明示 unscored call 不引入研究 profile，空母體仍可綁原契約 (20.137625ms)\n✔ Friday original sources: 原件 symlink BLOCK ep50/forecast-contracts.json (10.444416ms)\n✔ Friday original sources: 原件 symlink BLOCK ep50/research-mainline-shadow-issuance.json (9.581333ms)\n✔ Friday original sources: 多個 used profiles 共用 exact ref 只綁一次；不同 ref BLOCK (16.956292ms)\n✔ Friday original sources: data_pending 無 profile、有效裁定改 profile，不改原 issuance authority (21.449208ms)\n✔ Friday original sources: checker 拒絕已綁原件 bytes 漂移 ep50/forecast-contracts.json (38.160791ms)\n✔ Friday original sources: checker 拒絕已綁原件 bytes 漂移 ep50/research-mainline-shadow-issuance.json (26.753875ms)\n✔ explicit recording resume CLI：真驗 receipt/current intake，保留舊 BLOCKED witness 與原 run 日期 (223.33475ms)\n✔ resume CLI 禁止 check 旗標與回填 validation timestamp，且不產 brief (129.344958ms)\n✔ resume current rebuild 仍執行 receipt validator，不接受失敗 lane 或漂移 artifact (49.984833ms)\n✔ resume 缺收據、收據 symlink 或 parent symlink 都 fail closed (10.963292ms)\n✔ Friday current semantic：缺盤後 snapshot、單市場 delta 或偽造 preclose 皆阻擋 resume (42.398083ms)\n✔ postclose immutable 子來源漂移與合法更新都使舊 brief 失效，包含 writing resume (43.667916ms)\n✔ late-start resume 合法且不要求 delta；writing 仍綁定並重驗唯一候選底 (47.139542ms)\n✔ postclose 不接受跨集 immutable 路徑、重複 source role 或 symlink (61.671625ms)\n✔ resume schema closure：禁止混合 witness、未知欄位、缺 resume 及缺 production receipt binding (103.613458ms)\n✔ resume timestamp 不授權跳過 current 驗證：schema-valid 未來、早於原 run 及不合法日期都 BLOCK (96.470916ms)\n✔ preclose raw 大盤、族群與 MOPS 原件直接供 Cowork 讀取，保留各自截點 (14.474292ms)\n✔ current issuance 與原研究綁定，保留 historical role 的語意 (24.8355ms)\n✔ current research fail closed：issuance-sha (16.679833ms)\n✔ current research fail closed：foreign-ref (19.026208ms)\n✔ current research fail closed：closed-source (17.489834ms)\n✔ current research fail closed：alias-source (20.914375ms)\n✔ current research fail closed：source-sha (15.47225ms)\n✔ current research fail closed：identity (14.259583ms)\n✔ current research fail closed：symlink (17.220875ms)\n✔ market history 可精確綁持倉 ledger，財務集合不擴大；ledger 漂移與越界 ref 仍擋 (40.000459ms)\n✔ 財務 manifest 與真實 raw 同時綁定，後補時間仍保留 (15.947542ms)\n✔ 財務 raw 不可只留下漂亮表格：wrong-episode (16.945458ms)\n✔ 財務 raw 不可只留下漂亮表格：wrong-date (15.457834ms)\n✔ 財務 raw 不可只留下漂亮表格：no-retro (22.710167ms)\n✔ 財務 raw 不可只留下漂亮表格：empty-candidate (16.418791ms)\n✔ 財務 raw 不可只留下漂亮表格：missing-candidate (14.247458ms)\n✔ 財務 raw 不可只留下漂亮表格：future-time (15.752458ms)\n✔ 財務 raw 不可只留下漂亮表格：false-retro (19.382459ms)\n✔ 財務 raw 不可只留下漂亮表格：no-context (13.806083ms)\n✔ 財務 raw 不可只留下漂亮表格：context-drift (14.54ms)\n✔ 財務 raw 不可只留下漂亮表格：empty-sources (16.721875ms)\n✔ 財務 raw 不可只留下漂亮表格：closed-path (15.009458ms)\n✔ 財務 raw 不可只留下漂亮表格：sha-drift (17.962875ms)\n✔ 財務 raw 不可只留下漂亮表格：byte-drift (16.125875ms)\n✔ 財務 raw 不可只留下漂亮表格：missing-raw (16.076375ms)\n✔ EP52 pilot：沒有 report 就不綁，也不長出 selection validation 章節 (21.224666ms)\n✔ EP52 pilot：report 在就綁 report 與 source，重複路徑只留一張 receipt (14.672958ms)\n✔ source SHA 與 current repo 不符一律 BLOCK — 包含已被別的 role 綁走的路徑 (21.259708ms)\n✔ report 身分與 sourceRefs 形狀 fail closed (37.472917ms)\n✔ 週三 brief 不碰 selection validation，即使集內剛好有 report (73.344625ms)\n✔ EP54 起 Friday 缺 report 直接 BLOCK，不是靜靜略過 (16.257584ms)\n✔ EP54 起 Friday 有 report 就綁進 required_inputs 與研究章節 (16.224166ms)\n✔ Wed research brief 綁課表／課綱／估值，並把當週課題與停用格寫進 required_sections (162.447416ms)\n✔ 當季優先序與進退條件同時進 research 與 writing consumer，退役原句兩邊都不得復活 (99.851458ms)\n✔ 公司 ready、單尺停用：PE 停用與 PS 停用都要逐尺點名，不是只認得其中一種 (210.553625ms)\n✔ metrics 整個缺也是缺口：不得因為原件沒有那個 key 就少檢查一格 (189.979542ms)\n✔ roadmap 散文與機械課表逐格漂移時，brief 直接紅：消費端跑的是完整檢查 (354.242333ms)\n✔ 真實供料讀檔：跨鏈週分開本週與歷來，深化週不把空範圍說成全部可讀 (73.627583ms)\n✔ 支線週（無 chain 檔）照樣供料：不綁 industry_chain，估值改綁該支線三家 (328.9865ms)\n✔ 支線週的 state 還留著 chain_ref 就 fail closed，不得借別條鏈的教材頂替 (152.928042ms)\n✔ 課表缺檔、缺這一週或與 state 不符時，brief 一律 fail closed 不產出 (384.46925ms)\n✔ 課表宣告估值原件沒有的支線標籤時，brief fail closed (100.786709ms)\n✔ 週五路徑不受課表接線影響：不綁課表／課綱／估值，也不加課題 section (81.436208ms)\n✔ 未來週不得進供料：required_inputs 只有本集與 canonical，沒有其他週的 artifact (123.909375ms)\n✔ portable consumer：Mac producer 綁 canonical 後，VM 掛載形狀用真 CLI 走完 research check → writing prepare → writing check，不改 snapshot／research brief (770.056875ms)\n✔ 新版真 consumer：產料→VM 全稿自審→修改失效→重審；編輯回饋變更不使 raw 過期 (1647.295666ms)\n✔ portable consumer negative：VM 形狀下 snapshot 被改、換 symlink 或刪除，research check 與 writing prepare 都 BLOCK；還原原 bytes 才回綠 (1416.468375ms)\n✔ trackingUniverseAuthority 只決定讀法不改 payload；非法值 fail closed；checker 預設 bound 不需要 canonical (82.365334ms)\n✔ role boundary：brief 把排課留給 Code，Cowork 只在既定主題內寫稿與回報 (143.2795ms)\n✔ EP55 兩集型兩階段都綁滿方法規範原件，逐份 path/SHA/bytes 對得上硬碟 (112.34525ms)\n✔ EP54 不追綁：同一批檔就在樹上，required_inputs 仍然沒有它們 (87.439375ms)\n✔ EP55 方法規範每一份缺檔都各自 BLOCK，訊息指名該 role (136.00475ms)\n✔ EP55 方法規範任一份改一個 byte，checker 就報該 role 的 SHA 漂移 (151.2265ms)\n✔ EP55 讀序分 phase，且綁六份不移轉圖卡／短影音／handoff 主責 (95.379833ms)\n✔ EP55 兩集型兩階段都綁滿口吻校準原件，逐份 path/SHA/bytes 對得上硬碟 (84.833542ms)\n✔ EP54 不追綁口吻校準：兩份就在樹上，required_inputs 與讀序都沒有它們 (96.980542ms)\n✔ EP55 口吻校準每一份缺檔都各自 BLOCK，訊息指名該 role (130.156917ms)\n✔ EP55 口吻校準任一份改一個 byte，checker 就報該 role 的 SHA 漂移 (243.570458ms)\n✔ EP55 口吻讀序分 phase：回看步驟先於動筆，且不認原對話、不覆寫 voice_profile (81.381125ms)\n✔ research 的 voice role 允許清單：只放行已綁的口吻 role，未授權的 voice／audience role 仍然紅 (0.128166ms)\n✔ checker 與 builder 用同一份 research voice 允許清單：只改 builder 會在這裡紅 (73.634708ms)\n✔ 隔離 rebuild：兩份真 root 原件 byte-copy 進 fixture，真 builder 的 required_inputs 逐份對得上 (147.420208ms)\nℹ tests 147\nℹ suites 0\nℹ pass 147\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 17489.498958\n"
+    },
+    {
+      "command": "BINDING_RECEIPT_OUT=.tmp/.../binding-rebuild-receipt.json node --test --test-name-pattern='EP55 口吻讀序分 phase|research 的 voice role|checker 與 builder|隔離 rebuild' tools/build-cowork-brief.test.mjs",
+      "chunk_id": "1bb60a",
+      "wall_time_seconds": 0.000002125,
+      "exit_code": 0,
+      "original_token_count": 241,
+      "output": "BINDING_REBUILD_PASS wed/research ep55 required_inputs=46 voice_inputs=2 checker_ok=true\nBINDING_REBUILD_PASS wed/writing ep55 required_inputs=47 voice_inputs=2 checker_ok=true\nBINDING_REBUILD_PASS fri/research ep55 required_inputs=39 voice_inputs=2 checker_ok=true\nBINDING_REBUILD_PASS fri/writing ep55 required_inputs=42 voice_inputs=2 checker_ok=true\n✔ EP55 口吻讀序分 phase：回看步驟先於動筆，且不認原對話、不覆寫 voice_profile (161.319666ms)\n✔ research 的 voice role 允許清單：只放行已綁的口吻 role，未授權的 voice／audience role 仍然紅 (0.14225ms)\n✔ checker 與 builder 用同一份 research voice 允許清單：只改 builder 會在這裡紅 (105.911167ms)\n✔ 隔離 rebuild：兩份真 root 原件 byte-copy 進 fixture，真 builder 的 required_inputs 逐份對得上 (177.658584ms)\nℹ tests 4\nℹ suites 0\nℹ pass 4\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 515.466542\n"
+    },
+    {
+      "command": "node --test tools/voice-tools.test.mjs tools/voice-revision-gate.test.mjs",
+      "chunk_id": "69e074",
+      "wall_time_seconds": 4.207095708,
+      "exit_code": 0,
+      "original_token_count": 829,
+      "output": "✔ 真 Python 通過純口吻；四種改動各非零，不能靠自審宣稱 PASS (264.863333ms)\n✔ 原稿 SHA 比原始 bytes，非法 UTF-8 在 Python 之前就擋下 (8.43025ms)\n✔ 初稿無 voice-only 宣稱與 EP54 舊集均不追套 (1.902333ms)\n✔ 來源漂移、缺件、越界、symlink與自比均擋下 (4.967417ms)\n✔ Python失敗與驗證途中稿變動不放行 (6.307416ms)\n✔ parent symlink 自比／跨集與 hardlink 自比均拒絕 (5.786959ms)\n✔ 實際 self-review consumer 接到 Python，當版來源與四問有效仍擋數字改寫 (54.748458ms)\n✔ --latest-before 挑最近一集「稿與逐字稿都有」的，不是機械 ep-1 (61.970167ms)\n✔ --latest-before 收 epNN 寫法，且是嚴格小於 (121.167875ms)\n✔ 稿源 draft.md 優先、staged 為 fallback (95.327541ms)\n✔ 完全同文不得報成全段遺漏（舊版 quartile<=1.0 會把整份稿當候選） (102.71175ms)\n✔ 開場 0/0 判無法判定，不得擅自當直接進盤 (147.607625ms)\n✔ 逐字稿檔頭從**最早**的招呼語切，不照詞表順序（各位好在前、大家好在後） (181.809709ms)\n✔ 候選段落與數字都明講是候選，不宣稱是拒唸／唸錯 (101.747041ms)\n✔ 預設 podcast 根取工具檔位置，不看 cwd (80.418791ms)\n✔ 缺件給清楚訊息與非 0 exit，並寫明不阻擋寫稿 (247.268833ms)\n✔ 真 repo：既有 `script-vs-delivery.py 49` 數字用法照舊可跑 (85.04825ms)\n✔ 四項硬比較：同文 PASS，且只宣稱這四項 (71.733ms)\n✔ 動到阿拉伯數字必 FAIL 且 exit 1 (61.647208ms)\n✔ 動到中文數字串必 FAIL 且 exit 1 (53.169833ms)\n✔ 動到單字中文數字+量詞必 FAIL 且 exit 1 (53.416167ms)\n✔ 動到標題必 FAIL 且 exit 1 (62.631708ms)\n✔ 動到marker必 FAIL 且 exit 1 (39.009708ms)\n✔ 普通中文字不當數字：只改口吻不誤擋 (117.647542ms)\n✔ --metrics-json 走 stdout，不寫任何檔（舊版可用它覆寫原稿） (84.48925ms)\n✔ --metrics-json 的 exit code 與逐項結果跟人看模式一致（FAIL 不得被 JSON 吞掉） (95.889042ms)\n✔ 舊寫法 `--metrics-json <out.json>` 明確退回，不默默把路徑當第三個稿 (43.807834ms)\n✔ IO 與用法錯誤可解讀、exit 2、無 traceback (157.619041ms)\n✔ 歸屬分類：自發／拒唸／無法歸屬各自要有證據 (43.916375ms)\n✔ 錄音講過的詞永遠不會被標成拒唸（舊版 j>0 && s==0 就判拒唸） (41.978625ms)\n✔ 稿寫過又自發講過的詞不得標成「純自發」 (44.142709ms)\n✔ 0 組成對集不假裝有證據：不印判定表、exit 2 (109.257042ms)\n✔ 真 repo：語料就是 voice-lexicon-奎叔.md 宣稱的 15 組成對集 (66.97075ms)\n✔ errors=ignore 下這兩份壞檔會被看成同一份（fixture 本身的前提要成立） (0.196917ms)\n✔ voice-edit-verify：非法 UTF-8 不得印 PASS，要 exit 2 且訊息可讀 (73.318833ms)\n✔ script-vs-delivery：非法 UTF-8 是資料問題 exit 2，與缺件 exit 1 分得開 (89.355875ms)\n✔ voice-lexicon-attribution：語料非法 UTF-8 不得靜默略過 (37.129416ms)\n✔ 三支工具沒有任何寫檔路徑 —— 「唯讀」是可反證的，不是 docstring 的自述 (1.917917ms)\nℹ tests 38\nℹ suites 0\nℹ pass 38\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2681.44125\n"
+    },
+    {
+      "command": "node --test tools/build-transcript.test.mjs",
+      "chunk_id": "723dbf",
+      "wall_time_seconds": 0.454358167,
+      "exit_code": 0,
+      "original_token_count": 96,
+      "output": "✔ 逐字稿寫出後自動產生候選，且候選綁 current transcript-timing sha (30.951834ms)\n✔ --check 維持只驗不寫，不偷生候選檔 (26.661833ms)\n✔ 上架音檔的廣告與非母帶界線直接寫入逐字稿，錯集來源不接受 (54.21875ms)\nℹ tests 3\nℹ suites 0\nℹ pass 3\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 150.108792\n"
+    },
+    {
+      "command": "node tools/build-transcript.mjs ep54 --srt ep54/韭菜54-mlx.srt --model mlx-whisper-large-v3-turbo",
+      "chunk_id": "ddb2fd",
+      "wall_time_seconds": 0.359607667,
+      "exit_code": 0,
+      "original_token_count": 211,
+      "output": "=== EP54 逐字稿 ===\n全長 25:10（1510 秒）· 634 句 · 收斂重複 0 句\nASR 修正命中 25/61 條\n  ⚠ 沒命中（本集用不到，或該從表裡拿掉）：日月光跟星星、美國公在那邊、洗得上溫暖、雙脈破月線、買涮涮的錢、磁帳根本、子彈幹板、華邦金人、迴圈融資、油漆燃氣、漲跌加速、幾漲幾跌、互相對坐、子彈幹嘛、租群表態、農資結構、外接來講、中美金、環球金、矽晶園、遠東瀛、音樂達、連總會、出全息、創新版、算總漲、量金金、微影、偽創、里程、新興、加選、簡達、唯創、摘盤、掉軌\n\n寫出 ep54/ep54-逐字稿.md\n寫出 ep54/transcript-timing.json\n寫出 ep54/collapsed-cues.json\n已自動產生短影音候選 ep54/shorts-candidates.json（不等於已定案或已進 Notion）\n"
+    },
+    {
+      "command": "python3 tools/script-vs-delivery.py 54",
+      "chunk_id": "564845",
+      "wall_time_seconds": 0.315612958,
+      "exit_code": 0,
+      "original_token_count": 1118,
+      "output": "=== EP54 稿 vs 實錄 ===\n比對集號 EP54（指定集號）  稿源 ep54/draft.md  實錄 ep54/ep54-逐字稿.md\n稿 5,997 字 / 實錄 6,671 字 → 實錄是稿的 111%\n\n--- 1) 開場（前 400 字）---\n  盤面詞 0 / 生活詞 3 → 生活開場\n  大家好歡迎收聽韭菜之聲我是奎叔最近天氣不知道大家有沒有感受到反正南部這邊我是覺得終於可以穿上薄外套然後不用怕曬黑的日子了但是就是換季就會過敏嘛不知道是不是年紀到了這樣然後有觀眾視訊我說上一集我說我現在…\n\n--- 2) 稿上有、實錄比對不到（他跳過的候選，非拒唸判定）：96 段 ---\n  [0%] 大家好，我是奎叔，歡迎回到韭菜之聲。\n  [0%] 但我跟你講，只看這個數字，這禮拜就白過了。\n  [0%] 不能只看到指數紅，就提高持股的信心。\n  [0%] 禮拜一還有九千九百七十九億，今天剩七千六百零七億。\n  [0%] 櫃買指數這禮拜跌百分之一點七三，是加權那個百分之零點七九的兩倍多。\n  [0%] 中小型股真的跌得比大型股重。\n  [0%] 我拿它當線索，不拿它當訂單。\n  [0%] 那看到什麼，我會把判斷改掉？\n  [0%] 下禮拜有一大堆公司要出來講話。\n  [0%] 台股電子從上游到下游，基本上整條鏈都要站到法人面前，一家一家講第三季。\n  [0%] 面試週有一個特性，同一天走出面試間的人，結果不會一樣。\n  [0%] 這件事等一下第二段會很重要。\n  [0%] 兩個名額，兩個都掛現金，一檔都沒選。\n  [0%] 當時我選擇空手，等條件更完整的標的。\n  [0%] 這禮拜加權跌百分之零點七九、櫃買跌百分之一點七三。\n  [0%] 不過我要講清楚，空手不計入命中率。\n  [0%] 我們的分母只算正式點名的預測，沒點名就不算。\n  [0%] 所以這一格是做對了決定，不是加了一分。\n  [0%] - 全新，二四五五，當時寫「已發動、追高別上」。\n  [0%] - 昇達科，三四九一，「看戲別當佈局」。\n  …另 76 段（完整清單見 --all）\n\n--- 3) 實錄有、稿上沒有（他自己加的候選 — 最該學的）：113 段 ---\n  [0%] 大家好,歡迎收聽韭菜之聲，我是奎叔，最近天氣不知道大家有沒有感受到,反正南部這邊我是覺得終於可以穿上薄外套,然後不用怕曬黑的日子了。\n  [0%] 不知道是不是年紀到了這樣。\n  [0%] 然後有觀眾視訊我說,上一集我說,我現在是看多嘛。\n  [0%] 可是為什麼?就是叫大家要保守,就是資金不會不要。\n  [0%] 所以,大家要保留現金不會,但是我不會去看空臺股,尤其是科技型別的股票。\n  [0%] 整個市場雖然跟現在的產業是有一所背離,但是我還是覺得,大家就是慢慢地等待機會,然後逢低逢低地慢慢佈局。\n  [0%] 我覺得就是,如果從明年來看,我覺得今年的九月應該是,\n  [0%] 但最近的近期低點,我是覺得在七月底那一波嘛。\n  [0%] 我發現基本上,大家如果持股比較多的話,你會發現基本上,持股的那個線圖,是七月底,然後在八月之後,直接一個反彈。\n  [0%] 那,回頭來看的話,大家是不是覺得七月底那一波,沒跟到是不是覺得有點可惜?是我的話,我會覺得很可惜。\n  [0%] 如果是七月底才開始玩股票,人會覺得,哇,那怎麼買,你怎麼賺。\n  [0%] 那,我們先到第一段的大盤周報好了。\n  [0%] 雖然我是說,如果權值股先上漲,那櫃買的這種小型股應該會有一個延續的波段,但是延續好像只有一天就沒有。\n  [0%] 那成交金額其實它也在說,從禮拜一的9979點,然後收在47億,收在今天的成交的金額只剩下7607億。\n  [0%] 所以大家就是,如果跟著投信買的話,大家可以稍微注意一點。\n  [0%] 就是,我覺得一整年下來啦,就是從,大家就是如果也常常在聽我的股票的話,\n  [0%] 從今年1月到現在,基本上外資基本上都站在賣方,但是臺股還是不斷的創新高。\n  [0%] 那加權值小跌了0.79%,所以櫃買還是跌了兩倍多。\n  [0%] 所以,我相信大家的傷害是真的不小,但是如果,\n  [0%] 所以大家不要太在意現在的波動。\n  …另 93 段（完整清單見 --all）\n\n--- 4) 稿內數字 8 個，實錄對不上 6 個（候選，非唸錯判定）---\n  2026  56  52  54  09  3\n  ⚠ 稿寫「1397」他唸「一千三百九十七」也會落進這裡，不等於他唸錯。\n"
+    },
+    {
+      "command": "python3 tools/script-vs-delivery.py --latest-before ep55",
+      "chunk_id": "614b4f",
+      "wall_time_seconds": 0.328671333,
+      "exit_code": 0,
+      "original_token_count": 1119,
+      "output": "=== EP54 稿 vs 實錄 ===\n比對集號 EP54（--latest-before 55）  稿源 ep54/draft.md  實錄 ep54/ep54-逐字稿.md\n稿 5,997 字 / 實錄 6,671 字 → 實錄是稿的 111%\n\n--- 1) 開場（前 400 字）---\n  盤面詞 0 / 生活詞 3 → 生活開場\n  大家好歡迎收聽韭菜之聲我是奎叔最近天氣不知道大家有沒有感受到反正南部這邊我是覺得終於可以穿上薄外套然後不用怕曬黑的日子了但是就是換季就會過敏嘛不知道是不是年紀到了這樣然後有觀眾視訊我說上一集我說我現在…\n\n--- 2) 稿上有、實錄比對不到（他跳過的候選，非拒唸判定）：96 段 ---\n  [0%] 大家好，我是奎叔，歡迎回到韭菜之聲。\n  [0%] 但我跟你講，只看這個數字，這禮拜就白過了。\n  [0%] 不能只看到指數紅，就提高持股的信心。\n  [0%] 禮拜一還有九千九百七十九億，今天剩七千六百零七億。\n  [0%] 櫃買指數這禮拜跌百分之一點七三，是加權那個百分之零點七九的兩倍多。\n  [0%] 中小型股真的跌得比大型股重。\n  [0%] 我拿它當線索，不拿它當訂單。\n  [0%] 那看到什麼，我會把判斷改掉？\n  [0%] 下禮拜有一大堆公司要出來講話。\n  [0%] 台股電子從上游到下游，基本上整條鏈都要站到法人面前，一家一家講第三季。\n  [0%] 面試週有一個特性，同一天走出面試間的人，結果不會一樣。\n  [0%] 這件事等一下第二段會很重要。\n  [0%] 兩個名額，兩個都掛現金，一檔都沒選。\n  [0%] 當時我選擇空手，等條件更完整的標的。\n  [0%] 這禮拜加權跌百分之零點七九、櫃買跌百分之一點七三。\n  [0%] 不過我要講清楚，空手不計入命中率。\n  [0%] 我們的分母只算正式點名的預測，沒點名就不算。\n  [0%] 所以這一格是做對了決定，不是加了一分。\n  [0%] - 全新，二四五五，當時寫「已發動、追高別上」。\n  [0%] - 昇達科，三四九一，「看戲別當佈局」。\n  …另 76 段（完整清單見 --all）\n\n--- 3) 實錄有、稿上沒有（他自己加的候選 — 最該學的）：113 段 ---\n  [0%] 大家好,歡迎收聽韭菜之聲，我是奎叔，最近天氣不知道大家有沒有感受到,反正南部這邊我是覺得終於可以穿上薄外套,然後不用怕曬黑的日子了。\n  [0%] 不知道是不是年紀到了這樣。\n  [0%] 然後有觀眾視訊我說,上一集我說,我現在是看多嘛。\n  [0%] 可是為什麼?就是叫大家要保守,就是資金不會不要。\n  [0%] 所以,大家要保留現金不會,但是我不會去看空臺股,尤其是科技型別的股票。\n  [0%] 整個市場雖然跟現在的產業是有一所背離,但是我還是覺得,大家就是慢慢地等待機會,然後逢低逢低地慢慢佈局。\n  [0%] 我覺得就是,如果從明年來看,我覺得今年的九月應該是,\n  [0%] 但最近的近期低點,我是覺得在七月底那一波嘛。\n  [0%] 我發現基本上,大家如果持股比較多的話,你會發現基本上,持股的那個線圖,是七月底,然後在八月之後,直接一個反彈。\n  [0%] 那,回頭來看的話,大家是不是覺得七月底那一波,沒跟到是不是覺得有點可惜?是我的話,我會覺得很可惜。\n  [0%] 如果是七月底才開始玩股票,人會覺得,哇,那怎麼買,你怎麼賺。\n  [0%] 那,我們先到第一段的大盤周報好了。\n  [0%] 雖然我是說,如果權值股先上漲,那櫃買的這種小型股應該會有一個延續的波段,但是延續好像只有一天就沒有。\n  [0%] 那成交金額其實它也在說,從禮拜一的9979點,然後收在47億,收在今天的成交的金額只剩下7607億。\n  [0%] 所以大家就是,如果跟著投信買的話,大家可以稍微注意一點。\n  [0%] 就是,我覺得一整年下來啦,就是從,大家就是如果也常常在聽我的股票的話,\n  [0%] 從今年1月到現在,基本上外資基本上都站在賣方,但是臺股還是不斷的創新高。\n  [0%] 那加權值小跌了0.79%,所以櫃買還是跌了兩倍多。\n  [0%] 所以,我相信大家的傷害是真的不小,但是如果,\n  [0%] 所以大家不要太在意現在的波動。\n  …另 93 段（完整清單見 --all）\n\n--- 4) 稿內數字 8 個，實錄對不上 6 個（候選，非唸錯判定）---\n  2026  09  52  54  56  3\n  ⚠ 稿寫「1397」他唸「一千三百九十七」也會落進這裡，不等於他唸錯。\n"
+    },
+    {
+      "command": "python3 -c 'import importlib.util,json; s=importlib.util.spec_from_file_location(\"voice\",\"tools/voice-edit-verify.py\"); v=importlib.util.module_from_spec(s);s.loader.exec_module(v); t=importlib.util.spec_from_file_location(\"delivery\",\"tools/script-vs-delivery.py\"); d=importlib.util.module_from_spec(t);t.loader.exec_module(d); out=[]\nfor p in [\"ep54/draft.pre-voice-edit.bak.md\",\"ep54/draft.md\",\"ep54/ep54-逐字稿.md\"]:\n text=d.strip(d.body(v.rd(p)));m=v.metrics(text);out.append({\"path\":p,**m,\"voice_per_10k\":m[\"voice\"]/m[\"k\"]})\nprint(json.dumps(out,ensure_ascii=False,indent=2))'",
+      "chunk_id": "815242",
+      "wall_time_seconds": 0.327910583,
+      "exit_code": 0,
+      "original_token_count": 139,
+      "output": "[\n  {\n    \"path\": \"ep54/draft.pre-voice-edit.bak.md\",\n    \"chars\": 5859,\n    \"dash\": 0,\n    \"bold\": 65,\n    \"neg\": 2,\n    \"voice\": 4,\n    \"k\": 0.5859,\n    \"voice_per_10k\": 6.82710360129715\n  },\n  {\n    \"path\": \"ep54/draft.md\",\n    \"chars\": 5972,\n    \"dash\": 0,\n    \"bold\": 0,\n    \"neg\": 0,\n    \"voice\": 30,\n    \"k\": 0.5972,\n    \"voice_per_10k\": 50.23442732752847\n  },\n  {\n    \"path\": \"ep54/ep54-逐字稿.md\",\n    \"chars\": 6671,\n    \"dash\": 0,\n    \"bold\": 0,\n    \"neg\": 2,\n    \"voice\": 102,\n    \"k\": 0.6671,\n    \"voice_per_10k\": 152.90061460050967\n  }\n]\n"
+    }
+  ],
+  "review_boundary": "Codex local independent audit only. External Claude audit was denied by approval reviewer and has not run. No live scheduler, Notion, registry, frozen EP54 brief or script change.",
+  "transcript_manifest": [
+    {
+      "path": "tools/asr-fixes.json",
+      "bytes": 42114,
+      "sha256": "92a9b8138cf2fa66ceaa7cfc21487ba8ea373b0adaeeaa0465e7cd6bf07165fc"
+    },
+    {
+      "path": "ep54/ep54-逐字稿.md",
+      "bytes": 27902,
+      "sha256": "90e4d6be067adfa1dcb31d75b18214f6dffd77bedd7a792a42b8ab4c559cedd3"
+    },
+    {
+      "path": "ep54/韭菜54-mlx.srt",
+      "bytes": 44233,
+      "sha256": "74eda7c7810c2a92129d0e7db3ca54e3341aa133ed136d53c00ba743c44cd218"
+    },
+    {
+      "path": "ep54/韭菜54-mlx.json",
+      "bytes": 355622,
+      "sha256": "a21019223a0f6e24978807f1ceec194807001bdbced4315be51677c5bfe6a8b4"
+    },
+    {
+      "path": "ep54/transcript-timing.json",
+      "bytes": 104222,
+      "sha256": "03b78609c6218f12326d0e8dc68ed55c7040e5cab7504d1979018eb5ba9b39d5"
+    },
+    {
+      "path": "ep54/collapsed-cues.json",
+      "bytes": 425,
+      "sha256": "3fa0aefc254c087e43290f558f0613db04de65a5c42db004c70ddc34a604c290"
+    },
+    {
+      "path": "ep54/keep-repeats.json",
+      "bytes": 236,
+      "sha256": "bc159db82b3cbe078e1ead464b3b62998acb060656f219843e5709c3dd831c28"
+    },
+    {
+      "path": "ep54/recording-corrections.md",
+      "bytes": 2563,
+      "sha256": "80c3ed2564c8e5643bb3955385958038344a94d273583e07bb8678d34713580d"
+    },
+    {
+      "path": "ep54/shorts-candidates.json",
+      "bytes": 6825,
+      "sha256": "4099dd7f46725340387709f7cfd3b71dd9babfde0d8b207bec081e28b6932813"
+    },
+    {
+      "path": "review/ep54-script-vs-delivery-2026-09-12.txt",
+      "bytes": 21130,
+      "sha256": "650148a7dcb5b22f6fadaf0d3cf9ee7632665ac1556a18ac28c6beb12e3357a1"
+    },
+    {
+      "path": "review/ep54-script-vs-delivery-2026-09-12.json",
+      "bytes": 24568,
+      "sha256": "5db481512a14ad15dd921eed1eab31c0c243f7ff6b63b26f1d6c2611eff6c271"
+    }
+  ],
+  "transcription": {
+    "audio": "ep54/韭菜54.mp3",
+    "duration": 1511.882358,
+    "model": "mlx-whisper-large-v3-turbo",
+    "device": "local Apple GPU",
+    "network": "offline existing cache, no audio uploaded",
+    "raw_segments": 634,
+    "start": 0,
+    "end": 1510.38,
+    "invalid_timestamps": [],
+    "over_3_second_gaps": [
+      {
+        "from": 1003.64,
+        "to": 1006.76,
+        "gap": 3.12
+      }
+    ],
+    "cpu_attempt": "faster-whisper large-v3 stopped after GPU completion; exit143 intentional, not used as full output",
+    "status": "ASR initial; unresolved audio verification notes in recording-corrections.md; no Notion sync; no final shorts selected"
+  },
+  "command_scope_note": "Initial 147-test command included nonexistent cowork-voice-tools.test.mjs; actual output only verified builder. Correct voice-tools.test.mjs and voice-revision-gate.test.mjs then ran 38 tests separately; all original outputs retained."
+}

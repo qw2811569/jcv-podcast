@@ -1,0 +1,46 @@
+{
+  "query": {
+    "dataset": "TaiwanStockInfo",
+    "start_date": "2023-01-01",
+    "end_date": "2023-12-31"
+  },
+  "http_status": 200,
+  "status": 200,
+  "rows": 171,
+  "dates": 20,
+  "min": "2023-02-04",
+  "max": "2023-12-23",
+  "fields": [
+    "industry_category",
+    "stock_id",
+    "stock_name",
+    "type",
+    "date"
+  ],
+  "sample": [
+    {
+      "industry_category": "其他電子類",
+      "stock_id": "6247",
+      "stock_name": "淇譽電",
+      "type": "tpex",
+      "date": "2023-02-04"
+    },
+    {
+      "industry_category": "上櫃指數股票型基金(ETF)",
+      "stock_id": "00748B",
+      "stock_name": "凱基中國債3-10",
+      "type": "tpex",
+      "date": "2023-02-22"
+    },
+    {
+      "industry_category": "創新板股票",
+      "stock_id": "6869",
+      "stock_name": "雲豹能源-創",
+      "type": "twse",
+      "date": "2023-03-17"
+    }
+  ],
+  "sha256": "d794dd6c6faccc1b4313d38538b741f9b7ecb35c89be1c4bdee87d2c347d08f0",
+  "source_url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockInfo&start_date=2023-01-01&end_date=2023-12-31",
+  "fetched_at": "2026-09-08T23:09:27.450Z"
+}

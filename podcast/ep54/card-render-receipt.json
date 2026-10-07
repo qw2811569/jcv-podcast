@@ -1,0 +1,374 @@
+{
+  "_purpose": "卡圖 ↔ 資料源的綁定。只 hash PNG／JPEG 檔案的話，用錯資料 render 的圖只要沒人動它就永遠通過。",
+  "_decoded_note": "output hash 用解碼後的像素，不是檔案 bytes——PNG 重壓縮或 JPEG metadata 改寫會換 bytes但畫面可能不變，用檔案 hash 會製造假警報。",
+  "schema_version": 2,
+  "card_roles": {
+    "上週大小事開獎/EP54-上週大小事開獎-01-cover.png": "weekly_event_review",
+    "上週大小事開獎/EP54-上週大小事開獎-02-review-1.png": "weekly_event_review",
+    "上週大小事開獎/EP54-上週大小事開獎-03-review-2.png": "weekly_event_review",
+    "上週大小事開獎/EP54-上週大小事開獎-04-review-3-close.png": "weekly_event_review",
+    "下週族群風向/EP54-下週族群風向-01-封面.png": "friday_carousel",
+    "下週族群風向/EP54-下週族群風向-02-上週開獎.png": "friday_carousel",
+    "下週族群風向/EP54-下週族群風向-03-籌碼矩陣.png": "friday_carousel",
+    "下週族群風向/EP54-下週族群風向-04-排行.png": "friday_carousel",
+    "每週台股大小事/EP54-每週台股大小事-01-cover.png": "weekly_taiwan_watch",
+    "每週台股大小事/EP54-每週台股大小事-02-preview-1.png": "weekly_taiwan_watch",
+    "每週台股大小事/EP54-每週台股大小事-03-preview-2.png": "weekly_taiwan_watch",
+    "每週台股大小事/EP54-每週台股大小事-04-preview-3.png": "weekly_taiwan_watch"
+  },
+  "render_fingerprint": {
+    "shared": [
+      "tools/render-card.mjs:absent",
+      "tools/lib/card-render.mjs:absent",
+      "tools/lib/episode-artifacts.mjs:8574b605a053fbab",
+      "tools/lib/stock-display-name.mjs:dae4e5bd8f856740",
+      "tools/collect-weekly-taiwan-watch-calendar.mjs:0da287df512f5442",
+      "tools/build-weekly-taiwan-watch.mjs:a4f56224497f6890",
+      "tools/render-weekly-taiwan-watch.mjs:add1003a2f026e70",
+      "tools/lib/weekly-taiwan-watch.mjs:775f59c4d78896a6",
+      "tools/lib/weekly-taiwan-watch-render.mjs:fc5c2395a8bf3493"
+    ],
+    "episode_local": [
+      "下週族群風向/shot.mjs:2ddc145e027d6ada"
+    ],
+    "font_files": [
+      {
+        "url": "file:///Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/Gloock-Regular.ttf",
+        "path": "/Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/Gloock-Regular.ttf",
+        "sha256": "e86b4ce66dbd3f1f83eee8db99ec96e0da1128c3f53df0e9b3b7472025dfe960",
+        "declared_in": [
+          "上週大小事開獎/EP54-上週大小事開獎.html",
+          "下週族群風向/EP54-下週族群風向.html",
+          "每週台股大小事/EP54-每週台股大小事.html"
+        ]
+      },
+      {
+        "url": "file:///Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/IBMPlexMono-Bold.ttf",
+        "path": "/Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/IBMPlexMono-Bold.ttf",
+        "sha256": "dbd2a2fb024579438d6400a84e57579bfd2dbe67c306c8fd9fde92a61e4f2eea",
+        "declared_in": [
+          "上週大小事開獎/EP54-上週大小事開獎.html",
+          "下週族群風向/EP54-下週族群風向.html",
+          "每週台股大小事/EP54-每週台股大小事.html"
+        ]
+      },
+      {
+        "url": "file:///Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/IBMPlexMono-Regular.ttf",
+        "path": "/Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/IBMPlexMono-Regular.ttf",
+        "sha256": "ab08018ccd276b79fb2c636bb95b9c543598f9d50505fe92506fcb4dae7810cd",
+        "declared_in": [
+          "上週大小事開獎/EP54-上週大小事開獎.html",
+          "下週族群風向/EP54-下週族群風向.html",
+          "每週台股大小事/EP54-每週台股大小事.html"
+        ]
+      },
+      {
+        "url": "file:///Users/chenkuichen/Library/Fonts/NotoSansTC-VariableFont_wght.ttf",
+        "path": "/Users/chenkuichen/Library/Fonts/NotoSansTC-VariableFont_wght.ttf",
+        "sha256": "6ce0f80c4d3e5b8ff32174239fc4c7efc1fdc3251b21f45702e206b59ee45ac6",
+        "declared_in": [
+          "上週大小事開獎/EP54-上週大小事開獎.html",
+          "每週台股大小事/EP54-每週台股大小事.html"
+        ]
+      }
+    ],
+    "shared_dependency_paths": [
+      "tools/build-weekly-taiwan-watch.mjs",
+      "tools/collect-weekly-taiwan-watch-calendar.mjs",
+      "tools/lib/card-render.mjs",
+      "tools/lib/episode-artifacts.mjs",
+      "tools/lib/stock-display-name.mjs",
+      "tools/lib/weekly-taiwan-watch-render.mjs",
+      "tools/lib/weekly-taiwan-watch.mjs",
+      "tools/render-card.mjs",
+      "tools/render-weekly-taiwan-watch.mjs"
+    ]
+  },
+  "episode": "EP54",
+  "recorded_at": "2026-09-11 22:00:06",
+  "source_hashes": {
+    "deliverables.json": "07ee1b9f34230bdc6a4e24f5343e54e03ed0d9025089e39db49f922800ea8d76",
+    "market-pack.json": "2300af58758ccd0cbc6b7ca5462f1cb65147d16c8db376ddd7cd6fd05975b868",
+    "published-calls.json": "1562173e3f26b7b94b97a18e8658c5cda393893c0d7d6293ccd8f6772bc4f65c",
+    "biaotai-scan.json": "60c8b68f8794ec7362571fb9d4bd2b077d66235d670baa0dbe5c36adc3e9baa5",
+    "上週大小事開獎/card-data.json": "c301b2844ff4390e44b5eaa78778f7772798d0ecd6caf5520deb7e3040e99af8",
+    "下週族群風向/card-data.json": "62e7a6a288300e30560a031fffb5f19bc3422f883660b71470dc86b2f0f14fb0",
+    "每週台股大小事/card-data.json": "7c900f09b02180010c6a4b637cd6ca1c438b488260946fe08d86a4ed39baa3bd"
+  },
+  "template_hashes": {
+    "上週大小事開獎/EP54-上週大小事開獎.html": "5ec323ad7d7c538f218acfa338232cdc6b1f27b61db690e711e8b2209ec5ec1b",
+    "下週族群風向/EP54-下週族群風向.html": "d08e33be9f9200fd6bfc4dc052e1c9056dc191ed7311ee304dc01f4b9f479ccd",
+    "每週台股大小事/EP54-每週台股大小事.html": "4de49cb4dfc4caea4f455f04cce8a286d3f1b3589f78a24a476aea3ac4d5a30f"
+  },
+  "cards": [
+    {
+      "rel": "上週大小事開獎/EP54-上週大小事開獎-01-cover.png",
+      "hash": "4ea427eb0ea07546283608496b7481a63212d48621dc9bb8109e81be829dfa77",
+      "size": "1080x1080",
+      "method": "ffmpeg_rgba_pixels"
+    },
+    {
+      "rel": "上週大小事開獎/EP54-上週大小事開獎-02-review-1.png",
+      "hash": "a317f580b37dceb02d9c7dd3f2302816725ee4f4caca38e9cc90c43fcfc99d91",
+      "size": "1080x1080",
+      "method": "ffmpeg_rgba_pixels"
+    },
+    {
+      "rel": "上週大小事開獎/EP54-上週大小事開獎-03-review-2.png",
+      "hash": "c8ee89020614e6c40d2f01f0b5ed3ff03dc6f670da8dd566ee24ba7661a17753",
+      "size": "1080x1080",
+      "method": "ffmpeg_rgba_pixels"
+    },
+    {
+      "rel": "上週大小事開獎/EP54-上週大小事開獎-04-review-3-close.png",
+      "hash": "4c142803ff26463a275a30115f80943323b906eeb4b697891f2f8cdda3bbe1d6",
+      "size": "1080x1080",
+      "method": "ffmpeg_rgba_pixels"
+    },
+    {
+      "rel": "下週族群風向/EP54-下週族群風向-01-封面.png",
+      "hash": "80305f714c76b76e161cf5a5a14bc7b64c0263456db65fc6477ecf9d3f68b50e",
+      "size": "1080x1080",
+      "method": "ffmpeg_rgba_pixels"
+    },
+    {
+      "rel": "下週族群風向/EP54-下週族群風向-02-上週開獎.png",
+      "hash": "a0814fe9d7f3e923b2d2e0e201cba1666190a6cad486b9307a596bce0c2d114b",
+      "size": "1080x1080",
+      "method": "ffmpeg_rgba_pixels"
+    },
+    {
+      "rel": "下週族群風向/EP54-下週族群風向-03-籌碼矩陣.png",
+      "hash": "64375ed9ae328cd4019c5fb6f60dc2b968dc5d5dcd87eb9931800e5beae25fc9",
+      "size": "1080x1080",
+      "method": "ffmpeg_rgba_pixels"
+    },
+    {
+      "rel": "下週族群風向/EP54-下週族群風向-04-排行.png",
+      "hash": "4ce441db9c6905de1b59b0676f9464f887cd283d0b65f8eae579d87f741ba29b",
+      "size": "1080x1080",
+      "method": "ffmpeg_rgba_pixels"
+    },
+    {
+      "rel": "每週台股大小事/EP54-每週台股大小事-01-cover.png",
+      "hash": "297fb5b22ea754a76cb2b207185d5e42cb1e41de2b2cf9e1ded63ecbccf76cf4",
+      "size": "1080x1080",
+      "method": "ffmpeg_rgba_pixels"
+    },
+    {
+      "rel": "每週台股大小事/EP54-每週台股大小事-02-preview-1.png",
+      "hash": "d02395829a8fb9a59b6ad3df41aaa930df7f956a31b3f428a9d330902db0891b",
+      "size": "1080x1080",
+      "method": "ffmpeg_rgba_pixels"
+    },
+    {
+      "rel": "每週台股大小事/EP54-每週台股大小事-03-preview-2.png",
+      "hash": "f43dcd22db96f0b21b9c9badddcd9e4c3b4493752da5d57bc1ae5737de80b7ab",
+      "size": "1080x1080",
+      "method": "ffmpeg_rgba_pixels"
+    },
+    {
+      "rel": "每週台股大小事/EP54-每週台股大小事-04-preview-3.png",
+      "hash": "314510793f6beac48c0250bc7f837065991060b372947b612cc092e6735a4295",
+      "size": "1080x1080",
+      "method": "ffmpeg_rgba_pixels"
+    }
+  ],
+  "audit_history": [
+    {
+      "action": "font_files_rebaseline",
+      "recorded_at": "2026-09-11 22:00:06",
+      "reason": "EP54新增兩組既有事件卡模板與字型宣告,原四象限保留",
+      "reviewed_by": "Codex",
+      "before": [
+        {
+          "url": "file:///Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/Gloock-Regular.ttf",
+          "path": "/Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/Gloock-Regular.ttf",
+          "sha256": "e86b4ce66dbd3f1f83eee8db99ec96e0da1128c3f53df0e9b3b7472025dfe960",
+          "declared_in": [
+            "下週族群風向/EP54-下週族群風向.html"
+          ]
+        },
+        {
+          "url": "file:///Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/IBMPlexMono-Bold.ttf",
+          "path": "/Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/IBMPlexMono-Bold.ttf",
+          "sha256": "dbd2a2fb024579438d6400a84e57579bfd2dbe67c306c8fd9fde92a61e4f2eea",
+          "declared_in": [
+            "下週族群風向/EP54-下週族群風向.html"
+          ]
+        },
+        {
+          "url": "file:///Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/IBMPlexMono-Regular.ttf",
+          "path": "/Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/IBMPlexMono-Regular.ttf",
+          "sha256": "ab08018ccd276b79fb2c636bb95b9c543598f9d50505fe92506fcb4dae7810cd",
+          "declared_in": [
+            "下週族群風向/EP54-下週族群風向.html"
+          ]
+        }
+      ],
+      "after": [
+        {
+          "url": "file:///Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/Gloock-Regular.ttf",
+          "path": "/Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/Gloock-Regular.ttf",
+          "sha256": "e86b4ce66dbd3f1f83eee8db99ec96e0da1128c3f53df0e9b3b7472025dfe960",
+          "declared_in": [
+            "上週大小事開獎/EP54-上週大小事開獎.html",
+            "下週族群風向/EP54-下週族群風向.html",
+            "每週台股大小事/EP54-每週台股大小事.html"
+          ]
+        },
+        {
+          "url": "file:///Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/IBMPlexMono-Bold.ttf",
+          "path": "/Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/IBMPlexMono-Bold.ttf",
+          "sha256": "dbd2a2fb024579438d6400a84e57579bfd2dbe67c306c8fd9fde92a61e4f2eea",
+          "declared_in": [
+            "上週大小事開獎/EP54-上週大小事開獎.html",
+            "下週族群風向/EP54-下週族群風向.html",
+            "每週台股大小事/EP54-每週台股大小事.html"
+          ]
+        },
+        {
+          "url": "file:///Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/IBMPlexMono-Regular.ttf",
+          "path": "/Users/chenkuichen/.claude/skills/canvas-design/canvas-fonts/IBMPlexMono-Regular.ttf",
+          "sha256": "ab08018ccd276b79fb2c636bb95b9c543598f9d50505fe92506fcb4dae7810cd",
+          "declared_in": [
+            "上週大小事開獎/EP54-上週大小事開獎.html",
+            "下週族群風向/EP54-下週族群風向.html",
+            "每週台股大小事/EP54-每週台股大小事.html"
+          ]
+        },
+        {
+          "url": "file:///Users/chenkuichen/Library/Fonts/NotoSansTC-VariableFont_wght.ttf",
+          "path": "/Users/chenkuichen/Library/Fonts/NotoSansTC-VariableFont_wght.ttf",
+          "sha256": "6ce0f80c4d3e5b8ff32174239fc4c7efc1fdc3251b21f45702e206b59ee45ac6",
+          "declared_in": [
+            "上週大小事開獎/EP54-上週大小事開獎.html",
+            "每週台股大小事/EP54-每週台股大小事.html"
+          ]
+        }
+      ]
+    },
+    {
+      "action": "scope_extension",
+      "recorded_at": "2026-09-11 22:00:06",
+      "reason": "EP54新增兩組既有事件卡模板與字型宣告,原四象限保留",
+      "subject": {
+        "schema": "scope-extension-subject/v1",
+        "episode": "EP54",
+        "before": {
+          "cards": [
+            "下週族群風向/EP54-下週族群風向-01-封面.png",
+            "下週族群風向/EP54-下週族群風向-02-上週開獎.png",
+            "下週族群風向/EP54-下週族群風向-03-籌碼矩陣.png",
+            "下週族群風向/EP54-下週族群風向-04-排行.png"
+          ],
+          "card_roles": {
+            "下週族群風向/EP54-下週族群風向-01-封面.png": "friday_carousel",
+            "下週族群風向/EP54-下週族群風向-02-上週開獎.png": "friday_carousel",
+            "下週族群風向/EP54-下週族群風向-03-籌碼矩陣.png": "friday_carousel",
+            "下週族群風向/EP54-下週族群風向-04-排行.png": "friday_carousel"
+          },
+          "renderer": {
+            "shared": [
+              "tools/lib/card-render.mjs:absent",
+              "tools/lib/episode-artifacts.mjs:8574b605a053fbab",
+              "tools/lib/stock-display-name.mjs:dae4e5bd8f856740",
+              "tools/render-card.mjs:absent"
+            ],
+            "episode_local": [
+              "下週族群風向/shot.mjs:2ddc145e027d6ada"
+            ]
+          }
+        },
+        "after": {
+          "cards": [
+            "上週大小事開獎/EP54-上週大小事開獎-01-cover.png",
+            "上週大小事開獎/EP54-上週大小事開獎-02-review-1.png",
+            "上週大小事開獎/EP54-上週大小事開獎-03-review-2.png",
+            "上週大小事開獎/EP54-上週大小事開獎-04-review-3-close.png",
+            "下週族群風向/EP54-下週族群風向-01-封面.png",
+            "下週族群風向/EP54-下週族群風向-02-上週開獎.png",
+            "下週族群風向/EP54-下週族群風向-03-籌碼矩陣.png",
+            "下週族群風向/EP54-下週族群風向-04-排行.png",
+            "每週台股大小事/EP54-每週台股大小事-01-cover.png",
+            "每週台股大小事/EP54-每週台股大小事-02-preview-1.png",
+            "每週台股大小事/EP54-每週台股大小事-03-preview-2.png",
+            "每週台股大小事/EP54-每週台股大小事-04-preview-3.png"
+          ],
+          "card_roles": {
+            "上週大小事開獎/EP54-上週大小事開獎-01-cover.png": "weekly_event_review",
+            "上週大小事開獎/EP54-上週大小事開獎-02-review-1.png": "weekly_event_review",
+            "上週大小事開獎/EP54-上週大小事開獎-03-review-2.png": "weekly_event_review",
+            "上週大小事開獎/EP54-上週大小事開獎-04-review-3-close.png": "weekly_event_review",
+            "下週族群風向/EP54-下週族群風向-01-封面.png": "friday_carousel",
+            "下週族群風向/EP54-下週族群風向-02-上週開獎.png": "friday_carousel",
+            "下週族群風向/EP54-下週族群風向-03-籌碼矩陣.png": "friday_carousel",
+            "下週族群風向/EP54-下週族群風向-04-排行.png": "friday_carousel",
+            "每週台股大小事/EP54-每週台股大小事-01-cover.png": "weekly_taiwan_watch",
+            "每週台股大小事/EP54-每週台股大小事-02-preview-1.png": "weekly_taiwan_watch",
+            "每週台股大小事/EP54-每週台股大小事-03-preview-2.png": "weekly_taiwan_watch",
+            "每週台股大小事/EP54-每週台股大小事-04-preview-3.png": "weekly_taiwan_watch"
+          },
+          "renderer": {
+            "shared": [
+              "tools/build-weekly-taiwan-watch.mjs:a4f56224497f6890",
+              "tools/collect-weekly-taiwan-watch-calendar.mjs:0da287df512f5442",
+              "tools/lib/card-render.mjs:absent",
+              "tools/lib/episode-artifacts.mjs:8574b605a053fbab",
+              "tools/lib/stock-display-name.mjs:dae4e5bd8f856740",
+              "tools/lib/weekly-taiwan-watch-render.mjs:fc5c2395a8bf3493",
+              "tools/lib/weekly-taiwan-watch.mjs:775f59c4d78896a6",
+              "tools/render-card.mjs:absent",
+              "tools/render-weekly-taiwan-watch.mjs:add1003a2f026e70"
+            ],
+            "episode_local": [
+              "下週族群風向/shot.mjs:2ddc145e027d6ada"
+            ]
+          }
+        },
+        "added_cards": [
+          "上週大小事開獎/EP54-上週大小事開獎-01-cover.png",
+          "上週大小事開獎/EP54-上週大小事開獎-02-review-1.png",
+          "上週大小事開獎/EP54-上週大小事開獎-03-review-2.png",
+          "上週大小事開獎/EP54-上週大小事開獎-04-review-3-close.png",
+          "每週台股大小事/EP54-每週台股大小事-01-cover.png",
+          "每週台股大小事/EP54-每週台股大小事-02-preview-1.png",
+          "每週台股大小事/EP54-每週台股大小事-03-preview-2.png",
+          "每週台股大小事/EP54-每週台股大小事-04-preview-3.png"
+        ],
+        "added_roles": [
+          "weekly_event_review",
+          "weekly_taiwan_watch"
+        ],
+        "added_root_sources": [],
+        "derived_snapshots": [],
+        "refreshed_scopes": [],
+        "current_state": {
+          "source_hashes_sha256": "4eca5489b3c8f84c4dce7d94f81dfd153ea5de783f1d3b1418da76834f765d28",
+          "template_hashes_sha256": "553419bf5c9e718221120b450f71ab93a03b4fb7b84f14e721b5899d691a75ed",
+          "cards_sha256": "afb408f89a91d2d8b6280aa567a7ed11454ffd548b2d99f5be1a6dd8e6aa9cc3",
+          "card_roles_sha256": "a2dbb6bb7150691affe25428a7056d7df03b6cf32237e1996c0cbd7d5fdb4df9"
+        },
+        "gate_receipts": {
+          "visual_signoff_sha256": "f9dcc3697dc08c8c9a855b7fb8ec6fc507fb2abf4e4f8f302f1e425e4aa6dda7",
+          "card_process_receipt_sha256": "12f085afa3485d101066c045c6d7e80413883e25483bf7f5cf76d7befb65cc1e"
+        }
+      },
+      "subject_sha256": "f0da5c97def11fa0ce8dfbe37cae7696c8b7043adfe76fd76bb17178de4ae898",
+      "review_evidence": [
+        {
+          "rel": "reviews/claude-ep54-three-scope-final.md",
+          "sha256": "0c4059fb232612c3dd6869ec60760aa8f4522b71693f90e4840223356153c42b",
+          "reviewer": "Claude",
+          "family": "anthropic/claude"
+        },
+        {
+          "rel": "reviews/codex-ep54-three-scope-final.md",
+          "sha256": "f1ba09f175784385ac8aa46422d3c9fbc3b999b5b4d4966a4473cd28df78f851",
+          "reviewer": "Codex",
+          "family": "openai/codex"
+        }
+      ]
+    }
+  ]
+}

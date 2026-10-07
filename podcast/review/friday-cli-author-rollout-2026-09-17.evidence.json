@@ -1,0 +1,168 @@
+{
+  "captured_at": "2026-09-17T07:39:18.889Z",
+  "files": [
+    {
+      "path": "package.json",
+      "bytes": 4409,
+      "sha256": "515025c40eb491c1120324ad191105a2a54968b17d3cb60757984f6bb5c61b79"
+    },
+    {
+      "path": "podcast/cowork-workflow.md",
+      "bytes": 60654,
+      "sha256": "8b868322bcd109cd8fd2befe073f5c6eeca7047013d5e5b2b817a189f7d48d19"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-author-policy.mjs",
+      "bytes": 442,
+      "sha256": "9e92b0986f78d371d1c9608b693a2fc63e77bde6e30f6188f6ce64095f46e13c"
+    },
+    {
+      "path": "podcast/tools/cowork-session-guard.mjs",
+      "bytes": 14904,
+      "sha256": "71320c421a160d432d8885cbd03da0f970e67195b1ab4f7cf6cd7f9fc57ce518"
+    },
+    {
+      "path": "podcast/tools/cowork-session-guard.test.mjs",
+      "bytes": 24763,
+      "sha256": "9314e6ddc67187c3e8af6f1625aba99aa3b769c578352f57148d7409fc84d89e"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "bytes": 29665,
+      "sha256": "1954f95eba0557546992c4a7358f66029a7928a0bf88edbec9596b193810f55d"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.test.mjs",
+      "bytes": 22697,
+      "sha256": "1aee614e9db7cb83a05e01a7ce0523fb335852d3f6cb13e74f38a8c1f1cd30f4"
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "bytes": 27002,
+      "sha256": "27995b9f7e60cce925e2be26f6279c0b63afdadcf403dc758292faa8d4323d1f"
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.test.mjs",
+      "bytes": 21301,
+      "sha256": "42d2bcdee53b681f84a6fb853695490971431add733b02b1db74b50d36898076"
+    },
+    {
+      "path": "podcast/tools/run-podcast-card-job.mjs",
+      "bytes": 18103,
+      "sha256": "3e6a43dec3fdfd0a4ae13b3a5b19bc6a1f8a7afa9f3dc7f680e12c49fd36e52b"
+    },
+    {
+      "path": "podcast/tools/run-podcast-card-job.test.mjs",
+      "bytes": 15202,
+      "sha256": "13747d7e73cd553f30b81fe932a9802cdeba33aadcc5180c0af762db41f5f0a3"
+    },
+    {
+      "path": "podcast/tools/podcast-friday-author-trigger.sh",
+      "bytes": 742,
+      "sha256": "2c5ed82128b85213cd825ada34b47c4350222fcb6f38f48454f3fc38ce8941c8"
+    },
+    {
+      "path": "podcast/tools/com.jiucai.podcast.author.plist",
+      "bytes": 1198,
+      "sha256": "104a8bd0018cf38cc73483c013a2d1231bbd704e0c9c6e6ea60cc4832f0bbb73"
+    },
+    {
+      "path": "podcast/tools/run-podcast-production-tick.mjs",
+      "bytes": 2538,
+      "sha256": "58e702ec679f0d0fcf60778b6253330aae691253577357384cd46851825adbab"
+    },
+    {
+      "path": "podcast/tools/run-podcast-production-tick.test.mjs",
+      "bytes": 3259,
+      "sha256": "c2b6021b8e074b941475f548c193c092141d230495c6882535c41d0f41d75a2b"
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.mjs",
+      "bytes": 21385,
+      "sha256": "18f64bc21e76bceda76360e4fe410c7e3dcbe9bc12a1a430295b03c7e7a3f77b"
+    },
+    {
+      "path": "podcast/tools/check-cowork-staged.mjs",
+      "bytes": 22135,
+      "sha256": "cb6504169d6624457d7bbcc3354ec7eb0643df050d7e5d8203b0950044cf022e"
+    },
+    {
+      "path": "podcast/review/friday-cli-cowork-notice-2026-09-17.md",
+      "bytes": 1897,
+      "sha256": "8f00590a3c8cab1172241e81acc5fb9b683669753a304934ede247c54ab62dad"
+    },
+    {
+      "path": "podcast/review/friday-cli-author-claude-review-2026-09-17.md",
+      "bytes": 17970,
+      "sha256": "07dba9497a0a9b10c9641cb3ca34b09d7c2ace48285f127ea0c658b08b0f73cf"
+    }
+  ],
+  "tests": {
+    "runtime": {
+      "tests": 383,
+      "pass": 383,
+      "fail": 0,
+      "exit_code": 0
+    },
+    "friday_events_and_promotion": {
+      "tests": 43,
+      "pass": 43,
+      "fail": 0,
+      "exit_code": 0
+    },
+    "author_subset": {
+      "tests": 23,
+      "pass": 23,
+      "fail": 0,
+      "exit_code": 0
+    }
+  },
+  "launchd": {
+    "label": "com.jiucai.podcast.author",
+    "installed": true,
+    "calendar_taipei": [
+      "Fri 16:30",
+      "Fri 18:30"
+    ],
+    "interval_seconds": 600,
+    "manual_launch_at": "2026-09-17T07:34:41.305Z",
+    "manual_status": "NOT_DUE",
+    "manual_exit_code": 0,
+    "natural_friday_verified": false,
+    "cloud_trigger_modified": false
+  },
+  "future_status": {
+    "sources": "pending actual Friday input",
+    "draft": "not generated",
+    "mutual_review": "pending actual draft",
+    "notion": "not synchronized",
+    "cards": "not generated"
+  },
+  "changed_line_anchors": {
+    "podcast/tools/cowork-session-guard.mjs": [
+      121,
+      127,
+      276
+    ],
+    "podcast/tools/run-podcast-author-job.mjs": [
+      111,
+      173,
+      200,
+      229,
+      248,
+      489
+    ],
+    "podcast/tools/run-podcast-delivery-job.mjs": [
+      118,
+      145,
+      155,
+      189,
+      271,
+      309
+    ],
+    "podcast/tools/run-podcast-card-job.mjs": [
+      4,
+      114
+    ]
+  }
+}

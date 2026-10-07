@@ -1,0 +1,126 @@
+{
+  "_comment": "EP59 週三兩張單卡分角色驗收：每週對帳單窗口 2026-09-22(Tue)→2026-09-29(Tue)；本週族群榜窗口 2026-09-24(Thu)→2026-09-30(Wed)，9/25、9/28 休市，實際兩個交易日。",
+  "schema_version": 2,
+  "scopes": {
+    "weekly_scorecard": {
+      "allowed_canvas": [
+        [
+          1080,
+          1920
+        ]
+      ],
+      "required_full_names": [
+        "欣興",
+        "日月光投控",
+        "南電",
+        "景碩",
+        "緯創",
+        "緯穎",
+        "英業達",
+        "技嘉",
+        "宏捷科"
+      ],
+      "forbidden_words": [
+        "平均報酬",
+        "主攻",
+        "Watch",
+        "Radar",
+        "觀察中",
+        "候補區",
+        "主力追蹤中",
+        "分級直讀權威池",
+        "本週報酬已含息",
+        "單次殖利率",
+        "pp",
+        "建議買",
+        "可以買",
+        "跟著我",
+        "進場訊號",
+        "目標價"
+      ],
+      "required_phrases": [
+        "每週對帳單",
+        "持倉",
+        "進出與停損紀律見本集 Podcast",
+        "過去績效不代表未來",
+        "非投資建議"
+      ],
+      "check_balance": false,
+      "font_integrity": {
+        "declarations": "f8d915028b955c48f531629cdfe6d9ae712f5fa430d76ffb253afb8a4c688abd",
+        "localFonts": "2549ce0896cab465f69a97fa917f70a5978e68f74fe902151db07e4f76f3face",
+        "platformFonts": "124d2afefcd2bdcc0d1705acda30346bb5461a75471d382e774b2bc2febcf5f0",
+        "remoteResources": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "systemFontFiles": []
+      }
+    },
+    "sector_board": {
+      "allowed_canvas": [
+        [
+          1080,
+          1080
+        ]
+      ],
+      "required_full_names": [
+        "柏騰",
+        "巨有科技",
+        "裕慶-KY",
+        "安可",
+        "晶心科",
+        "美亞",
+        "雷科",
+        "雙鴻",
+        "倉和",
+        "統新"
+      ],
+      "forbidden_words": [
+        "官方分類",
+        "Top40",
+        "Top 40",
+        "Top50",
+        "Top 50",
+        "前四十",
+        "前五十",
+        "只有",
+        "pp",
+        "池子",
+        "名單外",
+        "建議買",
+        "可以買",
+        "跟著我",
+        "進場訊號",
+        "目標價"
+      ],
+      "required_phrases": [
+        "本週族群榜",
+        "權值被賣，六成股票在漲",
+        "前七強都漲兩成，當日成交額八成六落在晶心科、雷科。",
+        "2026-10-02(Fri) 收盤核對記憶體外資是否延續淨買、聯發科賣壓是否停止。",
+        "條長＝同一尺度的絕對漲跌幅",
+        "全市場普通股",
+        "非投資建議"
+      ],
+      "check_balance": false,
+      "font_integrity": {
+        "declarations": "1b61a6a813f49562afe7f9060518d8cba826555b86017de12e861faa26438664",
+        "localFonts": "27f3d16553b160c0d5d3d4b6d16ce8715e0082f445cf5be95b22898ad1386402",
+        "platformFonts": "226528ef3afb195d7cdc38e592576242fb850d1953b16597dd074359af894d52",
+        "remoteResources": "02e42e22ec1858c4bad628b5d9107d60a58f04bc869fd2954f12dfd28ca20980",
+        "systemFontFiles": [
+          {
+            "postScriptNames": [
+              "PingFangTC-Regular"
+            ],
+            "path": "/System/Library/AssetsV2/com_apple_MobileAsset_Font8/86ba2c91f017a3749571a82f2c6d890ac7ffb2fb.asset/AssetData/PingFang.ttc",
+            "sha256": "9ff3ce9439fe285cdabb46f9ceb46b1ac58f1ca07e6f4a764e8286db621a0af9"
+          }
+        ]
+      }
+    }
+  },
+  "rhythm_groups": [],
+  "standalone_html": [
+    "每週對帳單/EP59-每週對帳單-2026-09-29.html",
+    "本週族群榜/EP59-本週族群榜-2026-09-30.html"
+  ]
+}

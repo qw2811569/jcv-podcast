@@ -1,0 +1,59 @@
+{
+  "schema_version": "shorts-render-receipt/v3",
+  "episode": "ep54",
+  "inputs": {
+    "transcript_timing_sha256": "d1067d845e159d9e4fbba8837a3f2391fdfbf0b38f1ab9c849b46546a089a0a1",
+    "shorts_sha256": "9bd31b996a9ffd0a1173d443c22098d86a57ecb56d97e4a568d4310e2e9c8095",
+    "shorts_policy_sha256": "f9f57ad5af110ea5e0fed8daa551bb71b2f0c9856861446656ea8f8ca6cf64c8",
+    "audio_edit_receipt_sha256": "7307e922894a211235f2d21bbca6050c2dd663302290ee8477c8d6c326f22748",
+    "filter_script_sha256": "5ad01c7d64efd4632d998e81a5723e27d6f3b879e279be9dce5584740577bb58",
+    "source_audio_sha256": "59896c7a9ff557485c01b0876ce2f470fe7a4caa08c4059b3e09b616ccc7c8dc",
+    "output_audio_sha256": "59896c7a9ff557485c01b0876ce2f470fe7a4caa08c4059b3e09b616ccc7c8dc"
+  },
+  "audio": {
+    "rel": "ep54/韭菜54.mp3",
+    "sha256": "59896c7a9ff557485c01b0876ce2f470fe7a4caa08c4059b3e09b616ccc7c8dc",
+    "duration_seconds": 1511.882358,
+    "container_start_seconds": 0.025057
+  },
+  "output": {
+    "path": "ep54/ep54-逐字稿-標註版.md",
+    "sha256": "dd3e57936ba9fd0d643cc193dee1a152d88d1188ef5730216e8374c77d266d95",
+    "bytes": 30011
+  },
+  "markers": {
+    "start_count": 2,
+    "end_count": 2
+  },
+  "clips": [
+    {
+      "id": 1,
+      "from_cue": 5,
+      "to_cue": 12,
+      "audio_window": {
+        "from_seconds": 108.58,
+        "to_seconds": 174.2,
+        "raw_seconds": 65.62,
+        "cut_seconds": 0,
+        "final_seconds": 65.62,
+        "start_quote": "因為這禮拜,我覺得真正值得大家在意的就是,雖然跌不到1%,但多數的交易日都是,跌的股票比較多。",
+        "end_quote": "那後面兩天啊,又落下去,所以我把它看成就是一次的反彈,它沒有站穩,不能把它看成說,最近指數慢慢的翻紅,就是又可以提高這個資金部位,所以我還是不建議。"
+      }
+    },
+    {
+      "id": 2,
+      "from_cue": 133,
+      "to_cue": 172,
+      "audio_window": {
+        "from_seconds": 557.74,
+        "to_seconds": 634.86,
+        "raw_seconds": 77.12,
+        "cut_seconds": 16.12,
+        "final_seconds": 61,
+        "start_quote": "股價都覺得AI太貴了,",
+        "end_quote": "產品組合或是成本上升。"
+      }
+    }
+  ],
+  "generated_at": "2026-09-12T17:06:43.586Z"
+}

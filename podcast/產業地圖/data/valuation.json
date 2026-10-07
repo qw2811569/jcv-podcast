@@ -1,0 +1,1430 @@
+{
+  "schema_version": 1,
+  "as_of": "2026-09-07",
+  "retrieved_at": "2026-09-08T11:56:09.442Z",
+  "purpose": "逐尺呈現公司自身歷史估值位置；教學收錄不依低估篩選，沒有六鏈便宜排名、買賣訊號或三尺總分。",
+  "method": [
+    "六條主鏈有18個角色、16家唯一公司；另加光通訊、電子被動元件、ABF載板三組各3家，共25家公司、27個角色。台積電與三星跨鏈只計一家公司。",
+    "本益比、股價淨值比採 FinMind TaiwanStockPER 原始列，並與同日官方表核對。每日窗 2023-09-08(Fri) 至 2026-09-07(Mon)，只保留有限正值；零、負值及缺項不參與分位。沒有用舊日中位數替換最新倍數。",
+    "股價營收比＝當日未還原收盤價 × 當日已發行股數 ÷ 連續12個月合併營收；股數逐日取值，不以今天股數回填歷史。統一以價格月份落後2個日曆月的營收截止，當前分母為2025-08至2026-07。這是固定滯後口徑，不宣稱已納入最新公布的全部營收；營收快速成長時，結果通常高於採更新營收計算的倍數。",
+    "P/S 分布以2023-09至2026-08月末為基礎窗，個別公司股本口徑異常月份另列排除與樣本數；當前點為2026-09-07(Mon)。P/E與P/B為日頻，各尺樣本數直接標在圖上。不可把不同頻率的百分位平均成買進評分。",
+    "分位刻度採排序後 floor((n−1)×p) 的樣本；目前位置為歷史有效值中小於或等於目前倍數的比例，再四捨五入。25／50／75表示統計位置，沒有使用IG站牌的買賣命名。",
+    "資料為這次查閱所得版本。月營收資料的月份欄不代表真正公告日，固定滯後也無法重建當年修訂版本；此圖是描述性比較，未做可交易歷史回測。公司產品組合、股本、獲利品質和利率改變，會改變歷史比較的意義。",
+    "緯穎近期價格與股本事件的分母口徑尚待對帳，三尺一起暫停顯示。官方與轉載同源資料一致，也不能代替事件調整驗證。海外公司另需各自市場股數、幣別與財報口徑；缺值沒有估值高低含義。",
+    "鴻海與台燿的公司基本資料／行情表股數，和外資持股表股數不同。P/E、P/B保留已核對的官方日值；P/S獨立停用，待釐清已發行與上市櫃、私募或申報時點等口徑後再開放。",
+    "條件式獲利敏感度將同一組價格與倍數轉成每股參考獲利，並未增加未來資訊。公式為目前價格÷假設倍數；只測同價、未含股息與成本或要求報酬。歷史中位數沒有合理價含義；正負差距不代表市場共識，且未指定達成年限。",
+    "三把尺共享股價分子，無法當三票獨立驗證。盈餘接近損平時本益比容易劇烈變動；產品、併購範圍或營收認列改變時，歷史倍數只作壓力測試，不據此認定便宜。",
+    "ABF三家補件於2026-09-11(Fri)重算，價格與官方估值仍為2026-09-07(Mon)，不是9月11日即時行情；其餘22家公司原值與停用狀態保留。新增三家日頻PE/PB各727筆，PS月末36／36／35筆。景碩2026-03股數單步大幅變動、未完成第二來源事件生效核對，排該月；10%為異常篩查門檻，未保證其餘月份股本事件全驗。所有PS皆為描述性歷史比較，不能當作接棒回測。"
+  ],
+  "sources": [
+    {
+      "label": "證交所每日估值與計算口徑",
+      "url": "https://www.twse.com.tw/rwd/zh/afterTrading/BWIBBU_d?date=20260907&selectType=ALL&response=json"
+    },
+    {
+      "label": "證交所當日發行股數",
+      "url": "https://www.twse.com.tw/fund/MI_QFIIS?date=20260907&selectType=ALLBUT0999&response=json"
+    },
+    {
+      "label": "FinMind 台股財務資料",
+      "url": "https://finmind.github.io/tutor/TaiwanMarket/Fundamental/"
+    },
+    {
+      "label": "2026-09-07(Mon) 盤後新聞對照",
+      "url": "https://www.cna.com.tw/news/afe/202609070112.aspx"
+    },
+    {
+      "label": "證交所公司基本資料（出表2026-09-07）",
+      "url": "https://openapi.twse.com.tw/v1/opendata/t187ap03_L"
+    },
+    {
+      "label": "櫃買當日估值表",
+      "url": "https://www.tpex.org.tw/www/zh-tw/afterTrading/peQryDate?date=2026%2F09%2F07&response=json"
+    },
+    {
+      "label": "櫃買當日行情與發行股數",
+      "url": "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026%2F09%2F07&id=6274&response=json"
+    },
+    {
+      "label": "證交所本益比與參考股數計算說明",
+      "url": "https://accessibility.twse.com.tw/zh/trading/historical/bwibbu.html"
+    },
+    {
+      "label": "緯穎2026Q2股利除權與營收認列說明",
+      "url": "https://www.wiwynn.com/zh/news/wiwynn-reports-second-quarter-2026-financial-results?hs_amp=true"
+    }
+  ],
+  "companies": [
+    {
+      "ticker": "2317",
+      "name": "鴻海",
+      "chains": [
+        "ai-server"
+      ],
+      "status": "ready",
+      "price": 256,
+      "pending_reason": null,
+      "metrics": {
+        "PE": {
+          "current": 16.88,
+          "p25": 13.06,
+          "median": 15.86,
+          "p75": 17.01,
+          "p90": 18.68,
+          "percentile": 72,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "status": "ready",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PB": {
+          "current": 1.88,
+          "p25": 1.32,
+          "median": 1.63,
+          "p75": 1.92,
+          "p90": 2.03,
+          "percentile": 70,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "status": "ready",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PS": {
+          "status": "share-count-disagreement",
+          "current": null,
+          "percentile": null,
+          "pending_reason": "證交所公司基本資料列 14,075,746,497 股，外資持股表列 14,028,648,626 股；股數口徑待對帳，P/S 暫不畫位置。"
+        }
+      }
+    },
+    {
+      "ticker": "2382",
+      "name": "廣達",
+      "chains": [
+        "ai-server"
+      ],
+      "status": "ready",
+      "price": 347.5,
+      "pending_reason": null,
+      "metrics": {
+        "PE": {
+          "current": 15.14,
+          "p25": 15.84,
+          "median": 18.55,
+          "p75": 22.66,
+          "p90": 25.02,
+          "percentile": 13,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "status": "ready",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PB": {
+          "current": 5.5,
+          "p25": 4.98,
+          "median": 5.37,
+          "p75": 5.78,
+          "p90": 6.54,
+          "percentile": 59,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "status": "ready",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PS": {
+          "status": "ready",
+          "current": 0.44779197327509235,
+          "p25": 0.5435917463301942,
+          "median": 0.6362419070538013,
+          "p75": 0.8636938077727788,
+          "percentile": 3,
+          "n": 36,
+          "inputs": {
+            "date": "2026-09-07",
+            "price": 347.5,
+            "shares": 4107627432,
+            "share_declared_on": "2026-08-25",
+            "ttm_revenue": 3187642070000,
+            "revenue_start": "2025-08",
+            "revenue_end": "2026-07",
+            "value": 0.44779197327509235
+          },
+          "sample_note": "月末 36 筆；2023-09-28(Thu) → 2026-08-31(Mon)。當前營收分母 2025-08～2026-07，固定落後2月；歷史修訂資料僅供描述性比較。"
+        }
+      }
+    },
+    {
+      "ticker": "6669",
+      "name": "緯穎",
+      "chains": [
+        "ai-server"
+      ],
+      "status": "corporate-action-basis-unverified",
+      "price": null,
+      "pending_reason": "2026-09-02(Wed) 股票股利除權，價格、股本與每股參考財報口徑尚未串完，三尺暫停。公司並說明2026-04起部分記憶體改代採購、營收與成本不再認列；歷史P/S另有營收認列斷點。",
+      "metrics": {}
+    },
+    {
+      "ticker": "2330",
+      "name": "台積電",
+      "chains": [
+        "advanced-packaging",
+        "two-nanometer"
+      ],
+      "status": "ready",
+      "price": 2460,
+      "pending_reason": null,
+      "metrics": {
+        "PE": {
+          "current": 28.52,
+          "p25": 20.99,
+          "median": 25.39,
+          "p75": 28.25,
+          "p90": 31.06,
+          "percentile": 77,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "status": "ready",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PB": {
+          "current": 9.92,
+          "p25": 5.81,
+          "median": 6.7,
+          "p75": 8.22,
+          "p90": 9.94,
+          "percentile": 90,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "status": "ready",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PS": {
+          "status": "ready",
+          "current": 13.913832190726072,
+          "p25": 8.277204200954912,
+          "median": 9.760036622600142,
+          "p75": 10.90885748528067,
+          "percentile": 86,
+          "n": 36,
+          "inputs": {
+            "date": "2026-09-07",
+            "price": 2460,
+            "shares": 25932370067,
+            "share_declared_on": "2026-05-26",
+            "ttm_revenue": 4584907270000,
+            "revenue_start": "2025-08",
+            "revenue_end": "2026-07",
+            "value": 13.913832190726072
+          },
+          "sample_note": "月末 36 筆；2023-09-28(Thu) → 2026-08-31(Mon)。當前營收分母 2025-08～2026-07，固定落後2月；歷史修訂資料僅供描述性比較。"
+        }
+      }
+    },
+    {
+      "ticker": "3711",
+      "name": "日月光投控",
+      "chains": [
+        "advanced-packaging"
+      ],
+      "status": "ready",
+      "price": 621,
+      "pending_reason": null,
+      "metrics": {
+        "PE": {
+          "current": 44.93,
+          "p25": 18.81,
+          "median": 21.36,
+          "p75": 28.92,
+          "p90": 48.06,
+          "percentile": 88,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "status": "ready",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PB": {
+          "current": 7.02,
+          "p25": 2.05,
+          "median": 2.26,
+          "p75": 3.23,
+          "p90": 6.66,
+          "percentile": 93,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "status": "ready",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PS": {
+          "status": "ready",
+          "current": 3.7851521362108067,
+          "p25": 1.0547171200060539,
+          "median": 1.1674425912071162,
+          "p75": 1.7485118116979341,
+          "percentile": 94,
+          "n": 36,
+          "inputs": {
+            "date": "2026-09-07",
+            "price": 621,
+            "shares": 4470572282,
+            "share_declared_on": "2026-06-01",
+            "ttm_revenue": 733451467000,
+            "revenue_start": "2025-08",
+            "revenue_end": "2026-07",
+            "value": 3.7851521362108067
+          },
+          "sample_note": "月末 36 筆；2023-09-28(Thu) → 2026-08-31(Mon)。當前營收分母 2025-08～2026-07，固定落後2月；歷史修訂資料僅供描述性比較。"
+        }
+      }
+    },
+    {
+      "ticker": "AMKR",
+      "name": "Amkor",
+      "chains": [
+        "advanced-packaging"
+      ],
+      "status": "overseas",
+      "price": null,
+      "pending_reason": "這家公司在海外掛牌，須另核股數、幣別與財報口徑。保留研究角色，這版台股估值資料未涵蓋；空白不代表貴或便宜。",
+      "metrics": {}
+    },
+    {
+      "ticker": "000660.KS",
+      "name": "SK hynix",
+      "chains": [
+        "hbm"
+      ],
+      "status": "overseas",
+      "price": null,
+      "pending_reason": "這家公司在海外掛牌，須另核股數、幣別與財報口徑。保留研究角色，這版台股估值資料未涵蓋；空白不代表貴或便宜。",
+      "metrics": {}
+    },
+    {
+      "ticker": "MU",
+      "name": "Micron",
+      "chains": [
+        "hbm"
+      ],
+      "status": "overseas",
+      "price": null,
+      "pending_reason": "這家公司在海外掛牌，須另核股數、幣別與財報口徑。保留研究角色，這版台股估值資料未涵蓋；空白不代表貴或便宜。",
+      "metrics": {}
+    },
+    {
+      "ticker": "005930.KS",
+      "name": "Samsung Electronics",
+      "chains": [
+        "hbm",
+        "two-nanometer"
+      ],
+      "status": "overseas",
+      "price": null,
+      "pending_reason": "這家公司在海外掛牌，須另核股數、幣別與財報口徑。保留研究角色，這版台股估值資料未涵蓋；空白不代表貴或便宜。",
+      "metrics": {}
+    },
+    {
+      "ticker": "2383",
+      "name": "台光電",
+      "chains": [
+        "pcb-ccl"
+      ],
+      "status": "ready",
+      "price": 5495,
+      "pending_reason": null,
+      "metrics": {
+        "PE": {
+          "current": 85.93,
+          "p25": 22.04,
+          "median": 28.14,
+          "p75": 39.41,
+          "p90": 93.59,
+          "percentile": 88,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "status": "ready",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PB": {
+          "current": 33.75,
+          "p25": 5.59,
+          "median": 6.7,
+          "p75": 12.56,
+          "p90": 33.59,
+          "percentile": 90,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "status": "ready",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PS": {
+          "status": "ready",
+          "current": 13.941530682976529,
+          "p25": 3.143303884901318,
+          "median": 3.5501778503288923,
+          "p75": 6.016423143316258,
+          "percentile": 86,
+          "n": 36,
+          "inputs": {
+            "date": "2026-09-07",
+            "price": 5495,
+            "shares": 358321114,
+            "share_declared_on": "2026-05-06",
+            "ttm_revenue": 141230871000,
+            "revenue_start": "2025-08",
+            "revenue_end": "2026-07",
+            "value": 13.941530682976529
+          },
+          "sample_note": "月末 36 筆；2023-09-28(Thu) → 2026-08-31(Mon)。當前營收分母 2025-08～2026-07，固定落後2月；歷史修訂資料僅供描述性比較。"
+        }
+      }
+    },
+    {
+      "ticker": "6274",
+      "name": "台燿",
+      "chains": [
+        "pcb-ccl"
+      ],
+      "status": "ready",
+      "price": 1370,
+      "pending_reason": null,
+      "metrics": {
+        "PE": {
+          "current": 69.58,
+          "p25": 23.25,
+          "median": 36.54,
+          "p75": 51.87,
+          "p90": 79.14,
+          "percentile": 87,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "status": "ready",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。櫃買同日原始列已核對；財報參考期另核。"
+        },
+        "PB": {
+          "current": 16.98,
+          "p25": 3.43,
+          "median": 4.04,
+          "p75": 7.71,
+          "p90": 18.03,
+          "percentile": 89,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "status": "ready",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。櫃買同日原始列已核對；財報參考期另核。"
+        },
+        "PS": {
+          "status": "share-count-disagreement",
+          "current": null,
+          "percentile": null,
+          "pending_reason": "櫃買當日行情表列 299,460,093 股，外資持股表列 288,813,387 股；股數口徑待對帳，P/S 暫不畫位置。"
+        }
+      }
+    },
+    {
+      "ticker": "6213",
+      "name": "聯茂",
+      "chains": [
+        "pcb-ccl"
+      ],
+      "status": "ready",
+      "price": 513,
+      "pending_reason": null,
+      "metrics": {
+        "PE": {
+          "current": 79.53,
+          "p25": 30.65,
+          "median": 35.09,
+          "p75": 49.1,
+          "p90": 65.4,
+          "percentile": 96,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "status": "ready",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PB": {
+          "current": 8.26,
+          "p25": 1.41,
+          "median": 1.71,
+          "p75": 2.18,
+          "p90": 4.62,
+          "percentile": 99,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "status": "ready",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PS": {
+          "status": "ready",
+          "current": 4.7037133503628725,
+          "p25": 1.005330108222218,
+          "median": 1.2567616246078983,
+          "p75": 1.5516951845205988,
+          "percentile": 97,
+          "n": 36,
+          "inputs": {
+            "date": "2026-09-07",
+            "price": 513,
+            "shares": 363562218,
+            "share_declared_on": "2026-05-25",
+            "ttm_revenue": 39651102000,
+            "revenue_start": "2025-08",
+            "revenue_end": "2026-07",
+            "value": 4.7037133503628725
+          },
+          "sample_note": "月末 36 筆；2023-09-28(Thu) → 2026-08-31(Mon)。當前營收分母 2025-08～2026-07，固定落後2月；歷史修訂資料僅供描述性比較。"
+        }
+      }
+    },
+    {
+      "ticker": "1519",
+      "name": "華城",
+      "chains": [
+        "heavy-electrical"
+      ],
+      "status": "ready",
+      "price": 739,
+      "pending_reason": null,
+      "metrics": {
+        "PE": {
+          "current": 48.36,
+          "p25": 40.31,
+          "median": 48.9,
+          "p75": 60.42,
+          "p90": 73.61,
+          "percentile": 48,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "status": "ready",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PB": {
+          "current": 25.36,
+          "p25": 21.16,
+          "median": 25.43,
+          "p75": 29.37,
+          "p90": 36.18,
+          "percentile": 49,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "status": "ready",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PS": {
+          "status": "ready",
+          "current": 10.71939637855075,
+          "p25": 7.894894506213042,
+          "median": 9.208238089408493,
+          "p75": 11.035904379625892,
+          "percentile": 72,
+          "n": 36,
+          "inputs": {
+            "date": "2026-09-07",
+            "price": 739,
+            "shares": 347468929,
+            "share_declared_on": "2026-08-28",
+            "ttm_revenue": 23954664000,
+            "revenue_start": "2025-08",
+            "revenue_end": "2026-07",
+            "value": 10.71939637855075
+          },
+          "sample_note": "月末 36 筆；2023-09-28(Thu) → 2026-08-31(Mon)。當前營收分母 2025-08～2026-07，固定落後2月；歷史修訂資料僅供描述性比較。"
+        }
+      }
+    },
+    {
+      "ticker": "1513",
+      "name": "中興電",
+      "chains": [
+        "heavy-electrical"
+      ],
+      "status": "ready",
+      "price": 167,
+      "pending_reason": null,
+      "metrics": {
+        "PE": {
+          "current": 18.79,
+          "p25": 20.05,
+          "median": 22.4,
+          "p75": 36.96,
+          "p90": 51.38,
+          "percentile": 9,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "status": "ready",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PB": {
+          "current": 3.96,
+          "p25": 3.78,
+          "median": 4.07,
+          "p75": 4.4,
+          "p90": 5.01,
+          "percentile": 40,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "status": "ready",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PS": {
+          "status": "ready",
+          "current": 2.9999179146212374,
+          "p25": 2.76651398371863,
+          "median": 3.0472531635607334,
+          "p75": 3.2438357224308287,
+          "percentile": 47,
+          "n": 36,
+          "inputs": {
+            "date": "2026-09-07",
+            "price": 167,
+            "shares": 503112515,
+            "share_declared_on": "2026-05-11",
+            "ttm_revenue": 28007363000,
+            "revenue_start": "2025-08",
+            "revenue_end": "2026-07",
+            "value": 2.9999179146212374
+          },
+          "sample_note": "月末 36 筆；2023-09-28(Thu) → 2026-08-31(Mon)。當前營收分母 2025-08～2026-07，固定落後2月；歷史修訂資料僅供描述性比較。"
+        }
+      }
+    },
+    {
+      "ticker": "1503",
+      "name": "士電",
+      "chains": [
+        "heavy-electrical"
+      ],
+      "status": "ready",
+      "price": 207.5,
+      "pending_reason": null,
+      "metrics": {
+        "PE": {
+          "current": 28.58,
+          "p25": 28.04,
+          "median": 31.27,
+          "p75": 37.16,
+          "p90": 47.43,
+          "percentile": 30,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "status": "ready",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PB": {
+          "current": 2.79,
+          "p25": 2.42,
+          "median": 2.65,
+          "p75": 2.91,
+          "p90": 3.4,
+          "percentile": 65,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "status": "ready",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PS": {
+          "status": "ready",
+          "current": 2.734364367056796,
+          "p25": 2.427805541240081,
+          "median": 2.7926887441925183,
+          "p75": 3.2196474408762494,
+          "percentile": 47,
+          "n": 36,
+          "inputs": {
+            "date": "2026-09-07",
+            "price": 207.5,
+            "shares": 520972223,
+            "share_declared_on": "2026-05-11",
+            "ttm_revenue": 39534503000,
+            "revenue_start": "2025-08",
+            "revenue_end": "2026-07",
+            "value": 2.734364367056796
+          },
+          "sample_note": "月末 36 筆；2023-09-28(Thu) → 2026-08-31(Mon)。當前營收分母 2025-08～2026-07，固定落後2月；歷史修訂資料僅供描述性比較。"
+        }
+      }
+    },
+    {
+      "ticker": "INTC",
+      "name": "Intel",
+      "chains": [
+        "two-nanometer"
+      ],
+      "status": "overseas",
+      "price": null,
+      "pending_reason": "這家公司在海外掛牌，須另核股數、幣別與財報口徑。保留研究角色，這版台股估值資料未涵蓋；空白不代表貴或便宜。",
+      "metrics": {}
+    },
+    {
+      "ticker": "3081",
+      "name": "聯亞",
+      "chains": [
+        "optical-interconnect"
+      ],
+      "status": "ready",
+      "price": 3070,
+      "pending_reason": null,
+      "metrics": {
+        "PE": {
+          "status": "ready",
+          "current": 264.2,
+          "p25": 229.32,
+          "median": 276.79,
+          "p75": 360.71,
+          "percentile": 43,
+          "n": 363,
+          "excluded": 364,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "sample_note": "日頻 363 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 364 筆。官方同日估值；不將反推值直接當財報EPS。"
+        },
+        "PB": {
+          "status": "ready",
+          "current": 60.18,
+          "p25": 3.39,
+          "median": 8.48,
+          "p75": 13.03,
+          "percentile": 97,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方同日估值；不將反推值直接當財報EPS。"
+        },
+        "PS": {
+          "status": "ready",
+          "current": 85.81480232819713,
+          "p25": 11.736267062862854,
+          "median": 24.370537130738132,
+          "p75": 29.977901590255723,
+          "percentile": 92,
+          "n": 36,
+          "inputs": {
+            "date": "2026-09-07",
+            "price": 3070,
+            "shares": 101769004,
+            "share_declared_on": "2026-07-31",
+            "ttm_revenue": 3640757000,
+            "revenue_start": "2025-08",
+            "revenue_end": "2026-07",
+            "value": 85.81480232819713
+          },
+          "excluded_months": [],
+          "sample_note": "月末 36 筆；2023-09-28(Thu) → 2026-08-31(Mon)。當前營收分母2025-08～2026-07，固定落後2月；歷史修訂資料僅供描述性比較。"
+        }
+      },
+      "research": {
+        "as_of": "2026-09-08",
+        "role": "聯亞：先做發光、收光元件的材料",
+        "fact": "以砷化鎵、磷化銦等化合物材料製作磊晶片，應用包含資料中心與通訊。磊晶是先把所需材料層做出來，後面才接元件與模組。",
+        "strength": "教學判讀：研究重點在材料與磊晶製程能力。要比較量產良率、可交付產能與客戶認證，營收規模只回答其中一部分。",
+        "limit": "產品應用對得上，仍需公司級證據確認特定矽光產品的收入。上游的位置無法直接推出誰先漲、認證最久或獲利最晚。",
+        "next_receipt": "2026-09 追八月營收與公司公告；2026 年第三季法說／財報核對產品組合、毛利與擴產進度，精確日期依公司公告。產能增加要接上稼動率、良率與折舊。",
+        "invalidation": "若核心客戶需求或認證明確撤回，原需求假說重估；若擴產後毛利惡化，先拆價格、良率與折舊成因。價格退出仍按各自交易計畫獨立處理。",
+        "sources": [
+          {
+            "label": "聯亞官方產品與應用",
+            "url": "https://www.lmoc.com.tw/"
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "3363",
+      "name": "上詮",
+      "chains": [
+        "optical-interconnect"
+      ],
+      "status": "ready",
+      "price": 723,
+      "pending_reason": null,
+      "metrics": {
+        "PE": {
+          "status": "non-positive-reference-earnings",
+          "current": null,
+          "percentile": null,
+          "pending_reason": "官方未提供有效正本益比；先查損平與可持續獲利，以營收、淨值配合現金流追蹤。"
+        },
+        "PB": {
+          "status": "ready",
+          "current": 14.37,
+          "p25": 6.65,
+          "median": 9.87,
+          "p75": 14.46,
+          "percentile": 74,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方同日估值；不將反推值直接當財報EPS。"
+        },
+        "PS": {
+          "status": "ready",
+          "current": 47.54466741642864,
+          "p25": 13.246659420907312,
+          "median": 19.014640361938273,
+          "p75": 25.04352626145735,
+          "percentile": 94,
+          "n": 33,
+          "inputs": {
+            "date": "2026-09-07",
+            "price": 723,
+            "shares": 113640567,
+            "share_declared_on": "2026-05-19",
+            "ttm_revenue": 1728104000,
+            "revenue_start": "2025-08",
+            "revenue_end": "2026-07",
+            "value": 47.54466741642864
+          },
+          "excluded_months": [
+            "2023-09",
+            "2023-10",
+            "2024-06"
+          ],
+          "sample_note": "月末 33 筆；2023-11-30(Thu) → 2026-08-31(Mon)。排除 2023-09、2023-10、2024-06：股本事件與歷史股數口徑未對齊。當前營收分母2025-08～2026-07，固定落後2月；歷史修訂資料僅供描述性比較。"
+        }
+      },
+      "research": {
+        "as_of": "2026-09-08",
+        "role": "上詮：讓光纖與晶片精準對接",
+        "fact": "官網技術資料列出保偏光纜、光纖陣列與多芯連接，並說明矽光積體電路與共同封裝光學的應用。像把很多條很細的光路，準確對到接頭。",
+        "strength": "教學判讀：精密對位與量產一致性是值得追的能力；從技術可行走到大批交貨，要核對認證、良率與量產成本。",
+        "limit": "技術頁能證明產品方向，無法代替已接訂單或題材營收。本次官方沒有有效正本益比，先把可持續獲利與現金流查清楚。",
+        "next_receipt": "2026-09 追八月營收；再查第三季是否有公司確認的量產與出貨資料。第三季財報核對毛利、費用與損平進度；未分拆產品時，營收只作旁證。",
+        "invalidation": "若原假說約定的量產期限逾期，且公司確認延後，調降該假說；核心認證取消則重估。單月營收起伏或缺正本益比，均不能單獨代替交易退出規則。",
+        "sources": [
+          {
+            "label": "上詮官方矽光與光纖技術",
+            "url": "https://www.foci.com.tw/en-gb/index.php?article_id=1&route=newsblog/tcly_article"
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "6442",
+      "name": "光聖",
+      "chains": [
+        "optical-interconnect"
+      ],
+      "status": "ready",
+      "price": 1700,
+      "pending_reason": null,
+      "metrics": {
+        "PE": {
+          "status": "ready",
+          "current": 50.3,
+          "p25": 34.81,
+          "median": 56.72,
+          "p75": 68.65,
+          "percentile": 38,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PB": {
+          "status": "ready",
+          "current": 10.21,
+          "p25": 6.5,
+          "median": 11.85,
+          "p75": 18.2,
+          "percentile": 43,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PS": {
+          "status": "ready",
+          "current": 11.110954690480913,
+          "p25": 4.031008094008316,
+          "median": 7.474313334330408,
+          "p75": 10.110112220199063,
+          "percentile": 83,
+          "n": 36,
+          "inputs": {
+            "date": "2026-09-07",
+            "price": 1700,
+            "shares": 80450155,
+            "share_declared_on": "2026-07-08",
+            "ttm_revenue": 12309047000,
+            "revenue_start": "2025-08",
+            "revenue_end": "2026-07",
+            "value": 11.110954690480913
+          },
+          "excluded_months": [],
+          "sample_note": "月末 36 筆；2023-09-28(Thu) → 2026-08-31(Mon)。當前營收分母2025-08～2026-07，固定落後2月；歷史修訂資料僅供描述性比較。"
+        }
+      },
+      "research": {
+        "as_of": "2026-09-08",
+        "role": "光聖：把連接件做成可用的傳輸產品",
+        "fact": "公司全名光紅建聖，品牌 EZconn。官方產品包括光纖連接器、主動光纜與射頻連接元件；光學與射頻是不同產品線。",
+        "strength": "教學判讀：從連接元件到組件的產品廣度，是比較切點；實際競爭力要看認證、交貨品質、產品組合與獲利，不能只數產品目錄。",
+        "limit": "合併營收同時包含不同產品，不能整包視為矽光子收入。未揭露細分資料代表歸因仍待驗，沒有自動構成壞消息。",
+        "next_receipt": "2026-09 追八月營收；第三季法說／財報查光學、射頻產品的可比揭露與毛利。若未拆分，以公司級趨勢追蹤並保留題材歸因的未知。",
+        "invalidation": "若原先確認的核心訂單取消或交付品質明顯惡化，重估原論點；到事前約定期限仍無支持文件，可調降假說信心。缺少產品拆分本身不直接下退出指令。",
+        "sources": [
+          {
+            "label": "光紅建聖官方產品（EZconn）",
+            "url": "https://www.ezconn.com/en"
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "2327",
+      "name": "國巨",
+      "chains": [
+        "passive-components"
+      ],
+      "status": "ready",
+      "price": 589,
+      "pending_reason": null,
+      "metrics": {
+        "PE": {
+          "status": "ready",
+          "current": 39.66,
+          "p25": 13.11,
+          "median": 14.43,
+          "p75": 23.15,
+          "percentile": 91,
+          "n": 720,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "sample_note": "日頻 720 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PB": {
+          "status": "ready",
+          "current": 6.85,
+          "p25": 1.73,
+          "median": 1.89,
+          "p75": 3.08,
+          "percentile": 92,
+          "n": 720,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "sample_note": "日頻 720 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PS": {
+          "status": "ready",
+          "current": 7.71559115796347,
+          "p25": 2.204997491894164,
+          "median": 2.426356171420571,
+          "p75": 3.745319373826506,
+          "percentile": 94,
+          "n": 35,
+          "inputs": {
+            "date": "2026-09-07",
+            "price": 589,
+            "shares": 2058730688,
+            "share_declared_on": "2026-08-03",
+            "ttm_revenue": 157161305000,
+            "revenue_start": "2025-08",
+            "revenue_end": "2026-07",
+            "value": 7.71559115796347
+          },
+          "excluded_months": [
+            "2024-08"
+          ],
+          "sample_note": "月末 35 筆；2023-09-28(Thu) → 2026-08-31(Mon)。排除 2024-08：股本事件與歷史股數口徑未對齊。當前營收分母2025-08～2026-07，固定落後2月；歷史修訂資料僅供描述性比較。"
+        }
+      },
+      "research": {
+        "as_of": "2026-09-08",
+        "role": "國巨：用產品組合看需求從哪裡來",
+        "fact": "產品涵蓋電容、電阻、磁性元件與感測等。2026Q2 官方簡報將 AI 列為成長來源，揭露 AI 占營收 16%；公司同時有其他終端需求。",
+        "strength": "教學判讀：產品範圍與終端分布提供比較起點。2026Q2 官方將毛利改善連到價格調整與 AI 產品組合，後續要查這些因素能否持續。",
+        "limit": "合併營收包含不同產品與併購範圍；同業增速差需拆有機成長與基期。面額為 2.5 元，股數不能拿資本額除以 10。",
+        "next_receipt": "2026-09 追八月營收；第三季法說／財報分開核對價格、產品組合、併購影響、毛利與現金。精確發表日期以公司公告為準。",
+        "invalidation": "若原論點依賴特定產品漲價，後續卻出現同口徑報價回落、需求轉弱且毛利持續受壓，就重估該論點；增速下降本身無法證明成長只來自併購。",
+        "sources": [
+          {
+            "label": "國巨 2026Q2 法說（2026-07-29(Wed)）",
+            "url": "https://yageogroup.com/content/Resource%20Library/Financial/YAGEO%202Q26_Earnings%20Conference%20Presentation_CH.pdf"
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "2492",
+      "name": "華新科",
+      "chains": [
+        "passive-components"
+      ],
+      "status": "ready",
+      "price": 323,
+      "pending_reason": null,
+      "metrics": {
+        "PE": {
+          "status": "ready",
+          "current": 36.29,
+          "p25": 22.43,
+          "median": 25.31,
+          "p75": 31.71,
+          "percentile": 83,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PB": {
+          "status": "ready",
+          "current": 2.36,
+          "p25": 0.95,
+          "median": 1.13,
+          "p75": 1.25,
+          "percentile": 94,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PS": {
+          "status": "ready",
+          "current": 3.873946046350715,
+          "p25": 1.328044052567814,
+          "median": 1.5904503558923198,
+          "p75": 1.7182907069173887,
+          "percentile": 94,
+          "n": 36,
+          "inputs": {
+            "date": "2026-09-07",
+            "price": 323,
+            "shares": 485204774,
+            "share_declared_on": "2026-05-27",
+            "ttm_revenue": 40455169000,
+            "revenue_start": "2025-08",
+            "revenue_end": "2026-07",
+            "value": 3.873946046350715
+          },
+          "excluded_months": [],
+          "sample_note": "月末 36 筆；2023-09-28(Thu) → 2026-08-31(Mon)。當前營收分母2025-08～2026-07，固定落後2月；歷史修訂資料僅供描述性比較。"
+        }
+      },
+      "research": {
+        "as_of": "2026-09-08",
+        "role": "華新科：同為電容電阻，組合可以不同",
+        "fact": "官方產品包括陶瓷電容、電阻、電感，以及射頻濾波器與天線模組。研究時先選同類產品，再對照車用、工業或消費性應用。",
+        "strength": "教學判讀：可拿電容、電阻與國巨對照，並追車用、工業等認證與產品組合；比較優勢需要同口徑出貨、毛利與客戶黏著度支持。",
+        "limit": "與國巨有重疊產品，也有不同併購與應用範圍。合併營收成長落後另一家，無法單獨推出競爭力下降或應該退出。",
+        "next_receipt": "2026-09 追八月營收；第三季法說／財報核對各應用需求、稼動率、產品組合與毛利。可比產品的價格或出貨資料到位，再判斷與同業的差距。",
+        "invalidation": "若核心產品需求轉弱、客戶庫存升高，且稼動率與毛利資料共同削弱原論點，就重估；僅有跨公司營收增速差時，先補原因。",
+        "sources": [
+          {
+            "label": "華新科官方產品與應用",
+            "url": "https://www.passivecomponent.com/"
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "2472",
+      "name": "立隆電",
+      "chains": [
+        "passive-components"
+      ],
+      "status": "ready",
+      "price": 226,
+      "pending_reason": null,
+      "metrics": {
+        "PE": {
+          "status": "ready",
+          "current": 23.01,
+          "p25": 11.63,
+          "median": 13.26,
+          "p75": 14.78,
+          "percentile": 90,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PB": {
+          "status": "ready",
+          "current": 3.9,
+          "p25": 1.64,
+          "median": 1.77,
+          "p75": 2.18,
+          "percentile": 90,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PS": {
+          "status": "ready",
+          "current": 2.9396933983248155,
+          "p25": 1.2608924691365337,
+          "median": 1.3284709822738963,
+          "p75": 1.5884522943211523,
+          "percentile": 89,
+          "n": 36,
+          "inputs": {
+            "date": "2026-09-07",
+            "price": 226,
+            "shares": 164735137,
+            "share_declared_on": "2026-05-22",
+            "ttm_revenue": 12664634000,
+            "revenue_start": "2025-08",
+            "revenue_end": "2026-07",
+            "value": 2.9396933983248155
+          },
+          "excluded_months": [],
+          "sample_note": "月末 36 筆；2023-09-28(Thu) → 2026-08-31(Mon)。當前營收分母2025-08～2026-07，固定落後2月；歷史修訂資料僅供描述性比較。"
+        }
+      },
+      "research": {
+        "as_of": "2026-09-08",
+        "role": "立隆電：補上鋁質電容這一支",
+        "fact": "官方產品涵蓋鋁電解、導電高分子與混合型電容，也列有雙電層電容。鋁質電容與積層陶瓷電容的材料、製程和用途不同。",
+        "strength": "教學判讀：針對電源用途比較容量、耐壓、耐溫與使用壽命，再追高規格產品的認證與獲利。這些指標比直接套用 MLCC 漲價故事有用。",
+        "limit": "能用相同財務公式看自家歷史；跨公司合理倍數仍要考慮產品與成長差異。不能把所有電容當成互相替代，也不能把不同產品報價混用。",
+        "history_note": "節目於 2026-06-02(Tue) 曾有另一套價格刻度紀錄；本頁採財務倍數及新截點，兩者量度不同。收錄只代表產品研究角色，不延伸舊卡買賣判定。",
+        "next_receipt": "2026-09 追八月營收；第三季法說／財報核對電源等終端需求、產品組合、毛利與庫存。精確日期依公司公告，不能用陶瓷電容的報價代替驗證。",
+        "invalidation": "若原假說依賴高規格電源產品，後續確認訂單縮減、庫存累積且毛利惡化，就重估；月營收季節波動需先區分工作天與出貨時點。",
+        "sources": [
+          {
+            "label": "立隆電官方產品與法說入口",
+            "url": "https://www.lelon.com.tw/en/"
+          }
+        ]
+      }
+    },
+    {
+      "ticker": "3037",
+      "name": "欣興",
+      "chains": [
+        "abf-substrate"
+      ],
+      "status": "ready",
+      "price": 949,
+      "pending_reason": null,
+      "metrics": {
+        "PE": {
+          "status": "ready",
+          "current": 63.18,
+          "p25": 24.28,
+          "median": 31.86,
+          "p75": 105.02,
+          "p90": 131.76,
+          "percentile": 64,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PB": {
+          "status": "ready",
+          "current": 12.18,
+          "p25": 2.4,
+          "median": 2.88,
+          "p75": 3.44,
+          "p90": 11.96,
+          "percentile": 91,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PS": {
+          "status": "ready",
+          "current": 10.116574944772225,
+          "p25": 1.8553036084212151,
+          "median": 2.341024912821407,
+          "p75": 2.679546304866789,
+          "p90": 8.905147517771107,
+          "percentile": 89,
+          "n": 36,
+          "inputs": {
+            "date": "2026-09-07",
+            "price": 949,
+            "shares": 1641291596,
+            "share_declared_on": "2026-09-03",
+            "ttm_revenue": 153963741000,
+            "revenue_start": "2025-08",
+            "revenue_end": "2026-07",
+            "value": 10.116574944772225
+          },
+          "excluded_unverified_months": [],
+          "excluded_months": [],
+          "sample_note": "月末候選 36 筆（缺完整 TTM 0 筆、股數事件排除 0 筆後，實際入分位 36 筆）；2023-09-28(Thu) → 2026-08-31(Mon)。當前營收分母 2025-08 ～ 2026-07，固定落後 2 個月；歷史修訂資料僅供描述性比較，非當時可交易回測。 股數單步變動10%僅作異常篩查；小額變動與法律生效日未逐月完成雙源核對，保留樣本不等於已驗證當時可得。"
+        }
+      },
+      "audit": {
+        "official": {
+          "per": 63.18,
+          "pbr": 12.18,
+          "price": 949,
+          "period": "115/2"
+        },
+        "shares": {
+          "finmind": 1641291596,
+          "twse_shares_table": 1641291596,
+          "twse_basic_table": 1641291596,
+          "basic_date": "1150907",
+          "basic_date_iso": "2026-09-07",
+          "matched": true
+        }
+      }
+    },
+    {
+      "ticker": "8046",
+      "name": "南電",
+      "chains": [
+        "abf-substrate"
+      ],
+      "status": "ready",
+      "price": 1050,
+      "pending_reason": null,
+      "metrics": {
+        "PE": {
+          "status": "ready",
+          "current": 123.38,
+          "p25": 36.07,
+          "median": 120.69,
+          "p75": 202.33,
+          "p90": 403.13,
+          "percentile": 52,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PB": {
+          "status": "ready",
+          "current": 13.77,
+          "p25": 1.96,
+          "median": 2.85,
+          "p75": 3.95,
+          "p90": 12.16,
+          "percentile": 93,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PS": {
+          "status": "ready",
+          "current": 13.930604700735325,
+          "p25": 2.7221015771885497,
+          "median": 3.2344535403378227,
+          "p75": 4.599362735852036,
+          "p90": 12.775011441497789,
+          "percentile": 92,
+          "n": 36,
+          "inputs": {
+            "date": "2026-09-07",
+            "price": 1050,
+            "shares": 646165487,
+            "share_declared_on": "2026-05-11",
+            "ttm_revenue": 48703827000,
+            "revenue_start": "2025-08",
+            "revenue_end": "2026-07",
+            "value": 13.930604700735325
+          },
+          "excluded_unverified_months": [],
+          "excluded_months": [],
+          "sample_note": "月末候選 36 筆（缺完整 TTM 0 筆、股數事件排除 0 筆後，實際入分位 36 筆）；2023-09-28(Thu) → 2026-08-31(Mon)。當前營收分母 2025-08 ～ 2026-07，固定落後 2 個月；歷史修訂資料僅供描述性比較，非當時可交易回測。 股數單步變動10%僅作異常篩查；小額變動與法律生效日未逐月完成雙源核對，保留樣本不等於已驗證當時可得。"
+        }
+      },
+      "audit": {
+        "official": {
+          "per": 123.38,
+          "pbr": 13.77,
+          "price": 1050,
+          "period": "115/2"
+        },
+        "shares": {
+          "finmind": 646165487,
+          "twse_shares_table": 646165487,
+          "twse_basic_table": 646165487,
+          "basic_date": "1150907",
+          "basic_date_iso": "2026-09-07",
+          "matched": true
+        }
+      }
+    },
+    {
+      "ticker": "3189",
+      "name": "景碩",
+      "chains": [
+        "abf-substrate"
+      ],
+      "status": "ready",
+      "price": 813,
+      "pending_reason": null,
+      "metrics": {
+        "PE": {
+          "status": "ready",
+          "current": 150.83,
+          "p25": 83.12,
+          "median": 129.55,
+          "p75": 372.41,
+          "p90": 863.64,
+          "percentile": 56,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PB": {
+          "status": "ready",
+          "current": 9.63,
+          "p25": 1.39,
+          "median": 1.49,
+          "p75": 2.1,
+          "p90": 7.41,
+          "percentile": 95,
+          "n": 727,
+          "excluded": 0,
+          "first": "2023-09-08",
+          "last": "2026-09-07",
+          "sample_note": "日頻 727 筆；2023-09-08(Fri) → 2026-09-07(Mon)；剔除零、負值及缺項 0 筆。官方財報參考期：2026Q2。"
+        },
+        "PS": {
+          "status": "ready",
+          "current": 9.318784729255901,
+          "p25": 1.4912817299116272,
+          "median": 1.6372169647261545,
+          "p75": 1.7794173541441816,
+          "p90": 6.778002690279644,
+          "percentile": 94,
+          "n": 35,
+          "inputs": {
+            "date": "2026-09-07",
+            "price": 813,
+            "shares": 526910360,
+            "share_declared_on": "2026-08-14",
+            "ttm_revenue": 45969312000,
+            "revenue_start": "2025-08",
+            "revenue_end": "2026-07",
+            "value": 9.318784729255901
+          },
+          "excluded_unverified_months": [
+            {
+              "month": "2026-03",
+              "event_date": "2026-03-17",
+              "from": 456925960,
+              "to": 526925960,
+              "pct": 15.32
+            }
+          ],
+          "excluded_months": [
+            "2026-03"
+          ],
+          "sample_note": "月末候選 36 筆（缺完整 TTM 0 筆、股數事件排除 1 筆後，實際入分位 35 筆）；2023-09-28(Thu) → 2026-08-31(Mon)。當前營收分母 2025-08 ～ 2026-07，固定落後 2 個月；歷史修訂資料僅供描述性比較，非當時可交易回測。 股數單步變動10%僅作異常篩查；小額變動與法律生效日未逐月完成雙源核對，保留樣本不等於已驗證當時可得。"
+        }
+      },
+      "audit": {
+        "official": {
+          "per": 150.83,
+          "pbr": 9.63,
+          "price": 813,
+          "period": "115/2"
+        },
+        "shares": {
+          "finmind": 526910360,
+          "twse_shares_table": 526910360,
+          "twse_basic_table": 526910360,
+          "basic_date": "1150907",
+          "basic_date_iso": "2026-09-07",
+          "matched": true
+        }
+      }
+    }
+  ],
+  "extensions": [
+    {
+      "id": "optical-interconnect",
+      "title": "光通訊／矽光子",
+      "tickers": [
+        "3081",
+        "3363",
+        "6442"
+      ],
+      "selection": "從材料、光纖介面到連接組件，看同一需求的不同受益環節。產品範圍可能重疊，並列不代表三家彼此直接買賣，也沒有先後上漲排序。"
+    },
+    {
+      "id": "passive-components",
+      "title": "電子被動元件",
+      "tickers": [
+        "2327",
+        "2492",
+        "2472"
+      ],
+      "selection": "國巨、華新科的陶瓷電容與電阻有重疊；立隆電補上鋁質電容的不同用途。可以比較財務指標，但先拆產品組合；各自歷史位置不能當同一套合理倍數。"
+    },
+    {
+      "id": "abf-substrate",
+      "title": "ABF 載板",
+      "tickers": [
+        "3037",
+        "8046",
+        "3189"
+      ],
+      "selection": "欣興、南電、景碩各自比較產品組合、獲利與股本；載板與封測、CCL分層。收錄是研究比較名單，未按便宜或買進順位排序。"
+    }
+  ],
+  "supplements": [
+    {
+      "scope": "abf-substrate",
+      "as_of": "2026-09-07",
+      "recomputed_at": "2026-09-10T19:02:11.737Z",
+      "evidence": "research/valuation-rulers/abf-evidence-2026-09-07.tar.gz"
+    }
+  ]
+}

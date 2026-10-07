@@ -1,0 +1,143 @@
+{
+  "schema_version": "friday-event-review/v3",
+  "episode": "ep50",
+  "air_date": "2026-08-28",
+  "status": "recording_ready",
+  "legacy_stance_basis": "reconstructed_from_published_episode",
+  "source_register": {
+    "path": "ep48/每週台股大小事/calendar.json",
+    "sha256": "0880963c31000b423b728abbc1a272557d1b7ef08c3129474c005f5d2cb58e51"
+  },
+  "events": [
+    {
+      "event_id": "nvidia-fy27q2-preview",
+      "source_event_id": "nvidia-fy27q2-preview",
+      "outcome": "兌現",
+      "stance": "維持",
+      "linked_call_id": null,
+      "date": "2026-08-27",
+      "prior_view": "上週我看兩個問題：下一季營收指引有沒有續增，毛利率能不能守住。",
+      "observed_result": "現在兩關都過。毛利率守在七成五附近，下一季營收指引續增，資料中心營收比去年多一倍以上。",
+      "taiwan_market_implication": "因此這個價差不能只讀成輝達投票，還有高力自己的獲利，跟健策提早反映的時點。",
+      "updated_view": "所以我先不改答案，AI 需求還在，但排序要再加一關，看公司的營運有沒有一起跟上。",
+      "source": [
+        {
+          "kind": "official",
+          "title": "NVIDIA Announces Financial Results for Second Quarter Fiscal 2027",
+          "url": "https://nvidianews.nvidia.com/news/nvidia-announces-financial-results-for-second-quarter-fiscal-2027",
+          "as_of": "2026-08-27"
+        },
+        {
+          "kind": "news",
+          "title": "Nvidia forecasts quarterly revenue above estimates",
+          "url": "https://www.reuters.com/business/media-telecom/nvidia-forecasts-quarterly-revenue-above-estimates-2026-08-26/",
+          "as_of": "2026-08-27"
+        },
+        {
+          "kind": "official",
+          "title": "TWSE 2026-08-28 daily trading data",
+          "url": "https://www.twse.com.tw/rwd/zh/afterTrading/MI_INDEX?date=20260828&type=ALLBUT0999&response=json",
+          "as_of": "2026-08-28"
+        },
+        {
+          "kind": "secondary",
+          "title": "高力 2026 年 7 月自結獲利",
+          "url": "https://www.moneydj.com/KMDJ/news/newsviewer.aspx?a=bd98b127-b0dd-43f4-8565-9a96325f683d",
+          "as_of": "2026-08-28"
+        }
+      ],
+      "checkpoint": "2026-09-03",
+      "broadcast": true
+    },
+    {
+      "event_id": "us-july-pce-q2-gdp-preview",
+      "source_event_id": "us-july-pce-q2-gdp-preview",
+      "outcome": "兌現",
+      "stance": "修正",
+      "linked_call_id": null,
+      "date": "2026-08-26",
+      "prior_view": "上週的條件是，通膨沒下來，緊縮壓力就留著。",
+      "observed_result": "七月 PCE 年增百分之三點七，通膨還是黏著；第二季整體 GDP 沒有被上修，但更貼近民間內需的數字，反而上修到百分之四點二。",
+      "taiwan_market_implication": "本益比高的電子股還得靠獲利消化估值，不能只等降息把本益比往上抬。",
+      "updated_view": "所以九月 FOMC 前，我先把長債壓力當成高估值股票的天花板。",
+      "source": [
+        {
+          "kind": "official",
+          "title": "Personal Income and Outlays, July 2026",
+          "url": "https://www.bea.gov/news/2026/personal-income-and-outlays-july-2026",
+          "as_of": "2026-08-26"
+        },
+        {
+          "kind": "news",
+          "title": "US inflation remains sticky in July; 2nd-quarter GDP unrevised at 1.5 percent",
+          "url": "https://www.reuters.com/business/us-inflation-remains-sticky-july-2nd-quarter-gdp-unrevised-15-2026-08-26/",
+          "as_of": "2026-08-26"
+        }
+      ],
+      "checkpoint": "2026-09-16",
+      "broadcast": true
+    },
+    {
+      "event_id": "jackson-hole-2026-preview",
+      "source_event_id": "jackson-hole-2026-preview",
+      "outcome": "延後",
+      "stance": "待公布",
+      "linked_call_id": null,
+      "date": "2026-08-27",
+      "prior_view": "上週公開卡的條件是：官員仍把通膨放前面，利率轉鬆就不成立。",
+      "observed_result": "年會已經開始，真正會定價的是聯準會主席 Warsh 的主題演說，台北時間八月二十八號禮拜五晚上十點登場。",
+      "taiwan_market_implication": "今年會議主題是支付創新，對台股影響不大。",
+      "updated_view": "Warsh 如果仍把通膨放前面，長債壓力就延續；如果明確轉鴿，還要看長債殖利率有沒有跟著往下。",
+      "source": [
+        {
+          "kind": "official",
+          "title": "Jackson Hole Economic Policy Symposium 2026",
+          "url": "https://www.kansascityfed.org/research/jackson-hole-economic-symposium/2026/",
+          "as_of": "2026-08-28"
+        },
+        {
+          "kind": "news",
+          "title": "Warsh faces Jackson Hole scrutiny over interest-rate path",
+          "url": "https://apnews.com/article/a8661a4be7fcf3076891382cf9df1a5e",
+          "as_of": "2026-08-28"
+        }
+      ],
+      "checkpoint": "2026-08-29",
+      "broadcast": true
+    },
+    {
+      "event_id": "tw-ex-dividend-adjustment-preview",
+      "source_event_id": "tw-ex-dividend-adjustment-preview",
+      "outcome": "兌現",
+      "stance": "修正",
+      "linked_call_id": null,
+      "date": "2026-08-27",
+      "prior_view": "上週的原則是，先把五到六點的配息缺口還回去，再判斷大盤。",
+      "observed_result": "大聯大、川湖、台光電都照預定日期除息，三檔合計大約扣六點。",
+      "taiwan_market_implication": "六點只能校正指數，改不了兩市上漲家數。",
+      "updated_view": "除息只能還原指數，解釋不了上漲家數兩天砍半；市場集中才是答案。",
+      "source": [
+        {
+          "kind": "official",
+          "title": "除權除息預告表",
+          "url": "https://www.twse.com.tw/rwd/zh/exRight/TWT48U?response=json",
+          "as_of": "2026-08-28"
+        },
+        {
+          "kind": "secondary",
+          "title": "2026 年除息影響點數",
+          "url": "https://www.cathayfut.com.tw/include/ShowPDF.ashx?fid=QV9odHRwOi8vMTAuOTMuMTk1Ljg2L3VwbG9hZC9GUlIvcmVzZWFyY2hSZXBvcnQvNmI4ZTZlNzc1MDAwMDAwMGE0MjY5NTkwZDU4N2E3M2EucGRm",
+          "as_of": "2026-08-28"
+        },
+        {
+          "kind": "news",
+          "title": "CCL 大廠台光電除息 25 元，上漲 140 元完成填息",
+          "url": "https://money.udn.com/money/story/5710/9719393",
+          "as_of": "2026-08-28"
+        }
+      ],
+      "checkpoint": "2026-08-28",
+      "broadcast": true
+    }
+  ]
+}

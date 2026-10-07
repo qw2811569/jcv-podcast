@@ -1,0 +1,12 @@
+SCOPE_EXTENSION_REVIEW: v1
+REVIEWER: Codex
+REVIEW_SUBJECT_SHA256: f0da5c97def11fa0ce8dfbe37cae7696c8b7043adfe76fd76bb17178de4ae898
+DECISION: PASS
+
+本輪是三scope合併交付：原下週族群風向4張保留，新增大小事後來呢4張與每週台股大小事4張。實際看過12張1080與240，詳codex-event-cards-2026-09-11.md；新兩組也經實際Claude Sonnet看圖與文案。visual-signoff、card-process與weekly event release gate通過。
+
+scope-extend dry attempt印出上方subject，因缺雙方review而未寫入，沒有刪舊receipt另建。原fonts逐檔讀bytes核sha與prior完全相同；新兩系列增加字型宣告來源，使用有理由的font-rebaseline同一transition。舊四象限HTML、role、PNG與renderer由scope-extend逐項核對未漂移；不使用refresh-scope遮蔽變化。
+
+Claude質疑五源同一raw_sha256：初版實際綁同一份明載的web-tool-output bundle，因此不能由同hash推論雜湊假造。不過逐來源可追溯較清楚，已將五個原始tool-output段落分檔，重新计算各檔sha，六源逐項核對PASS。欄位明示parsed web tool非HTTP HTML。CNA仍綁真封存research-news.json與17:46:17 fetch紀錄，沒有將當日14:48才發布的新聞寫成14:35抓取。原web取證bundle保留，沒有掩蓋更正過程。
+
+稿件SHA e0660264a9bfdf42635b3d16805ff46e9a5f39edf8a75f50074ffabb4755629b，標題SHA a1d8624aacbf14822d05b148e79e061668f38ab8cb03faeebc4fcec9a12e5740均實查未動。新增兩組是圖卡製作，不是重寫稿或IG已发布。每週台股大小事為9/14週一發文預備內容，公開前的新消息不在本次凍結資料中。
