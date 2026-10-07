@@ -33,6 +33,8 @@ systemctl --user disable --now jcv-podcast-today-postclose.timer jcv-podcast-tod
 
 本 repo 的 `systemd --user` 路徑限制在此主機實測沒有作用；source manifest 是偵測原件變動的證據，不是 OS 權限隔離。正式 VM 的狀態、唯一 writer 與認證對接另行驗收。
 
+今日的舊資料校正仍驗原 self-media 的 Git 提交。此開發 VM 的新 repo 透過自己的 Git alternates 唯讀查詢原 `/home/chenkuichen/app/test/docs/self-media/.git/objects`，保留原 SHA 與不可變證據；這項主機設定不會隨 GitHub clone 帶走。正式 VM 對接時必須提供可信歷史或可攜的原件證據，不能略過校正 gate。
+
 語音引擎保留原 CLI，可用 `.venv/bin/python podcast/tools/transcribe.py <音檔> [model]`；沒有收到錄音前不虛構逐字稿。首次 Whisper 模型取得及真实錄音品質另留收據。
 
 已固定本機 ASR 的 Python 相依套件，安裝使用 `.venv/bin/pip install -r requirements-transcription.lock`。實跑發現 PyAV 19 與保留的 faster-whisper 入口不相容，已鎖定通過真 WAV 解码的版本；不只驗 import。large-v3 已在這台 VM 下載、載入並跑完一秒靜音 witness；這只證明模型入口可用，實際錄音逐字稿品質另驗。
