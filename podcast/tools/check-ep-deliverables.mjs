@@ -7,6 +7,7 @@ import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSyn
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { SECTOR_VERDICT_FORMAL_SINCE, formalSectorModes, sectorCardMode } from './lib/sector-card-mode.mjs'
 
 import {
   assertLegacySegmentProjection,
@@ -260,22 +261,20 @@ function validateSectorBoardBinding(record) {
 }
 
 // R061（2026-10-09 本人裁示）：正式族群榜卡一律要有本集定調；資料／presentation 模式只當草稿底。
-// 模式由 gen-sector-card.mjs 寫在同名 HTML 的 data-verdict-mode。
+// 模式只從 gen-sector-card.mjs 寫在同名 HTML 卡片根節點的 data-verdict-mode 讀（lib/sector-card-mode.mjs）。
 function validateSectorBoardVerdictMode(record) {
-  if (!record || episode < 61) return
+  if (!record || episode < SECTOR_VERDICT_FORMAL_SINCE) return
   const htmlRelative = record.relativePath.replace(/\.(?:png|jpe?g)$/iu, '.html')
-  let mode = null
+  let found = { mode: null, issue: '缺同名 HTML，無法核對定調模式' }
   try {
     const target = path.resolve(epDir, htmlRelative)
-    if (target.startsWith(`${epDir}${path.sep}`) && lstatSync(target).isFile()) {
-      mode = /data-verdict-mode="([^"]*)"/u.exec(readFileSync(target, 'utf8'))?.[1] ?? null
-    }
+    if (target.startsWith(`${epDir}${path.sep}`) && lstatSync(target).isFile()) found = sectorCardMode(readFileSync(target, 'utf8'), episodeLabel)
   } catch {}
-  if (!['episode-verdict', 'editorial'].includes(mode)) {
-    bad(`族群榜正式卡要有本集定調：${htmlRelative} ${mode ? `是 ${mode} 模式，只能當草稿` : '缺同名 HTML，無法核對定調模式'}`)
+  if (!formalSectorModes(episode).includes(found.mode)) {
+    bad(`族群榜正式卡要有本集定調：${htmlRelative} ${found.mode ? `是 ${found.mode} 模式，只能當草稿` : found.issue}`)
     return
   }
-  ok(`族群榜卡帶本集定調（${mode}）`)
+  ok(`族群榜卡帶本集定調（${found.mode}）`)
 }
 
 function validateImage(record) {

@@ -185,7 +185,7 @@ async function verifiedCards(f) {
   const artifacts = { weekly_scorecard: '每週對帳單/EP62-每週對帳單-2026-10-13.jpg', sector_board: '本週族群榜/EP62-本週族群榜-2026-10-14.jpg' }
   for (const rel of Object.values(artifacts)) f.write(`${f.ep}/${rel}`, 'synthetic fixture pixels; not an image QA claim')
   // R061: a formal sector card carries the episode verdict the producer wrote from the adopted draft.
-  f.write(`${f.ep}/${artifacts.sector_board.replace(/\.jpg$/u, '.html')}`, '<div id="card" data-role="sector_board" data-verdict-mode="episode-verdict"></div>')
+  f.write(`${f.ep}/${artifacts.sector_board.replace(/\.jpg$/u, '.html')}`, '<div class="card" id="card" data-role="sector_board" data-verdict-mode="episode-verdict" data-episode="EP62"></div>')
   const fileSha = rel => crypto.createHash('sha256').update(fs.readFileSync(path.join(f.root, rel))).digest('hex')
   f.write(`${f.ep}/card-verdict.json`, { schema_version: 'sector-card-verdict/v1', episode: 'EP62', verdict_char: '料', verdict_line: 'Synthetic verdict fixture.',
     sources: { canonical_ranking: { path: `${f.ep}/sector-board.json`, sha256: fileSha(`${f.ep}/sector-board.json`) },
@@ -250,4 +250,30 @@ test('R061 EP62 週三出卡與審卡指示都帶族群榜定調要求', async t
   assert.ok(briefs['producer-1.md'], JSON.stringify(result).slice(0, 400))
   assert.match(briefs['producer-1.md'], /ep62\/card-verdict\.json.*ep62\/draft\.md|ep62\/draft\.md.*ep62\/card-verdict\.json/su)
   assert.match(briefs['reviewer-1.md'], /card-verdict\.json.*忠於.*draft\.md/su)
+})
+
+// Codex／Pi R061 review: a draft adopted while the gates run must not leave a verified receipt for a stale verdict.
+test('R061 EP62 驗收 gate 跑到一半換稿：不得寫出已驗收回執', async t => {
+  const f = r059JobFixture(t), { options, cardJob } = await verifiedCards(f)
+  fs.rmSync(path.join(f.root, cardJob, 'latest.json'))
+  f.write(`${cardJob}/latest.json`, { status: 'REPAIR_REQUIRED', attempts: 2, model_usage_history: [] })
+  let swapped = false
+  const result = await runCardJob({ ...options, runner: async (file, args) => {
+    if (!swapped && path.basename(args[0]) === 'check-card-qa.mjs') {
+      swapped = true
+      fs.appendFileSync(path.join(f.root, f.ep, 'draft.md'), '\n採用後的新版稿。\n')
+    }
+    return { code: 0 }
+  } })
+  assert.ok(swapped, 'gate ran')
+  assert.ok(!['ALREADY_VERIFIED', 'CARDS_VERIFIED'].includes(result.status), result.status)
+  assert.notEqual(JSON.parse(fs.readFileSync(path.join(f.root, cardJob, 'latest.json'), 'utf8')).status, 'CARDS_VERIFIED')
+})
+
+test('R061 EP62 已驗卡換稿後再把 HTML 改標 editorial，不能沿用舊簽', async t => {
+  const f = r059JobFixture(t), { options } = await verifiedCards(f)
+  fs.appendFileSync(path.join(f.root, f.ep, 'draft.md'), '\n採用後的新版稿。\n')
+  const html = path.join(f.root, f.ep, '本週族群榜/EP62-本週族群榜-2026-10-14.html')
+  fs.writeFileSync(html, fs.readFileSync(html, 'utf8').replace('episode-verdict', 'editorial'))
+  assert.notEqual((await runCardJob({ ...options, check: true })).status, 'ALREADY_VERIFIED')
 })

@@ -2794,7 +2794,7 @@ function writeSectorCard(f, mode) {
   fs.mkdirSync(path.dirname(path.join(f.root, f.ep, jpg)), { recursive: true })
   fs.writeFileSync(path.join(f.root, f.ep, jpg), 'fixture-not-real-image')
   const html = jpg.replace(/\.jpg$/u, '.html')
-  if (mode) fs.writeFileSync(path.join(f.root, f.ep, html), `<div class="card" id="card" data-role="sector_board" data-verdict-mode="${mode}"></div>`)
+  if (mode) fs.writeFileSync(path.join(f.root, f.ep, html), `<div class="card" id="card" data-role="sector_board" data-verdict-mode="${mode}" data-episode="EP${f.ep.slice(2)}"></div>`)
   fs.writeFileSync(path.join(f.root, f.ep, 'deliverables.json'), JSON.stringify({ artifacts: { sector_board: jpg } }))
   return { jpg, html }
 }
@@ -2835,10 +2835,21 @@ test('R061：EP62 起定調由出卡者依已採用 draft.md 寫成圖卡產出�
   writeSectorVerdict(f)
   fs.writeFileSync(path.join(f.root, f.ep, 'sector-board.json'), '{"episode":62,"changed":true}\n')
   assert.equal(sectorSet(f).status, 'MISSING', '榜改了，定調要重寫')
+  // Codex／Pi R061 review: editorial's own verdict is not bound to the adopted draft.
   const editorial = fixture(t, { episode: 62, slot: 'wed' })
   writeSectorCard(editorial, 'editorial')
   fs.writeFileSync(path.join(editorial.root, editorial.ep, 'draft.md'), '# 第一段\n')
-  assert.equal(sectorSet(editorial).status, 'PRESENT_UNVERIFIED', 'editorial 模式自帶經審定調')
+  assert.equal(sectorSet(editorial).status, 'MISSING', 'EP62 起 editorial 定調不綁稿，不算正式卡')
+})
+
+test('R061：模式只認卡片根節點；註解或旁放節點冒充正式模式不算', t => {
+  const f = fixture(t, { episode: 61, slot: 'wed' })
+  const { html } = writeSectorCard(f, 'data')
+  const real = fs.readFileSync(path.join(f.root, f.ep, html), 'utf8')
+  fs.writeFileSync(path.join(f.root, f.ep, html), `<!-- data-verdict-mode="editorial" -->${real}`)
+  assert.equal(sectorSet(f).status, 'MISSING', 'comment')
+  fs.writeFileSync(path.join(f.root, f.ep, html), '<div data-verdict-mode="episode-verdict"></div>')
+  assert.equal(sectorSet(f).status, 'MISSING', 'stray node')
 })
 
 // The script is bound through the verdict's own SHA and the inventory check, not as a card source:
@@ -2857,6 +2868,17 @@ test('R061：EP62 起 card-verdict.json 是圖卡產出（雙方簽收涵蓋）�
   const before = cardSubject(f.root, f.ep, ['sector_board'])
   writeSectorVerdict(f, { verdict_line: '另一句定調。' })
   assert.notEqual(cardSubject(f.root, f.ep, ['sector_board']), before, '改定調要讓雙方簽收作廢')
+})
+
+// Codex／Pi R061 review: the HTML that decides the formal mode must be inside the signed subject.
+test('R061：EP61 起族群榜同名 HTML 進雙方簽收 subject，改 HTML 就要重審', t => {
+  for (const [episode, bound] of [[61, true], [59, false]]) {
+    const f = fixture(t, { episode, slot: 'wed' })
+    const { html } = writeSectorCard(f, 'episode-verdict')
+    const before = cardSubject(f.root, f.ep, ['sector_board'])
+    fs.appendFileSync(path.join(f.root, f.ep, html), '<!-- changed -->')
+    assert.equal(cardSubject(f.root, f.ep, ['sector_board']) !== before, bound, `EP${episode}`)
+  }
 })
 
 test('R061：EP62 起舊定調綁的稿不符時不卡在等上游，交出卡者重寫；EP61 仍等', async t => {

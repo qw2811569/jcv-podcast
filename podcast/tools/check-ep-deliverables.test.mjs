@@ -582,12 +582,15 @@ test('R061：EP61 起族群榜卡的同名 HTML 必須是本集定調或 editori
   const { epDir, manifest } = createCanonicalEp61Wed()
   const html = manifest.artifacts.sector_board.replace(/\.jpg$/u, '.html')
   expectFail(run(epDir, 'wed'), /族群榜.*本集定調/su)
+  const card = mode => `<div class="card" id="card" data-role="sector_board" data-verdict-mode="${mode}" data-episode="EP61"></div>`
   for (const mode of ['data', 'presentation']) {
-    write(epDir, html, `<div id="card" data-role="sector_board" data-verdict-mode="${mode}"></div>`)
+    write(epDir, html, card(mode))
     expectFail(run(epDir, 'wed'), /族群榜.*草稿/su)
   }
+  write(epDir, html, `<!-- data-verdict-mode="editorial" -->${card('data')}`)
+  expectFail(run(epDir, 'wed'), /族群榜.*本集定調/su)
   for (const mode of ['episode-verdict', 'editorial']) {
-    write(epDir, html, `<div id="card" data-role="sector_board" data-verdict-mode="${mode}"></div>`)
+    write(epDir, html, card(mode))
     expectPass(run(epDir, 'wed'))
   }
 })

@@ -18,6 +18,7 @@ import { validateAudienceBrief } from './lib/audience-tone-contract.mjs'
 import { AUDIENCE_BRIEF_PROMOTION_SCHEMA } from './promote-audience-brief.mjs'
 import { audienceBriefRevisionFiles, verifyAudienceBriefRevision } from './lib/audience-brief-revision.mjs'
 import { resolveWednesdayMarketProjection } from './lib/wednesday-market-projection.mjs'
+import { SECTOR_VERDICT_FORMAL_SINCE, SECTOR_VERDICT_OUTPUT_SINCE, formalSectorModes, sectorCardMode } from './lib/sector-card-mode.mjs'
 import { DRAFT_ACCEPTANCE_SCHEMA, DRAFT_PROJECTION_SCHEMA, FIRST_GENERIC_RELEASE_EPISODE, RELEASE_RECEIPT } from './prepare-friday-release.mjs'
 import { scopedCardRegistrySha, legacyPublishedCardRegistrySha, compatibleFridayBriefRegistrySha } from './lib/card-registry-source.mjs'
 import { inspectResearchMainlinePreflight, verifiedMainlineForEpisode } from './lib/research-mainline-preflight.mjs'
@@ -51,11 +52,7 @@ const AUTOMATIC_ROUNDS = 2
 // refuses to run before 20:00 on the air date, while this job starts at 15:00;
 // EP58 spent both automatic rounds before the scan could exist.
 const ROLE_INPUTS = { friday_carousel: ['biaotai-scan.json', 'selection-finalization.json'] }
-// R061（2026-10-09 本人裁示）：正式族群榜卡一律要有本集定調；資料／presentation 模式只當草稿底。
-// EP61 定調是上游手寫來源；EP62 起由出卡者依已採用 draft.md 寫成圖卡產出，雙方一起簽。
-const SECTOR_VERDICT_FORMAL_SINCE = 61
-const SECTOR_VERDICT_OUTPUT_SINCE = 62
-const FORMAL_SECTOR_MODES = ['episode-verdict', 'editorial']
+// R061：EP61 定調是上游手寫來源；EP62 起由出卡者依已採用 draft.md 寫成圖卡產出，雙方一起簽。
 const ROLE_LABELS = { friday_carousel: '下週族群表態', weekly_taiwan_watch: '每週台股大小事',
   weekly_event_review: '大小事後來呢', weekly_scorecard: '每週對帳單', sector_board: '本週族群榜' }
 const isImage = p => /\.(?:png|jpe?g)$/i.test(p)
@@ -532,14 +529,16 @@ function sectorVerdictIssue(epDir, ep) {
   } catch { return '無法解析' }
   return null
 }
+const sectorCardHtml = image => image.replace(/\.(?:png|jpe?g)$/iu, '.html')
 function sectorFormalIssues(epDir, ep, paths) {
   const number = Number(ep.slice(2))
   if (number < SECTOR_VERDICT_FORMAL_SINCE) return []
   const issues = [], modes = []
   for (const image of paths.filter(isImage)) {
-    const html = image.replace(/\.(?:png|jpe?g)$/iu, '.html')
-    const mode = regular(epDir, html) ? /data-verdict-mode="([^"]*)"/u.exec(fs.readFileSync(path.join(epDir, html), 'utf8'))?.[1] ?? null : null
-    if (!FORMAL_SECTOR_MODES.includes(mode)) issues.push(`${html}（${mode ?? '缺同名 HTML'}：資料模式只能當草稿，族群榜正式卡要有本集定調）`)
+    const html = sectorCardHtml(image)
+    const { mode, issue } = regular(epDir, html) ? sectorCardMode(fs.readFileSync(path.join(epDir, html), 'utf8'), `EP${ep.slice(2)}`)
+      : { mode: null, issue: '缺同名 HTML' }
+    if (!formalSectorModes(number).includes(mode)) issues.push(`${html}（${issue ?? `${mode} 模式`}：資料模式只能當草稿，族群榜正式卡要有綁稿的本集定調）`)
     modes.push(mode)
   }
   if (number >= SECTOR_VERDICT_OUTPUT_SINCE && modes.includes('episode-verdict')) {
@@ -622,7 +621,11 @@ function cardHashes(root, episode, roles) {
   if (!regular(epDir, 'deliverables.json')) return {}
   const manifest = read(path.join(epDir, 'deliverables.json'))
   const files = roles.flatMap(role => strings(manifest.artifacts?.[role])).filter(p => /\.(?:png|jpe?g|html?)$/i.test(p))
-  // R061: from EP62 the sector verdict is the producer's output; both signers cover its bytes.
+  // R061: the HTML whose root node decides the formal mode is signed with the image; from EP62
+  // the sector verdict is the producer's output and both signers cover its bytes too.
+  if (roles.includes('sector_board') && Number(episode.slice(2)) >= SECTOR_VERDICT_FORMAL_SINCE) {
+    files.push(...strings(manifest.artifacts?.sector_board).filter(isImage).map(sectorCardHtml))
+  }
   if (roles.includes('sector_board') && Number(episode.slice(2)) >= SECTOR_VERDICT_OUTPUT_SINCE) files.push('card-verdict.json')
   if (Number(episode.slice(2)) >= 59) {
     // QA configuration may be finalized while rendering. Bind it to the
@@ -1341,9 +1344,10 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
         return receiptsBlocked('來源綁定的具名 scope transition 未記錄')
       }
     }
+    let good = await verifyGates()
+    // Inventory after the last await: an adopted draft can stale the sector verdict while gates run.
     result.sets = inspectCardSets(root, current)
-    let good = result.sets.every(s => s.status === 'PRESENT_UNVERIFIED')
-    if (!await verifyGates()) good = false
+    if (!result.sets.every(s => s.status === 'PRESENT_UNVERIFIED')) good = false
     if (digest(cardSourceSnapshot(root, ep)) !== releasedDigest) good = false
     if (subject !== cardSubject(root, ep, inventory.map(s => s.role))) good = false
     if (!releaseCompleted(root, ep, result.review_paths) || !releaseProvenanceSame(root, ep, result)) good = false
@@ -1635,7 +1639,9 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
           persist(); return result
         }
       }
-      if (good) {
+      // Inventory after the last await (gates, research verification), right before the receipt.
+      result.sets = inspectCardSets(root, current)
+      if (good && result.sets.every(s => s.status === 'PRESENT_UNVERIFIED')) {
         result.status = 'CARDS_VERIFIED'
         result.last_verified_source_digest = sourceDigest
         result.output_sha256 = cardHashes(root, ep, inventory.map(s => s.role))
@@ -1658,6 +1664,8 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
     result.status = same && await verifyGates() ? 'CARDS_VERIFIED' : 'OUTPUT_CHANGED_REVIEW_REQUIRED'
     if (digest(cardSourceSnapshot(root, ep)) !== digest(sourceHashes)) result.status = 'INPUT_CHANGED_REVIEW_REQUIRED'
     if (digest(cardHashes(root, ep, inventory.map(s => s.role))) !== subject) result.status = 'OUTPUT_CHANGED_REVIEW_REQUIRED'
+    result.sets = inspectCardSets(root, current)
+    if (result.status === 'CARDS_VERIFIED' && !result.sets.every(s => s.status === 'PRESENT_UNVERIFIED')) result.status = 'OUTPUT_CHANGED_REVIEW_REQUIRED'
     if (result.status === 'CARDS_VERIFIED') Object.assign(result, {
       output_sha256: hashes, review_paths: reviews, last_verified_source_digest: sourceDigest,
       ...(releaseLane ? { verified_evidence_sha256: releaseEvidenceHashes(root, ep, reviews) } : {}),
@@ -1871,6 +1879,8 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
     && signedReview(claudeReview, subject, sourceDigest, sourceBoundReview(ep)) && signedReview(codexReview, subject, sourceDigest, sourceBoundReview(ep))
     && subject === cardSubject(root, ep, inventory.map(s => s.role))
   if (!await verifyGates()) good = false
+  result.sets = inspectCardSets(root, current)
+  if (!result.sets.every(s => s.status === 'PRESENT_UNVERIFIED')) good = false
   if (digest(cardSourceSnapshot(root, ep)) !== digest(sourceHashes)) good = false
   if (subject !== cardSubject(root, ep, inventory.map(s => s.role))) good = false
   result.status = good ? 'CARDS_VERIFIED' : 'REVIEW_REQUIRED'
