@@ -1077,6 +1077,8 @@ test('script revision after delivery keeps the job receipt and archives the prio
   assert.equal(state.superseded_acceptances[0].accepted_sha256, prior.accepted_sha256)
   assert.deepEqual(state.superseded_acceptances[0].accepted, prior.accepted)
   assert.equal(state.superseded_acceptances[0].delivery_receipt_sha256, prior.delivery_receipt_sha256)
+  assert.equal(state.accepted, undefined, '舊版採用不得沿用成新版的採用')
+  assert.equal(inspectDeliveryEvidence(f.root, f.ep).ok, false, '新版尚未互審時錄前證據不得成立')
   f.write(`${f.ep}/cowork/staged/broadcast-script.md`, '# 第一段\n大家好，第三版。\n# 第二段\n每週對帳單。\n# 第三段\n持倉。')
   f.write(`${f.ep}/cowork/delivery-receipt.json`, { existing: 'owner receipt' })
   const blocked = await runDeliveryJob(f.options)
@@ -1085,6 +1087,18 @@ test('script revision after delivery keeps the job receipt and archives the prio
   const after = JSON.parse(fs.readFileSync(path.join(f.root, f.job, 'latest.json'), 'utf8'))
   assert.equal(after.superseded_acceptances?.length, 1, '擋下時也不得丟掉上一版採用證據')
   assert.equal(after.superseded_acceptances[0].accepted_sha256, prior.accepted_sha256)
+})
+
+test('a receipt known only as the pending SHA (crash between persist and rename) is still the job own receipt', async t => {
+  const f = fixture(t)
+  assert.equal((await runDeliveryJob(f.options)).status, 'DELIVERED')
+  const stateFile = path.join(f.root, f.job, 'latest.json')
+  const prior = JSON.parse(fs.readFileSync(stateFile, 'utf8'))
+  const { delivery_receipt_sha256: delivered, ...rest } = prior
+  f.write(`${f.job}/latest.json`, { ...rest, pending_receipt_sha256: delivered })
+  f.write(`${f.ep}/cowork/staged/broadcast-script.md`, '# 第一段\n大家好，pending 測試。\n# 第二段\n每週對帳單。\n# 第三段\n持倉。')
+  const revised = await runDeliveryJob(f.options)
+  assert.notEqual(revised.error, 'DELIVERY_RECEIPT_OWNER_EDIT_PRESERVED')
 })
 
 test('receipt SHA from another episode or an invalid prior state is never inherited', async t => {
