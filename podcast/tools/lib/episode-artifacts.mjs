@@ -137,28 +137,34 @@ export function weeklyScorecardOutputDirectory(rawOutDir, context) {
     : path.join(context.dir, '每週對帳單')
 }
 
-export function playwrightLaunchOptions(browserType) {
-  const configured = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+const SYSTEM_BROWSERS = {
+  darwin: [
+    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+    '/Applications/Chromium.app/Contents/MacOS/Chromium',
+    '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser',
+    '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
+  ],
+  linux: ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser'],
+}
+
+const isExecutable = (file) => { try { fs.accessSync(file, fs.constants.X_OK); return true } catch { return false } }
+
+export function playwrightLaunchOptions(browserType, { env = process.env, exists = fs.existsSync, executable = isExecutable, platform = process.platform } = {}) {
+  const configured = env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
   if (configured) {
-    if (!fs.existsSync(configured)) {
+    if (!exists(configured)) {
       throw new Error(`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH 不存在：${configured}`)
     }
     return { executablePath: configured }
   }
 
   const bundled = browserType.executablePath()
-  if (bundled && fs.existsSync(bundled)) return {}
+  if (bundled && exists(bundled)) return {}
 
-  const systemCandidates = [
-    '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/Applications/Chromium.app/Contents/MacOS/Chromium',
-    '/Applications/Brave Browser.app/Contents/MacOS/Brave Browser',
-    '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge',
-  ]
-  const executablePath = systemCandidates.find((candidate) => fs.existsSync(candidate))
+  const executablePath = (SYSTEM_BROWSERS[platform] ?? []).find((candidate) => exists(candidate) && executable(candidate))
   if (!executablePath) {
     throw new Error(
-      `Playwright bundled browser 不存在（${bundled}），也找不到系統 Chrome/Chromium/Brave/Edge`
+      `Playwright bundled browser 不存在（${bundled}），也找不到系統 Chrome/Chromium/Brave/Edge（${platform}）`
     )
   }
   return { executablePath }
