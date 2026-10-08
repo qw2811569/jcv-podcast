@@ -403,7 +403,7 @@
     },
     {
       "path": "podcast/tools/delivery-drill-fixture.mjs",
-      "sha256": "acce63a5907ccdd2de3723d8d24caee7239484af21a9c6608a38397bb4aff214"
+      "sha256": "99ec5d6d6d34d59fe3dca622f59aafc2e5db3af7426a89bf30c8e7908cbba4ee"
     },
     {
       "path": "podcast/tools/ensure-production-episode.mjs",
@@ -447,7 +447,7 @@
     },
     {
       "path": "podcast/tools/lib/audience-brief-revision.mjs",
-      "sha256": "148eb5f3b913b47c84d33d6bcdcf0696f021a14ca598c61b73533ac09fc42418"
+      "sha256": "285b0b26fc4fc2b76dcb70aa96d3daca087822dfd00713fdc10895b57f9be392"
     },
     {
       "path": "podcast/tools/lib/audience-tone-contract.mjs",
@@ -732,6 +732,10 @@
     {
       "path": "podcast/tools/lib/review-projection.mjs",
       "sha256": "f476f3774802512eeea55ed0530df63ec8ad60e35f8c7615abfcbef5df9f313e"
+    },
+    {
+      "path": "podcast/tools/lib/revision-baseline.mjs",
+      "sha256": "f5bb66ce90e78331f608782b854049286af9d56c76515c22f6b6298a59dd526e"
     },
     {
       "path": "podcast/tools/lib/revision-diff.mjs",
@@ -1055,7 +1059,7 @@
     },
     {
       "path": "podcast/tools/run-podcast-delivery-job.mjs",
-      "sha256": "e9ad62ae99ab855a0f76986351dd9cff92db9260ec94efbe5272852dc7ee2eda"
+      "sha256": "2b416d4da6a1378757fb4c29a3647b2ec248efbd3c714d4ed2f46af0e2c8195c"
     },
     {
       "path": "podcast/tools/run-podcast-inbox-job.mjs",
