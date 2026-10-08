@@ -12,6 +12,7 @@ import { signedDeliveryReview, verifiedFacts } from './delivery-review-signature
 import { SUPPORT, COPIES } from './delivery-proposal-files.mjs'
 import { podcastAuthorRole } from './podcast-author-policy.mjs'
 import { renderRevisionDiff, REVISION_DIFF_FILES } from './revision-diff.mjs'
+import { baselineWitnessIssue } from './revision-baseline.mjs'
 import { validateBoundMethodManifest } from './bound-method-snapshots.mjs'
 
 export const AUDIENCE_BRIEF_REVISION_SCHEMA = 'audience-brief-revision/v1'
@@ -137,18 +138,12 @@ function scopeIssue(accepted, codexReview, ep, fileBytes, baselineRecord) {
   if (scope.diff !== undefined || diffNeeded) {
     try {
       const entry = baselineRecord(scope.baseline_round)
-      const { record_sha256: recordSha, ...rest } = entry ?? {}
       const dir = `data/delivery-jobs/${ep}/round-${scope.baseline_round}`
-      if (!entry || recordSha !== digest(rest) || entry.round !== scope.baseline_round || entry.dir !== dir
-        || entry.verdict !== 'REJECT' || !Array.isArray(entry.issues) || !entry.issues.length) return 'diff 審查的基準不是真的被退回那一輪'
-      // The rejection witness: an archived review original of that round that rejected with exactly these issues.
-      const witness = Object.entries(entry.archived_reviews ?? {}).some(([relative, hash]) => {
-        if (!relative.startsWith(`${dir}/reviews/`) || !relative.endsWith('.json')) return false
-        const raw = fileBytes(relative)
-        if (!raw || sha(raw) !== hash) return false
-        try { const review = JSON.parse(raw); return review.verdict === 'REJECT' && JSON.stringify(review.issues) === JSON.stringify(entry.issues) } catch { return false }
-      })
-      if (!witness) return 'diff 審查的基準沒有對應的退稿審查原文（不是真的被退回那一輪）'
+      if (entry?.round !== scope.baseline_round) return 'diff 審查的基準不是真的被退回那一輪'
+      // Same judgement delivery used to choose diff: every archived original verified, and a
+      // rejecting original that names this baseline's snapshot fingerprint.
+      const witnessIssue = baselineWitnessIssue({ ep, entry, read: fileBytes })
+      if (witnessIssue) return witnessIssue
       const text = relative => { const raw = relative ? fileBytes(relative) : null; if (!raw) throw Error(`缺 ${relative}`); return raw }
       const oldTexts = {}, newTexts = {}
       for (const name of REVISION_DIFF_FILES) {
@@ -292,6 +287,10 @@ function checkAcceptance(root, ep, record, dir) {
     const entry = JSON.parse(raw)
     return entry?.round === round ? entry : null
   }
+  // The archived baseline originals are exactly the ones the baseline round record lists, no extras.
+  const baselineSources = (acceptance.baseline_reviews ?? []).map(item => item.source_path).sort()
+  const listed = baselineArchive ? Object.keys(baselineRecord(accepted.review_scope?.baseline_round)?.archived_reviews ?? {}).sort() : []
+  if (JSON.stringify(baselineSources) !== JSON.stringify(listed)) throw Error('基準審查原文封存與基準輪次紀錄不符')
   const scopeProblem = scopeIssue(accepted, JSON.parse(regularBytes(root, reviews[0].path, dir)), ep, archivedFile, baselineRecord)
   if (scopeProblem) throw Error(scopeProblem)
   const finished = reviewFinishedAt(accepted)
@@ -379,8 +378,11 @@ export function recordAudienceBriefRevision({ root, ep, airDate, accepted, accep
         script_snapshot: scriptSource ? snapshot('broadcast-script.md', regularBytes(root, scriptSource), { source_path: scriptSource }) : null,
         voice_candidates_snapshot: voiceSource ? snapshot('voice-candidates.json', regularBytes(root, voiceSource), { source_path: voiceSource }) : null,
         inputs_snapshots: inputsSnapshots,
-        baseline_reviews: Object.keys(baselineEntry?.archived_reviews ?? {}).filter(source => source.endsWith('.json'))
-          .map((source, index) => snapshot(`baseline-review-${index}.json`, regularBytes(root, source), { source_path: source })),
+        baseline_reviews: Object.entries(baselineEntry?.archived_reviews ?? {}).map(([source, declared], index) => {
+          const bytes = regularBytes(root, source)
+          if (sha(bytes) !== declared) throw Error(`AUDIENCE_REVISION_INPUT_DRIFT ${source}`)
+          return snapshot(`baseline-review-${index}${path.posix.extname(source)}`, bytes, { source_path: source })
+        }),
         baseline_round_record: Number.isInteger(accepted.review_scope?.baseline_round)
           && (accepted.review_scope?.diff !== undefined || accepted.review_scope?.mode === 'diff' || accepted.review_scope?.claude_mode === 'diff')
           ? snapshot('baseline-round.json', Buffer.from(JSON.stringify((rounds ?? []).find(entry => entry?.round === accepted.review_scope.baseline_round) ?? null)))

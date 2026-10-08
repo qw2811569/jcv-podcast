@@ -46,30 +46,33 @@ function fixture(t, ep = 'ep55', slot = 'wed') {
     if (args.some(a => a.endsWith('launch-claude.sh'))) activity.claudeEnvs.push(options?.env)
     const brief = path.basename(args.at(-1)), n = JSON.parse(fs.readFileSync(path.join(root, job, 'latest.json'))).attempts
     activity.order.push(brief)
+    // A real reviewer copies the round's snapshot fingerprint from its prompt into every JSON verdict.
+    const echoed = /"snapshot_sha256":"([a-f0-9]{64})"/u.exec(fs.readFileSync(args.at(-1), 'utf8'))?.[1]
+    const echo = activity.noSnapshotEcho || !echoed ? {} : { snapshot_sha256: echoed }
     if (brief === `claude-${n}.md`) {
       write(`${job}/claude-review-${n}.md`, 'independent Claude fixture review')
       if (activity.claudeAccept && !activity.claudeReject) {
         const state = JSON.parse(fs.readFileSync(path.join(root, job, 'latest.json'), 'utf8'))
         const round = state.rounds.at(-1)
         write(`${job}/claude-initial-${n}.json`, { round: round.round, input_sha256: state.input_sha256,
-          review_context_sha256: round.reviewer_context.sha256, verdict: 'ACCEPT', issues: [] })
+          review_context_sha256: round.reviewer_context.sha256, verdict: 'ACCEPT', issues: [], ...echo })
       }
       if (activity.claudeReject) {
         const state = JSON.parse(fs.readFileSync(path.join(root, job, 'latest.json'), 'utf8'))
         const round = state.rounds.at(-1)
         write(`${job}/claude-initial-${n}.json`, { round: round.round, input_sha256: state.input_sha256,
-          review_context_sha256: round.reviewer_context.sha256, verdict: 'REJECT', issues: ['同版資料口徑錯誤，必須先修稿'],
+          review_context_sha256: round.reviewer_context.sha256, verdict: 'REJECT', issues: ['同版資料口徑錯誤，必須先修稿'], ...echo,
           ...(activity.claudeQuestion ? { owner_question: activity.claudeQuestion } : {}) })
       }
     }
     if (brief === `codex-${n}.md`) {
       for (const name of ['research-claude.md', 'research-codex.md', 'editorial-debate.md', 'editorial-thesis.md', 'audience-brief.json', 'rundown.md', 'script-focus-contract.json']) write(`${job}/proposal-${n}/${name}`, name === 'research-claude.md' ? 'independent Claude fixture review' : `isolated ${name}`)
-      const review = sign(deliverySubject(root, ep, n), n)
+      const review = { ...sign(deliverySubject(root, ep, n), n), ...echo }
       if (activity.reject) { review.verdict = 'REJECT'; review.issues = activity.rejectIssues ?? ['factual contradiction']; if (activity.codexQuestion) review.owner_question = activity.codexQuestion }
       write(`${job}/codex-review-${n}.json`, review)
     }
     if (brief === `confirm-${n}.md`) {
-      const decision = sign(deliverySubject(root, ep, n), n)
+      const decision = { ...sign(deliverySubject(root, ep, n), n), ...echo }
       if (activity.finalReject) { decision.verdict = 'REJECT'; decision.issues = activity.rejectIssues ?? ['final unresolved finding'] }
       write(`${job}/claude-final-${n}.json`, decision)
       if (activity.mutateInput) write(`${ep}/cowork/staged/research-pack.md`, 'changed during review')
@@ -1598,4 +1601,106 @@ test('F6：EP60 起 DELIVERED 缺 recording_version 不發完成；EP58 舊收�
   assert.deepEqual([missing.kind, missing.status, missing.owner], ['blocked', 'DELIVERED_WITHOUT_RECORDING_VERSION', 'Code'])
   const legacy = classifyLaneResult('delivery', { status: 'DELIVERED', episode: 'ep58', notion: { page_url: 'https://notion.so/p0' } })
   assert.deepEqual([legacy.kind, legacy.url], ['done', 'https://notion.so/p0'])
+})
+
+// Codex／Pi final4（2026-10-09）：diff 基準要由退稿原文自己寫明被退版本，不能只靠自算指紋。
+test('三份送審指示都帶本輪快照指紋；退稿原文照抄時修訂版走差異重審', async t => {
+  const f = fixture(t); f.activity.reject = true
+  assert.equal((await runDeliveryJob(f.options)).status, 'WRITING_REVIEW_REQUIRED')
+  const first = JSON.parse(fs.readFileSync(path.join(f.root, f.job, 'latest.json'), 'utf8')).rounds[0]
+  const fingerprint = crypto.createHash('sha256').update(JSON.stringify(first.snapshot)).digest('hex')
+  for (const brief of ['claude-1.md', 'codex-1.md']) assert.match(fs.readFileSync(path.join(f.root, f.job, brief), 'utf8'), new RegExp(`"snapshot_sha256":"${fingerprint}"`, 'u'), brief)
+  assert.equal(JSON.parse(fs.readFileSync(path.join(f.root, f.job, 'round-1/reviews/codex-review-1.json'), 'utf8')).snapshot_sha256, fingerprint)
+  f.write(`${f.ep}/cowork/staged/broadcast-script.md`, stagedText(f, 'broadcast-script.md').replace('市場觀察', '修正後的市場觀察'))
+  f.activity.reject = false
+  const r = await runDeliveryJob(f.options)
+  assert.equal(r.status, 'DELIVERED', r.error)
+  assert.equal(r.rounds.at(-1).scope.mode, 'diff')
+  assert.match(fs.readFileSync(path.join(f.root, f.job, 'confirm-2.md'), 'utf8'), /"snapshot_sha256":"[a-f0-9]{64}"/u)
+})
+
+test('退稿原文沒照抄快照指紋：修訂版不走差異重審，回全稿', async t => {
+  const f = fixture(t); f.activity.reject = true; f.activity.noSnapshotEcho = true
+  assert.equal((await runDeliveryJob(f.options)).status, 'WRITING_REVIEW_REQUIRED')
+  f.write(`${f.ep}/cowork/staged/broadcast-script.md`, stagedText(f, 'broadcast-script.md').replace('市場觀察', '修正後的市場觀察'))
+  f.activity.reject = false; f.activity.noSnapshotEcho = false
+  const r = await runDeliveryJob(f.options)
+  assert.equal(r.status, 'DELIVERED', r.error)
+  const scope = r.rounds.at(-1).scope
+  assert.equal(scope.mode, 'full')
+  assert.equal(scope.diff, undefined)
+  assert.match(scope.reason, /版本錨定/u)
+})
+
+async function trueDiffRevision(t) {
+  const f = fixture(t, 'ep59'), hash = text => crypto.createHash('sha256').update(text).digest('hex'), original = '{"brief":"promoted"}'
+  f.write(`${f.ep}/cowork/audience-brief-promotion.json`, { schema_version: 'audience-brief-promotion/v1', episode: f.ep, promoted_at: '2026-09-16T08:00:00Z',
+    staged: { path: `${f.ep}/cowork/staged/audience-brief.json`, sha256: hash(original), bytes: original.length },
+    canonical: { path: `${f.ep}/audience-brief.json`, sha256: hash(original), bytes: original.length } })
+  f.write(`${f.ep}/audience-brief.json`, '{"brief":"revised"}')
+  const script = stagedText(f, 'broadcast-script.md')
+  f.write(`${f.ep}/cowork/staged/broadcast-script.md`, script.replace('市場觀察。', '市場觀察 12%。'))
+  f.activity.reject = true
+  assert.equal((await runDeliveryJob(f.options)).status, 'WRITING_REVIEW_REQUIRED')
+  f.write(`${f.ep}/cowork/staged/broadcast-script.md`, script); f.activity.reject = false
+  const runner = f.options.runner
+  f.options.runner = async (file, args, options) => {
+    const out = await runner(file, args, options)
+    const name = file === '/bin/bash' ? path.basename(args.at(-1)) : ''
+    const n = JSON.parse(fs.readFileSync(path.join(f.root, f.job, 'latest.json'))).attempts
+    const decision = name.startsWith('codex-') ? `${f.job}/codex-review-${n}.json` : name.startsWith('confirm-') ? `${f.job}/claude-final-${n}.json` : null
+    if (decision) f.write(decision, { ...JSON.parse(fs.readFileSync(path.join(f.root, decision))), changed_facts_verified: [{ token: '12%', evidence: 'staged 原件與前輪快照' }] })
+    return out
+  }
+  const delivered = await runDeliveryJob(f.options)
+  assert.equal(delivered.status, 'DELIVERED', delivered.error)
+  assert.deepEqual([delivered.accepted.review_scope.mode, delivered.accepted.review_scope.facts], ['diff', ['12%']])
+  assert.equal(verifyAudienceBriefRevision(f.root, f.ep).ok, true, verifyAudienceBriefRevision(f.root, f.ep).issues?.join('\n'))
+  // Re-seal helpers for an attacker who can rewrite every program-computed hash but not the reviewers' originals.
+  const pointerPath = path.join(f.root, f.ep, 'cowork/audience-brief-revision.json'), pointer = JSON.parse(fs.readFileSync(pointerPath))
+  const recordPath = path.join(f.root, pointer.path), record = JSON.parse(fs.readFileSync(recordPath))
+  const acceptedPath = path.join(f.root, record.acceptance.accepted_snapshot.path), accepted = JSON.parse(fs.readFileSync(acceptedPath))
+  const replace = (file, value) => { fs.chmodSync(file, 0o600); fs.writeFileSync(file, typeof value === 'string' ? value : JSON.stringify(value)); return hash(fs.readFileSync(file)) }
+  const seal = () => {
+    record.acceptance.accepted_snapshot.sha256 = replace(acceptedPath, accepted); record.acceptance.accepted_sha256 = hash(JSON.stringify(accepted))
+    pointer.sha256 = replace(recordPath, record); replace(pointerPath, pointer)
+  }
+  const baselineRef = record.acceptance.baseline_round_record, baseline = JSON.parse(fs.readFileSync(path.join(f.root, baselineRef.path)))
+  const resealBaseline = () => { const { record_sha256, ...rest } = baseline; baseline.record_sha256 = hash(JSON.stringify(rest)); baselineRef.sha256 = replace(path.join(f.root, baselineRef.path), baseline) }
+  return { f, hash, record, accepted, replace, seal, baseline, resealBaseline }
+}
+
+// Codex final3/final4 probe: keep the genuine rejection, swap the baseline for the adopted
+// version, regenerate a no-change diff with empty facts and re-seal every program hash.
+test('保留真退稿原文、把基準換成採用稿並重算 diff／紀錄／收據，圖卡 gate 仍不認', async t => {
+  const x = await trueDiffRevision(t)
+  const oldTexts = {}, newTexts = {}
+  for (const name of ['broadcast-script.md', 'title-and-description.md']) {
+    const base = x.record.acceptance.inputs_snapshots.find(item => item.source_path === `${x.baseline.dir}/snapshot/${name}`)
+    const adopted = x.record.acceptance.inputs_snapshots.find(item => item.source_path.endsWith(`/round-2/snapshot/${name}`))
+    const adoptedText = fs.readFileSync(path.join(x.f.root, adopted.path), 'utf8')
+    base.sha256 = x.replace(path.join(x.f.root, base.path), adoptedText); x.baseline.snapshot[base.source_path] = base.sha256
+    oldTexts[name] = adoptedText; newTexts[name] = adoptedText
+  }
+  x.resealBaseline()
+  const { renderRevisionDiff } = await import('./lib/revision-diff.mjs')
+  const rendered = renderRevisionDiff({ ep: x.f.ep, baseline: x.baseline, oldTexts, newTexts })
+  const diff = x.record.acceptance.inputs_snapshots.find(item => item.source_path === x.accepted.review_scope.diff)
+  diff.sha256 = x.replace(path.join(x.f.root, diff.path), rendered.text)
+  x.accepted.review_scope.diff_sha256 = diff.sha256; x.accepted.review_scope.facts = rendered.facts
+  x.seal()
+  const result = verifyAudienceBriefRevision(x.f.root, x.f.ep)
+  assert.equal(result.ok, false)
+  assert.match(result.issues.join('\n'), /版本錨定/u)
+})
+
+// Pi final4: one valid witness must not carry a forged sibling entry.
+test('基準紀錄混入一份 SHA 不符的審查原文項目，即使有合法退稿原文也不認', async t => {
+  const x = await trueDiffRevision(t)
+  const [first] = Object.keys(x.baseline.archived_reviews)
+  x.baseline.archived_reviews[first.replace(/codex-review-1\.json$|claude-review-1\.md$/u, 'claude-final-1.json')] = 'a'.repeat(64)
+  x.resealBaseline(); x.seal()
+  const result = verifyAudienceBriefRevision(x.f.root, x.f.ep)
+  assert.equal(result.ok, false)
+  assert.match(result.issues.join('\n'), /審查原文/u)
 })

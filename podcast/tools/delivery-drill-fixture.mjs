@@ -29,19 +29,22 @@ export function drillFixture(t, { ep = 'ep56', slot = 'fri' } = {}) {
     if (file !== '/bin/bash') { activity.gates++; return { code: 0 } } // 錄前 gate 替身；真 checker 另以負例驗
     const brief = path.basename(args.at(-1)), n = state().attempts
     activity.briefs[brief] = fs.readFileSync(args.at(-1), 'utf8')
+    // Like a real reviewer, copy the round's snapshot fingerprint from the prompt into the JSON verdict.
+    const echoed = /"snapshot_sha256":"([a-f0-9]{64})"/u.exec(activity.briefs[brief])?.[1]
+    const echo = echoed ? { snapshot_sha256: echoed } : {}
     if (brief === `claude-${n}.md`) { activity.models.push(`claude-review-${n}`); write(`${job}/claude-review-${n}.md`, `第二讀原文 round ${n}\n`.repeat(30)) }
     if (brief === `codex-${n}.md`) {
       activity.models.push(`codex-review-${n}`)
-      if (activity.codex === 'REJECT') { write(`${job}/codex-review-${n}.json`, { verdict: 'REJECT', issues: activity.issues }); return { code: 0 } }
+      if (activity.codex === 'REJECT') { write(`${job}/codex-review-${n}.json`, { verdict: 'REJECT', issues: activity.issues, ...echo }); return { code: 0 } }
       for (const name of SUPPORT) write(`${job}/proposal-${n}/${name}`, `isolated ${name}`)
-      const review = { verdict: 'ACCEPT', subject_sha256: deliverySubject(root, ep, n), issues: [], reason: REASON }
+      const review = { verdict: 'ACCEPT', subject_sha256: deliverySubject(root, ep, n), issues: [], reason: REASON, ...echo }
       const facts = state().rounds.at(-1).scope.facts ?? []
       if (activity.factsVerified === 'all') review.changed_facts_verified = facts.map(token => ({ token, evidence: '研究包 staged/research-pack.md 第 1 行' }))
       write(`${job}/codex-review-${n}.json`, review)
     }
     if (brief === `confirm-${n}.md`) {
       activity.models.push(`claude-final-${n}`)
-      const decision = { verdict: activity.final, subject_sha256: deliverySubject(root, ep, n), issues: activity.final === 'ACCEPT' ? [] : activity.issues, reason: REASON }
+      const decision = { verdict: activity.final, subject_sha256: deliverySubject(root, ep, n), issues: activity.final === 'ACCEPT' ? [] : activity.issues, reason: REASON, ...echo }
       write(`${job}/claude-final-${n}.json`, decision)
     }
     return { code: 0 }

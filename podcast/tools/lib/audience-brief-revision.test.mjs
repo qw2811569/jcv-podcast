@@ -416,9 +416,10 @@ test('diff 審查：基準輪次紀錄、diff 文字與改動事實都要能由�
     f.write(`${baselineDir}/snapshot/title-and-description.md`, 'title snapshot')
     const read = p => fs.readFileSync(path.join(f.root, p), 'utf8')
     const rejectPath = `${baselineDir}/reviews/codex-review-1.json`
-    f.write(rejectPath, { verdict: 'REJECT', subject_sha256: 'c'.repeat(64), issues: ['舊數字錯誤'], reason: 'fixture rejection of the baseline round for isolated test.' })
-    const entry = { round: 0, attempt: 1, dir: baselineDir, verdict: 'REJECT', issues: ['舊數字錯誤'],
-      snapshot: Object.fromEntries(['broadcast-script.md', 'title-and-description.md'].map(name => [`${baselineDir}/snapshot/${name}`, sha(read(`${baselineDir}/snapshot/${name}`))])),
+    const snapshot = Object.fromEntries(['broadcast-script.md', 'title-and-description.md'].map(name => [`${baselineDir}/snapshot/${name}`, sha(read(`${baselineDir}/snapshot/${name}`))]))
+    // The rejecting reviewer copied this round's snapshot fingerprint from its prompt.
+    f.write(rejectPath, { verdict: 'REJECT', subject_sha256: 'c'.repeat(64), issues: ['舊數字錯誤'], snapshot_sha256: digest(snapshot), reason: 'fixture rejection of the baseline round for isolated test.' })
+    const entry = { round: 0, attempt: 1, dir: baselineDir, verdict: 'REJECT', issues: ['舊數字錯誤'], snapshot,
       archived_reviews: { [rejectPath]: sha(read(rejectPath)) } }
     entry.record_sha256 = digest(entry)
     const scopeFor = (accepted, overrides = {}) => {
