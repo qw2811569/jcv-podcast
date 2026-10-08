@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import test, { after } from 'node:test'
@@ -371,6 +372,46 @@ test('EP61 起舊格式、別集、榜或稿已換版、空定調句、非漢字
     assert.notEqual(result.status, 0, label)
     assert.match(result.output, /card-verdict\.json/u, label)
   }
+  runVerdictValidation(null)
+  fs.rmSync(fallbackDraft, { force: true })
+})
+
+test('EP61 起 verdict 模式的副標 claim 用審定句，不沿用榜內建主張', () => {
+  runVerdictValidation(null, { scan: plainScan })
+  const result = runVerdictValidation(validVerdict, { scan: plainScan })
+  assert.equal(result.status, 0, result.output)
+  const report = JSON.parse(result.output)
+  assert.equal(report.primary_claim, '前七強散在七個產業；板材三家全漲。')
+  runVerdictValidation(null)
+  fs.rmSync(fallbackDraft, { force: true })
+})
+
+test('verdict 或它綁的稿經過 symlink 就擋', () => {
+  runVerdictValidation(null, { scan: plainScan })
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'verdict-outside-'))
+  fs.writeFileSync(path.join(outside, 'draft.md'), fs.readFileSync(fallbackDraft))
+  fs.symlinkSync(outside, path.join(fallbackEpisodeDir, 'linked'))
+  const result = runVerdictValidation(() => {
+    const v = validVerdict()
+    v.sources.script.path = `ep${fallbackEpisode}/linked/draft.md`
+    return v
+  }, { scan: plainScan })
+  fs.rmSync(path.join(fallbackEpisodeDir, 'linked'))
+  fs.rmSync(outside, { recursive: true, force: true })
+  assert.notEqual(result.status, 0)
+  assert.match(result.output, /card-verdict\.json/u)
+  runVerdictValidation(null)
+  fs.rmSync(fallbackDraft, { force: true })
+})
+
+test('非資料模式缺官方分類不被資料模式的檢查誤擋', () => {
+  const scan = structuredClone(plainScan)
+  for (const row of scan.rows) if (row.security) delete row.security.official_industry_name
+  runVerdictValidation(null, { scan })
+  const result = runVerdictValidation(validVerdict, { scan })
+  assert.equal(result.status, 0, result.output)
+  const dataMode = runVerdictValidation(null, { scan })
+  assert.notEqual(dataMode.status, 0, '資料模式缺官方分類仍要擋')
   runVerdictValidation(null)
   fs.rmSync(fallbackDraft, { force: true })
 })

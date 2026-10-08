@@ -848,7 +848,9 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     // Adoption-time evidence that the two-model review accepted an audience brief
     // revised after promotion; cards cannot prove this after a later script edit.
     recordAudienceBriefRevision({ root, ep, airDate: state.air_date, accepted: state.accepted,
-      acceptedSha256: state.accepted_sha256, inputs, attempt: state.attempts, clock })
+      acceptedSha256: state.accepted_sha256, inputs, attempt: state.attempts, clock,
+      prepared: state.audience_revision_prepared ?? null,
+      onPrepared: ref => { state.audience_revision_prepared = ref; persist() } })
     state.status = 'CHECKING_RECORDING'; persist()
     if (!await exec('recording-ready', process.execPath, [path.join(root, 'tools/check-recording-ready.mjs'), ep, '--podcast-dir', root])) {
       state.status = 'RECORDING_REPAIR_REQUIRED'; persist()

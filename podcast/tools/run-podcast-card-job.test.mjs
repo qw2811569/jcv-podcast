@@ -584,8 +584,12 @@ test('EP59+ 週三週五缺當集受眾簡報時，圖卡不叫模型且通知�
       verdict: 'ACCEPT', subject_sha256: subject, issues: [], reason: 'fixture acceptance for an isolated card gate test only.',
       voice_defense_audit: { script_sha256: hashOf(script), candidates_sha256: voiceSha,
         dispositions: Object.fromEntries(voiceDefenseCandidates(script).map(row => [row.id, 'KEEP'])) } }))
+    const contextPath = `${job}/round-1/review-context.json`
+    fs.writeFileSync(path.join(f.root, contextPath), '{"schema_version":"podcast-review-context/v1"}')
     const accepted = { subject, proposal, reviews: [`${job}/codex-review-1.json`, `${job}/claude-final-1.json`],
       snapshot: { [scriptPath]: hashOf(script) }, voice_candidates: { path: voicePath, sha256: voiceSha },
+      reviewer_context: { path: contextPath, sha256: hashOf('{"schema_version":"podcast-review-context/v1"}') },
+      review_mode: 'post-writing-mutual-review',
       model_steps: ['claude-review', 'codex-review', 'claude-final-review'].map((label, index) => ({ label, code: 0,
         started_at: `2026-09-16T07:0${index}:00Z`, finished_at: `2026-09-16T07:0${index}:30Z` })) }
     recordAudienceBriefRevision({ root: f.root, ep: f.ep, airDate: JSON.parse(fs.readFileSync(path.join(f.root, 'episode-registry.json'), 'utf8')).episodes[f.ep].air_date,
@@ -2662,5 +2666,25 @@ test('EP61 起族群榜 card-verdict.json 綁進圖卡來源；EP60 以前不追
     const sources = cardSourceSnapshot(f.root, f.ep)
     assert.equal(`${f.ep}/card-verdict.json` in sources, bound, f.ep)
     assert.equal(`${f.ep}/draft.md` in sources, bound, `${f.ep} verdict 綁的稿也要進來源`)
+  }
+})
+
+test('EP61 起 card-verdict.json 不安全或綁的稿不符，圖卡輸入檢查要擋', async t => {
+  const f = fixture(t, { episode: 61, slot: 'wed' })
+  f.writeBrief()
+  const draft = path.join(f.root, f.ep, 'draft.md')
+  fs.writeFileSync(draft, '# 第一段\n料。\n')
+  const verdict = path.join(f.root, f.ep, 'card-verdict.json')
+  const hash = crypto.createHash('sha256').update(fs.readFileSync(draft)).digest('hex')
+  const outside = fs.mkdtempSync(path.join(os.tmpdir(), 'verdict-link-'))
+  t.after(() => fs.rmSync(outside, { recursive: true, force: true }))
+  for (const [label, setup] of [
+    ['script mismatch', () => fs.writeFileSync(verdict, JSON.stringify({ sources: { script: { path: `${f.ep}/draft.md`, sha256: 'a'.repeat(64) } } }))],
+    ['verdict symlink', () => { fs.writeFileSync(path.join(outside, 'v.json'), JSON.stringify({ sources: { script: { path: `${f.ep}/draft.md`, sha256: hash } } })); fs.symlinkSync(path.join(outside, 'v.json'), verdict) }],
+  ]) {
+    fs.rmSync(verdict, { force: true })
+    setup()
+    const result = await runCardJob({ ...f.options, check: true })
+    assert.ok(JSON.stringify(result.waiting_inputs ?? result.input_errors ?? []).includes('card-verdict.json'), label)
   }
 })

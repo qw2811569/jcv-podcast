@@ -42,8 +42,20 @@ function fixture(t, ep = 'ep58') {
         dispositions: Object.fromEntries(voiceDefenseCandidates(script).map(row => [row.id, 'KEEP'])) } } : {}) }
     write(`${job}/codex-review-1.json`, review)
     write(`${job}/claude-final-1.json`, review)
+    const researchPath = `${job}/round-1/snapshot/research-pack.md`
+    const titlePath = `${job}/round-1/snapshot/title-and-description.md`
+    write(researchPath, 'research snapshot')
+    write(titlePath, 'title snapshot')
+    const contextPath = `${job}/round-1/review-context.json`
+    write(contextPath, '{"schema_version":"podcast-review-context/v1"}')
+    const memoPath = `${job}/claude-review-1.md`
+    write(memoPath, 'independent Claude memo')
     const accepted = { subject, proposal, reviews: [`${job}/codex-review-1.json`, `${job}/claude-final-1.json`],
-      snapshot: { [scriptPath]: sha(script) }, voice_candidates: { path: voicePath, sha256: voiceSha },
+      snapshot: { [scriptPath]: sha(script), [researchPath]: sha('research snapshot'), [titlePath]: sha('title snapshot') },
+      voice_candidates: { path: voicePath, sha256: voiceSha },
+      reviewer_context: { path: contextPath, sha256: sha('{"schema_version":"podcast-review-context/v1"}') },
+      review_mode: 'post-writing-mutual-review', claude_memo: memoPath,
+      review_roles: { author: 'claude-code', claude: 'same-model-second-read', codex: 'cross-model-independent-review' },
       model_steps: [
         { label: 'claude-review', code: 0, started_at: '2026-10-14T09:00:00Z', finished_at: '2026-10-14T09:10:00Z' },
         { label: 'codex-review', code: 0, started_at: '2026-10-14T09:10:00Z', finished_at: '2026-10-14T09:20:00Z' },
@@ -51,16 +63,17 @@ function fixture(t, ep = 'ep58') {
       ] }
     return { accepted, inputs }
   }
+  const state = { prepared: null }
   const record = ({ revised = '{"brief":"revised by delivery review"}', at = '2026-10-14T10:00:00Z', mutate = x => x, stepsEnd } = {}) => {
     const { accepted, inputs } = build(revised, { stepsEnd })
     const final = mutate(accepted)
     return recordAudienceBriefRevision({ root, ep, airDate: '2026-10-14', accepted: final, acceptedSha256: digest(final), inputs,
-      attempt: 1, clock: () => new Date(at) })
+      attempt: 1, clock: () => new Date(at), prepared: state.prepared, onPrepared: ref => { state.prepared = ref } })
   }
   const verify = () => verifyAudienceBriefRevision(root, ep, { airDate: '2026-10-14' })
   const pointer = () => JSON.parse(fs.readFileSync(path.join(root, ep, 'cowork/audience-brief-revision.json'), 'utf8'))
   const recordJson = () => JSON.parse(fs.readFileSync(path.join(root, pointer().path), 'utf8'))
-  return { root, ep, write, record, verify, pointer, recordJson }
+  return { root, ep, write, record, verify, pointer, recordJson, state }
 }
 
 test('送審採用與升格不同的受眾簡報時，當下寫不可變收據並可離線驗證', t => {
@@ -168,4 +181,80 @@ test('收據路徑經過 symlink 或逃出本集目錄就不認', t => {
   assert.equal(f.verify().ok, true)
   fs.writeFileSync(path.join(f.root, f.ep, 'cowork/audience-brief-revision.json'), JSON.stringify({ ...f.pointer(), path: `${f.ep}/cowork/audience-brief-revisions/../../../etc/passwd` }))
   assert.equal(f.verify().ok, false)
+})
+
+test('被引用的當輪原件（稿、研究包、標題快照、互審讀入契約、Claude 初讀）都封存並驗證', t => {
+  const f = fixture(t)
+  f.record()
+  const record = f.recordJson()
+  const sources = record.acceptance.inputs_snapshots.map(item => item.source_path).sort()
+  assert.deepEqual(sources, [`data/delivery-jobs/${f.ep}/claude-review-1.md`, `data/delivery-jobs/${f.ep}/round-1/review-context.json`,
+    `data/delivery-jobs/${f.ep}/round-1/snapshot/broadcast-script.md`, `data/delivery-jobs/${f.ep}/round-1/snapshot/research-pack.md`,
+    `data/delivery-jobs/${f.ep}/round-1/snapshot/title-and-description.md`].sort())
+  for (const item of record.acceptance.inputs_snapshots) assert.ok(audienceBriefRevisionFiles(f.root, f.ep).includes(item.path), item.path)
+  const research = record.acceptance.inputs_snapshots.find(item => item.source_path.endsWith('research-pack.md')).path
+  fs.chmodSync(path.join(f.root, research), 0o600)
+  fs.writeFileSync(path.join(f.root, research), 'changed')
+  assert.equal(f.verify().ok, false)
+})
+
+test('審查角色依 delivery 檔名核對，Codex 原文冒充 Claude 最後確認不認', t => {
+  const f = fixture(t)
+  assert.throws(() => f.record({ mutate: accepted => {
+    const copy = `data/delivery-jobs/${f.ep}/codex-review-2.json`
+    fs.copyFileSync(path.join(f.root, accepted.reviews[0]), path.join(f.root, copy))
+    return { ...accepted, reviews: [accepted.reviews[0], copy] }
+  } }), /AUDIENCE_REVISION_REVIEW_INVALID/u)
+})
+
+test('同版重跑前完整重驗：快照被改就不回舊收據', t => {
+  const f = fixture(t)
+  f.record()
+  const review = f.recordJson().acceptance.reviews[0].path
+  fs.chmodSync(path.join(f.root, review), 0o600)
+  fs.writeFileSync(path.join(f.root, review), '{}')
+  assert.throws(() => f.record(), /AUDIENCE_REVISION/u)
+})
+
+test('寫 record 前先把預期 SHA 與時間交給 delivery 保存；中斷後重跑重建同一份', t => {
+  const f = fixture(t)
+  // Simulate: onPrepared persisted, then crash before the record was created.
+  const first = f.record()
+  const prepared = f.state.prepared
+  assert.equal(prepared.sha256, first.sha256)
+  assert.equal(prepared.recorded_at, '2026-10-14T10:00:00.000Z')
+  const recordFile = path.join(f.root, first.path)
+  fs.chmodSync(recordFile, 0o600)
+  fs.rmSync(recordFile)
+  fs.rmSync(path.join(f.root, f.ep, 'cowork/audience-brief-revision.json'))
+  const again = f.record({ at: '2026-10-14T11:00:00Z' })
+  assert.deepEqual(again, first, '用保存的時間重建出同一份 bytes')
+})
+
+test('沒有預期紀錄的孤兒 record（例如被改過時間）不會被重新認領', t => {
+  const f = fixture(t)
+  const first = f.record()
+  const recordFile = path.join(f.root, first.path)
+  const forged = JSON.parse(fs.readFileSync(recordFile, 'utf8'))
+  forged.recorded_at = '2026-10-14T23:59:00.000Z'
+  fs.chmodSync(recordFile, 0o600)
+  fs.writeFileSync(recordFile, `${JSON.stringify(forged, null, 2)}\n`)
+  fs.rmSync(path.join(f.root, f.ep, 'cowork/audience-brief-revision.json'))
+  f.state.prepared = null
+  assert.throws(() => f.record(), /AUDIENCE_REVISION_ORPHAN/u)
+})
+
+test('單位更正若存在就快照並驗證屬於同一份升格', t => {
+  const f = fixture(t)
+  const promotionSha = sha(fs.readFileSync(path.join(f.root, f.ep, 'cowork/audience-brief-promotion.json')))
+  f.write(`${f.ep}/cowork/audience-brief-correction.json`, { schema_version: 'audience-brief-correction/v1', episode: f.ep, original_promotion_sha256: promotionSha })
+  f.record()
+  assert.equal(f.verify().ok, true, f.verify().issues?.join('\n'))
+  assert.ok(f.recordJson().correction.snapshot)
+})
+
+test('單位更正屬於別份升格就不寫', t => {
+  const f = fixture(t)
+  f.write(`${f.ep}/cowork/audience-brief-correction.json`, { schema_version: 'audience-brief-correction/v1', episode: f.ep, original_promotion_sha256: 'c'.repeat(64) })
+  assert.throws(() => f.record(), /AUDIENCE_REVISION_CORRECTION_INVALID/u)
 })

@@ -65,6 +65,33 @@ function readPointer(root, ep) {
   return pointer
 }
 
+const reviewSourcePattern = (ep, index) => new RegExp(`^data/delivery-jobs/${ep}/${index === 0 ? 'codex-review' : 'claude-final'}-\\d+\\.json$`, 'u')
+const EXPECTED_ROLES = { claude: 'same-model-second-read', codex: 'cross-model-independent-review' }
+
+// Every original the accepted object points at, with the hash it declared.
+function referencedInputs(accepted) {
+  const items = Object.entries(accepted.snapshot ?? {}).map(([source, declared]) => ({ source, declared }))
+  if (accepted.reviewer_context?.path) items.push({ source: accepted.reviewer_context.path, declared: accepted.reviewer_context.sha256 })
+  if (accepted.claude_memo) items.push({ source: accepted.claude_memo, declared: null })
+  if (accepted.review_scope?.diff) items.push({ source: accepted.review_scope.diff, declared: accepted.review_scope.diff_sha256 })
+  return items
+}
+
+function acceptedShapeIssue(accepted, ep) {
+  if (accepted.review_mode !== 'post-writing-mutual-review') return 'review_mode 不是錄前互審'
+  if (accepted.review_roles?.author === 'claude-code'
+    && Object.entries(EXPECTED_ROLES).some(([key, value]) => accepted.review_roles[key] !== value)) return '主筆／第二讀／跨模型角色紀錄不符'
+  if (Number(ep.slice(2)) >= 58 && (!accepted.reviewer_context?.path || !Object.keys(accepted.snapshot ?? {}).length)) return '缺互審讀入契約或當輪快照'
+  if (!Array.isArray(accepted.reviews) || accepted.reviews.length !== 2 || new Set(accepted.reviews).size !== 2
+    || !accepted.reviews.every((source, index) => reviewSourcePattern(ep, index).test(source))) return '審查原文來源不是 delivery 的 codex-review／claude-final'
+  return null
+}
+
+function correctionIssue(correction, ep, promotionSha) {
+  return correction?.schema_version === 'audience-brief-correction/v1' && correction.episode === ep
+    && correction.original_promotion_sha256 === promotionSha ? null : '單位更正不屬於這份升格'
+}
+
 function reviewFinishedAt(accepted) {
   const steps = accepted.model_steps
   if (!Array.isArray(steps) || JSON.stringify(steps.map(step => step.label)) !== JSON.stringify(STEP_LABELS)) return NaN
@@ -86,7 +113,16 @@ function checkAcceptance(root, ep, record, dir) {
   if (digest(accepted) !== acceptance.accepted_sha256 || accepted.subject !== acceptance.subject
     || !HEX64.test(acceptance.subject ?? '')) throw Error('accepted 原件與 digest／subject 不符')
   if (digest({ inputs: acceptance.inputs, proposal: accepted.proposal }) !== acceptance.subject) throw Error('採用 subject 無法由收據重算')
-  if (!Array.isArray(accepted.reviews) || accepted.reviews.length !== 2 || new Set(accepted.reviews).size !== 2) throw Error('缺兩份不同審查原文')
+  const shape = acceptedShapeIssue(accepted, ep)
+  if (shape) throw Error(shape)
+  const expectedInputs = referencedInputs(accepted)
+  const archived = acceptance.inputs_snapshots ?? []
+  if (archived.length !== expectedInputs.length) throw Error('當輪原件封存數量不符')
+  expectedInputs.forEach(({ source, declared }, index) => {
+    const item = archived[index]
+    if (item?.source_path !== source || (declared && item.sha256 !== declared)) throw Error(`當輪原件與 accepted 宣告不符：${source}`)
+    if (sha(regularBytes(root, item.path, dir)) !== item.sha256) throw Error(`當輪原件快照不符：${source}`)
+  })
   let scriptFile = null, candidateReceipt = null
   if (Number(ep.slice(2)) >= 59) {
     const script = acceptance.script_snapshot, voice = acceptance.voice_candidates_snapshot
@@ -111,7 +147,8 @@ function checkAcceptance(root, ep, record, dir) {
 }
 
 // delivery 呼叫點：雙方接受已複驗、仍持 writer guard、採用該次 accepted 的當輪。
-export function recordAudienceBriefRevision({ root, ep, airDate, accepted, acceptedSha256, inputs, attempt, clock = () => new Date() }) {
+export function recordAudienceBriefRevision({ root, ep, airDate, accepted, acceptedSha256, inputs, attempt, clock = () => new Date(),
+  prepared = null, onPrepared = () => {} }) {
   const promotionPath = `${ep}/cowork/audience-brief-promotion.json`
   const audiencePath = `${ep}/audience-brief.json`
   const item = accepted?.proposal?.['audience-brief.json']
@@ -124,15 +161,22 @@ export function recordAudienceBriefRevision({ root, ep, airDate, accepted, accep
   if (promotion.canonical?.sha256 === audienceSha) return null
   if (digest(accepted) !== acceptedSha256 || digest({ inputs, proposal: accepted.proposal }) !== accepted.subject) throw Error('AUDIENCE_REVISION_SUBJECT_MISMATCH')
   const reviewFiles = accepted.reviews ?? []
-  if (reviewFiles.length !== 2 || new Set(reviewFiles).size !== 2) throw Error('AUDIENCE_REVISION_REVIEW_INVALID')
+  if (acceptedShapeIssue(accepted, ep)) throw Error(`AUDIENCE_REVISION_REVIEW_INVALID ${acceptedShapeIssue(accepted, ep)}`)
   const finished = reviewFinishedAt(accepted)
   if (Number.isNaN(finished)) throw Error('AUDIENCE_REVISION_REVIEW_INVALID')
+  const correctionPath = `${ep}/cowork/audience-brief-correction.json`
+  const correctionBytes = fs.existsSync(path.join(root, correctionPath)) ? regularBytes(root, correctionPath) : null
+  if (correctionBytes && correctionIssue(JSON.parse(correctionBytes), ep, sha(promotionBytes))) throw Error('AUDIENCE_REVISION_CORRECTION_INVALID')
 
   const dir = `${revisionDir(ep)}/${audienceSha}-${accepted.subject}`
   const recordPath = `${dir}/record.json`
   const previous = readPointer(root, ep)
   if (previous && previous.path === recordPath) {
-    if (sha(regularBytes(root, recordPath, dir)) !== previous.sha256) throw Error('AUDIENCE_REVISION_CONFLICT pointer')
+    // Same version again: re-verify the whole archive before handing the old record back.
+    const again = verifyRecordChain(root, ep, recordPath, previous.sha256, { airDate })
+    if (!again.ok || JSON.parse(regularBytes(root, recordPath, dir)).acceptance?.accepted_sha256 !== acceptedSha256) {
+      throw Error(`AUDIENCE_REVISION_CONFLICT ${again.issues?.join('；') ?? 'accepted 不同'}`)
+    }
     return { path: previous.path, sha256: previous.sha256 }
   }
   fs.mkdirSync(path.join(root, dir), { recursive: true })
@@ -141,16 +185,26 @@ export function recordAudienceBriefRevision({ root, ep, airDate, accepted, accep
   const scriptSource = Object.keys(accepted.snapshot ?? {}).find(file => file.endsWith('/snapshot/broadcast-script.md'))
   const voiceSource = accepted.voice_candidates?.path
   const reviews = reviewFiles.map((source, index) => snapshot(`review-${index}.json`, regularBytes(root, source), { role: REVIEW_ROLES[index], source_path: source }))
-  const correctionPath = `${ep}/cowork/audience-brief-correction.json`
-  if (!fs.existsSync(path.join(root, recordPath))) {
-    const recordedAt = clock()
+  const inputsSnapshots = referencedInputs(accepted).map(({ source, declared }, index) => {
+    const bytes = regularBytes(root, source)
+    if (declared && sha(bytes) !== declared) throw Error(`AUDIENCE_REVISION_INPUT_DRIFT ${source}`)
+    return snapshot(`input-${index}-${path.posix.basename(source)}`, bytes, { source_path: source })
+  })
+  // Commit protocol without a second intent file: delivery persists the expected
+  // record SHA and time (onPrepared) before the record exists, so a crash retry
+  // rebuilds the same bytes and an unexplained record is never re-claimed.
+  const expected = prepared?.path === recordPath ? prepared : null
+  if (fs.existsSync(path.join(root, recordPath))) {
+    if (!expected || sha(regularBytes(root, recordPath, dir)) !== expected.sha256) throw Error('AUDIENCE_REVISION_ORPHAN record 存在但沒有對應的預期紀錄')
+  } else {
+    const recordedAt = expected ? new Date(expected.recorded_at) : clock()
     if (!(finished <= recordedAt.getTime())) throw Error('AUDIENCE_REVISION_TIME_ORDER')
     const record = {
       schema_version: AUDIENCE_BRIEF_REVISION_SCHEMA, episode: ep, air_date: airDate,
       producer: { lane: 'run-podcast-delivery-job', attempt },
       promotion: { path: promotionPath, sha256: sha(promotionBytes), bytes: promotionBytes.length,
         canonical_sha256: promotion.canonical?.sha256 ?? null, promoted_at: promotion.promoted_at ?? null },
-      correction: fs.existsSync(path.join(root, correctionPath)) ? { path: correctionPath, sha256: sha(regularBytes(root, correctionPath)) } : null,
+      correction: correctionBytes ? { path: correctionPath, sha256: sha(correctionBytes), snapshot: snapshot('audience-brief-correction.json', correctionBytes) } : null,
       previous_revision: previous ? { path: previous.path, sha256: previous.sha256 } : null,
       audience: { path: audiencePath, sha256: audienceSha, bytes: audienceBytes.length, snapshot: snapshot('audience-brief.json', audienceBytes) },
       acceptance: {
@@ -159,11 +213,15 @@ export function recordAudienceBriefRevision({ root, ep, airDate, accepted, accep
         reviews,
         script_snapshot: scriptSource ? snapshot('broadcast-script.md', regularBytes(root, scriptSource), { source_path: scriptSource }) : null,
         voice_candidates_snapshot: voiceSource ? snapshot('voice-candidates.json', regularBytes(root, voiceSource), { source_path: voiceSource }) : null,
+        inputs_snapshots: inputsSnapshots,
         review_finished_at: new Date(finished).toISOString(),
       },
       recorded_at: recordedAt.toISOString(),
     }
-    createOnce(root, recordPath, Buffer.from(`${JSON.stringify(record, null, 2)}\n`))
+    const bytes = Buffer.from(`${JSON.stringify(record, null, 2)}\n`)
+    if (expected && sha(bytes) !== expected.sha256) throw Error('AUDIENCE_REVISION_ORPHAN 重建結果與預期紀錄不同')
+    if (!expected) onPrepared({ path: recordPath, sha256: sha(bytes), recorded_at: record.recorded_at })
+    createOnce(root, recordPath, bytes)
   }
   const recordSha = sha(regularBytes(root, recordPath, dir))
   const result = verifyRecordChain(root, ep, recordPath, recordSha)
@@ -193,8 +251,9 @@ function verifyRecordChain(root, ep, recordPath, recordSha, { airDate, current =
         || record.producer?.lane !== 'run-podcast-delivery-job' || !Number.isInteger(record.producer?.attempt)
         || (airDate && record.air_date !== airDate)) throw Error('收據 schema／集數／產生者不符')
       if (dir !== `${revisionDir(ep)}/${record.audience?.sha256}-${record.acceptance?.subject}`) throw Error('收據目錄與內容身分不符')
-      if (promotionSha !== null && record.promotion?.sha256 !== promotionSha) throw Error('來源鏈的升格原件不一致')
+      if (first && JSON.stringify(record.promotion) !== JSON.stringify(first.promotion)) throw Error('來源鏈的升格原件不一致')
       promotionSha = record.promotion?.sha256
+      if (!(Date.parse(record.acceptance?.review_finished_at) > Date.parse(record.promotion?.promoted_at))) throw Error('審查早於升格')
       const recordedAt = Date.parse(record.recorded_at)
       if (Number.isNaN(recordedAt) || (later !== null && !(recordedAt < later))) throw Error('來源鏈時間順序不符')
       later = recordedAt
@@ -203,9 +262,14 @@ function verifyRecordChain(root, ep, recordPath, recordSha, { airDate, current =
       checkAcceptance(root, ep, record, dir)
       if (record.acceptance.accepted_snapshot && JSON.parse(regularBytes(root, record.acceptance.accepted_snapshot.path, dir)).proposal?.['audience-brief.json']?.after !== record.audience.sha256) throw Error('採用提案未包含這一版受眾簡報')
       if (!(Date.parse(record.acceptance.review_finished_at) <= recordedAt)) throw Error('審查完成晚於記錄')
-      if (record.correction && sha(regularBytes(root, record.correction.path)) !== record.correction.sha256) throw Error('單位更正收據與來源鏈不符')
+      if (record.correction) {
+        const bytes = regularBytes(root, record.correction.snapshot?.path, dir)
+        if (record.correction.path !== `${ep}/cowork/audience-brief-correction.json` || sha(bytes) !== record.correction.sha256
+          || correctionIssue(JSON.parse(bytes), ep, record.promotion.sha256)) throw Error('單位更正收據與來源鏈不符')
+      }
       files.push(ref.path, snap.path, record.acceptance.accepted_snapshot.path, ...record.acceptance.reviews.map(review => review.path),
-        ...[record.acceptance.script_snapshot?.path, record.acceptance.voice_candidates_snapshot?.path, record.correction?.path].filter(Boolean))
+        ...(record.acceptance.inputs_snapshots ?? []).map(item => item.path),
+        ...[record.acceptance.script_snapshot?.path, record.acceptance.voice_candidates_snapshot?.path, record.correction?.snapshot?.path].filter(Boolean))
       first ??= record
       ref = record.previous_revision
     }

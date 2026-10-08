@@ -591,6 +591,16 @@ const weakNames = weakRows.map((row) => row.security.name).join('、')
 // 2026-10-08（EP61「這很ai」）：EP61 起沒有經審定調就不自動下「領／散」結論，改中性資料模式；
 // root card-verdict.json 要綁本集與同一份榜，舊格式或過期一律擋下，不退回資料句冒充通過。
 const VERDICT_CONTRACT_SINCE = 61
+// Root-contained, no symlink at any component: the card job binds sources the same way.
+const safePodcastFile = (relative) => {
+  if (typeof relative !== 'string' || path.isAbsolute(relative) || relative.split('/').some((part) => !part || part === '.' || part === '..')) return null
+  let cursor = podcastDir
+  for (const part of relative.split('/')) {
+    cursor = path.join(cursor, part)
+    if (!fs.existsSync(cursor) || fs.lstatSync(cursor).isSymbolicLink()) return null
+  }
+  return fs.lstatSync(cursor).isFile() ? cursor : null
+}
 const verdictPath = path.join(episode.dir, 'card-verdict.json')
 const contractedVerdict = episode.number >= VERDICT_CONTRACT_SINCE
 let quoteBig = contractedVerdict ? '榜' : leaderCount ? '領' : '散'
@@ -602,14 +612,15 @@ if (editorial) {
   quoteBig = editorial.verdict.char
   verdictLine = editorial.verdict.line
   verdictMode = 'editorial'
-} else if (fs.existsSync(verdictPath)) {
+} else if (fs.existsSync(verdictPath) || (() => { try { return fs.lstatSync(verdictPath).isSymbolicLink() } catch { return false } })()) {
+  if (contractedVerdict && !safePodcastFile(`${episode.dirName}/card-verdict.json`)) {
+    throw new Error('card-verdict.json 必須是本集目錄內的一般檔，不得是 symlink')
+  }
   const v = JSON.parse(fs.readFileSync(verdictPath, 'utf8'))
   if (contractedVerdict) {
     const script = v.sources?.script
-    const scriptFile = typeof script?.path === 'string' && script.path.startsWith(`${episode.dirName}/`) && !script.path.includes('..')
-      ? path.join(podcastDir, script.path) : null
-    const scriptOk = scriptFile && fs.existsSync(scriptFile) && fs.lstatSync(scriptFile).isFile()
-      && sha256(fs.readFileSync(scriptFile)) === script.sha256
+    const scriptFile = typeof script?.path === 'string' && script.path.startsWith(`${episode.dirName}/`) ? safePodcastFile(script.path) : null
+    const scriptOk = Boolean(scriptFile) && sha256(fs.readFileSync(scriptFile)) === script.sha256
     if (v.schema_version !== 'sector-card-verdict/v1' || v.episode !== episode.label
       || v.sources?.canonical_ranking?.sha256 !== scanHash || !scriptOk
       || !/^\p{Script=Han}$/u.test(String(v.verdict_char ?? '').trim()) || !String(v.verdict_line ?? '').trim()) {
@@ -657,9 +668,7 @@ const leaderWithRep = leaderLabels.map((label, i) => {
 // episode-local editorial 通過來源閉環時才使用它的 verdict。
 // Data mode only states recomputable facts: the official classification of the top seven and
 // the period close-to-close direction of every ordinary share on the board (not single-day breadth).
-if (contractedVerdict && strongRows.some((row) => typeof row.security?.official_industry_name !== 'string' || !row.security.official_industry_name.trim())) {
-  throw new Error('資料模式需要前七名的官方產業分類；缺值時不得改用自訂主題冒稱官方分類')
-}
+const missingOfficialClass = strongRows.some((row) => typeof row.security?.official_industry_name !== 'string' || !row.security.official_industry_name.trim())
 const officialIndustryCount = new Set(strongRows.map((row) => row.security?.official_industry_name)).size
 const periodReturns = rows.map((row) => row.measures?.published_return_pct).filter(Number.isFinite)
 const periodUp = periodReturns.filter((value) => value > 0).length
@@ -667,8 +676,11 @@ const periodDown = periodReturns.filter((value) => value < 0).length
 const dataHeadline = `前七名分屬 ${officialIndustryCount} 個官方產業分類；這段期間全市場普通股 ${periodUp.toLocaleString('en-US')} 檔收漲、${periodDown.toLocaleString('en-US')} 檔收跌。`
 const quoteHeadline = verdictLine || (contractedVerdict ? dataHeadline : '強勢股各自表現，不把零散漲停硬湊成族群。')
 if (contractedVerdict && verdictMode === 'data' && presentation) verdictMode = 'presentation'
-// Data mode must not carry the producer's automatic board claim anywhere (subtitle data-claim, report).
-if (verdictMode === 'data') primaryClaim = quoteHeadline
+if (verdictMode === 'data' && missingOfficialClass) {
+  throw new Error('資料模式需要前七名的官方產業分類；缺值時不得改用自訂主題冒稱官方分類')
+}
+// Data and verdict modes must not carry the producer's automatic board claim (subtitle data-claim, report).
+if (verdictMode === 'data' || verdictMode === 'episode-verdict') primaryClaim = quoteHeadline
 // 小字只留口徑。股名在表格 11 列與副標都已經有了，footer 再列一次是第三遍
 // （用戶：「上面有點名個股，下面還點名」）。
 const quoteBody = verdictNote || '排名只看全市場普通股，先扣掉成交量太小的，再依這段期間的漲跌排。'
@@ -1119,7 +1131,9 @@ console.log(JSON.stringify({
         }]
       : verdictMode === 'data'
         ? [{ text: primaryClaim, scope: 'all ordinary shares on the board', basis: 'official industry classification + period returns', boundary: null }]
-        : board.claims,
+        : verdictMode === 'episode-verdict'
+          ? [{ text: primaryClaim, scope: 'episode verdict bound to the reviewed script', basis: 'card-verdict.json sources', boundary: null }]
+          : board.claims,
   verdict_mode: verdictMode,
   quote_char: quoteBig,
   quote_headline: quoteHeadline,

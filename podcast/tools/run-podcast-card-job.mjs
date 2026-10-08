@@ -273,11 +273,25 @@ function editorialCardInputIssues(root, ep) {
       }
     } catch { issues.push(`${promotion}（無法複核）`) }
   }
+  // EP61+: a root verdict that is unsafe or no longer matches the script it binds cannot feed the card.
+  const verdict = `${ep}/card-verdict.json`
+  if (Number(ep.slice(2)) >= 61 && present(root, verdict)) {
+    let ok = regular(root, verdict)
+    if (ok) {
+      try {
+        const script = read(path.join(root, verdict)).sources?.script
+        ok = typeof script?.path === 'string' && script.path.startsWith(`${ep}/`) && regular(root, script.path)
+          && sha(path.join(root, script.path)) === script.sha256
+      } catch { ok = false }
+    }
+    if (!ok) issues.push(`${verdict}（不是本集安全一般檔，或綁的稿不存在／不符）`)
+  }
   return issues
 }
 function recordedBeforeCardInput(root, ep) {
+  // Any stop marker counts, even a malformed one; it is never "not recorded yet".
   return ['recording-binding.json', 'cowork/recording-completed.json']
-    .some(name => regular(root, `${ep}/${name}`))
+    .some(name => present(root, `${ep}/${name}`))
 }
 function missingResearchCardInput(root, ep) {
   if (Number(ep.slice(2)) >= 59 && recordedBeforeCardInput(root, ep)) {
