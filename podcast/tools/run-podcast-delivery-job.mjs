@@ -28,6 +28,18 @@ const CLAUDE_MODEL_ENV = { CLAUDE_MODEL: 'claude-opus-5-5', CLAUDE_CODE_EFFORT_L
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 const digest = value => sha(JSON.stringify(value))
 const HEX64 = /^[a-f0-9]{64}$/u
+// A delivery state is resumable only if it is this episode's own, well-formed
+// record (EP61 review R1). Anything else is evidence to keep, not to reuse.
+const hex = value => typeof value === 'string' && HEX64.test(value)
+function deliveryStateValid(state, ep) {
+  return state?.schema_version === 'podcast-delivery/v1' && state.episode === ep
+    && (state.input_sha256 == null || hex(state.input_sha256))
+    && ['delivery_receipt_sha256', 'pending_receipt_sha256'].every(key => state[key] == null || hex(state[key]))
+    && ['rounds', 'model_usage_history', 'superseded_acceptances'].every(key => state[key] == null || Array.isArray(state[key]))
+    && (state.attempts == null || (Number.isInteger(state.attempts) && state.attempts >= 0))
+    && (!state.accepted || (hex(state.accepted_sha256) && digest(state.accepted) === state.accepted_sha256))
+}
+const INVALID_STATE_ACTION = 'Code 檢查 data/delivery-jobs 的 latest.json：集數、schema、SHA 或結構不合法；原件保留不覆寫，不叫模型。'
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'))
 const SUPPORT = ['research-claude.md', 'research-codex.md', 'editorial-debate.md', 'editorial-thesis.md', 'audience-brief.json', 'rundown.md', 'script-focus-contract.json']
 const COPIES = { 'research.md': 'research-pack.md', 'draft.md': 'broadcast-script.md', 'title-and-description.md': 'title-and-description.md' }
@@ -373,8 +385,12 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
   if (contract.episode < 55 || contract.registry.air_date !== today || !['planned', 'in_production'].includes(contract.registry.status) || hour < 15 || hour >= 23) return { ...base, status: 'NOT_DUE' }
   // The parent may have died after recording the child's PGID. An OS lock or
   // writer guard alone cannot prove that its detached reviewer has stopped.
-  const previousChild = fs.existsSync(stateFile) ? json(stateFile).active_child : null
-  if (previousChild && groupAlive(previousChild.pgid)) return { ...base, status: 'REVIEW_PROCESS_WAITING', active_child: previousChild,
+  const earlyState = fs.existsSync(stateFile) ? json(stateFile) : null
+  const previousChild = earlyState?.active_child ?? null
+  const childAlive = Boolean(previousChild && groupAlive(previousChild.pgid))
+  if (earlyState && !deliveryStateValid(earlyState, ep)) return { ...base, status: 'REPAIR_REQUIRED', error: 'DELIVERY_STATE_INVALID',
+    ...(childAlive ? { active_child: previousChild } : {}), next_action: INVALID_STATE_ACTION }
+  if (childAlive) return { ...base, status: 'REVIEW_PROCESS_WAITING', active_child: previousChild,
     next_action: '前輪 reviewer 子程序仍存活；不啟動第二個模型。待整個 process group 消失後由下一個 tick 接續。' }
   const authorTransactionPending = () => {
     try { fs.lstatSync(path.join(root, ep, AUTHOR_TRANSACTION_RELATIVE)); return true }
@@ -426,12 +442,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     const prior = fs.existsSync(stateFile) ? json(stateFile) : null
     // A state from another episode or with malformed ownership hashes is evidence
     // to inspect, never a base to resume from or overwrite (EP61 review R1-1).
-    if (prior && !(prior.schema_version === 'podcast-delivery/v1' && prior.episode === ep
-      && ['delivery_receipt_sha256', 'pending_receipt_sha256'].every(key => prior[key] == null || HEX64.test(prior[key]))
-      && (!prior.accepted || HEX64.test(prior.accepted_sha256 ?? '')))) {
-      return { ...base, status: 'REPAIR_REQUIRED', error: 'DELIVERY_STATE_INVALID',
-        next_action: `Code 檢查 ${path.relative(root, stateFile)}：集數、schema 或收據 SHA 不合法；原件保留不覆寫，不叫模型。` }
-    }
+    if (prior && !deliveryStateValid(prior, ep)) return { ...base, status: 'REPAIR_REQUIRED', error: 'DELIVERY_STATE_INVALID', next_action: INVALID_STATE_ACTION }
     if (prior?.active_child && groupAlive(prior.active_child.pgid)) return { ...base, status: 'REVIEW_PROCESS_WAITING', active_child: prior.active_child,
       next_action: '前輪 reviewer 子程序仍存活；不啟動第二個模型。待整個 process group 消失後由下一個 tick 接續。' }
     const inputRevisionChanged = prior?.input_sha256 !== inputSha
@@ -456,8 +467,8 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
           rounds: prior?.rounds ?? [],
           // The receipt file is this job's own output across versions; dropping its
           // SHA made the next version read our receipt as an owner edit (EP61).
-          ...(priorOwned && HEX64.test(prior.delivery_receipt_sha256 ?? '') ? { delivery_receipt_sha256: prior.delivery_receipt_sha256 } : {}),
-          ...(priorOwned && HEX64.test(prior.pending_receipt_sha256 ?? '') ? { pending_receipt_sha256: prior.pending_receipt_sha256 } : {}),
+          ...(priorOwned && hex(prior.delivery_receipt_sha256) ? { delivery_receipt_sha256: prior.delivery_receipt_sha256 } : {}),
+          ...(priorOwned && hex(prior.pending_receipt_sha256) ? { pending_receipt_sha256: prior.pending_receipt_sha256 } : {}),
           // Append-only: a new input version must not erase the prior two-model acceptance.
           superseded_acceptances: !priorOwned ? [] : [...(prior.superseded_acceptances ?? []), ...(prior.accepted
             && !(prior.superseded_acceptances ?? []).some(entry => entry.accepted_sha256 === prior.accepted_sha256) ? [{
@@ -892,6 +903,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     const receiptRelative = `${ep}/cowork/delivery-receipt.json`
     const previousReceipt = fingerprint(root, receiptRelative)
     if (previousReceipt !== null && ![state.delivery_receipt_sha256, state.pending_receipt_sha256].includes(previousReceipt)) throw Error('DELIVERY_RECEIPT_OWNER_EDIT_PRESERVED')
+    if (previousReceipt === null && state.delivery_receipt_sha256) throw Error('DELIVERY_RECEIPT_MISSING')
     const receipt = { episode: ep, checked_at: state.notion.readback_at, status: 'recording_ready', integrator: 'Codex',
       independent_review: localAuthor ? state.accepted.reviews.filter(p => p.includes('codex-review-')) : state.accepted.reviews,
       second_read: localAuthor ? state.accepted.reviews.filter(p => p.includes('claude-final-')) : [],

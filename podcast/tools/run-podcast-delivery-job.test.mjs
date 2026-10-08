@@ -1094,7 +1094,8 @@ test('script revision after delivery keeps the job receipt and archives the prio
 })
 
 test('same-version rerun on a cross-episode or malformed state blocks without rewriting it', async t => {
-  for (const mutate of [s => ({ ...s, episode: 'ep99' }), s => ({ ...s, schema_version: 'other' }), s => ({ ...s, delivery_receipt_sha256: 'not-a-sha' })]) {
+  for (const mutate of [s => ({ ...s, episode: 'ep99' }), s => ({ ...s, schema_version: 'other' }), s => ({ ...s, delivery_receipt_sha256: 'not-a-sha' }),
+    s => ({ ...s, input_sha256: 'not-a-sha' }), s => ({ ...s, rounds: 'oops' }), s => ({ ...s, accepted_sha256: 'f'.repeat(64) })]) {
     const f = fixture(t)
     assert.equal((await runDeliveryJob(f.options)).status, 'DELIVERED')
     const stateFile = path.join(f.root, f.job, 'latest.json')
@@ -1106,6 +1107,32 @@ test('same-version rerun on a cross-episode or malformed state blocks without re
     assert.equal(f.activity.models, models)
     assert.ok(fs.readFileSync(stateFile).equals(before), '無效 state 原件保留不覆寫')
   }
+})
+
+test('an invalid state with a live reviewer child reports the invalid state and still starts no model', async t => {
+  const f = fixture(t)
+  assert.equal((await runDeliveryJob(f.options)).status, 'DELIVERED')
+  const stateFile = path.join(f.root, f.job, 'latest.json')
+  f.write(`${f.job}/latest.json`, { ...JSON.parse(fs.readFileSync(stateFile, 'utf8')), episode: 'ep99', active_child: { pgid: 4242, label: 'codex-review' } })
+  const models = f.activity.models
+  const result = await runDeliveryJob({ ...f.options, groupAlive: () => true })
+  assert.equal(result.error, 'DELIVERY_STATE_INVALID')
+  assert.equal(result.active_child?.pgid, 4242, '仍保留活子程序資訊，不啟動第二個模型')
+  assert.equal(f.activity.models, models)
+})
+
+test('a committed receipt deleted mid-run is caught before the receipt is rewritten', async t => {
+  const f = fixture(t)
+  assert.equal((await runDeliveryJob(f.options)).status, 'DELIVERED')
+  const receipt = path.join(f.root, f.ep, 'cowork/delivery-receipt.json')
+  const original = f.options.runner
+  f.options.runner = async (file, args, options) => {
+    if (args.some(a => String(a).endsWith('check-recording-ready.mjs'))) fs.rmSync(receipt, { force: true })
+    return original(file, args, options)
+  }
+  const result = await runDeliveryJob(f.options)
+  assert.equal(result.error, 'DELIVERY_RECEIPT_MISSING')
+  assert.equal(fs.existsSync(receipt), false)
 })
 
 test('a committed delivery receipt that went missing is reported, not silently regenerated', async t => {
