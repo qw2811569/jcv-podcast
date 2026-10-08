@@ -4028,3 +4028,12 @@ test('R059 已消費 writing brief 禁止無聲重寫，未消費者可依現有
   assert.throws(() => writeCoworkBrief({ podcastDir: f.root, brief: { ...writing, task: { ...writing.task, goal: 'changed fixture' } } }), /已消費 writing brief/u)
   assert.deepEqual(fs.readFileSync(file), before)
 })
+
+test('F3 builder 存在但不可確認的 binding 必須 BLOCK，保留既有 brief bytes', t => {
+  const f = r059BriefFixture(t), brief = methodBuild(f, 'wed', 'research')
+  writeCoworkBrief({ podcastDir: f.root, brief })
+  const file = path.join(f.root, 'ep63/cowork/brief.research.json'), before = fs.readFileSync(file)
+  writeJson(path.join(f.root, 'ep63/recording-binding.json'), {})
+  assert.throws(() => methodBuild(f, 'wed', 'research'), /R059.*binding/u)
+  assert.deepEqual(fs.readFileSync(file), before)
+})

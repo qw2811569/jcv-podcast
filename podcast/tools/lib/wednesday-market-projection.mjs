@@ -7,6 +7,7 @@ import { spawnSync } from 'node:child_process'
 import { isDeepStrictEqual } from 'node:util'
 import { confirmedDualMarketClosure } from './market-closure.mjs'
 import { colIndex, num, rocToIso } from './market-fetch.mjs'
+import { validateRecordingBinding } from './audience-tone-contract.mjs'
 
 export const WEDNESDAY_MARKET_PROJECTION_FIRST_EPISODE = 62
 const POLICY = 'wednesday-market-projection/v1'
@@ -125,17 +126,32 @@ export function resolveWednesdayMarketProjection({ contract, podcastDir, boundPr
   if (!usesWednesdayMarketProjection(contract)) return { status: 'NOT_APPLICABLE', issues: [] }
   const root = path.resolve(podcastDir)
   try {
+    const airDate = contract.registry?.air_date
+    if (!/^\d{4}-\d{2}-\d{2}$/u.test(airDate ?? '') || addDays(airDate, 0) !== airDate) fail('缺合法 air_date')
+    let recorded = false
     for (const relative of [`${contract.episodeArg}/cowork/recording-completed.json`, `${contract.episodeArg}/recording-binding.json`]) {
-      if (!fs.existsSync(path.join(root, relative))) continue
+      try { fs.lstatSync(path.join(root, relative)) }
+      catch (error) { if (error.code === 'ENOENT') continue; throw error }
       const marker = readSource(root, relative, 'recording_marker').value
       if (relative.endsWith('recording-completed.json') && (marker.schema_version !== 'host-recording-completed/v1'
         || marker.episode !== contract.episodeArg || marker.air_date !== contract.registry.air_date
         || marker.source !== 'direct-user-message' || typeof marker.owner_words !== 'string' || !marker.owner_words.trim()
         || !Number.isFinite(Date.parse(marker.observed_at)) || Date.parse(marker.observed_at) > Date.now())) fail('錄完聲明無法確認，保留已錄稿件，不重投影')
-      return { status: 'NOT_APPLICABLE', reason: 'recorded_protected', issues: [] }
+      if (relative.endsWith('recording-binding.json')) {
+        // 與 card stop marker 同規則：同集、時間可解析；無 offset 是台北牆鐘。
+        const boundAt = typeof marker?.bound_at !== 'string' ? NaN
+          : /(?:[zZ]|[+-]\d\d:?\d\d)$/u.test(marker.bound_at) ? Date.parse(marker.bound_at)
+            : Date.parse(`${marker.bound_at.replace(' ', 'T')}+08:00`)
+        if (!Number.isFinite(boundAt) || boundAt > Date.now()) fail('recording-binding 錄音時間無法確認，保留已錄稿件，不重投影')
+        // bind-recording 的 legacy schema 沒有 air_date；以 episode 的 registry 為 authority。
+        if (marker.air_date !== undefined && marker.air_date !== contract.registry.air_date) fail('recording-binding air_date 與當集不符')
+        const errors = []
+        validateRecordingBinding({ episodeDir: path.join(root, contract.episodeArg), podcastDir: root, expectedEpisode: contract.episode, errors })
+        if (errors.length) fail(`recording-binding 錄音綁定無法確認：${errors.join('；')}`)
+      }
+      recorded = true
     }
-    const airDate = contract.registry?.air_date
-    if (!/^\d{4}-\d{2}-\d{2}$/u.test(airDate ?? '') || addDays(airDate, 0) !== airDate) fail('缺合法 air_date')
+    if (recorded) return { status: 'NOT_APPLICABLE', reason: 'recorded_protected', issues: [] }
     const closure = confirmedDualMarketClosure(airDate)
     const asOf = closure?.last_complete_session ?? airDate
     const window = expectedWindow(asOf)
@@ -197,7 +213,7 @@ const cnNumber = value => {
   }
   return total + current + (fraction ? Number(`0.${[...fraction].map(char => digit[char] ?? '').join('')}`) : 0)
 }
-const numberWord = '[零〇一二兩三四五六七八九十百千萬點\\d,.]+'
+const numberWord = '(?:[0-9]+(?:,[0-9]{3})*(?:\\.[0-9]+)?|[零〇一二兩三四五六七八九十百千萬]+(?:點[零〇一二兩三四五六七八九]+)?)'
 const numeral = value => {
   const digits = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九']
   return value < 10 ? digits[value] : `${value >= 20 ? digits[Math.floor(value / 10)] : ''}十${value % 10 ? digits[value % 10] : ''}`
@@ -212,19 +228,80 @@ const institutionalContext = text => /法人|外資|投信|自營/u.test(text)
 
 function dataClaims(text) {
   const claims = []
-  for (const match of text.matchAll(new RegExp(`(?:百分之(${numberWord})|(${numberWord})\\s*(%|％|趴|成|點|元|塊|億|家|檔))(半)?`, 'gu'))) {
-    const unit = match[1] ? '%' : match[3]
-    let value = cnNumber(match[1] ?? match[2])
-    if (unit === '成') value *= 10
-    if (match[4]) value += unit === '成' ? 5 : 0.5
-    claims.push({ value, unit, percent: ['%', '％', '趴', '成'].includes(unit) })
+  // 接受 -/−/全形（NFKC）、中文負號，以及 (10%)／(10)% 的會計負數。
+  const pattern = new RegExp(`(\\()?([+−\\-負正]?)(?:百分之(${numberWord})|(${numberWord})(\\))?\\s*(%|％|趴|成|點|元|塊|億|家|檔))(半)?(\\))?`, 'gu')
+  let previousEnd = 0
+  // 中文百分數允許符號放在「百分之」後面。
+  text = text.replace(/百分之([+−\-負正])/gu, '$1百分之')
+  for (const match of text.matchAll(pattern)) {
+    const unit = match[3] ? '%' : match[6]
+    const numericText = match[3] ?? match[4]
+    const decimals = numericText.split(/[.點]/u)[1]?.length ?? 0
+    const tolerance = Math.min(0.11, 0.5 * 10 ** -decimals * (unit === '成' ? 10 : 1)) + 1e-9
+    let magnitude = cnNumber(numericText)
+    if (unit === '成') magnitude *= 10
+    if (match[7]) magnitude += unit === '成' ? 5 : 0.5
+    const parentheses = Boolean(match[1])
+    const malformed = parentheses !== Boolean(match[5] || match[8]) || Boolean(match[5] && match[8])
+      || (parentheses && ['+', '正'].includes(match[2]))
+    const explicitSign = parentheses || Boolean(match[2])
+    const sign = parentheses || ['-', '−', '負'].includes(match[2]) ? -1 : 1
+    claims.push({ value: magnitude * sign, explicitSign, malformed, unit, tolerance,
+      percent: ['%', '％', '趴', '成'].includes(unit), prefix: text.slice(previousEnd, match.index) })
+    previousEnd = match.index + match[0].length
   }
   return claims
 }
-function near(a, b) { return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= 0.11 }
-function returnMatches(clause, claim, expected) {
-  const down = /跌|下跌|負|減少/u.test(clause), up = /漲|上漲|增加/u.test(clause)
-  return near(Math.abs(expected), claim.value) && !(down && expected > 0) && !(up && expected < 0)
+function near(a, b, tolerance) { return Number.isFinite(a) && Number.isFinite(b) && Math.abs(a - b) <= tolerance }
+const directionOf = text => {
+  const down = /跌|下降|減少|下滑/u.test(text), up = /漲|上升|增加/u.test(text)
+  return down && up ? null : down ? -1 : up ? 1 : 0
+}
+function returnMatches(claim, expected) {
+  const direction = directionOf(claim.prefix)
+  if (claim.malformed || direction === null) return false
+  if (claim.explicitSign && direction && Math.sign(claim.value) && Math.sign(claim.value) !== direction) return false
+  const value = claim.explicitSign ? claim.value : claim.value * (direction || 1)
+  return (!value || !expected || Math.sign(value) === Math.sign(expected)) && near(value, expected, claim.tolerance)
+}
+const escapeRegex = text => text.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
+
+// 逗號保留同一句的對象；句號、分號或換行結束作用域，下一個具名對象立即切換。
+function scopedMarketClauses(speech, board) {
+  const subjects = [
+    { name: '台股指數', market: 'twse' }, { name: '加權指數', market: 'twse' }, { name: '加權', market: 'twse' },
+    { name: '櫃買指數', market: 'tpex' }, { name: '櫃買', market: 'tpex' },
+    ...board.rows.map(row => ({ name: row.security.name, row })),
+  ].filter(subject => subject.name).sort((a, b) => b.name.length - a.name.length)
+  const pattern = new RegExp(subjects.map(subject => escapeRegex(subject.name)).join('|'), 'gu')
+  const result = []
+  for (const sentence of speech.split(/[\n。！？；]/u)) {
+    let subject = null, cursor = 0
+    for (const match of sentence.matchAll(pattern)) {
+      if (match.index > cursor) result.push({ subject, text: sentence.slice(cursor, match.index) })
+      subject = subjects.find(subject => subject.name === match[0])
+      cursor = match.index + match[0].length
+    }
+    if (cursor < sentence.length) result.push({ subject, text: sentence.slice(cursor) })
+  }
+  return result
+}
+
+function comparisonPeriod(prefix, projection, availableDates) {
+  if (/從|从|自|相比|相較|比較|較|比/u.test(prefix)) {
+    // 只核有原件的精確起訖；不能把去年、上月或不明日期硬套成本週。
+    const years = prefix.match(/\d{4}(?=年|-)/gu) ?? []
+    if (years.some(year => !availableDates.some(date => date.startsWith(year)))) return null
+    const mentions = availableDates.flatMap(date => marketDateSpeechForms(date)
+      .flatMap(form => [...prefix.matchAll(new RegExp(escapeRegex(form), 'gu'))].map(match => ({ date, index: match.index }))))
+      .sort((a, b) => a.index - b.index)
+      .filter((item, index, all) => !index || item.date !== all[index - 1].date)
+    if (mentions.length !== 2 || mentions[0].date >= mentions[1].date) return null
+    return { start: mentions[0].date, end: mentions[1].date }
+  }
+  if (/昨天|昨日|上週|上周|上個|上月|上年|去年|年初|九月|\d{4}-\d{2}-\d{2}|月.+日/u.test(prefix)) return null
+  if (/今天|今日|當日/u.test(prefix)) return { daily: true, end: projection.price_as_of }
+  return { start: projection.window.baseline_date, end: projection.price_as_of }
 }
 
 // 日期只認公開正文；來源數字逐對象核對。敘事、約數與因果仍須當版實質互審。
@@ -257,40 +334,63 @@ function inspectMarketSpeech({ speech, projection, podcastDir }) {
   if (!isDeepStrictEqual(marketInput.receipt, marketSource) || !isDeepStrictEqual(boardInput.receipt, boardSource)) fail('第一段來源在正文檢查前漂移')
   const pack = marketInput.value, board = boardInput.value
   let verifiedIndex = false
-  for (const [market, label] of [['twse', /加權|台股指數/u], ['tpex', /櫃買(?:指數)?/u]]) {
-    const first = pack.rows.find(row => row.market === market && row.date === projection.window.session_dates[0])
-    const last = pack.rows.find(row => row.market === market && row.date === projection.price_as_of)
-    const weeklyReturn = (last.index_close / (first.index_close - first.index_change_pts) - 1) * 100
-    const ownClauses = clauses.flatMap(text => text.split(/(?=加權|台股指數|櫃買)/u)).filter(text => label.test(text))
-    for (const clause of ownClauses) {
-      for (const claim of dataClaims(clause).filter(claim => claim.percent || claim.unit === '點')) {
-        const expected = claim.percent ? weeklyReturn : last.index_close
-        if (claim.percent ? returnMatches(clause, claim, expected) : near(claim.value, expected)) verifiedIndex = true
-        else issues.push(`R059 第一段 ${market} 指數數字與本週市場窗口不符`)
+  const verifiedStocks = new Set()
+  const publicSpeech = String(speech).normalize('NFKC').replace(/[^\S\n]/gu, '')
+  for (const { subject, text } of scopedMarketClauses(publicSpeech, board)) {
+    const claims = dataClaims(text)
+    for (const claim of claims) {
+      const label = subject?.row?.security.name ?? subject?.market ?? '未歸屬市場數值'
+      if (!subject || !Number.isFinite(claim.value) || claim.malformed) {
+        issues.push(`R059 第一段 ${label} 無法核對對象／符號；請改寫`)
+        continue
       }
+      const prefix = claim.prefix
+      // 承接的是同對象的指標，不把逗號後出現的未知股票／公司默認成前一檔。
+      const localPrefix = prefix.split(/[，,]/u).at(-1)
+      const residual = localPrefix.replace(/本週|本周|這週|這周|這禮拜|本禮拜|本星期|這星期|今天|今日|當日|週累計|累計|收盤|股價|價格|成交金額|成交值|成交|上漲|下跌|變動|報酬|增加|減少|上升|下降|下滑|漲|跌|收|從|从|自|相較|相比|比較|較|比|到|至|年|月|日|號|而|又|了|約|大約|快|小|微|共|合計|達|為|是/gu, '')
+        .replace(/[0-9零〇一二兩三四五六七八九十百千萬\-/.():]/gu, '')
+      if (residual) {
+        issues.push(`R059 第一段 ${label} 承接數值含不明對象／指標；請具名改寫`)
+        continue
+      }
+      let expected = null, change = false
+      if (subject.market) {
+        const rows = pack.rows.filter(row => row.market === subject.market)
+        const closes = new Map(rows.map(row => [row.date, row.index_close]))
+        const first = rows.find(row => row.date === projection.window.session_dates[0])
+        closes.set(projection.window.baseline_date, first.index_close - first.index_change_pts)
+        const period = comparisonPeriod(prefix, projection, [...closes.keys()])
+        const last = rows.find(row => row.date === period?.end)
+        if (period && claim.unit === '點' && /收(?:盤)?/u.test(prefix) && !directionOf(prefix) && !/從|从|自|相較|比/u.test(prefix)) {
+          expected = closes.get(projection.price_as_of)
+        } else if (period && (claim.percent || claim.unit === '點') && /漲|跌|變動|報酬|增加|減少/u.test(prefix)) {
+          const end = closes.get(period.end)
+          const start = period.daily ? end - last.index_change_pts : closes.get(period.start)
+          expected = claim.percent ? (end / start - 1) * 100 : end - start
+          change = true
+        }
+      } else {
+        const row = subject.row
+        const period = comparisonPeriod(prefix, projection, [projection.window.baseline_date, projection.price_as_of])
+        if (claim.percent && period && !period.daily && /漲|跌|報酬/u.test(prefix)) {
+          expected = row.measures.published_return_pct
+          change = true
+        } else if (period && ['元', '塊'].includes(claim.unit) && /收(?:盤)?|股價|價格/u.test(prefix) && !/從|从|自|比|漲|跌/u.test(prefix)) {
+          expected = row.measures.end_close
+        } else if (claim.unit === '億' && /成交(?:值|金額)|成交/u.test(prefix)) {
+          expected = row.measures.turnover_ntd / 1e8
+        }
+      }
+      if (expected === null) issues.push(`R059 第一段 ${label} 數值無法核對指標／比較期間／單位；請改寫`)
+      else if (change ? returnMatches(claim, expected) : near(claim.value, expected, claim.tolerance)) {
+        if (subject.market) verifiedIndex = true
+        else verifiedStocks.add(subject.row.security.stock_id)
+      } else issues.push(`R059 第一段 ${label} 數字／方向與當期來源及比較期間不符`)
     }
   }
   if (!verifiedIndex) issues.push('R059 第一段須有可對上當期 pack 的大盤指數數字；當日廣度不能代替整份週報')
   for (const [side, ids] of [['強勢', board.board.strong_row_ids], ['弱勢', board.board.weak_row_ids]]) {
-    let verified = false
-    for (const row of board.rows.filter(row => ids.includes(row.security.stock_id))) {
-      const names = board.rows.map(row => row.security.name).filter(Boolean).sort((a, b) => b.length - a.length)
-      const escapeRegex = text => text.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')
-      const matches = clauses.flatMap(text => text.split(new RegExp(`(?=${names.map(escapeRegex).join('|')})`, 'u'))).filter(text => text.startsWith(row.security.name))
-      for (const clause of matches) for (const claim of dataClaims(clause)) {
-        if (claim.percent) {
-          if (returnMatches(clause, claim, row.measures.published_return_pct)) verified = true
-          else issues.push(`R059 第一段 ${row.security.name} 漲跌數字／方向與當期正式榜不符`)
-        } else if (['元', '塊'].includes(claim.unit)) {
-          if (near(claim.value, row.measures.end_close)) verified = true
-          else issues.push(`R059 第一段 ${row.security.name} 收盤價與當期正式榜不符`)
-        } else if (claim.unit === '億' && /成交|量/u.test(clause)) {
-          if (near(claim.value, row.measures.turnover_ntd / 1e8)) verified = true
-          else issues.push(`R059 第一段 ${row.security.name} 成交值與當期正式榜不符`)
-        }
-      }
-    }
-    if (!verified && !/沒有(?:一個|明確的?|清楚的?|足夠的?)?主軸|證據不足/u.test(speech)) issues.push(`R059 第一段 ${side}代表須有可對上當期正式榜的數字；不能只改日期標籤`)
+    if (!ids.some(id => verifiedStocks.has(id)) && !/沒有(?:一個|明確的?|清楚的?|足夠的?)?主軸|證據不足/u.test(speech)) issues.push(`R059 第一段 ${side}代表須有可對上當期正式榜的數字；不能只改日期標籤`)
   }
   for (const source of [...projection.sources, ...projection.raw_sources]) if (!isDeepStrictEqual(readSource(podcastDir, source.path, source.role).receipt, source)) fail(`第一段來源在正文檢查期間漂移：${source.path}`)
   return [...new Set(issues)]

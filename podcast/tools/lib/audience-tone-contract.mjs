@@ -1547,7 +1547,7 @@ function collectCurrentRecordingTargets(episodeDir, errors) {
   return targets
 }
 
-function validateRecordingBinding({ episodeDir, podcastDir, expectedEpisode, errors }) {
+export function validateRecordingBinding({ episodeDir, podcastDir, expectedEpisode, errors }) {
   const bindingPath = path.join(episodeDir, 'recording-binding.json')
   if (!fs.existsSync(bindingPath)) return
   let binding

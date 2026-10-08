@@ -147,3 +147,61 @@ test('R059 來源驗完到正文檢查間漂移／刪失仍回 BLOCK issue，不
   fs.unlinkSync(f.marketFile)
   assert.doesNotThrow(() => assert.match(inspectWednesdayMarketSpeech({ speech: f.script, projection, podcastDir: f.root }).join('\n'), /R059/u))
 })
+
+import { sha } from './testlib/wednesday-projection-fixture.mjs'
+function recordedBinding(f) {
+  const files = [['draft.md', f.script], ['title-and-description.md', 'EP63 fixture title'], ['audio.mp3', 'synthetic fixture audio']]
+  for (const [rel, bytes] of files) fs.writeFileSync(path.join(f.root, 'ep63', rel), bytes)
+  return { episode: 'EP63', bound_at: '2026-10-08 21:00:00',
+    audio: { rel: 'ep63/audio.mp3', sha256: sha(files[2][1]), bytes: Buffer.byteLength(files[2][1]) },
+    targets: files.slice(0, 2).map(([rel, bytes]) => ({ kind: 'text', rel, sha256: sha(bytes), bytes: Buffer.byteLength(bytes) })) }
+}
+
+test('F3 binding 空物件、跨集、缺綁定、壞時間、air-date 衝突及兩份 marker 必各自驗', async t => {
+  for (const [label, mutate, completed = false] of [
+    ['empty', () => ({})], ['cross episode', b => ({ ...b, episode: 'EP62' })],
+    ['no audio', b => ({ ...b, audio: null })], ['no draft', b => ({ ...b, targets: b.targets.slice(1) })],
+    ['bad time', b => ({ ...b, bound_at: 'not-time' })],
+    ['wrong air date', b => ({ ...b, air_date: '2026-10-07' })],
+    ['bad binding after good completed', () => ({}), true],
+  ]) await t.test(label, t => {
+    const f = projectionFixture(t), binding = mutate(recordedBinding(f))
+    const file = path.join(f.root, 'ep63/recording-binding.json')
+    writeJson(file, binding)
+    if (completed) writeJson(path.join(f.root, 'ep63/cowork/recording-completed.json'), { schema_version: 'host-recording-completed/v1', episode: 'ep63', air_date: f.contract.registry.air_date, source: 'direct-user-message', owner_words: '已錄完', observed_at: '2026-10-08T12:00:00Z' })
+    const before = fs.readFileSync(file)
+    const result = resolve(f)
+    assert.equal(result.status, 'BLOCKED', label)
+    assert.match(result.issues.join('\n'), /錄音|binding/u)
+    assert.deepEqual(fs.readFileSync(file), before)
+  })
+})
+
+test('F3 有效同集 binding 台北牆鐘時間保護已錄，音檔或稿件漂移必 BLOCK', t => {
+  const f = projectionFixture(t), binding = recordedBinding(f)
+  writeJson(path.join(f.root, 'ep63/recording-binding.json'), binding)
+  assert.equal(resolve(f).reason, 'recorded_protected')
+  fs.appendFileSync(path.join(f.root, 'ep63/audio.mp3'), 'changed')
+  assert.equal(resolve(f).status, 'BLOCKED')
+  fs.writeFileSync(path.join(f.root, 'ep63/audio.mp3'), 'synthetic fixture audio')
+  fs.appendFileSync(path.join(f.root, 'ep63/draft.md'), 'changed')
+  assert.equal(resolve(f).status, 'BLOCKED')
+})
+
+test('F3 有效 binding 不能掩蓋壞 completed；帶 air_date 的有效 binding 同樣保護', t => {
+  const f = projectionFixture(t)
+  writeJson(path.join(f.root, 'ep63/recording-binding.json'), { ...recordedBinding(f), air_date: f.contract.registry.air_date })
+  assert.equal(resolve(f).reason, 'recorded_protected')
+  writeJson(path.join(f.root, 'ep63/cowork/recording-completed.json'), { schema_version: 'host-recording-completed/v1', episode: 'ep62', air_date: f.contract.registry.air_date, source: 'direct-user-message', owner_words: '已錄完', observed_at: '2026-10-08T12:00:00Z' })
+  assert.equal(resolve(f).status, 'BLOCKED')
+})
+
+test('F3 存在但斷鏈的 marker 不可當成不存在，兩種 marker 都 BLOCK', t => {
+  for (const rel of ['ep63/recording-binding.json', 'ep63/cowork/recording-completed.json']) {
+    const f = projectionFixture(t), file = path.join(f.root, rel)
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.symlinkSync('missing-marker.json', file)
+    assert.equal(resolve(f).status, 'BLOCKED', rel)
+    assert.equal(fs.lstatSync(file).isSymbolicLink(), true)
+  }
+})

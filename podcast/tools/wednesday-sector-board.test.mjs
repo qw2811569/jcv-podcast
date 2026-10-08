@@ -258,3 +258,216 @@ test('R059 正式榜 reader 帶出已驗 episode／window／source SHA，不能�
   assert.deepEqual(formal.window, projection.window)
   assert.deepEqual(formal.source, projection.sources.find(source => source.role === 'sector_board'))
 })
+
+function repairSurfaces(f, draft) {
+  fs.writeFileSync(path.join(f.root, 'ep63/draft.md'), draft)
+  return [
+    ['writing', checkWritingOutput(f.root, { episode: 'ep63' }, draft)],
+    ['fixed', inspectWednesdayFixedUnits({ script: draft, contract: f.contract, podcastDir: f.root }).issues],
+    ['recording', checkRecordingReady({ podcastDir: f.root, episodeArg: 'ep63' }).issues],
+  ]
+}
+
+test('F1 逗號承接同對象：舊漲幅與無法歸屬數值在三入口退件', async t => {
+  for (const [label, from, to, bad] of [
+    ['stock stale', '強股本週漲10%，弱股本週跌1%', '強股收110元，本週漲8%；弱股收99元，本週跌3%', true],
+    ['index stale', '加權收25000點', '加權收25000點，本週漲8%', true],
+    ['unassigned', '加權收25000點', '本週漲8%。加權收25000點', true],
+    ['no axis still checks', '強股本週漲10%', '強股收110元，本週漲8%，證據不足，這週沒有主軸', true],
+    ['correct continuation', '強股本週漲10%，弱股本週跌1%', '強股收110元，本週漲10%；弱股收99元，本週跌1%', false],
+  ]) await t.test(label, t => {
+    const f = projectionFixture(t)
+    for (const [surface, issues] of repairSurfaces(f, f.script.replace(from, to))) {
+      if (bad) assert.match(issues.join('\n'), /R059/u, surface)
+      else assert.doesNotMatch(issues.join('\n'), /R059/u, surface)
+    }
+  })
+})
+
+test('F2 收盤點位、週累計點數、日變動、明示比較期間在三入口核對', async t => {
+  for (const [label, value, bad] of [
+    ['weekly Arabic', '加權本週上漲10點，櫃買本週上漲1點', false],
+    ['weekly Chinese', '加權本週上漲十點，櫃買本週上漲一點', false],
+    ['weekly return', '加權本週漲0.04%，櫃買本週漲0.4%', false],
+    ['daily', '加權今天上漲10點，櫃買今天漲一點', false],
+    ['explicit period', '加權從10月12日收盤到10月14日收盤上漲0點，櫃買从10月12日到10月14日上漲零點', false],
+    ['baseline period', '加權從10月8日收盤到10月14日收盤上漲十點，櫃買本週上漲一點', false],
+    ['stale points', '加權本週上漲25000點，櫃買收250點', true],
+    ['unsupported period', '加權上個月上漲10點，櫃買收250點', true],
+    ['ambiguous metric', '加權25000點，櫃買收250點', true],
+    ['wrong explicit', '加權從10月12日到10月14日上漲10點，櫃買收250點', true],
+  ]) await t.test(label, t => {
+    const f = projectionFixture(t)
+    for (const [surface, issues] of repairSurfaces(f, f.script.replace('加權收25000點，櫃買收250點', value))) {
+      if (bad) assert.match(issues.join('\n'), /R059/u, surface)
+      else assert.doesNotMatch(issues.join('\n'), /R059/u, `${surface}: ${issues.join('\n')}`)
+    }
+  })
+})
+
+test('F4 符號、括號負數與中文動詞矛盾在三入口退件', async t => {
+  for (const [label, from, to, bad] of [
+    ['minus', '強股本週漲10%', '強股本週漲-10%', true],
+    ['unicode minus', '強股本週漲10%', '強股本週漲−10%', true],
+    ['fullwidth minus', '強股本週漲10%', '強股本週漲－10%', true],
+    ['parenthesis', '強股本週漲10%', '強股本週漲(10%)', true],
+    ['parenthesis magnitude', '強股本週漲10%', '強股本週漲(10)%', true],
+    ['Chinese minus', '強股本週漲10%', '強股本週漲負一成', true],
+    ['weak plus', '弱股本週跌1%', '弱股本週跌+1%', true],
+    ['index minus', '加權收25000點', '加權收25000點，本週漲-0.04%', true],
+    ['signed consistent', '強股本週漲10%，弱股本週跌1%', '強股本週漲+10%，弱股本週跌-1%', false],
+    ['parenthesis consistent', '弱股本週跌1%', '弱股本週跌（1%）', false],
+  ]) await t.test(label, t => {
+    const f = projectionFixture(t)
+    for (const [surface, issues] of repairSurfaces(f, f.script.replace(from, to))) {
+      if (bad) assert.match(issues.join('\n'), /R059/u, surface)
+      else assert.doesNotMatch(issues.join('\n'), /R059/u, surface)
+    }
+  })
+})
+
+import { seedProjectionIntake, sha } from './testlib/wednesday-projection-fixture.mjs'
+import { deliveryInputs, inspectDeliveryEvidence } from './run-podcast-delivery-job.mjs'
+import { voiceDefenseCandidates } from './lib/voice-defense-candidates.mjs'
+import { checkEditorialIntake } from './check-editorial-intake.mjs'
+
+function completeProjectionRecordingFixture(t) {
+  const f = projectionFixture(t)
+  const write = (rel, value) => {
+    const file = path.join(f.root, rel)
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.writeFileSync(file, typeof value === 'string' ? value : `${JSON.stringify(value)}\n`)
+    return sha(fs.readFileSync(file))
+  }
+  const ep = f.contract.episodeArg
+  const script = f.script.replace('每週對帳單先對帳。', '每週對帳單先對帳。\n<!-- script-focus:topic=focus role=main-thesis -->\n內容焦點先講下一個驗證點。')
+  const text = '隔離 fixture 原件，不表示真實研究或模型簽字。產業傳導、同層比較、資金替代、反證條件與驗證時間。'.repeat(16)
+  const contents = { 'draft.md': script, 'title-and-description.md': 'EP63 隔離測試標題',
+    'research.md': text, 'research-claude.md': text, 'research-codex.md': text,
+    'editorial-debate.md': text, 'editorial-thesis.md': text, 'rundown.md': text,
+    'audience-brief.json': JSON.stringify({ episode: ep }),
+    'script-focus-contract.json': JSON.stringify({ schema_version: 'script-focus/v1', episode: ep,
+      draft_sha256: sha(script), counted_sets: [], counted_set_exemptions: [],
+      topics: [{ id: 'focus', labels: ['內容焦點'], roles: [{ id: 'main-thesis', required: true, new_information_any_of: ['下一個驗證點'] }] }] }),
+  }
+  const copies = { 'draft.md': 'broadcast-script.md', 'research.md': 'research-pack.md', 'title-and-description.md': 'title-and-description.md' }
+  const proposal = {}, snapshot = {}
+  for (const [name, value] of Object.entries(contents)) {
+    const after = write(`${ep}/${name}`, value)
+    const source = `${ep}/cowork/${name in copies ? 'staged' : 'fixture-proposal'}/${copies[name] ?? name}`
+    write(source, value)
+    proposal[name] = { before: after, after, source }
+    if (name in copies) snapshot[`${ep}/cowork/fixture-round/snapshot/${copies[name]}`] = write(`${ep}/cowork/fixture-round/snapshot/${copies[name]}`, value)
+  }
+  for (const phase of ['research', 'writing']) write(`${ep}/cowork/brief.${phase}.json`, { episode: ep, air_date: f.contract.registry.air_date, required_inputs: [] })
+  write(`${ep}/cowork/review.md`, 'Synthetic acceptance fixture; no models run.')
+  const inputs = deliveryInputs(f.root, ep)
+  delete inputs[`${ep}/cowork/review.md`]
+  const subject = sha(JSON.stringify({ inputs, proposal }))
+  const ledger = { schema_version: 'voice-defense-candidates/v1', script_sha256: sha(script), candidates: voiceDefenseCandidates(script) }
+  const candidatePath = `${ep}/cowork/fixture-round/voice-candidates.json`, candidateSha = write(candidatePath, ledger)
+  const review = { verdict: 'ACCEPT', subject_sha256: subject, issues: [], reason: 'Synthetic mechanical acceptance fixture only; no editorial review or real model calls.',
+    voice_defense_audit: { script_sha256: sha(script), candidates_sha256: candidateSha,
+      dispositions: Object.fromEntries(ledger.candidates.map(row => [row.id, 'KEEP'])) } }
+  const reviews = ['claude', 'codex'].map(name => { const rel = `${ep}/cowork/fixture-round/${name}.json`; write(rel, review); return rel })
+  const contextPath = `${ep}/cowork/fixture-round/review-context.json`
+  const accepted = { subject, proposal, snapshot, reviews, review_mode: 'post-writing-mutual-review',
+    review_roles: { author: 'claude-code', claude: 'same-model-second-read', codex: 'cross-model-independent-review' },
+    voice_candidates: { path: candidatePath, sha256: candidateSha },
+    reviewer_context: { path: contextPath, sha256: write(contextPath, { fixture: true }) },
+    model_steps: ['claude-review', 'codex-review', 'claude-final-review'].map(label => ({ label, code: 0, started_at: '2026-10-14T06:00:00Z', finished_at: '2026-10-14T06:00:00Z' })) }
+  write(`data/delivery-jobs/${ep}/latest.json`, { schema_version: 'podcast-delivery/v1', episode: ep, accepted,
+    accepted_sha256: sha(JSON.stringify(accepted)), input_sha256: sha(JSON.stringify(inputs)) })
+  // R059 pack／board／intake 用真 checker；這兩個相鄰領域明確隔離成 stub。
+  for (const name of ['prepare-industry-map-week.mjs', 'lint-deliverable.mjs']) write(`tools/${name}`, 'console.log("PASS unrelated fixture stub")\n')
+  fs.copyFileSync(path.join(import.meta.dirname, 'check-editorial-intake.mjs'), path.join(f.root, 'tools/check-editorial-intake.mjs'))
+  const intake = seedProjectionIntake(f)
+  const evidence = inspectDeliveryEvidence(f.root, ep)
+  assert.equal(evidence?.ok, true, evidence?.issues?.join('；'))
+  for (const phase of ['preclose', 'postclose']) {
+    const result = checkEditorialIntake({ podcastDir: f.root, episodeArg: ep, phase })
+    assert.deepEqual(result.errors, [], result.errors.join('\n'))
+  }
+  return { ...f, script, ...intake }
+}
+
+test('R059 完整 recording fixture READY：合法 preclose＋delta；缺壞 delta 與 raw 故障必擋且舊 bytes 不變', t => {
+  const f = completeProjectionRecordingFixture(t)
+  const run = () => checkRecordingReady({ podcastDir: f.root, episodeArg: f.contract.episodeArg })
+  const good = run()
+  assert.equal(good.status, 'READY', good.issues.join('\n'))
+  assert.deepEqual(good.issues, [])
+  const paths = ['ep63/draft.md', 'ep63/cowork/brief.research.json', 'ep63/cowork/brief.writing.json', 'data/delivery-jobs/ep63/latest.json', 'ep63/market-pack.json', 'ep63/sector-board.json']
+  const originals = paths.map(rel => fs.readFileSync(path.join(f.root, rel)))
+  const delta = fs.readFileSync(f.postclosePath)
+  fs.unlinkSync(f.postclosePath)
+  const missing = run()
+  assert.equal(missing.status, 'BLOCKED')
+  assert.match(missing.issues.join('\n'), /check-editorial-intake.*(?:postclose|postclose-delta)/u)
+  fs.writeFileSync(f.postclosePath, '{')
+  const broken = run()
+  assert.equal(broken.status, 'BLOCKED')
+  assert.match(broken.issues.join('\n'), /check-editorial-intake/u)
+  fs.writeFileSync(f.postclosePath, delta)
+  const raw = path.join(f.root, 'data/raw', `${f.pack.source_evidence[0].raw_sha256}.json`)
+  const rawBytes = fs.readFileSync(raw)
+  fs.unlinkSync(raw)
+  assert.match(run().issues.join('\n'), /R059/u)
+  fs.writeFileSync(raw, rawBytes)
+  for (const [index, rel] of paths.entries()) assert.deepEqual(fs.readFileSync(path.join(f.root, rel)), originals[index], rel)
+  assert.equal(run().status, 'READY')
+})
+
+test('F3 壞 binding 在 writing／fixed／recording 三入口 BLOCK；completed 不能掩蓋', t => {
+  const f = projectionFixture(t)
+  writeProjectionJson(path.join(f.root, 'ep63/recording-binding.json'), {})
+  writeProjectionJson(path.join(f.root, 'ep63/cowork/recording-completed.json'), {
+    schema_version: 'host-recording-completed/v1', episode: 'ep63', air_date: f.contract.registry.air_date,
+    source: 'direct-user-message', owner_words: '已錄完', observed_at: '2026-10-08T12:00:00Z',
+  })
+  const file = path.join(f.root, 'ep63/recording-binding.json'), before = fs.readFileSync(file)
+  for (const [surface, issues] of repairSurfaces(f, f.script)) assert.match(issues.join('\n'), /R059.*binding/u, surface)
+  assert.deepEqual(fs.readFileSync(file), before)
+})
+
+test('F1–F4 延伸反例：新對象、歷史收盤、低幅度反向與百分之負號不得漏驗', async t => {
+  for (const [label, from, to] of [
+    ['unknown new subject', '強股本週漲10%', '強股收110元，其他股票本週漲10%'],
+    ['historical close', '加權收25000點', '加權昨天收25000點'],
+    ['wrong year', '加權收25000點', '加權從2025年10月12日到2025年10月14日上漲0點'],
+    ['small opposite direction', '加權收25000點', '加權收25000點，本週跌0.04%'],
+    ['Chinese signed percent', '強股本週漲10%', '強股收110元，本週漲百分之負十'],
+  ]) await t.test(label, t => {
+    const f = projectionFixture(t)
+    for (const [surface, issues] of repairSurfaces(f, f.script.replace(from, to))) assert.match(issues.join('\n'), /R059/u, surface)
+  })
+})
+
+test('F2 當日收盤點位與個股價格可以具名明示今天，三入口不誤擋', t => {
+  const f = projectionFixture(t)
+  const draft = f.script.replace('加權收25000點', '加權今天收25000點').replace('強股本週漲10%', '強股今天收110元，本週漲10%')
+  for (const [surface, issues] of repairSurfaces(f, draft)) assert.doesNotMatch(issues.join('\n'), /R059/u, surface)
+})
+
+test('F2 變動的 session 原件區分日十點、週三十點及明示比較二十點', async t => {
+  for (const [label, indexCopy, bad] of [
+    ['daily', '加權今天漲10點，櫃買今天漲1點', false],
+    ['weekly', '加權本週漲三十點，櫃買本週漲三點', false],
+    ['period', '加權從十月十二日收盤到十月十四日收盤上漲二十點，櫃買收250點', false],
+    ['daily return', '加權今天漲0.04%，櫃買今天漲0.4%', false],
+    ['weekly return', '加權本週漲0.12%，櫃買本週漲1.21%', false],
+    ['daily masquerading as weekly', '加權本週漲10點，櫃買收250點', true],
+  ]) await t.test(label, t => {
+    const f = projectionFixture(t, { trend: true })
+    for (const [surface, issues] of repairSurfaces(f, f.script.replace('加權收25000點，櫃買收250點', indexCopy))) {
+      if (bad) assert.match(issues.join('\n'), /R059/u, surface)
+      else assert.doesNotMatch(issues.join('\n'), /R059/u, surface)
+    }
+  })
+})
+
+test('F2 小數精度不能把日報酬當週報酬：三入口拒絕 0.04% 冒充 0.12%', t => {
+  const f = projectionFixture(t, { trend: true })
+  const draft = f.script.replace('加權收25000點', '加權收25000點，本週漲0.04%')
+  for (const [surface, issues] of repairSurfaces(f, draft)) assert.match(issues.join('\n'), /R059/u, surface)
+})
