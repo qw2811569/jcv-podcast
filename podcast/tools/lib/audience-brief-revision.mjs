@@ -11,7 +11,8 @@ import path from 'node:path'
 import { signedDeliveryReview, verifiedFacts } from './delivery-review-signature.mjs'
 import { SUPPORT, COPIES } from './delivery-proposal-files.mjs'
 import { podcastAuthorRole } from './podcast-author-policy.mjs'
-import { lineDiff, factTokens } from './revision-diff.mjs'
+import { renderRevisionDiff, REVISION_DIFF_FILES } from './revision-diff.mjs'
+import { validateBoundMethodManifest } from './bound-method-snapshots.mjs'
 
 export const AUDIENCE_BRIEF_REVISION_SCHEMA = 'audience-brief-revision/v1'
 const POINTER_SCHEMA = 'audience-brief-revision-pointer/v1'
@@ -91,7 +92,7 @@ function referencedInputs(accepted, ep, inputs) {
   if (inputs?.[manifest]) items.push({ source: manifest, declared: inputs[manifest] })
   // A diff review compares against the rejected baseline round; keep its script and title snapshots.
   const scope = accepted.review_scope
-  if (scope?.diff && Number.isInteger(scope.baseline_round)) {
+  if ((scope?.diff !== undefined || scope?.mode === 'diff' || scope?.claude_mode === 'diff') && Number.isInteger(scope?.baseline_round)) {
     for (const name of ['broadcast-script.md', 'title-and-description.md']) items.push({ source: `data/delivery-jobs/${ep}/round-${scope.baseline_round}/snapshot/${name}`, declared: null })
   }
   if (accepted.reviewer_context?.path) items.push({ source: accepted.reviewer_context.path, declared: accepted.reviewer_context.sha256 })
@@ -125,21 +126,34 @@ function acceptedShapeIssue(accepted, ep, attempt, inputs, root) {
   return null
 }
 // delivery: when research-claude.md had no prior canonical, it is the exact Claude memo.
-function scopeIssue(accepted, codexReview, ep, fileBytes) {
+// Replays planReviewScope: a diff (Codex diff or Claude-only diff) must be rebuilt from a genuinely
+// rejected baseline round record and the adopted snapshots, byte for byte.
+function scopeIssue(accepted, codexReview, ep, fileBytes, baselineRecord) {
   const scope = accepted.review_scope
   if (!scope || !['full', 'diff'].includes(scope.mode)) return '審查範圍不合法'
-  if (scope.mode === 'diff' && (typeof scope.diff !== 'string' || !HEX64.test(scope.diff_sha256 ?? '') || !Array.isArray(scope.facts))) return '審查範圍不合法：diff 審查缺差異依據'
-  if (scope.diff) {
-    // Same rule as planReviewScope: fact tokens of the baseline→adopted diff of script and title.
-    if (!Number.isInteger(scope.baseline_round)) return '審查範圍不合法：diff 缺基準輪次'
-    const adopted = name => Object.keys(accepted.snapshot ?? {}).find(file => file.endsWith(`/snapshot/${name}`))
-    const text = relative => { const raw = relative ? fileBytes(relative) : null; if (!raw) throw Error(`缺 ${relative}`); return raw.toString('utf8') }
-    let facts
+  const diffNeeded = scope.mode === 'diff' || scope.claude_mode === 'diff'
+  if (diffNeeded && (typeof scope.diff !== 'string' || !HEX64.test(scope.diff_sha256 ?? '') || !Array.isArray(scope.facts)
+    || !Number.isInteger(scope.baseline_round))) return '審查範圍不合法：diff 審查缺差異依據'
+  if (scope.diff !== undefined || diffNeeded) {
     try {
-      facts = [...new Set(['broadcast-script.md', 'title-and-description.md'].flatMap(name =>
-        factTokens(lineDiff(text(`data/delivery-jobs/${ep}/round-${scope.baseline_round}/snapshot/${name}`), text(adopted(name))))))]
-    } catch (error) { return `diff 審查的改動事實無法重建：${error.message}` }
-    if (JSON.stringify(facts) !== JSON.stringify(scope.facts)) return 'diff 審查的改動事實清單與封存前後快照不符'
+      const entry = baselineRecord(scope.baseline_round)
+      const { record_sha256: recordSha, ...rest } = entry ?? {}
+      const dir = `data/delivery-jobs/${ep}/round-${scope.baseline_round}`
+      if (!entry || recordSha !== digest(rest) || entry.round !== scope.baseline_round || entry.dir !== dir
+        || !Array.isArray(entry.issues) || !entry.issues.length) return 'diff 審查的基準不是真的被退回那一輪'
+      const text = relative => { const raw = relative ? fileBytes(relative) : null; if (!raw) throw Error(`缺 ${relative}`); return raw }
+      const oldTexts = {}, newTexts = {}
+      for (const name of REVISION_DIFF_FILES) {
+        const baselineFile = `${dir}/snapshot/${name}`
+        const raw = text(baselineFile)
+        if (entry.snapshot?.[baselineFile] !== sha(raw)) return 'diff 審查的基準快照與基準輪次紀錄不符'
+        oldTexts[name] = raw.toString('utf8')
+        newTexts[name] = text(Object.keys(accepted.snapshot ?? {}).find(file => file.endsWith(`/snapshot/${name}`))).toString('utf8')
+      }
+      const rendered = renderRevisionDiff({ ep, baseline: entry, oldTexts, newTexts })
+      if (sha(Buffer.from(rendered.text)) !== scope.diff_sha256 || sha(text(scope.diff)) !== scope.diff_sha256) return 'diff 審查的 diff 原文與封存原件重建結果不同'
+      if (JSON.stringify(rendered.facts) !== JSON.stringify(scope.facts)) return 'diff 審查的改動事實清單與封存前後快照不符'
+    } catch (error) { return `diff 審查無法重建：${error.message}` }
   }
   return scope.mode === 'diff' && verifiedFacts(codexReview, scope.facts).length ? 'diff 審查的改動事實沒有逐一驗證' : null
 }
@@ -158,7 +172,15 @@ function contextIssue(bytes, ep, inputs, fileBytes) {
     if (inputs?.[manifestPath]) {
       const raw = fileBytes(manifestPath)
       if (!raw || sha(raw) !== inputs[manifestPath]) throw Error('方法快照紀錄與被審 inputs 不符')
-      methods = new Map((JSON.parse(raw).inputs ?? []).map(input => [input.role, input]))
+      const research = fileBytes(`${ep}/cowork/brief.research.json`)
+      const manifest = JSON.parse(raw)
+      // Same contract readBoundMethodSnapshots enforces, plus each content-addressed snapshot's bytes.
+      validateBoundMethodManifest({ manifest, brief: JSON.parse(research), briefSha256: inputs[`${ep}/cowork/brief.research.json`], episode: ep })
+      for (const input of manifest.inputs) {
+        const bytes = fileBytes(input.snapshot_path)
+        if (!bytes || bytes.length !== input.bytes || sha(bytes) !== input.sha256) throw Error(`方法快照原件不符：${input.role}`)
+      }
+      methods = new Map(manifest.inputs.map(input => [input.role, input]))
     }
     const sourceIndex = new Map()
     const briefs = ['research', 'writing'].map(phase => {
@@ -212,7 +234,12 @@ function checkAcceptance(root, ep, record, dir) {
   const expectedInputs = referencedInputs(accepted, ep, acceptance.inputs)
   const archived = acceptance.inputs_snapshots ?? []
   // Offline replays read archived copies only, never current staged files.
-  const archivedFile = relative => { const item = archived.find(entry => entry.source_path === relative); return item ? regularBytes(root, item.path, dir) : null }
+  const archivedFile = relative => {
+    const item = archived.find(entry => entry.source_path === relative)
+    if (item) return regularBytes(root, item.path, dir)
+    // Method snapshots are content-addressed (<sha256>.bin, verified by hash by the caller).
+    return /^ep\d+\/cowork\/method-snapshots\/[a-f0-9]{64}\.bin$/u.test(relative ?? '') ? regularBytes(root, relative) : null
+  }
   if (archived.length !== expectedInputs.length) throw Error('當輪原件封存數量不符')
   expectedInputs.forEach(({ source, declared }, index) => {
     const item = archived[index]
@@ -244,7 +271,15 @@ function checkAcceptance(root, ep, record, dir) {
     if (sha(fs.readFileSync(file)) !== review.sha256) throw Error(`審查原文快照不符：${review.role}`)
     if (!signedDeliveryReview(file, acceptance.subject, ep, scriptFile, candidateReceipt)) throw Error(`審查原文未通過 delivery 簽名契約：${review.role}`)
   })
-  const scopeProblem = scopeIssue(accepted, JSON.parse(regularBytes(root, reviews[0].path, dir)), ep, archivedFile)
+  const baselineArchive = acceptance.baseline_round_record
+  const baselineRecord = round => {
+    if (!baselineArchive) return null
+    const raw = regularBytes(root, baselineArchive.path, dir)
+    if (sha(raw) !== baselineArchive.sha256) throw Error('基準輪次紀錄快照不符')
+    const entry = JSON.parse(raw)
+    return entry?.round === round ? entry : null
+  }
+  const scopeProblem = scopeIssue(accepted, JSON.parse(regularBytes(root, reviews[0].path, dir)), ep, archivedFile, baselineRecord)
   if (scopeProblem) throw Error(scopeProblem)
   const finished = reviewFinishedAt(accepted)
   if (Number.isNaN(finished) || finished !== Date.parse(acceptance.review_finished_at)) throw Error('三階段審查執行紀錄不符')
@@ -253,7 +288,7 @@ function checkAcceptance(root, ep, record, dir) {
 
 // delivery 呼叫點：雙方接受已複驗、仍持 writer guard、採用該次 accepted 的當輪。
 export function recordAudienceBriefRevision({ root, ep, airDate, accepted, acceptedSha256, inputs, attempt, clock = () => new Date(),
-  prepared = null, onPrepared = () => {} }) {
+  prepared = null, onPrepared = () => {}, rounds = [] }) {
   const promotionPath = `${ep}/cowork/audience-brief-promotion.json`
   const audiencePath = `${ep}/audience-brief.json`
   const item = accepted?.proposal?.['audience-brief.json']
@@ -269,7 +304,7 @@ export function recordAudienceBriefRevision({ root, ep, airDate, accepted, accep
     ?? (accepted.claude_memo ? memoAdoptionIssue(accepted, regularBytes(root, accepted.claude_memo)) : null)
     ?? (accepted.reviews?.[0] ? scopeIssue(accepted, JSON.parse(regularBytes(root, accepted.reviews[0])), ep, relative => {
       try { return regularBytes(root, relative) } catch { return null }
-    }) : null)
+    }, round => (Array.isArray(rounds) ? rounds : []).find(entry => entry?.round === round) ?? null) : null)
   if (shapeIssue) throw Error(`AUDIENCE_REVISION_REVIEW_INVALID ${shapeIssue}`)
   if (digest(accepted) !== acceptedSha256 || digest({ inputs, proposal: accepted.proposal }) !== accepted.subject) throw Error('AUDIENCE_REVISION_SUBJECT_MISMATCH')
   const finished = reviewFinishedAt(accepted)
@@ -327,6 +362,10 @@ export function recordAudienceBriefRevision({ root, ep, airDate, accepted, accep
         script_snapshot: scriptSource ? snapshot('broadcast-script.md', regularBytes(root, scriptSource), { source_path: scriptSource }) : null,
         voice_candidates_snapshot: voiceSource ? snapshot('voice-candidates.json', regularBytes(root, voiceSource), { source_path: voiceSource }) : null,
         inputs_snapshots: inputsSnapshots,
+        baseline_round_record: Number.isInteger(accepted.review_scope?.baseline_round)
+          && (accepted.review_scope?.diff !== undefined || accepted.review_scope?.mode === 'diff' || accepted.review_scope?.claude_mode === 'diff')
+          ? snapshot('baseline-round.json', Buffer.from(JSON.stringify((rounds ?? []).find(entry => entry?.round === accepted.review_scope.baseline_round) ?? null)))
+          : null,
         review_finished_at: new Date(finished).toISOString(),
       },
       recorded_at: recordedAt.toISOString(),
@@ -379,7 +418,7 @@ function verifyRecordChain(root, ep, recordPath, recordSha, { airDate, current =
       if (record.author_authority?.role !== expectedRoles(root, ep)?.author) throw Error('收據記錄的主筆身分與本集不符')
       files.push(ref.path, snap.path, record.acceptance.accepted_snapshot.path, ...record.acceptance.reviews.map(review => review.path),
         ...(record.acceptance.inputs_snapshots ?? []).map(item => item.path),
-        ...[record.acceptance.script_snapshot?.path, record.acceptance.voice_candidates_snapshot?.path].filter(Boolean))
+        ...[record.acceptance.script_snapshot?.path, record.acceptance.voice_candidates_snapshot?.path, record.acceptance.baseline_round_record?.path].filter(Boolean))
       first ??= record
       ref = record.previous_revision
     }

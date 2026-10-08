@@ -16,7 +16,7 @@ import { podcastAuthorRole, AUTHOR_TRANSACTION_RELATIVE } from './lib/podcast-au
 import { withProductionLock } from './lib/production-lock.mjs'
 import { runAndNotify, episodeHintFromRegistry, notifyLaneResult } from './lib/production-notify.mjs'
 import { inspectWednesdayFixedUnits } from './lib/wednesday-sector-board.mjs'
-import { lineDiff, renderHunks, factTokens, headings } from './lib/revision-diff.mjs'
+import { lineDiff, renderHunks, factTokens, headings, renderRevisionDiff, REVISION_DIFF_FILES } from './lib/revision-diff.mjs'
 import { parseModelUsage, readModelLogSlice } from './lib/model-usage.mjs'
 import { hasBoundSourceFreeze, readActiveBoundMethodSnapshots } from './lib/bound-method-snapshots.mjs'
 import { voiceDefenseCandidates } from './lib/voice-defense-candidates.mjs'
@@ -265,19 +265,9 @@ export function planReviewScope(root, ep, rounds, inputs, roundDir) {
   const read = relative => fs.readFileSync(safeFile(root, relative), 'utf8')
   const oldScript = read(`${baseline.dir}/snapshot/broadcast-script.md`), newScript = read(`${ep}/cowork/staged/broadcast-script.md`)
   if (JSON.stringify(headings(oldScript)) !== JSON.stringify(headings(newScript))) return { mode: 'full', ...base, reason: baseline.screen_reject ? screenReason : '段落標題（結構）有變更' }
-  const sections = [], facts = new Set()
-  for (const [label, name] of [['口播稿', 'broadcast-script.md'], ['標題與描述', 'title-and-description.md']]) {
-    const ops = lineDiff(read(`${baseline.dir}/snapshot/${name}`), read(`${ep}/cowork/staged/${name}`))
-    const hunks = renderHunks(ops)
-    for (const token of factTokens(ops)) facts.add(token)
-    sections.push(`## ${label}（staged/${name}）\n\n${hunks ? '```diff\n' + hunks.replaceAll('```', '`\u200b``') + '\n```' : '無改動'}`)
-  }
-  const factList = [...facts]
-  const text = [`# ${ep} 修訂差異（基準＝第 ${baseline.round} 輪被退回版本）`,
-    `基準快照：${baseline.dir}/snapshot/；前輪完整審查原文：${baseline.dir}/reviews/。當版全文：${ep}/cowork/staged/ 三份。`,
-    '## 前輪未結 issues（原文）', ...baseline.issues.map((issue, k) => `${k + 1}. ${issue}`),
-    '## 事實敏感字串（改動行內的數字／代號／百分比；每一個都要交代出處）', factList.length ? factList.map(t => `- ${t}`).join('\n') : '- （改動行沒有數字；仍須逐行判斷改動是否改變事實、因果或結論）',
-    ...sections].join('\n\n') + '\n'
+  const { text, facts: factList } = renderRevisionDiff({ ep, baseline,
+    oldTexts: Object.fromEntries(REVISION_DIFF_FILES.map(name => [name, read(`${baseline.dir}/snapshot/${name}`)])),
+    newTexts: Object.fromEntries(REVISION_DIFF_FILES.map(name => [name, read(`${ep}/cowork/staged/${name}`)])) })
   const diffRelative = `${roundDir}/revision-diff.md`
   atomic(safeFile(root, diffRelative), text)
   const diff = { diff: diffRelative, diff_sha256: fingerprint(root, diffRelative), facts: factList }
@@ -875,7 +865,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     recordAudienceBriefRevision({ root, ep, airDate: state.air_date, accepted: state.accepted,
       acceptedSha256: state.accepted_sha256, inputs, attempt: state.attempts, clock,
       prepared: state.audience_revision_prepared ?? null,
-      onPrepared: ref => { state.audience_revision_prepared = ref; persist() } })
+      onPrepared: ref => { state.audience_revision_prepared = ref; persist() }, rounds: state.rounds })
     state.status = 'CHECKING_RECORDING'; persist()
     if (!await exec('recording-ready', process.execPath, [path.join(root, 'tools/check-recording-ready.mjs'), ep, '--podcast-dir', root])) {
       state.status = 'RECORDING_REPAIR_REQUIRED'; persist()

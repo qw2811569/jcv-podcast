@@ -44,16 +44,13 @@ function verifySnapshot(root, receipt) {
   }
 }
 
-export function readBoundMethodSnapshots({ podcastDir, episode, briefSha256 }) {
-  const root = path.resolve(podcastDir)
-  const briefBytes = fs.readFileSync(regularWithin(root, `${episode}/cowork/brief.research.json`))
-  if (!SHA.test(briefSha256) || hash(briefBytes) !== briefSha256) throw Error('METHOD_SNAPSHOT_BRIEF_DRIFT')
-  const brief = JSON.parse(briefBytes)
+// Pure contract check shared with the offline audience-brief revision verifier;
+// callers still verify each snapshot file's bytes.
+export function validateBoundMethodManifest({ manifest, brief, briefSha256, episode }) {
   if (brief.episode !== episode || brief.phase !== 'research' || !Array.isArray(brief.required_inputs)) {
     throw Error('METHOD_SNAPSHOT_BRIEF_INVALID')
   }
   const ROLES = new Set(boundMethodRolesFor(episode))
-  const manifest = JSON.parse(fs.readFileSync(regularWithin(root, `${episode}/cowork/method-snapshots/manifest.json`)))
   if (manifest.schema_version !== METHOD_SNAPSHOT_SCHEMA || manifest.episode !== episode
     || manifest.brief_sha256 !== briefSha256 || !Array.isArray(manifest.inputs)) {
     throw Error('METHOD_SNAPSHOT_MANIFEST_DRIFT')
@@ -72,8 +69,17 @@ export function readBoundMethodSnapshots({ podcastDir, episode, briefSha256 }) {
       || input.snapshot_path !== `${episode}/cowork/method-snapshots/${input.sha256}.bin`) {
       throw Error(`METHOD_SNAPSHOT_MANIFEST_DRIFT role=${String(input.role)}`)
     }
-    verifySnapshot(root, input)
   }
+  return manifest
+}
+
+export function readBoundMethodSnapshots({ podcastDir, episode, briefSha256 }) {
+  const root = path.resolve(podcastDir)
+  const briefBytes = fs.readFileSync(regularWithin(root, `${episode}/cowork/brief.research.json`))
+  if (!SHA.test(briefSha256) || hash(briefBytes) !== briefSha256) throw Error('METHOD_SNAPSHOT_BRIEF_DRIFT')
+  const manifest = JSON.parse(fs.readFileSync(regularWithin(root, `${episode}/cowork/method-snapshots/manifest.json`)))
+  validateBoundMethodManifest({ manifest, brief: JSON.parse(briefBytes), briefSha256, episode })
+  for (const input of manifest.inputs) verifySnapshot(root, input)
   return manifest
 }
 

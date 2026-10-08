@@ -43,3 +43,23 @@ export function factTokens(ops) {
 }
 
 export const headings = text => text.split('\n').filter(line => /^#{1,6}\s/u.test(line))
+
+// planReviewScope's revision diff (text + fact tokens), shared so the offline
+// audience-brief revision verifier can rebuild it byte for byte.
+export const REVISION_DIFF_FILES = ['broadcast-script.md', 'title-and-description.md']
+export function renderRevisionDiff({ ep, baseline, oldTexts, newTexts }) {
+  const sections = [], facts = new Set()
+  for (const [label, name] of [['口播稿', 'broadcast-script.md'], ['標題與描述', 'title-and-description.md']]) {
+    const ops = lineDiff(oldTexts[name], newTexts[name])
+    const hunks = renderHunks(ops)
+    for (const token of factTokens(ops)) facts.add(token)
+    sections.push(`## ${label}（staged/${name}）\n\n${hunks ? '```diff\n' + hunks.replaceAll('```', '`\u200b``') + '\n```' : '無改動'}`)
+  }
+  const factList = [...facts]
+  const text = [`# ${ep} 修訂差異（基準＝第 ${baseline.round} 輪被退回版本）`,
+    `基準快照：${baseline.dir}/snapshot/；前輪完整審查原文：${baseline.dir}/reviews/。當版全文：${ep}/cowork/staged/ 三份。`,
+    '## 前輪未結 issues（原文）', ...baseline.issues.map((issue, k) => `${k + 1}. ${issue}`),
+    '## 事實敏感字串（改動行內的數字／代號／百分比；每一個都要交代出處）', factList.length ? factList.map(t => `- ${t}`).join('\n') : '- （改動行沒有數字；仍須逐行判斷改動是否改變事實、因果或結論）',
+    ...sections].join('\n\n') + '\n'
+  return { text, facts: factList }
+}
