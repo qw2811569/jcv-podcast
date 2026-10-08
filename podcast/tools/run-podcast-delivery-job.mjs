@@ -21,6 +21,7 @@ import { parseModelUsage, readModelLogSlice } from './lib/model-usage.mjs'
 import { hasBoundSourceFreeze, readActiveBoundMethodSnapshots } from './lib/bound-method-snapshots.mjs'
 import { voiceDefenseCandidates } from './lib/voice-defense-candidates.mjs'
 import { recordAudienceBriefRevision } from './lib/audience-brief-revision.mjs'
+import { SUPPORT, COPIES } from './lib/delivery-proposal-files.mjs'
 import { signedDeliveryReview as signed } from './lib/delivery-review-signature.mjs'
 import { resolveWednesdayMarketProjection } from './lib/wednesday-market-projection.mjs'
 
@@ -42,8 +43,6 @@ function deliveryStateValid(state, ep) {
 }
 const INVALID_STATE_ACTION = 'Code 檢查 data/delivery-jobs 的 latest.json：集數、schema、SHA 或結構不合法；原件保留不覆寫，不叫模型。'
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'))
-const SUPPORT = ['research-claude.md', 'research-codex.md', 'editorial-debate.md', 'editorial-thesis.md', 'audience-brief.json', 'rundown.md', 'script-focus-contract.json']
-const COPIES = { 'research.md': 'research-pack.md', 'draft.md': 'broadcast-script.md', 'title-and-description.md': 'title-and-description.md' }
 const REVIEW_ISSUES_CONTRACT = '機械回執的 issues 必須是字串陣列。ACCEPT 用 []；REJECT 至少一個非空字串，每個字串寫出位置、問題、證據和 required action。不得把 object 放進 issues；issue_details 只可輔助 REJECT，程式不讀；ACCEPT 不得帶 issue_details 或任何未解問題。'
 const REVIEW_BUDGET_ACTION = '本集兩輪付費互審額度已用完，交 Code 檢查；Cowork 不需反覆重交或等待自動第三輪，不自行重置額度。'
 // A reviewer process/output failure is not an editorial rejection of the
@@ -294,7 +293,7 @@ function verifiedFacts(decision, facts) {
 }
 // Read-only consumer used by recording-ready. This proves current-version Code
 // acceptance AFTER the local Claude Code authoring lane; it never claims these reviews preceded writing.
-export function inspectDeliveryEvidence(root, ep) {
+export function inspectDeliveryEvidence(root, ep, { marketProjection = resolveWednesdayMarketProjection } = {}) {
   const file = safeFile(root, `data/delivery-jobs/${ep}/latest.json`)
   if (!fs.existsSync(file) || Number(ep.slice(2)) < 55) return null
   try {
@@ -336,6 +335,9 @@ export function inspectDeliveryEvidence(root, ep) {
       Object.entries(accepted.snapshot).some(([file, hash]) => fingerprint(root, file) !== hash))) throw Error('當輪互審快照被改動')
     if (accepted.proposal['research-claude.md'].before === null && fingerprint(root,accepted.claude_memo) !== accepted.proposal['research-claude.md'].after) throw Error('Claude原文被代寫')
     // true = research-claude.md 是寫稿後 Claude 審查原文的 exact 採用，不是寫稿前研究 memo。
+    // R059: delivered evidence for a Wednesday EP62+ version also needs a READY market projection.
+    const projection = marketProjection({ contract: loadEpisodeContract({ podcastDir: root, episodeArg: ep }), podcastDir: root })
+    if (!['READY', 'NOT_APPLICABLE'].includes(projection.status)) throw Error(`第一段市場投影 ${projection.status}：${projection.issues.join('；')}`)
     return { ok: true, mode: accepted.review_mode, subject_sha256: accepted.subject, review_memo_adopted: accepted.proposal['research-claude.md'].before === null }
   } catch (error) { return { ok: false, issues: [`Code錄前互審證據：${error.message}`] } }
 }
@@ -376,6 +378,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     // 唯讀覆蓋：本人錄完後 latest.json 的 REVIEWING 只是歷史，不能讓監控以為錄前互審還在跑。
     // 不改寫 latest.json；歷史狀態原樣放 history_status。
     const history = fs.existsSync(stateFile) ? json(stateFile) : null
+    const historyInvalid = Boolean(history) && !deliveryStateValid(history, ep)
     const markers = RECORDING_STOP_MARKERS.map(name => `${ep}/${name}`).filter(relative => {
       try { fs.lstatSync(path.join(root, relative)); return true } catch (error) { if (error.code === 'ENOENT') return false; throw error }
     })
@@ -385,9 +388,18 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
       const verified = ['RECORDED_PROTECTED', 'RECORDING_STATE_BLOCKED'].includes(observed?.state)
       return { ...base, status: verified ? observed.state : 'RECORDED_PROTECTED', read_only: true,
         history_status: history?.status ?? 'NOT_STARTED', stop_markers: markers,
+        ...(historyInvalid ? { error: 'DELIVERY_STATE_INVALID' } : {}),
         marker_check: verified ? 'run-cowork-handoff 當日唯讀驗證' : '只確認停止檔存在；非播出當日不重驗內容',
         next_action: verified ? observed.next_action : '本人錄完的停止訊號存在：錄前互審與採用不再進行；歷史 latest.json 原樣保留。',
         ...(history?.recordable ? { recordable: history.recordable } : {}) }
+    }
+    if (historyInvalid) return { ...base, status: 'REPAIR_REQUIRED', read_only: true, error: 'DELIVERY_STATE_INVALID',
+      history_status: null, next_action: INVALID_STATE_ACTION }
+    if (history?.status === 'DELIVERED') {
+      const projection = marketProjection({ contract, podcastDir: root })
+      if (!['READY', 'NOT_APPLICABLE'].includes(projection.status)) return { ...base, status: 'REPAIR_REQUIRED', read_only: true,
+        history_status: history.status, error: `DELIVERY_MARKET_PROJECTION_BLOCKED ${projection.status}：${projection.issues.join('；')}`,
+        next_action: '已交付版本的第一段市場投影已不成立；不得當成可錄，先查來源再受控修訂。' }
     }
     return { ...base, status: history?.status ?? 'NOT_STARTED', read_only: true, ...(history?.recordable ? { recordable: history.recordable } : {}) }
   }
@@ -898,6 +910,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
       }
       persist()
     }
+    requireMarketProjection()
     state.status = 'NOTION_PENDING'; persist()
     const client = await notionClient()
     try {
@@ -916,6 +929,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
       layout_version: state.notion.layout_version ?? 1,
     }
     persist()
+    requireMarketProjection()
     const receiptRelative = `${ep}/cowork/delivery-receipt.json`
     const previousReceipt = fingerprint(root, receiptRelative)
     if (previousReceipt !== null && ![state.delivery_receipt_sha256, state.pending_receipt_sha256].includes(previousReceipt)) throw Error('DELIVERY_RECEIPT_OWNER_EDIT_PRESERVED')

@@ -9,6 +9,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { signedDeliveryReview } from './delivery-review-signature.mjs'
+import { SUPPORT, COPIES } from './delivery-proposal-files.mjs'
 
 export const AUDIENCE_BRIEF_REVISION_SCHEMA = 'audience-brief-revision/v1'
 const POINTER_SCHEMA = 'audience-brief-revision-pointer/v1'
@@ -82,19 +83,27 @@ function referencedInputs(accepted) {
 }
 
 // Mirrors what runDeliveryJob persists in state.accepted; anything less is not a delivery acceptance.
-function acceptedShapeIssue(accepted, ep) {
+const PROPOSAL_FILES = JSON.stringify([...SUPPORT, ...Object.keys(COPIES)].sort())
+function acceptedShapeIssue(accepted, ep, attempt) {
   if (accepted.review_mode !== 'post-writing-mutual-review') return 'review_mode 不是錄前互審'
+  if (JSON.stringify(Object.keys(accepted.proposal ?? {}).sort()) !== PROPOSAL_FILES) return '採用提案檔案集合不是 delivery 的完整集合'
   if (!REVIEW_ROLE_SETS.some(roles => JSON.stringify(accepted.review_roles) === JSON.stringify(roles))) return '主筆／第二讀／跨模型角色紀錄不符'
   if (!Array.isArray(accepted.reviews) || accepted.reviews.length !== 2) return '缺兩份審查原文'
   const codexRound = roundOf(accepted.reviews[0], ep, 'codex-review', 'json')
   const claudeRound = roundOf(accepted.reviews[1], ep, 'claude-final', 'json')
   const memoRound = roundOf(accepted.claude_memo, ep, 'claude-review', 'md')
   if (!codexRound || codexRound !== claudeRound || codexRound !== memoRound) return '審查原文與 Claude 初讀不是同一輪 delivery 的 codex-review／claude-final／claude-review'
+  if (codexRound !== String(attempt)) return '審查輪次與收據的 delivery attempt 不同'
   if (Number(ep.slice(2)) >= 58) {
     const names = Object.keys(accepted.snapshot ?? {}).map(file => file.split('/').pop()).sort()
     if (!accepted.reviewer_context?.path || JSON.stringify(names) !== JSON.stringify([...SNAPSHOT_NAMES].sort())) return '缺互審讀入契約或稿／研究包／標題三件快照'
   }
   return null
+}
+// delivery: when research-claude.md had no prior canonical, it is the exact Claude memo.
+function memoAdoptionIssue(accepted, memoBytes) {
+  const item = accepted.proposal?.['research-claude.md']
+  return item?.before === null && sha(memoBytes) !== item.after ? 'Claude 初讀原文不是被採用的 research-claude.md' : null
 }
 // The reviewer context must describe this episode (content, not just a hash).
 function contextIssue(bytes, ep) {
@@ -104,10 +113,18 @@ function contextIssue(bytes, ep) {
   } catch { return '互審讀入契約無法解析' }
 }
 
-function correctionIssue(correction, ep, promotionSha) {
+// Same contract the card gate applies to SOURCE_UNIT_CONVERSION_ERROR (run-podcast-card-job.mjs).
+function correctionIssue(correction, ep, promotionSha, promotion) {
   if (Number(ep.slice(2)) >= 62) return '單位更正自 EP62 起停用，受眾簡報修改改走送審修訂'
+  const hex = value => typeof value === 'string' && HEX64.test(value)
   return correction?.schema_version === 'audience-brief-correction/v1' && correction.episode === ep
-    && correction.original_promotion_sha256 === promotionSha ? null : '單位更正不屬於這份升格'
+    && correction.reason_code === 'SOURCE_UNIT_CONVERSION_ERROR'
+    && correction.original_promotion_sha256 === promotionSha
+    && correction.original_canonical_sha256 === promotion?.canonical_sha256
+    && hex(correction.corrected_canonical_sha256) && Number.isInteger(correction.corrected_bytes)
+    && !Number.isNaN(Date.parse(correction.corrected_at)) && Date.parse(correction.corrected_at) > Date.parse(promotion?.promoted_at)
+    && correction.corrected_by === 'codex' && typeof correction.source?.path === 'string' && hex(correction.source?.sha256)
+    ? null : '單位更正收據不完整或不屬於這份升格'
 }
 
 function reviewFinishedAt(accepted) {
@@ -131,7 +148,7 @@ function checkAcceptance(root, ep, record, dir) {
   if (digest(accepted) !== acceptance.accepted_sha256 || accepted.subject !== acceptance.subject
     || !HEX64.test(acceptance.subject ?? '')) throw Error('accepted 原件與 digest／subject 不符')
   if (digest({ inputs: acceptance.inputs, proposal: accepted.proposal }) !== acceptance.subject) throw Error('採用 subject 無法由收據重算')
-  const shape = acceptedShapeIssue(accepted, ep)
+  const shape = acceptedShapeIssue(accepted, ep, record.producer?.attempt)
   if (shape) throw Error(shape)
   const expectedInputs = referencedInputs(accepted)
   const archived = acceptance.inputs_snapshots ?? []
@@ -142,6 +159,7 @@ function checkAcceptance(root, ep, record, dir) {
     const bytes = regularBytes(root, item.path, dir)
     if (sha(bytes) !== item.sha256) throw Error(`當輪原件快照不符：${source}`)
     if (source === accepted.reviewer_context?.path && contextIssue(bytes, ep)) throw Error(contextIssue(bytes, ep))
+    if (source === accepted.claude_memo && memoAdoptionIssue(accepted, bytes)) throw Error(memoAdoptionIssue(accepted, bytes))
   })
   let scriptFile = null, candidateReceipt = null
   if (Number(ep.slice(2)) >= 59) {
@@ -181,12 +199,15 @@ export function recordAudienceBriefRevision({ root, ep, airDate, accepted, accep
   if (promotion.canonical?.sha256 === audienceSha) return null
   if (digest(accepted) !== acceptedSha256 || digest({ inputs, proposal: accepted.proposal }) !== accepted.subject) throw Error('AUDIENCE_REVISION_SUBJECT_MISMATCH')
   const reviewFiles = accepted.reviews ?? []
-  if (acceptedShapeIssue(accepted, ep)) throw Error(`AUDIENCE_REVISION_REVIEW_INVALID ${acceptedShapeIssue(accepted, ep)}`)
+  const shapeIssue = acceptedShapeIssue(accepted, ep, attempt)
+    ?? (accepted.claude_memo ? memoAdoptionIssue(accepted, regularBytes(root, accepted.claude_memo)) : null)
+  if (shapeIssue) throw Error(`AUDIENCE_REVISION_REVIEW_INVALID ${shapeIssue}`)
   const finished = reviewFinishedAt(accepted)
   if (Number.isNaN(finished)) throw Error('AUDIENCE_REVISION_REVIEW_INVALID')
   const correctionPath = `${ep}/cowork/audience-brief-correction.json`
   const correctionBytes = fs.existsSync(path.join(root, correctionPath)) ? regularBytes(root, correctionPath) : null
-  if (correctionBytes && correctionIssue(JSON.parse(correctionBytes), ep, sha(promotionBytes))) throw Error('AUDIENCE_REVISION_CORRECTION_INVALID')
+  const promotionMirror = { canonical_sha256: promotion.canonical?.sha256 ?? null, promoted_at: promotion.promoted_at ?? null }
+  if (correctionBytes && correctionIssue(JSON.parse(correctionBytes), ep, sha(promotionBytes), promotionMirror)) throw Error('AUDIENCE_REVISION_CORRECTION_INVALID')
 
   const dir = `${revisionDir(ep)}/${audienceSha}-${accepted.subject}`
   const recordPath = `${dir}/record.json`
@@ -286,7 +307,7 @@ function verifyRecordChain(root, ep, recordPath, recordSha, { airDate, current =
       if (record.correction) {
         const bytes = regularBytes(root, record.correction.snapshot?.path, dir)
         if (record.correction.path !== `${ep}/cowork/audience-brief-correction.json` || sha(bytes) !== record.correction.sha256
-          || correctionIssue(JSON.parse(bytes), ep, record.promotion.sha256)) throw Error('單位更正收據與來源鏈不符')
+          || correctionIssue(JSON.parse(bytes), ep, record.promotion.sha256, record.promotion)) throw Error('單位更正收據與來源鏈不符')
       }
       files.push(ref.path, snap.path, record.acceptance.accepted_snapshot.path, ...record.acceptance.reviews.map(review => review.path),
         ...(record.acceptance.inputs_snapshots ?? []).map(item => item.path),

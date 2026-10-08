@@ -578,7 +578,10 @@ test('EP59+ 週三週五缺當集受眾簡報時，圖卡不叫模型且通知�
       script_sha256: hashOf(script), candidates: voiceDefenseCandidates(script) }))
     const voiceSha = hashOf(fs.readFileSync(path.join(f.root, voicePath)))
     const inputs = { [`${f.ep}/cowork/staged/broadcast-script.md`]: 'a'.repeat(64) }
-    const proposal = { 'audience-brief.json': { source: `${f.ep}/audience-brief.json`, before: reviewedSha, after: reviewedSha } }
+    const proposal = Object.fromEntries(['research-claude.md', 'research-codex.md', 'editorial-debate.md', 'editorial-thesis.md',
+      'rundown.md', 'script-focus-contract.json', 'research.md', 'draft.md', 'title-and-description.md']
+      .map(name => [name, { source: `${f.ep}/${name}`, before: hashOf(name), after: hashOf(name) }]))
+    proposal['audience-brief.json'] = { source: `${f.ep}/audience-brief.json`, before: reviewedSha, after: reviewedSha }
     const subject = digestOf({ inputs, proposal })
     for (const name of ['codex-review-1.json', 'claude-final-1.json']) fs.writeFileSync(path.join(f.root, job, name), JSON.stringify({
       verdict: 'ACCEPT', subject_sha256: subject, issues: [], reason: 'fixture acceptance for an isolated card gate test only.',

@@ -1217,6 +1217,38 @@ test('market projection is rechecked before adopting an accepted version', async
   assert.equal(fs.existsSync(path.join(f.root, f.ep, 'draft.md')), false, '投影被擋時不採用 canonical 稿')
 })
 
+// Codex final review: the read-only check and the evidence inspector are uses too.
+test('read-only check reports an invalid state instead of its recorded status', async t => {
+  const f = fixture(t)
+  assert.equal((await runDeliveryJob(f.options)).status, 'DELIVERED')
+  const stateFile = path.join(f.root, f.job, 'latest.json')
+  f.write(`${f.job}/latest.json`, { schema_version: 'wrong', episode: 'ep99', status: 'DELIVERED', input_sha256: 'not-a-sha' })
+  const checked = await runDeliveryJob({ ...f.options, check: true })
+  assert.equal(checked.error, 'DELIVERY_STATE_INVALID')
+  assert.notEqual(checked.status, 'DELIVERED')
+})
+
+test('a delivered version whose market projection is now blocked is not reported or inspected as good', async t => {
+  const f = fixture(t)
+  assert.equal((await runDeliveryJob(f.options)).status, 'DELIVERED')
+  const blocked = () => ({ status: 'BLOCKED', issues: ['R059 fixture checker failed'] })
+  const checked = await runDeliveryJob({ ...f.options, check: true, marketProjection: blocked })
+  assert.notEqual(checked.status, 'DELIVERED')
+  assert.match(String(checked.error), /DELIVERY_MARKET_PROJECTION_BLOCKED/u)
+  assert.equal(inspectDeliveryEvidence(f.root, f.ep).ok, true)
+  assert.equal(inspectDeliveryEvidence(f.root, f.ep, { marketProjection: blocked }).ok, false)
+})
+
+test('market projection is rechecked before Notion sync and no Notion write happens when it fails', async t => {
+  const f = fixture(t)
+  let calls = 0
+  const marketProjection = () => (++calls <= 2 ? { status: 'READY', issues: [] } : { status: 'BLOCKED', issues: ['R059 fixture drift before Notion'] })
+  const result = await runDeliveryJob({ ...f.options, marketProjection })
+  assert.match(String(result.error), /DELIVERY_MARKET_PROJECTION_BLOCKED/u)
+  assert.equal(f.activity.remoteWrites, 0)
+  assert.equal(fs.existsSync(path.join(f.root, f.ep, 'cowork/delivery-receipt.json')), false)
+})
+
 // EP57 2026-09-23 latency repair: deterministic work before the paid Codex call.
 test('Claude memo is copied exactly by the runner, not by Codex; Wednesday event files are program N/A', async t => {
   for (const [ep, slot] of [['ep55', 'wed'], ['ep56', 'fri']]) {
