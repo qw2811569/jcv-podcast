@@ -5,8 +5,10 @@ import os from 'node:os'
 import path from 'node:path'
 import { inspectWednesdayFixedUnits, isSectorBoardCue, wednesdayInputReadiness } from './lib/wednesday-sector-board.mjs'
 import { recordingProjection } from './lib/notion-recording-delivery.mjs'
-import { checkWritingOutput } from './check-cowork-staged.mjs'
+import { checkCoworkStaged, checkWritingOutput } from './check-cowork-staged.mjs'
 import { checkRecordingReady } from './check-recording-ready.mjs'
+import { resolveWednesdayMarketProjection } from './lib/wednesday-market-projection.mjs'
+import { captureForbiddenPathBaseline } from './build-cowork-brief.mjs'
 
 const TYPES = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'episode-types.json'), 'utf8')).types
 const contract = (episode = 61, slotType = 'wed') => ({ slotType, episode, episodeArg: `ep${episode}`, type: TYPES[slotType] })
@@ -359,7 +361,14 @@ function completeProjectionRecordingFixture(t) {
     proposal[name] = { before: after, after, source }
     if (name in copies) snapshot[`${ep}/cowork/fixture-round/snapshot/${copies[name]}`] = write(`${ep}/cowork/fixture-round/snapshot/${copies[name]}`, value)
   }
-  for (const phase of ['research', 'writing']) write(`${ep}/cowork/brief.${phase}.json`, { episode: ep, air_date: f.contract.registry.air_date, required_inputs: [] })
+  const projection = resolveWednesdayMarketProjection({ podcastDir: f.root, contract: f.contract })
+  assert.equal(projection.status, 'READY', projection.issues.join('\n'))
+  for (const phase of ['research', 'writing']) write(`${ep}/cowork/brief.${phase}.json`, {
+    episode: ep, episode_number: f.contract.episode, air_date: f.contract.registry.air_date,
+    required_inputs: [], wednesday_market_projection: projection,
+    output_contract: { staged_path: `${ep}/cowork/staged/broadcast-script.md` },
+    guardrails: { forbidden_paths: ['ep63/fixture-forbidden'], forbidden_path_baseline: captureForbiddenPathBaseline(f.root, ['ep63/fixture-forbidden']) },
+  })
   write(`${ep}/cowork/review.md`, 'Synthetic acceptance fixture; no models run.')
   const inputs = deliveryInputs(f.root, ep)
   delete inputs[`${ep}/cowork/review.md`]
@@ -397,6 +406,8 @@ test('R059 完整 recording fixture READY：合法 preclose＋delta；缺壞 del
   const good = run()
   assert.equal(good.status, 'READY', good.issues.join('\n'))
   assert.deepEqual(good.issues, [])
+  const writingBrief = JSON.parse(fs.readFileSync(path.join(f.root, 'ep63/cowork/brief.writing.json')))
+  assert.deepEqual(checkWritingOutput(f.root, writingBrief, f.script), [])
   const paths = ['ep63/draft.md', 'ep63/cowork/brief.research.json', 'ep63/cowork/brief.writing.json', 'data/delivery-jobs/ep63/latest.json', 'ep63/market-pack.json', 'ep63/sector-board.json']
   const originals = paths.map(rel => fs.readFileSync(path.join(f.root, rel)))
   const delta = fs.readFileSync(f.postclosePath)
@@ -416,6 +427,33 @@ test('R059 完整 recording fixture READY：合法 preclose＋delta；缺壞 del
   fs.writeFileSync(raw, rawBytes)
   for (const [index, rel] of paths.entries()) assert.deepEqual(fs.readFileSync(path.join(f.root, rel)), originals[index], rel)
   assert.equal(run().status, 'READY')
+})
+
+test('B3 雙 brief 必須聯合核對：writing／staged／recording 拒絕 stale、跨集與任一缺投影', async t => {
+  for (const phase of ['research', 'writing']) for (const defect of ['stale', 'cross-projection-episode', 'missing', 'null']) {
+    await t.test(`${phase}/${defect}`, t => {
+      const f = completeProjectionRecordingFixture(t)
+      const file = path.join(f.root, `ep63/cowork/brief.${phase}.json`)
+      const brief = JSON.parse(fs.readFileSync(file))
+      if (defect === 'stale') brief.wednesday_market_projection.price_as_of = '2026-10-13'
+      if (defect === 'cross-projection-episode') brief.wednesday_market_projection.episode = 'ep62'
+      if (defect === 'missing') delete brief.wednesday_market_projection
+      if (defect === 'null') brief.wednesday_market_projection = null
+      writeProjectionJson(file, brief)
+      const writing = JSON.parse(fs.readFileSync(path.join(f.root, 'ep63/cowork/brief.writing.json')))
+      const paths = [file, path.join(f.root, 'ep63/cowork/brief.writing.json'), path.join(f.root, 'data/delivery-jobs/ep63/latest.json')]
+      const originals = paths.map(file => fs.readFileSync(file))
+      assert.match(checkWritingOutput(f.root, writing, f.script).join('\n'), /writing R059/u)
+      // 隔離 upstream brief schema／input 檢查，直接驗磁碟 staged consumer 的投影接點。
+      const staged = checkCoworkStaged({ podcastDir: f.root, episodeArg: 'ep63', phase: 'writing', briefChecker: () => ({ ok: true }) })
+      assert.equal(staged.ok, false)
+      assert.match(staged.errors.join('\n'), /writing R059/u)
+      const recording = checkRecordingReady({ podcastDir: f.root, episodeArg: 'ep63' })
+      assert.equal(recording.status, 'BLOCKED')
+      assert.match(recording.issues.join('\n'), /R059/u)
+      for (const [index, file] of paths.entries()) assert.deepEqual(fs.readFileSync(file), originals[index], file)
+    })
+  }
 })
 
 test('F3 壞 binding 在 writing／fixed／recording 三入口 BLOCK；completed 不能掩蓋', t => {

@@ -112,12 +112,12 @@ function boundFromBriefs(root, contract) {
   const projections = []
   for (const phase of ['research', 'writing']) {
     const relative = `${contract.episodeArg}/cowork/brief.${phase}.json`
-    if (!fs.existsSync(path.join(root, relative))) continue
+    try { fs.lstatSync(path.join(root, relative)) }
+    catch (error) { if (error.code === 'ENOENT') continue; throw error }
     const brief = readSource(root, relative, 'brief').value
-    if (brief.wednesday_market_projection !== undefined) {
-      if (brief.episode !== contract.episodeArg || brief.air_date !== contract.registry.air_date) fail('已綁投影 brief 身分錯誤')
-      projections.push(brief.wednesday_market_projection)
-    }
+    if (brief?.episode !== contract.episodeArg || brief.air_date !== contract.registry.air_date) fail(`已綁投影 brief 身分錯誤：${relative}`)
+    if (brief.wednesday_market_projection == null) fail(`既有 brief 缺 wednesday_market_projection 投影：${relative}`)
+    projections.push(brief.wednesday_market_projection)
   }
   return projections
 }
@@ -155,7 +155,8 @@ export function resolveWednesdayMarketProjection({ contract, podcastDir, boundPr
     const closure = confirmedDualMarketClosure(airDate)
     const asOf = closure?.last_complete_session ?? airDate
     const window = expectedWindow(asOf)
-    const bound = boundProjection ? [boundProjection] : boundFromBriefs(root, contract)
+    const bound = boundFromBriefs(root, contract)
+    if (boundProjection !== null) bound.push(boundProjection)
     const inputs = []
     for (const [role, filename] of [['market_pack', 'market-pack.json'], ['recording_market_pack', 'recording-market-pack.json'], ['sector_board', 'sector-board.json']]) {
       const relative = `${contract.episodeArg}/${filename}`

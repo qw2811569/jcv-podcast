@@ -4011,6 +4011,45 @@ test('R059 recording fallback brief 選已驗 recording pack，不強要不存�
   assert.equal(brief.required_inputs.find(input => input.role === 'recording_market_pack')?.path, 'ep63/recording-market-pack.json')
 })
 
+test('B3 首次 builder 綁 READY；既有任一 brief 缺投影不得重建放行，保留原 bytes', t => {
+  const f = r059BriefFixture(t)
+  for (const phase of ['research', 'writing']) assert.equal(fs.existsSync(path.join(f.root, `ep63/cowork/brief.${phase}.json`)), false)
+  const initial = methodBuild(f, 'wed', 'research')
+  assert.equal(initial.wednesday_market_projection.status, 'READY')
+  for (const phase of ['research', 'writing']) {
+    const file = path.join(f.root, `ep63/cowork/brief.${phase}.json`)
+    writeJson(file, { episode: 'ep63', air_date: initial.air_date })
+    const before = fs.readFileSync(file)
+    assert.throws(() => methodBuild(f, 'wed', 'research'), /R059.*brief.*投影/u, phase)
+    assert.deepEqual(fs.readFileSync(file), before, phase)
+    fs.unlinkSync(file)
+  }
+})
+
+test('B3 真 staged brief checker 拒絕雙 brief stale、跨集與缺投影', async t => {
+  for (const phase of ['research', 'writing']) for (const defect of ['stale', 'cross-episode', 'missing']) {
+    await t.test(`${phase}/${defect}`, t => {
+      const f = r059BriefFixture(t), { writing } = buildConsumedPhases(f, 'wed')
+      writeCoworkBrief({ podcastDir: f.root, brief: writing })
+      const options = { podcastDir: f.root, episodeArg: 'ep63', phase: 'writing' }
+      assert.equal(checkCoworkBrief(options).ok, true)
+      const file = path.join(f.root, `ep63/cowork/brief.${phase}.json`)
+      const brief = JSON.parse(fs.readFileSync(file))
+      if (defect === 'stale') brief.wednesday_market_projection.price_as_of = '2026-09-08'
+      if (defect === 'cross-episode') brief.wednesday_market_projection.episode = 'ep62'
+      if (defect === 'missing') delete brief.wednesday_market_projection
+      writeJson(file, brief)
+      const before = fs.readFileSync(file)
+      const result = checkCoworkStaged(options)
+      assert.equal(result.ok, false)
+      // 已消費 research 的 exact bytes 先由方法快照保護；writing 則由 R059 聯合核對。
+      assert.match(result.errors.join('\n'), phase === 'research' ? /METHOD_SNAPSHOT_BRIEF_DRIFT/u : /R059/u)
+      assert.equal(result.stagedPath, null, 'upstream 退件後不得讀 staged')
+      assert.deepEqual(fs.readFileSync(file), before)
+    })
+  }
+})
+
 test('R059 未就緒不能產可消費 brief；已消費來源消失也 BLOCK，不改既有 brief', t => {
   const f = r059BriefFixture(t), brief = methodBuild(f, 'wed', 'research')
   writeCoworkBrief({ podcastDir: f.root, brief })

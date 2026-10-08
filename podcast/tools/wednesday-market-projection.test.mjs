@@ -82,6 +82,49 @@ test('R059 已綁投影 source drift BLOCK，未改檔重驗一致；不偷偷�
   assert.equal(resolveWednesdayMarketProjection({ podcastDir: f.root, contract: f.contract, boundProjection: bound }).status, 'BLOCKED')
 })
 
+test('B3 首次無 brief 可 READY；explicit bound 與兩份同版 brief 聯合核對', t => {
+  const f = projectionFixture(t), bound = resolve(f)
+  assert.equal(bound.status, 'READY', bound.issues.join('\n'))
+  for (const phase of ['research', 'writing']) writeJson(path.join(f.root, `ep63/cowork/brief.${phase}.json`), {
+    episode: 'ep63', air_date: f.contract.registry.air_date, wednesday_market_projection: bound,
+  })
+  assert.equal(resolve(f).status, 'READY')
+  assert.equal(resolveWednesdayMarketProjection({ podcastDir: f.root, contract: f.contract, boundProjection: bound }).status, 'READY')
+  const stale = { ...bound, price_as_of: '2026-10-13' }
+  assert.equal(resolveWednesdayMarketProjection({ podcastDir: f.root, contract: f.contract, boundProjection: stale }).status, 'BLOCKED', '兩份 brief 正確也不能掩蓋 stale explicit bound')
+})
+
+test('B3 存在缺投影 brief 且來源全無必須 BLOCK，不能當首次 builder NOT_READY', t => {
+  const f = projectionFixture(t)
+  fs.unlinkSync(f.marketFile); fs.unlinkSync(f.boardFile)
+  writeJson(path.join(f.root, 'ep63/cowork/brief.research.json'), { episode: 'ep63', air_date: f.contract.registry.air_date })
+  const result = resolve(f)
+  assert.equal(result.status, 'BLOCKED')
+  assert.match(result.issues.join('\n'), /R059.*brief.*投影/u)
+})
+
+test('B3 斷鏈 brief 不可當不存在：research／writing 都 BLOCK', t => {
+  for (const phase of ['research', 'writing']) {
+    const f = projectionFixture(t), file = path.join(f.root, `ep63/cowork/brief.${phase}.json`)
+    fs.mkdirSync(path.dirname(file), { recursive: true })
+    fs.symlinkSync('missing-brief.json', file)
+    assert.equal(resolve(f).status, 'BLOCKED', phase)
+    assert.equal(fs.lstatSync(file).isSymbolicLink(), true)
+  }
+})
+
+test('B3 explicit 同版投影不能掩蓋既有 brief 的跨集或 air_date 身分錯誤', t => {
+  for (const phase of ['research', 'writing']) for (const changes of [{ episode: 'ep62' }, { air_date: '2026-10-07' }]) {
+    const f = projectionFixture(t), bound = resolve(f)
+    writeJson(path.join(f.root, `ep63/cowork/brief.${phase}.json`), {
+      episode: 'ep63', air_date: f.contract.registry.air_date, wednesday_market_projection: bound, ...changes,
+    })
+    const result = resolveWednesdayMarketProjection({ podcastDir: f.root, contract: f.contract, boundProjection: bound })
+    assert.equal(result.status, 'BLOCKED', `${phase} ${JSON.stringify(changes)}`)
+    assert.match(result.issues.join('\n'), /R059.*brief.*身分/u)
+  }
+})
+
 test('R059 官方雙市場休市：air date N/A、末個真 session、前週基期，不造當日 row', t => {
   const f = projectionFixture(t, { airDate: '2026-09-28', asOf: '2026-09-24', baseline: '2026-09-18', sessions: ['2026-09-21', '2026-09-22', '2026-09-23', '2026-09-24'] })
   const value = resolve(f)
