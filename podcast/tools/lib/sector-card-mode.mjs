@@ -54,9 +54,9 @@ export function sectorCardMode(html, episodeLabel) {
   const declared = tags.filter(tag => 'data-verdict-mode' in tag.attrs)
   if (declared.length !== 1) return { mode: null, issue: '卡片根節點的定調模式不是唯一一處' }
   const { attrs } = declared[0]
-  const classes = String(attrs.class ?? '').split(/\s+/u).filter(Boolean)
+  // The renderer writes exactly one of these class values; HTML splits classes on ASCII whitespace only.
   if (declared[0].name !== 'div' || attrs.id !== 'card' || attrs['data-role'] !== 'sector_board'
-    || classes[0] !== 'card' || classes.some(name => !['card', 'editorial'].includes(name))) {
+    || !['card', 'card editorial'].includes(attrs.class)) {
     return { mode: null, issue: '定調模式不在族群榜卡片根節點' }
   }
   if (attrs['data-episode'] !== episodeLabel) return { mode: null, issue: `卡片集號 ${attrs['data-episode']} 不是 ${episodeLabel}` }

@@ -43,9 +43,9 @@ test('不是 renderer 原樣寫法的 HTML 一律不算正式卡', () => {
     ['plaintext', page(`<plaintext>${fake}</div>`)],
     ['nested template', page(`<template><template></template>${fake}</div></template>`)],
     ['style with false end', `<style>x</stylex>${fake}</div></style>`],
-    ['style end with NBSP', `<style>x</style >${fake}</div></style>`],
+    ['style end with NBSP', `<style>x</style\u00a0>${fake}</div></style>`],
     ['style end with vertical tab', `<style>x</style\u000b>${fake}</div></style>`],
-    ['NBSP-separated fake root', page(fake.replaceAll(' ', ' '))],
+    ['NBSP-separated fake root', page(fake.replaceAll(' ', '\u00a0'))],
     ['end tag attributes', page(`<span></span title='>' ${fake}>`)],
     ['svg wrapper', page(`<svg>${fake}</div></svg>`)],
     ['inside another attribute value', page(`<span title='${fake}</div>'>x</span>${root('data')}</div>`)],
@@ -53,5 +53,9 @@ test('不是 renderer 原樣寫法的 HTML 一律不算正式卡', () => {
     ['unfinished root', fake.slice(0, -1)],
     ['unfinished root with open quote', `${fake.slice(0, -1)} title="`],
     ['duplicate attribute', page('<div class="card" id="card" data-role="sector_board" data-verdict-mode="episode-verdict" data-verdict-mode="data" data-episode="EP62"></div>')],
+    // Pi R061e review: HTML splits classes on ASCII whitespace only; NBSP／VT keep one token, not class "card".
+    ['class with NBSP', page(`${root('episode-verdict', 'EP62', 'card\u00a0editorial')}</div>`)],
+    ['class with vertical tab', page(`${root('episode-verdict', 'EP62', 'card\u000beditorial')}</div>`)],
+    ['class with extra space', page(`${root('episode-verdict', 'EP62', 'card  editorial')}</div>`)],
   ]) assert.equal(sectorCardMode(html, 'EP62').mode, null, label)
 })
