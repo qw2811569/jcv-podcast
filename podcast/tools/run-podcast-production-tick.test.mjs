@@ -78,8 +78,12 @@ test('兩個凌晨排程搶同一 append-once 鎖時，輸家等正式結果而�
 })
 
 test('rollover 後仍逐集讀取舊卡欠件；不阻擋新集也不啟動模型', async t => {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'card-debt-'))
-  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  // Standalone repo: the real card job resolves workspaceRoot from ../.podcast-local.json.
+  const base = fs.mkdtempSync(path.join(os.tmpdir(), 'card-debt-'))
+  t.after(() => fs.rmSync(base, { recursive: true, force: true }))
+  const root = path.join(base, 'podcast')
+  fs.mkdirSync(root)
+  fs.writeFileSync(path.join(base, '.podcast-local.json'), JSON.stringify({ workspaceRoot: base }))
   fs.writeFileSync(path.join(root, 'episode-registry.json'), JSON.stringify({
     active_episode: 'ep59', episodes: { ep55: {}, ep56: {}, ep57: {}, ep58: {}, ep59: {} },
   }))
