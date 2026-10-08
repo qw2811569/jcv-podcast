@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import assert from 'node:assert/strict'
+import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -304,4 +305,57 @@ test('光鼎公開 tag 不得退回過時的「布局」口徑', () => {
   const result = runValidation(data)
   assert.notEqual(result.status, 0)
   assert.match(result.output, /business_tag 6226 缺 truth_guard 必顯詞/u)
+})
+
+// 2026-10-08：EP61 沒有 card-verdict.json，卡面掉回內建觀點句與自動「領」字（本人：「這很ai」）。
+// 沒有經審定調時只出中性資料句；EP≥61 的 root card-verdict.json 必須綁本集與同一份榜。
+function runVerdictValidation(verdict) {
+  fs.writeFileSync(path.join(fallbackEpisodeDir, 'sector-board.json'), `${JSON.stringify(fallbackScan)}\n`)
+  fs.writeFileSync(path.join(fallbackEpisodeDir, 'audience-brief.json'), `${JSON.stringify(fallbackBrief, null, 2)}\n`)
+  const verdictPath = path.join(fallbackEpisodeDir, 'card-verdict.json')
+  if (verdict === null) fs.rmSync(verdictPath, { force: true })
+  else fs.writeFileSync(verdictPath, `${JSON.stringify(verdict, null, 2)}\n`)
+  const result = spawnSync(process.execPath, [generator, '--episode', `ep${fallbackEpisode}`, '--validate-only', 'true'],
+    { cwd: podcastDir, encoding: 'utf8' })
+  return { status: result.status, output: `${result.stdout}${result.stderr}` }
+}
+const fallbackScanSha = () => crypto.createHash('sha256').update(fs.readFileSync(path.join(fallbackEpisodeDir, 'sector-board.json'))).digest('hex')
+
+test('沒有經審定調時只出中性資料句，不自動蓋「領／散」也不寫觀點', () => {
+  const result = runVerdictValidation(null)
+  assert.equal(result.status, 0, result.output)
+  const report = JSON.parse(result.output)
+  assert.equal(report.verdict_mode, 'data')
+  assert.equal(report.quote_char, '榜')
+  assert.match(report.quote_headline, /^前七名分屬 \d+ 個官方產業分類/u)
+  assert.doesNotMatch(report.quote_headline, /硬湊|各自表現/u)
+})
+
+test('EP61 起 root card-verdict.json 綁本集與同一份榜才採用', () => {
+  const verdict = { schema_version: 'sector-card-verdict/v1', episode: fallbackEpisodeLabel, verdict_char: '料',
+    verdict_line: '前七強散在七個產業；板材三家全漲。', sources: { canonical_ranking: { sha256: null } } }
+  runVerdictValidation(null)
+  verdict.sources.canonical_ranking.sha256 = fallbackScanSha()
+  const accepted = runVerdictValidation(verdict)
+  assert.equal(accepted.status, 0, accepted.output)
+  const report = JSON.parse(accepted.output)
+  assert.equal(report.verdict_mode, 'episode-verdict')
+  assert.equal(report.quote_char, '料')
+  assert.equal(report.quote_headline, '前七強散在七個產業；板材三家全漲。')
+})
+
+test('EP61 起舊格式、別集或榜已換版的 card-verdict.json 一律擋下，不退回資料句冒充通過', () => {
+  runVerdictValidation(null)
+  const base = { schema_version: 'sector-card-verdict/v1', episode: fallbackEpisodeLabel, verdict_char: '料',
+    verdict_line: '前七強散在七個產業。', sources: { canonical_ranking: { sha256: fallbackScanSha() } } }
+  for (const [label, verdict] of [
+    ['legacy', { verdict_char: '料', verdict_line: '舊格式沒有綁來源。' }],
+    ['other episode', { ...base, episode: 'EP1' }],
+    ['stale board', { ...base, sources: { canonical_ranking: { sha256: 'a'.repeat(64) } } }],
+  ]) {
+    const result = runVerdictValidation(verdict)
+    assert.notEqual(result.status, 0, label)
+    assert.match(result.output, /card-verdict\.json/u, label)
+  }
+  runVerdictValidation(null)
 })

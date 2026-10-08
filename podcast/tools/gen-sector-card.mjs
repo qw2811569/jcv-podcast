@@ -588,16 +588,27 @@ const weakNames = weakRows.map((row) => row.security.name).join('、')
 // 卡上卻還印「領」，卡與稿不同調。定調字是每集重新判斷的編輯決定（PLAYBOOK §3「每集重新判斷」），
 // 寫死在 renderer 等於卡永遠只會講領軍或散。
 // 來源：ep<N>/card-verdict.json 的 `verdict_char`（單一漢字）；沒有該檔才 fallback 回舊行為。
+// 2026-10-08（EP61「這很ai」）：EP61 起沒有經審定調就不自動下「領／散」結論，改中性資料模式；
+// root card-verdict.json 要綁本集與同一份榜，舊格式或過期一律擋下，不退回資料句冒充通過。
+const VERDICT_CONTRACT_SINCE = 61
 const verdictPath = path.join(episode.dir, 'card-verdict.json')
-let quoteBig = leaderCount ? '領' : '散'
+const contractedVerdict = episode.number >= VERDICT_CONTRACT_SINCE
+let quoteBig = contractedVerdict ? '榜' : leaderCount ? '領' : '散'
+let verdictMode = contractedVerdict ? 'data' : 'legacy-auto'
 let verdictLine = ''
 let verdictNote = ''
 let episodeCardTitle = ''
 if (editorial) {
   quoteBig = editorial.verdict.char
   verdictLine = editorial.verdict.line
+  verdictMode = 'editorial'
 } else if (fs.existsSync(verdictPath)) {
   const v = JSON.parse(fs.readFileSync(verdictPath, 'utf8'))
+  if (contractedVerdict && (v.schema_version !== 'sector-card-verdict/v1' || v.episode !== episode.label
+    || v.sources?.canonical_ranking?.sha256 !== scanHash)) {
+    throw new Error(`card-verdict.json 必須是 sector-card-verdict/v1、episode=${episode.label}，且 sources.canonical_ranking.sha256 等於本集 sector-board（${scanHash}）`)
+  }
+  verdictMode = 'episode-verdict'
   const ch = String(v.verdict_char ?? '').trim()
   if ([...ch].length !== 1) {
     throw new Error(`card-verdict.json 的 verdict_char 必須是單一漢字，收到「${ch}」`)
@@ -636,7 +647,11 @@ const leaderWithRep = leaderLabels.map((label, i) => {
 // 而且會把這行擠成兩行（2026-07-29 用戶連抓兩次）。
 // 預設卡不宣告族群結論（見上方 title 註解），footer 大字改成本集的定調句；
 // episode-local editorial 通過來源閉環時才使用它的 verdict。
-const quoteHeadline = verdictLine || '強勢股各自表現，不把零散漲停硬湊成族群。'
+const officialIndustryCount = new Set(strongRows.map((row) => row.security?.official_industry_name ?? row.memberships?.leader_topic_label)).size
+const periodUp = rows.filter((row) => row.measures?.published_return_pct > 0).length
+const periodDown = rows.filter((row) => row.measures?.published_return_pct < 0).length
+const dataHeadline = `前七名分屬 ${officialIndustryCount} 個官方產業分類；同期 ${periodUp.toLocaleString('en-US')} 檔漲、${periodDown.toLocaleString('en-US')} 檔跌。`
+const quoteHeadline = verdictLine || (contractedVerdict ? dataHeadline : '強勢股各自表現，不把零散漲停硬湊成族群。')
 // 小字只留口徑。股名在表格 11 列與副標都已經有了，footer 再列一次是第三遍
 // （用戶：「上面有點名個股，下面還點名」）。
 const quoteBody = verdictNote || '排名只看全市場普通股，先扣掉成交量太小的，再依這段期間的漲跌排。'
@@ -698,6 +713,9 @@ if (validateOnly) {
     strong_signal_ids: editorial?.data.strong_signal.stock_ids ?? null,
     pressure_signal_ids: editorial?.data.pressure_signal.stock_ids ?? null,
     boundary: editorial?.data.boundary ?? presentation?.data.boundary ?? null,
+    verdict_mode: verdictMode,
+    quote_char: quoteBig,
+    quote_headline: quoteHeadline,
     output_dir: outDir,
     would_write: [htmlPath, imagePath],
   status: 'PASS',

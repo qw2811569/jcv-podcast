@@ -362,6 +362,8 @@ export function cardSourceSnapshot(root, ep) {
     }
     for (const file of audienceBriefRevisionFiles(root, ep)) files.add(file)
   }
+  // EP61+: the sector card's root verdict is an editorial input; changing it must void the card review.
+  if (Number(ep.slice(2)) >= 61 && regular(root, `${ep}/card-verdict.json`)) files.add(`${ep}/card-verdict.json`)
   // New cohorts bind the inputs read by the forecast and QA gates. Existing
   // signed episodes retain their original source contract, not a retroactive
   // re-review caused solely by tightening the future gate.

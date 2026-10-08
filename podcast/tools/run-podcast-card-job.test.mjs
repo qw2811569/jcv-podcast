@@ -2618,3 +2618,12 @@ test('EP60 人工草稿簽收：驗簽後、寫接受收據前來源被換版（
   assert.equal(h.labels.some(label => label.startsWith('release:')), false)
   assert.ok(h.canonicalAbsent())
 })
+
+test('EP61 起族群榜 card-verdict.json 綁進圖卡來源；EP60 以前不追溯', async t => {
+  for (const [episode, bound] of [[61, true], [59, false]]) {
+    const f = fixture(t, { episode, slot: 'wed' })
+    f.writeBrief()
+    fs.writeFileSync(path.join(f.root, f.ep, 'card-verdict.json'), '{"verdict_char":"料"}')
+    assert.equal(`${f.ep}/card-verdict.json` in cardSourceSnapshot(f.root, f.ep), bound, f.ep)
+  }
+})
