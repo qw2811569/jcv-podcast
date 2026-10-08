@@ -9,7 +9,7 @@ export function writeJson(file, value) {
   fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`)
 }
 const TOOLS = path.resolve(import.meta.dirname, '..')
-export function projectionFixture(t, { airDate = '2026-10-14', asOf = airDate, baseline = '2026-10-08', sessions = ['2026-10-12', '2026-10-13', '2026-10-14'], fallback = false, trend = false } = {}) {
+export function projectionFixture(t, { episode = 63, airDate = '2026-10-14', asOf = airDate, baseline = '2026-10-08', sessions = ['2026-10-12', '2026-10-13', '2026-10-14'], fallback = false, trend = false } = {}) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'wednesday-projection-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   fs.mkdirSync(path.join(root, 'tools/lib'), { recursive: true })
@@ -18,9 +18,9 @@ export function projectionFixture(t, { airDate = '2026-10-14', asOf = airDate, b
   }
   for (const name of ['check-market-pack.mjs', 'check-sector-board.mjs', 'market-pack.schema.json', 'episode-types.json']) fs.copyFileSync(path.join(TOOLS, name), path.join(root, 'tools', name))
   fs.symlinkSync(path.resolve(TOOLS, '../../node_modules'), path.join(root, 'node_modules'))
-  const episode = 63, episodeArg = 'ep63'
+  const episodeArg = `ep${episode}`
   const contract = { episode, episodeArg, slotType: 'wed', registry: { air_date: airDate, status: 'in_production' }, type: JSON.parse(fs.readFileSync(path.join(TOOLS, 'episode-types.json'))).types.wed }
-  writeJson(path.join(root, 'episode-registry.json'), { schema_version: 1, active_episode: episodeArg, episodes: { [episodeArg]: { episode, air_date: airDate, weekday: 'wed', slot_type: 'wed', previous_published_episode: 'ep62', status: 'in_production', exception: null } } })
+  writeJson(path.join(root, 'episode-registry.json'), { schema_version: 1, active_episode: episodeArg, episodes: { [episodeArg]: { episode, air_date: airDate, weekday: 'wed', slot_type: 'wed', previous_published_episode: `ep${episode - 1}`, status: 'in_production', exception: null } } })
   const raw = value => {
     const bytes = Buffer.from(JSON.stringify(value)), hash = sha(bytes)
     const file = path.join(root, 'data/raw', `${hash}.json`)
