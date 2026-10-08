@@ -3,7 +3,7 @@
 // 用法：node tools/check-ep-deliverables.mjs <epDir> --slot wed|fri
 // EP40 起由 deliverables.json 以角色指向檔案，避免靠檔名猜；舊集維持 legacy 相容。
 // 本檔只驗存在性與可機械判定的硬結構。語意、數據與視覺仍須跑 handoff-gate 的其餘關卡。
-import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
+import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -257,6 +257,25 @@ function validateSectorBoardBinding(record) {
     return
   }
   ok(`本週族群榜檔名日期已綁 canonical window.as_of=${asOf}`)
+}
+
+// R061（2026-10-09 本人裁示）：正式族群榜卡一律要有本集定調；資料／presentation 模式只當草稿底。
+// 模式由 gen-sector-card.mjs 寫在同名 HTML 的 data-verdict-mode。
+function validateSectorBoardVerdictMode(record) {
+  if (!record || episode < 61) return
+  const htmlRelative = record.relativePath.replace(/\.(?:png|jpe?g)$/iu, '.html')
+  let mode = null
+  try {
+    const target = path.resolve(epDir, htmlRelative)
+    if (target.startsWith(`${epDir}${path.sep}`) && lstatSync(target).isFile()) {
+      mode = /data-verdict-mode="([^"]*)"/u.exec(readFileSync(target, 'utf8'))?.[1] ?? null
+    }
+  } catch {}
+  if (!['episode-verdict', 'editorial'].includes(mode)) {
+    bad(`族群榜正式卡要有本集定調：${htmlRelative} ${mode ? `是 ${mode} 模式，只能當草稿` : '缺同名 HTML，無法核對定調模式'}`)
+    return
+  }
+  ok(`族群榜卡帶本集定調（${mode}）`)
 }
 
 function validateImage(record) {
@@ -620,6 +639,7 @@ if (artifacts) {
       validateWeeklyScorecardBinding(scorecard)
       validateSectorBoardBinding(sectorBoard)
     }
+    validateSectorBoardVerdictMode(sectorBoard)
   }
 
   if (slot === 'fri') {

@@ -1,3 +1,4 @@
+import crypto from 'node:crypto'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -183,6 +184,12 @@ async function verifiedCards(f) {
   f.write(`${f.ep}/weekly-scorecard-2026-10-13-data.json`, { window: { end: '2026-10-13' } })
   const artifacts = { weekly_scorecard: '每週對帳單/EP62-每週對帳單-2026-10-13.jpg', sector_board: '本週族群榜/EP62-本週族群榜-2026-10-14.jpg' }
   for (const rel of Object.values(artifacts)) f.write(`${f.ep}/${rel}`, 'synthetic fixture pixels; not an image QA claim')
+  // R061: a formal sector card carries the episode verdict the producer wrote from the adopted draft.
+  f.write(`${f.ep}/${artifacts.sector_board.replace(/\.jpg$/u, '.html')}`, '<div id="card" data-role="sector_board" data-verdict-mode="episode-verdict"></div>')
+  const fileSha = rel => crypto.createHash('sha256').update(fs.readFileSync(path.join(f.root, rel))).digest('hex')
+  f.write(`${f.ep}/card-verdict.json`, { schema_version: 'sector-card-verdict/v1', episode: 'EP62', verdict_char: '料', verdict_line: 'Synthetic verdict fixture.',
+    sources: { canonical_ranking: { path: `${f.ep}/sector-board.json`, sha256: fileSha(`${f.ep}/sector-board.json`) },
+      script: { path: `${f.ep}/draft.md`, sha256: fileSha(`${f.ep}/draft.md`) } } })
   f.write(`${f.ep}/deliverables.json`, { artifacts })
   f.write(`${cardJob}/latest.json`, { status: 'REPAIR_REQUIRED', attempts: 2, model_usage_history: [] })
   const subject = cardSubject(f.root, f.ep, roles), sources = digest(cardSourceSnapshot(f.root, f.ep))
@@ -229,3 +236,18 @@ for (const fastPath of ['check', 'post-deadline']) for (const damage of ['raw', 
     assertDeliveryOriginals(f, originals)
   })
 }
+
+// R061: the Wednesday producer writes the sector verdict from the adopted draft; Codex checks it against the script.
+test('R061 EP62 週三出卡與審卡指示都帶族群榜定調要求', async t => {
+  const f = r059JobFixture(t)
+  assert.equal((await runDeliveryJob(f.options)).status, 'DELIVERED')
+  const briefs = {}
+  const result = await runCardJob({ podcastDir: f.root, workspaceRoot: f.root, now: f.options.now, diskSpace: () => ({ ok: true, checks: [] }),
+    runner: async (file, args) => {
+      if (file === '/bin/bash') briefs[path.basename(args.at(-1))] = fs.readFileSync(args.at(-1), 'utf8')
+      return { code: 0 }
+    } })
+  assert.ok(briefs['producer-1.md'], JSON.stringify(result).slice(0, 400))
+  assert.match(briefs['producer-1.md'], /ep62\/card-verdict\.json.*ep62\/draft\.md|ep62\/draft\.md.*ep62\/card-verdict\.json/su)
+  assert.match(briefs['reviewer-1.md'], /card-verdict\.json.*忠於.*draft\.md/su)
+})

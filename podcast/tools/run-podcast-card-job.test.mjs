@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { spawn } from 'node:child_process'
-import { inspectCardSets, runCardJob, runChild, cardSubject, cardSourceSnapshot, cardGatesFor, reconcileOrphanedCardRun, cardModelUsage, releaseProducerBusy, fridayFinalizationInputError, draftProjectionDigest, releaseCompleted } from './run-podcast-card-job.mjs'
+import { inspectCardSets, runCardJob, runChild, cardSubject, cardSourceSnapshot, sectorVerdictInstruction, cardGatesFor, reconcileOrphanedCardRun, cardModelUsage, releaseProducerBusy, fridayFinalizationInputError, draftProjectionDigest, releaseCompleted } from './run-podcast-card-job.mjs'
 import { recordAudienceBriefRevision } from './lib/audience-brief-revision.mjs'
 import { voiceDefenseCandidates } from './lib/voice-defense-candidates.mjs'
 import { podcastAuthorRole } from './lib/podcast-author-policy.mjs'
@@ -2786,4 +2786,91 @@ test('EP62 起單位更正不再是受眾簡報的有效依據，EP59 照舊', a
       september_revenue_billion: [330, 370, 410], september_revenue_yi: [3300, 3700, 4100] } }))
   const result = await runCardJob({ ...f.options, check: true })
   assert.ok(JSON.stringify(result.waiting_inputs ?? []).includes('與升格當版 canonical bytes 不符'), JSON.stringify(result).slice(0, 300))
+})
+
+// R061（2026-10-09 本人裁示「b」）：正式族群榜卡一律要有本集定調；資料模式只當沒定調時的草稿底。
+function writeSectorCard(f, mode) {
+  const jpg = buildManifest(loadEpisodeContract({ podcastDir: f.root, episodeArg: f.ep })).artifacts.sector_board
+  fs.mkdirSync(path.dirname(path.join(f.root, f.ep, jpg)), { recursive: true })
+  fs.writeFileSync(path.join(f.root, f.ep, jpg), 'fixture-not-real-image')
+  const html = jpg.replace(/\.jpg$/u, '.html')
+  if (mode) fs.writeFileSync(path.join(f.root, f.ep, html), `<div class="card" id="card" data-role="sector_board" data-verdict-mode="${mode}"></div>`)
+  fs.writeFileSync(path.join(f.root, f.ep, 'deliverables.json'), JSON.stringify({ artifacts: { sector_board: jpg } }))
+  return { jpg, html }
+}
+const sectorSet = f => inspectCardSets(f.root, loadEpisodeContract({ podcastDir: f.root, episodeArg: f.ep })).find(s => s.role === 'sector_board')
+function writeSectorVerdict(f, overrides = {}) {
+  const hash = file => crypto.createHash('sha256').update(fs.readFileSync(path.join(f.root, file))).digest('hex')
+  fs.writeFileSync(path.join(f.root, f.ep, 'card-verdict.json'), JSON.stringify({ schema_version: 'sector-card-verdict/v1', episode: `EP${f.ep.slice(2)}`,
+    verdict_char: '料', verdict_line: '主持人在第一段講的族群定調。',
+    sources: { canonical_ranking: { path: `${f.ep}/sector-board.json`, sha256: hash(`${f.ep}/sector-board.json`) },
+      script: { path: `${f.ep}/draft.md`, sha256: hash(`${f.ep}/draft.md`) } }, ...overrides }))
+}
+
+test('R061：EP61 起族群榜卡是資料／presentation 模式或缺 HTML 只算草稿；EP59 不追溯', t => {
+  for (const [episode, mode, formal] of [[61, 'data', false], [61, 'presentation', false], [61, null, false],
+    [61, 'episode-verdict', true], [61, 'editorial', true], [59, 'data', true]]) {
+    const f = fixture(t, { episode, slot: 'wed' })
+    writeSectorCard(f, mode)
+    const set = sectorSet(f)
+    assert.equal(set.status, formal ? 'PRESENT_UNVERIFIED' : 'MISSING', `EP${episode} ${mode}`)
+    if (!formal) assert.match(set.missing.join('\n'), /本集定調|草稿/u, `EP${episode} ${mode}`)
+  }
+})
+
+test('R061：EP62 起定調由出卡者依已採用 draft.md 寫成圖卡產出；缺稿等待、沒定調或稿改了就不算正式卡', t => {
+  const f = fixture(t, { episode: 62, slot: 'wed' })
+  writeSectorCard(f, 'episode-verdict')
+  fs.writeFileSync(path.join(f.root, f.ep, 'sector-board.json'), '{"episode":62}\n')
+  assert.deepEqual(sectorSet(f).input_missing, ['draft.md'], '沒有已採用的稿，族群榜等上游')
+  fs.writeFileSync(path.join(f.root, f.ep, 'draft.md'), '# 第一段\n族群定調。\n')
+  assert.equal(sectorSet(f).status, 'MISSING', '沒有 card-verdict.json')
+  writeSectorVerdict(f)
+  assert.equal(sectorSet(f).status, 'PRESENT_UNVERIFIED')
+  writeSectorVerdict(f, { verdict_char: '料料' })
+  assert.equal(sectorSet(f).status, 'MISSING', '定調字不是單一漢字')
+  writeSectorVerdict(f)
+  fs.writeFileSync(path.join(f.root, f.ep, 'draft.md'), '# 第一段\n改過的族群定調。\n')
+  assert.match(sectorSet(f).missing.join('\n'), /card-verdict\.json/u, '稿改了，定調要重寫')
+  writeSectorVerdict(f)
+  fs.writeFileSync(path.join(f.root, f.ep, 'sector-board.json'), '{"episode":62,"changed":true}\n')
+  assert.equal(sectorSet(f).status, 'MISSING', '榜改了，定調要重寫')
+  const editorial = fixture(t, { episode: 62, slot: 'wed' })
+  writeSectorCard(editorial, 'editorial')
+  fs.writeFileSync(path.join(editorial.root, editorial.ep, 'draft.md'), '# 第一段\n')
+  assert.equal(sectorSet(editorial).status, 'PRESENT_UNVERIFIED', 'editorial 模式自帶經審定調')
+})
+
+// The script is bound through the verdict's own SHA and the inventory check, not as a card source:
+// on Wednesday the scorecard round often runs before delivery adopts the draft, and a source that
+// appears mid-round would void the whole paid round.
+test('R061：EP62 起 card-verdict.json 是圖卡產出（雙方簽收涵蓋）；draft.md 由定調 SHA 綁、不當來源', t => {
+  const f = fixture(t, { episode: 62, slot: 'wed' })
+  f.writeBrief()
+  writeSectorCard(f, 'episode-verdict')
+  fs.writeFileSync(path.join(f.root, f.ep, 'sector-board.json'), '{"episode":62}\n')
+  fs.writeFileSync(path.join(f.root, f.ep, 'draft.md'), '# 第一段\n族群定調。\n')
+  writeSectorVerdict(f)
+  const sources = cardSourceSnapshot(f.root, f.ep)
+  assert.equal(`${f.ep}/draft.md` in sources, false)
+  assert.equal(`${f.ep}/card-verdict.json` in sources, false)
+  const before = cardSubject(f.root, f.ep, ['sector_board'])
+  writeSectorVerdict(f, { verdict_line: '另一句定調。' })
+  assert.notEqual(cardSubject(f.root, f.ep, ['sector_board']), before, '改定調要讓雙方簽收作廢')
+})
+
+test('R061：EP62 起舊定調綁的稿不符時不卡在等上游，交出卡者重寫；EP61 仍等', async t => {
+  const f = fixture(t, { episode: 62, slot: 'wed' })
+  f.writeBrief()
+  fs.writeFileSync(path.join(f.root, f.ep, 'draft.md'), '# 第一段\n')
+  fs.writeFileSync(path.join(f.root, f.ep, 'card-verdict.json'), JSON.stringify({ sources: { script: { path: `${f.ep}/draft.md`, sha256: 'a'.repeat(64) } } }))
+  const result = await runCardJob({ ...f.options, check: true, marketProjection: () => ({ status: 'NOT_APPLICABLE', issues: [] }) })
+  assert.equal(JSON.stringify(result.waiting_inputs ?? result.input_errors ?? []).includes('card-verdict.json'), false, JSON.stringify(result).slice(0, 400))
+})
+
+test('R061：EP62 週三出卡指示要求依已採用 draft.md 寫 card-verdict.json，稿裡沒有定調就不出正式族群榜', () => {
+  const text = sectorVerdictInstruction('ep62', 'EP62')
+  for (const needle of ['ep62/draft.md', 'ep62/card-verdict.json', 'sector-card-verdict/v1', 'ep62/sector-board.json', 'verdict_char', '不得', '草稿']) {
+    assert.ok(text.includes(needle), needle)
+  }
 })

@@ -51,6 +51,11 @@ const AUTOMATIC_ROUNDS = 2
 // refuses to run before 20:00 on the air date, while this job starts at 15:00;
 // EP58 spent both automatic rounds before the scan could exist.
 const ROLE_INPUTS = { friday_carousel: ['biaotai-scan.json', 'selection-finalization.json'] }
+// R061（2026-10-09 本人裁示）：正式族群榜卡一律要有本集定調；資料／presentation 模式只當草稿底。
+// EP61 定調是上游手寫來源；EP62 起由出卡者依已採用 draft.md 寫成圖卡產出，雙方一起簽。
+const SECTOR_VERDICT_FORMAL_SINCE = 61
+const SECTOR_VERDICT_OUTPUT_SINCE = 62
+const FORMAL_SECTOR_MODES = ['episode-verdict', 'editorial']
 const ROLE_LABELS = { friday_carousel: '下週族群表態', weekly_taiwan_watch: '每週台股大小事',
   weekly_event_review: '大小事後來呢', weekly_scorecard: '每週對帳單', sector_board: '本週族群榜' }
 const isImage = p => /\.(?:png|jpe?g)$/i.test(p)
@@ -275,9 +280,10 @@ function editorialCardInputIssues(root, ep) {
       }
     } catch { issues.push(`${promotion}（無法複核）`) }
   }
-  // EP61+: a root verdict that is unsafe or no longer matches the script it binds cannot feed the card.
+  // EP61: a root verdict that is unsafe or no longer matches the script it binds cannot feed the card.
+  // From EP62 the verdict is a card output; a stale one is a missing card, not a waiting input.
   const verdict = `${ep}/card-verdict.json`
-  if (Number(ep.slice(2)) >= 61 && present(root, verdict)) {
+  if (Number(ep.slice(2)) >= SECTOR_VERDICT_FORMAL_SINCE && Number(ep.slice(2)) < SECTOR_VERDICT_OUTPUT_SINCE && present(root, verdict)) {
     let ok = regular(root, verdict)
     if (ok) {
       try {
@@ -388,8 +394,8 @@ export function cardSourceSnapshot(root, ep) {
     }
     for (const file of audienceBriefRevisionFiles(root, ep)) files.add(file)
   }
-  // EP61+: the sector card's root verdict is an editorial input; changing it must void the card review.
-  if (Number(ep.slice(2)) >= 61 && regular(root, `${ep}/card-verdict.json`)) {
+  // EP61: the sector card's root verdict is an editorial input; changing it must void the card review.
+  if (Number(ep.slice(2)) >= SECTOR_VERDICT_FORMAL_SINCE && Number(ep.slice(2)) < SECTOR_VERDICT_OUTPUT_SINCE && regular(root, `${ep}/card-verdict.json`)) {
     files.add(`${ep}/card-verdict.json`)
     // The verdict states the reviewed script's call; a script change must void the card review too.
     try {
@@ -509,6 +515,39 @@ async function verifyBoundCardResearchInputs(root, ep, verifyReport = null) {
   }
   return { verified_non_method_inputs: verified, verified_method_inputs: methodRoles.size, postrelease_mutable_inputs: mutable }
 }
+export function sectorVerdictInstruction(ep, label) {
+  return `本週族群榜要有本集定調（R061）：先讀已採用的 ${ep}/draft.md 第一段族群榜口播，寫 ${ep}/card-verdict.json：{"schema_version":"sector-card-verdict/v1","episode":"${label}","verdict_char":"單一漢字","verdict_line":"主持人原意，盡量用稿中原句","sources":{"canonical_ranking":{"path":"${ep}/sector-board.json","sha256":"當版 SHA"},"script":{"path":"${ep}/draft.md","sha256":"當版 SHA"}}}，再用 gen-sector-card.mjs 出卡。不得新增稿中沒有的族群判斷；稿裡沒有族群榜定調就留缺口、不出正式族群榜，資料模式只算草稿。`
+}
+// The verdict must follow the current adopted script and board; a stale one sends the card back to the producer.
+function sectorVerdictIssue(epDir, ep) {
+  if (!regular(epDir, 'card-verdict.json')) return '缺本集定調，或不是本集一般檔'
+  try {
+    const verdict = read(path.join(epDir, 'card-verdict.json'))
+    const draft = regular(epDir, 'draft.md') ? sha(path.join(epDir, 'draft.md')) : null
+    const board = regular(epDir, 'sector-board.json') ? sha(path.join(epDir, 'sector-board.json')) : null
+    if (verdict.schema_version !== 'sector-card-verdict/v1' || verdict.episode !== `EP${ep.slice(2)}`) return 'schema／集數不符'
+    if (verdict.sources?.script?.path !== `${ep}/draft.md` || !draft || verdict.sources.script.sha256 !== draft) return '沒綁當版已採用 draft.md'
+    if (verdict.sources?.canonical_ranking?.path !== `${ep}/sector-board.json` || !board || verdict.sources.canonical_ranking.sha256 !== board) return '沒綁當版 sector-board.json'
+    if (!/^\p{Script=Han}$/u.test(String(verdict.verdict_char ?? '').trim()) || !String(verdict.verdict_line ?? '').trim()) return '定調字要是單一漢字、定調句不得空白'
+  } catch { return '無法解析' }
+  return null
+}
+function sectorFormalIssues(epDir, ep, paths) {
+  const number = Number(ep.slice(2))
+  if (number < SECTOR_VERDICT_FORMAL_SINCE) return []
+  const issues = [], modes = []
+  for (const image of paths.filter(isImage)) {
+    const html = image.replace(/\.(?:png|jpe?g)$/iu, '.html')
+    const mode = regular(epDir, html) ? /data-verdict-mode="([^"]*)"/u.exec(fs.readFileSync(path.join(epDir, html), 'utf8'))?.[1] ?? null : null
+    if (!FORMAL_SECTOR_MODES.includes(mode)) issues.push(`${html}（${mode ?? '缺同名 HTML'}：資料模式只能當草稿，族群榜正式卡要有本集定調）`)
+    modes.push(mode)
+  }
+  if (number >= SECTOR_VERDICT_OUTPUT_SINCE && modes.includes('episode-verdict')) {
+    const problem = sectorVerdictIssue(epDir, ep)
+    if (problem) issues.push(`card-verdict.json（${problem}）`)
+  }
+  return issues
+}
 export function inspectCardSets(root, contract) {
   const epDir = path.join(root, contract.episodeArg)
   const manifest = regular(epDir, 'deliverables.json') ? read(path.join(epDir, 'deliverables.json')) : null
@@ -550,8 +589,10 @@ export function inspectCardSets(root, contract) {
     if (uniquePaths.length !== paths.length) missing.push(`deliverables.json#artifacts.${role}（同組卡面重複宣告）`)
     for (const p of uniquePaths) if (owners.get(p).length > 1) missing.push(`${p}（同一檔被 ${owners.get(p).join('、')} 重複宣告）`)
     const images = uniquePaths.filter(p => isImage(p) && regular(epDir, p)).length
+    if (role === 'sector_board') missing.push(...sectorFormalIssues(epDir, contract.episodeArg, uniquePaths))
     const requiredInputs = role === 'friday_carousel' && Number(contract.episodeArg.slice(2)) >= 58
       ? ['biaotai-scan.json', 'selection-preflight.json', 'selection-first-pass.json', 'selection-finalization.json']
+      : role === 'sector_board' && Number(contract.episodeArg.slice(2)) >= SECTOR_VERDICT_OUTPUT_SINCE ? ['draft.md']
       : ROLE_INPUTS[role] ?? []
     const inputMissing = requiredInputs.filter(p => !regular(epDir, p))
     if (role === 'friday_carousel' && Number(contract.episodeArg.slice(2)) >= 58
@@ -581,6 +622,8 @@ function cardHashes(root, episode, roles) {
   if (!regular(epDir, 'deliverables.json')) return {}
   const manifest = read(path.join(epDir, 'deliverables.json'))
   const files = roles.flatMap(role => strings(manifest.artifacts?.[role])).filter(p => /\.(?:png|jpe?g|html?)$/i.test(p))
+  // R061: from EP62 the sector verdict is the producer's output; both signers cover its bytes.
+  if (roles.includes('sector_board') && Number(episode.slice(2)) >= SECTOR_VERDICT_OUTPUT_SINCE) files.push('card-verdict.json')
   if (Number(episode.slice(2)) >= 59) {
     // QA configuration may be finalized while rendering. Bind it to the
     // reviewers' output subject, not the pre-render immutable source snapshot.
@@ -1728,6 +1771,9 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
     shared = shared.replace('用既有 renderer。',
       '週五「下週族群表態」先依本集正式 policy_ref、官方交易日曆與研究發行紀錄產出當集 card-data.json、draft-roster-projection.json；另建 render-options.json（schema_version=friday-carousel-render-options-v1、episode、revealWindows、closedDayNames、revealCorrection；開獎窗照 definition-lock，休市名稱照官方日曆，無更正填 null）。從 podcast 根執行 node tools/render-friday-carousel-draft.mjs --episode ' + ep + ' 產四頁 HTML／PNG／240 縮圖及 render-qa 收據，失敗就修當集輸入，不複製 EP58/下週族群風向/shot.mjs，也不重寫每集渲染程式。此 CLI 只證視覺草稿，不能代替 check-card-qa、雙方實看、正式升格與發布回執；不得拿 DRAFT_VISUAL_QA_PASS 冒充整組圖卡完成。')
   }
+  // R061: the Wednesday sector verdict comes from the adopted draft, written by the producer.
+  const sectorVerdictRound = current.slotType === 'wed' && current.episode >= SECTOR_VERDICT_OUTPUT_SINCE
+  if (sectorVerdictRound) shared += `${sectorVerdictInstruction(ep, `EP${current.episode}`)}\n`
   if (waiting.length && attempt === 1) shared = shared.replace(`第一組完成後繼續其他組；本集 ${inventory.length} 組全部列入 manifest，再做全體收據。`, '只完成本輪有來源的 scope；缺上游組不繪製、不登記為已完成，整集收據維持未完成。')
   const producerBrief = path.join(jobDir, `producer-${attempt}.md`)
   fs.writeFileSync(producerBrief, `${shared}\n你是 Claude Code 主責產製者。反駁只做一組/只跑gate算完成的想法。查看已完成部分避免重做，${waiting.length && attempt === 1 ? '完成本輪有來源的 scope；缺上游組等待下一輪' : '完成所有 scope'}。${attempt > 1 ? `先互讀 ${jobDir}/codex-review-${attempt - 1}.md，逐項同意或提出具體反證並解決分歧。` : ''}你只能記自己的審核，Codex 下一階段會獨立反證。最終原文寫 ${jobDir}/claude-review-${attempt}.md。`)
@@ -1763,7 +1809,9 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
   const reviewerContext = Number(ep.slice(2)) >= 60
     ? `${methodRead}\n本集 ${ep} (${current.registry.air_date}) 驗收範圍：${inventory.map(s => s.role).join('、')}；本輪缺上游者只記缺件，不補畫。原料入口 ${briefPath}。先看本輪實際圖片、card-data 與 ${cardFormatReference}${current.slotType === 'fri' ? ' §4.1' : ''}；有 source-map 的系列讀當版 source-map，週五族群風向沒有該檔時依 card-data.generated_from 及正式 issuance／settlement 逐項追到已驗來源與 SHA，不得要求它補一份不存在的 source-map。只查卡面實際主張及其關鍵反證，不重讀與卡面無關的整包原始檔，也不執行產製任務。四項分開下判斷：①每個數字／公司／日期與來源是否一致；②承諾的組數、正式發行名單及前週公開母體是否齊全；③交易日、政策版本與開獎期間是否正確；④逐張 1080／240 的可讀性、觀點與口吻。任何應有來源缺失、具體反證或卡面未看見即 REJECT，附檔名與定點修法；不得以省時為由略過既有 gate、改 SHA 或冒充實看。${current.slotType === 'fri' ? 'Q1 只認正式 research-mainline issuance；Q2–Q4 核對 final scanner。v3 以次週首個交易日開盤到同週最後交易日收盤，休市日不可當成交日；EP60+ 再用官方日曆與 resolveResearchMainlineExecutionWindow 獨立重算卡面的「下週＝」、card-data 與 contracts，不能只看它們互相一致。' : ''}禁止改廣播稿、標題敘述、研究 brief、canonical、registry、tools、排程、Notion 或已發圖卡。`
     : shared
-  fs.writeFileSync(reviewerBrief, `${reviewerContext}\n你是 Codex 獨立卡面驗收者，先逐組用眼睛看實際 PNG/JPG 並核對數字、日期、來源與敘事，在 ${jobDir}/codex-review-${attempt}.md 先寫自己的暫定結論與具名反證；然後才讀 ${jobDir}/claude-review-${attempt}.md，逐項比對、修正或反駁並留痕，不得直接照抄 Claude 的結論。${releaseRound ? 'EP60+ 週五草稿這輪只審不改圖片、HTML、card-data 或 projection；有實質缺口就 REJECT 並寫明定點修法，下輪由產製者修，避免在另一位審核者看過後偷換草稿。' : '請實質反駁並只修圖卡需要修的地方。'}紀錄你的原文 ${jobDir}/codex-review-${attempt}.md；不得幫 Claude 簽名。Claude 產製程序成功=${produced}；失敗也先核對已交付再補缺件。跑既有來源綁定/visual/card-process/QA，審核不得只補收據。${releaseRound ? `EP60+ 週五草稿的三份本集收據不可沿用前集：只在雙方實際看過同一版、決定接受後，對缺收據或本輪改過的 scope 跑 node tools/check-card-process.mjs ${ep} --scope <scope> --init（此指令會重置該 scope 的人審欄位，不得對已驗未改的 scope 重跑），依 Claude 原文與你實際覆核填入真實 audited／reviewers／items；逐張實看 1080 與 240 後，對相應 scope 跑 node tools/check-visual-signoff.mjs ${ep} --sign Codex --scope <scope>；再跑 node tools/check-card-source-alignment.mjs ${ep} --record。任一收據或 gate 紅就記缺口，不得用舊集收據複製、手搬 SHA 或假簽。` : ''}若有實質分歧，記到該檔供下一輪 Claude 互讀回應。`)
+  const sectorReviewNote = sectorVerdictRound
+    ? `族群榜另核 ${ep}/card-verdict.json：定調字與定調句必須忠於已採用 ${ep}/draft.md 第一段族群榜口播，並綁當版稿與 sector-board.json 的 SHA；稿裡沒有的判斷、或族群榜是資料／presentation 模式，都要 REJECT。\n` : ''
+  fs.writeFileSync(reviewerBrief, `${reviewerContext}\n${sectorReviewNote}你是 Codex 獨立卡面驗收者，先逐組用眼睛看實際 PNG/JPG 並核對數字、日期、來源與敘事，在 ${jobDir}/codex-review-${attempt}.md 先寫自己的暫定結論與具名反證；然後才讀 ${jobDir}/claude-review-${attempt}.md，逐項比對、修正或反駁並留痕，不得直接照抄 Claude 的結論。${releaseRound ? 'EP60+ 週五草稿這輪只審不改圖片、HTML、card-data 或 projection；有實質缺口就 REJECT 並寫明定點修法，下輪由產製者修，避免在另一位審核者看過後偷換草稿。' : '請實質反駁並只修圖卡需要修的地方。'}紀錄你的原文 ${jobDir}/codex-review-${attempt}.md；不得幫 Claude 簽名。Claude 產製程序成功=${produced}；失敗也先核對已交付再補缺件。跑既有來源綁定/visual/card-process/QA，審核不得只補收據。${releaseRound ? `EP60+ 週五草稿的三份本集收據不可沿用前集：只在雙方實際看過同一版、決定接受後，對缺收據或本輪改過的 scope 跑 node tools/check-card-process.mjs ${ep} --scope <scope> --init（此指令會重置該 scope 的人審欄位，不得對已驗未改的 scope 重跑），依 Claude 原文與你實際覆核填入真實 audited／reviewers／items；逐張實看 1080 與 240 後，對相應 scope 跑 node tools/check-visual-signoff.mjs ${ep} --sign Codex --scope <scope>；再跑 node tools/check-card-source-alignment.mjs ${ep} --record。任一收據或 gate 紅就記缺口，不得用舊集收據複製、手搬 SHA 或假簽。` : ''}若有實質分歧，記到該檔供下一輪 Claude 互讀回應。`)
   await exec('codex-card-review', '/bin/bash', [path.join(workspaceRoot, 'scripts/launch-codex.sh'), '--local', reviewerBrief], workspaceRoot)
   if (releaseRound) {
     const drift = rebaselineDraft()

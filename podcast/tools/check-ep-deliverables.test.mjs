@@ -203,6 +203,26 @@ test('EP54 固定開場詞維持各位好，不因 EP55 新規則回改舊稿：
   assert.match(negative.all, /✗ draft 缺固定開場詞（須為「各位好，歡迎收聽韭菜之聲，我是奎叔。」）/u)
 })
 
+// R061: same canonical Wednesday shape for EP61, whose sector card must carry the episode verdict.
+function createCanonicalEp61Wed() {
+  const { epDir } = createEpisode(61, 'wed')
+  const contract = loadEpisodeContract({ podcastDir, episodeArg: 'ep61' })
+  const manifest = buildManifest(contract)
+  manifest.artifacts.weekly_scorecard = '每週對帳單/EP61-每週對帳單-2026-10-06.jpg'
+  manifest.artifacts.sector_board = '本週族群榜/EP61-本週族群榜-2026-10-07.jpg'
+  write(epDir, manifest.artifacts.draft, draftFor(61, 'wed').replace('研究分享，非投資建議。', ''))
+  write(epDir, manifest.artifacts.title_and_description, titleFor(61))
+  write(epDir, manifest.artifacts.research, `# EP61 research\n\n${'研究證據與來源內容。'.repeat(20)}\n`)
+  write(epDir, manifest.artifacts.rundown, `# EP61 rundown\n\n${'段落流程與時間配置。'.repeat(20)}\n`)
+  write(epDir, manifest.artifacts.market_pack, '{}\n')
+  write(epDir, manifest.artifacts.weekly_scorecard, cardJpeg('weekly-scorecard'))
+  write(epDir, manifest.artifacts.sector_board, cardJpeg('sector-board'))
+  write(epDir, 'weekly-scorecard-2026-10-06-data.json', `${JSON.stringify({ episode: 'EP61', window: { end: '2026-10-06' } })}\n`)
+  write(epDir, 'sector-board.json', `${JSON.stringify({ episode: 61, window: { as_of: '2026-10-07' } })}\n`)
+  saveManifest(epDir, manifest)
+  return { epDir, manifest }
+}
+
 function createCanonicalEp51Wed() {
   const { epDir } = createEpisode(51, 'wed')
   const contract = loadEpisodeContract({ podcastDir, episodeArg: 'ep51' })
@@ -555,4 +575,19 @@ test('EP51 dated card descriptors 綁 canonical window；錯日期與 fallback �
   })}\n`)
   saveManifest(epDir, manifest)
   expectFail(run(epDir, 'wed'), /檔名日期 2026-09-02.*window\.as_of.*2026-09-01/su)
+})
+
+// R061（2026-10-09 本人裁示）：正式族群榜卡一律要有本集定調；資料／presentation 模式只當草稿底。
+test('R061：EP61 起族群榜卡的同名 HTML 必須是本集定調或 editorial 模式', () => {
+  const { epDir, manifest } = createCanonicalEp61Wed()
+  const html = manifest.artifacts.sector_board.replace(/\.jpg$/u, '.html')
+  expectFail(run(epDir, 'wed'), /族群榜.*本集定調/su)
+  for (const mode of ['data', 'presentation']) {
+    write(epDir, html, `<div id="card" data-role="sector_board" data-verdict-mode="${mode}"></div>`)
+    expectFail(run(epDir, 'wed'), /族群榜.*草稿/su)
+  }
+  for (const mode of ['episode-verdict', 'editorial']) {
+    write(epDir, html, `<div id="card" data-role="sector_board" data-verdict-mode="${mode}"></div>`)
+    expectPass(run(epDir, 'wed'))
+  }
 })
