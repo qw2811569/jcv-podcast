@@ -31,6 +31,7 @@
 | 9 | EP62 起單位更正無法限制夾帶 | `fd09492` | EP62 Friday 反例 |
 | 10 | 遷移未帶 `data/raw` 原件 | `d60c024` 清單、`53ba274` 自 `.retired` 逐檔 SHA 驗證恢復 206 檔 | 恢復收據 |
 | 11 | rollover 測試沒有 workspace root | `aa6056a` | 測試轉綠 |
+| 12 | 資料模式族群榜卡沒有任何 gate 擋，`card-verdict.json` 也沒有程式會產生（本人 R061 裁定：正式卡一律要有本集定調） | `b909f6b`、`1d56b73`、`74b75ce`、`dd5b669`、`98a815e`、`18a3145` | 圖卡 inventory 與交付 gate 擋資料／presentation 模式（只認 renderer 原樣文法裡唯一的卡片根節點，Linux 實畫測試確認 gate 讀到的模式＝renderer 自報）；同名 HTML 進雙方簽收；EP62 起只認綁已採用 draft.md 的本集定調，由產製者寫、雙方一起簽；每個已驗收出口在最後一次 await 後重新盤點；card job、EP62 整合（含驗收中換稿）、交付 gate 回歸 |
 
 全套 `node --test`（3845 項）：修復前 54 fail，修復後 38 fail；剩下 38 項逐檔對照修復前都已存在，本修復沒有新增失敗。`npm run test:podcast-runtime` 1344/1344 全過；vendored validator PASS；runtime manifest 每輪重 pin（最後 `9176539`）並 `verifyRuntime` 通過。
 
@@ -42,7 +43,6 @@
 - **diff 基準與審查範圍錨定的界線**：快照與範圍指紋由審查模型照抄進原文；有檔案系統寫權的人仍可連審查原文一起改寫。本修復保證的是「偽造必須改動審查者原文」，不是密碼學不可偽造。EP61 以前的簽收原文沒有範圍指紋，不追溯。
 - **EP62 起新增的模型義務**：ACCEPT 漏抄範圍指紋會判審查輸出無效，走既有重試路徑（與漏抄 subject 同等），可能多花一次同版重跑。
 - **單位更正**（`SOURCE_UNIT_CONVERSION_ERROR`）仍未做欄位級 diff 限制；已要求原升格完整。
-- **資料模式族群榜卡能否作為正式公開卡**：目前只標模式，需本人裁定。
 - 正式 VM／Mac 接線另案；臨時 runtime 已於 2026-10-08 00:00 停用。
 
 ## 最終審查
@@ -55,3 +55,8 @@ Codex 與 Pi 各自獨立審六輪（final1–final6），原文在 `.tmp/card-r
 - final6（`b5fc246` 後）：Codex 用 EP62 真 producer 實跑降級攻擊，reader 回 `ok=false`，四個 probe 全過；Pi 靜態複核。兩方結論都是「已修、無新必修、可收尾」。
 
 主責自驗：相關七檔全綠，`npm run test:podcast-runtime` 1344/1344，全套 38 fail 與修復前同一批，vendored validator PASS，`verifyRuntime` 通過（manifest `9176539`）。
+
+R061（本人裁定資料模式族群榜卡不能當正式卡）另審六輪（r061、r061b–f）：
+- r061（`b909f6b` 後）：兩方共同三項 P1，分別是 EP62 editorial 不綁稿、判模式的 HTML 不在簽收內且可被任意字串冒充、gate await 期間換稿仍寫已驗收。`1d56b73` 修正。
+- r061b–e：模式判定一路被找到新繞法，依序是註解／script 字串、假結束標籤、plaintext／巢狀 template、結束標籤屬性、NBSP／VT 當空白、未完成標籤、class 值內 NBSP。中途試過 parse5，但它讓 delivery／tick 的 import 圖多出 npm 依賴，tools 被複製到 /tmp 執行時會失敗，因此退回。最後改成「只接受 renderer 原樣文法」（`98a815e`）與「class 字面比對」（`18a3145`）。
+- r061f：兩方都判「已修、無新必修、可收尾」。主責自驗：runtime 1352/1352，全套 38 fail 同一批，真實 EP61 族群榜判 episode-verdict（manifest `07f0ef5`）。
