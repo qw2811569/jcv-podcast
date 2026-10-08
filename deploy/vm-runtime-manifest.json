@@ -447,7 +447,7 @@
     },
     {
       "path": "podcast/tools/lib/audience-brief-revision.mjs",
-      "sha256": "2041ac557dcf2eaae2a69cea61394faf0fd66c67a526a8e9789872d9a34e9d62"
+      "sha256": "96a82a6614b948a6923ae66d9e9674f140cf2f765ce0662650377396ad3d94d8"
     },
     {
       "path": "podcast/tools/lib/audience-tone-contract.mjs",
@@ -479,7 +479,7 @@
     },
     {
       "path": "podcast/tools/lib/bound-method-snapshots.mjs",
-      "sha256": "66b48dd8a49f2552235626ffec4f5688c1e04e28ef4c27737d066f1adbb71849"
+      "sha256": "5dd81befd9c69030986cf7f9cb5c0bc64713704e84c5f5526e05e103cfe8613f"
     },
     {
       "path": "podcast/tools/lib/card-font-integrity.mjs",
@@ -735,7 +735,7 @@
     },
     {
       "path": "podcast/tools/lib/revision-diff.mjs",
-      "sha256": "f413592c5353ce6bf104c23bf561544d422812004103a6ee2d594196399ce9c1"
+      "sha256": "224c05d7785105bf3340d7fa9c03b3567f4f4d93f440e848bdadd7a92825afd6"
     },
     {
       "path": "podcast/tools/lib/run-child.mjs",
@@ -1055,7 +1055,7 @@
     },
     {
       "path": "podcast/tools/run-podcast-delivery-job.mjs",
-      "sha256": "976abfaa3cc6db09997dda630fa34a8d63aa86e102ad6140e2a63a94f1f3ecfd"
+      "sha256": "e9ad62ae99ab855a0f76986351dd9cff92db9260ec94efbe5272852dc7ee2eda"
     },
     {
       "path": "podcast/tools/run-podcast-inbox-job.mjs",
