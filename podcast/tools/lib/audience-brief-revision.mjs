@@ -140,7 +140,15 @@ function scopeIssue(accepted, codexReview, ep, fileBytes, baselineRecord) {
       const { record_sha256: recordSha, ...rest } = entry ?? {}
       const dir = `data/delivery-jobs/${ep}/round-${scope.baseline_round}`
       if (!entry || recordSha !== digest(rest) || entry.round !== scope.baseline_round || entry.dir !== dir
-        || !Array.isArray(entry.issues) || !entry.issues.length) return 'diff 審查的基準不是真的被退回那一輪'
+        || entry.verdict !== 'REJECT' || !Array.isArray(entry.issues) || !entry.issues.length) return 'diff 審查的基準不是真的被退回那一輪'
+      // The rejection witness: an archived review original of that round that rejected with exactly these issues.
+      const witness = Object.entries(entry.archived_reviews ?? {}).some(([relative, hash]) => {
+        if (!relative.startsWith(`${dir}/reviews/`) || !relative.endsWith('.json')) return false
+        const raw = fileBytes(relative)
+        if (!raw || sha(raw) !== hash) return false
+        try { const review = JSON.parse(raw); return review.verdict === 'REJECT' && JSON.stringify(review.issues) === JSON.stringify(entry.issues) } catch { return false }
+      })
+      if (!witness) return 'diff 審查的基準沒有對應的退稿審查原文（不是真的被退回那一輪）'
       const text = relative => { const raw = relative ? fileBytes(relative) : null; if (!raw) throw Error(`缺 ${relative}`); return raw }
       const oldTexts = {}, newTexts = {}
       for (const name of REVISION_DIFF_FILES) {
@@ -236,7 +244,12 @@ function checkAcceptance(root, ep, record, dir) {
   // Offline replays read archived copies only, never current staged files.
   const archivedFile = relative => {
     const item = archived.find(entry => entry.source_path === relative)
-    if (item) return regularBytes(root, item.path, dir)
+      ?? (acceptance.baseline_reviews ?? []).find(entry => entry.source_path === relative)
+    if (item) {
+      const raw = regularBytes(root, item.path, dir)
+      if (sha(raw) !== item.sha256) throw Error(`封存原件快照不符：${relative}`)
+      return raw
+    }
     // Method snapshots are content-addressed (<sha256>.bin, verified by hash by the caller).
     return /^ep\d+\/cowork\/method-snapshots\/[a-f0-9]{64}\.bin$/u.test(relative ?? '') ? regularBytes(root, relative) : null
   }
@@ -330,6 +343,10 @@ export function recordAudienceBriefRevision({ root, ep, airDate, accepted, accep
   const scriptSource = Object.keys(accepted.snapshot ?? {}).find(file => file.endsWith('/snapshot/broadcast-script.md'))
   const voiceSource = accepted.voice_candidates?.path
   const reviews = reviewFiles.map((source, index) => snapshot(`review-${index}.json`, regularBytes(root, source), { role: REVIEW_ROLES[index], source_path: source }))
+  const diffScope = accepted.review_scope
+  const baselineEntry = Number.isInteger(diffScope?.baseline_round)
+    && (diffScope?.diff !== undefined || diffScope?.mode === 'diff' || diffScope?.claude_mode === 'diff')
+    ? (Array.isArray(rounds) ? rounds : []).find(entry => entry?.round === diffScope.baseline_round) ?? null : null
   const inputsSnapshots = referencedInputs(accepted, ep, inputs).map(({ source, declared }, index) => {
     const bytes = regularBytes(root, source)
     if (declared && sha(bytes) !== declared) throw Error(`AUDIENCE_REVISION_INPUT_DRIFT ${source}`)
@@ -362,6 +379,8 @@ export function recordAudienceBriefRevision({ root, ep, airDate, accepted, accep
         script_snapshot: scriptSource ? snapshot('broadcast-script.md', regularBytes(root, scriptSource), { source_path: scriptSource }) : null,
         voice_candidates_snapshot: voiceSource ? snapshot('voice-candidates.json', regularBytes(root, voiceSource), { source_path: voiceSource }) : null,
         inputs_snapshots: inputsSnapshots,
+        baseline_reviews: Object.keys(baselineEntry?.archived_reviews ?? {}).filter(source => source.endsWith('.json'))
+          .map((source, index) => snapshot(`baseline-review-${index}.json`, regularBytes(root, source), { source_path: source })),
         baseline_round_record: Number.isInteger(accepted.review_scope?.baseline_round)
           && (accepted.review_scope?.diff !== undefined || accepted.review_scope?.mode === 'diff' || accepted.review_scope?.claude_mode === 'diff')
           ? snapshot('baseline-round.json', Buffer.from(JSON.stringify((rounds ?? []).find(entry => entry?.round === accepted.review_scope.baseline_round) ?? null)))
@@ -382,6 +401,13 @@ export function recordAudienceBriefRevision({ root, ep, airDate, accepted, accep
   fs.writeFileSync(temporary, `${JSON.stringify({ schema_version: POINTER_SCHEMA, episode: ep, path: recordPath, sha256: recordSha }, null, 2)}\n`, { flag: 'wx' })
   fs.renameSync(temporary, path.join(root, pointerPath(ep)))
   return { path: recordPath, sha256: recordSha }
+}
+
+// Content-addressed method snapshots the reviewer context was redirected to; bound into card sources.
+function methodSnapshotFiles(root, ep, record, dir) {
+  const manifest = (record.acceptance?.inputs_snapshots ?? []).find(item => item.source_path === `${ep}/cowork/method-snapshots/manifest.json`)
+  if (!manifest) return []
+  return (JSON.parse(regularBytes(root, manifest.path, dir)).inputs ?? []).map(input => input.snapshot_path)
 }
 
 function verifyRecordChain(root, ep, recordPath, recordSha, { airDate, current = true } = {}) {
@@ -418,7 +444,9 @@ function verifyRecordChain(root, ep, recordPath, recordSha, { airDate, current =
       if (record.author_authority?.role !== expectedRoles(root, ep)?.author) throw Error('收據記錄的主筆身分與本集不符')
       files.push(ref.path, snap.path, record.acceptance.accepted_snapshot.path, ...record.acceptance.reviews.map(review => review.path),
         ...(record.acceptance.inputs_snapshots ?? []).map(item => item.path),
-        ...[record.acceptance.script_snapshot?.path, record.acceptance.voice_candidates_snapshot?.path, record.acceptance.baseline_round_record?.path].filter(Boolean))
+        ...[record.acceptance.script_snapshot?.path, record.acceptance.voice_candidates_snapshot?.path, record.acceptance.baseline_round_record?.path].filter(Boolean),
+        ...(record.acceptance.baseline_reviews ?? []).map(item => item.path),
+        ...methodSnapshotFiles(root, ep, record, dir))
       first ??= record
       ref = record.previous_revision
     }

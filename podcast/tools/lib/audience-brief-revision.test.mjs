@@ -398,6 +398,7 @@ test('有方法快照時，依 delivery 實際產生的轉向重建來源索引�
   assert.equal(good.verify().ok, true, good.verify().issues?.join('\n'))
   const context = JSON.parse(fs.readFileSync(path.join(good.root, good.recordJson().acceptance.inputs_snapshots.find(i => i.source_path.endsWith('review-context.json')).path), 'utf8'))
   assert.ok(context.source_index.some(entry => entry.source_path === 'editorial-method.md'), 'producer 的 context 有轉向')
+  assert.ok(audienceBriefRevisionFiles(good.root, good.ep).includes(`${good.ep}/cowork/method-snapshots/${methodInput.sha256}.bin`), '方法原件進證據閉包')
   const bad = fixture(t)
   // A manifest the producer could never accept (extra unbound role): reviewerContext itself refuses to build.
   assert.throws(() => bad.record({ briefExtraInputs: [methodInput], inputsExtra: setup(bad, m => ({ ...m, brief_sha256: 'b'.repeat(64) })) }))
@@ -414,8 +415,11 @@ test('diff 審查：基準輪次紀錄、diff 文字與改動事實都要能由�
     f.write(`${baselineDir}/snapshot/broadcast-script.md`, '# 第一段\n大家好，舊數字 12%。\n# 第二段\n每週對帳單。')
     f.write(`${baselineDir}/snapshot/title-and-description.md`, 'title snapshot')
     const read = p => fs.readFileSync(path.join(f.root, p), 'utf8')
-    const entry = { round: 0, attempt: 1, dir: baselineDir, issues: ['舊數字錯誤'],
-      snapshot: Object.fromEntries(['broadcast-script.md', 'title-and-description.md'].map(name => [`${baselineDir}/snapshot/${name}`, sha(read(`${baselineDir}/snapshot/${name}`))])) }
+    const rejectPath = `${baselineDir}/reviews/codex-review-1.json`
+    f.write(rejectPath, { verdict: 'REJECT', subject_sha256: 'c'.repeat(64), issues: ['舊數字錯誤'], reason: 'fixture rejection of the baseline round for isolated test.' })
+    const entry = { round: 0, attempt: 1, dir: baselineDir, verdict: 'REJECT', issues: ['舊數字錯誤'],
+      snapshot: Object.fromEntries(['broadcast-script.md', 'title-and-description.md'].map(name => [`${baselineDir}/snapshot/${name}`, sha(read(`${baselineDir}/snapshot/${name}`))])),
+      archived_reviews: { [rejectPath]: sha(read(rejectPath)) } }
     entry.record_sha256 = digest(entry)
     const scopeFor = (accepted, overrides = {}) => {
       const adopted = name => read(Object.keys(accepted.snapshot).find(file => file.endsWith(`/snapshot/${name}`)))
@@ -438,11 +442,20 @@ test('diff 審查：基準輪次紀錄、diff 文字與改動事實都要能由�
   const g = setup(good)
   good.record({ rounds: [g.entry], mutate: accepted => ({ ...accepted, review_scope: g.scopeFor(accepted) }) })
   assert.equal(good.verify().ok, true, good.verify().issues?.join('\n'))
+  const closure = audienceBriefRevisionFiles(good.root, good.ep)
+  assert.ok(good.recordJson().acceptance.baseline_reviews.every(item => closure.includes(item.path)), '退稿原文快照進證據閉包')
   for (const [label, overrides, rounds, pattern] of [
     ['facts removed', { facts: [] }, null, /改動事實/u],
     ['arbitrary diff text', { diffText: 'diff text' }, null, /diff/u],
     ['missing Codex evidence', { noEvidence: true }, null, /沒有逐一驗證/u],
     ['fake baseline record', {}, entry => [{ ...entry, issues: [] }], /基準/u],
+    // Internally consistent but never rejected: no REJECT witness, record hash recomputed.
+    ['no rejection witness', {}, entry => { const { record_sha256, ...rest } = entry; const forged = { ...rest, archived_reviews: {} }; return [{ ...forged, record_sha256: digest(forged) }] }, /基準/u],
+    ['witness issues differ', {}, entry => {
+      const { record_sha256, ...rest } = entry
+      const forged = { ...rest, issues: ['自填退稿理由'] }
+      return [{ ...forged, record_sha256: digest(forged) }]
+    }, /基準/u],
   ]) {
     const f = fixture(t)
     const x = setup(f)
