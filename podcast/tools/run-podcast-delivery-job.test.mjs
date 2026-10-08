@@ -1077,6 +1077,10 @@ test('script revision after delivery keeps the job receipt and archives the prio
   assert.equal(state.superseded_acceptances[0].accepted_sha256, prior.accepted_sha256)
   assert.deepEqual(state.superseded_acceptances[0].accepted, prior.accepted)
   assert.equal(state.superseded_acceptances[0].delivery_receipt_sha256, prior.delivery_receipt_sha256)
+  assert.equal(state.superseded_acceptances[0].status, 'DELIVERED')
+  assert.equal(state.superseded_acceptances[0].superseded_reason, 'input_revision')
+  assert.equal(state.superseded_acceptances[0].accepted_digest_valid, true)
+  assert.equal(state.superseded_acceptances[0].rounds_count, prior.rounds.length)
   assert.equal(state.accepted, undefined, '舊版採用不得沿用成新版的採用')
   assert.equal(inspectDeliveryEvidence(f.root, f.ep).ok, false, '新版尚未互審時錄前證據不得成立')
   f.write(`${f.ep}/cowork/staged/broadcast-script.md`, '# 第一段\n大家好，第三版。\n# 第二段\n每週對帳單。\n# 第三段\n持倉。')
@@ -1087,6 +1091,30 @@ test('script revision after delivery keeps the job receipt and archives the prio
   const after = JSON.parse(fs.readFileSync(path.join(f.root, f.job, 'latest.json'), 'utf8'))
   assert.equal(after.superseded_acceptances?.length, 1, '擋下時也不得丟掉上一版採用證據')
   assert.equal(after.superseded_acceptances[0].accepted_sha256, prior.accepted_sha256)
+})
+
+test('same-version rerun on a cross-episode or malformed state blocks without rewriting it', async t => {
+  for (const mutate of [s => ({ ...s, episode: 'ep99' }), s => ({ ...s, schema_version: 'other' }), s => ({ ...s, delivery_receipt_sha256: 'not-a-sha' })]) {
+    const f = fixture(t)
+    assert.equal((await runDeliveryJob(f.options)).status, 'DELIVERED')
+    const stateFile = path.join(f.root, f.job, 'latest.json')
+    f.write(`${f.job}/latest.json`, mutate(JSON.parse(fs.readFileSync(stateFile, 'utf8'))))
+    const before = fs.readFileSync(stateFile)
+    const models = f.activity.models
+    const result = await runDeliveryJob(f.options)
+    assert.equal(result.error, 'DELIVERY_STATE_INVALID')
+    assert.equal(f.activity.models, models)
+    assert.ok(fs.readFileSync(stateFile).equals(before), '無效 state 原件保留不覆寫')
+  }
+})
+
+test('a committed delivery receipt that went missing is reported, not silently regenerated', async t => {
+  const f = fixture(t)
+  assert.equal((await runDeliveryJob(f.options)).status, 'DELIVERED')
+  fs.rmSync(path.join(f.root, f.ep, 'cowork/delivery-receipt.json'))
+  const result = await runDeliveryJob(f.options)
+  assert.equal(result.error, 'DELIVERY_RECEIPT_MISSING')
+  assert.equal(fs.existsSync(path.join(f.root, f.ep, 'cowork/delivery-receipt.json')), false)
 })
 
 test('a receipt known only as the pending SHA (crash between persist and rename) is still the job own receipt', async t => {
@@ -1110,7 +1138,7 @@ test('receipt SHA from another episode or an invalid prior state is never inheri
   f.write(`${f.ep}/cowork/staged/broadcast-script.md`, '# 第一段\n大家好，跨集測試。\n# 第二段\n每週對帳單。\n# 第三段\n持倉。')
   const models = f.activity.models
   const blocked = await runDeliveryJob(f.options)
-  assert.equal(blocked.error, 'DELIVERY_RECEIPT_OWNER_EDIT_PRESERVED')
+  assert.equal(blocked.error, 'DELIVERY_STATE_INVALID')
   assert.equal(f.activity.models, models)
   assert.equal(JSON.parse(fs.readFileSync(stateFile, 'utf8')).superseded_acceptances?.length ?? 0, 0)
 })

@@ -444,6 +444,14 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     delete inputs[`${ep}/cowork/review.md`]
     const inputSha = digest(inputs)
     const prior = fs.existsSync(stateFile) ? json(stateFile) : null
+    // A state from another episode or with malformed ownership hashes is evidence
+    // to inspect, never a base to resume from or overwrite (EP61 review R1-1).
+    if (prior && !(prior.schema_version === 'podcast-delivery/v1' && prior.episode === ep
+      && ['delivery_receipt_sha256', 'pending_receipt_sha256'].every(key => prior[key] == null || HEX64.test(prior[key]))
+      && (!prior.accepted || HEX64.test(prior.accepted_sha256 ?? '')))) {
+      return { ...base, status: 'REPAIR_REQUIRED', error: 'DELIVERY_STATE_INVALID',
+        next_action: `Code 檢查 ${path.relative(root, stateFile)}：集數、schema 或收據 SHA 不合法；原件保留不覆寫，不叫模型。` }
+    }
     if (prior?.active_child && groupAlive(prior.active_child.pgid)) return { ...base, status: 'REVIEW_PROCESS_WAITING', active_child: prior.active_child,
       next_action: '前輪 reviewer 子程序仍存活；不啟動第二個模型。待整個 process group 消失後由下一個 tick 接續。' }
     const inputRevisionChanged = prior?.input_sha256 !== inputSha
@@ -473,9 +481,11 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
           // Append-only: a new input version must not erase the prior two-model acceptance.
           superseded_acceptances: !priorOwned ? [] : [...(prior.superseded_acceptances ?? []), ...(prior.accepted
             && !(prior.superseded_acceptances ?? []).some(entry => entry.accepted_sha256 === prior.accepted_sha256) ? [{
-            input_sha256: prior.input_sha256, accepted: prior.accepted, accepted_sha256: prior.accepted_sha256,
-            delivery_receipt_sha256: prior.delivery_receipt_sha256 ?? null, completed_at: prior.completed_at ?? null,
-            superseded_at: now.toISOString(),
+            input_sha256: prior.input_sha256, status: prior.status ?? null, accepted: prior.accepted, accepted_sha256: prior.accepted_sha256,
+            accepted_digest_valid: digest(prior.accepted) === prior.accepted_sha256,
+            delivery_receipt_sha256: prior.delivery_receipt_sha256 ?? null, pending_receipt_sha256: prior.pending_receipt_sha256 ?? null,
+            completed_at: prior.completed_at ?? null, rounds_count: prior.rounds?.length ?? 0,
+            superseded_reason: 'input_revision', superseded_at: now.toISOString(),
           }] : [])],
           status: 'REVIEW_PENDING',
           ...(codeRepair
@@ -511,6 +521,8 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     if (state.status === 'REVIEW_PROCESS_WAITING') delete state.next_action
     const knownReceipt = fingerprint(root, `${ep}/cowork/delivery-receipt.json`)
     if (knownReceipt !== null && ![state.delivery_receipt_sha256, state.pending_receipt_sha256].includes(knownReceipt)) throw Error('DELIVERY_RECEIPT_OWNER_EDIT_PRESERVED')
+    // A committed receipt that vanished is missing evidence, not a first delivery.
+    if (knownReceipt === null && state.delivery_receipt_sha256) throw Error('DELIVERY_RECEIPT_MISSING')
     if (state.pending_feedback) { if (note(state.pending_feedback)) delete state.pending_feedback; persist() }
     // An editorial REJECT needs a new input version, not another paid opinion
     // about identical bytes. Normal scheduled runs keep the two-round cap.
