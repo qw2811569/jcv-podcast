@@ -7,6 +7,7 @@ import test from 'node:test'
 import { recordAudienceBriefRevision, verifyAudienceBriefRevision, audienceBriefRevisionFiles } from './audience-brief-revision.mjs'
 import { voiceDefenseCandidates } from './voice-defense-candidates.mjs'
 import { reviewerContext } from '../run-podcast-delivery-job.mjs'
+import { lineDiff, factTokens } from './revision-diff.mjs'
 
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 const digest = value => sha(JSON.stringify(value))
@@ -28,7 +29,7 @@ function fixture(t, ep = 'ep58') {
     staged: { path: `${ep}/cowork/staged/audience-brief.json`, sha256: sha(original), bytes: original.length },
     canonical: { path: `${ep}/audience-brief.json`, sha256: sha(original), bytes: original.length },
   })
-  const build = (revised, { stepsEnd = '2026-10-14T09:30:00Z' } = {}) => {
+  const build = (revised, { stepsEnd = '2026-10-14T09:30:00Z', inputsExtra = {}, codexFacts = null } = {}) => {
     write(`${ep}/audience-brief.json`, revised)
     const script = '# 第一段\n大家好。\n# 第二段\n每週對帳單。'
     const briefText = phase => JSON.stringify({ episode: ep, phase, task: `${phase} task`,
@@ -42,7 +43,7 @@ function fixture(t, ep = 'ep58') {
     const inputs = { [`${ep}/cowork/staged/broadcast-script.md`]: sha(script), [`${ep}/cowork/staged/research-pack.md`]: sha('research snapshot'),
       [`${ep}/cowork/staged/title-and-description.md`]: sha('title snapshot'),
       [`${ep}/cowork/brief.research.json`]: sha(briefText('research')), [`${ep}/cowork/brief.writing.json`]: sha(briefText('writing')),
-      $cowork_self_review: digest(['ok']) }
+      $cowork_self_review: digest(['ok']), ...inputsExtra }
     // Full delivery proposal: seven support files and three canonical copies.
     const proposal = Object.fromEntries(['research-claude.md', 'research-codex.md', 'editorial-debate.md', 'editorial-thesis.md',
       'rundown.md', 'script-focus-contract.json', 'research.md', 'draft.md', 'title-and-description.md']
@@ -52,7 +53,7 @@ function fixture(t, ep = 'ep58') {
     proposal['research.md'] = { source: `${ep}/cowork/staged/research-pack.md`, before: null, after: sha('research snapshot') }
     proposal['title-and-description.md'] = { source: `${ep}/cowork/staged/title-and-description.md`, before: null, after: sha('title snapshot') }
     const subject = digest({ inputs, proposal })
-    const review = { verdict: 'ACCEPT', subject_sha256: subject, issues: [], reason: REASON,
+    const review = { verdict: 'ACCEPT', subject_sha256: subject, issues: [], reason: REASON, ...(codexFacts ? { changed_facts_verified: codexFacts } : {}),
       ...(Number(ep.slice(2)) >= 59 ? { voice_defense_audit: { script_sha256: sha(script), candidates_sha256: voiceSha,
         dispositions: Object.fromEntries(voiceDefenseCandidates(script).map(row => [row.id, 'KEEP'])) } } : {}) }
     write(`${job}/codex-review-1.json`, review)
@@ -80,8 +81,9 @@ function fixture(t, ep = 'ep58') {
     return { accepted, inputs }
   }
   const state = { prepared: null }
-  const record = ({ revised = '{"brief":"revised by delivery review"}', at = '2026-10-14T10:00:00Z', mutate = x => x, stepsEnd, attempt = 1 } = {}) => {
-    const { accepted, inputs } = build(revised, { stepsEnd })
+  const record = ({ revised = '{"brief":"revised by delivery review"}', at = '2026-10-14T10:00:00Z', mutate = x => x, stepsEnd, attempt = 1,
+    inputsExtra = {}, codexFacts = null } = {}) => {
+    const { accepted, inputs } = build(revised, { stepsEnd, inputsExtra, codexFacts })
     const final = mutate(accepted)
     return recordAudienceBriefRevision({ root, ep, airDate: '2026-10-14', accepted: final, acceptedSha256: digest(final), inputs,
       attempt, clock: () => new Date(at), prepared: state.prepared, onPrepared: ref => { state.prepared = ref } })
@@ -360,4 +362,74 @@ test('審查範圍不合法、或 diff 審查的改動事實沒逐一驗證，�
     const f = fixture(t)
     assert.throws(() => f.record({ mutate: accepted => ({ ...accepted, review_scope: scope }) }), /審查範圍|改動事實/u, label)
   }
+})
+
+test('來源索引路徑轉向要有方法快照依據；偽造轉向或重複條目都不認', t => {
+  for (const [label, edit] of [
+    ['forged redirect', context => { context.source_index[0] = { ...context.source_index[0], source_path: context.source_index[0].path, path: 'elsewhere.json' } }],
+    ['duplicate entry', context => { context.source_index.unshift({ ...context.source_index[0], phases: ['writing'] }) }],
+  ]) {
+    const f = fixture(t)
+    assert.throws(() => f.record({ mutate: accepted => {
+      const file = path.join(f.root, accepted.reviewer_context.path)
+      const context = JSON.parse(fs.readFileSync(file, 'utf8'))
+      edit(context)
+      fs.writeFileSync(file, JSON.stringify(context))
+      return { ...accepted, reviewer_context: { ...accepted.reviewer_context, sha256: sha(fs.readFileSync(file)) } }
+    } }), /互審讀入契約/u, label)
+  }
+})
+
+test('有方法快照時，依快照紀錄的轉向重建來源索引並通過', t => {
+  const f = fixture(t)
+  const manifestPath = `${f.ep}/cowork/method-snapshots/manifest.json`
+  const snapshotPath = `${f.ep}/cowork/method-snapshots/${'a'.repeat(64)}.bin`
+  const manifestText = JSON.stringify({ schema_version: 'method-snapshots/v1', episode: f.ep,
+    inputs: [{ role: 'market_pack', source_path: `${f.ep}/market-pack.json`, sha256: 'a'.repeat(64), bytes: 10, snapshot_path: snapshotPath }] })
+  const manifestSha = sha(manifestText)
+  f.record({ mutate: accepted => {
+    f.write(manifestPath, manifestText)
+    // Producer semantics: a bound role's path becomes the snapshot, source_path keeps the brief path.
+    const file = path.join(f.root, accepted.reviewer_context.path)
+    const context = JSON.parse(fs.readFileSync(file, 'utf8'))
+    context.source_index = context.source_index.map(({ phases, ...entry }) => ({ ...entry, path: snapshotPath, source_path: entry.path, phases }))
+    fs.writeFileSync(file, JSON.stringify(context))
+    return { ...accepted, reviewer_context: { ...accepted.reviewer_context, sha256: sha(fs.readFileSync(file)) } }
+  }, inputsExtra: { [manifestPath]: manifestSha } })
+  const result = f.verify()
+  assert.equal(result.ok, true, result.issues?.join('\n'))
+  assert.ok(audienceBriefRevisionFiles(f.root, f.ep).some(p => p.endsWith('method-snapshots-manifest.json') || p.includes('manifest.json')))
+})
+
+test('diff 審查的改動事實清單要與封存的前後快照真差異一致', t => {
+  const base = () => {
+    const f = fixture(t)
+    const baselineDir = `data/delivery-jobs/${f.ep}/round-0/snapshot`
+    f.write(`${baselineDir}/broadcast-script.md`, '# 第一段\n大家好，舊數字 12%。\n# 第二段\n每週對帳單。')
+    f.write(`${baselineDir}/title-and-description.md`, 'title snapshot')
+    f.write(`data/delivery-jobs/${f.ep}/round-1/revision-diff.md`, 'diff text')
+    return f
+  }
+  const diffScope = (f, facts) => ({ mode: 'diff', baseline_round: 0, diff: `data/delivery-jobs/${f.ep}/round-1/revision-diff.md`,
+    diff_sha256: sha(fs.readFileSync(path.join(f.root, `data/delivery-jobs/${f.ep}/round-1/revision-diff.md`))), facts })
+  const good = base()
+  const read = p => fs.readFileSync(path.join(good.root, p), 'utf8')
+  const ep = good.ep
+  // Same rule as delivery's planReviewScope: tokens from the baseline→adopted diff of script and title.
+  const expectedFacts = () => [...new Set([
+    ...factTokens(lineDiff(read(`data/delivery-jobs/${ep}/round-0/snapshot/broadcast-script.md`), read(`data/delivery-jobs/${ep}/round-1/snapshot/broadcast-script.md`))),
+    ...factTokens(lineDiff(read(`data/delivery-jobs/${ep}/round-0/snapshot/title-and-description.md`), read(`data/delivery-jobs/${ep}/round-1/snapshot/title-and-description.md`))),
+  ])]
+  good.record({ mutate: accepted => {
+    const facts = expectedFacts()
+    assert.ok(facts.length > 0, 'fixture diff must carry at least one fact token')
+    for (const review of accepted.reviews) {
+      const file = path.join(good.root, review)
+      fs.writeFileSync(file, JSON.stringify({ ...JSON.parse(fs.readFileSync(file, 'utf8')), changed_facts_verified: facts.map(token => ({ token, evidence: '研究包第一段' })) }))
+    }
+    return { ...accepted, review_scope: diffScope(good, facts) }
+  } })
+  assert.equal(good.verify().ok, true, good.verify().issues?.join('\n'))
+  const forged = base()
+  assert.throws(() => forged.record({ mutate: accepted => ({ ...accepted, review_scope: diffScope(forged, []) }) }), /改動事實/u)
 })
