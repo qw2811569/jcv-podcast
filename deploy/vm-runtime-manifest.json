@@ -447,7 +447,7 @@
     },
     {
       "path": "podcast/tools/lib/audience-brief-revision.mjs",
-      "sha256": "96a82a6614b948a6923ae66d9e9674f140cf2f765ce0662650377396ad3d94d8"
+      "sha256": "148eb5f3b913b47c84d33d6bcdcf0696f021a14ca598c61b73533ac09fc42418"
     },
     {
       "path": "podcast/tools/lib/audience-tone-contract.mjs",
