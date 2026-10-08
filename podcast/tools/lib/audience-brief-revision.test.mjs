@@ -6,6 +6,7 @@ import path from 'node:path'
 import test from 'node:test'
 import { recordAudienceBriefRevision, verifyAudienceBriefRevision, audienceBriefRevisionFiles } from './audience-brief-revision.mjs'
 import { voiceDefenseCandidates } from './voice-defense-candidates.mjs'
+import { reviewerContext } from '../run-podcast-delivery-job.mjs'
 
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 const digest = value => sha(JSON.stringify(value))
@@ -30,6 +31,9 @@ function fixture(t, ep = 'ep58') {
   const build = (revised, { stepsEnd = '2026-10-14T09:30:00Z' } = {}) => {
     write(`${ep}/audience-brief.json`, revised)
     const script = '# 第一段\n大家好。\n# 第二段\n每週對帳單。'
+    const briefText = phase => JSON.stringify({ episode: ep, phase, task: `${phase} task`,
+      required_inputs: [{ role: 'market_pack', path: `${ep}/market-pack.json`, sha256: 'a'.repeat(64), bytes: 10 }] })
+    for (const phase of ['research', 'writing']) write(`${ep}/cowork/brief.${phase}.json`, briefText(phase))
     const scriptPath = `${job}/round-1/snapshot/broadcast-script.md`
     write(scriptPath, script)
     const voicePath = `${job}/round-1/voice-candidates.json`
@@ -37,7 +41,7 @@ function fixture(t, ep = 'ep58') {
     const voiceSha = sha(fs.readFileSync(path.join(root, voicePath)))
     const inputs = { [`${ep}/cowork/staged/broadcast-script.md`]: sha(script), [`${ep}/cowork/staged/research-pack.md`]: sha('research snapshot'),
       [`${ep}/cowork/staged/title-and-description.md`]: sha('title snapshot'),
-      [`${ep}/cowork/brief.research.json`]: sha('{"phase":"research"}'), [`${ep}/cowork/brief.writing.json`]: sha('{"phase":"writing"}'),
+      [`${ep}/cowork/brief.research.json`]: sha(briefText('research')), [`${ep}/cowork/brief.writing.json`]: sha(briefText('writing')),
       $cowork_self_review: digest(['ok']) }
     // Full delivery proposal: seven support files and three canonical copies.
     const proposal = Object.fromEntries(['research-claude.md', 'research-codex.md', 'editorial-debate.md', 'editorial-thesis.md',
@@ -57,19 +61,16 @@ function fixture(t, ep = 'ep58') {
     const titlePath = `${job}/round-1/snapshot/title-and-description.md`
     write(researchPath, 'research snapshot')
     write(titlePath, 'title snapshot')
-    for (const phase of ['research', 'writing']) write(`${ep}/cowork/brief.${phase}.json`, `{"phase":"${phase}"}`)
-    const briefSha = phase => sha(`{"phase":"${phase}"}`)
     const contextPath = `${job}/round-1/review-context.json`
-    const contextBytes = JSON.stringify({ schema_version: 'podcast-review-context/v1', episode: ep,
-      briefs: ['research', 'writing'].map(phase => ({ phase, path: `${ep}/cowork/brief.${phase}.json`, sha256: briefSha(phase) })) })
-    write(contextPath, contextBytes)
     const memoPath = `${job}/claude-review-1.md`
     write(memoPath, 'independent Claude memo')
+    const contextBytes = JSON.stringify(reviewerContext(root, ep, inputs))
+    write(contextPath, contextBytes)
     const accepted = { subject, proposal, reviews: [`${job}/codex-review-1.json`, `${job}/claude-final-1.json`],
       snapshot: { [scriptPath]: sha(script), [researchPath]: sha('research snapshot'), [titlePath]: sha('title snapshot') },
       voice_candidates: { path: voicePath, sha256: voiceSha },
       reviewer_context: { path: contextPath, sha256: sha(contextBytes) },
-      review_mode: 'post-writing-mutual-review', claude_memo: memoPath,
+      review_mode: 'post-writing-mutual-review', claude_memo: memoPath, review_scope: { mode: 'full', reason: 'fixture first round' },
       review_roles: { author: 'claude-code', claude: 'same-model-second-read', codex: 'cross-model-independent-review' },
       model_steps: [
         { label: 'claude-review', code: 0, started_at: '2026-10-14T09:00:00Z', finished_at: '2026-10-14T09:10:00Z' },
@@ -198,12 +199,13 @@ test('收據路徑經過 symlink 或逃出本集目錄就不認', t => {
   assert.equal(f.verify().ok, false)
 })
 
-test('被引用的當輪原件（稿、研究包、標題快照、互審讀入契約、Claude 初讀）都封存並驗證', t => {
+test('被引用的當輪原件（稿、研究包、標題快照、互審讀入契約與其兩份 brief、Claude 初讀）都封存並驗證', t => {
   const f = fixture(t)
   f.record()
   const record = f.recordJson()
   const sources = record.acceptance.inputs_snapshots.map(item => item.source_path).sort()
-  assert.deepEqual(sources, [`data/delivery-jobs/${f.ep}/claude-review-1.md`, `data/delivery-jobs/${f.ep}/round-1/review-context.json`,
+  assert.deepEqual(sources, [`${f.ep}/cowork/brief.research.json`, `${f.ep}/cowork/brief.writing.json`,
+    `data/delivery-jobs/${f.ep}/claude-review-1.md`, `data/delivery-jobs/${f.ep}/round-1/review-context.json`,
     `data/delivery-jobs/${f.ep}/round-1/snapshot/broadcast-script.md`, `data/delivery-jobs/${f.ep}/round-1/snapshot/research-pack.md`,
     `data/delivery-jobs/${f.ep}/round-1/snapshot/title-and-description.md`].sort())
   for (const item of record.acceptance.inputs_snapshots) assert.ok(audienceBriefRevisionFiles(f.root, f.ep).includes(item.path), item.path)
@@ -331,4 +333,31 @@ test('角色組合必須符合本集主筆身分，換成另一組合法角色�
   const f = fixture(t)
   assert.throws(() => f.record({ mutate: accepted => ({ ...accepted,
     review_roles: { author: 'cowork', claude: 'second-session-review', codex: 'cross-model-independent-review' } }) }), /本集主筆身分/u)
+})
+
+test('互審讀入契約的語意內容（contract、來源索引）要能由封存的兩份 brief 重建', t => {
+  for (const [label, edit] of [
+    ['contract', context => { context.briefs[0].contract.task = 'something else' }],
+    ['source index', context => { context.source_index = [] }],
+    ['input count', context => { context.briefs[1].required_inputs_count = 9 }],
+  ]) {
+    const f = fixture(t)
+    assert.throws(() => f.record({ mutate: accepted => {
+      const file = path.join(f.root, accepted.reviewer_context.path)
+      const context = JSON.parse(fs.readFileSync(file, 'utf8'))
+      edit(context)
+      fs.writeFileSync(file, JSON.stringify(context))
+      return { ...accepted, reviewer_context: { ...accepted.reviewer_context, sha256: sha(fs.readFileSync(file)) } }
+    } }), /互審讀入契約/u, label)
+  }
+})
+
+test('審查範圍不合法、或 diff 審查的改動事實沒逐一驗證，都不寫', t => {
+  for (const [label, scope] of [
+    ['bad mode', { mode: 'partial' }],
+    ['diff without facts proof', { mode: 'diff', diff: null, diff_sha256: null, facts: ['3,700 億'] }],
+  ]) {
+    const f = fixture(t)
+    assert.throws(() => f.record({ mutate: accepted => ({ ...accepted, review_scope: scope }) }), /審查範圍|改動事實/u, label)
+  }
 })

@@ -28,3 +28,10 @@ export function signedDeliveryReview(file, subject, ep, scriptFile, candidateRec
       Object.values(dispositions).every(value => value === 'KEEP')
   } catch { return false }
 }
+
+// Diff-mode review: Codex must cover every changed fact token with evidence; returns the uncovered ones.
+export function verifiedFacts(decision, facts) {
+  const rows = Array.isArray(decision?.changed_facts_verified) ? decision.changed_facts_verified : []
+  const ok = new Set(rows.filter(r => typeof r?.token === 'string' && typeof r?.evidence === 'string' && r.evidence.trim().length >= 4).map(r => r.token))
+  return facts.filter(token => !ok.has(token))
+}

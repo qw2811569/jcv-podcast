@@ -22,7 +22,7 @@ import { hasBoundSourceFreeze, readActiveBoundMethodSnapshots } from './lib/boun
 import { voiceDefenseCandidates } from './lib/voice-defense-candidates.mjs'
 import { recordAudienceBriefRevision } from './lib/audience-brief-revision.mjs'
 import { SUPPORT, COPIES } from './lib/delivery-proposal-files.mjs'
-import { signedDeliveryReview as signed } from './lib/delivery-review-signature.mjs'
+import { signedDeliveryReview as signed, verifiedFacts } from './lib/delivery-review-signature.mjs'
 import { resolveWednesdayMarketProjection } from './lib/wednesday-market-projection.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
@@ -285,11 +285,6 @@ export function planReviewScope(root, ep, rounds, inputs, roundDir) {
   // Codex 還沒讀過，仍全稿。兩方簽名一樣綁當版 subject。
   if (baseline.screen_reject) return { mode: 'full', claude_mode: 'diff', ...base, reason: screenReason, ...diff }
   return { mode: 'diff', ...base, reason: '只有口播稿／標題與描述改動，其他輸入與段落結構同基準', ...diff }
-}
-function verifiedFacts(decision, facts) {
-  const rows = Array.isArray(decision?.changed_facts_verified) ? decision.changed_facts_verified : []
-  const ok = new Set(rows.filter(r => typeof r?.token === 'string' && typeof r?.evidence === 'string' && r.evidence.trim().length >= 4).map(r => r.token))
-  return facts.filter(token => !ok.has(token))
 }
 // Read-only consumer used by recording-ready. This proves current-version Code
 // acceptance AFTER the local Claude Code authoring lane; it never claims these reviews preceded writing.

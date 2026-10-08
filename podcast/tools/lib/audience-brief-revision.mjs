@@ -8,7 +8,7 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
-import { signedDeliveryReview } from './delivery-review-signature.mjs'
+import { signedDeliveryReview, verifiedFacts } from './delivery-review-signature.mjs'
 import { SUPPORT, COPIES } from './delivery-proposal-files.mjs'
 import { podcastAuthorRole } from './podcast-author-policy.mjs'
 
@@ -81,8 +81,10 @@ function expectedRoles(root, ep) {
 const roundOf = (relative, ep, name, ext) => relative?.match(new RegExp(`^data/delivery-jobs/${ep}/${name}-(\\d+)\\.${ext}$`, 'u'))?.[1] ?? null
 
 // Every original the accepted object points at, with the hash it declared.
-function referencedInputs(accepted) {
+function referencedInputs(accepted, ep, inputs) {
   const items = Object.entries(accepted.snapshot ?? {}).map(([source, declared]) => ({ source, declared }))
+  // The two briefs the reviewer context was built from, so the context can be rebuilt offline.
+  for (const phase of ['research', 'writing']) items.push({ source: `${ep}/cowork/brief.${phase}.json`, declared: inputs?.[`${ep}/cowork/brief.${phase}.json`] ?? null })
   if (accepted.reviewer_context?.path) items.push({ source: accepted.reviewer_context.path, declared: accepted.reviewer_context.sha256 })
   if (accepted.claude_memo) items.push({ source: accepted.claude_memo, declared: null })
   if (accepted.review_scope?.diff) items.push({ source: accepted.review_scope.diff, declared: accepted.review_scope.diff_sha256 })
@@ -114,23 +116,48 @@ function acceptedShapeIssue(accepted, ep, attempt, inputs, root) {
   return null
 }
 // delivery: when research-claude.md had no prior canonical, it is the exact Claude memo.
+function scopeIssue(accepted, codexReview) {
+  const scope = accepted.review_scope
+  if (!scope || !['full', 'diff'].includes(scope.mode)) return '審查範圍不合法'
+  if (scope.mode !== 'diff') return null
+  if (typeof scope.diff !== 'string' || !HEX64.test(scope.diff_sha256 ?? '') || !Array.isArray(scope.facts)) return '審查範圍不合法：diff 審查缺差異依據'
+  return verifiedFacts(codexReview, scope.facts).length ? 'diff 審查的改動事實沒有逐一驗證' : null
+}
 function memoAdoptionIssue(accepted, memoBytes) {
   const item = accepted.proposal?.['research-claude.md']
   return item?.before === null && sha(memoBytes) !== item.after ? 'Claude 初讀原文不是被採用的 research-claude.md' : null
 }
 // The reviewer context must describe this episode (content, not just a hash).
-function contextIssue(bytes, ep, inputs) {
+function contextIssue(bytes, ep, inputs, briefBytes) {
   try {
     const context = JSON.parse(bytes)
     if (context.schema_version !== 'podcast-review-context/v1' || context.episode !== ep) return '互審讀入契約不是本集'
-    // It must describe the same two briefs whose hashes are in the reviewed inputs.
-    for (const phase of ['research', 'writing']) {
-      const brief = `${ep}/cowork/brief.${phase}.json`
-      const entry = (context.briefs ?? []).find(item => item.phase === phase)
-      if (entry?.path !== brief || !inputs?.[brief] || entry.sha256 !== inputs[brief]) return `互審讀入契約的 ${phase} brief 與被審 inputs 不符`
-    }
+    // Rebuild what delivery's reviewerContext derives from the two briefs and compare.
+    const expectedIndex = new Map()
+    const briefs = ['research', 'writing'].map(phase => {
+      const relative = `${ep}/cowork/brief.${phase}.json`
+      const raw = briefBytes(relative)
+      if (!raw || !inputs?.[relative] || sha(raw) !== inputs[relative]) throw Error(`${phase} brief 與被審 inputs 不符`)
+      const { required_inputs: requiredInputs, ...contract } = JSON.parse(raw)
+      if (!Array.isArray(requiredInputs)) throw Error(`${phase} brief 沒有 required_inputs`)
+      for (const { sha256, bytes: size, ...semantic } of requiredInputs) {
+        const key = JSON.stringify(semantic)
+        if (!expectedIndex.has(key)) expectedIndex.set(key, [])
+        expectedIndex.get(key).push(phase)
+      }
+      return { phase, path: relative, sha256: inputs[relative], required_inputs_count: requiredInputs.length,
+        required_inputs_sha256: digest(requiredInputs), contract }
+    })
+    if (JSON.stringify(context.briefs) !== JSON.stringify(briefs)) return '互審讀入契約的 brief 摘要與封存 brief 重建結果不同'
+    // Bound method snapshots may redirect a source path; normalize back to the brief's own path.
+    const actualIndex = new Map((Array.isArray(context.source_index) ? context.source_index : []).map(entry => {
+      const { phases, source_path: sourcePath, ...rest } = entry
+      return [JSON.stringify(sourcePath ? { ...rest, path: sourcePath } : rest), phases]
+    }))
+    const flat = map => JSON.stringify([...map.entries()].sort(([a], [b]) => a.localeCompare(b)))
+    if (flat(actualIndex) !== flat(expectedIndex)) return '互審讀入契約的來源索引與封存 brief 不符'
     return null
-  } catch { return '互審讀入契約無法解析' }
+  } catch (error) { return `互審讀入契約無法重建：${error.message}` }
 }
 
 
@@ -157,7 +184,7 @@ function checkAcceptance(root, ep, record, dir) {
   if (digest({ inputs: acceptance.inputs, proposal: accepted.proposal }) !== acceptance.subject) throw Error('採用 subject 無法由收據重算')
   const shape = acceptedShapeIssue(accepted, ep, record.producer?.attempt, acceptance.inputs, root)
   if (shape) throw Error(shape)
-  const expectedInputs = referencedInputs(accepted)
+  const expectedInputs = referencedInputs(accepted, ep, acceptance.inputs)
   const archived = acceptance.inputs_snapshots ?? []
   if (archived.length !== expectedInputs.length) throw Error('當輪原件封存數量不符')
   expectedInputs.forEach(({ source, declared }, index) => {
@@ -165,7 +192,12 @@ function checkAcceptance(root, ep, record, dir) {
     if (item?.source_path !== source || (declared && item.sha256 !== declared)) throw Error(`當輪原件與 accepted 宣告不符：${source}`)
     const bytes = regularBytes(root, item.path, dir)
     if (sha(bytes) !== item.sha256) throw Error(`當輪原件快照不符：${source}`)
-    if (source === accepted.reviewer_context?.path && contextIssue(bytes, ep, acceptance.inputs)) throw Error(contextIssue(bytes, ep, acceptance.inputs))
+    if (source === accepted.reviewer_context?.path) {
+      // Rebuild from the archived briefs only, never the current staged files.
+      const archivedBrief = relative => { const item = archived.find(entry => entry.source_path === relative); return item ? regularBytes(root, item.path, dir) : null }
+      const problem = contextIssue(bytes, ep, acceptance.inputs, archivedBrief)
+      if (problem) throw Error(problem)
+    }
     if (source === accepted.claude_memo && memoAdoptionIssue(accepted, bytes)) throw Error(memoAdoptionIssue(accepted, bytes))
   })
   let scriptFile = null, candidateReceipt = null
@@ -186,6 +218,8 @@ function checkAcceptance(root, ep, record, dir) {
     if (sha(fs.readFileSync(file)) !== review.sha256) throw Error(`審查原文快照不符：${review.role}`)
     if (!signedDeliveryReview(file, acceptance.subject, ep, scriptFile, candidateReceipt)) throw Error(`審查原文未通過 delivery 簽名契約：${review.role}`)
   })
+  const scopeProblem = scopeIssue(accepted, JSON.parse(regularBytes(root, reviews[0].path, dir)))
+  if (scopeProblem) throw Error(scopeProblem)
   const finished = reviewFinishedAt(accepted)
   if (Number.isNaN(finished) || finished !== Date.parse(acceptance.review_finished_at)) throw Error('三階段審查執行紀錄不符')
   return accepted
@@ -207,6 +241,7 @@ export function recordAudienceBriefRevision({ root, ep, airDate, accepted, accep
   const reviewFiles = accepted.reviews ?? []
   const shapeIssue = acceptedShapeIssue(accepted, ep, attempt, inputs, root)
     ?? (accepted.claude_memo ? memoAdoptionIssue(accepted, regularBytes(root, accepted.claude_memo)) : null)
+    ?? (accepted.reviews?.[0] ? scopeIssue(accepted, JSON.parse(regularBytes(root, accepted.reviews[0]))) : null)
   if (shapeIssue) throw Error(`AUDIENCE_REVISION_REVIEW_INVALID ${shapeIssue}`)
   if (digest(accepted) !== acceptedSha256 || digest({ inputs, proposal: accepted.proposal }) !== accepted.subject) throw Error('AUDIENCE_REVISION_SUBJECT_MISMATCH')
   const finished = reviewFinishedAt(accepted)
@@ -232,10 +267,11 @@ export function recordAudienceBriefRevision({ root, ep, airDate, accepted, accep
   const scriptSource = Object.keys(accepted.snapshot ?? {}).find(file => file.endsWith('/snapshot/broadcast-script.md'))
   const voiceSource = accepted.voice_candidates?.path
   const reviews = reviewFiles.map((source, index) => snapshot(`review-${index}.json`, regularBytes(root, source), { role: REVIEW_ROLES[index], source_path: source }))
-  const inputsSnapshots = referencedInputs(accepted).map(({ source, declared }, index) => {
+  const inputsSnapshots = referencedInputs(accepted, ep, inputs).map(({ source, declared }, index) => {
     const bytes = regularBytes(root, source)
     if (declared && sha(bytes) !== declared) throw Error(`AUDIENCE_REVISION_INPUT_DRIFT ${source}`)
-    if (source === accepted.reviewer_context?.path && contextIssue(bytes, ep, inputs)) throw Error(`AUDIENCE_REVISION_REVIEW_INVALID ${contextIssue(bytes, ep, inputs)}`)
+    const contextProblem = source === accepted.reviewer_context?.path ? contextIssue(bytes, ep, inputs, relative => regularBytes(root, relative)) : null
+    if (contextProblem) throw Error(`AUDIENCE_REVISION_REVIEW_INVALID ${contextProblem}`)
     return snapshot(`input-${index}-${path.posix.basename(source)}`, bytes, { source_path: source })
   })
   // Commit protocol without a second intent file: delivery persists the expected
