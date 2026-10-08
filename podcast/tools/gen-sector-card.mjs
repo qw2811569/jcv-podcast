@@ -573,7 +573,7 @@ const displayRows = [
   ...withWidths(weakRows).map((item, index) => rowHtml(item, index, 'weak')),
 ].join('\n')
 
-const primaryClaim = editorial?.data.headline ?? presentation?.data.headline ?? String(board.claims[0].text)
+let primaryClaim = editorial?.data.headline ?? presentation?.data.headline ?? String(board.claims[0].text)
 const leaderCount = board.leader_topic_ids.length
 // 2026-07-30 用戶定案：**沒有逐檔證據閉環時，卡不講族群結論**。
 // 起因：表格是「個股報酬前七強＋後三弱」，footer 卻是「族群層門檻」（過門檻≥3檔 ∩ TOP40≥3 ∩ TOP20≥2），
@@ -604,9 +604,17 @@ if (editorial) {
   verdictMode = 'editorial'
 } else if (fs.existsSync(verdictPath)) {
   const v = JSON.parse(fs.readFileSync(verdictPath, 'utf8'))
-  if (contractedVerdict && (v.schema_version !== 'sector-card-verdict/v1' || v.episode !== episode.label
-    || v.sources?.canonical_ranking?.sha256 !== scanHash)) {
-    throw new Error(`card-verdict.json 必須是 sector-card-verdict/v1、episode=${episode.label}，且 sources.canonical_ranking.sha256 等於本集 sector-board（${scanHash}）`)
+  if (contractedVerdict) {
+    const script = v.sources?.script
+    const scriptFile = typeof script?.path === 'string' && script.path.startsWith(`${episode.dirName}/`) && !script.path.includes('..')
+      ? path.join(podcastDir, script.path) : null
+    const scriptOk = scriptFile && fs.existsSync(scriptFile) && fs.lstatSync(scriptFile).isFile()
+      && sha256(fs.readFileSync(scriptFile)) === script.sha256
+    if (v.schema_version !== 'sector-card-verdict/v1' || v.episode !== episode.label
+      || v.sources?.canonical_ranking?.sha256 !== scanHash || !scriptOk
+      || !/^\p{Script=Han}$/u.test(String(v.verdict_char ?? '').trim()) || !String(v.verdict_line ?? '').trim()) {
+      throw new Error(`card-verdict.json 必須是 sector-card-verdict/v1、episode=${episode.label}、綁本集 sector-board（${scanHash}）與當版審過的稿（sources.script path＋sha256），並有單一漢字定調字與非空定調句`)
+    }
   }
   verdictMode = 'episode-verdict'
   const ch = String(v.verdict_char ?? '').trim()
@@ -647,11 +655,20 @@ const leaderWithRep = leaderLabels.map((label, i) => {
 // 而且會把這行擠成兩行（2026-07-29 用戶連抓兩次）。
 // 預設卡不宣告族群結論（見上方 title 註解），footer 大字改成本集的定調句；
 // episode-local editorial 通過來源閉環時才使用它的 verdict。
-const officialIndustryCount = new Set(strongRows.map((row) => row.security?.official_industry_name ?? row.memberships?.leader_topic_label)).size
-const periodUp = rows.filter((row) => row.measures?.published_return_pct > 0).length
-const periodDown = rows.filter((row) => row.measures?.published_return_pct < 0).length
-const dataHeadline = `前七名分屬 ${officialIndustryCount} 個官方產業分類；同期 ${periodUp.toLocaleString('en-US')} 檔漲、${periodDown.toLocaleString('en-US')} 檔跌。`
+// Data mode only states recomputable facts: the official classification of the top seven and
+// the period close-to-close direction of every ordinary share on the board (not single-day breadth).
+if (contractedVerdict && strongRows.some((row) => typeof row.security?.official_industry_name !== 'string' || !row.security.official_industry_name.trim())) {
+  throw new Error('資料模式需要前七名的官方產業分類；缺值時不得改用自訂主題冒稱官方分類')
+}
+const officialIndustryCount = new Set(strongRows.map((row) => row.security?.official_industry_name)).size
+const periodReturns = rows.map((row) => row.measures?.published_return_pct).filter(Number.isFinite)
+const periodUp = periodReturns.filter((value) => value > 0).length
+const periodDown = periodReturns.filter((value) => value < 0).length
+const dataHeadline = `前七名分屬 ${officialIndustryCount} 個官方產業分類；這段期間全市場普通股 ${periodUp.toLocaleString('en-US')} 檔收漲、${periodDown.toLocaleString('en-US')} 檔收跌。`
 const quoteHeadline = verdictLine || (contractedVerdict ? dataHeadline : '強勢股各自表現，不把零散漲停硬湊成族群。')
+if (contractedVerdict && verdictMode === 'data' && presentation) verdictMode = 'presentation'
+// Data mode must not carry the producer's automatic board claim anywhere (subtitle data-claim, report).
+if (verdictMode === 'data') primaryClaim = quoteHeadline
 // 小字只留口徑。股名在表格 11 列與副標都已經有了，footer 再列一次是第三遍
 // （用戶：「上面有點名個股，下面還點名」）。
 const quoteBody = verdictNote || '排名只看全市場普通股，先扣掉成交量太小的，再依這段期間的漲跌排。'
@@ -716,6 +733,7 @@ if (validateOnly) {
     verdict_mode: verdictMode,
     quote_char: quoteBig,
     quote_headline: quoteHeadline,
+    primary_claim: primaryClaim,
     output_dir: outDir,
     would_write: [htmlPath, imagePath],
   status: 'PASS',
@@ -799,12 +817,13 @@ body{background:#cfc8ba;font-family:"Noto Sans TC Local",sans-serif;padding:40px
 .card.editorial .checkpoint{font-size:19px}
 .insight{margin-top:auto;border-left:7px solid var(--o);padding:13px 0 13px 20px;z-index:3;display:flex;flex-direction:column;gap:8px}
 .insight .boundary,.insight .checkpoint{margin:0;font-family:"Noto Sans TC Local",sans-serif;font-size:20px;line-height:1.35;letter-spacing:.2px;color:var(--gloss);white-space:nowrap}
+.insight .checkpoint{white-space:normal}
 .insight b{font-family:'PlexMonoB',"Noto Sans TC Local",sans-serif;color:var(--o);font-size:inherit}
 .foot{margin-top:8px;padding-top:8px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;font-family:'PlexMono';font-size:14px;color:var(--micro);letter-spacing:.1px;z-index:3;column-gap:16px;row-gap:5px}
 .foot span{white-space:nowrap}.foot .legend{grid-column:1;grid-row:1}.foot .scope{grid-column:2;grid-row:1}.foot .disclaimer{grid-column:1;grid-row:2}.foot .source{grid-column:2;grid-row:2}.foot b{font-family:'PlexMonoB';color:var(--gloss)}
 .card.editorial .foot{margin-top:10px;padding-top:9px;font-size:15px;letter-spacing:.2px;column-gap:16px;row-gap:5px}
 </style></head><body>
-<div class="card${editorial || presentation ? ' editorial' : ''}" id="card" data-role="sector_board" data-episode="${episode.label}" data-source-sha256="${scanHash}" data-bar-scale="absolute-return-shared" data-bar-scale-max="${barScaleMax.toFixed(precision)}"${editorialHashAttribute}${audienceHashAttribute}><div class="wm">韭菜之聲</div>
+<div class="card${editorial || presentation ? ' editorial' : ''}" id="card" data-role="sector_board" data-verdict-mode="${verdictMode}" data-episode="${episode.label}" data-source-sha256="${scanHash}" data-bar-scale="absolute-return-shared" data-bar-scale-max="${barScaleMax.toFixed(precision)}"${editorialHashAttribute}${audienceHashAttribute}><div class="wm">韭菜之聲</div>
   <div class="meta"><span><b>韭菜之聲</b> ${episode.label}</span><span>${cardName} · 截至 <b style="font-family:'PlexMonoB';color:var(--ink)">${asOfLabel}</b></span></div>
   <div class="chap" data-trading-days="${sessionDates.length}"><span class="ix">①</span> ${escapeHtml(title)}</div>
   <div class="sub" data-claim="${escapeHtml(primaryClaim)}">${escapeHtml(subtitle)}</div>
@@ -951,15 +970,15 @@ async function renderRankingCard(htmlPath, imagePath) {
 
       const cardRect = card.getBoundingClientRect()
       const footRect = foot.getBoundingClientRect()
+      // Element boxes miss nowrap text spilling past them (EP61 review R5-1); also measure the text itself.
+      const outside = (rect) => rect.left < cardRect.left - 0.5 || rect.right > cardRect.right + 0.5
+        || rect.top < cardRect.top - 0.5 || rect.bottom > cardRect.bottom + 0.5
       const outOfBounds = [...card.querySelectorAll('.meta,.chap,.sub,.r,.boundary,.insight,.quote,.checkpoint,.foot')]
         .filter((element) => {
-          const rect = element.getBoundingClientRect()
-          return (
-            rect.left < cardRect.left ||
-            rect.right > cardRect.right ||
-            rect.top < cardRect.top ||
-            rect.bottom > cardRect.bottom
-          )
+          if (outside(element.getBoundingClientRect())) return true
+          const range = document.createRange()
+          range.selectNodeContents(element)
+          return [...range.getClientRects()].some(outside)
         })
         .map((element) => element.className)
       const editorialChecks = {}
@@ -1098,7 +1117,12 @@ console.log(JSON.stringify({
           basis: 'canonical ranks/returns + sourced product tags',
           boundary: presentation.data.boundary,
         }]
-      : board.claims,
+      : verdictMode === 'data'
+        ? [{ text: primaryClaim, scope: 'all ordinary shares on the board', basis: 'official industry classification + period returns', boundary: null }]
+        : board.claims,
+  verdict_mode: verdictMode,
+  quote_char: quoteBig,
+  quote_headline: quoteHeadline,
   wrote: [htmlPath, imagePath],
   check,
 }, null, 2))

@@ -2656,7 +2656,11 @@ test('EP61 起族群榜 card-verdict.json 綁進圖卡來源；EP60 以前不追
   for (const [episode, bound] of [[61, true], [59, false]]) {
     const f = fixture(t, { episode, slot: 'wed' })
     f.writeBrief()
-    fs.writeFileSync(path.join(f.root, f.ep, 'card-verdict.json'), '{"verdict_char":"料"}')
-    assert.equal(`${f.ep}/card-verdict.json` in cardSourceSnapshot(f.root, f.ep), bound, f.ep)
+    fs.writeFileSync(path.join(f.root, f.ep, 'draft.md'), '# 第一段\n料。\n')
+    fs.writeFileSync(path.join(f.root, f.ep, 'card-verdict.json'), JSON.stringify({ verdict_char: '料',
+      sources: { script: { path: `${f.ep}/draft.md` } } }))
+    const sources = cardSourceSnapshot(f.root, f.ep)
+    assert.equal(`${f.ep}/card-verdict.json` in sources, bound, f.ep)
+    assert.equal(`${f.ep}/draft.md` in sources, bound, `${f.ep} verdict 綁的稿也要進來源`)
   }
 })

@@ -8,7 +8,8 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import test, { after } from 'node:test'
 
-import { podcastDir } from './lib/episode-artifacts.mjs'
+import { chromium } from 'playwright'
+import { podcastDir, playwrightLaunchOptions } from './lib/episode-artifacts.mjs'
 
 const emptyHome = fs.mkdtempSync(path.join(os.tmpdir(), 'card-linux-home-'))
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'card-linux-out-'))
@@ -26,8 +27,8 @@ const run = (script, args) => {
   return { status: result.status, output: `${result.stdout}${result.stderr}` }
 }
 
-function writeSectorEpisode(checkpoint) {
-  const scan = JSON.parse(fs.readFileSync(path.join(podcastDir, 'ep59/sector-board.json'), 'utf8'))
+function writeSectorEpisode(checkpoint, { board = 'ep59' } = {}) {
+  const scan = JSON.parse(fs.readFileSync(path.join(podcastDir, `${board}/sector-board.json`), 'utf8'))
   scan.episode = episode
   fs.writeFileSync(path.join(episodeDir, 'sector-board.json'), `${JSON.stringify(scan)}\n`)
   const brief = JSON.parse(fs.readFileSync(path.join(podcastDir, 'ep51/audience-brief.json'), 'utf8'))
@@ -56,4 +57,40 @@ test('每週對帳單在沒有 macOS 字型資料夾的機器上照樣出圖', (
   const result = run('gen-weekly-scorecard.mjs', ['--episode', 'ep59', '--end', '2026-09-29', '--data-dir', path.join(podcastDir, 'ep59'), '--out-dir', out])
   assert.equal(result.status, 0, result.output)
   assert.ok(fs.readdirSync(out).some((name) => name.endsWith('.jpg')))
+})
+
+// Independent oracle: where the text actually lands, not the element box.
+async function textOverflow(htmlFile, selector) {
+  const browser = await chromium.launch(playwrightLaunchOptions(chromium))
+  try {
+    const page = await browser.newPage({ viewport: { width: 1200, height: 1400 } })
+    await page.goto(`file://${htmlFile}`)
+    await page.evaluate(() => document.fonts.ready)
+    return await page.evaluate((sel) => {
+      const card = document.querySelector('.card').getBoundingClientRect()
+      return [...document.querySelectorAll(sel)].some((element) => {
+        const range = document.createRange()
+        range.selectNodeContents(element)
+        return [...range.getClientRects()].some((rect) => rect.right > card.right + 0.5 || rect.left < card.left - 0.5)
+      })
+    }, selector)
+  } finally { await browser.close() }
+}
+
+const LONG_CHECKPOINT = '2026-09-07(Mon) 前 CCL 三家九月營收是否守住七、八月平均（台光電約 197 億、台燿約 59 億、聯茂約 49 億），以及投信是否續買。'
+
+test('presentation 版面驗證點很長時也換行，實際文字不超出卡面', async () => {
+  writeSectorEpisode(LONG_CHECKPOINT, { board: 'ep51' })
+  const out = path.join(scratch, 'sector-presentation-long')
+  const result = run('gen-sector-card.mjs', ['--episode', `ep${episode}`, '--out-dir', out])
+  assert.equal(result.status, 0, result.output)
+  const html = path.join(out, fs.readdirSync(out).find((name) => name.endsWith('.html')))
+  assert.equal(await textOverflow(html, '.checkpoint'), false)
+})
+
+test('文字真的溢出卡面時 renderer 自己要擋，不能只量元素框', () => {
+  writeSectorEpisode(`2026-09-07(Mon) ${'ABCDEFGHIJ'.repeat(20)}`, { board: 'ep51' })
+  const result = run('gen-sector-card.mjs', ['--episode', `ep${episode}`, '--out-dir', path.join(scratch, 'sector-overflow')])
+  assert.notEqual(result.status, 0, result.output)
+  assert.match(result.output, /out_of_bounds|callout_out_of_bounds/u)
 })
