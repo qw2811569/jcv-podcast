@@ -17,6 +17,7 @@ import { boundMethodRolesFor } from './lib/bound-method-roles.mjs'
 import { validateAudienceBrief } from './lib/audience-tone-contract.mjs'
 import { AUDIENCE_BRIEF_PROMOTION_SCHEMA } from './promote-audience-brief.mjs'
 import { audienceBriefRevisionFiles, verifyAudienceBriefRevision } from './lib/audience-brief-revision.mjs'
+import { resolveWednesdayMarketProjection } from './lib/wednesday-market-projection.mjs'
 import { DRAFT_ACCEPTANCE_SCHEMA, DRAFT_PROJECTION_SCHEMA, FIRST_GENERIC_RELEASE_EPISODE, RELEASE_RECEIPT } from './prepare-friday-release.mjs'
 import { scopedCardRegistrySha, legacyPublishedCardRegistrySha, compatibleFridayBriefRegistrySha } from './lib/card-registry-source.mjs'
 import { inspectResearchMainlinePreflight, verifiedMainlineForEpisode } from './lib/research-mainline-preflight.mjs'
@@ -286,6 +287,11 @@ function editorialCardInputIssues(root, ep) {
     }
     if (!ok) issues.push(`${verdict}（不是本集安全一般檔，或綁的稿不存在／不符）`)
   }
+  // R059: Wednesday EP62+ cards draw from the same air-date market projection the script is held to.
+  try {
+    const projection = resolveWednesdayMarketProjection({ contract: loadEpisodeContract({ podcastDir: root, episodeArg: ep }), podcastDir: root })
+    if (!['READY', 'NOT_APPLICABLE'].includes(projection.status)) issues.push(`第一段市場投影（${projection.status}）：${projection.issues.join('；')}`)
+  } catch (error) { issues.push(`第一段市場投影無法複核：${error.message}`) }
   return issues
 }
 function recordedBeforeCardInput(root, ep) {

@@ -22,6 +22,7 @@ import { hasBoundSourceFreeze, readActiveBoundMethodSnapshots } from './lib/boun
 import { voiceDefenseCandidates } from './lib/voice-defense-candidates.mjs'
 import { recordAudienceBriefRevision } from './lib/audience-brief-revision.mjs'
 import { signedDeliveryReview as signed } from './lib/delivery-review-signature.mjs'
+import { resolveWednesdayMarketProjection } from './lib/wednesday-market-projection.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const CLAUDE_MODEL_ENV = { CLAUDE_MODEL: 'claude-opus-5-5', CLAUDE_CODE_EFFORT_LEVEL: 'medium' }
@@ -560,6 +561,12 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
       return r.code === 0
     }
     if (!state.accepted) {
+      // R059: never buy a paid review for a Wednesday EP62+ version whose air-date
+      // market projection is not READY (check-recording-ready rechecks before Notion).
+      const projection = resolveWednesdayMarketProjection({ contract, podcastDir: root })
+      if (!['READY', 'NOT_APPLICABLE'].includes(projection.status)) {
+        throw Error(`DELIVERY_MARKET_PROJECTION_BLOCKED ${projection.status}：${projection.issues.join('；')}`)
+      }
       if (state.attempts >= 2) {
         state.status = 'REPAIR_REQUIRED'; state.next_action = `${recordableLead()}${REVIEW_BUDGET_ACTION}`; persist()
         note(REVIEW_BUDGET_ACTION)

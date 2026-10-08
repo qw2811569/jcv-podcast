@@ -1192,6 +1192,17 @@ test('delivery writes no audience-brief revision without a promotion receipt', a
   assert.equal(fs.existsSync(path.join(f.root, f.ep, 'cowork/audience-brief-revision.json')), false)
 })
 
+// R059: a Wednesday EP62+ version whose air-date market projection is not ready
+// or blocked must not buy a paid review (the recording gate rechecks later too).
+test('EP62+ Wednesday delivery stops before any paid review when the market projection is not ready', async t => {
+  const f = fixture(t, 'ep62', 'wed')
+  const result = await runDeliveryJob(f.options)
+  assert.match(String(result.error), /^DELIVERY_MARKET_PROJECTION_BLOCKED /u)
+  assert.equal(f.activity.models, 0)
+  const state = JSON.parse(fs.readFileSync(path.join(f.root, f.job, 'latest.json'), 'utf8'))
+  assert.equal(state.attempts, 0, '未就緒不扣互審額度')
+})
+
 // EP57 2026-09-23 latency repair: deterministic work before the paid Codex call.
 test('Claude memo is copied exactly by the runner, not by Codex; Wednesday event files are program N/A', async t => {
   for (const [ep, slot] of [['ep55', 'wed'], ['ep56', 'fri']]) {

@@ -2688,3 +2688,10 @@ test('EP61 起 card-verdict.json 不安全或綁的稿不符，圖卡輸入檢�
     assert.ok(JSON.stringify(result.waiting_inputs ?? result.input_errors ?? []).includes('card-verdict.json'), label)
   }
 })
+
+test('R059：EP62 起週三圖卡在第一段市場投影未就緒或被擋時等待，不用舊窗口出卡', async t => {
+  const f = fixture(t, { episode: 62, slot: 'wed' })
+  f.writeBrief()
+  const result = await runCardJob({ ...f.options, check: true })
+  assert.ok(JSON.stringify(result.waiting_inputs ?? []).includes('第一段市場投影'), JSON.stringify(result).slice(0, 400))
+})
