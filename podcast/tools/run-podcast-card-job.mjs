@@ -16,6 +16,7 @@ import { expectedResearchMainlinePolicyEntry, loadResearchMainlinePolicyLineage 
 import { boundMethodRolesFor } from './lib/bound-method-roles.mjs'
 import { validateAudienceBrief } from './lib/audience-tone-contract.mjs'
 import { AUDIENCE_BRIEF_PROMOTION_SCHEMA } from './promote-audience-brief.mjs'
+import { audienceBriefRevisionFiles, verifyAudienceBriefRevision } from './lib/audience-brief-revision.mjs'
 import { DRAFT_ACCEPTANCE_SCHEMA, DRAFT_PROJECTION_SCHEMA, FIRST_GENERIC_RELEASE_EPISODE, RELEASE_RECEIPT } from './prepare-friday-release.mjs'
 import { scopedCardRegistrySha, legacyPublishedCardRegistrySha, compatibleFridayBriefRegistrySha } from './lib/card-registry-source.mjs'
 import { inspectResearchMainlinePreflight, verifiedMainlineForEpisode } from './lib/research-mainline-preflight.mjs'
@@ -204,12 +205,12 @@ function editorialCardInputIssues(root, ep) {
       const canonicalBytes = fs.readFileSync(path.join(root, audience))
       const receipt = read(path.join(root, promotion))
       const canonicalSha = sha(path.join(root, audience))
-      const valid = receipt.schema_version === AUDIENCE_BRIEF_PROMOTION_SCHEMA
+      // The original promotion stays the root of every later revision.
+      const promotionIntact = receipt.schema_version === AUDIENCE_BRIEF_PROMOTION_SCHEMA
         && receipt.episode === ep
         && receipt.staged?.path === `${ep}/cowork/staged/audience-brief.json`
-        && receipt.staged.sha256 === canonicalSha && receipt.staged.bytes === canonicalBytes.length
-        && receipt.canonical?.path === audience && receipt.canonical.sha256 === canonicalSha
-        && receipt.canonical.bytes === canonicalBytes.length
+        && receipt.canonical?.path === audience && receipt.staged.sha256 === receipt.canonical.sha256
+        && receipt.staged.bytes === receipt.canonical.bytes
         && receipt.producer?.lane === 'run-podcast-author-job'
         && ['research', 'writing'].includes(receipt.producer?.phase)
         && Number.isInteger(receipt.producer?.attempt)
@@ -217,6 +218,8 @@ function editorialCardInputIssues(root, ep) {
         && receipt.gates?.research_brief_check?.before === 'PASS'
         && receipt.gates?.research_brief_check?.after === 'PASS'
         && !Number.isNaN(Date.parse(receipt.promoted_at))
+      const valid = promotionIntact && receipt.canonical.sha256 === canonicalSha
+        && receipt.canonical.bytes === canonicalBytes.length
       // A promoted brief is immutable evidence. If a material fact was wrong,
       // preserve its original receipt and accept only an explicit, source-bound
       // correction; never silently rewrite the promotion as if the model had
@@ -246,13 +249,17 @@ function editorialCardInputIssues(root, ep) {
           && sourceValid && !Number.isNaN(Date.parse(fix.corrected_at))
           && fix.corrected_by === 'codex'
       }
-      if (!valid && !corrected) issues.push(`${promotion}（與升格當版 canonical bytes 不符，且無有效更正收據）`)
+      // A delivery-review revision counts only through the receipt delivery wrote
+      // at adoption time (lib/audience-brief-revision.mjs); never an after-the-fact proof.
+      const revision = !valid && !corrected && promotionIntact ? verifyAudienceBriefRevision(root, ep) : null
+      if (!valid && !corrected && !revision?.ok) issues.push(`${promotion}（與升格當版 canonical bytes 不符，且無有效更正收據）`)
       else if (regular(root, `${ep}/cowork/recording-completed.json`)) {
         const recording = read(path.join(root, ep, 'cowork/recording-completed.json'))
-        const applicableAt = corrected ? read(path.join(root, correction)).corrected_at : receipt.promoted_at
-        if (recording.observed_at && Date.parse(applicableAt) > Date.parse(recording.observed_at)) {
-          issues.push(`${promotion}（錄音完成後才升格）`)
-        }
+        const applicableAt = corrected ? read(path.join(root, correction)).corrected_at
+          : revision?.ok ? revision.adoptedAt : receipt.promoted_at
+        const observed = Date.parse(recording.observed_at)
+        if (Number.isNaN(observed)) issues.push(`${ep}/cowork/recording-completed.json（錄音完成時間無法解析）`)
+        else if (Date.parse(applicableAt) > observed) issues.push(`${promotion}（錄音完成後才升格）`)
       }
     } catch { issues.push(`${promotion}（無法複核）`) }
   }
@@ -353,6 +360,7 @@ export function cardSourceSnapshot(root, ep) {
     if (regular(root, `${ep}/cowork/audience-brief-correction.json`)) {
       files.add(`${ep}/cowork/audience-brief-correction.json`)
     }
+    for (const file of audienceBriefRevisionFiles(root, ep)) files.add(file)
   }
   // New cohorts bind the inputs read by the forecast and QA gates. Existing
   // signed episodes retain their original source contract, not a retroactive

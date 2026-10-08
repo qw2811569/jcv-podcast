@@ -20,6 +20,7 @@ import { lineDiff, renderHunks, factTokens, headings } from './lib/revision-diff
 import { parseModelUsage, readModelLogSlice } from './lib/model-usage.mjs'
 import { hasBoundSourceFreeze, readActiveBoundMethodSnapshots } from './lib/bound-method-snapshots.mjs'
 import { voiceDefenseCandidates } from './lib/voice-defense-candidates.mjs'
+import { recordAudienceBriefRevision } from './lib/audience-brief-revision.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const CLAUDE_MODEL_ENV = { CLAUDE_MODEL: 'claude-opus-5-5', CLAUDE_CODE_EFFORT_LEVEL: 'medium' }
@@ -841,6 +842,10 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     const acceptedCandidateFile = state.accepted.voice_candidates && { file: safeFile(root, state.accepted.voice_candidates.path), sha256: state.accepted.voice_candidates.sha256 }
     if (!unchanged() || state.accepted_sha256 !== digest(state.accepted) || digest({ inputs, proposal: state.accepted.proposal }) !== state.accepted.subject || (needsVoiceLedger && (!acceptedScriptPath || !acceptedCandidateFile)) || !state.accepted.reviews.every(p => signed(safeFile(root, p), state.accepted.subject, ep, acceptedScriptPath && safeFile(root, acceptedScriptPath), acceptedCandidateFile)) || (state.accepted.reviewer_context && fingerprint(root, state.accepted.reviewer_context.path) !== state.accepted.reviewer_context.sha256) || Object.entries(state.accepted.snapshot ?? {}).some(([file, hash]) => fingerprint(root, file) !== hash)) throw Error('DELIVERY_ACCEPTANCE_DRIFT')
     adoptDelivery(root, ep, state.accepted.proposal)
+    // Adoption-time evidence that the two-model review accepted an audience brief
+    // revised after promotion; cards cannot prove this after a later script edit.
+    recordAudienceBriefRevision({ root, ep, airDate: state.air_date, accepted: state.accepted,
+      acceptedSha256: state.accepted_sha256, inputs, attempt: state.attempts, now })
     state.status = 'CHECKING_RECORDING'; persist()
     if (!await exec('recording-ready', process.execPath, [path.join(root, 'tools/check-recording-ready.mjs'), ep, '--podcast-dir', root])) {
       state.status = 'RECORDING_REPAIR_REQUIRED'; persist()

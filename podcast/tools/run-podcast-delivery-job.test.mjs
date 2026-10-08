@@ -10,6 +10,7 @@ import { validateCoworkSelfReview } from './lib/cowork-editorial-review.mjs'
 import { checkRecordingReady } from './check-recording-ready.mjs'
 import { withProductionLock, productionLockPath } from './lib/production-lock.mjs'
 import { classifyLaneResult, renderNotification } from './lib/production-notify.mjs'
+import { verifyAudienceBriefRevision } from './lib/audience-brief-revision.mjs'
 import { productionCost } from './report-podcast-production-cost.mjs'
 import { freezeBoundMethods } from './lib/bound-method-snapshots.mjs'
 import { recordingProjection, syncRecordingNotion, readbackDigest } from './lib/notion-recording-delivery.mjs'
@@ -1098,6 +1099,28 @@ test('receipt SHA from another episode or an invalid prior state is never inheri
   assert.equal(blocked.error, 'DELIVERY_RECEIPT_OWNER_EDIT_PRESERVED')
   assert.equal(f.activity.models, models)
   assert.equal(JSON.parse(fs.readFileSync(stateFile, 'utf8')).superseded_acceptances?.length ?? 0, 0)
+})
+
+// EP61: the delivery review asked for an audience-brief fix after promotion; with no
+// adoption-time receipt, cards could never prove the revised brief was reviewed.
+test('delivery records an adoption-time audience-brief revision when the accepted brief differs from the promotion', async t => {
+  const f = fixture(t)
+  const hash = text => crypto.createHash('sha256').update(text).digest('hex')
+  const original = '{"brief":"promoted"}', revised = '{"brief":"revised after delivery review"}'
+  f.write(`${f.ep}/cowork/audience-brief-promotion.json`, { schema_version: 'audience-brief-promotion/v1', episode: f.ep,
+    promoted_at: '2026-09-16T08:00:00Z',
+    staged: { path: `${f.ep}/cowork/staged/audience-brief.json`, sha256: hash(original), bytes: original.length },
+    canonical: { path: `${f.ep}/audience-brief.json`, sha256: hash(original), bytes: original.length } })
+  f.write(`${f.ep}/audience-brief.json`, revised)
+  assert.equal((await runDeliveryJob(f.options)).status, 'DELIVERED')
+  const verified = verifyAudienceBriefRevision(f.root, f.ep)
+  assert.equal(verified.ok, true, verified.issues?.join('\n'))
+})
+
+test('delivery writes no audience-brief revision without a promotion receipt', async t => {
+  const f = fixture(t)
+  assert.equal((await runDeliveryJob(f.options)).status, 'DELIVERED')
+  assert.equal(fs.existsSync(path.join(f.root, f.ep, 'cowork/audience-brief-revision.json')), false)
 })
 
 // EP57 2026-09-23 latency repair: deterministic work before the paid Codex call.

@@ -6,6 +6,7 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { spawn } from 'node:child_process'
 import { inspectCardSets, runCardJob, runChild, cardSubject, cardSourceSnapshot, cardGatesFor, reconcileOrphanedCardRun, cardModelUsage, releaseProducerBusy, fridayFinalizationInputError, draftProjectionDigest, releaseCompleted } from './run-podcast-card-job.mjs'
+import { recordAudienceBriefRevision } from './lib/audience-brief-revision.mjs'
 import { buildManifest, loadEpisodeContract } from './lib/episode-contract.mjs'
 import { classifyLaneResult, tickExitCode } from './lib/production-notify.mjs'
 import { productionCost } from './report-podcast-production-cost.mjs'
@@ -555,6 +556,35 @@ test('EP59+ 週三週五缺當集受眾簡報時，圖卡不叫模型且通知�
     fs.writeFileSync(modelFile, JSON.stringify({ units: { money: 'TWD billion' }, assumptions: {} }))
     const drifted = await runCardJob({ ...f.options, check: true })
     assert.equal(drifted.waiting_inputs?.[0]?.role, 'episode_editorial', '來源模型漂移後更正收據失效')
+    // EP61: a delivery-review revision is proven only by the adoption-time receipt
+    // delivery writes; a later script edit must not take that proof away.
+    fs.rmSync(correction)
+    const reviewedBrief = { ...valid, one_sentence_answer: '送審要求修正窗口後的版本。' }
+    const reviewedBytes = Buffer.from(JSON.stringify(reviewedBrief))
+    fs.writeFileSync(canonical, reviewedBytes)
+    const reviewedSha = crypto.createHash('sha256').update(reviewedBytes).digest('hex')
+    assert.equal((await runCardJob({ ...f.options, check: true })).waiting_inputs?.[0]?.role, 'episode_editorial',
+      '送審修改過的 canonical 沒有採用當下收據，不得開卡')
+    const digestOf = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex')
+    const inputs = { [`${f.ep}/cowork/staged/broadcast-script.md`]: 'a'.repeat(64) }
+    const proposal = { 'audience-brief.json': { source: `${f.ep}/audience-brief.json`, before: reviewedSha, after: reviewedSha } }
+    const subject = digestOf({ inputs, proposal })
+    const reviewDir = path.join(f.root, 'data/delivery-jobs', f.ep)
+    fs.mkdirSync(reviewDir, { recursive: true })
+    for (const name of ['codex-review-1.json', 'claude-final-1.json']) fs.writeFileSync(path.join(reviewDir, name), JSON.stringify({
+      verdict: 'ACCEPT', subject_sha256: subject, issues: [], reason: 'fixture acceptance for an isolated card gate test only.' }))
+    const accepted = { subject, proposal, reviews: [`data/delivery-jobs/${f.ep}/codex-review-1.json`, `data/delivery-jobs/${f.ep}/claude-final-1.json`] }
+    recordAudienceBriefRevision({ root: f.root, ep: f.ep, airDate: '2026-09-30', accepted, acceptedSha256: digestOf(accepted),
+      inputs, attempt: 1, now: new Date('2026-09-16T07:30:00Z') })
+    assert.notEqual((await runCardJob({ ...f.options, check: true })).waiting_inputs?.[0]?.role, 'episode_editorial')
+    assert.ok(Object.keys(cardSourceSnapshot(f.root, f.ep)).some(p => p.startsWith(`${f.ep}/cowork/audience-brief-revisions/`)))
+    fs.writeFileSync(path.join(f.root, f.ep, 'cowork/recording-completed.json'), '{"observed_at":"not a date"}')
+    assert.equal((await runCardJob({ ...f.options, check: true })).waiting_inputs?.[0]?.role, 'episode_editorial',
+      '錄音完成時間無法解析時不得當成錄前')
+    fs.rmSync(path.join(f.root, f.ep, 'cowork/recording-completed.json'))
+    fs.writeFileSync(canonical, Buffer.concat([reviewedBytes, Buffer.from(' ')]))
+    assert.equal((await runCardJob({ ...f.options, check: true })).waiting_inputs?.[0]?.role, 'episode_editorial',
+      '採用後再改受眾簡報，收據失效')
   }
 })
 test('EP59+ 已錄才發現受眾簡報缺件，要明確待修而非永遠等待主筆', async t => {
