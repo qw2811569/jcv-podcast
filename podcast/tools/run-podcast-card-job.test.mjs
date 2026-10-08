@@ -2711,7 +2711,10 @@ test('R059：EP62 起週三圖卡在第一段市場投影未就緒或被擋時�
   const f = fixture(t, { episode: 62, slot: 'wed' })
   f.writeBrief()
   const result = await runCardJob({ ...f.options, check: true })
-  assert.ok(JSON.stringify(result.waiting_inputs ?? []).includes('第一段市場投影'), JSON.stringify(result).slice(0, 400))
+  // A brief without a bound projection is BLOCKED (B3); with no brief data yet it is NOT_READY. Either way no card.
+  assert.ok(['WAITING_CARD_INPUT', 'INPUT_BLOCKED'].includes(result.status), result.status)
+  assert.match(JSON.stringify(result), /R059|第一段市場投影/u)
+  assert.equal(result.model_calls, 0)
 })
 
 // B2（2026-10-09 Pi 最終審查）：單位更正無法限制它還改了什麼。EP61 以前（EP59 實際用過）照舊；
