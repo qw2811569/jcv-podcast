@@ -10,9 +10,12 @@ const HEX64 = /^[a-f0-9]{64}$/u
 const REVIEW_NAMES = ['claude-review', 'claude-initial', 'codex-review', 'claude-final']
 
 export const roundSnapshotSha256 = snapshot => digest(snapshot)
+export const reviewScopeSha256 = scope => digest(scope)
 
-export function snapshotEchoInstruction(snapshot) {
-  return `機械回執 JSON（ACCEPT／REJECT 皆同）另填 "snapshot_sha256":"${roundSnapshotSha256(snapshot)}"，照抄不改；它代表你審的是本輪 snapshot/ 這一版，退稿時程式靠它把退稿原文綁到被退版本。`
+// Both fingerprints are copied by the reviewer: the snapshot ties a rejection to the version it
+// read, the scope ties an acceptance to the full/diff reading it actually did.
+export function reviewEchoInstruction(snapshot, scope) {
+  return `機械回執 JSON（ACCEPT／REJECT 皆同）另填 "snapshot_sha256":"${roundSnapshotSha256(snapshot)}" 與 "review_scope_sha256":"${reviewScopeSha256(scope)}"，照抄不改；前者代表你審的是本輪 snapshot/ 這一版，後者代表你依本輪指定的全稿／差異範圍審查。`
 }
 
 // read(relative) returns the bytes of an archived original, or null when absent.

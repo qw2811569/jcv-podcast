@@ -78,9 +78,11 @@ export function r059JobFixture(t, { fallback = false } = {}) {
   for (const name of ['prepare-industry-map-week.mjs', 'lint-deliverable.mjs']) write(`tools/${name}`, 'console.log("PASS unrelated fixture stub")\n')
   const activity = { models: 0, gates: [], acquisitions: 0, releases: 0, notionOpens: 0, remoteWrites: 0, remoteCalls: [] }
   const hooks = { beforeAdoption: null, afterRecordingGate: null, duringNotion: null }
-  const sign = attempt => {
+  const sign = (attempt, prompt) => {
     const ledgerPath = `${job}/round-${attempt}/voice-candidates.json`, ledger = readJson(path.join(root, ledgerPath))
-    return { verdict: 'ACCEPT', subject_sha256: deliverySubject(root, ep, attempt), issues: [],
+    // Like a real reviewer, copy the review-scope fingerprint from the prompt.
+    const scoped = /"review_scope_sha256":"([a-f0-9]{64})"/u.exec(fs.readFileSync(prompt, 'utf8'))?.[1]
+    return { verdict: 'ACCEPT', subject_sha256: deliverySubject(root, ep, attempt), issues: [], ...(scoped ? { review_scope_sha256: scoped } : {}),
       reason: 'Synthetic mechanical acceptance only; no real models or editorial review. '.repeat(2),
       voice_defense_audit: { script_sha256: ledger.script_sha256, candidates_sha256: sha(fs.readFileSync(path.join(root, ledgerPath))),
         dispositions: Object.fromEntries(ledger.candidates.map(row => [row.id, 'KEEP'])) } }
@@ -102,8 +104,8 @@ export function r059JobFixture(t, { fallback = false } = {}) {
       write(`${job}/proposal-${attempt}/script-focus-contract.json`, { schema_version: 'script-focus/v1', episode: ep,
         draft_sha256: sha(script), counted_sets: [], counted_set_exemptions: [],
         topics: [{ id: 'focus', labels: ['內容焦點'], roles: [{ id: 'main-thesis', required: true, new_information_any_of: ['下一個驗證點'] }] }] })
-      write(`${job}/codex-review-${attempt}.json`, sign(attempt))
-    } else if (name === `confirm-${attempt}.md`) write(`${job}/claude-final-${attempt}.json`, sign(attempt))
+      write(`${job}/codex-review-${attempt}.json`, sign(attempt, args.at(-1)))
+    } else if (name === `confirm-${attempt}.md`) write(`${job}/claude-final-${attempt}.json`, sign(attempt, args.at(-1)))
     else assert.fail(`unexpected launcher ${name}`)
     return { code: 0 }
   }

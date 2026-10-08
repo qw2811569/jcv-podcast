@@ -3,14 +3,20 @@
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import { voiceDefenseCandidates } from './voice-defense-candidates.mjs'
+import { reviewScopeSha256 } from './revision-baseline.mjs'
+
+// From EP62 each signer also names the review scope (full/diff, baseline, diff) it read, so a
+// diff review cannot later be relabelled as full. Earlier episodes were signed without it.
+export const SCOPE_ECHO_SINCE = 62
 
 const sha = value => crypto.createHash('sha256').update(value).digest('hex')
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'))
 
-export function signedDeliveryReview(file, subject, ep, scriptFile, candidateReceipt) {
+export function signedDeliveryReview(file, subject, ep, scriptFile, candidateReceipt, scope, { scopeEchoSince = SCOPE_ECHO_SINCE } = {}) {
   try {
     const review = json(file)
     const accepted = review.verdict === 'ACCEPT' && review.subject_sha256 === subject && Array.isArray(review.issues) && review.issues.length === 0 && typeof review.reason === 'string' && review.reason.trim().length >= 30
+    if (accepted && Number(ep.slice(2)) >= scopeEchoSince && (!scope || typeof scope !== 'object' || review.review_scope_sha256 !== reviewScopeSha256(scope))) return false
     if (!accepted || Number(ep.slice(2)) < 59) return accepted
     if (!scriptFile || !candidateReceipt?.file || !candidateReceipt?.sha256) return false
     const script = fs.readFileSync(scriptFile, 'utf8')

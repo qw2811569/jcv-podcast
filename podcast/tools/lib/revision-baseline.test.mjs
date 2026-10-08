@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
 import test from 'node:test'
-import { baselineWitnessIssue, roundSnapshotSha256, snapshotEchoInstruction } from './revision-baseline.mjs'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { baselineWitnessIssue, roundSnapshotSha256, reviewScopeSha256, reviewEchoInstruction } from './revision-baseline.mjs'
+import { signedDeliveryReview } from './delivery-review-signature.mjs'
 
 const sha = value => crypto.createHash('sha256').update(value).digest('hex')
 const digest = value => sha(JSON.stringify(value))
@@ -70,8 +74,27 @@ test('基準紀錄自身：SHA、目錄、退稿判定與 issues 都要成立', 
   assert.match(baselineWitnessIssue({ ep, entry: null, read }), /基準/u)
 })
 
-test('送審指示帶出同一個快照指紋，模型照抄即可', () => {
+test('送審指示帶出同一個快照指紋與審查範圍指紋，模型照抄即可', () => {
   const { entry } = baseline()
-  const text = snapshotEchoInstruction(entry.snapshot)
+  const scope = { mode: 'diff', baseline_round: 1, diff: `data/delivery-jobs/${ep}/round-2/revision-diff.md`, diff_sha256: 'd'.repeat(64), facts: ['12%'] }
+  const text = reviewEchoInstruction(entry.snapshot, scope)
+  assert.equal(reviewScopeSha256(scope), digest(scope))
   assert.match(text, new RegExp(`"snapshot_sha256":"${digest(entry.snapshot)}"`, 'u'))
+  assert.match(text, new RegExp(`"review_scope_sha256":"${digest(scope)}"`, 'u'))
+})
+
+// Codex final5: a diff review relabelled as full must not survive; the signers name the scope they read.
+test('EP62 起簽收原文要照抄審查範圍指紋；改標範圍就不認；EP61 以前不追溯', t => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'review-scope-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  const subject = 'e'.repeat(64), scope = { mode: 'diff', baseline_round: 1, facts: [] }
+  const write = (name, extra) => { const file = path.join(dir, name); fs.writeFileSync(file, JSON.stringify({ verdict: 'ACCEPT', subject_sha256: subject, issues: [], reason: 'x'.repeat(40), ...extra })); return file }
+  const bare = write('bare.json', {}), echoed = write('echoed.json', { review_scope_sha256: digest(scope) })
+  // EP59+ also needs the voice ledger; EP58 isolates the scope rule from it, EP62 is exercised end to end in delivery tests.
+  assert.equal(signedDeliveryReview(bare, subject, 'ep58', null, null, scope), true, '舊集不追溯')
+  const sinceScope = (file, s) => signedDeliveryReview(file, subject, 'ep58', null, null, s, { scopeEchoSince: 58 })
+  assert.equal(sinceScope(echoed, scope), true)
+  assert.equal(sinceScope(bare, scope), false, '沒照抄範圍指紋')
+  assert.equal(sinceScope(echoed, { mode: 'full', reason: 'full review' }), false, '範圍被改標成 full')
+  assert.equal(sinceScope(echoed, null), false, '缺範圍')
 })

@@ -24,7 +24,7 @@ import { recordAudienceBriefRevision } from './lib/audience-brief-revision.mjs'
 import { SUPPORT, COPIES } from './lib/delivery-proposal-files.mjs'
 import { signedDeliveryReview as signed, verifiedFacts } from './lib/delivery-review-signature.mjs'
 import { resolveWednesdayMarketProjection } from './lib/wednesday-market-projection.mjs'
-import { baselineWitnessIssue, snapshotEchoInstruction } from './lib/revision-baseline.mjs'
+import { baselineWitnessIssue, reviewEchoInstruction } from './lib/revision-baseline.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const CLAUDE_MODEL_ENV = { CLAUDE_MODEL: 'claude-opus-5-5', CLAUDE_CODE_EFFORT_LEVEL: 'medium' }
@@ -297,7 +297,7 @@ export function inspectDeliveryEvidence(root, ep, { marketProjection = resolveWe
     const candidateReceipt = accepted.voice_candidates && { file: safeFile(root, accepted.voice_candidates.path), sha256: accepted.voice_candidates.sha256 }
     if (accepted.review_mode !== 'post-writing-mutual-review' || accepted.reviews?.length !== 2 ||
       (needsVoiceLedger && (!scriptPath || !candidateReceipt)) ||
-      !accepted.reviews.every(p => signed(safeFile(root,p), accepted.subject, ep, scriptPath && safeFile(root, scriptPath), candidateReceipt))) throw Error('缺同版雙方接受原文')
+      !accepted.reviews.every(p => signed(safeFile(root,p), accepted.subject, ep, scriptPath && safeFile(root, scriptPath), candidateReceipt, accepted.review_scope))) throw Error('缺同版雙方接受原文')
     const entry = loadEpisodeContract({ podcastDir: root, episodeArg: ep }).registry
     if (podcastAuthorRole(entry) === 'claude-code' &&
       (accepted.review_roles?.author !== 'claude-code' || accepted.review_roles?.claude !== 'same-model-second-read' || accepted.review_roles?.codex !== 'cross-model-independent-review')) {
@@ -660,7 +660,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
         ? '這份 JSON 是錄音關鍵事實讀：ACCEPT＝你核過這一版的數字與出處、本人持倉揭露與交易原句、固定單元、會誤導聽眾的結論，可以錄；程式會立刻把當輪快照稿送上 Notion 錄音頁，Codex 跨模型反證之後接著跑、不擋錄音。所以任何必須改稿或問本人才能錄的問題都要 REJECT，不能留給 Codex。'
         : '這只是早退訊號，不是可錄簽名；'}REJECT後程式不再花Codex額度審同一版，修訂版仍須完整跨模型互審。若缺上游research-claude.md，這份第二讀紀錄會由程式exact採用，但不得聲稱寫稿前已經完成。`)
       fs.appendFileSync(a, `\n${REVIEW_ISSUES_CONTRACT}\n`)
-      fs.appendFileSync(a, `${snapshotEchoInstruction(snapshot)}\n`)
+      fs.appendFileSync(a, `${reviewEchoInstruction(snapshot, scope)}\n`)
       fs.appendFileSync(a, `\n${depthReview}找出最強的同層公司反例，不只核算術。\n`)
       fs.appendFileSync(a, '若 REJECT 真正缺本人才能回答的交易事實或主觀取捨，JSON 須另填 owner_question 為一個短問句，當輪立即交本人裁定；尤其公開投資判斷的兩種解讀互斥時，不得只把分歧埋在長篇 issues。已綁本集裁示不要重問，研究查證或主筆修稿能解決的事不要填。\n')
       const checkpoint = state.review_checkpoint
@@ -785,7 +785,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
       const b = path.join(jobDir, `codex-${n}.md`)
       atomic(b, `${reviewPromptWithBoundMethods(root, ep, reviewShared)}\n你是Codex跨模型獨立反證與整合驗收者。${scopeNote}${scope.mode === 'diff' && scope.facts.length ? `ACCEPT的JSON另加changed_facts_verified:[{token,evidence}]，逐一涵蓋diff列出的每個事實敏感字串（${scope.facts.join('、')}），evidence寫研究包出處或為何不需出處；缺任一個，程式視同未驗、不進下一步。` : ''}先讀當輪 ${roundDir}/snapshot/ 的 broadcast-script.md、title-and-description.md、research-pack.md${fridayEvents ? `、${ep}/event-review-verdicts.json、${ep}/event-forward-register.json` : ''} 與 ${claudeMemo}；workflow、兩份 brief 只讀到能確認 gate 與來源邊界的段落，不要把整個研究包重抄進 transcript。優先核對 Claude memo 提到的問題、事件檔與公開稿是否同版、交易事實、數字與失效條件；不要重抓行情。若內容需修訂，不改稿，在${codexReview}寫verdict=REJECT和具體issues；由${authorName}整合。若內容接受，缺少的${SUPPORT.filter(name => name !== 'research-claude.md').join('、')}只可放${root}/${proposalDir}/，存在的canonical保留不重寫。research-claude若缺，程式已把Claude原文exact複製到proposal，你不得改寫或刪除，你只寫research-codex；debate保留双方原文與採用理由，thesis對當期主張作確認，audience沿既有schema，rundown依實際稿估時間，無三分鐘硬上限。不得touch/偽造mtime。這不是重做研究brief，不動A/C。跑node tools/run-podcast-delivery-job.mjs --subject ${ep} ${n}，取得實際proposal subject後，${codexReview}寫JSON {verdict:'ACCEPT',subject_sha256:'實算值',issues:[],reason:'具體理由至少30字'}；有未解問題就REJECT不可簽。`)
       fs.appendFileSync(b, `\n${REVIEW_ISSUES_CONTRACT}\n`)
-      fs.appendFileSync(b, `${snapshotEchoInstruction(snapshot)}\n`)
+      fs.appendFileSync(b, `${reviewEchoInstruction(snapshot, scope)}\n`)
       fs.appendFileSync(b, `\n${depthReview}跨模型反證須獨立於Claude memo提出自己的最強反例；不能只複核memo與格式。\n`)
       fs.appendFileSync(b, '若 REJECT 真正缺本人才能回答的交易事實或主觀取捨，JSON 須另填 owner_question 為一個短問句，當輪立即交本人裁定；尤其公開投資判斷的兩種解讀互斥時，不得只把分歧埋在長篇 issues。已綁本集裁示不要重問，研究查證或主筆修稿能解決的事不要填。\n')
       if (!await exec('codex-review', '/bin/bash', [path.join(workspaceRoot, 'scripts/launch-codex.sh'), '--local', b], workspaceRoot)) throw Error('DELIVERY_CODEX_REVIEW_FAILED')
@@ -812,7 +812,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
       const proposal = deliveryProposal(root, ep, proposalDir)
       if (proposal['research-claude.md'].before === null && proposal['research-claude.md'].after !== sha(fs.readFileSync(claudeMemo))) throw Error('DELIVERY_CLAUDE_MEMO_NOT_EXACT')
       const subject = digest({ inputs, proposal })
-      if (!signed(codexReview, subject, ep, safeFile(root, voiceScriptPath), voiceCandidateFile)) throw Error('DELIVERY_CODEX_REVIEW_INVALID')
+      if (!signed(codexReview, subject, ep, safeFile(root, voiceScriptPath), voiceCandidateFile, scope)) throw Error('DELIVERY_CODEX_REVIEW_INVALID')
       if (scope.mode === 'diff') {
         const missing = verifiedFacts(decision, scope.facts)
         if (missing.length) throw Error(`DELIVERY_DIFF_FACTS_UNVERIFIED ${missing.join('、')}`)
@@ -825,7 +825,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
       const finalShared = `本集${ep}最後互讀。工作根${root}。先讀${claudeMemo}與${codexReview}兩方原文、${reviewContext.path}，再讀${roundDir}/snapshot/三份當輪快照（research-pack.md、broadcast-script.md、title-and-description.md）及${root}/${proposalDir}缺件補齊；審查只能以快照為稿件版本，勿改讀可能在互審期間變動的staged檔。研究原brief=${ep}/cowork/brief.research.json、寫稿原brief=${ep}/cowork/brief.writing.json；來源有爭議才定點開原brief及role→path原件。前輪Claude已完整讀過cowork-workflow.md、editorial-method.md，Codex已定點核對；本輪只在具體規範分歧時定點讀相應章節，不重抄全文，未讀過的條文不可假稱已核對。凍結原料、canonical、Cowork整個目錄、圖卡、registry、tools、排程；不得改稿、持倉、Notion或發布。只在${jobDir}寫本輪判定。執行器每次模型呼叫最多${Math.ceil(MODEL_TIMEOUT_MS / 60_000)}分鐘，先交可驗結論，缺證據就REJECT，不以格式PASS代替實質判斷。${fridayOutlookReview}${fridayEvents ? '' : `本集slot_type=${contract.slotType}，週五事件檔N/A（見${path.relative(root, stateFile)}的event_files），不得以缺檔退件。`}`
       atomic(c, `${reviewPromptWithBoundMethods(root, ep, `${finalShared}${authorAsideReview}`)}\n${scopeNote}核對Codex是否解決${claudeMemo}的反證，含你本人memo是否exact採用；逐一核對 Codex 自己新增的反例，不只看支持檔。不得更改支持檔或稿件。只在${claudeReview}寫JSON：{verdict:'ACCEPT'或'REJECT',subject_sha256:'${subject}',issues:[],reason:'至少30字的實質判斷'}。有分歧則REJECT，不簽不存在的審查。`)
       fs.appendFileSync(c, `\n${REVIEW_ISSUES_CONTRACT}\n`)
-      fs.appendFileSync(c, `${snapshotEchoInstruction(snapshot)}\n`)
+      fs.appendFileSync(c, `${reviewEchoInstruction(snapshot, scope)}\n`)
       fs.appendFileSync(c, `\n${depthReview}最後確認Codex對產業與公司層反證已有實質回答，不能只以support檔齊全簽收。\n`)
       fs.appendFileSync(c, '若 REJECT 真正缺本人才能回答的交易事實或主觀取捨，JSON 須另填 owner_question 為一個短問句，當輪立即交本人裁定；尤其公開投資判斷的兩種解讀互斥時，不得只把分歧埋在長篇 issues。已綁本集裁示不要重問，研究查證或主筆修稿能解決的事不要填。\n')
       if (!await exec('claude-final-review', '/bin/bash', [path.join(workspaceRoot, 'scripts/launch-claude.sh'), '--local', c], workspaceRoot, { ...process.env, ...CLAUDE_MODEL_ENV, CLAUDE_LOCAL_OUTPUT_FORMAT: 'json' })) throw Error('DELIVERY_FINAL_REVIEW_FAILED')
@@ -842,7 +842,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
         throw Error(`DELIVERY_CLAUDE_REJECTED ${finalDecision.issues.join('；')}`)
       }
       if (!unchanged() || !snapshotUnchanged() || digest({ inputs, proposal: deliveryProposal(root, ep, proposalDir) }) !== subject) throw Error('DELIVERY_REVIEW_OR_SOURCE_DRIFT')
-      if (!signed(claudeReview, subject, ep, safeFile(root, voiceScriptPath), voiceCandidateFile)) throw Error('DELIVERY_FINAL_REVIEW_INVALID')
+      if (!signed(claudeReview, subject, ep, safeFile(root, voiceScriptPath), voiceCandidateFile, scope)) throw Error('DELIVERY_FINAL_REVIEW_INVALID')
       // Don't mutate any required input when filling the canonical recording set.
       for (const [name, item] of Object.entries(proposal)) if (`${ep}/${name}` in inputs && inputs[`${ep}/${name}`] !== item.after) throw Error(`DELIVERY_BOUND_CANONICAL ${name}`)
       state.accepted = { subject, proposal, reviews: [path.relative(root, codexReview), path.relative(root, claudeReview)], reviewer_context: reviewContext, snapshot,
@@ -865,7 +865,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     const acceptedCandidateFile = state.accepted.voice_candidates && { file: safeFile(root, state.accepted.voice_candidates.path), sha256: state.accepted.voice_candidates.sha256 }
     // Pi B4: acceptance alone must not carry a blocked market window into canonical.
     requireMarketProjection()
-    if (!unchanged() || state.accepted_sha256 !== digest(state.accepted) || digest({ inputs, proposal: state.accepted.proposal }) !== state.accepted.subject || (needsVoiceLedger && (!acceptedScriptPath || !acceptedCandidateFile)) || !state.accepted.reviews.every(p => signed(safeFile(root, p), state.accepted.subject, ep, acceptedScriptPath && safeFile(root, acceptedScriptPath), acceptedCandidateFile)) || (state.accepted.reviewer_context && fingerprint(root, state.accepted.reviewer_context.path) !== state.accepted.reviewer_context.sha256) || Object.entries(state.accepted.snapshot ?? {}).some(([file, hash]) => fingerprint(root, file) !== hash)) throw Error('DELIVERY_ACCEPTANCE_DRIFT')
+    if (!unchanged() || state.accepted_sha256 !== digest(state.accepted) || digest({ inputs, proposal: state.accepted.proposal }) !== state.accepted.subject || (needsVoiceLedger && (!acceptedScriptPath || !acceptedCandidateFile)) || !state.accepted.reviews.every(p => signed(safeFile(root, p), state.accepted.subject, ep, acceptedScriptPath && safeFile(root, acceptedScriptPath), acceptedCandidateFile, state.accepted.review_scope)) || (state.accepted.reviewer_context && fingerprint(root, state.accepted.reviewer_context.path) !== state.accepted.reviewer_context.sha256) || Object.entries(state.accepted.snapshot ?? {}).some(([file, hash]) => fingerprint(root, file) !== hash)) throw Error('DELIVERY_ACCEPTANCE_DRIFT')
     adoptDelivery(root, ep, state.accepted.proposal)
     // Adoption-time evidence that the two-model review accepted an audience brief
     // revised after promotion; cards cannot prove this after a later script edit.

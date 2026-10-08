@@ -277,7 +277,7 @@ function checkAcceptance(root, ep, record, dir) {
     if (review.role !== REVIEW_ROLES[index] || review.source_path !== accepted.reviews[index]) throw Error(`審查角色／來源不符：${review.role}`)
     const file = safePath(root, review.path, dir)
     if (sha(fs.readFileSync(file)) !== review.sha256) throw Error(`審查原文快照不符：${review.role}`)
-    if (!signedDeliveryReview(file, acceptance.subject, ep, scriptFile, candidateReceipt)) throw Error(`審查原文未通過 delivery 簽名契約：${review.role}`)
+    if (!signedDeliveryReview(file, acceptance.subject, ep, scriptFile, candidateReceipt, accepted.review_scope)) throw Error(`審查原文未通過 delivery 簽名契約：${review.role}`)
   })
   const baselineArchive = acceptance.baseline_round_record
   const baselineRecord = round => {

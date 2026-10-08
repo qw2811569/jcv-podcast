@@ -30,8 +30,8 @@ export function drillFixture(t, { ep = 'ep56', slot = 'fri' } = {}) {
     const brief = path.basename(args.at(-1)), n = state().attempts
     activity.briefs[brief] = fs.readFileSync(args.at(-1), 'utf8')
     // Like a real reviewer, copy the round's snapshot fingerprint from the prompt into the JSON verdict.
-    const echoed = /"snapshot_sha256":"([a-f0-9]{64})"/u.exec(activity.briefs[brief])?.[1]
-    const echo = echoed ? { snapshot_sha256: echoed } : {}
+    const echoed = /"snapshot_sha256":"([a-f0-9]{64})"/u.exec(activity.briefs[brief])?.[1], scoped = /"review_scope_sha256":"([a-f0-9]{64})"/u.exec(activity.briefs[brief])?.[1]
+    const echo = { ...(echoed ? { snapshot_sha256: echoed } : {}), ...(scoped ? { review_scope_sha256: scoped } : {}) }
     if (brief === `claude-${n}.md`) { activity.models.push(`claude-review-${n}`); write(`${job}/claude-review-${n}.md`, `第二讀原文 round ${n}\n`.repeat(30)) }
     if (brief === `codex-${n}.md`) {
       activity.models.push(`codex-review-${n}`)

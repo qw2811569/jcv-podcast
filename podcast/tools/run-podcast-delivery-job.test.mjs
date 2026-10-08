@@ -47,8 +47,9 @@ function fixture(t, ep = 'ep55', slot = 'wed') {
     const brief = path.basename(args.at(-1)), n = JSON.parse(fs.readFileSync(path.join(root, job, 'latest.json'))).attempts
     activity.order.push(brief)
     // A real reviewer copies the round's snapshot fingerprint from its prompt into every JSON verdict.
-    const echoed = /"snapshot_sha256":"([a-f0-9]{64})"/u.exec(fs.readFileSync(args.at(-1), 'utf8'))?.[1]
-    const echo = activity.noSnapshotEcho || !echoed ? {} : { snapshot_sha256: echoed }
+    const prompt = fs.readFileSync(args.at(-1), 'utf8')
+    const echoed = /"snapshot_sha256":"([a-f0-9]{64})"/u.exec(prompt)?.[1], scoped = /"review_scope_sha256":"([a-f0-9]{64})"/u.exec(prompt)?.[1]
+    const echo = { ...(activity.noSnapshotEcho || !echoed ? {} : { snapshot_sha256: echoed }), ...(scoped ? { review_scope_sha256: scoped } : {}) }
     if (brief === `claude-${n}.md`) {
       write(`${job}/claude-review-${n}.md`, 'independent Claude fixture review')
       if (activity.claudeAccept && !activity.claudeReject) {
@@ -1632,8 +1633,8 @@ test('退稿原文沒照抄快照指紋：修訂版不走差異重審，回全�
   assert.match(scope.reason, /版本錨定/u)
 })
 
-async function trueDiffRevision(t) {
-  const f = fixture(t, 'ep59'), hash = text => crypto.createHash('sha256').update(text).digest('hex'), original = '{"brief":"promoted"}'
+async function trueDiffRevision(t, ep = 'ep59', slot = 'wed') {
+  const f = fixture(t, ep, slot), hash = text => crypto.createHash('sha256').update(text).digest('hex'), original = '{"brief":"promoted"}'
   f.write(`${f.ep}/cowork/audience-brief-promotion.json`, { schema_version: 'audience-brief-promotion/v1', episode: f.ep, promoted_at: '2026-09-16T08:00:00Z',
     staged: { path: `${f.ep}/cowork/staged/audience-brief.json`, sha256: hash(original), bytes: original.length },
     canonical: { path: `${f.ep}/audience-brief.json`, sha256: hash(original), bytes: original.length } })
@@ -1703,4 +1704,19 @@ test('基準紀錄混入一份 SHA 不符的審查原文項目，即使有合法
   const result = verifyAudienceBriefRevision(x.f.root, x.f.ep)
   assert.equal(result.ok, false)
   assert.match(result.issues.join('\n'), /審查原文/u)
+})
+
+// Codex final5: relabel the real diff review as full, drop the diff evidence and re-seal;
+// the two signed originals still name the diff scope they actually read.
+test('EP62 起把差異重審改標成全稿、刪掉 diff 證據並重算收據，圖卡 gate 仍不認', async t => {
+  const x = await trueDiffRevision(t, 'ep62', 'fri')
+  const round = x.accepted.review_scope.baseline_round
+  x.accepted.review_scope = { mode: 'full', reason: 'full review' }
+  x.record.acceptance.inputs_snapshots = x.record.acceptance.inputs_snapshots.filter(item =>
+    !item.source_path.startsWith(`data/delivery-jobs/${x.f.ep}/round-${round}/`) && !item.source_path.endsWith('/revision-diff.md'))
+  x.record.acceptance.baseline_reviews = []; x.record.acceptance.baseline_round_record = null
+  x.seal()
+  const result = verifyAudienceBriefRevision(x.f.root, x.f.ep)
+  assert.equal(result.ok, false)
+  assert.match(result.issues.join('\n'), /簽名契約/u)
 })

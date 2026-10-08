@@ -375,12 +375,14 @@ function completeProjectionRecordingFixture(t) {
   const subject = sha(JSON.stringify({ inputs, proposal }))
   const ledger = { schema_version: 'voice-defense-candidates/v1', script_sha256: sha(script), candidates: voiceDefenseCandidates(script) }
   const candidatePath = `${ep}/cowork/fixture-round/voice-candidates.json`, candidateSha = write(candidatePath, ledger)
-  const review = { verdict: 'ACCEPT', subject_sha256: subject, issues: [], reason: 'Synthetic mechanical acceptance fixture only; no editorial review or real model calls.',
+  // Delivery always records the review scope, and from EP62 both signers copy its fingerprint.
+  const scope = { mode: 'full', reason: '沒有被退回且封存完整的前一輪，無可驗基準' }
+  const review = { verdict: 'ACCEPT', subject_sha256: subject, issues: [], review_scope_sha256: sha(JSON.stringify(scope)), reason: 'Synthetic mechanical acceptance fixture only; no editorial review or real model calls.',
     voice_defense_audit: { script_sha256: sha(script), candidates_sha256: candidateSha,
       dispositions: Object.fromEntries(ledger.candidates.map(row => [row.id, 'KEEP'])) } }
   const reviews = ['claude', 'codex'].map(name => { const rel = `${ep}/cowork/fixture-round/${name}.json`; write(rel, review); return rel })
   const contextPath = `${ep}/cowork/fixture-round/review-context.json`
-  const accepted = { subject, proposal, snapshot, reviews, review_mode: 'post-writing-mutual-review',
+  const accepted = { subject, proposal, snapshot, reviews, review_mode: 'post-writing-mutual-review', review_scope: scope,
     review_roles: { author: 'claude-code', claude: 'same-model-second-read', codex: 'cross-model-independent-review' },
     voice_candidates: { path: candidatePath, sha256: candidateSha },
     reviewer_context: { path: contextPath, sha256: write(contextPath, { fixture: true }) },
