@@ -2,7 +2,6 @@
 // 每週對帳單共用 renderer。資料、集號、截止日與輸出路徑全部由 episode JSON 解出。
 
 import fs from 'node:fs'
-import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
@@ -25,6 +24,7 @@ import {
   weekWindowLabel as buildWeekWindowLabel,
 } from './lib/scorecard-render.mjs'
 import { sourceTag } from './lib/scorecard-sources.mjs'
+import { cardFontUrl } from './lib/card-font-paths.mjs'
 import {
   correctionSuppressionNotice,
   resolveCorrectionDisplay,
@@ -57,9 +57,10 @@ const data = artifact.data
 const outDir = weeklyScorecardOutputDirectory(cli['out-dir'], episode)
 const htmlPath = path.join(outDir, `${episode.label}-每週對帳單-${data.window.end}.html`)
 const imagePath = path.join(outDir, `${episode.label}-每週對帳單-${data.window.end}.jpg`)
-const localFontPath = path.resolve(cli.font ?? path.join(os.homedir(), 'Library/Fonts/NotoSansTC-VariableFont_wght.ttf'))
-if (!fs.existsSync(localFontPath)) throw new Error(`缺本機字型：${localFontPath}`)
-const localFontUrl = pathToFileURL(localFontPath).href
+// 預設用 repo 內附字型（vendor/fonts），不依賴 macOS ~/Library/Fonts。
+const localFontPath = cli.font ? path.resolve(cli.font) : null
+if (localFontPath && !fs.existsSync(localFontPath)) throw new Error(`缺本機字型：${localFontPath}`)
+const localFontUrl = localFontPath ? pathToFileURL(localFontPath).href : cardFontUrl('NotoSansTC-VariableFont_wght.ttf')
 
 if (!data.universe || typeof data.universe.version !== 'string' || data.universe.version.trim() === '') {
   throw new Error('資料沒有釘住 universe.version，不得 render')

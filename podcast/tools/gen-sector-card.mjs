@@ -4,7 +4,6 @@ import { cardFontUrl } from './lib/card-font-paths.mjs'
 // 選配的 episode-local editorial 只供應已綁來源的公開文案與逐檔產品 tag。
 
 import fs from 'node:fs'
-import os from 'node:os'
 import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { chromium } from 'playwright'
@@ -706,9 +705,7 @@ if (validateOnly) {
   process.exit(0)
 }
 
-const localFontPath = path.join(os.homedir(), 'Library/Fonts/NotoSansTC-VariableFont_wght.ttf')
-if (!fs.existsSync(localFontPath)) throw new Error(`缺本機字型：${localFontPath}`)
-const localFontUrl = pathToFileURL(localFontPath).href
+const localFontUrl = cardFontUrl('NotoSansTC-VariableFont_wght.ttf')
 
 const subtitle = editorial?.data.subtitle
   ?? presentation?.data.subtitle
@@ -779,7 +776,7 @@ body{background:#cfc8ba;font-family:"Noto Sans TC Local",sans-serif;padding:40px
 .card.editorial .quote .big{font-size:108px}
 .card.editorial .quote .qx{min-width:0;flex:1}
 .card.editorial .quote .qx .p{font-family:'PlexMono',"Noto Sans TC Local",sans-serif;font-size:19px;font-weight:400;line-height:1.45;margin-top:0}
-.checkpoint{display:block;white-space:nowrap;color:var(--gloss);font-size:18px}
+.checkpoint{display:block;white-space:normal;line-height:1.35;color:var(--gloss);font-size:18px}
 .checkpoint b{font-family:'PlexMonoB',"Noto Sans TC Local",sans-serif;color:var(--o);font-size:inherit}
 .card.editorial .checkpoint{font-size:19px}
 .insight{margin-top:auto;border-left:7px solid var(--o);padding:13px 0 13px 20px;z-index:3;display:flex;flex-direction:column;gap:8px}
