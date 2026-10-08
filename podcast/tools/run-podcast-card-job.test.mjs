@@ -7,6 +7,7 @@ import crypto from 'node:crypto'
 import { spawn } from 'node:child_process'
 import { inspectCardSets, runCardJob, runChild, cardSubject, cardSourceSnapshot, cardGatesFor, reconcileOrphanedCardRun, cardModelUsage, releaseProducerBusy, fridayFinalizationInputError, draftProjectionDigest, releaseCompleted } from './run-podcast-card-job.mjs'
 import { recordAudienceBriefRevision } from './lib/audience-brief-revision.mjs'
+import { voiceDefenseCandidates } from './lib/voice-defense-candidates.mjs'
 import { buildManifest, loadEpisodeContract } from './lib/episode-contract.mjs'
 import { classifyLaneResult, tickExitCode } from './lib/production-notify.mjs'
 import { productionCost } from './report-podcast-production-cost.mjs'
@@ -566,25 +567,57 @@ test('EP59+ 週三週五缺當集受眾簡報時，圖卡不叫模型且通知�
     assert.equal((await runCardJob({ ...f.options, check: true })).waiting_inputs?.[0]?.role, 'episode_editorial',
       '送審修改過的 canonical 沒有採用當下收據，不得開卡')
     const digestOf = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex')
+    const hashOf = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+    const job = `data/delivery-jobs/${f.ep}`
+    const script = '# 第一段\n大家好。\n# 第二段\n每週對帳單。'
+    const scriptPath = `${job}/round-1/snapshot/broadcast-script.md`
+    const voicePath = `${job}/round-1/voice-candidates.json`
+    fs.mkdirSync(path.join(f.root, job, 'round-1/snapshot'), { recursive: true })
+    fs.writeFileSync(path.join(f.root, scriptPath), script)
+    fs.writeFileSync(path.join(f.root, voicePath), JSON.stringify({ schema_version: 'voice-defense-candidates/v1',
+      script_sha256: hashOf(script), candidates: voiceDefenseCandidates(script) }))
+    const voiceSha = hashOf(fs.readFileSync(path.join(f.root, voicePath)))
     const inputs = { [`${f.ep}/cowork/staged/broadcast-script.md`]: 'a'.repeat(64) }
     const proposal = { 'audience-brief.json': { source: `${f.ep}/audience-brief.json`, before: reviewedSha, after: reviewedSha } }
     const subject = digestOf({ inputs, proposal })
-    const reviewDir = path.join(f.root, 'data/delivery-jobs', f.ep)
-    fs.mkdirSync(reviewDir, { recursive: true })
-    for (const name of ['codex-review-1.json', 'claude-final-1.json']) fs.writeFileSync(path.join(reviewDir, name), JSON.stringify({
-      verdict: 'ACCEPT', subject_sha256: subject, issues: [], reason: 'fixture acceptance for an isolated card gate test only.' }))
-    const accepted = { subject, proposal, reviews: [`data/delivery-jobs/${f.ep}/codex-review-1.json`, `data/delivery-jobs/${f.ep}/claude-final-1.json`] }
-    recordAudienceBriefRevision({ root: f.root, ep: f.ep, airDate: '2026-09-30', accepted, acceptedSha256: digestOf(accepted),
-      inputs, attempt: 1, now: new Date('2026-09-16T07:30:00Z') })
+    for (const name of ['codex-review-1.json', 'claude-final-1.json']) fs.writeFileSync(path.join(f.root, job, name), JSON.stringify({
+      verdict: 'ACCEPT', subject_sha256: subject, issues: [], reason: 'fixture acceptance for an isolated card gate test only.',
+      voice_defense_audit: { script_sha256: hashOf(script), candidates_sha256: voiceSha,
+        dispositions: Object.fromEntries(voiceDefenseCandidates(script).map(row => [row.id, 'KEEP'])) } }))
+    const accepted = { subject, proposal, reviews: [`${job}/codex-review-1.json`, `${job}/claude-final-1.json`],
+      snapshot: { [scriptPath]: hashOf(script) }, voice_candidates: { path: voicePath, sha256: voiceSha },
+      model_steps: ['claude-review', 'codex-review', 'claude-final-review'].map((label, index) => ({ label, code: 0,
+        started_at: `2026-09-16T07:0${index}:00Z`, finished_at: `2026-09-16T07:0${index}:30Z` })) }
+    recordAudienceBriefRevision({ root: f.root, ep: f.ep, airDate: JSON.parse(fs.readFileSync(path.join(f.root, 'episode-registry.json'), 'utf8')).episodes[f.ep].air_date,
+      accepted, acceptedSha256: digestOf(accepted), inputs, attempt: 1, clock: () => new Date('2026-09-16T07:30:00Z') })
     assert.notEqual((await runCardJob({ ...f.options, check: true })).waiting_inputs?.[0]?.role, 'episode_editorial')
-    assert.ok(Object.keys(cardSourceSnapshot(f.root, f.ep)).some(p => p.startsWith(`${f.ep}/cowork/audience-brief-revisions/`)))
+    const boundSources = cardSourceSnapshot(f.root, f.ep)
+    const revisionSnapshots = Object.keys(boundSources).filter(p => p.startsWith(`${f.ep}/cowork/audience-brief-revisions/`))
+    assert.ok(revisionSnapshots.some(p => p.endsWith('/review-1.json')) && revisionSnapshots.some(p => p.endsWith('/accepted.json')),
+      '圖卡來源要綁收據引用的審查原文與 accepted 快照，不只收據本身')
     fs.writeFileSync(path.join(f.root, f.ep, 'cowork/recording-completed.json'), '{"observed_at":"not a date"}')
     assert.equal((await runCardJob({ ...f.options, check: true })).waiting_inputs?.[0]?.role, 'episode_editorial',
       '錄音完成時間無法解析時不得當成錄前')
     fs.rmSync(path.join(f.root, f.ep, 'cowork/recording-completed.json'))
+    // recording-binding alone also marks a recorded episode (bound_at is Taipei wall time).
+    fs.writeFileSync(path.join(f.root, f.ep, 'recording-binding.json'), JSON.stringify({ bound_at: '2026-09-16 15:00:00' }))
+    assert.equal((await runCardJob({ ...f.options, check: true })).waiting_inputs?.[0]?.role, 'episode_editorial',
+      '錄音綁定早於收據時間，不得當成錄前修訂')
+    fs.writeFileSync(path.join(f.root, f.ep, 'recording-binding.json'), JSON.stringify({ bound_at: 'yesterday' }))
+    assert.equal((await runCardJob({ ...f.options, check: true })).waiting_inputs?.[0]?.role, 'episode_editorial')
+    fs.writeFileSync(path.join(f.root, f.ep, 'recording-binding.json'), JSON.stringify({ bound_at: '2026-09-16 16:00:00' }))
+    assert.notEqual((await runCardJob({ ...f.options, check: true })).waiting_inputs?.[0]?.role, 'episode_editorial',
+      '錄音綁定晚於收據時間時照常認')
+    fs.rmSync(path.join(f.root, f.ep, 'recording-binding.json'))
     fs.writeFileSync(canonical, Buffer.concat([reviewedBytes, Buffer.from(' ')]))
     assert.equal((await runCardJob({ ...f.options, check: true })).waiting_inputs?.[0]?.role, 'episode_editorial',
       '採用後再改受眾簡報，收據失效')
+    fs.writeFileSync(canonical, reviewedBytes)
+    const reviewSnapshot = path.join(f.root, revisionSnapshots.find(p => p.endsWith('/review-1.json')))
+    fs.chmodSync(reviewSnapshot, 0o600)
+    fs.writeFileSync(reviewSnapshot, '{}')
+    assert.notDeepEqual(cardSourceSnapshot(f.root, f.ep), boundSources, '審查快照被改，已驗卡的來源指紋必須改變')
+    assert.equal((await runCardJob({ ...f.options, check: true })).waiting_inputs?.[0]?.role, 'episode_editorial')
   }
 })
 test('EP59+ 已錄才發現受眾簡報缺件，要明確待修而非永遠等待主筆', async t => {

@@ -21,6 +21,7 @@ import { parseModelUsage, readModelLogSlice } from './lib/model-usage.mjs'
 import { hasBoundSourceFreeze, readActiveBoundMethodSnapshots } from './lib/bound-method-snapshots.mjs'
 import { voiceDefenseCandidates } from './lib/voice-defense-candidates.mjs'
 import { recordAudienceBriefRevision } from './lib/audience-brief-revision.mjs'
+import { signedDeliveryReview as signed } from './lib/delivery-review-signature.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const CLAUDE_MODEL_ENV = { CLAUDE_MODEL: 'claude-opus-5-5', CLAUDE_CODE_EFFORT_LEVEL: 'medium' }
@@ -169,27 +170,6 @@ export function reviewerContext(root, ep, inputs) {
 }
 function scriptSnapshotPath(snapshot) {
   return Object.keys(snapshot ?? {}).find(file => file.endsWith('/snapshot/broadcast-script.md'))
-}
-function signed(file, subject, ep, scriptFile, candidateReceipt) {
-  try {
-    const review = json(file)
-    const accepted = review.verdict === 'ACCEPT' && review.subject_sha256 === subject && Array.isArray(review.issues) && review.issues.length === 0 && typeof review.reason === 'string' && review.reason.trim().length >= 30
-    if (!accepted || Number(ep.slice(2)) < 59) return accepted
-    if (!scriptFile || !candidateReceipt?.file || !candidateReceipt?.sha256) return false
-    const script = fs.readFileSync(scriptFile, 'utf8')
-    const candidateBytes = fs.readFileSync(candidateReceipt.file)
-    if (sha(candidateBytes) !== candidateReceipt.sha256) return false
-    const ledger = JSON.parse(candidateBytes.toString('utf8'))
-    const ids = voiceDefenseCandidates(script).map(candidate => candidate.id)
-    if (ledger.schema_version !== 'voice-defense-candidates/v1' || ledger.script_sha256 !== sha(script) ||
-      JSON.stringify(ledger.candidates) !== JSON.stringify(voiceDefenseCandidates(script))) return false
-    const audit = review.voice_defense_audit
-    const dispositions = audit?.dispositions
-    return audit?.script_sha256 === sha(script) && audit.candidates_sha256 === candidateReceipt.sha256 &&
-      dispositions && typeof dispositions === 'object' && !Array.isArray(dispositions) &&
-      JSON.stringify(Object.keys(dispositions).sort()) === JSON.stringify(ids.sort()) &&
-      Object.values(dispositions).every(value => value === 'KEEP')
-  } catch { return false }
 }
 function ownerQuestion(review) {
   const question = review?.owner_question
@@ -348,7 +328,7 @@ export function inspectDeliveryEvidence(root, ep) {
 }
 export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolveWorkspaceRoot(podcastDir), now = new Date(), check = false, repair = false,
   runner = runChild, groupAlive = processGroupAlive, inspect = inspectCoworkHandoff, acquire = acquireGuard, release = releaseGuard, notionClient = openNotionClient, reconcile = reportAutomaticReconcile,
-  notifyRecordable = null, unauthorizedSingleReviewRecordableExperiment = false } = {}) {
+  notifyRecordable = null, unauthorizedSingleReviewRecordableExperiment = false, clock = () => new Date() } = {}) {
   const root = path.resolve(podcastDir)
   // 只供未授權實驗分支：可錄稿一上 Notion 就通知，不等同一輪的 Codex／最後互讀跑完才由外層 runAndNotify 回報。
   const recordableNotice = notifyRecordable ?? (result => notifyLaneResult({ podcastDir: root, lane: 'delivery', result }))
@@ -857,7 +837,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     // Adoption-time evidence that the two-model review accepted an audience brief
     // revised after promotion; cards cannot prove this after a later script edit.
     recordAudienceBriefRevision({ root, ep, airDate: state.air_date, accepted: state.accepted,
-      acceptedSha256: state.accepted_sha256, inputs, attempt: state.attempts, now })
+      acceptedSha256: state.accepted_sha256, inputs, attempt: state.attempts, clock })
     state.status = 'CHECKING_RECORDING'; persist()
     if (!await exec('recording-ready', process.execPath, [path.join(root, 'tools/check-recording-ready.mjs'), ep, '--podcast-dir', root])) {
       state.status = 'RECORDING_REPAIR_REQUIRED'; persist()

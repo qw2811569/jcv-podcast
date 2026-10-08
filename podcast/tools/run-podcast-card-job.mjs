@@ -185,6 +185,10 @@ function regular(root, relative) {
 // delivery and is forbidden during research-brief consumption.
 // This is only a preflight, not a substitute for the full card-process gate.
 // Do not retroactively tighten already-signed EP58 card receipts.
+const present = (root, relative) => { try { fs.lstatSync(path.join(root, relative)); return true } catch { return false } }
+// recording-binding bound_at is Taipei wall time without an offset ("2026-09-23 22:18:38").
+const taipeiTime = value => typeof value !== 'string' ? NaN
+  : /(?:[zZ]|[+-]\d\d:?\d\d)$/u.test(value) ? Date.parse(value) : Date.parse(`${value.replace(' ', 'T')}+08:00`)
 function editorialCardInputIssues(root, ep) {
   if (Number(ep.slice(2)) < 59) return []
   const audience = `${ep}/audience-brief.json`
@@ -238,7 +242,7 @@ function editorialCardInputIssues(root, ep) {
             && isDeepStrictEqual(sourceValues, fix.source.september_revenue_billion)
             && isDeepStrictEqual(sourceValues.map(value => value * 10), fix.source.september_revenue_yi)
         }
-        corrected = fix.schema_version === 'audience-brief-correction/v1'
+        corrected = promotionIntact && fix.schema_version === 'audience-brief-correction/v1'
           && fix.episode === ep && fix.reason_code === 'SOURCE_UNIT_CONVERSION_ERROR'
           && fix.original_promotion_sha256 === sha(path.join(root, promotion))
           && fix.original_canonical_sha256 === receipt.canonical?.sha256
@@ -251,15 +255,21 @@ function editorialCardInputIssues(root, ep) {
       }
       // A delivery-review revision counts only through the receipt delivery wrote
       // at adoption time (lib/audience-brief-revision.mjs); never an after-the-fact proof.
-      const revision = !valid && !corrected && promotionIntact ? verifyAudienceBriefRevision(root, ep) : null
+      const airDate = read(path.join(root, 'episode-registry.json')).episodes?.[ep]?.air_date
+      const revision = !valid && !corrected && promotionIntact ? verifyAudienceBriefRevision(root, ep, { airDate }) : null
       if (!valid && !corrected && !revision?.ok) issues.push(`${promotion}（與升格當版 canonical bytes 不符，且無有效更正收據）`)
-      else if (regular(root, `${ep}/cowork/recording-completed.json`)) {
-        const recording = read(path.join(root, ep, 'cowork/recording-completed.json'))
-        const applicableAt = corrected ? read(path.join(root, correction)).corrected_at
-          : revision?.ok ? revision.adoptedAt : receipt.promoted_at
-        const observed = Date.parse(recording.observed_at)
-        if (Number.isNaN(observed)) issues.push(`${ep}/cowork/recording-completed.json（錄音完成時間無法解析）`)
-        else if (Date.parse(applicableAt) > observed) issues.push(`${promotion}（錄音完成後才升格）`)
+      else {
+        const applicableAt = Date.parse(corrected ? read(path.join(root, correction)).corrected_at
+          : revision?.ok ? revision.recordedAt : receipt.promoted_at)
+        // Either stop marker means recorded; one whose time cannot be read is not "before recording".
+        for (const [name, timeOf] of [['cowork/recording-completed.json', marker => Date.parse(marker.observed_at)],
+          ['recording-binding.json', marker => taipeiTime(marker.bound_at)]]) {
+          if (!present(root, `${ep}/${name}`)) continue
+          let recordedAt = NaN
+          try { recordedAt = timeOf(read(path.join(root, ep, name))) } catch {}
+          if (Number.isNaN(recordedAt)) issues.push(`${ep}/${name}（錄音時間無法解析）`)
+          else if (applicableAt > recordedAt) issues.push(`${promotion}（錄音完成後才升格）`)
+        }
       }
     } catch { issues.push(`${promotion}（無法複核）`) }
   }

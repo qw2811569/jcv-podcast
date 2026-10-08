@@ -5,109 +5,167 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { recordAudienceBriefRevision, verifyAudienceBriefRevision, audienceBriefRevisionFiles } from './audience-brief-revision.mjs'
+import { voiceDefenseCandidates } from './voice-defense-candidates.mjs'
 
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 const digest = value => sha(JSON.stringify(value))
+const REASON = 'fixture review accepted for isolated test only, no editorial claim.'
 
-function fixture(t, ep = 'ep62') {
+// Mirrors what runDeliveryJob persists in state.accepted at ACCEPT time.
+function fixture(t, ep = 'ep58') {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'audience-revision-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   const write = (p, value) => {
     fs.mkdirSync(path.dirname(path.join(root, p)), { recursive: true })
     fs.writeFileSync(path.join(root, p), typeof value === 'string' ? value : JSON.stringify(value))
   }
+  const job = `data/delivery-jobs/${ep}`
   const original = '{"brief":"promoted"}'
   write(`${ep}/cowork/audience-brief-promotion.json`, {
     schema_version: 'audience-brief-promotion/v1', episode: ep, promoted_at: '2026-10-14T08:00:00Z',
     staged: { path: `${ep}/cowork/staged/audience-brief.json`, sha256: sha(original), bytes: original.length },
     canonical: { path: `${ep}/audience-brief.json`, sha256: sha(original), bytes: original.length },
   })
-  const revised = '{"brief":"revised by delivery review"}'
-  write(`${ep}/audience-brief.json`, revised)
-  const inputs = { [`${ep}/cowork/staged/broadcast-script.md`]: sha('script'), $cowork_self_review: digest(['ok']) }
-  const proposal = { 'audience-brief.json': { source: `${ep}/audience-brief.json`, before: sha(revised), after: sha(revised) } }
-  const subject = digest({ inputs, proposal })
-  const review = verdict => ({ verdict, subject_sha256: subject, issues: [], reason: 'fixture review accepted for isolated test only, no editorial claim.' })
-  write(`data/delivery-jobs/${ep}/codex-review-1.json`, review('ACCEPT'))
-  write(`data/delivery-jobs/${ep}/claude-final-1.json`, review('ACCEPT'))
-  const accepted = { subject, proposal, reviews: [`data/delivery-jobs/${ep}/codex-review-1.json`, `data/delivery-jobs/${ep}/claude-final-1.json`] }
-  const record = (overrides = {}) => recordAudienceBriefRevision({ root, ep, airDate: '2026-10-14', accepted, acceptedSha256: digest(accepted), inputs, attempt: 1, now: new Date('2026-10-14T10:00:00Z'), ...overrides })
-  const verify = () => verifyAudienceBriefRevision(root, ep)
-  return { root, ep, write, revised, record, verify, accepted, inputs }
+  const build = (revised, { stepsEnd = '2026-10-14T09:30:00Z' } = {}) => {
+    write(`${ep}/audience-brief.json`, revised)
+    const script = '# 第一段\n大家好。\n# 第二段\n每週對帳單。'
+    const scriptPath = `${job}/round-1/snapshot/broadcast-script.md`
+    write(scriptPath, script)
+    const voicePath = `${job}/round-1/voice-candidates.json`
+    write(voicePath, { schema_version: 'voice-defense-candidates/v1', script_sha256: sha(script), candidates: voiceDefenseCandidates(script) })
+    const voiceSha = sha(fs.readFileSync(path.join(root, voicePath)))
+    const inputs = { [`${ep}/cowork/staged/broadcast-script.md`]: sha('script'), $cowork_self_review: digest(['ok']) }
+    const proposal = { 'audience-brief.json': { source: `${ep}/audience-brief.json`, before: sha(revised), after: sha(revised) } }
+    const subject = digest({ inputs, proposal })
+    const review = { verdict: 'ACCEPT', subject_sha256: subject, issues: [], reason: REASON,
+      ...(Number(ep.slice(2)) >= 59 ? { voice_defense_audit: { script_sha256: sha(script), candidates_sha256: voiceSha,
+        dispositions: Object.fromEntries(voiceDefenseCandidates(script).map(row => [row.id, 'KEEP'])) } } : {}) }
+    write(`${job}/codex-review-1.json`, review)
+    write(`${job}/claude-final-1.json`, review)
+    const accepted = { subject, proposal, reviews: [`${job}/codex-review-1.json`, `${job}/claude-final-1.json`],
+      snapshot: { [scriptPath]: sha(script) }, voice_candidates: { path: voicePath, sha256: voiceSha },
+      model_steps: [
+        { label: 'claude-review', code: 0, started_at: '2026-10-14T09:00:00Z', finished_at: '2026-10-14T09:10:00Z' },
+        { label: 'codex-review', code: 0, started_at: '2026-10-14T09:10:00Z', finished_at: '2026-10-14T09:20:00Z' },
+        { label: 'claude-final-review', code: 0, started_at: '2026-10-14T09:20:00Z', finished_at: stepsEnd },
+      ] }
+    return { accepted, inputs }
+  }
+  const record = ({ revised = '{"brief":"revised by delivery review"}', at = '2026-10-14T10:00:00Z', mutate = x => x, stepsEnd } = {}) => {
+    const { accepted, inputs } = build(revised, { stepsEnd })
+    const final = mutate(accepted)
+    return recordAudienceBriefRevision({ root, ep, airDate: '2026-10-14', accepted: final, acceptedSha256: digest(final), inputs,
+      attempt: 1, clock: () => new Date(at) })
+  }
+  const verify = () => verifyAudienceBriefRevision(root, ep, { airDate: '2026-10-14' })
+  const pointer = () => JSON.parse(fs.readFileSync(path.join(root, ep, 'cowork/audience-brief-revision.json'), 'utf8'))
+  const recordJson = () => JSON.parse(fs.readFileSync(path.join(root, pointer().path), 'utf8'))
+  return { root, ep, write, record, verify, pointer, recordJson }
 }
 
 test('送審採用與升格不同的受眾簡報時，當下寫不可變收據並可離線驗證', t => {
   const f = fixture(t)
-  const pointer = f.record()
-  assert.ok(pointer)
+  assert.ok(f.record())
   const result = f.verify()
   assert.equal(result.ok, true, result.issues?.join('\n'))
-  assert.equal(result.adoptedAt, '2026-10-14T10:00:00.000Z')
-  assert.deepEqual(audienceBriefRevisionFiles(f.root, f.ep).length, 2)
+  assert.equal(result.recordedAt, '2026-10-14T10:00:00.000Z')
+})
+
+test('EP59 起收據重用 delivery 完整簽名契約（含口吻帳本）', t => {
+  const f = fixture(t, 'ep59')
+  f.record()
+  assert.equal(f.verify().ok, true, f.verify().issues?.join('\n'))
+  const voice = f.recordJson().acceptance.voice_candidates_snapshot.path
+  fs.chmodSync(path.join(f.root, voice), 0o600)
+  fs.writeFileSync(path.join(f.root, voice), '{}')
+  assert.equal(f.verify().ok, false)
 })
 
 test('採用的就是升格原版時不寫收據', t => {
   const f = fixture(t)
-  f.write(`${f.ep}/audience-brief.json`, '{"brief":"promoted"}')
-  const accepted = structuredClone(f.accepted)
-  accepted.proposal['audience-brief.json'].after = sha('{"brief":"promoted"}')
-  assert.equal(f.record({ accepted }), null)
+  assert.equal(f.record({ revised: '{"brief":"promoted"}' }), null)
   assert.equal(f.verify().ok, false)
 })
 
-test('同一版重跑不重寫、不衝突', t => {
+test('同一版重跑不重寫、不衝突，時間保留第一次', t => {
   const f = fixture(t)
   const first = f.record()
-  const second = f.record({ now: new Date('2026-10-14T11:00:00Z') })
-  assert.deepEqual(second, first)
-  assert.equal(f.verify().adoptedAt, '2026-10-14T10:00:00.000Z')
+  assert.deepEqual(f.record({ at: '2026-10-14T11:00:00Z' }), first)
+  assert.equal(f.verify().recordedAt, '2026-10-14T10:00:00.000Z')
+})
+
+test('審查完成時間晚於記錄時間就不寫', t => {
+  const f = fixture(t)
+  assert.throws(() => f.record({ stepsEnd: '2026-10-14T10:30:00Z' }), /AUDIENCE_REVISION_TIME_ORDER/u)
+})
+
+test('同一份審查原文列兩次不能冒充雙方', t => {
+  const f = fixture(t)
+  assert.throws(() => f.record({ mutate: accepted => ({ ...accepted, reviews: [accepted.reviews[0], accepted.reviews[0]] }) }),
+    /AUDIENCE_REVISION_REVIEW_INVALID/u)
 })
 
 test('受眾簡報採用後再改一個 byte 就不認', t => {
   const f = fixture(t)
   f.record()
-  f.write(`${f.ep}/audience-brief.json`, `${f.revised} `)
+  fs.appendFileSync(path.join(f.root, f.ep, 'audience-brief.json'), ' ')
   assert.equal(f.verify().ok, false)
 })
 
-test('審查原文快照被改、或收據內容被改，都不認', t => {
+test('證據閉包含所有快照；任一快照被改都不認', t => {
   const f = fixture(t)
   f.record()
-  const record = JSON.parse(fs.readFileSync(path.join(f.root, JSON.parse(fs.readFileSync(path.join(f.root, f.ep, 'cowork/audience-brief-revision.json'), 'utf8')).path), 'utf8'))
-  const reviewSnap = record.acceptance.reviews[0].path
-  fs.chmodSync(path.join(f.root, reviewSnap), 0o600)
-  fs.writeFileSync(path.join(f.root, reviewSnap), '{"verdict":"ACCEPT"}')
+  const files = audienceBriefRevisionFiles(f.root, f.ep)
+  const record = f.recordJson()
+  for (const p of [record.audience.snapshot.path, record.acceptance.accepted_snapshot.path, ...record.acceptance.reviews.map(r => r.path)]) {
+    assert.ok(files.includes(p), p)
+  }
+  const review = record.acceptance.reviews[1].path
+  fs.chmodSync(path.join(f.root, review), 0o600)
+  fs.writeFileSync(path.join(f.root, review), '{}')
   assert.equal(f.verify().ok, false)
-})
-
-test('兩份 ACCEPT 不同 subject 不認', t => {
-  const f = fixture(t)
-  f.write(`data/delivery-jobs/${f.ep}/claude-final-1.json`, { verdict: 'ACCEPT', subject_sha256: 'f'.repeat(64), issues: [], reason: 'fixture review accepted for isolated test only, no editorial claim.' })
-  assert.throws(() => f.record(), /AUDIENCE_REVISION_REVIEW_INVALID/u)
 })
 
 test('別集的收據指標不認', t => {
   const f = fixture(t)
   f.record()
   const pointerFile = path.join(f.root, f.ep, 'cowork/audience-brief-revision.json')
-  const pointer = JSON.parse(fs.readFileSync(pointerFile, 'utf8'))
-  fs.writeFileSync(pointerFile, JSON.stringify({ ...pointer, episode: 'ep99' }))
+  fs.writeFileSync(pointerFile, JSON.stringify({ ...f.pointer(), episode: 'ep99' }))
   assert.equal(f.verify().ok, false)
 })
 
-test('第二次修訂保留上一份收據作為來源鏈', t => {
+test('第二次修訂保留上一份收據並遞迴驗證來源鏈；指向無關檔就不認', t => {
   const f = fixture(t)
   const first = f.record()
-  const again = '{"brief":"revised twice"}'
-  f.write(`${f.ep}/audience-brief.json`, again)
-  const accepted = structuredClone(f.accepted)
-  accepted.proposal['audience-brief.json'] = { source: `${f.ep}/audience-brief.json`, before: sha(again), after: sha(again) }
-  accepted.subject = digest({ inputs: f.inputs, proposal: accepted.proposal })
-  for (const p of accepted.reviews) f.write(p, { verdict: 'ACCEPT', subject_sha256: accepted.subject, issues: [], reason: 'fixture review accepted for isolated test only, no editorial claim.' })
-  f.record({ accepted, acceptedSha256: digest(accepted), now: new Date('2026-10-14T12:00:00Z') })
+  f.record({ revised: '{"brief":"revised twice"}', at: '2026-10-14T12:00:00Z' })
   const result = f.verify()
   assert.equal(result.ok, true, result.issues?.join('\n'))
-  const pointer = JSON.parse(fs.readFileSync(path.join(f.root, f.ep, 'cowork/audience-brief-revision.json'), 'utf8'))
-  const record = JSON.parse(fs.readFileSync(path.join(f.root, pointer.path), 'utf8'))
-  assert.deepEqual(record.previous_revision, { path: first.path, sha256: first.sha256 })
+  const second = f.recordJson()
+  assert.deepEqual(second.previous_revision, { path: first.path, sha256: first.sha256 })
+  for (const p of audienceBriefRevisionFiles(f.root, f.ep)) assert.ok(fs.existsSync(path.join(f.root, p)), p)
+  assert.ok(audienceBriefRevisionFiles(f.root, f.ep).includes(first.path))
+  // Forge: previous points at an unrelated file under the same directory with a matching SHA.
+  const unrelated = `${f.ep}/cowork/audience-brief-revisions/unrelated.json`
+  f.write(unrelated, { schema_version: 'audience-brief-revision/v1', episode: 'ep99' })
+  const forged = { ...second, previous_revision: { path: unrelated, sha256: sha(fs.readFileSync(path.join(f.root, unrelated))) } }
+  const forgedPath = `${path.dirname(f.pointer().path)}/forged-record.json`
+  f.write(forgedPath, `${JSON.stringify(forged, null, 2)}\n`)
+  fs.writeFileSync(path.join(f.root, f.ep, 'cowork/audience-brief-revision.json'),
+    JSON.stringify({ ...f.pointer(), path: forgedPath, sha256: sha(fs.readFileSync(path.join(f.root, forgedPath))) }))
+  assert.equal(f.verify().ok, false)
+})
+
+test('收據路徑經過 symlink 或逃出本集目錄就不認', t => {
+  const f = fixture(t)
+  f.record()
+  const dir = path.join(f.root, f.ep, 'cowork/audience-brief-revisions')
+  const moved = `${dir}-real`
+  fs.renameSync(dir, moved)
+  fs.symlinkSync(moved, dir)
+  assert.equal(f.verify().ok, false)
+  fs.rmSync(dir)
+  fs.renameSync(moved, dir)
+  assert.equal(f.verify().ok, true)
+  fs.writeFileSync(path.join(f.root, f.ep, 'cowork/audience-brief-revision.json'), JSON.stringify({ ...f.pointer(), path: `${f.ep}/cowork/audience-brief-revisions/../../../etc/passwd` }))
+  assert.equal(f.verify().ok, false)
 })

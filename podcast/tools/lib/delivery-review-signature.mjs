@@ -1,0 +1,30 @@
+// Two-model delivery review signature check, shared by delivery and by the
+// audience-brief revision verifier so both apply the exact same contract.
+import crypto from 'node:crypto'
+import fs from 'node:fs'
+import { voiceDefenseCandidates } from './voice-defense-candidates.mjs'
+
+const sha = value => crypto.createHash('sha256').update(value).digest('hex')
+const json = file => JSON.parse(fs.readFileSync(file, 'utf8'))
+
+export function signedDeliveryReview(file, subject, ep, scriptFile, candidateReceipt) {
+  try {
+    const review = json(file)
+    const accepted = review.verdict === 'ACCEPT' && review.subject_sha256 === subject && Array.isArray(review.issues) && review.issues.length === 0 && typeof review.reason === 'string' && review.reason.trim().length >= 30
+    if (!accepted || Number(ep.slice(2)) < 59) return accepted
+    if (!scriptFile || !candidateReceipt?.file || !candidateReceipt?.sha256) return false
+    const script = fs.readFileSync(scriptFile, 'utf8')
+    const candidateBytes = fs.readFileSync(candidateReceipt.file)
+    if (sha(candidateBytes) !== candidateReceipt.sha256) return false
+    const ledger = JSON.parse(candidateBytes.toString('utf8'))
+    const ids = voiceDefenseCandidates(script).map(candidate => candidate.id)
+    if (ledger.schema_version !== 'voice-defense-candidates/v1' || ledger.script_sha256 !== sha(script) ||
+      JSON.stringify(ledger.candidates) !== JSON.stringify(voiceDefenseCandidates(script))) return false
+    const audit = review.voice_defense_audit
+    const dispositions = audit?.dispositions
+    return audit?.script_sha256 === sha(script) && audit.candidates_sha256 === candidateReceipt.sha256 &&
+      dispositions && typeof dispositions === 'object' && !Array.isArray(dispositions) &&
+      JSON.stringify(Object.keys(dispositions).sort()) === JSON.stringify(ids.sort()) &&
+      Object.values(dispositions).every(value => value === 'KEEP')
+  } catch { return false }
+}
