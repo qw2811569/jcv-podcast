@@ -25,6 +25,7 @@ const ROOT = path.resolve(import.meta.dirname, '..')
 const CLAUDE_MODEL_ENV = { CLAUDE_MODEL: 'claude-opus-5-5', CLAUDE_CODE_EFFORT_LEVEL: 'medium' }
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 const digest = value => sha(JSON.stringify(value))
+const HEX64 = /^[a-f0-9]{64}$/u
 const json = file => JSON.parse(fs.readFileSync(file, 'utf8'))
 const SUPPORT = ['research-claude.md', 'research-codex.md', 'editorial-debate.md', 'editorial-thesis.md', 'audience-brief.json', 'rundown.md', 'script-focus-contract.json']
 const COPIES = { 'research.md': 'research-pack.md', 'draft.md': 'broadcast-script.md', 'title-and-description.md': 'title-and-description.md' }
@@ -445,6 +446,8 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     if (prior?.active_child && groupAlive(prior.active_child.pgid)) return { ...base, status: 'REVIEW_PROCESS_WAITING', active_child: prior.active_child,
       next_action: '前輪 reviewer 子程序仍存活；不啟動第二個模型。待整個 process group 消失後由下一個 tick 接續。' }
     const inputRevisionChanged = prior?.input_sha256 !== inputSha
+    // Inherit receipt ownership only from this episode's own valid delivery state.
+    const priorOwned = prior?.schema_version === 'podcast-delivery/v1' && prior?.episode === ep
     const codeRepair = repair
       && !prior?.accepted
       && ['REPAIR_REQUIRED', 'WRITING_REVIEW_REQUIRED'].includes(prior?.status)
@@ -462,6 +465,17 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
           model_usage_history: prior?.model_usage_history ?? [],
           // 各輪快照與封存原文跨版本保留（含 Code repair），是下一輪 diff 審查的基準。
           rounds: prior?.rounds ?? [],
+          // The receipt file is this job's own output across versions; dropping its
+          // SHA made the next version read our receipt as an owner edit (EP61).
+          ...(priorOwned && HEX64.test(prior.delivery_receipt_sha256 ?? '') ? { delivery_receipt_sha256: prior.delivery_receipt_sha256 } : {}),
+          ...(priorOwned && HEX64.test(prior.pending_receipt_sha256 ?? '') ? { pending_receipt_sha256: prior.pending_receipt_sha256 } : {}),
+          // Append-only: a new input version must not erase the prior two-model acceptance.
+          superseded_acceptances: !priorOwned ? [] : [...(prior.superseded_acceptances ?? []), ...(prior.accepted
+            && !(prior.superseded_acceptances ?? []).some(entry => entry.accepted_sha256 === prior.accepted_sha256) ? [{
+            input_sha256: prior.input_sha256, accepted: prior.accepted, accepted_sha256: prior.accepted_sha256,
+            delivery_receipt_sha256: prior.delivery_receipt_sha256 ?? null, completed_at: prior.completed_at ?? null,
+            superseded_at: now.toISOString(),
+          }] : [])],
           status: 'REVIEW_PENDING',
           ...(codeRepair
             ? {

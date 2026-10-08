@@ -668,7 +668,7 @@ test('same rejected version waits without charging; revised version uses remaini
     f.write(`${f.ep}/cowork/staged/broadcast-script.md`, '# 第一段\n大家好，修訂後已解決反證。')
     f.activity.reject = false
     const revised = await runDeliveryJob(f.options)
-    assert.equal(revised.status, 'DELIVERED')
+    assert.equal(revised.status, 'DELIVERED', revised.error)
     assert.equal(revised.model_usage_history.length, 5, 'paid calls from the rejected draft must survive the new input version')
     assert.equal(f.activity.models, 5)
     assert.equal(JSON.parse(fs.readFileSync(path.join(f.root, f.job, 'latest.json'))).attempts, 2)
@@ -1055,6 +1055,49 @@ test('unmanaged local receipt blocks before models or Notion; successful deliver
   assert.equal(delivered.status,'DELIVERED')
   assert.match(classifyLaneResult('delivery', delivered).next, /唯一錄音版（[a-f0-9]{12}）/u)
   assert.equal(reconciled,1)
+})
+
+// EP61 2026-10-07: a script revision after DELIVERED rebuilt state without the
+// job's own receipt SHA, so its own delivery-receipt.json read as an owner edit
+// and the prior two-model acceptance vanished from latest.json.
+test('script revision after delivery keeps the job receipt and archives the prior acceptance; a real owner receipt edit still blocks', async t => {
+  const f = fixture(t)
+  assert.equal((await runDeliveryJob(f.options)).status, 'DELIVERED')
+  const prior = JSON.parse(fs.readFileSync(path.join(f.root, f.job, 'latest.json'), 'utf8'))
+  f.write(`${f.ep}/cowork/staged/broadcast-script.md`, '# 第一段\n大家好，市場觀察更新版。\n# 第二段\n每週對帳單。\n# 第三段\n持倉。')
+  const models = f.activity.models
+  const revised = await runDeliveryJob(f.options)
+  // Canonical draft.md stays write-once: the revision surfaces as a canonical
+  // conflict before any paid review, not as a forged owner edit of our receipt.
+  assert.equal(revised.error, 'DELIVERY_CANONICAL_CONFLICT draft.md')
+  assert.equal(f.activity.models, models)
+  const state = JSON.parse(fs.readFileSync(path.join(f.root, f.job, 'latest.json'), 'utf8'))
+  assert.equal(state.superseded_acceptances?.length, 1)
+  assert.equal(state.superseded_acceptances[0].accepted_sha256, prior.accepted_sha256)
+  assert.deepEqual(state.superseded_acceptances[0].accepted, prior.accepted)
+  assert.equal(state.superseded_acceptances[0].delivery_receipt_sha256, prior.delivery_receipt_sha256)
+  f.write(`${f.ep}/cowork/staged/broadcast-script.md`, '# 第一段\n大家好，第三版。\n# 第二段\n每週對帳單。\n# 第三段\n持倉。')
+  f.write(`${f.ep}/cowork/delivery-receipt.json`, { existing: 'owner receipt' })
+  const blocked = await runDeliveryJob(f.options)
+  assert.equal(blocked.error, 'DELIVERY_RECEIPT_OWNER_EDIT_PRESERVED')
+  assert.equal(f.activity.models, models)
+  const after = JSON.parse(fs.readFileSync(path.join(f.root, f.job, 'latest.json'), 'utf8'))
+  assert.equal(after.superseded_acceptances?.length, 1, '擋下時也不得丟掉上一版採用證據')
+  assert.equal(after.superseded_acceptances[0].accepted_sha256, prior.accepted_sha256)
+})
+
+test('receipt SHA from another episode or an invalid prior state is never inherited', async t => {
+  const f = fixture(t)
+  assert.equal((await runDeliveryJob(f.options)).status, 'DELIVERED')
+  const stateFile = path.join(f.root, f.job, 'latest.json')
+  const prior = JSON.parse(fs.readFileSync(stateFile, 'utf8'))
+  f.write(`${f.job}/latest.json`, { ...prior, episode: 'ep99' })
+  f.write(`${f.ep}/cowork/staged/broadcast-script.md`, '# 第一段\n大家好，跨集測試。\n# 第二段\n每週對帳單。\n# 第三段\n持倉。')
+  const models = f.activity.models
+  const blocked = await runDeliveryJob(f.options)
+  assert.equal(blocked.error, 'DELIVERY_RECEIPT_OWNER_EDIT_PRESERVED')
+  assert.equal(f.activity.models, models)
+  assert.equal(JSON.parse(fs.readFileSync(stateFile, 'utf8')).superseded_acceptances?.length ?? 0, 0)
 })
 
 // EP57 2026-09-23 latency repair: deterministic work before the paid Codex call.
