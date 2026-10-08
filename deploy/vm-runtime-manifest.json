@@ -183,7 +183,7 @@
     },
     {
       "path": "podcast/tools/check-ep-deliverables.mjs",
-      "sha256": "b7868438ba65fa259ae0931203f8ac256d0da6a5d30e36d78c15f35baf8a7e24"
+      "sha256": "8ca8c30552c13dd8d988ce7cd7650fbc6286013a6719103bae069dd13007d0df"
     },
     {
       "path": "podcast/tools/check-ep-return-basis.mjs",
@@ -758,6 +758,10 @@
       "sha256": "adc463d61768ff0a511a3ac2e4fb09f8a80db4f44c1ecde08ae5fa324883ed6a"
     },
     {
+      "path": "podcast/tools/lib/sector-card-mode.mjs",
+      "sha256": "109d838f586126b47cad644f024bd415065edb6c803931334c1dac03bb2aaf90"
+    },
+    {
       "path": "podcast/tools/lib/sector-card-window.mjs",
       "sha256": "864f401ec0c0889417cbc02e06fbd7fca10aa8c60f5345876165979dbbf57646"
     },
@@ -1055,7 +1059,7 @@
     },
     {
       "path": "podcast/tools/run-podcast-card-job.mjs",
-      "sha256": "cee6c8586f9b49b061e7c01e533845150ea5b31648e6e35c5bf03058780a1821"
+      "sha256": "1802f8955fb3172d66d2791cf7f28e3b30e5fbf208262344118aaff7c75a2fab"
     },
     {
       "path": "podcast/tools/run-podcast-delivery-job.mjs",
