@@ -585,11 +585,19 @@ test('EP59+ 週三週五缺當集受眾簡報時，圖卡不叫模型且通知�
       voice_defense_audit: { script_sha256: hashOf(script), candidates_sha256: voiceSha,
         dispositions: Object.fromEntries(voiceDefenseCandidates(script).map(row => [row.id, 'KEEP'])) } }))
     const contextPath = `${job}/round-1/review-context.json`
-    fs.writeFileSync(path.join(f.root, contextPath), '{"schema_version":"podcast-review-context/v1"}')
+    const contextBytes = JSON.stringify({ schema_version: 'podcast-review-context/v1', episode: f.ep })
+    fs.writeFileSync(path.join(f.root, contextPath), contextBytes)
+    const researchSnapshot = `${job}/round-1/snapshot/research-pack.md`
+    const titleSnapshot = `${job}/round-1/snapshot/title-and-description.md`
+    fs.writeFileSync(path.join(f.root, researchSnapshot), 'research snapshot')
+    fs.writeFileSync(path.join(f.root, titleSnapshot), 'title snapshot')
+    fs.writeFileSync(path.join(f.root, job, 'claude-review-1.md'), 'independent Claude memo')
     const accepted = { subject, proposal, reviews: [`${job}/codex-review-1.json`, `${job}/claude-final-1.json`],
-      snapshot: { [scriptPath]: hashOf(script) }, voice_candidates: { path: voicePath, sha256: voiceSha },
-      reviewer_context: { path: contextPath, sha256: hashOf('{"schema_version":"podcast-review-context/v1"}') },
-      review_mode: 'post-writing-mutual-review',
+      snapshot: { [scriptPath]: hashOf(script), [researchSnapshot]: hashOf('research snapshot'), [titleSnapshot]: hashOf('title snapshot') },
+      voice_candidates: { path: voicePath, sha256: voiceSha },
+      reviewer_context: { path: contextPath, sha256: hashOf(contextBytes) },
+      review_mode: 'post-writing-mutual-review', claude_memo: `${job}/claude-review-1.md`,
+      review_roles: { author: 'claude-code', claude: 'same-model-second-read', codex: 'cross-model-independent-review' },
       model_steps: ['claude-review', 'codex-review', 'claude-final-review'].map((label, index) => ({ label, code: 0,
         started_at: `2026-09-16T07:0${index}:00Z`, finished_at: `2026-09-16T07:0${index}:30Z` })) }
     recordAudienceBriefRevision({ root: f.root, ep: f.ep, airDate: JSON.parse(fs.readFileSync(path.join(f.root, 'episode-registry.json'), 'utf8')).episodes[f.ep].air_date,
@@ -848,6 +856,13 @@ test('播出日後只對帳當版雙簽三組卡：少下週族群表態不綠�
   const resumed = await runCardJob({ ...late, verifyReviewedOnly: false })
   assert.equal(resumed.status, 'ALREADY_VERIFIED')
   assert.equal(resumed.process_settlement, 'MISSED_ISSUANCE', '播出後快路徑也須保留漏發狀態')
+  // B4: an already-verified card must not stay verified once its market projection is blocked.
+  const blockedProjection = { marketProjection: () => ({ status: 'BLOCKED', issues: ['R059 fixture projection blocked'] }) }
+  for (const options of [{ ...late, check: true, verifyReviewedOnly: false, ...blockedProjection }, { ...late, verifyReviewedOnly: false, ...blockedProjection }]) {
+    const blocked = await runCardJob(options)
+    assert.notEqual(blocked.status, 'ALREADY_VERIFIED')
+    assert.match(JSON.stringify(blocked), /R059 fixture projection blocked/u)
+  }
   const beforeBusy = fs.readFileSync(path.join(jobDir, 'latest.json'), 'utf8')
   assert.equal((await runCardJob({ ...late, producerBusy: () => true })).status, 'WAITING_CARD_INPUT')
   assert.equal(fs.readFileSync(path.join(jobDir, 'latest.json'), 'utf8'), beforeBusy, 'producer busy 不得沖掉已驗收回執')
@@ -2694,4 +2709,60 @@ test('R059：EP62 起週三圖卡在第一段市場投影未就緒或被擋時�
   f.writeBrief()
   const result = await runCardJob({ ...f.options, check: true })
   assert.ok(JSON.stringify(result.waiting_inputs ?? []).includes('第一段市場投影'), JSON.stringify(result).slice(0, 400))
+})
+
+// B2（2026-10-09 Pi 最終審查）：單位更正無法限制它還改了什麼。EP61 以前（EP59 實際用過）照舊；
+// EP62 起受眾簡報任何修改都改走 delivery 雙方互審修訂收據。
+test('EP62 起單位更正不再是受眾簡報的有效依據，EP59 照舊', async t => {
+  const f = fixture(t, { episode: 62, slot: 'fri' })
+  f.writeBrief()
+  fs.writeFileSync(path.join(f.root, 'audience-and-tone.md'), '# Audience\n> **CANONICAL · v1.2 · fixture**\n')
+  fs.writeFileSync(path.join(f.root, 'voice-profile-奎叔.md'), '# Voice\n')
+  fs.writeFileSync(path.join(f.root, 'card-format-system.md'), '# Cards\n')
+  const valid = {
+    schema_version: 'audience-brief/v1', episode: 'EP62',
+    audience_version: readCanonicalAudienceVersion(f.root, 62), canonical_refs: currentCanonicalRefs(f.root, 62),
+    primary_entry_state: 'newcomer', secondary_entry_state: 'loyal', planned_outputs: ['podcast', 'carousel'],
+    carousel_scopes: [{ scope: '下週族群風向', audience_binding: 'episode' }],
+    content_job_primary: '交付判讀', content_job_secondary: ['定位'],
+    named_subject: '當期具名主角', current_conflict: '兩項已驗事實方向相反',
+    one_sentence_answer: '先比較當期證據，再選下一個驗證點。',
+    minimum_context_for_newcomer: '這是當集正式追蹤的產業。',
+    evidence: [{ claim: '當期觀察一', source: `${f.ep}/cowork/staged/research-pack.md` },
+      { claim: '當期觀察二', source: `${f.ep}/cowork/staged/research-pack.md` }],
+    stock_or_financial_payoff: '把強弱差異接回可核對的財務結果。',
+    next_public_checkpoint: '下次公司公告後檢查判斷。',
+    conditional_topics: {
+      performance: { applies: false, not_applicable_reason: '沒有公開績效主張。', denominator: null, basis: null, tracking_vs_holdings_boundary: null },
+      valuation: { applies: false, not_applicable_reason: '本集不作估值判斷。', as_of: null, method_by_subject: null, financial_quality_check: null, post_snapshot_evidence: null },
+    },
+    audience_evidence: { observed_facts: ['有當期正式研究包。'], inferences: ['新觀眾需要比較脈絡。'],
+      unknowns: ['後續財務結果未知。'], forbidden_inferences: ['不能把觀察當保證。'] },
+    measurement: { hypothesis: '當期比較能使判斷較易理解。', primary_metric: '讀者能否指出下一個驗證點。' },
+  }
+  const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+  const originalBytes = Buffer.from(JSON.stringify(valid))
+  fs.writeFileSync(path.join(f.root, f.ep, 'cowork/audience-brief-promotion.json'), JSON.stringify({
+    schema_version: 'audience-brief-promotion/v1', episode: f.ep, promoted_at: '2026-09-16T07:00:00Z',
+    staged: { path: `${f.ep}/cowork/staged/audience-brief.json`, sha256: hash(originalBytes), bytes: originalBytes.length },
+    canonical: { path: `${f.ep}/audience-brief.json`, sha256: hash(originalBytes), bytes: originalBytes.length },
+    producer: { lane: 'run-podcast-author-job', phase: 'research', attempt: 1 },
+    gates: { recording_markers: 'absent', research_brief_check: { before: 'PASS', after: 'PASS' } },
+  }))
+  const correctedBytes = Buffer.from(JSON.stringify({ ...valid, one_sentence_answer: '原模型為 370 TWD billion，換算後是 3,700 億；另外偷改窗口。' }))
+  fs.writeFileSync(path.join(f.root, f.ep, 'audience-brief.json'), correctedBytes)
+  fs.writeFileSync(path.join(f.root, f.ep, 'cowork/staged/audience-brief.json'), correctedBytes)
+  const modelRelative = 'data/challenger-models/unit-fixture.json'
+  fs.mkdirSync(path.join(f.root, 'data/challenger-models'), { recursive: true })
+  fs.writeFileSync(path.join(f.root, modelRelative), JSON.stringify({ units: { money: 'TWD billion' }, assumptions: {
+    bear: { september_revenue_bn: 330 }, base: { september_revenue_bn: 370 }, bull: { september_revenue_bn: 410 } } }))
+  fs.writeFileSync(path.join(f.root, f.ep, 'cowork/audience-brief-correction.json'), JSON.stringify({
+    schema_version: 'audience-brief-correction/v1', episode: f.ep, corrected_at: '2026-09-16T07:01:00Z', corrected_by: 'codex',
+    reason_code: 'SOURCE_UNIT_CONVERSION_ERROR',
+    original_promotion_sha256: hash(fs.readFileSync(path.join(f.root, f.ep, 'cowork/audience-brief-promotion.json'))),
+    original_canonical_sha256: hash(originalBytes), corrected_canonical_sha256: hash(correctedBytes), corrected_bytes: correctedBytes.length,
+    source: { path: modelRelative, sha256: hash(fs.readFileSync(path.join(f.root, modelRelative))), unit: 'TWD billion',
+      september_revenue_billion: [330, 370, 410], september_revenue_yi: [3300, 3700, 4100] } }))
+  const result = await runCardJob({ ...f.options, check: true })
+  assert.ok(JSON.stringify(result.waiting_inputs ?? []).includes('與升格當版 canonical bytes 不符'), JSON.stringify(result).slice(0, 300))
 })

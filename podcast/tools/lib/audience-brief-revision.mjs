@@ -65,8 +65,12 @@ function readPointer(root, ep) {
   return pointer
 }
 
-const reviewSourcePattern = (ep, index) => new RegExp(`^data/delivery-jobs/${ep}/${index === 0 ? 'codex-review' : 'claude-final'}-\\d+\\.json$`, 'u')
-const EXPECTED_ROLES = { claude: 'same-model-second-read', codex: 'cross-model-independent-review' }
+const REVIEW_ROLE_SETS = [
+  { author: 'claude-code', claude: 'same-model-second-read', codex: 'cross-model-independent-review' },
+  { author: 'cowork', claude: 'second-session-review', codex: 'cross-model-independent-review' },
+]
+const SNAPSHOT_NAMES = ['broadcast-script.md', 'research-pack.md', 'title-and-description.md']
+const roundOf = (relative, ep, name, ext) => relative?.match(new RegExp(`^data/delivery-jobs/${ep}/${name}-(\\d+)\\.${ext}$`, 'u'))?.[1] ?? null
 
 // Every original the accepted object points at, with the hash it declared.
 function referencedInputs(accepted) {
@@ -77,17 +81,31 @@ function referencedInputs(accepted) {
   return items
 }
 
+// Mirrors what runDeliveryJob persists in state.accepted; anything less is not a delivery acceptance.
 function acceptedShapeIssue(accepted, ep) {
   if (accepted.review_mode !== 'post-writing-mutual-review') return 'review_mode 不是錄前互審'
-  if (accepted.review_roles?.author === 'claude-code'
-    && Object.entries(EXPECTED_ROLES).some(([key, value]) => accepted.review_roles[key] !== value)) return '主筆／第二讀／跨模型角色紀錄不符'
-  if (Number(ep.slice(2)) >= 58 && (!accepted.reviewer_context?.path || !Object.keys(accepted.snapshot ?? {}).length)) return '缺互審讀入契約或當輪快照'
-  if (!Array.isArray(accepted.reviews) || accepted.reviews.length !== 2 || new Set(accepted.reviews).size !== 2
-    || !accepted.reviews.every((source, index) => reviewSourcePattern(ep, index).test(source))) return '審查原文來源不是 delivery 的 codex-review／claude-final'
+  if (!REVIEW_ROLE_SETS.some(roles => JSON.stringify(accepted.review_roles) === JSON.stringify(roles))) return '主筆／第二讀／跨模型角色紀錄不符'
+  if (!Array.isArray(accepted.reviews) || accepted.reviews.length !== 2) return '缺兩份審查原文'
+  const codexRound = roundOf(accepted.reviews[0], ep, 'codex-review', 'json')
+  const claudeRound = roundOf(accepted.reviews[1], ep, 'claude-final', 'json')
+  const memoRound = roundOf(accepted.claude_memo, ep, 'claude-review', 'md')
+  if (!codexRound || codexRound !== claudeRound || codexRound !== memoRound) return '審查原文與 Claude 初讀不是同一輪 delivery 的 codex-review／claude-final／claude-review'
+  if (Number(ep.slice(2)) >= 58) {
+    const names = Object.keys(accepted.snapshot ?? {}).map(file => file.split('/').pop()).sort()
+    if (!accepted.reviewer_context?.path || JSON.stringify(names) !== JSON.stringify([...SNAPSHOT_NAMES].sort())) return '缺互審讀入契約或稿／研究包／標題三件快照'
+  }
   return null
+}
+// The reviewer context must describe this episode (content, not just a hash).
+function contextIssue(bytes, ep) {
+  try {
+    const context = JSON.parse(bytes)
+    return context.schema_version === 'podcast-review-context/v1' && context.episode === ep ? null : '互審讀入契約不是本集'
+  } catch { return '互審讀入契約無法解析' }
 }
 
 function correctionIssue(correction, ep, promotionSha) {
+  if (Number(ep.slice(2)) >= 62) return '單位更正自 EP62 起停用，受眾簡報修改改走送審修訂'
   return correction?.schema_version === 'audience-brief-correction/v1' && correction.episode === ep
     && correction.original_promotion_sha256 === promotionSha ? null : '單位更正不屬於這份升格'
 }
@@ -121,7 +139,9 @@ function checkAcceptance(root, ep, record, dir) {
   expectedInputs.forEach(({ source, declared }, index) => {
     const item = archived[index]
     if (item?.source_path !== source || (declared && item.sha256 !== declared)) throw Error(`當輪原件與 accepted 宣告不符：${source}`)
-    if (sha(regularBytes(root, item.path, dir)) !== item.sha256) throw Error(`當輪原件快照不符：${source}`)
+    const bytes = regularBytes(root, item.path, dir)
+    if (sha(bytes) !== item.sha256) throw Error(`當輪原件快照不符：${source}`)
+    if (source === accepted.reviewer_context?.path && contextIssue(bytes, ep)) throw Error(contextIssue(bytes, ep))
   })
   let scriptFile = null, candidateReceipt = null
   if (Number(ep.slice(2)) >= 59) {
@@ -188,6 +208,7 @@ export function recordAudienceBriefRevision({ root, ep, airDate, accepted, accep
   const inputsSnapshots = referencedInputs(accepted).map(({ source, declared }, index) => {
     const bytes = regularBytes(root, source)
     if (declared && sha(bytes) !== declared) throw Error(`AUDIENCE_REVISION_INPUT_DRIFT ${source}`)
+    if (source === accepted.reviewer_context?.path && contextIssue(bytes, ep)) throw Error(`AUDIENCE_REVISION_REVIEW_INVALID ${contextIssue(bytes, ep)}`)
     return snapshot(`input-${index}-${path.posix.basename(source)}`, bytes, { source_path: source })
   })
   // Commit protocol without a second intent file: delivery persists the expected

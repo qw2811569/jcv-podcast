@@ -243,7 +243,8 @@ function editorialCardInputIssues(root, ep) {
             && isDeepStrictEqual(sourceValues, fix.source.september_revenue_billion)
             && isDeepStrictEqual(sourceValues.map(value => value * 10), fix.source.september_revenue_yi)
         }
-        corrected = promotionIntact && fix.schema_version === 'audience-brief-correction/v1'
+        // EP62+ (Pi B2): a unit correction cannot bound what else it changed; revisions go through delivery review.
+        corrected = promotionIntact && Number(ep.slice(2)) <= 61 && fix.schema_version === 'audience-brief-correction/v1'
           && fix.episode === ep && fix.reason_code === 'SOURCE_UNIT_CONVERSION_ERROR'
           && fix.original_promotion_sha256 === sha(path.join(root, promotion))
           && fix.original_canonical_sha256 === receipt.canonical?.sha256
@@ -287,11 +288,6 @@ function editorialCardInputIssues(root, ep) {
     }
     if (!ok) issues.push(`${verdict}（不是本集安全一般檔，或綁的稿不存在／不符）`)
   }
-  // R059: Wednesday EP62+ cards draw from the same air-date market projection the script is held to.
-  try {
-    const projection = resolveWednesdayMarketProjection({ contract: loadEpisodeContract({ podcastDir: root, episodeArg: ep }), podcastDir: root })
-    if (!['READY', 'NOT_APPLICABLE'].includes(projection.status)) issues.push(`第一段市場投影（${projection.status}）：${projection.issues.join('；')}`)
-  } catch (error) { issues.push(`第一段市場投影無法複核：${error.message}`) }
   return issues
 }
 function recordedBeforeCardInput(root, ep) {
@@ -740,7 +736,7 @@ function checkStateStatus(jobDir) {
 export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = null, now = new Date(), check = false,
   episodeArg = 'auto', verifyReviewedOnly = false,
   runner = runChild, groupAlive = processGroupAlive, diskSpace = null, producerBusy = releaseProducerBusy,
-  verifySelectionReport = null, inspectMainline = inspectResearchMainlinePreflight } = {}) {
+  verifySelectionReport = null, inspectMainline = inspectResearchMainlinePreflight, marketProjection = resolveWednesdayMarketProjection } = {}) {
   const root = path.resolve(podcastDir)
   workspaceRoot ??= resolveWorkspaceRoot(root)
   if (verifyReviewedOnly && (check || !/^ep\d+$/.test(episodeArg))) throw new Error('verify-reviewed 需要明確 ep<N>，不可與 --check 併用')
@@ -790,6 +786,14 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
   const base = { episode: current.episodeArg, air_date: current.registry.air_date, slot_type: current.slotType,
     exception: current.registry.exception, expected_roles: expectedRoles,
     sets: inventory, scope: 'card-production-only; does not imply recording, Notion or publishing' }
+  // R059 (Pi B4): Wednesday EP62+ cards, including every already-verified fast path,
+  // need the same current air-date market projection the script is held to.
+  const projection = marketProjection({ contract: current, podcastDir: root })
+  if (projection.status === 'NOT_READY') return { ...base, status: 'WAITING_CARD_INPUT', model_calls: 0,
+    waiting_inputs: [{ role: 'market_projection', label: '第一段市場投影', missing: projection.issues }],
+    next_action: '等錄音日收盤的完整 pack＋正式榜就緒；不用前一天的窗口出卡。' }
+  if (!['READY', 'NOT_APPLICABLE'].includes(projection.status)) return { ...base, status: 'INPUT_BLOCKED', model_calls: 0,
+    input_errors: projection.issues, next_action: '第一段市場投影被擋；先查來源與已綁投影，不得沿用已驗卡或開新輪。' }
   if (check) {
     const state = checkStateStatus(path.join(root, 'data/card-jobs', current.episodeArg))
     if (state?.state?.last_verified_source_digest) {

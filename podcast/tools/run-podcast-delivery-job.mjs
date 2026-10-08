@@ -341,11 +341,19 @@ export function inspectDeliveryEvidence(root, ep) {
 }
 export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolveWorkspaceRoot(podcastDir), now = new Date(), check = false, repair = false,
   runner = runChild, groupAlive = processGroupAlive, inspect = inspectCoworkHandoff, acquire = acquireGuard, release = releaseGuard, notionClient = openNotionClient, reconcile = reportAutomaticReconcile,
-  notifyRecordable = null, unauthorizedSingleReviewRecordableExperiment = false, clock = () => new Date() } = {}) {
+  notifyRecordable = null, unauthorizedSingleReviewRecordableExperiment = false, clock = () => new Date(),
+  marketProjection = resolveWednesdayMarketProjection } = {}) {
   const root = path.resolve(podcastDir)
   // 只供未授權實驗分支：可錄稿一上 Notion 就通知，不等同一輪的 Codex／最後互讀跑完才由外層 runAndNotify 回報。
   const recordableNotice = notifyRecordable ?? (result => notifyLaneResult({ podcastDir: root, lane: 'delivery', result }))
   const contract = loadEpisodeContract({ podcastDir: root, episodeArg: 'auto' })
+  // R059: a Wednesday EP62+ version is only reviewed or adopted on a READY market projection.
+  const requireMarketProjection = () => {
+    const projection = marketProjection({ contract, podcastDir: root })
+    if (!['READY', 'NOT_APPLICABLE'].includes(projection.status)) {
+      throw Error(`DELIVERY_MARKET_PROJECTION_BLOCKED ${projection.status}：${projection.issues.join('；')}`)
+    }
+  }
   const ep = contract.episodeArg
   const unauthorizedSingleReviewRecordable = unauthorizedSingleReviewRecordableExperiment === true &&
     contract.episode >= UNAUTHORIZED_RECORDABLE_EXPERIMENT_MIN_EPISODE
@@ -563,10 +571,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     if (!state.accepted) {
       // R059: never buy a paid review for a Wednesday EP62+ version whose air-date
       // market projection is not READY (check-recording-ready rechecks before Notion).
-      const projection = resolveWednesdayMarketProjection({ contract, podcastDir: root })
-      if (!['READY', 'NOT_APPLICABLE'].includes(projection.status)) {
-        throw Error(`DELIVERY_MARKET_PROJECTION_BLOCKED ${projection.status}：${projection.issues.join('；')}`)
-      }
+      requireMarketProjection()
       if (state.attempts >= 2) {
         state.status = 'REPAIR_REQUIRED'; state.next_action = `${recordableLead()}${REVIEW_BUDGET_ACTION}`; persist()
         note(REVIEW_BUDGET_ACTION)
@@ -850,6 +855,8 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     const acceptedScriptPath = scriptSnapshotPath(state.accepted.snapshot)
     const needsVoiceLedger = Number(ep.slice(2)) >= 59
     const acceptedCandidateFile = state.accepted.voice_candidates && { file: safeFile(root, state.accepted.voice_candidates.path), sha256: state.accepted.voice_candidates.sha256 }
+    // Pi B4: acceptance alone must not carry a blocked market window into canonical.
+    requireMarketProjection()
     if (!unchanged() || state.accepted_sha256 !== digest(state.accepted) || digest({ inputs, proposal: state.accepted.proposal }) !== state.accepted.subject || (needsVoiceLedger && (!acceptedScriptPath || !acceptedCandidateFile)) || !state.accepted.reviews.every(p => signed(safeFile(root, p), state.accepted.subject, ep, acceptedScriptPath && safeFile(root, acceptedScriptPath), acceptedCandidateFile)) || (state.accepted.reviewer_context && fingerprint(root, state.accepted.reviewer_context.path) !== state.accepted.reviewer_context.sha256) || Object.entries(state.accepted.snapshot ?? {}).some(([file, hash]) => fingerprint(root, file) !== hash)) throw Error('DELIVERY_ACCEPTANCE_DRIFT')
     adoptDelivery(root, ep, state.accepted.proposal)
     // Adoption-time evidence that the two-model review accepted an audience brief

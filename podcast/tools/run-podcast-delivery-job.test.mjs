@@ -1203,6 +1203,20 @@ test('EP62+ Wednesday delivery stops before any paid review when the market proj
   assert.equal(state.attempts, 0, '未就緒不扣互審額度')
 })
 
+// Pi B4: an already-accepted version is still checked against the market projection
+// right before adoption; acceptance alone must not carry a blocked window to canonical.
+test('market projection is rechecked before adopting an accepted version', async t => {
+  const f = fixture(t)
+  const calls = []
+  const marketProjection = () => { calls.push(1); return calls.length === 1 ? { status: 'READY', issues: [] } : { status: 'BLOCKED', issues: ['R059 fixture drift'] } }
+  const result = await runDeliveryJob({ ...f.options, marketProjection })
+  assert.match(String(result.error), /^DELIVERY_MARKET_PROJECTION_BLOCKED BLOCKED/u)
+  assert.ok(calls.length >= 2)
+  const state = JSON.parse(fs.readFileSync(path.join(f.root, f.job, 'latest.json'), 'utf8'))
+  assert.ok(state.accepted, '雙方接受仍保留')
+  assert.equal(fs.existsSync(path.join(f.root, f.ep, 'draft.md')), false, '投影被擋時不採用 canonical 稿')
+})
+
 // EP57 2026-09-23 latency repair: deterministic work before the paid Codex call.
 test('Claude memo is copied exactly by the runner, not by Codex; Wednesday event files are program N/A', async t => {
   for (const [ep, slot] of [['ep55', 'wed'], ['ep56', 'fri']]) {

@@ -47,13 +47,13 @@ function fixture(t, ep = 'ep58') {
     write(researchPath, 'research snapshot')
     write(titlePath, 'title snapshot')
     const contextPath = `${job}/round-1/review-context.json`
-    write(contextPath, '{"schema_version":"podcast-review-context/v1"}')
+    write(contextPath, JSON.stringify({ schema_version: 'podcast-review-context/v1', episode: ep }))
     const memoPath = `${job}/claude-review-1.md`
     write(memoPath, 'independent Claude memo')
     const accepted = { subject, proposal, reviews: [`${job}/codex-review-1.json`, `${job}/claude-final-1.json`],
       snapshot: { [scriptPath]: sha(script), [researchPath]: sha('research snapshot'), [titlePath]: sha('title snapshot') },
       voice_candidates: { path: voicePath, sha256: voiceSha },
-      reviewer_context: { path: contextPath, sha256: sha('{"schema_version":"podcast-review-context/v1"}') },
+      reviewer_context: { path: contextPath, sha256: sha(JSON.stringify({ schema_version: 'podcast-review-context/v1', episode: ep })) },
       review_mode: 'post-writing-mutual-review', claude_memo: memoPath,
       review_roles: { author: 'claude-code', claude: 'same-model-second-read', codex: 'cross-model-independent-review' },
       model_steps: [
@@ -257,4 +257,31 @@ test('單位更正屬於別份升格就不寫', t => {
   const f = fixture(t)
   f.write(`${f.ep}/cowork/audience-brief-correction.json`, { schema_version: 'audience-brief-correction/v1', episode: f.ep, original_promotion_sha256: 'c'.repeat(64) })
   assert.throws(() => f.record(), /AUDIENCE_REVISION_CORRECTION_INVALID/u)
+})
+
+test('accepted 缺角色紀錄、三件快照、Claude 初讀、或審查輪次不一致，一律不寫', t => {
+  for (const [label, mutate] of [
+    ['no roles', accepted => { const { review_roles, ...rest } = accepted; return rest }],
+    ['wrong roles', accepted => ({ ...accepted, review_roles: { author: 'claude-code', claude: 'x', codex: 'y' } })],
+    ['one snapshot', accepted => ({ ...accepted, snapshot: Object.fromEntries(Object.entries(accepted.snapshot).slice(0, 1)) })],
+    ['no memo', accepted => { const { claude_memo, ...rest } = accepted; return rest }],
+    ['memo other round', accepted => ({ ...accepted, claude_memo: accepted.claude_memo.replace('claude-review-1', 'claude-review-2') })],
+    ['review other round', accepted => {
+      const other = accepted.reviews[1].replace('claude-final-1', 'claude-final-2')
+      return { ...accepted, reviews: [accepted.reviews[0], other] }
+    }],
+  ]) {
+    const f = fixture(t)
+    f.write(`data/delivery-jobs/${f.ep}/claude-review-2.md`, 'other round memo')
+    f.write(`data/delivery-jobs/${f.ep}/claude-final-2.json`, '{}')
+    assert.throws(() => f.record({ mutate }), /AUDIENCE_REVISION_REVIEW_INVALID/u, label)
+  }
+})
+
+test('互審讀入契約內容不是本集時不寫', t => {
+  const f = fixture(t)
+  assert.throws(() => f.record({ mutate: accepted => {
+    fs.writeFileSync(path.join(f.root, accepted.reviewer_context.path), JSON.stringify({ schema_version: 'podcast-review-context/v1', episode: 'ep99' }))
+    return { ...accepted, reviewer_context: { ...accepted.reviewer_context, sha256: sha(fs.readFileSync(path.join(f.root, accepted.reviewer_context.path))) } }
+  } }), /AUDIENCE_REVISION_REVIEW_INVALID/u)
 })
