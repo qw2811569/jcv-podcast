@@ -336,6 +336,39 @@ const afterGoto = (page, action) => {
   const goto = page.goto.bind(page)
   page.goto = async (...args) => { const response = await goto(...args); await action(page); return response }
 }
+test('離線渲染：五支 vendor 字型真的載入，Noto 700／900 使用同一 variable face，沒有遠端請求', async () => {
+  const { root, review, cleanup } = buildRoot([EP998])
+  const requests = []
+  const loadedFiles = []
+  let notoProbes = null
+  try {
+    const result = await renderFridayCarouselDraft({ root, episodeArg: 'ep998', reviewDir: path.join(review, 'ep998'),
+      launch: faultyLaunch(async (page) => {
+        page.on('request', (request) => requests.push(request.url()))
+        page.on('requestfinished', (request) => {
+          if (request.url().endsWith('.ttf')) loadedFiles.push(path.basename(new URL(request.url()).pathname))
+        })
+        await page.route(/^https?:/u, (route) => route.abort())
+        afterGoto(page, (p) => p.evaluate(async () => {
+          const probes = []
+          for (const family of ['Noto Serif TC', 'Noto Sans TC']) {
+            for (const weight of [700, 900]) {
+              const faces = await document.fonts.load(`${weight} 40px "${family}"`, '下週誰先表態？')
+              probes.push({ family, weight, faces: faces.map((face) => ({ family: face.family, weight: face.weight, status: face.status })) })
+            }
+          }
+          return probes
+        }).then((probes) => { notoProbes = probes }))
+      }) })
+    assert.equal(result.receipt.status, 'DRAFT_VISUAL_QA_PASS')
+    assert.deepEqual(requests.filter((url) => /^https?:/u.test(url)), [], '不能靠遠端字型讓 vendor 測試通過')
+    assert.deepEqual(loadedFiles.sort(), ['Gloock-Regular.ttf', 'IBMPlexMono-Bold.ttf', 'IBMPlexMono-Regular.ttf',
+      'NotoSansTC-VariableFont_wght.ttf', 'NotoSerifTC-VariableFont_wght.ttf'].sort())
+    for (const probe of notoProbes) assert.deepEqual(probe.faces, [{ family: probe.family, weight: '100 900', status: 'loaded' }])
+    assertRendered({ root, review, spec: EP998, stdout: JSON.stringify(result.receipt) })
+  } finally { cleanup() }
+})
+
 const FAULTS = [
   ['低色數但非單一主色', (page) => {
     page.screenshot = async (options) => {
@@ -364,7 +397,14 @@ const FAULTS = [
   }, [/01-封面\.png 主色占 100\.0%/u, /四張 PNG 有重複 bytes/u]],
   ['卡片沒貼齊截圖框', (page) => afterGoto(page, (p) => p.addStyleTag({ content: '.card[data-role="matrix"]{margin-left:6px}' })),
     [/03-籌碼矩陣\.png 截圖框 .* 不是 matrix 的 \(0,0\) 1080×1080/u]],
-  ['字型 CSS 抓不到', (page) => page.route(/fonts\.(?:googleapis|gstatic)\.com/u, (route) => route.abort()),
+  ['字型 CSS 缺失', (page) => afterGoto(page, (p) => p.evaluate(() => {
+    for (const sheet of document.styleSheets) {
+      for (let i = sheet.cssRules.length - 1; i >= 0; i--) {
+        const rule = sheet.cssRules[i]
+        if (rule.type === CSSRule.FONT_FACE_RULE && /Noto (?:Serif|Sans) TC/u.test(rule.style.fontFamily)) sheet.deleteRule(i)
+      }
+    }
+  })),
     [/字型未載入：Noto Serif TC/u, /字型未載入：Noto Sans TC/u]],
   ['卡③少畫一列', (page) => afterGoto(page, (p) => p.evaluate(() => document.querySelector('[data-role="matrix"] tr[data-stock-code]').remove())),
     [/卡③ 畫出 9931、9941，card-data 名單 9921、9931、9941/u]],

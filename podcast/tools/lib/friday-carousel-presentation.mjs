@@ -237,7 +237,7 @@ export function renderFridayCarouselHtml(cardData, { revealWindows, closedDayNam
 <html lang="zh-Hant" data-carousel-variant="core4" data-drafted-at="${draftedAt.slice(0, 10)}" ${DRAFT_MARKER}>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${episode} 下週族群表態</title>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap');
+/* 同 family 不混入 Google 固定字重：700／900 必須匹配下列 vendor variable face。 */
 @font-face{font-family:'Noto Sans TC';src:url('${cardFontUrl('NotoSansTC-VariableFont_wght.ttf')}');font-weight:100 900}
 @font-face{font-family:'Noto Serif TC';src:url('${cardFontUrl('NotoSerifTC-VariableFont_wght.ttf')}');font-weight:100 900}
 @font-face{font-family:'Gloock';src:url('${cardFontUrl('Gloock-Regular.ttf')}')}
