@@ -8,6 +8,7 @@ import { spawn } from 'node:child_process'
 import { inspectCardSets, runCardJob, runChild, cardSubject, cardSourceSnapshot, cardGatesFor, reconcileOrphanedCardRun, cardModelUsage, releaseProducerBusy, fridayFinalizationInputError, draftProjectionDigest, releaseCompleted } from './run-podcast-card-job.mjs'
 import { recordAudienceBriefRevision } from './lib/audience-brief-revision.mjs'
 import { voiceDefenseCandidates } from './lib/voice-defense-candidates.mjs'
+import { podcastAuthorRole } from './lib/podcast-author-policy.mjs'
 import { buildManifest, loadEpisodeContract } from './lib/episode-contract.mjs'
 import { classifyLaneResult, tickExitCode } from './lib/production-notify.mjs'
 import { productionCost } from './report-podcast-production-cost.mjs'
@@ -577,18 +578,27 @@ test('EP59+ 週三週五缺當集受眾簡報時，圖卡不叫模型且通知�
     fs.writeFileSync(path.join(f.root, voicePath), JSON.stringify({ schema_version: 'voice-defense-candidates/v1',
       script_sha256: hashOf(script), candidates: voiceDefenseCandidates(script) }))
     const voiceSha = hashOf(fs.readFileSync(path.join(f.root, voicePath)))
-    const inputs = { [`${f.ep}/cowork/staged/broadcast-script.md`]: 'a'.repeat(64) }
+    const writingBrief = path.join(f.root, f.ep, 'cowork/brief.writing.json')
+    if (!fs.existsSync(writingBrief)) fs.writeFileSync(writingBrief, '{"phase":"writing"}')
+    const briefHash = phase => hashOf(fs.readFileSync(path.join(f.root, f.ep, `cowork/brief.${phase}.json`)))
+    const inputs = { [`${f.ep}/cowork/staged/broadcast-script.md`]: hashOf(script), [`${f.ep}/cowork/staged/research-pack.md`]: hashOf('research snapshot'),
+      [`${f.ep}/cowork/staged/title-and-description.md`]: hashOf('title snapshot'),
+      [`${f.ep}/cowork/brief.research.json`]: briefHash('research'), [`${f.ep}/cowork/brief.writing.json`]: briefHash('writing') }
     const proposal = Object.fromEntries(['research-claude.md', 'research-codex.md', 'editorial-debate.md', 'editorial-thesis.md',
       'rundown.md', 'script-focus-contract.json', 'research.md', 'draft.md', 'title-and-description.md']
       .map(name => [name, { source: `${f.ep}/${name}`, before: hashOf(name), after: hashOf(name) }]))
     proposal['audience-brief.json'] = { source: `${f.ep}/audience-brief.json`, before: reviewedSha, after: reviewedSha }
+    proposal['draft.md'] = { source: `${f.ep}/cowork/staged/broadcast-script.md`, before: null, after: hashOf(script) }
+    proposal['research.md'] = { source: `${f.ep}/cowork/staged/research-pack.md`, before: null, after: hashOf('research snapshot') }
+    proposal['title-and-description.md'] = { source: `${f.ep}/cowork/staged/title-and-description.md`, before: null, after: hashOf('title snapshot') }
     const subject = digestOf({ inputs, proposal })
     for (const name of ['codex-review-1.json', 'claude-final-1.json']) fs.writeFileSync(path.join(f.root, job, name), JSON.stringify({
       verdict: 'ACCEPT', subject_sha256: subject, issues: [], reason: 'fixture acceptance for an isolated card gate test only.',
       voice_defense_audit: { script_sha256: hashOf(script), candidates_sha256: voiceSha,
         dispositions: Object.fromEntries(voiceDefenseCandidates(script).map(row => [row.id, 'KEEP'])) } }))
     const contextPath = `${job}/round-1/review-context.json`
-    const contextBytes = JSON.stringify({ schema_version: 'podcast-review-context/v1', episode: f.ep })
+    const contextBytes = JSON.stringify({ schema_version: 'podcast-review-context/v1', episode: f.ep,
+      briefs: ['research', 'writing'].map(phase => ({ phase, path: `${f.ep}/cowork/brief.${phase}.json`, sha256: briefHash(phase) })) })
     fs.writeFileSync(path.join(f.root, contextPath), contextBytes)
     const researchSnapshot = `${job}/round-1/snapshot/research-pack.md`
     const titleSnapshot = `${job}/round-1/snapshot/title-and-description.md`
@@ -600,7 +610,9 @@ test('EP59+ 週三週五缺當集受眾簡報時，圖卡不叫模型且通知�
       voice_candidates: { path: voicePath, sha256: voiceSha },
       reviewer_context: { path: contextPath, sha256: hashOf(contextBytes) },
       review_mode: 'post-writing-mutual-review', claude_memo: `${job}/claude-review-1.md`,
-      review_roles: { author: 'claude-code', claude: 'same-model-second-read', codex: 'cross-model-independent-review' },
+      review_roles: podcastAuthorRole(JSON.parse(fs.readFileSync(path.join(f.root, 'episode-registry.json'), 'utf8')).episodes[f.ep]) === 'claude-code'
+        ? { author: 'claude-code', claude: 'same-model-second-read', codex: 'cross-model-independent-review' }
+        : { author: 'cowork', claude: 'second-session-review', codex: 'cross-model-independent-review' },
       model_steps: ['claude-review', 'codex-review', 'claude-final-review'].map((label, index) => ({ label, code: 0,
         started_at: `2026-09-16T07:0${index}:00Z`, finished_at: `2026-09-16T07:0${index}:30Z` })) }
     recordAudienceBriefRevision({ root: f.root, ep: f.ep, airDate: JSON.parse(fs.readFileSync(path.join(f.root, 'episode-registry.json'), 'utf8')).episodes[f.ep].air_date,

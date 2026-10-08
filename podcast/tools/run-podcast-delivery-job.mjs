@@ -377,8 +377,10 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
   if (check) {
     // 唯讀覆蓋：本人錄完後 latest.json 的 REVIEWING 只是歷史，不能讓監控以為錄前互審還在跑。
     // 不改寫 latest.json；歷史狀態原樣放 history_status。
-    const history = fs.existsSync(stateFile) ? json(stateFile) : null
-    const historyInvalid = Boolean(history) && !deliveryStateValid(history, ep)
+    const historyExists = fs.existsSync(stateFile)
+    const history = historyExists ? json(stateFile) : null
+    // Validate by file existence, not by truthiness: null/false/0/"" are invalid states (Pi N1).
+    const historyInvalid = historyExists && !deliveryStateValid(history, ep)
     const markers = RECORDING_STOP_MARKERS.map(name => `${ep}/${name}`).filter(relative => {
       try { fs.lstatSync(path.join(root, relative)); return true } catch (error) { if (error.code === 'ENOENT') return false; throw error }
     })
@@ -387,7 +389,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
       try { observed = inspect({ podcastDir: root, episodeArg: ep, now }) } catch { observed = null }
       const verified = ['RECORDED_PROTECTED', 'RECORDING_STATE_BLOCKED'].includes(observed?.state)
       return { ...base, status: verified ? observed.state : 'RECORDED_PROTECTED', read_only: true,
-        history_status: history?.status ?? 'NOT_STARTED', stop_markers: markers,
+        history_status: historyInvalid ? null : history?.status ?? 'NOT_STARTED', stop_markers: markers,
         ...(historyInvalid ? { error: 'DELIVERY_STATE_INVALID' } : {}),
         marker_check: verified ? 'run-cowork-handoff 當日唯讀驗證' : '只確認停止檔存在；非播出當日不重驗內容',
         next_action: verified ? observed.next_action : '本人錄完的停止訊號存在：錄前互審與採用不再進行；歷史 latest.json 原樣保留。',
@@ -406,10 +408,11 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
   if (contract.episode < 55 || contract.registry.air_date !== today || !['planned', 'in_production'].includes(contract.registry.status) || hour < 15 || hour >= 23) return { ...base, status: 'NOT_DUE' }
   // The parent may have died after recording the child's PGID. An OS lock or
   // writer guard alone cannot prove that its detached reviewer has stopped.
-  const earlyState = fs.existsSync(stateFile) ? json(stateFile) : null
+  const earlyExists = fs.existsSync(stateFile)
+  const earlyState = earlyExists ? json(stateFile) : null
   const previousChild = earlyState?.active_child ?? null
   const childAlive = Boolean(previousChild && groupAlive(previousChild.pgid))
-  if (earlyState && !deliveryStateValid(earlyState, ep)) return { ...base, status: 'REPAIR_REQUIRED', error: 'DELIVERY_STATE_INVALID',
+  if (earlyExists && !deliveryStateValid(earlyState, ep)) return { ...base, status: 'REPAIR_REQUIRED', error: 'DELIVERY_STATE_INVALID',
     ...(childAlive ? { active_child: previousChild } : {}), next_action: INVALID_STATE_ACTION }
   if (childAlive) return { ...base, status: 'REVIEW_PROCESS_WAITING', active_child: previousChild,
     next_action: '前輪 reviewer 子程序仍存活；不啟動第二個模型。待整個 process group 消失後由下一個 tick 接續。' }
@@ -460,10 +463,11 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     // else plus staged checker above; Cowork self-review changes are checked there.
     delete inputs[`${ep}/cowork/review.md`]
     const inputSha = digest(inputs)
-    const prior = fs.existsSync(stateFile) ? json(stateFile) : null
+    const priorExists = fs.existsSync(stateFile)
+    const prior = priorExists ? json(stateFile) : null
     // A state from another episode or with malformed ownership hashes is evidence
     // to inspect, never a base to resume from or overwrite (EP61 review R1-1).
-    if (prior && !deliveryStateValid(prior, ep)) return { ...base, status: 'REPAIR_REQUIRED', error: 'DELIVERY_STATE_INVALID', next_action: INVALID_STATE_ACTION }
+    if (priorExists && !deliveryStateValid(prior, ep)) return { ...base, status: 'REPAIR_REQUIRED', error: 'DELIVERY_STATE_INVALID', next_action: INVALID_STATE_ACTION }
     if (prior?.active_child && groupAlive(prior.active_child.pgid)) return { ...base, status: 'REVIEW_PROCESS_WAITING', active_child: prior.active_child,
       next_action: '前輪 reviewer 子程序仍存活；不啟動第二個模型。待整個 process group 消失後由下一個 tick 接續。' }
     const inputRevisionChanged = prior?.input_sha256 !== inputSha

@@ -20,6 +20,7 @@ function fixture(t, ep = 'ep58') {
     fs.writeFileSync(path.join(root, p), typeof value === 'string' ? value : JSON.stringify(value))
   }
   const job = `data/delivery-jobs/${ep}`
+  write('episode-registry.json', { schema_version: 1, episodes: { [ep]: { episode: Number(ep.slice(2)), slot_type: 'wed', air_date: '2026-10-14' } } })
   const original = '{"brief":"promoted"}'
   write(`${ep}/cowork/audience-brief-promotion.json`, {
     schema_version: 'audience-brief-promotion/v1', episode: ep, promoted_at: '2026-10-14T08:00:00Z',
@@ -34,12 +35,18 @@ function fixture(t, ep = 'ep58') {
     const voicePath = `${job}/round-1/voice-candidates.json`
     write(voicePath, { schema_version: 'voice-defense-candidates/v1', script_sha256: sha(script), candidates: voiceDefenseCandidates(script) })
     const voiceSha = sha(fs.readFileSync(path.join(root, voicePath)))
-    const inputs = { [`${ep}/cowork/staged/broadcast-script.md`]: sha('script'), $cowork_self_review: digest(['ok']) }
+    const inputs = { [`${ep}/cowork/staged/broadcast-script.md`]: sha(script), [`${ep}/cowork/staged/research-pack.md`]: sha('research snapshot'),
+      [`${ep}/cowork/staged/title-and-description.md`]: sha('title snapshot'),
+      [`${ep}/cowork/brief.research.json`]: sha('{"phase":"research"}'), [`${ep}/cowork/brief.writing.json`]: sha('{"phase":"writing"}'),
+      $cowork_self_review: digest(['ok']) }
     // Full delivery proposal: seven support files and three canonical copies.
     const proposal = Object.fromEntries(['research-claude.md', 'research-codex.md', 'editorial-debate.md', 'editorial-thesis.md',
       'rundown.md', 'script-focus-contract.json', 'research.md', 'draft.md', 'title-and-description.md']
       .map(name => [name, { source: `${ep}/${name}`, before: sha(name), after: sha(name) }]))
     proposal['audience-brief.json'] = { source: `${ep}/audience-brief.json`, before: sha(revised), after: sha(revised) }
+    proposal['draft.md'] = { source: `${ep}/cowork/staged/broadcast-script.md`, before: null, after: sha(script) }
+    proposal['research.md'] = { source: `${ep}/cowork/staged/research-pack.md`, before: null, after: sha('research snapshot') }
+    proposal['title-and-description.md'] = { source: `${ep}/cowork/staged/title-and-description.md`, before: null, after: sha('title snapshot') }
     const subject = digest({ inputs, proposal })
     const review = { verdict: 'ACCEPT', subject_sha256: subject, issues: [], reason: REASON,
       ...(Number(ep.slice(2)) >= 59 ? { voice_defense_audit: { script_sha256: sha(script), candidates_sha256: voiceSha,
@@ -50,14 +57,18 @@ function fixture(t, ep = 'ep58') {
     const titlePath = `${job}/round-1/snapshot/title-and-description.md`
     write(researchPath, 'research snapshot')
     write(titlePath, 'title snapshot')
+    for (const phase of ['research', 'writing']) write(`${ep}/cowork/brief.${phase}.json`, `{"phase":"${phase}"}`)
+    const briefSha = phase => sha(`{"phase":"${phase}"}`)
     const contextPath = `${job}/round-1/review-context.json`
-    write(contextPath, JSON.stringify({ schema_version: 'podcast-review-context/v1', episode: ep }))
+    const contextBytes = JSON.stringify({ schema_version: 'podcast-review-context/v1', episode: ep,
+      briefs: ['research', 'writing'].map(phase => ({ phase, path: `${ep}/cowork/brief.${phase}.json`, sha256: briefSha(phase) })) })
+    write(contextPath, contextBytes)
     const memoPath = `${job}/claude-review-1.md`
     write(memoPath, 'independent Claude memo')
     const accepted = { subject, proposal, reviews: [`${job}/codex-review-1.json`, `${job}/claude-final-1.json`],
       snapshot: { [scriptPath]: sha(script), [researchPath]: sha('research snapshot'), [titlePath]: sha('title snapshot') },
       voice_candidates: { path: voicePath, sha256: voiceSha },
-      reviewer_context: { path: contextPath, sha256: sha(JSON.stringify({ schema_version: 'podcast-review-context/v1', episode: ep })) },
+      reviewer_context: { path: contextPath, sha256: sha(contextBytes) },
       review_mode: 'post-writing-mutual-review', claude_memo: memoPath,
       review_roles: { author: 'claude-code', claude: 'same-model-second-read', codex: 'cross-model-independent-review' },
       model_steps: [
@@ -248,24 +259,7 @@ test('沒有預期紀錄的孤兒 record（例如被改過時間）不會被重�
   assert.throws(() => f.record(), /AUDIENCE_REVISION_ORPHAN/u)
 })
 
-test('單位更正若存在就快照並驗證屬於同一份升格', t => {
-  const f = fixture(t)
-  const promotionSha = sha(fs.readFileSync(path.join(f.root, f.ep, 'cowork/audience-brief-promotion.json')))
-  const promotion = JSON.parse(fs.readFileSync(path.join(f.root, f.ep, 'cowork/audience-brief-promotion.json'), 'utf8'))
-  f.write(`${f.ep}/cowork/audience-brief-correction.json`, { schema_version: 'audience-brief-correction/v1', episode: f.ep,
-    reason_code: 'SOURCE_UNIT_CONVERSION_ERROR', original_promotion_sha256: promotionSha,
-    original_canonical_sha256: promotion.canonical.sha256, corrected_canonical_sha256: 'e'.repeat(64), corrected_bytes: 10,
-    corrected_at: '2026-10-14T08:30:00Z', corrected_by: 'codex', source: { path: 'data/challenger-models/x.json', sha256: 'd'.repeat(64) } })
-  f.record()
-  assert.equal(f.verify().ok, true, f.verify().issues?.join('\n'))
-  assert.ok(f.recordJson().correction.snapshot)
-})
 
-test('單位更正屬於別份升格就不寫', t => {
-  const f = fixture(t)
-  f.write(`${f.ep}/cowork/audience-brief-correction.json`, { schema_version: 'audience-brief-correction/v1', episode: f.ep, original_promotion_sha256: 'c'.repeat(64) })
-  assert.throws(() => f.record(), /AUDIENCE_REVISION_CORRECTION_INVALID/u)
-})
 
 test('accepted 缺角色紀錄、三件快照、Claude 初讀、或審查輪次不一致，一律不寫', t => {
   for (const [label, mutate] of [
@@ -295,20 +289,46 @@ test('互審讀入契約內容不是本集時不寫', t => {
 })
 
 test('提案檔案集合不完整、Claude 初讀不是被採用的那份、審查輪次與收據不同，都不寫', t => {
-  for (const [label, mutate, attempt] of [
-    ['partial proposal', accepted => ({ ...accepted, proposal: { 'audience-brief.json': accepted.proposal['audience-brief.json'] } }), 1],
+  for (const [label, mutate, attempt, message] of [
+    ['partial proposal', accepted => ({ ...accepted, proposal: { 'audience-brief.json': accepted.proposal['audience-brief.json'] } }), 1, /提案檔案集合/u],
     ['memo not adopted', accepted => ({ ...accepted, proposal: { ...accepted.proposal,
-      'research-claude.md': { source: 'x', before: null, after: sha('something else') } } }), 1],
-    ['round differs from attempt', accepted => accepted, 2],
+      'research-claude.md': { source: 'x', before: null, after: sha('something else') } } }), 1, /Claude 初讀原文不是被採用/u],
+    ['round differs from attempt', accepted => accepted, 2, /審查輪次與收據/u],
   ]) {
     const f = fixture(t)
-    assert.throws(() => f.record({ mutate, attempt }), /AUDIENCE_REVISION_(REVIEW_INVALID|SUBJECT_MISMATCH)/u, label)
+    assert.throws(() => f.record({ mutate, attempt }), message, label)
   }
 })
 
-test('單位更正收據缺必要欄位就不認', t => {
+
+test('單位更正與送審修訂不在同一條來源鏈：有更正收據時不寫修訂收據', t => {
   const f = fixture(t)
-  const promotionSha = sha(fs.readFileSync(path.join(f.root, f.ep, 'cowork/audience-brief-promotion.json')))
-  f.write(`${f.ep}/cowork/audience-brief-correction.json`, { schema_version: 'audience-brief-correction/v1', episode: f.ep, original_promotion_sha256: promotionSha })
-  assert.throws(() => f.record(), /AUDIENCE_REVISION_CORRECTION_INVALID/u)
+  f.write(`${f.ep}/cowork/audience-brief-correction.json`, { schema_version: 'audience-brief-correction/v1', episode: f.ep })
+  assert.throws(() => f.record(), /AUDIENCE_REVISION_CORRECTION_UNSUPPORTED/u)
+})
+
+test('互審讀入契約要列出與被審 inputs 相同的兩份 brief', t => {
+  const f = fixture(t)
+  assert.throws(() => f.record({ mutate: accepted => {
+    const file = path.join(f.root, accepted.reviewer_context.path)
+    const context = JSON.parse(fs.readFileSync(file, 'utf8'))
+    context.briefs[0].sha256 = 'a'.repeat(64)
+    fs.writeFileSync(file, JSON.stringify(context))
+    return { ...accepted, reviewer_context: { ...accepted.reviewer_context, sha256: sha(fs.readFileSync(file)) } }
+  } }), /互審讀入契約/u)
+})
+
+test('三件快照必須就是雙方採用的版本，換掉研究包快照就不認', t => {
+  const f = fixture(t)
+  assert.throws(() => f.record({ mutate: accepted => {
+    const research = Object.keys(accepted.snapshot).find(file => file.endsWith('/research-pack.md'))
+    fs.writeFileSync(path.join(f.root, research), 'another research version')
+    return { ...accepted, snapshot: { ...accepted.snapshot, [research]: sha('another research version') } }
+  } }), /快照不是雙方採用的版本/u)
+})
+
+test('角色組合必須符合本集主筆身分，換成另一組合法角色也不認', t => {
+  const f = fixture(t)
+  assert.throws(() => f.record({ mutate: accepted => ({ ...accepted,
+    review_roles: { author: 'cowork', claude: 'second-session-review', codex: 'cross-model-independent-review' } }) }), /本集主筆身分/u)
 })

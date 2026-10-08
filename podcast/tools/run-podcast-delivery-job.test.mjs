@@ -1218,6 +1218,19 @@ test('market projection is rechecked before adopting an accepted version', async
 })
 
 // Codex final review: the read-only check and the evidence inspector are uses too.
+test('a state file holding null, false, 0 or an empty string is invalid, not "not started"', async t => {
+  for (const value of ['null', 'false', '0', '""']) {
+    const f = fixture(t)
+    f.write(`${f.job}/latest.json`, value)
+    const checked = await runDeliveryJob({ ...f.options, check: true })
+    assert.equal(checked.error, 'DELIVERY_STATE_INVALID', value)
+    const run = await runDeliveryJob(f.options)
+    assert.equal(run.error, 'DELIVERY_STATE_INVALID', value)
+    assert.equal(f.activity.models, 0)
+    assert.equal(fs.readFileSync(path.join(f.root, f.job, 'latest.json'), 'utf8'), value, '原件不覆寫')
+  }
+})
+
 test('read-only check reports an invalid state instead of its recorded status', async t => {
   const f = fixture(t)
   assert.equal((await runDeliveryJob(f.options)).status, 'DELIVERED')
