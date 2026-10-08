@@ -234,7 +234,7 @@ export function authorContext(root, episode, phase, expectedBriefSha = null) {
     derived_from: { path: relative, sha256: actual, required_inputs_sha256: sha(JSON.stringify(inputs)) },
     contract: { ...brief, required_inputs: projected },
     document_index: documentIndex(root, inputs),
-    sector_board_index: phase === 'research' ? safeSectorBoardIndex(root, inputs) : null,
+    sector_board_index: phase === 'research' || brief.wednesday_market_projection?.status === 'READY' ? safeSectorBoardIndex(root, inputs) : null,
   }
   if (context.contract.required_inputs.length !== inputs.length) throw Error('AUTHOR_CONTEXT_SOURCE_COUNT_DRIFT')
   return context

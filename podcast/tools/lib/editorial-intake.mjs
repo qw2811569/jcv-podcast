@@ -704,7 +704,7 @@ function requireLateStartMarketPack(marketPack, airDate) {
   return { sessions, freshness }
 }
 
-function lateStartGapLabels({ airDate, freshness }) {
+function lateStartGapLabels({ airDate, freshness, episode, slotType }) {
   const labels = [
     {
       id: 'preclose_window_missed',
@@ -724,7 +724,9 @@ function lateStartGapLabels({ airDate, freshness }) {
     },
     {
       id: 'air_date_market_session_intentionally_excluded',
-      statement: `為優先完成錄音，市場 pack 明示排除 ${airDate} session；價格與市場結構 as-of 只到 ${freshness.price_as_of}，口播必須同時說出 as-of 與「不含 ${airDate}」。`,
+      statement: slotType === 'wed' && Number(episode.slice(2)) >= 62
+        ? `R059（2026-10-07 本人裁示）：此 frozen 候選來源明示排除 ${airDate} session；候選價格與市場結構截至 ${freshness.price_as_of}。這是候選原件限制，公開第一段另用已驗 air-date 市場投影，不得冒充盤前選定。`
+        : `為優先完成錄音，市場 pack 明示排除 ${airDate} session；價格與市場結構 as-of 只到 ${freshness.price_as_of}，口播必須同時說出 as-of 與「不含 ${airDate}」。`,
     },
   ]
   if (freshness.is_fallback === true) {
@@ -790,7 +792,7 @@ export function buildLateStartIntake({
     preclose_window_close: precloseWindowClose(airDate),
     late_start_opens_at: opensAt,
     lost_capability: LATE_START_LOST_CAPABILITY,
-    gap_labels: lateStartGapLabels({ airDate, freshness }),
+    gap_labels: lateStartGapLabels({ airDate, freshness, episode, slotType }),
     data_cutoff: {
       market_as_of: dateLabel(marketPack.as_of),
       completed_sessions: sessions.map(dateLabel),

@@ -3968,3 +3968,63 @@ test('EP57 週三 brief 的課表句逐字保留 Cowork 舊主詞，已凍結 br
     assert.deepEqual(checkCoworkBrief(options).errors, [], `${phase} 已寫 brief 應可原樣重驗`)
   }
 })
+
+import { projectionFixture } from './testlib/wednesday-projection-fixture.mjs'
+
+function r059BriefFixture(t, fallback = false) {
+  const fixture = makeCodeFirstWedFixture(t, 63)
+  selectTranscript({ podcastDir: fixture.root, episode: 'ep50', path: 'ep50/EP50.txt', sha256: sha256File(path.join(fixture.root, 'ep50/EP50.txt')), reason: 'fixture selected transcript', selectedBy: 'test' })
+  fs.copyFileSync(path.join(import.meta.dirname, '../course-transfer-current.md'), path.join(fixture.root, 'course-transfer-current.md'))
+  const projection = projectionFixture(t, { airDate: '2026-09-09', baseline: '2026-09-04', sessions: ['2026-09-07', '2026-09-08', '2026-09-09'], fallback })
+  for (const relative of ['tools', 'data/raw']) fs.cpSync(path.join(projection.root, relative), path.join(fixture.root, relative), { recursive: true })
+  fs.symlinkSync(path.resolve(import.meta.dirname, '../../node_modules'), path.join(fixture.root, 'node_modules'))
+  for (const name of ['market-pack.json', 'recording-market-pack.json', 'sector-board.json']) {
+    const source = path.join(projection.root, 'ep63', name)
+    if (fs.existsSync(source)) fs.copyFileSync(source, path.join(fixture.root, 'ep63', name))
+    else fs.rmSync(path.join(fixture.root, 'ep63', name), { force: true })
+  }
+  return fixture
+}
+
+test('R059 research／writing brief 綁同日投影；checker 預期值與 author writing context 同版', t => {
+  const f = r059BriefFixture(t)
+  const { research, writing } = buildConsumedPhases(f, 'wed')
+  assert.equal(research.wednesday_market_projection?.status, 'READY')
+  assert.deepEqual(writing.wednesday_market_projection, research.wednesday_market_projection)
+  assert.ok(writing.guardrails.source_policy.some(rule => /R059.*第一段/u.test(rule)))
+  writeCoworkBrief({ podcastDir: f.root, brief: writing })
+  const result = checkCoworkBrief({ podcastDir: f.root, episodeArg: 'ep63', phase: 'writing' })
+  assert.equal(result.ok, true, result.errors.join('\n'))
+  const context = authorContext(f.root, 'ep63', 'writing')
+  assert.deepEqual(context.contract.wednesday_market_projection, writing.wednesday_market_projection)
+  assert.equal(context.sector_board_index?.source_path, 'ep63/sector-board.json')
+  const file = path.join(f.root, 'ep63/cowork/brief.writing.json')
+  const forged = { ...writing, wednesday_market_projection: { ...writing.wednesday_market_projection, price_as_of: '2026-09-08' } }
+  writeJson(file, forged)
+  assert.equal(checkCoworkBrief({ podcastDir: f.root, episodeArg: 'ep63', phase: 'writing' }).ok, false)
+})
+
+test('R059 recording fallback brief 選已驗 recording pack，不強要不存在的 full pack', t => {
+  const f = r059BriefFixture(t, true), brief = methodBuild(f, 'wed', 'research')
+  assert.equal(brief.wednesday_market_projection?.mode, 'recording_air_date')
+  assert.equal(brief.required_inputs.some(input => input.role === 'market_pack'), false)
+  assert.equal(brief.required_inputs.find(input => input.role === 'recording_market_pack')?.path, 'ep63/recording-market-pack.json')
+})
+
+test('R059 未就緒不能產可消費 brief；已消費來源消失也 BLOCK，不改既有 brief', t => {
+  const f = r059BriefFixture(t), brief = methodBuild(f, 'wed', 'research')
+  writeCoworkBrief({ podcastDir: f.root, brief })
+  const file = path.join(f.root, 'ep63/cowork/brief.research.json'), before = fs.readFileSync(file)
+  fs.unlinkSync(path.join(f.root, 'ep63/market-pack.json'))
+  assert.throws(() => methodBuild(f, 'wed', 'research'), /R059/u)
+  assert.deepEqual(fs.readFileSync(file), before)
+})
+
+test('R059 已消費 writing brief 禁止無聲重寫，未消費者可依現有 prepare 寫入', t => {
+  const f = r059BriefFixture(t), { writing } = buildConsumedPhases(f, 'wed')
+  writeCoworkBrief({ podcastDir: f.root, brief: writing })
+  const file = path.join(f.root, 'ep63/cowork/brief.writing.json'), before = fs.readFileSync(file)
+  writeJson(path.join(f.root, 'data/author-jobs/ep63/latest.json'), { episode: 'ep63', source_sha256: { writing_brief: sha256File(file) } })
+  assert.throws(() => writeCoworkBrief({ podcastDir: f.root, brief: { ...writing, task: { ...writing.task, goal: 'changed fixture' } } }), /已消費 writing brief/u)
+  assert.deepEqual(fs.readFileSync(file), before)
+})

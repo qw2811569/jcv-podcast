@@ -452,3 +452,12 @@ test('late-start 仍要求 MOPS 雙市場 receipt 與完整 source receipt', () 
   )
   assert.throws(() => lateStart({ sectorBoardReceipt: { path: 'x.json' } }), /sector_board\.sha256 不合法/u)
 })
+
+test('R059 新週三 late-start gap 只限候選原件，保留 excluded 事實與 lost_capability；Friday 原句不變', () => {
+  const wed = lateStart({ episode: 'EP63', slotType: 'wed' })
+  const gap = wed.gap_labels.find(item => item.id === 'air_date_market_session_intentionally_excluded')
+  assert.match(gap.statement, /候選/u)
+  assert.doesNotMatch(gap.statement, /口播必須/u)
+  assert.equal(wed.lost_capability, 'preclose_to_postclose_delta')
+  assert.match(lateStart({ episode: 'EP64' }).gap_labels.find(item => item.id === gap.id).statement, /口播必須/u)
+})

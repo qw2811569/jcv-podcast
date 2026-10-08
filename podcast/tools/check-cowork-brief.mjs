@@ -135,6 +135,7 @@ function comparePayload(actual, expected) {
     'phase',
     'slot_type',
     'air_date',
+    'wednesday_market_projection',
     'post_close_witness',
     'recording_resume',
     'replay',

@@ -207,6 +207,7 @@ function makeFixture(t) {
       '| 8046 | 南電 |',
     ].join('\n'),
   )
+  writeJson(path.join(path.dirname(root), '.podcast-local.json'), { workspaceRoot: temporary })
   const synced = spawnSync(process.execPath, [
     TRACKING_SYNC,
     '--write',

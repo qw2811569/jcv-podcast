@@ -1909,3 +1909,15 @@ test('digest 綁 source freeze／可消費 optional／禁止寫入路徑，方�
   f.write(`${f.ep}/draft.md`, 'unexpected external write')
   assert.notEqual(snapshot().input_sha256, frozen.input_sha256)
 })
+
+import { writingBriefText } from './run-podcast-author-job.mjs'
+test('R059 author 寫稿提示：EP62+ 週三選 brief 投影及分層法人日期，Friday／EP61 不套用', () => {
+  const options = { root: '/isolated/podcast', episode: 'ep63', airDate: '2026-10-14', slotType: 'wed', workspaceRoot: '/isolated', contextRelative: 'context.json', logRelative: 'writing.log', rejection: null }
+  const prompt = writingBriefText(options)
+  assert.match(prompt, /R059/u)
+  assert.match(prompt, /wednesday_market_projection/u)
+  assert.match(prompt, /算到十月.*收盤/u)
+  assert.match(prompt, /法人截至/u)
+  assert.doesNotMatch(writingBriefText({ ...options, slotType: 'fri' }), /R059/u)
+  assert.doesNotMatch(writingBriefText({ ...options, episode: 'ep61' }), /R059/u)
+})

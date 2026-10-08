@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { inspectWednesdayFixedUnits, isSectorBoardCue } from './lib/wednesday-sector-board.mjs'
+import { inspectWednesdayFixedUnits, isSectorBoardCue, wednesdayInputReadiness } from './lib/wednesday-sector-board.mjs'
 import { recordingProjection } from './lib/notion-recording-delivery.mjs'
 import { checkWritingOutput } from './check-cowork-staged.mjs'
 import { checkRecordingReady } from './check-recording-ready.mjs'
@@ -182,4 +182,79 @@ test('週三正式族群榜讀不到是輸入問題：正文沒有族群榜段�
   assert.deepEqual(early.inputIssues, [missing.error], '標題找不到而提早回傳時也要帶出輸入問題')
   const ok = inspectWednesdayFixedUnits({ script: noSection, contract: contract(), podcastDir: '/nonexistent', board: { strong: ['台積電'], weak: ['鴻海'] } })
   assert.deepEqual(ok.inputIssues, [])
+})
+
+// R059：新週三公開窗口不可沿用 late-start 的候選截止。
+import { projectionFixture, writeJson as writeProjectionJson } from './testlib/wednesday-projection-fixture.mjs'
+
+test('R059 當日 pack 與榜 ready：writing／recording 同擋昨天與 breadth-only，不靠廣度 opt-in', t => {
+  const f = projectionFixture(t)
+  for (const [label, draft] of [
+    ['yesterday', f.script.replace('算到十月十四日收盤', '截至10月13日，不含今天市場資料')],
+    ['breadth-only', f.script.replace('算到十月十四日收盤', '廣度截至10月14日收盤，上漲五成；族群籃子仍算到10月13日')],
+  ]) {
+    fs.writeFileSync(path.join(f.root, 'ep63/draft.md'), draft)
+    const writing = checkWritingOutput(f.root, { episode: 'ep63' }, draft).join('\n')
+    const recording = checkRecordingReady({ podcastDir: f.root, episodeArg: 'ep63' }).issues.join('\n')
+    assert.match(writing, /R059.*第一段/u, label)
+    assert.match(recording, /R059.*第一段/u, label)
+  }
+})
+
+test('R059 日期只在 heading／comment 或正文改標籤但保留舊數字都擋', t => {
+  const f = projectionFixture(t)
+  for (const draft of [
+    f.script.replace('大盤週報和本週族群榜算到十月十四日收盤。', '').replace('大盤週報＋本週族群榜', '大盤週報＋本週族群榜截至10月14日'),
+    f.script.replace('大盤週報和本週族群榜算到十月十四日收盤。', '<!-- 大盤週報和本週族群榜算到十月十四日收盤。 -->'),
+    f.script.replace('強股本週漲10%', '強股本週漲8%'),
+  ]) assert.match(inspectWednesdayFixedUnits({ script: draft, contract: f.contract, podcastDir: f.root }).issues.join('\n'), /R059/u)
+})
+
+test('R059 正常 preclose＋delta 未改 thesis 仍更新第一段；當日正文可過', t => {
+  const f = projectionFixture(t)
+  writeProjectionJson(path.join(f.root, 'ep63/editorial-intake.preclose.json'), { phase: 'preclose' })
+  writeProjectionJson(path.join(f.root, 'ep63/editorial-intake.postclose-delta.json'), { thesis_changed: false })
+  const inspect = script => inspectWednesdayFixedUnits({ script, contract: f.contract, podcastDir: f.root })
+  assert.match(inspect(f.script.replace('算到十月十四日收盤', '算到十月十三日收盤')).issues.join('\n'), /R059/u)
+  assert.deepEqual(inspect(f.script).issues, [])
+})
+
+test('R059 recording fallback 使用法人處必說前日截止；不得冒稱法人今日', t => {
+  const f = projectionFixture(t, { fallback: true })
+  const run = speech => inspectWednesdayFixedUnits({ script: speech, contract: f.contract, podcastDir: f.root }).issues
+  assert.deepEqual(run(f.script.replace('加權收25000點', '法人截至10月13日，外資買超。加權收25000點')), [])
+  assert.match(run(f.script.replace('加權收25000點', '法人截至10月14日，外資買超。加權收25000點')).join('\n'), /R059.*法人/u)
+})
+
+test('R059 休市 air date 口播明說 N/A 的實際意義，無假 row；board 注入不能繞來源 gate', t => {
+  const f = projectionFixture(t, { airDate: '2026-09-28', asOf: '2026-09-24', baseline: '2026-09-18', sessions: ['2026-09-21', '2026-09-22', '2026-09-23', '2026-09-24'] })
+  const draft = f.script.replace('算到十月十四日收盤', '算到九月二十四日收盤').replace('加權收25000點', '今天休市。加權收25000點')
+  assert.deepEqual(inspectWednesdayFixedUnits({ script: draft, contract: f.contract, podcastDir: f.root }).issues, [])
+  fs.unlinkSync(f.marketFile)
+  assert.match(inspectWednesdayFixedUnits({ script: draft, contract: f.contract, podcastDir: f.root, board: { strong: ['強股'], weak: ['弱股'] } }).inputIssues.join('\n'), /R059/u)
+})
+
+test('R059 自然中文數字與分對象同句：算到十月十四日、兩萬五千點、一成、一趴', t => {
+  const f = projectionFixture(t)
+  const draft = f.script.replace('加權收25000點，櫃買收250點', '加權收兩萬五千點而櫃買收二百五十點').replace('強股本週漲10%，弱股本週跌1%', '強股本週漲一成而弱股本週跌一趴')
+  assert.deepEqual(inspectWednesdayFixedUnits({ script: draft, contract: f.contract, podcastDir: f.root }).issues, [])
+})
+
+test('R059 recording gate 前後同版：authoring checker 改動 pack bytes 仍須 BLOCK', t => {
+  const f = projectionFixture(t)
+  fs.writeFileSync(path.join(f.root, 'ep63/draft.md'), f.script)
+  fs.writeFileSync(path.join(f.root, 'tools/lint-deliverable.mjs'), "import fs from 'node:fs'; fs.appendFileSync('ep63/market-pack.json', '\\n')\n")
+  const before = fs.readFileSync(f.marketFile, 'utf8')
+  const result = checkRecordingReady({ podcastDir: f.root, episodeArg: 'ep63' })
+  assert.equal(fs.readFileSync(f.marketFile, 'utf8'), `${before}\n`, '故障注入必須真的在 authoring checker 執行期間改檔')
+  assert.match(result.issues.join('\n'), /R059.*gate.*漂移/u)
+})
+
+test('R059 正式榜 reader 帶出已驗 episode／window／source SHA，不能只傳名字', t => {
+  const f = projectionFixture(t)
+  const { formal, projection, inputIssues } = wednesdayInputReadiness({ contract: f.contract, podcastDir: f.root })
+  assert.deepEqual(inputIssues, [])
+  assert.equal(formal.episode, 63)
+  assert.deepEqual(formal.window, projection.window)
+  assert.deepEqual(formal.source, projection.sources.find(source => source.role === 'sector_board'))
 })

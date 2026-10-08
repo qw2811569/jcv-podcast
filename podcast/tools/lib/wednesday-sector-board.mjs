@@ -10,10 +10,14 @@
 //      至少一檔強勢、一檔弱勢。
 //   3. 正文至少兩個當期數據，或明說這週沒有主軸／證據不足（LOCK：仍保留個股強弱）。
 // 週三第二段的「每週對帳單」同樣只認正文，段落標題不算。
-// 毫秒級、純文字與已凍結的正式榜；不叫模型、不讀圖卡。敘事好壞與事實細節仍由互審判斷。
+// EP60–61 只讀正文與正式榜；EP62 起另驗公開市場投影。不叫模型、不讀圖卡。
+// 敘事好壞與事實細節仍由互審判斷。
 import fs from 'node:fs'
 import path from 'node:path'
+import crypto from 'node:crypto'
+import { isDeepStrictEqual } from 'node:util'
 import { publicStyleText } from './public-style-rules.mjs'
+import { resolveWednesdayMarketProjection, usesWednesdayMarketProjection, inspectWednesdayMarketSpeech } from './wednesday-market-projection.mjs'
 
 export const WEDNESDAY_FIXED_UNIT_FIRST_EPISODE = 60
 
@@ -69,11 +73,21 @@ export function nameVariants(name) {
 }
 
 // 正式榜只認 post-close 凍結的 canonical sector-board.json 的代表列；缺件或壞檔 fail closed。
-export function readFormalBoard(podcastDir, episodeArg) {
+export function readFormalBoard(podcastDir, episodeArg, projection = null) {
   const rel = `${episodeArg}/sector-board.json`
   let board
+  let source
   try {
-    board = JSON.parse(fs.readFileSync(path.join(podcastDir, rel), 'utf8'))
+    const bytes = fs.readFileSync(path.join(podcastDir, rel))
+    board = JSON.parse(bytes.toString('utf8'))
+    if (projection?.status === 'READY') {
+      source = { role: 'sector_board', path: rel, sha256: crypto.createHash('sha256').update(bytes).digest('hex'), bytes: bytes.length }
+      const window = { baseline_date: board?.window?.baseline_date, session_dates: board?.window?.session_dates, as_of: board?.window?.as_of }
+      if (board?.episode !== Number(episodeArg.slice(2)) || !isDeepStrictEqual(window, projection.window)
+        || !isDeepStrictEqual(source, projection.sources.find(source => source.role === 'sector_board'))) {
+        throw Error('R059 正式榜 reader 與已驗 episode／window／source SHA 不一致')
+      }
+    }
   } catch (error) {
     return { error: `${rel} 無法讀取（${error.code ?? error.message}），不能核對本週族群榜的正式強弱代表` }
   }
@@ -95,7 +109,7 @@ export function readFormalBoard(podcastDir, episodeArg) {
   if (!strong.length || !weak.length) {
     return { error: `${rel} 缺正式榜 strong／weak 代表列，不能核對本週族群榜` }
   }
-  return { strong, weak, path: rel }
+  return { strong, weak, path: rel, ...(source ? { episode: board.episode, window: projection.window, source } : {}) }
 }
 
 function mentioned(text, names) {
@@ -104,18 +118,25 @@ function mentioned(text, names) {
 
 // 驗收母體是否可判：本集正式族群榜。讀不到或無效時重寫稿子不會變好，是輸入問題（Codex R8 F2）；
 // 與正文無關，所以先於 heading 定位執行。
-export function wednesdayInputReadiness({ contract, podcastDir, board = null }) {
-  const formal = board ?? readFormalBoard(podcastDir, contract.episodeArg)
-  return { formal, inputIssues: formal.error ? [formal.error] : [] }
+export function wednesdayInputReadiness({ contract, podcastDir, board = null, boundProjection = null }) {
+  const projection = resolveWednesdayMarketProjection({ contract, podcastDir, boundProjection })
+  // EP62+ 即使 caller 注入只有名字的 board，也必須驗 canonical 窗口與來源。
+  const formal = usesWednesdayMarketProjection(contract)
+    ? readFormalBoard(podcastDir, contract.episodeArg, projection)
+    : board ?? readFormalBoard(podcastDir, contract.episodeArg)
+  return { formal, projection, inputIssues: [
+    ...(formal.error ? [formal.error] : []),
+    ...(projection.status === 'READY' || projection.status === 'NOT_APPLICABLE' ? [] : projection.issues),
+  ] }
 }
 
 // 回傳 { applicable, issues, inputIssues, section }；inputIssues 也在 issues 裡（舊呼叫端照舊）。
 // section 供收據與測試看實際切到哪一段。
-export function inspectWednesdayFixedUnits({ script, contract, podcastDir, board = null }) {
+export function inspectWednesdayFixedUnits({ script, contract, podcastDir, board = null, boundProjection = null }) {
   if (contract.slotType !== 'wed' || contract.episode < WEDNESDAY_FIXED_UNIT_FIRST_EPISODE) {
     return { applicable: false, issues: [], inputIssues: [], section: null }
   }
-  const { formal, inputIssues } = wednesdayInputReadiness({ contract, podcastDir, board })
+  const { formal, projection, inputIssues } = wednesdayInputReadiness({ contract, podcastDir, board, boundProjection })
   const publicText = publicStyleText(script)
   if (publicText.malformed) {
     return { applicable: true, issues: ['口播稿有未閉合的 HTML 註解或備查區，無法確認週三固定單元', ...inputIssues], inputIssues, section: null }
@@ -130,6 +151,9 @@ export function inspectWednesdayFixedUnits({ script, contract, podcastDir, board
 
   // 第一段：段落標題以下才算口播正文。
   const firstBody = lines.slice(first.index + 1, second.index)
+  issues.push(...inspectWednesdayMarketSpeech({
+    speech: firstBody.filter(line => !headingOf(line)).join('\n'), projection, podcastDir,
+  }).filter(issue => !issues.includes(issue)))
   const cueOffset = firstBody.findIndex((line) => {
     const heading = headingOf(line)
     return heading ? heading.level >= first.level && heading.text.includes(SECTOR_BOARD) : isSectorBoardCue(line)

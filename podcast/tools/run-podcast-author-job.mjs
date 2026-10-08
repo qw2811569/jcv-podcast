@@ -306,7 +306,7 @@ function researchBriefText({ root, episode, airDate, slotType, workspaceRoot, lo
   ].join('\n')
 }
 
-function writingBriefText({ root, episode, airDate, slotType, workspaceRoot, logRelative, contextRelative, rejection, audience = null, publicReleaseContext = null }) {
+export function writingBriefText({ root, episode, airDate, slotType, workspaceRoot, logRelative, contextRelative, rejection, audience = null, publicReleaseContext = null }) {
   const isWednesday = slotType === 'wed'
   const usesSnapshot = Number(episode.slice(2)) >= 58
   // EP58+ 後段指路也指 snapshot role，不留 root 檔名讓模型改讀 root 新版。
@@ -337,9 +337,12 @@ function writingBriefText({ root, episode, airDate, slotType, workspaceRoot, log
     '另照 snapshot 內 voice_profile §13B／§13C 做一次作者自保旁白刪除：逐段問「刪掉這句，事實、數字、結論、查核點會變嗎？」只替作者交代查證過程或防誤解的句子直接刪；資訊狀態真的會改變投資判斷，才用已知狀態、影響與下次查核點講一次。遇到反證先改寫原句，不另加防誤解旁白。不要因此刪掉必要的 SOURCE-STATUS、具體認錯、反證或失效條件；style PASS 不能代替這次整稿通讀。',
     `跑 node tools/check-cowork-style.mjs ${episode}/cowork/staged/broadcast-script.md ${episode}/cowork/staged/title-and-description.md，再跑 node tools/run-cowork-handoff.mjs --episode ${episode} --phase writing --mode check；修稿就重簽重驗，不沿用舊 PASS。`,
     ...(isWednesday ? [
+      ...(Number(episode.slice(2)) >= 62 ? [
+        'R059（2026-10-07 本人裁示）：第一段大盤週報＋本週族群榜必須使用 brief.wednesday_market_projection 選定且已綁的 air-date 市場 pack 與正式榜，自然口播「算到十月X日收盤」（月份按實際日期）。法人晚一天，就在用到法人處說「法人截至哪天」。休市明說錄音日休市、行情截至末個完整交易日，不造當日 row。候選 frozen 只保留事前性限制，不能把第一段縮成昨日或只補廣度；preclose＋delta 不改 thesis 仍要更新市場回顧。未就緒或來源漂移停下受控修訂，不無聲刷新已消費 brief、不沿用舊審查。',
+      ] : []),
       '週三稿必須直接可念三個固定單元：第一段大盤週報＋本週族群榜、第二段每週對帳單＋當週產業主題、第三段本人已確認的持倉動作。',
       ...(Number(episode.slice(2)) >= 60 ? [
-        `EP60 起，段落標題不算固定單元內容：第一段大盤週報之後，放一行獨立短句「接著是本週族群榜。」（或下一層標題）開始族群榜，錄音頁會把它變成醒目標題；這段正文點名 ${episode}/sector-board.json 正式榜的強勢與弱勢代表至少各一檔，並有至少兩個當期數據，證據不足就明說這週沒有主軸（仍保留個股強弱）。第二段正文要講到「每週對帳單」。writing check 與錄音 gate 共用這條毫秒級檢查；判讀好壞仍由互審決定。`,
+        `EP60 起，段落標題不算固定單元內容：第一段大盤週報之後，放一行獨立短句「接著是本週族群榜。」（或下一層標題）開始族群榜，錄音頁會把它變成醒目標題；這段正文點名 ${episode}/sector-board.json 正式榜的強勢與弱勢代表至少各一檔，並有至少兩個當期數據，證據不足就明說這週沒有主軸（仍保留個股強弱）。第二段正文要講到「每週對帳單」。writing check 與錄音 gate 共用${Number(episode.slice(2)) >= 62 ? '這條正文檢查與 R059 原件 full checker' : '這條毫秒級檢查'}；判讀好壞仍由互審決定。`,
       ] : []),
       '原生週三 Artifact 由獨立後置 lane 處理；不得為了 Artifact 缺件停稿、補寫假 Artifact 或把課表月份當成買賣日期。',
     ] : [

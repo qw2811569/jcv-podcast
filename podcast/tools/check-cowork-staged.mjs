@@ -187,7 +187,7 @@ export function checkWritingOutput(podcastDir, brief, source) {
   }
   errors.push(...inspectFridayOutlookBlock(source, contract))
   // EP60+ 週三：寫稿當下就驗族群榜／對帳單在正文裡，錄前 gate 用同一支檢查。
-  errors.push(...inspectWednesdayFixedUnits({ script: source, contract, podcastDir: path.resolve(podcastDir) })
+  errors.push(...inspectWednesdayFixedUnits({ script: source, contract, podcastDir: path.resolve(podcastDir), boundProjection: brief.wednesday_market_projection ?? null })
     .issues.map((issue) => `writing ${issue}`))
   // EP61+ 週五：誰先表態、逐條開獎、上週預告與大小事 marker、下週行事曆、第一段不逐日——寫稿當下就驗。
   errors.push(...inspectFridayFixedUnits({ script: source, contract, podcastDir: path.resolve(podcastDir) })

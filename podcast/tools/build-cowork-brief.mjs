@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { resolveWednesdayMarketProjection } from './lib/wednesday-market-projection.mjs'
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -1441,14 +1442,15 @@ function buildInputDispositions(contract, producerOf, dailyDisposition, previewD
   }
 }
 
-function slotInputPaths(podcastDir, contract, { makeReceipt, missingHintFor, trackingUniverseAuthority, phase }) {
+function slotInputPaths(podcastDir, contract, { makeReceipt, missingHintFor, trackingUniverseAuthority, phase, marketProjection }) {
   const episodeArg = contract.episodeArg
   if (contract.slotType === 'wed') {
     const industry = resolveIndustryInputs(podcastDir, episodeArg, contract.registry.air_date, makeReceipt)
     return {
       pathPairs: [
-        ['market_pack', `${episodeArg}/market-pack.json`],
-        ['sector_board', `${episodeArg}/sector-board.json`],
+        ...(marketProjection?.status === 'READY'
+          ? marketProjection.sources.map(source => [source.role, source.path])
+          : [['market_pack', `${episodeArg}/market-pack.json`], ['sector_board', `${episodeArg}/sector-board.json`]]),
         ['weekly_scorecard', resolveWeeklyScorecard(podcastDir, episodeArg)],
         ['tracking_universe_snapshot', resolveTrackingUniverseSnapshot(podcastDir, trackingUniverseAuthority)],
         ...(hasCourseTransferUpdate(contract) ? [['course_transfer_update', COURSE_TRANSFER_UPDATE_PATH]] : []),
@@ -1756,6 +1758,7 @@ function makeBriefPayload(
   recordingResume,
   selectionValidationBound = false,
   industry = null,
+  marketProjection = null,
 ) {
   const episodeArg = contract.episodeArg
   const codeFirst = isCodeFirst(contract)
@@ -1782,6 +1785,7 @@ function makeBriefPayload(
     phase,
     slot_type: contract.slotType,
     air_date: contract.registry.air_date,
+    ...(marketProjection?.status === 'READY' ? { wednesday_market_projection: marketProjection } : {}),
     // 普通模式綁原 witness；明示 resume 則綁 production receipt 與此次驗證時間，
     // 保留歷史 run 日期及 release 狀態，不把舊 BLOCKED witness 改寫成 READY。
     post_close_witness: witnessSummary,
@@ -1826,6 +1830,10 @@ function makeBriefPayload(
         ] : []),
         '第一段依本週盤勢原因、關鍵矛盾與下週情境估時，沒有三分鐘或900字硬上限，不按每日拆講。核心判斷自然寫進正文，不要求MUST-SAY或OPTIONAL標籤；無標籤不能作為退稿理由。',
         ...(contract.slotType === 'wed' ? [WED_SECTOR_VERDICT] : []),
+        ...(marketProjection?.status === 'READY' ? [
+          'R059（2026-10-07 本人裁示）：EP62 起週三第一段大盤週報＋本週族群榜強制使用 wednesday_market_projection 選定的同集 air-date 投影與已綁 market／sector 原件，不依 thesis 是否改判，也不能只補廣度。自然口播「算到十月X日收盤」；法人若晚一天，在用到法人處說「法人截至哪天」。休市明說錄音日休市與最新完整交易日，不造當日 row。',
+          'late-start intake_* 的 frozen 窗口與 gap 只限制候選來源及事前性，不限制第一段公開市場回顧；保留原件、captured_at、lost_capability，不得自稱盤前選中或產假 delta。當日來源未齊就是未就緒；已綁來源消失、損壞或漂移停下受控修訂與同版互審，不選回昨天或沿用舊 READY。',
+        ] : []),
         ...(contract.slotType === 'fri' && phase === 'research' ? [
           '週五研究完成時，除research-pack.md，另交cowork/staged/event-review-verdicts.json及event-forward-register.json；沿用tools/check-friday-events.mjs的既有schema。上一週五event-forward-register.json是原條件；綁哪一集只認check-friday-events解出的結果（EP58起為registry中最近、非cancelled的Friday，未證明published即BLOCK，不改綁更早集），並實算SHA，prior_view逐字承接。Code的writing prepare自動驗證並升格兩檔，Cowork不寫canonical；不可只把待轉錄參數留在review。JSON的recording_ready是事件schema值，不是整稿可錄宣告，正式錄音仍驗口播與互審。',
           '開獎先比對事件要求的資料月份與candidate_financials實際period；七月資料不能回答八月營收。已過公布日而原料缺當期值，先自主定點補讀官方公告及第二來源，留在研究包並填事件source；未查證只能待確認，不得寫成未兌現。一般補讀公開來源不需要寫canonical或重新啟動行情producer。',
@@ -1983,7 +1991,9 @@ export function buildCoworkBrief({
       ? (methods ? frozenParentFridayDisposition(root, episodeArg, methods)
         : parentFridayTranscriptDisposition(root, contract, producerOf))
       : null)
-  const slotInputs = slotInputPaths(root, contract, { makeReceipt, missingHintFor, trackingUniverseAuthority, phase })
+  const marketProjection = resolveWednesdayMarketProjection({ contract, podcastDir: root })
+  if (!['READY', 'NOT_APPLICABLE'].includes(marketProjection.status)) fail(marketProjection.issues.join('；'))
+  const slotInputs = slotInputPaths(root, contract, { makeReceipt, missingHintFor, trackingUniverseAuthority, phase, marketProjection })
   // 開獎母體（verdicts.parent_population）與開獎實錄必須是同一個上一個週五，不能各自解出不同集。
   // resolver 判不出唯一的上一個週五（同一天兩集、沒有更早的週五）時，開獎母體的身分也無從核對，一樣擋下。
   const parentFriday = inputDispositions.parent_friday_transcript
@@ -2013,6 +2023,7 @@ export function buildCoworkBrief({
       ? ['production_run_receipt', `${episodeArg}/production-run-receipt.json`]
       : ['post_close_witness', POST_CLOSE_WITNESS_PATH],
     ...slotInputs.pathPairs,
+    ...(marketProjection.raw_sources ?? []).map(source => [source.role, source.path]),
     ...(intake
       ? [['editorial_intake', intake.path]]
       : []),
@@ -2066,6 +2077,7 @@ export function buildCoworkBrief({
     recordingResume,
     selectionValidation !== null,
     slotInputs.industry ?? null,
+    marketProjection,
   )
 }
 
@@ -2118,6 +2130,19 @@ function writeAtomicJson(podcastDir, target, value) {
 
 export function writeCoworkBrief({ podcastDir = DEFAULT_PODCAST_DIR, brief }) {
   const target = resolveCoworkBriefPath(podcastDir, brief.episode, brief.phase)
+  if (brief.phase === 'writing' && brief.slot_type === 'wed' && brief.episode_number >= 62
+    && fs.existsSync(target)) {
+    const statePath = path.join(podcastDir, 'data/author-jobs', brief.episode, 'latest.json')
+    if (fs.existsSync(statePath)) {
+      const { value: state } = readJsonInput(podcastDir, `data/author-jobs/${brief.episode}/latest.json`, 'author_state')
+      if (state.episode !== brief.episode) fail('writing brief 消費 state 跨集')
+      if (state.source_sha256?.writing_brief) {
+        const current = fs.readFileSync(target, 'utf8')
+        if (current !== `${JSON.stringify(brief, null, 2)}\n`) fail(`已消費 writing brief 不得無聲刷新：${brief.episode}；須受控修訂與當版互審`)
+        return { target, changed: false }
+      }
+    }
+  }
   // Once an author has consumed an EP58+ research brief, its exact bytes are
   // part of the episode's source freeze. A later producer run may verify the
   // same payload, but must not silently rebind it to newer root methods.

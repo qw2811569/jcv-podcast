@@ -196,6 +196,8 @@ EP50 起，此時先不建 audience brief。研究室完成兩份獨立 memo、�
 
 ### 4.1 錄音前研究路徑（EP50 起）
 
+> EP≥62 的週三第一段市場回顧依 §7.2「R059 週三公開市場投影」覆蓋本節較早的「最新完整日即可／可停前日／full pack 只在 release」描述；圖卡仍屬錄後，Friday 原規則保留。
+
 錄音前與 final handoff 是兩個 seam。前者只求「資料誠實、觀點夠深、稿能錄」；圖卡、shorts、逐字稿、音檔綁定與 final audience receipt 留到錄音後。不得為了追求整集全綠，把 release 工作倒灌回錄音關鍵路徑。
 
 ```bash
@@ -272,6 +274,8 @@ node tools/check-recording-ready.mjs ep<N>
 ---
 
 #### W3 · `ep<N>/research.md`（研究底稿／唯一數字錨）
+
+> EP≥62 的週三第一段市場回顧依 §7.2「R059 週三公開市場投影」覆蓋本節較早的「最新完整日即可／可停前日／full pack 只在 release」描述；圖卡仍屬錄後，Friday 原規則保留。
 
 - **誰產**：Codex 與 Claude 各自產完整研究 memo、交鋒後選 thesis；本集主寫者整合已驗證證據與 as-of，另一模型核對差異與被否決結論。兩邊都不能被降成只管數據或只管文案；Qwen／GLM 可另做 hostile audit。
 - **讀哪節**：`ep-planning-checklist.md §2`、`§2.1`、`§2.2`、`§2.2.1`、`§2.2.2`、`§2.2.3`；`production-guideline.md §最低資料組合`、`§上市／上櫃雙市場 coverage LOCK`、`§數據日期防呆 gate`、`§Step 4 外部資料搜集`、`§自我評分規則`。
@@ -364,6 +368,8 @@ node tools/check-recording-ready.mjs ep<N>
 
 ### 5.2 週三支撐產物（不在 manifest，但沒有它 gate 會紅）
 
+> EP≥62 的週三第一段市場回顧依 §7.2「R059 週三公開市場投影」覆蓋本節較早的「最新完整日即可／可停前日／full pack 只在 release」描述；圖卡仍屬錄後，Friday 原規則保留。
+
 | 檔 | 誰產 | 讀哪節 | 抓什麼 | 過哪個 gate | 前置 |
 | --- | --- | --- | --- | --- | --- |
 | `deliverables.json` | 生產 owner | `§-1(e)` | 無（cp template） | 錄後 final：`check-ep-deliverables --slot wed` | 無 |
@@ -376,6 +382,8 @@ node tools/check-recording-ready.mjs ep<N>
 | `recording-binding.json` | 錄後生產者 | 無 | 音檔 | `node tools/bind-recording.mjs ep<N> --audio <mp3> --by <人>`，之後 `--verify` | 錄音完成 |
 
 ### 5.3 週三工序（相依鏈；同層可並行）
+
+> EP≥62 的週三第一段市場回顧依 §7.2「R059 週三公開市場投影」覆蓋本節較早的「最新完整日即可／可停前日／full pack 只在 release」描述；圖卡仍屬錄後，Friday 原規則保留。
 
 > **⚡ 週三錄音沒有盤後 producer，不需先跑 recording lane。** 背景廣搜與快速 pack 可在
 > 研究旁邊另跑，但成敗不進 recording Gate；完整 producer 統一在錄後 release：
@@ -644,6 +652,8 @@ Pilot 第 1 週尚無 history 時可省略 `--history`；第 2–4 週缺該參�
 
 ### 7.1 時間軸（【本檔新增】·錄音日 T 日）
 
+> EP≥62 的週三第一段市場回顧依 §7.2「R059 週三公開市場投影」覆蓋本節較早的「最新完整日即可／可停前日／full pack 只在 release」描述；圖卡仍屬錄後，Friday 原規則保留。
+
 以下是 EP50 起的錄音 SLA。目標不是把「當日盤後資料」做齊，而是在收盤前選完主張與不依賴當日盤後的稿。
 
 > `collect-market-pack.mjs` 若要產當日 canonical，仍受 15:00 以後的 code 限制；但這只是該資料產品的地板，不是錄音地板。節目默認使用最新已完整驗證交易日並明說 as-of。
@@ -684,13 +694,19 @@ aggregate／CI 自動 caller。
 已經發生的錄音：**它是 final-only control，不是錄音前 hard block**。完整 receipt、typed evidence
 anchor、anti-copy canary 與 reserved namespace 規則以 `audience-and-tone.md §11` 為準。
 
-### 7.2 「本週」窗（【本檔新增】·規範對週三集未定義）
+### 7.2 「本週」窗與 R059 週三公開市場投影
 
-同一集會同時存在三個窗，不是 bug，但必須各自標明：
+**R059（2026-10-07 本人裁示），EP≥62 起僅週三**：第一段大盤週報＋本週族群榜由 `tools/lib/wednesday-market-projection.mjs` 選定同集 air-date 市場 pack（full 或既有 recording profile）及正式榜，窗口覆蓋本週完整交易 sessions、baseline 為前週末完整交易日；一般交易日 `sector-board.window.as_of = air_date`。價格／廣度／榜同窗口，法人 fallback 保留真實較早日期，使用處明說法人截至哪天。第一段自然說「算到十月X日收盤」（月份依當日），日期只在 heading／comment 不算，指數與代表股數字核對同版原件。官方雙市場休市依既有 closure，明說錄音日休市與末個完整交易日，air-date session N/A，不造當日 row。
+
+當日來源未齊就未就緒，不能宣稱已含錄音日；當日來源已 ready 或已綁 brief 後消失、損壞或漂移 BLOCK，不轉昨日／breadth-only 放行。來源在寫稿後、錄音前才 ready，受控重綁投影，更新受影響研究／audience／rundown／第一段，重簽自審與當版互審；不無聲刷新已消費 brief。已錄／已發布只在錄後更新另標盤後資料，不倒改已錄事實，EP61 不追溯。
+
+late-start 的排除 session、frozen 原件、gap 與 lost_capability 只保留候選來源和事前性；不能倒填 preclose 或補假 delta，也不再限制第一段。正常 preclose＋postclose-delta 即使未改 thesis 或排序，同樣更新市場回顧。本條覆蓋 §7.1 對新週三的 frozen-only／breadth-only 例外；Friday 保留原 late-start、preclose、開獎及 breadth-only 規則。
+
+同一集會同時存在三個窗，必須各自標明：
 
 | 窗 | 用在哪 | 怎麼定 |
 | --- | --- | --- |
-| 市場觀察窗 | 族群榜、全市場漲幅、口播市場結構 | 使用最新完整且已驗證的起訖日；週三可停在前一交易日，卡面與口播寫完整日期，**不得冒稱完整週或等待尚未發生的收盤** |
+| 市場觀察窗 | 族群榜、全市場漲幅、口播市場結構 | EP≥62 週三第一段用本節 R059 投影；其餘 cohort 用原最新完整已驗起訖日，各寫完整日期，不冒稱完整週 |
 | 對帳單窗 | 每週對帳單 | 週二 → 週二，由 `collect-weekly-scorecard` 自動接前一份釘住的 `window.end`，**不手填** |
 | 開獎窗 | 週五開獎 | 上上集發卡日 → 本集，寫在 `definition-lock.json` 的 `evaluation_window` |
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 
+import { resolveWednesdayMarketProjection, usesWednesdayMarketProjection, wednesdayProjectionCommands, inspectWednesdayMarketSpeech } from './lib/wednesday-market-projection.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -433,6 +434,13 @@ function inspectAirDateBreadthScope(speech, airDate, frozenDate) {
 //    必須同日並另跑 full checker。這不會把 late-start 倒填成 preclose，也不會
 //    恢復已失去的候選事前性。
 function inspectLateStartVisibleAsOf(contract, episodeDir) {
+  if (usesWednesdayMarketProjection(contract)) {
+    // 新週三投影獨立於 intake kind／gap／廣度關鍵字；不把 frozen 候選底當公開截止。
+    const podcastDir = path.dirname(episodeDir)
+    const projection = resolveWednesdayMarketProjection({ contract, podcastDir })
+    const speech = firstSegmentVisibleText(contract, episodeDir)
+    return inspectWednesdayMarketSpeech({ speech: speech ?? '', projection, podcastDir })
+  }
   if (contract.episode < 50) return []
   const intakeFile = path.join(episodeDir, 'editorial-intake.late-start.json')
   if (!fs.existsSync(intakeFile)) return []
@@ -633,12 +641,15 @@ function commandsForAuthoring({ contract, episodeDir, podcastDir }) {
       : preclose
         ? [
             [tool('check-editorial-intake.mjs'), contract.episodeArg, '--phase', 'preclose'],
-            ...(contract.slotType === 'fri'
+            ...(contract.slotType === 'fri' || usesWednesdayMarketProjection(contract)
               ? [[tool('check-editorial-intake.mjs'), contract.episodeArg, '--phase', 'postclose']]
               : []),
           ]
         : []
-  const airDateMarketCommands = lateStart && firstSegmentUsesAirDateBreadth(contract, episodeDir)
+  const projection = resolveWednesdayMarketProjection({ contract, podcastDir })
+  const airDateMarketCommands = usesWednesdayMarketProjection(contract)
+    ? wednesdayProjectionCommands({ podcastDir, projection })
+    : lateStart && firstSegmentUsesAirDateBreadth(contract, episodeDir)
     ? [[
         tool('check-market-pack.mjs'),
         '--pack', path.join(episodeDir, 'recording-market-pack.json'),
@@ -749,6 +760,8 @@ export function checkRecordingReady({ episodeArg, podcastDir = DEFAULT_PODCAST_D
   const episodeDir = path.join(root, contract.episodeArg)
   const issues = []
   const reviewReasons = []
+  const marketProjection = resolveWednesdayMarketProjection({ contract, podcastDir: root })
+  if (!['READY', 'NOT_APPLICABLE'].includes(marketProjection.status)) issues.push(...marketProjection.issues)
   // Legacy manual authoring uses its original chronology checks. The EP55+
   // Code-first consumer has a different, explicit sequence: local Claude Code
   // research and writing, then Codex cross-model review. Adoption mtimes cannot prove it.
@@ -829,6 +842,10 @@ export function checkRecordingReady({ episodeArg, podcastDir = DEFAULT_PODCAST_D
     }
   }
 
+  if (marketProjection.status === 'READY') {
+    const finalProjection = resolveWednesdayMarketProjection({ contract, podcastDir: root, boundProjection: marketProjection })
+    if (finalProjection.status !== 'READY') issues.push(`R059 recording gate 前後來源漂移或無法驗證：${finalProjection.issues.join('；') || finalProjection.reason || finalProjection.status}`)
+  }
   const status = issues.length ? 'BLOCKED' : reviewReasons.length ? 'REVIEW_REQUIRED' : 'READY'
   return {
     status,
