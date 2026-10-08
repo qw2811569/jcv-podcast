@@ -35,9 +35,24 @@ test('註解或 script 字串裡的完整假根節點不算；屬性有空白的
     ['comment plus spaced data root', `<!-- ${fake}</div> -->${spaced}`, 'data'],
     ['script string only', `<script>const s = '${fake}</div>'</script>`, null],
     ['spaced real root', spaced, 'data'],
-    ['inside another attribute value', `<p title='${fake}</div>'>x</p>${spaced}`, 'data'],
+    ['inside another attribute value', `<span title='${fake}</div>'>x</span>${spaced}`, 'data'],
     ['inside template', `<template>${fake}</div></template>`, null],
     ['style text only', `<style>/* ${fake} */</style>`, null],
   ]) assert.equal(sectorCardMode(html, 'EP62').mode, mode, label)
   assert.equal(sectorCardMode(`<!-- data-verdict-mode="editorial" -->${root('data')}`, 'EP62').mode, 'data', '註解不改變真根節點的模式')
+})
+
+// Codex／Pi R061c review: false end tags, plaintext and nested templates still let a fake root through.
+// The renderer only emits html/head/meta/style/body/div/span/b/i, so anything else is not its output.
+test('只認 renderer 會產生的標籤；假結束標籤、結束標籤屬性、plaintext、巢狀 template 都不能藏假根', () => {
+  const fake = root('episode-verdict')
+  for (const [label, html, mode] of [
+    ['script with false end', `<script>x</scriptx>${fake}</div></script>`, null],
+    ['plaintext', `<plaintext>${fake}</div>`, null],
+    ['nested template', `<template><template></template>${fake}</div></template>`, null],
+    ['style with false end', `<style>x</stylex>${fake}</div></style>`, null],
+    ['end tag attributes', `<span></span title='>' ${fake}>`, null],
+    ['svg wrapper', `<svg>${fake}</div></svg>`, null],
+    ['renderer tags only', `<!DOCTYPE html><html><head><meta charset="utf-8"><style>.card{}</style></head><body>${fake}<span><b>x</b><i>y</i></span></div></body></html>`, 'episode-verdict'],
+  ]) assert.equal(sectorCardMode(html, 'EP62').mode, mode, label)
 })

@@ -10,6 +10,7 @@ import test, { after } from 'node:test'
 
 import { chromium } from 'playwright'
 import { podcastDir, playwrightLaunchOptions } from './lib/episode-artifacts.mjs'
+import { sectorCardMode } from './lib/sector-card-mode.mjs'
 
 const emptyHome = fs.mkdtempSync(path.join(os.tmpdir(), 'card-linux-home-'))
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'card-linux-out-'))
@@ -43,6 +44,9 @@ test('族群榜在沒有 macOS 字型資料夾的機器上照樣出圖', () => {
   const result = run('gen-sector-card.mjs', ['--episode', `ep${episode}`, '--out-dir', out])
   assert.equal(result.status, 0, result.output)
   assert.doesNotMatch(fs.readdirSync(out).map((name) => fs.readFileSync(path.join(out, name), 'latin1')).join(''), /Library\/Fonts/u)
+  // R061: the formal-card gate reads the mode this renderer actually wrote, from its own HTML.
+  const html = fs.readFileSync(path.join(out, fs.readdirSync(out).find((name) => name.endsWith('.html'))), 'utf8')
+  assert.equal(sectorCardMode(html, `EP${episode}`).mode, /"verdict_mode": "([a-z-]+)"/u.exec(result.output)?.[1])
 })
 
 test('族群榜驗證點很長時換行，不溢出卡面', () => {
