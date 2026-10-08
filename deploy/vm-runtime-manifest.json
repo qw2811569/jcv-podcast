@@ -759,7 +759,7 @@
     },
     {
       "path": "podcast/tools/lib/sector-card-mode.mjs",
-      "sha256": "45efda1b455c9d3ca46748f66906f70a5e63199810bfd1acbe3626d0736b4f65"
+      "sha256": "82470443a11cde40383a427e46c4913b45e9d5d82fa0cfbee15287292ceabd17"
     },
     {
       "path": "podcast/tools/lib/sector-card-window.mjs",
