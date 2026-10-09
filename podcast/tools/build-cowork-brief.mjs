@@ -943,7 +943,17 @@ function currentResearchReceipts(root, contract, receipts, makeReceipt) {
   return extra
 }
 
-function candidateFinancialReceipts(root, contract, receipts, makeReceipt, documents = false) {
+// EP62 2026-10-09：研究主線可能在研究 brief 之後才寫出候選池，週五候選集合因此改變。寫稿階段若研究
+// brief 已綁同一份 bytes 的財務表，候選集合就以研究時凍結的為準，不在中途換名單；研究階段照舊重算比對。
+export function researchBoundAtWriting(root, episodeArg, phase, relative, sha256) {
+  if (phase !== 'writing') return false
+  try {
+    const brief = JSON.parse(fs.readFileSync(path.join(root, episodeArg, 'cowork/brief.research.json'), 'utf8'))
+    return brief.required_inputs?.some((input) => input.path === relative && input.sha256 === sha256) === true
+  } catch { return false }
+}
+
+function candidateFinancialReceipts(root, contract, receipts, makeReceipt, documents = false, phase = 'research') {
   const marketHistory = documents === 'market'
   const role = marketHistory ? 'research_market_history' : documents ? 'research_documents' : 'candidate_financials'
   const relative = `${contract.episodeArg}/editorial-intake-sources/research/${marketHistory ? 'market-history' : documents ? 'research-documents' : 'candidate-financials'}.json`
@@ -958,7 +968,8 @@ function candidateFinancialReceipts(root, contract, receipts, makeReceipt, docum
   if (retrievedMs > Date.now()) fail(`${role}.retrieved_at 不得在未來`)
   const taipeiDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(retrievedMs))
   if (material.retro_collected !== (taipeiDay > material.as_of_date)) fail(`${role}.retro_collected 與實際取得日不符`)
-  if (!documents) {
+  const frozenAtResearch = researchBoundAtWriting(root, contract.episodeArg, phase, relative, makeReceipt(role, relative).sha256)
+  if (!documents && !frozenAtResearch) {
     const selection = resolveMaterialCandidates({ podcastRoot: root, episodeArg: contract.episodeArg })
     const ids = material.candidates.map((candidate) => candidate?.stock_id).sort()
     if (JSON.stringify(ids) !== JSON.stringify(selection.stockIds)) {
@@ -2046,7 +2057,7 @@ export function buildCoworkBrief({
     if (existing && existing.sha256 !== input.sha256) fail(`current research 去重時 SHA 漂移：${input.path}`)
     if (!existing) receipts.push(input)
   }
-  receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt))
+  receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, false, phase))
   receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, true))
   receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, 'market'))
   receipts.push(...researchNewsReceipts(root, contract, receipts, makeReceipt))
