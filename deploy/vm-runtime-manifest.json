@@ -427,7 +427,7 @@
     },
     {
       "path": "podcast/tools/freeze-published-calls.mjs",
-      "sha256": "ad2d2c3f678f43b71fec6f60ef071c7dd31dcbf8e369ec7628fba655703e8a4e"
+      "sha256": "d48c346fced0a93536a0e0c3b7013bbb027f37a7adf91db607d75b4dabf18d93"
     },
     {
       "path": "podcast/tools/gen-sector-card.mjs",
@@ -552,6 +552,10 @@
     {
       "path": "podcast/tools/lib/evaluation-plan.mjs",
       "sha256": "1e29da7411f3fd65f4ac6c09d87be2046effeed14c6fe84be4db42b2f6560727"
+    },
+    {
+      "path": "podcast/tools/lib/finalization-gap.mjs",
+      "sha256": "8f19962514daca60ff620cc8fa50db44970f69e595fa05c102378065e3a39ba7"
     },
     {
       "path": "podcast/tools/lib/forecast-role-rendered-text.mjs",

@@ -17,6 +17,7 @@ import { createRequire } from 'node:module'
 import { pathToFileURL } from 'node:url'
 import { validatePublicIssuance } from './lib/biaotai-public-issuance.mjs'
 import { validateHybridQuadrantSelection } from './lib/hybrid-quadrant-selection.mjs'
+import { finalizationGapIssue } from './lib/finalization-gap.mjs'
 import { extractForecastRoleStockCodes } from './lib/forecast-role-stock-codes.mjs'
 import {
   installCardFontResourceTracker,
@@ -217,23 +218,28 @@ try {
   }
 } catch { scanEvidence = null }
 
-// EP60（2026-10-09 本人授權）：卡已由本人發出，但 Q2–Q4 定案檔無法重建（10/02 公司基本資料已不可取）。
-// 只有本集留下明確的接受紀錄、card-data 自己標 finalization_ref=null 並寫明原因時，才以
-// card-data 名單代替定案檔驗證；HTML 四格仍要 exact 等於該名單，缺口寫進 published-calls。
+// 已發卡的定案缺口（lib/finalization-gap.mjs）：只收本人逐卡授權、bytes 寫死的那張卡，
+// 以 card-data 名單代替無法重建的 Q2–Q4 定案檔；HTML 四格仍要 exact 等於該名單，缺口寫進 published-calls。
 function recordedFinalizationGap() {
   const file = path.join(epDir, 'finalization-gap-acceptance.json')
   if (!fs.existsSync(file)) return null
   const bytes = fs.readFileSync(file)
   const acceptance = JSON.parse(bytes)
-  const authority = publicCardData.hybrid_selection_authority
-  const cardDataSha = crypto.createHash('sha256').update(fs.readFileSync(publicCardDataPath)).digest('hex')
-  if (acceptance.schema_version !== 'finalization-gap-acceptance/v1' || acceptance.episode !== publicCardData.episode
-    || acceptance.card_data_sha256 !== cardDataSha || authority?.q2_q4?.finalization_ref !== null
-    || typeof authority?.q2_q4?.finalization_note !== 'string' || !authority.q2_q4.finalization_note.trim()
-    || typeof acceptance.owner_words !== 'string' || !acceptance.owner_words.trim()) {
-    console.error('BLOCK: finalization-gap-acceptance.json 與本卡 card-data 不符，或卡面沒有自己標明定案缺口')
+  const hashOf = (target) => crypto.createHash('sha256').update(fs.readFileSync(target)).digest('hex')
+  const issue = finalizationGapIssue({
+    epArg: path.basename(epDir),
+    cardData: publicCardData,
+    cardDataSha256: hashOf(publicCardDataPath),
+    cardHtmlSha256: hashOf(path.join(cardDir, htmlFile)),
+    cardSource: path.relative(podcastDir, path.join(cardDir, htmlFile)).split(path.sep).join('/'),
+    pngSha256: Object.fromEntries(fs.readdirSync(cardDir).filter((name) => name.endsWith('.png')).map((name) => [name, hashOf(path.join(cardDir, name))])),
+    acceptance,
+  })
+  if (issue) {
+    console.error(`BLOCK: 定案缺口不在本人授權範圍：${issue}`)
     process.exit(1)
   }
+  const authority = publicCardData.hybrid_selection_authority
   const byQuadrant = authority.q2_q4.stock_ids_by_quadrant ?? {}
   return {
     acceptance_path: path.relative(podcastDir, file),

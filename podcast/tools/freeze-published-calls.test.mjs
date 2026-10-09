@@ -66,6 +66,7 @@ function fixture() {
     path.join(toolsDir, 'lib/forecast-role-stock-codes.mjs'),
     path.join(root, 'tools/lib/forecast-role-stock-codes.mjs'),
   )
+  fs.copyFileSync(path.join(toolsDir, 'lib/finalization-gap.mjs'), path.join(root, 'tools/lib/finalization-gap.mjs'))
   fs.copyFileSync(
     path.join(toolsDir, 'lib/forecast-role-rendered-text.mjs'),
     path.join(root, 'tools/lib/forecast-role-rendered-text.mjs'),
@@ -118,6 +119,8 @@ function publicFixture(t, { zeroCall = false } = {}) {
   fs.mkdirSync(path.join(tools, 'lib'), { recursive: true })
   fs.mkdirSync(cardDir, { recursive: true })
   fs.copyFileSync(path.join(toolsDir, 'freeze-published-calls.mjs'), path.join(tools, 'freeze-published-calls.mjs'))
+  fs.mkdirSync(path.join(tools, 'lib'), { recursive: true })
+  fs.copyFileSync(path.join(toolsDir, 'lib/finalization-gap.mjs'), path.join(tools, 'lib/finalization-gap.mjs'))
   fs.copyFileSync(
     path.join(toolsDir, 'lib/biaotai-public-issuance.mjs'),
     path.join(tools, 'lib/biaotai-public-issuance.mjs'),
