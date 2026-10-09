@@ -2,7 +2,7 @@
 Description=End the temporary Podcast schedule at midnight Taipei
 
 [Timer]
-OnCalendar=2026-10-08 00:00:00 Asia/Taipei
+OnCalendar=2026-10-10 00:00:00 Asia/Taipei
 AccuracySec=1s
 Persistent=false
 

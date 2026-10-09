@@ -15,11 +15,11 @@
     },
     {
       "path": "deploy/systemd-user/jcv-podcast-today-expire.service",
-      "sha256": "df7be3ea7cc2febadd299264485c7c77fc881ddd3ef83775be56bf7323482be0"
+      "sha256": "9ac1a399b368882588dac60960e0299382ee3e03b49486830c2d1ba6a7196230"
     },
     {
       "path": "deploy/systemd-user/jcv-podcast-today-expire.timer",
-      "sha256": "5bd07d3f98b7a206d716071ede737ad202b4a2b548c0007490ee48152a48060a"
+      "sha256": "451d20c4a3ee489c3109e96fbaeabb9bd861910685f80d2914f0cac92309123d"
     },
     {
       "path": "deploy/systemd-user/jcv-podcast-today-mainline-deadline.timer",
@@ -1262,5 +1262,5 @@
       "sha256": "b1b2e83ebb5ff90fb48201922b8587a9a68560671cf30d5efa94bf448d4244c8"
     }
   ],
-  "configuration_sha256": "99280b402f54b945d9d2210d7fcdf53b3fe76b17b6699838fbb789b79dde4730"
+  "configuration_sha256": "5c744540685e2411c5e514123be51dcfef9ae645dccdee44b780815c53b4497f"
 }
