@@ -198,3 +198,20 @@ test('R13 H2：寫入程序還在的舊 generation 不回收；它之後發布�
   assert.equal(publishPreviewGeneration(root, 'ep62', path.basename(paused)), true)
   assert.deepEqual(readPair(root, 'ep62'), ['聯發科', '| 聯發科 |\n'])
 })
+
+// EP62 2026-10-09（國慶補假週五）：照 run-slot 的作法傳已驗休市的最後交易日；本週時段日期仍是週五。
+test('播出日休市：傳 --verified-closure-last-session，週末時段日期維持週五', (t) => {
+  const root = tempRoot(t)
+  const calls = []
+  const spawn = (_cmd, args) => {
+    const i = args.indexOf('--verified-closure-last-session')
+    calls.push([args[args.indexOf('--week-end') + 1], i >= 0 ? args[i + 1] : null])
+    writeOutputs(args)
+    return { status: 0, stdout: '', stderr: '' }
+  }
+  assert.equal(runBiaotaiPreview(root, { episodeArg: 'ep62', slotType: 'fri', airDate: '2026-10-09' }, { spawn }).status, 'PREVIEW_WRITTEN')
+  assert.deepEqual(calls, [['2026-10-09', '2026-10-08']])
+  const normal = []
+  runBiaotaiPreview(tempRoot(t), { episodeArg: 'ep60', slotType: 'fri', airDate: '2026-10-02' }, { spawn: (_c, args) => { normal.push(args.includes('--verified-closure-last-session')); writeOutputs(args); return { status: 0 } } })
+  assert.deepEqual(normal, [false])
+})

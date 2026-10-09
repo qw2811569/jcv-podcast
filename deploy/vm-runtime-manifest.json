@@ -903,7 +903,7 @@
     },
     {
       "path": "podcast/tools/podcast-biaotai-preview.mjs",
-      "sha256": "b0760d9d65c427b152350f7eb55dbbd40b68378522cfa42235b504d12d8c47df"
+      "sha256": "580595965a7437ea5726c5e0b79b17ca953612d8d5cc36bb9fb1d342f0988e8a"
     },
     {
       "path": "podcast/tools/podcast-card-trigger.sh",

@@ -9,6 +9,7 @@
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
+import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
 import { fileURLToPath } from 'node:url'
 
 import {
@@ -39,6 +40,7 @@ export function fridayTarget(podcastDir, now) {
 export function runBiaotaiPreview(podcastDir, target, { spawn = spawnSync } = {}) {
   if (target.slotType !== 'fri') return { status: 'NOT_FRIDAY' }
   let last = null
+  const closure = confirmedDualMarketClosure(target.airDate)
   for (const back of [7, 8, 9]) {
     const generation = newPreviewGeneration(podcastDir, target.episodeArg)
     let published = false
@@ -47,7 +49,9 @@ export function runBiaotaiPreview(podcastDir, target, { spawn = spawnSync } = {}
         '--episode', target.episodeArg, '--week-start', shift(target.airDate, -4), '--week-end', target.airDate,
         '--price-start', shift(target.airDate, -back),
         '--selection-policy', path.join(podcastDir, SELECTION_POLICY),
-        '--output-dir', generation.dir, '--no-history-write', '--no-policy-ledger-write'],
+        '--output-dir', generation.dir, '--no-history-write', '--no-policy-ledger-write',
+        // 播出日本身休市（例 2026-10-09 國慶補假）：照 run-slot 傳已驗的最後交易日，時段日期仍是週五。
+        ...(closure ? ['--verified-closure-last-session', closure.last_complete_session] : [])],
       { cwd: podcastDir, encoding: 'utf8', timeout: 15 * 60_000 })
       last = run
       if (run.status === 0) {
