@@ -104,7 +104,7 @@
         "start": "2026-10-05",
         "end": "2026-10-08"
       },
-      "contract_profile": null,
+      "contract_profile": "quadrants-v2.q1-latent@1",
       "source_status": "新訊號",
       "source_array": "main_ranking"
     },
@@ -122,7 +122,7 @@
         "start": "2026-10-05",
         "end": "2026-10-08"
       },
-      "contract_profile": null,
+      "contract_profile": "quadrants-v2.q1-latent@1",
       "source_status": "新訊號",
       "source_array": "main_ranking"
     },
