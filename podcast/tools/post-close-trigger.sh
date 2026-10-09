@@ -702,7 +702,8 @@ if [ "$RAW_FIRST_MODE" != "first-delivery" ]; then
   # 已驗 late-start 候選底，重試卻仍硬驗 preclose，17:00／17:30／18:00 三格都 ENOENT 停在這裡；
   # 上游 W04 解除後沒有任何排程接手建 brief，只能人工。late-start 集只驗 late-start，兩種底並存就停。
   LATE_START_PATH="$PODCAST_DIR/$ACTIVE_EPISODE/editorial-intake.late-start.json"
-  if [ "$DOW" -ne 5 ] && [ -f "$LATE_START_PATH" ]; then
+  # EP62 2026-10-09：週五同樣只驗 late-start（首次交付與重試走同一個 provenance 分支）。
+  if [ -f "$LATE_START_PATH" ]; then
     for provenance in editorial-intake.preclose.json editorial-intake.postclose-delta.json; do
       if [ -e "$PODCAST_DIR/$ACTIVE_EPISODE/$provenance" ] || [ -L "$PODCAST_DIR/$ACTIVE_EPISODE/$provenance" ]; then
         block_retry "editorial-intake-provenance-conflict" 2 \

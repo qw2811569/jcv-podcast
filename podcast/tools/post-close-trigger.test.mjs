@@ -1852,3 +1852,20 @@ test('EP62 週五 late-start negative：與 preclose 並存時停止，不混用
   assert.equal(f.child.status, 2, `${f.child.stdout}${f.child.stderr}`)
   assert.equal(f.witness.phase, 'editorial-intake-provenance-conflict')
 })
+
+test('EP62 週五重試：late-start 集補跑交接只驗 late-start，不因 preclose ENOENT 空轉', t => {
+  const f = makeFixture(t, RETRY_FAKE_NODE('if [[ "$*" == *"--phase preclose"* ]]; then echo "preclose ENOENT" >&2; exit 1; fi'), {
+    today: '2026-10-09', dow: '5', now: '2026-10-09T17:10:00+08:00', preclose: false,
+    registryEntry: { episode: 62, air_date: '2026-10-09', weekday: 'fri', slot_type: 'fri', previous_published_episode: 'ep61' },
+    existingWitness: CURRENT_WITNESS,
+    existingFiles: {
+      '.tmp/post-close/cowork-handoff-latest.json': BLOCKED_RECEIPT('ep62'),
+      'ep62/editorial-intake.late-start.json': '{"phase":"late-start"}\n',
+    },
+  })
+  const calls = f.lines('invocations')
+  assert.ok(calls.includes('tools/check-editorial-intake.mjs auto --phase late-start'), calls.join('\n'))
+  assert.doesNotMatch(calls.join('\n'), /--phase (?:preclose|postclose)/u)
+  assert.ok(calls.includes('tools/run-cowork-handoff.mjs --episode ep62 --phase research --mode prepare'), calls.join('\n'))
+  assert.doesNotMatch(f.logText(), /RETRY_BLOCKED/u)
+})
