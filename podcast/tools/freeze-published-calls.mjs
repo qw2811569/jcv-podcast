@@ -217,8 +217,35 @@ try {
   }
 } catch { scanEvidence = null }
 
+// EP60（2026-10-09 本人授權）：卡已由本人發出，但 Q2–Q4 定案檔無法重建（10/02 公司基本資料已不可取）。
+// 只有本集留下明確的接受紀錄、card-data 自己標 finalization_ref=null 並寫明原因時，才以
+// card-data 名單代替定案檔驗證；HTML 四格仍要 exact 等於該名單，缺口寫進 published-calls。
+function recordedFinalizationGap() {
+  const file = path.join(epDir, 'finalization-gap-acceptance.json')
+  if (!fs.existsSync(file)) return null
+  const bytes = fs.readFileSync(file)
+  const acceptance = JSON.parse(bytes)
+  const authority = publicCardData.hybrid_selection_authority
+  const cardDataSha = crypto.createHash('sha256').update(fs.readFileSync(publicCardDataPath)).digest('hex')
+  if (acceptance.schema_version !== 'finalization-gap-acceptance/v1' || acceptance.episode !== publicCardData.episode
+    || acceptance.card_data_sha256 !== cardDataSha || authority?.q2_q4?.finalization_ref !== null
+    || typeof authority?.q2_q4?.finalization_note !== 'string' || !authority.q2_q4.finalization_note.trim()
+    || typeof acceptance.owner_words !== 'string' || !acceptance.owner_words.trim()) {
+    console.error('BLOCK: finalization-gap-acceptance.json 與本卡 card-data 不符，或卡面沒有自己標明定案缺口')
+    process.exit(1)
+  }
+  const byQuadrant = authority.q2_q4.stock_ids_by_quadrant ?? {}
+  return {
+    acceptance_path: path.relative(podcastDir, file),
+    acceptance_sha256: crypto.createHash('sha256').update(bytes).digest('hex'),
+    note: authority.q2_q4.finalization_note,
+    roster: { q1: authority.q1?.stock_ids ?? [], q2: byQuadrant.q2 ?? [], q3: byQuadrant.q3 ?? [], q4: byQuadrant.q4 ?? [] },
+  }
+}
+
 let hybridSelectionContext = null
-if (publicCardData?.hybrid_selection_authority) {
+const finalizationGap = publicCardData?.hybrid_selection_authority ? recordedFinalizationGap() : null
+if (publicCardData?.hybrid_selection_authority && !finalizationGap) {
   try {
     const finalization = JSON.parse(fs.readFileSync(path.join(epDir, 'selection-finalization.json'), 'utf8'))
     hybridSelectionContext = validateHybridQuadrantSelection({
@@ -522,6 +549,16 @@ for (const role of SCORED_ROLES) {
   }
 }
 
+if (finalizationGap) {
+  const actualByQuadrant = Object.fromEntries([1, 2, 3, 4].map((quadrant) => [
+    `q${quadrant}`,
+    calls.filter((call) => call.quadrant === quadrant).map((call) => String(call.code)),
+  ]))
+  if (JSON.stringify(actualByQuadrant) !== JSON.stringify(finalizationGap.roster)) {
+    console.error(`BLOCK: HTML 四格不是 card-data 標明的名單（html=${JSON.stringify(actualByQuadrant)}；card-data=${JSON.stringify(finalizationGap.roster)}）`)
+    process.exit(1)
+  }
+}
 if (hybridSelectionContext) {
   const actualByQuadrant = Object.fromEntries([1, 2, 3, 4].map((quadrant) => [
     `q${quadrant}`,
@@ -711,9 +748,14 @@ const htmlIssuedAt = (html.match(/data-issued-at="(\d{4}-\d{2}-\d{2})"/) ?? [])[
 const quadSec = section('quadrants') || section('ranking')
 const windowDates = [...quadSec.matchAll(/觀察週[^<]*<span data-date="(\d{4}-\d{2}-\d{2})"><\/span>[^<]*<span data-date="(\d{4}-\d{2}-\d{2})"><\/span>/g)][0]
 let issuedAt = htmlIssuedAt
+// EP60+ 的 friday carousel renderer 把日期直接寫成「觀察週 YYYY-MM-DD(Ddd)–YYYY-MM-DD(Ddd)」文字。
+const textWindowDates = windowDates ? null
+  : stripTags(quadSec).match(/觀察週\s*(\d{4}-\d{2}-\d{2})\([A-Z][a-z]{2}\)\s*[–-]\s*(\d{4}-\d{2}-\d{2})\([A-Z][a-z]{2}\)/u)
 let evalWindow = windowDates
   ? { start: windowDates[1], end: windowDates[2], source: '卡④觀察週' }
-  : { start: null, end: null, source: 'PARSE_FAILED' }
+  : textWindowDates
+    ? { start: textWindowDates[1], end: textWindowDates[2], source: '卡④觀察週（文字日期）' }
+    : { start: null, end: null, source: 'PARSE_FAILED' }
 if (publicIssuanceContext) {
   const expectedIssuedAt = publicIssuanceContext.issuance.issued_at
   const expectedWindow = {
@@ -778,6 +820,8 @@ const snapshot = {
   assets,
   calls,
   disclosure,
+  ...(finalizationGap ? { finalization_gap: { acceptance_path: finalizationGap.acceptance_path,
+    acceptance_sha256: finalizationGap.acceptance_sha256, note: finalizationGap.note } } : {}),
   ...(publicIssuanceContext ? {
     public_issuance: {
       issuance_sha256: publicIssuanceContext.issuance_sha256,
