@@ -9,7 +9,6 @@
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
 import { fileURLToPath } from 'node:url'
 
 import {
@@ -40,14 +39,12 @@ export function fridayTarget(podcastDir, now) {
 export function runBiaotaiPreview(podcastDir, target, { spawn = spawnSync } = {}) {
   if (target.slotType !== 'fri') return { status: 'NOT_FRIDAY' }
   let last = null
-  // 播出日本身休市（例 2026-10-09 國慶補假）時，本週掃描只到雙市場最後完整交易日。
-  const weekEnd = confirmedDualMarketClosure(target.airDate)?.last_complete_session ?? target.airDate
   for (const back of [7, 8, 9]) {
     const generation = newPreviewGeneration(podcastDir, target.episodeArg)
     let published = false
     try {
       const run = spawn('python3', [path.join(podcastDir, 'tools/scan_biaotai.py'),
-        '--episode', target.episodeArg, '--week-start', shift(target.airDate, -4), '--week-end', weekEnd,
+        '--episode', target.episodeArg, '--week-start', shift(target.airDate, -4), '--week-end', target.airDate,
         '--price-start', shift(target.airDate, -back),
         '--selection-policy', path.join(podcastDir, SELECTION_POLICY),
         '--output-dir', generation.dir, '--no-history-write', '--no-policy-ledger-write'],

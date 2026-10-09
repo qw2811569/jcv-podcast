@@ -198,17 +198,3 @@ test('R13 H2：寫入程序還在的舊 generation 不回收；它之後發布�
   assert.equal(publishPreviewGeneration(root, 'ep62', path.basename(paused)), true)
   assert.deepEqual(readPair(root, 'ep62'), ['聯發科', '| 聯發科 |\n'])
 })
-
-// EP62 2026-10-09（國慶補假週五）：本週最後一天要用雙市場休市表的最後完整交易日，不抓休市當天行情。
-test('播出日休市：掃描的本週結束日改用最後完整交易日', (t) => {
-  const root = tempRoot(t)
-  const calls = []
-  const spawn = (_cmd, args) => {
-    calls.push([args[args.indexOf('--week-start') + 1], args[args.indexOf('--week-end') + 1], args[args.indexOf('--price-start') + 1]])
-    writeOutputs(args)
-    return { status: 0, stdout: '', stderr: '' }
-  }
-  const result = runBiaotaiPreview(root, { episodeArg: 'ep62', slotType: 'fri', airDate: '2026-10-09' }, { spawn })
-  assert.equal(result.status, 'PREVIEW_WRITTEN')
-  assert.deepEqual(calls, [['2026-10-05', '2026-10-08', '2026-10-02']])
-})
