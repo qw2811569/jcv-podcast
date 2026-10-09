@@ -28,6 +28,7 @@ const dayTaipei = now => new Intl.DateTimeFormat('en-CA', {
 // production-vm（正式機，2026-10-09 交接）：不限日期，但只准設定的 writer 主機製作；
 // 正式機的 .podcast-local.json 與開發機不同，所以設定 SHA 由該主機自己的 pin 釘住，manifest pin 也必填。
 const PRODUCTION_MODE = 'production-vm'
+const TEMPORARY_MODE = 'temporary-development-vm'
 export function verifyRuntime(repoRoot, { env = process.env } = {}) {
   const bytes = fs.readFileSync(path.join(repoRoot, 'deploy/vm-runtime-manifest.json'))
   const configBytes = fs.readFileSync(path.join(repoRoot, '.podcast-local.json'))
@@ -52,22 +53,38 @@ export function verifyRuntime(repoRoot, { env = process.env } = {}) {
   return hash(bytes)
 }
 
-export async function runTemporaryLane({ lane, podcastDir = path.resolve(import.meta.dirname, '..'), now = new Date(),
-  hostname = os.hostname(), env = process.env } = {}) {
+// The gate a launch runs, also usable read-only for acceptance (never spawns, never writes a receipt).
+// The unit states the mode it expects; in production the host is checked before any pin, so a
+// non-writer host refuses on its own config alone.
+export function verifyLaneGate({ lane, podcastDir = path.resolve(import.meta.dirname, '..'), expectedMode = TEMPORARY_MODE,
+  hostname = os.hostname(), env = process.env, now = new Date() } = {}) {
   if (!Object.hasOwn(lanes, lane)) throw Error('VM_RUNTIME_UNKNOWN_LANE')
   const repoRoot = path.resolve(podcastDir, '..')
-  const manifestSha = verifyRuntime(repoRoot, { env })
   const config = readLocalConfiguration(podcastDir)
+  if (config.mode !== expectedMode || ![TEMPORARY_MODE, PRODUCTION_MODE].includes(expectedMode)) throw Error('VM_RUNTIME_MODE_MISMATCH')
   if (config.mode === PRODUCTION_MODE) {
     // Single writer: GCP reports the FQDN, the config names the short host.
     if (typeof config.writerHost !== 'string' || !config.writerHost.trim()) throw Error('VM_RUNTIME_WRITER_HOST_REQUIRED')
     if (String(hostname).split('.')[0] !== config.writerHost) throw Error('VM_RUNTIME_WRITER_HOST_MISMATCH')
-  } else {
+  }
+  const manifestSha = verifyRuntime(repoRoot, { env })
+  if (config.mode === TEMPORARY_MODE) {
     const today = dayTaipei(now)
-    if (config.mode !== 'temporary-development-vm' || !/^\d{4}-\d{2}-\d{2}$/u.test(config.temporaryRuntimeDate ?? '')) throw Error('VM_RUNTIME_TEMPORARY_DATE_REQUIRED')
-    if (today !== config.temporaryRuntimeDate) return { status: 'TEMPORARY_RUNTIME_EXPIRED', lane, today, runtime_date: config.temporaryRuntimeDate }
+    if (!/^\d{4}-\d{2}-\d{2}$/u.test(config.temporaryRuntimeDate ?? '')) throw Error('VM_RUNTIME_TEMPORARY_DATE_REQUIRED')
+    if (today !== config.temporaryRuntimeDate) return { ok: false, status: 'TEMPORARY_RUNTIME_EXPIRED', lane, today, runtime_date: config.temporaryRuntimeDate }
   }
   if (!Array.isArray(config.enabledLanes) || !config.enabledLanes.includes(lane)) throw Error('VM_RUNTIME_LANE_DISABLED')
+  return { ok: true, lane, mode: config.mode, writer_host: config.writerHost ?? null, manifest_sha256: manifestSha }
+}
+
+// A host or unit that is simply not the writer exits quietly: no alert, no receipt over its own state.
+export const startupFailureAction = error => /^VM_RUNTIME_(WRITER_HOST_MISMATCH|MODE_MISMATCH)$/u.test(error?.message ?? '') ? 'silent' : 'report'
+
+export async function runTemporaryLane({ lane, podcastDir = path.resolve(import.meta.dirname, '..'), now = new Date(),
+  hostname = os.hostname(), env = process.env, expectedMode = TEMPORARY_MODE } = {}) {
+  const gate = verifyLaneGate({ lane, podcastDir, expectedMode, hostname, env, now })
+  if (!gate.ok) { const { ok, ...expired } = gate; return expired }
+  const manifestSha = gate.manifest_sha256
   const [script, ...args] = lanes[lane]
   const shell = script.endsWith('.sh')
   const command = shell ? '/bin/bash' : process.execPath
@@ -132,14 +149,27 @@ export async function reportStartupFailure({ lane, podcastDir, phase = 'startup'
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  let lane = process.argv.at(-1)
   try {
-    if (process.argv.length !== 3) throw Error('VM_RUNTIME_EXPECT_ONE_LANE')
-    const result = await runTemporaryLane({ lane: process.argv[2] })
-    console.log(JSON.stringify(result))
-    process.exitCode = result.exit_code ?? 0
+    // [--mode production-vm] [--verify-only] <lane>; formal units pass --mode, temporary units do not.
+    const args = process.argv.slice(2)
+    const take = flag => { const i = args.indexOf(flag); if (i < 0) return null; const [, value] = args.splice(i, flag === '--mode' ? 2 : 1); return value ?? true }
+    const expectedMode = take('--mode') ?? TEMPORARY_MODE
+    const verifyOnly = take('--verify-only') === true
+    if (args.length !== 1) throw Error('VM_RUNTIME_EXPECT_ONE_LANE')
+    lane = args[0]
+    if (verifyOnly) {
+      console.log(JSON.stringify(verifyLaneGate({ lane, expectedMode })))
+    } else {
+      const result = await runTemporaryLane({ lane, expectedMode })
+      console.log(JSON.stringify(result))
+      process.exitCode = result.exit_code ?? 0
+    }
   } catch (error) {
     console.error(/^VM_RUNTIME_[A-Z_]+(?: [a-zA-Z0-9_./-]+)?$/u.test(error.message) ? error.message : 'VM_RUNTIME_START_FAILED')
-    console.log(JSON.stringify(await reportStartupFailure({ lane: process.argv[2], podcastDir: path.resolve(import.meta.dirname, '..'), phase: error.vmPhase })))
+    if (startupFailureAction(error) === 'report' && !process.argv.includes('--verify-only')) {
+      console.log(JSON.stringify(await reportStartupFailure({ lane, podcastDir: path.resolve(import.meta.dirname, '..'), phase: error.vmPhase })))
+    }
     process.exitCode = 2
   }
 }

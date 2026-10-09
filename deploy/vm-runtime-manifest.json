@@ -43,7 +43,7 @@
     },
     {
       "path": "deploy/systemd-user-formal/jcv-podcast@.service",
-      "sha256": "3868f4ac22d67525113c0bfc0455be6d3196319fe8c53e7c617c690c84ba727a"
+      "sha256": "71556e78aef8ec85feb2d29dc4860ffcde01b976d5e49747c719800541a637d6"
     },
     {
       "path": "deploy/systemd-user/jcv-podcast-today-author.timer",
@@ -1135,7 +1135,7 @@
     },
     {
       "path": "podcast/tools/run-temporary-vm-lane.mjs",
-      "sha256": "95daf28923b40ac6200b72fe716cd63ece6bd7cc73a03a649d1e3d870bb96144"
+      "sha256": "c59f14643afa4061b5b73518e42ad635867bc513bf6f27038d02349410344abf"
     },
     {
       "path": "podcast/tools/run-weekly-scorecard.mjs",

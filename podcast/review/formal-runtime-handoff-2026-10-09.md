@@ -41,12 +41,27 @@
 ## 要搬的狀態（gitignore，不在 GitHub）
 
 - `podcast/data/` 約 1.2G。含 `data/raw`（2,233 份 content-addressed 原件，檔名＝內容 SHA，可逐檔驗）、`data/*-jobs`、`data/production-notify`、`data/vm-runtime`。
+- `podcast/.tmp/`：收料與交接回執（如 `.tmp/post-close/`），`check-post-close-witness.mjs`、`lib/cowork-handoff-receipt.mjs` 等下游會讀；與 `data/` 同批搬、同樣逐檔比對。
+- 未提交的單集成品（`git status` 裡的 `ep<N>/` 未追蹤檔）也要一起搬。
 - `.podcast-local.json`：正式機要用自己的版本（`mode`、`envFile`、`workspaceRoot` 依正式機改）。
 - 要在開發 VM 停用之後才搬，搬完逐檔比對 SHA。
 
-## P3 程式端（由 Claude 在 P3 repo 交付，與你並行）
+## P3 程式端（分支 `formal-vm-runtime`，2026-10-10 00:00 後合回主線並重 pin）
 
-正式 runtime 需要不受日期限制、而且綁定主機的 lane 入口：`.podcast-local.json` 指定唯一 writer 主機，hostname 不符就拒絕製作。預計週一前交付並重 pin manifest。你這邊先準備主機，不必等這項。
+- 入口：`podcast/tools/run-temporary-vm-lane.mjs --mode production-vm <lane>`。正式設定 `mode: "production-vm"`、`writerHost`（短主機名）、`enabledLanes`；範本 `deploy/podcast-local.production.example.json`。
+- 順序：先比 unit 宣告的模式與設定（不符就安靜退出），再比 writer 主機（不符就安靜退出，不發通知、不寫回執），最後驗 manifest pin 與本機設定 pin，再看 lane 是否啟用。
+- 唯讀驗收：`node podcast/tools/run-temporary-vm-lane.mjs --mode production-vm --verify-only <lane>`，跑完整 gate 但不啟動製作、不寫回執。
+- Unit：`deploy/systemd-user-formal/`（`jcv-podcast@.service` 與十條 lane 的 timer，含週六 mainline-deadline，無自動關閉）。以 `chenkuichen` 裝到 `~/.config/systemd/user/`（user unit，不改 system unit）。
+
+## 安裝契約
+
+1. 先建 `podcast/data/vm-runtime/logs`（chenkuichen 擁有、0700）；service 的 append log 在啟動前就要存在。
+2. `~/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf` 同時設：
+   - `PODCAST_VM_MANIFEST_SHA256`：最終 `deploy/vm-runtime-manifest.json` 原始 bytes 的 SHA-256。
+   - `PODCAST_VM_CONFIG_SHA256`：正式機實際 `.podcast-local.json` 原始 bytes 的 SHA-256（repo manifest 裡的 config SHA 屬開發機，正式模式不採用）。
+3. timer 保持停用；`enable --now` 會讓週期 timer（author、cards、mainline-preflight、release）很快起跑，不能拿來當安裝檢查。驗收用上面的 `--verify-only`。
+4. 單一 writer 的保證範圍：同一份 production 設定固定 `writerHost=jcv-dev` 時，其他主機裝了正式 unit 也不會製作。各機各寫自己的 writerHost 並各自重 pin，或直接執行下游製作程式，不在此入口保證內；切換時仍要停用開發 VM 全部 timer／service 與人工入口，確認沒有殘留子程序與鎖，再搬狀態。
+5. 建議（非必須）：以 P3 slice 設總 CPU／記憶體預算與 `MemoryMax`，log 加輪替；`TimeoutStartSec=infinity` 依賴各 lane 自己的逾時與卡住回報。
 
 ## 驗收（正式機上只跑唯讀檢查）
 
