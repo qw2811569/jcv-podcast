@@ -1826,3 +1826,29 @@ test('REVEAL_INPUTS EP54：既有definition-lock只check、既有裁定不init�
   assert.equal(f.witness.status, 'RECORDING_DATA_READY_RELEASE_BLOCKED')
   assert.equal(f.read('witness-at-resume-handoff.json'), f.witnessBytesAfter)
 })
+
+// EP62 2026-10-09（國慶補假週五）：T−1 週四沒建 preclose，週五也走已驗 late-start，不硬驗 preclose。
+test('EP62 週五 late-start：已驗 late-start 取代 preclose/postclose 後照常交接', t => {
+  const lateStartBytes = '{"schema_version":"editorial-intake/late-start-v1","episode":"EP62","phase":"late-start"}\n'
+  const f = makeFixture(t, RAW_FIRST_FAKE_NODE(0, 0), {
+    today: '2026-10-09', dow: '5', now: '2026-10-09T17:00:00+08:00', preclose: false,
+    registryEntry: { episode: 62, air_date: '2026-10-09', weekday: 'fri', slot_type: 'fri', previous_published_episode: 'ep61' },
+    existingFiles: { 'ep62/editorial-intake.late-start.json': lateStartBytes },
+  })
+  const calls = f.lines('invocations')
+  assert.ok(calls.includes('tools/check-editorial-intake.mjs auto --phase late-start'), calls.join('\n'))
+  assert.doesNotMatch(calls.join('\n'), /--phase (?:preclose|postclose)/u)
+  assert.equal(f.read('ep62/editorial-intake.late-start.json'), lateStartBytes)
+  assert.equal(f.read('ep62/editorial-intake.postclose-delta.json'), null)
+  assert.doesNotMatch(f.logText(), /preclose editorial intake checker 未通過/u)
+})
+
+test('EP62 週五 late-start negative：與 preclose 並存時停止，不混用候選底', t => {
+  const f = makeFixture(t, RAW_FIRST_FAKE_NODE(0, 0), {
+    today: '2026-10-09', dow: '5', now: '2026-10-09T17:00:00+08:00', preclose: true,
+    registryEntry: { episode: 62, air_date: '2026-10-09', weekday: 'fri', slot_type: 'fri', previous_published_episode: 'ep61' },
+    existingFiles: { 'ep62/editorial-intake.late-start.json': '{"phase":"late-start"}\n' },
+  })
+  assert.equal(f.child.status, 2, `${f.child.stdout}${f.child.stderr}`)
+  assert.equal(f.witness.phase, 'editorial-intake-provenance-conflict')
+})

@@ -746,7 +746,21 @@ fi
 # snapshot as-of 後的 IR 不在 canonical 內；episode research 必須依 delta 的
 # pending_after_snapshot／required_rechecks 人工重驗。17:30 只重試 15:30 建立失敗，
 # 不補寫已成功凍結的 canonical，也不在腳本內 sleep。
-if [ "$DOW" -eq 5 ]; then
+# EP62 2026-10-09（國慶補假週五）：T−1 沒建 preclose 時，週五同樣只認已驗 late-start 候選底，
+# 與週三同一個互斥規則；late-start 由 check-editorial-intake 依雙市場休市表驗收。
+FRIDAY_LATE_START_PATH="$PODCAST_DIR/$ACTIVE_EPISODE/editorial-intake.late-start.json"
+if [ "$DOW" -eq 5 ] && [ -f "$FRIDAY_LATE_START_PATH" ]; then
+  for provenance in editorial-intake.preclose.json editorial-intake.postclose-delta.json; do
+    if [ -e "$PODCAST_DIR/$ACTIVE_EPISODE/$provenance" ] || [ -L "$PODCAST_DIR/$ACTIVE_EPISODE/$provenance" ]; then
+      block_run "editorial-intake-provenance-conflict" 2 \
+        "${ACTIVE_EPISODE} late-start 不得與 preclose／postclose 同集並存；停止以免混用候選底"
+    fi
+  done
+  run_or_block "editorial-intake-late-start-check" "late-start editorial intake checker 未通過" \
+    tools/check-editorial-intake.mjs auto --phase late-start
+  RECORDING_READY_MESSAGE="錄音資料與 late-start editorial intake 已就緒（無 preclose→postclose 差分）"
+  echo "$(log_stamp) SKIP preclose/postclose：${ACTIVE_EPISODE} 週五使用已驗 late-start 候選底" >> "$LOG"
+elif [ "$DOW" -eq 5 ]; then
   "$NODE_BIN" tools/check-editorial-intake.mjs auto --phase preclose >> "$LOG" 2>&1
   PRECLOSE_RC=$?
   if [ "$PRECLOSE_RC" -ne 0 ]; then
