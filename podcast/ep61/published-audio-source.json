@@ -1,0 +1,19 @@
+{
+  "episode": "ep61",
+  "kind": "official_published_audio_not_recording_master",
+  "feed_url": "https://open.firstory.me/rss/user/cmmlxzdca1gpj01y9fau407u4",
+  "guid": "cmuy8um4001q001xrcz4g2bd7",
+  "title": "EP.61｜外資轉賣、投信兩天砍 200 億！台光電 197 億、聯茂 49 億，國慶後 9 月營收必看的 3 條生命線。",
+  "published_at": "2026-10-07T15:11:25Z",
+  "verification": "Firstory RSS 同一 item 的 enclosure 指向 file.cdn.firstory.me 原檔；2026-10-09 直接下載原檔（不經追蹤轉址），bytes 與 RSS enclosure length 17181361 相同，使用檔案 SHA-256 核對。不代表錄音母帶或聽校。",
+  "path": "ep61/published-audio/ep61-firstory.mp3",
+  "bytes": 17181361,
+  "sha256": "710dba71435cda6d4fcf28ea92fa954b68f8c20e0f395a81089d415bebac75ad",
+  "duration_seconds": 1070.629,
+  "pre_roll_ad": {
+    "start_seconds": 0,
+    "end_seconds": 27.44,
+    "label": "台灣運彩插播廣告（上架音檔前置，非主持人口播）"
+  },
+  "transcript_policy": "本逐字稿來自正式上架音檔的離線 ASR，非錄音母帶；尚未全篇人工聽校，只供搜尋與校對。播前口播稿只用於專名辨識與差異比對，不覆寫實錄；股名、數字、口誤及其他疑點須回聽音檔後才能當作定稿或引用。0–27.44 秒為插播廣告。"
+}

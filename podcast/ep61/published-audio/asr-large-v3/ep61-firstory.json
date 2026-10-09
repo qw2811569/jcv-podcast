@@ -1,0 +1,10 @@
+{
+  "source_audio": "ep61/published-audio/ep61-firstory.mp3",
+  "source_sha256": "710dba71435cda6d4fcf28ea92fa954b68f8c20e0f395a81089d415bebac75ad",
+  "model": "Systran/faster-whisper-large-v3",
+  "model_revision": "edaa852ec7e145841d8ffdb056a99866b5f0a478",
+  "engine": "podcast/vendor/transcription/transcribe.py via podcast/tools/transcribe.py (CPU int8, 奎叔 prompt)",
+  "host": "jcv-code-dev",
+  "provenance": "offline machine ASR; quotes require audio verification",
+  "segments": 507
+}

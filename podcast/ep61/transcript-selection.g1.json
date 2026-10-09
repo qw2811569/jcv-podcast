@@ -1,0 +1,30 @@
+{
+  "schema_version": "podcast-transcript-selection/v1",
+  "episode": "ep61",
+  "generation": 1,
+  "selected": {
+    "path": "ep61/ep61-逐字稿.md",
+    "sha256": "cf622a2b1bfb5d7ca24c0744dde0a7650c8c59e83c26877061a7a05ec566dccf",
+    "bytes": 22868
+  },
+  "review_status": "asr_draft",
+  "review_evidence": null,
+  "provenance": {
+    "transcript_receipt": {
+      "path": "ep61/transcript-receipt.json",
+      "sha256": "e5bc9f984d81f2de2cc0957d3e5bc1303f1eba20e3f2ee3396489ce740ea8806"
+    }
+  },
+  "reason": "Claude 以 build-transcript 由 Firstory 正式上架音檔（RSS item cmuy8um4001q001xrcz4g2bd7，bytes 與 enclosure length 17181361 相同）的 faster-whisper large-v3 SRT 產生；506 句，0–27.44 秒標為運彩插播廣告，主持人 27.44 秒開場至字幕末句 17:47；未人工聽校，僅供前集實錄回看與差異比對。",
+  "selected_by": "Claude",
+  "candidates_at_selection": [
+    {
+      "sha256": "cf622a2b1bfb5d7ca24c0744dde0a7650c8c59e83c26877061a7a05ec566dccf",
+      "bytes": 22868,
+      "paths": [
+        "ep61/ep61-逐字稿.md"
+      ],
+      "review_status": "asr_draft"
+    }
+  ]
+}
