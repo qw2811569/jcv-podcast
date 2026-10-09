@@ -13,7 +13,7 @@ import {
   resolveIndustryInputs,
   resolvePriorActualTranscript,
   researchVoiceRoleLeaks,
-  researchBoundAtWriting,
+  researchBriefBinds,
 } from './build-cowork-brief.mjs'
 import { checkCoworkBrief } from './check-cowork-brief.mjs'
 import { checkEditorialIntake } from './check-editorial-intake.mjs'
@@ -4079,8 +4079,8 @@ test('F3 builder 存在但不可確認的 binding 必須 BLOCK，保留既有 br
 })
 
 // EP62 2026-10-09：研究主線在研究 brief 之後才寫出候選池，週五候選集合因此改變；
-// 寫稿階段應沿用研究 brief 已綁定的同一份財務表，不在中途換名單。
-test('寫稿階段：研究 brief 已綁同一份 bytes 的財務表時視為已凍結；換過 bytes 或研究階段都不算', (t) => {
+// 研究 brief 的事後複查與寫稿階段都沿用它已綁定的同一份財務表，不在中途換名單。
+test('研究 brief 已綁同一份 bytes 的財務表時視為已凍結；換過 bytes 或還沒有研究 brief 都不算', (t) => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'research-bound-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   const relative = 'ep62/editorial-intake-sources/research/candidate-financials.json'
@@ -4089,9 +4089,8 @@ test('寫稿階段：研究 brief 已綁同一份 bytes 的財務表時視為已
   fs.writeFileSync(path.join(root, relative), '{"candidates":[]}\n')
   const sha = crypto.createHash('sha256').update(fs.readFileSync(path.join(root, relative))).digest('hex')
   fs.writeFileSync(path.join(root, 'ep62/cowork/brief.research.json'), JSON.stringify({ required_inputs: [{ role: 'candidate_financials', path: relative, sha256: sha }] }))
-  assert.equal(researchBoundAtWriting(root, 'ep62', 'writing', relative, sha), true)
-  assert.equal(researchBoundAtWriting(root, 'ep62', 'research', relative, sha), false)
-  assert.equal(researchBoundAtWriting(root, 'ep62', 'writing', relative, 'f'.repeat(64)), false)
+  assert.equal(researchBriefBinds(root, 'ep62', relative, sha), true)
+  assert.equal(researchBriefBinds(root, 'ep62', relative, 'f'.repeat(64)), false)
   fs.rmSync(path.join(root, 'ep62/cowork/brief.research.json'))
-  assert.equal(researchBoundAtWriting(root, 'ep62', 'writing', relative, sha), false)
+  assert.equal(researchBriefBinds(root, 'ep62', relative, sha), false)
 })

@@ -146,8 +146,11 @@ export function inspectCoworkHandoff({
   if (!has('staged/research-pack.md')) return result('RESEARCH_REQUIRED', '本機主筆尚未交 research-pack；一般補讀與取捨由 author runner 自主完成，不等待逐次人工指令')
   const research = stagedChecker({ ...options, phase: 'research' })
   if (!research.ok) return result('RESEARCH_REPAIR_REQUIRED', '本機主筆修正研究包後再查 status', research.errors)
-  if (!has('brief.writing.json')) return result('WRITING_PREPARE_REQUIRED', `node tools/run-cowork-handoff.mjs --episode ${episode} --phase writing --mode prepare${replay ? ' --replay' : ''}`)
+  const writingPrepare = `node tools/run-cowork-handoff.mjs --episode ${episode} --phase writing --mode prepare${replay ? ' --replay' : ''}`
+  if (!has('brief.writing.json')) return result('WRITING_PREPARE_REQUIRED', writingPrepare)
   const writingBrief = briefChecker({ ...options, phase: 'writing' })
+  // 週五早版晚於寫稿 brief 完成、且只差這一項：重跑 writing prepare 綁早版（checker 已核其餘全同）。
+  if (!writingBrief.ok && writingBrief.late_preview_only === true) return result('WRITING_PREPARE_REQUIRED', writingPrepare, writingBrief.errors)
   if (!writingBrief.ok) return result('WRITING_BINDING_BLOCKED', '先查 writing brief 的具體來源差異；僅研究修訂造成者可重跑 writing prepare，禁止重抓 raw', writingBrief.errors)
   if (!has('staged/broadcast-script.md') || !has('staged/title-and-description.md')) return result('WRITING_REQUIRED', '本機主筆寫完整稿與標題敘述，再通讀全稿並在 review.md 留當版自審')
   const writing = stagedChecker({ ...options, phase: 'writing' })

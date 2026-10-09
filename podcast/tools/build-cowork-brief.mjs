@@ -943,17 +943,17 @@ function currentResearchReceipts(root, contract, receipts, makeReceipt) {
   return extra
 }
 
-// EP62 2026-10-09：研究主線可能在研究 brief 之後才寫出候選池，週五候選集合因此改變。寫稿階段若研究
-// brief 已綁同一份 bytes 的財務表，候選集合就以研究時凍結的為準，不在中途換名單；研究階段照舊重算比對。
-export function researchBoundAtWriting(root, episodeArg, phase, relative, sha256) {
-  if (phase !== 'writing') return false
+// EP62 2026-10-09：研究主線可能在研究 brief 之後才寫出候選池，週五候選集合因此改變。研究 brief
+// 已綁同一份 bytes 的財務表時，事後複查與寫稿都以研究時凍結的候選集合為準，不在中途換名單；
+// 第一次建研究 brief 或 prepare 重產了財務表（bytes 不同）時照舊重算比對。
+export function researchBriefBinds(root, episodeArg, relative, sha256) {
   try {
     const brief = JSON.parse(fs.readFileSync(path.join(root, episodeArg, 'cowork/brief.research.json'), 'utf8'))
     return brief.required_inputs?.some((input) => input.path === relative && input.sha256 === sha256) === true
   } catch { return false }
 }
 
-function candidateFinancialReceipts(root, contract, receipts, makeReceipt, documents = false, phase = 'research') {
+function candidateFinancialReceipts(root, contract, receipts, makeReceipt, documents = false) {
   const marketHistory = documents === 'market'
   const role = marketHistory ? 'research_market_history' : documents ? 'research_documents' : 'candidate_financials'
   const relative = `${contract.episodeArg}/editorial-intake-sources/research/${marketHistory ? 'market-history' : documents ? 'research-documents' : 'candidate-financials'}.json`
@@ -968,7 +968,7 @@ function candidateFinancialReceipts(root, contract, receipts, makeReceipt, docum
   if (retrievedMs > Date.now()) fail(`${role}.retrieved_at 不得在未來`)
   const taipeiDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(retrievedMs))
   if (material.retro_collected !== (taipeiDay > material.as_of_date)) fail(`${role}.retro_collected 與實際取得日不符`)
-  const frozenAtResearch = researchBoundAtWriting(root, contract.episodeArg, phase, relative, makeReceipt(role, relative).sha256)
+  const frozenAtResearch = researchBriefBinds(root, contract.episodeArg, relative, makeReceipt(role, relative).sha256)
   if (!documents && !frozenAtResearch) {
     const selection = resolveMaterialCandidates({ podcastRoot: root, episodeArg: contract.episodeArg })
     const ids = material.candidates.map((candidate) => candidate?.stock_id).sort()
@@ -1390,13 +1390,27 @@ export function parentFridayTranscriptDisposition(podcastDir, contract, producer
 
 // 研究 brief 已凍結（source-freeze＋方法快照）就沿用它記的那一筆，不重挑：和 prior_actual_transcript 的凍結同理，
 // 研究後才選定或換掉上週五實錄，不能讓寫稿悄悄換來源。有件就重驗 bytes；研究 brief 沒記這一筆＝舊版 brief，擋下。
-export function frozenParentFridayDisposition(podcastDir, episodeArg, methods) {
+function frozenResearchDispositions(podcastDir, episodeArg, methods) {
   const brief = resolveRegularInput(podcastDir, `${episodeArg}/cowork/brief.research.json`, 'frozen_research_brief')
   const bytes = fs.readFileSync(brief.absolute)
+  if (crypto.createHash('sha256').update(bytes).digest('hex') !== methods.brief_sha256) fail(`凍結的研究 brief 已被改：${brief.relative}`)
+  return { relative: brief.relative, dispositions: JSON.parse(bytes.toString('utf8')).input_dispositions ?? {} }
+}
+
+// 早版 16:10 起才產，研究 brief 多半更早建好。研究 brief 已消費（methods 已凍結）後的複查沿用它當時記下的
+// 早版狀態；早版晚到只由寫稿 brief 綁（EP62 2026-10-09 首個週五實跑）。未消費的研究 prepare 照現況。
+export function researchPreviewDisposition(podcastDir, episodeArg, methods) {
+  if (!methods) return biaotaiPreviewDisposition(podcastDir, episodeArg)
+  const { relative, dispositions } = frozenResearchDispositions(podcastDir, episodeArg, methods)
+  if (!dispositions.biaotai_preview) fail(`凍結的研究 brief 沒有 biaotai_preview：${relative}`)
+  return dispositions.biaotai_preview
+}
+
+export function frozenParentFridayDisposition(podcastDir, episodeArg, methods) {
   const sha = value => crypto.createHash('sha256').update(value).digest('hex')
-  if (sha(bytes) !== methods.brief_sha256) fail(`凍結的研究 brief 已被改：${brief.relative}`)
-  const frozen = JSON.parse(bytes.toString('utf8')).input_dispositions?.parent_friday_transcript
-  if (!frozen) fail(`凍結的研究 brief 沒有 parent_friday_transcript，不在寫稿階段補挑：${brief.relative}`)
+  const { relative, dispositions } = frozenResearchDispositions(podcastDir, episodeArg, methods)
+  const frozen = dispositions.parent_friday_transcript
+  if (!frozen) fail(`凍結的研究 brief 沒有 parent_friday_transcript，不在寫稿階段補挑：${relative}`)
   if (frozen.state === 'present') {
     const file = resolveRegularInput(podcastDir, frozen.path, 'parent_friday_transcript')
     const current = fs.readFileSync(file.absolute)
@@ -1997,7 +2011,8 @@ export function buildCoworkBrief({
   )
   const fixedFriday = contract.slotType === 'fri' && Number(contract.episode) >= 61
   const inputDispositions = buildInputDispositions(contract, producerOf, dailyDisposition,
-    fixedFriday ? biaotaiPreviewDisposition(root, contract.episodeArg) : null,
+    fixedFriday ? (phase === 'research' ? researchPreviewDisposition(root, contract.episodeArg, methods)
+      : biaotaiPreviewDisposition(root, contract.episodeArg)) : null,
     contract.slotType === 'fri' && Number(contract.episode) >= PARENT_FRIDAY_TRANSCRIPT_FIRST_EPISODE
       ? (methods ? frozenParentFridayDisposition(root, episodeArg, methods)
         : parentFridayTranscriptDisposition(root, contract, producerOf))
@@ -2057,7 +2072,7 @@ export function buildCoworkBrief({
     if (existing && existing.sha256 !== input.sha256) fail(`current research 去重時 SHA 漂移：${input.path}`)
     if (!existing) receipts.push(input)
   }
-  receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, false, phase))
+  receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, false))
   receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, true))
   receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, 'market'))
   receipts.push(...researchNewsReceipts(root, contract, receipts, makeReceipt))

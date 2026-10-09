@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process'
 import test from 'node:test'
 
 import { seasonWeeks, writeSeason } from './testlib/industry-season-fixture.mjs'
-import { compareReceipts } from './check-cowork-brief.mjs'
+import { compareReceipts, latePreviewOnly } from './check-cowork-brief.mjs'
 
 const BUILDER = path.join(import.meta.dirname, 'build-cowork-brief.mjs')
 const CHECKER = path.join(import.meta.dirname, 'check-cowork-brief.mjs')
@@ -447,4 +447,18 @@ test('negative：普通 witness 模式不得夾帶 recording_resume 或用 null 
   child = check(fixture)
   assert.equal(child.status, 1)
   assert.match(child.stderr, /schema .*required property 'recording_resume'/u)
+})
+
+// EP62 2026-10-09：週五早版在寫稿 brief 之後才完成。只差早版從 absent 變 present 時，可由主筆 job 重跑
+// writing prepare 綁早版；同時還有別的差異、早版從有變沒有、或不是寫稿 brief，一律照舊擋。
+test('寫稿 brief 只差早版晚到才算 late preview；夾帶其他差異或方向相反都不算', () => {
+  const absent = { role: 'biaotai_preview', state: 'absent', consumable: false, reason: 'not_present_at_prepare' }
+  const present = { role: 'biaotai_preview', state: 'present', consumable: true, sha256: 'a'.repeat(64) }
+  const brief = (preview, extra = {}) => ({ phase: 'writing', required_inputs: [{ role: 'x', sha256: 'b'.repeat(64) }],
+    input_dispositions: { daily_analysis: { state: 'absent' }, biaotai_preview: preview }, ...extra })
+  assert.equal(latePreviewOnly(brief(absent), brief(present)), true)
+  assert.equal(latePreviewOnly(brief(absent, { required_inputs: [] }), brief(present)), false)
+  assert.equal(latePreviewOnly(brief(present), brief(absent)), false)
+  assert.equal(latePreviewOnly(brief(absent), brief(absent)), false)
+  assert.equal(latePreviewOnly({ ...brief(absent), phase: 'research' }, { ...brief(present), phase: 'research' }), false)
 })

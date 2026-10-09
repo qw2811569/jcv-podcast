@@ -711,3 +711,25 @@ test('consumer 入口（research check、writing prepare／check）不排 sync-t
     [['--write'], ['--check']],
   )
 })
+
+// EP62 2026-10-09：寫稿 brief 只差週五早版晚到時，交 writing prepare 重綁，不卡在 WRITING_BINDING_BLOCKED。
+test('寫稿 brief 只差早版晚到：回 WRITING_PREPARE_REQUIRED；其他綁定差異照舊 BLOCK', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cowork-late-preview-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const r = { active_episode: 'ep62', episodes: { ep62: { status: 'in_production', slot_type: 'fri', air_date: '2026-10-09' } } }
+  fs.writeFileSync(path.join(root, 'episode-registry.json'), JSON.stringify(r))
+  const base = path.join(root, 'ep62/cowork')
+  fs.mkdirSync(path.join(base, 'staged'), { recursive: true })
+  for (const name of ['brief.research.json', 'staged/research-pack.md', 'brief.writing.json']) fs.writeFileSync(path.join(base, name), name)
+  let late = true
+  const options = {
+    podcastDir: root, now: new Date('2026-10-09T10:40:00Z'),
+    briefChecker: ({ phase }) => phase === 'research' ? { ok: true, errors: [] } : { ok: false, errors: ['input_dispositions 不一致'], late_preview_only: late },
+    stagedChecker: () => ({ ok: true, errors: [] }),
+  }
+  const prepared = inspectCoworkHandoff(options)
+  assert.equal(prepared.state, 'WRITING_PREPARE_REQUIRED')
+  assert.match(prepared.next_action, /--phase writing --mode prepare/u)
+  late = false
+  assert.equal(inspectCoworkHandoff(options).state, 'WRITING_BINDING_BLOCKED')
+})

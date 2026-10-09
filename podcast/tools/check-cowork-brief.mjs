@@ -186,6 +186,16 @@ function compareForbiddenBaseline(actual, current) {
   return errors
 }
 
+// EP62 2026-10-09：週五早版 16:10 起才產，可能晚於寫稿 brief。寫稿 brief 與重算結果只差早版從 absent
+// 變 present 時，交主筆 job 重跑 writing prepare 綁早版；其餘任何差異仍是 WRITING_BINDING_BLOCKED。
+export function latePreviewOnly(actual, expected) {
+  const was = actual?.input_dispositions?.biaotai_preview
+  const now = expected?.input_dispositions?.biaotai_preview
+  if (actual?.phase !== 'writing' || was?.state !== 'absent' || now?.state !== 'present') return false
+  const rebound = { ...actual, input_dispositions: { ...actual.input_dispositions, biaotai_preview: now } }
+  return JSON.stringify(rebound) === JSON.stringify(expected)
+}
+
 export function checkCoworkBrief({
   podcastDir = DEFAULT_PODCAST_DIR,
   episodeArg,
@@ -280,6 +290,7 @@ export function checkCoworkBrief({
   return {
     ok: errors.length === 0,
     errors,
+    ...(errors.length && latePreviewOnly(actualRecord.value, expected) ? { late_preview_only: true } : {}),
     inputCount: actualRecord.value.required_inputs.length,
     relativePath: actualRecord.relativePath,
   }

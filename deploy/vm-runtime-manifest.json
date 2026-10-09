@@ -95,7 +95,7 @@
     },
     {
       "path": "podcast/tools/build-cowork-brief.mjs",
-      "sha256": "abd16bf2c12e6c3902694fcef1a86f2f848615ebccbd0bd6d0977d812893e4dc"
+      "sha256": "a1099a57771a54ea8b5e4ecda2efb7d54277bfd687da88e362c14d1e615cd1ab"
     },
     {
       "path": "podcast/tools/build-research-market-history.mjs",
@@ -163,7 +163,7 @@
     },
     {
       "path": "podcast/tools/check-cowork-brief.mjs",
-      "sha256": "2457b25db0adb14a6c6a90771d9b887557270fa0d78e31b65e0f4368e84a4b2a"
+      "sha256": "7fa29aa1c96fd205cb01021dc48559f12ab77e33d126badf19a85a992029d876"
     },
     {
       "path": "podcast/tools/check-cowork-staged.mjs",
@@ -1047,7 +1047,7 @@
     },
     {
       "path": "podcast/tools/run-cowork-handoff.mjs",
-      "sha256": "25bf9c67fd9951f4189d2ccad2e68ade3b88324143febcaa05f2a5225effb6ec"
+      "sha256": "16bde16664b0929a5c987ec7ad8bbe51958adfef5a6342b94f852631a389150b"
     },
     {
       "path": "podcast/tools/run-cowork-intake-job.mjs",

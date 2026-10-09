@@ -6,8 +6,10 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 
+import crypto from 'node:crypto'
+
 import Ajv from 'ajv'
-import { biaotaiPreviewDisposition } from './build-cowork-brief.mjs'
+import { biaotaiPreviewDisposition, researchPreviewDisposition } from './build-cowork-brief.mjs'
 import { authorPrepareDigest } from './lib/author-prepare-digest.mjs'
 import { newPreviewGeneration, publishPreviewGeneration, readCompletePreview } from './lib/biaotai-preview-complete.mjs'
 
@@ -101,4 +103,19 @@ test('只補上完成標記：prepare digest 跟著變', (t) => {
   assert.equal(publishPreviewGeneration(dir, 'ep61', generation.id), true)
   assert.ok(readCompletePreview(dir, 'ep61'))
   assert.notEqual(authorPrepareDigest({ podcastDir: dir, episode: 'ep61' }).sha256, before)
+})
+
+// EP62 2026-10-09：週五早版 16:10 起才產，研究 brief 多半更早建好。研究 brief 已消費後的複查
+// 要沿用它當時記下的早版狀態；早版晚到只由寫稿 brief 綁，不讓研究 brief 永遠對不上。
+test('研究 brief 已消費：複查沿用研究當時記的早版狀態；寫稿與未消費時照現況', (t) => {
+  const dir = fixture(t)
+  fs.mkdirSync(path.join(dir, 'ep61/cowork'), { recursive: true })
+  const brief = JSON.stringify({ input_dispositions: { biaotai_preview: biaotaiPreviewDisposition(dir, 'ep61') } })
+  fs.writeFileSync(path.join(dir, 'ep61/cowork/brief.research.json'), brief)
+  const methods = { brief_sha256: crypto.createHash('sha256').update(brief).digest('hex') }
+  writePreview(dir, '| 瑞昱 2379 | 新訊號 |\n')
+  assert.equal(researchPreviewDisposition(dir, 'ep61', methods).state, 'absent')
+  assert.equal(researchPreviewDisposition(dir, 'ep61', null).state, 'present')
+  fs.writeFileSync(path.join(dir, 'ep61/cowork/brief.research.json'), `${brief} `)
+  assert.throws(() => researchPreviewDisposition(dir, 'ep61', methods), /凍結的研究 brief 已被改/u)
 })
