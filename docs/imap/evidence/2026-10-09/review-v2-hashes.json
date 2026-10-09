@@ -1,0 +1,7 @@
+{
+  "podcast/tools/prepare-industry-map.mjs": "e661a3f386bfeaa834769cd2305860f1988788a18b3876e87433c2123348916c",
+  "podcast/tools/prepare-industry-map.test.mjs": "c6d5f2b5359173de10b683f9ab84e36fe43b27c80cec0dd8f716d68c104459b1",
+  "docs/imap/ops/imap-reader-gate.py": "c0bede7bba8c0f3c6f3610ecce5d2704adfd26ee991bbf3fab731aab34735377",
+  "docs/imap/ops/imap-reader-command": "ebd4083dbc9cb186bbe3cfa16a27f12d46d7a1f70ef4460ba4340c4b00f97929",
+  "docs/imap/ops/install-reader.py": "55b4bd688d20c7eb9365e3c72b8bb33191a92d071e370d5a861c125df19e9e30"
+}

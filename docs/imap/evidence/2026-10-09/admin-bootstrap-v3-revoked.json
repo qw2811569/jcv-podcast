@@ -1,0 +1,12 @@
+{
+  "status": "PASS",
+  "observedAt": "2026-10-09T10:44:18.282718+00:00",
+  "project": "jcv-dev-joyce-20260605",
+  "account": "joyce.lee@cctech-support.com",
+  "reason": "Second, 5-minute-expiry bootstrap used only for final dirfd helper hardening; revoked explicitly after native helper/hash readback",
+  "removedKeyCount": 1,
+  "retainedOtherKeysCount": 0,
+  "keyAbsentFromProjectReadback": true,
+  "localBootstrapPrivateAndPublicDeleted": true,
+  "imapReaderKeyPreserved": true
+}

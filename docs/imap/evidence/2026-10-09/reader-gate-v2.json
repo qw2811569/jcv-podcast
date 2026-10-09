@@ -1,0 +1,10 @@
+{
+  "status": "PASS",
+  "observedAt": "2026-10-09T10:34:46.842351+00:00",
+  "backupRoot": "/var/backups/jcv-imap-reader/20261009T103446Z",
+  "path": "/opt/jcv-imap/bin/imap-reader-gate.py",
+  "beforeSha256": "0aa3157d7450db00478879b31fafdc4ae2772bf4049c6e04c696aba156c861b7",
+  "afterSha256": "c0bede7bba8c0f3c6f3610ecce5d2704adfd26ee991bbf3fab731aab34735377",
+  "rootParentsSafe": true,
+  "pythonIsolatedNoBytecode": true
+}
