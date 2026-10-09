@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { runTemporaryLane, verifyRuntime, reportStartupFailure } from './run-temporary-vm-lane.mjs'
+import { runTemporaryLane, verifyRuntime, reportStartupFailure, lanes } from './run-temporary-vm-lane.mjs'
 
 test('real child leaves terminal receipt; tampered source and expired date cannot launch', async t => {
   const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'podcast-vm-'))
@@ -59,4 +59,52 @@ test('all recording lanes alert on startup failures; terminal failure does not c
   const result = await reportStartupFailure({ podcastDir, lane: 'recording-preflight', phase: 'terminal-receipt', notify: async () => { calls++; return { action: 'notified' } } })
   assert.equal(calls, 1)
   assert.equal(result.status, 'TERMINAL_RECEIPT_FAILED')
+})
+
+// Formal runtime (2026-10-09 handoff): no date gate, but only the configured writer host may produce,
+// and that host pins its own config SHA (the repo manifest carries the development config).
+test('production-vm mode runs on the writer host only, with its own config pin', async t => {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'podcast-vm-prod-'))
+  t.after(() => fs.rmSync(repo, { recursive: true, force: true }))
+  const podcastDir = path.join(repo, 'podcast')
+  fs.mkdirSync(path.join(podcastDir, 'tools'), { recursive: true })
+  fs.mkdirSync(path.join(repo, 'deploy'))
+  const marker = path.join(repo, 'child-fired')
+  const source = `import fs from 'node:fs'; fs.writeFileSync(${JSON.stringify(marker)}, 'real-child');`
+  fs.writeFileSync(path.join(podcastDir, 'tools/podcast-recording-preflight.mjs'), source)
+  const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+  const writeConfig = config => { fs.writeFileSync(path.join(repo, '.podcast-local.json'), JSON.stringify(config)); return hash(fs.readFileSync(path.join(repo, '.podcast-local.json'))) }
+  const configSha = writeConfig({ mode: 'production-vm', writerHost: 'jcv-dev', enabledLanes: ['recording-preflight'] })
+  const manifestBytes = JSON.stringify({ schema: 'podcast-vm-runtime/v1', configuration_sha256: 'd'.repeat(64),
+    files: [{ path: 'podcast/tools/podcast-recording-preflight.mjs', sha256: hash(source) }] })
+  fs.writeFileSync(path.join(repo, 'deploy/vm-runtime-manifest.json'), manifestBytes)
+  const env = { PODCAST_VM_MANIFEST_SHA256: hash(manifestBytes), PODCAST_VM_CONFIG_SHA256: configSha }
+  const now = new Date('2026-10-13T18:30:00+08:00')
+  const run = (options = {}) => runTemporaryLane({ podcastDir, lane: 'recording-preflight', now, hostname: 'jcv-dev.asia-east1-b.c.example.internal', env, ...options })
+  const result = await run()
+  assert.equal(result.status, 'COMMAND_COMPLETED')
+  assert.equal(fs.readFileSync(marker, 'utf8'), 'real-child')
+  fs.rmSync(marker)
+  await assert.rejects(run({ hostname: 'jcv-code-dev.asia-east1-b.c.example.internal' }), /VM_RUNTIME_WRITER_HOST_MISMATCH/)
+  await assert.rejects(run({ env: { PODCAST_VM_MANIFEST_SHA256: env.PODCAST_VM_MANIFEST_SHA256 } }), /VM_RUNTIME_CONFIG_PIN/)
+  await assert.rejects(run({ env: { ...env, PODCAST_VM_CONFIG_SHA256: 'e'.repeat(64) } }), /VM_RUNTIME_CONFIG_PIN/)
+  await assert.rejects(run({ env: { PODCAST_VM_CONFIG_SHA256: configSha } }), /VM_RUNTIME_MANIFEST_PIN/)
+  const hostless = writeConfig({ mode: 'production-vm', enabledLanes: ['recording-preflight'] })
+  await assert.rejects(run({ env: { ...env, PODCAST_VM_CONFIG_SHA256: hostless } }), /VM_RUNTIME_WRITER_HOST/)
+  assert.equal(fs.existsSync(marker), false, 'no producer starts when any gate fails')
+})
+
+test('formal systemd units cover every lane, point each timer at its own service and never self-expire', () => {
+  const dir = path.join(import.meta.dirname, '../../deploy/systemd-user-formal')
+  const names = fs.readdirSync(dir).sort()
+  assert.deepEqual(names, ['jcv-podcast@.service', ...Object.keys(lanes).map(lane => `jcv-podcast-${lane}.timer`)].sort())
+  const service = fs.readFileSync(path.join(dir, 'jcv-podcast@.service'), 'utf8')
+  assert.match(service, /ExecStart=\S+\/node \S+\/podcast\/tools\/run-temporary-vm-lane\.mjs %i/u)
+  for (const lane of Object.keys(lanes)) {
+    const timer = fs.readFileSync(path.join(dir, `jcv-podcast-${lane}.timer`), 'utf8')
+    assert.match(timer, new RegExp(`^Unit=jcv-podcast@${lane}\\.service$`, 'mu'), lane)
+    assert.match(timer, /^(OnCalendar|OnUnitActiveSec)=/mu, lane)
+    assert.doesNotMatch(timer, /today|20\d\d-\d\d-\d\d/u, `${lane} 不得綁臨時日期`)
+  }
+  assert.equal(names.some(name => name.includes('expire')), false)
 })

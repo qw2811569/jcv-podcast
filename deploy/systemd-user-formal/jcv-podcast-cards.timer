@@ -1,0 +1,12 @@
+[Unit]
+Description=Podcast production VM cards schedule
+
+[Timer]
+Unit=jcv-podcast@cards.service
+AccuracySec=1s
+Persistent=false
+OnActiveSec=20s
+OnUnitActiveSec=600s
+
+[Install]
+WantedBy=timers.target

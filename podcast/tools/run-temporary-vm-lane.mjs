@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import crypto from 'node:crypto'
 import fs from 'node:fs'
+import os from 'node:os'
 import path from 'node:path'
 import { spawn } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -24,14 +25,24 @@ const dayTaipei = now => new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit',
 }).format(now)
 
-export function verifyRuntime(repoRoot) {
+// production-vm（正式機，2026-10-09 交接）：不限日期，但只准設定的 writer 主機製作；
+// 正式機的 .podcast-local.json 與開發機不同，所以設定 SHA 由該主機自己的 pin 釘住，manifest pin 也必填。
+const PRODUCTION_MODE = 'production-vm'
+export function verifyRuntime(repoRoot, { env = process.env } = {}) {
   const bytes = fs.readFileSync(path.join(repoRoot, 'deploy/vm-runtime-manifest.json'))
-  const expected = process.env.PODCAST_VM_MANIFEST_SHA256
+  const configBytes = fs.readFileSync(path.join(repoRoot, '.podcast-local.json'))
+  const production = JSON.parse(configBytes)?.mode === PRODUCTION_MODE
+  const expected = env.PODCAST_VM_MANIFEST_SHA256
+  if (production && !expected) throw Error('VM_RUNTIME_MANIFEST_PIN_REQUIRED')
   if (expected && hash(bytes) !== expected) throw Error('VM_RUNTIME_MANIFEST_PIN_MISMATCH')
   const manifest = JSON.parse(bytes)
   if (manifest.schema !== 'podcast-vm-runtime/v1' || !Array.isArray(manifest.files) || !manifest.files.length) throw Error('VM_RUNTIME_MANIFEST_INVALID')
-  if (!/^[a-f0-9]{64}$/u.test(manifest.configuration_sha256 ?? '')) throw Error('VM_RUNTIME_CONFIG_SHA_REQUIRED')
-  if (hash(fs.readFileSync(path.join(repoRoot, '.podcast-local.json'))) !== manifest.configuration_sha256) throw Error('VM_RUNTIME_CONFIG_CHANGED')
+  if (production) {
+    if (!/^[a-f0-9]{64}$/u.test(env.PODCAST_VM_CONFIG_SHA256 ?? '') || hash(configBytes) !== env.PODCAST_VM_CONFIG_SHA256) throw Error('VM_RUNTIME_CONFIG_PIN_MISMATCH')
+  } else {
+    if (!/^[a-f0-9]{64}$/u.test(manifest.configuration_sha256 ?? '')) throw Error('VM_RUNTIME_CONFIG_SHA_REQUIRED')
+    if (hash(configBytes) !== manifest.configuration_sha256) throw Error('VM_RUNTIME_CONFIG_CHANGED')
+  }
   for (const file of manifest.files) {
     if (typeof file.path !== 'string' || path.isAbsolute(file.path) || file.path.split('/').some(p => !p || p === '..' || p === '.')) throw Error('VM_RUNTIME_PATH_INVALID')
     const absolute = path.join(repoRoot, file.path)
@@ -41,14 +52,21 @@ export function verifyRuntime(repoRoot) {
   return hash(bytes)
 }
 
-export async function runTemporaryLane({ lane, podcastDir = path.resolve(import.meta.dirname, '..'), now = new Date() } = {}) {
+export async function runTemporaryLane({ lane, podcastDir = path.resolve(import.meta.dirname, '..'), now = new Date(),
+  hostname = os.hostname(), env = process.env } = {}) {
   if (!Object.hasOwn(lanes, lane)) throw Error('VM_RUNTIME_UNKNOWN_LANE')
   const repoRoot = path.resolve(podcastDir, '..')
-  const manifestSha = verifyRuntime(repoRoot)
+  const manifestSha = verifyRuntime(repoRoot, { env })
   const config = readLocalConfiguration(podcastDir)
-  const today = dayTaipei(now)
-  if (config.mode !== 'temporary-development-vm' || !/^\d{4}-\d{2}-\d{2}$/u.test(config.temporaryRuntimeDate ?? '')) throw Error('VM_RUNTIME_TEMPORARY_DATE_REQUIRED')
-  if (today !== config.temporaryRuntimeDate) return { status: 'TEMPORARY_RUNTIME_EXPIRED', lane, today, runtime_date: config.temporaryRuntimeDate }
+  if (config.mode === PRODUCTION_MODE) {
+    // Single writer: GCP reports the FQDN, the config names the short host.
+    if (typeof config.writerHost !== 'string' || !config.writerHost.trim()) throw Error('VM_RUNTIME_WRITER_HOST_REQUIRED')
+    if (String(hostname).split('.')[0] !== config.writerHost) throw Error('VM_RUNTIME_WRITER_HOST_MISMATCH')
+  } else {
+    const today = dayTaipei(now)
+    if (config.mode !== 'temporary-development-vm' || !/^\d{4}-\d{2}-\d{2}$/u.test(config.temporaryRuntimeDate ?? '')) throw Error('VM_RUNTIME_TEMPORARY_DATE_REQUIRED')
+    if (today !== config.temporaryRuntimeDate) return { status: 'TEMPORARY_RUNTIME_EXPIRED', lane, today, runtime_date: config.temporaryRuntimeDate }
+  }
   if (!Array.isArray(config.enabledLanes) || !config.enabledLanes.includes(lane)) throw Error('VM_RUNTIME_LANE_DISABLED')
   const [script, ...args] = lanes[lane]
   const shell = script.endsWith('.sh')

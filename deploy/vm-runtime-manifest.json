@@ -2,6 +2,50 @@
   "schema": "podcast-vm-runtime/v1",
   "files": [
     {
+      "path": "deploy/systemd-user-formal/jcv-podcast-author.timer",
+      "sha256": "7ad7fa19620f8bd4dc3dca7f723f3c3dfa9d98672b3118e196e361d3e57596f8"
+    },
+    {
+      "path": "deploy/systemd-user-formal/jcv-podcast-biaotai-preview.timer",
+      "sha256": "5d576e683542a9fca9afc21fa38802eb96003e4e05bcd7ec88bfa4bf32b27b0b"
+    },
+    {
+      "path": "deploy/systemd-user-formal/jcv-podcast-cards.timer",
+      "sha256": "b5efe85346938eb3f82e811630c7e7f57b32908342d941944683fd2c6738f9ce"
+    },
+    {
+      "path": "deploy/systemd-user-formal/jcv-podcast-mainline-deadline.timer",
+      "sha256": "81c8f63e6fa0fbe6c553f6532f43328502f6908b6b59f319cef0da107e37aa2e"
+    },
+    {
+      "path": "deploy/systemd-user-formal/jcv-podcast-mainline-preflight.timer",
+      "sha256": "8c969cd4459a3fa4466decb34a229567654fc5d95cfd16a105fe94d3d95afa02"
+    },
+    {
+      "path": "deploy/systemd-user-formal/jcv-podcast-postclose.timer",
+      "sha256": "81b5acb1657af7385f0b3f6e11aa0ee0e1106f6fa4b6fcf94b6ae8e3f641a20d"
+    },
+    {
+      "path": "deploy/systemd-user-formal/jcv-podcast-recording-deadline.timer",
+      "sha256": "0afd22e86d263380d15b03137813ba1bcd78059efeca4176435fa634efafcdf9"
+    },
+    {
+      "path": "deploy/systemd-user-formal/jcv-podcast-recording-preflight.timer",
+      "sha256": "bf51ce2aa1d0ed17b5c24b8e2d9657346b0e73660f91cea846f7dab0436670a8"
+    },
+    {
+      "path": "deploy/systemd-user-formal/jcv-podcast-recording-refresh.timer",
+      "sha256": "9bc008469aa763a6aba00cb20ea8f5ef747604eaf6310ab2a18ef242098ec27c"
+    },
+    {
+      "path": "deploy/systemd-user-formal/jcv-podcast-release.timer",
+      "sha256": "15e8929618b01add527931ed41ca881e642f06a6fca23e7140ce978404441ae0"
+    },
+    {
+      "path": "deploy/systemd-user-formal/jcv-podcast@.service",
+      "sha256": "3868f4ac22d67525113c0bfc0455be6d3196319fe8c53e7c617c690c84ba727a"
+    },
+    {
       "path": "deploy/systemd-user/jcv-podcast-today-author.timer",
       "sha256": "a695a08334af128ab87d5ffc457ee55020cf5da32d91ff14f21a38ea3841a864"
     },
@@ -1091,7 +1135,7 @@
     },
     {
       "path": "podcast/tools/run-temporary-vm-lane.mjs",
-      "sha256": "1c27059e2a18485a9ec9499492748861308d4672284d9c48dd45edeb3d3ecca8"
+      "sha256": "95daf28923b40ac6200b72fe716cd63ece6bd7cc73a03a649d1e3d870bb96144"
     },
     {
       "path": "podcast/tools/run-weekly-scorecard.mjs",
