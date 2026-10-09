@@ -931,7 +931,7 @@
     },
     {
       "path": "podcast/tools/post-close-trigger.sh",
-      "sha256": "e0b6c3c8658056e26b52b8782504f62a9c71e3f6465fed6a1072a5563300955a"
+      "sha256": "b6a59a0f46f9dfd93138e4c0de049e7c17592682acf2d3a14c9b461466b7448b"
     },
     {
       "path": "podcast/tools/preflight-new-call.mjs",
