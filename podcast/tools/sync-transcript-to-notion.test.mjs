@@ -1023,3 +1023,130 @@ test('revision R4 icon：heading_3 null 邊界；heading_1 與其他 null 欄位
   h1Null.heading_1.icon = null
   assert.notDeepEqual(project(h1Null), project(h1))
 })
+
+// 2026-10-10 EP60／EP61：Notion 尾段是我們自己由上一版閱讀投影同步的（EP60 含補回空窗、EP61 含插播廣告標示），
+// asr／history_build 都認不出；用出處可驗、SHA 綁定的上一版閱讀稿當完整單一來源，一句不同仍停。
+// Codex 審查：任意檔案不能當來源（否則可把擷取下來的手改尾段洗成「已知」），出處只認同頁同步回執或 git commit blob。
+function historyCanonicalFixture(t) {
+  const f = revisionFixture(t)
+  mutateLive(f, s => {
+    s.blocks[4] = block('paragraph', '[00:00] [插播廣告（非主持人口播）] 舊版第一句', 'old-first')
+    s.blocks[5] = block('paragraph', '[00:02] 舊版第二句', 'old-last')
+  })
+  f.previousText = '# 逐字稿（正式上架音檔，非錄音母帶 · 含 0 支短影音標記 · ASR 初稿未聽校）\n\n[00:00] [插播廣告（非主持人口播）] 舊版第一句\n[00:02] 舊版第二句\n'
+  f.previous = path.join(f.root, 'previous.notion.md')
+  fs.writeFileSync(f.previous, f.previousText)
+  f.previousSha = hash(Buffer.from(f.previousText))
+  f.receipt = path.join(f.root, 'notion-append-sync-state.json')
+  fs.writeFileSync(f.receipt, JSON.stringify({ [pageId]: { mode: 'append-only', page_id: pageId, canonical_path: f.previous,
+    canonical_sha256: f.previousSha, mutation_performed: true } }))
+  f.historyArgs = ['--history-canonical', f.previous, '--history-canonical-receipt', f.receipt, '--expect-history-canonical-sha256', f.previousSha]
+  return f
+}
+test('revision history-canonical：同頁回執證明出處、尾段整段相同才放行，快照綁出處', (t) => {
+  const f = historyCanonicalFixture(t)
+  const r = f.revise(f.historyArgs); assert.equal(r.status, 0, r.stderr)
+  const report = read(path.join(f.out, 'notion-revision-history-classification.json'))
+  assert.deepEqual(report.matched_sources, ['history_canonical'])
+  const binding = read(f.snapshot).source_hashes.history_canonical
+  assert.equal(binding.kind, 'receipt'); assert.equal(binding.sha256, f.previousSha)
+  assert.equal(binding.receipt_sha256, hash(fs.readFileSync(f.receipt)))
+  f.snapshotHash = hash(fs.readFileSync(f.snapshot)); f.tailHash = read(f.snapshot).tail_sha256
+  const applied = f.apply(f.historyArgs); assert.equal(applied.status, 0, applied.stderr)
+})
+test('revision history-canonical：尾段一句被改就停；check 後上一版檔被換也停', (t) => {
+  const f = historyCanonicalFixture(t)
+  mutateLive(f, s => { s.blocks[5] = block('paragraph', '[00:02] 舊版第二句（本人手改）', 'old-last') })
+  blocked(f, f.revise(f.historyArgs), /REVISION_HISTORY_UNCLASSIFIED/u)
+  const g = historyCanonicalFixture(t)
+  assert.equal(g.revise(g.historyArgs).status, 0)
+  g.snapshotHash = hash(fs.readFileSync(g.snapshot)); g.tailHash = read(g.snapshot).tail_sha256
+  fs.appendFileSync(g.previous, '[00:04] 偷加一句\n')
+  blocked(g, g.apply(g.historyArgs), /REVISION_HISTORY_CANONICAL_(SHA_MISMATCH|PROVENANCE)/u)
+})
+test('revision history-canonical：沒有出處、他頁回執、回執 SHA 或預期 SHA 不符，一律零寫入拒絕', (t) => {
+  const f = historyCanonicalFixture(t)
+  // 把手改尾段擷取成合法投影檔：沒有回執就不能當來源。
+  blocked(f, f.revise(['--history-canonical', f.previous, '--expect-history-canonical-sha256', f.previousSha]), /REVISION_HISTORY_CANONICAL_PROVENANCE_REQUIRED/u)
+  blocked(f, f.revise(['--history-canonical', f.previous, '--history-canonical-receipt', f.receipt]), /REVISION_HISTORY_CANONICAL_PROVENANCE_REQUIRED/u)
+  fs.writeFileSync(f.receipt, JSON.stringify({ other: { mode: 'append-only', page_id: 'other', canonical_sha256: f.previousSha, mutation_performed: true } }))
+  blocked(f, f.revise(f.historyArgs), /REVISION_HISTORY_CANONICAL_PROVENANCE/u)
+  fs.writeFileSync(f.receipt, JSON.stringify({ [pageId]: { mode: 'append-only', page_id: pageId, canonical_sha256: 'a'.repeat(64), mutation_performed: true } }))
+  blocked(f, f.revise(f.historyArgs), /REVISION_HISTORY_CANONICAL_PROVENANCE/u)
+  const g = historyCanonicalFixture(t)
+  blocked(g, g.revise(['--history-canonical', g.previous, '--history-canonical-receipt', g.receipt, '--expect-history-canonical-sha256', 'b'.repeat(64)]), /REVISION_HISTORY_CANONICAL_SHA_MISMATCH/u)
+})
+test('revision history-canonical：git commit blob 可當出處；舊版快照缺欄位仍可 apply', (t) => {
+  const f = historyCanonicalFixture(t)
+  const git = (args, input) => {
+    const r = spawnSync('git', ['-C', f.root, ...args], { input, encoding: 'utf8', env: { ...process.env,
+      GIT_AUTHOR_NAME: 'fixture', GIT_AUTHOR_EMAIL: 'fixture@example.invalid', GIT_COMMITTER_NAME: 'fixture', GIT_COMMITTER_EMAIL: 'fixture@example.invalid' } })
+    assert.equal(r.status, 0, r.stderr); return r.stdout.trim()
+  }
+  git(['init', '--quiet'])
+  const blob = git(['hash-object', '-w', '--stdin'], f.previousText)
+  const tree = git(['mktree'], `100644 blob ${blob}\tprevious.notion.md\n`)
+  const commit = git(['commit-tree', tree], 'synthetic previous projection\n')
+  const args = ['--history-canonical', `${commit}:previous.notion.md`, '--expect-history-canonical-sha256', f.previousSha]
+  const r = f.revise(args); assert.equal(r.status, 0, r.stderr)
+  assert.equal(read(f.snapshot).source_hashes.history_canonical.kind, 'git')
+  // 舊程式寫的快照沒有 history_canonical 欄位：不帶新選項時要視同 null 而照常 apply。
+  const g = revisionFixture(t); g.check()
+  const snap = read(g.snapshot); delete snap.source_hashes.history_canonical
+  fs.chmodSync(g.snapshot, 0o600); fs.writeFileSync(g.snapshot, `${JSON.stringify(snap, null, 2)}\n`)
+  g.snapshotHash = hash(fs.readFileSync(g.snapshot))
+  const applied = g.apply(); assert.equal(applied.status, 0, applied.stderr)
+})
+// Codex R2：完成寫入會改寫 data/notion-sync-state.json，本次 out-dir 也會被寫；拿它們當回執會讓 resume／rollback 永久卡住。
+test('revision history-canonical：本次會被改寫的 sync-state 或 out-dir 內檔案不能當回執', (t) => {
+  const f = historyCanonicalFixture(t)
+  const inOut = path.join(f.out, 'receipt-copy.json')
+  fs.mkdirSync(f.out, { recursive: true }); fs.copyFileSync(f.receipt, inOut)
+  blocked(f, f.revise(['--history-canonical', f.previous, '--history-canonical-receipt', inOut, '--expect-history-canonical-sha256', f.previousSha]), /REVISION_HISTORY_CANONICAL_RECEIPT_MUTABLE/u)
+  const syncState = path.join(f.root, 'data/notion-sync-state.json')
+  fs.mkdirSync(path.dirname(syncState), { recursive: true }); fs.copyFileSync(f.receipt, syncState)
+  blocked(f, f.revise(['--history-canonical', f.previous, '--history-canonical-receipt', syncState, '--expect-history-canonical-sha256', f.previousSha]), /REVISION_HISTORY_CANONICAL_RECEIPT_MUTABLE/u)
+})
+// Codex R3：out-dir 內的 symlink 會在 summary rename 時被取代；宣告路徑、父目錄實路徑＋檔名、完整實路徑都要查。
+test('revision history-canonical：out-dir 內指向外部回執的 symlink 也不能當回執，且不動到兩者', (t) => {
+  const f = historyCanonicalFixture(t)
+  fs.mkdirSync(f.out, { recursive: true })
+  const link = path.join(f.out, 'notion-revision-summary.json')
+  fs.symlinkSync(f.receipt, link)
+  const before = fs.readFileSync(f.receipt)
+  blocked(f, f.revise(['--history-canonical', f.previous, '--history-canonical-receipt', link, '--expect-history-canonical-sha256', f.previousSha]), /REVISION_HISTORY_CANONICAL_RECEIPT_MUTABLE/u)
+  assert.ok(fs.lstatSync(link).isSymbolicLink()); assert.deepEqual(fs.readFileSync(f.receipt), before)
+})
+// 舊版程式寫的 snapshot／journal 沒有 history_canonical 欄位：升級後 partial resume 與 complete rollback 都要照常。
+function legacyStrip(f) {
+  const snap = read(f.snapshot); delete snap.source_hashes.history_canonical
+  fs.chmodSync(f.snapshot, 0o600); fs.writeFileSync(f.snapshot, `${JSON.stringify(snap, null, 2)}\n`)
+  f.snapshotHash = hash(fs.readFileSync(f.snapshot))
+  const journalPath = path.join(f.out, 'notion-revision-journal.json')
+  const journal = read(journalPath); delete journal.source_hashes.history_canonical
+  if (Object.hasOwn(journal, 'snapshot_sha256')) journal.snapshot_sha256 = f.snapshotHash
+  if (journal.completed_sync_state) journal.completed_sync_state.snapshot_sha256 = f.snapshotHash
+  fs.writeFileSync(journalPath, `${JSON.stringify(journal, null, 2)}\n`)
+  // 舊版完成時寫入的 sync-state 也綁同一份（舊）snapshot SHA。
+  const statePath = path.join(f.root, 'data/notion-sync-state.json')
+  if (fs.existsSync(statePath)) {
+    const state = read(statePath)
+    if (state[pageId]?.snapshot_sha256) { state[pageId].snapshot_sha256 = f.snapshotHash; fs.writeFileSync(statePath, `${JSON.stringify(state, null, 2)}\n`) }
+  }
+}
+test('revision 升級：舊版 partial journal（append 已生效、回應遺失）新版 resume 完成，snapshot bytes 不變', (t) => {
+  const f = revisionFixture(t); f.check()
+  mutateLive(f, s => { s.controls.failAppendAfter = true }); assert.notEqual(f.apply().status, 0)
+  legacyStrip(f); const snapBytes = fs.readFileSync(f.snapshot)
+  resetCalls(f); const r = f.apply(['--resume']); assert.equal(r.status, 0, r.stderr)
+  assert.deepEqual(fs.readFileSync(f.snapshot), snapBytes)
+  assert.equal(fs.readFileSync(path.join(f.out, 'notion-revision-after.txt'), 'utf8'), f.canonical)
+})
+test('revision 升級：舊版 complete 後新版 rollback，原 block 順序還原、snapshot bytes 不變', (t) => {
+  const f = revisionFixture(t); f.check(); assert.equal(f.apply().status, 0)
+  legacyStrip(f); const snapBytes = fs.readFileSync(f.snapshot)
+  resetCalls(f); const r = f.apply(['--rollback']); assert.equal(r.status, 0, r.stderr)
+  const live = read(f.live).blocks.filter(b => !b.archived)
+  assert.deepEqual(live.slice(-3).map(b => b.id), ['old-heading', 'old-first', 'old-last'])
+  assert.deepEqual(fs.readFileSync(f.snapshot), snapBytes)
+})

@@ -1155,7 +1155,7 @@
     },
     {
       "path": "podcast/tools/sync-transcript-to-notion.mjs",
-      "sha256": "c36e301b0f50a278e4114eae715594eb0161465778ca53321a4b564add73b3ff"
+      "sha256": "16a40dd7f22f0456c0e293f201236c54bf4ece9f9de8e8f65b429effdfc95287"
     },
     {
       "path": "podcast/tools/test_scan_biaotai_holiday.py",

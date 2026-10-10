@@ -59,6 +59,9 @@ function usage(exitCode = 0) {
     '  --history-build-stages <keys>   依逗號順序套階段（例 global,ep59）',
     '  --expect-history-build-blob-sha <hex>  額外固定歷史 fixes git blob SHA',
     '  --history-previous-sync        驗上次 canonical SHA／完整投影／遞迴 tail hash',
+    '  --history-canonical <file|commit:path>  上一版閱讀投影；尾段須整段逐句相同才放行',
+    '  --history-canonical-receipt <file>      上一版同頁同步回執（檔案形式必帶；commit:path 免帶）',
+    '  --expect-history-canonical-sha256 <hex> 上一版閱讀投影 bytes 的 SHA-256（必帶）',
     '  --resume / --rollback            繼續／回滾 out-dir 的改版 journal（需 --apply）',
     '  --append-only                   保留快照前綴，只追加；不同或未知頁尾一律停',
     '  --prefix-snapshot <file>        check 建立的前綴快照；預設 <out-dir>/notion-append-prefix.json',
@@ -104,6 +107,9 @@ function parseArgs(argv) {
       options.expectHistoryBuildBlobSha = argv[++i]
     }
     else if (arg === '--history-previous-sync') options.historyPreviousSync = true
+    else if (arg === '--history-canonical') options.historyCanonical = argv[++i]
+    else if (arg === '--history-canonical-receipt') options.historyCanonicalReceipt = path.resolve(argv[++i])
+    else if (arg === '--expect-history-canonical-sha256') options.expectHistoryCanonicalSha256 = argv[++i]
     else if (arg === '--resume') options.resume = true
     else if (arg === '--rollback') options.rollbackRevision = true
     else if (arg === '--append-only') options.appendOnly = true
@@ -161,7 +167,7 @@ function parseArgs(argv) {
       throw new Error('REVISION_DUAL_CAS_REQUIRED: --expect-prefix-snapshot-sha256 + --expect-live-tail-sha256')
     }
     if (options.expectPrefixSnapshotSha256 && !/^[0-9a-f]{64}$/u.test(options.expectPrefixSnapshotSha256)) throw new Error('REVISION_SNAPSHOT_HASH_INVALID')
-  } else if (options.historyAsrSrt || options.historyBuildFixes || options.historyBuildStages || options.expectHistoryBuildBlobSha || options.historyPreviousSync || options.resume || options.rollbackRevision) throw new Error('REVISION_MODE_REQUIRED')
+  } else if (options.historyAsrSrt || options.historyBuildFixes || options.historyBuildStages || options.expectHistoryBuildBlobSha || options.historyPreviousSync || options.historyCanonical || options.historyCanonicalReceipt || options.expectHistoryCanonicalSha256 || options.resume || options.rollbackRevision) throw new Error('REVISION_MODE_REQUIRED')
   if ((options.resume || options.rollbackRevision) && (!options.apply || (options.resume && options.rollbackRevision))) throw new Error('REVISION_RECOVERY_OPTIONS_INVALID')
   if (options.appendOnly) {
     if (!/^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/u.test(options.pageId)) {
@@ -1898,6 +1904,64 @@ function revisionSaveCanonical(record, canonical) {
   const directory = fs.openSync(path.dirname(record.canonical_path), 'r')
   try { fs.fsyncSync(directory) } finally { fs.closeSync(directory) }
 }
+// 2026-10-10：上一版由 append-only 或舊機器同步的閱讀投影（含補回空窗、插播標示）沒有 revision sidecar；
+// 以出處可驗、SHA 綁定的上一版投影當完整單一來源，尾段仍須逐句全同才放行（complete-single-source-v2 不變）。
+// Codex 審查：任意檔案會把擷取下來的手改尾段洗成「已知來源」，所以出處只認同頁同步回執或 git commit blob，並固定預期 SHA。
+function revisionCanonicalHistory(options) {
+  if (!options.historyCanonical && !options.historyCanonicalReceipt && !options.expectHistoryCanonicalSha256) return null
+  const required = 'REVISION_HISTORY_CANONICAL_PROVENANCE_REQUIRED: --history-canonical＋--expect-history-canonical-sha256，檔案另帶同頁 --history-canonical-receipt'
+  if (!options.historyCanonical || !/^[0-9a-f]{64}$/u.test(options.expectHistoryCanonicalSha256 || '')) throw new Error(required)
+  const gitRef = options.historyCanonicalReceipt ? null : options.historyCanonical.match(/^([0-9a-f]{7,64}):([^:]+)$/u)
+  let bytes, binding
+  if (gitRef) {
+    if (path.isAbsolute(gitRef[2]) || gitRef[2].split('/').some((part) => !part || part === '.' || part === '..')) throw new Error(required)
+    const git = (args, input) => {
+      const result = spawnSync('git', ['-C', import.meta.dirname, ...args], { input, maxBuffer: 32 * 1024 * 1024 })
+      if (result.status !== 0) throw new Error(`REVISION_HISTORY_CANONICAL_GIT_FAILED: ${args[0]}`)
+      return result.stdout
+    }
+    const commit = git(['rev-parse', '--verify', `${gitRef[1]}^{commit}`]).toString().trim()
+    const blob = git(['rev-parse', '--verify', `${commit}:${gitRef[2]}`]).toString().trim()
+    if (git(['cat-file', '-t', blob]).toString().trim() !== 'blob') throw new Error('REVISION_HISTORY_CANONICAL_GIT_FAILED: not blob')
+    bytes = git(['cat-file', 'blob', blob])
+    if (git(['hash-object', '--stdin'], bytes).toString().trim() !== blob) throw new Error('REVISION_HISTORY_CANONICAL_GIT_FAILED: blob hash')
+    binding = { kind: 'git', declared_ref: options.historyCanonical, commit, path: gitRef[2], blob_sha: blob, sha256: sha256(bytes) }
+  } else {
+    if (!options.historyCanonicalReceipt) throw new Error(required)
+    // Codex R2：完成寫入會改寫 sync-state、本次 out-dir 也會被寫；回執必須是獨立、不會被本次改寫的副本，
+    // 否則 resume／rollback 會因出處對不上永久卡住。
+    // Codex R3：symlink 入口會被 rename 取代，所以宣告路徑、父目錄實路徑＋檔名、完整實路徑三者都要查。
+    const real = (target) => { try { return fs.realpathSync(target) } catch { return path.resolve(target) } }
+    const declared = path.resolve(options.historyCanonicalReceipt)
+    const receiptPaths = [declared, path.join(real(path.dirname(declared)), path.basename(declared)), real(declared)]
+    const outDirs = [path.resolve(options.outDir), real(options.outDir)]
+    const syncStates = [path.resolve(SYNC_STATE), real(SYNC_STATE)]
+    if (receiptPaths.some((candidate) => syncStates.includes(candidate) ||
+        outDirs.some((outDir) => candidate === outDir || candidate.startsWith(`${outDir}${path.sep}`)))) {
+      throw new Error('REVISION_HISTORY_CANONICAL_RECEIPT_MUTABLE: 回執不得是 data/notion-sync-state.json 或本次 out-dir 內的檔（含 symlink 入口）；請用獨立副本')
+    }
+    const file = path.resolve(options.historyCanonical)
+    try { bytes = fs.readFileSync(file) } catch { throw new Error('REVISION_HISTORY_CANONICAL_MISSING') }
+    let receiptBytes, record
+    try { receiptBytes = fs.readFileSync(options.historyCanonicalReceipt); record = JSON.parse(receiptBytes.toString('utf8'))?.[options.pageId] }
+    catch { throw new Error('REVISION_HISTORY_CANONICAL_PROVENANCE_MISMATCH: 回執不可讀') }
+    const fileSha = sha256(bytes)
+    const synced = record?.mode === 'append-only' ||
+      (record?.mode === 'append-transcript-revision' && record.readback_sha256 === record.canonical_sha256)
+    if (!record || record.page_id !== options.pageId || !synced || record.canonical_sha256 !== fileSha) {
+      throw new Error('REVISION_HISTORY_CANONICAL_PROVENANCE_MISMATCH: 回執不是同頁、未完成或 canonical SHA 不符')
+    }
+    binding = { kind: 'receipt', path: file, sha256: fileSha, receipt_path: options.historyCanonicalReceipt, receipt_sha256: sha256(receiptBytes) }
+  }
+  if (binding.sha256 !== options.expectHistoryCanonicalSha256) throw new Error('REVISION_HISTORY_CANONICAL_SHA_MISMATCH')
+  return { name: 'history_canonical', lines: revisionProjectionLines(bytes.toString('utf8')), strip_asr_marker: false, binding }
+}
+// 舊版快照／journal 沒有 history_canonical 欄位；缺欄位與 null 等價，有 binding 時仍嚴格比對。
+function revisionSourceHashesEqual(left, right) {
+  const normalized = (hashes) => hashes && typeof hashes === 'object' && !Array.isArray(hashes) && !Object.hasOwn(hashes, 'history_canonical')
+    ? { ...hashes, history_canonical: null } : hashes
+  return orderedJson(normalized(left)) === orderedJson(normalized(right))
+}
 function revisionPreviousSource(record, pageId) {
   if (!record || record.mode !== 'append-transcript-revision' || record.page_id !== pageId ||
       record.projection_algorithm !== 'notion-transcript-projection-v1' || !path.isAbsolute(record.canonical_path || '') ||
@@ -1963,6 +2027,7 @@ async function executeAppendTranscriptRevision({ options, canonical, canonicalSh
   const previousState = baseline ? baseline.previous_sync_state : (revisionReadSyncStates()[options.pageId] || null)
   const buildHistory = revisionBuildHistory(options, asrLines)
   const previousSource = options.historyPreviousSync ? revisionPreviousSource(previousState, options.pageId) : null
+  const canonicalHistory = revisionCanonicalHistory(options)
   const sourceHashes = {
     canonical: canonicalSha256,
     source: sha256(fs.readFileSync(options.sourceTranscript)),
@@ -1970,6 +2035,7 @@ async function executeAppendTranscriptRevision({ options, canonical, canonicalSh
     corrections: options.corrections ? sha256(fs.readFileSync(options.corrections)) : null,
     history_build: buildHistory?.binding || null,
     history_previous_sync: previousSource?.binding || null,
+    history_canonical: canonicalHistory?.binding || null,
     history_algorithm: 'complete-single-source-v2', projection_algorithm: 'notion-transcript-projection-v1',
   }
   const fetchView = async () => {
@@ -1983,7 +2049,7 @@ async function executeAppendTranscriptRevision({ options, canonical, canonicalSh
   }
   if (options.expectPrefixSnapshotSha256 && snapshotHash !== options.expectPrefixSnapshotSha256) throw new Error('REVISION_SNAPSHOT_HASH_MISMATCH')
   if (baseline && (baseline.schema !== 'notion-transcript-revision/v2' || baseline.page_id !== options.pageId || !Object.hasOwn(baseline, 'previous_sync_state') ||
-      orderedJson(baseline.source_hashes) !== orderedJson(sourceHashes) ||
+      !revisionSourceHashesEqual(baseline.source_hashes, sourceHashes) ||
       baseline.prefix_sha256 !== revisionTreeHash(baseline.prefix_trees) ||
       baseline.tail_sha256 !== revisionTreeHash(baseline.tail_trees) || !baseline.prefix_trees.length || !baseline.tail_trees.length ||
       !revisionHeading(baseline.tail_trees[0]))) throw new Error('REVISION_SNAPSHOT_INVALID')
@@ -2016,6 +2082,7 @@ async function executeAppendTranscriptRevision({ options, canonical, canonicalSh
     { name: 'projection', lines: revisionProjectionLines(canonical), strip_asr_marker: false },
     ...(buildHistory ? [{ name: 'history_build', lines: buildHistory.lines, strip_asr_marker: true }] : []),
     ...(previousSource ? [previousSource] : []),
+    ...(canonicalHistory ? [canonicalHistory] : []),
   ]
   const classification = classifyRevisionHistory(baseline.tail_trees, historySources)
   if (previousSource) {
@@ -2036,7 +2103,7 @@ async function executeAppendTranscriptRevision({ options, canonical, canonicalSh
   let journal = fs.existsSync(file('journal')) ? JSON.parse(fs.readFileSync(file('journal'), 'utf8')) : null
   if (journal && (journal.schema !== 'notion-transcript-revision-journal/v1' || journal.snapshot_sha256 !== snapshotHash ||
       journal.tail_sha256 !== baseline.tail_sha256 || journal.page_id !== options.pageId ||
-      orderedJson(journal.source_hashes) !== orderedJson(sourceHashes))) throw new Error('REVISION_JOURNAL_INVALID')
+      !revisionSourceHashesEqual(journal.source_hashes, sourceHashes))) throw new Error('REVISION_JOURNAL_INVALID')
   if (journal) {
     const owned = new Set([...baseline.tail_trees, ...journal.created].map((block) => block.id))
     const oldSet = new Set(baseline.tail_trees.map((block) => block.id))
@@ -2105,9 +2172,10 @@ async function executeAppendTranscriptRevision({ options, canonical, canonicalSh
       srt: sha256(fs.readFileSync(options.historyAsrSrt)), corrections: options.corrections ? sha256(fs.readFileSync(options.corrections)) : null,
       history_build: revisionBuildHistory(options, revisionAsrLines(options.historyAsrSrt))?.binding || null,
       history_previous_sync: options.historyPreviousSync ? revisionPreviousSource(previousState, options.pageId).binding : null,
+      history_canonical: revisionCanonicalHistory(options)?.binding || null,
       history_algorithm: 'complete-single-source-v2', projection_algorithm: 'notion-transcript-projection-v1',
     }
-    if (orderedJson(current) !== orderedJson(sourceHashes)) throw new Error('REVISION_SOURCE_CHANGED')
+    if (!revisionSourceHashesEqual(current, sourceHashes)) throw new Error('REVISION_SOURCE_CHANGED')
   }
   // Every phase requires exact whole-page order. Archived roots remain verifiable,
   // but their children are inaccessible; only the durable baseline proves their prior state.
