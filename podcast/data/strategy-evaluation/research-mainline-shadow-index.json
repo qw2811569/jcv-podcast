@@ -81,6 +81,17 @@
         "path": "ep60/research-mainline-shadow-settlement.json",
         "sha256": "5b7c93b8c84394bc4d058f4d8404f601b16ccc3c92865da09b9bc54a6ba53ccc"
       }
+    },
+    {
+      "episode": "ep62",
+      "cohort_kind": "WEEKLY",
+      "sequence": 6,
+      "selection_date": "2026-10-09",
+      "issuance_ref": null,
+      "settlement_ref": {
+        "path": "ep62/research-mainline-shadow-settlement.json",
+        "sha256": "523851a29973cce1c2dd8bc25072d53bb85bd6d72f5b84e383bdb1c458202099"
+      }
     }
   ],
   "reviews": [
