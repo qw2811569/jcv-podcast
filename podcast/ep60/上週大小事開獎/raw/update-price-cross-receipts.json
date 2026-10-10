@@ -1,0 +1,42 @@
+[
+  {
+    "path": "raw/finmind-price-3037-20261002-1008.json",
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=3037&start_date=2026-10-02&end_date=2026-10-08",
+    "retrieved_at": "2026-10-09T12:49:50.051692+00:00",
+    "http_status": 200,
+    "sha256": "200b465e16640a0eaf7fc78ffba1ea6013c31ef55150e3a90e1d5051fe1d1b04",
+    "bytes": 979
+  },
+  {
+    "path": "raw/finmind-price-8046-20261002-1008.json",
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=8046&start_date=2026-10-02&end_date=2026-10-08",
+    "retrieved_at": "2026-10-09T12:49:49.797467+00:00",
+    "http_status": 200,
+    "sha256": "922db8be9e521c815f7f06607b92986e0105327841e76d2f8e60a4cadf35df94",
+    "bytes": 976
+  },
+  {
+    "path": "raw/finmind-price-3189-20261002-1008.json",
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=3189&start_date=2026-10-02&end_date=2026-10-08",
+    "retrieved_at": "2026-10-09T12:49:49.796153+00:00",
+    "http_status": 200,
+    "sha256": "d62b5888809834970c3d57a1e6ee19b497878cb272050832de56a4d3867e29f9",
+    "bytes": 979
+  },
+  {
+    "path": "raw/finmind-price-2308-20261002-1008.json",
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=2308&start_date=2026-10-02&end_date=2026-10-08",
+    "retrieved_at": "2026-10-09T12:49:49.824503+00:00",
+    "http_status": 200,
+    "sha256": "231a8ee3b222ae245f604bff96a45b297850bab3975c7e1e01ca212d474fd879",
+    "bytes": 981
+  },
+  {
+    "path": "raw/finmind-price-3324-20261002-1008.json",
+    "url": "https://api.finmindtrade.com/api/v4/data?dataset=TaiwanStockPrice&data_id=3324&start_date=2026-10-02&end_date=2026-10-08",
+    "retrieved_at": "2026-10-09T12:49:50.046946+00:00",
+    "http_status": 200,
+    "sha256": "e06c9bf469db1e358d9816fd9c0f1f4b4d52ed08cd6654e1a5356cfca6406410",
+    "bytes": 967
+  }
+]

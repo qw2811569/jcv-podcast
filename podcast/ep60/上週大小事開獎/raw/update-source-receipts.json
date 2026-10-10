@@ -1,0 +1,400 @@
+[
+  {
+    "path": "raw/mops-revenue-3037-11509-refresh.html",
+    "url": "https://mopsov.twse.com.tw/mops/web/ajax_t05st10_ifrs",
+    "method": "POST",
+    "request_data": {
+      "encodeURIComponent": 1,
+      "step": 1,
+      "firstin": 1,
+      "off": 1,
+      "keyword4": "",
+      "code1": "",
+      "TYPEK": "all",
+      "checkbtn": "",
+      "queryName": "co_id",
+      "inpuType": "co_id",
+      "co_id": "3037",
+      "year": "115",
+      "month": "09"
+    },
+    "http_status": 200,
+    "retrieved_at": "2026-10-09T12:45:04.286398+00:00",
+    "sha256": "58478921850aa4d9e62682c500787a73e67a1d1a11310983e3b56dd55c742d62",
+    "bytes": 6468
+  },
+  {
+    "path": "raw/mops-revenue-8046-11509-refresh.html",
+    "url": "https://mopsov.twse.com.tw/mops/web/ajax_t05st10_ifrs",
+    "method": "POST",
+    "request_data": {
+      "encodeURIComponent": 1,
+      "step": 1,
+      "firstin": 1,
+      "off": 1,
+      "keyword4": "",
+      "code1": "",
+      "TYPEK": "all",
+      "checkbtn": "",
+      "queryName": "co_id",
+      "inpuType": "co_id",
+      "co_id": "8046",
+      "year": "115",
+      "month": "09"
+    },
+    "http_status": 200,
+    "retrieved_at": "2026-10-09T12:45:04.287388+00:00",
+    "sha256": "b5f3ca5fc242745aab1be6e88e4de15a3bf68be4e480e60ec39406c769900b36",
+    "bytes": 6474
+  },
+  {
+    "path": "raw/mops-revenue-3189-11509-refresh.html",
+    "url": "https://mopsov.twse.com.tw/mops/web/ajax_t05st10_ifrs",
+    "method": "POST",
+    "request_data": {
+      "encodeURIComponent": 1,
+      "step": 1,
+      "firstin": 1,
+      "off": 1,
+      "keyword4": "",
+      "code1": "",
+      "TYPEK": "all",
+      "checkbtn": "",
+      "queryName": "co_id",
+      "inpuType": "co_id",
+      "co_id": "3189",
+      "year": "115",
+      "month": "09"
+    },
+    "http_status": 200,
+    "retrieved_at": "2026-10-09T12:45:04.287862+00:00",
+    "sha256": "6eb023fa20c97f405d220d58abbb6db24fe1e6a38bcd5181a63c35f58a943bc9",
+    "bytes": 6441
+  },
+  {
+    "path": "raw/fed-minutes-20260916-refresh.html",
+    "url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20260916.htm",
+    "method": "GET",
+    "request_data": null,
+    "http_status": 200,
+    "retrieved_at": "2026-10-09T12:45:04.293075+00:00",
+    "sha256": "b439b1604da082376eb6eef312dc1930b49379fa1fd6556c2357e3295f5d15d4",
+    "bytes": 116192
+  },
+  {
+    "path": "raw/fed-release-20261007-refresh.html",
+    "url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261007a.htm",
+    "method": "GET",
+    "request_data": null,
+    "http_status": 200,
+    "retrieved_at": "2026-10-09T12:45:04.294887+00:00",
+    "sha256": "4a8ff6365769ef33ba533769cd74737b477d37ca26f936530531152433bfcc41",
+    "bytes": 82414
+  },
+  {
+    "path": "raw/bls-cpi-schedule-2026-refresh.html",
+    "url": "https://www.bls.gov/schedule/2026/home.htm",
+    "method": "GET",
+    "request_data": null,
+    "http_status": 403,
+    "retrieved_at": "2026-10-09T12:45:04.296839+00:00",
+    "sha256": "37dda827fc3a61db4eb0e3694d65f0d70c99da3cea05afa31933e8e349b68549",
+    "bytes": 1325
+  },
+  {
+    "path": "raw/twse_flow_2026-10-05.json",
+    "source_path": "ep62/每週台股大小事/raw/twse_flow_2026-10-05.json",
+    "url": "https://www.twse.com.tw/rwd/zh/fund/BFI82U?type=day&dayDate=20261005&response=json",
+    "sha256": "acf259e3a6682a1369b635cc5d6d476f95fe4638cb7fab8935c2943658f6a9da",
+    "bytes": 1567,
+    "copied_at": "2026-10-09T12:47:35.768815+00:00",
+    "retrieved_at": "2026-10-09T12:06:20.940506+00:00",
+    "retrieved_at_basis": "original file mtime; copy time separately recorded",
+    "evidence_type": "reused origin response"
+  },
+  {
+    "path": "raw/twse_index_2026-10-05.json",
+    "source_path": "ep62/每週台股大小事/raw/twse_index_2026-10-05.json",
+    "url": "https://www.twse.com.tw/exchangeReport/MI_INDEX?date=20261005&type=ALL&response=json",
+    "sha256": "910229d7876bbadad81162ddec2060b62cac1066137a684cf80f5b7d55327f1d",
+    "bytes": 4930285,
+    "copied_at": "2026-10-09T12:47:35.778020+00:00",
+    "retrieved_at": "2026-10-09T12:06:20.939010+00:00",
+    "retrieved_at_basis": "original file mtime; copy time separately recorded",
+    "evidence_type": "reused origin response"
+  },
+  {
+    "path": "raw/twse_flow_2026-10-06.json",
+    "source_path": "ep62/每週台股大小事/raw/twse_flow_2026-10-06.json",
+    "url": "https://www.twse.com.tw/rwd/zh/fund/BFI82U?type=day&dayDate=20261006&response=json",
+    "sha256": "5e607eded9976371f2a73650030dd09c6a1a9311a12d0134aec498a6b7fdcf1e",
+    "bytes": 1569,
+    "copied_at": "2026-10-09T12:47:35.865275+00:00",
+    "retrieved_at": "2026-10-09T12:06:20.971084+00:00",
+    "retrieved_at_basis": "original file mtime; copy time separately recorded",
+    "evidence_type": "reused origin response"
+  },
+  {
+    "path": "raw/twse_index_2026-10-06.json",
+    "source_path": "ep62/每週台股大小事/raw/twse_index_2026-10-06.json",
+    "url": "https://www.twse.com.tw/exchangeReport/MI_INDEX?date=20261006&type=ALL&response=json",
+    "sha256": "d4fe3d0265fbe09c646f336405e4d4c74749ea6ee49b55fad209090eafa50ad4",
+    "bytes": 4946052,
+    "copied_at": "2026-10-09T12:47:35.881709+00:00",
+    "retrieved_at": "2026-10-09T12:06:20.970010+00:00",
+    "retrieved_at_basis": "original file mtime; copy time separately recorded",
+    "evidence_type": "reused origin response"
+  },
+  {
+    "path": "raw/twse_flow_2026-10-07.json",
+    "source_path": "ep62/每週台股大小事/raw/twse_flow_2026-10-07.json",
+    "url": "https://www.twse.com.tw/rwd/zh/fund/BFI82U?type=day&dayDate=20261007&response=json",
+    "sha256": "1f50af310944b6725f1a3d7b99563c18d4f905240628842504719f7ed22fe8b6",
+    "bytes": 1570,
+    "copied_at": "2026-10-09T12:47:35.961639+00:00",
+    "retrieved_at": "2026-10-09T12:06:20.999791+00:00",
+    "retrieved_at_basis": "original file mtime; copy time separately recorded",
+    "evidence_type": "reused origin response"
+  },
+  {
+    "path": "raw/twse_index_2026-10-07.json",
+    "source_path": "ep62/每週台股大小事/raw/twse_index_2026-10-07.json",
+    "url": "https://www.twse.com.tw/exchangeReport/MI_INDEX?date=20261007&type=ALL&response=json",
+    "sha256": "e14292f4843c025418532bce517dbbe53f080f185d99e5c419e2b46247a07216",
+    "bytes": 4940591,
+    "copied_at": "2026-10-09T12:47:35.983301+00:00",
+    "retrieved_at": "2026-10-09T12:06:20.999010+00:00",
+    "retrieved_at_basis": "original file mtime; copy time separately recorded",
+    "evidence_type": "reused origin response"
+  },
+  {
+    "path": "raw/twse_flow_2026-10-08.json",
+    "source_path": "ep62/每週台股大小事/raw/twse_flow_2026-10-08.json",
+    "url": "https://www.twse.com.tw/rwd/zh/fund/BFI82U?type=day&dayDate=20261008&response=json",
+    "sha256": "e7aee4f8fdf93d2645ff0562061c4e778eecf7bd79fa71960db87aa1cfa0bc68",
+    "bytes": 1569,
+    "copied_at": "2026-10-09T12:47:36.071427+00:00",
+    "retrieved_at": "2026-10-09T12:06:21.033315+00:00",
+    "retrieved_at_basis": "original file mtime; copy time separately recorded",
+    "evidence_type": "reused origin response"
+  },
+  {
+    "path": "raw/twse_index_2026-10-08.json",
+    "source_path": "ep62/每週台股大小事/raw/twse_index_2026-10-08.json",
+    "url": "https://www.twse.com.tw/exchangeReport/MI_INDEX?date=20261008&type=ALL&response=json",
+    "sha256": "4331ce93cec00b3e5d77d0eb7ecba3bd53f30ff80089123c54a56622e1278719",
+    "bytes": 4952026,
+    "copied_at": "2026-10-09T12:47:36.090480+00:00",
+    "retrieved_at": "2026-10-09T12:06:21.032010+00:00",
+    "retrieved_at_basis": "original file mtime; copy time separately recorded",
+    "evidence_type": "reused origin response"
+  },
+  {
+    "path": "raw/news-abf-unimicron-20261008.html",
+    "source_path": "ep62/上週大小事開獎/raw/news-abf-unimicron-20261008.html",
+    "url": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=1f0b0b99-082d-4ba2-a14e-17776c984ff0",
+    "sha256": "e6e34aa52eb8a03f52d930b3509d38c7674e1962c328b78a0459acf1814ddb47",
+    "bytes": 62119,
+    "copied_at": "2026-10-09T12:47:36.171193+00:00",
+    "retrieved_at": "2026-10-09T12:03:38.072777+00:00",
+    "retrieved_at_basis": "original file mtime; copy time separately recorded",
+    "evidence_type": "origin response"
+  },
+  {
+    "path": "raw/news-abf-nanya-20261003.html",
+    "source_path": "ep62/上週大小事開獎/raw/news-abf-nanya-20261003.html",
+    "url": "https://stock.ltn.com.tw/article/phkrjhvswlha",
+    "sha256": "8076edc48cdc37d932316525ea32109248b2636b3978d6d0cae50a3bfbe32dc3",
+    "bytes": 25444,
+    "copied_at": "2026-10-09T12:47:36.171431+00:00",
+    "retrieved_at": "2026-10-09T12:03:38.059566+00:00",
+    "retrieved_at_basis": "original file mtime; copy time separately recorded",
+    "evidence_type": "origin response"
+  },
+  {
+    "path": "raw/news-abf-kinsus-20261006.html",
+    "source_path": "ep62/上週大小事開獎/raw/news-abf-kinsus-20261006.html",
+    "url": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=d605e548-e8a6-4272-8e08-13d351610966",
+    "sha256": "f697017d8d5040ac89f23052d7a41ed0475fee9905b7a05175f9307a65f8b5d6",
+    "bytes": 62024,
+    "copied_at": "2026-10-09T12:47:36.171803+00:00",
+    "retrieved_at": "2026-10-09T12:03:38.091413+00:00",
+    "retrieved_at_basis": "original file mtime; copy time separately recorded",
+    "evidence_type": "origin response"
+  },
+  {
+    "path": "raw/treasury-par-yield-2026-refresh.csv",
+    "source_path": "ep62/上週大小事開獎/raw/treasury-par-yield-2026-refresh.csv",
+    "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv",
+    "sha256": "53929f9c319b17394308fed7b944187215c2b0f0996d1efc4a2c923488eaa05b",
+    "bytes": 15824,
+    "copied_at": "2026-10-09T12:47:36.172009+00:00",
+    "retrieved_at": "2026-10-09T12:03:55.604094+00:00",
+    "retrieved_at_basis": "original file mtime; copy time separately recorded",
+    "evidence_type": "origin response"
+  },
+  {
+    "path": "raw/news-fed-ap-web-readback.json",
+    "source_path": "ep62/上週大小事開獎/raw/news-fed-ap-web-readback.json",
+    "url": "https://apnews.com/article/b7ed20e31e1a6fa5da6d78e5fe35b0c3",
+    "sha256": "f7409583c8e5451c5bcd24205e3513e315076bd92f75897b10d9148dc60eba72",
+    "bytes": 467,
+    "copied_at": "2026-10-09T12:47:36.172206+00:00",
+    "retrieved_at": "2026-10-09T12:07:00.293920+00:00",
+    "retrieved_at_basis": "original file mtime; copy time separately recorded",
+    "evidence_type": "web.run readback"
+  },
+  {
+    "path": "raw/news-passives-20261008.html",
+    "source_path": "ep62/上週大小事開獎/raw/news-passives-20261008.html",
+    "url": "https://www.yuanta.com.tw/eYuanta/Securities/News/GetAPItem?Type=StockTodayNews&id=202610080121746",
+    "sha256": "7e3220051ae4a27a9fc5a5b25c849377e199b1759cfa816ffc2864e852c438a9",
+    "bytes": 198105,
+    "copied_at": "2026-10-09T12:47:36.172653+00:00",
+    "retrieved_at": "2026-10-09T12:06:18.562815+00:00",
+    "retrieved_at_basis": "original file mtime; copy time separately recorded",
+    "evidence_type": "origin response"
+  },
+  {
+    "path": "raw/46c9e97586d8888800d25df2347409384a8b45092291764d4a41dbe275b258fd.json",
+    "source_path": "data/raw/46c9e97586d8888800d25df2347409384a8b45092291764d4a41dbe275b258fd.json",
+    "url": "https://www.twse.com.tw/exchangeReport/MI_INDEX?date=20261002&type=ALLBUT0999&response=json",
+    "sha256": "46c9e97586d8888800d25df2347409384a8b45092291764d4a41dbe275b258fd",
+    "bytes": 239210,
+    "copied_at": "2026-10-09T12:47:36.183171+00:00",
+    "retrieved_at": "2026-10-09T09:07:11.594341+00:00",
+    "retrieved_at_basis": "original file mtime; copy time separately recorded",
+    "evidence_type": "reused origin response"
+  },
+  {
+    "path": "raw/0e31794eb84556e0bffe59a2187993bad2e740538fd2fee778d42aa9e24e105c.json",
+    "source_path": "data/raw/0e31794eb84556e0bffe59a2187993bad2e740538fd2fee778d42aa9e24e105c.json",
+    "url": "https://www.twse.com.tw/exchangeReport/MI_INDEX?date=20261005&type=ALLBUT0999&response=json",
+    "sha256": "0e31794eb84556e0bffe59a2187993bad2e740538fd2fee778d42aa9e24e105c",
+    "bytes": 240298,
+    "copied_at": "2026-10-09T12:47:36.183893+00:00",
+    "retrieved_at": "2026-10-09T09:06:59.434352+00:00",
+    "retrieved_at_basis": "original file mtime; copy time separately recorded",
+    "evidence_type": "reused origin response"
+  },
+  {
+    "path": "raw/c7ba3cd60de37e4c5579bf3b74b8b22affeca8d3ca7ed39b567d6441fef064b6.json",
+    "source_path": "data/raw/c7ba3cd60de37e4c5579bf3b74b8b22affeca8d3ca7ed39b567d6441fef064b6.json",
+    "url": "https://www.twse.com.tw/exchangeReport/MI_INDEX?date=20261006&type=ALLBUT0999&response=json",
+    "sha256": "c7ba3cd60de37e4c5579bf3b74b8b22affeca8d3ca7ed39b567d6441fef064b6",
+    "bytes": 239114,
+    "copied_at": "2026-10-09T12:47:36.184445+00:00",
+    "retrieved_at": "2026-10-09T09:07:02.516349+00:00",
+    "retrieved_at_basis": "original file mtime; copy time separately recorded",
+    "evidence_type": "reused origin response"
+  },
+  {
+    "path": "raw/5222d9dd340b4745cd38d66aa9a97f78a96377d613f05ae9193cf26c8d156cff.json",
+    "source_path": "data/raw/5222d9dd340b4745cd38d66aa9a97f78a96377d613f05ae9193cf26c8d156cff.json",
+    "url": "https://www.twse.com.tw/exchangeReport/MI_INDEX?date=20261007&type=ALLBUT0999&response=json",
+    "sha256": "5222d9dd340b4745cd38d66aa9a97f78a96377d613f05ae9193cf26c8d156cff",
+    "bytes": 238363,
+    "copied_at": "2026-10-09T12:47:36.184943+00:00",
+    "retrieved_at": "2026-10-09T09:07:05.601346+00:00",
+    "retrieved_at_basis": "original file mtime; copy time separately recorded",
+    "evidence_type": "reused origin response"
+  },
+  {
+    "path": "raw/bb65a31c40e05656e8adbbc1179182f2f03061cbe3570aa6a973be06ab1e2484.json",
+    "source_path": "data/raw/bb65a31c40e05656e8adbbc1179182f2f03061cbe3570aa6a973be06ab1e2484.json",
+    "url": "https://www.twse.com.tw/exchangeReport/MI_INDEX?date=20261008&type=ALLBUT0999&response=json",
+    "sha256": "bb65a31c40e05656e8adbbc1179182f2f03061cbe3570aa6a973be06ab1e2484",
+    "bytes": 239065,
+    "copied_at": "2026-10-09T12:47:36.185561+00:00",
+    "retrieved_at": "2026-10-09T09:07:08.594343+00:00",
+    "retrieved_at_basis": "original file mtime; copy time separately recorded",
+    "evidence_type": "reused origin response"
+  },
+  {
+    "path": "raw/tpex-close-2026-10-02.json",
+    "url": "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/10/02&response=json",
+    "http_status": 200,
+    "retrieved_at": "2026-10-09T12:47:36.186566+00:00",
+    "sha256": "1694fade3a2f98a433376b7a0410e5114aed2a4bf891bbc1036b142ba89888c1",
+    "bytes": 1796554,
+    "evidence_type": "origin response"
+  },
+  {
+    "path": "raw/tpex-close-2026-10-05.json",
+    "url": "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/10/05&response=json",
+    "http_status": 200,
+    "retrieved_at": "2026-10-09T12:47:36.187715+00:00",
+    "sha256": "c387e24da79739db89b1e26bf01ab30a81241a695d345857d426e4f2bf0bbb21",
+    "bytes": 1826202,
+    "evidence_type": "origin response"
+  },
+  {
+    "path": "raw/tpex-close-2026-10-06.json",
+    "url": "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/10/06&response=json",
+    "http_status": 200,
+    "retrieved_at": "2026-10-09T12:47:36.191812+00:00",
+    "sha256": "f797b9d4ebb0d8368a00851004f441ff67ecbaa984caacc74adc1b189e09dee5",
+    "bytes": 1841867,
+    "evidence_type": "origin response"
+  },
+  {
+    "path": "raw/tpex-close-2026-10-07.json",
+    "url": "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/10/07&response=json",
+    "http_status": 200,
+    "retrieved_at": "2026-10-09T12:47:36.193462+00:00",
+    "sha256": "efa2918c775608a1d82d8073ff659592dac41a9cf4d504a78e25b87a2f853a9b",
+    "bytes": 1846811,
+    "evidence_type": "origin response"
+  },
+  {
+    "path": "raw/tpex-close-2026-10-08.json",
+    "url": "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/10/08&response=json",
+    "http_status": 200,
+    "retrieved_at": "2026-10-09T12:47:36.194840+00:00",
+    "sha256": "65023a6204cb68246085e2a4a6fe6b81f5b9bec19d88422f8953e44c1772b15a",
+    "bytes": 1841812,
+    "evidence_type": "origin response"
+  },
+  {
+    "path": "raw/news-taiwan-20261005.html",
+    "url": "https://news.tvbs.com.tw/money/4032013",
+    "http_status": 200,
+    "retrieved_at": "2026-10-09T12:47:36.196491+00:00",
+    "sha256": "47dfef1fcf6c3ee461ebb81a1032d50ddf99e1ddfe69be4762f9c3303d6d1ca2",
+    "bytes": 242636,
+    "evidence_type": "origin response"
+  },
+  {
+    "path": "raw/news-taiwan-20261008.html",
+    "url": "https://www.cna.com.tw/news/afe/202610080277.aspx",
+    "http_status": 403,
+    "retrieved_at": "2026-10-09T12:47:36.198227+00:00",
+    "sha256": "c996c0469ef05ff6fdd1f7cefbc3f7e109bb21969de42fcf591498a828a7ad5f",
+    "bytes": 134,
+    "evidence_type": "origin response"
+  },
+  {
+    "path": "raw/bls-cpi-oct2026.html",
+    "url": "https://www.bls.gov/schedule/2026/10_sched.htm",
+    "http_status": 403,
+    "retrieved_at": "2026-10-09T12:47:36.210178+00:00",
+    "sha256": "bfb3ee0e82ff819a9c3fea97f8acbc3c326540cedae4c7fba1e37ce092325b49",
+    "bytes": 1325,
+    "evidence_type": "origin response"
+  },
+  {
+    "path": "raw/news-us-yield-20261008-refresh.html",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/markets-news-oct-8-2026-105400965.html",
+    "http_status": 429,
+    "sha256": "0d24c98db98d3b4a87b9626a026e7d72c99754ab6bd88211a17bc372350b7d89",
+    "retrieved_at": "2026-10-09T13:19:12.601843+00:00",
+    "evidence_type": "HTTP failure response"
+  },
+  {
+    "path": "raw/update-yield-news-readback.json",
+    "url": "https://finance.yahoo.com/markets/stocks/articles/markets-news-oct-8-2026-105400965.html",
+    "sha256": "207e3dc0acc2da3d800385104b1a5eee093c0ef09e7f8e37fdecce6a12db5598",
+    "retrieved_at": "2026-10-09T13:19:12.602078+00:00",
+    "evidence_type": "web search readback, not origin HTTP"
+  }
+]

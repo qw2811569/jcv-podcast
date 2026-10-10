@@ -1,0 +1,310 @@
+{
+  "as_of": "2026-10-09",
+  "market_as_of": "2026-10-08",
+  "original_window": {
+    "start": "2026-09-29",
+    "end": "2026-10-02"
+  },
+  "revenue": [
+    {
+      "code": "3037",
+      "name": "欣興",
+      "period": "2026-09",
+      "revenue_thousand_ntd": 18650679,
+      "revenue_100m_ntd": 186.51,
+      "yoy_pct": 64.67,
+      "original_line_100m_ntd": 170,
+      "passed": true
+    },
+    {
+      "code": "8046",
+      "name": "南電",
+      "period": "2026-09",
+      "revenue_thousand_ntd": 5585816,
+      "revenue_100m_ntd": 55.86,
+      "yoy_pct": 57.82,
+      "original_line_100m_ntd": 54,
+      "passed": true
+    },
+    {
+      "code": "3189",
+      "name": "景碩",
+      "period": "2026-09",
+      "revenue_thousand_ntd": 5181276,
+      "revenue_100m_ntd": 51.81,
+      "yoy_pct": 44.47,
+      "original_line_100m_ntd": 47,
+      "passed": true
+    }
+  ],
+  "market": [
+    {
+      "date": "2026-10-05",
+      "date_label": "2026-10-05(Mon)",
+      "index_close": 49712.04,
+      "index_change_points": 1236.3,
+      "foreign_ex_dealer_net_100m_ntd": 718.96608245
+    },
+    {
+      "date": "2026-10-06",
+      "date_label": "2026-10-06(Tue)",
+      "index_close": 49822.55,
+      "index_change_points": 110.51,
+      "foreign_ex_dealer_net_100m_ntd": -66.5734161
+    },
+    {
+      "date": "2026-10-07",
+      "date_label": "2026-10-07(Wed)",
+      "index_close": 49806.37,
+      "index_change_points": -16.18,
+      "foreign_ex_dealer_net_100m_ntd": -130.43886365
+    },
+    {
+      "date": "2026-10-08",
+      "date_label": "2026-10-08(Thu)",
+      "index_close": 49313.44,
+      "index_change_points": -492.93,
+      "foreign_ex_dealer_net_100m_ntd": -758.5229349
+    }
+  ],
+  "prices": [
+    {
+      "code": "3037",
+      "name": "欣興",
+      "date": "2026-10-02",
+      "date_label": "2026-10-02(Fri)",
+      "close_ntd": 1305.0,
+      "raw_path": "raw/46c9e97586d8888800d25df2347409384a8b45092291764d4a41dbe275b258fd.json"
+    },
+    {
+      "code": "8046",
+      "name": "南電",
+      "date": "2026-10-02",
+      "date_label": "2026-10-02(Fri)",
+      "close_ntd": 1460.0,
+      "raw_path": "raw/46c9e97586d8888800d25df2347409384a8b45092291764d4a41dbe275b258fd.json"
+    },
+    {
+      "code": "3189",
+      "name": "景碩",
+      "date": "2026-10-02",
+      "date_label": "2026-10-02(Fri)",
+      "close_ntd": 1050.0,
+      "raw_path": "raw/46c9e97586d8888800d25df2347409384a8b45092291764d4a41dbe275b258fd.json"
+    },
+    {
+      "code": "2308",
+      "name": "台達電",
+      "date": "2026-10-02",
+      "date_label": "2026-10-02(Fri)",
+      "close_ntd": 1885.0,
+      "raw_path": "raw/46c9e97586d8888800d25df2347409384a8b45092291764d4a41dbe275b258fd.json"
+    },
+    {
+      "code": "3324",
+      "name": "雙鴻",
+      "date": "2026-10-02",
+      "date_label": "2026-10-02(Fri)",
+      "close_ntd": 1505.0,
+      "raw_path": "raw/tpex-close-2026-10-02.json"
+    },
+    {
+      "code": "3037",
+      "name": "欣興",
+      "date": "2026-10-05",
+      "date_label": "2026-10-05(Mon)",
+      "close_ntd": 1325.0,
+      "raw_path": "raw/0e31794eb84556e0bffe59a2187993bad2e740538fd2fee778d42aa9e24e105c.json"
+    },
+    {
+      "code": "8046",
+      "name": "南電",
+      "date": "2026-10-05",
+      "date_label": "2026-10-05(Mon)",
+      "close_ntd": 1495.0,
+      "raw_path": "raw/0e31794eb84556e0bffe59a2187993bad2e740538fd2fee778d42aa9e24e105c.json"
+    },
+    {
+      "code": "3189",
+      "name": "景碩",
+      "date": "2026-10-05",
+      "date_label": "2026-10-05(Mon)",
+      "close_ntd": 1095.0,
+      "raw_path": "raw/0e31794eb84556e0bffe59a2187993bad2e740538fd2fee778d42aa9e24e105c.json"
+    },
+    {
+      "code": "2308",
+      "name": "台達電",
+      "date": "2026-10-05",
+      "date_label": "2026-10-05(Mon)",
+      "close_ntd": 2005.0,
+      "raw_path": "raw/0e31794eb84556e0bffe59a2187993bad2e740538fd2fee778d42aa9e24e105c.json"
+    },
+    {
+      "code": "3324",
+      "name": "雙鴻",
+      "date": "2026-10-05",
+      "date_label": "2026-10-05(Mon)",
+      "close_ntd": 1550.0,
+      "raw_path": "raw/tpex-close-2026-10-05.json"
+    },
+    {
+      "code": "3037",
+      "name": "欣興",
+      "date": "2026-10-06",
+      "date_label": "2026-10-06(Tue)",
+      "close_ntd": 1310.0,
+      "raw_path": "raw/c7ba3cd60de37e4c5579bf3b74b8b22affeca8d3ca7ed39b567d6441fef064b6.json"
+    },
+    {
+      "code": "8046",
+      "name": "南電",
+      "date": "2026-10-06",
+      "date_label": "2026-10-06(Tue)",
+      "close_ntd": 1505.0,
+      "raw_path": "raw/c7ba3cd60de37e4c5579bf3b74b8b22affeca8d3ca7ed39b567d6441fef064b6.json"
+    },
+    {
+      "code": "3189",
+      "name": "景碩",
+      "date": "2026-10-06",
+      "date_label": "2026-10-06(Tue)",
+      "close_ntd": 1070.0,
+      "raw_path": "raw/c7ba3cd60de37e4c5579bf3b74b8b22affeca8d3ca7ed39b567d6441fef064b6.json"
+    },
+    {
+      "code": "2308",
+      "name": "台達電",
+      "date": "2026-10-06",
+      "date_label": "2026-10-06(Tue)",
+      "close_ntd": 2050.0,
+      "raw_path": "raw/c7ba3cd60de37e4c5579bf3b74b8b22affeca8d3ca7ed39b567d6441fef064b6.json"
+    },
+    {
+      "code": "3324",
+      "name": "雙鴻",
+      "date": "2026-10-06",
+      "date_label": "2026-10-06(Tue)",
+      "close_ntd": 1530.0,
+      "raw_path": "raw/tpex-close-2026-10-06.json"
+    },
+    {
+      "code": "3037",
+      "name": "欣興",
+      "date": "2026-10-07",
+      "date_label": "2026-10-07(Wed)",
+      "close_ntd": 1305.0,
+      "raw_path": "raw/5222d9dd340b4745cd38d66aa9a97f78a96377d613f05ae9193cf26c8d156cff.json"
+    },
+    {
+      "code": "8046",
+      "name": "南電",
+      "date": "2026-10-07",
+      "date_label": "2026-10-07(Wed)",
+      "close_ntd": 1480.0,
+      "raw_path": "raw/5222d9dd340b4745cd38d66aa9a97f78a96377d613f05ae9193cf26c8d156cff.json"
+    },
+    {
+      "code": "3189",
+      "name": "景碩",
+      "date": "2026-10-07",
+      "date_label": "2026-10-07(Wed)",
+      "close_ntd": 1100.0,
+      "raw_path": "raw/5222d9dd340b4745cd38d66aa9a97f78a96377d613f05ae9193cf26c8d156cff.json"
+    },
+    {
+      "code": "2308",
+      "name": "台達電",
+      "date": "2026-10-07",
+      "date_label": "2026-10-07(Wed)",
+      "close_ntd": 1990.0,
+      "raw_path": "raw/5222d9dd340b4745cd38d66aa9a97f78a96377d613f05ae9193cf26c8d156cff.json"
+    },
+    {
+      "code": "3324",
+      "name": "雙鴻",
+      "date": "2026-10-07",
+      "date_label": "2026-10-07(Wed)",
+      "close_ntd": 1525.0,
+      "raw_path": "raw/tpex-close-2026-10-07.json"
+    },
+    {
+      "code": "3037",
+      "name": "欣興",
+      "date": "2026-10-08",
+      "date_label": "2026-10-08(Thu)",
+      "close_ntd": 1270.0,
+      "raw_path": "raw/bb65a31c40e05656e8adbbc1179182f2f03061cbe3570aa6a973be06ab1e2484.json"
+    },
+    {
+      "code": "8046",
+      "name": "南電",
+      "date": "2026-10-08",
+      "date_label": "2026-10-08(Thu)",
+      "close_ntd": 1475.0,
+      "raw_path": "raw/bb65a31c40e05656e8adbbc1179182f2f03061cbe3570aa6a973be06ab1e2484.json"
+    },
+    {
+      "code": "3189",
+      "name": "景碩",
+      "date": "2026-10-08",
+      "date_label": "2026-10-08(Thu)",
+      "close_ntd": 1075.0,
+      "raw_path": "raw/bb65a31c40e05656e8adbbc1179182f2f03061cbe3570aa6a973be06ab1e2484.json"
+    },
+    {
+      "code": "2308",
+      "name": "台達電",
+      "date": "2026-10-08",
+      "date_label": "2026-10-08(Thu)",
+      "close_ntd": 1965.0,
+      "raw_path": "raw/bb65a31c40e05656e8adbbc1179182f2f03061cbe3570aa6a973be06ab1e2484.json"
+    },
+    {
+      "code": "3324",
+      "name": "雙鴻",
+      "date": "2026-10-08",
+      "date_label": "2026-10-08(Thu)",
+      "close_ntd": 1520.0,
+      "raw_path": "raw/tpex-close-2026-10-08.json"
+    }
+  ],
+  "yield_series": [
+    {
+      "date": "2026-10-02",
+      "date_label": "2026-10-02(Fri)",
+      "ten_year_pct": 5.28
+    },
+    {
+      "date": "2026-10-05",
+      "date_label": "2026-10-05(Mon)",
+      "ten_year_pct": 5.31
+    },
+    {
+      "date": "2026-10-06",
+      "date_label": "2026-10-06(Tue)",
+      "ten_year_pct": 5.27
+    },
+    {
+      "date": "2026-10-07",
+      "date_label": "2026-10-07(Wed)",
+      "ten_year_pct": 5.28
+    },
+    {
+      "date": "2026-10-08",
+      "date_label": "2026-10-08(Thu)",
+      "ten_year_pct": 5.22
+    }
+  ],
+  "yield": {
+    "date": "2026-10-08",
+    "date_label": "2026-10-08(Thu)",
+    "ten_year_pct": 5.22
+  },
+  "cpi_checkpoint": {
+    "scheduled_date": "2026-10-14",
+    "date_label": "2026-10-14(Wed)",
+    "status_as_of_20261009": "not_yet_released",
+    "source": "BLS October 2026 schedule via web readback, raw/update-web-readback.json"
+  }
+}

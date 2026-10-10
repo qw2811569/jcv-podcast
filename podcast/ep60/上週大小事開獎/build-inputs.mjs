@@ -14,6 +14,8 @@ const rawHash = name => hash(fs.readFileSync(path.join(dir, 'raw', name)));
 const win = { start: '2026-09-29', end: '2026-10-02', timezone: 'Asia/Taipei' };
 const boardAt = '2026-10-02T16:02:34+08:00';
 const fetchedAt = '2026-10-02T20:45:00+08:00';
+const updateAt = JSON.parse(fs.readFileSync(path.join(dir, 'raw', 'update-metadata.json'), 'utf8')).exported_at;
+const updatedLabel = cardDateLabel('2026-10-09');
 const cacheAt = '2026-10-02T18:52:00+08:00';
 
 const citationLabels = { '臺灣證券交易所': '證交所', '證券櫃檯買賣中心': '櫃買中心' };
@@ -90,6 +92,54 @@ const sources = [
     'https://www.twse.com.tw/rwd/zh/afterTrading/FMTQIK?date=20261001&response=json', '2026-10-01', cacheAt,
     receipt(rawHash('twse-fmtqik-20261001.json'))),
 ];
+
+// 本人2026-10-09明確授權未發布卡補後續，保留原事件窗。窗外來源另落 followup-evidence.json，
+// 不拿新公布值當原週結算依據；source-map 和更新查核另逐項驗原件。
+const originalSources = [...sources];
+const updateReceipts = JSON.parse(fs.readFileSync(path.join(dir, 'raw', 'update-source-receipts.json'), 'utf8'));
+const updateSource = (id, kind, authority, publisher, title, name, published, urlOverride) => {
+  const row = updateReceipts.find(r => r.path === 'raw/' + name);
+  if (!row || !row.sha256 || row.http_status && row.http_status !== 200) throw new Error('缺有效來源收據：' + name);
+  return source(id, kind, authority, publisher, title, urlOverride ?? row.url, published,
+    new Date(row.retrieved_at).toISOString().replace(/\.\d{3}Z$/, 'Z'), receipt(rawHash(name)));
+};
+const updates = [
+  ...[['3037','欣興','2026-10-08'], ['8046','南電','2026-10-03'], ['3189','景碩','2026-10-06']].map(([code,name,date]) =>
+    updateSource('mops-revenue-'+code+'-202609', 'official', 'mops', '公開資訊觀測站',
+      name+'民國115年09月合併營業收入，新台幣仟元', 'mops-revenue-'+code+'-11509-refresh.html', date)),
+  ...[['3037','欣興','news-abf-unimicron-20261008.html','2026-10-08'],
+      ['8046','南電','news-abf-nanya-20261003.html','2026-10-03'],
+      ['3189','景碩','news-abf-kinsus-20261006.html','2026-10-06']].map(([code,name,file,date]) =>
+    updateSource('news-revenue-'+code+'-202609', 'news', null, code === '8046' ? '自由時報（財富自由）' : 'MoneyDJ', name+'九月營收公布當日新聞',file,date)),
+  ...['2026-10-05','2026-10-06','2026-10-07','2026-10-08'].map(date =>
+    updateSource('twse-bfi82u-'+date.replaceAll('-','')+'-update', 'official', 'twse', '臺灣證券交易所',
+      cardDateLabel(date)+'上市外陸資買賣超（不含外資自營商），金額非張數', 'twse_flow_'+date+'.json',date)),
+  updateSource('twse-index-20261005-update','official','twse','臺灣證券交易所','2026-10-05(Mon)加權價格指數漲1236.30點','twse_index_2026-10-05.json','2026-10-05'),
+  updateSource('tvbs-market-20261005','news',null,'TVBS','2026-10-05(Mon)台股漲1236點、外資買超約719億','news-taiwan-20261005.html','2026-10-05'),
+  updateSource('fed-minutes-20260916-update','official','federal-reserve','Federal Reserve','九月會議紀錄：美東2026-10-07(Wed)公布，台北2026-10-08(Thu)凌晨','fed-minutes-20260916-refresh.html','2026-10-07'),
+  updateSource('ap-fed-minutes-20261007','news',null,'Associated Press','多數官員認為年內再升息可能適當；這是九月會議討論','news-fed-ap-web-readback.json','2026-10-07'),
+  updateSource('treasury-yield-20261005-update','official','us-treasury','U.S. Department of the Treasury','2026-10-02(Fri)至2026-10-08(Thu)十年期財政部日資料，最新5.22%','treasury-par-yield-2026-refresh.csv','2026-10-08'),
+];
+sources.push(...updates);
+const webReadbackSource = (id,kind,authority,publisher,title,url,name,published) =>
+  source(id,kind,authority,publisher,title,url,published,updateAt,receipt(rawHash(name)));
+sources.push(
+  webReadbackSource('bls-cpi-20261014-schedule','official','bls','U.S. Bureau of Labor Statistics','九月CPI預定2026-10-14(Wed)美東08:30公布；截至更新日未公布','https://www.bls.gov/schedule/2026/10_sched.htm','update-web-readback.json',null),
+  webReadbackSource('market-news-cross-update','news',null,'自由時報／市場資料交叉','外資轉賣、十年期高檔及三條線收盤第二來源；逐項來源見source-map','https://ec.ltn.com.tw/amp/article/breakingnews/5598802','update-market-news-readback.json','2026-10-07'),
+  ...['2026-10-02','2026-10-05','2026-10-06','2026-10-07','2026-10-08'].map(date =>
+    updateSource('tpex-close-'+date.replaceAll('-','')+'-update','official','tpex','證券櫃檯買賣中心','雙鴻 '+cardDateLabel(date)+' 收盤行情','tpex-close-'+date+'.json',date)),
+);
+sources.push(webReadbackSource('news-yield-20261008-update','news',null,'Investopedia／Yahoo Finance','2026-10-08(Thu)十年期市場晚盤回落至約5.23%，與財政部日資料5.22%只核方向','https://finance.yahoo.com/markets/stocks/articles/markets-news-oct-8-2026-105400965.html','update-yield-news-readback.json','2026-10-08'));
+const verified = JSON.parse(fs.readFileSync(path.join(dir,'raw','update-verified-facts.json'),'utf8'));
+for (const date of ['2026-10-02','2026-10-05','2026-10-06','2026-10-07','2026-10-08']) {
+  const row = verified.prices.find(r => r.date === date && r.code === '3037');
+  sources.push(updateSource('twse-close-'+date.replaceAll('-','')+'-update','official','twse','臺灣證券交易所','載板與台達電 '+cardDateLabel(date)+' 收盤行情',path.basename(row.raw_path),date));
+}
+for (const code of ['3037','8046','3189','2308','3324']) {
+  const row = JSON.parse(fs.readFileSync(path.join(dir,'raw','update-price-cross-receipts.json'),'utf8')).find(r=>r.path.includes(code));
+  sources.push(source('finmind-price-'+code+'-update','secondary',null,'FinMind','2026-10-02(Fri) 至 2026-10-08(Thu) 逐日收盤交叉核對',row.url,'2026-10-08',new Date(row.retrieved_at).toISOString().replace(/\.\d{3}Z$/,'Z'),receipt(rawHash(path.basename(row.path)))));
+}
+
 const events = [
   {
     event_id: 'taiwan-reopen-20260929', event_type: 'single', market: 'taiwan', category: 'market_mechanics',
@@ -121,8 +171,8 @@ const events = [
 ];
 const feed = {
   schema_version: 'weekly-taiwan-watch-feed/v1', episode: 'EP60', series: '每週台股大小事', window: win,
-  export: { producer: 'calendar-contract/v1', mode: 'machine_generated', exported_at: '2026-10-02T12:50:00Z', coverage: 'configured' },
-  sources, candidates: events,
+  export: { producer: 'calendar-contract/v1', mode: 'retrospective_correction', exported_at: updateAt, coverage: 'configured' },
+  sources: originalSources, candidates: events,
 };
 const feedRaw = serializeJson(feed);
 const calendar = generateWeeklyTaiwanWatchCalendar(feed, feedRaw);
@@ -135,46 +185,67 @@ const slot = (i, event_id, headline, watch, details, tone = 'light') => {
   return {
     role: 'review-' + i, event_id, evidence_claim_ids: ev.evidence_groups.map(group => group.claim_id),
     section: 'review', box_label: '消息之後', date_label: dateLabel,
-    tone, headline, watch, details: details.map(([label, text]) => ({ label, text })),
+    tone, headline, watch, footer_note: i === 1 ? '後續股價：' + cardDateLabel('2026-10-02') + ' 至 ' + cardDateLabel('2026-10-08') : '更新至 ' + updatedLabel, details: details.map(([label, text]) => ({ label, text })),
   };
 };
 const editorial = {
   schema_version: 'weekly-taiwan-watch-editorial/v3', scope_id: 'weekly_event_review', episode: 'EP60', window: win,
   calendar_sha256: hash(calRaw),
-  authored_from: 'EP58 每週台股大小事三格預告；ep60/cowork/staged/event-review-verdicts.json 主筆研究判讀；證交所、櫃買中心、美國官方發布原件與第二來源本輪封存。',
+  authored_from: 'EP58 預告與 EP60 原已錄判讀保留；2026-10-09 未發布卡後續更新，採 MOPS 重抓、TWSE／TPEx 年份日期驗證原件、FinMind 逐日交叉及公布當日新聞。來源 SHA 與截點見本卡 raw/ 與 source-map.md。',
   cover: {
-    kicker: '外資、載板、美國物價與就業',
-    headline: '利率壓在5%以上，南電一週漲近兩成',
+    kicker: '載板營收與台股外資',
+    headline: '南電營收過線，上市外資連賣',
     headline_subject: { event_id: 'taiwan-reopen-20260929', stock_name: '南電', stock_code: '8046', evidence_claim_ids: ['taiwan-reopen-result'] },
-    question: '美國物價與製造業訂單都比八月熱，十年期衝到5.29%。外資只賣一天就連買三天，買了什麼？',
-    scope: '股價比較：' + cardDateLabel('2026-09-24') + ' 至 ' + cardDateLabel('2026-10-02'),
+    question: '欣興、南電、景碩九月營收都守住；上市外資卻由大買轉連賣。三條線的股價，後來怎麼走？',
+    scope: '更新至 ' + updatedLabel,
     date_range: cardDateLabel(win.start) + ' 至 ' + cardDateLabel(win.end),
     box_label: '這週的取捨', footer_left: '台灣事件 × 1',
-    footer_right: '全球事件 × 2｜收盤截至 ' + cardDateLabel('2026-10-02'),
+    footer_right: '全球事件 × 2｜行情截至 ' + cardDateLabel('2026-10-08'),
   },
   slots: [
-    slot(1, 'taiwan-reopen-20260929', '外資只賣一天，載板漲近兩成',
-      '外資賣一天後連買三天，載板三家這週都獲外資買超；液冷卻往下走。',
-      [['外資', '九月二十九日賣超625.8億，之後三天買回；四天合計仍賣超71.7億。'],
-       ['三條線', '載板南電漲17.7%、欣興10.1%、景碩9.1%；液冷雙鴻跌12.0%；電源台達電跌1.3%。'],
-       ['目前判斷', '三條線各走各的；利率只決定新錢放多少，不再一起升降級。'],
-       ['下一個檢查點', '九月營收待公布；檢查線欣興170億、南電54億、景碩47億，十月十二日再核對。']]),
+    slot(1, 'taiwan-reopen-20260929', '營收三家都過線，欣興卻跌回來',
+      '欣興、南電、景碩九月營收都守住原檢查線；欣興後續股價卻退回十月二日收盤之下。',
+      [['原週結果', '載板續漲；液冷雙鴻跌12.0%、電源台達電跌1.3%，三條線各走各的。'],
+       ['九月營收', '欣興186.51億／南電55.86億／景碩51.81億，全部過線。'],
+       ['後續收盤（元）', ['3037','8046','3189','3324','2308'].map(code=> { const rows=verified.prices.filter(p=>p.code===code); return rows[0].name+rows.find(p=>p.date==='2026-10-02').close_ntd+'→'+rows.find(p=>p.date==='2026-10-08').close_ntd; }).join('／')+'。'],
+       ['目前判斷', '營收過線，股價沒有一起續漲；先看第三季獲利。']]),
     slot(2, 'us-pce-august-20260930', '八月物價又加速，月增0.3%',
-      '整體、核心都比七月快，聯準會降息更難；台股這次卻沒被打下去。',
-      [['年增', '整體3.4%、核心3.0%，都還在聯準會目標2%之上。'],
-       ['台股反應', '十年期收5.29%；隔天加權仍漲413點創新高。'],
-       ['目前判斷', '利率高檔成常態；台股照獲利選股，載板漲、液冷跌。'],
-       ['下一個檢查點', '美國九月CPI公布後，看物價是否再加速。']]),
-    slot(3, 'us-ism-september-20261001', '訂單與賣價變熱，就業卻冷掉',
-      '製造業新訂單與賣價都上升，就業卻突然冷掉；報告一出，美債殖利率回落。',
-      [['製造業', '新訂單53.7升到55.3、賣價71.1跳到77.9；總指數54.5，略低於八月。'],
-       ['就業', '預期增8.4萬，實際2.9萬；七、八月合計下修6萬人。'],
-       ['目前判斷', '物價熱、就業冷，聯準會兩難；利率較可能留在高檔，往上衝的壓力減輕。'],
-       ['下一個檢查點', '十月五日台股反應；十月八日凌晨聯準會九月會議紀錄。']], 'dark'),
+      '八月整體與核心物價都比七月快；高利率壓力仍在。',
+      [['原週年增', '整體3.4%、核心3.0%，仍高於聯準會2%目標。'],
+       ['原週台股反應', '十年期收5.29%；隔天加權仍漲413點創新高。'],
+       ['目前判斷', '高利率壓力仍在；三條產業線各看營收與獲利。'],
+       ['下一個檢查點', cardDateLabel('2026-10-14') + ' 九月CPI，公布後看物價是否再加速。']]),
+    slot(3, 'us-ism-september-20261001', '台股先漲千點，外資接著連賣',
+      '十月五日台股先大漲，外資隨後連賣三天；三條產業線仍各看營收與獲利。',
+      [['原週消息', 'ISM訂單與賣價變熱，非農只增2.9萬人；物價熱、就業冷。'],
+       ['台股後續', '十月五日漲1236點、上市外資買719億；接著連賣三天。'],
+       ['會議紀錄', '聯準會九月紀錄：多數官員認為年內再升息可能適當。'],
+       ['目前判斷', '十年期十月八日5.22%；新錢審慎，先看九月CPI。']], 'dark'),
   ],
   review: { status: 'pending', reviewers: [], approved_at: null },
 };
-for (const [name, data] of [['calendar-feed.json', feed], ['calendar.json', calendar], ['editorial.json', editorial]]) {
+const followup = { schema_version: 'ep60-unpublished-followup/v1', original_window: win, as_of: '2026-10-09', market_as_of: '2026-10-08', authorized_by: '本人2026-10-09任務brief：只補後續、不改原事件窗及已錄事實', original_source_count: originalSources.length, sources: sources.slice(originalSources.length), verified_facts_path: 'raw/update-verified-facts.json', verified_facts_sha256: rawHash('update-verified-facts.json'), source_map: 'source-map.md', interpretation_boundary: '來源日期保留；新增證據只支持明標截點的後續，不改原週machine fact或評分' };
+const followupIds = followup.sources.map(row => row.source_id);
+followup.card_bindings = [
+  { role:'cover', headline:editorial.cover.headline, source_ids:followupIds.filter(id => /^(mops-|news-revenue-|twse-bfi82u-|tvbs-|market-news-)/u.test(id)) },
+  ...editorial.slots.map((item,index) => ({
+    role:item.role, headline:item.headline,
+    source_ids:followupIds.filter(id => index === 0
+      ? /^(mops-|news-revenue-|twse-close-|tpex-close-|finmind-price-)/u.test(id)
+      : index === 1
+        ? /^(fed-|ap-fed-|bls-cpi-|treasury-|news-yield-)/u.test(id)
+        : /^(fed-|ap-fed-|twse-bfi82u-|twse-index-|tvbs-|market-news-|treasury-|bls-cpi-|news-yield-)/u.test(id)),
+    public_source_labels:index === 0
+      ? ['官方：MOPS／證交所／櫃買中心','交叉：中央社／MoneyDJ／自由時報／FinMind']
+      : index === 1
+        ? ['官方：BEA／Fed／BLS／財政部／證交所','交叉：Wichita Liberty／中央社／AP']
+        : ['官方：ISM／BLS／Fed／財政部／證交所','交叉：PR Newswire／FXStreet／CNBC／AP／TVBS'],
+  })),
+];
+for (const row of followup.sources) {
+  if (!fs.readdirSync(path.join(dir,'raw')).some(name => fs.statSync(path.join(dir,'raw',name)).isFile() && rawHash(name) === row.raw_sha256)) throw new Error('更新原件SHA無匹配：'+row.source_id);
+}
+for (const [name, data] of [['calendar-feed.json', feed], ['calendar.json', calendar], ['editorial.json', editorial], ['followup-evidence.json', followup]]) {
   fs.writeFileSync(path.join(dir, name), serializeJson(data));
 }
 console.log('EP60 weekly_event_review inputs generated; review pending.');

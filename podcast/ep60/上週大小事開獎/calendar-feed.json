@@ -9,8 +9,8 @@
   },
   "export": {
     "producer": "calendar-contract/v1",
-    "mode": "machine_generated",
-    "exported_at": "2026-10-02T12:50:00Z",
+    "mode": "retrospective_correction",
+    "exported_at": "2026-10-09T12:51:39Z",
     "coverage": "configured"
   },
   "sources": [

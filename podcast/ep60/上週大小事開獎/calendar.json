@@ -10,9 +10,10 @@
   "generation": {
     "adapter_id": "weekly-taiwan-watch-feed",
     "adapter_version": 1,
+    "mode": "retrospective_correction",
     "input_file": "calendar-feed.json",
-    "input_sha256": "028e9a6a7fc114affde7ee44d0270416796a1595dd24fb9ee454c6e7e9ebc26a",
-    "generated_at": "2026-10-02T12:50:00Z",
+    "input_sha256": "14561f8b06eb1dcdc1c52f2ab2539c14abd12e052c9f0fbf577bcf2b6edffb3a",
+    "generated_at": "2026-10-09T12:51:39Z",
     "coverage": "configured",
     "candidate_count": 3,
     "emitted_count": 3
