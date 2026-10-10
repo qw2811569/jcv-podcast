@@ -47,6 +47,7 @@ function makeFixture() {
     'forecast-role-rendered-text.mjs',
     'card-font-integrity.mjs',
     'research-mainline-settlement-profile.mjs',
+    'finalization-gap.mjs',
   ]) {
     fs.copyFileSync(path.join(toolsDir, 'lib', libFile), path.join(podcastDir, 'tools/lib', libFile))
   }

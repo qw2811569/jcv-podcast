@@ -10,8 +10,10 @@ const policyRel = 'data/strategy-evaluation/research-mainline-shadow-policy-v1.j
 const indexRel = 'data/strategy-evaluation/research-mainline-shadow-index.json'
 // 正式 index 在 2026-10-03 已結算出 EP60（seq 5）。這兩條要測的是「EP60 截止當下還沒有紀錄」，
 // 所以複製正式 index 後截掉 EP60 的 entry，不能隨正式資料長大而變紅（Codex R8 G 類）。
+// Index as it stood before EP60 was registered. Later weeks (EP62 onward) must go too,
+// or removing only EP60 leaves a sequence gap the validator rightly rejects.
 function withoutEp60(index) {
-  return { ...index, entries: index.entries.filter(entry => entry.episode !== 'ep60') }
+  return { ...index, entries: index.entries.filter(entry => Number(String(entry.episode).slice(2)) < 60) }
 }
 function fixture(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'missed-issuance-'))
