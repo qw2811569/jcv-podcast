@@ -8,6 +8,7 @@
 // 用法：
 //   node tools/mark-published.mjs ep40 --url https://www.instagram.com/p/XXXX/
 //   node tools/mark-published.mjs ep40 --url <新版網址> --correction "修正中美晶除息還原數字"
+import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -49,6 +50,9 @@ if (preflight.error || preflight.status !== 0) {
   process.exit(1)
 }
 const snap = JSON.parse(fs.readFileSync(snapPath, 'utf8'))
+let effectiveSnapshot = snap
+try { if (hasFridayCopy(podcastDir, epArg)) effectiveSnapshot = resolveFridayCopy({ podcastDir, episodeArg: epArg }).snapshot }
+catch (error) { console.error(error.message); process.exit(1) }
 const stamp = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Asia/Taipei',
   dateStyle: 'short',
@@ -57,7 +61,7 @@ const stamp = new Intl.DateTimeFormat('sv-SE', {
 
 const cardPath = path.join(podcastDir, snap.card_source)
 const cardSha = crypto.createHash('sha256').update(fs.readFileSync(cardPath)).digest('hex')
-if (cardSha !== snap.card_html_sha256) {
+if (cardSha !== effectiveSnapshot.card_html_sha256) {
   console.error('BLOCK: 卡 HTML 指紋與 snapshot 不符 — 先重跑 freeze 再蓋章，否則蓋的是舊母體')
   process.exit(1)
 }
@@ -80,7 +84,7 @@ versions.push({
   version: versions.length + 1,
   published_at: stamp,
   url: url ?? null,
-  card_html_sha256: snap.card_html_sha256,
+  card_html_sha256: effectiveSnapshot.card_html_sha256,
   calls: (snap.calls ?? []).map((c) => c.code),
   correction: correction ?? null,
   proof: {

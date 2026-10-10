@@ -10,6 +10,7 @@
 // 母體邊界（§2.2.6 · 2026-07-25 R14 收窄）：
 //   舊 lane：計分母體＝卡④四象限（data-role="quadrants"／"ranking"）點名的個股。
 //   thesis-led lane：計分母體＝public finalization.exact_call_ids；比較股只進 disclosure[]。
+import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -57,6 +58,18 @@ if (!fs.existsSync(epDir)) {
   process.exit(2)
 }
 
+// R064 freezes the same calls once. Even --force cannot rewrite amended snapshots.
+if (hasFridayCopy(podcastDir, epArg)) {
+  try {
+    const copy = resolveFridayCopy({ podcastDir, episodeArg: epArg })
+    if (copy.snapshot.published_at) throw new Error('COPY_AMENDMENT BLOCK: 已發布不重凍')
+    const requested = process.argv.indexOf('--card')
+    if (requested >= 0 && process.argv[requested + 1] !== copy.html.slice(epArg.length + 1)) throw new Error('COPY_AMENDMENT BLOCK: --card 不是已修訂的固定來源')
+    if (policyArg !== copy.snapshot.forecast_role_policy) throw new Error('COPY_AMENDMENT BLOCK: policy 與原凍結版不同')
+    console.log(`FROZEN_COPY_VERIFIED: ${epArg} ${copy.latest.sha256}（calls 不重寫）`)
+    process.exit(0)
+  } catch (error) { console.error(error.message); process.exit(1) }
+}
 // 唯一性必須是**整集全域**的，不能只在「第一個命中的目錄」裡成立。
 // 第一版用 `.find()` 挑一個目錄、再數該目錄內的 html：兩個候選目錄各放一份有效卡時，
 // 檔案系統列舉順序就決定了凍哪一張，而且完全沒有 ambiguity 訊號

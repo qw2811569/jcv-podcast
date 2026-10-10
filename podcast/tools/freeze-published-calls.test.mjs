@@ -55,6 +55,7 @@ function fixture() {
   linkWorkspaceNodeModules(root)
   fs.mkdirSync(path.join(root, 'tools'), { recursive: true })
   fs.mkdirSync(path.join(root, 'tools/lib'), { recursive: true })
+  for (const moduleName of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs']) fs.copyFileSync(path.join(toolsDir, 'lib', moduleName), path.join(root, 'tools/lib', moduleName))
   for (const f of ['freeze-published-calls.mjs']) {
     fs.copyFileSync(path.join(toolsDir, f), path.join(root, 'tools', f))
   }
@@ -119,6 +120,7 @@ function publicFixture(t, { zeroCall = false } = {}) {
   fs.mkdirSync(path.join(tools, 'lib'), { recursive: true })
   fs.mkdirSync(cardDir, { recursive: true })
   fs.copyFileSync(path.join(toolsDir, 'freeze-published-calls.mjs'), path.join(tools, 'freeze-published-calls.mjs'))
+  for (const moduleName of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs']) fs.copyFileSync(path.join(toolsDir, 'lib', moduleName), path.join(tools, 'lib', moduleName))
   fs.mkdirSync(path.join(tools, 'lib'), { recursive: true })
   fs.copyFileSync(path.join(toolsDir, 'lib/finalization-gap.mjs'), path.join(tools, 'lib/finalization-gap.mjs'))
   fs.copyFileSync(

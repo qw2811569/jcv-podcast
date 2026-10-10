@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // 圖卡獨立 consumer：研究交出後啟動 Code 雙模型，不佔用 Cowork 寫稿入口。
+import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
 import { AUTHOR_TRANSACTION_RELATIVE } from './lib/podcast-author-policy.mjs'
 import path from 'node:path'
@@ -548,6 +549,7 @@ function sectorFormalIssues(epDir, ep, paths) {
   return issues
 }
 export function inspectCardSets(root, contract) {
+  if (hasFridayCopy(root, contract.episodeArg)) resolveFridayCopy({ podcastDir: root, episodeArg: contract.episodeArg })
   const epDir = path.join(root, contract.episodeArg)
   const manifest = regular(epDir, 'deliverables.json') ? read(path.join(epDir, 'deliverables.json')) : null
   const roles = contract.type.required_artifact_roles.filter(role => !NON_CARD_ROLES.includes(role))
@@ -713,6 +715,7 @@ function releaseStage(root, ep) {
 // receipt written before promotion, never stand in for them; the external
 // gates are a second line, not the only one.
 export function releaseCompleted(root, ep, reviewPaths) {
+  if (hasFridayCopy(root, ep)) resolveFridayCopy({ podcastDir: root, episodeArg: ep })
   const rels = (reviewPaths ?? []).map(p => path.posix.relative(ep, p))
   return releaseStage(root, ep) === 'FROZEN' && rels.length === 2
     && rels.some(rel => /^reviews\/claude-release-attest-\d+\.md$/u.test(rel))
@@ -790,6 +793,24 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
     [root, scratchTempDir()], Number(process.env.PODCAST_CARD_MIN_FREE_BYTES ?? DEFAULT_MIN_FREE_BYTES),
   ))
   const current = loadEpisodeContract({ podcastDir: root, episodeArg })
+  if (hasFridayCopy(root, current.episodeArg)) {
+    // Copy-only amendments have their own exact-byte dual acceptance. Re-run
+    // every existing card gate; no paid redraw or stale ALREADY_VERIFIED exit.
+    try {
+      const copy = resolveFridayCopy({ podcastDir: root, episodeArg: current.episodeArg })
+      const sets = inspectCardSets(root, current)
+      const gates = [...cardGatesFor(current.slotType, current.episode), 'check-ep-deliverables'].map(gate => {
+        const args = gate === 'check-ep-deliverables'
+          ? [path.join(root, current.episodeArg), '--slot', current.slotType]
+          : [current.episodeArg]
+        const run = spawnSync(process.execPath, [path.join(root, 'tools', `${gate}.mjs`), ...args], { cwd: root, encoding: 'utf8', env: process.env })
+        return { gate, code: run.status ?? 1, ...(run.status === 0 ? {} : { error: (run.stderr || run.stdout || run.error?.message || '').slice(-2500) }) }
+      })
+      return { episode: current.episodeArg, air_date: current.registry.air_date, slot_type: current.slotType, exception: current.registry.exception, expected_roles: current.type.required_artifact_roles.filter(role => !NON_CARD_ROLES.includes(role)), status: gates.every(g => g.code === 0) && sets.every(s => s.status === 'PRESENT_UNVERIFIED') ? 'CARDS_VERIFIED' : 'RELEASE_BLOCKED',
+        amendment: copy.latest.sha256, amendment_subject: copy.latest.subject, sets, gates, model_calls: 0,
+        scope: 'card-production-only; does not imply recording, Notion or publishing' }
+    } catch (error) { return { episode: current.episodeArg, status: 'RELEASE_BLOCKED', error: error.message, model_calls: 0 } }
+  }
   const date = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', dateStyle: 'short' }).format(now)
   const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', hourCycle: 'h23' }).format(now))
   const dayAfter = new Date(`${current.registry.air_date}T12:00:00Z`)

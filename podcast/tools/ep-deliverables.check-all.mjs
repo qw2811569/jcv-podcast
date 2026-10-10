@@ -8,6 +8,7 @@
 // 用法：node tools/ep-deliverables.check-all.mjs ep40 [--slot fri] [--audience-phase brief|handoff]
 // 任一子 gate FAIL → 整體 FAIL，明列是哪一關。
 import { execFileSync } from 'node:child_process'
+import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
 import crypto from 'node:crypto'
 import path from 'node:path'
@@ -55,6 +56,7 @@ const assertedSlot = assertionFlag ? process.argv[process.argv.indexOf(assertion
 let episodeContract
 try {
   episodeContract = loadEpisodeContract({ podcastDir, episodeArg: epArg })
+  if (hasFridayCopy(podcastDir, epArg)) resolveFridayCopy({ podcastDir, episodeArg: epArg })
   if (assertedSlot && assertedSlot !== episodeContract.slotType) {
     throw new Error(
       `${assertionFlag} ${assertedSlot} 與 episode-registry.json 的 ${epArg} type=${episodeContract.slotType} 不一致`,

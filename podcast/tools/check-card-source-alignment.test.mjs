@@ -96,6 +96,7 @@ function makeFixture(t, { badAsset = false, episode = 'ep44' } = {}) {
   const epDir = path.join(podcastDir, episode)
   const cardDir = path.join(epDir, 'cards')
   fs.mkdirSync(libDir, { recursive: true })
+  for (const moduleName of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs']) fs.copyFileSync(path.join(import.meta.dirname, 'lib', moduleName), path.join(libDir, moduleName))
   fs.mkdirSync(cardDir, { recursive: true })
   fs.copyFileSync(sourceTool, path.join(toolsDir, 'check-card-source-alignment.mjs'))
   fs.copyFileSync(sourceHelper, path.join(libDir, 'card-output-applicability.mjs'))

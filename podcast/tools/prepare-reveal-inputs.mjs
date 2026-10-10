@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // 建立開獎輸入，不計算績效、不補公開證明、不改上集事前契約。
+import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { createHash, randomBytes } from 'node:crypto'
@@ -56,7 +57,7 @@ export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sour
   if (current.registry.status === 'published') fail('已發布本集禁止初始化')
   const snapshot = read(podcastDir, `${sourceArg}/published-calls.json`)
   const contracts = read(podcastDir, `${sourceArg}/forecast-contracts.json`)
-  const parent = snapshot.value
+  const parent = hasFridayCopy(podcastDir, sourceArg) ? resolveFridayCopy({ podcastDir, episodeArg: sourceArg }).snapshot : snapshot.value
   const issuance = contracts.value
   same(parent.episode, sourceArg.toUpperCase(), 'published-calls episode')
   same(issuance.episode, sourceArg.toUpperCase(), 'forecast-contracts episode')

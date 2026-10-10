@@ -20,6 +20,7 @@
 // 用法：
 //   node tools/check-card-process.mjs ep42                      # 驗
 //   node tools/check-card-process.mjs ep42 --scope 循環融資 --init  # 產空白收據範本
+import { hasFridayCopy, resolveFridayCopy, amendedProcessReceipt, originalCopyHtml } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -51,6 +52,8 @@ const epArg = process.argv[2]
 if (!epArg || !/^ep\d+$/i.test(epArg)) { console.error('用法：node tools/check-card-process.mjs ep42 [--scope <系列> --init]'); process.exit(2) }
 const epDir = path.join(podcastDir, epArg)
 if (!fs.existsSync(epDir)) { console.error(`找不到 ${epArg}/`); process.exit(2) }
+try { if (hasFridayCopy(podcastDir, epArg)) resolveFridayCopy({ podcastDir, episodeArg: epArg }) }
+catch (error) { console.error(error.message); process.exit(1) }
 const inside = (root, target) => {
   const rel = path.relative(root, target)
   return rel === '' || (!rel.startsWith(`..${path.sep}`) && rel !== '..' && !path.isAbsolute(rel))
@@ -429,7 +432,7 @@ function releaseChain(htmlRel) {
 }
 // 當版 HTML 恰好一個 release marker、沒有草稿 marker；換回草稿 marker 後的 sha。
 function draftShaOfReleasedHtml(htmlRel) {
-  const html = fs.readFileSync(path.join(epDir, htmlRel), 'utf8')
+  const html = (hasFridayCopy(podcastDir, epArg) ? originalCopyHtml(podcastDir, epArg) : null) ?? fs.readFileSync(path.join(epDir, htmlRel), 'utf8')
   const found = html.match(RELEASE_MARKER_PATTERN) ?? []
   if (found.length !== 1 || html.includes(DRAFT_MARKER)) return null
   return crypto.createHash('sha256').update(html.replace(found[0], DRAFT_MARKER)).digest('hex')
@@ -444,6 +447,15 @@ const reviewerFamily = (text) => {
   return hits.length === 1 ? hits[0][0] : null
 }
 function releaseTransitionErrors(name, rev, { evidence = true } = {}) {
+  if (rev.copy_amendment) {
+    // Validate the original release signatures against the immutable original
+    // HTML, then the amended scope is independently bound by both copy reviews.
+    try {
+      const copy = resolveFridayCopy({ podcastDir, episodeArg: epArg })
+      if (rev.copy_amendment !== copy.latest.sha256) return ['COPY_AMENDMENT BLOCK: process 不是最新修訂']
+      return releaseTransitionErrors(name, originalReceipt.reviews.find(item => item.scope === name), { evidence })
+    } catch (error) { return [error.message] }
+  }
   const errors = []
   const t = rev.release_transition
   const label = `release_transition（${name}）`
@@ -564,7 +576,10 @@ if (!fs.existsSync(receiptPath)) {
   console.error(`   產範本：node tools/check-card-process.mjs ${epArg} --scope <系列> --init`)
   process.exit(1)
 }
-const r = JSON.parse(fs.readFileSync(receiptPath, 'utf8'))
+const originalReceipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8'))
+let r = originalReceipt
+try { if (hasFridayCopy(podcastDir, epArg)) r = amendedProcessReceipt(podcastDir, epArg, r) }
+catch (error) { console.error(error.message); process.exit(1) }
 const byScope = new Map((r.reviews ?? []).map((x) => [x.scope, x]))
 let fail = 0
 

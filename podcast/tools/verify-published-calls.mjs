@@ -9,6 +9,7 @@
 //   (b) PNG 指紋不符／檔案消失
 //   (c) snapshot 已標 published_at，但檔案指紋已變 → 公開後被竄改（最嚴重）
 //   (d) calls[] 的代號在卡 HTML 的 forecast role 區塊裡找不到 → snapshot 灌水
+import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -24,7 +25,9 @@ if (!fs.existsSync(snapPath)) {
   console.error(`找不到 ${epArg}/published-calls.json — 先跑 tools/freeze-published-calls.mjs ${epArg}`)
   process.exit(2)
 }
-const snap = JSON.parse(fs.readFileSync(snapPath, 'utf8'))
+let snap = JSON.parse(fs.readFileSync(snapPath, 'utf8'))
+try { if (hasFridayCopy(podcastDir, epArg)) snap = resolveFridayCopy({ podcastDir, episodeArg: epArg }).snapshot }
+catch (error) { console.error(error.message); process.exit(1) }
 const errors = []
 const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')
 

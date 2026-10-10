@@ -5,6 +5,7 @@
 // 本檔只驗存在性與可機械判定的硬結構。語意、數據與視覺仍須跑 handoff-gate 的其餘關卡。
 import { existsSync, lstatSync, readFileSync, readdirSync, realpathSync, statSync } from 'node:fs'
 import { createHash } from 'node:crypto'
+import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { SECTOR_VERDICT_FORMAL_SINCE, formalSectorModes, sectorCardMode } from './lib/sector-card-mode.mjs'
@@ -61,6 +62,12 @@ if (!epMatch) {
 }
 const episode = Number(epMatch[1])
 const episodeLabel = `EP${episode}`
+try {
+  if (hasFridayCopy(path.dirname(epDir), path.basename(epDir))) {
+    const copy = resolveFridayCopy({ podcastDir: path.dirname(epDir), episodeArg: path.basename(epDir) })
+    ok(`R064 最新有效修訂 ${copy.latest.sha256}`)
+  }
+} catch (error) { bad(error.message) }
 const manifestRequired = episode >= 40
 // 集型權威＝排定時段（§-1b）；奇偶只作異常警報。偏離正常節奏時，manifest 必須留下完整 exception，不能只改 slot 降級 gate。
 const expectedSlot = episode % 2 === 0 ? 'fri' : 'wed'

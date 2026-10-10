@@ -121,6 +121,7 @@ function createCase(name, {
     readFileSync(path.join(toolsDir, 'check-production-receipt.mjs'), 'utf8'),
   )
   mkdirSync(path.join(isolatedTools, 'lib'), { recursive: true })
+  for (const name of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs']) writeFileSync(path.join(isolatedTools, 'lib', name), readFileSync(path.join(toolsDir, 'lib', name)))
   writeFileSync(
     path.join(isolatedTools, 'lib', 'episode-contract.mjs'),
     readFileSync(path.join(toolsDir, 'lib', 'episode-contract.mjs'), 'utf8'),

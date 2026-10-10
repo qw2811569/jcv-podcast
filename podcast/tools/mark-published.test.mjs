@@ -13,7 +13,8 @@ function makeFixture(t, { gateExit }) {
   t.after(() => fs.rmSync(podcastDir, { recursive: true, force: true }))
   const toolsDir = path.join(podcastDir, 'tools')
   const episodeDir = path.join(podcastDir, 'ep44')
-  fs.mkdirSync(toolsDir)
+  fs.mkdirSync(path.join(toolsDir, 'lib'), { recursive: true })
+  for (const name of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs']) fs.copyFileSync(path.join(import.meta.dirname, 'lib', name), path.join(toolsDir, 'lib', name))
   fs.mkdirSync(episodeDir)
   fs.copyFileSync(path.join(import.meta.dirname, 'mark-published.mjs'), path.join(toolsDir, 'mark-published.mjs'))
   fs.writeFileSync(

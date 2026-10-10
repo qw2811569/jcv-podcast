@@ -37,6 +37,7 @@
    - Codex 的 Notion MCP（P3 用 `codex mcp get notion --json` 取設定）。
    - Telegram 通知用的 env 檔（開發 VM 是 `/home/chenkuichen/app/test/.env.local`，含 `TELEGRAM_*`）。
 7. `flock`、`systemd --user` lingering（使用者登出後排程照跑）。
+8. repo 根目錄 `npm ci`（依 `package.json`／lockfile 裝 `parse5` 等依賴）。2026-10-11 R064 的週五輪播卡文案修訂驗證（`tools/lib/friday-copy-amendment.mjs`）在有修訂收據時會載入 `parse5`；圖卡 job、開獎凍結、交付檢查都會走到。
 
 ## 要搬的狀態（gitignore，不在 GitHub）
 

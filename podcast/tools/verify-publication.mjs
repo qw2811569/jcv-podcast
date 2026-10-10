@@ -14,6 +14,7 @@
 //   node tools/verify-publication.mjs ep40            # 驗最新版本
 //   node tools/verify-publication.mjs ep40 --version 2
 //   node tools/verify-publication.mjs ep40 --status   # 只看目前等級不連線
+import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -29,6 +30,8 @@ if (!fs.existsSync(snapPath)) {
   process.exit(2)
 }
 const snap = JSON.parse(fs.readFileSync(snapPath, 'utf8'))
+try { if (hasFridayCopy(podcastDir, epArg)) resolveFridayCopy({ podcastDir, episodeArg: epArg }) }
+catch (error) { console.error(error.message); process.exit(1) }
 const versions = snap.published_versions ?? []
 if (!versions.length) {
   console.error(`${epArg.toUpperCase()} 還沒蓋章（published_versions 是空的）— 先跑 mark-published.mjs`)

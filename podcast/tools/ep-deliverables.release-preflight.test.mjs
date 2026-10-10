@@ -48,6 +48,8 @@ function makeFixture(t, { waiver = 'valid', secondFailure = false, weeklyFailure
     'episode-types.json',
     'lib/episode-contract.mjs',
     'lib/production-receipt.mjs',
+    'lib/friday-copy-amendment.mjs',
+    'lib/friday-release-markers.mjs',
   ]) {
     fs.copyFileSync(path.join(sourceTools, rel), path.join(toolsDir, rel))
   }

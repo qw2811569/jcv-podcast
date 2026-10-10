@@ -16,6 +16,7 @@
 // 實際踩到：用戶只說「循環融資七張核准」，一簽卻把另外兩個系列 30 張一起蓋章，
 // 其中 26 張的前一版簽核人是 `Claude`、note 是 null（純自簽）——等於把自簽洗成本人簽。
 // 現在一次只能簽一個系列，沒被任何 scope 涵蓋的圖一律 FAIL。
+import { hasFridayCopy, resolveFridayCopy, amendedVisualReceipt } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -32,6 +33,8 @@ const signBy = arg('--sign')
 const scope = arg('--scope')
 const receiptPath = path.join(epDir, 'visual-signoff.json')
 
+try { if (hasFridayCopy(podcastDir, epArg)) resolveFridayCopy({ podcastDir, episodeArg: epArg }) }
+catch (error) { console.error(error.message); process.exit(1) }
 const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex')
 let population
 try {
@@ -103,7 +106,9 @@ if (!fs.existsSync(receiptPath)) {
   console.error(`   看完後簽：node tools/check-visual-signoff.mjs ${epArg} --sign <你的名字>`)
   process.exit(1)
 }
-const r = JSON.parse(fs.readFileSync(receiptPath, 'utf8'))
+let r = JSON.parse(fs.readFileSync(receiptPath, 'utf8'))
+try { if (hasFridayCopy(podcastDir, epArg)) r = amendedVisualReceipt(podcastDir, epArg, r) }
+catch (error) { console.error(error.message); process.exit(1) }
 let fail = 0
 
 // 舊格式（單一 reviewed_by + 平坦 pngs）＝一簽蓋整集，已廢止

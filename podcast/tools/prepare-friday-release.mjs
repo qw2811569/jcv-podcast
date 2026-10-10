@@ -7,6 +7,7 @@
 // nothing canonical and the second round can redraw), and before both sign
 // read-only attestations of the promoted result. It never publishes and never
 // sets published_at. EP58 keeps its one-time prepare-ep58-friday-release.mjs.
+import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -442,6 +443,14 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
   let paths
   try {
     paths = releasePaths(root, episodeArg)
+    if (hasFridayCopy(root, episodeArg)) {
+      const copy = resolveFridayCopy({ podcastDir: root, episodeArg })
+      insist(copy.latest, '修訂鏈存在但沒有有效修訂')
+      insist(!copy.snapshot.published_at, '已發布不再升格')
+      return { episode: episodeArg, status: 'PREPARED', amendment: copy.latest.sha256,
+        calls: copy.snapshot.calls.map(row => row.call_id), outputs: copy.outputs,
+        issuance_status: copy.frozen.issuance_status }
+    }
     const receipts = readReceipts(paths.receipt)
     const prior = receipts.at(-1) ?? null
     const preparing = [...receipts].reverse().find((entry) => entry.stage === 'PREPARING') ?? null
@@ -576,7 +585,7 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
       issuance_status: issuance.status,
       next_action: '兩位審核者以唯讀 attestation 簽升格後的卡圖與來源；本步不公開、不填 published_at。' }
   } catch (error) {
-    if (error instanceof ReleaseBlocked) return { episode: episodeArg, status: 'BLOCKED', error: error.message }
+    if (error instanceof ReleaseBlocked || error.message?.startsWith('COPY_AMENDMENT BLOCK:')) return { episode: episodeArg, status: 'BLOCKED', error: error.message }
     throw error
   }
 }

@@ -9,6 +9,7 @@
 // `<ep>/card-qa.config.json` 走資料不走程式碼（否則又變成每集複製貼上）。
 //
 // 用法：node tools/check-card-qa.mjs ep42 [--html <path>]
+import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { chromium } from 'playwright'
@@ -53,6 +54,8 @@ const readArg = (name) => {
 const podcastDir = path.resolve(readArg('--podcast-dir') ?? path.resolve(path.dirname(new URL(import.meta.url).pathname), '..'))
 if (!epArg) { console.error('用法：node tools/check-card-qa.mjs ep42 [--html <path>] [--podcast-dir <path>]'); process.exit(2) }
 const epDir = path.join(podcastDir, epArg)
+try { if (hasFridayCopy(podcastDir, epArg)) resolveFridayCopy({ podcastDir, episodeArg: epArg }) }
+catch (error) { console.error(error.message); process.exit(1) }
 if (!fs.existsSync(epDir)) { console.error(`找不到 ${epArg}/`); process.exit(2) }
 const episode = Number(String(epArg).replace(/\D/g, '')) || 0
 const inside = (root, target) => {

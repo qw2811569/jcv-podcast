@@ -48,6 +48,8 @@ function makeFixture() {
     'card-font-integrity.mjs',
     'research-mainline-settlement-profile.mjs',
     'finalization-gap.mjs',
+    'friday-copy-amendment.mjs',
+    'friday-release-markers.mjs',
   ]) {
     fs.copyFileSync(path.join(toolsDir, 'lib', libFile), path.join(podcastDir, 'tools/lib', libFile))
   }

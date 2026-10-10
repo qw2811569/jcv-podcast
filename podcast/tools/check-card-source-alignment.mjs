@@ -30,6 +30,7 @@
 //     # 唯讀：只印這次 transition 的 SCOPE_EXTENSION_SUBJECT_SHA256 給兩位復核者簽，不跑 gate、不驗證據、不寫 receipt（exit 3）
 //   node tools/check-card-source-alignment.mjs ep42 --reconcile-published \
 //     --url <公開網址> --reviewed-by <複核者> --confirmed-by <版本確認者> --reason <原因>
+import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -60,6 +61,8 @@ if (path.dirname(canonicalEpDir) !== canonicalPodcastDir || path.basename(canoni
   console.error('episode 目錄必須是 podcastDir 的 direct canonical child，拒絕 symlink／alias')
   process.exit(2)
 }
+try { if (hasFridayCopy(podcastDir, epArg)) resolveFridayCopy({ podcastDir, episodeArg: epArg }) }
+catch (error) { console.error(error.message); process.exit(1) }
 const record = process.argv.includes('--record')
 const reconcilePublished = process.argv.includes('--reconcile-published')
 const arg = (name) => {
@@ -1279,7 +1282,7 @@ const derivedSnapshotDescriptor = (key, role) => {
   if (!DERIVED_SNAPSHOT_SOURCE_KEYS.includes(key)) return { ok: false, reason: null }
   if (key !== 'published-calls.json') return { ok: false, reason: null }
   let snap
-  try { snap = JSON.parse(fs.readFileSync(path.join(epDir, key), 'utf8')) }
+  try { snap = hasFridayCopy(podcastDir, epArg) ? resolveFridayCopy({ podcastDir, episodeArg: epArg }).snapshot : JSON.parse(fs.readFileSync(path.join(epDir, key), 'utf8')) }
   catch (error) { return { ok: false, reason: `published-calls.json 無法讀取（${error.message}）` } }
   if (snap?.episode !== epArg.toUpperCase()) {
     return { ok: false, reason: `published-calls.episode 必須 exact 為 ${epArg.toUpperCase()}` }
@@ -1745,7 +1748,7 @@ const buildRendererRebaselineSubject = ({
 const verifyPublishedArtifactIdentity = () => {
   const snapPath = path.join(epDir, 'published-calls.json')
   if (!fs.existsSync(snapPath)) throw new Error('缺 published-calls.json，無法證明 current artifact 就是公開母體')
-  const snap = JSON.parse(fs.readFileSync(snapPath, 'utf8'))
+  const snap = hasFridayCopy(podcastDir, epArg) ? resolveFridayCopy({ podcastDir, episodeArg: epArg }).snapshot : JSON.parse(fs.readFileSync(snapPath, 'utf8'))
   const htmlPath = path.resolve(podcastDir, String(snap.card_source ?? ''))
   if (!snap.card_source || !fs.existsSync(htmlPath)) throw new Error('published-calls.card_source 不存在')
   const htmlHash = sha(fs.readFileSync(htmlPath))
