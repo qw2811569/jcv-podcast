@@ -1,0 +1,291 @@
+{
+  "status": "VERIFIED",
+  "issuance": {
+    "schema_version": "q3-confirmation-shadow-issuance/v1",
+    "status": "FROZEN",
+    "issued_at": "2026-10-10T16:45:55.001Z",
+    "live_source_observed_sha256": "85fbfc449c184771fdf68df9a9ae09296487c3ee7b73d8a037137d1e40ec0967",
+    "live_contract_source_observed_sha256": "36ea90416a1643b49f38cf9f4274b61505e00d63f375065a3bb14b0499d6dac2",
+    "implementation_refs": [
+      {
+        "path": "tools/q3-confirmation-shadow.mjs",
+        "sha256": "d56e719ecfe79ac228420d7b2297d58932d49b92cd214f08d2b264b9885bd915"
+      },
+      {
+        "path": "tools/lib/threshold-grammar.mjs",
+        "sha256": "b063f9ad1421df85ead6e3baba1aa92bbdaf41d85fbcabb805b3d5f1f72e82db"
+      },
+      {
+        "path": "tools/collect-reveal-scan.mjs",
+        "sha256": "568a16a5f92efdb848e13485348e0aade422f27efc1285e3a881e52784e9d7b3"
+      },
+      {
+        "path": "tools/selection-validation.mjs",
+        "sha256": "3e2f945700177ef68f38a5d444f21af8d410fdd522ca6db2e2244dec0346da0d"
+      }
+    ],
+    "experiment_id": "q3-confirmation-refill-shadow-v1",
+    "episode": "ep62",
+    "owner_ruling": "R063",
+    "policy_version": "q3-confirmation-shadow-v1-2026-10-11",
+    "selection_date": "2026-10-09(Fri)",
+    "previous_episode": "ep60",
+    "previous_selection_date": "2026-10-02(Fri)",
+    "previous_scan_preflight_gate": "PENDING",
+    "window": {
+      "start": "2026-10-12(Mon)",
+      "end": "2026-10-16(Fri)"
+    },
+    "price_baseline": "2026-10-08(Thu)",
+    "source_refs": [
+      {
+        "path": "data/strategy-evaluation/q3-confirmation-shadow-policy-v1.json",
+        "sha256": "e2215fa4dc756df276d49715e8cba42c8559d8b8b9222732084fb5adec0a5d0a"
+      },
+      {
+        "path": "ep62/biaotai-scan.json",
+        "sha256": "07792caf8655783aa76e4e4c7c747269cf1b4e18cbb94b16fb8305d8328c5379"
+      },
+      {
+        "path": "ep60/biaotai-scan.json",
+        "sha256": "d257bf6922aeafea8711836c37c7afaf1aebe0a8156cc7c4aab437c48465ce43"
+      },
+      {
+        "path": "ep62/selection-finalization.json",
+        "sha256": "5ddc2b57384d63cbde168d0c45263c3bd4d6dd51fa39faa588e9271787be01cc"
+      },
+      {
+        "path": "ep62/selection-preflight.json",
+        "sha256": "62f701251fa27e9783cafa7e454ae872cb6f7d1d914b459f5326f14587659c29"
+      },
+      {
+        "path": "ep62/selection-first-pass.json",
+        "sha256": "b1c573dd87b0fb0ebd7046f29c33740bad16a75aa58085da5634286433961d2b"
+      },
+      {
+        "path": "ep62/research-mainline-trading-calendar-2026-10-09.json",
+        "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117"
+      }
+    ],
+    "live_projection": {
+      "window": {
+        "start": "2026-10-12(Mon)",
+        "end": "2026-10-16(Fri)"
+      },
+      "profile": {
+        "direction": "underperform",
+        "note": "③流出要避：發卡週股價仍撐著；觀察窗期末轉為落後大盤才算警語說對。",
+        "threshold": {
+          "metric": "excess_return_vs_taiex_total_return_pp",
+          "hit": "excess < -2",
+          "partial": "-2 <= excess <= +2",
+          "miss": "excess > +2"
+        }
+      },
+      "large_hit_pp": 10,
+      "calls": [
+        {
+          "code": "4979",
+          "name": "華星光",
+          "call_id": "EP62-4979",
+          "quadrant": 3,
+          "contract": {
+            "call_id": "EP62-4979",
+            "contract_profile": "quadrants-v2.q3-flow-out@1",
+            "stance": "雙賣，流出要避"
+          }
+        },
+        {
+          "code": "2449",
+          "name": "京元電子",
+          "call_id": "EP62-2449",
+          "quadrant": 3,
+          "contract": {
+            "call_id": "EP62-2449",
+            "contract_profile": "quadrants-v2.q3-flow-out@1",
+            "stance": "雙賣，流出要避"
+          }
+        }
+      ]
+    },
+    "pool": [
+      {
+        "code": "4979",
+        "name": "華星光",
+        "market": "上櫃",
+        "original_rank": 1,
+        "adjusted_return_pct": -3.418803,
+        "excess_pct_points": -3.367273,
+        "prior_excess_pct_points": 0.532253
+      },
+      {
+        "code": "2449",
+        "name": "京元電子",
+        "market": "上市",
+        "original_rank": 2,
+        "adjusted_return_pct": 3.045685,
+        "excess_pct_points": 1.317604,
+        "prior_excess_pct_points": -5.923316
+      },
+      {
+        "code": "8210",
+        "name": "勤誠",
+        "market": "上市",
+        "original_rank": 3,
+        "adjusted_return_pct": 3.9239,
+        "excess_pct_points": 2.195819,
+        "prior_excess_pct_points": -7.182426
+      },
+      {
+        "code": "6488",
+        "name": "環球晶",
+        "market": "上櫃",
+        "original_rank": 4,
+        "adjusted_return_pct": -5.042017,
+        "excess_pct_points": -4.990486,
+        "prior_excess_pct_points": 22.152042
+      }
+    ],
+    "arms": {
+      "live": [
+        {
+          "code": "4979",
+          "name": "華星光",
+          "market": "上櫃",
+          "original_rank": 1,
+          "adjusted_return_pct": -3.418803,
+          "excess_pct_points": -3.367273,
+          "prior_excess_pct_points": 0.532253,
+          "condition_failed": false,
+          "selection_reason": "live"
+        },
+        {
+          "code": "2449",
+          "name": "京元電子",
+          "market": "上市",
+          "original_rank": 2,
+          "adjusted_return_pct": 3.045685,
+          "excess_pct_points": 1.317604,
+          "prior_excess_pct_points": -5.923316,
+          "condition_failed": false,
+          "selection_reason": "live"
+        }
+      ],
+      "A": [
+        {
+          "code": "4979",
+          "name": "華星光",
+          "market": "上櫃",
+          "original_rank": 1,
+          "adjusted_return_pct": -3.418803,
+          "excess_pct_points": -3.367273,
+          "prior_excess_pct_points": 0.532253,
+          "condition_failed": false,
+          "selection_reason": "retained_live"
+        },
+        {
+          "code": "6488",
+          "name": "環球晶",
+          "market": "上櫃",
+          "original_rank": 4,
+          "adjusted_return_pct": -5.042017,
+          "excess_pct_points": -4.990486,
+          "prior_excess_pct_points": 22.152042,
+          "condition_failed": false,
+          "selection_reason": "refill"
+        }
+      ],
+      "B": [
+        {
+          "code": "4979",
+          "name": "華星光",
+          "market": "上櫃",
+          "original_rank": 1,
+          "adjusted_return_pct": -3.418803,
+          "excess_pct_points": -3.367273,
+          "prior_excess_pct_points": 0.532253,
+          "condition_failed": false,
+          "selection_reason": "retained_live"
+        },
+        {
+          "code": "6488",
+          "name": "環球晶",
+          "market": "上櫃",
+          "original_rank": 4,
+          "adjusted_return_pct": -5.042017,
+          "excess_pct_points": -4.990486,
+          "prior_excess_pct_points": 22.152042,
+          "condition_failed": false,
+          "selection_reason": "refill"
+        }
+      ],
+      "C": [
+        {
+          "code": "4979",
+          "name": "華星光",
+          "market": "上櫃",
+          "original_rank": 1,
+          "adjusted_return_pct": -3.418803,
+          "excess_pct_points": -3.367273,
+          "prior_excess_pct_points": 0.532253,
+          "condition_failed": false,
+          "selection_reason": "retained_live"
+        },
+        {
+          "code": "6488",
+          "name": "環球晶",
+          "market": "上櫃",
+          "original_rank": 4,
+          "adjusted_return_pct": -5.042017,
+          "excess_pct_points": -4.990486,
+          "prior_excess_pct_points": 22.152042,
+          "condition_failed": false,
+          "selection_reason": "refill"
+        }
+      ]
+    },
+    "outcome_calls": [
+      {
+        "code": "4979",
+        "name": "華星光",
+        "market": "上櫃",
+        "scored": true
+      },
+      {
+        "code": "2449",
+        "name": "京元電子",
+        "market": "上市",
+        "scored": true
+      },
+      {
+        "code": "6488",
+        "name": "環球晶",
+        "market": "上櫃",
+        "scored": true
+      }
+    ],
+    "outcome_lock": {
+      "episode": "EP62",
+      "scoring_population": {
+        "codes": [
+          "4979",
+          "2449",
+          "6488"
+        ],
+        "source_published_snapshot": {
+          "path": "ep62/q3-confirmation-shadow-population.json",
+          "sha256": "ae476cf527543d28603ebbac61139555075d1d11aacebb67b4b8946bda47945b"
+        }
+      },
+      "evaluation_window": {
+        "start": "2026-10-12",
+        "end": "2026-10-16"
+      },
+      "price_window": {
+        "start_rule": "previous_trading_session(evaluation_window.start)",
+        "start_expected": "2026-10-08",
+        "end": "2026-10-16"
+      }
+    }
+  }
+}
