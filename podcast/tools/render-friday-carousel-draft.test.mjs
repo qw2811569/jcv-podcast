@@ -100,11 +100,15 @@ function writeEpisode(root, spec) {
     evaluation_window: spec.reveal.evaluation, price_window: { start_expected: spec.reveal.price.start, end: spec.reveal.price.end } }
   const files = { [calendarKey]: CALENDAR_BYTES, 'definition-lock.json': jsonBytes(lock), 'biaotai-scan.json': jsonBytes({ synthetic: `${episodeArg} scan` }) }
   for (const [name, bytes] of Object.entries(files)) fs.writeFileSync(path.join(epDir, name), bytes)
+  if (spec.q1State === 'MISSED_ISSUANCE') {
+    fs.writeFileSync(path.join(epDir, `research-mainline-decision-${spec.air}.json`), jsonBytes({ episode: episodeArg, selection_date: spec.air, calls: [{ kind: 'CASH' }] }))
+    fs.writeFileSync(path.join(epDir, `research-mainline-mutual-review-${spec.air}.md`), '合成互審：尚未簽名\n')
+  }
   const q1 = spec.ranking.filter((r) => r.quadrant === 1).length
   const card = {
     schema_version: 1, episode: `EP${spec.episode}`, friday_carousel_variant: 'core4', draft: true, canonical_frozen_calls_sha256: null,
     generated_from: Object.fromEntries(Object.entries(files).map(([name, bytes]) => [name, sha(bytes)])),
-    q1_research_issuance: { state: spec.q1State },
+    q1_research_issuance: { state: spec.q1State, research_conclusion: { kind: 'CASH', mutually_signed: false } },
     hybrid_selection_authority: { contract_version: HYBRID_QUADRANT_SELECTION_CONTRACT, copy_bindings: {
       cover_kicker: { metric: 'both_markets_advancing_share_pct', value: spec.share },
       cover_non_q1_count: { metric: 'hybrid_roster_non_q1_count', value: spec.ranking.length - q1 },
@@ -204,7 +208,7 @@ test('EP998 週五休市：CLI 實跑產出四張 1080 PNG、HTML、240 縮圖�
     const after = tree(path.join(root, 'ep998'))
     for (const [rel, digest] of Object.entries(inputs)) assert.equal(after[rel], digest, `輸入 ${rel} 被改寫`)
     assert.equal(receipt.episode, 'EP998')
-    assert.deepEqual(Object.keys(receipt.inputs).sort(), ['ep998/definition-lock.json', 'ep998/research-mainline-trading-calendar-2026-10-02.json',
+    assert.deepEqual(Object.keys(receipt.inputs).sort(), ['ep998/definition-lock.json', 'ep998/research-mainline-decision-2026-10-02.json', 'ep998/research-mainline-mutual-review-2026-10-02.md', 'ep998/research-mainline-trading-calendar-2026-10-02.json',
       'ep998/下週族群風向/card-data.json', 'ep998/下週族群風向/draft-roster-projection.json', 'ep998/下週族群風向/render-options.json'].sort())
     assert.ok(!fs.readdirSync(path.join(review, 'ep998')).some((name) => name.startsWith('failed-attempt-')))
   } finally { cleanup() }
@@ -411,6 +415,10 @@ const FAULTS = [
   // 渲染途中上游又改了 card-data／冒出 canonical：這批圖不代表任何一版資料，不得覆寫。
   ['渲染期間 card-data 被改寫', (page, { root }) => fs.appendFileSync(cardPath(root, 'ep998', 'card-data.json'), ' '),
     [/渲染期間輸入換版：ep998\/下週族群風向\/card-data\.json/u], ['下週族群風向/card-data.json']],
+  ['渲染期間最新研究 revision 出現', (page, { root }) => {
+    fs.writeFileSync(path.join(root, 'ep998/research-mainline-decision-r2-2026-10-02.json'), jsonBytes({ episode: 'ep998', selection_date: '2026-10-02', calls: [{ kind: 'CASH' }] }))
+    fs.writeFileSync(path.join(root, 'ep998/research-mainline-mutual-review-r2-2026-10-02.md'), '合成新版本互審\n')
+  }, [/渲染期間最新研究結論換版/u], ['research-mainline-decision-r2-2026-10-02.json', 'research-mainline-mutual-review-r2-2026-10-02.md']],
   ['渲染期間 canonical 出現', (page, { root }) => fs.writeFileSync(path.join(root, 'ep998/frozen-calls.json'), '{}\n'),
     [/ep998\/frozen-calls\.json 已存在/u], ['frozen-calls.json']],
 ]
@@ -528,4 +536,13 @@ test('集號層級拒絕：registry 沒有、不是週五、早於 EP60、review
     assert.match(usage.stderr, /缺 --episode ep<N>/u)
     assert.ok(!fs.existsSync(path.join(root, 'ep998', 'review')))
   } finally { cleanup() }
+})
+
+test('R063 renderer refuses stale self-declared CASH when latest decision is unsigned STOCK', async t => {
+  const f = buildRoot()
+  t.after(f.cleanup)
+  const { root, review } = f
+  fs.writeFileSync(path.join(root, 'ep998/research-mainline-decision-r2-2026-10-02.json'), jsonBytes({ episode: 'ep998', selection_date: '2026-10-02', calls: [{ kind: 'STOCK', stock_id: '9911' }] }))
+  fs.writeFileSync(path.join(root, 'ep998/research-mainline-mutual-review-r2-2026-10-02.md'), '未簽核\n')
+  await assert.rejects(() => renderFridayCarouselDraft({ root, episodeArg: 'ep998', reviewDir: review, launch: () => { throw new Error('browser must not start') } }), /研究結論.*不同/)
 })

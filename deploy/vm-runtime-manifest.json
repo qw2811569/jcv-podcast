@@ -571,7 +571,7 @@
     },
     {
       "path": "podcast/tools/lib/friday-carousel-presentation.mjs",
-      "sha256": "71050b353ffc1b4c6c6eba538fb1f91e9271635572313554aabbd8674053cd8c"
+      "sha256": "e54187a61602bebbf51aee9dbb90096177d0a4b38812d38dd237ae8805d83886"
     },
     {
       "path": "podcast/tools/lib/friday-fixed-units.mjs",
@@ -583,7 +583,7 @@
     },
     {
       "path": "podcast/tools/lib/friday-selection-authority.mjs",
-      "sha256": "cda2b2033ae43f87cd8b7b477de8fc9621c760312e364685f0c6cead1ba7651b"
+      "sha256": "585d8d2d0af7fef7e63ed3fd92ebd4a2339aa23a19e005c51f913f4372fd43a3"
     },
     {
       "path": "podcast/tools/lib/hybrid-quadrant-selection.mjs",
@@ -1007,7 +1007,7 @@
     },
     {
       "path": "podcast/tools/render-friday-carousel-draft.mjs",
-      "sha256": "41a086ff54cd5fe49a7ec51ba3f370bd355ef87572fbe670c5d79f9d449b9aed"
+      "sha256": "45fcd2d6b50ca4e5efbeed0af331602667036050e36735b58502be71de33c3e0"
     },
     {
       "path": "podcast/tools/render-shorts.mjs",

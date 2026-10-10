@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
+import { parseDecisionSignatures } from './research-mainline-job.mjs'
 
 import {
   RESEARCH_MAINLINE_ISSUANCE_BASENAME,
@@ -107,7 +108,7 @@ export function requireFridayResearchAuthority({
   if (activeResearchEntry?.issuance_ref) {
     return { mode: 'issuance', status: null, settlement: null, ref: activeResearchEntry.issuance_ref }
   }
-  // 唯一的例外：caller 已從 index 實讀、bytes 已驗的 process terminal（漏發／作廢），Q1 只能投影成空格。
+  // 唯一的例外：caller 已從 index 實讀、bytes 已驗的 process terminal（漏發／作廢），Q1 不投影個股；公開結論另依 R063 讀研究提案。
   if (number >= effective && verifiedProcessSettlement) {
     assertProcessTerminalSettlement({ episode, settlement: verifiedProcessSettlement.settlement })
     return {
@@ -121,4 +122,56 @@ export function requireFridayResearchAuthority({
     throw new Error(`${episode} 缺正式 research-mainline issuance：未發行不等於已驗證空手，禁止退回 scanner Q1`)
   }
   return { mode: 'legacy', status: null, settlement: null, ref: null }
+}
+
+// R063 的卡面結論不授權 issuance，也不改 settlement。最後一版由當期 revision 決定。
+export function loadLatestFridayResearchConclusion({ podcastDir, episode, selectionDate }) {
+  const wanted = String(episode).toLowerCase()
+  if (!/^ep\d+$/.test(wanted) || !/^\d{4}-\d{2}-\d{2}$/.test(selectionDate ?? '')) throw new Error('研究結論集號／selectionDate 無效')
+  const dir = path.join(podcastDir, wanted)
+  const pattern = new RegExp(`^research-mainline-decision(?:-r([2-9]|[1-9][0-9]+))?-${selectionDate}\\.json$`, 'u')
+  const candidates = fs.readdirSync(dir).flatMap(name => {
+    const match = name.match(pattern)
+    return match ? [{ name, revision: Number(match[1] ?? 1) }] : []
+  }).sort((a, b) => b.revision - a.revision)
+  if (!candidates.length) throw new Error(`${wanted} 缺當期研究主線 decision；不能猜研究結論`)
+  const latest = candidates[0]
+  const decisionPath = `${wanted}/${latest.name}`
+  const reviewPath = decisionPath.replace('research-mainline-decision', 'research-mainline-mutual-review').replace(/\.json$/, '.md')
+  const read = rel => {
+    const file = path.join(podcastDir, rel)
+    const stat = fs.lstatSync(file)
+    if (!stat.isFile() || stat.isSymbolicLink()) throw new Error(`研究結論來源必須是一般檔案：${rel}`)
+    return fs.readFileSync(file)
+  }
+  const decisionBytes = read(decisionPath)
+  const decision = JSON.parse(decisionBytes)
+  if (decision.episode !== wanted || decision.selection_date !== selectionDate) throw new Error('研究結論 episode／selection_date 與當集不符')
+  const calls = decision.calls
+  const cash = Array.isArray(calls) && calls.length === 1 && calls[0].kind === 'CASH'
+  const stocks = Array.isArray(calls) && calls.length > 0 && calls.every(call => call.kind === 'STOCK' && /^\d{4,6}[A-Z]?$/.test(String(call.stock_id ?? '')))
+  if (!cash && !stocks) throw new Error('研究結論 calls 必須為單筆 CASH 或全為具名 STOCK；不猜空陣列／混合決策')
+  let reviewBytes
+  try { reviewBytes = read(reviewPath) } catch (error) { throw new Error(`最新研究提案缺可讀互審：${reviewPath}；${error.message}`) }
+  const decisionSha = createHash('sha256').update(decisionBytes).digest('hex')
+  const signed = []
+  const signatures = parseDecisionSignatures(reviewBytes.toString('utf8'))
+  for (const [reviewer, hashes] of Object.entries(signatures)) {
+    if (hashes.length > 1) throw new Error('互審簽名重複，不能挑一筆')
+    if (hashes.some(hash => hash !== decisionSha)) throw new Error('互審簽名 SHA 不屬於最新研究提案')
+    if (hashes.length) signed.push(reviewer)
+  }
+  return {
+    kind: cash ? 'CASH' : 'STOCK',
+    decision_ref: { path: decisionPath, sha256: decisionSha },
+    mutual_review_ref: { path: reviewPath, sha256: createHash('sha256').update(reviewBytes).digest('hex') },
+    reviewers_signed: signed.sort(), mutually_signed: signed.length === 2,
+  }
+}
+
+export function fridayResearchConclusionCopy(conclusion) {
+  if (conclusion?.kind === 'CASH') return '本週研究結論：不選股（未正式發行）'
+  if (conclusion?.kind === 'STOCK' && conclusion.mutually_signed === false) return '研究主線有候選但雙方未簽核，未正式發行'
+  if (conclusion?.kind === 'STOCK' && conclusion.mutually_signed === true) return '研究主線有候選，未正式發行'
+  throw new Error('缺合法研究結論／互審狀態，不產生漏發文案')
 }

@@ -5,6 +5,8 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import {
+  loadLatestFridayResearchConclusion,
+  fridayResearchConclusionCopy,
   loadVerifiedProcessTerminal,
   requireFridayResearchAuthority,
   resolveResearchMainlineEntry,
@@ -176,4 +178,67 @@ test('settlement episode／sequence／路徑位置與 index 不一致都擋；�
 
   const issuanceOnDisk = processFixture(t, { writeIssuanceFile: true })
   assert.throws(() => loadVerifiedProcessTerminal({ podcastDir: issuanceOnDisk.podcastDir, episode: 'ep56', entry: issuanceOnDisk.entry }), /已有 research-mainline-shadow-issuance\.json，不得登記成 MISSED_ISSUANCE/)
+})
+
+// R063：研究結論與正式發行是兩個事實；讀最高 revision，不挑 mtime 或已簽舊版。
+function conclusionFixture(t) {
+  const podcastDir = fs.mkdtempSync(path.join(os.tmpdir(), 'friday-conclusion-'))
+  t.after(() => fs.rmSync(podcastDir, { recursive: true, force: true }))
+  fs.mkdirSync(path.join(podcastDir, 'ep62'))
+  const write = (revision, calls, signatures = []) => {
+    const suffix = revision === 1 ? '' : `-r${revision}`
+    const decision = `ep62/research-mainline-decision${suffix}-2026-10-09.json`
+    const review = `ep62/research-mainline-mutual-review${suffix}-2026-10-09.md`
+    const bytes = JSON.stringify({ episode: 'ep62', selection_date: '2026-10-09', calls })
+    fs.writeFileSync(path.join(podcastDir, decision), bytes)
+    fs.writeFileSync(path.join(podcastDir, review), signatures.map(name => `MAINLINE_DECISION_SHA256[${name}]: ${sha256(bytes)}`).join('\n'))
+    return { decision, review, bytes }
+  }
+  return { podcastDir, write, load: () => loadLatestFridayResearchConclusion({ podcastDir, episode: 'ep62', selectionDate: '2026-10-09' }) }
+}
+test('R063 latest CASH proposal with only Claude signature remains research no-stock, not issuance', t => {
+  const f = conclusionFixture(t)
+  f.write(1, [{ kind: 'STOCK', stock_id: '9911' }], ['codex', 'claude'])
+  const latest = f.write(2, [{ kind: 'CASH' }], ['claude'])
+  const result = f.load()
+  assert.equal(result.kind, 'CASH')
+  assert.equal(result.decision_ref.path, latest.decision)
+  assert.deepEqual(result.reviewers_signed, ['claude'])
+  assert.equal(result.mutually_signed, false)
+  assert.equal(fridayResearchConclusionCopy(result), '本週研究結論：不選股（未正式發行）')
+})
+test('R063 unsigned STOCK candidates never expose code or name in public copy', t => {
+  const f = conclusionFixture(t)
+  f.write(1, [{ kind: 'STOCK', stock_id: '9911', name: '合成候選' }], ['claude'])
+  const result = f.load()
+  const copy = fridayResearchConclusionCopy(result)
+  assert.equal(copy, '研究主線有候選但雙方未簽核，未正式發行')
+  assert.doesNotMatch(JSON.stringify(result), /9911|合成候選/)
+})
+test('R063 missing latest review or invalid latest decision must block, never fall back', t => {
+  const f = conclusionFixture(t)
+  f.write(1, [{ kind: 'CASH' }], ['codex', 'claude'])
+  const latest = f.write(2, [{ kind: 'CASH' }])
+  fs.unlinkSync(path.join(f.podcastDir, latest.review))
+  assert.throws(f.load, /互審/)
+  f.write(2, [{ kind: 'CASH' }, { kind: 'STOCK', stock_id: '9911' }])
+  assert.throws(f.load, /calls/)
+  f.write(2, [{ kind: 'UNKNOWN' }])
+  assert.throws(f.load, /calls/)
+})
+test('R063 review signatures must bind current proposal SHA and be unique', t => {
+  const f = conclusionFixture(t)
+  const latest = f.write(2, [{ kind: 'CASH' }], ['claude', 'claude'])
+  assert.throws(f.load, /重複/)
+  fs.writeFileSync(path.join(f.podcastDir, latest.review), `MAINLINE_DECISION_SHA256[codex]: ${'0'.repeat(64)}`)
+  assert.throws(f.load, /SHA/)
+})
+
+test('R063 uses canonical signature parser: quoted/fenced lines ignored, trailing whitespace accepted', t => {
+  const f = conclusionFixture(t)
+  const latest = f.write(2, [{ kind: 'STOCK', stock_id: '9911' }], ['claude'])
+  fs.appendFileSync(path.join(f.podcastDir, latest.review), `\n\`\`\`text\nMAINLINE_DECISION_SHA256[codex]: ${sha256(latest.bytes)}\nMAINLINE_DECISION_SHA256[claude]: ${'0'.repeat(64)}\n\`\`\`\n> MAINLINE_DECISION_SHA256[codex]: ${sha256(latest.bytes)}\n`)
+  assert.equal(f.load().mutually_signed, false)
+  fs.appendFileSync(path.join(f.podcastDir, latest.review), `MAINLINE_DECISION_SHA256[codex]: ${sha256(latest.bytes)} \t\n`)
+  assert.equal(f.load().mutually_signed, true)
 })

@@ -26,6 +26,7 @@ import { chromium } from 'playwright'
 import { buildManifest, loadEpisodeContract } from './lib/episode-contract.mjs'
 import { GENERIC_QA_FN, evaluateGeneric } from './lib/card-qa-base.mjs'
 import { renderFridayCarouselHtml } from './lib/friday-carousel-presentation.mjs'
+import { loadLatestFridayResearchConclusion } from './lib/friday-selection-authority.mjs'
 import { DRAFT_MARKER, FIRST_GENERIC_RELEASE_EPISODE, RELEASE_RECEIPT } from './lib/friday-release-markers.mjs'
 import { parseResearchMainlineTradingCalendar, researchMainlineWeekMonday } from './lib/research-mainline-strategy.mjs'
 import { DRAFT_PROJECTION_SCHEMA } from './prepare-friday-release.mjs'
@@ -427,6 +428,18 @@ export async function renderFridayCarouselDraft({ root = DEFAULT_ROOT, episodeAr
   verifyProjection({ root, episodeArg, EP, card, projection })
   const renderOptions = verifyOptions({ EP, card, options, lock, calendarBytes, calendarRel: `${episodeArg}/${calendarKey}` })
   const sources = verifySources(root, epDir, card)
+  let researchConclusion = null
+  if (card.q1_research_issuance?.state === 'MISSED_ISSUANCE' && targets.contract.episode >= 62) {
+    researchConclusion = loadLatestFridayResearchConclusion({ podcastDir: root, episode: episodeArg, selectionDate: card.dates.selection_slot_date })
+    const declared = card.q1_research_issuance.research_conclusion
+    insist(declared && declared.kind === researchConclusion.kind && declared.mutually_signed === researchConclusion.mutually_signed,
+      'card-data 研究結論／互審狀態與最新研究提案不同；先重建上游')
+    for (const key of ['decision_ref', 'mutual_review_ref', 'reviewers_signed']) {
+      if (Object.hasOwn(declared, key)) insist(isDeepStrictEqual(declared[key], researchConclusion[key]), `card-data 研究結論 ${key} 與最新研究提案不同`)
+    }
+    card.q1_research_issuance.research_conclusion = researchConclusion
+    for (const ref of [researchConclusion.decision_ref, researchConclusion.mutual_review_ref]) inputs[ref.path] = ref.sha256
+  }
 
   let html
   try { html = renderFridayCarouselHtml(card, renderOptions) }
@@ -440,6 +453,12 @@ export async function renderFridayCarouselDraft({ root = DEFAULT_ROOT, episodeAr
     for (const rel of Object.keys(inputs)) after[rel] = regularFile(path.join(root, rel)) ? shaBytes(fs.readFileSync(path.join(root, rel))) : null
     if (!isDeepStrictEqual(after, inputs)) rendered.qa.generic_errors.push(`渲染期間輸入換版：${Object.keys(inputs).filter((rel) => after[rel] !== inputs[rel]).join('、')}`)
     try { verifySources(root, epDir, card) } catch (error) { rendered.qa.generic_errors.push(`渲染期間來源換版：${error.message}`) }
+    if (researchConclusion) {
+      try {
+        const current = loadLatestFridayResearchConclusion({ podcastDir: root, episode: episodeArg, selectionDate: card.dates.selection_slot_date })
+        if (!isDeepStrictEqual(current, researchConclusion)) rendered.qa.generic_errors.push('渲染期間最新研究結論換版')
+      } catch (error) { rendered.qa.generic_errors.push(error.message) }
+    }
     try { releaseState({ root, episodeArg, epDir, html: targets.html }) } catch (error) { rendered.qa.generic_errors.push(error.message) }
     if (rendered.qa.generic_errors.length) {
       const kept = path.join(review, `failed-attempt-${clock().toISOString().replace(/[^0-9A-Za-z]/gu, '')}-${crypto.randomBytes(4).toString('hex')}`)
@@ -469,6 +488,7 @@ export async function renderFridayCarouselDraft({ root = DEFAULT_ROOT, episodeAr
       renderer: { cli: toolSha(TOOL_FILE), presentation: toolSha(path.join(path.dirname(TOOL_FILE), 'lib/friday-carousel-presentation.mjs')),
         qa_base: toolSha(path.join(path.dirname(TOOL_FILE), 'lib/card-qa-base.mjs')), browser: rendered.qa.browser },
       inputs, generated_from_verified: sources, outputs,
+      ...(researchConclusion ? { research_conclusion: researchConclusion } : {}),
       review_thumbnails_240: { dir: rel(reviewRunDir), files: Object.fromEntries(rendered.qa.pngs.map((png) => [png.thumbnail.file, png.thumbnail.sha256])) },
       canonical_absent: [...CANONICAL.map((name) => `${episodeArg}/${name}`), `data/card-jobs/${episodeArg}/${RELEASE_RECEIPT}`],
       draft_visual_qa: {

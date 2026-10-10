@@ -9,6 +9,7 @@ import { cardFontUrl } from './card-font-paths.mjs'
 // 回讀封面「下週＝」，check-card-qa 用 biaotai-scan／verdicts.computed.json 重算卡②③逐列。
 // 本檔的檢查只是提早失敗的結構不變式，不是日曆證據：它不知道哪天休市，只知道 sessions
 // 與起訖、週次互相矛盾時不能畫。
+import { fridayResearchConclusionCopy } from './friday-selection-authority.mjs'
 import { DRAFT_MARKER } from './friday-release-markers.mjs'
 import { HYBRID_PROCESS_TERMINAL_STATUSES, HYBRID_QUADRANT_SELECTION_CONTRACT } from './hybrid-quadrant-selection.mjs'
 import { researchMainlineWeekday, researchMainlineWeekMonday } from './research-mainline-strategy.mjs'
@@ -28,7 +29,7 @@ const QUADRANT_TITLES = ['值得埋伏', '已發動 · 追高別上', '雙賣，
 const QUADRANT_CSS = ['', 'gold', 'grey', 'brown']
 const GLYPHS = ['①', '②', '③', '④']
 const VERDICT_CLASSES = { 大中: 'big', 中: 'hit', 失準: 'miss', 平手: 'tbd' }
-// ISSUED／CASH 有正式 issuance，卡面寫 N 檔（CASH＝0）；process terminal 是流程漏發，只能寫未發行。
+// ISSUED／CASH 照正式 issuance 寫檔數；漏發保留流程標示，依 R063 補研究結論。
 const COUNTED_Q1_STATES = ['ISSUED', 'CASH']
 const densityClass = (count) => count >= 8 ? ' density-8' : count >= 7 ? ' density-7' : ''
 
@@ -163,7 +164,10 @@ function q1View(cardData, counts, rowTotal) {
   }
   const advanceShare = finite(bindings?.cover_kicker?.value, 'copy_bindings.cover_kicker.value')
   if (advanceShare < 0 || advanceShare > 100) fail(`兩市上漲占比 ${advanceShare} 不在 0–100`)
-  return { state, counted, advanceShare }
+  const conclusion = state === 'MISSED_ISSUANCE' && cardData.q1_research_issuance.research_conclusion
+    ? fridayResearchConclusionCopy(cardData.q1_research_issuance.research_conclusion) : null
+  if (state === 'MISSED_ISSUANCE' && Number(cardData.episode.slice(2)) >= 62 && !conclusion) fail('R063 漏發卡缺研究結論')
+  return { state, counted, advanceShare, conclusion }
 }
 
 const top = (episodeNumber, asOf, page) => `<div class="top"><span class="brand">韭菜之聲 EP.${episodeNumber} · 下週族群表態</span><span class="pg">截至 ${dateStamp(asOf)} · ${page}/4</span></div>`
@@ -203,7 +207,7 @@ export function renderFridayCarouselHtml(cardData, { revealWindows, closedDayNam
   const kicker = `週${zhWeekday(week.asOf)}兩市${q1.advanceShare < 50 ? '僅' : ''} ${Math.round(q1.advanceShare)}% 上漲之後`
   const coverSub = q1.counted
     ? `下週 ${total} 檔，<span class="o">埋伏 ${roster.counts[0]} 檔</span>；<br>其餘 ${total - roster.counts[0]} 檔看發動與風險。`
-    : `下週 ${total} 檔看發動與風險；<br><span class="o">埋伏格本週未發行</span>。`
+    : `下週 ${total} 檔看發動與風險；<br><span class="o">埋伏格本週未發行</span>。${q1.conclusion ? `<span class="research-conclusion">${escapeHtml(q1.conclusion)}</span>` : ''}`
 
   // ── 卡② 上週逐檔開獎 ──
   const counts = Object.fromEntries(Object.keys(VERDICT_CLASSES).map((label) => [label, reveal.rows.filter((row) => row.verdict === label).length]))
@@ -227,9 +231,10 @@ export function renderFridayCarouselHtml(cardData, { revealWindows, closedDayNam
     // q-stock 內只放一層 q-head：freeze-published-calls 以 `</div></div>` 切出每一檔。
     const stockRows = stocks.map((row) => `<div class="q-stock" data-stock-code="${row.code}" data-source-status="${escapeHtml(row.status)}"><div class="q-head"><span><span class="q-name">${escapeHtml(row.name)}</span> <span class="q-code">${row.code}</span><span class="q-tag">${escapeHtml(row.status)}</span></span><span class="q-price" style="color:${row.returnPct >= 0 ? 'var(--orange)' : '#B9AE9C'}">${signedPct(row.returnPct)}</span></div></div>`).join('')
     const disclosure = index === 3 && stocks.length && q4Copy ? `<div class="q-disclosure">${escapeHtml(q4Copy)}</div>` : ''
-    return `<article class="quad ${QUADRANT_CSS[index]}" data-quadrant="${index + 1}"><div class="quad-label"><span class="dot"></span>${label}</div><h3>${QUADRANT_TITLES[index]}</h3>${stockRows}${disclosure}</article>`
+    return `<article class="quad ${QUADRANT_CSS[index]}" data-quadrant="${index + 1}"><div class="quad-label"><span class="dot"></span>${label}</div><h3>${index === 0 && q1.conclusion ? escapeHtml(q1.conclusion) : QUADRANT_TITLES[index]}</h3>${stockRows}${disclosure}</article>`
   }).join('')
-  const rankingTitle = q1.counted ? `埋伏格 <span class="o">${roster.counts[0]} 檔</span>` : '埋伏格 <span class="o">本週未發行</span>'
+  const rankingTitleBase = q1.counted ? `埋伏格 <span class="o">${roster.counts[0]} 檔</span>` : '埋伏格 <span class="o">本週未發行</span>'
+  const rankingTitle = rankingTitleBase + (q1.conclusion ? `<span class="research-conclusion">${escapeHtml(q1.conclusion)}</span>` : '')
   // 休市名稱可能很長（例：臺灣光復暨金門古寧頭大捷紀念日），每一項與結尾句各自不斷行，折行只落在項目之間。
   const closedLine = week.skipped.map((day) => `<span class="nowrap">${dateStamp(day)} ${closedDayNames?.[day] ? escapeHtml(closedDayNames[day]) : ''}休市</span>`).join('、')
 
@@ -258,6 +263,7 @@ export function renderFridayCarouselHtml(cardData, { revealWindows, closedDayNam
 .dark{background:var(--ink);color:var(--cream)}.dark .top .brand,.dark .inner-title{color:var(--cream)}.dark .wm{color:rgba(244,238,225,.05)}.inner-note{position:relative;z-index:2;margin-top:12px;font-size:20px;line-height:1.5;color:var(--gloss)}
 .matrix{position:relative;z-index:2;width:100%;border-collapse:collapse;margin-top:26px;table-layout:fixed}.matrix col:nth-child(1){width:28%}.matrix col:nth-child(2),.matrix col:nth-child(3){width:17%}.matrix col:nth-child(4){width:16%}.matrix col:nth-child(5){width:22%}.matrix th{padding:0 4px 14px;border-bottom:2px solid var(--line);font-size:20px;color:var(--gloss);text-align:right}.matrix td{padding:19px 4px;border-bottom:1px solid var(--line);font-size:23px;font-weight:900;text-align:right}.matrix td:first-child,.matrix th:first-child{text-align:left}.matrix .sub{display:block;margin-top:6px;font-size:18px;font-weight:500;color:var(--gloss)}.matrix .nature{font-size:18px;line-height:1.3}
 .dark .inner-title{font-size:46px;letter-spacing:7px}.register-note{position:relative;z-index:2;margin-top:12px;font-family:'PlexMono',monospace;font-size:20px;line-height:1.4;color:#B9AE9C}.quad-list{position:relative;z-index:2;margin-top:30px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:280px 280px;gap:26px 28px}.quad{height:280px;padding-left:18px;border-left:4px solid var(--orange)}.quad.gold{border-left-color:#C9A24B}.quad.grey{border-left-color:#B7AE9F}.quad.brown{border-left-color:#8C4A3B}.quad-label{display:flex;align-items:center;gap:8px;font-family:'PlexMonoB',monospace;font-size:15px;color:#B9AE9C;letter-spacing:.2px}.dot{width:10px;height:10px;flex:none;background:var(--orange)}.gold .dot{background:#C9A24B}.grey .dot{background:#B7AE9F}.brown .dot{background:#8C4A3B}.quad h3{margin-top:12px;font-family:'Noto Serif TC',serif;font-size:27px;line-height:1.3;letter-spacing:2px}.q-stock{padding:18px 0 13px;border-bottom:1px solid rgba(216,205,186,.2)}.q-stock:last-of-type{border-bottom:0}.q-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.q-name{font-family:'Noto Serif TC',serif;font-size:28px;font-weight:900;white-space:nowrap}.q-code{font-family:'PlexMono',monospace;font-size:13px;color:#B9AE9C}.q-price{font-family:'Gloock',serif;font-size:27px;white-space:nowrap;color:var(--cream)}.q-tag{display:inline-block;margin-left:6px;padding:2px 7px;border:1.5px solid #C9A24B;border-radius:12px;font-size:12px;font-weight:900;color:#C9A24B;white-space:nowrap}.q-disclosure{margin-top:14px;font-size:15px;font-weight:700;line-height:1.4;color:#B9AE9C}.dark .foot{border-top-color:rgba(216,205,186,.25)}.nowrap{white-space:nowrap}
+.research-conclusion{display:block;font-family:'Noto Sans TC',sans-serif;font-size:30px;line-height:1.4;letter-spacing:0;margin-top:8px}
 /* 七、八檔保留四頁版型與字級，只收緊逐列留白，避免表格蓋住 footer。 */
 .density-7 .open-table td{padding-top:14px;padding-bottom:14px}.density-8 .open-table td{padding-top:6px;padding-bottom:6px}
 .density-7 .matrix td{padding-top:12px;padding-bottom:12px}.density-8 .matrix td{padding-top:4px;padding-bottom:4px}

@@ -65,7 +65,7 @@ function scenario({ episode = 'EP998', selection, asOf = selection, sessions, ch
   const cardData = {
     schema_version: 1, episode, friday_carousel_variant: 'core4', draft: true, canonical_frozen_calls_sha256: null,
     generated_from: { [calendarKey]: sha(CALENDAR_BYTES) },
-    q1_research_issuance: { state: q1State },
+    q1_research_issuance: { state: q1State, research_conclusion: { kind: 'CASH', mutually_signed: false } },
     hybrid_selection_authority: { contract_version: HYBRID_QUADRANT_SELECTION_CONTRACT, copy_bindings: {
       cover_kicker: { metric: 'both_markets_advancing_share_pct', value: share },
       cover_non_q1_count: { metric: 'hybrid_roster_non_q1_count', value: rest.length },
@@ -318,7 +318,7 @@ test('forecast role 只剩名單內四碼、公開面不含策略資產詞，fre
   assert.throws(() => renderFridayCarouselHtml(withoutQ4, issued.options), /q4_disclosure/u)
 })
 
-test('空格就讓它空：沒股的象限只剩標籤與標題，Q4 歷史揭露不塞進空格', () => {
+test('R063 Q1 漏發填研究結論；Q4 無股不塞歷史揭露', () => {
   const noQ4 = scenario({ selection: '2026-10-02', sessions: ['2026-10-05', '2026-10-06', '2026-10-07', '2026-10-08'], chipStart: '2026-09-29',
     priceStart: '2026-09-24', reveal: FRIDAY_CLOSED().options.revealWindows, rest: REST.filter((row) => row.quadrant !== 4) })
   const html = renderFridayCarouselHtml(noQ4.cardData, noQ4.options)
@@ -326,7 +326,7 @@ test('空格就讓它空：沒股的象限只剩標籤與標題，Q4 歷史揭�
   assert.equal(bodies.length, 4)
   for (const index of [0, 3]) {
     assert.deepEqual([...bodies[index].matchAll(/class="([a-z-]+)"/gu)].map((match) => match[1]), ['quad-label', 'dot'],
-      `第 ${index + 1} 格沒股，只能有標籤與 h3`)
+      `第 ${index + 1} 格沒股，Q1 仍須有研究結論`)
   }
   assert.doesNotMatch(html, /class="q-disclosure"/u, 'Q4 沒股時不印歷史揭露')
   assert.match(inner(section(html, 'matrix'), 'p', 'inner-note'), /① 未發行・② 1 檔・③ 1 檔・④ 0 檔/u)
@@ -359,4 +359,24 @@ test('模板原始碼不寫死任何集數或日期', () => {
   assert.doesNotMatch(source, /EP\.?\s?\d{2,}/u)
   assert.doesNotMatch(source, /\b20\d{2}-\d{2}-\d{2}\b/u)
   assert.doesNotMatch(source, /\b(?:9|10|11|12)\/\d{1,2}\b/u)
+})
+
+test('R063 missed Q1 fills cover, ranking title and Q1 cell with research conclusion; issued CASH is unchanged', () => {
+  const { cardData, options } = FRIDAY_CLOSED()
+  const conclusion = { kind: 'CASH', mutually_signed: false }
+  const card = { ...cardData, q1_research_issuance: { state: 'MISSED_ISSUANCE', research_conclusion: conclusion } }
+  const html = renderFridayCarouselHtml(card, options)
+  for (const fragment of [inner(section(html, 'cover'), 'p', 'cover-sub'), inner(section(html, 'quadrants'), 'h2', 'inner-title'), visible(articles(html)[0][2])]) {
+    assert.match(fragment, /本週研究結論：不選股（未正式發行）/)
+  }
+  assert.deepEqual(evaluateHybridCarouselCopy(copyInputs(html, card, 'MISSED_ISSUANCE')), [])
+  assert.doesNotMatch(articles(html)[0][2], /<p|q-research-conclusion/)
+  assert.match(articles(html)[0][2], /<h3>本週研究結論：不選股（未正式發行）<\/h3>/)
+  assert.equal((articles(html)[0][2].match(/class="q-stock"/g) ?? []).length, 0)
+  const formal = { ...cardData, q1_research_issuance: { state: 'CASH' } }
+  assert.equal(renderFridayCarouselHtml({ ...formal, q1_research_issuance: { ...formal.q1_research_issuance, research_conclusion: conclusion } }, options), renderFridayCarouselHtml(formal, options))
+  const named = { ...card, q1_research_issuance: { state: 'MISSED_ISSUANCE', research_conclusion: { kind: 'STOCK', mutually_signed: false, stock_id: '9911', name: '合成候選' } } }
+  const namedHtml = renderFridayCarouselHtml(named, options)
+  assert.match(visible(articles(namedHtml)[0][2]), /研究主線有候選但雙方未簽核，未正式發行/)
+  assert.doesNotMatch(namedHtml, /9911|合成候選/)
 })
