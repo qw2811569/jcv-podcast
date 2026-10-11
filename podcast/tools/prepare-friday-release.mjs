@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // Generic Friday release producer (EP60+). The card model renders a *draft*
 // projection only; this deterministic step is the single writer of
 // frozen-calls.json, forecast-contracts.json and (through
@@ -33,7 +34,7 @@ const FROZEN_STATUS = 'FROZEN — 尚未對外發布'
 const DEFAULT_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 
 const shaBytes = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex')
-const shaFile = (file) => shaBytes(fs.readFileSync(file))
+const shaFile = (file) => shaBytes(fs.readFileSync(fridayArtifactFileForPath(file)))
 const jsonBytes = (value) => `${JSON.stringify(value, null, 2)}\n`
 class ReleaseBlocked extends Error {}
 const insist = (condition, message) => { if (!condition) throw new ReleaseBlocked(message) }
@@ -43,7 +44,7 @@ function regularFile(file) {
 }
 function readJson(file, label) {
   insist(regularFile(file), `缺 ${label}`)
-  try { return JSON.parse(fs.readFileSync(file, 'utf8')) }
+  try { return JSON.parse(fs.readFileSync(fridayArtifactFileForPath(file), 'utf8')) }
   catch (error) { throw new ReleaseBlocked(`${label} 無法解析：${error.message}`) }
 }
 function nextDate(value) {
@@ -149,7 +150,7 @@ export function validateDraftProjection({ root, episodeArg, paths, projection, c
     'projection／roster／contracts／card-data 的 drafted_at 不是同一次出卡')
   insist(html.includes(`data-drafted-at="${drafted.slice(0, 10)}"`), 'HTML data-drafted-at 與 projection 不是同一次出卡')
   // Exact scanner / finalization identity.
-  const scanBytes = fs.readFileSync(paths.scan)
+  const scanBytes = fs.readFileSync(fridayArtifactFileForPath(paths.scan))
   insist(roster.roster_source?.path === `${episodeArg}/biaotai-scan.json`
     && roster.roster_source?.sha256 === shaBytes(scanBytes), 'draft roster 綁的 scanner bytes 不是本集當版')
   const scan = JSON.parse(scanBytes)
@@ -173,7 +174,7 @@ export function validateDraftProjection({ root, episodeArg, paths, projection, c
     const calendarRel = `${episodeArg}/research-mainline-trading-calendar-${selectionDate}.json`
     const calendarFile = path.join(root, calendarRel)
     insist(regularFile(calendarFile), `缺當集官方日曆 ${calendarRel}`)
-    const calendarBytes = fs.readFileSync(calendarFile)
+    const calendarBytes = fs.readFileSync(fridayArtifactFileForPath(calendarFile))
     const forecastWindow = validateForecastWindow({ selectionDate, policy: effective.policy, calendarBytes, card,
       contracts, calls, html })
     if (entry.issuance_ref) {
@@ -262,7 +263,7 @@ export function cardPromotionIssues(draftCard, releaseCard) {
 
 function readReceipts(file) {
   if (!regularFile(file)) return []
-  return fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line))
+  return fs.readFileSync(fridayArtifactFileForPath(file), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line))
 }
 function appendReceipt(file, entry) {
   fs.mkdirSync(path.dirname(file), { recursive: true })
@@ -351,7 +352,7 @@ export function verifyDraftAcceptance({ root, episodeArg, paths, acceptance, pro
   const reviewSha = {}
   for (const file of reviews) {
     insist(regularFile(path.join(root, file)), `缺審核原文 ${file}`)
-    const text = fs.readFileSync(path.join(root, file), 'utf8')
+    const text = fs.readFileSync(fridayArtifactFileForPath(path.join(root, file)), 'utf8')
     insist(singleLine(text, 'CARD_REVIEW_VERDICT') === 'ACCEPT'
       && singleLine(text, 'CARD_SUBJECT_SHA256') === acceptance.subject
       && singleLine(text, 'CARD_SOURCE_SHA256') === acceptance.source_digest
@@ -416,7 +417,7 @@ function buildPlan({ root, paths, projection, draftHtml, draftCard, issuedAt }) 
     plan.push({ key: 'html', file: paths.html, draft: shaBytes(draftHtml), bytes: Buffer.from(releaseHtml) })
   }
   if (draftCard !== null) {
-    insist(jsonBytes(draftCard) === fs.readFileSync(paths.card, 'utf8'), 'card-data.json 不是 canonical JSON 格式；無法證明升格只改預期欄位')
+    insist(jsonBytes(draftCard) === fs.readFileSync(fridayArtifactFileForPath(paths.card), 'utf8'), 'card-data.json 不是 canonical JSON 格式；無法證明升格只改預期欄位')
     const releaseCard = { ...draftCard, draft: false, canonical_frozen_calls_sha256: shaBytes(frozenBytes),
       generated_from: { ...draftCard.generated_from, 'frozen-calls.json': shaBytes(frozenBytes), 'forecast-contracts.json': shaBytes(forecastBytes) },
       dates: { ...draftCard.dates, issued_at: issueDate } }
@@ -482,7 +483,7 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
     if (!prior) {
       // Fresh: nothing this producer owns may pre-exist.
       const card = readJson(paths.card, 'card-data.json')
-      const html = fs.readFileSync(paths.html, 'utf8')
+      const html = fs.readFileSync(fridayArtifactFileForPath(paths.html), 'utf8')
       for (const key of ['frozen', 'forecast', 'published', 'issuance']) {
         insist(!fs.existsSync(paths[key]), `${path.basename(paths[key])} 已存在但沒有本 producer 的收據；不覆寫、不沿用`)
       }
@@ -530,7 +531,7 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
       const projection = readJson(paths.projection, 'draft-roster-projection.json')
       // A promoted file cannot be turned back into its draft; regenerate its
       // planned bytes from the accepted draft only while it is still a draft.
-      const draftHtml = htmlState === 'draft' ? fs.readFileSync(paths.html, 'utf8') : null
+      const draftHtml = htmlState === 'draft' ? fs.readFileSync(fridayArtifactFileForPath(paths.html), 'utf8') : null
       const draftCard = cardState === 'draft' ? readJson(paths.card, 'card-data.json') : null
       const plan = buildPlan({ root, paths, projection, draftHtml, draftCard, issuedAt: prior.issued_at })
       for (const item of plan) {

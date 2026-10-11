@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { appendR066Publication } from './lib/ep62-reselection.mjs'
+import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // verify-publication.mjs — 把發布證明從 url_claimed 升到 url_verified
 //
 // 三級 proof（R26 D-2 · R27 三方簽字）：
@@ -29,7 +31,7 @@ if (!fs.existsSync(snapPath)) {
   console.error(`找不到 ${epArg}/published-calls.json`)
   process.exit(2)
 }
-const snap = JSON.parse(fs.readFileSync(snapPath, 'utf8'))
+const snap = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(snapPath), 'utf8'))
 try { if (hasFridayCopy(podcastDir, epArg)) resolveFridayCopy({ podcastDir, episodeArg: epArg }) }
 catch (error) { console.error(error.message); process.exit(1) }
 const versions = snap.published_versions ?? []
@@ -97,6 +99,8 @@ target.proof = {
   note: `readback 成功，回應含識別特徵。HTTP ${res.status}，${body.length} bytes。`,
   verified_at: new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', dateStyle: 'short', timeStyle: 'medium' }).format(new Date()),
 }
-fs.writeFileSync(snapPath, `${JSON.stringify(snap, null, 2)}\n`)
+const resolvedPublication=hasFridayCopy(podcastDir,epArg)?resolveFridayCopy({podcastDir,episodeArg:epArg}):null
+if(resolvedPublication?.reselection)appendR066Publication({podcastDir,effective:resolvedPublication,snapshot:snap})
+else fs.writeFileSync(snapPath, `${JSON.stringify(snap, null, 2)}\n`)
 console.log(`PASS: v${target.version} 升為 url_verified（${target.proof.verified_at}）`)
 console.log('  這個版本的母體現在可以當「公開承諾命中率」計分。')

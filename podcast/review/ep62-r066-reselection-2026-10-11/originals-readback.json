@@ -1,0 +1,14 @@
+{
+  "checked_at": "2026-10-11T05:07:12.227781+00:00",
+  "original_archive_count": 190,
+  "archive_drift": [],
+  "current_drift": [
+    {
+      "path": "ep62/shorts-candidates.json",
+      "preserved_sha256": "8787972eb43c1709647c096e4df4d5d73f8688eb37cf1de40b10f959c9c38c2d",
+      "current_sha256": "023af532cf92c299cbc1cbde5c0d1a54be5409e8d9d473184816825f2042141d"
+    }
+  ],
+  "r066_protected_ep62_drift": [],
+  "official_registration_exists": false
+}

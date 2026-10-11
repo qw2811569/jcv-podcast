@@ -1,3 +1,4 @@
+import { resolveFridayCopy } from './friday-copy-amendment.mjs'
 // R065 affects public seats only. Q1 strategy and all eligibility contracts keep their identities.
 import fs from 'node:fs'
 import crypto from 'node:crypto'
@@ -44,13 +45,26 @@ export function legacySeatRankings(scan) {
 export function auditPublicSeatPolicy(scan, {podcastDir = ROOT} = {}) {
   const errors = [], ep = scan.metadata?.episode, next = scan.policy?.policy_version === R065_POLICY_VERSION
   if (ep < 64 && !next) return {legacy_rankings:null,errors}
-  if (!Number.isInteger(ep) || ep < 64 || !next) return {legacy_rankings:null,errors:['R065 policy 與生效集數不一致']}
+  const exception = ep === 62 && next && typeof scan.r066_receipt_sha256 === 'string'
+  if (!Number.isInteger(ep) || (ep < 64 && !exception) || !next) return {legacy_rankings:null,errors:['R065 policy 與生效集數不一致']}
   const slot = scan.metadata.selection_slot_date ?? scan.metadata.selection_week_end
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(slot ?? '') || slot < '2026-10-16') errors.push('R065 selection slot before effective date')
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(slot ?? '') || (!exception && slot < '2026-10-16')) errors.push('R065 selection slot before effective date')
   try {
-    const raw = fs.readFileSync(path.join(podcastDir,policyPathForEpisode(ep)))
+    const raw = fs.readFileSync(path.join(podcastDir,exception ? 'data/biaotai-policy-q34-r7-2026-10-11.json' : policyPathForEpisode(ep)))
     const canonical = JSON.parse(raw)
     if (sha(raw) !== R065_POLICY_SHA256 || !isDeepStrictEqual(scan.policy,canonical) || scan.metadata.policy_sha256 !== R065_POLICY_SHA256 || scan.metadata.policy_version !== R065_POLICY_VERSION) errors.push('R065 canonical policy bytes/version/hash drift')
+    if (exception) {
+      const effective = resolveFridayCopy({podcastDir,episodeArg:'ep62'})
+      if (!effective.reselection || effective.reselection.sha256 !== scan.r066_receipt_sha256) throw Error('EP62 r7 requires sealed R066 receipt')
+      const original=JSON.parse(fs.readFileSync(path.join(podcastDir,'ep62/biaotai-scan.json')))
+      const projection=structuredClone(original)
+      projection.policy=canonical
+      Object.assign(projection.metadata,{policy_version:R065_POLICY_VERSION,policy_sha256:R065_POLICY_SHA256})
+      Object.assign(projection.provisional_rankings,effective.r066_preflight.rankings)
+      projection.legacy_seat_rankings=legacySeatRankings(original)
+      projection.r066_receipt_sha256=effective.reselection.sha256
+      if (!isDeepStrictEqual(scan,projection)) throw Error('EP62 R066 projection changed frozen evidence or eligibility')
+    }
     const q2 = canonical.public_seat_selection.q2_policy
     if (sha(fs.readFileSync(path.join(podcastDir,q2.path))) !== q2.sha256) errors.push('R065 Q2 seat policy bytes drift')
     const legacy = legacySeatRankings(scan), evidence = new Map(scan.evidence.map(row=>[String(row.stock_id),row]))

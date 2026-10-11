@@ -16,6 +16,7 @@
 // render-qa PASS 只是 draft_visual_qa：證明「這份 card-data 畫得出來、沒溢出／裁字／字型退回，PNG 是
 // 對應那張卡的真圖」。卡面數字與日曆是否正確（check-card-qa、prepare-friday-release 重算）、
 // 雙方獨立審核、升格、公開發布都不在本檔證明範圍，收據逐項標 NOT_PROVEN。
+import { PROMOTION_LOG } from './lib/ep62-promotion-state.mjs'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -104,6 +105,16 @@ function verifySources(root, epDir, card) {
     verified[key] = actual
   }
   return verified
+}
+
+// EP64 opening must read the promoted population, with the newly pinned definition lock.
+export function readFridayOpeningCalls({root,lock,inputs={}}) {
+  const source=lock.scoring_population?.source_published_snapshot
+  insist(typeof source?.path==='string' && /^ep[1-9]\d*\/published-calls\.json$/u.test(source.path), 'opening source must be episode published-calls')
+  const doc=readJsonInput(path.join(root,source.path),'opening published-calls',inputs,root)
+  insist(inputs[source.path]===source.sha256,'opening published-calls SHA differs from definition-lock; rebuild EP64 lock')
+  insist(Array.isArray(doc.calls),'opening population missing calls')
+  return doc.calls.filter(c=>c.scored!==false)
 }
 
 // projection 與 card-data 是同一次出卡的兩份輸出（prepare-friday-release.validateDraftProjection 的身份子集）。
@@ -419,6 +430,11 @@ export async function renderFridayCarouselDraft({ root = DEFAULT_ROOT, episodeAr
   const projection = readJsonInput(path.join(cardDir, 'draft-roster-projection.json'), 'draft-roster-projection.json', inputs, root)
   const options = readJsonInput(path.join(cardDir, 'render-options.json'), 'render-options.json', inputs, root)
   const lock = readJsonInput(path.join(epDir, 'definition-lock.json'), 'definition-lock.json', inputs, root)
+  if (episodeArg==='ep64' && fs.existsSync(path.join(root,PROMOTION_LOG))) {
+    const opening=readFridayOpeningCalls({root,lock,inputs})
+    insist(lock.scoring_population.source_published_snapshot.path==='ep62/published-calls.json','EP64 opening must use EP62')
+    insist(isDeepStrictEqual(card.score?.items?.map(row=>String(row.stock).split(/\s+/u)[0]),opening.map(row=>String(row.code))), 'EP64 opening card roster differs from promoted EP62 population')
+  }
   insist(card.episode === EP, `card-data episode=${card.episode}，不是 ${EP}`)
   insist(card.draft === true && card.canonical_frozen_calls_sha256 === null, 'card-data 不是未升格草稿（draft=true、canonical_frozen_calls_sha256=null）')
   insist(card.friday_carousel_variant === 'core4', `card-data friday_carousel_variant=${card.friday_carousel_variant}，本 CLI 只畫 core4`)

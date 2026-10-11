@@ -1,0 +1,15 @@
+✔ F1 sealed resolver permits live method/signoff changes but verifies archived originals and frozen selection (3957.198326ms)
+✔ F1 registration rejects live method drift before freeze (400.712371ms)
+✔ F2 disclosure exactly follows new matrix and excludes background seats (387.783082ms)
+✔ F3 attribution derives q2 entry fields from each selected evidence row, never a same-quadrant template (80.234214ms)
+✔ F4 cover footer remains original; update appears once on ranking page with actual Taipei date (18.320819ms)
+✔ supplement uses evaluator with exactly required ids, locked dates, frozen benchmark and content-addressed responses (267.691821ms)
+✔ supplement fetches only same-pool required successor after HARD_BLOCK, stops at a real UNKNOWN (240.054342ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6177.879296

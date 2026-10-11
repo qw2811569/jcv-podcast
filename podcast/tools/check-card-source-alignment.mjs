@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-card-source-alignment.mjs — PNG／JPEG 必須綁到產生它的那一版資料（P0-4 §A）
 //
 // Codex R25 §P0-3 的判定：真正的 P0 不是「沒有共用 base」，是
@@ -214,7 +215,7 @@ const SOURCES = [
 const sources = {}
 for (const s of SOURCES) {
   const p = path.join(epDir, s)
-  if (fs.existsSync(p)) sources[s] = sha(fs.readFileSync(p))
+  if (fs.existsSync(p)) sources[s] = sha(fs.readFileSync(fridayArtifactFileForPath(p)))
 }
 // 系列型卡（一系列一子夾）的資料源放在子夾裡，root 固定清單掃不到。
 // 掃不到的後果不是少一行 metadata，是 receipt 記成「資料源 0 份」——
@@ -225,7 +226,7 @@ for (const s of SOURCES) {
     for (const e of fs.readdirSync(d, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
       const rel = prefix ? `${prefix}/${e.name}` : e.name
       if (e.isDirectory()) walk(path.join(d, e.name), rel)
-      else if (e.name === 'card-data.json' && prefix) sources[rel] = sha(fs.readFileSync(path.join(d, e.name)))
+      else if (e.name === 'card-data.json' && prefix) sources[rel] = sha(fs.readFileSync(fridayArtifactFileForPath(path.join(d, e.name))))
     }
   }
   walk(epDir)
@@ -248,13 +249,13 @@ if (population.errors.length) {
 // 舊 receipt 沒有這個欄位就跳過比對（新增鍵不該讓既有 receipt 失效 — ep40 的 shared 指紋
 // 從 2 項擴到 6 項就是這樣變成誤報的）。
 const collectTemplates = () => {
-  return Object.fromEntries(population.htmlFiles.map(({ rel, abs }) => [rel, sha(fs.readFileSync(abs))]))
+  return Object.fromEntries(population.htmlFiles.map(({ rel, abs }) => [rel, sha(fs.readFileSync(fridayArtifactFileForPath(abs)))]))
 }
 
 // render fingerprint：同一份資料換 renderer／字型會出不同圖，那不是 drift 是版本
 const rolesForCards = (cardRels) => {
   try {
-    const manifest = JSON.parse(fs.readFileSync(path.join(epDir, 'deliverables.json'), 'utf8'))
+    const manifest = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(path.join(epDir, 'deliverables.json')), 'utf8'))
     const wanted = new Set(cardRels)
     return Object.entries(manifest.artifacts ?? {})
       .filter(([, value]) => artifactPaths(value).some((rel) => wanted.has(rel)))
@@ -265,7 +266,7 @@ const rolesForCards = (cardRels) => {
 const cardRoleProjection = (cardRels) => {
   let manifest
   try {
-    manifest = JSON.parse(fs.readFileSync(path.join(epDir, 'deliverables.json'), 'utf8'))
+    manifest = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(path.join(epDir, 'deliverables.json')), 'utf8'))
   } catch (error) {
     return { mapping: {}, errors: [`deliverables.json 無法建立 card→role mapping：${error.message}`] }
   }
@@ -344,7 +345,7 @@ const collectLocalFontFiles = () => {
   const urlPattern = /url\(\s*(?:"((?:\\.|[^"\\])*)"|'((?:\\.|[^'\\])*)'|([^)]*?))\s*\)/giu
 
   for (const { rel, abs } of population.htmlFiles) {
-    const html = fs.readFileSync(abs, 'utf8')
+    const html = fs.readFileSync(fridayArtifactFileForPath(abs), 'utf8')
     for (const styleMatch of html.matchAll(stylePattern)) {
       // CSS comments are not declarations. Remove them before looking for @font-face,
       // otherwise a commented-out local font would become a fake render dependency.
@@ -368,7 +369,7 @@ const collectLocalFontFiles = () => {
           const prior = fontFiles.get(url) ?? {
             url,
             path: fontPath,
-            sha256: sha(fs.readFileSync(fontPath)),
+            sha256: sha(fs.readFileSync(fridayArtifactFileForPath(fontPath))),
             declared_in: [],
           }
           prior.declared_in.push(rel)
@@ -394,7 +395,7 @@ const renderFingerprint = (activeRoles = []) => {
   const parts = []
   for (const f of [...new Set([...COMMON_RENDER_FILES, ...roleFiles])]) {
     const p = path.join(podcastDir, f)
-    parts.push(`${f}:${fs.existsSync(p) ? sha(fs.readFileSync(p)).slice(0, 16) : 'absent'}`)
+    parts.push(`${f}:${fs.existsSync(p) ? sha(fs.readFileSync(fridayArtifactFileForPath(p))).slice(0, 16) : 'absent'}`)
   }
   // episode-local renderer（現況每集一支，收斂後應消失）
   const local = []
@@ -403,7 +404,7 @@ const renderFingerprint = (activeRoles = []) => {
       if (e.isDirectory()) walk(path.join(d, e.name), prefix ? `${prefix}/${e.name}` : e.name)
       // render.mjs 也要收：系列型卡的 renderer 叫 render.mjs 不叫 shot.mjs，
       // 漏收等於改 renderer 不會讓綁定失效，那是指紋的漏洞不是省事。
-      else if (/^(shot|render|gen-.*card)\.mjs$/.test(e.name)) local.push(`${prefix ? `${prefix}/` : ''}${e.name}:${sha(fs.readFileSync(path.join(d, e.name))).slice(0, 16)}`)
+      else if (/^(shot|render|gen-.*card)\.mjs$/.test(e.name)) local.push(`${prefix ? `${prefix}/` : ''}${e.name}:${sha(fs.readFileSync(fridayArtifactFileForPath(path.join(d, e.name)))).slice(0, 16)}`)
     }
   }
   walk(epDir)
@@ -537,7 +538,7 @@ const rendererReviewEvidence = (rel, expectedSubjectSha256, label = '--review-ev
   if (stat.nlink !== 1) throw new Error(`${label} 不得是 hardlink：${rel}`)
   const real = fs.realpathSync(abs)
   if (!insidePath(canonicalEpDir, real)) throw new Error(`${label} 不得逃出 episode 目錄：${rel}`)
-  const bytes = fs.readFileSync(real)
+  const bytes = fs.readFileSync(fridayArtifactFileForPath(real))
   const markers = rendererReviewMarkers(bytes.toString('utf8'), label, markerName)
   if (markers.subjectSha256 !== expectedSubjectSha256) {
     throw new Error(`${label} REVIEW_SUBJECT_SHA256 沒有 exact bind current renderer subject`)
@@ -589,7 +590,7 @@ print(f'{im.size[0]}x{im.size[1]}')
     return { hash: out[0], size: out[1], method: 'rgba_pixels' }
   } catch (e) {
     // 沒有 PIL 就退回檔案 hash，**並明說退化了**——不得假裝驗的是像素
-    return { hash: sha(fs.readFileSync(file)), method: 'file_bytes_fallback' }
+    return { hash: sha(fs.readFileSync(fridayArtifactFileForPath(file))), method: 'file_bytes_fallback' }
   }
 }
 
@@ -1251,7 +1252,7 @@ const priorScopeBaselineErrors = (prior) => {
 
 const declaredRoleArtifacts = (role) => {
   let manifest
-  try { manifest = JSON.parse(fs.readFileSync(path.join(epDir, 'deliverables.json'), 'utf8')) }
+  try { manifest = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(path.join(epDir, 'deliverables.json')), 'utf8')) }
   catch { return null }
   const rels = [...new Set(artifactPaths(manifest.artifacts?.[role]).map((rel) => normalizeArtifactRel(rel)))]
   if (rels.some((rel) => !rel)) return null
@@ -1266,7 +1267,7 @@ const declaredRoleArtifacts = (role) => {
 // 這些新 role 依 RENDER_FILES_BY_ROLE 算得出的新 shared 依賴、以及新子夾內的 episode-local renderer。
 const declaredRootArtifactValues = () => {
   let manifest
-  try { manifest = JSON.parse(fs.readFileSync(path.join(epDir, 'deliverables.json'), 'utf8')) }
+  try { manifest = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(path.join(epDir, 'deliverables.json')), 'utf8')) }
   catch { return new Set() }
   return new Set(Object.values(manifest.artifacts ?? {}).filter((value) => typeof value === 'string'))
 }
@@ -1282,7 +1283,7 @@ const derivedSnapshotDescriptor = (key, role) => {
   if (!DERIVED_SNAPSHOT_SOURCE_KEYS.includes(key)) return { ok: false, reason: null }
   if (key !== 'published-calls.json') return { ok: false, reason: null }
   let snap
-  try { snap = hasFridayCopy(podcastDir, epArg) ? resolveFridayCopy({ podcastDir, episodeArg: epArg }).snapshot : JSON.parse(fs.readFileSync(path.join(epDir, key), 'utf8')) }
+  try { snap = hasFridayCopy(podcastDir, epArg) ? resolveFridayCopy({ podcastDir, episodeArg: epArg }).snapshot : JSON.parse(fs.readFileSync(fridayArtifactFileForPath(path.join(epDir, key)), 'utf8')) }
   catch (error) { return { ok: false, reason: `published-calls.json 無法讀取（${error.message}）` } }
   if (snap?.episode !== epArg.toUpperCase()) {
     return { ok: false, reason: `published-calls.episode 必須 exact 為 ${epArg.toUpperCase()}` }
@@ -1304,7 +1305,7 @@ const derivedSnapshotDescriptor = (key, role) => {
     return { ok: false, reason: `published-calls.card_source 必須 exact 指向 ${role} 的 canonical HTML（期望 ${expectedCardSource}，實際 ${String(snap.card_source ?? '')}）` }
   }
   let htmlHash
-  try { htmlHash = sha(fs.readFileSync(path.join(podcastDir, expectedCardSource))) }
+  try { htmlHash = sha(fs.readFileSync(fridayArtifactFileForPath(path.join(podcastDir, expectedCardSource)))) }
   catch { return { ok: false, reason: `published-calls.card_source 指向的 HTML 不存在：${expectedCardSource}` } }
   if (htmlHash !== snap.card_html_sha256) {
     return { ok: false, reason: 'published-calls.card_html_sha256 與 current HTML 不一致' }
@@ -1331,7 +1332,7 @@ const derivedSnapshotDescriptor = (key, role) => {
     let bytes
     let fileHash
     try {
-      const buf = fs.readFileSync(card.abs)
+      const buf = fs.readFileSync(fridayArtifactFileForPath(card.abs))
       bytes = buf.length
       fileHash = sha(buf)
     } catch { return { ok: false, reason: `無法讀取實際卡圖：${rel}` } }
@@ -1348,7 +1349,7 @@ const derivedSnapshotDescriptor = (key, role) => {
     descriptor: {
       source_key: key,
       role,
-      snapshot_sha256: sha(fs.readFileSync(path.join(epDir, key))),
+      snapshot_sha256: sha(fs.readFileSync(fridayArtifactFileForPath(path.join(epDir, key)))),
       card_source: snap.card_source,
       card_html_sha256: snap.card_html_sha256,
       assets: matchedAssets.sort((left, right) => left.file.localeCompare(right.file)),
@@ -1682,7 +1683,7 @@ const readHeadReceipt = () => {
 const readReceiptState = (operation) => {
   try {
     const working = fs.existsSync(receiptPath)
-      ? parseReceiptText(fs.readFileSync(receiptPath, 'utf8'), 'working card-render-receipt.json')
+      ? parseReceiptText(fs.readFileSync(fridayArtifactFileForPath(receiptPath), 'utf8'), 'working card-render-receipt.json')
       : null
     const head = readHeadReceipt()
     return { working, head, current: working ?? head }
@@ -1700,7 +1701,7 @@ const rendererGateReceipt = (filename, label) => {
   if (!stat.isFile() || stat.isSymbolicLink()) throw new Error(`${label} 的 ${filename} 必須是 episode-local 一般檔案`)
   const real = fs.realpathSync(abs)
   if (!insidePath(canonicalEpDir, real)) throw new Error(`${label} 的 ${filename} 不得逃出 episode 目錄`)
-  return sha(fs.readFileSync(real))
+  return sha(fs.readFileSync(fridayArtifactFileForPath(real)))
 }
 
 const runRendererEvidenceGate = (scriptName, label) => {
@@ -1748,10 +1749,10 @@ const buildRendererRebaselineSubject = ({
 const verifyPublishedArtifactIdentity = () => {
   const snapPath = path.join(epDir, 'published-calls.json')
   if (!fs.existsSync(snapPath)) throw new Error('缺 published-calls.json，無法證明 current artifact 就是公開母體')
-  const snap = hasFridayCopy(podcastDir, epArg) ? resolveFridayCopy({ podcastDir, episodeArg: epArg }).snapshot : JSON.parse(fs.readFileSync(snapPath, 'utf8'))
+  const snap = hasFridayCopy(podcastDir, epArg) ? resolveFridayCopy({ podcastDir, episodeArg: epArg }).snapshot : JSON.parse(fs.readFileSync(fridayArtifactFileForPath(snapPath), 'utf8'))
   const htmlPath = path.resolve(podcastDir, String(snap.card_source ?? ''))
   if (!snap.card_source || !fs.existsSync(htmlPath)) throw new Error('published-calls.card_source 不存在')
-  const htmlHash = sha(fs.readFileSync(htmlPath))
+  const htmlHash = sha(fs.readFileSync(fridayArtifactFileForPath(htmlPath)))
   if (htmlHash !== snap.card_html_sha256) throw new Error('current HTML 與 published-calls.card_html_sha256 不一致')
 
   const assets = Array.isArray(snap.assets) ? snap.assets : []
@@ -1766,7 +1767,7 @@ const verifyPublishedArtifactIdentity = () => {
     const asset = assetsByName.get(name)
     if (!asset) throw new Error(`published-calls.assets 缺 ${name}`)
     const bytes = fs.statSync(card.abs).size
-    const fileHash = sha(fs.readFileSync(card.abs))
+    const fileHash = sha(fs.readFileSync(fridayArtifactFileForPath(card.abs)))
     if (fileHash !== asset.sha256 || bytes !== asset.bytes) {
       throw new Error(`${name} 與 published-calls.assets 的 sha256／bytes 不一致`)
     }

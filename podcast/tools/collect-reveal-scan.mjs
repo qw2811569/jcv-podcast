@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // EP<N> 週五開獎的正式報酬 producer。
 //
 // 輸入 authority 只有 definition-lock.json：
@@ -113,7 +114,7 @@ function sha256Value(value) {
 }
 
 function sha256File(file) {
-  return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
+  return crypto.createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(file))).digest('hex')
 }
 
 function round(value, digits = 6) {
@@ -916,7 +917,7 @@ function readPinnedRaw(podcastDir, hash, label) {
   if (!fs.existsSync(file)) fail(`${label} 缺 content-addressed raw：data/raw/${hash}.json`)
   if (sha256File(file) !== hash) fail(`${label} raw 檔內容 SHA 與檔名不一致`)
   try {
-    return JSON.parse(fs.readFileSync(file, 'utf8'))
+    return JSON.parse(fs.readFileSync(fridayArtifactFileForPath(file), 'utf8'))
   } catch {
     fail(`${label} raw 檔不是合法 JSON`)
   }
@@ -1586,7 +1587,7 @@ function readLockedSourceCalls({ podcastDir, lock }) {
   if (!sourcePath.startsWith(`${root}${path.sep}`) || !fs.existsSync(sourcePath)) fail(`source_published_snapshot path 不合法／不存在：${ref.path}`)
   const actual = sha256File(sourcePath)
   if (actual !== ref.sha256) fail(`source_published_snapshot SHA 漂移：lock=${ref.sha256} actual=${actual}`)
-  const source = JSON.parse(fs.readFileSync(sourcePath, 'utf8'))
+  const source = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(sourcePath), 'utf8'))
   if (!Array.isArray(source.calls)) fail('source published snapshot 缺 calls[]')
   return source.calls
 }
@@ -1598,7 +1599,7 @@ export async function collectRevealScan({
 }) {
   const lockPath = path.join(podcastDir, episodeArg, 'definition-lock.json')
   if (!fs.existsSync(lockPath)) fail(`缺 ${episodeArg}/definition-lock.json`)
-  const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'))
+  const lock = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(lockPath), 'utf8'))
   validateEpisodeBinding(lock, episodeArg)
   const { codes } = validateLock(lock)
   const sourceCalls = readLockedSourceCalls({ podcastDir, lock })
@@ -1628,8 +1629,8 @@ export function checkStoredRevealScan({
   const contractPath = path.join(podcastDir, episodeArg, 'reveal-scan-contract.json')
   if (!fs.existsSync(lockPath)) fail(`缺 ${episodeArg}/definition-lock.json`)
   if (!fs.existsSync(contractPath)) fail(`缺 ${episodeArg}/reveal-scan-contract.json`)
-  const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'))
-  const doc = JSON.parse(fs.readFileSync(contractPath, 'utf8'))
+  const lock = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(lockPath), 'utf8'))
+  const doc = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(contractPath), 'utf8'))
   validateEpisodeBinding(lock, episodeArg)
   // v2 歷史集沒有 price_window；不得用 EP48 起的 typed-window 契約倒打歷史
   // resume。歷史檔只重驗其既有相容 seam（母體 exact +

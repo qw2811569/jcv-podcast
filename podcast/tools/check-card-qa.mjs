@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-card-qa.mjs — 視覺 QA gate（P0-4 §B／C1／C2 · R33 三方簽字）
 //
 // **不依賴 episode-local shot.mjs 存在。** 這是重點：
@@ -100,7 +101,7 @@ for (const html of htmls) {
 
 // 該集特有的斷言走 config（必列全名、禁詞、必含句）
 const cfgPath = path.join(epDir, 'card-qa.config.json')
-const cfg = fs.existsSync(cfgPath) ? JSON.parse(fs.readFileSync(cfgPath, 'utf8')) : {}
+const cfg = fs.existsSync(cfgPath) ? JSON.parse(fs.readFileSync(fridayArtifactFileForPath(cfgPath), 'utf8')) : {}
 const scopedMode = cfg.scopes && typeof cfg.scopes === 'object' && !Array.isArray(cfg.scopes)
 const toPosix = (value) => value.split(path.sep).join('/')
 const singletonMembership = new Map()
@@ -187,7 +188,7 @@ let scopeSetupError = null
 const deliverablesPath = path.join(epDir, 'deliverables.json')
 if (scopedMode) {
   try {
-    const manifest = JSON.parse(fs.readFileSync(deliverablesPath, 'utf8'))
+    const manifest = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(deliverablesPath), 'utf8'))
     deliverableArtifacts = manifest.artifacts ?? {}
   } catch (error) {
     scopeSetupError = `scopes 模式讀不了 deliverables.json：${error.message}`
@@ -520,7 +521,7 @@ for (const html of htmls) {
   if (episode >= 50 && scopedMode && scoped.role && !fontIntegrityConfigured) {
     scoped.errors.push(`EP50+ 公開 card scope「${scoped.role}」必須明列 font_integrity`)
   }
-  const sourceText = fs.readFileSync(html, 'utf8')
+  const sourceText = fs.readFileSync(fridayArtifactFileForPath(html), 'utf8')
   const forecastRoleCandidate = episode >= 48 && (
     scoped.role === 'friday_carousel'
     || /下週族群風向|表態/u.test(rel)
@@ -541,7 +542,7 @@ for (const html of htmls) {
       ? await installCardFontResourceTracker(page)
       : null
     if (asyncSurfaceTrackerRequired) disposeAsyncSurfaceTracker = await installForecastRoleAsyncTracker(page)
-    await page.goto(`file://${html}`, { waitUntil: 'networkidle' })
+    await page.goto(`file://${fridayArtifactFileForPath(html)}`, { waitUntil: 'networkidle' })
     // 字型沒載完就量測會得到 fallback 字的尺寸，溢出判定全錯
     await page.evaluate(() => document.fonts?.ready)
     if (asyncSurfaceTrackerRequired) await waitForForecastRoleReady(page)
@@ -688,10 +689,10 @@ for (const html of htmls) {
       }
       const frozenPath = path.join(epDir, 'frozen-calls.json')
       try {
-        const frozen = JSON.parse(fs.readFileSync(frozenPath, 'utf8'))
+        const frozen = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(frozenPath), 'utf8'))
         const cardDataPath = path.join(path.dirname(html), 'card-data.json')
         const cardData = fs.existsSync(cardDataPath)
-          ? JSON.parse(fs.readFileSync(cardDataPath, 'utf8'))
+          ? JSON.parse(fs.readFileSync(fridayArtifactFileForPath(cardDataPath), 'utf8'))
           : null
         if (episode >= 58) {
           const delivery = await page.evaluate(() => ({
@@ -704,7 +705,7 @@ for (const html of htmls) {
         }
         const researchIndexPath = path.join(podcastDir, 'data', 'strategy-evaluation', 'research-mainline-shadow-index.json')
         const researchIndex = fs.existsSync(researchIndexPath)
-          ? JSON.parse(fs.readFileSync(researchIndexPath, 'utf8'))
+          ? JSON.parse(fs.readFileSync(fridayArtifactFileForPath(researchIndexPath), 'utf8'))
           : null
         const researchEntry = resolveResearchMainlineEntry({ episode: epArg, index: researchIndex })
         const activeResearchEntry = researchEntry?.issuance_ref ? researchEntry : null
@@ -715,7 +716,7 @@ for (const html of htmls) {
           : null
         const researchPolicyPath = path.join(podcastDir, 'data', 'strategy-evaluation', 'research-mainline-shadow-policy-v1.json')
         const researchPolicy = fs.existsSync(researchPolicyPath)
-          ? JSON.parse(fs.readFileSync(researchPolicyPath, 'utf8')) : null
+          ? JSON.parse(fs.readFileSync(fridayArtifactFileForPath(researchPolicyPath), 'utf8')) : null
         const researchAuthority = requireFridayResearchAuthority({
           episode: epArg,
           policy: researchPolicy,
@@ -744,8 +745,8 @@ for (const html of htmls) {
               throw new Error(`${epArg} ${researchAuthority.status} 週 Q1 必須為空，card-data 卻列 ${JSON.stringify(q1.stock_ids)}`)
             }
           }
-          const scan = JSON.parse(fs.readFileSync(path.join(epDir, 'biaotai-scan.json'), 'utf8'))
-          const finalization = JSON.parse(fs.readFileSync(path.join(epDir, 'selection-finalization.json'), 'utf8'))
+          const scan = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(path.join(epDir, 'biaotai-scan.json')), 'utf8'))
+          const finalization = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(path.join(epDir, 'selection-finalization.json')), 'utf8'))
           hybridSelection = validateHybridQuadrantSelection({ podcastDir, episodeDir: epDir, cardData, scan, finalization })
           const evidenceByCode = new Map((scan.evidence ?? []).map((row) => [String(row.stock_id), row]))
           const quadrantByCode = new Map(Object.entries(hybridSelection.roster).flatMap(([quadrant, codes]) => (
@@ -874,7 +875,7 @@ for (const html of htmls) {
         const returnBasisByCode = new Map()
         let verdictsSchemaHasReturnBasis = false
         if ((cardData?.score?.items ?? []).length && fs.existsSync(verdictsComputedPath)) {
-          const verdictsComputed = JSON.parse(fs.readFileSync(verdictsComputedPath, 'utf8'))
+          const verdictsComputed = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(verdictsComputedPath), 'utf8'))
           for (const row of verdictsComputed.results ?? []) {
             if (row && Object.prototype.hasOwnProperty.call(row, 'return_basis')) verdictsSchemaHasReturnBasis = true
             if (row?.code) returnBasisByCode.set(String(row.code), row.return_basis)
@@ -943,7 +944,7 @@ for (const html of htmls) {
       } else {
         const scanPath = path.resolve(epDir, source)
         try {
-          const scan = JSON.parse(fs.readFileSync(scanPath, 'utf8'))
+          const scan = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(scanPath), 'utf8'))
           errors.push(...evaluateSectorCardDayTitle(body, scan.window))
         } catch (error) {
           errors.push(`交易日天數資料讀取失敗：${error.message}`)

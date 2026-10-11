@@ -929,7 +929,7 @@ export function replayEvaluationsFromSourceEvidence({
   return evaluations
 }
 
-function resolvePrefixFromEvaluationMap(stockIds, evaluations, capacity = CAPACITY) {
+export function resolvePrefixFromEvaluationMap(stockIds, evaluations, capacity = CAPACITY) {
   const resolvedPrefix = []
   const selectedStockIds = []
   let unknownStockId = null
@@ -1847,7 +1847,7 @@ function parseArgs(argv) {
   }
 }
 
-async function loadFinMindToken() {
+export async function loadFinMindToken() {
   const direct = Object.entries(process.env).find(([key, value]) => key.toUpperCase().includes('FINMIND') && value)
   if (direct) return direct[1]
   const scriptDir = dirname(fileURLToPath(import.meta.url))

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-forecast-contracts.mjs — 契約覆蓋 gate（Codex R17 C3 · Q3 裁決）
 //
 // 規則：契約檔的 call_id 集合必須「完全等於」published-calls 的計分母體，不是子集也不是超集。
@@ -39,12 +40,12 @@ for (const [p, label] of [[contractPath, 'forecast-contracts.json'], [popPath, '
     process.exit(2)
   }
 }
-const contract = JSON.parse(fs.readFileSync(contractPath, 'utf8'))
-const pop = JSON.parse(fs.readFileSync(popPath, 'utf8'))
+const contract = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(contractPath), 'utf8'))
+const pop = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(popPath), 'utf8'))
 const frozenPath = path.join(podcastDir, epArg, 'frozen-calls.json')
-const frozen = fs.existsSync(frozenPath) ? JSON.parse(fs.readFileSync(frozenPath, 'utf8')) : null
+const frozen = fs.existsSync(frozenPath) ? JSON.parse(fs.readFileSync(fridayArtifactFileForPath(frozenPath), 'utf8')) : null
 const scanPath = path.join(podcastDir, epArg, 'biaotai-scan.json')
-const scan = fs.existsSync(scanPath) ? JSON.parse(fs.readFileSync(scanPath, 'utf8')) : null
+const scan = fs.existsSync(scanPath) ? JSON.parse(fs.readFileSync(fridayArtifactFileForPath(scanPath), 'utf8')) : null
 
 // ── 原子方向 × profile 相容性（2026-07-31 R3 兩方共同要求的根因 gate）─────────
 // 事故：EP40 的「跌破 165.5」是 q2-high-hold@1（outperform）下寫的，被沿用進
@@ -305,7 +306,7 @@ const hasPublicFinalization = fs.existsSync(publicFinalizationPath)
 let publicCardData
 try {
   publicCardData = fs.existsSync(publicCardDataPath)
-    ? JSON.parse(fs.readFileSync(publicCardDataPath, 'utf8'))
+    ? JSON.parse(fs.readFileSync(fridayArtifactFileForPath(publicCardDataPath), 'utf8'))
     : undefined
 } catch (error) {
   errors.push(`下週族群風向 card-data 無法讀取/解析：${error.message}`)
@@ -317,7 +318,7 @@ if (fs.existsSync(researchMainlineIssuancePath) && !publicCardData?.hybrid_selec
 if (publicCardData?.hybrid_selection_authority) {
   try {
     const finalizationPath = path.join(episodeDir, 'selection-finalization.json')
-    const finalization = JSON.parse(fs.readFileSync(finalizationPath, 'utf8'))
+    const finalization = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(finalizationPath), 'utf8'))
     const hybrid = validateHybridQuadrantSelection({
       podcastDir,
       episodeDir,
@@ -367,8 +368,8 @@ if (declaresPublicIssuance && hasPublicIssuance !== hasPublicFinalization) {
   )
 } else if (declaresPublicIssuance && hasPublicIssuance) {
   try {
-    const publicIssuance = JSON.parse(fs.readFileSync(publicIssuancePath, 'utf8'))
-    const publicFinalization = JSON.parse(fs.readFileSync(publicFinalizationPath, 'utf8'))
+    const publicIssuance = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(publicIssuancePath), 'utf8'))
+    const publicFinalization = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(publicFinalizationPath), 'utf8'))
     const publicResult = validatePublicIssuance({
       episodeDir,
       issuance: publicIssuance,

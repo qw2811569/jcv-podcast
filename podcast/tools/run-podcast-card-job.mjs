@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // 圖卡獨立 consumer：研究交出後啟動 Code 雙模型，不佔用 Cowork 寫稿入口。
 import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
@@ -60,8 +61,8 @@ const isImage = p => /\.(?:png|jpe?g)$/i.test(p)
 const digest = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex')
 const firstRepair = prior => ({ status: prior?.status ?? null, started_at: prior?.started_at ?? null,
   source_sha256_digest: prior?.source_sha256 ? digest(prior.source_sha256) : null, source_sha256: prior?.source_sha256 ?? null })
-const sha = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
-const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'))
+const sha = (file) => crypto.createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(file))).digest('hex')
+const read = (file) => JSON.parse(fs.readFileSync(fridayArtifactFileForPath(file), 'utf8'))
 // Later reviews, future policies and later cohorts do not change this card's
 // issued roster. Bind all entries through this episode and its effective
 // policy; changes to those historical inputs must still revoke the review.
@@ -83,7 +84,7 @@ function effectiveCardPolicyRef(root, index, episode) {
   }).ref
 }
 function cardMainlineIndexProjection(file, root, episode) {
-  const bytes = fs.readFileSync(file)
+  const bytes = fs.readFileSync(fridayArtifactFileForPath(file))
   const index = JSON.parse(bytes)
   let scoped = index
   const target = index.entries?.find(entry => entry.episode === episode)
@@ -210,7 +211,7 @@ function editorialCardInputIssues(root, ep) {
   if (!regular(root, promotion)) issues.push(promotion)
   if (!issues.length) {
     try {
-      const canonicalBytes = fs.readFileSync(path.join(root, audience))
+      const canonicalBytes = fs.readFileSync(fridayArtifactFileForPath(path.join(root, audience)))
       const receipt = read(path.join(root, promotion))
       const canonicalSha = sha(path.join(root, audience))
       // The original promotion stays the root of every later revision.
@@ -487,7 +488,7 @@ async function verifyBoundCardResearchInputs(root, ep, verifyReport = null) {
     if (boundMethodRolesFor(ep).includes(input.role)) throw Error(`方法快照缺 role=${input.role}`)
     if (!regular(root, input.path)) throw Error(`已綁來源缺件或非安全檔 role=${input.role} path=${input.path}`)
     const file = path.join(root, input.path)
-    const bytes = fs.readFileSync(file)
+    const bytes = fs.readFileSync(fridayArtifactFileForPath(file))
     const actual = crypto.createHash('sha256').update(bytes).digest('hex')
     if (bytes.length === input.bytes && actual === input.sha256) { verified++; continue }
     if (input.role === 'episode_registry' && input.path === 'episode-registry.json'
@@ -537,7 +538,7 @@ function sectorFormalIssues(epDir, ep, paths) {
   const issues = [], modes = []
   for (const image of paths.filter(isImage)) {
     const html = sectorCardHtml(image)
-    const { mode, issue } = regular(epDir, html) ? sectorCardMode(fs.readFileSync(path.join(epDir, html), 'utf8'), `EP${ep.slice(2)}`)
+    const { mode, issue } = regular(epDir, html) ? sectorCardMode(fs.readFileSync(fridayArtifactFileForPath(path.join(epDir, html)), 'utf8'), `EP${ep.slice(2)}`)
       : { mode: null, issue: '缺同名 HTML' }
     if (!formalSectorModes(number).includes(mode)) issues.push(`${html}（${issue ?? `${mode} 模式`}：資料模式只能當草稿，族群榜正式卡要有綁稿的本集定調）`)
     modes.push(mode)
@@ -644,7 +645,7 @@ export function cardSubject(root, ep, roles = ROLES) { return digest(cardHashes(
 function sourceBoundReview(ep) { return Number(ep.slice(2)) >= 58 }
 function signedReview(file, subject, sourceDigest = null, requireSource = false) {
   if (!fs.existsSync(file)) return false
-  const text = fs.readFileSync(file, 'utf8')
+  const text = fs.readFileSync(fridayArtifactFileForPath(file), 'utf8')
   const verdicts = [...text.matchAll(/^CARD_REVIEW_VERDICT:\s*(\S+)\s*$/gmu)]
   const subjects = [...text.matchAll(/^CARD_SUBJECT_SHA256:\s*([a-f0-9]{64})\s*$/gmu)]
   const sources = [...text.matchAll(/^CARD_SOURCE_SHA256:\s*([a-f0-9]{64})\s*$/gmu)]
@@ -669,7 +670,7 @@ export function draftProjectionBinding(root, ep) {
 export function draftProjectionDigest(root, ep) { return digest(draftProjectionBinding(root, ep)) }
 function signedDraft(file, subject, sourceDigest, projectionDigest) {
   if (!signedReview(file, subject, sourceDigest, true)) return false
-  const lines = [...fs.readFileSync(file, 'utf8').matchAll(/^CARD_DRAFT_PROJECTION_SHA256:\s*([a-f0-9]{64})\s*$/gmu)]
+  const lines = [...fs.readFileSync(fridayArtifactFileForPath(file), 'utf8').matchAll(/^CARD_DRAFT_PROJECTION_SHA256:\s*([a-f0-9]{64})\s*$/gmu)]
   return lines.length === 1 && lines[0][1] === projectionDigest
 }
 // Post-promotion re-attestation: each attestation also signs the re-bound
@@ -687,7 +688,7 @@ function releaseProcessDigest(root, ep, scope) {
 }
 function releaseAttested(file, label, { subject, sourceDigest, processDigest, scopeSubject, nonce }) {
   if (!signedReview(file, subject, sourceDigest, true)) return false
-  const text = fs.readFileSync(file, 'utf8')
+  const text = fs.readFileSync(fridayArtifactFileForPath(file), 'utf8')
   const reviewer = singleLine(text, 'REVIEWER')?.toLowerCase()
   const scoped = singleLine(text, 'REVIEW_SUBJECT_SHA256')
   return singleLine(text, 'CARD_PROCESS_RELEASE_SHA256') === processDigest && singleLine(text, 'SCOPE_EXTENSION_REVIEW') === 'v1'
@@ -706,7 +707,7 @@ function releaseSourceTransitioned(root, ep, evidenceRels) {
 function releaseStage(root, ep) {
   const file = path.join(root, 'data/card-jobs', ep, RELEASE_RECEIPT)
   if (!regular(root, path.relative(root, file))) return null
-  const lines = fs.readFileSync(file, 'utf8').split('\n').filter(Boolean)
+  const lines = fs.readFileSync(fridayArtifactFileForPath(file), 'utf8').split('\n').filter(Boolean)
   return lines.length ? JSON.parse(lines.at(-1)).stage ?? null : null
 }
 // Every EP60+ Friday verified exit must itself prove the release finished:
@@ -732,7 +733,7 @@ function releaseProvenanceSame(root, ep, state) {
     return item?.launcher_code === 0 && /^[a-f0-9]{32}$/u.test(item.nonce ?? '')
       && state.review_paths.includes(relative) && regular(root, relative)
       && sha(path.join(root, relative)) === item.review_sha256
-      && singleLine(fs.readFileSync(path.join(root, relative), 'utf8'), 'CARD_REVIEW_RUN_NONCE') === item.nonce
+      && singleLine(fs.readFileSync(fridayArtifactFileForPath(path.join(root, relative)), 'utf8'), 'CARD_REVIEW_RUN_NONCE') === item.nonce
   })
 }
 // The fast --check deliberately does not rerun every gate. Bind the exact
@@ -1286,7 +1287,7 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
       const log = path.join(jobDir, `attempt-${attempt}.log`)
       const offset = fs.existsSync(log) ? fs.statSync(log).size : 0
       await exec('friday-release-scope-subject', process.execPath, [...alignArgs, '--subject-preview'])
-      const text = fs.existsSync(log) ? fs.readFileSync(log).subarray(offset).toString('utf8') : ''
+      const text = fs.existsSync(log) ? fs.readFileSync(fridayArtifactFileForPath(log)).subarray(offset).toString('utf8') : ''
       const found = [...text.matchAll(/^SCOPE_EXTENSION_SUBJECT_SHA256=([a-f0-9]{64})$/gmu)]
       if (result.steps.at(-1)?.code !== 3 || found.length !== 1 || !/^PREVIEW_ONLY/mu.test(text)) {
         return receiptsBlocked('來源綁定的 scope transition 預覽不成立')
@@ -1329,7 +1330,7 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
     }
     const unsigned = ATTESTATION_STEPS.filter(label => !attested(label))
     const signedThisRun = label => regular(root, path.relative(root, files[label]))
-      && singleLine(fs.readFileSync(files[label], 'utf8'), 'CARD_REVIEW_RUN_NONCE') === issuedNonces[label]
+      && singleLine(fs.readFileSync(fridayArtifactFileForPath(files[label]), 'utf8'), 'CARD_REVIEW_RUN_NONCE') === issuedNonces[label]
     const launcherSucceeded = label => result.steps.some(step => step.label === label && step.code === 0)
     if (unsigned.some(label => tried.includes(label) && launcherSucceeded(label) && signedThisRun(label))) {
       result.status = 'FINAL_DISPUTED'
@@ -1358,7 +1359,7 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
       persist(); return result
     }
     if (!transitioned) {
-      const subjects = new Set(Object.values(files).map(file => singleLine(fs.readFileSync(file, 'utf8'), 'REVIEW_SUBJECT_SHA256')))
+      const subjects = new Set(Object.values(files).map(file => singleLine(fs.readFileSync(fridayArtifactFileForPath(file), 'utf8'), 'REVIEW_SUBJECT_SHA256')))
       if (subjects.size !== 1) return receiptsBlocked('兩份當版復核簽的 scope subject 不同')
       if (!await exec('friday-release-source-transition', process.execPath, [...alignArgs,
         '--review-evidence', evidence['codex-release-attestation'], '--review-evidence', evidence['claude-release-attestation']])) {
@@ -1486,7 +1487,7 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
       .filter(p => (before[p] ?? null) !== (sourceHashes[p] ?? null) && !proven.has(p)) : []
     if (proven) result.post_deadline_baseline = baselineMap ? 'pre_repair_receipt' : 'MISSING_ACK_ALL'
     result.post_deadline_source_changes = changes.map(p => ({ path: p, before: before[p] ?? null, after: sourceHashes[p] ?? null }))
-    const acknowledged = file => changes.every(p => fs.readFileSync(file, 'utf8').split(/\r?\n/u)
+    const acknowledged = file => changes.every(p => fs.readFileSync(fridayArtifactFileForPath(file), 'utf8').split(/\r?\n/u)
       .includes(`CARD_SOURCE_CHANGE_ACK: ${p} ${sourceHashes[p] ?? 'DELETED'}`))
     // EP60+ Friday, nothing canonical yet: two manual signatures can accept
     // only the exact *draft* (subject／source／draft projection). The runner
@@ -1549,7 +1550,7 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
         const file = confirmFiles[who]
         if (!item || item.launcher_code !== 0 || !regular(root, file)
           || sha(path.join(root, file)) !== item.review_sha256) return false
-        const content = fs.readFileSync(path.join(root, file), 'utf8')
+        const content = fs.readFileSync(fridayArtifactFileForPath(path.join(root, file)), 'utf8')
         return singleLine(content, 'REVIEWER') === (who === 'claude' ? 'Claude' : 'Codex')
           && singleLine(content, 'CARD_REVIEW_RUN_NONCE') === item.nonce
           && signedDraft(path.join(root, file), subject, sourceDigest, projectionDigest)
@@ -1585,7 +1586,7 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
         launchCounts[who] = (launchCounts[who] ?? 0) + 1
         result.manual_draft_confirm_total_launches = (result.manual_draft_confirm_total_launches ?? 0) + 1
         persist()
-        const content = regular(root, confirmFiles[who]) ? fs.readFileSync(target, 'utf8') : ''
+        const content = regular(root, confirmFiles[who]) ? fs.readFileSync(fridayArtifactFileForPath(target), 'utf8') : ''
         if (launched && content && sha(target) !== beforeSha
           && singleLine(content, 'REVIEWER') === (who === 'claude' ? 'Claude' : 'Codex')
           && singleLine(content, 'CARD_REVIEW_RUN_NONCE') === nonce
@@ -1630,7 +1631,7 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
       const acceptance = path.join(jobDir, `draft-acceptance-manual-${digest([subject, sourceDigest, projectionDigest]).slice(0, 16)}.json`)
       try { fs.writeFileSync(acceptance, bytes, { flag: 'wx' }) }
       catch (error) {
-        if (error.code !== 'EEXIST' || fs.readFileSync(acceptance, 'utf8') !== bytes) {
+        if (error.code !== 'EEXIST' || fs.readFileSync(fridayArtifactFileForPath(acceptance), 'utf8') !== bytes) {
           result.status = 'REPAIR_REQUIRED'
           result.reason = 'manual_draft_acceptance_invalid'
           result.next_action = `${path.relative(root, acceptance)} 已存在但內容與當版人工簽收不同（${error.code ?? error.message}）；不覆寫、不升格，須人工裁定。`

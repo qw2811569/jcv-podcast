@@ -1,0 +1,12 @@
+{
+  "checked_at": "2026-10-11T05:08:01.470950+00:00",
+  "subject": "715c91bd1a60906e6f1e9ab2e1a0f5240883e743a0c83d2010d88964c23305d8",
+  "candidate_file_count": 11,
+  "candidate_file_hashes_match": true,
+  "official_registration_exists": false,
+  "runtime_tests": 1518,
+  "runtime_failures": 0,
+  "python_tests": 214,
+  "python_failures": 0,
+  "delivery_sha256": "37b184e9ce93eb1dc15c8e9c3334e8a1d380384b4da8af187c44f060440022b7"
+}

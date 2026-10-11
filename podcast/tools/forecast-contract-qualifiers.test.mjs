@@ -49,11 +49,18 @@ function makeFixture() {
     'research-mainline-settlement-profile.mjs',
     'finalization-gap.mjs',
     'friday-copy-amendment.mjs',
+    'ep62-reselection.mjs',
+    'ep62-promotion-state.mjs',
+    'biaotai-seat-policy.mjs',
+    'q1-sector-confirmation.mjs',
+    'strategy-governance.mjs',
+    'workspace-roots.mjs',
+
     'friday-release-markers.mjs',
   ]) {
     fs.copyFileSync(path.join(toolsDir, 'lib', libFile), path.join(podcastDir, 'tools/lib', libFile))
   }
-  for (const script of ['freeze-published-calls.mjs', 'check-forecast-contracts.mjs']) {
+  for (const script of ['freeze-published-calls.mjs', 'check-forecast-contracts.mjs', 'preflight-new-call.mjs']) {
     fs.copyFileSync(path.join(toolsDir, script), path.join(podcastDir, 'tools', script))
   }
   return { root, podcastDir }

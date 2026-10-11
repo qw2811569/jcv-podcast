@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // EP49+ 錄音開獎線骨架 producer。
 //
 // 只從 definition-lock 與 source issuance snapshot 複製已鎖定的路徑、指紋與
@@ -37,10 +38,10 @@ const readJson = (rel) => {
     console.error(`❌ 缺 ${rel}`)
     process.exit(1)
   }
-  return JSON.parse(fs.readFileSync(absolute, 'utf8'))
+  return JSON.parse(fs.readFileSync(fridayArtifactFileForPath(absolute), 'utf8'))
 }
 const sha256File = (rel) => createHash('sha256')
-  .update(fs.readFileSync(path.join(podcastDir, rel)))
+  .update(fs.readFileSync(fridayArtifactFileForPath(path.join(podcastDir, rel))))
   .digest('hex')
 const assertPinned = (ref, expectedPath, label) => {
   if (!ref || ref.path !== expectedPath || !/^[0-9a-f]{64}$/.test(String(ref.sha256 ?? ''))) {

@@ -17,7 +17,10 @@ test('EP62 frozen formal source validation matches pre-R065 result without rewri
  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'r065-source-baseline-'));t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
  const modulePath=path.join(dir,'original.mjs'),hybrid=new URL('./hybrid-quadrant-selection.mjs',import.meta.url).href
  fs.writeFileSync(modulePath,original.stdout.replace("'./hybrid-quadrant-selection.mjs'",JSON.stringify(hybrid)))
- const options={episodeDir:path.join(ROOT,'ep62'),cardDataPath:path.join(ROOT,'ep62/下週族群風向/card-data.json')}
+ const registration=path.join(ROOT,'data/card-jobs/ep62/friday-reselections.jsonl')
+ // The historical test uses preserved original card bytes once R066 is registered.
+ const oldCard=fs.existsSync(registration)?JSON.parse(fs.readFileSync(registration)).original_files['ep62/下週族群風向/card-data.json']:'ep62/下週族群風向/card-data.json'
+ const options={episodeDir:path.join(ROOT,'ep62'),cardDataPath:path.join(ROOT,oldCard)}
  const inspect=(module,opts)=>{
   const code=`import(${JSON.stringify(module)}).then(m=>{try{const r=m.validateFormalScannerProvenance(${JSON.stringify(opts)});console.log(JSON.stringify({ok:true,sha:r.scanner_sha256,roster:r.finalized_roster}))}catch(e){console.log(JSON.stringify({ok:false,error:e.message}))}})`
   const r=spawnSync(process.execPath,['-e',code],{cwd:ROOT,encoding:'utf8'});assert.equal(r.status,0,r.stderr);return JSON.parse(r.stdout)

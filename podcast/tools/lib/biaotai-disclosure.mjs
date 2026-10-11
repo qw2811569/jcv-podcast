@@ -37,6 +37,16 @@ const dateLabel = (value, field) => {
   return `${date}(${weekday})`
 }
 
+export function disclosureIssueDate(value, field='issued_at') {
+  const text=String(value ?? '')
+  if (ISO_DATE.test(text)) { dateLabel(text,field); return text }
+  // R066 uses the actual preparation timestamp. Interpret its day in Taipei.
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/u.test(text)) throw Error(`${field} 不是 YYYY-MM-DD 或完整 UTC timestamp：${text}`)
+  const instant=new Date(text)
+  if (!Number.isFinite(instant.valueOf()) || instant.toISOString()!==text) throw Error(`${field} 不是有效 timestamp：${text}`)
+  return new Intl.DateTimeFormat('en-CA',{timeZone:TAIPEI_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(instant)
+}
+
 const taipeiToday = () => {
   const parts = new Intl.DateTimeFormat('en-CA', {
     year: 'numeric',
@@ -109,6 +119,8 @@ export const q4DisclosureCardCopy = (historical) =>
  * 因此歷史週不可用 --refresh 重掃來取代這些 issuance records。
  * F-4：selection_week_end 應由 freeze 顯式寫入；本 gate 不從 issued_at 猜選股週。
  */
+export const readDisclosurePublishedCalls = file => readJson(file)
+
 export function deriveQ4Disclosure(podcastDir, {
   asOf = null,
   beforeEpisode = null,
@@ -136,14 +148,14 @@ export function deriveQ4Disclosure(podcastDir, {
 
   const publishedPayloadByFile = new Map()
   for (const file of allPublishedFiles) {
-    const payload = readJson(file)
+    const payload = readDisclosurePublishedCalls(file)
     const directoryEpisode = strictEpisodeId(path.basename(path.dirname(file)), `${repoRelative(podcastDir, file)} directory`)
     const payloadEpisode = strictEpisodeId(payload?.episode, `${repoRelative(podcastDir, file)} episode`)
     if (payloadEpisode !== directoryEpisode) {
       throw new Error(`${repoRelative(podcastDir, file)} episode 與目錄不符：${payloadEpisode} != ${directoryEpisode}`)
     }
     const issuedAt = String(payload?.issued_at ?? '')
-    dateLabel(issuedAt, `${repoRelative(podcastDir, file)} issued_at`)
+    disclosureIssueDate(issuedAt, `${repoRelative(podcastDir, file)} issued_at`)
     publishedPayloadByFile.set(file, payload)
   }
 
@@ -161,7 +173,7 @@ export function deriveQ4Disclosure(podcastDir, {
   const eligiblePublishedFile = (file) => {
     const payload = publishedPayloadByFile.get(file)
     const directoryEpisode = strictEpisodeId(path.basename(path.dirname(file)), `${repoRelative(podcastDir, file)} directory`)
-    return String(payload.issued_at) <= effectiveAsOf &&
+    return disclosureIssueDate(payload.issued_at) <= effectiveAsOf &&
       (beforeEpisodeNumber == null || episodeNumber(directoryEpisode) < beforeEpisodeNumber)
   }
   if (scopedPublishedFiles?.some((file) => !eligiblePublishedFile(file))) {

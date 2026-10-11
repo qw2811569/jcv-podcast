@@ -1,0 +1,46 @@
+✖ real CLI snapshot and EP64 reveal/compute consume five new seats, reject old lock and damaged R066 (19736.911138ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 21816.393527
+
+✖ failing tests:
+
+test at podcast/tools/ep62-reselection.test.mjs:148:1
+✖ real CLI snapshot and EP64 reveal/compute consume five new seats, reject old lock and damaged R066 (19736.911138ms)
+  AssertionError [ERR_ASSERTION]: === EP64 機械開獎（母體 ep62/published-calls.json）===
+    6672 騰輝電子-KY q2  data_pending          —
+        ⚠ 報酬掃描沒有這一檔
+    4979 華星光  q3  data_pending          —
+        ⚠ 報酬掃描沒有這一檔
+    6488 環球晶  q3  data_pending          —
+        ⚠ 報酬掃描沒有這一檔
+    4763 材料*-KY q4  data_pending          —
+        ⚠ 報酬掃描沒有這一檔
+    4915 致伸   q4  data_pending          —
+        ⚠ 報酬掃描沒有這一檔
+  
+  strip: 0 大中 / 0 中 / 0 失準 / 0 平手 / 5 data_pending
+  ⚠ 命中率不計算：5 筆 data_pending，母體不完整。
+    半套母體的百分比看起來一樣權威，但分母已被缺料悄悄縮小；補齊資料再算。
+  
+  寫出 ep64/verdicts.computed.json
+  ❌ EP62-6672: 無法由 frozen published call ＋ reveal row 建立 scoring item
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/ep62-reselection.test.mjs:163:67)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-visual-signoff.mjs — 人眼看過的 receipt（R33 §C3）
 //
 // 為什麼機械 gate 不夠：有些東西驗不了——bar 寬度比例「看起來」對不對、
@@ -35,7 +36,7 @@ const receiptPath = path.join(epDir, 'visual-signoff.json')
 
 try { if (hasFridayCopy(podcastDir, epArg)) resolveFridayCopy({ podcastDir, episodeArg: epArg }) }
 catch (error) { console.error(error.message); process.exit(1) }
-const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex')
+const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(f))).digest('hex')
 let population
 try {
   population = inspectCardOutputApplicability(epDir, { receiptNames: ['visual-signoff.json'] })
@@ -69,7 +70,7 @@ if (signBy) {
   const inScope = pngs.filter((p) => (p.rel.includes('/') ? p.rel.split('/')[0] : '.') === scope)
   if (!inScope.length) { console.error(`❌ ${scope}/ 底下沒有卡圖`); process.exit(2) }
 
-  const prior = fs.existsSync(receiptPath) ? JSON.parse(fs.readFileSync(receiptPath, 'utf8')) : {}
+  const prior = fs.existsSync(receiptPath) ? JSON.parse(fs.readFileSync(fridayArtifactFileForPath(receiptPath), 'utf8')) : {}
   const reviews = (prior.reviews ?? []).filter((r) => r.scope !== scope)
   reviews.push({
     scope,
@@ -106,7 +107,7 @@ if (!fs.existsSync(receiptPath)) {
   console.error(`   看完後簽：node tools/check-visual-signoff.mjs ${epArg} --sign <你的名字>`)
   process.exit(1)
 }
-let r = JSON.parse(fs.readFileSync(receiptPath, 'utf8'))
+let r = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(receiptPath), 'utf8'))
 try { if (hasFridayCopy(podcastDir, epArg)) r = amendedVisualReceipt(podcastDir, epArg, r) }
 catch (error) { console.error(error.message); process.exit(1) }
 let fail = 0

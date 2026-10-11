@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { appendR066Publication } from './lib/ep62-reselection.mjs'
+import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // mark-published.mjs — 卡實際發佈後蓋章，啟動 append-only 保護
 //
 // 為什麼要這支：freeze 只是「凍住當下」，真正的公開承諾要等卡貼上 IG 才成立。
@@ -49,7 +51,7 @@ if (preflight.error || preflight.status !== 0) {
   )
   process.exit(1)
 }
-const snap = JSON.parse(fs.readFileSync(snapPath, 'utf8'))
+const snap = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(snapPath), 'utf8'))
 let effectiveSnapshot = snap
 try { if (hasFridayCopy(podcastDir, epArg)) effectiveSnapshot = resolveFridayCopy({ podcastDir, episodeArg: epArg }).snapshot }
 catch (error) { console.error(error.message); process.exit(1) }
@@ -60,7 +62,7 @@ const stamp = new Intl.DateTimeFormat('sv-SE', {
 }).format(new Date())
 
 const cardPath = path.join(podcastDir, snap.card_source)
-const cardSha = crypto.createHash('sha256').update(fs.readFileSync(cardPath)).digest('hex')
+const cardSha = crypto.createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(cardPath))).digest('hex')
 if (cardSha !== effectiveSnapshot.card_html_sha256) {
   console.error('BLOCK: 卡 HTML 指紋與 snapshot 不符 — 先重跑 freeze 再蓋章，否則蓋的是舊母體')
   process.exit(1)
@@ -103,7 +105,9 @@ snap.published_at = versions[0].published_at
 snap.published_urls = versions.map((v) => v.url).filter(Boolean)
 snap.scored_population_union = union
 
-fs.writeFileSync(snapPath, `${JSON.stringify(snap, null, 2)}\n`)
+const resolvedPublication=hasFridayCopy(podcastDir,epArg)?resolveFridayCopy({podcastDir,episodeArg:epArg}):null
+if(resolvedPublication?.reselection)appendR066Publication({podcastDir,effective:resolvedPublication,snapshot:snap})
+else fs.writeFileSync(snapPath, `${JSON.stringify(snap, null, 2)}\n`)
 console.log(`PUBLISHED: ${epArg.toUpperCase()} v${versions.length} @ ${stamp}`)
 if (url) console.log(`  ${url}`)
 if (correction) console.log(`  更正：${correction}`)

@@ -1,0 +1,61 @@
+{
+  "status": "CHECK_PASS_AWAITING_CLAUDE_PROMOTION_NOT_DEPLOYED",
+  "files": {
+    "podcast/tools/check-card-process.mjs": "be8084fdb4c0aeefd2b32f334ac21aabae8b7ede5557733cfb373b2b9267a157",
+    "podcast/tools/check-card-qa.mjs": "a7555a53fe3d81079433eb17e7c8851430a630cdd0cece5228346a5d219debe1",
+    "podcast/tools/check-card-source-alignment.mjs": "f8f325c5afcdb5060980f62b858a91379b67e34665259532ffcd4b9276a0dd70",
+    "podcast/tools/check-definition-lock.mjs": "cf2cd13e6cee0e59c0e6572339e4be08cd479387776990b99d1ecbf506df6a04",
+    "podcast/tools/check-ep-deliverables.mjs": "02a79b1d73826ae80c3f57abd8c0143e2423ddb8cb0e214da1831075c7a9c82e",
+    "podcast/tools/check-forecast-contracts.mjs": "f2003698e29ade4c608a9b49956a182de3a8be798ab3468ad17686406d067558",
+    "podcast/tools/check-scoring-population.mjs": "f6fc7abf7fa5a4811866894e9d610ed07bdc39d79f98ca6d28bb72865b1c13ae",
+    "podcast/tools/check-visual-signoff.mjs": "5b0dcfac6dbd52233eb9847fb1a73686bec928cc6d48760a45ac5f2e6302d08e",
+    "podcast/tools/collect-reveal-scan.mjs": "85c3be1ba0d373395b33c4af20f3f7c346daf5b01e0b840a3360f8c3d0753e72",
+    "podcast/tools/compute-verdicts.mjs": "28db1b2377dccebcadd12baa718459972533a3fe40f8c3f139d1e827e2bf192f",
+    "podcast/tools/ep-deliverables.check-all.mjs": "99a59bd0f94ee538648c06648dd82bceffff6367265f97d768e5a99dc2836a44",
+    "podcast/tools/freeze-ep62-reselection.mjs": "25e4acb824c51a3929c5dd23a92cd65c4a59182fc38efc6bdfb173ff646862d6",
+    "podcast/tools/freeze-published-calls.mjs": "97473a56c3496f80d231a1eab5735c1036acf54b9a119cae887a2f4f8880ee05",
+    "podcast/tools/init-reveal-adjudication.mjs": "c30f446474c95a6bc27c7411ed9e4038fe70a37b82ad66b030f5899a85e832f5",
+    "podcast/tools/lib/biaotai-formal-provenance.mjs": "36f3bea2eb9f5d7200a3a4886d3a6fc32794fb555e1d4979eca5063a0d160f3b",
+    "podcast/tools/lib/biaotai-seat-policy.mjs": "a626153d0ae7f313ded0c854b2eb135ab2e97d2b70e67ac084abfeda271ed490",
+    "podcast/tools/lib/ep62-reselection.mjs": "d601d16c1faa4abc44bfa74124d7a7aea180ce31552729b73b9e4c10c84a7ea2",
+    "podcast/tools/lib/friday-copy-amendment.mjs": "5d56a180c26501e8547b67629379e2a8830406a9df12ab06b3b1d39cdc3a82bc",
+    "podcast/tools/lib/hybrid-quadrant-selection.mjs": "deb80a7b990c6bbe677a468de99587bb01d7b997b17adf7379548b41d8772547",
+    "podcast/tools/mark-published.mjs": "7c75ad5679c9dfe4f8c8e85e489b43228cf386dfbecd1bd84ac328cc640f72b0",
+    "podcast/tools/preflight-new-call.mjs": "cba51392e2f3d479fd1478c7cdbd5135cc31f37c684248fb0a6f3d5676d821ba",
+    "podcast/tools/prepare-ep62-reselection.mjs": "58368b5d0a77214934f4c57a9d53c7f6424b309ceeb5e415e1a73ce50ee139c7",
+    "podcast/tools/prepare-friday-release.mjs": "cdbc67e01541febbc0b29705ad5c6324f3d0abc6bae0268245c5d16190052552",
+    "podcast/tools/prepare-reveal-inputs.mjs": "c270f811ceffd32b83a09efbb412b8352abfd24a817dd53fc354d92d3abb5d3b",
+    "podcast/tools/run-podcast-card-job.mjs": "6f60eea330f21a2739f1006e11acf8277bac6d59aad5a97fa1b444a55048ff57",
+    "podcast/tools/verify-publication.mjs": "21e21a4be86478f5f8fd848c8a39c3603a3f73c729a4411eb55bfd6bc89e2b94",
+    "podcast/tools/verify-published-calls.mjs": "f314f5d12e076369a400ba0f4b157498b02610d373e5db88c902d7c73b39abb2",
+    "podcast/tools/promote-ep62-reselection.mjs": "b1b967939267b9200db29b474a975129d1dec0801cf81e9ec683c26645139a1b",
+    "podcast/tools/lib/ep62-promotion-state.mjs": "ddf256679c2c333d50100da43b198fea968c97a104b3c5ceae223082dae66106",
+    "podcast/tools/lib/biaotai-disclosure.mjs": "9d43eefcc7f05d515a074222b856cdd0bd469373bdb994b9db77837cd5a5eeb8",
+    "podcast/tools/render-friday-carousel-draft.mjs": "24bffc59706caf4e53d4f92ab414eb13dd59c6aeed85b45fa2127c0ac2840cf3",
+    "podcast/tools/build-cowork-brief.mjs": "5edec05248f64d9017ebad953ddfb652e257bf800a7c95958b046506feac61fa"
+  },
+  "test_only": [
+    "package.json",
+    "podcast/tools/ep62-reselection.test.mjs",
+    "podcast/tools/compute-verdicts.test.mjs",
+    "podcast/tools/forecast-contract-qualifiers.test.mjs",
+    "podcast/tools/lib/biaotai-scanner-history.test.mjs"
+  ],
+  "round": "R3",
+  "r2_changed": [
+    "podcast/tools/lib/ep62-reselection.mjs",
+    "podcast/tools/prepare-ep62-reselection.mjs",
+    "podcast/tools/preflight-new-call.mjs"
+  ],
+  "subject": "dbd42785cf4a9a8aaf3b33b18b6f69d0369dcd22182dc8c94282ccda8440cc0b",
+  "r3_changed": [
+    "podcast/tools/promote-ep62-reselection.mjs",
+    "podcast/tools/lib/ep62-promotion-state.mjs",
+    "podcast/tools/lib/ep62-reselection.mjs",
+    "podcast/tools/lib/friday-copy-amendment.mjs",
+    "podcast/tools/lib/biaotai-disclosure.mjs",
+    "podcast/tools/render-friday-carousel-draft.mjs",
+    "podcast/tools/build-cowork-brief.mjs",
+    "podcast/tools/lib/biaotai-formal-provenance.mjs"
+  ]
+}

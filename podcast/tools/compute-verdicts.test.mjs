@@ -13,6 +13,16 @@ const podcastDir = path.resolve(toolsDir, '..')
 const fixtureFiles = [
   'tools/compute-verdicts.mjs',
   'tools/init-reveal-adjudication.mjs',
+  'tools/lib/friday-copy-amendment.mjs',
+  'tools/lib/friday-release-markers.mjs',
+  'tools/lib/ep62-reselection.mjs',
+  'tools/lib/ep62-promotion-state.mjs',
+  'tools/preflight-new-call.mjs',
+  'tools/lib/biaotai-seat-policy.mjs',
+  'tools/lib/q1-sector-confirmation.mjs',
+  'tools/lib/strategy-governance.mjs',
+  'tools/lib/workspace-roots.mjs',
+
   // 門檻與原子文法的唯一定義；compute-verdicts 匯入它，fixture 少了它整支跑不起來
   'tools/lib/threshold-grammar.mjs',
   'tools/lib/strict-number.mjs',

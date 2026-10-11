@@ -411,7 +411,7 @@ export function captureForbiddenPathBaseline(podcastDir, forbiddenPaths) {
   return forbiddenPaths.map((requestedPath) => forbiddenPathState(podcastDir, requestedPath))
 }
 
-function readJsonInput(podcastDir, requestedPath, label, missingHint = '') {
+export function readJsonInput(podcastDir, requestedPath, label, missingHint = '') {
   const resolved = resolveRegularInput(podcastDir, requestedPath, label, missingHint)
   let value
   try {
@@ -745,7 +745,7 @@ function callsById(rows, label) {
   return calls
 }
 
-function resolveFridayCallSources(podcastDir, episodeArg, missingHint, makeReceipt) {
+export function resolveFridayCallSources(podcastDir, episodeArg, missingHint, makeReceipt) {
   const verdictPath = `${episodeArg}/verdicts.computed.json`
   const { value: verdicts } = readJsonInput(podcastDir, verdictPath, 'verdicts', missingHint)
   const parent = verdicts.parent_population

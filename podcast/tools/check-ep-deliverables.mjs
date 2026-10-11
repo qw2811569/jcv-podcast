@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // EP 交付物完整性 gate（2026-07-23 立·EP39 教訓：缺件連過三輪複驗，因為沒人驗「該有什麼」）
 // 用法：node tools/check-ep-deliverables.mjs <epDir> --slot wed|fri
 // EP40 起由 deliverables.json 以角色指向檔案，避免靠檔名猜；舊集維持 legacy 相容。
@@ -151,7 +152,7 @@ function resolveArtifact(role, relativePath, { allowDuplicate = false } = {}) {
 function readText(record) {
   if (!record) return null
   try {
-    return readFileSync(record.target, 'utf8')
+    return readFileSync(fridayArtifactFileForPath(record.target), 'utf8')
   } catch (error) {
     bad(`${record.role} 不是可讀 UTF-8 文字：${record.relativePath}（${error.message}）`)
     return null
@@ -275,7 +276,7 @@ function validateSectorBoardVerdictMode(record) {
   let found = { mode: null, issue: '缺同名 HTML，無法核對定調模式' }
   try {
     const target = path.resolve(epDir, htmlRelative)
-    if (target.startsWith(`${epDir}${path.sep}`) && lstatSync(target).isFile()) found = sectorCardMode(readFileSync(target, 'utf8'), episodeLabel)
+    if (target.startsWith(`${epDir}${path.sep}`) && lstatSync(target).isFile()) found = sectorCardMode(readFileSync(fridayArtifactFileForPath(target), 'utf8'), episodeLabel)
   } catch {}
   if (!formalSectorModes(episode).includes(found.mode)) {
     bad(`族群榜正式卡要有本集定調：${htmlRelative} ${found.mode ? `是 ${found.mode} 模式，只能當草稿` : found.issue}`)
@@ -297,7 +298,7 @@ function validateImage(record) {
   }
   let bytes
   try {
-    bytes = readFileSync(record.target)
+    bytes = readFileSync(fridayArtifactFileForPath(record.target))
   } catch (error) {
     bad(`${record.role} 圖片無法讀取：${record.relativePath}（${error.message}）`)
     return false
@@ -587,7 +588,7 @@ if (manifestRequired) {
           canonicalSegmentContract = contract.legacySegmentProjection
         } else {
           const episodeTypes = JSON.parse(
-            readFileSync(path.join(TOOLS_DIR, 'episode-types.json'), 'utf8')
+            readFileSync(fridayArtifactFileForPath(path.join(TOOLS_DIR, 'episode-types.json')), 'utf8')
           )
           assertLegacySegmentProjection(manifest, {
             legacySegmentProjection: legacySegmentProjectionForType(episodeTypes.types?.[slot]),

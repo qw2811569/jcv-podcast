@@ -1,3 +1,4 @@
+import { resolveFridayCopy } from './friday-copy-amendment.mjs'
 import { createHash } from 'node:crypto'
 import fs from 'node:fs'
 import { isDeepStrictEqual } from 'node:util'
@@ -370,7 +371,12 @@ export function validateHybridQuadrantSelection({ podcastDir, episodeDir, cardDa
   exactKeys(authority.q2_q4.stock_ids_by_quadrant, ['q2', 'q3', 'q4'], 'authority.q2_q4.stock_ids_by_quadrant')
   const finalizationLoaded = containedRef(podcastDir, authority.q2_q4.finalization_ref, 'authority.q2_q4.finalization_ref')
   if (!isDeepStrictEqual(finalizationLoaded.value, finalization)) fail('Q2–Q4 finalization_ref 不是 caller 驗過的 current finalization')
-  const scanRoster = scannerRoster(scan)
+  let scanRoster = scannerRoster(scan)
+  if (cardData.r066_authority) {
+    const effective=resolveFridayCopy({podcastDir,episodeArg:episode})
+    if (episode!=='ep62' || !effective.reselection || !isDeepStrictEqual(cardData,effective.r066_card)) fail('R066 card is not the sealed current subject')
+    scanRoster={...scanRoster,...Object.fromEntries(['q2','q3','q4'].map(q=>[q,effective.r066_preflight.quadrants[q].selected_stock_ids]))}
+  }
   const q2q4 = Object.fromEntries(['q2', 'q3', 'q4'].map((quadrant) => [
     quadrant,
     exactCodes(authority.q2_q4.stock_ids_by_quadrant[quadrant], `authority.q2_q4.${quadrant}`),

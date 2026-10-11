@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // freeze-published-calls.mjs — 出卡當下凍結公開母體（issuance snapshot）
 //
 // 為什麼要這支：開獎母體如果每次回頭 grep 可編輯的 HTML，就會每次結果不同（EP40 一晚吵四次的根因）。
@@ -113,7 +114,7 @@ if (cardArg) {
 }
 const cardDir = picked.dir
 const htmlFile = picked.file
-const html = fs.readFileSync(path.join(cardDir, htmlFile), 'utf8')
+const html = fs.readFileSync(fridayArtifactFileForPath(path.join(cardDir, htmlFile)), 'utf8')
 
 // thesis-led lane 必須由 current card-data 明確宣告 public_issuance_projection；
 // 不能只因 episode 目錄裡留有研究用 public-issuance.json，就把 formal 四象限卡
@@ -127,7 +128,7 @@ let cardDeclaresEditorialLane = false
 let publicCardData = null
 if (fs.existsSync(publicCardDataPath)) {
   try {
-    publicCardData = JSON.parse(fs.readFileSync(publicCardDataPath, 'utf8'))
+    publicCardData = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(publicCardDataPath), 'utf8'))
     cardDeclaresEditorialLane = Object.hasOwn(publicCardData ?? {}, 'public_issuance_projection')
   } catch (error) {
     console.error(`BLOCK: card-data.json 無法解析：${error.message}`)
@@ -154,9 +155,9 @@ if (usePublicIssuance && hasPublicIssuance) {
   }
 
   try {
-    const issuance = JSON.parse(fs.readFileSync(publicIssuancePath, 'utf8'))
-    const finalization = JSON.parse(fs.readFileSync(publicFinalizationPath, 'utf8'))
-    const cardData = JSON.parse(fs.readFileSync(publicCardDataPath, 'utf8'))
+    const issuance = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(publicIssuancePath), 'utf8'))
+    const finalization = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(publicFinalizationPath), 'utf8'))
+    const cardData = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(publicCardDataPath), 'utf8'))
     const validation = validatePublicIssuance({
       episodeDir: epDir,
       issuance,
@@ -187,7 +188,7 @@ if (usePublicIssuance && hasPublicIssuance) {
       issuance_sha256: validation.summary.issuance_sha256,
       finalization_sha256: crypto
         .createHash('sha256')
-        .update(fs.readFileSync(publicFinalizationPath))
+        .update(fs.readFileSync(fridayArtifactFileForPath(publicFinalizationPath)))
         .digest('hex'),
     }
   } catch (error) {
@@ -214,7 +215,7 @@ let scan = null
 try {
   const sp = path.join(epDir, 'biaotai-scan.json')
   if (fs.existsSync(sp)) {
-    scan = JSON.parse(fs.readFileSync(sp, 'utf8'))
+    scan = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(sp), 'utf8'))
     scanEvidence = Object.fromEntries((scan.evidence ?? []).map((e) => [e.stock_id, e]))
     scanRankingStatus = new Map()
     for (const key of ['main_ranking', 'expressed_ranking', 'flow_out_ranking', 'divergence_ranking']) {
@@ -236,9 +237,9 @@ try {
 function recordedFinalizationGap() {
   const file = path.join(epDir, 'finalization-gap-acceptance.json')
   if (!fs.existsSync(file)) return null
-  const bytes = fs.readFileSync(file)
+  const bytes = fs.readFileSync(fridayArtifactFileForPath(file))
   const acceptance = JSON.parse(bytes)
-  const hashOf = (target) => crypto.createHash('sha256').update(fs.readFileSync(target)).digest('hex')
+  const hashOf = (target) => crypto.createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(target))).digest('hex')
   const issue = finalizationGapIssue({
     epArg: path.basename(epDir),
     cardData: publicCardData,
@@ -266,7 +267,7 @@ let hybridSelectionContext = null
 const finalizationGap = publicCardData?.hybrid_selection_authority ? recordedFinalizationGap() : null
 if (publicCardData?.hybrid_selection_authority && !finalizationGap) {
   try {
-    const finalization = JSON.parse(fs.readFileSync(path.join(epDir, 'selection-finalization.json'), 'utf8'))
+    const finalization = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(path.join(epDir, 'selection-finalization.json')), 'utf8'))
     hybridSelectionContext = validateHybridQuadrantSelection({
       podcastDir,
       episodeDir: epDir,
@@ -368,7 +369,7 @@ async function renderedForecastRoleText(sourcePath) {
     if (fs.existsSync(qaConfigPath)) {
       let qaConfig
       try {
-        qaConfig = JSON.parse(fs.readFileSync(qaConfigPath, 'utf8'))
+        qaConfig = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(qaConfigPath), 'utf8'))
       } catch (error) {
         throw new Error(`card-qa.config.json 無法解析：${error.message}`)
       }
@@ -469,7 +470,7 @@ if (publicIssuanceContext) {
   }
   if (fs.existsSync(frozenCallsPath)) {
     try {
-      const frozen = JSON.parse(fs.readFileSync(frozenCallsPath, 'utf8'))
+      const frozen = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(frozenCallsPath), 'utf8'))
       const frozenRows = Array.isArray(frozen.calls) ? frozen.calls : []
       const frozenIds = frozenRows.map((row) => row?.call_id)
       if (JSON.stringify(frozenIds) !== JSON.stringify(expectedFrozenIds)) {
@@ -749,14 +750,14 @@ if (episodeNumber >= 48) {
 }
 
 // ---- publication proof：PNG 指紋 ----------------------------------------
-const cardHtmlSha = crypto.createHash('sha256').update(fs.readFileSync(path.join(cardDir, htmlFile))).digest('hex')
+const cardHtmlSha = crypto.createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(path.join(cardDir, htmlFile)))).digest('hex')
 const assets = fs
   .readdirSync(cardDir)
   .filter((f) => f.endsWith('.png'))
   .sort()
   .map((f) => ({
     file: f,
-    sha256: crypto.createHash('sha256').update(fs.readFileSync(path.join(cardDir, f))).digest('hex'),
+    sha256: crypto.createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(path.join(cardDir, f)))).digest('hex'),
     bytes: fs.statSync(path.join(cardDir, f)).size,
   }))
 
@@ -797,7 +798,7 @@ if (publicIssuanceContext) {
 }
 const outPath = path.join(epDir, 'published-calls.json')
 if (fs.existsSync(outPath)) {
-  const prev = JSON.parse(fs.readFileSync(outPath, 'utf8'))
+  const prev = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(outPath), 'utf8'))
   // published_at 一旦有值＝已對外承諾，--force 也不得覆寫（Codex R16 D5：force 曾是 append-only 的後門）
   if (prev.published_at) {
     console.error(`BLOCK: ${epArg}/published-calls.json 已標 published_at=${prev.published_at}`)

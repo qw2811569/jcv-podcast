@@ -1,0 +1,31 @@
+✖ real CLI snapshot and EP64 reveal/compute consume five new seats, reject old lock and damaged R066 (11488.951157ms)
+✔ publication receipts append without rewriting either frozen version; cannot erase history or score old seats (3948.706713ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 1
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 17304.891995
+
+✖ failing tests:
+
+test at tools/ep62-reselection.test.mjs:149:1
+✖ real CLI snapshot and EP64 reveal/compute consume five new seats, reject old lock and damaged R066 (11488.951157ms)
+  AssertionError [ERR_ASSERTION]: BLOCK: 1 項契約覆蓋問題
+    - hybrid Q1/Q2–Q4 權威鏈無法驗證：research-mainline-shadow-v3 amendment authority.path 找不到檔案：data/strategy-evaluation/research-mainline-shadow-v3-amendment-authority-2026-09-26.json
+  
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/ep62-reselection.test.mjs:155:134)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

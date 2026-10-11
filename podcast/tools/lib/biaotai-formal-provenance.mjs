@@ -1,3 +1,4 @@
+import { resolveFridayCopy, fridayArtifactFileForPath } from './friday-copy-amendment.mjs'
 import crypto from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -692,7 +693,7 @@ export function validateFormalScannerProvenance({
 } = {}) {
   if (!episodeDir) throw new Error('episodeDir 必填')
   const expectedEpisode = normalizeEpisode(path.basename(episodeDir), 'episodeDir')
-  const cardData = cardDataPath ? readJson(cardDataPath, 'selection card-data') : null
+  const cardData = cardDataPath ? readJson(fridayArtifactFileForPath(cardDataPath), 'selection card-data') : null
   const hasFormalCarrier = Object.hasOwn(cardData ?? {}, 'ranking') ||
     Object.hasOwn(cardData ?? {}, 'empty_quadrants')
   const hasProjection = Object.hasOwn(cardData ?? {}, 'public_issuance_projection')
@@ -707,6 +708,11 @@ export function validateFormalScannerProvenance({
     return { applicable: false, lane: 'absent', reason: 'formal_selection_card_data_not_found' }
   }
 
+  if (cardData?.r066_authority) {
+    const effective=resolveFridayCopy({podcastDir:path.dirname(episodeDir),episodeArg:path.basename(episodeDir)})
+    if (expectedEpisode !== 'EP62' || !effective.reselection || !isDeepStrictEqual(cardData,effective.r066_card)) throw Error('R066 formal carrier requires the sealed current subject')
+    return {applicable:true,lane:'r066_frozen_evidence_reselection',reselection_ref:{path:`data/card-jobs/ep62/friday-reselections.jsonl`,sha256:effective.reselection.sha256},selected_stock_ids:effective.r066_preflight.quadrants,scan_sha256:effective.reselection.authority.scan_sha256}
+  }
   const editorialOverridePath = path.join(episodeDir, 'biaotai-editorial-override.json')
   if (fs.existsSync(editorialOverridePath)) {
     throw new Error(

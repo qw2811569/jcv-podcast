@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // 建立開獎輸入，不計算績效、不補公開證明、不改上集事前契約。
 import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
@@ -27,7 +28,7 @@ function read(root, rel) {
   const target = path.join(root, rel)
   const relative = path.relative(fs.realpathSync(root), fs.realpathSync(target))
   if (relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative)) fail(`${rel} 跳出 podcast root`)
-  const bytes = fs.readFileSync(target)
+  const bytes = fs.readFileSync(fridayArtifactFileForPath(target))
   return { value: JSON.parse(bytes), sha256: hash(bytes), path: rel }
 }
 function same(a, b, label) {
@@ -85,7 +86,7 @@ export function prepareRevealInputs({ podcastDir = defaultRoot, episodeArg, sour
   const card = path.join(podcastDir, parent.card_source)
   const cardRelative = path.relative(fs.realpathSync(podcastDir), fs.realpathSync(card))
   if (cardRelative.startsWith(`..${path.sep}`) || path.isAbsolute(cardRelative)) fail('card_source 跳出 podcast root')
-  if (hash(fs.readFileSync(card)) !== parent.card_html_sha256) fail('source card HTML SHA 漂移')
+  if (hash(fs.readFileSync(fridayArtifactFileForPath(card))) !== parent.card_html_sha256) fail('source card HTML SHA 漂移')
   const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
   const ref = (source) => ({ path: source.path, sha256: source.sha256 })
   const lock = {

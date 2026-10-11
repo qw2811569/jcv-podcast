@@ -1,0 +1,39 @@
+✔ R066 same frozen pool ranks r7 Q2/Q3/Q4 without market retrieval (5.304329ms)
+✔ formal historical replay: missing new-seat source is UNKNOWN and cannot be skipped (21.104838ms)
+✔ R066 authority validates exact LF-inclusive owner line, scan and both policy bytes (22.501689ms)
+✔ R066 cannot authorize ep60 (0.73027ms)
+✔ R066 cannot authorize ep63 (0.31841ms)
+✔ R066 cannot authorize ep64 (0.27232ms)
+✔ invalid registration time 2026-10-12T01:00:00Z (0.33979ms)
+✔ invalid registration time 2026-10-12T01:00:01Z (0.22557ms)
+✔ invalid registration time 2026-10-10T00:00:00Z (0.32566ms)
+✔ invalid registration time invalid (0.35312ms)
+✔ R066 resolver and artifact routing exports exist before integration (3.870189ms)
+✖ candidate producer exports append-only preparation and HTML reselection (1.152189ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 361.311234
+
+✖ failing tests:
+
+test at podcast/tools/ep62-reselection.test.mjs:45:1
+✖ candidate producer exports append-only preparation and HTML reselection (1.152189ms)
+  Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/home/chenkuichen/app/jcv-podcast/podcast/tools/prepare-ep62-reselection.mjs' imported from /home/chenkuichen/app/jcv-podcast/podcast/tools/ep62-reselection.test.mjs
+      at finalizeResolution (node:internal/modules/esm/resolve:275:11)
+      at moduleResolve (node:internal/modules/esm/resolve:866:10)
+      at defaultResolve (node:internal/modules/esm/resolve:992:11)
+      at #cachedDefaultResolve (node:internal/modules/esm/loader:719:20)
+      at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:736:38)
+      at ModuleLoader.resolveSync (node:internal/modules/esm/loader:765:52)
+      at #resolve (node:internal/modules/esm/loader:701:17)
+      at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:621:35)
+      at onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:650:32)
+      at TracingChannel.tracePromise (node:diagnostics_channel:350:14) {
+    code: 'ERR_MODULE_NOT_FOUND',
+    url: 'file:///home/chenkuichen/app/jcv-podcast/podcast/tools/prepare-ep62-reselection.mjs'
+  }

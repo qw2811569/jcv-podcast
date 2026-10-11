@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-card-process.mjs — §Z 矩陣裡「只能靠人」那幾條的收據制 gate（2026-08-04）
 //
 // 為什麼是收據不是 checklist：
@@ -69,7 +70,7 @@ const audienceGateApplies = episode >= AUDIENCE_GATE_SINCE_EPISODE
 const arg = (n) => { const i = process.argv.indexOf(n); return i !== -1 ? process.argv[i + 1] : null }
 const scope = arg('--scope')
 const receiptPath = path.join(epDir, 'card-process-receipt.json')
-const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(f)).digest('hex')
+const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(f))).digest('hex')
 
 // 卡面 artifact 所在資料夾＝一個 receipt scope；遞迴掃描，避免
 // social/ig/topic 這種深層卡或 PNG-only carousel 繞過收據。
@@ -119,7 +120,7 @@ function roleForScope(scopeName) {
   for (const rel of sourceHtmlRels) {
     let html
     try {
-      html = fs.readFileSync(path.join(epDir, rel), 'utf8')
+      html = fs.readFileSync(fridayArtifactFileForPath(path.join(epDir, rel)), 'utf8')
     } catch (error) {
       return { role: null, errors: [`${rel} 無法讀取 weekly series marker：${error.message}`] }
     }
@@ -143,7 +144,7 @@ function roleForScope(scopeName) {
 
   if (!deliverableRoleCache) {
     try {
-      const manifest = JSON.parse(fs.readFileSync(path.join(epDir, 'deliverables.json'), 'utf8'))
+      const manifest = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(path.join(epDir, 'deliverables.json')), 'utf8'))
       deliverableRoleCache = { artifacts: manifest.artifacts ?? {}, error: null }
     } catch (error) {
       deliverableRoleCache = { artifacts: {}, error: `deliverables.json 無法建立 card scope→role mapping：${error.message}` }
@@ -411,7 +412,7 @@ function releaseStarted() {
 }
 function fridayReleaseScope() {
   let manifest
-  try { manifest = JSON.parse(fs.readFileSync(path.join(epDir, 'deliverables.json'), 'utf8')) }
+  try { manifest = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(path.join(epDir, 'deliverables.json')), 'utf8')) }
   catch (error) { throw new Error(`deliverables.json 無法讀出 friday_carousel：${error.message}`) }
   const htmlRel = normalizeArtifactRel(manifest.artifacts?.friday_carousel?.source_html ?? '')
   if (!htmlRel || !CARD_HTML.test(htmlRel) || !htmlRel.includes('/')) throw new Error('deliverables.friday_carousel.source_html 不是系列子夾內的 HTML')
@@ -420,7 +421,7 @@ function fridayReleaseScope() {
 function releaseChain(htmlRel) {
   const file = path.join(podcastDir, releaseReceiptRel)
   let lines
-  try { lines = fs.readFileSync(file, 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) }
+  try { lines = fs.readFileSync(fridayArtifactFileForPath(file), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) }
   catch (error) { throw new Error(`${releaseReceiptRel} 無法讀取：${error.message}`) }
   const key = `${epArg}/${htmlRel}`
   const frozen = lines.at(-1)
@@ -432,7 +433,7 @@ function releaseChain(htmlRel) {
 }
 // 當版 HTML 恰好一個 release marker、沒有草稿 marker；換回草稿 marker 後的 sha。
 function draftShaOfReleasedHtml(htmlRel) {
-  const html = (hasFridayCopy(podcastDir, epArg) ? originalCopyHtml(podcastDir, epArg) : null) ?? fs.readFileSync(path.join(epDir, htmlRel), 'utf8')
+  const html = (hasFridayCopy(podcastDir, epArg) ? originalCopyHtml(podcastDir, epArg) : null) ?? fs.readFileSync(fridayArtifactFileForPath(path.join(epDir, htmlRel)), 'utf8')
   const found = html.match(RELEASE_MARKER_PATTERN) ?? []
   if (found.length !== 1 || html.includes(DRAFT_MARKER)) return null
   return crypto.createHash('sha256').update(html.replace(found[0], DRAFT_MARKER)).digest('hex')
@@ -489,7 +490,7 @@ function releaseTransitionErrors(name, rev, { evidence = true } = {}) {
     try {
       const stat = fs.lstatSync(abs)
       if (!stat.isFile() || stat.isSymbolicLink()) throw new Error('不是一般檔案')
-      text = fs.readFileSync(abs, 'utf8')
+      text = fs.readFileSync(fridayArtifactFileForPath(abs), 'utf8')
     } catch (error) { errors.push(`${label} 缺當版復核原文 ${rel}（${error.message}）`); continue }
     const verdicts = [...text.matchAll(/^CARD_REVIEW_VERDICT:\s*(\S+)\s*$/gmu)]
     const digests = [...text.matchAll(/^CARD_PROCESS_RELEASE_SHA256:\s*([a-f0-9]{64})\s*$/gmu)]
@@ -547,7 +548,7 @@ if (process.argv.includes('--init')) {
     console.error(`REFUSE: ${error.message}`)
     process.exit(1)
   }
-  const prior = fs.existsSync(receiptPath) ? JSON.parse(fs.readFileSync(receiptPath, 'utf8')) : { episode: epArg.toUpperCase(), reviews: [] }
+  const prior = fs.existsSync(receiptPath) ? JSON.parse(fs.readFileSync(fridayArtifactFileForPath(receiptPath), 'utf8')) : { episode: epArg.toUpperCase(), reviews: [] }
   prior.reviews = (prior.reviews ?? []).filter((r) => r.scope !== scope)
   prior._purpose = '§Z 矩陣「只能靠人」那幾條的收據。綁卡面 source 的 SHA-256，綁定檔一改就失效。'
   prior.reviews.push({
@@ -576,7 +577,7 @@ if (!fs.existsSync(receiptPath)) {
   console.error(`   產範本：node tools/check-card-process.mjs ${epArg} --scope <系列> --init`)
   process.exit(1)
 }
-const originalReceipt = JSON.parse(fs.readFileSync(receiptPath, 'utf8'))
+const originalReceipt = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(receiptPath), 'utf8'))
 let r = originalReceipt
 try { if (hasFridayCopy(podcastDir, epArg)) r = amendedProcessReceipt(podcastDir, epArg, r) }
 catch (error) { console.error(error.message); process.exit(1) }
@@ -653,7 +654,7 @@ function scopeErrors(name, cards, rev, { evidence = true } = {}) {
     const texts = cards
       .filter((rel) => /\.html?$/i.test(rel))
       .filter((rel) => !rel.split('/').slice(0, -1).some((segment) => segment === 'raw' || segment === 'sources'))
-      .map((rel) => htmlVisibleText(fs.readFileSync(path.join(epDir, rel), 'utf8')))
+      .map((rel) => htmlVisibleText(fs.readFileSync(fridayArtifactFileForPath(path.join(epDir, rel)), 'utf8')))
     let valuation = null
     try {
       valuation = currentAudienceBrief().conditional_topics.valuation

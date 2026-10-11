@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // ep-deliverables.check-all.mjs — 週五集出卡總 gate（串所有子 gate）
 //
 // Codex R22 稽核抓到的洞：`check-ep-deliverables.mjs` 只驗「交付物存不存在」就 PASS，
@@ -159,16 +160,16 @@ const isFormalReveal = (() => {
   const lockPath = path.join(podcastDir, epArg, 'definition-lock.json')
   if (!fs.existsSync(lockPath)) return false
   try {
-    return Boolean(JSON.parse(fs.readFileSync(lockPath, 'utf8'))?.scoring_population?.source_episode)
+    return Boolean(JSON.parse(fs.readFileSync(fridayArtifactFileForPath(lockPath), 'utf8'))?.scoring_population?.source_episode)
   } catch { return false }
 })()
 const revealCovered = fs.existsSync(rbConfigPath) && (() => {
-  const cfg = JSON.parse(fs.readFileSync(rbConfigPath, 'utf8'))
+  const cfg = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(rbConfigPath), 'utf8'))
   const entries = Array.isArray(cfg.checks) ? cfg.checks : [cfg]
   return entries.some((entry) => entry.scan === revealScanRel)
 })()
 if (fs.existsSync(rbConfigPath)) {
-  const cfg = JSON.parse(fs.readFileSync(rbConfigPath, 'utf8'))
+  const cfg = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(rbConfigPath), 'utf8'))
   const entries = Array.isArray(cfg.checks) ? cfg.checks : [cfg]
   if (entries.length === 0) {
     checks.push(['報酬口徑（config 不合法）', '__missing_config__', []])
@@ -474,8 +475,8 @@ if (fs.existsSync(sectorPath)) {
     // 複製舊集的檔、或重轉逐字稿之後，這一關仍會假綠。決定是綁在
     // 「某一份逐字稿」上的，逐字稿換了就不是同一個決定。
     let skip = null
-    try { skip = JSON.parse(fs.readFileSync(skippedPath, 'utf8')) } catch { /* 壞檔不豁免 */ }
-    const timingSha = crypto.createHash('sha256').update(fs.readFileSync(timingPath)).digest('hex')
+    try { skip = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(skippedPath), 'utf8')) } catch { /* 壞檔不豁免 */ }
+    const timingSha = crypto.createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(timingPath))).digest('hex')
     const problems = []
     if (skip?.episode !== epArg) problems.push(`episode 必須是 ${epArg}（防止整份複製舊集）`)
     if (!String(skip?.decided_by ?? '').trim()) problems.push('缺 decided_by')
@@ -544,7 +545,7 @@ if (!fs.existsSync(rbConfigPath) && slot !== 'wed' && !isFormalReveal) {
 const snapPath = path.join(podcastDir, epArg, 'published-calls.json')
 let publishNote = ''
 if (fs.existsSync(snapPath)) {
-  const snap = JSON.parse(fs.readFileSync(snapPath, 'utf8'))
+  const snap = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(snapPath), 'utf8'))
   publishNote = snap.published_at
     ? `已蓋章 ${snap.published_at}（版本 ${snap.published_versions?.length ?? 1}）`
     : '⚠ 尚未蓋章：卡若已發佈，跑 tools/mark-published.mjs 啟動 append-only 保護'
@@ -558,7 +559,7 @@ if (fs.existsSync(snapPath)) {
     const channelsPath = path.join(podcastDir, 'publication-channels.json')
     if (fs.existsSync(channelsPath)) {
       try {
-        const channels = JSON.parse(fs.readFileSync(channelsPath, 'utf8'))
+        const channels = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(channelsPath), 'utf8'))
         const ep = channels.episodes?.[epArg]
         const urls = Object.values(ep?.cards ?? {}).map((c) => c.instagram_url).filter(Boolean)
         const bits = []

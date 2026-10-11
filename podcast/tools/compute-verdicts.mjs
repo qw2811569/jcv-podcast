@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // 機械開獎：從凍結契約 ＋ 報酬掃描算出 verdict 與 strip，不經 LLM。
 //
 // 為什麼要這支：EP42 的開獎判定花了 3h20m 三輪三方 review，而**淨產出是 0 個判定改善**
@@ -73,9 +74,9 @@ const readJson = (rel, required = true) => {
     console.error(`❌ 缺 ${rel}`)
     process.exit(1)
   }
-  return JSON.parse(fs.readFileSync(p, 'utf8'))
+  return JSON.parse(fs.readFileSync(fridayArtifactFileForPath(p), 'utf8'))
 }
-const sha256File = (rel) => createHash('sha256').update(fs.readFileSync(path.join(podcastDir, rel))).digest('hex')
+const sha256File = (rel) => createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(path.join(podcastDir, rel)))).digest('hex')
 const assertLockedSource = (ref, expectedPath, label) => {
   if (!ref || ref.path !== expectedPath || !/^[0-9a-f]{64}$/.test(String(ref.sha256 ?? ''))) {
     console.error(`❌ definition-lock.scoring_population.${label} 必須鎖 ${expectedPath} 的 sha256`)
@@ -259,7 +260,7 @@ if (Array.isArray(revealEvaluationOrder) &&
 // ②格 stage_a（窗內紅天數）已於 2026-08-08 裁定作廢，不再參與判定。
 // daily 讀入保留兩個用途：(1) 歷史回放（EP42 舊尺審計）；(2) invalidation 的窗內逐日收盤。
 const dailyPath = arg('--daily') || path.join(podcastDir, ep, 'reveal-daily.json')
-const dailyDoc = fs.existsSync(dailyPath) ? JSON.parse(fs.readFileSync(dailyPath, 'utf8')) : null
+const dailyDoc = fs.existsSync(dailyPath) ? JSON.parse(fs.readFileSync(fridayArtifactFileForPath(dailyPath), 'utf8')) : null
 const daily = dailyDoc?.series || null
 const baseDay = dailyDoc?.base_day || null
 const officialDays = dailyDoc?.official_trading_days || null
@@ -1163,7 +1164,7 @@ if (doVerify) {
   if (!fs.existsSync(popPath)) {
     console.log('\n--verify：無 scoring-population.json 可比對')
   } else {
-    const pop = JSON.parse(fs.readFileSync(popPath, 'utf8'))
+    const pop = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(popPath), 'utf8'))
     const byCall = new Map((pop.items || []).map((i) => [String(i.stock).split(' ')[0], i]))
     const diffs = []
     // 舊版只單向掃 results ⊆ pop，而且只比 verdict。於是
@@ -1233,7 +1234,7 @@ if (doSyncScoringPopulation) {
     console.error(`❌ --sync-scoring-population：仍有 ${pending} 筆 data_pending，不寫半套終局`)
     process.exit(1)
   }
-  const pop = JSON.parse(fs.readFileSync(p, 'utf8'))
+  const pop = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(p), 'utf8'))
   const resultByCode = new Map(results.map((result) => [result.code, result]))
   const itemCodes = (pop.items || []).map((item) => String(item.stock || '').match(/\d{4,6}[A-Z]?/)?.[0] ?? null)
   const missing = [...resultByCode.keys()].filter((code) => !itemCodes.includes(code))

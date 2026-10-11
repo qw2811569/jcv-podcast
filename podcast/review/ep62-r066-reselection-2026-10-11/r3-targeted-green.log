@@ -1,0 +1,16 @@
+✔ R3 promotion check is read-only; eleven live outputs become sealed new bytes and route live (14429.502208ms)
+✔ R3 every promoted live file, original, after archive, promotion record and registration tamper BLOCK (28208.043681ms)
+✔ R3 promotion rejects live drift and newly-created preflight before writing a journal (5034.33085ms)
+✔ R3 caught failure rolls back all eleven files; pending journal BLOCKs resolver and safely resumes (6283.98937ms)
+✔ R3 pending crash mixture resumes only old/new bytes; third bytes BLOCK without further writes (7026.281317ms)
+✔ R3 unpromoted sealed resolver preserves original live files and routes after archives (4347.627999ms)
+✔ R3 actual disclosure, scanner cooldown, carousel opening and cowork readers consume new five and exclude background (7610.236766ms)
+✔ R3 disclosure timestamp uses Taipei date boundary and rejects malformed timestamps (1.432359ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 74700.687205

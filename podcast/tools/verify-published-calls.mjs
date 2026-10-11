@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // verify-published-calls.mjs — 驗 issuance snapshot 沒被事後動過
 //
 // Qwen R16 反駁成立：「SHA-256 存而不驗＝沒存」。freeze 存指紋，這支負責驗。
@@ -25,11 +26,11 @@ if (!fs.existsSync(snapPath)) {
   console.error(`找不到 ${epArg}/published-calls.json — 先跑 tools/freeze-published-calls.mjs ${epArg}`)
   process.exit(2)
 }
-let snap = JSON.parse(fs.readFileSync(snapPath, 'utf8'))
+let snap = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(snapPath), 'utf8'))
 try { if (hasFridayCopy(podcastDir, epArg)) snap = resolveFridayCopy({ podcastDir, episodeArg: epArg }).snapshot }
 catch (error) { console.error(error.message); process.exit(1) }
 const errors = []
-const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')
+const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(p))).digest('hex')
 
 const cardPath = path.join(podcastDir, snap.card_source ?? '')
 if (!snap.card_source || !fs.existsSync(cardPath)) {
@@ -41,7 +42,7 @@ if (!snap.card_source || !fs.existsSync(cardPath)) {
       `卡 HTML 指紋不符：\n      snapshot=${snap.card_html_sha256}\n      實際    =${actual}\n      → 卡改過但沒重凍${snap.published_at ? '（且已標 published_at＝公開後遭竄改，最嚴重）' : '，請重跑 freeze'}`
     )
   }
-  const html = fs.readFileSync(cardPath, 'utf8')
+  const html = fs.readFileSync(fridayArtifactFileForPath(cardPath), 'utf8')
   const markers =
     snap.forecast_role_policy === 'legacy-card03-card04'
       ? ['data-role="matrix"', 'data-role="ranking"', 'data-role="quadrants"']

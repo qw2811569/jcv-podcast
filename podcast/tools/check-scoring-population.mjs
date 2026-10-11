@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-scoring-population.mjs — 公開計分母體 gate（ep-planning-checklist §2.2.6）
 // card-first：計分的每一檔都必須在「上一集預測卡的 forecast role（③籌碼矩陣／④四象限排行）」出現。
 // 用法：node tools/check-scoring-population.mjs ep40/scoring-population.json
@@ -20,7 +21,7 @@ if (!target) {
 }
 const baseDir = path.dirname(path.resolve(target))
 const podcastDir = path.resolve(baseDir, '..')
-const pop = JSON.parse(fs.readFileSync(target, 'utf8'))
+const pop = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(target), 'utf8'))
 // 2026-07-31 起第四詞由「未定」改「平手」；歷史卡已公開不追改，兩詞都收（見 card-format-system §4.1）
 const normVerdict = (v) => (v === '未定' ? '平手' : v)
 const VERDICTS = ['大中', '中', '失準', '平手', '未定']
@@ -104,7 +105,7 @@ for (const item of pop.items ?? []) {
     errors.push(`${id}: 卡出處檔不存在 ${item.card_evidence}`)
     continue
   }
-  const html = fs.readFileSync(cardFile, 'utf8')
+  const html = fs.readFileSync(fridayArtifactFileForPath(cardFile), 'utf8')
   const roleText = forecastRoleText(html)
   if (!roleText) {
     errors.push(`${id}: ${item.card_evidence} 找不到 forecast role 區塊（需 data-role="matrix" 或 "ranking"）`)
@@ -131,7 +132,7 @@ if (callEp) {
         `母體無法反向核對（跑 tools/freeze-published-calls.mjs ${callEp.toLowerCase()}）`
     )
   } else {
-    const snap = JSON.parse(fs.readFileSync(snapPath, 'utf8'))
+    const snap = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(snapPath), 'utf8'))
     const expected = new Map((snap.calls ?? []).filter((c) => c.scored !== false).map((c) => [c.code, c.name]))
     const actual = new Set([...seenCodes.keys()])
     const missing = [...expected.entries()].filter(([code]) => !actual.has(code))
@@ -189,7 +190,7 @@ if (forecastRolePolicy === 'quadrants-v2') {
   if (cardRel) {
     const cf = resolveCardFile(cardRel)
     if (cf) {
-      const h = fs.readFileSync(cf, 'utf8')
+      const h = fs.readFileSync(fridayArtifactFileForPath(cf), 'utf8')
       const mi = h.indexOf('data-role="matrix"')
       if (mi !== -1) {
         const ms = h.lastIndexOf('<section', mi)

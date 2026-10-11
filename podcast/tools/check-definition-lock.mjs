@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-definition-lock.mjs — 開工前的「定義鎖定」gate（Qwen R22 反駁一）
 //
 // 為什麼要這支：EP40 母體被用戶連抓四輪，每輪吵的都是**定義**（口播算不算？卡③算不算？
@@ -24,9 +25,9 @@ if (!fs.existsSync(lockPath)) {
   console.error('  開工前必須先鎖定義。範本：tools/definition-lock.template.json')
   process.exit(1)
 }
-const lock = JSON.parse(fs.readFileSync(lockPath, 'utf8'))
+const lock = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(lockPath), 'utf8'))
 const errors = []
-const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
+const sha256 = (file) => crypto.createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(file))).digest('hex')
 const isIsoDate = (value) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(value ?? ''))) return false
   const parsed = new Date(`${value}T00:00:00Z`)
@@ -96,7 +97,7 @@ if (src) {
   if (!fs.existsSync(snapPath)) {
     errors.push(`scoring_population.source_episode=${src}，但找不到 ${src.toLowerCase()}/published-calls.json`)
   } else {
-    const snap = JSON.parse(fs.readFileSync(snapPath, 'utf8'))
+    const snap = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(snapPath), 'utf8'))
     const actual = (snap.calls ?? []).filter((c) => c.scored !== false).map((c) => c.code).sort()
     const declared = [...(lock.scoring_population.codes ?? [])].map(String).sort()
     if (!declared.length) {

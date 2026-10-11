@@ -1,0 +1,13 @@
+{
+  "status": "FROZEN",
+  "receipt": "data/card-jobs/ep62/friday-reselections.jsonl",
+  "sha256": "72a992f8996e14839e95a60b49d45385e8ee0103531f061cd88c0f682ce202d3",
+  "subject": "dbd42785cf4a9a8aaf3b33b18b6f69d0369dcd22182dc8c94282ccda8440cc0b",
+  "codes": [
+    "6672",
+    "4979",
+    "6488",
+    "4763",
+    "4915"
+  ]
+}
