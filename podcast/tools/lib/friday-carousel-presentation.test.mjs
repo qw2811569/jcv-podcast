@@ -147,6 +147,21 @@ test('封面 footer 與當版 v3 卡面規範相同，不退回籌碼提名文�
   assert.doesNotMatch(cover, /看籌碼方向/u)
 })
 
+test('Q2 零檔／一檔沿用空格與原文案，四頁卡照常渲染', () => {
+  for (const count of [0, 1]) {
+    const { cardData, options } = FRIDAY_CLOSED()
+    cardData.ranking = [...REST.filter(row => row.quadrant === 2).slice(0, count), ...REST.filter(row => row.quadrant !== 2)]
+    cardData.hybrid_selection_authority.copy_bindings.cover_non_q1_count.value = cardData.ranking.length
+    const html = renderFridayCarouselHtml(cardData, options)
+    const q2 = html.match(/<article class="quad [^"]*" data-quadrant="2">(.*?)<\/article>/su)[1]
+    assert.equal((q2.match(/class="q-stock"/g) ?? []).length, count)
+    assert.ok(q2.includes(QUADRANT_LABELS[1]))
+    assert.equal((html.match(/data-role="(?:cover|opening|matrix|quadrants)"/gu) ?? []).length, 4)
+    if (!count) assert.doesNotMatch(q2, /q-stock|data-stock-code/u)
+    else assert.match(q2, /9921/u)
+  }
+})
+
 test('七、八檔卡②③使用密集列距，但不縮字級、不改四頁角色', () => {
   const { cardData, options } = FRIDAY_CLOSED()
   const extra = [

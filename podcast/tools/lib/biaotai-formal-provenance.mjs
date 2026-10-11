@@ -803,7 +803,23 @@ export function validateFormalScannerProvenance({
   }
 
   if (!fs.existsSync(scannerPath)) throw new Error(`current scanner source 不存在：${scannerPath}`)
-  const scannerSha = sha256(scannerPath)
+  // R065 preserves the pre-change source authority for already frozen R6 weeks.
+  // Every other path still requires the current source or the original EP50
+  // transition. This is an exact immutable source pin, never a wildcard hash.
+  const frozenR6Source = path.join(path.dirname(path.dirname(scannerPath)),
+    'data', 'scanner-sources', 'scan_biaotai-pre-r065.py')
+  const preservedSourceSha = '7eb53d3ebf1730d990b233fb951db3d5e319a3e1fe07dcd1e8b074cbdae67305'
+  const usePreservedR6Source = episodeNumber(expectedEpisode) <= 62
+    && scan?.policy?.policy_version === 'q34-r6-2026-08-09'
+    && scan?.metadata?.policy_version === 'q34-r6-2026-08-09'
+  let scannerSha = sha256(scannerPath)
+  if (usePreservedR6Source) {
+    if (!fs.existsSync(frozenR6Source) || fs.lstatSync(frozenR6Source).isSymbolicLink()
+        || sha256(frozenR6Source) !== preservedSourceSha) {
+      throw new Error('R065 archived R6 scanner source 缺件／SHA drift')
+    }
+    scannerSha = preservedSourceSha
+  }
   const ledgerScannerSha = ledger?.input_hashes?.[FORMAL_SCANNER_INPUT_HASH_KEY]
   let provenanceTransition = null
   if (ledgerScannerSha !== scannerSha) {
@@ -895,6 +911,7 @@ export function validateFormalScannerProvenance({
     selection_policy_version: scanPolicyVersion,
     selection_policy_sha256: scanPolicyHash,
     scanner_sha256: scannerSha,
+    ...(usePreservedR6Source ? { scanner_source_path: 'data/scanner-sources/scan_biaotai-pre-r065.py', scanner_source_basis: 'R065_preserved_frozen_R6_source' } : {}),
     finalized_roster: effectiveRoster,
     ...(hybridSelection == null
       ? {}

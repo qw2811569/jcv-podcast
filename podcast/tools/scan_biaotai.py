@@ -104,6 +104,10 @@
      官方回應日期不符、任一市場
      缺正式交易日資料，或目標交易日未涵蓋時直接 ABORT，禁止拿錯年份／
      舊日資料補敘事。
+R065（EP64／2026-10-16(Fri) 起）：②④合格池依收盤距 MA20 絕對百分比排序；
+③先週還原報酬及超額均 <=0，再依同排序補滿。新排序只影響公開席次，資格、
+冷卻與 Q1 policy 不變；合格池至少兩檔發滿兩檔，不足則有幾檔發幾檔，零檔沿用空格。
+舊排序走同源 prefix 作背景對照，同樣不因合格池不足兩檔阻擋。
 """
 
 from __future__ import annotations
@@ -261,6 +265,44 @@ DEFAULT_POLICY_PATH = (
     / "data"
     / "biaotai-policy-q34-r6-2026-08-09.json"
 )
+R065_POLICY_VERSION = "q34-r7-2026-10-11"
+R065_POLICY_PATH = DEFAULT_POLICY_PATH.with_name("biaotai-policy-q34-r7-2026-10-11.json")
+R065_POLICY_SHA256 = "aecdbf04257605b5f0cbaba23b432c667221c45e8673ee926d2d2f70c8634b48"
+
+
+def policy_path_for_episode(episode: int) -> Path:
+    return R065_POLICY_PATH if episode >= 64 else DEFAULT_POLICY_PATH
+
+
+def validate_seat_policy_adoption(policy: dict[str, Any], episode: int, slot: date) -> None:
+    if episode < 64:
+        if policy.get("policy_version") == R065_POLICY_VERSION or "public_seat_selection" in policy:
+            raise DataAbort("R065 policy 與生效集數不一致")
+        return
+    if policy.get("policy_version") != R065_POLICY_VERSION:
+        raise DataAbort("R065 policy 與生效集數不一致")
+    if episode >= 64 and slot < date(2026, 10, 16):
+        raise DataAbort("R065 不得在 2026-10-16(Fri) 前生效")
+
+
+def ma20_distance_pct(row: dict[str, Any]) -> float:
+    price = row.get("price", {})
+    close, ma20 = price.get("end_close"), price.get("ma20")
+    if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v) or v <= 0 for v in (close, ma20)):
+        return float("inf")
+    return abs(close / ma20 - 1) * 100
+
+
+def rank_public_seats(rows: list[dict[str, Any]], quadrant: int) -> list[dict[str, Any]]:
+    def key(item: tuple[int, dict[str, Any]]) -> tuple[Any, ...]:
+        index, row = item
+        metrics = row.get("metrics", row)
+        a, e = metrics.get("adjusted_return_pct"), metrics.get("excess_pct_points")
+        preferred = all(not isinstance(v, bool) and isinstance(v, (int, float)) and math.isfinite(v) and v <= 0 for v in (a, e))
+        return (0 if quadrant != 3 or preferred else 1, ma20_distance_pct(row), index, str(row["stock_id"]))
+    return [row for _, row in sorted(enumerate(rows), key=key)]
+
+
 DEFAULT_SELECTION_POLICY_PATH = (
     Path(__file__).resolve().parent.parent
     / "data"
@@ -612,6 +654,12 @@ def load_policy(path: Path) -> tuple[dict[str, Any], str]:
         value = policy[key]
         if isinstance(value, bool) or not isinstance(value, int) or value < 0:
             raise DataAbort(f"policy {key} 必須是非負整數")
+    if policy.get("policy_version") == R065_POLICY_VERSION:
+        if sha256_file(path) != R065_POLICY_SHA256:
+            raise DataAbort("R065 policy bytes drift")
+        q2_ref = policy["public_seat_selection"]["q2_policy"]
+        if sha256_file(R065_POLICY_PATH.parent.parent / q2_ref["path"]) != q2_ref["sha256"]:
+            raise DataAbort("R065 Q2 seat policy bytes drift")
     return policy, sha256_file(path)
 
 
@@ -963,6 +1011,7 @@ def materialize_selected_prefix_receipt(
     market_as_of_date: date,
     selection_policy_sha256: str,
     selection_policy_version: str = A2_SELECTION_POLICY_VERSION,
+    q234_policy_sha256: str | None = None,
     episode_contract_snapshot_sha256: str | None = None,
     market_calendar_snapshot_sha256: str | None = None,
     owner_override_exclusion: dict[str, Any] | None = None,
@@ -1009,6 +1058,7 @@ def materialize_selected_prefix_receipt(
             provisional_rankings=ranked_ids_by_quadrant,
             taxonomy_sha256=taxonomy_sha256,
             sector_context_sha256=sector_context_sha256,
+            q234_policy_sha256=q234_policy_sha256,
         )
     )
     if (
@@ -4420,6 +4470,7 @@ def select_quadrants_1_2(
     *,
     selection_policy: dict[str, Any] | None = None,
     expected_trading_days: list[str] | None = None,
+    public_policy: dict[str, Any] | None = None,
 ) -> tuple[
     dict[str, list[dict[str, Any]]],
     list[dict[str, Any]],
@@ -4491,6 +4542,9 @@ def select_quadrants_1_2(
             row["stock_id"],
         ),
     )
+    legacy_q2_candidates = expressed_candidates
+    if (public_policy or {}).get("policy_version") == R065_POLICY_VERSION:
+        expressed_candidates = rank_public_seats(expressed_candidates, 2)
     sector_counts: dict[str, int] = defaultdict(int)
     selected: dict[str, list[dict[str, Any]]] = {
         "latent": [],
@@ -4570,6 +4624,8 @@ def select_quadrants_1_2(
         # A2 is disclosure-only; explicit A3 enforces the sector-confirmation gate.
         "sector_selection_gate": selection_policy is None or a3_sector_first,
     }
+    if (public_policy or {}).get("policy_version") == R065_POLICY_VERSION:
+        audit["legacy_q2_ranked_candidates"] = [ranking_view(row) for row in legacy_q2_candidates]
     if a3_sector_first:
         sector_evaluations = (
             sector_context["candidate_evaluations"]
@@ -4656,6 +4712,13 @@ def select_quadrants_3_4(
                 projection["public_eligibility"] = "eligible"
                 eligible_rankings[bucket].append(projection)
 
+    legacy_eligible_rankings = {bucket: list(rows) for bucket, rows in eligible_rankings.items()}
+    if policy.get("policy_version") == R065_POLICY_VERSION:
+        evidence_by_id = {str(row["stock_id"]): row for row in evidence}
+        for bucket, quadrant in (("flow_out", 3), ("divergence", 4)):
+            ranked = rank_public_seats([evidence_by_id[str(row["stock_id"])] for row in eligible_rankings[bucket]], quadrant)
+            projection_by_id = {str(row["stock_id"]): row for row in eligible_rankings[bucket]}
+            eligible_rankings[bucket] = [projection_by_id[str(row["stock_id"])] for row in ranked]
     q4_disclosure = resolve_q4_disclosure(policy)
     selected: dict[str, list[dict[str, Any]]] = {
         "flow_out": [],
@@ -4702,6 +4765,8 @@ def select_quadrants_3_4(
         "shadow_rankings": shadow_rankings,
         "q4_disclosure": q4_disclosure,
     }
+    if policy.get("policy_version") == R065_POLICY_VERSION:
+        audit["legacy_eligible_rankings"] = legacy_eligible_rankings
     return selected, overflow, audit
 
 
@@ -4720,6 +4785,7 @@ def selection_snapshot_payload(
     provisional_rankings: dict[str, list[str]],
     taxonomy_sha256: str | None = None,
     sector_context_sha256: str | None = None,
+    q234_policy_sha256: str | None = None,
 ) -> dict[str, Any]:
     payload: dict[str, Any] = {
         "selection_slot_date": selection_slot_date,
@@ -4737,6 +4803,10 @@ def selection_snapshot_payload(
             "taxonomy_sha256": taxonomy_sha256,
             "sector_context_sha256": sector_context_sha256,
         })
+    if q234_policy_sha256 is not None:
+        if not re.fullmatch(r"[0-9a-f]{64}", q234_policy_sha256):
+            raise DataAbort("R065 selection snapshot 缺 policy hash")
+        payload["q234_policy_sha256"] = q234_policy_sha256
     return payload
 
 
@@ -5770,7 +5840,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--policy",
         type=Path,
-        default=DEFAULT_POLICY_PATH,
+        default=None,
         help="versioned/hash-bound 四格 policy JSON",
     )
     parser.add_argument(
@@ -5855,8 +5925,10 @@ def main() -> int:
     if args.week_end.weekday() != 4:
         raise DataAbort("--week-end 是 selection_slot_date，必須是 calendar Friday")
     output_dir = args.output_dir or Path(__file__).resolve().parent.parent / f"ep{args.episode}"
-    policy_path = args.policy.resolve()
+    policy_path = (args.policy or policy_path_for_episode(args.episode)).resolve()
     policy, policy_sha256 = load_policy(policy_path)
+    validate_seat_policy_adoption(policy, args.episode, args.week_end)
+    q234_policy_sha256 = policy_sha256 if policy["policy_version"] == R065_POLICY_VERSION else None
     selection_policy_path = args.selection_policy.resolve()
     selection_policy, selection_policy_sha256 = load_selection_policy(
         selection_policy_path
@@ -6442,6 +6514,7 @@ def main() -> int:
     selected, overflow, quadrant_12_audit = select_quadrants_1_2(
         evidence,
         selection_policy=selection_policy,
+        public_policy=policy,
         expected_trading_days=[date_label(day) for day in trading_days],
     )
 
@@ -6487,6 +6560,7 @@ def main() -> int:
         provisional_rankings=provisional_rankings,
         taxonomy_sha256=taxonomy_sha256,
         sector_context_sha256=sector_context_sha256,
+        q234_policy_sha256=q234_policy_sha256,
     )
     selection_snapshot_sha256 = canonical_payload_sha256(
         selection_snapshot_components
@@ -6513,6 +6587,13 @@ def main() -> int:
         shadow_ranked_stock_ids=shadow_ranked_stock_ids,
         issuance_contract=experiment_issuance_contract,
     )
+    legacy_seat_rankings = None
+    if q234_policy_sha256 is not None:
+        legacy_seat_rankings = {
+            "q2": [str(row["stock_id"]) for row in quadrant_12_audit["legacy_q2_ranked_candidates"]],
+            "q3": [str(row["stock_id"]) for row in quadrant_34_audit["legacy_eligible_rankings"]["flow_out"]],
+            "q4": [str(row["stock_id"]) for row in quadrant_34_audit["legacy_eligible_rankings"]["divergence"]],
+        }
     materialized_preflight: dict[str, Any] | None = None
     if args.selection_preflight is not None:
         materialized_preflight, preflight_selected = (
@@ -6523,6 +6604,7 @@ def main() -> int:
                 market_as_of_date=market_as_of_date,
                 selection_policy_sha256=selection_policy_sha256,
                 selection_policy_version=str(selection_policy["policy_version"]),
+                q234_policy_sha256=q234_policy_sha256,
                 episode_contract_snapshot_sha256=episode_contract["snapshot_sha256"],
                 market_calendar_snapshot_sha256=market_calendar["snapshot_sha256"],
                 owner_override_exclusion=validation_exclusion,
@@ -6845,6 +6927,9 @@ def main() -> int:
         policy_week_record["sector_context"] = sector_context
     if selection_experiment is not None:
         policy_week_record["selection_experiment"] = selection_experiment
+    if q234_policy_sha256 is not None:
+        policy_week_record["legacy_seat_rankings"] = legacy_seat_rankings
+        policy_week_record["legacy_seat_comparison"] = (materialized_preflight or {}).get("legacy_seat_comparison")
     policy_ledger_operation = (
         "skipped"
         if args.no_policy_ledger_write
@@ -6972,6 +7057,11 @@ def main() -> int:
             "regression_checks": regression_checks,
         },
     }
+    if q234_policy_sha256 is not None:
+        result["selection_snapshot_components"] = selection_snapshot_components
+        result["legacy_seat_rankings"] = legacy_seat_rankings
+        if materialized_preflight is not None:
+            result["legacy_seat_comparison"] = materialized_preflight.get("legacy_seat_comparison")
     if sector_context is not None:
         result.update({
             "selection_snapshot_components": selection_snapshot_components,

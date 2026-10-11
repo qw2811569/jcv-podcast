@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // R063: independent prospective Q3 experiment. No public calls or live state writes.
+import { auditPublicSeatPolicy, R065_POLICY_VERSION } from './lib/biaotai-seat-policy.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -174,7 +175,9 @@ function buildProjection(root, ep) {
   const prevEp = previous[0][0], scan = read(root, `${ep}/biaotai-scan.json`), prev = read(root, `${prevEp}/biaotai-scan.json`)
   const sessions = validateScanTradingSessions(scan, n); validateScanTradingSessions(prev, episode(prevEp))
   if (bare(scan.metadata.week_end) !== slot.air_date || bare(prev.metadata.week_end) !== priorDate) fail('previous Friday/selection scan date drift')
-  if (scan.metadata.policy_version !== p.live_policy_version || scan.selection_preflight?.gate !== 'PASS') fail('live policy/preflight gate drift')
+  const r065 = n >= 64 && scan.metadata.policy_version === R065_POLICY_VERSION
+  if (r065) { const audit = auditPublicSeatPolicy(scan, { podcastDir: root }); if (audit.errors.length) fail(audit.errors.join(';')) }
+  if ((!r065 && scan.metadata.policy_version !== p.live_policy_version) || scan.selection_preflight?.gate !== 'PASS') fail('live policy/preflight gate drift')
   const final = read(root, `${ep}/selection-finalization.json`)
   if (final.episode !== ep || final.scan_sha256 !== ref(root, `${ep}/biaotai-scan.json`).sha256
     || final.receipt_sha256 !== ref(root, `${ep}/selection-preflight.json`).sha256
@@ -184,7 +187,7 @@ function buildProjection(root, ep) {
   const evidence = unique(scan.evidence, 'stock_id', 'scan evidence'), previousEvidence = unique(prev.evidence, 'stock_id', 'previous evidence')
   const cooled = new Set(scan.same_quadrant_cooldown.filter(row => row.quadrant === 3).map(row => row.stock_id))
   const eligible = raw.filter(row => row.public_eligibility === 'eligible' && !cooled.has(row.stock_id))
-  equal(eligible.map(row => row.stock_id), scan.provisional_rankings.q3, 'eligibility/cooldown pool drift')
+  equal(eligible.map(row => row.stock_id), r065 ? scan.legacy_seat_rankings.q3 : scan.provisional_rankings.q3, 'eligibility/cooldown pool drift')
   const pool = eligible.map(row => {
     const e = evidence.get(row.stock_id), previousRow = previousEvidence.get(row.stock_id)
     if (!e || e.name !== row.name || e.market !== row.market || e.gates?.quadrant_3_flow_out?.trigger !== true) fail(`pool evidence identity ${row.stock_id}`)

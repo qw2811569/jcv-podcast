@@ -1,0 +1,71 @@
+EEEEEE
+======================================================================
+ERROR: test_effective_episode_and_date_cannot_be_bypassed (test_biaotai_r065.R065Tests.test_effective_episode_and_date_cannot_be_bypassed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast/podcast/tests/test_biaotai_r065.py", line 23, in setUp
+    self.policy, self.sha = SCAN.load_policy(ROOT / 'data/biaotai-policy-q34-r7-2026-10-11.json')
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast/podcast/tools/scan_biaotai.py", line 565, in load_policy
+    raise DataAbort(f"找不到誰先表態 policy：{path}")
+scan_biaotai.DataAbort: 找不到誰先表態 policy：/home/chenkuichen/app/jcv-podcast/podcast/data/biaotai-policy-q34-r7-2026-10-11.json
+
+======================================================================
+ERROR: test_missing_invalid_distance_last_and_ties_keep_original_order (test_biaotai_r065.R065Tests.test_missing_invalid_distance_last_and_ties_keep_original_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast/podcast/tests/test_biaotai_r065.py", line 23, in setUp
+    self.policy, self.sha = SCAN.load_policy(ROOT / 'data/biaotai-policy-q34-r7-2026-10-11.json')
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast/podcast/tools/scan_biaotai.py", line 565, in load_policy
+    raise DataAbort(f"找不到誰先表態 policy：{path}")
+scan_biaotai.DataAbort: 找不到誰先表態 policy：/home/chenkuichen/app/jcv-podcast/podcast/data/biaotai-policy-q34-r7-2026-10-11.json
+
+======================================================================
+ERROR: test_q2_full_pool_includes_former_capacity_overflow_q1_unchanged (test_biaotai_r065.R065Tests.test_q2_full_pool_includes_former_capacity_overflow_q1_unchanged)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast/podcast/tests/test_biaotai_r065.py", line 23, in setUp
+    self.policy, self.sha = SCAN.load_policy(ROOT / 'data/biaotai-policy-q34-r7-2026-10-11.json')
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast/podcast/tools/scan_biaotai.py", line 565, in load_policy
+    raise DataAbort(f"找不到誰先表態 policy：{path}")
+scan_biaotai.DataAbort: 找不到誰先表態 policy：/home/chenkuichen/app/jcv-podcast/podcast/data/biaotai-policy-q34-r7-2026-10-11.json
+
+======================================================================
+ERROR: test_q3_direction_priority_then_distance_and_refill (test_biaotai_r065.R065Tests.test_q3_direction_priority_then_distance_and_refill)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast/podcast/tests/test_biaotai_r065.py", line 23, in setUp
+    self.policy, self.sha = SCAN.load_policy(ROOT / 'data/biaotai-policy-q34-r7-2026-10-11.json')
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast/podcast/tools/scan_biaotai.py", line 565, in load_policy
+    raise DataAbort(f"找不到誰先表態 policy：{path}")
+scan_biaotai.DataAbort: 找不到誰先表態 policy：/home/chenkuichen/app/jcv-podcast/podcast/data/biaotai-policy-q34-r7-2026-10-11.json
+
+======================================================================
+ERROR: test_q4_ma20_and_cooldown_do_not_change_eligibility (test_biaotai_r065.R065Tests.test_q4_ma20_and_cooldown_do_not_change_eligibility)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast/podcast/tests/test_biaotai_r065.py", line 23, in setUp
+    self.policy, self.sha = SCAN.load_policy(ROOT / 'data/biaotai-policy-q34-r7-2026-10-11.json')
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast/podcast/tools/scan_biaotai.py", line 565, in load_policy
+    raise DataAbort(f"找不到誰先表態 policy：{path}")
+scan_biaotai.DataAbort: 找不到誰先表態 policy：/home/chenkuichen/app/jcv-podcast/podcast/data/biaotai-policy-q34-r7-2026-10-11.json
+
+======================================================================
+ERROR: test_snapshot_binds_new_ranking_policy_without_rewriting_legacy_shape (test_biaotai_r065.R065Tests.test_snapshot_binds_new_ranking_policy_without_rewriting_legacy_shape)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast/podcast/tests/test_biaotai_r065.py", line 23, in setUp
+    self.policy, self.sha = SCAN.load_policy(ROOT / 'data/biaotai-policy-q34-r7-2026-10-11.json')
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast/podcast/tools/scan_biaotai.py", line 565, in load_policy
+    raise DataAbort(f"找不到誰先表態 policy：{path}")
+scan_biaotai.DataAbort: 找不到誰先表態 policy：/home/chenkuichen/app/jcv-podcast/podcast/data/biaotai-policy-q34-r7-2026-10-11.json
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.004s
+
+FAILED (errors=6)

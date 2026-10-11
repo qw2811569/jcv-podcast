@@ -377,7 +377,23 @@ export function defaultFreezeRunner({ root, episodeArg, htmlRel }) {
 // (FROZEN before the window opens, MISSED_ISSUANCE after). Never backdates.
 export function defaultIssuanceFreezer({ root, episodeArg, now }) {
   const { freezeSelectionValidation } = createRequire(import.meta.url)('./selection-validation.mjs')
-  return freezeSelectionValidation({ podcastDir: root, episodeArg, now })
+  const result = freezeSelectionValidation({ podcastDir: root, episodeArg, now })
+  if (Number(episodeArg.slice(2)) >= 64) {
+    const comparison = spawnSync(process.execPath, [
+      path.join(DEFAULT_ROOT, 'tools', 'biaotai-legacy-comparison.mjs'), 'issue',
+      '--episode', episodeArg, '--podcast-dir', root,
+    ], { cwd: root, encoding: 'utf8', timeout: 120000 })
+    if (comparison.error || comparison.status !== 0) {
+      const reason = comparison.error?.message ?? comparison.stderr?.trim() ?? String(comparison.status)
+      appendReceipt(path.join(root, episodeArg, 'biaotai-legacy-comparison-errors.jsonl'), {
+        stage: 'BACKGROUND_COMPARISON_FAILED', at: new Date().toISOString(), episode: episodeArg, reason,
+      })
+      console.error(`R065 background comparison failed: ${reason}`)
+    } else {
+      console.log(comparison.stdout.trim())
+    }
+  }
+  return result
 }
 
 // The planned bytes of every file promotion writes, derived from the accepted

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // A small, offline warning-selection experiment. Never writes a public call or verdict.
+import { auditPublicSeatPolicy } from './lib/biaotai-seat-policy.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -145,6 +146,8 @@ export function outcomeBaselineFromSelectionScan(scan, n) {
   return validateScanTradingSessions(scan, n).at(-1)
 }
 function validateScan(scan, n) {
+  const audit = auditPublicSeatPolicy(scan)
+  if (audit.errors.length) fail(audit.errors.join(';'))
   validateScanTradingSessions(scan, n)
   return uniqueMap(scan.evidence, 'stock_id', `ep${n} evidence`)
 }

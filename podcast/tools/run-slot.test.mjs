@@ -1603,6 +1603,27 @@ test('Friday compute-verdicts：未 indexed source 的 settlement SKIP 後仍依
   ])
 })
 
+test('R065 background subprocess failure preserves formal reveal gates and writes a failure receipt', (t) => {
+  const { podcastDir } = makeFakeFridayPodcast(t)
+  installLiveStrategyFreezeFixture(podcastDir)
+  const registryPath = path.join(podcastDir, 'episode-registry.json')
+  const registry = JSON.parse(fs.readFileSync(registryPath))
+  registry.episodes.ep66 = { ...registry.episodes.ep62, episode: 66, air_date: '2026-10-23', slot_type: 'fri' }
+  fs.writeFileSync(registryPath, JSON.stringify(registry))
+  fs.mkdirSync(path.join(podcastDir, 'ep66'))
+  fs.writeFileSync(path.join(podcastDir, 'ep66/scoring-population.json'), '{}\n')
+  fs.writeFileSync(path.join(podcastDir, 'tools/biaotai-legacy-comparison.mjs'), "console.error('background source missing');process.exit(2)\n")
+  fs.writeFileSync(path.join(podcastDir, 'tools/check-scoring-population.mjs'), FAKE_FRIDAY_TOOL_SOURCE.replace("?? 'ep46'", "?? 'ep66'"))
+  const stderr = captureStream()
+  const result = runSlotShell({ podcastDir, episodeArg: 'ep66', week: '2026-10-19', baseline: '2026-10-16', end: '2026-10-23', stdout: quietStream, stderr: stderr.stream })
+  assert.equal(result.gateResults['check-scoring-population'], 'pass', JSON.stringify(result.failures))
+  assert.equal(result.state.verdicts, 'canonical')
+  assert.ok(!result.failures.some(row => row.step === 'compute-verdicts'))
+  assert.match(stderr.read(), /background comparison failed/)
+  const receipt = JSON.parse(fs.readFileSync(path.join(podcastDir, 'ep66/biaotai-legacy-comparison-errors.jsonl'), 'utf8').trim())
+  assert.equal(receipt.status, 'BACKGROUND_FAILED')
+})
+
 test('Friday compute-verdicts：indexed evidence 缺失時 settlement fail closed，後續 checker/compute 不執行', (t) => {
   const { podcastDir } = makeFakeFridayPodcast(t)
   fs.writeFileSync(

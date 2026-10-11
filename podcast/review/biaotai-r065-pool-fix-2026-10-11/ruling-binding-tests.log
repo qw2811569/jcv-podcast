@@ -1,0 +1,14 @@
+OWNER_RULINGS_BINDING_PASS {"slot":"wed","phase":"research","role":"owner_rulings","path":"decisions/owner-rulings.jsonl","sha256":"61b38174f9c042c292150ba35c3641ac7d736bf09bce18e16aa0a071bd9135fb","bytes":53959,"producer_lane":"none","checker_ok":true,"missing_blocked":true,"drift_blocked":true}
+OWNER_RULINGS_BINDING_PASS {"slot":"wed","phase":"writing","role":"owner_rulings","path":"decisions/owner-rulings.jsonl","sha256":"61b38174f9c042c292150ba35c3641ac7d736bf09bce18e16aa0a071bd9135fb","bytes":53959,"producer_lane":"none","checker_ok":true,"missing_blocked":true,"drift_blocked":true}
+OWNER_RULINGS_BINDING_PASS {"slot":"fri","phase":"research","role":"owner_rulings","path":"decisions/owner-rulings.jsonl","sha256":"61b38174f9c042c292150ba35c3641ac7d736bf09bce18e16aa0a071bd9135fb","bytes":53959,"producer_lane":"none","checker_ok":true,"missing_blocked":true,"drift_blocked":true}
+OWNER_RULINGS_BINDING_PASS {"slot":"fri","phase":"writing","role":"owner_rulings","path":"decisions/owner-rulings.jsonl","sha256":"61b38174f9c042c292150ba35c3641ac7d736bf09bce18e16aa0a071bd9135fb","bytes":53959,"producer_lane":"none","checker_ok":true,"missing_blocked":true,"drift_blocked":true}
+✔ A 裁決原件：兩集型兩階段真檔綁定、缺檔與漂移判紅，保留來源歸屬 (1180.280345ms)
+✔ A 裁決原件：EP54 兩集型兩階段不追綁，即使裁決檔不存在仍沿舊契約 (280.776069ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1816.137

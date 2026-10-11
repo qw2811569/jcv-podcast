@@ -1,0 +1,14 @@
+.E......
+======================================================================
+ERROR: test_ep62_readonly_demo_has_one_q2_without_capacity_block (test_biaotai_r065.R065Tests.test_ep62_readonly_demo_has_one_q2_without_capacity_block)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast/podcast/tests/test_biaotai_r065.py", line 98, in test_ep62_readonly_demo_has_one_q2_without_capacity_block
+    self.assertEqual(result['quadrants']['q2']['capacity_gate'], 'PASS')
+                     ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+KeyError: 'capacity_gate'
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.507s
+
+FAILED (errors=1)

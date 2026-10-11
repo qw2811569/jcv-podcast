@@ -646,6 +646,9 @@ export function buildCommands(step, params) {
           failureGate: 'research-mainline-strategy',
         },
         nodeCommand('compute-verdicts.mjs', episodeArg, '--write'),
+        ...(parseEpisodeArg(episodeArg) >= 66
+          ? [{ ...nodeCommand('biaotai-legacy-comparison.mjs', 'settle-due'), background: true }]
+          : []),
       ]
     case 'check-scoring-population':
       return [nodeCommand('check-scoring-population.mjs', `${episodeArg}/scoring-population.json`)]
@@ -1026,6 +1029,14 @@ export function runSlotShell(options) {
       forward(stdout, child.stdout)
       forward(stderr, child.stderr)
       if (child.error || child.status !== 0) {
+        if (command.background === true) {
+          const record = { episode: episodeArg, step, command: path.basename(command.args[0]),
+            status: 'BACKGROUND_FAILED', exit_code: child.status, error: child.error?.message ?? null,
+            recorded_at: new Date().toISOString() }
+          fs.appendFileSync(path.join(podcastDir, episodeArg, 'biaotai-legacy-comparison-errors.jsonl'), JSON.stringify(record) + '\n')
+          forward(stderr, `R065 background comparison failed; formal gates continue: ${JSON.stringify(record)}\n`)
+          continue
+        }
         if (step === 'check-ma20-coverage' && scannerRanThisRun) {
           restoreExactFileSnapshot(
             path.join(podcastDir, episodeArg, BIAOTAI_FINALIZATION_FILE),

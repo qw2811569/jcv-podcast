@@ -20,6 +20,8 @@ import {
   auditA3Q1SectorConfirmation,
 } from './lib/q1-sector-confirmation.mjs'
 
+import { auditPublicSeatPolicy, policyPathForEpisode, seatSnapshotBindings } from './lib/biaotai-seat-policy.mjs'
+
 const EXPECTED_RULE_VERSION = 'v5.1-a2-provisional-r1-2026-08-15'
 const EXPECTED_A3_RULE_VERSION = 'v5.2-a3-sector-first-r1-2026-08-23'
 const EXPECTED_Q2_POLICY_VERSION = 'q2-entry-r1-2026-08-14'
@@ -66,7 +68,7 @@ const scanPath = path.resolve(
 )
 const policyPath = path.resolve(
   policyIndex === -1
-    ? path.join(podcastDir, 'data', 'biaotai-policy-q34-r6-2026-08-09.json')
+    ? path.join(podcastDir, policyPathForEpisode(Number(epArg.slice(2))))
     : args[policyIndex + 1],
 )
 const episodeRegistryPath = path.resolve(
@@ -631,9 +633,10 @@ if (q2BaselineProblem) {
     errors,
   )
 }
-if (policy.policy_version !== EXPECTED_POLICY_VERSION) {
+const expectedPublicPolicyVersion = Number(epArg.slice(2)) >= 64 ? 'q34-r7-2026-10-11' : EXPECTED_POLICY_VERSION
+if (policy.policy_version !== expectedPublicPolicyVersion) {
   errors.push(
-    `canonical policy_version 必須是 ${EXPECTED_POLICY_VERSION}，實為 ${String(policy.policy_version)}`,
+    `canonical policy_version 必須是 ${expectedPublicPolicyVersion}，實為 ${String(policy.policy_version)}`,
   )
 }
 if (scan.metadata?.policy_version !== policy.policy_version ||
@@ -733,7 +736,10 @@ if (!scan.provisional_rankings || rankingKeys.some(
 )) {
   errors.push('provisional_rankings 必須完整包含 q1..q4 arrays')
 }
+const seatAudit = auditPublicSeatPolicy(scan)
+errors.push(...seatAudit.errors)
 const expectedSelectionSnapshotComponents = {
+  ...seatSnapshotBindings(scan),
   ...(scan.metadata?.selection_slot_date || scan.metadata?.market_as_of_date
     ? {
         selection_slot_date: scan.metadata?.selection_slot_date,

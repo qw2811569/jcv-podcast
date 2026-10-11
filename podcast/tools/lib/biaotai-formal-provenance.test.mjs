@@ -874,3 +874,25 @@ test('check-biaotai-card-disclosure 會實際執行 formal provenance gate', () 
     },
   )
 }))
+
+function frozenR6Fixture(fx) {
+  const archive=path.join(fx.podcastDir,'data','scanner-sources','scan_biaotai-pre-r065.py')
+  fs.mkdirSync(path.dirname(archive),{recursive:true})
+  fs.copyFileSync(new URL('../../data/scanner-sources/scan_biaotai-pre-r065.py',import.meta.url),archive)
+  const scan=readJson(fx.scanPath);scan.policy={policy_version:'q34-r6-2026-08-09'};scan.metadata.policy_version=scan.policy.policy_version;writeJson(fx.scanPath,scan)
+  const finalization=readJson(fx.finalizationPath);finalization.scan_sha256=hashFile(fx.scanPath);writeJson(fx.finalizationPath,finalization)
+  const card=readJson(fx.cardDataPath);card.generated_from['biaotai-scan.json']=hashFile(fx.scanPath);card.generated_from['selection-finalization.json']=hashFile(fx.finalizationPath);writeJson(fx.cardDataPath,card)
+  return archive
+}
+test('R065 frozen R6 continues exact archived source SHA, arbitrary ledger hash still rejected',()=>withFixture(fx=>{
+ const archive=frozenR6Fixture(fx)
+ assert.throws(()=>validateFormalScannerProvenance(fx),/未綁 current scan_biaotai/)
+ const ledger=readJson(fx.ledgerPath);ledger.input_hashes[FORMAL_SCANNER_INPUT_HASH_KEY]=hashFile(archive);fs.writeFileSync(fx.ledgerPath,JSON.stringify(ledger)+'\n')
+ assert.equal(validateFormalScannerProvenance(fx).scanner_sha256,hashFile(archive))
+ fs.appendFileSync(archive,'# drift\n');assert.throws(()=>validateFormalScannerProvenance(fx),/archived R6 scanner source/)
+}))
+test('R065 historical source archive cannot authorize EP64 or new-policy scans',()=>withFixture(fx=>{
+ const archive=frozenR6Fixture(fx),ledger=readJson(fx.ledgerPath)
+ ledger.input_hashes[FORMAL_SCANNER_INPUT_HASH_KEY]=hashFile(archive);fs.writeFileSync(fx.ledgerPath,JSON.stringify(ledger)+'\n')
+ assert.throws(()=>validateFormalScannerProvenance(fx),/未綁 current scan_biaotai/)
+},{episode:'ep64'}))

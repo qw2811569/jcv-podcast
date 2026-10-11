@@ -1,0 +1,73 @@
+{
+  "source_path": "ep62/biaotai-scan.json",
+  "source_sha256": "07792caf8655783aa76e4e4c7c747269cf1b4e18cbb94b16fb8305d8328c5379",
+  "selection_date": "2026-10-09(Fri)",
+  "price_baseline": "2026-10-08(Thu)",
+  "evidence_boundary": "read-only frozen qualified-pool ranking; new prefixes have not undergone formal preflight; no historical card or ledger writes",
+  "quadrants": {
+    "q2": {
+      "eligible_pool_count": 1,
+      "old_public_seats": [
+        {
+          "stock_id": "6672",
+          "name": "騰輝電子-KY"
+        }
+      ],
+      "new_ranked_seats": [
+        {
+          "stock_id": "6672",
+          "name": "騰輝電子-KY"
+        }
+      ],
+      "capacity_status": "INSUFFICIENT_ELIGIBLE_POOL"
+    },
+    "q3": {
+      "eligible_pool_count": 4,
+      "old_public_seats": [
+        {
+          "stock_id": "4979",
+          "name": "華星光"
+        },
+        {
+          "stock_id": "2449",
+          "name": "京元電子"
+        }
+      ],
+      "new_ranked_seats": [
+        {
+          "stock_id": "4979",
+          "name": "華星光"
+        },
+        {
+          "stock_id": "6488",
+          "name": "環球晶"
+        }
+      ],
+      "capacity_status": "TWO_RANKED_SEATS"
+    },
+    "q4": {
+      "eligible_pool_count": 15,
+      "old_public_seats": [
+        {
+          "stock_id": "6805",
+          "name": "富世達"
+        },
+        {
+          "stock_id": "8021",
+          "name": "尖點"
+        }
+      ],
+      "new_ranked_seats": [
+        {
+          "stock_id": "4763",
+          "name": "材料*-KY"
+        },
+        {
+          "stock_id": "4915",
+          "name": "致伸"
+        }
+      ],
+      "capacity_status": "TWO_RANKED_SEATS"
+    }
+  }
+}

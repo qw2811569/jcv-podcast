@@ -59,7 +59,19 @@
     },
     {
       "path": "package.json",
-      "sha256": "6a42a709f72922b0117eee447b4cf43024a137e7d100c89374e1648890b7e078"
+      "sha256": "b0eedf9c1199ea3c82fd1e10525e3178e4b35f7c0b7f2eefd43389acee27cdde"
+    },
+    {
+      "path": "podcast/data/biaotai-policy-q34-r7-2026-10-11.json",
+      "sha256": "aecdbf04257605b5f0cbaba23b432c667221c45e8673ee926d2d2f70c8634b48"
+    },
+    {
+      "path": "podcast/data/biaotai-seat-policy-q2-r2-2026-10-11.json",
+      "sha256": "d03a270b04a5dd32f74212a91640c9760274d898f93b3f8a8b87b245cb15ad44"
+    },
+    {
+      "path": "podcast/data/scanner-sources/scan_biaotai-pre-r065.py",
+      "sha256": "7eb53d3ebf1730d990b233fb951db3d5e319a3e1fe07dcd1e8b074cbdae67305"
     },
     {
       "path": "podcast/tools/analyze-pre-spike-chips.py",
@@ -84,6 +96,10 @@
     {
       "path": "podcast/tools/backup-raw.mjs",
       "sha256": "4c37222e89c94d129b14edee5dbe005378a08d21a033cf017cae1a4391e6418a"
+    },
+    {
+      "path": "podcast/tools/biaotai-legacy-comparison.mjs",
+      "sha256": "f231609d4ad88b1ba2a4310eb380382f60932e2228cd289c0db050477bdf820e"
     },
     {
       "path": "podcast/tools/bind-recording.mjs",
@@ -147,7 +163,7 @@
     },
     {
       "path": "podcast/tools/check-biaotai-scan-capability.mjs",
-      "sha256": "aaccbec31887739c874439548df73ba0afcbbcadd9f50aee4d56c2fb0c2ac0dc"
+      "sha256": "d2734b6fd7d98758aa3a938eff3bd78a0727e9671eb6244789fefda8308b9166"
     },
     {
       "path": "podcast/tools/check-card-process.mjs",
@@ -463,7 +479,7 @@
     },
     {
       "path": "podcast/tools/lib/biaotai-formal-provenance.mjs",
-      "sha256": "2fd08502845bbe45b33a103d4648e6fb723561dcf2c070694db4c5b48dda9ace"
+      "sha256": "0385022d445944700651163c7f1d6fa9a67edae61e5e68cb663e39b2476b2b0a"
     },
     {
       "path": "podcast/tools/lib/biaotai-preview-complete.mjs",
@@ -472,6 +488,10 @@
     {
       "path": "podcast/tools/lib/biaotai-public-issuance.mjs",
       "sha256": "ea0707126f44ae5f7226c40d1f12fc59f8a7c9f77a99f4a54d8585142f16c710"
+    },
+    {
+      "path": "podcast/tools/lib/biaotai-seat-policy.mjs",
+      "sha256": "55720d8331c27e8a761294f0368cb286f82592128dd7fc7f16a74a2632b78833"
     },
     {
       "path": "podcast/tools/lib/bound-method-roles.mjs",
@@ -943,7 +963,7 @@
     },
     {
       "path": "podcast/tools/preflight-new-call.mjs",
-      "sha256": "102f7eba9eaa12eec015ecf53b6aeaa28d86f3abaecfc9b357e39ff3ccf57c87"
+      "sha256": "60b221737785846bc64e0c34ff8851adf2599eca3a061e5a53d84e47cd179fa8"
     },
     {
       "path": "podcast/tools/prepare-cowork-materials.mjs",
@@ -955,7 +975,7 @@
     },
     {
       "path": "podcast/tools/prepare-friday-release.mjs",
-      "sha256": "fc4b665cbb99460848571e0eefb7e8f479a4780e7556266983a4b3d380ca755b"
+      "sha256": "93e2437a0e16154b83f0724f417ea6aaece41de661a9b4fc230fdc6f50fbcb1c"
     },
     {
       "path": "podcast/tools/prepare-industry-map-week.mjs",
@@ -1000,6 +1020,10 @@
     {
       "path": "podcast/tools/publish-voice-criteria-to-notion.mjs",
       "sha256": "42e94edf054424bc8d87df74a23e5bc2a35f1e0741a174f2fd5912003abca3ce"
+    },
+    {
+      "path": "podcast/tools/q3-confirmation-shadow.mjs",
+      "sha256": "6e1a58a8a369ad0bc361c7c5a8b5fe3366ad9a1a8dc4b4a951576c9ed92a274d"
     },
     {
       "path": "podcast/tools/record-research-mainline-missed.mjs",
@@ -1095,7 +1119,7 @@
     },
     {
       "path": "podcast/tools/run-slot.mjs",
-      "sha256": "3b3355116bb51541f6111dd5e79e8d08b079298e9fd91d94b0575ad17aad776d"
+      "sha256": "b84bc9da70176ea8d59dfc621d99d0506a4ff048b6cc7d4b62568bbd1b5f678f"
     },
     {
       "path": "podcast/tools/run-temporary-vm-lane.mjs",
@@ -1107,7 +1131,7 @@
     },
     {
       "path": "podcast/tools/scan_biaotai.py",
-      "sha256": "7eb53d3ebf1730d990b233fb951db3d5e319a3e1fe07dcd1e8b074cbdae67305"
+      "sha256": "1e4e5c63d22a5a19158ac40cf8155ec202b825593932f446cb25c130e3c34230"
     },
     {
       "path": "podcast/tools/script-vs-delivery.py",
@@ -1119,7 +1143,7 @@
     },
     {
       "path": "podcast/tools/selection-validation.mjs",
-      "sha256": "3e2f945700177ef68f38a5d444f21af8d410fdd522ca6db2e2244dec0346da0d"
+      "sha256": "415beae2712214890149f468229d1e478f3b43b0d0b62f13fa3f774d05b1a7b5"
     },
     {
       "path": "podcast/tools/send-ops-alert.mjs",

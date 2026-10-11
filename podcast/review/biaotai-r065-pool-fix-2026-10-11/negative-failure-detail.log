@@ -1,0 +1,1 @@
+episode 必須是 canonical lowercase basename（例如 ep50）；拒絕路徑、uppercase、leading zero 與 dot alias

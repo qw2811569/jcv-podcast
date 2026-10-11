@@ -1413,3 +1413,95 @@ test('FinMind 連線或 payload 錯誤不得靜默 PASS，統一回 UNKNOWN', as
     assert.notEqual(result.reason_code, 'hard_gate_pass')
   }
 })
+
+function r065ScanFixture() {
+  const legacy = {q2:['2001','2002','2003','2004'],q3:['3001','3002','3003','3004'],q4:['4001','4002','4003','4004']}
+  const scan = scanFixture({q1:[],...Object.fromEntries(Object.entries(legacy).map(([q,ids])=>[q,[...ids].reverse()]))}, {episode:64,selectionSlotDate:'2026-10-16',marketAsOfDate:'2026-10-16',airDate:'2026-10-16'})
+  const raw = readFileSync(new URL('../data/biaotai-policy-q34-r7-2026-10-11.json',import.meta.url))
+  scan.policy=JSON.parse(raw);scan.metadata.policy_version=scan.policy.policy_version;scan.metadata.policy_sha256=createHash('sha256').update(raw).digest('hex')
+  scan.evidence=Object.entries(legacy).flatMap(([q,ids])=>ids.map((stock_id,i)=>({stock_id,price:{end_close:104-i,ma20:100},metrics:{display_bucket:q==='q2'?'expressed':'other',display_score:4-i,raw_lane_score:4-i,adjusted_return_pct:0,excess_pct_points:0},status:{trigger:q==='q2'}})))
+  scan.same_quadrant_cooldown=[];scan.quadrant_34_raw_rankings=Object.fromEntries([['flow_out','q3'],['divergence','q4']].map(([bucket,q])=>[bucket,legacy[q].map((stock_id,i)=>({stock_id,ranking_score:4-i,original_rank:i+1,public_eligibility:'eligible'}))]))
+  scan.legacy_seat_rankings=legacy
+  scan.selection_snapshot_components={selection_slot_date:'2026-10-16',market_as_of_date:'2026-10-16',selection_policy_sha256:HASH,provisional_rankings:scan.provisional_rankings,q234_policy_sha256:scan.metadata.policy_sha256}
+  scan.selection_snapshot_sha256=createHash('sha256').update(canonicalJson(scan.selection_snapshot_components)).digest('hex')
+  scan.selection_preflight.source_hashes.selection_snapshot=scan.selection_snapshot_sha256
+  return scan
+}
+test('R065 new/old prefixes independently resolve HARD_BLOCK, share immutable exact source union and replay',async()=>{
+  const scan=r065ScanFixture(),replay=replayableEvaluator({'2001':'HARD_BLOCK'},[],{asOfDate:'2026-10-16'})
+  const args={scan,scanRaw:JSON.stringify(scan),asOfDate:'2026-10-16',endDateExclusive:'2026-10-17',evaluateStock:replay.evaluator,sourceHashes:replay.sourceHashes,requestHashes:replay.requestHashes,sourceEvidence:replay.sourceEvidence,firstPassSnapshotPath:'selection-first-pass.json'}
+  const receipt=await buildSelectionPreflightReceipt(args)
+  assert.equal(receipt.gate,'PASS');assert.deepEqual(receipt.quadrants.q2.selected_stock_ids,['2004','2003']);assert.deepEqual(receipt.legacy_seat_comparison.q2.selected_stock_ids,['2002','2003'])
+  assert.equal(verifySelectionPreflightReceipt({scan,scanRaw:args.scanRaw,receipt}),true)
+  const forged=structuredClone(receipt);forged.legacy_seat_comparison.q2.selected_stock_ids=['2001','2002']
+  assert.throws(()=>verifySelectionPreflightReceipt({scan,scanRaw:args.scanRaw,receipt:forged}),/legacy seat comparison/)
+  const drift=structuredClone(scan);drift.legacy_seat_rankings.q3.reverse();assert.throws(()=>validateScanContract(drift),/legacy rankings drift/)
+})
+function retainR065Q2(scan, ids) {
+  const keep = new Set(ids)
+  scan.evidence = scan.evidence.filter(row => !row.status.trigger || keep.has(row.stock_id))
+  scan.provisional_rankings.q2 = scan.provisional_rankings.q2.filter(id => keep.has(id))
+  scan.legacy_seat_rankings.q2 = scan.legacy_seat_rankings.q2.filter(id => keep.has(id))
+  scan.selection_snapshot_components.provisional_rankings = scan.provisional_rankings
+  scan.selection_snapshot_sha256 = createHash('sha256').update(canonicalJson(scan.selection_snapshot_components)).digest('hex')
+  scan.selection_preflight.source_hashes.selection_snapshot = scan.selection_snapshot_sha256
+}
+test('R065 Q2 pools of zero/one issue all qualified seats without blocking; replay rejects forgery', async () => {
+  for (const ids of [[], ['2001']]) {
+    const scan = r065ScanFixture()
+    retainR065Q2(scan, ids)
+    const replay = replayableEvaluator({}, [], {asOfDate:'2026-10-16'}), scanRaw = JSON.stringify(scan)
+    const receipt = await buildSelectionPreflightReceipt({scan, scanRaw, asOfDate:'2026-10-16', endDateExclusive:'2026-10-17', evaluateStock:replay.evaluator, sourceHashes:replay.sourceHashes, requestHashes:replay.requestHashes, sourceEvidence:replay.sourceEvidence, firstPassSnapshotPath:'selection-first-pass.json'})
+    assert.equal(receipt.gate, 'PASS')
+    for (const lane of [receipt.quadrants.q2, receipt.legacy_seat_comparison.q2]) {
+      assert.equal(lane.gate, 'PASS'); assert.deepEqual(lane.selected_stock_ids, ids)
+    }
+    for (const q of ['q3','q4']) assert.deepEqual(receipt.quadrants[q].selected_stock_ids, scan.provisional_rankings[q].slice(0,2))
+    assert.equal(verifySelectionPreflightReceipt({scan, scanRaw, receipt}), true)
+    const forged = structuredClone(receipt); forged.quadrants.q2.selected_stock_ids.push('9999')
+    assert.throws(() => verifySelectionPreflightReceipt({scan, scanRaw, receipt:forged}), /quadrants/)
+  }
+})
+test('R065 HARD_BLOCK shrinks qualified pool without padding; UNKNOWN remains blocking',async()=>{
+  for(const statuses of [{'2004':'HARD_BLOCK','2003':'HARD_BLOCK','2002':'HARD_BLOCK'},{'2001':'UNKNOWN'}]) {
+    const scan=r065ScanFixture(),replay=replayableEvaluator(statuses,[],{asOfDate:'2026-10-16'})
+    const receipt=await buildSelectionPreflightReceipt({scan,scanRaw:JSON.stringify(scan),asOfDate:'2026-10-16',endDateExclusive:'2026-10-17',evaluateStock:replay.evaluator,sourceHashes:replay.sourceHashes,requestHashes:replay.requestHashes,sourceEvidence:replay.sourceEvidence,firstPassSnapshotPath:'selection-first-pass.json'})
+    if (statuses['2001']==='UNKNOWN') {
+      assert.equal(receipt.legacy_seat_comparison.q2.gate, 'FAIL')
+    } else {
+      assert.equal(receipt.gate, 'PASS')
+      assert.deepEqual(receipt.quadrants.q2.selected_stock_ids, ['2001'])
+      assert.deepEqual(receipt.legacy_seat_comparison.q2.selected_stock_ids, ['2001'])
+    }
+    assert.equal(verifySelectionPreflightReceipt({scan, scanRaw:JSON.stringify(scan), receipt}), true)
+  }
+  const scan=r065ScanFixture(); retainR065Q2(scan,['2001'])
+  const replay=replayableEvaluator({'2001':'UNKNOWN'},[],{asOfDate:'2026-10-16'})
+  const receipt=await buildSelectionPreflightReceipt({scan,scanRaw:JSON.stringify(scan),asOfDate:'2026-10-16',endDateExclusive:'2026-10-17',evaluateStock:replay.evaluator,sourceHashes:replay.sourceHashes,requestHashes:replay.requestHashes,sourceEvidence:replay.sourceEvidence,firstPassSnapshotPath:'selection-first-pass.json'})
+  assert.equal(receipt.gate,'FAIL')
+  assert.equal(verifySelectionPreflightReceipt({scan,scanRaw:JSON.stringify(scan),receipt}),true)
+})
+test('EP64 R065 seats coexist with unchanged A3/A2 Q1 cohort and hash-bound source replay',async()=>{
+  const scan=r065ScanFixture(),days=['2026-10-12(Mon)','2026-10-13(Tue)','2026-10-14(Wed)','2026-10-15(Thu)','2026-10-16(Fri)']
+  scan.selection_policy=A3_SELECTION_POLICY;scan.selection_policy_hash=A3_SELECTION_POLICY_HASH
+  scan.owner_override_exclusion={episode:'EP64',owner_override_episode:'EP48',owner_override_counts_toward_validation:false,excluded:false}
+  delete scan.selection_experiment;delete scan.selection_preflight.source_hashes.experiment_snapshot;delete scan.selection_preflight.source_hashes.experiment_issuance_contract
+  scan.metadata.week_start=days[0];scan.metadata.trading_days=days
+  const original=a3ScanFixture().evidence.map(row=>{
+    const r=structuredClone(row);if(r.daily_institutional)r.daily_institutional.forEach((d,i)=>{d.date=days[i]});return r
+  })
+  scan.evidence=scan.evidence.map(row=>({...a3EvidenceRow(row.stock_id,0),...row,metrics:{...a3EvidenceRow(row.stock_id,0).metrics,...row.metrics}})).concat(original)
+  const rebuilt=rebuildA3Q1SectorConfirmation({evidence:scan.evidence,selectionPolicy:A3_SELECTION_POLICY,taxonomyRaw:SECTOR_TAXONOMY_RAW,expectedTradingDays:days})
+  scan.provisional_rankings.q1=rebuilt.confirmedCandidateStockIds;scan.sector_context=rebuilt.sectorContext
+  scan.q1_shadow_policy_version='a2-provisional-r1-2026-08-15';scan.q1_shadow_ranking=rebuilt.stockFirstCandidateStockIds.map(stock_id=>({stock_id}));scan.q1_a2_shadow_ranking=scan.q1_shadow_ranking;scan.q1_a1_shadow_ranking=[]
+  const calendar={contract_version:'dual-market-session-calendar-v1',selection_slot_date:'2026-10-16',market_as_of_date:'2026-10-16',observations:days.map((d,i)=>({date:d.slice(0,10),status:'COMPLETE',twse_source_sha256:String(i+1).repeat(64),tpex_source_sha256:String(i+5).repeat(64)}))}
+  scan.market_calendar={...calendar,snapshot_sha256:createHash('sha256').update(canonicalJson(calendar)).digest('hex')}
+  scan.selection_snapshot_components={...scan.selection_snapshot_components,selection_policy_sha256:A3_SELECTION_POLICY_HASH,provisional_rankings:scan.provisional_rankings,taxonomy_sha256:rebuilt.taxonomySha256,sector_context_sha256:rebuilt.sectorContext.context_sha256}
+  scan.selection_snapshot_sha256=createHash('sha256').update(canonicalJson(scan.selection_snapshot_components)).digest('hex')
+  Object.assign(scan.selection_preflight.source_hashes,{selection_policy:A3_SELECTION_POLICY_HASH,selection_snapshot:scan.selection_snapshot_sha256,sector_taxonomy:rebuilt.taxonomySha256,sector_context:rebuilt.sectorContext.context_sha256,market_calendar:scan.market_calendar.snapshot_sha256})
+  const replay=replayableEvaluator({},[],{asOfDate:'2026-10-16'}),scanRaw=JSON.stringify(scan)
+  const receipt=await buildSelectionPreflightReceipt({scan,scanRaw,asOfDate:'2026-10-16',endDateExclusive:'2026-10-17',evaluateStock:replay.evaluator,sourceHashes:replay.sourceHashes,requestHashes:replay.requestHashes,sourceEvidence:replay.sourceEvidence,firstPassSnapshotPath:'selection-first-pass.json',strategyPolicyPins:strategyPolicyPins()})
+  assert.equal(receipt.gate,'PASS');assert.equal(receipt.strategy_cohort.experiment_id,STRATEGY_COHORT_EXPERIMENT_ID)
+  assert.deepEqual(receipt.strategy_cohort.policy_pins,strategyPolicyPins());assert.equal(receipt.legacy_seat_comparison.q4.selected_stock_ids.length,2)
+  assert.equal(verifySelectionPreflightReceipt({scan,scanRaw,receipt,strategyPolicyPins:strategyPolicyPins()}),true)
+})

@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { auditPublicSeatPolicy, seatSnapshotBindings } from './lib/biaotai-seat-policy.mjs'
 import { resolveEnvFile } from './lib/workspace-roots.mjs'
 // 新標的進卡前的 selected-prefix preflight。
 //
@@ -528,7 +529,10 @@ export function validateScanContract(scan) {
       sector_context_sha256: sectorContextSha256,
     }
   }
+  const seatAudit = auditPublicSeatPolicy(scan)
+  if (seatAudit.errors.length) throw new ContractError(seatAudit.errors.join('；'))
   const expectedSnapshotPayload = {
+    ...seatSnapshotBindings(scan),
     ...(explicitDateContract ? {
       selection_slot_date: dates.selectionSlotDate,
       market_as_of_date: dates.marketAsOfDate,
@@ -1054,6 +1058,13 @@ export async function buildSelectionPreflightReceipt({
     )
   }
 
+  let legacySeatComparison = null
+  if (scan.legacy_seat_rankings) {
+    legacySeatComparison = {}
+    for (const q of ['q2','q3','q4']) {
+      legacySeatComparison[q] = await resolveSelectedPrefix(scan.legacy_seat_rankings[q], cachedEvaluator, CAPACITY)
+    }
+  }
   let selectionExperiment = null
   if (experimentDeclaration) {
     const a1Resolution = await resolveSelectedPrefix(
@@ -1237,6 +1248,7 @@ export async function buildSelectionPreflightReceipt({
       : {}),
     ...(selectionExperiment ? { selection_experiment: selectionExperiment } : {}),
     ...(strategyCohort ? { strategy_cohort: strategyCohort } : {}),
+    ...(legacySeatComparison ? { legacy_seat_comparison: legacySeatComparison } : {}),
   }
   if (needsImmutableFirstPass) {
     verifySelectionPreflightReceipt({ scan, scanRaw, receipt, strategyPolicyPins })
@@ -1410,12 +1422,20 @@ export function verifySelectionPreflightReceipt({
       recomputedEvaluations,
     )
   }
+  let legacySeatComparison = null
+  if (scan.legacy_seat_rankings) {
+    legacySeatComparison = Object.fromEntries(['q2','q3','q4'].map(q=>[
+      q, resolvePrefixFromEvaluationMap(scan.legacy_seat_rankings[q], recomputedEvaluations),
+    ]))
+    contractEqual(receipt.legacy_seat_comparison, legacySeatComparison, 'R065 legacy seat comparison')
+  } else if (receipt.legacy_seat_comparison) throw new ContractError('legacy comparison before R065')
   const neededStockIds = [...new Set([
     ...QUADRANTS.flatMap((quadrant) => (
       quadrants[quadrant].resolved_prefix.map((row) => row.stock_id)
     )),
     ...(a1Resolution?.resolved_prefix ?? []).map((row) => row.stock_id),
     ...(a2ShadowResolution?.resolved_prefix ?? []).map((row) => row.stock_id),
+    ...Object.values(legacySeatComparison ?? {}).flatMap(lane=>lane.resolved_prefix.map(row=>row.stock_id)),
   ])].sort()
   if (!isDeepStrictEqual([...stockIdsFromEvidence].sort(), neededStockIds)) {
     throw new ContractError('source_evidence/evaluations 不是 exact selected-prefix union keyset')
