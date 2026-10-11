@@ -584,3 +584,90 @@ test('R4 warning refuses an unregistered CANDIDATE and forged replacement of reg
  const missing=path.join(f.temp,'data/card-jobs/ep62/friday-reselections.jsonl'),raw=fs.readFileSync(missing);fs.unlinkSync(missing)
  assert.throws(()=>freezeSelectionValidation(opts));fs.writeFileSync(missing,raw)
 })
+
+// R067 fixtures are reconstructed from R066 sealed originals; never the current live revision.
+import { prepareCleanup } from './prepare-ep62-copy-cleanup.mjs'
+import { applyCleanup, readCleanupState, cleanupSubject, CLEANUP_LOG } from './lib/ep62-copy-cleanup.mjs'
+import { readPromotionState } from './lib/ep62-promotion-state.mjs'
+async function cleanupFixture(t,{claude=true}={}) {
+ const f=await sealedFixture(t),m=await promotionModule()
+ assert.equal(m.promoteEP62Reselection({podcastDir:f.temp}).status,'PROMOTED')
+ const candidate=await prepareCleanup({podcastDir:f.temp,render:false,now:new Date('2026-10-11T14:30:00Z')}),a=JSON.parse(fs.readFileSync(path.join(f.temp,candidate.accepted_path)))
+ // Synthetic test-only render receipt/signatures; no real episode is signed by these fixtures.
+ const qa=JSON.parse(fs.readFileSync(path.join(f.temp,a.qa.path)))
+ qa.geometry=['cover','opening','matrix','quadrants'].map(role=>({role,width:1080,height:1080,overflow:0,footerBottom:64}))
+ qa.fonts=['Noto Sans TC','Noto Serif TC','Gloock','PlexMono','PlexMonoB'].map(family=>({family,status:'loaded'}))
+ fs.writeFileSync(path.join(f.temp,a.qa.path),json(qa));a.qa.sha256=sha(json(qa));a.subject=cleanupSubject(a)
+ for(const reviewer of (claude?['Codex','Claude']:['Codex'])) {
+  const rel=`${a.directory}/${reviewer}.md`,text=`REVIEWER: ${reviewer}\nCARD_REVIEW_VERDICT: ACCEPT\nCARD_SUBJECT_SHA256: ${a.subject}\nCOPY_VISUAL_1080_240: PASS\nSynthetic fixture only.\n`
+  fs.writeFileSync(path.join(f.temp,rel),text);a.reviews.push({reviewer,path:rel,sha256:sha(text)})
+ }
+ fs.writeFileSync(path.join(f.temp,candidate.accepted_path),json(a))
+ return {...f,candidate,a,apply:options=>applyCleanup({podcastDir:f.temp,acceptedPath:candidate.accepted_path,...options})}
+}
+test('R067 check waits only for Claude; no log/archive index/live writes',async t=>{
+ const f=await cleanupFixture(t,{claude:false}),before=Object.fromEntries(Object.keys(f.a.outputs).map(r=>[r,hashR066File(f.temp,r)]))
+ const result=f.apply({check:true});assert.equal(result.status,'WAITING_CLAUDE_ACCEPT',result.error)
+ assert.deepEqual(result.review_errors,['Claude ACCEPT missing']);assert.equal(f.apply().status,'BLOCKED')
+ assert(!fs.existsSync(path.join(f.temp,CLEANUP_LOG)))
+ for(const [r,h] of Object.entries(before))assert.equal(hashR066File(f.temp,r),h)
+})
+test('R067 append-only overlay routes R064/R066/direct readers to new card; calls/contracts unchanged',async t=>{
+ const f=await cleanupFixture(t),original=f.view.snapshot.calls,contract=hashR066File(f.temp,'ep62/forecast-contracts.json'),reg=hashR066File(f.temp,'data/card-jobs/ep62/friday-reselections.jsonl'),prom=hashR066File(f.temp,'data/card-jobs/ep62/friday-reselection-promotions.jsonl')
+ assert.equal(f.apply({check:true}).status,'PASS');assert.equal(f.apply().status,'APPLIED')
+ const view=resolveFridayCopy({podcastDir:f.temp,episodeArg:'ep62'})
+ assert(view.copy_cleanup);assert.deepEqual(view.snapshot.calls,original)
+ assert.equal(view.outputs[view.html],f.a.outputs[view.html]);assert.equal(readPromotionState(f.temp).completed,true)
+ assert.equal(fridayArtifactFile(f.temp,view.html),path.join(f.temp,view.html))
+ assert.equal(JSON.parse(fs.readFileSync(path.join(f.temp,'ep62/published-calls.json'))).card_html_sha256,f.a.outputs[view.html])
+ assert.equal(hashR066File(f.temp,'ep62/forecast-contracts.json'),contract)
+ assert.equal(hashR066File(f.temp,'data/card-jobs/ep62/friday-reselections.jsonl'),reg)
+ assert.equal(hashR066File(f.temp,'data/card-jobs/ep62/friday-reselection-promotions.jsonl'),prom)
+ assert.equal(f.apply().status,'ALREADY_APPLIED')
+})
+test('R067 every candidate, before archive, protected original, live and seal mutation BLOCKs',async t=>{
+ const f=await cleanupFixture(t);assert.equal(f.apply().status,'APPLIED')
+ const files=[...Object.values(f.a.candidate_files),...Object.values(f.a.before_files),...Object.keys(f.a.outputs),...Object.keys(f.a.protected_sha256),CLEANUP_LOG,`data/card-jobs/ep62/copy-cleanup-versions/${f.a.subject}/1.json`,f.candidate.accepted_path]
+ for(const r of files) {
+  const p=path.join(f.temp,r),raw=fs.readFileSync(p);fs.appendFileSync(p,' ')
+  assert.throws(()=>resolveFridayCopy({podcastDir:f.temp,episodeArg:'ep62'}),undefined,r)
+  fs.writeFileSync(p,raw)
+ }
+ assert(readCleanupState(f.temp).completed)
+})
+test('R067 pending mixed old/new bytes BLOCK normal resolver; recovery resumes, third bytes do not',async t=>{
+ const f=await cleanupFixture(t),result=f.apply({onWrite:()=>{throw Error('synthetic crash')}})
+ assert.equal(result.status,'BLOCKED');assert.throws(()=>resolveFridayCopy({podcastDir:f.temp,episodeArg:'ep62'}),/pending cleanup/)
+ assert.equal(f.apply({check:true}).status,'PASS')
+ const rel=Object.keys(f.a.outputs)[0],p=path.join(f.temp,rel),raw=fs.readFileSync(p);fs.appendFileSync(p,' ')
+ assert.equal(f.apply().status,'BLOCKED');fs.writeFileSync(p,raw)
+ assert.equal(f.apply().status,'APPLIED');assert(resolveFridayCopy({podcastDir:f.temp,episodeArg:'ep62'}).copy_cleanup)
+})
+test('R067 deleted/truncated journal and self-rehashed seal cannot fall back',async t=>{
+ const f=await cleanupFixture(t);assert.equal(f.apply().status,'APPLIED')
+ const p=path.join(f.temp,CLEANUP_LOG),raw=fs.readFileSync(p)
+ fs.unlinkSync(p);assert.throws(()=>resolveFridayCopy({podcastDir:f.temp,episodeArg:'ep62'}),/chain missing/);fs.writeFileSync(p,raw)
+ fs.writeFileSync(p,raw.subarray(0,raw.length-1));assert.throws(()=>readCleanupState(f.temp),/truncated/);fs.writeFileSync(p,raw)
+ const e=JSON.parse(raw.toString().split('\n')[0]);e.outputs[Object.keys(e.outputs)[0]]='0'.repeat(64);delete e.sha256;e.sha256=sha(JSON.stringify(e))
+ const lines=raw.toString().split('\n');lines[0]=JSON.stringify(e);fs.writeFileSync(p,lines.join('\n'))
+ assert.throws(()=>readCleanupState(f.temp))
+})
+test('R067 wrong review subject, ruling line, published metadata or changed stock data BLOCK before write',async t=>{
+ for(const kind of ['subject','ruling','published','stock']) {
+  const f=await cleanupFixture(t)
+  if(kind==='subject'){const r=f.a.reviews[1],p=path.join(f.temp,r.path);fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace(f.a.subject,'0'.repeat(64)));r.sha256=hashR066File(f.temp,r.path);fs.writeFileSync(path.join(f.temp,f.candidate.accepted_path),json(f.a))}
+  if(kind==='ruling'){const p=path.join(f.temp,'decisions/owner-rulings.jsonl');fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace('圖卡刪去無用文字','圖卡刪去有用文字'))}
+  if(kind==='published'){const rel='ep62/published-calls.json',p=path.join(f.temp,rel),v=JSON.parse(fs.readFileSync(p));v.published_at='2026-10-11T14:31:00Z';fs.writeFileSync(p,json(v))}
+  if(kind==='stock'){const p=path.join(f.temp,f.a.candidate_files[f.view.html]);fs.writeFileSync(p,fs.readFileSync(p,'utf8').replace('6672','6673'))}
+  assert.equal(f.apply().status,'BLOCKED',kind);assert(!fs.existsSync(path.join(f.temp,CLEANUP_LOG)))
+ }
+})
+test('R067 future publication metadata preserves clean HTML/PNG fingerprints through append-only R066 reader',async t=>{
+ const f=await cleanupFixture(t);assert.equal(f.apply().status,'APPLIED')
+ const v=resolveFridayCopy({podcastDir:f.temp,episodeArg:'ep62'}),snap=structuredClone(v.snapshot)
+ snap.published_at='2026-10-11T15:00:00Z';snap.published_urls=['https://example.test/r067-synthetic'];snap.published_versions=[{version:1,published_at:snap.published_at,url:snap.published_urls[0],card_html_sha256:snap.card_html_sha256,calls:snap.calls.map(c=>c.code)}];snap.scored_population_union=snap.calls.map(c=>c.code)
+ appendR066Publication({podcastDir:f.temp,effective:v,snapshot:snap})
+ const next=resolveFridayCopy({podcastDir:f.temp,episodeArg:'ep62'})
+ assert.deepEqual(next.snapshot,snap);assert.equal(next.snapshot.card_html_sha256,f.a.outputs[v.html])
+ assert.equal(JSON.parse(fs.readFileSync(fridayArtifactFile(f.temp,'ep62/published-calls.json'))).published_at,snap.published_at)
+})

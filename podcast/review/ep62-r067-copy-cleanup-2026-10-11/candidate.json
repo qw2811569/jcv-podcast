@@ -1,0 +1,15 @@
+{
+  "status": "CANDIDATE",
+  "subject": "a623b665a89e84a14f9acf35aadb92a869dbb8e1dbef6ea87b069a508fa88b77",
+  "accepted_path": "data/card-jobs/ep62/r067-candidates/2026-10-11T14-46-28-723Z/acceptance.json",
+  "directory": "data/card-jobs/ep62/r067-candidates/2026-10-11T14-46-28-723Z",
+  "outputs": {
+    "ep62/下週族群風向/EP62-下週族群風向.html": "835567a4772544d85b1e86e0e076ba62e5e69121d236dfb975375548464f035f",
+    "ep62/下週族群風向/EP62-下週族群風向-01-封面.png": "c5aa1c8f69079552513d63d461983ee1a6f58339cf400c45c9367a4779e890f1",
+    "ep62/下週族群風向/EP62-下週族群風向-02-上週開獎.png": "80a33e57d96297f0c67e605283c7cad28705a71ce2571596d06a5c1e64c889dd",
+    "ep62/下週族群風向/EP62-下週族群風向-03-籌碼矩陣.png": "424bc5a5bee7dddd46f35139dbe041d868149472053f221f89a0692dd925bebf",
+    "ep62/下週族群風向/EP62-下週族群風向-04-排行.png": "2c44f1fe76a8b83afe5d5b245bb5cbde5b1cf97738faa9b790bcbf232da37eaf",
+    "ep62/published-calls.json": "4924af61b8343f73048b65853fbe0577a62ae8f6b4b153a6cea9887e0e8c860c"
+  }
+}
+

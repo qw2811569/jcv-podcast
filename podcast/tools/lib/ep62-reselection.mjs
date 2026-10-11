@@ -1,3 +1,4 @@
+import { overlayCleanup } from './ep62-copy-cleanup.mjs'
 import { disclosureStockName } from './disclosure-stock-name.mjs'
 import { readPromotionState, promotionOriginalFile } from './ep62-promotion-state.mjs'
 // R066 seals original EP62 bytes; R3 may promote only the eleven sealed outputs.
@@ -223,8 +224,8 @@ export function freezeR066Reselection({podcastDir,episodeArg,acceptedPath,base,n
  }catch(error){return {status:'BLOCKED',error:error.message}}
  finally{fs.rmdirSync(lock)}
 }
-export function resolveR066Reselection({podcastDir,episodeArg,base,promotionRecovery=false}={}) {
- const promotion=episodeArg==='ep62'?readPromotionState(podcastDir,{allowPending:promotionRecovery,verifyLive:!promotionRecovery}):null
+export function resolveR066Reselection({podcastDir,episodeArg,base,promotionRecovery=false,copyCleanupRecovery=false}={}) {
+ const promotion=episodeArg==='ep62'?readPromotionState(podcastDir,{allowPending:promotionRecovery,verifyLive:!promotionRecovery,copyCleanupRecovery}):null
  const chain=`data/card-jobs/${episodeArg}/${R066_RECEIPT}`,versionRoot=`data/card-jobs/${episodeArg}/reselection-versions`
  if(!fs.existsSync(path.join(podcastDir,chain))) {
   requireThat(!fs.existsSync(path.join(podcastDir,versionRoot)),'reselection chain missing; cannot fall back')
@@ -245,7 +246,7 @@ export function resolveR066Reselection({podcastDir,episodeArg,base,promotionReco
  requireThat(isDeepStrictEqual(Object.keys(e.files).sort(),Object.keys(a.files).sort()) && isDeepStrictEqual(Object.keys(e.original_files).sort(),Object.keys(a.protected_sha256).sort()),'archive keyset drift')
  for(const [rel,value] of Object.entries(e.outputs))requireThat(e.files[rel]===`${versionRoot}/${e.subject}/after/${rel}` && hashR066File(podcastDir,e.files[rel])===value,`new artifact archive drift ${rel}`)
  for(const [rel,value] of Object.entries(e.protected_sha256))requireThat(e.original_files[rel]===`${versionRoot}/${e.subject}/originals/${rel}` && hashR066File(podcastDir,e.original_files[rel])===value,`old archive drift ${rel}`)
- return resolveR066Publication(podcastDir,{...base,reselection:e,promotion:promotion?.completed?promotion.entries.at(-1):null,artifact_files:promotion?.completed?Object.fromEntries(Object.keys(e.files).map(rel=>[rel,rel])):e.files,outputs:{...base.outputs,...e.outputs},snapshot:v.pub,r066_preflight:v.preflight,r066_card:v.card,forecast:v.forecast,frozen_calls:v.frozen})
+ return resolveR066Publication(podcastDir,overlayCleanup(podcastDir,{...base,reselection:e,promotion:promotion?.completed?promotion.entries.at(-1):null,artifact_files:promotion?.completed?Object.fromEntries(Object.keys(e.files).map(rel=>[rel,rel])):e.files,outputs:{...base.outputs,...e.outputs},snapshot:v.pub,r066_preflight:v.preflight,r066_card:v.card,forecast:v.forecast,frozen_calls:v.frozen},{recovery:copyCleanupRecovery}))
 }
 export function checkR066Candidate({podcastDir,acceptedPath,base,reviews=false}={}) {
  const a=readR066Json(podcastDir,acceptedPath)
@@ -288,7 +289,7 @@ function resolveR066Publication(root,effective) {
 }
 export function appendR066Publication({podcastDir,effective,snapshot,now=new Date()}={}) {
  requireThat(effective.reselection?.episode==='ep62','missing sealed R066 registration')
- const fresh=resolveR066Publication(podcastDir,{...effective,snapshot:readR066Json(podcastDir,effective.reselection.files['ep62/published-calls.json'])})
+ const fresh=resolveR066Publication(podcastDir,overlayCleanup(podcastDir,{...effective,snapshot:readR066Json(podcastDir,effective.reselection.files['ep62/published-calls.json'])}))
  requireThat(isDeepStrictEqual(fresh.snapshot,effective.snapshot),'publication caller is stale')
  validPublicationSnapshot(snapshot,fresh.snapshot)
  const prefix=`${R066_ROOT}/reselection-versions/${effective.reselection.subject}`,chain=`${prefix}/publications.jsonl`

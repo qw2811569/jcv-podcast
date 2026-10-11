@@ -1,3 +1,4 @@
+import { readCleanupState } from './ep62-copy-cleanup.mjs'
 // R3 journal lives outside the immutable R066 version. A pending transaction fails closed.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -16,7 +17,7 @@ function read(root,rel) {
 export function promotionFiles(entry) {
  return Object.keys(entry.outputs).sort().map(rel=>({path:rel,old_sha256:entry.protected_sha256[rel]??null,new_sha256:entry.outputs[rel]}))
 }
-export function readPromotionState(root,{allowPending=false,verifyLive=true}={}) {
+export function readPromotionState(root,{allowPending=false,verifyLive=true,copyCleanupRecovery=false}={}) {
  if(!fs.existsSync(path.join(root,PROMOTION_LOG))) {
   demand(!fs.existsSync(path.join(root,PROMOTION_SEALS)),'promotion log missing; cannot fall back')
   return null
@@ -41,7 +42,8 @@ export function readPromotionState(root,{allowPending=false,verifyLive=true}={})
  }
  const completed=entries.length===2
  demand(completed || allowPending,'pending promotion; rerun promote-ep62-reselection to recover')
- if(verifyLive && completed)for(const f of files)demand(digest(read(root,f.path))===f.new_sha256,`promoted live drift ${f.path}`)
+ const cleanup=readCleanupState(root,{allowPending:copyCleanupRecovery,verifyLive:verifyLive && !copyCleanupRecovery})
+ if(verifyLive && completed && !copyCleanupRecovery)for(const f of files)demand(digest(read(root,f.path))===(cleanup?.acceptance.outputs[f.path]??f.new_sha256),`promoted live drift ${f.path}`)
  return {entry:e,entries,files,completed}
 }
 export const promotionOriginalFile=(promotion,rel)=>promotion && Object.hasOwn(promotion.entry.outputs,rel)?promotion.entry.original_files[rel]??rel:rel

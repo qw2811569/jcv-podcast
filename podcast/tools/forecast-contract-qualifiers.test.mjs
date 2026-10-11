@@ -50,6 +50,8 @@ function makeFixture() {
     'finalization-gap.mjs',
     'friday-copy-amendment.mjs',
     'ep62-reselection.mjs',
+  'ep62-copy-cleanup.mjs',
+  'friday-copy-cleanup-text.mjs',
     'ep62-promotion-state.mjs',
   'disclosure-stock-name.mjs',
     'biaotai-seat-policy.mjs',

@@ -142,9 +142,9 @@ function baseState(root,ep,promotion=null) {
  }
  return {receipt,base_receipt_sha256:sha(raw),frozen,snapshot,html,card,chain,protected_sha256:protectedHashes,archivedBase,publication_only}
 }
-export function resolveFridayCopyBase({podcastDir,episodeArg,verifyCurrent=true,promotionRecovery=false}={}) {
+export function resolveFridayCopyBase({podcastDir,episodeArg,verifyCurrent=true,promotionRecovery=false,copyCleanupRecovery=false}={}) {
  const root=path.resolve(podcastDir),ep=episodeArg
- const promotion=ep==='ep62'?readPromotionState(root,{allowPending:promotionRecovery,verifyLive:!promotionRecovery}):null
+ const promotion=ep==='ep62'?readPromotionState(root,{allowPending:promotionRecovery,verifyLive:!promotionRecovery,copyCleanupRecovery}):null
  const original=rel=>promotionOriginalFile(promotion,rel)
  demand(/^ep[1-9]\d*$/u.test(ep??''),'集號非法')
  const chain=`data/card-jobs/${ep}/${COPY_RECEIPT}`
@@ -278,7 +278,7 @@ export function amendedProcessReceipt(root,ep,receipt) {
  if(!v.latest)return receipt
  if(v.reselection) {
   const scope=path.posix.dirname(v.html).slice(ep.length+1)
-  return {...receipt,reviews:receipt.reviews.map(r=>r.scope===scope?{...r,cards:[{rel:v.html.slice(ep.length+1),sha256:v.outputs[v.html]}],reviewed_at:v.reselection.frozen_at,copy_amendment:v.latest.sha256,r066_reselection:v.reselection.sha256}:r)}
+  return {...receipt,reviews:receipt.reviews.map(r=>r.scope===scope?{...r,cards:[{rel:v.html.slice(ep.length+1),sha256:v.outputs[v.html]}],reviewed_at:v.copy_cleanup?.at??v.reselection.frozen_at,copy_cleanup:v.copy_cleanup?.sha256??null,copy_amendment:v.latest.sha256,r066_reselection:v.reselection.sha256}:r)}
  }
  const a=read(root,v.latest.acceptance.path),scope=path.posix.dirname(v.html).slice(ep.length+1)
  demand(a.process_scope?.scope===scope,'修訂缺當版 process scope 雙簽')
@@ -299,7 +299,7 @@ export function amendedVisualReceipt(root,ep,receipt) {
  if(!v.latest)return receipt
  if(v.reselection) {
   const scope=path.posix.dirname(v.html).slice(ep.length+1)
-  return {...receipt,reviews:receipt.reviews.map(r=>r.scope===scope?{...r,reviewed_by:'Codex＋Claude',reviewed_at:v.reselection.frozen_at,note:`R066 同 subject 1080／240 實看 ${v.reselection.subject}`,pngs:v.snapshot.assets.map(a=>({rel:`${scope}/${a.file}`,sha256:a.sha256}))}:r)}
+  return {...receipt,reviews:receipt.reviews.map(r=>r.scope===scope?{...r,reviewed_by:'Codex＋Claude',reviewed_at:v.copy_cleanup?.at??v.reselection.frozen_at,note:`${v.copy_cleanup?'R067':'R066'} 同 subject 1080／240 實看 ${v.copy_cleanup?.subject??v.reselection.subject}`,pngs:v.snapshot.assets.map(a=>({rel:`${scope}/${a.file}`,sha256:a.sha256}))}:r)}
  }
  const a=read(root,v.latest.acceptance.path)
  demand(hash(root,`${ep}/visual-signoff.json`)===a.visual_base_sha256, '原 visual 收據改變')

@@ -1,0 +1,16 @@
+{
+  "status": "WAITING_CLAUDE_ACCEPT",
+  "subject": "cc9068ce61a10ac79236990c10e5a74dbe39047915fd248e825df3f60e8b191c",
+  "checks": {
+    "data_tokens": "PASS",
+    "authority": "PASS",
+    "archives": "PASS",
+    "render": "PASS",
+    "base": "PASS",
+    "live": "PASS"
+  },
+  "review_errors": [
+    "Claude ACCEPT missing"
+  ],
+  "resume": false
+}

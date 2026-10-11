@@ -142,8 +142,8 @@ test('EP998 合成資料：固定 core4 頁序、草稿 marker、集數與日期
 test('封面 footer 與當版 v3 卡面規範相同，不退回籌碼提名文案', () => {
   const { cardData, options } = FRIDAY_CLOSED()
   const cover = section(renderFridayCarouselHtml(cardData, options), 'cover')
-  assert.match(CARD_FORMAT_SOURCE, /右欄`四象限看位置，不是買進排序`/u)
-  assert.match(cover, /<span>四象限看位置，不是買進排序<\/span>/u)
+  assert.match(CARD_FORMAT_SOURCE, /R067/u)
+  assert.doesNotMatch(cover, /四象限看位置/u)
   assert.doesNotMatch(cover, /看籌碼方向/u)
 })
 
@@ -195,7 +195,7 @@ test('週五休市：封面「下週＝」交給 prepare-friday-release 以官�
   const html = renderFridayCarouselHtml(cardData, withName)
   assert.match(section(html, 'cover'), /下週＝<span class="range">2026-10-05\(Mon\)–2026-10-08\(Thu\)<\/span>/u)
   assert.equal(inner(section(html, 'quadrants'), 'p', 'register-note'),
-    '觀察週 2026-10-05(Mon)–2026-10-08(Thu)，共 4 個交易日｜下集逐檔回看。 2026-10-09(Fri) 國慶日休市｜格內百分比為本週已發生報酬。')
+    '觀察週 2026-10-05(Mon)–2026-10-08(Thu)，共 4 個交易日 2026-10-09(Fri) 國慶日休市')
   const window = { start: '2026-10-05', end: '2026-10-08' }
   const verdict = validateForecastWindow({ selectionDate: '2026-10-02', policy: POLICY_V3, calendarBytes: CALENDAR_BYTES,
     card: { ...cardData, dates: { ...cardData.dates, prediction_calendar_note: '2026-10-09 國慶日補假休市，4 個交易日' } },
@@ -254,8 +254,8 @@ test('空 Q1：CASH 寫「埋伏 0 檔」、漏發寫「未發行」，都通過
   assert.deepEqual(evaluateHybridCarouselCopy(copyInputs(missedHtml, base.cardData, 'MISSED_ISSUANCE')), [])
   assert.deepEqual(evaluateHybridCarouselCopy(copyInputs(issuedHtml, issued.cardData, null)), [])
   assert.match(inner(section(cashHtml, 'cover'), 'p', 'cover-sub'), /埋伏 0 檔/u)
-  assert.match(inner(section(missedHtml, 'cover'), 'p', 'cover-sub'), /埋伏格本週未發行/u)
-  assert.match(inner(section(issuedHtml, 'quadrants'), 'h2', 'inner-title'), /埋伏格 1 檔/u)
+  assert.match(visible(articles(missedHtml)[0][2]), /本週研究結論/u)
+  assert.match(inner(section(issuedHtml, 'cover'), 'p', 'cover-sub'), /埋伏 1 檔/u)
   // gate 有牙：CASH 卡面拿去當漏發週驗、漏發卡面拿去當 CASH 驗，都要紅。
   assert.notDeepEqual(evaluateHybridCarouselCopy(copyInputs(cashHtml, cash, 'MISSED_ISSUANCE')), [])
   assert.notDeepEqual(evaluateHybridCarouselCopy(copyInputs(missedHtml, base.cardData, null)), [])
@@ -344,7 +344,7 @@ test('R063 Q1 漏發填研究結論；Q4 無股不塞歷史揭露', () => {
       `第 ${index + 1} 格沒股，Q1 仍須有研究結論`)
   }
   assert.doesNotMatch(html, /class="q-disclosure"/u, 'Q4 沒股時不印歷史揭露')
-  assert.match(inner(section(html, 'matrix'), 'p', 'inner-note'), /① 未發行・② 1 檔・③ 1 檔・④ 0 檔/u)
+  assert.match(section(html, 'matrix'), /① 未發行 · ② 1 · ③ 1 · ④ 0/u)
 })
 
 test('結構矛盾 fail closed：未知時計／判定詞、重複代號、象限倒序、週次錯位、已升格、開獎窗尾端不是截止日', () => {
@@ -376,22 +376,30 @@ test('模板原始碼不寫死任何集數或日期', () => {
   assert.doesNotMatch(source, /\b(?:9|10|11|12)\/\d{1,2}\b/u)
 })
 
-test('R063 missed Q1 fills cover, ranking title and Q1 cell with research conclusion; issued CASH is unchanged', () => {
+test('R067 missed Q1 fills Q1 cell once with research conclusion; issued CASH is unchanged', () => {
   const { cardData, options } = FRIDAY_CLOSED()
   const conclusion = { kind: 'CASH', mutually_signed: false }
   const card = { ...cardData, q1_research_issuance: { state: 'MISSED_ISSUANCE', research_conclusion: conclusion } }
   const html = renderFridayCarouselHtml(card, options)
-  for (const fragment of [inner(section(html, 'cover'), 'p', 'cover-sub'), inner(section(html, 'quadrants'), 'h2', 'inner-title'), visible(articles(html)[0][2])]) {
-    assert.match(fragment, /本週研究結論：不選股（未正式發行）/)
+  for (const fragment of [visible(articles(html)[0][2])]) {
+    assert.match(fragment, /本週研究結論：不選股/)
   }
   assert.deepEqual(evaluateHybridCarouselCopy(copyInputs(html, card, 'MISSED_ISSUANCE')), [])
   assert.doesNotMatch(articles(html)[0][2], /<p|q-research-conclusion/)
-  assert.match(articles(html)[0][2], /<h3>本週研究結論：不選股（未正式發行）<\/h3>/)
+  assert.match(articles(html)[0][2], /<h3>本週研究結論：不選股<\/h3>/)
   assert.equal((articles(html)[0][2].match(/class="q-stock"/g) ?? []).length, 0)
   const formal = { ...cardData, q1_research_issuance: { state: 'CASH' } }
   assert.equal(renderFridayCarouselHtml({ ...formal, q1_research_issuance: { ...formal.q1_research_issuance, research_conclusion: conclusion } }, options), renderFridayCarouselHtml(formal, options))
   const named = { ...card, q1_research_issuance: { state: 'MISSED_ISSUANCE', research_conclusion: { kind: 'STOCK', mutually_signed: false, stock_id: '9911', name: '合成候選' } } }
   const namedHtml = renderFridayCarouselHtml(named, options)
-  assert.match(visible(articles(namedHtml)[0][2]), /研究主線有候選但雙方未簽核，未正式發行/)
+  assert.match(visible(articles(namedHtml)[0][2]), /本週研究結論：有候選/)
+  assert.doesNotMatch(namedHtml, /雙方未簽核|未正式發行/)
   assert.doesNotMatch(namedHtml, /9911|合成候選/)
+})
+
+test('R067 template emits one conclusion and no internal/repeated surface copy',()=>{
+ const {cardData,options}=FRIDAY_CLOSED(),html=renderFridayCarouselHtml({...cardData,q1_research_issuance:{state:'MISSED_ISSUANCE',research_conclusion:{kind:'CASH',mutually_signed:false}}},options)
+ assert.equal((html.match(/本週研究結論：不選股/gu)??[]).length,1)
+ for(const phrase of ['以下為已發生資料','下集逐檔回看','格內百分比為','四象限看位置','四象限觀察'])assert(!html.includes(phrase),phrase)
+ assert.deepEqual(evaluateHybridCarouselCopy(copyInputs(html,cardData,'MISSED_ISSUANCE')),[])
 })

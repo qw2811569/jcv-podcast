@@ -191,6 +191,8 @@ export function evaluateHybridCarouselCopy({
   const remainingMatch = normalizedCoverSub.match(/其餘\s*(\d+)\s*檔/u)
   const expectedRemaining = copyBindings?.cover_non_q1_count?.value
   const terminalQ1 = HYBRID_PROCESS_TERMINAL_STATUSES.includes(q1ProcessState)
+  const cleanCopy = /^下週\s*\d+\s*檔$/u.test(normalizeCopy(rankingTitle))
+  if(cleanCopy && terminalQ1 && !/本週研究結論：不選股(?:（未正式發行）)?|本週研究結論：有候選|研究主線有候選但雙方未簽核，未正式發行/u.test(normalizeCopy(q1QuadrantText))) errors.push('R067 Q1 缺可見研究結論')
   if (terminalQ1) {
     const forward = normalizeCopy(forwardRenderedText)
     const q1Cell = normalizeCopy(q1QuadrantText)
@@ -205,17 +207,17 @@ export function evaluateHybridCarouselCopy({
   }
   const q1Match = normalizedCoverSub.match(/埋伏\s*(\d+)\s*檔/u)
   const expectedQ1 = copyBindings?.cover_q1_count?.value
-  if (terminalQ1 ? !/埋伏格\s*本週未發行/u.test(normalizedCoverSub) || q1Match
+  if (terminalQ1 ? (!cleanCopy && !/埋伏格\s*本週未發行/u.test(normalizedCoverSub)) || q1Match
     : !q1Match || Number(q1Match[1]) !== expectedQ1) {
     errors.push(`hybrid 封面副標「埋伏 N 檔」必須 exact 綁定 Q1 roster 數 ${expectedQ1}：實際=${coverSub || '(empty)'}`)
   }
   const matrixQ1Match = String(matrixNote ?? '').replace(/\s+/gu, ' ').match(/①\s*(\d+)\s*檔/u)
-  if (terminalQ1 ? !/①\s*未發行/u.test(matrixNote ?? '') || matrixQ1Match
+  if (cleanCopy ? matrixQ1Match : terminalQ1 ? !/①\s*未發行/u.test(matrixNote ?? '') || matrixQ1Match
     : !matrixQ1Match || Number(matrixQ1Match[1]) !== expectedQ1) {
     errors.push(`hybrid 卡③「① N 檔」必須 exact 綁定 Q1 roster 數 ${expectedQ1}：實際=${matrixNote || '(empty)'}`)
   }
   const rankingQ1Match = String(rankingTitle ?? '').replace(/\s+/gu, ' ').match(/埋伏格\s*(\d+)\s*檔/u)
-  if (terminalQ1 ? !/埋伏格\s*本週未發行/u.test(rankingTitle ?? '') || rankingQ1Match
+  if (cleanCopy ? !new RegExp(`下週\\s*${quadrantTotal}\\s*檔`, 'u').test(normalizeCopy(rankingTitle)) : terminalQ1 ? !/埋伏格\s*本週未發行/u.test(rankingTitle ?? '') || rankingQ1Match
     : !rankingQ1Match || Number(rankingQ1Match[1]) !== expectedQ1) {
     errors.push(`hybrid 卡④「埋伏格 N 檔」必須 exact 綁定 Q1 roster 數 ${expectedQ1}：實際=${rankingTitle || '(empty)'}`)
   }
@@ -223,7 +225,7 @@ export function evaluateHybridCarouselCopy({
   if (!matrixTotalMatch || Number(matrixTotalMatch[1]) !== quadrantTotal) {
     errors.push(`hybrid 卡③標題「下週 N 檔」必須 exact 綁定四格 q-stock 總數 ${quadrantTotal}：實際=${matrixTitle || '(empty)'}`)
   }
-  errors.push(...evaluateQuadrantCountBand({
+  if(!cleanCopy)errors.push(...evaluateQuadrantCountBand({
     value: matrixNote,
     surface: '卡③ inner-note 數字帶',
     quadrantCounts,

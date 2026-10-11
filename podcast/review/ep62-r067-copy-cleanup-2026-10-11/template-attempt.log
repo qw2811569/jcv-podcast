@@ -1,0 +1,45 @@
+✔ EP998 合成資料：固定 core4 頁序、草稿 marker、集數與日期只來自 card-data (46.434636ms)
+✔ 封面 footer 與當版 v3 卡面規範相同，不退回籌碼提名文案 (5.2472ms)
+✔ Q2 零檔／一檔沿用空格與原文案，四頁卡照常渲染 (9.2528ms)
+✔ 七、八檔卡②③使用密集列距，但不縮字級、不改四頁角色 (12.171419ms)
+✔ 週五休市：封面「下週＝」交給 prepare-friday-release 以官方日曆獨立重算，模板不自己判休市 (6.618579ms)
+✔ 週一休市與正常週：同一份模板、不同週次，producer 重算全數通過 (5.52849ms)
+✖ 空 Q1：CASH 寫「埋伏 0 檔」、漏發寫「未發行」，都通過 hybrid 文案 gate 且不能互換 (10.724489ms)
+✔ 卡②③逐列與 check-card-qa 原始期望式逐字相同（格式函式、時計標籤、位置名稱皆回讀 gate 原檔） (4.984819ms)
+✔ forecast role 只剩名單內四碼、公開面不含策略資產詞，freeze 的解析式讀回同序名單 (6.36667ms)
+✔ R063 Q1 漏發填研究結論；Q4 無股不塞歷史揭露 (5.909379ms)
+✔ 結構矛盾 fail closed：未知時計／判定詞、重複代號、象限倒序、週次錯位、已升格、開獎窗尾端不是截止日 (1.73654ms)
+✔ 模板原始碼不寫死任何集數或日期 (0.74551ms)
+✔ R067 missed Q1 fills Q1 cell once with research conclusion; issued CASH is unchanged (9.384369ms)
+✔ R067 template emits one conclusion and no internal/repeated surface copy (3.47296ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 13
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 289.516996
+
+✖ failing tests:
+
+test at podcast/tools/lib/friday-carousel-presentation.test.mjs:244:1
+✖ 空 Q1：CASH 寫「埋伏 0 檔」、漏發寫「未發行」，都通過 hybrid 文案 gate 且不能互換 (10.724489ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /埋伏格本週未發行/u. Input:
+  
+  '下週 3 檔，看發動與風險。'
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/lib/friday-carousel-presentation.test.mjs:257:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '下週 3 檔，看發動與風險。',
+    expected: /埋伏格本週未發行/u,
+    operator: 'match',
+    diff: 'simple'
+  }

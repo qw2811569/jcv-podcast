@@ -1,0 +1,43 @@
+✔ R067 removes internal/repeated copy, retains one conclusion and factual history (36.254607ms)
+✔ R067 BLOCK stock code mutation (8.143119ms)
+✔ R067 BLOCK lots mutation (5.79915ms)
+✔ R067 BLOCK verdict mutation (5.303749ms)
+✔ R067 BLOCK date mutation (3.89574ms)
+✔ R067 BLOCK history mutation (3.72874ms)
+✔ R067 BLOCK CSS mutation (3.456319ms)
+✔ R067 BLOCK metadata mutation (2.99305ms)
+✔ R067 BLOCK arbitrary copy mutation (3.39485ms)
+✔ R067 BLOCK changed card JSON even if visible rounded numbers are unchanged (3.22907ms)
+✔ R067 cleanup is idempotent (4.1993ms)
+✖ R067 final copy removes Q1 process parenthesis and ranking question filler (6.14302ms)
+ℹ tests 12
+ℹ suites 0
+ℹ pass 11
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 197.921853
+
+✖ failing tests:
+
+test at podcast/tools/ep62-copy-cleanup.test.mjs:29:1
+✖ R067 final copy removes Q1 process parenthesis and ranking question filler (6.14302ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert(after.includes('<h3>本週研究結論：不選股</h3>'))
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast/podcast/tools/ep62-copy-cleanup.test.mjs:31:2)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

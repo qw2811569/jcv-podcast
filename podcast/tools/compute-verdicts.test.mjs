@@ -16,6 +16,8 @@ const fixtureFiles = [
   'tools/lib/friday-copy-amendment.mjs',
   'tools/lib/friday-release-markers.mjs',
   'tools/lib/ep62-reselection.mjs',
+  'tools/lib/ep62-copy-cleanup.mjs',
+  'tools/lib/friday-copy-cleanup-text.mjs',
   'tools/lib/ep62-promotion-state.mjs',
   'tools/lib/disclosure-stock-name.mjs',
   'tools/preflight-new-call.mjs',
