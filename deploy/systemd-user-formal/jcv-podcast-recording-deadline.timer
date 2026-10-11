@@ -1,0 +1,14 @@
+[Unit]
+Description=Podcast production VM recording-deadline schedule
+
+[Timer]
+Unit=jcv-podcast@recording-deadline.service
+AccuracySec=1s
+Persistent=false
+OnCalendar=Wed *-*-* 17:30:00 Asia/Taipei
+OnCalendar=Wed *-*-* 18:15:00 Asia/Taipei
+OnCalendar=Fri *-*-* 17:30:00 Asia/Taipei
+OnCalendar=Fri *-*-* 18:15:00 Asia/Taipei
+
+[Install]
+WantedBy=timers.target
