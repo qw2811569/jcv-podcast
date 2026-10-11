@@ -463,3 +463,124 @@ test('R3 promoted formal card checker accepts exact sealed subject and rejects m
  fs.appendFileSync(options.cardDataPath,' ')
  assert.throws(()=>validateFormalScannerProvenance(options))
 })
+
+// R4: exercise readers against a sealed, promoted fixture; canonical bytes stay untouched.
+import { freezeSelectionValidation, buildSelectionValidationReport } from './selection-validation.mjs'
+import { issueShadow, settleShadow, reportShadow } from './q3-confirmation-shadow.mjs'
+const r4copy=(target,rel)=>{fs.mkdirSync(path.dirname(path.join(target,rel)),{recursive:true});fs.copyFileSync(path.join(root,rel),path.join(target,rel))}
+test('R4 warning reader accepts registered R066, binds original issuance and never rewrites it',async t=>{
+ const f=await sealedFixture(t),m=await promotionModule();m.promoteEP62Reselection({podcastDir:f.temp})
+ r4copy(f.temp,'data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json')
+ const rel='ep62/selection-validation-issuance.json',before=hashR066File(f.temp,rel)
+ assert.equal(freezeSelectionValidation({podcastDir:f.temp,episodeArg:'ep62',now:new Date('2026-10-17T00:00:00Z')}).status,'FROZEN')
+ assert.equal(hashR066File(f.temp,rel),before)
+ const archive=f.view.reselection.original_files[rel];fs.appendFileSync(path.join(f.temp,archive),' ')
+ assert.throws(()=>freezeSelectionValidation({podcastDir:f.temp,episodeArg:'ep62'}),/archive|original|drift|原件/)
+})
+test('R4 EP64 warning report uses only new public five, with registered R066 provenance',async t=>{
+ const f=await sealedFixture(t),m=await promotionModule();m.promoteEP62Reselection({podcastDir:f.temp})
+ r4copy(f.temp,'data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json')
+ for(let n=40;n<=60;n+=2)for(const file of ['biaotai-scan','published-calls','forecast-contracts','selection-validation-issuance','reveal-scan-contract','verdicts.computed']) {
+  const rel=`ep${n}/${file}.json`;if(fs.existsSync(path.join(root,rel)))r4copy(f.temp,rel)
+ }
+ // Real EP62 reveal concerns EP60 and is immutable input, while EP64 outcome below is synthetic.
+ r4copy(f.temp,'ep62/reveal-scan-contract.json');r4copy(f.temp,'ep62/verdicts.computed.json')
+ fs.mkdirSync(path.join(f.temp,'ep64'))
+ fs.writeFileSync(path.join(f.temp,'ep64/reveal-scan-contract.json'),json({meta:{resolved_end:'2026-10-16',observation_window:{start:'2026-10-12',end:'2026-10-16'},price_window:{start:'2026-10-08',end:'2026-10-16'}}}))
+ const contracts=f.view.forecast.contracts
+ fs.writeFileSync(path.join(f.temp,'ep64/verdicts.computed.json'),json({parent_population:'ep62/published-calls.json',results:f.view.snapshot.calls.map(c=>({call_id:c.call_id,code:c.code,quadrant:c.quadrant,issuance_profile:contracts.find(x=>x.call_id===c.call_id).contract_profile,baseline_verdict:'平手',verdict:'平手'}))}))
+ const report=buildSelectionValidationReport({podcastDir:f.temp,episodeArg:'ep64',now:new Date('2026-10-17T00:00:00Z')})
+ assert.deepEqual(report.calls.filter(x=>x.source_episode==='ep62').map(c=>c.code),['6672','4979','6488','4763','4915'])
+ assert.equal(report.prospective.cohorts.find(c=>c.episode==='ep62').reselection.entry_sha256,f.view.reselection.sha256)
+})
+test('R4 Q3 old experiment replays originals, appends explicit live note and retains old paired comparator',async t=>{
+ const f=await sealedFixture(t),m=await promotionModule();m.promoteEP62Reselection({podcastDir:f.temp})
+ for(const rel of ['data/strategy-evaluation/q3-confirmation-shadow-policy-v1.json','data/strategy-evaluation/q3-confirmation-shadow-index.jsonl','episode-registry.json','ep60/biaotai-scan.json','ep62/research-mainline-trading-calendar-2026-10-09.json'])r4copy(f.temp,rel)
+ const protectedFiles=['ep62/q3-confirmation-shadow-issuance.json','ep62/q3-confirmation-shadow-population.json'],before=protectedFiles.map(r=>hashR066File(f.temp,r))
+ const result=issueShadow({podcastDir:f.temp,episodeArg:'ep62'})
+ assert.equal(result.status,'VERIFIED');assert.deepEqual(result.live_comparison.experiment_live_codes,['4979','2449'])
+ assert.deepEqual(result.live_comparison.current_public_live_codes,['4979','6488'])
+ assert.equal(result.live_comparison.registered_at,f.view.reselection.frozen_at)
+ assert.equal(result.live_comparison.entry_sha256,f.view.reselection.sha256)
+ assert.equal(result.live_comparison.paired_comparator,'original_frozen_experiment_live')
+ assert.deepEqual(protectedFiles.map(r=>hashR066File(f.temp,r)),before)
+ const notePath='data/strategy-evaluation/q3-confirmation-shadow-live-amendments.jsonl',note=fs.readFileSync(path.join(f.temp,notePath))
+ issueShadow({podcastDir:f.temp,episodeArg:'ep62'});assert.deepEqual(fs.readFileSync(path.join(f.temp,notePath)),note)
+ const report=reportShadow({podcastDir:f.temp,now:new Date('2026-10-11T12:00:00+08:00')})
+ assert.equal(report.live_comparisons[0].paired_comparator,'original_frozen_experiment_live')
+ const pending=await settleShadow({podcastDir:f.temp,episodeArg:'ep62',now:new Date('2026-10-11T12:00:00+08:00'),collector:()=>{throw Error('must not collect before due')}})
+ assert.equal(pending.status,'NOT_DUE');assert.deepEqual(pending.live_comparison.experiment_live_codes,['4979','2449'])
+})
+test('R4 future disclosure recognizes interior star KY; registered EP62 legacy null still verifies',async()=>{
+ const {r066DisclosureProjection}=await import('./lib/ep62-reselection.mjs')
+ const {disclosureStockName}=await import('./lib/disclosure-stock-name.mjs')
+ for(const name of ['材料*-KY','材料＊-KY','材料-KY*','材料†-KY'])assert.equal(disclosureStockName(`${name} 4763`,'4763'),name.replace(/[*＊†]/gu,''))
+ assert.equal(r066DisclosureProjection({ranking:[{code:'4763',name:'材料*-KY',quadrant:4}]} )[0].name,'材料-KY')
+ assert.equal(resolveFridayCopy({podcastDir:root,episodeArg:'ep62'}).snapshot.disclosure.find(c=>c.code==='4763').name,null)
+})
+test('R4 background research entry exists and cannot run before locked window closes',async()=>{
+ const {settleEP62Background}=await import('./settle-ep62-background.mjs')
+ const result=await settleEP62Background({podcastDir:root,now:new Date('2026-10-11T12:00:00+08:00'),collector:()=>{throw Error('must not collect')}})
+ assert.equal(result.status,'NOT_DUE');assert.deepEqual(result.codes,['2449','6805','8021'])
+})
+
+import { outcome as researchOutcome } from './testlib/q3-reveal-fixture.mjs'
+test('R4 background settles original three with unchanged Q3/Q4 thresholds, append-only and public isolation',async t=>{
+ const f=await sealedFixture(t),m=await promotionModule();m.promoteEP62Reselection({podcastDir:f.temp})
+ const {settleEP62Background,BACKGROUND_PATH}=await import('./settle-ep62-background.mjs')
+ const publicBefore=Object.fromEntries(['ep62/published-calls.json','ep62/forecast-contracts.json','ep62/selection-validation-issuance.json'].map(rel=>[rel,hashR066File(f.temp,rel)]))
+ const opts={podcastDir:f.temp,now:new Date('2026-10-17T00:00:00Z'),rawVerifier:()=>{},collector:async(_root,c)=>researchOutcome({outcome_lock:c.lock,outcome_calls:c.population.calls})}
+ const result=await settleEP62Background(opts)
+ assert.equal(result.status,'SETTLED')
+ assert.deepEqual(result.record.results.map(r=>[r.code,r.verdict]),[['2449','失準'],['6805','中'],['8021','中']])
+ assert(result.record.results.every(r=>r.scored===false && r.background_only===true))
+ assert.equal(result.record.lock.price_window.start_expected,'2026-10-08')
+ assert.equal(result.record.lock.evaluation_window.end,'2026-10-16')
+ const raw=fs.readFileSync(path.join(f.temp,BACKGROUND_PATH))
+ assert.equal((await settleEP62Background({...opts,collector:()=>{throw Error('retry must not collect')}})).status,'VERIFIED')
+ assert.deepEqual(fs.readFileSync(path.join(f.temp,BACKGROUND_PATH)),raw)
+ for(const [rel,digest] of Object.entries(publicBefore))assert.equal(hashR066File(f.temp,rel),digest)
+ assert(!fs.existsSync(path.join(f.temp,'ep64/verdicts.computed.json')))
+ assert(!fs.existsSync(path.join(f.temp,'ep64/scoring-population.json')))
+ const record=JSON.parse(raw);record.results[0].verdict='中';delete record.sha256;record.sha256=sha(JSON.stringify(record))
+ fs.writeFileSync(path.join(f.temp,BACKGROUND_PATH),JSON.stringify(record)+'\n')
+ await assert.rejects(settleEP62Background(opts),/score drift/)
+})
+test('R4 background missing outcome/raw evidence fails before the first research append',async t=>{
+ const f=await sealedFixture(t),m=await promotionModule();m.promoteEP62Reselection({podcastDir:f.temp})
+ const {settleEP62Background,BACKGROUND_PATH}=await import('./settle-ep62-background.mjs')
+ const opts={podcastDir:f.temp,now:new Date('2026-10-17T00:00:00Z'),collector:async(_root,c)=>researchOutcome({outcome_lock:c.lock,outcome_calls:c.population.calls})}
+ await assert.rejects(settleEP62Background(opts),/ENOENT|raw/)
+ assert(!fs.existsSync(path.join(f.temp,BACKGROUND_PATH)))
+ await assert.rejects(settleEP62Background({...opts,rawVerifier:()=>{},collector:async(_root,c)=>{const out=researchOutcome({outcome_lock:c.lock,outcome_calls:c.population.calls});out.rows.pop();return out}}))
+ assert(!fs.existsSync(path.join(f.temp,BACKGROUND_PATH)))
+})
+
+test('R4 Q3 settled output and report explicitly pair against original two, reject note/settlement drift',async t=>{
+ const f=await sealedFixture(t),m=await promotionModule();m.promoteEP62Reselection({podcastDir:f.temp})
+ for(const rel of ['data/strategy-evaluation/q3-confirmation-shadow-policy-v1.json','data/strategy-evaluation/q3-confirmation-shadow-index.jsonl','episode-registry.json','ep60/biaotai-scan.json','ep62/research-mainline-trading-calendar-2026-10-09.json'])r4copy(f.temp,rel)
+ const opts={podcastDir:f.temp,episodeArg:'ep62',now:new Date('2026-10-17T00:00:00Z'),rawVerifier:()=>{},collector:async(_root,issuance)=>researchOutcome(issuance)}
+ const result=await settleShadow(opts)
+ assert.equal(result.status,'SETTLED');assert.deepEqual(result.settlement.arms.live.results.map(r=>r.code),['4979','2449'])
+ assert.deepEqual(result.settlement.live_comparison.current_public_live_codes,['4979','6488'])
+ assert.equal(result.settlement.live_comparison.paired_comparator,'original_frozen_experiment_live')
+ assert.equal((await settleShadow({...opts,collector:()=>{throw Error('retry must not collect')}})).status,'VERIFIED')
+ assert.equal(reportShadow({podcastDir:f.temp,now:opts.now,rawVerifier:opts.rawVerifier}).arms.C.paired_utility_delta,2)
+ const rel='data/strategy-evaluation/q3-confirmation-shadow-live-amendments.jsonl',file=path.join(f.temp,rel),raw=fs.readFileSync(file),row=JSON.parse(raw)
+ row.paired_comparator='current_public_live';fs.writeFileSync(file,JSON.stringify(row)+'\n')
+ assert.throws(()=>reportShadow({podcastDir:f.temp,now:opts.now,rawVerifier:opts.rawVerifier}),/amendment log drift/)
+ fs.writeFileSync(file,raw)
+ fs.appendFileSync(path.join(f.temp,'ep62/q3-confirmation-shadow-settlement.json'),' ')
+ await assert.rejects(settleShadow(opts),/SHA drift|index drift/)
+})
+test('R4 warning refuses an unregistered CANDIDATE and forged replacement of registered issuance',async t=>{
+ const f=await sealedFixture(t),m=await promotionModule();m.promoteEP62Reselection({podcastDir:f.temp})
+ r4copy(f.temp,'data/strategy-evaluation/warning-confirmation-shadow-policy-v1.json')
+ const opts={podcastDir:f.temp,episodeArg:'ep62'}
+ const rel='ep62/selection-validation-issuance.json',file=path.join(f.temp,rel),original=fs.readFileSync(file)
+ const candidate=JSON.parse(original);candidate.original_issuance_sha256='a'.repeat(64)
+ fs.writeFileSync(file,json(candidate));assert.throws(()=>freezeSelectionValidation(opts),/drift|改變/)
+ fs.writeFileSync(file,original)
+ const missing=path.join(f.temp,'data/card-jobs/ep62/friday-reselections.jsonl'),raw=fs.readFileSync(missing);fs.unlinkSync(missing)
+ assert.throws(()=>freezeSelectionValidation(opts));fs.writeFileSync(missing,raw)
+})

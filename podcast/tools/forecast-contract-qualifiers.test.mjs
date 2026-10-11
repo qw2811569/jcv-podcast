@@ -51,6 +51,7 @@ function makeFixture() {
     'friday-copy-amendment.mjs',
     'ep62-reselection.mjs',
     'ep62-promotion-state.mjs',
+  'disclosure-stock-name.mjs',
     'biaotai-seat-policy.mjs',
     'q1-sector-confirmation.mjs',
     'strategy-governance.mjs',

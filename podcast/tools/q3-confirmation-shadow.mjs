@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // R063: independent prospective Q3 experiment. No public calls or live state writes.
+import { resolveEP62ResearchSources } from './lib/friday-copy-amendment.mjs'
 import { auditPublicSeatPolicy, R065_POLICY_VERSION } from './lib/biaotai-seat-policy.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -13,6 +14,7 @@ import { parseResearchMainlineTradingCalendar, isResearchMainlineTradingDay } fr
 
 export const POLICY_PATH = 'data/strategy-evaluation/q3-confirmation-shadow-policy-v1.json'
 export const INDEX_PATH = 'data/strategy-evaluation/q3-confirmation-shadow-index.jsonl'
+export const LIVE_AMENDMENTS_PATH = 'data/strategy-evaluation/q3-confirmation-shadow-live-amendments.jsonl'
 export const LEDGER_PATH = 'data/strategy-evaluation/q3-confirmation-shadow-ledger.jsonl'
 const ROOT = path.resolve(import.meta.dirname, '..')
 const ID = 'q3-confirmation-refill-shadow-v1'
@@ -163,25 +165,28 @@ export function validateObservationWindow(selectionDate, window, calendarBytes) 
   if (!sessions.length || bare(window.start) !== sessions[0] || bare(window.end) !== sessions.at(-1)) fail('live window not first/last official next-week trading session')
   return sessions
 }
-function buildProjection(root, ep) {
+function buildProjection(root, ep, view = null) {
+  const original = rel => view?.reselection.original_files[rel] ?? rel
+  const sourceRead = rel => read(root, original(rel))
+  const sourceRef = rel => ({ path: rel, sha256: ref(root, original(rel)).sha256 })
   const n = episode(ep); const p = policy(root)
   if (n < episode(p.effective_episode)) fail('episode before effective policy')
-  const registry = read(root, 'episode-registry.json').episodes
+  const registry = sourceRead('episode-registry.json').episodes
   const slot = registry?.[ep]
   if (slot?.slot_type !== 'fri' || dateLabel(slot.air_date).slice(-5) !== '(Fri)') fail('episode must be Friday registry slot')
   const priorDate = addDays(slot.air_date, -7)
   const previous = Object.entries(registry).filter(([, s]) => s.slot_type === 'fri' && s.air_date === priorDate)
   if (previous.length !== 1) fail('missing/ambiguous previous Friday registry slot')
-  const prevEp = previous[0][0], scan = read(root, `${ep}/biaotai-scan.json`), prev = read(root, `${prevEp}/biaotai-scan.json`)
+  const prevEp = previous[0][0], scan = sourceRead(`${ep}/biaotai-scan.json`), prev = sourceRead(`${prevEp}/biaotai-scan.json`)
   const sessions = validateScanTradingSessions(scan, n); validateScanTradingSessions(prev, episode(prevEp))
   if (bare(scan.metadata.week_end) !== slot.air_date || bare(prev.metadata.week_end) !== priorDate) fail('previous Friday/selection scan date drift')
   const r065 = n >= 64 && scan.metadata.policy_version === R065_POLICY_VERSION
   if (r065) { const audit = auditPublicSeatPolicy(scan, { podcastDir: root }); if (audit.errors.length) fail(audit.errors.join(';')) }
   if ((!r065 && scan.metadata.policy_version !== p.live_policy_version) || scan.selection_preflight?.gate !== 'PASS') fail('live policy/preflight gate drift')
-  const final = read(root, `${ep}/selection-finalization.json`)
-  if (final.episode !== ep || final.scan_sha256 !== ref(root, `${ep}/biaotai-scan.json`).sha256
-    || final.receipt_sha256 !== ref(root, `${ep}/selection-preflight.json`).sha256
-    || final.first_pass_sha256 !== ref(root, `${ep}/selection-first-pass.json`).sha256) fail('frozen scan finalization SHA drift')
+  const final = sourceRead(`${ep}/selection-finalization.json`)
+  if (final.episode !== ep || final.scan_sha256 !== sourceRef(`${ep}/biaotai-scan.json`).sha256
+    || final.receipt_sha256 !== sourceRef(`${ep}/selection-preflight.json`).sha256
+    || final.first_pass_sha256 !== sourceRef(`${ep}/selection-first-pass.json`).sha256) fail('frozen scan finalization SHA drift')
   const raw = scan.quadrant_34_raw_rankings?.flow_out
   unique(raw, 'stock_id', 'raw Q3 pool')
   const evidence = unique(scan.evidence, 'stock_id', 'scan evidence'), previousEvidence = unique(prev.evidence, 'stock_id', 'previous evidence')
@@ -196,18 +201,18 @@ function buildProjection(root, ep) {
       adjusted_return_pct: metric('adjusted_return_pct'), excess_pct_points: metric('excess_pct_points'),
       prior_excess_pct_points: finite(previousRow?.metrics?.excess_pct_points) && previousRow.market === e.market ? previousRow.metrics.excess_pct_points : null }
   })
-  const calls = read(root, `${ep}/published-calls.json`), contracts = read(root, `${ep}/forecast-contracts.json`)
+  const calls = sourceRead(`${ep}/published-calls.json`), contracts = sourceRead(`${ep}/forecast-contracts.json`)
   const live = liveProjection(calls, contracts, ep)
   equal(live.calls.map(row => row.code), scan.flow_out_ranking.map(row => row.stock_id), 'live roster/scan drift')
   const calendarRel = `${ep}/research-mainline-trading-calendar-${slot.air_date}.json`
-  validateObservationWindow(slot.air_date, live.window, fs.readFileSync(localPath(root, calendarRel)))
+  validateObservationWindow(slot.air_date, live.window, fs.readFileSync(localPath(root, original(calendarRel))))
   const arms = selectArms(pool, live.calls)
   const outcomeCalls = [...new Map(ARMS.flatMap(arm => arms[arm]).map(row => [row.code, { code: row.code, name: row.name, market: row.market, scored: true }])).values()]
   const outcomeLock = { episode: ep.toUpperCase(), scoring_population: { codes: outcomeCalls.map(row => row.code),
     source_published_snapshot: { path: populationPath(ep), sha256: sha(bytes({ calls: outcomeCalls })) } },
     evaluation_window: { start: bare(live.window.start), end: bare(live.window.end) },
     price_window: { start_rule: 'previous_trading_session(evaluation_window.start)', start_expected: sessions.at(-1), end: bare(live.window.end) } }
-  const refs = [POLICY_PATH, `${ep}/biaotai-scan.json`, `${prevEp}/biaotai-scan.json`, `${ep}/selection-finalization.json`, `${ep}/selection-preflight.json`, `${ep}/selection-first-pass.json`, calendarRel].map(rel => ref(root, rel))
+  const refs = [POLICY_PATH, `${ep}/biaotai-scan.json`, `${prevEp}/biaotai-scan.json`, `${ep}/selection-finalization.json`, `${ep}/selection-preflight.json`, `${ep}/selection-first-pass.json`, calendarRel].map(rel => sourceRef(rel))
   return { experiment_id: ID, episode: ep, owner_ruling: p.owner_ruling, policy_version: p.version,
     selection_date: dateLabel(slot.air_date), previous_episode: prevEp, previous_selection_date: dateLabel(priorDate),
     previous_scan_preflight_gate: prev.selection_preflight?.gate ?? null,
@@ -215,16 +220,52 @@ function buildProjection(root, ep) {
     pool, arms, outcome_calls: outcomeCalls, outcome_lock: outcomeLock }
 }
 function verifyIssuance(root, ep) {
+  const view = resolveEP62ResearchSources(root, ep)
   const record = read(root, issuancePath(ep))
   if (record.schema_version !== 'q3-confirmation-shadow-issuance/v1' || record.status !== 'FROZEN') fail('issuance schema/status')
   const frozenAt = stamp(record.issued_at)
   if (frozenAt >= new Date(`${bare(record.window.start)}T09:00:00+08:00`)) fail('MISSED_ISSUANCE frozen timing')
-  for (const source of record.source_refs) verifyRef(root, source)
+  for (const source of record.source_refs) {
+    const rel = view?.reselection.original_files[source.path] ?? source.path
+    equal(ref(root, rel).sha256, source.sha256, `source SHA drift ${source.path}`)
+  }
   const { schema_version, status, issued_at, live_source_observed_sha256, live_contract_source_observed_sha256, implementation_refs, ...projection } = record
   if (!Array.isArray(implementation_refs) || implementation_refs.length !== 4 || implementation_refs.some(r => !/^[0-9a-f]{64}$/.test(r.sha256))) fail('implementation audit refs')
-  equal(projection, buildProjection(root, ep), `issuance projection drift ${ep}`)
+  equal(projection, buildProjection(root, ep, view), `issuance projection drift ${ep}`)
   verifyRef(root, record.outcome_lock.scoring_population.source_published_snapshot)
   return record
+}
+function liveComparison(root, ep, { append = false } = {}) {
+  const view = resolveEP62ResearchSources(root, ep)
+  if (!view) return null
+  const entry = view.reselection
+  if (append && !view.promotion) fail('live annotation requires completed R066 promotion')
+  const original = read(root, entry.original_files[issuancePath(ep)])
+  const note = { schema_version: 'q3-confirmation-shadow-live-amendment/v1', experiment_id: ID, episode: ep,
+    ruling: 'R066', registered_at: entry.frozen_at, entry_sha256: entry.sha256,
+    promotion_sha256: view.promotion?.sha256 ?? null,
+    experiment_live_codes: original.arms.live.map(c => c.code),
+    current_public_live_codes: view.snapshot.calls.filter(c => c.quadrant === 3).map(c => c.code),
+    paired_comparator: 'original_frozen_experiment_live',
+    explanation: 'arms.live and paired_utility_delta replay the original frozen experiment (4979/2449); current public Q3 (4979/6488) is disclosed separately, never substituted.',
+    original_issuance_ref: ref(root, entry.original_files[issuancePath(ep)]),
+    original_population_ref: ref(root, entry.original_files[populationPath(ep)]) }
+  equal(note.experiment_live_codes, ['4979', '2449'], 'original EP62 Q3 comparator drift')
+  equal(note.current_public_live_codes, ['4979', '6488'], 'R066 public EP62 Q3 drift')
+  const existing = exists(root, LIVE_AMENDMENTS_PATH) ? fs.readFileSync(localPath(root, LIVE_AMENDMENTS_PATH), 'utf8') : ''
+  if (existing && !existing.endsWith('\n')) fail('truncated live amendment log')
+  const rows = existing.split('\n').filter(Boolean).map(JSON.parse)
+  for (const row of rows) equal(row, note, 'live amendment log drift')
+  if (append && !rows.length) {
+    const file = localPath(root, LIVE_AMENDMENTS_PATH, true); fs.mkdirSync(path.dirname(file), { recursive: true })
+    const fd = fs.openSync(file, 'a', 0o600)
+    try { fs.writeSync(fd, JSON.stringify(note) + '\n'); fs.fsyncSync(fd) } finally { fs.closeSync(fd) }
+  }
+  return note
+}
+export function annotateShadowLive({ podcastDir = ROOT, episodeArg }) {
+  verifyIssuance(podcastDir, episodeArg)
+  return { status: 'ANNOTATED', live_comparison: liveComparison(podcastDir, episodeArg, { append: true }) }
 }
 export function issueShadow({ podcastDir = ROOT, episodeArg, now = null }) {
   const clock = () => stamp(now ?? new Date())
@@ -232,8 +273,9 @@ export function issueShadow({ podcastDir = ROOT, episodeArg, now = null }) {
   if (exists(podcastDir, issuancePath(episodeArg))) {
     const record = verifyIssuance(podcastDir, episodeArg)
     appendRef(podcastDir, INDEX_PATH, episodeArg, ref(podcastDir, issuancePath(episodeArg)))
-    return { status: 'VERIFIED', issuance: record }
+    return { status: 'VERIFIED', issuance: record, live_comparison: liveComparison(podcastDir, episodeArg, { append: true }) }
   }
+  if (resolveEP62ResearchSources(podcastDir, episodeArg)) fail('registered R066 requires the preserved original shadow issuance; cannot reissue')
   const projection = buildProjection(podcastDir, episodeArg)
   const deadline = new Date(`${bare(projection.window.start)}T09:00:00+08:00`)
   if (clock() >= deadline) fail('MISSED_ISSUANCE: first issue must precede outcome window')
@@ -318,6 +360,8 @@ function verifySettlement(root, issuance, rawVerifier) {
   equal(read(root, rawManifestPath(issuance.episode)), rawManifest(root, issuance, read(root, outcomePath(issuance.episode))), 'raw manifest projection drift')
   if (stamp(result.settled_at) < new Date(`${bare(issuance.window.end)}T13:30:00+08:00`)) fail('settlement before due')
   equal(result.arms, grade(root, issuance, read(root, outcomePath(issuance.episode)), rawVerifier), 'settlement score drift')
+  const comparison = liveComparison(root, issuance.episode)
+  if (comparison || result.live_comparison != null) equal(result.live_comparison, comparison, 'settlement comparator drift')
   return result
 }
 export async function settleShadow({ podcastDir = ROOT, episodeArg, now = null, collector = collectOutcome, rawVerifier = verifyRawOutcome }) {
@@ -327,11 +371,11 @@ export async function settleShadow({ podcastDir = ROOT, episodeArg, now = null, 
   const indexed = logRows(podcastDir, INDEX_PATH).find(row => row.episode === episodeArg)
   if (!indexed) fail('issuance not registered; rerun issue to recover original index')
   equal(indexed.ref, ref(podcastDir, issuancePath(episodeArg)), 'issuance index SHA drift')
-  if (clock() < new Date(`${bare(issuance.window.end)}T13:30:00+08:00`)) return { status: 'NOT_DUE', episode: episodeArg, due_after: `${issuance.window.end} 13:30 Asia/Taipei` }
+  if (clock() < new Date(`${bare(issuance.window.end)}T13:30:00+08:00`)) return { status: 'NOT_DUE', episode: episodeArg, due_after: `${issuance.window.end} 13:30 Asia/Taipei`, live_comparison: liveComparison(podcastDir, episodeArg) }
   if (exists(podcastDir, settlementPath(episodeArg))) {
     const settlement = verifySettlement(podcastDir, issuance, rawVerifier)
     appendRef(podcastDir, LEDGER_PATH, episodeArg, ref(podcastDir, settlementPath(episodeArg)))
-    return { status: 'VERIFIED', settlement }
+    return { status: 'VERIFIED', settlement, live_comparison: liveComparison(podcastDir, episodeArg, { append: true }) }
   }
   const outcome = exists(podcastDir, outcomePath(episodeArg)) ? read(podcastDir, outcomePath(episodeArg)) : await collector(podcastDir, issuance)
   const arms = grade(podcastDir, issuance, outcome, rawVerifier)
@@ -341,10 +385,11 @@ export async function settleShadow({ podcastDir = ROOT, episodeArg, now = null, 
   writeOnce(podcastDir, rawManifestPath(episodeArg), rawManifest(podcastDir, issuance, outcome))
   const settlement = { schema_version: 'q3-confirmation-shadow-settlement/v1', experiment_id: ID, episode: episodeArg,
     status: 'SETTLED', settled_at: clock().toISOString(), issuance_ref: ref(podcastDir, issuancePath(episodeArg)),
-    outcome_ref: ref(podcastDir, outcomePath(episodeArg)), raw_manifest_ref: ref(podcastDir, rawManifestPath(episodeArg)), arms }
+    outcome_ref: ref(podcastDir, outcomePath(episodeArg)), raw_manifest_ref: ref(podcastDir, rawManifestPath(episodeArg)), arms,
+    live_comparison: liveComparison(podcastDir, episodeArg, { append: true }) }
   writeOnce(podcastDir, settlementPath(episodeArg), settlement)
   appendRef(podcastDir, LEDGER_PATH, episodeArg, ref(podcastDir, settlementPath(episodeArg)))
-  return { status: 'SETTLED', settlement }
+  return { status: 'SETTLED', settlement, live_comparison: settlement.live_comparison }
 }
 export function reportShadow({ podcastDir = ROOT, now = new Date(), rawVerifier = verifyRawOutcome } = {}) {
   const p = policy(podcastDir), index = logRows(podcastDir, INDEX_PATH), ledger = logRows(podcastDir, LEDGER_PATH)
@@ -383,7 +428,8 @@ export function reportShadow({ podcastDir = ROOT, now = new Date(), rawVerifier 
           : !ledger.some(s => s.episode === ep) ? (settled ? 'ORPHAN_SETTLEMENT' : 'PENDING_SETTLEMENT') : 'SETTLED' }
     })
   return { schema_version: 'q3-confirmation-shadow-report/v1', experiment_id: ID,
-    calendar_weeks: calendarWeeks, review_due: settlements.length >= p.promotion.review_by_complete_week,
+    live_comparisons: [...issuances.keys()].map(ep => liveComparison(podcastDir, ep)).filter(Boolean),
+    paired_comparator: 'original_frozen_experiment_live', calendar_weeks: calendarWeeks, review_due: settlements.length >= p.promotion.review_by_complete_week,
     registered_weeks: index.length, complete_weeks: settlements.length, pending_episodes: index.filter(row => !ledger.some(s => s.episode === row.episode)).map(row => row.episode),
     arms, weekly_pairs: settlements.map(s => ({ episode: s.episode, utility: Object.fromEntries(ARMS.map(a => [a, s.arms[a].utility])) })),
     promotion: { automatic: false, review_ready: reviewReady, review_window: '8–12 complete prospective weeks',
@@ -393,8 +439,8 @@ export function reportShadow({ podcastDir = ROOT, now = new Date(), rawVerifier 
 export async function main(argv = process.argv.slice(2)) {
   try {
     const [command, ...args] = argv
-    if (!['issue', 'settle', 'report'].includes(command) || (command === 'report' ? args.length !== 0 : args.length !== 2 || args[0] !== '--episode')) fail('usage: issue|settle --episode ep<N>; report')
-    const result = command === 'issue' ? issueShadow({ episodeArg: args[1] })
+    if (!['issue', 'settle', 'annotate-live', 'report'].includes(command) || (command === 'report' ? args.length !== 0 : args.length !== 2 || args[0] !== '--episode')) fail('usage: issue|settle|annotate-live --episode ep<N>; report')
+    const result = command === 'annotate-live' ? annotateShadowLive({ episodeArg: args[1] }) : command === 'issue' ? issueShadow({ episodeArg: args[1] })
       : command === 'settle' ? await settleShadow({ episodeArg: args[1] }) : reportShadow()
     console.log(JSON.stringify(result, null, 2)); return 0
   } catch (error) {

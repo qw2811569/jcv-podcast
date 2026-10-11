@@ -1,3 +1,4 @@
+import { disclosureStockName } from './disclosure-stock-name.mjs'
 import { readPromotionState, promotionOriginalFile } from './ep62-promotion-state.mjs'
 // R066 seals original EP62 bytes; R3 may promote only the eleven sealed outputs.
 import fs from 'node:fs'
@@ -6,6 +7,9 @@ import crypto from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { legacySeatRankings, rankPublicSeats, R065_POLICY_SHA256 } from './biaotai-seat-policy.mjs'
 import { replayEvaluationsFromSourceEvidence, resolvePrefixFromEvaluationMap } from '../preflight-new-call.mjs'
+// This entry froze the pre-fix disclosure grammar. Future candidates use the
+// shared corrected rule; sealed legacy bytes remain an exact historical fact.
+const LEGACY_DISCLOSURE_ENTRY_SHA256 = '72a992f8996e14839e95a60b49d45385e8ee0103531f061cd88c0f682ce202d3'
 export const R066_LINE_SHA256 = '82b3770dfc971cae684c54acf1bb3eaf1d3e6f428d8d7fe49d94511bef47e6a3'
 export const EP62_SCAN_SHA256 = '07792caf8655783aa76e4e4c7c747269cf1b4e18cbb94b16fb8305d8328c5379'
 export const R066_DEADLINE = '2026-10-12T01:00:00Z'
@@ -118,11 +122,11 @@ export function r066CardProjection(scan,preflight,oldCard) {
  return card
 }
 export const r066UpdateDate=at=>{const d=new Date(at),date=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(d),day=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Taipei',weekday:'short'}).format(d);return `${date}(${day})`}
-export function r066DisclosureProjection(card) {
+export function r066DisclosureProjection(card, {legacy=false}={}) {
  // Match freeze-published-calls' retrospective matrix fields and visible-name rule.
  return card.ranking.map(r=>{
-  const rowText=`${r.name} ${r.code}`,name=rowText.match(new RegExp(`([\\u4e00-\\u9fa5]{2,8}(?:-KY)?)[*＊†\\s]*${r.code}`))
-  return {code:r.code,name:name?name[1]:null,card_role:'matrix',layer:'retrospective',nature:['① 埋伏股','② 已發動','③ 雙賣風險','④ 法人分歧'][r.quadrant-1],scored:false,is_recommendation:false,note:'卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）'}
+  const name=disclosureStockName(`${r.name} ${r.code}`,r.code,{legacy})
+  return {code:r.code,name,card_role:'matrix',layer:'retrospective',nature:['① 埋伏股','② 已發動','③ 雙賣風險','④ 法人分歧'][r.quadrant-1],scored:false,is_recommendation:false,note:'卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）'}
  })
 }
 function fixedArtifactSet(base) {
@@ -168,7 +172,7 @@ function validateCandidate(root,a,base,{reviews=true,sealed=null,promotion=null}
  expectedCard.r066_authority=authority
  requireThat(isDeepStrictEqual(card,expectedCard),'card-data changed outside reselection projection')
  requireThat(isDeepStrictEqual(frozen.hybrid_selection_authority,card.hybrid_selection_authority) && isDeepStrictEqual(forecast.selection_policy,{hybrid_selection_authority:card.hybrid_selection_authority}),'contract/frozen hybrid authority differs from new card')
- const oldPub={...base.snapshot,disclosure:r066DisclosureProjection(card),calls:pub.calls,issued_at:a.prepared_at,card_html_sha256:a.outputs[base.html],assets:base.snapshot.assets.map(x=>({...x,sha256:a.outputs[`${path.posix.dirname(base.html)}/${x.file}`],bytes:readR066Bytes(root,a.files[`${path.posix.dirname(base.html)}/${x.file}`]).length}))}
+ const oldPub={...base.snapshot,disclosure:r066DisclosureProjection(card,{legacy:sealed?.sha256===LEGACY_DISCLOSURE_ENTRY_SHA256}),calls:pub.calls,issued_at:a.prepared_at,card_html_sha256:a.outputs[base.html],assets:base.snapshot.assets.map(x=>({...x,sha256:a.outputs[`${path.posix.dirname(base.html)}/${x.file}`],bytes:readR066Bytes(root,a.files[`${path.posix.dirname(base.html)}/${x.file}`]).length}))}
  requireThat(isDeepStrictEqual(pub,oldPub),'snapshot changed beyond new seats and artifacts')
  const newHtml=readR066Bytes(root,a.files[base.html]).toString(),oldHtml=readR066Bytes(root,original(base.html)).toString()
  const role=h=>{const start=h.lastIndexOf('<section',h.indexOf('data-role="reveal"'));return h.slice(start,h.indexOf('</section>',start)+10)}

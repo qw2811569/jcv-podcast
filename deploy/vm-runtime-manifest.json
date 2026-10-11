@@ -491,7 +491,7 @@
     },
     {
       "path": "podcast/tools/freeze-published-calls.mjs",
-      "sha256": "97473a56c3496f80d231a1eab5735c1036acf54b9a119cae887a2f4f8880ee05"
+      "sha256": "fadffcec58f1e6a2e0de58b9f90090a53cb90b2e0d686231dbaa85e6178107f1"
     },
     {
       "path": "podcast/tools/gen-sector-card.mjs",
@@ -606,6 +606,10 @@
       "sha256": "148061244556095f8e29ede4af464004cc0cfe71a9f82a6671d76a3fed877424"
     },
     {
+      "path": "podcast/tools/lib/disclosure-stock-name.mjs",
+      "sha256": "2c1b315c7b15d83b2f50032e62f41aa87b9fb4ccddccb18df068b5de2db57db9"
+    },
+    {
       "path": "podcast/tools/lib/editorial-intake.mjs",
       "sha256": "fde7ef102d248015102be34afe14fcef1d9ce43f2fb3c972c4c0638657cff1ad"
     },
@@ -615,7 +619,7 @@
     },
     {
       "path": "podcast/tools/lib/ep62-reselection.mjs",
-      "sha256": "d601d16c1faa4abc44bfa74124d7a7aea180ce31552729b73b9e4c10c84a7ea2"
+      "sha256": "6a2dc34e2b4a688d765161475051fbabf9f981b5b5ac271aee2ae6dd64291be0"
     },
     {
       "path": "podcast/tools/lib/episode-artifacts.mjs",
@@ -651,7 +655,7 @@
     },
     {
       "path": "podcast/tools/lib/friday-copy-amendment.mjs",
-      "sha256": "5d56a180c26501e8547b67629379e2a8830406a9df12ab06b3b1d39cdc3a82bc"
+      "sha256": "bae4204a566af61579f4f91fcc1fdcc991e14e343e03b254c9d72650a433cfe7"
     },
     {
       "path": "podcast/tools/lib/friday-fixed-units.mjs",
@@ -1087,7 +1091,7 @@
     },
     {
       "path": "podcast/tools/q3-confirmation-shadow.mjs",
-      "sha256": "6e1a58a8a369ad0bc361c7c5a8b5fe3366ad9a1a8dc4b4a951576c9ed92a274d"
+      "sha256": "b6fec4e233d28d586a197917c58cc85855f6bbe56737484138bdbbaad310a93a"
     },
     {
       "path": "podcast/tools/record-research-mainline-missed.mjs",
@@ -1207,11 +1211,15 @@
     },
     {
       "path": "podcast/tools/selection-validation.mjs",
-      "sha256": "415beae2712214890149f468229d1e478f3b43b0d0b62f13fa3f774d05b1a7b5"
+      "sha256": "68e9ebf0d7ac7c8ff57ab1000b7ab0139a64f77ab1b84cbb27727c13a65a6a02"
     },
     {
       "path": "podcast/tools/send-ops-alert.mjs",
       "sha256": "00c95dd2b1b1f5d9640633470f13b60a9b255ede4c5ba9a356d0ee4fd9328141"
+    },
+    {
+      "path": "podcast/tools/settle-ep62-background.mjs",
+      "sha256": "4c0957840ef5957b81f4641b202acab43c617d020086fd36f24fb5335df1b13f"
     },
     {
       "path": "podcast/tools/settle-research-mainline.mjs",

@@ -332,3 +332,14 @@ export function fridayArtifactFileForPath(target) {
  const root=parts.slice(0,index).join(path.sep)||path.sep
  return fridayArtifactFile(root,target)
 }
+
+// Research readers must replay the old experiment from sealed originals while
+// public settlement uses the effective registered population.
+export function resolveEP62ResearchSources(podcastDir, episodeArg) {
+ if(episodeArg!=='ep62')return null
+ const root=path.resolve(podcastDir),prefix='data/card-jobs/ep62'
+ if(!['friday-reselections.jsonl','reselection-versions','friday-reselection-promotions.jsonl','promotion-seals'].some(rel=>fs.existsSync(path.join(root,prefix,rel))))return null
+ const view=resolveFridayCopy({podcastDir:root,episodeArg})
+ demand(view.reselection,'R066 research source registration missing')
+ return view
+}

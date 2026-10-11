@@ -1,0 +1,33 @@
+{
+  "scope": "R4 development candidate; not deployment acceptance",
+  "files": [
+    {
+      "path": "podcast/tools/selection-validation.mjs",
+      "sha256": "68e9ebf0d7ac7c8ff57ab1000b7ab0139a64f77ab1b84cbb27727c13a65a6a02"
+    },
+    {
+      "path": "podcast/tools/q3-confirmation-shadow.mjs",
+      "sha256": "b6fec4e233d28d586a197917c58cc85855f6bbe56737484138bdbbaad310a93a"
+    },
+    {
+      "path": "podcast/tools/freeze-published-calls.mjs",
+      "sha256": "fadffcec58f1e6a2e0de58b9f90090a53cb90b2e0d686231dbaa85e6178107f1"
+    },
+    {
+      "path": "podcast/tools/lib/ep62-reselection.mjs",
+      "sha256": "6a2dc34e2b4a688d765161475051fbabf9f981b5b5ac271aee2ae6dd64291be0"
+    },
+    {
+      "path": "podcast/tools/lib/friday-copy-amendment.mjs",
+      "sha256": "bae4204a566af61579f4f91fcc1fdcc991e14e343e03b254c9d72650a433cfe7"
+    },
+    {
+      "path": "podcast/tools/lib/disclosure-stock-name.mjs",
+      "sha256": "2c1b315c7b15d83b2f50032e62f41aa87b9fb4ccddccb18df068b5de2db57db9"
+    },
+    {
+      "path": "podcast/tools/settle-ep62-background.mjs",
+      "sha256": "4c0957840ef5957b81f4641b202acab43c617d020086fd36f24fb5335df1b13f"
+    }
+  ]
+}

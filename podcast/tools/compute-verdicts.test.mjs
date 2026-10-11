@@ -17,6 +17,7 @@ const fixtureFiles = [
   'tools/lib/friday-release-markers.mjs',
   'tools/lib/ep62-reselection.mjs',
   'tools/lib/ep62-promotion-state.mjs',
+  'tools/lib/disclosure-stock-name.mjs',
   'tools/preflight-new-call.mjs',
   'tools/lib/biaotai-seat-policy.mjs',
   'tools/lib/q1-sector-confirmation.mjs',

@@ -111,3 +111,75 @@ R3 新增 13 項（完整測試名稱）：
 runtime pin 清單 `runtime-files-for-pin.json` 已更新 32 個 runtime SHA，R3 8 檔（升格 CLI、新 state lib、兩個 resolver、disclosure、carousel、cowork、formal provenance checker）；部署 manifest 仍由主責 pin，本輪未部署。test-only 清單保留原項目，`ep62-reselection.test.mjs` 加 R3 coverage；compute／forecast fixture 補新 module 的閉包依賴，scanner-history 測試在登記後明確讀 archive 原卡。
 
 未 commit／push、Notion／IG／mark-published／部署／刪鎖；未修改 P1／P2，未改門檻、觀察窗、基準、候選池、交易事實。交回 Claude 只執行上方 read-only check 和正式 promotion，完成後確認 COMPLETED／11 live SHA／resolver；兩個研究 reader 的後續限制不可當作公開名單已回退。
+
+
+## R4：EP64 開獎讀者與獨立背景研究入口（2026-10-11(Sun)）
+
+狀態：R4 開發候選已完成，交回主責 pin；HEAD `41d41f1066666ba37d850d5eecf70f0676fa2b77` 不變。shared-context revision 11 PASS；native instance `jcv-code-dev`／project `serious-courage-498515-g0`／zone `asia-east1-b`，見 `r4-environment-readback.json`。沒有部署或任何公開發布。
+
+### 四項修法
+
+1. `selection-validation.mjs` 辨識 `ep62-r066-validation-issuance/v1`，透過完整 R064／R066／promotion resolver 驗證登記，再檢查 `original_issuance_sha256` 與留存舊 warning issuance、原 policy／projection 的綁定，另驗新 calls／r7 policy／preflight SHA。immutable producer 的 `CANDIDATE` bytes 不改；只在讀取 view 以 entry 的 `frozen_at` 作有效 `FROZEN` 時間。EP64 公開母體是 **6672／4979／6488／4763／4915**，forward cohort 明載 R066 entry SHA／原 issuance SHA；其他集數仍走原 validator。實際 EP62 readback `r4-warning-readback.json` 是 `FROZEN, existing=true`，沒有重寫 issuance。
+2. `q3-confirmation-shadow.mjs` 重建 EP62 experiment 時，所有已留存的來源改由 `reselection-versions/<subject>/originals/` 讀取、驗原 SHA。既有 shadow issuance／population 不重寫。**`arms.live`、paired utility 的對照仍為原實驗 4979／2449**；現行公開 Q3 **4979／6488** 另明載於 `live_comparison`，不當成新實驗補換舊 arms。已實跑 `annotate-live --episode ep62`，append-only 獨立檔為 `data/strategy-evaluation/q3-confirmation-shadow-live-amendments.jsonl`；含 `registered_at=2026-10-11T05:25:31.499Z`、entry SHA `72a992f8996e14839e95a60b49d45385e8ee0103531f061cd88c0f682ce202d3`、COMPLETED promotion SHA 與原件 refs。首次／重跑讀回仍只有一列，SHA `5698d034ac50f4264350551865aa41cfa8082aeb27b15f90f1fffcb33d0f847c`（`r4-annotation-idempotence.json`）。issue／settle／report 的輸出也列同一對照；註記／結算名單漂移拒絕通過。
+3. `lib/disclosure-stock-name.mjs` 是兩個 disclosure producer 的同一規則，接受中文與 `-KY` 間的 `*／＊／†`，例如 `材料*-KY` 解析為 `材料-KY`。freeze 的非 disclosure 歷史計分分支保持既有行為。只有已登記 entry `72a992f8…` 的 sealed 重播綁定舊 grammar，因此現行 EP62 4763 disclosure 的 **name 仍為 null**；後續 freeze／新候選才用修正後規則，沒有重寫既有卡、登記、archive 或升格 bytes。
+4. 新增 `settle-ep62-background.mjs`，只由 R066 原件取 **2449／6805／8021** 的 calls／profile，沿用原 Q3 門檻與既有 `evaluateQ4ReturnBand`；觀察窗 **2026-10-12(Mon)～2026-10-16(Fri)**、計價基準 **2026-10-08(Thu)** 與原報酬指數不變。使用既有官方 reveal collector 與 pinned raw verifier；缺結果／非法數值／缺 raw／來源或窗口漂移，一律不寫研究結果。collector 的 private population／definition-lock 僅存在 disposable temporary root，公開 `definition-lock.json`、`verdicts.computed.json`、`scoring-population.json` 及卡面均不寫。研究 results 每列 `background_only=true, scored=false`。
+
+### 背景結算入口
+
+在 P3 repo root、EP64 開獎且觀察窗已收盤後執行：
+
+```bash
+node podcast/tools/settle-ep62-background.mjs --episode ep64
+```
+
+唯一研究成績檔：`podcast/data/strategy-evaluation/ep62-r066-background-settlements.jsonl`。首次 create-only append，保留完整 outcome／raw hashes／原件 refs／entry 與 promotion SHA；重跑只重驗，回 `VERIFIED` 且 bytes 不變。它不接卡面與公開 verdict pipeline。raw 留在 P3 的 `data/raw/<sha>.json`，後續重播仍需留存。若行情未齊或 raw 驗證失敗，修復資料來源後重跑同命令，不手填 0 或公開成績。
+
+目前實跑回 `NOT_DUE`，due **2026-10-16(Fri) 13:30 Asia/Taipei**，沒有發出行情查詢或建立研究成績檔，見 `r4-background-not-due.json`。到期寫檔與算分已由隔離 synthetic producer fixture 驗證；尚無 EP64 真實市場結算結果。
+
+Q3 註記可用同一命令冪等重驗：
+
+```bash
+node podcast/tools/q3-confirmation-shadow.mjs annotate-live --episode ep62
+node podcast/tools/q3-confirmation-shadow.mjs report
+```
+
+EP64 到期的既有 Q3 實驗另執行 `settle --episode ep62`，其 `arms.live` 固定原實驗兩檔，並輸出現行公開兩檔的註記。
+
+### 測試與原件界線
+
+- `r4-tdd-red.log`：初始 R4 **0/5 PASS，5 個必要失敗**（舊 envelope／新版 live roster／缺股名 helper／缺背景入口）。
+- `r4-targeted-final.log`／`.exit`：新增 R4 **10/10 PASS**，exit 0；完整名稱如下。
+- `r4-runtime-final.log`／`.exit`：`npm run -s test:podcast-runtime` **1547/1547 PASS**，exit 0。R066 單檔 51 項（原 42＋R4 9）；freeze CLI 的第 10 項另在 targeted／reader suite。
+- `r4-reader-regression-final.log`／`.exit`：selection-validation／Q3 shadow／freeze-published-calls **106/106 PASS**，含公開 freeze CLI 與 browser 見證；isolated fixtures 改讀留存原件，補齊 reader 新 module 的閉包依賴。原 `r4-reader-regression-attempt.log` 有 fixture 缺件失敗，不是驗收證據。
+- `r4-python-final.log`／`.exit`：`cd podcast && python3 -m unittest discover -s tests` **214/214 PASS**，exit 0，MUTATION_GATE=PASS。
+- `git diff --check` PASS。`r4-invariants-readback.json`：**2695 個既有受保護檔案 SHA 全部不變**，包括 EP62 全部既有檔、R066 entry／promotion／候選／留存原件、owner rulings 與 review originals。EP62 4763 name=null 的 native resolver 驗證仍通過。
+- `r4-runtime-attempt.log` 的 1545 PASS 是追加最後兩個 negative tests 前的中間結果；只認 final 1547。`r4-readers-green-attempt.log`／`r4-targeted-attempt.log` 仍有中間失敗，不能當 PASS。
+
+- `R4 warning reader accepts registered R066, binds original issuance and never rewrites it`
+- `R4 EP64 warning report uses only new public five, with registered R066 provenance`
+- `R4 Q3 old experiment replays originals, appends explicit live note and retains old paired comparator`
+- `R4 future disclosure recognizes interior star KY; registered EP62 legacy null still verifies`
+- `R4 background research entry exists and cannot run before locked window closes`
+- `R4 background settles original three with unchanged Q3/Q4 thresholds, append-only and public isolation`
+- `R4 background missing outcome/raw evidence fails before the first research append`
+- `R4 Q3 settled output and report explicitly pair against original two, reject note/settlement drift`
+- `R4 warning refuses an unregistered CANDIDATE and forged replacement of registered issuance`
+- `R4 freeze matrix disclosure reads material star KY through shared visible-name rule`
+
+### Runtime pin 清單
+
+機器可讀清單：`r4-runtime-files-for-pin.json`。下表是本輪 7 個新增／修改 runtime 的完整 SHA256；tests／review receipts 不混入 runtime 清單。
+
+| Runtime 檔 | SHA256 |
+|---|---|
+| `podcast/tools/selection-validation.mjs` | `68e9ebf0d7ac7c8ff57ab1000b7ab0139a64f77ab1b84cbb27727c13a65a6a02` |
+| `podcast/tools/q3-confirmation-shadow.mjs` | `b6fec4e233d28d586a197917c58cc85855f6bbe56737484138bdbbaad310a93a` |
+| `podcast/tools/freeze-published-calls.mjs` | `fadffcec58f1e6a2e0de58b9f90090a53cb90b2e0d686231dbaa85e6178107f1` |
+| `podcast/tools/lib/ep62-reselection.mjs` | `6a2dc34e2b4a688d765161475051fbabf9f981b5b5ac271aee2ae6dd64291be0` |
+| `podcast/tools/lib/friday-copy-amendment.mjs` | `bae4204a566af61579f4f91fcc1fdcc991e14e343e03b254c9d72650a433cfe7` |
+| `podcast/tools/lib/disclosure-stock-name.mjs` | `2c1b315c7b15d83b2f50032e62f41aa87b9fb4ccddccb18df068b5de2db57db9` |
+| `podcast/tools/settle-ep62-background.mjs` | `4c0957840ef5957b81f4641b202acab43c617d020086fd36f24fb5335df1b13f` |
+
+Test-only 變動：`ep62-reselection.test.mjs`、`q3-confirmation-shadow.test.mjs`、`freeze-published-calls.test.mjs`、`compute-verdicts.test.mjs`、`forecast-contract-qualifiers.test.mjs`、`testlib/q3-reveal-fixture.mjs`。
+
+沒有 commit／push、Notion／IG／mark-published／部署／刪鎖；沒有寫 P1／P2、改交易事實、門檻、觀察窗或基準。主責下一步 pin 上述 runtime，EP64 到期才跑真實公開開獎／獨立研究結算。精簡接續檔 `r4-handoff.md` 留在 P3；依本輪不碰 P1 的明確界線，不寫外部 `/app/test/.tmp`。

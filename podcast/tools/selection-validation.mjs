@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // A small, offline warning-selection experiment. Never writes a public call or verdict.
+import { resolveEP62ResearchSources } from './lib/friday-copy-amendment.mjs'
 import { auditPublicSeatPolicy } from './lib/biaotai-seat-policy.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -271,6 +272,29 @@ function validateIssuance(issuance, { n, policyRef, projection }) {
   const stamped = Date.parse(issuance.frozen_at), deadline = Date.parse(`${dateKey(projection.window.start)}T09:00:00+08:00`)
   if (!Number.isFinite(stamped) || (issuance.status === 'FROZEN') !== (stamped < deadline)) fail(`ep${n} issuance status/clock mismatch`)
 }
+function resolveWarningIssuance(root, n, issuance, policyRef, projection, read) {
+  const view = n === 62 ? resolveEP62ResearchSources(root, 'ep62') : null
+  if (view && issuance.schema_version !== 'ep62-r066-validation-issuance/v1') fail('registered R066 issuance schema drift')
+  if (n !== 62 || issuance.schema_version !== 'ep62-r066-validation-issuance/v1') {
+    validateIssuance(issuance, { n, policyRef, projection }); return issuance
+  }
+  if (!view) fail('R066 issuance requires sealed registration')
+  const entry = view.reselection, original = rel => entry.original_files[rel]
+  const originalRel = original('ep62/selection-validation-issuance.json')
+  const oldIssuance = read(originalRel)
+  if (issuance.original_issuance_sha256 !== sha(fs.readFileSync(localPath(root, originalRel)))) fail('R066 original issuance SHA drift')
+  const oldProjection = callsProjection(read(original('ep62/published-calls.json')), read(original('ep62/forecast-contracts.json')), read(original('ep62/biaotai-scan.json')))
+  validateIssuance(oldIssuance, { n, policyRef, projection: oldProjection })
+  if (!isDeepStrictEqual(issuance.calls, view.snapshot.calls)
+    || issuance.policy_sha256 !== entry.authority.policy_sha256
+    || issuance.preflight_sha256 !== entry.outputs['ep62/r066-preflight.json']
+    || !isDeepStrictEqual(projection, callsProjection(view.snapshot, view.forecast, read('ep62/biaotai-scan.json')))) fail('R066 validation issuance/projection binding drift')
+  // CANDIDATE is immutable producer bytes. Registration supplies the effective
+  // FROZEN timestamp; this normalized view is never written to the issuance file.
+  return { ...oldIssuance, status: 'FROZEN', frozen_at: entry.frozen_at, projection,
+    reselection: { ruling: 'R066', registered_at: entry.frozen_at, entry_sha256: entry.sha256,
+      original_issuance_sha256: issuance.original_issuance_sha256, public_codes: view.snapshot.calls.map(c => c.code) } }
+}
 function writeJson(root, relative, value, exclusive = false) {
   const target = localPath(root, relative, { output: true })
   fs.mkdirSync(path.dirname(target), { recursive: true })
@@ -291,8 +315,8 @@ export function freezeSelectionValidation({ podcastDir = ROOT, episodeArg, now =
   if (!Number.isFinite(stamp.getTime())) fail('invalid freeze clock')
   if (fs.existsSync(path.join(podcastDir, relative))) {
     const existing = read(relative)
-    validateIssuance(existing, { n, policyRef, projection })
-    return { status: existing.status, existing: true }
+    const resolved = resolveWarningIssuance(podcastDir, n, existing, policyRef, projection, read)
+    return { status: resolved.status, existing: true, ...(resolved.reselection ? { reselection: resolved.reselection } : {}) }
   }
   if (previewCalls !== null) return { status: 'READY_TO_FREEZE', preview: true }
   const status = stamp.getTime() < Date.parse(`${dateKey(projection.window.start)}T09:00:00+08:00`) ? 'FROZEN' : 'MISSED_ISSUANCE'
@@ -388,13 +412,13 @@ export function buildSelectionValidationReport({ podcastDir = ROOT, episodeArg, 
       forward.push({ episode: `ep${n}`, status: n === 52 ? 'PILOT_NOT_CAPTURED' : 'MISSING_ISSUANCE', kind: n === 52 ? 'PILOT' : 'WEEKLY' })
       continue
     }
-    const issuance = read(relative)
+    const storedIssuance = read(relative)
     const fresh = callsProjection(read(`ep${n}/published-calls.json`), read(`ep${n}/forecast-contracts.json`), read(`ep${n}/biaotai-scan.json`))
-    validateIssuance(issuance, { n, policyRef: refs.get(POLICY_PATH), projection: fresh })
+    const issuance = resolveWarningIssuance(podcastDir, n, storedIssuance, refs.get(POLICY_PATH), fresh, read)
     const closed = dateKey(issuance.projection.window.end) <= cutoff
     const outcomeCalls = allCalls.filter(x => x.source_episode === `ep${n}`)
     const featuresComplete = issuance.projection.calls.every(x => ARMS.every(a => x.decisions[a] !== 'UNKNOWN_FEATURE'))
-    forward.push({ episode: `ep${n}`, kind: issuance.kind, frozen_at: issuance.frozen_at, window: issuance.projection.window,
+    forward.push({ episode: `ep${n}`, ...(issuance.reselection ? { reselection: issuance.reselection } : {}), kind: issuance.kind, frozen_at: issuance.frozen_at, window: issuance.projection.window,
       status: issuance.status !== 'FROZEN' ? issuance.status : !featuresComplete ? 'INCOMPLETE_FEATURES' : closed ? (outcomeCalls.length === issuance.projection.calls.length && outcomeCalls.every(x => x.comparable) ? 'SETTLED' : 'INCOMPLETE_SETTLEMENT') : 'PENDING_WINDOW',
       divergent: issuance.projection.calls.some(x => x.quadrant >= 3 && x.decisions.C !== 'UNKNOWN_FEATURE' && x.decisions.C !== x.decisions.A),
       settlement: closed && issuance.status === 'FROZEN' ? Object.fromEntries(ARMS.map(a => [a, grouped(outcomeCalls, x => `Q${x.quadrant}/${x.issuance_profile}`, a)])) : null })

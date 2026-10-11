@@ -55,8 +55,8 @@ function fixture() {
   linkWorkspaceNodeModules(root)
   fs.mkdirSync(path.join(root, 'tools'), { recursive: true })
   fs.mkdirSync(path.join(root, 'tools/lib'), { recursive: true })
-  for (const moduleName of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs']) fs.copyFileSync(path.join(toolsDir, 'lib', moduleName), path.join(root, 'tools/lib', moduleName))
-  for (const f of ['freeze-published-calls.mjs']) {
+  for (const moduleName of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs', 'disclosure-stock-name.mjs', 'ep62-reselection.mjs', 'ep62-promotion-state.mjs', 'biaotai-seat-policy.mjs', 'q1-sector-confirmation.mjs', 'strategy-governance.mjs', 'workspace-roots.mjs']) fs.copyFileSync(path.join(toolsDir, 'lib', moduleName), path.join(root, 'tools/lib', moduleName))
+  for (const f of ['freeze-published-calls.mjs', 'preflight-new-call.mjs']) {
     fs.copyFileSync(path.join(toolsDir, f), path.join(root, 'tools', f))
   }
   fs.copyFileSync(
@@ -119,8 +119,8 @@ function publicFixture(t, { zeroCall = false } = {}) {
   const cardDir = path.join(episodeDir, '下週族群風向')
   fs.mkdirSync(path.join(tools, 'lib'), { recursive: true })
   fs.mkdirSync(cardDir, { recursive: true })
-  fs.copyFileSync(path.join(toolsDir, 'freeze-published-calls.mjs'), path.join(tools, 'freeze-published-calls.mjs'))
-  for (const moduleName of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs']) fs.copyFileSync(path.join(toolsDir, 'lib', moduleName), path.join(tools, 'lib', moduleName))
+  for (const name of ['freeze-published-calls.mjs','preflight-new-call.mjs']) fs.copyFileSync(path.join(toolsDir, name), path.join(tools, name))
+  for (const moduleName of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs', 'disclosure-stock-name.mjs', 'ep62-reselection.mjs', 'ep62-promotion-state.mjs', 'biaotai-seat-policy.mjs', 'q1-sector-confirmation.mjs', 'strategy-governance.mjs', 'workspace-roots.mjs']) fs.copyFileSync(path.join(toolsDir, 'lib', moduleName), path.join(tools, 'lib', moduleName))
   fs.mkdirSync(path.join(tools, 'lib'), { recursive: true })
   fs.copyFileSync(path.join(toolsDir, 'lib/finalization-gap.mjs'), path.join(tools, 'lib/finalization-gap.mjs'))
   fs.copyFileSync(
@@ -1147,4 +1147,15 @@ test('EP54 起缺 selection-validation.mjs 直接 BLOCK，不 fail-open', (t) =>
   assert.match(result.stderr, /需要 selection validation freeze，但 tools\/selection-validation\.mjs 載入或來源預驗失敗/u)
   assert.match(result.stderr, /不得手造 issuance 或回填時間/u)
   assert.equal(fs.existsSync(path.join(f.episodeDir, 'published-calls.json')), false)
+})
+
+test('R4 freeze matrix disclosure reads material star KY through shared visible-name rule',t=>{
+ const root=fixture();t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
+ const htmlPath=path.join(root,'ep46/下週族群風向/EP46-下週族群風向.html')
+ const html=fs.readFileSync(htmlPath,'utf8')
+ const updated=html.replace(/(<section[^>]*data-role="matrix"[^]*?<tbody>)/u,'$1<tr data-stock-code="4763"><td>材料*-KY 4763</td><td>法人分歧</td></tr>')
+ assert.notEqual(updated,html);fs.writeFileSync(htmlPath,updated)
+ const result=run(root,['--force']);assert.equal(result.status,0,result.stderr||result.stdout)
+ const published=JSON.parse(fs.readFileSync(path.join(root,'ep46/published-calls.json')))
+ assert.equal(published.disclosure.find(r=>r.code==='4763').name,'材料-KY')
 })

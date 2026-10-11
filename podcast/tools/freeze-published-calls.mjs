@@ -11,6 +11,7 @@ import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // 母體邊界（§2.2.6 · 2026-07-25 R14 收窄）：
 //   舊 lane：計分母體＝卡④四象限（data-role="quadrants"／"ranking"）點名的個股。
 //   thesis-led lane：計分母體＝public finalization.exact_call_ids；比較股只進 disclosure[]。
+import { disclosureStockName } from './lib/disclosure-stock-name.mjs'
 import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -696,7 +697,7 @@ if (matrix) {
     const rowText = stripTags(rm[1])
     const codes = [...rowText.matchAll(/(\d{4})\b/g)].map((m) => m[1]).filter((c) => c !== '2026')
     for (const code of new Set(codes)) {
-      const nameMatch = rowText.match(new RegExp(`([\\u4e00-\\u9fa5]{2,8}(?:-KY)?)[*＊†\\s]*${code}`))
+      const visibleName = disclosureStockName(rowText, code)
       const thesisRole = publicIssuanceContext
         ? [
             ...publicIssuanceContext.issuance.roles.ambush_candidates,
@@ -705,7 +706,7 @@ if (matrix) {
         : null
       disclosure.push({
         code,
-        name: thesisRole?.name ?? (nameMatch ? nameMatch[1] : null),
+        name: thesisRole?.name ?? visibleName,
         card_role: 'matrix',
         layer: publicIssuanceContext ? 'comparison_context' : 'retrospective',
         nature: thesisRole?.card_signal ?? cells[cells.length - 1] ?? '',
