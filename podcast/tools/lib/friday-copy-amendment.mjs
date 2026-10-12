@@ -299,7 +299,7 @@ export function amendedVisualReceipt(root,ep,receipt) {
  if(!v.latest)return receipt
  if(v.reselection) {
   const scope=path.posix.dirname(v.html).slice(ep.length+1)
-  return {...receipt,reviews:receipt.reviews.map(r=>r.scope===scope?{...r,reviewed_by:'Codex＋Claude',reviewed_at:v.copy_cleanup?.at??v.reselection.frozen_at,note:`${v.copy_cleanup?'R067':'R066'} 同 subject 1080／240 實看 ${v.copy_cleanup?.subject??v.reselection.subject}`,pngs:v.snapshot.assets.map(a=>({rel:`${scope}/${a.file}`,sha256:a.sha256}))}:r)}
+  return {...receipt,reviews:receipt.reviews.map(r=>r.scope===scope?{...r,reviewed_by:'Codex＋Claude',reviewed_at:v.copy_cleanup?.at??v.reselection.frozen_at,note:`${v.copy_cleanup?v.copy_cleanup.ruling:'R066'} 同 subject 1080／240 實看 ${v.copy_cleanup?.subject??v.reselection.subject}`,pngs:v.snapshot.assets.map(a=>({rel:`${scope}/${a.file}`,sha256:a.sha256}))}:r)}
  }
  const a=read(root,v.latest.acceptance.path)
  demand(hash(root,`${ep}/visual-signoff.json`)===a.visual_base_sha256, '原 visual 收據改變')

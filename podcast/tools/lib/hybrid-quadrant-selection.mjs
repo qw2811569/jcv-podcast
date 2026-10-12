@@ -180,11 +180,13 @@ export function evaluateHybridCarouselCopy({
   quadrantTotal,
   copyBindings,
   q1ProcessState = null,
+  facePolicy = null,
 }) {
   const errors = []
+  const noExplanations=facePolicy==='R068'
   const kickerMatch = normalizeCopy(coverKicker).match(/兩市\s*(?:僅\s*)?(\d+(?:\.\d+)?)%\s*(?:個股\s*)?上漲/u)
   const expectedKickerPct = Math.round(Number(copyBindings?.cover_kicker?.value))
-  if (!kickerMatch || Number(kickerMatch[1]) !== expectedKickerPct) {
+  if (!(noExplanations && !normalizeCopy(coverKicker)) && (!kickerMatch || Number(kickerMatch[1]) !== expectedKickerPct)) {
     errors.push(`hybrid 封面「兩市（僅）N% 上漲」必須 exact 綁定兩市廣度四捨五入值 ${expectedKickerPct}%：實際=${coverKicker || '(empty)'}`)
   }
   const normalizedCoverSub = String(coverSub ?? '').replace(/\s+/gu, ' ')
@@ -192,7 +194,7 @@ export function evaluateHybridCarouselCopy({
   const expectedRemaining = copyBindings?.cover_non_q1_count?.value
   const terminalQ1 = HYBRID_PROCESS_TERMINAL_STATUSES.includes(q1ProcessState)
   const cleanCopy = /^下週\s*\d+\s*檔$/u.test(normalizeCopy(rankingTitle))
-  if(cleanCopy && terminalQ1 && !/本週研究結論：不選股(?:（未正式發行）)?|本週研究結論：有候選|研究主線有候選但雙方未簽核，未正式發行/u.test(normalizeCopy(q1QuadrantText))) errors.push('R067 Q1 缺可見研究結論')
+  if(cleanCopy && terminalQ1 && !/(?:本週研究結論：)?不選股(?:（未正式發行）)?|(?:本週研究結論：)?有候選|研究主線有候選但雙方未簽核，未正式發行/u.test(normalizeCopy(q1QuadrantText))) errors.push('R067 Q1 缺可見研究結論')
   if (terminalQ1) {
     const forward = normalizeCopy(forwardRenderedText)
     const q1Cell = normalizeCopy(q1QuadrantText)
@@ -201,13 +203,13 @@ export function evaluateHybridCarouselCopy({
       errors.push('hybrid Q1 未發行，前瞻卡面不得在其他位置改稱 0 檔、CASH 或空手')
     }
   }
-  if (terminalQ1 ? !new RegExp(`下週\\s*${expectedRemaining}\\s*檔`, 'u').test(normalizedCoverSub)
+  if (noExplanations && cleanCopy ? !new RegExp(`^下週\\s*${quadrantTotal}\\s*檔$`, 'u').test(normalizeCopy(coverSub)) : terminalQ1 ? !new RegExp(`下週\\s*${expectedRemaining}\\s*檔`, 'u').test(normalizedCoverSub)
     : !remainingMatch || Number(remainingMatch[1]) !== expectedRemaining) {
     errors.push(`hybrid 封面副標「其餘 N 檔」必須 exact 綁定非 Q1 roster 數 ${expectedRemaining}：實際=${coverSub || '(empty)'}`)
   }
   const q1Match = normalizedCoverSub.match(/埋伏\s*(\d+)\s*檔/u)
   const expectedQ1 = copyBindings?.cover_q1_count?.value
-  if (terminalQ1 ? (!cleanCopy && !/埋伏格\s*本週未發行/u.test(normalizedCoverSub)) || q1Match
+  if (noExplanations && cleanCopy ? !!q1Match : terminalQ1 ? (!cleanCopy && !/埋伏格\s*本週未發行/u.test(normalizedCoverSub)) || q1Match
     : !q1Match || Number(q1Match[1]) !== expectedQ1) {
     errors.push(`hybrid 封面副標「埋伏 N 檔」必須 exact 綁定 Q1 roster 數 ${expectedQ1}：實際=${coverSub || '(empty)'}`)
   }
@@ -231,7 +233,7 @@ export function evaluateHybridCarouselCopy({
     quadrantCounts,
     q1ProcessState,
   }))
-  errors.push(...evaluateQuadrantCountBand({
+  if(!noExplanations || /[①②③④]/u.test(normalizeCopy(matrixFootCountsText)))errors.push(...evaluateQuadrantCountBand({
     value: matrixFootCountsText,
     surface: '卡③頁腳數字帶',
     quadrantCounts,

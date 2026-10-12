@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 卡面 consumer gate：新 scanner 的 ④ 有公開入席時，手工 HTML 必須含推導後的揭露句。
+// R068: EP62 起歷史揭露驗 JSON／來源指紋；封存舊集仍驗舊卡面契約。
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -165,10 +165,10 @@ try {
   if (!htmlFiles.length) htmlFiles = fs.existsSync(epDir) ? findEpisodeHtmlFiles(epDir) : []
   if (!htmlFiles.length) throw new Error(`④ 有入席，但 ${epArg} 找不到卡 HTML`)
   const texts = htmlFiles.map((file) => htmlDisclosureText(fs.readFileSync(file, 'utf8')))
-  const error = q4DisclosureCoverageError({ ...scan, q4_disclosure: disclosureCarrier }, texts)
+  const error = q4DisclosureCoverageError({ ...scan, q4_disclosure: disclosureCarrier }, texts,{facePolicy:Number(epArg.replace(/^ep/iu,''))>=62?'R068':null})
   if (error) throw new Error(error)
   console.log(
-    `PASS: ④ 有入席，${disclosureCarrierLabel} 與 canonical HTML disclosure 都符合 prior-ledger authority；` +
+    `PASS: ④ 有入席，${disclosureCarrierLabel} 與 canonical HTML disclosure 都符合 prior-ledger authority（EP62 起 R068 只驗 JSON／收據，不要求卡面文字）；` +
     `provenance lane=${formalProvenance.lane}`,
   )
 } catch (error) {

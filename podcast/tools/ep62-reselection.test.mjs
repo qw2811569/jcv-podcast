@@ -55,12 +55,18 @@ test('candidate producer exports append-only preparation and HTML reselection',a
 
 import os from 'node:os'
 import { resolveFridayCopyBase, resolveFridayCopy, fridayArtifactFile } from './lib/friday-copy-amendment.mjs'
-import { freezeR066Reselection, hashR066File, sha, json } from './lib/ep62-reselection.mjs'
-import { prepareEP62Reselection, renderR066Html } from './prepare-ep62-reselection.mjs'
+import { freezeR066Reselection as realFreezeR066Reselection, hashR066File, sha, json } from './lib/ep62-reselection.mjs'
+import { prepareEP62Reselection as realPrepareEP62Reselection, renderR066Html } from './prepare-ep62-reselection.mjs'
+// Replay the authorized window; do not make fixture behavior depend on wall time.
+const prepareEP62Reselection=options=>realPrepareEP62Reselection({now:new Date('2026-10-11T05:00:00Z'),...options})
+const freezeR066Reselection=options=>realFreezeR066Reselection({now:new Date('2026-10-11T05:01:00Z'),...options})
+// The source is retained registration/archives, independent of the current live copy layer.
+// Resolve its immutable inventory once; each isolated fixture still re-verifies copied bytes.
+const retainedSourceBase=resolveFridayCopyBase({podcastDir:root,episodeArg:'ep62',verifyCurrent:false,promotionRecovery:true,copyCleanupRecovery:true})
 function frozenFixture(t) {
  const temp=fs.mkdtempSync(path.join(os.tmpdir(),'ep62-r066-'))
  t.after(()=>fs.rmSync(temp,{recursive:true,force:true}))
- const base=resolveFridayCopyBase({podcastDir:root,episodeArg:'ep62'})
+ const base=retainedSourceBase
  const copy=rel=>{const dest=path.join(temp,rel);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(preRegistrationFile(rel),dest)}
  const files=new Set(['decisions/owner-rulings.jsonl','data/biaotai-policy-q34-r7-2026-10-11.json','data/biaotai-seat-policy-q2-r2-2026-10-11.json',base.chain_path,base.receipt,base.archivedBase,...Object.keys(base.protected_sha256).filter(r=>r.startsWith('ep62/')),base.html,base.card,'ep62/q3-confirmation-shadow-issuance.json','ep62/q3-confirmation-shadow-population.json','ep62/card-process-receipt.json','ep62/visual-signoff.json','ep62/audience-brief.json','card-format-system.md','audience-and-tone.md','voice-profile-奎叔.md'])
  for(const e of base.entries){files.add(e.acceptance.path);files.add(`data/card-jobs/ep62/copy-versions/${e.subject}/receipt.json`);for(const r of e.reviews)files.add(r.path);for(const rel of Object.values(e.before_files))files.add(rel);for(const rel of Object.values(e.after_files))files.add(rel)}
@@ -108,7 +114,7 @@ test('pending Claude ACCEPT and UNKNOWN each block official registration',async 
  const f=frozenFixture(t),a=await prepareEP62Reselection({podcastDir:f.temp,render:false})
  assert.equal(a.status,'PREFLIGHT_BLOCKED')
  assert.equal(freezeR066Reselection({podcastDir:f.temp,episodeArg:'ep62',acceptedPath:a.acceptance_path,base:f.base}).status,'BLOCKED')
- const good=await prepareEP62Reselection({podcastDir:f.temp,sourceEvidence:syntheticSource(),render:false})
+ const good=await prepareEP62Reselection({podcastDir:f.temp,sourceEvidence:syntheticSource(),render:false,now:new Date('2026-10-11T05:00:01Z')})
  assert.match(freezeR066Reselection({podcastDir:f.temp,episodeArg:'ep62',acceptedPath:good.acceptance_path,base:f.base}).error,/ACCEPT/)
 })
 test('writer refuses registration at window open, even with earlier reviewed candidate',async t=>{
@@ -587,7 +593,8 @@ test('R4 warning refuses an unregistered CANDIDATE and forged replacement of reg
 
 // R067 fixtures are reconstructed from R066 sealed originals; never the current live revision.
 import { prepareCleanup } from './prepare-ep62-copy-cleanup.mjs'
-import { applyCleanup, readCleanupState, cleanupSubject, CLEANUP_LOG } from './lib/ep62-copy-cleanup.mjs'
+import { applyCleanup as realApplyCleanup, readCleanupState, cleanupSubject, CLEANUP_LOG } from './lib/ep62-copy-cleanup.mjs'
+const applyCleanup=options=>realApplyCleanup({now:new Date('2026-10-12T10:00:00Z'),...options})
 import { readPromotionState } from './lib/ep62-promotion-state.mjs'
 async function cleanupFixture(t,{claude=true}={}) {
  const f=await sealedFixture(t),m=await promotionModule()
@@ -670,4 +677,83 @@ test('R067 future publication metadata preserves clean HTML/PNG fingerprints thr
  const next=resolveFridayCopy({podcastDir:f.temp,episodeArg:'ep62'})
  assert.deepEqual(next.snapshot,snap);assert.equal(next.snapshot.card_html_sha256,f.a.outputs[v.html])
  assert.equal(JSON.parse(fs.readFileSync(fridayArtifactFile(f.temp,'ep62/published-calls.json'))).published_at,snap.published_at)
+})
+
+async function r068Fixture(t,{claude=true}={}) {
+ const f=await cleanupFixture(t);assert.equal(f.apply().status,'APPLIED')
+ const prefix=fs.readFileSync(path.join(f.temp,CLEANUP_LOG)),parent=readCleanupState(f.temp)
+ const candidate=await prepareCleanup({podcastDir:f.temp,ruling:'R068',render:false,now:new Date('2026-10-12T10:00:00Z')}),a=JSON.parse(fs.readFileSync(path.join(f.temp,candidate.accepted_path)))
+ const qa=JSON.parse(fs.readFileSync(path.join(f.temp,a.qa.path)))
+ qa.geometry=['cover','opening','matrix','quadrants'].map(role=>({role,width:1080,height:1080,overflow:0,footerBottom:64}))
+ qa.fonts=['Noto Sans TC','Noto Serif TC','Gloock','PlexMono','PlexMonoB'].map(family=>({family,status:'loaded'}))
+ fs.writeFileSync(path.join(f.temp,a.qa.path),json(qa));a.qa.sha256=sha(json(qa));a.subject=cleanupSubject(a)
+ for(const reviewer of (claude?['Codex','Claude']:['Codex'])) {
+  const rel=`${a.directory}/${reviewer}.md`,text=`REVIEWER: ${reviewer}\nCARD_REVIEW_VERDICT: ACCEPT\nCARD_SUBJECT_SHA256: ${a.subject}\nCOPY_VISUAL_1080_240: PASS\nSynthetic fixture only.\n`
+  fs.writeFileSync(path.join(f.temp,rel),text);a.reviews.push({reviewer,path:rel,sha256:sha(text)})
+ }
+ fs.writeFileSync(path.join(f.temp,candidate.accepted_path),json(a))
+ return {...f,parent,prefix,candidate,a,apply:options=>applyCleanup({podcastDir:f.temp,acceptedPath:candidate.accepted_path,...options})}
+}
+test('R068 waits for Claude without append or live changes',async t=>{
+ const f=await r068Fixture(t,{claude:false}),live=Object.fromEntries(Object.keys(f.a.outputs).map(r=>[r,hashR066File(f.temp,r)]))
+ assert.equal(f.a.parent_entry_sha256,f.parent.entry.sha256)
+ assert.equal(f.apply({check:true}).status,'WAITING_CLAUDE_ACCEPT');assert.equal(f.apply().status,'BLOCKED')
+ assert(fs.readFileSync(path.join(f.temp,CLEANUP_LOG)).equals(f.prefix))
+ for(const [r,h] of Object.entries(live))assert.equal(hashR066File(f.temp,r),h)
+})
+test('R068 appends behind R067, preserves prefix/seals and routes every reader',async t=>{
+ const f=await r068Fixture(t),calls=resolveFridayCopy({podcastDir:f.temp,episodeArg:'ep62'}).snapshot.calls
+ assert.equal(f.apply().status,'APPLIED')
+ const raw=fs.readFileSync(path.join(f.temp,CLEANUP_LOG));assert(raw.subarray(0,f.prefix.length).equals(f.prefix))
+ const state=readCleanupState(f.temp),v=resolveFridayCopy({podcastDir:f.temp,episodeArg:'ep62'})
+ assert.equal(state.entries.length,4);assert.equal(state.entries[2].parent_sha256,f.parent.entry.sha256)
+ assert.equal(v.copy_cleanup.ruling,'R068');assert.deepEqual(v.snapshot.calls,calls)
+ assert.equal(v.outputs[v.html],f.a.outputs[v.html]);assert(readPromotionState(f.temp).completed)
+ assert.equal(fridayArtifactFile(f.temp,v.html),path.join(f.temp,v.html))
+ assert(!fs.readFileSync(fridayArtifactFile(f.temp,v.html),'utf8').includes('歷史 24'))
+ assert.equal(f.apply().status,'ALREADY_APPLIED')
+})
+test('R068 pending transaction blocks readers and resumes exact subject',async t=>{
+ const f=await r068Fixture(t)
+ assert.equal(f.apply({onWrite:()=>{throw Error('synthetic crash')}}).status,'BLOCKED')
+ assert.throws(()=>resolveFridayCopy({podcastDir:f.temp,episodeArg:'ep62'}),/pending cleanup/)
+ assert.equal(f.apply({check:true}).status,'PASS');assert.equal(f.apply().status,'APPLIED')
+ assert.equal(readCleanupState(f.temp).entry.subject,f.a.subject)
+})
+test('R068 cannot mutate parent, authority, archive, reviewed subject or live bytes',async t=>{
+ const f=await r068Fixture(t);assert.equal(f.apply().status,'APPLIED')
+ const files=[...Object.values(f.a.before_files),...Object.values(f.a.candidate_files),...Object.keys(f.a.protected_sha256),...Object.keys(f.a.outputs),f.candidate.accepted_path,CLEANUP_LOG,`data/card-jobs/ep62/copy-cleanup-versions/${f.a.subject}/1.json`]
+ for(const rel of files){const p=path.join(f.temp,rel),b=fs.readFileSync(p);fs.appendFileSync(p,' ');assert.throws(()=>readCleanupState(f.temp),undefined,rel);fs.writeFileSync(p,b)}
+ const raw=fs.readFileSync(path.join(f.temp,CLEANUP_LOG));fs.writeFileSync(path.join(f.temp,CLEANUP_LOG),' '+raw.toString())
+ assert.throws(()=>readCleanupState(f.temp),/journal bytes/);fs.writeFileSync(path.join(f.temp,CLEANUP_LOG),raw)
+ fs.writeFileSync(path.join(f.temp,CLEANUP_LOG),f.prefix)
+ assert.throws(()=>readCleanupState(f.temp),/index|drift/);fs.writeFileSync(path.join(f.temp,CLEANUP_LOG),raw)
+})
+
+test('R068 chain supports a third text subject without rewriting either completed revision',async t=>{
+ const f=await r068Fixture(t);assert.equal(f.apply().status,'APPLIED')
+ const prefix=fs.readFileSync(path.join(f.temp,CLEANUP_LOG)),parent=readCleanupState(f.temp),now=new Date('2026-10-12T10:01:00Z')
+ const candidate=await prepareCleanup({podcastDir:f.temp,ruling:'R068',render:false,now}),a=JSON.parse(fs.readFileSync(path.join(f.temp,candidate.accepted_path)))
+ const qa=JSON.parse(fs.readFileSync(path.join(f.temp,a.qa.path)))
+ qa.geometry=['cover','opening','matrix','quadrants'].map(role=>({role,width:1080,height:1080,overflow:0,footerBottom:64}));qa.fonts=['Noto Sans TC','Noto Serif TC','Gloock','PlexMono','PlexMonoB'].map(family=>({family,status:'loaded'}))
+ fs.writeFileSync(path.join(f.temp,a.qa.path),json(qa));a.qa.sha256=sha(json(qa));a.subject=cleanupSubject(a)
+ for(const reviewer of ['Codex','Claude']) {
+  const rel=`${a.directory}/${reviewer}.md`,text=`REVIEWER: ${reviewer}\nCARD_REVIEW_VERDICT: ACCEPT\nCARD_SUBJECT_SHA256: ${a.subject}\nCOPY_VISUAL_1080_240: PASS\nSynthetic fixture only.\n`
+  fs.writeFileSync(path.join(f.temp,rel),text);a.reviews.push({reviewer,path:rel,sha256:sha(text)})
+ }
+ fs.writeFileSync(path.join(f.temp,candidate.accepted_path),json(a))
+ assert.equal(applyCleanup({podcastDir:f.temp,acceptedPath:candidate.accepted_path,now}).status,'APPLIED')
+ const state=readCleanupState(f.temp);assert.equal(state.entries.length,6);assert.equal(state.entries[4].parent_sha256,parent.entry.sha256)
+ assert(fs.readFileSync(path.join(f.temp,CLEANUP_LOG)).subarray(0,prefix.length).equals(prefix))
+ assert.equal(resolveFridayCopy({podcastDir:f.temp,episodeArg:'ep62'}).copy_cleanup.subject,a.subject)
+})
+test('R068 authority and rehashed parent/off-card metadata drift block before append',async t=>{
+ const f=await r068Fixture(t,{claude:false}),file=path.join(f.temp,f.candidate.accepted_path)
+ for(const mutate of [a=>a.parent_entry_sha256='0'.repeat(64),a=>a.parent_prefix_sha256='0'.repeat(64),a=>a.metadata.historical_disclosure.historical_record.opened_count++]) {
+  const a=structuredClone(f.a);mutate(a);a.subject=cleanupSubject(a);a.reviews=[];fs.writeFileSync(file,json(a))
+  assert.equal(f.apply({check:true}).status,'BLOCKED');assert(fs.readFileSync(path.join(f.temp,CLEANUP_LOG)).equals(f.prefix))
+ }
+ fs.writeFileSync(file,json(f.a))
+ const authority=path.join(f.temp,'decisions/owner-rulings.jsonl'),raw=fs.readFileSync(authority),lines=raw.toString().split('\n')
+ lines[65]+=' ';fs.writeFileSync(authority,lines.join('\n'));assert.equal(f.apply({check:true}).status,'BLOCKED');fs.writeFileSync(authority,raw)
 })

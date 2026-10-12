@@ -1,0 +1,35 @@
+{
+  "subject": "2292594520fb94eddee06828ea526e8e42a4f2c0c3b08e7c7d4c15044dc18a98",
+  "status": "PASS",
+  "four_1080_outputs_identical": true,
+  "four_240_bytes_identical": [
+    {
+      "viewed_path": "podcast/data/card-jobs/ep62/r068-candidates/2026-10-12T14-51-56-135Z/visual-240/EP62-下週族群風向-01-封面-240.png",
+      "final_path": "podcast/data/card-jobs/ep62/r068-candidates/2026-10-12T15-00-44-112Z/visual-240/EP62-下週族群風向-01-封面-240.png",
+      "sha256": "a655ea4b9549c64202a9fb2bd78a4f7161268557d42560228c5e7d6b4ab78eaa",
+      "width": 240,
+      "height": 240
+    },
+    {
+      "viewed_path": "podcast/data/card-jobs/ep62/r068-candidates/2026-10-12T14-51-56-135Z/visual-240/EP62-下週族群風向-02-上週開獎-240.png",
+      "final_path": "podcast/data/card-jobs/ep62/r068-candidates/2026-10-12T15-00-44-112Z/visual-240/EP62-下週族群風向-02-上週開獎-240.png",
+      "sha256": "cd277e5ab3d1b7b7edcc4d4eb616659dfb7b3b4bf57770a24589b343669e9e53",
+      "width": 240,
+      "height": 240
+    },
+    {
+      "viewed_path": "podcast/data/card-jobs/ep62/r068-candidates/2026-10-12T14-51-56-135Z/visual-240/EP62-下週族群風向-03-籌碼矩陣-240.png",
+      "final_path": "podcast/data/card-jobs/ep62/r068-candidates/2026-10-12T15-00-44-112Z/visual-240/EP62-下週族群風向-03-籌碼矩陣-240.png",
+      "sha256": "b1912fda3ede77b04bfcd50c9b3c8ca2e58de77e38a9d8f8774c5e6465cbc9da",
+      "width": 240,
+      "height": 240
+    },
+    {
+      "viewed_path": "podcast/data/card-jobs/ep62/r068-candidates/2026-10-12T14-51-56-135Z/visual-240/EP62-下週族群風向-04-排行-240.png",
+      "final_path": "podcast/data/card-jobs/ep62/r068-candidates/2026-10-12T15-00-44-112Z/visual-240/EP62-下週族群風向-04-排行-240.png",
+      "sha256": "eff1123874c332dba8b0a8bf14edf242563841f6c0a8806c0ee6f34174c43e72",
+      "width": 240,
+      "height": 240
+    }
+  ]
+}

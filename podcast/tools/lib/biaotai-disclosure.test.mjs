@@ -594,3 +594,10 @@ test('卡面 consumer CLI 對缺句 RED、補句 GREEN', () => {
     fs.rmSync(tempPodcast, { recursive: true, force: true })
   }
 })
+
+test('R068 history remains required in JSON but no face disclosure is required',()=>{
+ const payload={card_copy:'④ 歷史 7 筆：4 中、1 平手、2 失準。',historical_record:{opened_count:7,hit_count:4,tie_count:1,miss_count:2}}
+ const scan={divergence_ranking:[{stock_id:'5434'}],q4_disclosure:payload}
+ assert.equal(q4DisclosureCoverageError(scan,['只有股票和數字'],{facePolicy:'R068'}),null)
+ assert.match(q4DisclosureCoverageError({...scan,q4_disclosure:null},[],{facePolicy:'R068'}),/缺失/)
+})

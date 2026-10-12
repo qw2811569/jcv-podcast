@@ -406,7 +406,8 @@ const evaluateFridayCarouselContract = ({ structure, frozenCodes, hybridSelectio
     if (unexpectedPublicCopyTextNodes.length) {
       errors.push(`hybrid 公開卡出現未授權文案容器：${unexpectedPublicCopyTextNodes.map((item) => `${item.role}:${item.parent}=${item.text}`).join('｜')}`)
     }
-    if (!exactArray(matrixRows, matrixExpectedRows)) {
+    const expectedRows=Number(epArg.replace(/^ep/iu,''))>=62?matrixExpectedRows.map((r,i)=>({...r,context:matrixRows[i]?.context===''?'':r.context})):matrixExpectedRows
+    if (!exactArray(matrixRows, expectedRows)) {
       errors.push(`hybrid 卡③可見位置／籌碼必須 exact 投影 current scan：actual=${JSON.stringify(matrixRows)} expected=${JSON.stringify(matrixExpectedRows)}`)
     }
     if (!exactArray(openingRows, openingExpectedRows)) {
@@ -438,6 +439,7 @@ const evaluateFridayCarouselContract = ({ structure, frozenCodes, hybridSelectio
       if (normalizedRanking.includes(phrase)) errors.push(`hybrid 卡④洩漏四格精確門檻：「${phrase}」`)
     }
     errors.push(...evaluateHybridCarouselCopy({
+      facePolicy: Number(epArg.replace(/^ep/iu,''))>=62?'R068':null,
       coverKicker,
       coverSub,
       matrixTitle,
@@ -902,6 +904,7 @@ for (const html of htmls) {
               excess = '(unresolved-return-basis)'
             }
           }
+          if(Number(epArg.replace(/^ep/iu,''))>=62 && [MONDAY_OPEN_CLOCK_LABEL,FIRST_TRADING_DAY_CLOCK_LABEL,LAST_TRADING_DAY_CLOCK_LABEL].includes(excess))excess=''
           return {
             code,
             slot: String(item.slot ?? ''),

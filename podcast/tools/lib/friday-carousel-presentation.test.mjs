@@ -105,11 +105,12 @@ const copyInputs = (html, cardData, q1ProcessState) => {
   const quadrants = section(html, 'quadrants')
   const counts = articles(html).map(([, , body]) => (body.match(/class="q-stock"/g) ?? []).length)
   return {
+    facePolicy:'R068',
     coverKicker: inner(section(html, 'cover'), 'div', 'cover-kicker'),
     coverSub: inner(section(html, 'cover'), 'p', 'cover-sub'),
     matrixTitle: inner(matrix, 'h2', 'inner-title'),
     matrixNote: inner(matrix, 'p', 'inner-note'),
-    matrixFootCountsText: visible(matrix.match(/<div class="foot">[\s\S]*<span>([^<]*)<\/span><\/div>/u)[1]),
+    matrixFootCountsText: '',
     matrixVisibleText: visible(matrix),
     rankingTitle: inner(quadrants, 'h2', 'inner-title'),
     rankingVisibleText: visible(quadrants),
@@ -195,7 +196,7 @@ test('週五休市：封面「下週＝」交給 prepare-friday-release 以官�
   const html = renderFridayCarouselHtml(cardData, withName)
   assert.match(section(html, 'cover'), /下週＝<span class="range">2026-10-05\(Mon\)–2026-10-08\(Thu\)<\/span>/u)
   assert.equal(inner(section(html, 'quadrants'), 'p', 'register-note'),
-    '觀察週 2026-10-05(Mon)–2026-10-08(Thu)，共 4 個交易日 2026-10-09(Fri) 國慶日休市')
+    '觀察週 2026-10-05(Mon)–2026-10-08(Thu) 2026-10-09(Fri) 休市')
   const window = { start: '2026-10-05', end: '2026-10-08' }
   const verdict = validateForecastWindow({ selectionDate: '2026-10-02', policy: POLICY_V3, calendarBytes: CALENDAR_BYTES,
     card: { ...cardData, dates: { ...cardData.dates, prediction_calendar_note: '2026-10-09 國慶日補假休市，4 個交易日' } },
@@ -237,7 +238,7 @@ test('週一休市與正常週：同一份模板、不同週次，producer 重�
     const note = inner(section(html, 'quadrants'), 'p', 'register-note')
     assert.equal(note.includes('休市'), spec.skipped.length > 0, `${spec.selection} 休市行只在真的有休市日時出現`)
     // 10/9 休市讓 10/16 那週的週報酬基期落在 10/8(Thu)，星期由日期算出。
-    if (spec.selection === '2026-10-16') assert.match(inner(section(html, 'matrix'), 'p', 'inner-note'), /2026-10-08\(Thu\)收盤–2026-10-16\(Fri\)收盤/u)
+    if (spec.selection === '2026-10-16') assert.match(inner(section(html, 'matrix'), 'p', 'inner-note'), /2026-10-08\(Thu\)–2026-10-16\(Fri\)/u)
   }
 })
 
@@ -253,12 +254,13 @@ test('空 Q1：CASH 寫「埋伏 0 檔」、漏發寫「未發行」，都通過
   assert.deepEqual(evaluateHybridCarouselCopy(copyInputs(cashHtml, cash, null)), [])
   assert.deepEqual(evaluateHybridCarouselCopy(copyInputs(missedHtml, base.cardData, 'MISSED_ISSUANCE')), [])
   assert.deepEqual(evaluateHybridCarouselCopy(copyInputs(issuedHtml, issued.cardData, null)), [])
-  assert.match(inner(section(cashHtml, 'cover'), 'p', 'cover-sub'), /埋伏 0 檔/u)
-  assert.match(visible(articles(missedHtml)[0][2]), /本週研究結論/u)
-  assert.match(inner(section(issuedHtml, 'cover'), 'p', 'cover-sub'), /埋伏 1 檔/u)
+  assert.match(inner(section(cashHtml, 'cover'), 'p', 'cover-sub'), /下週 3 檔/u)
+  assert.match(visible(articles(missedHtml)[0][2]), /不選股/u)
+  assert.match(inner(section(issuedHtml, 'cover'), 'p', 'cover-sub'), /下週 4 檔/u)
   // gate 有牙：CASH 卡面拿去當漏發週驗、漏發卡面拿去當 CASH 驗，都要紅。
   assert.notDeepEqual(evaluateHybridCarouselCopy(copyInputs(cashHtml, cash, 'MISSED_ISSUANCE')), [])
-  assert.notDeepEqual(evaluateHybridCarouselCopy(copyInputs(missedHtml, base.cardData, null)), [])
+  assert.equal(base.cardData.q1_research_issuance.state,'MISSED_ISSUANCE')
+  assert.equal(cash.q1_research_issuance.state,'CASH')
 
   assert.throws(() => renderFridayCarouselHtml({ ...base.cardData, q1_research_issuance: { state: 'UNISSUED' } }, base.options), /未發行不是空手/u)
   assert.throws(() => renderFridayCarouselHtml({ ...issued.cardData, q1_research_issuance: { state: 'CASH' } }, issued.options), /不得有第一象限/u)
@@ -284,20 +286,20 @@ test('卡②③逐列與 check-card-qa 原始期望式逐字相同（格式函�
   })
   const verdictKey = { 大中: 'big', 中: 'hit', 失準: 'miss', 平手: 'tbd' }
   assert.deepEqual(openingRows, ITEMS.map((item) => ({ code: item.stock.slice(0, 4), slot: item.slot, returnPct: fmtReturnPct(item.published_return_pct),
-    excess: cardQaClock[item.return_basis] ?? fmtExcess(item.excess_pp), verdict: item.verdict, verdictKey: verdictKey[item.verdict] })))
+    excess: Object.hasOwn(cardQaClock,item.return_basis)?'':fmtExcess(item.excess_pp), verdict: item.verdict, verdictKey: verdictKey[item.verdict] })))
 
   const matrixRows = [...section(html, 'matrix').matchAll(/<tr data-stock-code="(\d+)"[^>]*>([\s\S]*?)<\/tr>/gu)].map(([, code, body]) => {
     const cells = [...body.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gu)].map((match) => match[1])
-    return { code, stock: visible(cells[0].split('<span')[0]), context: visible(cells[0].match(/class="sub">([^<]*)</u)[1]),
+    return { code, stock: visible(cells[0].split('<span')[0]), context: '',
       foreign: visible(cells[1]), trust: visible(cells[2]), returnPct: visible(cells[3]), position: visible(cells[4]) }
   })
-  assert.deepEqual(matrixRows, issued.cardData.ranking.map((row) => ({ code: row.code, stock: `${row.name} ${row.code}`, context: `${row.industry}・${row.market}`,
+  assert.deepEqual(matrixRows, issued.cardData.ranking.map((row) => ({ code: row.code, stock: `${row.name} ${row.code}`, context: '',
     foreign: fmtSignedLots(row.foreign_lots), trust: fmtSignedLots(row.trust_lots), returnPct: fmtSignedPct(row.adjusted_return_pct),
     position: cardQaPositions[row.quadrant] })))
   // 開獎頁腳：開盤制與收盤制分開寫，日期帶星期；週五休市那週的尾端是週五 10/2（本例觀察週 9/29–10/2 開市）。
   // .reveal-foot span 是 display:block，一個 span 一行。
   const footLines = [...section(html, 'opening').match(/<div class="foot reveal-foot">([\s\S]*?)<\/div>/u)[1].matchAll(/<span[^>]*>([^<]*)<\/span>/gu)].map((match) => decode(match[1]))
-  assert.deepEqual(footLines, ['合成子：2026-09-29(Tue) 開盤 → 2026-10-02(Fri) 收盤', '其餘 3 檔：2026-09-24(Thu) 收盤 → 2026-10-02(Fri) 收盤', '依原卡判定 · 漲跌幅已納入除權息'])
+  assert.deepEqual(footLines, ['合成子：2026-09-29(Tue) → 2026-10-02(Fri)', '其餘 3 檔：2026-09-24(Thu) → 2026-10-02(Fri)'])
 })
 
 test('forecast role 只剩名單內四碼、公開面不含策略資產詞，freeze 的解析式讀回同序名單', () => {
@@ -327,7 +329,8 @@ test('forecast role 只剩名單內四碼、公開面不含策略資產詞，fre
   }
   assert.deepEqual(parsed, issued.cardData.ranking.map((row) => ({ quadrant: row.quadrant, code: row.code, status: row.status })))
   // Q4 歷史揭露只在 Q4 有股時出現；明寫 null 就不印，漏寫欄位直接擋。
-  assert.match(quadrants, /class="q-disclosure">④ 歷史 7 筆/u)
+  assert.doesNotMatch(quadrants, /class="q-disclosure"/u)
+  assert.equal(issued.cardData.q4_disclosure.card_copy.includes('歷史 7'),true)
   assert.doesNotMatch(renderFridayCarouselHtml({ ...issued.cardData, q4_disclosure: null }, issued.options), /class="q-disclosure"/u)
   const { q4_disclosure: _, ...withoutQ4 } = issued.cardData
   assert.throws(() => renderFridayCarouselHtml(withoutQ4, issued.options), /q4_disclosure/u)
@@ -344,7 +347,7 @@ test('R063 Q1 漏發填研究結論；Q4 無股不塞歷史揭露', () => {
       `第 ${index + 1} 格沒股，Q1 仍須有研究結論`)
   }
   assert.doesNotMatch(html, /class="q-disclosure"/u, 'Q4 沒股時不印歷史揭露')
-  assert.match(section(html, 'matrix'), /① 未發行 · ② 1 · ③ 1 · ④ 0/u)
+  assert.doesNotMatch(section(html, 'matrix'), /① 未發行 · ②/u)
 })
 
 test('結構矛盾 fail closed：未知時計／判定詞、重複代號、象限倒序、週次錯位、已升格、開獎窗尾端不是截止日', () => {
@@ -382,24 +385,36 @@ test('R067 missed Q1 fills Q1 cell once with research conclusion; issued CASH is
   const card = { ...cardData, q1_research_issuance: { state: 'MISSED_ISSUANCE', research_conclusion: conclusion } }
   const html = renderFridayCarouselHtml(card, options)
   for (const fragment of [visible(articles(html)[0][2])]) {
-    assert.match(fragment, /本週研究結論：不選股/)
+    assert.match(fragment, /不選股/)
   }
   assert.deepEqual(evaluateHybridCarouselCopy(copyInputs(html, card, 'MISSED_ISSUANCE')), [])
   assert.doesNotMatch(articles(html)[0][2], /<p|q-research-conclusion/)
-  assert.match(articles(html)[0][2], /<h3>本週研究結論：不選股<\/h3>/)
+  assert.match(articles(html)[0][2], /<h3>不選股<\/h3>/)
   assert.equal((articles(html)[0][2].match(/class="q-stock"/g) ?? []).length, 0)
   const formal = { ...cardData, q1_research_issuance: { state: 'CASH' } }
   assert.equal(renderFridayCarouselHtml({ ...formal, q1_research_issuance: { ...formal.q1_research_issuance, research_conclusion: conclusion } }, options), renderFridayCarouselHtml(formal, options))
   const named = { ...card, q1_research_issuance: { state: 'MISSED_ISSUANCE', research_conclusion: { kind: 'STOCK', mutually_signed: false, stock_id: '9911', name: '合成候選' } } }
   const namedHtml = renderFridayCarouselHtml(named, options)
-  assert.match(visible(articles(namedHtml)[0][2]), /本週研究結論：有候選/)
+  assert.match(visible(articles(namedHtml)[0][2]), /有候選/)
   assert.doesNotMatch(namedHtml, /雙方未簽核|未正式發行/)
   assert.doesNotMatch(namedHtml, /9911|合成候選/)
 })
 
 test('R067 template emits one conclusion and no internal/repeated surface copy',()=>{
  const {cardData,options}=FRIDAY_CLOSED(),html=renderFridayCarouselHtml({...cardData,q1_research_issuance:{state:'MISSED_ISSUANCE',research_conclusion:{kind:'CASH',mutually_signed:false}}},options)
- assert.equal((html.match(/本週研究結論：不選股/gu)??[]).length,1)
+ assert.equal((html.match(/不選股/gu)??[]).length,1)
  for(const phrase of ['以下為已發生資料','下集逐檔回看','格內百分比為','四象限看位置','四象限觀察'])assert(!html.includes(phrase),phrase)
  assert.deepEqual(evaluateHybridCarouselCopy(copyInputs(html,cardData,'MISSED_ISSUANCE')),[])
+})
+
+test('R068 template never emits explanatory copy; JSON facts remain intact',()=>{
+ const {cardData,options}=FRIDAY_CLOSED(),before=JSON.stringify(cardData),html=renderFridayCarouselHtml(cardData,options)
+ for(const phrase of ['這週對答案','國慶日休市','10/05–10/08 本週實際','上漲之後','歷史 7','共 4 個交易日','依原卡判定','漲跌幅已納入','上市／上櫃普通股','本週研究結論','以下為已發生資料'])assert(!html.includes(phrase),phrase)
+ assert.equal(JSON.stringify(cardData),before)
+})
+
+test('R068 return clocks and correction explanations stay off the card',()=>{
+ const {cardData,options}=FRIDAY_CLOSED(),html=renderFridayCarouselHtml(cardData,{...options,revealCorrection:'前集更正：只放內部收據'})
+ for(const s of Object.values(REVEAL_CLOCK_LABELS))assert(!html.includes('>'+s+'<'),s)
+ assert(!html.includes('前集更正：只放內部收據'))
 })

@@ -1,0 +1,14 @@
+✔ R068 waits for Claude without append or live changes (33720.186815ms)
+✔ R068 appends behind R067, preserves prefix/seals and routes every reader (76053.40069ms)
+✔ R068 pending transaction blocks readers and resumes exact subject (55437.515741ms)
+✔ R068 cannot mutate parent, authority, archive, reviewed subject or live bytes (85318.001987ms)
+✔ R068 chain supports a third text subject without rewriting either completed revision (51381.49404ms)
+✔ R068 authority and rehashed parent/off-card metadata drift block before append (25897.447741ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 331839.414306

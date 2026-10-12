@@ -204,7 +204,7 @@ test('EP998 週五休市：CLI 實跑產出四張 1080 PNG、HTML、240 縮圖�
     assert.equal(result.code, 0, result.stderr)
     const { receipt, html } = assertRendered({ root, review, spec: EP998, stdout: result.stdout })
     assert.match(html, /下週＝<span class="range">2026-10-05\(Mon\)–2026-10-08\(Thu\)<\/span>/u)
-    assert.match(html, /2026-10-09\(Fri\) 國慶日休市/u)
+    assert.match(html, /2026-10-09\(Fri\) 休市/u)
     const after = tree(path.join(root, 'ep998'))
     for (const [rel, digest] of Object.entries(inputs)) assert.equal(after[rel], digest, `輸入 ${rel} 被改寫`)
     assert.equal(receipt.episode, 'EP998')
@@ -221,9 +221,9 @@ test('EP1000 週一休市、八檔、混合時計：重跑同一份 card-data �
     assert.equal(first.code, 0, first.stderr)
     const { html, receipt: firstReceipt } = assertRendered({ root, review, spec: EP1000, stdout: first.stdout })
     assert.match(html, /class="card density-8" data-role="matrix"/u)
-    assert.match(html, /2026-10-26\(Mon\) 臺灣光復暨金門古寧頭大捷紀念日休市/u)
-    assert.match(html, /合成子、合成丑：2026-10-19\(Mon\) 開盤 → 2026-10-23\(Fri\) 收盤/u)
-    assert.match(html, /其餘 6 檔：2026-10-16\(Fri\) 收盤 → 2026-10-23\(Fri\) 收盤/u)
+    assert.match(html, /2026-10-26\(Mon\) 休市/u)
+    assert.match(html, /合成子、合成丑：2026-10-19\(Mon\) → 2026-10-23\(Fri\)/u)
+    assert.match(html, /其餘 6 檔：2026-10-16\(Fri\) → 2026-10-23\(Fri\)/u)
     fs.mkdirSync(path.join(review, 'ep1000', 'failed-attempt'), { recursive: true })
     fs.writeFileSync(path.join(review, 'ep1000', 'failed-attempt', 'failure.json'), '{}\n')
     const second = run(root, review, 'ep1000')
@@ -245,8 +245,8 @@ test('QA 未過：既有草稿成品 byte 不動、canonical 不出現，失敗�
   try {
     assert.equal(run(root, review, 'ep998').code, 0)
     const { card, options } = inputsOf(root, 'ep998')
-    // 主筆在更正句裡寫了沒配星期的日期：模板照畫（它不審文案），通用 1080 QA 的日期星期規則應擋下。
-    options.revealCorrection = '更正：2026-09-30 那句寫錯了。'
+    // R068 更正說明不上卡；日期負例必須放在仍可見的股票列，驗真正 visual QA failure。
+    card.ranking[0].name += ' 2026-09-30'
     writeCardInputs(root, 'ep998', { card, options })
     const before = tree(path.join(root, 'ep998'))
     const result = run(root, review, 'ep998')

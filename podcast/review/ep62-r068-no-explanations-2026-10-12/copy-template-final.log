@@ -1,0 +1,45 @@
+✔ R067 removes internal/repeated copy, retains one conclusion and factual history (498.070294ms)
+✔ R067 BLOCK stock code mutation (70.126285ms)
+✔ R067 BLOCK lots mutation (37.407963ms)
+✔ R067 BLOCK verdict mutation (31.824478ms)
+✔ R067 BLOCK date mutation (34.143183ms)
+✔ R067 BLOCK history mutation (42.130512ms)
+✔ R067 BLOCK CSS mutation (29.418354ms)
+✔ R067 BLOCK metadata mutation (41.942782ms)
+✔ R067 BLOCK arbitrary copy mutation (85.079339ms)
+✔ R067 BLOCK changed card JSON even if visible rounded numbers are unchanged (33.809821ms)
+✔ R067 cleanup is idempotent (69.632503ms)
+✔ R067 final copy removes Q1 process parenthesis and ranking question filler (39.099981ms)
+✔ R067 disclaimer appears exactly once across the four pages (25.809885ms)
+✔ R068 closed text projection removes all explanations, retains dates and stock data (93.180686ms)
+✔ R068 BLOCK code (46.775436ms)
+✔ R068 BLOCK lots (38.731818ms)
+✔ R068 BLOCK verdict (26.188515ms)
+✔ R068 BLOCK date (24.312243ms)
+✔ R068 BLOCK CSS (53.199926ms)
+✔ R068 BLOCK explanation (60.580739ms)
+✔ R068 history face is optional, JSON disclosure is required (2.516092ms)
+✔ EP998 合成資料：固定 core4 頁序、草稿 marker、集數與日期只來自 card-data (450.157893ms)
+✔ 封面 footer 與當版 v3 卡面規範相同，不退回籌碼提名文案 (29.956663ms)
+✔ Q2 零檔／一檔沿用空格與原文案，四頁卡照常渲染 (46.423932ms)
+✔ 七、八檔卡②③使用密集列距，但不縮字級、不改四頁角色 (67.760435ms)
+✔ 週五休市：封面「下週＝」交給 prepare-friday-release 以官方日曆獨立重算，模板不自己判休市 (34.200179ms)
+✔ 週一休市與正常週：同一份模板、不同週次，producer 重算全數通過 (24.325203ms)
+✔ 空 Q1：CASH 寫「埋伏 0 檔」、漏發寫「未發行」，都通過 hybrid 文案 gate 且不能互換 (56.234321ms)
+✔ 卡②③逐列與 check-card-qa 原始期望式逐字相同（格式函式、時計標籤、位置名稱皆回讀 gate 原檔） (13.101071ms)
+✔ forecast role 只剩名單內四碼、公開面不含策略資產詞，freeze 的解析式讀回同序名單 (44.838289ms)
+✔ R063 Q1 漏發填研究結論；Q4 無股不塞歷史揭露 (21.360449ms)
+✔ 結構矛盾 fail closed：未知時計／判定詞、重複代號、象限倒序、週次錯位、已升格、開獎窗尾端不是截止日 (11.659223ms)
+✔ 模板原始碼不寫死任何集數或日期 (3.39887ms)
+✔ R067 missed Q1 fills Q1 cell once with research conclusion; issued CASH is unchanged (39.632579ms)
+✔ R067 template emits one conclusion and no internal/repeated surface copy (10.833364ms)
+✔ R068 template never emits explanatory copy; JSON facts remain intact (11.712714ms)
+✔ R068 return clocks and correction explanations stay off the card (17.205881ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2137.416509

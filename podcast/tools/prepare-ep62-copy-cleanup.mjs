@@ -4,15 +4,18 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright'
 import { resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
-import { CLEANUP_LOG, CLEANUP_VERSIONS, cleanupHash, cleanupSubject, cleanupSnapshot, verifyR067Authority, json, digest } from './lib/ep62-copy-cleanup.mjs'
-import { cleanupFridayCopy, verifyCopyDataTokens } from './lib/friday-copy-cleanup-text.mjs'
+import { CLEANUP_LOG, CLEANUP_VERSIONS, cleanupHash, cleanupSubject, cleanupSnapshot, verifyCopyAuthority, readCleanupState, parentCleanupProtected, json, digest } from './lib/ep62-copy-cleanup.mjs'
+import { cleanupFridayCopy, stripFridayExplanations, verifyCopyDataTokens } from './lib/friday-copy-cleanup-text.mjs'
 const ROOT=path.resolve(import.meta.dirname,'..')
-export async function prepareCleanup({podcastDir=ROOT,render=true,now=new Date()}={}) {
+export async function prepareCleanup({podcastDir=ROOT,render=true,now=new Date(),ruling='R067'}={}) {
  const root=path.resolve(podcastDir)
- if([CLEANUP_LOG,CLEANUP_VERSIONS].some(r=>fs.existsSync(path.join(root,r))))throw Error('R067_COPY BLOCK: already registered')
+ const parent=readCleanupState(root)
+ if(ruling==='R067' && parent)throw Error('R067_COPY BLOCK: already registered')
+ if(ruling==='R068' && !parent?.completed)throw Error('R068_COPY BLOCK: requires completed R067 parent')
+ const authority=verifyCopyAuthority(root,ruling)
  const v=resolveFridayCopy({podcastDir:root,episodeArg:'ep62'})
  if(!v.reselection || !v.promotion || v.snapshot.published_at)throw Error('R067_COPY BLOCK: requires unpublished promoted R066')
- const directory=`data/card-jobs/ep62/r067-candidates/${now.toISOString().replace(/[:.]/gu,'-')}`,dest=path.join(root,directory)
+ const directory=`data/card-jobs/ep62/${ruling.toLowerCase()}-candidates/${now.toISOString().replace(/[:.]/gu,'-')}`,dest=path.join(root,directory)
  fs.mkdirSync(dest,{recursive:true})
  const targets=[v.html,...v.snapshot.assets.map(a=>`${path.posix.dirname(v.html)}/${a.file}`),'ep62/published-calls.json']
  const before_files={},candidate_files={},before_sha256={},outputs={}
@@ -22,8 +25,8 @@ export async function prepareCleanup({podcastDir=ROOT,render=true,now=new Date()
   fs.copyFileSync(path.join(root,rel),path.join(root,before_files[rel]),fs.constants.COPYFILE_EXCL)
   before_sha256[rel]=cleanupHash(root,rel)
  }
- const before=fs.readFileSync(path.join(root,v.html),'utf8'),after=cleanupFridayCopy(before),card=fs.readFileSync(path.join(root,v.card))
- const data_token_proof=verifyCopyDataTokens(before,after,card,card)
+ const before=fs.readFileSync(path.join(root,v.html),'utf8'),after=ruling==='R068'?stripFridayExplanations(before):cleanupFridayCopy(before),card=fs.readFileSync(path.join(root,v.card))
+ const data_token_proof=verifyCopyDataTokens(before,after,card,card,{ruling})
  fs.writeFileSync(path.join(root,candidate_files[v.html]),after,{flag:'wx'});outputs[v.html]=cleanupHash(root,candidate_files[v.html])
  let qa
  if(render) {
@@ -58,12 +61,13 @@ export async function prepareCleanup({podcastDir=ROOT,render=true,now=new Date()
  const protected_sha256=Object.fromEntries(Object.entries(v.reselection.outputs).filter(([r])=>!targets.includes(r)))
  for(const [r,h] of Object.entries(v.reselection.outputs))protected_sha256[v.reselection.files[r]]=h
  for(const [r,h] of Object.entries(v.reselection.protected_sha256))protected_sha256[v.reselection.original_files[r]]=h
- const a={schema_version:'ep62-r067-copy-acceptance/v1',episode:'ep62',ruling:'R067',authority:verifyR067Authority(root),prepared_at:now.toISOString(),r066_entry_sha256:v.reselection.sha256,r066_registration_sha256:cleanupHash(root,'data/card-jobs/ep62/friday-reselections.jsonl'),r066_promotion_sha256:cleanupHash(root,'data/card-jobs/ep62/friday-reselection-promotions.jsonl'),directory,before_files,before_sha256,candidate_files,outputs,protected_sha256,data_token_proof,qa:{path:`${directory}/render-qa.json`,sha256:digest(json(qa))},metadata:{removed_face_copy:['EP60：本人確認已發布；公開 URL 待補','圖卡名單更新'],issued_at:v.snapshot.issued_at,publication_provenance:v.snapshot.disclosure??null,opening_source_sha256:JSON.parse(card).generated_from['ep60/published-calls.json'],historical_disclosure:JSON.parse(card).q4_disclosure},reviews:[]}
+ Object.assign(protected_sha256,parentCleanupProtected(root,parent))
+ const a={schema_version:`ep62-${ruling.toLowerCase()}-copy-acceptance/v1`,episode:'ep62',ruling,authority,...(parent?{parent_entry_sha256:parent.entry.sha256,parent_prefix_sha256:cleanupHash(root,CLEANUP_LOG)}:{}),prepared_at:now.toISOString(),r066_entry_sha256:v.reselection.sha256,r066_registration_sha256:cleanupHash(root,'data/card-jobs/ep62/friday-reselections.jsonl'),r066_promotion_sha256:cleanupHash(root,'data/card-jobs/ep62/friday-reselection-promotions.jsonl'),directory,before_files,before_sha256,candidate_files,outputs,protected_sha256,data_token_proof,qa:{path:`${directory}/render-qa.json`,sha256:digest(json(qa))},metadata:{removed_face_copy:ruling==='R068'?['封面盤勢 kicker／副標說明','歷史成績句','交易日數','還原總報酬／基準口徑','收盤／開盤字眼','市場母體／產業註記','重複象限檔數','本週研究結論前綴']:['EP60：本人確認已發布；公開 URL 待補','圖卡名單更新'],issued_at:v.snapshot.issued_at,publication_provenance:v.snapshot.disclosure??null,opening_source_sha256:JSON.parse(card).generated_from['ep60/published-calls.json'],historical_disclosure:JSON.parse(card).q4_disclosure,...(ruling==='R068'?{face_policy:'R068_NO_EXPLANATIONS',removed_face_html:before,price_windows:JSON.parse(card).dates}: {})},reviews:[]}
  a.subject=cleanupSubject(a)
  const acceptedPath=`${directory}/acceptance.json`
  fs.writeFileSync(path.join(root,acceptedPath),json(a),{flag:'wx'})
  return {status:'CANDIDATE',subject:a.subject,accepted_path:acceptedPath,directory,outputs}
 }
 if(process.argv[1] && path.resolve(process.argv[1])===fileURLToPath(import.meta.url)) {
- try{console.log(json(await prepareCleanup()))}catch(error){console.error(error.message);process.exitCode=1}
+ try{console.log(json(await prepareCleanup({ruling:process.argv.includes('--r068')?'R068':'R067'})))}catch(error){console.error(error.message);process.exitCode=1}
 }

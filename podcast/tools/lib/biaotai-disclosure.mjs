@@ -387,12 +387,14 @@ export const q4HasPublicSeats = (scan) =>
 
 const normalizedText = (value) => String(value ?? '').replace(/\s+/g, ' ').trim()
 
-export function q4DisclosureCoverageError(scan, cardTexts) {
+export function q4DisclosureCoverageError(scan, cardTexts,{facePolicy=null}={}) {
   if (!q4HasPublicSeats(scan)) return null
   const copy = scan?.q4_disclosure?.card_copy
   if (typeof copy !== 'string' || !copy.trim()) {
     return '④ 有入席，但 scan.q4_disclosure.card_copy 缺失'
   }
+  // R068 keeps the authoritative disclosure in JSON/receipts, never requires it on the face.
+  if(facePolicy==='R068')return null
   const expected = normalizedText(copy)
   if (!(cardTexts ?? []).some((text) => normalizedText(text).includes(expected))) {
     return `④ 有入席，但卡面缺 disclosure 段：「${copy}」`

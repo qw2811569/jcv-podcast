@@ -1,0 +1,11 @@
+✔ pending Claude ACCEPT and UNKNOWN each block official registration (7661.573042ms)
+✔ EP1000 週一休市、八檔、混合時計：重跑同一份 card-data 得到相同 HTML，既有 review 不被清掉 (22483.140921ms)
+✔ QA 未過：既有草稿成品 byte 不動、canonical 不出現，失敗現場留在 review dir (20061.164648ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 46482.614871

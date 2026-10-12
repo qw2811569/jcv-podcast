@@ -1,4 +1,4 @@
-import { cleanupFridayCopy } from './friday-copy-cleanup-text.mjs'
+import { cleanupFridayCopy, stripFridayExplanations } from './friday-copy-cleanup-text.mjs'
 import { cardFontUrl } from './card-font-paths.mjs'
 // 週五「下週族群表態」core4 的共用卡面：封面 → 上週逐檔開獎 → 籌碼矩陣 → 四象限
 // （card-format-system §4.1；CSS 與 DOM 自 EP58 已發行卡 derive，§4.5 DESIGN LOCK）。
@@ -237,9 +237,9 @@ export function renderFridayCarouselHtml(cardData, { revealWindows, closedDayNam
   const rankingTitleBase = q1.counted ? `埋伏格 <span class="o">${roster.counts[0]} 檔</span>` : '埋伏格 <span class="o">本週未發行</span>'
   const rankingTitle = rankingTitleBase + (q1.conclusion ? `<span class="research-conclusion">${escapeHtml(q1.conclusion)}</span>` : '')
   // 休市名稱可能很長（例：臺灣光復暨金門古寧頭大捷紀念日），每一項與結尾句各自不斷行，折行只落在項目之間。
-  const closedLine = week.skipped.map((day) => `<span class="nowrap">${dateStamp(day)} ${closedDayNames?.[day] ? escapeHtml(closedDayNames[day]) : ''}休市</span>`).join('、')
+  const closedLine = week.skipped.map((day) => `<span class="nowrap">${dateStamp(day)} 休市</span>`).join('、')
 
-  return cleanupFridayCopy(`<!doctype html>
+  return stripFridayExplanations(cleanupFridayCopy(`<!doctype html>
 <html lang="zh-Hant" data-carousel-variant="core4" data-drafted-at="${draftedAt.slice(0, 10)}" ${DRAFT_MARKER}>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${episode} 下週族群表態</title>
 <style>
@@ -270,9 +270,9 @@ export function renderFridayCarouselHtml(cardData, { revealWindows, closedDayNam
 .density-7 .matrix td{padding-top:12px;padding-bottom:12px}.density-8 .matrix td{padding-top:4px;padding-bottom:4px}
 </style></head><body data-subject="macro">
 <section class="card" data-role="cover"><div class="layer">${top(episodeNumber, week.asOf, 1)}<div class="cover-body"><div class="cover-kicker">${kicker}</div><h1 class="cover-title">下週<br>誰先表態？</h1><div class="cover-week">下週＝<span class="range">${dateStamp(week.start)}–${dateStamp(week.end)}</span></div><p class="cover-sub">${coverSub}</p></div><div class="wm">表態</div><div class="foot"><span>觀念分享 · 非投資建議</span><span>四象限看位置，不是買進排序</span></div></div></section>
-<section class="card${densityClass(reveal.rows.length)}" data-role="opening"><div class="layer">${top(episodeNumber, week.asOf, 2)}<h2 class="inner-title">上週 ${reveal.rows.length} 檔，<span class="o">這週對答案</span></h2><div class="score">${scoreStrip}</div><table class="open-table"><colgroup><col><col><col></colgroup><thead><tr><th>${reveal.sourceEpisode} 上週判斷</th><th>${monthDay(reveal.evaluation.start)}–${monthDay(reveal.evaluation.end)} 本週實際</th><th>判定</th></tr></thead><tbody>${revealRows}</tbody></table><div class="wm">開獎</div><div class="foot reveal-foot">${correction}${clockLines.map((line) => `<span>${line}</span>`).join('')}<span>依原卡判定 · 漲跌幅已納入除權息</span></div></div></section>
+<section class="card${densityClass(reveal.rows.length)}" data-role="opening"><div class="layer">${top(episodeNumber, week.asOf, 2)}<h2 class="inner-title">上週 ${reveal.rows.length} 檔</h2><div class="score">${scoreStrip}</div><table class="open-table"><colgroup><col><col><col></colgroup><thead><tr><th>${reveal.sourceEpisode} 上週判斷</th><th>本週實際報酬</th><th>判定</th></tr></thead><tbody>${revealRows}</tbody></table><div class="wm">開獎</div><div class="foot reveal-foot">${correction}${clockLines.map((line) => `<span>${line}</span>`).join('')}<span>依原卡判定 · 漲跌幅已納入除權息</span></div></div></section>
 <section class="card${densityClass(total)}" data-role="matrix"><div class="layer">${top(episodeNumber, week.asOf, 3)}<h2 class="inner-title">下週 <span class="o">${total} 檔</span>｜本週籌碼</h2><p class="inner-note">${countNote}｜以下為已發生資料<br>籌碼：${dateStamp(chipStart)}–${dateStamp(week.asOf)}<br>週報酬：${dateStamp(priceStart)}收盤–${dateStamp(week.asOf)}收盤</p><table class="matrix"><colgroup><col><col><col><col><col></colgroup><thead><tr><th>代表股</th><th>外資</th><th>投信</th><th>週報酬</th><th>位置</th></tr></thead><tbody>${matrixRows}</tbody></table><div class="wm">籌碼</div><div class="foot"><span>上市／上櫃普通股 · 單位：張</span><span>${countBand}</span></div></div></section>
 <section class="card dark" data-role="quadrants"><div class="layer">${top(episodeNumber, week.asOf, 4)}<h2 class="inner-title">${rankingTitle}</h2><p class="register-note">觀察週 ${dateStamp(week.start)}–${dateStamp(week.end)}，共 ${week.sessions.length} 個交易日｜下集逐檔回看。<br>${closedLine ? `${closedLine}｜` : ''}<span class="nowrap">格內百分比為本週已發生報酬。</span></p><div class="quad-list" id="quadrant-ranking">${quadrants}</div><div class="wm">表態</div><div class="foot"><span>下週 ${total} 檔 · 四象限觀察</span><span>觀念分享 · 非投資建議</span></div></div></section>
 </body></html>
-`)
+`))
 }

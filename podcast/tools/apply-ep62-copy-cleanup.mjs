@@ -5,7 +5,7 @@ import { resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
 import { applyCleanup } from './lib/ep62-copy-cleanup.mjs'
 const args=process.argv.slice(2),index=args.indexOf('--accepted'),acceptedPath=args[index+1]
 if(index!==0 || !acceptedPath || args.length!==(args.includes('--check')?3:2) || (args.length===3 && args[2]!=='--check')) {
- console.error('usage: node tools/apply-ep62-copy-cleanup.mjs --accepted data/card-jobs/ep62/r067-candidates/<version>/acceptance.json [--check]');process.exitCode=2
+ console.error('usage: node tools/apply-ep62-copy-cleanup.mjs --accepted data/card-jobs/ep62/r06{7,8}-candidates/<version>/acceptance.json [--check]');process.exitCode=2
 } else {
  const root=path.resolve(import.meta.dirname,'..')
  try {
