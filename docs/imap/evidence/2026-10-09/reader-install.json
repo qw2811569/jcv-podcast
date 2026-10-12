@@ -1,0 +1,45 @@
+{
+  "status": "READER_INSTALLED",
+  "backupRoot": "/var/backups/jcv-imap-reader/20261009T101420Z",
+  "previous": [
+    {
+      "path": "/opt/jcv-imap/bin/imap-reader-gate.py",
+      "existed": false
+    },
+    {
+      "path": "/opt/jcv-imap/bin/imap-reader-command",
+      "existed": false
+    },
+    {
+      "path": "/etc/ssh/sshd_config.d/91-jcv-imap-reader.conf",
+      "existed": false
+    },
+    {
+      "path": "/etc/sudoers.d/jcv-imap-reader",
+      "existed": false
+    },
+    {
+      "path": "/home/jcv-imap-reader/.ssh/authorized_keys",
+      "existed": false
+    }
+  ],
+  "sourceIp": "34.81.197.227/32",
+  "account": "jcv-imap-reader",
+  "groups": "uid=996(jcv-imap-reader) gid=996(jcv-imap-reader) groups=996(jcv-imap-reader)",
+  "keyFingerprint": "256 SHA256:6fCegLK9tntZ2ubPHBw2SreivQJr4FCv3QqVnTD5c7U jcv-imap-reader@jcv-code-dev (ED25519)",
+  "installedHashes": {
+    "/opt/jcv-imap/bin/imap-reader-gate.py": "0aa3157d7450db00478879b31fafdc4ae2772bf4049c6e04c696aba156c861b7",
+    "/opt/jcv-imap/bin/imap-reader-command": "ebd4083dbc9cb186bbe3cfa16a27f12d46d7a1f70ef4460ba4340c4b00f97929",
+    "/etc/ssh/sshd_config.d/91-jcv-imap-reader.conf": "efaa80fbddbf3f92c68db380dfde997c3841da5ac5fbb12d16612e3a7ee46827",
+    "/etc/sudoers.d/jcv-imap-reader": "9ae1a43b9a8df4cf365ae8698e9fc3da918f622ff8e6cab671ba6724d6926f10",
+    "/home/jcv-imap-reader/.ssh/authorized_keys": "28716bace6e8987f352f0ee0c529ad738703615dc0fa91416b8806b69f863a14"
+  },
+  "deploymentBoundaryUnchanged": true,
+  "deploymentBoundaryHashes": {
+    "/opt/jcv-imap/bin/imap-deploy-gate": "bf8332bac43cab8dd5cd6592cdd9ece3606aff4f2d25661a09fd7a53c2c423c7",
+    "/opt/jcv-imap/bin/imap-admin": "0e6de078e2b4a06ebdc16d4e970f7eba922b6af947d240517591f343ec89c577",
+    "/home/jcv-imap-deploy/.ssh/authorized_keys": "e1953cabacdea69e9f6f84a581f7cdc8660cf644f921be54e293a3a215da308d",
+    "/etc/sudoers.d/jcv-imap-deploy": "be55a015ea98f0834c60359cf84513cf05e8941217dc279ca1f42134ae902700",
+    "/etc/ssh/sshd_config.d/90-jcv-imap-deploy.conf": "db0d1a7274267e491a15a4232c1033dd6991470c11c17294159a922aa61331d6"
+  }
+}

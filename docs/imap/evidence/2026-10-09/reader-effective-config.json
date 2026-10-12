@@ -1,0 +1,19 @@
+{
+  "observedAt": "2026-10-09T10:27:14.181432+00:00",
+  "readback": [
+    "passwordauthentication no",
+    "kbdinteractiveauthentication no",
+    "permittty no",
+    "disableforwarding yes",
+    "forcecommand /opt/jcv-imap/bin/imap-reader-command",
+    "authenticationmethods publickey",
+    "permittunnel no",
+    "755 root root /home/jcv-imap-reader",
+    "755 root root /home/jcv-imap-reader/.ssh",
+    "644 root root /home/jcv-imap-reader/.ssh/authorized_keys",
+    "755 root root /opt/jcv-imap/bin/imap-reader-gate.py",
+    "755 root root /opt/jcv-imap/bin/imap-reader-command",
+    "440 root root /etc/sudoers.d/jcv-imap-reader"
+  ],
+  "temporaryInstallFilesRemoved": true
+}

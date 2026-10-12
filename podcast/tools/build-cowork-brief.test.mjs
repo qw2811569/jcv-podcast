@@ -552,6 +552,7 @@ function makeCodeFirstWedFixture(t, episodeNumber = 53) {
   writeNewsFixture(root, episodeArg, '2026-09-09', '2026-09-08')
   writeRelayResearchFixture(root)
   if (episodeNumber >= 55) writeSharedFixture(root, episodeArg, registry.episodes[episodeArg].air_date)
+  if (episodeNumber >= 63) deferIndustryMap({ podcastDir: root, episode: episodeArg, expectedDate: registry.episodes[episodeArg].air_date, reason: 'isolated-fixture' })
   return { ...fixture, episodeArg }
 }
 
@@ -2226,6 +2227,7 @@ function promoteFridayFixture(fixture, episodeNumber) {
   writeJson(registryPath, registry)
   writeNewsFixture(root, episodeArg, '2026-09-04')
   if (episodeNumber >= 55) writeSharedFixture(root, episodeArg, registry.episodes[episodeArg].air_date)
+  if (episodeNumber >= 63) deferIndustryMap({ podcastDir: root, episode: episodeArg, expectedDate: registry.episodes[episodeArg].air_date, reason: 'isolated-fixture' })
   return { ...fixture, episodeArg }
 }
 
@@ -3918,6 +3920,7 @@ function buildConsumedPhases(fixture, slot) {
   freezeBoundMethods({ podcastDir: fixture.root, episode: fixture.episodeArg, briefSha256: boundSha })
   writeJson(path.join(fixture.root, fixture.episodeArg, 'cowork/source-freeze.json'), {
     schema_version: 'podcast-source-freeze/v1', episode: fixture.episodeArg, brief_research_sha256: boundSha,
+    ...(research.industry_map ? { input_refs: research.required_inputs.filter(input => ['industry_map_packet', 'industry_map_freeze_receipt'].includes(input.role)) } : {}),
   })
   return { research, writing: methodBuild(fixture, slot, 'writing') }
 }
@@ -4093,4 +4096,75 @@ test('研究 brief 已綁同一份 bytes 的財務表時視為已凍結；換過
   assert.equal(researchBriefBinds(root, 'ep62', relative, 'f'.repeat(64)), false)
   fs.rmSync(path.join(root, 'ep62/cowork/brief.research.json'))
   assert.equal(researchBriefBinds(root, 'ep62', relative, sha), false)
+})
+
+import { prepareIndustryMap } from './prepare-industry-map.mjs'
+import { deferIndustryMap } from './lib/industry-map-binding.mjs'
+import { deliveryInputs } from './run-podcast-delivery-job.mjs'
+import { syntheticImapPacket, syntheticImapReader } from './testlib/industry-map-packet-fixture.mjs'
+
+function readyImapBriefFixture(t) {
+  const f = r059BriefFixture(t)
+  fs.rmSync(path.join(f.root, 'ep63/cowork/industry-map-deferred.json'), { force: true })
+  const packet = syntheticImapPacket('2026-09-09', '20260909-1610-01234567')
+  const prior = new Map()
+  for (const name of ['cowork/brief.research.json', 'cowork/brief.writing.json', 'cowork/staged/research-pack.md', 'cowork/source-freeze.json', 'research.md', 'research-codex.md', 'research-claude.md', 'draft.md']) {
+    const file = path.join(f.root, 'ep63', name)
+    if (fs.existsSync(file)) { prior.set(file, fs.readFileSync(file)); fs.unlinkSync(file) }
+  }
+  const receipt = prepareIndustryMap({ podcastDir: f.root, episode: 'ep63', mode: 'freeze', expectedDate: packet.marketTradeDate, reader: syntheticImapReader(packet) })
+  assert.equal(receipt.plan.report, 'ready')
+  for (const [file, bytes] of prior) fs.writeFileSync(file, bytes)
+  return f
+}
+
+test('IMAP 真 builder／brief checker／staged checker 綁同版 packet，marker 先於 brief', t => {
+  const f = readyImapBriefFixture(t), research = methodBuild(f, 'wed', 'research')
+  const input = research.required_inputs.find(x => x.role === 'industry_map_packet')
+  assert.equal(input.path, 'ep63/cowork/industry-map-packet.json')
+  assert.equal(input.sha256, research.industry_map.packetSha256)
+  writeCoworkBrief({ podcastDir: f.root, brief: research })
+  const markerPath = path.join(f.root, 'ep63/cowork/industry-map-consumed.json')
+  assert.equal(JSON.parse(fs.readFileSync(markerPath)).packetSha256, input.sha256)
+  assert.equal(checkCoworkBrief({ podcastDir: f.root, episodeArg: 'ep63', phase: 'research' }).ok, true)
+  const { writing } = buildConsumedPhases(f, 'wed')
+  assert.deepEqual(writing.industry_map, research.industry_map)
+  assert.equal(writing.required_inputs.find(x => x.role === 'industry_map_packet').sha256, input.sha256)
+  writeCoworkBrief({ podcastDir: f.root, brief: writing })
+  assert.equal(checkCoworkBrief({ podcastDir: f.root, episodeArg: 'ep63', phase: 'writing' }).ok, true)
+  writeText(path.join(f.root, 'ep63/cowork/review.md'), 'isolated delivery fixture')
+  const delivery = deliveryInputs(f.root, 'ep63')
+  assert.equal(delivery[input.path], input.sha256)
+  assert.equal(delivery['ep63/cowork/industry-map-consumed.json'], sha256File(markerPath))
+  assert.equal(delivery[research.industry_map.receiptPath], research.industry_map.receiptSha256)
+  for (const relative of ['industry-map-packet.json', 'industry-map-consumed.json', 'source-freeze.json']) {
+    const file = path.join(f.root, 'ep63/cowork', relative), before = fs.readFileSync(file)
+    fs.writeFileSync(file, relative.includes('packet') ? Buffer.concat([before, Buffer.from('\n')])
+      : relative === 'source-freeze.json' ? JSON.stringify({ ...JSON.parse(before), input_refs: [] }) : '{}')
+    const result = checkCoworkStaged({ podcastDir: f.root, episodeArg: 'ep63', phase: 'writing' })
+    assert.equal(result.ok, false)
+    assert.equal(result.stagedPath, null)
+    assert.match(result.errors.join('\n'), /IMAP_/)
+    fs.writeFileSync(file, before)
+  }
+})
+
+test('IMAP 延後狀態兩 phase 同版且禁止 late packet 補缺；已有 brief 缺 frozen 阻擋', t => {
+  const f = r059BriefFixture(t)
+  deferIndustryMap({ podcastDir: f.root, episode: 'ep63', expectedDate: '2026-09-09', reason: 'fixture-delay' })
+  const research = methodBuild(f, 'wed', 'research')
+  assert.equal(research.industry_map.state, 'deferred')
+  assert.equal(research.input_dispositions.industry_map_packet.consumable, false)
+  assert.equal(research.required_inputs.some(x => x.role === 'industry_map_packet'), false)
+  writeCoworkBrief({ podcastDir: f.root, brief: research })
+  const { writing } = buildConsumedPhases(f, 'wed')
+  assert.deepEqual(writing.industry_map, research.industry_map)
+  writeCoworkBrief({ podcastDir: f.root, brief: writing })
+  assert.equal(checkCoworkBrief({ podcastDir: f.root, episodeArg: 'ep63', phase: 'writing' }).ok, true)
+  writeJson(path.join(f.root, 'ep63/cowork/industry-map-packet.json'), syntheticImapPacket('2026-09-09'))
+  assert.throws(() => methodBuild(f, 'wed', 'writing'), /IMAP_BINDING_DEFERRED_EDITION_CHANGED/)
+  const ready = readyImapBriefFixture(t)
+  writeCoworkBrief({ podcastDir: ready.root, brief: methodBuild(ready, 'wed', 'research') })
+  fs.unlinkSync(path.join(ready.root, 'ep63/cowork/industry-map-packet.json'))
+  assert.throws(() => methodBuild(ready, 'wed', 'research'), /IMAP_BINDING_PACKET_SHA_DRIFT/)
 })

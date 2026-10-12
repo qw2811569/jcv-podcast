@@ -103,7 +103,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "0efbbeeded81b4e61c5552cde8bdceb8b867b08dfefb208a602fd04ee63c0ca2"
+      "sha256": "17e5d674b82276357edf9cadb2c4c436a74f25b359a1714fe9d0d5c95458b770"
     },
     {
       "path": "podcast/data/biaotai-policy-q34-r7-2026-10-11.json",
@@ -159,7 +159,7 @@
     },
     {
       "path": "podcast/tools/build-cowork-brief.mjs",
-      "sha256": "5edec05248f64d9017ebad953ddfb652e257bf800a7c95958b046506feac61fa"
+      "sha256": "5b22d7e27e182c29ef76154dad0dd8fee21d811591d3586a50057aa9a239d3f2"
     },
     {
       "path": "podcast/tools/build-research-market-history.mjs",
@@ -227,11 +227,11 @@
     },
     {
       "path": "podcast/tools/check-cowork-brief.mjs",
-      "sha256": "7fa29aa1c96fd205cb01021dc48559f12ab77e33d126badf19a85a992029d876"
+      "sha256": "67f579443a0559131ca9b548b6ade0722654882d6aafc2e19cdc3b4ca923ef28"
     },
     {
       "path": "podcast/tools/check-cowork-staged.mjs",
-      "sha256": "af2e565f4f1b98ea54a5b8ff5bef0bec7ef61e79fda55090de797461ace29cc3"
+      "sha256": "feb788d2974c666009c52c0eb639c257196c9ff2d99d1cb040f89d93af5d468d"
     },
     {
       "path": "podcast/tools/check-cowork-style.mjs",
@@ -323,7 +323,7 @@
     },
     {
       "path": "podcast/tools/check-recording-ready.mjs",
-      "sha256": "731fe5b93c5b4bb78bee329d3348d803a0b39106e3ff3649c5956d24f984a476"
+      "sha256": "83039d406983204ba9f37b124630513077fb4ef2513d2f1f910eda3337cdd15e"
     },
     {
       "path": "podcast/tools/check-recording-refresh-scheduler.mjs",
@@ -460,6 +460,10 @@
     {
       "path": "podcast/tools/compute-verdicts.mjs",
       "sha256": "28db1b2377dccebcadd12baa718459972533a3fe40f8c3f139d1e827e2bf192f"
+    },
+    {
+      "path": "podcast/tools/cowork-brief.schema.json",
+      "sha256": "dfedfd8c13534115b338cc5b3a9a76e2758d492873af53a889a670ecb2c301e9"
     },
     {
       "path": "podcast/tools/cowork-session-guard.mjs",
@@ -684,6 +688,26 @@
     {
       "path": "podcast/tools/lib/hybrid-quadrant-selection.mjs",
       "sha256": "c8b006fd80d4894522faa76550f33594de6c33f4d6efe2236ca1e80613f78eef"
+    },
+    {
+      "path": "podcast/tools/lib/imap-alert-client.mjs",
+      "sha256": "fada6aec7a55dfd47447b29d33c182e45100bcd3982d61a2da0995318a975f4e"
+    },
+    {
+      "path": "podcast/tools/lib/industry-map-binding.mjs",
+      "sha256": "75d4f93e4837b6145dd9c36f2908184e4310e8d7901e5088ca00eb5a618347c4"
+    },
+    {
+      "path": "podcast/tools/lib/industry-map-import-plan.mjs",
+      "sha256": "b361a7b31a2b82ad307e6cd2391b30853987fc140aa261d4e452c61aca3e0abc"
+    },
+    {
+      "path": "podcast/tools/lib/industry-map-policy.json",
+      "sha256": "d299d4c2285cc4f7bcc2dff3b2dbabadd6bdfe1d60c327dbc03cc9a89aef8f27"
+    },
+    {
+      "path": "podcast/tools/lib/industry-map-recording.mjs",
+      "sha256": "87cca18d44ea2d5b001e891142601ce476f80c7c0492fba73b37162bc485b660"
     },
     {
       "path": "podcast/tools/lib/market-closure.mjs",
@@ -1031,7 +1055,7 @@
     },
     {
       "path": "podcast/tools/post-close-trigger.sh",
-      "sha256": "8e9047aaf9ea61f5c938d18bb23c0fe43e45c391a8ee0a7f40d89a69dc28e293"
+      "sha256": "3177db0e84f55127e7f6e53efe5042e0b027e97d3f5f8f56a2f431d6929a212b"
     },
     {
       "path": "podcast/tools/preflight-new-call.mjs",
@@ -1060,6 +1084,10 @@
     {
       "path": "podcast/tools/prepare-industry-map-week.mjs",
       "sha256": "98cf4a1a78c4ff65c1de5e4be4467f72be5ea2be6e48377c1a24fed09d074c09"
+    },
+    {
+      "path": "podcast/tools/prepare-industry-map.mjs",
+      "sha256": "2dfe3c5ea71378f4402f28d9da9255d6fbf7ec32be61fd2220ac636cff25754c"
     },
     {
       "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
@@ -1159,7 +1187,7 @@
     },
     {
       "path": "podcast/tools/run-cowork-handoff.mjs",
-      "sha256": "16bde16664b0929a5c987ec7ad8bbe51958adfef5a6342b94f852631a389150b"
+      "sha256": "6d3f233a3f1f3ab22b1d284b00423b588cd1cdc19ae5b094aed3bad57ad7f449"
     },
     {
       "path": "podcast/tools/run-cowork-intake-job.mjs",
@@ -1171,7 +1199,7 @@
     },
     {
       "path": "podcast/tools/run-podcast-author-job.mjs",
-      "sha256": "0721007cdc1038d37f4ef2dcc32ef1e9531b80089d66d8e791caea33cbffded6"
+      "sha256": "4f6a21f80c9600389c0db5d187bd4e4aa9557e4cc248dc7a8532d3238ed616e6"
     },
     {
       "path": "podcast/tools/run-podcast-card-job.mjs",
@@ -1179,7 +1207,7 @@
     },
     {
       "path": "podcast/tools/run-podcast-delivery-job.mjs",
-      "sha256": "4ea12039a167c07a2ba5ad7636dfa289cfceef97182df9fb150d4aab4c92cf75"
+      "sha256": "ad477c7a915a3d4dc5cac90117d73155ebc9e26f026b40594ccf66db8fdf53d3"
     },
     {
       "path": "podcast/tools/run-podcast-inbox-job.mjs",
@@ -1218,6 +1246,10 @@
       "sha256": "1e4e5c63d22a5a19158ac40cf8155ec202b825593932f446cb25c130e3c34230"
     },
     {
+      "path": "podcast/tools/schema/packet-v1.schema.json",
+      "sha256": "d15c36781bd3e0e18808134844599945e1342690779e371753ae7db127f8eaac"
+    },
+    {
       "path": "podcast/tools/script-vs-delivery.py",
       "sha256": "2669d19e0da63faa396ab55dd3337dd4d44888871a90f7cfe1d967a3c1d5cda2"
     },
@@ -1230,8 +1262,16 @@
       "sha256": "68e9ebf0d7ac7c8ff57ab1000b7ab0139a64f77ab1b84cbb27727c13a65a6a02"
     },
     {
+      "path": "podcast/tools/send-imap-alert.mjs",
+      "sha256": "dab1f150651070134550ea1fc727e77b6b7b5bbf40e9f0fda1cc0c4ba018d7e7"
+    },
+    {
       "path": "podcast/tools/send-ops-alert.mjs",
       "sha256": "00c95dd2b1b1f5d9640633470f13b60a9b255ede4c5ba9a356d0ee4fd9328141"
+    },
+    {
+      "path": "podcast/tools/serve-imap-alert.mjs",
+      "sha256": "934c30c590de040775a8780a190d59883674cffe8adc9def142ce915691ce042"
     },
     {
       "path": "podcast/tools/settle-ep62-background.mjs",
@@ -1299,7 +1339,7 @@
     },
     {
       "path": "podcast/tools/vendor/cowork-brief-validator.mjs",
-      "sha256": "a68731806935bf2e43bfde630dfd8f13a2ac52ef5876c394f9533fa292240385"
+      "sha256": "ccb8c23702a93e2ed2c377073e81bd3b4c93e6eebec4775246b7ec13104ee95b"
     },
     {
       "path": "podcast/tools/verify-publication.mjs",

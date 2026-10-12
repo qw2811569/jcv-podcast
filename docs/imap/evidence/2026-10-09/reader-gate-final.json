@@ -1,0 +1,32 @@
+{
+  "status": "PASS",
+  "observedAt": "2026-10-09T10:47:11.789530+00:00",
+  "backupRoot": "/var/backups/jcv-imap-reader/20261009T104711Z",
+  "path": "/opt/jcv-imap/bin/imap-reader-gate.py",
+  "beforeSha256": "0167d9db8d9c2af95c0b136d5ff3aa38f66ccb534ac7af0de75dde7ed6d55c54",
+  "afterSha256": "4bbd543e5818944b65a75c49644ed4111ef821bb0a0438e5b6ba568db8b3edba",
+  "rootParents": {
+    "/srv": {
+      "uid": 0,
+      "mode": "0o755"
+    },
+    "/srv/jcv-imap": {
+      "uid": 0,
+      "mode": "0o755"
+    },
+    "/opt/jcv-imap": {
+      "uid": 0,
+      "mode": "0o755"
+    },
+    "/opt/jcv-imap/bin": {
+      "uid": 0,
+      "mode": "0o755"
+    }
+  },
+  "pythonIsolatedNoBytecode": true,
+  "directoryFdNoFollow": true,
+  "singleHardlinkRequired": true,
+  "nonBlockingOpen": true,
+  "boundedReadBytes": 5242880,
+  "protectedHardlinks": "1"
+}

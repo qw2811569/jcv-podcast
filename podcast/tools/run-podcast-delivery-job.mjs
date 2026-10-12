@@ -138,6 +138,7 @@ export function deliveryInputs(root, ep) {
     const p = `${ep}/cowork/brief.${phase}.json`
     files.add(p)
     const brief = json(safeFile(root, p))
+    if (brief.industry_map) files.add(`${ep}/cowork/industry-map-consumed.json`)
     for (const item of [...brief.required_inputs, ...(brief.optional_inputs ?? []).filter(x => x.consumable === true)]) {
       files.add(consumedSource(item, methods))
     }

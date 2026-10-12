@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 import { resolveWednesdayMarketProjection, usesWednesdayMarketProjection, wednesdayProjectionCommands, inspectWednesdayMarketSpeech } from './lib/wednesday-market-projection.mjs'
+import { inspectIndustryMapRecording } from './lib/industry-map-recording.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
@@ -741,7 +742,7 @@ function inspectProducer({ definition, id, episodeArg, episodeDir, episodeNumber
   return issues
 }
 
-export function checkRecordingReady({ episodeArg, podcastDir = DEFAULT_PODCAST_DIR }) {
+export function checkRecordingReady({ episodeArg, podcastDir = DEFAULT_PODCAST_DIR, imapReader = null }) {
   const root = path.resolve(podcastDir)
   let contract
   try {
@@ -760,6 +761,7 @@ export function checkRecordingReady({ episodeArg, podcastDir = DEFAULT_PODCAST_D
   const episodeDir = path.join(root, contract.episodeArg)
   const issues = []
   const reviewReasons = []
+  issues.push(...inspectIndustryMapRecording({ podcastDir: root, contract, reader: imapReader }))
   const marketProjection = resolveWednesdayMarketProjection({ contract, podcastDir: root })
   if (!['READY', 'NOT_APPLICABLE'].includes(marketProjection.status)) issues.push(...marketProjection.issues)
   // Legacy manual authoring uses its original chronology checks. The EP55+

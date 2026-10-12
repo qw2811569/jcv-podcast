@@ -733,3 +733,43 @@ test('寫稿 brief 只差早版晚到：回 WRITING_PREPARE_REQUIRED；其他綁
   late = false
   assert.equal(inspectCoworkHandoff(options).state, 'WRITING_BINDING_BLOCKED')
 })
+
+
+test('IMAP EP63 週三 freeze 排在 writers 前，exit 2 仍走主筆', t => {
+  const registry = { active_episode: 'ep63', episodes: { ep63: { slot_type: 'wed', air_date: '2026-10-14' } } }
+  const plan = buildCoworkHandoffPlan({ registry, episodeArg: 'ep63', phase: 'research', mode: 'prepare' })
+  const names = plan.steps.map(s => s.tool), i = names.indexOf('prepare-industry-map.mjs')
+  assert.equal(i, 0)
+  assert.ok(i < names.indexOf('build-cowork-brief.mjs'))
+  assert.deepEqual(plan.steps[i].args.slice(0, 6), ['--episode', 'ep63', '--mode', 'freeze', '--expected-date', '2026-10-14'])
+  const policy = JSON.parse(fs.readFileSync(new URL('./lib/industry-map-policy.json', import.meta.url)))
+  assert.deepEqual(plan.steps[i].args.slice(6), ['--expected-judgment-sha', policy.expectedJudgmentSha256, '--expected-rubric-sha', policy.expectedRubricSha256])
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'imap-handoff-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const calls = []
+  executeCoworkHandoffPlan({ podcastDir: root, plan, runner: (_, argv) => {
+    const name = path.basename(argv[0]); calls.push(name)
+    return { status: name === 'prepare-industry-map.mjs' ? 2 : 0 }
+  } })
+  assert.equal(calls.at(-1), 'build-cowork-brief.mjs')
+  assert.ok(fs.existsSync(path.join(root, 'ep63/cowork/industry-map-deferred.json')))
+})
+
+test('IMAP 舊集、週五、replay、resume 不開真 reader', () => {
+  for (const [episode, slot, extra] of [['ep61', 'wed', {}], ['ep64', 'fri', {}], ['ep63', 'wed', { replay: true }], ['ep63', 'wed', { resumeRecording: true }]]) {
+    const plan = buildCoworkHandoffPlan({ registry: { active_episode: episode, episodes: { [episode]: { slot_type: slot, air_date: '2026-10-14' } } }, episodeArg: episode, phase: 'research', mode: 'prepare', ...extra })
+    assert.equal(plan.steps.some(s => s.tool === 'prepare-industry-map.mjs'), false)
+  }
+})
+
+ test('IMAP_NOT_YET exit 75 可重試，停止所有 writer／brief／deferred', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'imap-handoff-notyet-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const plan = buildCoworkHandoffPlan({ registry: { active_episode: 'ep63', episodes: { ep63: { slot_type: 'wed', air_date: '2026-10-14' } } }, episodeArg: 'ep63', phase: 'research', mode: 'prepare' })
+  const calls = []
+  assert.throws(() => executeCoworkHandoffPlan({ podcastDir: root, plan, runner: (_, argv) => {
+    calls.push(path.basename(argv[0])); return { status: 75, stdout: '{"status":"IMAP_NOT_YET","retryable":true}\n' }
+  } }), error => error.exitCode === 75 && /IMAP_NOT_YET/.test(error.message))
+  assert.deepEqual(calls, ['prepare-industry-map.mjs'])
+  assert.deepEqual(fs.readdirSync(root), [])
+})

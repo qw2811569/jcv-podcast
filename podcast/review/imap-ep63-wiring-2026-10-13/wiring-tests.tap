@@ -1,0 +1,13 @@
+✔ IMAP 真 builder／brief checker／staged checker 綁同版 packet，marker 先於 brief (5351.712387ms)
+✔ IMAP 延後狀態兩 phase 同版且禁止 late packet 補缺；已有 brief 缺 frozen 阻擋 (3442.135191ms)
+IMAP_RANKING_DEFERRED ep63 未取得合格當日 packet；延後 IMAP 排名主張，研究與主筆照常；禁止 latest cache 補缺。
+✔ IMAP EP63 週三 freeze 排在 shared 後、brief 前，exit 2 仍走主筆 (19.486706ms)
+✔ IMAP 舊集、週五、replay、resume 不開真 reader (0.967176ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9665.016209

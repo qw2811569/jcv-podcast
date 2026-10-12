@@ -1869,3 +1869,13 @@ test('EP62 週五重試：late-start 集補跑交接只驗 late-start，不因 p
   assert.ok(calls.includes('tools/run-cowork-handoff.mjs --episode ep62 --phase research --mode prepare'), calls.join('\n'))
   assert.doesNotMatch(f.logText(), /RETRY_BLOCKED/u)
 })
+
+
+test('IMAP_NOT_YET 可重試：post-close 保留 witness，不寫交接失敗收據／不發故障通知', t => {
+  const f = makeFixture(t, RAW_FIRST_FAKE_NODE(75, -1), WEDNESDAY_EP53)
+  assert.equal(f.child.status, 0, f.child.stderr)
+  assert.equal(f.lines('invocations').some(line => line.includes('check-cowork-brief.mjs')), false)
+  assert.equal(fs.existsSync(path.join(f.podcastDir, '.tmp/post-close/cowork-handoff-latest.json')), false)
+  assert.deepEqual(f.alerts, [])
+  assert.equal(digest(fs.readFileSync(path.join(f.podcastDir, 'witness-at-handoff.json'))), digest(f.witnessBytesAfter))
+})

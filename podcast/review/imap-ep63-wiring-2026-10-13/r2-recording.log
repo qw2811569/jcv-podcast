@@ -1,0 +1,18 @@
+✔ 錄前 mismatch 綁 frozen ID，擋受影響排名並保留原 bytes；綠燈不清除否定 (15.187364ms)
+✔ status 現在綠燈，full immutable manifest 仍可揭露 mismatch (3.383348ms)
+✔ 其他 release 的 mismatch 不誤傷凍結版；pending 未 full 可錄排名 gate (4.047255ms)
+✔ recorded 只 append 更正列、要求 revision，不改凍結與已錄事實 (44.15627ms)
+✔ published 只 append 更正列、要求 revision，不改凍結與已錄事實 (5.127811ms)
+✔ binding 只 append 更正列、要求 revision，不改凍結與已錄事實 (5.148161ms)
+✔ completed 只 append 更正列、要求 revision，不改凍結與已錄事實 (5.297922ms)
+✔ reader 無法驗證、mismatch 缺 release ID：fail closed，不創造 mismatch 更正 (3.963771ms)
+✔ 非啟用範圍或 deferred 無 packet 不叫 reader (2.222787ms)
+✔ 真 recording gate 接 mismatch checker（假 reader），回 BLOCKED (15.485091ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 685.08532

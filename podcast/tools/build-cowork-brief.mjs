@@ -8,6 +8,7 @@ import { createRequire } from 'node:module'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { industryMapEnabled, resolveIndustryMapBinding } from './lib/industry-map-binding.mjs'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { readContained, validatePacket } from './lib/shared-research.mjs'
 import { findCurriculumWeek, loadCurriculum, resolveCurriculumValuationScopes, stampDate } from './check-industry-map-curriculum.mjs'
@@ -1319,7 +1320,7 @@ function voiceCalibrationPolicies(contract, phase) {
   ]
 }
 
-function canonicalInputPaths(contract) {
+function canonicalInputPaths(contract, industryMap = null) {
   return [
     ['episode_registry', contract.sources.episodeRegistry.path],
     ['episode_types', contract.sources.episodeTypes.path],
@@ -1335,6 +1336,8 @@ function canonicalInputPaths(contract) {
     ...(Number(contract.episode) >= 55 ? [['owner_rulings', 'decisions/owner-rulings.jsonl']] : []),
     ...(Number(contract.episode) >= 55 && !contract.coworkReplay
       ? [['shared_research', `${contract.episodeArg}/cowork/shared-research.json`]] : []),
+    ...(industryMap ? [['industry_map_freeze_receipt', industryMap.receiptPath],
+      ...(industryMap.state === 'ready' ? [['industry_map_packet', industryMap.packetPath]] : [])] : []),
   ]
 }
 
@@ -1784,6 +1787,7 @@ function makeBriefPayload(
   selectionValidationBound = false,
   industry = null,
   marketProjection = null,
+  industryMap = null,
 ) {
   const episodeArg = contract.episodeArg
   const codeFirst = isCodeFirst(contract)
@@ -1810,6 +1814,7 @@ function makeBriefPayload(
     phase,
     slot_type: contract.slotType,
     air_date: contract.registry.air_date,
+    ...(industryMap ? { industry_map: industryMap } : {}),
     ...(marketProjection?.status === 'READY' ? { wednesday_market_projection: marketProjection } : {}),
     // 普通模式綁原 witness；明示 resume 則綁 production receipt 與此次驗證時間，
     // 保留歷史 run 日期及 release 狀態，不把舊 BLOCKED witness 改寫成 READY。
@@ -1850,6 +1855,9 @@ function makeBriefPayload(
       forbidden_paths: CANONICAL_FORBIDDEN_BASENAMES.map((name) => `${episodeArg}/${name}`),
       forbidden_path_baseline: forbiddenPathBaseline,
       source_policy: [
+        ...(industryMap ? [industryMap.state === 'ready'
+          ? 'industry_map_packet 只用凍結 packet 的 IMAP 機械評分，不重算分數、不解析 HTML、不讀 mutable latest。research／writing／consumed 綁同一 SHA；採用情境只限 freeze receipt 的 requiredScenarios。editorial recheck 保留選題、現金判斷、三把尺與市場脈絡，SHA 不代表行情雙證。'
+          : 'IMAP_RANKING_DEFERRED：未取得合格當日 packet，延後 IMAP 排名主張；研究與主筆照常，不讀 latest cache、不用週二或舊包冒充當日排名。editorial recheck 照常。'] : []),
         ...(Number(contract.episode) >= 55 && !contract.coworkReplay ? [
           'shared_research 是本集凍結的跨產品研究記憶：先依 record 的原研究日、available_on、status 與窗口判讀，再用本集原料核對。公司研究不是推薦排名，週頻驗證不當60日勝率；採用或反駁時在既有 review 記 record ID、版本 source_sha、理由與下次檢查。gaps 是未取得的研究，不補造事實；不得改用最新版本覆蓋本集快照。',
         ] : []),
@@ -2019,6 +2027,8 @@ export function buildCoworkBrief({
       : null)
   const marketProjection = resolveWednesdayMarketProjection({ contract, podcastDir: root })
   if (!['READY', 'NOT_APPLICABLE'].includes(marketProjection.status)) fail(marketProjection.issues.join('；'))
+  const industryMap = resolveIndustryMapBinding({ podcastDir: root, contract })
+  if (industryMap?.state === 'deferred') inputDispositions.industry_map_packet = { role: 'industry_map_packet', path: industryMap.packetPath, requirement: 'optional', state: 'deferred', consumable: false, reason: 'IMAP_RANKING_DEFERRED' }
   const slotInputs = slotInputPaths(root, contract, { makeReceipt, missingHintFor, trackingUniverseAuthority, phase, marketProjection })
   // 開獎母體（verdicts.parent_population）與開獎實錄必須是同一個上一個週五，不能各自解出不同集。
   // resolver 判不出唯一的上一個週五（同一天兩集、沒有更早的週五）時，開獎母體的身分也無從核對，一樣擋下。
@@ -2042,7 +2052,7 @@ export function buildCoworkBrief({
     assertForwardValuationMethod(root)
   }
   const pathPairs = [
-    ...canonicalInputPaths(contract),
+    ...canonicalInputPaths(contract, industryMap),
     replay
       ? ['isolated_replay_receipt', REPLAY_RECEIPT_FILE]
       : resumeRecording
@@ -2104,6 +2114,7 @@ export function buildCoworkBrief({
     selectionValidation !== null,
     slotInputs.industry ?? null,
     marketProjection,
+    industryMap,
   )
 }
 
@@ -2156,6 +2167,16 @@ function writeAtomicJson(podcastDir, target, value) {
 
 export function writeCoworkBrief({ podcastDir = DEFAULT_PODCAST_DIR, brief }) {
   const target = resolveCoworkBriefPath(podcastDir, brief.episode, brief.phase)
+  if (industryMapEnabled({ episode: brief.episode_number, slotType: brief.slot_type, registry: { air_date: brief.air_date } })) {
+    const binding = resolveIndustryMapBinding({ podcastDir, contract: { episode: brief.episode_number, episodeArg: brief.episode, slotType: brief.slot_type, registry: { air_date: brief.air_date } }, consume: true })
+    if (JSON.stringify(binding) !== JSON.stringify(brief.industry_map)) fail('IMAP_BINDING_PROPOSED_BRIEF_DRIFT')
+    for (const [role, file] of [['industry_map_freeze_receipt', binding.receiptPath], ...(binding.state === 'ready' ? [['industry_map_packet', binding.packetPath]] : [])]) {
+      const actual = receiptFor(podcastDir, role, file, { lane: 'none' }, null)
+      const proposed = brief.required_inputs.find(input => input.role === role)
+      if (!proposed || proposed.path !== file || proposed.sha256 !== actual.sha256 || proposed.bytes !== actual.bytes) fail('IMAP_BINDING_PROPOSED_RECEIPT_DRIFT')
+    }
+  }
+
   if (brief.phase === 'writing' && brief.slot_type === 'wed' && brief.episode_number >= 62
     && fs.existsSync(target)) {
     const statePath = path.join(podcastDir, 'data/author-jobs', brief.episode, 'latest.json')

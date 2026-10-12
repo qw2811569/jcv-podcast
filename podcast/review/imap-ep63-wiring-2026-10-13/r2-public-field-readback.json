@@ -1,0 +1,20 @@
+{
+  "verified": true,
+  "observedAt": "2026-10-12T18:06:16.328Z",
+  "schema": "imap.status/v1",
+  "status": "normal",
+  "scope": "full",
+  "earlyMismatch": false,
+  "comparison": {
+    "state": "earlyConfirmed",
+    "earlyReleaseId": "20261012-1540-bb3a2a8f",
+    "fullReleaseId": "20261012-2240-0dfecb78"
+  },
+  "releaseComparison": {
+    "state": "earlyConfirmed",
+    "earlyReleaseId": "20261012-1540-bb3a2a8f",
+    "fullReleaseId": "20261012-2240-0dfecb78"
+  },
+  "marketTradeDateLabel": "2026-10-12(Mon)",
+  "scopeOfProof": "Public field names and release identity only; no live mismatch or episode acceptance"
+}

@@ -170,6 +170,10 @@ prepare_cowork() {
   local prepare_rc check_rc
   "$NODE_BIN" tools/run-cowork-handoff.mjs --episode "$ACTIVE_EPISODE" --phase research --mode prepare >> "$LOG" 2>&1
   prepare_rc=$?
+  if [ "$prepare_rc" -eq 75 ]; then
+    echo "$(log_stamp) IMAP_NOT_YET ${ACTIVE_EPISODE}；下個 tick 重試" >> "$LOG"
+    return 0
+  fi
   check_rc=-1
   if [ "$prepare_rc" -eq 0 ]; then
     "$NODE_BIN" tools/check-cowork-brief.mjs --episode "$ACTIVE_EPISODE" --phase research --check >> "$LOG" 2>&1

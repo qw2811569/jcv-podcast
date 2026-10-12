@@ -22,6 +22,7 @@ import crypto from 'node:crypto'
 import { spawn, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 
+import { resolveIndustryMapBinding } from './lib/industry-map-binding.mjs'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { inspectCoworkHandoff } from './run-cowork-handoff.mjs'
 import { acquireGuard, releaseGuard } from './cowork-session-guard.mjs'
@@ -664,7 +665,10 @@ export async function runAuthorJob({
       catch (error) { throw new AuthorJobError(`AUTHOR_METHOD_SNAPSHOT_BLOCKED ${error.message}`) }
       if (methodSnapshot.changed) record('method-snapshots', methodSnapshot)
     }
+    const industryMap = resolveIndustryMapBinding({ podcastDir: root, contract: { episode: ep.slice(2), episodeArg: ep, slotType: entry.slot_type, registry: entry } })
+    const imapRefs = industryMap ? JSON.parse(fs.readFileSync(safeFile(root, `${ep}/cowork/brief.research.json`))).required_inputs.filter(input => ['industry_map_packet', 'industry_map_freeze_receipt'].includes(input.role)) : null
     if (existing) {
+      if (imapRefs && JSON.stringify(existing.input_refs) !== JSON.stringify(imapRefs)) throw new AuthorJobError('AUTHOR_IMAP_SOURCE_FREEZE_DRIFT')
       if (existing.schema_version !== SOURCE_FREEZE_SCHEMA || existing.episode !== ep || existing.brief_research_sha256 !== briefSha) {
         throw new AuthorJobError('AUTHOR_SOURCE_FREEZE_DRIFT')
       }
@@ -672,6 +676,7 @@ export async function runAuthorJob({
     }
     const receipt = {
       schema_version: SOURCE_FREEZE_SCHEMA, episode: ep, air_date: entry.air_date,
+      ...(imapRefs ? { input_refs: imapRefs } : {}),
       brief_research_sha256: briefSha, created_at: new Date().toISOString(),
       created_by: 'claude-code-author', window: window.id, attempt: state.attempt,
       note: '主筆開始消費研究 brief 後，盤後 producer 不得自動重抓或覆寫本集研究原料。',

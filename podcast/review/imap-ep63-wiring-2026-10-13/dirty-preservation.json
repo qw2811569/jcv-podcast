@@ -1,0 +1,11 @@
+{
+  "AGENTS.md": true,
+  "CLAUDE.md": true,
+  "README.md": true,
+  "podcast/data/industry-map-series-state.json": true,
+  "podcast/data/shared-research/latest.json": true,
+  "podcast/data/shared-research/publish-receipt.json": true,
+  "podcast/每週對帳單.html": true,
+  "podcast/產業地圖/assets/industry-data.generated.js": true,
+  "podcast/產業地圖/sources/source-packet.generated.md": true
+}

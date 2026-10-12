@@ -13,6 +13,7 @@ import {
   CoworkBriefError,
   resolveCoworkBriefPath,
 } from './build-cowork-brief.mjs'
+import { resolveIndustryMapBinding } from './lib/industry-map-binding.mjs'
 import { checkCoworkBrief } from './check-cowork-brief.mjs'
 import { inspectFridayOutlookBlock } from './check-friday-events.mjs'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
@@ -381,6 +382,8 @@ export function checkCoworkStaged({
   let brief
   try {
     brief = readJsonRegular(resolveCoworkBriefPath(root, episodeArg, phase), root, 'cowork brief')
+    // Recheck IMAP after brief verification, before any staged bytes are opened.
+    resolveIndustryMapBinding({ podcastDir: root, contract: { episode: brief.episode_number, episodeArg, slotType: brief.slot_type, registry: { air_date: brief.air_date } } })
   } catch (error) {
     return { ok: false, errors: [error.message], stagedPath: null }
   }
