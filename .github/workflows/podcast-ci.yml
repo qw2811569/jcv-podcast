@@ -1,0 +1,59 @@
+# Minimal GitHub-hosted CI for P3 (owner 2026-10-13: use the free monthly
+# minutes first; CI does not run on the staging VM or a new VM). The 2,000
+# free minutes are shared by every private repo of the account, so this job
+# runs only the fast, checkout-independent tests (about 1-2 minutes):
+#   - npm run test:ci: the runtime test files that pass on a clean checkout
+#     and finish in a few seconds each;
+#   - the Python unit tests under podcast/tests.
+# The full runtime suite (npm run test:podcast-runtime, about 15 minutes)
+# stays a local gate before every commit. These files need untracked
+# episode/runtime data and are local-only: run-podcast-author-job,
+# run-research-mainline-job, ep62-reselection, biaotai-seat-policy,
+# biaotai-legacy-comparison, biaotai-scanner-history.
+name: podcast-ci
+
+on:
+  push:
+    branches: [main, migration/podcast-standalone-20261007]
+    paths:
+      - 'podcast/tools/**'
+      - 'podcast/tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/podcast-ci.yml'
+  pull_request:
+    paths:
+      - 'podcast/tools/**'
+      - 'podcast/tests/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/podcast-ci.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: podcast-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  fast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.1'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm run -s test:ci
+      - run: python3 -m unittest discover -s tests
+        working-directory: podcast
