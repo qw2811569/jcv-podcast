@@ -507,7 +507,7 @@
     },
     {
       "path": "podcast/tools/gen-weekly-scorecard.mjs",
-      "sha256": "b37148a897cfb817b638a94d20d8735289855f84d58dae75290b810cde42ebe8"
+      "sha256": "2d93ce0a49be53e965943ad809abcb69285f0529a22a57004e8ad02d0690a91c"
     },
     {
       "path": "podcast/tools/init-reveal-adjudication.mjs",
@@ -871,7 +871,7 @@
     },
     {
       "path": "podcast/tools/lib/scorecard-render.mjs",
-      "sha256": "90fb86915a8eb812306e040ceb7f9de8e4769a47eabd52bcc43dd4cedbdc0cf3"
+      "sha256": "4dce864410aed0a01ca42e7d172794ea4b1ddb60974ba1c8de93e8d7563888fe"
     },
     {
       "path": "podcast/tools/lib/scorecard-sources.mjs",
