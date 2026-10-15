@@ -31,11 +31,11 @@
 | --- | --- | --- |
 | 主機設定 `.podcast-local.json` | repo 根目錄（gitignore） | 照第 3 節的欄位重寫 |
 | 排程 pin（systemd drop-in，固定「預期的 SHA256」） | 開發機：`~/.config/systemd/user/jcv-podcast-today@.service.d/runtime-pin.conf`；正式機：`~/.config/systemd/user/jcv-podcast@.service.d/runtime-pin.conf` | 見第 5 節 |
-| FinMind token、模型備援 key | `.podcast-local.json` 的 `envFile` 指向的 env 檔（開發機為 P1 的 `/home/chenkuichen/app/test/.env.local`，權限 600）；P3 讀的鍵：`FINMIND_TOKEN`、`ANTHROPIC_VM_KEY_FALLBACK`。環境變數 `PODCAST_ENV_FILE` 會蓋過 `envFile` | FinMind 由本人帳號重新取 token |
-| Telegram 通知 | 是否啟用看 `podcast/data/production-notify/telegram-channel.json`：`{"enabled":true,"env_file":"<新主機自己的 env 絕對路徑>"}`；檔案不存在就不送。憑證從該 `env_file` 讀 `TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHAT_ID`（不是 `.podcast-local.json` 的 `envFile`）。環境變數 `PODCAST_DISABLE_TELEGRAM_ALERT=1` 會整個停用 | 原 bot 的 token 由 BotFather 重發，chat id 用本人的。runtime Release 裡的舊旗標檔指向舊路徑，還原後要改成新主機的路徑 |
+| FinMind token | `.podcast-local.json` 的 `envFile` 指向的 env 檔（開發機為 P1 的 `/home/chenkuichen/app/test/.env.local`，權限 600），鍵 `FINMIND_TOKEN`。環境變數 `PODCAST_ENV_FILE` 會蓋過 `envFile`。模型呼叫走 P1 的 launcher，所需登入與 key 跟著 P1 還原 | FinMind 由本人帳號重新取 token |
+| Telegram 通知 | 是否啟用看 `podcast/data/production-notify/telegram-channel.json`：`{"enabled":true,"env_file":"<新主機自己的 env 絕對路徑>"}`；檔案不存在或 `enabled:false` 就不送，內容壞掉會回報設定無效。憑證先讀行程環境變數 `TELEGRAM_BOT_TOKEN`、`TELEGRAM_CHAT_ID`，缺的才從該 `env_file` 補（不是 `.podcast-local.json` 的 `envFile`）。環境變數 `PODCAST_DISABLE_TELEGRAM_ALERT=1` 會整個停用 | 原 bot 的 token 由 BotFather 重發，chat id 用本人的。runtime Release 裡的舊旗標檔指向舊路徑，還原後要改成新主機的路徑 |
 | Notion 憑證 | `podcast/tools/sync-transcript-to-notion.mjs` 依序找：環境變數 `NOTION_TOKEN`（token 本身）、環境變數 `OPENAPI_MCP_HEADERS`、`~/.codex/config.toml` 的 `[mcp_servers.notion.env]` `OPENAPI_MCP_HEADERS`（JSON，`{"Authorization":"Bearer <token>","Notion-Version":"..."}`） | 在 Notion 的 integration 設定頁重新取 internal integration token，並把 integration 重新連到節目頁所在的資料庫 |
 | 產業地圖讀取（每週三從正式機拿 IMAP packet） | 私鑰 `~/.ssh/jcv-imap-reader`、host key `~/.ssh/google_compute_known_hosts`；連 `jcv-imap-reader@34.80.207.76`，`HostKeyAlias=compute.6713727124463636319`（寫死在 `podcast/tools/prepare-industry-map.mjs` 的 `sshReader`） | 新機器自己產生金鑰，請正式機上部署 IMAP reader 的負責人（P4／O1）把新公鑰加入唯讀 reader；host key 用 `gcloud compute ssh` 或主控台等可信管道核對後寫進 known_hosts，不關 `StrictHostKeyChecking`。正式機換 IP 或重建時，程式裡的 IP 與 alias 要另開 PR 更新 |
-| 官方資料代取（備援，非每次必要） | `podcast/tools/lib/official-vm-transport.mjs` 用 `/usr/bin/ssh jcv-dev` 在正式機上代抓 TPEx；`PODCAST_OFFICIAL_TRANSPORT=jcv-dev` 才會走這條 | 需要時在 `~/.ssh/config` 設好 `jcv-dev` 主機別名，且遠端有 node |
+| 官方資料代取（SSH 備援） | `podcast/tools/lib/official-vm-transport.mjs` 用 `/usr/bin/ssh jcv-dev` 在正式機上代抓 TPEx。沒設任何變數時，TPEx 直接抓取遇到可重試的失敗，第二次就會自動改走這條；代取成功後同一次收料的後續請求也會優先代取。設 `PODCAST_OFFICIAL_TRANSPORT=jcv-dev` 則是一開始就優先代取 | 在 `~/.ssh/config` 設好 `jcv-dev` 主機別名，且遠端有 node。沒設好時，新機器收料遇到 TPEx 暫時失敗會看到 SSH 錯誤；部分 SSH 故障程式會停用代取、回到直接抓取 |
 | Claude Code、Codex、gh 登入 | `~/.claude/`、`~/.codex/`、`~/.config/gh/` | 各自重新登入 |
 | ASR 模型 faster-whisper large-v3（約 2.9 GiB） | `~/.cache/huggingface/` | 第一次轉錄時自動下載 |
 | 模型 launcher、追蹤池、FinMind 額度控管 | P1 checkout（`.podcast-local.json` 的 `workspaceRoot`，開發機為 `/home/chenkuichen/app/test`；環境變數 `PODCAST_WORKSPACE_ROOT` 會蓋過它） | 先依 P1 自己的復原方式還原 P1 |
@@ -54,7 +54,7 @@
 | `temporaryRuntimeDate` | 只有臨時模式用，`YYYY-MM-DD`：排程只在這一天（Asia/Taipei）啟動，過了回 `TEMPORARY_RUNTIME_EXPIRED` |
 | `enabledLanes` | 開哪些排程工作（lane）：`postclose`、`author`、`recording-preflight`、`recording-refresh`、`recording-deadline`、`cards`、`mainline-preflight`、`mainline-deadline`、`biaotai-preview`、`release` |
 
-開發機臨時排程要本人授權才開。開了之後當天不要改 `manifest.files` 列出的檔（主要是 `podcast/tools/**`、`deploy/**`、`package*.json`、`podcast/vendor/fonts`），否則排程啟動時會報 `VM_RUNTIME_SOURCE_CHANGED` 停擺；改 `.podcast-local.json` 會報 `VM_RUNTIME_CONFIG_CHANGED`，pin 不符會報 `VM_RUNTIME_MANIFEST_PIN_MISMATCH`。
+開發機臨時排程要本人授權才開。開了之後當天不要改 `manifest.files` 列出的檔（主要是 `podcast/tools/**`、`deploy/**`、`package*.json`、`podcast/vendor/fonts`），否則排程啟動時會報 `VM_RUNTIME_SOURCE_CHANGED` 停擺；改 `.podcast-local.json` 會報 `VM_RUNTIME_CONFIG_CHANGED`，pin 不符會報 `VM_RUNTIME_MANIFEST_PIN_MISMATCH`。正式機改了 `.podcast-local.json` 則報 `VM_RUNTIME_CONFIG_PIN_MISMATCH`。
 
 ## 4. 換新機器或新帳號時
 
@@ -68,13 +68,26 @@
    cd jcv-podcast
    ```
 
-3. 需要 2026-10-15 還沒進主線的節目檔時，留在主線上，只從快照分支取回指定目錄，不要整包切到快照（快照的程式比主線舊）：
+3. 只要 2026-10-15 的節目檔還沒進主線，就要從快照分支取回。留在主線上，只取快照「新增或修改過、且不是程式」的檔；不要整包切到快照，因為快照的程式比主線舊，快照裡顯示為刪除的檔其實是主線後來新增的。
 
    ```bash
+   SNAP=c99698ecbd2de85d07a20343d539cd49085731c3
    git fetch origin backup/p3-dev-snapshot-20261015
-   git diff --stat HEAD origin/backup/p3-dev-snapshot-20261015 -- podcast/ep63   # 先看差異
-   git checkout origin/backup/p3-dev-snapshot-20261015 -- podcast/ep61 podcast/ep62 podcast/ep63
+   test "$(git rev-parse FETCH_HEAD)" = "$SNAP" && echo snapshot-ok
+   git diff --name-only --diff-filter=AM -z HEAD "$SNAP" -- podcast \
+     ':(exclude)podcast/tools' ':(exclude)podcast/vendor' ':(exclude)podcast/tests' \
+     | xargs -0 git checkout "$SNAP" --
+   git checkout "$SNAP" -- podcast/tools/asr-fixes.json   # ASR 修字表是資料，含 EP63 段；不在封條內
    ```
+
+   取回的包括各集目錄（ep61–ep64）、`podcast/episode-registry.json`、`podcast/data/industry-map-series-state.json`、逐字稿校對與 Notion 同步收據、`editorial-method.md` 等規範。取回後核對：
+
+   ```bash
+   node -e "const r=require('./podcast/episode-registry.json');console.log(r.active_episode)"   # 2026-10-15 快照應為 ep64
+   (cd podcast && node tools/prepare-industry-map-week.mjs --status --episode auto)          # 產業地圖進度應到 ep63
+   ```
+
+   repo 根目錄的 `AGENTS.md`、`CLAUDE.md`、`README.md` 在快照裡也有改動，但它們是環境說明，以主線版本為準，不自動取回。這些節目檔走 PR 進主線之後，這一步就不需要了。
 
 4. 安裝：
 
@@ -109,7 +122,7 @@
 7. 秘密、登入、SSH 金鑰：照第 2 節重新取得，放回原位置。
 8. 排程：照第 5 節安裝，只開本人同意的 timer。
 9. 核對：
-   - `npm run test:ci`：乾淨 clone 應該全過（CI 跑的就是這組）。
+   - `npm run test:ci`：乾淨 clone 應該全過。這是 CI 的 Node 部分；CI 另在 `podcast/tests` 跑一組 Python unittest，清單見 `.github/workflows/podcast-ci.yml`。
    - `npm test` 會用到沒進 git 的各集與 runtime 資料，乾淨 clone 不保證全過；失敗要逐項看是缺資料還是程式問題，不刪 gate。
    - 排程主機跑第 5 節的 `--verify-only`。
 
@@ -134,14 +147,27 @@
    Environment=PODCAST_VM_CONFIG_SHA256=<sha256>
    ```
 
-4. 讓使用者登出後排程照跑，再載入、開 timer：
+4. 讓使用者登出後排程照跑，再載入、開 timer。兩種模式的 timer 名稱不同，只開本人同意的 lane：
+
+   | 模式 | timer 名稱 | 對應 service | pin drop-in |
+   | --- | --- | --- | --- |
+   | 正式機 | `jcv-podcast-<lane>.timer` | `jcv-podcast@<lane>.service` | `jcv-podcast@.service.d/runtime-pin.conf` |
+   | 開發機臨時 | `jcv-podcast-today-<lane>.timer` | `jcv-podcast-today@<lane>.service` | `jcv-podcast-today@.service.d/runtime-pin.conf` |
 
    ```bash
    loginctl enable-linger "$USER"     # 確認：loginctl show-user "$USER" -p Linger
    systemctl --user daemon-reload
-   systemctl --user enable --now jcv-podcast-author.timer   # 逐條列出本人同意的 timer
-   systemctl --user list-timers 'jcv-podcast*' --all
+
+   # 正式機
+   systemctl --user enable --now jcv-podcast-author.timer jcv-podcast-postclose.timer   # 依本人同意的 lane 增減
+
+   # 開發機臨時：lane 的 timer 加上到期 timer 一起開；到期 timer 是單次、不會自己啟用
+   systemctl --user enable --now jcv-podcast-today-postclose.timer jcv-podcast-today-author.timer jcv-podcast-today-expire.timer
+
+   systemctl --user list-timers 'jcv-podcast*' --all   # 核對 NEXT；臨時模式確認 expire 在授權日隔天 00:00
    ```
+
+   臨時模式要確認每條開了的 lane timer 都在 `jcv-podcast-today-expire.service` 的停用清單裡，否則到期後它還會繼續排。日期過了 lane 會拒絕製作，但 timer 本身要靠 expire 才會停。
 
 5. 不啟動製作的檢查。drop-in 的環境變數不會進互動 shell，所以手動檢查時要自己帶 pin：
 
