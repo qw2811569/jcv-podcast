@@ -103,7 +103,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "8a233c1f536de3061a5edebe5347ee60ebdd5d6109b8d2c4f6dd91b7ce5a8bb5"
+      "sha256": "748a1f8a5aa3e446ae7fffa4c0bce57e2bf14ba62f7bab83a8ca6eb67bc30ef8"
     },
     {
       "path": "podcast/data/biaotai-policy-q34-r7-2026-10-11.json",
@@ -323,7 +323,7 @@
     },
     {
       "path": "podcast/tools/check-recording-ready.mjs",
-      "sha256": "83039d406983204ba9f37b124630513077fb4ef2513d2f1f910eda3337cdd15e"
+      "sha256": "56049d2521312ec0b82ae5327897d959c283e1af6a60eb78b70b12b964b588fc"
     },
     {
       "path": "podcast/tools/check-recording-refresh-scheduler.mjs",
@@ -554,8 +554,12 @@
       "sha256": "5bb2d89db3fb8cae2a5341ea5bd1eec49174b12b74ddf553619d5b0e958c5c30"
     },
     {
+      "path": "podcast/tools/lib/bound-method-snapshots-read.mjs",
+      "sha256": "b89ff1e4a76454e975e1f80a1edc0b19c679a7156cb965b6b5e595a35ea2b8a2"
+    },
+    {
       "path": "podcast/tools/lib/bound-method-snapshots.mjs",
-      "sha256": "5dd81befd9c69030986cf7f9cb5c0bc64713704e84c5f5526e05e103cfe8613f"
+      "sha256": "ba3fefcc5daed72d60964d984c84fd1757bf55f6eeff6a8dd70a779b04e54f67"
     },
     {
       "path": "podcast/tools/lib/card-font-integrity.mjs",
@@ -600,6 +604,14 @@
     {
       "path": "podcast/tools/lib/cowork-style.mjs",
       "sha256": "ab72719764d3f3e5803b1743d67ba2659452049c6098d6ae47c8272c001dc1e7"
+    },
+    {
+      "path": "podcast/tools/lib/delivery-evidence-core.mjs",
+      "sha256": "3e6f5e52a1448b82291d84526ba1e47f31d604d3886a87c053ac6f13958e52b4"
+    },
+    {
+      "path": "podcast/tools/lib/delivery-evidence-read.mjs",
+      "sha256": "570c0711e758c5a4c53c39b0fe804a042871ab7c94213791c621bbb5c1501fc0"
     },
     {
       "path": "podcast/tools/lib/delivery-proposal-files.mjs",
@@ -779,7 +791,7 @@
     },
     {
       "path": "podcast/tools/lib/production-notify.mjs",
-      "sha256": "07eebed11125e9a5cdb6c750152aadc541a98303f88f06aae084444d2499358c"
+      "sha256": "57c73a61b3aa12c40f24c5aac701377c71cde6337f4c09022f05e9500207e2f6"
     },
     {
       "path": "podcast/tools/lib/production-receipt.mjs",
@@ -806,12 +818,132 @@
       "sha256": "474282f2827de3d4fec2de1c3be8086e11b50e79ad38c219acb8e14ccb4457d2"
     },
     {
+      "path": "podcast/tools/lib/recording-air-date-breadth.mjs",
+      "sha256": "0b670e988ec009d55100f3017a7b27f8569c7bee1f8d2b3d059503a81d872f19"
+    },
+    {
+      "path": "podcast/tools/lib/recording-air-date-pack.mjs",
+      "sha256": "2d1b50a2b94cf1028ddd80db64d65bd950544ea8a42f98b37349656e4468b49f"
+    },
+    {
+      "path": "podcast/tools/lib/recording-artifact-path.mjs",
+      "sha256": "61d21be3dff2de05502caa51c6911ee63608202fdce5d58d490154b37f649885"
+    },
+    {
+      "path": "podcast/tools/lib/recording-authoring-commands.mjs",
+      "sha256": "5bb987bcbc78a6da1c2118dbc22d3232ebed30597cb3b114912e89e16bd81713"
+    },
+    {
+      "path": "podcast/tools/lib/recording-authoring-files.mjs",
+      "sha256": "7be47f57071fe7b62c813bfa7dc0320fd62deb8403c6b029b6741c8da1438b1e"
+    },
+    {
+      "path": "podcast/tools/lib/recording-breadth-scope.mjs",
+      "sha256": "b158794033c54754645aa73513f8c52d7fb43ee36b957c3ceacabd04f81944bf"
+    },
+    {
+      "path": "podcast/tools/lib/recording-breadth-speech.mjs",
+      "sha256": "7a78689f67a2360fa51ee7c5e40ccfde62718298cda4bbeb2e90b2d605e67cce"
+    },
+    {
+      "path": "podcast/tools/lib/recording-breadth-use.mjs",
+      "sha256": "62a33041ca4a06d4208acdcab93793960a9a1f98358aa264f112d41082d0662b"
+    },
+    {
+      "path": "podcast/tools/lib/recording-checker-boundaries.mjs",
+      "sha256": "5471550b708c3bd6be1b05b82564da7affebc04e3ce8919466b450f1018d29c0"
+    },
+    {
+      "path": "podcast/tools/lib/recording-cli-args.mjs",
+      "sha256": "0c87a3f5e0f3565595a40928fd05243ae99f4f1484508e225a2e74eb79e5e364"
+    },
+    {
+      "path": "podcast/tools/lib/recording-draft-parser.mjs",
+      "sha256": "3da67161e1bb1bf84f361cb15e0efeeefa4cfaf0d1d571641c9f54b800295325"
+    },
+    {
+      "path": "podcast/tools/lib/recording-draft-segments.mjs",
+      "sha256": "e8e75ca977d9277490e1ba5e5b5de14e6270f64e1d7ae16f635cedb18ad14f00"
+    },
+    {
+      "path": "podcast/tools/lib/recording-editorial-order.mjs",
+      "sha256": "f4e3b8c6b953a6c1f101073d2d3b9aa6b19a0c305669928c4be54f88cea88caa"
+    },
+    {
+      "path": "podcast/tools/lib/recording-file-reads.mjs",
+      "sha256": "ed461fdbf745477ef488cc9a1ee439f44603b277e05c94b93a62df10318ad774"
+    },
+    {
+      "path": "podcast/tools/lib/recording-friday-units.mjs",
+      "sha256": "0e6a90be8f9a20e4d0f07f9d5aff4ba3c0b2a7a18fecaa12db166b83645a124b"
+    },
+    {
+      "path": "podcast/tools/lib/recording-intake-presence.mjs",
+      "sha256": "f4f11af7b06bf2a11e1853955ca364449ce917060015986f9acc47b83c770fa6"
+    },
+    {
+      "path": "podcast/tools/lib/recording-late-start-asof.mjs",
+      "sha256": "e55921d2430f428e9957f5ad604603803a89794401fe25207a891c7f6574b1a6"
+    },
+    {
+      "path": "podcast/tools/lib/recording-main.mjs",
+      "sha256": "3f1983781ab0142821fb2208cf59288bf9bd78d109785d2f1b045491de93c90d"
+    },
+    {
+      "path": "podcast/tools/lib/recording-market-asof.mjs",
+      "sha256": "17e639e12f6cd803375126806cc09479a407bed316bd46b4fc856aaf99dfaeba"
+    },
+    {
       "path": "podcast/tools/lib/recording-market-pack.mjs",
       "sha256": "b27a1ef230340de431674c299de7c3a59cf99043ed1dc4c672bdd2f8fe6bf3c9"
     },
     {
+      "path": "podcast/tools/lib/recording-market-speech.mjs",
+      "sha256": "74fff433923152c2d8d60019040e7e15b3b29107c53353b852483d5b736b93e8"
+    },
+    {
+      "path": "podcast/tools/lib/recording-positive-date.mjs",
+      "sha256": "30f776439454546d5b1ebaeaac8997674e738a0498f135f9d77d2b681147bd63"
+    },
+    {
+      "path": "podcast/tools/lib/recording-producer-command.mjs",
+      "sha256": "834e44b9f1d60e95451024e518fbb7372888cc8a9375ea673bf8abf9b176a595"
+    },
+    {
+      "path": "podcast/tools/lib/recording-producer-json.mjs",
+      "sha256": "da81975cb9d303eae54628b5e24426e7468bcac2aa35af6efd50bfcadb4a5f8d"
+    },
+    {
+      "path": "podcast/tools/lib/recording-producer.mjs",
+      "sha256": "2c6818ac58b8ffb3fa9e1591522be53578b47598d2a12e44a5b35cef32c17978"
+    },
+    {
+      "path": "podcast/tools/lib/recording-ready-check.mjs",
+      "sha256": "31250145b838a0b8a027003b56850ac32c997d35932622354d0d137dfd03e342"
+    },
+    {
+      "path": "podcast/tools/lib/recording-result-print.mjs",
+      "sha256": "94441327899453591e4035888881ac8f50833763f196c54ce17aa3ccd94414f0"
+    },
+    {
+      "path": "podcast/tools/lib/recording-segment-selector.mjs",
+      "sha256": "64aab80af2108b383b9a78f4f9d3386d326579182b267fa57231858edef738f7"
+    },
+    {
+      "path": "podcast/tools/lib/recording-segment-text.mjs",
+      "sha256": "22c84df3de0088973d61de8e091f7468d8a832adc4ccde0d5b09cfbdc3c44ed3"
+    },
+    {
       "path": "podcast/tools/lib/recording-text-correction-chain.mjs",
       "sha256": "c10648fc4b3e13a473b91af6a3781bf1ad126e3d0fa1d17d4faf414ef95d9f6a"
+    },
+    {
+      "path": "podcast/tools/lib/recording-valuation-claims.mjs",
+      "sha256": "cc257850650b5c6f090ec3a32383564dcd50f02f44d850abecfa19252508ca96"
+    },
+    {
+      "path": "podcast/tools/lib/recording-wednesday-units.mjs",
+      "sha256": "b3bd07502dbacca4d9a0398bff325764a19a8bd20d3d657a1814cca573623343"
     },
     {
       "path": "podcast/tools/lib/research-mainline-deadline.mjs",
@@ -967,7 +1099,7 @@
     },
     {
       "path": "podcast/tools/lib/wednesday-market-projection.mjs",
-      "sha256": "d80b3e750ab1f8482cf20d9bddadaa85908828d96bf491abc49a78a73c6de55c"
+      "sha256": "78cceb91ec6a058fe8c5eb7f44135e0df17113b5be8ba2cbae674a4ec229bfc9"
     },
     {
       "path": "podcast/tools/lib/wednesday-sector-board.mjs",
@@ -1083,7 +1215,7 @@
     },
     {
       "path": "podcast/tools/prepare-industry-map-week.mjs",
-      "sha256": "98cf4a1a78c4ff65c1de5e4be4467f72be5ea2be6e48377c1a24fed09d074c09"
+      "sha256": "63c33b1ca859d4525cf5822c058176c8d450ca4b2787f734b3f0a06dd16e41b3"
     },
     {
       "path": "podcast/tools/prepare-industry-map.mjs",
@@ -1207,7 +1339,7 @@
     },
     {
       "path": "podcast/tools/run-podcast-delivery-job.mjs",
-      "sha256": "ad477c7a915a3d4dc5cac90117d73155ebc9e26f026b40594ccf66db8fdf53d3"
+      "sha256": "0dfd3c527145b798d01cc6b7ba1657f747248511cc85b64a5dded798c96d93f6"
     },
     {
       "path": "podcast/tools/run-podcast-inbox-job.mjs",
