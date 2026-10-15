@@ -503,7 +503,7 @@
     },
     {
       "path": "podcast/tools/gen-sector-card.mjs",
-      "sha256": "3cbff3331350e21c05cd865c3558ac29d7cebe132ef8160a20c7a8d413d1be61"
+      "sha256": "17ef4737c99681262c87b0b5275616e569cdac47e38555465eaa3383d0627ce1"
     },
     {
       "path": "podcast/tools/gen-weekly-scorecard.mjs",
