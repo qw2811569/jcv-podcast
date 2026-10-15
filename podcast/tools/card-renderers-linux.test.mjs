@@ -49,6 +49,31 @@ test('族群榜在沒有 macOS 字型資料夾的機器上照樣出圖', () => {
   assert.equal(sectorCardMode(html, `EP${episode}`).mode, /"verdict_mode": "([a-z-]+)"/u.exec(result.output)?.[1])
 })
 
+// EP63（2026-10-14）：榜首 32.95% 時 data-bar-scale-max 被四捨五入成 33.0，renderer 自己的長條比例檢查必紅、
+// 整張卡出不來；未使用的 @font-face 也讓瀏覽器永遠不載入那個字型，check-card-qa 判「字型沒載入」。
+test('族群榜榜首報酬會被四捨五入時照樣出圖，且宣告的字型全部載入', async () => {
+  writeSectorEpisode('2026-09-07(Mon) 收盤核對外資是否續買。')
+  const scan = JSON.parse(fs.readFileSync(path.join(episodeDir, 'sector-board.json'), 'utf8'))
+  const top = scan.rows.find((row) => row.security.stock_id === scan.board.strong_row_ids[0])
+  top.measures.published_return_pct = 20.95
+  fs.writeFileSync(path.join(episodeDir, 'sector-board.json'), `${JSON.stringify(scan)}\n`)
+  const out = path.join(scratch, 'sector-rounded-max')
+  const result = run('gen-sector-card.mjs', ['--episode', `ep${episode}`, '--out-dir', out])
+  assert.equal(result.status, 0, result.output)
+  assert.match(result.output, /"bar_scale_errors": \[\]/u)
+  const html = path.join(out, fs.readdirSync(out).find((name) => name.endsWith('.html')))
+  const browser = await chromium.launch(playwrightLaunchOptions(chromium))
+  try {
+    const page = await browser.newPage({ viewport: { width: 1200, height: 1400 } })
+    await page.goto(`file://${html}`)
+    await page.evaluate(() => document.fonts.ready)
+    const unloaded = await page.evaluate(() => [...document.fonts].filter((face) => face.status !== 'loaded').map((face) => face.family))
+    assert.deepEqual(unloaded, [])
+  } finally {
+    await browser.close()
+  }
+})
+
 test('族群榜驗證點很長時換行，不溢出卡面', () => {
   writeSectorEpisode('2026-09-07(Mon) 前 CCL 三家九月營收是否守住七、八月平均（台光電約 197 億、台燿約 59 億、聯茂約 49 億），以及投信是否續買。')
   const result = run('gen-sector-card.mjs', ['--episode', `ep${episode}`, '--out-dir', path.join(scratch, 'sector-long')])
