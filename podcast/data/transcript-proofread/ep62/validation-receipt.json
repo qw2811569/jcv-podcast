@@ -1,0 +1,46 @@
+{
+  "episode": "ep62",
+  "status": "PASS",
+  "scope": "isolated_proposal_build_and_projection_only",
+  "proposal_sha256": "6474cc6b6b0761756dc16deecbcc6525e2fe4975f633db213e8e067b26584bc4",
+  "source_srt_sha256": "8427b0af2bb41222ca94c33e14e5fc9e9338fd35690d5553b00b23913733dd33",
+  "fixes_count": 84,
+  "needs_listening_count": 44,
+  "kept_as_spoken_count": 15,
+  "checks": [
+    {
+      "check": "builder-write",
+      "exit_code": 0,
+      "log": "builder-write.log"
+    },
+    {
+      "check": "builder-check",
+      "exit_code": 0,
+      "log": "builder-check.log"
+    },
+    {
+      "check": "projection-write",
+      "exit_code": 0,
+      "log": "projection-write.log"
+    },
+    {
+      "check": "projection-check",
+      "exit_code": 0,
+      "log": "projection-check.log"
+    }
+  ],
+  "raw_srt_cues": 744,
+  "baseline_cues": 738,
+  "proposed_cues": 738,
+  "collapsed_duplicates": 6,
+  "changed_cues": 111,
+  "timestamps_and_cue_identity_unchanged": true,
+  "arabic_numbers_unchanged": true,
+  "only_proposed_replacements": true,
+  "protected_files": 274,
+  "protected_files_unchanged": true,
+  "semantic_review": "applied-diff.json逐句檢視；只有原SRT命中詞局部替換，一般詞以限定上下文套用；疑點未猜補。",
+  "human_audio_listening": false,
+  "notion_written": false,
+  "ancillary_voice_candidates": "隔離副本缺歷史成對稿件，post-transcript voice candidates為GAP；非逐字稿或閱讀投影gate，不操作正式詞庫。"
+}

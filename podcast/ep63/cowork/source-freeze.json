@@ -1,0 +1,27 @@
+{
+  "schema_version": "podcast-source-freeze/v1",
+  "episode": "ep63",
+  "air_date": "2026-10-14",
+  "input_refs": [
+    {
+      "role": "industry_map_freeze_receipt",
+      "path": "data/industry-map/receipts/ep63-freeze-bb05cc97-2638-4548-acd2-853ddf8f0774.json",
+      "sha256": "207747286ab16f9853f7f5b5cdf47e21db30cf0a9541cf9648733d16b8d75ddf",
+      "bytes": 2161,
+      "producer_lane": "none"
+    },
+    {
+      "role": "industry_map_packet",
+      "path": "ep63/cowork/industry-map-packet.json",
+      "sha256": "39d40637fc2bcbfe58d19e70bd674ea96129aebb66f75684465124e31ffcb715",
+      "bytes": 89197,
+      "producer_lane": "none"
+    }
+  ],
+  "brief_research_sha256": "a6330b659120ade43886e4b7cb561681ecc4f69b087921e24d6bee546f0ce582",
+  "created_at": "2026-10-14T08:40:15.985Z",
+  "created_by": "claude-code-author",
+  "window": "16:30",
+  "attempt": 1,
+  "note": "主筆開始消費研究 brief 後，盤後 producer 不得自動重抓或覆寫本集研究原料。"
+}

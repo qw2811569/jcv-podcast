@@ -1,0 +1,15 @@
+Call: Artifact {"action":"read","url":"https://claude.ai/artifact/88573xh9ugy9PDRmTT1R7A"}
+Read at: 2026-10-10 00:09–00:10 +0800 (Sat), same session as publish.
+
+Header lines verbatim (the raw HTML body that followed is identical to native-html-readback/index.html and is not repeated here):
+
+[Artifact 39acb4d6-1c68-4f5d-8ef7-3f2df50da9a5 (version 1791562115-bbbd) — owned by you, private (from the page's Share menu the user's plan and organization allow: anyone with the link — a public link can still be unavailable for what this page uses; the menu says why; email invites to people outside the organization are available); raw HTML follows]
+[Stored for the live version, as the artifact service holds it: no contract pin · no runtime capabilities declared.]
+
+Parsed:
+- short URL id: 88573xh9ugy9PDRmTT1R7A
+- internal artifact uuid (from header): 39acb4d6-1c68-4f5d-8ef7-3f2df50da9a5
+- version id: 1791562115-bbbd (publish reply: Version 1)
+- ownership / sharing: "owned by you, private"
+- capabilities: none declared; contract: no pin
+- share menu: only describes what the owner COULD enable; no share action was taken.

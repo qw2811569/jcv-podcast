@@ -1,0 +1,3424 @@
+{
+  "baselineRef": {
+    "judgmentSha256": "52f78cfe2105177691e7e1c4b1fed60dd1893e2ed7bcca95fd253ca0ef6c4c9c",
+    "marketTradeDate": "2026-10-13",
+    "releaseId": "20261013-1510-f5f1c199",
+    "rubricVersion": "2026-10-09-negval"
+  },
+  "coverage": {
+    "directions": 20,
+    "notRepriced": [],
+    "repriced": 20
+  },
+  "directions": [
+    {
+      "close": {
+        "date": "2026-10-14",
+        "value": "187"
+      },
+      "diff": {
+        "before": {
+          "rank": 1,
+          "seat": "priority",
+          "total": 54
+        },
+        "reasons": []
+      },
+      "direction": "ODM／伺服器",
+      "directionId": 1,
+      "expiry": {
+        "epsWindowStale": false,
+        "expired": []
+      },
+      "factorGaps": [
+        {
+          "factor": "轉",
+          "label": "展望待驗：轉",
+          "reason": "整櫃新平台交付有展望，新業務利潤尚未拆分",
+          "status": "outlook"
+        },
+        {
+          "factor": "缺",
+          "label": "待驗：缺",
+          "reason": "缺成品供不應求數據",
+          "status": "pending"
+        },
+        {
+          "factor": "漲",
+          "label": "待驗：漲",
+          "reason": "缺同規格調價數據",
+          "status": "pending"
+        }
+      ],
+      "headline": "新平台整櫃出貨接棒，基準估值空間43.91%。",
+      "internalSourceCount": 14,
+      "majorGaps": [],
+      "rankingSensitivity": [],
+      "representative": {
+        "code": "3231",
+        "name": "緯創"
+      },
+      "scenarios": [],
+      "scores": {
+        "breakdown": {
+          "catalyst": 14,
+          "valuation": 20,
+          "漲": 0,
+          "缺": 0,
+          "財": 10,
+          "轉": 10
+        },
+        "rank": 1,
+        "total": 54
+      },
+      "seat": "priority",
+      "seatExclusions": [],
+      "sources": [
+        {
+          "label": "www.moneydj.com",
+          "scope": "轉",
+          "url": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=11213422-bb4c-48bf-82dd-b8c9731639cc"
+        }
+      ],
+      "status": "provisional",
+      "valuation": {
+        "bandPct": 40,
+        "comparable": true,
+        "fairValue": {
+          "display": "269.11",
+          "exact": "336386638332933/1250000000000"
+        },
+        "method": "pe",
+        "quality": "anchored",
+        "thresholds": [
+          {
+            "bandPct": -40,
+            "price": {
+              "display": "448.52",
+              "exact": "112128879444311/250000000000"
+            },
+            "scoreAbove": -20,
+            "scoreAtOrBelow": -16
+          },
+          {
+            "bandPct": -30,
+            "price": {
+              "display": "384.44",
+              "exact": "336386638332933/875000000000"
+            },
+            "scoreAbove": -16,
+            "scoreAtOrBelow": -12
+          },
+          {
+            "bandPct": -20,
+            "price": {
+              "display": "336.39",
+              "exact": "336386638332933/1000000000000"
+            },
+            "scoreAbove": -12,
+            "scoreAtOrBelow": -8
+          },
+          {
+            "bandPct": -10,
+            "price": {
+              "display": "299.01",
+              "exact": "112128879444311/375000000000"
+            },
+            "scoreAbove": -8,
+            "scoreAtOrBelow": 0
+          },
+          {
+            "bandPct": 10,
+            "price": {
+              "display": "244.64",
+              "exact": "336386638332933/1375000000000"
+            },
+            "scoreAbove": 0,
+            "scoreAtOrBelow": 8
+          },
+          {
+            "bandPct": 20,
+            "price": {
+              "display": "224.26",
+              "exact": "112128879444311/500000000000"
+            },
+            "scoreAbove": 8,
+            "scoreAtOrBelow": 12
+          },
+          {
+            "bandPct": 30,
+            "price": {
+              "display": "207.01",
+              "exact": "336386638332933/1625000000000"
+            },
+            "scoreAbove": 12,
+            "scoreAtOrBelow": 16
+          },
+          {
+            "bandPct": 40,
+            "price": {
+              "display": "192.22",
+              "exact": "336386638332933/1750000000000"
+            },
+            "scoreAbove": 16,
+            "scoreAtOrBelow": 20
+          }
+        ],
+        "upsidePct": {
+          "display": "43.91",
+          "exact": "102636638332933/2337500000000"
+        },
+        "valuationScore": 20,
+        "window": "four-quarter"
+      }
+    },
+    {
+      "close": {
+        "date": "2026-10-14",
+        "value": "2050"
+      },
+      "diff": {
+        "before": {
+          "rank": 9,
+          "seat": "none",
+          "total": 28
+        },
+        "reasons": []
+      },
+      "direction": "高速交換器",
+      "directionId": 2,
+      "expiry": {
+        "epsWindowStale": false,
+        "expired": []
+      },
+      "factorGaps": [
+        {
+          "factor": "轉",
+          "label": "待驗：轉",
+          "reason": "800G新品交貨已見，系統整合占比與利潤橋未拆",
+          "status": "pending"
+        },
+        {
+          "factor": "缺",
+          "label": "待驗：缺",
+          "reason": "缺成品供不應求數據",
+          "status": "pending"
+        },
+        {
+          "factor": "漲",
+          "label": "待驗：漲",
+          "reason": "缺同規格調價數據",
+          "status": "pending"
+        }
+      ],
+      "headline": "800G新品已出貨、獲利走高，龜山產能接續放量。",
+      "internalSourceCount": 18,
+      "majorGaps": [
+        "缺Q4事件"
+      ],
+      "rankingSensitivity": [
+        {
+          "after": 24,
+          "before": 28,
+          "hypothetical": false,
+          "result": "behind",
+          "trigger": "股價嚴格高於 2137.31 元（精確門檻 10259080609809223/4800000000000）",
+          "versusCode": "1560",
+          "versusTotal": 27
+        }
+      ],
+      "representative": {
+        "code": "2345",
+        "name": "智邦"
+      },
+      "scenarios": [],
+      "scores": {
+        "breakdown": {
+          "catalyst": 0,
+          "valuation": 8,
+          "漲": 0,
+          "缺": 0,
+          "財": 10,
+          "轉": 10
+        },
+        "rank": 9,
+        "total": 28
+      },
+      "seat": "none",
+      "seatExclusions": [],
+      "sources": [
+        {
+          "label": "ec.ltn.com.tw",
+          "scope": "財",
+          "url": "https://ec.ltn.com.tw/article/breakingnews/5531148"
+        },
+        {
+          "label": "news.cnyes.com",
+          "scope": "財",
+          "url": "https://news.cnyes.com/news/id/6604896"
+        },
+        {
+          "label": "www.cna.com.tw",
+          "scope": "轉",
+          "url": "https://www.cna.com.tw/news/afe/202606110180.aspx"
+        }
+      ],
+      "status": "initial",
+      "valuation": {
+        "bandPct": 20,
+        "comparable": true,
+        "fairValue": {
+          "display": "2564.77",
+          "exact": "10259080609809223/4000000000000"
+        },
+        "method": "pe",
+        "quality": "research",
+        "thresholds": [
+          {
+            "bandPct": -40,
+            "price": {
+              "display": "4274.62",
+              "exact": "10259080609809223/2400000000000"
+            },
+            "scoreAbove": -20,
+            "scoreAtOrBelow": -16
+          },
+          {
+            "bandPct": -30,
+            "price": {
+              "display": "3663.96",
+              "exact": "10259080609809223/2800000000000"
+            },
+            "scoreAbove": -16,
+            "scoreAtOrBelow": -12
+          },
+          {
+            "bandPct": -20,
+            "price": {
+              "display": "3205.96",
+              "exact": "10259080609809223/3200000000000"
+            },
+            "scoreAbove": -12,
+            "scoreAtOrBelow": -8
+          },
+          {
+            "bandPct": -10,
+            "price": {
+              "display": "2849.74",
+              "exact": "10259080609809223/3600000000000"
+            },
+            "scoreAbove": -8,
+            "scoreAtOrBelow": 0
+          },
+          {
+            "bandPct": 10,
+            "price": {
+              "display": "2331.61",
+              "exact": "10259080609809223/4400000000000"
+            },
+            "scoreAbove": 0,
+            "scoreAtOrBelow": 4
+          },
+          {
+            "bandPct": 20,
+            "price": {
+              "display": "2137.31",
+              "exact": "10259080609809223/4800000000000"
+            },
+            "scoreAbove": 4,
+            "scoreAtOrBelow": 8
+          },
+          {
+            "bandPct": 30,
+            "price": {
+              "display": "1972.90",
+              "exact": "10259080609809223/5200000000000"
+            },
+            "scoreAbove": 8,
+            "scoreAtOrBelow": 12
+          },
+          {
+            "bandPct": 40,
+            "price": {
+              "display": "1831.98",
+              "exact": "10259080609809223/5600000000000"
+            },
+            "scoreAbove": 12,
+            "scoreAtOrBelow": 16
+          }
+        ],
+        "upsidePct": {
+          "display": "25.11",
+          "exact": "2059080609809223/82000000000000"
+        },
+        "valuationScore": 8,
+        "window": "four-quarter"
+      }
+    },
+    {
+      "close": {
+        "date": "2026-10-14",
+        "value": "3315"
+      },
+      "diff": {
+        "before": {
+          "rank": 2,
+          "seat": "watch",
+          "total": 48
+        },
+        "reasons": []
+      },
+      "direction": "散熱",
+      "directionId": 3,
+      "expiry": {
+        "epsWindowStale": false,
+        "expired": []
+      },
+      "factorGaps": [
+        {
+          "factor": "轉",
+          "label": "展望待驗：轉",
+          "reason": "液冷新需求有具體展望，液冷獲利占比未拆",
+          "status": "outlook"
+        },
+        {
+          "factor": "缺",
+          "label": "待驗：缺",
+          "reason": "缺產品缺貨數據",
+          "status": "pending"
+        },
+        {
+          "factor": "漲",
+          "label": "反向：漲",
+          "reason": "採購壓價，漲價項0分",
+          "status": "opposing"
+        }
+      ],
+      "headline": "ASIC水冷接續放量，毛利與營益率已改善。",
+      "internalSourceCount": 19,
+      "majorGaps": [],
+      "rankingSensitivity": [],
+      "representative": {
+        "code": "3017",
+        "name": "奇鋐"
+      },
+      "scenarios": [],
+      "scores": {
+        "breakdown": {
+          "catalyst": 20,
+          "valuation": 8,
+          "漲": 0,
+          "缺": 0,
+          "財": 10,
+          "轉": 10
+        },
+        "rank": 2,
+        "total": 48
+      },
+      "seat": "watch",
+      "seatExclusions": [],
+      "sources": [
+        {
+          "label": "gfemobile.cnyes.com",
+          "scope": "Q4催化",
+          "url": "https://gfemobile.cnyes.com/news/id/6573281"
+        },
+        {
+          "label": "finance.technews.tw",
+          "scope": "Q4催化",
+          "url": "https://finance.technews.tw/2026/09/10/avc-gb300-asic-cold-plate/"
+        }
+      ],
+      "status": "initial",
+      "valuation": {
+        "bandPct": 20,
+        "comparable": true,
+        "fairValue": {
+          "display": "4071.49",
+          "exact": "20357461263513099/5000000000000"
+        },
+        "method": "pe",
+        "quality": "research",
+        "thresholds": [
+          {
+            "bandPct": -40,
+            "price": {
+              "display": "6785.82",
+              "exact": "6785820421171033/1000000000000"
+            },
+            "scoreAbove": -20,
+            "scoreAtOrBelow": -16
+          },
+          {
+            "bandPct": -30,
+            "price": {
+              "display": "5816.42",
+              "exact": "20357461263513099/3500000000000"
+            },
+            "scoreAbove": -16,
+            "scoreAtOrBelow": -12
+          },
+          {
+            "bandPct": -20,
+            "price": {
+              "display": "5089.37",
+              "exact": "20357461263513099/4000000000000"
+            },
+            "scoreAbove": -12,
+            "scoreAtOrBelow": -8
+          },
+          {
+            "bandPct": -10,
+            "price": {
+              "display": "4523.88",
+              "exact": "6785820421171033/1500000000000"
+            },
+            "scoreAbove": -8,
+            "scoreAtOrBelow": 0
+          },
+          {
+            "bandPct": 10,
+            "price": {
+              "display": "3701.36",
+              "exact": "1850678296683009/500000000000"
+            },
+            "scoreAbove": 0,
+            "scoreAtOrBelow": 4
+          },
+          {
+            "bandPct": 20,
+            "price": {
+              "display": "3392.91",
+              "exact": "6785820421171033/2000000000000"
+            },
+            "scoreAbove": 4,
+            "scoreAtOrBelow": 8
+          },
+          {
+            "bandPct": 30,
+            "price": {
+              "display": "3131.92",
+              "exact": "20357461263513099/6500000000000"
+            },
+            "scoreAbove": 8,
+            "scoreAtOrBelow": 12
+          },
+          {
+            "bandPct": 40,
+            "price": {
+              "display": "2908.21",
+              "exact": "20357461263513099/7000000000000"
+            },
+            "scoreAbove": 12,
+            "scoreAtOrBelow": 16
+          }
+        ],
+        "upsidePct": {
+          "display": "22.82",
+          "exact": "1260820421171033/55250000000000"
+        },
+        "valuationScore": 8,
+        "window": "four-quarter"
+      }
+    },
+    {
+      "close": {
+        "date": "2026-10-14",
+        "value": "165"
+      },
+      "diff": {
+        "before": {
+          "rank": 4,
+          "seat": "watch",
+          "total": 41
+        },
+        "reasons": []
+      },
+      "direction": "NOR／一般DRAM",
+      "directionId": 4,
+      "expiry": {
+        "epsWindowStale": false,
+        "expired": []
+      },
+      "factorGaps": [
+        {
+          "factor": "轉",
+          "label": "不適用：轉",
+          "reason": "現有證據主要是既有記憶體產品供需與報價變動",
+          "status": "not_applicable"
+        },
+        {
+          "factor": "缺",
+          "label": "展望待驗：缺",
+          "reason": "TrendForce：製程轉換、良率與客戶認證延後供給，中高容量NOR短期仍吃緊",
+          "status": "outlook"
+        },
+        {
+          "factor": "漲",
+          "label": "展望待驗：漲",
+          "reason": "TrendForce預估256Mb以上NOR於2026H2再漲90–110%；屬報價展望",
+          "status": "outlook"
+        }
+      ],
+      "headline": "高容量NOR供給吃緊，報價回升接上獲利改善。",
+      "internalSourceCount": 15,
+      "majorGaps": [
+        "缺Q4事件"
+      ],
+      "rankingSensitivity": [
+        {
+          "after": 37,
+          "before": 41,
+          "hypothetical": false,
+          "result": "behind",
+          "trigger": "股價嚴格高於 168.16 元（精確門檻 5885562466978871/35000000000000）",
+          "versusCode": "6213",
+          "versusTotal": 39
+        }
+      ],
+      "representative": {
+        "code": "2344",
+        "name": "華邦電"
+      },
+      "scenarios": [],
+      "scores": {
+        "breakdown": {
+          "catalyst": 0,
+          "valuation": 16,
+          "漲": 7,
+          "缺": 8,
+          "財": 10,
+          "轉": 0
+        },
+        "rank": 4,
+        "total": 41
+      },
+      "seat": "watch",
+      "seatExclusions": [],
+      "sources": [
+        {
+          "label": "www.trendforce.com",
+          "scope": "漲",
+          "url": "https://www.trendforce.com/presscenter/news/20260914-13235.html"
+        }
+      ],
+      "status": "initial",
+      "valuation": {
+        "bandPct": 40,
+        "comparable": true,
+        "fairValue": {
+          "display": "235.42",
+          "exact": "5885562466978871/25000000000000"
+        },
+        "method": "pe",
+        "quality": "research",
+        "thresholds": [
+          {
+            "bandPct": -40,
+            "price": {
+              "display": "392.37",
+              "exact": "5885562466978871/15000000000000"
+            },
+            "scoreAbove": -20,
+            "scoreAtOrBelow": -16
+          },
+          {
+            "bandPct": -30,
+            "price": {
+              "display": "336.32",
+              "exact": "5885562466978871/17500000000000"
+            },
+            "scoreAbove": -16,
+            "scoreAtOrBelow": -12
+          },
+          {
+            "bandPct": -20,
+            "price": {
+              "display": "294.28",
+              "exact": "5885562466978871/20000000000000"
+            },
+            "scoreAbove": -12,
+            "scoreAtOrBelow": -8
+          },
+          {
+            "bandPct": -10,
+            "price": {
+              "display": "261.58",
+              "exact": "5885562466978871/22500000000000"
+            },
+            "scoreAbove": -8,
+            "scoreAtOrBelow": 0
+          },
+          {
+            "bandPct": 10,
+            "price": {
+              "display": "214.02",
+              "exact": "5885562466978871/27500000000000"
+            },
+            "scoreAbove": 0,
+            "scoreAtOrBelow": 4
+          },
+          {
+            "bandPct": 20,
+            "price": {
+              "display": "196.19",
+              "exact": "5885562466978871/30000000000000"
+            },
+            "scoreAbove": 4,
+            "scoreAtOrBelow": 8
+          },
+          {
+            "bandPct": 30,
+            "price": {
+              "display": "181.09",
+              "exact": "5885562466978871/32500000000000"
+            },
+            "scoreAbove": 8,
+            "scoreAtOrBelow": 12
+          },
+          {
+            "bandPct": 40,
+            "price": {
+              "display": "168.16",
+              "exact": "5885562466978871/35000000000000"
+            },
+            "scoreAbove": 12,
+            "scoreAtOrBelow": 16
+          }
+        ],
+        "upsidePct": {
+          "display": "42.68",
+          "exact": "1760562466978871/41250000000000"
+        },
+        "valuationScore": 16,
+        "window": "four-quarter"
+      }
+    },
+    {
+      "close": {
+        "date": "2026-10-14",
+        "value": "856"
+      },
+      "diff": {
+        "before": {
+          "rank": 5,
+          "seat": "none",
+          "total": 39
+        },
+        "reasons": []
+      },
+      "direction": "CCL",
+      "directionId": 5,
+      "expiry": {
+        "epsWindowStale": false,
+        "expired": []
+      },
+      "factorGaps": [
+        {
+          "factor": "轉",
+          "label": "待驗：轉",
+          "reason": "低損耗材料升級已見，量產與獲利占比未拆",
+          "status": "pending"
+        },
+        {
+          "factor": "缺",
+          "label": "待驗：缺",
+          "reason": "原料到料風險不是CCL缺貨",
+          "status": "pending"
+        },
+        {
+          "factor": "漲",
+          "label": "待驗：漲",
+          "reason": "公司8月營收申報稱受惠漲價效應與AI需求，未拆同規格CCL成交價、產品組合與原料成本後的利潤",
+          "status": "pending"
+        }
+      ],
+      "headline": "AI板材需求加上調價，Q4擴產接力。",
+      "internalSourceCount": 15,
+      "majorGaps": [
+        "基準估值低於現價"
+      ],
+      "rankingSensitivity": [],
+      "representative": {
+        "code": "6213",
+        "name": "聯茂"
+      },
+      "scenarios": [],
+      "scores": {
+        "breakdown": {
+          "catalyst": 20,
+          "valuation": -8,
+          "漲": 7,
+          "缺": 0,
+          "財": 10,
+          "轉": 10
+        },
+        "rank": 5,
+        "total": 39
+      },
+      "seat": "none",
+      "seatExclusions": [],
+      "sources": [
+        {
+          "label": "www.iteqcorp.com",
+          "scope": "漲",
+          "url": "https://www.iteqcorp.com/investor-relations/monthly-revenues/"
+        },
+        {
+          "label": "www.iteqcorp.com",
+          "scope": "漲",
+          "url": "https://www.iteqcorp.com/wp-content/uploads/2026/08/2026-Aug_ITEQ_IR-Presentation-%E4%B8%AD%E6%96%87.pdf"
+        },
+        {
+          "label": "money.udn.com",
+          "scope": "Q4催化",
+          "url": "https://money.udn.com/money/story/5607/9681787"
+        },
+        {
+          "label": "money.udn.com",
+          "scope": "Q4催化",
+          "url": "https://money.udn.com/money/story/5607/9681787?from=edn_newestlist_cate_side"
+        }
+      ],
+      "status": "scored",
+      "valuation": {
+        "bandPct": -10,
+        "comparable": true,
+        "fairValue": {
+          "display": "689.17",
+          "exact": "1722932431392971/2500000000000"
+        },
+        "method": "pe",
+        "quality": "research",
+        "thresholds": [
+          {
+            "bandPct": -40,
+            "price": {
+              "display": "1148.62",
+              "exact": "1722932431392971/1500000000000"
+            },
+            "scoreAbove": -20,
+            "scoreAtOrBelow": -16
+          },
+          {
+            "bandPct": -30,
+            "price": {
+              "display": "984.53",
+              "exact": "1722932431392971/1750000000000"
+            },
+            "scoreAbove": -16,
+            "scoreAtOrBelow": -12
+          },
+          {
+            "bandPct": -20,
+            "price": {
+              "display": "861.47",
+              "exact": "1722932431392971/2000000000000"
+            },
+            "scoreAbove": -12,
+            "scoreAtOrBelow": -8
+          },
+          {
+            "bandPct": -10,
+            "price": {
+              "display": "765.75",
+              "exact": "1722932431392971/2250000000000"
+            },
+            "scoreAbove": -8,
+            "scoreAtOrBelow": 0
+          },
+          {
+            "bandPct": 10,
+            "price": {
+              "display": "626.52",
+              "exact": "1722932431392971/2750000000000"
+            },
+            "scoreAbove": 0,
+            "scoreAtOrBelow": 4
+          },
+          {
+            "bandPct": 20,
+            "price": {
+              "display": "574.31",
+              "exact": "1722932431392971/3000000000000"
+            },
+            "scoreAbove": 4,
+            "scoreAtOrBelow": 8
+          },
+          {
+            "bandPct": 30,
+            "price": {
+              "display": "530.13",
+              "exact": "1722932431392971/3250000000000"
+            },
+            "scoreAbove": 8,
+            "scoreAtOrBelow": 12
+          },
+          {
+            "bandPct": 40,
+            "price": {
+              "display": "492.27",
+              "exact": "1722932431392971/3500000000000"
+            },
+            "scoreAbove": 12,
+            "scoreAtOrBelow": 16
+          }
+        ],
+        "upsidePct": {
+          "display": "-19.49",
+          "exact": "-417067568607029/21400000000000"
+        },
+        "valuationScore": -8,
+        "window": "four-quarter"
+      }
+    },
+    {
+      "close": {
+        "date": "2026-10-14",
+        "value": "1640"
+      },
+      "diff": {
+        "before": {
+          "rank": 6,
+          "seat": "none",
+          "total": 34
+        },
+        "reasons": []
+      },
+      "direction": "光通訊／矽光子",
+      "directionId": 6,
+      "expiry": {
+        "epsWindowStale": false,
+        "expired": []
+      },
+      "factorGaps": [
+        {
+          "factor": "轉",
+          "label": "不適用：轉",
+          "reason": "光被動產品交貨屬既有業務，未證利潤引擎轉移",
+          "status": "not_applicable"
+        },
+        {
+          "factor": "缺",
+          "label": "反向：缺",
+          "reason": "原料短缺卡出貨，屬反作用",
+          "status": "opposing"
+        },
+        {
+          "factor": "漲",
+          "label": "待驗：漲",
+          "reason": "頻寬升級未證同品漲價",
+          "status": "pending"
+        }
+      ],
+      "headline": "光連接訂單增加，Q2淨利與利潤率同步走高。",
+      "internalSourceCount": 18,
+      "majorGaps": [],
+      "rankingSensitivity": [
+        {
+          "after": 30,
+          "before": 34,
+          "hypothetical": false,
+          "result": "behind",
+          "trigger": "股價嚴格高於 1676.36 元（精確門檻 46099841445876799/27500000000000）",
+          "versusCode": "6781",
+          "versusTotal": 32
+        }
+      ],
+      "representative": {
+        "code": "6442",
+        "name": "光聖"
+      },
+      "scenarios": [],
+      "scores": {
+        "breakdown": {
+          "catalyst": 20,
+          "valuation": 4,
+          "漲": 0,
+          "缺": 0,
+          "財": 10,
+          "轉": 0
+        },
+        "rank": 6,
+        "total": 34
+      },
+      "seat": "none",
+      "seatExclusions": [],
+      "sources": [
+        {
+          "label": "tweb.money-link.com.tw",
+          "scope": "缺",
+          "url": "https://tweb.money-link.com.tw/RealtimeNews/NewsContent.aspx?PU=1002&SN=6300863001"
+        },
+        {
+          "label": "www.ezconn.com",
+          "scope": "轉",
+          "url": "https://www.ezconn.com/en/application/Data_Communication"
+        },
+        {
+          "label": "www.moneydj.com",
+          "scope": "轉",
+          "url": "https://www.moneydj.com/KMDJ/News/NewsViewer.aspx?a=dac9ee94-2973-48b5-adef-8c9840b01745"
+        }
+      ],
+      "status": "initial",
+      "valuation": {
+        "bandPct": 10,
+        "comparable": true,
+        "fairValue": {
+          "display": "1843.99",
+          "exact": "46099841445876799/25000000000000"
+        },
+        "method": "pe",
+        "quality": "research",
+        "thresholds": [
+          {
+            "bandPct": -40,
+            "price": {
+              "display": "3073.32",
+              "exact": "46099841445876799/15000000000000"
+            },
+            "scoreAbove": -20,
+            "scoreAtOrBelow": -16
+          },
+          {
+            "bandPct": -30,
+            "price": {
+              "display": "2634.28",
+              "exact": "6585691635125257/2500000000000"
+            },
+            "scoreAbove": -16,
+            "scoreAtOrBelow": -12
+          },
+          {
+            "bandPct": -20,
+            "price": {
+              "display": "2304.99",
+              "exact": "46099841445876799/20000000000000"
+            },
+            "scoreAbove": -12,
+            "scoreAtOrBelow": -8
+          },
+          {
+            "bandPct": -10,
+            "price": {
+              "display": "2048.88",
+              "exact": "46099841445876799/22500000000000"
+            },
+            "scoreAbove": -8,
+            "scoreAtOrBelow": 0
+          },
+          {
+            "bandPct": 10,
+            "price": {
+              "display": "1676.36",
+              "exact": "46099841445876799/27500000000000"
+            },
+            "scoreAbove": 0,
+            "scoreAtOrBelow": 4
+          },
+          {
+            "bandPct": 20,
+            "price": {
+              "display": "1536.66",
+              "exact": "46099841445876799/30000000000000"
+            },
+            "scoreAbove": 4,
+            "scoreAtOrBelow": 8
+          },
+          {
+            "bandPct": 30,
+            "price": {
+              "display": "1418.46",
+              "exact": "46099841445876799/32500000000000"
+            },
+            "scoreAbove": 8,
+            "scoreAtOrBelow": 12
+          },
+          {
+            "bandPct": 40,
+            "price": {
+              "display": "1317.14",
+              "exact": "6585691635125257/5000000000000"
+            },
+            "scoreAbove": 12,
+            "scoreAtOrBelow": 16
+          }
+        ],
+        "upsidePct": {
+          "display": "12.44",
+          "exact": "5099841445876799/410000000000000"
+        },
+        "valuationScore": 4,
+        "window": "four-quarter"
+      }
+    },
+    {
+      "close": {
+        "date": "2026-10-14",
+        "value": "3940"
+      },
+      "diff": {
+        "before": {
+          "rank": 13,
+          "seat": "none",
+          "total": 20
+        },
+        "reasons": []
+      },
+      "direction": "ASIC",
+      "directionId": 7,
+      "expiry": {
+        "epsWindowStale": false,
+        "expired": []
+      },
+      "factorGaps": [
+        {
+          "factor": "轉",
+          "label": "待驗：轉",
+          "reason": "先進製程收入占比升高，量產統包持續利潤未證",
+          "status": "pending"
+        },
+        {
+          "factor": "缺",
+          "label": "待驗：缺",
+          "reason": "投片風險未證服務缺貨",
+          "status": "pending"
+        },
+        {
+          "factor": "漲",
+          "label": "待驗：漲",
+          "reason": "組合轉換不是同服務漲價",
+          "status": "pending"
+        }
+      ],
+      "headline": "量產ASIC有轉機，Q2獲利提高；基準估值空間-2.86%。",
+      "internalSourceCount": 17,
+      "majorGaps": [
+        "缺Q4事件",
+        "基準估值低於現價"
+      ],
+      "rankingSensitivity": [
+        {
+          "after": 12,
+          "before": 20,
+          "hypothetical": false,
+          "result": "behind",
+          "trigger": "股價嚴格高於 4252.44 元（精確門檻 38272/9）",
+          "versusCode": "2330",
+          "versusTotal": 14
+        }
+      ],
+      "representative": {
+        "code": "3661",
+        "name": "世芯-KY"
+      },
+      "scenarios": [],
+      "scores": {
+        "breakdown": {
+          "catalyst": 0,
+          "valuation": 0,
+          "漲": 0,
+          "缺": 0,
+          "財": 10,
+          "轉": 10
+        },
+        "rank": 13,
+        "total": 20
+      },
+      "seat": "none",
+      "seatExclusions": [],
+      "sources": [],
+      "status": "initial",
+      "valuation": {
+        "bandPct": null,
+        "comparable": true,
+        "fairValue": {
+          "display": "3827.20",
+          "exact": "19136/5"
+        },
+        "method": "pe",
+        "quality": "research",
+        "thresholds": [
+          {
+            "bandPct": -40,
+            "price": {
+              "display": "6378.67",
+              "exact": "19136/3"
+            },
+            "scoreAbove": -20,
+            "scoreAtOrBelow": -16
+          },
+          {
+            "bandPct": -30,
+            "price": {
+              "display": "5467.43",
+              "exact": "38272/7"
+            },
+            "scoreAbove": -16,
+            "scoreAtOrBelow": -12
+          },
+          {
+            "bandPct": -20,
+            "price": {
+              "display": "4784.00",
+              "exact": "4784/1"
+            },
+            "scoreAbove": -12,
+            "scoreAtOrBelow": -8
+          },
+          {
+            "bandPct": -10,
+            "price": {
+              "display": "4252.44",
+              "exact": "38272/9"
+            },
+            "scoreAbove": -8,
+            "scoreAtOrBelow": 0
+          },
+          {
+            "bandPct": 10,
+            "price": {
+              "display": "3479.27",
+              "exact": "38272/11"
+            },
+            "scoreAbove": 0,
+            "scoreAtOrBelow": 4
+          },
+          {
+            "bandPct": 20,
+            "price": {
+              "display": "3189.33",
+              "exact": "9568/3"
+            },
+            "scoreAbove": 4,
+            "scoreAtOrBelow": 8
+          },
+          {
+            "bandPct": 30,
+            "price": {
+              "display": "2944.00",
+              "exact": "2944/1"
+            },
+            "scoreAbove": 8,
+            "scoreAtOrBelow": 12
+          },
+          {
+            "bandPct": 40,
+            "price": {
+              "display": "2733.71",
+              "exact": "19136/7"
+            },
+            "scoreAbove": 12,
+            "scoreAtOrBelow": 16
+          }
+        ],
+        "upsidePct": {
+          "display": "-2.86",
+          "exact": "-564/197"
+        },
+        "valuationScore": 0,
+        "window": "four-quarter"
+      }
+    },
+    {
+      "close": {
+        "date": "2026-10-14",
+        "value": "993"
+      },
+      "diff": {
+        "before": {
+          "rank": 8,
+          "seat": "none",
+          "total": 32
+        },
+        "reasons": []
+      },
+      "direction": "BBU備援電源",
+      "directionId": 8,
+      "expiry": {
+        "epsWindowStale": false,
+        "expired": []
+      },
+      "factorGaps": [
+        {
+          "factor": "轉",
+          "label": "待驗：轉",
+          "reason": "BBU已有出貨，新業務占比與單組獲利未量化",
+          "status": "pending"
+        },
+        {
+          "factor": "缺",
+          "label": "待驗：缺",
+          "reason": "認證障礙不是產品缺貨",
+          "status": "pending"
+        },
+        {
+          "factor": "漲",
+          "label": "待驗：漲",
+          "reason": "容量增加不等於單位漲價",
+          "status": "pending"
+        }
+      ],
+      "headline": "BBU產品升級、Q2獲利改善；下一個Q4事件尚缺。",
+      "internalSourceCount": 16,
+      "majorGaps": [
+        "缺Q4事件"
+      ],
+      "rankingSensitivity": [
+        {
+          "after": 28,
+          "before": 32,
+          "hypothetical": false,
+          "result": "tie",
+          "trigger": "股價嚴格高於 1048.57 元（精確門檻 6815733568214373/6500000000000）",
+          "versusCode": "2345",
+          "versusTotal": 28
+        }
+      ],
+      "representative": {
+        "code": "6781",
+        "name": "AES-KY"
+      },
+      "scenarios": [],
+      "scores": {
+        "breakdown": {
+          "catalyst": 0,
+          "valuation": 12,
+          "漲": 0,
+          "缺": 0,
+          "財": 10,
+          "轉": 10
+        },
+        "rank": 8,
+        "total": 32
+      },
+      "seat": "none",
+      "seatExclusions": [],
+      "sources": [
+        {
+          "label": "gfe-desktop.cnyes.com",
+          "scope": "轉",
+          "url": "https://gfe-desktop.cnyes.com/news/id/6597559"
+        }
+      ],
+      "status": "initial",
+      "valuation": {
+        "bandPct": 30,
+        "comparable": true,
+        "fairValue": {
+          "display": "1363.15",
+          "exact": "6815733568214373/5000000000000"
+        },
+        "method": "pe",
+        "quality": "research",
+        "thresholds": [
+          {
+            "bandPct": -40,
+            "price": {
+              "display": "2271.91",
+              "exact": "2271911189404791/1000000000000"
+            },
+            "scoreAbove": -20,
+            "scoreAtOrBelow": -16
+          },
+          {
+            "bandPct": -30,
+            "price": {
+              "display": "1947.35",
+              "exact": "6815733568214373/3500000000000"
+            },
+            "scoreAbove": -16,
+            "scoreAtOrBelow": -12
+          },
+          {
+            "bandPct": -20,
+            "price": {
+              "display": "1703.93",
+              "exact": "6815733568214373/4000000000000"
+            },
+            "scoreAbove": -12,
+            "scoreAtOrBelow": -8
+          },
+          {
+            "bandPct": -10,
+            "price": {
+              "display": "1514.61",
+              "exact": "757303729801597/500000000000"
+            },
+            "scoreAbove": -8,
+            "scoreAtOrBelow": 0
+          },
+          {
+            "bandPct": 10,
+            "price": {
+              "display": "1239.22",
+              "exact": "619612142564943/500000000000"
+            },
+            "scoreAbove": 0,
+            "scoreAtOrBelow": 4
+          },
+          {
+            "bandPct": 20,
+            "price": {
+              "display": "1135.96",
+              "exact": "2271911189404791/2000000000000"
+            },
+            "scoreAbove": 4,
+            "scoreAtOrBelow": 8
+          },
+          {
+            "bandPct": 30,
+            "price": {
+              "display": "1048.57",
+              "exact": "6815733568214373/6500000000000"
+            },
+            "scoreAbove": 8,
+            "scoreAtOrBelow": 12
+          },
+          {
+            "bandPct": 40,
+            "price": {
+              "display": "973.68",
+              "exact": "6815733568214373/7000000000000"
+            },
+            "scoreAbove": 12,
+            "scoreAtOrBelow": 16
+          }
+        ],
+        "upsidePct": {
+          "display": "37.28",
+          "exact": "616911189404791/16550000000000"
+        },
+        "valuationScore": 12,
+        "window": "four-quarter"
+      }
+    },
+    {
+      "close": {
+        "date": "2026-10-14",
+        "value": "948"
+      },
+      "diff": {
+        "before": {
+          "rank": 10,
+          "seat": "none",
+          "total": 27
+        },
+        "reasons": []
+      },
+      "direction": "半導體製程耗材",
+      "directionId": 9,
+      "expiry": {
+        "epsWindowStale": false,
+        "expired": []
+      },
+      "factorGaps": [
+        {
+          "factor": "轉",
+          "label": "展望待驗：轉",
+          "reason": "產品線升級與擴產已見，產品別獲利橋未拆",
+          "status": "outlook"
+        },
+        {
+          "factor": "缺",
+          "label": "待驗：缺",
+          "reason": "滿載目標不等於客戶買不到",
+          "status": "pending"
+        },
+        {
+          "factor": "漲",
+          "label": "展望待驗：漲",
+          "reason": "ABU調價僅投顧報導",
+          "status": "outlook"
+        }
+      ],
+      "headline": "中砂獲利改善與滿載展望成立，基準估值空間-43.25%。",
+      "internalSourceCount": 20,
+      "majorGaps": [
+        "基準估值低於現價"
+      ],
+      "rankingSensitivity": [],
+      "representative": {
+        "code": "1560",
+        "name": "中砂"
+      },
+      "scenarios": [],
+      "scores": {
+        "breakdown": {
+          "catalyst": 20,
+          "valuation": -20,
+          "漲": 7,
+          "缺": 0,
+          "財": 10,
+          "轉": 10
+        },
+        "rank": 10,
+        "total": 27
+      },
+      "seat": "none",
+      "seatExclusions": [],
+      "sources": [
+        {
+          "label": "mopsov.twse.com.tw",
+          "scope": "財",
+          "url": "https://mopsov.twse.com.tw/nas/STR/156020260811M001.pdf"
+        }
+      ],
+      "status": "initial",
+      "valuation": {
+        "bandPct": -40,
+        "comparable": true,
+        "fairValue": {
+          "display": "538.01",
+          "exact": "53800982968320009/100000000000000"
+        },
+        "method": "pe",
+        "quality": "research",
+        "thresholds": [
+          {
+            "bandPct": -40,
+            "price": {
+              "display": "896.68",
+              "exact": "17933660989440003/20000000000000"
+            },
+            "scoreAbove": -20,
+            "scoreAtOrBelow": -16
+          },
+          {
+            "bandPct": -30,
+            "price": {
+              "display": "768.59",
+              "exact": "53800982968320009/70000000000000"
+            },
+            "scoreAbove": -16,
+            "scoreAtOrBelow": -12
+          },
+          {
+            "bandPct": -20,
+            "price": {
+              "display": "672.51",
+              "exact": "53800982968320009/80000000000000"
+            },
+            "scoreAbove": -12,
+            "scoreAtOrBelow": -8
+          },
+          {
+            "bandPct": -10,
+            "price": {
+              "display": "597.79",
+              "exact": "5977886996480001/10000000000000"
+            },
+            "scoreAbove": -8,
+            "scoreAtOrBelow": 0
+          },
+          {
+            "bandPct": 10,
+            "price": {
+              "display": "489.10",
+              "exact": "53800982968320009/110000000000000"
+            },
+            "scoreAbove": 0,
+            "scoreAtOrBelow": 4
+          },
+          {
+            "bandPct": 20,
+            "price": {
+              "display": "448.34",
+              "exact": "17933660989440003/40000000000000"
+            },
+            "scoreAbove": 4,
+            "scoreAtOrBelow": 8
+          },
+          {
+            "bandPct": 30,
+            "price": {
+              "display": "413.85",
+              "exact": "53800982968320009/130000000000000"
+            },
+            "scoreAbove": 8,
+            "scoreAtOrBelow": 12
+          },
+          {
+            "bandPct": 40,
+            "price": {
+              "display": "384.29",
+              "exact": "53800982968320009/140000000000000"
+            },
+            "scoreAbove": 12,
+            "scoreAtOrBelow": 16
+          }
+        ],
+        "upsidePct": {
+          "display": "-43.25",
+          "exact": "-13666339010559997/316000000000000"
+        },
+        "valuationScore": -20,
+        "window": "four-quarter"
+      }
+    },
+    {
+      "close": {
+        "date": "2026-10-14",
+        "value": "2490"
+      },
+      "diff": {
+        "before": {
+          "rank": 14,
+          "seat": "none",
+          "total": 14
+        },
+        "reasons": []
+      },
+      "direction": "先進封裝",
+      "directionId": 10,
+      "expiry": {
+        "epsWindowStale": false,
+        "expired": []
+      },
+      "factorGaps": [
+        {
+          "factor": "轉",
+          "label": "待驗：轉",
+          "reason": "先進封裝原有業務需求，未見新獲利引擎證據",
+          "status": "pending"
+        },
+        {
+          "factor": "缺",
+          "label": "待驗：缺",
+          "reason": "未提供當期缺口量或交期",
+          "status": "pending"
+        },
+        {
+          "factor": "漲",
+          "label": "待驗：漲",
+          "reason": "高階占比不等於同品漲價",
+          "status": "pending"
+        }
+      ],
+      "headline": "公司正常化獲利改善，基準估值空間11.58%。",
+      "internalSourceCount": 13,
+      "majorGaps": [
+        "缺Q4事件"
+      ],
+      "rankingSensitivity": [
+        {
+          "after": 10,
+          "before": 14,
+          "hypothetical": false,
+          "result": "tie",
+          "trigger": "股價嚴格高於 2525.68 元（精確門檻 55565/22）",
+          "versusCode": "2404",
+          "versusTotal": 10
+        }
+      ],
+      "representative": {
+        "code": "2330",
+        "name": "台積電"
+      },
+      "scenarios": [],
+      "scores": {
+        "breakdown": {
+          "catalyst": 0,
+          "valuation": 4,
+          "漲": 0,
+          "缺": 0,
+          "財": 10,
+          "轉": 0
+        },
+        "rank": 14,
+        "total": 14
+      },
+      "seat": "none",
+      "seatExclusions": [],
+      "sources": [
+        {
+          "label": "investor.tsmc.com",
+          "scope": "轉",
+          "url": "https://investor.tsmc.com/english/quarterly-results/2026/q2"
+        }
+      ],
+      "status": "initial",
+      "valuation": {
+        "bandPct": 10,
+        "comparable": true,
+        "fairValue": {
+          "display": "2778.25",
+          "exact": "11113/4"
+        },
+        "method": "pe",
+        "quality": "research",
+        "thresholds": [
+          {
+            "bandPct": -40,
+            "price": {
+              "display": "4630.42",
+              "exact": "55565/12"
+            },
+            "scoreAbove": -20,
+            "scoreAtOrBelow": -16
+          },
+          {
+            "bandPct": -30,
+            "price": {
+              "display": "3968.93",
+              "exact": "55565/14"
+            },
+            "scoreAbove": -16,
+            "scoreAtOrBelow": -12
+          },
+          {
+            "bandPct": -20,
+            "price": {
+              "display": "3472.81",
+              "exact": "55565/16"
+            },
+            "scoreAbove": -12,
+            "scoreAtOrBelow": -8
+          },
+          {
+            "bandPct": -10,
+            "price": {
+              "display": "3086.94",
+              "exact": "55565/18"
+            },
+            "scoreAbove": -8,
+            "scoreAtOrBelow": 0
+          },
+          {
+            "bandPct": 10,
+            "price": {
+              "display": "2525.68",
+              "exact": "55565/22"
+            },
+            "scoreAbove": 0,
+            "scoreAtOrBelow": 4
+          },
+          {
+            "bandPct": 20,
+            "price": {
+              "display": "2315.21",
+              "exact": "55565/24"
+            },
+            "scoreAbove": 4,
+            "scoreAtOrBelow": 8
+          },
+          {
+            "bandPct": 30,
+            "price": {
+              "display": "2137.12",
+              "exact": "55565/26"
+            },
+            "scoreAbove": 8,
+            "scoreAtOrBelow": 12
+          },
+          {
+            "bandPct": 40,
+            "price": {
+              "display": "1984.46",
+              "exact": "55565/28"
+            },
+            "scoreAbove": 12,
+            "scoreAtOrBelow": 16
+          }
+        ],
+        "upsidePct": {
+          "display": "11.58",
+          "exact": "5765/498"
+        },
+        "valuationScore": 4,
+        "window": "normalized"
+      }
+    },
+    {
+      "close": {
+        "date": "2026-10-14",
+        "value": "1185"
+      },
+      "diff": {
+        "before": {
+          "rank": 19,
+          "seat": "none",
+          "total": 7
+        },
+        "reasons": [
+          "price"
+        ]
+      },
+      "direction": "ABF載板",
+      "directionId": 11,
+      "expiry": {
+        "epsWindowStale": false,
+        "expired": []
+      },
+      "factorGaps": [
+        {
+          "factor": "轉",
+          "label": "展望待驗：轉",
+          "reason": "高階AI產品組合有線索，Q2獲利含大量業外，缺本業橋",
+          "status": "outlook"
+        },
+        {
+          "factor": "缺",
+          "label": "反向：缺",
+          "reason": "原料壓力是反作用",
+          "status": "opposing"
+        },
+        {
+          "factor": "漲",
+          "label": "展望待驗：漲",
+          "reason": "ABF報價上行屬外部研究",
+          "status": "outlook"
+        }
+      ],
+      "headline": "ABF有調價線索，基準估值空間-53.57%。",
+      "internalSourceCount": 12,
+      "majorGaps": [
+        "缺Q4事件",
+        "基準估值低於現價"
+      ],
+      "rankingSensitivity": [],
+      "representative": {
+        "code": "3037",
+        "name": "欣興"
+      },
+      "scenarios": [],
+      "scores": {
+        "breakdown": {
+          "catalyst": 0,
+          "valuation": -20,
+          "漲": 7,
+          "缺": 0,
+          "財": 10,
+          "轉": 10
+        },
+        "rank": 18,
+        "total": 7
+      },
+      "seat": "none",
+      "seatExclusions": [],
+      "sources": [
+        {
+          "label": "cmnews.com.tw",
+          "scope": "漲",
+          "url": "https://cmnews.com.tw/article/cmoney-ad0e49b7-8b4f-11f1-896e-0247e0b10160"
+        }
+      ],
+      "status": "initial",
+      "valuation": {
+        "bandPct": -40,
+        "comparable": true,
+        "fairValue": {
+          "display": "550.25",
+          "exact": "2201/4"
+        },
+        "method": "pe",
+        "quality": "research",
+        "thresholds": [
+          {
+            "bandPct": -40,
+            "price": {
+              "display": "917.08",
+              "exact": "11005/12"
+            },
+            "scoreAbove": -20,
+            "scoreAtOrBelow": -16
+          },
+          {
+            "bandPct": -30,
+            "price": {
+              "display": "786.07",
+              "exact": "11005/14"
+            },
+            "scoreAbove": -16,
+            "scoreAtOrBelow": -12
+          },
+          {
+            "bandPct": -20,
+            "price": {
+              "display": "687.81",
+              "exact": "11005/16"
+            },
+            "scoreAbove": -12,
+            "scoreAtOrBelow": -8
+          },
+          {
+            "bandPct": -10,
+            "price": {
+              "display": "611.39",
+              "exact": "11005/18"
+            },
+            "scoreAbove": -8,
+            "scoreAtOrBelow": 0
+          },
+          {
+            "bandPct": 10,
+            "price": {
+              "display": "500.23",
+              "exact": "11005/22"
+            },
+            "scoreAbove": 0,
+            "scoreAtOrBelow": 4
+          },
+          {
+            "bandPct": 20,
+            "price": {
+              "display": "458.54",
+              "exact": "11005/24"
+            },
+            "scoreAbove": 4,
+            "scoreAtOrBelow": 8
+          },
+          {
+            "bandPct": 30,
+            "price": {
+              "display": "423.27",
+              "exact": "11005/26"
+            },
+            "scoreAbove": 8,
+            "scoreAtOrBelow": 12
+          },
+          {
+            "bandPct": 40,
+            "price": {
+              "display": "393.04",
+              "exact": "11005/28"
+            },
+            "scoreAbove": 12,
+            "scoreAtOrBelow": 16
+          }
+        ],
+        "upsidePct": {
+          "display": "-53.57",
+          "exact": "-12695/237"
+        },
+        "valuationScore": -20,
+        "window": "core-same-window"
+      }
+    },
+    {
+      "close": {
+        "date": "2026-10-14",
+        "value": "690"
+      },
+      "diff": {
+        "before": {
+          "rank": 20,
+          "seat": "none",
+          "total": 2
+        },
+        "reasons": []
+      },
+      "direction": "重電／電網",
+      "directionId": 12,
+      "expiry": {
+        "epsWindowStale": false,
+        "expired": []
+      },
+      "factorGaps": [
+        {
+          "factor": "轉",
+          "label": "不適用：轉",
+          "reason": "電網訂單交付屬既有重電業務",
+          "status": "not_applicable"
+        },
+        {
+          "factor": "缺",
+          "label": "展望待驗：缺",
+          "reason": "長交期屬外部供需線索",
+          "status": "outlook"
+        },
+        {
+          "factor": "漲",
+          "label": "待驗：漲",
+          "reason": "未證同規格設備調價",
+          "status": "pending"
+        }
+      ],
+      "headline": "華城訂單與本業獲利改善；以增資後股數重算，基準估值空間-37.96%。",
+      "internalSourceCount": 13,
+      "majorGaps": [
+        "缺Q4事件",
+        "基準估值低於現價"
+      ],
+      "rankingSensitivity": [],
+      "representative": {
+        "code": "1519",
+        "name": "華城"
+      },
+      "scenarios": [],
+      "scores": {
+        "breakdown": {
+          "catalyst": 0,
+          "valuation": -16,
+          "漲": 0,
+          "缺": 8,
+          "財": 10,
+          "轉": 0
+        },
+        "rank": 20,
+        "total": 2
+      },
+      "seat": "none",
+      "seatExclusions": [],
+      "sources": [
+        {
+          "label": "www.cna.com.tw",
+          "scope": "缺",
+          "url": "https://www.cna.com.tw/news/afe/202606120113.aspx"
+        },
+        {
+          "label": "www.moneydj.com",
+          "scope": "估值",
+          "url": "https://www.moneydj.com/KMDJ/news/newsviewer.aspx?a=a36754f2-929a-45a8-9b33-2b692384a6b2"
+        }
+      ],
+      "status": "initial",
+      "valuation": {
+        "bandPct": -30,
+        "comparable": true,
+        "fairValue": {
+          "display": "428.10",
+          "exact": "4281/10"
+        },
+        "method": "pe",
+        "quality": "research",
+        "thresholds": [
+          {
+            "bandPct": -40,
+            "price": {
+              "display": "713.50",
+              "exact": "1427/2"
+            },
+            "scoreAbove": -20,
+            "scoreAtOrBelow": -16
+          },
+          {
+            "bandPct": -30,
+            "price": {
+              "display": "611.57",
+              "exact": "4281/7"
+            },
+            "scoreAbove": -16,
+            "scoreAtOrBelow": -12
+          },
+          {
+            "bandPct": -20,
+            "price": {
+              "display": "535.13",
+              "exact": "4281/8"
+            },
+            "scoreAbove": -12,
+            "scoreAtOrBelow": -8
+          },
+          {
+            "bandPct": -10,
+            "price": {
+              "display": "475.67",
+              "exact": "1427/3"
+            },
+            "scoreAbove": -8,
+            "scoreAtOrBelow": 0
+          },
+          {
+            "bandPct": 10,
+            "price": {
+              "display": "389.18",
+              "exact": "4281/11"
+            },
+            "scoreAbove": 0,
+            "scoreAtOrBelow": 4
+          },
+          {
+            "bandPct": 20,
+            "price": {
+              "display": "356.75",
+              "exact": "1427/4"
+            },
+            "scoreAbove": 4,
+            "scoreAtOrBelow": 8
+          },
+          {
+            "bandPct": 30,
+            "price": {
+              "display": "329.31",
+              "exact": "4281/13"
+            },
+            "scoreAbove": 8,
+            "scoreAtOrBelow": 12
+          },
+          {
+            "bandPct": 40,
+            "price": {
+              "display": "305.79",
+              "exact": "4281/14"
+            },
+            "scoreAbove": 12,
+            "scoreAtOrBelow": 16
+          }
+        ],
+        "upsidePct": {
+          "display": "-37.96",
+          "exact": "-873/23"
+        },
+        "valuationScore": -16,
+        "window": "four-quarter"
+      }
+    },
+    {
+      "close": {
+        "date": "2026-10-14",
+        "value": "1155"
+      },
+      "diff": {
+        "before": {
+          "rank": 15,
+          "seat": "none",
+          "total": 10
+        },
+        "reasons": []
+      },
+      "direction": "先進製程廠務",
+      "directionId": 13,
+      "expiry": {
+        "epsWindowStale": false,
+        "expired": []
+      },
+      "factorGaps": [
+        {
+          "factor": "轉",
+          "label": "待驗：轉",
+          "reason": "在手廠務訂單未形成新業務結構證據",
+          "status": "pending"
+        },
+        {
+          "factor": "缺",
+          "label": "待驗：缺",
+          "reason": "未證廠務供給缺口",
+          "status": "pending"
+        },
+        {
+          "factor": "漲",
+          "label": "待驗：漲",
+          "reason": "缺同服務調價數據",
+          "status": "pending"
+        }
+      ],
+      "headline": "漢唐本業改善、同窗情境空間-0.25%，仍缺Q4具名事件。",
+      "internalSourceCount": 23,
+      "majorGaps": [
+        "缺Q4事件",
+        "基準估值低於現價"
+      ],
+      "rankingSensitivity": [
+        {
+          "after": 2,
+          "before": 10,
+          "hypothetical": false,
+          "result": "behind",
+          "trigger": "股價嚴格高於 1280.11 元（精確門檻 320026432660459933/250000000000000）",
+          "versusCode": "3037",
+          "versusTotal": 7
+        }
+      ],
+      "representative": {
+        "code": "2404",
+        "name": "漢唐"
+      },
+      "scenarios": [],
+      "scores": {
+        "breakdown": {
+          "catalyst": 0,
+          "valuation": 0,
+          "漲": 0,
+          "缺": 0,
+          "財": 10,
+          "轉": 0
+        },
+        "rank": 15,
+        "total": 10
+      },
+      "seat": "none",
+      "seatExclusions": [],
+      "sources": [],
+      "status": "initial",
+      "valuation": {
+        "bandPct": null,
+        "comparable": true,
+        "fairValue": {
+          "display": "1152.10",
+          "exact": "2880237893944139397/2500000000000000"
+        },
+        "method": "pe",
+        "quality": "research",
+        "thresholds": [
+          {
+            "bandPct": -40,
+            "price": {
+              "display": "1920.16",
+              "exact": "960079297981379799/500000000000000"
+            },
+            "scoreAbove": -20,
+            "scoreAtOrBelow": -16
+          },
+          {
+            "bandPct": -30,
+            "price": {
+              "display": "1645.85",
+              "exact": "2880237893944139397/1750000000000000"
+            },
+            "scoreAbove": -16,
+            "scoreAtOrBelow": -12
+          },
+          {
+            "bandPct": -20,
+            "price": {
+              "display": "1440.12",
+              "exact": "2880237893944139397/2000000000000000"
+            },
+            "scoreAbove": -12,
+            "scoreAtOrBelow": -8
+          },
+          {
+            "bandPct": -10,
+            "price": {
+              "display": "1280.11",
+              "exact": "320026432660459933/250000000000000"
+            },
+            "scoreAbove": -8,
+            "scoreAtOrBelow": 0
+          },
+          {
+            "bandPct": 10,
+            "price": {
+              "display": "1047.36",
+              "exact": "2880237893944139397/2750000000000000"
+            },
+            "scoreAbove": 0,
+            "scoreAtOrBelow": 4
+          },
+          {
+            "bandPct": 20,
+            "price": {
+              "display": "960.08",
+              "exact": "960079297981379799/1000000000000000"
+            },
+            "scoreAbove": 4,
+            "scoreAtOrBelow": 8
+          },
+          {
+            "bandPct": 30,
+            "price": {
+              "display": "886.23",
+              "exact": "2880237893944139397/3250000000000000"
+            },
+            "scoreAbove": 8,
+            "scoreAtOrBelow": 12
+          },
+          {
+            "bandPct": 40,
+            "price": {
+              "display": "822.93",
+              "exact": "2880237893944139397/3500000000000000"
+            },
+            "scoreAbove": 12,
+            "scoreAtOrBelow": 16
+          }
+        ],
+        "upsidePct": {
+          "display": "-0.25",
+          "exact": "-2420702018620201/9625000000000000"
+        },
+        "valuationScore": 0,
+        "window": "2026H2-2027H1-scenario"
+      }
+    },
+    {
+      "close": {
+        "date": "2026-10-14",
+        "value": "627"
+      },
+      "diff": {
+        "before": {
+          "rank": 18,
+          "seat": "none",
+          "total": 9
+        },
+        "reasons": [
+          "price"
+        ]
+      },
+      "direction": "被動元件",
+      "directionId": 14,
+      "expiry": {
+        "epsWindowStale": false,
+        "expired": []
+      },
+      "factorGaps": [
+        {
+          "factor": "轉",
+          "label": "待驗：轉",
+          "reason": "品項升級未落到新引擎收入與利潤實績",
+          "status": "pending"
+        },
+        {
+          "factor": "缺",
+          "label": "待驗：缺",
+          "reason": "產能題材未證產品缺貨",
+          "status": "pending"
+        },
+        {
+          "factor": "漲",
+          "label": "待驗：漲",
+          "reason": "公司2026Q2法說稱毛利率增加受價格調整與AI產品組合優化共同影響，且投入成本上升；未拆同規格成交價與成本轉嫁",
+          "status": "pending"
+        }
+      ],
+      "headline": "國巨同窗情境估值空間-23.37%，仍缺具名Q4事件。",
+      "internalSourceCount": 16,
+      "majorGaps": [
+        "缺Q4事件",
+        "基準估值低於現價"
+      ],
+      "rankingSensitivity": [
+        {
+          "after": 1,
+          "before": 5,
+          "hypothetical": false,
+          "result": "behind",
+          "trigger": "股價嚴格高於 686.41 元（精確門檻 6864099281242749/10000000000000）",
+          "versusCode": "1519",
+          "versusTotal": 2
+        }
+      ],
+      "representative": {
+        "code": "2327",
+        "name": "國巨"
+      },
+      "scenarios": [],
+      "scores": {
+        "breakdown": {
+          "catalyst": 0,
+          "valuation": -12,
+          "漲": 7,
+          "缺": 0,
+          "財": 10,
+          "轉": 0
+        },
+        "rank": 19,
+        "total": 5
+      },
+      "seat": "none",
+      "seatExclusions": [],
+      "sources": [
+        {
+          "label": "yageogroup.com",
+          "scope": "漲",
+          "url": "https://yageogroup.com/content/Resource%20Library/Financial/YAGEO%202Q26_Earnings%20Conference%20Presentation_CH.pdf#page=4"
+        }
+      ],
+      "status": "initial",
+      "valuation": {
+        "bandPct": -20,
+        "comparable": true,
+        "fairValue": {
+          "display": "480.49",
+          "exact": "48048694968699243/100000000000000"
+        },
+        "method": "pe",
+        "quality": "research",
+        "thresholds": [
+          {
+            "bandPct": -40,
+            "price": {
+              "display": "800.81",
+              "exact": "16016231656233081/20000000000000"
+            },
+            "scoreAbove": -20,
+            "scoreAtOrBelow": -16
+          },
+          {
+            "bandPct": -30,
+            "price": {
+              "display": "686.41",
+              "exact": "6864099281242749/10000000000000"
+            },
+            "scoreAbove": -16,
+            "scoreAtOrBelow": -12
+          },
+          {
+            "bandPct": -20,
+            "price": {
+              "display": "600.61",
+              "exact": "48048694968699243/80000000000000"
+            },
+            "scoreAbove": -12,
+            "scoreAtOrBelow": -8
+          },
+          {
+            "bandPct": -10,
+            "price": {
+              "display": "533.87",
+              "exact": "5338743885411027/10000000000000"
+            },
+            "scoreAbove": -8,
+            "scoreAtOrBelow": 0
+          },
+          {
+            "bandPct": 10,
+            "price": {
+              "display": "436.81",
+              "exact": "48048694968699243/110000000000000"
+            },
+            "scoreAbove": 0,
+            "scoreAtOrBelow": 4
+          },
+          {
+            "bandPct": 20,
+            "price": {
+              "display": "400.41",
+              "exact": "16016231656233081/40000000000000"
+            },
+            "scoreAbove": 4,
+            "scoreAtOrBelow": 8
+          },
+          {
+            "bandPct": 30,
+            "price": {
+              "display": "369.61",
+              "exact": "3696053459130711/10000000000000"
+            },
+            "scoreAbove": 8,
+            "scoreAtOrBelow": 12
+          },
+          {
+            "bandPct": 40,
+            "price": {
+              "display": "343.20",
+              "exact": "6864099281242749/20000000000000"
+            },
+            "scoreAbove": 12,
+            "scoreAtOrBelow": 16
+          }
+        ],
+        "upsidePct": {
+          "display": "-23.37",
+          "exact": "-4883768343766919/209000000000000"
+        },
+        "valuationScore": -12,
+        "window": "2026H2-2027H1-scenario"
+      }
+    },
+    {
+      "close": {
+        "date": "2026-10-14",
+        "value": "1190"
+      },
+      "diff": {
+        "before": {
+          "rank": 6,
+          "seat": "none",
+          "total": 34
+        },
+        "reasons": []
+      },
+      "direction": "藥品／CDMO",
+      "directionId": 15,
+      "expiry": {
+        "epsWindowStale": false,
+        "expired": []
+      },
+      "factorGaps": [
+        {
+          "factor": "轉",
+          "label": "待驗：轉",
+          "reason": "ET新適應症核准已見，新增銷售及獲利尚未驗收",
+          "status": "pending"
+        },
+        {
+          "factor": "缺",
+          "label": "待驗：缺",
+          "reason": "未證供給缺口",
+          "status": "pending"
+        },
+        {
+          "factor": "漲",
+          "label": "待驗：漲",
+          "reason": "缺同品調價數據",
+          "status": "pending"
+        }
+      ],
+      "headline": "藥華藥已有同窗研究模型，base估值空間-3.88%；Q4事件為公司預計11月中國ET取證。",
+      "internalSourceCount": 12,
+      "majorGaps": [
+        "基準估值低於現價"
+      ],
+      "rankingSensitivity": [
+        {
+          "after": 26,
+          "before": 34,
+          "hypothetical": false,
+          "result": "behind",
+          "trigger": "股價嚴格高於 1270.93 元（精確門檻 2859592811379899/2250000000000）",
+          "versusCode": "6781",
+          "versusTotal": 32
+        }
+      ],
+      "representative": {
+        "code": "6446",
+        "name": "藥華藥"
+      },
+      "scenarios": [],
+      "scores": {
+        "breakdown": {
+          "catalyst": 14,
+          "valuation": 0,
+          "漲": 0,
+          "缺": 0,
+          "財": 10,
+          "轉": 10
+        },
+        "rank": 6,
+        "total": 34
+      },
+      "seat": "none",
+      "seatExclusions": [],
+      "sources": [
+        {
+          "label": "us.pharmaessentia.com",
+          "scope": "轉",
+          "url": "https://us.pharmaessentia.com/fda-approves-pharmaessentias-besremi-ropeginterferon-alfa-2b-njft-for-adults-with-essential-thrombocythemia-a-rare-blood-cancer/"
+        },
+        {
+          "label": "mopsov.twse.com.tw",
+          "scope": "Q4催化",
+          "url": "https://mopsov.twse.com.tw/nas/STR/644620260825M001.pdf"
+        }
+      ],
+      "status": "initial",
+      "valuation": {
+        "bandPct": null,
+        "comparable": true,
+        "fairValue": {
+          "display": "1143.84",
+          "exact": "2859592811379899/2500000000000"
+        },
+        "method": "pe",
+        "quality": "research",
+        "thresholds": [
+          {
+            "bandPct": -40,
+            "price": {
+              "display": "1906.40",
+              "exact": "2859592811379899/1500000000000"
+            },
+            "scoreAbove": -20,
+            "scoreAtOrBelow": -16
+          },
+          {
+            "bandPct": -30,
+            "price": {
+              "display": "1634.05",
+              "exact": "408513258768557/250000000000"
+            },
+            "scoreAbove": -16,
+            "scoreAtOrBelow": -12
+          },
+          {
+            "bandPct": -20,
+            "price": {
+              "display": "1429.80",
+              "exact": "2859592811379899/2000000000000"
+            },
+            "scoreAbove": -12,
+            "scoreAtOrBelow": -8
+          },
+          {
+            "bandPct": -10,
+            "price": {
+              "display": "1270.93",
+              "exact": "2859592811379899/2250000000000"
+            },
+            "scoreAbove": -8,
+            "scoreAtOrBelow": 0
+          },
+          {
+            "bandPct": 10,
+            "price": {
+              "display": "1039.85",
+              "exact": "2859592811379899/2750000000000"
+            },
+            "scoreAbove": 0,
+            "scoreAtOrBelow": 4
+          },
+          {
+            "bandPct": 20,
+            "price": {
+              "display": "953.20",
+              "exact": "2859592811379899/3000000000000"
+            },
+            "scoreAbove": 4,
+            "scoreAtOrBelow": 8
+          },
+          {
+            "bandPct": 30,
+            "price": {
+              "display": "879.87",
+              "exact": "2859592811379899/3250000000000"
+            },
+            "scoreAbove": 8,
+            "scoreAtOrBelow": 12
+          },
+          {
+            "bandPct": 40,
+            "price": {
+              "display": "817.03",
+              "exact": "408513258768557/500000000000"
+            },
+            "scoreAbove": 12,
+            "scoreAtOrBelow": 16
+          }
+        ],
+        "upsidePct": {
+          "display": "-3.88",
+          "exact": "-16486741231443/4250000000000"
+        },
+        "valuationScore": 0,
+        "window": "2026H2-2027H1-scenario"
+      }
+    },
+    {
+      "close": {
+        "date": "2026-10-14",
+        "value": "38.65"
+      },
+      "diff": {
+        "before": {
+          "rank": 11,
+          "seat": "none",
+          "total": 24
+        },
+        "reasons": []
+      },
+      "direction": "金融",
+      "directionId": 16,
+      "expiry": {
+        "epsWindowStale": false,
+        "expired": []
+      },
+      "factorGaps": [
+        {
+          "factor": "轉",
+          "label": "待驗：轉",
+          "reason": "未見新的獲利結構已成形",
+          "status": "pending"
+        },
+        {
+          "factor": "缺",
+          "label": "不適用：缺",
+          "reason": "金融業不直接適用缺貨",
+          "status": "not_applicable"
+        },
+        {
+          "factor": "漲",
+          "label": "待驗：漲",
+          "reason": "未見具名價格改善",
+          "status": "pending"
+        }
+      ],
+      "headline": "兩項基金籌資計畫落在Q4窗口；先看募資進度，再看管理費與收益貢獻。",
+      "internalSourceCount": 13,
+      "majorGaps": [
+        "估值空間不足10%"
+      ],
+      "rankingSensitivity": [
+        {
+          "after": 16,
+          "before": 24,
+          "hypothetical": false,
+          "result": "behind",
+          "trigger": "股價嚴格高於 46.16 元（精確門檻 960640/20811）",
+          "versusCode": "3661",
+          "versusTotal": 20
+        }
+      ],
+      "representative": {
+        "code": "2883",
+        "name": "凱基金"
+      },
+      "scenarios": [],
+      "scores": {
+        "breakdown": {
+          "catalyst": 14,
+          "valuation": 0,
+          "漲": 0,
+          "缺": 0,
+          "財": 10,
+          "轉": 0
+        },
+        "rank": 11,
+        "total": 24
+      },
+      "seat": "none",
+      "seatExclusions": [],
+      "sources": [
+        {
+          "label": "www.irpro.co",
+          "scope": "Q4催化",
+          "url": "https://www.irpro.co/2883/events/231/CH/20260831140317-1.pdf#page=35"
+        },
+        {
+          "label": "www.irpro.co",
+          "scope": "Q4催化",
+          "url": "https://www.irpro.co/2883/events/231/CH/20260831140317-1.pdf"
+        }
+      ],
+      "status": "initial",
+      "valuation": {
+        "bandPct": null,
+        "comparable": true,
+        "fairValue": {
+          "display": "41.54",
+          "exact": "288192/6937"
+        },
+        "method": "pb",
+        "quality": "research",
+        "thresholds": [
+          {
+            "bandPct": -40,
+            "price": {
+              "display": "69.24",
+              "exact": "480320/6937"
+            },
+            "scoreAbove": -20,
+            "scoreAtOrBelow": -16
+          },
+          {
+            "bandPct": -30,
+            "price": {
+              "display": "59.35",
+              "exact": "2881920/48559"
+            },
+            "scoreAbove": -16,
+            "scoreAtOrBelow": -12
+          },
+          {
+            "bandPct": -20,
+            "price": {
+              "display": "51.93",
+              "exact": "360240/6937"
+            },
+            "scoreAbove": -12,
+            "scoreAtOrBelow": -8
+          },
+          {
+            "bandPct": -10,
+            "price": {
+              "display": "46.16",
+              "exact": "960640/20811"
+            },
+            "scoreAbove": -8,
+            "scoreAtOrBelow": 0
+          },
+          {
+            "bandPct": 10,
+            "price": {
+              "display": "37.77",
+              "exact": "2881920/76307"
+            },
+            "scoreAbove": 0,
+            "scoreAtOrBelow": 4
+          },
+          {
+            "bandPct": 20,
+            "price": {
+              "display": "34.62",
+              "exact": "240160/6937"
+            },
+            "scoreAbove": 4,
+            "scoreAtOrBelow": 8
+          },
+          {
+            "bandPct": 30,
+            "price": {
+              "display": "31.96",
+              "exact": "2881920/90181"
+            },
+            "scoreAbove": 8,
+            "scoreAtOrBelow": 12
+          },
+          {
+            "bandPct": 40,
+            "price": {
+              "display": "29.67",
+              "exact": "1440960/48559"
+            },
+            "scoreAbove": 12,
+            "scoreAtOrBelow": 16
+          }
+        ],
+        "upsidePct": {
+          "display": "7.49",
+          "exact": "40153900/5362301"
+        },
+        "valuationScore": 0,
+        "window": "2026-06-30"
+      }
+    },
+    {
+      "close": {
+        "date": "2026-10-14",
+        "value": "121.5"
+      },
+      "diff": {
+        "before": {
+          "rank": 15,
+          "seat": "none",
+          "total": 10
+        },
+        "reasons": []
+      },
+      "direction": "資訊服務",
+      "directionId": 17,
+      "expiry": {
+        "epsWindowStale": false,
+        "expired": []
+      },
+      "factorGaps": [
+        {
+          "factor": "轉",
+          "label": "待驗：轉",
+          "reason": "新產品與新客戶的獲利引擎證據未見",
+          "status": "pending"
+        },
+        {
+          "factor": "缺",
+          "label": "待驗：缺",
+          "reason": "缺服務供給缺口數據",
+          "status": "pending"
+        },
+        {
+          "factor": "漲",
+          "label": "待驗：漲",
+          "reason": "缺同服務調價數據",
+          "status": "pending"
+        }
+      ],
+      "headline": "零壹同窗情境估值空間2.27%，仍缺具名Q4事件。",
+      "internalSourceCount": 11,
+      "majorGaps": [
+        "缺Q4事件",
+        "估值空間不足10%"
+      ],
+      "rankingSensitivity": [
+        {
+          "after": 2,
+          "before": 10,
+          "hypothetical": false,
+          "result": "behind",
+          "trigger": "股價嚴格高於 138.07 元（精確門檻 9707949502734847/70312500000000）",
+          "versusCode": "3037",
+          "versusTotal": 7
+        }
+      ],
+      "representative": {
+        "code": "3029",
+        "name": "零壹"
+      },
+      "scenarios": [],
+      "scores": {
+        "breakdown": {
+          "catalyst": 0,
+          "valuation": 0,
+          "漲": 0,
+          "缺": 0,
+          "財": 10,
+          "轉": 0
+        },
+        "rank": 15,
+        "total": 10
+      },
+      "seat": "none",
+      "seatExclusions": [],
+      "sources": [],
+      "status": "initial",
+      "valuation": {
+        "bandPct": null,
+        "comparable": true,
+        "fairValue": {
+          "display": "124.26",
+          "exact": "9707949502734847/78125000000000"
+        },
+        "method": "pe",
+        "quality": "research",
+        "thresholds": [
+          {
+            "bandPct": -40,
+            "price": {
+              "display": "207.10",
+              "exact": "9707949502734847/46875000000000"
+            },
+            "scoreAbove": -20,
+            "scoreAtOrBelow": -16
+          },
+          {
+            "bandPct": -30,
+            "price": {
+              "display": "177.52",
+              "exact": "1386849928962121/7812500000000"
+            },
+            "scoreAbove": -16,
+            "scoreAtOrBelow": -12
+          },
+          {
+            "bandPct": -20,
+            "price": {
+              "display": "155.33",
+              "exact": "9707949502734847/62500000000000"
+            },
+            "scoreAbove": -12,
+            "scoreAtOrBelow": -8
+          },
+          {
+            "bandPct": -10,
+            "price": {
+              "display": "138.07",
+              "exact": "9707949502734847/70312500000000"
+            },
+            "scoreAbove": -8,
+            "scoreAtOrBelow": 0
+          },
+          {
+            "bandPct": 10,
+            "price": {
+              "display": "112.97",
+              "exact": "9707949502734847/85937500000000"
+            },
+            "scoreAbove": 0,
+            "scoreAtOrBelow": 4
+          },
+          {
+            "bandPct": 20,
+            "price": {
+              "display": "103.55",
+              "exact": "9707949502734847/93750000000000"
+            },
+            "scoreAbove": 4,
+            "scoreAtOrBelow": 8
+          },
+          {
+            "bandPct": 30,
+            "price": {
+              "display": "95.59",
+              "exact": "746765346364219/7812500000000"
+            },
+            "scoreAbove": 8,
+            "scoreAtOrBelow": 12
+          },
+          {
+            "bandPct": 40,
+            "price": {
+              "display": "88.76",
+              "exact": "1386849928962121/15625000000000"
+            },
+            "scoreAbove": 12,
+            "scoreAtOrBelow": 16
+          }
+        ],
+        "upsidePct": {
+          "display": "2.27",
+          "exact": "215762002734847/94921875000000"
+        },
+        "valuationScore": 0,
+        "window": "2026H2-2027H1-scenario"
+      }
+    },
+    {
+      "close": {
+        "date": "2026-10-14",
+        "value": "244.5"
+      },
+      "diff": {
+        "before": {
+          "rank": 15,
+          "seat": "none",
+          "total": 10
+        },
+        "reasons": []
+      },
+      "direction": "醫材／隱形眼鏡",
+      "directionId": 18,
+      "expiry": {
+        "epsWindowStale": false,
+        "expired": []
+      },
+      "factorGaps": [
+        {
+          "factor": "轉",
+          "label": "待驗：轉",
+          "reason": "新產品與新客戶的獲利引擎證據未見",
+          "status": "pending"
+        },
+        {
+          "factor": "缺",
+          "label": "待驗：缺",
+          "reason": "缺產品供給缺口數據",
+          "status": "pending"
+        },
+        {
+          "factor": "漲",
+          "label": "待驗：漲",
+          "reason": "缺同品調價數據",
+          "status": "pending"
+        }
+      ],
+      "headline": "營益率由28.11%升至29.92%；條件比較空間7.28%。",
+      "internalSourceCount": 13,
+      "majorGaps": [
+        "缺Q4事件",
+        "估值空間不足10%"
+      ],
+      "rankingSensitivity": [
+        {
+          "after": 2,
+          "before": 10,
+          "hypothetical": false,
+          "result": "behind",
+          "trigger": "股價嚴格高於 291.45 元（精確門檻 4196947816826411/14400000000000）",
+          "versusCode": "3037",
+          "versusTotal": 7
+        }
+      ],
+      "representative": {
+        "code": "6782",
+        "name": "視陽"
+      },
+      "scenarios": [],
+      "scores": {
+        "breakdown": {
+          "catalyst": 0,
+          "valuation": 0,
+          "漲": 0,
+          "缺": 0,
+          "財": 10,
+          "轉": 0
+        },
+        "rank": 15,
+        "total": 10
+      },
+      "seat": "none",
+      "seatExclusions": [],
+      "sources": [
+        {
+          "label": "www.viscovision.com.tw",
+          "scope": "財",
+          "url": "https://www.viscovision.com.tw/tw/pdf/report/%E8%A6%96%E9%99%BD115Q2%E8%B2%A1%E5%A0%B1.pdf"
+        },
+        {
+          "label": "finance.ftvnews.com.tw",
+          "scope": "估值",
+          "url": "https://finance.ftvnews.com.tw/news/detail/2026824W0499"
+        }
+      ],
+      "status": "initial",
+      "valuation": {
+        "bandPct": null,
+        "comparable": true,
+        "fairValue": {
+          "display": "262.31",
+          "exact": "4196947816826411/16000000000000"
+        },
+        "method": "conditional",
+        "quality": "research",
+        "thresholds": [
+          {
+            "bandPct": -40,
+            "price": {
+              "display": "437.18",
+              "exact": "4196947816826411/9600000000000"
+            },
+            "scoreAbove": -20,
+            "scoreAtOrBelow": -16
+          },
+          {
+            "bandPct": -30,
+            "price": {
+              "display": "374.73",
+              "exact": "4196947816826411/11200000000000"
+            },
+            "scoreAbove": -16,
+            "scoreAtOrBelow": -12
+          },
+          {
+            "bandPct": -20,
+            "price": {
+              "display": "327.89",
+              "exact": "4196947816826411/12800000000000"
+            },
+            "scoreAbove": -12,
+            "scoreAtOrBelow": -8
+          },
+          {
+            "bandPct": -10,
+            "price": {
+              "display": "291.45",
+              "exact": "4196947816826411/14400000000000"
+            },
+            "scoreAbove": -8,
+            "scoreAtOrBelow": 0
+          },
+          {
+            "bandPct": 10,
+            "price": {
+              "display": "238.46",
+              "exact": "4196947816826411/17600000000000"
+            },
+            "scoreAbove": 0,
+            "scoreAtOrBelow": 4
+          },
+          {
+            "bandPct": 20,
+            "price": {
+              "display": "218.59",
+              "exact": "4196947816826411/19200000000000"
+            },
+            "scoreAbove": 4,
+            "scoreAtOrBelow": 8
+          },
+          {
+            "bandPct": 30,
+            "price": {
+              "display": "201.78",
+              "exact": "4196947816826411/20800000000000"
+            },
+            "scoreAbove": 8,
+            "scoreAtOrBelow": 12
+          },
+          {
+            "bandPct": 40,
+            "price": {
+              "display": "187.36",
+              "exact": "4196947816826411/22400000000000"
+            },
+            "scoreAbove": 12,
+            "scoreAtOrBelow": 16
+          }
+        ],
+        "upsidePct": {
+          "display": "7.28",
+          "exact": "284947816826411/39120000000000"
+        },
+        "valuationScore": 0,
+        "window": "2026H2-2027H1-scenario"
+      }
+    },
+    {
+      "close": {
+        "date": "2026-10-14",
+        "value": "349"
+      },
+      "diff": {
+        "before": {
+          "rank": 3,
+          "seat": "watch",
+          "total": 47
+        },
+        "reasons": [
+          "price"
+        ]
+      },
+      "direction": "塑化",
+      "directionId": 19,
+      "expiry": {
+        "epsWindowStale": false,
+        "expired": []
+      },
+      "factorGaps": [
+        {
+          "factor": "缺",
+          "label": "展望待驗：缺",
+          "reason": "公司描述材料市場供應緊，並揭露自身高利用率；未列南亞未交訂單與交期。",
+          "status": "outlook"
+        },
+        {
+          "factor": "漲",
+          "label": "待驗：漲",
+          "reason": "公司2026上半年簡報稱電子材料調漲售價，但同時產品升級、銅價、利用率與化工報價變動，未拆同規格成交價及成本轉嫁",
+          "status": "pending"
+        }
+      ],
+      "headline": "電子材料升級、Q2獲利改善；10月離型膜與軟質膠布計畫投產。",
+      "internalSourceCount": 4,
+      "majorGaps": [
+        "基準估值低於現價"
+      ],
+      "rankingSensitivity": [
+        {
+          "after": 39,
+          "before": 43,
+          "hypothetical": false,
+          "result": "behind",
+          "trigger": "股價嚴格高於 400.43 元（精確門檻 400429407022059/1000000000000）",
+          "versusCode": "2344",
+          "versusTotal": 41
+        }
+      ],
+      "representative": {
+        "code": "1303",
+        "name": "南亞"
+      },
+      "scenarios": [],
+      "scores": {
+        "breakdown": {
+          "catalyst": 14,
+          "valuation": -16,
+          "漲": 7,
+          "缺": 8,
+          "財": 10,
+          "轉": 20
+        },
+        "rank": 3,
+        "total": 43
+      },
+      "seat": "watch",
+      "seatExclusions": [],
+      "sources": [
+        {
+          "label": "www.npc.com.tw",
+          "scope": "漲",
+          "url": "https://www.npc.com.tw/npcfile/public/report/premat/20260910134353986.pdf#page=7"
+        },
+        {
+          "label": "www.npc.com.tw",
+          "scope": "財",
+          "url": "https://www.npc.com.tw/npcfile/public/report/finreport/20260814172944001.pdf#page=6"
+        },
+        {
+          "label": "www.npc.com.tw",
+          "scope": "轉",
+          "url": "https://www.npc.com.tw/npcfile/public/report/premat/20260910134353986.pdf#page=11"
+        },
+        {
+          "label": "www.npc.com.tw",
+          "scope": "轉",
+          "url": "https://www.npc.com.tw/npcfile/public/report/premat/20260910134353986.pdf#page=12"
+        },
+        {
+          "label": "tw.stock.yahoo.com",
+          "scope": "估值",
+          "url": "https://tw.stock.yahoo.com/news/%E5%8D%97%E4%BA%9E-ai-etf-%E8%A8%98%E6%86%B6%E9%AB%94-%E8%BC%89%E6%9D%BF-020650069.html"
+        },
+        {
+          "label": "www.npc.com.tw",
+          "scope": "Q4催化",
+          "url": "https://www.npc.com.tw/npcfile/public/report/premat/20260910134353986.pdf#page=14"
+        },
+        {
+          "label": "www.npc.com.tw",
+          "scope": "Q4催化",
+          "url": "https://www.npc.com.tw/npcfile/public/report/premat/20260910134353986.pdf"
+        }
+      ],
+      "status": "scored",
+      "valuation": {
+        "bandPct": -30,
+        "comparable": true,
+        "fairValue": {
+          "display": "240.26",
+          "exact": "1201288221066177/5000000000000"
+        },
+        "method": "conditional",
+        "quality": "research",
+        "thresholds": [
+          {
+            "bandPct": -40,
+            "price": {
+              "display": "400.43",
+              "exact": "400429407022059/1000000000000"
+            },
+            "scoreAbove": -20,
+            "scoreAtOrBelow": -16
+          },
+          {
+            "bandPct": -30,
+            "price": {
+              "display": "343.23",
+              "exact": "1201288221066177/3500000000000"
+            },
+            "scoreAbove": -16,
+            "scoreAtOrBelow": -12
+          },
+          {
+            "bandPct": -20,
+            "price": {
+              "display": "300.32",
+              "exact": "1201288221066177/4000000000000"
+            },
+            "scoreAbove": -12,
+            "scoreAtOrBelow": -8
+          },
+          {
+            "bandPct": -10,
+            "price": {
+              "display": "266.95",
+              "exact": "133476469007353/500000000000"
+            },
+            "scoreAbove": -8,
+            "scoreAtOrBelow": 0
+          },
+          {
+            "bandPct": 10,
+            "price": {
+              "display": "218.42",
+              "exact": "1201288221066177/5500000000000"
+            },
+            "scoreAbove": 0,
+            "scoreAtOrBelow": 4
+          },
+          {
+            "bandPct": 20,
+            "price": {
+              "display": "200.21",
+              "exact": "400429407022059/2000000000000"
+            },
+            "scoreAbove": 4,
+            "scoreAtOrBelow": 8
+          },
+          {
+            "bandPct": 30,
+            "price": {
+              "display": "184.81",
+              "exact": "1201288221066177/6500000000000"
+            },
+            "scoreAbove": 8,
+            "scoreAtOrBelow": 12
+          },
+          {
+            "bandPct": 40,
+            "price": {
+              "display": "171.61",
+              "exact": "1201288221066177/7000000000000"
+            },
+            "scoreAbove": 12,
+            "scoreAtOrBelow": 16
+          }
+        ],
+        "upsidePct": {
+          "display": "-31.16",
+          "exact": "-543711778933823/17450000000000"
+        },
+        "valuationScore": -16,
+        "window": "2026H2-2027H1-scenario"
+      }
+    },
+    {
+      "close": {
+        "date": "2026-10-14",
+        "value": "1410"
+      },
+      "diff": {
+        "before": {
+          "rank": 11,
+          "seat": "none",
+          "total": 24
+        },
+        "reasons": []
+      },
+      "direction": "低軌衛星",
+      "directionId": 20,
+      "expiry": {
+        "epsWindowStale": false,
+        "expired": []
+      },
+      "factorGaps": [
+        {
+          "factor": "轉",
+          "label": "展望待驗：轉",
+          "reason": "併購切入AI RF有方向，併表與一次性項目干擾獲利",
+          "status": "outlook"
+        },
+        {
+          "factor": "缺",
+          "label": "待驗：缺",
+          "reason": "缺產品缺貨數據",
+          "status": "pending"
+        },
+        {
+          "factor": "漲",
+          "label": "待驗：漲",
+          "reason": "缺同品調價數據",
+          "status": "pending"
+        },
+        {
+          "factor": "財",
+          "label": "反向：財",
+          "reason": "營益3.14→2.41億元；營益率30.74%→26.77%",
+          "status": "opposing"
+        }
+      ],
+      "headline": "低軌衛星新單重啟；同窗估值重估中，歸母估值待補。",
+      "internalSourceCount": 17,
+      "majorGaps": [
+        "缺同窗估值"
+      ],
+      "rankingSensitivity": [],
+      "representative": {
+        "code": "3491",
+        "name": "昇達科"
+      },
+      "scenarios": [],
+      "scores": {
+        "breakdown": {
+          "catalyst": 14,
+          "valuation": 0,
+          "漲": 0,
+          "缺": 0,
+          "財": 0,
+          "轉": 10
+        },
+        "rank": 11,
+        "total": 24
+      },
+      "seat": "none",
+      "seatExclusions": [],
+      "sources": [
+        {
+          "label": "news.cnyes.com",
+          "scope": "轉",
+          "url": "https://news.cnyes.com/news/id/6562930"
+        },
+        {
+          "label": "www.cna.com.tw",
+          "scope": "Q4催化",
+          "url": "https://www.cna.com.tw/news/afe/202608060341.aspx"
+        }
+      ],
+      "status": "initial",
+      "valuation": {
+        "bandPct": null,
+        "comparable": false,
+        "fairValue": null,
+        "method": "none",
+        "quality": null,
+        "thresholds": [],
+        "upsidePct": null,
+        "valuationScore": 0,
+        "window": null
+      }
+    }
+  ],
+  "evaluationDate": "2026-10-14",
+  "judgment": {
+    "approvedAt": "2026-10-09",
+    "bundleId": "2026-10-09-c",
+    "sha256": "52f78cfe2105177691e7e1c4b1fed60dd1893e2ed7bcca95fd253ca0ef6c4c9c"
+  },
+  "marketTradeDate": "2026-10-14",
+  "marketTradeDateLabel": "2026-10-14(Wed)",
+  "releaseId": "20261014-1610-a151a914",
+  "rubric": {
+    "sha256": "a8dedafa389b69bcbd1ef42ac447cb53c6d47ad6c929b8d7f28a77dddd78e633",
+    "version": "2026-10-09-negval"
+  },
+  "schema": "imap.packet/v1"
+}

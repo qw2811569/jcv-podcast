@@ -1,0 +1,89 @@
+{
+  "version": "research-documents/v1",
+  "episode": "ep61",
+  "as_of_date": "2026-10-07",
+  "retrieved_at": "2026-10-07T10:44:57.882Z",
+  "retro_collected": false,
+  "request_fingerprint": "95b35a27f1103fd649de9e18761595e6bd6dbc56472ae55833def50341a9fdd4",
+  "selection_context": {
+    "coverage": "本期已綁定 MOPS 名冊中研究對象的所有已登錄中文簡報（無中文時用英文）；保留同公司不同場次，供增量比對，並非完整歷年法說。",
+    "source_refs": [
+      {
+        "path": "episode-registry.json",
+        "sha256": "e3e60cd0e4ccd8031ee4a9d66d9edb724bd536152eea1a4e1c1ec67667ea075e",
+        "bytes": 6930
+      },
+      {
+        "path": "ep61/editorial-intake.late-start.json",
+        "sha256": "31448f69704694407ce206f9b2176629cd5216b992f061dee35b184b6a8ea3e9",
+        "bytes": 37910
+      },
+      {
+        "path": "data/industry-map-series-state.json",
+        "sha256": "5e1ac729c38e3826a6a2142c1ae52df90307c3b23af3f4237084f35aa1713410",
+        "bytes": 13409
+      },
+      {
+        "path": "data/industry-map-curriculum.json",
+        "sha256": "aac8792ea3105bfa3c4f318919279588c2f65103947be29ea0253cc749cbfce4",
+        "bytes": 17708
+      },
+      {
+        "path": "產業地圖/data/valuation.json",
+        "sha256": "d60bfae54b6bfc7c2abdc15a63a371bdf75c674c45bad43efa5eb5b7b05263ab",
+        "bytes": 54950
+      },
+      {
+        "path": "holdings-disclosure-ledger.json",
+        "sha256": "dcfccdcb84482cb3358ef7087b1159d2180f9ea4341f86b3ba257e0cbe61022d",
+        "bytes": 7911
+      }
+    ]
+  },
+  "documents": [
+    {
+      "stock_id": "2317",
+      "title": "鴻海 MOPS 法說簡報 231720260812M001.pdf",
+      "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "mops_filename": "231720260812M001.pdf",
+      "source_date_label": null,
+      "publication_time_verified": false,
+      "pdf_path": "data/raw/f014be750095543b35ed2d482c0cf7a40b4a448167796f8ac4560ab928e609c5.pdf",
+      "extracted_path": null,
+      "page_count": null,
+      "extraction_status": "NOT_RUN_COWORK_READS_ORIGINAL",
+      "warning": "原始 PDF 交本機 Claude Code 主筆解讀；程式僅下載並核對來源，未擷取文字或執行 OCR。下載日不代表當時已公開，禁止拿後補資料改寫原預測。"
+    },
+    {
+      "stock_id": "2356",
+      "title": "英業達 MOPS 法說簡報 235620260819M006.pdf",
+      "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "mops_filename": "235620260819M006.pdf",
+      "source_date_label": null,
+      "publication_time_verified": false,
+      "pdf_path": "data/raw/bfe8dab4e1a08faabbddf3b4249f143241e4bc062d31e79d6e8eef06cc93c46f.pdf",
+      "extracted_path": null,
+      "page_count": null,
+      "extraction_status": "NOT_RUN_COWORK_READS_ORIGINAL",
+      "warning": "原始 PDF 交本機 Claude Code 主筆解讀；程式僅下載並核對來源，未擷取文字或執行 OCR。下載日不代表當時已公開，禁止拿後補資料改寫原預測。"
+    }
+  ],
+  "source_receipts": [
+    {
+      "path": "data/raw/f014be750095543b35ed2d482c0cf7a40b4a448167796f8ac4560ab928e609c5.pdf",
+      "sha256": "f014be750095543b35ed2d482c0cf7a40b4a448167796f8ac4560ab928e609c5",
+      "bytes": 15826089,
+      "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "fetched_at": "2026-10-07T10:44:57.882Z"
+    },
+    {
+      "path": "data/raw/bfe8dab4e1a08faabbddf3b4249f143241e4bc062d31e79d6e8eef06cc93c46f.pdf",
+      "sha256": "bfe8dab4e1a08faabbddf3b4249f143241e4bc062d31e79d6e8eef06cc93c46f",
+      "bytes": 186911,
+      "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "fetched_at": "2026-10-07T08:24:29.150Z"
+    }
+  ],
+  "gaps": [],
+  "complete": true
+}

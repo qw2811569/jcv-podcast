@@ -1,0 +1,136 @@
+{
+  "schema": "podcast-production-planning-evidence/v1",
+  "observed_at": "2026-10-09T13:08:39.607288+00:00",
+  "scope": "read-only investigation and document delivery; not production acceptance",
+  "shared_context_revision": 5,
+  "git_head_observed": "5d22763ce384c1a2148e0aac0276156733502ef4",
+  "formal_candidate_observed": "624412f0d9081872f85e6a1642f440b71e3998ef",
+  "graph_generation": "2026-10-07T14:05:35Z",
+  "files": [
+    {
+      "path": "podcast/tools/run-temporary-vm-lane.mjs",
+      "sha256": "1c27059e2a18485a9ec9499492748861308d4672284d9c48dd45edeb3d3ecca8",
+      "bytes": 7784
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "sha256": "0721007cdc1038d37f4ef2dcc32ef1e9531b80089d66d8e791caea33cbffded6",
+      "bytes": 73284
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "sha256": "4ea12039a167c07a2ba5ad7636dfa289cfceef97182df9fb150d4aab4c92cf75",
+      "bytes": 85968
+    },
+    {
+      "path": "podcast/tools/run-podcast-production-tick.mjs",
+      "sha256": "986be55f25df99a7da5f15e67d4e8a70568be1d0ac6eaf2f36fced0655ac6462",
+      "bytes": 8115
+    },
+    {
+      "path": "podcast/tools/lib/production-lock.mjs",
+      "sha256": "bca48270592d660912b5128ce8338d7a3d45cf4c4310d029e2c28c6b7f040fcf",
+      "bytes": 3288
+    },
+    {
+      "path": "podcast/tools/lib/production-notify.mjs",
+      "sha256": "07eebed11125e9a5cdb6c750152aadc541a98303f88f06aae084444d2499358c",
+      "bytes": 41186
+    },
+    {
+      "path": "podcast/tools/sync-published-registry.py",
+      "sha256": "3ebd205abad2ced6486136e5968074e4f3041cfb2c407466b8daf14d390a3cb2",
+      "bytes": 8937
+    },
+    {
+      "path": "podcast/tools/transcribe.py",
+      "sha256": "a00f245fb6a607b9fe41b3287f9c25deb84b75197e2b67988d3709c3d550cf05",
+      "bytes": 1810
+    },
+    {
+      "path": "podcast/tools/build-transcript.mjs",
+      "sha256": "bda9a6e167c46897ed0651429131d45e3990adc74900146098d289b55e706931",
+      "bytes": 26782
+    },
+    {
+      "path": "podcast/tools/lib/transcript-authority.mjs",
+      "sha256": "a10a7d9da0f0ec20e36f8afdebe89447ce3ac94040c77bf7259f2badf365f62c",
+      "bytes": 17029
+    },
+    {
+      "path": "podcast/tools/select-prior-transcript.mjs",
+      "sha256": "0cafb7029faf8852065f7adefd492db3e502c6146493fb90de98032246b60883",
+      "bytes": 2395
+    },
+    {
+      "path": "podcast/tools/sync-transcript-to-notion.mjs",
+      "sha256": "c36e301b0f50a278e4114eae715594eb0161465778ca53321a4b564add73b3ff",
+      "bytes": 127853
+    },
+    {
+      "path": "podcast/ep61/published-audio/README.md",
+      "sha256": "d70ecc4c600e9442c0489633d94f12d599eb265b70841a831399535ffb203a48",
+      "bytes": 1155
+    },
+    {
+      "path": "podcast/data/author-jobs/ep62/latest.json",
+      "sha256": "bea183403c7e594a4d6882ec44801673759447068f083ba8d9d2837573a3430d",
+      "bytes": 77878
+    },
+    {
+      "path": "podcast/data/delivery-jobs/ep62/latest.json",
+      "sha256": "cb408f9fc258dfe3d01b2488b904bbbbdbf40102c90691b5d7df65506c7fe420",
+      "bytes": 15492
+    },
+    {
+      "path": "podcast/data/recording-preflight/ep62/latest.json",
+      "sha256": "e5ddb814079ca6f26e549aa5e01e8ab41f49f631be0d339c74a63ded037fe9b0",
+      "bytes": 495
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/README.md",
+      "sha256": "3847edddf31eab00f8dcecbfca2c69cdb87e277aedd509beed419776b97c3daf",
+      "bytes": 1021
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/REVIEW.md",
+      "sha256": "e28dee9a092030a20640b98f00636d4552b7a0b1b392c74a39c5c9faacc25a91",
+      "bytes": 4885
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/SPEC.md",
+      "sha256": "c5a388c1e47c83dcc2e786561d3ae4faf1c7452663b41d769b37f2f3d6b9a223",
+      "bytes": 29017
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/brief.md",
+      "sha256": "ed1dd73212b720071a3656e5644058348ece3d2ffe7f7ba06a08aab306e3a433",
+      "bytes": 6052
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/claude-output.json",
+      "sha256": "6cfa1de55690c9da6ec67d781e997ad4c3e7ec2a1cf85b0414d78ee2631aeeb2",
+      "bytes": 12464
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/claude-review.md",
+      "sha256": "4096cc7333c288d4ca03f63afc33536f74a168ee7f72874f8ed7f7d8ebc96498",
+      "bytes": 10490
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/claude-stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/codex-review.md",
+      "sha256": "6ceae223a143679cdfb5691bd19150c6c250b59947f23ba9597770d23be9114d",
+      "bytes": 7941
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/codex-run.log",
+      "sha256": "d1f9886c50703f975ad8b84cfb45c677fa088e712baa37964e70d4fdcb1a48ff",
+      "bytes": 1402262
+    }
+  ]
+}

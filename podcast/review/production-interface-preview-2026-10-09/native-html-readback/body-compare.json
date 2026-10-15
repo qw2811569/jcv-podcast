@@ -1,0 +1,62 @@
+{
+  "artifact_url": "https://claude.ai/artifact/88573xh9ugy9PDRmTT1R7A",
+  "read_call": "Artifact {action:read, url:<artifact_url>, path:index.html, out_dir:native-html-readback}",
+  "tool_reply_verbatim": "File saved: \".../native-html-readback/index.html\" (29483 bytes, \"text/html\", sha256 5a54268b3c7cb18c313b22553a5de61abe66c547f78099f583dd751d62668ef0) — \"index.html\" from version 1791562115-bbbd.",
+  "version_id": "1791562115-bbbd",
+  "readback_bytes": 29483,
+  "readback_sha256": "5a54268b3c7cb18c313b22553a5de61abe66c547f78099f583dd751d62668ef0",
+  "source_bytes": 29113,
+  "source_sha256": "74509480a723c3c9466c003132ed34b4c9f59571c3f4a2571364376761390fd5",
+  "source_occurrences_in_readback": 1,
+  "wrapper_prefix_bytes": 355,
+  "wrapper_prefix_sha256": "e31337138497e60f14bd7cf04bac72f75eec8a64666fcbee2b21afb15bc08f02",
+  "wrapper_prefix_text": "<!doctype html><html><head><meta charset=utf8><meta name=viewport content=\"width=device-width,initial-scale=1\"><style>:root{color-scheme:light}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>\n",
+  "wrapper_suffix_bytes": 15,
+  "wrapper_suffix_text": "\n</body></html>",
+  "core_sha256": "74509480a723c3c9466c003132ed34b4c9f59571c3f4a2571364376761390fd5",
+  "core_equals_source": true,
+  "reassembly_exact": true,
+  "whole_file_byte_identical_to_source": false,
+  "platform_transformation": "platform adds its own skeleton (doctype/html/head with charset+viewport meta and reset style, opening body) before the unmodified source and '\\n</body></html>' after it; source keeps its own <!doctype>/<html>/<head>, so served page has 2 doctype tokens (browser ignores the inner one). Source bytes themselves unchanged.",
+  "content_checks": {
+    "title_tags": [
+      "韭菜之聲｜主持人工作桌・互動預覽"
+    ],
+    "nav_tabs": [
+      [
+        "today",
+        "今日製作"
+      ],
+      [
+        "post",
+        "錄後與逐字稿"
+      ],
+      [
+        "guide",
+        "我怎麼使用"
+      ],
+      [
+        "team",
+        "任務與分工"
+      ]
+    ],
+    "view_sections": [
+      "today",
+      "post",
+      "guide",
+      "team"
+    ],
+    "scenario_options": [
+      "ask",
+      "review",
+      "ready",
+      "blocked"
+    ],
+    "demo_banner": true,
+    "status_badge_未連正式系統": true,
+    "trade_dialog_warning": true,
+    "reset_button": true,
+    "external_http_src_or_href": [],
+    "fetch_or_xhr_in_script": false
+  }
+}

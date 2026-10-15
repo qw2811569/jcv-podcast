@@ -1,0 +1,182 @@
+{
+  "carrier": "Claude Docs (native doc, not Artifact)",
+  "title": "韭菜之聲｜主持人工作桌・介面預覽與使用說明",
+  "create": {
+    "tool": "mcp__claude_ai_Claude_Docs__batch (container.kind=project, create)",
+    "at": "2026-10-09T23:52:01+08:00",
+    "verdict": "allow",
+    "created_minted": "4d33d293-1418-4def-b464-0d839b2489e3",
+    "lids": {
+      "f": "d9accef7-f46b",
+      "n": "aa8afbda-b40e"
+    },
+    "rev": 1,
+    "frame_url_returned_by_platform": "https://claude.ai/code/artifact/4d33d293-1418-4def-b464-0d839b2489e3",
+    "url_source": "batch create ack field frame.url / frame.artifactUrl (verbatim, not constructed)"
+  },
+  "note": "Saved immediately after the single create call to prevent duplicate creation. Later edit/read receipts appended below.",
+  "doc_id": "4d33d293-1418-4def-b464-0d839b2489e3",
+  "url": "https://claude.ai/code/artifact/4d33d293-1418-4def-b464-0d839b2489e3",
+  "url_source": "returned verbatim by Claude Docs tools in every ack/read field frame.url and frame.artifactUrl; not constructed",
+  "tab": {
+    "file_id": "d9accef7-f46b",
+    "body_node_id": "aa8afbda-b40e",
+    "engine": "prose",
+    "mime": "application/vnd.claude.page"
+  },
+  "edits": [
+    {
+      "rev": 2,
+      "tool": "update",
+      "op": "replace pending s1",
+      "heading": "這頁是什麼",
+      "verdict": "allow"
+    },
+    {
+      "rev": 3,
+      "tool": "update",
+      "op": "replace pending s4",
+      "heading": "我怎麼使用：四個時刻",
+      "verdict": "allow"
+    },
+    {
+      "rev": 4,
+      "tool": "update",
+      "op": "replace pending s6",
+      "heading": "卡住時：誰負責、做到哪才算",
+      "verdict": "allow"
+    },
+    {
+      "rev": 5,
+      "tool": "update",
+      "op": "find/replace typo 删→刪",
+      "verdict": "allow"
+    },
+    {
+      "rev": 6,
+      "tool": "batch",
+      "op": "widget create + replace pending s5",
+      "heading": "任務順序與角色",
+      "widget_id": "60245046-e22b",
+      "widget_outcome": "published",
+      "widget_status": "live",
+      "diagnostics": []
+    },
+    {
+      "rev": 7,
+      "tool": "batch",
+      "op": "widget create + replace pending s2",
+      "heading": "首頁長什麼樣子",
+      "widget_id": "8e760d2a-38d3",
+      "widget_outcome": "published",
+      "widget_status": "live",
+      "diagnostics": []
+    },
+    {
+      "rev": null,
+      "tool": "create",
+      "op": "standalone interactive widget (React.useState, buttons, inputs, checkboxes)",
+      "widget_id": "6b6396a0-d054",
+      "widget_outcome": "published",
+      "widget_status": "live",
+      "diagnostics": []
+    },
+    {
+      "rev": 8,
+      "tool": "update",
+      "op": "replace pending s3 with heading + embed node/6b6396a0-d054",
+      "heading": "自己試一次",
+      "verdict": "allow"
+    },
+    {
+      "rev": 9,
+      "tool": "update",
+      "op": "find/replace wording 上方→下方畫面",
+      "verdict": "allow"
+    }
+  ],
+  "widget_screenshots": [
+    {
+      "widget_id": "60245046-e22b",
+      "rendered": "pub 1",
+      "errors": [],
+      "note": "diagram R01→R02→R03/R06→R07, R04/R05 parallel, R08 last; checked visually, no overlap"
+    },
+    {
+      "widget_id": "8e760d2a-38d3",
+      "rendered": "pub 1",
+      "errors": [],
+      "note": "homepage mock: left nav 4 tabs, center single conclusion, right ask + five lanes"
+    },
+    {
+      "widget_id": "6b6396a0-d054",
+      "rendered": "pub 1",
+      "errors": [],
+      "note": "initial state only (scenario ask); click/typing behaviour not exercised by any tool — screenshot cannot click"
+    }
+  ],
+  "readback": {
+    "at": "2026-10-10T00:00:16+08:00",
+    "doc_read": {
+      "name": "韭菜之聲｜主持人工作桌・介面預覽與使用說明",
+      "slug": "4d33d293-1418-4def-b464-0d839b2489e3",
+      "bound_by": "publish",
+      "creator_account_present": true,
+      "tabs": 1
+    },
+    "body_read": {
+      "rev": 9,
+      "complete": true,
+      "title_block": "韭菜之聲｜主持人工作桌・介面預覽與使用說明",
+      "byline": "date 2026-10-09 · mention self=true",
+      "headings_in_order": [
+        "這頁是什麼",
+        "首頁長什麼樣子",
+        "自己試一次",
+        "我怎麼使用：四個時刻",
+        "任務順序與角色",
+        "卡住時：誰負責、做到哪才算"
+      ],
+      "embeds": [
+        "node/8e760d2a-38d3",
+        "node/6b6396a0-d054",
+        "node/60245046-e22b"
+      ],
+      "five_lanes_present": [
+        "可錄稿",
+        "Notion",
+        "圖卡",
+        "實錄逐字稿",
+        "公開發布"
+      ],
+      "roles_present": [
+        "R01",
+        "R02",
+        "R03／R06",
+        "R04",
+        "R05",
+        "R07",
+        "R08"
+      ],
+      "pending_blocks_left": 0
+    }
+  },
+  "comment": {
+    "utterance_id": "7ee1ab7a-9d6b",
+    "anchor": "08:00 與 90 分鐘只是提案",
+    "purpose": "platform-required single confirm question; asks whether 08:00/90min stay proposals"
+  },
+  "sharing": {
+    "readback": "unverified",
+    "reason": "Claude Docs guide topic.sharing: no docs tool shares a doc or shows who has access",
+    "action_taken": "none; default created state, no share/public operation performed"
+  },
+  "not_done": [
+    "no image upload (upload_asset needs Artifact tool, absent in this session)",
+    "no Artifact created or modified",
+    "no other doc read or modified",
+    "no share/public change",
+    "no tokens stored"
+  ],
+  "create_count": 1
+}

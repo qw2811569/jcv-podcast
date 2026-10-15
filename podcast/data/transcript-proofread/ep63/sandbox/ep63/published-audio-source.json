@@ -1,0 +1,15 @@
+{
+  "episode": "ep63",
+  "kind": "official_published_audio_not_recording_master",
+  "feed_url": "https://open.firstory.me/rss/user/cmmlxzdca1gpj01y9fau407u4",
+  "guid": "cmv89lr8e01ae01x6giem7eem",
+  "title": "EP.63｜外資連六賣台積電、投信狂掃台塑傳產？加權震盪下，台積電法說與 11 月財報必看的 3 條生命線。",
+  "published_at": "2026-10-14T15:31:58Z",
+  "verification": "Firstory RSS 同一 item 的 enclosure 指向 file.cdn.firstory.me 原檔；2026-10-15 直接下載原檔（不經 m.cdn 追蹤轉址）。本 item 的 enclosure length 為 0（RSS 未提供大小），改以實際下載 bytes 與檔案 SHA-256 存證。不代表錄音母帶或聽校。",
+  "path": "ep63/published-audio/ep63-firstory.mp3",
+  "bytes": 26669865,
+  "sha256": "c75f3bfcdac8e1498b48db7845eb8bd977e5e3524bfbafa6413f5ef59164dfa9",
+  "duration_seconds": 1666.824,
+  "pre_roll_ad": null,
+  "transcript_policy": "本逐字稿來自正式上架音檔的離線 ASR，非錄音母帶；尚未全篇人工聽校，只供搜尋與校對。播前口播稿只用於專名辨識與差異比對，不覆寫實錄；股名、數字、口誤及其他疑點須回聽音檔後才能當作定稿或引用。本集上架音檔開頭即主持人開場（[00:06] 起），無插播廣告。"
+}

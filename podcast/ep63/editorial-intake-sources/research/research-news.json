@@ -1,0 +1,889 @@
+{
+  "version": "research-news/v1",
+  "episode": "ep63",
+  "as_of_date": "2026-10-14",
+  "as_of_date_label": "2026-10-14(Wed)",
+  "retrieved_at": "2026-10-14T08:37:47.606Z",
+  "retrieved_at_label": "2026-10-14(Wed)",
+  "retro_collected": false,
+  "request_fingerprint": "0bb1846cbe1c204920c8161b674d159f1fda13e7fc6bc3867e8dff32a9600bbd",
+  "selection_context": {
+    "coverage": "本集機械課綱的同層席位與本週估值範圍、持倉揭露與追蹤池的聯集；這是研究原料，教學順序與持倉身分都不當作買進訊號，也不改寫正式選股池。",
+    "external_peers": [],
+    "source_refs": [
+      {
+        "path": "episode-registry.json",
+        "sha256": "b6aa5eb312f6ea49ba3ffce9ce55f26f7e85fd082fd79bb48175165b7d512f34",
+        "bytes": 7372
+      },
+      {
+        "path": "ep63/editorial-intake.late-start.json",
+        "sha256": "6fe56a74d4a1b88ed480ee739e492bbb8aadc8aa20de0ffa1177af793374dbfd",
+        "bytes": 63028
+      },
+      {
+        "path": "data/industry-map-series-state.json",
+        "sha256": "782a61ca69403e6d916fcdffc8f3f22f9cde80c0dc515a834742ef284184fa4b",
+        "bytes": 14654
+      },
+      {
+        "path": "data/industry-map-curriculum.json",
+        "sha256": "aac8792ea3105bfa3c4f318919279588c2f65103947be29ea0253cc749cbfce4",
+        "bytes": 17708
+      },
+      {
+        "path": "產業地圖/data/valuation.json",
+        "sha256": "d60bfae54b6bfc7c2abdc15a63a371bdf75c674c45bad43efa5eb5b7b05263ab",
+        "bytes": 54950
+      },
+      {
+        "path": "holdings-disclosure-ledger.json",
+        "sha256": "dcfccdcb84482cb3358ef7087b1159d2180f9ea4341f86b3ba257e0cbe61022d",
+        "bytes": 7911
+      }
+    ]
+  },
+  "stock_ids": [
+    {
+      "code": "2317",
+      "name": ""
+    },
+    {
+      "code": "2356",
+      "name": ""
+    },
+    {
+      "code": "2376",
+      "name": ""
+    },
+    {
+      "code": "2382",
+      "name": ""
+    },
+    {
+      "code": "2383",
+      "name": ""
+    },
+    {
+      "code": "3037",
+      "name": ""
+    },
+    {
+      "code": "3081",
+      "name": ""
+    },
+    {
+      "code": "3189",
+      "name": ""
+    },
+    {
+      "code": "3231",
+      "name": ""
+    },
+    {
+      "code": "3363",
+      "name": ""
+    },
+    {
+      "code": "3711",
+      "name": ""
+    },
+    {
+      "code": "6213",
+      "name": ""
+    },
+    {
+      "code": "6274",
+      "name": ""
+    },
+    {
+      "code": "6442",
+      "name": ""
+    },
+    {
+      "code": "6669",
+      "name": ""
+    },
+    {
+      "code": "8046",
+      "name": ""
+    },
+    {
+      "code": "8086",
+      "name": ""
+    }
+  ],
+  "coverage": [
+    {
+      "source_url": "https://feeds.feedburner.com/rsscna/finance",
+      "publisher": "中央社",
+      "status": "ok",
+      "attempts": 1,
+      "raw_item_count": 20,
+      "kept_count": 20,
+      "excluded_future_count": 0,
+      "excluded_postretrieval_count": 0,
+      "excluded_stale_count": 0,
+      "excluded_unsafe_link_count": 0,
+      "quarantined_unknown_date_count": 0,
+      "all_quarantined": false
+    },
+    {
+      "source_url": "https://money.udn.com/rssfeed/news/1001/5591",
+      "publisher": "經濟日報",
+      "status": "ok",
+      "attempts": 1,
+      "raw_item_count": 20,
+      "kept_count": 20,
+      "excluded_future_count": 0,
+      "excluded_postretrieval_count": 0,
+      "excluded_stale_count": 0,
+      "excluded_unsafe_link_count": 0,
+      "quarantined_unknown_date_count": 0,
+      "all_quarantined": false
+    }
+  ],
+  "articles": [
+    {
+      "source": "中央社",
+      "title": "遭指要檢舉人交合約資料 國稅局：未提供也會依法查察",
+      "description": "（中央社記者呂晏慈台北14日電）美麗島電子報董事長吳子嘉不滿告發民進黨新竹縣長參選人鄭朝方等人後，被要求提供合約等資料。對此，財政部北區國稅局今天澄清，只是依規定提示檢舉人可補正資料的舉例，即便未能提供也會依法查察，絕無檢舉人所稱包庇權貴等狀況。",
+      "publication_date_raw": "Wed, 14 Oct 2026 15:23:39 +0800",
+      "publication_date_iso": "2026-10-14T07:23:39.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610140181.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93.txt",
+        "sha256": "4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93",
+        "bytes": 13933
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "馬斯克擬自建晶圓廠 楊應超：中短期對台積電無影響",
+      "description": "（中央社記者吳家豪台北14日電）特斯拉執行長馬斯克傳出有意打造Terafab巨型晶圓廠，前外資知名分析師、現任科克蘭資本董事長楊應超今天受訪時直言，做晶圓廠難度極高，連晶圓代工龍頭台積電建廠都需要好幾年時間，馬斯克蓋廠成真也是5到10年後的事，中短期對台積電完全沒有影響。",
+      "publication_date_raw": "Wed, 14 Oct 2026 15:07:24 +0800",
+      "publication_date_iso": "2026-10-14T07:07:24.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610140174.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93.txt",
+        "sha256": "4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93",
+        "bytes": 13933
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "三大法人賣超台股153.97億元",
+      "description": "（中央社台北14日電）台股今天漲284.52點，收在48625.83點，成交值新台幣9286.24億元。三大法人外資及陸資賣超、投信買超、自營商賣超，合計賣超153.97億元。",
+      "publication_date_raw": "Wed, 14 Oct 2026 15:04:22 +0800",
+      "publication_date_iso": "2026-10-14T07:04:22.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610140173.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93.txt",
+        "sha256": "4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93",
+        "bytes": 13933
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "日股微幅收跌 觀望美通膨數據AI相關企業財報",
+      "description": "（中央社東京14日綜合外電報導）日本東京股市今天微幅收跌，投資人試圖收復前個交易日科技股大幅下跌的失土，市場焦點轉向美國通膨數據和主要人工智慧（AI）相關企業即將公布的財報。",
+      "publication_date_raw": "Wed, 14 Oct 2026 15:04:20 +0800",
+      "publication_date_iso": "2026-10-14T07:04:20.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610140172.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93.txt",
+        "sha256": "4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93",
+        "bytes": 13933
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "馬來西亞強化地緣經濟韌性 巴生港推數位化與擴建",
+      "description": "（中央社記者黃自強吉隆坡14日專電）貨櫃起重機在船舶與碼頭間吊運貨櫃，拖車穿梭堆場，巴生港的繁忙作業連結馬來西亞製造業與國際航線。巴生港務局（PKA）主席歐陽捍華表示，本地貨源與成本是港口競爭優勢，將透過數位化、簡化行政程序及擴建，強化競爭力與韌性。",
+      "publication_date_raw": "Wed, 14 Oct 2026 15:02:15 +0800",
+      "publication_date_iso": "2026-10-14T07:02:15.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://www.cna.com.tw/news/aopl/202610140170.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93.txt",
+        "sha256": "4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93",
+        "bytes": 13933
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "林宜敬：主權AI訓練語料庫募集民間資料 絕非強制要求授權",
+      "description": "（中央社記者趙敏雅台北14日電）數發部先前舉行「台灣主權AI訓練語料庫啟動民間語料徵集」記者會，先以出版業及電子書平台為合作對象，出版界認為不應採無償授權。數發部長林宜敬今天表示，語料募集為自願參與，絕非強制要求授權。談及新聞媒體資料，他也說，希望促成AI大廠付費取得媒體內容。",
+      "publication_date_raw": "Wed, 14 Oct 2026 15:01:13 +0800",
+      "publication_date_iso": "2026-10-14T07:01:13.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610140169.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93.txt",
+        "sha256": "4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93",
+        "bytes": 13933
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "ASML第3季營收創新高 AI需求強到供不應求",
+      "description": "（中央社海牙14日綜合外電報導）荷蘭晶片設備大廠艾司摩爾今天表示，人工智慧（AI）需求帶動第3季營收創新高，但目前需求已強勁到2027或2028年都無法完全滿足客戶，因此正研議進一步擴產。",
+      "publication_date_raw": "Wed, 14 Oct 2026 14:57:07 +0800",
+      "publication_date_iso": "2026-10-14T06:57:07.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610140166.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93.txt",
+        "sha256": "4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93",
+        "bytes": 13933
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "大同：AI機櫃建置與台電標案回流 看好明年營收成長",
+      "description": "（中央社記者潘智義台北14日電）大同公司總經理張松鑌今天表示，因應AI資料中心龐大需求，先前發布新產品TTG AIDC CUBE機櫃，僅須180天便可提供從電網到算力的AI機櫃建置服務，加上原遭台電喊停的公共工程標案透過新成立子公司承接，已回流3成，明年營收可望大幅成長。",
+      "publication_date_raw": "Wed, 14 Oct 2026 14:40:56 +0800",
+      "publication_date_iso": "2026-10-14T06:40:56.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610140161.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93.txt",
+        "sha256": "4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93",
+        "bytes": 13933
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "AI基建資金吃緊 童子賢：花式跳水要先蹲一下缺口是暫時",
+      "description": "（中央社記者吳家豪台北14日電）針對外界關注人工智慧（AI）基礎建設資金吃緊、AI泡沫化疑慮，代工廠和碩董事長童子賢今天表示，AI目前仍在基礎建設階段，投入資金規模龐大甚至超越當年網路時代，他形容就像花式跳水前要先「墊一下腳尖、稍微蹲一下」，目前的資金缺口只是短暫現象。",
+      "publication_date_raw": "Wed, 14 Oct 2026 14:31:52 +0800",
+      "publication_date_iso": "2026-10-14T06:31:52.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610140159.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93.txt",
+        "sha256": "4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93",
+        "bytes": 13933
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "台股開高震盪收漲284.52點 台塑集團走勢強勁",
+      "description": "（中央社記者張建中台北14日電）台股今天盤中震盪670點，一度收復49000點關卡，達到49059.12點，終場漲勢收斂，收在48625.83點，上漲284.52點，成交值新台幣9286.24億元。",
+      "publication_date_raw": "Wed, 14 Oct 2026 14:15:30 +0800",
+      "publication_date_iso": "2026-10-14T06:15:30.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610140149.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93.txt",
+        "sha256": "4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93",
+        "bytes": 13933
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "10月電子期漲 金融期跌",
+      "description": "（中央社台北14日電）台北股市今天上漲284.52點，收48625.83點。10月電子期收3062.2點，上漲23.2點，正價差12.15點；10月金融期收3674點，下跌13.2點，逆價差8.87點。",
+      "publication_date_raw": "Wed, 14 Oct 2026 14:02:17 +0800",
+      "publication_date_iso": "2026-10-14T06:02:17.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610140143.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93.txt",
+        "sha256": "4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93",
+        "bytes": 13933
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "10月台股期指漲400點",
+      "description": "（中央社台北14日電）台北股市今天終場漲284.52點，收48625.83點。10月台指期以48792點作收，上漲400點，與現貨相較，正價差166.17點。",
+      "publication_date_raw": "Wed, 14 Oct 2026 13:59:15 +0800",
+      "publication_date_iso": "2026-10-14T05:59:15.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610140142.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93.txt",
+        "sha256": "4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93",
+        "bytes": 13933
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "童子賢談兩岸局勢：大國領袖天使魔鬼交戰 勿因台灣增加變數",
+      "description": "（中央社記者吳家豪台北14日電）代工廠和碩董事長童子賢今天出席論壇活動，被問到兩岸是否會開戰議題時表示，全球前幾大領導人的心中同時住著天使與魔鬼，「我們的工作是不要讓這個天使或魔鬼冒出來的過程，因為我們而增加了這個世界的變數」。",
+      "publication_date_raw": "Wed, 14 Oct 2026 13:58:13 +0800",
+      "publication_date_iso": "2026-10-14T05:58:13.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610140141.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93.txt",
+        "sha256": "4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93",
+        "bytes": 13933
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "軟銀以歷史新高殖利率發債 孫正義豪賭AI成敗備受考驗",
+      "description": "（中央社東京14日綜合外電報導）軟銀集團在總額達110億美元的非投資等級債券發行案中，承諾支付史上最高債券殖利率，凸顯執行長孫正義全力押注人工智慧（AI）之際，正面臨回收投資成本的壓力，而市場也開始擔憂，AI產業是否出現過熱跡象。",
+      "publication_date_raw": "Wed, 14 Oct 2026 13:55:07 +0800",
+      "publication_date_iso": "2026-10-14T05:55:07.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://www.cna.com.tw/news/ait/202610140138.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93.txt",
+        "sha256": "4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93",
+        "bytes": 13933
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "台股漲284.52點",
+      "description": "（中央社台北14日電）台北股市今天開高震盪，收盤漲284.52點，為48625.83點，漲幅0.59%，成交金額新台幣9286.24億元。",
+      "publication_date_raw": "Wed, 14 Oct 2026 13:51:05 +0800",
+      "publication_date_iso": "2026-10-14T05:51:05.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610140137.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93.txt",
+        "sha256": "4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93",
+        "bytes": 13933
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "傳產強勢 台股上漲284.52點收48625.83點",
+      "description": "（中央社記者張建中台北14日電）台股今天在傳統產業上揚推升下止跌反彈，尤以台塑集團台塑、南亞和台化股價走勢強勁，加權指數收在48625.83點，上漲284.52點，成交值新台幣9286.24億元。",
+      "publication_date_raw": "Wed, 14 Oct 2026 13:45:02 +0800",
+      "publication_date_iso": "2026-10-14T05:45:02.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610140136.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93.txt",
+        "sha256": "4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93",
+        "bytes": 13933
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "國泰世華銀：全球經濟邁向「一高二強」 AI續支撐景氣成長",
+      "description": "（中央社記者蘇思云台北14日電）國泰世華銀發布第4季投資研究報告指出，全球經濟正逐步邁向「高利率、強投資、強獲利」的新均衡格局。近期中東地緣政治風險升溫、能源供應不確定性增加，帶動全球公債殖利率走揚；不過AI帶動的資本支出擴張與企業獲利成長動能仍持續增強，是支撐全球經濟的重要力量。",
+      "publication_date_raw": "Wed, 14 Oct 2026 13:28:52 +0800",
+      "publication_date_iso": "2026-10-14T05:28:52.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610140131.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93.txt",
+        "sha256": "4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93",
+        "bytes": 13933
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "反對松機遷建 童子賢：首都應有交通基地、AI園區可設淡海",
+      "description": "（中央社記者吳家豪台北14日電）台北市長選戰升溫，松山機場遷建與人工智慧（AI）產業園區設置議題再成焦點。代工廠和碩董事長童子賢今天受訪表示，不贊成將松山機場遷走，重要首都應保有中小型的航空交通基地。",
+      "publication_date_raw": "Wed, 14 Oct 2026 13:16:41 +0800",
+      "publication_date_iso": "2026-10-14T05:16:41.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610140126.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93.txt",
+        "sha256": "4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93",
+        "bytes": 13933
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "IMF總裁：AI投資推升資金需求 籲東協深化區域整合",
+      "description": "（中央社記者李宗憲曼谷14日專電）IMF總裁喬治艾娃（Kristalina Georgieva）今天指出，AI投資熱潮推升全球資金需求，是影響利率與公債殖利率的因素之一。她提醒，各國在享受AI帶動經濟成長的同時，也應及早評估相關風險，並呼籲泰國及東協國家深化區域整合，以提升經濟韌性。",
+      "publication_date_raw": "Wed, 14 Oct 2026 13:09:32 +0800",
+      "publication_date_iso": "2026-10-14T05:09:32.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610140122.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93.txt",
+        "sha256": "4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93",
+        "bytes": 13933
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "葉俊顯：AI Agent成產業競爭新焦點 政府助攻應用落地",
+      "description": "（中央社記者潘姿羽台北14日電）國發會主委葉俊顯今天指出，人工智慧代理（AI Agent）已成為下一波發展重點，隨著科技大廠加速布局，未來AI競爭不再只是比拚模型大小與效能，更在於能否融入企業工作流程、創造效益，政府也將從4大面向助攻，協助企業降低導入門檻、加速應用落地。",
+      "publication_date_raw": "Wed, 14 Oct 2026 12:59:19 +0800",
+      "publication_date_iso": "2026-10-14T04:59:19.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610140117.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93.txt",
+        "sha256": "4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93",
+        "bytes": 13933
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "外資賣超200.37億元 砍南亞科2.29萬張居首",
+      "description": "台股今天上漲284.52點，收在48625.83點，成交值新台幣9286.24億元。外資賣超200.37億元，賣超南亞科...",
+      "publication_date_raw": "Wed, 14 Oct 2026 16:37:31 +0800",
+      "publication_date_iso": "2026-10-14T08:37:31.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9814578",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a.txt",
+        "sha256": "e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a",
+        "bytes": 13932
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "房地合一稅前9月微減1% 新竹縣逆勢年增逾5成",
+      "description": "根據財政部資料，全台1至9月個人房地合一稅收約新台幣385.5億元，較去年同期微減1%；觀察縣市表現，新竹縣逆勢勁揚51...",
+      "publication_date_raw": "Wed, 14 Oct 2026 16:31:00 +0800",
+      "publication_date_iso": "2026-10-14T08:31:00.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9814565",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a.txt",
+        "sha256": "e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a",
+        "bytes": 13932
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "潘文淵新書回顧台灣半導體起點 記錄引進積體電路技術歷程",
+      "description": "今年適逢台灣引進積體電路技術50周年及潘文淵文教基金會成立30周年，基金會14日在孫運璿科技人文紀念館舉辦《潘文淵——孕育台灣半導體產業的先行者》新書發表會，由文史作家吳淑敏撰寫，透過書信、官方檔案與相關人士訪談，回顧潘文淵推動台灣發展積體電路產業的歷程。",
+      "publication_date_raw": "Wed, 14 Oct 2026 16:28:46 +0800",
+      "publication_date_iso": "2026-10-14T08:28:46.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9814558",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a.txt",
+        "sha256": "e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a",
+        "bytes": 13932
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "台塑新智能全方位布局AI商機 攜綠捷合推四足機器人",
+      "description": "台塑新智能今天宣布與中華汽車旗下子公司綠捷攜手合作，共同開發國產化的四足機器人，由台塑新智能供應電池系統，預計明年第2季...",
+      "publication_date_raw": "Wed, 14 Oct 2026 16:21:29 +0800",
+      "publication_date_iso": "2026-10-14T08:21:29.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9814544",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a.txt",
+        "sha256": "e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a",
+        "bytes": 13932
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "松機遷移、改建 AI 園區？童子賢：首都應有中小機場 建在淡海更好",
+      "description": "台北市長蔣萬安近日提出松山機場遷移，打造AI產業園區想法，對此和碩（4938）董事長童子賢14日指出，自己不贊成把松山機場遷走，他舉日本東京及韓國首爾為例，強調首都應該要有一個中小型的機場。若真要建AI園區，他則主張建在淡海新市鎮。",
+      "publication_date_raw": "Wed, 14 Oct 2026 16:17:15 +0800",
+      "publication_date_iso": "2026-10-14T08:17:15.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9814538",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a.txt",
+        "sha256": "e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a",
+        "bytes": 13932
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "綠舞國際觀光飯店 ITF旅展住房券最低3.3折 Villa贈2人入住、送烤肉宴",
+      "description": "迎接2026 ITF台北國際旅展，宜蘭綠舞國際觀光飯店推出年度住房優惠，10月13日至11月9日推出ITF線上旅展住房券，最低3.3折起，並於11月6日至9日在台北南港展覽館1館M706攤位同步販售。此次優惠涵蓋雙人房、家庭房、海景套房、露營車及獨棟Villa，每人最低1,922元起，指定Villa房型加贈雙人免費入住，另有平日及旺日周一至周四免加價、贈下午茶或日式鍋物等優惠，搶攻年底跨年及明年寒暑假旅遊商機。",
+      "publication_date_raw": "Wed, 14 Oct 2026 16:16:55 +0800",
+      "publication_date_iso": "2026-10-14T08:16:55.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9814537",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a.txt",
+        "sha256": "e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a",
+        "bytes": 13932
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "群聯搶攻企業 AI 商機 潘建成：地端 AI 就像買房子",
+      "description": "群聯（8299）創辦人暨執行長潘健成表示，AI應用加速落地，運算瓶頸不僅是算力，更在於記憶體容量不足，快閃記憶體（Flash）可協助提升Token（詞元）產出效率，降低企業導入門檻，且AI代理（AI Agent）帶動使用量攀升，企業將走向雲端與地端分工的混合式AI架構，群聯也將從IC、模組延伸至系統與服務，搶攻企業AI應用商機。",
+      "publication_date_raw": "Wed, 14 Oct 2026 16:11:08 +0800",
+      "publication_date_iso": "2026-10-14T08:11:08.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9814513",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a.txt",
+        "sha256": "e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a",
+        "bytes": 13932
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "強化供電韌性 台塑集團導入伊頓 EnergyAware 電網互動式不斷電系統",
+      "description": "智慧能源周14日起跑，美商伊頓（Eaton）大秀技術實力，展示涵蓋中壓配電、不斷電系統（UPS）、儲能與電路保護的完整電力管理方案，並分享台塑集團等企業大型場域導入EnergyAware電網互動式不斷電系統成果。",
+      "publication_date_raw": "Wed, 14 Oct 2026 15:58:18 +0800",
+      "publication_date_iso": "2026-10-14T07:58:18.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9814471",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a.txt",
+        "sha256": "e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a",
+        "bytes": 13932
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "台塑新智能 AIDC 能源事業布局成形 彰濱二廠2028年完工",
+      "description": "台塑新智能今年以「全域能源，驅動AI未來」為主題，參加台灣國際智慧能源周。公司表示，今年將聚焦AI資料中心（AIDC）應用，從高倍率備援電池切入，進一步拓展機房系統整合及CSP雲端服務與營運管理，展現橫跨能源設備、工程建置與營運服務的AIDC事業能力；同時跨足四足機器人、AGV應用，讓國產電池延伸至多元智慧場域，開啟面向AI時代的新成長版圖。",
+      "publication_date_raw": "Wed, 14 Oct 2026 15:49:15 +0800",
+      "publication_date_iso": "2026-10-14T07:49:15.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9814449",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a.txt",
+        "sha256": "e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a",
+        "bytes": 13932
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "離岸風電3-3期選商競爭 沃旭：若獲准能馬上展開工作",
+      "description": "沃旭能源今天指出，已規劃新的大肚1號、2號風場，其中1號風場規劃裝置容量1GW，已參與離岸風電區塊開發3-3期選商，有信...",
+      "publication_date_raw": "Wed, 14 Oct 2026 15:46:17 +0800",
+      "publication_date_iso": "2026-10-14T07:46:17.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9814442",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a.txt",
+        "sha256": "e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a",
+        "bytes": 13932
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "大同發布能源新戰略 轉向基建整合者 AIDC 拚占電力事業營收一成",
+      "description": "大同（2371）14日於「2026台灣國際智慧能源周」發布全新能源戰略，總經理張松鑌指出，將以深耕多年的電力與重電技術為核心，整合AI資料中心、智慧電網、智慧製造及能源管理四大面向，推動集團從傳統電力設備供應商邁向「能源基礎建設整合者」，全力搶攻AI基建與能源轉型商機。",
+      "publication_date_raw": "Wed, 14 Oct 2026 15:46:11 +0800",
+      "publication_date_iso": "2026-10-14T07:46:11.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9814441",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a.txt",
+        "sha256": "e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a",
+        "bytes": 13932
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "遭指要檢舉人交合約資料 國稅局：未提供也會依法查察",
+      "description": "美麗島電子報董事長吳子嘉不滿告發民進黨新竹縣長參選人鄭朝方等人後，被要求提供合約等資料。對此，財政部北區國稅局今天澄清，...",
+      "publication_date_raw": "Wed, 14 Oct 2026 15:31:12 +0800",
+      "publication_date_iso": "2026-10-14T07:31:12.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9814409",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a.txt",
+        "sha256": "e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a",
+        "bytes": 13932
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "台泥文山新廠動工 垃圾變電力助AI發展 張安平盼焚化廠成台中市新地標",
+      "description": "台中市文山焚化廠汰舊換新工程14日動土，台泥（1101）將透過新廠建設，使發電裝置容量由15MW提升至43MW。台泥企業團董事長張安平14日表示，盼提高垃圾處理與資源回收效率，將廢棄物轉為電力，支援未來AI發展，並打造居民願意走進來的城市地標。",
+      "publication_date_raw": "Wed, 14 Oct 2026 15:28:33 +0800",
+      "publication_date_iso": "2026-10-14T07:28:33.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9814402",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a.txt",
+        "sha256": "e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a",
+        "bytes": 13932
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "TOYOTA 推 HILUX 車主探索活動結合山野駕駛、野奢露營與 DJ 派對",
+      "description": "TOYOTA鎖定HILUX車主戶外生活與探索需求，將於11月7日至8日在新竹野漾莊園舉辦「HILUX《探索生活 悍掠光景》」車主活動，結合山野駕駛體驗、豪華露營、車友交流及DJ NIGHT私人派對，打造兩天一夜的戶外生活體驗。活動即日起至10月20日開放報名，限量20組席次。",
+      "publication_date_raw": "Wed, 14 Oct 2026 15:19:41 +0800",
+      "publication_date_iso": "2026-10-14T07:19:41.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9814380",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a.txt",
+        "sha256": "e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a",
+        "bytes": 13932
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "馬斯克擬自建晶圓廠 楊應超：中短期對台積電無影響",
+      "description": "特斯拉執行長馬斯克傳出有意打造Terafab巨型晶圓廠，前外資知名分析師、現任科克蘭資本董事長楊應超今天受訪時直言，做晶...",
+      "publication_date_raw": "Wed, 14 Oct 2026 15:13:45 +0800",
+      "publication_date_iso": "2026-10-14T07:13:45.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9814365",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a.txt",
+        "sha256": "e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a",
+        "bytes": 13932
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "三大法人賣超台股153.97億元",
+      "description": "台股今天漲284.52點，收在48625.83點，成交值新台幣9286.24億元。三大法人外資及陸資賣超、投信買超、自營...",
+      "publication_date_raw": "Wed, 14 Oct 2026 15:13:31 +0800",
+      "publication_date_iso": "2026-10-14T07:13:31.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9814364",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a.txt",
+        "sha256": "e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a",
+        "bytes": 13932
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "林宜敬：主權AI訓練語料庫募集民間資料 絕非強制要求授權",
+      "description": "數發部先前舉行「台灣主權AI訓練語料庫啟動民間語料徵集」記者會，先以出版業及電子書平台為合作對象，出版界認為不應採無償授...",
+      "publication_date_raw": "Wed, 14 Oct 2026 15:12:30 +0800",
+      "publication_date_iso": "2026-10-14T07:12:30.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9814359",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a.txt",
+        "sha256": "e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a",
+        "bytes": 13932
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "集邦科技：九大 CSP 明年資本支出合計突破1.5兆美元 優於預期",
+      "description": "研調機構集邦科技（TrendForce）最新AI伺服器產業研究，在超大型雲端服務供應商（CSP）擴大投資伺服器及AI基礎設施的情況下，預計2026年全球前九大CSP資本支出總額將逾9,570億美元，年增幅達106%；2027年則有望突破1.5兆美元，年增幅為60%，皆優於先前預期。",
+      "publication_date_raw": "Wed, 14 Oct 2026 15:09:33 +0800",
+      "publication_date_iso": "2026-10-14T07:09:33.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9814350",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a.txt",
+        "sha256": "e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a",
+        "bytes": 13932
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "TrendForce 估2027年 CSP 資本支出破1.5兆美元 AI Server 產值年增逾90%",
+      "description": "根據TrendForce最新AI server產業研究，在超大型雲端服務供應商（CSP）擴大投資server及AI基礎設施下，預計2026年全球前九大CSP資本支出總額將逾9,570億美元，年增幅達106%；2027年則有望突破1.5兆美元，年增幅為60%，皆優於先前預期。",
+      "publication_date_raw": "Wed, 14 Oct 2026 15:05:15 +0800",
+      "publication_date_iso": "2026-10-14T07:05:15.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9814343",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a.txt",
+        "sha256": "e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a",
+        "bytes": 13932
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "研調：2027年 CSP 資本支出總額破1.5兆美元 AI 伺服器產值年增90%",
+      "description": "根據TrendForce最新AI server產業研究，在超大型雲端服務供應商（CSP）擴大投資server及AI基礎設施的情況下，預計2026年全球前九大CSP資本支出總額將逾9,570億美元，年增幅達106%；2027年則有望突破1.5兆美元，年增幅為60%，皆優於先前預期。",
+      "publication_date_raw": "Wed, 14 Oct 2026 14:55:54 +0800",
+      "publication_date_iso": "2026-10-14T06:55:54.000Z",
+      "publication_date_label": "2026-10-14(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9814321",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a.txt",
+        "sha256": "e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a",
+        "bytes": 13932
+      }
+    }
+  ],
+  "quarantine": [],
+  "source_receipts": [
+    {
+      "path": "data/raw/4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93.txt",
+      "sha256": "4b402fa8b57eaf6ab951aed3760535ab4f1d5e2ccdaf37a944914c96d23d8a93",
+      "bytes": 13933,
+      "source_url": "https://feeds.feedburner.com/rsscna/finance",
+      "fetched_at": "2026-10-14T08:37:47.606Z"
+    },
+    {
+      "path": "data/raw/e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a.txt",
+      "sha256": "e3f210cc09ef9b6cc211eea476426e5bed3057e7f8d41ea911ab0c8d39f3920a",
+      "bytes": 13932,
+      "source_url": "https://money.udn.com/rssfeed/news/1001/5591",
+      "fetched_at": "2026-10-14T08:37:47.606Z"
+    }
+  ],
+  "gaps": [],
+  "complete": true,
+  "usable_article_count": 40,
+  "has_data_quality_gap": false
+}

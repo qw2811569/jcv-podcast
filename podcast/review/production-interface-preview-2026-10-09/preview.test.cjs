@@ -1,0 +1,68 @@
+const { chromium } = require('playwright');
+const path = require('node:path');
+const fs = require('node:fs');
+const assert = require('node:assert/strict');
+const { pathToFileURL } = require('node:url');
+
+(async () => {
+  const browser = await chromium.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
+  try {
+    const page = await browser.newPage({ viewport: { width: 1440, height: 1050 }, deviceScaleFactor: 1, reducedMotion: 'reduce' });
+    const errors = [], external = [], checks = [];
+    page.on('pageerror', e => errors.push(e.message));
+    await page.route('**/*', route => {
+      if (route.request().url().startsWith('file:')) return route.continue();
+      external.push(route.request().url());
+      return route.abort();
+    });
+    await page.goto(pathToFileURL(path.join(__dirname, 'preview.html')).href);
+    await page.screenshot({ path: path.join(__dirname, 'desktop.png'), fullPage: true });
+    await page.locator('#no-trades').click();
+    assert.equal(await page.locator('#scenario').inputValue(), 'review');
+    assert.match(await page.locator('#hero-pill').innerText(), /審稿中/);
+    checks.push('交易回覆不直接變可錄');
+    await page.locator('#scenario').selectOption('ready');
+    await page.locator('#hero-button').click();
+    assert.equal(await page.locator('#details').evaluate(e => e.open), true);
+    assert.match(await page.locator('#detail-body').innerText(), /沒有假 Notion/);
+    await page.keyboard.press('Escape');
+    await page.screenshot({ path: path.join(__dirname, 'ready.png'), fullPage: true });
+    checks.push('示範稿對話框可開／Escape關閉，沒有假連結');
+    await page.locator('nav [data-view="guide"]').click();
+    await page.screenshot({ path: path.join(__dirname, 'guide.png'), fullPage: true });
+    await page.locator('#reset').click();
+    assert.equal(await page.locator('#scenario').inputValue(), 'ask');
+    await page.locator('#has-trades').click();
+    await page.locator('[name="symbol"]').fill('<img src=x onerror=alert(1)>');
+    await page.locator('[name="action"]').fill('僅演示，不是真實交易');
+    await page.locator('#trade-form button[type="submit"]').click();
+    assert.match(await page.locator('#answer-note').innerText(), /<img src=x/);
+    assert.equal(await page.locator('#answer-note img').count(), 0);
+    checks.push('交易文字以textContent顯示，不執行HTML注入');
+    await page.locator('nav [data-view="post"]').click();
+    await page.locator('#post-demo').click();
+    assert.match(await page.locator('#post-result').innerText(), /公開閱讀待校/);
+    await page.screenshot({ path: path.join(__dirname, 'postrecord.png'), fullPage: true });
+    checks.push('研究與公開分線演示');
+    await page.locator('nav [data-view="team"]').click();
+    assert.equal(await page.locator('#team tbody tr').count(), 6);
+    checks.push('分工、相依與未批准事項可見');
+    await page.locator('nav [data-view="guide"]').click();
+    await page.locator('#reset').click();
+    await page.reload();
+    assert.equal(await page.locator('#scenario').inputValue(), 'ask');
+    checks.push('重整清空回覆，沒有持久化');
+    await page.setViewportSize({ width: 390, height: 844 });
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true);
+    await page.screenshot({ path: path.join(__dirname, 'mobile.png'), fullPage: true });
+    await page.locator('nav [data-view="guide"]').click();
+    assert.equal(await page.locator('#guide').isVisible(), true);
+    checks.push('390px行動版無水平溢位、頁籤可操作');
+    assert.deepEqual(errors, []);
+    assert.deepEqual(external, []);
+    checks.push('零JS錯誤、零外部請求、無API／Notion接線');
+    const result = { status: 'PASS', observed_at: new Date().toISOString(), scope: 'offline UI prototype only', checks, errors, external_requests: external };
+    fs.writeFileSync(path.join(__dirname, 'preview-test-result.json'), JSON.stringify(result, null, 2) + '\n');
+    console.log(JSON.stringify(result, null, 2));
+  } finally { await browser.close(); }
+})().catch(e => { console.error(e); process.exitCode = 1; });

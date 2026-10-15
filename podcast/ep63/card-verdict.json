@@ -1,0 +1,18 @@
+{
+  "schema_version": "sector-card-verdict/v1",
+  "episode": "EP63",
+  "card_title": "指數跌，塑化漲",
+  "verdict_char": "換",
+  "verdict_line": "強的位置從電子權值換到塑化，金融跟航運也跟著漲。",
+  "verdict_note": "塑膠股十個有將近九個在漲；10/14 台塑、南亞、台化、台塑化合計成交，約占上市成交十分之一。",
+  "sources": {
+    "canonical_ranking": {
+      "path": "ep63/sector-board.json",
+      "sha256": "09923a75daf9ac42b4603540c03d48f18d61856c82fa76ab060cc0e939325da9"
+    },
+    "script": {
+      "path": "ep63/draft.md",
+      "sha256": "27fedb802788439606a04daeb3c47b9904c551164e88ccdf2adbc0b49802852f"
+    }
+  }
+}

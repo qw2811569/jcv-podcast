@@ -1,0 +1,52 @@
+{
+  "schema": "imap.consumer-receipt/v1",
+  "observedAt": "2026-10-14T07:10:05.835Z",
+  "host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+  "physicalRoot": "/home/chenkuichen/app/jcv-podcast",
+  "podcastRoot": "/home/chenkuichen/app/jcv-podcast/podcast",
+  "episode": "ep00-imap-dryrun",
+  "mode": "prefetch",
+  "expectedMarketTradeDate": "2026-10-14",
+  "expectedMarketTradeDateLabel": "2026-10-14(Wed)",
+  "releaseId": null,
+  "packetSha256": null,
+  "marketTradeDate": null,
+  "marketTradeDateLabel": null,
+  "judgmentSha256": null,
+  "rubricSha256": null,
+  "candidate": {
+    "releaseId": "20261013-1510-f5f1c199",
+    "packetSha256": "ed2ba4cc019e3b28bfce46ab93992633d04fe3b5f93b6314c336ec04a8527159",
+    "marketTradeDate": "2026-10-13",
+    "judgmentSha256": "52f78cfe2105177691e7e1c4b1fed60dd1893e2ed7bcca95fd253ca0ef6c4c9c",
+    "status": "failed",
+    "cached": false,
+    "checks": {
+      "shaMatch": true,
+      "schemaValid": true,
+      "coverageComplete": true,
+      "requiredScenariosPresent": true
+    },
+    "marketTradeDateLabel": "2026-10-13(Tue)"
+  },
+  "consumed": false,
+  "plan": {
+    "action": "reject",
+    "freeze": null,
+    "writeVersion": false,
+    "updateLatest": false,
+    "report": "delayed",
+    "reason": "status-failed"
+  },
+  "requiredScenarios": [],
+  "requiredDirections": [],
+  "plannerSha256": "b361a7b31a2b82ad307e6cd2391b30853987fc140aa261d4e452c61aca3e0abc",
+  "consumerSha256": "2dfe3c5ea71378f4402f28d9da9255d6fbf7ec32be61fd2220ac636cff25754c",
+  "reader": {
+    "kind": "ssh",
+    "destination": "jcv-imap-reader@34.80.207.76",
+    "hostKeyAlias": "compute.6713727124463636319"
+  },
+  "schemaSha256": "d15c36781bd3e0e18808134844599945e1342690779e371753ae7db127f8eaac",
+  "recordingReadyVerified": false
+}

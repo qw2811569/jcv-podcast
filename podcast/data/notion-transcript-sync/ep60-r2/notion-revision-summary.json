@@ -1,0 +1,69 @@
+{
+  "mode": "append-transcript-revision",
+  "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0",
+  "prefix_snapshot_sha256": "5d8a4982c6fa717871197f4e4cac30ed20e61c8b87bdfcc689626859b7dd942d",
+  "live_tail_sha256": "33074d7a0a873362a346af21698173902e8e95e7084ad516a5a9c69de309ea27",
+  "prefix_blocks": 63,
+  "prefix_recursive_blocks": 63,
+  "tail_blocks": 6,
+  "tail_recursive_blocks": 7,
+  "classification_counts": {
+    "asr": 7,
+    "projection": 310,
+    "both": 224,
+    "unclassified": 0,
+    "historical": 9
+  },
+  "eligible": true,
+  "timecode_validation": {
+    "narrationLines": 550,
+    "prefixedNarrationLines": 0,
+    "shortVideoNarrationLines": 0,
+    "shortVideoStarts": 0,
+    "shortVideoEnds": 0,
+    "acceptedMalformedMarkers": false,
+    "acceptedUnknownMarkerLines": [],
+    "acceptedBlankNarrationLines": [],
+    "asrMarkerCount": 0,
+    "allSourceLinesMatched": true,
+    "sampleCount": 10,
+    "samplePath": "/home/chenkuichen/app/jcv-podcast/podcast/data/notion-transcript-sync/ep60-r2/notion-timecode-sample-10.json"
+  },
+  "mutation_performed": true,
+  "readback_bytes_match": true,
+  "archived_top_level_blocks": 6,
+  "created_ids": [
+    "3f541c31-5276-81c1-9484-ff5ca99a2d73",
+    "3f541c31-5276-81b8-932f-f0768a8ee6dc",
+    "3f541c31-5276-811b-8fa6-e6a70e4c5d09",
+    "3f541c31-5276-8132-9098-cea639f60d44",
+    "3f541c31-5276-81e1-97d1-c80b8ba6818e",
+    "3f541c31-5276-817a-a441-ea7336eb70cf",
+    "3f541c31-5276-812c-8e7e-fe0a4dd625e8"
+  ],
+  "readback_sha256": "4ae2898bee6932bbcd8ee0024ef04fd3ca094906c60607147acf151acb83500a",
+  "after_tail_sha256": "0ebc7d339818c12a41669929c5e79a17cdac0f5cb1b0fc5f14a8b587b01f032c",
+  "sync_state": {
+    "mode": "append-transcript-revision",
+    "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0",
+    "projection_algorithm": "notion-transcript-projection-v1",
+    "synced_at": "2026-10-10T04:20:40.753Z",
+    "canonical_path": "/home/chenkuichen/app/jcv-podcast/podcast/data/notion-sync-canonical/3ed41c31-5276-81fd-889d-fcd28683f8a0/4ae2898bee6932bbcd8ee0024ef04fd3ca094906c60607147acf151acb83500a.md",
+    "source_canonical_path": "/home/chenkuichen/app/jcv-podcast/podcast/data/transcript-proofread/ep60/sandbox/ep60/ep60-逐字稿.notion.md",
+    "canonical_sha256": "4ae2898bee6932bbcd8ee0024ef04fd3ca094906c60607147acf151acb83500a",
+    "readback_sha256": "4ae2898bee6932bbcd8ee0024ef04fd3ca094906c60607147acf151acb83500a",
+    "live_tail_sha256": "0ebc7d339818c12a41669929c5e79a17cdac0f5cb1b0fc5f14a8b587b01f032c",
+    "created_ids": [
+      "3f541c31-5276-81c1-9484-ff5ca99a2d73",
+      "3f541c31-5276-81b8-932f-f0768a8ee6dc",
+      "3f541c31-5276-811b-8fa6-e6a70e4c5d09",
+      "3f541c31-5276-8132-9098-cea639f60d44",
+      "3f541c31-5276-81e1-97d1-c80b8ba6818e",
+      "3f541c31-5276-817a-a441-ea7336eb70cf",
+      "3f541c31-5276-812c-8e7e-fe0a4dd625e8"
+    ],
+    "snapshot_sha256": "5d8a4982c6fa717871197f4e4cac30ed20e61c8b87bdfcc689626859b7dd942d",
+    "out_dir": "/home/chenkuichen/app/jcv-podcast/podcast/data/notion-transcript-sync/ep60-r2"
+  },
+  "negative_test": null
+}

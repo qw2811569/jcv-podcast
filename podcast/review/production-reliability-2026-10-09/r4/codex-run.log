@@ -1,0 +1,2353 @@
+OpenAI Codex v0.161.0
+--------
+workdir: /home/chenkuichen/app/jcv-podcast
+model: gpt-6.1-sol
+provider: openai
+approval: never
+sandbox: danger-full-access
+reasoning effort: high
+reasoning summaries: none
+session id: 01a120e2-d6ab-77a1-a0bc-4a79cfe97269
+--------
+user
+# ⚠️ 全 agent 資料誠實鐵律（launch script 自動注入 · 任何任務先讀）
+
+> 此段由 `scripts/launch-{codex,qwen,gemini}.sh` 與 `scripts/bridge-remote-dispatch.sh` 在**用 brief 檔派工時**自動黏在你的 brief 最前面，Codex／Qwen／Gemini 都適用。接線在 `scripts/lib/compose-agent-brief.sh`，測試在 `scripts/compose-agent-brief.test.sh`。
+> 事故錨點（2026-07-17 EP38）：有人**手算 epoch 時間戳誤成 2025 年**，Yahoo 回去年 7 月的美股，得到「美股沒跌」的假結論，還拿去推翻正確的原研究。以下 gate 讓同類錯誤無法再發生。
+
+凡本次任務涉及查外部數據（股價／指數／匯率／日期／任何時間序列）：
+
+1. **禁手算 epoch／時間戳**。日期一律用 `YYYY-MM-DD` 交給程式（datetime）轉，且**輸出每一列必印完整西元年＋星期**（例 `2026-07-16(Thu)`），年份不得省略成 `07/16`。
+2. **查完先自檢年份**：確認「回傳資料的年份與交易日 == 你要查的那天」。抓美股／ADR／指數走 `fetch-us-market.py`（`--expect <目標交易日>`）。工具先驗全部代碼：任一檔抓取失敗、無有效資料、未涵蓋目標交易日（含年份不符），或檢出非法收盤價（含四捨五入後不是有限正數）／非有限漲跌幅，就 ABORT exit 2，整次不印任何行情數值；零檔也中止。（這是 self-media `f15e1e9` 起的行為；更舊的版本只在全部代碼都沒涵蓋時才中止，遇到舊版要逐檔自檢、任一檔不符就停。）操作者仍須逐檔核對目標交易日、回傳年份及資料口徑，並與官方／第二來源及當日新聞交叉確認；G3 不證明行情本身已獲雙證。該工具住在獨立的 self-media repo，**環境裡找不到就停下明講，不得改用手算補上**。
+3. **反直覺＝先疑自己**：新數據與已知事實矛盾時（例：明明今天有崩盤，數據卻顯示平靜），預設「我查錯了」，停下重驗，**禁止用敘事去合理化可疑數據**。
+4. **雙證才定稿**：任何要發布的數字＝官方／第二來源 ＋ 當日新聞，至少交叉兩處。標清楚口徑（億 vs 張、報酬指數 vs 價指數、對加權 vs 對櫃買）。
+5. **推翻已驗結論＝真決策**：不得單方拍板作廢別人驗過的數字；回報時把你的疑點與證據明講，交叉給其他 agent 確認。
+
+（違反上面任一條 = 交付退回。這段是硬 gate，不是建議。）
+
+---
+
+（以上為自動注入的資料誠實鐵律，以下為本次任務 brief）
+<!-- JCV_SHARED_CONTEXT_BEGIN -->
+# JCV 共用環境與 AI 協作現況
+
+版本：revision 5；state SHA256：f8f49f4d509d433f1be0aa1f091326a135e75c576deff9324b0154fe6972df39。
+雲端快照驗證：2026-10-09 12:02:27 CST（Asia/Taipei）；這是驗收快照，操作前仍查 live metadata／IAM／IP／配額。
+
+維護來源：`~/.config/jcv-development/state.json`；本頁由 `shared-context.py render` 產生，禁止在各 repo 另抄規格。
+共用資料只管環境 facts、repo 路由與協作入口；各 repo 的領域規則仍由該 repo CLAUDE.md／AGENTS.md 管理。最新使用者指令優先；舊計畫與交接不能覆蓋較新的已驗收現況。
+
+## VM 與執行界線
+
+| 職責 | VM / project | 機型與容量 | 用途與邊界 |
+|---|---|---|---|
+| 開發 | jcv-code-dev / serious-courage-498515-g0 | e2-custom-12-32768；12 vCPU / 32 GiB / 250 GiB pd-balanced | 一般開發／多 agent／build／test／CI；直接操作，不 SSH 自己 |
+| 測試 | jcv-staging / jcv-code-dev-20261005 | e2-standard-4；4 vCPU / 16 GiB / 150 GiB pd-balanced | 共用整合驗收；目前 P2 service 已通過；獨立 VPC、資料、設定，無附加 SA |
+| 正式 | jcv-dev / jcv-dev-joyce-20260605 | e2-custom-8-16384；8 vCPU / 16 GiB / 50 GiB pd-balanced | 正式執行；一般開發、安裝與測試禁止；部署另案授權與驗收 |
+
+三台皆在台灣 asia-east1-b。執行前先確認目前 physical cwd／repo／host 與目標 VM；在 jcv-code-dev 直接開發，不 SSH 自己。不得因 jcv-dev 名稱含 dev 就在正式主機做一般 build/test。
+測試 VM 共用於整合驗收，各 repo 獨立 release／資料／設定；目前只有 P2 首批服務已驗收，不能當作所有 repo 已部署。
+
+## 帳號與 project
+
+- Project 管理：Joyce `joyce.lee@cctech-support.com`；共 4 個可見 project。
+- 原帳單管理：Jessie `jessie.chen@dev.cctech-support.com`；帳單 `01CA68-4A5F3E-0749F5`。
+- 原帳單已連結：jcv-code-dev-20261005, jcv-dev-joyce-20260605, serious-courage-498515-g0。bold-camera 依本人指示解除計費但 project 保留；Maps 有其他資源，不當成空 project。
+- 本輪登入帳號可見 5 個 ACTIVE project、3 台 RUNNING VM；不代表整個組織的所有 project。gcloud 明確指定 --account 與 --project，不依賴 active account。
+- 帳號可見／IAM Owner、帳單管理與 VM 操作能力分開驗證；登入與 credentials 留各端，不搬 OAuth／service-account keys／PIN／token／原 queue。
+- jcv-code-dev-20261005：joyce.lee@cctech-support.com；計費 啟用；native VM 1。
+- jcv-dev-joyce-20260605：joyce.lee@cctech-support.com；計費 啟用；native VM 1。
+- serious-courage-498515-g0：joyce.lee@cctech-support.com；計費 啟用；native VM 1。
+- cctech-support.com:api-project-244678950730：joyce.lee@cctech-support.com；計費 未啟用；VM 索引 0（未啟用 Compute，不冒充 native list）。
+- bold-camera-506109-b3：jessie.chen@dev.cctech-support.com；計費 未啟用；VM 索引 0（未啟用 Compute，不冒充 native list）。
+
+## Repo 工作入口
+
+| ID | 工作樹與中文入口 | 職責 |
+|---|---|---|
+| P1 | /home/chenkuichen/app/test；/home/chenkuichen/app/持倉看板 | 持倉看板／行情／估值資料引擎 |
+| P2 | /home/chenkuichen/app/jcv-agent-bridge；/home/chenkuichen/app/AI協作橋接 | Bridge sessions/tasks/ws/auth/wake/dispatch與共用環境整合 |
+| P3 | /home/chenkuichen/app/jcv-podcast；/home/chenkuichen/app/韭菜之聲 | 節目製作、稿件與自身 runtime |
+| P4 | /home/chenkuichen/app/jcv-courses；/home/chenkuichen/app/課程與互動教學 | 課程教材／投資互動遊戲 |
+| P5 | /home/chenkuichen/app/test-research；/home/chenkuichen/app/test-research | 研究工作區，P1 Git worktree；frozen-inputs 不作研究 canonical |
+
+中文名稱是既有目錄的 symlink，先 realpath；不是第二份程式或資料。P5 是 P1 Git worktree 的研究工作區；P4 frozen-inputs 不是研究 canonical。舊 sm-asrfix 是 retired self-media 的保留工作樹，不拿來取代 P3。
+
+## AI 分工與真實入口
+
+- Codex：共用 launcher、VM、CI／部署與整合主責；Pi：P2 工程與回歸交付；Claude：內容／課程與跨模型工程複審。明確任務可調整 owner，專案分工不是模型能力上限。
+- Claude／Codex／Gemini 派工走既有 launch-*.sh，輸出經 redaction；不得直接繞 wrapper。
+- Pi 工程走 `bash scripts/launch-pi.sh --local MANIFEST.json BRIEF.md`：批准檔案包、精確 read/write allowlist；目前無 shell／安裝／部署／再派工，由主責實跑驗收。Pi MCP 只有唯讀語意複核。
+- Pi worker 使用 --no-context-files；共享現況由 wrapper 注入 brief，不要求它讀 allowlist 外檔案。Codex／Pi 派工若使用同模型，不能當成獨立跨模型簽字；真跨模型複審用 Claude Code。Qwen 已停用。
+
+## 驗收與任務接續
+
+- 已完成：測試 VM 167 tests 與真 systemd 重啟／task 持久化，驗收 PASS；正式 8 vCPU／16 GiB RAM／50 GiB，固定 IP／磁碟保留，Bridge health 200；範圍 PASS_COMPUTE_RESIZE_BRIDGE_HEALTH_CHECKED。
+- 尚未證明：測試 VM 外部模型 OAuth／live dispatch、CI runner 註冊、P1／Blob 整合、所有 repo 部署、正式 P2 cutover、其他正式服務逐一驗收。不得把 file／fixture／單一 health 當成全服務驗收。
+- 同一任務可在原對話接續；不同任務／環境另開對話。任務完成留下精簡交接；不把整段歷史重抄。
+- 最新環境交接：/home/chenkuichen/app/test/.tmp/codex-handoffs/2026-10-test-vm-production-cpu.md
+- 詳細現況圖卡：/home/chenkuichen/app/jcv-agent-bridge/docs/reviews/2026-10-08-gcp-architecture.md
+- native 證據：/home/chenkuichen/.config/jcv-development/evidence/imap-reader-final-20261009-receipt.json
+
+共同維護：誰完成環境變更，誰以 native receipt 執行 refresh，再跑 check；讀者一律用新 revision，不能只改本頁或拿舊派工快取重用。共享資料不含任何秘密。
+本次 launcher：physical cwd=/home/chenkuichen/app/jcv-podcast；shell hostname=jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal。worker 執行目錄與 write scope 以明確 execution root／manifest 為準；先核對 repo 與 VM metadata，不把共用 facts 當成所在主機身分。
+<!-- JCV_SHARED_CONTEXT_END -->
+# 第四輪：最後producer細節修補的同版簽收
+
+只讀／design-only，不修改檔／部署／製作job／讀憑證／再派模型／刷新索引。stdout約600–1000繁體中文字。與前輪同範圍，勿重讀整季。
+
+Subject本目錄`spec-input.md`，實算SHA須等於281222a6c984607c3ceffd5d24a9b436f96632c7194da5c0771594a8f22b49ef。
+必讀：完整subject、`../r3/claude-review.md`、`../r3/codex-review.md`、`../r3/pi-review.md`。
+
+第三輪兩方ACCEPT，但Pi仍REVISE，沒有將兩方接受外推成共同簽核：
+- Pi P1-PI-R3-01：候選receipt outputs job path不能原样搬作root receipt。§12.1已補root-addressed v1新receipt，mapping與雙receipt SHA留job manifest，來源bytes一致，首次authority必認covered asr_draft，unknown不可掩蓋mapping失敗。
+- Pi P1-PI-R3-02及Claude P2：下載／ASR所有output也在immutable job root，不落ep一層；既有audio/SRT/source receipt不覆寫。新增P3 output-root契約、不假設engine已支持新flag；source binding亦列journal。
+- Claude P2：sidecar續接只在selected SHA/bytes與reviewed subject／lineage一致時補，auto首次SELECTING journal擋downstream直到雙收據一致；不同REPAIR_REQUIRED。voice在commit後獨立衍生GAP／重試，不回滚authority、不重ASR。
+- Claude P2：delivery reviewer訂正為現行MODEL_TIMEOUT_MS預設8分鐘（source59–61），不是author prepare20；要調大staging先驗。
+- Claude建議：billing evidence_kind區分machine／owner_attested＋原件日期，unknown零spawn，人工證據不當機器保證。
+- 頁首改中性提案標示，簽收狀態外列不影響subject bytes。
+
+請互讀對方R3及Pi新反證，確認新增producer consumer路径／recovery沒有反而破壞v1／舊authority。仍可指出其他重大問題，不因標題最後輪就配合接受。未實作本身不是設計blocker，missing契約才是；外部登入／授權仍阻部署，不說已驗。
+
+MCP本輪至少index_status、對最強殘餘疑點search_graph／trace_path、check_index_coverage後讀source。project podcast-runtime-review，generation2026-10-07T14:05:35Z；author/delivery/brief changed；定點scope：build-transcript.mjs、lib/transcript-authority.mjs、lib/transcript-tiers.mjs、lib/post-transcript-voice.mjs、run-podcast-delivery-job.mjs。native不可用可同服務cli，據實分清。不得藉覆蓋排除188檔斷言全repo無功能。
+
+输出：
+SUBJECT_SHA256=<實算>
+VERDICT=ACCEPT或REVISE
+BLOCKERS=<數>
+列新增條目的closure與對方／Pi最強反證回應；剩P2明報，若會改字要求同版再簽。REVISE須可直接補入的最小文字。附真MCP操作及generation，不代他人簽字，不稱完美／可部署。
+warning: Exceeded skills context budget. All skill descriptions were removed and 130 additional skills were not included in the model-visible skills list.
+hook: SessionStart
+hook: SessionStart
+hook: SessionStart Completed
+hook: SessionStart Completed
+codex
+我會先核對環境、subject SHA 與三份 R3 審查，再用指定 MCP 查最強殘餘疑點並讀取定點 source，全程只讀。
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc "pwd -P
+hostname
+cat /home/chenkuichen/.config/jcv-development/AI_CONTEXT.md
+python3 /home/chenkuichen/.config/jcv-development/shared-context.py check
+rg -n 'podcast-runtime-review|transcript-authority|producer|同版' /home/chenkuichen/.codex/memories/MEMORY.md
+rg --files -g 'AGENTS.md' -g 'spec-input.md' -g '*review.md' -g 'INDEX.md' -g 'SKILL.md' . /home/chenkuichen/.codex/skills/codebase-memory" in /home/chenkuichen/app/jcv-podcast
+ succeeded in 0ms:
+/home/chenkuichen/app/jcv-podcast
+jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal
+<!-- JCV_SHARED_CONTEXT_BEGIN -->
+# JCV 共用環境與 AI 協作現況
+
+版本：revision 5；state SHA256：f8f49f4d509d433f1be0aa1f091326a135e75c576deff9324b0154fe6972df39。
+雲端快照驗證：2026-10-09 12:02:27 CST（Asia/Taipei）；這是驗收快照，操作前仍查 live metadata／IAM／IP／配額。
+
+維護來源：`~/.config/jcv-development/state.json`；本頁由 `shared-context.py render` 產生，禁止在各 repo 另抄規格。
+共用資料只管環境 facts、repo 路由與協作入口；各 repo 的領域規則仍由該 repo CLAUDE.md／AGENTS.md 管理。最新使用者指令優先；舊計畫與交接不能覆蓋較新的已驗收現況。
+
+## VM 與執行界線
+
+| 職責 | VM / project | 機型與容量 | 用途與邊界 |
+|---|---|---|---|
+| 開發 | jcv-code-dev / serious-courage-498515-g0 | e2-custom-12-32768；12 vCPU / 32 GiB / 250 GiB pd-balanced | 一般開發／多 agent／build／test／CI；直接操作，不 SSH 自己 |
+| 測試 | jcv-staging / jcv-code-dev-20261005 | e2-standard-4；4 vCPU / 16 GiB / 150 GiB pd-balanced | 共用整合驗收；目前 P2 service 已通過；獨立 VPC、資料、設定，無附加 SA |
+| 正式 | jcv-dev / jcv-dev-joyce-20260605 | e2-custom-8-16384；8 vCPU / 16 GiB / 50 GiB pd-balanced | 正式執行；一般開發、安裝與測試禁止；部署另案授權與驗收 |
+
+三台皆在台灣 asia-east1-b。執行前先確認目前 physical cwd／repo／host 與目標 VM；在 jcv-code-dev 直接開發，不 SSH 自己。不得因 jcv-dev 名稱含 dev 就在正式主機做一般 build/test。
+測試 VM 共用於整合驗收，各 repo 獨立 release／資料／設定；目前只有 P2 首批服務已驗收，不能當作所有 repo 已部署。
+
+## 帳號與 project
+
+- Project 管理：Joyce `joyce.lee@cctech-support.com`；共 4 個可見 project。
+- 原帳單管理：Jessie `jessie.chen@dev.cctech-support.com`；帳單 `01CA68-4A5F3E-0749F5`。
+- 原帳單已連結：jcv-code-dev-20261005, jcv-dev-joyce-20260605, serious-courage-498515-g0。bold-camera 依本人指示解除計費但 project 保留；Maps 有其他資源，不當成空 project。
+- 本輪登入帳號可見 5 個 ACTIVE project、3 台 RUNNING VM；不代表整個組織的所有 project。gcloud 明確指定 --account 與 --project，不依賴 active account。
+- 帳號可見／IAM Owner、帳單管理與 VM 操作能力分開驗證；登入與 credentials 留各端，不搬 OAuth／service-account keys／PIN／token／原 queue。
+- jcv-code-dev-20261005：joyce.lee@cctech-support.com；計費 啟用；native VM 1。
+- jcv-dev-joyce-20260605：joyce.lee@cctech-support.com；計費 啟用；native VM 1。
+- serious-courage-498515-g0：joyce.lee@cctech-support.com；計費 啟用；native VM 1。
+- cctech-support.com:api-project-244678950730：joyce.lee@cctech-support.com；計費 未啟用；VM 索引 0（未啟用 Compute，不冒充 native list）。
+- bold-camera-506109-b3：jessie.chen@dev.cctech-support.com；計費 未啟用；VM 索引 0（未啟用 Compute，不冒充 native list）。
+
+## Repo 工作入口
+
+| ID | 工作樹與中文入口 | 職責 |
+|---|---|---|
+| P1 | /home/chenkuichen/app/test；/home/chenkuichen/app/持倉看板 | 持倉看板／行情／估值資料引擎 |
+| P2 | /home/chenkuichen/app/jcv-agent-bridge；/home/chenkuichen/app/AI協作橋接 | Bridge sessions/tasks/ws/auth/wake/dispatch與共用環境整合 |
+| P3 | /home/chenkuichen/app/jcv-podcast；/home/chenkuichen/app/韭菜之聲 | 節目製作、稿件與自身 runtime |
+| P4 | /home/chenkuichen/app/jcv-courses；/home/chenkuichen/app/課程與互動教學 | 課程教材／投資互動遊戲 |
+| P5 | /home/chenkuichen/app/test-research；/home/chenkuichen/app/test-research | 研究工作區，P1 Git worktree；frozen-inputs 不作研究 canonical |
+
+中文名稱是既有目錄的 symlink，先 realpath；不是第二份程式或資料。P5 是 P1 Git worktree 的研究工作區；P4 frozen-inputs 不是研究 canonical。舊 sm-asrfix 是 retired self-media 的保留工作樹，不拿來取代 P3。
+
+## AI 分工與真實入口
+
+- Codex：共用 launcher、VM、CI／部署與整合主責；Pi：P2 工程與回歸交付；Claude：內容／課程與跨模型工程複審。明確任務可調整 owner，專案分工不是模型能力上限。
+- Claude／Codex／Gemini 派工走既有 launch-*.sh，輸出經 redaction；不得直接繞 wrapper。
+- Pi 工程走 `bash scripts/launch-pi.sh --local MANIFEST.json BRIEF.md`：批准檔案包、精確 read/write allowlist；目前無 shell／安裝／部署／再派工，由主責實跑驗收。Pi MCP 只有唯讀語意複核。
+- Pi worker 使用 --no-context-files；共享現況由 wrapper 注入 brief，不要求它讀 allowlist 外檔案。Codex／Pi 派工若使用同模型，不能當成獨立跨模型簽字；真跨模型複審用 Claude Code。Qwen 已停用。
+
+## 驗收與任務接續
+
+- 已完成：測試 VM 167 tests 與真 systemd 重啟／task 持久化，驗收 PASS；正式 8 vCPU／16 GiB RAM／50 GiB，固定 IP／磁碟保留，Bridge health 200；範圍 PASS_COMPUTE_RESIZE_BRIDGE_HEALTH_CHECKED。
+- 尚未證明：測試 VM 外部模型 OAuth／live dispatch、CI runner 註冊、P1／Blob 整合、所有 repo 部署、正式 P2 cutover、其他正式服務逐一驗收。不得把 file／fixture／單一 health 當成全服務驗收。
+- 同一任務可在原對話接續；不同任務／環境另開對話。任務完成留下精簡交接；不把整段歷史重抄。
+- 最新環境交接：/home/chenkuichen/app/test/.tmp/codex-handoffs/2026-10-test-vm-production-cpu.md
+- 詳細現況圖卡：/home/chenkuichen/app/jcv-agent-bridge/docs/reviews/2026-10-08-gcp-architecture.md
+- native 證據：/home/chenkuichen/.config/jcv-development/evidence/imap-reader-final-20261009-receipt.json
+
+共同維護：誰完成環境變更，誰以 native receipt 執行 refresh，再跑 check；讀者一律用新 revision，不能只改本頁或拿舊派工快取重用。共享資料不含任何秘密。
+<!-- JCV_SHARED_CONTEXT_END -->
+{"status": "PASS", "revision": 5, "stateSha256": "f8f49f4d509d433f1be0aa1f091326a135e75c576deff9324b0154fe6972df39", "root": "/home/chenkuichen/.config/jcv-development", "verifiedAt": "2026-10-09T04:02:27.104617+00:00"}
+67:applies_to: cwd=/home/chenkuichen/app/test with sibling repos /home/chenkuichen/app/jcv-agent-bridge, jcv-podcast, and jcv-courses; reuse_rule=paths and verified migration state are checkout-specific; consumer/producer tracing, manifest/rollback, and NO-GO evidence gates are reusable.
+101:- when moving the old checkout, the user said 「這邊就是單純的持倉看板」 and 「按照原先的分類」 -> do not cut P1/P2/P3/P4 by filename; trace actual consumer, producer, worker, scheduler, data root, and owner before retaining, moving, or deferring. [Task 1]
+216:scope: Audit producer/consumer dependencies before cleanup; reclaim only authorized rebuildable cache and measure actual APFS recovery.
+257:- VM release uses /var/www/app/current, but Agent Bridge durable data and some systemd working directories remain in source checkouts. Inventory producer/consumer and unique copies, separate data roots, switch consumers, verify normal flow/failure recovery/rollback, then remove old paths. [Task 1]
+/home/chenkuichen/.codex/skills/codebase-memory/SKILL.md
+./INDEX.md
+./AGENTS.md
+./podcast/ep53/本週族群榜/claude-visual-review.md
+./podcast/ep53/cowork/review.md
+./podcast/ep62/cowork/review.md
+./podcast/ep34/qwen-asic-layer-flow-review.md
+./podcast/ep34/qwen-next-shortage-review.md
+./podcast/ep52/selection-review.md
+./podcast/ep52/cowork/review.md
+./podcast/ep33/qwen-description-review.md
+./podcast/review/industry-map-public-sync-2026-09-25-claude-final-review.md
+./podcast/ep57/cowork/review.md
+./podcast/review/production-reliability-2026-10-09/r3/spec-input.md
+./podcast/ep61/cowork/review.md
+./podcast/ep55/cowork/review.md
+./podcast/review/production-reliability-2026-10-09/r3/pi-review.md
+./podcast/review/production-reliability-2026-10-09/r3/claude-review.md
+./podcast/review/production-reliability-2026-10-09/r3/codex-review.md
+./podcast/review/production-reliability-2026-10-09/r4/spec-input.md
+./podcast/review/production-reliability-2026-10-09/claude-review.md
+./podcast/review/production-reliability-2026-10-09/codex-review.md
+./podcast/review/ep53-full-replay-20260910/claude-review.md
+./podcast/review/ep53-full-replay-20260910/claude-final-review.md
+./podcast/review/ep53-full-replay-20260910/review.md
+./podcast/review/ep53-full-replay-20260910/codex-review.md
+./podcast/review/ep53-full-replay-20260910/pre-write-transcript-review.md
+./podcast/INDEX.md
+./podcast/pre-write-transcript-review.md
+./podcast/ep33/qwen-nanya-seasonality-review.md
+./podcast/ep35/本週族群榜/EP35-本週族群榜-review.md
+./podcast/ep33/qwen-group-window-dressing-review.md
+./podcast/ep59/cowork/review.md
+./podcast/產業地圖/claude-review.md
+./podcast/產業地圖/sync-review.md
+./podcast/.tmp-ep56-final-claude-review.md
+./podcast/ep58/cowork/review.md
+./podcast/產業地圖/research/selection-blindspots-20260913/review.md
+./podcast/產業地圖/INDEX.md
+./podcast/產業地圖/research/sector-relay-top3/six-chain-review.md
+./podcast/ep33/南亞季底帳本/qwen-final-carousel-review.md
+./podcast/產業地圖/research/sector-relay-top3/mutual-review.md
+./podcast/review/production-reliability-2026-10-09/r2/codex-review.md
+./podcast/review/industry-map-public-sync-2026-09-25-claude-postfix-review.md
+./podcast/review/production-reliability-2026-10-09/r2/pi-review.md
+./podcast/review/production-reliability-2026-10-09/r2/claude-review.md
+./podcast/review/production-reliability-2026-10-09/r2/spec-input.md
+./podcast/review/podcast-runtime-repair-2026-09-14/review.md
+./podcast/ep54/上週大小事開獎/claude-production-review.md
+./podcast/ep33/南亞季底帳本/qwen-title-review.md
+./podcast/ep54/cowork/review.md
+./podcast/ep50/reviews/claude-caption-review.md
+./podcast/ep56/cowork/review.md
+
+codex
+環境來源驗證為 PASS，cwd 與 host 均符合 P3 開發環境。我會使用 `codebase-memory` skill 核對 producer／consumer 路徑與索引覆蓋。
+hook: PreToolUse
+mcp: codebase-memory-mcp/index_status started
+mcp: codebase-memory-mcp/index_status (completed)
+hook: PreToolUse Completed
+exec
+/bin/bash -lc 'cat /home/chenkuichen/.codex/skills/codebase-memory/SKILL.md
+cat AGENTS.md
+cat INDEX.md
+cat podcast/INDEX.md
+sha256sum podcast/review/production-reliability-2026-10-09/r4/spec-input.md
+cat podcast/review/production-reliability-2026-10-09/r4/spec-input.md
+cat podcast/review/production-reliability-2026-10-09/r3/claude-review.md podcast/review/production-reliability-2026-10-09/r3/codex-review.md podcast/review/production-reliability-2026-10-09/r3/pi-review.md' in /home/chenkuichen/app/jcv-podcast
+ succeeded in 0ms:
+---
+name: codebase-memory
+description: "Use the codebase knowledge graph for structural code queries. Triggers on: explore the codebase, understand the architecture, what functions exist, show me the structure, who calls this function, what does X call, trace the call chain, find callers of, show dependencies, impact analysis, dead code, unused functions, high fan-out, refactor candidates, code quality audit, graph query syntax, Cypher query examples, edge types, how to use search_graph."
+---
+
+# Codebase Memory — Knowledge Graph Tools
+
+Graph tools return precise structural results in ~500 tokens vs ~80K for grep.
+
+## Quick Decision Matrix
+
+| Question | Tool call |
+|----------|----------|
+| Who calls X? | `trace_path(direction="inbound")` |
+| What does X call? | `trace_path(direction="outbound")` |
+| Full call context | `trace_path(direction="both")` |
+| Find by name pattern | `search_graph(name_pattern="...")` |
+| Dead code | `search_graph(max_degree=0, exclude_entry_points=true)` |
+| Cross-service edges | `query_graph` with Cypher |
+| Impact of local changes | `detect_changes()` |
+| Risk-classified trace | `trace_path(risk_labels=true)` |
+| Text search | `search_code` or Grep |
+
+## Exploration Workflow
+1. `list_projects` — check if project is indexed
+2. `get_graph_schema` — understand node/edge types
+3. `search_graph(label="Function", name_pattern=".*Pattern.*")` — find code
+4. `get_code_snippet(qualified_name="project.path.FuncName")` — read source
+
+## Tracing Workflow
+1. `search_graph(name_pattern=".*FuncName.*")` — discover exact name
+2. `trace_path(function_name="FuncName", direction="both", depth=3)` — trace
+3. `detect_changes()` — map git diff to affected symbols
+
+## Evidence Tiers
+- **Scout (Tier 1):** fast positive lookup with few graph calls and targeted source checks. Treat results as provisional; never make absence, exhaustive, dead-code, or complete-impact claims.
+- **Verify (Tier 2, default):** task-directed searches, relevant trace directions, exact snippets for material claims, and all relevant result pages.
+- **Auditor (Tier 3):** bounded-scope full verification with a current graph generation, complete relevant pagination, both call directions and broader relationships when material, plus explicit unresolved limitations.
+- **Every tier:** after candidate paths are known, call `check_index_coverage` once with every evidence path. For negative or exhaustive claims also include the relevant scopes. A clean result means no recorded gap, not proof of completeness. For partial, skipped, excluded, stale, pending, or unknown coverage, read/grep the reported ranges or scope before relying on the graph.
+
+## Sessions and Subagents
+- At session start or after compaction, call `list_projects`/`index_status` before structural exploration, then choose Scout, Verify, or Auditor for the task.
+- Before delegating, query the graph and coverage in the parent. Pass the tier, exact project, generation/freshness, bounded scope, queries and pagination state, qualified symbols, paths, call-chain findings, coverage ranges/reasons, source fallback already performed, and unresolved questions to the child.
+- Runtimes such as Hermes isolate child context: put those graph findings in the `context` argument to `delegate_task`; do not assume the child inherits MCP access or the parent's conversation.
+- A child without MCP tools must not call or claim MCP access. It should work from the supplied evidence and use read/grep on exact source, especially every reported missed-coverage range.
+
+## Quality Analysis
+- Dead code: `search_graph(max_degree=0, exclude_entry_points=true)`
+- High fan-out: `search_graph(min_degree=10, relationship="CALLS", direction="outbound")`
+- High fan-in: `search_graph(min_degree=10, relationship="CALLS", direction="inbound")`
+
+## 15 MCP Tools
+`index_repository`, `index_status`, `list_projects`, `delete_project`,
+`search_graph`, `search_code`, `trace_path`, `detect_changes`,
+`query_graph`, `get_graph_schema`, `get_code_snippet`, `get_architecture`,
+`check_index_coverage`, `manage_adr`, `ingest_traces`
+
+## Edge Types
+CALLS, HTTP_CALLS, ASYNC_CALLS, DATA_FLOWS, IMPORTS, DEFINES, DEFINES_METHOD,
+HANDLES, IMPLEMENTS, OVERRIDE, USAGE, CALL_REFERENCE, CONFIGURES, FILE_CHANGES_WITH,
+SIMILAR_TO, SEMANTICALLY_RELATED, CONTAINS_FILE, CONTAINS_FOLDER,
+CONTAINS_PACKAGE
+
+## Cypher Examples (for query_graph)
+```
+MATCH (a)-[r:HTTP_CALLS]->(b) RETURN a.name, b.name, r.url_path, r.confidence LIMIT 20
+MATCH (f:Function) WHERE f.name =~ '.*Handler.*' RETURN f.name, f.file_path
+MATCH (a)-[r:CALLS]->(b) WHERE a.name = 'main' RETURN b.name
+```
+
+## Gotchas
+1. `search_graph(relationship="HTTP_CALLS")` filters nodes by degree — use `query_graph` with Cypher to see actual edges.
+2. `query_graph` has a 100k row ceiling — add a Cypher `LIMIT` for broad queries or use `search_graph` pagination.
+3. `trace_path` needs exact names — use `search_graph(name_pattern=...)` first.
+4. `direction="outbound"` misses cross-service callers — use `direction="both"`.
+5. `search_graph` results default to 50 per page — check `has_more` and use `offset`.
+# Podcast repo 工作入口
+
+<!-- jcv-shared-context:begin v1 -->
+## 共用環境資料（開工必讀）
+
+- 開工先讀 `/home/chenkuichen/.config/jcv-development/AI_CONTEXT.md`：VM、GCP project、帳號、repo 角色／owner 與驗收界線的唯一共用頁（由同目錄 `state.json` 產生，勿手改）；並跑 `python3 /home/chenkuichen/.config/jcv-development/shared-context.py check` 以來源／hash 驗證，非 `PASS` 視同讀不到（見第四條）。
+- 讀完先確認 physical cwd（`pwd -P`）、repo ID 與目前 host，再讀本 repo 規則。本入口：P3 Podcast，physical `/home/chenkuichen/app/jcv-podcast`。
+- 共用頁只管環境事實，不覆蓋本 repo 的專案規則與領域界線。本 repo 舊文件裡的主機／規格／驗收快照與共用頁衝突時，以共用頁（本人最新選定）為準。
+- 共用頁不存在或讀不到：回報缺項；涉及 VM／GCP／部署的操作停下，不憑舊文件或記憶猜。
+<!-- jcv-shared-context:end -->
+
+先讀 `INDEX.md`、`podcast/INDEX.md` 與當集 brief。操作與內容規範以 `podcast/cowork-workflow.md`、`podcast/editorial-method.md` 及 `podcast/EPISODE-PLAYBOOK.md` 為準。維持繁體中文、資料日期與來源核對、真實原件互審。
+
+這是獨立的 P3 工作樹，所有節目程式、稿件與 runtime state 都在本 repo。P1/P2 只經顯式 workspace 設定讀取及呼叫；不得修改外部 checkout。模型必須走既有 launcher；Notion 節目頁僅能由現有 podcast 程式寫入，憑證留在主機自己的入口。不得把 repo 建立、check 成功或 timer active 當作今日稿件已可錄、通知已送達或正式環境已切換。
+
+2026-10-07 的 VM 執行為本人授權的當日臨時用途（歷史紀錄；現行 VM 職責以共用頁為準），正式 VM／Mac 的接線另案處理。重跑不刪鎖、不改已錄／已發布事實，不為通過 gate 補造本人交易。
+# 韭菜之聲 Podcast
+
+獨立 repo：`/home/chenkuichen/app/jcv-podcast`。製作入口為 [podcast/INDEX.md](podcast/INDEX.md)，現行操作契約為 [podcast/cowork-workflow.md](podcast/cowork-workflow.md)。
+
+2026-10-07 本人裁示：今天先在開發 VM 暫時運行，正式 VM 對接另外處理。今天的本機設定、排程回執與停用方法見 [README.md](README.md)。節目與資料的 gate 沿用既有工具；公開上架仍按單集本人授權。
+
+P1 行情治理與 P2 派工 launcher 是顯式外部依賴；路徑由不進 git 的 `.podcast-local.json` 設定。既有歷史稿件與 P5 研究資料保留在 `podcast/`。語音引擎原始碼在 `podcast/vendor/transcription/`，來源雜湊見 `SOURCE.json`。
+# 韭菜之聲 Podcast · 統一入口 INDEX
+
+> podcast **內容側**入口（圖卡 / 逐字稿 / 各集成品 / voice）。tracked 的 spec 與決議入口見 [docs/podcast/INDEX.md](../../podcast/INDEX.md)；兩份互指、各管領域，不是全域唯一地圖。
+> 最後更新：2026-07-15
+
+> ✅ **內容製作 canonical（2026-07-09 整合）**：凡是逐字稿、口播、圖卡、標題敘述、短影音、EP 企劃，一律以本資料夾為入口。`docs/podcast/` 只保留 code / cron 真的讀的 ENGINE spec 與 cron 產物；舊 `docs/podcast/podcast-production-guideline.md` 只保留 redirect stub，避免舊連結 404，但不得放完整創作規範。
+
+## AI 讀檔優先序（避免讀錯規範）
+
+> 🚦 **錄音與發布分兩條完成線**：口播稿說「可錄」前跑 `check-recording-ready.mjs`；圖卡、對帳單、Notion 最終頁面、逐字稿與發布成品說「可交付」前才跑 [`handoff-gate.md`](./handoff-gate.md)。release 紅燈不得倒灌成錄音 blocker。總覽見 [`episode-workflow.md`](./episode-workflow.md)。
+
+1. 做完整單集先看 [`episode-workflow.md`](./episode-workflow.md)，確認共同流程、週三／週五差異與真正需要等收盤的項目。
+2. 新 EP 的選題與研究讀 [`editorial-method.md`](./editorial-method.md)；先獨立研究、選主張，不用 audience form 預先限定答案。
+3. 主張選完後，公開內容才讀 [`audience-and-tone.md`](./audience-and-tone.md)，建 `ep<N>/audience-brief.json`，處理 entry state、主角、衝突與下一個驗證點。
+4. 執行完整單集再讀 [`EPISODE-PLAYBOOK.md`](./EPISODE-PLAYBOOK.md) 與 [`ep-planning-checklist.md`](./ep-planning-checklist.md)，對帳上集與上個同型集。
+5. 寫逐字稿 / podcast copy：讀 [`production-guideline.md`](./production-guideline.md) + [`voice-profile-奎叔.md`](./voice-profile-奎叔.md)。
+6. 做 IG 圖卡：讀 [`card-format-system.md`](./card-format-system.md)，再看同系列最近兩張成品。
+7. 做短影音：讀 [`short-video-tagging.md`](./short-video-tagging.md)。
+8. 需要追蹤股池 / cron / signal_score 才回到 `docs/podcast/` 的 ENGINE spec。
+
+日常只需兩句：「現在開始做 Podcast」走錄前 lane，做到可直接錄音；「錄完了，該收尾」走錄後 lane，做到可簽核發佈。空格與標點不影響，使用者不用補 EP、星期別或模型名稱；完整邊界見 [`EPISODE-PLAYBOOK.md §1`](./EPISODE-PLAYBOOK.md#1-觸發詞)。
+
+EP51 起的週三「產業地圖」只看一份總表：[`data/industry-map-series-state.json`](./data/industry-map-series-state.json)。開工跑 `node tools/prepare-industry-map-week.mjs --status --episode auto`；錄音 gate 會自動擋住漏更動能、漏修觀點或前集未依 published actual transcript 結案的情況。
+
+教什麼、何時加深：看 [`industry-map-roadmap.md`](./industry-map-roadmap.md)，涵蓋 2026-09-09(Wed)～2027-02-24(Wed) 的 25 週。總表記實際進度、課綱記未來安排；原生 Artifact 依 [`wednesday-artifact.md`](./wednesday-artifact.md) 保留整季並更新當週，教材換題不觸發換持倉。
+
+> ⚠️ **Notion 直連 LOCK（2026-07-15；2026-10-01 依本人裁示 R052 修訂）**：這台 Mac 是使用者遠端操作的主機，這是正常環境，不是 Notion 斷線證據。Notion 由 Claude Code、Codex、Cowork **共同維護**，各用自己的連線、不互抄憑證：Codex 用本機 token-backed stdio `notion` MCP，Claude Code 用 `claude.ai Notion` connector，Cowork 用 trigger 掛的 Notion connector。不得把本機 `draft.md` 或 Notion SQLite 快取當成即時頁面。修改前先 fetch 核對頁名，修改後再 fetch 驗證區塊順序與數量；同頁同時只一個 writer（程序規則，不是程式保證；目前只有 delivery job 持鎖）。集數頁只經 podcast 同步程式寫入（Claude 或 Codex 執行），不以 connector 直接寫。全文見主 repo [`docs/decisions/2026-10-01-notion-joint-maintenance.md`](../../decisions/2026-10-01-notion-joint-maintenance.md)；Codex 連線診斷見主 repo [`docs/runbooks/notion-mcp-remote-host.md`](../../runbooks/notion-mcp-remote-host.md)（兩個連結以本 repo 掛在主 repo `docs/self-media/` 下為前提；單獨 checkout 時到主 repo 同路徑查）。
+
+> ⚠️ **本週族群榜雙市場 BLOCK gate（2026-07-15）**：不論口播或圖卡，都必須先掃 TWSE 上市＋TPEx 上櫃四碼普通股，並在 research 留下兩邊候選檔數、指數／廣度與強弱代表股。TPEx `dailyQuotes` 的 10,000 多筆原始資料含 ETF／權證，不能因總筆數大就誤判無效。若櫃買與加權明顯分化、上櫃廣度偏單邊，或上櫃股進入全市場流動性 Top／Bottom 10，成品不得完全省略上櫃；詳見 [`production-guideline.md`](./production-guideline.md)「上市／上櫃雙市場 coverage LOCK」與 [`card-format-system.md`](./card-format-system.md)「全市場籌碼掃描鐵律」。
+
+> ⚠️ **git/VM 邊界（用戶 2026-06-20）**：podcast **內容**（圖卡輸出 `ep*`、各集草稿、`card-format-system.md`、本 INDEX）＝**從主專案 repo gitignore（不進本專案 git、不上 VM）**；自媒體內容自己版控在獨立 repo `jcv-self-media`（github.com/qw2811569/jcv-self-media）。只有**資料引擎 spec**（`tracking-universe.md` / `stock-tracking-and-strategy-validation-spec.md` / cron）仍 tracked＝這是「運用專案的能力」那塊。產內容用專案能力，但不污染專案進度。
+
+> 🚧 **ENGINE vs 創作 分界鐵律（2026-07-04 · 三方定案）**：`docs/podcast/`（tracked，會進主 repo）只放 **code/cron 真的讀或實作的 ENGINE 檔**（tracking-universe / validation-spec / mvp-cron-plan / 2026-05-06 那批）；**任何純創作、人看的規範（tone／逐字稿標記／短影音挑段／選股論述）一律寫進本 gitignored 的 `docs/self-media/`**。唯一例外是 `docs/podcast/podcast-production-guideline.md` 可以保留極短 redirect stub，用來兜住舊連結；不得放完整規範內容。只要 `git status` 在 `docs/podcast/` 冒出完整創作內容的 `M` ＝ 走錯門：先 `git restore` 還原、再改到 self-media。（2026-07-04 教訓：短影音標示慣例一度誤加進 tracked 的 production-guideline，已 revert 改放 [`short-video-tagging.md`](./short-video-tagging.md)。）
+
+## 🔑 規範與權威文件（canonical specs）
+
+> 標「local-only」的住本 self-media（gitignored）；其餘（tracking-universe / validation-spec / mvp-cron-plan）是 code/cron 讀的 ENGINE 檔，住 tracked 的 `docs/podcast/`，tracked 側登錄處 = [docs/podcast/INDEX.md](../../podcast/INDEX.md)。本表給內容創作者用（管什麼/觸發）。
+
+| 文件 | 管什麼 | 觸發 |
+|---|---|---|
+| [`episode-workflow.md`](./episode-workflow.md)（local-only · 2026-08-27 立） | **單集總流程 canonical**：共同 critical path、真正收盤等待、週三／週五分流、錄前／錄後完成線 | 開任何新 EP、判斷何時可錄或何時可 final handoff |
+| [`editorial-method.md`](./editorial-method.md)（local-only · 2026-08-27 立） | **節目價值與研究 canonical**：獨立研究、上下游傳導、同層比較、資金替代、可反駁預判、第一段市場劇本、未來股價估值（同期間前瞻獲利＋近一年倍數＋同期間同業；EP61 起 recording／card gate 重算底稿） | 新 EP 選題、研究、寫稿前的編輯收旂 |
+| [`audience-and-tone.md`](./audience-and-tone.md)（local-only · 2026-08-14 立） | **受眾與內容適配 canonical**：證據等級、新客／熟客 entry state、內容任務、Tone & Manner、生成 gate、量測假說；EP46 起以 `audience-brief.json`＋`audience-tone-signoff.json` 綁到每集 | 任何公開文案、圖卡、Podcast 或短影音開工前 |
+| [`production-guideline.md`](./production-guideline.md)（local-only · 2026-07-04 搬入） | **節目逐字稿/音檔**製作規範：固定三段（①大盤週報 ②追蹤池深度 ③持倉動作；檔數現讀 `tracking-universe.md`）、tone、工作流、去 AI 規則 | 說「做最新一集 podcast / 寫本週 podcast」 |
+| [`tracking-universe.md`](../../podcast/tracking-universe.md) | **唯一權威追蹤池**（label/估值法/status/下車訊號；**檔數現讀該檔，不在任何規範寫死**）。cron/dashboard/對帳單圖卡全讀此檔。**改動須 PR** | 增減追蹤股、做對帳單 |
+| [`stock-tracking-and-strategy-validation-spec.md`](../../podcast/stock-tracking-and-strategy-validation-spec.md) | 個股追蹤/驗證資料系統：週一/三/五資料交付、signal_score、回測命中率≥48% | 跑 cron / 驗策略 |
+| [`stock-selection-strategy-framework.md`](../../podcast/stock-selection-strategy-framework.md) | 選股邏輯框架（三策略面：產業輪動/籌碼/估值） | 選股、定 label |
+| [`2026-05-29-mvp-cron-plan.md`](../../podcast/2026-05-29-mvp-cron-plan.md) | **計畫文件（operational plan，非 capability spec）**：cron 自動化 MVP（資料→trade-decision→draft） | 動 cron |
+| [`card-format-system.md`](./card-format-system.md)（local-only，非 decision） | **圖卡（社群輪播）格式系統**：3家族+2附屬、封面規範、族群預測→開獎 loop、render pipeline | 說「做這集圖卡」 |
+| [`ep-planning-checklist.md`](./ep-planning-checklist.md)（local-only · 2026-07-03 立） | **⚠️ EP 企劃前必過 gate**：必讀上一集＋上個同型集逐字稿、集型鎖定（週五§2=上週趨勢一一驗證+下週趨勢；週三§2=追蹤池股池，檔數現讀 `tracking-universe.md`）、主題 Ledger 防重講、企劃 brief 必附路徑 | **企劃任何新 EP 的第一步**（違規案例：EP34 v1 重講南亞＋排錯週五格式，用戶抓兩次） |
+| [`short-video-tagging.md`](./short-video-tagging.md)（local-only · 2026-07-04 立） | **短影音（Reels／Shorts）逐字稿標記慣例**：🎬 短影片 #N 標記格式、一集 2–4 支且寧缺勿濫、挑段五型、明牌紅線、口徑鐵律 | 錄完／寫稿時要標「哪些段落可切短影音」 |
+
+**層次關係**：逐字稿規範（內容）→ tracking-universe（標的池）+ validation-spec（數據）→ 圖卡格式決議（呈現）。詳見圖卡決議 §0。
+
+## 📅 各集產出（episode outputs）
+
+> 各集成品（逐字稿 / 草稿 / 圖卡 JPG）已統一收在 `docs/self-media/podcast/ep<NN>/`（本 repo 內，一集一夾）。cron 原始研究（research-notes / CSV）另在 tracked-ignore 的 `docs/podcast/YYYY-MM-DD/`。
+
+| 集 | 成品位置（逐字稿 / 圖卡，本 repo 內） | 主題 |
+|---|---|---|
+| EP28 | `docs/self-media/podcast/ep28/` | 每週對帳單 + SpaceX + 金句 |
+| EP29 | `docs/self-media/podcast/ep29/` | 技嘉個股解析 + 本週族群榜 + 停利SOP + 金句 |
+| EP30 | `docs/self-media/podcast/ep30/`（含 draft / research / title-and-description） | 三集瑞個股解析 + 可轉債 |
+| EP31 | `docs/self-media/podcast/ep31/`：完整版 mp3 / 逐字稿 / 短影音；圖卡**按系列分夾** `主力做局/`(6)、`投資vs投機/`(3) + 族群榜(單張留 root) | 主力做局 + 投資vs投機 + 族群榜 |
+| EP32 | `docs/self-media/podcast/ep32/`：逐字稿 draft + research（資料底·多輪互評 R1-R4） | 週五下週預測：①大盤週報（節後創高→外資高檔倒貨3300億/換手·跨年煙火）②下週族群與關鍵個股（載板🔴最貴 vs AI server🟢便宜·全觀望）③本週對帳開獎 |
+| EP33 | `docs/self-media/podcast/ep33/`：逐字稿 draft + research + title-and-description | 週三輪動開獎：外資手翻了但市場在轉線；南電九百多買 1200 賣復盤、南亞從 110 抱到漲停與台塑集團帳本重估、未補坑清單 |
+
+## 📚 獨立教學系列（不綁單集 · 常青內容）
+
+> 通用觀念輪播，**不掛 EP 編號**、各自一個資料夾。
+
+| 系列 | 位置 | 主題 |
+|---|---|---|
+| 投信買盤 | `docs/self-media/podcast/投信買盤/`（6 卡 + HTML） | 3 種買盤(趨勢/月底績效/轉向) · 怎麼判斷投信慣性 |
+| 估值三把尺 | `docs/self-media/podcast/估值三把尺/part1-基礎-2026-06-02/`（9 卡） | P/E·P/S·P/B 自己算估值 |
+
+## 🎨 圖卡 HTML 原始檔與 render 腳本
+
+- ⚠️ 目前在 **`.tmp/threads-output/`**（ephemeral、不進 git，有遺失風險）：各格式 HTML（`tech-v2.html` 個股解析、`duizhang.html` 對帳單、`extras-v2.html` 族群榜/金句…）+ `render-*.mjs`。
+- 圖卡格式決議的 pipeline 規劃把模板拆成 `templates/*.html` + 通用 `render-template.mjs`（**待建**，建議移出 .tmp 進 git）。
+
+## 🗂️ 相關 decisions（git-tracked＝資料引擎/cron 那塊才進決策日誌）
+
+- [`2026-06-05-podcast-cron-dashboard-honesty.md`](../../decisions/2026-06-05-podcast-cron-dashboard-honesty.md) — cron dashboard 反粉飾（資料引擎，tracked）
+- 圖卡格式系統 → 移到 `card-format-system.md`（local-only，**不進決策日誌**，避免污染專案進度）
+
+## ⚠️ 待整理（findability backlog）
+
+1. ✅ **已解決（2026-06-25）**：各集成品（圖卡 / 逐字稿 / 草稿）已統一收進 `docs/self-media/podcast/ep<NN>/`（見上「各集產出」表）；舊的 `docs/ep28-圖卡`、`docs/ep30-podcast` 等散落位置已不再使用。
+2. 圖卡 HTML 原始檔在 `.tmp/`（ephemeral）→ 建議移進 git（`docs/podcast/templates/` 或 `assets/`）。
+
+- [奎叔口吻規範 voice-profile](voice-profile-奎叔.md) — 寫逐字稿前必讀:人設/誠實三段/比喻禁用表/每週節奏
+281222a6c984607c3ceffd5d24a9b436f96632c7194da5c0771594a8f22b49ef  podcast/review/production-reliability-2026-10-09/r4/spec-input.md
+# 韭菜之聲：零新增模型 API 費用的正式營運規格
+
+日期：2026-10-09；時區：Asia/Taipei。狀態：**工程規格提案；簽收狀態見MUTUAL-REVIEW.md，尚未部署／自然排程驗收，不覆蓋既有製作契約**。本文件只規定未來工程；歷史觀測時間與本輪互審狀態分開記錄。§12細化前文工單與狀態，衝突處以§12的提案設計為準，不改現行程式行為。
+
+## 0. 結論與成功定義
+
+不重做一個萬能 AI agent。把現有節目工具接成「固定製作服務＋既有訂閱 CLI＋離線 ASR」。AI 研究與寫稿只是受限工序；程式掌管日期、來源、版本、續接與通知。正式製作不能依賴主持人在開發對話裡逐步催辦。
+
+成功不是「寫完規範」「tests PASS」「timer active」，而是：
+
+1. 沒有開發聊天，仍依 registry 的週三／週五集型製作並交付當版可錄稿與 Notion 讀回。
+2. 週四、週六會自行查公開音檔、產逐字稿，並完成下一集需要的非產出方權威選定；沒上架會列待辦，不靜默漏掉。
+3. 主持人只須提供無法從來源推得的交易事實、必要的方向裁決與錄音／發布授權，不負責接線、解鎖或拼資料。
+4. 每項承諾都有 producer、consumer、owner、失敗去向、期限與**自然執行證據**。
+5. 不使用新增付費模型 API、usage credits 或自動加購。訂閱配額不足必須明報，不能承諾零費用且無限供給。
+
+本規格不是今日 EP62 的救稿指令，不修改已錄／已發布事實。
+
+## 1. 稽核範圍與已知事實
+
+共用環境頁 revision 5 已 check PASS；目前為 P3 開發工作樹、host `jcv-code-dev`。正式主機職責依共用頁，本輪沒有正式主機 live 查驗或部署。
+
+| 發現 | 證據 | 正確解讀 |
+|---|---|---|
+| 現有 runtime 是當日臨時用途 | `.podcast-local.json`、`tools/run-temporary-vm-lane.mjs`、`review/vm-temporary-runtime-2026-10-09.md` | 日期不符回 EXPIRED；10/10 00:00 expire timer。不能以延長日期取代正式版本 |
+| 現有臨時 lane／timer 沒有錄後音檔／ASR 工序 | 上述 runner 的 `lanes`、`deploy/systemd-user/` 全部 timer／service、相關 trigger 原件 | 有轉錄工具，不等於週四／六的端到端排程已接通；本結論限定本 repo 查覈範圍，未宣稱所有遠端／Mac 都不存在 |
+| 主筆僅在錄音日的 16:30、18:30 windows 執行 | `tools/run-podcast-author-job.mjs` 的 AUTHOR_WINDOWS 與日期／slot 判斷 | T−1 有收料，不代表 T−1 研究／預寫已實現；必須改 producer/consumer，不能只把時刻寫早 |
+| 雙方審查仍有串行依賴 | `tools/run-podcast-delivery-job.mjs` 的 Claude review → Codex review → Claude final review | Codex 讀 Claude memo，再作獨立反證；不是兩份盲審平行。不得把平行方案當現況 |
+| 圖卡與 delivery 工作平行，但 parent 持共同 production lock | `tools/run-podcast-production-tick.mjs`、`lib/production-lock.mjs` | 圖卡 lane 還可能透過共同鎖延後人工 repair；需要拆資源／鎖邊界的工程驗證 |
+| EP62 發生實質退稿 | `data/delivery-jobs/ep62/claude-initial-{1,2}.json`、`codex-review-2.json` | 相對排序尺不一致、事件帳與口播不同版、單家公司推論整族羣；不是全部 gate 都多餘 |
+| local latest 不全是即時真相 | EP62 preflight `checked_at=2026-10-09T04:30:00.827Z`，delivery 兩輪狀態另存 | 12:30 的 OWNER_INPUT_REQUIRED 不可當晚間仍缺交易確認的證據；需比對當版來源與新回執，不倒填舊成功 |
+| 訂閱登入可用 | 本輪 `claude auth status` 為 claude.ai / max；`codex login status` 為 ChatGPT | 不是正式主機可用證明，也不是 usage credits 已關閉證明 |
+| 證據與 gate 有歷史版本／索引限制 | 下方 MCP 紀錄 | 圖譜只用找結構，來源當版 bytes 纔是事實 |
+
+2026-10-09 20:53 左右用正確的 user bus 唯讀查到 10 個 `jcv-podcast-today-*` timer，包含 expire；沒有修改或啟停服務。第一次沒有 user bus 的 `systemctl` 失敗不算排程未運作證據。
+
+### 根因分層
+
+- **已證明**：臨時開發 runtime 與正式常駐接線未同一驗收；錄後自動鏈在本 repo 缺入口；研究／寫稿太晚才開始；有版本一致性與研究尺度問題到審稿時才發現。
+- **結構風險**：巨大規範含 current、legacy 與舊機器路徑，模型容易將參照變成 blocker；重試次數用完後主要靠 Code 人工接回，沒有完整營運值班責任。
+- **待量測假說**：CPUQuota=100%、模型用量、共鎖、ASR／render 競爭是否造成瓶頸。禁止未測就加 VM、改模型或刪 gate。
+- 主持人在開發環境要求內容是環境接線的輸入條件，不是系統可以反覆漏做既定需求的理由。
+
+兩方審查後補驗：`data/vm-runtime/logs/*.err.log` 確有 `VM_RUNTIME_SOURCE_CHANGED`／`VM_RUNTIME_MANIFEST_PIN_MISMATCH`，包含 author／release。開發檔與執行檔共用，使保護性拒跑成為實際製作障礙。**解法是 release 隔離，不是取消 manifest 檢查。** 實際延遲分鐘數還需逐次 job／log 時序對帳，本規格不採用未完整重建的因果估計。
+
+另查到 `renderNotification` 將非 delivery/mainline/calendar 的 lane 名稱預設為「圖卡」；需補 recording-preflight／本人待答分類，避免交易問題被包成圖卡卡關。原件：`tools/lib/production-notify.mjs`。通知節流不能壓掉本人待答、deadline 或失敗送達。
+
+## 2. 成本契約：subscription-only
+
+### 2.1 可以怎麼呼叫
+
+正式 runner 呼叫現有 `launch-claude.sh --local <brief>`、`launch-codex.sh --local <brief>`；不新增模型 HTTP API、不自行抽 OAuth token 當通用 API。公開 RSS／官方資料來源／Notion 既有程式的資料 API，不是本規格禁止的「新增模型 API」。
+
+正式服務帳號在**正式執行端自己的入口**登入已訂閱 CLI；不從開發機搬 `.credentials`、OAuth、API key、session 或原 queue。部署前確認供應商允許該個人使用情境；不共享訂閱給其他人／租戶、不用 Web UI 抓取繞限額。
+
+### 2.2 強制前檢與禁用項
+
+每個模型 child 啟動前留不含祕密的 receipt：provider、CLI version、實際登入方法、模型、policy version、允許的訂閱模式。以下均為新工程要求：
+
+1. dedicated worker 環境拒收模型 API key／bearer override、API base URL、cloud-provider／gateway 路由與 `apiKeyHelper` 等會改計費來源的設定；不能只 unset 一個 key 就稱安全。
+2. Claude extra usage／usage credits、fast mode 的另計費功能不得啟用；不調高 spend limit、不買 credits。若 CLI 無法機械證明帳號付費選項關閉，留本人設定的非祕密讀回證據，狀態為待確認，不能宣稱已達零新增費用。
+3. 訂閱限額／登入失效：記 `SUBSCRIPTION_LIMITED`／`AUTH_REQUIRED`，按 provider 可取得的 reset time 延後，沒有時間則有限重查；不中途換到付費 API。
+4. 同一輸入版本已完成就零新模型呼叫；同版 Notion／下載／通知故障只重試相應程式。
+5. `total_cost_usd` 是 CLI 估價，不等於帳單；報表分列「訂閱用量／估價」「已證實額外費用」「未知」。不把未知寫 $0。
+6. 原有每集自動輪次上限維持；禁止 `--repair` 或改版重置成無限輪。人工修復能否再消耗訂閱額度須有具名權限與 episode-wide 統計，不以「不花 API」當無限重工許可。
+
+官方資料於本輪讀取：
+- [Codex authentication](https://developers.openai.com/codex/auth/)：ChatGPT 與 API key 是不同登入方式。
+- [Claude Code authentication](https://code.claude.com/docs/en/authentication)：多種 credential source 有優先序，訂閱 OAuth 不能保證覆蓋 API key／provider 設定。
+- [Claude Code costs](https://code.claude.com/docs/en/costs)：Pro/Max 有用量限額與另購 usage credits；usage/cost 數字不是 invoice。
+
+本輪兩個 reviewer 透過既有 wrapper，用訂閱登入並移除常見模型 API override；**帳號額外付費設定尚未讀回，不能保證本輪實際新增帳單為零**。不再加第三個模型供應商。
+
+## 3. 正式架構與唯一製作責任
+
+### 主方案：正式 VM 原生訂閱 CLI worker
+
+```text
+正式排程／監控（程式，不叫模型）
+  ├─ T−1 收料／研究交接 → Claude 預研究／預寫
+  ├─ 錄音日必要差分 → 主筆整稿 → 現行互審 → full recording gate
+  │                                           → Notion 讀回 → 通知
+  ├─ 圖卡／正式研究發行（各自完成線、獨立低優先資源）
+  └─ 週四／六 RSS backlog → 下載 → 離線 ASR → builder候選
+                              → 非產出方選定 → 下集 brief
+                                             └→ 公開版審查／授權 → Notion讀回
+```
+
+選這條是為了不依賴 Mac 睡眠／Desktop／人工開對話，也不把尚未驗收的 P2 live OAuth dispatch 當前置。**正式 VM 訂閱登入尚未驗收，因此只是建議主方案，不是已可上線。**
+
+P3 擁有自己的 content、runtime 與 receipt；P1 資料與 P2 launcher 以顯式 host config 路由到已部署版本。不得寫外部 checkout；launcher 的 subscription-only 防護由 P2 owner 修改／驗收，P3 不越權窄修外部 scripts。正式 release 只攜必要工具與可信歷史／原件，不全量複製開發 `.tmp` 或未提交工作樹。
+
+**既有候選先複審，不重做：** 本機已有 `formal-vm-runtime` 分支，本輪讀到 tip `624412f`，包含 `deploy/systemd-user-formal/`、writer-host／mode 防護與 runner 測試。它是候選，不是已合併／已部署證據。R07 先驗此分支的需求差距、source pins、訂閱策略、移轉與自然驗收，再決定沿用哪些改動；不另造功能重複的正式 runner。正式執行的 code release 與開發工作樹分離，製作窗不原地改 runtime code；內容／state 仍需依合法 writer 正常更新，不把「不可修改 code」擴成「稿件不能修」。
+
+### 備案：Mac 訂閱 worker
+
+僅當正式 VM CLI 登入／使用條件無法成立，才選既有 Mac worker。正式 scheduler 提供有界、SHA-bound 任務；worker 回傳有界產物、timeout 與身份／版本證據。Mac 可睡眠、斷網、未登入，因此需 heartbeat 與無 worker deadline；部署既有 dispatch 前先完成真 live task 驗收。這條有更多接線，**不是今天的預設補救**。
+
+同一集同一 lane 只有一個 writer。切換 worker 主機必須暫停舊 writer、確認整個 child group 已結束、對齊版本後才恢復，不能兩機「備用」併發寫。
+
+### 狀態模型：沿用，不另開 registry
+
+沿用 `episode-registry.json`、`data/*-jobs/<ep>/latest.json` 及既有錄音／發布／transcript 收據。可以增加 ops/readiness 投影，但它只引用原件，不成為第二份 authority。
+
+對主持人顯示五條獨立線：可錄稿、Notion、圖卡、實錄逐字稿、公開發布。每條附當版時間與連結；「已錄保護」不等於錄前審查曾 PASS，「ASR 草稿」不等於人類聽校。
+
+## 4. 固定節奏：提前做研究，不偷用未來資料
+
+以下時刻／SLA 是**建議驗收目標**，未獲本人批准，不冒稱既有錄音約定：
+
+| 時點 | 工作與輸出 | 未完成如何處理 |
+|---|---|---|
+| 週二／四 18:30 收料 | 既有 preclose raw；下一集來源及 prior transcript debt 清單 | 缺上集權威／事件帳當晚通知工程 owner，不等錄音日 |
+| T−1 收料驗過後 | Code 完成既有題目／研究交接；Claude 預研究、預寫不依賴當日收盤的章節 | 時間／來源不具事前性就明留 late-start，不補假 preclose |
+| 錄音日 09:30 | 前集、官方交易日曆、provider auth／配額、磁碟、必要持倉輸入 ready check | 只問未確認新交易，一個問題；不把舊裁示再問一次 |
+| 錄音日 12:30 | 研究比較標準／事件條件先審、預稿與確切剩餘差分 | 同期間比較或主題缺口先修上游，不留給整稿後才發現 |
+| 盤後必要來源就緒 | 週三 R059 第一段當日投影；週五正式開獎所需期末價／事件結果 | 必須等的資料明列；不等圖卡、shorts、完整 release |
+| 必要來源就緒後 90 分鐘 | 目標取得當版 full recording gate PASS＋Notion 讀回 | 60 分鐘風險通知、90 分鐘違約通知，具體 lane／owner／下一步 |
+| 確定的錄音目標前 60 分鐘 | 主持人收到「可錄」或單一真停點 | 不用 23:00 才發現兩輪已耗盡；不降低真實資料／審稿門檻 |
+
+### 必須改程式的地方
+
+- 現有 author 僅 air-date 同日；需加入明確 **T−1 preparation phase**，輸出 staged／預研究而不是 recording-ready，記真實來源截點。
+- 上游規劃與正式主筆責任不改。預稿只能承接已交接題目，不能讓 Claude 借提前工作自行重排課表。
+- 盤後差分依受影響段落重整、重簽；當日必要公開市場來源不可以 T−1 預稿代替。週三 EP≥62 R059 保留；Friday 原窗口與主線發行規則保留。
+- reviewer 在研究交接先抓「同期間／同尺」「證據能否支持排序」「事件條件是否已發生」「一家公司是否被擴成整族羣」。這是提早發現，不新增另一份籤核帳或代替最終互審。
+- 保留 Claude 第二讀、Codex 跨模型反證、最後互讀與 full recording gate 的現行順序。真平行審查會改 existing receipt/order 契約，列後續待決提案，不作首波必要條件。
+- 連假先驗 TWSE／TPEx 官方交易日曆，錄音日照 registry；休市不自動停播、不偽造當日 row、不任意取消週五選股，依既有 v3 的首／末交易日窗口。
+
+## 5. 週四、週六錄後自動化：必須交付的完整鏈
+
+### 5.1 排程與 backlog
+
+提案：週四／六 08:00 起始、每 30 分鐘檢查到 12:00；起始未上架只記 `WAITING_PUBLICATION`。有明確預期集卻超過窗口，12:00 發具名提醒；之後每 2 小時檢查至當日 22:00，翌日／下次服務啟動做 overdue backlog reconcile。所有時刻須本人確認。
+
+不是用 active episode 抓「最新一集」。依 registry 掃已排／RSS 可證且尚欠 transcript 的 exact ep，保留跨集 backlog；限制作業併發以免拖慢錄前。週四／六是假日仍跑。停播／cancelled 則按 registry 明確 SKIP。
+
+systemd `Persistent=true` 可補一次漏跑，但**不能取代 backlog**。重啟時由 runner 計算欠件，補跨日只跑錄後 lane，不觸發原有 today-only 錄前 job。
+
+### 5.2 狀態機與冪等
+
+```text
+研究來源線：WAITING_PUBLICATION → RSS_PROVEN → AUDIO_VERIFIED → ASR_RUNNING
+  → ASR_DRAFT_READY → AUTHORITY_REVIEW_PENDING → RESEARCH_SOURCE_READY
+公開閱讀線：READING_REVIEW_PENDING → READING_APPROVED
+  → NOTION_SYNC_PENDING → NOTION_READBACK_VERIFIED
+```
+
+任何步驟另可回 `RETRY_AT`／`REPAIR_REQUIRED`；這些是 proposed 錄後 job 狀態，不冒充現有實現。
+
+1. 同一 RSS item 精確命中 `EP.<N>｜`、guid、pubDate、enclosure。沿用 `sync-published-registry.py` 的驗證語意；`--proof` 只回 URL hash，下載需從**同一份已驗 RSS bytes**解 enclosure，不拿另一輪「最新 URL」拼接。
+2. 下載 `.part` 到 bounded directory，限制 scheme／host／redirect／size，禁止 private-network SSRF；真解碼、duration、bytes、SHA 驗過才 atomic rename。HTTP 200 不代表有效音檔；音檔 provenance 沿用 `published-audio-source.json`，標公開版非母帶及廣告限制。
+3. 同 ep＋audio SHA＋engine/model/prompt/corrections digest 是 ASR 工作 identity。完全相同且 receipt 完整為 NOOP；新音檔／新模型需新 version，不覆寫已選定前集 transcript，不抹掉人工修正。
+4. 沿用 `.venv`＋`tools/transcribe.py`＋已部署離線 Whisper 模型；不使用雲端 speech API。首次下載／模型完整性在 staging 做，正式依 pin；無模型／依賴就 `REPAIR_REQUIRED`，不在錄製日安裝。
+5. 沿用 `build-transcript.mjs --srt … --audio …` 產稿、timing、receipt；明標 `asr_draft`，數字與股名不因機械 PASS 變真值。ASR timeout 先測完整真音檔後設定，不能拿一秒靜音 witness 訂 SLA。
+6. 非產出方讀 exact transcript bytes、來源 receipt 與必要疑點，透過現有 `select-prior-transcript.mjs` 選定。`asr_draft` 可合法作研究脈絡來源，仍不能宣稱已聽校。選擇者不可是產出方或自己代簽；預算／身份不合則 pending，通知工程 owner。該選定需在下集 research 凍結前完成。**現有函式只驗 selectedBy 非空，並未機械保證產出／選定分離**；R03 要綁實際 producer/reviewer run identity 與 exact-byte review receipt，不能只比較「Claude／Codex」兩個字串，也不能追改 EP61 舊事實。
+7. 研究可消費的 ASR 與可公開閱讀的逐字稿是不同門檻。`ep61/published-audio/README.md` 明說未逐字校對不能直接公開同步；預設 ASR 完成只供本機／研究。**不得因 authority 選定成功便自動同步未校公開逐字稿。** 經既有適用內容審查／授權後，才指定本集既有 Notion page ID，先 dry-run/live fetch 核對作者修改，再由既有 podcast sync 程式窄寫、讀回；沒有 page 不新建第二頁，記待修。補 `readback_at` 與當版 projection／remote hash；留未知 blocks 與作者修改。Notion 待審／待同步不阻擋已合法選定來源供下一集 research。
+8. 下集 brief 只消費已選定的 exact bytes。新 ASR 版本不自動換 pointer；rebind 未實作時停下，若要新增 controlled rebind 另建工單與授權，不能手改 authority。
+
+RSS／下載傳輸失敗每個 ep/version 共最多三次呼叫（首次＋兩次重試，等待5／15分鐘；30分鐘為升級提醒而非第四次呼叫）；ASR process failure 自動重試最多一次且不覆蓋成功版本；外部頁面 drift、來源／SHA 損毀、身份衝突零盲重試。未上架屬於等待，不算下載失敗次數。通知另有獨立有限重試；transport接受不等於本人已讀或工程已承接。
+
+## 6. 規範減量：每條規則接到正確工序
+
+不刪資料誠實、交易真值、來源 SHA、雙審與公開授權。首波建立「既有需求接線矩陣」，放本規格附件，只有 pointers，不再抄規則全文：
+
+| 固定要求 | producer / consumer | 阻擋線 | 驗收 |
+|---|---|---|---|
+| 週三／五固定單元、口吻 | 主筆 staged → writing checker／delivery | 錄前 | 當版全文互審＋recording gate |
+| 週三 R059 當日市場回顧 | 共用投影 resolver → brief／writing／gate | 錄前必要來源 | 正常與休市／late-start 負例 |
+| 本人交易事實 | 既有 holdings source／signoff →稿／gate | 涉及持倉的錄前 | 已確認事實、不把缺回覆當沒有交易 |
+| 圖卡及正式主線 | card／mainline jobs →各自 gate | 自己的 release lane | 成品及同版簽名；不反灌錄前 |
+| 原生 Artifact | 原生能力 →獨立回執 | Artifact 自己 | pending 不阻擋錄音 |
+| 週四／六音檔逐字稿 | 新薄 runner →現有 ASR／builder／authority | 錄後；authority 欠件阻下集 research | 自然排程、exact 來源與非產出方選擇 |
+| Notion／通知 | 既有同步／send 程式 →讀回／送達回執 | 各自交付線 | 不是 child exit 0，也不是 review 自述 |
+
+每條現有 gate 必須有適用集型／cohort／lane、輸入、失敗 owner 與動作。只屬排版／風格 review 的項不得默默升級 error；要改變已裁定的 hard gate，列明確裁示，不能藉「優化」擅改。
+
+歷史／過期路徑只留歷史入口，不再注入每輪完整正文。brief 沿已綁定方法快照、role→path 索引和受影響條款提供上下文，疑點回讀原件；不新建競爭 authority、不修改消費中的快照。
+
+**已存在的固定需求不叫臨時加碼。** 新要求先分類：舊規範漏實現／程式 bug／新需求。只有第三種才評估新 scope；前三種都留出處、owner、驗收狀態，不以「已寫文件」關單。
+
+## 7. 可靠性、期限與值班責任
+
+- 錄前優先，圖卡與 ASR 低優先獨立資源池；ASR 同時最多一個。併發模型數量以配額與實測定，不全量三方參與每個步驟。
+- 拆 production lock 前先畫所有共享寫入（canonical、receipt、Notion、state）並負例測試。模型可在只讀快照工作；最終採用與外部寫入仍短鎖＋版本 compare-and-swap。絕不按 lock 年齡刪除／搶鎖。
+- stale lock：先比 PID＋啓動身份＋process group／主機；foreign host／identity 不明零自動接管。保留證據、具名交工程 owner。未來 fencing 若無法跨舊 runner 保證，則先維持人工確認。
+- service timeout 與 child timeout 都有限，超時等整個 group/cgroup 終止才釋鎖；只看到直接 child exit 不夠。監控不拿 producer 鎖，即使 production 卡住仍能通知。
+- 日常狀態必須顯示 observed_at、輸入版本、last success、due_at、retry_at、lane owner、next action。陳舊 preflight 要標 stale；health 200 與心跳不能代表稿件可錄。
+- deadline 前主動升級給**工程值班 owner**；只有真正的本人交易／公開承諾／方向裁決才問主持人。不能寫「交 Code」卻沒有實際收件與承接回執。
+- 配額不足且必需 reviewer 缺席時，按既定邊界誠實延期／通知；不得把同模型新 session 當跨模型簽字或沿用舊 PASS。
+
+## 8. 分期工單與回滾
+
+「P3 owner」指本 repo 工程主責；Claude 負責內容側複審、Codex 負責來源／版本／營運反證，Pi 負責測試與文件一致性。P2 launcher 工作另派 P2 owner；同模型不冒充獨立簽字。
+
+| 工單 | 修改範圍（現有／擬新增） | owner／相依 | 完成證據與回滾 |
+|---|---|---|---|
+| R01 固定需求盤點／現況看板 | 本附件、既有 receipt 的只讀 ops projection | P3；先做 | 不同 lane 紅燈不互蓋、陳舊 state 負例；移除投影不影響 authority |
+| R02 subscription-only worker | P2 既有 launcher／preflight＋P3 provider policy | P2＋P3；R01 | API override／helper／cloud route 拒絕、訂閱限額、額外付費關閉證據；回滾停模型派工，絕不回 API |
+| R03 錄後薄 runner | 擬 `tools/run-podcast-postrecord-job.mjs`／tests；複用 RSS／ASR／builder／selection／sync | P3＋Claude複審；R02 | 下節全部負例、真實音檔 staging 鏈；停 timer 保留版本／receipt |
+| R04 提前研究／預稿 | author job、brief／handoff及對應 tests | P3＋Claude；R01 | T−1 真實截點、錄音日受控差分，R059及Friday窗口不退化；關閉 prewrite 不刪除當前作品 |
+| R05 共享鎖／資源隔離 | production tick、production-lock、systemd service | P3＋Codex；R01 | 圖卡／ASR慢或失效不拖 delivery、雙 writer 負例、真實崩潰恢復；恢復舊鎖模式暫停競爭 lane |
+| R06 Notion及通知收據 | 既有 sync／notify，補明確 readback_at／來源綁定 | P3；R03 | remote drift、作者修改、發送失敗可續接，不能重叫模型；停止外寫保留 pending |
+| R07 正式 release／cutover | 擬正式 runtime entry、systemd production units、host config及runbook；不改臨時 runner混充 | 環境主責＋P3；R02/R03/R06 | 測試 VM 真部署、原件歷史可重驗、雙 host sole writer、目標主機 native receipt；回到已驗 release，未結束 lane 不換writer |
+| R08 兩週自然營運驗收 | `review/` 具名 receipt/index，不新增規則引擎 | P3＋兩方複核；R07及R04/R05/R06完成 | 四次週三／五稿件、至少各一次週四／六研究來源鏈；公開阅读線按授權另驗，失敗不補假未來結果 |
+
+首波優先 R01→R02→R03/R06→R07：先補真實遺漏的錄後鏈與正式接線，這一階段只承諾「常駐runtime＋錄後研究來源」。R04/R05逐一在 staging 驗過並滾動交付；兩者及R06通過後才进入R08，宣稱完整無開發聊天的錄前製作。不得把首波切換成功說成整套節目改善已完成。
+
+R01 同批納入已查實的 preflight 通知分類與正常中間狀態節流；R03 納入 producer/reviewer identity 驗證及 ASR 公開同步門檻；R07 以現有 `formal-vm-runtime` 候選為起點複審，不承諾直接合併。每項子工單都要有負例與自然回執，不能以「已列規格」結案。
+
+### Release 清單
+
+pin code commit、依賴鎖、模型／prompt、P1/P2 host config 和可信歷史證據；runtime state、音檔／raw與 receipts 單獨備份／恢復。先在 staging 可控目錄建立必要原件與主機自己的登錄，不搬祕密或整份開發 queue。測試前與恢復後覈對 content hashes；正式不做安裝／build／模型下載實驗。
+
+切換當天：暫停舊 production timers → 等子程序全停 → 備份狀態與 writer identity → 部署已驗 release／host config → 重驗原件和單 writer → 受控 live job → 驗外部讀回／通知 → 開正式 timers。需要獨立部署授權，本輪未執行。
+
+回滾不覆寫外部頁面／已發佈事實；先停新派工再確認子程序結束，回既有已驗 code，沿 durable receipts reconcile。備份恢復不能讓同音檔重複轉錄或重放已完成發佈。
+
+## 9. 驗收不能省的負例與自然證據
+
+### 機器／隔離測試
+
+1. RSS最新不是目標集／重複同前綴／未來 pubDate／缺 enclosure／超時。
+2. enclosure redirect到內網、僞mp3、截斷、磁碟不足、中斷 `.part`。
+3. 同 SHA NOOP、新 SHA不覆蓋舊 authority、重啓補 backlog、不重新消費已完成 Notion版本。
+4. ASR無模型、OOM、超時、空SRT、疑似廣告／數字識別；只記草稿，不補假聽校。
+5. 產出方自選被拒、選定 SHA drift、選擇 receipt有而pointer缺的受控續接、未實現rebind不偷改。
+6. Notion page缺失、作者修改、unknown blocks、讀回時間缺失、網絡半途斷。
+7. API key／helper／cloud provider優先序、auth失效、訂閱額度到頂；付費回退調用次數必須爲0。
+8. 圖卡持鎖／ASR高負載不遮蔽deadline通知；child還活不能釋鎖；兩機同lane不雙寫。
+9. R059正常／休市／來源ready後消失，Friday遇週五休市，取消集、跨日重啓、late-start。
+10. 研究／口播／事件帳不同版被提早報出；相同問題重試不消費新輪次，真實內容修訂重籤當版。
+
+修改相關代碼後跑既有 `npm run test:podcast-runtime`，新增gate再跑negative fixtures；完整suite與自然排程分開記。這輪是文檔／調研交付，**未聲稱這些新功能或測試已經PASS**。
+
+### 自然驗收證據包
+
+必須由約定排程自身觸發，不以手動 Run now替代：timer事件時間、job_id、當集exact來源／SHA、階段時長、模型用量／登錄模式、selected authority、Notion remote readback、通知送達。週四一次、週六一次，且至少一集沒開開發對話也完成錄前。
+
+建議兩週統計：準時交可錄稿比例、必要來源就緒到交付時長、第一次實質審查通過率、人工救火次數／原因、逐字稿欠件年齡、重複模型呼叫數、配額阻塞、通知失敗。目標四次錄前都達批准deadline、週四／六無靜默漏件、API／credits調用0；未達就保留 failed case／工單，不用平均數掩蓋單集遲交。
+
+## 10. 尚需本人裁示的最小清單
+
+1. 正式主機部署授權與「正式 VM 原生訂閱 worker」方案；未驗證登入前不上線。
+2. 週三／五最晚希望幾點拿到可錄稿、週四／六錄後起始時刻；本規格90分鐘／08:00是提案。
+3. 訂閱達到上限、必要審查仍未完成時，接受延期／暫停的通知規則；若要改雙審門檻須另案明示，不隱含在本次授權。
+
+若希望未逐字人工校對的 `asr_draft` 也自動送到 Notion 閱讀頁，須另外明示允許的標示與審查門檻；預設不外送，因此**不需要等這項裁示才能實作音檔下載、ASR與下集研究交接**。Telegram 回覆持倉的專用通道是後續選項，不作首波正式接線的前置，且須另驗身份、episode及防重放。
+
+不再詢問已經固定的節目單元、既有周四／六需求、每集是否要Notion；它們按既有出處實現。
+
+## 11. 三方審查與 MCP證據
+
+父方 Pi 已執行 Verify tier：`list_projects`、兩project `index_status`、`search_graph`、`trace_path(runAuthorJob,both,depth=1)`、exact paths `check_index_coverage`，再讀現行 source。
+
+- `podcast-runtime-review`：generation `2026-10-07T14:05:35Z`；author/delivery metadata_changed，source fallback；production tick／RSS sync／ASR wrapper／builder／authority／selection metadata_match。fast排除188檔，不能作全repo無功能的負向證明。
+- trace：runAuthorJob 33 callees / 2 callers，包含 deliveryInputs、resolveAuthorWindow、callModel；graph只輔助導航，現行code爲準。
+- `jcv-podcast-temp-review`：舊generation `2026-10-07T03:37:38Z`；本輪refresh aborted_previous_preserved，未冒稱刷新成功。
+
+另外兩方的真實輸出與MCP使用說明落在本目錄；第一輪綜合裁決見 `REVIEW.md`，後續交換／修訂／同版簽收見 `MUTUAL-REVIEW.md`。Pi與Codex是同模型側，不冒稱三獨立模型簽字。最終簽收必須綁相同SPEC原始bytes的SHA；設計簽收不是正式功能或內容品質保證。
+
+## 12. 互審補強：可直接實作的接線契約
+
+本節全部為新工程要求。命令／狀態名稱是提案，不能當現有功能。變更各工具時保留legacy呼叫與原件，新增負例，不以手動搬檔／改SHA代替實作。
+
+### 12.1 builder候選、首次升格與版本保護（R03）
+
+分開兩個cache identity：
+- ASR：episode、音檔SHA、engine與依賴版本、模型檔manifest、prompt／辨識參數digest。
+- builder：SRT SHA、builder與實際依賴版本、asr-fixes、speakers、drop-cues、keep-repeats、gap-recovery、published-audio-source、recording-corrections的SHA／缺席標記。以實際receipt欄位及傳遞依賴驗，不能只hash兩個檔。
+
+改修正表只重跑builder，不重跑ASR；只補Notion／通知更不重跑這兩步。NOOP必須同identity且所有對應output hashes完整相符；輸出缺件／drift不是NOOP。
+
+下載及ASR也使用immutable job root，不只隔離builder。新音檔按audio SHA存job資產、SRT與prompt／engine輸出按ASR identity存job；P3 transcribe wrapper新增有界output-root契約並驗實際engine所有寫入位置，不假定現有engine已接受新參數、不偷偷將輸出回寫ep第一層。已選定root的原音檔、SRT、published-audio-source及其原件同樣零覆寫；新版本僅保存在job。first-install若需對既有legacy source建立binding，journal列清楚來源path／SHA與ownership；未知或不同root source先停止對帳，不能先換來源再宣稱稿沒變。
+
+現有builder直接寫root五份產物，無`--out-dir`。R03先抽可測的render/build函式或新增明確bounded output參數：讀真實episode原件，輸出到`data/transcript-jobs/<ep>/<build-id>/candidate/`，禁止symlink／越界；候選階段不呼叫會改root的post-transcript voice。完整產物與manifest在候選內一次驗過，從原音檔／SRT一路可追。
+
+為相容現有authority只認ep第一層，首次升格使用既有檔名：`ep<N>-逐字稿.md`、timing、collapsed-cues、shorts-candidates與`transcript-receipt.json`。不把候選子目錄／新副檔名當成已被既有consumer接受。
+
+首次升格流程：取得該ep錄後writer鎖→重驗候選與root ownership→寫PREPARING journal、保存目標期望hash→以exclusive create／同版續接寫入產物→receipt最後寫入→校驗所有hash→journal COMMITTED→才列為可選候選並啟動selection。所有相關candidate列檔／brief入口新增未commit保護；不讓半套root被選走。若中斷只能依同journal驗已寫bytes後補缺，任一不同就停止，不能覆蓋本人檔案。
+
+**receipt path轉接：** 候選receipt的outputs指向job root，不能原樣搬到ep root。commit前產新的root-addressed v1 transcript receipt：outputs path使用現有canonical相對路徑，sha／bytes由實際首次安裝檔驗過，來源identity仍指向保留的原件；在job manifest明列candidate→root mapping、兩receipt SHA與同一build-id。root authority列候選時必須認covered asr_draft及有效provenance，不能選unknown繞過錯path。candidate receipt保留不改；每項首次source binding也經同journal完整性檢查。legacy v1 receipt與已選定根檔不追補。
+
+post-transcript voice在COMMITTED後才另執行，維持既有衍生候選用途／不自動升格詞庫。voice失敗只記自己的GAP及補跑receipt，不使已合法研究authority倒退、不重ASR／builder，也不改selected bytes。
+
+已有有效authority時不自動覆寫任何root transcript及來源receipt；相同版本直接讀回選定結果，新版本只保存在job candidate並回`REVISION_REQUIRES_REBIND`。沒有authority但root已有未知／人工版本同樣停止並具名對帳。controlled rebind仍另案，不阻首次自動鏈完成。
+
+selection任務由parent產生producer-run／reviewer-run lineage，審閱者只交stdout判定與exact input／output SHA，parent驗後代執行既有selection CLI並讀回authority。兩個run不同仍不夠：reviewer不可在producer ancestry或可寫候選工序中，角色／run identity須來自launcher觀測而非任意`--by`字串。這是可信工作區的程序證據，不冒稱OS／密碼學隔離；P2若尚無可驗的唯讀worker邊界，改用實際非產出方人工核對，pending不假稱自動成功。
+
+**v1相容與聽校真值：** 現有selection欄位是封閉集合，R03不在既有v1收據塞producer／run欄位。新增機器審閱證據放`data/transcript-jobs/<ep>/<build-id>/selection-review.json`，綁producer／reviewer觀測與輸入SHA，parent驗過才執行v1首次選定；側錄選定收據SHA及authority generation。新job驗收必須同時驗此sidecar與既有authority，歷史v1不追補、不被新側錄要求判紅。尤其**模型審閱不得傳現有`--review-evidence`參數**，該參數會升為human_reviewed；新ASR job維持有provenance的asr_draft，unknown僅是legacy真實狀態，不擅自升格。只有真正人工聽校、綁同SHA的證據才可使用現有人工參數。若未來schema v2，另加向後相容解析與明確migration，不倒改歷史bytes。
+
+首次自動選定另有SELECTING→RESEARCH_SOURCE_READY job journal。pointer已落地但sidecar尚未綁選定SHA的crash，只在selected SHA／bytes與reviewed subject、producer lineage全部相符時補記sidecar，不重叫模型／不另選一次；不同即REPAIR_REQUIRED。首次auto transaction期間，downstream brief維持pending直到sidecar與authority讀回一致；這是新job的guard，不回頭要求歷史v1補證據。完成後才解除guard，voice另走獨立衍生receipt。
+
+研究來源ready獨立於公開閱讀ready。公開版審查必須綁exact文本與來源、標明未校疑點及廣告界線；任一未獲允許的數字／股名疑點不直接公開。未授權ASR自動同步時，頁面狀態為pending，已合法選定的研究來源照供下集。只更正公開閱讀版不得無聲替換已凍結研究authority。
+
+### 12.2 T−1 preparation與air-date正式交接（R04）
+
+新preparation只接受registry已明列的exact planned/in_production ep、air-date、slot與既有題目交接。沒有合法target／前集來源先記缺口，不能從目錄猜集號、假造witness或跳過rollover規則。
+
+T−1輸入用途明標preparation，存`data/author-jobs/<ep>/preparation/<input-id>/`：驗過preclose、選定前集transcript、既有題目／課表、方法原件及持倉已確認版本各綁SHA／bytes。只產預研究、可預寫章節與remaining-input清單，不產當日market claim、完整Friday結果或可錄簽字；**不寫root source-freeze、method-snapshots、official research/writing brief或Friday canonical pair**，不可把缺air-date市場的preparation偽裝成完整official research brief。方法hash只記preparation receipt，與正式方法快照區隔。
+
+air-date必要來源就緒後，走現有正式handoff／brief builder與methods/source-freeze，並加入受控採用preparation的lineage：比對T−1方法及全部實際採用來源；未變可重用exact證據，變動列diff與受影響章節／主張，方法變動也須再判適用。未採用的候選不全量重算。正式方法版以此次合法正式freeze為準；preparation方法不同則相關內容必須重評，不把昨日快照無聲塞進當日manifest。正式brief全部required_inputs仍須過原check；preparation摘要不取代原件。週三R059市場與Friday正式開獎結果必須由當日合法producer補齊，缺件就WAITING_SOURCE＋deadline，不借昨天資料放行。
+
+來源READY後下一個tick即可啟動air-date author，不再以16:30／18:30作最早開始門；保留日期／slot／錄完保護及最晚停止時間。原窗口限額轉成episode-wide計數，**包含preparation與當日修訂**：author最多6次模型呼叫（原兩窗各最多research＋writing＋一次revision的上界）；delivery仍最多2輪、每輪最多3次呼叫；cards仍原兩輪上界，mainline按原policy計，不用換phase重置。正式實作須比對原policy及所有call sites；若原實際上界更低採低者，不擴額度。純prepare／Notion／通知重試不扣模型輪次。15:10來源齊全就不能空等16:30，但已用完episode預算照實升級，沒有自動第三輪review。
+
+現有Friday pair producer不覆寫已存在的不同canonical。首波preparation不升格事件pair，當日合法research／writing才升格；這仍無法解決已升格後寫稿修訂的不同版，因此完整R04必須實作同ep未錄／未發布的受控pair revision：持writer guard、驗old pair及source baseline、封存舊bytes與簽字→暫停相關consumer→驗新pair／research／稿各自一致→PREPARING revision journal→成對替換及重綁受影響brief／review→COMMITTED後重跑完整錄前gate。
+
+官方research brief已消費後，現有builder／freeze不能直接重寫。新增controlled-revision入口只接受parent持有的revision transaction及舊SHA，封存舊official brief／source-freeze／method manifest／staged review，產新brief與manifest lineage、相同方法snapshots可重用但manifest綁新brief SHA；source-freeze與其消費者同批切到新revision。其讀入期間一律受同transaction保護，不能拿一個手動CLI旗標繞過immutable檢查。方法／主題等需要本人裁決的改動仍守原規範，普通編輯修訂不新增人工審批。
+
+Crash recovery只能完成同transaction或恢復verified舊版整對與整套brief／freeze；consumer在PREPARING或無法確認commit時BLOCK，不讓一半新一半舊被消費、不先刪canonical、不touch mtime製造事前性。新accepted簽字必須綁新subject，舊簽字僅封存不重用。已錄stop marker／binding即拒絕此路徑。此工程屬完整R04，不假稱R07首波已具備。
+
+### 12.3 subscription-only放行條件（R02）
+
+provider policy只在已證實以下全部成立時放行：允許的provider CLI／模型版本、該主機當前原生訂閱登入、effective credential路由非API／cloud／gateway、extra usage／credits及另計費模式已關閉、CLI非互動可用。任一unknown或衝突回`COST_POLICY_UNVERIFIED`，零模型spawn；不是先跑再算費。證據須綁帳號識別的hash、worker設定digest、讀回時間與政策版；不儲存token。計費證據記`evidence_kind=machine|owner_attested`與實際讀回原件／日期，人工讀回不可報成機器保證，沒有關閉證據就是UNKNOWN。有效期限為配置，預設24小時，登入／設定／版本變更立即失效，過期先重驗；人工設定證據不能宣稱能偵測遠端在有效期內偷偷變更，故部署前仍需本人維持禁用額外費並以帳單對帳驗證。
+
+模型允許清單與reviewer模式為配置，不在規格偷偷改已裁定模型。配額不足、policy未驗、登入失效都不自動替換模型／買credits／API fallback。限制檢查與一般資料API憑證分離，不因移除模型key破壞Notion／Telegram。完整政策由P2 owner實作，P3每次派工驗有效receipt。
+
+### 12.4 owner、通知與不依賴開發聊天的輸入（R01/R06）
+
+正式host配置必須指定實際工程值班收件端與承接方式，不能只填模型名／Code；未配置不啟用production timers。沿用現有通知state增補incident_id、source_version、due_at、transport_receipt、ack_at／ack_actor、retry_at及resolution，不新建第二份製作authority。通知worker不拿長製作鎖。
+
+同incident的發送共三次、首次＋5／15分鐘重試；30分鐘未獲工程ACK另發deadline escalation，不視為新模型修稿輪。transport accepted僅是送出，ACK須經指定operational入口確認；沒有ACK不能顯示「已承接」。工程診斷／來源補查屬批准playbook才自動執行；改code只能到開發／staging走release，不讓AI在正式runtime原地修程式。
+
+第一版本人交易回覆採有界的P3 operational CLI／檔案提交入口，沿用既有holdings schema與signoff：exact ep、涵蓋到何時、本人確認原文／身份、交易明細或明確「沒有新交易」。parent檢查ep/date／input hash並產accepted receipt，已凍結後有新交易須受控revision，不能默認未回覆=無交易。入口僅允許已授權的本人／操作者，保留真實來源，不由模型假冒本人。具名操作命令提案為`podcast-ops holdings --episode ep<N> --request-id <id> --input <json>`與`podcast-ops acknowledge --incident <id>`；parent依本機授權身份、request nonce／期限、exact輸入SHA驗證，nonce消費後不可跨集重放，規則不接受一般模型任意聲稱本人。
+
+這條是R01需交付的程式能力，部署前須驗本人／指定操作者確實可用的操作端（例如本人現有安全遠端終端）；若本人無法使用這個端，則完整R08前必須包同parser的已授權回覆adapter，不能「未來手機UI」就簽收無聊天成功。首波若仍經Code轉錄，回執明記人工介入，不能宣稱已達完整無聊天營運。核心不以尚未驗收的Telegram webhook或P2 live dispatch為前置，手機端實作另守身份與防重放，不新增逐件審批。
+
+### 12.5 deadline、queue與可驗收完成（R01/R05/R08）
+
+同時量兩個時鐘：本人批准的固定交稿deadline D（端到端）與必要來源ready_at（服務延遲）。未ready仍可能違反D並必須提醒，不能反覆刷新ready_at把遲交藏掉；重大input revision另記影響，不抹去原deadline。D未配置不啟用自動可錄承諾；本提案90分鐘是驗收目標，不是保證或批准時間。
+
+priority固定：deadline監控獨立保留執行資源；內容工作為錄前來源／主筆／delivery＞圖卡／ASR背景，同時最多一個ASR。隊列可在未spawn前延後背景工作，已spawn不任意kill以免留下半寫；需要中止走group termination＋journal。資源預算與單次timeout用staging完整真音檔及稿件實測設定，未量測不增加正式主機配額。
+
+有限timeout工程預設：每次author模型45分鐘，delivery reviewer沿當版`MODEL_TIMEOUT_MS`預設8分鐘，不把author handoff的20分鐘誤稱reviewer上界；獨立author service120分鐘、delivery service75分鐘、ASR service90分鐘、ops tick5分鐘，整個process group/cgroup逾時終止並保留journal，不能只殺直接child。R05切獨立lane service後才使用以上service限額，舊shared tick不得套短timeout誤殺另一lane。實測超出預設先failed／報owner，不在正式自動調大，調整值在staging重驗。同一任務不因重啟重設模型次數或deadline。ASR長到接近90分鐘仍不證明錄前能準時；R08必須跑併發負載與配額耗盡負例。
+
+第一階段cutover驗收常駐／單writer／錄後研究來源；完整R08另須T−1／revision／通知與owner-input、錄前資源隔離全部負例通過，並留至少四次正常節目與各一次週四／六自然來源鏈。外部授權／帳號設定未完成即阻部署，不能拿「設計已簽收」說可運行。
+
+每次最終方案簽收附SPEC_SHA256、design-only verdict、接受／反駁回應及未解重大項。三方同版無P0/P1才稱「規格互審完成」；實作、staging、正式受控讀回與自然排程是後面的獨立完成線。交付先在對話貼可閱讀的結論與待裁示，不再只給local links；Notion規格書外送另核現有程式scope，未授權不冒用節目頁同步器。
+SUBJECT_SHA256=cc12deab34c9f3ac8a08698558f1dfba519fc889e13bb20faa6c93033eb484f4
+（用 `sha256sum` 實算，和指定值相符；shared-context check PASS rev5；host 是 jcv-code-dev；全程只讀）
+
+VERDICT=ACCEPT（只是設計簽收，不代表已實作或可部署）
+
+BLOCKERS=0
+
+## 我第二輪提的問題，現在都解了
+
+- **P0-A 逐字稿被覆寫**：§12.1 已解。
+  - 新產物先放在 `data/transcript-jobs/<ep>/<build-id>/candidate/`；只要已經有 authority（已選定的正式版），就不再寫集資料夾第一層；新版本只回 `REVISION_REQUIRES_REBIND`。
+  - 舊的 v1 收據欄位不動，新證據另外放 sidecar 檔。
+  - 規格禁止模型審閱傳 `--review-evidence`，這是對的。因為 source（transcript-authority 272–276）裡，只要傳了這個參數，狀態就會直接升成 human_reviewed（等於宣稱人工聽校過）。
+  - 補充：brief 端在還沒有 authority 時本來就會擋下（brief 717–721）。所以「未 commit 保護」主要是防 selection CLI 選到寫一半的檔案。
+- **P0-B T−1 凍死錄音日**：§12.2 已解。T−1 不寫 root 的 freeze、methods、official brief 和 Friday pair，只寫 preparation receipt，所以錄音日的正式凍結不受影響。
+- **P1-C 空等時窗**：已解。來源 ready 後下一個 tick 就開跑。「最多 6 次」我對過 source：兩個時窗，每窗 research＋writing＋`SAME_WINDOW_REVISION_LIMIT=1`，加起來剛好 6，沒有擴額度。
+- **P1-D 研究／公開兩線、P1-E 首波和 R08 分開、P1-F 持倉回覆、P1-H 參數和架構分開**：分別在 §3、§5.2、§8、§12.4、§12.5 落實。
+- **P1-G 計費三態**：計費狀態不明就零 spawn，接受。另外建議 receipt 加 `evidence_kind=machine|owner_attested`，不然報表會把「本人讀回」寫成「機器證明」。這條不擋簽收。
+
+## 對方最強反證
+
+- **Codex P0-02（root 產物改用 digest 命名）**：我仍反對，而且有 source 根據。transcript-tiers 8–41 只認固定檔名 `ep<N>-逐字稿.md`，另外任何檔名含集號的 `.txt` 都會自動被當成候選。結果是：digest 命名的 md 不會成為候選，digest 命名的 txt 反而會被誤收。主責採的「首次升格沿用既有檔名」改動範圍最小，比較安全。
+- **Codex P0-03 revision transaction、P1-05 `TimeoutStartSec=infinity`、P1-06 回覆 adapter**：都已採用。Friday pair revision 放在完整 R04，首波不宣稱有這功能，跟我第二輪「首波禁止收盤前升格」不衝突。
+- **Pi 的雙時鐘**：§12.5 已經分開量 D（本人固定交稿期限）和 ready_at（來源就緒時間），已解。
+
+## 殘餘勘誤（P2，不擋簽收）
+
+1. **delivery timeout 數字和現行程式不符**。§12.5 寫「delivery reviewer 20 分鐘，沿現有上界」，但現行 `MODEL_TIMEOUT_MS` 預設是 8 分鐘（delivery 59–61，formal 分支也一樣）。20 分鐘其實是 author 的 handoff prepare（author 203）。建議改成：「delivery reviewer 沿現有 `MODEL_TIMEOUT_MS`（預設 8 分鐘），要調大須先 staging 實測。」
+2. **ASR 輸出位置沒寫明**。ASR 的 SRT／TXT 如果落進集資料夾第一層，就會被 tier 規則當成「還沒 commit 的候選」。建議補一句：「ASR 輸出不落 ep 第一層。」
+3. **sidecar 和 voice 的續接沒寫**。建議補一句：「v1 已選定但 sidecar 還沒補記時，只有 selected SHA 等於 reviewed SHA 才補記，不同就 REPAIR_REQUIRED；COMMITTED 之後由 parent 跑一次 voice 候選，失敗照現行記 GAP，不回滾 authority。」
+
+主責如果改字，SHA 就會變，三方要重新簽同一份 bytes。不改的話，這三條直接帶進 R03／R05 工單。
+
+## MCP 證據
+
+- 用的是 Claude Code 掛的 codebase-memory-mcp 服務，不是 native CLI。
+- `index_status`：project podcast-runtime-review，generation 2026-10-07T14:05:35Z，狀態 ready，188 檔沒索引。
+- `search_graph` 有跑。
+- `trace_path`：`listTranscriptCandidates` inbound 有 5 個 caller；`runPostTranscriptVoice` 的 caller 只有 build-transcript。
+- `check_index_coverage` 查了 8 個路徑：author、brief、delivery 是 metadata_changed，所以改讀當版 source；其他是 metadata_match，引用的地方也都逐一讀過 source。
+- 沒刷新索引、沒改檔、沒派其他模型。這份只代表 Claude 簽，不代 Codex 或 Pi 簽。
+SUBJECT_SHA256=cc12deab34c9f3ac8a08698558f1dfba519fc889e13bb20faa6c93033eb484f4
+VERDICT=ACCEPT
+BLOCKERS=0
+
+完整讀過本版規格及 Claude／Codex／Pi 第二輪原件；結束前重算 SHA 仍相同。以下只簽 Codex 的設計判定，不代另一方簽字。§12 已把重大缺口補成可實作契約，尚未執行實作本身不構成本輪 blocker。
+
+1. **P1-01 關閉；接受 Claude P1-D、Pi P1-PI-01。** 圖與狀態機已拆研究來源、公開閱讀兩線。合法 authority 可供下集，公開版另經審查、授權及讀回；Notion pending 不倒灌研究。未校 ASR 預設不外送，公開閱讀版修正也不得無聲替換研究 authority，原先正文與圖不一致已解。
+
+2. **P0-02 關閉；接受 Claude P0-A、Pi P1-PI-02 的反證。** source 確認 builder 原地寫 root、authority 只認第一層且 v1 欄位閉合。我撤回新增 version root 檔名的必要性：bounded candidate、首次 exclusive transaction、receipt 最後寫與未 commit consumer 保護，已能維持最小相容。既有 authority 零 root 覆寫，新版僅留候選；ASR／build cache 分開。run-bound 證據放 sidecar，首次選定讀回後綁收據 SHA，不追補歷史；模型判定禁止使用會升格 human_reviewed 的參數。
+
+3. **P0-03 關閉；接受 Claude P0-B／P1-C、Pi P1-PI-03。** preparation 不碰正式 brief、freeze、方法快照及事件 pair；當日採用須比較來源與方法，再完成正式交接。開始門改為 ready-driven，preparation 納入每集總預算。接受 Claude「收盤前不升格」作首波限制；仍維持已升格後寫稿修訂需要 transaction，因前者無法解決後者。完整 R04 現已規定整套 brief／freeze／manifest 與 pair 同版切換、舊版封存、PREPARING 阻讀及整套恢復，沒有把人工刪檔當 revision。
+
+4. **P0-04 關閉；接受 Claude P1-G、Pi P1-PI-05。** unknown／衝突零 spawn，放行 receipt 綁主機登入、設定 digest、政策版與有效期，設定或版本改變即失效。遠端付費設定無法即時偵測的限制已明列；本輪訂閱登入不能證明新增帳單為零。這是待實作防護，規格未冒稱已有機械保證。
+
+5. **P1-05 關閉；接受 Claude P1-E／P1-H、Pi P1-PI-04。** R07 只承諾常駐、單 writer 與錄後研究來源；完整 R08 另須 R04／R05／R06、revision 及 owner-input。有限 service／child timeout、單 ASR、監控保留資源均已列明，重啟不得重設輪次或 deadline。接受 Pi 的雙時鐘反證：缺來源仍可能逾固定期限，90 分鐘只是驗收目標。配置授權待完成阻部署，不再被拿來遮蔽架構缺口。
+
+6. **P1-06 關閉；接受 Claude P1-F、Pi P1-PI-06。** 值班配置必須有實際收件及承接入口，transport 與 ACK 分記。本人回覆沿既有 schema，驗身份、ep、nonce、期限及輸入 SHA；部署前驗本人確實能用。不能使用 CLI 時，完整 R08 前須完成同 parser adapter；首波人工轉錄明記介入，不能簽成無聊天成功。規格外送與節目頁同步 scope 也已分清。
+
+本輪實跑同服務 **`codebase-memory-mcp cli`**，未出現 native MCP 工具：依序 `index_status`、`search_graph`、`trace_path(both, depth=1)`、九路徑 `check_index_coverage`。project=`podcast-runtime-review`，generation=`2026-10-07T14:05:35Z`。追查 authority 與 Friday promotion；author／delivery／brief builder 為 metadata_changed，已讀當版 source，其餘關鍵 builder／tiers／authority／pair 亦定點核對。fast 排除 188 檔，不作全面不存在證明。未刷新索引、改檔、部署、製作 job、讀憑證或再派模型。
+
+# Pi第三輪自審
+
+SUBJECT_SHA256=cc12deab34c9f3ac8a08698558f1dfba519fc889e13bb20faa6c93033eb484f4
+VERDICT=REVISE
+BLOCKERS=2
+
+承認主責修文仍有兩個producer契約需補到文字，不能因Codex已ACCEPT就跳過。
+
+1. P1-PI-R3-01：candidate receipt在不同output root生成後，outputs[*].path可能仍指向job子目錄。直接搬同一receipt到ep root會讓authority不認covered產物（當版transcriptReceiptFor/listTranscriptCandidates）。首次升格必須重產root-addressed v1 receipt，其來源identity／產物bytes仍與candidate一致，sidecar綁兩receipt SHA與明確path mapping；不可把候選receipt原樣移作canonical，也不容選定unknown掩蓋缺失。
+2. P1-PI-R3-02：已選定root稿未寫，不代表其audio／SRT／published-audio-source不被ASR前步驟間接覆寫。下載與transcribe也須在immutable job root，不能保護builder卻讓前段換掉既有source鏈。新版只產job version；first-install journal納入必要首次source binding，已有不同root來源零覆寫。voice衍生工序需在commit後独立receipt，失敗只補voice、不重轉錄／重build／不改authority。
+
+其餘接受兩方R2反證與§12修法；Codex R3撤回必須新增root命名的主張是合理取捨，最小相容仍能保護第一版。T−1不freeze root、day-ready啟動、controlled pair／brief revision及營運入口不再靠空規範。
+
+MCP本輪native index_status、search_graph、trace_path(selectTranscript,both,depth1)、check_index_coverage八路徑；generation2026-10-07T14:05:35Z。author/delivery/brief changed，不以graph代source；本輪讀authority58–89／247–295、buildersource_audio及輸出段、post-transcript-voice全檔、author窗口與模型計數、brief正式市場／freeze保護；fast188排除仍不證全repo。
+
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc 'sha256sum podcast/review/production-reliability-2026-10-09/r4/spec-input.md
+wc -l podcast/review/production-reliability-2026-10-09/r4/spec-input.md
+cat podcast/review/production-reliability-2026-10-09/r4/spec-input.md' in /home/chenkuichen/app/jcv-podcast
+ succeeded in 0ms:
+281222a6c984607c3ceffd5d24a9b436f96632c7194da5c0771594a8f22b49ef  podcast/review/production-reliability-2026-10-09/r4/spec-input.md
+338 podcast/review/production-reliability-2026-10-09/r4/spec-input.md
+# 韭菜之聲：零新增模型 API 費用的正式營運規格
+
+日期：2026-10-09；時區：Asia/Taipei。狀態：**工程規格提案；簽收狀態見MUTUAL-REVIEW.md，尚未部署／自然排程驗收，不覆蓋既有製作契約**。本文件只規定未來工程；歷史觀測時間與本輪互審狀態分開記錄。§12細化前文工單與狀態，衝突處以§12的提案設計為準，不改現行程式行為。
+
+## 0. 結論與成功定義
+
+不重做一個萬能 AI agent。把現有節目工具接成「固定製作服務＋既有訂閱 CLI＋離線 ASR」。AI 研究與寫稿只是受限工序；程式掌管日期、來源、版本、續接與通知。正式製作不能依賴主持人在開發對話裡逐步催辦。
+
+成功不是「寫完規範」「tests PASS」「timer active」，而是：
+
+1. 沒有開發聊天，仍依 registry 的週三／週五集型製作並交付當版可錄稿與 Notion 讀回。
+2. 週四、週六會自行查公開音檔、產逐字稿，並完成下一集需要的非產出方權威選定；沒上架會列待辦，不靜默漏掉。
+3. 主持人只須提供無法從來源推得的交易事實、必要的方向裁決與錄音／發布授權，不負責接線、解鎖或拼資料。
+4. 每項承諾都有 producer、consumer、owner、失敗去向、期限與**自然執行證據**。
+5. 不使用新增付費模型 API、usage credits 或自動加購。訂閱配額不足必須明報，不能承諾零費用且無限供給。
+
+本規格不是今日 EP62 的救稿指令，不修改已錄／已發布事實。
+
+## 1. 稽核範圍與已知事實
+
+共用環境頁 revision 5 已 check PASS；目前為 P3 開發工作樹、host `jcv-code-dev`。正式主機職責依共用頁，本輪沒有正式主機 live 查驗或部署。
+
+| 發現 | 證據 | 正確解讀 |
+|---|---|---|
+| 現有 runtime 是當日臨時用途 | `.podcast-local.json`、`tools/run-temporary-vm-lane.mjs`、`review/vm-temporary-runtime-2026-10-09.md` | 日期不符回 EXPIRED；10/10 00:00 expire timer。不能以延長日期取代正式版本 |
+| 現有臨時 lane／timer 沒有錄後音檔／ASR 工序 | 上述 runner 的 `lanes`、`deploy/systemd-user/` 全部 timer／service、相關 trigger 原件 | 有轉錄工具，不等於週四／六的端到端排程已接通；本結論限定本 repo 查覈範圍，未宣稱所有遠端／Mac 都不存在 |
+| 主筆僅在錄音日的 16:30、18:30 windows 執行 | `tools/run-podcast-author-job.mjs` 的 AUTHOR_WINDOWS 與日期／slot 判斷 | T−1 有收料，不代表 T−1 研究／預寫已實現；必須改 producer/consumer，不能只把時刻寫早 |
+| 雙方審查仍有串行依賴 | `tools/run-podcast-delivery-job.mjs` 的 Claude review → Codex review → Claude final review | Codex 讀 Claude memo，再作獨立反證；不是兩份盲審平行。不得把平行方案當現況 |
+| 圖卡與 delivery 工作平行，但 parent 持共同 production lock | `tools/run-podcast-production-tick.mjs`、`lib/production-lock.mjs` | 圖卡 lane 還可能透過共同鎖延後人工 repair；需要拆資源／鎖邊界的工程驗證 |
+| EP62 發生實質退稿 | `data/delivery-jobs/ep62/claude-initial-{1,2}.json`、`codex-review-2.json` | 相對排序尺不一致、事件帳與口播不同版、單家公司推論整族羣；不是全部 gate 都多餘 |
+| local latest 不全是即時真相 | EP62 preflight `checked_at=2026-10-09T04:30:00.827Z`，delivery 兩輪狀態另存 | 12:30 的 OWNER_INPUT_REQUIRED 不可當晚間仍缺交易確認的證據；需比對當版來源與新回執，不倒填舊成功 |
+| 訂閱登入可用 | 本輪 `claude auth status` 為 claude.ai / max；`codex login status` 為 ChatGPT | 不是正式主機可用證明，也不是 usage credits 已關閉證明 |
+| 證據與 gate 有歷史版本／索引限制 | 下方 MCP 紀錄 | 圖譜只用找結構，來源當版 bytes 纔是事實 |
+
+2026-10-09 20:53 左右用正確的 user bus 唯讀查到 10 個 `jcv-podcast-today-*` timer，包含 expire；沒有修改或啟停服務。第一次沒有 user bus 的 `systemctl` 失敗不算排程未運作證據。
+
+### 根因分層
+
+- **已證明**：臨時開發 runtime 與正式常駐接線未同一驗收；錄後自動鏈在本 repo 缺入口；研究／寫稿太晚才開始；有版本一致性與研究尺度問題到審稿時才發現。
+- **結構風險**：巨大規範含 current、legacy 與舊機器路徑，模型容易將參照變成 blocker；重試次數用完後主要靠 Code 人工接回，沒有完整營運值班責任。
+- **待量測假說**：CPUQuota=100%、模型用量、共鎖、ASR／render 競爭是否造成瓶頸。禁止未測就加 VM、改模型或刪 gate。
+- 主持人在開發環境要求內容是環境接線的輸入條件，不是系統可以反覆漏做既定需求的理由。
+
+兩方審查後補驗：`data/vm-runtime/logs/*.err.log` 確有 `VM_RUNTIME_SOURCE_CHANGED`／`VM_RUNTIME_MANIFEST_PIN_MISMATCH`，包含 author／release。開發檔與執行檔共用，使保護性拒跑成為實際製作障礙。**解法是 release 隔離，不是取消 manifest 檢查。** 實際延遲分鐘數還需逐次 job／log 時序對帳，本規格不採用未完整重建的因果估計。
+
+另查到 `renderNotification` 將非 delivery/mainline/calendar 的 lane 名稱預設為「圖卡」；需補 recording-preflight／本人待答分類，避免交易問題被包成圖卡卡關。原件：`tools/lib/production-notify.mjs`。通知節流不能壓掉本人待答、deadline 或失敗送達。
+
+## 2. 成本契約：subscription-only
+
+### 2.1 可以怎麼呼叫
+
+正式 runner 呼叫現有 `launch-claude.sh --local <brief>`、`launch-codex.sh --local <brief>`；不新增模型 HTTP API、不自行抽 OAuth token 當通用 API。公開 RSS／官方資料來源／Notion 既有程式的資料 API，不是本規格禁止的「新增模型 API」。
+
+正式服務帳號在**正式執行端自己的入口**登入已訂閱 CLI；不從開發機搬 `.credentials`、OAuth、API key、session 或原 queue。部署前確認供應商允許該個人使用情境；不共享訂閱給其他人／租戶、不用 Web UI 抓取繞限額。
+
+### 2.2 強制前檢與禁用項
+
+每個模型 child 啟動前留不含祕密的 receipt：provider、CLI version、實際登入方法、模型、policy version、允許的訂閱模式。以下均為新工程要求：
+
+1. dedicated worker 環境拒收模型 API key／bearer override、API base URL、cloud-provider／gateway 路由與 `apiKeyHelper` 等會改計費來源的設定；不能只 unset 一個 key 就稱安全。
+2. Claude extra usage／usage credits、fast mode 的另計費功能不得啟用；不調高 spend limit、不買 credits。若 CLI 無法機械證明帳號付費選項關閉，留本人設定的非祕密讀回證據，狀態為待確認，不能宣稱已達零新增費用。
+3. 訂閱限額／登入失效：記 `SUBSCRIPTION_LIMITED`／`AUTH_REQUIRED`，按 provider 可取得的 reset time 延後，沒有時間則有限重查；不中途換到付費 API。
+4. 同一輸入版本已完成就零新模型呼叫；同版 Notion／下載／通知故障只重試相應程式。
+5. `total_cost_usd` 是 CLI 估價，不等於帳單；報表分列「訂閱用量／估價」「已證實額外費用」「未知」。不把未知寫 $0。
+6. 原有每集自動輪次上限維持；禁止 `--repair` 或改版重置成無限輪。人工修復能否再消耗訂閱額度須有具名權限與 episode-wide 統計，不以「不花 API」當無限重工許可。
+
+官方資料於本輪讀取：
+- [Codex authentication](https://developers.openai.com/codex/auth/)：ChatGPT 與 API key 是不同登入方式。
+- [Claude Code authentication](https://code.claude.com/docs/en/authentication)：多種 credential source 有優先序，訂閱 OAuth 不能保證覆蓋 API key／provider 設定。
+- [Claude Code costs](https://code.claude.com/docs/en/costs)：Pro/Max 有用量限額與另購 usage credits；usage/cost 數字不是 invoice。
+
+本輪兩個 reviewer 透過既有 wrapper，用訂閱登入並移除常見模型 API override；**帳號額外付費設定尚未讀回，不能保證本輪實際新增帳單為零**。不再加第三個模型供應商。
+
+## 3. 正式架構與唯一製作責任
+
+### 主方案：正式 VM 原生訂閱 CLI worker
+
+```text
+正式排程／監控（程式，不叫模型）
+  ├─ T−1 收料／研究交接 → Claude 預研究／預寫
+  ├─ 錄音日必要差分 → 主筆整稿 → 現行互審 → full recording gate
+  │                                           → Notion 讀回 → 通知
+  ├─ 圖卡／正式研究發行（各自完成線、獨立低優先資源）
+  └─ 週四／六 RSS backlog → 下載 → 離線 ASR → builder候選
+                              → 非產出方選定 → 下集 brief
+                                             └→ 公開版審查／授權 → Notion讀回
+```
+
+選這條是為了不依賴 Mac 睡眠／Desktop／人工開對話，也不把尚未驗收的 P2 live OAuth dispatch 當前置。**正式 VM 訂閱登入尚未驗收，因此只是建議主方案，不是已可上線。**
+
+P3 擁有自己的 content、runtime 與 receipt；P1 資料與 P2 launcher 以顯式 host config 路由到已部署版本。不得寫外部 checkout；launcher 的 subscription-only 防護由 P2 owner 修改／驗收，P3 不越權窄修外部 scripts。正式 release 只攜必要工具與可信歷史／原件，不全量複製開發 `.tmp` 或未提交工作樹。
+
+**既有候選先複審，不重做：** 本機已有 `formal-vm-runtime` 分支，本輪讀到 tip `624412f`，包含 `deploy/systemd-user-formal/`、writer-host／mode 防護與 runner 測試。它是候選，不是已合併／已部署證據。R07 先驗此分支的需求差距、source pins、訂閱策略、移轉與自然驗收，再決定沿用哪些改動；不另造功能重複的正式 runner。正式執行的 code release 與開發工作樹分離，製作窗不原地改 runtime code；內容／state 仍需依合法 writer 正常更新，不把「不可修改 code」擴成「稿件不能修」。
+
+### 備案：Mac 訂閱 worker
+
+僅當正式 VM CLI 登入／使用條件無法成立，才選既有 Mac worker。正式 scheduler 提供有界、SHA-bound 任務；worker 回傳有界產物、timeout 與身份／版本證據。Mac 可睡眠、斷網、未登入，因此需 heartbeat 與無 worker deadline；部署既有 dispatch 前先完成真 live task 驗收。這條有更多接線，**不是今天的預設補救**。
+
+同一集同一 lane 只有一個 writer。切換 worker 主機必須暫停舊 writer、確認整個 child group 已結束、對齊版本後才恢復，不能兩機「備用」併發寫。
+
+### 狀態模型：沿用，不另開 registry
+
+沿用 `episode-registry.json`、`data/*-jobs/<ep>/latest.json` 及既有錄音／發布／transcript 收據。可以增加 ops/readiness 投影，但它只引用原件，不成為第二份 authority。
+
+對主持人顯示五條獨立線：可錄稿、Notion、圖卡、實錄逐字稿、公開發布。每條附當版時間與連結；「已錄保護」不等於錄前審查曾 PASS，「ASR 草稿」不等於人類聽校。
+
+## 4. 固定節奏：提前做研究，不偷用未來資料
+
+以下時刻／SLA 是**建議驗收目標**，未獲本人批准，不冒稱既有錄音約定：
+
+| 時點 | 工作與輸出 | 未完成如何處理 |
+|---|---|---|
+| 週二／四 18:30 收料 | 既有 preclose raw；下一集來源及 prior transcript debt 清單 | 缺上集權威／事件帳當晚通知工程 owner，不等錄音日 |
+| T−1 收料驗過後 | Code 完成既有題目／研究交接；Claude 預研究、預寫不依賴當日收盤的章節 | 時間／來源不具事前性就明留 late-start，不補假 preclose |
+| 錄音日 09:30 | 前集、官方交易日曆、provider auth／配額、磁碟、必要持倉輸入 ready check | 只問未確認新交易，一個問題；不把舊裁示再問一次 |
+| 錄音日 12:30 | 研究比較標準／事件條件先審、預稿與確切剩餘差分 | 同期間比較或主題缺口先修上游，不留給整稿後才發現 |
+| 盤後必要來源就緒 | 週三 R059 第一段當日投影；週五正式開獎所需期末價／事件結果 | 必須等的資料明列；不等圖卡、shorts、完整 release |
+| 必要來源就緒後 90 分鐘 | 目標取得當版 full recording gate PASS＋Notion 讀回 | 60 分鐘風險通知、90 分鐘違約通知，具體 lane／owner／下一步 |
+| 確定的錄音目標前 60 分鐘 | 主持人收到「可錄」或單一真停點 | 不用 23:00 才發現兩輪已耗盡；不降低真實資料／審稿門檻 |
+
+### 必須改程式的地方
+
+- 現有 author 僅 air-date 同日；需加入明確 **T−1 preparation phase**，輸出 staged／預研究而不是 recording-ready，記真實來源截點。
+- 上游規劃與正式主筆責任不改。預稿只能承接已交接題目，不能讓 Claude 借提前工作自行重排課表。
+- 盤後差分依受影響段落重整、重簽；當日必要公開市場來源不可以 T−1 預稿代替。週三 EP≥62 R059 保留；Friday 原窗口與主線發行規則保留。
+- reviewer 在研究交接先抓「同期間／同尺」「證據能否支持排序」「事件條件是否已發生」「一家公司是否被擴成整族羣」。這是提早發現，不新增另一份籤核帳或代替最終互審。
+- 保留 Claude 第二讀、Codex 跨模型反證、最後互讀與 full recording gate 的現行順序。真平行審查會改 existing receipt/order 契約，列後續待決提案，不作首波必要條件。
+- 連假先驗 TWSE／TPEx 官方交易日曆，錄音日照 registry；休市不自動停播、不偽造當日 row、不任意取消週五選股，依既有 v3 的首／末交易日窗口。
+
+## 5. 週四、週六錄後自動化：必須交付的完整鏈
+
+### 5.1 排程與 backlog
+
+提案：週四／六 08:00 起始、每 30 分鐘檢查到 12:00；起始未上架只記 `WAITING_PUBLICATION`。有明確預期集卻超過窗口，12:00 發具名提醒；之後每 2 小時檢查至當日 22:00，翌日／下次服務啟動做 overdue backlog reconcile。所有時刻須本人確認。
+
+不是用 active episode 抓「最新一集」。依 registry 掃已排／RSS 可證且尚欠 transcript 的 exact ep，保留跨集 backlog；限制作業併發以免拖慢錄前。週四／六是假日仍跑。停播／cancelled 則按 registry 明確 SKIP。
+
+systemd `Persistent=true` 可補一次漏跑，但**不能取代 backlog**。重啟時由 runner 計算欠件，補跨日只跑錄後 lane，不觸發原有 today-only 錄前 job。
+
+### 5.2 狀態機與冪等
+
+```text
+研究來源線：WAITING_PUBLICATION → RSS_PROVEN → AUDIO_VERIFIED → ASR_RUNNING
+  → ASR_DRAFT_READY → AUTHORITY_REVIEW_PENDING → RESEARCH_SOURCE_READY
+公開閱讀線：READING_REVIEW_PENDING → READING_APPROVED
+  → NOTION_SYNC_PENDING → NOTION_READBACK_VERIFIED
+```
+
+任何步驟另可回 `RETRY_AT`／`REPAIR_REQUIRED`；這些是 proposed 錄後 job 狀態，不冒充現有實現。
+
+1. 同一 RSS item 精確命中 `EP.<N>｜`、guid、pubDate、enclosure。沿用 `sync-published-registry.py` 的驗證語意；`--proof` 只回 URL hash，下載需從**同一份已驗 RSS bytes**解 enclosure，不拿另一輪「最新 URL」拼接。
+2. 下載 `.part` 到 bounded directory，限制 scheme／host／redirect／size，禁止 private-network SSRF；真解碼、duration、bytes、SHA 驗過才 atomic rename。HTTP 200 不代表有效音檔；音檔 provenance 沿用 `published-audio-source.json`，標公開版非母帶及廣告限制。
+3. 同 ep＋audio SHA＋engine/model/prompt/corrections digest 是 ASR 工作 identity。完全相同且 receipt 完整為 NOOP；新音檔／新模型需新 version，不覆寫已選定前集 transcript，不抹掉人工修正。
+4. 沿用 `.venv`＋`tools/transcribe.py`＋已部署離線 Whisper 模型；不使用雲端 speech API。首次下載／模型完整性在 staging 做，正式依 pin；無模型／依賴就 `REPAIR_REQUIRED`，不在錄製日安裝。
+5. 沿用 `build-transcript.mjs --srt … --audio …` 產稿、timing、receipt；明標 `asr_draft`，數字與股名不因機械 PASS 變真值。ASR timeout 先測完整真音檔後設定，不能拿一秒靜音 witness 訂 SLA。
+6. 非產出方讀 exact transcript bytes、來源 receipt 與必要疑點，透過現有 `select-prior-transcript.mjs` 選定。`asr_draft` 可合法作研究脈絡來源，仍不能宣稱已聽校。選擇者不可是產出方或自己代簽；預算／身份不合則 pending，通知工程 owner。該選定需在下集 research 凍結前完成。**現有函式只驗 selectedBy 非空，並未機械保證產出／選定分離**；R03 要綁實際 producer/reviewer run identity 與 exact-byte review receipt，不能只比較「Claude／Codex」兩個字串，也不能追改 EP61 舊事實。
+7. 研究可消費的 ASR 與可公開閱讀的逐字稿是不同門檻。`ep61/published-audio/README.md` 明說未逐字校對不能直接公開同步；預設 ASR 完成只供本機／研究。**不得因 authority 選定成功便自動同步未校公開逐字稿。** 經既有適用內容審查／授權後，才指定本集既有 Notion page ID，先 dry-run/live fetch 核對作者修改，再由既有 podcast sync 程式窄寫、讀回；沒有 page 不新建第二頁，記待修。補 `readback_at` 與當版 projection／remote hash；留未知 blocks 與作者修改。Notion 待審／待同步不阻擋已合法選定來源供下一集 research。
+8. 下集 brief 只消費已選定的 exact bytes。新 ASR 版本不自動換 pointer；rebind 未實作時停下，若要新增 controlled rebind 另建工單與授權，不能手改 authority。
+
+RSS／下載傳輸失敗每個 ep/version 共最多三次呼叫（首次＋兩次重試，等待5／15分鐘；30分鐘為升級提醒而非第四次呼叫）；ASR process failure 自動重試最多一次且不覆蓋成功版本；外部頁面 drift、來源／SHA 損毀、身份衝突零盲重試。未上架屬於等待，不算下載失敗次數。通知另有獨立有限重試；transport接受不等於本人已讀或工程已承接。
+
+## 6. 規範減量：每條規則接到正確工序
+
+不刪資料誠實、交易真值、來源 SHA、雙審與公開授權。首波建立「既有需求接線矩陣」，放本規格附件，只有 pointers，不再抄規則全文：
+
+| 固定要求 | producer / consumer | 阻擋線 | 驗收 |
+|---|---|---|---|
+| 週三／五固定單元、口吻 | 主筆 staged → writing checker／delivery | 錄前 | 當版全文互審＋recording gate |
+| 週三 R059 當日市場回顧 | 共用投影 resolver → brief／writing／gate | 錄前必要來源 | 正常與休市／late-start 負例 |
+| 本人交易事實 | 既有 holdings source／signoff →稿／gate | 涉及持倉的錄前 | 已確認事實、不把缺回覆當沒有交易 |
+| 圖卡及正式主線 | card／mainline jobs →各自 gate | 自己的 release lane | 成品及同版簽名；不反灌錄前 |
+| 原生 Artifact | 原生能力 →獨立回執 | Artifact 自己 | pending 不阻擋錄音 |
+| 週四／六音檔逐字稿 | 新薄 runner →現有 ASR／builder／authority | 錄後；authority 欠件阻下集 research | 自然排程、exact 來源與非產出方選擇 |
+| Notion／通知 | 既有同步／send 程式 →讀回／送達回執 | 各自交付線 | 不是 child exit 0，也不是 review 自述 |
+
+每條現有 gate 必須有適用集型／cohort／lane、輸入、失敗 owner 與動作。只屬排版／風格 review 的項不得默默升級 error；要改變已裁定的 hard gate，列明確裁示，不能藉「優化」擅改。
+
+歷史／過期路徑只留歷史入口，不再注入每輪完整正文。brief 沿已綁定方法快照、role→path 索引和受影響條款提供上下文，疑點回讀原件；不新建競爭 authority、不修改消費中的快照。
+
+**已存在的固定需求不叫臨時加碼。** 新要求先分類：舊規範漏實現／程式 bug／新需求。只有第三種才評估新 scope；前三種都留出處、owner、驗收狀態，不以「已寫文件」關單。
+
+## 7. 可靠性、期限與值班責任
+
+- 錄前優先，圖卡與 ASR 低優先獨立資源池；ASR 同時最多一個。併發模型數量以配額與實測定，不全量三方參與每個步驟。
+- 拆 production lock 前先畫所有共享寫入（canonical、receipt、Notion、state）並負例測試。模型可在只讀快照工作；最終採用與外部寫入仍短鎖＋版本 compare-and-swap。絕不按 lock 年齡刪除／搶鎖。
+- stale lock：先比 PID＋啓動身份＋process group／主機；foreign host／identity 不明零自動接管。保留證據、具名交工程 owner。未來 fencing 若無法跨舊 runner 保證，則先維持人工確認。
+- service timeout 與 child timeout 都有限，超時等整個 group/cgroup 終止才釋鎖；只看到直接 child exit 不夠。監控不拿 producer 鎖，即使 production 卡住仍能通知。
+- 日常狀態必須顯示 observed_at、輸入版本、last success、due_at、retry_at、lane owner、next action。陳舊 preflight 要標 stale；health 200 與心跳不能代表稿件可錄。
+- deadline 前主動升級給**工程值班 owner**；只有真正的本人交易／公開承諾／方向裁決才問主持人。不能寫「交 Code」卻沒有實際收件與承接回執。
+- 配額不足且必需 reviewer 缺席時，按既定邊界誠實延期／通知；不得把同模型新 session 當跨模型簽字或沿用舊 PASS。
+
+## 8. 分期工單與回滾
+
+「P3 owner」指本 repo 工程主責；Claude 負責內容側複審、Codex 負責來源／版本／營運反證，Pi 負責測試與文件一致性。P2 launcher 工作另派 P2 owner；同模型不冒充獨立簽字。
+
+| 工單 | 修改範圍（現有／擬新增） | owner／相依 | 完成證據與回滾 |
+|---|---|---|---|
+| R01 固定需求盤點／現況看板 | 本附件、既有 receipt 的只讀 ops projection | P3；先做 | 不同 lane 紅燈不互蓋、陳舊 state 負例；移除投影不影響 authority |
+| R02 subscription-only worker | P2 既有 launcher／preflight＋P3 provider policy | P2＋P3；R01 | API override／helper／cloud route 拒絕、訂閱限額、額外付費關閉證據；回滾停模型派工，絕不回 API |
+| R03 錄後薄 runner | 擬 `tools/run-podcast-postrecord-job.mjs`／tests；複用 RSS／ASR／builder／selection／sync | P3＋Claude複審；R02 | 下節全部負例、真實音檔 staging 鏈；停 timer 保留版本／receipt |
+| R04 提前研究／預稿 | author job、brief／handoff及對應 tests | P3＋Claude；R01 | T−1 真實截點、錄音日受控差分，R059及Friday窗口不退化；關閉 prewrite 不刪除當前作品 |
+| R05 共享鎖／資源隔離 | production tick、production-lock、systemd service | P3＋Codex；R01 | 圖卡／ASR慢或失效不拖 delivery、雙 writer 負例、真實崩潰恢復；恢復舊鎖模式暫停競爭 lane |
+| R06 Notion及通知收據 | 既有 sync／notify，補明確 readback_at／來源綁定 | P3；R03 | remote drift、作者修改、發送失敗可續接，不能重叫模型；停止外寫保留 pending |
+| R07 正式 release／cutover | 擬正式 runtime entry、systemd production units、host config及runbook；不改臨時 runner混充 | 環境主責＋P3；R02/R03/R06 | 測試 VM 真部署、原件歷史可重驗、雙 host sole writer、目標主機 native receipt；回到已驗 release，未結束 lane 不換writer |
+| R08 兩週自然營運驗收 | `review/` 具名 receipt/index，不新增規則引擎 | P3＋兩方複核；R07及R04/R05/R06完成 | 四次週三／五稿件、至少各一次週四／六研究來源鏈；公開阅读線按授權另驗，失敗不補假未來結果 |
+
+首波優先 R01→R02→R03/R06→R07：先補真實遺漏的錄後鏈與正式接線，這一階段只承諾「常駐runtime＋錄後研究來源」。R04/R05逐一在 staging 驗過並滾動交付；兩者及R06通過後才进入R08，宣稱完整無開發聊天的錄前製作。不得把首波切換成功說成整套節目改善已完成。
+
+R01 同批納入已查實的 preflight 通知分類與正常中間狀態節流；R03 納入 producer/reviewer identity 驗證及 ASR 公開同步門檻；R07 以現有 `formal-vm-runtime` 候選為起點複審，不承諾直接合併。每項子工單都要有負例與自然回執，不能以「已列規格」結案。
+
+### Release 清單
+
+pin code commit、依賴鎖、模型／prompt、P1/P2 host config 和可信歷史證據；runtime state、音檔／raw與 receipts 單獨備份／恢復。先在 staging 可控目錄建立必要原件與主機自己的登錄，不搬祕密或整份開發 queue。測試前與恢復後覈對 content hashes；正式不做安裝／build／模型下載實驗。
+
+切換當天：暫停舊 production timers → 等子程序全停 → 備份狀態與 writer identity → 部署已驗 release／host config → 重驗原件和單 writer → 受控 live job → 驗外部讀回／通知 → 開正式 timers。需要獨立部署授權，本輪未執行。
+
+回滾不覆寫外部頁面／已發佈事實；先停新派工再確認子程序結束，回既有已驗 code，沿 durable receipts reconcile。備份恢復不能讓同音檔重複轉錄或重放已完成發佈。
+
+## 9. 驗收不能省的負例與自然證據
+
+### 機器／隔離測試
+
+1. RSS最新不是目標集／重複同前綴／未來 pubDate／缺 enclosure／超時。
+2. enclosure redirect到內網、僞mp3、截斷、磁碟不足、中斷 `.part`。
+3. 同 SHA NOOP、新 SHA不覆蓋舊 authority、重啓補 backlog、不重新消費已完成 Notion版本。
+4. ASR無模型、OOM、超時、空SRT、疑似廣告／數字識別；只記草稿，不補假聽校。
+5. 產出方自選被拒、選定 SHA drift、選擇 receipt有而pointer缺的受控續接、未實現rebind不偷改。
+6. Notion page缺失、作者修改、unknown blocks、讀回時間缺失、網絡半途斷。
+7. API key／helper／cloud provider優先序、auth失效、訂閱額度到頂；付費回退調用次數必須爲0。
+8. 圖卡持鎖／ASR高負載不遮蔽deadline通知；child還活不能釋鎖；兩機同lane不雙寫。
+9. R059正常／休市／來源ready後消失，Friday遇週五休市，取消集、跨日重啓、late-start。
+10. 研究／口播／事件帳不同版被提早報出；相同問題重試不消費新輪次，真實內容修訂重籤當版。
+
+修改相關代碼後跑既有 `npm run test:podcast-runtime`，新增gate再跑negative fixtures；完整suite與自然排程分開記。這輪是文檔／調研交付，**未聲稱這些新功能或測試已經PASS**。
+
+### 自然驗收證據包
+
+必須由約定排程自身觸發，不以手動 Run now替代：timer事件時間、job_id、當集exact來源／SHA、階段時長、模型用量／登錄模式、selected authority、Notion remote readback、通知送達。週四一次、週六一次，且至少一集沒開開發對話也完成錄前。
+
+建議兩週統計：準時交可錄稿比例、必要來源就緒到交付時長、第一次實質審查通過率、人工救火次數／原因、逐字稿欠件年齡、重複模型呼叫數、配額阻塞、通知失敗。目標四次錄前都達批准deadline、週四／六無靜默漏件、API／credits調用0；未達就保留 failed case／工單，不用平均數掩蓋單集遲交。
+
+## 10. 尚需本人裁示的最小清單
+
+1. 正式主機部署授權與「正式 VM 原生訂閱 worker」方案；未驗證登入前不上線。
+2. 週三／五最晚希望幾點拿到可錄稿、週四／六錄後起始時刻；本規格90分鐘／08:00是提案。
+3. 訂閱達到上限、必要審查仍未完成時，接受延期／暫停的通知規則；若要改雙審門檻須另案明示，不隱含在本次授權。
+
+若希望未逐字人工校對的 `asr_draft` 也自動送到 Notion 閱讀頁，須另外明示允許的標示與審查門檻；預設不外送，因此**不需要等這項裁示才能實作音檔下載、ASR與下集研究交接**。Telegram 回覆持倉的專用通道是後續選項，不作首波正式接線的前置，且須另驗身份、episode及防重放。
+
+不再詢問已經固定的節目單元、既有周四／六需求、每集是否要Notion；它們按既有出處實現。
+
+## 11. 三方審查與 MCP證據
+
+父方 Pi 已執行 Verify tier：`list_projects`、兩project `index_status`、`search_graph`、`trace_path(runAuthorJob,both,depth=1)`、exact paths `check_index_coverage`，再讀現行 source。
+
+- `podcast-runtime-review`：generation `2026-10-07T14:05:35Z`；author/delivery metadata_changed，source fallback；production tick／RSS sync／ASR wrapper／builder／authority／selection metadata_match。fast排除188檔，不能作全repo無功能的負向證明。
+- trace：runAuthorJob 33 callees / 2 callers，包含 deliveryInputs、resolveAuthorWindow、callModel；graph只輔助導航，現行code爲準。
+- `jcv-podcast-temp-review`：舊generation `2026-10-07T03:37:38Z`；本輪refresh aborted_previous_preserved，未冒稱刷新成功。
+
+另外兩方的真實輸出與MCP使用說明落在本目錄；第一輪綜合裁決見 `REVIEW.md`，後續交換／修訂／同版簽收見 `MUTUAL-REVIEW.md`。Pi與Codex是同模型側，不冒稱三獨立模型簽字。最終簽收必須綁相同SPEC原始bytes的SHA；設計簽收不是正式功能或內容品質保證。
+
+## 12. 互審補強：可直接實作的接線契約
+
+本節全部為新工程要求。命令／狀態名稱是提案，不能當現有功能。變更各工具時保留legacy呼叫與原件，新增負例，不以手動搬檔／改SHA代替實作。
+
+### 12.1 builder候選、首次升格與版本保護（R03）
+
+分開兩個cache identity：
+- ASR：episode、音檔SHA、engine與依賴版本、模型檔manifest、prompt／辨識參數digest。
+- builder：SRT SHA、builder與實際依賴版本、asr-fixes、speakers、drop-cues、keep-repeats、gap-recovery、published-audio-source、recording-corrections的SHA／缺席標記。以實際receipt欄位及傳遞依賴驗，不能只hash兩個檔。
+
+改修正表只重跑builder，不重跑ASR；只補Notion／通知更不重跑這兩步。NOOP必須同identity且所有對應output hashes完整相符；輸出缺件／drift不是NOOP。
+
+下載及ASR也使用immutable job root，不只隔離builder。新音檔按audio SHA存job資產、SRT與prompt／engine輸出按ASR identity存job；P3 transcribe wrapper新增有界output-root契約並驗實際engine所有寫入位置，不假定現有engine已接受新參數、不偷偷將輸出回寫ep第一層。已選定root的原音檔、SRT、published-audio-source及其原件同樣零覆寫；新版本僅保存在job。first-install若需對既有legacy source建立binding，journal列清楚來源path／SHA與ownership；未知或不同root source先停止對帳，不能先換來源再宣稱稿沒變。
+
+現有builder直接寫root五份產物，無`--out-dir`。R03先抽可測的render/build函式或新增明確bounded output參數：讀真實episode原件，輸出到`data/transcript-jobs/<ep>/<build-id>/candidate/`，禁止symlink／越界；候選階段不呼叫會改root的post-transcript voice。完整產物與manifest在候選內一次驗過，從原音檔／SRT一路可追。
+
+為相容現有authority只認ep第一層，首次升格使用既有檔名：`ep<N>-逐字稿.md`、timing、collapsed-cues、shorts-candidates與`transcript-receipt.json`。不把候選子目錄／新副檔名當成已被既有consumer接受。
+
+首次升格流程：取得該ep錄後writer鎖→重驗候選與root ownership→寫PREPARING journal、保存目標期望hash→以exclusive create／同版續接寫入產物→receipt最後寫入→校驗所有hash→journal COMMITTED→才列為可選候選並啟動selection。所有相關candidate列檔／brief入口新增未commit保護；不讓半套root被選走。若中斷只能依同journal驗已寫bytes後補缺，任一不同就停止，不能覆蓋本人檔案。
+
+**receipt path轉接：** 候選receipt的outputs指向job root，不能原樣搬到ep root。commit前產新的root-addressed v1 transcript receipt：outputs path使用現有canonical相對路徑，sha／bytes由實際首次安裝檔驗過，來源identity仍指向保留的原件；在job manifest明列candidate→root mapping、兩receipt SHA與同一build-id。root authority列候選時必須認covered asr_draft及有效provenance，不能選unknown繞過錯path。candidate receipt保留不改；每項首次source binding也經同journal完整性檢查。legacy v1 receipt與已選定根檔不追補。
+
+post-transcript voice在COMMITTED後才另執行，維持既有衍生候選用途／不自動升格詞庫。voice失敗只記自己的GAP及補跑receipt，不使已合法研究authority倒退、不重ASR／builder，也不改selected bytes。
+
+已有有效authority時不自動覆寫任何root transcript及來源receipt；相同版本直接讀回選定結果，新版本只保存在job candidate並回`REVISION_REQUIRES_REBIND`。沒有authority但root已有未知／人工版本同樣停止並具名對帳。controlled rebind仍另案，不阻首次自動鏈完成。
+
+selection任務由parent產生producer-run／reviewer-run lineage，審閱者只交stdout判定與exact input／output SHA，parent驗後代執行既有selection CLI並讀回authority。兩個run不同仍不夠：reviewer不可在producer ancestry或可寫候選工序中，角色／run identity須來自launcher觀測而非任意`--by`字串。這是可信工作區的程序證據，不冒稱OS／密碼學隔離；P2若尚無可驗的唯讀worker邊界，改用實際非產出方人工核對，pending不假稱自動成功。
+
+**v1相容與聽校真值：** 現有selection欄位是封閉集合，R03不在既有v1收據塞producer／run欄位。新增機器審閱證據放`data/transcript-jobs/<ep>/<build-id>/selection-review.json`，綁producer／reviewer觀測與輸入SHA，parent驗過才執行v1首次選定；側錄選定收據SHA及authority generation。新job驗收必須同時驗此sidecar與既有authority，歷史v1不追補、不被新側錄要求判紅。尤其**模型審閱不得傳現有`--review-evidence`參數**，該參數會升為human_reviewed；新ASR job維持有provenance的asr_draft，unknown僅是legacy真實狀態，不擅自升格。只有真正人工聽校、綁同SHA的證據才可使用現有人工參數。若未來schema v2，另加向後相容解析與明確migration，不倒改歷史bytes。
+
+首次自動選定另有SELECTING→RESEARCH_SOURCE_READY job journal。pointer已落地但sidecar尚未綁選定SHA的crash，只在selected SHA／bytes與reviewed subject、producer lineage全部相符時補記sidecar，不重叫模型／不另選一次；不同即REPAIR_REQUIRED。首次auto transaction期間，downstream brief維持pending直到sidecar與authority讀回一致；這是新job的guard，不回頭要求歷史v1補證據。完成後才解除guard，voice另走獨立衍生receipt。
+
+研究來源ready獨立於公開閱讀ready。公開版審查必須綁exact文本與來源、標明未校疑點及廣告界線；任一未獲允許的數字／股名疑點不直接公開。未授權ASR自動同步時，頁面狀態為pending，已合法選定的研究來源照供下集。只更正公開閱讀版不得無聲替換已凍結研究authority。
+
+### 12.2 T−1 preparation與air-date正式交接（R04）
+
+新preparation只接受registry已明列的exact planned/in_production ep、air-date、slot與既有題目交接。沒有合法target／前集來源先記缺口，不能從目錄猜集號、假造witness或跳過rollover規則。
+
+T−1輸入用途明標preparation，存`data/author-jobs/<ep>/preparation/<input-id>/`：驗過preclose、選定前集transcript、既有題目／課表、方法原件及持倉已確認版本各綁SHA／bytes。只產預研究、可預寫章節與remaining-input清單，不產當日market claim、完整Friday結果或可錄簽字；**不寫root source-freeze、method-snapshots、official research/writing brief或Friday canonical pair**，不可把缺air-date市場的preparation偽裝成完整official research brief。方法hash只記preparation receipt，與正式方法快照區隔。
+
+air-date必要來源就緒後，走現有正式handoff／brief builder與methods/source-freeze，並加入受控採用preparation的lineage：比對T−1方法及全部實際採用來源；未變可重用exact證據，變動列diff與受影響章節／主張，方法變動也須再判適用。未採用的候選不全量重算。正式方法版以此次合法正式freeze為準；preparation方法不同則相關內容必須重評，不把昨日快照無聲塞進當日manifest。正式brief全部required_inputs仍須過原check；preparation摘要不取代原件。週三R059市場與Friday正式開獎結果必須由當日合法producer補齊，缺件就WAITING_SOURCE＋deadline，不借昨天資料放行。
+
+來源READY後下一個tick即可啟動air-date author，不再以16:30／18:30作最早開始門；保留日期／slot／錄完保護及最晚停止時間。原窗口限額轉成episode-wide計數，**包含preparation與當日修訂**：author最多6次模型呼叫（原兩窗各最多research＋writing＋一次revision的上界）；delivery仍最多2輪、每輪最多3次呼叫；cards仍原兩輪上界，mainline按原policy計，不用換phase重置。正式實作須比對原policy及所有call sites；若原實際上界更低採低者，不擴額度。純prepare／Notion／通知重試不扣模型輪次。15:10來源齊全就不能空等16:30，但已用完episode預算照實升級，沒有自動第三輪review。
+
+現有Friday pair producer不覆寫已存在的不同canonical。首波preparation不升格事件pair，當日合法research／writing才升格；這仍無法解決已升格後寫稿修訂的不同版，因此完整R04必須實作同ep未錄／未發布的受控pair revision：持writer guard、驗old pair及source baseline、封存舊bytes與簽字→暫停相關consumer→驗新pair／research／稿各自一致→PREPARING revision journal→成對替換及重綁受影響brief／review→COMMITTED後重跑完整錄前gate。
+
+官方research brief已消費後，現有builder／freeze不能直接重寫。新增controlled-revision入口只接受parent持有的revision transaction及舊SHA，封存舊official brief／source-freeze／method manifest／staged review，產新brief與manifest lineage、相同方法snapshots可重用但manifest綁新brief SHA；source-freeze與其消費者同批切到新revision。其讀入期間一律受同transaction保護，不能拿一個手動CLI旗標繞過immutable檢查。方法／主題等需要本人裁決的改動仍守原規範，普通編輯修訂不新增人工審批。
+
+Crash recovery只能完成同transaction或恢復verified舊版整對與整套brief／freeze；consumer在PREPARING或無法確認commit時BLOCK，不讓一半新一半舊被消費、不先刪canonical、不touch mtime製造事前性。新accepted簽字必須綁新subject，舊簽字僅封存不重用。已錄stop marker／binding即拒絕此路徑。此工程屬完整R04，不假稱R07首波已具備。
+
+### 12.3 subscription-only放行條件（R02）
+
+provider policy只在已證實以下全部成立時放行：允許的provider CLI／模型版本、該主機當前原生訂閱登入、effective credential路由非API／cloud／gateway、extra usage／credits及另計費模式已關閉、CLI非互動可用。任一unknown或衝突回`COST_POLICY_UNVERIFIED`，零模型spawn；不是先跑再算費。證據須綁帳號識別的hash、worker設定digest、讀回時間與政策版；不儲存token。計費證據記`evidence_kind=machine|owner_attested`與實際讀回原件／日期，人工讀回不可報成機器保證，沒有關閉證據就是UNKNOWN。有效期限為配置，預設24小時，登入／設定／版本變更立即失效，過期先重驗；人工設定證據不能宣稱能偵測遠端在有效期內偷偷變更，故部署前仍需本人維持禁用額外費並以帳單對帳驗證。
+
+模型允許清單與reviewer模式為配置，不在規格偷偷改已裁定模型。配額不足、policy未驗、登入失效都不自動替換模型／買credits／API fallback。限制檢查與一般資料API憑證分離，不因移除模型key破壞Notion／Telegram。完整政策由P2 owner實作，P3每次派工驗有效receipt。
+
+### 12.4 owner、通知與不依賴開發聊天的輸入（R01/R06）
+
+正式host配置必須指定實際工程值班收件端與承接方式，不能只填模型名／Code；未配置不啟用production timers。沿用現有通知state增補incident_id、source_version、due_at、transport_receipt、ack_at／ack_actor、retry_at及resolution，不新建第二份製作authority。通知worker不拿長製作鎖。
+
+同incident的發送共三次、首次＋5／15分鐘重試；30分鐘未獲工程ACK另發deadline escalation，不視為新模型修稿輪。transport accepted僅是送出，ACK須經指定operational入口確認；沒有ACK不能顯示「已承接」。工程診斷／來源補查屬批准playbook才自動執行；改code只能到開發／staging走release，不讓AI在正式runtime原地修程式。
+
+第一版本人交易回覆採有界的P3 operational CLI／檔案提交入口，沿用既有holdings schema與signoff：exact ep、涵蓋到何時、本人確認原文／身份、交易明細或明確「沒有新交易」。parent檢查ep/date／input hash並產accepted receipt，已凍結後有新交易須受控revision，不能默認未回覆=無交易。入口僅允許已授權的本人／操作者，保留真實來源，不由模型假冒本人。具名操作命令提案為`podcast-ops holdings --episode ep<N> --request-id <id> --input <json>`與`podcast-ops acknowledge --incident <id>`；parent依本機授權身份、request nonce／期限、exact輸入SHA驗證，nonce消費後不可跨集重放，規則不接受一般模型任意聲稱本人。
+
+這條是R01需交付的程式能力，部署前須驗本人／指定操作者確實可用的操作端（例如本人現有安全遠端終端）；若本人無法使用這個端，則完整R08前必須包同parser的已授權回覆adapter，不能「未來手機UI」就簽收無聊天成功。首波若仍經Code轉錄，回執明記人工介入，不能宣稱已達完整無聊天營運。核心不以尚未驗收的Telegram webhook或P2 live dispatch為前置，手機端實作另守身份與防重放，不新增逐件審批。
+
+### 12.5 deadline、queue與可驗收完成（R01/R05/R08）
+
+同時量兩個時鐘：本人批准的固定交稿deadline D（端到端）與必要來源ready_at（服務延遲）。未ready仍可能違反D並必須提醒，不能反覆刷新ready_at把遲交藏掉；重大input revision另記影響，不抹去原deadline。D未配置不啟用自動可錄承諾；本提案90分鐘是驗收目標，不是保證或批准時間。
+
+priority固定：deadline監控獨立保留執行資源；內容工作為錄前來源／主筆／delivery＞圖卡／ASR背景，同時最多一個ASR。隊列可在未spawn前延後背景工作，已spawn不任意kill以免留下半寫；需要中止走group termination＋journal。資源預算與單次timeout用staging完整真音檔及稿件實測設定，未量測不增加正式主機配額。
+
+有限timeout工程預設：每次author模型45分鐘，delivery reviewer沿當版`MODEL_TIMEOUT_MS`預設8分鐘，不把author handoff的20分鐘誤稱reviewer上界；獨立author service120分鐘、delivery service75分鐘、ASR service90分鐘、ops tick5分鐘，整個process group/cgroup逾時終止並保留journal，不能只殺直接child。R05切獨立lane service後才使用以上service限額，舊shared tick不得套短timeout誤殺另一lane。實測超出預設先failed／報owner，不在正式自動調大，調整值在staging重驗。同一任務不因重啟重設模型次數或deadline。ASR長到接近90分鐘仍不證明錄前能準時；R08必須跑併發負載與配額耗盡負例。
+
+第一階段cutover驗收常駐／單writer／錄後研究來源；完整R08另須T−1／revision／通知與owner-input、錄前資源隔離全部負例通過，並留至少四次正常節目與各一次週四／六自然來源鏈。外部授權／帳號設定未完成即阻部署，不能拿「設計已簽收」說可運行。
+
+每次最終方案簽收附SPEC_SHA256、design-only verdict、接受／反駁回應及未解重大項。三方同版無P0/P1才稱「規格互審完成」；實作、staging、正式受控讀回與自然排程是後面的獨立完成線。交付先在對話貼可閱讀的結論與待裁示，不再只給local links；Notion規格書外送另核現有程式scope，未授權不冒用節目頁同步器。
+
+mcp: codebase-memory-mcp/search_graph started
+hook: PreToolUse
+mcp: codebase-memory-mcp/check_index_coverage started
+mcp: codebase-memory-mcp/search_graph (completed)
+mcp: codebase-memory-mcp/check_index_coverage (completed)
+hook: PreToolUse Completed
+exec
+/bin/bash -lc "sed -n '175,255p' podcast/review/production-reliability-2026-10-09/r4/spec-input.md
+cat podcast/review/production-reliability-2026-10-09/r3/pi-review.md
+cat podcast/review/production-reliability-2026-10-09/r3/claude-review.md
+cat podcast/review/production-reliability-2026-10-09/r3/codex-review.md" in /home/chenkuichen/app/jcv-podcast
+ succeeded in 0ms:
+
+每條現有 gate 必須有適用集型／cohort／lane、輸入、失敗 owner 與動作。只屬排版／風格 review 的項不得默默升級 error；要改變已裁定的 hard gate，列明確裁示，不能藉「優化」擅改。
+
+歷史／過期路徑只留歷史入口，不再注入每輪完整正文。brief 沿已綁定方法快照、role→path 索引和受影響條款提供上下文，疑點回讀原件；不新建競爭 authority、不修改消費中的快照。
+
+**已存在的固定需求不叫臨時加碼。** 新要求先分類：舊規範漏實現／程式 bug／新需求。只有第三種才評估新 scope；前三種都留出處、owner、驗收狀態，不以「已寫文件」關單。
+
+## 7. 可靠性、期限與值班責任
+
+- 錄前優先，圖卡與 ASR 低優先獨立資源池；ASR 同時最多一個。併發模型數量以配額與實測定，不全量三方參與每個步驟。
+- 拆 production lock 前先畫所有共享寫入（canonical、receipt、Notion、state）並負例測試。模型可在只讀快照工作；最終採用與外部寫入仍短鎖＋版本 compare-and-swap。絕不按 lock 年齡刪除／搶鎖。
+- stale lock：先比 PID＋啓動身份＋process group／主機；foreign host／identity 不明零自動接管。保留證據、具名交工程 owner。未來 fencing 若無法跨舊 runner 保證，則先維持人工確認。
+- service timeout 與 child timeout 都有限，超時等整個 group/cgroup 終止才釋鎖；只看到直接 child exit 不夠。監控不拿 producer 鎖，即使 production 卡住仍能通知。
+- 日常狀態必須顯示 observed_at、輸入版本、last success、due_at、retry_at、lane owner、next action。陳舊 preflight 要標 stale；health 200 與心跳不能代表稿件可錄。
+- deadline 前主動升級給**工程值班 owner**；只有真正的本人交易／公開承諾／方向裁決才問主持人。不能寫「交 Code」卻沒有實際收件與承接回執。
+- 配額不足且必需 reviewer 缺席時，按既定邊界誠實延期／通知；不得把同模型新 session 當跨模型簽字或沿用舊 PASS。
+
+## 8. 分期工單與回滾
+
+「P3 owner」指本 repo 工程主責；Claude 負責內容側複審、Codex 負責來源／版本／營運反證，Pi 負責測試與文件一致性。P2 launcher 工作另派 P2 owner；同模型不冒充獨立簽字。
+
+| 工單 | 修改範圍（現有／擬新增） | owner／相依 | 完成證據與回滾 |
+|---|---|---|---|
+| R01 固定需求盤點／現況看板 | 本附件、既有 receipt 的只讀 ops projection | P3；先做 | 不同 lane 紅燈不互蓋、陳舊 state 負例；移除投影不影響 authority |
+| R02 subscription-only worker | P2 既有 launcher／preflight＋P3 provider policy | P2＋P3；R01 | API override／helper／cloud route 拒絕、訂閱限額、額外付費關閉證據；回滾停模型派工，絕不回 API |
+| R03 錄後薄 runner | 擬 `tools/run-podcast-postrecord-job.mjs`／tests；複用 RSS／ASR／builder／selection／sync | P3＋Claude複審；R02 | 下節全部負例、真實音檔 staging 鏈；停 timer 保留版本／receipt |
+| R04 提前研究／預稿 | author job、brief／handoff及對應 tests | P3＋Claude；R01 | T−1 真實截點、錄音日受控差分，R059及Friday窗口不退化；關閉 prewrite 不刪除當前作品 |
+| R05 共享鎖／資源隔離 | production tick、production-lock、systemd service | P3＋Codex；R01 | 圖卡／ASR慢或失效不拖 delivery、雙 writer 負例、真實崩潰恢復；恢復舊鎖模式暫停競爭 lane |
+| R06 Notion及通知收據 | 既有 sync／notify，補明確 readback_at／來源綁定 | P3；R03 | remote drift、作者修改、發送失敗可續接，不能重叫模型；停止外寫保留 pending |
+| R07 正式 release／cutover | 擬正式 runtime entry、systemd production units、host config及runbook；不改臨時 runner混充 | 環境主責＋P3；R02/R03/R06 | 測試 VM 真部署、原件歷史可重驗、雙 host sole writer、目標主機 native receipt；回到已驗 release，未結束 lane 不換writer |
+| R08 兩週自然營運驗收 | `review/` 具名 receipt/index，不新增規則引擎 | P3＋兩方複核；R07及R04/R05/R06完成 | 四次週三／五稿件、至少各一次週四／六研究來源鏈；公開阅读線按授權另驗，失敗不補假未來結果 |
+
+首波優先 R01→R02→R03/R06→R07：先補真實遺漏的錄後鏈與正式接線，這一階段只承諾「常駐runtime＋錄後研究來源」。R04/R05逐一在 staging 驗過並滾動交付；兩者及R06通過後才进入R08，宣稱完整無開發聊天的錄前製作。不得把首波切換成功說成整套節目改善已完成。
+
+R01 同批納入已查實的 preflight 通知分類與正常中間狀態節流；R03 納入 producer/reviewer identity 驗證及 ASR 公開同步門檻；R07 以現有 `formal-vm-runtime` 候選為起點複審，不承諾直接合併。每項子工單都要有負例與自然回執，不能以「已列規格」結案。
+
+### Release 清單
+
+pin code commit、依賴鎖、模型／prompt、P1/P2 host config 和可信歷史證據；runtime state、音檔／raw與 receipts 單獨備份／恢復。先在 staging 可控目錄建立必要原件與主機自己的登錄，不搬祕密或整份開發 queue。測試前與恢復後覈對 content hashes；正式不做安裝／build／模型下載實驗。
+
+切換當天：暫停舊 production timers → 等子程序全停 → 備份狀態與 writer identity → 部署已驗 release／host config → 重驗原件和單 writer → 受控 live job → 驗外部讀回／通知 → 開正式 timers。需要獨立部署授權，本輪未執行。
+
+回滾不覆寫外部頁面／已發佈事實；先停新派工再確認子程序結束，回既有已驗 code，沿 durable receipts reconcile。備份恢復不能讓同音檔重複轉錄或重放已完成發佈。
+
+## 9. 驗收不能省的負例與自然證據
+
+### 機器／隔離測試
+
+1. RSS最新不是目標集／重複同前綴／未來 pubDate／缺 enclosure／超時。
+2. enclosure redirect到內網、僞mp3、截斷、磁碟不足、中斷 `.part`。
+3. 同 SHA NOOP、新 SHA不覆蓋舊 authority、重啓補 backlog、不重新消費已完成 Notion版本。
+4. ASR無模型、OOM、超時、空SRT、疑似廣告／數字識別；只記草稿，不補假聽校。
+5. 產出方自選被拒、選定 SHA drift、選擇 receipt有而pointer缺的受控續接、未實現rebind不偷改。
+6. Notion page缺失、作者修改、unknown blocks、讀回時間缺失、網絡半途斷。
+7. API key／helper／cloud provider優先序、auth失效、訂閱額度到頂；付費回退調用次數必須爲0。
+8. 圖卡持鎖／ASR高負載不遮蔽deadline通知；child還活不能釋鎖；兩機同lane不雙寫。
+9. R059正常／休市／來源ready後消失，Friday遇週五休市，取消集、跨日重啓、late-start。
+10. 研究／口播／事件帳不同版被提早報出；相同問題重試不消費新輪次，真實內容修訂重籤當版。
+
+修改相關代碼後跑既有 `npm run test:podcast-runtime`，新增gate再跑negative fixtures；完整suite與自然排程分開記。這輪是文檔／調研交付，**未聲稱這些新功能或測試已經PASS**。
+
+### 自然驗收證據包
+
+必須由約定排程自身觸發，不以手動 Run now替代：timer事件時間、job_id、當集exact來源／SHA、階段時長、模型用量／登錄模式、selected authority、Notion remote readback、通知送達。週四一次、週六一次，且至少一集沒開開發對話也完成錄前。
+
+建議兩週統計：準時交可錄稿比例、必要來源就緒到交付時長、第一次實質審查通過率、人工救火次數／原因、逐字稿欠件年齡、重複模型呼叫數、配額阻塞、通知失敗。目標四次錄前都達批准deadline、週四／六無靜默漏件、API／credits調用0；未達就保留 failed case／工單，不用平均數掩蓋單集遲交。
+
+## 10. 尚需本人裁示的最小清單
+
+1. 正式主機部署授權與「正式 VM 原生訂閱 worker」方案；未驗證登入前不上線。
+2. 週三／五最晚希望幾點拿到可錄稿、週四／六錄後起始時刻；本規格90分鐘／08:00是提案。
+3. 訂閱達到上限、必要審查仍未完成時，接受延期／暫停的通知規則；若要改雙審門檻須另案明示，不隱含在本次授權。
+
+若希望未逐字人工校對的 `asr_draft` 也自動送到 Notion 閱讀頁，須另外明示允許的標示與審查門檻；預設不外送，因此**不需要等這項裁示才能實作音檔下載、ASR與下集研究交接**。Telegram 回覆持倉的專用通道是後續選項，不作首波正式接線的前置，且須另驗身份、episode及防重放。
+
+不再詢問已經固定的節目單元、既有周四／六需求、每集是否要Notion；它們按既有出處實現。
+
+## 11. 三方審查與 MCP證據
+
+父方 Pi 已執行 Verify tier：`list_projects`、兩project `index_status`、`search_graph`、`trace_path(runAuthorJob,both,depth=1)`、exact paths `check_index_coverage`，再讀現行 source。
+
+# Pi第三輪自審
+
+SUBJECT_SHA256=cc12deab34c9f3ac8a08698558f1dfba519fc889e13bb20faa6c93033eb484f4
+VERDICT=REVISE
+BLOCKERS=2
+
+承認主責修文仍有兩個producer契約需補到文字，不能因Codex已ACCEPT就跳過。
+
+1. P1-PI-R3-01：candidate receipt在不同output root生成後，outputs[*].path可能仍指向job子目錄。直接搬同一receipt到ep root會讓authority不認covered產物（當版transcriptReceiptFor/listTranscriptCandidates）。首次升格必須重產root-addressed v1 receipt，其來源identity／產物bytes仍與candidate一致，sidecar綁兩receipt SHA與明確path mapping；不可把候選receipt原樣移作canonical，也不容選定unknown掩蓋缺失。
+2. P1-PI-R3-02：已選定root稿未寫，不代表其audio／SRT／published-audio-source不被ASR前步驟間接覆寫。下載與transcribe也須在immutable job root，不能保護builder卻讓前段換掉既有source鏈。新版只產job version；first-install journal納入必要首次source binding，已有不同root來源零覆寫。voice衍生工序需在commit後独立receipt，失敗只補voice、不重轉錄／重build／不改authority。
+
+其餘接受兩方R2反證與§12修法；Codex R3撤回必須新增root命名的主張是合理取捨，最小相容仍能保護第一版。T−1不freeze root、day-ready啟動、controlled pair／brief revision及營運入口不再靠空規範。
+
+MCP本輪native index_status、search_graph、trace_path(selectTranscript,both,depth1)、check_index_coverage八路徑；generation2026-10-07T14:05:35Z。author/delivery/brief changed，不以graph代source；本輪讀authority58–89／247–295、buildersource_audio及輸出段、post-transcript-voice全檔、author窗口與模型計數、brief正式市場／freeze保護；fast188排除仍不證全repo。
+SUBJECT_SHA256=cc12deab34c9f3ac8a08698558f1dfba519fc889e13bb20faa6c93033eb484f4
+（用 `sha256sum` 實算，和指定值相符；shared-context check PASS rev5；host 是 jcv-code-dev；全程只讀）
+
+VERDICT=ACCEPT（只是設計簽收，不代表已實作或可部署）
+
+BLOCKERS=0
+
+## 我第二輪提的問題，現在都解了
+
+- **P0-A 逐字稿被覆寫**：§12.1 已解。
+  - 新產物先放在 `data/transcript-jobs/<ep>/<build-id>/candidate/`；只要已經有 authority（已選定的正式版），就不再寫集資料夾第一層；新版本只回 `REVISION_REQUIRES_REBIND`。
+  - 舊的 v1 收據欄位不動，新證據另外放 sidecar 檔。
+  - 規格禁止模型審閱傳 `--review-evidence`，這是對的。因為 source（transcript-authority 272–276）裡，只要傳了這個參數，狀態就會直接升成 human_reviewed（等於宣稱人工聽校過）。
+  - 補充：brief 端在還沒有 authority 時本來就會擋下（brief 717–721）。所以「未 commit 保護」主要是防 selection CLI 選到寫一半的檔案。
+- **P0-B T−1 凍死錄音日**：§12.2 已解。T−1 不寫 root 的 freeze、methods、official brief 和 Friday pair，只寫 preparation receipt，所以錄音日的正式凍結不受影響。
+- **P1-C 空等時窗**：已解。來源 ready 後下一個 tick 就開跑。「最多 6 次」我對過 source：兩個時窗，每窗 research＋writing＋`SAME_WINDOW_REVISION_LIMIT=1`，加起來剛好 6，沒有擴額度。
+- **P1-D 研究／公開兩線、P1-E 首波和 R08 分開、P1-F 持倉回覆、P1-H 參數和架構分開**：分別在 §3、§5.2、§8、§12.4、§12.5 落實。
+- **P1-G 計費三態**：計費狀態不明就零 spawn，接受。另外建議 receipt 加 `evidence_kind=machine|owner_attested`，不然報表會把「本人讀回」寫成「機器證明」。這條不擋簽收。
+
+## 對方最強反證
+
+- **Codex P0-02（root 產物改用 digest 命名）**：我仍反對，而且有 source 根據。transcript-tiers 8–41 只認固定檔名 `ep<N>-逐字稿.md`，另外任何檔名含集號的 `.txt` 都會自動被當成候選。結果是：digest 命名的 md 不會成為候選，digest 命名的 txt 反而會被誤收。主責採的「首次升格沿用既有檔名」改動範圍最小，比較安全。
+- **Codex P0-03 revision transaction、P1-05 `TimeoutStartSec=infinity`、P1-06 回覆 adapter**：都已採用。Friday pair revision 放在完整 R04，首波不宣稱有這功能，跟我第二輪「首波禁止收盤前升格」不衝突。
+- **Pi 的雙時鐘**：§12.5 已經分開量 D（本人固定交稿期限）和 ready_at（來源就緒時間），已解。
+
+## 殘餘勘誤（P2，不擋簽收）
+
+1. **delivery timeout 數字和現行程式不符**。§12.5 寫「delivery reviewer 20 分鐘，沿現有上界」，但現行 `MODEL_TIMEOUT_MS` 預設是 8 分鐘（delivery 59–61，formal 分支也一樣）。20 分鐘其實是 author 的 handoff prepare（author 203）。建議改成：「delivery reviewer 沿現有 `MODEL_TIMEOUT_MS`（預設 8 分鐘），要調大須先 staging 實測。」
+2. **ASR 輸出位置沒寫明**。ASR 的 SRT／TXT 如果落進集資料夾第一層，就會被 tier 規則當成「還沒 commit 的候選」。建議補一句：「ASR 輸出不落 ep 第一層。」
+3. **sidecar 和 voice 的續接沒寫**。建議補一句：「v1 已選定但 sidecar 還沒補記時，只有 selected SHA 等於 reviewed SHA 才補記，不同就 REPAIR_REQUIRED；COMMITTED 之後由 parent 跑一次 voice 候選，失敗照現行記 GAP，不回滾 authority。」
+
+主責如果改字，SHA 就會變，三方要重新簽同一份 bytes。不改的話，這三條直接帶進 R03／R05 工單。
+
+## MCP 證據
+
+- 用的是 Claude Code 掛的 codebase-memory-mcp 服務，不是 native CLI。
+- `index_status`：project podcast-runtime-review，generation 2026-10-07T14:05:35Z，狀態 ready，188 檔沒索引。
+- `search_graph` 有跑。
+- `trace_path`：`listTranscriptCandidates` inbound 有 5 個 caller；`runPostTranscriptVoice` 的 caller 只有 build-transcript。
+- `check_index_coverage` 查了 8 個路徑：author、brief、delivery 是 metadata_changed，所以改讀當版 source；其他是 metadata_match，引用的地方也都逐一讀過 source。
+- 沒刷新索引、沒改檔、沒派其他模型。這份只代表 Claude 簽，不代 Codex 或 Pi 簽。
+SUBJECT_SHA256=cc12deab34c9f3ac8a08698558f1dfba519fc889e13bb20faa6c93033eb484f4
+VERDICT=ACCEPT
+BLOCKERS=0
+
+完整讀過本版規格及 Claude／Codex／Pi 第二輪原件；結束前重算 SHA 仍相同。以下只簽 Codex 的設計判定，不代另一方簽字。§12 已把重大缺口補成可實作契約，尚未執行實作本身不構成本輪 blocker。
+
+1. **P1-01 關閉；接受 Claude P1-D、Pi P1-PI-01。** 圖與狀態機已拆研究來源、公開閱讀兩線。合法 authority 可供下集，公開版另經審查、授權及讀回；Notion pending 不倒灌研究。未校 ASR 預設不外送，公開閱讀版修正也不得無聲替換研究 authority，原先正文與圖不一致已解。
+
+2. **P0-02 關閉；接受 Claude P0-A、Pi P1-PI-02 的反證。** source 確認 builder 原地寫 root、authority 只認第一層且 v1 欄位閉合。我撤回新增 version root 檔名的必要性：bounded candidate、首次 exclusive transaction、receipt 最後寫與未 commit consumer 保護，已能維持最小相容。既有 authority 零 root 覆寫，新版僅留候選；ASR／build cache 分開。run-bound 證據放 sidecar，首次選定讀回後綁收據 SHA，不追補歷史；模型判定禁止使用會升格 human_reviewed 的參數。
+
+3. **P0-03 關閉；接受 Claude P0-B／P1-C、Pi P1-PI-03。** preparation 不碰正式 brief、freeze、方法快照及事件 pair；當日採用須比較來源與方法，再完成正式交接。開始門改為 ready-driven，preparation 納入每集總預算。接受 Claude「收盤前不升格」作首波限制；仍維持已升格後寫稿修訂需要 transaction，因前者無法解決後者。完整 R04 現已規定整套 brief／freeze／manifest 與 pair 同版切換、舊版封存、PREPARING 阻讀及整套恢復，沒有把人工刪檔當 revision。
+
+4. **P0-04 關閉；接受 Claude P1-G、Pi P1-PI-05。** unknown／衝突零 spawn，放行 receipt 綁主機登入、設定 digest、政策版與有效期，設定或版本改變即失效。遠端付費設定無法即時偵測的限制已明列；本輪訂閱登入不能證明新增帳單為零。這是待實作防護，規格未冒稱已有機械保證。
+
+5. **P1-05 關閉；接受 Claude P1-E／P1-H、Pi P1-PI-04。** R07 只承諾常駐、單 writer 與錄後研究來源；完整 R08 另須 R04／R05／R06、revision 及 owner-input。有限 service／child timeout、單 ASR、監控保留資源均已列明，重啟不得重設輪次或 deadline。接受 Pi 的雙時鐘反證：缺來源仍可能逾固定期限，90 分鐘只是驗收目標。配置授權待完成阻部署，不再被拿來遮蔽架構缺口。
+
+6. **P1-06 關閉；接受 Claude P1-F、Pi P1-PI-06。** 值班配置必須有實際收件及承接入口，transport 與 ACK 分記。本人回覆沿既有 schema，驗身份、ep、nonce、期限及輸入 SHA；部署前驗本人確實能用。不能使用 CLI 時，完整 R08 前須完成同 parser adapter；首波人工轉錄明記介入，不能簽成無聊天成功。規格外送與節目頁同步 scope 也已分清。
+
+本輪實跑同服務 **`codebase-memory-mcp cli`**，未出現 native MCP 工具：依序 `index_status`、`search_graph`、`trace_path(both, depth=1)`、九路徑 `check_index_coverage`。project=`podcast-runtime-review`，generation=`2026-10-07T14:05:35Z`。追查 authority 與 Friday promotion；author／delivery／brief builder 為 metadata_changed，已讀當版 source，其餘關鍵 builder／tiers／authority／pair 亦定點核對。fast 排除 188 檔，不作全面不存在證明。未刷新索引、改檔、部署、製作 job、讀憑證或再派模型。
+
+
+hook: PreToolUse
+mcp: codebase-memory-mcp/trace_path started
+mcp: codebase-memory-mcp/trace_path started
+mcp: codebase-memory-mcp/trace_path (completed)
+mcp: codebase-memory-mcp/trace_path (completed)
+hook: PreToolUse Completed
+exec
+/bin/bash -lc "nl -ba podcast/tools/lib/transcript-authority.mjs | sed -n '1,330p'
+nl -ba podcast/tools/lib/transcript-tiers.mjs | sed -n '1,150p'
+nl -ba podcast/tools/lib/post-transcript-voice.mjs
+rg -n 'receipt|source_audio|source_srt|writeFile|output|runPostTranscriptVoice|published-audio|relative|episodeDir|path.resolve' podcast/tools/build-transcript.mjs
+nl -ba podcast/tools/run-podcast-delivery-job.mjs | sed -n '45,70p'" in /home/chenkuichen/app/jcv-podcast
+ succeeded in 0ms:
+     1	// 前集逐字稿的「權威」：哪一份 bytes 是下一集回看的實錄，要有明文選擇，不靠檔名猜。
+     2	// D-v2 第 4 項（D2）metadata 第二步（Codex R8 第三節 1、Claude R9 簽字）：
+     3	// - 選擇收據 ep<N>/transcript-selection.g<gen>.json 綁 exact path/SHA/bytes、review_status、理由與選擇者，寫一次不改；
+     4	// - 權威指標 ep<N>/transcript-authority.json 帶 generation，指向那張選擇收據；
+     5	// - review_status 只能照實：build-transcript 收據說 asr_draft 就是 asr_draft，沒有收據就是 unknown，
+     6	//   human_reviewed 必須另附綁同一 SHA 的審閱證據。mtime、副檔名、檔名都不是證據。
+     7	// 換一份（rebind，第三步）尚未實作：指標已存在時一律拒絕，不覆寫。
+     8	import crypto from 'node:crypto'
+     9	import fs from 'node:fs'
+    10	import path from 'node:path'
+    11	
+    12	import { episodeFileNames, transcriptCandidateTiers } from './transcript-tiers.mjs'
+    13	
+    14	export const TRANSCRIPT_AUTHORITY_SCHEMA = 'podcast-transcript-authority/v1'
+    15	export const TRANSCRIPT_SELECTION_SCHEMA = 'podcast-transcript-selection/v1'
+    16	const TRANSCRIPT_RECEIPT_SCHEMA = 'podcast-transcript-receipt/v1'
+    17	const REVIEW_STATUSES = new Set(['asr_draft', 'unknown', 'human_reviewed'])
+    18	const SHA = /^[a-f0-9]{64}$/u
+    19	const hash = (bytes) => crypto.createHash('sha256').update(bytes).digest('hex')
+    20	
+    21	function episodeOf(episode) {
+    22	  if (!/^ep[1-9][0-9]*$/u.test(String(episode))) throw Error(`TRANSCRIPT_AUTHORITY_EPISODE ${String(episode)}`)
+    23	  return episode
+    24	}
+    25	
+    26	// root 內、逐段非 symlink 的一般檔；不存在時回 null，其他異常一律丟出。
+    27	function regularFile(root, relative) {
+    28	  if (typeof relative !== 'string' || !relative || path.isAbsolute(relative)
+    29	    || relative.split(/[\\/]/u).some((part) => !part || part === '.' || part === '..')) {
+    30	    throw Error(`TRANSCRIPT_AUTHORITY_UNSAFE_PATH ${String(relative)}`)
+    31	  }
+    32	  let target = root
+    33	  for (const part of relative.split('/')) {
+    34	    target = path.join(target, part)
+    35	    let stat
+    36	    try { stat = fs.lstatSync(target) } catch (error) {
+    37	      if (error.code === 'ENOENT') return null
+    38	      throw error
+    39	    }
+    40	    if (stat.isSymbolicLink()) throw Error(`TRANSCRIPT_AUTHORITY_SYMLINK ${relative}`)
+    41	  }
+    42	  if (!fs.lstatSync(target).isFile()) throw Error(`TRANSCRIPT_AUTHORITY_NOT_FILE ${relative}`)
+    43	  return target
+    44	}
+    45	
+    46	function identity(root, relative) {
+    47	  const file = regularFile(root, relative)
+    48	  if (!file) return null
+    49	  const bytes = fs.readFileSync(file)
+    50	  return { path: relative, sha256: hash(bytes), bytes: bytes.length }
+    51	}
+    52	
+    53	// 四層檔名規則與列檔在 transcript-tiers.mjs（builder、prepare 指紋與這裡共用一份）；EP60 以前照舊依層挑，EP61 起只拿來圈候選。
+    54	export { episodeFileNames, transcriptCandidateTiers }
+    55	
+    56	// build-transcript 收據若涵蓋這份 bytes，就照收據寫 review_status；否則 unknown。
+    57	function transcriptReceiptFor(root, episode) {
+    58	  const receiptPath = `${episode}/transcript-receipt.json`
+    59	  const id = identity(root, receiptPath)
+    60	  if (!id) return null
+    61	  const receipt = JSON.parse(fs.readFileSync(regularFile(root, receiptPath), 'utf8'))
+    62	  if (receipt.schema_version !== TRANSCRIPT_RECEIPT_SCHEMA || receipt.episode !== episode
+    63	    || receipt.review_status !== 'asr_draft' || !Array.isArray(receipt.outputs)) {
+    64	    throw Error(`TRANSCRIPT_AUTHORITY_RECEIPT_INVALID ${receiptPath}`)
+    65	  }
+    66	  return { id, receipt }
+    67	}
+    68	
+    69	export function listTranscriptCandidates(podcastDir, episode) {
+    70	  const root = path.resolve(podcastDir)
+    71	  episodeOf(episode)
+    72	  const names = transcriptCandidateTiers(episodeFileNames(root, episode), episode).flat()
+    73	  const receipt = transcriptReceiptFor(root, episode)
+    74	  const groups = new Map()
+    75	  for (const name of [...new Set(names)].sort()) {
+    76	    const id = identity(root, `${episode}/${name}`)
+    77	    if (!id) continue
+    78	    const covered = receipt?.receipt.outputs.find((row) => row?.path === id.path && row.sha256 === id.sha256)
+    79	    const group = groups.get(id.sha256) ?? { sha256: id.sha256, bytes: id.bytes, paths: [], review_status: 'unknown', provenance: null }
+    80	    group.paths.push(id.path)
+    81	    if (covered) {
+    82	      group.review_status = 'asr_draft'
+    83	      group.provenance = { transcript_receipt: { path: receipt.id.path, sha256: receipt.id.sha256 } }
+    84	    }
+    85	    groups.set(id.sha256, group)
+    86	  }
+    87	  return [...groups.values()].sort((a, b) => a.paths[0].localeCompare(b.paths[0], 'en'))
+    88	}
+    89	
+    90	const pointerRel = (episode) => `${episode}/transcript-authority.json`
+    91	const selectionRel = (episode, generation) => `${episode}/transcript-selection.g${generation}.json`
+    92	
+    93	function readJsonExact(root, ref, label) {
+    94	  const id = identity(root, ref?.path)
+    95	  if (!id) throw Error(`TRANSCRIPT_AUTHORITY_MISSING ${label} ${String(ref?.path)}`)
+    96	  if (id.sha256 !== ref.sha256 || id.bytes !== ref.bytes) throw Error(`TRANSCRIPT_AUTHORITY_DRIFT ${label} ${ref.path}`)
+    97	  return JSON.parse(fs.readFileSync(regularFile(root, ref.path), 'utf8'))
+    98	}
+    99	
+   100	function verifyReviewEvidence(root, evidence, selectedSha) {
+   101	  const id = identity(root, evidence?.path)
+   102	  if (!id || id.sha256 !== evidence.sha256 || id.bytes !== evidence.bytes) {
+   103	    throw Error(`TRANSCRIPT_AUTHORITY_REVIEW_EVIDENCE_DRIFT ${String(evidence?.path)}`)
+   104	  }
+   105	  const text = fs.readFileSync(regularFile(root, evidence.path), 'utf8')
+   106	  if (!text.split(/\r?\n/u).includes(`TRANSCRIPT_SHA256=${selectedSha}`)) {
+   107	    throw Error(`TRANSCRIPT_AUTHORITY_REVIEW_EVIDENCE_UNBOUND ${evidence.path}`)
+   108	  }
+   109	}
+   110	
+   111	const SELECTION_FIELDS = ['candidates_at_selection', 'episode', 'generation', 'provenance', 'reason',
+   112	  'review_evidence', 'review_status', 'schema_version', 'selected', 'selected_by']
+   113	const CANDIDATE_FIELDS = ['bytes', 'paths', 'review_status', 'sha256']
+   114	const sameKeys = (value, keys) => value !== null && typeof value === 'object' && !Array.isArray(value)
+   115	  && JSON.stringify(Object.keys(value).sort()) === JSON.stringify(keys)
+   116	// SHA.test 會把陣列等非字串隱式轉成字串，型別要先驗（Codex R12 H4）。
+   117	const isSha = (value) => typeof value === 'string' && SHA.test(value)
+   118	// 候選、選定與收據都是本集目錄下的單一檔名（episodeFileNames 只列一層）。歷史候選現在可能已不存在，
+   119	// 所以用字面規則驗，不靠檔案系統：本集前綴＋一段「真的能當檔名」的名字——不含斜線、反斜線、NUL 與其他控制字元
+   120	// （Node 的 path API 對 NUL 直接拒絕），不是 . 或 ..，UTF-8 不超過 255 bytes（APFS／ext4 的單一檔名上限）
+   121	// （Codex R12／R13 H4）。
+   122	const isEpisodeFile = (value, episode) => {
+   123	  if (typeof value !== 'string' || !value.startsWith(`${episode}/`)) return false
+   124	  const name = value.slice(episode.length + 1)
+   125	  return /^[^/\\\u0000-\u001f\u007f]+$/u.test(name) && !['.', '..'].includes(name) && Buffer.byteLength(name, 'utf8') <= 255
+   126	}
+   127	
+   128	// 選擇當下的候選清單是 g1 契約的一部分（R9：選擇收據含「選擇當下的候選清單」）：欄位閉合、每列型別正確、
+   129	// SHA 不重複、同一路徑只能屬於一列、選定的 path 恰好落在一列且 SHA／bytes 與該列相同；asr_draft 才有
+   130	// provenance（Codex R11／R12 H4）。沒被選的列一樣驗：它們是審查紀錄的一部分。
+   131	function verifySelectionCandidates(selection, episode) {
+   132	  const rows = selection.candidates_at_selection
+   133	  const valid = Array.isArray(rows) && rows.length > 0 && rows.every((row) => sameKeys(row, CANDIDATE_FIELDS)
+   134	    && isSha(row.sha256) && Number.isSafeInteger(row.bytes) && row.bytes >= 0
+   135	    && (row.review_status === 'asr_draft' || row.review_status === 'unknown')
+   136	    && Array.isArray(row.paths) && row.paths.length > 0 && row.paths.every((item) => isEpisodeFile(item, episode)))
+   137	  const allPaths = valid ? rows.flatMap((row) => row.paths) : []
+   138	  if (!valid || new Set(rows.map((row) => row.sha256)).size !== rows.length || new Set(allPaths).size !== allPaths.length) {
+   139	    throw Error(`TRANSCRIPT_AUTHORITY_SELECTION_INVALID ${episode}（候選清單）`)
+   140	  }
+   141	  const { selected } = selection
+   142	  const owners = rows.filter((row) => row.paths.includes(selected.path))
+   143	  if (owners.length !== 1 || owners[0].sha256 !== selected.sha256 || owners[0].bytes !== selected.bytes
+   144	    || (selection.review_status !== 'human_reviewed' && selection.review_status !== owners[0].review_status)
+   145	    || (selection.provenance === null) !== (owners[0].review_status !== 'asr_draft')) {
+   146	    throw Error(`TRANSCRIPT_AUTHORITY_SELECTION_INVALID ${episode}（選定檔與候選清單不對應）`)
+   147	  }
+   148	  const receipt = selection.provenance?.transcript_receipt
+   149	  if (selection.provenance !== null && (!sameKeys(selection.provenance, ['transcript_receipt'])
+   150	    || !sameKeys(receipt, ['path', 'sha256']) || !isEpisodeFile(receipt.path, episode) || !isSha(receipt.sha256))) {
+   151	    throw Error(`TRANSCRIPT_AUTHORITY_SELECTION_INVALID ${episode}（provenance）`)
+   152	  }
+   153	}
+   154	
+   155	// 選擇收據本身與它指向的 bytes：schema、選定檔目前的 SHA／bytes、審閱證據。讀權威與補完指標共用，
+   156	// 補完時必須在建立指標「之前」驗過（Codex R10 H4：先 link 再驗，驗不過也已留下一個不可用的指標）。
+   157	function verifySelectionRecord(root, episode, selection, generation) {
+   158	  const selected = selection?.selected
+   159	  if (!sameKeys(selection, SELECTION_FIELDS) || !sameKeys(selected, ['bytes', 'path', 'sha256'])) {
+   160	    throw Error(`TRANSCRIPT_AUTHORITY_SELECTION_INVALID ${episode}（欄位）`)
+   161	  }
+   162	  if (selection?.schema_version !== TRANSCRIPT_SELECTION_SCHEMA || selection.episode !== episode
+   163	    || selection.generation !== generation || !REVIEW_STATUSES.has(selection.review_status)
+   164	    || typeof selection.reason !== 'string' || !selection.reason.trim()
+   165	    || typeof selection.selected_by !== 'string' || !selection.selected_by.trim()
+   166	    || !isEpisodeFile(selected?.path, episode) || !isSha(selected.sha256) || !Number.isSafeInteger(selected.bytes)) {
+   167	    throw Error(`TRANSCRIPT_AUTHORITY_SELECTION_INVALID ${episode}`)
+   168	  }
+   169	  verifySelectionCandidates(selection, episode)
+   170	  const now = identity(root, selected.path)
+   171	  if (!now || now.sha256 !== selected.sha256 || now.bytes !== selected.bytes) {
+   172	    throw Error(`TRANSCRIPT_AUTHORITY_SELECTED_DRIFT ${selected.path}`)
+   173	  }
+   174	  if (selection.review_status === 'human_reviewed') verifyReviewEvidence(root, selection.review_evidence, selected.sha256)
+   175	  else if (selection.review_evidence != null) throw Error(`TRANSCRIPT_AUTHORITY_SELECTION_INVALID ${episode}`)
+   176	  return selected
+   177	}
+   178	
+   179	// 首次消費擋下時、與 --list 揭露同樣五項（Codex R10 H3；R8 §3.1：path／SHA／bytes／provenance／review_status）。
+   180	export function formatTranscriptCandidates(groups) {
+   181	  return groups.map((group) => `${group.paths.join('＝')} sha256=${group.sha256} bytes=${group.bytes}`
+   182	    + ` review_status=${group.review_status} provenance=${group.provenance?.transcript_receipt?.path ?? '無'}`).join('；')
+   183	}
+   184	
+   185	// 有指標就整條鏈驗到底；任何一環不符直接丟出，不退回檔名解析。沒有指標也沒有選擇收據時回 null。
+   186	export function readTranscriptAuthority(podcastDir, episode) {
+   187	  const root = path.resolve(podcastDir)
+   188	  episodeOf(episode)
+   189	  const pointerId = identity(root, pointerRel(episode))
+   190	  if (!pointerId) {
+   191	    if (episodeFileNames(root, episode).some((name) => /^transcript-selection\.g[0-9]+\.json$/u.test(name))) {
+   192	      throw Error(`TRANSCRIPT_AUTHORITY_POINTER_MISSING ${episode}`)
+   193	    }
+   194	    return null
+   195	  }
+   196	  const pointer = JSON.parse(fs.readFileSync(regularFile(root, pointerRel(episode)), 'utf8'))
+   197	  if (pointer.schema_version !== TRANSCRIPT_AUTHORITY_SCHEMA || pointer.episode !== episode
+   198	    || !Number.isSafeInteger(pointer.generation) || pointer.generation < 1
+   199	    || pointer.selection?.path !== selectionRel(episode, pointer.generation)) {
+   200	    throw Error(`TRANSCRIPT_AUTHORITY_POINTER_INVALID ${episode}`)
+   201	  }
+   202	  const selection = readJsonExact(root, pointer.selection, 'selection')
+   203	  const selected = verifySelectionRecord(root, episode, selection, pointer.generation)
+   204	  return {
+   205	    episode, generation: pointer.generation, path: selected.path, sha256: selected.sha256, bytes: selected.bytes,
+   206	    review_status: selection.review_status, pointer: pointerId,
+   207	  }
+   208	}
+   209	
+   210	function writeExclusive(file, text) {
+   211	  const descriptor = fs.openSync(file, 'wx', 0o644)
+   212	  try { fs.writeFileSync(descriptor, text); fs.fsyncSync(descriptor) } finally { fs.closeSync(descriptor) }
+   213	}
+   214	
+   215	// 選擇收據已寫出、指標還沒 link 就中斷時留下的狀態。只回傳 g1；更後面的 generation 屬於 rebind，不在這裡處理。
+   216	function orphanSelection(root, episode) {
+   217	  if (identity(root, pointerRel(episode))) return null
+   218	  const names = episodeFileNames(root, episode).filter((name) => /^transcript-selection\.g[0-9]+\.json$/u.test(name))
+   219	  if (names.length === 0) return null
+   220	  if (names.length !== 1 || names[0] !== 'transcript-selection.g1.json') {
+   221	    throw Error(`TRANSCRIPT_AUTHORITY_POINTER_MISSING ${episode}（不是單一 g1，不能自動補完）`)
+   222	  }
+   223	  const selection = JSON.parse(fs.readFileSync(regularFile(root, selectionRel(episode, 1)), 'utf8'))
+   224	  if (selection.schema_version !== TRANSCRIPT_SELECTION_SCHEMA || selection.episode !== episode || selection.generation !== 1
+   225	    || !isEpisodeFile(selection.selected?.path, episode) || !isSha(selection.selected?.sha256)) {
+   226	    throw Error(`TRANSCRIPT_AUTHORITY_SELECTION_INVALID ${episode}`)
+   227	  }
+   228	  return selection
+   229	}
+   230	
+   231	function linkPointer(root, episode, generation) {
+   232	  const pointer = {
+   233	    schema_version: TRANSCRIPT_AUTHORITY_SCHEMA,
+   234	    episode,
+   235	    generation,
+   236	    selection: identity(root, selectionRel(episode, generation)),
+   237	  }
+   238	  // 先寫暫存再 link 成正式檔：link 遇到既有檔會失敗，兩個人同時選只會有一個成功。
+   239	  const temporary = path.join(root, episode, `.transcript-authority-${process.pid}-${Date.now()}.tmp`)
+   240	  writeExclusive(temporary, `${JSON.stringify(pointer, null, 2)}\n`)
+   241	  try { fs.linkSync(temporary, path.join(root, pointerRel(episode))) } finally { fs.unlinkSync(temporary) }
+   242	}
+   243	
+   244	// 第一次選擇（generation 0→1）。呼叫者必須帶自己看過的 SHA：bytes 在選之前變了就拒絕。
+   245	// 上一次寫出選擇收據後、link 指標前中斷：同一個操作（同 path／SHA／理由／選擇者／審閱證據）重試時只補完
+   246	// 指標，不重寫、不覆蓋那張不可變的選擇收據；換成別的選擇一律拒絕（Codex R9 N7）。
+   247	export function selectTranscript({ podcastDir, episode, path: selectedPath, sha256, reason, selectedBy, reviewEvidence = null }) {
+   248	  const root = path.resolve(podcastDir)
+   249	  episodeOf(episode)
+   250	  if (typeof reason !== 'string' || !reason.trim()) throw Error('TRANSCRIPT_AUTHORITY_REASON_REQUIRED')
+   251	  if (typeof selectedBy !== 'string' || !selectedBy.trim()) throw Error('TRANSCRIPT_AUTHORITY_SELECTED_BY_REQUIRED')
+   252	  const orphan = orphanSelection(root, episode)
+   253	  if (orphan) {
+   254	    if (orphan.selected.path !== selectedPath || orphan.selected.sha256 !== sha256
+   255	      || orphan.reason !== reason.trim() || orphan.selected_by !== selectedBy.trim()
+   256	      || (orphan.review_evidence?.path ?? null) !== (reviewEvidence ?? null)) {
+   257	      throw Error(`TRANSCRIPT_AUTHORITY_INCOMPLETE_OTHER_SELECTION ${episode}：已有未完成的選擇 ${orphan.selected.path}，只接受同一操作重試`)
+   258	    }
+   259	    verifySelectionRecord(root, episode, orphan, 1)
+   260	    linkPointer(root, episode, 1)
+   261	    return readTranscriptAuthority(root, episode)
+   262	  }
+   263	  if (readTranscriptAuthority(root, episode)) {
+   264	    throw Error(`TRANSCRIPT_AUTHORITY_EXISTS ${episode}（換一份是 rebind，第三步尚未實作）`)
+   265	  }
+   266	  const candidates = listTranscriptCandidates(root, episode)
+   267	  const group = candidates.find((candidate) => candidate.paths.includes(selectedPath))
+   268	  if (!group) throw Error(`TRANSCRIPT_AUTHORITY_NOT_A_CANDIDATE ${String(selectedPath)}`)
+   269	  if (group.sha256 !== sha256) throw Error(`TRANSCRIPT_AUTHORITY_SHA_MISMATCH ${selectedPath}`)
+   270	  let reviewStatus = group.review_status
+   271	  let evidence = null
+   272	  if (reviewEvidence) {
+   273	    evidence = identity(root, reviewEvidence)
+   274	    if (!evidence) throw Error(`TRANSCRIPT_AUTHORITY_MISSING review_evidence ${reviewEvidence}`)
+   275	    verifyReviewEvidence(root, evidence, group.sha256)
+   276	    reviewStatus = 'human_reviewed'
+   277	  }
+   278	  const generation = 1
+   279	  const selection = {
+   280	    schema_version: TRANSCRIPT_SELECTION_SCHEMA,
+   281	    episode,
+   282	    generation,
+   283	    selected: { path: selectedPath, sha256: group.sha256, bytes: group.bytes },
+   284	    review_status: reviewStatus,
+   285	    review_evidence: evidence,
+   286	    provenance: group.provenance,
+   287	    reason: reason.trim(),
+   288	    selected_by: selectedBy.trim(),
+   289	    candidates_at_selection: candidates.map(({ sha256: sha, bytes, paths, review_status }) => ({ sha256: sha, bytes, paths, review_status })),
+   290	  }
+   291	  const selectionFile = path.join(root, selectionRel(episode, generation))
+   292	  writeExclusive(selectionFile, `${JSON.stringify(selection, null, 2)}\n`)
+   293	  linkPointer(root, episode, generation)
+   294	  return readTranscriptAuthority(root, episode)
+   295	}
+     1	// 某一集資料夾裡「可能是 actual 逐字稿」的檔名。builder 挑前集／上一個週五實錄，與 transcript-authority
+     2	// 圈候選，都用這一份規則；製作備註等其他檔不在候選內。
+     3	import fs from 'node:fs'
+     4	import path from 'node:path'
+     5	
+     6	// 週五 brief 從這一集起綁 parent_friday_transcript。
+     7	export const PARENT_FRIDAY_TRANSCRIPT_FIRST_EPISODE = 61
+     8	
+     9	// 舊解析器的四層檔名規則，原樣保留。
+    10	export function transcriptCandidateTiers(names, episode) {
+    11	  const upper = episode.toUpperCase()
+    12	  const lower = episode.toLowerCase()
+    13	  const plainEpisodeTxt = names.filter((name) => name === `${upper}.txt`)
+    14	  const exactTranscriptTxt = names.filter((name) => name === `${upper}.逐字稿.txt`)
+    15	  const datedPlainTxt = names.filter((name) => {
+    16	    const lowerName = name.toLowerCase()
+    17	    return lowerName.endsWith('.txt') && lowerName.includes(lower) &&
+    18	      !lowerName.includes('.raw.') && !lowerName.includes('逐字稿') && !lowerName.includes('asr-prompt')
+    19	      && !lowerName.includes('audio-edit-filter') && !lowerName.includes('script-vs-delivery')
+    20	  })
+    21	  const markdownTranscript = names.filter((name) => name.toLowerCase() === `${lower}-逐字稿.md`)
+    22	  // 已校對的逐字稿優先於同集多份 ASR .txt sidecar；後者不能因檔名含集號就擠掉成品。
+    23	  return [plainEpisodeTxt, exactTranscriptTxt, markdownTranscript, datedPlainTxt]
+    24	}
+    25	
+    26	// 集資料夾第一層的一般檔（略過 symlink／目錄）；資料夾不存在＝空。
+    27	export function episodeFileNames(podcastDir, episode) {
+    28	  const directory = path.join(path.resolve(podcastDir), episode)
+    29	  try {
+    30	    return fs.readdirSync(directory).filter((name) => {
+    31	      try {
+    32	        const stats = fs.lstatSync(path.join(directory, name))
+    33	        return stats.isFile() && !stats.isSymbolicLink()
+    34	      } catch {
+    35	        return false
+    36	      }
+    37	    })
+    38	  } catch (error) {
+    39	    if (error.code === 'ENOENT') return []
+    40	    throw error
+    41	  }
+    42	}
+     1	// 真正錄後入口與人工已完成逐字稿的補跑共用；不重轉錄、不改作品。
+     2	import { spawnSync } from 'node:child_process'
+     3	import fs from 'node:fs'
+     4	import { randomUUID } from 'node:crypto'
+     5	import path from 'node:path'
+     6	
+     7	export function runPostTranscriptVoice({ podcastDir, episode }) {
+     8	  if (!/^ep[1-9]\d*$/.test(episode)) throw new Error('錄後詞庫候選集號不合法')
+     9	  const result = spawnSync('python3', [path.join(podcastDir, 'tools/voice-lexicon-candidates.py'), episode,
+    10	    '--podcast-dir', podcastDir], { encoding: 'utf8', timeout: 120_000, maxBuffer: 4 * 1024 * 1024 })
+    11	  if (result.stdout) process.stdout.write(result.stdout)
+    12	  if (result.stderr) process.stderr.write(result.stderr)
+    13	  if (result.status !== 0 || result.error) {
+    14	    console.error(`VOICE_CANDIDATES_GAP ${episode} exit=${result.status} ${result.error?.message ?? ''}；逐字稿保留，候選未完成，請補跑 tools/voice-lexicon-candidates.py`)
+    15	    // 不能留下上次 READY 讓新 session 誤用；只有衍生候選檔被替換，原件不動。
+    16	    const dir = path.join(podcastDir, 'data/voice-lexicon-candidates')
+    17	    const temp = path.join(dir, `.${episode}-${randomUUID()}.tmp`)
+    18	    try {
+    19	      fs.mkdirSync(dir, { recursive: true })
+    20	      fs.writeFileSync(temp, `${JSON.stringify({ schema: 'voice-lexicon-candidates/1', episode,
+    21	        status: 'GAP', auto_promote: false, gate_changes: false, candidates: [],
+    22	        error: result.error?.message ?? result.stderr?.trim() ?? `exit=${result.status}`,
+    23	        retry: `python3 tools/voice-lexicon-candidates.py ${episode}` }, null, 2)}\n`)
+    24	      fs.renameSync(temp, path.join(dir, `${episode}.json`))
+    25	    } catch (error) {
+    26	      console.error(`VOICE_CANDIDATES_RECEIPT_GAP ${episode}: ${error.message}`)
+    27	    } finally {
+    28	      try { fs.rmSync(temp, { force: true }) }
+    29	      catch (error) { console.error(`VOICE_CANDIDATES_CLEANUP_GAP ${episode}: ${error.message}`) }
+    30	    }
+    31	    return { ok: false, exit: result.status }
+    32	  }
+    33	  return { ok: true, exit: 0 }
+    34	}
+16://   ep<N>/transcript-receipt.json 來源與產出 bytes 收據；review_status 永遠是 asr_draft
+24:import { runPostTranscriptVoice } from './lib/post-transcript-voice.mjs'
+26:const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+39:const srtPath = path.resolve(podcastDir, srtRel)
+42:const audioPath = audioRel ? path.resolve(podcastDir, audioRel) : null
+153:// source-anchored per-episode receipt restores independently retranscribed
+160:  const sourceRel = path.relative(podcastDir, srtPath).split(path.sep).join('/')
+163:      recovery.source_srt !== sourceRel || recovery.source_sha256 !== sourceSha ||
+169:  if (recovery.source_audio || recovery.source_audio_sha256) {
+170:    const audioPath = path.resolve(podcastDir, recovery.source_audio || '')
+173:        createHash('sha256').update(fs.readFileSync(audioPath)).digest('hex') !== recovery.source_audio_sha256) {
+293:  source_srt: path.relative(podcastDir, srtPath),
+314:const publishedSourcePath = path.join(podcastDir, ep, 'published-audio-source.json')
+320:    throw new Error('published-audio-source 身分或逐字稿使用界線不合法')
+326:    throw new Error('published-audio-source pre_roll_ad 時間或標示不合法')
+331:const relOf = (abs) => path.relative(podcastDir, abs).split(path.sep).join('/')
+337:// 標題、廣告標記與使用界線都跟著 published-audio-source 走，收據卻綁另一份音檔，就是自相矛盾的產物。
+340:  const declared = path.resolve(podcastDir, publishedSource.path)
+343:    throw new Error(`${ep}/published-audio-source.json 的音檔 SHA 與實檔不符`)
+354:    throw new Error(`--audio ${cli.path} 與 ${ep}/published-audio-source.json 記的音檔（${publishedBinding.path}）不一致，拒絕產出`)
+377:  `> 由 \`tools/build-transcript.mjs\` 從 \`${timing.source_srt}\` 產生，**不要手改**——改了下次重跑會被蓋掉。`,
+379:  ...(publishedSource ? [`> 來源及限制見 \`${ep}/published-audio-source.json\`：${publishedSource.transcript_policy}`] : []),
+437:fs.writeFileSync(mdPath, md)
+438:fs.writeFileSync(timingPath, timingSerialized)
+439:fs.writeFileSync(collapsedPath, `${JSON.stringify({
+446:console.log(`\n寫出 ${path.relative(podcastDir, mdPath)}`)
+447:console.log(`寫出 ${path.relative(podcastDir, timingPath)}`)
+448:console.log(`寫出 ${path.relative(podcastDir, collapsedPath)}`)
+452:fs.writeFileSync(path.join(podcastDir, ep, 'shorts-candidates.json'), `${JSON.stringify(candidates, null, 2)}\n`)
+457:// 是否已人工聽校、能不能當 approved authority，要另一張綁 exact bytes 的 review receipt，
+464:const receipt = {
+465:  schema_version: 'podcast-transcript-receipt/v1',
+469:  source_srt: fileId(srtPath),
+470:  source_audio: sourceAudio,
+477:  outputs: [
+484:const receiptPath = path.join(podcastDir, ep, 'transcript-receipt.json')
+485:const receiptTemp = `${receiptPath}.${process.pid}.tmp`
+486:fs.writeFileSync(receiptTemp, `${JSON.stringify(receipt, null, 2)}\n`)
+487:fs.renameSync(receiptTemp, receiptPath)
+488:console.log(`寫出 ${relOf(receiptPath)}（review_status=asr_draft${sourceAudio ? '' : '；未綁原音檔'}）`)
+489:runPostTranscriptVoice({ podcastDir, episode: ep })
+    45	const INVALID_STATE_ACTION = 'Code 檢查 data/delivery-jobs 的 latest.json：集數、schema、SHA 或結構不合法；原件保留不覆寫，不叫模型。'
+    46	const json = file => JSON.parse(fs.readFileSync(file, 'utf8'))
+    47	const REVIEW_ISSUES_CONTRACT = '機械回執的 issues 必須是字串陣列。ACCEPT 用 []；REJECT 至少一個非空字串，每個字串寫出位置、問題、證據和 required action。不得把 object 放進 issues；issue_details 只可輔助 REJECT，程式不讀；ACCEPT 不得帶 issue_details 或任何未解問題。'
+    48	const REVIEW_BUDGET_ACTION = '本集兩輪付費互審額度已用完，交 Code 檢查；Cowork 不需反覆重交或等待自動第三輪，不自行重置額度。'
+    49	// A reviewer process/output failure is not an editorial rejection of the
+    50	// manuscript. Retry the same frozen input within the existing two-round cap;
+    51	// only an actual signed REJECT may send the author back to revise.
+    52	const REVIEW_EXECUTION_FAILURES = new Set([
+    53	  'DELIVERY_CLAUDE_REVIEW_FAILED', 'DELIVERY_CLAUDE_MEMO_MISSING',
+    54	  'DELIVERY_CODEX_REVIEW_FAILED', 'DELIVERY_CODEX_REVIEW_INVALID',
+    55	  'DELIVERY_FINAL_REVIEW_FAILED', 'DELIVERY_FINAL_REVIEW_INVALID',
+    56	])
+    57	// 每個模型呼叫都有明確上限；不能讓一個失聯的 CLI 把整個錄音日卡數小時。
+    58	// 可由排程環境覆寫，但必須是正整數毫秒，否則回到安全預設值。
+    59	const MODEL_TIMEOUT_MS = Number.isInteger(Number(process.env.PODCAST_MODEL_TIMEOUT_MS)) && Number(process.env.PODCAST_MODEL_TIMEOUT_MS) > 0
+    60	  ? Number(process.env.PODCAST_MODEL_TIMEOUT_MS)
+    61	  : 8 * 60_000
+    62	// 未授權實驗，預設關閉（2026-09-30 P0 封存）：Claude 初讀 ACCEPT 就把當輪快照稿送 Notion 錄音頁並通知，
+    63	// Codex 跨模型反證、最後互讀與同版完整 check-recording-ready 都排在後面。本人尚未裁示單審／雙審可錄門檻；
+    64	// 而且這條分支只跑週三固定單元檢查，跳過完整錄前 machine gate（持倉、日期、來源等），
+    65	// 不論門檻怎麼定都不能照現況上線。只有直接 import runDeliveryJob 並傳
+    66	// unauthorizedSingleReviewRecordableExperiment: true（嚴格布林）才會走；CLI、launchd、production tick
+    67	// 都不傳，也不讀環境變數。
+    68	const UNAUTHORIZED_RECORDABLE_EXPERIMENT_MIN_EPISODE = 60
+    69	const RECORDING_STOP_MARKERS = ['cowork/recording-completed.json', 'recording-binding.json']
+    70	function forkSignal(pageReceipt, projection, stage, now = new Date()) {
+
+codex
+Pi 的兩項反證已在 §12.1 補入明確契約：首次升格重產 root-addressed receipt，下載與 ASR 也隔離到 job root。接著核對 builder 的來源綁定與 selection 續接，確認新增保護能涵蓋實際讀寫路徑。
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc "nl -ba podcast/tools/build-transcript.mjs | sed -n '1,60p'
+nl -ba podcast/tools/build-transcript.mjs | sed -n '280,375p'
+nl -ba podcast/tools/build-transcript.mjs | sed -n '425,495p'
+sed -n '1,115p' podcast/review/production-reliability-2026-10-09/r4/spec-input.md
+sed -n '115,179p' podcast/review/production-reliability-2026-10-09/r4/spec-input.md" in /home/chenkuichen/app/jcv-podcast
+ succeeded in 0ms:
+     1	#!/usr/bin/env node
+     2	// SRT → 帶時間碼逐字稿 ＋ 每句秒數表。
+     3	//
+     4	// 為什麼是工具不是手動：短影音挑段的硬規則是「原窗 − 刪除線秒數 ≥ 60 秒」
+     5	// （short-video-tagging.md），沒有每句秒數就只能用眼睛猜，EP41 就是這樣標出
+     6	// 45 秒的成品。輸出完全由 SRT ＋ asr-fixes.json 決定，會再跑，所以進 runner。
+     7	//
+     8	// 用法：
+     9	//   node tools/build-transcript.mjs ep42 --srt ep42/42最終版.srt --model large-v3
+    10	//   node tools/build-transcript.mjs ep42 --srt ... --model large-v3 --check   # 只驗不寫
+    11	//   node tools/build-transcript.mjs ep42 --srt ... --audio ep42/42.mp3       # 收據綁原音檔
+    12	//
+    13	// 產出：
+    14	//   ep<N>/ep<N>-逐字稿.md        給人看／貼 Notion（每行 [MM:SS]）
+    15	//   ep<N>/transcript-timing.json 給工具算預算（cue 級 start/end/dur/text）
+    16	//   ep<N>/transcript-receipt.json 來源與產出 bytes 收據；review_status 永遠是 asr_draft
+    17	
+    18	import { createHash } from 'node:crypto'
+    19	import fs from 'node:fs'
+    20	import path from 'node:path'
+    21	import { fileURLToPath } from 'node:url'
+    22	
+    23	import { buildShortCandidates } from './lib/shorts-candidates.mjs'
+    24	import { runPostTranscriptVoice } from './lib/post-transcript-voice.mjs'
+    25	
+    26	const podcastDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+    27	const argv = process.argv.slice(2)
+    28	const ep = argv.find((a) => /^ep[1-9]\d*$/.test(a))
+    29	const arg = (flag) => { const i = argv.indexOf(flag); return i >= 0 ? argv[i + 1] : null }
+    30	const checkOnly = argv.includes('--check')
+    31	
+    32	if (!ep) {
+    33	  console.error('用法：node tools/build-transcript.mjs ep42 --srt <srt 路徑> [--check]')
+    34	  process.exit(2)
+    35	}
+    36	const srtRel = arg('--srt')
+    37	if (!srtRel) { console.error('缺 --srt <路徑>'); process.exit(2) }
+    38	const asrModel = arg('--model') || 'large-v3'
+    39	const srtPath = path.resolve(podcastDir, srtRel)
+    40	if (!fs.existsSync(srtPath)) { console.error(`找不到 SRT：${srtPath}`); process.exit(2) }
+    41	const audioRel = arg('--audio')
+    42	const audioPath = audioRel ? path.resolve(podcastDir, audioRel) : null
+    43	if (audioPath && (!audioPath.startsWith(path.join(podcastDir, ep) + path.sep) || !fs.existsSync(audioPath))) {
+    44	  console.error(`--audio 必須是 ${ep}/ 底下存在的檔：${audioRel}`); process.exit(2)
+    45	}
+    46	
+    47	// ── SRT 解析 ────────────────────────────────────────────────
+    48	const toSec = (stamp) => {
+    49	  const m = stamp.trim().match(/^(\d{2}):(\d{2}):(\d{2})[,.](\d{3})$/)
+    50	  if (!m) throw new Error(`時間碼壞掉：${stamp}`)
+    51	  return Number(m[1]) * 3600 + Number(m[2]) * 60 + Number(m[3]) + Number(m[4]) / 1000
+    52	}
+    53	
+    54	const parseSrt = (raw) => {
+    55	  const cues = []
+    56	  for (const block of raw.replace(/\r/g, '').trim().split(/\n{2,}/)) {
+    57	    const lines = block.split('\n').filter((l) => l.trim() !== '')
+    58	    if (lines.length < 2) continue
+    59	    const timeIdx = lines.findIndex((l) => l.includes('-->'))
+    60	    if (timeIdx < 0) continue
+   280	  keepMissed.forEach((k) => console.error(`   [${k.at}] ${k.text}`))
+   281	  console.error('   SRT 換過或時間碼寫錯——留著等於以為保住了其實沒有。')
+   282	  process.exit(1)
+   283	}
+   284	
+   285	const total = cues.length ? cues[cues.length - 1].end : 0
+   286	const mmss = (s) => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(Math.floor(s % 60)).padStart(2, '0')}`
+   287	
+   288	// 收斂重複句之後才驗：from_cue 指的是最終稿的 cue 序號，不是 SRT 原始序號。
+   289	validateSpeakers(cues)
+   290	
+   291	const timing = {
+   292	  episode: ep,
+   293	  source_srt: path.relative(podcastDir, srtPath),
+   294	  asr_model: asrModel,
+   295	  total_seconds: Math.round(total),
+   296	  cue_count: cues.length,
+   297	  recovered_gap_cues: recoveredCues.length,
+   298	  ...(recoveredReplacements ? { recovered_cue_replacements: recoveredReplacements } : {}),
+   299	  ...(recoveredCues.length || recoveredReplacements ? { recovery_manifest: `${ep}/transcript-gap-recovery.json` } : {}),
+   300	  collapsed_duplicate_cues: collapsed,
+   301	  _note: '刪除線預算＝窗內 cue 的 dur 加總；short-video-tagging.md 要求「原窗 − 刪除 ≥ 60 秒」。',
+   302	  cues: cues.map((c, i) => ({
+   303	    i,
+   304	    at: mmss(c.start),
+   305	    start: Number(c.start.toFixed(2)),
+   306	    end: Number(c.end.toFixed(2)),
+   307	    dur: Number((c.end - c.start).toFixed(2)),
+   308	    // 每個 cue 都帶講者（md 只在切換時印，但剪短影音是逐 cue 挑的，工具端不能靠往上找）
+   309	    ...(speakerConf ? { speaker: speakerAtIndex(i).name } : {}),
+   310	    text: c.text,
+   311	  })),
+   312	}
+   313	
+   314	const publishedSourcePath = path.join(podcastDir, ep, 'published-audio-source.json')
+   315	let publishedSource = null
+   316	if (fs.existsSync(publishedSourcePath)) {
+   317	  publishedSource = JSON.parse(fs.readFileSync(publishedSourcePath, 'utf8'))
+   318	  if (publishedSource.episode !== ep || publishedSource.kind !== 'official_published_audio_not_recording_master' ||
+   319	      typeof publishedSource.transcript_policy !== 'string' || !publishedSource.transcript_policy.trim()) {
+   320	    throw new Error('published-audio-source 身分或逐字稿使用界線不合法')
+   321	  }
+   322	  const ad = publishedSource.pre_roll_ad
+   323	  if (ad && (!Number.isFinite(ad.start_seconds) || !Number.isFinite(ad.end_seconds) ||
+   324	      ad.start_seconds < 0 || ad.end_seconds <= ad.start_seconds ||
+   325	      typeof ad.label !== 'string' || !ad.label.trim())) {
+   326	    throw new Error('published-audio-source pre_roll_ad 時間或標示不合法')
+   327	  }
+   328	}
+   329	
+   330	// 音檔綁定在寫任何產出之前驗：SHA 不符時連 --check 都要紅，正文也不能先被覆寫。
+   331	const relOf = (abs) => path.relative(podcastDir, abs).split(path.sep).join('/')
+   332	const fileId = (abs) => {
+   333	  const bytes = fs.readFileSync(abs)
+   334	  return { path: relOf(abs), sha256: createHash('sha256').update(bytes).digest('hex'), bytes: bytes.length }
+   335	}
+   336	// 上架音檔來源檔有記 path／SHA 就一律獨立驗；`--audio` 不能拿來繞過它（Codex R9 N6）。兩者指不同檔時拒絕：
+   337	// 標題、廣告標記與使用界線都跟著 published-audio-source 走，收據卻綁另一份音檔，就是自相矛盾的產物。
+   338	let publishedBinding = null
+   339	if (publishedSource?.path && publishedSource?.sha256) {
+   340	  const declared = path.resolve(podcastDir, publishedSource.path)
+   341	  const present = declared.startsWith(path.join(podcastDir, ep) + path.sep) && fs.existsSync(declared)
+   342	  if (present && fileId(declared).sha256 !== publishedSource.sha256) {
+   343	    throw new Error(`${ep}/published-audio-source.json 的音檔 SHA 與實檔不符`)
+   344	  }
+   345	  publishedBinding = {
+   346	    binding: 'published_audio_source', path: publishedSource.path, sha256: publishedSource.sha256,
+   347	    bytes: publishedSource.bytes ?? null, verified_against_file: present,
+   348	  }
+   349	}
+   350	let sourceAudio = publishedBinding
+   351	if (audioPath) {
+   352	  const cli = fileId(audioPath)
+   353	  if (publishedBinding && (cli.path !== publishedBinding.path || cli.sha256 !== publishedBinding.sha256)) {
+   354	    throw new Error(`--audio ${cli.path} 與 ${ep}/published-audio-source.json 記的音檔（${publishedBinding.path}）不一致，拒絕產出`)
+   355	  }
+   356	  sourceAudio = publishedBinding ? { ...publishedBinding, verified_against_file: true } : { binding: 'cli_audio', ...cli }
+   357	}
+   358	
+   359	// md 只在講者切換時印前綴：每行都印會把 476 行洗成雜訊，切換點才是讀者要的資訊。
+   360	let lastSpeaker = null
+   361	const lines = cues.map((c, i) => {
+   362	  const at = `[${mmss(c.start)}]`
+   363	  const ad = publishedSource?.pre_roll_ad
+   364	  const label = ad && c.start >= ad.start_seconds && c.start < ad.end_seconds
+   365	    ? `[${ad.label}] `
+   366	    : ''
+   367	  if (!speakerConf) return `${at} ${label}${c.text}`
+   368	  const s = speakerAtIndex(i)
+   369	  if (s.key === lastSpeaker) return `${at} ${label}${c.text}`
+   370	  lastSpeaker = s.key
+   371	  return `${at} ${label}**${s.name}**：${c.text}`
+   372	})
+   373	
+   374	const md = [
+   375	  `# ${ep.toUpperCase()} 逐字稿（${publishedSource ? '正式上架音檔，非錄音母帶' : '真集錄音'} · ${asrModel} · 字幕末句 ${mmss(total)}）`,
+   425	}
+   426	if (garbled.length) {
+   427	  console.error(`\n❌ 套完修正表還有 ${garbled.length} 句含亂碼字元 U+FFFD：`)
+   428	  garbled.slice(0, 10).forEach((c) => console.error(`   [${mmssRaw(c.start)}] ${c.text}`))
+   429	  console.error(`   在 asr-fixes.json 的 ${ep} 段指名處理：落在斷句處換「，」，蓋住字的換〔此處辨識不清〕。`)
+   430	  process.exit(1)
+   431	}
+   432	
+   433	if (checkOnly) {
+   434	  console.log(`\n--check：只驗不寫；短影音候選 ${candidates.candidates.length} 個`)
+   435	  process.exit(0)
+   436	}
+   437	fs.writeFileSync(mdPath, md)
+   438	fs.writeFileSync(timingPath, timingSerialized)
+   439	fs.writeFileSync(collapsedPath, `${JSON.stringify({
+   440	  episode: ep,
+   441	  _why: '被當成 ASR 重複吐句刪掉的行。刪錯了就把該筆抄進 keep-repeats.json。',
+   442	  collapsed: collapsedLog,
+   443	  kept_by_keep_repeats: keepList,
+   444	  dropped_by_drop_cues: dropped,
+   445	}, null, 2)}\n`)
+   446	console.log(`\n寫出 ${path.relative(podcastDir, mdPath)}`)
+   447	console.log(`寫出 ${path.relative(podcastDir, timingPath)}`)
+   448	console.log(`寫出 ${path.relative(podcastDir, collapsedPath)}`)
+   449	
+   450	// 逐字稿已經是候選的完整輸入，不能再靠人記得另跑工具。
+   451	// 只寫機械候選；shorts.json 的取捨、標題與證據仍是編輯決定。
+   452	fs.writeFileSync(path.join(podcastDir, ep, 'shorts-candidates.json'), `${JSON.stringify(candidates, null, 2)}\n`)
+   453	console.log(`已自動產生短影音候選 ${ep}/shorts-candidates.json（不等於已定案或已進 Notion）`)
+   454	
+   455	// D-v2 第 4 項（D2）首次權威 metadata：誰要把這份逐字稿當「前集實錄」，先看這張收據。
+   456	// 它只證明「這些 bytes 是這支程式從這些來源產的」，review_status 寫死 asr_draft——
+   457	// 是否已人工聽校、能不能當 approved authority，要另一張綁 exact bytes 的 review receipt，
+   458	// 這裡沒有任何參數能把它改成已校對。不記產生時間：同樣輸入重跑要得到同樣 bytes。
+   459	const episodeInputs = [
+   460	  ['speakers', speakersPath], ['drop_cues', dropPath], ['keep_repeats', keepPath],
+   461	  ['gap_recovery', recoveryPath], ['published_audio_source', publishedSourcePath],
+   462	  ['recording_corrections', correctionPath],
+   463	].filter(([, abs]) => fs.existsSync(abs)).map(([role, abs]) => ({ role, ...fileId(abs) }))
+   464	const receipt = {
+   465	  schema_version: 'podcast-transcript-receipt/v1',
+   466	  episode: ep,
+   467	  review_status: 'asr_draft',
+   468	  asr_model: asrModel,
+   469	  source_srt: fileId(srtPath),
+   470	  source_audio: sourceAudio,
+   471	  asr_fixes: fileId(fixesPath),
+   472	  producer: [
+   473	    fileId(fileURLToPath(import.meta.url)),
+   474	    fileId(path.join(podcastDir, 'tools/lib/shorts-candidates.mjs')),
+   475	  ],
+   476	  episode_inputs: episodeInputs,
+   477	  outputs: [
+   478	    { role: 'transcript_markdown', ...fileId(mdPath) },
+   479	    { role: 'transcript_timing', ...fileId(timingPath) },
+   480	    { role: 'collapsed_cues', ...fileId(collapsedPath) },
+   481	    { role: 'shorts_candidates', ...fileId(path.join(podcastDir, ep, 'shorts-candidates.json')) },
+   482	  ],
+   483	}
+   484	const receiptPath = path.join(podcastDir, ep, 'transcript-receipt.json')
+   485	const receiptTemp = `${receiptPath}.${process.pid}.tmp`
+   486	fs.writeFileSync(receiptTemp, `${JSON.stringify(receipt, null, 2)}\n`)
+   487	fs.renameSync(receiptTemp, receiptPath)
+   488	console.log(`寫出 ${relOf(receiptPath)}（review_status=asr_draft${sourceAudio ? '' : '；未綁原音檔'}）`)
+   489	runPostTranscriptVoice({ podcastDir, episode: ep })
+# 韭菜之聲：零新增模型 API 費用的正式營運規格
+
+日期：2026-10-09；時區：Asia/Taipei。狀態：**工程規格提案；簽收狀態見MUTUAL-REVIEW.md，尚未部署／自然排程驗收，不覆蓋既有製作契約**。本文件只規定未來工程；歷史觀測時間與本輪互審狀態分開記錄。§12細化前文工單與狀態，衝突處以§12的提案設計為準，不改現行程式行為。
+
+## 0. 結論與成功定義
+
+不重做一個萬能 AI agent。把現有節目工具接成「固定製作服務＋既有訂閱 CLI＋離線 ASR」。AI 研究與寫稿只是受限工序；程式掌管日期、來源、版本、續接與通知。正式製作不能依賴主持人在開發對話裡逐步催辦。
+
+成功不是「寫完規範」「tests PASS」「timer active」，而是：
+
+1. 沒有開發聊天，仍依 registry 的週三／週五集型製作並交付當版可錄稿與 Notion 讀回。
+2. 週四、週六會自行查公開音檔、產逐字稿，並完成下一集需要的非產出方權威選定；沒上架會列待辦，不靜默漏掉。
+3. 主持人只須提供無法從來源推得的交易事實、必要的方向裁決與錄音／發布授權，不負責接線、解鎖或拼資料。
+4. 每項承諾都有 producer、consumer、owner、失敗去向、期限與**自然執行證據**。
+5. 不使用新增付費模型 API、usage credits 或自動加購。訂閱配額不足必須明報，不能承諾零費用且無限供給。
+
+本規格不是今日 EP62 的救稿指令，不修改已錄／已發布事實。
+
+## 1. 稽核範圍與已知事實
+
+共用環境頁 revision 5 已 check PASS；目前為 P3 開發工作樹、host `jcv-code-dev`。正式主機職責依共用頁，本輪沒有正式主機 live 查驗或部署。
+
+| 發現 | 證據 | 正確解讀 |
+|---|---|---|
+| 現有 runtime 是當日臨時用途 | `.podcast-local.json`、`tools/run-temporary-vm-lane.mjs`、`review/vm-temporary-runtime-2026-10-09.md` | 日期不符回 EXPIRED；10/10 00:00 expire timer。不能以延長日期取代正式版本 |
+| 現有臨時 lane／timer 沒有錄後音檔／ASR 工序 | 上述 runner 的 `lanes`、`deploy/systemd-user/` 全部 timer／service、相關 trigger 原件 | 有轉錄工具，不等於週四／六的端到端排程已接通；本結論限定本 repo 查覈範圍，未宣稱所有遠端／Mac 都不存在 |
+| 主筆僅在錄音日的 16:30、18:30 windows 執行 | `tools/run-podcast-author-job.mjs` 的 AUTHOR_WINDOWS 與日期／slot 判斷 | T−1 有收料，不代表 T−1 研究／預寫已實現；必須改 producer/consumer，不能只把時刻寫早 |
+| 雙方審查仍有串行依賴 | `tools/run-podcast-delivery-job.mjs` 的 Claude review → Codex review → Claude final review | Codex 讀 Claude memo，再作獨立反證；不是兩份盲審平行。不得把平行方案當現況 |
+| 圖卡與 delivery 工作平行，但 parent 持共同 production lock | `tools/run-podcast-production-tick.mjs`、`lib/production-lock.mjs` | 圖卡 lane 還可能透過共同鎖延後人工 repair；需要拆資源／鎖邊界的工程驗證 |
+| EP62 發生實質退稿 | `data/delivery-jobs/ep62/claude-initial-{1,2}.json`、`codex-review-2.json` | 相對排序尺不一致、事件帳與口播不同版、單家公司推論整族羣；不是全部 gate 都多餘 |
+| local latest 不全是即時真相 | EP62 preflight `checked_at=2026-10-09T04:30:00.827Z`，delivery 兩輪狀態另存 | 12:30 的 OWNER_INPUT_REQUIRED 不可當晚間仍缺交易確認的證據；需比對當版來源與新回執，不倒填舊成功 |
+| 訂閱登入可用 | 本輪 `claude auth status` 為 claude.ai / max；`codex login status` 為 ChatGPT | 不是正式主機可用證明，也不是 usage credits 已關閉證明 |
+| 證據與 gate 有歷史版本／索引限制 | 下方 MCP 紀錄 | 圖譜只用找結構，來源當版 bytes 纔是事實 |
+
+2026-10-09 20:53 左右用正確的 user bus 唯讀查到 10 個 `jcv-podcast-today-*` timer，包含 expire；沒有修改或啟停服務。第一次沒有 user bus 的 `systemctl` 失敗不算排程未運作證據。
+
+### 根因分層
+
+- **已證明**：臨時開發 runtime 與正式常駐接線未同一驗收；錄後自動鏈在本 repo 缺入口；研究／寫稿太晚才開始；有版本一致性與研究尺度問題到審稿時才發現。
+- **結構風險**：巨大規範含 current、legacy 與舊機器路徑，模型容易將參照變成 blocker；重試次數用完後主要靠 Code 人工接回，沒有完整營運值班責任。
+- **待量測假說**：CPUQuota=100%、模型用量、共鎖、ASR／render 競爭是否造成瓶頸。禁止未測就加 VM、改模型或刪 gate。
+- 主持人在開發環境要求內容是環境接線的輸入條件，不是系統可以反覆漏做既定需求的理由。
+
+兩方審查後補驗：`data/vm-runtime/logs/*.err.log` 確有 `VM_RUNTIME_SOURCE_CHANGED`／`VM_RUNTIME_MANIFEST_PIN_MISMATCH`，包含 author／release。開發檔與執行檔共用，使保護性拒跑成為實際製作障礙。**解法是 release 隔離，不是取消 manifest 檢查。** 實際延遲分鐘數還需逐次 job／log 時序對帳，本規格不採用未完整重建的因果估計。
+
+另查到 `renderNotification` 將非 delivery/mainline/calendar 的 lane 名稱預設為「圖卡」；需補 recording-preflight／本人待答分類，避免交易問題被包成圖卡卡關。原件：`tools/lib/production-notify.mjs`。通知節流不能壓掉本人待答、deadline 或失敗送達。
+
+## 2. 成本契約：subscription-only
+
+### 2.1 可以怎麼呼叫
+
+正式 runner 呼叫現有 `launch-claude.sh --local <brief>`、`launch-codex.sh --local <brief>`；不新增模型 HTTP API、不自行抽 OAuth token 當通用 API。公開 RSS／官方資料來源／Notion 既有程式的資料 API，不是本規格禁止的「新增模型 API」。
+
+正式服務帳號在**正式執行端自己的入口**登入已訂閱 CLI；不從開發機搬 `.credentials`、OAuth、API key、session 或原 queue。部署前確認供應商允許該個人使用情境；不共享訂閱給其他人／租戶、不用 Web UI 抓取繞限額。
+
+### 2.2 強制前檢與禁用項
+
+每個模型 child 啟動前留不含祕密的 receipt：provider、CLI version、實際登入方法、模型、policy version、允許的訂閱模式。以下均為新工程要求：
+
+1. dedicated worker 環境拒收模型 API key／bearer override、API base URL、cloud-provider／gateway 路由與 `apiKeyHelper` 等會改計費來源的設定；不能只 unset 一個 key 就稱安全。
+2. Claude extra usage／usage credits、fast mode 的另計費功能不得啟用；不調高 spend limit、不買 credits。若 CLI 無法機械證明帳號付費選項關閉，留本人設定的非祕密讀回證據，狀態為待確認，不能宣稱已達零新增費用。
+3. 訂閱限額／登入失效：記 `SUBSCRIPTION_LIMITED`／`AUTH_REQUIRED`，按 provider 可取得的 reset time 延後，沒有時間則有限重查；不中途換到付費 API。
+4. 同一輸入版本已完成就零新模型呼叫；同版 Notion／下載／通知故障只重試相應程式。
+5. `total_cost_usd` 是 CLI 估價，不等於帳單；報表分列「訂閱用量／估價」「已證實額外費用」「未知」。不把未知寫 $0。
+6. 原有每集自動輪次上限維持；禁止 `--repair` 或改版重置成無限輪。人工修復能否再消耗訂閱額度須有具名權限與 episode-wide 統計，不以「不花 API」當無限重工許可。
+
+官方資料於本輪讀取：
+- [Codex authentication](https://developers.openai.com/codex/auth/)：ChatGPT 與 API key 是不同登入方式。
+- [Claude Code authentication](https://code.claude.com/docs/en/authentication)：多種 credential source 有優先序，訂閱 OAuth 不能保證覆蓋 API key／provider 設定。
+- [Claude Code costs](https://code.claude.com/docs/en/costs)：Pro/Max 有用量限額與另購 usage credits；usage/cost 數字不是 invoice。
+
+本輪兩個 reviewer 透過既有 wrapper，用訂閱登入並移除常見模型 API override；**帳號額外付費設定尚未讀回，不能保證本輪實際新增帳單為零**。不再加第三個模型供應商。
+
+## 3. 正式架構與唯一製作責任
+
+### 主方案：正式 VM 原生訂閱 CLI worker
+
+```text
+正式排程／監控（程式，不叫模型）
+  ├─ T−1 收料／研究交接 → Claude 預研究／預寫
+  ├─ 錄音日必要差分 → 主筆整稿 → 現行互審 → full recording gate
+  │                                           → Notion 讀回 → 通知
+  ├─ 圖卡／正式研究發行（各自完成線、獨立低優先資源）
+  └─ 週四／六 RSS backlog → 下載 → 離線 ASR → builder候選
+                              → 非產出方選定 → 下集 brief
+                                             └→ 公開版審查／授權 → Notion讀回
+```
+
+選這條是為了不依賴 Mac 睡眠／Desktop／人工開對話，也不把尚未驗收的 P2 live OAuth dispatch 當前置。**正式 VM 訂閱登入尚未驗收，因此只是建議主方案，不是已可上線。**
+
+P3 擁有自己的 content、runtime 與 receipt；P1 資料與 P2 launcher 以顯式 host config 路由到已部署版本。不得寫外部 checkout；launcher 的 subscription-only 防護由 P2 owner 修改／驗收，P3 不越權窄修外部 scripts。正式 release 只攜必要工具與可信歷史／原件，不全量複製開發 `.tmp` 或未提交工作樹。
+
+**既有候選先複審，不重做：** 本機已有 `formal-vm-runtime` 分支，本輪讀到 tip `624412f`，包含 `deploy/systemd-user-formal/`、writer-host／mode 防護與 runner 測試。它是候選，不是已合併／已部署證據。R07 先驗此分支的需求差距、source pins、訂閱策略、移轉與自然驗收，再決定沿用哪些改動；不另造功能重複的正式 runner。正式執行的 code release 與開發工作樹分離，製作窗不原地改 runtime code；內容／state 仍需依合法 writer 正常更新，不把「不可修改 code」擴成「稿件不能修」。
+
+### 備案：Mac 訂閱 worker
+
+僅當正式 VM CLI 登入／使用條件無法成立，才選既有 Mac worker。正式 scheduler 提供有界、SHA-bound 任務；worker 回傳有界產物、timeout 與身份／版本證據。Mac 可睡眠、斷網、未登入，因此需 heartbeat 與無 worker deadline；部署既有 dispatch 前先完成真 live task 驗收。這條有更多接線，**不是今天的預設補救**。
+
+同一集同一 lane 只有一個 writer。切換 worker 主機必須暫停舊 writer、確認整個 child group 已結束、對齊版本後才恢復，不能兩機「備用」併發寫。
+
+### 狀態模型：沿用，不另開 registry
+
+沿用 `episode-registry.json`、`data/*-jobs/<ep>/latest.json` 及既有錄音／發布／transcript 收據。可以增加 ops/readiness 投影，但它只引用原件，不成為第二份 authority。
+
+對主持人顯示五條獨立線：可錄稿、Notion、圖卡、實錄逐字稿、公開發布。每條附當版時間與連結；「已錄保護」不等於錄前審查曾 PASS，「ASR 草稿」不等於人類聽校。
+
+## 4. 固定節奏：提前做研究，不偷用未來資料
+
+以下時刻／SLA 是**建議驗收目標**，未獲本人批准，不冒稱既有錄音約定：
+
+| 時點 | 工作與輸出 | 未完成如何處理 |
+|---|---|---|
+| 週二／四 18:30 收料 | 既有 preclose raw；下一集來源及 prior transcript debt 清單 | 缺上集權威／事件帳當晚通知工程 owner，不等錄音日 |
+| T−1 收料驗過後 | Code 完成既有題目／研究交接；Claude 預研究、預寫不依賴當日收盤的章節 | 時間／來源不具事前性就明留 late-start，不補假 preclose |
+| 錄音日 09:30 | 前集、官方交易日曆、provider auth／配額、磁碟、必要持倉輸入 ready check | 只問未確認新交易，一個問題；不把舊裁示再問一次 |
+| 錄音日 09:30 | 前集、官方交易日曆、provider auth／配額、磁碟、必要持倉輸入 ready check | 只問未確認新交易，一個問題；不把舊裁示再問一次 |
+| 錄音日 12:30 | 研究比較標準／事件條件先審、預稿與確切剩餘差分 | 同期間比較或主題缺口先修上游，不留給整稿後才發現 |
+| 盤後必要來源就緒 | 週三 R059 第一段當日投影；週五正式開獎所需期末價／事件結果 | 必須等的資料明列；不等圖卡、shorts、完整 release |
+| 必要來源就緒後 90 分鐘 | 目標取得當版 full recording gate PASS＋Notion 讀回 | 60 分鐘風險通知、90 分鐘違約通知，具體 lane／owner／下一步 |
+| 確定的錄音目標前 60 分鐘 | 主持人收到「可錄」或單一真停點 | 不用 23:00 才發現兩輪已耗盡；不降低真實資料／審稿門檻 |
+
+### 必須改程式的地方
+
+- 現有 author 僅 air-date 同日；需加入明確 **T−1 preparation phase**，輸出 staged／預研究而不是 recording-ready，記真實來源截點。
+- 上游規劃與正式主筆責任不改。預稿只能承接已交接題目，不能讓 Claude 借提前工作自行重排課表。
+- 盤後差分依受影響段落重整、重簽；當日必要公開市場來源不可以 T−1 預稿代替。週三 EP≥62 R059 保留；Friday 原窗口與主線發行規則保留。
+- reviewer 在研究交接先抓「同期間／同尺」「證據能否支持排序」「事件條件是否已發生」「一家公司是否被擴成整族羣」。這是提早發現，不新增另一份籤核帳或代替最終互審。
+- 保留 Claude 第二讀、Codex 跨模型反證、最後互讀與 full recording gate 的現行順序。真平行審查會改 existing receipt/order 契約，列後續待決提案，不作首波必要條件。
+- 連假先驗 TWSE／TPEx 官方交易日曆，錄音日照 registry；休市不自動停播、不偽造當日 row、不任意取消週五選股，依既有 v3 的首／末交易日窗口。
+
+## 5. 週四、週六錄後自動化：必須交付的完整鏈
+
+### 5.1 排程與 backlog
+
+提案：週四／六 08:00 起始、每 30 分鐘檢查到 12:00；起始未上架只記 `WAITING_PUBLICATION`。有明確預期集卻超過窗口，12:00 發具名提醒；之後每 2 小時檢查至當日 22:00，翌日／下次服務啟動做 overdue backlog reconcile。所有時刻須本人確認。
+
+不是用 active episode 抓「最新一集」。依 registry 掃已排／RSS 可證且尚欠 transcript 的 exact ep，保留跨集 backlog；限制作業併發以免拖慢錄前。週四／六是假日仍跑。停播／cancelled 則按 registry 明確 SKIP。
+
+systemd `Persistent=true` 可補一次漏跑，但**不能取代 backlog**。重啟時由 runner 計算欠件，補跨日只跑錄後 lane，不觸發原有 today-only 錄前 job。
+
+### 5.2 狀態機與冪等
+
+```text
+研究來源線：WAITING_PUBLICATION → RSS_PROVEN → AUDIO_VERIFIED → ASR_RUNNING
+  → ASR_DRAFT_READY → AUTHORITY_REVIEW_PENDING → RESEARCH_SOURCE_READY
+公開閱讀線：READING_REVIEW_PENDING → READING_APPROVED
+  → NOTION_SYNC_PENDING → NOTION_READBACK_VERIFIED
+```
+
+任何步驟另可回 `RETRY_AT`／`REPAIR_REQUIRED`；這些是 proposed 錄後 job 狀態，不冒充現有實現。
+
+1. 同一 RSS item 精確命中 `EP.<N>｜`、guid、pubDate、enclosure。沿用 `sync-published-registry.py` 的驗證語意；`--proof` 只回 URL hash，下載需從**同一份已驗 RSS bytes**解 enclosure，不拿另一輪「最新 URL」拼接。
+2. 下載 `.part` 到 bounded directory，限制 scheme／host／redirect／size，禁止 private-network SSRF；真解碼、duration、bytes、SHA 驗過才 atomic rename。HTTP 200 不代表有效音檔；音檔 provenance 沿用 `published-audio-source.json`，標公開版非母帶及廣告限制。
+3. 同 ep＋audio SHA＋engine/model/prompt/corrections digest 是 ASR 工作 identity。完全相同且 receipt 完整為 NOOP；新音檔／新模型需新 version，不覆寫已選定前集 transcript，不抹掉人工修正。
+4. 沿用 `.venv`＋`tools/transcribe.py`＋已部署離線 Whisper 模型；不使用雲端 speech API。首次下載／模型完整性在 staging 做，正式依 pin；無模型／依賴就 `REPAIR_REQUIRED`，不在錄製日安裝。
+5. 沿用 `build-transcript.mjs --srt … --audio …` 產稿、timing、receipt；明標 `asr_draft`，數字與股名不因機械 PASS 變真值。ASR timeout 先測完整真音檔後設定，不能拿一秒靜音 witness 訂 SLA。
+6. 非產出方讀 exact transcript bytes、來源 receipt 與必要疑點，透過現有 `select-prior-transcript.mjs` 選定。`asr_draft` 可合法作研究脈絡來源，仍不能宣稱已聽校。選擇者不可是產出方或自己代簽；預算／身份不合則 pending，通知工程 owner。該選定需在下集 research 凍結前完成。**現有函式只驗 selectedBy 非空，並未機械保證產出／選定分離**；R03 要綁實際 producer/reviewer run identity 與 exact-byte review receipt，不能只比較「Claude／Codex」兩個字串，也不能追改 EP61 舊事實。
+7. 研究可消費的 ASR 與可公開閱讀的逐字稿是不同門檻。`ep61/published-audio/README.md` 明說未逐字校對不能直接公開同步；預設 ASR 完成只供本機／研究。**不得因 authority 選定成功便自動同步未校公開逐字稿。** 經既有適用內容審查／授權後，才指定本集既有 Notion page ID，先 dry-run/live fetch 核對作者修改，再由既有 podcast sync 程式窄寫、讀回；沒有 page 不新建第二頁，記待修。補 `readback_at` 與當版 projection／remote hash；留未知 blocks 與作者修改。Notion 待審／待同步不阻擋已合法選定來源供下一集 research。
+8. 下集 brief 只消費已選定的 exact bytes。新 ASR 版本不自動換 pointer；rebind 未實作時停下，若要新增 controlled rebind 另建工單與授權，不能手改 authority。
+
+RSS／下載傳輸失敗每個 ep/version 共最多三次呼叫（首次＋兩次重試，等待5／15分鐘；30分鐘為升級提醒而非第四次呼叫）；ASR process failure 自動重試最多一次且不覆蓋成功版本；外部頁面 drift、來源／SHA 損毀、身份衝突零盲重試。未上架屬於等待，不算下載失敗次數。通知另有獨立有限重試；transport接受不等於本人已讀或工程已承接。
+
+## 6. 規範減量：每條規則接到正確工序
+
+不刪資料誠實、交易真值、來源 SHA、雙審與公開授權。首波建立「既有需求接線矩陣」，放本規格附件，只有 pointers，不再抄規則全文：
+
+| 固定要求 | producer / consumer | 阻擋線 | 驗收 |
+|---|---|---|---|
+| 週三／五固定單元、口吻 | 主筆 staged → writing checker／delivery | 錄前 | 當版全文互審＋recording gate |
+| 週三 R059 當日市場回顧 | 共用投影 resolver → brief／writing／gate | 錄前必要來源 | 正常與休市／late-start 負例 |
+| 本人交易事實 | 既有 holdings source／signoff →稿／gate | 涉及持倉的錄前 | 已確認事實、不把缺回覆當沒有交易 |
+| 圖卡及正式主線 | card／mainline jobs →各自 gate | 自己的 release lane | 成品及同版簽名；不反灌錄前 |
+| 原生 Artifact | 原生能力 →獨立回執 | Artifact 自己 | pending 不阻擋錄音 |
+| 週四／六音檔逐字稿 | 新薄 runner →現有 ASR／builder／authority | 錄後；authority 欠件阻下集 research | 自然排程、exact 來源與非產出方選擇 |
+| Notion／通知 | 既有同步／send 程式 →讀回／送達回執 | 各自交付線 | 不是 child exit 0，也不是 review 自述 |
+
+每條現有 gate 必須有適用集型／cohort／lane、輸入、失敗 owner 與動作。只屬排版／風格 review 的項不得默默升級 error；要改變已裁定的 hard gate，列明確裁示，不能藉「優化」擅改。
+
+歷史／過期路徑只留歷史入口，不再注入每輪完整正文。brief 沿已綁定方法快照、role→path 索引和受影響條款提供上下文，疑點回讀原件；不新建競爭 authority、不修改消費中的快照。
+
+
+mcp: codebase-memory-mcp/search_graph started
+hook: PreToolUse
+mcp: codebase-memory-mcp/search_graph (completed)
+hook: PreToolUse Completed
+exec
+/bin/bash -lc "nl -ba podcast/review/production-reliability-2026-10-09/r4/spec-input.md | sed -n '269,302p'
+sha256sum podcast/review/production-reliability-2026-10-09/r4/spec-input.md" in /home/chenkuichen/app/jcv-podcast
+ succeeded in 0ms:
+   269	- ASR：episode、音檔SHA、engine與依賴版本、模型檔manifest、prompt／辨識參數digest。
+   270	- builder：SRT SHA、builder與實際依賴版本、asr-fixes、speakers、drop-cues、keep-repeats、gap-recovery、published-audio-source、recording-corrections的SHA／缺席標記。以實際receipt欄位及傳遞依賴驗，不能只hash兩個檔。
+   271	
+   272	改修正表只重跑builder，不重跑ASR；只補Notion／通知更不重跑這兩步。NOOP必須同identity且所有對應output hashes完整相符；輸出缺件／drift不是NOOP。
+   273	
+   274	下載及ASR也使用immutable job root，不只隔離builder。新音檔按audio SHA存job資產、SRT與prompt／engine輸出按ASR identity存job；P3 transcribe wrapper新增有界output-root契約並驗實際engine所有寫入位置，不假定現有engine已接受新參數、不偷偷將輸出回寫ep第一層。已選定root的原音檔、SRT、published-audio-source及其原件同樣零覆寫；新版本僅保存在job。first-install若需對既有legacy source建立binding，journal列清楚來源path／SHA與ownership；未知或不同root source先停止對帳，不能先換來源再宣稱稿沒變。
+   275	
+   276	現有builder直接寫root五份產物，無`--out-dir`。R03先抽可測的render/build函式或新增明確bounded output參數：讀真實episode原件，輸出到`data/transcript-jobs/<ep>/<build-id>/candidate/`，禁止symlink／越界；候選階段不呼叫會改root的post-transcript voice。完整產物與manifest在候選內一次驗過，從原音檔／SRT一路可追。
+   277	
+   278	為相容現有authority只認ep第一層，首次升格使用既有檔名：`ep<N>-逐字稿.md`、timing、collapsed-cues、shorts-candidates與`transcript-receipt.json`。不把候選子目錄／新副檔名當成已被既有consumer接受。
+   279	
+   280	首次升格流程：取得該ep錄後writer鎖→重驗候選與root ownership→寫PREPARING journal、保存目標期望hash→以exclusive create／同版續接寫入產物→receipt最後寫入→校驗所有hash→journal COMMITTED→才列為可選候選並啟動selection。所有相關candidate列檔／brief入口新增未commit保護；不讓半套root被選走。若中斷只能依同journal驗已寫bytes後補缺，任一不同就停止，不能覆蓋本人檔案。
+   281	
+   282	**receipt path轉接：** 候選receipt的outputs指向job root，不能原樣搬到ep root。commit前產新的root-addressed v1 transcript receipt：outputs path使用現有canonical相對路徑，sha／bytes由實際首次安裝檔驗過，來源identity仍指向保留的原件；在job manifest明列candidate→root mapping、兩receipt SHA與同一build-id。root authority列候選時必須認covered asr_draft及有效provenance，不能選unknown繞過錯path。candidate receipt保留不改；每項首次source binding也經同journal完整性檢查。legacy v1 receipt與已選定根檔不追補。
+   283	
+   284	post-transcript voice在COMMITTED後才另執行，維持既有衍生候選用途／不自動升格詞庫。voice失敗只記自己的GAP及補跑receipt，不使已合法研究authority倒退、不重ASR／builder，也不改selected bytes。
+   285	
+   286	已有有效authority時不自動覆寫任何root transcript及來源receipt；相同版本直接讀回選定結果，新版本只保存在job candidate並回`REVISION_REQUIRES_REBIND`。沒有authority但root已有未知／人工版本同樣停止並具名對帳。controlled rebind仍另案，不阻首次自動鏈完成。
+   287	
+   288	selection任務由parent產生producer-run／reviewer-run lineage，審閱者只交stdout判定與exact input／output SHA，parent驗後代執行既有selection CLI並讀回authority。兩個run不同仍不夠：reviewer不可在producer ancestry或可寫候選工序中，角色／run identity須來自launcher觀測而非任意`--by`字串。這是可信工作區的程序證據，不冒稱OS／密碼學隔離；P2若尚無可驗的唯讀worker邊界，改用實際非產出方人工核對，pending不假稱自動成功。
+   289	
+   290	**v1相容與聽校真值：** 現有selection欄位是封閉集合，R03不在既有v1收據塞producer／run欄位。新增機器審閱證據放`data/transcript-jobs/<ep>/<build-id>/selection-review.json`，綁producer／reviewer觀測與輸入SHA，parent驗過才執行v1首次選定；側錄選定收據SHA及authority generation。新job驗收必須同時驗此sidecar與既有authority，歷史v1不追補、不被新側錄要求判紅。尤其**模型審閱不得傳現有`--review-evidence`參數**，該參數會升為human_reviewed；新ASR job維持有provenance的asr_draft，unknown僅是legacy真實狀態，不擅自升格。只有真正人工聽校、綁同SHA的證據才可使用現有人工參數。若未來schema v2，另加向後相容解析與明確migration，不倒改歷史bytes。
+   291	
+   292	首次自動選定另有SELECTING→RESEARCH_SOURCE_READY job journal。pointer已落地但sidecar尚未綁選定SHA的crash，只在selected SHA／bytes與reviewed subject、producer lineage全部相符時補記sidecar，不重叫模型／不另選一次；不同即REPAIR_REQUIRED。首次auto transaction期間，downstream brief維持pending直到sidecar與authority讀回一致；這是新job的guard，不回頭要求歷史v1補證據。完成後才解除guard，voice另走獨立衍生receipt。
+   293	
+   294	研究來源ready獨立於公開閱讀ready。公開版審查必須綁exact文本與來源、標明未校疑點及廣告界線；任一未獲允許的數字／股名疑點不直接公開。未授權ASR自動同步時，頁面狀態為pending，已合法選定的研究來源照供下集。只更正公開閱讀版不得無聲替換已凍結研究authority。
+   295	
+   296	### 12.2 T−1 preparation與air-date正式交接（R04）
+   297	
+   298	新preparation只接受registry已明列的exact planned/in_production ep、air-date、slot與既有題目交接。沒有合法target／前集來源先記缺口，不能從目錄猜集號、假造witness或跳過rollover規則。
+   299	
+   300	T−1輸入用途明標preparation，存`data/author-jobs/<ep>/preparation/<input-id>/`：驗過preclose、選定前集transcript、既有題目／課表、方法原件及持倉已確認版本各綁SHA／bytes。只產預研究、可預寫章節與remaining-input清單，不產當日market claim、完整Friday結果或可錄簽字；**不寫root source-freeze、method-snapshots、official research/writing brief或Friday canonical pair**，不可把缺air-date市場的preparation偽裝成完整official research brief。方法hash只記preparation receipt，與正式方法快照區隔。
+   301	
+   302	air-date必要來源就緒後，走現有正式handoff／brief builder與methods/source-freeze，並加入受控採用preparation的lineage：比對T−1方法及全部實際採用來源；未變可重用exact證據，變動列diff與受影響章節／主張，方法變動也須再判適用。未採用的候選不全量重算。正式方法版以此次合法正式freeze為準；preparation方法不同則相關內容必須重評，不把昨日快照無聲塞進當日manifest。正式brief全部required_inputs仍須過原check；preparation摘要不取代原件。週三R059市場與Friday正式開獎結果必須由當日合法producer補齊，缺件就WAITING_SOURCE＋deadline，不借昨天資料放行。
+281222a6c984607c3ceffd5d24a9b436f96632c7194da5c0771594a8f22b49ef  podcast/review/production-reliability-2026-10-09/r4/spec-input.md
+
+codex
+SUBJECT_SHA256=281222a6c984607c3ceffd5d24a9b436f96632c7194da5c0771594a8f22b49ef
+VERDICT=REVISE
+BLOCKERS=1
+
+完整讀過 subject 與三份 R3 原件，結束前重算 SHA 一致。本輪只代表 Codex 的 design-only 判定。
+
+新增條目的 closure：
+
+- **Pi P1-PI-R3-01 關閉。** §12.1 明定重產 root-addressed v1 receipt、保留 candidate receipt、mapping 與雙 receipt SHA；首次候選必須是 covered `asr_draft`，不能用 `unknown` 掩蓋轉接失敗。符合 authority 以 path＋SHA 判 coverage 的 consumer。
+- **Pi P1-PI-R3-02 的寫入保護已補齊。** 下載、ASR 與 builder 全部隔離到 immutable job root，首次 source binding 納入 journal，已有不同來源禁止覆寫；但 builder 如何讀這套新來源仍缺契約，見下項。
+- **Claude 三項 P2 已關閉。** ASR 不落 ep 第一層；sidecar 續接須核 selected SHA／bytes、subject 與 lineage，SELECTING 期間阻 downstream；voice 在 commit 後獨立補跑，GAP 不倒退 authority。delivery 預設也已訂正為 source 的 8 分鐘。
+- **接受 Claude 的固定檔名反證及 R3 Codex 的撤回。** 保留首次 canonical 命名、v1 閉合欄位與歷史免追補，可避免新增保護反而破壞舊 authority。billing 的 machine／owner_attested 區分亦已明列。
+
+**P1-CODEX-R4-01：job 來源尚未接到 builder 的輸入契約。** §12.1 明寫 bounded output 與 transcribe output-root，卻未明定 builder 接受 job 音檔及 job provenance。[builder:43](/home/chenkuichen/app/jcv-podcast/podcast/tools/build-transcript.mjs:43) 目前拒絕 ep 目錄外的 `--audio`；314–355 又固定讀 root `published-audio-source.json`，並要求它與 CLI 音檔 path／SHA 一致。因此只改輸出位置仍會拒絕新 job，或讀到舊公開來源。這是缺少 consumer 契約，不是以尚未實作退稿。
+
+可直接補入 §12.1 的最小文字：
+
+> 新job builder新增有界輸入契約，顯式讀取parent manifest綁定的job音檔、SRT及published-audio-source；逐項驗episode、path／SHA／bytes及廣告／公開來源界線，不回退讀root舊來源。job音檔限於核准job root，禁止symlink／越界；legacy入口維持原驗證。candidate及首次root receipt均保留這些來源identity。負例涵蓋首次無root source、已有不同root source、job binding漂移，且舊authority／來源bytes不變。
+
+剩餘 P2＝0；上述補字會改 SHA，須再簽同版。
+
+本輪實跑 **native MCP**：`index_status`、兩次 `search_graph`、`trace_path(selectTranscript／runPostTranscriptVoice,both,depth=1)`、五路徑 `check_index_coverage` 後讀 source。project=`podcast-runtime-review`，generation=`2026-10-07T14:05:35Z`；delivery metadata_changed，已讀當版。188 檔排除不支持全 repo 否定結論。未改檔、刷新索引、派模型或執行 job；外部登入／授權仍阻部署，不代他方簽字。
+tokens used
+86,332
+SUBJECT_SHA256=281222a6c984607c3ceffd5d24a9b436f96632c7194da5c0771594a8f22b49ef
+VERDICT=REVISE
+BLOCKERS=1
+
+完整讀過 subject 與三份 R3 原件，結束前重算 SHA 一致。本輪只代表 Codex 的 design-only 判定。
+
+新增條目的 closure：
+
+- **Pi P1-PI-R3-01 關閉。** §12.1 明定重產 root-addressed v1 receipt、保留 candidate receipt、mapping 與雙 receipt SHA；首次候選必須是 covered `asr_draft`，不能用 `unknown` 掩蓋轉接失敗。符合 authority 以 path＋SHA 判 coverage 的 consumer。
+- **Pi P1-PI-R3-02 的寫入保護已補齊。** 下載、ASR 與 builder 全部隔離到 immutable job root，首次 source binding 納入 journal，已有不同來源禁止覆寫；但 builder 如何讀這套新來源仍缺契約，見下項。
+- **Claude 三項 P2 已關閉。** ASR 不落 ep 第一層；sidecar 續接須核 selected SHA／bytes、subject 與 lineage，SELECTING 期間阻 downstream；voice 在 commit 後獨立補跑，GAP 不倒退 authority。delivery 預設也已訂正為 source 的 8 分鐘。
+- **接受 Claude 的固定檔名反證及 R3 Codex 的撤回。** 保留首次 canonical 命名、v1 閉合欄位與歷史免追補，可避免新增保護反而破壞舊 authority。billing 的 machine／owner_attested 區分亦已明列。
+
+**P1-CODEX-R4-01：job 來源尚未接到 builder 的輸入契約。** §12.1 明寫 bounded output 與 transcribe output-root，卻未明定 builder 接受 job 音檔及 job provenance。[builder:43](/home/chenkuichen/app/jcv-podcast/podcast/tools/build-transcript.mjs:43) 目前拒絕 ep 目錄外的 `--audio`；314–355 又固定讀 root `published-audio-source.json`，並要求它與 CLI 音檔 path／SHA 一致。因此只改輸出位置仍會拒絕新 job，或讀到舊公開來源。這是缺少 consumer 契約，不是以尚未實作退稿。
+
+可直接補入 §12.1 的最小文字：
+
+> 新job builder新增有界輸入契約，顯式讀取parent manifest綁定的job音檔、SRT及published-audio-source；逐項驗episode、path／SHA／bytes及廣告／公開來源界線，不回退讀root舊來源。job音檔限於核准job root，禁止symlink／越界；legacy入口維持原驗證。candidate及首次root receipt均保留這些來源identity。負例涵蓋首次無root source、已有不同root source、job binding漂移，且舊authority／來源bytes不變。
+
+剩餘 P2＝0；上述補字會改 SHA，須再簽同版。
+
+本輪實跑 **native MCP**：`index_status`、兩次 `search_graph`、`trace_path(selectTranscript／runPostTranscriptVoice,both,depth=1)`、五路徑 `check_index_coverage` 後讀 source。project=`podcast-runtime-review`，generation=`2026-10-07T14:05:35Z`；delivery metadata_changed，已讀當版。188 檔排除不支持全 repo 否定結論。未改檔、刷新索引、派模型或執行 job；外部登入／授權仍阻部署，不代他方簽字。

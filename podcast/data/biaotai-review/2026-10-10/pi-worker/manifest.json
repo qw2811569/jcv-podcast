@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "taskId": "p3-biaotai-selection-review-20261010",
+  "workspace": "/home/chenkuichen/app/jcv-podcast/podcast/data/biaotai-review/2026-10-10/pi-worker",
+  "readFiles": [
+    {
+      "path": "brief-copy.md"
+    },
+    {
+      "path": "dataset.json"
+    },
+    {
+      "path": "published-calls-table.md"
+    },
+    {
+      "path": "biaotai-selection-policy-a3-sector-first-r1-2026-08-23.json"
+    },
+    {
+      "path": "biaotai-policy-q34-r6-2026-08-09.json"
+    },
+    {
+      "path": "biaotai-selection-policy-a2-r1-2026-08-15.json"
+    },
+    {
+      "path": "scan-semantics-ep62.json"
+    },
+    {
+      "path": "strategy-evaluation-README.md"
+    },
+    {
+      "path": "ep62-script-excerpt.md"
+    }
+  ],
+  "writeFiles": [
+    {
+      "path": "pi-memo.md",
+      "baseSha256": null
+    }
+  ],
+  "deliverables": [
+    "pi-memo.md"
+  ],
+  "timeoutSec": 2400,
+  "maxFileBytes": 524288
+}

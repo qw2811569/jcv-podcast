@@ -1,0 +1,15 @@
+{
+  "schema": "biaotai-preview-complete/v2",
+  "episode": "ep62",
+  "generation": "g1791539341314-3372641-7f0da62b",
+  "json": {
+    "path": "ep62/biaotai-preview/generations/g1791539341314-3372641-7f0da62b/biaotai-scan.json",
+    "sha256": "96d800e48ba423ae643a2bddb8b807752571ecaa5ca1aa1095c5a54465822381",
+    "bytes": 13971416
+  },
+  "md": {
+    "path": "ep62/biaotai-preview/generations/g1791539341314-3372641-7f0da62b/biaotai-scan.md",
+    "sha256": "d18e60bc7b58afa88abb4be5c66e480968afe72a8e759f699cc3b53b5997705e",
+    "bytes": 5404
+  }
+}

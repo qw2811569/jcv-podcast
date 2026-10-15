@@ -1,0 +1,869 @@
+{
+  "schema": "voice-lexicon-candidates/1",
+  "episode": "ep61",
+  "status": "GAP",
+  "auto_promote": false,
+  "gate_changes": false,
+  "policy": {
+    "refusal": "script_distinct_episodes >= 3 AND transcript_total == 0",
+    "own_word": "script_total == 0 AND spontaneous_distinct_episodes >= 3",
+    "scope": "既有工具監測詞＋明示額外詞；不是自由新詞探勘。「從沒寫／錄音零次」只指截至本集的 eligible 成對語料，不是全頻道歷史斷言",
+    "approval": "依 R036 由 Cowork 核可並維護詞庫，遵守本人既有裁決；Code 只維護測試與接線，不得自動新增 error 禁詞"
+  },
+  "corpus": {
+    "through_episode": 61,
+    "eligible_episodes": [],
+    "excluded": [
+      {
+        "episode": "ep61",
+        "reason": "上架音檔可能含廣告，未分離前不進歸屬"
+      }
+    ],
+    "sources": [
+      {
+        "episode": "ep61",
+        "script": {
+          "path": "ep61/draft.md",
+          "bytes": 11681,
+          "sha256": "909e758e3bcc59342a82858e173139f004713d5b83e5b4d3e2fe73d01d7f8955"
+        },
+        "transcript": {
+          "path": "ep61/ep61-逐字稿.md",
+          "bytes": 22866,
+          "sha256": "401ff33bc379d3652b0b86adfe8bf4e2736a41b2f8400b3fea3c29a140bc434c"
+        },
+        "baseline": "current_draft_unverified_at_recording",
+        "published-audio-source.json": {
+          "path": "ep61/published-audio-source.json",
+          "bytes": 1337,
+          "sha256": "804ce2b47be770950ffcd27d6b351b8c35dbc5530c3a01e564b148ab6708c89b"
+        },
+        "limitations": [
+          "ASR 未由本工具音聽複核；缺字不代表拒唸",
+          "無 binding 的歷史稿只證明當前稿錄差異"
+        ],
+        "transcript_to_script_han_ratio": 1.7682,
+        "eligible": false,
+        "exclusion_reasons": [
+          "上架音檔可能含廣告，未分離前不進歸屬"
+        ]
+      }
+    ]
+  },
+  "methods": [
+    {
+      "path": "tools/voice-lexicon-attribution.py",
+      "bytes": 9135,
+      "sha256": "f836f0300a59178f66e0dbcd34dc046532a29ba921f8cc79effb116d92faa005"
+    },
+    {
+      "path": "tools/script-vs-delivery.py",
+      "bytes": 18155,
+      "sha256": "2669d19e0da63faa396ab55dd3337dd4d44888871a90f7cfe1d967a3c1d5cda2"
+    },
+    {
+      "path": "tools/voice-lexicon-candidates.py",
+      "bytes": 11873,
+      "sha256": "04185f2617acd757bdd09c9b2db9a84e2d73db4a5a1fb5248e0ad789ff198971"
+    }
+  ],
+  "monitored_terms": [
+    "我覺得",
+    "其實",
+    "基本上",
+    "真的",
+    "沒辦法",
+    "我相信",
+    "講一下",
+    "看一下",
+    "老實說",
+    "坦白講",
+    "說真的",
+    "齁",
+    "有趣",
+    "漂亮",
+    "開心",
+    "嚇到",
+    "慘",
+    "猛",
+    "扯",
+    "誇張",
+    "痛苦",
+    "舒服",
+    "難看",
+    "分點",
+    "主力",
+    "出貨",
+    "表態",
+    "發動",
+    "下車",
+    "埋伏",
+    "惜售",
+    "偷偷收貨",
+    "量縮反彈",
+    "枯竭",
+    "人道走廊",
+    "隔日沖",
+    "對做",
+    "箱形整理",
+    "毛利率",
+    "本益比",
+    "業外",
+    "歸母淨利",
+    "基期",
+    "除息",
+    "法說",
+    "財報",
+    "各位好",
+    "大家好",
+    "非投資建議",
+    "不報明牌",
+    "觀念分享",
+    "用散戶視角",
+    "與大戶座談",
+    "韭菜之力",
+    "買進就漲停",
+    "我手上"
+  ],
+  "candidates": [],
+  "filtered": [
+    {
+      "word": "我覺得",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "其實",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "基本上",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "真的",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "沒辦法",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "我相信",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "講一下",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "看一下",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "老實說",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "坦白講",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "說真的",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "齁",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "有趣",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "漂亮",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "開心",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "嚇到",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "慘",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "猛",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "扯",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "誇張",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "痛苦",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "舒服",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "難看",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "分點",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "主力",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "出貨",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "表態",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "發動",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "下車",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "埋伏",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "惜售",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "偷偷收貨",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "量縮反彈",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "枯竭",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "人道走廊",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "隔日沖",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "對做",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "箱形整理",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "毛利率",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "本益比",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "業外",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "歸母淨利",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "基期",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "除息",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "法說",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "財報",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "各位好",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "大家好",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "非投資建議",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "不報明牌",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "觀念分享",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "用散戶視角",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "與大戶座談",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "韭菜之力",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "買進就漲停",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    },
+    {
+      "word": "我手上",
+      "kind": null,
+      "script_episodes": [],
+      "spontaneous_episodes": [],
+      "script_total": 0,
+      "transcript_total": 0,
+      "evidence": [],
+      "filtered_reasons": [
+        "script_episode_count_lt_3",
+        "spontaneous_episode_count_lt_3"
+      ]
+    }
+  ],
+  "timeline": [
+    {
+      "episode": "ep61",
+      "status": "EXCLUDED",
+      "reasons": [
+        "上架音檔可能含廣告，未分離前不進歸屬"
+      ]
+    }
+  ],
+  "trend_note": "adaptive 候選依當集下四分位，不作跨集改善 KPI；另列固定 cover<0.35 與字數分母。段以既有工具句讀切分，非語意段；題材、ASR、cue 切分與臨場发挥影響數值，不證明因果。"
+}

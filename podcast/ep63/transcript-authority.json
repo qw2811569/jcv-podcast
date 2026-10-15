@@ -1,0 +1,10 @@
+{
+  "schema_version": "podcast-transcript-authority/v1",
+  "episode": "ep63",
+  "generation": 1,
+  "selection": {
+    "path": "ep63/transcript-selection.g1.json",
+    "sha256": "259bb8e6603e92dc5d3c81efdb3db22350543204ed2a110ac61fcf0506dbb993",
+    "bytes": 1028
+  }
+}

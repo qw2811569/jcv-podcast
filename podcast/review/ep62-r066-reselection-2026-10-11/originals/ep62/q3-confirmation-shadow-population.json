@@ -1,0 +1,22 @@
+{
+  "calls": [
+    {
+      "code": "4979",
+      "name": "華星光",
+      "market": "上櫃",
+      "scored": true
+    },
+    {
+      "code": "2449",
+      "name": "京元電子",
+      "market": "上市",
+      "scored": true
+    },
+    {
+      "code": "6488",
+      "name": "環球晶",
+      "market": "上櫃",
+      "scored": true
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "schema_version": "script-focus/v1",
+  "episode": "ep61",
+  "draft_sha256": "909e758e3bcc59342a82858e173139f004713d5b83e5b4d3e2fe73d01d7f8955",
+  "counted_sets": [
+    {
+      "id": "w04-four-candidates",
+      "triggers": [
+        "四檔"
+      ],
+      "expected_count": 4,
+      "members": [
+        "緯創",
+        "聯茂",
+        "光聖",
+        "載板"
+      ]
+    },
+    {
+      "id": "ccl-three-liquidity-leaders",
+      "triggers": [
+        "三檔"
+      ],
+      "expected_count": 3,
+      "members": [
+        "台光電",
+        "台燿",
+        "聯茂"
+      ]
+    }
+  ],
+  "counted_set_exemptions": [
+    {
+      "trigger": "前十檔",
+      "reason": "市場成交金額前十名的統計門檻，這句只逐一具名其中三家CCL，不把整個前十名列成候選集合。"
+    },
+    {
+      "trigger": "一檔",
+      "reason": "台積電單一公司與三家材料公司合計成交金額的比較，不是需要列舉多家公司的一組候選。"
+    }
+  ],
+  "topics": [
+    {
+      "id": "ccl-profit-vs-price",
+      "labels": [
+        "CCL",
+        "板材"
+      ],
+      "roles": [
+        {
+          "id": "research-question",
+          "required": true,
+          "new_information_any_of": [
+            "價格跑得比財報快"
+          ]
+        },
+        {
+          "id": "liquidity-rotation",
+          "required": true,
+          "new_information_any_of": [
+            "八百六十億"
+          ]
+        },
+        {
+          "id": "relative-strength",
+          "required": true,
+          "new_information_any_of": [
+            "一成五"
+          ]
+        },
+        {
+          "id": "market-call",
+          "required": true,
+          "new_information_any_of": [
+            "百分之七"
+          ]
+        },
+        {
+          "id": "scope-counterexample",
+          "required": true,
+          "new_information_any_of": [
+            "五百多張"
+          ]
+        },
+        {
+          "id": "price-transition",
+          "required": true,
+          "new_information_any_of": [
+            "對不對得起"
+          ]
+        },
+        {
+          "id": "prior-call-return",
+          "required": true,
+          "new_information_any_of": [
+            "市場瘋了"
+          ]
+        },
+        {
+          "id": "value-chain",
+          "required": true,
+          "new_information_any_of": [
+            "樹脂"
+          ]
+        },
+        {
+          "id": "transmission-metaphor",
+          "required": true,
+          "new_information_any_of": [
+            "高級麵包"
+          ]
+        },
+        {
+          "id": "profit-ranking",
+          "required": true,
+          "new_information_any_of": [
+            "台光電"
+          ]
+        },
+        {
+          "id": "cash-choice",
+          "required": true,
+          "new_information_any_of": [
+            "先不進"
+          ]
+        },
+        {
+          "id": "answer-checkpoint",
+          "required": true,
+          "new_information_any_of": [
+            "二十五倍"
+          ]
+        }
+      ]
+    }
+  ]
+}

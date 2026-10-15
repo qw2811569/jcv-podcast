@@ -1,0 +1,174 @@
+{
+ "episode": "EP63",
+ "_purpose": "EP63 卡面製程收據。第一輪只有每週對帳單 scope；本週族群榜缺 ep63/draft.md，本輪未繪製、未登記。 2026-10-14 錄後由 Code 手動補本週族群榜 scope（自動出卡在錄完後被研究 brief 重建漂移擋下）。",
+ "reviews": [
+  {
+   "scope": "每週對帳單",
+   "reviewed_at": "2026-10-14 17:47:18",
+   "reviewers": [
+    "Claude Code",
+    "Codex"
+   ],
+   "audited": [
+    "ep63/cowork/method-snapshots/manifest.json",
+    "ep63/cowork/method-snapshots/a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45.bin",
+    "ep63/cowork/method-snapshots/712d15fb02da02dc3d0955034b62aa1c02875d78450b126bc34f120adb68b687.bin",
+    "ep63/cowork/method-snapshots/92e701a4256e5f14749374e4022e319d850b80562e776f995ea8469c56c750b9.bin",
+    "ep63/audience-brief.json",
+    "ep61/每週對帳單/EP61-每週對帳單-2026-10-06.html",
+    "ep61/weekly-scorecard-2026-10-06-data.json",
+    "ep59/每週對帳單/caption.md",
+    "ep63/weekly-scorecard-2026-10-13-data.json",
+    "ep63/weekly-scorecard-2026-10-13-data.csv",
+    "ep63/每週對帳單/EP63-每週對帳單-2026-10-13.html"
+   ],
+   "items": {
+    "CARD-COPY-04": {
+     "status": "pass",
+     "note": "none。實看 current 1080×1920 與 240 寬縮圖：只有固定標題、紅綠計數、最強最弱與逐檔報酬；footer 為既有對帳單固定揭露句，沒有對仗格言或自我表態。"
+    },
+    "CARD-COPY-05": {
+     "status": "pass",
+     "note": "none。卡面沒有製程、QA、工具或另一份卡的說明。"
+    },
+    "CARD-ILLO-02": {
+     "status": "n_a",
+     "note": "既有 gen-weekly-scorecard 黑體 HTML 表格 deterministic 輸出；AI 生圖 0 輪。"
+    },
+    "CARD-PROC-01": {
+     "status": "blocked",
+     "note": "Claude 原審讀序及 LOCK 版型保留；Codex 已讀本集六個 role 的 snapshot 相關章節與 audience brief、實看原圖/240/footer，另驗 W5 強制上游 check-tracking-universe FAIL：63天未複查、9檔 event_horizon逾期34天。來源/QA一致不能取代權威池有效性。原審與本輪原文見兩方 review；卡面/資料/SHA 未改。",
+     "blocker_ref": "data/card-jobs/ep63/codex-review-1.md"
+    },
+    "CARD-PROC-02": {
+     "status": "blocked",
+     "note": "Claude Code 與 Codex 均已留獨立原文，Codex先initial落盤才互讀；兩方都REJECT，故本輪尚未設計/文案定案。CARD-AUD-01語意缺口與完整週窗口日期的實質分歧待下一輪Claude回應，未代簽Claude、未把完成雙審當成接受。",
+     "blocker_ref": "data/card-jobs/ep63/codex-review-1.md"
+    },
+    "CARD-COVER-02": {
+     "status": "pass",
+     "note": "主標：每週對帳單（§4.6 LOCK 固定標題）＋主數字列「累計 7 紅 2 綠・本週 1 紅 8 綠」。\n具體錨點：累計最強景碩 +56.86、累計最弱宏捷科 −15.92；本週唯一上漲宏捷科 +9.80%、最差欣興 −9.92%。\n觀眾問題：上週載板三檔漲最多，這週為什麼九檔只剩一檔紅？\n淘汰平淡候選：平均報酬式主結論（§4.6 第 5 條禁止）；自創分級回顧封面（第 8 條禁止）。長卡沿用 LOCK，不另做 1:1 敘事封面。\nCodex實看：固定LOCK標題/主數字可辨，九檔含負報酬未隱藏。另本週10/06–10/13缺完整年/星期，列B5待下一輪窄修；不因QA只驗5個日期而豁免。"
+    },
+    "CARD-AUD-01": {
+     "status": "blocked",
+     "note": "named_subject及18個報酬一致，footer保留追蹤/持倉界線；但scope承諾的九月營收過線與月增加速判讀、2026-11-10(Tue)十月營收checkpoint未在卡/ caption呈現；不矛盾不足以支持完整語意PASS。此外brief宣告本週族群榜但該目錄/卡不存在，exact coverage FAIL。由owner合法caption補有snapshot支持的語意或另案窄化scope；不直接補未證因果。本輪不改brief。",
+     "blocker_ref": "data/card-jobs/ep63/codex-review-1.md"
+    }
+   },
+   "cards": [
+    {
+     "rel": "每週對帳單/EP63-每週對帳單-2026-10-13.html",
+     "sha256": "814b4a77ad3592b7924e0e71e864b227faced0fe921c4e43a2be338ab5131a32"
+    }
+   ],
+   "audience": {
+    "brief_sha256": "83b336c8aefdc9662ffb19144ac2e8043a17e88a6b7bc720cf8cf11b78d318f0",
+    "audience_version": "1.6",
+    "primary_entry_state": "newcomer",
+    "scope": "每週對帳單",
+    "audience_binding": "override",
+    "named_subject": "九檔追蹤名單 2026-10-06(Tue) 至 2026-10-13(Tue) 的還原報酬：宏捷科 +9.8% 唯一上漲，欣興 −9.9% 最差",
+    "current_conflict": "載板三家九月營收都守住上次的檢驗線，這一週卻全部回檔、欣興跌近一成；組裝層緯創、英業達小跌，宏捷科單週反彈一成、累計仍是全表最差。",
+    "stock_or_financial_payoff": "看懂營收過線之後股價為什麼還會跌：市場看的是月增有沒有加速；追蹤報酬也不是主持人的損益。",
+    "next_public_checkpoint": "2026-10-20(Tue) 收盤的下一期對帳單，以及 2026-11-10(Tue) 前公布的十月營收，月增是否有人先轉負。",
+    "canonical_refs": [
+     {
+      "rel": "audience-and-tone.md",
+      "sha256": "a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45"
+     },
+     {
+      "rel": "voice-profile-奎叔.md",
+      "sha256": "712d15fb02da02dc3d0955034b62aa1c02875d78450b126bc34f120adb68b687"
+     },
+     {
+      "rel": "card-format-system.md",
+      "sha256": "92e701a4256e5f14749374e4022e319d850b80562e776f995ea8469c56c750b9"
+     }
+    ]
+   }
+  },
+  {
+   "scope": "本週族群榜",
+   "reviewed_at": "2026-10-14 20:18:42",
+   "reviewers": [
+    "Claude Code"
+   ],
+   "audited": [
+    "ep63/cowork/method-snapshots/manifest.json",
+    "ep63/cowork/method-snapshots/a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45.bin",
+    "ep63/cowork/method-snapshots/712d15fb02da02dc3d0955034b62aa1c02875d78450b126bc34f120adb68b687.bin",
+    "ep63/cowork/method-snapshots/92e701a4256e5f14749374e4022e319d850b80562e776f995ea8469c56c750b9.bin",
+    "ep63/audience-brief.json",
+    "ep59/本週族群榜/EP59-本週族群榜-2026-09-30.jpg",
+    "ep61/card-verdict.json",
+    "ep63/sector-board.json",
+    "ep63/market-pack.json",
+    "ep63/draft.md",
+    "ep63/card-verdict.json",
+    "ep63/cowork/post-recording-promotion.json"
+   ],
+   "items": {
+    "CARD-COPY-04": {
+     "status": "pass",
+     "note": "主標「指數跌，塑化漲」取自已升格標題；定調句逐字取 ep63/draft.md 第 25 行；驗證點逐字取 audience-brief 本週族群榜 next_public_checkpoint。卡面沒有對仗格言或自我表態。"
+    },
+    "CARD-COPY-05": {
+     "status": "pass",
+     "note": "卡面沒有製程、QA 或工具說明；副標與底列只有股名、口徑、資料來源與收盤價日期。"
+    },
+    "CARD-ILLO-02": {
+     "status": "n_a",
+     "note": "deterministic renderer tools/gen-sector-card.mjs，AI 生圖 0 輪。"
+    },
+    "CARD-PROC-01": {
+     "status": "pass",
+     "note": "Claude Code 讀 method snapshot 的 card_format_system §2 族群榜 LOCK 與 §4 族群榜 actual、audience_and_tone、voice_profile；實看 EP59 同系列核准卡、本卡 2160 原圖。renderer 兩個錯誤已修並重封 runtime manifest：data-bar-scale-max 原寫四捨五入值致最大值 32.95 被宣告成 33.0、長條檢查失敗；未使用的 'Noto Sans TC' @font-face 造成 QA 字型未載入。gen-sector-card 測試 31/31 PASS；check-card-qa ep63 PASS。"
+    },
+    "CARD-PROC-02": {
+     "status": "blocked",
+     "note": "Claude Code 已留原文（manual-claude-review.md）；等待 Codex 對同一 CARD_SUBJECT／SOURCE SHA 獨立看圖與反證，未代簽。",
+     "blocker_ref": "data/card-jobs/ep63/manual-codex-review.md"
+    },
+    "CARD-COVER-02": {
+     "status": "pass",
+     "note": "主標：指數跌，塑化漲\n具體錨點：加權三天 −1.4%、塑膠類指數 +11.6%、塑膠股 24 檔 21 檔上漲（caption）；卡面國喬 +24.8% 是塑化代表\n觀眾問題：指數在跌，哪一群反而在漲？\n淘汰平淡候選：「本週全市場三個大類還站得住」（sector-board 自動 claim，與稿件「個股在撐、不是族群站得住」相反，不採用）。"
+    },
+    "CARD-AUD-01": {
+     "status": "pass",
+     "note": "named_subject 的國喬在卡上；南亞、南亞科、台積電不在流動性門檻後的前七後三，改由同組 caption.md 交代南亞 +12.6%、外資賣超與台積電占比。卡面單獨轉傳會少掉指數與法人證據，留給 Codex 判斷是否阻斷。caption 與卡面都沒有寫「錢沒有離開台股」這類被錄前互審退回的總資金斷言。"
+    }
+   },
+   "cards": [
+    {
+     "rel": "本週族群榜/EP63-本週族群榜-2026-10-14.html",
+     "sha256": "281005ae5a488458d2a169505f1e620859ea625deef79de10b0843541a047a82"
+    }
+   ],
+   "audience": {
+    "brief_sha256": "83b336c8aefdc9662ffb19144ac2e8043a17e88a6b7bc720cf8cf11b78d318f0",
+    "audience_version": "1.6",
+    "primary_entry_state": "newcomer",
+    "scope": "本週族群榜",
+    "audience_binding": "override",
+    "named_subject": "2026-10-08(Thu) 收盤至 2026-10-14(Wed) 收盤：國喬、南亞領軍的台塑集團，對上南亞科、台積電被賣的電子權值",
+    "current_conflict": "加權三天跌 1.4%，未含電子指數卻漲 4.1%、塑膠類指數漲 11.6%，塑膠股 24 檔有 21 檔上漲；外資三天賣超上市 2,375 億元、約四成四是台積電，投信同期買超 479 億元。",
+    "stock_or_financial_payoff": "分清楚指數下跌和錢離開台股是兩回事，知道錢這週換到哪裡；新錢先看總量，再看各族群自己的證據。",
+    "next_public_checkpoint": "2026-10-15(Thu) 台積電法說的第四季指引，以及 2026-10-16(Fri) 收盤塑膠類指數能否守在 549.80 點、外資是否停止賣台積電。",
+    "canonical_refs": [
+     {
+      "rel": "audience-and-tone.md",
+      "sha256": "a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45"
+     },
+     {
+      "rel": "voice-profile-奎叔.md",
+      "sha256": "712d15fb02da02dc3d0955034b62aa1c02875d78450b126bc34f120adb68b687"
+     },
+     {
+      "rel": "card-format-system.md",
+      "sha256": "92e701a4256e5f14749374e4022e319d850b80562e776f995ea8469c56c750b9"
+     }
+    ]
+   }
+  }
+ ]
+}

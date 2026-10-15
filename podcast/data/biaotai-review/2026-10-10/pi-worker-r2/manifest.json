@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "taskId": "p3-biaotai-selection-crossreview-20261010",
+  "workspace": "/home/chenkuichen/app/jcv-podcast/podcast/data/biaotai-review/2026-10-10/pi-worker-r2",
+  "readFiles": [
+    {
+      "path": "claude-memo.md"
+    },
+    {
+      "path": "codex-memo.md"
+    },
+    {
+      "path": "pi-memo.md"
+    },
+    {
+      "path": "dataset.json"
+    },
+    {
+      "path": "cross-review-brief.md"
+    }
+  ],
+  "writeFiles": [
+    {
+      "path": "pi-cross-review.md",
+      "baseSha256": null
+    }
+  ],
+  "deliverables": [
+    "pi-cross-review.md"
+  ],
+  "timeoutSec": 1800,
+  "maxFileBytes": 524288
+}

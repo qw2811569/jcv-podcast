@@ -1,0 +1,1501 @@
+{
+  "schema_version": "editorial-intake/late-start-v2",
+  "episode": "EP61",
+  "phase": "late_start",
+  "air_date": "2026-10-07(Wed)",
+  "slot_type": "wed",
+  "captured_at": "2026-10-07T15:59:35+08:00",
+  "preclose_window_missed": true,
+  "preclose_window_close": "2026-10-07T13:30:00+08:00",
+  "late_start_opens_at": "2026-10-07T15:01:00+08:00",
+  "lost_capability": "preclose_to_postclose_delta",
+  "gap_labels": [
+    {
+      "id": "preclose_window_missed",
+      "statement": "錯過 2026-10-07T13:30:00+08:00 前的候選底建立窗；本集沒有任何盤前候選母體。"
+    },
+    {
+      "id": "no_preclose_to_postclose_delta",
+      "statement": "沒有 preclose 基準，因此永遠不會有 preclose→postclose delta；不得產生或引用任何假 delta。"
+    },
+    {
+      "id": "hindsight_contaminated_selection",
+      "statement": "研究在 2026-10-07 收盤後才開始；即使市場快照凍結在 2026-10-06，選擇時點仍不是盤前，不得宣稱「收盤前就選定」。"
+    },
+    {
+      "id": "same_day_deck_timing_unknown",
+      "statement": "無法分辨 2026-10-07 的法說簡報是收盤前或收盤後公告；不得把當日新增簡報講成盤中已知資訊。"
+    },
+    {
+      "id": "air_date_market_session_intentionally_excluded",
+      "statement": "為優先完成錄音，市場 pack 明示排除 2026-10-07 session；價格與市場結構 as-of 只到 2026-10-06，口播必須同時說出 as-of 與「不含 2026-10-07」。"
+    }
+  ],
+  "data_cutoff": {
+    "market_as_of": "2026-10-06(Tue)",
+    "completed_sessions": [
+      "2026-10-05(Mon)",
+      "2026-10-06(Tue)"
+    ],
+    "price_as_of": "2026-10-06(Tue)",
+    "institutional_as_of": "2026-10-06(Tue)",
+    "unavailable_preclose_fields": [
+      "2026-10-07 pre-close candidate ranking",
+      "evidence that the editorial thesis predated the 2026-10-07 close",
+      "preclose-to-postclose movement of the selected candidates on 2026-10-07",
+      "publication time of 2026-10-07 presentation files relative to the close"
+    ]
+  },
+  "source_receipts": [
+    {
+      "id": "late_start_market_pack",
+      "role": "market_context",
+      "path": "ep61/editorial-intake-sources/late-start/market-pack.late-start.json",
+      "sha256": "69eed312313cb388a422d86eb570b8c04b8cdbb46ceb24e76c3453b230114eb9",
+      "validation": "REVIEW_REQUIRED_FROZEN_AS_OF"
+    },
+    {
+      "id": "late_start_sector_board",
+      "role": "full_market_candidate_scan",
+      "path": "ep61/editorial-intake-sources/late-start/sector-board.late-start.json",
+      "sha256": "ac9d3406db2ac0d88bf89d21f9540936fde351abc6182e95d7efe90e26a9efc6",
+      "validation": "PASS_FULL_MARKET"
+    },
+    {
+      "id": "mops_conferences_1",
+      "role": "investor_conference_roster_and_decks",
+      "path": "ep61/editorial-intake-sources/late-start/mops-conferences-sii-202610.json",
+      "sha256": "cdf9bb8cf0a99841f2d54c3eb0e0f075f5715b7ceb620b862cdc0c4196203521",
+      "market": "sii",
+      "year_month": "2026-10"
+    },
+    {
+      "id": "mops_conferences_2",
+      "role": "investor_conference_roster_and_decks",
+      "path": "ep61/editorial-intake-sources/late-start/mops-conferences-otc-202610.json",
+      "sha256": "d0252f9d6bae052ef5bb050895e001eff4ce4bfe38a6c06cc35a16275fe9cf9b",
+      "market": "otc",
+      "year_month": "2026-10"
+    },
+    {
+      "id": "tracking_universe",
+      "role": "standing_watchlist",
+      "path": "ep61/editorial-intake-sources/late-start/tracking-universe.snapshot.md",
+      "sha256": "e6f37c02c996d436d236916cf5bc324984cb37114cb7075a9d95645d0c90cc7b",
+      "canonical_source": "workspace:docs/podcast/tracking-universe.md"
+    }
+  ],
+  "prior_context": [
+    {
+      "role": "previous_episode",
+      "episode": "EP60",
+      "path": "ep60/ep60-逐字稿.md",
+      "sha256": "e69d99af4a5314d59bb6772154aeadb943c277a1f9551c9cf0d8afacffcaf1b5"
+    },
+    {
+      "role": "previous_episode",
+      "episode": "EP59",
+      "path": "ep59/ep59-逐字稿.md",
+      "sha256": "9793b7bef04ebe34bd415ac52ab5902325d715d6594bf5fbbcd801d61825dc98"
+    }
+  ],
+  "market_candidates": {
+    "top": [
+      {
+        "stock_id": "4174",
+        "name": "浩鼎",
+        "market": "tpex",
+        "return_pct": 20.95,
+        "turnover_ntd": 163797710,
+        "product_hint": "生技醫療",
+        "official_industry": "生技醫療"
+      },
+      {
+        "stock_id": "2466",
+        "name": "冠西電",
+        "market": "twse",
+        "return_pct": 20.92,
+        "turnover_ntd": 1110669334,
+        "product_hint": "光電",
+        "official_industry": "光電"
+      },
+      {
+        "stock_id": "3441",
+        "name": "聯一光",
+        "market": "tpex",
+        "return_pct": 20.85,
+        "turnover_ntd": 4893504539,
+        "product_hint": "光電",
+        "official_industry": "光電"
+      },
+      {
+        "stock_id": "4720",
+        "name": "德淵",
+        "market": "twse",
+        "return_pct": 20.76,
+        "turnover_ntd": 123903013,
+        "product_hint": "化學",
+        "official_industry": "化學"
+      },
+      {
+        "stock_id": "6152",
+        "name": "百一",
+        "market": "twse",
+        "return_pct": 20.7,
+        "turnover_ntd": 116756572,
+        "product_hint": "通信網路",
+        "official_industry": "通信網路"
+      },
+      {
+        "stock_id": "6716",
+        "name": "應廣",
+        "market": "tpex",
+        "return_pct": 20.66,
+        "turnover_ntd": 554561090,
+        "product_hint": "半導體",
+        "official_industry": "半導體"
+      },
+      {
+        "stock_id": "4556",
+        "name": "旭然",
+        "market": "tpex",
+        "return_pct": 20.09,
+        "turnover_ntd": 496518317,
+        "product_hint": "其他",
+        "official_industry": "其他"
+      },
+      {
+        "stock_id": "7788",
+        "name": "松川精密",
+        "market": "twse",
+        "return_pct": 19.06,
+        "turnover_ntd": 1425800485,
+        "product_hint": "電子零組件",
+        "official_industry": "電子零組件"
+      },
+      {
+        "stock_id": "5432",
+        "name": "新門",
+        "market": "tpex",
+        "return_pct": 18.84,
+        "turnover_ntd": 220855811,
+        "product_hint": "綠能環保",
+        "official_industry": "綠能環保"
+      },
+      {
+        "stock_id": "6708",
+        "name": "天擎",
+        "market": "tpex",
+        "return_pct": 16.83,
+        "turnover_ntd": 127725005,
+        "product_hint": "半導體",
+        "official_industry": "半導體"
+      },
+      {
+        "stock_id": "2383",
+        "name": "台光電",
+        "market": "twse",
+        "return_pct": 15.62,
+        "turnover_ntd": 30343549150,
+        "product_hint": "CCL",
+        "official_industry": "電子零組件"
+      },
+      {
+        "stock_id": "3491",
+        "name": "昇達科",
+        "market": "tpex",
+        "return_pct": 15.49,
+        "turnover_ntd": 7670433080,
+        "product_hint": "通信網路",
+        "official_industry": "通信網路"
+      },
+      {
+        "stock_id": "6213",
+        "name": "聯茂",
+        "market": "twse",
+        "return_pct": 15.23,
+        "turnover_ntd": 25478769781,
+        "product_hint": "CCL",
+        "official_industry": "電子零組件"
+      },
+      {
+        "stock_id": "5452",
+        "name": "佶優",
+        "market": "tpex",
+        "return_pct": 14.49,
+        "turnover_ntd": 203353578,
+        "product_hint": "其他電子",
+        "official_industry": "其他電子"
+      },
+      {
+        "stock_id": "2368",
+        "name": "金像電",
+        "market": "twse",
+        "return_pct": 14.03,
+        "turnover_ntd": 27429656060,
+        "product_hint": "電子零組件",
+        "official_industry": "電子零組件"
+      },
+      {
+        "stock_id": "3518",
+        "name": "柏騰",
+        "market": "twse",
+        "return_pct": 13.42,
+        "turnover_ntd": 1068935281,
+        "product_hint": "其他電子",
+        "official_industry": "其他電子"
+      },
+      {
+        "stock_id": "6187",
+        "name": "萬潤",
+        "market": "tpex",
+        "return_pct": 13.28,
+        "turnover_ntd": 8675421230,
+        "product_hint": "半導體",
+        "official_industry": "半導體"
+      },
+      {
+        "stock_id": "1711",
+        "name": "永光",
+        "market": "twse",
+        "return_pct": 13.02,
+        "turnover_ntd": 1794336935,
+        "product_hint": "化學",
+        "official_industry": "化學"
+      },
+      {
+        "stock_id": "1714",
+        "name": "和桐",
+        "market": "twse",
+        "return_pct": 12.76,
+        "turnover_ntd": 1833221958,
+        "product_hint": "化學",
+        "official_industry": "化學"
+      },
+      {
+        "stock_id": "1303",
+        "name": "南亞",
+        "market": "twse",
+        "return_pct": 12.69,
+        "turnover_ntd": 33221857336,
+        "product_hint": "塑膠",
+        "official_industry": "塑膠"
+      }
+    ],
+    "bottom": [
+      {
+        "stock_id": "6538",
+        "name": "倉和",
+        "market": "tpex",
+        "return_pct": -18.93,
+        "turnover_ntd": 423800228,
+        "product_hint": "電子零組件",
+        "official_industry": "電子零組件"
+      },
+      {
+        "stock_id": "7772",
+        "name": "耀穎",
+        "market": "tpex",
+        "return_pct": -18.82,
+        "turnover_ntd": 192125216,
+        "product_hint": "半導體",
+        "official_industry": "半導體"
+      },
+      {
+        "stock_id": "2236",
+        "name": "百達-KY",
+        "market": "twse",
+        "return_pct": -17.95,
+        "turnover_ntd": 334551551,
+        "product_hint": "汽車",
+        "official_industry": "汽車"
+      },
+      {
+        "stock_id": "1727",
+        "name": "中華化",
+        "market": "twse",
+        "return_pct": -13.82,
+        "turnover_ntd": 2367187666,
+        "product_hint": "化學",
+        "official_industry": "化學"
+      },
+      {
+        "stock_id": "6877",
+        "name": "鏵友益",
+        "market": "tpex",
+        "return_pct": -12.83,
+        "turnover_ntd": 57629413,
+        "product_hint": "其他電子",
+        "official_industry": "其他電子"
+      },
+      {
+        "stock_id": "6218",
+        "name": "豪勉",
+        "market": "tpex",
+        "return_pct": -12.27,
+        "turnover_ntd": 298919331,
+        "product_hint": "通信網路",
+        "official_industry": "通信網路"
+      },
+      {
+        "stock_id": "3042",
+        "name": "晶技",
+        "market": "twse",
+        "return_pct": -11.28,
+        "turnover_ntd": 5328002724,
+        "product_hint": "電子零組件",
+        "official_industry": "電子零組件"
+      },
+      {
+        "stock_id": "6122",
+        "name": "擎邦",
+        "market": "tpex",
+        "return_pct": -10.64,
+        "turnover_ntd": 170337998,
+        "product_hint": "電機機械",
+        "official_industry": "電機機械"
+      },
+      {
+        "stock_id": "3490",
+        "name": "單井",
+        "market": "tpex",
+        "return_pct": -9.86,
+        "turnover_ntd": 161590634,
+        "product_hint": "光電",
+        "official_industry": "光電"
+      },
+      {
+        "stock_id": "1595",
+        "name": "川寶",
+        "market": "tpex",
+        "return_pct": -9.46,
+        "turnover_ntd": 82844146,
+        "product_hint": "半導體",
+        "official_industry": "半導體"
+      },
+      {
+        "stock_id": "6226",
+        "name": "光鼎",
+        "market": "twse",
+        "return_pct": -9.05,
+        "turnover_ntd": 1084497634,
+        "product_hint": "光電",
+        "official_industry": "光電"
+      },
+      {
+        "stock_id": "4956",
+        "name": "光鋐",
+        "market": "twse",
+        "return_pct": -8.73,
+        "turnover_ntd": 321506329,
+        "product_hint": "光電",
+        "official_industry": "光電"
+      },
+      {
+        "stock_id": "2303",
+        "name": "聯電",
+        "market": "twse",
+        "return_pct": -8.67,
+        "turnover_ntd": 45892521954,
+        "product_hint": "半導體",
+        "official_industry": "半導體"
+      },
+      {
+        "stock_id": "8182",
+        "name": "加高",
+        "market": "tpex",
+        "return_pct": -8.62,
+        "turnover_ntd": 64601543,
+        "product_hint": "電子零組件",
+        "official_industry": "電子零組件"
+      },
+      {
+        "stock_id": "6861",
+        "name": "睿生光電",
+        "market": "twse",
+        "return_pct": -8.61,
+        "turnover_ntd": 533432485,
+        "product_hint": "生技醫療",
+        "official_industry": "生技醫療"
+      },
+      {
+        "stock_id": "3665",
+        "name": "貿聯-KY",
+        "market": "twse",
+        "return_pct": -8.46,
+        "turnover_ntd": 13095923080,
+        "product_hint": "其他電子",
+        "official_industry": "其他電子"
+      },
+      {
+        "stock_id": "2020",
+        "name": "美亞",
+        "market": "twse",
+        "return_pct": -8.36,
+        "turnover_ntd": 55196014,
+        "product_hint": "鋼鐵",
+        "official_industry": "鋼鐵"
+      },
+      {
+        "stock_id": "8240",
+        "name": "華宏",
+        "market": "tpex",
+        "return_pct": -8.25,
+        "turnover_ntd": 53253084,
+        "product_hint": "光電",
+        "official_industry": "光電"
+      },
+      {
+        "stock_id": "3141",
+        "name": "晶宏",
+        "market": "tpex",
+        "return_pct": -7.92,
+        "turnover_ntd": 436294734,
+        "product_hint": "半導體",
+        "official_industry": "半導體"
+      },
+      {
+        "stock_id": "4919",
+        "name": "新唐",
+        "market": "twse",
+        "return_pct": -7.67,
+        "turnover_ntd": 1729360340,
+        "product_hint": "半導體",
+        "official_industry": "半導體"
+      }
+    ],
+    "eligible_count": 630
+  },
+  "investor_conferences": [
+    {
+      "market": "sii",
+      "stock_id": "2356",
+      "name": "英業達",
+      "start_date": "2026-09-11",
+      "end_date": "2026-10-13",
+      "time": "15:00",
+      "location": "線上說明會",
+      "summary": "2026/9/11受邀參加CLSA; 2026/9/16受邀參加KeyBanc; 2026/10/13受邀參加SIG線上投資人說明會",
+      "presentation_files_zh": [
+        "235620260819M006.pdf"
+      ],
+      "presentation_files_en": [
+        "235620260819E006.pdf"
+      ],
+      "company_ir_url": "https://www.inventec.com",
+      "event_id": "sii:2356:2026-09-11:37662a21294a"
+    },
+    {
+      "market": "sii",
+      "stock_id": "2308",
+      "name": "台達電",
+      "start_date": "2026-10-05",
+      "end_date": "2026-10-13",
+      "time": "21:00",
+      "location": "美國",
+      "summary": "本公司受Jefferies證券邀請，將於上述時間地點，向法人投資者說明本公司115年第2季之財務報告相關資訊。",
+      "presentation_files_zh": [
+        "230820260730M001.pdf"
+      ],
+      "presentation_files_en": [
+        "230820260730E001.pdf"
+      ],
+      "company_ir_url": "https://www.deltaww.com/zh-TW/investors/analyst-meeting",
+      "event_id": "sii:2308:2026-10-05:6157993819a4"
+    },
+    {
+      "market": "sii",
+      "stock_id": "1402",
+      "name": "遠東新",
+      "start_date": "2026-10-06",
+      "end_date": "2026-10-06",
+      "time": "14:00",
+      "location": "台北南港展覽館",
+      "summary": "本公司受邀參加由凱基證券於2026/10/6在台北南港展覽館\n所舉辦TITAS投資人說明會，說明2026年度第二季度營運與財務概況",
+      "presentation_files_zh": [
+        "140220261005M001.pdf"
+      ],
+      "presentation_files_en": [
+        "140220261005E001.pdf"
+      ],
+      "company_ir_url": "http://www.fenc.com/",
+      "event_id": "sii:1402:2026-10-06:a815e5bf76f6"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6257",
+      "name": "矽格",
+      "start_date": "2026-10-06",
+      "end_date": "2026-10-06",
+      "time": "14:30",
+      "location": "台北市中山區明水路700號",
+      "summary": "本公司受邀參加凱基證券舉辦之聯合法人說明會.說明本公司營運概況",
+      "presentation_files_zh": [
+        "625720261006M001.pdf"
+      ],
+      "presentation_files_en": [
+        "625720261006E001.pdf"
+      ],
+      "company_ir_url": "https://www.sigurd.com.tw",
+      "event_id": "sii:6257:2026-10-06:d82a2d3a57b6"
+    },
+    {
+      "market": "sii",
+      "stock_id": "9919",
+      "name": "康那香",
+      "start_date": "2026-10-06",
+      "end_date": "2026-10-06",
+      "time": "14:30",
+      "location": "凱基證券線上法人說明會",
+      "summary": "本公司受邀參加凱基證券舉辦之線上法人說明會，進行本公司民國115年第二季營運概況說明。",
+      "presentation_files_zh": [
+        "991920261002M001.pdf"
+      ],
+      "presentation_files_en": [
+        "991920261002E001.pdf"
+      ],
+      "company_ir_url": "https://www.knh.com.tw/share3-10.html",
+      "event_id": "sii:9919:2026-10-06:e51075b5f763"
+    },
+    {
+      "market": "sii",
+      "stock_id": "9919",
+      "name": "康那香",
+      "start_date": "2026-10-06",
+      "end_date": "2026-10-06",
+      "time": "14:30",
+      "location": "凱基證券線上法人說明會",
+      "summary": "本公司受邀參加凱基證券舉辦之線上法人說明會，進行本公司民國115年第二季營運概況說明。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.knh.com.tw/share3-10.html",
+      "event_id": "sii:9919:2026-10-06:e51075b5f763"
+    },
+    {
+      "market": "sii",
+      "stock_id": "6120",
+      "name": "達運",
+      "start_date": "2026-10-07",
+      "end_date": "2026-10-07",
+      "time": "14:30",
+      "location": "線上法說會",
+      "summary": "本公司受邀參加台新證券舉辦之線上法人說明會，說明本公司之財務與營運概況。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.darwinprecisions.com/zh-tw/investors-4.php",
+      "event_id": "sii:6120:2026-10-07:0d1617fe007a"
+    },
+    {
+      "market": "otc",
+      "stock_id": "3265",
+      "name": "台星科",
+      "start_date": "2026-10-06",
+      "end_date": "2026-10-06",
+      "time": "14:30",
+      "location": "台北市中山區明水路700號",
+      "summary": "本公司受邀參加凱基證券(股)公司舉辦之法人說明會，說明本公司營運概況。",
+      "presentation_files_zh": [
+        "326520261006M001.pptx"
+      ],
+      "presentation_files_en": [
+        "326520261006E001.pptx"
+      ],
+      "company_ir_url": null,
+      "event_id": "otc:3265:2026-10-06:617be4e36fcc"
+    },
+    {
+      "market": "otc",
+      "stock_id": "3516",
+      "name": "亞帝歐",
+      "start_date": "2026-10-06",
+      "end_date": "2026-10-06",
+      "time": "14:30",
+      "location": "台開大樓19樓會議室 台北市重慶南路一段2號",
+      "summary": "公告本公司受邀參加永豐金證券舉辦之法人說明會",
+      "presentation_files_zh": [
+        "351620261007M001.pdf"
+      ],
+      "presentation_files_en": [
+        "351620261007E001.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "otc:3516:2026-10-06:16cfe438fa54"
+    },
+    {
+      "market": "otc",
+      "stock_id": "8390",
+      "name": "金益鼎",
+      "start_date": "2026-10-06",
+      "end_date": "2026-10-06",
+      "time": "14:30",
+      "location": "線上法說會",
+      "summary": "本公司受邀參加中信證券舉辦之線上法人說明會，說明本公司營運成果及未來展望。",
+      "presentation_files_zh": [
+        "839020261006M002.pdf"
+      ],
+      "presentation_files_en": [
+        "839020261006E002.pdf"
+      ],
+      "company_ir_url": "https://www.jyd.com.tw/investor-zone-64",
+      "event_id": "otc:8390:2026-10-06:cbb47a01d811"
+    },
+    {
+      "market": "otc",
+      "stock_id": "3624",
+      "name": "光頡",
+      "start_date": "2026-10-07",
+      "end_date": "2026-10-07",
+      "time": "14:00",
+      "location": "台北市松山區復興北路99號2樓(犇亞商務暨會議中心)",
+      "summary": "本公司受邀參加中國信託證券舉辦之法說會",
+      "presentation_files_zh": [
+        "362420261006M001.pdf"
+      ],
+      "presentation_files_en": [
+        "362420261006E001.pdf"
+      ],
+      "company_ir_url": "https://www.viking.com.tw/zh-TW/investors/Investors-T0301.html",
+      "event_id": "otc:3624:2026-10-07:0c3c507d64a1"
+    },
+    {
+      "market": "otc",
+      "stock_id": "3707",
+      "name": "漢磊",
+      "start_date": "2026-10-07",
+      "end_date": "2026-10-07",
+      "time": "14:30",
+      "location": "KGI凱基證券總部大樓(台北市中山區明水路700號)",
+      "summary": "本公司受邀參加凱基證券於115年10月7日舉辦之法人說明會，說明公司營業成果與營運展望。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.episil.com/",
+      "event_id": "otc:3707:2026-10-07:b0255ca3bc47"
+    },
+    {
+      "market": "otc",
+      "stock_id": "5309",
+      "name": "系統電",
+      "start_date": "2026-10-07",
+      "end_date": "2026-10-07",
+      "time": "14:00",
+      "location": "臺北市大安區忠孝東路四段87號15樓",
+      "summary": "本公司受邀參加群益金鼎證券舉辦之法人說明會，會中就本公司之營運狀況、經營績效等相關資訊做說明。",
+      "presentation_files_zh": [
+        "530920261007M001.pdf"
+      ],
+      "presentation_files_en": [
+        "530920261007E001.pdf"
+      ],
+      "company_ir_url": "https://www.sysgration.com/zh-tw/investor-conference",
+      "event_id": "otc:5309:2026-10-07:9feaa23c64b7"
+    },
+    {
+      "market": "otc",
+      "stock_id": "6174",
+      "name": "安碁",
+      "start_date": "2026-10-07",
+      "end_date": "2026-10-07",
+      "time": "14:30",
+      "location": "台北市中正區忠孝東路二段95號13樓",
+      "summary": "本公司受邀參加兆豐證券所舉辦之法人說明會。",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.aker.com.tw/esg/%E6%B3%95%E4%BA%BA%E8%AA%AA%E6%98%8E%E6%9C%83-2",
+      "event_id": "otc:6174:2026-10-07:774150c8e471"
+    },
+    {
+      "market": "otc",
+      "stock_id": "6517",
+      "name": "保勝光學",
+      "start_date": "2026-10-07",
+      "end_date": "2026-10-07",
+      "time": "14:30",
+      "location": "線上法說會",
+      "summary": "本公司受邀參加凱基證券舉辦之線上法說會",
+      "presentation_files_zh": [],
+      "presentation_files_en": [],
+      "company_ir_url": "https://www.baso.com.tw/investors/132",
+      "event_id": "otc:6517:2026-10-07:366480a8c1a5"
+    },
+    {
+      "market": "otc",
+      "stock_id": "8421",
+      "name": "旭源",
+      "start_date": "2026-10-07",
+      "end_date": "2026-10-07",
+      "time": "14:30",
+      "location": "台北市中正區忠孝東路一段85號6樓大會議室。",
+      "summary": "本公司受邀台中銀證券舉辦之法人說明會。",
+      "presentation_files_zh": [
+        "842120261007M002.pdf"
+      ],
+      "presentation_files_en": [
+        "842120261007E002.pdf"
+      ],
+      "company_ir_url": null,
+      "event_id": "otc:8421:2026-10-07:b363baf0dfda"
+    }
+  ],
+  "tracking_universe": [
+    {
+      "stock_id": "3037",
+      "name": "欣興"
+    },
+    {
+      "stock_id": "3711",
+      "name": "日月光投控"
+    },
+    {
+      "stock_id": "8046",
+      "name": "南電"
+    },
+    {
+      "stock_id": "3189",
+      "name": "景碩"
+    },
+    {
+      "stock_id": "3231",
+      "name": "緯創"
+    },
+    {
+      "stock_id": "6669",
+      "name": "緯穎"
+    },
+    {
+      "stock_id": "2356",
+      "name": "英業達"
+    },
+    {
+      "stock_id": "2376",
+      "name": "技嘉"
+    },
+    {
+      "stock_id": "8086",
+      "name": "宏捷科"
+    }
+  ],
+  "candidate_union": [
+    {
+      "stock_id": "1303",
+      "name": "南亞",
+      "market": "twse",
+      "origins": [
+        "top_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": 12.69
+      }
+    },
+    {
+      "stock_id": "1402",
+      "name": "遠東新",
+      "market": "sii",
+      "origins": [
+        "investor_conference"
+      ],
+      "snapshot": {
+        "conference_event_ids": [
+          "sii:1402:2026-10-06:a815e5bf76f6"
+        ]
+      }
+    },
+    {
+      "stock_id": "1595",
+      "name": "川寶",
+      "market": "tpex",
+      "origins": [
+        "bottom_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": -9.46
+      }
+    },
+    {
+      "stock_id": "1711",
+      "name": "永光",
+      "market": "twse",
+      "origins": [
+        "top_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": 13.02
+      }
+    },
+    {
+      "stock_id": "1714",
+      "name": "和桐",
+      "market": "twse",
+      "origins": [
+        "top_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": 12.76
+      }
+    },
+    {
+      "stock_id": "1727",
+      "name": "中華化",
+      "market": "twse",
+      "origins": [
+        "bottom_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": -13.82
+      }
+    },
+    {
+      "stock_id": "2020",
+      "name": "美亞",
+      "market": "twse",
+      "origins": [
+        "bottom_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": -8.36
+      }
+    },
+    {
+      "stock_id": "2236",
+      "name": "百達-KY",
+      "market": "twse",
+      "origins": [
+        "bottom_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": -17.95
+      }
+    },
+    {
+      "stock_id": "2303",
+      "name": "聯電",
+      "market": "twse",
+      "origins": [
+        "bottom_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": -8.67
+      }
+    },
+    {
+      "stock_id": "2308",
+      "name": "台達電",
+      "market": "sii",
+      "origins": [
+        "investor_conference"
+      ],
+      "snapshot": {
+        "conference_event_ids": [
+          "sii:2308:2026-10-05:6157993819a4"
+        ]
+      }
+    },
+    {
+      "stock_id": "2356",
+      "name": "英業達",
+      "market": "sii",
+      "origins": [
+        "investor_conference",
+        "tracking_universe"
+      ],
+      "snapshot": {
+        "conference_event_ids": [
+          "sii:2356:2026-09-11:37662a21294a"
+        ]
+      }
+    },
+    {
+      "stock_id": "2368",
+      "name": "金像電",
+      "market": "twse",
+      "origins": [
+        "top_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": 14.03
+      }
+    },
+    {
+      "stock_id": "2376",
+      "name": "技嘉",
+      "market": null,
+      "origins": [
+        "tracking_universe"
+      ],
+      "snapshot": {}
+    },
+    {
+      "stock_id": "2383",
+      "name": "台光電",
+      "market": "twse",
+      "origins": [
+        "top_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": 15.62
+      }
+    },
+    {
+      "stock_id": "2466",
+      "name": "冠西電",
+      "market": "twse",
+      "origins": [
+        "top_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": 20.92
+      }
+    },
+    {
+      "stock_id": "3037",
+      "name": "欣興",
+      "market": null,
+      "origins": [
+        "tracking_universe"
+      ],
+      "snapshot": {}
+    },
+    {
+      "stock_id": "3042",
+      "name": "晶技",
+      "market": "twse",
+      "origins": [
+        "bottom_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": -11.28
+      }
+    },
+    {
+      "stock_id": "3141",
+      "name": "晶宏",
+      "market": "tpex",
+      "origins": [
+        "bottom_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": -7.92
+      }
+    },
+    {
+      "stock_id": "3189",
+      "name": "景碩",
+      "market": null,
+      "origins": [
+        "tracking_universe"
+      ],
+      "snapshot": {}
+    },
+    {
+      "stock_id": "3231",
+      "name": "緯創",
+      "market": null,
+      "origins": [
+        "tracking_universe"
+      ],
+      "snapshot": {}
+    },
+    {
+      "stock_id": "3265",
+      "name": "台星科",
+      "market": "otc",
+      "origins": [
+        "investor_conference"
+      ],
+      "snapshot": {
+        "conference_event_ids": [
+          "otc:3265:2026-10-06:617be4e36fcc"
+        ]
+      }
+    },
+    {
+      "stock_id": "3441",
+      "name": "聯一光",
+      "market": "tpex",
+      "origins": [
+        "top_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": 20.85
+      }
+    },
+    {
+      "stock_id": "3490",
+      "name": "單井",
+      "market": "tpex",
+      "origins": [
+        "bottom_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": -9.86
+      }
+    },
+    {
+      "stock_id": "3491",
+      "name": "昇達科",
+      "market": "tpex",
+      "origins": [
+        "top_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": 15.49
+      }
+    },
+    {
+      "stock_id": "3516",
+      "name": "亞帝歐",
+      "market": "otc",
+      "origins": [
+        "investor_conference"
+      ],
+      "snapshot": {
+        "conference_event_ids": [
+          "otc:3516:2026-10-06:16cfe438fa54"
+        ]
+      }
+    },
+    {
+      "stock_id": "3518",
+      "name": "柏騰",
+      "market": "twse",
+      "origins": [
+        "top_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": 13.42
+      }
+    },
+    {
+      "stock_id": "3624",
+      "name": "光頡",
+      "market": "otc",
+      "origins": [
+        "investor_conference"
+      ],
+      "snapshot": {
+        "conference_event_ids": [
+          "otc:3624:2026-10-07:0c3c507d64a1"
+        ]
+      }
+    },
+    {
+      "stock_id": "3665",
+      "name": "貿聯-KY",
+      "market": "twse",
+      "origins": [
+        "bottom_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": -8.46
+      }
+    },
+    {
+      "stock_id": "3707",
+      "name": "漢磊",
+      "market": "otc",
+      "origins": [
+        "investor_conference"
+      ],
+      "snapshot": {
+        "conference_event_ids": [
+          "otc:3707:2026-10-07:b0255ca3bc47"
+        ]
+      }
+    },
+    {
+      "stock_id": "3711",
+      "name": "日月光投控",
+      "market": null,
+      "origins": [
+        "tracking_universe"
+      ],
+      "snapshot": {}
+    },
+    {
+      "stock_id": "4174",
+      "name": "浩鼎",
+      "market": "tpex",
+      "origins": [
+        "top_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": 20.95
+      }
+    },
+    {
+      "stock_id": "4556",
+      "name": "旭然",
+      "market": "tpex",
+      "origins": [
+        "top_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": 20.09
+      }
+    },
+    {
+      "stock_id": "4720",
+      "name": "德淵",
+      "market": "twse",
+      "origins": [
+        "top_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": 20.76
+      }
+    },
+    {
+      "stock_id": "4919",
+      "name": "新唐",
+      "market": "twse",
+      "origins": [
+        "bottom_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": -7.67
+      }
+    },
+    {
+      "stock_id": "4956",
+      "name": "光鋐",
+      "market": "twse",
+      "origins": [
+        "bottom_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": -8.73
+      }
+    },
+    {
+      "stock_id": "5309",
+      "name": "系統電",
+      "market": "otc",
+      "origins": [
+        "investor_conference"
+      ],
+      "snapshot": {
+        "conference_event_ids": [
+          "otc:5309:2026-10-07:9feaa23c64b7"
+        ]
+      }
+    },
+    {
+      "stock_id": "5432",
+      "name": "新門",
+      "market": "tpex",
+      "origins": [
+        "top_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": 18.84
+      }
+    },
+    {
+      "stock_id": "5452",
+      "name": "佶優",
+      "market": "tpex",
+      "origins": [
+        "top_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": 14.49
+      }
+    },
+    {
+      "stock_id": "6120",
+      "name": "達運",
+      "market": "sii",
+      "origins": [
+        "investor_conference"
+      ],
+      "snapshot": {
+        "conference_event_ids": [
+          "sii:6120:2026-10-07:0d1617fe007a"
+        ]
+      }
+    },
+    {
+      "stock_id": "6122",
+      "name": "擎邦",
+      "market": "tpex",
+      "origins": [
+        "bottom_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": -10.64
+      }
+    },
+    {
+      "stock_id": "6152",
+      "name": "百一",
+      "market": "twse",
+      "origins": [
+        "top_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": 20.7
+      }
+    },
+    {
+      "stock_id": "6174",
+      "name": "安碁",
+      "market": "otc",
+      "origins": [
+        "investor_conference"
+      ],
+      "snapshot": {
+        "conference_event_ids": [
+          "otc:6174:2026-10-07:774150c8e471"
+        ]
+      }
+    },
+    {
+      "stock_id": "6187",
+      "name": "萬潤",
+      "market": "tpex",
+      "origins": [
+        "top_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": 13.28
+      }
+    },
+    {
+      "stock_id": "6213",
+      "name": "聯茂",
+      "market": "twse",
+      "origins": [
+        "top_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": 15.23
+      }
+    },
+    {
+      "stock_id": "6218",
+      "name": "豪勉",
+      "market": "tpex",
+      "origins": [
+        "bottom_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": -12.27
+      }
+    },
+    {
+      "stock_id": "6226",
+      "name": "光鼎",
+      "market": "twse",
+      "origins": [
+        "bottom_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": -9.05
+      }
+    },
+    {
+      "stock_id": "6257",
+      "name": "矽格",
+      "market": "sii",
+      "origins": [
+        "investor_conference"
+      ],
+      "snapshot": {
+        "conference_event_ids": [
+          "sii:6257:2026-10-06:d82a2d3a57b6"
+        ]
+      }
+    },
+    {
+      "stock_id": "6517",
+      "name": "保勝光學",
+      "market": "otc",
+      "origins": [
+        "investor_conference"
+      ],
+      "snapshot": {
+        "conference_event_ids": [
+          "otc:6517:2026-10-07:366480a8c1a5"
+        ]
+      }
+    },
+    {
+      "stock_id": "6538",
+      "name": "倉和",
+      "market": "tpex",
+      "origins": [
+        "bottom_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": -18.93
+      }
+    },
+    {
+      "stock_id": "6669",
+      "name": "緯穎",
+      "market": null,
+      "origins": [
+        "tracking_universe"
+      ],
+      "snapshot": {}
+    },
+    {
+      "stock_id": "6708",
+      "name": "天擎",
+      "market": "tpex",
+      "origins": [
+        "top_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": 16.83
+      }
+    },
+    {
+      "stock_id": "6716",
+      "name": "應廣",
+      "market": "tpex",
+      "origins": [
+        "top_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": 20.66
+      }
+    },
+    {
+      "stock_id": "6861",
+      "name": "睿生光電",
+      "market": "twse",
+      "origins": [
+        "bottom_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": -8.61
+      }
+    },
+    {
+      "stock_id": "6877",
+      "name": "鏵友益",
+      "market": "tpex",
+      "origins": [
+        "bottom_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": -12.83
+      }
+    },
+    {
+      "stock_id": "7772",
+      "name": "耀穎",
+      "market": "tpex",
+      "origins": [
+        "bottom_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": -18.82
+      }
+    },
+    {
+      "stock_id": "7788",
+      "name": "松川精密",
+      "market": "twse",
+      "origins": [
+        "top_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": 19.06
+      }
+    },
+    {
+      "stock_id": "8046",
+      "name": "南電",
+      "market": null,
+      "origins": [
+        "tracking_universe"
+      ],
+      "snapshot": {}
+    },
+    {
+      "stock_id": "8086",
+      "name": "宏捷科",
+      "market": null,
+      "origins": [
+        "tracking_universe"
+      ],
+      "snapshot": {}
+    },
+    {
+      "stock_id": "8182",
+      "name": "加高",
+      "market": "tpex",
+      "origins": [
+        "bottom_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": -8.62
+      }
+    },
+    {
+      "stock_id": "8240",
+      "name": "華宏",
+      "market": "tpex",
+      "origins": [
+        "bottom_mover"
+      ],
+      "snapshot": {
+        "frozen_as_of_return_pct": -8.25
+      }
+    },
+    {
+      "stock_id": "8390",
+      "name": "金益鼎",
+      "market": "otc",
+      "origins": [
+        "investor_conference"
+      ],
+      "snapshot": {
+        "conference_event_ids": [
+          "otc:8390:2026-10-06:cbb47a01d811"
+        ]
+      }
+    },
+    {
+      "stock_id": "8421",
+      "name": "旭源",
+      "market": "otc",
+      "origins": [
+        "investor_conference"
+      ],
+      "snapshot": {
+        "conference_event_ids": [
+          "otc:8421:2026-10-07:b363baf0dfda"
+        ]
+      }
+    },
+    {
+      "stock_id": "9919",
+      "name": "康那香",
+      "market": "sii",
+      "origins": [
+        "investor_conference"
+      ],
+      "snapshot": {
+        "conference_event_ids": [
+          "sii:9919:2026-10-06:e51075b5f763"
+        ]
+      }
+    }
+  ],
+  "coverage": {
+    "twse_ordinary_count": 1083,
+    "tpex_ordinary_count": 889,
+    "eligible_market_candidates": 630,
+    "ranked_top_count": 20,
+    "ranked_bottom_count": 20,
+    "investor_conference_count": 16,
+    "tracking_stock_count": 9,
+    "candidate_union_count": 63,
+    "mops_markets": [
+      "otc",
+      "sii"
+    ]
+  }
+}

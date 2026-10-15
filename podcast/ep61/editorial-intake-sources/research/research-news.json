@@ -1,0 +1,889 @@
+{
+  "version": "research-news/v1",
+  "episode": "ep61",
+  "as_of_date": "2026-10-07",
+  "as_of_date_label": "2026-10-07(Wed)",
+  "retrieved_at": "2026-10-07T10:49:26.746Z",
+  "retrieved_at_label": "2026-10-07(Wed)",
+  "retro_collected": false,
+  "request_fingerprint": "70925b31d9570901212573ecb22e7c22079e72ab6d98f80ada3f5bb074b83d9c",
+  "selection_context": {
+    "coverage": "本集機械課綱的同層席位與本週估值範圍、持倉揭露與追蹤池的聯集；這是研究原料，教學順序與持倉身分都不當作買進訊號，也不改寫正式選股池。",
+    "external_peers": [],
+    "source_refs": [
+      {
+        "path": "episode-registry.json",
+        "sha256": "e3e60cd0e4ccd8031ee4a9d66d9edb724bd536152eea1a4e1c1ec67667ea075e",
+        "bytes": 6930
+      },
+      {
+        "path": "ep61/editorial-intake.late-start.json",
+        "sha256": "31448f69704694407ce206f9b2176629cd5216b992f061dee35b184b6a8ea3e9",
+        "bytes": 37910
+      },
+      {
+        "path": "data/industry-map-series-state.json",
+        "sha256": "5e1ac729c38e3826a6a2142c1ae52df90307c3b23af3f4237084f35aa1713410",
+        "bytes": 13409
+      },
+      {
+        "path": "data/industry-map-curriculum.json",
+        "sha256": "aac8792ea3105bfa3c4f318919279588c2f65103947be29ea0253cc749cbfce4",
+        "bytes": 17708
+      },
+      {
+        "path": "產業地圖/data/valuation.json",
+        "sha256": "d60bfae54b6bfc7c2abdc15a63a371bdf75c674c45bad43efa5eb5b7b05263ab",
+        "bytes": 54950
+      },
+      {
+        "path": "holdings-disclosure-ledger.json",
+        "sha256": "dcfccdcb84482cb3358ef7087b1159d2180f9ea4341f86b3ba257e0cbe61022d",
+        "bytes": 7911
+      }
+    ]
+  },
+  "stock_ids": [
+    {
+      "code": "2317",
+      "name": ""
+    },
+    {
+      "code": "2356",
+      "name": ""
+    },
+    {
+      "code": "2376",
+      "name": ""
+    },
+    {
+      "code": "2382",
+      "name": ""
+    },
+    {
+      "code": "2383",
+      "name": ""
+    },
+    {
+      "code": "3037",
+      "name": ""
+    },
+    {
+      "code": "3081",
+      "name": ""
+    },
+    {
+      "code": "3189",
+      "name": ""
+    },
+    {
+      "code": "3231",
+      "name": ""
+    },
+    {
+      "code": "3363",
+      "name": ""
+    },
+    {
+      "code": "3711",
+      "name": ""
+    },
+    {
+      "code": "6213",
+      "name": ""
+    },
+    {
+      "code": "6274",
+      "name": ""
+    },
+    {
+      "code": "6442",
+      "name": ""
+    },
+    {
+      "code": "6669",
+      "name": ""
+    },
+    {
+      "code": "8046",
+      "name": ""
+    },
+    {
+      "code": "8086",
+      "name": ""
+    }
+  ],
+  "coverage": [
+    {
+      "source_url": "https://feeds.feedburner.com/rsscna/finance",
+      "publisher": "中央社",
+      "status": "ok",
+      "attempts": 1,
+      "raw_item_count": 20,
+      "kept_count": 20,
+      "excluded_future_count": 0,
+      "excluded_postretrieval_count": 0,
+      "excluded_stale_count": 0,
+      "excluded_unsafe_link_count": 0,
+      "quarantined_unknown_date_count": 0,
+      "all_quarantined": false
+    },
+    {
+      "source_url": "https://money.udn.com/rssfeed/news/1001/5591",
+      "publisher": "經濟日報",
+      "status": "ok",
+      "attempts": 1,
+      "raw_item_count": 20,
+      "kept_count": 20,
+      "excluded_future_count": 0,
+      "excluded_postretrieval_count": 0,
+      "excluded_stale_count": 0,
+      "excluded_unsafe_link_count": 0,
+      "quarantined_unknown_date_count": 0,
+      "all_quarantined": false
+    }
+  ],
+  "articles": [
+    {
+      "source": "中央社",
+      "title": "桃園廠工會取得罷工權 美光：尊重員工權利持續溝通",
+      "description": "（中央社記者張建中新竹7日電）台灣美光晶圓工會（桃園工會）今天宣布，經過工會會員投票，取得罷工權。美光表示，尊重員工依法享有的權利及適用的法律程序，公司聽到員工所表達的關切，也十分重視這些意見，將持續傾聽員工聲音，並本於善意與各工會進行溝通。",
+      "publication_date_raw": "Wed, 07 Oct 2026 17:18:14 +0800",
+      "publication_date_iso": "2026-10-07T09:18:14.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610070247.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe.txt",
+        "sha256": "d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe",
+        "bytes": 13287
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "雙鴻第3季營收97.9億元年增逾6成 連7季創高",
+      "description": "（中央社記者曾仁凱台北7日電）散熱大廠雙鴻今天公告9月營收新台幣28.84億元，年增23.23%，比8月下滑8.2%，為連續第2個月滑落。",
+      "publication_date_raw": "Wed, 07 Oct 2026 17:07:04 +0800",
+      "publication_date_iso": "2026-10-07T09:07:04.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610070243.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe.txt",
+        "sha256": "d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe",
+        "bytes": 13287
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "大馬拚半導體產業升級 累計培訓逾2萬名高科技人才",
+      "description": "（中央社記者黃自強吉隆坡7日專電）馬來西亞力拚半導體產業升級，投資、貿易及工業部（MITI）指出，自2024年推動國家半導體策略，截至今年6月共有2萬1391人接受培訓，為2030年目標6萬人的36%。大馬將持續扶植本土企業，提升技術與自主研發能力。",
+      "publication_date_raw": "Wed, 07 Oct 2026 16:33:23 +0800",
+      "publication_date_iso": "2026-10-07T08:33:23.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://www.cna.com.tw/news/aopl/202610070224.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe.txt",
+        "sha256": "d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe",
+        "bytes": 13287
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "9月CPI年增2.73%連5月破通膨警戒線 逾2年半最大漲幅",
+      "description": "（中央社記者潘姿羽台北7日電）主計總處今天公布9月消費者物價指數（CPI）年增率為2.73%，不只漲勢持續擴大，創逾2年半最大漲幅，也已連續5個月突破2%的通膨警戒線。",
+      "publication_date_raw": "Wed, 07 Oct 2026 16:17:08 +0800",
+      "publication_date_iso": "2026-10-07T08:17:08.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610070217.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe.txt",
+        "sha256": "d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe",
+        "bytes": 13287
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "力成第3季營收創新高 估第4季續成長",
+      "description": "（中央社記者鍾榮峰台北7日電）半導體封測廠力成今天公布9月自結合併營收新台幣85.06億元，月減0.6%、年增26.96%，創單月次高；第3季自結營253.34億元，季增9.6%，創單季新高，力成累計前9月營收697.64億元，年成長30.35%，創同期新高。",
+      "publication_date_raw": "Wed, 07 Oct 2026 16:14:04 +0800",
+      "publication_date_iso": "2026-10-07T08:14:04.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610070215.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe.txt",
+        "sha256": "d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe",
+        "bytes": 13287
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "渣打銀看台灣「亞洲最具投資吸引力」 估台股高點可期",
+      "description": "（中央社記者呂晏慈台北7日電）渣打銀行今天表示，第4季全球市場持續面臨地緣政治衝突牽動油價等變數，美國經濟軟著陸仍是機率最高的基準情境，但機率下調至45%；另持續看好美國及日本以外的亞洲市場，尤其台灣受惠於AI供應鏈完整，為亞洲最具投資吸引力的市場，後續「高點可期」。",
+      "publication_date_raw": "Wed, 07 Oct 2026 16:13:02 +0800",
+      "publication_date_iso": "2026-10-07T08:13:02.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610070214.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe.txt",
+        "sha256": "d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe",
+        "bytes": 13287
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "數發部推AI算力中心BOO案 第2波吸引2業者申請",
+      "description": "（中央社記者趙敏雅台北7日電）數發部推動徵求民間自行規劃申請參與AI算力中心BOO案，第2波申請於10月5日截止。據了解，第2波共有2家業者申請，其中1家為GMI Cloud，正進行初審作業程序，後續將召開可行性評估報告審查會議。",
+      "publication_date_raw": "Wed, 07 Oct 2026 16:05:55 +0800",
+      "publication_date_iso": "2026-10-07T08:05:55.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610070211.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe.txt",
+        "sha256": "d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe",
+        "bytes": 13287
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "新台幣貶1.4分 收31.795元",
+      "description": "（中央社台北7日電）台北外匯市場新台幣兌美元今天收盤收31.795元，貶1.4分，成交金額13.74億美元。",
+      "publication_date_raw": "Wed, 07 Oct 2026 16:03:51 +0800",
+      "publication_date_iso": "2026-10-07T08:03:51.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610070209.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe.txt",
+        "sha256": "d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe",
+        "bytes": 13287
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "國巨9月、第3季營收創新高 AI需求強勁助攻",
+      "description": "（中央社記者鍾榮峰台北7日電）被動元件大廠國巨今天公布9月自結合併營收新台幣170.68億元，月增4.5%，較2025年同期增加46.1%，連續7個月創高；國巨第3季自結合併營收495.31億元，季增11.4%，較去年同期增加49.7%，創單季新高。",
+      "publication_date_raw": "Wed, 07 Oct 2026 15:46:42 +0800",
+      "publication_date_iso": "2026-10-07T07:46:42.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610070205.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe.txt",
+        "sha256": "d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe",
+        "bytes": 13287
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "南亞與LS ELECTRIC合資成立南亞樂星 加速重電布局",
+      "description": "（中央社記者曾仁凱台北7日電）南亞積極開拓新事業，加速重電布局，今天宣布與南韓第一大重電暨工業自動化企業LS ELECTRIC合資成立「南亞樂星」公司，雙方將攜手拓展台灣電力市場。",
+      "publication_date_raw": "Wed, 07 Oct 2026 15:36:31 +0800",
+      "publication_date_iso": "2026-10-07T07:36:31.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610070200.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe.txt",
+        "sha256": "d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe",
+        "bytes": 13287
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "日工商會遞交白皮書 國發會：朝台日簽署雙邊貿易協定努力",
+      "description": "（中央社記者謝怡璇台北7日電）台北市日本工商會今天發表2026年版白皮書，點出日企在台發展面臨的障礙，包括行政程序不透明、法規背離國際規範，以及人才與電力面臨侷限等。對此，國發會主委葉俊顯表示，相關議題過去一年已有所進展，並期待商會未來促成台日簽署雙邊貿易協定，為日商在台佈局創造更多機會。",
+      "publication_date_raw": "Wed, 07 Oct 2026 15:16:02 +0800",
+      "publication_date_iso": "2026-10-07T07:16:02.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610070186.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe.txt",
+        "sha256": "d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe",
+        "bytes": 13287
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "三大法人賣超台股212.57億元",
+      "description": "（中央社台北7日電）台股今天跌16.18點，收在49806.37點，成交值新台幣9259.92億元。三大法人外資及陸資、投信、自營商同步賣超，合計賣超212.57億元。",
+      "publication_date_raw": "Wed, 07 Oct 2026 15:09:53 +0800",
+      "publication_date_iso": "2026-10-07T07:09:53.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610070182.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe.txt",
+        "sha256": "d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe",
+        "bytes": 13287
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "美光桃園廠工會取得罷工權 擬鼓勵員工19日休假上凱道",
+      "description": "（中央社記者鍾榮峰台北7日電）台灣美光晶圓工會（桃園工會）下午召開國際記者會宣布，經過工會會員6天投票，以及10月6日晚上的開票作業，已經正式取得罷工權，若美光董事會後未有具體結果，會有進一步行動，不排除透過簡訊方式與員工通知罷工行動，並規劃10月19日建議員工以休假形式上凱道發聲。",
+      "publication_date_raw": "Wed, 07 Oct 2026 15:07:51 +0800",
+      "publication_date_iso": "2026-10-07T07:07:51.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610070181.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe.txt",
+        "sha256": "d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe",
+        "bytes": 13287
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "AI和半導體股獲利賣壓拖累 日股收跌",
+      "description": "（中央社東京7日綜合外電報導）日本股市今天在人工智慧（AI）和半導體股獲利了結賣壓拖累下，終場收低。",
+      "publication_date_raw": "Wed, 07 Oct 2026 14:52:38 +0800",
+      "publication_date_iso": "2026-10-07T06:52:38.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610070175.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe.txt",
+        "sha256": "d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe",
+        "bytes": 13287
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "虛擬通貨公會加入金融總會 共37會員增進產業交流",
+      "description": "（中央社記者高華謙台北7日電）台灣金融服務業聯合總會今天表示，6日決議通過中華民國虛擬通貨商業同業公會加入成為新會員，金融總會會員機構也由36家增為37家，並將增進現有會員機構與虛擬資產產業交流與合作。",
+      "publication_date_raw": "Wed, 07 Oct 2026 14:52:36 +0800",
+      "publication_date_iso": "2026-10-07T06:52:36.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610070174.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe.txt",
+        "sha256": "d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe",
+        "bytes": 13287
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "中火燃煤2機組1日啟動拆除工程 台電拚2029年初完成",
+      "description": "（中央社記者謝怡璇台北7日電）台電今天表示，台中電廠運轉36年的燃煤1、2號機組已於9月30日停機，10月1日起除役並啟動拆除工程。台電今天舉行祈福儀式，期許為期28個月的拆除工程順利，整體工程預計於2029年初完成。",
+      "publication_date_raw": "Wed, 07 Oct 2026 14:16:59 +0800",
+      "publication_date_iso": "2026-10-07T06:16:59.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610070157.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe.txt",
+        "sha256": "d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe",
+        "bytes": 13287
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "權值股熄火 台股小跌收黑坐望5萬點",
+      "description": "（中央社記者江明晏台北7日電）台股今天開高震盪，終場小跌收黑，守住49800點，台積電等權值股熄火，高價股川湖、穎崴跌停，被動元件、光通訊等族群撐盤。投顧分析，台股攻5萬點「近關情怯」，除了今年漲幅已大，量能也未明顯放大，指數小碎步攻高，仍維持多頭格局。",
+      "publication_date_raw": "Wed, 07 Oct 2026 14:12:57 +0800",
+      "publication_date_iso": "2026-10-07T06:12:57.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610070156.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe.txt",
+        "sha256": "d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe",
+        "bytes": 13287
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "AI晶片需求強勁 Marvell上修2028會計年度營收預測",
+      "description": "（中央社加州聖克拉拉6日綜合外電報導）美滿電子科技公司（Marvell Technology）今天上修2028會計年度營收預測至約200億美元，優於華爾街預期，主要因人工智慧（AI）支出激增，帶動客製化資料中心晶片需求成長。",
+      "publication_date_raw": "Wed, 07 Oct 2026 14:00:45 +0800",
+      "publication_date_iso": "2026-10-07T06:00:45.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://www.cna.com.tw/news/ait/202610070150.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe.txt",
+        "sha256": "d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe",
+        "bytes": 13287
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "10月電子期跌 金融期漲",
+      "description": "（中央社台北7日電）台北股市今天下跌16.18點，收49806.37點。10月電子期收3184.55點，下跌18.80點，正價差15.99點；10月金融期收3607.80點，上漲28點，正價差11.95點。",
+      "publication_date_raw": "Wed, 07 Oct 2026 13:55:36 +0800",
+      "publication_date_iso": "2026-10-07T05:55:36.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610070146.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe.txt",
+        "sha256": "d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe",
+        "bytes": 13287
+      }
+    },
+    {
+      "source": "中央社",
+      "title": "10月台指期跌103點",
+      "description": "（中央社台北7日電）台北股市今天終場跌16.18點，收49806.37點。10月台指期以49979點作收，下跌103點，與現貨相較，正價差172.63點。",
+      "publication_date_raw": "Wed, 07 Oct 2026 13:52:32 +0800",
+      "publication_date_iso": "2026-10-07T05:52:32.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://www.cna.com.tw/news/afe/202610070144.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe.txt",
+        "sha256": "d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe",
+        "bytes": 13287
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "旺宏9月營收創歷史新高 十銓攀歷年同期新高",
+      "description": "記憶體廠旺宏和十銓9月營收同步攀高，旺宏9月營收新台幣83.67億元，再創單月營收歷史新高；十銓9月營收40.81億元，...",
+      "publication_date_raw": "Wed, 07 Oct 2026 18:36:54 +0800",
+      "publication_date_iso": "2026-10-07T10:36:54.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9801082",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8.txt",
+        "sha256": "32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8",
+        "bytes": 14047
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "廣達9月與第3季營收攀峰 AI新產品第4季小量出貨",
+      "description": "代工廠廣達受惠於人工智慧（AI）伺服器強勁成長動能，今天公布9月合併營收約新台幣3253億元，相較歷史高點的8月減少23...",
+      "publication_date_raw": "Wed, 07 Oct 2026 18:36:53 +0800",
+      "publication_date_iso": "2026-10-07T10:36:53.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9801081",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8.txt",
+        "sha256": "32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8",
+        "bytes": 14047
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "徐旭東三天內兩度公開露面！今逛紡織展逾一小時、親看世界盃戰袍",
+      "description": "遠東（2845）集團董事長徐旭東7日傍晚現身第30屆台北紡織展，在女兒、遠東新（1402）董事徐國梅陪同下，約下午4時10分抵達南港展覽館，直到接近5時30分才離開，在展場停留逾一小時，走訪集團旗下遠東新、宏遠（1460）等展區，聽取最新產品與技術說明，為團隊加油打氣。",
+      "publication_date_raw": "Wed, 07 Oct 2026 18:32:28 +0800",
+      "publication_date_iso": "2026-10-07T10:32:28.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9801076",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8.txt",
+        "sha256": "32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8",
+        "bytes": 14047
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "星展亞洲前瞻峰會12日登場 周受資、陳立武共議AI兆元商機",
+      "description": "星展集團今（7）日宣布，首屆「星展亞洲前瞻峰會」將於10月12日在新加坡舉行，邀集TikTok執行長周受資、英特爾執行長陳立武、博通Hock Tan等科技與投資領袖，聚焦人工智慧（AI）如何重塑產業、企業經營及資本流向，預計約700位商界高層、企業家與投資人參與。",
+      "publication_date_raw": "Wed, 07 Oct 2026 18:14:22 +0800",
+      "publication_date_iso": "2026-10-07T10:14:22.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9801039",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8.txt",
+        "sha256": "32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8",
+        "bytes": 14047
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "美光桃園工會擬發動突襲罷工 美光：續與工會溝通",
+      "description": "台灣美光桃園工會今日舉行記者會宣布罷工投票過關，正式取得罷工及設置罷工糾察線權利，後續不排除採取「突襲式罷工」，臨時以簡訊通知會員不要進場。美光在得知消息後發布聲明表示，美光尊重員工依法享有的權利及適用的法律程序。公司已聽到了員工所表達的關切，也十分重視這些意見，將持續傾聽員工的聲音，並本於善意與各工會進行溝通。",
+      "publication_date_raw": "Wed, 07 Oct 2026 18:14:02 +0800",
+      "publication_date_iso": "2026-10-07T10:14:02.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9801036",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8.txt",
+        "sha256": "32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8",
+        "bytes": 14047
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "展店愈來愈難 車麗屋怎麼再長大？ Point S加盟＋A7商場成兩大新引擎",
+      "description": "以規模站穩汽車百貨龍頭的車麗屋，如今面臨展店瓶頸；靠著奪下Point S台灣獨家總代理，以及跨足兩家商場經營，企圖帶領公司再攀峰。",
+      "publication_date_raw": "Wed, 07 Oct 2026 18:10:32 +0800",
+      "publication_date_iso": "2026-10-07T10:10:32.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9801022",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8.txt",
+        "sha256": "32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8",
+        "bytes": 14047
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "網路卡幾秒，企業就可能掉單！聯發科投資SIMO苦熬15年 靠AI打造「永不斷線」生意",
+      "description": "短短幾秒的網路卡頓，對企業就是真金白銀的損失。獲聯發科投資的美國業者SIMO，耗時十五年打造新技術，成為企業「絕對不斷線」的神隊友。",
+      "publication_date_raw": "Wed, 07 Oct 2026 18:07:06 +0800",
+      "publication_date_iso": "2026-10-07T10:07:06.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9801004",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8.txt",
+        "sha256": "32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8",
+        "bytes": 14047
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "從一人拍板變六女共治 承億接班大考：文化與體驗 能不能撐起下一波成長？",
+      "description": "創辦人戴俊郎驟逝後，承億沒有停下擴張腳步。從新竹巨城、小琉球、台東到住宅開發，接班團隊整軍上路後，制定以文化與體驗為核心的營運模式，能否撐起下一階段成長？",
+      "publication_date_raw": "Wed, 07 Oct 2026 18:01:35 +0800",
+      "publication_date_iso": "2026-10-07T10:01:35.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9800988",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8.txt",
+        "sha256": "32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8",
+        "bytes": 14047
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "美光桃園廠工會取得罷工權 市調：DRAM產出添變數",
+      "description": "台灣美光晶圓工會（桃園工會）今天宣布，經過工會會員投票，取得罷工權。市調機構集邦科技表示，美光桃園廠以生產DRAM為主，...",
+      "publication_date_raw": "Wed, 07 Oct 2026 17:56:09 +0800",
+      "publication_date_iso": "2026-10-07T09:56:09.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9800971",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8.txt",
+        "sha256": "32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8",
+        "bytes": 14047
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "英俊濟公一通電話直通林聰吉家族！直擊川湖生產基地「機台不放乖乖、貼符令」，股后傳奇解密",
+      "description": "高雄路竹「慧賢宮」最近聲名大噪，因為宮廟座上神明，被發現是股后川湖林家長期信仰寄託，其中濟公更是林家信仰的重要對象。",
+      "publication_date_raw": "Wed, 07 Oct 2026 17:55:39 +0800",
+      "publication_date_iso": "2026-10-07T09:55:39.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9800959",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8.txt",
+        "sha256": "32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8",
+        "bytes": 14047
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "榮剛鑄鍛雙引擎啟動 全台最大8,000噸鍛造機、全新鑄造設備落成試車",
+      "description": "特殊鋼大廠榮剛（5009）7日在大台南會展中心舉辦新鑄鍛產品發表會。會中發表全台噸數最大的「8,000噸油壓鍛造設備」及介紹全新鑄造專線，完善了台灣特殊鋼的自主供應鏈，讓特殊鋼材料不必再受制於國外進口，是國內特殊鋼產業的新里程碑。",
+      "publication_date_raw": "Wed, 07 Oct 2026 17:37:14 +0800",
+      "publication_date_iso": "2026-10-07T09:37:14.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9800935",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8.txt",
+        "sha256": "32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8",
+        "bytes": 14047
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "桃園廠工會取得罷工權 美光：尊重員工權利持續溝通",
+      "description": "台灣美光晶圓工會（桃園工會）今天宣布，經過工會會員投票，取得罷工權。美光表示，尊重員工依法享有的權利及適用的法律程序，公...",
+      "publication_date_raw": "Wed, 07 Oct 2026 17:31:32 +0800",
+      "publication_date_iso": "2026-10-07T09:31:32.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9800914",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8.txt",
+        "sha256": "32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8",
+        "bytes": 14047
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "生技營收8,301億、醫療新創投資卻雙降！陳重成揭募資挑戰",
+      "description": "台灣生技產業營業額持續成長，健康醫療新創獲投件數與金額卻雙雙下滑。勤業眾信生技醫療產業負責人陳重成指出，2025年台灣生技產業營業額達8,301億元、年增7.05%，但健康醫療新創獲投件數及金額分別年減11%、16%。他表示，資金更聚焦具備發展基礎與商業化潛力的企業，缺乏臨床驗證或商業模式不明確的早期新創，募資難度相對提高。",
+      "publication_date_raw": "Wed, 07 Oct 2026 17:29:23 +0800",
+      "publication_date_iso": "2026-10-07T09:29:23.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9800908",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8.txt",
+        "sha256": "32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8",
+        "bytes": 14047
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "華信攜手國立臺灣交響樂團 10日起台灣歌謠樂飛上高空",
+      "description": "華信航空為共同推廣台灣音樂文化與國立臺灣交響樂團7日於松山機場舉行「台灣之聲 響徹雲霄」機上音樂簽約授權記者會，宣布由國臺交授權其演奏一系列富有台灣風格的交響音樂，於華信航空客艙內播放，作為登機迎賓與降落後送客音樂使用。",
+      "publication_date_raw": "Wed, 07 Oct 2026 17:22:17 +0800",
+      "publication_date_iso": "2026-10-07T09:22:17.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9800899",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8.txt",
+        "sha256": "32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8",
+        "bytes": 14047
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "美光回應桃園工會取得罷工權 尊重員工權利、持續善意溝通",
+      "description": "美國最大記憶體巨頭美光7日針對桃園工會宣布取得罷工權發布聲明，表示尊重員工依法享有的權利及適用法律程序，已聽到員工表達的關切，並十分重視相關意見，將持續傾聽員工聲音，本於善意與各工會溝通。",
+      "publication_date_raw": "Wed, 07 Oct 2026 17:16:31 +0800",
+      "publication_date_iso": "2026-10-07T09:16:31.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9800891",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8.txt",
+        "sha256": "32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8",
+        "bytes": 14047
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "遠傳攜手趨勢 TrendLife 全面提供「來電提醒」服務 通訊安全再升級",
+      "description": "面對各類新型態電信詐騙頻傳，遠傳電信（4904）宣布攜手全球資安領導品牌趨勢科技，10月起率先為全用戶提供「來電提醒」服務，透過科技守護用戶的通訊安全，提升全民防詐意識。凡遠傳月租型與預付型用戶均「免付費、免申請、免下載App」，今年年底前分階段自動開通。開通後，當有可疑或風險來電時，手機畫面將主動顯示提醒資訊，協助用戶判斷是否接聽，有效防堵詐騙與過濾騷擾來電。",
+      "publication_date_raw": "Wed, 07 Oct 2026 17:10:47 +0800",
+      "publication_date_iso": "2026-10-07T09:10:47.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9800873",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8.txt",
+        "sha256": "32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8",
+        "bytes": 14047
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "台灣美光罷工危機升溫 桃園工會取得罷工權",
+      "description": "台灣美光（Micron）罷工危機一觸即發，美光工會7日表示，桃園工會經會員高達88.3%同意下，已經取得罷工權與設置罷工糾察線權利，儘管台中工會仍處在協商階段，但10月22日進行第二次勞資調解。美光回應，尊重員工依法享有的權利及適用的法律程序，聽到了員工所表達的關切，也十分重視這些意見。",
+      "publication_date_raw": "Wed, 07 Oct 2026 17:10:43 +0800",
+      "publication_date_iso": "2026-10-07T09:10:43.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9800869",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8.txt",
+        "sha256": "32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8",
+        "bytes": 14047
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "華信花蓮航線無再減班計畫 北高航線可評估",
+      "description": "花蓮航線載客率低，華信航空從10月起減班。華信董事長陳大鈞說，接下來並沒有再減班的計畫。至於外界期待的北高航線，陳大鈞認...",
+      "publication_date_raw": "Wed, 07 Oct 2026 16:55:18 +0800",
+      "publication_date_iso": "2026-10-07T08:55:18.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9800840",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8.txt",
+        "sha256": "32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8",
+        "bytes": 14047
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "以企業力量支持文化永續！麗明營造300萬元贊助2026鈴蘭通散步納涼會",
+      "description": "今年「鈴蘭通散步納涼會」邁入第八屆，麗明營造與中城再生文化協會攜手，7日選在見證台中文化發展的重要場域「中央書局」，舉辦「麗明營造贊助2026鈴蘭通散步納涼會簽約儀式」，以企業行動支持台中舊城文化保存與發展。",
+      "publication_date_raw": "Wed, 07 Oct 2026 16:52:58 +0800",
+      "publication_date_iso": "2026-10-07T08:52:58.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9800831",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8.txt",
+        "sha256": "32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8",
+        "bytes": 14047
+      }
+    },
+    {
+      "source": "經濟日報",
+      "title": "中鴻攜手中鋼馬來西亞 簽署低碳鋼材合作 MOU",
+      "description": "中鴻（2014）7日與中鋼（2002）馬來西亞（CSC Steel Holdings Berhad）簽署低碳鋼材合作備忘錄（MOU），由中鴻總經理王輔良與中鋼馬來西亞董事總經理卓俊逸代表簽署，雙方將以低碳排綠色鋼材為合作核心，推動產品開發、應用及市場拓展。",
+      "publication_date_raw": "Wed, 07 Oct 2026 16:36:53 +0800",
+      "publication_date_iso": "2026-10-07T08:36:53.000Z",
+      "publication_date_label": "2026-10-07(Wed)",
+      "link": "https://money.udn.com/money/story/5612/9800786",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8.txt",
+        "sha256": "32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8",
+        "bytes": 14047
+      }
+    }
+  ],
+  "quarantine": [],
+  "source_receipts": [
+    {
+      "path": "data/raw/d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe.txt",
+      "sha256": "d8339bad6dda0fe8e149d4e36d2bebdc6b3ba982b8932cb2d0c84de443bcbbfe",
+      "bytes": 13287,
+      "source_url": "https://feeds.feedburner.com/rsscna/finance",
+      "fetched_at": "2026-10-07T10:49:26.746Z"
+    },
+    {
+      "path": "data/raw/32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8.txt",
+      "sha256": "32f3433ae2e3c651078275e8be31ae272362815fb16830e53c9df5daf55db3b8",
+      "bytes": 14047,
+      "source_url": "https://money.udn.com/rssfeed/news/1001/5591",
+      "fetched_at": "2026-10-07T10:49:26.746Z"
+    }
+  ],
+  "gaps": [],
+  "complete": true,
+  "usable_article_count": 40,
+  "has_data_quality_gap": false
+}

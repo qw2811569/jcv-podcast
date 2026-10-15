@@ -1,0 +1,52 @@
+{
+  "schema_version": "audience-brief-promotion/v1",
+  "episode": "ep63",
+  "air_date": "2026-10-14",
+  "slot_type": "wed",
+  "promoted_at": "2026-10-14T09:03:58.176Z",
+  "trigger": "writing-prepare",
+  "staged": {
+    "path": "ep63/cowork/staged/audience-brief.json",
+    "sha256": "83b336c8aefdc9662ffb19144ac2e8043a17e88a6b7bc720cf8cf11b78d318f0",
+    "bytes": 11217
+  },
+  "canonical": {
+    "path": "ep63/audience-brief.json",
+    "sha256": "83b336c8aefdc9662ffb19144ac2e8043a17e88a6b7bc720cf8cf11b78d318f0",
+    "bytes": 11217
+  },
+  "producer": {
+    "lane": "run-podcast-author-job",
+    "phase": "research",
+    "attempt": 1,
+    "window": "16:30",
+    "model_call": 1,
+    "log": "data/author-jobs/ep63/attempt-1-1630-research.log",
+    "recorded_at": "2026-10-14T09:03:26.983Z"
+  },
+  "author_transaction": {
+    "path": "ep63/cowork/author-transaction.json",
+    "sha256": "fbbbcfb35cb9d9720d203e1d46840b6f24951cdef9cca94419e0938f6d41fcd8",
+    "attempt": 1,
+    "window": "16:30"
+  },
+  "writer_guard": {
+    "owner_path": "ep63/cowork/.session-lock/owner",
+    "owner_token_sha256": "25b49910c293029ad906c97e7c7dc57a3027e5e226cf6dfa0aecfb6d2402e028"
+  },
+  "gates": {
+    "registry_status": "in_production",
+    "recording_markers": "absent",
+    "delivery_job_dir": "absent",
+    "audience_schema": "PASS",
+    "carousel_scopes": [
+      "每週對帳單",
+      "本週族群榜"
+    ],
+    "research_brief_check": {
+      "before": "PASS",
+      "after": "PASS"
+    }
+  },
+  "note": "主筆 staged 受眾 brief 由 author job 在 writer guard＋交易 marker 內原位元組升格；不含 editorial-thesis.md。"
+}

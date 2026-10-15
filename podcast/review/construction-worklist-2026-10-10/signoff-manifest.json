@@ -1,0 +1,89 @@
+{
+  "subject_file": "WORKLIST.md",
+  "subject_sha256": "11742b54edcb5f8dd5a2fa881a83a622d0ee6e0419700110654686816a9c70b2",
+  "reviews": {
+    "claude": "r2-claude-review.md",
+    "codex": "r2-codex-review.md",
+    "pi": "r2-pi-review.md"
+  },
+  "claude_json": "r2-claude-output.json",
+  "codex_log": "r2-codex-run.log",
+  "launch_logs": [
+    "r2-claude-stderr.log",
+    "r2-codex-run.log"
+  ],
+  "artifacts": [
+    {
+      "path": "SIGNOFF.md",
+      "sha256": "641ae4cec6a40de6776f0ad5d931cd59a1c84792ac031c51995566a305ca5f84"
+    },
+    {
+      "path": "r1-WORKLIST.md",
+      "sha256": "3f9d3bdd91df6d539ea7d378491cf2982981abd25e50d263541b31368a99ee27"
+    },
+    {
+      "path": "r1-claude-output.json",
+      "sha256": "191e20712bea80603f587fb1a8afdb33353281d7c054f78f495ad6bf9b8768ac"
+    },
+    {
+      "path": "r1-claude-review.md",
+      "sha256": "718b10bd4db069210123a436f71aa8d6099d6660ae36f3dbfffdf52047c52f71"
+    },
+    {
+      "path": "r1-claude-stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "r1-codex-review.md",
+      "sha256": "8e01c32230282aa96c8218464c9436cffc283117440630620ae58c9a62bc6f6a"
+    },
+    {
+      "path": "r1-codex-run.log",
+      "sha256": "2c5caa7d51645bc6bc82b485d2b874f1915d634a37521b8602591f3f74da5994"
+    },
+    {
+      "path": "r2-WORKLIST.md",
+      "sha256": "11742b54edcb5f8dd5a2fa881a83a622d0ee6e0419700110654686816a9c70b2"
+    },
+    {
+      "path": "r2-brief.md",
+      "sha256": "aa94131a8abd5744e9074374d2c27175d5169d95500c100138632d2b8c3888b0"
+    },
+    {
+      "path": "r2-claude-output.json",
+      "sha256": "ce745d8ad9ccb454b96b420c4230e569d64d36e35af18e1608fb3180e44451b2"
+    },
+    {
+      "path": "r2-claude-review.md",
+      "sha256": "a54907a3541e59e6b41b998f51c99f032c854e56ba961bd01a6e182c8ce141bc"
+    },
+    {
+      "path": "r2-claude-stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "r2-codex-review.md",
+      "sha256": "67be7ba468c401cedfd3c742ca1a44714dd2ce0fda91ebeb75b66b983bbf8d11"
+    },
+    {
+      "path": "r2-codex-run.log",
+      "sha256": "ef5f5dd4f04d778d9a71545496c3c6819fe4cf1d906dd62ed562b33a84647c71"
+    },
+    {
+      "path": "r2-pi-review.md",
+      "sha256": "04602503e2c628a782fa5f1f14725df835a8ad4b28251b3383c5224d8f94f7ca"
+    },
+    {
+      "path": "review-brief.md",
+      "sha256": "08af81bdff96efd4a4d6b6548cbc62b8ee4a28d4307dda4f17428e70640a77de"
+    },
+    {
+      "path": "verify-signoff.py",
+      "sha256": "74e78ce0b8b0fadeee8191d8fde1e60c4117cc60f5e57c472d3d6a1acdf82186"
+    },
+    {
+      "path": "verify-signoff.test.py",
+      "sha256": "28e213f79046b54103f239005753a6bb94e439e5b8214f619ec9f7f117f7e5d6"
+    }
+  ]
+}

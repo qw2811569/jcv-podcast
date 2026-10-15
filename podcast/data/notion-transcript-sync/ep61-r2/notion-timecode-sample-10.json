@@ -1,0 +1,106 @@
+{
+  "canonical_path": "/home/chenkuichen/app/jcv-podcast/podcast/data/notion-transcript-sync/ep61-r2/source-cues.txt",
+  "strategy": "10 evenly distributed narration lines, sequence-aligned to source",
+  "samples": [
+    {
+      "canonicalLineNumber": 3,
+      "timecode": "00:00",
+      "canonicalLine": "[00:00] [台灣運彩插播廣告（上架音檔前置，非主持人口播）] 臺灣英雄來奪金,運彩活力抽現金!",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 1,
+      "sourceLine": "[00:00] [台灣運彩插播廣告（上架音檔前置，非主持人口播）] 臺灣英雄來奪金,運彩活力抽現金!",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 59,
+      "timecode": "03:56",
+      "canonicalLine": "[03:56] 半導體這一大類有200多檔嘛,",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 57,
+      "sourceLine": "[03:56] 半導體這一大類有200多檔嘛,",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 115,
+      "timecode": "05:23",
+      "canonicalLine": "[05:23] 中間那一檔,",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 113,
+      "sourceLine": "[05:23] 中間那一檔,",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 171,
+      "timecode": "06:49",
+      "canonicalLine": "[06:49] 我不是持有嘛對不對,",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 169,
+      "sourceLine": "[06:49] 我不是持有嘛對不對,",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 227,
+      "timecode": "08:28",
+      "canonicalLine": "[08:28] 先跑很多,",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 225,
+      "sourceLine": "[08:28] 先跑很多,",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 284,
+      "timecode": "10:15",
+      "canonicalLine": "[10:15] AI伺服器的訊號跑得又快又多,",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 282,
+      "sourceLine": "[10:15] AI伺服器的訊號跑得又快又多,",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 340,
+      "timecode": "11:57",
+      "canonicalLine": "[11:57] 進步幅度最大,",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 338,
+      "sourceLine": "[11:57] 進步幅度最大,",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 396,
+      "timecode": "14:02",
+      "canonicalLine": "[14:02] 聯茂跟光聖都是這樣,",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 394,
+      "sourceLine": "[14:02] 聯茂跟光聖都是這樣,",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 452,
+      "timecode": "16:04",
+      "canonicalLine": "[16:04] 那聯茂是進步最快的,",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 450,
+      "sourceLine": "[16:04] 那聯茂是進步最快的,",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 508,
+      "timecode": "17:46",
+      "canonicalLine": "[17:46] 禮拜五見,",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 506,
+      "sourceLine": "[17:46] 禮拜五見,",
+      "normalizedMatch": true
+    }
+  ]
+}

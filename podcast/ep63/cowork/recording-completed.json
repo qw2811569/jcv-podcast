@@ -1,0 +1,10 @@
+{
+  "schema_version": "host-recording-completed/v1",
+  "episode": "ep63",
+  "air_date": "2026-10-14",
+  "source": "direct-user-message",
+  "owner_words": "錄完了，圖卡呢",
+  "observed_at": "2026-10-14T12:02:45Z",
+  "audio_binding_verified": false,
+  "note": "時間為 Code 落檔觀測時間，非推定錄音完成秒數；只停止錄前自動採用，不冒充音檔或逐字稿已交。"
+}

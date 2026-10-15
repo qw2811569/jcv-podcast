@@ -1,0 +1,50 @@
+{
+  "scope": "additional explicit planning sources only",
+  "sources": [
+    {
+      "path": "podcast/decisions/owner-rulings.jsonl",
+      "bytes": 48640,
+      "sha256": "3546b92e33e089c946a9a0740f3807c4ffbded5bebf0f7ec39bf3e7ba09e59e6"
+    },
+    {
+      "path": "podcast/review/feedback-loop-owner-decisions-2026-10-01.md",
+      "bytes": 8483,
+      "sha256": "9ebabe0d8dbe79e046994fe2b31fcb811da05dd4fc2670ad99101191b4fc368d"
+    },
+    {
+      "path": "podcast/review/ep58-friday-content-and-card-incident-2026-09-25.md",
+      "bytes": 25212,
+      "sha256": "dd3c7ffa12fa1c8f5638d9e56f5a5e428b61882b4b46ffa2f861661ca62001c0"
+    },
+    {
+      "path": "podcast/review/ep53-full-replay-20260910/user-feedback-research.md",
+      "bytes": 9516,
+      "sha256": "6bb533f3e7be4ed0a1922bfc3d77c9fc9978abc5952a26544c5f7263c82f051e"
+    },
+    {
+      "path": "podcast/tools/script-vs-delivery.py",
+      "bytes": 18155,
+      "sha256": "2669d19e0da63faa396ab55dd3337dd4d44888871a90f7cfe1d967a3c1d5cda2"
+    },
+    {
+      "path": "podcast/tools/lib/workspace-roots.mjs",
+      "bytes": 1330,
+      "sha256": "062fb9f000c67f6f232a9e83576dd5b7366653efc92aca20396cbffe1b17fc35"
+    },
+    {
+      "path": "podcast/tools/lib/wednesday-market-projection.mjs",
+      "bytes": 28790,
+      "sha256": "d80b3e750ab1f8482cf20d9bddadaa85908828d96bf491abc49a78a73c6de55c"
+    },
+    {
+      "path": "podcast/tools/run-temporary-vm-lane.mjs",
+      "bytes": 7784,
+      "sha256": "1c27059e2a18485a9ec9499492748861308d4672284d9c48dd45edeb3d3ecca8"
+    },
+    {
+      "path": "package.json",
+      "bytes": 4607,
+      "sha256": "448f8c2b6026f681f44b581afd16d9cc8443422c0c56b3cbc4d92354f108a1b6"
+    }
+  ]
+}

@@ -1,0 +1,2685 @@
+OpenAI Codex v0.161.0
+--------
+workdir: /home/chenkuichen/app/jcv-podcast
+model: gpt-6.1-sol
+provider: openai
+approval: never
+sandbox: danger-full-access
+reasoning effort: high
+reasoning summaries: none
+session id: 01a121f8-8df4-74e1-9711-9ec55001b576
+--------
+user
+# ⚠️ 全 agent 資料誠實鐵律（launch script 自動注入 · 任何任務先讀）
+
+> 此段由 `scripts/launch-{codex,qwen,gemini}.sh` 與 `scripts/bridge-remote-dispatch.sh` 在**用 brief 檔派工時**自動黏在你的 brief 最前面，Codex／Qwen／Gemini 都適用。接線在 `scripts/lib/compose-agent-brief.sh`，測試在 `scripts/compose-agent-brief.test.sh`。
+> 事故錨點（2026-07-17 EP38）：有人**手算 epoch 時間戳誤成 2025 年**，Yahoo 回去年 7 月的美股，得到「美股沒跌」的假結論，還拿去推翻正確的原研究。以下 gate 讓同類錯誤無法再發生。
+
+凡本次任務涉及查外部數據（股價／指數／匯率／日期／任何時間序列）：
+
+1. **禁手算 epoch／時間戳**。日期一律用 `YYYY-MM-DD` 交給程式（datetime）轉，且**輸出每一列必印完整西元年＋星期**（例 `2026-07-16(Thu)`），年份不得省略成 `07/16`。
+2. **查完先自檢年份**：確認「回傳資料的年份與交易日 == 你要查的那天」。抓美股／ADR／指數走 `fetch-us-market.py`（`--expect <目標交易日>`）。工具先驗全部代碼：任一檔抓取失敗、無有效資料、未涵蓋目標交易日（含年份不符），或檢出非法收盤價（含四捨五入後不是有限正數）／非有限漲跌幅，就 ABORT exit 2，整次不印任何行情數值；零檔也中止。（這是 self-media `f15e1e9` 起的行為；更舊的版本只在全部代碼都沒涵蓋時才中止，遇到舊版要逐檔自檢、任一檔不符就停。）操作者仍須逐檔核對目標交易日、回傳年份及資料口徑，並與官方／第二來源及當日新聞交叉確認；G3 不證明行情本身已獲雙證。該工具住在獨立的 self-media repo，**環境裡找不到就停下明講，不得改用手算補上**。
+3. **反直覺＝先疑自己**：新數據與已知事實矛盾時（例：明明今天有崩盤，數據卻顯示平靜），預設「我查錯了」，停下重驗，**禁止用敘事去合理化可疑數據**。
+4. **雙證才定稿**：任何要發布的數字＝官方／第二來源 ＋ 當日新聞，至少交叉兩處。標清楚口徑（億 vs 張、報酬指數 vs 價指數、對加權 vs 對櫃買）。
+5. **推翻已驗結論＝真決策**：不得單方拍板作廢別人驗過的數字；回報時把你的疑點與證據明講，交叉給其他 agent 確認。
+
+（違反上面任一條 = 交付退回。這段是硬 gate，不是建議。）
+
+---
+
+（以上為自動注入的資料誠實鐵律，以下為本次任務 brief）
+<!-- JCV_SHARED_CONTEXT_BEGIN -->
+# JCV 共用環境與 AI 協作現況
+
+版本：revision 6；state SHA256：e4e0d2d5825847c581d0696a44976ec9e65784c19b4757303c221f2bf8fbb1a8。
+雲端快照驗證：2026-10-09 12:02:27 CST（Asia/Taipei）；這是驗收快照，操作前仍查 live metadata／IAM／IP／配額。
+
+維護來源：`~/.config/jcv-development/state.json`；本頁由 `shared-context.py render` 產生，禁止在各 repo 另抄規格。
+共用資料只管環境 facts、repo 路由與協作入口；各 repo 的領域規則仍由該 repo CLAUDE.md／AGENTS.md 管理。最新使用者指令優先；舊計畫與交接不能覆蓋較新的已驗收現況。
+
+## VM 與執行界線
+
+| 職責 | VM / project | 機型與容量 | 用途與邊界 |
+|---|---|---|---|
+| 開發 | jcv-code-dev / serious-courage-498515-g0 | e2-custom-12-32768；12 vCPU / 32 GiB / 250 GiB pd-balanced | 一般開發／多 agent／build／test／CI；直接操作，不 SSH 自己 |
+| 測試 | jcv-staging / jcv-code-dev-20261005 | e2-standard-4；4 vCPU / 16 GiB / 150 GiB pd-balanced | 共用整合驗收；目前 P2 service 已通過；獨立 VPC、資料、設定，無附加 SA |
+| 正式 | jcv-dev / jcv-dev-joyce-20260605 | e2-custom-8-16384；8 vCPU / 16 GiB / 50 GiB pd-balanced | 正式執行；一般開發、安裝與測試禁止；部署另案授權與驗收 |
+
+三台皆在台灣 asia-east1-b。執行前先確認目前 physical cwd／repo／host 與目標 VM；在 jcv-code-dev 直接開發，不 SSH 自己。不得因 jcv-dev 名稱含 dev 就在正式主機做一般 build/test。
+測試 VM 共用於整合驗收，各 repo 獨立 release／資料／設定；P2 首批服務與 P4 IMAP 封存資料重播已驗收，不能當作所有 repo 已部署。
+
+## 帳號與 project
+
+- Project 管理：Joyce `joyce.lee@cctech-support.com`；共 4 個可見 project。
+- 原帳單管理：Jessie `jessie.chen@dev.cctech-support.com`；帳單 `01CA68-4A5F3E-0749F5`。
+- 原帳單已連結：jcv-code-dev-20261005, jcv-dev-joyce-20260605, serious-courage-498515-g0。bold-camera 依本人指示解除計費但 project 保留；Maps 有其他資源，不當成空 project。
+- 本輪登入帳號可見 5 個 ACTIVE project、3 台 RUNNING VM；不代表整個組織的所有 project。gcloud 明確指定 --account 與 --project，不依賴 active account。
+- 帳號可見／IAM Owner、帳單管理與 VM 操作能力分開驗證；登入與 credentials 留各端，不搬 OAuth／service-account keys／PIN／token／原 queue。
+- jcv-code-dev-20261005：joyce.lee@cctech-support.com；計費 啟用；native VM 1。
+- jcv-dev-joyce-20260605：joyce.lee@cctech-support.com；計費 啟用；native VM 1。
+- serious-courage-498515-g0：joyce.lee@cctech-support.com；計費 啟用；native VM 1。
+- cctech-support.com:api-project-244678950730：joyce.lee@cctech-support.com；計費 未啟用；VM 索引 0（未啟用 Compute，不冒充 native list）。
+- bold-camera-506109-b3：jessie.chen@dev.cctech-support.com；計費 未啟用；VM 索引 0（未啟用 Compute，不冒充 native list）。
+
+## Repo 工作入口
+
+| ID | 工作樹與中文入口 | 職責 |
+|---|---|---|
+| P1 | /home/chenkuichen/app/test；/home/chenkuichen/app/持倉看板 | 持倉看板／行情／估值資料引擎 |
+| P2 | /home/chenkuichen/app/jcv-agent-bridge；/home/chenkuichen/app/AI協作橋接 | Bridge sessions/tasks/ws/auth/wake/dispatch與共用環境整合 |
+| P3 | /home/chenkuichen/app/jcv-podcast；/home/chenkuichen/app/韭菜之聲 | 節目製作、稿件與自身 runtime |
+| P4 | /home/chenkuichen/app/jcv-courses；/home/chenkuichen/app/課程與互動教學 | 課程教材／投資互動遊戲 |
+| P5 | /home/chenkuichen/app/test-research；/home/chenkuichen/app/test-research | 研究工作區，P1 Git worktree；frozen-inputs 不作研究 canonical |
+
+中文名稱是既有目錄的 symlink，先 realpath；不是第二份程式或資料。P5 是 P1 Git worktree 的研究工作區；P4 frozen-inputs 不是研究 canonical。舊 sm-asrfix 是 retired self-media 的保留工作樹，不拿來取代 P3。
+
+## AI 分工與真實入口
+
+- Codex：共用 launcher、VM、CI／部署與整合主責；Pi：P2 工程與回歸交付；Claude：內容／課程與跨模型工程複審。明確任務可調整 owner，專案分工不是模型能力上限。
+- Claude／Codex／Gemini 派工走既有 launch-*.sh，輸出經 redaction；不得直接繞 wrapper。
+- Pi 工程走 `bash scripts/launch-pi.sh --local MANIFEST.json BRIEF.md`：批准檔案包、精確 read/write allowlist；目前無 shell／安裝／部署／再派工，由主責實跑驗收。Pi MCP 只有唯讀語意複核。
+- Pi worker 使用 --no-context-files；共享現況由 wrapper 注入 brief，不要求它讀 allowlist 外檔案。Codex／Pi 派工若使用同模型，不能當成獨立跨模型簽字；真跨模型複審用 Claude Code。Qwen 已停用。
+
+## 驗收與任務接續
+
+- 已完成：測試 VM 167 tests 與真 systemd 重啟／task 持久化，驗收 PASS；正式 8 vCPU／16 GiB RAM／50 GiB，固定 IP／磁碟保留，Bridge health 200；範圍 PASS_COMPUTE_RESIZE_BRIDGE_HEALTH_CHECKED。
+- 尚未證明：測試 VM 外部模型 OAuth／live dispatch、CI runner 註冊、P1／Blob 整合、所有 repo 部署、正式 P2 cutover、其他正式服務逐一驗收。不得把 file／fixture／單一 health 當成全服務驗收。
+- 同一任務可在原對話接續；不同任務／環境另開對話。任務完成留下精簡交接；不把整段歷史重抄。
+- 最新環境交接：/home/chenkuichen/app/test/.tmp/codex-handoffs/2026-10-test-vm-production-cpu.md
+- 詳細現況圖卡：/home/chenkuichen/app/jcv-agent-bridge/docs/reviews/2026-10-08-gcp-architecture.md
+- native 證據：/home/chenkuichen/.config/jcv-development/evidence/imap-staging-20261010-receipt.json
+
+- P4 IMAP 測試環境：https://35-206-219-205.sslip.io:8443/industry-map/；驗收 PASS（2026-10-09T18:20:18.796012+00:00），獨立 8443／測試 Basic Auth／測試自簽 TLS；2026-10-08(Thu) raw/cache 重播 full＋早版、FinMind 0 呼叫、timer disabled，部署／切換／回滾與 HTTP bytes 已驗。P2 health 前後 200；正式未操作。交接：/home/chenkuichen/app/test/.tmp/codex-handoffs/2026-10-imap-staging.md。
+
+共同維護：誰完成環境變更，誰以 native receipt 執行 refresh，再跑 check；讀者一律用新 revision，不能只改本頁或拿舊派工快取重用。共享資料不含任何秘密。
+本次 launcher：physical cwd=/home/chenkuichen/app/jcv-podcast；shell hostname=jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal。worker 執行目錄與 write scope 以明確 execution root／manifest 為準；先核對 repo 與 VM metadata，不把共用 facts 當成所在主機身分。
+<!-- JCV_SHARED_CONTEXT_END -->
+# R3：三處P2修正後重簽，不降低驗收標準
+
+讀CHARTER、双R1、雙R2原件、R2與R3差分。只读，不部署／Notion／交易／憑證／再派工。stdout約700–1000繁體中文字，主責保存原件；不強迫ACCEPT。
+
+本r3共10份凍結件＝7份原治理文件／ruling index，再把freeze-review.py、verify-package.py、verify-package.test.py納入同版subject。用../freeze-review.py bundle重算：`0c1b8c6b03e5c6f7dbb54b5c7c3fab43a0840e13bb5124bdde1466774e8ac7c6`。父層10件與r3須相同；r2旧7件SHA可由subject.json重現，不覆寫旧輪。
+
+R2退回全部採納：
+1. 16:20完整gate+Notion ready，工程50分鐘、餘量0；16:20–16:30本人準備。16:25才ready為DELAYED_READY，週三曾16:15–16:17真ready時只3–5分鐘，B0/B4實驗不能以15:30假起算；17仍未ready MISS不降R050雙審。独立時鐘不等600秒tick。
+2. checker包完整性失敗exit1；SOURCE_DRIFT且包仍完整exit2，列paths轉D0影響評估，只停受影響batch，不重問已定或覆寫舊證據。coverage source新append也drift而非誤算ARTIFACT錯，原行改寫須B0分辨。START-HERE已區分。
+3. 全數assert改explicit require/ValueError；真正subprocess普通＋-O，20項unit案例：有效、REVISE/blocker/P2拒絕、subject/artifact/Claude result錯exit1，source變／ruling append exit2。可唯讀跑`PYTHONDONTWRITEBYTECODE=1 python3 ../verify-package.test.py`（只TemporaryDirectory合成包，不碰runtime、不叫模型），須核查result不能只信主責。subject包含test/helper以避免僅文字同版工具卻不同版。
+4. 改HISTORY不實歸因：Codex只提receipt projection、不曾主張Artifact真intake；擬新增tests已明標，不說他偽造既有命令。R049/R044限縮仍保留，資料源所有33份須無未處置drift。
+
+source-baseline＋supplement33份與ruling原件可定點讀；共用context主責重驗已revision6/PASS，rev5僅初查時間快照，host/role不變；新版P4驗收不外推P3。MCP若查結構須coverage＋current，不refresh，不用過期graph說無其他入口。UI原生未click、本人真回覆auth／staging／部署／自然驗收未做，不拿P簽收當那些PASS。
+
+審查四題：對方R2與父層closure是否真修；有效R051/R050/R062/非技術端等需求是否沒丟；新對話可在D0有界開發授權下開工而不跳S/C；有無剩餘設計blocker/P2。無則ACCEPT，有則具體REVISE。不能因沒做future runtime tests而否定計畫，但處置契約不足須退回。
+
+stdout前四行（不加fence/粗體）：
+SUBJECT_SHA256=<實算>
+VERDICT=ACCEPT|REVISE
+BLOCKERS=<數>
+P2=<數>
+後列真核查／對方closure／尚未驗範圍，只代表本方結論。README／MUTUAL／manifest是此輪真正簽收後生成、且必列artifacts驗，不預填他人ACCEPT。
+warning: Exceeded skills context budget. All skill descriptions were removed and 126 additional skills were not included in the model-visible skills list.
+hook: SessionStart
+hook: SessionStart
+hook: SessionStart Completed
+hook: SessionStart Completed
+codex
+我會先核對共用環境與凍結件，再讀雙方 R1／R2 原件和 R3 差分，唯讀重算 SHA、執行指定 checker 測試，依實際證據重簽。
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc 'pwd -P' in /home/chenkuichen/app/jcv-podcast
+ succeeded in 0ms:
+/home/chenkuichen/app/jcv-podcast
+
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc 'cat /home/chenkuichen/.config/jcv-development/AI_CONTEXT.md' in /home/chenkuichen/app/jcv-podcast
+ succeeded in 0ms:
+<!-- JCV_SHARED_CONTEXT_BEGIN -->
+# JCV 共用環境與 AI 協作現況
+
+版本：revision 6；state SHA256：e4e0d2d5825847c581d0696a44976ec9e65784c19b4757303c221f2bf8fbb1a8。
+雲端快照驗證：2026-10-09 12:02:27 CST（Asia/Taipei）；這是驗收快照，操作前仍查 live metadata／IAM／IP／配額。
+
+維護來源：`~/.config/jcv-development/state.json`；本頁由 `shared-context.py render` 產生，禁止在各 repo 另抄規格。
+共用資料只管環境 facts、repo 路由與協作入口；各 repo 的領域規則仍由該 repo CLAUDE.md／AGENTS.md 管理。最新使用者指令優先；舊計畫與交接不能覆蓋較新的已驗收現況。
+
+## VM 與執行界線
+
+| 職責 | VM / project | 機型與容量 | 用途與邊界 |
+|---|---|---|---|
+| 開發 | jcv-code-dev / serious-courage-498515-g0 | e2-custom-12-32768；12 vCPU / 32 GiB / 250 GiB pd-balanced | 一般開發／多 agent／build／test／CI；直接操作，不 SSH 自己 |
+| 測試 | jcv-staging / jcv-code-dev-20261005 | e2-standard-4；4 vCPU / 16 GiB / 150 GiB pd-balanced | 共用整合驗收；目前 P2 service 已通過；獨立 VPC、資料、設定，無附加 SA |
+| 正式 | jcv-dev / jcv-dev-joyce-20260605 | e2-custom-8-16384；8 vCPU / 16 GiB / 50 GiB pd-balanced | 正式執行；一般開發、安裝與測試禁止；部署另案授權與驗收 |
+
+三台皆在台灣 asia-east1-b。執行前先確認目前 physical cwd／repo／host 與目標 VM；在 jcv-code-dev 直接開發，不 SSH 自己。不得因 jcv-dev 名稱含 dev 就在正式主機做一般 build/test。
+測試 VM 共用於整合驗收，各 repo 獨立 release／資料／設定；P2 首批服務與 P4 IMAP 封存資料重播已驗收，不能當作所有 repo 已部署。
+
+## 帳號與 project
+
+- Project 管理：Joyce `joyce.lee@cctech-support.com`；共 4 個可見 project。
+- 原帳單管理：Jessie `jessie.chen@dev.cctech-support.com`；帳單 `01CA68-4A5F3E-0749F5`。
+- 原帳單已連結：jcv-code-dev-20261005, jcv-dev-joyce-20260605, serious-courage-498515-g0。bold-camera 依本人指示解除計費但 project 保留；Maps 有其他資源，不當成空 project。
+- 本輪登入帳號可見 5 個 ACTIVE project、3 台 RUNNING VM；不代表整個組織的所有 project。gcloud 明確指定 --account 與 --project，不依賴 active account。
+- 帳號可見／IAM Owner、帳單管理與 VM 操作能力分開驗證；登入與 credentials 留各端，不搬 OAuth／service-account keys／PIN／token／原 queue。
+- jcv-code-dev-20261005：joyce.lee@cctech-support.com；計費 啟用；native VM 1。
+- jcv-dev-joyce-20260605：joyce.lee@cctech-support.com；計費 啟用；native VM 1。
+- serious-courage-498515-g0：joyce.lee@cctech-support.com；計費 啟用；native VM 1。
+- cctech-support.com:api-project-244678950730：joyce.lee@cctech-support.com；計費 未啟用；VM 索引 0（未啟用 Compute，不冒充 native list）。
+- bold-camera-506109-b3：jessie.chen@dev.cctech-support.com；計費 未啟用；VM 索引 0（未啟用 Compute，不冒充 native list）。
+
+## Repo 工作入口
+
+| ID | 工作樹與中文入口 | 職責 |
+|---|---|---|
+| P1 | /home/chenkuichen/app/test；/home/chenkuichen/app/持倉看板 | 持倉看板／行情／估值資料引擎 |
+| P2 | /home/chenkuichen/app/jcv-agent-bridge；/home/chenkuichen/app/AI協作橋接 | Bridge sessions/tasks/ws/auth/wake/dispatch與共用環境整合 |
+| P3 | /home/chenkuichen/app/jcv-podcast；/home/chenkuichen/app/韭菜之聲 | 節目製作、稿件與自身 runtime |
+| P4 | /home/chenkuichen/app/jcv-courses；/home/chenkuichen/app/課程與互動教學 | 課程教材／投資互動遊戲 |
+| P5 | /home/chenkuichen/app/test-research；/home/chenkuichen/app/test-research | 研究工作區，P1 Git worktree；frozen-inputs 不作研究 canonical |
+
+中文名稱是既有目錄的 symlink，先 realpath；不是第二份程式或資料。P5 是 P1 Git worktree 的研究工作區；P4 frozen-inputs 不是研究 canonical。舊 sm-asrfix 是 retired self-media 的保留工作樹，不拿來取代 P3。
+
+## AI 分工與真實入口
+
+- Codex：共用 launcher、VM、CI／部署與整合主責；Pi：P2 工程與回歸交付；Claude：內容／課程與跨模型工程複審。明確任務可調整 owner，專案分工不是模型能力上限。
+- Claude／Codex／Gemini 派工走既有 launch-*.sh，輸出經 redaction；不得直接繞 wrapper。
+- Pi 工程走 `bash scripts/launch-pi.sh --local MANIFEST.json BRIEF.md`：批准檔案包、精確 read/write allowlist；目前無 shell／安裝／部署／再派工，由主責實跑驗收。Pi MCP 只有唯讀語意複核。
+- Pi worker 使用 --no-context-files；共享現況由 wrapper 注入 brief，不要求它讀 allowlist 外檔案。Codex／Pi 派工若使用同模型，不能當成獨立跨模型簽字；真跨模型複審用 Claude Code。Qwen 已停用。
+
+## 驗收與任務接續
+
+- 已完成：測試 VM 167 tests 與真 systemd 重啟／task 持久化，驗收 PASS；正式 8 vCPU／16 GiB RAM／50 GiB，固定 IP／磁碟保留，Bridge health 200；範圍 PASS_COMPUTE_RESIZE_BRIDGE_HEALTH_CHECKED。
+- 尚未證明：測試 VM 外部模型 OAuth／live dispatch、CI runner 註冊、P1／Blob 整合、所有 repo 部署、正式 P2 cutover、其他正式服務逐一驗收。不得把 file／fixture／單一 health 當成全服務驗收。
+- 同一任務可在原對話接續；不同任務／環境另開對話。任務完成留下精簡交接；不把整段歷史重抄。
+- 最新環境交接：/home/chenkuichen/app/test/.tmp/codex-handoffs/2026-10-test-vm-production-cpu.md
+- 詳細現況圖卡：/home/chenkuichen/app/jcv-agent-bridge/docs/reviews/2026-10-08-gcp-architecture.md
+- native 證據：/home/chenkuichen/.config/jcv-development/evidence/imap-staging-20261010-receipt.json
+
+- P4 IMAP 測試環境：https://35-206-219-205.sslip.io:8443/industry-map/；驗收 PASS（2026-10-09T18:20:18.796012+00:00），獨立 8443／測試 Basic Auth／測試自簽 TLS；2026-10-08(Thu) raw/cache 重播 full＋早版、FinMind 0 呼叫、timer disabled，部署／切換／回滾與 HTTP bytes 已驗。P2 health 前後 200；正式未操作。交接：/home/chenkuichen/app/test/.tmp/codex-handoffs/2026-10-imap-staging.md。
+
+共同維護：誰完成環境變更，誰以 native receipt 執行 refresh，再跑 check；讀者一律用新 revision，不能只改本頁或拿舊派工快取重用。共享資料不含任何秘密。
+<!-- JCV_SHARED_CONTEXT_END -->
+
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc 'python3 /home/chenkuichen/.config/jcv-development/shared-context.py check' in /home/chenkuichen/app/jcv-podcast
+ succeeded in 0ms:
+{"status": "PASS", "revision": 6, "stateSha256": "e4e0d2d5825847c581d0696a44976ec9e65784c19b4757303c221f2bf8fbb1a8", "root": "/home/chenkuichen/.config/jcv-development", "verifiedAt": "2026-10-09T04:02:27.104617+00:00"}
+
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc "rg -n 'podcast|R049|R050|R051|governance|治理' /home/chenkuichen/.codex/memories/MEMORY.md" in /home/chenkuichen/app/jcv-podcast
+ succeeded in 0ms:
+67:applies_to: cwd=/home/chenkuichen/app/test with sibling repos /home/chenkuichen/app/jcv-agent-bridge, jcv-podcast, and jcv-courses; reuse_rule=paths and verified migration state are checkout-specific; consumer/producer tracing, manifest/rollback, and NO-GO evidence gates are reusable.
+77:- repo-split, P1, P2, P3, P4, jcv-agent-bridge, jcv-podcast, jcv-courses, pending-decisions-store.js, AGENT_BRIDGE_DATA_ROOT, WORKSPACE_ROOT, dangling-symlink, FINAL_NO_DRIFT
+107:- Current local map: P1 `/home/chenkuichen/app/test` (holdings/market); P2 `/home/chenkuichen/app/jcv-agent-bridge`; P3 `/home/chenkuichen/app/jcv-podcast`; P4 `/home/chenkuichen/app/jcv-courses`. Chinese entry symlinks are `持倉看板→test`, `AI協作橋接→jcv-agent-bridge`, `韭菜之聲→jcv-podcast`, and `課程與互動教學→jcv-courses`. [Task 1]
+256:- Podcast LaunchAgents execute /Users/chenkuichen/app/test/docs/self-media/podcast/tools/. check-post-close-witness.mjs requires .tmp/post-close/latest.json; run-weekly-scorecard.mjs uses .tmp/weekly-scorecard/last-success.json; sandbox-gc.mjs retains .tmp. Thus .tmp mixes runtime state, evidence, and cache. [Task 1]
+363:- No rollout summary exists (cwd=/home/chenkuichen/app/test, rollout_path=not applicable, updated_at=2026-08-28); authoritative sources: extensions/ad_hoc/notes/20260707-194209-ep34-next-close-check.md, 20260812-053635-ep46-friday-target-price-topic.md, 20260812-110922-podcast-script-voice-discipline.md, 20260812-113125-podcast-prior-episode-debt-audit.md, and 20260828T170659+0800-ban-podcast-self-defense-copy.md (ad-hoc notes)
+389:- If explicitly making EP46/Friday Podcast, read `docs/self-media/podcast/ep-planning-checklist.md §2.3`; preserve the target-price second segment, EP44 four frozen-call resolution, and next-week trend while freshly checking broker reports, price, and institutional flows. [Task 1] [ad-hoc note]
+391:- Related skill: skills/podcast-script-discipline/SKILL.md. [Task 1]
+419:- Related procedure: skills/podcast-script-discipline/SKILL.md. On next specified Taiwan close, produce Podcast and graphic-card deliverables and rerun price, volume, foreign/investment-trust, two-/five-day flows before judging ASIC or next-wave groups. [Task 1] [ad-hoc note]
+429:## Task 1: Update existing podcast-flow Artifact, success
+489:- 「Notion上的podcast每集的整理注記不用寫在那」 and 「就單純的把短影音標題段落標記在逐字稿就好」 -> retain reader-facing transcript/markers and narrowly preserve unknown author edits. [Task 2]
+494:- Archive only identified Notion blocks/property, then re-fetch exact order/count/content. Canonical workflow is docs/self-media/podcast/cowork-workflow.md; tool is docs/self-media/podcast/tools/sync-transcript-to-notion.mjs. [Task 2]
+
+hook: PreToolUse
+hook: PreToolUse
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PreToolUse Completed
+exec
+/bin/bash -lc "rg --files -g '*CHARTER*' -g '*r3*' -g '*R3*' -g '*subject*' -g '*START-HERE*' -g '*verify-package*' -g '*freeze-review*' -g '*R2*' -g '*r2*' -g '*r1*' -g '*R1*' -g '*brief*' -g '*AGENTS.md' -g '"'!node_modules'"' -g '"'!package-lock.json'"' -uuu" in /home/chenkuichen/app/jcv-podcast
+ succeeded in 0ms:
+.tmp/ep62-today/codex-ep60-reg-brief.md
+.tmp/ep62-today/pi-contradiction-brief.md
+.tmp/card-repair-20261007/impl-review-brief.md
+.tmp/card-repair-20261007/codex-final2-brief.md
+.tmp/card-repair-20261007/final3-brief.md
+AGENTS.md
+.tmp/card-repair-20261007/codex-design-brief.md
+.tmp/card-repair-20261007/pi-confirm-brief.md
+.tmp/card-repair-20261007/pi-r061b-brief.md
+.tmp/card-repair-20261007/r061c-brief.md
+.tmp/card-repair-20261007/final4-brief.md
+.tmp/card-repair-20261007/pi-r061d-brief.md
+.tmp/card-repair-20261007/codex-r3-report.md
+.tmp/card-repair-20261007/pi-r061e-brief.md
+.tmp/card-repair-20261007/pi-final5-brief.md
+.tmp/card-repair-20261007/pi-r3-brief.md
+.tmp/card-repair-20261007/final5-brief.md
+.tmp/card-repair-20261007/pi-confirm2-brief.md
+.tmp/card-repair-20261007/r061-brief.md
+.tmp/card-repair-20261007/codex-fri-brief.md
+.tmp/card-repair-20261007/pi-final-brief.md
+.tmp/card-repair-20261007/codex-final-brief.md
+.tmp/card-repair-20261007/codex-r061f-brief.md
+.tmp/card-repair-20261007/codex-r3-fix-last.md
+.tmp/card-repair-20261007/final6-brief.md
+.tmp/card-repair-20261007/codex-b4-brief.md
+.tmp/card-repair-20261007/confirm-brief.md
+.tmp/card-repair-20261007/pi-r061c-brief.md
+.tmp/card-repair-20261007/final-review-brief.md
+.tmp/card-repair-20261007/codex-b3-brief.md
+.tmp/card-repair-20261007/pi-fix-brief.md
+.tmp/card-repair-20261007/pi-final3-brief.md
+.tmp/card-repair-20261007/codex-r3-brief.md
+.tmp/card-repair-20261007/codex-final4-brief.md
+.tmp/card-repair-20261007/codex-confirm-brief.md
+.tmp/card-repair-20261007/pi-impl-brief.md
+.tmp/card-repair-20261007/codex-final3-brief.md
+.tmp/card-repair-20261007/codex-r3-fix.log
+.tmp/card-repair-20261007/codex-final6-brief.md
+.tmp/card-repair-20261007/codex-r061e-brief.md
+.tmp/card-repair-20261007/codex-r3-fix-brief.md
+.tmp/card-repair-20261007/codex-r3-last.md
+.tmp/card-repair-20261007/codex-r061c-brief.md
+.tmp/card-repair-20261007/codex-final5-brief.md
+.tmp/card-repair-20261007/r061f-brief.md
+.tmp/card-repair-20261007/pi-r3-manifest.json
+.tmp/card-repair-20261007/r061d-brief.md
+.tmp/card-repair-20261007/codex-r061b-brief.md
+.tmp/card-repair-20261007/codex-r061-brief.md
+.tmp/card-repair-20261007/design-review-brief.md
+.tmp/card-repair-20261007/pi-final4-brief.md
+.tmp/card-repair-20261007/r3-seams.md
+.tmp/card-repair-20261007/pi-r3.log
+.tmp/card-repair-20261007/codex-impl-brief.md
+.tmp/card-repair-20261007/pi-confirm3-brief.md
+.tmp/card-repair-20261007/pi-r061f-brief.md
+.tmp/card-repair-20261007/pi-r061-brief.md
+.tmp/card-repair-20261007/r061b-brief.md
+.tmp/card-repair-20261007/r061e-brief.md
+.tmp/card-repair-20261007/pi-final6-brief.md
+.tmp/card-repair-20261007/final2-brief.md
+.tmp/card-repair-20261007/pi-final2-brief.md
+.tmp/card-repair-20261007/r3.diff
+.tmp/card-repair-20261007/codex-r3.log
+.tmp/card-repair-20261007/pi-design-brief.md
+.tmp/card-repair-20261007/codex-r061d-brief.md
+.tmp/card-repair-20261007/pi-r3-review.md
+.git/refs/migration/source-history/migration/ase-deterministic-core-r2
+.git/refs/migration/source-history/migration/ase-input-freshness-r2
+.git/refs/migration/source-history/migration/wafer-corpus-r2
+.git/refs/migration/source-history/migration/ase-corpus-r2
+.tmp/formal-runtime/evidence/dependency-workspace/scripts/lib/compose-agent-brief.sh
+podcast/ep53/cowork/brief.research.json
+.tmp/formal-runtime/codex-env-brief.md
+.tmp/formal-runtime/codex-runner-review-brief.md
+.tmp/formal-runtime/codex-runner-review2-brief.md
+.tmp/formal-runtime/formal-runner-r2.diff
+podcast/ep53/cowork/brief.writing.json
+podcast/review/construction-readiness-2026-10-10/r1-codex-brief.md
+podcast/review/construction-readiness-2026-10-10/r3/subject.json
+podcast/review/construction-readiness-2026-10-10/r3/brief.md
+podcast/review/construction-readiness-2026-10-10/r3/START-HERE.md
+podcast/review/construction-readiness-2026-10-10/r3/freeze-review.py
+podcast/review/construction-readiness-2026-10-10/r3/verify-package.py
+podcast/review/construction-readiness-2026-10-10/r3/verify-package.test.py
+podcast/review/construction-readiness-2026-10-10/r1-codex-run.log
+podcast/review/construction-readiness-2026-10-10/r1-claude-brief.md
+podcast/review/construction-readiness-2026-10-10/r1-claude-review.md
+podcast/review/construction-readiness-2026-10-10/r1-claude-output.json
+podcast/review/construction-readiness-2026-10-10/START-HERE.md
+podcast/review/construction-readiness-2026-10-10/verify-package-test-result.json
+podcast/review/construction-readiness-2026-10-10/freeze-review.py
+podcast/review/construction-readiness-2026-10-10/__pycache__/verify-package.cpython-312.pyc
+podcast/review/construction-readiness-2026-10-10/__pycache__/freeze-review.cpython-312.pyc
+podcast/review/construction-readiness-2026-10-10/CHARTER.md
+podcast/review/construction-readiness-2026-10-10/verify-package.py
+podcast/review/construction-readiness-2026-10-10/r2/subject.json
+podcast/review/construction-readiness-2026-10-10/r2/brief.md
+podcast/review/construction-readiness-2026-10-10/r2/START-HERE.md
+podcast/review/construction-readiness-2026-10-10/r1-codex-review.md
+podcast/review/construction-readiness-2026-10-10/r1-claude-stderr.log
+podcast/review/construction-readiness-2026-10-10/verify-package.test.py
+podcast/review/production-reliability-2026-10-09/r7/brief.md
+podcast/review/production-reliability-2026-10-09/brief.md
+podcast/review/production-reliability-2026-10-09/r3/brief.md
+podcast/review/production-reliability-2026-10-09/r4/brief.md
+podcast/ep47/audience-brief.json
+podcast/review/production-reliability-2026-10-09/r5/brief.md
+podcast/review/production-reliability-2026-10-09/r6/brief.md
+podcast/review/production-reliability-2026-10-09/r8/brief.md
+podcast/review/production-reliability-2026-10-09/r2/brief.md
+podcast/ep59/audience-brief.json
+podcast/ep59/cowork/audience-brief-promotion.json
+podcast/ep59/cowork/staged/audience-brief.json
+podcast/ep59/cowork/brief.research.json
+podcast/ep59/cowork/audience-brief-correction.json
+podcast/ep59/cowork/brief.writing.json
+podcast/ep54/audience-brief.json
+podcast/ep54/cowork/brief.research.json
+podcast/ep58/audience-brief.json
+podcast/ep62/research-mainline-mutual-review-r2-2026-10-09.md
+podcast/ep54/cowork/brief.writing.json
+podcast/ep62/fallback/brief-1.md
+podcast/ep62/audience-brief.json
+podcast/decisions/2026-09-13-research-brief-digested-spec.md
+podcast/ep62/research-mainline-decision-r2-2026-10-09.json
+podcast/ep55/reviews/proofread-2026-09-24/ep55-proof-r2-codex.md
+podcast/ep55/reviews/shorts-2026-09-23/claude-r3.md
+podcast/ep55/reviews/shorts-2026-09-23/codex-r3.md
+podcast/ep55/reviews/shorts-2026-09-23/claude-selection-r1.md
+podcast/ep55/reviews/shorts-2026-09-23/claude-r2.md
+podcast/ep55/reviews/shorts-2026-09-23/codex-r2.md
+podcast/ep55/reviews/shorts-2026-09-23/codex-selection-r1.md
+podcast/ep56/audience-brief.json
+podcast/ep58/reviews/card-aud-recert-codex-r11-20261004.md
+podcast/ep55/cowork/brief.research.json
+podcast/data/card-jobs/ep59/manual-claude-recheck-brief.md
+podcast/ep58/cowork/brief.research.json
+podcast/data/card-jobs/ep59/manual-claude-brief.md
+podcast/ep58/cowork/brief.writing.json
+podcast/data/card-jobs/ep58/claude-subject.log
+podcast/data/card-jobs/ep58/codex-round-2-subject.log
+podcast/data/biaotai-selection-policy-a2-r1-2026-08-15.json
+podcast/ep62/cowork/audience-brief-promotion.json
+podcast/data/card-jobs/ep60-update/r2-r3-changed-files.json
+podcast/data/card-jobs/ep60-update/claude-r3-brief.md
+podcast/data/card-jobs/ep60-update/SHA256SUMS-r2
+podcast/ep55/cowork/brief.writing.json
+podcast/ep62/cowork/staged/audience-brief.json
+podcast/ep62/cowork/brief.research.json
+podcast/data/card-jobs/ep60-update/claude-review-brief.md
+podcast/data/card-jobs/ep60-update/claude-review-r2.md
+podcast/data/card-jobs/ep60-update/claude-review-r3.md
+podcast/data/card-jobs/ep60-update/claude-r2-brief.md
+podcast/data/delivery-jobs/ep61/review-evidence-round-6/existing-canonical-audience-brief.json
+podcast/data/author-jobs/ep61/brief-1-1630-writing.md
+podcast/data/author-jobs/ep61/brief-2-1830-writing.md
+podcast/data/author-jobs/ep61/brief-1-1630-research.md
+podcast/data/author-jobs/ep62/brief-1-1630-writing.md
+podcast/data/author-jobs/ep62/brief-2-1830-writing.md
+podcast/data/author-jobs/ep62/brief-1-1630-research.md
+podcast/data/card-jobs/ep60-update/claude-review-r2.log
+podcast/data/card-jobs/ep60-update/claude-review-r3.log
+podcast/ep62/cowork/brief.writing.json
+podcast/data/card-jobs/ep60-update/launcher-temp/claude-brief.l3QeZG/brief.md
+podcast/data/biaotai-selection-policy-a3-sector-first-r1-2026-08-23.json
+podcast/ep57/cowork/brief.research.json
+podcast/ep56/reviews/shorts-2026-09-23/claude-r3.md
+podcast/ep56/reviews/shorts-2026-09-23/codex-r3.md
+podcast/ep56/reviews/shorts-2026-09-23/claude-selection-r1.md
+podcast/ep56/reviews/shorts-2026-09-23/claude-r2.md
+podcast/ep56/reviews/shorts-2026-09-23/codex-r2.md
+podcast/ep56/reviews/shorts-2026-09-23/codex-selection-r1.md
+podcast/data/card-jobs/ep62/weekly-review-codex/claude-current-brief.md
+podcast/data/card-jobs/ep62/weekly-review-codex/claude-source-brief.md
+podcast/data/card-jobs/ep62/weekly-review-codex/rejected-subject-round2.json
+podcast/data/card-jobs/ep62/weekly-review-codex/release-subject.json
+podcast/data/card-jobs/ep62/weekly-review-codex/claude-font-recheck-brief.md
+podcast/data/card-jobs/ep62/weekly-review-codex/candidate-subject.json
+podcast/ep48/audience-brief.json
+podcast/ep56/cowork/brief.research.json
+podcast/ep57/cowork/brief.writing.json
+podcast/data/delivery-jobs/ep61/review-evidence-2/existing-canonical-audience-brief.json
+podcast/data/card-jobs/ep62/friday-codex-final/claude-release-attestation-brief.md
+podcast/data/card-jobs/ep62/friday-codex-final/claude-independent-brief-4.md
+podcast/data/card-jobs/ep62/friday-codex-final/claude-independent-brief.md
+podcast/data/card-jobs/ep62/friday-codex-final/claude-independent-brief-5.md
+podcast/data/card-jobs/ep62/friday-codex-final/subject.txt
+podcast/data/card-jobs/ep62/friday-codex-final/candidate-subject-4.json
+podcast/data/card-jobs/ep62/friday-codex-final/candidate-subject.json
+podcast/data/card-jobs/ep62/friday-codex-final/freeze-subject.mjs
+podcast/ep48/reviews/claude-codex-current-carrier-audience-r3-2026-08-24.md
+podcast/ep48/reviews/claude-targeted-recheck-brief-2026-08-23.md
+podcast/ep48/reviews/claude-codex-event-carrier-policy-refresh-r1-2026-08-24.md
+podcast/ep48/reviews/claude-next-week-visual-r1-r2-2026-08-23.md
+podcast/ep48/reviews/claude-card-compression-and-roster-r3-r4-2026-08-23.md
+podcast/ep48/reviews/claude-codex-event-card-typography-r3-2026-08-24.md
+podcast/ep48/reviews/claude-codex-weekly-carrier-adaptation-r3-2026-08-24.md
+podcast/ep48/reviews/claude-codex-weekly-carrier-adaptation-r2-2026-08-24.md
+podcast/ep48/reviews/claude-codex-weekly-carrier-source-r1-2026-08-24.md
+podcast/ep48/reviews/claude-codex-event-carrier-adaptation-r3-2026-08-24.md
+podcast/ep48/reviews/claude-codex-event-carrier-adaptation-r2-2026-08-24.md
+podcast/tools/promote-audience-brief.test.mjs
+podcast/data/card-jobs/ep62/codex-watch-round2/audience-brief.json
+podcast/data/card-jobs/ep62/codex-watch-release/candidate-subject.json
+podcast/data/card-jobs/ep62/codex-watch-release/claude-release-transition-brief.md
+podcast/data/card-jobs/ep62/codex-watch-release/release-subject.json
+podcast/data/card-jobs/ep62/codex-watch-release/claude-independent-brief.md
+podcast/data/card-jobs/ep62/codex-watch-release/claude-exchange-brief.md
+podcast/ep37/glm-draft-brief.md
+podcast/ep37/glm-desc-brief.md
+podcast/ep37/codex-handoff-brief.md
+podcast/ep37/codex-research-brief.md
+podcast/ep46/audience-brief.json
+podcast/ep36/glm-draft-brief.md
+podcast/ep49/research-depth-audit-2026-08-26-r10.md
+podcast/ep36/glm-desc-brief.md
+podcast/ep49/audience-brief.json
+podcast/tools/industry-continuity-brief.test.mjs
+podcast/tools/check-cowork-brief.mjs
+podcast/tools/build-cowork-brief.test.mjs
+podcast/tools/build-cowork-brief.mjs
+podcast/tools/vendor/cowork-brief-validator.mjs
+podcast/tools/promote-audience-brief.mjs
+podcast/tools/testlib/audience-brief-fixture.mjs
+podcast/tools/audience-brief.template.json
+podcast/ep52/cowork/brief.research.json
+podcast/ep52/audience-brief.json
+podcast/ep56/cowork/brief.writing.json
+podcast/tools/lib/audience-brief-revision.test.mjs
+podcast/tools/lib/audience-brief-revision.mjs
+podcast/tools/check-cowork-brief.test.mjs
+podcast/ep60/research-mainline-mutual-review-r2-2026-10-02.md
+podcast/ep51/audience-brief.json
+podcast/ep51/cowork/brief.research.json
+podcast/ep50/audience-brief.json
+podcast/tools/cowork-brief.schema.json
+podcast/ep50/research-mainline-claude-r2-2026-08-30.md
+podcast/ep50/research-mainline-codex-r3-2026-08-30.md
+podcast/ep50/research-mainline-codex-r2-2026-08-30.md
+podcast/ep60/cowork/staged/audience-brief.json
+podcast/ep60/cowork/brief.research.json
+podcast/ep50/research-mainline-claude-r3-2026-08-30.md
+podcast/ep50/research-mainline-mutual-review-r3-2026-08-30.md
+podcast/ep60/research-mainline-decision-r2-2026-10-02.json
+podcast/ep50/reviews/codex-renderer-rebaseline-weekly-r2-2026-08-31.md
+podcast/ep50/reviews/claude-quadrants-footer-caption-r3-2026-08-31.md
+podcast/ep50/reviews/claude-q4-return-band-r2-2026-08-29.md
+podcast/ep50/reviews/claude-renderer-rebaseline-code-review-r2-2026-08-31.md
+podcast/ep50/reviews/claude-caption-review-r2.md
+podcast/ep50/reviews/claude-codex-weekly-fixed-title-adaptation-r2-2026-08-31.md
+podcast/ep50/reviews/claude-renderer-rebaseline-subject-2026-08-31.md
+podcast/ep50/reviews/claude-card-process-weekly-role-r3-2026-08-31.md
+podcast/ep50/reviews/claude-ambush-card-r2-2026-08-29.md
+podcast/ep50/reviews/claude-codex-event-review-canonical-adaptation-r2-2026-08-31.md
+podcast/ep50/reviews/claude-ambush-card-r1-2026-08-29.md
+podcast/ep50/reviews/claude-ep50-biaotai-recovery-r2-2026-08-29.md
+podcast/ep50/reviews/claude-renderer-rebaseline-code-review-r1-2026-08-31.md
+podcast/ep50/reviews/claude-codex-ep50-strategy-private-r14-2026-08-31.md
+podcast/ep50/reviews/codex-renderer-rebaseline-subject-2026-08-31.md
+podcast/ep50/reviews/claude-renderer-rebaseline-weekly-r2-2026-08-31.md
+podcast/ep50/reviews/codex-ep50-biaotai-recovery-r3-2026-08-29.md
+podcast/ep50/reviews/codex-card-process-weekly-role-r3-2026-08-31.md
+podcast/ep50/research-mainline-claude-post-freeze-review-2026-08-30.md
+podcast/ep50/research-mainline-mutual-review-r1-2026-08-30.md
+podcast/ep61/fallback/brief-1.md
+podcast/ep61/audience-brief.json
+podcast/ep61/cowork/brief.writing.json
+podcast/ep61/cowork/brief.research.json
+podcast/ep61/cowork/audience-brief-promotion.json
+podcast/ep61/cowork/staged/audience-brief.json
+
+exec
+/bin/bash -lc 'hostname; git rev-parse --show-toplevel; git status --short' in /home/chenkuichen/app/jcv-podcast
+ succeeded in 0ms:
+jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal
+/home/chenkuichen/app/jcv-podcast
+ M AGENTS.md
+ M CLAUDE.md
+ M README.md
+ M podcast/data/industry-map-series-state.json
+ M podcast/data/shared-research/latest.json
+ M podcast/data/shared-research/publish-receipt.json
+ M podcast/data/strategy-evaluation/a3-a2-issuance-cache.json
+ M podcast/data/strategy-evaluation/a3-a2-issuance-index.json
+ M podcast/data/strategy-evaluation/issuance-cache.json
+ M podcast/data/strategy-evaluation/research-mainline-shadow-index.json
+ M podcast/data/strategy-evaluation/strategy-evaluation-report.json
+ M "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/EP60-\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216-01-cover.png"
+ M "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/EP60-\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216-02-review-1.png"
+ M "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/EP60-\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216-03-review-2.png"
+ M "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/EP60-\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216-04-review-3.png"
+ M "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/EP60-\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216.html"
+ M "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/build-inputs.mjs"
+ M "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/calendar-feed.json"
+ M "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/calendar.json"
+ M "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/caption.md"
+ M "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/card-data.json"
+ M "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/editorial.json"
+ M "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/source-map.md"
+ M podcast/tools/biaotai-history.json
+ M podcast/tools/biaotai-policy-ledger.jsonl
+ M "podcast/\346\257\217\351\200\261\345\260\215\345\270\263\345\226\256.html"
+ M "podcast/\347\224\242\346\245\255\345\234\260\345\234\226/assets/industry-data.generated.js"
+ M "podcast/\347\224\242\346\245\255\345\234\260\345\234\226/sources/source-packet.generated.md"
+?? podcast/data/shared-research/versions/64de10bc6b15723b4b7fa902018b6fca5ccf23af137fcc28d032986f88b12f38.json
+?? podcast/data/shared-research/versions/6e31a43d932165c3d4c3b7a63e0b40445a24bab907913ab99e5f621e70602da4.json
+?? podcast/data/voice-lexicon-candidates/ep61.json
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/followup-evidence.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/0e31794eb84556e0bffe59a2187993bad2e740538fd2fee778d42aa9e24e105c.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/46c9e97586d8888800d25df2347409384a8b45092291764d4a41dbe275b258fd.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/5222d9dd340b4745cd38d66aa9a97f78a96377d613f05ae9193cf26c8d156cff.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/bb65a31c40e05656e8adbbc1179182f2f03061cbe3570aa6a973be06ab1e2484.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/bls-cpi-oct2026.html"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/bls-cpi-schedule-2026-refresh.html"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/c7ba3cd60de37e4c5579bf3b74b8b22affeca8d3ca7ed39b567d6441fef064b6.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/fed-minutes-20260916-refresh.html"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/fed-release-20261007-refresh.html"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/finmind-price-2308-20261002-1008.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/finmind-price-3037-20261002-1008.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/finmind-price-3189-20261002-1008.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/finmind-price-3324-20261002-1008.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/finmind-price-8046-20261002-1008.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/mops-revenue-3037-11509-refresh.html"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/mops-revenue-3189-11509-refresh.html"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/mops-revenue-8046-11509-refresh.html"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/news-abf-kinsus-20261006.html"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/news-abf-nanya-20261003.html"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/news-abf-unimicron-20261008.html"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/news-fed-ap-web-readback.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/news-passives-20261008.html"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/news-taiwan-20261005.html"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/news-taiwan-20261008.html"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/news-us-yield-20261008-refresh.html"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/tpex-close-2026-10-02.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/tpex-close-2026-10-05.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/tpex-close-2026-10-06.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/tpex-close-2026-10-07.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/tpex-close-2026-10-08.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/treasury-par-yield-2026-refresh.csv"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/twse_flow_2026-10-05.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/twse_flow_2026-10-06.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/twse_flow_2026-10-07.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/twse_flow_2026-10-08.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/twse_index_2026-10-05.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/twse_index_2026-10-06.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/twse_index_2026-10-07.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/twse_index_2026-10-08.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/update-market-news-readback.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/update-metadata.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/update-price-cross-receipts.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/update-source-receipts.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/update-verified-facts.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/update-web-readback.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/raw/update-yield-news-readback.json"
+?? "podcast/ep60/\344\270\212\351\200\261\345\244\247\345\260\217\344\272\213\351\226\213\347\215\216/render-update.mjs"
+?? podcast/ep61/.editorial-intake-staging/
+?? podcast/ep61/audience-brief.json
+?? podcast/ep61/card-verdict.json
+?? podcast/ep61/collapsed-cues.json
+?? podcast/ep61/cowork/.session-lock-released/
+?? podcast/ep61/cowork/audience-brief-promotion.json
+?? podcast/ep61/cowork/brief.research.json
+?? podcast/ep61/cowork/brief.writing.json
+?? podcast/ep61/cowork/broadcast-script.pre-ep59-callback-20261007.md
+?? podcast/ep61/cowork/ccl-callback-claude.log
+?? podcast/ep61/cowork/ccl-callback-request.md
+?? podcast/ep61/cowork/delivery-receipt.json
+?? podcast/ep61/cowork/method-snapshots/
+?? podcast/ep61/cowork/review.md
+?? podcast/ep61/cowork/shared-research.json
+?? podcast/ep61/cowork/source-freeze.json
+?? podcast/ep61/cowork/staged/
+?? podcast/ep61/deliverables.json
+?? podcast/ep61/draft.md
+?? podcast/ep61/editorial-debate.md
+?? podcast/ep61/editorial-intake-sources/
+?? podcast/ep61/editorial-intake.late-start.json
+?? podcast/ep61/editorial-thesis.md
+?? podcast/ep61/fallback/
+?? podcast/ep61/market-pack.json
+?? podcast/ep61/production-run-receipt.json
+?? podcast/ep61/published-audio/asr-large-v3/ep61-firstory.txt
+?? "podcast/ep61/published-audio/asr-large-v3/ep61-firstory.\351\200\220\345\255\227\347\250\277.txt"
+?? podcast/ep61/published-audio/asr-large-v3/run.log
+?? podcast/ep61/recording-market-pack.json
+?? podcast/ep61/research-claude.md
+?? podcast/ep61/research-codex.md
+?? podcast/ep61/research.md
+?? podcast/ep61/rundown.md
+?? podcast/ep61/script-focus-contract.json
+?? podcast/ep61/sector-board.json
+?? podcast/ep61/shorts-candidates.json
+?? podcast/ep61/title-and-description.md
+?? podcast/ep61/weekly-scorecard-2026-10-06-capital-events.json
+?? podcast/ep61/weekly-scorecard-2026-10-06-cumulative-events.json
+?? podcast/ep61/weekly-scorecard-2026-10-06-cumulative-scan.json
+?? podcast/ep61/weekly-scorecard-2026-10-06-data.csv
+?? podcast/ep61/weekly-scorecard-2026-10-06-data.json
+?? podcast/ep61/weekly-scorecard-2026-10-06-weekly-events.json
+?? podcast/ep61/weekly-scorecard-2026-10-06-weekly-scan.json
+?? podcast/ep61/weekly-scorecard-delivery.json
+?? "podcast/ep61/\346\234\254\351\200\261\346\227\217\347\276\244\346\246\234/"
+?? "podcast/ep61/\346\257\217\351\200\261\345\260\215\345\270\263\345\226\256/"
+?? podcast/ep62/
+?? podcast/review/construction-readiness-2026-10-10/
+?? podcast/review/production-interface-preview-2026-10-09/
+?? podcast/review/production-reliability-2026-10-09/
+
+hook: PreToolUse Completed
+exec
+/bin/bash -lc 'cat AGENTS.md INDEX.md podcast/INDEX.md' in /home/chenkuichen/app/jcv-podcast
+ succeeded in 0ms:
+# Podcast repo 工作入口
+
+<!-- jcv-shared-context:begin v1 -->
+## 共用環境資料（開工必讀）
+
+- 開工先讀 `/home/chenkuichen/.config/jcv-development/AI_CONTEXT.md`：VM、GCP project、帳號、repo 角色／owner 與驗收界線的唯一共用頁（由同目錄 `state.json` 產生，勿手改）；並跑 `python3 /home/chenkuichen/.config/jcv-development/shared-context.py check` 以來源／hash 驗證，非 `PASS` 視同讀不到（見第四條）。
+- 讀完先確認 physical cwd（`pwd -P`）、repo ID 與目前 host，再讀本 repo 規則。本入口：P3 Podcast，physical `/home/chenkuichen/app/jcv-podcast`。
+- 共用頁只管環境事實，不覆蓋本 repo 的專案規則與領域界線。本 repo 舊文件裡的主機／規格／驗收快照與共用頁衝突時，以共用頁（本人最新選定）為準。
+- 共用頁不存在或讀不到：回報缺項；涉及 VM／GCP／部署的操作停下，不憑舊文件或記憶猜。
+<!-- jcv-shared-context:end -->
+
+先讀 `INDEX.md`、`podcast/INDEX.md` 與當集 brief。操作與內容規範以 `podcast/cowork-workflow.md`、`podcast/editorial-method.md` 及 `podcast/EPISODE-PLAYBOOK.md` 為準。維持繁體中文、資料日期與來源核對、真實原件互審。
+
+這是獨立的 P3 工作樹，所有節目程式、稿件與 runtime state 都在本 repo。P1/P2 只經顯式 workspace 設定讀取及呼叫；不得修改外部 checkout。模型必須走既有 launcher；Notion 節目頁僅能由現有 podcast 程式寫入，憑證留在主機自己的入口。不得把 repo 建立、check 成功或 timer active 當作今日稿件已可錄、通知已送達或正式環境已切換。
+
+2026-10-07 的 VM 執行為本人授權的當日臨時用途（歷史紀錄；現行 VM 職責以共用頁為準），正式 VM／Mac 的接線另案處理。重跑不刪鎖、不改已錄／已發布事實，不為通過 gate 補造本人交易。
+# 韭菜之聲 Podcast
+
+獨立 repo：`/home/chenkuichen/app/jcv-podcast`。製作入口為 [podcast/INDEX.md](podcast/INDEX.md)，現行操作契約為 [podcast/cowork-workflow.md](podcast/cowork-workflow.md)。
+
+2026-10-07 本人裁示：今天先在開發 VM 暫時運行，正式 VM 對接另外處理。今天的本機設定、排程回執與停用方法見 [README.md](README.md)。節目與資料的 gate 沿用既有工具；公開上架仍按單集本人授權。
+
+P1 行情治理與 P2 派工 launcher 是顯式外部依賴；路徑由不進 git 的 `.podcast-local.json` 設定。既有歷史稿件與 P5 研究資料保留在 `podcast/`。語音引擎原始碼在 `podcast/vendor/transcription/`，來源雜湊見 `SOURCE.json`。
+# 韭菜之聲 Podcast · 統一入口 INDEX
+
+> podcast **內容側**入口（圖卡 / 逐字稿 / 各集成品 / voice）。tracked 的 spec 與決議入口見 [docs/podcast/INDEX.md](../../podcast/INDEX.md)；兩份互指、各管領域，不是全域唯一地圖。
+> 最後更新：2026-07-15
+
+> ✅ **內容製作 canonical（2026-07-09 整合）**：凡是逐字稿、口播、圖卡、標題敘述、短影音、EP 企劃，一律以本資料夾為入口。`docs/podcast/` 只保留 code / cron 真的讀的 ENGINE spec 與 cron 產物；舊 `docs/podcast/podcast-production-guideline.md` 只保留 redirect stub，避免舊連結 404，但不得放完整創作規範。
+
+## AI 讀檔優先序（避免讀錯規範）
+
+> 🚦 **錄音與發布分兩條完成線**：口播稿說「可錄」前跑 `check-recording-ready.mjs`；圖卡、對帳單、Notion 最終頁面、逐字稿與發布成品說「可交付」前才跑 [`handoff-gate.md`](./handoff-gate.md)。release 紅燈不得倒灌成錄音 blocker。總覽見 [`episode-workflow.md`](./episode-workflow.md)。
+
+1. 做完整單集先看 [`episode-workflow.md`](./episode-workflow.md)，確認共同流程、週三／週五差異與真正需要等收盤的項目。
+2. 新 EP 的選題與研究讀 [`editorial-method.md`](./editorial-method.md)；先獨立研究、選主張，不用 audience form 預先限定答案。
+3. 主張選完後，公開內容才讀 [`audience-and-tone.md`](./audience-and-tone.md)，建 `ep<N>/audience-brief.json`，處理 entry state、主角、衝突與下一個驗證點。
+4. 執行完整單集再讀 [`EPISODE-PLAYBOOK.md`](./EPISODE-PLAYBOOK.md) 與 [`ep-planning-checklist.md`](./ep-planning-checklist.md)，對帳上集與上個同型集。
+5. 寫逐字稿 / podcast copy：讀 [`production-guideline.md`](./production-guideline.md) + [`voice-profile-奎叔.md`](./voice-profile-奎叔.md)。
+6. 做 IG 圖卡：讀 [`card-format-system.md`](./card-format-system.md)，再看同系列最近兩張成品。
+7. 做短影音：讀 [`short-video-tagging.md`](./short-video-tagging.md)。
+8. 需要追蹤股池 / cron / signal_score 才回到 `docs/podcast/` 的 ENGINE spec。
+
+日常只需兩句：「現在開始做 Podcast」走錄前 lane，做到可直接錄音；「錄完了，該收尾」走錄後 lane，做到可簽核發佈。空格與標點不影響，使用者不用補 EP、星期別或模型名稱；完整邊界見 [`EPISODE-PLAYBOOK.md §1`](./EPISODE-PLAYBOOK.md#1-觸發詞)。
+
+EP51 起的週三「產業地圖」只看一份總表：[`data/industry-map-series-state.json`](./data/industry-map-series-state.json)。開工跑 `node tools/prepare-industry-map-week.mjs --status --episode auto`；錄音 gate 會自動擋住漏更動能、漏修觀點或前集未依 published actual transcript 結案的情況。
+
+教什麼、何時加深：看 [`industry-map-roadmap.md`](./industry-map-roadmap.md)，涵蓋 2026-09-09(Wed)～2027-02-24(Wed) 的 25 週。總表記實際進度、課綱記未來安排；原生 Artifact 依 [`wednesday-artifact.md`](./wednesday-artifact.md) 保留整季並更新當週，教材換題不觸發換持倉。
+
+> ⚠️ **Notion 直連 LOCK（2026-07-15；2026-10-01 依本人裁示 R052 修訂）**：這台 Mac 是使用者遠端操作的主機，這是正常環境，不是 Notion 斷線證據。Notion 由 Claude Code、Codex、Cowork **共同維護**，各用自己的連線、不互抄憑證：Codex 用本機 token-backed stdio `notion` MCP，Claude Code 用 `claude.ai Notion` connector，Cowork 用 trigger 掛的 Notion connector。不得把本機 `draft.md` 或 Notion SQLite 快取當成即時頁面。修改前先 fetch 核對頁名，修改後再 fetch 驗證區塊順序與數量；同頁同時只一個 writer（程序規則，不是程式保證；目前只有 delivery job 持鎖）。集數頁只經 podcast 同步程式寫入（Claude 或 Codex 執行），不以 connector 直接寫。全文見主 repo [`docs/decisions/2026-10-01-notion-joint-maintenance.md`](../../decisions/2026-10-01-notion-joint-maintenance.md)；Codex 連線診斷見主 repo [`docs/runbooks/notion-mcp-remote-host.md`](../../runbooks/notion-mcp-remote-host.md)（兩個連結以本 repo 掛在主 repo `docs/self-media/` 下為前提；單獨 checkout 時到主 repo 同路徑查）。
+
+> ⚠️ **本週族群榜雙市場 BLOCK gate（2026-07-15）**：不論口播或圖卡，都必須先掃 TWSE 上市＋TPEx 上櫃四碼普通股，並在 research 留下兩邊候選檔數、指數／廣度與強弱代表股。TPEx `dailyQuotes` 的 10,000 多筆原始資料含 ETF／權證，不能因總筆數大就誤判無效。若櫃買與加權明顯分化、上櫃廣度偏單邊，或上櫃股進入全市場流動性 Top／Bottom 10，成品不得完全省略上櫃；詳見 [`production-guideline.md`](./production-guideline.md)「上市／上櫃雙市場 coverage LOCK」與 [`card-format-system.md`](./card-format-system.md)「全市場籌碼掃描鐵律」。
+
+> ⚠️ **git/VM 邊界（用戶 2026-06-20）**：podcast **內容**（圖卡輸出 `ep*`、各集草稿、`card-format-system.md`、本 INDEX）＝**從主專案 repo gitignore（不進本專案 git、不上 VM）**；自媒體內容自己版控在獨立 repo `jcv-self-media`（github.com/qw2811569/jcv-self-media）。只有**資料引擎 spec**（`tracking-universe.md` / `stock-tracking-and-strategy-validation-spec.md` / cron）仍 tracked＝這是「運用專案的能力」那塊。產內容用專案能力，但不污染專案進度。
+
+> 🚧 **ENGINE vs 創作 分界鐵律（2026-07-04 · 三方定案）**：`docs/podcast/`（tracked，會進主 repo）只放 **code/cron 真的讀或實作的 ENGINE 檔**（tracking-universe / validation-spec / mvp-cron-plan / 2026-05-06 那批）；**任何純創作、人看的規範（tone／逐字稿標記／短影音挑段／選股論述）一律寫進本 gitignored 的 `docs/self-media/`**。唯一例外是 `docs/podcast/podcast-production-guideline.md` 可以保留極短 redirect stub，用來兜住舊連結；不得放完整規範內容。只要 `git status` 在 `docs/podcast/` 冒出完整創作內容的 `M` ＝ 走錯門：先 `git restore` 還原、再改到 self-media。（2026-07-04 教訓：短影音標示慣例一度誤加進 tracked 的 production-guideline，已 revert 改放 [`short-video-tagging.md`](./short-video-tagging.md)。）
+
+## 🔑 規範與權威文件（canonical specs）
+
+> 標「local-only」的住本 self-media（gitignored）；其餘（tracking-universe / validation-spec / mvp-cron-plan）是 code/cron 讀的 ENGINE 檔，住 tracked 的 `docs/podcast/`，tracked 側登錄處 = [docs/podcast/INDEX.md](../../podcast/INDEX.md)。本表給內容創作者用（管什麼/觸發）。
+
+| 文件 | 管什麼 | 觸發 |
+|---|---|---|
+| [`episode-workflow.md`](./episode-workflow.md)（local-only · 2026-08-27 立） | **單集總流程 canonical**：共同 critical path、真正收盤等待、週三／週五分流、錄前／錄後完成線 | 開任何新 EP、判斷何時可錄或何時可 final handoff |
+| [`editorial-method.md`](./editorial-method.md)（local-only · 2026-08-27 立） | **節目價值與研究 canonical**：獨立研究、上下游傳導、同層比較、資金替代、可反駁預判、第一段市場劇本、未來股價估值（同期間前瞻獲利＋近一年倍數＋同期間同業；EP61 起 recording／card gate 重算底稿） | 新 EP 選題、研究、寫稿前的編輯收旂 |
+| [`audience-and-tone.md`](./audience-and-tone.md)（local-only · 2026-08-14 立） | **受眾與內容適配 canonical**：證據等級、新客／熟客 entry state、內容任務、Tone & Manner、生成 gate、量測假說；EP46 起以 `audience-brief.json`＋`audience-tone-signoff.json` 綁到每集 | 任何公開文案、圖卡、Podcast 或短影音開工前 |
+| [`production-guideline.md`](./production-guideline.md)（local-only · 2026-07-04 搬入） | **節目逐字稿/音檔**製作規範：固定三段（①大盤週報 ②追蹤池深度 ③持倉動作；檔數現讀 `tracking-universe.md`）、tone、工作流、去 AI 規則 | 說「做最新一集 podcast / 寫本週 podcast」 |
+| [`tracking-universe.md`](../../podcast/tracking-universe.md) | **唯一權威追蹤池**（label/估值法/status/下車訊號；**檔數現讀該檔，不在任何規範寫死**）。cron/dashboard/對帳單圖卡全讀此檔。**改動須 PR** | 增減追蹤股、做對帳單 |
+| [`stock-tracking-and-strategy-validation-spec.md`](../../podcast/stock-tracking-and-strategy-validation-spec.md) | 個股追蹤/驗證資料系統：週一/三/五資料交付、signal_score、回測命中率≥48% | 跑 cron / 驗策略 |
+| [`stock-selection-strategy-framework.md`](../../podcast/stock-selection-strategy-framework.md) | 選股邏輯框架（三策略面：產業輪動/籌碼/估值） | 選股、定 label |
+| [`2026-05-29-mvp-cron-plan.md`](../../podcast/2026-05-29-mvp-cron-plan.md) | **計畫文件（operational plan，非 capability spec）**：cron 自動化 MVP（資料→trade-decision→draft） | 動 cron |
+| [`card-format-system.md`](./card-format-system.md)（local-only，非 decision） | **圖卡（社群輪播）格式系統**：3家族+2附屬、封面規範、族群預測→開獎 loop、render pipeline | 說「做這集圖卡」 |
+| [`ep-planning-checklist.md`](./ep-planning-checklist.md)（local-only · 2026-07-03 立） | **⚠️ EP 企劃前必過 gate**：必讀上一集＋上個同型集逐字稿、集型鎖定（週五§2=上週趨勢一一驗證+下週趨勢；週三§2=追蹤池股池，檔數現讀 `tracking-universe.md`）、主題 Ledger 防重講、企劃 brief 必附路徑 | **企劃任何新 EP 的第一步**（違規案例：EP34 v1 重講南亞＋排錯週五格式，用戶抓兩次） |
+| [`short-video-tagging.md`](./short-video-tagging.md)（local-only · 2026-07-04 立） | **短影音（Reels／Shorts）逐字稿標記慣例**：🎬 短影片 #N 標記格式、一集 2–4 支且寧缺勿濫、挑段五型、明牌紅線、口徑鐵律 | 錄完／寫稿時要標「哪些段落可切短影音」 |
+
+**層次關係**：逐字稿規範（內容）→ tracking-universe（標的池）+ validation-spec（數據）→ 圖卡格式決議（呈現）。詳見圖卡決議 §0。
+
+## 📅 各集產出（episode outputs）
+
+> 各集成品（逐字稿 / 草稿 / 圖卡 JPG）已統一收在 `docs/self-media/podcast/ep<NN>/`（本 repo 內，一集一夾）。cron 原始研究（research-notes / CSV）另在 tracked-ignore 的 `docs/podcast/YYYY-MM-DD/`。
+
+| 集 | 成品位置（逐字稿 / 圖卡，本 repo 內） | 主題 |
+|---|---|---|
+| EP28 | `docs/self-media/podcast/ep28/` | 每週對帳單 + SpaceX + 金句 |
+| EP29 | `docs/self-media/podcast/ep29/` | 技嘉個股解析 + 本週族群榜 + 停利SOP + 金句 |
+| EP30 | `docs/self-media/podcast/ep30/`（含 draft / research / title-and-description） | 三集瑞個股解析 + 可轉債 |
+| EP31 | `docs/self-media/podcast/ep31/`：完整版 mp3 / 逐字稿 / 短影音；圖卡**按系列分夾** `主力做局/`(6)、`投資vs投機/`(3) + 族群榜(單張留 root) | 主力做局 + 投資vs投機 + 族群榜 |
+| EP32 | `docs/self-media/podcast/ep32/`：逐字稿 draft + research（資料底·多輪互評 R1-R4） | 週五下週預測：①大盤週報（節後創高→外資高檔倒貨3300億/換手·跨年煙火）②下週族群與關鍵個股（載板🔴最貴 vs AI server🟢便宜·全觀望）③本週對帳開獎 |
+| EP33 | `docs/self-media/podcast/ep33/`：逐字稿 draft + research + title-and-description | 週三輪動開獎：外資手翻了但市場在轉線；南電九百多買 1200 賣復盤、南亞從 110 抱到漲停與台塑集團帳本重估、未補坑清單 |
+
+## 📚 獨立教學系列（不綁單集 · 常青內容）
+
+> 通用觀念輪播，**不掛 EP 編號**、各自一個資料夾。
+
+| 系列 | 位置 | 主題 |
+|---|---|---|
+| 投信買盤 | `docs/self-media/podcast/投信買盤/`（6 卡 + HTML） | 3 種買盤(趨勢/月底績效/轉向) · 怎麼判斷投信慣性 |
+| 估值三把尺 | `docs/self-media/podcast/估值三把尺/part1-基礎-2026-06-02/`（9 卡） | P/E·P/S·P/B 自己算估值 |
+
+## 🎨 圖卡 HTML 原始檔與 render 腳本
+
+- ⚠️ 目前在 **`.tmp/threads-output/`**（ephemeral、不進 git，有遺失風險）：各格式 HTML（`tech-v2.html` 個股解析、`duizhang.html` 對帳單、`extras-v2.html` 族群榜/金句…）+ `render-*.mjs`。
+- 圖卡格式決議的 pipeline 規劃把模板拆成 `templates/*.html` + 通用 `render-template.mjs`（**待建**，建議移出 .tmp 進 git）。
+
+## 🗂️ 相關 decisions（git-tracked＝資料引擎/cron 那塊才進決策日誌）
+
+- [`2026-06-05-podcast-cron-dashboard-honesty.md`](../../decisions/2026-06-05-podcast-cron-dashboard-honesty.md) — cron dashboard 反粉飾（資料引擎，tracked）
+- 圖卡格式系統 → 移到 `card-format-system.md`（local-only，**不進決策日誌**，避免污染專案進度）
+
+## ⚠️ 待整理（findability backlog）
+
+1. ✅ **已解決（2026-06-25）**：各集成品（圖卡 / 逐字稿 / 草稿）已統一收進 `docs/self-media/podcast/ep<NN>/`（見上「各集產出」表）；舊的 `docs/ep28-圖卡`、`docs/ep30-podcast` 等散落位置已不再使用。
+2. 圖卡 HTML 原始檔在 `.tmp/`（ephemeral）→ 建議移進 git（`docs/podcast/templates/` 或 `assets/`）。
+
+- [奎叔口吻規範 voice-profile](voice-profile-奎叔.md) — 寫逐字稿前必讀:人設/誠實三段/比喻禁用表/每週節奏
+
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc 'rg --files -uuu podcast/review/construction-readiness-2026-10-10' in /home/chenkuichen/app/jcv-podcast
+ succeeded in 0ms:
+podcast/review/construction-readiness-2026-10-10/CURRENT-GAPS.md
+podcast/review/construction-readiness-2026-10-10/r1-codex-brief.md
+podcast/review/construction-readiness-2026-10-10/r3/subject.json
+podcast/review/construction-readiness-2026-10-10/r3/CURRENT-GAPS.md
+podcast/review/construction-readiness-2026-10-10/r3/brief.md
+podcast/review/construction-readiness-2026-10-10/r3/HISTORY.md
+podcast/review/construction-readiness-2026-10-10/r3/START-HERE.md
+podcast/review/construction-readiness-2026-10-10/r3/RULING-COVERAGE.json
+podcast/review/construction-readiness-2026-10-10/r3/claude-stderr.log
+podcast/review/construction-readiness-2026-10-10/r3/codex-run.log
+podcast/review/construction-readiness-2026-10-10/r3/freeze-review.py
+podcast/review/construction-readiness-2026-10-10/r3/verify-package.py
+podcast/review/construction-readiness-2026-10-10/r3/USER-INTENT.md
+podcast/review/construction-readiness-2026-10-10/r3/PROPOSAL.md
+podcast/review/construction-readiness-2026-10-10/r3/REQUIREMENTS.md
+podcast/review/construction-readiness-2026-10-10/r3/verify-package.test.py
+podcast/review/construction-readiness-2026-10-10/r3/claude-output.json
+podcast/review/construction-readiness-2026-10-10/HISTORY.md
+podcast/review/construction-readiness-2026-10-10/capture-source-baseline.py
+podcast/review/construction-readiness-2026-10-10/history-locations.json
+podcast/review/construction-readiness-2026-10-10/r1-codex-run.log
+podcast/review/construction-readiness-2026-10-10/r1-claude-brief.md
+podcast/review/construction-readiness-2026-10-10/source-baseline.json
+podcast/review/construction-readiness-2026-10-10/r1-claude-review.md
+podcast/review/construction-readiness-2026-10-10/r1-claude-output.json
+podcast/review/construction-readiness-2026-10-10/START-HERE.md
+podcast/review/construction-readiness-2026-10-10/verify-package-test-result.json
+podcast/review/construction-readiness-2026-10-10/capture-ruling-coverage.py
+podcast/review/construction-readiness-2026-10-10/RULING-COVERAGE.json
+podcast/review/construction-readiness-2026-10-10/freeze-review.py
+podcast/review/construction-readiness-2026-10-10/PROPOSAL.md
+podcast/review/construction-readiness-2026-10-10/r1-claude-stderr.log
+podcast/review/construction-readiness-2026-10-10/REQUIREMENTS.md
+podcast/review/construction-readiness-2026-10-10/verify-package.test.py
+podcast/review/construction-readiness-2026-10-10/source-supplement.json
+podcast/review/construction-readiness-2026-10-10/USER-INTENT.md
+podcast/review/construction-readiness-2026-10-10/__pycache__/verify-package.cpython-312.pyc
+podcast/review/construction-readiness-2026-10-10/__pycache__/capture-source-baseline.cpython-312.pyc
+podcast/review/construction-readiness-2026-10-10/__pycache__/freeze-review.cpython-312.pyc
+podcast/review/construction-readiness-2026-10-10/__pycache__/capture-ruling-coverage.cpython-312.pyc
+podcast/review/construction-readiness-2026-10-10/CHARTER.md
+podcast/review/construction-readiness-2026-10-10/verify-package.py
+podcast/review/construction-readiness-2026-10-10/r1-codex-review.md
+podcast/review/construction-readiness-2026-10-10/r2/claude-stderr.log
+podcast/review/construction-readiness-2026-10-10/r2/codex-run.log
+podcast/review/construction-readiness-2026-10-10/r2/codex-review.md
+podcast/review/construction-readiness-2026-10-10/r2/USER-INTENT.md
+podcast/review/construction-readiness-2026-10-10/r2/PROPOSAL.md
+podcast/review/construction-readiness-2026-10-10/r2/REQUIREMENTS.md
+podcast/review/construction-readiness-2026-10-10/r2/claude-output.json
+podcast/review/construction-readiness-2026-10-10/r2/HISTORY.md
+podcast/review/construction-readiness-2026-10-10/r2/claude-review.md
+podcast/review/construction-readiness-2026-10-10/r2/START-HERE.md
+podcast/review/construction-readiness-2026-10-10/r2/RULING-COVERAGE.json
+podcast/review/construction-readiness-2026-10-10/r2/CURRENT-GAPS.md
+podcast/review/construction-readiness-2026-10-10/r2/brief.md
+podcast/review/construction-readiness-2026-10-10/r2/subject.json
+
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc 'cat podcast/review/construction-readiness-2026-10-10/CHARTER.md podcast/review/construction-readiness-2026-10-10/r3/brief.md podcast/review/construction-readiness-2026-10-10/r3/subject.json' in /home/chenkuichen/app/jcv-podcast
+ succeeded in 0ms:
+# P3 可放心施工：理解、施工與監督提案任務
+
+本人最新要求：全面理解到可以放心施工；三方討論如何达到、施作步驟與監督方式；交一份嚴謹提案，供新對話開工。這一輪只調查／規劃／互審，**不授權實作、部署、排程、當集製作、Notion寫入或更改計費**。
+
+## 已知基準
+- P3 physical cwd `/home/chenkuichen/app/jcv-podcast`，開發host jcv-code-dev，shared-context PASS rev5。各worker仍自行check；來源漂移停環境操作。
+- 工程SPEC：`podcast/review/production-reliability-2026-10-09/SPEC.md`，SHA `cf856843ca95668e68ee3432ab176dd0974db94686a46ec22d4b6c431a8eabb2`，八輪Pi/Claude/Codex同版簽收；不是已部署或完整歷史需求覆蓋證明。不得改此原件。
+- 已發布原生HTML預覽：`https://claude.ai/artifact/88573xh9ugy9PDRmTT1R7A`，V1／private／core match；本人已回報看到。source `podcast/review/production-interface-preview-2026-10-09/preview.html`，SHA `74509480a723c3c9466c003132ed34b4c9f59571c3f4a2571364376761390fd5`。此前未三方共同介面審核。
+- 最新教訓：錯把SDK session缺Artifact＋標準launcher Mac guard推成Linux不能做；後Claude查本機其他會話、找到既有Linux真PTY launcher並成功發布。詳上述preview目錄`claude-conversation-route-report.md`／`native-html-report.md`。不要再叫本人換Mac、開Bridge或重新敘述已有需求。
+- 工作樹大量既存他人修改，不清理／提交／restore；只寫本readiness目錄，非stdout review另明示。
+
+## 固定只讀入口
+`AGENTS.md`、`INDEX.md`、`podcast/INDEX.md`、`podcast/cowork-workflow.md`、`podcast/editorial-method.md`、`podcast/EPISODE-PLAYBOOK.md`、`podcast/episode-workflow.md`；必要時voice／audience／card規範精確段落。舊文件環境／git邊界不能蓋過shared facts與P3 AGENTS。
+
+## MCP父層偵查（Scout，不是全repoaudit）
+project `podcast-runtime-review`，root P3 `podcast/tools`；generation `2026-10-07T14:05:35Z`／fast排除188。index_status ready。search_graph定位：
+- `podcast-runtime-review.build-cowork-brief.episodeActualTranscript`（704–734，可能舊line）
+- `podcast-runtime-review.lib.transcript-authority.readTranscriptAuthority`（186–208）、`selectTranscript`（247–295）
+- `podcast-runtime-review.lib.production-notify.renderNotification`（287–309）
+父層check_index_coverage：brief、author-job、delivery-job=metadata_changed，必讀current source；production-tick、transcript-authority、production-notify、builder=metadata_match/best-effort。其他path未查，不推論不存在。每方要真MCP查必要scope、報generation／coverage並fallback source；沒MCP就如實用父層定位，不能冒稱。
+
+## 本輪共同目標
+1. 以本人原話／決議／事故把需求與抱怨接到現行入口、producer/consumer、工單、負例及自然驗收，不把文件存在當功能完成。
+2. 既有R01–R08不重造；補施工前D0理解覆蓋、具名承接、批次隔離、監督／停工／驗收的明確契約。
+3. 介面只簽操作模型與安全語義，不把示意頁當production UI；分析需不需要真正新web app，避免擴scope、假交易入口。
+4. 分清：可以立即在開發施工／staging條件／正式切換授權／兩週自然完成。未知外部權限阻放行，不阻前置開發。
+5. 「全面」限定為本P3正式製作需求scope，列覆蓋集型／工序／時間與未取得歷史；無絕對完美保證、不偽造全聊天存取。
+6. 最終共同對同SHA提案签收；每個異議記採納／反證，對方原件不改。Pi+Codex同模型側，不稱三獨立模型。
+
+## 禁止
+外部checkout修改、部署／VM／GCP操作、讀搬token／credential、原queue、公開歷史私訊、改正式state／locks／registry／EP／Notion、另外派模型、付費API／加購credits。輸出保留最少必要歷史引文，不抄整份會話。
+# R3：三處P2修正後重簽，不降低驗收標準
+
+讀CHARTER、双R1、雙R2原件、R2與R3差分。只读，不部署／Notion／交易／憑證／再派工。stdout約700–1000繁體中文字，主責保存原件；不強迫ACCEPT。
+
+本r3共10份凍結件＝7份原治理文件／ruling index，再把freeze-review.py、verify-package.py、verify-package.test.py納入同版subject。用../freeze-review.py bundle重算：`0c1b8c6b03e5c6f7dbb54b5c7c3fab43a0840e13bb5124bdde1466774e8ac7c6`。父層10件與r3須相同；r2旧7件SHA可由subject.json重現，不覆寫旧輪。
+
+R2退回全部採納：
+1. 16:20完整gate+Notion ready，工程50分鐘、餘量0；16:20–16:30本人準備。16:25才ready為DELAYED_READY，週三曾16:15–16:17真ready時只3–5分鐘，B0/B4實驗不能以15:30假起算；17仍未ready MISS不降R050雙審。独立時鐘不等600秒tick。
+2. checker包完整性失敗exit1；SOURCE_DRIFT且包仍完整exit2，列paths轉D0影響評估，只停受影響batch，不重問已定或覆寫舊證據。coverage source新append也drift而非誤算ARTIFACT錯，原行改寫須B0分辨。START-HERE已區分。
+3. 全數assert改explicit require/ValueError；真正subprocess普通＋-O，20項unit案例：有效、REVISE/blocker/P2拒絕、subject/artifact/Claude result錯exit1，source變／ruling append exit2。可唯讀跑`PYTHONDONTWRITEBYTECODE=1 python3 ../verify-package.test.py`（只TemporaryDirectory合成包，不碰runtime、不叫模型），須核查result不能只信主責。subject包含test/helper以避免僅文字同版工具卻不同版。
+4. 改HISTORY不實歸因：Codex只提receipt projection、不曾主張Artifact真intake；擬新增tests已明標，不說他偽造既有命令。R049/R044限縮仍保留，資料源所有33份須無未處置drift。
+
+source-baseline＋supplement33份與ruling原件可定點讀；共用context主責重驗已revision6/PASS，rev5僅初查時間快照，host/role不變；新版P4驗收不外推P3。MCP若查結構須coverage＋current，不refresh，不用過期graph說無其他入口。UI原生未click、本人真回覆auth／staging／部署／自然驗收未做，不拿P簽收當那些PASS。
+
+審查四題：對方R2與父層closure是否真修；有效R051/R050/R062/非技術端等需求是否沒丟；新對話可在D0有界開發授權下開工而不跳S/C；有無剩餘設計blocker/P2。無則ACCEPT，有則具體REVISE。不能因沒做future runtime tests而否定計畫，但處置契約不足須退回。
+
+stdout前四行（不加fence/粗體）：
+SUBJECT_SHA256=<實算>
+VERDICT=ACCEPT|REVISE
+BLOCKERS=<數>
+P2=<數>
+後列真核查／對方closure／尚未驗範圍，只代表本方結論。README／MUTUAL／manifest是此輪真正簽收後生成、且必列artifacts驗，不預填他人ACCEPT。
+{
+  "subject_sha256": "0c1b8c6b03e5c6f7dbb54b5c7c3fab43a0840e13bb5124bdde1466774e8ac7c6",
+  "algorithm": "sha256(name+NUL+bytes+NUL) in declared FILES order",
+  "files": [
+    {
+      "path": "PROPOSAL.md",
+      "sha256": "dd29a958d11a79ac48e2e5a850ebf057c1c5b14f8291bb8cf23e52d469a261ca",
+      "bytes": 16000
+    },
+    {
+      "path": "REQUIREMENTS.md",
+      "sha256": "941464c3bc038d1fb718b3ecd734f1da77d94f3cbfefa9f4d9662f027ff2af8f",
+      "bytes": 8794
+    },
+    {
+      "path": "START-HERE.md",
+      "sha256": "24636d056954687571639d89241624182bfdf326a63ab49629cb70d6a264b5e1",
+      "bytes": 3749
+    },
+    {
+      "path": "CURRENT-GAPS.md",
+      "sha256": "a750f66a9835882ad85e09b40d8afe921397eb4b1921171968e4dc1f81cb4ee8",
+      "bytes": 3843
+    },
+    {
+      "path": "USER-INTENT.md",
+      "sha256": "733a2dad419f9fb5857e9972162f9683bee2963da41de1f5863794babc8f40a3",
+      "bytes": 1787
+    },
+    {
+      "path": "HISTORY.md",
+      "sha256": "a9539accfb29ade967f4505fe908d321d01d9c640c4d1f6d703d3abfd6a0963f",
+      "bytes": 7191
+    },
+    {
+      "path": "RULING-COVERAGE.json",
+      "sha256": "d6ae0ddcbb6acf3d4df72dde031228e1529204dca3a1deee76c93eb36dd51aef",
+      "bytes": 36449
+    },
+    {
+      "path": "verify-package.py",
+      "sha256": "4602879d9892cce6788a92b8cf157b26030b9f88de1be273e8f1ed2ca7d653a2",
+      "bytes": 3612
+    },
+    {
+      "path": "verify-package.test.py",
+      "sha256": "a650003ea97bae66a1b088d6448b17d6eb043cbf6b5faa89fb89d7f9843972b9",
+      "bytes": 5288
+    },
+    {
+      "path": "freeze-review.py",
+      "sha256": "1a63d5fb3576e44b9b453cbddda252e30c71b1532fc60eef2e803b535abdfb03",
+      "bytes": 1399
+    }
+  ]
+}
+
+hook: PreToolUse
+hook: PreToolUse
+hook: PreToolUse
+hook: PreToolUse
+hook: PreToolUse Completed
+hook: PreToolUse Completed
+hook: PreToolUse Completed
+hook: PreToolUse Completed
+exec
+/bin/bash -lc 'cat freeze-review.py verify-package.py verify-package.test.py verify-package-test-result.json' in /home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10
+ succeeded in 0ms:
+#!/usr/bin/env python3
+"""Freeze a bounded review package; reviewer signatures bind the same bytes."""
+from pathlib import Path
+import hashlib
+import json
+import shutil
+import sys
+
+ROOT = Path(__file__).resolve().parent
+FILES = ['PROPOSAL.md', 'REQUIREMENTS.md', 'START-HERE.md',
+         'CURRENT-GAPS.md', 'USER-INTENT.md', 'HISTORY.md', 'RULING-COVERAGE.json',
+         'verify-package.py', 'verify-package.test.py', 'freeze-review.py']
+
+def bundle(directory):
+    digest = hashlib.sha256()
+    rows = []
+    declared = directory / 'subject.json'
+    names = [row['path'] for row in json.loads(declared.read_text())['files']] if declared.exists() else FILES
+    for name in names:
+        content = (directory / name).read_bytes()
+        digest.update(name.encode() + b'\0' + content + b'\0')
+        rows.append({'path': name, 'sha256': hashlib.sha256(content).hexdigest(),
+                     'bytes': len(content)})
+    return digest.hexdigest(), rows
+
+if __name__ == '__main__':
+    target = ROOT / sys.argv[1]
+    target.mkdir(exist_ok=False)
+    for name in FILES:
+        shutil.copyfile(ROOT / name, target / name)
+    subject, rows = bundle(target)
+    (target / 'subject.json').write_text(json.dumps({'subject_sha256': subject,
+        'algorithm': 'sha256(name+NUL+bytes+NUL) in declared FILES order',
+        'files': rows}, ensure_ascii=False, indent=2) + '\n')
+    print(subject)
+#!/usr/bin/env python3
+"""Verify same-byte planning signatures; not runtime/natural acceptance."""
+import hashlib
+import importlib.util
+import json
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parent
+REPO = ROOT.parents[2]
+
+def load_module(name, filename):
+    spec = importlib.util.spec_from_file_location(name, ROOT / filename)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+def sha(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+def main():
+    manifest = json.loads((ROOT / 'package-manifest.json').read_text())
+    freezer = load_module('freezer', 'freeze-review.py')
+    current, _ = freezer.bundle(ROOT)
+    frozen, _ = freezer.bundle(ROOT / manifest['final_round'])
+    require(current == frozen == manifest['subject_sha256'], 'SUBJECT_DRIFT')
+    round_dir = ROOT / manifest['final_round']
+    for actor, filename in [('Pi', 'pi-review.md'), ('Claude', 'claude-review.md'),
+                            ('Codex', 'codex-review.md')]:
+        text = (round_dir / filename).read_text()
+        for key, value in [('SUBJECT_SHA256', current), ('VERDICT', 'ACCEPT'),
+                           ('BLOCKERS', '0'), ('P2', '0')]:
+            found = re.findall(r'^' + key + r'=([^\r\n]+)$', text, re.M)
+            require(found == [value], f'{actor} {key}: {found}')
+    claude = json.loads((round_dir / 'claude-output.json').read_text())
+    require(claude.get('subtype') == 'success' and not claude.get('is_error'), 'CLAUDE_FAILED')
+    require(claude['result'].strip() == (round_dir / 'claude-review.md').read_text().strip(), 'CLAUDE_RESULT_DRIFT')
+    for row in manifest['artifacts']:
+        require(sha(ROOT / row['path']) == row['sha256'], f'ARTIFACT_DRIFT: {row["path"]}')
+    drift = []
+    for source_manifest in ['source-baseline.json', 'source-supplement.json']:
+        for row in json.loads((ROOT / source_manifest).read_text())['sources']:
+            path = REPO / row['path']
+            if not path.is_file() or sha(path) != row['sha256']:
+                drift.append(row['path'])
+    coverage = json.loads((ROOT / 'RULING-COVERAGE.json').read_text())
+    require(coverage['ruling_records'] == len(coverage['rows']), 'COVERAGE_INDEX_DRIFT')
+    path = REPO / coverage['source']
+    if not path.is_file() or sha(path) != coverage['source_sha256']:
+        drift.append(coverage['source'])
+    else:
+        lines = path.read_bytes().splitlines()
+        require(len(lines) == len(coverage['rows']), 'COVERAGE_INDEX_DRIFT')
+        for row in coverage['rows']:
+            line = lines[row['source_line'] - 1]
+            require(hashlib.sha256(line).hexdigest() == row['record_sha256'], 'COVERAGE_LINE_DRIFT')
+            require(json.loads(line)['id'] == row['id'], 'COVERAGE_ID_DRIFT')
+    print(json.dumps({'status': 'PACKAGE_PASS_SOURCE_DRIFT' if drift else 'PASS', 'subject_sha256': current,
+        'same_byte_accepts': 3, 'independent_model_sides': 2,
+        'ruling_records_indexed': coverage['ruling_records'],
+        'source_drift': sorted(set(drift)),
+        'scope': 'planning evidence only; D0 ACK / implementation / native click / staging / cutover / natural delivery not verified'},
+        ensure_ascii=False, indent=2))
+    return 2 if drift else 0
+
+if __name__ == '__main__':
+    import sys
+    try:
+        sys.exit(main())
+    except (ValueError, KeyError, OSError, json.JSONDecodeError) as error:
+        print(f'PACKAGE_INVALID: {error}', file=sys.stderr)
+        sys.exit(1)
+#!/usr/bin/env python3
+"""Real subprocess tests on temporary synthetic bundles, never live runtime."""
+from pathlib import Path
+import contextlib
+import hashlib
+import importlib.util
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+
+SOURCE = Path(__file__).resolve().parent
+spec = importlib.util.spec_from_file_location('freeze', SOURCE / 'freeze-review.py')
+freezer = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(freezer)
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+def put(path, data):
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+
+@contextlib.contextmanager
+def fixture():
+    with tempfile.TemporaryDirectory(prefix='p3-package-unit-') as tmp:
+        repo = Path(tmp) / 'repo'
+        root = repo / 'podcast/review/readiness'
+        root.mkdir(parents=True)
+        for name in freezer.FILES:
+            shutil.copyfile(SOURCE / name, root / name)
+        coverage = json.loads((root / 'RULING-COVERAGE.json').read_text())
+        ruling = repo / coverage['source']
+        ruling.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(SOURCE.parents[2] / coverage['source'], ruling)
+        (repo / 'fixture-source.txt').write_text('fixture only\n')
+        subject, _ = freezer.bundle(root)
+        frozen = root / 'r-fixture'
+        frozen.mkdir()
+        for name in freezer.FILES:
+            shutil.copyfile(root / name, frozen / name)
+        review = f'SUBJECT_SHA256={subject}\nVERDICT=ACCEPT\nBLOCKERS=0\nP2=0\n'
+        for actor in ['pi', 'claude', 'codex']:
+            (frozen / f'{actor}-review.md').write_text(review)
+        put(frozen / 'claude-output.json', {'subtype': 'success', 'is_error': False, 'result': review})
+        put(root / 'source-baseline.json', {'sources': [{'path': 'fixture-source.txt',
+            'sha256': digest(repo / 'fixture-source.txt')}]})
+        put(root / 'source-supplement.json', {'sources': []})
+        (root / 'proof.txt').write_text('synthetic evidence only\n')
+        put(root / 'package-manifest.json', {'fixture_only': True,
+            'final_round': 'r-fixture', 'subject_sha256': subject,
+            'artifacts': [{'path': 'proof.txt', 'sha256': digest(root / 'proof.txt')}]})
+        yield repo, root, frozen
+
+def main():
+    rows = []
+    cases = ['valid', 'revise', 'blocker', 'p2', 'subject_drift', 'artifact_drift',
+             'source_drift', 'ruling_append', 'claude_error', 'claude_result_drift']
+    for optimize in [False, True]:
+        for case in cases:
+            with fixture() as (repo, root, frozen):
+                expected = 0 if case == 'valid' else 2 if case in ['source_drift', 'ruling_append'] else 1
+                if case in ['revise', 'blocker', 'p2']:
+                    path = frozen / 'codex-review.md'
+                    old, new = {'revise': ('VERDICT=ACCEPT', 'VERDICT=REVISE'),
+                                'blocker': ('BLOCKERS=0', 'BLOCKERS=1'),
+                                'p2': ('P2=0', 'P2=1')}[case]
+                    path.write_text(path.read_text().replace(old, new))
+                elif case == 'subject_drift':
+                    with (root / 'PROPOSAL.md').open('a') as stream:
+                        stream.write('fixture mutation\n')
+                elif case == 'artifact_drift':
+                    (root / 'proof.txt').write_text('changed\n')
+                elif case == 'source_drift':
+                    (repo / 'fixture-source.txt').write_text('changed\n')
+                elif case == 'ruling_append':
+                    coverage = json.loads((root / 'RULING-COVERAGE.json').read_text())
+                    with (repo / coverage['source']).open('a') as stream:
+                        stream.write('{"id":"fixture-append"}\n')
+                elif case in ['claude_error', 'claude_result_drift']:
+                    path = frozen / 'claude-output.json'
+                    data = json.loads(path.read_text())
+                    if case == 'claude_error':
+                        data['is_error'] = True
+                    else:
+                        data['result'] += 'fixture drift\n'
+                    put(path, data)
+                command = [sys.executable] + (['-O'] if optimize else []) + [str(root / 'verify-package.py')]
+                result = subprocess.run(command, text=True, capture_output=True, timeout=15)
+                if result.returncode != expected:
+                    raise RuntimeError(f'{case} optimize={optimize}: {result.returncode} expected {expected}\n{result.stdout}\n{result.stderr}')
+                if expected in [0, 2]:
+                    status = json.loads(result.stdout)['status']
+                    wanted = 'PASS' if expected == 0 else 'PACKAGE_PASS_SOURCE_DRIFT'
+                    if status != wanted:
+                        raise RuntimeError(f'Unexpected status: {case}: {status}')
+                rows.append({'case': case, 'python_optimize': optimize,
+                             'exit_code': result.returncode, 'pass': True})
+    print(json.dumps({'status': 'PASS', 'tests': len(rows),
+        'scope': 'synthetic planning verifier only; no production/model/Notion calls',
+        'cases': rows}, ensure_ascii=False, indent=2))
+
+if __name__ == '__main__':
+    main()
+{
+  "status": "PASS",
+  "tests": 20,
+  "scope": "synthetic planning verifier only; no production/model/Notion calls",
+  "cases": [
+    {
+      "case": "valid",
+      "python_optimize": false,
+      "exit_code": 0,
+      "pass": true
+    },
+    {
+      "case": "revise",
+      "python_optimize": false,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "blocker",
+      "python_optimize": false,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "p2",
+      "python_optimize": false,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "subject_drift",
+      "python_optimize": false,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "artifact_drift",
+      "python_optimize": false,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "source_drift",
+      "python_optimize": false,
+      "exit_code": 2,
+      "pass": true
+    },
+    {
+      "case": "ruling_append",
+      "python_optimize": false,
+      "exit_code": 2,
+      "pass": true
+    },
+    {
+      "case": "claude_error",
+      "python_optimize": false,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "claude_result_drift",
+      "python_optimize": false,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "valid",
+      "python_optimize": true,
+      "exit_code": 0,
+      "pass": true
+    },
+    {
+      "case": "revise",
+      "python_optimize": true,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "blocker",
+      "python_optimize": true,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "p2",
+      "python_optimize": true,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "subject_drift",
+      "python_optimize": true,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "artifact_drift",
+      "python_optimize": true,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "source_drift",
+      "python_optimize": true,
+      "exit_code": 2,
+      "pass": true
+    },
+    {
+      "case": "ruling_append",
+      "python_optimize": true,
+      "exit_code": 2,
+      "pass": true
+    },
+    {
+      "case": "claude_error",
+      "python_optimize": true,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "claude_result_drift",
+      "python_optimize": true,
+      "exit_code": 1,
+      "pass": true
+    }
+  ]
+}
+
+exec
+/bin/bash -lc 'cat r3/START-HERE.md r3/CURRENT-GAPS.md r3/USER-INTENT.md r3/HISTORY.md' in /home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10
+ succeeded in 0ms:
+# 新對話開發施工入口
+
+## 本人可貼的第一句
+
+> 讀 `/home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10/README.md` 及其中已簽施工包。依同版提案先完成B0/D0，通過後在jcv-code-dev開始B1及後續可開發批次，每批按獨立review／實測／監督續作，不反覆問是否繼續。只授權開發與隔離fixture，不含staging/正式部署、改timer、動當集稿件／registry／交易／公開Notion、登入／計費變更或讀搬憑證。跨repo依賴另派正確owner，不從P3修改外部checkout。
+
+## 整合主責第一輪必做
+
+1. physical cwd／repo／host、shared-context完整讀/check，不能把facts快照當live部署授權。
+2. 讀PROPOSAL／REQUIREMENTS／本入口、同版MUTUAL-REVIEW、原工程SPEC及P3權威；驗`python3 podcast/review/construction-readiness-2026-10-10/verify-package.py`及`python3 podcast/review/construction-readiness-2026-10-10/verify-package.test.py`。SUBJECT／審閱原件／ARTIFACT完整性失敗exit1才停整包；SOURCE_DRIFT是exit2且包本身可仍完整，轉第3步，只停受影響batch。沒有manifest就停，不猜舊稿已批准。checker在python -O/PYTHONOPTIMIZE模式下也必須拒絕REVISE／drift，不允許assert被略過印PASS。
+3. `git status --short`及當版檔案SHA；比較source-baseline＋supplement與ruling index。基準source drift不是抹掉舊證據，也不是自動問本人：分無關／新增合法裁示／需重審／原行改寫，列對每family/consumer/batch的影響；純開發無關批可繼續，受影響批未處置停。刷新只另存新baseline，不覆寫舊source或manifest，重大設計變更新subject再簽。只有原話真衝突或必要外部授權才最少問本人。
+4. 建隔離worktree／分支及資料sandbox，固定source與允許檔包；不得從dirty working tree混帶未審他人修改。worktree須保留必要gitignored資料的只讀或隔離fixture清單，不能假設clean checkout就能跑全套。
+5. 提出自己確實承接的principal/session與B0→B1具名人員；角色提案不等於ACK。先盤点family下所有有效子条款與衝突、current/legacy入口及producer/consumer，把不能補取的重大歷史影響列清楚。
+6. D0檢查表全過，才發B1 bounded file manifest；有界Pi worker無shell，整合主責負責實測。R02跨repo與任何live模型需其policy／owner另驗，不能直接在此輪spawn正式production worker。
+7. 每批紅→綠、現有回歸、peer對同hash反證、append receipt／介入記帳、更新當前cursor；觸停條件只停受影響批，非依賴批可繼續。正式/staging授權到相應gate才問本人。
+
+## 首批允許類別／禁區
+
+B0只做P3治理索引／測試fixture／批次manifest，不改runtime／method authority。B1具體寫入檔名由B0先列，最小ops read-only projection和tests／owner-input contract；不直接建web app／真正交易UI。檔包未具體到file paths不派worker。
+
+禁寫已錄已發布EP、交易ledger、registry、authority／選定收據、消費中source/method snapshots、Notion頁、原queue/credentials、外部checkout、systemd/timer／cloud設定。需要正式行為的測試走isolatedfixture或授權staging，不用真當集試。
+
+## 不可忘
+
+- R051已定15:30供料／16:30前開錄目標，16:20未ready延後、最晚17:00。不重問交稿時刻／雙審／Telegram；來源晚到記原時點未達，17:00後業務處置才需本人決定。
+- 原生HTMLUI目前DEMO，看到／點過不算auth/input/production就绪，後續改artifact沿既有URL，不另建同名。
+- 工程SPEC舊SHA不變；本包新的治理／需求覆蓋簽收不外推為實作或正式授權。
+# 當前接線／規範接縫（有界source查核）
+
+基準為source-baseline.json的24份明確原件；不是全repo負向證明。Codex R1真MCP generation 2026-10-07T14:05:35Z，fast排除188，已讀changed source；父層定點重讀如下。R1更多歷史與局部來源見原件，不把案頭分析當已修。
+
+| ID | 當版接縫／來源 | 施工處置，不冒稱已完成 |
+|---|---|---|
+| S01 | podcast/INDEX.md 約31仍說內容不上VM／舊self-media git邊界；cowork-workflow.md仍含Mac絕對路徑；P3 AGENTS/shared facts已為獨立P3＋顯式workspace | R01：入口明確redirect/current/legacy；保留歷史原件，不把全部規範搬一份新authority；與writer snapshot變更分批 |
+| S02 | podcast/episode-workflow.md 約61–69仍稱當日市場opt-in；editorial-method/cowork-workflow的R059及lib/wednesday-market-projection.mjs要求EP≥62未錄wed強制投影 | R01/R04：來源與適用cohort對帳，day/slot負例，不能為赶16:30跳過R059或改用昨天 |
+| S03 | lib/transcript-authority.mjs selectTranscript只驗selectedBy非空；tools/script-vs-delivery.py 約217的transcript_path固定epN-逐字稿.md，沒有選定authority解析 | R03：完整consumer清單含brief、回看、voice corpus、reading projection；guard／Python有界轉接或同版選定projection需實作及replay。不得只修brief而留下不同實錄被回看 |
+| S04 | run-podcast-author-job.mjs 約62/443播出日兩窗16:30/18:30；production-tick约83共享parent鎖；當日錄前目標16:30與現窗不相容 | R04/R05：T−1獨立準備、source ready即派工、資源與觀測分離；時序／併發負例後再測60分鐘 |
+| S05 | lib/production-notify.mjs 約291將preflight預設圖卡；序列化／state更新仍有跨程序lost-update風險，運輸非ACK | R01/R06：分類、dedupe與跨程序atomic追加／CAS或獨立writer設計，不任意覆state。fixture驗兩個lane同時通知、missing ACK及backup。真transport flow test需相應授權，dev只用fake transport |
+| S06 | run-temporary-vm-lane.mjs lane表沒有新錄後鏈，單日界線會EXPIRED；formal-vm-runtime tip 624412f為已知候選不是release | R03/R07：沿候選gap audit，不改臨時runner伪常駐、不把candidate直接合併或測試VM既有服務当P3验收 |
+| S07 | 10/1逐字原件R045/R046改本機Claude主筆提出詞庫修改、Codex核實錄歸屬且回看前兩集；voice G區仍有舊Cowork維護敘述 | R01：以最新裁示作用域清楚標history/forward current，逐條G子要求分類；不在已綁method快照中途改新規則，不把所有G措辭都稱本人原話 |
+| S08 | 原生HTML V1缺正式observed_at/last_success/due/retry/principal/ACK資料與STALE狀態，表單只DEMO | R01/R06：prototype不是准入控制；最小正式操作端實查後出file-level方案。工具可用、畫面可見不證trade principal/CAS或production資料接線 |
+| S09 | R051最晚17:00／R050全稿／R053+R055事後建議／R054 Telegram／R056 RSS covered已current；原工程SPEC未逐項閉合。R042 owner_rulings檔已綁進brief，不是缺傳檔就能解釋 | 新治理增補與R01/R04/R06先做effective scope／實際consumer驗證；不重問已定。R059未ready判讀和現行resolver亦須對帳，未定不得擅降gate |
+
+## 明確不採用的建議
+
+- 不採「有八輪ACCEPT就可省需求盤點」；P層仍需同版新提案與matrix，D0另驗。
+- 不採「一定要新web app／把Artifact直接作交易入口」；沿已有安全端，能力缺口再有界補adapter。
+- 不把R1提名的模型role寫成值班真人／run已ACK；具名承接屬D0/B1真回執。
+- 不採未经實測的5/15/30分鐘ACK提醒作正式既定值；列入B1演練／批准配置。
+- 不採把未知歷史說已全部讀、把delegation的user role當本人原話。
+# 本輪本人原話與理解界線
+
+以下來自本對話可見user messages，未替本人編裁示編號；U編號只是本施工包追蹤ID，不是既有R裁示。
+
+| ID | 本人原話 | 工程含義（主責解讀，不冒稱原話） |
+|---|---|---|
+| U01 | 你呼叫claude讓他處理，其他repo都可以就你這裡不行 | 真派Claude，用已存在成功能力，不以當前模式缺工具作產品能力結論 |
+| U02 | 你叫他去看他其他對話，他都生成他內部的網頁渲染成功給我看 | 查相關真歷史工具回執，不只讀repo轉述 |
+| U03 | 我看到頁面了，這是你們三方決議的介面嗎？施工與規劃的提案你們三個有全面了解我的需求以及現在程式與腳本規範七零八落的，以及他們在過往對話我對他們的抱怨嗎? | 本人確認viewer可見；UI與規格簽收分開；要覆蓋需求／歷史抱怨／真正現況，不以輪數當理解完成 |
+| U04 | 好全面理解到可以放心施工的階段，你們討論要怎麼做到這個階段，施作步驟與監督方式，再給我一份無懈可擊的提案，讓我可以開新對話開工 | 此輪交三方討論／施工監督與可開工包；不自動授權正式部署或開始改runtime |
+
+已知上一階段要求（整理摘要，原始其他訊息未在本文件重引）：固定製作、不要每次重講、準時可錄、週四六錄後自動、既有訂閱不加API費、來源与交易真值、可直接看的原生頁面。歷史查核須回到原件分級；不能把整理摘要升格成direct_user。
+
+Pi／Codex同模型側，Claude是另一模型側；三個工作者不等於三個獨立模型。既有八輪SPEC簽收不外推新的介面、需求覆蓋表與本提案。preview全部DEMO不能收真交易。
+# 真歷史查核、裁示閉合與三方取捨
+
+## 查閱界線與分類
+
+Claude R1查本機Pi P3兩份user對話、Claude P3一份、Codex相關三份及P3 owner-rulings；Codex R1另查相關archive及大會話head/tail，沒有整份输出GB歷史。具體session suffix、line/byte、timestamp見不可改寫的`r1-claude-review.md`／`r1-codex-review.md`。跨claude.ai、手機、Cowork／ChatGPT完整歷史未取得，353個Codex子session／P1大檔也未逐份掃，不稱全歷史已讀。
+
+direct_user＝原會話human message；recorded_decision＝原話／選項／後續判讀有區分的owner-rulings與原件；assistant_summary／delegated_brief只作線索。子worker的user role或launcher注入正文不是本人原話。R1稱某source為direct仍按原件有界復核，不以模型自述代驗。
+
+## 已查抱怨與對应（引文取最小片段，完整pointer在R1）
+
+| R1 ID | 真證據／限制 | 本包處置 |
+|---|---|---|
+| C01/C02 | 「九點十一分了…怎麼每一集越做越久」；R051「最晚五點」 | F01，修author現窗＋R051時序／真量測；撤回只讀R048卻說待時刻裁示 |
+| C03 | 「說好四跟六會排程…也沒實現」 | F02＋F21分別ASR與Cowork事後建議，兩鏈不能合成一條假完成 |
+| C04 | 「我要給你們幾次，才會記得」 | 每新session有效ruling graph/需求→consumer索引；不能反覆重問已定R050/R051/R054 |
+| C05/C06 | 「程式碼寫了一堆結果被一堆規範卡住」；「怎麼還是只報告不作業」 | 先authority衝突閉合／行為測試；不到自然證據不能關單，不新增一堆hard gate換報告分數 |
+| C07 | 本輪「其他repo都可以就你這裡不行」 | F04，先能力/模式/host實查；已有Linuxnative成功，不再誤推產品不能 |
+| C08 | 「同產業族群與前瞻性這些都要考慮進去」／「到底那一頁有什麼價值」 | F06/F07語義review；EP62單公司推族群是reviewer finding，不偽裝本人原話 |
+| C09/C10 | TWSE/TPEx規則canonical有，本輪未取得對應本人口頭原話；R017週三定調／族群榜漏講抱怨 | F05/F08/F26，不把delegated鐵律稱原話，不因原話未取就刪有效要求 |
+| C11 | R046「是要看上一集與上上一集」 | F12/F21；回看consumer不能只--latest-before一集；缺其中一集列真gap，不造聽校 |
+| C12 | 「而不是每週三要重撈或者失憶」／維持下週四象限預測 | F09/F10，課表前瞻＋週五原窗口不被錄後圖卡／材料完整度取代 |
+| C13 | 本人歷史明示交易（具名細節不在本包重抄） | F13，原ledger/signoff exact來源；不能推測無新交易或擴增授權 |
+| C14/C15 | R050雙審／R053Claude主筆Code互審；R062只EP62自審一次 | F11/F24，常態與episode限定例外分狀態與source，例外不改全域gate |
+| C16/C17 | R052共同Notion；本人要雙模型修逐字稿錯字及Notion交付；研究/公開分線為工程設計非本人原話 | F14/F16；不把研究ready當所有交付完成，也不以機器非human-reviewed永久刪掉公開文字校對／同步需求 |
+| C18 | 「很ai的口吻，不要我每次都要檢查」／EP52兩份圖卡 | F12/F15，最新口吻裁示、真看圖、shorts時間線；不以style零error证明自然好聽 |
+| C19/C20 | 「不想要額外花api的錢」／「到現在還沒有配套措施」 | F17/F18，訂閱fail closed／holiday與無人值守測試，不假保證quota無限 |
+| C21 | 「我提了五次我已經發圖卡」 | F23，公開證據與program readback優先，不以receipt缺件抹掉已公開事實 |
+| C22 | 「不需要再用vscode呼叫你們三個」／「我對程式碼一竅不通」 | F20/F22，Telegram既定推播＋可用非CLI回覆端；不能把工程CLI當本人唯一入口 |
+
+## 本輪確認有效裁示與closure
+
+權威pointer：`podcast/decisions/owner-rulings.jsonl`，其中owner_words_verbatim=false且無source_type為選項，有source_type為推定／更正，operationalized是記錄者解讀，不混成原話。僅靠status不足判效力，要讀supersedes與scope；本包`RULING-COVERAGE.json`逐列索引現存60筆並map到family，未把該索引當新的authority或已施工PASS。
+
+- R039/R040：誰接收誰記原話，不改舊行或回填superseded_by；更正append與來源分級。R042 owner_rulings已由build-cowork-brief約1335綁定，workflow約198已要求先讀。不是「檔案沒有交」，仍要驗被消費的版本／scope與行為是否落實。
+- R043/R044：AI品味範例不是本人詞彙，四拍是允許不是硬需求，不增加湊反轉／虛造證據的gate。
+- R045/R049/R046：Claude有具體候選才提詞庫窄diff，Codex核歸屬／實錄，Code維護工具；R049不要求每集必提、不把binding完成加為新前提；看前兩集。F12/F21，R01子條款／consumer閉合。
+- R050/R051：錄音日Codex全稿、維持既定review順序；16:20未ready延後／16:30目標／17:00上限，不能再說期限待選或降雙審求快。F01/F11。
+- R052：Notion共同維護、各自入口不抄憑證，同頁sole writer，P3集頁仍走既有program。F14。
+- R053/R055：Cowork週四六純雲端事後口吻品味建議，T−1採用；舊雲端主筆／手機推播不重啟。F21。外部schedule當前狀態仍待readback，不把ruling當已部署。
+- R054：Telegram推播已定，HTTP200且ok:true、各channel重試、手機實收另驗。F22。回覆auth不是同一能力，需adapter實查。
+- R056：RSS exact item證已播，不等逐字稿才series covered。F23；prior實錄供研究／回看仍需合法來源，covered不等研究驗收／曾人工聽校。
+- R057/R058：週三地圖精簡Notion投影／原生同址更新；本人選甲容pending和人工修，不私加保證自动回最新版或後台全重試。F25。
+- R059：EP≥62週三已就緒air-date市場不得仍昨天；Friday／已錄EP61排除；原話／recorded未ready判讀與當版resolver差異在B0列conflict，不藉新提案偷降gate。F08。
+- R060/R061：P3 VM圖卡／正式族群榜必有episode觀點，EP62起verdict綁採用稿，data只是草稿。F26。
+- R062：EP62一次自審/staged交Notion，非雙簽採用／完整recording-ready，不追填；其他集仍R050。F24。
+
+## 對R1兩方的取捨，不替他們改原件
+
+採納Claude指出漏R051/R046/R053/R054、非技術端、ASR公開交付不可偷刪、DEMO UI缺正式字段。Codex對current/legacy、voice filename與authority差異、通知lost-update、批次ownership／cursor也採納。
+
+不採Claude「Pi沒shell只能唯讀」的全稱：共用facts與實際CLI分清Pi CLI／bounded worker，本輪CLI已真跑offline tests/hash。也不採把缺來源原話等同canonical需求不存在，或把公開/研究分線一律判為取消Notion；保留本人交付並分清文字校對/human review/授權。
+
+不採Codex未批准的5/15/30分鐘ACK時限；其測試名已註明擬新增，不誤稱他偽造既有命令。Artifact直接作authenticated intake是本包排除的設計風險，不是Codex R1提出的方案（他只提投影receipt）。角色提名未ACK，stage與正式授權不假稱完成。
+
+exec
+/bin/bash -lc 'cat r3/PROPOSAL.md r3/REQUIREMENTS.md' in /home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10
+ succeeded in 0ms:
+# 主持人不用救火：P3 理解、施工與監督提案
+
+## 1. 本提案承諾什麼
+
+目標不是重造萬能agent或繼續疊規範，而是讓已經固定的節目需求在正確時間、正確版本、正確責任人手上完成。三方共同簽收只證明本施工方案與已查範圍可接受，**不是所有私人對話都已取得、程式已完成、帳單為零或正式可切換**。
+
+既有八輪工程SPEC SHA `cf856843…abb2`原件保持不動，本提案補需求覆蓋、施工准入與監督，不放寬其§12版本／authority／成本契約。衝突不悄悄改旧SPEC：這份新提案優先定義施工治理與下述時間驗證目標，技術安全契約仍引用舊SPEC。任何再改安全契約須新版本同SHA互審。
+
+## 2. 「全面理解」的可驗收定義
+
+scope＝P3週三／五製作、週四／六錄後、跨集研究與回看、口吻／內容、Notion／圖卡／短影音／Artifact、成本／環境／異常承接。不限本次UI，但不包含無關P1/P4產品；共有依賴僅按明確consumer介面。
+
+不是背完所有聊天。必須對`REQUIREMENTS.md`每一類知道：本人／現行權威出處、日期與效力、實際producer→consumer、當前有／沒有／未驗、修哪張工單、正常和反例怎麼驗。每份硬規範按scope逐條建索引，不只一句「讀過」；例如詞庫G區31項按最新裁示分類current/superseded/編輯補充。索引只留pointer，不建立另一份交易／選股／實錄authority。
+
+歷史來源分direct_user、逐字保存的recorded_decision、assistant_summary、delegated_brief。後兩者是線索不是本人原話。已取得的本機會話和canonical文件都列scope；claude.ai／手機未取得歷史不能稱讀過。重大衝突有原話就採最新有效作用域，仍不明僅問該一項；不重問固定單元、週四六、Notion或既定口吻。
+
+## 3. 時間目標不能偷換
+
+最新有效裁示不是R048初稿，而是`podcast/decisions/owner-rulings.jsonl` R051（逐字證據在10/1 feedback原件〈本人第二則回覆〉）：**「最晚五點，你們現在就可以一直模擬，然後看出稿速度」**。沿15:30資料／16:30前開錄目標；16:20仍未達雙方當版接受、完整gate及Notion讀回就按既定裁示延後，**17:00為上限**。不再問幾點交稿或要不要雙審；舊SPEC90分鐘proposal不能取代R051，17:00仍不能錄的業務處置未裁示，才需本人決定。
+
+研發驗16:30目標、16:20預警／延後分支與17:00上限；來源15:50到也不能自動平移這三個時點。T−1做獨立研究／草案；錄音日必要差分ready即跑，不空等現在16:30/18:30 author窗口。R050錄音日Codex仍審全稿，不能拿T−1签字替代。週三R059 air-date資料與Friday原窗口必守，不能用昨日或未揭露資料換速度；R059 recorded判讀與當版resolver對未ready資料的處置須B0對帳，不擅降現行gate。
+
+**待實測工程預算只有50分鐘，不是60**：若資料15:30真ready，差分10、整稿12、既定review鏈最多24（每次8）、完整gate＋同步讀回4，最遲16:20完成；16:20–16:30是本人開錄準備，不是工程餘量。16:25才完整ready記DELAYED_READY，不算如期准入，即使仍在60分鐘內。這不是性能證明，也不是本輪更改timeout；上限45分鐘／service120分鐘不等於能準時。
+
+每個錄音日從**該集必要資料真ready_at**計wall clock，同時保留固定16:20/16:30/17:00；不得重標較早ready_at。週三R059 pack/榜曾到16:15–16:17才ready，到16:20只剩3–5分鐘，必列B0時序量測與B4實驗，不假設15:30已全齊。可用時間不足就走已定延後，不偷換來源或以未審差異通過；至17:00仍不足則MISSED待業務取捨。staging以真來源與同等併發量測critical path／queue／review回合／重工，公開最慢實測及失敗；四次自然樣本不宣稱統計P95。若預算不成立先處理T−1與critical path，仍不可行則具體呈報，不減雙審、加API或私改期限。16:20/17:00觀測由獨立時鐘準時觸發，不能等600秒producer tick才知道。
+
+## 4. 四個放行層級
+
+| 層級 | 完成定義 | 可以做／不能做 |
+|---|---|---|
+| P 計畫簽收 | 三方讀同版需求矩陣／提案／新對話入口，未解重大與P2設計缺口為0，範圍／限制公開 | 可交新對話；不等於執行ACK或正式授權 |
+| D0 開發准入 | 當下context PASS；source/hash/dirty diff盤點；重大要求無未處置authority衝突；唯一整合者和每batch承接者真ACK；隔離worktree與允許檔包、測試／回滾就緒 | 只開發／isolated fixture，不調正式timer／state，不因未知外部登入阻所有純開發 |
+| S staging准入 | 指定release/config、隔離資料與writer、測試主機另案授權、模型policy有效才live模型；移轉／負例／實測時間通過 | 可真整合驗，不能拿P2現有167 tests當P3已部署 |
+| C 正式切換／N自然完成 | C另有本人授權、目標live身份、native登入／費用讀回、可用owner-input及值班ACK、release pin/backup/rollback；N達R08四次錄前及週四六各一次自然鏈 | C首波常駐／錄後來源≠全套改善；N不達或有人工救火不能關完整營運工單 |
+
+外部未知標BLOCKED的具體層級，不拿「deadline未選」掩蓋程式缺口，也不把授權未知當已批准。
+
+## 5. 誰做、誰監督
+
+新對話**建議**Codex擔任唯一整合主責，Pi承接P3明確檔案包實作，Claude內容／操作與異模型複審；Codex另負責來源／版本反證及P2／環境責任。這是派工提案，尚未收到新session承接，不寫成已上班。
+
+每batch開工先存：整合者principal/session、施工者、非施工reviewer、test runner、值班入口／backup、input與file-list SHA、read/write allowlist、開始時間及ACK。Pi CLI與有界Pi worker不同：本輪Pi CLI有shell且已實測離線UI／hash；有界worker只按批准包寫檔、無shell／部署／再派工。Codex整合者實跑測試或指派有權CLI，不能叫受限worker假報跑過，也不因worker限制斷言Pi產品不能做。
+
+Pi/Codex是同模型側；不同session可做機械反證，但不冒稱獨立跨模型。改內容gate、authority、成本策略、共享writer或部署，必有非施工Claude語義複審和實測；若Claude是施工者則Codex語義反證、Pi獨立測試。主筆不能代簽自己review，ASR產出者不能選定自己實錄。
+
+## 6. 施作順序（沿用R01–R08，不另建競爭流水線）
+
+| 批次 | 範圍與責任提案 | 准入／完成與回滾 |
+|---|---|---|
+| B0 理解與入口閉合 | Codex整合，Claude原話／內容，Pi規範→consumer矩陣；包含R01前置 | 衝突只留一個current authority，錯鏈／已取代條款不再注入；補查重大未取歷史；D0未過不動runtime。只整理索引／測試包不改消費中快照 |
+| B1 R01觀測＋輸入／通知契約 | Pi P3，Codex實測，Claude操作反證 | R054 Telegram推播是已定，不再問選channel；只讀ops projection，手機實收另驗；本人非技術使用者，CLI不得當唯一本人回覆端。既有Telegram／Notion auth能力實查，owner-input驗principal/ep/version/cutoff/CAS，通知與ACK分開；DEMO不接真資料。移除投影不改authority |
+| B2 R02成本＋依賴 | Codex主責P2另派其repo worker；Pi P3policy consumer，Claude複審 | unknown/過期/API override/credits無證零spawn，effective route實驗；回滾停派工不回API。P3不改外部launcher；Linux原生Artifact已證能力，但臨時`.tmp`adapter不直接搬正式 |
+| B3 R03錄後＋R06續接 | Pi P3，Claude非產出內容review，Codex來源反證／測試 | RSS exact item→immutable下載/ASR→bounded builder→首次六件transaction→非產出選定→新consumer guard；Notion公開另線。重啟／orphan／identity／drift／廣告corpus保護負例；停timer保留所有已選bytes／journal |
+| B4 R04提前＋R05隔離 | Pi P3兩個不重疊包；Claude研究差分，Codexwriter/lock，主責實測 | 可於B1後並行，不能和B3同檔競爭。納R053/R055 Cowork純雲端週四六原稿事後建議→T−1主筆/Code吸收；不是ASR週四六排程，兩鏈都做。T−1獨立、R046回看兩集、ready-driven、R050全稿／R051時限、R059/Friday一致；單ASR、慢卡不拖稿、watchdog不取producer鎖。關prewrite保留作品；回舊鎖時先停競爭lane |
+| B5 R07 release／cutover | Codex環境主責另案，Pi交P3 release，Claude內容／營運複核 | 先複審既有formal-vm-runtime候選，不直接合併。真staging、雙host sole writer、source inventory、pin、backup／rollback；未授權不正式切換 |
+| B6 R08自然驗收 | Codex值班整合，Pi回執重驗，Claude內容全稿／實錄反證 | 四次週三／五錄前＋至少週四／六各一次自然錄後；R04/R05/R06全部完成才算全套。任何缺件／遲交如實列fail，後續補跑不抹掉原miss |
+
+首波B2/B3/B5只能宣稱常駐／錄後線；**不能先把B4排除，再稱滿足準時錄音**。完成全部B4、B3/R06、C與B6才可宣稱整套達標。具體elapsed估工在B0讀完當版diff／測試成本後提出，現在不編開工／完工日。
+
+## 7. 每batch施工規則
+
+一個batch＝一個邏輯改動／獨立worktree或明確分支；共享source／canonical／Notion／state只有一個writer。B0先比較HEAD、當版dirty source與候選release：必要未提交改動逐檔確認owner、授權和peer review後形成可重建baseline（base commit＋核准patch／file SHA），未核者隔離、不順手帶入。不能假設clean HEAD就含本輪查到的current能力，亦不能把整棵dirty tree當正式release。先圈consumer與允許檔案、保護已錄／已發布／選定實錄原件；存source與subject hash，再做紅測試→修綠→回歸→peer反證→主責驗回執→封存批次→下一批。機械diff小也要新SHA，重大變更不能沿用舊PASS。不全面重format、批量搬規範、掃鎖刪除或提交別人dirty變更。
+
+測試分三種明記：fixture證明契約、staging真worker證明接線、自然timer證明無聊天推動。`npm run test:podcast-runtime`是現有回歸入口（主責先查package當版）；新測試名未存在就標待新增，不能引用虛構PASS。歷史episode只做唯讀replay或隔離副本；測試不能寫registry/current brief/root authority或外部Notion。
+
+遇timeout／配額／model缺席停止該lane，保留journal與同一attempt budget，先確定group退出再釋鎖。不能「重開session」重置額度、輸入日期、deadline。補件可確定性續接就不重新研究／叫模型；改來源或內容才回到受影響review。
+
+## 8. 監督不是讓本人盯工程
+
+監督讀**既有回執的projection**，不是另一authority：ep/lane、observed_at、release/config/input/subject SHA、stage、last_success、due_at、retry_at、attempts、人員principal、next action、等待誰、風險／介入記帳。讀不動或過期顯STALE/UNKNOWN，health200／timer active不等於可錄。
+
+每batch輸出一頁短報告：交付什麼、相對本人需求修哪個缺口、同版peer與raw tests出處、未驗及停點、是否動外部資料、下一步。不用10/10或幾百tests取代成品內容。每次來源重新綁定、回滾／人工補救都是append記帳，舊失敗保留。
+
+值班ACK需真收件principal/job/time與accept/reject/next check，不是transport accepted或模型名稱。沒有ACK就仍UNACKNOWLEDGED，按實測配置升級backup；輪詢時鐘獨立且不用卡片／ASR鎖。ACK時限與提醒間距在B1用演練設定，正式之前必須有批准配置和真primary/backup入口；不在文件假設AI永遠在線。
+
+按R051時鐘分別記16:30目標達否與17:00上限達否；16:20未ready走已批准延後／具名Telegram告知，不再請本人重選。**source未到也保留原時點與未能可錄事實**，同時分責任原因，不推責本人。17:00仍不能錄記MISSED並問尚未裁示的業務取捨，不先降低雙審或補假PASS。本人只處理真交易、公開承諾／方向裁決及授權／費用設定；工程斷線、credentials入口檢查、缺method或殘鎖由工程主責接。
+
+## 9. 停工與回滾
+
+source/context drift、未知writer、authority／receipt不符、credential／cost policy未驗而要spawn、會覆寫原件、試圖讀下一期來源、重大需求沒consumer、真review未取得：停止受影響batch；其他完全不相依純開發可繼續。未知主機／PID零搶鎖；不靠mtime判安全。不削弱硬gate換綠。
+
+回滾順序：停新派工→保留journal／候選與已選authority→確認process group結束、唯一writer→換回已驗release/config→唯讀重驗。已commit資料不倒改；新job consumer guard/pinned cutover缺證不可降legacy，code回滾版本若無法安全讀新資料就停該lane修，不拆stamp。所有正式回滾需既有runbook與授權界線，沒有可用前版時拒切換。
+
+## 10. 介面共同審的是什麼
+
+原生HTML V1/source SHA `74509480…0fd5`只是看得到／可玩情境的DEMO。三方要簽的是本節**操作模型與正式接線驗收**，不是說prototype已有auth／runtime／所有安全欄位，亦不是三人都點過原生頁。
+
+首頁先給「可錄稿已交／審稿中／本人待答／工程待修」，另列STALE/UNKNOWN；顯集號、as-of、輸入／稿件版本、截止、誰承接及下一步。`RECORDING_READY` gate與`RECORDABLE_DELIVERED`遠端交付分開，Notion未讀回不能假稱已交。可錄、已錄、已發布各有來源；五條線互不蓋燈。交易回覆綁真identity/ep/version/cutoff/CAS，不在前端核准，缺回覆不等於無交易；只有完整review/gate與當版交付才能升狀態。
+
+最小正式v1沿R054 Telegram推播與Notion唯一稿、只讀projection和有界非CLI input adapter；**不默認新造web app、不把Artifact表單或勾選當owner-input授權**。Telegram已定「送出」不代表雙向auth回覆已實作，B1必證本人真可操作；若需新增最小reply adapter，其actor mapping、token入口、callback/auth與審計另有界設計。HTML保持DEMO警語／禁真資料；不得內嵌token、直接寫Notion/ledger/registry或連正式job。樣稿連結僅示範，正式頁必指向唯一當版實際可讀稿；不能再交打不開的local path假稱已交。
+
+另有「本人特例授权已交稿（非雙簽／完整gate）」獨立狀態，現有R062只限EP62一次，必綁原授權與exact bytes，不顯示RECORDING_READY、不延用未來集、不抹舊退稿。公開圖卡／IG等已發布事實優先以可驗公開來源／program readback自查，不因缺本機receipt反覆問是否上架，不能以RSS代證IG每張卡。
+
+公開逐字稿不是被刪掉的需求：人工聽校非機器可代簽，但本人要Claude＋Codex修錯字與Notion交付仍在R03/R06清單。研究選定、文字校對、人工聽校、公開授權分別記證據；已有效授權則依現有program同步，不用「未人工聽校」一律阻整條Notion線。缺公開授權只待該線，不阻下集合法研究。
+
+## 11. 新對話怎麼開工
+
+讀`START-HERE.md`與本包同版證據，先做B0/D0，不從「現在開始做Podcast」製作口令起手。D0通過且新對話明示開發授權後自動接B1；每批按上述監督流程推進，不反覆問是否繼續。P2/環境另派正確repo owner，必需外部授權／登入／business時刻才最少問本人，不拖純開發。
+
+現在這一輪**只交提案**。正式切換、交易／公開寫入、關費用／登入及schema/rebind不因本提案簽收而自動授權。「無懈可擊」以無未解設計blocker＋可回退＋錯誤會停＋真自然證據替代，不能保證市場內容永遠正確、服務永無故障或所有未知歷史已讀。
+# 需求／抱怨 → 現行接線 → 施工 → 驗收
+
+這是施工索引，不是新的內容／交易／實錄authority。下面是需求**family**，B0每family展開有效子條款／cohort，保留原path/line與最新作用域；不能用family一行宣稱31項逐條都驗完。已查依據見R1兩方原件及source-baseline，direct原話／recorded決議與整理摘要分開。
+
+| ID／需求 | 已知原件入口（repo相對） | producer→consumer與現況 | 工單／必驗 |
+|---|---|---|---|
+| F01 不要太晚才可錄 | decisions/owner-rulings.jsonl R051取代R048；10/1 feedback第二則 | preclose/delta→author→delivery→Notion；現author16:30/18:30窗，60分鐘未實測 | R04/R05/R06/R08；16:20未ready延後／16:30目標／17:00上限、晚來源、慢卡/ASR/配額耗盡 |
+| F02 固定週四／六錄後自動 | 已簽SPEC §5；本輪需求整理，歷史原話由R1分級 | RSS/ASR/builder→authority→下集brief；新薄runner／job guard待實作 | R03；自然兩個weekday、exact item、首六件／orphan／不可改已選版本 |
+| F03 主持人不用重講或救工程 | USER-INTENT U01–04；EPISODE-PLAYBOOK §1；已簽SPEC §7/12.4 | registry／流程→bounded input/通知/ACK；工程分類和实际承接仍待補 | R01/R06；兩句意圖、版本漂移、無回覆非無交易、無ACK升級 |
+| F04 使用已有能力，不把session限制當產品不能 | USER-INTENT U01/U02；preview/claude-conversation-route-report.md | nativeCLI→Artifact；Linux已實證，標準wrapper guard限制不是能力不存在 | R01/R02/R07；能力／模式／host／credential分層probe，未知不假定 |
+| F05 固定三段、集型與前集/同型集 | EPISODE-PLAYBOOK §3–6；ep-planning-checklist.md；editorial-method.md | prior actual與parent Friday→research/thesis/script/gates；不是最近週三替上週五 | R01/R04；wed/fri、缺實錄、錯slot/registry、重複主題 |
+| F06 實質研究不是數字流水帳 | editorial-method.md §研究/第一段；review/ep53-full-replay-20260910/user-feedback-research.md；ep58-friday-content-and-card-incident-2026-09-25.md | 官方原件→同層/上下游/替代研究→主筆全文→語義peer；PASS不證深度 | R01/R04/R08；單公司不能推全市場、現金優先仍須取捨、比較與改判點 |
+| F07 未來價值與財報口徑 | editorial-method.md未來股價；tools/lib/forward-valuation-contract.mjs | raw/PDF→同期間前瞻與倍數→script/card重算 | R01/R04；缺料降主張、不EPS×4、不把官方分類當結論／虛機率 |
+| F08 上市上櫃與週三R059 | INDEX.md coverage LOCK；cowork-workflow.md R059；editorial-method.md第一段 | market projection resolver→brief/writing/recording gate；current source需按cohort | R04；EP≥62 wed air-date/休市/late-start、Friday N/A、來源已綁漂移不能回昨天 |
+| F09 週三課綱與研究機會 | cowork-workflow.md；industry-map-roadmap.md；wednesday-artifact.md | curriculum/roadmap/series→research→writer；教材／持倉不互代 | R01/R04；課綱逐月理由、已播真進度、候選未核准；Artifact pending不擋稿 |
+| F10 Friday事件／主線／四週開獎 | EPISODE-PLAYBOOK §6；editorial-method.md；ep58/ep60 incident原件 | original pair/index→reveal/forecast/mainline→script/card；流程漏發不是CASH | R01/R04/R06；假研究review、漏發、官方休市、window、receipt兩代撕裂 |
+| F11 主筆整份稿與真雙審 | cowork-workflow.md；editorial-method.md §全文四問；10/1決議第4題 | staged/review→Claude第二讀/Codex反證/Claude final→recording gate | R01/R04/R08；改結構重整全章再全稿、自簽不代簽、同SHA、缺review不降級 |
+| F12 口吻與最新本人裁示 | voice-lexicon-奎叔.md G/G6；pre-write-transcript-review.md；10/1 R045/R046 | 已綁snapshot/回看前兩集→writer/style/self-review→非產出實錄反證 | R01；31條細目／superseded／記錄非原話；沒有免責口播/時間字数硬上限；不不中途換詞庫 |
+| F13 本人交易與公開事實 | EPISODE-PLAYBOOK §7.3；production-guideline；已簽SPEC §12.4 | owner source/signoff→稿→gate；本人新回覆入口待auth/ep/version/CAS證明 | R01/R06；真身分、stale/重放/錯集、已錄已發布不回改，不補造交易 |
+| F14 Notion唯一當版與五完成線 | R052；cowork-workflow.md Notion；handoff-gate.md；SPEC §12.4 | podcast sync→remote readback→delivery；三方各自入口，共頁sole writer；transport不證已讀／ACK | R06；當版link可用、作者修改/remote drift、續同步零模型；雙模型修ASR錯字與Notion交付保留，不冒稱人工聽校 |
+| F15 圖卡、shorts與獨立交付 | card-format-system.md；short-video-tagging.md；cowork-workflow.md | canonical數字→卡/visual/双簽；音檔→段落時間→shorts | R01/R05/R06；本人既定交付清單不縮，草稿像素≠CARDS_VERIFIED，慢lane不拖稿 |
+| F16 Voice學習不能混廣告／AI稿 | voice/pre-write原件；已簽SPEC §12.1；ep52等public metadata | 實錄/provenance→成對分析→lexicon候選；新guard／歷史inventory待作 | R03；無receipt歷史公開集、source drift、EXCLUDED+GAP、ASR不冒稱聽校 |
+| F17 不新增模型API／買credits | 已簽SPEC §2/12.3；本輪已知要求摘要 | P2 policy receipt→P3 spawn；完整前檢未實作／帳單未證 | R02；每次有效policy、unknown零spawn、登入/版本改即失效、不換模型fallback |
+| F18 環境／pin／原件安全 | AGENTS；shared facts；已簽SPEC §3/12.1 | 明確host/workspace/release→sole writer→immutable job／coreconsumer | R03/R05/R07；不搬OAuth/queue、不刪鎖／追改舊selection、不混formal與dev |
+| F19 測試／文件不能代真交付 | ep58 incident；USER-INTENT U03/U04；已簽SPEC §9 | peer/tests→staging→natural receipts；既有runtime tests不代表新功能 | R08；缺結果不能关單、人工補救另帳，四次录前＋周四六各一次自然鏈 |
+| F20 原生介面看得懂且能用 | 本輪原生HTML／本人已看到；USER-INTENT U03 | prototype→操作契約；現在DEMO非auth真intake、不曾共同實點 | R01/R06；集/版本/as-of/due/ACK/stale；owner只回答真問題，frontend不授權，Notion真連結 |
+| F21 Cowork事後建議／T−1吸收 | decisions/owner-rulings.jsonl R053/R055；R045/R046 | 雲端讀Notion原稿→建議頁→前一天Claude/Code取用→下一集方法/稿的窄採用；非本機ASR替代，接線待查 | R01/R04/R06；週四／六建議與音檔鏈各驗一次；兩集回看、採用原句與來源版本，方法不在消費中變更 |
+| F22 Telegram與非技術操作端 | R054；R1 C22 direct_user source（見HISTORY） | production-notify→Telegram手機；真收件／雙向reply/auth需驗，不能要求本人CLI/VSCode逐步催 | R01/R06；HTTP200+ok:true≠手機實收≠ACK；stale/錯集回覆、token不入前端 |
+| F23 已播RSS與已發卡片真值 | R056；R1 C21；R059/R061 | RSS exact item→registry/bookkeeping/series covered；圖卡須另一公開來源，不以source檔存在推定 | R01/R03/R06；已播不等實錄才covered，實錄仍供研究/回看；IG實讀/同版簽認、不追改公開事實 |
+| F24 當集單次例外不變全域門檻 | R062（ep62 only）與R050 | exact owner授權→當次staged自審／Notion；非雙簽採用、完整gate仍BLOCK | R01/R06；綁ep/bytes/授權scope、狀態另標，不重置額度、不複用往後集 |
+| F25 原生週三地圖雲端與可容pending | R057/R058；R055 | 精簡Notion投影→原生同URL更新；選甲允許pending人工修，不承諾自動修所有版本 | R01/R06/R07；immutable候選/intent/unknown對帳、獨立錄音線，不私加常駐重試隊列 |
+| F26 VM圖卡與正式觀點資格 | R060/R061 | P3 cards→episode-verdict綁draft/sector SHA→雙簽/gate；data模式只草稿 | R01/R05/R07；不等Mac出卡；EP62起稿改/榜改verdict失效，末次await後重驗 |
+
+## 覆蓋與排除
+
+family包含現行scope，不表示每條已施工。B0將每個子要求狀態設 `mapped_existing`（有真source與consumer）、`mapped_gap`（有工單／負例）、`authority_conflict`（阻受影響batch）、`history_unavailable`（列缺口／影響）。重大要求不得用`out_of_scope`或只引用已簽SPEC跳過；如原始抱怨不可取，仍以有效canonical需求實作，不把summary當原話。
+
+本包沒讀完整claude.ai／手機／全部Codex/Pi歷史；不含無關P4遊戲/課程或P1行情引擎全面重構。跨repo依賴consumer與owner保留，不會藉整頓P3編輯外部checkout。規範失效與舊環境衝突只在新方法版本／新brief forward生效，歷史原件和消費中SHA不能抹掉。
+
+exec
+/bin/bash -lc 'cat r1-codex-review.md r1-claude-review.md r2/codex-review.md r2/claude-review.md' in /home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10
+ succeeded in 0ms:
+結論：建議 D0 有條件放行隔離開發，尚不能簽「完整理解」或正式切換。本輪只讀；完整讀 CHARTER，共用 check PASS rev5，SPEC SHA 相符。
+
+真 MCP 經既有 stdio 取得：`podcast-runtime-review`，generation `2026-10-07T14:05:35Z`；fast 排除188檔及 fixtures/vendor，coverage 全頁取完。brief／author／delivery 等 metadata_changed，週三 resolver not_tracked，已讀 current source 補證；非全 repo audit。
+
+查到 producer→brief→author→串行互審→錄前 gate→Notion讀回；tick 平行卡片／delivery但共鎖；builder觸發 voice，卡片讀方法 snapshots。D0尚欠完整入口／測試表、外部接線、自然時序及歷史對帳。
+
+- S01 [podcast/INDEX.md:31](/home/chenkuichen/app/jcv-podcast/podcast/INDEX.md:31) 仍稱內容不上VM；[cowork-workflow.md:92](/home/chenkuichen/app/jcv-podcast/podcast/cowork-workflow.md:92) 固定Mac路徑；現行 [workspace-roots:20](/home/chenkuichen/app/jcv-podcast/podcast/tools/lib/workspace-roots.mjs:20) 要顯式設定。R01須補 redirect 工單；保留歷史與 hard gate。
+- S02 [episode-workflow:69](/home/chenkuichen/app/jcv-podcast/podcast/episode-workflow.md:69) 說當日市場 opt-in；[週三 resolver:18](/home/chenkuichen/app/jcv-podcast/podcast/tools/lib/wednesday-market-projection.mjs:18) 強制未錄EP≥62適用，brief／gate消費。R01修入口、R04守R059。
+- S03 [selector:251](/home/chenkuichen/app/jcv-podcast/podcast/tools/lib/transcript-authority.mjs:251) 只驗 selectedBy 非空，未證明非產出方；[voice回看:217](/home/chenkuichen/app/jcv-podcast/podcast/tools/script-vs-delivery.py:217) 仍按檔名，可能與選定來源不同。R03須驗 lineage 及 consumer guard。
+- S04 [author:62](/home/chenkuichen/app/jcv-podcast/podcast/tools/run-podcast-author-job.mjs:62)、[author:443](/home/chenkuichen/app/jcv-podcast/podcast/tools/run-podcast-author-job.mjs:443) 限播出日兩窗；[tick:83](/home/chenkuichen/app/jcv-podcast/podcast/tools/run-podcast-production-tick.mjs:83) 持共同鎖。R04補提前研究、R05拆資源；平行不證明 repair 不被拖。
+- S05 [notify:291](/home/chenkuichen/app/jcv-podcast/podcast/tools/lib/production-notify.mjs:291) 將 preflight 預設圖卡，[notify:445](/home/chenkuichen/app/jcv-podcast/podcast/tools/lib/production-notify.mjs:445) 留跨程序 lost-update；送出亦非ACK。R01／R06補分類與承接。
+- S06 [臨時runner:10](/home/chenkuichen/app/jcv-podcast/podcast/tools/run-temporary-vm-lane.mjs:10) 的lane表無錄後鏈，[runner:51](/home/chenkuichen/app/jcv-podcast/podcast/tools/run-temporary-vm-lane.mjs:51) 異日EXPIRED。R03補鏈，R07審現存 `formal-vm-runtime@624412f`；候選非部署。
+
+歷史先查索引／metadata。direct_user：[2026-05-06(Wed)，原件26行](/home/chenkuichen/.codex/archived_sessions/rollout-2026-05-06T14-51-08-019dfc0d-fbb5-7363-91fe-8dd49cfe33bb.jsonl:26) 抱怨「看來podcast的沒留」；[另一原件，byte 1965290069](/home/chenkuichen/.codex/sessions/2026/09/12/rollout-2026-09-12T18-14-01-01a05b64-7143-7a93-bf30-7fcd130acdb4_01a0951c-19d3-7a33-afa4-da4d53975367.jsonl) 於2026-10-01(Thu) 00:05:28 CST要求展示生成用的程式、規範與口吻，已核為Podcast流程頁。1.97GB檔只抽頭8／尾16MiB；delegated_brief／assistant_summary非本人原話，近期抱怨未查全。記憶僅導航。
+
+批次是提名，尚無承接ACK。每批read限上述來源、SPEC及輸入receipt；工具前綴 `podcast/tools/`。Claude複審，測試由另一run寫及驗：
+
+1. B1/R01、R06：Codex寫 `podcast/INDEX.md`、`podcast/episode-workflow.md`、`lib/production-notify.mjs`；Pi寫擬新增 `lib/production-notify.test.mjs`，驗過期、分類、ACK。
+2. B2/R03：Pi寫擬新增 `run-podcast-postrecord-job.mjs`、`lib/postrecord-consumer-guard.mjs`；Codex寫對應 `.test.mjs`，驗自選、半commit、metadata消失。consumer接線名單待D0補，不稱完整R03。
+3. B3/R04、R05首批：Codex寫 `run-podcast-author-job.mjs`、`run-podcast-production-tick.mjs`、`lib/production-lock.mjs`；Pi寫三者現有 `.test.mjs`，驗T−1、慢卡、雙writer。Friday revision另列D0缺口。
+4. B4/R07、R08：待具名release owner；只寫擬新增 `deploy/podcast-release-manifest.json`、本readiness目錄 `release-readback.json`；另一操作者驗恢復與自然排程。
+
+每批pin worktree commit／dirty hashes、release、input receipt，凍結allowlist及run-id；writer不能自驗。cursor存commit階段、SHA、餘步／額度；人工介入記actor、原因、時間。漂移、foreign lock、身份／費用UNKNOWN停相依工序；值班5／15分鐘重試，30分鐘無ACK升級。Pi＋Codex不得稱獨立模型。回滾先停派工、確認child全停，再回已驗release；保留原件、journal、pending與發布事實。
+
+工作桌可沿既有Artifact投影receipts，不必新造web app；signed SPEC不取代需求盤點，role不等於具名派工。start packet須含同SHA提案、缺口表、manifest、紅綠負例、cursor、回滾與ACK。外部未驗仍可做隔離fixtures／parser／恢復測試；正式切換另授權，登入、成本、單writer、外部讀回缺一即停。R08仍需四次週三／五、各一次週四／六自然證據。本輪未跑測試。
+
+**結論**：八輪 ACCEPT 還不夠開工。SPEC 沒有接上一條已生效的本人裁示 R051（本人原話「最晚五點」），反而把交稿時間列成待裁示；preview 也寫「18:00·未批准」。這正好再犯本人最常罵的「重講、失憶」。
+
+## 一、查了哪些、沒拿到哪些
+
+- 環境：`pwd -P`=/home/chenkuichen/app/jcv-podcast，host jcv-code-dev，shared-context PASS rev5。SPEC 與 preview 的 SHA 和 CHARTER 一致。
+- MCP：`podcast-runtime-review` ready，generation 2026-10-07T14:05:35Z，fast 模式排除 188 檔。author-job、delivery-job、build-cowork-brief、check-recording-ready 是 metadata_changed，所以改讀 current source；production-notify、select-prior-transcript、script-vs-delivery 是 metadata_match。
+- 讀法：先看檔案大小與 metadata，再串流只抽 user 訊息，沒有整檔輸出。暫存檔已刪，repo 沒有寫入。
+- 來源代號（時間都是 Asia/Taipei）：
+  - PA、PB：`~/.pi/agent/sessions/--home-chenkuichen-app-jcv-podcast--/` 底下 `…01a11628`、`…01a120af`
+  - CV：`~/.claude/projects/-home-chenkuichen-app-jcv-podcast/0f9f8cb5…jsonl`
+  - X1、X2、X3：`~/.codex/sessions/2026/09/01/…01a05b64`、`09/12/…01a0951c`、`10/04/…01a102a3`
+  - OR：`podcast/decisions/owner-rulings.jsonl`
+- 分類：PA、PB、CV、X1–X3 是 `direct_user`；OR 是 `recorded_decision`。Claude 的 history.jsonl（P1，659 筆）大多是 Codex 驅動 TUI 的轉述，Pi `jcv-podcast-podcast` 的 3 個 session 與 self-media 的 sdk-cli session 都是 `delegated_brief`，不算本人原話。
+- 沒拿到：claude.ai、手機、Claude Desktop Cowork、ChatGPT（沒有工具可讀）。353 個 Codex 子 session、P1 1.5G 的 session 本體沒有逐檔掃。所以這份不代表已讀完全部歷史。
+
+## 二、需求與抱怨（未註明者都是 direct_user）
+
+- **C01 太晚可錄**：X2 09-18 21:12「九點十一分了…怎麼每一集越做越久」；PB L11「今天連假卻到現在才錄音」。程式證據：主筆最早 16:30 才起跑（`run-podcast-author-job.mjs:62-64`），剛好是本人想開錄的時間。
+- **C02 時程本人早已定案**：OR L49 R051「最晚五點」（15:30 資料到手、16:30 開錄、最晚 17:00）；CV L6972「三點半就收集好資料開始錄音」。SPEC 全文沒有接這條。
+- **C03 週四／六逐字稿沒自動**：PB L11「說好四跟六會排程…也沒實現」；X2 09-30「ep57、58的逐字稿是不是還沒放到notion」。
+- **C04 重講、失憶**：CV L9963「我要給你們幾次，才會記得」；X1 09-10「老早就跟你們講過了，為何還會再犯？」
+- **C05 規範卡住程式**：PB L11「程式碼寫了一堆結果被一堆規範卡住」；CV L7226「請問安全機制代表我嗎？」
+- **C06 只報告不做事**：X2 09-23「怎麼還是只報告不作業」；X2 09-26「145 項測試通過，也太多」。
+- **C07 不會用已有能力**：PB L357「其他repo都可以就你這裡不行」。
+- **C08 單家公司推論與價值**：X3 10-04「同產業族群與前瞻性這些都要考慮進去」；X2 09-25「到底那一頁有什麼價值」。「一家公司擴成整個族群」只出現在 EP62 reviewer 退稿，屬 `assistant_summary`。
+- **C09 上市／上櫃**：沒找到本人講明規則的原話，只有本人改稿時寫的「上市那一千多檔」。口徑規則只在注入的鐵律裡（`delegated_brief`），算本輪已知，不算證實。
+- **C10 週三骨架**：OR L16 R017（一字定調週三固定、週五不用）；X2 09-30「本週族群綁居然沒有講」。
+- **C11 前集回看**：OR L44 R046「是要看上一集與上上一集」。但程式只呼叫 `--latest-before`，只挑一集（author-job:328；script-vs-delivery.py:7），疑似沒接上。
+- **C12 週三課綱與週五**：X1 09-02「而不是每週三要重撈或者失憶」；X1 09-06「要維持對下週的埋伏股那四象限的預測」。
+- **C13 交易真值**：CV L6639「持倉昨天買了雙鴻」。
+- **C14／C15 主筆與雙審**：OR L51 R053「週三跟週五你主筆，codex互審」；OR L48 R050 全稿雙審。但有張力：R062「你自審就好，這樣速度快」（只限 EP62）。
+- **C16 Notion 唯一版**：OR L50 R052；`cowork-workflow.md:158`。
+- **C17 公開與研究分線**：找不到本人原話，是 SPEC 自己的設計。它和 X2 09-30「跟claude一起審核逐字稿的錯字」（本人要逐字稿上 Notion）有衝突。
+- **C18 口吻、圖卡、短影音**：X2 09-25「很ai的口吻，不要我每次都要檢查」；X1 09-06「ep52照理來說會有兩份圖卡」。
+- **C19 費用**：PB L11「不想要額外花api的錢」。
+- **C20 連假**：CV L6781「到現在還沒有配套措施」。
+- **C21 已發布的事實**：CV L7226「我提了五次我已經發圖卡」。
+- **C22 本人的操作端**：PA L503「不需要再用vscode呼叫你們三個」；PA L537「我對程式碼一竅不通」。
+
+## 三、介面審查（只讀 code，原生頁我沒點過）
+
+- **U1 期限**：preview 寫 18:00，又把「固定交稿期限」列為待批准；SPEC §4／§10 同樣問題。三處都和 R051 衝突。
+- **U2 已發布事實**：沒有登記「圖卡已發／IG 已上」的地方。EP60 事故就是卡在這裡。應該用 `public-release-context.py`／RSS 自己查，不去問本人。
+- **U3 交易表單**：只有「標的／動作」兩欄，缺股數、價格、日期、截點。而 SPEC 首版的交易入口是 CLI，本人不會用 CLI，所以 preview 等於暗示了一個不存在的入口。
+- **U4 新鮮度**：首頁沒有 observed_at、輸入版本、stale、due_at，五條線也沒有時間和連結。
+- **U5 例外狀態**：沒有「本人放行但不是雙簽」（R062 那種）、休市改期、訂閱額度用完的畫面。
+- **U6 錄後**：只顯示一集，沒反映 R046 要回看兩集。
+- **U7 誰把 DEMO 變正式版**：沒有任何工單承接 UI。我的建議是首波不做 web app，本人端用 Telegram 推播（R054 已定），加 Notion 唯讀狀態頁。不能說共同 UI 已簽。
+- **U8 通知標錯**：preflight／deadline 的通知仍被標成「圖卡」（`production-notify.mjs:291-292`），本人該回答的交易問題會被包成「圖卡卡關」。
+
+## 四、D0 開工門檻與監督
+
+**開工門檻**（全部做到才開工）：
+1. 覆蓋矩陣把 C01–C22 和 OR 裡所有 current 裁示逐列對齊，不能留「沒有程式接、或和 SPEC 衝突」卻沒有處置的列。
+2. 用增補檔（不改原 SPEC）接上 R051／R046／R053／R054，加入 R062 例外狀態，然後重簽同一個 SHA。
+3. SPEC 寫的「P3 owner」沒有指名。建議：Codex 當工程主責；Claude 負責內容需求矩陣與跨模型複審；Pi 沒有 shell，只能做唯讀語意複核，不能被派去「驗證測試」。
+4. 每批工單都附 write allowlist、負例、自然驗收證據、回滾方式。
+
+**矩陣欄位**：ID｜原話或決議｜出處與分類｜集型／lane｜現行 authority｜producer／consumer｜阻擋線｜現況與 source 行、MCP freshness｜工單｜負例｜自然驗收｜owner｜是否需本人裁示｜簽收 SHA。
+
+**只需本人回答三件事**（R050／R051／R052／R053／R054／R056／R060／R046 不再問）：
+- (a) 正式部署授權；
+- (b) 到 17:00 仍不能錄時怎麼處理（R051 原文寫明這點本人還沒裁示）；
+- (c) 工程卡點通知誰、本人交易要從哪裡回覆，順便確認 AI 互審過的 ASR 能不能上 Notion。
+
+**自然監督**：由非實作方對同一個 SHA 實跑驗收；本人每天只收一則 Telegram（能不能錄、卡在哪、誰接手）。停工條件：任何一條 current 裁示退化、寫到 allowlist 以外、只交文件卻沒有程式接、重問已定事項。
+
+**反駁「八輪 ACCEPT 已夠」**：八輪審的是 SPEC 自己前後一致，沒有拿本人裁示表和過往對話比對。證據：R051 漏接還被重問、R046 只接一集、R053／R054 完全沒提、P3 owner 沒指名、Pi 沒有 shell 卻被派測試。而且 Pi 和 Codex 是同一模型側，不算三個獨立模型簽字。
+
+## 五、我仍不接受的風險
+
+- 照 SPEC §10 去問本人幾點交稿，就是再犯 C04。
+- 首波只承諾錄後那條鏈。主筆 16:30 才起跑這件事沒改之前，R051 的時程在結構上做不到。
+- 工程通知如果沒有真人或真 session 承接，就只是「送出」，沒人接手。
+- 歷史沒掃完（Cowork、claude.ai 都缺），矩陣仍可能漏項。
+SUBJECT_SHA256=cd07340ce09e8289650ca3f0a6a145d1fba7bc0d799a016dbc58c63f4d3d687d
+VERDICT=REVISE
+BLOCKERS=0
+P2=1
+
+完整讀 CHARTER、雙方 R1 與七份凍結包；依 freeze-review.py 重算相符，24＋9 份來源及60筆 ruling 的原行雜湊也相符。環境 check PASS revision 6。真 MCP generation 2026-10-07T14:05:35Z，coverage 顯示 brief／author／delivery 已變、週三 resolver 未追蹤，已定點讀 current source補證；未刷新 index，不稱全 repo audit。
+
+採納 Claude 的 R051／R046／R053／R054、非CLI本人端、公開逐字稿與正式UI字段缺口；採納 Codex 六處接縫及 dirty baseline。R051及10/1逐字原件支持16:20未ready延後、16:30目標、17:00上限；17後取捨未授權。R050仍須當日全稿，R062只限EP62一次。R042已綁brief，不能歸因於未傳檔；R049限縮維護要求，R044四拍非必須。Pi CLI與無shell worker的區分正確，撤回未批准ACK數值合理。
+
+父層另有歸因需更正：HISTORY末段把「Artifact直接當authenticated intake」歸給Codex，但我的R1只建議投影receipts；擬新增tests也已明標。應改為一般設計排除，不能寫成對我原話的反駁。這不構成額外設計blocker。
+
+26 families＋60筆索引足以作施工治理骨架。B0展開子條款、處置authority衝突，D0才驗承接ACK與精確檔包；未知歷史列影響而非無限追查。B0–B6、D0/S/C/N、施工／測試／peer分離、時間實驗、独立監督時鐘、停工及不可倒改資料的回滾均有契約。Cowork建議、ASR選定、回看／voice與公開Notion分線已有producer／consumer處置；Telegram推播已定，雙向auth仍須B1驗，Artifact不承接真交易。
+
+唯一P2在 [verify-package.py](/home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10/verify-package.py:26)：10個完整性檢查使用assert，Python最佳化會移除。唯讀記憶體替身將三份review設為REVISE／P2=1，正常模式拒絕，optimize=1卻印PASS。須改為不可省略的明確例外／非零退出，補最佳化模式下REVISE、subject／source drift皆拒絕的負例，並在START-HERE綁此驗收。
+
+package-manifest是簽收後產物，目前缺檔不算缺架構。修正後新對話可依START-HERE完成B0/D0，在明示開發授權下續做隔離dev；staging／正式仍守各自授權。本輪未改檔、未跑production模型、未原生實點UI或驗自然交付；本判定只代表我的審查。
+
+SUBJECT_SHA256=cd07340ce09e8289650ca3f0a6a145d1fba7bc0d799a016dbc58c63f4d3d687d
+VERDICT=REVISE
+BLOCKERS=0
+P2=2
+
+查核範圍：用 `../freeze-review.py` 的 `bundle()` 重算 r2 的七份檔，和父層七份逐 byte 相同。source-baseline 24 份加 supplement 9 份，共 33 份當版 SHA 全部相符。RULING-COVERAGE 60 列的 line、record SHA、id 也都對得上。原件讀了 R036／R041／R042／R045–R051／R053–R056／R059／R062（含 supersedes 和 scope 欄位），還有 10/1 feedback〈本人第二則回覆〉，以及 `author-job:62`、`notify:291`、`brief:1335`、`wednesday-market-projection.mjs:150–205`。本輪沒用 MCP，結構是直接讀 source；沒跑測試，也沒點原生頁。
+
+P2-1：PROPOSAL §3 的時間預算和 R051 對不上。預算是工作 50 分鐘（10＋12＋24＋4）再加「餘量 10」，等於 16:30 才 ready 也算過關。但 R051 的原題就是「16:20 還沒審完時：延後錄」。所以可錄（雙方同版 ACCEPT、完整 gate、Notion 讀回）必須在 16:20 前完成。照現在的寫法，16:25 才 ready 的實驗會被算成「在預算內」，實際上已經觸發延後。週三還有另一層：resolver 在當日 pack 和正式榜出現前會回 `NOT_READY`，而 R059 原件記載 10/7 這兩份 16:15–16:17 才到，所以週三的關鍵路徑不是從 15:30 開始算。
+修法：§3 改成「可錄 ≤16:20，也就是資料到手後 50 分鐘，工程餘量 0；16:20–16:30 是本人開錄準備，不是工程餘量」。時間實驗按每個錄音日資料實際就緒的時刻起算，並把週三 R059 的就緒時間列為 B0 必量項。
+
+P2-2：START-HERE 第 2 步寫「hash 錯先停」，第 3 步卻寫「source drift 要分類，另存新 baseline」，兩步互相打架。`verify-package.py` 對 33 份 source 和 owner-rulings 的 coverage SHA 都是硬性 assert，而這些都是持續在變的現行檔（owner-rulings 每有新裁示就會追加）。新對話如果照字面執行，碰到正常的來源變動就會停下來回頭問本人，又踩到「重問」的老問題。
+修法：第 2 步改成「SUBJECT、簽章、ARTIFACT 出錯才停；SOURCE_DRIFT 轉第 3 步，只停受影響的 batch」。verify-package 也要把「包本身完整」和「來源有變動」分開輸出，並用不同 exit code。
+
+對方 R1 與父層處置：
+- Codex 的 S01–S06：我抽查 `author:62` 和 `notify:291`，都屬實，父層照原意收進 CURRENT-GAPS。
+- 不把 5/15/30 分鐘 ACK 寫成既定值是對的，因為本人沒批准過。
+- Artifact 只當投影、不當交易入口，正確。
+- 父層不採我 R1「Pi 沒 shell、只能唯讀」這個全稱說法，我接受。共用頁限制的是有界 worker，preview README 也有「Pi另行重算確認」的紀錄。
+- R051 的 16:20 來自原題本身，不算偷換。R050、R062、R049、R044、R042、R054 的處置都和原件 scope 一致，沒有重問已定事項。
+
+非阻擋項（留給 B0 處理）：
+- `cowork-workflow.md:202` 還寫著 R036 的「五檔由 Cowork 維護」，和 R045／R049 衝突。B3 檔包要動 `script-vs-delivery.py` 之前，得先把這條權威衝突收掉。
+- coverage 索引 60 列裡有 51 列用同一句 disposition，R045 那列漏了「工具程式歸誰維護」，所以這份索引只能當指引用。
+- README 和 MUTUAL-REVIEW 是簽收後才產生的檔，要列進 manifest artifacts 才會被驗到。
+- 工程告警由誰承接還沒指名，已放在 C 層門檻。
+
+還沒驗的：原生頁實點、Telegram 雙向 auth、staging／live、自然交付、claude.ai 和手機上的歷史。這個 REVISE 只是 Claude 一方的結論，不代表三方共識。
+
+codex
+共用環境 check 為 revision 6／PASS。checker 已改用明確例外；我接著會實跑普通與 `-O` 測試，並核對 16:20 ready、SOURCE_DRIFT 分流及歷史歸因是否在提案中一致落實。
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc 'cat r3/PROPOSAL.md' in /home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10
+ succeeded in 0ms:
+# 主持人不用救火：P3 理解、施工與監督提案
+
+## 1. 本提案承諾什麼
+
+目標不是重造萬能agent或繼續疊規範，而是讓已經固定的節目需求在正確時間、正確版本、正確責任人手上完成。三方共同簽收只證明本施工方案與已查範圍可接受，**不是所有私人對話都已取得、程式已完成、帳單為零或正式可切換**。
+
+既有八輪工程SPEC SHA `cf856843…abb2`原件保持不動，本提案補需求覆蓋、施工准入與監督，不放寬其§12版本／authority／成本契約。衝突不悄悄改旧SPEC：這份新提案優先定義施工治理與下述時間驗證目標，技術安全契約仍引用舊SPEC。任何再改安全契約須新版本同SHA互審。
+
+## 2. 「全面理解」的可驗收定義
+
+scope＝P3週三／五製作、週四／六錄後、跨集研究與回看、口吻／內容、Notion／圖卡／短影音／Artifact、成本／環境／異常承接。不限本次UI，但不包含無關P1/P4產品；共有依賴僅按明確consumer介面。
+
+不是背完所有聊天。必須對`REQUIREMENTS.md`每一類知道：本人／現行權威出處、日期與效力、實際producer→consumer、當前有／沒有／未驗、修哪張工單、正常和反例怎麼驗。每份硬規範按scope逐條建索引，不只一句「讀過」；例如詞庫G區31項按最新裁示分類current/superseded/編輯補充。索引只留pointer，不建立另一份交易／選股／實錄authority。
+
+歷史來源分direct_user、逐字保存的recorded_decision、assistant_summary、delegated_brief。後兩者是線索不是本人原話。已取得的本機會話和canonical文件都列scope；claude.ai／手機未取得歷史不能稱讀過。重大衝突有原話就採最新有效作用域，仍不明僅問該一項；不重問固定單元、週四六、Notion或既定口吻。
+
+## 3. 時間目標不能偷換
+
+最新有效裁示不是R048初稿，而是`podcast/decisions/owner-rulings.jsonl` R051（逐字證據在10/1 feedback原件〈本人第二則回覆〉）：**「最晚五點，你們現在就可以一直模擬，然後看出稿速度」**。沿15:30資料／16:30前開錄目標；16:20仍未達雙方當版接受、完整gate及Notion讀回就按既定裁示延後，**17:00為上限**。不再問幾點交稿或要不要雙審；舊SPEC90分鐘proposal不能取代R051，17:00仍不能錄的業務處置未裁示，才需本人決定。
+
+研發驗16:30目標、16:20預警／延後分支與17:00上限；來源15:50到也不能自動平移這三個時點。T−1做獨立研究／草案；錄音日必要差分ready即跑，不空等現在16:30/18:30 author窗口。R050錄音日Codex仍審全稿，不能拿T−1签字替代。週三R059 air-date資料與Friday原窗口必守，不能用昨日或未揭露資料換速度；R059 recorded判讀與當版resolver對未ready資料的處置須B0對帳，不擅降現行gate。
+
+**待實測工程預算只有50分鐘，不是60**：若資料15:30真ready，差分10、整稿12、既定review鏈最多24（每次8）、完整gate＋同步讀回4，最遲16:20完成；16:20–16:30是本人開錄準備，不是工程餘量。16:25才完整ready記DELAYED_READY，不算如期准入，即使仍在60分鐘內。這不是性能證明，也不是本輪更改timeout；上限45分鐘／service120分鐘不等於能準時。
+
+每個錄音日從**該集必要資料真ready_at**計wall clock，同時保留固定16:20/16:30/17:00；不得重標較早ready_at。週三R059 pack/榜曾到16:15–16:17才ready，到16:20只剩3–5分鐘，必列B0時序量測與B4實驗，不假設15:30已全齊。可用時間不足就走已定延後，不偷換來源或以未審差異通過；至17:00仍不足則MISSED待業務取捨。staging以真來源與同等併發量測critical path／queue／review回合／重工，公開最慢實測及失敗；四次自然樣本不宣稱統計P95。若預算不成立先處理T−1與critical path，仍不可行則具體呈報，不減雙審、加API或私改期限。16:20/17:00觀測由獨立時鐘準時觸發，不能等600秒producer tick才知道。
+
+## 4. 四個放行層級
+
+| 層級 | 完成定義 | 可以做／不能做 |
+|---|---|---|
+| P 計畫簽收 | 三方讀同版需求矩陣／提案／新對話入口，未解重大與P2設計缺口為0，範圍／限制公開 | 可交新對話；不等於執行ACK或正式授權 |
+| D0 開發准入 | 當下context PASS；source/hash/dirty diff盤點；重大要求無未處置authority衝突；唯一整合者和每batch承接者真ACK；隔離worktree與允許檔包、測試／回滾就緒 | 只開發／isolated fixture，不調正式timer／state，不因未知外部登入阻所有純開發 |
+| S staging准入 | 指定release/config、隔離資料與writer、測試主機另案授權、模型policy有效才live模型；移轉／負例／實測時間通過 | 可真整合驗，不能拿P2現有167 tests當P3已部署 |
+| C 正式切換／N自然完成 | C另有本人授權、目標live身份、native登入／費用讀回、可用owner-input及值班ACK、release pin/backup/rollback；N達R08四次錄前及週四六各一次自然鏈 | C首波常駐／錄後來源≠全套改善；N不達或有人工救火不能關完整營運工單 |
+
+外部未知標BLOCKED的具體層級，不拿「deadline未選」掩蓋程式缺口，也不把授權未知當已批准。
+
+## 5. 誰做、誰監督
+
+新對話**建議**Codex擔任唯一整合主責，Pi承接P3明確檔案包實作，Claude內容／操作與異模型複審；Codex另負責來源／版本反證及P2／環境責任。這是派工提案，尚未收到新session承接，不寫成已上班。
+
+每batch開工先存：整合者principal/session、施工者、非施工reviewer、test runner、值班入口／backup、input與file-list SHA、read/write allowlist、開始時間及ACK。Pi CLI與有界Pi worker不同：本輪Pi CLI有shell且已實測離線UI／hash；有界worker只按批准包寫檔、無shell／部署／再派工。Codex整合者實跑測試或指派有權CLI，不能叫受限worker假報跑過，也不因worker限制斷言Pi產品不能做。
+
+Pi/Codex是同模型側；不同session可做機械反證，但不冒稱獨立跨模型。改內容gate、authority、成本策略、共享writer或部署，必有非施工Claude語義複審和實測；若Claude是施工者則Codex語義反證、Pi獨立測試。主筆不能代簽自己review，ASR產出者不能選定自己實錄。
+
+## 6. 施作順序（沿用R01–R08，不另建競爭流水線）
+
+| 批次 | 範圍與責任提案 | 准入／完成與回滾 |
+|---|---|---|
+| B0 理解與入口閉合 | Codex整合，Claude原話／內容，Pi規範→consumer矩陣；包含R01前置 | 衝突只留一個current authority，錯鏈／已取代條款不再注入；補查重大未取歷史；D0未過不動runtime。只整理索引／測試包不改消費中快照 |
+| B1 R01觀測＋輸入／通知契約 | Pi P3，Codex實測，Claude操作反證 | R054 Telegram推播是已定，不再問選channel；只讀ops projection，手機實收另驗；本人非技術使用者，CLI不得當唯一本人回覆端。既有Telegram／Notion auth能力實查，owner-input驗principal/ep/version/cutoff/CAS，通知與ACK分開；DEMO不接真資料。移除投影不改authority |
+| B2 R02成本＋依賴 | Codex主責P2另派其repo worker；Pi P3policy consumer，Claude複審 | unknown/過期/API override/credits無證零spawn，effective route實驗；回滾停派工不回API。P3不改外部launcher；Linux原生Artifact已證能力，但臨時`.tmp`adapter不直接搬正式 |
+| B3 R03錄後＋R06續接 | Pi P3，Claude非產出內容review，Codex來源反證／測試 | RSS exact item→immutable下載/ASR→bounded builder→首次六件transaction→非產出選定→新consumer guard；Notion公開另線。重啟／orphan／identity／drift／廣告corpus保護負例；停timer保留所有已選bytes／journal |
+| B4 R04提前＋R05隔離 | Pi P3兩個不重疊包；Claude研究差分，Codexwriter/lock，主責實測 | 可於B1後並行，不能和B3同檔競爭。納R053/R055 Cowork純雲端週四六原稿事後建議→T−1主筆/Code吸收；不是ASR週四六排程，兩鏈都做。T−1獨立、R046回看兩集、ready-driven、R050全稿／R051時限、R059/Friday一致；單ASR、慢卡不拖稿、watchdog不取producer鎖。關prewrite保留作品；回舊鎖時先停競爭lane |
+| B5 R07 release／cutover | Codex環境主責另案，Pi交P3 release，Claude內容／營運複核 | 先複審既有formal-vm-runtime候選，不直接合併。真staging、雙host sole writer、source inventory、pin、backup／rollback；未授權不正式切換 |
+| B6 R08自然驗收 | Codex值班整合，Pi回執重驗，Claude內容全稿／實錄反證 | 四次週三／五錄前＋至少週四／六各一次自然錄後；R04/R05/R06全部完成才算全套。任何缺件／遲交如實列fail，後續補跑不抹掉原miss |
+
+首波B2/B3/B5只能宣稱常駐／錄後線；**不能先把B4排除，再稱滿足準時錄音**。完成全部B4、B3/R06、C與B6才可宣稱整套達標。具體elapsed估工在B0讀完當版diff／測試成本後提出，現在不編開工／完工日。
+
+## 7. 每batch施工規則
+
+一個batch＝一個邏輯改動／獨立worktree或明確分支；共享source／canonical／Notion／state只有一個writer。B0先比較HEAD、當版dirty source與候選release：必要未提交改動逐檔確認owner、授權和peer review後形成可重建baseline（base commit＋核准patch／file SHA），未核者隔離、不順手帶入。不能假設clean HEAD就含本輪查到的current能力，亦不能把整棵dirty tree當正式release。先圈consumer與允許檔案、保護已錄／已發布／選定實錄原件；存source與subject hash，再做紅測試→修綠→回歸→peer反證→主責驗回執→封存批次→下一批。機械diff小也要新SHA，重大變更不能沿用舊PASS。不全面重format、批量搬規範、掃鎖刪除或提交別人dirty變更。
+
+測試分三種明記：fixture證明契約、staging真worker證明接線、自然timer證明無聊天推動。`npm run test:podcast-runtime`是現有回歸入口（主責先查package當版）；新測試名未存在就標待新增，不能引用虛構PASS。歷史episode只做唯讀replay或隔離副本；測試不能寫registry/current brief/root authority或外部Notion。
+
+遇timeout／配額／model缺席停止該lane，保留journal與同一attempt budget，先確定group退出再釋鎖。不能「重開session」重置額度、輸入日期、deadline。補件可確定性續接就不重新研究／叫模型；改來源或內容才回到受影響review。
+
+## 8. 監督不是讓本人盯工程
+
+監督讀**既有回執的projection**，不是另一authority：ep/lane、observed_at、release/config/input/subject SHA、stage、last_success、due_at、retry_at、attempts、人員principal、next action、等待誰、風險／介入記帳。讀不動或過期顯STALE/UNKNOWN，health200／timer active不等於可錄。
+
+每batch輸出一頁短報告：交付什麼、相對本人需求修哪個缺口、同版peer與raw tests出處、未驗及停點、是否動外部資料、下一步。不用10/10或幾百tests取代成品內容。每次來源重新綁定、回滾／人工補救都是append記帳，舊失敗保留。
+
+值班ACK需真收件principal/job/time與accept/reject/next check，不是transport accepted或模型名稱。沒有ACK就仍UNACKNOWLEDGED，按實測配置升級backup；輪詢時鐘獨立且不用卡片／ASR鎖。ACK時限與提醒間距在B1用演練設定，正式之前必須有批准配置和真primary/backup入口；不在文件假設AI永遠在線。
+
+按R051時鐘分別記16:30目標達否與17:00上限達否；16:20未ready走已批准延後／具名Telegram告知，不再請本人重選。**source未到也保留原時點與未能可錄事實**，同時分責任原因，不推責本人。17:00仍不能錄記MISSED並問尚未裁示的業務取捨，不先降低雙審或補假PASS。本人只處理真交易、公開承諾／方向裁決及授權／費用設定；工程斷線、credentials入口檢查、缺method或殘鎖由工程主責接。
+
+## 9. 停工與回滾
+
+source/context drift、未知writer、authority／receipt不符、credential／cost policy未驗而要spawn、會覆寫原件、試圖讀下一期來源、重大需求沒consumer、真review未取得：停止受影響batch；其他完全不相依純開發可繼續。未知主機／PID零搶鎖；不靠mtime判安全。不削弱硬gate換綠。
+
+回滾順序：停新派工→保留journal／候選與已選authority→確認process group結束、唯一writer→換回已驗release/config→唯讀重驗。已commit資料不倒改；新job consumer guard/pinned cutover缺證不可降legacy，code回滾版本若無法安全讀新資料就停該lane修，不拆stamp。所有正式回滾需既有runbook與授權界線，沒有可用前版時拒切換。
+
+## 10. 介面共同審的是什麼
+
+原生HTML V1/source SHA `74509480…0fd5`只是看得到／可玩情境的DEMO。三方要簽的是本節**操作模型與正式接線驗收**，不是說prototype已有auth／runtime／所有安全欄位，亦不是三人都點過原生頁。
+
+首頁先給「可錄稿已交／審稿中／本人待答／工程待修」，另列STALE/UNKNOWN；顯集號、as-of、輸入／稿件版本、截止、誰承接及下一步。`RECORDING_READY` gate與`RECORDABLE_DELIVERED`遠端交付分開，Notion未讀回不能假稱已交。可錄、已錄、已發布各有來源；五條線互不蓋燈。交易回覆綁真identity/ep/version/cutoff/CAS，不在前端核准，缺回覆不等於無交易；只有完整review/gate與當版交付才能升狀態。
+
+最小正式v1沿R054 Telegram推播與Notion唯一稿、只讀projection和有界非CLI input adapter；**不默認新造web app、不把Artifact表單或勾選當owner-input授權**。Telegram已定「送出」不代表雙向auth回覆已實作，B1必證本人真可操作；若需新增最小reply adapter，其actor mapping、token入口、callback/auth與審計另有界設計。HTML保持DEMO警語／禁真資料；不得內嵌token、直接寫Notion/ledger/registry或連正式job。樣稿連結僅示範，正式頁必指向唯一當版實際可讀稿；不能再交打不開的local path假稱已交。
+
+另有「本人特例授权已交稿（非雙簽／完整gate）」獨立狀態，現有R062只限EP62一次，必綁原授權與exact bytes，不顯示RECORDING_READY、不延用未來集、不抹舊退稿。公開圖卡／IG等已發布事實優先以可驗公開來源／program readback自查，不因缺本機receipt反覆問是否上架，不能以RSS代證IG每張卡。
+
+公開逐字稿不是被刪掉的需求：人工聽校非機器可代簽，但本人要Claude＋Codex修錯字與Notion交付仍在R03/R06清單。研究選定、文字校對、人工聽校、公開授權分別記證據；已有效授權則依現有program同步，不用「未人工聽校」一律阻整條Notion線。缺公開授權只待該線，不阻下集合法研究。
+
+## 11. 新對話怎麼開工
+
+讀`START-HERE.md`與本包同版證據，先做B0/D0，不從「現在開始做Podcast」製作口令起手。D0通過且新對話明示開發授權後自動接B1；每批按上述監督流程推進，不反覆問是否繼續。P2/環境另派正確repo owner，必需外部授權／登入／business時刻才最少問本人，不拖純開發。
+
+現在這一輪**只交提案**。正式切換、交易／公開寫入、關費用／登入及schema/rebind不因本提案簽收而自動授權。「無懈可擊」以無未解設計blocker＋可回退＋錯誤會停＋真自然證據替代，不能保證市場內容永遠正確、服務永無故障或所有未知歷史已讀。
+
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc 'cat r3/REQUIREMENTS.md r3/START-HERE.md r3/CURRENT-GAPS.md r3/USER-INTENT.md' in /home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10
+ succeeded in 0ms:
+# 需求／抱怨 → 現行接線 → 施工 → 驗收
+
+這是施工索引，不是新的內容／交易／實錄authority。下面是需求**family**，B0每family展開有效子條款／cohort，保留原path/line與最新作用域；不能用family一行宣稱31項逐條都驗完。已查依據見R1兩方原件及source-baseline，direct原話／recorded決議與整理摘要分開。
+
+| ID／需求 | 已知原件入口（repo相對） | producer→consumer與現況 | 工單／必驗 |
+|---|---|---|---|
+| F01 不要太晚才可錄 | decisions/owner-rulings.jsonl R051取代R048；10/1 feedback第二則 | preclose/delta→author→delivery→Notion；現author16:30/18:30窗，60分鐘未實測 | R04/R05/R06/R08；16:20未ready延後／16:30目標／17:00上限、晚來源、慢卡/ASR/配額耗盡 |
+| F02 固定週四／六錄後自動 | 已簽SPEC §5；本輪需求整理，歷史原話由R1分級 | RSS/ASR/builder→authority→下集brief；新薄runner／job guard待實作 | R03；自然兩個weekday、exact item、首六件／orphan／不可改已選版本 |
+| F03 主持人不用重講或救工程 | USER-INTENT U01–04；EPISODE-PLAYBOOK §1；已簽SPEC §7/12.4 | registry／流程→bounded input/通知/ACK；工程分類和实际承接仍待補 | R01/R06；兩句意圖、版本漂移、無回覆非無交易、無ACK升級 |
+| F04 使用已有能力，不把session限制當產品不能 | USER-INTENT U01/U02；preview/claude-conversation-route-report.md | nativeCLI→Artifact；Linux已實證，標準wrapper guard限制不是能力不存在 | R01/R02/R07；能力／模式／host／credential分層probe，未知不假定 |
+| F05 固定三段、集型與前集/同型集 | EPISODE-PLAYBOOK §3–6；ep-planning-checklist.md；editorial-method.md | prior actual與parent Friday→research/thesis/script/gates；不是最近週三替上週五 | R01/R04；wed/fri、缺實錄、錯slot/registry、重複主題 |
+| F06 實質研究不是數字流水帳 | editorial-method.md §研究/第一段；review/ep53-full-replay-20260910/user-feedback-research.md；ep58-friday-content-and-card-incident-2026-09-25.md | 官方原件→同層/上下游/替代研究→主筆全文→語義peer；PASS不證深度 | R01/R04/R08；單公司不能推全市場、現金優先仍須取捨、比較與改判點 |
+| F07 未來價值與財報口徑 | editorial-method.md未來股價；tools/lib/forward-valuation-contract.mjs | raw/PDF→同期間前瞻與倍數→script/card重算 | R01/R04；缺料降主張、不EPS×4、不把官方分類當結論／虛機率 |
+| F08 上市上櫃與週三R059 | INDEX.md coverage LOCK；cowork-workflow.md R059；editorial-method.md第一段 | market projection resolver→brief/writing/recording gate；current source需按cohort | R04；EP≥62 wed air-date/休市/late-start、Friday N/A、來源已綁漂移不能回昨天 |
+| F09 週三課綱與研究機會 | cowork-workflow.md；industry-map-roadmap.md；wednesday-artifact.md | curriculum/roadmap/series→research→writer；教材／持倉不互代 | R01/R04；課綱逐月理由、已播真進度、候選未核准；Artifact pending不擋稿 |
+| F10 Friday事件／主線／四週開獎 | EPISODE-PLAYBOOK §6；editorial-method.md；ep58/ep60 incident原件 | original pair/index→reveal/forecast/mainline→script/card；流程漏發不是CASH | R01/R04/R06；假研究review、漏發、官方休市、window、receipt兩代撕裂 |
+| F11 主筆整份稿與真雙審 | cowork-workflow.md；editorial-method.md §全文四問；10/1決議第4題 | staged/review→Claude第二讀/Codex反證/Claude final→recording gate | R01/R04/R08；改結構重整全章再全稿、自簽不代簽、同SHA、缺review不降級 |
+| F12 口吻與最新本人裁示 | voice-lexicon-奎叔.md G/G6；pre-write-transcript-review.md；10/1 R045/R046 | 已綁snapshot/回看前兩集→writer/style/self-review→非產出實錄反證 | R01；31條細目／superseded／記錄非原話；沒有免責口播/時間字数硬上限；不不中途換詞庫 |
+| F13 本人交易與公開事實 | EPISODE-PLAYBOOK §7.3；production-guideline；已簽SPEC §12.4 | owner source/signoff→稿→gate；本人新回覆入口待auth/ep/version/CAS證明 | R01/R06；真身分、stale/重放/錯集、已錄已發布不回改，不補造交易 |
+| F14 Notion唯一當版與五完成線 | R052；cowork-workflow.md Notion；handoff-gate.md；SPEC §12.4 | podcast sync→remote readback→delivery；三方各自入口，共頁sole writer；transport不證已讀／ACK | R06；當版link可用、作者修改/remote drift、續同步零模型；雙模型修ASR錯字與Notion交付保留，不冒稱人工聽校 |
+| F15 圖卡、shorts與獨立交付 | card-format-system.md；short-video-tagging.md；cowork-workflow.md | canonical數字→卡/visual/双簽；音檔→段落時間→shorts | R01/R05/R06；本人既定交付清單不縮，草稿像素≠CARDS_VERIFIED，慢lane不拖稿 |
+| F16 Voice學習不能混廣告／AI稿 | voice/pre-write原件；已簽SPEC §12.1；ep52等public metadata | 實錄/provenance→成對分析→lexicon候選；新guard／歷史inventory待作 | R03；無receipt歷史公開集、source drift、EXCLUDED+GAP、ASR不冒稱聽校 |
+| F17 不新增模型API／買credits | 已簽SPEC §2/12.3；本輪已知要求摘要 | P2 policy receipt→P3 spawn；完整前檢未實作／帳單未證 | R02；每次有效policy、unknown零spawn、登入/版本改即失效、不換模型fallback |
+| F18 環境／pin／原件安全 | AGENTS；shared facts；已簽SPEC §3/12.1 | 明確host/workspace/release→sole writer→immutable job／coreconsumer | R03/R05/R07；不搬OAuth/queue、不刪鎖／追改舊selection、不混formal與dev |
+| F19 測試／文件不能代真交付 | ep58 incident；USER-INTENT U03/U04；已簽SPEC §9 | peer/tests→staging→natural receipts；既有runtime tests不代表新功能 | R08；缺結果不能关單、人工補救另帳，四次录前＋周四六各一次自然鏈 |
+| F20 原生介面看得懂且能用 | 本輪原生HTML／本人已看到；USER-INTENT U03 | prototype→操作契約；現在DEMO非auth真intake、不曾共同實點 | R01/R06；集/版本/as-of/due/ACK/stale；owner只回答真問題，frontend不授權，Notion真連結 |
+| F21 Cowork事後建議／T−1吸收 | decisions/owner-rulings.jsonl R053/R055；R045/R046 | 雲端讀Notion原稿→建議頁→前一天Claude/Code取用→下一集方法/稿的窄採用；非本機ASR替代，接線待查 | R01/R04/R06；週四／六建議與音檔鏈各驗一次；兩集回看、採用原句與來源版本，方法不在消費中變更 |
+| F22 Telegram與非技術操作端 | R054；R1 C22 direct_user source（見HISTORY） | production-notify→Telegram手機；真收件／雙向reply/auth需驗，不能要求本人CLI/VSCode逐步催 | R01/R06；HTTP200+ok:true≠手機實收≠ACK；stale/錯集回覆、token不入前端 |
+| F23 已播RSS與已發卡片真值 | R056；R1 C21；R059/R061 | RSS exact item→registry/bookkeeping/series covered；圖卡須另一公開來源，不以source檔存在推定 | R01/R03/R06；已播不等實錄才covered，實錄仍供研究/回看；IG實讀/同版簽認、不追改公開事實 |
+| F24 當集單次例外不變全域門檻 | R062（ep62 only）與R050 | exact owner授權→當次staged自審／Notion；非雙簽採用、完整gate仍BLOCK | R01/R06；綁ep/bytes/授權scope、狀態另標，不重置額度、不複用往後集 |
+| F25 原生週三地圖雲端與可容pending | R057/R058；R055 | 精簡Notion投影→原生同URL更新；選甲允許pending人工修，不承諾自動修所有版本 | R01/R06/R07；immutable候選/intent/unknown對帳、獨立錄音線，不私加常駐重試隊列 |
+| F26 VM圖卡與正式觀點資格 | R060/R061 | P3 cards→episode-verdict綁draft/sector SHA→雙簽/gate；data模式只草稿 | R01/R05/R07；不等Mac出卡；EP62起稿改/榜改verdict失效，末次await後重驗 |
+
+## 覆蓋與排除
+
+family包含現行scope，不表示每條已施工。B0將每個子要求狀態設 `mapped_existing`（有真source與consumer）、`mapped_gap`（有工單／負例）、`authority_conflict`（阻受影響batch）、`history_unavailable`（列缺口／影響）。重大要求不得用`out_of_scope`或只引用已簽SPEC跳過；如原始抱怨不可取，仍以有效canonical需求實作，不把summary當原話。
+
+本包沒讀完整claude.ai／手機／全部Codex/Pi歷史；不含無關P4遊戲/課程或P1行情引擎全面重構。跨repo依賴consumer與owner保留，不會藉整頓P3編輯外部checkout。規範失效與舊環境衝突只在新方法版本／新brief forward生效，歷史原件和消費中SHA不能抹掉。
+# 新對話開發施工入口
+
+## 本人可貼的第一句
+
+> 讀 `/home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10/README.md` 及其中已簽施工包。依同版提案先完成B0/D0，通過後在jcv-code-dev開始B1及後續可開發批次，每批按獨立review／實測／監督續作，不反覆問是否繼續。只授權開發與隔離fixture，不含staging/正式部署、改timer、動當集稿件／registry／交易／公開Notion、登入／計費變更或讀搬憑證。跨repo依賴另派正確owner，不從P3修改外部checkout。
+
+## 整合主責第一輪必做
+
+1. physical cwd／repo／host、shared-context完整讀/check，不能把facts快照當live部署授權。
+2. 讀PROPOSAL／REQUIREMENTS／本入口、同版MUTUAL-REVIEW、原工程SPEC及P3權威；驗`python3 podcast/review/construction-readiness-2026-10-10/verify-package.py`及`python3 podcast/review/construction-readiness-2026-10-10/verify-package.test.py`。SUBJECT／審閱原件／ARTIFACT完整性失敗exit1才停整包；SOURCE_DRIFT是exit2且包本身可仍完整，轉第3步，只停受影響batch。沒有manifest就停，不猜舊稿已批准。checker在python -O/PYTHONOPTIMIZE模式下也必須拒絕REVISE／drift，不允許assert被略過印PASS。
+3. `git status --short`及當版檔案SHA；比較source-baseline＋supplement與ruling index。基準source drift不是抹掉舊證據，也不是自動問本人：分無關／新增合法裁示／需重審／原行改寫，列對每family/consumer/batch的影響；純開發無關批可繼續，受影響批未處置停。刷新只另存新baseline，不覆寫舊source或manifest，重大設計變更新subject再簽。只有原話真衝突或必要外部授權才最少問本人。
+4. 建隔離worktree／分支及資料sandbox，固定source與允許檔包；不得從dirty working tree混帶未審他人修改。worktree須保留必要gitignored資料的只讀或隔離fixture清單，不能假設clean checkout就能跑全套。
+5. 提出自己確實承接的principal/session與B0→B1具名人員；角色提案不等於ACK。先盤点family下所有有效子条款與衝突、current/legacy入口及producer/consumer，把不能補取的重大歷史影響列清楚。
+6. D0檢查表全過，才發B1 bounded file manifest；有界Pi worker無shell，整合主責負責實測。R02跨repo與任何live模型需其policy／owner另驗，不能直接在此輪spawn正式production worker。
+7. 每批紅→綠、現有回歸、peer對同hash反證、append receipt／介入記帳、更新當前cursor；觸停條件只停受影響批，非依賴批可繼續。正式/staging授權到相應gate才問本人。
+
+## 首批允許類別／禁區
+
+B0只做P3治理索引／測試fixture／批次manifest，不改runtime／method authority。B1具體寫入檔名由B0先列，最小ops read-only projection和tests／owner-input contract；不直接建web app／真正交易UI。檔包未具體到file paths不派worker。
+
+禁寫已錄已發布EP、交易ledger、registry、authority／選定收據、消費中source/method snapshots、Notion頁、原queue/credentials、外部checkout、systemd/timer／cloud設定。需要正式行為的測試走isolatedfixture或授權staging，不用真當集試。
+
+## 不可忘
+
+- R051已定15:30供料／16:30前開錄目標，16:20未ready延後、最晚17:00。不重問交稿時刻／雙審／Telegram；來源晚到記原時點未達，17:00後業務處置才需本人決定。
+- 原生HTMLUI目前DEMO，看到／點過不算auth/input/production就绪，後續改artifact沿既有URL，不另建同名。
+- 工程SPEC舊SHA不變；本包新的治理／需求覆蓋簽收不外推為實作或正式授權。
+# 當前接線／規範接縫（有界source查核）
+
+基準為source-baseline.json的24份明確原件；不是全repo負向證明。Codex R1真MCP generation 2026-10-07T14:05:35Z，fast排除188，已讀changed source；父層定點重讀如下。R1更多歷史與局部來源見原件，不把案頭分析當已修。
+
+| ID | 當版接縫／來源 | 施工處置，不冒稱已完成 |
+|---|---|---|
+| S01 | podcast/INDEX.md 約31仍說內容不上VM／舊self-media git邊界；cowork-workflow.md仍含Mac絕對路徑；P3 AGENTS/shared facts已為獨立P3＋顯式workspace | R01：入口明確redirect/current/legacy；保留歷史原件，不把全部規範搬一份新authority；與writer snapshot變更分批 |
+| S02 | podcast/episode-workflow.md 約61–69仍稱當日市場opt-in；editorial-method/cowork-workflow的R059及lib/wednesday-market-projection.mjs要求EP≥62未錄wed強制投影 | R01/R04：來源與適用cohort對帳，day/slot負例，不能為赶16:30跳過R059或改用昨天 |
+| S03 | lib/transcript-authority.mjs selectTranscript只驗selectedBy非空；tools/script-vs-delivery.py 約217的transcript_path固定epN-逐字稿.md，沒有選定authority解析 | R03：完整consumer清單含brief、回看、voice corpus、reading projection；guard／Python有界轉接或同版選定projection需實作及replay。不得只修brief而留下不同實錄被回看 |
+| S04 | run-podcast-author-job.mjs 約62/443播出日兩窗16:30/18:30；production-tick约83共享parent鎖；當日錄前目標16:30與現窗不相容 | R04/R05：T−1獨立準備、source ready即派工、資源與觀測分離；時序／併發負例後再測60分鐘 |
+| S05 | lib/production-notify.mjs 約291將preflight預設圖卡；序列化／state更新仍有跨程序lost-update風險，運輸非ACK | R01/R06：分類、dedupe與跨程序atomic追加／CAS或獨立writer設計，不任意覆state。fixture驗兩個lane同時通知、missing ACK及backup。真transport flow test需相應授權，dev只用fake transport |
+| S06 | run-temporary-vm-lane.mjs lane表沒有新錄後鏈，單日界線會EXPIRED；formal-vm-runtime tip 624412f為已知候選不是release | R03/R07：沿候選gap audit，不改臨時runner伪常駐、不把candidate直接合併或測試VM既有服務当P3验收 |
+| S07 | 10/1逐字原件R045/R046改本機Claude主筆提出詞庫修改、Codex核實錄歸屬且回看前兩集；voice G區仍有舊Cowork維護敘述 | R01：以最新裁示作用域清楚標history/forward current，逐條G子要求分類；不在已綁method快照中途改新規則，不把所有G措辭都稱本人原話 |
+| S08 | 原生HTML V1缺正式observed_at/last_success/due/retry/principal/ACK資料與STALE狀態，表單只DEMO | R01/R06：prototype不是准入控制；最小正式操作端實查後出file-level方案。工具可用、畫面可見不證trade principal/CAS或production資料接線 |
+| S09 | R051最晚17:00／R050全稿／R053+R055事後建議／R054 Telegram／R056 RSS covered已current；原工程SPEC未逐項閉合。R042 owner_rulings檔已綁進brief，不是缺傳檔就能解釋 | 新治理增補與R01/R04/R06先做effective scope／實際consumer驗證；不重問已定。R059未ready判讀和現行resolver亦須對帳，未定不得擅降gate |
+
+## 明確不採用的建議
+
+- 不採「有八輪ACCEPT就可省需求盤點」；P層仍需同版新提案與matrix，D0另驗。
+- 不採「一定要新web app／把Artifact直接作交易入口」；沿已有安全端，能力缺口再有界補adapter。
+- 不把R1提名的模型role寫成值班真人／run已ACK；具名承接屬D0/B1真回執。
+- 不採未经實測的5/15/30分鐘ACK提醒作正式既定值；列入B1演練／批准配置。
+- 不採把未知歷史說已全部讀、把delegation的user role當本人原話。
+# 本輪本人原話與理解界線
+
+以下來自本對話可見user messages，未替本人編裁示編號；U編號只是本施工包追蹤ID，不是既有R裁示。
+
+| ID | 本人原話 | 工程含義（主責解讀，不冒稱原話） |
+|---|---|---|
+| U01 | 你呼叫claude讓他處理，其他repo都可以就你這裡不行 | 真派Claude，用已存在成功能力，不以當前模式缺工具作產品能力結論 |
+| U02 | 你叫他去看他其他對話，他都生成他內部的網頁渲染成功給我看 | 查相關真歷史工具回執，不只讀repo轉述 |
+| U03 | 我看到頁面了，這是你們三方決議的介面嗎？施工與規劃的提案你們三個有全面了解我的需求以及現在程式與腳本規範七零八落的，以及他們在過往對話我對他們的抱怨嗎? | 本人確認viewer可見；UI與規格簽收分開；要覆蓋需求／歷史抱怨／真正現況，不以輪數當理解完成 |
+| U04 | 好全面理解到可以放心施工的階段，你們討論要怎麼做到這個階段，施作步驟與監督方式，再給我一份無懈可擊的提案，讓我可以開新對話開工 | 此輪交三方討論／施工監督與可開工包；不自動授權正式部署或開始改runtime |
+
+已知上一階段要求（整理摘要，原始其他訊息未在本文件重引）：固定製作、不要每次重講、準時可錄、週四六錄後自動、既有訂閱不加API費、來源与交易真值、可直接看的原生頁面。歷史查核須回到原件分級；不能把整理摘要升格成direct_user。
+
+Pi／Codex同模型側，Claude是另一模型側；三個工作者不等於三個獨立模型。既有八輪SPEC簽收不外推新的介面、需求覆蓋表與本提案。preview全部DEMO不能收真交易。
+
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc "python3 -B - <<'PY'
+from pathlib import Path
+import importlib.util,json,hashlib,subprocess
+root=Path.cwd()
+spec=importlib.util.spec_from_file_location('freeze',root/'freeze-review.py');mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
+for d in [root,root/'r3',root/'r2']:
+ actual,rows=mod.bundle(d)
+ declared=json.loads((d/'subject.json').read_text()) if (d/'subject.json').exists() else None
+ print(json.dumps({'directory':d.name,'actual':actual,'files':len(rows),'declared_match':None if declared is None else actual==declared['subject_sha256'] and rows==declared['files']},ensure_ascii=False))
+print('PARENT_R3_IDENTICAL',all((root/name).read_bytes()==(root/'r3'/name).read_bytes() for name in mod.FILES))
+for name in mod.FILES[:7]:
+ result=subprocess.run(['diff','-u',str(root/'r2'/name),str(root/'r3'/name)],text=True,capture_output=True)
+ print(result.stdout)
+PY" in /home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10
+ succeeded in 0ms:
+{"directory": "construction-readiness-2026-10-10", "actual": "0c1b8c6b03e5c6f7dbb54b5c7c3fab43a0840e13bb5124bdde1466774e8ac7c6", "files": 10, "declared_match": null}
+{"directory": "r3", "actual": "0c1b8c6b03e5c6f7dbb54b5c7c3fab43a0840e13bb5124bdde1466774e8ac7c6", "files": 10, "declared_match": true}
+{"directory": "r2", "actual": "cd07340ce09e8289650ca3f0a6a145d1fba7bc0d799a016dbc58c63f4d3d687d", "files": 7, "declared_match": true}
+PARENT_R3_IDENTICAL True
+--- /home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10/r2/PROPOSAL.md	2026-10-10 02:25:00.659066353 +0800
++++ /home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10/r3/PROPOSAL.md	2026-10-10 02:40:05.700012722 +0800
+@@ -20,7 +20,9 @@
+ 
+ 研發驗16:30目標、16:20預警／延後分支與17:00上限；來源15:50到也不能自動平移這三個時點。T−1做獨立研究／草案；錄音日必要差分ready即跑，不空等現在16:30/18:30 author窗口。R050錄音日Codex仍審全稿，不能拿T−1签字替代。週三R059 air-date資料與Friday原窗口必守，不能用昨日或未揭露資料換速度；R059 recorded判讀與當版resolver對未ready資料的處置須B0對帳，不擅降現行gate。
+ 
+-60分鐘的**待實測工程預算**：差分10、整稿12、既定review鏈最多24（每次8）、同步讀回4、餘量10。這不是性能證明，也不是本輪更改timeout；上限45分鐘／service120分鐘不等於能準時。staging以真來源與同等併發量測wall clock／重工／配額，公開最慢實測及失敗；四次自然樣本不宣稱統計P95。若預算不成立先處理T−1與critical path，仍不可行則具體呈報，不減雙審、加API或私改期限。
++**待實測工程預算只有50分鐘，不是60**：若資料15:30真ready，差分10、整稿12、既定review鏈最多24（每次8）、完整gate＋同步讀回4，最遲16:20完成；16:20–16:30是本人開錄準備，不是工程餘量。16:25才完整ready記DELAYED_READY，不算如期准入，即使仍在60分鐘內。這不是性能證明，也不是本輪更改timeout；上限45分鐘／service120分鐘不等於能準時。
++
++每個錄音日從**該集必要資料真ready_at**計wall clock，同時保留固定16:20/16:30/17:00；不得重標較早ready_at。週三R059 pack/榜曾到16:15–16:17才ready，到16:20只剩3–5分鐘，必列B0時序量測與B4實驗，不假設15:30已全齊。可用時間不足就走已定延後，不偷換來源或以未審差異通過；至17:00仍不足則MISSED待業務取捨。staging以真來源與同等併發量測critical path／queue／review回合／重工，公開最慢實測及失敗；四次自然樣本不宣稱統計P95。若預算不成立先處理T−1與critical path，仍不可行則具體呈報，不減雙審、加API或私改期限。16:20/17:00觀測由獨立時鐘準時觸發，不能等600秒producer tick才知道。
+ 
+ ## 4. 四個放行層級
+ 
+
+
+--- /home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10/r2/START-HERE.md	2026-10-10 02:25:00.659532443 +0800
++++ /home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10/r3/START-HERE.md	2026-10-10 02:40:05.700485112 +0800
+@@ -7,8 +7,8 @@
+ ## 整合主責第一輪必做
+ 
+ 1. physical cwd／repo／host、shared-context完整讀/check，不能把facts快照當live部署授權。
+-2. 讀PROPOSAL／REQUIREMENTS／本入口、同版MUTUAL-REVIEW、原工程SPEC及P3權威；驗`python3 podcast/review/construction-readiness-2026-10-10/verify-package.py`。找不到或hash錯先停，不猜舊稿已批准。
+-3. `git status --short`及當版檔案SHA；比較source-baseline。基準source drift不是抹掉舊證據：分無关／需重審，刷新只另存新baseline，不覆寫舊source或manifest，重大影響新subject再簽。
++2. 讀PROPOSAL／REQUIREMENTS／本入口、同版MUTUAL-REVIEW、原工程SPEC及P3權威；驗`python3 podcast/review/construction-readiness-2026-10-10/verify-package.py`及`python3 podcast/review/construction-readiness-2026-10-10/verify-package.test.py`。SUBJECT／審閱原件／ARTIFACT完整性失敗exit1才停整包；SOURCE_DRIFT是exit2且包本身可仍完整，轉第3步，只停受影響batch。沒有manifest就停，不猜舊稿已批准。checker在python -O/PYTHONOPTIMIZE模式下也必須拒絕REVISE／drift，不允許assert被略過印PASS。
++3. `git status --short`及當版檔案SHA；比較source-baseline＋supplement與ruling index。基準source drift不是抹掉舊證據，也不是自動問本人：分無關／新增合法裁示／需重審／原行改寫，列對每family/consumer/batch的影響；純開發無關批可繼續，受影響批未處置停。刷新只另存新baseline，不覆寫舊source或manifest，重大設計變更新subject再簽。只有原話真衝突或必要外部授權才最少問本人。
+ 4. 建隔離worktree／分支及資料sandbox，固定source與允許檔包；不得從dirty working tree混帶未審他人修改。worktree須保留必要gitignored資料的只讀或隔離fixture清單，不能假設clean checkout就能跑全套。
+ 5. 提出自己確實承接的principal/session與B0→B1具名人員；角色提案不等於ACK。先盤点family下所有有效子条款與衝突、current/legacy入口及producer/consumer，把不能補取的重大歷史影響列清楚。
+ 6. D0檢查表全過，才發B1 bounded file manifest；有界Pi worker無shell，整合主責負責實測。R02跨repo與任何live模型需其policy／owner另驗，不能直接在此輪spawn正式production worker。
+
+
+
+--- /home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10/r2/HISTORY.md	2026-10-10 02:25:00.660978033 +0800
++++ /home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10/r3/HISTORY.md	2026-10-10 02:40:05.700962561 +0800
+@@ -50,4 +50,4 @@
+ 
+ 不採Claude「Pi沒shell只能唯讀」的全稱：共用facts與實際CLI分清Pi CLI／bounded worker，本輪CLI已真跑offline tests/hash。也不採把缺來源原話等同canonical需求不存在，或把公開/研究分線一律判為取消Notion；保留本人交付並分清文字校對/human review/授權。
+ 
+-不採Codex未批准的5/15/30分鐘ACK時限、未核實suggested測試名作現有命令、將Artifact直接當authenticated intake。角色提名未ACK，stage與正式授權不假稱完成。
++不採Codex未批准的5/15/30分鐘ACK時限；其測試名已註明擬新增，不誤稱他偽造既有命令。Artifact直接作authenticated intake是本包排除的設計風險，不是Codex R1提出的方案（他只提投影receipt）。角色提名未ACK，stage與正式授權不假稱完成。
+
+
+
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc 'PYTHONDONTWRITEBYTECODE=1 python3 ../verify-package.test.py' in /home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10/r3
+ succeeded in 1910ms:
+{
+  "status": "PASS",
+  "tests": 20,
+  "scope": "synthetic planning verifier only; no production/model/Notion calls",
+  "cases": [
+    {
+      "case": "valid",
+      "python_optimize": false,
+      "exit_code": 0,
+      "pass": true
+    },
+    {
+      "case": "revise",
+      "python_optimize": false,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "blocker",
+      "python_optimize": false,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "p2",
+      "python_optimize": false,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "subject_drift",
+      "python_optimize": false,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "artifact_drift",
+      "python_optimize": false,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "source_drift",
+      "python_optimize": false,
+      "exit_code": 2,
+      "pass": true
+    },
+    {
+      "case": "ruling_append",
+      "python_optimize": false,
+      "exit_code": 2,
+      "pass": true
+    },
+    {
+      "case": "claude_error",
+      "python_optimize": false,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "claude_result_drift",
+      "python_optimize": false,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "valid",
+      "python_optimize": true,
+      "exit_code": 0,
+      "pass": true
+    },
+    {
+      "case": "revise",
+      "python_optimize": true,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "blocker",
+      "python_optimize": true,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "p2",
+      "python_optimize": true,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "subject_drift",
+      "python_optimize": true,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "artifact_drift",
+      "python_optimize": true,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "source_drift",
+      "python_optimize": true,
+      "exit_code": 2,
+      "pass": true
+    },
+    {
+      "case": "ruling_append",
+      "python_optimize": true,
+      "exit_code": 2,
+      "pass": true
+    },
+    {
+      "case": "claude_error",
+      "python_optimize": true,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "claude_result_drift",
+      "python_optimize": true,
+      "exit_code": 1,
+      "pass": true
+    }
+  ]
+}
+
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc 'cat r2/claude-review.md source-baseline.json source-supplement.json history-locations.json' in /home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10
+ succeeded in 0ms:
+SUBJECT_SHA256=cd07340ce09e8289650ca3f0a6a145d1fba7bc0d799a016dbc58c63f4d3d687d
+VERDICT=REVISE
+BLOCKERS=0
+P2=2
+
+查核範圍：用 `../freeze-review.py` 的 `bundle()` 重算 r2 的七份檔，和父層七份逐 byte 相同。source-baseline 24 份加 supplement 9 份，共 33 份當版 SHA 全部相符。RULING-COVERAGE 60 列的 line、record SHA、id 也都對得上。原件讀了 R036／R041／R042／R045–R051／R053–R056／R059／R062（含 supersedes 和 scope 欄位），還有 10/1 feedback〈本人第二則回覆〉，以及 `author-job:62`、`notify:291`、`brief:1335`、`wednesday-market-projection.mjs:150–205`。本輪沒用 MCP，結構是直接讀 source；沒跑測試，也沒點原生頁。
+
+P2-1：PROPOSAL §3 的時間預算和 R051 對不上。預算是工作 50 分鐘（10＋12＋24＋4）再加「餘量 10」，等於 16:30 才 ready 也算過關。但 R051 的原題就是「16:20 還沒審完時：延後錄」。所以可錄（雙方同版 ACCEPT、完整 gate、Notion 讀回）必須在 16:20 前完成。照現在的寫法，16:25 才 ready 的實驗會被算成「在預算內」，實際上已經觸發延後。週三還有另一層：resolver 在當日 pack 和正式榜出現前會回 `NOT_READY`，而 R059 原件記載 10/7 這兩份 16:15–16:17 才到，所以週三的關鍵路徑不是從 15:30 開始算。
+修法：§3 改成「可錄 ≤16:20，也就是資料到手後 50 分鐘，工程餘量 0；16:20–16:30 是本人開錄準備，不是工程餘量」。時間實驗按每個錄音日資料實際就緒的時刻起算，並把週三 R059 的就緒時間列為 B0 必量項。
+
+P2-2：START-HERE 第 2 步寫「hash 錯先停」，第 3 步卻寫「source drift 要分類，另存新 baseline」，兩步互相打架。`verify-package.py` 對 33 份 source 和 owner-rulings 的 coverage SHA 都是硬性 assert，而這些都是持續在變的現行檔（owner-rulings 每有新裁示就會追加）。新對話如果照字面執行，碰到正常的來源變動就會停下來回頭問本人，又踩到「重問」的老問題。
+修法：第 2 步改成「SUBJECT、簽章、ARTIFACT 出錯才停；SOURCE_DRIFT 轉第 3 步，只停受影響的 batch」。verify-package 也要把「包本身完整」和「來源有變動」分開輸出，並用不同 exit code。
+
+對方 R1 與父層處置：
+- Codex 的 S01–S06：我抽查 `author:62` 和 `notify:291`，都屬實，父層照原意收進 CURRENT-GAPS。
+- 不把 5/15/30 分鐘 ACK 寫成既定值是對的，因為本人沒批准過。
+- Artifact 只當投影、不當交易入口，正確。
+- 父層不採我 R1「Pi 沒 shell、只能唯讀」這個全稱說法，我接受。共用頁限制的是有界 worker，preview README 也有「Pi另行重算確認」的紀錄。
+- R051 的 16:20 來自原題本身，不算偷換。R050、R062、R049、R044、R042、R054 的處置都和原件 scope 一致，沒有重問已定事項。
+
+非阻擋項（留給 B0 處理）：
+- `cowork-workflow.md:202` 還寫著 R036 的「五檔由 Cowork 維護」，和 R045／R049 衝突。B3 檔包要動 `script-vs-delivery.py` 之前，得先把這條權威衝突收掉。
+- coverage 索引 60 列裡有 51 列用同一句 disposition，R045 那列漏了「工具程式歸誰維護」，所以這份索引只能當指引用。
+- README 和 MUTUAL-REVIEW 是簽收後才產生的檔，要列進 manifest artifacts 才會被驗到。
+- 工程告警由誰承接還沒指名，已放在 C 層門檻。
+
+還沒驗的：原生頁實點、Telegram 雙向 auth、staging／live、自然交付、claude.ai 和手機上的歷史。這個 REVISE 只是 Claude 一方的結論，不代表三方共識。
+{
+  "captured_at": "2026-10-09T18:03:14.921351+00:00",
+  "scope": "explicit planning sources only",
+  "sources": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 1941,
+      "sha256": "be9c77cc8127d6c36028f7600aab23c67a047a1ce12fd4b0560a2ba1f5d354f9"
+    },
+    {
+      "path": "INDEX.md",
+      "bytes": 743,
+      "sha256": "ea39fb662bddcc04abf05db7b2fe9fa5a71fbf1b2ce37099fdf3084643a1d247"
+    },
+    {
+      "path": "podcast/INDEX.md",
+      "bytes": 13676,
+      "sha256": "0939cf287db84bdf6d23458f4bfdd198d33e11743bd96466915df66703100094"
+    },
+    {
+      "path": "podcast/cowork-workflow.md",
+      "bytes": 78110,
+      "sha256": "3490efe46cbb2de152b02de297c2403f9fd2fe12b92b310a3f51f5f79ceffd03"
+    },
+    {
+      "path": "podcast/editorial-method.md",
+      "bytes": 29575,
+      "sha256": "03d962ee3f3ab0d260f4f2bb3bc7de7bfbd69826e027e23d05476f5ff6a7ffd8"
+    },
+    {
+      "path": "podcast/EPISODE-PLAYBOOK.md",
+      "bytes": 77768,
+      "sha256": "eef594d0e394cbe02b4a48e049292526da37650bc7d08d3a637f00b26997bfd5"
+    },
+    {
+      "path": "podcast/episode-workflow.md",
+      "bytes": 20777,
+      "sha256": "402773c120425d7434a59e9f6f329de35d7b9cf2bcdc1f25c51b0bc94b9ed40e"
+    },
+    {
+      "path": "podcast/production-guideline.md",
+      "bytes": 31787,
+      "sha256": "f67df8dab2de03d557b1f325c769ca3e986d919c17da7c99a2de09d1c92e001f"
+    },
+    {
+      "path": "podcast/voice-lexicon-奎叔.md",
+      "bytes": 13744,
+      "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942"
+    },
+    {
+      "path": "podcast/pre-write-transcript-review.md",
+      "bytes": 6861,
+      "sha256": "7c5d38b36bdc923979cb8d0d23af7783a67ee3153f49d4ea876497a9046d7d9a"
+    },
+    {
+      "path": "podcast/audience-and-tone.md",
+      "bytes": 34030,
+      "sha256": "a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45"
+    },
+    {
+      "path": "podcast/card-format-system.md",
+      "bytes": 79855,
+      "sha256": "9346e586af7c91a7aa942bf3d9c2265c246c2d61ca3c0b2d46fec2114c9a8d68"
+    },
+    {
+      "path": "podcast/short-video-tagging.md",
+      "bytes": 14881,
+      "sha256": "08c8b4cf51390fac34373f943c563c7f9e675c0666074b71ef2debb3727db04c"
+    },
+    {
+      "path": "podcast/handoff-gate.md",
+      "bytes": 7627,
+      "sha256": "8e4877f5805f797746ae06e56357b7a858c52ce2117e69421fc2d12c9e6f2eaf"
+    },
+    {
+      "path": "podcast/wednesday-artifact.md",
+      "bytes": 24137,
+      "sha256": "041573124bf38df6ca60bffc8330ef22f817c5d7ebe1e5eaeb1f3d0c94b3572f"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "bytes": 73284,
+      "sha256": "0721007cdc1038d37f4ef2dcc32ef1e9531b80089d66d8e791caea33cbffded6"
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "bytes": 85968,
+      "sha256": "4ea12039a167c07a2ba5ad7636dfa289cfceef97182df9fb150d4aab4c92cf75"
+    },
+    {
+      "path": "podcast/tools/run-podcast-production-tick.mjs",
+      "bytes": 8115,
+      "sha256": "986be55f25df99a7da5f15e67d4e8a70568be1d0ac6eaf2f36fced0655ac6462"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "bytes": 141546,
+      "sha256": "a1099a57771a54ea8b5e4ecda2efb7d54277bfd687da88e362c14d1e615cd1ab"
+    },
+    {
+      "path": "podcast/tools/build-transcript.mjs",
+      "bytes": 26782,
+      "sha256": "bda9a6e167c46897ed0651429131d45e3990adc74900146098d289b55e706931"
+    },
+    {
+      "path": "podcast/tools/lib/transcript-authority.mjs",
+      "bytes": 17029,
+      "sha256": "a10a7d9da0f0ec20e36f8afdebe89447ce3ac94040c77bf7259f2badf365f62c"
+    },
+    {
+      "path": "podcast/tools/lib/production-notify.mjs",
+      "bytes": 41186,
+      "sha256": "07eebed11125e9a5cdb6c750152aadc541a98303f88f06aae084444d2499358c"
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/SPEC.md",
+      "bytes": 53896,
+      "sha256": "cf856843ca95668e68ee3432ab176dd0974db94686a46ec22d4b6c431a8eabb2"
+    },
+    {
+      "path": "podcast/review/production-interface-preview-2026-10-09/preview.html",
+      "bytes": 29113,
+      "sha256": "74509480a723c3c9466c003132ed34b4c9f59571c3f4a2571364376761390fd5"
+    }
+  ]
+}
+{
+  "scope": "additional explicit planning sources only",
+  "sources": [
+    {
+      "path": "podcast/decisions/owner-rulings.jsonl",
+      "bytes": 48640,
+      "sha256": "3546b92e33e089c946a9a0740f3807c4ffbded5bebf0f7ec39bf3e7ba09e59e6"
+    },
+    {
+      "path": "podcast/review/feedback-loop-owner-decisions-2026-10-01.md",
+      "bytes": 8483,
+      "sha256": "9ebabe0d8dbe79e046994fe2b31fcb811da05dd4fc2670ad99101191b4fc368d"
+    },
+    {
+      "path": "podcast/review/ep58-friday-content-and-card-incident-2026-09-25.md",
+      "bytes": 25212,
+      "sha256": "dd3c7ffa12fa1c8f5638d9e56f5a5e428b61882b4b46ffa2f861661ca62001c0"
+    },
+    {
+      "path": "podcast/review/ep53-full-replay-20260910/user-feedback-research.md",
+      "bytes": 9516,
+      "sha256": "6bb533f3e7be4ed0a1922bfc3d77c9fc9978abc5952a26544c5f7263c82f051e"
+    },
+    {
+      "path": "podcast/tools/script-vs-delivery.py",
+      "bytes": 18155,
+      "sha256": "2669d19e0da63faa396ab55dd3337dd4d44888871a90f7cfe1d967a3c1d5cda2"
+    },
+    {
+      "path": "podcast/tools/lib/workspace-roots.mjs",
+      "bytes": 1330,
+      "sha256": "062fb9f000c67f6f232a9e83576dd5b7366653efc92aca20396cbffe1b17fc35"
+    },
+    {
+      "path": "podcast/tools/lib/wednesday-market-projection.mjs",
+      "bytes": 28790,
+      "sha256": "d80b3e750ab1f8482cf20d9bddadaa85908828d96bf491abc49a78a73c6de55c"
+    },
+    {
+      "path": "podcast/tools/run-temporary-vm-lane.mjs",
+      "bytes": 7784,
+      "sha256": "1c27059e2a18485a9ec9499492748861308d4672284d9c48dd45edeb3d3ecca8"
+    },
+    {
+      "path": "package.json",
+      "bytes": 4607,
+      "sha256": "448f8c2b6026f681f44b581afd16d9cc8443422c0c56b3cbc4d92354f108a1b6"
+    }
+  ]
+}
+{
+  "purpose": "metadata locations only; not full histories read or frozen",
+  "sources": [
+    {
+      "path": "/home/chenkuichen/.pi/agent/sessions/--home-chenkuichen-app-jcv-podcast--/2026-10-07T11-38-19-538Z_01a11628-4211-710b-8cd7-198cb77a249a.jsonl",
+      "bytes": 8984218,
+      "matched_fragment": "01a11628"
+    },
+    {
+      "path": "/home/chenkuichen/.pi/agent/sessions/--home-chenkuichen-app-jcv-podcast--/2026-10-09T12-41-45-830Z_01a120af-0e65-76b1-b4a3-4320ce9c23cb.jsonl",
+      "bytes": 5714661,
+      "matched_fragment": "01a120af"
+    },
+    {
+      "path": "/home/chenkuichen/.claude/projects/-home-chenkuichen-app-jcv-podcast/0f9f8cb5-0112-4811-a9c9-08fffb8c18e5.jsonl",
+      "bytes": 27832845,
+      "matched_fragment": "0f9f8cb5"
+    },
+    {
+      "path": "/home/chenkuichen/.codex/sessions/2026/09/01/rollout-2026-09-01T13-15-04-01a05b64-7143-7a93-bf30-7fcd130acdb4.jsonl",
+      "bytes": 2749477984,
+      "matched_fragment": "01a05b64"
+    },
+    {
+      "path": "/home/chenkuichen/.codex/sessions/2026/09/12/rollout-2026-09-12T18-14-01-01a05b64-7143-7a93-bf30-7fcd130acdb4_01a0951c-19d3-7a33-afa4-da4d53975367.jsonl",
+      "bytes": 1970328959,
+      "matched_fragment": "01a05b64"
+    },
+    {
+      "path": "/home/chenkuichen/.codex/sessions/2026/09/12/rollout-2026-09-12T18-14-01-01a05b64-7143-7a93-bf30-7fcd130acdb4_01a0951c-19d3-7a33-afa4-da4d53975367.jsonl",
+      "bytes": 1970328959,
+      "matched_fragment": "01a0951c"
+    },
+    {
+      "path": "/home/chenkuichen/.codex/sessions/2026/10/04/rollout-2026-10-04T00-40-39-01a102a3-9cb0-71d0-bbb7-55cf7375064d.jsonl",
+      "bytes": 16635428,
+      "matched_fragment": "01a102a3"
+    }
+  ]
+}
+
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc "python3 -B - <<'PY'
+from pathlib import Path
+import json,hashlib
+root=Path.cwd();repo=root.parents[2];count=0;drift=[]
+for name in ['source-baseline.json','source-supplement.json']:
+ for row in json.loads((root/name).read_text())['sources']:
+  path=repo/row['path'];count+=1
+  if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest()"'!=row['"'sha256']:drift.append(row['path'])
+c=json.loads((root/'r3/RULING-COVERAGE.json').read_text());path=repo/c['source'];lines=path.read_bytes().splitlines();bad=[]
+for row in c['rows']:
+ line=lines[row['source_line']-1]
+ if hashlib.sha256(line).hexdigest()"'!=row['"'record_sha256'] or json.loads(line)['id']"'!=row['"'id']:bad.append(row['id'])
+print(json.dumps({'sources':count,'source_drift':drift,'coverage_source_matches':hashlib.sha256(path.read_bytes()).hexdigest()==c['source_sha256'],'records':len(lines),'index_records':len(c['rows']),'record_mismatch':bad},ensure_ascii=False))
+for line in lines:
+ row=json.loads(line)
+ if row['id'] in ['R036','R041','R042','R044','R045','R046','R049','R050','R051','R052','R053','R054','R055','R059','R062']:print(json.dumps(row,ensure_ascii=False))
+PY" in /home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10
+ succeeded in 0ms:
+{"sources": 33, "source_drift": [], "coverage_source_matches": true, "records": 60, "index_records": 60, "record_mismatch": []}
+{"id": "R036", "date": "2026-09-13", "topic": "根層共用檔的編輯歸屬", "owner_words_verbatim": true, "owner_words": "共用檔，a", "operationalized": "`voice-lexicon-奎叔.md`、`pre-write-transcript-review.md` 與 `tools/` 下三支口吻工具（script-vs-delivery.py／voice-edit-verify.py／voice-lexicon-attribution.py）由 **Cowork 維護**。Code 只提反證與缺口回報，不直接編輯這些檔；需要改動時寫進當集 review 或工單交 Cowork 處理。程式端的綁定、測試與 gate 接線仍屬 Code。", "evidence": "review/ep53-full-replay-20260910/review.md §13.22 C", "status": "current", "supersedes": null, "superseded_by": null, "recorded_by": "cowork", "schema_version": "owner-ruling/1"}
+{"id": "R041", "date": "2026-09-14", "topic": "詞庫維護權確認歸 Cowork；口播免責再確認（免責已在上架敘述）", "owner_words_verbatim": true, "owner_words": "voice-lexicon-奎叔.md:198 應該是參考詞庫，你說的沒錯，詞庫是你維護／voice-profile-奎叔.md:123、:125 免責我已經放在podcast上架的文字敘述，就不用再免責了", "operationalized": "① **維護權**：`voice-lexicon-奎叔.md` 與 `pre-write-transcript-review.md` 的維護權確認歸 **Cowork**，R036 成立。`tools/build-cowork-brief.mjs:1159`（VOICE_CALIBRATION_AUTHORITY「Cowork…也不得改詞庫檔本身」）與 `:1162`（「由 Code 在下一輪綁定前維護根規範」）與本裁示相反，**交 Code 修文案**。`voice-profile-奎叔.md` 仍歸 Code，不變。\n② **已執行**：依本裁示，Cowork 修 `voice-lexicon-奎叔.md:198`（G5），刪去「參考最近一集已有逐字稿的實錄，決定本集寫法」，改為指向 G1 #31 的固定招呼語＋直接進主命題，並明寫回看第一項只入當集 review、不可用來預測或決定本集開場。與 `:159`(#31)、`pre-write-transcript-review.md` 第一步、`cowork-workflow.md:96` 步驟 5a、`build-cowork-brief.mjs:1122` 註解四處一致。sha256 `dbbe26b7…` → **`b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942`**，13,387 → 13,744 bytes。改動時 `ep55/` 尚未建立、無任何 brief 綁定該 SHA，未違反「不中途改已綁 SHA」。\n③ **免責**：免責已放在 Podcast 上架文字敘述，口播不再放（再確認 2026-09-12 裁示）。`voice-profile-奎叔.md:123`、`:125` 的「收尾一次 disclaimer」是與此相反的現行殘留，該檔維護權屬 Code，**交 Code 修**；同檔 `:139`／`:163`／`:176` 已是正確版本，不動。EP54 及更早已交稿不追溯改寫。", "evidence": "本人 2026-09-14 對話裁示；Cowork 覆核 review/podcast-runtime-repair-2026-09-14 之衝突清單", "status": "current", "supersedes": null, "superseded_by": null, "recorded_by": "cowork", "schema_version": "owner-ruling/1"}
+{"id": "R042", "date": "2026-09-14", "topic": "A 完整裁決檔綁定提前實作；C 維持原排期", "owner_words_verbatim": true, "owner_words": "好A先做", "operationalized": "A（decisions/owner-rulings.jsonl 綁進 brief）提前於本輪實作，EP55 起涵蓋週三／週五 research／writing，沿 path／SHA／bytes 驗證。僅調整 A 的排期；C（熟化研究包）仍待 2026-09-16 首次無人值守實際執行證據後。EP54 與更早凍結 brief 不追綁，不改原生排程。", "evidence": "本人 2026-09-14 Codex 對話：解釋 A／C 延期原因後，本人直接回覆「好A先做」。", "status": "current", "supersedes": null, "superseded_by": null, "recorded_by": "codex", "schema_version": "owner-ruling/1"}
+{"id": "R044", "date": "2026-09-15", "topic": "R043 四拍骨架的效力邊界更正：允許，不是要求", "owner_words_verbatim": false, "source_type": "cowork-correction", "owner_words": "（無。本筆只更正 R043 的 operationalized，本人品味與三段範例本身未變）", "operationalized": "R043 的 owner_words、三段範例、歸屬限制（AI 產出，不得進詞庫 B 區）與破折號處理全部沿用，本筆只補兩點：\n\n① **第四拍漏寫的守則**：R043 第④拍只寫到「收在機制或財務方向」，漏了界線。補上：**換主詞的那一句必須由第②拍的可查證證據撐住**（如「日韓也由黑翻紅」「當天 0 檔機櫃股跌超過 3%」）。當週沒有這種證據就不換主詞，平鋪直敘描述即可。硬湊翻轉句會退化成 §13.5D 的工整對仗，那正是本人已禁的 AI 味。\n\n② **整個四拍是允許，不是要求**：它描述本人喜歡的論證形狀，**不是每集必須滿足的檢查表**。當週證據支撐不起反共識讀法時，正確輸出是平實描述，不是製造一個反轉。承 `card-format-system.md` 的「佈局盤可能是空的，不准硬湊」與 G3 #17·25·29 的「不足就明講這週沒有主軸」——同一條紀律。writing check 不得把四拍列為必過項，Cowork 自審也不得為湊四拍補造對照或誇大證據。", "evidence": "Cowork 2026-09-15 自查：對話中聲稱已寫入轉寫，實際 R043 operationalized 未含此界線", "status": "current", "supersedes": "R043", "superseded_by": null, "recorded_by": "cowork", "schema_version": "owner-ruling/1"}
+{"id": "R045", "date": "2026-10-01", "topic": "根層口吻檔的維護責任（取代 R036）", "owner_words_verbatim": false, "owner_words": "同意建議：本機 Claude Code 主筆在錄完之後提出修改，Codex 核對歸屬與實錄。三支口吻工具的程式歸 Code 維護。", "operationalized": "`voice-lexicon-奎叔.md` 與 `pre-write-transcript-review.md` 的內容，改由本機 Claude Code 主筆在每集錄完、有實錄之後提出窄 diff，Codex 核對詞彙歸屬、實錄與錄音 binding 後才落地；`tools/` 下三支口吻工具（script-vs-delivery.py／voice-edit-verify.py／voice-lexicon-attribution.py）的程式由 Code 維護。Cowork 不再是這些檔的維護者（2026-09-18 起 Cowork 只讀）。R039 的裁決記錄規則不變。", "evidence": "review/feedback-loop-owner-decisions-2026-10-01.md 第 1 題", "status": "current", "supersedes": "R036", "superseded_by": null, "recorded_by": "claude-code", "schema_version": "owner-ruling/1"}
+{"id": "R046", "date": "2026-10-01", "topic": "寫稿前回看的範圍：上一集與上上一集", "owner_words_verbatim": true, "owner_words": "是要看上一集與上上一集", "operationalized": "寫稿前的稿錄回看（`pre-write-transcript-review.md`，步驟 5a）由「最近一集有逐字稿的」改為同時看上一集與上上一集兩集。任一集尚無逐字稿時，在本集 review 註明缺哪一集與原因，不假裝已比對；補救方式另依錄後逐字稿自動起跑的改善處理。", "evidence": "review/feedback-loop-owner-decisions-2026-10-01.md 第 1 題", "status": "current", "supersedes": null, "superseded_by": null, "recorded_by": "claude-code", "schema_version": "owner-ruling/1"}
+{"id": "R049", "date": "2026-10-01", "topic": "R045 operationalized 限縮更正（Codex 反證）", "owner_words_verbatim": false, "source_type": "claude-correction", "owner_words": "（無。本筆只限縮 R045 的 operationalized，不代記本人新話）", "operationalized": "有具體口吻候選時，本機 Claude Code 在有該集實錄後提出窄 diff，Codex 核對歸屬與實錄；錄音 binding 可作既有證據核對，但不把「每集必提」或「binding 完成才可修」宣稱為本人裁示。三支口吻工具的程式歸 Code，其餘沿 R045。", "evidence": ".tmp/podcast-feedback-loop/discussion.md Round 9（Codex 反證）；review/feedback-loop-owner-decisions-2026-10-01.md 第 1 題", "status": "current", "supersedes": "R045", "superseded_by": null, "recorded_by": "claude-code", "schema_version": "owner-ruling/1"}
+{"id": "R050", "date": "2026-10-01", "topic": "錄音日 Codex 審查範圍：全稿（選項 A）", "owner_words_verbatim": false, "owner_words": "A：審全稿。就是現在的做法，時間比較緊。", "operationalized": "錄音日可錄門檻維持雙審，且錄音日 Codex 審全稿：主筆自審 → Claude 第二讀 → Codex 跨模型全稿反證 → Claude 最後互讀 → 同版完整 check-recording-ready → Notion 唯一錄音版與讀回。前一天先審過的全稿不能替代錄音日 Codex 全稿。", "evidence": "review/feedback-loop-owner-decisions-2026-10-01.md〈本人第二則回覆〉", "status": "current", "supersedes": null, "superseded_by": null, "recorded_by": "claude-code", "schema_version": "owner-ruling/1"}
+{"id": "R051", "date": "2026-10-01", "topic": "錄音日時程與逾時處置（取代 R048 proposed）", "owner_words_verbatim": true, "owner_words": "最晚五點，你們現在就可以一直模擬，然後看出稿速度", "operationalized": "錄音日目標沿 R048：15:30 資料到手、16:30 前開錄。16:20 仍未達可錄（兩方同版 ACCEPT、完整 check-recording-ready、Notion 讀回）就延後錄音，最晚 17:00（判讀：本人選延後並設上限）；不得降低門檻或把未審差異標可錄。17:00 仍未可錄的處置本人未裁示，屆時具名回報阻擋與原因並請本人決定。另依本人指示，Claude＋Codex 立即以隔離的模擬重播量測新時程的出稿速度。", "evidence": "review/feedback-loop-owner-decisions-2026-10-01.md〈本人第二則回覆〉", "status": "current", "supersedes": "R048", "superseded_by": null, "recorded_by": "claude-code", "schema_version": "owner-ruling/1"}
+{"id": "R052", "date": "2026-10-01", "topic": "Notion 讀寫權責：Claude 與 Codex 共同維護（含 Cowork）", "owner_words_verbatim": true, "owner_words": "notion你們兩個共同維護，包含cowork", "operationalized": "推翻「Notion 只由 Codex 讀寫、不委派 Claude」的舊規則（主 repo AGENTS.md:41-43；podcast INDEX.md:27 Notion 直連 LOCK 2026-07-15；cowork-workflow.md:153、:178）。Claude Code、Codex、Cowork 雲端排程都可讀寫 Notion，各用自己的連線（Codex：token-backed stdio `notion` MCP；Claude Code：claude.ai Notion connector；Cowork：trigger 已掛的 Notion connector），不互抄憑證。保留安全紀律：改前 fetch exact、窄改、改後讀回核對 block 順序與數量；不印憑證；不用 SQLite 快取代替 live 頁；同頁同時只一個 writer。細節見主 repo docs/decisions/2026-10-01-notion-joint-maintenance.md。", "evidence": "本對話 2026-10-01 本人回覆 Claude 詢問 Notion A/B/C 選項時的原話；前文 .tmp/disk-space-strategy/discussion.md R19", "status": "current", "supersedes": null, "superseded_by": null, "recorded_by": "claude-code", "schema_version": "owner-ruling/1"}
+{"id": "R053", "date": "2026-10-01", "topic": "Cowork 改為週四週六讀 Notion 原稿給口吻品味建議；Claude／Codex 錄音前一天吸收；週三週五 Claude 主筆、Codex 互審", "owner_words_verbatim": true, "owner_words": "cowork其實只要在週四跟週六去讀notion的週三週五podcast原稿，然後給出口吻跟品味的修改建議然後回饋在noiton，放在一個你們約定好可以讀的地方即可，你跟codex要固定在錄節目前一天觸發去看這個優化建議到你們持續優化的腳本或程式中，然後週三跟週五你主筆，codex互審", "operationalized": "Cowork 排程改成週四、週六各一次：只讀 Notion 上週三／週五集數頁原稿，把口吻與品味修改建議寫到 Notion 約定的建議頁；純雲端，不讀本機、不綁資料夾、不需本機 VM。Claude 與 Codex 在錄音前一天（週二、週四）固定觸發，讀新建議並吸收進持續優化的腳本或程式（voice lexicon、風格規則、工具）。週三、週五由 Claude 主筆、Codex 互審，沿用 R045／R050。待本人確認的判讀：(1) R047 的週三產業地圖 Artifact 與錄音日狀態回報不再屬於 Cowork；(2) 判讀為 Artifact 改由週三主筆 Claude 更新、狀態回報由主筆流程自行回報。", "evidence": "本對話 2026-10-01 下午本人訊息（在磁碟與 Cowork 雲端遷移討論中途）", "status": "current", "supersedes": "R047（Cowork 的狀態回報與週三 Artifact 職責；待本人確認判讀）", "superseded_by": null, "recorded_by": "claude-code", "schema_version": "owner-ruling/1"}
+{"owner_words_verbatim": true, "status": "current", "superseded_by": null, "recorded_by": "claude-code", "schema_version": "owner-ruling/1", "date": "2026-10-01", "id": "R054", "topic": "錄音日狀態推播改走 Telegram bot（原 Cowork 手機推播職責）", "owner_words": "用telegram bot推播", "operationalized": "回答 Claude 提的 G2（錄音日手機狀態推播：Telegram bot 或不需要）。錄音日的製作狀態推播由 Mac 端既有 production-notify 加第二個 transport 經 Telegram bot 送出（.env.local 既有 TELEGRAM_BOT_TOKEN／TELEGRAM_CHAT_ID，不印值）；沿用同一事件 signature、分 channel 記錄成功／失敗並分別重試；成功判準是 HTTP 200 且回應 ok:true，不沿用 scripts/notify-handoff.sh 失敗也 exit 0 的語義；手機實收以本人實機收到為準；推播失敗不阻擋交付。不再由 Cowork 推。", "evidence": "本對話 2026-10-01 15:00 左右本人回覆 Claude 的四題決策清單（第 2 題）", "supersedes": "R047 中 Cowork 錄音日手機推播的部分"}
+{"owner_words_verbatim": true, "status": "current", "superseded_by": null, "recorded_by": "claude-code", "schema_version": "owner-ruling/1", "date": "2026-10-01", "id": "R055", "topic": "確認 R053 判讀：Cowork 只負責事後優化建議；10/02 不重開舊排程", "owner_words": "cowork只負責事後優化建議，當然就不用開", "operationalized": "回答 Claude 的第 3 題（10/02 EP60 是否暫時重開舊 Cowork 排程以保留手機推播）：不開。並確認 R053 的判讀 (1)：R047 給 Cowork 的錄音日狀態回報與週三產業地圖 Artifact 都不再屬於 Cowork；Cowork 只在週四、週六讀 Notion 原稿給口吻與品味的事後優化建議。舊 trigger trig_01MdbaS6jd2FfFLD9NXCPvp5 維持 enabled=false。週三產業地圖 Artifact 由誰負責或是否停掉，本人尚未裁示（G1）。", "evidence": "本對話 2026-10-01 15:00 左右本人回覆 Claude 的四題決策清單（第 3 題）", "supersedes": "R053 operationalized 中『待本人確認的判讀 (1)』→ 已確認"}
+{"id": "R059", "date": "2026-10-07", "topic": "週三第一段大盤週報＋本週族群榜要算到錄音當天收盤", "owner_words_verbatim": true, "owner_words": "我notion的講稿版本是算到昨天，到底在幹嘛，怎麼會只給我記錄到昨天", "operationalized": "EP61 錯過 preclose 走 late-start，候選底凍結到 10/6，主筆照「明說不含錄音日」的投影寫第一段，送審又把研究包縮成兩日配合稿，結果錄好的第一段只算到前一天；錄音日 10/7 收盤的 market-pack／sector-board 16:15–16:17 已就緒卻沒用。自 EP62 起：週三第一段（大盤週報＋本週族群榜）在錄音日收盤資料已驗就緒時，必須用該錄音日投影，口播明說算到哪天收盤，法人較晚時在引用處另說法人截至哪天；late-start／preclose 的凍結候選底只保留候選事前性，不再限制第一段；正常 preclose＋postclose-delta 路徑同樣適用，不論主張是否改判。資料未就緒時如實標示較早截點，不宣稱已含錄音日；已就緒後來源消失或損壞要擋。Friday 不適用。EP61 已錄，不倒改。", "evidence": "本對話 2026-10-07 22:5x 本人原話；同晚另一句「到底為什麼會犯這麼大的錯誤，我已經錄完了」。根因查證見 .tmp/card-repair-20261007/charter.md 事實 7 與 Codex／Pi 設計審查 §R3。", "status": "current", "supersedes": null, "superseded_by": null, "recorded_by": "claude-code", "schema_version": "owner-ruling/1"}
+{"id": "R062", "date": "2026-10-09", "topic": "EP62 兩輪互審額度用完後的改稿與可錄門檻", "owner_words_verbatim": true, "owner_words": "再跑一次修稿，但你自審就好，這樣速度快", "operationalized": "只限 EP62（2026-10-09(Fri)）一次。兩輪付費互審（Claude R1、Codex R2）都退稿、額度用完後，本人選擇再修一次稿，改由 Code（本機 Claude Code 對話）依 R2-01～R2-04 修稿並自審，不開第三輪 Claude＋Codex 互審、不重置交付額度。修稿後以既有 check-cowork-staged writing --check 驗證（PASS），事件帳經 promote-friday-events 既有入口升格（舊 canonical 備份並記 SHA），再以既有 tools/sync-staged-recording-notion.mjs 送 Notion 錄音頁。這不是雙簽採用收據，也不是 recording-ready：check-recording-ready 仍因缺採用收據與 canonical draft.md BLOCK，錄後收尾照原流程補，不倒填互審。不延伸到其他集，也不改變每集兩輪互審的預設。", "scope": "ep62 only", "artifacts": {"script_sha256": "ea3665db165d6adec7a1834af81e6bc7335994ddba22395412f4b4977be82aee", "title_sha256": "e4491e511ac483f64532914680dc97883f6aaf6b5482ab62d25cbc0b9789e36e", "event_forward_register_sha256": "8671373665f6f95d39564e42efc8ce192970898fb59de76080acfec3f7f6c66f", "event_review_verdicts_sha256": "6d532e2a8258299777f4ae09dc099bf50b01140fd58547f922164139db15f6e3", "superseded_canonical_events": {"ep62/event-review-verdicts.json": "a2dc33dfe27e4f51e97200b42a1cd89cb72ea2c35bf677aeab1a051d603cd5cd", "ep62/event-forward-register.json": "ccb8a6efef43c9e936f49771b765c33af853441bc3f808421d6cef5e3567b123"}}}
+
+codex
+十份凍結件與父層逐 byte 相同，R2 舊 SHA 可重現；33 份來源和 60 筆裁示目前無 drift，指定 20 案例也通過。我發現測試 fixture 會讀取現行 ruling，正在用暫存副本確認：日後正常追加裁示時，測試是否仍允許進入 D0 的漂移評估。
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc "PYTHONDONTWRITEBYTECODE=1 python3 -B - <<'PY'
+from pathlib import Path
+import tempfile, shutil, json, subprocess,sys
+source=Path.cwd(); coverage=json.loads((source/'RULING-COVERAGE.json').read_text()); repo=source.parents[2]
+with tempfile.TemporaryDirectory(prefix='p3-r3-review-') as tmp:
+ shadow_repo=Path(tmp)/'repo'; root=shadow_repo/'podcast/review/readiness'; root.mkdir(parents=True)
+ names=['PROPOSAL.md','REQUIREMENTS.md','START-HERE.md','CURRENT-GAPS.md','USER-INTENT.md','HISTORY.md','RULING-COVERAGE.json','verify-package.py','verify-package.test.py','freeze-review.py']
+ for name in names: shutil.copyfile(source/name,root/name)
+ ruling=shadow_repo/coverage['source'];ruling.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(repo/coverage['source'],ruling)
+ command=[sys.executable,'-B',str(root/'verify-package.test.py')]
+ control=subprocess.run(command,text=True,capture_output=True,timeout=20)
+ print(json.dumps({'scenario':'unchanged synthetic shadow source','exit':control.returncode,'status':json.loads(control.stdout)['status'] if control.returncode==0 else control.stderr},ensure_ascii=False))
+ with ruling.open('a') as stream:stream.write(json.dumps({'id':'REVIEW_FIXTURE_APPEND_ONLY','scope':'temporary synthetic source only'})+'\\n')
+ changed=subprocess.run(command,text=True,capture_output=True,timeout=20)
+ print(json.dumps({'scenario':'append only to synthetic shadow source; frozen package intact','exit':changed.returncode,'stdout':changed.stdout,'stderr':changed.stderr},ensure_ascii=False))
+PY" in /home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10
+ succeeded in 2160ms:
+{"scenario": "unchanged synthetic shadow source", "exit": 0, "status": "PASS"}
+{"scenario": "append only to synthetic shadow source; frozen package intact", "exit": 1, "stdout": "", "stderr": "Traceback (most recent call last):\n  File \"/tmp/p3-r3-review-1jvflkha/repo/podcast/review/readiness/verify-package.test.py\", line 104, in <module>\n    main()\n  File \"/tmp/p3-r3-review-1jvflkha/repo/podcast/review/readiness/verify-package.test.py\", line 91, in main\n    raise RuntimeError(f'{case} optimize={optimize}: {result.returncode} expected {expected}\\n{result.stdout}\\n{result.stderr}')\nRuntimeError: valid optimize=False: 2 expected 0\n{\n  \"status\": \"PACKAGE_PASS_SOURCE_DRIFT\",\n  \"subject_sha256\": \"0c1b8c6b03e5c6f7dbb54b5c7c3fab43a0840e13bb5124bdde1466774e8ac7c6\",\n  \"same_byte_accepts\": 3,\n  \"independent_model_sides\": 2,\n  \"ruling_records_indexed\": 60,\n  \"source_drift\": [\n    \"podcast/decisions/owner-rulings.jsonl\"\n  ],\n  \"scope\": \"planning evidence only; D0 ACK / implementation / native click / staging / cutover / natural delivery not verified\"\n}\n\n\n"}
+
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc "cat podcast/review/feedback-loop-owner-decisions-2026-10-01.md; nl -ba podcast/review/construction-readiness-2026-10-10/verify-package.test.py | sed -n '20,55p'; nl -ba podcast/review/construction-readiness-2026-10-10/START-HERE.md | sed -n '7,20p'" in /home/chenkuichen/app/jcv-podcast
+ succeeded in 0ms:
+# 本人裁示原文：改進回饋迴路四項決定（2026-10-01(Thu)）
+
+> 用途：`decisions/owner-rulings.jsonl` R045–R048 的 evidence。本檔只保存本人原文與記錄者的接收紀錄，不改寫、不摘要本人的話。
+> 記錄者：Claude Code（直接接收本人訊息的一方，依 R039 由接收者記錄）。
+> 背景：Claude × Codex 回饋迴路討論（`.tmp/podcast-feedback-loop/discussion.md` Round 1–7，Codex R6 簽字「保留：無」），報告頁 https://claude.ai/artifact/QwXD1KCL7PogYf4Hybbj3x 列出四個待本人決定的問題；以下是本人的回覆全文。
+
+## 本人回覆全文（逐字）
+
+```text
+1. 詞庫和「寫稿前回看上一集」的規範，改由誰維護？（你 9/13 的裁決 R036 寫的是 Cowork）
+同意建議：本機 Claude Code 主筆在錄完之後提出修改，Codex 核對歸屬與實錄。三支口吻工具的程式歸 Code 維護。是要看上一集與上上一集，cowork有規律整理一套詞庫與口吻的檔案你們知道放在哪嗎？
+2. 同意把 Cowork 兩條每日排程（10:30 盤中速評、18:10 盤後分析）改成連到這台 Mac，每天多存一份到 Podcast 資料夾嗎？
+建議：同意。分析內容不變，只是多存一份。Mac 當下睡著的話，隔天早上 10:30 那條會補存。
+3. Cowork 週三週五那條排程的指令，還寫著「你是研究與全稿的唯一主筆」。要怎麼處理？
+同意建議：改成「只回報狀態，加上更新週三產業地圖頁」。它的回報照舊推播到你手機，不另外存檔，因為內容多半跟 pipeline 自己的紀錄重複。
+4. 可錄門檻要單審還是雙審？這件事規範裡已經記成「待你決定」。
+建議：維持雙審。順序是主筆自審，接著 Claude 第二讀、Codex 跨模型審，再最後互讀，然後跑錄前檢查。「修改版由 Claude 只重審差異、Codex 仍審全稿」已經接好，還缺實際排程跑成功的證據。要讓互審的修改趕在錄音前到，關鍵是這條鏈要跑得完，不是少審一次。
+我的理想是3:30資料到手，我要在四點半前錄音，所以第四點這樣做，你們辦得到嗎？
+```
+
+## 接收判讀（記錄者的判讀，非本人原話）
+
+| 題 | 判讀 | 記錄方式 |
+|---|---|---|
+| 1 | 本人明寫「同意建議」，選項內容成立；另以自己的話補充回看範圍「上一集與上上一集」 | R045（選項，`owner_words_verbatim: false`，取代 R036）；R046（本人自由輸入，`true`） |
+| 2 | 本人貼回問題與建議原文，**沒有**寫「同意」 | 不記 ruling；改本人雲端排程屬對外變更，先請本人明確確認 |
+| 3 | 本人明寫「同意建議」 | R047（選項，`false`） |
+| 4 | 本人貼回建議，並以自己的話提出時程目標與可行性問題 | R048（`proposed`：時程目標為本人原話，雙審在此時限下是否可行待 Claude＋Codex 回覆後由本人確認） |
+
+本人另問「cowork有規律整理一套詞庫與口吻的檔案你們知道放在哪嗎？」，為提問而非裁示，不記 ruling。
+
+## R047 新保存指令（Claude × Codex 定稿，Codex Round 13「保留：無」）
+
+適用排程：claude.ai trigger `trig_01MdbaS6jd2FfFLD9NXCPvp5`（Claude Desktop → 排程任務「韭菜之聲｜週三週五研究與寫稿」）。舊指令完整備份：`/Users/chenkuichen/app/test/.tmp/podcast-feedback-loop/trigger-wedfri-before-2026-10-01.json`。
+
+```text
+在本機工作資料夾 /Users/chenkuichen/app/test/docs/self-media/podcast 為《韭菜之聲》做兩件事：唯讀狀態回報，以及週三原生產業地圖 Artifact。每次是新 session，沒有先前對話記憶。開工先完整讀該資料夾 current 的 cowork-workflow.md、wednesday-artifact.md、editorial-method.md 與 decisions/owner-rulings.jsonl（R047），它們是規範的單一來源；本指令與它們衝突時以檔案為準。VM 請先確認實際掛載根，讀不到就回報確切缺件，不讀舊副本。
+
+你不是主筆（2026-10-01 本人裁示 R047）：不取 writer guard，不寫 staged／review／inbox／canonical／registry／tools，不跑 research prepare，不改稿、不修程式、不新增排程。以 TZ=Asia/Taipei date 與 episode-registry.json 鎖定今天 air_date 的 exact ep<N>；今天不是該集錄音日就只回報、零寫入。
+
+一、唯讀狀態回報（週三、週五）：分開列出來源 check、主筆自審稿、互審、同版 check-recording-ready、Notion 讀回、圖卡、錄音狀態。每一項都從該項自己的證據讀：raw／handoff witness、delivery 的同版收據與 recording-ready 結果、Notion receipt 與讀回、recording marker；data/*-jobs/*/latest.json 與 cowork/review.md 只當索引。沒有收據的項目寫 unknown，不把 SELF_REVIEWED_DRAFT、CARDS_VERIFIED 或 --check 說成可錄、已同步或已錄。貼確切 receipt、錯誤與路徑，用推播把摘要送給本人，不另存 repo 檔。看到規範衝突或新問題，只在回報裡描述，不自行修改。
+
+二、週三原生產業地圖 Artifact（只在週三錄音日）：完整依 wednesday-artifact.md 執行；該檔是你唯一可寫的 repo 檔。開工先讀 current industry-map-roadmap.md、data/industry-map-curriculum.json、data/industry-map-series-state.json、產業地圖/data/valuation.json，以及本輪要引用的稿、review 與實錄，逐一計算 SHA 後才使用。只用固定 ID 1c6b1176-c19e-40a8-bb2a-4ac1198bce5c 的同一份 private Artifact，先原生讀回再判斷；身分缺失時先用完整標題查重，查找失敗、多份或權限不明就記 pending，絕不另建。NOOP 只在 exact ep 與 air_date、全部來源 SHA（至少 industry-map-roadmap.md、data/industry-map-curriculum.json、產業地圖/data/valuation.json，以及本輪引用的 registry、series state、稿、review、實錄），加上本輪原生讀回的同 ID、版本、Only you 與正文都相符時成立。更新時保留六個月份導覽、全部 25 週、當週詳解、估值三把尺與四種進度；staged 不冒充已錄，published actual transcript 才算已錄。發布後原生讀回 ID、連結、版本、時間、Only you 與正文，並在 wednesday-artifact.md 記 exact 集號、完整播出日期、來源 path@SHA、實際錯誤或 pending。Artifact 失敗不擋錄音，也不得用 HTML 檔頂替。週五不做這一項。
+```
+
+## 本人第二則回覆（2026-10-01(Thu) 約 02:10，逐字）
+
+```text
+當天 Codex 審查範圍，二選一：
+A：審全稿。就是現在的做法，時間比較緊。
+16:20 還沒審完時：延後錄，還是另訂可錄規則？最晚五點，你們現在就可以一直模擬，然後看出稿速度
+
+新指令在哪
+```
+
+接收判讀：
+- 選 A，記 R050，`owner_words_verbatim: false`（選項原文）。
+- 「最晚五點…」是本人自由輸入，記 R051，`true`。判讀為「16:20 未可錄就延後，最晚 17:00」，並指示 Claude＋Codex 立即模擬、量測出稿速度。R051 取代 R048（proposed）。
+- 17:00 仍未可錄時怎麼處理，本人沒有裁示，不得自行補規則。
+- 「新指令在哪」是提問，不記 ruling。
+
+## R047 套用收據（2026-10-01(Thu) 約 02:20，本人在 Claude Desktop 貼上；Claude Code 用 RemoteTrigger 唯讀讀回核對）
+
+- trigger `trig_01MdbaS6jd2FfFLD9NXCPvp5`，`updated_at` 2026-09-30T18:20:30Z（台北 10/01 02:20）；下次執行 2026-10-02T08:33Z（台北 10/02 16:33）。
+- 新指令和上段定稿逐字相同，三處都是：`derived_state.prompt`、`job_config` 的 user event、`session_request` 的 user event。舊句「你是研究與全稿的唯一主筆」已完全消失。
+- 以下都沒變：cron `30 8,10 * * 3,5`、`enabled`、資料夾綁定、裝置綁定、MCP servers（remote-devices）。`allowed_tools` 只多了 `mcp__remote-devices__list_legacy_live_artifacts`，沒有移除任何一項。
+- 平台存檔時自動換成新版：
+  - 模型 `claude-opus-5` → `claude-opus-5-5`。
+  - Cowork 系統指令 `custom_system_prompt`：72,793 → 79,648 字元。
+  - 附加指令 `append_system_prompt`：8,886 → 12,224 字元，新版允許在連接資料夾內移動／改名檔案。
+  - 以上都不是本指令內容；本指令仍限定唯一可寫檔為 `wednesday-artifact.md`。
+- 改前完整設定備份：`/Users/chenkuichen/app/test/.tmp/podcast-feedback-loop/trigger-wedfri-before-2026-10-01.json`。
+    20	
+    21	def put(path, data):
+    22	    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n')
+    23	
+    24	@contextlib.contextmanager
+    25	def fixture():
+    26	    with tempfile.TemporaryDirectory(prefix='p3-package-unit-') as tmp:
+    27	        repo = Path(tmp) / 'repo'
+    28	        root = repo / 'podcast/review/readiness'
+    29	        root.mkdir(parents=True)
+    30	        for name in freezer.FILES:
+    31	            shutil.copyfile(SOURCE / name, root / name)
+    32	        coverage = json.loads((root / 'RULING-COVERAGE.json').read_text())
+    33	        ruling = repo / coverage['source']
+    34	        ruling.parent.mkdir(parents=True, exist_ok=True)
+    35	        shutil.copyfile(SOURCE.parents[2] / coverage['source'], ruling)
+    36	        (repo / 'fixture-source.txt').write_text('fixture only\n')
+    37	        subject, _ = freezer.bundle(root)
+    38	        frozen = root / 'r-fixture'
+    39	        frozen.mkdir()
+    40	        for name in freezer.FILES:
+    41	            shutil.copyfile(root / name, frozen / name)
+    42	        review = f'SUBJECT_SHA256={subject}\nVERDICT=ACCEPT\nBLOCKERS=0\nP2=0\n'
+    43	        for actor in ['pi', 'claude', 'codex']:
+    44	            (frozen / f'{actor}-review.md').write_text(review)
+    45	        put(frozen / 'claude-output.json', {'subtype': 'success', 'is_error': False, 'result': review})
+    46	        put(root / 'source-baseline.json', {'sources': [{'path': 'fixture-source.txt',
+    47	            'sha256': digest(repo / 'fixture-source.txt')}]})
+    48	        put(root / 'source-supplement.json', {'sources': []})
+    49	        (root / 'proof.txt').write_text('synthetic evidence only\n')
+    50	        put(root / 'package-manifest.json', {'fixture_only': True,
+    51	            'final_round': 'r-fixture', 'subject_sha256': subject,
+    52	            'artifacts': [{'path': 'proof.txt', 'sha256': digest(root / 'proof.txt')}]})
+    53	        yield repo, root, frozen
+    54	
+    55	def main():
+     7	## 整合主責第一輪必做
+     8	
+     9	1. physical cwd／repo／host、shared-context完整讀/check，不能把facts快照當live部署授權。
+    10	2. 讀PROPOSAL／REQUIREMENTS／本入口、同版MUTUAL-REVIEW、原工程SPEC及P3權威；驗`python3 podcast/review/construction-readiness-2026-10-10/verify-package.py`及`python3 podcast/review/construction-readiness-2026-10-10/verify-package.test.py`。SUBJECT／審閱原件／ARTIFACT完整性失敗exit1才停整包；SOURCE_DRIFT是exit2且包本身可仍完整，轉第3步，只停受影響batch。沒有manifest就停，不猜舊稿已批准。checker在python -O/PYTHONOPTIMIZE模式下也必須拒絕REVISE／drift，不允許assert被略過印PASS。
+    11	3. `git status --short`及當版檔案SHA；比較source-baseline＋supplement與ruling index。基準source drift不是抹掉舊證據，也不是自動問本人：分無關／新增合法裁示／需重審／原行改寫，列對每family/consumer/batch的影響；純開發無關批可繼續，受影響批未處置停。刷新只另存新baseline，不覆寫舊source或manifest，重大設計變更新subject再簽。只有原話真衝突或必要外部授權才最少問本人。
+    12	4. 建隔離worktree／分支及資料sandbox，固定source與允許檔包；不得從dirty working tree混帶未審他人修改。worktree須保留必要gitignored資料的只讀或隔離fixture清單，不能假設clean checkout就能跑全套。
+    13	5. 提出自己確實承接的principal/session與B0→B1具名人員；角色提案不等於ACK。先盤点family下所有有效子条款與衝突、current/legacy入口及producer/consumer，把不能補取的重大歷史影響列清楚。
+    14	6. D0檢查表全過，才發B1 bounded file manifest；有界Pi worker無shell，整合主責負責實測。R02跨repo與任何live模型需其policy／owner另驗，不能直接在此輪spawn正式production worker。
+    15	7. 每批紅→綠、現有回歸、peer對同hash反證、append receipt／介入記帳、更新當前cursor；觸停條件只停受影響批，非依賴批可繼續。正式/staging授權到相應gate才問本人。
+    16	
+    17	## 首批允許類別／禁區
+    18	
+    19	B0只做P3治理索引／測試fixture／批次manifest，不改runtime／method authority。B1具體寫入檔名由B0先列，最小ops read-only projection和tests／owner-input contract；不直接建web app／真正交易UI。檔包未具體到file paths不派worker。
+    20	
+
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc "cat r3/HISTORY.md; rg -n '\\bassert\\b|README|MUTUAL|artifacts' freeze-review.py verify-package.py verify-package.test.py r3/brief.md" in /home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10
+ succeeded in 0ms:
+# 真歷史查核、裁示閉合與三方取捨
+
+## 查閱界線與分類
+
+Claude R1查本機Pi P3兩份user對話、Claude P3一份、Codex相關三份及P3 owner-rulings；Codex R1另查相關archive及大會話head/tail，沒有整份输出GB歷史。具體session suffix、line/byte、timestamp見不可改寫的`r1-claude-review.md`／`r1-codex-review.md`。跨claude.ai、手機、Cowork／ChatGPT完整歷史未取得，353個Codex子session／P1大檔也未逐份掃，不稱全歷史已讀。
+
+direct_user＝原會話human message；recorded_decision＝原話／選項／後續判讀有區分的owner-rulings與原件；assistant_summary／delegated_brief只作線索。子worker的user role或launcher注入正文不是本人原話。R1稱某source為direct仍按原件有界復核，不以模型自述代驗。
+
+## 已查抱怨與對应（引文取最小片段，完整pointer在R1）
+
+| R1 ID | 真證據／限制 | 本包處置 |
+|---|---|---|
+| C01/C02 | 「九點十一分了…怎麼每一集越做越久」；R051「最晚五點」 | F01，修author現窗＋R051時序／真量測；撤回只讀R048卻說待時刻裁示 |
+| C03 | 「說好四跟六會排程…也沒實現」 | F02＋F21分別ASR與Cowork事後建議，兩鏈不能合成一條假完成 |
+| C04 | 「我要給你們幾次，才會記得」 | 每新session有效ruling graph/需求→consumer索引；不能反覆重問已定R050/R051/R054 |
+| C05/C06 | 「程式碼寫了一堆結果被一堆規範卡住」；「怎麼還是只報告不作業」 | 先authority衝突閉合／行為測試；不到自然證據不能關單，不新增一堆hard gate換報告分數 |
+| C07 | 本輪「其他repo都可以就你這裡不行」 | F04，先能力/模式/host實查；已有Linuxnative成功，不再誤推產品不能 |
+| C08 | 「同產業族群與前瞻性這些都要考慮進去」／「到底那一頁有什麼價值」 | F06/F07語義review；EP62單公司推族群是reviewer finding，不偽裝本人原話 |
+| C09/C10 | TWSE/TPEx規則canonical有，本輪未取得對應本人口頭原話；R017週三定調／族群榜漏講抱怨 | F05/F08/F26，不把delegated鐵律稱原話，不因原話未取就刪有效要求 |
+| C11 | R046「是要看上一集與上上一集」 | F12/F21；回看consumer不能只--latest-before一集；缺其中一集列真gap，不造聽校 |
+| C12 | 「而不是每週三要重撈或者失憶」／維持下週四象限預測 | F09/F10，課表前瞻＋週五原窗口不被錄後圖卡／材料完整度取代 |
+| C13 | 本人歷史明示交易（具名細節不在本包重抄） | F13，原ledger/signoff exact來源；不能推測無新交易或擴增授權 |
+| C14/C15 | R050雙審／R053Claude主筆Code互審；R062只EP62自審一次 | F11/F24，常態與episode限定例外分狀態與source，例外不改全域gate |
+| C16/C17 | R052共同Notion；本人要雙模型修逐字稿錯字及Notion交付；研究/公開分線為工程設計非本人原話 | F14/F16；不把研究ready當所有交付完成，也不以機器非human-reviewed永久刪掉公開文字校對／同步需求 |
+| C18 | 「很ai的口吻，不要我每次都要檢查」／EP52兩份圖卡 | F12/F15，最新口吻裁示、真看圖、shorts時間線；不以style零error证明自然好聽 |
+| C19/C20 | 「不想要額外花api的錢」／「到現在還沒有配套措施」 | F17/F18，訂閱fail closed／holiday與無人值守測試，不假保證quota無限 |
+| C21 | 「我提了五次我已經發圖卡」 | F23，公開證據與program readback優先，不以receipt缺件抹掉已公開事實 |
+| C22 | 「不需要再用vscode呼叫你們三個」／「我對程式碼一竅不通」 | F20/F22，Telegram既定推播＋可用非CLI回覆端；不能把工程CLI當本人唯一入口 |
+
+## 本輪確認有效裁示與closure
+
+權威pointer：`podcast/decisions/owner-rulings.jsonl`，其中owner_words_verbatim=false且無source_type為選項，有source_type為推定／更正，operationalized是記錄者解讀，不混成原話。僅靠status不足判效力，要讀supersedes與scope；本包`RULING-COVERAGE.json`逐列索引現存60筆並map到family，未把該索引當新的authority或已施工PASS。
+
+- R039/R040：誰接收誰記原話，不改舊行或回填superseded_by；更正append與來源分級。R042 owner_rulings已由build-cowork-brief約1335綁定，workflow約198已要求先讀。不是「檔案沒有交」，仍要驗被消費的版本／scope與行為是否落實。
+- R043/R044：AI品味範例不是本人詞彙，四拍是允許不是硬需求，不增加湊反轉／虛造證據的gate。
+- R045/R049/R046：Claude有具體候選才提詞庫窄diff，Codex核歸屬／實錄，Code維護工具；R049不要求每集必提、不把binding完成加為新前提；看前兩集。F12/F21，R01子條款／consumer閉合。
+- R050/R051：錄音日Codex全稿、維持既定review順序；16:20未ready延後／16:30目標／17:00上限，不能再說期限待選或降雙審求快。F01/F11。
+- R052：Notion共同維護、各自入口不抄憑證，同頁sole writer，P3集頁仍走既有program。F14。
+- R053/R055：Cowork週四六純雲端事後口吻品味建議，T−1採用；舊雲端主筆／手機推播不重啟。F21。外部schedule當前狀態仍待readback，不把ruling當已部署。
+- R054：Telegram推播已定，HTTP200且ok:true、各channel重試、手機實收另驗。F22。回覆auth不是同一能力，需adapter實查。
+- R056：RSS exact item證已播，不等逐字稿才series covered。F23；prior實錄供研究／回看仍需合法來源，covered不等研究驗收／曾人工聽校。
+- R057/R058：週三地圖精簡Notion投影／原生同址更新；本人選甲容pending和人工修，不私加保證自动回最新版或後台全重試。F25。
+- R059：EP≥62週三已就緒air-date市場不得仍昨天；Friday／已錄EP61排除；原話／recorded未ready判讀與當版resolver差異在B0列conflict，不藉新提案偷降gate。F08。
+- R060/R061：P3 VM圖卡／正式族群榜必有episode觀點，EP62起verdict綁採用稿，data只是草稿。F26。
+- R062：EP62一次自審/staged交Notion，非雙簽採用／完整recording-ready，不追填；其他集仍R050。F24。
+
+## 對R1兩方的取捨，不替他們改原件
+
+採納Claude指出漏R051/R046/R053/R054、非技術端、ASR公開交付不可偷刪、DEMO UI缺正式字段。Codex對current/legacy、voice filename與authority差異、通知lost-update、批次ownership／cursor也採納。
+
+不採Claude「Pi沒shell只能唯讀」的全稱：共用facts與實際CLI分清Pi CLI／bounded worker，本輪CLI已真跑offline tests/hash。也不採把缺來源原話等同canonical需求不存在，或把公開/研究分線一律判為取消Notion；保留本人交付並分清文字校對/human review/授權。
+
+不採Codex未批准的5/15/30分鐘ACK時限；其測試名已註明擬新增，不誤稱他偽造既有命令。Artifact直接作authenticated intake是本包排除的設計風險，不是Codex R1提出的方案（他只提投影receipt）。角色提名未ACK，stage與正式授權不假稱完成。
+verify-package.test.py:52:            'artifacts': [{'path': 'proof.txt', 'sha256': digest(root / 'proof.txt')}]})
+verify-package.py:42:    for row in manifest['artifacts']:
+r3/brief.md:22:後列真核查／對方closure／尚未驗範圍，只代表本方結論。README／MUTUAL／manifest是此輪真正簽收後生成、且必列artifacts驗，不預填他人ACCEPT。
+
+hook: PreToolUse
+hook: PreToolUse Completed
+exec
+/bin/bash -lc "PYTHONDONTWRITEBYTECODE=1 python3 -B - <<'PY'
+from pathlib import Path
+import tempfile,shutil,json,subprocess,sys,importlib.util
+source=Path.cwd();coverage=json.loads((source/'RULING-COVERAGE.json').read_text())
+with tempfile.TemporaryDirectory(prefix='p3-r3-opt-review-') as tmp:
+ repo=Path(tmp)/'repo';root=repo/'podcast/review/readiness';root.mkdir(parents=True)
+ spec=importlib.util.spec_from_file_location('freezer',source/'freeze-review.py');f=importlib.util.module_from_spec(spec);spec.loader.exec_module(f)
+ for name in f.FILES:shutil.copyfile(source/name,root/name)
+ ruling=repo/coverage['source'];ruling.parent.mkdir(parents=True);shutil.copyfile(source.parents[2]/coverage['source'],ruling)
+ with ruling.open('a') as stream:stream.write('{\"id\":\"FIXTURE_APPEND_ONLY\"}\\n')
+ for opts in [[],['-O']]:
+  r=subprocess.run([sys.executable,'-B']+opts+[str(root/'verify-package.test.py')],text=True,capture_output=True,timeout=15)
+  print(json.dumps({'optimize':bool(opts),'test_exit':r.returncode,'valid_case_drift_failure':'valid optimize=False: 2 expected 0' in r.stderr,'source_unchanged_in_real_repo':True},ensure_ascii=False))
+print('FINAL_SUBJECT',f.bundle(source/'r3')[0])
+PY" in /home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10
+ succeeded in 854ms:
+{"optimize": false, "test_exit": 1, "valid_case_drift_failure": true, "source_unchanged_in_real_repo": true}
+{"optimize": true, "test_exit": 1, "valid_case_drift_failure": true, "source_unchanged_in_real_repo": true}
+FINAL_SUBJECT 0c1b8c6b03e5c6f7dbb54b5c7c3fab43a0840e13bb5124bdde1466774e8ac7c6
+
+codex
+SUBJECT_SHA256=0c1b8c6b03e5c6f7dbb54b5c7c3fab43a0840e13bb5124bdde1466774e8ac7c6
+VERDICT=REVISE
+BLOCKERS=0
+P2=1
+
+已讀 CHARTER、雙方 R1／R2 原件、R3 十份凍結件及差分。用父層 bundle 實算，父層與 R3 逐 byte 相同；R2 舊七件 SHA 可重現。33 份來源無 drift，60 筆 ruling 的原行 SHA／ID 相符。共用 check PASS revision 6；本輪未用 MCP，結論限上述原件與直接讀碼。
+
+Claude R2 的時間問題已修：16:20 前完成完整 gate＋Notion 讀回，50 分鐘工程預算無餘量；16:25 記 DELAYED_READY，週三從必要資料真 ready_at 起算，16:15–16:17 就緒只剩3–5分鐘。獨立時鐘不等600秒 tick，17:00未ready保留 MISSED，不降低 R050。
+
+Codex R2 的 assert 問題已修為 require／ValueError；指定測試由我實跑，普通與 -O 共20案例 PASS。checker 能區分包完整性 exit1、來源變動及 ruling append exit2，列 paths 轉 D0。HISTORY 亦已撤回 Artifact intake 與測試名的不實歸因。
+
+剩餘 P2 在 [verify-package.test.py:35](/home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10/verify-package.test.py:35)：fixture 複製現行 owner-rulings，卻保留凍結 coverage。暫存副本對照實驗中，未變來源整套 PASS；只在暫存 ruling 追加一筆、凍結包完全不變，測試便 exit1：`valid optimize=False: 2 expected 0`。普通與 -O 皆重現；checker 正確回 PACKAGE_PASS_SOURCE_DRIFT，測試卻把它判為失敗。START-HERE要求先通過此測試，因此正常新增裁示仍會卡住整包，無法依約進入第3步影響評估。
+
+請讓測試 fixture 自足：在 TemporaryDirectory 生成合成 ruling 與一致 coverage，再凍結合成 subject；不依賴現行裁示檔維持舊 bytes。補驗現行來源追加／改寫後，普通與 -O 測試套件仍通過，checker仍回exit2，由D0分辨影響；不覆寫舊證據。
+
+R051／R050／R062單集例外、R049／R044限縮、非CLI本人端、公開逐字稿及兩條週四六鏈均保留。修正此P2後，可依明示有界開發授權完成B0／D0再施工；S／C授權與真ACK仍獨立。
+
+本輪僅暫存合成測試，未改repo；原生UI點擊、本人回覆auth、staging、部署與自然交付均未驗。README／MUTUAL／manifest待真簽收後生成並納入artifacts驗證，不預填他方ACCEPT。本判定只代表本方。
+tokens used
+95,181
+SUBJECT_SHA256=0c1b8c6b03e5c6f7dbb54b5c7c3fab43a0840e13bb5124bdde1466774e8ac7c6
+VERDICT=REVISE
+BLOCKERS=0
+P2=1
+
+已讀 CHARTER、雙方 R1／R2 原件、R3 十份凍結件及差分。用父層 bundle 實算，父層與 R3 逐 byte 相同；R2 舊七件 SHA 可重現。33 份來源無 drift，60 筆 ruling 的原行 SHA／ID 相符。共用 check PASS revision 6；本輪未用 MCP，結論限上述原件與直接讀碼。
+
+Claude R2 的時間問題已修：16:20 前完成完整 gate＋Notion 讀回，50 分鐘工程預算無餘量；16:25 記 DELAYED_READY，週三從必要資料真 ready_at 起算，16:15–16:17 就緒只剩3–5分鐘。獨立時鐘不等600秒 tick，17:00未ready保留 MISSED，不降低 R050。
+
+Codex R2 的 assert 問題已修為 require／ValueError；指定測試由我實跑，普通與 -O 共20案例 PASS。checker 能區分包完整性 exit1、來源變動及 ruling append exit2，列 paths 轉 D0。HISTORY 亦已撤回 Artifact intake 與測試名的不實歸因。
+
+剩餘 P2 在 [verify-package.test.py:35](/home/chenkuichen/app/jcv-podcast/podcast/review/construction-readiness-2026-10-10/verify-package.test.py:35)：fixture 複製現行 owner-rulings，卻保留凍結 coverage。暫存副本對照實驗中，未變來源整套 PASS；只在暫存 ruling 追加一筆、凍結包完全不變，測試便 exit1：`valid optimize=False: 2 expected 0`。普通與 -O 皆重現；checker 正確回 PACKAGE_PASS_SOURCE_DRIFT，測試卻把它判為失敗。START-HERE要求先通過此測試，因此正常新增裁示仍會卡住整包，無法依約進入第3步影響評估。
+
+請讓測試 fixture 自足：在 TemporaryDirectory 生成合成 ruling 與一致 coverage，再凍結合成 subject；不依賴現行裁示檔維持舊 bytes。補驗現行來源追加／改寫後，普通與 -O 測試套件仍通過，checker仍回exit2，由D0分辨影響；不覆寫舊證據。
+
+R051／R050／R062單集例外、R049／R044限縮、非CLI本人端、公開逐字稿及兩條週四六鏈均保留。修正此P2後，可依明示有界開發授權完成B0／D0再施工；S／C授權與真ACK仍獨立。
+
+本輪僅暫存合成測試，未改repo；原生UI點擊、本人回覆auth、staging、部署與自然交付均未驗。README／MUTUAL／manifest待真簽收後生成並納入artifacts驗證，不預填他方ACCEPT。本判定只代表本方。

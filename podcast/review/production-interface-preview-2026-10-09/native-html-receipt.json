@@ -1,0 +1,49 @@
+{
+  "kind": "native Claude Artifact HTML publish receipt",
+  "status": "published",
+  "artifact_url": "https://claude.ai/artifact/88573xh9ugy9PDRmTT1R7A",
+  "artifact_id": "88573xh9ugy9PDRmTT1R7A",
+  "artifact_version": 1,
+  "artifact_version_id": "1791562115-bbbd",
+  "title_requested": "韭菜之聲｜主持人工作桌・互動預覽",
+  "title_source": "preview.html <title> (same string also passed as title fallback)",
+  "description": "主持人工作桌介面預覽：全部內容皆為 DEMO 示範，未接任何正式服務。",
+  "icon": "microphone",
+  "label": "介面預覽首版",
+  "capabilities": "none passed",
+  "share_action": "none (tool cannot change sharing; not touched)",
+  "published_at_taipei": "2026-10-10T00:09:12+0800 (Sat)",
+  "published_at_utc": "2026-10-09T16:09:12Z",
+  "session": {
+    "tool_surface": "native Artifact tool (actions list/quickstart/publish/read present); ArtifactCheck not present (ToolSearch select:ArtifactCheck -> No matching deferred tools found)",
+    "cli": "claude 2.1.295 (Claude Code), interactive TTY pts/4, model claude-opus-5-5",
+    "host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+    "physical_cwd": "/home/chenkuichen/app/jcv-podcast",
+    "shared_context_check": "PASS revision 5 stateSha256 f8f49f4d509d433f1be0aa1f091326a135e75c576deff9324b0154fe6972df39"
+  },
+  "source": {
+    "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/production-interface-preview-2026-10-09/preview.html",
+    "bytes": 29113,
+    "sha256": "74509480a723c3c9466c003132ed34b4c9f59571c3f4a2571364376761390fd5",
+    "sha256_verified_before_publish": true
+  },
+  "same_title_lookup": {
+    "calls": [
+      "Artifact {action:list, scope:mine, limit:200} -> 40 published artifacts, all (mine), no pagination marker",
+      "Artifact {action:list, scope:all, limit:200} -> 40 artifacts, all (mine), 0 shared"
+    ],
+    "exact_title_matches": 0,
+    "excluded_similar": [
+      "韭菜之聲｜主持人工作桌・介面預覽與使用說明 (https://claude.ai/artifact/AXvyPJNY3fSB78SwKgFrmg) — different title; the Docs explanation page, not touched",
+      "週三／課程 artifacts — different titles, not touched"
+    ],
+    "limitation": "artifacts shared from another organization are not listed by the tool"
+  },
+  "tool_output_verbatim": "Published /home/chenkuichen/app/jcv-podcast/podcast/review/production-interface-preview-2026-10-09/preview.html at https://claude.ai/artifact/88573xh9ugy9PDRmTT1R7A (Version 1, version id 1791562115-bbbd) Icon: \"microphone\".\n\nLive subscription: arming in the background — not connected yet, so this is not a watch until `status` shows it connected (you are told if it cannot connect, unless this turn is interrupted first). ...\n\nTo update: publish the same file path here (keeps this URL); from another conversation pass the URL as `url`, or that publish creates a separate artifact. This artifact is private: only its owner and the people the owner has given access can open the link. You cannot change sharing; that is done from the page's Share menu. ...",
+  "readback": {
+    "metadata": "native-html-readback/metadata-read.txt — header \"owned by you, private\", version 1791562115-bbbd, no capabilities",
+    "body": "native-html-readback/index.html (29483 bytes, sha256 5a54268b3c7cb18c313b22553a5de61abe66c547f78099f583dd751d62668ef0)",
+    "compare": "native-html-readback/body-compare.json — source occurs 1x, prefix 355 + suffix 15 bytes, core sha256 == source sha256"
+  },
+  "followup_rule": "後續一律以 artifact_url 更新（另一對話傳 url；本對話同 file_path），不得再新建同名作品"
+}

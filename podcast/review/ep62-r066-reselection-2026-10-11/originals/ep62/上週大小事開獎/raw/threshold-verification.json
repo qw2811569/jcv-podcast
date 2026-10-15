@@ -1,0 +1,26 @@
+[
+  {
+    "company": "欣興",
+    "code": "3037",
+    "July_100m": 162.53637,
+    "August_100m": 177.45519,
+    "average_100m": 169.99578,
+    "EP60_frozen_integer_line_100m": 170
+  },
+  {
+    "company": "南電",
+    "code": "8046",
+    "July_100m": 54.39751,
+    "August_100m": 53.527,
+    "average_100m": 53.962255,
+    "EP60_frozen_integer_line_100m": 54
+  },
+  {
+    "company": "景碩",
+    "code": "3189",
+    "July_100m": 45.48833,
+    "August_100m": 48.09631,
+    "average_100m": 46.792320000000004,
+    "EP60_frozen_integer_line_100m": 47
+  }
+]

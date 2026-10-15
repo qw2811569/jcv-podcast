@@ -1,0 +1,68 @@
+{
+  "status": "native artifact published; private readback PASS; source core byte-match PASS; viewer render/click unverified",
+  "artifact_id": "88573xh9ugy9PDRmTT1R7A",
+  "artifact_uuid": "39acb4d6-1c68-4f5d-8ef7-3f2df50da9a5",
+  "artifact_url": "https://claude.ai/artifact/88573xh9ugy9PDRmTT1R7A",
+  "artifact_version": "Version 1 (version id 1791562115-bbbd)",
+  "artifact_published_at": "2026-10-10T00:09:12+0800",
+  "artifact_receipt": "native-html-receipt.json",
+  "artifact_report": "native-html-report.md",
+  "sharing_readback": "Artifact read header: \"owned by you, private\"; no share action taken (see native-html-readback/metadata-read.txt)",
+  "body_readback": "index.html 29483 bytes sha256 5a54268b…; source occurs 1x; wrapper prefix 355 + suffix 15 bytes; core sha256 = source 74509480…; whole file not byte-identical (platform skeleton) (see native-html-readback/body-compare.json)",
+  "render_readback": "unverified: no ArtifactCheck/render/screenshot tool in session; native viewer clicks not exercised; offline Playwright results (preview-test-result.json) are local-file only, not native",
+  "target_title": "韭菜之聲｜主持人工作桌・互動預覽",
+  "requested_sharing": "private / Only you",
+  "observed_host": "jcv-code-dev",
+  "shared_context_revision": 5,
+  "browser_probe": {
+    "command": "opencli doctor; opencli profile list",
+    "result": "Browser Bridge extension not connected; no profiles connected"
+  },
+  "native_launcher_probe": {
+    "mode": "existing launch-claude.sh --local --interactive, real TTY",
+    "exit_code": 1,
+    "error": "launch-claude: --interactive requires macOS, a TTY, one readable brief file",
+    "provider_spawned": false
+  },
+  "local_preview_is_native_artifact": false,
+  "production_connected": false,
+  "credential_transfer": false,
+  "model_api_fallback": false,
+  "claude_takeover": {
+    "date": "2026-10-09",
+    "result": "pending native artifact",
+    "session_mode": "claude --print (SDK) via /home/chenkuichen/app/test/scripts/launch-claude.sh --local, timeout 900",
+    "native_artifact_tool_present": false,
+    "tool_search": "select:Artifact,ArtifactCheck,ArtifactData -> No matching deferred tools found",
+    "cross_repo_success_transport": "interactive Claude Code CLI native Artifact tool (publish/read); P4 R123 receipt + P3 wednesday-artifact.md; none via --print, Browser Bridge or Docs MCP",
+    "claude_docs_mcp": "present but rejected: upload needs Artifact upload_asset, no title lookup, no sharing readback, cannot carry original HTML/JS",
+    "same_title_lookup": "not performed: no list capability in this session",
+    "artifact_created": false,
+    "source": {
+      "path": "preview.html",
+      "bytes": 29113,
+      "sha256": "74509480a723c3c9466c003132ed34b4c9f59571c3f4a2571364376761390fd5"
+    },
+    "report": "claude-takeover-report.md"
+  },
+  "native_doc": {
+    "status": "created; native readback PASS (content); sharing unverified",
+    "carrier": "Claude Docs native doc (not Artifact, not byte-identical to preview.html)",
+    "title": "韭菜之聲｜主持人工作桌・介面預覽與使用說明",
+    "doc_id": "4d33d293-1418-4def-b464-0d839b2489e3",
+    "url": "https://claude.ai/code/artifact/4d33d293-1418-4def-b464-0d839b2489e3",
+    "url_source": "Claude Docs tool ack frame.url (verbatim)",
+    "body_rev": 9,
+    "widgets": {
+      "homepage_mock": "8e760d2a-38d3",
+      "interactive_demo": "6b6396a0-d054",
+      "task_order_diagram": "60245046-e22b"
+    },
+    "interactive_scope": "scenario switch x4, mock reply + form, 4 checkboxes; React state in browser only, reset on reload; click behaviour not exercised by tool",
+    "images_embedded": false,
+    "sharing_readback": "unverified (no docs tool exposes access)",
+    "receipt": "native-doc-receipt.json",
+    "report": "claude-native-doc-report.md",
+    "date": "2026-10-09"
+  }
+}

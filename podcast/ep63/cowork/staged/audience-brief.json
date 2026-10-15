@@ -1,0 +1,192 @@
+{
+  "schema_version": "audience-brief/v1",
+  "episode": "EP63",
+  "audience_version": "1.6",
+  "canonical_refs": [
+    {
+      "rel": "audience-and-tone.md",
+      "sha256": "a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45"
+    },
+    {
+      "rel": "voice-profile-奎叔.md",
+      "sha256": "712d15fb02da02dc3d0955034b62aa1c02875d78450b126bc34f120adb68b687"
+    },
+    {
+      "rel": "card-format-system.md",
+      "sha256": "92e701a4256e5f14749374e4022e319d850b80562e776f995ea8469c56c750b9"
+    }
+  ],
+  "primary_entry_state": "newcomer",
+  "secondary_entry_state": "loyal",
+  "planned_outputs": [
+    "podcast",
+    "carousel"
+  ],
+  "carousel_scopes": [
+    {
+      "scope": "每週對帳單",
+      "audience_binding": "override",
+      "named_subject": "九檔追蹤名單 2026-10-06(Tue) 至 2026-10-13(Tue) 的還原報酬：宏捷科 +9.8% 唯一上漲，欣興 −9.9% 最差",
+      "current_conflict": "載板三家九月營收都守住上次的檢驗線，這一週卻全部回檔、欣興跌近一成；組裝層緯創、英業達小跌，宏捷科單週反彈一成、累計仍是全表最差。",
+      "stock_or_financial_payoff": "看懂營收過線之後股價為什麼還會跌：市場看的是月增有沒有加速；追蹤報酬也不是主持人的損益。",
+      "next_public_checkpoint": "2026-10-20(Tue) 收盤的下一期對帳單，以及 2026-11-10(Tue) 前公布的十月營收，月增是否有人先轉負。"
+    },
+    {
+      "scope": "本週族群榜",
+      "audience_binding": "override",
+      "named_subject": "2026-10-08(Thu) 收盤至 2026-10-14(Wed) 收盤：國喬、南亞領軍的台塑集團，對上南亞科、台積電被賣的電子權值",
+      "current_conflict": "加權三天跌 1.4%，未含電子指數卻漲 4.1%、塑膠類指數漲 11.6%，塑膠股 24 檔有 21 檔上漲；外資三天賣超上市 2,375 億元、約四成四是台積電，投信同期買超 479 億元。",
+      "stock_or_financial_payoff": "分清楚指數下跌和錢離開台股是兩回事，知道錢這週換到哪裡；新錢先看總量，再看各族群自己的證據。",
+      "next_public_checkpoint": "2026-10-15(Thu) 台積電法說的第四季指引，以及 2026-10-16(Fri) 收盤塑膠類指數能否守在 549.80 點、外資是否停止賣台積電。"
+    }
+  ],
+  "content_job_primary": "交付判讀",
+  "content_job_secondary": [
+    "公開對帳",
+    "留下下一步"
+  ],
+  "named_subject": "聯茂 6213 對緯創 3231：同一筆 AI 伺服器支出，電路板材料和整機組裝，誰把更多錢變成每股獲利",
+  "current_conflict": "聯茂每 100 元營收留下約 16 元營業利益、緯創不到 4 元；可是緯創現價 187 元要求的一年獲利，還不到它第二季的速度，聯茂現價要求的是第二季速度兩倍以上。這週電子權值被賣，九月營收年增近 1.7 倍的台光電三天跌 8%，九月月減 17% 的緯創只跌 0.8%，加速最快的聯茂反而漲 6%。",
+  "one_sentence_answer": "生意的品質是材料層好，每一塊錢股價換到的獲利是整機層多；緯創研究第一維持、聯茂生意升級但價格再降級，兩家都要等十一月第三季的利潤率，新錢先留現金。",
+  "minimum_context_for_newcomer": "CCL 是銅箔基板，電路板的底材，AI 伺服器要用更高階、更低損耗的板材；ODM 是替雲端客戶把整台 AI 伺服器組起來的代工廠，營收大、利潤率薄。研究名單不是持倉；主持人確認 2026-10-09(Fri) 上一集錄音之後沒有新交易。",
+  "evidence": [
+    {
+      "claim": "2026Q2 單季營益率聯茂 16.03%、緯創 3.74%；九月營收聯茂月增 15.5%、緯創月減 17.2%；2026-10-14(Wed) 收盤聯茂 856 元、緯創 187 元。",
+      "source": "ep63/cowork/staged/research-pack.md#具名挑戰：聯茂對緯創"
+    },
+    {
+      "claim": "2026-10-08(Thu) 收盤至 2026-10-14(Wed) 收盤：加權 −1.39%、未含電子指數 +4.14%、塑膠類指數 +11.55%；塑膠股 24 檔 21 檔上漲；上市外資三天賣超 2,375.3 億元，投信買超 478.8 億元。",
+      "source": "ep63/cowork/staged/research-pack.md#第一段大盤走勢如何改變第二段主張的優先順序"
+    },
+    {
+      "claim": "緯創九月營收 3,808 億元，第三季合計約 11,491 億元，與 2026-09-17 自建模型基準情境的 11,383 億元相差不到 1%；利潤率要等第三季財報。",
+      "source": "ep63/cowork/staged/research-pack.md#一頁摘要（給寫稿先看）"
+    }
+  ],
+  "stock_or_financial_payoff": "聽眾能把「生意留多少錢」和「股價已經要求多少獲利」分開看，知道營收成長、利潤率和現價要求是三件事，也知道十月營收和第三季毛利率出現什麼就要改判。",
+  "next_public_checkpoint": "2026-11-10(Tue) 前公布的十月營收：緯創單月是否高於約 4,140 億元、聯茂月增是否維持正數；2026-11-14(Sat) 前的第三季財報：聯茂毛利率是否不低於 22.0%、緯創營益率是否不低於 3.7%。",
+  "conditional_topics": {
+    "performance": {
+      "applies": true,
+      "not_applicable_reason": null,
+      "denominator": "每週對帳單九檔全部列出（欣興、日月光投控、南電、景碩、緯創、緯穎、英業達、技嘉、宏捷科），不挑贏家。",
+      "basis": "ep63/weekly-scorecard-2026-10-13-data.json：2026-10-06(Tue) 收盤至 2026-10-13(Tue) 收盤、除權息還原總報酬；累計為加入日後第一個交易日開盤起。",
+      "tracking_vs_holdings_boundary": "追蹤報酬不是主持人損益；持倉標記只來自揭露 ledger（解析至 2026-10-13），本集交易事實只認本人 2026-10-14 原話「沒有新交易」。"
+    },
+    "valuation": {
+      "applies": true,
+      "not_applicable_reason": null,
+      "as_of": "2026-10-14（星期三）",
+      "method_by_subject": [
+        {
+          "ticker": "3231",
+          "name": "緯創",
+          "status": "sensitivity_only",
+          "ruler": "PE",
+          "price": {
+            "close": 187,
+            "date": "2026-10-14(Wed)"
+          },
+          "gap": "前瞻獲利有 2026-09-17 自建模型（本集已換九月實績與 GDR 後股數重算），但缺具名同期間同業前瞻倍數與近一年本身前瞻倍數區間；15 倍錨只有媒體轉述的美銀摘要。需補同業同期間倍數與 240 日倍數後才能正算價格。",
+          "sensitivity": [
+            {
+              "multiple": 10,
+              "period": "2026Q3–2027Q2 四季",
+              "required_per_share": 18.7
+            },
+            {
+              "multiple": 12,
+              "period": "2026Q3–2027Q2 四季",
+              "required_per_share": 15.58
+            },
+            {
+              "multiple": 15,
+              "period": "2026Q3–2027Q2 四季",
+              "required_per_share": 12.47
+            }
+          ]
+        },
+        {
+          "ticker": "6213",
+          "name": "聯茂",
+          "status": "sensitivity_only",
+          "ruler": "PS",
+          "price": {
+            "close": 856,
+            "date": "2026-10-14(Wed)"
+          },
+          "gap": "依估值三把尺 v1，近四季本益比逾 60 倍且營收年增逾 20%，主尺改 PS；缺近一年每日 PS 與留檔同業名單，前瞻營收只有 2026-09-16 課程研究模型。需以十月營收與第三季財報重建前瞻營收，並產 240 日每日倍數後再補。",
+          "sensitivity": [
+            {
+              "multiple": 3,
+              "period": "未來四季營收",
+              "required_per_share": 285.33
+            },
+            {
+              "multiple": 4,
+              "period": "未來四季營收",
+              "required_per_share": 214
+            },
+            {
+              "multiple": 5,
+              "period": "未來四季營收",
+              "required_per_share": 171.2
+            }
+          ]
+        },
+        {
+          "ticker": "2383",
+          "name": "台光電",
+          "status": "sensitivity_only",
+          "ruler": "PS",
+          "price": {
+            "close": 5520,
+            "date": "2026-10-14(Wed)"
+          },
+          "gap": "依估值三把尺 v1，近四季本益比逾 60 倍且營收年增逾 20%，主尺改 PS；沒有前瞻營收模型、缺近一年每日 PS 與同期間同業。需自建 2026Q4–2027Q3 營收並產 240 日每日倍數後再補。",
+          "sensitivity": [
+            {
+              "multiple": 5,
+              "period": "未來四季營收",
+              "required_per_share": 1104
+            },
+            {
+              "multiple": 6,
+              "period": "未來四季營收",
+              "required_per_share": 920
+            },
+            {
+              "multiple": 8,
+              "period": "未來四季營收",
+              "required_per_share": 690
+            }
+          ]
+        }
+      ],
+      "financial_quality_check": "CCL 三家季報淨利為「本期淨利」（含非控制權益），每股以已發行股數簡化；緯創以 Q2 歸母比例約 62% 與 GDR 後 34.30 億股計，另做含潛在股 36.78 億股壓測。聯茂毛利率單季由約 11% 跳到 22%，未證明可持續；英業達 Q2 毛利率由 5.1% 降到 4.2%、存貨半年增七成，是整機放量稀釋毛利的同層反證。台燿股數口徑不一，PS 停用、不做市值反推。同規格板材售價與原料成本沒有原件。",
+      "post_snapshot_evidence": "十月營收（申報期限 2026-11-10(Tue)）與第三季財報（申報期限 2026-11-14(Sat)）公布後重建前瞻獲利再改判；本集只講現價要求，不給合理價、目標價或情境價。"
+    }
+  },
+  "audience_evidence": {
+    "observed_facts": [
+      "官方收盤、類股指數、法人淨股數、九月營收與 Q2 單季財報見研究包來源台帳；本人 2026-10-14 原話「沒有新交易」。"
+    ],
+    "inferences": [
+      "INFERRED：盤後補判斷的上班族看到指數跌、手上的傳產或金融股卻在漲，需要先拆「電子權值被賣、錢換到別處」。",
+      "INFERRED：聽過 EP61、EP62 的老聽眾記得聯茂和九月營收全過線，會問「營收都過了，為什麼台光電還跌」。"
+    ],
+    "unknowns": [
+      "第三季毛利率與營益率；同規格板材售價與原料成本；OCP 相關原件；塑化這週上漲的公司層原因；美債殖利率與台指期未平倉不在本集原料。"
+    ],
+    "forbidden_inferences": [
+      "不得把研究位置說成主持人持有或續抱聯茂、緯創。",
+      "不得把聯茂「部分獲利了結」推成已出清或仍持有多少。",
+      "不得把研究模型價說成目前合理價或目標價。",
+      "不得寫利多已反映幾成。"
+    ]
+  },
+  "measurement": {
+    "hypothesis": "把「每 100 元營收留多少」和「現價要求第二季速度的幾倍」放在同一段對照，新聽眾能分辨生意好壞和價格貴賤是兩件事。",
+    "primary_metric": "EP63 實錄逐字稿中，聯茂對緯創的段落是否同時出現營益率比較與現價要求的獲利倍數（兩者皆出現記為 1，否則 0）。"
+  }
+}

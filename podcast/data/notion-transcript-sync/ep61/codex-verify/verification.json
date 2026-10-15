@@ -1,0 +1,407 @@
+{
+  "verdict": "PASS",
+  "verified_at": "2026-10-10T11:48:46.838550+08:00",
+  "verified_date": "2026-10-10(Sat)",
+  "reviewer": "Codex (non-author)",
+  "physical_root": "/home/chenkuichen/app/jcv-podcast/podcast",
+  "hostname": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+  "scope": "Local exact-byte verification of frozen before snapshots; no live Notion API request, no apply, no listening verification.",
+  "checks": [
+    {
+      "check": "canonical brief SHA",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "506 reading rows, exact ordered equality to source",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "heading identity and ASR status",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "EP60 heading format reference",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "SRT known normalization only",
+      "status": "PASS",
+      "detail": {
+        "raw_srt_cues": 507,
+        "normalized_cues": 506,
+        "collapsed": [
+          {
+            "at": "06:22",
+            "start": 382.82,
+            "text": "前三個月,"
+          }
+        ],
+        "fix_hits": {
+          "新興": {
+            "to": "欣興",
+            "count": 2
+          },
+          "音樂達": {
+            "to": "英業達",
+            "count": 1
+          },
+          "偽創": {
+            "to": "緯創",
+            "count": 6
+          }
+        }
+      }
+    },
+    {
+      "check": "no undeclared extra input transcript-gap-recovery.json",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "no undeclared extra input drop-cues.json",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "no undeclared extra input keep-repeats.json",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "no undeclared extra input speakers.json",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "no undeclared extra input shorts.json",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "all timing cues exact vs normalized SRT",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "all 506 words and minute timecodes match normalized SRT",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "pre-roll 0–27.44 seconds separated",
+      "status": "PASS",
+      "detail": {
+        "ad_cues": 7,
+        "host_start_seconds": 27.44
+      }
+    },
+    {
+      "check": "receipt exact bytes ep61/published-audio/asr-large-v3/ep61-firstory.srt",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "receipt exact bytes ep61/published-audio/ep61-firstory.mp3",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "receipt exact bytes tools/asr-fixes.json",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "receipt exact bytes tools/build-transcript.mjs",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "receipt exact bytes tools/lib/shorts-candidates.mjs",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "receipt exact bytes ep61/ep61-逐字稿.md",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "receipt exact bytes ep61/transcript-timing.json",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "receipt exact bytes ep61/collapsed-cues.json",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "receipt exact bytes ep61/shorts-candidates.json",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "receipt exact bytes ep61/published-audio-source.json",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "audio-source exact identity",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "authority generation 1 and exact selection receipt",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "selection exact source markdown and provenance",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "reading projection excludes internal material",
+      "status": "PASS",
+      "detail": []
+    },
+    {
+      "check": "plain reading form, no unapproved short markers",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "before same page exact title",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "68 prefix entries with complete child tree hashes",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "prefix snapshot hash matches supplied plan",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "68 top-level plus 2 narrative child blocks",
+      "status": "PASS",
+      "detail": {
+        "top_level": 68,
+        "including_children": 70
+      }
+    },
+    {
+      "check": "last three blocks are unmodified staged closing, no extra tail",
+      "status": "PASS",
+      "detail": [
+        {
+          "index": 66,
+          "id": "3f241c31-5276-8191-b52a-f6b4956033ce",
+          "type": "heading_2",
+          "text": "第三段｜持倉動作"
+        },
+        {
+          "index": 67,
+          "id": "3f241c31-5276-81f7-b4c0-e943a2ff9f50",
+          "type": "paragraph",
+          "text": "最後講一下我的動作。今天我小買了光寶科。"
+        },
+        {
+          "index": 68,
+          "id": "3f241c31-5276-812b-9d2f-e611c7a5a905",
+          "type": "paragraph",
+          "text": "韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，星期五見。"
+        }
+      ]
+    },
+    {
+      "check": "page description matches staged reading section",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "before notes field empty",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "7 append blocks independently reconstructed without text loss",
+      "status": "PASS",
+      "detail": [
+        1986,
+        1990,
+        1992,
+        1970,
+        1980,
+        1009
+      ]
+    },
+    {
+      "check": "append-only dry run no deletion/archive",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "dry-run cue source exactly equals canonical body",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "read-only CLI node tools/build-transcript.mjs ep61 --srt ep61/published-audio/asr-large-v3/ep61-firstory.srt --model large-v3 --check",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "read-only CLI node tools/build-transcript-reading-projection.mjs ep61 --check",
+      "status": "PASS",
+      "detail": null
+    },
+    {
+      "check": "all audited evidence bytes unchanged during verification",
+      "status": "PASS",
+      "detail": null
+    }
+  ],
+  "cli_checks": [
+    {
+      "argv": [
+        "node",
+        "tools/build-transcript.mjs",
+        "ep61",
+        "--srt",
+        "ep61/published-audio/asr-large-v3/ep61-firstory.srt",
+        "--model",
+        "large-v3",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "=== EP61 逐字稿 ===\n字幕末句 17:47（1068 秒）· 506 句 · 收斂重複 1 句\nASR 修正命中 3/40 條\n  ⚠ 沒命中（本集用不到，或該從表裡拿掉）：日月光跟星星、美國公在那邊、洗得上溫暖、雙脈破月線、買涮涮的錢、酒菜之聲、九菜之聲、磁帳根本、子彈幹板、華邦金人、迴圈融資、油漆燃氣、漲跌加速、幾漲幾跌、互相對坐、子彈幹嘛、租群表態、農資結構、外接來講、我是魁叔、中美金、環球金、矽晶園、遠東瀛、連總會、出全息、創新版、算總漲、量金金、微影、里程、貴買、加選、簡達、唯創、摘盤、掉軌\n\n--check：只驗不寫；短影音候選 8 個\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "node",
+        "tools/build-transcript-reading-projection.mjs",
+        "ep61",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "PASS: /home/chenkuichen/app/jcv-podcast/podcast/ep61/ep61-逐字稿.notion.md（506 句，0 支已驗短影音；僅本機閱讀投影）\n",
+      "stderr": ""
+    }
+  ],
+  "inputs": {
+    "ep61/ep61-逐字稿.notion.md": {
+      "sha256": "5200a3d63dd7220d53dc27ce10476b4658defe266b493bd2debb7ac277260779",
+      "bytes": 21899
+    },
+    "ep61/ep61-逐字稿.md": {
+      "sha256": "cf622a2b1bfb5d7ca24c0744dde0a7650c8c59e83c26877061a7a05ec566dccf",
+      "bytes": 22868
+    },
+    "ep61/published-audio/asr-large-v3/ep61-firstory.srt": {
+      "sha256": "4de053882256c8ed0274a3bba9520924f97415b9fde82b41d3437572413c58b5",
+      "bytes": 34891
+    },
+    "ep61/published-audio-source.json": {
+      "sha256": "804ce2b47be770950ffcd27d6b351b8c35dbc5530c3a01e564b148ab6708c89b",
+      "bytes": 1337
+    },
+    "ep61/transcript-receipt.json": {
+      "sha256": "e5bc9f984d81f2de2cc0957d3e5bc1303f1eba20e3f2ee3396489ce740ea8806",
+      "bytes": 2125
+    },
+    "ep61/transcript-authority.json": {
+      "sha256": "2694f8ed3a2dce2778a33016c29aee10368821f643445ba5c3378f5ad10f9d0a",
+      "bytes": 269
+    },
+    "ep61/transcript-selection.g1.json": {
+      "sha256": "037b86978d849891d47ba056479b5dc08726ff8ae3ad07f4fe1a6480b9244e7a",
+      "bytes": 1138
+    },
+    "ep61/transcript-timing.json": {
+      "sha256": "4a5954fa2cb2a9c2bf4769ab8630efd62fbfeeb132d1ba28cc24793c2ebb13f9",
+      "bytes": 82467
+    },
+    "ep61/collapsed-cues.json": {
+      "sha256": "b2be2dc6f3e908892e318795c8cdecbe5de0f83fb523144df90ea1e72c9153ac",
+      "bytes": 295
+    },
+    "tools/asr-fixes.json": {
+      "sha256": "cfa0844203f980f97ad2db733dcb682bb813aaeb579fe345a6f12a895fcbba33",
+      "bytes": 71075
+    },
+    "data/notion-transcript-sync/ep61/notion-append-only-check-summary.json": {
+      "sha256": "5471554828eae9d148616d50c72178cf8a18e029b2cf7e6f016a92284744e977",
+      "bytes": 1477
+    },
+    "data/notion-transcript-sync/ep61/notion-append-prefix.json": {
+      "sha256": "c10efbd619ce9b3bee9490d9552d20c9b6900bad677b54b1de4b14c093b4d0d5",
+      "bytes": 22243
+    },
+    "data/notion-transcript-sync/ep61/notion-append-before-blocks.json": {
+      "sha256": "acbed9188a24a3a2225d2150dcce6d40e8c135661708cb14f0fb28f2c0f760ca",
+      "bytes": 96860
+    },
+    "data/notion-transcript-sync/ep61/notion-append-before-prefix-trees.json": {
+      "sha256": "215c7dcc55492aff3192971d19d96799ff16d837d8beea6377692e782437c700",
+      "bytes": 100334
+    },
+    "data/notion-transcript-sync/ep61/notion-append-before-page.json": {
+      "sha256": "332ed0d7ac1cc3f291e4ac24834f2976f6ebe10986d1c84205db3c97bc29fbd4",
+      "bytes": 3000
+    },
+    "ep60/ep60-逐字稿.notion.md": {
+      "sha256": "2f057aa8c232baa20d62c4e1062a273b33b4f9286c7a9831864c799e6b421f78",
+      "bytes": 20254
+    },
+    "ep61/cowork/staged/broadcast-script.md": {
+      "sha256": "ee4d4509c30ffa253bab7d403d63ae859ef21d66fa5c3743c45d1eb060455776",
+      "bytes": 11706
+    },
+    "ep61/cowork/staged/title-and-description.md": {
+      "sha256": "f9c4bacf1922b41087b6f1b8e9e3b9a4ebbfbb4892be23d016deb59a7db6aefd",
+      "bytes": 4489
+    },
+    "ep61/published-audio/ep61-firstory.mp3": {
+      "sha256": "710dba71435cda6d4fcf28ea92fa954b68f8c20e0f395a81089d415bebac75ad",
+      "bytes": 17181361
+    },
+    "tools/build-transcript.mjs": {
+      "sha256": "bda9a6e167c46897ed0651429131d45e3990adc74900146098d289b55e706931",
+      "bytes": 26782
+    },
+    "tools/lib/shorts-candidates.mjs": {
+      "sha256": "d98f47e1be473506ba994b3edc49f2cd6a377982001e1932493fb11f8cd77814",
+      "bytes": 5528
+    },
+    "ep61/shorts-candidates.json": {
+      "sha256": "4ee1023b2edec07d7594def7ed95d648992a6ec761d234ac056f4e6e670de07a",
+      "bytes": 5259
+    },
+    "data/notion-transcript-sync/ep61/ep61-source-cues.txt": {
+      "sha256": "6af61fd7b9503d48590a702232214bc07bde20f41b7c03847ac9dd81660d7764",
+      "bytes": 21793
+    },
+    "tools/sync-transcript-to-notion.mjs": {
+      "sha256": "c36e301b0f50a278e4114eae715594eb0161465778ca53321a4b564add73b3ff",
+      "bytes": 127853
+    },
+    "tools/build-transcript-reading-projection.mjs": {
+      "sha256": "be02154c6258c6466df2232d299932c82d709d88c325d55640556e2351869e00",
+      "bytes": 8466
+    }
+  },
+  "limitations": [
+    "原始 SRT 507 cues，既有 builder 收斂 06:22 重複句 1 筆，套用 3 條專名規則（9 次）；閱讀投影對既有 506 句零增刪改。收斂不代表已聽校確認其為幻覺。",
+    "before 全頁有與 staged 原稿不同的既有措辭與 2 個 quote 子區塊；不將其宣稱為全頁從未手改。頁尾最後 3 blocks 與 staged 結尾相符，無額外頁尾；所有 68 blocks 及子區塊原樣保留。",
+    "本次只驗既有 before 快照；Claude apply 前由既有工具 fresh-fetch 核對固定前綴及 canonical SHA。"
+  ]
+}

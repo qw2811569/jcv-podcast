@@ -1,0 +1,51 @@
+{
+  "mode": "append-only",
+  "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959",
+  "page_title": "EP.63｜指數跌、塑化漲，強弱換了位置；台光電跌八趴、緯創不動，同一筆AI的錢誰換到更多每股獲利？",
+  "canonical_path": "/home/chenkuichen/app/jcv-podcast/podcast/ep63/ep63-逐字稿.notion.md",
+  "canonical_sha256": "bf70caed0e6dde09282b17a41788e484b3856d96848acf090656fba847b4c8d3",
+  "prefix_snapshot": "/home/chenkuichen/app/jcv-podcast/podcast/data/notion-transcript-sync/ep63/notion-append-prefix.json",
+  "prefix_snapshot_sha256": "27c1842a5e581c289d86c35f25795b8a4a1a89b215075b648a6a605e7fc4a1be",
+  "prefix_sha256": "3fd7da48cf02102e5188087b1dceebb7abdf1efd89c200a092ac841f10aa6e9c",
+  "preserved_blocks": 53,
+  "append_blocks": 8,
+  "append_type_counts": {
+    "heading_1": 1,
+    "paragraph": 7
+  },
+  "existing_transcript_blocks": 0,
+  "delete_blocks": 0,
+  "archive_blocks": 0,
+  "live_state": "append",
+  "mutation_performed": true,
+  "timecode_validation": null,
+  "fresh_prefix_sha256": "3fd7da48cf02102e5188087b1dceebb7abdf1efd89c200a092ac841f10aa6e9c",
+  "after_prefix_sha256": "3fd7da48cf02102e5188087b1dceebb7abdf1efd89c200a092ac841f10aa6e9c",
+  "prefix_sha256_match": true,
+  "total_blocks": 61,
+  "transcript_blocks": 8,
+  "transcript_block_ids": [
+    "3fa41c31-5276-81bd-af9e-eb45c9d7ecf5",
+    "3fa41c31-5276-816e-9da2-ccc36b22a164",
+    "3fa41c31-5276-8135-8bbd-ddc602e7ab75",
+    "3fa41c31-5276-817a-8340-c23ca026c587",
+    "3fa41c31-5276-819c-a11f-c43663e30c04",
+    "3fa41c31-5276-81d9-b1b3-e06727427ad5",
+    "3fa41c31-5276-81fc-95f4-de3b26d0a5b7",
+    "3fa41c31-5276-811e-8ea8-cdf894c07396"
+  ],
+  "created_block_ids": [
+    "3fa41c31-5276-81bd-af9e-eb45c9d7ecf5",
+    "3fa41c31-5276-816e-9da2-ccc36b22a164",
+    "3fa41c31-5276-8135-8bbd-ddc602e7ab75",
+    "3fa41c31-5276-817a-8340-c23ca026c587",
+    "3fa41c31-5276-819c-a11f-c43663e30c04",
+    "3fa41c31-5276-81d9-b1b3-e06727427ad5",
+    "3fa41c31-5276-81fc-95f4-de3b26d0a5b7",
+    "3fa41c31-5276-811e-8ea8-cdf894c07396"
+  ],
+  "readback_at": "2026-10-15T07:10:41.998Z",
+  "readback_sha256": "bf70caed0e6dde09282b17a41788e484b3856d96848acf090656fba847b4c8d3",
+  "readback_bytes_match": true,
+  "negative_test": null
+}

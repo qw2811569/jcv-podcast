@@ -1,0 +1,242 @@
+{
+  "schema_version": "audience-brief/v1",
+  "episode": "EP61",
+  "audience_version": "1.6",
+  "canonical_refs": [
+    {
+      "rel": "audience-and-tone.md",
+      "sha256": "a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45"
+    },
+    {
+      "rel": "voice-profile-奎叔.md",
+      "sha256": "712d15fb02da02dc3d0955034b62aa1c02875d78450b126bc34f120adb68b687"
+    },
+    {
+      "rel": "card-format-system.md",
+      "sha256": "9346e586af7c91a7aa942bf3d9c2265c246c2d61ca3c0b2d46fec2114c9a8d68"
+    }
+  ],
+  "primary_entry_state": "newcomer",
+  "secondary_entry_state": "loyal",
+  "planned_outputs": [
+    "podcast",
+    "carousel"
+  ],
+  "carousel_scopes": [
+    {
+      "scope": "每週對帳單",
+      "audience_binding": "override",
+      "named_subject": "九檔追蹤名單 2026-09-29(Tue) 至 2026-10-06(Tue) 的還原報酬，南電 +18.5% 最強、英業達 −1.0% 唯一下跌",
+      "current_conflict": "載板三家重新包辦前段，組裝層緯創、英業達仍落後；宏捷科單週反彈一成六，累計仍是全表最差。",
+      "stock_or_financial_payoff": "看懂同一份追蹤名單裡載板與組裝層的強弱差，追蹤報酬不是主持人損益。",
+      "next_public_checkpoint": "2026-10-12(Mon) 前公布的九月營收：欣興 170 億、南電 54 億、景碩 47 億三條線，以及 2026-10-13(Tue) 收盤的下一期對帳單。"
+    },
+    {
+      "scope": "本週族群榜",
+      "audience_binding": "override",
+      "named_subject": "第一段市場與族群窗口為2026-10-02(Fri)至2026-10-06(Tue)，不含10/7；強弱代表冠西電、應廣、南亞、耀穎與百達-KY，CCL同層台光電、聯茂、台燿。",
+      "current_conflict": "加權兩日+2.78%，全市場1,929檔中1,148跌、中位−0.47%；週一外資買719億撐權值，週二轉賣，材料成交集中；三家CCL在10/6成交約860億，占普通股成交6.93%。",
+      "stock_or_financial_payoff": "分清權值股撐指數和板材族群真的變強，不用指數漲跌替所有股票下結論。",
+      "next_public_checkpoint": "2026-10-12(Mon) 前 CCL 三家九月營收是否守住七、八月平均（台光電約 197 億、台燿約 59 億、聯茂約 49 億），以及投信是否續買。"
+    }
+  ],
+  "content_job_primary": "交付判讀",
+  "content_job_secondary": [
+    "公開對帳",
+    "留下下一步"
+  ],
+  "named_subject": "CCL 板材三家：台光電 2383、台燿 6274、聯茂 6213，同一波 AI 需求誰把錢留下來",
+  "current_conflict": "三家第二季毛利率、營益率全部變好，板材族群本週漲一成五、投信三家都買；但聯茂一週再漲近三成，已經比我們自己的研究模型價貴一成五，若用自選25倍反推，三家現價要求的年度每股獲利約是第二季年化速度的兩倍（25倍是研究假設，不是合理價或預測）。",
+  "one_sentence_answer": "留下最多利潤的是台光電、改善最快的是聯茂，但三家價格都已跑在財報前面，現在值得講、不是新買點，九月營收和第三季毛利率才是下一關。",
+  "minimum_context_for_newcomer": "CCL 是銅箔基板，電路板的底材，用樹脂、玻纖布和銅箔壓成；AI 伺服器要更高階、更低損耗的板材。研究位置、追蹤名單和主持人實際持倉是三件事，主持人 2026-09-21(Mon) 已確認買進聯茂；目前是否仍持有本輪未確認，口播只揭露原買進日期。",
+  "evidence": [
+    {
+      "claim": "2026Q2 單季營益率台光電 26.94%、台燿 23.48%、聯茂 16.03%；聯茂毛利率由第一季 11.42% 升到 22.02%。",
+      "source": "ep61/cowork/staged/research-pack.md#CCL 同層 Q2 財報比較"
+    },
+    {
+      "claim": "第一段2026-10-02(Fri)至2026-10-06(Tue)兩日：CCL中位+15.23%、三家全漲，全市場中位−0.47%；投信三家累計淨買、外資台燿约−563張。第二段個股回收／CCL現價換算另用2026-10-07(Wed)。",
+      "source": "ep61/cowork/staged/research-pack.md#CCL 定調的兩維以上證據"
+    },
+    {
+      "claim": "聯茂 9/30 收盤 623 元到 10/07 收盤 796 元，對 25 倍研究模型價 689.17 元的空間由 +10.6% 變成 −13.4%；緯創同期 184.5→185 元，空間維持約 45%。",
+      "source": "ep61/cowork/staged/research-pack.md#回收 W04 原承諾"
+    },
+    {
+      "claim": "第一段加權兩日+2.78%，普通股1,929檔中673漲、1,148跌；2026-10-05(Mon)上市364漲／631跌、外資約+719億，2026-10-06(Tue)外資約−66.6億、投信約−142.6億。",
+      "source": "ep61/cowork/staged/research-pack.md#兩日的盤面數字（第一段實際口播窗口）"
+    }
+  ],
+  "stock_or_financial_payoff": "聽眾能用「現在價格要求公司一年賺多少」比較同層三家，知道生意變好和現在值不值得買是兩件事，也知道九月營收跌破哪條線要改判。",
+  "next_public_checkpoint": "2026-10-12(Mon) 前九月營收守住七、八月平均算開始兌現；第三季財報（申報期限 2026-11-14(Sat)）毛利率不低於第二季才不降級。",
+  "conditional_topics": {
+    "performance": {
+      "applies": true,
+      "not_applicable_reason": null,
+      "denominator": "每週對帳單九檔全部列出（欣興、日月光投控、南電、景碩、緯創、緯穎、英業達、技嘉、宏捷科），不挑贏家。",
+      "basis": "ep61/weekly-scorecard-2026-10-06-data.json：2026-09-29(Tue) 收盤至 2026-10-06(Tue) 收盤、除權息還原總報酬；累計為加入日後首日開盤起。",
+      "tracking_vs_holdings_boundary": "追蹤報酬不是主持人損益；持倉標記只來自揭露 ledger，本集交易只認本人 2026-10-07 確認的「今天持倉只有小買光寶科」。"
+    },
+    "valuation": {
+      "applies": true,
+      "not_applicable_reason": null,
+      "as_of": "2026-10-07（星期三）",
+      "method_by_subject": [
+        {
+          "ticker": "2383",
+          "name": "台光電",
+          "status": "sensitivity_only",
+          "ruler": "PE",
+          "price": {
+            "close": 5950,
+            "date": "2026-10-07(Wed)"
+          },
+          "gap": "缺近一年本身倍數區間與同期間同業前瞻倍數，且沒有任何前瞻獲利模型；需以九月營收與 Q3 財報自建 2026Q4–2027Q3 獲利鏈後再補",
+          "sensitivity": [
+            {
+              "multiple": 20,
+              "period": "未來四季",
+              "required_per_share": 297.5
+            },
+            {
+              "multiple": 25,
+              "period": "未來四季",
+              "required_per_share": 238
+            },
+            {
+              "multiple": 30,
+              "period": "未來四季",
+              "required_per_share": 198.33
+            }
+          ]
+        },
+        {
+          "ticker": "6274",
+          "name": "台燿",
+          "status": "sensitivity_only",
+          "ruler": "PE",
+          "price": {
+            "close": 1720,
+            "date": "2026-10-07(Wed)"
+          },
+          "gap": "缺近一年本身倍數區間（valuation.json 只有截至 2026-09-07 的三年分位）與同期間同業前瞻倍數（25 倍是自家研究假設、無具名來源）；前瞻獲利只有 2026-09-16 課程模型，需以九月營收與 Q3 財報重建後再補；另 P/S 因股數口徑不一停用",
+          "sensitivity": [
+            {
+              "multiple": 20,
+              "period": "未來四季",
+              "required_per_share": 86
+            },
+            {
+              "multiple": 25,
+              "period": "未來四季",
+              "required_per_share": 68.8
+            },
+            {
+              "multiple": 30,
+              "period": "未來四季",
+              "required_per_share": 57.33
+            }
+          ]
+        },
+        {
+          "ticker": "6213",
+          "name": "聯茂",
+          "status": "sensitivity_only",
+          "ruler": "PE",
+          "price": {
+            "close": 796,
+            "date": "2026-10-07(Wed)"
+          },
+          "gap": "缺近一年本身倍數區間（valuation.json 只有截至 2026-09-07 的三年分位）與同期間同業前瞻倍數（25 倍是自家研究假設、無具名來源）；前瞻獲利只有 2026-09-16 課程模型，需以九月營收與 Q3 財報重建後再補",
+          "sensitivity": [
+            {
+              "multiple": 20,
+              "period": "未來四季",
+              "required_per_share": 39.8
+            },
+            {
+              "multiple": 25,
+              "period": "未來四季",
+              "required_per_share": 31.84
+            },
+            {
+              "multiple": 30,
+              "period": "未來四季",
+              "required_per_share": 26.53
+            }
+          ]
+        },
+        {
+          "ticker": "3231",
+          "name": "緯創",
+          "status": "sensitivity_only",
+          "ruler": "PE",
+          "price": {
+            "close": 185,
+            "date": "2026-10-07(Wed)"
+          },
+          "gap": "前瞻獲利只有 2026-09-17 自建模型與 9/16 價格基準、15 倍錨僅媒體轉述，缺具名同期間同業倍數與近一年本身區間重算；九月營收公布後再補",
+          "sensitivity": [
+            {
+              "multiple": 12,
+              "period": "未來四季",
+              "required_per_share": 15.42
+            },
+            {
+              "multiple": 15,
+              "period": "未來四季",
+              "required_per_share": 12.33
+            }
+          ]
+        },
+        {
+          "ticker": "6442",
+          "name": "光聖",
+          "status": "sensitivity_only",
+          "ruler": "PE",
+          "price": {
+            "close": 1815,
+            "date": "2026-10-07(Wed)"
+          },
+          "gap": "35 倍是研究情境、缺具名同期間同業前瞻倍數與近一年本身區間；前瞻獲利為 9/16 課程模型，需以九月營收重建",
+          "sensitivity": [
+            {
+              "multiple": 30,
+              "period": "未來四季",
+              "required_per_share": 60.5
+            },
+            {
+              "multiple": 35,
+              "period": "未來四季",
+              "required_per_share": 51.86
+            }
+          ]
+        }
+      ],
+      "financial_quality_check": "CCL 三家季報淨利為「本期淨利」（含非控制權益）非歸母；第二季每股年化為上半年 EPS×第二季淨利占比的近似；聯茂毛利率單季由 11.42% 跳到 22.02%，未證明可持續；台燿股數口徑不一不做市值反推；同規格售價與原料成本無原件。",
+      "post_snapshot_evidence": "九月營收（最晚 2026-10-12(Mon)）與第三季財報（申報期限 2026-11-14(Sat)）公布後重建前瞻獲利再改判；本集不給合理價、目標價或情境價。"
+    }
+  },
+  "audience_evidence": {
+    "observed_facts": [
+      "官方收盤、法人淨股數、月營收與季報數字見研究包來源台帳；本人 2026-10-07 原話「今天持倉只有小買光寶科」。"
+    ],
+    "inferences": [
+      "INFERRED：盤後補判斷的上班族看到加權創高卻手上股票沒漲，需要先拆「權值撐指數、多數股票下跌」。",
+      "INFERRED：聽過 EP59 的老聽眾記得聯茂 44 倍那段，會問一週又漲三成之後怎麼看。"
+    ],
+    "unknowns": [
+      "CCL 三家九月營收；同規格板材售價與原料成本；第三季毛利率；台燿外資賣超原因；EP59 實錄未綁進本集。"
+    ],
+    "forbidden_inferences": [
+      "不得把研究位置說成主持人持有或續抱 CCL。",
+      "不得替「小買光寶科」補理由或連到 CCL。",
+      "不得把 689.17 元或 1,372.32 元說成目前合理價。",
+      "不得寫利多已反映幾成。"
+    ]
+  },
+  "measurement": {
+    "hypothesis": "把「生意變好」和「現在價格要求多少獲利」分成兩句講，能讓新聽眾分辨同一族群的強勢與買點。",
+    "primary_metric": "EP61 實錄逐字稿中，CCL 段落是否同時出現第二季營益率比較與「現價要求的每股獲利」（兩者皆出現記為 1，否則 0）。"
+  }
+}

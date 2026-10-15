@@ -1,0 +1,59 @@
+{
+  "_purpose": "卡圖 ↔ 資料源的綁定。只 hash PNG／JPEG 檔案的話，用錯資料 render 的圖只要沒人動它就永遠通過。",
+  "_decoded_note": "output hash 用解碼後的像素，不是檔案 bytes——PNG 重壓縮或 JPEG metadata 改寫會換 bytes但畫面可能不變，用檔案 hash 會製造假警報。",
+  "schema_version": 2,
+  "card_roles": {
+    "每週對帳單/EP63-每週對帳單-2026-10-13.jpg": "weekly_scorecard"
+  },
+  "render_fingerprint": {
+    "shared": [
+      "tools/render-card.mjs:absent",
+      "tools/lib/card-render.mjs:absent",
+      "tools/lib/episode-artifacts.mjs:04e45807fbce090c",
+      "tools/gen-weekly-scorecard.mjs:b37148a897cfb817",
+      "tools/lib/scorecard-render.mjs:90fb86915a8eb812",
+      "tools/lib/scorecard-sources.mjs:b02083792df6d43c",
+      "tools/lib/correction-display-decisions.mjs:94df0f65b30583b0"
+    ],
+    "episode_local": [],
+    "font_files": [
+      {
+        "url": "file:///home/chenkuichen/app/jcv-podcast/podcast/vendor/fonts/NotoSansTC-VariableFont_wght.ttf",
+        "path": "/home/chenkuichen/app/jcv-podcast/podcast/vendor/fonts/NotoSansTC-VariableFont_wght.ttf",
+        "sha256": "864727d210d54f2537bbe23b3a839436c3992af72de9322af5270897246bd44f",
+        "declared_in": [
+          "每週對帳單/EP63-每週對帳單-2026-10-13.html"
+        ]
+      }
+    ],
+    "shared_dependency_paths": [
+      "tools/gen-weekly-scorecard.mjs",
+      "tools/lib/card-render.mjs",
+      "tools/lib/correction-display-decisions.mjs",
+      "tools/lib/episode-artifacts.mjs",
+      "tools/lib/scorecard-render.mjs",
+      "tools/lib/scorecard-sources.mjs",
+      "tools/render-card.mjs"
+    ]
+  },
+  "episode": "EP63",
+  "recorded_at": "2026-10-14 17:33:24",
+  "source_hashes": {
+    "deliverables.json": "d40f9f623cf01d7cd5b828fb880a4003758ce9873d80da845bf24efddf958368",
+    "sector-board.json": "09923a75daf9ac42b4603540c03d48f18d61856c82fa76ab060cc0e939325da9",
+    "market-pack.json": "8116e8ea92261f7df624b65f210f8811e6ba422aeec46aafde7767a2ab52e610",
+    "weekly-scorecard-2026-10-13-data.json": "62619f908a6d33338ba5a33eb8f112eda4de50db36f4c56fd77ed0a238a6229e"
+  },
+  "template_hashes": {
+    "每週對帳單/EP63-每週對帳單-2026-10-13.html": "814b4a77ad3592b7924e0e71e864b227faced0fe921c4e43a2be338ab5131a32"
+  },
+  "cards": [
+    {
+      "rel": "每週對帳單/EP63-每週對帳單-2026-10-13.jpg",
+      "hash": "c854291335c68ce48b15038b7960163307fa464ee96de09bdc7ff8f2531a3524",
+      "size": "1080x1920",
+      "method": "ffmpeg_rgba_pixels"
+    }
+  ],
+  "audit_history": []
+}

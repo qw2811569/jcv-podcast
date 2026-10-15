@@ -1,0 +1,34 @@
+{
+  "schema_version": "post-recording-canonical-promotion/v1",
+  "episode": "ep63",
+  "air_date": "2026-10-14",
+  "promoted_at": "2026-10-14T12:04:35Z",
+  "by": "Claude Code（主 session，Code 角色）",
+  "promoted": [
+    {
+      "from": "ep63/cowork/staged/broadcast-script.md",
+      "to": "ep63/draft.md",
+      "sha256": "27fedb802788439606a04daeb3c47b9904c551164e88ccdf2adbc0b49802852f",
+      "bytes": 10554
+    },
+    {
+      "from": "ep63/cowork/staged/title-and-description.md",
+      "to": "ep63/title-and-description.md",
+      "sha256": "78082b91bf33f21d60b8166ed2054131335c9d48c1a2f5e254fbb397f7cfb041",
+      "bytes": 4062
+    }
+  ],
+  "not_promoted": [
+    {
+      "path": "ep63/cowork/staged/research-pack.md",
+      "reason": "錄前互審第 3 輪 Claude／Codex 皆因研究包第 9、93、98、152、165、252、436、486 行舊斷言 REJECT；writing brief 已消費、受控重綁入口未實作，不升格為 research.md"
+    }
+  ],
+  "basis": [
+    "本人 2026-10-14(Wed) 對話選「現在送 Notion，我直接錄」，Notion 草稿同步 projection 77927ce2…（staged-notion-sync.json）即本次升格的同一版稿與標題",
+    "錄前互審第 3 輪（data/delivery-jobs/ep63/round-3）Claude 與 Codex 均確認口播稿與標題已解決公開面問題，快照 SHA 與本次來源相同",
+    "本人 2026-10-14(Wed) 回報「錄完了」，ep63/cowork/recording-completed.json 已落檔（RECORDED_PROTECTED）",
+    "先例：tools/promote-ep56-recording-set.mjs（staged exact bytes → canonical）"
+  ],
+  "scope": "錄後 canonical 稿件與標題，供族群榜定調卡、錄後 audience/handoff 綁定；不是 recording-ready 收據、不是錄前雙方 ACCEPT、不改 Notion、不代表研究包已修"
+}

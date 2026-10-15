@@ -1,0 +1,244 @@
+{
+  "episode": "EP62",
+  "issued_at": "2026-10-10",
+  "card_source": "ep62/下週族群風向/EP62-下週族群風向.html",
+  "card_html_sha256": "8c765e6da173ca48aafcb74335b605ad39710bc4b396d33b844ba58ecdf18f9e",
+  "forecast_role_policy": "quadrants-v2",
+  "scoring_basis": "計分只算卡④點名的正式預測；證據頁只補理由，卡③只回顧已發生的籌碼，都不會多算一檔。",
+  "benchmark": "profile-specific：①研究主線採首個交易日開盤→最後交易日收盤絕對總報酬；②③④依各自 contract profile",
+  "window": {
+    "start": "2026-10-12",
+    "end": "2026-10-16",
+    "source": "卡④觀察週（文字日期）"
+  },
+  "reveal_episode": null,
+  "published_at": null,
+  "published_urls": [],
+  "published_versions": [],
+  "assets": [
+    {
+      "file": "EP62-下週族群風向-01-封面.png",
+      "sha256": "6b9c49b1936df2be91ed41264ede191e4b407b4320133ff9d00949c205ab01ca",
+      "bytes": 121845
+    },
+    {
+      "file": "EP62-下週族群風向-02-上週開獎.png",
+      "sha256": "a963232787c33cc5d4ecfc6daba51500499adb0ddc820d041c3ceecf97a3be45",
+      "bytes": 181471
+    },
+    {
+      "file": "EP62-下週族群風向-03-籌碼矩陣.png",
+      "sha256": "8456517fe2db022eb3de55ed303ca607e4927e0680f85ca161e92f55f1285a8a",
+      "bytes": 142010
+    },
+    {
+      "file": "EP62-下週族群風向-04-排行.png",
+      "sha256": "2cde3ee78ad6bd10d9c8ac6260fe2465ba9ff504313a1b68427ff527677b2770",
+      "bytes": 151565
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "EP62-6672",
+      "code": "6672",
+      "name": "騰輝電子-KY",
+      "card_role": "quadrants",
+      "quadrant": 2,
+      "slot": "已發動 · 追高別上",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "新訊號",
+      "source_status_code": "new_signal",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "q": 0.034574,
+        "foreign_lots": 443.936,
+        "trust_lots": 199,
+        "recent2_foreign": 374.025,
+        "recent2_trust": 199,
+        "price_state": "expressed",
+        "raw_return_pct": 26.42369,
+        "excess_pct_points": 24.695609,
+        "avg_daily_volume_lots": 5755.731,
+        "industry": "電子零組件",
+        "q2_entry_class": "new",
+        "q2_entry_rule_id": "q2_new_raw_weekly_return_gt_20",
+        "q2_entry_gate_pass": true
+      }
+    },
+    {
+      "call_id": "EP62-4979",
+      "code": "4979",
+      "name": "華星光",
+      "card_role": "quadrants",
+      "quadrant": 3,
+      "slot": "雙賣，流出要避",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "流出要避",
+      "source_status_code": "flow_out_avoid",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "q": -0.274107,
+        "foreign_lots": -1192.6,
+        "trust_lots": -1948,
+        "recent2_foreign": -579.964,
+        "recent2_trust": -1052,
+        "price_state": "building",
+        "raw_return_pct": -3.418803,
+        "excess_pct_points": -3.367273,
+        "avg_daily_volume_lots": 7106.711,
+        "industry": "通信網路",
+        "q2_entry_class": null,
+        "q2_entry_rule_id": null,
+        "q2_entry_gate_pass": null
+      }
+    },
+    {
+      "call_id": "EP62-2449",
+      "code": "2449",
+      "name": "京元電子",
+      "card_role": "quadrants",
+      "quadrant": 3,
+      "slot": "雙賣，流出要避",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "流出要避",
+      "source_status_code": "flow_out_avoid",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "q": -0.37726,
+        "foreign_lots": -11156.213,
+        "trust_lots": -8729.667,
+        "recent2_foreign": -4321.812,
+        "recent2_trust": -8597.248,
+        "price_state": "building",
+        "raw_return_pct": 3.045685,
+        "excess_pct_points": 1.317604,
+        "avg_daily_volume_lots": 29571.682,
+        "industry": "半導體",
+        "q2_entry_class": "new",
+        "q2_entry_rule_id": "q2_new_raw_weekly_return_gt_20",
+        "q2_entry_gate_pass": false
+      }
+    },
+    {
+      "call_id": "EP62-6805",
+      "code": "6805",
+      "name": "富世達",
+      "card_role": "quadrants",
+      "quadrant": 4,
+      "slot": "看戲別當佈局",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "看戲別當佈局",
+      "source_status_code": "divergence_watch_only",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "q": -1.004118,
+        "foreign_lots": 920.597,
+        "trust_lots": -1815,
+        "recent2_foreign": 154.311,
+        "recent2_trust": -265,
+        "price_state": "latent",
+        "raw_return_pct": 2.597403,
+        "excess_pct_points": 0.869322,
+        "avg_daily_volume_lots": 1807.556,
+        "industry": "電子零組件",
+        "q2_entry_class": null,
+        "q2_entry_rule_id": null,
+        "q2_entry_gate_pass": null
+      }
+    },
+    {
+      "call_id": "EP62-8021",
+      "code": "8021",
+      "name": "尖點",
+      "card_role": "quadrants",
+      "quadrant": 4,
+      "slot": "看戲別當佈局",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "看戲別當佈局",
+      "source_status_code": "divergence_watch_only",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "q": -0.092172,
+        "foreign_lots": -865.205,
+        "trust_lots": 1596,
+        "recent2_foreign": -996.03,
+        "recent2_trust": 335,
+        "price_state": "latent",
+        "raw_return_pct": 0.723327,
+        "excess_pct_points": -0.340978,
+        "avg_daily_volume_lots": 9386.812,
+        "industry": "其他電子",
+        "q2_entry_class": null,
+        "q2_entry_rule_id": null,
+        "q2_entry_gate_pass": null
+      }
+    }
+  ],
+  "disclosure": [
+    {
+      "code": "6672",
+      "name": "騰輝電子-KY",
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "nature": "② 已發動",
+      "scored": false,
+      "is_recommendation": false,
+      "note": "卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）"
+    },
+    {
+      "code": "4979",
+      "name": "華星光",
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "nature": "③ 雙賣風險",
+      "scored": false,
+      "is_recommendation": false,
+      "note": "卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）"
+    },
+    {
+      "code": "2449",
+      "name": "京元電子",
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "nature": "③ 雙賣風險",
+      "scored": false,
+      "is_recommendation": false,
+      "note": "卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）"
+    },
+    {
+      "code": "6805",
+      "name": "富世達",
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "nature": "④ 法人分歧",
+      "scored": false,
+      "is_recommendation": false,
+      "note": "卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）"
+    },
+    {
+      "code": "8021",
+      "name": "尖點",
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "nature": "④ 法人分歧",
+      "scored": false,
+      "is_recommendation": false,
+      "note": "卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）"
+    }
+  ]
+}

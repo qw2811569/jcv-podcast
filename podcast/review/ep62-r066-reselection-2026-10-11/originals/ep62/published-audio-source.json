@@ -1,0 +1,15 @@
+{
+  "episode": "ep62",
+  "kind": "official_published_audio_not_recording_master",
+  "feed_url": "https://open.firstory.me/rss/user/cmmlxzdca1gpj01y9fau407u4",
+  "guid": "cmv161a1l054z01xn1g3g1axp",
+  "title": "EP.62｜「川湖營收年增兩倍卻連吞兩根跌停」外資連三賣下，下週台積電法說必看哪 2 條線？",
+  "published_at": "2026-10-09T16:17:25Z",
+  "verification": "Firstory RSS 同一 item 的 enclosure 指向 file.cdn.firstory.me 原檔；2026-10-10 直接下載原檔（不經 m.cdn 追蹤轉址）。本 item 的 enclosure length 為 0（RSS 未提供大小），改以實際下載 bytes 與檔案 SHA-256 存證。不代表錄音母帶或聽校。",
+  "path": "ep62/published-audio/ep62-firstory.mp3",
+  "bytes": 25097517,
+  "sha256": "ee7a679afcb66b14801712cba21158f5a2989a2e691fcb44d8df873955013733",
+  "duration_seconds": 1568.568,
+  "pre_roll_ad": null,
+  "transcript_policy": "本逐字稿來自正式上架音檔的離線 ASR，非錄音母帶；尚未全篇人工聽校，只供搜尋與校對。播前口播稿只用於專名辨識與差異比對，不覆寫實錄；股名、數字、口誤及其他疑點須回聽音檔後才能當作定稿或引用。本集上架音檔開頭即主持人開場，無插播廣告。"
+}

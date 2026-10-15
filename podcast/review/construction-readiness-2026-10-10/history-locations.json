@@ -1,0 +1,40 @@
+{
+  "purpose": "metadata locations only; not full histories read or frozen",
+  "sources": [
+    {
+      "path": "/home/chenkuichen/.pi/agent/sessions/--home-chenkuichen-app-jcv-podcast--/2026-10-07T11-38-19-538Z_01a11628-4211-710b-8cd7-198cb77a249a.jsonl",
+      "bytes": 8984218,
+      "matched_fragment": "01a11628"
+    },
+    {
+      "path": "/home/chenkuichen/.pi/agent/sessions/--home-chenkuichen-app-jcv-podcast--/2026-10-09T12-41-45-830Z_01a120af-0e65-76b1-b4a3-4320ce9c23cb.jsonl",
+      "bytes": 5714661,
+      "matched_fragment": "01a120af"
+    },
+    {
+      "path": "/home/chenkuichen/.claude/projects/-home-chenkuichen-app-jcv-podcast/0f9f8cb5-0112-4811-a9c9-08fffb8c18e5.jsonl",
+      "bytes": 27832845,
+      "matched_fragment": "0f9f8cb5"
+    },
+    {
+      "path": "/home/chenkuichen/.codex/sessions/2026/09/01/rollout-2026-09-01T13-15-04-01a05b64-7143-7a93-bf30-7fcd130acdb4.jsonl",
+      "bytes": 2749477984,
+      "matched_fragment": "01a05b64"
+    },
+    {
+      "path": "/home/chenkuichen/.codex/sessions/2026/09/12/rollout-2026-09-12T18-14-01-01a05b64-7143-7a93-bf30-7fcd130acdb4_01a0951c-19d3-7a33-afa4-da4d53975367.jsonl",
+      "bytes": 1970328959,
+      "matched_fragment": "01a05b64"
+    },
+    {
+      "path": "/home/chenkuichen/.codex/sessions/2026/09/12/rollout-2026-09-12T18-14-01-01a05b64-7143-7a93-bf30-7fcd130acdb4_01a0951c-19d3-7a33-afa4-da4d53975367.jsonl",
+      "bytes": 1970328959,
+      "matched_fragment": "01a0951c"
+    },
+    {
+      "path": "/home/chenkuichen/.codex/sessions/2026/10/04/rollout-2026-10-04T00-40-39-01a102a3-9cb0-71d0-bbb7-55cf7375064d.jsonl",
+      "bytes": 16635428,
+      "matched_fragment": "01a102a3"
+    }
+  ]
+}

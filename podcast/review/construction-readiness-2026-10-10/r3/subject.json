@@ -1,0 +1,56 @@
+{
+  "subject_sha256": "0c1b8c6b03e5c6f7dbb54b5c7c3fab43a0840e13bb5124bdde1466774e8ac7c6",
+  "algorithm": "sha256(name+NUL+bytes+NUL) in declared FILES order",
+  "files": [
+    {
+      "path": "PROPOSAL.md",
+      "sha256": "dd29a958d11a79ac48e2e5a850ebf057c1c5b14f8291bb8cf23e52d469a261ca",
+      "bytes": 16000
+    },
+    {
+      "path": "REQUIREMENTS.md",
+      "sha256": "941464c3bc038d1fb718b3ecd734f1da77d94f3cbfefa9f4d9662f027ff2af8f",
+      "bytes": 8794
+    },
+    {
+      "path": "START-HERE.md",
+      "sha256": "24636d056954687571639d89241624182bfdf326a63ab49629cb70d6a264b5e1",
+      "bytes": 3749
+    },
+    {
+      "path": "CURRENT-GAPS.md",
+      "sha256": "a750f66a9835882ad85e09b40d8afe921397eb4b1921171968e4dc1f81cb4ee8",
+      "bytes": 3843
+    },
+    {
+      "path": "USER-INTENT.md",
+      "sha256": "733a2dad419f9fb5857e9972162f9683bee2963da41de1f5863794babc8f40a3",
+      "bytes": 1787
+    },
+    {
+      "path": "HISTORY.md",
+      "sha256": "a9539accfb29ade967f4505fe908d321d01d9c640c4d1f6d703d3abfd6a0963f",
+      "bytes": 7191
+    },
+    {
+      "path": "RULING-COVERAGE.json",
+      "sha256": "d6ae0ddcbb6acf3d4df72dde031228e1529204dca3a1deee76c93eb36dd51aef",
+      "bytes": 36449
+    },
+    {
+      "path": "verify-package.py",
+      "sha256": "4602879d9892cce6788a92b8cf157b26030b9f88de1be273e8f1ed2ca7d653a2",
+      "bytes": 3612
+    },
+    {
+      "path": "verify-package.test.py",
+      "sha256": "a650003ea97bae66a1b088d6448b17d6eb043cbf6b5faa89fb89d7f9843972b9",
+      "bytes": 5288
+    },
+    {
+      "path": "freeze-review.py",
+      "sha256": "1a63d5fb3576e44b9b453cbddda252e30c71b1532fc60eef2e803b535abdfb03",
+      "bytes": 1399
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+COMMAND: node tools/build-transcript.mjs ep61 --srt ep61/published-audio/asr-large-v3/ep61-firstory.srt --model large-v3 --audio ep61/published-audio/ep61-firstory.mp3 --check
+EXIT: 0
+=== EP61 逐字稿 ===
+字幕末句 17:47（1068 秒）· 506 句 · 收斂重複 1 句
+ASR 修正命中 62/99 條
+  ⚠ 沒命中（本集用不到，或該從表裡拿掉）：日月光跟星星、美國公在那邊、洗得上溫暖、雙脈破月線、買涮涮的錢、酒菜之聲、九菜之聲、磁帳根本、子彈幹板、華邦金人、迴圈融資、油漆燃氣、漲跌加速、幾漲幾跌、互相對坐、子彈幹嘛、租群表態、農資結構、外接來講、我是魁叔、中美金、環球金、矽晶園、遠東瀛、連總會、出全息、創新版、算總漲、量金金、微影、里程、貴買、加選、簡達、唯創、摘盤、掉軌
+
+--check：只驗不寫；短影音候選 8 個

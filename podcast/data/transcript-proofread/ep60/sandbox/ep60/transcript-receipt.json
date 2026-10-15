@@ -1,0 +1,75 @@
+{
+  "schema_version": "podcast-transcript-receipt/v1",
+  "episode": "ep60",
+  "review_status": "asr_draft",
+  "asr_model": "mlx-turbo",
+  "source_srt": {
+    "path": "ep60/published-audio/ep60-firstory.mlx-turbo.srt",
+    "sha256": "74008e751718c1d82120fd83dc9f840f361053a075b8e1751d58427d4d90786a",
+    "bytes": 34012
+  },
+  "source_audio": {
+    "binding": "published_audio_source",
+    "path": "ep60/published-audio/ep60-firstory.mp3",
+    "sha256": "e4de090c95e0f8810fd68967a498ecf3ae859a17c97b10d17f5d611fac77422c",
+    "bytes": 17227437,
+    "verified_against_file": true
+  },
+  "asr_fixes": {
+    "path": "tools/asr-fixes.json",
+    "sha256": "f37a3483f079e29cb8e6539bffa61af83034f7b5b0a284e57dfa174ffefca76e",
+    "bytes": 74799
+  },
+  "producer": [
+    {
+      "path": "tools/build-transcript.mjs",
+      "sha256": "bda9a6e167c46897ed0651429131d45e3990adc74900146098d289b55e706931",
+      "bytes": 26782
+    },
+    {
+      "path": "tools/lib/shorts-candidates.mjs",
+      "sha256": "d98f47e1be473506ba994b3edc49f2cd6a377982001e1932493fb11f8cd77814",
+      "bytes": 5528
+    }
+  ],
+  "episode_inputs": [
+    {
+      "role": "gap_recovery",
+      "path": "ep60/transcript-gap-recovery.json",
+      "sha256": "2edfb2d1b27b99c6ee729ad82b04b96f05bd34c7b7960e004a70efa2b89b8f78",
+      "bytes": 5712
+    },
+    {
+      "role": "published_audio_source",
+      "path": "ep60/published-audio-source.json",
+      "sha256": "39b9b2b327b09769d971f5d1d5412276562f0e3d8b8b319ca596b1d26a290c7e",
+      "bytes": 1010
+    }
+  ],
+  "outputs": [
+    {
+      "role": "transcript_markdown",
+      "path": "ep60/ep60-逐字稿.md",
+      "sha256": "132d9cea545d17db78021f556242a2bbe3593ff2927d71bb3799da4a2d40d6c1",
+      "bytes": 21179
+    },
+    {
+      "role": "transcript_timing",
+      "path": "ep60/transcript-timing.json",
+      "sha256": "7ea59baac8e8f0a553f200700c978a6cb7aa821afc9db2da273a05e9af3a4f7e",
+      "bytes": 86636
+    },
+    {
+      "role": "collapsed_cues",
+      "path": "ep60/collapsed-cues.json",
+      "sha256": "8ad2a83d6e7d5c7b65c7d335d38bfbe35a7e39c3fd48dd0accadee17e5cbc11f",
+      "bytes": 206
+    },
+    {
+      "role": "shorts_candidates",
+      "path": "ep60/shorts-candidates.json",
+      "sha256": "eb727920cf80956edf0bf7548b634a4a7878f7160ef60e01f1c28d951a7523ed",
+      "bytes": 5380
+    }
+  ]
+}

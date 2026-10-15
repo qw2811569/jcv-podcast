@@ -1,0 +1,13 @@
+{
+  "episode": "ep61",
+  "_why": "被當成 ASR 重複吐句刪掉的行。刪錯了就把該筆抄進 keep-repeats.json。",
+  "collapsed": [
+    {
+      "at": "06:22",
+      "start": 382.82,
+      "text": "前三個月,"
+    }
+  ],
+  "kept_by_keep_repeats": [],
+  "dropped_by_drop_cues": []
+}

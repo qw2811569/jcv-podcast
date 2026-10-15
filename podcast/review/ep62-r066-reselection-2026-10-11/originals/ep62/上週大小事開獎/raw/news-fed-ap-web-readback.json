@@ -1,0 +1,8 @@
+{
+  "source_url": "https://apnews.com/article/b7ed20e31e1a6fa5da6d78e5fe35b0c3",
+  "publication_date": "2026-10-07(Wed)",
+  "retrieved_at": "2026-10-09T12:07:00.293630+00:00",
+  "method": "web.run search_query full article readback",
+  "excerpt": "Most Federal Reserve officials expect that another interest rate increase will likely be needed this year to combat inflation",
+  "origin_http_attempt": "403; stored separately, not treated as a fetched article HTML"
+}

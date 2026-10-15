@@ -1,0 +1,8 @@
+{
+  "source_url": "https://investor.tsmc.com/english/financial-calendar",
+  "method": "web.run open/find readback",
+  "retrieved_at": "2026-10-09T12:14:13.918538+00:00",
+  "source_excerpt": "October 15, 2026 (Thu) TSMC 3Q'26 Results - Earnings Conference and Conference Call",
+  "event_date": "2026-10-15(Thu)",
+  "origin_http_attempt": "403 challenge HTML stored separately; not the evidence"
+}

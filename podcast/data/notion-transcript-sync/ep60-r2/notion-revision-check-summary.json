@@ -1,0 +1,33 @@
+{
+  "mode": "append-transcript-revision",
+  "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0",
+  "prefix_snapshot_sha256": "5d8a4982c6fa717871197f4e4cac30ed20e61c8b87bdfcc689626859b7dd942d",
+  "live_tail_sha256": "33074d7a0a873362a346af21698173902e8e95e7084ad516a5a9c69de309ea27",
+  "prefix_blocks": 63,
+  "prefix_recursive_blocks": 63,
+  "tail_blocks": 6,
+  "tail_recursive_blocks": 7,
+  "classification_counts": {
+    "asr": 7,
+    "projection": 310,
+    "both": 224,
+    "unclassified": 0,
+    "historical": 9
+  },
+  "eligible": true,
+  "timecode_validation": {
+    "narrationLines": 550,
+    "prefixedNarrationLines": 0,
+    "shortVideoNarrationLines": 0,
+    "shortVideoStarts": 0,
+    "shortVideoEnds": 0,
+    "acceptedMalformedMarkers": false,
+    "acceptedUnknownMarkerLines": [],
+    "acceptedBlankNarrationLines": [],
+    "asrMarkerCount": 0,
+    "allSourceLinesMatched": true,
+    "sampleCount": 10,
+    "samplePath": "/home/chenkuichen/app/jcv-podcast/podcast/data/notion-transcript-sync/ep60-r2/notion-timecode-sample-10.json"
+  },
+  "mutation_performed": false
+}

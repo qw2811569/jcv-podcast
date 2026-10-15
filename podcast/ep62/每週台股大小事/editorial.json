@@ -1,0 +1,122 @@
+{
+  "schema_version": "weekly-taiwan-watch-editorial/v3",
+  "scope_id": "weekly_taiwan_watch",
+  "episode": "EP62",
+  "window": {
+    "start": "2026-10-12",
+    "end": "2026-10-16",
+    "timezone": "Asia/Taipei"
+  },
+  "calendar_sha256": "60c327004dab591a3b71a24175fe400b8e900a6235098bdda5ab90c6831d3356",
+  "authored_from": "本人2026-10-09最新修卡brief；ep62/cowork/staged/broadcast-script.md friday-outlook及兩個event-forward段；event-forward-register.json。兩件上游拆三個未來檢查點，法說與隔日收盤分頁，沒有新增投資結論。",
+  "cover": {
+    "kicker": "九月營收已公布，改看月增",
+    "headline": "每週台股大小事",
+    "question": "2026-10-02(Fri)收盤至2026-10-08(Thu)，加權漲1.7%。上市外資最後三天賣超約956億（不含外資自營商）。",
+    "scope": "國慶連假後五個交易日",
+    "date_range": "2026-10-12(Mon) 至 2026-10-16(Fri)",
+    "box_label": "本週判讀主軸",
+    "footer_left": "台灣事件 × 3",
+    "footer_right": "全球事件 × 0｜收盤截至 2026-10-08(Thu)"
+  },
+  "slots": [
+    {
+      "role": "preview-1",
+      "event_id": "tw-ccl-trust-check-20261012",
+      "evidence_claim_ids": [
+        "ccl-revenue-and-trust-check",
+        "cover-market-context"
+      ],
+      "section": "preview",
+      "box_label": "重點看什麼",
+      "date_label": "2026-10-12(Mon) 至 2026-10-13(Tue)",
+      "tone": "light",
+      "time_label": "兩天各看三家合計",
+      "headline": "材料第一，投信還買嗎？",
+      "watch": "台光電、台燿、聯茂每天投信合計，連兩天賣超就退第二。",
+      "details": [
+        {
+          "label": "沒連兩賣",
+          "text": "材料維持第一。"
+        },
+        {
+          "label": "連兩天賣超",
+          "text": "材料退到第二那群；這段不追。",
+          "hero": true
+        },
+        {
+          "label": "第二那群",
+          "text": "矽格、欣興、被動元件。"
+        }
+      ]
+    },
+    {
+      "role": "preview-2",
+      "event_id": "tw-tsmc-conference-20261015",
+      "evidence_claim_ids": [
+        "tsmc-guidance-check"
+      ],
+      "section": "preview",
+      "box_label": "重點看什麼",
+      "date_label": "2026-10-15(Thu)",
+      "tone": "light",
+      "time_label": "14:00 線上法說",
+      "footer_note": "指引採美元同幣別比較",
+      "headline": "台積電法說，需求再往上？",
+      "watch": "第四季美元營收指引中間值，高於第三季美元實績，且明年先進封裝續擴，測試留候選。",
+      "details": [
+        {
+          "label": "低於第三季",
+          "text": "測試、材料往後排。",
+          "hero": true
+        },
+        {
+          "label": "測試候選",
+          "text": "矽格、台星科。"
+        },
+        {
+          "label": "營收已公布",
+          "text": "第三季合計新台幣1兆4,942億元。"
+        }
+      ]
+    },
+    {
+      "role": "preview-3",
+      "event_id": "tw-tsmc-close-check-20261016",
+      "evidence_claim_ids": [
+        "tsmc-post-conference-close"
+      ],
+      "section": "preview",
+      "box_label": "重點看什麼",
+      "date_label": "2026-10-16(Fri)",
+      "tone": "dark",
+      "time_label": "法說後第一個收盤",
+      "footer_note": "價格比較基準為2026-10-08(Thu)",
+      "headline": "台積電守住2,550元嗎？",
+      "watch": "法說隔天收盤，看台積電守不守住2,550元。",
+      "details": [
+        {
+          "label": "比較價格",
+          "text": "2026-10-08(Thu)收盤2,550元。",
+          "hero": true
+        },
+        {
+          "label": "新錢",
+          "text": "先留現金；指引低於第三季，測試、材料往後排。"
+        },
+        {
+          "label": "目前順位",
+          "text": "材料第一；矽格、欣興、被動元件第二；南電、景碩最後。"
+        }
+      ]
+    }
+  ],
+  "review": {
+    "status": "approved",
+    "reviewers": [
+      "Codex",
+      "Claude Code"
+    ],
+    "approved_at": "2026-10-09T13:07:31+00:00"
+  }
+}

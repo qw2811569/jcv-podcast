@@ -1,0 +1,69 @@
+{
+  "schema_version": "podcast-transcript-receipt/v1",
+  "episode": "ep61",
+  "review_status": "asr_draft",
+  "asr_model": "large-v3",
+  "source_srt": {
+    "path": "ep61/published-audio/asr-large-v3/ep61-firstory.srt",
+    "sha256": "4de053882256c8ed0274a3bba9520924f97415b9fde82b41d3437572413c58b5",
+    "bytes": 34891
+  },
+  "source_audio": {
+    "binding": "published_audio_source",
+    "path": "ep61/published-audio/ep61-firstory.mp3",
+    "sha256": "710dba71435cda6d4fcf28ea92fa954b68f8c20e0f395a81089d415bebac75ad",
+    "bytes": 17181361,
+    "verified_against_file": true
+  },
+  "asr_fixes": {
+    "path": "tools/asr-fixes.json",
+    "sha256": "f37a3483f079e29cb8e6539bffa61af83034f7b5b0a284e57dfa174ffefca76e",
+    "bytes": 74799
+  },
+  "producer": [
+    {
+      "path": "tools/build-transcript.mjs",
+      "sha256": "bda9a6e167c46897ed0651429131d45e3990adc74900146098d289b55e706931",
+      "bytes": 26782
+    },
+    {
+      "path": "tools/lib/shorts-candidates.mjs",
+      "sha256": "d98f47e1be473506ba994b3edc49f2cd6a377982001e1932493fb11f8cd77814",
+      "bytes": 5528
+    }
+  ],
+  "episode_inputs": [
+    {
+      "role": "published_audio_source",
+      "path": "ep61/published-audio-source.json",
+      "sha256": "804ce2b47be770950ffcd27d6b351b8c35dbc5530c3a01e564b148ab6708c89b",
+      "bytes": 1337
+    }
+  ],
+  "outputs": [
+    {
+      "role": "transcript_markdown",
+      "path": "ep61/ep61-逐字稿.md",
+      "sha256": "401ff33bc379d3652b0b86adfe8bf4e2736a41b2f8400b3fea3c29a140bc434c",
+      "bytes": 22866
+    },
+    {
+      "role": "transcript_timing",
+      "path": "ep61/transcript-timing.json",
+      "sha256": "9a4ce69a75bf3fcf91781dd2f361715eac6a1b77cbd739855320ea26315e8dc6",
+      "bytes": 82465
+    },
+    {
+      "role": "collapsed_cues",
+      "path": "ep61/collapsed-cues.json",
+      "sha256": "b2be2dc6f3e908892e318795c8cdecbe5de0f83fb523144df90ea1e72c9153ac",
+      "bytes": 295
+    },
+    {
+      "role": "shorts_candidates",
+      "path": "ep61/shorts-candidates.json",
+      "sha256": "b42a2b87638ecf10c7013396137fa9429720e7bfbb095c4454bf741fc261878f",
+      "bytes": 5258
+    }
+  ]
+}

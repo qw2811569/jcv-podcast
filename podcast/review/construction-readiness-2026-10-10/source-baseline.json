@@ -1,0 +1,126 @@
+{
+  "captured_at": "2026-10-09T18:03:14.921351+00:00",
+  "scope": "explicit planning sources only",
+  "sources": [
+    {
+      "path": "AGENTS.md",
+      "bytes": 1941,
+      "sha256": "be9c77cc8127d6c36028f7600aab23c67a047a1ce12fd4b0560a2ba1f5d354f9"
+    },
+    {
+      "path": "INDEX.md",
+      "bytes": 743,
+      "sha256": "ea39fb662bddcc04abf05db7b2fe9fa5a71fbf1b2ce37099fdf3084643a1d247"
+    },
+    {
+      "path": "podcast/INDEX.md",
+      "bytes": 13676,
+      "sha256": "0939cf287db84bdf6d23458f4bfdd198d33e11743bd96466915df66703100094"
+    },
+    {
+      "path": "podcast/cowork-workflow.md",
+      "bytes": 78110,
+      "sha256": "3490efe46cbb2de152b02de297c2403f9fd2fe12b92b310a3f51f5f79ceffd03"
+    },
+    {
+      "path": "podcast/editorial-method.md",
+      "bytes": 29575,
+      "sha256": "03d962ee3f3ab0d260f4f2bb3bc7de7bfbd69826e027e23d05476f5ff6a7ffd8"
+    },
+    {
+      "path": "podcast/EPISODE-PLAYBOOK.md",
+      "bytes": 77768,
+      "sha256": "eef594d0e394cbe02b4a48e049292526da37650bc7d08d3a637f00b26997bfd5"
+    },
+    {
+      "path": "podcast/episode-workflow.md",
+      "bytes": 20777,
+      "sha256": "402773c120425d7434a59e9f6f329de35d7b9cf2bcdc1f25c51b0bc94b9ed40e"
+    },
+    {
+      "path": "podcast/production-guideline.md",
+      "bytes": 31787,
+      "sha256": "f67df8dab2de03d557b1f325c769ca3e986d919c17da7c99a2de09d1c92e001f"
+    },
+    {
+      "path": "podcast/voice-lexicon-奎叔.md",
+      "bytes": 13744,
+      "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942"
+    },
+    {
+      "path": "podcast/pre-write-transcript-review.md",
+      "bytes": 6861,
+      "sha256": "7c5d38b36bdc923979cb8d0d23af7783a67ee3153f49d4ea876497a9046d7d9a"
+    },
+    {
+      "path": "podcast/audience-and-tone.md",
+      "bytes": 34030,
+      "sha256": "a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45"
+    },
+    {
+      "path": "podcast/card-format-system.md",
+      "bytes": 79855,
+      "sha256": "9346e586af7c91a7aa942bf3d9c2265c246c2d61ca3c0b2d46fec2114c9a8d68"
+    },
+    {
+      "path": "podcast/short-video-tagging.md",
+      "bytes": 14881,
+      "sha256": "08c8b4cf51390fac34373f943c563c7f9e675c0666074b71ef2debb3727db04c"
+    },
+    {
+      "path": "podcast/handoff-gate.md",
+      "bytes": 7627,
+      "sha256": "8e4877f5805f797746ae06e56357b7a858c52ce2117e69421fc2d12c9e6f2eaf"
+    },
+    {
+      "path": "podcast/wednesday-artifact.md",
+      "bytes": 24137,
+      "sha256": "041573124bf38df6ca60bffc8330ef22f817c5d7ebe1e5eaeb1f3d0c94b3572f"
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "bytes": 73284,
+      "sha256": "0721007cdc1038d37f4ef2dcc32ef1e9531b80089d66d8e791caea33cbffded6"
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "bytes": 85968,
+      "sha256": "4ea12039a167c07a2ba5ad7636dfa289cfceef97182df9fb150d4aab4c92cf75"
+    },
+    {
+      "path": "podcast/tools/run-podcast-production-tick.mjs",
+      "bytes": 8115,
+      "sha256": "986be55f25df99a7da5f15e67d4e8a70568be1d0ac6eaf2f36fced0655ac6462"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "bytes": 141546,
+      "sha256": "a1099a57771a54ea8b5e4ecda2efb7d54277bfd687da88e362c14d1e615cd1ab"
+    },
+    {
+      "path": "podcast/tools/build-transcript.mjs",
+      "bytes": 26782,
+      "sha256": "bda9a6e167c46897ed0651429131d45e3990adc74900146098d289b55e706931"
+    },
+    {
+      "path": "podcast/tools/lib/transcript-authority.mjs",
+      "bytes": 17029,
+      "sha256": "a10a7d9da0f0ec20e36f8afdebe89447ce3ac94040c77bf7259f2badf365f62c"
+    },
+    {
+      "path": "podcast/tools/lib/production-notify.mjs",
+      "bytes": 41186,
+      "sha256": "07eebed11125e9a5cdb6c750152aadc541a98303f88f06aae084444d2499358c"
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/SPEC.md",
+      "bytes": 53896,
+      "sha256": "cf856843ca95668e68ee3432ab176dd0974db94686a46ec22d4b6c431a8eabb2"
+    },
+    {
+      "path": "podcast/review/production-interface-preview-2026-10-09/preview.html",
+      "bytes": 29113,
+      "sha256": "74509480a723c3c9466c003132ed34b4c9f59571c3f4a2571364376761390fd5"
+    }
+  ]
+}

@@ -1,0 +1,289 @@
+{
+  "episode": "EP60",
+  "issued_at": null,
+  "card_source": "ep60/下週誰先表態-補發/EP60-下週族群風向.html",
+  "card_html_sha256": "8331434e9e1b61dbfade1477e2933f1fe0ccc18027e7d7f6521f08f0c7a6dc04",
+  "forecast_role_policy": "quadrants-v2",
+  "scoring_basis": "計分只算卡④點名的正式預測；證據頁只補理由，卡③只回顧已發生的籌碼，都不會多算一檔。",
+  "benchmark": "個股除權息還原總報酬，扣同窗 TAIEX 發行量加權股價報酬指數（TWSE MI_INDEX type=IND）",
+  "window": {
+    "start": "2026-10-05",
+    "end": "2026-10-08",
+    "source": "卡④觀察週（文字日期）"
+  },
+  "reveal_episode": null,
+  "published_at": null,
+  "published_urls": [],
+  "published_versions": [],
+  "assets": [
+    {
+      "file": "EP60-下週族群風向-01-封面.png",
+      "sha256": "54b6bc74a7bae1eaa7a7e084bffae90d36da7b2c4cb2d087a5be0ca5d2348f93",
+      "bytes": 131432
+    },
+    {
+      "file": "EP60-下週族群風向-02-上週開獎.png",
+      "sha256": "4c9348eccc32c1ded8aed7d356cbcbe6cec55ea767410835fc99c6f51a1484f6",
+      "bytes": 152970
+    },
+    {
+      "file": "EP60-下週族群風向-03-籌碼矩陣.png",
+      "sha256": "6e666748c0ac920e4a6d4fbcd8beb2caeafbbddcfb1c7e7ee723beebea479c12",
+      "bytes": 147417
+    },
+    {
+      "file": "EP60-下週族群風向-04-排行.png",
+      "sha256": "fefe9554a93339375bc19c1bb051d5746e2c167aba50f739ecabf5181e5f7ef6",
+      "bytes": 145372
+    }
+  ],
+  "calls": [
+    {
+      "call_id": "EP60-2379",
+      "code": "2379",
+      "name": "瑞昱",
+      "card_role": "quadrants",
+      "quadrant": 1,
+      "slot": "值得埋伏",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "新訊號",
+      "source_status_code": "new_signal",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "q": 0.260637,
+        "foreign_lots": 1300.948,
+        "trust_lots": 645.228,
+        "recent2_foreign": 340.565,
+        "recent2_trust": 447.228,
+        "price_state": "latent",
+        "raw_return_pct": 0.667557,
+        "excess_pct_points": -0.271837,
+        "avg_daily_volume_lots": 2475.577,
+        "industry": "半導體",
+        "q2_entry_class": null,
+        "q2_entry_rule_id": null,
+        "q2_entry_gate_pass": null
+      }
+    },
+    {
+      "call_id": "EP60-8016",
+      "code": "8016",
+      "name": "矽創",
+      "card_role": "quadrants",
+      "quadrant": 1,
+      "slot": "值得埋伏",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "新訊號",
+      "source_status_code": "new_signal",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "q": 0.333719,
+        "foreign_lots": 146.69,
+        "trust_lots": 137.404,
+        "recent2_foreign": 186.808,
+        "recent2_trust": 92.202,
+        "price_state": "latent",
+        "raw_return_pct": 2.645503,
+        "excess_pct_points": 1.706109,
+        "avg_daily_volume_lots": 411.736,
+        "industry": "半導體",
+        "q2_entry_class": null,
+        "q2_entry_rule_id": null,
+        "q2_entry_gate_pass": null
+      }
+    },
+    {
+      "call_id": "EP60-3264",
+      "code": "3264",
+      "name": "欣銓",
+      "card_role": "quadrants",
+      "quadrant": 3,
+      "slot": "雙賣，流出要避",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "流出要避",
+      "source_status_code": "flow_out_avoid",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "q": -0.904324,
+        "foreign_lots": -12012.01,
+        "trust_lots": -6037.5,
+        "recent2_foreign": -2698.32,
+        "recent2_trust": -5278.5,
+        "price_state": "latent",
+        "raw_return_pct": -0.406504,
+        "excess_pct_points": -3.781888,
+        "avg_daily_volume_lots": 13282.863,
+        "industry": "半導體",
+        "q2_entry_class": null,
+        "q2_entry_rule_id": null,
+        "q2_entry_gate_pass": null
+      }
+    },
+    {
+      "call_id": "EP60-3624",
+      "code": "3624",
+      "name": "光頡",
+      "card_role": "quadrants",
+      "quadrant": 3,
+      "slot": "雙賣，流出要避",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "流出要避",
+      "source_status_code": "flow_out_avoid",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "q": -0.075072,
+        "foreign_lots": -2020.059,
+        "trust_lots": -1104,
+        "recent2_foreign": -941.517,
+        "recent2_trust": -350,
+        "price_state": "building",
+        "raw_return_pct": 6.071429,
+        "excess_pct_points": 2.696044,
+        "avg_daily_volume_lots": 26908.166,
+        "industry": "電子零組件",
+        "q2_entry_class": "new",
+        "q2_entry_rule_id": "q2_new_raw_weekly_return_gt_20",
+        "q2_entry_gate_pass": false
+      }
+    },
+    {
+      "call_id": "EP60-6223",
+      "code": "6223",
+      "name": "旺矽",
+      "card_role": "quadrants",
+      "quadrant": 4,
+      "slot": "看戲別當佈局",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "看戲別當佈局",
+      "source_status_code": "divergence_watch_only",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "q": -1.532335,
+        "foreign_lots": 1124.246,
+        "trust_lots": -1687.333,
+        "recent2_foreign": 666.784,
+        "recent2_trust": -808.598,
+        "price_state": "latent",
+        "raw_return_pct": -1.939058,
+        "excess_pct_points": -5.314443,
+        "avg_daily_volume_lots": 1101.151,
+        "industry": "半導體",
+        "q2_entry_class": null,
+        "q2_entry_rule_id": null,
+        "q2_entry_gate_pass": null
+      }
+    },
+    {
+      "call_id": "EP60-6278",
+      "code": "6278",
+      "name": "台表科",
+      "card_role": "quadrants",
+      "quadrant": 4,
+      "slot": "看戲別當佈局",
+      "price_at_issue": null,
+      "signal": "",
+      "source_status": "看戲別當佈局",
+      "source_status_code": "divergence_watch_only",
+      "evaluation_basis": "quadrants-v2 profile-specific benchmark/return band",
+      "issuance_qualifiers": [],
+      "scored": true,
+      "attribution": {
+        "q": -0.213547,
+        "foreign_lots": 4251.22,
+        "trust_lots": -1632,
+        "recent2_foreign": 2471.324,
+        "recent2_trust": -1404,
+        "price_state": "latent",
+        "raw_return_pct": 2.358491,
+        "excess_pct_points": 1.419097,
+        "avg_daily_volume_lots": 7642.357,
+        "industry": "光電",
+        "q2_entry_class": null,
+        "q2_entry_rule_id": null,
+        "q2_entry_gate_pass": null
+      }
+    }
+  ],
+  "disclosure": [
+    {
+      "code": "2379",
+      "name": "瑞昱",
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "nature": "① 埋伏股",
+      "scored": false,
+      "is_recommendation": false,
+      "note": "卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）"
+    },
+    {
+      "code": "8016",
+      "name": "矽創",
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "nature": "① 埋伏股",
+      "scored": false,
+      "is_recommendation": false,
+      "note": "卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）"
+    },
+    {
+      "code": "3264",
+      "name": "欣銓",
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "nature": "③ 雙賣風險",
+      "scored": false,
+      "is_recommendation": false,
+      "note": "卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）"
+    },
+    {
+      "code": "3624",
+      "name": "光頡",
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "nature": "③ 雙賣風險",
+      "scored": false,
+      "is_recommendation": false,
+      "note": "卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）"
+    },
+    {
+      "code": "6223",
+      "name": "旺矽",
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "nature": "④ 法人分歧",
+      "scored": false,
+      "is_recommendation": false,
+      "note": "卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）"
+    },
+    {
+      "code": "6278",
+      "name": "台表科",
+      "card_role": "matrix",
+      "layer": "retrospective",
+      "nature": "④ 法人分歧",
+      "scored": false,
+      "is_recommendation": false,
+      "note": "卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）"
+    }
+  ],
+  "finalization_gap": {
+    "acceptance_path": "ep60/finalization-gap-acceptance.json",
+    "acceptance_sha256": "3eecc67ae014e8c73a259e65e9b33d25cffcecf1e958d9e38ca6da01b5c35731",
+    "note": "VM 沙箱 final pass 未完成（10/02 公司基本資料已無法重抓；T86 10/5 重抓與 10/2 bytes 不同使 selected-prefix 快照不符）。名單取 ep60/biaotai-scan.json（＝selection-first-pass.json，10/03 00:11 以 10/02 官方資料產生）。"
+  }
+}

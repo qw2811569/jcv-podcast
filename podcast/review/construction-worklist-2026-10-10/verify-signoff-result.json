@@ -1,0 +1,7 @@
+{
+  "status": "PASS",
+  "subject_sha256": "11742b54edcb5f8dd5a2fa881a83a622d0ee6e0419700110654686816a9c70b2",
+  "same_byte_accepts": 3,
+  "independent_model_sides": 2,
+  "scope": "worklist and dispute procedure only; no implementation authorization"
+}

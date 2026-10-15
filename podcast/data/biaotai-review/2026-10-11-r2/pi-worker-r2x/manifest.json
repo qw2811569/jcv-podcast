@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "taskId": "p3-biaotai-winrate-r2x-20261011",
+  "workspace": "/home/chenkuichen/app/jcv-podcast/podcast/data/biaotai-review/2026-10-11-r2/pi-worker-r2x",
+  "readFiles": [
+    {
+      "path": "claude-memo.md"
+    },
+    {
+      "path": "codex-memo.md"
+    },
+    {
+      "path": "pi-memo.md"
+    },
+    {
+      "path": "pool-q2.csv"
+    },
+    {
+      "path": "pool-q3.csv"
+    },
+    {
+      "path": "pool-q4.csv"
+    },
+    {
+      "path": "cross-review-brief.md"
+    }
+  ],
+  "writeFiles": [
+    {
+      "path": "pi-cross-review.md",
+      "baseSha256": null
+    }
+  ],
+  "deliverables": [
+    "pi-cross-review.md"
+  ],
+  "timeoutSec": 1800,
+  "maxFileBytes": 524288
+}

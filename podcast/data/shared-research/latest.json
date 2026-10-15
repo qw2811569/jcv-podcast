@@ -1,12 +1,12 @@
 {
   "schema_version": "shared-research/v1",
-  "as_of": "2026-10-02",
+  "as_of": "2026-10-14",
   "sources": [
     {
-      "id": "ep60/selection-validation-report.json",
-      "path": "ep60/selection-validation-report.json",
-      "sha256": "3548734e5d38efd2fd60babc7408cddac1fce8046a5d005ca12dd08a7607067c",
-      "bytes": 330765
+      "id": "ep62/selection-validation-report.json",
+      "path": "ep62/selection-validation-report.json",
+      "sha256": "555abf2a9592ad147874f208bd9a14b8a10bc1a5b679e93228ee9765d404df6d",
+      "bytes": 342670
     },
     {
       "id": "review/error-ledger.jsonl",
@@ -74,7 +74,7 @@
       "id": "chain:advanced-packaging:pkg-bottleneck-moves",
       "kind": "industry_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2330",
         "3711"
@@ -95,7 +95,7 @@
       "id": "chain:advanced-packaging:pkg-capacity-gap",
       "kind": "industry_research",
       "as_of": "2026-07-16",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2330",
         "3711"
@@ -116,7 +116,7 @@
       "id": "chain:advanced-packaging:pkg-cowos-roadmap",
       "kind": "industry_research",
       "as_of": "2026-04-23",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2330",
         "3711"
@@ -137,7 +137,7 @@
       "id": "chain:ai-server:ai-nvda-dc-q2",
       "kind": "industry_research",
       "as_of": "2026-08-26",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2317",
         "2382",
@@ -159,7 +159,7 @@
       "id": "chain:ai-server:ai-rack-value-shift",
       "kind": "industry_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2317",
         "2382",
@@ -181,7 +181,7 @@
       "id": "chain:ai-server:ai-supply-chain-tight",
       "kind": "industry_research",
       "as_of": "2026-08-26",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2317",
         "2382",
@@ -203,7 +203,7 @@
       "id": "chain:ai-server:honhai-ai-rack-ramp-q2",
       "kind": "industry_research",
       "as_of": "2026-08-12",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2317",
         "2382",
@@ -225,7 +225,7 @@
       "id": "chain:hbm:hbm-hynix-ramp",
       "kind": "industry_research",
       "as_of": "2026-07-29",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [],
       "chain_ids": [
         "hbm"
@@ -243,7 +243,7 @@
       "id": "chain:hbm:hbm-micron-hbm4",
       "kind": "industry_research",
       "as_of": "2026-06-24",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [],
       "chain_ids": [
         "hbm"
@@ -261,7 +261,7 @@
       "id": "chain:hbm:hbm-taiwan-indirect",
       "kind": "industry_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [],
       "chain_ids": [
         "hbm"
@@ -279,7 +279,7 @@
       "id": "chain:heavy-electrical:grid-backlog-quality",
       "kind": "industry_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "1519",
         "1513",
@@ -301,7 +301,7 @@
       "id": "chain:heavy-electrical:grid-iea-demand",
       "kind": "industry_research",
       "as_of": "2026-04-16",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "1519",
         "1513",
@@ -323,7 +323,7 @@
       "id": "chain:heavy-electrical:grid-taipower-resilience",
       "kind": "industry_research",
       "as_of": "2022-09-15",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "1519",
         "1513",
@@ -345,7 +345,7 @@
       "id": "chain:pcb-ccl:pcb-emc-financial-receipt",
       "kind": "industry_research",
       "as_of": "2026-07-29",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2383",
         "6274",
@@ -367,7 +367,7 @@
       "id": "chain:pcb-ccl:pcb-grade-not-sector",
       "kind": "industry_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2383",
         "6274",
@@ -389,7 +389,7 @@
       "id": "chain:pcb-ccl:pcb-nittobo-ne-demand",
       "kind": "industry_research",
       "as_of": "2025-09-30",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2383",
         "6274",
@@ -411,7 +411,7 @@
       "id": "chain:pcb-ccl:pcb-nittobo-tglass-expansion",
       "kind": "industry_research",
       "as_of": "2025-09-30",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2383",
         "6274",
@@ -433,7 +433,7 @@
       "id": "chain:two-nanometer:n2-daja-boundary",
       "kind": "industry_research",
       "as_of": "2026-06-16",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2330"
       ],
@@ -453,7 +453,7 @@
       "id": "chain:two-nanometer:n2-daja-mapping",
       "kind": "industry_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2330"
       ],
@@ -473,7 +473,7 @@
       "id": "chain:two-nanometer:n2-euv-capacity",
       "kind": "industry_research",
       "as_of": "2026-07-15",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2330"
       ],
@@ -493,7 +493,7 @@
       "id": "chain:two-nanometer:n2-facility-timing",
       "kind": "industry_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2330"
       ],
@@ -513,7 +513,7 @@
       "id": "chain:two-nanometer:n2-revenue-ramp",
       "kind": "industry_research",
       "as_of": "2026-07-16",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2330"
       ],
@@ -533,7 +533,7 @@
       "id": "company:advanced-packaging:2330",
       "kind": "company_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2330"
       ],
@@ -553,7 +553,7 @@
       "id": "company:advanced-packaging:3711",
       "kind": "company_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "3711"
       ],
@@ -573,7 +573,7 @@
       "id": "company:advanced-packaging:AMKR",
       "kind": "company_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "AMKR"
       ],
@@ -593,7 +593,7 @@
       "id": "company:ai-server:2317",
       "kind": "company_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2317"
       ],
@@ -613,7 +613,7 @@
       "id": "company:ai-server:2382",
       "kind": "company_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2382"
       ],
@@ -633,7 +633,7 @@
       "id": "company:ai-server:6669",
       "kind": "company_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "6669"
       ],
@@ -653,7 +653,7 @@
       "id": "company:directory:8227",
       "kind": "company_research",
       "as_of": "2026-09-13",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "8227"
       ],
@@ -671,7 +671,7 @@
       "id": "company:extension:2327",
       "kind": "company_research",
       "as_of": "2026-09-08",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2327"
       ],
@@ -689,7 +689,7 @@
       "id": "company:extension:2472",
       "kind": "company_research",
       "as_of": "2026-09-08",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2472"
       ],
@@ -707,7 +707,7 @@
       "id": "company:extension:2492",
       "kind": "company_research",
       "as_of": "2026-09-08",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2492"
       ],
@@ -725,7 +725,7 @@
       "id": "company:extension:3081",
       "kind": "company_research",
       "as_of": "2026-09-08",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "3081"
       ],
@@ -743,7 +743,7 @@
       "id": "company:extension:3363",
       "kind": "company_research",
       "as_of": "2026-09-08",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "3363"
       ],
@@ -761,7 +761,7 @@
       "id": "company:extension:6442",
       "kind": "company_research",
       "as_of": "2026-09-08",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "6442"
       ],
@@ -779,7 +779,7 @@
       "id": "company:hbm:000660.KS",
       "kind": "company_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "000660.KS"
       ],
@@ -799,7 +799,7 @@
       "id": "company:hbm:005930.KS",
       "kind": "company_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "005930.KS"
       ],
@@ -819,7 +819,7 @@
       "id": "company:hbm:MU",
       "kind": "company_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "MU"
       ],
@@ -839,7 +839,7 @@
       "id": "company:heavy-electrical:1503",
       "kind": "company_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "1503"
       ],
@@ -859,7 +859,7 @@
       "id": "company:heavy-electrical:1513",
       "kind": "company_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "1513"
       ],
@@ -879,7 +879,7 @@
       "id": "company:heavy-electrical:1519",
       "kind": "company_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "1519"
       ],
@@ -899,7 +899,7 @@
       "id": "company:pcb-ccl:2383",
       "kind": "company_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2383"
       ],
@@ -919,7 +919,7 @@
       "id": "company:pcb-ccl:6213",
       "kind": "company_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "6213"
       ],
@@ -939,7 +939,7 @@
       "id": "company:pcb-ccl:6274",
       "kind": "company_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "6274"
       ],
@@ -959,7 +959,7 @@
       "id": "company:two-nanometer:005930.KS",
       "kind": "company_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "005930.KS"
       ],
@@ -979,7 +979,7 @@
       "id": "company:two-nanometer:2330",
       "kind": "company_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2330"
       ],
@@ -999,7 +999,7 @@
       "id": "company:two-nanometer:INTC",
       "kind": "company_research",
       "as_of": "2026-09-01",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "INTC"
       ],
@@ -1019,7 +1019,7 @@
       "id": "lesson:EP32-記憶體",
       "kind": "lesson",
       "as_of": "2026-07-03",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [],
       "chain_ids": [],
       "status": "reviewed-classification-only",
@@ -1035,7 +1035,7 @@
       "id": "lesson:EP34-上櫃半導體",
       "kind": "lesson",
       "as_of": "2026-07-11",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [],
       "chain_ids": [],
       "status": "reviewed-classification-only",
@@ -1051,7 +1051,7 @@
       "id": "lesson:EP34-記憶體",
       "kind": "lesson",
       "as_of": "2026-07-11",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [],
       "chain_ids": [],
       "status": "reviewed-classification-only",
@@ -1067,7 +1067,7 @@
       "id": "lesson:EP34-金融",
       "kind": "lesson",
       "as_of": "2026-07-11",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [],
       "chain_ids": [],
       "status": "reviewed-classification-only",
@@ -1083,7 +1083,7 @@
       "id": "lesson:EP52-pilot-method-publication-availability",
       "kind": "lesson",
       "as_of": "2026-09-07",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [],
       "chain_ids": [],
       "status": "reviewed-classification-only",
@@ -1099,7 +1099,7 @@
       "id": "lesson:EP52-pilot-method-small-sample",
       "kind": "lesson",
       "as_of": "2026-09-07",
-      "available_on": "2026-10-02",
+      "available_on": "2026-10-14",
       "stock_codes": [],
       "chain_ids": [],
       "status": "reviewed-classification-only",
@@ -1114,8 +1114,8 @@
     {
       "id": "outcome:EP40-2317",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2317"
       ],
@@ -1124,7 +1124,7 @@
       "title": "鴻海 2317｜EP40-2317",
       "text": "{\"stance\":\"退溫後重新續強\",\"profile\":\"quadrants-v2.q2-high-hold@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_pp\",\"hit\":\"excess > +2 且 法人 confirmation 成立\",\"partial\":\"-2 <= excess <= +2，或 excess > +2 但 confirmation 未成立\",\"miss\":\"excess < -2\"},\"rule_version\":\"v2-2026-07-21\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":\"ISSUANCE_PROFILE_MISMATCH\",\"publication_timing\":\"RECORDED_BEFORE_WINDOW_NOT_EXTERNALLY_REVERIFIED\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-07-27",
@@ -1136,8 +1136,8 @@
     {
       "id": "outcome:EP40-2880",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2880"
       ],
@@ -1146,7 +1146,7 @@
       "title": "華南金 2880｜EP40-2880",
       "text": "{\"stance\":\"背離不當佈局\",\"profile\":\"quadrants-v2.q4-divergence-avoid@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v2-2026-07-21\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"RECORDED_BEFORE_WINDOW_NOT_EXTERNALLY_REVERIFIED\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-07-27",
@@ -1158,8 +1158,8 @@
     {
       "id": "outcome:EP40-2892",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2892"
       ],
@@ -1168,7 +1168,7 @@
       "title": "第一金 2892｜EP40-2892",
       "text": "{\"stance\":\"背離不當佈局\",\"profile\":\"quadrants-v2.q4-divergence-avoid@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v2-2026-07-21\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"RECORDED_BEFORE_WINDOW_NOT_EXTERNALLY_REVERIFIED\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-07-27",
@@ -1180,8 +1180,8 @@
     {
       "id": "outcome:EP40-3231",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "3231"
       ],
@@ -1190,7 +1190,7 @@
       "title": "緯創 3231｜EP40-3231",
       "text": "{\"stance\":\"高位續強\",\"profile\":\"quadrants-v2.q2-high-hold@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_pp\",\"hit\":\"excess > +2 且 法人 confirmation 成立\",\"partial\":\"-2 <= excess <= +2，或 excess > +2 但 confirmation 未成立\",\"miss\":\"excess < -2\"},\"rule_version\":\"v2-2026-07-21\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":\"ISSUANCE_PROFILE_MISMATCH\",\"publication_timing\":\"RECORDED_BEFORE_WINDOW_NOT_EXTERNALLY_REVERIFIED\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-07-27",
@@ -1202,8 +1202,8 @@
     {
       "id": "outcome:EP40-5483",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "5483"
       ],
@@ -1212,7 +1212,7 @@
       "title": "中美晶 5483｜EP40-5483",
       "text": "{\"stance\":\"退場續弱\",\"profile\":\"quadrants-v2.q3-flow-out@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v2-2026-07-21\",\"baseline_verdict\":\"大中\",\"final_verdict\":\"大中\",\"exclusion_reason\":null,\"publication_timing\":\"RECORDED_BEFORE_WINDOW_NOT_EXTERNALLY_REVERIFIED\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-07-27",
@@ -1224,8 +1224,8 @@
     {
       "id": "outcome:EP40-6488",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "6488"
       ],
@@ -1234,7 +1234,7 @@
       "title": "環球晶 6488｜EP40-6488",
       "text": "{\"stance\":\"流出續弱\",\"profile\":\"quadrants-v2.q3-flow-out@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v2-2026-07-21\",\"baseline_verdict\":\"大中\",\"final_verdict\":\"大中\",\"exclusion_reason\":null,\"publication_timing\":\"RECORDED_BEFORE_WINDOW_NOT_EXTERNALLY_REVERIFIED\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-07-27",
@@ -1246,8 +1246,8 @@
     {
       "id": "outcome:EP40-6669",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "6669"
       ],
@@ -1256,7 +1256,7 @@
       "title": "緯穎 6669｜EP40-6669",
       "text": "{\"stance\":\"重度佈局延續\",\"profile\":\"quadrants-v2.q2-high-hold@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_pp\",\"hit\":\"excess > +2 且 法人 confirmation 成立\",\"partial\":\"-2 <= excess <= +2，或 excess > +2 但 confirmation 未成立\",\"miss\":\"excess < -2\"},\"rule_version\":\"v2-2026-07-21\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":\"ISSUANCE_PROFILE_MISMATCH\",\"publication_timing\":\"RECORDED_BEFORE_WINDOW_NOT_EXTERNALLY_REVERIFIED\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-07-27",
@@ -1268,8 +1268,8 @@
     {
       "id": "outcome:EP42-1303",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "1303"
       ],
@@ -1278,7 +1278,7 @@
       "title": "南亞 1303｜EP42-1303",
       "text": "{\"stance\":\"外資買 34,415 張 vs 投信賣 21,678 張，價跌兩位數\",\"profile\":\"quadrants-v2.q4-divergence-avoid@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v2-2026-07-29\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"RECORDED_BEFORE_WINDOW_NOT_EXTERNALLY_REVERIFIED\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-03",
@@ -1290,8 +1290,8 @@
     {
       "id": "outcome:EP42-2006",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2006"
       ],
@@ -1300,7 +1300,7 @@
       "title": "東和鋼鐵 2006｜EP42-2006",
       "text": "{\"stance\":\"續案再驗·外資單邊\",\"profile\":\"quadrants-v2.q2-no-chase@2\",\"rule_version\":\"v2-2026-07-29\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"RECORDED_BEFORE_WINDOW_NOT_EXTERNALLY_REVERIFIED\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-03",
@@ -1312,8 +1312,8 @@
     {
       "id": "outcome:EP42-2330",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2330"
       ],
@@ -1322,7 +1322,7 @@
       "title": "台積電 2330｜EP42-2330",
       "text": "{\"stance\":\"外資賣 18,709 張 vs 投信買 10,507 張，價還是漲\",\"profile\":\"quadrants-v2.q4-divergence-avoid@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v2-2026-07-29\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":null,\"publication_timing\":\"RECORDED_BEFORE_WINDOW_NOT_EXTERNALLY_REVERIFIED\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-03",
@@ -1334,8 +1334,8 @@
     {
       "id": "outcome:EP42-2337",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2337"
       ],
@@ -1344,7 +1344,7 @@
       "title": "旺宏 2337｜EP42-2337",
       "text": "{\"stance\":\"外資 −37,730 張、投信 −4,051，雙賣破月線\",\"profile\":\"quadrants-v2.q3-flow-out@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v2-2026-07-29\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"RECORDED_BEFORE_WINDOW_NOT_EXTERNALLY_REVERIFIED\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-03",
@@ -1356,8 +1356,8 @@
     {
       "id": "outcome:EP42-2344",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2344"
       ],
@@ -1366,7 +1366,7 @@
       "title": "華邦電 2344｜EP42-2344",
       "text": "{\"stance\":\"外資 −14,262／投信 −11,963，記憶體兩檔同時被砍\",\"profile\":\"quadrants-v2.q3-flow-out@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v2-2026-07-29\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"RECORDED_BEFORE_WINDOW_NOT_EXTERNALLY_REVERIFIED\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-03",
@@ -1378,8 +1378,8 @@
     {
       "id": "outcome:EP42-2357",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2357"
       ],
@@ -1388,7 +1388,7 @@
       "title": "華碩 2357｜EP42-2357",
       "text": "{\"stance\":\"建倉中·外資買超集中單日\",\"profile\":\"quadrants-v2.q2-no-chase@2\",\"rule_version\":\"v2-2026-07-29\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":null,\"publication_timing\":\"RECORDED_BEFORE_WINDOW_NOT_EXTERNALLY_REVERIFIED\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-03",
@@ -1400,8 +1400,8 @@
     {
       "id": "outcome:EP42-2610",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2610"
       ],
@@ -1410,7 +1410,7 @@
       "title": "華航 2610｜EP42-2610",
       "text": "{\"stance\":\"已發動高位·外資量能最大\",\"profile\":\"quadrants-v2.q2-no-chase@2\",\"rule_version\":\"v2-2026-07-29\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":null,\"publication_timing\":\"RECORDED_BEFORE_WINDOW_NOT_EXTERNALLY_REVERIFIED\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-03",
@@ -1422,8 +1422,8 @@
     {
       "id": "outcome:EP44-3017",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "3017"
       ],
@@ -1432,7 +1432,7 @@
       "title": "奇鋐 3017｜EP44-3017",
       "text": "{\"stance\":\"已發動 · 追高別上\",\"profile\":\"quadrants-v2.q2-no-chase@2\",\"rule_version\":\"v4-round6-2026-08-09\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLISHED_AFTER_WINDOW_OPEN\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-10",
@@ -1444,8 +1444,8 @@
     {
       "id": "outcome:EP44-3081",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "3081"
       ],
@@ -1454,7 +1454,7 @@
       "title": "聯亞 3081｜EP44-3081",
       "text": "{\"stance\":\"已發動 · 追高別上\",\"profile\":\"quadrants-v2.q2-no-chase@2\",\"rule_version\":\"v4-round6-2026-08-09\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLISHED_AFTER_WINDOW_OPEN\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-10",
@@ -1466,8 +1466,8 @@
     {
       "id": "outcome:EP44-4551",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "4551"
       ],
@@ -1476,7 +1476,7 @@
       "title": "智伸科 4551｜EP44-4551",
       "text": "{\"stance\":\"看戲別當佈局\",\"profile\":\"quadrants-v2.q4-divergence-avoid@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v4-round6-2026-08-09\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLISHED_AFTER_WINDOW_OPEN\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-10",
@@ -1488,8 +1488,8 @@
     {
       "id": "outcome:EP44-5434",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "5434"
       ],
@@ -1498,7 +1498,7 @@
       "title": "崇越 5434｜EP44-5434",
       "text": "{\"stance\":\"看戲別當佈局\",\"profile\":\"quadrants-v2.q4-divergence-avoid@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v4-round6-2026-08-09\",\"baseline_verdict\":\"平手\",\"final_verdict\":\"中\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLISHED_AFTER_WINDOW_OPEN\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-10",
@@ -1510,8 +1510,8 @@
     {
       "id": "outcome:EP44-8028",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "8028"
       ],
@@ -1520,7 +1520,7 @@
       "title": "昇陽半導體 8028｜EP44-8028",
       "text": "{\"stance\":\"流出要避\",\"profile\":\"quadrants-v2.q3-flow-out@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v4-round6-2026-08-09\",\"baseline_verdict\":\"平手\",\"final_verdict\":\"平手\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLISHED_AFTER_WINDOW_OPEN\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-10",
@@ -1532,8 +1532,8 @@
     {
       "id": "outcome:EP44-9938",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "9938"
       ],
@@ -1542,7 +1542,7 @@
       "title": "百和 9938｜EP44-9938",
       "text": "{\"stance\":\"流出要避\",\"profile\":\"quadrants-v2.q3-flow-out@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v4-round6-2026-08-09\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLISHED_AFTER_WINDOW_OPEN\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-10",
@@ -1554,8 +1554,8 @@
     {
       "id": "outcome:EP46-2458",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2458"
       ],
@@ -1564,7 +1564,7 @@
       "title": "義隆 2458｜EP46-2458",
       "text": "{\"stance\":\"流出要避\",\"profile\":\"quadrants-v2.q3-flow-out@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v5.1-a2-provisional-r1-2026-08-15\",\"baseline_verdict\":\"平手\",\"final_verdict\":\"平手\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-17",
@@ -1576,8 +1576,8 @@
     {
       "id": "outcome:EP46-3017",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "3017"
       ],
@@ -1586,7 +1586,7 @@
       "title": "奇鋐 3017｜EP46-3017",
       "text": "{\"stance\":\"已發動 · 追高別上\",\"profile\":\"quadrants-v2.q2-no-chase@2\",\"rule_version\":\"v5.1-a2-provisional-r1-2026-08-15\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-17",
@@ -1598,8 +1598,8 @@
     {
       "id": "outcome:EP46-3443",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "3443"
       ],
@@ -1608,7 +1608,7 @@
       "title": "創意 3443｜EP46-3443",
       "text": "{\"stance\":\"已發動 · 追高別上\",\"profile\":\"quadrants-v2.q2-no-chase@2\",\"rule_version\":\"v5.1-a2-provisional-r1-2026-08-15\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-17",
@@ -1620,8 +1620,8 @@
     {
       "id": "outcome:EP46-3583",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "3583"
       ],
@@ -1630,7 +1630,7 @@
       "title": "辛耘 3583｜EP46-3583",
       "text": "{\"stance\":\"看戲別當佈局\",\"profile\":\"quadrants-v2.q4-divergence-avoid@2\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v5.1-a2-provisional-r1-2026-08-15\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-17",
@@ -1642,8 +1642,8 @@
     {
       "id": "outcome:EP46-6515",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "6515"
       ],
@@ -1652,7 +1652,7 @@
       "title": "穎崴 6515｜EP46-6515",
       "text": "{\"stance\":\"看戲別當佈局\",\"profile\":\"quadrants-v2.q4-divergence-avoid@2\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v5.1-a2-provisional-r1-2026-08-15\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-17",
@@ -1664,8 +1664,8 @@
     {
       "id": "outcome:EP46-8299",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "8299"
       ],
@@ -1674,7 +1674,7 @@
       "title": "群聯 8299｜EP46-8299",
       "text": "{\"stance\":\"流出要避\",\"profile\":\"quadrants-v2.q3-flow-out@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v5.1-a2-provisional-r1-2026-08-15\",\"baseline_verdict\":\"平手\",\"final_verdict\":\"平手\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":null,\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-17",
@@ -1686,8 +1686,8 @@
     {
       "id": "outcome:EP48-1815",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "1815"
       ],
@@ -1696,7 +1696,7 @@
       "title": "富喬 1815｜EP48-1815",
       "text": "{\"stance\":\"已發動 · 追高別上\",\"profile\":\"quadrants-v2.q2-no-chase@2\",\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":9.5783,\"individual_total_return_adjusted_pct\":12.053571},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-24",
@@ -1708,8 +1708,8 @@
     {
       "id": "outcome:EP48-2316",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2316"
       ],
@@ -1718,7 +1718,7 @@
       "title": "楠梓電 2316｜EP48-2316",
       "text": "{\"stance\":\"看戲別當佈局\",\"profile\":\"quadrants-v2.q4-divergence-avoid@2\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":0.9947,\"individual_total_return_adjusted_pct\":3.470032},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-24",
@@ -1730,8 +1730,8 @@
     {
       "id": "outcome:EP48-2428",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2428"
       ],
@@ -1740,7 +1740,7 @@
       "title": "興勤 2428｜EP48-2428",
       "text": "{\"stance\":\"看戲別當佈局\",\"profile\":\"quadrants-v2.q4-divergence-avoid@2\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"平手\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":3.2052,\"individual_total_return_adjusted_pct\":5.680473},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-24",
@@ -1752,8 +1752,8 @@
     {
       "id": "outcome:EP48-2481",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2481"
       ],
@@ -1762,7 +1762,7 @@
       "title": "強茂 2481｜EP48-2481",
       "text": "{\"stance\":\"流出要避\",\"profile\":\"quadrants-v2.q3-flow-out@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":13.3142,\"individual_total_return_adjusted_pct\":15.789474},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-24",
@@ -1774,8 +1774,8 @@
     {
       "id": "outcome:EP48-2615",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2615"
       ],
@@ -1784,7 +1784,7 @@
       "title": "萬海 2615｜EP48-2615",
       "text": "{\"stance\":\"已發動 · 追高別上\",\"profile\":\"quadrants-v2.q2-no-chase@2\",\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"大中\",\"final_verdict\":\"大中\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":-12.9171,\"individual_total_return_adjusted_pct\":-10.441767},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-24",
@@ -1796,8 +1796,8 @@
     {
       "id": "outcome:EP48-3702",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "3702"
       ],
@@ -1806,7 +1806,7 @@
       "title": "大聯大 3702｜EP48-3702",
       "text": "{\"stance\":\"流出要避\",\"profile\":\"quadrants-v2.q3-flow-out@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":-9.103,\"individual_total_return_adjusted_pct\":-6.627715},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-24",
@@ -1818,8 +1818,8 @@
     {
       "id": "outcome:EP50-3374",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "3374"
       ],
@@ -1828,7 +1828,7 @@
       "title": "精材 3374｜EP50-3374",
       "text": "{\"stance\":\"已發動 · 追高別上\",\"profile\":\"quadrants-v2.q2-no-chase@2\",\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":10.9125,\"individual_total_return_adjusted_pct\":11.398964,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-31",
@@ -1840,8 +1840,8 @@
     {
       "id": "outcome:EP50-3406",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "3406"
       ],
@@ -1850,7 +1850,7 @@
       "title": "玉晶光 3406｜EP50-3406",
       "text": "{\"stance\":\"已發動 · 追高別上\",\"profile\":\"quadrants-v2.q2-no-chase@2\",\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":14.5626,\"individual_total_return_adjusted_pct\":15.049073,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-31",
@@ -1862,8 +1862,8 @@
     {
       "id": "outcome:EP50-5274",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "5274"
       ],
@@ -1872,7 +1872,7 @@
       "title": "信驊 5274｜EP50-5274",
       "text": "{\"stance\":\"看戲別當佈局\",\"profile\":\"quadrants-v2.q4-divergence-avoid@3\",\"threshold\":{\"metric\":\"individual_total_return_adjusted_pct\",\"hit_lt\":5,\"tie_gte\":5,\"tie_lte\":10,\"miss_gt\":10},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":11.2857,\"individual_total_return_adjusted_pct\":11.772233,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-31",
@@ -1884,8 +1884,8 @@
     {
       "id": "outcome:EP50-6291",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "6291"
       ],
@@ -1894,7 +1894,7 @@
       "title": "沛亨 6291｜EP50-6291",
       "text": "{\"stance\":\"流出要避\",\"profile\":\"quadrants-v2.q3-flow-out@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":13.496,\"individual_total_return_adjusted_pct\":13.982522,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-31",
@@ -1906,8 +1906,8 @@
     {
       "id": "outcome:EP50-6435",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "6435"
       ],
@@ -1916,7 +1916,7 @@
       "title": "大中 6435｜EP50-6435",
       "text": "{\"stance\":\"流出要避\",\"profile\":\"quadrants-v2.q3-flow-out@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":-5.8711,\"individual_total_return_adjusted_pct\":-5.384615,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-31",
@@ -1928,8 +1928,8 @@
     {
       "id": "outcome:EP50-6515",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "6515"
       ],
@@ -1938,7 +1938,7 @@
       "title": "穎崴 6515｜EP50-6515",
       "text": "{\"stance\":\"看戲別當佈局\",\"profile\":\"quadrants-v2.q4-divergence-avoid@3\",\"threshold\":{\"metric\":\"individual_total_return_adjusted_pct\",\"hit_lt\":5,\"tie_gte\":5,\"tie_lte\":10,\"miss_gt\":10},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":12.7135,\"individual_total_return_adjusted_pct\":13.2,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-08-31",
@@ -1950,8 +1950,8 @@
     {
       "id": "outcome:EP52-1714",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "1714"
       ],
@@ -1960,7 +1960,7 @@
       "title": "和桐 1714｜EP52-1714",
       "text": "{\"stance\":\"流出要避\",\"profile\":\"quadrants-v2.q3-flow-out@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":-7.0343,\"individual_total_return_adjusted_pct\":-7.807808,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-09-07",
@@ -1972,8 +1972,8 @@
     {
       "id": "outcome:EP52-2455",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2455"
       ],
@@ -1982,7 +1982,7 @@
       "title": "全新 2455｜EP52-2455",
       "text": "{\"stance\":\"已發動 · 追高別上\",\"profile\":\"quadrants-v2.q2-no-chase@2\",\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":-1.6886,\"individual_total_return_adjusted_pct\":-2.462121,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-09-07",
@@ -1994,8 +1994,8 @@
     {
       "id": "outcome:EP52-3211",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "3211"
       ],
@@ -2004,7 +2004,7 @@
       "title": "順達 3211｜EP52-3211",
       "text": "{\"stance\":\"流出要避\",\"profile\":\"quadrants-v2.q3-flow-out@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":-5.4441,\"individual_total_return_adjusted_pct\":-6.217617,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-09-07",
@@ -2016,8 +2016,8 @@
     {
       "id": "outcome:EP52-3491",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "3491"
       ],
@@ -2026,7 +2026,7 @@
       "title": "昇達科 3491｜EP52-3491",
       "text": "{\"stance\":\"看戲別當佈局\",\"profile\":\"quadrants-v2.q4-divergence-avoid@3\",\"threshold\":{\"metric\":\"individual_total_return_adjusted_pct\",\"hit_lt\":5,\"tie_gte\":5,\"tie_lte\":10,\"miss_gt\":10},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":-5.2066,\"individual_total_return_adjusted_pct\":-5.980066,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-09-07",
@@ -2038,8 +2038,8 @@
     {
       "id": "outcome:EP52-6831",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "6831"
       ],
@@ -2048,7 +2048,7 @@
       "title": "邁科 6831｜EP52-6831",
       "text": "{\"stance\":\"看戲別當佈局\",\"profile\":\"quadrants-v2.q4-divergence-avoid@3\",\"threshold\":{\"metric\":\"individual_total_return_adjusted_pct\",\"hit_lt\":5,\"tie_gte\":5,\"tie_lte\":10,\"miss_gt\":10},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":-5.5075,\"individual_total_return_adjusted_pct\":-6.280992,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-09-07",
@@ -2060,8 +2060,8 @@
     {
       "id": "outcome:EP54-3105",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "3105"
       ],
@@ -2070,7 +2070,7 @@
       "title": "穩懋 3105｜EP54-3105",
       "text": "{\"stance\":\"看戲別當佈局\",\"profile\":\"quadrants-v2.q4-divergence-avoid@3\",\"threshold\":{\"metric\":\"individual_total_return_adjusted_pct\",\"hit_lt\":5,\"tie_gte\":5,\"tie_lte\":10,\"miss_gt\":10},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":12.0015,\"individual_total_return_adjusted_pct\":14.285714,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-09-14",
@@ -2082,8 +2082,8 @@
     {
       "id": "outcome:EP54-3211",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "3211"
       ],
@@ -2092,7 +2092,7 @@
       "title": "順達 3211｜EP54-3211",
       "text": "{\"stance\":\"流出要避\",\"profile\":\"quadrants-v2.q3-flow-out@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"平手\",\"final_verdict\":\"平手\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":-0.6267,\"individual_total_return_adjusted_pct\":1.657459,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-09-14",
@@ -2104,8 +2104,8 @@
     {
       "id": "outcome:EP54-3227",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "3227"
       ],
@@ -2114,7 +2114,7 @@
       "title": "原相 3227｜EP54-3227",
       "text": "{\"stance\":\"流出要避\",\"profile\":\"quadrants-v2.q3-flow-out@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"平手\",\"final_verdict\":\"平手\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":0.1951,\"individual_total_return_adjusted_pct\":2.479339,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-09-14",
@@ -2126,8 +2126,8 @@
     {
       "id": "outcome:EP54-3406",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "3406"
       ],
@@ -2136,7 +2136,7 @@
       "title": "玉晶光 3406｜EP54-3406",
       "text": "{\"stance\":\"看戲別當佈局\",\"profile\":\"quadrants-v2.q4-divergence-avoid@3\",\"threshold\":{\"metric\":\"individual_total_return_adjusted_pct\",\"hit_lt\":5,\"tie_gte\":5,\"tie_lte\":10,\"miss_gt\":10},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":-10.5861,\"individual_total_return_adjusted_pct\":-8.301887,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-09-14",
@@ -2148,8 +2148,8 @@
     {
       "id": "outcome:EP56-2472",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2472"
       ],
@@ -2158,7 +2158,7 @@
       "title": "立隆電 2472｜EP56-2472",
       "text": "{\"stance\":\"看戲別當佈局\",\"profile\":\"quadrants-v2.q4-divergence-avoid@3\",\"threshold\":{\"metric\":\"individual_total_return_adjusted_pct\",\"hit_lt\":5,\"tie_gte\":5,\"tie_lte\":10,\"miss_gt\":10},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":-0.6384,\"individual_total_return_adjusted_pct\":1.157407,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-09-21",
@@ -2170,8 +2170,8 @@
     {
       "id": "outcome:EP56-3227",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "3227"
       ],
@@ -2180,7 +2180,7 @@
       "title": "原相 3227｜EP56-3227",
       "text": "{\"stance\":\"流出要避\",\"profile\":\"quadrants-v2.q3-flow-out@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":-3.1399,\"individual_total_return_adjusted_pct\":-1.344086,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-09-21",
@@ -2192,8 +2192,8 @@
     {
       "id": "outcome:EP56-3533",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "3533"
       ],
@@ -2202,7 +2202,7 @@
       "title": "嘉澤 3533｜EP56-3533",
       "text": "{\"stance\":\"流出要避\",\"profile\":\"quadrants-v2.q3-flow-out@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":4.8288,\"individual_total_return_adjusted_pct\":6.624606,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-09-21",
@@ -2214,8 +2214,8 @@
     {
       "id": "outcome:EP56-6147",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "6147"
       ],
@@ -2224,7 +2224,7 @@
       "title": "頎邦 6147｜EP56-6147",
       "text": "{\"stance\":\"已發動 · 追高別上\",\"profile\":\"quadrants-v2.q2-no-chase@2\",\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":-8.5644,\"individual_total_return_adjusted_pct\":-6.768559,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-09-21",
@@ -2236,8 +2236,8 @@
     {
       "id": "outcome:EP56-6274",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "6274"
       ],
@@ -2246,7 +2246,7 @@
       "title": "台燿 6274｜EP56-6274",
       "text": "{\"stance\":\"看戲別當佈局\",\"profile\":\"quadrants-v2.q4-divergence-avoid@3\",\"threshold\":{\"metric\":\"individual_total_return_adjusted_pct\",\"hit_lt\":5,\"tie_gte\":5,\"tie_lte\":10,\"miss_gt\":10},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"平手\",\"final_verdict\":\"平手\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":7.3283,\"individual_total_return_adjusted_pct\":9.124088,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-09-21",
@@ -2258,8 +2258,8 @@
     {
       "id": "outcome:EP56-6620",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "6620"
       ],
@@ -2268,7 +2268,7 @@
       "title": "漢達 6620｜EP56-6620",
       "text": "{\"stance\":\"已發動 · 追高別上\",\"profile\":\"quadrants-v2.q2-no-chase@2\",\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"大中\",\"final_verdict\":\"大中\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":-18.5743,\"individual_total_return_adjusted_pct\":-16.778523,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-09-21",
@@ -2280,8 +2280,8 @@
     {
       "id": "outcome:EP58-2472",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "2472"
       ],
@@ -2290,7 +2290,7 @@
       "title": "立隆電 2472｜EP58-2472",
       "text": "{\"stance\":\"流出要避\",\"profile\":\"quadrants-v2.q3-flow-out@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":3.8655,\"individual_total_return_adjusted_pct\":4.805492,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-09-29",
@@ -2302,8 +2302,8 @@
     {
       "id": "outcome:EP58-3037",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "3037"
       ],
@@ -2312,7 +2312,7 @@
       "title": "欣興 3037｜EP58-3037",
       "text": "{\"stance\":\"已發動 · 追高別上\",\"profile\":\"quadrants-v2.q2-no-chase@2\",\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":9.1866,\"individual_total_return_adjusted_pct\":10.126582,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-09-29",
@@ -2324,8 +2324,8 @@
     {
       "id": "outcome:EP58-4749",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "4749"
       ],
@@ -2334,7 +2334,7 @@
       "title": "新應材 4749｜EP58-4749",
       "text": "{\"stance\":\"看戲別當佈局\",\"profile\":\"quadrants-v2.q4-divergence-avoid@3\",\"threshold\":{\"metric\":\"individual_total_return_adjusted_pct\",\"hit_lt\":5,\"tie_gte\":5,\"tie_lte\":10,\"miss_gt\":10},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"平手\",\"final_verdict\":\"平手\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":6.8897,\"individual_total_return_adjusted_pct\":7.82967,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-09-29",
@@ -2346,8 +2346,8 @@
     {
       "id": "outcome:EP58-4958",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "4958"
       ],
@@ -2356,7 +2356,7 @@
       "title": "臻鼎-KY 4958｜EP58-4958",
       "text": "{\"stance\":\"流出要避\",\"profile\":\"quadrants-v2.q3-flow-out@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":17.0411,\"individual_total_return_adjusted_pct\":17.981073,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-09-29",
@@ -2368,8 +2368,8 @@
     {
       "id": "outcome:EP58-6669",
       "kind": "selection_outcome",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [
         "6669"
       ],
@@ -2378,7 +2378,7 @@
       "title": "緯穎 6669｜EP58-6669",
       "text": "{\"stance\":\"看戲別當佈局\",\"profile\":\"quadrants-v2.q4-divergence-avoid@3\",\"threshold\":{\"metric\":\"individual_total_return_adjusted_pct\",\"hit_lt\":5,\"tie_gte\":5,\"tie_lte\":10,\"miss_gt\":10},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":-2.3584,\"individual_total_return_adjusted_pct\":-1.41844,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": {
         "start": "2026-09-29",
@@ -2388,17 +2388,105 @@
       "next_check": "核對原主張與反例；保持原評分尺，不挑贏家重新算勝率。"
     },
     {
+      "id": "outcome:EP60-3264",
+      "kind": "selection_outcome",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
+      "stock_codes": [
+        "3264"
+      ],
+      "chain_ids": [],
+      "status": "historical-comparable",
+      "title": "欣銓 3264｜EP60-3264",
+      "text": "{\"stance\":\"雙賣，流出要避\",\"profile\":\"quadrants-v2.q3-flow-out@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":2.7615,\"individual_total_return_adjusted_pct\":4.489796,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
+      "source_ids": [
+        "ep62/selection-validation-report.json"
+      ],
+      "window": {
+        "start": "2026-10-05",
+        "end": "2026-10-08",
+        "basis": "quadrants-v2.q3-flow-out@1"
+      },
+      "next_check": "核對原主張與反例；保持原評分尺，不挑贏家重新算勝率。"
+    },
+    {
+      "id": "outcome:EP60-3624",
+      "kind": "selection_outcome",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
+      "stock_codes": [
+        "3624"
+      ],
+      "chain_ids": [],
+      "status": "historical-comparable",
+      "title": "光頡 3624｜EP60-3624",
+      "text": "{\"stance\":\"雙賣，流出要避\",\"profile\":\"quadrants-v2.q3-flow-out@1\",\"threshold\":{\"metric\":\"excess_return_vs_taiex_total_return_pp\",\"hit\":\"excess < -2\",\"partial\":\"-2 <= excess <= +2\",\"miss\":\"excess > +2\"},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":16.1168,\"individual_total_return_adjusted_pct\":17.845118,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
+      "source_ids": [
+        "ep62/selection-validation-report.json"
+      ],
+      "window": {
+        "start": "2026-10-05",
+        "end": "2026-10-08",
+        "basis": "quadrants-v2.q3-flow-out@1"
+      },
+      "next_check": "核對原主張與反例；保持原評分尺，不挑贏家重新算勝率。"
+    },
+    {
+      "id": "outcome:EP60-6223",
+      "kind": "selection_outcome",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
+      "stock_codes": [
+        "6223"
+      ],
+      "chain_ids": [],
+      "status": "historical-comparable",
+      "title": "旺矽 6223｜EP60-6223",
+      "text": "{\"stance\":\"看戲別當佈局\",\"profile\":\"quadrants-v2.q4-divergence-avoid@3\",\"threshold\":{\"metric\":\"individual_total_return_adjusted_pct\",\"hit_lt\":5,\"tie_gte\":5,\"tie_lte\":10,\"miss_gt\":10},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"中\",\"final_verdict\":\"中\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":3.2623,\"individual_total_return_adjusted_pct\":4.990584,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
+      "source_ids": [
+        "ep62/selection-validation-report.json"
+      ],
+      "window": {
+        "start": "2026-10-05",
+        "end": "2026-10-08",
+        "basis": "quadrants-v2.q4-divergence-avoid@3"
+      },
+      "next_check": "核對原主張與反例；保持原評分尺，不挑贏家重新算勝率。"
+    },
+    {
+      "id": "outcome:EP60-6278",
+      "kind": "selection_outcome",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
+      "stock_codes": [
+        "6278"
+      ],
+      "chain_ids": [],
+      "status": "historical-comparable",
+      "title": "台表科 6278｜EP60-6278",
+      "text": "{\"stance\":\"看戲別當佈局\",\"profile\":\"quadrants-v2.q4-divergence-avoid@3\",\"threshold\":{\"metric\":\"individual_total_return_adjusted_pct\",\"hit_lt\":5,\"tie_gte\":5,\"tie_lte\":10,\"miss_gt\":10},\"rule_version\":\"v5.2-a3-sector-first-r1-2026-08-23\",\"baseline_verdict\":\"失準\",\"final_verdict\":\"失準\",\"exclusion_reason\":null,\"publication_timing\":\"PUBLICATION_UNVERIFIED\",\"outcome_metric_values\":{\"excess_return_vs_taiex_total_return_pp\":12.5574,\"individual_total_return_adjusted_pct\":14.285714,\"monday_open_to_friday_close_return_pct\":null},\"limitation\":\"原週頻分類結果；不是成交回測、不是60日績效、不是當前交易指令。\"}",
+      "source_ids": [
+        "ep62/selection-validation-report.json"
+      ],
+      "window": {
+        "start": "2026-10-05",
+        "end": "2026-10-08",
+        "basis": "quadrants-v2.q4-divergence-avoid@3"
+      },
+      "next_check": "核對原主張與反例；保持原評分尺，不挑贏家重新算勝率。"
+    },
+    {
       "id": "selection:method",
       "kind": "reference",
-      "as_of": "2026-10-02",
-      "available_on": "2026-10-02",
+      "as_of": "2026-10-08",
+      "available_on": "2026-10-14",
       "stock_codes": [],
       "chain_ids": [],
       "status": "DO_NOT_PROMOTE",
       "title": "選股驗證的用途與限制",
       "text": "{\"historical\":\"RETROSPECTIVE_EXPLORATORY\",\"candidate_arms_tested\":[\"B\",\"C\"],\"threshold_search\":false,\"utility\":{\"hit\":1,\"miss\":-1,\"tie\":0,\"abstain\":0},\"denominator\":\"all comparable originally issued calls, including ties and abstentions; no synthetic empty seats\",\"benchmark\":\"Warning classification utility, not a trading simulation. No fills, fees, slippage, short sales or intraday stop assumptions. Predictor price index and outcome original profile total-return index are distinct.\",\"public_score_changed\":false,\"original_profiles_preserved\":true,\"transaction_backtest\":false}\nOutcome labels are archived baseline_verdict/verdict records, not a fresh execution or authority certification of compute-verdicts; legacy adjudication gaps require separate review.\nHistorical rules, publication times and Q4 profiles differ; pooled totals are descriptive accounting, not one homogeneous strategy.\nMissing outcomes remain in the coverage ledger; no missing row is assigned zero return.\nLater post-result rulings are shown separately; diagnostics use baseline_verdict when present.\nPredictor relative return uses the original market price index; outcome uses the original issuance profile, possibly a different total-return benchmark.\nPolicy was chosen after observing prior failures. No historical week is a clean out-of-sample test.\nImmutable local timestamp and hash are audit aids, not an independent trusted timestamp or proof of public publication.",
       "source_ids": [
-        "ep60/selection-validation-report.json"
+        "ep62/selection-validation-report.json"
       ],
       "window": null,
       "next_check": "Use failed warnings and counterexamples in next research; keep four quadrants and frozen calls; do not automatically convert flow labels into a direction claim."
@@ -2407,5 +2495,5 @@
   "gaps": [
     "未導入無來源／無日期的公司描述；未導入私人持倉、錄音、口吻規範或任意研究全文。"
   ],
-  "source_sha": "ba9da69558948dd575cffd0ec07d1827ca6ec6e50ce5c54bffffe0a58e514dd8"
+  "source_sha": "84c6d7961db3edace548eb81b74d76e01f156a361bbaef167b5baf9440800ce8"
 }

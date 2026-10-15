@@ -1,0 +1,80 @@
+{
+  "schema_version": "friday-event-review/v3",
+  "episode": "ep60",
+  "air_date": "2026-10-02",
+  "status": "recording_ready",
+  "source_register": {
+    "path": "ep58/event-forward-register.json",
+    "sha256": "ded8a90ca5d9342eed150ced693cf99e0cf4ea355f299d99b9fe7932e453bb45"
+  },
+  "events": [
+    {
+      "broadcast": true,
+      "checkpoint": "2026-09-29",
+      "date": "2026-09-28",
+      "event_id": "us-10y-taiwan-foreign-flow-20260928",
+      "linked_call_id": null,
+      "observed_result": "九月二十八日教師節台股休市，復市第一天是二十九日。美國十年期公債殖利率九月二十五日收百分之五點一七，之後一路在五點二以上，三十日到百分之五點二九。利率這一半成立；外資卻只在二十九日賣超約六百二十六億，三十日就買回約三百零九億、十月一日再買約二百一十九億，連兩天賣超的條件沒有成立。",
+      "outcome": "不成案",
+      "prior_view": "九月二十八日是台股連假後第一個交易日，先看美國九月二十五日收盤後的十年期公債殖利率，再看外資怎麼回應。十年期若還在百分之五點一以上，外資又在九月二十八、二十九日連兩天在上市賣超，我就把載板、液冷、AI電源三條線一起先降一級；外資買回來，我把九月二十四日的賣壓看成連假前落袋，三條線維持原來的排序。",
+      "source": [
+        {
+          "kind": "official",
+          "url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv",
+          "title": "美國財政部 Daily Treasury Par Yield Curve Rates 2026：10 年期 2026-09-25 5.17%、09-28 5.24%、09-29 5.26%、09-30 5.29%、10-01 5.24%（本機主筆 2026-10-02 19:07 +08:00 定點讀取）",
+          "as_of": "2026-10-01"
+        },
+        {
+          "kind": "official",
+          "url": "https://www.twse.com.tw/rwd/zh/fund/BFI82U?dayDate=20260930&type=day&response=json",
+          "title": "TWSE 三大法人買賣金額統計表：外資及陸資（不含自營商）2026-09-29 −625.8 億、09-30 +308.6 億、10-01 +219.4 億；ep60 postclose market-pack 封存（fetched 2026-10-02 16:00:03）",
+          "as_of": "2026-10-01"
+        },
+        {
+          "kind": "secondary",
+          "url": "https://m.stockq.org/bond/treasury.php",
+          "title": "StockQ 美國公債殖利率日表：2026/09/25 十年期 5.17、09/28 5.24、09/29 5.26、09/30 5.29、10/01 5.24，與財政部官方值逐日相符（2026-10-02 19:08 +08:00 讀取）",
+          "as_of": "2026-10-01"
+        },
+        {
+          "kind": "news",
+          "url": "https://www.cna.com.tw/news/afe/202610020265.aspx",
+          "title": "中央社 2026-10-02 18:15〈外資買超台股26.21億元 加碼友達逾8萬張居冠〉：10-02 外資續買超；ep60 research-news 封存（官方 BFI82U 10-02 尚未進 market-pack）",
+          "as_of": "2026-10-02"
+        }
+      ],
+      "source_event_id": "us-10y-taiwan-foreign-flow-20260928",
+      "stance": "修正",
+      "taiwan_market_implication": "利率一直壓在高檔，三條線卻沒有一起動。載板這週最強，南電漲約一成八、欣興和景碩各約一成；液冷反而往下，雙鴻跌約一成二、富世達跌近九趴；AI電源的台達電小跌一趴多。同一個殖利率、同一批外資，三條線走出三個方向，表示用大盤利率把三條線綁在一起升降級，這個做法本身就不對。",
+      "updated_view": "我修正上週的做法：殖利率和外資總額只拿來決定新錢要放多少，不再拿來替載板、液冷、AI電源一起升降級。下週三條線各看各的，載板看九月營收守不守得住七、八月平均，液冷先看這波跌勢有沒有止住，電源看台達電路演之後股價跟營收能不能跟上。"
+    },
+    {
+      "broadcast": false,
+      "checkpoint": "2026-10-12",
+      "date": "2026-10-10",
+      "event_id": "september-revenue-abf-episil-20261010",
+      "linked_call_id": null,
+      "observed_result": "截至十月二日晚間，證交所上市公司月營收彙總表的資料年月還停在八月，欣興、南電、景碩、嘉晶的九月營收都還沒出來；八月實際值是欣興一百七十七億五千萬、南電五十三億五千萬、景碩四十八億一千萬、嘉晶五億零七百萬。",
+      "outcome": "延後",
+      "prior_view": "十月十日以前公布的九月營收，欣興要守一百七十億、南電五十四億、景碩四十七億，也就是各自七、八月的平均；嘉晶要在五億左右，那是公司下半年指引換算成每個月的下緣。載板低於這條線、外資又連續賣超，我轉保守；嘉晶低於四億九千萬，公司的指引我先打折。",
+      "source": [
+        {
+          "kind": "official",
+          "url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+          "title": "TWSE 開放資料 t187ap05_L 上市公司每月營業收入彙總表：2026-10-02 19:10 +08:00 讀取，出表日期 1150917、資料年月 11508，九月營收尚未入表；8 月 欣興 17,745,519、南電 5,352,700、景碩 4,809,631、嘉晶 506,698 仟元",
+          "as_of": "2026-10-02"
+        },
+        {
+          "kind": "news",
+          "url": "https://technews.tw/2026/09/22/jasic-revenue-growth-35-ai-share-30-this-year-40-next-year/",
+          "title": "科技新報 2026-09-22 嘉晶法說：今年營收成長逾 35%，8 月營收 5.07 億元；公司指引仍以 MOPS 簡報原件為準（沿用 ep58 register 第二源，未新增 9 月資訊）",
+          "as_of": "2026-09-22"
+        }
+      ],
+      "source_event_id": "september-revenue-abf-episil-20261010",
+      "stance": "待公布",
+      "taiwan_market_implication": "載板這週已經先漲，南電一週漲約一成八、欣興和景碩各約一成，等於市場在九月營收出來前先替它們押了好成績。營收一旦低於七、八月平均，回吐的空間會比上週更大；守住了，這波漲勢才有營收撐腰。",
+      "updated_view": "這件還沒到期，條件照原樣不改。十月十二日收盤前再對一次：欣興一百七十億、南電五十四億、景碩四十七億、嘉晶四億九千萬，哪一家先跌破就先處理哪一家，不再三家綁在一起看。"
+    }
+  ]
+}

@@ -1,0 +1,106 @@
+{
+  "canonical_path": "/home/chenkuichen/app/jcv-podcast/podcast/data/notion-transcript-sync/ep60-r2/source-cues.txt",
+  "strategy": "10 evenly distributed narration lines, sequence-aligned to source",
+  "samples": [
+    {
+      "canonicalLineNumber": 3,
+      "timecode": "00:00",
+      "canonicalLine": "[00:00] 大家好歡迎收聽《韭菜之聲》，我是奎叔，上週到今天的表現其實真的是滿開心的,因為南電跟聯茂不斷的創新高。這個也沒辦法嘛。",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 1,
+      "sourceLine": "[00:00] 大家好歡迎收聽《韭菜之聲》，我是奎叔，上週到今天的表現其實真的是滿開心的,因為南電跟聯茂不斷的創新高。這個也沒辦法嘛。",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 64,
+      "timecode": "03:59",
+      "canonicalLine": "[03:59] 就是載板漲價,獲利真的跟上來。",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 62,
+      "sourceLine": "[03:59] 就是載板漲價,獲利真的跟上來。",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 125,
+      "timecode": "06:03",
+      "canonicalLine": "[06:03] 這個營收沒有守住的話,",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 123,
+      "sourceLine": "[06:03] 這個營收沒有守住的話,",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 186,
+      "timecode": "07:33",
+      "canonicalLine": "[07:33] 因為大立光8月營收,",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 184,
+      "sourceLine": "[07:33] 因為大立光8月營收,",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 247,
+      "timecode": "08:57",
+      "canonicalLine": "[08:57] 有特別講一,",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 245,
+      "sourceLine": "[08:57] 有特別講一,",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 308,
+      "timecode": "10:30",
+      "canonicalLine": "[10:30] 第三件事情其實就是10月1號的",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 306,
+      "sourceLine": "[10:30] 第三件事情其實就是10月1號的",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 369,
+      "timecode": "12:32",
+      "canonicalLine": "[12:32] 像那個之前講過聯茂",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 367,
+      "sourceLine": "[12:32] 像那個之前講過聯茂",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 430,
+      "timecode": "14:31",
+      "canonicalLine": "[14:31] 有跟大家分享",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 428,
+      "sourceLine": "[14:31] 有跟大家分享",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 491,
+      "timecode": "16:04",
+      "canonicalLine": "[16:04] 我知道你們一直都很支援",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 489,
+      "sourceLine": "[16:04] 我知道你們一直都很支援",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 552,
+      "timecode": "17:52",
+      "canonicalLine": "[17:52] 我們下週三見",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 550,
+      "sourceLine": "[17:52] 我們下週三見",
+      "normalizedMatch": true
+    }
+  ]
+}

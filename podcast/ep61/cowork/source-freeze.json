@@ -1,0 +1,11 @@
+{
+  "schema_version": "podcast-source-freeze/v1",
+  "episode": "ep61",
+  "air_date": "2026-10-07",
+  "brief_research_sha256": "17c432d81f4d1836be3749f7051f06c7c4a64bfdaecbab44be8aac1d4025fdbd",
+  "created_at": "2026-10-07T11:08:22.898Z",
+  "created_by": "code-recording-delivery",
+  "window": "Code round6 support correction binding",
+  "attempt": 1,
+  "note": "Code 因兩方 round6 退件修支援資料窗口，原件及方法 bytes 不變；原 freeze/brief/manifest 精確封存，只以原 builder 重建 canonical baseline，不代主筆簽名，不重置互審額度。"
+}

@@ -1,0 +1,15 @@
+# Pi第六輪設計簽收
+
+SUBJECT_SHA256=f2825531381e697402ff7e6062d6c3f8eedbf749b7d2d7c61e28490110e38b5b
+VERDICT=ACCEPT
+BLOCKERS=0
+
+接受Claude P1-CLAUDE-R5-01：root public-source metadata是voice廣告排除、reading來源標示與既有md引用的必要producer輸出。新subject明定第六件exclusive首次副本，同journal/SHA；不同root不覆寫、已選定版不更新。source audio仍用job原件，metadata相同bytes不造第二真相。
+
+接受Claude journal遺失反證：新job身份由sealed v1 selected_by的reserved prefix路由，不靠runtime資料是否存在，缺資料即修復、沒有legacy降級。prefix不是身份證據；真正reviewer principal／run仍從sidecar與launcher／人工原件驗，保留非產出方要求。
+
+接受Codex R5對job input／receipt／snapshot取捨，所有有效sources與root outputs有明確mapping。parent selector沿v1 core先bootstrap，再補sidecar READY、consumer helper真驗，避免core return尚未帶selected_by或journal尚未完整就產生循環；helper可在同lib讀已sealed selection辨識namespace，不必擴大v1收據欄位或破壞legacy返回形狀。consumer不得回core bypass。
+
+本輪native MCP index_status/search_graph/trace_path(readTranscriptAuthority,inbound,depth2)/check_index_coverage八路徑，generation2026-10-07T14:05:35Z。authority五個caller含selector與brief；current source核readback返回值／封閉selection、brief710–715、reading source144–145與身份55–62、voice廣告排除、builder source／md引用。brief metadata_changed已fallback；其餘best-effort metadata_match。188排除不作完整負向證明。
+
+未解重大設計項0；只簽設計，未實作／正式驗收。下一步需分repo owner實作、開發測試與staging、取得正式授權／native帳號及費用設定證據，再做自然排程。沒有人能以本簽收宣稱完美／已準時／通知已讀或新增帳單為零。

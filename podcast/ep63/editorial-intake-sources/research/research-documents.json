@@ -1,0 +1,76 @@
+{
+  "version": "research-documents/v1",
+  "episode": "ep63",
+  "as_of_date": "2026-10-14",
+  "retrieved_at": "2026-10-14T08:38:40.961Z",
+  "retro_collected": false,
+  "request_fingerprint": "ef0bee92fa5fc97aa6437ea380019691626ed210615bbb9a1f466bf40ada07aa",
+  "selection_context": {
+    "coverage": "本期已綁定 MOPS 名冊中研究對象的所有已登錄中文簡報（無中文時用英文）；保留同公司不同場次，供增量比對，並非完整歷年法說。",
+    "source_refs": [
+      {
+        "path": "episode-registry.json",
+        "sha256": "b6aa5eb312f6ea49ba3ffce9ce55f26f7e85fd082fd79bb48175165b7d512f34",
+        "bytes": 7372
+      },
+      {
+        "path": "ep63/editorial-intake.late-start.json",
+        "sha256": "6fe56a74d4a1b88ed480ee739e492bbb8aadc8aa20de0ffa1177af793374dbfd",
+        "bytes": 63028
+      },
+      {
+        "path": "data/industry-map-series-state.json",
+        "sha256": "782a61ca69403e6d916fcdffc8f3f22f9cde80c0dc515a834742ef284184fa4b",
+        "bytes": 14654
+      },
+      {
+        "path": "data/industry-map-curriculum.json",
+        "sha256": "aac8792ea3105bfa3c4f318919279588c2f65103947be29ea0253cc749cbfce4",
+        "bytes": 17708
+      },
+      {
+        "path": "產業地圖/data/valuation.json",
+        "sha256": "d60bfae54b6bfc7c2abdc15a63a371bdf75c674c45bad43efa5eb5b7b05263ab",
+        "bytes": 54950
+      },
+      {
+        "path": "holdings-disclosure-ledger.json",
+        "sha256": "dcfccdcb84482cb3358ef7087b1159d2180f9ea4341f86b3ba257e0cbe61022d",
+        "bytes": 7911
+      }
+    ]
+  },
+  "documents": [
+    {
+      "stock_id": "2356",
+      "title": "英業達 MOPS 法說簡報 235620260819M006.pdf",
+      "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "mops_filename": "235620260819M006.pdf",
+      "source_date_label": null,
+      "publication_time_verified": false,
+      "pdf_path": "data/raw/bfe8dab4e1a08faabbddf3b4249f143241e4bc062d31e79d6e8eef06cc93c46f.pdf",
+      "extracted_path": null,
+      "page_count": null,
+      "extraction_status": "NOT_RUN_COWORK_READS_ORIGINAL",
+      "warning": "原始 PDF 交本機 Claude Code 主筆解讀；程式僅下載並核對來源，未擷取文字或執行 OCR。下載日不代表當時已公開，禁止拿後補資料改寫原預測。"
+    }
+  ],
+  "source_receipts": [
+    {
+      "path": "data/raw/bfe8dab4e1a08faabbddf3b4249f143241e4bc062d31e79d6e8eef06cc93c46f.pdf",
+      "sha256": "bfe8dab4e1a08faabbddf3b4249f143241e4bc062d31e79d6e8eef06cc93c46f",
+      "bytes": 186911,
+      "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "fetched_at": "2026-10-14T08:38:40.961Z"
+    }
+  ],
+  "gaps": [
+    {
+      "stock_id": "2317",
+      "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+      "mops_filename": "231720260812M001.pdf",
+      "reason": "The operation was aborted due to timeout"
+    }
+  ],
+  "complete": false
+}

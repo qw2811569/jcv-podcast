@@ -1,0 +1,135 @@
+{
+  "schema_version": 2,
+  "_comment": "EP63 第一輪只綁 weekly_scorecard（每週對帳單窗口 2026-10-06(Tue)→2026-10-13(Tue)）。本週族群榜於錄後由 Code 依已升格 ep63/draft.md（post-recording-promotion.json）手動出卡，2026-10-14 補 sector_board scope 與 standalone_html。font_integrity 由開發 VM 以 check-card-qa 實際渲染本卡量得。 字型宣告與 EP61 已出貨對帳單 @font-face 逐字相同（repo vendor/fonts/NotoSansTC-VariableFont_wght.ttf，黑體）；與 EP59 雜湊不同是因 EP59 在 Mac 量測、檔案路徑不同。 本週族群榜的 font_integrity 於 2026-10-14 在開發 VM 以 check-card-qa 實測；有字元 fallback 到系統 DejaVuSans 與文泉驛正黑（WenQuanYiZenHei），檔案路徑與 SHA 照實列出。",
+  "rhythm_groups": [],
+  "standalone_html": [
+    "每週對帳單/EP63-每週對帳單-2026-10-13.html",
+    "本週族群榜/EP63-本週族群榜-2026-10-14.html"
+  ],
+  "scopes": {
+    "weekly_scorecard": {
+      "allowed_canvas": [
+        [
+          1080,
+          1920
+        ]
+      ],
+      "required_full_names": [
+        "欣興",
+        "日月光投控",
+        "南電",
+        "景碩",
+        "緯創",
+        "緯穎",
+        "英業達",
+        "技嘉",
+        "宏捷科"
+      ],
+      "forbidden_words": [
+        "平均報酬",
+        "主攻",
+        "Watch",
+        "Radar",
+        "觀察中",
+        "候補區",
+        "主力追蹤中",
+        "分級直讀權威池",
+        "本週報酬已含息",
+        "單次殖利率",
+        "pp",
+        "建議買",
+        "可以買",
+        "跟著我",
+        "進場訊號",
+        "目標價"
+      ],
+      "required_phrases": [
+        "每週對帳單",
+        "持倉",
+        "進出與停損紀律見本集 Podcast",
+        "過去績效不代表未來",
+        "非投資建議"
+      ],
+      "check_balance": false,
+      "font_integrity": {
+        "declarations": "148c1d9cea3384e02e780df9ec1d32dc6e7025c0c7b881ca2350dcec66fedf87",
+        "localFonts": "6b08261eb96937ae0d44a0be9b2bc3e5ef6baa69bd2effda698e57e66e0e1d27",
+        "platformFonts": "c646ca16c9599bdd8fb1dea90da4c72c3d0fd67bfcd3441cadd694dfca27bfba",
+        "remoteResources": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "systemFontFiles": []
+      }
+    },
+    "sector_board": {
+      "allowed_canvas": [
+        [
+          1080,
+          1080
+        ]
+      ],
+      "required_full_names": [
+        "美好證",
+        "廣寰科",
+        "映興",
+        "中探針",
+        "中揚光",
+        "國喬",
+        "天二科技",
+        "應廣",
+        "大甲",
+        "蔚華科"
+      ],
+      "forbidden_words": [
+        "官方分類",
+        "Top40",
+        "Top 40",
+        "Top50",
+        "Top 50",
+        "前四十",
+        "前五十",
+        "只有",
+        "pp",
+        "池子",
+        "名單外",
+        "建議買",
+        "可以買",
+        "跟著我",
+        "進場訊號",
+        "目標價",
+        "錢沒有離開",
+        "錢沒有走"
+      ],
+      "required_phrases": [
+        "本週族群榜",
+        "指數跌，塑化漲",
+        "強的位置從電子權值換到塑化，金融跟航運也跟著漲。",
+        "2026-10-15(Thu) 台積電法說的第四季指引，以及 2026-10-16(Fri) 收盤塑膠類指數能否守在 549.80 點、外資是否停止賣台積電。",
+        "條長＝同一尺度的絕對漲跌幅",
+        "全市場普通股",
+        "非投資建議"
+      ],
+      "check_balance": false,
+      "font_integrity": {
+        "declarations": "ecede70bd390d828fb293246e695a47af8bbc250fb727da05d046ab2c3fe476a",
+        "localFonts": "3b8ec8f531674cf2644e43660d2e90a974b8fe95e1e30740273e04332587ffa2",
+        "platformFonts": "18da5d0953b9e1583d46afe05d7e531413fb5f430ec8a0885658d13eca14a5c2",
+        "remoteResources": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "systemFontFiles": [
+          {
+            "postScriptNames": [
+              "DejaVuSans"
+            ],
+            "path": "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+            "sha256": "ae7b7855e115a5966d8b1b3f80f254ccc117ec86f9965e202ee2940453837280"
+          },
+          {
+            "postScriptNames": [
+              "WenQuanYiZenHei"
+            ],
+            "path": "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+            "sha256": "79c18ebe7b811951e8311bad7103ebeae8c337ed9988ea69e8a78a66cfe029b9"
+          }
+        ]
+      }
+    }
+  }
+}

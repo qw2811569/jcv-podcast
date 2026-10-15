@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "subject_sha256": "5c2446e232dd3c7496317b197d97602ad968c0aab111b4df2bae0aee1e2aa55a",
+  "same_byte_accepts": 3,
+  "independent_model_sides": 2,
+  "ruling_records_indexed": 60,
+  "source_drift": [],
+  "scope": "planning evidence only; D0 ACK / implementation / native click / staging / cutover / natural delivery not verified"
+}

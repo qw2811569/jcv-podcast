@@ -1,0 +1,159 @@
+{
+  "episode": "ep63",
+  "status": "PASS",
+  "scope": "isolated_proposal_build_and_projection_only",
+  "proposal_sha256": "e66197da9401ca7135c4d87825ce31de548c6da0831a8b42fbdc105e7084f9fb",
+  "source_srt_sha256": "1b4d248df04917ff4d48eccc102b20d19a6f47124cc19fd94ead23389c540626",
+  "fix_evidence_sha256": "dae04182f9465bd30c6138155521d0692dd83900c33031dfef8e53dbc4920143",
+  "applied_diff_sha256": "a103b7583c9c8980a609796cc943dbd54ceaf2b5963c77b0d1c5bd0abb9414f6",
+  "fixes_count": 49,
+  "needs_listening_count": 78,
+  "kept_as_spoken_count": 30,
+  "checks": [
+    {
+      "check": "baseline-builder-write",
+      "exit_code": 0,
+      "log": "baseline-builder-write.log"
+    },
+    {
+      "check": "builder-write",
+      "exit_code": 0,
+      "log": "builder-write.log"
+    },
+    {
+      "check": "builder-check",
+      "exit_code": 0,
+      "log": "builder-check.log"
+    },
+    {
+      "check": "projection-write",
+      "exit_code": 0,
+      "log": "projection-write.log"
+    },
+    {
+      "check": "projection-check",
+      "exit_code": 0,
+      "log": "projection-check.log"
+    }
+  ],
+  "raw_srt_cues": 574,
+  "baseline_cues": 574,
+  "proposed_cues": 574,
+  "collapsed_duplicates": 0,
+  "changed_cues": 68,
+  "matched_occurrences": 72,
+  "timestamps_and_cue_identity_unchanged": true,
+  "arabic_numbers_unchanged": true,
+  "numeric_signs_and_percent_symbols_unchanged": true,
+  "only_proposed_replacements": true,
+  "fix_evidence_raw_hits_and_application_counts_verified": true,
+  "projection_body_equals_timing": true,
+  "protected_files": 737,
+  "protected_files_unchanged": true,
+  "protected_scope_inventory_unchanged": true,
+  "protected_judgment_window": {
+    "from": "25:46",
+    "to": "26:17",
+    "status": "PASS",
+    "only_stock_name_correction": true,
+    "cues": [
+      {
+        "time": "25:46",
+        "before": "所以這週的研究就是跟上禮拜三我覺得方向沒有變。",
+        "after": "所以這週的研究就是跟上禮拜三我覺得方向沒有變。"
+      },
+      {
+        "time": "25:50",
+        "before": "就是緯創我覺得還是非常的漂亮。",
+        "after": "就是緯創我覺得還是非常的漂亮。"
+      },
+      {
+        "time": "25:52",
+        "before": "如果你長期偏左還講的話。",
+        "after": "如果你長期偏左還講的話。"
+      },
+      {
+        "time": "25:55",
+        "before": "緯創是可以慢慢放進去慢慢買進去的一檔個股。",
+        "after": "緯創是可以慢慢放進去慢慢買進去的一檔個股。"
+      },
+      {
+        "time": "25:59",
+        "before": "營收然後現價來看的話我覺得算非常便宜。",
+        "after": "營收然後現價來看的話我覺得算非常便宜。"
+      },
+      {
+        "time": "26:03",
+        "before": "好但他的利潤就是他的毛利率還沒有被驗證嘛。",
+        "after": "好但他的利潤就是他的毛利率還沒有被驗證嘛。"
+      },
+      {
+        "time": "26:07",
+        "before": "所以大家就稍微觀望。",
+        "after": "所以大家就稍微觀望。"
+      },
+      {
+        "time": "26:09",
+        "before": "然後聯貿呢我還是覺得在第二。",
+        "after": "然後聯茂呢我還是覺得在第二。"
+      },
+      {
+        "time": "26:11",
+        "before": "但是因為他已經Pricing非常多。",
+        "after": "但是因為他已經Pricing非常多。"
+      },
+      {
+        "time": "26:13",
+        "before": "本來聯貿會第一呢我就這週就稍微改變一下看法。",
+        "after": "本來聯茂會第一呢我就這週就稍微改變一下看法。"
+      },
+      {
+        "time": "26:17",
+        "before": "接下來就是大家稍微看一下就是。",
+        "after": "接下來就是大家稍微看一下就是。"
+      }
+    ]
+  },
+  "baseline_formal_timing_equal": true,
+  "baseline_formal_markdown_body_equal": true,
+  "existing_formal_header_drift": [
+    {
+      "formal": "> 來源及限制見 `ep63/published-audio-source.json`：本逐字稿來自正式上架音檔的離線 ASR，非錄音母帶；尚未全篇人工聽校，只供搜尋與校對。播前口播稿只用於專名辨識與差異比對，不覆寫實錄；股名、數字、口誤及其他疑點須回聽音檔後才能當作定稿或引用。開頭是否有插播廣告待辨識結果確認。",
+      "sandbox_baseline": "> 來源及限制見 `ep63/published-audio-source.json`：本逐字稿來自正式上架音檔的離線 ASR，非錄音母帶；尚未全篇人工聽校，只供搜尋與校對。播前口播稿只用於專名辨識與差異比對，不覆寫實錄；股名、數字、口誤及其他疑點須回聽音檔後才能當作定稿或引用。本集上架音檔開頭即主持人開場（[00:06] 起），無插播廣告。"
+    }
+  ],
+  "header_drift_note": "正式md引用的來源政策仍含插播廣告待辨識字樣，current sidecar已明示無插播；sandbox依current sidecar重建header，正式md未改。正文baseline一致。",
+  "semantic_review": "applied-diff.json逐句檢視，專名按原句角色核對；疑點不照稿猜補，數字與買賣方向保留。",
+  "human_audio_listening": false,
+  "notion_written": false,
+  "formal_files_written": false,
+  "git_mutated": false,
+  "ancillary_voice_candidates": "隔離副本缺歷史成對稿件，post-transcript voice candidates為GAP；不屬逐字稿或閱讀投影驗收，未操作正式詞庫。",
+  "sandbox_outputs_sha256": {
+    "ep63/ep63-逐字稿.md": "c275a639bb94bf5362ba84ab63d87e08a17345334a3cb62054679ab1295484a9",
+    "ep63/collapsed-cues.json": "aed974fb21c060c9dcb5cacd2abb770f0de772b20d345f3fc1254112a4b55f22",
+    "ep63/published-audio-source.json": "66a7c251e0afc0988746ad13536348515b4ab25a445d42785a2dd5b1f63ad39a",
+    "ep63/transcript-timing.json": "cc5fd8bb86a8bbe9bee35c623478c695d236ac9198c2b91abf21b445f3391c29",
+    "ep63/transcript-receipt.json": "a0778fa9fe5429f184f2ce851eb6d0c1902167ba3c43305d6a95a5a7d9a64f33",
+    "ep63/ep63-逐字稿.notion.md": "bf70caed0e6dde09282b17a41788e484b3856d96848acf090656fba847b4c8d3",
+    "ep63/shorts-candidates.json": "c7af8a0f3dc437928a299c9b57af06c1711d556162ad51e5d5421175c87934b4"
+  },
+  "raw_source_occurrences": 72,
+  "reference_files_sha256": {
+    "ep63/draft.md": "27fedb802788439606a04daeb3c47b9904c551164e88ccdf2adbc0b49802852f",
+    "data/stock-names.json": "309194657ee7ba43e2d3f864e9adbf94570cc93a8e1bae268b8dcb0147fcc31e"
+  },
+  "validation_scripts_sha256": {
+    "prepare-proposal.py": "baa72ddd62292bc3011caa8798f8be2522634d6f3701dabca41738bc7ce193af",
+    "verify-proposal.py": "22ffa013a5676eeb56e89a15e10007b5ea8aea10dc82c43cf69c3c563f5ce1e3"
+  },
+  "pi_semantic_review": {
+    "path": "pi-review-final.json",
+    "sha256": "9288cd7ed5224aec7e00ead664c2f67303ce862ac89f82350feef96ae5454d87",
+    "threadId": "6957fb1f-a044-4fe1-a8a6-7b2a13bc6875",
+    "summary": "**採納最終提案；前次兩點風險已解決。**\n\n- 20:38「本月→本業」已移除，原文列入 `needs_listening`。\n- 09:03「1336億」保持不變，已列入 `needs_listening`。\n- 49條提案、72次 raw 原句命中、68句 diff、78項待回聽、30項保留，四檔一致；原先依賴 global 才命中的來源已修正。\n- **25:46–26:17符合保護要求**：緯創慢慢買進、聯茂本來第一而這週改看法均保留；集別 diff 僅「聯貿→聯茂」。\n- 收據記載574→574、737個受保護檔案不變；本輪未重跑建置或受保護檔案驗證。\n\n**未見新增實質越界缺口。** 仍是未聽音檔的文字提案，不代表人工校對或定稿。",
+    "disposition": "採納；本月→本業移至待回聽、1336億補列待回聽；來源改為直接raw命中。",
+    "independent_cross_model_signoff": false,
+    "scope": "唯讀文字複核，不證明聽校、建置或正式驗收。"
+  }
+}

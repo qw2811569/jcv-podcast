@@ -1,0 +1,64 @@
+{
+  "3f241c31-5276-817d-a139-f9510510ec62": {
+    "mode": "append-only",
+    "page_id": "3f241c31-5276-817d-a139-f9510510ec62",
+    "page_title": "EP.61｜聯茂一週再漲快三成：CCL 三家誰把錢留下來？給 25 倍，現價要它賺到第二季速度的兩倍",
+    "canonical_path": "/home/chenkuichen/app/jcv-podcast/podcast/ep61/ep61-逐字稿.notion.md",
+    "canonical_sha256": "5200a3d63dd7220d53dc27ce10476b4658defe266b493bd2debb7ac277260779",
+    "prefix_snapshot": "/home/chenkuichen/app/jcv-podcast/podcast/data/notion-transcript-sync/ep61/notion-append-prefix.json",
+    "prefix_snapshot_sha256": "c10efbd619ce9b3bee9490d9552d20c9b6900bad677b54b1de4b14c093b4d0d5",
+    "prefix_sha256": "95e2bc57937b8df59546f4d9a5a2a8ef1274b6c34c613ea88d7123d92b454a08",
+    "preserved_blocks": 68,
+    "append_blocks": 7,
+    "append_type_counts": {
+      "heading_1": 1,
+      "paragraph": 6
+    },
+    "existing_transcript_blocks": 0,
+    "delete_blocks": 0,
+    "archive_blocks": 0,
+    "live_state": "append",
+    "mutation_performed": true,
+    "timecode_validation": {
+      "narrationLines": 506,
+      "prefixedNarrationLines": 0,
+      "shortVideoNarrationLines": 0,
+      "shortVideoStarts": 0,
+      "shortVideoEnds": 0,
+      "acceptedMalformedMarkers": false,
+      "acceptedUnknownMarkerLines": [],
+      "acceptedBlankNarrationLines": [],
+      "asrMarkerCount": 0,
+      "allSourceLinesMatched": true,
+      "sampleCount": 10,
+      "samplePath": "/home/chenkuichen/app/jcv-podcast/podcast/data/notion-transcript-sync/ep61/notion-timecode-sample-10.json"
+    },
+    "fresh_prefix_sha256": "95e2bc57937b8df59546f4d9a5a2a8ef1274b6c34c613ea88d7123d92b454a08",
+    "after_prefix_sha256": "95e2bc57937b8df59546f4d9a5a2a8ef1274b6c34c613ea88d7123d92b454a08",
+    "prefix_sha256_match": true,
+    "total_blocks": 75,
+    "transcript_blocks": 7,
+    "transcript_block_ids": [
+      "3f541c31-5276-81e3-80d8-c872387d4214",
+      "3f541c31-5276-8139-90bc-fffda5e35c7f",
+      "3f541c31-5276-812a-8aa5-d5f451a2b8c0",
+      "3f541c31-5276-81f1-8fc6-dbdd1464589b",
+      "3f541c31-5276-8149-832b-ec1948434faf",
+      "3f541c31-5276-81f4-92dd-dcfdfeefaa38",
+      "3f541c31-5276-8176-8dbf-d508adf5b269"
+    ],
+    "created_block_ids": [
+      "3f541c31-5276-81e3-80d8-c872387d4214",
+      "3f541c31-5276-8139-90bc-fffda5e35c7f",
+      "3f541c31-5276-812a-8aa5-d5f451a2b8c0",
+      "3f541c31-5276-81f1-8fc6-dbdd1464589b",
+      "3f541c31-5276-8149-832b-ec1948434faf",
+      "3f541c31-5276-81f4-92dd-dcfdfeefaa38",
+      "3f541c31-5276-8176-8dbf-d508adf5b269"
+    ],
+    "readback_at": "2026-10-10T03:50:34.620Z",
+    "readback_sha256": "5200a3d63dd7220d53dc27ce10476b4658defe266b493bd2debb7ac277260779",
+    "readback_bytes_match": true,
+    "negative_test": null
+  }
+}

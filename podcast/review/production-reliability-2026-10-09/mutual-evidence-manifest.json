@@ -1,0 +1,556 @@
+{
+  "schema": "podcast-mutual-design-review-evidence/v1",
+  "observed_at": "2026-10-09T14:30:56.197390+00:00",
+  "host": "jcv-code-dev",
+  "git_head_observed": "5d22763ce384c1a2148e0aac0276156733502ef4",
+  "scope": "design signoff and document/source verification; no feature or production acceptance",
+  "shared_context_revision_observed": 5,
+  "graph_generation_observed": "2026-10-07T14:05:35Z",
+  "graph_limitations": "fast mode; 188 excluded; changed metadata checked against current source",
+  "final_subject_sha256": "cf856843ca95668e68ee3432ab176dd0974db94686a46ec22d4b6c431a8eabb2",
+  "final_signoffs": {
+    "pi": {
+      "verdict": "ACCEPT",
+      "blockers": 0,
+      "p2": 0
+    },
+    "claude": {
+      "verdict": "ACCEPT",
+      "blockers": 0,
+      "p2": 0
+    },
+    "codex": {
+      "verdict": "ACCEPT",
+      "blockers": 0,
+      "p2": 0
+    }
+  },
+  "rounds": [
+    {
+      "round": 2,
+      "subject_sha256": "c5a388c1e47c83dcc2e786561d3ae4faf1c7452663b41d769b37f2f3d6b9a223",
+      "reviewers": {
+        "claude": "REVISE",
+        "codex": "REVISE"
+      },
+      "claude_cli_success": true,
+      "claude_num_turns": 30,
+      "claude_fast_mode_state": "off"
+    },
+    {
+      "round": 3,
+      "subject_sha256": "cc12deab34c9f3ac8a08698558f1dfba519fc889e13bb20faa6c93033eb484f4",
+      "reviewers": {
+        "claude": "ACCEPT",
+        "codex": "ACCEPT"
+      },
+      "claude_cli_success": true,
+      "claude_num_turns": 24,
+      "claude_fast_mode_state": "off"
+    },
+    {
+      "round": 4,
+      "subject_sha256": "281222a6c984607c3ceffd5d24a9b436f96632c7194da5c0771594a8f22b49ef",
+      "reviewers": {
+        "claude": "ACCEPT",
+        "codex": "REVISE"
+      },
+      "claude_cli_success": true,
+      "claude_num_turns": 19,
+      "claude_fast_mode_state": "off"
+    },
+    {
+      "round": 5,
+      "subject_sha256": "5b86189aeeb4abe5f46a3b6209c7a2f9cfbbf2f8caed31ce7a739f9da835b8cb",
+      "reviewers": {
+        "claude": "REVISE",
+        "codex": "ACCEPT"
+      },
+      "claude_cli_success": true,
+      "claude_num_turns": 24,
+      "claude_fast_mode_state": "off"
+    },
+    {
+      "round": 6,
+      "subject_sha256": "f2825531381e697402ff7e6062d6c3f8eedbf749b7d2d7c61e28490110e38b5b",
+      "reviewers": {
+        "claude": "ACCEPT",
+        "codex": "ACCEPT"
+      },
+      "claude_cli_success": true,
+      "claude_num_turns": 20,
+      "claude_fast_mode_state": "off"
+    },
+    {
+      "round": 7,
+      "subject_sha256": "2e33523da24dec3250527d170c955a98d63110d07b102ed4df0f410f3033cc7f",
+      "reviewers": {
+        "claude": "ACCEPT",
+        "codex": "ACCEPT"
+      },
+      "claude_cli_success": true,
+      "claude_num_turns": 23,
+      "claude_fast_mode_state": "off"
+    },
+    {
+      "round": 8,
+      "subject_sha256": "cf856843ca95668e68ee3432ab176dd0974db94686a46ec22d4b6c431a8eabb2",
+      "reviewers": {
+        "claude": "ACCEPT",
+        "codex": "ACCEPT"
+      },
+      "claude_cli_success": true,
+      "claude_num_turns": 19,
+      "claude_fast_mode_state": "off"
+    }
+  ],
+  "codex_r8_native_mcp_completed_notifications": {
+    "index_status": 1,
+    "search_graph": 3,
+    "trace_path": 3,
+    "check_index_coverage": 2
+  },
+  "claude_tool_evidence_scope": "detailed reviewer MCP report in successful CLI JSON; local launcher uses no-session-persistence, not a raw tool-wire audit",
+  "billing_evidence_scope": "native subscription login observed earlier; extra usage and invoice unverified",
+  "runtime_sources_unchanged_from_initial_evidence": [
+    {
+      "path": "podcast/tools/run-temporary-vm-lane.mjs",
+      "sha256": "1c27059e2a18485a9ec9499492748861308d4672284d9c48dd45edeb3d3ecca8",
+      "bytes": 7784
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "sha256": "0721007cdc1038d37f4ef2dcc32ef1e9531b80089d66d8e791caea33cbffded6",
+      "bytes": 73284
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "sha256": "4ea12039a167c07a2ba5ad7636dfa289cfceef97182df9fb150d4aab4c92cf75",
+      "bytes": 85968
+    },
+    {
+      "path": "podcast/tools/run-podcast-production-tick.mjs",
+      "sha256": "986be55f25df99a7da5f15e67d4e8a70568be1d0ac6eaf2f36fced0655ac6462",
+      "bytes": 8115
+    },
+    {
+      "path": "podcast/tools/lib/production-lock.mjs",
+      "sha256": "bca48270592d660912b5128ce8338d7a3d45cf4c4310d029e2c28c6b7f040fcf",
+      "bytes": 3288
+    },
+    {
+      "path": "podcast/tools/lib/production-notify.mjs",
+      "sha256": "07eebed11125e9a5cdb6c750152aadc541a98303f88f06aae084444d2499358c",
+      "bytes": 41186
+    },
+    {
+      "path": "podcast/tools/sync-published-registry.py",
+      "sha256": "3ebd205abad2ced6486136e5968074e4f3041cfb2c407466b8daf14d390a3cb2",
+      "bytes": 8937
+    },
+    {
+      "path": "podcast/tools/transcribe.py",
+      "sha256": "a00f245fb6a607b9fe41b3287f9c25deb84b75197e2b67988d3709c3d550cf05",
+      "bytes": 1810
+    },
+    {
+      "path": "podcast/tools/build-transcript.mjs",
+      "sha256": "bda9a6e167c46897ed0651429131d45e3990adc74900146098d289b55e706931",
+      "bytes": 26782
+    },
+    {
+      "path": "podcast/tools/lib/transcript-authority.mjs",
+      "sha256": "a10a7d9da0f0ec20e36f8afdebe89447ce3ac94040c77bf7259f2badf365f62c",
+      "bytes": 17029
+    },
+    {
+      "path": "podcast/tools/select-prior-transcript.mjs",
+      "sha256": "0cafb7029faf8852065f7adefd492db3e502c6146493fb90de98032246b60883",
+      "bytes": 2395
+    },
+    {
+      "path": "podcast/tools/sync-transcript-to-notion.mjs",
+      "sha256": "c36e301b0f50a278e4114eae715594eb0161465778ca53321a4b564add73b3ff",
+      "bytes": 127853
+    }
+  ],
+  "public_metadata_samples_not_exhaustive": [
+    {
+      "path": "podcast/ep52/published-audio-source.json",
+      "sha256": "c177cab3b9789aba163f5e93000f723c63de40d37e97bb925876b1b0eb60ce12",
+      "bytes": 1296,
+      "episode": "ep52",
+      "transcript_receipt_exists": false
+    },
+    {
+      "path": "podcast/ep53/published-audio-source.json",
+      "sha256": "da828331577a17285906385a55209233b76d7fce3a7327c870c4d647a30f3b70",
+      "bytes": 1507,
+      "episode": "ep53",
+      "transcript_receipt_exists": false
+    },
+    {
+      "path": "podcast/ep57/published-audio-source.json",
+      "sha256": "4b31a4b2d79f595e5ba9512363156caa75ccaf6e7be1289d2b89a87d3e23f6fe",
+      "bytes": 1183,
+      "episode": "ep57",
+      "transcript_receipt_exists": false
+    },
+    {
+      "path": "podcast/ep60/published-audio-source.json",
+      "sha256": "39b9b2b327b09769d971f5d1d5412276562f0e3d8b8b319ca596b1d26a290c7e",
+      "bytes": 1010,
+      "episode": "ep60",
+      "transcript_receipt_exists": false
+    },
+    {
+      "path": "podcast/ep61/published-audio-source.json",
+      "sha256": "804ce2b47be770950ffcd27d6b351b8c35dbc5530c3a01e564b148ab6708c89b",
+      "bytes": 1337,
+      "episode": "ep61",
+      "transcript_receipt_exists": true
+    }
+  ],
+  "files": [
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/MUTUAL-REVIEW.md",
+      "sha256": "5fc844e2cc49f3f29c8f3cf6aafdc72d2b066b79d33535d7ecd3ab56e3395922",
+      "bytes": 6754
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/README.md",
+      "sha256": "1481a78c057039c594b87718b21f716ade9ca3244d955250c136def9405751ef",
+      "bytes": 1595
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/REVIEW.md",
+      "sha256": "28a0c0c9bfc772661e9fab4a0fda3c62e0dbfc4bef4593723775708598e6908b",
+      "bytes": 5088
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/SPEC.md",
+      "sha256": "cf856843ca95668e68ee3432ab176dd0974db94686a46ec22d4b6c431a8eabb2",
+      "bytes": 53896
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/brief.md",
+      "sha256": "ed1dd73212b720071a3656e5644058348ece3d2ffe7f7ba06a08aab306e3a433",
+      "bytes": 6052
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/claude-output.json",
+      "sha256": "6cfa1de55690c9da6ec67d781e997ad4c3e7ec2a1cf85b0414d78ee2631aeeb2",
+      "bytes": 12464
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/claude-review.md",
+      "sha256": "4096cc7333c288d4ca03f63afc33536f74a168ee7f72874f8ed7f7d8ebc96498",
+      "bytes": 10490
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/claude-stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/codex-review.md",
+      "sha256": "6ceae223a143679cdfb5691bd19150c6c250b59947f23ba9597770d23be9114d",
+      "bytes": 7941
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/codex-run.log",
+      "sha256": "d1f9886c50703f975ad8b84cfb45c677fa088e712baa37964e70d4fdcb1a48ff",
+      "bytes": 1402262
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/evidence-manifest.json",
+      "sha256": "b36620ac03701339696e2ebb116ab13c2aab0375e160d3917b09ece4b61132f5",
+      "bytes": 5014
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r2/brief.md",
+      "sha256": "17466baabf2de89bcb40fbb1ec6ffe7f0a6400e99e22466084be391206f41da7",
+      "bytes": 4334
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r2/claude-output.json",
+      "sha256": "6954ea38dc338dab7e399b0f0e710ad6ba638df0401f233de95baef557d902b0",
+      "bytes": 9980
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r2/claude-review.md",
+      "sha256": "9a15065fc30d1bcaae56ad28c7208a7c3658b6fa71332f2b6696291a71ff76a5",
+      "bytes": 8046
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r2/claude-stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r2/codex-review.md",
+      "sha256": "3c18d0d92f894ef3338dfd28f4828821d1e4300073d5acd5e3b16e2178979e9b",
+      "bytes": 5776
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r2/codex-run.log",
+      "sha256": "c34b4ce8c721e995bb21da7d24927398f6fea98212a6fcd05af2ea14ab08c840",
+      "bytes": 404369
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r2/pi-review.md",
+      "sha256": "7d95e4fceb293a668dcb9407d2ee056e1bfc3f24270aa3c136ea31aab8d40c98",
+      "bytes": 2916
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r2/spec-input.md",
+      "sha256": "c5a388c1e47c83dcc2e786561d3ae4faf1c7452663b41d769b37f2f3d6b9a223",
+      "bytes": 29017
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r3/brief.md",
+      "sha256": "f22102a6e308609cb6ef713502887b34cfb18097562f7939465dd89a4495f745",
+      "bytes": 3287
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r3/claude-output.json",
+      "sha256": "4d58a72bd1ab2cbd4d4e1d1baeb183562902d6ca85f3c979957b2210eb7e3451",
+      "bytes": 6337
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r3/claude-review.md",
+      "sha256": "36b649669ead574f60a9b463ad3ceb9996cf8794e4d95791b7e6cfcb10094921",
+      "bytes": 4443
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r3/claude-stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r3/codex-review.md",
+      "sha256": "dc2f986299267c9e830e62435683a7a7a0359184b724a10adcc27f129fabed73",
+      "bytes": 3686
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r3/codex-run.log",
+      "sha256": "a1e43a9af8b1232b1fc22a2493213b241e195637cc0d8b689019e11c50fdadc6",
+      "bytes": 330448
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r3/pi-review.md",
+      "sha256": "112858c0ac965abb7254a639721b4f8c54c83fc95270a474be85c3efac5f917d",
+      "bytes": 1822
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r3/spec-input.md",
+      "sha256": "cc12deab34c9f3ac8a08698558f1dfba519fc889e13bb20faa6c93033eb484f4",
+      "bytes": 43071
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r4/brief.md",
+      "sha256": "9cd48e1487e6ac902857d26eac1e926fe3fea6f83b784e9bfa02e512a4d92f3b",
+      "bytes": 2744
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r4/claude-output.json",
+      "sha256": "c39b801cbf39b7e054b286a7546f213f16b0c15862aabeb2de0742307af73ad2",
+      "bytes": 6194
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r4/claude-review.md",
+      "sha256": "2f50cf14c2c42db23ca5a6c412f40ff562f8e477cbe6c6b30183755fedc41c3c",
+      "bytes": 4316
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r4/claude-stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r4/codex-review.md",
+      "sha256": "56d92e86d96e3b8d894f4fe83453217349ccb8dcaa4bedc47499675dcd319b4a",
+      "bytes": 2916
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r4/codex-run.log",
+      "sha256": "a0a07b4a2626bec7c8c792806ddbc417429038163324dda8cfbc5c5fbb4951b9",
+      "bytes": 244535
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r4/pi-review.md",
+      "sha256": "3489a7b007b40d54bcdaceba550a0ec15c458393cb9fa144b034e7c3b7d0b53b",
+      "bytes": 2354
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r4/spec-input.md",
+      "sha256": "281222a6c984607c3ceffd5d24a9b436f96632c7194da5c0771594a8f22b49ef",
+      "bytes": 45375
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r5/brief.md",
+      "sha256": "efa751c1740abfaeaec95a0872ee493e001e5e300a3d48bf4a779218e250ba9d",
+      "bytes": 2568
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r5/claude-output.json",
+      "sha256": "9f6caca5214e89a3f4256f5b0a0d729e719fb9e3c57901087c5568143f90088f",
+      "bytes": 5960
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r5/claude-review.md",
+      "sha256": "fb5d4dba0f66d7a2a031278735a124a3a44db14e2fa10ce20f0411283098f50a",
+      "bytes": 4071
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r5/claude-stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r5/codex-review.md",
+      "sha256": "43eb8b8b609c1a6b99734969e30beb6e0d3179e6c4cb4ee844ec28cf5f25d7ae",
+      "bytes": 2630
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r5/codex-run.log",
+      "sha256": "8de44f6eb92c4cbb620aaabb8be528b4ea28e9bf6101affd7c1ae93168d807ab",
+      "bytes": 438848
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r5/pi-review.md",
+      "sha256": "cd777d76656822702026f429951fdcaa77ea6acb6117f3e8b35125a89df7a2b1",
+      "bytes": 1680
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r5/spec-input.md",
+      "sha256": "5b86189aeeb4abe5f46a3b6209c7a2f9cfbbf2f8caed31ce7a739f9da835b8cb",
+      "bytes": 47733
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r6/brief.md",
+      "sha256": "0087d2b2eda0d41d04b9ede2d830b8594adc6c0e7020ac22a8ea8df1d8f7d38b",
+      "bytes": 2416
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r6/claude-output.json",
+      "sha256": "ca138ecdfdd2123290127f58623a4678ca792c2d1bb4c64abf13dd725610b8b4",
+      "bytes": 5363
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r6/claude-review.md",
+      "sha256": "779e2e28ea7d4c3b26753a4179570012ec3a17858222f5c4fa884b37886e5d52",
+      "bytes": 3505
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r6/claude-stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r6/codex-review.md",
+      "sha256": "72b8b392bdf6f9bc0ea8c975ef42d89c166eea840665b7d4074ed559b88ba6cd",
+      "bytes": 2182
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r6/codex-run.log",
+      "sha256": "467aa4c57a7408119fd849d648623120cbea6051c64cda60c183a88bc88b2781",
+      "bytes": 478094
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r6/pi-review.md",
+      "sha256": "e8a27a1d1f6a22a2545daef6757c0f3b4ae6ba9698835a1f1bc314c7c566b9ad",
+      "bytes": 1950
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r6/spec-input.md",
+      "sha256": "f2825531381e697402ff7e6062d6c3f8eedbf749b7d2d7c61e28490110e38b5b",
+      "bytes": 50025
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r7/brief.md",
+      "sha256": "16a58800386aa22e94e3323fe30744905c46ce99ba99b6473a9b8711259e803b",
+      "bytes": 2565
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r7/claude-output.json",
+      "sha256": "3a06b50ab7752ce61dc40a8fec278b73b65e46e62829698e7e82a5a93b6706bb",
+      "bytes": 4678
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r7/claude-review.md",
+      "sha256": "0efef3a7981868b39f51c6838a2bcd50b762f065ae7c58551f7098cb1c56de92",
+      "bytes": 2812
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r7/claude-stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r7/codex-review.md",
+      "sha256": "81223d8d52d9f3c4e2d59822e16891783cfeeffafdc1f2992a48ea4ee36dfff3",
+      "bytes": 2249
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r7/codex-run.log",
+      "sha256": "08d14731baa1db913c09ce0b82a2386464cc221409674cc160aee6ff281bc2ab",
+      "bytes": 331981
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r7/pi-review.md",
+      "sha256": "aae2e753d433e667b9e61c0e662e3aa13f0a0073166660cd20e2d696e9a748fe",
+      "bytes": 2033
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r7/spec-input.md",
+      "sha256": "2e33523da24dec3250527d170c955a98d63110d07b102ed4df0f410f3033cc7f",
+      "bytes": 52638
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r8/brief.md",
+      "sha256": "b36bdc007653ad8fe0c9e2e06a56750377171b57b677a9ad0f3a65257572a0b3",
+      "bytes": 2102
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r8/claude-output.json",
+      "sha256": "1fe2249ce8db9fbe2f8597fed247a5ff2f11b457afefff6b07d592e6cdba038f",
+      "bytes": 4256
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r8/claude-review.md",
+      "sha256": "5c74d6058376039b85514e496df03ec5b4f36fe59af9365e31c943b50a241361",
+      "bytes": 2380
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r8/claude-stderr.log",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "bytes": 0
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r8/codex-review.md",
+      "sha256": "f5c6affb0a9b03693dfba4cd3018e2f6a822b13f729c9e6ef91a3fb6a4c09852",
+      "bytes": 1651
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r8/codex-run.log",
+      "sha256": "08def9ed3b9031463f602f89a28025cbfd831e649cb76bfabacbf20290c3aa0a",
+      "bytes": 503910
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r8/pi-review.md",
+      "sha256": "dfc398a9af30bad61cacb9be88c81547fdf3b72b590aa9e6c6d3d8af4792a70c",
+      "bytes": 1493
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/r8/spec-input.md",
+      "sha256": "cf856843ca95668e68ee3432ab176dd0974db94686a46ec22d4b6c431a8eabb2",
+      "bytes": 53896
+    },
+    {
+      "path": "podcast/review/production-reliability-2026-10-09/verify-evidence.py",
+      "sha256": "ec11f24104a498fc2c8d249917f15eb7abf26d00a48e42b0b10571aba8891bcd",
+      "bytes": 5385
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "schema_version": "sector-card-verdict/v1",
+  "episode": "EP61",
+  "verdict_char": "料",
+  "verdict_line": "前七強散在七個產業；板材三家全漲，聯茂排第十四。",
+  "verdict_note": "10/2→10/7：聯茂 +16.54%（第 14）、台光電 +14.75%（第 21）、台燿 +6.17%（第 96）；全市場 1,929 檔中 843 漲、1,000 跌。",
+  "sources": {
+    "canonical_ranking": {
+      "path": "ep61/sector-board.json",
+      "sha256": "69123f54182317abe65e47ef33548046ca8ab64c4253fd6ac4a8fcb7297dc14a"
+    },
+    "script": {
+      "path": "ep61/draft.md",
+      "sha256": "909e758e3bcc59342a82858e173139f004713d5b83e5b4d3e2fe73d01d7f8955"
+    }
+  }
+}

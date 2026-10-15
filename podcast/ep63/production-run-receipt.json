@@ -1,0 +1,80 @@
+{
+  "schema_version": "production-run-receipt/v2",
+  "episode": "ep63",
+  "slot_type": "wed",
+  "started_at": "2026-10-14T08:34:02.312Z",
+  "completed_at": "2026-10-14T08:34:02.364Z",
+  "node": {
+    "exec_path": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "version": "v24.13.1"
+  },
+  "runner": {
+    "path": "tools/run-slot.mjs",
+    "sha256": "b84bc9da70176ea8d59dfc621d99d0506a4ff048b6cc7d4b62568bbd1b5f678f"
+  },
+  "contract": {
+    "episode_types_sha256": "5593041fe7ee9486e938a9c7f109029dab43cc5d57dab8cc1d2f90268f1ea150",
+    "episode_registry_sha256": "b6aa5eb312f6ea49ba3ffce9ce55f26f7e85fd082fd79bb48175165b7d512f34"
+  },
+  "disposition": "REVIEW_REQUIRED",
+  "requested_lane": "recording",
+  "recording_data_status": "READY",
+  "release_data_status": "INCOMPLETE",
+  "ran": [],
+  "failures": [],
+  "artifacts": [
+    {
+      "id": "recordingMarketPack",
+      "lane": "release",
+      "state": "absent",
+      "patterns": [
+        "recording-market-pack.json"
+      ],
+      "files": []
+    },
+    {
+      "id": "marketPack",
+      "lane": "release",
+      "state": "canonical",
+      "patterns": [
+        "market-pack.json"
+      ],
+      "files": [
+        {
+          "path": "ep63/market-pack.json",
+          "sha256": "8116e8ea92261f7df624b65f210f8811e6ba422aeec46aafde7767a2ab52e610"
+        }
+      ]
+    },
+    {
+      "id": "sectorBoard",
+      "lane": "release",
+      "state": "canonical",
+      "patterns": [
+        "sector-board.json"
+      ],
+      "files": [
+        {
+          "path": "ep63/sector-board.json",
+          "sha256": "09923a75daf9ac42b4603540c03d48f18d61856c82fa76ab060cc0e939325da9"
+        }
+      ]
+    },
+    {
+      "id": "weeklyScorecard",
+      "lane": "release",
+      "state": "draft",
+      "patterns": [
+        "weekly-scorecard-*-data.json",
+        "每週對帳單/EP{episode}-每週對帳單-*.html",
+        "每週對帳單/EP{episode}-每週對帳單-*.jpg"
+      ],
+      "files": [
+        {
+          "path": "ep63/weekly-scorecard-2026-10-13-data.json",
+          "sha256": "62619f908a6d33338ba5a33eb8f112eda4de50db36f4c56fd77ed0a238a6229e"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "schema_version": 2,
+  "scopes": {
+    "friday_carousel": {
+      "allowed_canvas": [
+        [
+          1080,
+          1080
+        ]
+      ],
+      "font_integrity": {
+        "declarations": "45eb5aa8dcbebd438abbe146733fae38b49a6244aa3450d3183176ce47b75326",
+        "localFonts": "3b8ec8f531674cf2644e43660d2e90a974b8fe95e1e30740273e04332587ffa2",
+        "platformFonts": "58554508fdf4d38c4be0478207738f6562ab794f8d51bda7cb0d8fb1c8d25dd7",
+        "remoteResources": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "systemFontFiles": [
+          {
+            "postScriptNames": [
+              "WenQuanYiZenHei"
+            ],
+            "path": "/usr/share/fonts/truetype/wqy/wqy-zenhei.ttc",
+            "sha256": "79c18ebe7b811951e8311bad7103ebeae8c337ed9988ea69e8a78a66cfe029b9"
+          }
+        ]
+      }
+    }
+  },
+  "_comment": "EP62 root config：本輪只新增 friday_carousel scope。font_integrity 由 canonical HTML 在 jcv-code-dev 實測，其他兩組 scope 依本次 write scope 尚未合入。"
+}

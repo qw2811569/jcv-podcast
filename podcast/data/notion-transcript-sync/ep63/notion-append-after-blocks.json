@@ -1,0 +1,2725 @@
+[
+  {
+    "object": "block",
+    "id": "3f941c31-5276-8160-924a-cd877b9c06d1",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "加權這禮拜跌了一點四趴，塑膠類股卻漲了一成多；九月營收年增快一點七倍的台光電跌了八趴，九月比八月少一成七的緯創卻幾乎沒動。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "加權這禮拜跌了一點四趴，塑膠類股卻漲了一成多；九月營收年增快一點七倍的台光電跌了八趴，九月比八月少一成七的緯創卻幾乎沒動。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-8152-b792-ecf9fd1439e9",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "指數在跌，哪一群反而在漲？這週族群榜我給一個字。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "指數在跌，哪一群反而在漲？這週族群榜我給一個字。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-81fe-a22d-d6bc948261a6",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "每做一百塊生意，電路板材料廠跟AI組裝廠，各留下多少？",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "每做一百塊生意，電路板材料廠跟AI組裝廠，各留下多少？",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-8133-b336-d16fb237e328",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "現在的股價，要緯創跟聯茂一年賺到多少？",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "現在的股價，要緯創跟聯茂一年賺到多少？",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-817b-b8f9-c60d8793d6e9",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "十月營收跟第三季毛利率，出現什麼就要改判？",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "十月營收跟第三季毛利率，出現什麼就要改判？",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-8193-9995-e62f1674b06f",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "本節目為個人觀點與經驗分享，非投資建議。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "本節目為個人觀點與經驗分享，非投資建議。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-811e-b18d-f0f35f145781",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "我能賺錢，相信你們也能，一起發揮韭菜之力。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "我能賺錢，相信你們也能，一起發揮韭菜之力。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-812a-8826-d375697f7bd9",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "用散戶視角，與大戶座談。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "用散戶視角，與大戶座談。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-810d-9950-f914a9994e08",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "divider",
+    "divider": {},
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-815a-af38-e959b8160610",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "heading_1",
+    "heading_1": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "EP.63｜指數跌、塑化漲，強弱換了位置；台光電跌八趴、緯創不動，同一筆AI的錢誰換到更多每股獲利？",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "EP.63｜指數跌、塑化漲，強弱換了位置；台光電跌八趴、緯創不動，同一筆AI的錢誰換到更多每股獲利？",
+          "href": null
+        }
+      ],
+      "is_toggleable": false,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-81f5-b10a-e15db05ef5be",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "heading_2",
+    "heading_2": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "第一段｜大盤週報＋本週族群榜",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "第一段｜大盤週報＋本週族群榜",
+          "href": null
+        }
+      ],
+      "is_toggleable": false,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-8157-a3e3-c53ba7240f2f",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "大家好，歡迎收聽韭菜之聲，我是奎叔。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "大家好，歡迎收聽韭菜之聲，我是奎叔。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-8156-88fa-c0fd4e699af8",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "九月營收漂亮的電路板材料，這禮拜台光電跌了八趴，聯茂漲了六點二趴。九月營收比八月還少的緯創，幾乎沒動，跌零點八趴。同一筆AI伺服器的錢，留在材料廠跟留在組裝廠，哪一邊換到的每股獲利比較多？今天第二段就算這一題。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "九月營收漂亮的電路板材料，這禮拜台光電跌了八趴，聯茂漲了六點二趴。九月營收比八月還少的緯創，幾乎沒動，跌零點八趴。同一筆AI伺服器的錢，留在材料廠跟留在組裝廠，哪一邊換到的每股獲利比較多？今天第二段就算這一題。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-81ae-bae9-c489b46e687d",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "先來看大盤週報。這禮拜只有三個交易日，大盤週報跟本週族群榜都算到十月十四號收盤，比的是上禮拜四，十月八號收盤。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "先來看大盤週報。這禮拜只有三個交易日，大盤週報跟本週族群榜都算到十月十四號收盤，比的是上禮拜四，十月八號收盤。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-81d8-8859-e3899c636462",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "加權這禮拜跌了一點四趴，櫃買跌了一點五趴。跌幅幾乎都在禮拜二那一天：禮拜二上市跌的家數，差不多是漲的三倍；今天又整個反過來，漲的是跌的三倍。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "加權這禮拜跌了一點四趴，櫃買跌了一點五趴。跌幅幾乎都在禮拜二那一天：禮拜二上市跌的家數，差不多是漲的三倍；今天又整個反過來，漲的是跌的三倍。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-81b5-8ce0-d4e305b0abc4",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "指數跌，可是把電子股拿掉的那個指數，這禮拜反而是漲的，漲幅差不多是加權跌幅的三倍。弱的是電子權值，強的在別的地方。強在哪？看族群榜。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "指數跌，可是把電子股拿掉的那個指數，這禮拜反而是漲的，漲幅差不多是加權跌幅的三倍。弱的是電子權值，強的在別的地方。強在哪？看族群榜。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-8171-aad3-cc899a69c6ba",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "heading_3",
+    "heading_3": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "接著是本週族群榜。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "接著是本週族群榜。",
+          "href": null
+        }
+      ],
+      "is_toggleable": false,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-81d0-aa74-c80bef735e74",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "先講股票。量夠大、又真的能代表一條線的，是上市的南亞跟國喬。南亞做塑膠，也做電路板上游的玻纖布、銅箔，這禮拜漲了百分之十二點六，今天成交六百零二億，個股裡只輸台積電。國喬做塑化中游的原料，這禮拜漲了百分之二十四點八，外資三天買了四萬張。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "先講股票。量夠大、又真的能代表一條線的，是上市的南亞跟國喬。南亞做塑膠，也做電路板上游的玻纖布、銅箔，這禮拜漲了百分之十二點六，今天成交六百零二億，個股裡只輸台積電。國喬做塑化中游的原料，這禮拜漲了百分之二十四點八，外資三天買了四萬張。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-81fc-a35f-d8bad4eb5c72",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "上櫃這邊，強的是中探針，做半導體測試用的探針，這禮拜漲了百分之二十八點九。可是電子零組件的類股指數這週是跌的，它是自己在強。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "上櫃這邊，強的是中探針，做半導體測試用的探針，這禮拜漲了百分之二十八點九。可是電子零組件的類股指數這週是跌的，它是自己在強。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-81f5-8b05-cb6be29c53d0",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "榜上弱的那邊，上櫃的應廣這禮拜跌了百分之二十四點六，上市的蔚華科跌了百分之二十六點九，都是成交很小的股票。量大的弱勢是記憶體，南亞科這禮拜跌了百分之九點七，外資三天賣了六萬七千張，記憶體那幾檔全部在跌。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "榜上弱的那邊，上櫃的應廣這禮拜跌了百分之二十四點六，上市的蔚華科跌了百分之二十六點九，都是成交很小的股票。量大的弱勢是記憶體，南亞科這禮拜跌了百分之九點七，外資三天賣了六萬七千張，記憶體那幾檔全部在跌。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-8152-add5-f7abd3e8d278",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "再收斂成族群。這禮拜最整齊的，是台塑集團帶頭的塑化。塑膠類股的指數，這禮拜漲了十一個百分點多，加權卻是跌的；塑膠股裡面，十個有將近九個在漲；外資跟投信都在買。今天台塑、南亞、台化、台塑化加起來的成交金額，差不多是上市全部成交的十分之一。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "再收斂成族群。這禮拜最整齊的，是台塑集團帶頭的塑化。塑膠類股的指數，這禮拜漲了十一個百分點多，加權卻是跌的；塑膠股裡面，十個有將近九個在漲；外資跟投信都在買。今天台塑、南亞、台化、台塑化加起來的成交金額，差不多是上市全部成交的十分之一。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-81bf-a4f8-ed0563dc40c8",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "所以這禮拜族群榜，我給一個字：換。強的位置從電子權值換到塑化，金融跟航運也跟著漲。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "所以這禮拜族群榜，我給一個字：換。強的位置從電子權值換到塑化，金融跟航運也跟著漲。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-81fd-a6ae-d39983e39ff9",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "這個字講到哪裡？講到台塑集團跟塑化這一層。電子那邊，榜上有不少小型股在飆，可是電子零組件、電腦週邊、光電這三大類，中間值都在平盤附近，那是個股在撐，不是族群站得住。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "這個字講到哪裡？講到台塑集團跟塑化這一層。電子那邊，榜上有不少小型股在飆，可是電子零組件、電腦週邊、光電這三大類，中間值都在平盤附近，那是個股在撐，不是族群站得住。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-81ff-b799-c55bbf2f3312",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "法人這邊，兩邊方向完全相反。外資已經連賣六個交易日，這三天在上市一路賣，賣最多的就是台積電。台積電三天被外資賣了四萬一千多張，股價這禮拜跌了二點四趴，收兩千四百九十元。外資另外賣得重的是記憶體；投信反過來，三天都在買，台塑集團是它買得很重的地方。所以這週不是大家一起逃，是外資在倒電子權值，投信在接傳產。塑化裡面也不是一面倒：台塑化外資在賣、投信在買，兩邊打架。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "法人這邊，兩邊方向完全相反。外資已經連賣六個交易日，這三天在上市一路賣，賣最多的就是台積電。台積電三天被外資賣了四萬一千多張，股價這禮拜跌了二點四趴，收兩千四百九十元。外資另外賣得重的是記憶體；投信反過來，三天都在買，台塑集團是它買得很重的地方。所以這週不是大家一起逃，是外資在倒電子權值，投信在接傳產。塑化裡面也不是一面倒：台塑化外資在賣、投信在買，兩邊打架。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-81d9-a536-e04ca18ef448",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "這個字能撐多久，看兩件事。第一，明天十月十五號禮拜四下午台積電法說，看第四季指引；到禮拜五收盤，台積電止跌、外資轉買，強勢就會先回到電子權值，「換」先降一級。第二，台塑這幾家的投信要是連兩天轉賣，就是換手結束。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "這個字能撐多久，看兩件事。第一，明天十月十五號禮拜四下午台積電法說，看第四季指引；到禮拜五收盤，台積電止跌、外資轉買，強勢就會先回到電子權值，「換」先降一級。第二，台塑這幾家的投信要是連兩天轉賣，就是換手結束。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-81d8-8f8f-d21bb4b050a9",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "這會改變我看今天第二段的方式。上一集我說過，十月十二號以後，創新高的千金股如果不只停住、還開始跌，就是獲利了結的味道。這禮拜台光電、欣興真的跌了，聯茂沒有。電子高價股被換掉的時候，九月營收再漂亮也擋不住。所以第二段的問題，要從「生意好不好」，移到「現在的價格要求它做到什麼」。同樣做AI，為什麼台光電跌得重，緯創卻沒什麼動？",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "這會改變我看今天第二段的方式。上一集我說過，十月十二號以後，創新高的千金股如果不只停住、還開始跌，就是獲利了結的味道。這禮拜台光電、欣興真的跌了，聯茂沒有。電子高價股被換掉的時候，九月營收再漂亮也擋不住。所以第二段的問題，要從「生意好不好」，移到「現在的價格要求它做到什麼」。同樣做AI，為什麼台光電跌得重，緯創卻沒什麼動？",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-818f-9c83-c2e7f2a36ce3",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "heading_2",
+    "heading_2": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "第二段｜追蹤清單對帳：材料廠留得多，組裝廠比較便宜",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "第二段｜追蹤清單對帳：材料廠留得多，組裝廠比較便宜",
+          "href": null
+        }
+      ],
+      "is_toggleable": false,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-81f6-b266-ee083e08395b",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "先對每週對帳單，這一期算到十月十三號禮拜二。九檔裡面，從加入名單算起，還有七檔是正的，最多的是景碩，累計漲了快五成七，南電五成三。可是單看這一週，九檔有八檔跌，只有一檔漲。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "先對每週對帳單，這一期算到十月十三號禮拜二。九檔裡面，從加入名單算起，還有七檔是正的，最多的是景碩，累計漲了快五成七，南電五成三。可是單看這一週，九檔有八檔跌，只有一檔漲。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-81d8-9752-caebb8261e59",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "唯一上漲的是宏捷科，一週反彈快一成，可是累計還是全表最差。跌最多的是欣興，一週跌了快一成；載板三家全跌，南電跌四趴多，景碩跌快三趴。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "唯一上漲的是宏捷科，一週反彈快一成，可是累計還是全表最差。跌最多的是欣興，一週跌了快一成；載板三家全跌，南電跌四趴多，景碩跌快三趴。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-8113-9ca6-cf6d8d5f4d80",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "上禮拜五才開獎，載板三家的九月營收全部守住線。營收過線，股價還跌，這就是上一集講的：現在的盤不看過線，看斜率。欣興九月只比八月多五趴，八月還有九趴，斜率在變鈍；南電、景碩的加速，追不上現價的要求。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "上禮拜五才開獎，載板三家的九月營收全部守住線。營收過線，股價還跌，這就是上一集講的：現在的盤不看過線，看斜率。欣興九月只比八月多五趴，八月還有九趴，斜率在變鈍；南電、景碩的加速，追不上現價的要求。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-8194-ab34-dd7ec9005932",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "組裝的緯創、英業達，這週都只小跌。這個對比，就是今天要算的題目。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "組裝的緯創、英業達，這週都只小跌。這個對比，就是今天要算的題目。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-8184-8901-d46d144fd11c",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "先把角色講清楚。同一筆AI伺服器的錢，從雲端大廠付出去，一路分到組裝廠、電路板、板材。板材就是銅箔基板，英文縮寫CCL，是電路板的底材；AI伺服器跑得快，要用損耗更低、更高階的板材，台光電、台燿、聯茂做的就是這個。組裝廠，就是替雲端客戶把整台AI伺服器組起來的代工廠，像緯創。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "先把角色講清楚。同一筆AI伺服器的錢，從雲端大廠付出去，一路分到組裝廠、電路板、板材。板材就是銅箔基板，英文縮寫CCL，是電路板的底材；AI伺服器跑得快，要用損耗更低、更高階的板材，台光電、台燿、聯茂做的就是這個。組裝廠，就是替雲端客戶把整台AI伺服器組起來的代工廠，像緯創。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-819e-aa4c-fd3657c7112d",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "我先講答案。生意的品質，是材料廠好；可是每一塊錢股價換到的獲利，現在是組裝廠多。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "我先講答案。生意的品質，是材料廠好；可是每一塊錢股價換到的獲利，現在是組裝廠多。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-817a-bcd6-ed1cf6bb55ad",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "打個比方。蓋一棟大樓，統包的營造廠接的案子金額最大，可是錢大部分要付給建材、水電，自己留下的就那幾趴。賣特殊建材的那一家，案子小很多，可是它的貨別家做不出來，每一百塊能留下二三十塊。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "打個比方。蓋一棟大樓，統包的營造廠接的案子金額最大，可是錢大部分要付給建材、水電，自己留下的就那幾趴。賣特殊建材的那一家，案子小很多，可是它的貨別家做不出來，每一百塊能留下二三十塊。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-814e-90ed-dfaef3e5b147",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "數字是這樣。第二季，每做一百塊生意，本業留下多少：台光電二十七塊，台燿二十三塊半，聯茂十六塊；緯創不到四塊。材料廠留下的，是組裝廠的四到七倍。九月營收旁邊的附註，也看得出差別：聯茂自己寫了「漲價效應」，九月比八月多一成五，三家材料廠裡加速最快；緯創寫的是客戶需求增加，九月比八月少一成七。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "數字是這樣。第二季，每做一百塊生意，本業留下多少：台光電二十七塊，台燿二十三塊半，聯茂十六塊；緯創不到四塊。材料廠留下的，是組裝廠的四到七倍。九月營收旁邊的附註，也看得出差別：聯茂自己寫了「漲價效應」，九月比八月多一成五，三家材料廠裡加速最快；緯創寫的是客戶需求增加，九月比八月少一成七。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-814c-8cd4-fc3fb3a65958",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "這禮拜的盤，剛好替這件事打了一次分數。電子權值被賣的三天，九月營收比去年多快一點七倍的台光電，跌了八趴；還在明顯加速的聯茂，漲了六趴；九月比八月少一成七的緯創，跌不到一趴。營收年增最漂亮的，跌得最重；月增最快的，反而漲。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "這禮拜的盤，剛好替這件事打了一次分數。電子權值被賣的三天，九月營收比去年多快一點七倍的台光電，跌了八趴；還在明顯加速的聯茂，漲了六趴；九月比八月少一成七的緯創，跌不到一趴。營收年增最漂亮的，跌得最重；月增最快的，反而漲。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-81ac-aa58-f3d66dae5e45",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "接下來看，現在的價格在要求它們做到什麼。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "接下來看，現在的價格在要求它們做到什麼。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-81b9-abbe-d1d164a88a83",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "先講緯創。揭露一下，緯創我七月底買回過，這週沒有新的買賣。現價一百八十七塊，如果市場給它十二倍本益比，一年每股要賺十五塊半；給十五倍，只要十二塊半。它第二季已經做到的速度，簡單乘四，一年大概十七塊。我自己的模型從第三季起算四季，把可能增加的股數也算進去，基準情境大概十八塊。也就是說，現價要求的，比它已經做到的還少。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "先講緯創。揭露一下，緯創我七月底買回過，這週沒有新的買賣。現價一百八十七塊，如果市場給它十二倍本益比，一年每股要賺十五塊半；給十五倍，只要十二塊半。它第二季已經做到的速度，簡單乘四，一年大概十七塊。我自己的模型從第三季起算四季，把可能增加的股數也算進去，基準情境大概十八塊。也就是說，現價要求的，比它已經做到的還少。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-8146-8594-d24690fd9a73",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "緯創九月比八月少一成七，要不要擔心？我看還不用。八月本來就是高基期，第三季三個月加起來大概一兆一千五百億，跟我九月中建的模型基準情境，差不到百分之一。而且廣達九月也比八月少了兩成三，九月月減的不只緯創一家。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "緯創九月比八月少一成七，要不要擔心？我看還不用。八月本來就是高基期，第三季三個月加起來大概一兆一千五百億，跟我九月中建的模型基準情境，差不到百分之一。而且廣達九月也比八月少了兩成三，九月月減的不只緯創一家。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-81da-9363-d0f80d521c95",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "再講聯茂。聯茂我九月二十一號買進，上一集講過已經部分獲利了結，這週一樣沒有新的買賣。上禮拜三我用二十五倍本益比算過，聯茂的現價，要它一年賺到第二季速度的兩倍多；這禮拜又漲了六趴，這個要求只會更高。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "再講聯茂。聯茂我九月二十一號買進，上一集講過已經部分獲利了結，這週一樣沒有新的買賣。上禮拜三我用二十五倍本益比算過，聯茂的現價，要它一年賺到第二季速度的兩倍多；這禮拜又漲了六趴，這個要求只會更高。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-812b-82c7-d8fda03d7dde",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "換一個角度看。聯茂近四季的本益比已經超過一百倍，我改看營收：聯茂現在的市值，大概是九月營收簡單年化的四倍半，台光電是七倍多。用營收算，台光電還是比聯茂貴；聯茂是三家裡唯一靠營收加速在追價格的。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "換一個角度看。聯茂近四季的本益比已經超過一百倍，我改看營收：聯茂現在的市值，大概是九月營收簡單年化的四倍半，台光電是七倍多。用營收算，台光電還是比聯茂貴；聯茂是三家裡唯一靠營收加速在追價格的。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-81f1-b813-fee3f415945d",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "那材料廠最怕什麼？怕調價被原料成本吃掉。南亞在上半年的簡報說，玻纖布、銅箔這些電子材料在調漲售價，這對聯茂、台光電來說是成本。賣得比較貴，買料也比較貴，最後留下多少，要看十一月的第三季毛利率。聯茂第二季毛利率兩成二，第三季守住這個數字，調價才算真的留下來。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "那材料廠最怕什麼？怕調價被原料成本吃掉。南亞在上半年的簡報說，玻纖布、銅箔這些電子材料在調漲售價，這對聯茂、台光電來說是成本。賣得比較貴，買料也比較貴，最後留下多少，要看十一月的第三季毛利率。聯茂第二季毛利率兩成二，第三季守住這個數字，調價才算真的留下來。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-8133-8344-f7b6843d20ed",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "組裝廠也有自己的反證。英業達第二季營收比上一季多三成五，毛利率卻從百分之五點一掉到四點二，存貨半年多了七成。量放大、毛利被稀釋，這就是緯創第三季最直接的風險。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "組裝廠也有自己的反證。英業達第二季營收比上一季多三成五，毛利率卻從百分之五點一掉到四點二，存貨半年多了七成。量放大、毛利被稀釋，這就是緯創第三季最直接的風險。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-814b-9210-e691c399303e",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "所以這週的研究排序，跟上禮拜三比，方向沒變。緯創研究位置維持第一：營收照模型走，現價要求比已經做到的還低，可是利潤率還沒驗，不升級。聯茂維持第二：生意升級，價格再降級。新的一筆錢，現金還是第一順位，因為兩家能改判的證據，都要等十一月。產業地圖這週判斷也不變；南亞的分數從四十七掉到四十三，是股價漲太多、空間變小，不是生意變差。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "所以這週的研究排序，跟上禮拜三比，方向沒變。緯創研究位置維持第一：營收照模型走，現價要求比已經做到的還低，可是利潤率還沒驗，不升級。聯茂維持第二：生意升級，價格再降級。新的一筆錢，現金還是第一順位，因為兩家能改判的證據，都要等十一月。產業地圖這週判斷也不變；南亞的分數從四十七掉到四十三，是股價漲太多、空間變小，不是生意變差。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-814e-83f2-efde2a99f454",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "上禮拜五留的兩個關卡，先講進度，正式開獎留到禮拜五。十月十二、十三號這兩天，投信對台光電、台燿、聯茂三家合計，兩天都是買超，三家合計連兩天賣超的條件沒有出現。另一個是台積電，我說十六號收盤看它有沒有守住兩千五百五十元，今天收兩千四百九十，在線下。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "上禮拜五留的兩個關卡，先講進度，正式開獎留到禮拜五。十月十二、十三號這兩天，投信對台光電、台燿、聯茂三家合計，兩天都是買超，三家合計連兩天賣超的條件沒有出現。另一個是台積電，我說十六號收盤看它有沒有守住兩千五百五十元，今天收兩千四百九十，在線下。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-81d5-a374-c6118897c721",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "接下來改判的點，三個都有日期。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "接下來改判的點，三個都有日期。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-8158-ab4f-caadeee1f5ae",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "第一，明天十月十五號台積電法說，看電子權值會不會回流。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "第一，明天十月十五號台積電法說，看電子權值會不會回流。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-8148-83d7-f3f1996fe0dc",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "第二，十一月十號前公布的十月營收。緯創單月要做到四千一百四十億左右，才是我模型第四季的基準步調；掉到三千八百三十億以下，路徑就偏向悲觀情境。聯茂只看一件事，月增有沒有先轉負，轉負就不能追。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "第二，十一月十號前公布的十月營收。緯創單月要做到四千一百四十億左右，才是我模型第四季的基準步調；掉到三千八百三十億以下，路徑就偏向悲觀情境。聯茂只看一件事，月增有沒有先轉負，轉負就不能追。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-8184-a0ef-e9b29a255920",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "第三，十一月十四號前的第三季財報。聯茂毛利率守在兩成二以上，緯創營益率守在百分之三點七以上，兩家才算開始兌現。緯創要是營益率比第二季還低、十月營收又月減，代表量放大、利潤被吃掉，研究第一我就撤回。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "第三，十一月十四號前的第三季財報。聯茂毛利率守在兩成二以上，緯創營益率守在百分之三點七以上，兩家才算開始兌現。緯創要是營益率比第二季還低、十月營收又月減，代表量放大、利潤被吃掉，研究第一我就撤回。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-81d1-b74e-e1ddcc7b7575",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "同一筆AI的錢，材料廠留得多，組裝廠現在比較便宜。十一月毛利率出來，才知道誰真的把錢放進每股獲利裡。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "同一筆AI的錢，材料廠留得多，組裝廠現在比較便宜。十一月毛利率出來，才知道誰真的把錢放進每股獲利裡。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-8119-aa83-c9c89f089e20",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "heading_2",
+    "heading_2": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "第三段｜持倉動作",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "第三段｜持倉動作",
+          "href": null
+        }
+      ],
+      "is_toggleable": false,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-8192-b6bc-ceb51b67b50d",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "最後講持倉。上一集錄完到今天，我沒有新的買賣。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "最後講持倉。上一集錄完到今天，我沒有新的買賣。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f941c31-5276-8191-829e-de51f68ffdf3",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-14T11:03:00.000Z",
+    "last_edited_time": "2026-10-14T11:03:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，星期五見。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，星期五見。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3fa41c31-5276-81bd-af9e-eb45c9d7ecf5",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-15T07:10:00.000Z",
+    "last_edited_time": "2026-10-15T07:10:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "heading_1",
+    "heading_1": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "逐字稿（正式上架音檔，非錄音母帶 · 含 0 支短影音標記 · ASR 初稿未聽校）",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "逐字稿（正式上架音檔，非錄音母帶 · 含 0 支短影音標記 · ASR 初稿未聽校）",
+          "href": null
+        }
+      ],
+      "is_toggleable": false,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3fa41c31-5276-816e-9da2-ccc36b22a164",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-15T07:10:00.000Z",
+    "last_edited_time": "2026-10-15T07:10:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "[00:06] 大家好,歡迎收聽韭菜之聲,我是奎叔。\n[00:09] 那這個相信財報都出來嘛,9月的營收都很漂亮的,像是電路板材料啊,那個台光電結果跌了8%。\n[00:19] 那聯茂它漲了6.2%嘛,那9月營收其實比8月還少的緯創啊,它是幾乎沒動。\n[00:25] 沒動原因是為什麼,等一下我會跟大家稍微分享一下,因為同一筆AI伺服器的錢現在是留在材料還是留在組裝。\n[00:34] 那一邊到美股獲利比較多,這個就是今天我也想跟大家稍微分享一下啦。\n[00:41] 昨天真的是有點被錯愕到嘛,就是下擦力道有點強。\n[00:45] 然後我也有在PO影片的時候其實有跟大家講一下說大概盤要怎麼去看它。\n[00:52] 但就是因為最近的分化是蠻明顯的,就是9月到10月,那雖然說10月是全面起漲。\n[01:01] 我相信大家比較關注個股的話,其實現在是應該要比較關注自己的個股,不是跟關注加權指數。\n[01:09] 因為現在加權雖然在震盪,但是相信大家的個股的獲利表現都不錯。\n[01:14] 前提就是你有稍微比較研究一下就是大家自己手上的持股,稍微做一點功課,尤其最近的營收法說都要出來。\n[01:24] 所以其實看一下這三天的交易啊,就是大家印象比較深刻就是走穩那一根嘛。\n[01:31] 就是960點的那一根黑棒,但是其實被該記住的,其實我覺得應該是另外兩個,因為我們如果從上週三啊,收盤算起的話,到這週三,其實它總共也才跌1.39%。\n[01:44] 這段期間如果我們沒有把電子股算進去的話,它其實是漲了4.14%,但是這三個交易日它兩個指數加了差了快5.5個百分點。\n[01:56] 再補一下就是臺灣50它三天其實跌了2.05。\n[02:01] 但是它也不是漲,我覺得就是漲了0.7左右,應該正確來講是0.71。\n[02:08] 那這個資料你來看的話,和大多數人就是在這個臺股裡面看,其實不是看同一個東西。\n[02:16] 為什麼?因為臺積電它一個一檔的權重佔了,加權指數佔了四成嘛。\n[02:22] 所以大家都說臺股在跌,臺股在跌,但是你把整個電子股拿掉之後啊,臺灣上市公司其實這三天漲了多少?漲了4%。\n[02:31] 但是外界不會去這麼看嘛,那個臺股是不是在做相形的震盪,其實不是這樣看的。\n[02:38] 如果大家只看臺積電的話,其實會漏掉很多訊息。\n[02:41] 像週一、週二、週三,其實可以去看一下,週一為什麼指數只跌11%?\n[02:47] 那個下影線是533點,那盤中我記得一度是跌到544點,結果全面拉回嘛。\n[02:53] 因為那一天啊,其實你可以把它解讀成就是沒有人在買,為什麼?\n[02:57] 因為那一天沒有任何一個下跌的族群,是假跌、量增。\n[03:03] 全部都是量縮、假跌。就代表什麼?我下殺的醫院不多,接的人更少。\n[03:09] 所以電子股全面的金額,就是連續四天都是萎縮。\n[03:14] 四天從那個快一兆,然後直接萎縮掉三成。然後我們再看週二好了。\n[03:21] 週二的話呢,就是成交量它其實是暴增的啦。\n[03:25] 因為從三成四直接暴增到1.2兆。\n[03:28] 那六個族群呢,通常是假跌、量增。\n[03:32] 那半導體它成交大概是43個百分比。\n[03:36] 但是類指數呢幹嘛?它跌嘛。它都知道跌了2.27。\n[03:41] 然後電子零元件它其實成交在31%。類指數大概就跌了-5.36。\n[03:47] 所以你看這兩個半導體跟電子股,其實他們都超過三成的這種爆量的成交量。\n[03:53] 所以前一天它是不願意在這個價格成交。\n[03:56] 隔天就變成什麼?願意用任何價格成交的人,都在這一天開始成交。\n[04:02] 因為就是可能第一天大家在觀望,可能連假過後會跌。\n[04:05] 人性就是這樣嘛。我跌,那第一天我不敢下手。\n[04:09] 那第二天呢?好像跌得很甜蜜。那這時候該幹嘛?換手嘛。\n[04:14] 所以外資就在這一天幹嘛?單日賣超1653億,史上第三大。\n[04:19] 那週三幹嘛?週三就是我砍的人走了。\n[04:22] 就是代表什麼?接的人走了。下殺的人。\n[04:25] 就是想要拋售的,想要獲利了結的人都走了。\n[04:28] 所以量縮。所以今天就變成是量縮18.6個百分比。\n[04:32] 所以量增價跌的這個族群全部歸零。\n[04:35] 所以很有趣喔,就是週二是六個族群。\n[04:39] 週三是零,週一也是零。\n[04:41] 但這是一個很容易被誤解的細節就是,\n[04:45] 週三它類,電子酒類其實有七類都是收紅。\n[04:49] 但是這七類收紅是怎樣?\n[04:52] 就是量縮價漲,一個例外都沒有。\n[04:55] 那大家知道量縮上漲在K線就是跟打底是幾乎長一模一樣。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "[00:06] 大家好,歡迎收聽韭菜之聲,我是奎叔。\n[00:09] 那這個相信財報都出來嘛,9月的營收都很漂亮的,像是電路板材料啊,那個台光電結果跌了8%。\n[00:19] 那聯茂它漲了6.2%嘛,那9月營收其實比8月還少的緯創啊,它是幾乎沒動。\n[00:25] 沒動原因是為什麼,等一下我會跟大家稍微分享一下,因為同一筆AI伺服器的錢現在是留在材料還是留在組裝。\n[00:34] 那一邊到美股獲利比較多,這個就是今天我也想跟大家稍微分享一下啦。\n[00:41] 昨天真的是有點被錯愕到嘛,就是下擦力道有點強。\n[00:45] 然後我也有在PO影片的時候其實有跟大家講一下說大概盤要怎麼去看它。\n[00:52] 但就是因為最近的分化是蠻明顯的,就是9月到10月,那雖然說10月是全面起漲。\n[01:01] 我相信大家比較關注個股的話,其實現在是應該要比較關注自己的個股,不是跟關注加權指數。\n[01:09] 因為現在加權雖然在震盪,但是相信大家的個股的獲利表現都不錯。\n[01:14] 前提就是你有稍微比較研究一下就是大家自己手上的持股,稍微做一點功課,尤其最近的營收法說都要出來。\n[01:24] 所以其實看一下這三天的交易啊,就是大家印象比較深刻就是走穩那一根嘛。\n[01:31] 就是960點的那一根黑棒,但是其實被該記住的,其實我覺得應該是另外兩個,因為我們如果從上週三啊,收盤算起的話,到這週三,其實它總共也才跌1.39%。\n[01:44] 這段期間如果我們沒有把電子股算進去的話,它其實是漲了4.14%,但是這三個交易日它兩個指數加了差了快5.5個百分點。\n[01:56] 再補一下就是臺灣50它三天其實跌了2.05。\n[02:01] 但是它也不是漲,我覺得就是漲了0.7左右,應該正確來講是0.71。\n[02:08] 那這個資料你來看的話,和大多數人就是在這個臺股裡面看,其實不是看同一個東西。\n[02:16] 為什麼?因為臺積電它一個一檔的權重佔了,加權指數佔了四成嘛。\n[02:22] 所以大家都說臺股在跌,臺股在跌,但是你把整個電子股拿掉之後啊,臺灣上市公司其實這三天漲了多少?漲了4%。\n[02:31] 但是外界不會去這麼看嘛,那個臺股是不是在做相形的震盪,其實不是這樣看的。\n[02:38] 如果大家只看臺積電的話,其實會漏掉很多訊息。\n[02:41] 像週一、週二、週三,其實可以去看一下,週一為什麼指數只跌11%?\n[02:47] 那個下影線是533點,那盤中我記得一度是跌到544點,結果全面拉回嘛。\n[02:53] 因為那一天啊,其實你可以把它解讀成就是沒有人在買,為什麼?\n[02:57] 因為那一天沒有任何一個下跌的族群,是假跌、量增。\n[03:03] 全部都是量縮、假跌。就代表什麼?我下殺的醫院不多,接的人更少。\n[03:09] 所以電子股全面的金額,就是連續四天都是萎縮。\n[03:14] 四天從那個快一兆,然後直接萎縮掉三成。然後我們再看週二好了。\n[03:21] 週二的話呢,就是成交量它其實是暴增的啦。\n[03:25] 因為從三成四直接暴增到1.2兆。\n[03:28] 那六個族群呢,通常是假跌、量增。\n[03:32] 那半導體它成交大概是43個百分比。\n[03:36] 但是類指數呢幹嘛?它跌嘛。它都知道跌了2.27。\n[03:41] 然後電子零元件它其實成交在31%。類指數大概就跌了-5.36。\n[03:47] 所以你看這兩個半導體跟電子股,其實他們都超過三成的這種爆量的成交量。\n[03:53] 所以前一天它是不願意在這個價格成交。\n[03:56] 隔天就變成什麼?願意用任何價格成交的人,都在這一天開始成交。\n[04:02] 因為就是可能第一天大家在觀望,可能連假過後會跌。\n[04:05] 人性就是這樣嘛。我跌,那第一天我不敢下手。\n[04:09] 那第二天呢?好像跌得很甜蜜。那這時候該幹嘛?換手嘛。\n[04:14] 所以外資就在這一天幹嘛?單日賣超1653億,史上第三大。\n[04:19] 那週三幹嘛?週三就是我砍的人走了。\n[04:22] 就是代表什麼?接的人走了。下殺的人。\n[04:25] 就是想要拋售的,想要獲利了結的人都走了。\n[04:28] 所以量縮。所以今天就變成是量縮18.6個百分比。\n[04:32] 所以量增價跌的這個族群全部歸零。\n[04:35] 所以很有趣喔,就是週二是六個族群。\n[04:39] 週三是零,週一也是零。\n[04:41] 但這是一個很容易被誤解的細節就是,\n[04:45] 週三它類,電子酒類其實有七類都是收紅。\n[04:49] 但是這七類收紅是怎樣?\n[04:52] 就是量縮價漲,一個例外都沒有。\n[04:55] 那大家知道量縮上漲在K線就是跟打底是幾乎長一模一樣。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3fa41c31-5276-8135-8bbd-ddc602e7ab75",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-15T07:10:00.000Z",
+    "last_edited_time": "2026-10-15T07:10:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "[05:01] 只差別在第三天就是賣壓暫停了。\n[05:03] 反彈的這三天就是會沒利。\n[05:05] 所以買盤回來後呢,跟第三天會放量過高。\n[05:09] 所以從沒得買,到有人砍,到砍完了。\n[05:13] 這三天剛好就是一個很漂亮的一個V轉嘛。\n[05:16] 那這三天哪些族群就是整個,就是有輪動嗎?有。\n[05:19] 從AI呢,我們直接看的AI就好了。\n[05:23] AI從晶片搬到材料。\n[05:25] 我們把這三天就是全部疊在一起看好了。\n[05:28] 塑化啊,塑化其實禮拜一它是比較慘的嘛。\n[05:31] 它是-1.75,可是我記得我上禮拜就跟大家講說,\n[05:35] 塑化這條線其實是可以追的。\n[05:36] 如果大家想要稍微長期持有的話,\n[05:39] 因為它到週三啊,反正是正的。\n[05:41] 正的9.27個百分比。\n[05:43] 就是全部族群裡面最強的。\n[05:47] 所以這個,\n[05:48] 墜落的族群到週三變強了。\n[05:51] 所以它戲劇化非常大嘛。\n[05:52] 整個三天總共漲幅是11.6。\n[05:55] 那臺塑、塑化今天全部漲停。\n[05:59] 然後南亞漲到349吧。\n[06:03] 創了天價。\n[06:05] 然後臺塑化幹嘛?\n[06:06] 週二臺積金創新高啦。\n[06:08] 所以如果資金沒地方去,\n[06:10] 然後跑到低基期的傳產,\n[06:13] 它是不會有這麼完整的擴散。\n[06:16] 塑膠我們22檔。\n[06:18] 有20檔全部上漲。\n[06:21] 玻璃、陶瓷5檔全紅,這不用講。\n[06:24] 然後電纜呢,漲了3.66個百分比。\n[06:27] 鋼鐵呢,成交它爆量了大概65百分比。\n[06:31] 所以資金會亂竄在這個集中這三檔的話,\n[06:35] 那就是資金沒地方去。\n[06:37] 它不會是這種八成以上全部做同步。\n[06:41] 那我們可以理解說,\n[06:43] 這些股票為什麼會被賣?\n[06:44] 南亞它創天價嘛。\n[06:46] 因為它是,我之前有講過,\n[06:48] 玻纖布、銅箔漲價。\n[06:51] 那我之前也買過南亞,大家也知道。\n[06:53] 那我這一陣子就是換到聯茂嘛。\n[06:56] 銅箔基板,我覺得它更純粹。\n[06:58] 那台玻漲停呢,其實可以把它回應成就是高階玻纖布跟TGLAS的需求。\n[07:04] 那TGLAS它是高階伺服器板材的一個關鍵原料。\n[07:09] 所以國巨呢,華新科、被動元件、這個、禾伸堂。\n[07:14] 我這個也跟大家講過了嘛。\n[07:17] 它為什麼會漲停?\n[07:19] 這個是一定的。\n[07:21] 但它就是趨勢內,它就是跌升,它一定會反彈。\n[07:26] 但最近的利多效益是什麼?\n[07:28] 彭博報導那個,\n[07:30] 春天還要再擴,就是MLCC的產能。\n[07:33] 因為AI伺服器的需求超過預期嘛。\n[07:36] 那臺塑三寶呢,就是臺塑、臺化跟臺塑化。\n[07:40] 那就是摩根大通它上週就是上調了這個獲利預估跟目標價嘛。\n[07:47] 臺塑跟臺化的話,它看好我記得是90塊,臺塑的話是130。\n[07:53] 所以不是AI退潮,是AI的定價權大家開始往更上游去跑。\n[07:59] 所以從算力的瓶頸到誰能設計,\n[08:02] 再轉到誰能把這些東西疊起來,不是把它燒掉。\n[08:06] 賺錢的環節呢,就從晶片走到基板跟玻纖跟銅箔跟被動元件。\n[08:13] 只是臺灣這些呢,就是把它歸類在就是比較偏向傳產的。\n[08:18] 其實這三天我覺得是一個V轉下去,其實很多族群都有去做變化。\n[08:23] 所以我覺得是,我個人覺得是蠻有趣的。\n[08:27] 然後自己的個股也沒有說,當然我禮拜一它下去的時候,其實我就有稍微一點小補啦。\n[08:34] 也不能說補太多,因為我就覺得說,昨天應該它會再跌。\n[08:39] 那當然是爆量下跌吧,那今天就是又成功回來。\n[08:43] 大家其實比較看好像是台達電。\n[08:45] 那天它第三季營收其實創新高。\n[08:48] 可是它在週一的時候,它就直接當天下跌了3.31。\n[08:53] 那南亞科大家也知道嘛,那個低RAM非常缺貨。\n[08:56] 那第四季的價格跟毛利率一起看升,就當天跌了0.94%,我覺得算抗跌。\n[09:03] 那週二其實它更極端,因為南亞科它其實交出的第三季的營收是1336億。\n[09:09] 那季增呢,是61.9%。\n[09:12] 毛利率是85.7%,非常非常漂亮。\n[09:14] 它每股賺的大概就是25.4%。\n[09:18] 獲利跟EPS,大家如果熟南亞科都知道,它是創新高的。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "[05:01] 只差別在第三天就是賣壓暫停了。\n[05:03] 反彈的這三天就是會沒利。\n[05:05] 所以買盤回來後呢,跟第三天會放量過高。\n[05:09] 所以從沒得買,到有人砍,到砍完了。\n[05:13] 這三天剛好就是一個很漂亮的一個V轉嘛。\n[05:16] 那這三天哪些族群就是整個,就是有輪動嗎?有。\n[05:19] 從AI呢,我們直接看的AI就好了。\n[05:23] AI從晶片搬到材料。\n[05:25] 我們把這三天就是全部疊在一起看好了。\n[05:28] 塑化啊,塑化其實禮拜一它是比較慘的嘛。\n[05:31] 它是-1.75,可是我記得我上禮拜就跟大家講說,\n[05:35] 塑化這條線其實是可以追的。\n[05:36] 如果大家想要稍微長期持有的話,\n[05:39] 因為它到週三啊,反正是正的。\n[05:41] 正的9.27個百分比。\n[05:43] 就是全部族群裡面最強的。\n[05:47] 所以這個,\n[05:48] 墜落的族群到週三變強了。\n[05:51] 所以它戲劇化非常大嘛。\n[05:52] 整個三天總共漲幅是11.6。\n[05:55] 那臺塑、塑化今天全部漲停。\n[05:59] 然後南亞漲到349吧。\n[06:03] 創了天價。\n[06:05] 然後臺塑化幹嘛?\n[06:06] 週二臺積金創新高啦。\n[06:08] 所以如果資金沒地方去,\n[06:10] 然後跑到低基期的傳產,\n[06:13] 它是不會有這麼完整的擴散。\n[06:16] 塑膠我們22檔。\n[06:18] 有20檔全部上漲。\n[06:21] 玻璃、陶瓷5檔全紅,這不用講。\n[06:24] 然後電纜呢,漲了3.66個百分比。\n[06:27] 鋼鐵呢,成交它爆量了大概65百分比。\n[06:31] 所以資金會亂竄在這個集中這三檔的話,\n[06:35] 那就是資金沒地方去。\n[06:37] 它不會是這種八成以上全部做同步。\n[06:41] 那我們可以理解說,\n[06:43] 這些股票為什麼會被賣?\n[06:44] 南亞它創天價嘛。\n[06:46] 因為它是,我之前有講過,\n[06:48] 玻纖布、銅箔漲價。\n[06:51] 那我之前也買過南亞,大家也知道。\n[06:53] 那我這一陣子就是換到聯茂嘛。\n[06:56] 銅箔基板,我覺得它更純粹。\n[06:58] 那台玻漲停呢,其實可以把它回應成就是高階玻纖布跟TGLAS的需求。\n[07:04] 那TGLAS它是高階伺服器板材的一個關鍵原料。\n[07:09] 所以國巨呢,華新科、被動元件、這個、禾伸堂。\n[07:14] 我這個也跟大家講過了嘛。\n[07:17] 它為什麼會漲停?\n[07:19] 這個是一定的。\n[07:21] 但它就是趨勢內,它就是跌升,它一定會反彈。\n[07:26] 但最近的利多效益是什麼?\n[07:28] 彭博報導那個,\n[07:30] 春天還要再擴,就是MLCC的產能。\n[07:33] 因為AI伺服器的需求超過預期嘛。\n[07:36] 那臺塑三寶呢,就是臺塑、臺化跟臺塑化。\n[07:40] 那就是摩根大通它上週就是上調了這個獲利預估跟目標價嘛。\n[07:47] 臺塑跟臺化的話,它看好我記得是90塊,臺塑的話是130。\n[07:53] 所以不是AI退潮,是AI的定價權大家開始往更上游去跑。\n[07:59] 所以從算力的瓶頸到誰能設計,\n[08:02] 再轉到誰能把這些東西疊起來,不是把它燒掉。\n[08:06] 賺錢的環節呢,就從晶片走到基板跟玻纖跟銅箔跟被動元件。\n[08:13] 只是臺灣這些呢,就是把它歸類在就是比較偏向傳產的。\n[08:18] 其實這三天我覺得是一個V轉下去,其實很多族群都有去做變化。\n[08:23] 所以我覺得是,我個人覺得是蠻有趣的。\n[08:27] 然後自己的個股也沒有說,當然我禮拜一它下去的時候,其實我就有稍微一點小補啦。\n[08:34] 也不能說補太多,因為我就覺得說,昨天應該它會再跌。\n[08:39] 那當然是爆量下跌吧,那今天就是又成功回來。\n[08:43] 大家其實比較看好像是台達電。\n[08:45] 那天它第三季營收其實創新高。\n[08:48] 可是它在週一的時候,它就直接當天下跌了3.31。\n[08:53] 那南亞科大家也知道嘛,那個低RAM非常缺貨。\n[08:56] 那第四季的價格跟毛利率一起看升,就當天跌了0.94%,我覺得算抗跌。\n[09:03] 那週二其實它更極端,因為南亞科它其實交出的第三季的營收是1336億。\n[09:09] 那季增呢,是61.9%。\n[09:12] 毛利率是85.7%,非常非常漂亮。\n[09:14] 它每股賺的大概就是25.4%。\n[09:18] 獲利跟EPS,大家如果熟南亞科都知道,它是創新高的。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3fa41c31-5276-817a-8340-c23ca026c587",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-15T07:10:00.000Z",
+    "last_edited_time": "2026-10-15T07:10:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "[09:23] 平均售價它計增了六成,第四季報價還在看升。\n[09:28] 那長約已經覆蓋到五到七成的產能。\n[09:32] 那當天跌了7.4個百分點,跌破500。\n[09:37] 當然你會說,為什麼它的營收這麼漂亮,照理應該是要破紀錄嘛。\n[09:42] 尤其是量價先決,量價一定會跑在前面。\n[09:45] 但這時候你要砍,你當然可以說它有利空訊息,就是長期儲存嘛。\n[09:51] 只要長期儲存,每次發新聞,我們記憶體族群就基本上就是砍得很慘。\n[09:56] 它就說它金包架構呢,搭配了混合件,取得突破。\n[10:01] 預計在年底出新世代DDR5。\n[10:05] 但是這個報導大家有沒有發現,就是它沒有任何良率數字,沒有任何產能確認。\n[10:10] 也沒有客戶認證。\n[10:13] 結果隔天呢,分析師,就很多分析師,\n[10:15] 就跳出來說,哎,你看,長興說推出三星同型別的產能目標是2028年。\n[10:21] 推出不等於良率跟成本過關耶。\n[10:24] 這是伺服器的DRAM,不是HBM。\n[10:27] 所以週三的記憶體呢,只有二線的小股反彈。\n[10:30] 那龍頭藍芽快要在跌。\n[10:32] 如果你是看好記憶體,那我會覺得說這是一個不錯的機會。\n[10:37] 可以減便宜。\n[10:39] 如果你覺得說,記憶體這個太難做。\n[10:41] 就像我上禮拜講的,如果太難做,你可以換一個比較舒服的族群去做。\n[10:45] 然後再來就是,玉晶光。\n[10:48] 就是外資呢,把他的目標價從一口氣,從700上調到1250。\n[10:54] 調幅他大概有78%。\n[10:57] 那理由是什麼?就是CPU的相關零元件的進展,就是一度非常看好。\n[11:04] 結果今天呢,他幹嘛?他跌停。\n[11:06] 哈哈哈哈。\n[11:08] 那大立光也一樣跌嘛,跌了五成多。\n[11:11] 那臺積電呢?\n[11:12] 他的九月營收大概是5118億。\n[11:17] 年增54.6。\n[11:19] 比法人預估還要高,大概286。\n[11:22] 這個其實大家都知道,就是臺積電喜歡把自己稍微縮得保守一點。\n[11:26] 那這也是我們臺灣人的那種傳統嘛。\n[11:29] 所以法輸錢呢,其實八家外資企,就已經知道說大概是這個性格了啦。\n[11:34] 所以把目標價上調大概是從3260元到4410元。\n[11:41] 我最近查到的資料是這樣。\n[11:43] 法輸錢後的這個,他開到2500嘛。\n[11:48] 然後盤中一直觸及到2535。\n[11:51] 最後收在2490元。\n[11:53] 還是真的是很平盤喔,一毛都不動。\n[11:57] 控盤控得很漂亮。\n[11:59] 所以從玉晶光,從跌9.36。\n[12:05] 但你要知道他前一天其實是漲停,9.81。\n[12:08] 那你說大立光他跌是不是不看好?\n[12:11] 不是喔,他其實前三天才剛鎖過漲停。\n[12:14] 那兩顆為什麼會跌的7.46?\n[12:16] 為什麼他明明的才不那麼漂亮?\n[12:18] 因為前一段時間他已經走過一段很完整的低潤行情。\n[12:22] 那臺積電他目標,他雖然被八家外資輪流上調。\n[12:26] 但好訊息其實就已經在漲過了價格嘛。\n[12:30] 然後現在變成一個出貨的流動性。\n[12:33] 所以大家就稍微就是,再關注一下說今天法輸完後晚上嘛。\n[12:40] 那看這個週三的這根平盤喔。\n[12:43] 看一下晚上的這個ADR。\n[12:46] 美股看一下他的臺積電的這個表現。\n[12:49] 這個大盤因為真的蠻精彩的。\n[12:52] 所以一般來講我是不會講那麼久啦。\n[12:55] 但是我就覺得說可以就是稍微跟大家分享一下。\n[13:00] 所以我們直接進到第二個小節好了。\n[13:03] 就是本桌族群榜。\n[13:05] 先講股票就是量夠大。\n[13:07] 然後又是真的代表這一條線很厲害。\n[13:10] 就是剛剛講過了嘛。\n[13:12] 南亞跟國喬,國喬沒有講。\n[13:14] 南亞就是剛剛講了嘛。\n[13:16] 就是玻纖布銅箔。\n[13:18] 那這個禮拜漲了12.6。\n[13:21] 那今天的成交金額大概是602億。\n[13:24] 那個股裡面他只出臺積電。\n[13:26] 其實他非常非常的漂亮。\n[13:28] 那國喬是做塑化的中油的原料。\n[13:31] 所以這禮拜還漲了24.8。\n[13:33] 外資他三天買了4萬張。\n[13:36] 那上櫃裡面最強的。\n[13:37] 不是最強。\n[13:38] 這是中探針。\n[13:40] 就是做半導體測試的探針。\n[13:42] 那這個我是不是有講過。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "[09:23] 平均售價它計增了六成,第四季報價還在看升。\n[09:28] 那長約已經覆蓋到五到七成的產能。\n[09:32] 那當天跌了7.4個百分點,跌破500。\n[09:37] 當然你會說,為什麼它的營收這麼漂亮,照理應該是要破紀錄嘛。\n[09:42] 尤其是量價先決,量價一定會跑在前面。\n[09:45] 但這時候你要砍,你當然可以說它有利空訊息,就是長期儲存嘛。\n[09:51] 只要長期儲存,每次發新聞,我們記憶體族群就基本上就是砍得很慘。\n[09:56] 它就說它金包架構呢,搭配了混合件,取得突破。\n[10:01] 預計在年底出新世代DDR5。\n[10:05] 但是這個報導大家有沒有發現,就是它沒有任何良率數字,沒有任何產能確認。\n[10:10] 也沒有客戶認證。\n[10:13] 結果隔天呢,分析師,就很多分析師,\n[10:15] 就跳出來說,哎,你看,長興說推出三星同型別的產能目標是2028年。\n[10:21] 推出不等於良率跟成本過關耶。\n[10:24] 這是伺服器的DRAM,不是HBM。\n[10:27] 所以週三的記憶體呢,只有二線的小股反彈。\n[10:30] 那龍頭藍芽快要在跌。\n[10:32] 如果你是看好記憶體,那我會覺得說這是一個不錯的機會。\n[10:37] 可以減便宜。\n[10:39] 如果你覺得說,記憶體這個太難做。\n[10:41] 就像我上禮拜講的,如果太難做,你可以換一個比較舒服的族群去做。\n[10:45] 然後再來就是,玉晶光。\n[10:48] 就是外資呢,把他的目標價從一口氣,從700上調到1250。\n[10:54] 調幅他大概有78%。\n[10:57] 那理由是什麼?就是CPU的相關零元件的進展,就是一度非常看好。\n[11:04] 結果今天呢,他幹嘛?他跌停。\n[11:06] 哈哈哈哈。\n[11:08] 那大立光也一樣跌嘛,跌了五成多。\n[11:11] 那臺積電呢?\n[11:12] 他的九月營收大概是5118億。\n[11:17] 年增54.6。\n[11:19] 比法人預估還要高,大概286。\n[11:22] 這個其實大家都知道,就是臺積電喜歡把自己稍微縮得保守一點。\n[11:26] 那這也是我們臺灣人的那種傳統嘛。\n[11:29] 所以法輸錢呢,其實八家外資企,就已經知道說大概是這個性格了啦。\n[11:34] 所以把目標價上調大概是從3260元到4410元。\n[11:41] 我最近查到的資料是這樣。\n[11:43] 法輸錢後的這個,他開到2500嘛。\n[11:48] 然後盤中一直觸及到2535。\n[11:51] 最後收在2490元。\n[11:53] 還是真的是很平盤喔,一毛都不動。\n[11:57] 控盤控得很漂亮。\n[11:59] 所以從玉晶光,從跌9.36。\n[12:05] 但你要知道他前一天其實是漲停,9.81。\n[12:08] 那你說大立光他跌是不是不看好?\n[12:11] 不是喔,他其實前三天才剛鎖過漲停。\n[12:14] 那兩顆為什麼會跌的7.46?\n[12:16] 為什麼他明明的才不那麼漂亮?\n[12:18] 因為前一段時間他已經走過一段很完整的低潤行情。\n[12:22] 那臺積電他目標,他雖然被八家外資輪流上調。\n[12:26] 但好訊息其實就已經在漲過了價格嘛。\n[12:30] 然後現在變成一個出貨的流動性。\n[12:33] 所以大家就稍微就是,再關注一下說今天法輸完後晚上嘛。\n[12:40] 那看這個週三的這根平盤喔。\n[12:43] 看一下晚上的這個ADR。\n[12:46] 美股看一下他的臺積電的這個表現。\n[12:49] 這個大盤因為真的蠻精彩的。\n[12:52] 所以一般來講我是不會講那麼久啦。\n[12:55] 但是我就覺得說可以就是稍微跟大家分享一下。\n[13:00] 所以我們直接進到第二個小節好了。\n[13:03] 就是本桌族群榜。\n[13:05] 先講股票就是量夠大。\n[13:07] 然後又是真的代表這一條線很厲害。\n[13:10] 就是剛剛講過了嘛。\n[13:12] 南亞跟國喬,國喬沒有講。\n[13:14] 南亞就是剛剛講了嘛。\n[13:16] 就是玻纖布銅箔。\n[13:18] 那這個禮拜漲了12.6。\n[13:21] 那今天的成交金額大概是602億。\n[13:24] 那個股裡面他只出臺積電。\n[13:26] 其實他非常非常的漂亮。\n[13:28] 那國喬是做塑化的中油的原料。\n[13:31] 所以這禮拜還漲了24.8。\n[13:33] 外資他三天買了4萬張。\n[13:36] 那上櫃裡面最強的。\n[13:37] 不是最強。\n[13:38] 這是中探針。\n[13:40] 就是做半導體測試的探針。\n[13:42] 那這個我是不是有講過。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3fa41c31-5276-819c-a11f-c43663e30c04",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-15T07:10:00.000Z",
+    "last_edited_time": "2026-10-15T07:10:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "[13:44] 探針在上禮拜我是不是講說他不應該跌得這麼慘。\n[13:48] 所以他這禮拜漲了多少?\n[13:50] 漲了28.9。\n[13:51] 可是電子零元件的類股呢。\n[13:53] 這禮拜指數還是稍微跌。\n[13:55] 只有他自己一個人獨強。\n[13:56] 那板上比較弱的是什麼?\n[13:58] 就是應廣。\n[14:00] 那這禮拜他跌了大概是24.6。\n[14:03] 那蔚華科呢大概跌了26.9。\n[14:06] 都是成交很小的股票。\n[14:08] 那最大弱勢就是在記憶體嘛。\n[14:10] 剛剛講過。\n[14:11] 因為已經走完一個完整的行情。\n[14:14] 那他這禮拜他跌了9.7%。\n[14:18] 外資這三天他大概賣了6萬7千張。\n[14:21] 記憶體這幾張全部都在跌。\n[14:23] 如果我們把他收斂到族群來看。\n[14:25] 這週裡面來講。\n[14:27] 族群裡面最整齊的是什麼?\n[14:28] 臺塑集團帶頭的塑化嗎?\n[14:31] 那塑膠的類股的指數。\n[14:33] 這禮拜大概漲了11%個百分點。\n[14:36] 加權雖然在跌。\n[14:37] 但是塑化股10個裡面有9個都在漲。\n[14:40] 外資投信全部雙賣。\n[14:42] 臺塑、南亞、臺化、臺塑化。\n[14:44] 這個加起來成交金額大概就是整個上市。\n[14:48] 我看起來是差不多十分之一。\n[14:51] 所以這禮拜的族群榜呢。\n[14:53] 我會給一個字就是換。\n[14:54] 強的族群呢。\n[14:55] 從電子權值然後換到塑化。\n[15:00] 那當然金融跟航運這個有一點避險的意味也跟著漲。\n[15:05] 那這個字會講到哪?\n[15:06] 也就是講到臺塑這個塑化這一層嘛。\n[15:09] 電子那邊雖然裡面有不少的小型股在飆。\n[15:13] 可是電子零元件。\n[15:15] 我們來看三大類的話就是電子零元件。\n[15:18] 電腦周邊、光電。\n[15:20] 這三大中間值差不多在平盤。\n[15:23] 都只有個股在撐。\n[15:24] 不是整個族群都站得起來。\n[15:26] 反而這邊呢其實兩個方向是完全相反嘛。\n[15:29] 因為外資已經連賣六個交易日。\n[15:32] 這三天呢它是一路賣。\n[15:34] 賣最多的就是臺積電。\n[15:36] 這三天被外資賣了四萬一千多張。\n[15:39] 所以股價我剛剛也講了嘛。\n[15:41] 大概跌了2.4%。\n[15:42] 就是剛剛講的就是平盤。\n[15:45] 很漂亮。\n[15:47] 那外資賣最重的是什麼?\n[15:49] 剛剛就是稍微提就是記憶體。\n[15:51] 那投信反過來。\n[15:52] 投信現在開始在接了嘛。\n[15:54] 就是你外資賣我投信反過來開始買。\n[15:56] 那三天買的最重的就是臺塑集團。\n[15:59] 所以這一週就是大家都在看嘛。\n[16:02] 外資倒電子權值。\n[16:04] 然後投信呢在接傳產。\n[16:08] 所以大家可以看一下就是。\n[16:10] 這周我覺得蠻有趣的。\n[16:12] 然後大家就說不要一直做平凡的換股。\n[16:15] 挑好之後就是直接進去。\n[16:17] 這種產業的輪動跟這種外資跟投信在做對抗的動作。\n[16:23] 土洋對著說這要看什麼。\n[16:26] 就是第一個大家知道就是我剛剛講的就是明天10月15號臺積電的法說看第四季指引。\n[16:33] 那禮拜五收盤。\n[16:35] 看他臺積電會不會止跌。\n[16:37] 外資會不會轉賣。\n[16:39] 那就是土洋合作了。\n[16:40] 那強勢呢就回到我們現在喜歡的科技股上面。\n[16:44] 然後第二就看臺塑這幾家。\n[16:47] 那如果投信呢就是如果連兩天轉賣。\n[16:50] 那就是換手結束了。\n[16:52] 所以這個呢就是我已經有上一集講過。\n[16:55] 創新高的千金股啊。\n[16:57] 如果不停住。\n[16:59] 如果還開始跌。\n[17:00] 那就是獲利了結這個味道會出現。\n[17:02] 那結果這禮拜那個臺光電跟欣興真的在跌。\n[17:07] 聯茂沒有。\n[17:08] 所以電子高價股他被換掉的時候呢就是9月營收再漂亮他其實也擋不住的。\n[17:13] 所以第二段問題就是我們要看的就是生意好不好。\n[17:16] 現在看這個價格要要求到哪裡。\n[17:18] 同樣做AI那為什麼臺光電他跌那麼重。\n[17:21] 為什麼緯創他幾乎沒動。\n[17:23] 一樣吧我們有九檔對帳單的這個股票嘛。\n[17:27] 所以從這一期呢其實從10月13號。\n[17:30] 算到10月13號禮拜二。\n[17:32] 我們九檔裡面。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "[13:44] 探針在上禮拜我是不是講說他不應該跌得這麼慘。\n[13:48] 所以他這禮拜漲了多少?\n[13:50] 漲了28.9。\n[13:51] 可是電子零元件的類股呢。\n[13:53] 這禮拜指數還是稍微跌。\n[13:55] 只有他自己一個人獨強。\n[13:56] 那板上比較弱的是什麼?\n[13:58] 就是應廣。\n[14:00] 那這禮拜他跌了大概是24.6。\n[14:03] 那蔚華科呢大概跌了26.9。\n[14:06] 都是成交很小的股票。\n[14:08] 那最大弱勢就是在記憶體嘛。\n[14:10] 剛剛講過。\n[14:11] 因為已經走完一個完整的行情。\n[14:14] 那他這禮拜他跌了9.7%。\n[14:18] 外資這三天他大概賣了6萬7千張。\n[14:21] 記憶體這幾張全部都在跌。\n[14:23] 如果我們把他收斂到族群來看。\n[14:25] 這週裡面來講。\n[14:27] 族群裡面最整齊的是什麼?\n[14:28] 臺塑集團帶頭的塑化嗎?\n[14:31] 那塑膠的類股的指數。\n[14:33] 這禮拜大概漲了11%個百分點。\n[14:36] 加權雖然在跌。\n[14:37] 但是塑化股10個裡面有9個都在漲。\n[14:40] 外資投信全部雙賣。\n[14:42] 臺塑、南亞、臺化、臺塑化。\n[14:44] 這個加起來成交金額大概就是整個上市。\n[14:48] 我看起來是差不多十分之一。\n[14:51] 所以這禮拜的族群榜呢。\n[14:53] 我會給一個字就是換。\n[14:54] 強的族群呢。\n[14:55] 從電子權值然後換到塑化。\n[15:00] 那當然金融跟航運這個有一點避險的意味也跟著漲。\n[15:05] 那這個字會講到哪?\n[15:06] 也就是講到臺塑這個塑化這一層嘛。\n[15:09] 電子那邊雖然裡面有不少的小型股在飆。\n[15:13] 可是電子零元件。\n[15:15] 我們來看三大類的話就是電子零元件。\n[15:18] 電腦周邊、光電。\n[15:20] 這三大中間值差不多在平盤。\n[15:23] 都只有個股在撐。\n[15:24] 不是整個族群都站得起來。\n[15:26] 反而這邊呢其實兩個方向是完全相反嘛。\n[15:29] 因為外資已經連賣六個交易日。\n[15:32] 這三天呢它是一路賣。\n[15:34] 賣最多的就是臺積電。\n[15:36] 這三天被外資賣了四萬一千多張。\n[15:39] 所以股價我剛剛也講了嘛。\n[15:41] 大概跌了2.4%。\n[15:42] 就是剛剛講的就是平盤。\n[15:45] 很漂亮。\n[15:47] 那外資賣最重的是什麼?\n[15:49] 剛剛就是稍微提就是記憶體。\n[15:51] 那投信反過來。\n[15:52] 投信現在開始在接了嘛。\n[15:54] 就是你外資賣我投信反過來開始買。\n[15:56] 那三天買的最重的就是臺塑集團。\n[15:59] 所以這一週就是大家都在看嘛。\n[16:02] 外資倒電子權值。\n[16:04] 然後投信呢在接傳產。\n[16:08] 所以大家可以看一下就是。\n[16:10] 這周我覺得蠻有趣的。\n[16:12] 然後大家就說不要一直做平凡的換股。\n[16:15] 挑好之後就是直接進去。\n[16:17] 這種產業的輪動跟這種外資跟投信在做對抗的動作。\n[16:23] 土洋對著說這要看什麼。\n[16:26] 就是第一個大家知道就是我剛剛講的就是明天10月15號臺積電的法說看第四季指引。\n[16:33] 那禮拜五收盤。\n[16:35] 看他臺積電會不會止跌。\n[16:37] 外資會不會轉賣。\n[16:39] 那就是土洋合作了。\n[16:40] 那強勢呢就回到我們現在喜歡的科技股上面。\n[16:44] 然後第二就看臺塑這幾家。\n[16:47] 那如果投信呢就是如果連兩天轉賣。\n[16:50] 那就是換手結束了。\n[16:52] 所以這個呢就是我已經有上一集講過。\n[16:55] 創新高的千金股啊。\n[16:57] 如果不停住。\n[16:59] 如果還開始跌。\n[17:00] 那就是獲利了結這個味道會出現。\n[17:02] 那結果這禮拜那個臺光電跟欣興真的在跌。\n[17:07] 聯茂沒有。\n[17:08] 所以電子高價股他被換掉的時候呢就是9月營收再漂亮他其實也擋不住的。\n[17:13] 所以第二段問題就是我們要看的就是生意好不好。\n[17:16] 現在看這個價格要要求到哪裡。\n[17:18] 同樣做AI那為什麼臺光電他跌那麼重。\n[17:21] 為什麼緯創他幾乎沒動。\n[17:23] 一樣吧我們有九檔對帳單的這個股票嘛。\n[17:27] 所以從這一期呢其實從10月13號。\n[17:30] 算到10月13號禮拜二。\n[17:32] 我們九檔裡面。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3fa41c31-5276-81d9-b1b3-e06727427ad5",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-15T07:10:00.000Z",
+    "last_edited_time": "2026-10-15T07:10:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "[17:34] 其實有七檔是正的嘛。\n[17:36] 那最多的是景碩。\n[17:38] 他已經累積漲了快五成七。\n[17:40] 然後南電有小跌所以他漲的是五成三。\n[17:43] 但是我們單看一週的話其實九檔裡面。\n[17:46] 到昨天還不知道今天。\n[17:48] 我就算到昨天。\n[17:49] 九檔裡面有八檔是跌的。\n[17:50] 只有一檔是漲的。\n[17:52] 唯一上漲的是宏捷。\n[17:53] 宏捷科。\n[17:55] 他一週反彈了快要一成。\n[17:57] 可是累積呢還是就是我這個九檔。\n[18:00] 九檔對帳單裡面是最差的嘛。\n[18:02] 他跌最多的其實是欣興。\n[18:04] 這禮拜他跌了快一成。\n[18:06] 那載板三家他全跌。\n[18:08] 南電跌了4%多。\n[18:10] 景碩跌了快3%。\n[18:12] 那上禮拜五不是說來開獎嗎。\n[18:15] 就是載板三家呢。\n[18:16] 九月營收全部守月線。\n[18:18] 守住線而不是守月線。\n[18:20] 營收過線。\n[18:21] 大家可以去聽上一集。\n[18:23] 股價還在跌。\n[18:24] 這是上一集講的。\n[18:26] 所以現在我們在看盤不是看這個線嗎。\n[18:28] 我那時候有跟大家講。\n[18:30] 第一次要看斜率。\n[18:32] 欣興呢九月比八月多5%。\n[18:35] 八月還有9%。\n[18:37] 那這個代表什麼。\n[18:38] 斜率鈍化了。\n[18:40] 而南電加景碩呢。\n[18:42] 他的加速速度是比不上現在的現價要求。\n[18:46] 那為什麼緯創跟英業達他這周都是小跌。\n[18:49] 這就是大家覺得我覺得蠻有趣的地方就是。\n[18:52] 我還是先講清楚就是。\n[18:54] 同一筆AI伺服器的錢啊。\n[18:56] 從端大廠付過去。\n[18:58] 一路分到組裝廠電路板板材。\n[19:01] 板材就是銅箔基板。\n[19:03] CCL嘛。\n[19:04] 那AI伺服器要跑得快。\n[19:06] 他消耗的。\n[19:07] 要損耗更低。\n[19:08] 更高階的板材。\n[19:09] 就是臺光電跟台燿跟聯茂在做這個。\n[19:11] 這個我大概講了三集了吧。\n[19:15] 但是。\n[19:17] 大家都說。\n[19:18] 你有時候就是。\n[19:20] 你如果要接。\n[19:22] 就是有時候新的觀眾進來。\n[19:24] 如果我都把這些。\n[19:25] 假設大家都聽得懂。\n[19:27] 然後大家就覺得。\n[19:28] 聽到一半其實都聽不懂。\n[19:30] 那什麼九檔對帳單。\n[19:34] 所以九檔對帳單大家可以去稍微看一下我的IG。\n[19:37] 我上面都會講。\n[19:38] 我從五月底到現在的追蹤的名單。\n[19:42] 那我大部分都有持有或是在裡面做換股的動作。\n[19:47] 那回到。\n[19:48] 組裝廠的緯創跟英業達在做什麼。\n[19:51] 就是把雲端的客戶。\n[19:53] 把整臺的AI伺服器。\n[19:55] 組裝起來的代工廠。\n[19:56] 好像緯創。\n[19:58] 所以生意的品質就是。\n[19:59] 材料廠要好。\n[20:01] 可是每一個。\n[20:03] 每一塊的股價。\n[20:04] 換到的獲利呢。\n[20:06] 現在是什麼。\n[20:07] 組裝廠比較多。\n[20:08] 我們打個比方好了。\n[20:10] 這是。\n[20:11] 上次我記得我是用麵包嘛。\n[20:12] 我們現在換一個比方就是。\n[20:14] 蓋東大樓。\n[20:15] 統包的營造廠。\n[20:16] 他覺得案子金額最大。\n[20:18] 可是錢會幹嘛。\n[20:19] 大家知道錢大部分分給誰。\n[20:21] 建材水電自己留下來就是那幾趴。\n[20:24] 尤其是那個賣什麼。\n[20:26] 賣特殊建材的。\n[20:27] 他案子會小很多。\n[20:29] 可是他的貨。\n[20:30] 別人做不出來。\n[20:32] 所以他。\n[20:33] 他可以留下來EPS可能就是二三十塊。\n[20:36] 所以數字是這樣。\n[20:37] 第二季呢。\n[20:38] 每做一百塊生意本月留下多少。\n[20:40] 像臺光電。\n[20:42] 他就是可以留下27塊。\n[20:45] 那台燿呢。\n[20:46] 他留23塊。\n[20:47] 聯茂留16塊。\n[20:49] 緯創不到4趴。\n[20:50] 4塊。\n[20:52] 材料廠留下的是組裝廠的多少。\n[20:55] 4到7倍。\n[20:56] 那。\n[20:57] 我不漲材料漲誰。\n[20:59] 要去漲這個組裝廠。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "[17:34] 其實有七檔是正的嘛。\n[17:36] 那最多的是景碩。\n[17:38] 他已經累積漲了快五成七。\n[17:40] 然後南電有小跌所以他漲的是五成三。\n[17:43] 但是我們單看一週的話其實九檔裡面。\n[17:46] 到昨天還不知道今天。\n[17:48] 我就算到昨天。\n[17:49] 九檔裡面有八檔是跌的。\n[17:50] 只有一檔是漲的。\n[17:52] 唯一上漲的是宏捷。\n[17:53] 宏捷科。\n[17:55] 他一週反彈了快要一成。\n[17:57] 可是累積呢還是就是我這個九檔。\n[18:00] 九檔對帳單裡面是最差的嘛。\n[18:02] 他跌最多的其實是欣興。\n[18:04] 這禮拜他跌了快一成。\n[18:06] 那載板三家他全跌。\n[18:08] 南電跌了4%多。\n[18:10] 景碩跌了快3%。\n[18:12] 那上禮拜五不是說來開獎嗎。\n[18:15] 就是載板三家呢。\n[18:16] 九月營收全部守月線。\n[18:18] 守住線而不是守月線。\n[18:20] 營收過線。\n[18:21] 大家可以去聽上一集。\n[18:23] 股價還在跌。\n[18:24] 這是上一集講的。\n[18:26] 所以現在我們在看盤不是看這個線嗎。\n[18:28] 我那時候有跟大家講。\n[18:30] 第一次要看斜率。\n[18:32] 欣興呢九月比八月多5%。\n[18:35] 八月還有9%。\n[18:37] 那這個代表什麼。\n[18:38] 斜率鈍化了。\n[18:40] 而南電加景碩呢。\n[18:42] 他的加速速度是比不上現在的現價要求。\n[18:46] 那為什麼緯創跟英業達他這周都是小跌。\n[18:49] 這就是大家覺得我覺得蠻有趣的地方就是。\n[18:52] 我還是先講清楚就是。\n[18:54] 同一筆AI伺服器的錢啊。\n[18:56] 從端大廠付過去。\n[18:58] 一路分到組裝廠電路板板材。\n[19:01] 板材就是銅箔基板。\n[19:03] CCL嘛。\n[19:04] 那AI伺服器要跑得快。\n[19:06] 他消耗的。\n[19:07] 要損耗更低。\n[19:08] 更高階的板材。\n[19:09] 就是臺光電跟台燿跟聯茂在做這個。\n[19:11] 這個我大概講了三集了吧。\n[19:15] 但是。\n[19:17] 大家都說。\n[19:18] 你有時候就是。\n[19:20] 你如果要接。\n[19:22] 就是有時候新的觀眾進來。\n[19:24] 如果我都把這些。\n[19:25] 假設大家都聽得懂。\n[19:27] 然後大家就覺得。\n[19:28] 聽到一半其實都聽不懂。\n[19:30] 那什麼九檔對帳單。\n[19:34] 所以九檔對帳單大家可以去稍微看一下我的IG。\n[19:37] 我上面都會講。\n[19:38] 我從五月底到現在的追蹤的名單。\n[19:42] 那我大部分都有持有或是在裡面做換股的動作。\n[19:47] 那回到。\n[19:48] 組裝廠的緯創跟英業達在做什麼。\n[19:51] 就是把雲端的客戶。\n[19:53] 把整臺的AI伺服器。\n[19:55] 組裝起來的代工廠。\n[19:56] 好像緯創。\n[19:58] 所以生意的品質就是。\n[19:59] 材料廠要好。\n[20:01] 可是每一個。\n[20:03] 每一塊的股價。\n[20:04] 換到的獲利呢。\n[20:06] 現在是什麼。\n[20:07] 組裝廠比較多。\n[20:08] 我們打個比方好了。\n[20:10] 這是。\n[20:11] 上次我記得我是用麵包嘛。\n[20:12] 我們現在換一個比方就是。\n[20:14] 蓋東大樓。\n[20:15] 統包的營造廠。\n[20:16] 他覺得案子金額最大。\n[20:18] 可是錢會幹嘛。\n[20:19] 大家知道錢大部分分給誰。\n[20:21] 建材水電自己留下來就是那幾趴。\n[20:24] 尤其是那個賣什麼。\n[20:26] 賣特殊建材的。\n[20:27] 他案子會小很多。\n[20:29] 可是他的貨。\n[20:30] 別人做不出來。\n[20:32] 所以他。\n[20:33] 他可以留下來EPS可能就是二三十塊。\n[20:36] 所以數字是這樣。\n[20:37] 第二季呢。\n[20:38] 每做一百塊生意本月留下多少。\n[20:40] 像臺光電。\n[20:42] 他就是可以留下27塊。\n[20:45] 那台燿呢。\n[20:46] 他留23塊。\n[20:47] 聯茂留16塊。\n[20:49] 緯創不到4趴。\n[20:50] 4塊。\n[20:52] 材料廠留下的是組裝廠的多少。\n[20:55] 4到7倍。\n[20:56] 那。\n[20:57] 我不漲材料漲誰。\n[20:59] 要去漲這個組裝廠。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3fa41c31-5276-81fc-95f4-de3b26d0a5b7",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-15T07:10:00.000Z",
+    "last_edited_time": "2026-10-15T07:10:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "[21:01] 那。\n[21:01] 9月營收旁邊的附註是什麼。\n[21:03] 也看得出差別嘛。\n[21:05] 聯茂自己就寫了他是漲價效應。\n[21:08] 9月比8月多了一成五。\n[21:10] 這三家材料廠裡面加速最快是他。\n[21:13] 那緯創寫的是什麼。\n[21:15] 客戶需求增加。\n[21:16] 而9月比8月少了一成七。\n[21:19] 這禮拜盤是怎麼去解讀這些資料的。\n[21:22] 電子權值呢。\n[21:23] 他被賣了三天裡面。\n[21:25] 9月營收比去年多快1.7倍的臺光電池。\n[21:29] 電跌了8%。\n[21:31] 還在明顯加速的聯茂漲了6%。\n[21:34] 可是呢。\n[21:35] 9月比8月少了一成七的緯創。\n[21:38] 他跌不到1%。\n[21:39] 營收年增最漂亮跌的最重。\n[21:42] 月增最快的反而在漲。\n[21:44] 所以接下來大家看。\n[21:46] 為什麼會這樣。\n[21:47] 就是我們先講緯創。\n[21:49] 就是我記得我7月底的時候他有買回來嘛。\n[21:52] 那他現在大概是在187塊。\n[21:56] 這個我在7月底的時候節目有講。\n[21:59] 我把他買回來。\n[22:00] 如果他現在市場。\n[22:02] 因為以組裝廠。\n[22:04] 組裝廠來講大概都是12倍本益比。\n[22:06] 那他一年每股大概就是要賺15塊。\n[22:09] 如果給15倍的話。\n[22:11] 15倍本益比他只要賺12塊半。\n[22:13] 那他第二季呢。\n[22:14] 做的速度呢。\n[22:15] 簡單去乘以4的話。\n[22:16] 大概就是一年要賺17塊來看的話。\n[22:20] 那我們估值算三把子去看的話呢。\n[22:24] 就是基本的情境大概就只需要。\n[22:27] 18塊。\n[22:30] 那這個我覺得緯創絕對做得到嘛。\n[22:32] 現在要求比他要做的其實已經還要少很多。\n[22:36] 所以。\n[22:37] 就是為什麼緯創他9月比8月的少了一成績。\n[22:42] 要不要擔心。\n[22:43] 我看是還不用。\n[22:44] 因為8月本來就是高基期。\n[22:46] 第三季的三個月加起來。\n[22:48] 大概就是依照1500億。\n[22:53] 所以大家就是。\n[22:55] 嗯。\n[22:56] 如果只有緯創。\n[22:57] 你覺得他可以長期投資。\n[22:59] 不是偏向動人的話。\n[23:01] 我自己是蠻。\n[23:02] 我覺得蠻穩的。\n[23:04] 也不能說蠻喜歡。\n[23:07] 而且廣達怎樣。\n[23:08] 廣達9月比8月少了兩成三。\n[23:12] 所以9月月減的其實不只緯創一家。\n[23:15] 我們再講到聯茂好了。\n[23:17] 聯茂就是我之前講過就是9月21號買進嘛。\n[23:21] 就是因為9月20的課上完之後我隔天就買進。\n[23:25] 因為。\n[23:25] 我做產業地圖裡面他是分數最高的。\n[23:28] 那上一集其實我有講過就是我做部分獲利了結。\n[23:32] 這週一我沒有就是在進場或是在退場。\n[23:36] 我就是觀察。\n[23:37] 因為上禮拜三我記得我用25倍本益比算過。\n[23:41] 他的現價其實要求。\n[23:43] 他的一年要賺第二季的速度有兩倍多。\n[23:46] 這禮拜又漲了6%。\n[23:48] 所以這個要求只會越來越高。\n[23:50] 那我們換個角度來看好了。\n[23:52] 聯茂其實這近世紀的本益比已經超過100倍了。\n[23:55] 那我們趕快看營收。\n[23:58] 那既然本益比這個詞已經就是有點失焦了。\n[24:02] 那我們就看營收。\n[24:03] 聯茂他現在的市值啊。\n[24:05] 大概是9月營收。\n[24:07] 我們簡化成就是年化的4倍半。\n[24:10] 臺光電就是7倍多。\n[24:13] 所以用營收來算的話。\n[24:15] 臺光電還是比聯茂貴。\n[24:18] 聯茂是三家唯一靠營收加速在追價格的。\n[24:22] 那我們來看一下這些材料廠到底怕什麼。\n[24:25] 臺光電聯茂長那麼兇。\n[24:28] 他怕被調價怎樣。\n[24:30] 被原料成本吃掉。\n[24:32] 材料廠最怕就是原料嘛。\n[24:34] 就像今天我們。\n[24:35] 簡單講我們在蓋營造的時候。\n[24:38] 我今天可以做吳鳳的浴室。\n[24:41] 吳鳳的浴室他講求技術。\n[24:43] 可是技術有但是你水泥不夠怎麼辦。\n[24:47] 水泥漲價怎麼辦。\n[24:49] 這個就是道理存在嘛。\n[24:51] 所以南亞他在上半年的簡報有說。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "[21:01] 那。\n[21:01] 9月營收旁邊的附註是什麼。\n[21:03] 也看得出差別嘛。\n[21:05] 聯茂自己就寫了他是漲價效應。\n[21:08] 9月比8月多了一成五。\n[21:10] 這三家材料廠裡面加速最快是他。\n[21:13] 那緯創寫的是什麼。\n[21:15] 客戶需求增加。\n[21:16] 而9月比8月少了一成七。\n[21:19] 這禮拜盤是怎麼去解讀這些資料的。\n[21:22] 電子權值呢。\n[21:23] 他被賣了三天裡面。\n[21:25] 9月營收比去年多快1.7倍的臺光電池。\n[21:29] 電跌了8%。\n[21:31] 還在明顯加速的聯茂漲了6%。\n[21:34] 可是呢。\n[21:35] 9月比8月少了一成七的緯創。\n[21:38] 他跌不到1%。\n[21:39] 營收年增最漂亮跌的最重。\n[21:42] 月增最快的反而在漲。\n[21:44] 所以接下來大家看。\n[21:46] 為什麼會這樣。\n[21:47] 就是我們先講緯創。\n[21:49] 就是我記得我7月底的時候他有買回來嘛。\n[21:52] 那他現在大概是在187塊。\n[21:56] 這個我在7月底的時候節目有講。\n[21:59] 我把他買回來。\n[22:00] 如果他現在市場。\n[22:02] 因為以組裝廠。\n[22:04] 組裝廠來講大概都是12倍本益比。\n[22:06] 那他一年每股大概就是要賺15塊。\n[22:09] 如果給15倍的話。\n[22:11] 15倍本益比他只要賺12塊半。\n[22:13] 那他第二季呢。\n[22:14] 做的速度呢。\n[22:15] 簡單去乘以4的話。\n[22:16] 大概就是一年要賺17塊來看的話。\n[22:20] 那我們估值算三把子去看的話呢。\n[22:24] 就是基本的情境大概就只需要。\n[22:27] 18塊。\n[22:30] 那這個我覺得緯創絕對做得到嘛。\n[22:32] 現在要求比他要做的其實已經還要少很多。\n[22:36] 所以。\n[22:37] 就是為什麼緯創他9月比8月的少了一成績。\n[22:42] 要不要擔心。\n[22:43] 我看是還不用。\n[22:44] 因為8月本來就是高基期。\n[22:46] 第三季的三個月加起來。\n[22:48] 大概就是依照1500億。\n[22:53] 所以大家就是。\n[22:55] 嗯。\n[22:56] 如果只有緯創。\n[22:57] 你覺得他可以長期投資。\n[22:59] 不是偏向動人的話。\n[23:01] 我自己是蠻。\n[23:02] 我覺得蠻穩的。\n[23:04] 也不能說蠻喜歡。\n[23:07] 而且廣達怎樣。\n[23:08] 廣達9月比8月少了兩成三。\n[23:12] 所以9月月減的其實不只緯創一家。\n[23:15] 我們再講到聯茂好了。\n[23:17] 聯茂就是我之前講過就是9月21號買進嘛。\n[23:21] 就是因為9月20的課上完之後我隔天就買進。\n[23:25] 因為。\n[23:25] 我做產業地圖裡面他是分數最高的。\n[23:28] 那上一集其實我有講過就是我做部分獲利了結。\n[23:32] 這週一我沒有就是在進場或是在退場。\n[23:36] 我就是觀察。\n[23:37] 因為上禮拜三我記得我用25倍本益比算過。\n[23:41] 他的現價其實要求。\n[23:43] 他的一年要賺第二季的速度有兩倍多。\n[23:46] 這禮拜又漲了6%。\n[23:48] 所以這個要求只會越來越高。\n[23:50] 那我們換個角度來看好了。\n[23:52] 聯茂其實這近世紀的本益比已經超過100倍了。\n[23:55] 那我們趕快看營收。\n[23:58] 那既然本益比這個詞已經就是有點失焦了。\n[24:02] 那我們就看營收。\n[24:03] 聯茂他現在的市值啊。\n[24:05] 大概是9月營收。\n[24:07] 我們簡化成就是年化的4倍半。\n[24:10] 臺光電就是7倍多。\n[24:13] 所以用營收來算的話。\n[24:15] 臺光電還是比聯茂貴。\n[24:18] 聯茂是三家唯一靠營收加速在追價格的。\n[24:22] 那我們來看一下這些材料廠到底怕什麼。\n[24:25] 臺光電聯茂長那麼兇。\n[24:28] 他怕被調價怎樣。\n[24:30] 被原料成本吃掉。\n[24:32] 材料廠最怕就是原料嘛。\n[24:34] 就像今天我們。\n[24:35] 簡單講我們在蓋營造的時候。\n[24:38] 我今天可以做吳鳳的浴室。\n[24:41] 吳鳳的浴室他講求技術。\n[24:43] 可是技術有但是你水泥不夠怎麼辦。\n[24:47] 水泥漲價怎麼辦。\n[24:49] 這個就是道理存在嘛。\n[24:51] 所以南亞他在上半年的簡報有說。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3fa41c31-5276-811e-8ea8-cdf894c07396",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3f941c31-5276-813a-95a4-e32a8afb4959"
+    },
+    "created_time": "2026-10-15T07:10:00.000Z",
+    "last_edited_time": "2026-10-15T07:10:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "[24:53] 玻纖布銅箔這些電子材料在調漲這個售價的時候。\n[24:58] 這對聯茂跟臺光電來講說是什麼。\n[25:00] 是成本。\n[25:01] 賣的比較貴。\n[25:03] 買料也比較貴。\n[25:04] 那最後留下的是什麼。\n[25:06] 你可以把你可以自己漲價。\n[25:09] 但是因為你的成本在漲價。\n[25:11] 所以我們要看的是什麼。\n[25:13] 11月的第三季的毛利率。\n[25:14] 聯茂呢他在第二季的毛利率大概是兩成二。\n[25:17] 第三季他要守著這個數字。\n[25:19] 那這樣調價調上去那才真的有用嘛。\n[25:21] 而不是你調價上去就你要犧牲自己的毛利率。\n[25:25] 那組裝廠他自己也有反正嘛。\n[25:27] 像英業達。\n[25:29] 他第二季的營收呢其實比上一季多了三成五。\n[25:32] 結果毛利率幹嘛。\n[25:34] 從5.1%掉到4.2%。\n[25:36] 那存貨半年多了七成。\n[25:40] 量放大毛利被吸成。\n[25:42] 這也是就是緯創他第三季要面對的直接風險。\n[25:46] 所以這週的研究就是跟上禮拜三我覺得方向沒有變。\n[25:50] 就是緯創我覺得還是非常的漂亮。\n[25:52] 如果你長期偏左還講的話。\n[25:55] 緯創是可以慢慢放進去慢慢買進去的一檔個股。\n[25:59] 營收然後現價來看的話我覺得算非常便宜。\n[26:03] 好但他的利潤就是他的毛利率還沒有被驗證嘛。\n[26:07] 所以大家就稍微觀望。\n[26:09] 然後聯茂呢我還是覺得在第二。\n[26:11] 但是因為他已經Pricing非常多。\n[26:13] 本來聯茂會第一呢我就這週就稍微改變一下看法。\n[26:17] 接下來就是大家稍微看一下就是。\n[26:19] 就是臺積電。\n[26:21] 因為臺積電大家無可避免。\n[26:23] 相信每一個股票全部都在講臺積電。\n[26:26] 所以我剛就說16號看他的價格有沒有守在2550元。\n[26:32] 因為今天就收在這個2490元。\n[26:35] 我覺得就先看價格他怎麼去變化。\n[26:38] 如果他今天有守住那我覺得他有上漲的機率非常高。\n[26:42] 就看電子股會不會迴流其實就看臺積電的法說。\n[26:45] 11月10號前公佈的10月營收緯創單元要做到。\n[26:49] 4140億左右。\n[26:52] 那才符合我說的這個他沒有跌。\n[26:55] 不要掉到3830億以下。\n[26:58] 那就就會直接轉成悲觀。\n[27:00] 那緯創就真的不看。\n[27:01] 聯茂其實只看一件事情就是。\n[27:03] 他月增有沒有轉幅。\n[27:05] 因為他的協力太強了。\n[27:08] 大家都在拼他的協力。\n[27:10] 所以我覺得有點在籌碼對決的感覺。\n[27:12] 那11月14號以前就是第三季的財報。\n[27:15] 毛利率一定要守在兩成二以上。\n[27:19] 那緯創呢他的營業利率要守在3.7%以上。\n[27:23] 要這兩家才能兌現他現在的股價。\n[27:25] 所以今天稍微講的有點多。\n[27:28] 但是我有稍微在控制。\n[27:31] 那第三段的狀態回報呢。\n[27:33] 我這週大概加碼了這個光寶科。\n[27:36] 我就再加碼一下。\n[27:38] 那韭菜之聲祝大家買進就漲停。\n[27:41] 買出就跌停。\n[27:42] 我是奎叔。\n[27:44] 星期五見。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "[24:53] 玻纖布銅箔這些電子材料在調漲這個售價的時候。\n[24:58] 這對聯茂跟臺光電來講說是什麼。\n[25:00] 是成本。\n[25:01] 賣的比較貴。\n[25:03] 買料也比較貴。\n[25:04] 那最後留下的是什麼。\n[25:06] 你可以把你可以自己漲價。\n[25:09] 但是因為你的成本在漲價。\n[25:11] 所以我們要看的是什麼。\n[25:13] 11月的第三季的毛利率。\n[25:14] 聯茂呢他在第二季的毛利率大概是兩成二。\n[25:17] 第三季他要守著這個數字。\n[25:19] 那這樣調價調上去那才真的有用嘛。\n[25:21] 而不是你調價上去就你要犧牲自己的毛利率。\n[25:25] 那組裝廠他自己也有反正嘛。\n[25:27] 像英業達。\n[25:29] 他第二季的營收呢其實比上一季多了三成五。\n[25:32] 結果毛利率幹嘛。\n[25:34] 從5.1%掉到4.2%。\n[25:36] 那存貨半年多了七成。\n[25:40] 量放大毛利被吸成。\n[25:42] 這也是就是緯創他第三季要面對的直接風險。\n[25:46] 所以這週的研究就是跟上禮拜三我覺得方向沒有變。\n[25:50] 就是緯創我覺得還是非常的漂亮。\n[25:52] 如果你長期偏左還講的話。\n[25:55] 緯創是可以慢慢放進去慢慢買進去的一檔個股。\n[25:59] 營收然後現價來看的話我覺得算非常便宜。\n[26:03] 好但他的利潤就是他的毛利率還沒有被驗證嘛。\n[26:07] 所以大家就稍微觀望。\n[26:09] 然後聯茂呢我還是覺得在第二。\n[26:11] 但是因為他已經Pricing非常多。\n[26:13] 本來聯茂會第一呢我就這週就稍微改變一下看法。\n[26:17] 接下來就是大家稍微看一下就是。\n[26:19] 就是臺積電。\n[26:21] 因為臺積電大家無可避免。\n[26:23] 相信每一個股票全部都在講臺積電。\n[26:26] 所以我剛就說16號看他的價格有沒有守在2550元。\n[26:32] 因為今天就收在這個2490元。\n[26:35] 我覺得就先看價格他怎麼去變化。\n[26:38] 如果他今天有守住那我覺得他有上漲的機率非常高。\n[26:42] 就看電子股會不會迴流其實就看臺積電的法說。\n[26:45] 11月10號前公佈的10月營收緯創單元要做到。\n[26:49] 4140億左右。\n[26:52] 那才符合我說的這個他沒有跌。\n[26:55] 不要掉到3830億以下。\n[26:58] 那就就會直接轉成悲觀。\n[27:00] 那緯創就真的不看。\n[27:01] 聯茂其實只看一件事情就是。\n[27:03] 他月增有沒有轉幅。\n[27:05] 因為他的協力太強了。\n[27:08] 大家都在拼他的協力。\n[27:10] 所以我覺得有點在籌碼對決的感覺。\n[27:12] 那11月14號以前就是第三季的財報。\n[27:15] 毛利率一定要守在兩成二以上。\n[27:19] 那緯創呢他的營業利率要守在3.7%以上。\n[27:23] 要這兩家才能兌現他現在的股價。\n[27:25] 所以今天稍微講的有點多。\n[27:28] 但是我有稍微在控制。\n[27:31] 那第三段的狀態回報呢。\n[27:33] 我這週大概加碼了這個光寶科。\n[27:36] 我就再加碼一下。\n[27:38] 那韭菜之聲祝大家買進就漲停。\n[27:41] 買出就跌停。\n[27:42] 我是奎叔。\n[27:44] 星期五見。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  }
+]

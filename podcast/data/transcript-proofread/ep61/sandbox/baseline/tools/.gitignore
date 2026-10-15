@@ -1,0 +1,4 @@
+
+# BlamePrompt staging (auto-generated)
+.blameprompt/
+__pycache__/

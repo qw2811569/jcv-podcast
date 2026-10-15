@@ -1,0 +1,17 @@
+{
+  "status": "PASS",
+  "observed_at": "2026-10-09T15:40:07.686Z",
+  "scope": "offline UI prototype only",
+  "checks": [
+    "交易回覆不直接變可錄",
+    "示範稿對話框可開／Escape關閉，沒有假連結",
+    "交易文字以textContent顯示，不執行HTML注入",
+    "研究與公開分線演示",
+    "分工、相依與未批准事項可見",
+    "重整清空回覆，沒有持久化",
+    "390px行動版無水平溢位、頁籤可操作",
+    "零JS錯誤、零外部請求、無API／Notion接線"
+  ],
+  "errors": [],
+  "external_requests": []
+}

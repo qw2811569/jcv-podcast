@@ -2,14 +2,14 @@
 
 資料截點：2026-09-02(Wed)。本檔由全市場 overview 與六條 canonical chain JSON 機械產生；公司角色是研究入口，不是推薦排序。
 
-<!-- data_sha256=f939aaf90e79cf44a2e96cc226f978e56175d353f2d112be05eaa99ab7f17519 -->
+<!-- data_sha256=a020f26ca1df0fafbf4545e90304f7fc1b1ce9cc77b8153fe3aaaaf58109465f -->
 
 ## 共用研究回看
 
-整理日期：2026-10-02(Fri)；共用版本：ba9da69558948dd575cffd0ec07d1827ca6ec6e50ce5c54bffffe0a58e514dd8。這個日期是研究整理日，原始研究與估值截點保持各自日期。
+整理日期：2026-10-14(Wed)；共用版本：84c6d7961db3edace548eb81b74d76e01f156a361bbaef167b5baf9440800ce8。這個日期是研究整理日，原始研究與估值截點保持各自日期。
 
 ### 選股驗證的用途與限制
-研究 ID：selection:method；原研究日：2026-10-02(Fri)
+研究 ID：selection:method；原研究日：2026-10-08(Thu)
 {"historical":"RETROSPECTIVE_EXPLORATORY","candidate_arms_tested":["B","C"],"threshold_search":false,"utility":{"hit":1,"miss":-1,"tie":0,"abstain":0},"denominator":"all comparable originally issued calls, including ties and abstentions; no synthetic empty seats","benchmark":"Warning classification utility, not a trading simulation. No fills, fees, slippage, short sales or intraday stop assumptions. Predictor price index and outcome original profile total-return index are distinct.","public_score_changed":false,"original_profiles_preserved":true,"transaction_backtest":false}
 Outcome labels are archived baseline_verdict/verdict records, not a fresh execution or authority certification of compute-verdicts; legacy adjudication gaps require separate review.
 Historical rules, publication times and Q4 profiles differ; pooled totals are descriptive accounting, not one homogeneous strategy.

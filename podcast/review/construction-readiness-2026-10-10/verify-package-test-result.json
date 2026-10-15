@@ -1,0 +1,177 @@
+{
+  "status": "PASS",
+  "tests": 24,
+  "scope": "synthetic planning verifier only; no production/model/Notion calls",
+  "cases": [
+    {
+      "case": "valid",
+      "python_optimize": false,
+      "exit_code": 0,
+      "pass": true
+    },
+    {
+      "case": "revise",
+      "python_optimize": false,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "blocker",
+      "python_optimize": false,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "p2",
+      "python_optimize": false,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "subject_drift",
+      "python_optimize": false,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "artifact_drift",
+      "python_optimize": false,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "source_drift",
+      "python_optimize": false,
+      "exit_code": 2,
+      "pass": true
+    },
+    {
+      "case": "ruling_append",
+      "python_optimize": false,
+      "exit_code": 2,
+      "pass": true
+    },
+    {
+      "case": "ruling_rewrite",
+      "python_optimize": false,
+      "exit_code": 2,
+      "pass": true
+    },
+    {
+      "case": "duplicate_marker",
+      "python_optimize": false,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "claude_error",
+      "python_optimize": false,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "claude_result_drift",
+      "python_optimize": false,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "valid",
+      "python_optimize": true,
+      "exit_code": 0,
+      "pass": true
+    },
+    {
+      "case": "revise",
+      "python_optimize": true,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "blocker",
+      "python_optimize": true,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "p2",
+      "python_optimize": true,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "subject_drift",
+      "python_optimize": true,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "artifact_drift",
+      "python_optimize": true,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "source_drift",
+      "python_optimize": true,
+      "exit_code": 2,
+      "pass": true
+    },
+    {
+      "case": "ruling_append",
+      "python_optimize": true,
+      "exit_code": 2,
+      "pass": true
+    },
+    {
+      "case": "ruling_rewrite",
+      "python_optimize": true,
+      "exit_code": 2,
+      "pass": true
+    },
+    {
+      "case": "duplicate_marker",
+      "python_optimize": true,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "claude_error",
+      "python_optimize": true,
+      "exit_code": 1,
+      "pass": true
+    },
+    {
+      "case": "claude_result_drift",
+      "python_optimize": true,
+      "exit_code": 1,
+      "pass": true
+    }
+  ],
+  "external_source_independence": [
+    {
+      "source_mutation": "append",
+      "python_optimize": false,
+      "nested_tests": 24,
+      "pass": true
+    },
+    {
+      "source_mutation": "append",
+      "python_optimize": true,
+      "nested_tests": 24,
+      "pass": true
+    },
+    {
+      "source_mutation": "rewrite",
+      "python_optimize": false,
+      "nested_tests": 24,
+      "pass": true
+    },
+    {
+      "source_mutation": "rewrite",
+      "python_optimize": true,
+      "nested_tests": 24,
+      "pass": true
+    }
+  ]
+}

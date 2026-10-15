@@ -1,0 +1,41 @@
+{
+  "contract_version": "research-mainline-decision-proposal-v0",
+  "strategy_id": "research-mainline-shadow-v1",
+  "episode": "ep62",
+  "selection_date": "2026-10-09",
+  "evidence_as_of": "2026-10-09",
+  "calls": [
+    {
+      "kind": "CASH",
+      "reason": "提案 CASH（零檔）。這不是把分歧或缺證據改名成 CASH：Codex 與 Claude 兩份獨立 memo 在未讀對方的情況下都選 CASH。窗口由 v3 官方日曆 ep62/research-mainline-trading-calendar-2026-10-09.json 推導：2026-10-12(Mon) 開盤進場、2026-10-16(Fri) 收盤出場；2026-10-09(Fri) 國慶補假休市不是空手理由，最後完整交易日為 2026-10-08(Thu)。lane 只用 MARKET＝market-history.json 回讀的 2026-10-02(Fri) 收盤→2026-10-08(Thu) 收盤未還原價差。最接近入選的南亞科 2408（兩方都深挖）：2026-10-12(Mon) 15:00 第三季法說在窗口內、lane 526→532 為 +1.14% 安靜、2026 第二季營益率 73.68% 對去年同期 −42.76% 是真修復；但第三季營收 7–9 月合計 1,336.49 億元已於 2026-10-05 公開，法說只剩毛利率與第四季展望，截點前沒有可驗的事前證據指出會優於既有預期，所以接不上「新增預期差→週內 >10% 重估」。英業達 2356（Codex 深挖）：2026-10-08(Thu) 收盤後公布 9 月營收年增 62.87% 是新資訊，2026-10-13(Tue) 有 SIG 說明會，lane 59.00→57.50 為 −2.54%；但 2026 第二季毛利率 4.23% 對 5.09%、營益率 1.76% 對 1.95% 同比下降，缺營收→營利／EPS 上修→重估的中間兩段。大甲 2221（Codex 深挖）：2026 第二季毛利率 23.84% 對 22.09%、營益率 14.57% 對 13.26% 改善，但故事 2026-09-16 已見報，2026-10-12(Mon)、2026-10-13(Tue) 法說沒有截點前可驗的新增議程，且 TPEx 處置區間含 2026-10-12，約兩分鐘撮合並預收價金，交易摩擦高。緯穎 6669 lane +7.43%、台達電、臻鼎-KY、鴻勁、台亞、太極、萬泰科、毅嘉 >3% 屬動能，只能叫趨勢股。台積電法說在 2026-10-15(Thu) 14:00，會後只剩一個交易日。保留給互審逐條裁決的分歧：(1) 英業達與大甲只有 Codex 深挖，Claude 自承是覆蓋缺口而非證偽；Codex 對英業達寫「優先續查」，互審需確認兩方是否都同意它目前不足以入選；(2) 南亞科理由差異：Claude 加上 9 月月增 +0.9% 方向偏放緩、三星 2026-10-08 開盤前第三季初估與當日 +3.5% 已消化、六週區間與 43 個五日窗口頻率，這些來自未封存 scratch，Codex 未重播，本提案的 CASH 不依賴它們；Codex 已核清壹蘋聚合值錯誤，不再以資料矛盾作淘汰理由；(3) Claude 的流動性（10-08 成交額 < 0.5 億）與大型低波動淘汰是自訂判斷，不是 policy 門檻；(4) 截點口徑：Codex 13:30，Claude 16:30–16:45 核對，兩方都只引 2026-10-08 以前行情，CATALYST 名冊抓取於 2026-10-09 16:39 只作探索索引。已知缺口（限制能否選 STOCK，不影響 CASH 成立）：ep62 封存的 candidate-financials.json 不含 2408、取得時刻 2026-10-09 17:11 晚於截點，本提案不把它釘為事前來源；未做法人 flow＋stock 交叉、可比估值、市場共識、第四季 DRAM 合約價事前來源；多數名冊公司未研究，未研究不是證偽。",
+      "reentry_checkpoint": "2026-10-12(Mon) 15:00 南亞科法說後：核對實際第三季毛利率是否高於第二季 79.49%、第四季價格與產品／產能展望是否超出截點前已存在的預期；只符合既有高成長預期＝預期差仍未證成。2026-10-13(Tue) 15:00 英業達 SIG 說明會：是否提出新增且可量化的伺服器產品組合、毛利與獲利展望，只重述營收＝不升級。2026-10-12(Mon)／2026-10-13(Tue) 大甲法說：是否有可與 2026-09-16 已公開資訊區分的訂單金額、交期與利潤貢獻，並確認處置是否解除。這些都是未來驗證計畫，不是已發生資訊；本週 CASH 不得事後改成事前 STOCK，新證據只供下一個選股週五在自己的新截點重新研究，屆時須重驗 lane（≤3%）、同期三率、窗口內具名催化與同層比較。"
+    }
+  ],
+  "source_refs": [
+    {
+      "role": "MAINLINE",
+      "path": "data/strategy-evaluation/research-mainline-shadow-v1.md",
+      "sha256": "6072e81af63387ba71feaf4962d7998c26f1d0da7912ddfc7cab17729093f929"
+    },
+    {
+      "role": "UNIVERSE",
+      "path": "ep62/research-mainline-candidate-universe-2026-10-09.json",
+      "sha256": "4dddfeaa96477f4e87ec997de202abe6a208c3bc267329b3e3bf33c7241976fd"
+    },
+    {
+      "role": "CATALYST",
+      "path": "ep62/editorial-intake-sources/late-start/mops-conferences-sii-202610.json",
+      "sha256": "6e335e5914cb97ff39c965c06e0b90c45d9a58c136c69f66e5f898a277901949"
+    },
+    {
+      "role": "CATALYST",
+      "path": "ep62/editorial-intake-sources/late-start/mops-conferences-otc-202610.json",
+      "sha256": "38bc8c1ebc84dd1394fbe91b2a5ef9820954be048d95085055cfdea52e23ed69"
+    },
+    {
+      "role": "MARKET",
+      "path": "ep62/editorial-intake-sources/research/market-history.json",
+      "sha256": "eda8d787273394b96e43b71530e4fb2858202c285191c9711e0cdb49b740d0eb"
+    }
+  ]
+}

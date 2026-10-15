@@ -1,0 +1,46 @@
+{
+  "episode": "ep61",
+  "checked_at": "2026-10-07T11:43:48.097Z",
+  "status": "recording_ready",
+  "integrator": "Codex",
+  "independent_review": [
+    "data/delivery-jobs/ep61/codex-review-1.json"
+  ],
+  "second_read": [
+    "data/delivery-jobs/ep61/claude-final-1.json"
+  ],
+  "review_roles": {
+    "author": "claude-code",
+    "claude": "same-model-second-read",
+    "codex": "cross-model-independent-review"
+  },
+  "script_sha256": "909e758e3bcc59342a82858e173139f004713d5b83e5b4d3e2fe73d01d7f8955",
+  "title_sha256": "f9c4bacf1922b41087b6f1b8e9e3b9a4ebbfbb4892be23d016deb59a7db6aefd",
+  "research_sha256": "945860d89061b4cd74285e4b6fced9b8a6e7f7391fe8f115e39ddb8cdb37977e",
+  "checks": {
+    "writing_check": "PASS",
+    "recording_ready": "READY",
+    "consumer_status": "SELF_REVIEWED_DRAFT",
+    "notion_full_script_equal": true,
+    "notion_blocks": 67
+  },
+  "notion": {
+    "page_id": "3f241c31-5276-817d-a139-f9510510ec62",
+    "url": "https://app.notion.com/p/EP-61-CCL-25-3f241c315276817da139f9510510ec62",
+    "status": "content_readback_verified"
+  },
+  "recording_version": {
+    "url": "https://app.notion.com/p/EP-61-CCL-25-3f241c315276817da139f9510510ec62",
+    "page_id": "3f241c31-5276-817d-a139-f9510510ec62",
+    "script_sha256": "909e758e3bcc59342a82858e173139f004713d5b83e5b4d3e2fe73d01d7f8955",
+    "title_sha256": "f9c4bacf1922b41087b6f1b8e9e3b9a4ebbfbb4892be23d016deb59a7db6aefd",
+    "projection_sha256": "10ce0f6fc21e7bde149ae099ab1ce3413583140df27b342c50e1d64d9814f017",
+    "readback_sha256": "0edeb0e50e0f4a72587802a68321df9d52ea36609365308ce425d097f98a129b",
+    "readback_at": "2026-10-07T11:43:48.097Z",
+    "layout_version": 2
+  },
+  "delivery_job": "data/delivery-jobs/ep61/latest.json",
+  "limits": [
+    "圖卡與發布另驗；此回執不宣稱自然排程已驗或Notion狀態欄已改。"
+  ]
+}

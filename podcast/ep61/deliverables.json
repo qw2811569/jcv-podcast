@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "episode": 61,
+  "slot": "wed",
+  "artifacts": {
+    "draft": "draft.md",
+    "title_and_description": "title-and-description.md",
+    "research": "research.md",
+    "rundown": "rundown.md",
+    "weekly_scorecard": "每週對帳單/EP61-每週對帳單-{window_end}.jpg",
+    "sector_board": "本週族群榜/EP61-本週族群榜-2026-10-07.jpg",
+    "market_pack": "market-pack.json"
+  },
+  "contract_ref": {
+    "episode": "ep61",
+    "slot_type": "wed",
+    "type_sha256": "5593041fe7ee9486e938a9c7f109029dab43cc5d57dab8cc1d2f90268f1ea150",
+    "registry_sha256": "e3e60cd0e4ccd8031ee4a9d66d9edb724bd536152eea1a4e1c1ec67667ea075e"
+  }
+}

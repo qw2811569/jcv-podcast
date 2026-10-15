@@ -1,0 +1,3137 @@
+[
+  {
+    "object": "block",
+    "id": "1601c876-e8e6-4a1f-ab8f-b8fddd273539",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "大家好，歡迎收聽韭菜之聲，我是奎叔。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "大家好，歡迎收聽韭菜之聲，我是奎叔。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "65d934c2-afcd-4c2f-8c22-8604eaafff69",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "南電今天盤後公布 8 月的成績：一個月賺了 10.92 億，每股賺 1.69 元，是去年 8 月的八倍多。它這週股價從 1,240 漲到 1,460 元，一週漲 17.7%。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "南電今天盤後公布 8 月的成績：一個月賺了 10.92 億，每股賺 1.69 元，是去年 8 月的八倍多。它這週股價從 1,240 漲到 1,460 元，一週漲 17.7%。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "bcac8313-ea12-46c2-92c4-68112525d90c",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "我前兩週一直在講南電，我自己看好載板，也覺得欣興會創新高。結果欣興這週漲了 10.1%。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "我前兩週一直在講南電，我自己看好載板，也覺得欣興會創新高。結果欣興這週漲了 10.1%。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "126bdb96-d78a-4c57-9c61-ab60a084d7f0",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "但我們的四象限數據模型，上週偏偏把欣興放在「別追」。同一個族群，我看多，模型叫你別追。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "但我們的四象限數據模型，上週偏偏把欣興放在「別追」。同一個族群，我看多，模型叫你別追。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "6141d9c5-1f32-4312-8ce7-3a95eaed1218",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "載板這一波，現在還能不能追？我不追，我等 9 月的營收。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "載板這一波，現在還能不能追？我不追，我等 9 月的營收。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "cb623b89-b899-4e50-9f70-db6366e51732",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:49:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "heading_2",
+    "heading_2": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "第一段｜大盤週報：錢從半導體，跑到零組件",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "第一段｜大盤週報：錢從半導體，跑到零組件",
+          "href": null
+        }
+      ],
+      "is_toggleable": false,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "6682afe2-0681-4405-abf5-9f039d97dd51",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:49:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "這週台股開了四天，加權指數漲 0.9%，週四、週五連兩天收在歷史新高。真正熱鬧的在底下：上櫃指數漲了 3.4%，是加權的三倍多，將近六成的股票是漲的。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "這週台股開了四天，加權指數漲 0.9%，週四、週五連兩天收在歷史新高。真正熱鬧的在底下：上櫃指數漲了 3.4%，是加權的三倍多，將近六成的股票是漲的。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "8925acb2-b91b-484f-80dd-3aa84484887c",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:49:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "這週最值得記住的一件事發生在週四：電子零組件這一類，一天成交兩千四百多億，第一次超過半導體。以前台股的錢都擠在半導體、擠在台積電；這週錢往零組件跑，被動元件的國巨、華新科漲停，載板也一起被拉上來。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "這週最值得記住的一件事發生在週四：電子零組件這一類，一天成交兩千四百多億，第一次超過半導體。以前台股的錢都擠在半導體、擠在台積電；這週錢往零組件跑，被動元件的國巨、華新科漲停，載板也一起被拉上來。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "8edfc0ed-76a1-4da2-8275-cf0a25059815",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:49:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "載板就是 AI 晶片底下那塊高階電路板，這週三家一起漲：南電 17.7%、欣興 10.1%、景碩 9.2%。外資這週也是買進：南電買了 4,093 張、欣興 5,404 張、景碩 4,229 張。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "載板就是 AI 晶片底下那塊高階電路板，這週三家一起漲：南電 17.7%、欣興 10.1%、景碩 9.2%。外資這週也是買進：南電買了 4,093 張、欣興 5,404 張、景碩 4,229 張。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "5711b1d6-022c-45d5-b91e-cd7db3812d5d",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:46:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "南電今天會公布 8 月獲利，是因為它股價漲太多，被列為注意股，照規定要先公布最近的獲利。數字很漂亮：一個月每股賺 1.69 元，是去年同月的八倍多。市場這週在買的，就是「載板漲價、獲利真的跟上來」，南電今天的數字就是證據。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "南電今天會公布 8 月獲利，是因為它股價漲太多，被列為注意股，照規定要先公布最近的獲利。數字很漂亮：一個月每股賺 1.69 元，是去年同月的八倍多。市場這週在買的，就是「載板漲價、獲利真的跟上來」，南電今天的數字就是證據。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "52dd75d4-3f92-41fe-9122-5de61f815749",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "那還能不能追？算成價錢就很清楚。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "那還能不能追？算成價錢就很清楚。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "545fe137-5e5f-429b-9918-25961fb763a1",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "8 月每股賺 1.69 元。如果接下來每個月都賺這麼多，一年大約賺 20 元。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "8 月每股賺 1.69 元。如果接下來每個月都賺這麼多，一年大約賺 20 元。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "e41825f4-9e85-4385-848e-79024627745b",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "上一次載板大好的時候是 2021 年。那一年，市場願意為南電付的價錢，大概落在它一年賺的錢的 36 倍到 73 倍之間，中間值大概 48 倍。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "上一次載板大好的時候是 2021 年。那一年，市場願意為南電付的價錢，大概落在它一年賺的錢的 36 倍到 73 倍之間，中間值大概 48 倍。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "9e4c5499-3fe3-43a5-ae76-6cc219fd5c6f",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "我們用這個去算：",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "我們用這個去算：",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "16ece7f3-dbcf-4329-bf47-dbb6fb79ef44",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "bulleted_list_item",
+    "bulleted_list_item": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "照中間值，20 元乘 48，大概 980 元；",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "照中間值，20 元乘 48，大概 980 元；",
+          "href": null
+        }
+      ],
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "bc3c3a3d-1ac7-4f84-985e-c61b360ba597",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "bulleted_list_item",
+    "bulleted_list_item": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "照當年最樂觀的時候，20 元乘 73，大概 1,470 元。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "照當年最樂觀的時候，20 元乘 73，大概 1,470 元。",
+          "href": null
+        }
+      ],
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "13c46225-c71e-4323-86f7-0d516c5e57e3",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "現在股價多少？1,460 元。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "現在股價多少？1,460 元。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "d05c17ad-8ac9-4a57-b6d3-fe4c07e9c7a5",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "也就是說，市場已經用上一輪「最樂觀」的價錢，在買南電 8 月的獲利。8 月這個好消息，已經被算進股價裡了。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "也就是說，市場已經用上一輪「最樂觀」的價錢，在買南電 8 月的獲利。8 月這個好消息，已經被算進股價裡了。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "a25ef392-301b-4243-991f-3c10f07804d3",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "那股價要怎麼再往上？用比較正常的 48 倍反推，1,460 元要撐得住，南電一年要賺 30 元左右，等於每個月賺 2.5 元，比 8 月還要再多五成。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "那股價要怎麼再往上？用比較正常的 48 倍反推，1,460 元要撐得住，南電一年要賺 30 元左右，等於每個月賺 2.5 元，比 8 月還要再多五成。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "4a3f94d3-aced-45ef-98ff-2f0932e8bb4c",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:46:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "所以我不追，我等 9 月營收。營收照規定每個月 10 號前要公布，今年 10 號剛好放假，最晚 10 月 12 日週一會出齊。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "所以我不追，我等 9 月營收。營收照規定每個月 10 號前要公布，今年 10 號剛好放假，最晚 10 月 12 日週一會出齊。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "39062087-4417-449b-a5fc-06ab6b10ad9f",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:46:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "上上週我就畫好線了：9 月營收，欣興要守 170 億、南電 54 億、景碩 47 億，也就是各自七、八月的平均。站上這條線、而且往上跳一大階，代表漲價還在加速，這個股價才撐得住；掉到線下面、外資又連續賣，我就轉保守，現在的股價就是在透支未來。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "上上週我就畫好線了：9 月營收，欣興要守 170 億、南電 54 億、景碩 47 億，也就是各自七、八月的平均。站上這條線、而且往上跳一大階，代表漲價還在加速，這個股價才撐得住；掉到線下面、外資又連續賣，我就轉保守，現在的股價就是在透支未來。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "5b8fd935-4c26-4b6a-8943-47507ecfb5e6",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:46:00.000Z",
+    "last_edited_time": "2026-10-02T11:49:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "下週要盯什麼？下週只有四個交易日，週一到週四，10 月 9 日週五國慶補假。連假前一天，很多人會先賣一點落袋，週四的量跟價要特別留意。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "下週要盯什麼？下週只有四個交易日，週一到週四，10 月 9 日週五國慶補假。連假前一天，很多人會先賣一點落袋，週四的量跟價要特別留意。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "d7f526b4-2331-4d76-87b0-b97c9020df64",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:49:00.000Z",
+    "last_edited_time": "2026-10-02T11:49:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "行事曆只挑會改變判斷的：",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "行事曆只挑會改變判斷的：",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "40e1c4e3-6013-4008-b6ab-ad5993128215",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:49:00.000Z",
+    "last_edited_time": "2026-10-02T11:49:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "bulleted_list_item",
+    "bulleted_list_item": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "10 月 6 日週二下午兩點半，封測的台星科、矽格聯合法說。矽格這週已經漲了一段，法說沒講出新的接單，我不追。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "10 月 6 日週二下午兩點半，封測的台星科、矽格聯合法說。矽格這週已經漲了一段，法說沒講出新的接單，我不追。",
+          "href": null
+        }
+      ],
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "2913c47f-4b2f-4cda-a488-084138f57f67",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:49:00.000Z",
+    "last_edited_time": "2026-10-02T11:56:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "bulleted_list_item",
+    "bulleted_list_item": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "10 月 8 日週四凌晨，美國聯準會公布 9 月那次升息會議的紀錄。如果紀錄裡還在討論再升息，十年期公債殖利率很可能衝過 5.3%，大家就要注意。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "10 月 8 日週四凌晨，美國聯準會公布 9 月那次升息會議的紀錄。如果紀錄裡還在討論再升息，十年期公債殖利率很可能衝過 5.3%，大家就要注意。",
+          "href": null
+        }
+      ],
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3e5ef00e-4f64-4f96-90ad-9e1005b35f02",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:49:00.000Z",
+    "last_edited_time": "2026-10-02T11:49:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "bulleted_list_item",
+    "bulleted_list_item": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "10 月 8 日週四下午兩點半，大立光法說，講第三季成績跟第四季展望。它開在收盤後，週五又放假，市場要到 10 月 12 日週一才反應。大立光 8 月營收比去年少了 16%，法說要看第四季有沒有止跌。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "10 月 8 日週四下午兩點半，大立光法說，講第三季成績跟第四季展望。它開在收盤後，週五又放假，市場要到 10 月 12 日週一才反應。大立光 8 月營收比去年少了 16%，法說要看第四季有沒有止跌。",
+          "href": null
+        }
+      ],
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "48c9dae4-119a-4c56-941e-d3c299f52683",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:49:00.000Z",
+    "last_edited_time": "2026-10-02T11:49:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "bulleted_list_item",
+    "bulleted_list_item": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "整週：9 月營收陸續出來，載板就看剛剛那條線。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "整週：9 月營收陸續出來，載板就看剛剛那條線。",
+          "href": null
+        }
+      ],
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "98fab3fb-d027-45ab-9ef0-900da8b5811a",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:49:00.000Z",
+    "last_edited_time": "2026-10-02T11:49:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "除權息下週沒有大型權值股，不影響指數。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "除權息下週沒有大型權值股，不影響指數。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "27e26bae-9200-4640-9de5-13f7b9d320d5",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:49:00.000Z",
+    "last_edited_time": "2026-10-02T11:49:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "heading_2",
+    "heading_2": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "第二段｜開獎與下週預判：模型錯在看不見族群，這週又出現一檔",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "第二段｜開獎與下週預判：模型錯在看不見族群，這週又出現一檔",
+          "href": null
+        }
+      ],
+      "is_toggleable": false,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "04202ab6-7b59-47b3-b128-258e37582c35",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "上週（EP.58）四象限模型發了五檔警示，叫你避開或別追。先講對的：",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "上週（EP.58）四象限模型發了五檔警示，叫你避開或別追。先講對的：",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "2747e449-48b1-430d-9df3-3881ddb7c705",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "bulleted_list_item",
+    "bulleted_list_item": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "緯穎：模型說先避開，這週跌了 1.4%，比大盤差。這檔看對。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "緯穎：模型說先避開，這週跌了 1.4%，比大盤差。這檔看對。",
+          "href": null
+        }
+      ],
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "dd90d493-01c0-4687-818e-150dcbdabb8f",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "其他四檔：",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "其他四檔：",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "285c35df-711a-4823-8927-110ef4476f22",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "bulleted_list_item",
+    "bulleted_list_item": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "欣興：模型說「別追」，結果漲了 10.1%，比大盤多漲 9 個百分點左右。錯，而且錯在族群：它跟南電、景碩都是 ABF 載板，這週整個族群在漲，南電的獲利也證明不是空漲。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "欣興：模型說「別追」，結果漲了 10.1%，比大盤多漲 9 個百分點左右。錯，而且錯在族群：它跟南電、景碩都是 ABF 載板，這週整個族群在漲，南電的獲利也證明不是空漲。",
+          "href": null
+        }
+      ],
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "de1a6b85-4138-4bc8-a860-8f3bde3eac8f",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "bulleted_list_item",
+    "bulleted_list_item": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "臻鼎-KY：模型看到法人一直在賣，判斷會落後大盤，結果漲了 18%，五檔裡漲最多。錯。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "臻鼎-KY：模型看到法人一直在賣，判斷會落後大盤，結果漲了 18%，五檔裡漲最多。錯。",
+          "href": null
+        }
+      ],
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "272004f9-c2bd-4bc5-9320-816b7baa263e",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "bulleted_list_item",
+    "bulleted_list_item": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "立隆電：一樣看法人在賣，結果漲 4.8%，還是跑贏大盤。錯。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "立隆電：一樣看法人在賣，結果漲 4.8%，還是跑贏大盤。錯。",
+          "href": null
+        }
+      ],
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "542dfba2-0f32-410e-b340-e674cff07423",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "bulleted_list_item",
+    "bulleted_list_item": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "新應材：模型說避開，它漲了 7.8%，算平手。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "新應材：模型說避開，它漲了 7.8%，算平手。",
+          "href": null
+        }
+      ],
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "0ea23ab4-d741-4401-866b-3b3cf3a0b009",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:46:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "一中、三錯、一平手，命中率 25%。五檔裡三檔看錯，欣興、臻鼎、立隆電都在這週的漲勢裡。載板漲價、獲利跟上，這種產業在動的時候，只看資金進出喊別追，就會一路被打臉。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "一中、三錯、一平手，命中率 25%。五檔裡三檔看錯，欣興、臻鼎、立隆電都在這週的漲勢裡。載板漲價、獲利跟上，這種產業在動的時候，只看資金進出喊別追，就會一路被打臉。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3ac4c513-e0ce-4170-af00-471c5a9d3197",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:51:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "上週我還預告了這週的幾件大小事，一件一件對。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "上週我還預告了這週的幾件大小事，一件一件對。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "f16a56b8-55a8-435c-86d6-c45b9a4f6088",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:51:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "第一件，連假回來外資會不會賣、載板有沒有人接。我說美國十年期公債殖利率還在 5.1% 以上，外資又連兩天賣台股，我就把載板、液冷、AI 電源三條線先降一級；外資買回來，就把 9 月 24 日的賣壓當成連假前的獲利了結。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "第一件，連假回來外資會不會賣、載板有沒有人接。我說美國十年期公債殖利率還在 5.1% 以上，外資又連兩天賣台股，我就把載板、液冷、AI 電源三條線先降一級；外資買回來，就把 9 月 24 日的賣壓當成連假前的獲利了結。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "a23765d7-8270-4c83-baba-e07d666424c1",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:46:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "先更正一個錯：我說 9 月 28 日是連假後第一天，那天教師節休市，第一天其實是 9 月 29 日。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "先更正一個錯：我說 9 月 28 日是連假後第一天，那天教師節休市，第一天其實是 9 月 29 日。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "c9934bec-1964-48bf-a616-d16181aebeb7",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T12:29:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "結果是：利率沒有退，還往上走，從 9 月 25 日的 5.17% 升到 9 月 30 日的 5.29%。外資 9 月 29 日賣超六百多億，但隔天就買回三百億左右，之後兩天也都是買，沒有連賣兩天。載板三家這週外資都在買，股價也守住，還漲了一成以上。照當初講好的條件，三條線不降級。這件判斷對了。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "結果是：利率沒有退，還往上走，從 9 月 25 日的 5.17% 升到 9 月 30 日的 5.29%。外資 9 月 29 日賣超六百多億，但隔天就買回三百億左右，之後兩天也都是買，沒有連賣兩天。載板三家這週外資都在買，股價也守住，還漲了一成以上。照當初講好的條件，三條線不降級。這件判斷對了。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "dbfd6fcf-b219-4d12-8dd8-51c6717bcb49",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:51:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "第二件，9 月 30 日美國公布 8 月的物價，就是聯準會最看重的那個 PCE。我說 8 月漲得比 7 月快，利率就多一個降不下來的理由。結果 8 月整體物價月增 0.3%，7 月修正後只有 0.1%；扣掉食物和能源的核心物價，也從 0.1% 變 0.2%。物價又加速了，這個理由成立。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "第二件，9 月 30 日美國公布 8 月的物價，就是聯準會最看重的那個 PCE。我說 8 月漲得比 7 月快，利率就多一個降不下來的理由。結果 8 月整體物價月增 0.3%，7 月修正後只有 0.1%；扣掉食物和能源的核心物價，也從 0.1% 變 0.2%。物價又加速了，這個理由成立。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "b46271dc-67ca-4f8d-8954-1b3f3bc99557",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:46:00.000Z",
+    "last_edited_time": "2026-10-02T11:51:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "第三件，10 月 1 日美國製造業的 ISM 調查。我說新訂單和物價都不低於 8 月，才算製造業也熱起來。結果新訂單從 53.7 升到 55.3，物價從 71.1 跳到 77.9，兩個都比 8 月高。熱度擴大，這件也成立。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "第三件，10 月 1 日美國製造業的 ISM 調查。我說新訂單和物價都不低於 8 月，才算製造業也熱起來。結果新訂單從 53.7 升到 55.3，物價從 71.1 跳到 77.9，兩個都比 8 月高。熱度擴大，這件也成立。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "57597513-5e89-4e08-b011-d4562873f761",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:51:00.000Z",
+    "last_edited_time": "2026-10-02T12:29:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "這兩個美國數字放在一起，就是十年期利率衝到 5.29% 的原因：物價又熱、工廠也熱，聯準會很難降息。可是台股這週只在週二慌了一天。我現在的看法：利率這把刀還在，只是砍不動有獲利撐的族群，像載板、被動元件。下週如果十年期衝過 5.3%、外資又連兩天賣，我再把這三條線拿出來重看。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "這兩個美國數字放在一起，就是十年期利率衝到 5.29% 的原因：物價又熱、工廠也熱，聯準會很難降息。可是台股這週只在週二慌了一天。我現在的看法：利率這把刀還在，只是砍不動有獲利撐的族群，像載板、被動元件。下週如果十年期衝過 5.3%、外資又連兩天賣，我再把這三條線拿出來重看。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "7462eba5-abd5-4491-ab2c-912766b52785",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:51:00.000Z",
+    "last_edited_time": "2026-10-02T11:51:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "還有兩件沒到開獎時間：美國 9 月的就業報告，今天晚上 8 點半才公布，台股要到 10 月 5 日週一才反應；載板 9 月營收，就是剛剛那條線，數字出來我們下週三對。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "還有兩件沒到開獎時間：美國 9 月的就業報告，今天晚上 8 點半才公布，台股要到 10 月 5 日週一才反應；載板 9 月營收，就是剛剛那條線，數字出來我們下週三對。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "4020515d-fe28-456a-97a6-78af877a5948",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:46:00.000Z",
+    "last_edited_time": "2026-10-02T11:49:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "開完獎，換下週的預判：誰先表態。這是我們的四象限數據模型，拿法人這週的買賣跟股價對照，把股票分成四格。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "開完獎，換下週的預判：誰先表態。這是我們的四象限數據模型，拿法人這週的買賣跟股價對照，把股票分成四格。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "e326747f-18d2-44e3-8a7d-d55d99f03993",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:46:00.000Z",
+    "last_edited_time": "2026-10-02T11:46:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "第一格，埋伏：法人在買、股價還沒動。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "第一格，埋伏：法人在買、股價還沒動。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "48badf77-4d20-456c-aaf6-13986679a4a0",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:46:00.000Z",
+    "last_edited_time": "2026-10-02T11:46:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "bulleted_list_item",
+    "bulleted_list_item": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "瑞昱，網通晶片。外資這週買了 1,301 張、投信買了 645 張，股價只漲 0.7%，還落後大盤。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "瑞昱，網通晶片。外資這週買了 1,301 張、投信買了 645 張，股價只漲 0.7%，還落後大盤。",
+          "href": null
+        }
+      ],
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "ca7da4d3-a6b5-4e6e-9f9f-977d9bef3c5c",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:46:00.000Z",
+    "last_edited_time": "2026-10-02T11:46:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "bulleted_list_item",
+    "bulleted_list_item": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "矽創，面板驅動晶片。外資、投信都小買，股價漲 2.7%。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "矽創，面板驅動晶片。外資、投信都小買，股價漲 2.7%。",
+          "href": null
+        }
+      ],
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "01e0e285-5798-4253-94b1-ae3e358960bd",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:46:00.000Z",
+    "last_edited_time": "2026-10-02T11:46:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "第二格，已經發動、追高別上：這週沒有股票入榜。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "第二格，已經發動、追高別上：這週沒有股票入榜。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "5fe5a0f7-7c69-4015-81b0-4f981d659765",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:46:00.000Z",
+    "last_edited_time": "2026-10-02T11:46:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "第三格，法人一起賣、流出要避：",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "第三格，法人一起賣、流出要避：",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "1d7c31ec-1a79-4c1b-88d8-9dd4a8507749",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:46:00.000Z",
+    "last_edited_time": "2026-10-02T11:46:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "bulleted_list_item",
+    "bulleted_list_item": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "欣銓，晶片測試。外資這週賣了一萬兩千張、投信賣了六千張，股價小跌，落後大盤將近 4 個百分點。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "欣銓，晶片測試。外資這週賣了一萬兩千張、投信賣了六千張，股價小跌，落後大盤將近 4 個百分點。",
+          "href": null
+        }
+      ],
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "ce3278be-5b63-442c-8227-6defa3a31997",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:46:00.000Z",
+    "last_edited_time": "2026-10-02T11:46:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "bulleted_list_item",
+    "bulleted_list_item": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "光頡，被動元件。外資、投信都在賣，可是股價反而漲了 6%。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "光頡，被動元件。外資、投信都在賣，可是股價反而漲了 6%。",
+          "href": null
+        }
+      ],
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "881d4b15-34db-4691-9d5c-70682a0e3dd0",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:46:00.000Z",
+    "last_edited_time": "2026-10-02T11:46:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "第四格，法人看法分歧、看戲別當佈局：旺矽、台表科，都是外資在買、投信在賣。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "第四格，法人看法分歧、看戲別當佈局：旺矽、台表科，都是外資在買、投信在賣。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "d833495b-82e8-4eeb-8a1f-2526d242cea7",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:46:00.000Z",
+    "last_edited_time": "2026-10-02T11:46:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "這份名單，我自己先打一個問號，就是光頡。被動元件這週整群在漲，國巨、華新科週四都漲停。這跟上週的欣興一模一樣：模型看到法人在賣，就叫你避開，可是整個族群在動。模型照規則發，我照實念；但我自己的看法是，光頡這一格，下週很可能重演欣興。下週五我們一起開獎，看是模型對還是我對。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "這份名單，我自己先打一個問號，就是光頡。被動元件這週整群在漲，國巨、華新科週四都漲停。這跟上週的欣興一模一樣：模型看到法人在賣，就叫你避開，可是整個族群在動。模型照規則發，我照實念；但我自己的看法是，光頡這一格，下週很可能重演欣興。下週五我們一起開獎，看是模型對還是我對。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "a5e804fd-ac98-45e1-b9fb-8e42ff11d386",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:46:00.000Z",
+    "last_edited_time": "2026-10-02T11:46:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "最後講埋伏股。它跟剛剛模型的「埋伏格」不一樣：模型看的是法人買賣，埋伏股看的是事件，就是下週有具體事件、但市場還沒反應的股票。這週錄音的時候，埋伏股還沒定案。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "最後講埋伏股。它跟剛剛模型的「埋伏格」不一樣：模型看的是法人買賣，埋伏股看的是事件，就是下週有具體事件、但市場還沒反應的股票。這週錄音的時候，埋伏股還沒定案。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "c3e1be44-0927-4a26-ada9-da8d6edec397",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:46:00.000Z",
+    "last_edited_time": "2026-10-02T11:46:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "舉一個研究到的例子，封測的台星科：下週二法說，它第二季營收比去年同期多兩成，賺錢的能力也變好，這是真的。但最近四個月營收連續往下，8 月只比去年多 3%；擴產、新技術的故事九月初就上過新聞了。這時候買，等於在賭三件事同時成立：法說講出新東西、新東西比大家想的好、市場在兩三天內反應出來。三件都要中，我不覺得這叫有把握。其他有法說的，像矽格、漢磊，這週已經漲了一段，不叫埋伏。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "舉一個研究到的例子，封測的台星科：下週二法說，它第二季營收比去年同期多兩成，賺錢的能力也變好，這是真的。但最近四個月營收連續往下，8 月只比去年多 3%；擴產、新技術的故事九月初就上過新聞了。這時候買，等於在賭三件事同時成立：法說講出新東西、新東西比大家想的好、市場在兩三天內反應出來。三件都要中，我不覺得這叫有把握。其他有法說的，像矽格、漢磊，這週已經漲了一段，不叫埋伏。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "7f15fd9e-d101-472f-b1be-52f5a00465ea",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:46:00.000Z",
+    "last_edited_time": "2026-10-02T11:46:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "我寧可多看一下，也不硬湊一檔。錄完我們會再研究，定案後放在圖卡和節目資訊欄。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "我寧可多看一下，也不硬湊一檔。錄完我們會再研究，定案後放在圖卡和節目資訊欄。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "96bf94b8-0548-4998-adc9-2aabdb1762e5",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:49:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "heading_2",
+    "heading_2": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "第三段｜持倉動作",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "第三段｜持倉動作",
+          "href": null
+        }
+      ],
+      "is_toggleable": false,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "0c615e72-1cf9-4bca-8070-4e9e5f2b3095",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "這週的交易，就是週三（9 月 30 日）上一集講過的：我買了緯穎的權證，這部分不再重複。從那之後到今天，我沒有新的買賣。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "這週的交易，就是週三（9 月 30 日）上一集講過的：我買了緯穎的權證，這部分不再重複。從那之後到今天，我沒有新的買賣。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "e3634c41-e85f-4d62-8910-3ba95f6bdbaf",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "heading_2",
+    "heading_2": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "收尾",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "收尾",
+          "href": null
+        }
+      ],
+      "is_toggleable": false,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "59b7b80f-fa78-4c24-8342-136a636e140c",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:35:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "回到開場的問題：載板這一波還能不能追？",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "回到開場的問題：載板這一波還能不能追？",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "e7077e35-f5b4-44f0-910a-5fd4b5890c1e",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-02T11:35:00.000Z",
+    "last_edited_time": "2026-10-02T11:46:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "南電的成績單是真的，一個月賺了去年的八倍多。但用上一輪最樂觀的價錢去算，1,460 元已經把 8 月的好消息算進去了；要再漲，每個月得賺到 2.5 元。我不追，我等 9 月營收：欣興 170 億、南電 54 億、景碩 47 億。數字出來，我們下週三再對一次。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "南電的成績單是真的，一個月賺了去年的八倍多。但用上一輪最樂觀的價錢去算，1,460 元已經把 8 月的好消息算進去了；要再漲，每個月得賺到 2.5 元。我不追，我等 9 月營收：欣興 170 億、南電 54 億、景碩 47 億。數字出來，我們下週三再對一次。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f541c31-5276-81c1-9484-ff5ca99a2d73",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-10T04:20:00.000Z",
+    "last_edited_time": "2026-10-10T04:20:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "heading_1",
+    "heading_1": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "逐字稿（正式上架音檔，非錄音母帶 · 含 0 支短影音標記 · ASR 初稿未聽校）",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "逐字稿（正式上架音檔，非錄音母帶 · 含 0 支短影音標記 · ASR 初稿未聽校）",
+          "href": null
+        }
+      ],
+      "is_toggleable": false,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f541c31-5276-81b8-932f-f0768a8ee6dc",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-10T04:20:00.000Z",
+    "last_edited_time": "2026-10-10T04:20:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "[00:00] 大家好歡迎收聽《韭菜之聲》，我是奎叔，上週到今天的表現其實真的是滿開心的,因為南電跟聯茂不斷的創新高。這個也沒辦法嘛。\n[00:18] 我講了兩週的南電,然後又講了聯茂,應該是禮拜三吧一直在講。就是說聯茂還不錯,上禮拜也講。\n[00:29] 頻道可能不然叫奎叔，叫創新高。開玩笑的啦,一直以來都看好載板。\n[00:38] 那就是我覺得時間會給答案嘛。經過七八九月的我說的就是臺股的這種震盪啊。\n[00:46] 短期來看當然是大回［辨識不清］,長期來看我覺得就是小回調。\n[00:49] 南電就是很漂亮在突破,然後南電的話今天盤後也公佈他八月的成績嘛。\n[00:56] 就是一個月賺了10.92億,每股賺了1.69元。是去年八月的八倍多。\n[01:03] 所以他這週的股價就從1240元漲到1460元。\n[01:10] 四天的時間漲了17.7%。\n[01:13] 然後我也覺得欣興會創新高,因為他們整個ABF載板就是整整齊齊的就是一直在破千元。\n[01:20] 欣興這週漲了10.1%。\n[01:22] 當然就是四象限的模型,我是把它放在別追。\n[01:27] 但是同一個族群我是看多啦。\n[01:29] 所以那時候其實我在做這個的時候,其實很短,覺得很矛盾。\n[01:33] 但是我想說先放上去看看,那也自己希望說這個是錯的。\n[01:38] 那我們就廢話不多說,我們就直接來到第一段的大盤週報。\n[01:43] 這週的臺股只開了四天嘛。\n[01:45] 那加權指數漲了0.9%。\n[01:47] 週四、週五呢,連兩天收在歷史新高。\n[01:50] 我覺得真的已經在摸頂,然後又在新高。\n[01:53] 這是非常好的,我覺得非常好的訊息。\n[01:56] 然後但是真正正在底下嘛。\n[01:58] 因為上櫃,那上櫃指數漲了3.4%。\n[02:01] 我覺得上禮拜也有講,就是加權在做創新高的動作,其實會擴散到上櫃這邊嘛。\n[02:09] 那它漲的幅度就是加權的3倍多。\n[02:13] 將近六成股票都在漲。\n[02:15] 而且這禮拜比較有印象的事情就是發生了禮拜四。\n[02:18] 就是電子零組件那一類的話,一天成交的金額大概2400多億。\n[02:24] 第一次超過半導體。\n[02:25] 以前臺股的錢大家都知道嘛,都擠在半導體。\n[02:30] 那期待哪裡?大型權值股,像是臺積電。\n[02:33] 但這週是往零組件跑。\n[02:34] 這個也是我產業族群講的,就是權值股當開始在漲的時候,\n[02:40] 漲多就會往上櫃的零組件跑。\n[02:46] 像被動元件的國巨華新科都漲停。\n[02:48] 我記得前年粉絲也在問我說,為什麼華新科動不了?\n[02:52] 我說,你要有信念啦,因為被動元件真的是跌多,\n[02:56] 然後它一定會回來的。\n[02:59] 哇,這最近真的是還蠻開心的。\n[03:01] 還料事如神。\n[03:03] 當然利多利空出盡嘛,利多就會一直出現。\n[03:10] 利多出現的時候,人人都會覺得我自己是股神。\n[03:13] 就回到我自己自己集那個秋迪的樣子。\n[03:15] 載板就是,我還是跟大家解釋一下,\n[03:18] 這載板就是AI晶片底下的高階電路板嘛。\n[03:21] 這週三家一起漲的幅度在多少?\n[03:24] 南電是17.7%。\n[03:26] 欣興是10.1%,景碩是9.2%。\n[03:28] 外資這週也是買進嘛。\n[03:29] 南電買了4000多張。\n[03:31] 欣興買了5000多張,景碩買了4000多張。\n[03:34] 那當然也是,籌碼跟價格一定會量價先行嘛。\n[03:38] 因為他們一定是比我們更懂公司的營收狀況。\n[03:42] 所以今天為什麼要公佈自己?\n[03:44] 我想就是這幾天外資瘋狂地湧入,\n[03:46] 就非常看好它。\n[03:47] 南電今天公佈8月的獲利嘛,\n[03:50] 就是它股價漲太多,被列為注意股。\n[03:52] 那按照規定就是要公佈最近的獲利。\n[03:55] 那數字真的很漂亮嘛。\n[03:57] 那所以市場這週再買,\n[03:59] 就是載板漲價,獲利真的跟上來。\n[04:02] 講這一段真的,\n[04:03] 在寫的時候真的是蠻開心的,\n[04:05] 我在寫這一段的時候。\n[04:06] 當然是稍微克制一下。\n[04:08] 那還能不能追呢?\n[04:10] 我們用估值三把尺去算嘛。\n[04:12] 8月每股大概賺1.69元。\n[04:14] 如果接下來每個月都賺這麼多,\n[04:17] 一年要大約會賺到20元左右。\n[04:19] 上一次載板大好的時候是2021年,\n[04:22] 市場願意付給南電的本益比,",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "[00:00] 大家好歡迎收聽《韭菜之聲》，我是奎叔，上週到今天的表現其實真的是滿開心的,因為南電跟聯茂不斷的創新高。這個也沒辦法嘛。\n[00:18] 我講了兩週的南電,然後又講了聯茂,應該是禮拜三吧一直在講。就是說聯茂還不錯,上禮拜也講。\n[00:29] 頻道可能不然叫奎叔，叫創新高。開玩笑的啦,一直以來都看好載板。\n[00:38] 那就是我覺得時間會給答案嘛。經過七八九月的我說的就是臺股的這種震盪啊。\n[00:46] 短期來看當然是大回［辨識不清］,長期來看我覺得就是小回調。\n[00:49] 南電就是很漂亮在突破,然後南電的話今天盤後也公佈他八月的成績嘛。\n[00:56] 就是一個月賺了10.92億,每股賺了1.69元。是去年八月的八倍多。\n[01:03] 所以他這週的股價就從1240元漲到1460元。\n[01:10] 四天的時間漲了17.7%。\n[01:13] 然後我也覺得欣興會創新高,因為他們整個ABF載板就是整整齊齊的就是一直在破千元。\n[01:20] 欣興這週漲了10.1%。\n[01:22] 當然就是四象限的模型,我是把它放在別追。\n[01:27] 但是同一個族群我是看多啦。\n[01:29] 所以那時候其實我在做這個的時候,其實很短,覺得很矛盾。\n[01:33] 但是我想說先放上去看看,那也自己希望說這個是錯的。\n[01:38] 那我們就廢話不多說,我們就直接來到第一段的大盤週報。\n[01:43] 這週的臺股只開了四天嘛。\n[01:45] 那加權指數漲了0.9%。\n[01:47] 週四、週五呢,連兩天收在歷史新高。\n[01:50] 我覺得真的已經在摸頂,然後又在新高。\n[01:53] 這是非常好的,我覺得非常好的訊息。\n[01:56] 然後但是真正正在底下嘛。\n[01:58] 因為上櫃,那上櫃指數漲了3.4%。\n[02:01] 我覺得上禮拜也有講,就是加權在做創新高的動作,其實會擴散到上櫃這邊嘛。\n[02:09] 那它漲的幅度就是加權的3倍多。\n[02:13] 將近六成股票都在漲。\n[02:15] 而且這禮拜比較有印象的事情就是發生了禮拜四。\n[02:18] 就是電子零組件那一類的話,一天成交的金額大概2400多億。\n[02:24] 第一次超過半導體。\n[02:25] 以前臺股的錢大家都知道嘛,都擠在半導體。\n[02:30] 那期待哪裡?大型權值股,像是臺積電。\n[02:33] 但這週是往零組件跑。\n[02:34] 這個也是我產業族群講的,就是權值股當開始在漲的時候,\n[02:40] 漲多就會往上櫃的零組件跑。\n[02:46] 像被動元件的國巨華新科都漲停。\n[02:48] 我記得前年粉絲也在問我說,為什麼華新科動不了?\n[02:52] 我說,你要有信念啦,因為被動元件真的是跌多,\n[02:56] 然後它一定會回來的。\n[02:59] 哇,這最近真的是還蠻開心的。\n[03:01] 還料事如神。\n[03:03] 當然利多利空出盡嘛,利多就會一直出現。\n[03:10] 利多出現的時候,人人都會覺得我自己是股神。\n[03:13] 就回到我自己自己集那個秋迪的樣子。\n[03:15] 載板就是,我還是跟大家解釋一下,\n[03:18] 這載板就是AI晶片底下的高階電路板嘛。\n[03:21] 這週三家一起漲的幅度在多少?\n[03:24] 南電是17.7%。\n[03:26] 欣興是10.1%,景碩是9.2%。\n[03:28] 外資這週也是買進嘛。\n[03:29] 南電買了4000多張。\n[03:31] 欣興買了5000多張,景碩買了4000多張。\n[03:34] 那當然也是,籌碼跟價格一定會量價先行嘛。\n[03:38] 因為他們一定是比我們更懂公司的營收狀況。\n[03:42] 所以今天為什麼要公佈自己?\n[03:44] 我想就是這幾天外資瘋狂地湧入,\n[03:46] 就非常看好它。\n[03:47] 南電今天公佈8月的獲利嘛,\n[03:50] 就是它股價漲太多,被列為注意股。\n[03:52] 那按照規定就是要公佈最近的獲利。\n[03:55] 那數字真的很漂亮嘛。\n[03:57] 那所以市場這週再買,\n[03:59] 就是載板漲價,獲利真的跟上來。\n[04:02] 講這一段真的,\n[04:03] 在寫的時候真的是蠻開心的,\n[04:05] 我在寫這一段的時候。\n[04:06] 當然是稍微克制一下。\n[04:08] 那還能不能追呢?\n[04:10] 我們用估值三把尺去算嘛。\n[04:12] 8月每股大概賺1.69元。\n[04:14] 如果接下來每個月都賺這麼多,\n[04:17] 一年要大約會賺到20元左右。\n[04:19] 上一次載板大好的時候是2021年,\n[04:22] 市場願意付給南電的本益比,",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f541c31-5276-811b-8fa6-e6a70e4c5d09",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-10T04:20:00.000Z",
+    "last_edited_time": "2026-10-10T04:20:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "[04:25] 大概就是36倍到73倍。\n[04:27] 那我們抓中間值,\n[04:29] 48倍。\n[04:30] 因為前幾集我一直在講倍幾倍幾倍,\n[04:32] 然後就有觀眾反應說,\n[04:33] 朋友說你那個倍數我聽不懂。\n[04:36] 所以我就稍微再跟大家解釋一下。\n[04:38] 我們用這個去算就好,\n[04:40] 我們取中間值,\n[04:41] 20元去乘以48倍的話,\n[04:43] 我們用估值三把尺去算,\n[04:45] 大概是980元。\n[04:47] 當年最樂觀的時候呢,\n[04:48] 是20元去乘以73倍的本益比,\n[04:50] 大概是1470元。\n[04:53] 那現在的股價多少?\n[04:54] 1460元。\n[04:56] 也就是說,\n[04:57] 市場已經用上一輪最樂觀的價錢,\n[04:59] 在買南電8月的獲利。\n[05:02] 8月這個好訊息已經被price in到這個股價裡面,\n[05:06] 那股價要怎麼繼續往上呢?\n[05:08] 因為比較正常的是,\n[05:09] 8倍反推的話,\n[05:10] 1460元這個股價要撐得住的話,\n[05:13] 南電一年至少要賺30元,\n[05:15] 等於每個月要賺2.5元,\n[05:17] 要比8月還要再多5成。\n[05:20] 所以會不會再加嗎?\n[05:21] 其實先不會。\n[05:23] 我會等9月的營收,\n[05:25] 營收照規定就是10號前公佈嘛,\n[05:28] 那可是今年,\n[05:29] 為什麼要說照規定?\n[05:30] 因為今年10號看我是放假。\n[05:32] 所以最晚會在10月12號,\n[05:35] 那個週一的時候會出現。\n[05:37] 所以我上上週就有講嘛,\n[05:40] 9月的營收,\n[05:41] 欣興要守在170億,\n[05:44] 南電要守在54億,\n[05:46] 景碩要守在47億。\n[05:48] 也就是他們各7、8月的平均,\n[05:52] 只要站到這條線,\n[05:54] 而且如果往上跳一大階,\n[05:56] 那就是漲價的事情,\n[05:57] 這個劇本已經是篤定的,\n[05:59] 所以股價才撐得住。\n[06:00] 如果這個價格沒有守住,\n[06:03] 這個營收沒有守住的話,\n[06:05] 那就不太好看,\n[06:06] 那個外資可能就會變得偏向保守。\n[06:09] 所以現在股價已經有一部分在\n[06:12] Price引導的未來,\n[06:13] 所以大家稍微要小心一點。\n[06:15] 所以今天就看得到就是,\n[06:16] 他要摸頂,\n[06:17] 又稍微反,\n[06:19] 也不是摸頂,\n[06:19] 就是創新高的過程呢,\n[06:20] 又有這個,\n[06:21] 些微換手的一個跡象。\n[06:23] 那下週,\n[06:24] 我們要盯什麼?\n[06:25] 因為下週一樣又放假,\n[06:26] 哇,\n[06:26] 這是景氣好,\n[06:28] 結果假期又多,\n[06:29] 大家真的是真的很開心。\n[06:31] 我跟大家分享,\n[06:32] 就是我原本都是用那個,\n[06:33] Marshure的耳機,\n[06:36] 那因為這幾天股價真的表現很好,\n[06:38] 因為不斷的創新高,\n[06:40] 然後就換成那個Sony的M6的耳機,\n[06:43] 在監聽我的這個聲音。\n[06:45] Marshure的耳機其實已經用了\n[06:47] 六七年的那個罩式耳機。\n[06:49] 我真的有想說改成那種,\n[06:51] 有線的一般的耳機,\n[06:53] 但是就覺得,\n[06:54] 讀耳朵真的很不舒服,\n[06:55] 所以我還是覺得說,\n[06:57] 嗯,\n[06:57] 還是換成Sony的這種,\n[06:59] 比較大一點。\n[07:00] 當然它的這個,\n[07:01] 升息的會議紀錄。\n[07:02] 如果紀錄還在討論在升息,\n[07:04] 10年期公債殖利率,\n[07:05] 可能會衝到5.3,\n[07:07] 這個,\n[07:07] 我覺得這個公債殖利率,\n[07:09] 這種利空訊息有點鈍化啦,\n[07:11] 因為已經大家都知道了,\n[07:13] Marshure的,\n[07:14] 是一個篤定的事情嘛。\n[07:15] 然後同一天的話,\n[07:16] 下午兩點半,\n[07:17] 大立光的法說,\n[07:18] 要開始講第三季的成績,\n[07:20] 跟第四季的展望。\n[07:21] 它是開在收盤之後,\n[07:23] 然後週五又放假,\n[07:24] 所以市場可能會先提前去做一點,\n[07:27] 防禦性的動作。",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "[04:25] 大概就是36倍到73倍。\n[04:27] 那我們抓中間值,\n[04:29] 48倍。\n[04:30] 因為前幾集我一直在講倍幾倍幾倍,\n[04:32] 然後就有觀眾反應說,\n[04:33] 朋友說你那個倍數我聽不懂。\n[04:36] 所以我就稍微再跟大家解釋一下。\n[04:38] 我們用這個去算就好,\n[04:40] 我們取中間值,\n[04:41] 20元去乘以48倍的話,\n[04:43] 我們用估值三把尺去算,\n[04:45] 大概是980元。\n[04:47] 當年最樂觀的時候呢,\n[04:48] 是20元去乘以73倍的本益比,\n[04:50] 大概是1470元。\n[04:53] 那現在的股價多少?\n[04:54] 1460元。\n[04:56] 也就是說,\n[04:57] 市場已經用上一輪最樂觀的價錢,\n[04:59] 在買南電8月的獲利。\n[05:02] 8月這個好訊息已經被price in到這個股價裡面,\n[05:06] 那股價要怎麼繼續往上呢?\n[05:08] 因為比較正常的是,\n[05:09] 8倍反推的話,\n[05:10] 1460元這個股價要撐得住的話,\n[05:13] 南電一年至少要賺30元,\n[05:15] 等於每個月要賺2.5元,\n[05:17] 要比8月還要再多5成。\n[05:20] 所以會不會再加嗎?\n[05:21] 其實先不會。\n[05:23] 我會等9月的營收,\n[05:25] 營收照規定就是10號前公佈嘛,\n[05:28] 那可是今年,\n[05:29] 為什麼要說照規定?\n[05:30] 因為今年10號看我是放假。\n[05:32] 所以最晚會在10月12號,\n[05:35] 那個週一的時候會出現。\n[05:37] 所以我上上週就有講嘛,\n[05:40] 9月的營收,\n[05:41] 欣興要守在170億,\n[05:44] 南電要守在54億,\n[05:46] 景碩要守在47億。\n[05:48] 也就是他們各7、8月的平均,\n[05:52] 只要站到這條線,\n[05:54] 而且如果往上跳一大階,\n[05:56] 那就是漲價的事情,\n[05:57] 這個劇本已經是篤定的,\n[05:59] 所以股價才撐得住。\n[06:00] 如果這個價格沒有守住,\n[06:03] 這個營收沒有守住的話,\n[06:05] 那就不太好看,\n[06:06] 那個外資可能就會變得偏向保守。\n[06:09] 所以現在股價已經有一部分在\n[06:12] Price引導的未來,\n[06:13] 所以大家稍微要小心一點。\n[06:15] 所以今天就看得到就是,\n[06:16] 他要摸頂,\n[06:17] 又稍微反,\n[06:19] 也不是摸頂,\n[06:19] 就是創新高的過程呢,\n[06:20] 又有這個,\n[06:21] 些微換手的一個跡象。\n[06:23] 那下週,\n[06:24] 我們要盯什麼?\n[06:25] 因為下週一樣又放假,\n[06:26] 哇,\n[06:26] 這是景氣好,\n[06:28] 結果假期又多,\n[06:29] 大家真的是真的很開心。\n[06:31] 我跟大家分享,\n[06:32] 就是我原本都是用那個,\n[06:33] Marshure的耳機,\n[06:36] 那因為這幾天股價真的表現很好,\n[06:38] 因為不斷的創新高,\n[06:40] 然後就換成那個Sony的M6的耳機,\n[06:43] 在監聽我的這個聲音。\n[06:45] Marshure的耳機其實已經用了\n[06:47] 六七年的那個罩式耳機。\n[06:49] 我真的有想說改成那種,\n[06:51] 有線的一般的耳機,\n[06:53] 但是就覺得,\n[06:54] 讀耳朵真的很不舒服,\n[06:55] 所以我還是覺得說,\n[06:57] 嗯,\n[06:57] 還是換成Sony的這種,\n[06:59] 比較大一點。\n[07:00] 當然它的這個,\n[07:01] 升息的會議紀錄。\n[07:02] 如果紀錄還在討論在升息,\n[07:04] 10年期公債殖利率,\n[07:05] 可能會衝到5.3,\n[07:07] 這個,\n[07:07] 我覺得這個公債殖利率,\n[07:09] 這種利空訊息有點鈍化啦,\n[07:11] 因為已經大家都知道了,\n[07:13] Marshure的,\n[07:14] 是一個篤定的事情嘛。\n[07:15] 然後同一天的話,\n[07:16] 下午兩點半,\n[07:17] 大立光的法說,\n[07:18] 要開始講第三季的成績,\n[07:20] 跟第四季的展望。\n[07:21] 它是開在收盤之後,\n[07:23] 然後週五又放假,\n[07:24] 所以市場可能會先提前去做一點,\n[07:27] 防禦性的動作。",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f541c31-5276-8132-9098-cea639f60d44",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-10T04:20:00.000Z",
+    "last_edited_time": "2026-10-10T04:20:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "[07:28] 那市場,\n[07:29] 防禦性的動作,\n[07:30] 然後週一才會有一個,\n[07:32] 比較大的反應。\n[07:33] 因為大立光8月營收,\n[07:34] 其實比去年少了16%。\n[07:36] 法說會就要看,\n[07:37] 它的第四季,\n[07:38] 有沒有做,\n[07:39] 止跌的動作。\n[07:41] 所以整週呢,\n[07:42] 9月的營收也會陸陸續的出來,\n[07:44] 大家可以稍微看一下,\n[07:46] 載板。\n[07:47] 然後第二段,\n[07:48] 四象限呢,\n[07:49] 其實我發了五檔警示嘛,\n[07:50] 但像是,\n[07:52] 緯穎,\n[07:53] 緯穎我就說要先避開,\n[07:55] 所以它這週,\n[07:56] 跌了1.4%。\n[07:57] 那比大盤還差,\n[07:58] 這個是看對,\n[07:59] 但是我就,\n[08:00] 逢低佈局嘛,\n[08:01] 所以我就是買了它的,\n[08:02] 權證。\n[08:03] 那欣興說它別追,\n[08:05] 但是它漲了10.1%。\n[08:06] 比大盤漲了9個多百分點。\n[08:08] 錯,\n[08:09] 而且是錯在族群,\n[08:11] 因為它跟南電跟景碩,\n[08:12] 都是ABF載板嘛,\n[08:14] 那整個族群一起漲。\n[08:15] 呵呵呵呵呵呵呵呵,\n[08:17] 而且南電的獲利也證明,\n[08:18] 它不是空漲。\n[08:19] 所以我覺得欣興還有,\n[08:21] 我講的臻鼎-KY,\n[08:22] 臻鼎-KY一定也會漲。\n[08:23] 所以這週它漲了18%。\n[08:26] 所以這五檔裡面漲最多,\n[08:28] 這個也是錯的嘛。\n[08:29] 然後立隆電的話,\n[08:30] 法說一樣,\n[08:31] 法人也在賣,\n[08:32] 但是也漲了4.8%。\n[08:34] 也是跑贏大盤。\n[08:35] 那新應材呢,\n[08:36] 我就判斷說,\n[08:37] 它真的是漲多了。\n[08:38] 所以也的確,\n[08:39] 它也算是跟大盤差不多,\n[08:42] 所以就算平手。\n[08:43] 所以一中三錯一平手,\n[08:45] 命中率在25%嘛。\n[08:47] 這五檔裡面有三檔看錯,\n[08:49] 這個我覺得沒關係。\n[08:50] 呵呵呵呵呵呵呵呵。\n[08:52] 畢竟我就非常看好ABF載板。\n[08:54] 然後我記得我以前在,\n[08:56] 呃,\n[08:56] 吹上面的時候,\n[08:57] 有特別講一,\n[08:59] 講一篇就是,\n[09:00] 臻鼎,\n[09:01] 臻鼎-KY,\n[09:02] 我非常看好下半年的表現。\n[09:04] 但是我先更正一下,\n[09:05] 我好像上禮拜五,\n[09:06] 我就回看那個稿啊。\n[09:07] 928是連假第一天嘛,\n[09:09] 然後我忘記,\n[09:10] 教師節是休市。\n[09:12] 所以其實,\n[09:13] 正確來講是929啦。\n[09:14] 那結果是,\n[09:16] 利率沒有退嘛,\n[09:17] 還往上走。\n[09:18] 從9月25號到9月30號,\n[09:20] 它大概漲了0.12個百分點,\n[09:23] 就大概到了5.29。\n[09:26] 那外資呢,\n[09:27] 在9月29號就是,\n[09:28] 有點小小的敏感嘛,\n[09:30] 它就賣超600多億。\n[09:32] 那隔天呢,\n[09:33] 就直接又買回300多億。\n[09:35] 那之後兩天也是買,\n[09:36] 沒有連賣兩天。\n[09:37] 所以,\n[09:38] 呃,\n[09:38] 在單看,\n[09:39] 所以這也是為什麼我做大盤週報的原因,\n[09:41] 就是不會去講每天每天,\n[09:43] 因為你每天每天,\n[09:44] 它的,\n[09:44] 這太敏感了,\n[09:45] 它只要沒連賣,\n[09:46] 基本上都是好事。\n[09:47] 那載板三家呢,\n[09:48] 這之後外資也都在買嘛,\n[09:50] 所以價格手足還可以漲到一成以上。\n[09:52] 所以這個判斷其實是對的,\n[09:53] 要聽節目才知道,\n[09:55] 如果看那個IG的圖啊,\n[09:56] 會覺得,\n[09:57] 哇,\n[09:57] 這個,\n[09:58] 奎叔真的是,\n[09:59] 起餐老餅。\n[10:00] ［辨識不清］第二件［辨識不清］\n[10:03] 9月30號的美國公佈8月的物價,就是PCE\n[10:08] 我就說8月漲得比7月快\n[10:11] 那利率如果多一個降",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "[07:28] 那市場,\n[07:29] 防禦性的動作,\n[07:30] 然後週一才會有一個,\n[07:32] 比較大的反應。\n[07:33] 因為大立光8月營收,\n[07:34] 其實比去年少了16%。\n[07:36] 法說會就要看,\n[07:37] 它的第四季,\n[07:38] 有沒有做,\n[07:39] 止跌的動作。\n[07:41] 所以整週呢,\n[07:42] 9月的營收也會陸陸續的出來,\n[07:44] 大家可以稍微看一下,\n[07:46] 載板。\n[07:47] 然後第二段,\n[07:48] 四象限呢,\n[07:49] 其實我發了五檔警示嘛,\n[07:50] 但像是,\n[07:52] 緯穎,\n[07:53] 緯穎我就說要先避開,\n[07:55] 所以它這週,\n[07:56] 跌了1.4%。\n[07:57] 那比大盤還差,\n[07:58] 這個是看對,\n[07:59] 但是我就,\n[08:00] 逢低佈局嘛,\n[08:01] 所以我就是買了它的,\n[08:02] 權證。\n[08:03] 那欣興說它別追,\n[08:05] 但是它漲了10.1%。\n[08:06] 比大盤漲了9個多百分點。\n[08:08] 錯,\n[08:09] 而且是錯在族群,\n[08:11] 因為它跟南電跟景碩,\n[08:12] 都是ABF載板嘛,\n[08:14] 那整個族群一起漲。\n[08:15] 呵呵呵呵呵呵呵呵,\n[08:17] 而且南電的獲利也證明,\n[08:18] 它不是空漲。\n[08:19] 所以我覺得欣興還有,\n[08:21] 我講的臻鼎-KY,\n[08:22] 臻鼎-KY一定也會漲。\n[08:23] 所以這週它漲了18%。\n[08:26] 所以這五檔裡面漲最多,\n[08:28] 這個也是錯的嘛。\n[08:29] 然後立隆電的話,\n[08:30] 法說一樣,\n[08:31] 法人也在賣,\n[08:32] 但是也漲了4.8%。\n[08:34] 也是跑贏大盤。\n[08:35] 那新應材呢,\n[08:36] 我就判斷說,\n[08:37] 它真的是漲多了。\n[08:38] 所以也的確,\n[08:39] 它也算是跟大盤差不多,\n[08:42] 所以就算平手。\n[08:43] 所以一中三錯一平手,\n[08:45] 命中率在25%嘛。\n[08:47] 這五檔裡面有三檔看錯,\n[08:49] 這個我覺得沒關係。\n[08:50] 呵呵呵呵呵呵呵呵。\n[08:52] 畢竟我就非常看好ABF載板。\n[08:54] 然後我記得我以前在,\n[08:56] 呃,\n[08:56] 吹上面的時候,\n[08:57] 有特別講一,\n[08:59] 講一篇就是,\n[09:00] 臻鼎,\n[09:01] 臻鼎-KY,\n[09:02] 我非常看好下半年的表現。\n[09:04] 但是我先更正一下,\n[09:05] 我好像上禮拜五,\n[09:06] 我就回看那個稿啊。\n[09:07] 928是連假第一天嘛,\n[09:09] 然後我忘記,\n[09:10] 教師節是休市。\n[09:12] 所以其實,\n[09:13] 正確來講是929啦。\n[09:14] 那結果是,\n[09:16] 利率沒有退嘛,\n[09:17] 還往上走。\n[09:18] 從9月25號到9月30號,\n[09:20] 它大概漲了0.12個百分點,\n[09:23] 就大概到了5.29。\n[09:26] 那外資呢,\n[09:27] 在9月29號就是,\n[09:28] 有點小小的敏感嘛,\n[09:30] 它就賣超600多億。\n[09:32] 那隔天呢,\n[09:33] 就直接又買回300多億。\n[09:35] 那之後兩天也是買,\n[09:36] 沒有連賣兩天。\n[09:37] 所以,\n[09:38] 呃,\n[09:38] 在單看,\n[09:39] 所以這也是為什麼我做大盤週報的原因,\n[09:41] 就是不會去講每天每天,\n[09:43] 因為你每天每天,\n[09:44] 它的,\n[09:44] 這太敏感了,\n[09:45] 它只要沒連賣,\n[09:46] 基本上都是好事。\n[09:47] 那載板三家呢,\n[09:48] 這之後外資也都在買嘛,\n[09:50] 所以價格手足還可以漲到一成以上。\n[09:52] 所以這個判斷其實是對的,\n[09:53] 要聽節目才知道,\n[09:55] 如果看那個IG的圖啊,\n[09:56] 會覺得,\n[09:57] 哇,\n[09:57] 這個,\n[09:58] 奎叔真的是,\n[09:59] 起餐老餅。\n[10:00] ［辨識不清］第二件［辨識不清］\n[10:03] 9月30號的美國公佈8月的物價,就是PCE\n[10:08] 我就說8月漲得比7月快\n[10:11] 那利率如果多一個降",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f541c31-5276-81e1-97d1-c80b8ba6818e",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-10T04:20:00.000Z",
+    "last_edited_time": "2026-10-10T04:20:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "[10:12] 就會多一個降不下［辨識不清］的理由\n[10:14] 結果呢\n[10:14] 8月整體物價月增0.3%\n[10:17] 然後7月就做修正\n[10:19] 修正變成0.1%\n[10:20] 如果我們扣掉食物和［辨識不清］的核心物價\n[10:24] 其實也就從0.1到0.2\n[10:26] 物價的確有加速\n[10:28] 所以這個理由是成立的\n[10:30] 第三件事情其實就是10月1號的\n[10:33] 美國製造業的ISM的調查\n[10:35] 我說新訂單跟物價不能低於8月\n[10:38] 這才能算是製造業它再度熱起來\n[10:41] 結果新訂單從53.7升到55.3\n[10:45] 那物價從71.1跳到77.9\n[10:49] 兩個都比8月還高\n[10:52] 熱度就擴大這件事也成立\n[10:54] 那這兩個美國數字放在一起\n[10:56] 其實就是10年期利率衝到5.29的原因\n[10:59] 物價是真的在熱\n[11:00] 工廠也在熱\n[11:02] 那聯準會就很難去做降息\n[11:05] 經濟就是這樣\n[11:07] 可是臺股這周\n[11:09] 其實只有週二晃了一天\n[11:11] 所以我的看法就是利率\n[11:13] 雖然這個利空還在\n[11:15] 但只要是砍不動\n[11:17] 有獲利支撐的族群\n[11:19] 像載板跟被動元件\n[11:21] 所以下週\n[11:22] 如果10年期公債［辨識不清］又衝到5.3\n[11:25] 然後外資連賣兩天\n[11:27] 那就真的市場才會稍微一點轉弱\n[11:29] 所以族群很明顯\n[11:31] 族群分化很明顯\n[11:32] 那族群分化這麼明顯的話\n[11:34] 有些個股又非常表現亮麗\n[11:37] 那怎麼去挑族群\n[11:38] 我就是覺得就是去看這種\n[11:39] 就是起漲的族群\n[11:41] 比較不容易有錯的風險\n[11:44] 那還有兩件事情就是\n[11:46] 今天要晚上［辨識不清］點半才會公佈\n[11:48] 就是美國的9月的就業報告\n[11:51] 禮拜一才會反映\n[11:53] 那載板的9月營收也剛好\n[11:55] 就是我們可以在下週三\n[11:57] 一起去做核對\n[11:58] 那今天的話\n[12:00] 我就稍微就是把\n[12:01] 就是那個四象限\n[12:04] 就是我稍微有先把它做起來\n[12:06] 但是等一下可能還會再調整\n[12:07] 像埋伏的話\n[12:09] 因為我覺得\n[12:10] 埋伏裡面我就有兩檔\n[12:12] 我覺得我是蠻看好的\n[12:13] 所以我就提前講\n[12:14] 因為我們已經連空兩週\n[12:16] 都沒有講埋伏股\n[12:17] 像瑞昱\n[12:19] 那個螃蟹\n[12:20] 網通晶片\n[12:21] 外資這周買了1300張\n[12:23] 投信買了645張\n[12:26] 可是股價只漲了0.7\n[12:28] 所以還落後大盤\n[12:29] 就偷偷在佈局\n[12:30] 但是每次講埋伏股都不太好\n[12:32] 像那個之前講過聯茂\n[12:34] 提前三週講\n[12:36] 那當然隔週就錯\n[12:39] 這也沒辦法\n[12:40] 然後矽創呢\n[12:43] 面板驅動晶片嘛\n[12:44] 外資跟投信都小買\n[12:46] 股價漲了2.7\n[12:47] 然後第二個我就先不講\n[12:50] 因為我覺得\n[12:50] 就是第一個想要跟\n[12:52] 覺得有比較好的東西\n[12:54] 可以先跟大家稍微分享一下\n[12:56] 然後我們看一下\n[12:58] 光頡好了\n[12:59] 光頡我覺得\n[13:00] 被動元件這整個族群都在漲\n[13:02] 可是他這周\n[13:03] 其實外資跟投信都在賣\n[13:05] 然後股價反而還漲了6%\n[13:07] 整個族群都在漲嘛\n[13:09] 像國巨華新科我都會講\n[13:11] 跟欣興的這種方式是一模一樣\n[13:13] 就是看到法人在賣\n[13:16] 但是整個族群都在動\n[13:17] 所以光頡呢\n[13:19] 我覺得下週可能重演欣興\n[13:21] 然後最後來講一下這個\n[13:23] 台星科好了\n[13:25] 他下週二的法說啊\n[13:26] 他第二季的營收\n[13:28] 如果比去年同期多兩成\n[13:30] 那賺錢能力也就會變好嘛\n[13:33] 但是最近四個月的營收\n[13:35] 是連續往下\n[13:36] 8月只比去年多了3%\n[13:38] 那擴廠新技術的故事呢\n[13:40] 其實在9月的時候\n[13:42] 他就已經上過新聞\n[13:43] 所以這時候如果進場的話\n[13:46] 其實就在讀說",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "[10:12] 就會多一個降不下［辨識不清］的理由\n[10:14] 結果呢\n[10:14] 8月整體物價月增0.3%\n[10:17] 然後7月就做修正\n[10:19] 修正變成0.1%\n[10:20] 如果我們扣掉食物和［辨識不清］的核心物價\n[10:24] 其實也就從0.1到0.2\n[10:26] 物價的確有加速\n[10:28] 所以這個理由是成立的\n[10:30] 第三件事情其實就是10月1號的\n[10:33] 美國製造業的ISM的調查\n[10:35] 我說新訂單跟物價不能低於8月\n[10:38] 這才能算是製造業它再度熱起來\n[10:41] 結果新訂單從53.7升到55.3\n[10:45] 那物價從71.1跳到77.9\n[10:49] 兩個都比8月還高\n[10:52] 熱度就擴大這件事也成立\n[10:54] 那這兩個美國數字放在一起\n[10:56] 其實就是10年期利率衝到5.29的原因\n[10:59] 物價是真的在熱\n[11:00] 工廠也在熱\n[11:02] 那聯準會就很難去做降息\n[11:05] 經濟就是這樣\n[11:07] 可是臺股這周\n[11:09] 其實只有週二晃了一天\n[11:11] 所以我的看法就是利率\n[11:13] 雖然這個利空還在\n[11:15] 但只要是砍不動\n[11:17] 有獲利支撐的族群\n[11:19] 像載板跟被動元件\n[11:21] 所以下週\n[11:22] 如果10年期公債［辨識不清］又衝到5.3\n[11:25] 然後外資連賣兩天\n[11:27] 那就真的市場才會稍微一點轉弱\n[11:29] 所以族群很明顯\n[11:31] 族群分化很明顯\n[11:32] 那族群分化這麼明顯的話\n[11:34] 有些個股又非常表現亮麗\n[11:37] 那怎麼去挑族群\n[11:38] 我就是覺得就是去看這種\n[11:39] 就是起漲的族群\n[11:41] 比較不容易有錯的風險\n[11:44] 那還有兩件事情就是\n[11:46] 今天要晚上［辨識不清］點半才會公佈\n[11:48] 就是美國的9月的就業報告\n[11:51] 禮拜一才會反映\n[11:53] 那載板的9月營收也剛好\n[11:55] 就是我們可以在下週三\n[11:57] 一起去做核對\n[11:58] 那今天的話\n[12:00] 我就稍微就是把\n[12:01] 就是那個四象限\n[12:04] 就是我稍微有先把它做起來\n[12:06] 但是等一下可能還會再調整\n[12:07] 像埋伏的話\n[12:09] 因為我覺得\n[12:10] 埋伏裡面我就有兩檔\n[12:12] 我覺得我是蠻看好的\n[12:13] 所以我就提前講\n[12:14] 因為我們已經連空兩週\n[12:16] 都沒有講埋伏股\n[12:17] 像瑞昱\n[12:19] 那個螃蟹\n[12:20] 網通晶片\n[12:21] 外資這周買了1300張\n[12:23] 投信買了645張\n[12:26] 可是股價只漲了0.7\n[12:28] 所以還落後大盤\n[12:29] 就偷偷在佈局\n[12:30] 但是每次講埋伏股都不太好\n[12:32] 像那個之前講過聯茂\n[12:34] 提前三週講\n[12:36] 那當然隔週就錯\n[12:39] 這也沒辦法\n[12:40] 然後矽創呢\n[12:43] 面板驅動晶片嘛\n[12:44] 外資跟投信都小買\n[12:46] 股價漲了2.7\n[12:47] 然後第二個我就先不講\n[12:50] 因為我覺得\n[12:50] 就是第一個想要跟\n[12:52] 覺得有比較好的東西\n[12:54] 可以先跟大家稍微分享一下\n[12:56] 然後我們看一下\n[12:58] 光頡好了\n[12:59] 光頡我覺得\n[13:00] 被動元件這整個族群都在漲\n[13:02] 可是他這周\n[13:03] 其實外資跟投信都在賣\n[13:05] 然後股價反而還漲了6%\n[13:07] 整個族群都在漲嘛\n[13:09] 像國巨華新科我都會講\n[13:11] 跟欣興的這種方式是一模一樣\n[13:13] 就是看到法人在賣\n[13:16] 但是整個族群都在動\n[13:17] 所以光頡呢\n[13:19] 我覺得下週可能重演欣興\n[13:21] 然後最後來講一下這個\n[13:23] 台星科好了\n[13:25] 他下週二的法說啊\n[13:26] 他第二季的營收\n[13:28] 如果比去年同期多兩成\n[13:30] 那賺錢能力也就會變好嘛\n[13:33] 但是最近四個月的營收\n[13:35] 是連續往下\n[13:36] 8月只比去年多了3%\n[13:38] 那擴廠新技術的故事呢\n[13:40] 其實在9月的時候\n[13:42] 他就已經上過新聞\n[13:43] 所以這時候如果進場的話\n[13:46] 其實就在讀說",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f541c31-5276-817a-a441-ea7336eb70cf",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-10T04:20:00.000Z",
+    "last_edited_time": "2026-10-10T04:20:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "[13:47] 這三件事情有沒有成立\n[13:49] 那我們就要去看說\n[13:50] 台星科的法說\n[13:52] 能不能多端出好的牛肉嘛\n[13:54] 說出一些新東西\n[13:56] 新東西比大家想得好\n[13:58] 那市場就會在這兩三天內\n[14:00] 反映出來\n[14:01] 那三件事情要重\n[14:02] 大家就稍微觀望謹慎一點\n[14:07] 那其他的法說啊\n[14:08] 像矽格跟\n[14:10] 這周其實都已經漲了一段了\n[14:13] 所以大家可以再做觀望\n[14:16] 然後我這兩天\n[14:19] 其實持倉沒有做其他的動作\n[14:23] 因為我覺得下週才是重頭戲\n[14:26] 其實我有跟大家講過\n[14:29] 其實不是跟大家\n[14:30] 就是我線上下分享會的時候\n[14:31] 有跟大家分享\n[14:32] 我有漲停四星子嘛\n[14:34] 那我記得我還要把它用成短影片\n[14:36] 然後我就講\n[14:36] 轉缺\n[14:38] 漲\n[14:39] 財\n[14:39] 然後大家都都是\n[14:41] 我記得線上下說\n[14:43] 不管高雄掌握的是臺北場\n[14:45] 大家都說\n[14:46] 財報出來\n[14:47] 基本上就是\n[14:48] 獲利實現了啊\n[14:51] 那印證這個故事成真\n[14:53] 所以通常都會被獲利了結\n[14:55] 但是因為我自己在\n[14:57] 看這些資料\n[14:58] 然後去呼叫Python\n[15:00] 然後看Excel的時候\n[15:01] 其實發現\n[15:02] 其實這不確定\n[15:03] 這個不一定\n[15:04] 因為很多財報出來\n[15:06] 說股價才會慢慢的反映在這個財報上\n[15:09] 反映財報的利多訊息\n[15:11] 所以財報要不要看\n[15:12] 其實是要看\n[15:13] 它的故事反而是\n[15:15] 當然你說前面會有漲\n[15:16] 但是財報出來\n[15:17] 你如果覺得看好它的財報\n[15:19] 看好它的資料\n[15:20] 那就用我的估值三把尺\n[15:22] 那估值三把尺呢\n[15:23] 然後再去看說\n[15:24] 目前它還有多少的獲利空間\n[15:27] 所以我覺得\n[15:28] 我在去調資料的時候\n[15:30] 反而是財報出來的時候\n[15:31] 後面的漲幅\n[15:32] 我才是甚至比\n[15:35] 比這個缺貨的這個題材啊\n[15:38] 那漲幅還來得驚人\n[15:40] 因為這個時候就代表\n[15:41] 其實也不能說\n[15:43] 每次都承證是說\n[15:44] 要去找那些\n[15:45] 被殺得很低\n[15:46] 就看財報出來\n[15:47] 看得非常的亮麗\n[15:48] 那這時候\n[15:49] 反而你就會認錯去回補嘛\n[15:50] 所以財報出來\n[15:53] 然後獲利了結\n[15:55] 這件事情不是說所有的1900多檔\n[15:57] 一定都是個股都一定成真\n[15:59] 所以我想說\n[16:00] 今天\n[16:00] 我的聽眾\n[16:03] 尤其是Podcast的聽眾\n[16:04] 我知道你們一直都很支援\n[16:07] 然後每集都有聽\n[16:08] 所以就算沒有參加高雄場\n[16:10] 或臺北場的朋友\n[16:11] 其實也沒辦法參加\n[16:12] 高雄場雖然我有對外\n[16:15] 但對外就是\n[16:16] 剛好一個粉絲來而已\n[16:18] 就是我們的A人\n[16:20] 然後臺北場的話\n[16:21] 臺北場因為它是對內的\n[16:23] 就是私人的\n[16:25] 所以沒辦法讓大家來\n[16:26] 那我就覺得說\n[16:27] 這個東西我覺得蠻有用的\n[16:29] 那也用了這幾個月以來\n[16:31] 我都覺得\n[16:31] 判斷都會用它\n[16:32] 所以聽眾朋友\n[16:34] 我這個就不會放在IG上面公開\n[16:37] 那有聽眾朋友要這個\n[16:38] 估值三把尺的一個\n[16:40] 客戶的一個互動教材\n[16:42] 我覺得做的還蠻淺顯易懂\n[16:43] 那大家可以到那個IG私訊我\n[16:46] 然後我就會把網址貼給你\n[16:48] 然後大家就可以去做使用\n[16:50] 那目前的話可能在估\n[16:53] 我不知道臺中場要不要開\n[16:55] 因為中部的話\n[16:57] 因為我想說臺北跟高雄有開\n[17:00] 可能會再開一次臺中場\n[17:02] 這個活動也不一定\n[17:04] 那有任何最新的動作啊\n[17:07] 活動啊\n[17:08] 我也會就是分享在IG",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "[13:47] 這三件事情有沒有成立\n[13:49] 那我們就要去看說\n[13:50] 台星科的法說\n[13:52] 能不能多端出好的牛肉嘛\n[13:54] 說出一些新東西\n[13:56] 新東西比大家想得好\n[13:58] 那市場就會在這兩三天內\n[14:00] 反映出來\n[14:01] 那三件事情要重\n[14:02] 大家就稍微觀望謹慎一點\n[14:07] 那其他的法說啊\n[14:08] 像矽格跟\n[14:10] 這周其實都已經漲了一段了\n[14:13] 所以大家可以再做觀望\n[14:16] 然後我這兩天\n[14:19] 其實持倉沒有做其他的動作\n[14:23] 因為我覺得下週才是重頭戲\n[14:26] 其實我有跟大家講過\n[14:29] 其實不是跟大家\n[14:30] 就是我線上下分享會的時候\n[14:31] 有跟大家分享\n[14:32] 我有漲停四星子嘛\n[14:34] 那我記得我還要把它用成短影片\n[14:36] 然後我就講\n[14:36] 轉缺\n[14:38] 漲\n[14:39] 財\n[14:39] 然後大家都都是\n[14:41] 我記得線上下說\n[14:43] 不管高雄掌握的是臺北場\n[14:45] 大家都說\n[14:46] 財報出來\n[14:47] 基本上就是\n[14:48] 獲利實現了啊\n[14:51] 那印證這個故事成真\n[14:53] 所以通常都會被獲利了結\n[14:55] 但是因為我自己在\n[14:57] 看這些資料\n[14:58] 然後去呼叫Python\n[15:00] 然後看Excel的時候\n[15:01] 其實發現\n[15:02] 其實這不確定\n[15:03] 這個不一定\n[15:04] 因為很多財報出來\n[15:06] 說股價才會慢慢的反映在這個財報上\n[15:09] 反映財報的利多訊息\n[15:11] 所以財報要不要看\n[15:12] 其實是要看\n[15:13] 它的故事反而是\n[15:15] 當然你說前面會有漲\n[15:16] 但是財報出來\n[15:17] 你如果覺得看好它的財報\n[15:19] 看好它的資料\n[15:20] 那就用我的估值三把尺\n[15:22] 那估值三把尺呢\n[15:23] 然後再去看說\n[15:24] 目前它還有多少的獲利空間\n[15:27] 所以我覺得\n[15:28] 我在去調資料的時候\n[15:30] 反而是財報出來的時候\n[15:31] 後面的漲幅\n[15:32] 我才是甚至比\n[15:35] 比這個缺貨的這個題材啊\n[15:38] 那漲幅還來得驚人\n[15:40] 因為這個時候就代表\n[15:41] 其實也不能說\n[15:43] 每次都承證是說\n[15:44] 要去找那些\n[15:45] 被殺得很低\n[15:46] 就看財報出來\n[15:47] 看得非常的亮麗\n[15:48] 那這時候\n[15:49] 反而你就會認錯去回補嘛\n[15:50] 所以財報出來\n[15:53] 然後獲利了結\n[15:55] 這件事情不是說所有的1900多檔\n[15:57] 一定都是個股都一定成真\n[15:59] 所以我想說\n[16:00] 今天\n[16:00] 我的聽眾\n[16:03] 尤其是Podcast的聽眾\n[16:04] 我知道你們一直都很支援\n[16:07] 然後每集都有聽\n[16:08] 所以就算沒有參加高雄場\n[16:10] 或臺北場的朋友\n[16:11] 其實也沒辦法參加\n[16:12] 高雄場雖然我有對外\n[16:15] 但對外就是\n[16:16] 剛好一個粉絲來而已\n[16:18] 就是我們的A人\n[16:20] 然後臺北場的話\n[16:21] 臺北場因為它是對內的\n[16:23] 就是私人的\n[16:25] 所以沒辦法讓大家來\n[16:26] 那我就覺得說\n[16:27] 這個東西我覺得蠻有用的\n[16:29] 那也用了這幾個月以來\n[16:31] 我都覺得\n[16:31] 判斷都會用它\n[16:32] 所以聽眾朋友\n[16:34] 我這個就不會放在IG上面公開\n[16:37] 那有聽眾朋友要這個\n[16:38] 估值三把尺的一個\n[16:40] 客戶的一個互動教材\n[16:42] 我覺得做的還蠻淺顯易懂\n[16:43] 那大家可以到那個IG私訊我\n[16:46] 然後我就會把網址貼給你\n[16:48] 然後大家就可以去做使用\n[16:50] 那目前的話可能在估\n[16:53] 我不知道臺中場要不要開\n[16:55] 因為中部的話\n[16:57] 因為我想說臺北跟高雄有開\n[17:00] 可能會再開一次臺中場\n[17:02] 這個活動也不一定\n[17:04] 那有任何最新的動作啊\n[17:07] 活動啊\n[17:08] 我也會就是分享在IG",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  },
+  {
+    "object": "block",
+    "id": "3f541c31-5276-812c-8e7e-fe0a4dd625e8",
+    "parent": {
+      "type": "page_id",
+      "page_id": "3ed41c31-5276-81fd-889d-fcd28683f8a0"
+    },
+    "created_time": "2026-10-10T04:20:00.000Z",
+    "last_edited_time": "2026-10-10T04:20:00.000Z",
+    "created_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "last_edited_by": {
+      "object": "user",
+      "id": "36f41c31-5276-81cb-9fd0-0027bbe8105e"
+    },
+    "has_children": false,
+    "in_trash": false,
+    "type": "paragraph",
+    "paragraph": {
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "[17:09] 大家可以看\n[17:10] 然後本週的這個大小事啊\n[17:13] 我還在整理一下一些觀點\n[17:15] 所以沒有那麼快的放上去\n[17:17] 所以大家稍微再等我一下下\n[17:19] 那祝大家這個假期愉快\n[17:22] 上禮拜忘了祝大家中秋節快樂\n[17:25] 其實我就是\n[17:27] 不是說我朋友好久沒跳海\n[17:29] 我們就真的在海邊\n[17:30] 然後很淒涼的拿一些飲料\n[17:33] 然後就是在那邊\n[17:34] 因為我不喝酒嘛\n[17:35] 我就喝百事可樂\n[17:37] 然後就\n[17:38] 這就是\n[17:38] 他們都說我年紀最大\n[17:40] 就讓我做錄影儀\n[17:41] 然後他們就坐在石階上面\n[17:43] 看起來真的蠻寒酸的\n[17:45] 但好玩啊\n[17:46] 好玩就好\n[17:47] 好那我們韭菜之聲\n[17:49] 祝大家買進就漲停\n[17:51] 賣出就跌停\n[17:52] 我們下週三見",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "[17:09] 大家可以看\n[17:10] 然後本週的這個大小事啊\n[17:13] 我還在整理一下一些觀點\n[17:15] 所以沒有那麼快的放上去\n[17:17] 所以大家稍微再等我一下下\n[17:19] 那祝大家這個假期愉快\n[17:22] 上禮拜忘了祝大家中秋節快樂\n[17:25] 其實我就是\n[17:27] 不是說我朋友好久沒跳海\n[17:29] 我們就真的在海邊\n[17:30] 然後很淒涼的拿一些飲料\n[17:33] 然後就是在那邊\n[17:34] 因為我不喝酒嘛\n[17:35] 我就喝百事可樂\n[17:37] 然後就\n[17:38] 這就是\n[17:38] 他們都說我年紀最大\n[17:40] 就讓我做錄影儀\n[17:41] 然後他們就坐在石階上面\n[17:43] 看起來真的蠻寒酸的\n[17:45] 但好玩啊\n[17:46] 好玩就好\n[17:47] 好那我們韭菜之聲\n[17:49] 祝大家買進就漲停\n[17:51] 賣出就跌停\n[17:52] 我們下週三見",
+          "href": null
+        }
+      ],
+      "icon": null,
+      "color": "default"
+    },
+    "archived": false
+  }
+]

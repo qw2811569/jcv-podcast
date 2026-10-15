@@ -1,0 +1,3 @@
+COMMAND: node tools/build-transcript-reading-projection.mjs ep61
+EXIT: 0
+WROTE: /home/chenkuichen/app/jcv-podcast/podcast/data/transcript-proofread/ep61/sandbox/candidate/ep61/ep61-逐字稿.notion.md（506 句，0 支已驗短影音；僅本機閱讀投影）

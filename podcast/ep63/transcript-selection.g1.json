@@ -1,0 +1,30 @@
+{
+  "schema_version": "podcast-transcript-selection/v1",
+  "episode": "ep63",
+  "generation": 1,
+  "selected": {
+    "path": "ep63/ep63-逐字稿.md",
+    "sha256": "c275a639bb94bf5362ba84ab63d87e08a17345334a3cb62054679ab1295484a9",
+    "bytes": 29784
+  },
+  "review_status": "asr_draft",
+  "review_evidence": null,
+  "provenance": {
+    "transcript_receipt": {
+      "path": "ep63/transcript-receipt.json",
+      "sha256": "d9ba437b2f84f5a472d0a373c70ca39ef2dcb4403fcfb3ac7d1175566fa297af"
+    }
+  },
+  "reason": "來源為 EP63 正式上架 Firstory 音檔 large-v3 SRT，49 條集別修正與 Codex 提案逐條同序一致且 receipt 來源／輸出 SHA 與 bytes 均吻合，review_status=asr_draft 未人工聽校，78 句（cues）待回聽。",
+  "selected_by": "Codex",
+  "candidates_at_selection": [
+    {
+      "sha256": "c275a639bb94bf5362ba84ab63d87e08a17345334a3cb62054679ab1295484a9",
+      "bytes": 29784,
+      "paths": [
+        "ep63/ep63-逐字稿.md"
+      ],
+      "review_status": "asr_draft"
+    }
+  ]
+}

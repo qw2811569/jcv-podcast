@@ -1,0 +1,11 @@
+=== EP62 逐字稿 ===
+字幕末句 26:08（1568 秒）· 738 句 · 收斂重複 6 句
+ASR 修正命中 87/124 條
+  ⚠ 沒命中（本集用不到，或該從表裡拿掉）：日月光跟星星、美國公在那邊、洗得上溫暖、雙脈破月線、買涮涮的錢、酒菜之聲、九菜之聲、磁帳根本、子彈幹板、華邦金人、迴圈融資、油漆燃氣、漲跌加速、幾漲幾跌、互相對坐、子彈幹嘛、租群表態、農資結構、外接來講、我是魁叔、中美金、環球金、矽晶園、遠東瀛、音樂達、連總會、出全息、創新版、算總漲、量金金、微影、偽創、加選、簡達、唯創、摘盤、掉軌
+
+寫出 ep62/ep62-逐字稿.md
+寫出 ep62/transcript-timing.json
+寫出 ep62/collapsed-cues.json
+已自動產生短影音候選 ep62/shorts-candidates.json（不等於已定案或已進 Notion）
+寫出 ep62/transcript-receipt.json（review_status=asr_draft）
+VOICE_CANDIDATES_GAP ep62 pairs=0 candidates=0 filtered=56 path=data/voice-lexicon-candidates/ep62.json auto_promote=false

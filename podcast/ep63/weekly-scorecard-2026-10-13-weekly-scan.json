@@ -1,0 +1,443 @@
+{
+  "meta": {
+    "episode": "EP63",
+    "requested_end": "2026-10-13",
+    "resolved_end": "2026-10-13",
+    "as_of_label": "2026-10-13（星期二）",
+    "scope": "weekly_close_to_close"
+  },
+  "rows": [
+    {
+      "id": "3037",
+      "name": "欣興",
+      "published_return_pct": -9.923664,
+      "debug_raw_return_pct": -9.923664,
+      "return_basis": "raw_no_action",
+      "return_status": "ok",
+      "corporate_action_flag": false,
+      "corporate_action_types": [],
+      "adjustment_method": "none",
+      "cash_dividend_per_share": 0,
+      "stock_dividend_ratio": 0,
+      "subscription_ratio": null,
+      "close_start": 1310,
+      "close_end": 1180,
+      "requested_end": "2026-10-13",
+      "resolved_end": "2026-10-13",
+      "trading_days_used": 5,
+      "source_trace": [
+        {
+          "dataset": "FinMind TaiwanStockPrice 整理以官方為準",
+          "fields": [
+            "open",
+            "close"
+          ],
+          "as_of": "2026-10-13"
+        },
+        {
+          "dataset": "FinMind TaiwanStockDividendResult 整理以官方為準",
+          "fields": [
+            "date",
+            "stock_and_cache_dividend",
+            "stock_or_cache_dividend"
+          ],
+          "as_of": "2026-10-13"
+        },
+        {
+          "dataset": "TWSE MI_INDEX 官方抽核",
+          "fields": [
+            "name",
+            "open",
+            "close"
+          ],
+          "as_of": "2026-10-13",
+          "role": "crosscheck"
+        }
+      ]
+    },
+    {
+      "id": "3711",
+      "name": "日月光投控",
+      "published_return_pct": -0.537634,
+      "debug_raw_return_pct": -0.537634,
+      "return_basis": "raw_no_action",
+      "return_status": "ok",
+      "corporate_action_flag": false,
+      "corporate_action_types": [],
+      "adjustment_method": "none",
+      "cash_dividend_per_share": 0,
+      "stock_dividend_ratio": 0,
+      "subscription_ratio": null,
+      "close_start": 744,
+      "close_end": 740,
+      "requested_end": "2026-10-13",
+      "resolved_end": "2026-10-13",
+      "trading_days_used": 5,
+      "source_trace": [
+        {
+          "dataset": "FinMind TaiwanStockPrice 整理以官方為準",
+          "fields": [
+            "open",
+            "close"
+          ],
+          "as_of": "2026-10-13"
+        },
+        {
+          "dataset": "FinMind TaiwanStockDividendResult 整理以官方為準",
+          "fields": [
+            "date",
+            "stock_and_cache_dividend",
+            "stock_or_cache_dividend"
+          ],
+          "as_of": "2026-10-13"
+        },
+        {
+          "dataset": "TWSE MI_INDEX 官方抽核",
+          "fields": [
+            "name",
+            "open",
+            "close"
+          ],
+          "as_of": "2026-10-13",
+          "role": "crosscheck"
+        }
+      ]
+    },
+    {
+      "id": "8046",
+      "name": "南電",
+      "published_return_pct": -4.318937,
+      "debug_raw_return_pct": -4.318937,
+      "return_basis": "raw_no_action",
+      "return_status": "ok",
+      "corporate_action_flag": false,
+      "corporate_action_types": [],
+      "adjustment_method": "none",
+      "cash_dividend_per_share": 0,
+      "stock_dividend_ratio": 0,
+      "subscription_ratio": null,
+      "close_start": 1505,
+      "close_end": 1440,
+      "requested_end": "2026-10-13",
+      "resolved_end": "2026-10-13",
+      "trading_days_used": 5,
+      "source_trace": [
+        {
+          "dataset": "FinMind TaiwanStockPrice 整理以官方為準",
+          "fields": [
+            "open",
+            "close"
+          ],
+          "as_of": "2026-10-13"
+        },
+        {
+          "dataset": "FinMind TaiwanStockDividendResult 整理以官方為準",
+          "fields": [
+            "date",
+            "stock_and_cache_dividend",
+            "stock_or_cache_dividend"
+          ],
+          "as_of": "2026-10-13"
+        },
+        {
+          "dataset": "TWSE MI_INDEX 官方抽核",
+          "fields": [
+            "name",
+            "open",
+            "close"
+          ],
+          "as_of": "2026-10-13",
+          "role": "crosscheck"
+        }
+      ]
+    },
+    {
+      "id": "3189",
+      "name": "景碩",
+      "published_return_pct": -2.803738,
+      "debug_raw_return_pct": -2.803738,
+      "return_basis": "raw_no_action",
+      "return_status": "ok",
+      "corporate_action_flag": false,
+      "corporate_action_types": [],
+      "adjustment_method": "none",
+      "cash_dividend_per_share": 0,
+      "stock_dividend_ratio": 0,
+      "subscription_ratio": null,
+      "close_start": 1070,
+      "close_end": 1040,
+      "requested_end": "2026-10-13",
+      "resolved_end": "2026-10-13",
+      "trading_days_used": 5,
+      "source_trace": [
+        {
+          "dataset": "FinMind TaiwanStockPrice 整理以官方為準",
+          "fields": [
+            "open",
+            "close"
+          ],
+          "as_of": "2026-10-13"
+        },
+        {
+          "dataset": "FinMind TaiwanStockDividendResult 整理以官方為準",
+          "fields": [
+            "date",
+            "stock_and_cache_dividend",
+            "stock_or_cache_dividend"
+          ],
+          "as_of": "2026-10-13"
+        },
+        {
+          "dataset": "TWSE MI_INDEX 官方抽核",
+          "fields": [
+            "name",
+            "open",
+            "close"
+          ],
+          "as_of": "2026-10-13",
+          "role": "crosscheck"
+        }
+      ]
+    },
+    {
+      "id": "3231",
+      "name": "緯創",
+      "published_return_pct": -1.319261,
+      "debug_raw_return_pct": -1.319261,
+      "return_basis": "raw_no_action",
+      "return_status": "ok",
+      "corporate_action_flag": false,
+      "corporate_action_types": [],
+      "adjustment_method": "none",
+      "cash_dividend_per_share": 0,
+      "stock_dividend_ratio": 0,
+      "subscription_ratio": null,
+      "close_start": 189.5,
+      "close_end": 187,
+      "requested_end": "2026-10-13",
+      "resolved_end": "2026-10-13",
+      "trading_days_used": 5,
+      "source_trace": [
+        {
+          "dataset": "FinMind TaiwanStockPrice 整理以官方為準",
+          "fields": [
+            "open",
+            "close"
+          ],
+          "as_of": "2026-10-13"
+        },
+        {
+          "dataset": "FinMind TaiwanStockDividendResult 整理以官方為準",
+          "fields": [
+            "date",
+            "stock_and_cache_dividend",
+            "stock_or_cache_dividend"
+          ],
+          "as_of": "2026-10-13"
+        },
+        {
+          "dataset": "TWSE MI_INDEX 官方抽核",
+          "fields": [
+            "name",
+            "open",
+            "close"
+          ],
+          "as_of": "2026-10-13",
+          "role": "crosscheck"
+        }
+      ]
+    },
+    {
+      "id": "6669",
+      "name": "緯穎",
+      "published_return_pct": -4.148472,
+      "debug_raw_return_pct": -4.148472,
+      "return_basis": "raw_no_action",
+      "return_status": "ok",
+      "corporate_action_flag": false,
+      "corporate_action_types": [],
+      "adjustment_method": "none",
+      "cash_dividend_per_share": 0,
+      "stock_dividend_ratio": 0,
+      "subscription_ratio": null,
+      "close_start": 2290,
+      "close_end": 2195,
+      "requested_end": "2026-10-13",
+      "resolved_end": "2026-10-13",
+      "trading_days_used": 5,
+      "source_trace": [
+        {
+          "dataset": "FinMind TaiwanStockPrice 整理以官方為準",
+          "fields": [
+            "open",
+            "close"
+          ],
+          "as_of": "2026-10-13"
+        },
+        {
+          "dataset": "FinMind TaiwanStockDividendResult 整理以官方為準",
+          "fields": [
+            "date",
+            "stock_and_cache_dividend",
+            "stock_or_cache_dividend"
+          ],
+          "as_of": "2026-10-13"
+        },
+        {
+          "dataset": "TWSE MI_INDEX 官方抽核",
+          "fields": [
+            "name",
+            "open",
+            "close"
+          ],
+          "as_of": "2026-10-13",
+          "role": "crosscheck"
+        }
+      ]
+    },
+    {
+      "id": "2356",
+      "name": "英業達",
+      "published_return_pct": -2.21843,
+      "debug_raw_return_pct": -2.21843,
+      "return_basis": "raw_no_action",
+      "return_status": "ok",
+      "corporate_action_flag": false,
+      "corporate_action_types": [],
+      "adjustment_method": "none",
+      "cash_dividend_per_share": 0,
+      "stock_dividend_ratio": 0,
+      "subscription_ratio": null,
+      "close_start": 58.6,
+      "close_end": 57.3,
+      "requested_end": "2026-10-13",
+      "resolved_end": "2026-10-13",
+      "trading_days_used": 5,
+      "source_trace": [
+        {
+          "dataset": "FinMind TaiwanStockPrice 整理以官方為準",
+          "fields": [
+            "open",
+            "close"
+          ],
+          "as_of": "2026-10-13"
+        },
+        {
+          "dataset": "FinMind TaiwanStockDividendResult 整理以官方為準",
+          "fields": [
+            "date",
+            "stock_and_cache_dividend",
+            "stock_or_cache_dividend"
+          ],
+          "as_of": "2026-10-13"
+        },
+        {
+          "dataset": "TWSE MI_INDEX 官方抽核",
+          "fields": [
+            "name",
+            "open",
+            "close"
+          ],
+          "as_of": "2026-10-13",
+          "role": "crosscheck"
+        }
+      ]
+    },
+    {
+      "id": "2376",
+      "name": "技嘉",
+      "published_return_pct": -6.447368,
+      "debug_raw_return_pct": -6.447368,
+      "return_basis": "raw_no_action",
+      "return_status": "ok",
+      "corporate_action_flag": false,
+      "corporate_action_types": [],
+      "adjustment_method": "none",
+      "cash_dividend_per_share": 0,
+      "stock_dividend_ratio": 0,
+      "subscription_ratio": null,
+      "close_start": 380,
+      "close_end": 355.5,
+      "requested_end": "2026-10-13",
+      "resolved_end": "2026-10-13",
+      "trading_days_used": 5,
+      "source_trace": [
+        {
+          "dataset": "FinMind TaiwanStockPrice 整理以官方為準",
+          "fields": [
+            "open",
+            "close"
+          ],
+          "as_of": "2026-10-13"
+        },
+        {
+          "dataset": "FinMind TaiwanStockDividendResult 整理以官方為準",
+          "fields": [
+            "date",
+            "stock_and_cache_dividend",
+            "stock_or_cache_dividend"
+          ],
+          "as_of": "2026-10-13"
+        },
+        {
+          "dataset": "TWSE MI_INDEX 官方抽核",
+          "fields": [
+            "name",
+            "open",
+            "close"
+          ],
+          "as_of": "2026-10-13",
+          "role": "crosscheck"
+        }
+      ]
+    },
+    {
+      "id": "8086",
+      "name": "宏捷科",
+      "published_return_pct": 9.803922,
+      "debug_raw_return_pct": 9.803922,
+      "return_basis": "raw_no_action",
+      "return_status": "ok",
+      "corporate_action_flag": false,
+      "corporate_action_types": [],
+      "adjustment_method": "none",
+      "cash_dividend_per_share": 0,
+      "stock_dividend_ratio": 0,
+      "subscription_ratio": null,
+      "close_start": 127.5,
+      "close_end": 140,
+      "requested_end": "2026-10-13",
+      "resolved_end": "2026-10-13",
+      "trading_days_used": 5,
+      "source_trace": [
+        {
+          "dataset": "FinMind TaiwanStockPrice 整理以官方為準",
+          "fields": [
+            "open",
+            "close"
+          ],
+          "as_of": "2026-10-13"
+        },
+        {
+          "dataset": "FinMind TaiwanStockDividendResult 整理以官方為準",
+          "fields": [
+            "date",
+            "stock_and_cache_dividend",
+            "stock_or_cache_dividend"
+          ],
+          "as_of": "2026-10-13"
+        },
+        {
+          "dataset": "TPEX dailyQuotes 官方抽核",
+          "fields": [
+            "name",
+            "open",
+            "close"
+          ],
+          "as_of": "2026-10-13",
+          "role": "crosscheck"
+        }
+      ]
+    }
+  ]
+}

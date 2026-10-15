@@ -1,0 +1,106 @@
+{
+  "canonical_path": "/home/chenkuichen/app/jcv-podcast/podcast/data/notion-transcript-sync/ep62/source-cues.txt",
+  "strategy": "10 evenly distributed narration lines, sequence-aligned to source",
+  "samples": [
+    {
+      "canonicalLineNumber": 3,
+      "timecode": "00:02",
+      "canonicalLine": "[00:02] 大家好,歡迎收聽韭菜之聲,我是奎叔。",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 1,
+      "sourceLine": "[00:02] 大家好,歡迎收聽韭菜之聲,我是奎叔。",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 85,
+      "timecode": "04:29",
+      "canonicalLine": "[04:29] 它是賣超的大概就是880。",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 83,
+      "sourceLine": "[04:29] 它是賣超的大概就是880。",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 167,
+      "timecode": "07:22",
+      "canonicalLine": "[07:22] 當然我也是昨天就是稍微買了雙鴻嘛,",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 165,
+      "sourceLine": "[07:22] 當然我也是昨天就是稍微買了雙鴻嘛,",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 249,
+      "timecode": "10:24",
+      "canonicalLine": "[10:24] 那我們就要選出PR99.99999的股。",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 247,
+      "sourceLine": "[10:24] 那我們就要選出PR99.99999的股。",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 331,
+      "timecode": "13:10",
+      "canonicalLine": "[13:10] 差一點就過線了,",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 329,
+      "sourceLine": "[13:10] 差一點就過線了,",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 412,
+      "timecode": "15:59",
+      "canonicalLine": "[15:59] 要再快一成4,",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 410,
+      "sourceLine": "[15:59] 要再快一成4,",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 494,
+      "timecode": "18:50",
+      "canonicalLine": "[18:50] 那為什麼我還一直,",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 492,
+      "sourceLine": "[18:50] 那為什麼我還一直,",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 576,
+      "timecode": "22:04",
+      "canonicalLine": "[22:04] 可是呢,",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 574,
+      "sourceLine": "[22:04] 可是呢,",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 658,
+      "timecode": "24:15",
+      "canonicalLine": "[24:15] 但是雙鴻它的這個K線其實,",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 656,
+      "sourceLine": "[24:15] 但是雙鴻它的這個K線其實,",
+      "normalizedMatch": true
+    },
+    {
+      "canonicalLineNumber": 740,
+      "timecode": "26:06",
+      "canonicalLine": "[26:06] 下禮拜三見。",
+      "insideShort": false,
+      "hasPrefix": false,
+      "sourceLineNumber": 738,
+      "sourceLine": "[26:06] 下禮拜三見。",
+      "normalizedMatch": true
+    }
+  ]
+}

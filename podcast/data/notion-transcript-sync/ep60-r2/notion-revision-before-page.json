@@ -1,0 +1,168 @@
+{
+  "object": "page",
+  "id": "3ed41c31-5276-81fd-889d-fcd28683f8a0",
+  "created_time": "2026-10-02T11:35:00.000Z",
+  "last_edited_time": "2026-10-04T09:18:00.000Z",
+  "created_by": {
+    "object": "user",
+    "id": "401b152a-04f5-439d-a420-5fd81c26d217"
+  },
+  "last_edited_by": {
+    "object": "user",
+    "id": "3c1d872b-594c-81bc-9fe0-0002226a1efa"
+  },
+  "cover": null,
+  "icon": null,
+  "parent": {
+    "type": "database_id",
+    "database_id": "2f241c31-5276-80b9-aacb-dec0a438b0a8"
+  },
+  "in_trash": false,
+  "is_archived": false,
+  "is_locked": false,
+  "properties": {
+    "待補資料": {
+      "id": "%3ADpp",
+      "type": "multi_select",
+      "multi_select": []
+    },
+    "來源連結": {
+      "id": "%3Etuu",
+      "type": "rich_text",
+      "rich_text": []
+    },
+    "內容類型": {
+      "id": "IEA%40",
+      "type": "select",
+      "select": {
+        "id": "60dfb524-f7d9-452c-b49e-3d81f320f0b0",
+        "name": "Podcast 正集",
+        "color": "blue"
+      }
+    },
+    "製作狀態": {
+      "id": "OJeA",
+      "type": "select",
+      "select": {
+        "id": "f0ab21b3-e1da-46e3-a248-d987978dc681",
+        "name": "待錄音",
+        "color": "purple"
+      }
+    },
+    "第三週流量": {
+      "id": "Op~%5E",
+      "type": "number",
+      "number": null
+    },
+    "第一週流量": {
+      "id": "ZgwT",
+      "type": "number",
+      "number": null
+    },
+    "上架日期": {
+      "id": "c%3ENb",
+      "type": "created_time",
+      "created_time": "2026-10-02T11:35:00.000Z"
+    },
+    "平台": {
+      "id": "cL%5Cx",
+      "type": "multi_select",
+      "multi_select": []
+    },
+    "母集數": {
+      "id": "e%5BVG",
+      "type": "rich_text",
+      "rich_text": []
+    },
+    "拍攝日期": {
+      "id": "fNji",
+      "type": "date",
+      "date": {
+        "start": "2026-10-02",
+        "end": null,
+        "time_zone": null
+      }
+    },
+    "主題標籤": {
+      "id": "hTsG",
+      "type": "multi_select",
+      "multi_select": [
+        {
+          "id": "72b479c2-9cf0-49b5-ab4d-690d664dc2cb",
+          "name": "台股大盤",
+          "color": "blue"
+        },
+        {
+          "id": "5903d4e4-d62c-499e-9425-b3f75f97b084",
+          "name": "PCB／ABF",
+          "color": "yellow"
+        }
+      ]
+    },
+    "整理註記": {
+      "id": "k%5ExN",
+      "type": "rich_text",
+      "rich_text": []
+    },
+    "集數": {
+      "id": "oB%3AD",
+      "type": "number",
+      "number": 60
+    },
+    "發布連結": {
+      "id": "xQSY",
+      "type": "url",
+      "url": null
+    },
+    "股票代號": {
+      "id": "yBvc",
+      "type": "rich_text",
+      "rich_text": [
+        {
+          "type": "text",
+          "text": {
+            "content": "8046 南電、3037 欣興、3189 景碩",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "8046 南電、3037 欣興、3189 景碩",
+          "href": null
+        }
+      ]
+    },
+    "名稱": {
+      "id": "title",
+      "type": "title",
+      "title": [
+        {
+          "type": "text",
+          "text": {
+            "content": "EP.60｜南電 8 月賺了去年同月的八倍多，股價卻已經算進去了：載板還能追嗎？",
+            "link": null
+          },
+          "annotations": {
+            "bold": false,
+            "italic": false,
+            "strikethrough": false,
+            "underline": false,
+            "code": false,
+            "color": "default"
+          },
+          "plain_text": "EP.60｜南電 8 月賺了去年同月的八倍多，股價卻已經算進去了：載板還能追嗎？",
+          "href": null
+        }
+      ]
+    }
+  },
+  "url": "https://app.notion.com/p/EP-60-8-3ed41c31527681fd889dfcd28683f8a0",
+  "public_url": null,
+  "archived": false,
+  "request_id": "67c00df7-4937-429a-9809-3a719f561b61"
+}

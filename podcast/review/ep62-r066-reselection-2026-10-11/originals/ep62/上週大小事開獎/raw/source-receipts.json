@@ -1,0 +1,292 @@
+[
+  {
+    "source_id": "tsmc-calendar",
+    "raw_path": "raw/tsmc-calendar-web-readback.json",
+    "sha256": "9a09c81fc33f7a0e8b64065d4611c7b48f81ae0d09e4743762e2f551d60920b4",
+    "bytes": 396,
+    "source_url": "https://investor.tsmc.com/english/financial-calendar",
+    "retrieved_at": "2026-10-09T12:14:13Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "web.run readback"
+  },
+  {
+    "source_id": "ep60-revenue-lines",
+    "raw_path": "raw/twse-t187ap05-L.json",
+    "sha256": "83480ff80b337e936821b45e2cef1c2a48ba92f112fb3e31027501810e8bccf5",
+    "bytes": 606355,
+    "source_url": "https://openapi.twse.com.tw/v1/opendata/t187ap05_L",
+    "retrieved_at": "2026-10-09T11:26:01Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "mops-osat-schedule",
+    "raw_path": "raw/mops-conferences-otc-202610.json",
+    "sha256": "38bc8c1ebc84dd1394fbe91b2a5ef9820954be048d95085055cfdea52e23ed69",
+    "bytes": 15433,
+    "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t100sb02_1",
+    "retrieved_at": "2026-10-09T11:26:02Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "twse-holidays",
+    "raw_path": "raw/twse-holiday-schedule-2026.json",
+    "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+    "bytes": 3774,
+    "source_url": "https://www.twse.com.tw/rwd/zh/holidaySchedule/holidaySchedule?response=json",
+    "retrieved_at": "2026-10-09T11:26:01Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "mops-revenue-3037",
+    "raw_path": "raw/mops-revenue-3037-11509-get.html",
+    "sha256": "58478921850aa4d9e62682c500787a73e67a1d1a11310983e3b56dd55c742d62",
+    "bytes": 6468,
+    "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05st10_ifrs",
+    "retrieved_at": "2026-10-09T12:07:01Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "mops-revenue-8046",
+    "raw_path": "raw/mops-revenue-8046-11509.html",
+    "sha256": "b5f3ca5fc242745aab1be6e88e4de15a3bf68be4e480e60ec39406c769900b36",
+    "bytes": 6474,
+    "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05st10_ifrs",
+    "retrieved_at": "2026-10-09T12:07:01Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "mops-revenue-3189",
+    "raw_path": "raw/mops-revenue-3189-11509.html",
+    "sha256": "6eb023fa20c97f405d220d58abbb6db24fe1e6a38bcd5181a63c35f58a943bc9",
+    "bytes": 6441,
+    "source_url": "https://mopsov.twse.com.tw/mops/web/ajax_t05st10_ifrs",
+    "retrieved_at": "2026-10-09T12:07:01Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "news-abf-3037",
+    "raw_path": "raw/news-abf-unimicron-20261008.html",
+    "sha256": "e6e34aa52eb8a03f52d930b3509d38c7674e1962c328b78a0459acf1814ddb47",
+    "bytes": 62119,
+    "source_url": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=1f0b0b99-082d-4ba2-a14e-17776c984ff0",
+    "retrieved_at": "2026-10-09T12:03:38Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "news-abf-8046",
+    "raw_path": "raw/news-abf-nanya-20261003.html",
+    "sha256": "8076edc48cdc37d932316525ea32109248b2636b3978d6d0cae50a3bfbe32dc3",
+    "bytes": 25444,
+    "source_url": "https://stock.ltn.com.tw/article/phkrjhvswlha",
+    "retrieved_at": "2026-10-09T12:03:38Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "news-abf-3189",
+    "raw_path": "raw/news-abf-kinsus-20261006.html",
+    "sha256": "f697017d8d5040ac89f23052d7a41ed0475fee9905b7a05175f9307a65f8b5d6",
+    "bytes": 62024,
+    "source_url": "https://www.moneydj.com/kmdj/news/newsviewer.aspx?a=d605e548-e8a6-4272-8e08-13d351610966",
+    "retrieved_at": "2026-10-09T12:03:38Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "mops-ardentec",
+    "raw_path": "raw/mops-326520261006M001.pptx",
+    "sha256": "4b60c24a85011d6624f20ae15e0c4c4f7e4fdd1cc1a7425e7fdbc96f6a5d53a1",
+    "bytes": 701987,
+    "source_url": "https://mopsov.twse.com.tw/nas/STR/326520261006M001.pptx",
+    "retrieved_at": "2026-10-09T12:01:48Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "mops-sigurd",
+    "raw_path": "raw/mops-625720261006M001.pdf",
+    "sha256": "6f801afc8914a43abac81e82bc337cf639770c9c17ae997edec7ff29bb1b4c88",
+    "bytes": 1964593,
+    "source_url": "https://mopsov.twse.com.tw/nas/STR/625720261006M001.pdf",
+    "retrieved_at": "2026-10-09T12:01:48Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "cna-osat",
+    "raw_path": "raw/cna-20261006-ardentec.html",
+    "sha256": "d892731e0336288982a7dd3d1f758c0d1b499200164983189ccbf8c90683eb2d",
+    "bytes": 129254,
+    "source_url": "https://www.cna.com.tw/news/afe/202610060198.aspx",
+    "retrieved_at": "2026-10-09T11:26:01Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "news-sigurd",
+    "raw_path": "raw/news-sigurd-revenue-20261005.html",
+    "sha256": "d8178f041292efba72ae50302895eb4fb75b18e996103eef999a64d511d11aa7",
+    "bytes": 36096,
+    "source_url": "https://money.udn.com/money/amp/story/5710/9795941",
+    "retrieved_at": "2026-10-09T12:05:39Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "news-ardentec-price",
+    "raw_path": "raw/news-ardentec-price-20261008.html",
+    "sha256": "a3e7e54c87593e3589e3c19140ca044582b2b2de2ca8e7e0785d6685d6998fc0",
+    "bytes": 176496,
+    "source_url": "https://www.cmoney.tw/notes/note-detail.aspx?nid=1279707",
+    "retrieved_at": "2026-10-09T12:09:14Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "tpex-close-2026-10-06",
+    "raw_path": "raw/tpex-close-20261006-refresh.json",
+    "sha256": "f797b9d4ebb0d8368a00851004f441ff67ecbaa984caacc74adc1b189e09dee5",
+    "bytes": 1841867,
+    "source_url": "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/10/06",
+    "retrieved_at": "2026-10-09T12:03:38Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "tpex-close-2026-10-08",
+    "raw_path": "raw/tpex-close-20261008-refresh.json",
+    "sha256": "65023a6204cb68246085e2a4a6fe6b81f5b9bec19d88422f8953e44c1772b15a",
+    "bytes": 1841812,
+    "source_url": "https://www.tpex.org.tw/www/zh-tw/afterTrading/dailyQuotes?date=2026/10/08",
+    "retrieved_at": "2026-10-09T12:03:38Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "twse-close-2026-10-02",
+    "raw_path": "raw/twse-close-20261002-refresh.json",
+    "sha256": "c2a26254e007a407e857121fb0a54301c9a48f1bdcbc7f58a20171089efec21f",
+    "bytes": 247435,
+    "source_url": "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date=20261002&type=ALLBUT0999",
+    "retrieved_at": "2026-10-09T12:03:38Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "twse-close-2026-10-08",
+    "raw_path": "raw/twse-close-20261008-refresh.json",
+    "sha256": "9582cdb07999aa1ea15292f54720a79a6944ae2aefaa2835e4608302b9393a8d",
+    "bytes": 247290,
+    "source_url": "https://www.twse.com.tw/exchangeReport/MI_INDEX?response=json&date=20261008&type=ALLBUT0999",
+    "retrieved_at": "2026-10-09T12:03:38Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "fed-release",
+    "raw_path": "raw/fed-minutes-release-20261007.html",
+    "sha256": "ddcaa221aeaddc95249a488d5ae1b19cf7ae7d72b741b2f11a4a8e43965fdd96",
+    "bytes": 82414,
+    "source_url": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261007a.htm",
+    "retrieved_at": "2026-10-09T12:01:48Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "fed-minutes",
+    "raw_path": "raw/fed-minutes-20260916.html",
+    "sha256": "5a1ee6e7a1caed629837d56ed86a13d8c2c516c6011956d731e0f232619620ea",
+    "bytes": 116192,
+    "source_url": "https://www.federalreserve.gov/monetarypolicy/fomcminutes20260916.htm",
+    "retrieved_at": "2026-10-09T12:01:47Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "treasury",
+    "raw_path": "raw/treasury-par-yield-2026-refresh.csv",
+    "sha256": "53929f9c319b17394308fed7b944187215c2b0f0996d1efc4a2c923488eaa05b",
+    "bytes": 15824,
+    "source_url": "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv",
+    "retrieved_at": "2026-10-09T12:03:55Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "twse-foreign-2026-10-06",
+    "raw_path": "raw/bfi82u-20261006-refresh.json",
+    "sha256": "632c455d3ef0ea1dc386fa1bfb871b0c67b914e8d93a0c75017f2ded5c3eab8d",
+    "bytes": 1569,
+    "source_url": "https://www.twse.com.tw/rwd/zh/fund/BFI82U?response=json&dayDate=20261006&type=day",
+    "retrieved_at": "2026-10-09T12:01:47Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "twse-foreign-2026-10-07",
+    "raw_path": "raw/bfi82u-20261007-refresh.json",
+    "sha256": "cb950678804de8ed51d7d268596abfd9507fc6c8bf7843f5865926bc98b972a4",
+    "bytes": 1570,
+    "source_url": "https://www.twse.com.tw/rwd/zh/fund/BFI82U?response=json&dayDate=20261007&type=day",
+    "retrieved_at": "2026-10-09T12:01:47Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "twse-foreign-2026-10-08",
+    "raw_path": "raw/bfi82u-20261008-refresh.json",
+    "sha256": "2c5b5e2ae19e0a5eaaa3ce53f0b6f1cd4649bc937f40d0c8778ae59f3098769a",
+    "bytes": 1569,
+    "source_url": "https://www.twse.com.tw/rwd/zh/fund/BFI82U?response=json&dayDate=20261008&type=day",
+    "retrieved_at": "2026-10-09T12:01:47Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "ap-minutes",
+    "raw_path": "raw/news-fed-ap-web-readback.json",
+    "sha256": "f7409583c8e5451c5bcd24205e3513e315076bd92f75897b10d9148dc60eba72",
+    "bytes": 467,
+    "source_url": "https://apnews.com/article/b7ed20e31e1a6fa5da6d78e5fe35b0c3",
+    "retrieved_at": "2026-10-09T12:07:00Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "web.run readback"
+  },
+  {
+    "source_id": "ap-yield",
+    "raw_path": "raw/news-treasury-ap-web-readback.json",
+    "sha256": "0c8b04ab69b70906ff12528f1ebbfe0b4c933ebba98459e57257bec4c66fcc58",
+    "bytes": 408,
+    "source_url": "https://apnews.com/article/7f89624b604f25f313502c77d4d0b010",
+    "retrieved_at": "2026-10-09T12:07:00Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "web.run readback"
+  },
+  {
+    "source_id": "news-foreign",
+    "raw_path": "raw/news-foreign-20261008.html",
+    "sha256": "5f0c23b193edb65b01cc2f1a7e4f17c2ecd789b1733e13702a94bf7fc7ea8e3d",
+    "bytes": 206783,
+    "source_url": "https://anuenews.cnyes.com/news/id/6625823",
+    "retrieved_at": "2026-10-09T12:09:15Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  },
+  {
+    "source_id": "news-passives",
+    "raw_path": "raw/news-passives-20261008.html",
+    "sha256": "7e3220051ae4a27a9fc5a5b25c849377e199b1759cfa816ffc2864e852c438a9",
+    "bytes": 198105,
+    "source_url": "https://www.yuanta.com.tw/eYuanta/Securities/News/GetAPItem?Type=StockTodayNews&id=202610080121746",
+    "retrieved_at": "2026-10-09T12:06:18Z",
+    "retrieved_at_basis": "source file mtime at completion; original older raw retains original mtime",
+    "evidence_type": "origin response"
+  }
+]
