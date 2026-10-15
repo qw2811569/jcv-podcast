@@ -167,12 +167,12 @@ test('週三亂稿：12,000 bytes 但零段落，正文檢查 CLI 必須 BLOCK�
   assert.match(missing.stdout, /INPUT_UNAVAILABLE ep59 wed/u)
 })
 
-test('通知分類：寫好歸本人；失敗、程序未結束、次數用完歸 Code；缺段兩邊都要看', () => {
-  assert.equal(classifyLaneResult('deadline', { status: 'FALLBACK_DRAFT_WRITTEN', draft: 'ep60/fallback/fallback-draft.md' }).owner, '本人（可錄備援稿）')
+test('通知分類：未雙審備援稿及工程失敗歸 Code；不得標可錄', () => {
+  assert.equal(classifyLaneResult('deadline', { status: 'FALLBACK_DRAFT_WRITTEN', draft: 'ep60/fallback/fallback-draft.md' }).owner, 'Code（未雙審備援稿）')
   for (const status of ['FALLBACK_FAILED', 'FALLBACK_GROUP_ALIVE', 'FALLBACK_ATTEMPTS_EXHAUSTED']) {
     assert.equal(classifyLaneResult('deadline', { status, model_exit: 1 }).owner, 'Code（備援稿失敗）', status)
   }
-  assert.equal(classifyLaneResult('deadline', { status: 'FALLBACK_CHECK_FAILED', draft: 'x', check_issues: ['缺'] }).owner, '本人＋Code（備援稿有缺段）')
+  assert.equal(classifyLaneResult('deadline', { status: 'FALLBACK_CHECK_FAILED', draft: 'x', check_issues: ['缺'] }).owner, 'Code（未雙審備援稿有缺段）')
   assert.equal(classifyLaneResult('deadline', { status: 'GUARD_BUSY' }), null)
 })
 

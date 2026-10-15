@@ -47,9 +47,9 @@ export function classifyLaneResult(lane, result = {}) {
   // 錄音截止備援（podcast-recording-deadline.mjs）：正常 lane 截止點沒交稿，備援稿寫好或失敗都要讓本人知道。
   if (lane === 'deadline') {
     if (status === 'FALLBACK_DRAFT_WRITTEN') {
-      return { lane, episode, status, kind: 'blocked', owner: '本人（可錄備援稿）',
+      return { lane, episode, status, kind: 'blocked', owner: 'Code（未雙審備援稿）',
         missing: list([`正常 lane 未交可錄稿；備援稿：${result.draft}`, ...(result.missing_materials ?? []).map((rel) => `缺原料：${rel}`)]),
-        next: '先看備援稿；要上 Notion 跟 Claude 說一聲。' }
+        next: '備援稿僅供檢視，未完成雙審與完整錄前 gate，不得直接錄音；Code 接續同版審查與驗收。' }
     }
     if (status === 'FALLBACK_FAILED' || status === 'FALLBACK_GROUP_ALIVE' || status === 'FALLBACK_ATTEMPTS_EXHAUSTED') {
       return { lane, episode, status, kind: 'blocked', owner: 'Code（備援稿失敗）',
@@ -67,9 +67,9 @@ export function classifyLaneResult(lane, result = {}) {
         next: '是檢查程式壞了，不是稿不合格；稿與寫稿次數都保留。修好 check-fixed-units 後下一次排程只重驗、不重寫。' }
     }
     if (status === 'FALLBACK_CHECK_FAILED') {
-      return { lane, episode, status, kind: 'blocked', owner: '本人＋Code（備援稿有缺段）',
+      return { lane, episode, status, kind: 'blocked', owner: 'Code（未雙審備援稿有缺段）',
         missing: list([`備援稿：${result.draft}`, ...(result.check_issues ?? [])]),
-        next: '稿已寫出但固定單元檢查沒過；Code 照缺項補齊後再交本人錄。' }
+        next: '稿已寫出但固定單元檢查沒過；Code 補齊後先重驗固定單元；通過後仍須同版雙審與完整錄前 gate，不得直接錄音。' }
     }
     return null
   }
@@ -288,8 +288,10 @@ export function renderNotification(event) {
   // 集號未能判定時明說，不冒用任何集號（例如 tick 崩潰且 registry 也讀不到）。
   const ep = (event.episode ?? '').toUpperCase()
     || (event.lane === 'mainline' && event.status === 'FOUR_WEEK_REVIEW_REQUIRED' ? '前四週回顧' : '集數未能判定')
-  const laneName = event.lane === 'delivery' ? '稿件' : ['mainline', 'mainline-startup'].includes(event.lane) ? '研究主線'
-    : event.lane === 'calendar' ? '官方休市表' : '圖卡'
+  const laneName = event.lane === 'preflight'
+    ? event.status === 'OWNER_INPUT_REQUIRED' ? '錄前本人待答' : '錄前工程待修'
+    : ({ delivery: '稿件', mainline: '研究主線', 'mainline-startup': '研究主線',
+        calendar: '官方休市表', cards: '圖卡', deadline: '錄音截止', ops: '製作排程' }[event.lane] ?? '未知流程')
   const title = event.lane === 'ops' ? '韭菜之聲｜製作排程停擺（殘鎖）'
     : event.lane === 'mainline' && event.status === 'INPUT_BLOCKED' && /^\d{4}-\d{2}-\d{2}$/u.test(event.target_date ?? '')
     ? `韭菜之聲｜${event.target_date} 週五研究主線卡關（集號未就緒）`

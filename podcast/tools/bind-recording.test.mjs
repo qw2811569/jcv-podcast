@@ -24,6 +24,7 @@ const sourceChainHelper = path.join(import.meta.dirname, 'lib', 'recording-adapt
 const sourceTextCorrectionHelper = path.join(import.meta.dirname, 'lib', 'recording-text-correction-chain.mjs')
 const sourceMethodSnapshots = path.join(import.meta.dirname, 'lib', 'bound-method-snapshots.mjs')
 const sourceMethodRoles = path.join(import.meta.dirname, 'lib', 'bound-method-roles.mjs')
+const sourceMethodSnapshotsRead = path.join(import.meta.dirname, 'lib', 'bound-method-snapshots-read.mjs')
 
 function stableJson(value) {
   if (Array.isArray(value)) return `[${value.map(stableJson).join(',')}]`
@@ -53,6 +54,7 @@ function makeFixture(t) {
   fs.copyFileSync(sourceChainHelper, path.join(libDir, 'recording-adaptation-chain.mjs'))
   fs.copyFileSync(sourceTextCorrectionHelper, path.join(libDir, 'recording-text-correction-chain.mjs'))
   fs.copyFileSync(sourceMethodSnapshots, path.join(libDir, 'bound-method-snapshots.mjs'))
+  fs.copyFileSync(sourceMethodSnapshotsRead, path.join(libDir, 'bound-method-snapshots-read.mjs'))
   fs.copyFileSync(sourceMethodRoles, path.join(libDir, 'bound-method-roles.mjs'))
   fs.writeFileSync(path.join(podcastDir, 'card-format-system.md'), '# canonical card format\n')
   fs.writeFileSync(path.join(epDir, 'draft.md'), '錄音當時的稿\n')
