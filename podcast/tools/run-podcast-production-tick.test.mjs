@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
-import { productionTick, inspectPriorCardDebts } from './run-podcast-production-tick.mjs'
+import { productionTick, inspectPriorCardDebts, reportPriorCardDebts, runLockedTick } from './run-podcast-production-tick.mjs'
 import { reconcileResearchMainlineDeadline } from './lib/research-mainline-deadline.mjs'
 import { classifyLaneResult, notifyLaneResult } from './lib/production-notify.mjs'
 const inboxReady = async () => ({ status: 'INBOX_IDLE', blocks_consumers: false })
@@ -230,4 +230,98 @@ test('圖卡製作中到達的第二包，先收件再重查交稿狀態', async
     },
   })
   assert.deepEqual(order, ['inbox', 'delivery', 'inbox', 'delivery'])
+})
+
+// 2026-10-14 EP63：前集欠卡巡查每輪約 10 分鐘，排在 productionTick 前，主筆交稿後要等巡完才開始錄前交付。
+const quietNotify = async () => ({ action: 'notified' })
+const lanes = ({ order, cards, delivery, inbox = inboxReady }) => opts => productionTick({ ...opts, inbox,
+  mainline: async () => ({ status: 'NOT_DUE' }), pause: async () => {}, cards, delivery })
+
+test('當集 delivery 先於前集欠卡巡查；巡查等 delivery 收手後才起跑，可與長跑圖卡重疊，鎖在巡完後才放', { timeout: 5000 }, async () => {
+  const order = []
+  let finishCards, deliveries = 0, auditDone = false, cardsSettled = false, cardsPendingAtAudit = false
+  const code = await runLockedTick({ podcastDir: '/isolated', notify: quietNotify, log: () => {},
+    tick: lanes({ order,
+      cards: () => {
+        order.push('cards')
+        return new Promise(resolve => {
+          finishCards = value => { cardsSettled = true; resolve(value) }
+          // 後備：巡查若被挪到 tick 之後，圖卡仍會結束，測試以斷言失敗而非卡死呈現。
+          setTimeout(() => finishCards({ status: 'CARDS_VERIFIED', episode: 'ep63' }), 200)
+        })
+      },
+      delivery: async () => {
+        order.push('delivery')
+        // 主筆還在寫：delivery 在互審重試迴圈裡，巡查不得插進來吃掉這段時間。
+        if (++deliveries === 1) return { status: 'WRITING_REQUIRED' }
+        return { status: 'DELIVERED', episode: 'ep63' }
+      } }),
+    auditDebts: async () => {
+      order.push('audit')
+      cardsPendingAtAudit = Boolean(finishCards) && !cardsSettled
+      await new Promise(resolve => setImmediate(resolve))
+      finishCards?.({ status: 'CARDS_VERIFIED', episode: 'ep63' })
+      auditDone = true
+    } })
+  assert.deepEqual(order, ['cards', 'delivery', 'delivery', 'audit'])
+  assert.equal(cardsPendingAtAudit, true, '巡查在 delivery 收手後就起跑，不等長跑圖卡 lane 結束')
+  assert.equal(auditDone, true, 'runLockedTick 回傳（＝放鎖）前巡查必須跑完')
+  assert.equal(code, 4, '假回執缺交付母體＝卡關且已逐則回報；出口碼語意照 tickExitCode')
+})
+
+test('巡查拋錯或巡查函式本身崩潰時，當集結果與出口碼不變', async () => {
+  const run = async auditDebts => {
+    const logged = []
+    const code = await runLockedTick({ podcastDir: '/isolated', notify: quietNotify, log: line => logged.push(line),
+      tick: lanes({ cards: async () => ({ status: 'CARDS_VERIFIED', episode: 'ep63' }),
+        delivery: async () => ({ status: 'REVIEW_REQUIRED', episode: 'ep63' }) }),
+      auditDebts })
+    return { code, lanes: logged.filter(line => !String(line.lane).startsWith('cards-debt')), logged }
+  }
+  const clean = await run(async () => {})
+  assert.equal(clean.code, 4, '卡關 lane 已逐則回報')
+  const inspectFailed = await run(args => reportPriorCardDebts({ ...args,
+    inspect: async () => { throw Error('active episode invalid for card debt audit') } }))
+  const auditCrashed = await run(async () => { throw Error('chromium died') })
+  for (const failed of [inspectFailed, auditCrashed]) {
+    assert.equal(failed.code, clean.code)
+    assert.deepEqual(failed.lanes, clean.lanes)
+    assert.equal(failed.logged.find(line => line.lane === 'cards-debt').status, 'DEBT_AUDIT_FAILED')
+  }
+  const tickCrashed = []
+  await assert.rejects(runLockedTick({ podcastDir: '/isolated', notify: quietNotify, log: () => {},
+    tick: async () => { throw Error('tick crashed') }, auditDebts: async () => { tickCrashed.push('audit') } }), /tick crashed/u)
+  assert.deepEqual(tickCrashed, ['audit'], 'tick 崩潰仍補跑巡查，不讓前集欠卡從監看消失')
+})
+
+test('inbox 擋下兩條 lane 時仍巡前集欠卡', async () => {
+  const audited = []
+  const code = await runLockedTick({ podcastDir: '/isolated', notify: quietNotify, log: () => {},
+    tick: lanes({ inbox: async () => ({ status: 'INBOX_TRANSACTION_BLOCKED', blocks_consumers: true }),
+      cards: () => assert.fail('fail closed'), delivery: () => assert.fail('fail closed') }),
+    auditDebts: async () => { audited.push('audit') } })
+  assert.deepEqual(audited, ['audit'])
+  assert.equal(code, 3, '擋下的 lane 未逐則回報：照舊由 shell 發通用警示')
+})
+
+test('巡查移到 delivery 之後，前集欠卡通知照舊實際送出並記 state', async t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'card-debt-after-delivery-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const sent = []
+  const transport = async message => { sent.push(message); return { outcome: 'sent', channel: 'test' } }
+  const logged = []
+  await runLockedTick({ podcastDir: root, log: line => logged.push(line),
+    notify: args => notifyLaneResult({ ...args, transport, secondaries: [] }),
+    tick: lanes({ cards: async () => ({ status: 'NOT_DUE' }), delivery: async () => ({ status: 'NOT_DUE' }) }),
+    auditDebts: args => reportPriorCardDebts({ ...args, inspect: async ({ podcastDir }) => {
+      assert.equal(podcastDir, root)
+      return [{ episode: 'ep62', air_date: '2026-10-09', slot_type: 'fri', status: 'INCOMPLETE',
+        expected_roles: ['friday_carousel'],
+        sets: [{ role: 'friday_carousel', label: '下週族群表態', status: 'MISSING', images: 0, required_images: 4 }] }]
+    } }) })
+  assert.equal(sent.length, 1)
+  assert.match(sent[0].body, /下週族群表態 0\/4 張/u)
+  const state = JSON.parse(fs.readFileSync(path.join(root, 'data/production-notify/state.json'), 'utf8'))
+  assert.equal(state['cards:ep62'].outcome, 'sent')
+  assert.deepEqual(logged.filter(line => line.lane?.startsWith('cards-debt')).map(line => line.lane), ['cards-debt', 'cards-debt-notify'])
 })

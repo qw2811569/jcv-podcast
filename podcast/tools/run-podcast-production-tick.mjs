@@ -40,9 +40,11 @@ export function busyLockReport(locked, { alive = lockHolderAlive, stat = fs.stat
     ...(live ? {} : { next_action: 'Code 先確認沒有 production tick 或 delivery repair 在跑，再清除殘鎖（lib/production-lock.mjs）' }) } }
 }
 // Inbox transport is not enabled: 2026-09-17 owner moved Friday authorship to local CLI.
+// onDeliverySettled：本輪 delivery lane 收手（含互審重試迴圈結束）後才叫，供 CLI 起跑前集欠卡巡查；
+// 它丟錯也不得改寫任何 lane 結果。
 export async function productionTick({ inbox = async () => ({ status: 'DISABLED', blocks_consumers: false }),
   mainline = async () => ({ status: 'NOT_DUE' }), cards = runCardJob, delivery = runDeliveryJob,
-  pause = delay, onResult = () => {} } = {}) {
+  pause = delay, onResult = () => {}, onDeliverySettled = () => {} } = {}) {
   let cardsDone = false
   const safe = async (lane, fn) => {
     let result
@@ -71,9 +73,56 @@ export async function productionTick({ inbox = async () => ({ status: 'DISABLED'
       result = await safe('delivery', delivery)
     }
     return result
-  })()
+  })().finally(() => { try { onDeliverySettled() } catch {} })
   const [cardResult, deliveryResult] = await Promise.all([cardPromise, deliveryPromise])
   return { inbox: inboxResult, mainline: mainlineResult, cards: cardResult, delivery: deliveryResult }
+}
+// 前集欠卡巡查＋逐集通知。巡查本身崩潰（registry 壞、gate 例外）只記一行，不碰當集 lane 的結果與出口碼。
+export async function reportPriorCardDebts({ podcastDir, inspect = inspectPriorCardDebts, notify = notifyLaneResult,
+  log = line => console.log(JSON.stringify(line)) }) {
+  let debts
+  try { debts = await inspect({ podcastDir }) }
+  catch (error) { log({ lane: 'cards-debt', status: 'DEBT_AUDIT_FAILED', error: error.message }); return }
+  for (const debt of debts) {
+    log({ lane: 'cards-debt', ...debt })
+    let notified
+    try { notified = await notify({ podcastDir, lane: 'cards', result: debt, episodeHint: debt.episode }) }
+    catch (error) { notified = { action: 'notify_error', error: error.message } }
+    // 先展開再設 lane：送出的通知紀錄自己帶 lane（cards），順序反過來會被蓋掉。
+    if (notified.action !== 'ignored') log({ ...notified, lane: 'cards-debt-notify' })
+  }
+}
+// 持鎖後的一輪。2026-10-14 EP63：巡查（每集 check-card-qa 開 Chromium 等，且部分 gate 走 spawnSync
+// 會卡住 event loop）放在 productionTick 前，每輪約 10 分鐘，主筆交稿後要等巡完才開始錄前交付。
+// 現在當集 delivery 先跑；delivery lane 收手後才起跑巡查（可與仍在跑的圖卡 lane 重疊），
+// inbox 擋下或 tick 崩潰時也在收尾補跑。巡查仍在鎖內：通知 state.json 只有同 process 的序列化，
+// 不能讓它與人工 delivery --repair 跨 process 同寫。
+export async function runLockedTick({ podcastDir, tick = productionTick, auditDebts = reportPriorCardDebts,
+  notify = notifyLaneResult, log = line => console.log(JSON.stringify(line)),
+  mainline = () => reconcileResearchMainlineDeadline({ podcastDir }) }) {
+  // lane 崩潰（WORKER_ERROR）或 inbox 擋下時結果沒有集號：改用已驗 registry 的 active 集號；讀不到就是 null，
+  // 通知會明寫「集數未能判定」，不冒用集號。
+  const episodeHint = episodeHintFromRegistry(podcastDir)
+  const reported = {}
+  let audit = null
+  const startAudit = () => (audit ??= Promise.resolve().then(() => auditDebts({ podcastDir, notify, log }))
+    .catch(error => log({ lane: 'cards-debt', status: 'DEBT_AUDIT_FAILED', error: error.message })))
+  let result
+  try {
+    result = await tick({ mainline, onDeliverySettled: startAudit,
+      onResult: async (lane, value) => {
+        log({ lane, ...value })
+        const notified = await notify({ podcastDir, lane, result: value, episodeHint })
+        reported[lane] = notifyReported(notified)
+        if (notified.action !== 'ignored') log({ ...notified, lane: `${lane}-notify` })
+      } })
+  } finally {
+    // 鎖要等巡查結束才放：withProductionLock 在 fn 回傳後就 unlink。
+    await startAudit()
+  }
+  // 4＝卡關 lane 都已逐則回報；任一條沒回報（ignored／send_failed／notify_error／失敗達上限）就用 3，
+  // 讓 shell 發通用警示，不把 quiet ignore 當成已通知。巡查結果不進出口碼。
+  return tickExitCode(result, reported)
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   // launchd 可能在上一輪仍跑模型時再次觸發；沒有 process lock 就會兩個
@@ -81,27 +130,7 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   // 人工 delivery --repair 也拿同一把鎖（tools/lib/production-lock.mjs）。
   try {
     const locked = await withProductionLock(path.resolve(import.meta.dirname, '..'), async () => {
-      const podcastDir = path.resolve(import.meta.dirname, '..')
-      // lane 崩潰（WORKER_ERROR）或 inbox 擋下時結果沒有集號：改用已驗 registry 的 active 集號；讀不到就是 null，
-      // 通知會明寫「集數未能判定」，不冒用集號。
-      const episodeHint = episodeHintFromRegistry(podcastDir)
-      const reported = {}
-      for (const debt of await inspectPriorCardDebts({ podcastDir })) {
-        console.log(JSON.stringify({ lane: 'cards-debt', ...debt }))
-        const notified = await notifyLaneResult({ podcastDir, lane: 'cards', result: debt,
-          episodeHint: debt.episode })
-        if (notified.action !== 'ignored') console.log(JSON.stringify({ lane: 'cards-debt-notify', ...notified }))
-      }
-      const result = await productionTick({ mainline: () => reconcileResearchMainlineDeadline({ podcastDir }),
-        onResult: async (lane, value) => {
-        console.log(JSON.stringify({ lane, ...value }))
-        const notified = await notifyLaneResult({ podcastDir, lane, result: value, episodeHint })
-        reported[lane] = notifyReported(notified)
-        if (notified.action !== 'ignored') console.log(JSON.stringify({ lane: `${lane}-notify`, ...notified }))
-      } })
-      // 4＝卡關 lane 都已逐則回報；任一條沒回報（ignored／send_failed／notify_error／失敗達上限）就用 3，
-      // 讓 shell 發通用警示，不把 quiet ignore 當成已通知。
-      const code = tickExitCode(result, reported)
+      const code = await runLockedTick({ podcastDir: path.resolve(import.meta.dirname, '..') })
       if (code) process.exitCode = code
     })
     if (locked.busy) {
