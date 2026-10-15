@@ -1013,6 +1013,28 @@ function candidateFinancialReceipts(root, contract, receipts, makeReceipt, docum
   return extra
 }
 
+// EP64 起週五：估值三把尺 v1 的站牌凍結資料（2026-10-16 本人裁示 EP64 要講站牌價格）。
+// 固定路徑，有檔才綁、照實驗格式；沒檔照舊，主筆依 editorial-method 只講方向與條件。
+export const VALUATION_V1_STATIONS_FIRST_EPISODE = 64
+export const VALUATION_V1_STATIONS_FILE = 'editorial-intake-sources/research/valuation-v1-stations.json'
+const VALUATION_V1_STATIONS_SCHEMA = 'p3-valuation-v1-stations/1'
+
+function valuationStationReceipts(root, contract, makeReceipt) {
+  if (contract.slotType !== 'fri' || Number(contract.episode) < VALUATION_V1_STATIONS_FIRST_EPISODE) return []
+  const relative = `${contract.episodeArg}/${VALUATION_V1_STATIONS_FILE}`
+  if (!fs.existsSync(path.join(root, relative))) return []
+  const { value: packet } = readJsonInput(root, relative, 'valuation_v1_stations')
+  if (packet.schema !== VALUATION_V1_STATIONS_SCHEMA || !Array.isArray(packet.stocks) || packet.stocks.length === 0 ||
+      typeof packet.asOf !== 'string' || !/^\d{4}-\d{2}-\d{2}$/u.test(packet.asOf) || packet.asOf > contract.registry.air_date) {
+    fail(`valuation_v1_stations 必須是 ${VALUATION_V1_STATIONS_SCHEMA}、stocks 非空、評估日 asOf 不晚於播出日：${relative}`)
+  }
+  return [makeReceipt('valuation_v1_stations', relative)]
+}
+
+const VALUATION_V1_STATIONS_POLICY = 'valuation_v1_stations 是估值三把尺 v1（editorial-method.md 同節）的凍結站牌：逐檔主尺與選尺理由、'
+  + '上車站／下車安全帶／高壓站、同業參考，皆以檔內 asOf 收盤與證交所／櫃買公布倍數算出。口播或寫稿講站牌與同業參考價格只引用這份數字並說評估日，'
+  + '不自行重算或改用持倉看板舊估值帶；status 不是 ok 的股票照 editorial-method 只講方向與條件。高壓站是警報器不是目標價，三站與前瞻參考不平均。'
+
 function researchNewsReceipts(root, contract, receipts, makeReceipt) {
   if (!isCodeFirst(contract)) return []
   const relative = `${contract.episodeArg}/editorial-intake-sources/research/research-news.json`
@@ -1878,6 +1900,7 @@ function makeBriefPayload(
         ...(contract.slotType === 'wed' && Number(contract.episode) >= 55
           ? [hasCourseTransferUpdate(contract) ? Number(contract.episode) >= 59 ? COURSE_TRANSFER_UPDATE_POLICY_CURRENT : COURSE_TRANSFER_UPDATE_POLICY_LEGACY : COURSE_TRANSFER_POLICY] : []),
         ...(Number(contract.episode) >= FORWARD_VALUATION_SINCE_EPISODE ? [FORWARD_VALUATION_POLICY] : []),
+        ...(requiredInputs.some((input) => input.role === 'valuation_v1_stations') ? [VALUATION_V1_STATIONS_POLICY] : []),
         ...(codeFirst ? [
           '觀點同時承接 voice_profile／audience_and_tone 的人設、research_news 的可追溯媒體線索、error_ledger／selection_validation_report 的已驗教訓；排名與媒體說法都不直接等於結論。',
           'research_news 的 coverage／gaps 與 articles 分開讀：來源抓完不代表研究完整；RSS 標題或摘要不當完整觀點。補查原文須留下 URL、發布與取得時間、原句和採用理由，進同集 review，不能用取得時間冒充歷史公告。',
@@ -2086,6 +2109,7 @@ export function buildCoworkBrief({
   receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, true))
   receipts.push(...candidateFinancialReceipts(root, contract, receipts, makeReceipt, 'market'))
   receipts.push(...researchNewsReceipts(root, contract, receipts, makeReceipt))
+  receipts.push(...valuationStationReceipts(root, contract, makeReceipt))
 
   const roles = receipts.map((receipt) => receipt.role)
   if (new Set(roles).size !== roles.length) fail('required_inputs role 不得重複')
