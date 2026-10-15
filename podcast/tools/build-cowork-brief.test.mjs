@@ -14,6 +14,7 @@ import {
   resolvePriorActualTranscript,
   researchVoiceRoleLeaks,
   researchBriefBinds,
+  VALUATION_V1_STATIONS_FILE,
 } from './build-cowork-brief.mjs'
 import { checkCoworkBrief } from './check-cowork-brief.mjs'
 import { checkEditorialIntake } from './check-editorial-intake.mjs'
@@ -3095,8 +3096,8 @@ function methodFixtures(t, episodeNumber) {
 
 // Codex R18：週五第二段要對「上一個週五怎麼講」。prior_actual_transcript 是播出日前最近一集已發布的實錄，
 // 週五集時多半是週三，所以另有 parent_friday_transcript，由唯一 resolver 找上一個週五再取那一集的實錄。
-function parentFridayFixture(t, { ep50Transcript = true } = {}) {
-  const fixture = methodFriFixture(t, 62)
+function parentFridayFixture(t, { ep50Transcript = true, episodeNumber = 62 } = {}) {
+  const fixture = methodFriFixture(t, episodeNumber)
   rewriteFixtureJson(fixture, 'episode-registry.json', registry => {
     registry.episodes.ep50 = { episode: 50, air_date: '2026-08-28', weekday: 'fri', slot_type: 'fri',
       previous_published_episode: 'ep49', status: 'published', exception: null }
@@ -4168,3 +4169,61 @@ test('IMAP 延後狀態兩 phase 同版且禁止 late packet 補缺；已有 bri
   fs.unlinkSync(path.join(ready.root, 'ep63/cowork/industry-map-packet.json'))
   assert.throws(() => methodBuild(ready, 'wed', 'research'), /IMAP_BINDING_PACKET_SHA_DRIFT/)
 })
+
+// 2026-10-16 本人裁示 EP64 要講估值三把尺 v1 的站牌價格：站牌凍結資料走固定路徑，有檔才綁。
+const stationsPacket = (overrides = {}) => ({
+  schema: 'p3-valuation-v1-stations/1', asOf: '2026-09-03',
+  stocks: [{ code: '3231', name: '緯創', market: 'TWSE', status: 'ok', ruler: 'PE',
+    stations: { boarding: 187.0, belt: 211.0, pressure: 238.0 } }],
+  ...overrides,
+})
+
+test('EP64 週五：valuation-v1-stations 有檔才綁 SHA 並帶站牌政策，checker 通過、改檔判紅；沒檔照舊', t => {
+  const fixture = parentFridayFixture(t, { episodeNumber: 64 })
+  const { root, episodeArg: ep } = fixture
+  const hasPolicy = brief => brief.guardrails.source_policy.some(text => text.startsWith('valuation_v1_stations 是估值三把尺 v1'))
+  const without = methodBuild(fixture, 'fri', 'research')
+  assert.equal(without.required_inputs.some(input => input.role === 'valuation_v1_stations'), false)
+  assert.equal(hasPolicy(without), false)
+
+  const file = path.join(root, ep, VALUATION_V1_STATIONS_FILE)
+  writeJson(file, stationsPacket())
+  const research = methodBuild(fixture, 'fri', 'research')
+  const bound = research.required_inputs.find(input => input.role === 'valuation_v1_stations')
+  assert.deepEqual({ path: bound.path, sha256: bound.sha256, bytes: bound.bytes },
+    { path: `${ep}/${VALUATION_V1_STATIONS_FILE}`, sha256: sha256File(file), bytes: fs.statSync(file).size })
+  assert.equal(hasPolicy(research), true)
+  // 加了這筆，其餘輸入不變。
+  assert.deepEqual(research.required_inputs.filter(input => input.role !== 'valuation_v1_stations'), without.required_inputs)
+
+  writeCoworkBrief({ podcastDir: root, brief: research })
+  const check = () => checkCoworkBrief({ podcastDir: root, episodeArg: ep, phase: 'research',
+    verifySelectionValidation: stubVerifier([`${ep}/biaotai-scan.json`]) })
+  const checked = check()
+  assert.equal(checked.ok, true, checked.errors.join('\n'))
+  writeJson(file, stationsPacket({ asOf: '2026-09-02' }))
+  const drifted = check()
+  assert.equal(drifted.ok, false)
+  assert.match(drifted.errors.join('\n'), /valuation_v1_stations/u)
+})
+
+test('valuation-v1-stations：EP64 前的週五即使有檔也不綁', t => {
+  const fixture = parentFridayFixture(t)
+  writeJson(path.join(fixture.root, fixture.episodeArg, VALUATION_V1_STATIONS_FILE), stationsPacket())
+  const research = methodBuild(fixture, 'fri', 'research')
+  assert.equal(research.required_inputs.some(input => input.role === 'valuation_v1_stations'), false)
+  assert.equal(research.guardrails.source_policy.some(text => text.startsWith('valuation_v1_stations')), false)
+})
+
+for (const [label, packet] of [
+  ['schema 不對', stationsPacket({ schema: 'other/1' })],
+  ['stocks 空', stationsPacket({ stocks: [] })],
+  ['評估日晚於播出日', stationsPacket({ asOf: '2026-09-05' })],
+  ['評估日格式不對', stationsPacket({ asOf: '2026/09/03' })],
+]) {
+  test(`valuation-v1-stations 格式擋下：${label}`, t => {
+    const fixture = parentFridayFixture(t, { episodeNumber: 64 })
+    writeJson(path.join(fixture.root, fixture.episodeArg, VALUATION_V1_STATIONS_FILE), packet)
+    assert.throws(() => methodBuild(fixture, 'fri', 'research'), /valuation_v1_stations 必須是/u)
+  })
+}
