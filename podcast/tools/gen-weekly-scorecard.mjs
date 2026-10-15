@@ -237,9 +237,10 @@ const countLabel = (up, down, flat) => `${up} 紅 ${down} 綠${flat ? ` ${flat} 
 const best = [...allRows].sort((left, right) => right.cumulative.display_return_pct - left.cumulative.display_return_pct)[0]
 const worst = [...allRows].sort((left, right) => left.cumulative.display_return_pct - right.cumulative.display_return_pct)[0]
 
-// 本週窗口（抬頭那行）。固定補零成 MM/DD，寬度才不會隨月份跳動——抬頭是 white-space:nowrap，
-// 只剩 23px 餘裕（960px 可用、實測 937px），變寬就會被 .card 的 overflow:hidden 靜默裁掉。
-// 所以 render QA 的 out-of-bounds 清單一定要含 .eb，別把這行拿掉。
+// 本週窗口（抬頭第二行尾）。兩端印 YYYY-MM-DD(Ddd)，由 ISO 程式算星期，寬度固定不隨月份跳動。
+// 抬頭是 white-space:nowrap，變寬會被 .card 的 overflow:hidden 靜默裁掉——assertHeaderFits 量
+// 剩餘寬度（2026-10-15 實測 MM/DD 版 658px、完整日期版 872px，960px 可用）。
+// 垂直只剩約 15px，不能另起一行放窗口；render QA 的 out-of-bounds 清單一定要含 .eb，別把這行拿掉。
 const weekWindowLabel = buildWeekWindowLabel(data.window)
 const nextCheckpointLabel = cardDateLabel(addCalendarDays(data.window.end, 7))
 

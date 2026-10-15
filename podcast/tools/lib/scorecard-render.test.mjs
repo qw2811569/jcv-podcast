@@ -13,8 +13,28 @@ import {
   weekWindowLabel,
 } from './scorecard-render.mjs'
 
-test('本週窗口固定補零成 MM/DD，寬度才不隨月份跳動', () => {
-  assert.equal(weekWindowLabel({ week_start: '2026-07-21', end: '2026-07-28' }), '07/21–07/28')
+test('本週窗口兩端印完整 YYYY-MM-DD(Ddd)，星期由 ISO 程式算（EP63 卡面審 B5）', () => {
+  assert.equal(
+    weekWindowLabel({ week_start: '2026-10-06', end: '2026-10-13' }),
+    '2026-10-06(Tue)–2026-10-13(Tue)',
+  )
+  // 跨年、非週二起訖：星期必須真的算，不能寫死 Tue
+  assert.equal(
+    weekWindowLabel({ week_start: '2026-12-30', end: '2027-01-04' }),
+    '2026-12-30(Wed)–2027-01-04(Mon)',
+  )
+  // 與同卡其他日期同一個 formatter
+  assert.equal(
+    weekWindowLabel({ week_start: '2026-07-21', end: '2026-07-28' }),
+    `${cardDateLabel('2026-07-21')}–${cardDateLabel('2026-07-28')}`,
+  )
+})
+
+test('本週窗口拒收非 ISO 或倒置的日期，不得印出殘缺標籤', () => {
+  assert.throws(() => weekWindowLabel({ week_start: '10/06', end: '2026-10-13' }))
+  assert.throws(() => weekWindowLabel({ week_start: '2026-10-06' }))
+  assert.throws(() => weekWindowLabel({ week_start: '2026-10-13', end: '2026-10-13' }), /起日必須早於截止日/)
+  assert.throws(() => weekWindowLabel({ week_start: '2026-10-14', end: '2026-10-13' }), /起日必須早於截止日/)
 })
 
 test('內部 status 可留在資料層，但三種狀態在公開卡一律不印', () => {
