@@ -1,0 +1,12 @@
+[Unit]
+Description=Podcast lane results and output deadlines watchdog
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/chenkuichen/app/jcv-podcast/podcast
+ExecStart=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node /home/chenkuichen/app/jcv-podcast/podcast/tools/lane-health-watch.mjs
+Environment=PODCAST_NOTIFY_ISOLATE_SECONDARY=1
+Environment=TZ=Asia/Taipei
+Environment=PODCAST_DISABLE_DESKTOP_ALERT=1
+UMask=0077
+TimeoutStartSec=60s

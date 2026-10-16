@@ -146,3 +146,11 @@ test('lost create response never creates a duplicate even if search has not inde
   await assert.rejects(f.run(), /CREATE_UNCERTAIN/u)
   assert.equal(f.state.writes, 1)
 })
+
+test('交付 receipt 必須保留 exact source version 供受控重同步比對', async () => {
+  const f = mock()
+  const sourceVersion = { script_sha256: 'a'.repeat(64), title_sha256: 'b'.repeat(64) }
+  const result = await syncRecordingNotion({ client: f.client, episode: 'ep55', projection: projection(),
+    sourceVersion, save: async () => {} })
+  assert.deepEqual(result.source_version, sourceVersion)
+})

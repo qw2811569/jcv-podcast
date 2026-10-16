@@ -10,7 +10,7 @@ export function productionLockPath(podcastDir) {
 }
 
 // 撞鎖時判斷持有者是否還在，三個條件都要成立：
-// 1. 鎖檔內容是 PID；2. ps 找得到它，而且是 node 正在執行會拿這把鎖的腳本（排程 tick、人工 delivery，
+// 1. 鎖檔內容是 PID；2. ps 找得到它，而且是 node 正在執行會拿這把鎖的腳本（排程 tick、人工 delivery、受控 author 補寫、staged Notion 同步，
 //    或換正式檔的上線工具 deploy-staged.mjs：它在換檔期間持有這把鎖）——只看命令列「提到」檔名的程序（shell 包裝、grep）不算；
 // 3. 它比鎖檔早啟動。正當的持有者一定先啟動、後拿鎖；PID 被重用的新程序（包括同名的另一個實例）
 //    一定在原持有者死後才啟動，也就晚於鎖檔時間。啟動時刻用 ps 的 lstart（核心記下的啟動時間，LC_ALL=C 固定格式），
@@ -20,7 +20,7 @@ export function productionLockPath(podcastDir) {
 export function isHolderCommand(command) {
   const tokens = String(command ?? '').trim().split(/\s+/u)
   if (path.basename(tokens[0] ?? '') !== 'node') return false
-  return tokens.slice(1).some(token => /(?:^|\/)(?:run-podcast-(?:production-tick|delivery-job)|deploy-staged)\.mjs$/u.test(token))
+  return tokens.slice(1).some(token => /(?:^|\/)(?:run-podcast-(?:production-tick|delivery-job|author-job)|sync-staged-recording-notion|deploy-staged)\.mjs$/u.test(token))
 }
 const LSTART = /^\s*([A-Z][a-z]{2} [A-Z][a-z]{2} [ \d]\d \d{2}:\d{2}:\d{2} \d{4})\s+(.*)$/su
 export function lockHolderAlive(holder, { lockMtimeMs = null, run = spawnSync } = {}) {
