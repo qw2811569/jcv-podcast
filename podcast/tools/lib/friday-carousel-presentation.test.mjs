@@ -242,7 +242,7 @@ test('週一休市與正常週：同一份模板、不同週次，producer 重�
   }
 })
 
-test('空 Q1：CASH 寫「埋伏 0 檔」、漏發寫「未發行」，都通過 hybrid 文案 gate 且不能互換', () => {
+test('空 Q1：CASH 與漏發研究結論保留各自資料狀態，通過 hybrid 文案 gate', () => {
   const base = FRIDAY_CLOSED()
   const cash = { ...base.cardData, q1_research_issuance: { state: 'CASH' } }
   const cashHtml = renderFridayCarouselHtml(cash, base.options)
@@ -257,8 +257,10 @@ test('空 Q1：CASH 寫「埋伏 0 檔」、漏發寫「未發行」，都通過
   assert.match(inner(section(cashHtml, 'cover'), 'p', 'cover-sub'), /下週 3 檔/u)
   assert.match(visible(articles(missedHtml)[0][2]), /不選股/u)
   assert.match(inner(section(issuedHtml, 'cover'), 'p', 'cover-sub'), /下週 4 檔/u)
-  // gate 有牙：CASH 卡面拿去當漏發週驗、漏發卡面拿去當 CASH 驗，都要紅。
-  assert.notDeepEqual(evaluateHybridCarouselCopy(copyInputs(cashHtml, cash, 'MISSED_ISSUANCE')), [])
+  // R068 兩者都顯示一次「不選股」，真實發行狀態留在資料；負例仍必須擋住把漏發改說 0 檔。
+  assert.match(articles(cashHtml)[0][2], /<h3>不選股<\/h3>/u)
+  assert.notDeepEqual(evaluateHybridCarouselCopy({ ...copyInputs(missedHtml, base.cardData, 'MISSED_ISSUANCE'),
+    q1QuadrantText: '① 埋伏股 0 檔', forwardRenderedText: '埋伏 0 檔' }), [])
   assert.equal(base.cardData.q1_research_issuance.state,'MISSED_ISSUANCE')
   assert.equal(cash.q1_research_issuance.state,'CASH')
 
@@ -417,4 +419,52 @@ test('R068 return clocks and correction explanations stay off the card',()=>{
  const {cardData,options}=FRIDAY_CLOSED(),html=renderFridayCarouselHtml(cardData,{...options,revealCorrection:'前集更正：只放內部收據'})
  for(const s of Object.values(REVEAL_CLOCK_LABELS))assert(!html.includes('>'+s+'<'),s)
  assert(!html.includes('前集更正：只放內部收據'))
+})
+
+
+const q1Heading = (html) => visible(articles(html)[0][2].match(/<h3>([\s\S]*?)<\/h3>/u)[1])
+
+test('Q1 public CASH is one short no-stock conclusion after cleanup', () => {
+  const { cardData, options } = FRIDAY_CLOSED()
+  for (const conclusion of [undefined, { kind: 'STOCK', mutually_signed: true }]) {
+    const input = { ...cardData, q1_research_issuance: { state: 'CASH', research_conclusion: conclusion } }
+    const before = JSON.stringify(input)
+    const html = renderFridayCarouselHtml(input, options)
+    assert.equal(q1Heading(html), '不選股')
+    assert.equal((visible(html).match(/不選股/gu) ?? []).length, 1)
+    assert.doesNotMatch(visible(articles(html)[0][2]), /值得埋伏|有候選|未發行/u)
+    assert.equal(JSON.stringify(input), before)
+    assert.deepEqual(evaluateHybridCarouselCopy(copyInputs(html, input, null)), [])
+  }
+})
+
+test('Q1 public research CASH and STOCK stay short for both signature states after cleanup', () => {
+  const { cardData, options } = FRIDAY_CLOSED()
+  for (const kind of ['CASH', 'STOCK']) {
+    for (const mutually_signed of [false, true]) {
+      const input = { ...cardData, q1_research_issuance: { state: 'MISSED_ISSUANCE', research_conclusion: { kind, mutually_signed, stock_id: '9911', name: '合成候選' } } }
+      const before = JSON.stringify(input)
+      const html = renderFridayCarouselHtml(input, options)
+      const expected = kind === 'CASH' ? '不選股' : '有候選'
+      assert.equal(q1Heading(html), expected)
+      assert.equal((visible(html).match(new RegExp(expected, 'gu')) ?? []).length, 1)
+      assert.doesNotMatch(visible(html), /本週研究結論|研究主線有候選|未正式發行|雙方未簽核|9911|合成候選/u)
+      assert.equal(JSON.stringify(input), before)
+      assert.deepEqual(evaluateHybridCarouselCopy(copyInputs(html, input, 'MISSED_ISSUANCE')), [])
+    }
+  }
+})
+
+test('Q1 public VOID terminals cannot become CASH even with a stale CASH research field', () => {
+  const { cardData, options } = FRIDAY_CLOSED()
+  for (const state of ['VOID_CALENDAR', 'VOID_SOURCE']) {
+    const input = { ...cardData, q1_research_issuance: { state, research_conclusion: { kind: 'CASH', mutually_signed: false } } }
+    const before = JSON.stringify(input)
+    const html = renderFridayCarouselHtml(input, options)
+    assert.equal(q1Heading(html), '未發行')
+    assert.doesNotMatch(visible(articles(html)[0][2]), /不選股|現金|空手|CASH|值得埋伏|有候選/u)
+    assert.equal(JSON.stringify(input), before)
+    // 原 gate 對所有 process terminal 仍要求研究結論；本修復不把作廢偽裝成 CASH 來取得 PASS。
+    assert.deepEqual(evaluateHybridCarouselCopy(copyInputs(html, input, state)), ['R067 Q1 缺可見研究結論'])
+  }
 })

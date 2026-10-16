@@ -5,9 +5,11 @@ import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import { chromium } from 'playwright'
+import { installCardFontResourceTracker, readCardFontIntegrity } from './lib/card-font-integrity.mjs'
+import { WEEKLY_EVENT_FONT_CONTRACT, weeklyEventFontContractErrors } from './lib/weekly-event-font-contract.mjs'
 
 import { episodeContext, parseValueArgs, playwrightLaunchOptions } from './lib/episode-artifacts.mjs'
 import {
@@ -39,7 +41,7 @@ try {
   cli = parseValueArgs(process.argv.slice(2), ['--episode', '--stage', '--series-dir', '--out-dir'])
   if (!cli.episode) throw new Error('缺 --episode')
   if (!['review', 'release'].includes(cli.stage)) throw new Error('--stage 必須 review 或 release')
-  episode = episodeContext(cli.episode)
+  episode = episodeContext(cli.episode, { mustExist: !cli['series-dir'] })
 } catch (error) {
   console.error(`${error.message}\n${usage}`)
   process.exit(2)
@@ -79,14 +81,23 @@ try {
   const seriesRoles = seriesRolesFromCards(expected.cards)
 
   const browser = await chromium.launch(playwrightLaunchOptions(chromium))
+  const renderQa = { schema_version: 'weekly-events-render-qa/v1', cards: [] }
   try {
     for (const card of [expected.cover, ...expected.cards]) {
       const page = await browser.newPage({ viewport: { width: 1200, height: 1200 }, deviceScaleFactor: 1 })
       try {
-        const captureCss = `<style>.card{display:none!important;margin-top:0!important}.card:nth-of-type(${card.index}){display:flex!important}</style>`
-        const captureHtml = html.replace('</head>', `${captureCss}</head>`)
-        await page.setContent(captureHtml, { waitUntil: 'networkidle' })
+        const tracker = await installCardFontResourceTracker(page)
+        // A real file origin is required for the bundled file:// font URLs.
+        // about:blank + setContent silently paints system fallback glyphs.
+        await page.goto(pathToFileURL(htmlPath).href, { waitUntil: 'networkidle' })
         await page.evaluate(() => document.fonts?.ready)
+        const fonts = await page.evaluate(() => Object.fromEntries([...document.fonts].map((face) => [face.family, face.status === 'loaded'])))
+        const integrity = await readCardFontIntegrity(page, tracker)
+        const fontErrors = weeklyEventFontContractErrors(integrity, fonts)
+        if (fontErrors.length) throw new Error(fontErrors.join('；'))
+        renderQa.font_contract = { id: WEEKLY_EVENT_FONT_CONTRACT, status: 'PASS', loaded: fonts }
+        renderQa.font_integrity = integrity
+        await page.addStyleTag({ content: `.card{display:none!important;margin-top:0!important}.card:nth-of-type(${card.index}){display:flex!important}` })
         await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))))
         const cards = page.locator('.card')
         if (await cards.count() !== seriesRoles.length) {
@@ -99,7 +110,7 @@ try {
         }
         const overflow = await locator.evaluate((element) => {
           const cardRect = element.getBoundingClientRect()
-          const selectors = ['.top', '.series-row', '.chapter', '.cover-scope', '.clock', 'h1', '.fact', '.watch-box', '.detail-grid', '.detail', '.detail-text', '.known', '.foot']
+          const selectors = ['.top', '.series-row', '.chapter', '.cover-scope', '.clock', '.measurement-window', '.measurement-window span', 'h1', '.fact', '.watch-box', '.detail-grid', '.detail', '.detail-text', '.known', '.foot']
           return selectors.flatMap((selector) => [...element.querySelectorAll(selector)].flatMap((node) => {
               const rect = node.getBoundingClientRect()
               const outside = rect.left < cardRect.left - 1 || rect.right > cardRect.right + 1 || rect.top < cardRect.top - 1 || rect.bottom > cardRect.bottom + 1
@@ -147,6 +158,13 @@ try {
         }
         const out = path.join(outDir, seriesCardFilename(episode.label, card.index, card.role, profile))
         await locator.screenshot({ path: out, animations: 'disabled' })
+        // Scale the same painted surface; no alternate mobile typography or data.
+        await locator.evaluate((element) => { element.style.transformOrigin = 'top left'; element.style.transform = 'scale(0.2222222222222222)' })
+        const thumbnailDir = path.join(outDir, '240')
+        fs.mkdirSync(thumbnailDir, { recursive: true })
+        const thumbnail = path.join(thumbnailDir, path.basename(out))
+        await locator.screenshot({ path: thumbnail, animations: 'disabled' })
+        renderQa.cards.push({ role: card.role, file: path.basename(out), size: [1080, 1080], thumbnail: path.relative(outDir, thumbnail), thumbnail_size: [240, 240] })
         const label = card.role === 'cover' ? `${card.date_range}｜${card.headline}` : `${card.date_label}｜${card.title}`
         console.log(`  ${card.index}/${seriesRoles.length} ${label}｜${path.basename(out)}`)
       } finally {
@@ -156,6 +174,7 @@ try {
   } finally {
     await browser.close()
   }
+  fs.writeFileSync(path.join(outDir, 'render-qa.json'), serializeJson(renderQa))
   console.log(`RENDERED: ${path.relative(process.cwd(), htmlPath)}（stage=${cli.stage}）`)
 } catch (error) {
   console.error(`RENDER FAIL: ${error.message}`)

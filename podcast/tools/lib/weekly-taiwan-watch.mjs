@@ -908,6 +908,24 @@ function assertEventReviewSourcesWithinWindow(editorial, eventMap, sourceMap) {
   }
 }
 
+function priceWindowFromSources(slot, event, sourceMap) {
+  if (!slot.price_window_source_ids) return null
+  const allowed = new Set(event.evidence_groups
+    .filter((group) => !slot.evidence_claim_ids || slot.evidence_claim_ids.includes(group.claim_id))
+    .flatMap((group) => group.source_ids))
+  const dates = slot.price_window_source_ids.map((id) => {
+    const source = sourceMap.get(id)
+    if (!source || !allowed.has(id) || source.kind !== 'official') {
+      throw new Error(`價格窗 price_window source ${id} 必須是該事件已選 claim 的官方來源`)
+    }
+    const date = source.published_or_updated_at
+    assertIsoDate(date, `價格窗 source ${id} 日期`)
+    return date
+  }).sort()
+  if (dates[0] === dates.at(-1)) throw new Error('價格窗 price_window 必須有兩個不同收盤日')
+  return { start: dates[0], end: dates.at(-1), source_ids: [...slot.price_window_source_ids] }
+}
+
 export function buildWeeklyTaiwanWatch(input, { requireApproval = false } = {}) {
   validateWeeklyTaiwanWatchInputs(input, { requireApproval })
   const { feedRaw, calendar, calendarRaw, editorial, editorialRaw } = input
@@ -961,6 +979,8 @@ export function buildWeeklyTaiwanWatch(input, { requireApproval = false } = {}) 
         section: slot.section ?? 'preview',
         date_label: slot.date_label?.trim() ?? eventDateLabel(event),
         time_label: Object.hasOwn(slot, 'time_label') ? slot.time_label?.trim() ?? null : timeLabel(event),
+        ...(slot.date_window_label ? { date_window_label: slot.date_window_label.trim() } : {}),
+        ...(slot.price_window_source_ids ? { price_window: priceWindowFromSources(slot, event, sourceMap) } : {}),
         title: event.title,
         ...(slot.headline ? { headline: slot.headline.trim() } : {}),
         ...(slot.chapter ? { chapter: slot.chapter.trim() } : {}),

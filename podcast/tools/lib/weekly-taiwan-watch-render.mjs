@@ -1,4 +1,5 @@
 import { cardFontUrl } from './card-font-paths.mjs'
+import { cardDateLabel } from './episode-artifacts.mjs'
 import { FAMILY_ID, seriesProfileFromName } from './weekly-taiwan-watch.mjs'
 
 const EVENT_REVIEW_DETAIL_TEXT_STYLE = Object.freeze({
@@ -225,14 +226,18 @@ function renderEventCard(card, position, data, windowLabel) {
     visibleCopyLength > 150 || (/[A-Za-z]/u.test(displayTitle) && visibleCopyLength > 140) ? ' dense' : ''
   const chapter = card.chapter ? `<div class="chapter">${escapeHtml(card.chapter)}</div>` : ''
   const detailGridClass = card.details.length === 4 ? 'detail-grid four-details' : 'detail-grid'
+  const dateWindowClass = card.price_window ? ' split-windows' : ''
+  const dateWindow = card.price_window
+    ? `<div class="measurement-window"><b>${escapeHtml(card.date_window_label ?? '事件日')}</b><span>${escapeHtml(card.date_label.replace(' 至 ', '→'))}</span></div><div class="measurement-window"><b>價格窗</b><span>${cardDateLabel(card.price_window.start)}→${cardDateLabel(card.price_window.end)}</span></div>`
+    : `<div class="date${rangeClass}">${escapeHtml(card.date_label)}</div>${time ? `\n    ${time}` : ''}`
   return `<section class="card event-card${dark}${denseClass}" data-role="${escapeHtml(card.role)}" data-event-id="${escapeHtml(card.event_id)}">
   <header class="top">
     <span><b>韭菜之聲 EP.${episodeNumber(data.episode)}</b> · ${escapeHtml(profile.seriesName)}</span>
     <span>${windowLabel} · ${card.index}/${total}</span>
   </header>
   <div class="series-row"><span class="series-tag">${sectionTag}</span><span class="folio">${String(card.index).padStart(2, '0')}</span></div>${chapter ? `\n  ${chapter}` : ''}
-  <div class="clock">
-    <div class="date${rangeClass}">${escapeHtml(card.date_label)}</div>${time ? `\n    ${time}` : ''}
+  <div class="clock${dateWindowClass}">
+    ${dateWindow}
   </div>
   <h1 class="${titleClass}">${titleMarkup(displayTitle)}</h1>
   <p class="fact" data-fact>${proseMarkup(displayFact)}</p>
@@ -268,8 +273,7 @@ export function renderWeeklyTaiwanWatchHtml(data, { reviewStatus = 'pending' } =
   <style>
     
     @font-face{font-family:'Noto Sans TC Local';src:url('${cardFontUrl('NotoSansTC-VariableFont_wght.ttf')}') format('truetype');font-style:normal;font-weight:100 900;font-display:block}
-    @font-face{font-family:'Noto Sans TC';src:url('${cardFontUrl('NotoSansTC-VariableFont_wght.ttf')}');font-weight:100 900}
-@font-face{font-family:'Noto Serif TC';src:url('${cardFontUrl('NotoSerifTC-VariableFont_wght.ttf')}');font-weight:100 900}
+@font-face{font-family:'Noto Serif TC';src:url('${cardFontUrl('NotoSerifTC-VariableFont_wght.ttf')}') format('truetype');font-style:normal;font-weight:100 900;font-display:block}
 @font-face{font-family:'Gloock';src:url('${cardFontUrl('Gloock-Regular.ttf')}') format('truetype');font-style:normal;font-weight:400;font-display:block}
     @font-face{font-family:'PlexMono';src:url('${cardFontUrl('IBMPlexMono-Regular.ttf')}') format('truetype');font-style:normal;font-weight:400;font-display:block}
     @font-face{font-family:'PlexMonoB';src:url('${cardFontUrl('IBMPlexMono-Bold.ttf')}') format('truetype');font-style:normal;font-weight:700;font-display:block}
@@ -280,19 +284,23 @@ export function renderWeeklyTaiwanWatchHtml(data, { reviewStatus = 'pending' } =
     .card{width:1080px;height:1080px;position:relative;overflow:hidden;background:var(--cream);color:var(--ink);padding:52px 64px 48px;display:flex;flex-direction:column}
     .card+.card{margin-top:40px}
     .card.dark{background:var(--ink);color:var(--cream)}
-    .top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:baseline;font-family:'PlexMono',monospace;font-size:16px;letter-spacing:.2px;color:var(--micro)}
-    .top b{font-family:'Noto Sans TC Local';font-weight:900;color:var(--ink);letter-spacing:1px}
+    .top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:baseline;font-family:'PlexMono','Noto Sans TC Local',monospace;font-size:16px;letter-spacing:.2px;color:var(--micro)}
+    .top b{font-family:'PlexMonoB','Noto Sans TC Local';font-weight:900;color:var(--ink);letter-spacing:1px}
     .dark .top b{color:var(--cream)}
     .series-row{position:relative;z-index:2;margin-top:22px;display:flex;justify-content:space-between;align-items:center}
     .series-tag{display:inline-flex;align-items:center;min-height:42px;padding:7px 15px 8px;background:var(--orange);color:var(--cream);font-size:19px;font-weight:900;letter-spacing:2px}
-    .folio{font-family:'Gloock',serif;font-size:42px;color:var(--micro)}
+    .folio{font-family:'Gloock','Noto Sans TC Local',serif;font-size:42px;color:var(--micro)}
     .chapter{position:relative;z-index:2;margin-top:13px;font-family:'Noto Serif TC','Songti TC',serif;font-size:30px;line-height:1.25;font-weight:900;color:var(--orange);letter-spacing:2px}
     .clock{position:relative;z-index:2;margin-top:20px;display:flex;align-items:baseline;gap:28px;padding-bottom:18px;border-bottom:2px solid var(--line)}
     .dark .clock{border-color:var(--gloss)}
-    .date{font-family:'Gloock',serif;font-size:52px;letter-spacing:.5px;white-space:nowrap}
+    .clock.split-windows{display:grid;gap:6px;padding-bottom:12px}
+    .measurement-window{display:flex;align-items:baseline;gap:18px;font-size:28px;line-height:1.3;white-space:nowrap}
+    .measurement-window b{width:132px;flex:none;color:var(--orange);font-size:24px;font-weight:900}
+    .measurement-window span{font-family:'PlexMono','Noto Sans TC Local',sans-serif}
+    .date{font-family:'Gloock','Noto Sans TC Local',serif;font-size:52px;letter-spacing:.5px;white-space:nowrap}
     .date.range{font-size:36px;letter-spacing:0}
     .date.range + .time{font-size:21px;white-space:nowrap}
-    .time{font-family:'PlexMonoB',monospace;font-size:21px;font-weight:700;color:var(--orange);letter-spacing:.3px}
+    .time{font-family:'PlexMonoB','Noto Sans TC Local',monospace;font-size:21px;font-weight:700;color:var(--orange);letter-spacing:.3px}
     .event-card h1{position:relative;z-index:2;margin-top:22px;font-family:'Noto Serif TC','Songti TC',serif;font-size:64px;line-height:1.18;letter-spacing:8px;font-weight:900;max-width:930px}
     .event-card h1.has-latin{text-wrap:balance}
     .latin-run{letter-spacing:.5px;white-space:nowrap}
@@ -308,7 +316,7 @@ export function renderWeeklyTaiwanWatchHtml(data, { reviewStatus = 'pending' } =
     .event-card.dense .detail{padding:10px 16px 11px}
     .watch-box{position:relative;z-index:2;margin-top:20px;border-left:10px solid var(--orange);padding:18px 26px 20px;background:var(--line);min-height:156px;display:flex;flex-direction:column;justify-content:center}
     .dark .watch-box{background:var(--cream);color:var(--ink)}
-    .watch-label{font-family:'PlexMonoB',monospace;font-size:22px;font-weight:700;color:var(--orange);letter-spacing:2px}
+    .watch-label{font-family:'PlexMonoB','Noto Sans TC Local',monospace;font-size:22px;font-weight:700;color:var(--orange);letter-spacing:2px}
     .watch{margin-top:9px;font-family:'Noto Serif TC','Songti TC',serif;font-size:37px;line-height:1.42;font-weight:900;letter-spacing:1px}
     .detail-grid{position:relative;z-index:2;margin-top:17px;margin-bottom:16px;display:grid;grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(88px,1fr));gap:10px;min-height:286px;flex:1}
     .detail-grid.four-details{grid-template-rows:1.3fr repeat(3,1fr);gap:8px;min-height:300px}
@@ -316,28 +324,28 @@ export function renderWeeklyTaiwanWatchHtml(data, { reviewStatus = 'pending' } =
     .four-details .detail{padding:10px 16px 11px}
     .event-card[data-role="forward-4-close"] .detail{grid-template-columns:180px 1fr}
     .dark .detail{border-color:var(--gloss);background:var(--ink)}
-    .detail-label{font-family:'PlexMonoB',monospace;font-size:24px;line-height:1.2;font-weight:700;letter-spacing:1px;color:var(--orange)}
+    .detail-label{font-family:'PlexMonoB','Noto Sans TC Local',monospace;font-size:24px;line-height:1.2;font-weight:700;letter-spacing:1px;color:var(--orange)}
     .detail-text{font-family:'Noto Serif TC','Songti TC',serif;font-size:25px;line-height:1.32;font-weight:900}
     html[data-series="weekly-event-review"] .event-card .detail-text{font-size:28px;line-height:1.28}
     html[data-series="weekly-event-review"] .detail.stance{box-shadow:inset 8px 0 0 var(--orange)}
     .detail.hero .detail-text{font-family:'Gloock','Noto Serif TC','Songti TC',serif;font-size:42px;line-height:1.08;color:var(--orange);letter-spacing:1px}
     .known{position:relative;z-index:2;min-height:38px;margin-top:10px;display:flex;align-items:center;gap:16px;color:var(--gloss);font-size:19px}
-    .known b{color:var(--orange);font-family:'PlexMonoB';font-size:16px;letter-spacing:1px}
+    .known b{color:var(--orange);font-family:'PlexMonoB','Noto Sans TC Local';font-size:16px;letter-spacing:1px}
     .dark .known{color:var(--micro)}
     .cover-kicker{position:relative;z-index:2;margin-top:16px;font-family:'Noto Serif TC','Songti TC',serif;font-size:27px;line-height:1.3;font-weight:900;letter-spacing:1px;color:var(--orange)}
     .cover-scope{position:relative;z-index:2;margin-top:8px;font-family:'Noto Serif TC','Songti TC',serif;font-size:34px;line-height:1.2;font-weight:900;color:var(--ink)}
-    .cover-range{position:relative;z-index:2;margin-top:4px;font-family:'Gloock',serif;font-size:24px;color:var(--gloss)}
+    .cover-range{position:relative;z-index:2;margin-top:4px;font-family:'Gloock','Noto Sans TC Local',serif;font-size:24px;color:var(--gloss)}
     .cover-card h1{position:relative;z-index:2;flex:1 1 auto;display:flex;align-items:center;margin-top:13px;font-family:'Noto Serif TC','Songti TC',serif;font-size:168px;line-height:1.02;letter-spacing:8px;font-weight:900;max-width:940px;text-wrap:balance}${dynamicCoverHeadingStyle}
     .cover-question{position:relative;z-index:2;margin-top:26px;border-left:10px solid var(--orange);padding:18px 24px 20px;background:var(--line)}
     .cover-question p{margin-top:6px;font-family:'Noto Serif TC','Songti TC',serif;font-size:31px;line-height:1.34;font-weight:900}
     .cover-events{position:relative;z-index:2;margin-top:11px;margin-bottom:4px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:7px 13px;min-height:240px;flex:none}
     .cover-event{min-height:115px;padding:9px 14px 10px;border-top:5px solid var(--orange);background:var(--cream)}
-    .cover-event-meta{font-family:'PlexMonoB',monospace;font-size:14px;letter-spacing:.35px;color:var(--orange)}
+    .cover-event-meta{font-family:'PlexMonoB','Noto Sans TC Local',monospace;font-size:14px;letter-spacing:.35px;color:var(--orange)}
     .cover-event-title{margin-top:4px;font-family:'Noto Serif TC','Songti TC',serif;font-size:18px;line-height:1.2;font-weight:900;letter-spacing:1px}
     .cover-event-lens{margin-top:5px;font-family:'Noto Sans TC Local',sans-serif;font-size:14px;line-height:1.28;color:var(--gloss)}
     .cover-event-lens b{font-weight:900;color:var(--ink)}
     .cover-watermark{position:relative;z-index:1;height:100px;flex:none;overflow:hidden;display:flex;align-items:center;justify-content:flex-end;color:var(--ink);opacity:.045;font-family:'Noto Serif TC','Songti TC',serif;font-size:150px;line-height:.68;font-weight:900;letter-spacing:16px;white-space:nowrap;pointer-events:none}
-    .foot{position:relative;z-index:2;margin-top:auto;padding-top:15px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:24px;color:var(--micro);font-family:'PlexMono',monospace;font-size:13px;line-height:1.35}
+    .foot{position:relative;z-index:2;margin-top:auto;padding-top:15px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:24px;color:var(--micro);font-family:'PlexMono','Noto Sans TC Local',monospace;font-size:13px;line-height:1.35}
     .foot span:last-child{text-align:right}
     .foot .source-footer{flex:1;text-align:left;font-size:12px;overflow-wrap:anywhere}
     .dark .foot{border-color:var(--gloss)}

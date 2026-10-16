@@ -198,6 +198,11 @@
             "minLength": 3,
             "maxLength": 70
           },
+          "date_window_label": { "type": "string", "minLength": 2, "maxLength": 12 },
+          "price_window_source_ids": {
+            "type": "array", "minItems": 2, "uniqueItems": true,
+            "items": { "type": "string", "minLength": 1 }
+          },
           "tone": {
             "enum": ["light", "dark"]
           },
