@@ -1820,6 +1820,7 @@ class OfficialFetcher:
         max_age_seconds: int | None = None,
         frozen_as_of_cache: bool = False,
         bypass_cache: bool = False,
+        refetch_invalid_cache: bool = False,
     ) -> Any:
         cache_path = self.cache_dir / cache_name
         cache_is_fresh = bool(
@@ -1845,7 +1846,10 @@ class OfficialFetcher:
                     # before replacing the cache.  This keeps historical exact
                     # snapshots reproducible without pinning every later Friday
                     # run to the first generic twse_ind/tpex_ind file on disk.
-                    if not frozen_as_of_cache:
+                    # Flow callers also opt in: pre-publication responses from
+                    # older runs must be revalidated and fetched again, rather
+                    # than pinning every later preview to the same empty file.
+                    if not (frozen_as_of_cache or refetch_invalid_cache):
                         raise
                     cache_hit = False
                     transport = "urllib"
@@ -2149,8 +2153,24 @@ def fetch_flow_day(
         "https://www.tpex.org.tw/www/zh-tw/insti/dailyTrade"
         f"?date={urllib.parse.quote(slash(day))}&type=Daily&response=json"
     )
-    twse = fetcher.json("TWSE T86", twse_url, f"t86_{compact_day}.json")
-    tpex = fetcher.json("TPEx insti/dailyTrade", tpex_url, f"tpexinsti_{compact_day}.json")
+    def validate_flow(
+        body: dict[str, Any], label: str,
+        parser: Callable[[dict[str, Any]], dict[str, Any]],
+    ) -> None:
+        validate_exact_date(body, day, label)
+        if not parser(body):
+            raise DataAbort(f"{date_label(day)} {label} 法人資料尚未完整；不得寫入 cache")
+
+    twse = fetcher.json(
+        "TWSE T86", twse_url, f"t86_{compact_day}.json",
+        validator=lambda body: validate_flow(body, "TWSE T86", parse_twse_flows),
+        refetch_invalid_cache=True,
+    )
+    tpex = fetcher.json(
+        "TPEx insti/dailyTrade", tpex_url, f"tpexinsti_{compact_day}.json",
+        validator=lambda body: validate_flow(body, "TPEx insti/dailyTrade", parse_tpex_flows),
+        refetch_invalid_cache=True,
+    )
     validate_exact_date(twse, day, "TWSE T86")
     validate_exact_date(tpex, day, "TPEx insti/dailyTrade")
     twse_rows = parse_twse_flows(twse)
