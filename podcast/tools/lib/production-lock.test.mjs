@@ -53,6 +53,19 @@ test('isHolderCommand：只認 node 執行 tick／delivery／上線工具；只�
   assert.equal(isHolderCommand('node /x/run-podcast-production-tick.mjs.bak'), false)
 })
 
+test('production lock recognizes authorized resume and staged-sync owners without accepting wrappers', () => {
+  const started = 'Fri Oct 16 19:00:00 2026'
+  for (const file of ['run-podcast-author-job.mjs', 'sync-staged-recording-notion.mjs']) {
+    assert.equal(isHolderCommand(`node /x/${file}`), true)
+    assert.equal(lockHolderAlive('4242', { run: fakePs(0, `${started} node /x/${file}\n`).run,
+      lockMtimeMs: Date.parse(started) + 1000 }), true)
+    assert.equal(isHolderCommand(`/bin/bash -c node /x/${file}`), false)
+    assert.equal(isHolderCommand(`node /x/${file}.bak`), false)
+    assert.equal(lockHolderAlive('4242', { run: fakePs(0, `${started} node /x/${file}\n`).run,
+      lockMtimeMs: Date.parse(started) - 2000 }), false)
+  }
+})
+
 test('lockHolderAlive：持有者必須比鎖檔早啟動；晚於鎖檔＋1 秒才啟動的同名程序是 PID 重用，算殘鎖', () => {
   const lockMtimeMs = Date.parse('Thu Oct  1 18:06:30 2026')
   const at = clock => fakePs(0, `${clock} node /x/run-podcast-production-tick.mjs\n`).run
