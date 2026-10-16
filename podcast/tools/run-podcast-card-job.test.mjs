@@ -2896,3 +2896,24 @@ test('R061：EP62 週三出卡指示要求依已採用 draft.md 寫 card-verdict
     assert.ok(text.includes(needle), needle)
   }
 })
+
+test('post-child integrity rejection preserves actual paid usage before stopping the next model', async t => {
+  const f = fixture(t); f.writeBrief(); f.populate()
+  let calls = 0
+  const runner = async (file, args, options) => {
+    if (args.some(arg => arg.endsWith('launch-claude.sh'))) {
+      calls++
+      fs.appendFileSync(options.log, JSON.stringify({ type: 'result', usage: { input_tokens: 11, output_tokens: 7 }, total_cost_usd: 0.02 }) + '\n')
+    }
+    return pass(f, file, args)
+  }
+  await assert.rejects(runCardJob({ ...f.options, runner, afterChild: ({ label }) => {
+    if (label === 'claude-card-production') throw Error('POST_CHILD_PROTECTED_DRIFT')
+  } }), /POST_CHILD_PROTECTED_DRIFT/)
+  assert.equal(calls, 1)
+  const state = JSON.parse(fs.readFileSync(path.join(f.root, 'data/card-jobs', f.ep, 'latest.json')))
+  assert.equal(state.attempts, 1)
+  assert.equal(state.model_usage_history.length, 1)
+  assert.equal(state.model_usage_history[0].usage.total_cost_usd, 0.02)
+  assert.equal(state.active_child, undefined)
+})
