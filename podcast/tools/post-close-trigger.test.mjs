@@ -1879,3 +1879,51 @@ test('IMAP_NOT_YET 可重試：post-close 保留 witness，不寫交接失敗收
   assert.deepEqual(f.alerts, [])
   assert.equal(digest(fs.readFileSync(path.join(f.podcastDir, 'witness-at-handoff.json'))), digest(f.witnessBytesAfter))
 })
+
+test('bug7: official postclose data pending preserves failed command exit and retries in same tree', t => {
+ const f=setupFixtureDir(t,{registryEntry:{episode:54,air_date:'2026-08-28',weekday:'fri',slot_type:'fri'}})
+ const pending=runTrigger(f,`#!/bin/bash
+ if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
+ echo "$*" >> calls.log
+ if [[ "$*" == *collect-editorial-intake.mjs* && "$*" == *postclose* ]]; then
+   echo 'TPEx 當日官方盤後無資料'; exit 1
+ fi
+ exit 0
+ `,{today:'2026-08-28',dow:'5',now:'2026-08-28T15:40:00+08:00'})
+ assert.equal(pending.child.status,1,pending.logText())
+ assert.equal(pending.witness.status,'PENDING_OFFICIAL_DATA')
+ assert.equal(pending.witness.exit_code,1)
+ assert.doesNotMatch(pending.lines('calls.log').join('\n'),/run-slot.mjs/)
+ const next=runTrigger(f,`#!/bin/bash
+ if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
+ echo "$*" >> calls.log
+ exit 0
+ `,{today:'2026-08-28',dow:'5',now:'2026-08-28T15:50:00+08:00'})
+ assert.equal(next.child.status,0)
+ assert.ok(next.lines('calls.log').some(line=>line.includes('collect-editorial-intake.mjs')&&line.includes('postclose')))
+})
+test('bug7: dense but finite formal retry calendar covers official-data gap',()=>{
+ const timer=fs.readFileSync(path.resolve(import.meta.dirname,'../..','deploy/systemd-user-formal/jcv-podcast-postclose.timer'),'utf8')
+ for(const day of ['Wed','Fri'])for(const time of ['15:40','15:50','16:10','16:20','16:30','16:40','16:50','17:10','17:20','17:40','17:50'])assert.ok(timer.includes(`OnCalendar=${day} *-*-* ${time}:00 Asia/Taipei`),`${day} ${time}`)
+ assert.doesNotMatch(timer,/OnUnitActiveSec|OnCalendar=(?:Wed|Fri).* (?:19|20|21):/)
+})
+
+test('bug7: Wednesday retries start ten minutes after the 15:01 first attempt',()=>{
+ const timer=fs.readFileSync(path.resolve(import.meta.dirname,'../..','deploy/systemd-user-formal/jcv-podcast-postclose.timer'),'utf8')
+ for(const time of ['15:10','15:20','15:30'])assert.ok(timer.includes(`OnCalendar=Wed *-*-* ${time}:00 Asia/Taipei`),time)
+})
+
+test('review R1 bug7: official schema faults stay BLOCKED and last slot does not promise another retry', t=>{
+ const options={today:'2026-08-28',dow:'5',now:'2026-08-28T18:00:00+08:00',registryEntry:{episode:54,air_date:'2026-08-28',weekday:'fri',slot_type:'fri'}}
+ const fake=message=>`#!/bin/bash
+ if [ "$1" = "--version" ]; then echo v24.13.1; exit 0; fi
+ if [[ "$*" == *collect-editorial-intake.mjs* && "$*" == *postclose* ]]; then echo '${message}';exit 1;fi
+ exit 0
+ `
+ const schema=makeFixture(t,fake('TPEx exDailyQ 缺必要表格或欄位'),options)
+ assert.equal(schema.witness.status,'BLOCKED')
+ const pending=makeFixture(t,fake('TPEx 當日官方盤後無資料'),options)
+ assert.equal(pending.witness.status,'PENDING_OFFICIAL_DATA')
+ assert.doesNotMatch(pending.witness.message,/下個排程補跑/)
+ assert.match(pending.witness.message,/末輪|截止/)
+})

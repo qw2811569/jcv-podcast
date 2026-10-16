@@ -7,7 +7,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { loadEpisodeContract } from './episode-contract.mjs'
 import { FRIDAY_PROCESS_TERMINAL_STATUSES } from './research-mainline-statuses.mjs'
@@ -351,7 +351,7 @@ export function secondaryTransports(podcastDir, { env = process.env, readCredent
   try { credentials = readCredentials({ env, envFile: config.envFile }) } catch (error) {
     process.stderr.write(`TELEGRAM_CHANNEL_CREDENTIALS_READ_FAILED ${safeErrorKind(error)}\n`); return []
   }
-  try { return [{ channel: TELEGRAM_CHANNEL, transport: makeTransport({ credentials }) }] } catch (error) {
+  try { return [{ channel: TELEGRAM_CHANNEL, isolated: env.PODCAST_NOTIFY_ISOLATE_SECONDARY === '1', transport: makeTransport({ credentials }) }] } catch (error) {
     process.stderr.write(`TELEGRAM_CHANNEL_TRANSPORT_INIT_FAILED ${safeErrorKind(error)}\n`); return []
   }
 }
@@ -421,6 +421,20 @@ function logSecondaryFault(p, key, channel, now) {
 // 各入口都沒有 process.exit()，Node 會等背景送完（每則最多 SECONDARY_DEADLINE_MS）才結束。
 const inflight = new Map()
 const pendingLatest = new Map()
+// Synchronous producer gates can starve this process's sockets/timers. In formal units the
+// complete secondary send + receipt runs in a child with its own event loop; no token on argv/IPC.
+function notifyIsolated(args, entry) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), '--secondary-worker'],
+      { stdio: ['pipe', 'ignore', 'inherit'], env: process.env })
+    child.once('error', reject)
+    child.once('close', code => code === 0 ? resolve() : reject(Error('SECONDARY_WORKER_FAILED')))
+    child.stdin.on('error', () => {})
+    child.stdin.end(JSON.stringify({ podcastDir: args.podcastDir, key: args.key, lane: args.lane,
+      event: args.event, message: args.message, signature: args.signature, now: args.now.toISOString(),
+      channel: entry.channel, deadlineMs: args.deadlineMs }) + "\n")
+  })
+}
 function launchSecondary(args, entry) {
   const id = `${args.p.dir}\0${args.key}#${entry?.channel}`
   if (inflight.has(id)) { pendingLatest.set(id, { args, entry }); return }
@@ -428,7 +442,8 @@ function launchSecondary(args, entry) {
     let next = { args, entry }
     while (next) {
       try {
-        await notifySecondary({ ...next.args, channel: next.entry.channel, transport: next.entry.transport })
+        if (next.entry.isolated) await notifyIsolated(next.args, next.entry)
+        else await notifySecondary({ ...next.args, channel: next.entry.channel, transport: next.entry.transport })
       } catch { logSecondaryFault(next.args.p, next.args.key, next.entry?.channel, next.args.now) }
       next = pendingLatest.get(id)
       pendingLatest.delete(id)
@@ -558,7 +573,19 @@ export async function sendFlowTest({ podcastDir, now = new Date(), transport = m
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (process.argv[2] !== '--flow-test' || process.argv.length !== 3) {
+  if (process.argv[2] === '--secondary-worker' && process.argv.length === 3) {
+    try {
+      let input = ''
+      for await (const chunk of process.stdin) { input += chunk; if (input.length > 64 * 1024) throw Error('SECONDARY_INPUT_TOO_LARGE'); if (input.includes('\n')) break }
+      const args = JSON.parse(input)
+      const entry = secondaryTransports(args.podcastDir).find(item => item.channel === args.channel)
+      if (!entry) throw Error('SECONDARY_CHANNEL_UNAVAILABLE')
+      const p = paths(args.podcastDir)
+      fs.mkdirSync(p.dir, { recursive: true })
+      await notifySecondary({ ...args, p, now: new Date(args.now), transport: entry.transport,
+        deadlineMs: Math.min(SECONDARY_DEADLINE_MS, args.deadlineMs) })
+    } catch { console.error('SECONDARY_WORKER_FAILED'); process.exitCode = 1 }
+  } else if (process.argv[2] !== '--flow-test' || process.argv.length !== 3) {
     console.error('用法：node tools/lib/production-notify.mjs --flow-test（最多送一次「流程測試」）')
     process.exitCode = 2
   } else {
@@ -566,4 +593,22 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log(JSON.stringify(r, null, 2))
     if (r.outcome === 'failed') process.exitCode = 1
   }
+}
+
+// Lane watchdog sends only through the existing enabled Telegram channel and credential loader.
+// Stable incident key gives dedup; recovery uses a fresh generation. No desktop side effects.
+export async function notifyHealthAlert({ podcastDir, episode, key, title, body }) {
+  const entries = secondaryTransports(podcastDir)
+  if (!entries.length) return { outcome: 'failed', error: 'NO_ENABLED_TELEGRAM_CHANNEL' }
+  const p = paths(podcastDir)
+  fs.mkdirSync(p.dir, { recursive: true })
+  const healthKey = `health:${key}`
+  const event = { episode, status: 'LANE_HEALTH_ALERT' }
+  const signature = digest({ key })
+  // The caller caps incident attempts; notifySecondary also bounds each transport wait.
+  await serialized(`${p.dir}\0${healthKey}`, () => notifySecondary({ p, podcastDir, key: healthKey,
+    lane: 'health', event, message: { title, body }, signature, now: new Date(),
+    ...entries[0], deadlineMs: SECONDARY_DEADLINE_MS }))
+  const record = readRecord(secondaryStateFile(podcastDir, `${healthKey}#${entries[0].channel}`))
+  return { outcome: record?.outcome ?? 'failed', error: record?.error ?? null, semantics: SEMANTICS }
 }

@@ -630,3 +630,21 @@ test('httpsPostJson：伺服器送一半就斷線，transport 很快記 NETWORK_
     assert.ok(Date.now() - started < 2_000, `第 ${i + 1} 次`)
   }
 })
+
+test('bug6: isolated secondary persists outcome while producer event loop is blocked', async t => {
+ const root=fixture(t);const dir=path.join(root,'data/production-notify');fs.mkdirSync(dir,{recursive:true})
+ const envFile=path.join(root,'fixture.env');fs.writeFileSync(envFile,`TELEGRAM_BOT_TOKEN=${TOKEN}\nTELEGRAM_CHAT_ID=42\n`)
+ fs.writeFileSync(path.join(dir,'telegram-channel.json'),JSON.stringify({enabled:true,env_file:envFile}))
+ const bootstrap=path.join(root,'network-fixture.mjs')
+ fs.writeFileSync(bootstrap,`import https from 'node:https';import {EventEmitter} from 'node:events';import {Readable} from 'node:stream';https.request=(_url,_options,cb)=>{const req=new EventEmitter();req.end=()=>setTimeout(()=>{const res=Readable.from([Buffer.from('{"ok":true}')]);res.statusCode=200;cb(res)},20);return req}`)
+ const probe=path.join(root,'probe.mjs')
+ const source=path.join(import.meta.dirname,'production-notify.mjs')
+ fs.writeFileSync(probe,`import fs from 'node:fs';import {spawnSync} from 'node:child_process';import {notifyLaneResult,settleSecondaries} from ${JSON.stringify(new URL(`file://${source}`).href)};
+ await notifyLaneResult({podcastDir:${JSON.stringify(root)},lane:'cards',result:{episode:'ep64',status:'WORKER_ERROR'},transport:async()=>({outcome:'disabled'})});
+ spawnSync('/bin/sleep',['1']);
+ const dir=${JSON.stringify(path.join(dir,'secondary-state'))};
+ const complete=fs.existsSync(dir)&&fs.readdirSync(dir).some(n=>JSON.parse(fs.readFileSync(dir+'/'+n)).outcome==='sent');
+ await settleSecondaries();if(!complete)throw Error('NETWORK_WAS_BLOCKED_BY_PRODUCER');`)
+ const child=spawn(process.execPath,[probe],{env:{...process.env,PODCAST_NOTIFY_ISOLATE_SECONDARY:'1',NODE_OPTIONS:`--import=${bootstrap}`,PODCAST_DISABLE_TELEGRAM_ALERT:'0'},stdio:['ignore','pipe','pipe']})
+ let stderr='';child.stderr.on('data',c=>{stderr+=c});const exit=await new Promise(resolve=>child.on('close',resolve));assert.equal(exit,0,stderr)
+})
