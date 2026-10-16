@@ -5,6 +5,6 @@
 Codex＋Claude第3輪工程ACCEPT；三輪上限已用完。
 最終相關282項、主筆82項、鎖定/告警6項全過，exit0。
 首版npm全套未綠：Node370 fail、Python5 errors，逐項收據保留。
-PR建立後記於本報告；要併進codex-bugfix-batch-brief.md那一批部署。
+PR #9 https://github.com/qw2811569/jcv-podcast/pull/9；併進codex-bugfix-batch-brief.md那一批部署。
 部署主責須納stock-names.json與新lib/CLI，重建manifest並驗十lane。
 本任務未連正式機、未部署、EP64已錄原件SHA未變。

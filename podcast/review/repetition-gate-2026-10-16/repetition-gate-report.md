@@ -60,3 +60,5 @@ EP64 完整原件、EP41商品報價及 EP61–63三份原稿均複製成 fixtur
 Codex與Claude對同一份`source-r3.json`工程範圍均ACCEPT，manifest本身SHA256為`196b960a607dd597397caabe592160b4981af676f68390ad91cb3c966fe9a62f`。三輪launcher原文／exit均保留，沒有加購第4輪。這不代表正式部署或內容零重複。
 
 Claude第3輪的新P3亦保留、不在簽核後改code：「比起」比較可能誤指B；「比X便宜的是Y」可能漏抓Y。已簽核版本仍有這些句型限制，原文與最小反例在`claude-r3-review.md`，交後續批次owner參考。最後版鎖定／交付／告警重跑收據另見`final-lock-regression.log`，不沿用舊時間的log冒稱最終版本。
+
+PR：https://github.com/qw2811569/jcv-podcast/pull/9；目標 `migration/podcast-standalone-20261007`，施工base `e4c9d2c`，程式commit `cf3f362`。本PR要併進`codex-bugfix-batch-brief.md`那一批部署，本任務沒有部署。
