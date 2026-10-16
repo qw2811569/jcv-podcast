@@ -1,0 +1,25 @@
+{
+  "schema": "jcv-app-export-receipt/1",
+  "package_id": "146eaf291df0bfba38af4f7c3098027fbad61624328ffac771679448a1c4e688",
+  "manifest_sha256": "146eaf291df0bfba38af4f7c3098027fbad61624328ffac771679448a1c4e688",
+  "episode": "ep64",
+  "generation": 2,
+  "directory": "/home/chenkuichen/app/jcv-podcast.worktrees/claude-app-build-prep-20261016/podcast/data/app-packages/ep64/146eaf291df0bfba38af4f7c3098027fbad61624328ffac771679448a1c4e688",
+  "file_count": 14,
+  "dry_run": true,
+  "consumable": false,
+  "status": "FROZEN_LOCAL_ONLY",
+  "gaps": [
+    "EP64_DRY_RUN_ONLY_DO_NOT_USE_FOR_EP65_OR_RECORDING",
+    "Research is retained P3 rescue evidence; no claim it is the current canonical production generation.",
+    "Stations original valuation-v1-stations.json is absent locally. Station discussion exists in raw/research-pack.md only; not a recomputable station source.",
+    "Sector board and market pack are preclose snapshots ending 2026-10-15(Thu); research describes 2026-10-16(Fri). Do not combine as same-day verified facts.",
+    "No current thesis, prior transcripts, full module descriptors, or canonical author/source-freeze receipts included.",
+    "No external data fetch, independent numeric verification or publication gates performed.",
+    "MISSING_ROLE:thesis",
+    "MISSING_ROLE:stations",
+    "MISSING_ROLE:continuity",
+    "CONTENT_AND_PUBLICATION_GATES_NOT_RUN"
+  ],
+  "changed": true
+}

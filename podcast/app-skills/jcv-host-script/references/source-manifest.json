@@ -1,0 +1,98 @@
+{
+  "schema": "jcv-skill-references/1",
+  "skill_id": "jcv-host-script",
+  "skill_version": "0.1.0",
+  "status": "DRAFT_PENDING_CLAUDE_REVIEW",
+  "source_repo_head": "ab3046d39c48f50e95af6d840c95ec980784dbe5",
+  "copy_policy": "完整機械複製；更新時從canonical重取，不手改此副本。此manifest不含自身或SKILL.md的hash。",
+  "files": [
+    {
+      "path": "references/cowork-workflow.md",
+      "source_repo_path": "podcast/cowork-workflow.md",
+      "source_checkout": "/home/chenkuichen/app/jcv-podcast.worktrees/claude-app-build-prep-20261016",
+      "classification": "VERSIONED_RULE",
+      "bytes": 78110,
+      "sha256": "3490efe46cbb2de152b02de297c2403f9fd2fe12b92b310a3f51f5f79ceffd03"
+    },
+    {
+      "path": "references/editorial-method.md",
+      "source_repo_path": "podcast/editorial-method.md",
+      "source_checkout": "/home/chenkuichen/app/jcv-podcast.worktrees/claude-app-build-prep-20261016",
+      "classification": "VERSIONED_RULE",
+      "bytes": 30270,
+      "sha256": "e958d467452caa4f8d8e1b24d1ed96c06c867a3966162730353f1ff5c42a4ebd"
+    },
+    {
+      "path": "references/EPISODE-PLAYBOOK.md",
+      "source_repo_path": "podcast/EPISODE-PLAYBOOK.md",
+      "source_checkout": "/home/chenkuichen/app/jcv-podcast.worktrees/claude-app-build-prep-20261016",
+      "classification": "VERSIONED_RULE",
+      "bytes": 77768,
+      "sha256": "eef594d0e394cbe02b4a48e049292526da37650bc7d08d3a637f00b26997bfd5"
+    },
+    {
+      "path": "references/voice-profile-奎叔.md",
+      "source_repo_path": "podcast/voice-profile-奎叔.md",
+      "source_checkout": "/home/chenkuichen/app/jcv-podcast.worktrees/claude-app-build-prep-20261016",
+      "classification": "VERSIONED_RULE",
+      "bytes": 29898,
+      "sha256": "712d15fb02da02dc3d0955034b62aa1c02875d78450b126bc34f120adb68b687"
+    },
+    {
+      "path": "references/voice-lexicon-奎叔.md",
+      "source_repo_path": "podcast/voice-lexicon-奎叔.md",
+      "source_checkout": "/home/chenkuichen/app/jcv-podcast.worktrees/claude-app-build-prep-20261016",
+      "classification": "VERSIONED_RULE",
+      "bytes": 13744,
+      "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942"
+    },
+    {
+      "path": "references/production-guideline.md",
+      "source_repo_path": "podcast/production-guideline.md",
+      "source_checkout": "/home/chenkuichen/app/jcv-podcast.worktrees/claude-app-build-prep-20261016",
+      "classification": "VERSIONED_RULE",
+      "bytes": 31787,
+      "sha256": "f67df8dab2de03d557b1f325c769ca3e986d919c17da7c99a2de09d1c92e001f"
+    },
+    {
+      "path": "references/audience-and-tone.md",
+      "source_repo_path": "podcast/audience-and-tone.md",
+      "source_checkout": "/home/chenkuichen/app/jcv-podcast.worktrees/claude-app-build-prep-20261016",
+      "classification": "VERSIONED_RULE",
+      "bytes": 34030,
+      "sha256": "a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45"
+    },
+    {
+      "path": "references/pre-write-transcript-review.md",
+      "source_repo_path": "podcast/pre-write-transcript-review.md",
+      "source_checkout": "/home/chenkuichen/app/jcv-podcast.worktrees/claude-app-build-prep-20261016",
+      "classification": "VERSIONED_RULE",
+      "bytes": 6861,
+      "sha256": "7c5d38b36bdc923979cb8d0d23af7783a67ee3153f49d4ea876497a9046d7d9a"
+    },
+    {
+      "path": "references/ep-planning-checklist.md",
+      "source_repo_path": "podcast/ep-planning-checklist.md",
+      "source_checkout": "/home/chenkuichen/app/jcv-podcast.worktrees/claude-app-build-prep-20261016",
+      "classification": "VERSIONED_RULE",
+      "bytes": 81913,
+      "sha256": "8ee7cd24226634eb43bd81a400c295cf30dcc9c305dcfdedaa3f710dd714168b"
+    },
+    {
+      "path": "references/episode-workflow.md",
+      "source_repo_path": "podcast/episode-workflow.md",
+      "source_checkout": "/home/chenkuichen/app/jcv-podcast.worktrees/claude-app-build-prep-20261016",
+      "classification": "VERSIONED_RULE",
+      "bytes": 20777,
+      "sha256": "402773c120425d7434a59e9f6f329de35d7b9cf2bcdc1f25c51b0bc94b9ed40e"
+    },
+    {
+      "path": "references/audience-brief.template.json",
+      "source_repo_path": "podcast/tools/audience-brief.template.json",
+      "source_checkout": "/home/chenkuichen/app/jcv-podcast.worktrees/claude-app-build-prep-20261016",
+      "classification": "VERSIONED_RULE",
+      "bytes": 1515,
+      "sha256": "f1e3821fdbac4bfe7c85b06dc1380e6f06cab15d9a0777973f56b7742ec2a8d3"
+    }
+  ]
+}

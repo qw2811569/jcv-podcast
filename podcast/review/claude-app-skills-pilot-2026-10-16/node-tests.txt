@@ -1,0 +1,35 @@
+✔ frozen package deterministic, idempotent, every payload hashed and source unchanged (47.474659ms)
+✔ source pin drift aborts before producing a package (2.831019ms)
+✔ one byte changed, extra file or wrong package id is rejected (22.272129ms)
+✔ path traversal and source symlink are rejected without reading outside root (9.434872ms)
+✔ output symlink and payload symlink are rejected (14.499944ms)
+✔ missing roles and unchecked facts cannot become consumable (9.337165ms)
+✔ oversized input and duplicate destinations rejected; no truncation (47.771653ms)
+✔ Drive plan verifies package and exact folder, has no execution/network path (16.294006ms)
+✔ real calendar validation, strict CLI and canonical serialization (6.402514ms)
+✔ re-pinned changed source needs next generation and exact parent package (31.488389ms)
+✔ forged readiness, identity, omitted core or excessive manifest are rejected (13.855707ms)
+✔ audio renamed to text, invalid UTF8/NUL and broken JSON fail closed (2.777869ms)
+✔ 完整 fixture 只產未執行 plan，輸入不被修改 (15.011704ms)
+✔ exporter 原始 manifest bytes 與 generation 正確配接，乾跑包永遠不採用 (6.604019ms)
+✔ 錯集、舊包、舊revision、Skill漂移與來源SHA不符逐項拒絕 (33.17754ms)
+✔ 稿件改一字需新 revision；舊自審、review 與 owner approval 一起失效 (4.901823ms)
+✔ 路徑穿越、非白名單與缺來源拒絕 (4.832293ms)
+✔ 來源或單位／可播數字檢查未通過，不因其他 fixture 簽 ACCEPT 放行 (7.822543ms)
+✔ 原文遺失、被改、沒有當版簽認，以及 actor 被換名拒絕 (6.291342ms)
+✔ 最後修改者重做自審；同模型不能充跨模型反證；第二讀須另一session (4.061691ms)
+✔ 錄音 binding 存在或未知，registry切集、canonical漂移、多writer與不支援consumer都阻擋 (12.905433ms)
+✔ Notion完整讀取含跨頁、nested與raw／投影各自SHA (7.274844ms)
+✔ Notion錯頁、漏分頁、漏nested、重複block、孤兒讀取與synced block拒絕 (2.526193ms)
+✔ Notion頁讀中競爭與兩次nested文字改動都拒絕 (1.249242ms)
+✔ Notion凍結後再編輯，不覆蓋 canonical，只回 BLOCKED plan (7.911428ms)
+✔ Notion稿件投影必須真同版；無法安全投影的格式不默默遺漏 (4.267563ms)
+✔ 畸形 intake、null evidence/runtime 都回 BLOCKED，不拋 runner 例外 (2.076701ms)
+ℹ tests 27
+ℹ suites 0
+ℹ pass 27
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 395.00516

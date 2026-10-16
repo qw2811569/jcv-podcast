@@ -1,0 +1,38 @@
+{
+  "checked_at": "2026-10-16T12:02:21.907057+00:00",
+  "date_label": "2026-10-16(Fri)",
+  "source_files": [
+    {
+      "path": "review/formal-cutover-2026-10-15/ep64-record-now-source/research-pack.md",
+      "bytes": 27742,
+      "sha256": "35c13155be4d92523291bf9a3d21a48d8d2bbd8bfe915f8a63c497280fd59bfc",
+      "matches_pin": true,
+      "access": "READ_ONLY"
+    },
+    {
+      "path": "ep64/editorial-intake-sources/preclose/sector-board.preclose.json",
+      "bytes": 1741145,
+      "sha256": "0ddf1a36f600b2cd6857cc8f3fe86912e4bc5089f868b0b36988194e94f877c6",
+      "matches_pin": true,
+      "access": "READ_ONLY"
+    },
+    {
+      "path": "ep64/editorial-intake-sources/preclose/market-pack.provisional.json",
+      "bytes": 28418,
+      "sha256": "8c63704b1ed8209c5f24b6b17e5135d77d8036c24404bb49c9ae3a9130c3e827",
+      "matches_pin": true,
+      "access": "READ_ONLY"
+    },
+    {
+      "path": "voice-profile-奎叔.md",
+      "bytes": 29898,
+      "sha256": "712d15fb02da02dc3d0955034b62aa1c02875d78450b126bc34f120adb68b687",
+      "matches_pin": true,
+      "access": "READ_ONLY"
+    }
+  ],
+  "skill_reference_count": 11,
+  "skill_references_match_canonical_base": true,
+  "production_connected": false,
+  "cloud_writes": 0
+}

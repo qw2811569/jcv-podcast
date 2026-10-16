@@ -24,3 +24,6 @@ podcast/data/vm-runtime/
 podcast/data/recording-preflight/
 podcast/.cache/
 podcast/data/raw/
+
+# Frozen app packages retain canonical research locally; commit receipts only
+/podcast/data/app-packages/

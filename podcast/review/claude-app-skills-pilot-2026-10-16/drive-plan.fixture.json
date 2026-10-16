@@ -1,0 +1,91 @@
+{
+  "schema": "jcv-drive-upload-plan/1",
+  "mode": "PLAN_ONLY",
+  "executable": false,
+  "network_writes": 0,
+  "folder_id": "TEST_ONLY_NOT_A_REAL_FOLDER_ID",
+  "package_id": "146eaf291df0bfba38af4f7c3098027fbad61624328ffac771679448a1c4e688",
+  "private_only": true,
+  "relative_folder": "episodes/ep64/146eaf291df0bfba38af4f7c3098027fbad61624328ffac771679448a1c4e688",
+  "allow_overwrite": false,
+  "files": [
+    {
+      "path": "claims-template.csv",
+      "sha256": "ccb3ade4d3697e4b86bce746c38a9eaa65a14319d26aa4a02c2e5e48aab0c471",
+      "bytes": 137
+    },
+    {
+      "path": "continuity.txt",
+      "sha256": "228355e62bf76167d87fd96e7da7ecaf19be1947a766e7283b3d6a15b19bbb2d",
+      "bytes": 90
+    },
+    {
+      "path": "facts-readable.txt",
+      "sha256": "2983eeeb8327394cdb2f658f8cd65a5696ad0fad4d68b0c21d46e9e244a2c53c",
+      "bytes": 117
+    },
+    {
+      "path": "facts.json",
+      "sha256": "dbf099214e839eb041fcebb189fff90b18e900043502be207fb59ab84c9606aa",
+      "bytes": 226
+    },
+    {
+      "path": "module-config.json",
+      "sha256": "ea59b15087362cdd080831775ba566da66cd79024cfc952b27d3ac707d491ab6",
+      "bytes": 357
+    },
+    {
+      "path": "raw/market-pack.provisional.json",
+      "sha256": "8c63704b1ed8209c5f24b6b17e5135d77d8036c24404bb49c9ae3a9130c3e827",
+      "bytes": 28418
+    },
+    {
+      "path": "raw/research-pack.md",
+      "sha256": "35c13155be4d92523291bf9a3d21a48d8d2bbd8bfe915f8a63c497280fd59bfc",
+      "bytes": 27742
+    },
+    {
+      "path": "raw/sector-board.preclose.json",
+      "sha256": "0ddf1a36f600b2cd6857cc8f3fe86912e4bc5089f868b0b36988194e94f877c6",
+      "bytes": 1741145
+    },
+    {
+      "path": "raw/voice-profile-奎叔.md",
+      "sha256": "712d15fb02da02dc3d0955034b62aa1c02875d78450b126bc34f120adb68b687",
+      "bytes": 29898
+    },
+    {
+      "path": "research-inputs.txt",
+      "sha256": "e7c7ae8841fd3353588f06a601a9b8a6deb256f2be406bd5c9010c8898990d53",
+      "bytes": 641
+    },
+    {
+      "path": "rules-index.txt",
+      "sha256": "56a76899a9bfe52577983340e5aad916ad2088f3261af22bd883e6e9c8c2c45b",
+      "bytes": 179
+    },
+    {
+      "path": "sources.json",
+      "sha256": "1547b40cbbf5e52f24b667e8d3b808c07dd8616d2981374f1cf9c259e5e5efb1",
+      "bytes": 2125
+    },
+    {
+      "path": "START-HERE.txt",
+      "sha256": "280bc63ac88f2685544f625e699087627bc364e56cf612a6832dc4c73e1ea969",
+      "bytes": 1414
+    },
+    {
+      "path": "manifest.json",
+      "sha256": "146eaf291df0bfba38af4f7c3098027fbad61624328ffac771679448a1c4e688",
+      "bytes": 4060
+    }
+  ],
+  "commit_current_after": [
+    "EXACT_PARENT_IDS_AND_PRIVATE_ACL_VERIFIED",
+    "ALL_FILES_RAW_READBACK_SHA256_MATCH",
+    "DOC_PROJECTIONS_HAVE_SEPARATE_MAPPING_AND_SHA"
+  ],
+  "current_eligible": false,
+  "reason": "Owner connector setup and cloud adapter acceptance pending; preparation packages are not consumable.",
+  "fixture": true
+}

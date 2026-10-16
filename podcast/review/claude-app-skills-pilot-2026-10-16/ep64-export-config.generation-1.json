@@ -1,0 +1,65 @@
+{
+  "schema": "jcv-app-export/1",
+  "episode": "ep64",
+  "slot": "fri",
+  "air_date": "2026-10-16",
+  "as_of": "2026-10-16",
+  "generation": 1,
+  "parent_package_id": null,
+  "dry_run": true,
+  "skill": {
+    "id": "jcv-host-script",
+    "sha256": "100e72e37ffd913a455a7b9c4fc96b7d82224b926ab3931a861c94ef02360de9",
+    "version": "0.1.0"
+  },
+  "gaps": [
+    "EP64_DRY_RUN_ONLY_DO_NOT_USE_FOR_EP65_OR_RECORDING",
+    "Research is retained P3 rescue evidence; no claim it is the current canonical production generation.",
+    "Stations original valuation-v1-stations.json is absent locally. Station discussion exists in raw/research-pack.md only; not a recomputable station source.",
+    "Sector board and market pack are preclose snapshots ending 2026-10-15(Thu); research describes 2026-10-16(Fri). Do not combine as same-day verified facts.",
+    "No current thesis, prior transcripts, full module descriptors, or canonical author/source-freeze receipts included.",
+    "No external data fetch, independent numeric verification or publication gates performed."
+  ],
+  "inputs": [
+    {
+      "path": "review/formal-cutover-2026-10-15/ep64-record-now-source/research-pack.md",
+      "target": "raw/research-pack.md",
+      "role": "research",
+      "classification": "FROZEN_INPUT",
+      "origin": "retained-evidence",
+      "privacy": "market-or-rules",
+      "bytes": 27742,
+      "sha256": "35c13155be4d92523291bf9a3d21a48d8d2bbd8bfe915f8a63c497280fd59bfc"
+    },
+    {
+      "path": "ep64/editorial-intake-sources/preclose/sector-board.preclose.json",
+      "target": "raw/sector-board.preclose.json",
+      "role": "sector_board",
+      "classification": "FROZEN_INPUT",
+      "origin": "canonical",
+      "privacy": "market-or-rules",
+      "bytes": 1741145,
+      "sha256": "0ddf1a36f600b2cd6857cc8f3fe86912e4bc5089f868b0b36988194e94f877c6"
+    },
+    {
+      "path": "ep64/editorial-intake-sources/preclose/market-pack.provisional.json",
+      "target": "raw/market-pack.provisional.json",
+      "role": "source",
+      "classification": "FROZEN_INPUT",
+      "origin": "canonical",
+      "privacy": "market-or-rules",
+      "bytes": 28418,
+      "sha256": "8c63704b1ed8209c5f24b6b17e5135d77d8036c24404bb49c9ae3a9130c3e827"
+    },
+    {
+      "path": "voice-profile-奎叔.md",
+      "target": "raw/voice-profile-奎叔.md",
+      "role": "rule",
+      "classification": "VERSIONED_RULE",
+      "origin": "canonical",
+      "privacy": "market-or-rules",
+      "bytes": 29898,
+      "sha256": "712d15fb02da02dc3d0955034b62aa1c02875d78450b126bc34f120adb68b687"
+    }
+  ]
+}

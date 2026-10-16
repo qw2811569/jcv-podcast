@@ -1,0 +1,12 @@
+{
+  "schema": "jcv-app-skill-zip/1",
+  "skill_id": "jcv-host-script",
+  "version": "0.1.0",
+  "skill_sha256": "9d49656477b8b8466673042e485678933ab598832af313e7f0094f9097c1e9ec",
+  "skill_fingerprint": "sha256(SKILL.md raw bytes); reference files pinned by references/source-manifest.json",
+  "references_manifest_sha256": "40feaf174cc169430e0ec3fb390d935e1fbca126a8ae6757f859da55a41f1a2e",
+  "zip_sha256": "0913d0d78e889727349b5f51ef9429a2afe552f35a0f3decf04c767d2256a157",
+  "file_count": 13,
+  "status": "DRAFT_PENDING_CLAUDE_REVIEW",
+  "cloud_upload_performed": false
+}
