@@ -1877,6 +1877,7 @@ function makeBriefPayload(
       forbidden_paths: CANONICAL_FORBIDDEN_BASENAMES.map((name) => `${episodeArg}/${name}`),
       forbidden_path_baseline: forbiddenPathBaseline,
       source_policy: [
+        '同集重複審核依已綁 editorial_method〈同集論點重複〉；writing 自審在既有 review 留整稿逐段取捨，交稿前跑 check-script-repetition，不能以 focus topic 登錄代替。',
         ...(industryMap ? [industryMap.state === 'ready'
           ? 'industry_map_packet 只用凍結 packet 的 IMAP 機械評分，不重算分數、不解析 HTML、不讀 mutable latest。research／writing／consumed 綁同一 SHA；採用情境只限 freeze receipt 的 requiredScenarios。editorial recheck 保留選題、現金判斷、三把尺與市場脈絡，SHA 不代表行情雙證。'
           : 'IMAP_RANKING_DEFERRED：未取得合格當日 packet，延後 IMAP 排名主張；研究與主筆照常，不讀 latest cache、不用週二或舊包冒充當日排名。editorial recheck 照常。'] : []),

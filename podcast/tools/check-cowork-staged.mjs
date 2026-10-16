@@ -21,6 +21,7 @@ import { inspectWednesdayFixedUnits } from './lib/wednesday-sector-board.mjs'
 import { inspectFridayFixedUnits } from './lib/friday-fixed-units.mjs'
 import { COWORK_SELF_REVIEW_FIRST_EPISODE, validateCoworkSelfReview } from './lib/cowork-editorial-review.mjs'
 import { checkWritingStyle } from './lib/cowork-style.mjs'
+import { inspectScriptRepetition } from './lib/script-repetition.mjs'
 
 const DEFAULT_PODCAST_DIR = path.resolve(import.meta.dirname, '..')
 const OBSOLETE_TEMPLATE_TERMS = Object.freeze([
@@ -145,7 +146,7 @@ function checkResearchOutput(brief, source) {
 }
 
 export function checkWritingOutput(podcastDir, brief, source) {
-  const errors = []
+  const errors = inspectScriptRepetition(source, { file: 'cowork/staged/broadcast-script.md' })
   for (const term of OBSOLETE_TEMPLATE_TERMS) {
     if (source.includes(term)) errors.push(`obsolete template 字串仍存在：${term}`)
   }

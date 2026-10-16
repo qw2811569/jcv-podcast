@@ -621,3 +621,10 @@ test('checkCoworkStaged：writing 且 episode_number >= 54 才要求自審；ep5
   assert.equal(child.status, 0, `${child.stdout}${child.stderr}`)
   assert.equal(fs.existsSync(path.join(fixture.root, 'ep51/cowork/review.md')), false)
 })
+
+test('writing staged 對 EP64 原件先擋同論點重播，不等升格 draft', t => {
+  const f = makeFixture(t)
+  const source = fs.readFileSync(path.join(import.meta.dirname, 'fixtures/script-repetition/ep64-recorded.md'), 'utf8')
+  const errors = checkWritingOutput(f.root, { episode: 'ep51' }, source)
+  assert.match(errors.join('\n'), /SCRIPT_REPETITION.*鴻海/u)
+})

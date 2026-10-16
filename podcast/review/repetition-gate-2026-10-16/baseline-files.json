@@ -1,0 +1,14 @@
+[
+  {
+    "base": "e4c9d2c4e6415bcee0a9abd3536824b01eb60d32",
+    "path": "podcast/ep62/forecast-contracts.json",
+    "exists_in_base": false,
+    "diagnostic": "fatal: path 'podcast/ep62/forecast-contracts.json' does not exist in 'e4c9d2c4e6415bcee0a9abd3536824b01eb60d32'"
+  },
+  {
+    "base": "e4c9d2c4e6415bcee0a9abd3536824b01eb60d32",
+    "path": "podcast/tools/biaotai-legacy-comparison.test.mjs",
+    "exists_in_base": true,
+    "diagnostic": ""
+  }
+]

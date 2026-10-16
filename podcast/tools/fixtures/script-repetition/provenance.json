@@ -1,0 +1,32 @@
+[
+  {
+    "fixture": "ep64-recorded.md",
+    "source": "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/ep64-broadcast-script-patched.md",
+    "sha256": "2f78bf2a84056c0a42b1c49cd5475abe232fa1e14af2c899c4097a2e9b9d690c",
+    "bytes": 16472
+  },
+  {
+    "fixture": "ep61-draft.md",
+    "source": "/home/chenkuichen/app/jcv-podcast/podcast/ep61/draft.md",
+    "sha256": "909e758e3bcc59342a82858e173139f004713d5b83e5b4d3e2fe73d01d7f8955",
+    "bytes": 11681
+  },
+  {
+    "fixture": "ep62-draft.md",
+    "source": "/home/chenkuichen/app/jcv-podcast/podcast/ep62/cowork/staged/broadcast-script.md",
+    "sha256": "908e03fcac6e2c2a856510308f29133cef8e9d3138b37f01c778dd4fdc90d5cb",
+    "bytes": 14024
+  },
+  {
+    "fixture": "ep63-draft.md",
+    "source": "/home/chenkuichen/app/jcv-podcast/podcast/ep63/draft.md",
+    "sha256": "27fedb802788439606a04daeb3c47b9904c551164e88ccdf2adbc0b49802852f",
+    "bytes": 10554
+  },
+  {
+    "fixture": "ep41-draft.md",
+    "source": "/home/chenkuichen/app/jcv-podcast/podcast/ep41/draft.md",
+    "sha256": "ed68cf27fe6cd7f9897def77d560c2e5dfe47503db03b6a35515361cd150196a",
+    "bytes": 26722
+  }
+]

@@ -1224,3 +1224,20 @@ test('EP61 口播稿：底稿只有世芯，講創意、講沒登記的股票、
   })
   assert.doesNotMatch(retro.stdout, FORWARD_BLOCK)
 })
+
+// 原件分散論點保留第41行的中間轉題；未登錄 focus topics 也必須攔截，不能只驗作者自選標籤。
+test('EP64 組裝便宜的重播即使 focus contract 有效，唯一錄音出口也必須 BLOCKED', (t) => {
+  const fixture = makeFixture('fri')
+  cleanup(t, fixture.root)
+  const source = fs.readFileSync(path.join(import.meta.dirname, 'fixtures/script-repetition/ep64-recorded.md'), 'utf8').split('\n')
+  const draftFile = path.join(fixture.episodeDir, 'draft.md')
+  fs.appendFileSync(draftFile, '\n' + [39, 41, 97, 101].map(line => source[line - 1]).join('\n\n') + '\n')
+  const focusFile = path.join(fixture.episodeDir, 'script-focus-contract.json')
+  const focus = JSON.parse(fs.readFileSync(focusFile, 'utf8'))
+  focus.counted_sets.push({ id: 'assemblers', triggers: ['兩檔'], expected_count: 2, members: ['鴻海', '緯創'] })
+  writeJson(focusFile, focus)
+  const child = runGate(fixture)
+  assert.equal(child.status, 1, child.stderr || child.stdout)
+  assert.match(child.stdout, /SCRIPT_REPETITION/u)
+  assert.match(child.stdout, /鴻海|緯創/u)
+})
