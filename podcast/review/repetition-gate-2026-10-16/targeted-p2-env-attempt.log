@@ -1,0 +1,2337 @@
+✔ 前集已發布但尚無實錄時，只退到最近有 actual 逐字稿的已發布集 (19.100858ms)
+✔ registry 舊 previous_published_episode 鏈不得跳過後來上架的 EP56 實錄 (36.628642ms)
+✔ 已校對逐字稿優先於同集多份 ASR txt sidecar (3.566801ms)
+✔ 前集鏈只有 staged 稿或形成循環時，不冒充 actual (5.515231ms)
+✖ 共用研究 EP55 wed/fri × research/writing 真建brief綁定，漂移擋下，EP54不追綁 (414.653331ms)
+✖ EP53 研究與寫稿均綁已驗研究原件並交代接棒邊界 (220.272214ms)
+✖ EP53 實際研究報告可被兩階段 consumer 讀取且不冒稱策略通過 (570.907932ms)
+✖ 接棒原件缺失或漂移、待驗／失敗收據、錯誤窗口／未來驗收均拒絕供稿 (391.943995ms)
+✖ isolated EP53 Wednesday replay excludes later relay reports in both phases (272.932938ms)
+✖ 已交 brief 刪掉研究來源／採用責任、或驗收後改研究，實際 checker 轉紅 (173.189456ms)
+✖ EP53 新聞必須綁 raw：缺件、SHA漂移、無 gap 空交付及越權 context 都擋 (235.632592ms)
+✖ EP53 research 先綁人設及歷史教訓；writing 無人工 audience 前置並宣告標題敘述 (229.656422ms)
+✖ EP53 Wednesday delta missing 不可悄悄改掉已交付版本 (257.688934ms)
+✖ EP53 Wednesday delta malformed 不可悄悄改掉已交付版本 (273.264267ms)
+✖ EP53 Wednesday delta missing-tpex 不可悄悄改掉已交付版本 (287.8692ms)
+✖ EP53 Wednesday delta raw-drift 不可悄悄改掉已交付版本 (217.529334ms)
+✖ EP53 Wednesday delta valid-change 不可悄悄改掉已交付版本 (239.10387ms)
+✖ EP53 writing 主稿與標題敘述都完整才過；缺檔、空段、錯集、symlink、canonical覆寫均紅 (302.082669ms)
+✔ isolated historical EP52 uses raw-first research/writing gates and keeps production authority closed (851.609837ms)
+✖ 兩階段交接沿用已確認口吻、第一段不限時，只有週三要求兩維度定調 (281.376362ms)
+✖ EP51 Wednesday research brief 只從 registry 取 slot/air_date，並綁 current tracking snapshot (227.82674ms)
+✖ writing phase 才加入 staged research、audience 與 voice 三類輸入 (398.797858ms)
+✔ Friday research brief 綁 reveal/calls，並把 release-only inputs 留在 non-consumable disposition (529.780273ms)
+✔ Friday research不以本集事件裁決為前置；writing仍要求兩件且checker拒絕research偷綁 (2539.391284ms)
+✖ W1 negative：只允許 active episode 且 status 必須 planned/in_production (265.280456ms)
+✖ W2 negative：daily as_of 必須等於 air_date，首行不得 agent 操作自述 (126.3918ms)
+✔ daily_analysis 由 air_date 自動定位；缺檔是 explicit optional absent，不阻擋 research (1229.659157ms)
+✔ derived daily 存在時是 content-addressed optional present，且不混入 required_inputs (1446.577885ms)
+✔ daily caller path 沒有 authority：不是 registry air_date 的 exact path 就 BLOCK (783.938245ms)
+✔ daily optional state 或 bytes 在 prepare 後改變都 BLOCK；重跑 prepare才重新綁定 (5113.4994ms)
+✔ schema-valid daily 跨日 path 仍由 checker exact rebuild BLOCK (1519.472753ms)
+✔ editorial intake base 必須 preclose XOR late-start；零個或兩個都 BLOCK (841.373782ms)
+✔ editorial intake nested source receipt 漂移就 BLOCK，不能只綁 container SHA (1757.076514ms)
+✔ late-start 是合法且唯一的 base intake 時，research 綁該 canonical receipt (583.944694ms)
+✖ post-close witness 未證明錄音資料就緒時，在建立 brief 前 fail closed (291.93809ms)
+✖ Wed：canonical 漂移後 producer（sync --check／research --write）BLOCK 且不動舊 brief；consumer check 只綁 folder-local snapshot，照過 (164.592304ms)
+✖ negative：缺任何必要檔案即 fail closed，不產生 brief (139.70425ms)
+✖ negative：registry weekday 與 slot_type 錯配即 fail closed，不接受 CLI 猜 slot (145.417284ms)
+✔ Friday required input 與 non-consumable disposition 都記下 episode-types producer lane (822.223949ms)
+✔ release-blocked witness + release-only 產物缺檔：research 仍放行且留下 closed disposition (465.234749ms)
+✔ release/background canonical 後續出現或改寫，不得使已建立的 research staged gate 失效 (1661.886149ms)
+✔ closed disposition 不得把 deferred release input 竄改成 consumable (1200.225457ms)
+✔ closed disposition 缺任何 policy-declared role 都 BLOCK (1499.99892ms)
+✔ checker 會重建 exact disposition，不接受 schema-valid 的跨集 path (1679.003045ms)
+✔ present-invalid recording market pack 維持 unbound/non-consumable，不成為可信來源 (621.675702ms)
+✔ recording lane 產物缺檔時，訊息指名 recording lane 而不是 release (837.090182ms)
+✔ 校準：deferred input 被改成 recording lane 時 fail closed (917.775137ms)
+✔ episode-types.json 出現無法歸屬的 canonical_files 形狀時 fail closed，不預設 none (390.496112ms)
+✖ Wed weekly-scorecard 的 glob canonical_files 仍歸給 release lane (336.866527ms)
+✔ Friday original sources: 兩原件具名綁定，沿 used profile 的 ref 而非固定檔名 (103.968558ms)
+✔ Friday original sources: missing contracts BLOCK (42.506943ms)
+✔ Friday original sources: missing source path BLOCK (21.642115ms)
+✔ Friday original sources: wrong source episode BLOCK (22.039866ms)
+✔ Friday original sources: wrong contracts parent BLOCK (29.545031ms)
+✔ Friday original sources: used research missing ref BLOCK (34.70566ms)
+✔ Friday original sources: missing issuance BLOCK (26.215258ms)
+✔ Friday original sources: wrong issuance SHA BLOCK (21.3563ms)
+✔ Friday original sources: malformed issuance SHA BLOCK (21.356698ms)
+✔ Friday original sources: foreign issuance ref BLOCK (39.692095ms)
+✔ Friday original sources: traversal issuance ref BLOCK (55.120262ms)
+✔ Friday original sources: null issuance ref BLOCK (60.492069ms)
+✔ Friday original sources: missing used profile BLOCK (56.503529ms)
+✔ Friday original sources: duplicate contract BLOCK (36.170376ms)
+✔ Friday original sources: duplicate published call BLOCK (28.527721ms)
+✔ Friday original sources: duplicate frozen call BLOCK (28.497452ms)
+✔ Friday original sources: duplicate verdict call BLOCK (22.887246ms)
+✔ Friday original sources: missing scored contract BLOCK (22.006871ms)
+✔ Friday original sources: missing frozen call BLOCK (32.119607ms)
+✔ Friday original sources: wrong frozen profile BLOCK (15.712352ms)
+✔ Friday original sources: missing verdict call BLOCK (14.492877ms)
+✔ Friday original sources: wrong original verdict profile BLOCK (14.080644ms)
+✔ Friday original sources: missing nonpending verdict profile BLOCK (21.975947ms)
+✔ Friday original sources: 非研究母體合法，unused research profile 不收錄也不要求原件 (62.029794ms)
+✔ Friday original sources: 明示 unscored call 不引入研究 profile，空母體仍可綁原契約 (113.459667ms)
+✔ Friday original sources: 原件 symlink BLOCK ep50/forecast-contracts.json (14.068788ms)
+✔ Friday original sources: 原件 symlink BLOCK ep50/research-mainline-shadow-issuance.json (15.080963ms)
+✔ Friday original sources: 多個 used profiles 共用 exact ref 只綁一次；不同 ref BLOCK (41.779338ms)
+✔ Friday original sources: data_pending 無 profile、有效裁定改 profile，不改原 issuance authority (115.589261ms)
+✔ Friday original sources: checker 拒絕已綁原件 bytes 漂移 ep50/forecast-contracts.json (204.376518ms)
+✔ Friday original sources: checker 拒絕已綁原件 bytes 漂移 ep50/research-mainline-shadow-issuance.json (117.922897ms)
+✔ explicit recording resume CLI：真驗 receipt/current intake，保留舊 BLOCKED witness 與原 run 日期 (2058.138731ms)
+✔ resume CLI 禁止 check 旗標與回填 validation timestamp，且不產 brief (1443.200299ms)
+✔ resume current rebuild 仍執行 receipt validator，不接受失敗 lane 或漂移 artifact (278.32925ms)
+✔ resume 缺收據、收據 symlink 或 parent symlink 都 fail closed (44.414454ms)
+✔ Friday current semantic：缺盤後 snapshot、單市場 delta 或偽造 preclose 皆阻擋 resume (363.453976ms)
+✔ postclose immutable 子來源漂移與合法更新都使舊 brief 失效，包含 writing resume (251.418491ms)
+✔ late-start resume 合法且不要求 delta；writing 仍綁定並重驗唯一候選底 (222.588997ms)
+✔ postclose 不接受跨集 immutable 路徑、重複 source role 或 symlink (197.984452ms)
+✔ resume schema closure：禁止混合 witness、未知欄位、缺 resume 及缺 production receipt binding (391.677942ms)
+✔ resume timestamp 不授權跳過 current 驗證：schema-valid 未來、早於原 run 及不合法日期都 BLOCK (348.962766ms)
+✔ preclose raw 大盤、族群與 MOPS 原件直接供 Cowork 讀取，保留各自截點 (126.940522ms)
+✔ current issuance 與原研究綁定，保留 historical role 的語意 (135.313424ms)
+✔ current research fail closed：issuance-sha (101.302325ms)
+✔ current research fail closed：foreign-ref (83.136736ms)
+✔ current research fail closed：closed-source (74.251697ms)
+✔ current research fail closed：alias-source (91.599568ms)
+✔ current research fail closed：source-sha (99.729779ms)
+✔ current research fail closed：identity (113.420332ms)
+✔ current research fail closed：symlink (113.642523ms)
+✔ market history 可精確綁持倉 ledger，財務集合不擴大；ledger 漂移與越界 ref 仍擋 (106.82008ms)
+✔ 財務 manifest 與真實 raw 同時綁定，後補時間仍保留 (36.316447ms)
+✔ 財務 raw 不可只留下漂亮表格：wrong-episode (51.538969ms)
+✔ 財務 raw 不可只留下漂亮表格：wrong-date (49.022074ms)
+✔ 財務 raw 不可只留下漂亮表格：no-retro (34.734685ms)
+✔ 財務 raw 不可只留下漂亮表格：empty-candidate (46.940965ms)
+✔ 財務 raw 不可只留下漂亮表格：missing-candidate (74.989424ms)
+✔ 財務 raw 不可只留下漂亮表格：future-time (87.266008ms)
+✔ 財務 raw 不可只留下漂亮表格：false-retro (93.633938ms)
+✔ 財務 raw 不可只留下漂亮表格：no-context (51.934613ms)
+✔ 財務 raw 不可只留下漂亮表格：context-drift (73.242463ms)
+✔ 財務 raw 不可只留下漂亮表格：empty-sources (65.410697ms)
+✔ 財務 raw 不可只留下漂亮表格：closed-path (53.0326ms)
+✔ 財務 raw 不可只留下漂亮表格：sha-drift (30.594992ms)
+✔ 財務 raw 不可只留下漂亮表格：byte-drift (32.920084ms)
+✔ 財務 raw 不可只留下漂亮表格：missing-raw (42.313576ms)
+✔ EP52 pilot：沒有 report 就不綁，也不長出 selection validation 章節 (50.258052ms)
+✔ EP52 pilot：report 在就綁 report 與 source，重複路徑只留一張 receipt (64.573317ms)
+✔ source SHA 與 current repo 不符一律 BLOCK — 包含已被別的 role 綁走的路徑 (152.533535ms)
+✔ report 身分與 sourceRefs 形狀 fail closed (154.626739ms)
+✖ 週三 brief 不碰 selection validation，即使集內剛好有 report (239.381501ms)
+✔ EP54 起 Friday 缺 report 直接 BLOCK，不是靜靜略過 (79.621509ms)
+✔ EP54 起 Friday 有 report 就綁進 required_inputs 與研究章節 (93.842755ms)
+✖ Wed research brief 綁課表／課綱／估值，並把當週課題與停用格寫進 required_sections (254.801482ms)
+✖ 當季優先序與進退條件同時進 research 與 writing consumer，退役原句兩邊都不得復活 (271.10285ms)
+✖ 公司 ready、單尺停用：PE 停用與 PS 停用都要逐尺點名，不是只認得其中一種 (269.609582ms)
+✖ metrics 整個缺也是缺口：不得因為原件沒有那個 key 就少檢查一格 (264.949355ms)
+✖ roadmap 散文與機械課表逐格漂移時，brief 直接紅：消費端跑的是完整檢查 (137.659651ms)
+✖ 真實供料讀檔：跨鏈週分開本週與歷來，深化週不把空範圍說成全部可讀 (153.068769ms)
+✖ 支線週（無 chain 檔）照樣供料：不綁 industry_chain，估值改綁該支線三家 (275.595405ms)
+✖ 支線週的 state 還留著 chain_ref 就 fail closed，不得借別條鏈的教材頂替 (133.4117ms)
+✖ 課表缺檔、缺這一週或與 state 不符時，brief 一律 fail closed 不產出 (115.124191ms)
+✖ 課表宣告估值原件沒有的支線標籤時，brief fail closed (297.28008ms)
+✔ 週五路徑不受課表接線影響：不綁課表／課綱／估值，也不加課題 section (366.415574ms)
+✖ 未來週不得進供料：required_inputs 只有本集與 canonical，沒有其他週的 artifact (146.740041ms)
+✖ portable consumer：Mac producer 綁 canonical 後，VM 掛載形狀用真 CLI 走完 research check → writing prepare → writing check，不改 snapshot／research brief (122.173927ms)
+✖ 新版真 consumer：產料→VM 全稿自審→修改失效→重審；編輯回饋變更不使 raw 過期 (136.437958ms)
+✖ portable consumer negative：VM 形狀下 snapshot 被改、換 symlink 或刪除，research check 與 writing prepare 都 BLOCK；還原原 bytes 才回綠 (114.292502ms)
+✖ trackingUniverseAuthority 只決定讀法不改 payload；非法值 fail closed；checker 預設 bound 不需要 canonical (143.867143ms)
+✖ role boundary：brief 把排課留給 Code，Cowork 只在既定主題內寫稿與回報 (190.953644ms)
+✔ EP61 起 brief 帶前瞻估值政策，並先確認 editorial-method 那一節還在；EP60 不倒打 (187.358538ms)
+✔ EP62 週五 brief：parent_friday_transcript 鎖上一個週五 EP50 的實錄，prior_actual_transcript 仍是最近的週三 EP51 (328.312468ms)
+✔ EP62：上週五有實錄候選但沒明文選定就擋並給選定指令；研究凍結時缺件，之後才選定，寫稿仍沿用缺件 (250.144895ms)
+✔ EP62：凍結的研究 brief 沒記 parent_friday_transcript（舊版 brief）就擋，不在寫稿階段補挑 (222.611037ms)
+✔ EP62：上一個週五沒有實錄或沒發布就照實 absent，不拿週三頂替；開獎母體與 resolver 指不同集就擋 (194.213492ms)
+✔ EP62：resolver 判不出唯一的上一個週五（同一天兩集、沒有更早的週五）時，開獎母體身分無從核對，擋下 (58.450799ms)
+✔ EP58 已消費 brief 用當集方法快照續做 research/writing，行情來源仍嚴格驗 (846.370591ms)
+✖ EP55 兩集型兩階段都綁滿方法規範原件，逐份 path/SHA/bytes 對得上硬碟 (127.377211ms)
+✖ EP54 不追綁：同一批檔就在樹上，required_inputs 仍然沒有它們 (202.658313ms)
+✖ EP55 方法規範每一份缺檔都各自 BLOCK，訊息指名該 role (126.475789ms)
+✖ EP55 方法規範任一份改一個 byte，checker 就報該 role 的 SHA 漂移 (229.450766ms)
+✖ EP55 讀序分 phase，且綁六份不移轉圖卡／短影音／handoff 主責 (193.129043ms)
+✖ A 裁決原件：兩集型兩階段真檔綁定、缺檔與漂移判紅，保留來源歸屬 (221.645086ms)
+✖ A 裁決原件：EP54 兩集型兩階段不追綁，即使裁決檔不存在仍沿舊契約 (175.914694ms)
+✖ EP55 兩集型兩階段都綁滿口吻校準原件，逐份 path/SHA/bytes 對得上硬碟 (238.09712ms)
+✖ EP54 不追綁口吻校準：兩份就在樹上，required_inputs 與讀序都沒有它們 (325.962828ms)
+✖ EP55 口吻校準每一份缺檔都各自 BLOCK，訊息指名該 role (251.607785ms)
+✖ EP55 口吻校準任一份改一個 byte，checker 就報該 role 的 SHA 漂移 (276.921829ms)
+✔ R041 現行 voice profile 的 §13B 免責只在描述，不在口播收尾 (4.955405ms)
+✔ R041 週三週五 playbook 索引無秒數預設，上架免責註解指定載體 (22.726504ms)
+✖ EP55 口吻讀序分 phase：回看步驟先於動筆，且不認原對話、不覆寫 voice_profile (146.112532ms)
+✔ research 的 voice role 允許清單：只放行已綁的口吻 role，未授權的 voice／audience role 仍然紅 (0.593597ms)
+✖ checker 與 builder 用同一份 research voice 允許清單：只改 builder 會在這裡紅 (177.475319ms)
+✖ 隔離 rebuild：兩份真 root 原件 byte-copy 進 fixture，真 builder 的 required_inputs 逐份對得上 (205.609592ms)
+✖ 課程增量實際進入週三兩階段原件，移除正文或改政策會被 checker 擋下 (139.36643ms)
+✖ 課程增量只向前適用週三EP55，不追改EP53或混入週五 (218.456069ms)
+✖ 前向課程原件由 EP57 兩階段實際綁定；缺檔、內容漂移和刪除政策皆擋下，EP55 不追綁 (201.314899ms)
+✖ EP58 起 brief 的 Cowork 子句只剩只讀與詞庫所有權；週三課表句主詞改為本機 Claude Code 主筆 (174.131848ms)
+✖ EP57 週三 brief 的課表句逐字保留 Cowork 舊主詞，已凍結 brief 重算不漂移 (124.400114ms)
+✖ R059 research／writing brief 綁同日投影；checker 預期值與 author writing context 同版 (180.548706ms)
+✖ R059 recording fallback brief 選已驗 recording pack，不強要不存在的 full pack (157.577345ms)
+✖ B3 首次 builder 綁 READY；既有任一 brief 缺投影不得重建放行，保留原 bytes (164.556943ms)
+▶ B3 真 staged brief checker 拒絕雙 brief stale、跨集與缺投影
+  ✖ research/stale (125.196213ms)
+  ✖ research/cross-episode (140.672908ms)
+  ✖ research/missing (295.056458ms)
+  ✖ writing/stale (172.665682ms)
+  ✖ writing/cross-episode (217.201309ms)
+  ✖ writing/missing (154.70115ms)
+✖ B3 真 staged brief checker 拒絕雙 brief stale、跨集與缺投影 (1107.941618ms)
+✖ R059 未就緒不能產可消費 brief；已消費來源消失也 BLOCK，不改既有 brief (179.497596ms)
+✖ R059 已消費 writing brief 禁止無聲重寫，未消費者可依現有 prepare 寫入 (127.911593ms)
+✖ F3 builder 存在但不可確認的 binding 必須 BLOCK，保留既有 brief bytes (178.409622ms)
+✔ 研究 brief 已綁同一份 bytes 的財務表時視為已凍結；換過 bytes 或還沒有研究 brief 都不算 (8.648732ms)
+✖ IMAP 真 builder／brief checker／staged checker 綁同版 packet，marker 先於 brief (219.438747ms)
+✖ IMAP 延後狀態兩 phase 同版且禁止 late packet 補缺；已有 brief 缺 frozen 阻擋 (179.268568ms)
+✔ EP64 週五：valuation-v1-stations 有檔才綁 SHA 並帶站牌政策，checker 通過、改檔判紅；沒檔照舊 (207.755694ms)
+✔ valuation-v1-stations：EP64 前的週五即使有檔也不綁 (87.95203ms)
+✔ valuation-v1-stations 格式擋下：schema 不對 (134.227164ms)
+✔ valuation-v1-stations 格式擋下：stocks 空 (110.672209ms)
+✔ valuation-v1-stations 格式擋下：評估日晚於播出日 (70.717532ms)
+✔ valuation-v1-stations 格式擋下：評估日格式不對 (159.614106ms)
+✖ W4：brief-only 可通過，但 staged gate 對缺檔 fail closed；完整 research headings 才 PASS (252.771537ms)
+✖ W3：staged gate 在讀交付前先跑 current brief 與 canonical baseline (364.695639ms)
+✖ writing staged 固定 current 三段 headings，且舊四段任一字串都 BLOCK (372.742486ms)
+✔ EP60 Friday staged writing 直接執行共用下週展望錨點檢查 (282.972714ms)
+✔ validateCoworkSelfReview：合法自審 PASS，逐項缺陷各自 BLOCK（純函式，不碰 FS） (23.120777ms)
+✔ checkSelfReviewOutput：對真檔案跑（readStagedOutput 的 symlink／越界防護），驗 PASS 與缺件/SHA漂移 BLOCK (12.52936ms)
+✖ checkCoworkStaged：writing 且 episode_number >= 54 才要求自審；ep51 legacy fixture 不受影響、check_scope 標對範圍 (603.678791ms)
+✖ writing staged 對 EP64 原件先擋同論點重播，不等升格 draft (250.177677ms)
+✔ 缺圖卡、shorts 與錄後檔案仍可 READY (1635.147778ms)
+✔ EP59+ 缺當版交付與口吻雙簽不可回退舊編輯路徑 (1310.401259ms)
+✔ EP51 起 script focus contract 已接進唯一錄音出口；EP50 不倒打 (3218.706824ms)
+✔ EP51+ Wednesday 產業地圖系列 gate 已接進唯一錄音出口；Friday 不誤傷 (2574.702349ms)
+✔ EP51+ Wednesday 缺本週族群榜或每週對帳單必須 BLOCKED；EP50 不倒打 (2972.618907ms)
+✔ 壞圖卡、selection、shorts 與 visual signoff 也不得污染錄音 gate (2403.637667ms)
+✔ 缺 draft.md 必須 BLOCKED (887.333039ms)
+✔ frozen late-start 第一段必須可見說 exact as-of 與不含 air date (1759.745176ms)
+✔ frozen late-start as-of 藏在 comment／code fence 都不算可見口播 (1800.13875ms)
+✔ frozen as-of 日期只在 URL 或與市場無關句，不得假 READY (1357.613776ms)
+✔ late-start 可用已驗 air-date recording pack 後補第一段當日市場廣度 (1308.076617ms)
+✔ air-date 市場口播缺 pack、pack 日期錯或 checker 紅都必須 BLOCKED (8653.122386ms)
+✔ 第一段不可同時說 air-date 市場已納入又排除今天 (1753.449804ms)
+✔ 未採 air-date 廣度時，recording pack 缺失或損壞不得污染 READY (3473.2225ms)
+✔ frozen 廣度明說不含今天時，不得誤觸損壞的 air-date pack (1653.905819ms)
+✔ 無關的事件個股日期不得誤觸 air-date breadth pack (1530.630565ms)
+✔ 提到今天廣度卻沒明講 breadth-only opt-in 與 frozen 產業窗必須 BLOCKED (4554.450734ms)
+✔ 不得把 breadth-only 後補擴張成整段或本集市場資料都到 air date (5260.096943ms)
+✔ EP50+ 缺 preclose 與 late-start 候選底必須 BLOCKED (610.758524ms)
+✔ Friday 有 preclose 時必須再驗 postclose delta；late-start 不可與 preclose 並存 (4536.89693ms)
+✔ 缺 title-and-description.md 仍可錄音，標題敘述留到錄後 (859.104334ms)
+✔ Friday 缺 biaotai scan／卡片仍不擋錄音 (1238.60072ms)
+✔ Friday prior event roster／forward register gate 紅必須 BLOCKED (1327.859906ms)
+✔ 缺 editorial-thesis.md 必須 BLOCKED (1684.813709ms)
+✔ 缺任一獨立研究 memo 必須 BLOCKED (865.19232ms)
+✔ 一行敷衍的研究 memo 必須 BLOCKED (1022.826569ms)
+✔ 研究 memo 的 599／600 字邊界與文件一致 (1659.452485ms)
+✔ 把資料倉庫塞進研究 memo 必須 BLOCKED (677.196926ms)
+✔ editorial thesis 不得在 audience brief 與稿件之後才補 (595.395497ms)
+✔ 任一 memo 在辯論後改動，必須重新辯論 (556.300852ms)
+✔ current intake 候選底比 memo 新時，必須重做兩份獨立研究 (1117.591752ms)
+✔ Friday postclose 若改變候選成員或法說母體，舊 thesis 不得假 READY (1325.444743ms)
+✔ 辯論在 thesis 後改動，必須重新選 thesis (1519.515404ms)
+✔ recording market pack 法人 fallback 誠實分層後不延後錄音 (1353.388856ms)
+✔ recording market pack draft 不是錄音 blocker (604.329926ms)
+✔ episode-types 把 release producer 漂入 Wed recording lane 必須 BLOCKED (639.377519ms)
+✔ hostile mutation：Fri type 新增 recording producer，direct gate 必須 fail closed (593.959857ms)
+✔ hostile mutation：Fri 既有 producer 漂出 recording lane 也必須 fail closed (889.880398ms)
+✔ recording market pack canonical 不得影響錄音判定 (738.107911ms)
+✔ 較早的 recording pack 可留作資料，不延後錄音 (1179.163325ms)
+✔ 壞掉的必要 JSON 必須 BLOCKED (1129.946822ms)
+✔ release audience checker 紅不得污染錄音 gate (891.684565ms)
+✔ draft lint 紅必須 BLOCKED (1269.59317ms)
+✔ draft 三段 heading 缺漏或順序錯必須 BLOCKED (1399.206779ms)
+✔ 週三第二段接受「追蹤清單」heading alias (1194.65771ms)
+✔ 週三與週五第一段超過900字仍可錄，沒有MUST-SAY標籤也不擋 (2648.44637ms)
+✔ 第一段字數只算可見口播，不把 HTML 註解與 fenced notes 算進去 (1039.726953ms)
+✔ 舊集長第一段不回溯新增篇幅限制 (683.121196ms)
+✔ 正文先提到後段 token，不得被當成段落切點 (919.228343ms)
+✔ 第一個 heading 自己含後段 token，第一段不得被切成 0 字（EP48 形態） (1334.666594ms)
+✔ 第一段底下的子標題含後段 token，不得結束母段 (1309.816606ms)
+✔ 三段 token 只出現在正文，不算 canonical heading (1188.420924ms)
+✔ 註解掉與 fenced 的 heading 不是段落切點 (858.917004ms)
+✔ 4-backtick fence 不得被較短 triple backtick 關閉而讓假 heading READY (874.002973ms)
+✔ 5-backtick fence 不得被較短 4-backtick 關閉而用假 heading 提早切段 (691.99118ms)
+✔ tilde fence 不得被較短 tilde fence 關閉而讓假 heading READY (1344.688447ms)
+✔ EP61 口播多 EPS 情境走真 gate：三列可過估值條件，少來源仍 BLOCK (1982.222031ms)
+✔ EP61 口播稿沒談未來股價：不出 forward valuation BLOCK (756.22375ms)
+✔ EP61 口播稿談情境價但 brief 沒底稿或只寫關鍵字：BLOCK (2225.976939ms)
+✔ EP61 口播稿談情境價：TTM 倍數乘前瞻 EPS 擋下，完整同期間底稿才放行 (2247.66623ms)
+✔ EP60 以前不倒打：同一句情境價不觸發 forward valuation (1207.316919ms)
+✔ EP61 口播稿：底稿只有世芯，講創意、講沒登記的股票、或世芯價錢對不上，都 BLOCK；舊目標價回顧不擋 (3126.995636ms)
+✖ EP64 組裝便宜的重播即使 focus contract 有效，唯一錄音出口也必須 BLOCKED (1068.444711ms)
+✔ CLI exit 1 擋 EP64 原件，exit 0 允許 EP63 跨段引用 (1234.178252ms)
+✔ CLI 缺檔、空稿與錯誤參數 exit 2，不能冒充完成檢查 (1108.159409ms)
+✔ 兩次相同短回扣仍是重播，不能因每次40字以內免檢 (47.233739ms)
+✔ 群組後跨句出現另一公司，不把便宜判斷綁到下一句 (13.308947ms)
+✔ 比較對象不是被判便宜的主體 (16.670829ms)
+✔ 便宜只用短句承接，後面真的新增具體日期與營運驗證，可以跨段引用 (9.849459ms)
+✔ EP64只留下97至101連續說明時可過，不能把同一處計成兩次 (13.806548ms)
+✔ 一句短回扣可在長開場段裡，剛剛說過與就像剛才講的都是自然短引 (7.666993ms)
+✔ 沒有便宜屬否定；不只和不但便宜屬肯定 (5.520675ms)
+✔ 商品與電價不是公司估值，EP41原稿不誤判 (933.602417ms)
+✔ 名稱表缺失只讓掃描 fail closed，staged checker import 不拖垮其他lane (938.348233ms)
+✔ EP64 完整原件抓到組裝便宜的分散重播，回報原行號及論點 (525.461502ms)
+✔ EP61–63 真實舊稿僅用來校準，不因正常跨段引用擋下 (619.819737ms)
+✔ 同公司不同用途：市場漲跌、估值算式、獨立事件、持倉均可共存 (4.833191ms)
+✔ 同一公司同論點換說法仍擋，不能用新數字或新 role 洗掉重播 (4.024892ms)
+✔ 公司組合重排或少一檔，便宜論點仍是同一組 (6.651327ms)
+✔ 一行回扣可留一次；超過一次仍是反覆講，不以篇幅短自動豁免全部 (6.936922ms)
+✔ 逐段抄同一長論證不需要公司名；排除非口播註解、標題與 fenced code (5.659954ms)
+✔ 否定與不同公司：A便宜不代表同段B也便宜，不把不同論點混在一起 (3.742773ms)
+✔ 主筆當版自審完成即啟動交付；缺稿或失敗不啟動，既有 production lock 忙碌交輪詢續接 (5091.554079ms)
+✔ 主筆語意視圖保留未來規則與逐筆來源，明列共用 PDF 且不暴露 withheld 文件 (26.273219ms)
+✔ 週三族群榜提供已綁原件的精簡導覽，不吞雙市場覆蓋、反證或來源漂移 (46.292244ms)
+✔ 族群摘要的 Top20/40、雙市場前後十名與廣度分母按原件計算 (12.468839ms)
+✔ 偶數家數的族群窗口中位數取中間兩檔平均 (11.165334ms)
+✔ 週三主筆外層真流程留下族群導覽成功／降級收據，兩者都繼續叫模型 (219.272989ms)
+✔ Claude JSON 回執只抽用量、費用與耗時，忽略正文與雜訊；缺回執不擋稿 (4.63177ms)
+✔ 本機 Claude launcher 的 opt-in JSON 模式真的傳給 CLI，既有預設不變 (869.783049ms)
+✔ 主筆語意視圖遇文件清單 SHA 漂移即停止，writing 保留研究包 SHA (13.955621ms)
+✔ 文件清單缺件在叫模型前停止，不凍結無法消費的來源；同窗補回可接續 (73.944199ms)
+✔ 語意視圖寫不出時不先凍結來源，零模型同窗修好可重試且不殘留舊錯誤 (46.474973ms)
+✔ 凍結瞬間 research brief 漂移須撤銷本次 freeze，不使兩個 window 永久卡住 (57.577375ms)
+✔ 真 OS 子程序：等待群組消失才回傳，錯誤與逾時皆不冒充成功 (270.019699ms)
+✔ 壞掉的 durable state 不當作空窗重付費 (15.252625ms)
+✔ marker 不可改到 consumer 看不到的另一條路徑 (6.362173ms)
+✔ 真來源 checker 拒絕未驗 brief，零模型 (47.69791ms)
+✔ 上游尚未建立 cowork 目錄時先回 WAITING_SOURCE，不讓 guard 缺目錄變成 exit 2 (6.664701ms)
+✔ writer state 目錄建立失敗時先於 acquire fail closed，不留下殘鎖 (5.856446ms)
+✔ 外部 transaction marker 優先於缺料等待，必須交 Code 而非靜音成 WAITING_SOURCE (5.456907ms)
+✔ 同 window AUTHORING 優先於 brief 漂移等待，保留中斷／存活警報 (6.213415ms)
+✔ WRITING_BINDING_BLOCKED 仍走 guard 內收據，不被缺料早退吞掉 (8.830919ms)
+✔ 跨 window 仍在跑的 AUTHORING 優先於缺料等待，回報 AUTHOR_GROUP_ALIVE (61.662792ms)
+✔ 既有 AUTHOR_GROUP_ALIVE 仍活著時，釋鎖後也不得重叫模型 (74.97373ms)
+✔ PREPARING 的子程序群仍活著時，跨 window 不得重跑 prepare (68.83449ms)
+✔ inbox transaction 優先於缺料等待，不先取 writer guard (15.608423ms)
+✔ prepare 子程序群仍存活即保留 guard，不可啟動 writing (32.131462ms)
+✔ window 邊界：16:29 不跑、16:30 起算、18:30 是第二窗、23:00 收工 (16.862228ms)
+✔ 尚未切換的舊週三／非當日／16:29：NOT_DUE、零模型、不寫 state (20.54348ms)
+✔ 下一個週三起本機 Claude Code 主筆：研究不產 Friday 事件檔，仍完成整稿 (42.09701ms)
+✔ 模型返回後來源或語意視圖漂移，保留 transaction 並停止寫稿 (28.900153ms)
+✔ 錄完保護走真 inspectCoworkHandoff：零模型、不寫 state、不留 marker (6.567961ms)
+✔ raw 缺：WAITING_SOURCE 不耗 window；同 window 下一 tick 補上 raw 仍可叫模型 (56.965342ms)
+✔ 磁碟低於門檻先等待，不取 guard、不叫模型、不消耗 window (18.325016ms)
+✔ 主筆第一次消費 brief 前留下 durable source freeze，成功後仍保留 (93.897746ms)
+✔ EP58 主筆啟動前凍結方法原件，留下可重驗的當集版本 (109.601799ms)
+✔ EP58+ 方法原件按階段讀：主幹全文、其餘照 source_policy 定點，不再泛指讀全部；EP57 以前提示不變 (137.894392ms)
+✔ 週五研究 prompt 帶 check-friday-events 解出的上一個 Friday register，不叫主筆自行回溯 (38.174595ms)
+✔ EP60 Friday 主筆收到唯一不口播的下週展望錨點，不倒打 EP58 (59.734651ms)
+✔ 上一個 Friday 已 published 但 canonical register 缺檔／損壞：零模型、不動 register，修好後同 window 可重試 (93.282688ms)
+✔ 上一個 Friday 尚未證明 published：零模型、不凍結、不留 marker，對帳後同 window 可重試 (108.934972ms)
+✔ 週三不解上一個 Friday：Friday 未上架不擋週三研究 (38.124719ms)
+✔ 真 guard 競爭：BUSY 不耗 window、不寫 state；鎖放掉之後同 window 仍可跑 (57.087219ms)
+✔ 同 window 不重叫：第二次 tick 是 WINDOW_ATTEMPT_USED，模型呼叫數不變 (70.911565ms)
+✔ 18:30 補跑同集：attempt 遞增、只跑寫稿輪、registry bytes 不變 (62.44706ms)
+✔ 研究已由別輪完成：直接寫稿仍自行讀公開內容；公開站失敗不阻稿 (23.560276ms)
+✔ 兩事件檔缺：研究模型只跑一次，writing prepare 擋下、不進寫稿輪、marker 留著 (24.829718ms)
+✔ child 非零離開：AUTHOR_CHILD_FAILED、marker 留著、guard 已釋放、不寫成功狀態 (21.591706ms)
+✔ process group 未消失：AUTHOR_GROUP_ALIVE 且不釋鎖 (21.555202ms)
+✔ AUTHORING 中斷且 group 已消失：AUTHOR_INTERRUPTED，不叫模型、不自動接管 (67.215938ms)
+✔ writing prepare 失敗：PREPARE_FAILED、不進寫稿輪、marker 留著 (36.516106ms)
+✔ writing prepare 輸入修復後：同窗只補跑程式，不重叫研究模型，成功後接寫稿 (75.77109ms)
+✔ writing prepare 同 digest 跨窗不重撞，換 input 才可續接 (84.624242ms)
+✔ writing prepare 重試時拿鎖後研究狀態漂移：不重叫研究模型 (54.332778ms)
+✔ writing prepare 失敗留下無效 brief：綁定受阻時仍先補 prepare (64.708966ms)
+✔ writing prepare 跨窗來源漂移且真對帳寫 state：下一 tick 不消費失敗 brief (50.837399ms)
+✔ writing prepare 跨窗研究漂移且真對帳寫 state：下一 tick 不重叫研究模型 (45.463861ms)
+✔ writing prepare 補跑時 handoff 拋錯：後一窗仍先重跑 prepare (114.973294ms)
+✔ writing prepare 中途被殺：舊 PREPARING 收據在後一窗仍須補 prepare (68.524801ms)
+✔ writing prepare 內容持續改變仍有跨窗四次續接上限 (216.071608ms)
+✔ 上一個週五資料夾的備註／低層 ASR／新候選都不算修復、不耗續接額度；綁定實錄改了才算；真正修復仍可續跑 (202.101585ms)
+✔ writing prepare 成功補跑後清掉待補旗標與舊錯誤 (149.953273ms)
+✔ SELF_REVIEWED_DRAFT 無新退稿就 NOOP；退稿要綁本版 input_sha256 才在 18:30 續叫模型一次 (135.999594ms)
+✔ 同窗有限重試：18:30 寫稿後當版被具體退稿，同窗補一次修訂；新版再被退才交 Code (85.471555ms)
+✔ 錄前驗收類的 review.md 追加不是退稿訊號（pendingCodeRejection 只認 delivery state） (20.85878ms)
+✔ 退稿訊號四個條件各自 fail closed：少任何一條都不叫模型 (96.695834ms)
+✔ 非本 job 寫的 marker：停下交 Code，不自動清除、不叫模型 (14.576694ms)
+✔ --check 唯讀：不取鎖、不寫檔，印出當日時段與 state 現況 (14.182347ms)
+✔ staged 祖先目錄是 symlink：逐層拒絕，零寫入 (12.596604ms)
+✔ EP59 週五：研究同一輪交 brief，writing prepare 時在 guard＋marker 內原位元組升格；仍只兩次模型 (161.764502ms)
+✔ EP59 缺 brief 不阻稿：升格兩次都 MISSING、仍 SELF_REVIEWED_DRAFT、模型次數不變，寫稿 prompt 允許同一次補交 (82.779599ms)
+✔ EP59 研究交 template 殘值：INVALID 不擋稿；寫稿那一次既有呼叫補交後升格，producer 記 writing (134.728705ms)
+✔ EP59 跨 window：16:30 研究交 brief 但 prepare 失敗，18:30 補跑 prepare 仍認得 16:30 那次呼叫 (229.118133ms)
+✔ EP59 staged brief 在研究呼叫之後被別人改：來源不明，不升格也不阻稿 (120.812878ms)
+✔ EP59 canonical 已存在：不覆寫、寫稿 prompt 標已存在，不阻稿 (197.444137ms)
+✔ EP59 錄前互審已開始的修訂輪：寫稿 prompt 不邀補交，就算模型寫了也不升格、不動 delivery state (100.714349ms)
+✔ EP58 不追溯：prompt 不提受眾 brief、不呼叫升格、output 不多欄位 (75.269735ms)
+✔ tools 修復：兩次額度用完的 legacy 收據先建基準，再改 checker 即同入口續接 (115.754108ms)
+✔ 回到已嘗試 digest 不重撞；log／review／tests 改動不算修復 (90.851662ms)
+✔ prepare 自己產生部分 canonical 後失敗不算外部修復 (68.466614ms)
+✔ prepare digest 追蹤 declared missing input 與 frozen snapshot；拒絕 symlink (29.249938ms)
+✔ digest 綁 source freeze／可消費 optional／禁止寫入路徑，方法 root 更新不冒充凍結輸入修復 (69.422746ms)
+✔ R059 author 寫稿提示：EP62+ 週三選 brief 投影及分層法人日期，Friday／EP61 不套用 (14.923911ms)
+ℹ tests 362
+ℹ suites 0
+ℹ pass 281
+ℹ fail 81
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 105864.152755
+
+✖ failing tests:
+
+test at podcast/tools/build-cowork-brief.test.mjs:568:1
+✖ 共用研究 EP55 wed/fri × research/writing 真建brief綁定，漂移擋下，EP54不追綁 (414.653331ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at methodFixtures (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3092:29)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:570:35)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:619:1
+✖ EP53 研究與寫稿均綁已驗研究原件並交代接棒邊界 (220.272214ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:620:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:638:1
+✖ EP53 實際研究報告可被兩階段 consumer 讀取且不冒稱策略通過 (570.907932ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:639:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:656:1
+✖ 接棒原件缺失或漂移、待驗／失敗收據、錯誤窗口／未來驗收均拒絕供稿 (391.943995ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:682:21)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:690:1
+✖ isolated EP53 Wednesday replay excludes later relay reports in both phases (272.932938ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:691:20)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:728:1
+✖ 已交 brief 刪掉研究來源／採用責任、或驗收後改研究，實際 checker 轉紅 (173.189456ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:730:21)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:761:1
+✖ EP53 新聞必須綁 raw：缺件、SHA漂移、無 gap 空交付及越權 context 都擋 (235.632592ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:762:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:788:1
+✖ EP53 research 先綁人設及歷史教訓；writing 無人工 audience 前置並宣告標題敘述 (229.656422ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:789:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:812:3
+✖ EP53 Wednesday delta missing 不可悄悄改掉已交付版本 (257.688934ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:813:21)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:812:3
+✖ EP53 Wednesday delta malformed 不可悄悄改掉已交付版本 (273.264267ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:813:21)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:812:3
+✖ EP53 Wednesday delta missing-tpex 不可悄悄改掉已交付版本 (287.8692ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:813:21)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:812:3
+✖ EP53 Wednesday delta raw-drift 不可悄悄改掉已交付版本 (217.529334ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:813:21)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:812:3
+✖ EP53 Wednesday delta valid-change 不可悄悄改掉已交付版本 (239.10387ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:813:21)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:829:1
+✖ EP53 writing 主稿與標題敘述都完整才過；缺檔、空段、錯集、symlink、canonical覆寫均紅 (302.082669ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:830:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:1032:1
+✖ 兩階段交接沿用已確認口吻、第一段不限時，只有週三要求兩維度定調 (281.376362ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:1034:21)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:1057:1
+✖ EP51 Wednesday research brief 只從 registry 取 slot/air_date，並綁 current tracking snapshot (227.82674ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:1058:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:1090:1
+✖ writing phase 才加入 staged research、audience 與 voice 三類輸入 (398.797858ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:1091:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:1162:1
+✖ W1 negative：只允許 active episode 且 status 必須 planned/in_production (265.280456ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:1163:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:1180:1
+✖ W2 negative：daily as_of 必須等於 air_date，首行不得 agent 操作自述 (126.3918ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:1181:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:1351:1
+✖ post-close witness 未證明錄音資料就緒時，在建立 brief 前 fail closed (291.93809ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:1352:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:1364:1
+✖ Wed：canonical 漂移後 producer（sync --check／research --write）BLOCK 且不動舊 brief；consumer check 只綁 folder-local snapshot，照過 (164.592304ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:1365:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:1384:1
+✖ negative：缺任何必要檔案即 fail closed，不產生 brief (139.70425ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:1385:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:1393:1
+✖ negative：registry weekday 與 slot_type 錯配即 fail closed，不接受 CLI 猜 slot (145.417284ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:1394:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:1628:1
+✖ Wed weekly-scorecard 的 glob canonical_files 仍歸給 release lane (336.866527ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:1629:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:2328:1
+✖ 週三 brief 不碰 selection validation，即使集內剛好有 report (239.381501ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:2329:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:2368:1
+✖ Wed research brief 綁課表／課綱／估值，並把當週課題與停用格寫進 required_sections (254.801482ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:2369:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:2410:1
+✖ 當季優先序與進退條件同時進 research 與 writing consumer，退役原句兩邊都不得復活 (271.10285ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:2411:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:2470:1
+✖ 公司 ready、單尺停用：PE 停用與 PS 停用都要逐尺點名，不是只認得其中一種 (269.609582ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:2471:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:2502:1
+✖ metrics 整個缺也是缺口：不得因為原件沒有那個 key 就少檢查一格 (264.949355ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:2503:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:2519:1
+✖ roadmap 散文與機械課表逐格漂移時，brief 直接紅：消費端跑的是完整檢查 (137.659651ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:2520:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:2532:1
+✖ 真實供料讀檔：跨鏈週分開本週與歷來，深化週不把空範圍說成全部可讀 (153.068769ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:2533:20)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:2565:1
+✖ 支線週（無 chain 檔）照樣供料：不綁 industry_chain，估值改綁該支線三家 (275.595405ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:2566:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:2599:1
+✖ 支線週的 state 還留著 chain_ref 就 fail closed，不得借別條鏈的教材頂替 (133.4117ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:2600:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:2620:1
+✖ 課表缺檔、缺這一週或與 state 不符時，brief 一律 fail closed 不產出 (115.124191ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:2621:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:2654:1
+✖ 課表宣告估值原件沒有的支線標籤時，brief fail closed (297.28008ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:2655:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:2682:1
+✖ 未來週不得進供料：required_inputs 只有本集與 canonical，沒有其他週的 artifact (146.740041ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:2683:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:2771:1
+✖ portable consumer：Mac producer 綁 canonical 後，VM 掛載形狀用真 CLI 走完 research check → writing prepare → writing check，不改 snapshot／research brief (122.173927ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:2772:15)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:2836:1
+✖ 新版真 consumer：產料→VM 全稿自審→修改失效→重審；編輯回饋變更不使 raw 過期 (136.437958ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:2838:15)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:2918:1
+✖ portable consumer negative：VM 形狀下 snapshot 被改、換 symlink 或刪除，research check 與 writing prepare 都 BLOCK；還原原 bytes 才回綠 (114.292502ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:2919:15)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:2962:1
+✖ trackingUniverseAuthority 只決定讀法不改 payload；非法值 fail closed；checker 預設 bound 不需要 canonical (143.867143ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:2963:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:2985:1
+✖ role boundary：brief 把排課留給 Code，Cowork 只在既定主題內寫稿與回報 (190.953644ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:2988:21)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:3272:1
+✖ EP55 兩集型兩階段都綁滿方法規範原件，逐份 path/SHA/bytes 對得上硬碟 (127.377211ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at methodFixtures (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3092:29)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3273:35)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:3291:1
+✖ EP54 不追綁：同一批檔就在樹上，required_inputs 仍然沒有它們 (202.658313ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at methodFixtures (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3092:29)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3292:35)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:3310:1
+✖ EP55 方法規範每一份缺檔都各自 BLOCK，訊息指名該 role (126.475789ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at methodFixtures (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3092:29)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3311:35)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:3329:1
+✖ EP55 方法規範任一份改一個 byte，checker 就報該 role 的 SHA 漂移 (229.450766ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3330:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:3354:1
+✖ EP55 讀序分 phase，且綁六份不移轉圖卡／短影音／handoff 主責 (193.129043ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at methodFixtures (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3092:29)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3355:35)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:3404:1
+✖ A 裁決原件：兩集型兩階段真檔綁定、缺檔與漂移判紅，保留來源歸屬 (221.645086ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at methodFixtures (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3092:29)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3408:35)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:3450:1
+✖ A 裁決原件：EP54 兩集型兩階段不追綁，即使裁決檔不存在仍沿舊契約 (175.914694ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at methodFixtures (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3092:29)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3451:35)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:3461:1
+✖ EP55 兩集型兩階段都綁滿口吻校準原件，逐份 path/SHA/bytes 對得上硬碟 (238.09712ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at methodFixtures (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3092:29)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3462:35)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:3480:1
+✖ EP54 不追綁口吻校準：兩份就在樹上，required_inputs 與讀序都沒有它們 (325.962828ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at methodFixtures (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3092:29)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3481:35)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:3504:1
+✖ EP55 口吻校準每一份缺檔都各自 BLOCK，訊息指名該 role (251.607785ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at methodFixtures (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3092:29)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3505:35)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:3523:1
+✖ EP55 口吻校準任一份改一個 byte，checker 就報該 role 的 SHA 漂移 (276.921829ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at methodFixtures (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3092:29)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3524:35)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:3579:1
+✖ EP55 口吻讀序分 phase：回看步驟先於動筆，且不認原對話、不覆寫 voice_profile (146.112532ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at methodFixtures (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3092:29)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3580:35)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:3670:1
+✖ checker 與 builder 用同一份 research voice 允許清單：只改 builder 會在這裡紅 (177.475319ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at methodFixtures (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3092:29)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3671:35)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:3696:1
+✖ 隔離 rebuild：兩份真 root 原件 byte-copy 進 fixture，真 builder 的 required_inputs 逐份對得上 (205.609592ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at methodFixtures (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3092:29)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3718:35)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:3767:1
+✖ 課程增量實際進入週三兩階段原件，移除正文或改政策會被 checker 擋下 (139.36643ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3768:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:3809:1
+✖ 課程增量只向前適用週三EP55，不追改EP53或混入週五 (218.456069ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3810:42)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:3818:1
+✖ 前向課程原件由 EP57 兩階段實際綁定；缺檔、內容漂移和刪除政策皆擋下，EP55 不追綁 (201.314899ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3821:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:3929:1
+✖ EP58 起 brief 的 Cowork 子句只剩只讀與詞庫所有權；週三課表句主詞改為本機 Claude Code 主筆 (174.131848ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at methodFixtures (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3092:29)
+      at consumedMethodFixtures (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3908:10)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3931:35)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:3959:1
+✖ EP57 週三 brief 的課表句逐字保留 Cowork 舊主詞，已凍結 brief 重算不漂移 (124.400114ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3960:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:3994:1
+✖ R059 research／writing brief 綁同日投影；checker 預期值與 author writing context 同版 (180.548706ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at r059BriefFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3980:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3995:13)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:4012:1
+✖ R059 recording fallback brief 選已驗 recording pack，不強要不存在的 full pack (157.577345ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at r059BriefFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3980:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:4013:13)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:4019:1
+✖ B3 首次 builder 綁 READY；既有任一 brief 缺投影不得重建放行，保留原 bytes (164.556943ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at r059BriefFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3980:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:4020:13)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:4036:13
+✖ research/stale (125.196213ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at r059BriefFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3980:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:4037:17)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.start (node:internal/test_runner/test:1000:17)
+      at TestContext.test (node:internal/test_runner/test:367:20)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:4036:13) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:4036:13
+✖ research/cross-episode (140.672908ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at r059BriefFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3980:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:4037:17)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.start (node:internal/test_runner/test:1000:17)
+      at TestContext.test (node:internal/test_runner/test:367:20)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:4036:13) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:4036:13
+✖ research/missing (295.056458ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at r059BriefFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3980:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:4037:17)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.start (node:internal/test_runner/test:1000:17)
+      at TestContext.test (node:internal/test_runner/test:367:20)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:4036:13) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:4036:13
+✖ writing/stale (172.665682ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at r059BriefFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3980:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:4037:17)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.start (node:internal/test_runner/test:1000:17)
+      at TestContext.test (node:internal/test_runner/test:367:20)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:4036:13) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:4036:13
+✖ writing/cross-episode (217.201309ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at r059BriefFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3980:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:4037:17)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.start (node:internal/test_runner/test:1000:17)
+      at TestContext.test (node:internal/test_runner/test:367:20)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:4036:13) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:4036:13
+✖ writing/missing (154.70115ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at r059BriefFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3980:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:4037:17)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.start (node:internal/test_runner/test:1000:17)
+      at TestContext.test (node:internal/test_runner/test:367:20)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:4036:13) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:4058:1
+✖ R059 未就緒不能產可消費 brief；已消費來源消失也 BLOCK，不改既有 brief (179.497596ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at r059BriefFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3980:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:4059:13)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:4067:1
+✖ R059 已消費 writing brief 禁止無聲重寫，未消費者可依現有 prepare 寫入 (127.911593ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at r059BriefFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3980:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:4068:13)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:4076:1
+✖ F3 builder 存在但不可確認的 binding 必須 BLOCK，保留既有 brief bytes (178.409622ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at r059BriefFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3980:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:4077:13)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:4122:1
+✖ IMAP 真 builder／brief checker／staged checker 綁同版 packet，marker 先於 brief (219.438747ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at r059BriefFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3980:19)
+      at readyImapBriefFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:4108:13)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:4123:13)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/build-cowork-brief.test.mjs:4153:1
+✖ IMAP 延後狀態兩 phase 同版且禁止 late packet 補缺；已有 brief 缺 frozen 阻擋 (179.268568ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:93:10)
+      at makeWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:358:3)
+      at makeCodeFirstWedFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:534:19)
+      at r059BriefFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:3980:19)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/build-cowork-brief.test.mjs:4154:13)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/check-cowork-staged.test.mjs:258:1
+✖ W4：brief-only 可通過，但 staged gate 對缺檔 fail closed；完整 research headings 才 PASS (252.771537ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at makeFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/check-cowork-staged.test.mjs:216:10)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/check-cowork-staged.test.mjs:259:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.start (node:internal/test_runner/test:1000:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/check-cowork-staged.test.mjs:280:1
+✖ W3：staged gate 在讀交付前先跑 current brief 與 canonical baseline (364.695639ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at makeFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/check-cowork-staged.test.mjs:216:10)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/check-cowork-staged.test.mjs:281:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/check-cowork-staged.test.mjs:293:1
+✖ writing staged 固定 current 三段 headings，且舊四段任一字串都 BLOCK (372.742486ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at makeFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/check-cowork-staged.test.mjs:216:10)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/check-cowork-staged.test.mjs:294:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/check-cowork-staged.test.mjs:602:1
+✖ checkCoworkStaged：writing 且 episode_number >= 54 才要求自審；ep51 legacy fixture 不受影響、check_scope 標對範圍 (603.678791ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at makeFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/check-cowork-staged.test.mjs:216:10)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/check-cowork-staged.test.mjs:604:19)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/check-cowork-staged.test.mjs:625:1
+✖ writing staged 對 EP64 原件先擋同論點重播，不等升格 draft (250.177677ms)
+  AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-agent-bridge/docs/podcast/tracking-universe.md'）
+  
+  
+  1 !== 0
+  
+      at makeFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/check-cowork-staged.test.mjs:216:10)
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/check-cowork-staged.test.mjs:626:13)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/check-recording-ready.test.mjs:1229:1
+✖ EP64 組裝便宜的重播即使 focus contract 有效，唯一錄音出口也必須 BLOCKED (1068.444711ms)
+  AssertionError [ERR_ASSERTION]: READY EP56 slot=fri
+    錄音 critical path 已齊；圖卡、shorts、錄音後逐字稿與發布簽核不在本 gate。
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/check-recording-ready.test.mjs:1240:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

@@ -1,0 +1,32 @@
+✖ EP64 組裝便宜的重播即使 focus contract 有效，唯一錄音出口也必須 BLOCKED (506.221955ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 681.313505
+
+✖ failing tests:
+
+test at podcast/tools/check-recording-ready.test.mjs:1229:1
+✖ EP64 組裝便宜的重播即使 focus contract 有效，唯一錄音出口也必須 BLOCKED (506.221955ms)
+  AssertionError [ERR_ASSERTION]: READY EP56 slot=fri
+    錄音 critical path 已齊；圖卡、shorts、錄音後逐字稿與發布簽核不在本 gate。
+  
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/check-recording-ready.test.mjs:1240:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.start (node:internal/test_runner/test:1000:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

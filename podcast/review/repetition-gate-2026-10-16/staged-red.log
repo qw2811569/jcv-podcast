@@ -1,0 +1,30 @@
+✖ writing staged 對 EP64 原件先擋同論點重播，不等升格 draft (106.890208ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 311.170646
+
+✖ failing tests:
+
+test at podcast/tools/check-cowork-staged.test.mjs:625:1
+✖ writing staged 對 EP64 原件先擋同論點重播，不等升格 draft (106.890208ms)
+  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /SCRIPT_REPETITION.*鴻海/u. Input:
+  
+  'writing 第 2 段缺 current heading：需同時含「第二段」與 追蹤名單|追蹤清單'
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/check-cowork-staged.test.mjs:629:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.start (node:internal/test_runner/test:1000:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'writing 第 2 段缺 current heading：需同時含「第二段」與 追蹤名單|追蹤清單',
+    expected: /SCRIPT_REPETITION.*鴻海/u,
+    operator: 'match',
+    diff: 'simple'
+  }

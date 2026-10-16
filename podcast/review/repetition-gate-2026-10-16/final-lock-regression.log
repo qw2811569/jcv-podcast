@@ -1,0 +1,14 @@
+✔ lockHolderAlive 程序外見證：真的開程序，名字對就算活著，名字不對（PID 重用）或結束後就算殘鎖 (978.470136ms)
+✔ 程序外見證：tick 入口遇到殘鎖回 3、印 TICK_LOCK_HOLDER_DEAD、不清鎖；活的持有者照舊回 0 (5377.349106ms)
+✔ manual delivery CLI shares the scheduled OS lock: busy lock runs nothing, free lock is released (1906.517044ms)
+✔ 程序外見證：trigger 遇到 tick 回 3／預檢回 1 會把警示送到 Telegram，一小時內不重送；tick 回 4 不送 (3962.993712ms)
+✔ 程序外見證：送不出去、狀態目錄不可寫，stderr 留安全錯誤種類，CLI 結束碼仍是 0 (981.274072ms)
+✔ 同一次殘鎖的手機則數：第一輪 2 則（具名殘鎖＋通用製作待修，刻意的雙保險），同一小時第二輪 0 則 (3908.455521ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9156.570226

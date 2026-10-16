@@ -1,4 +1,5 @@
 import path from 'node:path'
+import { inspectRecordingRepetition } from './script-repetition.mjs'
 
 export function checkRecordingReady(episodeArg, podcastDir, imapReader, loadEpisodeContract, inspectIndustryMapRecording, resolveWednesdayMarketProjection, inspectDeliveryEvidence, authoringFilesFor, inspectRequiredFile, inspectDraftSegments, inspectWednesdayFixedUnits, inspectFridaySpokenUnits, inspectLateStartVisibleAsOf, inspectEditorialOrder, inspectEditorialIntakePresence, inspectScriptFocus, inspectForwardValuationClaims, commandsForAuthoring, runNodeTool, RECORDING_PRODUCER_CHECKERS, inspectProducer) {
   const root = path.resolve(podcastDir)
@@ -19,6 +20,7 @@ export function checkRecordingReady(episodeArg, podcastDir, imapReader, loadEpis
   const episodeDir = path.join(root, contract.episodeArg)
   const issues = []
   const reviewReasons = []
+  issues.push(...inspectRecordingRepetition(episodeDir))
   issues.push(...inspectIndustryMapRecording({ podcastDir: root, contract, reader: imapReader }))
   const marketProjection = resolveWednesdayMarketProjection({ contract, podcastDir: root })
   if (!['READY', 'NOT_APPLICABLE'].includes(marketProjection.status)) issues.push(...marketProjection.issues)

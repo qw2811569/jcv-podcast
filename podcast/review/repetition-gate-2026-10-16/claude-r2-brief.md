@@ -1,0 +1,8 @@
+你是獨立Claude敵對工程複審，第2輪／最多3輪；本輪只讀，唯一可寫 podcast/review/repetition-gate-2026-10-16/claude-r2-review.md，完整結論也印stdout。第一行ACCEPT或REJECT。不修code、不派agent、不叫模型、不連正式機、不部署、不改已錄EP64。
+工作樹 /home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016，base e4c9d2c；依AGENTS先check shared-context。上一輪有效來源與完整REJECT都保留在同目錄。
+請先讀 claude-r1-review.md、repetition-gate-report.md的「第一輪修正對帳」與 source-r2.json，再只針對這次實際改動的 lib/script-repetition.mjs、其3份test、editorial-method.md〈同集論點重複〉做敵對複驗；其他source-r2檔SHA若與r1相同可沿r1確認的接線，不需重讀整份author/brief大檔。確認manifest責任與誠實界線即可，不擴到別的專案。
+修正：P1名稱表只在scan時lazy讀，缺表回issue不拖垮import；P2連續同主體、同heading算同一處完整說明（可分自然段）；兩個獨立重播的合成反例現在明放heading表示不同單元，不是靠自然段計次。短回扣以命中那一句判斷，剛剛/剛才/第二段要講可用，最多1次。否定收窄並排除不只/不但；商品價vs股價分開，EP41原件現在是負例fixture且provenance核SHA。觀察態度、改判門檻、群組↔成員等都明寫未完整覆蓋，EP58 staged已知PASS，不謊稱已擋。
+額外修正：比較A比B便宜只歸A；群組後公司列表只限同逗號句，不能跨句偷綁。價格只作短引、剩下有具體日期+事件+營運驗證條件，才算新用途，不只放法說關鍵字；日期/新證據真偽仍走原有來源審核。兩個相同日期事件用途不得重播。請測漏報/誤報，不要求regex證明所有中文語意；如果在已明列機械範圍內仍有必修，給最小反例。
+已真跑r1-fixes-green.log17項PASS，lock-regression-green.log 6項PASS，含上一輪base綠/HEAD紅的3條流程。主責正跑final-targeted-tests.log含完整author/brief/staged/recording與新模組，無須再跑全套npm。首版完整npm為Node4400/4030pass/370fail、Python221/5errors，full-test-results.json逐項記名，未宣稱全綠，也未把尚未查證的所有失敗當baseline。
+建議實跑：node --test podcast/tools/lib/script-repetition*.test.mjs podcast/tools/check-script-repetition.test.mjs；node --test --test-name-pattern '程序外見證|manual delivery CLI shares|同一次殘鎖的手機則數' podcast/tools/lib/production-lock.test.mjs podcast/tools/run-podcast-delivery-job.test.mjs podcast/tools/send-ops-alert.test.mjs。不要重開模型或跑npm全套。
+原candidate scratch已刪除，只有正式script-repetition.mjs一條路徑。source-r2與審過的檔SHA綁定。最多3輪，請一次列完必修P1/P2，結論依使用者「EP64必擋、正常跨段新用途別誤報」與報告誠實程度判斷。
