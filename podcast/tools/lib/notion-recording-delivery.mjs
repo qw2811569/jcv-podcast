@@ -66,8 +66,10 @@ async function children(client, pageId) {
 
 // No automatic overwrite of an existing or owner-edited page. A partially-created
 // page resumes by exact prefix readback, including a lost append response.
-export async function syncRecordingNotion({ client, episode, projection, prior = null, save, databaseId = '2f241c31-5276-80b9-aacb-dec0a438b0a8' }) {
+export async function syncRecordingNotion({ client, episode, projection, prior = null, save, sourceVersion = null, databaseId = '2f241c31-5276-80b9-aacb-dec0a438b0a8' }) {
   if (projection.episode !== episode) throw Error('NOTION_PROJECTION_EPISODE_MISMATCH')
+  if (sourceVersion && (!/^[a-f0-9]{64}$/u.test(sourceVersion.script_sha256 ?? '') || !/^[a-f0-9]{64}$/u.test(sourceVersion.title_sha256 ?? ''))) throw Error('NOTION_SOURCE_VERSION_INVALID')
+  if (prior?.source_version && sourceVersion && JSON.stringify(prior.source_version) !== JSON.stringify(sourceVersion)) throw Error('NOTION_SOURCE_CHANGED_REVIEW_REQUIRED')
   let state = prior ? structuredClone(prior) : { episode, projection_sha256: projection.sha256, status: 'PENDING' }
   if (state.episode !== episode || state.projection_sha256 !== projection.sha256) throw Error('NOTION_SOURCE_CHANGED_REVIEW_REQUIRED')
   if (!state.page_id && state.status === 'CREATING') throw Error('NOTION_CREATE_UNCERTAIN_RECONCILE_REQUIRED')
@@ -122,7 +124,7 @@ export async function syncRecordingNotion({ client, episode, projection, prior =
   const finalPage = await client.call('API_retrieve_a_page', { page_id: state.page_id })
   const finalBlocks = await children(client, state.page_id)
   if (pageTitle(finalPage) !== projection.title || finalPage.archived || finalPage.in_trash || key(finalPage.parent?.database_id ?? finalPage.parent?.data_source_id) !== key(state.parent_id ?? databaseId) || finalBlocks.length !== projection.paragraphs.length || finalBlocks.some((b, i) => !matches(b, i))) throw Error('NOTION_FINAL_READBACK_MISMATCH')
-  state = { ...state, status: 'DELIVERED', managed_ids: finalBlocks.map(b => b.id), paragraphs: projection.paragraphs,
+  state = { ...state, ...(sourceVersion ? { source_version: sourceVersion } : {}), status: 'DELIVERED', managed_ids: finalBlocks.map(b => b.id), paragraphs: projection.paragraphs,
     layout_version: projection.layout_version, readback_at: new Date().toISOString(),
     readback_sha256: readbackDigest(finalBlocks) }
   await save(state)
