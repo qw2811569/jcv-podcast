@@ -651,7 +651,7 @@
     },
     {
       "path": "podcast/tools/lib/ep64-card-rescue-authority.mjs",
-      "sha256": "6f8392f67cca813d583bb777f2161b2f4115dc33e71930f05d90a28ba449dffb"
+      "sha256": "3bccb2c931b862d7a5684606871692f9be9be6f27f3ea1de145e1b9db70fe2d6"
     },
     {
       "path": "podcast/tools/lib/ep64-producer-child.py",

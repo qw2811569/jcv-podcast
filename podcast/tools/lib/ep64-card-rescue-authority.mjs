@@ -211,12 +211,16 @@ export async function withEp64CardAuthority(root, expectedScriptSha, fn) {
         const manifest = {}
         for (const rel of Object.keys(original)) {
           if (original[rel] === 'directory' || !(rel.startsWith('data/author-jobs/ep64/')
-            || rel.startsWith('data/card-jobs/ep64/') || rel === 'ep64/cowork/author-transaction.json')) continue
+            || rel.startsWith('data/card-jobs/ep64/') || rel === 'ep64/cowork/author-transaction.json'
+            || rel === 'ep64/cowork/staged/broadcast-script.md')) continue
           const bytes = fs.readFileSync(safeFile(root, rel))
           const digest = sha(bytes)
           if (!fs.existsSync(path.join(backupDir, digest))) fs.writeFileSync(path.join(backupDir, digest), bytes, { flag: 'wx', mode: 0o600 })
           manifest[rel] = { sha256: digest, bytes: bytes.length }
         }
+        const scriptBackup = fs.readFileSync(path.join(backupDir, expectedScriptSha))
+        if (sha(scriptBackup) !== expectedScriptSha
+          || !scriptBackup.equals(fs.readFileSync(safeFile(root, 'ep64/cowork/staged/broadcast-script.md')))) fail('SCRIPT_BACKUP')
         fs.writeFileSync(path.join(root, RESCUE_DIR, 'raw-manifest.json'), JSON.stringify(manifest, null, 2), { flag: 'wx' })
         const capability = Object.freeze({})
         const context = { root, producerFd, assertCurrent: () => {
