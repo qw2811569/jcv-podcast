@@ -711,7 +711,7 @@
     },
     {
       "path": "podcast/tools/lib/friday-carousel-presentation.mjs",
-      "sha256": "b5644c7516e281620953f89e950d5e38f5a5e712540adc5f2c5ee1dbad4fb6f5"
+      "sha256": "ec189764620cbc689dee60ab20736b934318e6cc5b967b4fd3c804a149df5d34"
     },
     {
       "path": "podcast/tools/lib/friday-copy-amendment.mjs",
@@ -1179,7 +1179,7 @@
     },
     {
       "path": "podcast/tools/lib/weekly-taiwan-watch-render.mjs",
-      "sha256": "92e470b3fb8d1d9bb3528ee97eca66a9d99dfb432e1f5993bb95a221a75d8bc5"
+      "sha256": "f3a7f9b0f32f58b207f3170bdc1577bd59e55218a05ffefe8816058f21668e2b"
     },
     {
       "path": "podcast/tools/lib/weekly-taiwan-watch-visual-lock.mjs",
@@ -1339,7 +1339,7 @@
     },
     {
       "path": "podcast/tools/recipes/ep64-event-render.json",
-      "sha256": "dc61b4b871d33c0e3db2f787abb928164e93039a40d190fa4278a8a432d7bc6d"
+      "sha256": "ec53ecd0139740892044cd6164b401c3eff697d382e33c914c420a7d0afe9887"
     },
     {
       "path": "podcast/tools/record-research-mainline-missed.mjs",

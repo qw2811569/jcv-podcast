@@ -170,6 +170,7 @@ function q1View(cardData, counts, rowTotal) {
   if (state === 'MISSED_ISSUANCE' && Number(cardData.episode.slice(2)) >= 62 && !conclusion) fail('R063 漏發卡缺研究結論')
   // 公開短判斷由狀態／kind 投影，不靠 cleanup 辨識研究長句；terminal 不是 CASH。
   const publicConclusion = state === 'CASH' ? '不選股'
+    : state === 'ISSUED' ? '有候選'
     : conclusion ? (cardData.q1_research_issuance.research_conclusion.kind === 'CASH' ? '不選股' : '有候選') : null
   return { state, counted, advanceShare, conclusion: publicConclusion }
 }

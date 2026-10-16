@@ -152,7 +152,7 @@ function proseMarkup(value) {
   return output
 }
 
-function eventFooterCopy(card, position, totalEvents, episode) {
+function eventFooterCopy(card, position, totalEvents, episode, reviewStatus) {
   if (episode === 'EP46' && position === totalEvents - 1) {
     const { source_labels: sourceLabels } = card
     return `<span>${sourceLabels.map(escapeHtml).join(' · ')}</span><span>觀念分享 · 非投資建議</span>`
@@ -160,8 +160,10 @@ function eventFooterCopy(card, position, totalEvents, episode) {
   if (episode === 'EP46') {
     return `<span>${escapeHtml(card.source_labels[0])}</span><span>${escapeHtml(card.source_labels[1])}</span>`
   }
-  const note = card.footer_note ? `｜${card.footer_note}` : ''
-  const source = `<span class="source-footer">${escapeHtml(card.source_labels.join('｜'))}${escapeHtml(note)}</span>`
+  const labels = episodeNumber(episode) >= 64 && reviewStatus !== 'approved'
+    ? [] : card.source_labels
+  const note = labels.length && card.footer_note ? `｜${card.footer_note}` : ''
+  const source = `<span class="source-footer">${escapeHtml(labels.join('｜'))}${escapeHtml(note)}</span>`
   return position === totalEvents - 1
     ? `${source}<span>觀念分享 · 非投資建議</span>`
     : source
@@ -191,7 +193,7 @@ function renderCover(data, windowLabel) {
 </section>`
 }
 
-function renderEventCard(card, position, data, windowLabel) {
+function renderEventCard(card, position, data, windowLabel, reviewStatus) {
   const total = data.cards.length + 1
   const profile = seriesProfileFromName(data.series)
   const dark = (card.tone ?? (card.role.endsWith('-close') ? 'dark' : 'light')) === 'dark' ? ' dark' : ''
@@ -246,7 +248,7 @@ function renderEventCard(card, position, data, windowLabel) {
     <p class="watch" data-watch>${proseMarkup(card.watch)}</p>
   </div>
   <div class="${detailGridClass}">${details}</div>${uncertainty ? `\n  ${uncertainty}` : ''}
-  <footer class="foot">${eventFooterCopy(card, position, data.cards.length, data.episode)}</footer>
+  <footer class="foot">${eventFooterCopy(card, position, data.cards.length, data.episode, reviewStatus)}</footer>
 </section>`
 }
 
@@ -258,7 +260,7 @@ export function renderWeeklyTaiwanWatchHtml(data, { reviewStatus = 'pending' } =
   const windowLabel = data.cover.date_range
   const cards = [
     renderCover(data, windowLabel),
-    ...data.cards.map((card, position) => renderEventCard(card, position, data, windowLabel)),
+    ...data.cards.map((card, position) => renderEventCard(card, position, data, windowLabel, reviewStatus)),
   ].join('\n')
 
   return `<!DOCTYPE html>
@@ -301,7 +303,7 @@ export function renderWeeklyTaiwanWatchHtml(data, { reviewStatus = 'pending' } =
     .date.range{font-size:36px;letter-spacing:0}
     .date.range + .time{font-size:21px;white-space:nowrap}
     .time{font-family:'PlexMonoB','Noto Sans TC Local',monospace;font-size:21px;font-weight:700;color:var(--orange);letter-spacing:.3px}
-    .event-card h1{position:relative;z-index:2;margin-top:22px;font-family:'Noto Serif TC','Songti TC',serif;font-size:64px;line-height:1.18;letter-spacing:8px;font-weight:900;max-width:930px}
+    .event-card h1{white-space:pre-line;position:relative;z-index:2;margin-top:22px;font-family:'Noto Serif TC','Songti TC',serif;font-size:64px;line-height:1.18;letter-spacing:8px;font-weight:900;max-width:930px}
     .event-card h1.has-latin{text-wrap:balance}
     .latin-run{letter-spacing:.5px;white-space:nowrap}
     .fact{position:relative;z-index:2;margin-top:12px;font-family:'Noto Serif TC','Songti TC',serif;font-size:27px;line-height:1.5;color:var(--gloss);max-width:930px;text-wrap:balance}

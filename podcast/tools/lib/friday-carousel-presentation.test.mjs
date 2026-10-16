@@ -468,3 +468,16 @@ test('Q1 public VOID terminals cannot become CASH even with a stale CASH researc
     assert.deepEqual(evaluateHybridCarouselCopy(copyInputs(html, input, state)), ['R067 Q1 缺可見研究結論'])
   }
 })
+
+test('R068 issued STOCK Q1 also uses the short candidate label', () => {
+  const base = FRIDAY_CLOSED()
+  const issued = scenario({ selection: '2026-10-02', sessions: base.cardData.dates.prediction_sessions,
+    chipStart: '2026-09-29', priceStart: '2026-09-24', reveal: base.options.revealWindows,
+    q1State: 'ISSUED', q1: Q1 })
+  const before = JSON.stringify(issued.cardData)
+  const html = renderFridayCarouselHtml(issued.cardData, issued.options)
+  assert.equal(q1Heading(html), '有候選')
+  assert.equal((visible(html).match(/有候選/gu) ?? []).length, 1)
+  assert.equal(JSON.stringify(issued.cardData), before)
+  assert.deepEqual(evaluateHybridCarouselCopy(copyInputs(html, issued.cardData, null)), [])
+})
