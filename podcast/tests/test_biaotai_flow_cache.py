@@ -117,6 +117,65 @@ class FlowCacheTests(unittest.TestCase):
         network.assert_not_called()
         self.assertEqual(set(result), {"上市", "上櫃"})
 
+    def test_corrupt_flow_cache_refetches_without_poisoning_other_market(self):
+        for market in NAMES:
+            for broken in (b'{"date":', b'\xff\xfe', b'null', b'[]'):
+                with self.subTest(market=market, broken=broken):
+                    originals = {side: self.write(side, ready(side)) for side in NAMES}
+                    (self.cache / NAMES[market]).write_bytes(broken)
+                    fetcher = SCAN.OfficialFetcher(self.cache)
+                    with mock.patch.object(SCAN.urllib.request, "urlopen", side_effect=self.official({side: ready(side) for side in NAMES})) as network:
+                        result = SCAN.fetch_flow_day(fetcher, DAY)
+                    self.assertEqual(network.call_count, 1)
+                    self.assertEqual(set(result), {"上市", "上櫃"})
+                    self.assertFalse(fetcher.sources[NAMES[market]]["cache_hit"])
+                    other = "tpex" if market == "twse" else "twse"
+                    self.assertEqual((self.cache / NAMES[other]).read_bytes(), originals[other])
+
+    def test_matching_date_but_broken_parser_shape_refetches(self):
+        for market in NAMES:
+            for broken in ([None], None, [["2330"]]):
+                with self.subTest(market=market, broken=broken):
+                    for side in NAMES:
+                        self.write(side, ready(side))
+                    payload = ready(market)
+                    payload["data" if market == "twse" else "tables"] = broken
+                    self.write(market, payload)
+                    with mock.patch.object(SCAN.urllib.request, "urlopen", side_effect=self.official({side: ready(side) for side in NAMES})) as network:
+                        result = SCAN.fetch_flow_day(SCAN.OfficialFetcher(self.cache), DAY)
+                    self.assertEqual(network.call_count, 1)
+                    self.assertIn("5483", result["上櫃"])
+
+    def test_corrupt_frozen_profile_cache_revalidates_before_replacement(self):
+        dest = self.cache / "profile.json"
+        dest.write_bytes(b'{"date":')
+        original = dest.read_bytes()
+        validator = lambda payload: SCAN.validate_exact_date(payload, DAY, "profile")
+        for payload in ({"date": "20251016"}, {"date": "20261016"}):
+            with mock.patch.object(SCAN.urllib.request, "urlopen", return_value=io.BytesIO(json.dumps(payload).encode())), mock.patch.object(SCAN.time, "sleep"):
+                fetcher = SCAN.OfficialFetcher(self.cache)
+                if payload["date"] != "20261016":
+                    with self.assertRaises(SCAN.DataAbort):
+                        fetcher.json("profile", "https://example.invalid", dest.name, validator=validator, frozen_as_of_cache=True)
+                    self.assertEqual(dest.read_bytes(), original)
+                else:
+                    self.assertEqual(fetcher.json("profile", "https://example.invalid", dest.name, validator=validator, frozen_as_of_cache=True), payload)
+                    self.assertFalse(fetcher.sources[dest.name]["cache_hit"])
+
+    def test_previous_year_same_month_day_is_not_cached(self):
+        for market in NAMES:
+            with self.subTest(market=market):
+                for side in NAMES:
+                    self.write(side, ready(side))
+                payload = ready(market)
+                payload["date"] = "20251016"
+                originals = {side: (self.cache / NAMES[side]).read_bytes() for side in NAMES}
+                live = {side: payload if side == market else ready(side) for side in NAMES}
+                with mock.patch.object(SCAN.urllib.request, "urlopen", side_effect=self.official(live)), mock.patch.object(SCAN.time, "sleep"):
+                    with self.assertRaisesRegex(SCAN.DataAbort, "20251016"):
+                        SCAN.fetch_flow_day(SCAN.OfficialFetcher(self.cache, refresh=True), DAY)
+                self.assertEqual((self.cache / NAMES[market]).read_bytes(), originals[market])
+
     def test_unrelated_cache_validator_failure_keeps_existing_behavior(self):
         dest = self.cache / "other.json"
         dest.write_text('{"date":"20261015"}')

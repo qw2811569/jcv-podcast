@@ -1833,22 +1833,22 @@ class OfficialFetcher:
         cache_hit = cache_is_fresh and not bypass_cache and (not self.refresh or frozen_as_of_cache)
         transport = "cache" if cache_hit else "urllib"
         if cache_hit:
-            with cache_path.open(encoding="utf-8") as handle:
-                body = json.load(handle)
-            if validator:
+            try:
+                with cache_path.open(encoding="utf-8") as handle:
+                    body = json.load(handle)
+            except (json.JSONDecodeError, UnicodeDecodeError):
+                # Only callers with a validator may opt into replacing corrupt
+                # legacy cache bytes. Keep the original until live data passes.
+                if not (validator and (frozen_as_of_cache or refetch_invalid_cache)):
+                    raise
+                cache_hit = False
+                transport = "urllib"
+            if cache_hit and validator:
                 try:
                     validator(body)
                 except DataAbort:
-                    # Company-profile snapshots are intentionally reusable when
-                    # their embedded date matches the requested selection date.
-                    # A snapshot for a different week is not a usable cache hit:
-                    # retry the official endpoint, then apply the same validator
-                    # before replacing the cache.  This keeps historical exact
-                    # snapshots reproducible without pinning every later Friday
-                    # run to the first generic twse_ind/tpex_ind file on disk.
-                    # Flow callers also opt in: pre-publication responses from
-                    # older runs must be revalidated and fetched again, rather
-                    # than pinning every later preview to the same empty file.
+                    # Exact-date company snapshots and flow callers opt in to
+                    # re-fetching invalid legacy cache. Validate before replace.
                     if not (frozen_as_of_cache or refetch_invalid_cache):
                         raise
                     cache_hit = False
@@ -2157,8 +2157,14 @@ def fetch_flow_day(
         body: dict[str, Any], label: str,
         parser: Callable[[dict[str, Any]], dict[str, Any]],
     ) -> None:
+        if not isinstance(body, dict):
+            raise DataAbort(f"{date_label(day)} {label} 法人回應不是 JSON object；不得寫入 cache")
         validate_exact_date(body, day, label)
-        if not parser(body):
+        try:
+            rows = parser(body)
+        except (TypeError, ValueError, KeyError, IndexError, AttributeError) as exc:
+            raise DataAbort(f"{date_label(day)} {label} 法人資料結構不符；不得寫入 cache") from exc
+        if not rows:
             raise DataAbort(f"{date_label(day)} {label} 法人資料尚未完整；不得寫入 cache")
 
     twse = fetcher.json(
