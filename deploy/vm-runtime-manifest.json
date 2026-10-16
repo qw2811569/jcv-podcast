@@ -482,6 +482,10 @@
       "sha256": "99a59bd0f94ee538648c06648dd82bceffff6367265f97d768e5a99dc2836a44"
     },
     {
+      "path": "podcast/tools/ep64-card-rescue.mjs",
+      "sha256": "5212249a2c85a131cfd6b8e3e90aa6d03d20e9529cfe4338a2a9778f696cba95"
+    },
+    {
       "path": "podcast/tools/export-fullmarket-weekly-returns.mjs",
       "sha256": "de2d1693175b3854a8155d133435225083e8b9dc591967b04f92a9b840be917f"
     },
@@ -644,6 +648,14 @@
     {
       "path": "podcast/tools/lib/ep62-reselection.mjs",
       "sha256": "cc037c678baf6320f7f6d3283a12117336854ae6ef1e02a3b641f162bba64719"
+    },
+    {
+      "path": "podcast/tools/lib/ep64-card-rescue-authority.mjs",
+      "sha256": "3bccb2c931b862d7a5684606871692f9be9be6f27f3ea1de145e1b9db70fe2d6"
+    },
+    {
+      "path": "podcast/tools/lib/ep64-producer-child.py",
+      "sha256": "8a7b098d5b4692716c435c4f464cb2d78f36b75d88e5e8640f5225143a35ce07"
     },
     {
       "path": "podcast/tools/lib/episode-artifacts.mjs",
@@ -999,7 +1011,7 @@
     },
     {
       "path": "podcast/tools/lib/run-child.mjs",
-      "sha256": "252a8c0c55cd49e00d1dd781ee6bf3e9a477702e365708e9960ebb23a0406439"
+      "sha256": "84e870766decefce56dd6f35ef073708f28e514355a250a2384a9fe4bf715d57"
     },
     {
       "path": "podcast/tools/lib/scorecard-render.mjs",
@@ -1335,7 +1347,7 @@
     },
     {
       "path": "podcast/tools/run-podcast-card-job.mjs",
-      "sha256": "6f60eea330f21a2739f1006e11acf8277bac6d59aad5a97fa1b444a55048ff57"
+      "sha256": "92acdf554bf12d47db09fd52571268bbddb4f77c3a741e197aa7b1b400d7be49"
     },
     {
       "path": "podcast/tools/run-podcast-delivery-job.mjs",
