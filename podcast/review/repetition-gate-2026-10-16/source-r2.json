@@ -1,0 +1,17 @@
+{
+  "podcast/editorial-method.md": "e367e95b006bcc168cd22dea9ee46887ad4c075ee5c6bca00867ef7bb1ff198c",
+  "podcast/tools/build-cowork-brief.mjs": "d91030b0e1b1162659c0bd90f6fc7cc3f16c4285187c5f2257f033948a069553",
+  "podcast/tools/run-podcast-author-job.mjs": "708d3b1628cd7e6960b8e7ee305e2ac1e9b03a09081a810f99cdaaf309baeb1f",
+  "podcast/tools/check-cowork-staged.mjs": "ebab97ebc8a740e21b1dea50de695294ee9f917e1d1350959418ba66aa2b82f6",
+  "podcast/tools/lib/recording-ready-check.mjs": "5e753ae51cadae953f40c5e85109170e33a4931dd75ae77379440a6abe64e438",
+  "podcast/tools/lib/script-repetition.mjs": "978c7b7468b05d2dc1a0b7932ecb7140858e316e1ebda557777efdc4470e8e23",
+  "podcast/tools/check-script-repetition.mjs": "632b0b4808dbc46969cd269865ff325169f3e66cd0bfca257c326b202663e66d",
+  "podcast/tools/lib/script-repetition.test.mjs": "206b7e2a6946ad0e77194fc34e1c5b3183182fb4610423e6adedaf2d34ba1589",
+  "podcast/tools/check-recording-ready.test.mjs": "62cfe78aa4bc5b8ceee8eb139b1010714c9763e1045f674822b2beeda012825c",
+  "podcast/tools/check-cowork-staged.test.mjs": "739ca67e101f0f91d54d691e34b68b01997e1359559bbc6ddeda933f6a794f74",
+  "podcast/tools/check-script-repetition.test.mjs": "144bb5a0fbdbd7b7982ad3c8b1322fcacafb3076a641fb3bc1f99c0aedb5ef24",
+  "podcast/data/stock-names.json": "309194657ee7ba43e2d3f864e9adbf94570cc93a8e1bae268b8dcb0147fcc31e",
+  "podcast/tools/lib/script-repetition-adversarial.test.mjs": "4048485010750b96bbf466d1a3bdf71458158c5276a83d727916f2929df81549",
+  "podcast/tools/lib/script-repetition-dependency.test.mjs": "ab7a6803b2a9415fecbdb3fcc759c4e9a1eebeba2a844ea54bcda41c385684fb",
+  "podcast/tools/fixtures/script-repetition/provenance.json": "3d8fc9caab1ed93f1ef255e93af9d0e5f65373098a137189aeb326ced462030c"
+}

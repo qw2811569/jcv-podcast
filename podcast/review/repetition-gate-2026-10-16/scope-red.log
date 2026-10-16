@@ -1,0 +1,44 @@
+✔ EP64 完整原件抓到組裝便宜的分散重播，回報原行號及論點 (57.767696ms)
+✔ EP61–63 真實舊稿僅用來校準，不因正常跨段引用擋下 (92.564295ms)
+✔ 同公司不同用途：市場漲跌、估值算式、獨立事件、持倉均可共存 (1.75315ms)
+✔ 同一公司同論點換說法仍擋，不能用新數字或新 role 洗掉重播 (1.605377ms)
+✔ 公司組合重排或少一檔，便宜論點仍是同一組 (1.060405ms)
+✔ 一行回扣可留一次；超過一次仍是反覆講，不以篇幅短自動豁免全部 (1.59745ms)
+✔ 逐段抄同一長論證不需要公司名；排除非口播註解、標題與 fenced code (1.055315ms)
+✖ 否定與不同公司：A便宜不代表同段B也便宜，不把不同論點混在一起 (2.714091ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 294.622022
+
+✖ failing tests:
+
+test at podcast/tools/lib/script-repetition.test.mjs:55:1
+✖ 否定與不同公司：A便宜不代表同段B也便宜，不把不同論點混在一起 (2.714091ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   'SCRIPT_REPETITION draft.md：「鴻海」價格要求低／便宜論點重播，第 1、3 行。完整說明只留一處，依 editorial-method.md〈同集論點重複〉重審。',
+  +   'SCRIPT_REPETITION draft.md：「緯創」價格要求低／便宜論點重播，第 1、3 行。完整說明只留一處，依 editorial-method.md〈同集論點重複〉重審。'
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/lib/script-repetition.test.mjs:56:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ 'SCRIPT_REPETITION draft.md：「鴻海」價格要求低／便宜論點重播，第 1、3 行。完整說明只留一處，依 editorial-method.md〈同集論點重複〉重審。', 'SCRIPT_REPETITION draft.md：「緯創」價格要求低／便宜論點重播，第 1、3 行。完整說明只留一處，依 editorial-method.md〈同集論點重複〉重審。' ],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

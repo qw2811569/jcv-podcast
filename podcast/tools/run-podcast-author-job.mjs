@@ -335,6 +335,7 @@ export function writingBriefText({ root, episode, airDate, slotType, workspaceRo
     `  - ${episode}/cowork/review.md 內唯一一個 cowork-self-review fenced block（通讀全稿後自簽當版自審）`,
     '自審只能你自己簽，Code 不代簽，也不得出現第二個 self-review fenced block。',
     `依 ${usesSnapshot ? 'snapshot 內 editorial_method' : 'editorial-method'} 四問通讀全稿，answers／lessons／blocking_findings 填真實內容；三檔 SHA 必須綁最後交付版本。`,
+    `另依 ${editorialRef}〈同集論點重複〉完成整稿逐段取捨，結果留既有 review；先跑 node tools/check-script-repetition.mjs ${episode}/cowork/staged/broadcast-script.md，命中就修稿重驗，不以新增 role 或更新 SHA 取代。`,
     '另照 snapshot 內 voice_profile §13B／§13C 做一次作者自保旁白刪除：逐段問「刪掉這句，事實、數字、結論、查核點會變嗎？」只替作者交代查證過程或防誤解的句子直接刪；資訊狀態真的會改變投資判斷，才用已知狀態、影響與下次查核點講一次。遇到反證先改寫原句，不另加防誤解旁白。不要因此刪掉必要的 SOURCE-STATUS、具體認錯、反證或失效條件；style PASS 不能代替這次整稿通讀。',
     `跑 node tools/check-cowork-style.mjs ${episode}/cowork/staged/broadcast-script.md ${episode}/cowork/staged/title-and-description.md，再跑 node tools/run-cowork-handoff.mjs --episode ${episode} --phase writing --mode check；修稿就重簽重驗，不沿用舊 PASS。`,
     ...(isWednesday ? [
