@@ -1,0 +1,28 @@
+{
+  "schema": "jcv-skill-references/1",
+  "skill_id": "jcv-host-script-trial",
+  "skill_version": "0.1.0-trial",
+  "files": [
+    {
+      "path": "references/editorial-method.md",
+      "source_repo_path": "podcast/editorial-method.md",
+      "source_sha256": "beb33efd0d059063728616b56c44dabdc62629678291f3ef0a5a9e8f143f6c68",
+      "bytes": 21784,
+      "sha256": "debbee8d061bbed8e5617c5c7ab725a62a2ba5c1ae30fbbdedb371e1bef8f28c"
+    },
+    {
+      "path": "references/voice-profile-奎叔.md",
+      "source_repo_path": "podcast/voice-profile-奎叔.md",
+      "source_sha256": "712d15fb02da02dc3d0955034b62aa1c02875d78450b126bc34f120adb68b687",
+      "bytes": 14755,
+      "sha256": "211cb6905d6ceb059bf31446b51978c5c9f6e4b6e9423f5cd633745f4ca2e058"
+    },
+    {
+      "path": "references/audience-and-tone.md",
+      "source_repo_path": "podcast/audience-and-tone.md",
+      "source_sha256": "a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45",
+      "bytes": 9974,
+      "sha256": "18009c603403bcd831805c517792f89bdaff3aa45718a5fba0e2d3aff3718e18"
+    }
+  ]
+}
