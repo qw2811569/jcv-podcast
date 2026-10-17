@@ -1,3 +1,4 @@
+import { isCardArtifactRel } from './card-artifact-classification.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
@@ -535,7 +536,7 @@ export function findEpisodeHtmlFiles(epDir) {
     for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
       const file = path.join(dir, entry.name)
       if (entry.isDirectory()) walk(file)
-      else if (entry.name.endsWith('.html')) files.push(file)
+      else if (isCardArtifactRel(path.relative(epDir, file), { kind: 'html' })) files.push(file)
     }
   }
   walk(epDir)

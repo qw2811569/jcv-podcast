@@ -19,7 +19,8 @@
 // 每列須含 §2.2.3 契約欄位。退出碼：0 = PASS；2 = BLOCK。
 
 import { readFileSync, readdirSync, statSync } from 'node:fs'
-import { join } from 'node:path'
+import { join, resolve, relative } from 'node:path'
+import { isCardArtifactRel } from './lib/card-artifact-classification.mjs'
 import { tradingSessionDates } from './lib/sector-card-window.mjs'
 
 import { strictFinite, strictPositive, describeValue } from './lib/strict-number.mjs'
@@ -414,8 +415,15 @@ function readCodes(v, warn, label) {
   } catch (e) { warn(`${label} 讀取失敗，略過：${e.message}`); return [] }
 }
 function collectHtml(g) {
-  try { const st = statSync(g); return st.isDirectory() ? readdirSync(g).filter(f => /\.html?$/i.test(f)).map(f => join(g, f)) : [g] }
-  catch { return [] }
+  try {
+    const st = statSync(g)
+    const candidates = st.isDirectory() ? readdirSync(g).map(f => join(g, f)) : [g]
+    return candidates.filter(file => {
+      const absolute = resolve(file).replaceAll('\\', '/')
+      const episode = absolute.match(/^(.*\/ep\d+)\//u)?.[1]
+      return isCardArtifactRel(episode ? relative(episode, absolute) : file, { kind: 'html' })
+    })
+  } catch { return [] }
 }
 
 // ---- 報告 ----

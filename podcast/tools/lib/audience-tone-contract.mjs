@@ -1,3 +1,4 @@
+import { isCardArtifactRel } from './card-artifact-classification.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -43,23 +44,7 @@ export const CAROUSEL_AUDIENCE_FIELDS = Object.freeze([
   'stock_or_financial_payoff',
   'next_public_checkpoint',
 ])
-const NON_CAROUSEL_SOURCE_ROOTS = new Set([
-  '.editorial-intake-staging',
-  'editorial-intake-sources',
-  // Firstory/ASR wrapup evidence has a recording-binding consumer; it is not a card series.
-  // Exact top-level namespace only: similarly named or nested series still enter card gates.
-  'wrapup-r2-receipts',
-])
-export const isCarouselArtifactRel = (rel) => {
-  const normalized = String(rel).replaceAll('\\', '/').replace(/^\.\//, '')
-  const segments = normalized.split('/')
-  const [root] = segments
-  // Snapshots of original websites may live beside the card HTML. They are
-  // evidence, not extra cards; treating them as cards makes QA inspect the
-  // source site's arbitrary layout and hides the three actual deliverables.
-  return !NON_CAROUSEL_SOURCE_ROOTS.has(root) && !segments.slice(0, -1).includes('sources')
-    && /\.(?:html?|png|jpe?g|webp)$/i.test(normalized)
-}
+export const isCarouselArtifactRel = isCardArtifactRel
 
 export class AudienceArtifactOperationalError extends Error {
   constructor(message) {
@@ -852,7 +837,7 @@ function collectRecordingCards(scopeDir, episodeDir, errors, label) {
         walk(full)
         continue
       }
-      if (!RECORDING_CARD_EXT.test(entry.name)) continue
+      if (!isCardArtifactRel(rel)) continue
       if (!stat.isFile()) {
         errors.push(`${label} card target 不是一般檔案：${rel}`)
         continue
@@ -1680,6 +1665,7 @@ export function detectHandoffTopicSignals(artifacts, episodeDir) {
   const text = artifacts
     .filter((artifact) => /\.(?:md|txt|srt|html?|json)$/i.test(artifact.rel))
     .filter((artifact) => !['recording-binding.json', VOICE_05_CANDIDATE_REL].includes(path.basename(artifact.rel)))
+    .filter((artifact) => !/\.html?$/iu.test(artifact.rel) || isCardArtifactRel(artifact.rel, { kind: 'html' }))
     .map((artifact) => fs.readFileSync(path.join(episodeDir, artifact.rel), 'utf8'))
     .join('\n')
   return topicSignalsFromText(text)
@@ -1711,10 +1697,10 @@ function anchorPathAllowed(id, rel) {
   if (id === 'AUD-02' || id === 'MEAS-01') return rel === 'audience-brief.json'
   const base = path.basename(rel)
   if (rel === 'audience-brief.json' || base === 'recording-binding.json') return false
-  if (id.startsWith('VIS-')) return /\.html?$/iu.test(rel) || path.basename(rel) === 'caption.md'
+  if (id.startsWith('VIS-')) return isCardArtifactRel(rel, { kind: 'html' }) || path.basename(rel) === 'caption.md'
   if (id === 'VOICE-05') {
     return ['draft.md', 'title-and-description.md', 'caption.md', 'shorts.json'].includes(base) ||
-      /\.html?$/iu.test(rel) ||
+      isCardArtifactRel(rel, { kind: 'html' }) ||
       isFinalTranscriptArtifact(rel)
   }
   if (id.startsWith('VOICE-') || id === 'READ-01') {
@@ -1722,7 +1708,7 @@ function anchorPathAllowed(id, rel) {
   }
   return rel === 'draft.md' ||
     rel === 'title-and-description.md' ||
-    /\.html?$/iu.test(rel) ||
+    isCardArtifactRel(rel, { kind: 'html' }) ||
     path.basename(rel) === 'caption.md' ||
     rel === 'shorts.json' ||
     isFinalTranscriptArtifact(rel)

@@ -2,6 +2,7 @@
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // 圖卡獨立 consumer：研究交出後啟動 Code 雙模型，不佔用 Cowork 寫稿入口。
 import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
+import { isCardArtifactRel } from './lib/card-artifact-classification.mjs'
 import fs from 'node:fs'
 import { AUTHOR_TRANSACTION_RELATIVE } from './lib/podcast-author-policy.mjs'
 import path from 'node:path'
@@ -57,7 +58,7 @@ const ROLE_INPUTS = { friday_carousel: ['biaotai-scan.json', 'selection-finaliza
 // R061：EP61 定調是上游手寫來源；EP62 起由出卡者依已採用 draft.md 寫成圖卡產出，雙方一起簽。
 const ROLE_LABELS = { friday_carousel: '下週族群表態', weekly_taiwan_watch: '每週台股大小事',
   weekly_event_review: '大小事後來呢', weekly_scorecard: '每週對帳單', sector_board: '本週族群榜' }
-const isImage = p => /\.(?:png|jpe?g)$/i.test(p)
+const isImage = p => isCardArtifactRel(p, { kind: 'image' })
 const digest = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex')
 const firstRepair = prior => ({ status: prior?.status ?? null, started_at: prior?.started_at ?? null,
   source_sha256_digest: prior?.source_sha256 ? digest(prior.source_sha256) : null, source_sha256: prior?.source_sha256 ?? null })
@@ -587,7 +588,7 @@ export function inspectCardSets(root, contract) {
     const conforms = fixed === null || staticManifestDescriptorMatches(value, fixed)
     const concrete = fixed !== null && !strings(fixed).some(p => p.includes('{'))
     const descriptor = conforms ? value : concrete ? fixed : undefined
-    return [role, { conforms, paths: strings(descriptor).filter(p => /\.(?:png|jpe?g|html?)$/i.test(p)) }]
+    return [role, { conforms, paths: strings(descriptor).filter(p => isCardArtifactRel(p, { kind: 'html' }) || isCardArtifactRel(p, { kind: 'image' })) }]
   }))
   const owners = new Map()
   for (const [role, { paths }] of declared) for (const p of new Set(paths)) owners.set(p, [...(owners.get(p) ?? []), role])
@@ -633,7 +634,7 @@ function cardHashes(root, episode, roles) {
   const epDir = path.join(root, episode)
   if (!regular(epDir, 'deliverables.json')) return {}
   const manifest = read(path.join(epDir, 'deliverables.json'))
-  const files = roles.flatMap(role => strings(manifest.artifacts?.[role])).filter(p => /\.(?:png|jpe?g|html?)$/i.test(p))
+  const files = roles.flatMap(role => strings(manifest.artifacts?.[role])).filter(p => isCardArtifactRel(p, { kind: 'html' }) || isCardArtifactRel(p, { kind: 'image' }))
   // R061: the HTML whose root node decides the formal mode is signed with the image; from EP62
   // the sector verdict is the producer's output and both signers cover its bytes too.
   if (roles.includes('sector_board') && Number(episode.slice(2)) >= SECTOR_VERDICT_FORMAL_SINCE) {

@@ -1,16 +1,9 @@
+import { isCardArtifactRel } from './card-artifact-classification.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 
 const CARD_IMAGE = /\.(?:png|jpe?g)$/iu
 const CARD_HTML = /\.html?$/iu
-const NON_CARD_SOURCE_ROOTS = new Set(['.editorial-intake-staging', 'editorial-intake-sources'])
-
-const isRenderedCardArtifactRel = (rel) => {
-  const normalized = String(rel).replaceAll('\\', '/').replace(/^\.\//, '')
-  const segments = normalized.split('/')
-  const [root] = segments
-  return !NON_CARD_SOURCE_ROOTS.has(root) && !segments.slice(0, -1).includes('sources')
-}
 
 const toPosix = (value) => value.split(path.sep).join('/')
 
@@ -54,8 +47,8 @@ function readJson(file, label, errors) {
 export function inspectCardOutputApplicability(episodeDir, { receiptNames = [] } = {}) {
   const errors = []
   const files = walkFiles(episodeDir)
-  const imageFiles = files.filter((file) => isRenderedCardArtifactRel(file.rel) && CARD_IMAGE.test(file.rel))
-  const htmlFiles = files.filter((file) => isRenderedCardArtifactRel(file.rel) && CARD_HTML.test(file.rel))
+  const imageFiles = files.filter((file) => isCardArtifactRel(file.rel, { kind: 'image' }))
+  const htmlFiles = files.filter((file) => isCardArtifactRel(file.rel, { kind: 'html' }))
   const signals = []
 
   if (htmlFiles.length) signals.push(`current HTML/HTM ${htmlFiles.length} 份`)
@@ -73,7 +66,7 @@ export function inspectCardOutputApplicability(episodeDir, { receiptNames = [] }
     CARD_IMAGE.test(String(rel)) || CARD_HTML.test(String(rel))
   ))
   for (const rel of declaredCardArtifacts) {
-    if (!isRenderedCardArtifactRel(rel)) errors.push(`deliverables 宣告的公開卡不得藏在來源目錄：${rel}`)
+    if (!isCardArtifactRel(rel)) errors.push(`deliverables 宣告的公開卡不得藏在來源目錄：${rel}`)
   }
   if (declaredCardArtifacts.length) {
     signals.push(`deliverables 宣告 card artifact ${declaredCardArtifacts.length} 份`)
@@ -85,7 +78,7 @@ export function inspectCardOutputApplicability(episodeDir, { receiptNames = [] }
     ...(Array.isArray(publication?.assets) ? publication.assets.map((asset) => asset?.file) : []),
   ].filter((rel) => CARD_IMAGE.test(String(rel)) || CARD_HTML.test(String(rel)))
   for (const rel of publicationArtifacts) {
-    if (!isRenderedCardArtifactRel(rel)) errors.push(`published-calls 宣告的公開卡不得藏在來源目錄：${rel}`)
+    if (!isCardArtifactRel(rel)) errors.push(`published-calls 宣告的公開卡不得藏在來源目錄：${rel}`)
   }
   if (publicationArtifacts.length) {
     signals.push(`published-calls 宣告 card artifact ${publicationArtifacts.length} 份`)
@@ -105,5 +98,5 @@ export function inspectCardOutputApplicability(episodeDir, { receiptNames = [] }
   }
 }
 
-export const isCardImageRel = (rel) => isRenderedCardArtifactRel(rel) && CARD_IMAGE.test(String(rel))
-export const isCardHtmlRel = (rel) => isRenderedCardArtifactRel(rel) && CARD_HTML.test(String(rel))
+export const isCardImageRel = (rel) => isCardArtifactRel(rel, { kind: 'image' })
+export const isCardHtmlRel = (rel) => isCardArtifactRel(rel, { kind: 'html' })

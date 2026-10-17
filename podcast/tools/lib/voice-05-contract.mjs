@@ -1,3 +1,4 @@
+import { isCardArtifactRel } from './card-artifact-classification.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -276,7 +277,7 @@ function artifactKind(rel) {
   }
   if (/逐字稿.*\.(?:md|txt)$/iu.test(base)) return 'transcript'
   if (/\.srt$/iu.test(base)) return 'srt'
-  if (/\.html?$/iu.test(base)) return 'html'
+  if (isCardArtifactRel(rel, { kind: 'html' })) return 'html'
   return null
 }
 

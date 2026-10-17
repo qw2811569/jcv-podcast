@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { isCardArtifactRel } from './lib/card-artifact-classification.mjs'
 // bind-recording.mjs — 把錄音綁到它實際錄的那一版稿與卡（P0-9）
 //
 // 為什麼要這支（Codex R25 latent P0-6 · 三方簽字）：
@@ -256,7 +257,7 @@ const collectTargets = () => {
         continue
       }
       if (d.isDirectory()) { walk(abs, rel); continue }
-      if (!CARD_EXT.test(d.name)) continue
+      if (!isCardArtifactRel(rel)) continue
       const stat = fs.lstatSync(abs)
       if (!stat.isFile() || stat.nlink > 1) throw new Error(`card target 必須是非 hardlink 的 regular file：${rel}`)
       out.push({ kind: kindOf(d.name), rel, sha256: sha(abs), bytes: stat.size })
