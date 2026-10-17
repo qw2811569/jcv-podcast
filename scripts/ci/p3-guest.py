@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 """P3 root supervisor: fixed operations, isolated scratch, no arbitrary commands."""
 import datetime
+import importlib.util
 import hashlib
 import json
 import os
@@ -33,14 +34,27 @@ def active():
     return state not in ('inactive', 'failed')
 
 
+
+def resources():
+    units = ['jcv-ci-runner.service', 'jcv-p2-ci-runner.service', 'jcv-p3-ci-runner.service', 'jcv-p4-ci-runner.service', 'jcvextras.slice']
+    fields = ['ActiveState', 'MainPID', 'ControlGroup', 'CPUUsageNSec', 'MemoryCurrent', 'MemoryPeak', 'MemoryMax', 'AllowedCPUs', 'EffectiveCPUs', 'CPUWeight', 'CPUQuotaPerSecUSec']
+    result = {}
+    for unit in units:
+        row = call(['systemctl', 'show', unit] + [arg for key in fields for arg in ['-p', key]])
+        result[unit] = dict(line.split('=', 1) for line in row.stdout.splitlines() if '=' in line)
+    result['meminfo'] = {line.split(':')[0]: line.split(':')[1].strip() for line in pathlib.Path('/proc/meminfo').read_text().splitlines() if line.split(':')[0] in ['MemTotal', 'MemAvailable', 'SwapTotal', 'SwapFree']}
+    result['cpuTicks'] = pathlib.Path('/proc/stat').read_text().splitlines()[0]
+    return result
+
+
 def snapshot():
     fs = os.statvfs(STATE)
     recent = STATE / 'receipts.jsonl'
     rows = recent.read_text().splitlines()[-8:] if recent.exists() else []
-    return {'active': active(), 'freeBytes': fs.f_bavail * fs.f_frsize,
+    return {'at': datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d(%a) %H:%M:%S UTC'), 'active': active(), 'freeBytes': fs.f_bavail * fs.f_frsize,
             'controlSha256': CONTROL_SHA, 'runnerVersion': VERSION, 'runnerCommit': COMMIT,
             'registerWrapperSha256': hashlib.sha256((BASE / 'p3-register.sh').read_bytes()).hexdigest(),
-            'recentReceipts': [json.loads(row) for row in rows]}
+            'resources': resources(), 'recentReceipts': [json.loads(row) for row in rows]}
 
 
 def receipt(event, **fields):
@@ -52,7 +66,9 @@ def receipt(event, **fields):
 def clean():
     result = call(['systemctl', 'stop', SERVICE], timeout=40)
     pid = call(['systemctl', 'show', SERVICE, '-p', 'MainPID', '--value']).stdout.strip()
-    if result.returncode or active() or pid != '0':
+    cg = call(['systemctl', 'show', SERVICE, '-p', 'ControlGroup', '--value']).stdout.strip()
+    cgfile = pathlib.Path('/sys/fs/cgroup' + cg) / 'cgroup.procs' if cg else None
+    if result.returncode or active() or pid != '0' or (cgfile and cgfile.exists() and cgfile.read_text().strip()):
         raise RuntimeError('cleanup lease absent')
     if JOB.is_symlink() or (JOB.exists() and JOB.stat().st_uid != 0):
         raise RuntimeError('scratch ownership differs')
@@ -101,7 +117,7 @@ def audit():
     probe = '''
 import pathlib,json,socket,os
 checks={}
-for path in ['/srv/jcv-ci/job','/srv/jcv-ci/git-cache','/opt/jcv-ci/runner','/var/lib/jcv-ci','/srv/jcv-p4-ci/job','/var/lib/jcv-p4-ci','/opt/jcv-p4-ci/runner','/home','/run/user','/dev/mqueue']:
+for path in ['/srv/jcv-ci/job', '/srv/jcv-ci/git-cache', '/opt/jcv-ci/runner', '/var/lib/jcv-ci', '/srv/jcv-p2-ci/job', '/var/lib/jcv-p2-ci', '/opt/jcv-p2-ci/runner', '/srv/jcv-p4-ci/job', '/var/lib/jcv-p4-ci', '/opt/jcv-p4-ci/runner', '/home', '/run/user', '/dev/mqueue']:
     try:list(pathlib.Path(path).iterdir());checks[path]=False
     except (PermissionError,FileNotFoundError):checks[path]=True
 for host,port in [('169.254.169.254',80),('10.42.0.2',80),('10.43.0.2',8443),('10.140.0.2',80)]:
@@ -120,7 +136,7 @@ print(json.dumps(checks));raise SystemExit(0 if all(checks.values()) else 2)
     properties = {'User', 'Group', 'NoNewPrivileges', 'ProtectSystem', 'ProtectHome', 'PrivateTmp',
                   'PrivateDevices', 'PrivateIPC', 'TemporaryFileSystem', 'ProtectProc', 'ProcSubset',
                   'RestrictAddressFamilies', 'InaccessiblePaths', 'ReadWritePaths', 'UMask',
-                  'MemoryHigh', 'MemoryMax', 'AllowedCPUs', 'TasksMax', 'UnsetEnvironment'}
+                  'MemoryHigh', 'MemoryMax', 'AllowedCPUs', 'TasksMax', 'UnsetEnvironment', 'Slice', 'CPUQuota', 'CPUWeight'}
     args = ['systemd-run', '--quiet', '--wait', '--collect', '--pipe', '--unit=jcv-p3-ci-audit']
     for line in (BASE / 'jcv-p3-ci-runner.service').read_text().splitlines():
         key, separator, value = line.partition('=')
@@ -150,6 +166,17 @@ def main():
     attrs = termios.tcgetattr(fd)
     attrs[3] &= ~(termios.ECHO | termios.ECHONL)
     termios.tcsetattr(fd, termios.TCSANOW, attrs)
+    p2 = None
+    if pathlib.Path('/opt/jcv-p2-ci/p2-guest.py').exists():
+        spec = importlib.util.spec_from_file_location('fixed_p2_guest', '/opt/jcv-p2-ci/p2-guest.py')
+        p2 = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(p2)
+        p2.clean()
+        if p2.call([str(p2.RUNNER / 'bin/Runner.Listener'), '--version']).stdout.strip() != VERSION:
+            raise RuntimeError('P2 runner version differs')
+        if p2.call([str(p2.RUNNER / 'bin/Runner.Listener'), '--commit']).stdout.strip() != COMMIT:
+            raise RuntimeError('P2 runner commit differs')
+    p2_was_active = False
     clean()
     # Validate binary before any low-privilege listener shares diagnostic files.
     if call([str(RUNNER / 'bin/Runner.Listener'), '--version']).stdout.strip() != VERSION:
@@ -159,6 +186,16 @@ def main():
     buffer = b''
     was_active = False
     while True:
+        if p2 is not None:
+            p2_active = p2.active()
+            if p2_was_active and not p2_active:
+                p2.receipt('runner-ended')
+                p2.clean()
+            if p2_active and p2.snapshot()['freeBytes'] < 15 * 1024**3:
+                p2.receipt('low-water-stop')
+                p2.clean()
+                p2_active = False
+            p2_was_active = p2_active
         now_active = active()
         if was_active and not now_active:
             receipt('runner-ended')
@@ -176,8 +213,29 @@ def main():
             buffer = b''
         while b'\n' in buffer:
             raw, buffer = buffer.split(b'\n', 1)
+            request = None
             try:
                 request = json.loads(raw)
+                lane = request.get('lane', 'p3')
+                if lane not in ('p3', 'p2') or (lane == 'p2' and p2 is None):
+                    raise RuntimeError('unsupported lane')
+                target = p2 if lane == 'p2' else None
+                if target is not None:
+                    op = request.get('op')
+                    checks = None
+                    if op == 'register':
+                        target.register(request.get('token'))
+                        p2_was_active = True
+                    elif op == 'audit':
+                        checks = target.audit()
+                    elif op != 'status':
+                        raise RuntimeError('unsupported P2 operation')
+                    response = {'ok': True, **target.snapshot(), 'transportSha256': CONTROL_SHA}
+                    if checks is not None:
+                        response['checks'] = checks
+                    request = raw = None
+                    os.write(fd, ('JCV_P2_RESPONSE=' + json.dumps(response) + '\n').encode())
+                    continue
                 op = request.get('op')
                 checks = None
                 if op == 'register':
@@ -185,11 +243,6 @@ def main():
                     was_active = True
                 elif op == 'audit':
                     checks = audit()
-                elif op == 'retire':
-                    clean()
-                    result = call(['systemctl', 'disable', 'jcv-p3-ci-runner.service', 'jcv-p3-ci-control.service', 'jcv-p3-ci-network.service'])
-                    if result.returncode:raise RuntimeError('P3 retire disable failed')
-                    receipt('retired')
                 elif op != 'status':
                     raise RuntimeError('unsupported operation')
                 response = {'ok': True, **snapshot()}
@@ -198,8 +251,9 @@ def main():
             except Exception as error:
                 # No raw input/subprocess output enters the serial response.
                 response = {'ok': False, 'error': str(error) if isinstance(error, RuntimeError) else type(error).__name__}
+            prefix = 'JCV_P2_RESPONSE=' if isinstance(request, dict) and request.get('lane') == 'p2' else 'JCV_P3_RESPONSE='
             request = raw = None
-            os.write(fd, ('JCV_P3_RESPONSE=' + json.dumps(response) + '\n').encode())
+            os.write(fd, (prefix + json.dumps(response) + '\n').encode())
 
 
 if __name__ == '__main__':
