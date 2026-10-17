@@ -357,10 +357,12 @@ export function verifyDraftAcceptance({ root, episodeArg, paths, acceptance, pro
   insist(new Set(reviews.map(file=>path.dirname(file))).size === 1, '兩份確認必須來自同一 namespace')
   // manual-*-attested files are runner-launched independent confirmations;
   // the user-provided manual-*-review files alone are never producer authority.
-  insist(names.filter((name) => /^(?:codex-review-\d+|manual-codex-attested-[a-f0-9]{16})\.md$/u.test(name)).length === 1
-    && names.filter((name) => /^(?:claude-(?:final-)?review-\d+|manual-claude-attested-[a-f0-9]{16})\.md$/u.test(name)).length === 1, '草稿簽須一份 Codex、一份 Claude')
+  const repairConfirmation = episodeArg === 'ep64' && reviews.every(file => /^data\/card-jobs\/ep64\/reviewed-repair-[a-f0-9]{64}$/u.test(path.dirname(file)))
+  const confirmationNames = repairConfirmation ? names.map(name => name.replace(/^(manual-(?:claude|codex)-attested-[a-f0-9]{16})-[a-f0-9]{32}\.md$/u, '$1.md')) : names
+  insist(confirmationNames.filter((name) => /^(?:codex-review-\d+|manual-codex-attested-[a-f0-9]{16})\.md$/u.test(name)).length === 1
+    && confirmationNames.filter((name) => /^(?:claude-(?:final-)?review-\d+|manual-claude-attested-[a-f0-9]{16})\.md$/u.test(name)).length === 1, '草稿簽須一份 Codex、一份 Claude')
   if (names.some(name => name.startsWith('manual-'))) {
-    const manualIds = names.map(name => /^manual-(?:codex|claude)-attested-([a-f0-9]{16})\.md$/u.exec(name)?.[1])
+    const manualIds = confirmationNames.map(name => /^manual-(?:codex|claude)-attested-([a-f0-9]{16})\.md$/u.exec(name)?.[1])
     insist(manualIds.every(Boolean) && new Set(manualIds).size === 1,
       '人工補救須兩份當版模型確認，不可混用自動草稿簽')
   }
@@ -375,6 +377,8 @@ export function verifyDraftAcceptance({ root, episodeArg, paths, acceptance, pro
     `${file} 沒有對同一份草稿（subject／source／draft projection）簽 ACCEPT`)
     if (names.some(name => name.startsWith('manual-'))) {
       const provider = path.basename(file).includes('claude') ? 'Claude' : 'Codex'
+      const nonceSuffix = repairConfirmation ? /^manual-(?:claude|codex)-attested-[a-f0-9]{16}-([a-f0-9]{32})\.md$/u.exec(path.basename(file))?.[1] : null
+      insist(!nonceSuffix || nonceSuffix === singleLine(text, 'CARD_REVIEW_RUN_NONCE'), `${file} 檔名 nonce 與原文不同`)
       insist(singleLine(text, 'REVIEWER') === provider
         && /^[a-f0-9]{32}$/u.test(singleLine(text, 'CARD_REVIEW_RUN_NONCE') ?? ''),
       `${file} 缺獨立覆核身份或本輪 nonce`)

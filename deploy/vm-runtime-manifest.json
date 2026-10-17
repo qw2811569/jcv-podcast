@@ -130,6 +130,10 @@
       "sha256": "309194657ee7ba43e2d3f864e9adbf94570cc93a8e1bae268b8dcb0147fcc31e"
     },
     {
+      "path": "podcast/data/weekly-taiwan-watch-authorities.json",
+      "sha256": "554dce0ee53685299b6ebbff19f54eae23fcdf2c7e7067e6e6635d4b73a6a1d9"
+    },
+    {
       "path": "podcast/tools/analyze-pre-spike-chips.py",
       "sha256": "90646c9ad74e9d18f95d59be4cbea5677a3ab97cd9793a6ff792f3bd67ed6625"
     },
@@ -503,7 +507,7 @@
     },
     {
       "path": "podcast/tools/ep64-reviewed-repair.mjs",
-      "sha256": "a815d66bc4c93f39e562b6e4b8fb42b0e6f88541197a4679d0d184bf2bb255e6"
+      "sha256": "4cb779a77b0fdad0840fb16ac3137cb807899297b9b62eceb3fc54216b4e3bdb"
     },
     {
       "path": "podcast/tools/export-fullmarket-weekly-returns.mjs",
@@ -703,7 +707,7 @@
     },
     {
       "path": "podcast/tools/lib/ep64-reviewed-repair-authority.mjs",
-      "sha256": "4255fb205e778a279b6217ffda51ef5c93b962ef4eefecf27e75e8767ba32c32"
+      "sha256": "a07a8efc19dd7a24d945e241d245d8934f7751874dde2e1681f6077388507f36"
     },
     {
       "path": "podcast/tools/lib/episode-artifacts.mjs",
@@ -1307,7 +1311,7 @@
     },
     {
       "path": "podcast/tools/prepare-friday-release.mjs",
-      "sha256": "e6c451cd23b9d0a6df9827555ca31a0e36613698545264d0976f0155d9da772a"
+      "sha256": "304b53dbce31d6009d10b7d3911fa34e0ac9ab92fff276a5d6673c4b7f81f55b"
     },
     {
       "path": "podcast/tools/prepare-industry-map-week.mjs",
@@ -1447,7 +1451,7 @@
     },
     {
       "path": "podcast/tools/run-podcast-card-job.mjs",
-      "sha256": "cbfa876ffccdc62ee724dc960a59f3f2b961017be096df852d3015563a51ac81"
+      "sha256": "c1e6c5374782a29b0398fbe2a8ca1189abd8b0f3063eec0c8ae66750a77cec21"
     },
     {
       "path": "podcast/tools/run-podcast-delivery-job.mjs",

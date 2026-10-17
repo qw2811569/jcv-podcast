@@ -181,6 +181,9 @@ export async function runEp64ReviewedRepair({ podcastDir = ROOT, planFile, expec
   if (hasFridayCopy(root, 'ep64')) fail('COPY_AMENDMENT_PRESENT')
   const beforeState = read(root, 'data/card-jobs/ep64/latest.json')
   if (beforeState.attempts !== 2 || beforeState.active_child) fail('ORIGINAL_TWO_ROUND_STATE')
+  const confirmBinding = digest([sealed.plan.subject_sha256, sealed.plan.source_sha256, sealed.plan.projection_sha256])
+  // Partial successes are immutable evidence even before dual acceptance exists.
+  reviewedRepairConfirmDirectory(root, sealed, beforeState, confirmBinding)
   const beforeManifest = read(root, 'ep64/deliverables.json')
   // A read-only transition verifier must itself come from the pinned code.
   assertReviewedRepairRuntime(root, sealed.plan)
@@ -220,6 +223,7 @@ export async function runEp64ReviewedRepair({ podcastDir = ROOT, planFile, expec
       assertRepairImportEvidence(sealed.plan.files, frozenOld)
       if (resumeProof) assertRepairProducerResume(root, beforeState, sealed.plan, sealed.packet)
       else {
+        reviewedRepairConfirmDirectory(root, sealed, beforeState, confirmBinding)
         installRepairFiles(root, sealed.packet, sealed.plan.files)
         assertRepairSubject(root, sealed.plan)
       }
@@ -250,6 +254,7 @@ export async function runEp64ReviewedRepair({ podcastDir = ROOT, planFile, expec
       if (beforeState.draft_acceptance && fs.existsSync(path.join(root, releaseReceipt))) {
         const priorProof = resumeProof
         requireEp64ReviewedRepairAuthority(capability, root).renderProofSha = priorProof.sha256
+        requireEp64ReviewedRepairAuthority(capability, root).renderProofRepairId = priorProof.id
         event({ phase: 'DETERMINISTIC_RENDER_ALREADY_PROVEN', origin_plan_sha256: priorProof.id, proof_sha256: priorProof.sha256 })
       } else {
         deterministicRendering = true
@@ -263,6 +268,7 @@ export async function runEp64ReviewedRepair({ podcastDir = ROOT, planFile, expec
           subject_sha256: sealed.plan.subject_sha256, source_sha256: sealed.plan.source_sha256 }, null, 2)}\n`)
         fs.writeFileSync(path.join(dir, 'deterministic-render.json'), proofBytes, { flag: 'wx', mode: 0o600 })
         requireEp64ReviewedRepairAuthority(capability, root).renderProofSha = hash(proofBytes)
+        requireEp64ReviewedRepairAuthority(capability, root).renderProofRepairId = sealed.id
         event({ phase: 'DETERMINISTIC_RENDER_VERIFIED', ...rendered, proof_sha256: hash(proofBytes) })
       }
       const result = await runCardJob({ podcastDir: root, episodeArg: 'ep64', verifyReviewedOnly: true,

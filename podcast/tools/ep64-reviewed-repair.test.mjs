@@ -294,6 +294,7 @@ test('code pin permits tracked runtime drift but rejects changed and untracked e
  fs.appendFileSync(path.join(root,'tools/asr-fixes.json'),'\n');assert.doesNotThrow(()=>assertRepairDeploymentCode(root))
  fs.appendFileSync(path.join(root,'tools/a.mjs'),'drift');assert.throws(()=>assertRepairDeploymentCode(root),/CODE_DIRTY/)
  git('checkout','--','tools/a.mjs');fs.writeFileSync(path.join(root,'tools/new.mjs'),'untracked');assert.throws(()=>assertRepairDeploymentCode(root),/UNTRACKED_CODE/)
+ fs.unlinkSync(path.join(root,'tools/new.mjs'));fs.writeFileSync(path.join(root,'tools/未追蹤.mjs'),'untracked');assert.throws(()=>assertRepairDeploymentCode(root),/UNTRACKED_CODE/)
 })
 test('resume proof is checked against current sealed packet before any mutable import',async t=>{
  const {assertRepairResume}=await import('./ep64-reviewed-repair.mjs');const root=fixture(t)
@@ -334,4 +335,107 @@ test('producer resume permits only proven producer bytes and never rewrites acce
  assert.doesNotThrow(()=>assertRepairResumeSources(before,after,outputs))
  assert.throws(()=>assertRepairResumeSources(before,{...after,'ep64/market-pack.json':hash('changed')},outputs),/RESUME_SOURCE/)
  fs.writeFileSync(path.join(root,png),'signed');fs.writeFileSync(path.join(root,card),'unplanned');assert.throws(()=>assertRepairResumeFiles(root,plan,outputs),/RESUME_FILE/)
+})
+
+// Synthetic launcher protocol only: these files are not genuine model acceptance.
+test('R3: partial successful confirmation survives a new repair reservation with exact origin and nonce provenance', async t => {
+  const { reviewedRepairConfirmDirectory } = await api()
+  const root=fixture(t),plan={schema_version:'ep64-reviewed-repair/v1',episode:'ep64',packet_sha256:'b'.repeat(64),subject_sha256:'c'.repeat(64),source_sha256:'d'.repeat(64),projection_sha256:'e'.repeat(64)}
+  const bytes=Buffer.from(JSON.stringify(plan)),origin=hash(bytes),binding=hash(JSON.stringify([plan.subject_sha256,plan.source_sha256,plan.projection_sha256]))
+  const originDir=path.join(root,'data/ep64-reviewed-repair',origin),dir=path.join(root,'data/card-jobs/ep64',`reviewed-repair-${origin}`)
+  fs.mkdirSync(originDir,{recursive:true});fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(originDir,'plan.json'),bytes)
+  const nonce='1'.repeat(32),review=path.relative(root,path.join(dir,`manual-claude-attested-${binding.slice(0,16)}-${nonce}.md`))
+  const raw=`SYNTHETIC PROTOCOL ONLY\nCARD_REVIEW_VERDICT: ACCEPT\nREVIEWER: Claude\nCARD_SUBJECT_SHA256: ${plan.subject_sha256}\nCARD_SOURCE_SHA256: ${plan.source_sha256}\nCARD_DRAFT_PROJECTION_SHA256: ${plan.projection_sha256}\nCARD_REVIEW_RUN_NONCE: ${nonce}\n`
+  fs.writeFileSync(path.join(root,review),raw)
+  const prior={reviewed_repair_id:'f'.repeat(64),manual_draft_confirm_origin_repair_id:origin,manual_draft_confirm_binding:binding,manual_draft_confirm_provenance:{claude:{launcher_code:0,nonce,review_sha256:hash(raw),review_path:review}},manual_draft_confirm_launches:{claude:1,codex:1},manual_draft_confirm_total_launches:2}
+  const context={id:'a'.repeat(64),plan}
+  assert.equal(reviewedRepairConfirmDirectory(root,context,prior,binding),dir)
+  for(const changed of [
+    {...prior,manual_draft_confirm_origin_repair_id:'0'.repeat(64)},
+    {...prior,manual_draft_confirm_provenance:{claude:{...prior.manual_draft_confirm_provenance.claude,review_path:review.replace(nonce,'2'.repeat(32))}}},
+    {...prior,manual_draft_confirm_provenance:{...prior.manual_draft_confirm_provenance,other:{}}},
+    {...prior,manual_draft_confirm_provenance:{claude:{...prior.manual_draft_confirm_provenance.claude,nonce:'2'.repeat(32)}}}
+  ]) assert.throws(()=>reviewedRepairConfirmDirectory(root,context,changed,binding))
+  assert.throws(()=>reviewedRepairConfirmDirectory(root,{...context,plan:{...plan,packet_sha256:'0'.repeat(64)}},prior,binding),/CONFIRM_ORIGIN/)
+  assert.equal(prior.manual_draft_confirm_total_launches,2)
+  const codexNonce='3'.repeat(32),codexReview=path.relative(root,path.join(dir,`manual-codex-attested-${binding.slice(0,16)}-${codexNonce}.md`))
+  const codexRaw=raw.replace('REVIEWER: Claude','REVIEWER: Codex').replace(nonce,codexNonce)
+  fs.writeFileSync(path.join(root,codexReview),codexRaw)
+  prior.manual_draft_confirm_provenance.codex={launcher_code:0,nonce:codexNonce,review_sha256:hash(codexRaw),review_path:codexReview}
+  prior.draft_acceptance=`data/card-jobs/ep64/draft-acceptance-manual-${binding.slice(0,16)}.json`
+  const accepted={episode:'ep64',subject:plan.subject_sha256,source_digest:plan.source_sha256,draft_projection_digest:plan.projection_sha256,reviews:[review,codexReview]}
+  fs.writeFileSync(path.join(root,prior.draft_acceptance),JSON.stringify(accepted))
+  assert.equal(reviewedRepairConfirmDirectory(root,context,prior,binding),dir)
+  fs.writeFileSync(path.join(root,prior.draft_acceptance),JSON.stringify({...accepted,reviews:[codexReview,review]}))
+  assert.throws(()=>reviewedRepairConfirmDirectory(root,context,prior,binding),/CONFIRM_ORIGIN/)
+  fs.writeFileSync(path.join(root,prior.draft_acceptance),JSON.stringify(accepted))
+  fs.appendFileSync(path.join(root,review),'tamper')
+  assert.throws(()=>reviewedRepairConfirmDirectory(root,context,prior,binding),/CONFIRM_ORIGIN/)
+})
+
+test('R3: original producer reads nonce confirmations only in EP64 repair namespace and binds filename nonce', async t => {
+  const { verifyDraftAcceptance, DRAFT_ACCEPTANCE_SCHEMA } = await import('./prepare-friday-release.mjs')
+  const { loadEpisodeContract, buildManifest } = await import('./lib/episode-contract.mjs')
+  const root=fixture(t),epDir=path.join(root,'ep64'),origin='a'.repeat(64),binding='b'.repeat(16),nonce='c'.repeat(32)
+  fs.mkdirSync(path.join(root,'tools'));fs.copyFileSync(path.join(import.meta.dirname,'episode-types.json'),path.join(root,'tools/episode-types.json'))
+  fs.writeFileSync(path.join(root,'episode-registry.json'),JSON.stringify({schema_version:1,active_episode:'ep64',episodes:{ep64:{episode:64,air_date:'2026-10-16',weekday:'fri',slot_type:'fri',status:'in_production',previous_published_episode:'ep63',exception:null}}}))
+  const contract=loadEpisodeContract({podcastDir:root,episodeArg:'ep64'}),carousel=buildManifest(contract).artifacts.friday_carousel
+  const put=(p,b)=>{fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,b)}
+  const paths={epDir,contract,card:path.join(epDir,'下週族群風向/card-data.json'),projection:path.join(epDir,'下週族群風向/draft-roster-projection.json'),frozen:path.join(epDir,'frozen-calls.json'),forecast:path.join(epDir,'forecast-contracts.json'),published:path.join(epDir,'published-calls.json'),receipt:path.join(root,'data/card-jobs/ep64/friday-release.jsonl')}
+  put(paths.card,'synthetic card bytes');put(paths.projection,'synthetic projection bytes')
+  const output=Object.fromEntries(Object.values(carousel).map(p=>{put(path.join(epDir,p),`synthetic ${p}`);return [p,hash(`synthetic ${p}`)]}))
+  const source=Object.fromEntries([paths.frozen,paths.forecast,paths.published,paths.receipt].map(p=>[path.relative(root,p),null]))
+  const projection=Object.fromEntries([paths.card,paths.projection].map(p=>[path.relative(root,p),hash(fs.readFileSync(p))]))
+  const accepted={schema_version:DRAFT_ACCEPTANCE_SCHEMA,episode:'ep64',output_sha256:output,subject:hash(JSON.stringify(output)),source_sha256:source,source_digest:hash(JSON.stringify(source)),draft_projection:projection,draft_projection_digest:hash(JSON.stringify(projection)),reviews:[]}
+  for(const who of ['claude','codex']) {
+    const p=`data/card-jobs/ep64/reviewed-repair-${origin}/manual-${who}-attested-${binding}-${nonce}.md`
+    accepted.reviews.push(p)
+    put(path.join(root,p),`SYNTHETIC PROTOCOL ONLY\nCARD_REVIEW_VERDICT: ACCEPT\nREVIEWER: ${who==='claude'?'Claude':'Codex'}\nCARD_SUBJECT_SHA256: ${accepted.subject}\nCARD_SOURCE_SHA256: ${accepted.source_digest}\nCARD_DRAFT_PROJECTION_SHA256: ${accepted.draft_projection_digest}\nCARD_REVIEW_RUN_NONCE: ${nonce}\n`)
+  }
+  const verify=()=>verifyDraftAcceptance({root,episodeArg:'ep64',paths,acceptance:accepted})
+  assert.equal(Object.keys(verify().reviewSha).length,2)
+  const file=path.join(root,accepted.reviews[0]),raw=fs.readFileSync(file,'utf8')
+  fs.writeFileSync(file,raw.replace(nonce,'d'.repeat(32)))
+  assert.throws(verify,/nonce/u)
+  fs.writeFileSync(file,raw)
+  accepted.reviews=accepted.reviews.map(p=>{const next=`data/card-jobs/ep64/${path.basename(p)}`;put(path.join(root,next),fs.readFileSync(path.join(root,p)));return next})
+  assert.throws(verify,/草稿簽須/u,'nonce filename compatibility is confined to the EP64 repair namespace')
+})
+
+test('R3: actual entry validates a reused partial origin before reservation or packet writes', async t => {
+  const { runEp64ReviewedRepair } = await import('./ep64-reviewed-repair.mjs'),f=await packetFixture(t)
+  const state={attempts:2,model_usage_history:[],manual_draft_confirm_binding:hash(JSON.stringify([f.plan.subject_sha256,f.plan.source_sha256,f.plan.projection_sha256])),manual_draft_confirm_origin_repair_id:'invalid',manual_draft_confirm_provenance:{claude:{launcher_code:0,nonce:'1'.repeat(32),review_sha256:'2'.repeat(64)}}}
+  const job=path.join(f.root,'data/card-jobs/ep64');fs.mkdirSync(job,{recursive:true});const bytes=Buffer.from(JSON.stringify(state));fs.writeFileSync(path.join(job,'latest.json'),bytes)
+  const [planFile,expectedPlanSha]=f.save()
+  await assert.rejects(runEp64ReviewedRepair({podcastDir:f.root,planFile,expectedPlanSha}),/CONFIRM_ORIGIN/)
+  assert.deepEqual(fs.readFileSync(path.join(job,'latest.json')),bytes)
+  assert.equal(fs.existsSync(path.join(f.root,'data/ep64-reviewed-repair')),false)
+  assert.equal(fs.existsSync(path.join(f.root,'data/.production-tick.lock')),false)
+  assert.equal(fs.existsSync(path.join(f.root,'ep64/每週台股大小事')),false)
+})
+
+
+test('R3: complete packet inventory refuses renderer-owned timestamp QA before reservation', async t => {
+  const {readRepairPlan,repairPacketDigest,repairImportAllowed}=await api(),f=await packetFixture(t)
+  const oldPacket=f.plan.packet_sha256
+  for(const target of ['ep64/card-qa.config.json','ep64/card-process-receipt.json','ep64/card-render-receipt.json','ep64/visual-signoff.json','ep64/下週族群風向/render-options.json']) {
+    const source=`metadata-${f.plan.files.length}`,bytes=Buffer.from('{"synthetic_pending_fixture":true}')
+    fs.writeFileSync(path.join(f.packet,source),bytes);f.plan.files.push({path:target,source,sha256:hash(bytes),before_sha256:null})
+  }
+  f.plan.packet_sha256=repairPacketDigest(f.plan.files)
+  for(const who of ['claude','codex']) {
+    const proof=f.plan.reviews[who],file=path.join(f.packet,proof.path),raw=fs.readFileSync(file,'utf8').replace(oldPacket,f.plan.packet_sha256)
+    fs.writeFileSync(file,raw);proof.sha256=hash(raw)
+    const item=f.plan.files.find(item=>item.source===proof.path);item.sha256=proof.sha256;item.path=item.path.replace(oldPacket,f.plan.packet_sha256)
+  }
+  assert.equal(readRepairPlan(f.root,...f.save()).plan.files.length,f.plan.files.length,'complete three-series inventory with all five top-level metadata and render-options remains sealed')
+  const raw=Buffer.from('{"rendered_at":"synthetic fixture","review_thumbnails_240":{"dir":"private-original-stage"}}')
+  fs.writeFileSync(path.join(f.packet,'renderer-qa'),raw)
+  f.plan.files.push({path:'ep64/下週族群風向/render-qa.json',source:'renderer-qa',sha256:hash(raw),before_sha256:null})
+  f.plan.packet_sha256=repairPacketDigest(f.plan.files)
+  assert.throws(()=>readRepairPlan(f.root,...f.save()),/IMPORT_PATH.*render-qa/u)
+  assert.equal(fs.existsSync(path.join(f.root,'data/ep64-reviewed-repair')),false)
+  for(const series of ['下週族群風向','每週台股大小事','上週大小事開獎']) assert.equal(repairImportAllowed(`ep64/${series}/render-qa.json`),false)
+  for(const name of ['deliverables','card-qa.config','card-process-receipt','card-render-receipt','visual-signoff']) assert.equal(repairImportAllowed(`ep64/${name}.json`),true)
+  assert.equal(repairImportAllowed('ep64/下週族群風向/render-options.json'),true)
 })

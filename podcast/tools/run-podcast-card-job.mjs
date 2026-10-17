@@ -1124,12 +1124,13 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
       ...(prior?.effective_policy_ref ? { effective_policy_ref: prior.effective_policy_ref } : {}),
       ...(prior?.draft_acceptance ? { draft_acceptance: prior.draft_acceptance } : {}),
       ...(prior?.draft_review_paths ? { draft_review_paths: prior.draft_review_paths } : {}),
-      ...(reviewedRepair ? { reviewed_repair_id: prior?.draft_acceptance && prior.reviewed_repair_id ? prior.reviewed_repair_id : reviewedRepair.id } : prior?.reviewed_repair_id ? { reviewed_repair_id: prior.reviewed_repair_id } : {}),
+      ...(reviewedRepair ? { reviewed_repair_id: reviewedRepair.renderProofRepairId ?? reviewedRepair.id } : prior?.reviewed_repair_id ? { reviewed_repair_id: prior.reviewed_repair_id } : {}),
     ...(reviewedRepair?.renderProofSha ? { reviewed_repair_render_proof_sha256: reviewedRepair.renderProofSha }
       : prior?.reviewed_repair_render_proof_sha256 ? { reviewed_repair_render_proof_sha256: prior.reviewed_repair_render_proof_sha256 } : {}),
     ...(prior?.release_attestation_provenance ? { release_attestation_provenance: prior.release_attestation_provenance } : {}),
       ...(prior?.release_attestation_launches ? { release_attestation_launches: prior.release_attestation_launches } : {}),
-      ...(prior?.manual_draft_confirm_provenance ? { manual_draft_confirm_provenance: prior.manual_draft_confirm_provenance } : {}),
+      ...(prior?.manual_draft_confirm_origin_repair_id ? { manual_draft_confirm_origin_repair_id: prior.manual_draft_confirm_origin_repair_id } : {}),
+    ...(prior?.manual_draft_confirm_provenance ? { manual_draft_confirm_provenance: prior.manual_draft_confirm_provenance } : {}),
       ...(prior?.manual_draft_confirm_launches ? { manual_draft_confirm_launches: prior.manual_draft_confirm_launches } : {}),
       ...(prior?.manual_draft_confirm_binding ? { manual_draft_confirm_binding: prior.manual_draft_confirm_binding } : {}),
       ...(prior?.reason === 'manual_draft_confirmation_rejected' ? { reason: prior.reason } : {}),
@@ -1177,11 +1178,12 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
   }
   let attempt = (prior?.attempts ?? 0) + 1
   const result = { ...base, input_sha256: inputSha, source_sha256: sourceHashes, attempts: prior?.attempts ?? 0, started_at: now.toISOString(), status: 'CHECKING_INPUT', steps: [], model_usage_history: prior?.model_usage_history ?? [],
-    ...(reviewedRepair ? { reviewed_repair_id: prior?.draft_acceptance && prior.reviewed_repair_id ? prior.reviewed_repair_id : reviewedRepair.id } : prior?.reviewed_repair_id ? { reviewed_repair_id: prior.reviewed_repair_id } : {}),
+    ...(reviewedRepair ? { reviewed_repair_id: reviewedRepair.renderProofRepairId ?? reviewedRepair.id } : prior?.reviewed_repair_id ? { reviewed_repair_id: prior.reviewed_repair_id } : {}),
     ...(reviewedRepair?.renderProofSha ? { reviewed_repair_render_proof_sha256: reviewedRepair.renderProofSha }
       : prior?.reviewed_repair_render_proof_sha256 ? { reviewed_repair_render_proof_sha256: prior.reviewed_repair_render_proof_sha256 } : {}),
     ...(prior?.release_attestation_provenance ? { release_attestation_provenance: prior.release_attestation_provenance } : {}),
     ...(prior?.release_attestation_launches ? { release_attestation_launches: prior.release_attestation_launches } : {}),
+    ...(prior?.manual_draft_confirm_origin_repair_id ? { manual_draft_confirm_origin_repair_id: prior.manual_draft_confirm_origin_repair_id } : {}),
     ...(prior?.manual_draft_confirm_provenance ? { manual_draft_confirm_provenance: prior.manual_draft_confirm_provenance } : {}),
     ...(prior?.manual_draft_confirm_launches ? { manual_draft_confirm_launches: prior.manual_draft_confirm_launches } : {}),
     ...(prior?.manual_draft_confirm_binding ? { manual_draft_confirm_binding: prior.manual_draft_confirm_binding } : {}),
@@ -1566,9 +1568,11 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
       const manualBinding = digest([subject, sourceDigest, projectionDigest])
       const confirmDir = reviewedRepair
         ? (await import('./lib/ep64-reviewed-repair-authority.mjs')).reviewedRepairConfirmDirectory(root, reviewedRepair, prior, manualBinding) : jobDir
+      if (reviewedRepair) result.manual_draft_confirm_origin_repair_id = path.basename(confirmDir).slice('reviewed-repair-'.length)
       fs.mkdirSync(confirmDir, { recursive: true })
       const confirmFiles = Object.fromEntries(['claude', 'codex'].map(who =>
-        [who, path.relative(root, path.join(confirmDir, `manual-${who}-attested-${manualBinding.slice(0, 16)}.md`))]))
+        [who, reviewedRepair && prior?.manual_draft_confirm_binding === manualBinding && prior?.manual_draft_confirm_provenance?.[who]?.review_path
+          || path.relative(root, path.join(confirmDir, `manual-${who}-attested-${manualBinding.slice(0, 16)}.md`))]))
       if (result.manual_draft_confirm_binding !== manualBinding) {
         result.manual_draft_confirm_binding = manualBinding
         result.manual_draft_confirm_provenance = {}
@@ -1616,10 +1620,12 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
           persist(); return result
         }
         const nonce = crypto.randomBytes(16).toString('hex')
+        if (reviewedRepair) confirmFiles[who] = path.relative(root, path.join(confirmDir, `manual-${who}-attested-${manualBinding.slice(0, 16)}-${nonce}.md`))
         const target = path.join(root, confirmFiles[who])
         const beforeSha = regular(root, confirmFiles[who]) ? sha(target) : null
-        const brief = path.join(confirmDir, `${label}-${prior?.attempts ?? 0}.md`)
-        fs.writeFileSync(brief, `本集 ${ep} (${current.registry.air_date})，cwd=${root}。你是 ${who === 'claude' ? 'Claude' : 'Codex'}，只讀覆核已修好的週五草稿，這是 canonical 升格前的獨立確認，不繪圖、不修改任何來源。核對 ${manualClaude} 與 ${manualCodex} 的主張、四張 PNG、HTML、card-data 與 projection；對照當集正式研究主線，不拿前集代替。若不同意請在 ${target} 寫 REJECT 與理由。只有自己確實查完、接受當版才在 ${target} 寫唯一各行：CARD_REVIEW_VERDICT: ACCEPT\nCARD_SUBJECT_SHA256: ${subject}\nCARD_SOURCE_SHA256: ${sourceDigest}\nCARD_DRAFT_PROJECTION_SHA256: ${projectionDigest}\nREVIEWER: ${who === 'claude' ? 'Claude' : 'Codex'}\nCARD_REVIEW_RUN_NONCE: ${nonce}\n不得代另一位簽，也不得修改其他檔案。`)
+        if (reviewedRepair && fs.existsSync(target)) throw Error('EP64_REVIEWED_REPAIR_CONFIRM_TARGET_EXISTS')
+        const brief = path.join(confirmDir, `${label}-${prior?.attempts ?? 0}${reviewedRepair ? `-${nonce}` : ''}.md`)
+        fs.writeFileSync(brief, `本集 ${ep} (${current.registry.air_date})，cwd=${root}。你是 ${who === 'claude' ? 'Claude' : 'Codex'}，只讀覆核已修好的週五草稿，這是 canonical 升格前的獨立確認，不繪圖、不修改任何來源。核對 ${manualClaude} 與 ${manualCodex} 的主張、四張 PNG、HTML、card-data 與 projection；對照當集正式研究主線，不拿前集代替。若不同意請在 ${target} 寫 REJECT 與理由。只有自己確實查完、接受當版才在 ${target} 寫唯一各行：CARD_REVIEW_VERDICT: ACCEPT\nCARD_SUBJECT_SHA256: ${subject}\nCARD_SOURCE_SHA256: ${sourceDigest}\nCARD_DRAFT_PROJECTION_SHA256: ${projectionDigest}\nREVIEWER: ${who === 'claude' ? 'Claude' : 'Codex'}\nCARD_REVIEW_RUN_NONCE: ${nonce}\n不得代另一位簽，也不得修改其他檔案。`, reviewedRepair ? { flag: 'wx' } : undefined)
         const launched = await exec(label, '/bin/bash', [path.join(workspaceRoot, `scripts/${who === 'claude' ? 'launch-claude.sh' : 'launch-codex.sh'}`), '--local', brief],
           workspaceRoot, who === 'claude' ? { ...process.env, ...CLAUDE_MODEL_ENV, CLAUDE_LOCAL_OUTPUT_FORMAT: 'json' } : process.env)
         launchCounts[who] = (launchCounts[who] ?? 0) + 1
@@ -1651,7 +1657,7 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
           result.next_action = `${who} 草稿覆核期間來源或卡面換版；不升格，兩方須重新核對當版。`
           persist(); return result
         }
-        confirmed[who] = { launcher_code: 0, nonce, review_sha256: sha(target) }
+        confirmed[who] = { launcher_code: 0, nonce, review_sha256: sha(target), ...(reviewedRepair ? { review_path: confirmFiles[who] } : {}) }
         persist()
       }
       if (!['claude', 'codex'].every(confirmationValid)) {

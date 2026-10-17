@@ -50,7 +50,7 @@ function mkdir(root, rel) {
   return dir
 }
 export function repairImportAllowed(rel) {
-  if (!relative(rel) || /^ep64\/[^/]+\/240\//u.test(rel) || /^ep64\/(?:下週族群風向|每週台股大小事|上週大小事開獎)\/.+\/[^/]+\.(?:html|png)$/u.test(rel)) return false
+  if (!relative(rel) || /^ep64\/(?:下週族群風向|每週台股大小事|上週大小事開獎)\/render-qa\.json$/u.test(rel) || /^ep64\/[^/]+\/240\//u.test(rel) || /^ep64\/(?:下週族群風向|每週台股大小事|上週大小事開獎)\/.+\/[^/]+\.(?:html|png)$/u.test(rel)) return false
   return /^ep64\/(?:下週族群風向|每週台股大小事|上週大小事開獎)\/(?:[^/]+\/)*[^/]+\.(?:json|html|png)$/u.test(rel)
     || /^ep64\/(?:下週族群風向|每週台股大小事|上週大小事開獎)\/(?:source-map|caption)\.md$/u.test(rel)
     || /^ep64\/(?:下週族群風向|每週台股大小事|上週大小事開獎)\/raw\/(?:[^/]+\/)*[^/]+\.(?:raw|xml|csv|txt|pdf)$/u.test(rel)
@@ -159,8 +159,8 @@ export function assertRepairDeploymentCode(root) {
   const toolsRel=path.relative(repo,path.join(root,'tools'))
   const toolsClean=spawnSync('/usr/bin/git',['-C',repo,'diff','--quiet','HEAD','--',toolsRel,...[...runtime].map(rel=>`:(exclude)${rel}`)],{encoding:'utf8'})
   if(toolsClean.status!==0) fail('DEPLOYMENT_CODE_DIRTY')
-  const untracked=spawnSync('/usr/bin/git',['-C',repo,'ls-files','--others','--exclude-standard','--',toolsRel],{encoding:'utf8'})
-  if(untracked.status!==0 || untracked.stdout.split('\n').some(rel=>/\.(?:mjs|cjs|js|jsx|ts|tsx|mts|cts|py|sh|bash|json)$/u.test(rel))) fail('DEPLOYMENT_UNTRACKED_CODE')
+  const untracked=spawnSync('/usr/bin/git',['-C',repo,'ls-files','--others','--exclude-standard','-z','--',toolsRel],{encoding:'utf8'})
+  if(untracked.status!==0 || untracked.stdout.split('\0').some(rel=>/\.(?:mjs|cjs|js|jsx|ts|tsx|mts|cts|py|sh|bash|json)$/u.test(rel))) fail('DEPLOYMENT_UNTRACKED_CODE')
 }
 
 const line = (text, name) => {
@@ -246,7 +246,7 @@ export async function withEp64ReviewedRepairAuthority(root, sealed, fn) {
         const protectedRows = {}
         for (const [rel, stamp] of Object.entries(priorSnapshot)) {
           if (stamp === 'directory' || !(rel.startsWith('data/ep64-card-rescue/') || rel.startsWith('data/author-jobs/ep64/')
-            || rel.startsWith('data/card-jobs/ep64/') || rel.startsWith('ep64/cowork/') || sealed.plan.files.some(item => item.path === rel))) continue
+            || rel.startsWith('data/card-jobs/ep64/') || rel.startsWith('ep64/cowork/') || /^ep64\/(?:下週族群風向|每週台股大小事|上週大小事開獎)\/render-qa\.json$/u.test(rel) || sealed.plan.files.some(item => item.path === rel))) continue
           const bytes = fs.readFileSync(repairFile(root, rel)), digest = hash(bytes)
           const backup = path.join(dir, digest)
           if (!fs.existsSync(backup)) fs.writeFileSync(backup, bytes, { flag: 'wx', mode: 0o600 })
@@ -277,13 +277,16 @@ export async function withEp64ReviewedRepairAuthority(root, sealed, fn) {
   return locked.value
 }
 
-// Preserve a real confirmation only for the same accepted packet, never from
-// a naked latest.json directory name or a changed subject/source/projection.
+// Preserve each completed independent confirmation only for its hashed origin
+// packet. The other provider may still be missing; acceptance is not required.
 export function reviewedRepairConfirmDirectory(root, context, prior, binding) {
   const fresh = path.join(root, 'data/card-jobs/ep64', `reviewed-repair-${context.id}`)
-  if (!prior?.draft_acceptance || prior.manual_draft_confirm_binding !== binding) return fresh
+  if (prior?.manual_draft_confirm_binding !== binding) return fresh
+  const proofs = prior.manual_draft_confirm_provenance ?? {}
+  if (!prior.draft_acceptance && !Object.keys(proofs).length) return fresh
   const stop = () => fail('CONFIRM_ORIGIN')
-  const origin = prior.reviewed_repair_id
+  if (Object.keys(proofs).some(who => !['claude', 'codex'].includes(who))) stop()
+  const origin = prior.manual_draft_confirm_origin_repair_id ?? prior.reviewed_repair_id
   if (!/^[a-f0-9]{64}$/u.test(origin ?? '')) stop()
   const bytes = fs.readFileSync(repairFile(root, `${REPAIR_DIR}/${origin}/plan.json`))
   if (hash(bytes) !== origin) stop()
@@ -292,19 +295,26 @@ export function reviewedRepairConfirmDirectory(root, context, prior, binding) {
     || ['packet_sha256', 'subject_sha256', 'source_sha256', 'projection_sha256'].some(key => original[key] !== context.plan[key])
     || binding !== hash(JSON.stringify([original.subject_sha256, original.source_sha256, original.projection_sha256]))) stop()
   const dir = path.join(root, 'data/card-jobs/ep64', `reviewed-repair-${origin}`)
-  const expectedReviews = ['claude', 'codex'].map(who => path.relative(root, path.join(dir, `manual-${who}-attested-${binding.slice(0, 16)}.md`)))
-  const acceptance = `data/card-jobs/ep64/draft-acceptance-manual-${binding.slice(0, 16)}.json`
-  if (prior.draft_acceptance !== acceptance) stop()
-  const accepted = JSON.parse(fs.readFileSync(repairFile(root, acceptance)))
-  if (accepted.episode !== 'ep64' || accepted.subject !== original.subject_sha256 || accepted.source_digest !== original.source_sha256
-    || accepted.draft_projection_digest !== original.projection_sha256 || JSON.stringify(accepted.reviews) !== JSON.stringify(expectedReviews)) stop()
-  for (const [index, who] of ['claude', 'codex'].entries()) {
-    const proof = prior.manual_draft_confirm_provenance?.[who]
-    const raw = fs.readFileSync(repairFile(root, expectedReviews[index])), text = raw.toString('utf8')
-    if (proof?.launcher_code !== 0 || !/^[a-f0-9]{32}$/u.test(proof.nonce ?? '') || hash(raw) !== proof.review_sha256
+  const expectedReviews = ['claude', 'codex'].map(who => {
+    const proof = proofs[who]
+    const legacy = path.relative(root, path.join(dir, `manual-${who}-attested-${binding.slice(0, 16)}.md`))
+    if (!proof) { if (prior.draft_acceptance) stop(); return legacy }
+    const file = proof.review_path ?? legacy
+    const exact = path.relative(root, path.join(dir, `manual-${who}-attested-${binding.slice(0, 16)}-${proof.nonce}.md`))
+    if (proof.review_path && file !== exact) stop()
+    const raw = fs.readFileSync(repairFile(root, file)), text = raw.toString('utf8')
+    if (proof.launcher_code !== 0 || !/^[a-f0-9]{32}$/u.test(proof.nonce ?? '') || hash(raw) !== proof.review_sha256
       || line(text, 'CARD_REVIEW_RUN_NONCE') !== proof.nonce || line(text, 'CARD_REVIEW_VERDICT') !== 'ACCEPT'
       || line(text, 'REVIEWER') !== (who === 'claude' ? 'Claude' : 'Codex') || line(text, 'CARD_SUBJECT_SHA256') !== original.subject_sha256
       || line(text, 'CARD_SOURCE_SHA256') !== original.source_sha256 || line(text, 'CARD_DRAFT_PROJECTION_SHA256') !== original.projection_sha256) stop()
+    return file
+  })
+  if (prior.draft_acceptance) {
+    const acceptance = `data/card-jobs/ep64/draft-acceptance-manual-${binding.slice(0, 16)}.json`
+    if (prior.draft_acceptance !== acceptance) stop()
+    const accepted = JSON.parse(fs.readFileSync(repairFile(root, acceptance)))
+    if (accepted.episode !== 'ep64' || accepted.subject !== original.subject_sha256 || accepted.source_digest !== original.source_sha256
+      || accepted.draft_projection_digest !== original.projection_sha256 || JSON.stringify(accepted.reviews) !== JSON.stringify(expectedReviews)) stop()
   }
   return dir
 }

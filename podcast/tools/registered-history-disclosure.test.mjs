@@ -6,11 +6,11 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import {deriveQ4Disclosure} from './lib/biaotai-disclosure.mjs'
 import {RECORDED_FINALIZATION_GAPS} from './lib/finalization-gap.mjs'
-const native=path.resolve(import.meta.dirname,'..')
+import {copyReviewedHistoryFixture} from './fixtures/ep64-reviewed-history/index.mjs'
 const approved=RECORDED_FINALIZATION_GAPS.ep60
 const dir=path.posix.dirname(approved.card_source)
 const refs=['ep60/published-calls.json','ep60/finalization-gap-acceptance.json',`${dir}/card-data.json`,approved.card_source,...Object.keys(approved.png_sha256).map(name=>`${dir}/${name}`),'ep62/verdicts.computed.json']
-function fixture(){const root=fs.mkdtempSync(path.join(os.tmpdir(),'registered-history-'));for(const ref of refs){fs.mkdirSync(path.dirname(path.join(root,ref)),{recursive:true});fs.copyFileSync(path.join(native,ref),path.join(root,ref))}return root}
+function fixture(){const root=fs.mkdtempSync(path.join(os.tmpdir(),'registered-history-'));copyReviewedHistoryFixture(root,{refs});return root}
 const hash=file=>crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
 test('exact EP60 registration becomes visible on registered_as_of; issued_at and all original bytes remain unchanged',()=>{
  const root=fixture()

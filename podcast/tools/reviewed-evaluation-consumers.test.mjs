@@ -5,6 +5,7 @@ import path from 'node:path'
 import test from 'node:test'
 import {spawnSync} from 'node:child_process'
 import {deriveQ4Disclosure} from './lib/biaotai-disclosure.mjs'
+import {copyReviewedHistoryFixture} from './fixtures/ep64-reviewed-history/index.mjs'
 const write=(root,rel,value)=>{const file=path.join(root,rel);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,JSON.stringify(value,null,2)+'\n')}
 function fixture(){
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'reviewed-consumers-'))
@@ -43,18 +44,7 @@ function completeFixture({canonical=true}={}){
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'synthetic-reviewed-protocol-'))
  // Exact native historical inputs; only acceptance/owner/attention protocol
  // evidence and the statistics aggregate below are synthetic test material.
- const native=path.resolve(import.meta.dirname,'..')
- const pins=JSON.parse(fs.readFileSync(new URL('./lib/ep64-reviewed-historical-pins.json',import.meta.url)))
- const copy=ref=>{
-  const source=ref==='ep64/verdicts.computed.json'
-   ? path.join(import.meta.dirname,'lib/fixtures/ep64-reviewed-consumers/verdicts.computed.json') : path.join(native,ref)
-  const target=path.join(root,ref);fs.mkdirSync(path.dirname(target),{recursive:true});fs.copyFileSync(source,target)
- }
- for(const [ref,expected] of Object.entries(pins.files)){copy(ref);assert.equal(digest(fs.readFileSync(path.join(root,ref))),expected)}
- copy('ep60/finalization-gap-acceptance.json')
- const gapDir='ep60/下週誰先表態-補發'
- copy(`${gapDir}/card-data.json`);copy(`${gapDir}/EP60-下週族群風向.html`)
- for(const name of fs.readdirSync(path.join(native,gapDir)).filter(name=>name.endsWith('.png')))copy(`${gapDir}/${name}`)
+ copyReviewedHistoryFixture(root)
  const lateCalls=JSON.parse(fs.readFileSync(path.join(root,'ep62/published-calls.json'))).calls.filter(c=>c.scored!==false)
  const lateResults=JSON.parse(fs.readFileSync(path.join(root,'ep64/verdicts.computed.json'))).results.filter(r=>lateCalls.some(c=>c.call_id===r.call_id))
  const rawQ4=deriveQ4Disclosure(root,{asOf:'2026-10-16',beforeEpisode:'EP64'})
