@@ -1,3 +1,4 @@
+import { SOURCE_PREVIEW_MARKER } from './card-source-preview.mjs'
 import { cardFontUrl } from './card-font-paths.mjs'
 import { cardDateLabel } from './episode-artifacts.mjs'
 import { FAMILY_ID, seriesProfileFromName } from './weekly-taiwan-watch.mjs'
@@ -193,7 +194,7 @@ function renderCover(data, windowLabel) {
 </section>`
 }
 
-function renderEventCard(card, position, data, windowLabel, reviewStatus) {
+function renderEventCard(card, position, data, windowLabel, reviewStatus, sourceOmissions) {
   const total = data.cards.length + 1
   const profile = seriesProfileFromName(data.series)
   const dark = (card.tone ?? (card.role.endsWith('-close') ? 'dark' : 'light')) === 'dark' ? ' dark' : ''
@@ -220,7 +221,7 @@ function renderEventCard(card, position, data, windowLabel, reviewStatus) {
   }).join('\n')
   const time = card.time_label ? `<div class="time">${escapeHtml(plainLanguageMachineCopy(card.time_label))}</div>` : ''
   const displayTitle = plainLanguageMachineCopy(card.headline ?? card.title)
-  const displayFact = plainLanguageMachineCopy(card.fact)
+  const displayFact = sourceOmissions?.has(card.event_id) ? '' : plainLanguageMachineCopy(card.fact)
   const titleClass = /[A-Za-z]/u.test(displayTitle) ? 'event-title has-latin' : 'event-title'
   const rangeClass = card.date_label.includes(' 至 ') ? ' range' : ''
   const visibleCopyLength = [...`${displayTitle}${displayFact}${card.watch}${card.details.map((detail) => detail.text).join('')}`].length
@@ -252,7 +253,8 @@ function renderEventCard(card, position, data, windowLabel, reviewStatus) {
 </section>`
 }
 
-export function renderWeeklyTaiwanWatchHtml(data, { reviewStatus = 'pending' } = {}) {
+export function renderWeeklyTaiwanWatchHtml(data, { reviewStatus = 'pending', sourceOmissions = null } = {}) {
+  if (sourceOmissions && reviewStatus !== 'pending') throw Error('source preview 只能用 pending review')
   const profile = seriesProfileFromName(data.series)
   const dynamicCoverHeadingStyle = profile.coverHeadlineMode === 'episode'
     ? `\n    .cover-card.dynamic-headline h1{font-size:100px;line-height:1.08;letter-spacing:4px;text-wrap:wrap;word-break:keep-all;overflow-wrap:normal}`
@@ -260,11 +262,11 @@ export function renderWeeklyTaiwanWatchHtml(data, { reviewStatus = 'pending' } =
   const windowLabel = data.cover.date_range
   const cards = [
     renderCover(data, windowLabel),
-    ...data.cards.map((card, position) => renderEventCard(card, position, data, windowLabel, reviewStatus)),
+    ...data.cards.map((card, position) => renderEventCard(card, position, data, windowLabel, reviewStatus, sourceOmissions)),
   ].join('\n')
 
-  return `<!DOCTYPE html>
-<html lang="zh-Hant" data-series="${escapeHtml(profile.htmlDataSeries)}" data-card-family="${FAMILY_ID}" data-review-status="${escapeHtml(reviewStatus)}" data-subject="macro">
+  const rendered = `<!DOCTYPE html>
+<html lang="zh-Hant" data-series="${escapeHtml(profile.htmlDataSeries)}" data-card-family="${FAMILY_ID}" data-review-status="${escapeHtml(reviewStatus)}" ${sourceOmissions ? SOURCE_PREVIEW_MARKER : ''} ${reviewStatus === 'pending' ? 'data-preview="true"' : ''} data-subject="macro">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -358,4 +360,5 @@ ${cards}
 </body>
 </html>
 `
+  return reviewStatus === 'pending' ? rendered.replaceAll('韭菜之聲 EP.', sourceOmissions ? '來源檢查 EP.' : '開發預覽 EP.') : rendered
 }

@@ -111,7 +111,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "c939291583241d6723df3b5004b190c273374c630e84e39f6b80d5f48e88f876"
+      "sha256": "eb79b5a79f0520c686528a393ba2722d752d6198171a34c1fc8aaa6e35e310b3"
     },
     {
       "path": "podcast/data/biaotai-policy-q34-r7-2026-10-11.json",
@@ -614,6 +614,10 @@
       "sha256": "d2e00316b77fe224169de8e7e51707d4f2d743a1480edb09d4cd004cfebd0b27"
     },
     {
+      "path": "podcast/tools/lib/card-source-preview.mjs",
+      "sha256": "93da1371cd7fb6d392241a8484d496c6c65f5049d75e25d4e25651232ee88a9f"
+    },
+    {
       "path": "podcast/tools/lib/correction-display-decisions.mjs",
       "sha256": "94df0f65b30583b0ce9e5e801463bda2be6384fc19d9aa34f96a30f248442550"
     },
@@ -711,7 +715,7 @@
     },
     {
       "path": "podcast/tools/lib/friday-carousel-presentation.mjs",
-      "sha256": "ec189764620cbc689dee60ab20736b934318e6cc5b967b4fd3c804a149df5d34"
+      "sha256": "c64f31542d2ab2bc0cb2a26a8cad4f1caf749be190b2dd9c87ecb5090a22f0c5"
     },
     {
       "path": "podcast/tools/lib/friday-copy-amendment.mjs",
@@ -1179,7 +1183,7 @@
     },
     {
       "path": "podcast/tools/lib/weekly-taiwan-watch-render.mjs",
-      "sha256": "f3a7f9b0f32f58b207f3170bdc1577bd59e55218a05ffefe8816058f21668e2b"
+      "sha256": "a80a45dc14e7f4bed6b9e2a45a1e27582106c0a63f110556635a11dedebe2914"
     },
     {
       "path": "podcast/tools/lib/weekly-taiwan-watch-visual-lock.mjs",
@@ -1275,11 +1279,11 @@
     },
     {
       "path": "podcast/tools/prepare-event-review-render.mjs",
-      "sha256": "c98d557d567078f1db40accfb34a875edcdc1a2658c93c84f00ccbf14a460566"
+      "sha256": "037e8383ad9344c82296757f12139b82339cdce03cfa5f711f6986ece0dce251"
     },
     {
       "path": "podcast/tools/prepare-friday-release.mjs",
-      "sha256": "cdbc67e01541febbc0b29705ad5c6324f3d0abc6bae0268245c5d16190052552"
+      "sha256": "4880d526c7ef57dc9b76ae919963b7b30b6ec17204ad40b63c0737fc8a4f86ae"
     },
     {
       "path": "podcast/tools/prepare-industry-map-week.mjs",
@@ -1351,7 +1355,7 @@
     },
     {
       "path": "podcast/tools/render-friday-carousel-draft.mjs",
-      "sha256": "24bffc59706caf4e53d4f92ab414eb13dd59c6aeed85b45fa2127c0ac2840cf3"
+      "sha256": "17c379615cf113a92b2a8a99d682328fe9474dc47ea03989d46df1cb0759c8ec"
     },
     {
       "path": "podcast/tools/render-shorts.mjs",
@@ -1359,7 +1363,7 @@
     },
     {
       "path": "podcast/tools/render-weekly-taiwan-watch.mjs",
-      "sha256": "50127110e890bee1eaab4aa2e8d9a59a716d3badd5c70fc1780985e40b9cc9f4"
+      "sha256": "e63c770368aa480f6e5ed2c825655b70ee8ce10d516d89dcf4702eed90ee4689"
     },
     {
       "path": "podcast/tools/replay-author-prepare.mjs",

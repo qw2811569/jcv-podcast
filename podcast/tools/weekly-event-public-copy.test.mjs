@@ -29,3 +29,23 @@ test('event headline preserves its intended newline in the real browser', async 
   assert.equal(await page.locator('.event-card h1').first().innerText(),'台積電收2,420，\n沒守住2,550')
  }finally{await browser.close();fs.rmSync(root,{recursive:true,force:true})}
 })
+
+test('source preview removes automatic fact summaries and rejects approval', () => {
+  const data = buildWeeklyTaiwanWatch(eventReviewFixture('EP64'))
+  const before = JSON.stringify(data)
+  const sourceOmissions = new Set([data.cards[0].event_id])
+  const html = renderWeeklyTaiwanWatchHtml(data, { sourceOmissions })
+  assert.match(html, /data-source-preview="true"/u)
+  assert.match(html, /<p class="fact" data-fact><\/p>/u)
+  assert.equal(JSON.stringify(data), before)
+  assert.throws(() => renderWeeklyTaiwanWatchHtml(data, { sourceOmissions, reviewStatus: 'approved' }), /只能用 pending/u)
+})
+
+test('pending event previews are visibly distinguished from approved output', () => {
+  const data = buildWeeklyTaiwanWatch(eventReviewFixture('EP64'))
+  const pending = renderWeeklyTaiwanWatchHtml(data)
+  assert.match(pending, /data-preview="true"/u)
+  assert.match(pending, /開發預覽 EP\./u)
+  const approved = renderWeeklyTaiwanWatchHtml(data, { reviewStatus: 'approved' })
+  assert.doesNotMatch(approved, /data-preview="true"|開發預覽 EP\./u)
+})

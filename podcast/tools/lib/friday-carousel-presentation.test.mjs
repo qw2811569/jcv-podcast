@@ -481,3 +481,29 @@ test('R068 issued STOCK Q1 also uses the short candidate label', () => {
   assert.equal(JSON.stringify(issued.cardData), before)
   assert.deepEqual(evaluateHybridCarouselCopy(copyInputs(html, issued.cardData, null)), [])
 })
+
+// 只驗缺證預覽：正式 core4 仍由原數值 gate 驗，不以預覽取代。
+test('source preview removes unsupported numbers and every derived opening verdict', () => {
+  const { cardData, options } = FRIDAY_CLOSED()
+  const before = JSON.stringify(cardData)
+  const omissions = new Set()
+  for (const row of cardData.ranking) for (const field of ['foreign_lots', 'trust_lots', 'adjusted_return_pct']) omissions.add(`ranking.${row.code}.${field}`)
+  for (const row of cardData.score.items) omissions.add(`score.${row.stock.split(/\s+/u)[0]}.published_return_pct`)
+  const html = renderFridayCarouselHtml(cardData, { ...options, sourceOmissions: omissions })
+  assert.match(html, /data-source-preview="true"/u)
+  assert.match(visible(section(html, 'cover')), /檢查用預覽/u)
+  assert.doesNotMatch(visible(section(html, 'opening')), /大中|失準|領先大盤|落後大盤|漲 |跌 /u)
+  assert.doesNotMatch(visible(section(html, 'matrix')), /[+−]\d|\d\.\d%/u)
+  assert.doesNotMatch(visible(section(html, 'quadrants')), /[+−]\d/u)
+  assert.equal(JSON.stringify(cardData), before)
+})
+
+test('source omissions also withdraw hidden verdicts and dependent position claims', () => {
+  const { cardData, options } = FRIDAY_CLOSED()
+  const sourceOmissions = new Set(['score.9811.published_return_pct', `ranking.${cardData.ranking[0].code}.foreign_lots`])
+  const html = renderFridayCarouselHtml(cardData, { ...options, sourceOmissions })
+  assert.doesNotMatch(section(html, 'opening'), /data-verdict="(?:big|hit|miss|tbd)"/u)
+  assert.doesNotMatch(visible(section(html, 'opening')), /上週判斷|雙賣|已發動/u)
+  assert.doesNotMatch(visible(section(html, 'matrix')), /双賣|雙賣風險|法人分歧|已發動|單位：張/u)
+  assert.doesNotMatch(visible(section(html, 'quadrants')), /雙賣|法人分歧|已發動|新訊號|追高/u)
+})

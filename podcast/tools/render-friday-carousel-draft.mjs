@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // EP60+ 週五「下週族群表態」core4 草稿渲染 CLI（card-format-system §4.1、§4.5）。
 //
-//   node tools/render-friday-carousel-draft.mjs --episode ep60 [--review-dir <dir>] [--root <podcast dir>]
+//   node tools/render-friday-carousel-draft.mjs --episode ep60 [--review-dir <dir>] [--root <podcast dir>] [--source-omissions <manifest.json>]
 //
 // 只做「已寫好的本集 card-data → 四張 1080 PNG＋HTML＋240 review 縮圖＋render 收據」這一段：
 // 不選股、不組 card-data／draft-roster-projection、不寫 frozen／forecast／published canonical，
@@ -16,6 +16,7 @@
 // render-qa PASS 只是 draft_visual_qa：證明「這份 card-data 畫得出來、沒溢出／裁字／字型退回，PNG 是
 // 對應那張卡的真圖」。卡面數字與日曆是否正確（check-card-qa、prepare-friday-release 重算）、
 // 雙方獨立審核、升格、公開發布都不在本檔證明範圍，收據逐項標 NOT_PROVEN。
+import { sourcePreviewOmissions } from './lib/card-source-preview.mjs'
 import { PROMOTION_LOG } from './lib/ep62-promotion-state.mjs'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -411,7 +412,7 @@ export function promoteDraftFiles(files, { rename = fs.renameSync } = {}) {
   }
 }
 
-export async function renderFridayCarouselDraft({ root = DEFAULT_ROOT, episodeArg, reviewDir = null, launch = defaultLaunch, clock = () => new Date() } = {}) {
+export async function renderFridayCarouselDraft({ root = DEFAULT_ROOT, episodeArg, reviewDir = null, sourceOmissionsFile = null, launch = defaultLaunch, clock = () => new Date() } = {}) {
   insist(/^ep\d+$/u.test(episodeArg ?? ''), `集號要寫成 ep<N>，收到「${episodeArg ?? ''}」`)
   const EP = episodeArg.toUpperCase()
   root = path.resolve(root)
@@ -457,8 +458,13 @@ export async function renderFridayCarouselDraft({ root = DEFAULT_ROOT, episodeAr
     for (const ref of [researchConclusion.decision_ref, researchConclusion.mutual_review_ref]) inputs[ref.path] = ref.sha256
   }
 
+  let sourceOmissions = null
+  if (sourceOmissionsFile) {
+    const manifest = readJsonInput(path.resolve(sourceOmissionsFile), 'source omissions', inputs, root)
+    sourceOmissions = sourcePreviewOmissions(card, fs.readFileSync(path.join(cardDir, 'card-data.json')), manifest)
+  }
   let html
-  try { html = renderFridayCarouselHtml(card, renderOptions) }
+  try { html = renderFridayCarouselHtml(card, { ...renderOptions, sourceOmissions }) }
   catch (error) { throw new RenderBlocked(error.message) }
 
   const stage = fs.mkdtempSync(path.join(os.tmpdir(), `friday-carousel-${episodeArg}-`))
@@ -537,6 +543,7 @@ function parseArgs(argv) {
     if (flag === '--episode' && value) args.episodeArg = value
     else if (flag === '--review-dir' && value) args.reviewDir = value
     else if (flag === '--root' && value) args.root = value
+    else if (flag === '--source-omissions' && value) args.sourceOmissionsFile = value
     else throw new Error(`不認得的參數 ${flag}`)
     i += 1
   }
@@ -545,7 +552,7 @@ function parseArgs(argv) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === TOOL_FILE) {
-  const usage = '用法：node tools/render-friday-carousel-draft.mjs --episode ep<N> [--review-dir <dir>] [--root <podcast dir>]'
+  const usage = '用法：node tools/render-friday-carousel-draft.mjs --episode ep<N> [--review-dir <dir>] [--root <podcast dir>] [--source-omissions <manifest.json>]'
   let args
   try { args = parseArgs(process.argv.slice(2)) } catch (error) { console.error(`${error.message}\n${usage}`); process.exit(2) }
   try {

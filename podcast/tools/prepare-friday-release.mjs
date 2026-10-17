@@ -24,6 +24,7 @@ import { scopedCardRegistrySha } from './lib/card-registry-source.mjs'
 import { expectedResearchMainlinePolicyEntry, loadResearchMainlinePolicyLineage } from './lib/research-mainline-lineage.mjs'
 import { isResearchMainlineTradingDay, parseResearchMainlineTradingCalendar,
   resolveResearchMainlineExecutionWindow } from './lib/research-mainline-strategy.mjs'
+import { assertNotSourcePreview } from './lib/card-source-preview.mjs'
 import { DRAFT_MARKER, FIRST_GENERIC_RELEASE_EPISODE, RELEASE_RECEIPT, releaseMarker } from './lib/friday-release-markers.mjs'
 
 export { FIRST_GENERIC_RELEASE_EPISODE, RELEASE_RECEIPT }
@@ -129,6 +130,7 @@ function releasePaths(root, episodeArg) {
 // roster that is the hybrid authority's exact projection. Anything else is a
 // guess and blocks.
 export function validateDraftProjection({ root, episodeArg, paths, projection, card, html }) {
+  assertNotSourcePreview(html)
   const EP = episodeArg.toUpperCase()
   insist(projection.schema_version === DRAFT_PROJECTION_SCHEMA
     || projection.schema_version === `${episodeArg}-draft-roster-projection-v1`,

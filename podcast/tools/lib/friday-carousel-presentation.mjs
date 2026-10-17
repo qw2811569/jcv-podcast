@@ -1,4 +1,5 @@
 import { cleanupFridayCopy, stripFridayExplanations } from './friday-copy-cleanup-text.mjs'
+import { SOURCE_PREVIEW_MARKER } from './card-source-preview.mjs'
 import { cardFontUrl } from './card-font-paths.mjs'
 // 週五「下週族群表態」core4 的共用卡面：封面 → 上週逐檔開獎 → 籌碼矩陣 → 四象限
 // （card-format-system §4.1；CSS 與 DOM 自 EP58 已發行卡 derive，§4.5 DESIGN LOCK）。
@@ -181,7 +182,10 @@ const top = (episodeNumber, asOf, page) => `<div class="top"><span class="brand"
 // revealWindows：上一集觀察窗與計價窗（同 definition-lock.evaluation_window／price_window），只供卡②顯示。
 // closedDayNames：{ 'YYYY-MM-DD': '國慶日' } 只加休市名稱；休市日本身由 prediction_sessions 推得。
 // revealCorrection：卡②頁腳的公開更正句（例：前集寫錯的更正），沒有就傳 null。
-export function renderFridayCarouselHtml(cardData, { revealWindows, closedDayNames = {}, revealCorrection = null } = {}) {
+export function renderFridayCarouselHtml(cardData, { revealWindows, closedDayNames = {}, revealCorrection = null, sourceOmissions = null } = {}) {
+  const omitted = (group, code, field) => sourceOmissions?.has(`${group}.${code}.${field}`) ?? false
+  const rosterWithheld = !!sourceOmissions && [...sourceOmissions].some(key => key.startsWith('ranking.'))
+  const openingWithheld = !!sourceOmissions && [...sourceOmissions].some(key => key.startsWith('score.'))
   const episode = cardData?.episode
   if (typeof episode !== 'string' || !/^EP\d+$/u.test(episode)) fail(`card-data.episode 必須是 EP<N>：${episode}`)
   if (cardData.draft !== true || cardData.canonical_frozen_calls_sha256 !== null) {
@@ -216,8 +220,8 @@ export function renderFridayCarouselHtml(cardData, { revealWindows, closedDayNam
 
   // ── 卡② 上週逐檔開獎 ──
   const counts = Object.fromEntries(Object.keys(VERDICT_CLASSES).map((label) => [label, reveal.rows.filter((row) => row.verdict === label).length]))
-  const scoreStrip = Object.entries(counts).map(([label, count]) => `<div class="score-item"><span class="n ${VERDICT_CLASSES[label]}">${count}</span><span class="t">${label}</span></div>`).join('')
-  const revealRows = reveal.rows.map((row) => `<tr data-call-count="1" data-stock-code="${row.code}" data-verdict="${VERDICT_CLASSES[row.verdict]}"><td>${escapeHtml(row.name)} ${row.code}<span class="mini">${escapeHtml(row.slot)}</span></td><td class="actual">${revealReturn(row.returnPct)}<span class="mini">${row.detail}</span></td><td class="verdict"><span class="pill p-${VERDICT_CLASSES[row.verdict]}">${row.verdict}</span></td></tr>`).join('\n')
+  const scoreStrip = openingWithheld ? '' : Object.entries(counts).map(([label, count]) => `<div class="score-item"><span class="n ${VERDICT_CLASSES[label]}">${count}</span><span class="t">${label}</span></div>`).join('')
+  const revealRows = reveal.rows.map((row) => `<tr data-call-count="1" data-stock-code="${row.code}" data-verdict="${openingWithheld ? 'unverified' : VERDICT_CLASSES[row.verdict]}"><td>${escapeHtml(row.name)} ${row.code}<span class="mini">${openingWithheld ? '' : escapeHtml(row.slot)}</span></td><td class="actual">${openingWithheld ? '未刊' : revealReturn(row.returnPct)}<span class="mini">${openingWithheld ? '' : row.detail}</span></td><td class="verdict"><span class="pill p-${openingWithheld ? 'tbd' : VERDICT_CLASSES[row.verdict]}">${openingWithheld ? '未刊' : row.verdict}</span></td></tr>`).join('\n')
   const clockGroups = [...new Set(reveal.rows.map((row) => row.basis))].map((basis) => ({ basis, rows: reveal.rows.filter((row) => row.basis === basis) }))
   const clockLines = clockGroups.map(({ basis, rows }) => basis === PREVIOUS_CLOSE_RETURN_BASIS
     ? `${clockGroups.length > 1 ? `其餘 ${rows.length} 檔` : `${rows.length} 檔`}：${dateStamp(reveal.price.start)} 收盤 → ${dateStamp(reveal.price.end)} 收盤`
@@ -228,23 +232,23 @@ export function renderFridayCarouselHtml(cardData, { revealWindows, closedDayNam
   const countNote = roster.counts.map((count, index) => `${GLYPHS[index]} ${index === 0 && !q1.counted ? '未發行' : `${count} 檔`}`).join('・')
   const countBand = roster.counts.map((count, index) => `${GLYPHS[index]} ${index === 0 && !q1.counted ? '未發行' : count}`).join(' · ')
   const tone = (value) => (value > 0 ? 'var(--orange)' : 'var(--gloss)')
-  const matrixRows = roster.rows.map((row) => `<tr data-stock-code="${row.code}" data-scored="false"><td>${escapeHtml(row.name)} ${row.code}<span class="sub">${escapeHtml(row.industry)}・${escapeHtml(row.market)}</span></td><td style="color:${tone(row.foreignLots)}">${signedLots(row.foreignLots)}</td><td style="color:${tone(row.trustLots)}">${signedLots(row.trustLots)}</td><td style="color:${tone(row.returnPct)}">${signedPct(row.returnPct)}</td><td class="nature">${MATRIX_POSITIONS[row.quadrant - 1]}</td></tr>`).join('')
+  const matrixRows = roster.rows.map((row) => `<tr data-stock-code="${row.code}" data-scored="false"><td>${escapeHtml(row.name)} ${row.code}<span class="sub">${escapeHtml(row.industry)}・${escapeHtml(row.market)}</span></td><td style="color:${omitted('ranking', row.code, 'foreign_lots') ? 'var(--gloss)' : tone(row.foreignLots)}">${omitted('ranking', row.code, 'foreign_lots') ? '未刊' : signedLots(row.foreignLots)}</td><td style="color:${omitted('ranking', row.code, 'trust_lots') ? 'var(--gloss)' : tone(row.trustLots)}">${omitted('ranking', row.code, 'trust_lots') ? '未刊' : signedLots(row.trustLots)}</td><td style="color:${omitted('ranking', row.code, 'adjusted_return_pct') ? 'var(--gloss)' : tone(row.returnPct)}">${omitted('ranking', row.code, 'adjusted_return_pct') ? '未刊' : signedPct(row.returnPct)}</td><td class="nature">${rosterWithheld ? '未刊' : MATRIX_POSITIONS[row.quadrant - 1]}</td></tr>`).join('')
 
   // ── 卡④ 四象限（hybrid 公開順序：quad-label → h3 → q-stock；不渲染 .rule／.q-cash／.q-sig／.quad-take）──
   const quadrants = QUADRANT_LABELS.map((label, index) => {
     const stocks = roster.rows.filter((row) => row.quadrant === index + 1)
     // q-stock 內只放一層 q-head：freeze-published-calls 以 `</div></div>` 切出每一檔。
-    const stockRows = stocks.map((row) => `<div class="q-stock" data-stock-code="${row.code}" data-source-status="${escapeHtml(row.status)}"><div class="q-head"><span><span class="q-name">${escapeHtml(row.name)}</span> <span class="q-code">${row.code}</span><span class="q-tag">${escapeHtml(row.status)}</span></span><span class="q-price" style="color:${row.returnPct >= 0 ? 'var(--orange)' : 'var(--cream)'}">${signedPct(row.returnPct)}</span></div></div>`).join('')
+    const stockRows = stocks.map((row) => `<div class="q-stock" data-stock-code="${row.code}" data-source-status="${rosterWithheld ? 'unverified' : escapeHtml(row.status)}"><div class="q-head"><span><span class="q-name">${escapeHtml(row.name)}</span> <span class="q-code">${row.code}</span>${rosterWithheld ? '' : `<span class="q-tag">${escapeHtml(row.status)}</span>`}</span><span class="q-price" style="color:${!omitted('ranking', row.code, 'adjusted_return_pct') && row.returnPct >= 0 ? 'var(--orange)' : 'var(--cream)'}">${omitted('ranking', row.code, 'adjusted_return_pct') ? '未刊' : signedPct(row.returnPct)}</span></div></div>`).join('')
     const disclosure = index === 3 && stocks.length && q4Copy ? `<div class="q-disclosure">${escapeHtml(q4Copy)}</div>` : ''
-    return `<article class="quad ${QUADRANT_CSS[index]}" data-quadrant="${index + 1}"><div class="quad-label"><span class="dot"></span>${label}</div><h3>${index === 0 && q1.conclusion ? escapeHtml(q1.conclusion) : index === 0 && !q1.counted ? '未發行' : QUADRANT_TITLES[index]}</h3>${stockRows}${disclosure}</article>`
+    return `<article class="quad ${QUADRANT_CSS[index]}" data-quadrant="${index + 1}"><div class="quad-label"><span class="dot"></span>${rosterWithheld ? `第${GLYPHS[index]}格` : label}</div><h3>${index === 0 && q1.conclusion ? escapeHtml(q1.conclusion) : index === 0 && !q1.counted ? '未發行' : rosterWithheld ? '觀察名單' : QUADRANT_TITLES[index]}</h3>${stockRows}${disclosure}</article>`
   }).join('')
   const rankingTitleBase = q1.counted ? `埋伏格 <span class="o">${roster.counts[0]} 檔</span>` : '埋伏格 <span class="o">本週未發行</span>'
   const rankingTitle = rankingTitleBase + (q1.conclusion ? `<span class="research-conclusion">${escapeHtml(q1.conclusion)}</span>` : '')
   // 休市名稱可能很長（例：臺灣光復暨金門古寧頭大捷紀念日），每一項與結尾句各自不斷行，折行只落在項目之間。
   const closedLine = week.skipped.map((day) => `<span class="nowrap">${dateStamp(day)} 休市</span>`).join('、')
 
-  return stripFridayExplanations(cleanupFridayCopy(`<!doctype html>
-<html lang="zh-Hant" data-carousel-variant="core4" data-drafted-at="${draftedAt.slice(0, 10)}" ${DRAFT_MARKER}>
+  const rendered = stripFridayExplanations(cleanupFridayCopy(`<!doctype html>
+<html lang="zh-Hant" data-carousel-variant="core4" data-drafted-at="${draftedAt.slice(0, 10)}" ${DRAFT_MARKER} ${sourceOmissions ? SOURCE_PREVIEW_MARKER : ''}>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${episode} 下週族群表態</title>
 <style>
 /* 同 family 不混入 Google 固定字重：700／900 必須匹配下列 vendor variable face。 */
@@ -273,10 +277,11 @@ export function renderFridayCarouselHtml(cardData, { revealWindows, closedDayNam
 .density-7 .open-table td{padding-top:14px;padding-bottom:14px}.density-8 .open-table td{padding-top:6px;padding-bottom:6px}
 .density-7 .matrix td{padding-top:12px;padding-bottom:12px}.density-8 .matrix td{padding-top:4px;padding-bottom:4px}
 </style></head><body data-subject="macro">
-<section class="card" data-role="cover"><div class="layer">${top(episodeNumber, week.asOf, 1)}<div class="cover-body"><div class="cover-kicker">${kicker}</div><h1 class="cover-title">下週<br>誰先表態？</h1><div class="cover-week">下週＝<span class="range">${dateStamp(week.start)}–${dateStamp(week.end)}</span></div><p class="cover-sub">${coverSub}</p></div><div class="wm">表態</div><div class="foot"><span>觀念分享 · 非投資建議</span><span>四象限看位置，不是買進排序</span></div></div></section>
-<section class="card${densityClass(reveal.rows.length)}" data-role="opening"><div class="layer">${top(episodeNumber, week.asOf, 2)}<h2 class="inner-title">上週 ${reveal.rows.length} 檔</h2><div class="score">${scoreStrip}</div><table class="open-table"><colgroup><col><col><col></colgroup><thead><tr><th>${reveal.sourceEpisode} 上週判斷</th><th>本週實際報酬</th><th>判定</th></tr></thead><tbody>${revealRows}</tbody></table><div class="wm">開獎</div><div class="foot reveal-foot">${correction}${clockLines.map((line) => `<span>${line}</span>`).join('')}<span>依原卡判定 · 漲跌幅已納入除權息</span></div></div></section>
-<section class="card${densityClass(total)}" data-role="matrix"><div class="layer">${top(episodeNumber, week.asOf, 3)}<h2 class="inner-title">下週 <span class="o">${total} 檔</span>｜本週籌碼</h2><p class="inner-note">${countNote}｜以下為已發生資料<br>籌碼：${dateStamp(chipStart)}–${dateStamp(week.asOf)}<br>週報酬：${dateStamp(priceStart)}收盤–${dateStamp(week.asOf)}收盤</p><table class="matrix"><colgroup><col><col><col><col><col></colgroup><thead><tr><th>代表股</th><th>外資</th><th>投信</th><th>週報酬</th><th>位置</th></tr></thead><tbody>${matrixRows}</tbody></table><div class="wm">籌碼</div><div class="foot"><span>上市／上櫃普通股 · 單位：張</span><span>${countBand}</span></div></div></section>
+<section class="card" data-role="cover"><div class="layer">${top(episodeNumber, week.asOf, 1)}<div class="cover-body"><div class="cover-kicker">${sourceOmissions ? '來源未齊・檢查用預覽' : kicker}</div><h1 class="cover-title">下週<br>誰先表態？</h1><div class="cover-week">下週＝<span class="range">${dateStamp(week.start)}–${dateStamp(week.end)}</span></div><p class="cover-sub">${coverSub}</p></div><div class="wm">表態</div><div class="foot"><span>觀念分享 · 非投資建議</span><span>四象限看位置，不是買進排序</span></div></div></section>
+<section class="card${densityClass(reveal.rows.length)}" data-role="opening"><div class="layer">${top(episodeNumber, week.asOf, 2)}<h2 class="inner-title">上週 ${reveal.rows.length} 檔</h2><div class="score">${scoreStrip}</div><table class="open-table"><colgroup><col><col><col></colgroup><thead><tr><th>${openingWithheld ? `${reveal.sourceEpisode} 本機草稿` : `${reveal.sourceEpisode} 上週判斷`}</th><th>本週實際報酬</th><th>判定</th></tr></thead><tbody>${revealRows}</tbody></table><div class="wm">開獎</div><div class="foot reveal-foot">${correction}${clockLines.map((line) => `<span>${line}</span>`).join('')}<span>${openingWithheld ? '' : '依原卡判定 · 漲跌幅已納入除權息'}</span></div></div></section>
+<section class="card${densityClass(total)}" data-role="matrix"><div class="layer">${top(episodeNumber, week.asOf, 3)}<h2 class="inner-title">下週 <span class="o">${total} 檔</span>｜本週籌碼</h2><p class="inner-note">${countNote}｜以下為已發生資料<br>籌碼：${dateStamp(chipStart)}–${dateStamp(week.asOf)}<br>週報酬：${dateStamp(priceStart)}收盤–${dateStamp(week.asOf)}收盤</p><table class="matrix"><colgroup><col><col><col><col><col></colgroup><thead><tr><th>代表股</th><th>外資</th><th>投信</th><th>週報酬</th><th>位置</th></tr></thead><tbody>${matrixRows}</tbody></table><div class="wm">籌碼</div><div class="foot"><span>${rosterWithheld ? '' : '上市／上櫃普通股 · 單位：張'}</span><span>${countBand}</span></div></div></section>
 <section class="card dark" data-role="quadrants"><div class="layer">${top(episodeNumber, week.asOf, 4)}<h2 class="inner-title">${rankingTitle}</h2><p class="register-note">觀察週 ${dateStamp(week.start)}–${dateStamp(week.end)}，共 ${week.sessions.length} 個交易日｜下集逐檔回看。<br>${closedLine ? `${closedLine}｜` : ''}<span class="nowrap">格內百分比為本週已發生報酬。</span></p><div class="quad-list" id="quadrant-ranking">${quadrants}</div><div class="wm">表態</div><div class="foot"><span>下週 ${total} 檔 · 四象限觀察</span><span>觀念分享 · 非投資建議</span></div></div></section>
 </body></html>
 `))
+  return sourceOmissions ? rendered.replaceAll(`韭菜之聲 EP.${episodeNumber} · 下週族群表態`, `EP.${episodeNumber} · 來源未齊・檢查用預覽`) : rendered
 }

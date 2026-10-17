@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // 共用 renderer：讀 canonical card-data，產單一 HTML 與 1080x1080 PNG。
 
+import { eventSourcePreviewOmissions } from './lib/card-source-preview.mjs'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
@@ -38,7 +39,7 @@ const usage = [
 let cli
 let episode
 try {
-  cli = parseValueArgs(process.argv.slice(2), ['--episode', '--stage', '--series-dir', '--out-dir'])
+  cli = parseValueArgs(process.argv.slice(2), ['--episode', '--stage', '--series-dir', '--out-dir', '--source-omissions'])
   if (!cli.episode) throw new Error('缺 --episode')
   if (!['review', 'release'].includes(cli.stage)) throw new Error('--stage 必須 review 或 release')
   episode = episodeContext(cli.episode, { mustExist: !cli['series-dir'] })
@@ -54,6 +55,7 @@ const outDir = cli['out-dir'] ? path.resolve(process.cwd(), cli['out-dir']) : se
 const cardDataPath = path.join(seriesDir, CARD_DATA_FILE)
 
 try {
+  if (cli['source-omissions'] && cli.stage !== 'review') throw Error('source preview 不得 release')
   const input = loadWeeklyTaiwanWatch(seriesDir)
   assertWeeklyTaiwanWatchEpisode(input, episode.label)
   const expected = buildWeeklyTaiwanWatch(input, { requireApproval: cli.stage === 'release' })
@@ -66,7 +68,9 @@ try {
   if (actualRaw !== serializeJson(expected)) throw new Error('card-data.json 格式或尾端換行不是 canonical 輸出')
 
   fs.mkdirSync(outDir, { recursive: true })
-  const html = renderWeeklyTaiwanWatchHtml(expected, { reviewStatus: input.editorial.review.status })
+  const omissionBytes = cli['source-omissions'] ? fs.readFileSync(cli['source-omissions']) : null
+  const sourceOmissions = omissionBytes ? eventSourcePreviewOmissions(expected, Buffer.from(actualRaw), JSON.parse(omissionBytes)) : null
+  const html = renderWeeklyTaiwanWatchHtml(expected, { reviewStatus: input.editorial.review.status, sourceOmissions })
   const htmlPath = path.join(outDir, seriesHtmlFilename(episode.label, profile))
   fs.writeFileSync(htmlPath, html)
   const humanizer = spawnSync(process.execPath, [
