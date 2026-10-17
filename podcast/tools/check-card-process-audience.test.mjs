@@ -7,7 +7,7 @@ import path from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
 
-import { currentCanonicalRefs } from './lib/audience-tone-contract.mjs'
+import { currentCanonicalRefs, detectEpisodeOutputs, discoverEpisodeArtifactRels, isCarouselArtifactRel } from './lib/audience-tone-contract.mjs'
 import { freezeBoundMethods } from './lib/bound-method-snapshots.mjs'
 
 const sourceTools = path.dirname(fileURLToPath(import.meta.url))
@@ -21,7 +21,20 @@ function makeFixture(t, episode = 46) {
   const epDir = path.join(podcastDir, `ep${episode}`)
   const cardDir = path.join(epDir, 'cards')
   fs.mkdirSync(libDir, { recursive: true })
-  for (const moduleName of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs']) fs.copyFileSync(path.join(import.meta.dirname, 'lib', moduleName), path.join(libDir, moduleName))
+  // Keep the isolated CLI fixture's real import closure; no episode runtime fallback.
+  const copied = new Set()
+  function copyModule(source) {
+    if (copied.has(source)) return
+    copied.add(source)
+    const destination = path.join(toolsDir, path.relative(sourceTools, source))
+    fs.mkdirSync(path.dirname(destination), { recursive: true })
+    fs.copyFileSync(source, destination)
+    for (const match of fs.readFileSync(source, 'utf8').matchAll(/from ['"](\.[^'"]+\.mjs)['"]/g)) {
+      copyModule(path.resolve(path.dirname(source), match[1]))
+    }
+  }
+  for (const name of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs']) copyModule(path.join(sourceTools, 'lib', name))
+  fs.symlinkSync(path.resolve(sourceTools, '../../node_modules'), path.join(repo, 'node_modules'))
   fs.mkdirSync(cardDir, { recursive: true })
   fs.copyFileSync(path.join(sourceTools, 'check-card-process.mjs'), path.join(toolsDir, 'check-card-process.mjs'))
   fs.copyFileSync(
@@ -1032,4 +1045,46 @@ test('EP61 估值卡：註明日期的舊目標價回顧不當新主張，跟同
   assert.equal(result.stage, 'check', result.output)
   assert.equal(result.status, 0, result.output)
   assert.doesNotMatch(result.output, /CARD-VAL-FWD/u)
+})
+
+
+test('R5 Firstory receipts HTML stays discoverable but is not a carousel or process scope', (t) => {
+  const { toolsDir, epDir } = makeTwoScopeReceipt(t)
+  const receipts = path.join(epDir, 'wrapup-r2-receipts')
+  fs.mkdirSync(receipts)
+  fs.writeFileSync(path.join(receipts, 'firstory-public-description.html'), '<main>Firstory public description receipt</main>')
+  const rel = 'wrapup-r2-receipts/firstory-public-description.html'
+  assert.ok(discoverEpisodeArtifactRels(epDir).includes(rel))
+  assert.equal(isCarouselArtifactRel(rel), false)
+  const result = run(toolsDir, ['ep48'])
+  assert.equal(result.status, 0, `${result.stdout}${result.stderr}`)
+  fs.rmSync(path.join(epDir, 'cards'), { recursive: true })
+  fs.rmSync(path.join(epDir, '每週台股大小事'), { recursive: true })
+  assert.deepEqual(detectEpisodeOutputs(epDir), ['podcast'])
+})
+
+test('R5 real episode-root HTML remains blocked with receipts present', (t) => {
+  const { toolsDir, epDir } = makeTwoScopeReceipt(t)
+  fs.writeFileSync(path.join(epDir, 'real-card.html'), '<main>real card</main>')
+  const result = run(toolsDir, ['ep48'])
+  assert.equal(result.status, 1, `${result.stdout}${result.stderr}`)
+  assert.match(`${result.stdout}${result.stderr}`, /carousel 卡面 artifact 必須放在 ep<N>\/ 直下系列目錄/)
+})
+
+test('R5 fourth real carousel without scope remains blocked, including PNG-only and nested receipts name', (t) => {
+  const { toolsDir, epDir, briefPath, brief } = makeTwoScopeReceipt(t)
+  const third = path.join(epDir, 'third-series')
+  fs.mkdirSync(third)
+  fs.writeFileSync(path.join(third, 'card.html'), '<main>third card</main>')
+  brief.carousel_scopes.push({ scope: 'third-series', audience_binding: 'episode' })
+  fs.writeFileSync(briefPath, JSON.stringify(brief))
+  const fourth = path.join(epDir, 'fourth-series', 'wrapup-r2-receipts')
+  fs.mkdirSync(fourth, { recursive: true })
+  fs.writeFileSync(path.join(fourth, 'real-card.PNG'), 'PNG-only real card')
+  const result = run(toolsDir, ['ep48', '--scope', 'cards'])
+  assert.equal(result.status, 1, `${result.stdout}${result.stderr}`)
+  assert.match(`${result.stdout}${result.stderr}`, /scope="fourth-series" 未在 carousel_scopes/)
+  assert.equal(isCarouselArtifactRel('other-receipts/card.html'), true)
+  assert.equal(isCarouselArtifactRel('wrapup-r2-receipts-card/card.html'), true)
+  assert.equal(isCarouselArtifactRel('wrapup-r2-receipts.html'), true)
 })
