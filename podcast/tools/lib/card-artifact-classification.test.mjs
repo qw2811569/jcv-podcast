@@ -75,6 +75,7 @@ test('legacy recording binding still verifies exact evidence targets without rec
  const {dir}=fixture(t),tools=path.resolve(import.meta.dirname,'..')
  fs.cpSync(tools,path.join(dir,'tools'),{recursive:true,filter:file=>!file.endsWith('.test.mjs')})
  fs.symlinkSync(path.resolve(tools,'../../node_modules'),path.join(dir,'node_modules'))
+ fs.writeFileSync(path.join(dir,'card-format-system.md'),'# canonical card format\n')
  const ep=path.join(dir,'ep64');fs.mkdirSync(path.join(ep,'wrapup-r2-receipts'),{recursive:true})
  for(const [rel,data] of [['draft.md','recorded script'],['title-and-description.md','recorded title'],['audio.mp3','synthetic audio'],[receipt,'Firstory original']])fs.writeFileSync(path.join(ep,rel),data)
  const run=(...args)=>spawnSync(process.execPath,[path.join(dir,'tools/bind-recording.mjs'),'ep64',...args],{encoding:'utf8',timeout:30000})
