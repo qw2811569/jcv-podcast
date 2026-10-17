@@ -34,10 +34,16 @@ class ProducerConsumer(unittest.TestCase):
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             return json.loads(result.stdout)
 
+        package_original = (fixture.package / 'manifest.json').read_bytes()
         command('init', '--root', str(fixture.root), '--package-directory', str(fixture.package),
                 '--package-sha', fixture.package_sha, '--skill-sha', fixture.skill_sha)
         command('register', '--root', str(fixture.root), '--candidate', str(Path(received['directory']) / 'manifest.json'))
         result = command('status', '--root', str(fixture.root))
+        config = json.loads((fixture.root / 'data/ep65-flow/config.json').read_bytes())
+        self.assertEqual((fixture.package / 'manifest.json').read_bytes(), package_original)
+        self.assertEqual(config['packageProof']['manifestSha'], fixture.package_sha)
+        for name, key in [('native.json', 'nativeSha'), ('native-transport.json', 'transportSha'), ('export-source.py', 'exporterSha'), ('source-manifest.json', 'sourceManifestSha')]:
+            self.assertEqual(config['packageProof'][key], hashlib.sha256((fixture.package / name).read_bytes()).hexdigest())
         candidate = result['candidates'][0]
         self.assertEqual(candidate['contentSha'], received['subject_sha256'])
         self.assertEqual(candidate['packageSha'], fixture.package_sha)
@@ -46,6 +52,12 @@ class ProducerConsumer(unittest.TestCase):
         stored = fixture.root / 'data/ep65-flow' / candidate['relative']
         for name in ['broadcast-script.md', 'title-and-description.md', 'candidate-review.md', 'submission.json']:
             self.assertEqual((stored / name).read_bytes(), (fixture.sub / name).read_bytes())
+        proof = json.loads((fixture.package / 'source-manifest.json').read_bytes())
+        chunk_path = fixture.package / proof['chunks'][0]['native_path']
+        chunk_path.write_bytes(chunk_path.read_bytes() + b' ')
+        blocked = subprocess.run(['node', str(ROOT / 'podcast/tools/ep65-flow.mjs'), 'status', '--root', str(fixture.root)], capture_output=True, text=True)
+        self.assertEqual(blocked.returncode, 2)
+        self.assertFalse(json.loads(blocked.stdout)['ok'])
 
 
 if __name__ == '__main__':

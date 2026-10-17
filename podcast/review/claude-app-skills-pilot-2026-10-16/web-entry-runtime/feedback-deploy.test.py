@@ -531,6 +531,30 @@ class RollbackRuntimeTests(unittest.TestCase):
             locked.assert_called_once()
 
 class EntrypointTests(unittest.TestCase):
+    def test_real_cli_reports_plan_hash_drift_before_host_operations(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            plan = pathlib.Path(tmp) / 'plan.json'
+            plan.write_text('{}\n')
+            result = subprocess.run([sys.executable, '-I', str(HERE / 'feedback-deploy.py'), str(plan), '--plan-sha256', '0' * 64], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(json.loads(result.stdout)['reason'], 'PLAN_SHA_DRIFT')
+            self.assertEqual(result.stderr, '')
+
+    def test_cli_preserves_safe_rollback_outcomes_and_pre_stop_gate_codes(self):
+        entry = str(HERE / 'feedback-deploy.py')
+        for code in ('ROLLED_BACK', 'ROLLBACK_INCOMPLETE', 'PLAN_SHA_DRIFT', 'SHARED_DRIFT'):
+            program = f'''import importlib.util,sys
+spec=importlib.util.spec_from_file_location('entry',{entry!r})
+d=importlib.util.module_from_spec(spec);spec.loader.exec_module(d)
+def fail():raise RuntimeError({code!r})
+d.main=fail
+sys.exit(d.cli())
+'''
+            result = subprocess.run([sys.executable, '-I', '-c', program], capture_output=True, text=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(json.loads(result.stdout), {'status': 'STOPPED', 'reason': code})
+            self.assertEqual(result.stderr, '')
+
     def test_execute_rejects_unsealed_source_before_importing_missing_helper(self):
         with tempfile.TemporaryDirectory() as tmp:
             entry = pathlib.Path(tmp) / 'feedback-deploy.py'

@@ -1,0 +1,271 @@
+{
+  "scope": "D2_EXACT_DELIVERY_LOCAL_ONLY_NO_DEPLOYMENT",
+  "createdAt": "2026-10-18(Sun) 02:12:14 +0800",
+  "files": [
+    {
+      "path": "podcast/tools/ep65-flow.mjs",
+      "bytes": 34552,
+      "sha256": "4599e18a30b3b1b3d3919a39be84600237096e1b38c4e3b15177270ae4a0e799",
+      "role": "D2_SOURCE"
+    },
+    {
+      "path": "podcast/tools/ep65-flow.test.mjs",
+      "bytes": 23932,
+      "sha256": "3bdc8deb5d9fac81a77e162bda0d4889faa9eee6f54b07969f5e2a01c5ca2251",
+      "role": "D2_SOURCE"
+    },
+    {
+      "path": "podcast/tools/ep65-flow-integration.test.py",
+      "bytes": 3852,
+      "sha256": "896ffa8d62190201ff51033c5ff442658994f3d3fdaf078f1f655d65bd5e86de",
+      "role": "D2_SOURCE"
+    },
+    {
+      "path": "podcast/tools/ep65-flow-README.md",
+      "bytes": 6303,
+      "sha256": "74ba1792e79f483df8e2eb1e9267751624ec106ab04c15a08cde995375291129",
+      "role": "D2_SOURCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-b2-integration-final-green.log",
+      "bytes": 98,
+      "sha256": "df195a7d515041c16452947600a2ac945087c8a07999a6dca94a6e53c34c8055",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-b2-integration-green.log",
+      "bytes": 98,
+      "sha256": "c0476c89f61f25a826f974014fe09bba4c3e2d5fc7a6aa8bc4099fc36caa2b21",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-b2-integration-pre-freeze-green.log",
+      "bytes": 98,
+      "sha256": "f6de8ca73216966c072754eade6a3374211a7c1f405468fbb19163c50a7de0be",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-before.json",
+      "bytes": 640,
+      "sha256": "7d4c59420ed1346ace67053ae99eb3ac834151a1aab6e44cfd3ddf3210048ab0",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-bounds-green.log",
+      "bytes": 220,
+      "sha256": "80fc4887e19a7bf201b46c05580f0da8e563774e74f77f270acc5a26ac334ccf",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-brief.md",
+      "bytes": 1367,
+      "sha256": "c63a6d6f46f115782ebe6bf4e1e0607cfa2e5142bb7d8d4db7cbc7353ed8a9d8",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-capacity-notion-green.log",
+      "bytes": 1595,
+      "sha256": "fce792c45ab5d06012d257e2b0dad538b5b9561a1e24041fce4eb7dab0de5e0b",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-capacity-notion-red.log",
+      "bytes": 3259,
+      "sha256": "a3e1afaa4108d829d569d08111e5e8facfaf503a3d2dbc03aa41d3d4483f914e",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-contract.md",
+      "bytes": 2406,
+      "sha256": "ba840837a648687d44fdbbf327730bf994c16bbf9ddb588d40d329d0ef51d9b4",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-evidence/notion-two-step.json",
+      "bytes": 767,
+      "sha256": "a80756de564338282b6b46f903a31e749c0bb1119f1312672d1204491d372d0e",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-evidence/real-ep63-digest.json",
+      "bytes": 24973,
+      "sha256": "f739ce345510dddd94249a588d7c60e776c4a6ef49611cd4dd2b2830b5c0f2bc",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-evidence/receipt.json",
+      "bytes": 2448,
+      "sha256": "c8c3ad015049155847c02898bb8a02724cbb71d09c0737cf25d57cd643beab0c",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-evidence/recording_ready.log",
+      "bytes": 196,
+      "sha256": "b186a664534bc13103972e11ffd54c08059ed4110eea7bc2ffe1086543748fa5",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-evidence/scale/receipt.json",
+      "bytes": 2456,
+      "sha256": "265ab573e246b4f10a5270b1ef213d00725f328581fe72fdbc53bb8fd05f7660",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-evidence/scale/recording_ready.log",
+      "bytes": 196,
+      "sha256": "0e8e2364c1c1661bf7a3cf56a49c85169954aedb889de89ff801ba5754332350",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-evidence/scale/style.log",
+      "bytes": 1344,
+      "sha256": "db65a2d5f80a12cc609c1112bd4281a0514a6e3e9e13d28e674e3e08cd76d7ce",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-evidence/scale/summary.json",
+      "bytes": 975,
+      "sha256": "2ec600fe9cd16bd88dc6e10b3f2789bf4847434411eaf65a5d750764328648ea",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-evidence/scope.json",
+      "bytes": 107,
+      "sha256": "ec3e30579d9358aea55e614aae075f9c9d0766cd1b747a955114c534eda111fc",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-evidence/style.log",
+      "bytes": 1344,
+      "sha256": "0eb4b0d58737d6da4f61fb324eae442abafd76e82892712d068eb0bf8d586f34",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-file-bytes-red.log",
+      "bytes": 1147,
+      "sha256": "5c2728923cf308771f794e8a6b47a23bb49ced05e8a549bea0f16aaa2f4b755c",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-final-green.log",
+      "bytes": 2012,
+      "sha256": "ad8044f30eb753e4cb4909d3a45475068ae58648676b869f0615976a3e77f822",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-final-test-before.json",
+      "bytes": 1475,
+      "sha256": "d0a20a1c03cd05fbb8b06fc4b6e6641033555333acda0f5b6b07664816ad9265",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-final-validation.json",
+      "bytes": 2744,
+      "sha256": "7d5d79f8872edb927ce44254944ac0986123af57e4e29d4d4978d00f86714d02",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-full-green.log",
+      "bytes": 2018,
+      "sha256": "7b24c1602f9ca43df37654c1a69b1d2b7316531c522132f331ebe8c6c319ad20",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-legacy-rejection-red.log",
+      "bytes": 18557,
+      "sha256": "7ccb1cfa201ea63f9cb8f03a6bc755b7a4247c001fbca33e3b691cf123fe8dc1",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-local-status.json",
+      "bytes": 496,
+      "sha256": "483875b779de50631b43973333d079ef6606491a49a9effcba0156ec8af82592",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-native-chain-progress.log",
+      "bytes": 2685,
+      "sha256": "b4a684db08949388ef93f5c6b9a56142f7348c264c1c7e478f1227eae375afe8",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-notion-regression-green.log",
+      "bytes": 1290,
+      "sha256": "865e488197a2d109bb4ca80e97640a44b3777a7f8fb79e38620e07f034c0ef36",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-pre-freeze-green.log",
+      "bytes": 2013,
+      "sha256": "57a67e1e2541cf2fc4466255b7e8a0ec63d0fe85ba1bbe1397ab0e6f190050b8",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-pre-freeze-test-before.json",
+      "bytes": 1438,
+      "sha256": "0276836ba20b8b50471769afa14caac48d5881a16807ccaf1ea2c6ccb6f5f911",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-pre-freeze-validation.json",
+      "bytes": 2797,
+      "sha256": "841587a9d28f9e48c7c76559ca3080ca783d9bb549538c20f8abe56ee5e8975d",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-real-ep63-green.log",
+      "bytes": 218,
+      "sha256": "ea702e8ac3d4f4d29de74f4db3d135d0c24e2143ca7317b1104a57c9b14df5a6",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-report.md",
+      "bytes": 3669,
+      "sha256": "d9b96a715c4047b294baef8ddf039b3eb99755de47badd98407755226986b9e9",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d2-tree-red.log",
+      "bytes": 1311,
+      "sha256": "83d775d7fdb864b86d18f0b7406c9d1e7b0f94d4ffdb8bd0d45403dd02760818",
+      "role": "D2_REPORT_OR_EVIDENCE"
+    }
+  ],
+  "dependencies": [
+    {
+      "path": "podcast/tools/ep65-package-proof.py",
+      "sha256": "5331f966edeea9ab8e0d8a50495c0280dc88c328bdafa1ae033a45ac5f3f9944",
+      "sha256After": "5331f966edeea9ab8e0d8a50495c0280dc88c328bdafa1ae033a45ac5f3f9944",
+      "bytes": 17365
+    },
+    {
+      "path": "podcast/tools/ep65-package-proof.test.py",
+      "sha256": "6c62faddb081e608ba0018d6c8541756aaa8854277c400beaf8e419abf74198d",
+      "sha256After": "6c62faddb081e608ba0018d6c8541756aaa8854277c400beaf8e419abf74198d",
+      "bytes": 14903
+    },
+    {
+      "path": "podcast/tools/ep65-app-intake.py",
+      "sha256": "5327149d02582bcf42ecc072122ecb203b3d4d2e41249de8f85b8da9b4d5725c",
+      "sha256After": "5327149d02582bcf42ecc072122ecb203b3d4d2e41249de8f85b8da9b4d5725c",
+      "bytes": 19950
+    },
+    {
+      "path": "podcast/tools/ep65-app-intake.test.py",
+      "sha256": "2576237df11a459874abb7793e964593f177d2477ba94cb9351fd196652403cc",
+      "sha256After": "2576237df11a459874abb7793e964593f177d2477ba94cb9351fd196652403cc",
+      "bytes": 15102
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-data-export.py",
+      "sha256": "a605867c13d44191e6e1546fbe918fc8eb11b02cd04dbae720447b05271b97be",
+      "sha256After": "a605867c13d44191e6e1546fbe918fc8eb11b02cd04dbae720447b05271b97be",
+      "bytes": 14432
+    }
+  ],
+  "excluded": [
+    "this inventory itself",
+    "shared append-only ep65-flow-progress.md",
+    "externally managed active ep65-d2-launch.log (append-only launcher capture)"
+  ]
+}

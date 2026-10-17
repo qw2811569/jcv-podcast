@@ -10,7 +10,7 @@ class ExportTests(unittest.TestCase):
   self.tmp=tempfile.TemporaryDirectory();self.root=pathlib.Path(self.tmp.name)
   self.now=dt.datetime.fromisoformat('2026-10-21T18:00:00+08:00')
   self.identity={'instance/name':'jcv-dev','project/project-id':'jcv-dev-joyce-20260605'}
-  self.shared={'status':'PASS','revision':67,'stateSha256':m.STATE_SHA}
+  self.shared={'status':'PASS','revision':m.EXPECTED_REVISION,'stateSha256':m.STATE_SHA}
   self.calls=[]
  def tearDown(self):self.tmp.cleanup()
  def put(self,p,obj):
@@ -83,4 +83,102 @@ class ExportTests(unittest.TestCase):
   q='ep65/cowork/source-freeze.json';x=json.loads((self.root/q).read_text());x['brief_research_sha256']=self.receipt('ep65/cowork/brief.research.json','b')['sha256'];self.put(q,x)
   q='ep65/cowork/method-snapshots/manifest.json';x=json.loads((self.root/q).read_text());x['brief_sha256']=self.receipt('ep65/cowork/brief.research.json','b')['sha256'];self.put(q,x)
   with self.assertRaisesRegex(ValueError,'FUTURE'):self.collect()
+class A2RegressionTests(ExportTests):
+ def test_bound_tmp_and_pdf_only(self):
+  b=b'fixture';p='.tmp/post-close/latest.json';self.put(p,b)
+  row=self.receipt(p,'post_close_witness')
+  self.assertEqual(m.safe_read(self.root,p,binding=row),b)
+  with self.assertRaises(ValueError):m.safe_read(self.root,p)
+  for bad in ['.tmp/other.json','.tmp/post-close/.secret.json','ep65/.hidden.json','ep65/secret.pdf']:
+   self.put(bad,b)
+   with self.assertRaises(ValueError):m.safe_read(self.root,bad,binding=self.receipt(bad,'post_close_witness'))
+  p='data/raw/research.pdf';self.put(p,b);row=self.receipt(p,'research_document_source_1')
+  self.assertEqual(m.safe_read(self.root,p,binding=row),b)
+  with self.assertRaises(ValueError):m.safe_read(self.root,p)
+  row['sha256']='0'*64
+  with self.assertRaisesRegex(ValueError,'DRIFT'):m.safe_read(self.root,p,binding=row)
+ def test_bound_witness_pdf_calendar_full_collect_and_transport(self):
+  self.ready()
+  bound=[('.tmp/post-close/latest.json','post_close_witness',b'{"as_of":"2026-10-21"}'),('data/raw/a.pdf','research_document_source_1',b'%PDF-fixture'),('ep65/mops-conferences-sii-202610.json','intake_mops_conferences_1',b'{"events":[{"end_date":"2026-11-02"}]}')]
+  for p,_,b in bound:self.put(p,b)
+  for phase in ['research','writing']:
+   p=f'ep65/cowork/brief.{phase}.json';brief=json.loads((self.root/p).read_bytes());brief['required_inputs'] += [self.receipt(q,role) for q,role,_ in bound];self.put(p,brief)
+  h=m.sha((self.root/'ep65/cowork/brief.research.json').read_bytes())
+  for path,key in [('source-freeze.json','brief_research_sha256'),('method-snapshots/manifest.json','brief_sha256')]:
+   p='ep65/cowork/'+path;x=json.loads((self.root/p).read_bytes());x[key]=h;self.put(p,x)
+  doc=m.collect(self.root,self.now,self.identity,self.shared,self.validator,include_data=False)
+  plans=m.chunk_plan(doc['files']);self.assertEqual(len(plans),1)
+  x=m.transport_response(self.root,doc,{'mode':'chunk','index_sha256':m.index_sha(doc),'pieces':plans[0]})
+  payload={p['path']:bytes.fromhex(''.join(p['data_hex'])) for p in x['pieces']}
+  for p,_,b in bound:self.assertEqual(payload[p],b)
+  self.assertLessEqual(len(m.wire_json(x)),m.MAX_NATIVE)
+ def test_single_file_limits_and_wire_lines(self):
+  self.put('data/raw/large.pdf',b'a'*m.MAX_FILE);row=self.receipt('data/raw/large.pdf','research_document_source_1')
+  self.assertEqual(len(m.safe_read(self.root,row['path'],binding=row)),m.MAX_FILE)
+  with (self.root/row['path']).open('ab') as f:f.write(b'a')
+  with self.assertRaisesRegex(ValueError,'LARGE'):m.safe_read(self.root,row['path'],binding=row)
+  with self.assertRaisesRegex(ValueError,'OUTPUT_TOO_LARGE'):m.wire_json({'huge':'a'*(m.MAX_WIRE_LINE+1)})
+ def test_calendar_future_end_date_keeps_weekday_but_future_market_fails(self):
+  b=json.dumps({'as_of':'2026-10-21','events':[{'end_date':'2026-11-02'}]}).encode()
+  dates,_=m.provenance(b,self.now,source_path='ep65/mops-conferences-sii-202610.json')
+  self.assertEqual(dates['events[0].end_date'],'2026-11-02(Mon)')
+  with self.assertRaisesRegex(ValueError,'FUTURE'):m.provenance(b,self.now,source_path='ep65/market.json')
+  with self.assertRaisesRegex(ValueError,'FUTURE'):m.provenance(b'{"as_of":"2026-10-22"}',self.now,source_path='ep65/mops-conferences-sii-202610.json')
+  dates,_=m.provenance(b'{"investor_conferences":[{"end_date":"2026-11-02"}]}',self.now,source_path='ep65/editorial-intake.late-start.json')
+  self.assertEqual(dates['investor_conferences[0].end_date'],'2026-11-02(Mon)')
+ def test_ep63_readonly_real_inventory_and_negatives(self):
+  root=P.parent.parent;ep='ep63';source=root/ep/'cowork/method-snapshots/manifest.json'
+  if not source.is_file():self.skipTest('LOCAL_SOURCE_REPLAY_ONLY: real EP63 files are outside a clean CI checkout')
+  snap=json.loads(source.read_bytes())
+  mapping={r['source_path']:r['snapshot_path'] for r in snap['inputs']};paths={}
+  for phase in ['research','writing']:
+   brief=json.loads((root/ep/f'cowork/brief.{phase}.json').read_bytes())
+   for row in brief['required_inputs']+[r for r in brief.get('input_dispositions',{}).values() if isinstance(r,dict) and r.get('consumable') is True]:
+    paths[mapping.get(row['path'],row['path'])]=row
+  for p in m.CORE:
+   rel=p.replace('ep65/','ep63/');paths.setdefault(rel,None)
+  self.assertEqual(len(paths),143);total=sum((root/p).stat().st_size for p in paths)
+  self.assertEqual(total,73176335);self.assertGreaterEqual(m.MAX_TOTAL,total);self.assertGreaterEqual(m.MAX_FILES,len(paths))
+  drift=[]
+  for p,row in paths.items():
+   if row and (len((root/p).read_bytes())!=row['bytes'] or m.sha((root/p).read_bytes())!=row['sha256']):
+    drift.append(p);continue
+   b=m.safe_read(root,p,binding=row);m.provenance(b,self.now,source_path=p)
+  self.assertEqual(sorted(drift),['data/industry-map-series-state.json','episode-registry.json'])
+  for p in drift:
+   with self.assertRaisesRegex(ValueError,'DRIFT'):m.safe_read(root,p,binding=paths[p])
+ def test_full_scale_143_files_73mb_metadata_and_chunks(self):
+  self.ready();r=json.loads((self.root/'ep65/cowork/brief.research.json').read_bytes())
+  for i in range(136):
+   p=f'ep65/raw/{i}.json';self.put(p,b' '*(512*1024));r['required_inputs'].append(self.receipt(p,'source_'+str(i)))
+  self.put('ep65/market-pack.json',b' '*(6*1024*1024));r['required_inputs'][0]=self.receipt('ep65/market-pack.json','market_pack')
+  for phase in ['research','writing']:
+   q=dict(r,phase=phase);self.put(f'ep65/cowork/brief.{phase}.json',q)
+  h=m.sha((self.root/'ep65/cowork/brief.research.json').read_bytes())
+  for path,key in [('source-freeze.json','brief_research_sha256'),('method-snapshots/manifest.json','brief_sha256')]:
+   p='ep65/cowork/'+path;x=json.loads((self.root/p).read_bytes());x[key]=h;self.put(p,x)
+  doc=m.collect(self.root,self.now,self.identity,self.shared,self.validator,include_data=False)
+  self.assertEqual(len(doc['files']),143);self.assertGreater(sum(x['bytes'] for x in doc['files']),73176335)
+  self.assertTrue(all('data' not in x for x in doc['files']));self.assertLess(len(json.dumps(doc).encode()),m.MAX_NATIVE)
+  plans=m.chunk_plan(doc['files']);self.assertGreater(len(plans),100)
+  self.assertTrue(all(sum(p['length'] for p in ps)<=m.CHUNK_RAW for ps in plans))
+ def test_limits_fail_before_frozen(self):
+  self.ready();old=m.MAX_FILES
+  try:
+   m.MAX_FILES=6
+   with self.assertRaisesRegex(ValueError,'FILES'):self.collect()
+  finally:m.MAX_FILES=old
+  old=m.MAX_TOTAL
+  try:
+   m.MAX_TOTAL=10
+   with self.assertRaisesRegex(ValueError,'LARGE'):self.collect()
+  finally:m.MAX_TOTAL=old
+ def test_transport_index_and_chunk_drift(self):
+  self.ready();doc=m.collect(self.root,self.now,self.identity,self.shared,self.validator,include_data=False)
+  request={'mode':'chunk','index_sha256':m.index_sha(doc),'pieces':m.chunk_plan(doc['files'])[0]}
+  chunk=m.transport_response(self.root,doc,request);self.assertEqual(chunk['schema_version'],'ep65-export-chunk/v1')
+  request['index_sha256']='0'*64
+  with self.assertRaisesRegex(ValueError,'INDEX'):m.transport_response(self.root,doc,request)
+  request['index_sha256']=m.index_sha(doc);self.put('ep65/market-pack.json',b'drift')
+  with self.assertRaisesRegex(ValueError,'DRIFT'):m.transport_response(self.root,doc,request)
 if __name__=='__main__':unittest.main(verbosity=2)

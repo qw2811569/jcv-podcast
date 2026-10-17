@@ -1,7 +1,7 @@
 {
   "schema": "jcv-skill-references/1",
   "skill_id": "jcv-ep65-app-writer",
-  "skill_version": "0.2.0-ep65",
+  "skill_version": "0.3.0-ep65",
   "files": [
     {
       "path": "references/editorial-method.md",
@@ -99,5 +99,51 @@
     "repetition_section_sha256": "7db05e1578e2f18bfd848045701683f6afc62ccf2573f16896598a5022bccd3b",
     "retrieved_at": "2026-10-17T17:24:36.653308+00:00",
     "source": "gh pr diff 9 plus gh api contents at exact head"
-  }
+  },
+  "reference_method_map": [
+    {
+      "source_path": "editorial-method.md",
+      "reference_path": "references/editorial-method.md"
+    },
+    {
+      "source_path": "voice-profile-奎叔.md",
+      "reference_path": "references/voice-profile-奎叔.md"
+    },
+    {
+      "source_path": "audience-and-tone.md",
+      "reference_path": "references/audience-and-tone.md"
+    },
+    {
+      "source_path": "cowork-workflow.md",
+      "reference_path": "references/cowork-workflow.md"
+    },
+    {
+      "source_path": "production-guideline.md",
+      "reference_path": "references/production-guideline.md"
+    },
+    {
+      "source_path": "ep-planning-checklist.md",
+      "reference_path": "references/ep-planning-checklist.md"
+    },
+    {
+      "source_path": "EPISODE-PLAYBOOK.md",
+      "reference_path": "references/EPISODE-PLAYBOOK.md"
+    },
+    {
+      "source_path": "short-video-tagging.md",
+      "reference_path": "references/short-video-tagging.md"
+    },
+    {
+      "source_path": "voice-lexicon-奎叔.md",
+      "reference_path": "references/voice-lexicon-奎叔.md"
+    },
+    {
+      "source_path": "pre-write-transcript-review.md",
+      "reference_path": "references/pre-write-transcript-review.md"
+    },
+    {
+      "source_path": "episode-workflow.md",
+      "reference_path": "references/episode-workflow.md"
+    }
+  ]
 }

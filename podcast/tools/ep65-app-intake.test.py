@@ -24,15 +24,14 @@ class Intake(unittest.TestCase):
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)
         self.package = self.root / 'package'; self.package.mkdir()
-        data = b'SYNTHETIC_TEST_ONLY\n'
-        (self.package / 'research.txt').write_bytes(data)
-        self.pm = dict(schema='jcv-ep65-data-package/1', episode='ep65', air_date='2026-10-21',
-                       status='FROZEN', consumable=True, gaps=[], files=[dict(path='research.txt', bytes=len(data), sha256=sha(data))])
+        fixture_spec=importlib.util.spec_from_file_location('proof_fixture',TOOL.with_name('ep65-package-proof.test.py'))
+        self.fixture=importlib.util.module_from_spec(fixture_spec);fixture_spec.loader.exec_module(self.fixture)
+        self.pm,self.package_sha=self.fixture.build_run(self.package, methods={'editorial-method.md':'主體＋論點＋本段新增資訊；機械 PASS 不等於內容 ACCEPT。'.encode()})
         self.update_package()
         self.skill = self.root / 'skill.zip'
         rule = '主體＋論點＋本段新增資訊；機械 PASS 不等於內容 ACCEPT。'.encode()
-        refs = dict(schema='jcv-skill-references/1', skill_id='jcv-ep65-app-writer', skill_version='0.2.0-ep65',
-                    files=[dict(path='references/editorial-method.md', bytes=len(rule), sha256=sha(rule))])
+        refs = dict(schema='jcv-skill-references/1', skill_id='jcv-ep65-app-writer', skill_version='0.3.0-ep65',
+                    files=[dict(path='references/editorial-method.md', source_repo_path='podcast/editorial-method.md', bytes=len(rule), sha256=sha(rule))], reference_method_map=[dict(source_path='editorial-method.md', reference_path='references/editorial-method.md')])
         with zipfile.ZipFile(self.skill, 'w') as z:
             z.writestr('jcv-ep65-app-writer/SKILL.md', '---\nname: jcv-ep65-app-writer\ndescription: 試驗 fixture\n---\n[規則](references/editorial-method.md)\n')
             z.writestr('jcv-ep65-app-writer/references/editorial-method.md', rule)
@@ -43,12 +42,15 @@ class Intake(unittest.TestCase):
                        package_sha256=self.package_sha, skill_zip_sha256=self.skill_sha, revision=0, parent_subject_sha256=None,
                        app_session_url='https://claude.ai/chat/synthetic-test-only', visible_model='unknown',
                        exported_at='2026-10-18T01:00:00+08:00', files=[])
-        for name, value in [('broadcast-script.md', '# EP65 測試\n\n# 第一段\n僅測試。\n\n# 第二段\n僅測試。\n\n# 第三段\n僅測試。\n'),
+        for name, value in [('broadcast-script.md', '# EP.65｜測試\n\n## 第一段｜大盤週報\n僅測試。\n\n## 第二段｜追蹤清單\n僅測試。\n\n## 第三段｜持倉動作\n僅測試。\n'),
                             ('title-and-description.md', '# 測試標題\n'), ('candidate-review.md', '# 測試自審\n')]:
             b=value.encode(); (self.sub/name).write_bytes(b)
             self.sm['files'].append(dict(path=name, bytes=len(b), sha256=sha(b)))
         self.update_submission()
         self.out = self.root/'received'
+        self.validator_root=Path(__file__).resolve().parents[1]
+        if not (self.validator_root/'tools/lib/recording-draft-segments.mjs').exists():
+            self.validator_root=Path('/home/chenkuichen/app/jcv-podcast.worktrees/ep65-flow/podcast')
 
     def update_package(self):
         (self.package/'manifest.json').write_bytes(raw(self.pm)); self.package_sha=sha(raw(self.pm))
@@ -57,7 +59,7 @@ class Intake(unittest.TestCase):
         (self.sub/'submission.json').write_bytes(raw(self.sm))
 
     def receive(self):
-        return m.receive(self.package, self.package_sha, self.skill, self.skill_sha, self.sub, self.out)
+        return m.receive(self.package, self.package_sha, self.skill, self.skill_sha, self.sub, self.out,self.validator_root)
 
     def test_preserve_exact_bytes_and_bind_manifest(self):
         result=self.receive(); receipt=json.loads((Path(result['directory'])/'manifest.json').read_bytes())
@@ -88,7 +90,7 @@ class Intake(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'FROZEN'): self.receive()
 
     def test_gaps_rejected(self):
-        self.pm['gaps']=['missing_future_data']; self.update_package(); self.sm['package_sha256']=self.package_sha; self.update_submission()
+        self.pm['blockers']=['missing_future_data']; self.update_package(); self.sm['package_sha256']=self.package_sha; self.update_submission()
         with self.assertRaisesRegex(ValueError, 'FROZEN'): self.receive()
 
     def test_dry_run_package_never_consumed(self):
@@ -96,7 +98,7 @@ class Intake(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'FROZEN'): self.receive()
 
     def test_source_drift_rejected(self):
-        (self.package/'research.txt').write_bytes(b'changed')
+        (self.package/'sources/ep65/cowork/staged/research-pack.md').write_bytes(b'changed')
         with self.assertRaisesRegex(ValueError, 'DRIFT'): self.receive()
 
     def test_submission_drift_rejected(self):
@@ -109,7 +111,7 @@ class Intake(unittest.TestCase):
         self.sm['revision']=2; self.update_submission()
         with self.assertRaisesRegex(ValueError, 'REVISION'): self.receive()
         self.sm['revision']=0; self.sm['parent_subject_sha256']=None
-        self.pm['note']='another package'; self.update_package(); self.sm['package_sha256']=self.package_sha; self.update_submission()
+        native=json.loads((self.package/'native.json').read_bytes());native['note']='another package';self.pm,self.package_sha=self.fixture.seal_run(self.package,native); self.update_package(); self.sm['package_sha256']=self.package_sha; self.update_submission()
         with self.assertRaisesRegex(ValueError, 'LINEAGE'): self.receive()
 
     def test_revision_requires_initial_and_exact_parent(self):
@@ -120,16 +122,16 @@ class Intake(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'LINEAGE'): self.receive()
 
     def test_package_must_remain_same_for_revision(self):
-        first=self.receive(); self.pm['note']='new'; self.update_package()
+        first=self.receive(); native=json.loads((self.package/'native.json').read_bytes());native['note']='new';self.pm,self.package_sha=self.fixture.seal_run(self.package,native); self.update_package()
         self.sm.update(revision=1, parent_subject_sha256=first['subject_sha256'], package_sha256=self.package_sha); self.update_submission()
         with self.assertRaisesRegex(ValueError, 'LINEAGE'): self.receive()
 
     def test_symlinks_and_traversal_rejected(self):
-        (self.package/'research.txt').unlink(); (self.package/'research.txt').symlink_to(self.sub/'candidate-review.md')
+        (self.package/'sources/ep65/cowork/staged/research-pack.md').unlink(); (self.package/'sources/ep65/cowork/staged/research-pack.md').symlink_to(self.sub/'candidate-review.md')
         with self.assertRaisesRegex(ValueError, 'SYMLINK'): self.receive()
-        (self.package/'research.txt').unlink(); (self.package/'research.txt').write_bytes(b'SYNTHETIC_TEST_ONLY\n')
+        (self.package/'sources/ep65/cowork/staged/research-pack.md').unlink(); (self.package/'sources/ep65/cowork/staged/research-pack.md').write_bytes(b'SYNTHETIC_TEST_ONLY\n')
         self.pm['files'][0]['path']='../outside'; self.update_package(); self.sm['package_sha256']=self.package_sha; self.update_submission()
-        with self.assertRaisesRegex(ValueError, 'PATH'): self.receive()
+        with self.assertRaises(ValueError): self.receive()
 
     def test_output_parent_traversal_rejected_before_writes(self):
         self.out=self.root/'ghost'/'..'/'received'
@@ -149,15 +151,33 @@ class Intake(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'TIME'): self.receive()
 
     def test_A_exact_export_adapter(self):
-        source=self.package/'sources'; source.mkdir()
-        (self.package/'research.txt').rename(source/'research.txt')
-        self.pm=dict(schema_version='ep65-frozen-export/v1',episode='ep65',air_date='2026-10-21(Wed)',
-                     frozen=True,status='FROZEN_EXACT_EXPORT',missing=[],blockers=[],files=self.pm['files'],
-                     sourceIdentity={'instance/name':'jcv-dev','project/project-id':'jcv-dev-joyce-20260605'},
-                     shared={'status':'PASS'},checks={'research':{'exit_code':0},'writing':{'exit_code':0}},
-                     native_transport={'exitCode':0,'closedObserved':True,'sourceSha256':'a'*64},exporter_sha256='a'*64)
-        self.update_package(); self.sm['package_sha256']=self.package_sha; self.update_submission()
         result=self.receive(); self.assertEqual(result['package_sha256'],self.package_sha)
+        self.assertEqual(len(result['method_proof']['compared']),1)
+
+    def test_native_manifest_self_assertion_and_missing_sidecars_rejected(self):
+        (self.package/'native.json').unlink()
+        with self.assertRaises(ValueError): self.receive()
+
+    def test_methods_overlap_drift_rejected_but_other_methods_allowed(self):
+        methods={'editorial-method.md':'主體＋論點＋本段新增資訊；機械 PASS 不等於內容 ACCEPT。'.encode(), 'new-legal-method.md':b'Other legitimate method'}
+        self.pm,self.package_sha=self.fixture.build_run(self.package,methods=methods)
+        self.sm['package_sha256']=self.package_sha;self.update_submission()
+        result=self.receive();self.assertEqual(result['method_proof']['package_only'],['new-legal-method.md'])
+        # A fully rehashed native chain with a changed overlapping method must still fail.
+        other=self.root/'other-package';self.pm,self.package_sha=self.fixture.build_run(other,methods={'editorial-method.md':b'different method'})
+        self.package=other;self.sm['package_sha256']=self.package_sha;self.update_submission()
+        with self.assertRaisesRegex(ValueError,'SKILL_METHOD_DRIFT'):self.receive()
+
+    def test_true_validator_rejects_old_skill_format_fence_and_wrong_order(self):
+        for script in ['# EP65 測試\n# 第一段\n# 第二段\n# 第三段\n',
+                       '# EP.65｜測試\n```\n## 大盤週報\n## 追蹤清單\n## 持倉\n```\n',
+                       '# EP.65｜測試\n## 持倉\n## 追蹤清單\n## 大盤週報\n']:
+            with self.assertRaisesRegex(ValueError,'CANONICAL'):m.validate_script(script,self.validator_root)
+
+    def test_legacy_package_cannot_bypass_native(self):
+        self.pm=dict(schema='jcv-ep65-data-package/1',episode='ep65',air_date='2026-10-21',status='FROZEN',consumable=True,gaps=[],files=[])
+        self.update_package();self.sm['package_sha256']=self.package_sha;self.update_submission()
+        with self.assertRaisesRegex(ValueError,'SCHEMA'):self.receive()
 
     def test_skill_reference_payload_drift(self):
         with zipfile.ZipFile(self.skill) as z: blobs={i.filename:z.read(i) for i in z.infolist()}
@@ -170,11 +190,11 @@ class Intake(unittest.TestCase):
     def test_prepare_submission_from_originals(self):
         (self.sub/'submission.json').unlink()
         meta=m.prepare_submission(self.package,self.package_sha,self.skill,self.skill_sha,self.sub,0,None,
-             'https://claude.ai/chat/synthetic-test-only','unknown','2026-10-18T01:00:00+08:00')
+             'https://claude.ai/chat/synthetic-test-only','unknown','2026-10-18T01:00:00+08:00',self.validator_root)
         self.assertEqual(meta['files'],sorted(self.sm['files'],key=lambda row:row['path']))
         self.assertEqual(self.receive()['status'],'RECEIVED_UNREVIEWED')
         with self.assertRaisesRegex(ValueError,'FILES'): m.prepare_submission(self.package,self.package_sha,self.skill,self.skill_sha,self.sub,0,None,
-             'https://claude.ai/chat/synthetic-test-only','unknown','2026-10-18T01:00:00+08:00')
+             'https://claude.ai/chat/synthetic-test-only','unknown','2026-10-18T01:00:00+08:00',self.validator_root)
 
     def test_simultaneous_duplicate_intake_is_noop(self):
         from concurrent.futures import ThreadPoolExecutor

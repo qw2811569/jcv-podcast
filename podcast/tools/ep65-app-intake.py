@@ -1,21 +1,23 @@
 #!/usr/bin/env python3
-"""EP65 B offline intake. Integrity receipts only; no models, gates or remote writes."""
+"""EP65 B offline intake. Integrity and canonical structure only; no models or remote writes."""
 import argparse
 import datetime as dt
 import fcntl
 import hashlib
+import importlib.util
 import json
 import os
 from pathlib import Path
 import re
 import stat
+import subprocess
 import tempfile
 import zipfile
 
 SHA = re.compile(r'[a-f0-9]{64}')
 FILES = {'broadcast-script.md', 'title-and-description.md', 'candidate-review.md'}
 SKILL = 'jcv-ep65-app-writer'
-VERSION = '0.2.0-ep65'
+VERSION = '0.3.0-ep65'
 MAX = 2 * 1024 * 1024
 
 
@@ -105,34 +107,20 @@ def verify_files(root, entries, metadata, limit=MAX, total_limit=20*MAX, text=Tr
     return files
 
 
+def package_proof(directory, expected):
+    path = Path(__file__).with_name('ep65-package-proof.py')
+    need(path.is_file() and not path.is_symlink(), 'PACKAGE_PROOF_HELPER_MISSING')
+    spec = importlib.util.spec_from_file_location('ep65_package_proof', path)
+    proof = importlib.util.module_from_spec(spec); spec.loader.exec_module(proof)
+    return proof.verify_frozen_run(directory, expected)
+
+
 def verify_package(directory, expected):
-    root = safe_root(directory)
-    manifest = read(root, 'manifest.json', 128 * 1024)
-    need(isinstance(expected, str) and SHA.fullmatch(expected) and digest(manifest) == expected, 'PACKAGE_SHA_MISMATCH')
-    package = load(manifest)
-    need(package.get('episode') == 'ep65', 'PACKAGE_EPISODE_MISMATCH')
-    need(package.get('dry_run') is not True, 'PACKAGE_NOT_FROZEN_DRY_RUN')
-    if package.get('schema_version') == 'ep65-frozen-export/v1':
-        # A's real materializer stores exact bound source paths under sources/.
-        need(package.get('air_date') == '2026-10-21(Wed)', 'PACKAGE_EPISODE_MISMATCH')
-        need(package.get('frozen') is True and package.get('status') == 'FROZEN_EXACT_EXPORT'
-             and package.get('missing') == [] and package.get('blockers') == [], 'PACKAGE_NOT_FROZEN')
-        origin = package.get('sourceIdentity', {})
-        transport = package.get('native_transport', {})
-        need(origin.get('instance/name') == 'jcv-dev' and origin.get('project/project-id') == 'jcv-dev-joyce-20260605'
-             and package.get('shared', {}).get('status') == 'PASS'
-             and transport.get('exitCode') == 0 and transport.get('closedObserved') is True
-             and transport.get('sourceSha256') == package.get('exporter_sha256')
-             and SHA.fullmatch(package.get('exporter_sha256', '')), 'PACKAGE_NATIVE_RECEIPT_INVALID')
-        need(all(package.get('checks', {}).get(phase, {}).get('exit_code') == 0
-                 for phase in ['research', 'writing']), 'PACKAGE_CANONICAL_CHECK_FAILED')
-        verify_files(safe_root(root/'sources'), package['files'], set(), limit=5*MAX, total_limit=20*MAX, text=False)
-    else:
-        need(package.get('schema') == 'jcv-ep65-data-package/1', 'PACKAGE_SCHEMA_UNSUPPORTED')
-        need(package.get('air_date') == '2026-10-21', 'PACKAGE_EPISODE_MISMATCH')
-        need(package.get('status') == 'FROZEN' and package.get('consumable') is True and package.get('gaps') == [], 'PACKAGE_NOT_FROZEN')
-        verify_files(root, package['files'], {'manifest.json'})
+    package_proof(directory, expected)
+    manifest = read(safe_root(directory), 'manifest.json', 4 * 1024 * 1024)
+    need(digest(manifest) == expected, 'PACKAGE_SHA_MISMATCH')
     return manifest
+
 
 
 def verify_skill(file, expected):
@@ -167,8 +155,61 @@ def verify_skill(file, expected):
     need(text.startswith('---\n') and re.search(r'^name: ' + SKILL + r'\s*$', text, re.M), 'SKILL_FRONTMATTER_INVALID')
     for link in re.findall(r'\]\((references/[^)]+)\)', text):
         need(link in blobs, 'SKILL_LINK_MISSING:' + link)
+    mapping = manifest.get('reference_method_map')
+    need(isinstance(mapping, list) and len(mapping) == len(manifest['files']), 'SKILL_METHOD_MAP_INVALID')
+    mapped_sources = set(); mapped_refs = set()
+    entries = {row['path']:row for row in manifest['files']}
+    for row in mapping:
+        source = relative(row['source_path']); reference = relative(row['reference_path'])
+        need(reference in entries and source not in mapped_sources and reference not in mapped_refs
+             and entries[reference].get('source_repo_path') == 'podcast/' + source, 'SKILL_METHOD_MAP_INVALID')
+        mapped_sources.add(source); mapped_refs.add(reference)
+    need(mapped_refs == set(entries), 'SKILL_METHOD_MAP_INVALID')
     return {'skill_id': SKILL, 'version': VERSION, 'zip_sha256': expected,
             'skill_sha256': digest(blobs['SKILL.md']), 'references': len(manifest['files']), 'files': len(blobs)}
+
+
+def verify_skill_methods(package_dir, package_sha, skill_zip, skill_sha):
+    proof = package_proof(package_dir, package_sha)
+    verify_skill(skill_zip, skill_sha)
+    with zipfile.ZipFile(skill_zip) as archive:
+        prefix = SKILL + '/'
+        refs = load(archive.read(prefix + 'references/source-manifest.json'))
+        mapping = {r['source_path']:r['reference_path'] for r in refs['reference_method_map']}
+        snapshots = {r['source_path']:r for r in proof['method_inputs']}
+        compared = []
+        for source in sorted(set(mapping) & set(snapshots)):
+            value = archive.read(prefix + mapping[source]); snapshot = snapshots[source]
+            need(len(value) == snapshot['bytes'] and digest(value) == snapshot['sha256'], 'SKILL_METHOD_DRIFT:' + source)
+            compared.append({'source_path':source, 'reference_path':mapping[source], 'sha256':digest(value)})
+    return {'compared':compared, 'package_only':sorted(set(snapshots)-set(mapping)),
+            'skill_only':sorted(set(mapping)-set(snapshots))}
+
+
+def validate_script(script, validator_root=None):
+    # Invoke the existing recording gate parser/selector and episode-type contract.
+    root = safe_root(validator_root or Path(__file__).resolve().parents[1])
+    module = root / 'tools/lib/recording-draft-segments.mjs'
+    need(module.is_file() and not module.is_symlink(), 'SCRIPT_VALIDATOR_UNAVAILABLE')
+    code = """import fs from 'node:fs';
+import {pathToFileURL} from 'node:url';
+const [root] = process.argv.slice(1);
+const {inspectDraftSegments} = await import(pathToFileURL(root+'/tools/lib/recording-draft-segments.mjs'));
+const config=JSON.parse(fs.readFileSync(root+'/tools/episode-types.json','utf8'));
+const script=fs.readFileSync(0,'utf8');
+console.log(JSON.stringify(inspectDraftSegments({type:config.types.wed}, 'ep65', ()=>script)));
+"""
+    try:
+        checked = subprocess.run(['node','--input-type=module','-e',code,str(root)],input=script,
+                                 text=True,capture_output=True,timeout=20)
+    except (OSError, subprocess.TimeoutExpired):
+        raise ValueError('SCRIPT_VALIDATOR_UNAVAILABLE') from None
+    need(checked.returncode == 0 and len(checked.stdout.encode()) <= 65536, 'SCRIPT_VALIDATOR_FAILED')
+    errors = load(checked.stdout)
+    need(isinstance(errors,list) and not errors, 'SCRIPT_CANONICAL_SEGMENTS_INVALID')
+    # Title identity complements the canonical segment validator; it does not replace it.
+    need(re.match(r'^# EP\.?65(?:[\s｜|]|$)',script), 'SCRIPT_EPISODE_OR_STRUCTURE_INVALID')
+    return {'validator':'tools/lib/recording-draft-segments.mjs', 'episode_types':'tools/episode-types.json', 'errors':errors}
 
 
 def identity(manifest):
@@ -200,9 +241,10 @@ def validate_declaration(meta):
     return revision, parent
 
 
-def receive(package_dir, package_sha, skill_zip, skill_sha, submission_dir, output_root):
+def receive(package_dir, package_sha, skill_zip, skill_sha, submission_dir, output_root, validator_root=None):
     package_bytes = verify_package(package_dir, package_sha)
     skill = verify_skill(skill_zip, skill_sha)
+    method_proof = verify_skill_methods(package_dir, package_sha, skill_zip, skill_sha)
     root = safe_root(submission_dir)
     submission = read(root, 'submission.json', 64 * 1024)
     meta = load(submission)
@@ -216,12 +258,12 @@ def receive(package_dir, package_sha, skill_zip, skill_sha, submission_dir, outp
     files = verify_files(root, meta['files'], {'submission.json'})
     need(set(files) == FILES, 'SUBMISSION_FILES_INVALID')
     script = files['broadcast-script.md'].decode('utf-8')
-    need(re.search(r'^# EP65(?:\s|$)', script, re.M) and all(re.search(r'^# ' + h + r'(?:\s|$)', script, re.M) for h in ['第一段','第二段','第三段']), 'SCRIPT_EPISODE_OR_STRUCTURE_INVALID')
+    structure = validate_script(script, validator_root)
     record = {**identity(meta), 'files': sorted(meta['files'], key=lambda row: row['path'])}
     subject = digest(canonical(record))
     record.update(schema='jcv-ep65-app-intake/1', subject_sha256=subject, submission_sha256=digest(submission),
                   status='RECEIVED_UNREVIEWED', recording_ready=False, publication_allowed=False,
-                  received_at=dt.datetime.now(dt.timezone.utc).isoformat(), skill=skill,
+                  received_at=dt.datetime.now(dt.timezone.utc).isoformat(), skill=skill, method_proof=method_proof, structure=structure,
                   provenance={'status':'CLAUDE_APP_DECLARED_NOT_INDEPENDENTLY_VERIFIED',
                               **{key:meta[key] for key in ['author_platform','app_session_url','visible_model','exported_at']}})
     output = Path(output_root).absolute()
@@ -276,16 +318,18 @@ def receive(package_dir, package_sha, skill_zip, skill_sha, submission_dir, outp
 
 
 def prepare_submission(package_dir, package_sha, skill_zip, skill_sha, submission_dir, revision, parent,
-                       app_session_url, visible_model, exported_at):
+                       app_session_url, visible_model, exported_at, validator_root=None):
     """Operator explicitly declares app provenance; tool only calculates original byte hashes."""
     verify_package(package_dir, package_sha)
     verify_skill(skill_zip, skill_sha)
+    verify_skill_methods(package_dir, package_sha, skill_zip, skill_sha)
     root = safe_root(submission_dir)
     need(inventory(root) == FILES, 'SUBMISSION_FILES_INVALID_OR_ALREADY_PREPARED')
     entries = []
     for name in sorted(FILES):
         data = read(root, name)
         entries.append({'path':name,'bytes':len(data),'sha256':digest(data)})
+    validate_script(read(root, 'broadcast-script.md').decode('utf-8'), validator_root)
     meta = {'schema':'jcv-ep65-app-submission/1','episode':'ep65','candidate':'B','author_platform':'Claude app',
             'package_sha256':package_sha,'skill_zip_sha256':skill_sha,'revision':revision,
             'parent_subject_sha256':parent,'app_session_url':app_session_url,'visible_model':visible_model,
@@ -309,6 +353,7 @@ def main():
         for key in ['package-dir','package-sha','skill-zip','skill-sha','submission-dir']:
             command.add_argument('--'+key, required=True)
     intake.add_argument('--output-root', required=True)
+    for command in [intake, prepare]: command.add_argument('--validator-root')
     prepare.add_argument('--revision', type=int, choices=[0,1], required=True)
     prepare.add_argument('--parent-subject-sha')
     for key in ['app-session-url','visible-model','exported-at']:
@@ -323,9 +368,9 @@ def main():
                       'publication_allowed':False}
         elif args.command == 'prepare':
             result = prepare_submission(args.package_dir,args.package_sha,args.skill_zip,args.skill_sha,args.submission_dir,
-                                        args.revision,args.parent_subject_sha,args.app_session_url,args.visible_model,args.exported_at)
+                                        args.revision,args.parent_subject_sha,args.app_session_url,args.visible_model,args.exported_at,args.validator_root)
         else:
-            result = receive(args.package_dir,args.package_sha,args.skill_zip,args.skill_sha,args.submission_dir,args.output_root)
+            result = receive(args.package_dir,args.package_sha,args.skill_zip,args.skill_sha,args.submission_dir,args.output_root,args.validator_root)
         print(json.dumps(result, ensure_ascii=False, indent=2))
     except (ValueError, OSError, KeyError, TypeError, zipfile.BadZipFile) as error:
         parser.exit(2, str(error)+'\n')

@@ -18,8 +18,16 @@ TZ=ZoneInfo('Asia/Taipei')
 AIR='2026-10-21'
 EP='ep65'
 CORE=['episode-registry.json',*[f'{EP}/cowork/{x}' for x in ['brief.research.json','brief.writing.json','source-freeze.json','method-snapshots/manifest.json','staged/research-pack.md']]]
-MAX_FILE=10*1024*1024
-MAX_TOTAL=40*1024*1024
+MAX_FILES=256
+MAX_FILE=16*1024*1024
+MAX_TOTAL=128*1024*1024
+MAX_MANIFEST=4*1024*1024
+MAX_NATIVE=1024*1024
+MAX_CHECK=32*1024
+CHUNK_RAW=384*1024
+MAX_WIRE_LINE=48*1024
+HEX_SEGMENT=256
+MAX_CHUNKS=512
 DATE_KEYS={'as_of','as_of_date','price_as_of','institutional_as_of','historical_as_of','baseline_date','end_date','session_dates','source_date','trade_date'}
 ACQUIRED_KEYS={'captured_at','retrieved_at','fetched_at','acquired_at','collected_at','created_at','generated_at'}
 
@@ -28,13 +36,14 @@ def stamp(t):
 
 def sha(b):return hashlib.sha256(b).hexdigest()
 
-def safe_read(root,relative):
+def safe_read(root,relative,binding=None):
  parts=relative.split('/') if isinstance(relative,str) else []
  if not parts or any(p in ('','.','..') or '\\' in p for p in parts) or relative.startswith('/'):
   raise ValueError('UNSAFE_PATH')
- if any(p.startswith('.') or re.search(r'(^|[-_.])(env|token|credential|secret|queue|cookie|htpasswd)([-_.]|$)',p,re.I) for p in parts):
+ witness=relative=='.tmp/post-close/latest.json' and isinstance(binding,dict) and binding.get('path')==relative and binding.get('role')=='post_close_witness'
+ if any((p.startswith('.') and not (witness and i==0)) or re.search(r'(^|[-_.])(env|token|credential|secret|queue|cookie|htpasswd)([-_.]|$)',p,re.I) for i,p in enumerate(parts)):
   raise ValueError('FORBIDDEN_SOURCE')
- if pathlib.Path(relative).suffix.lower() not in {'.json','.md','.txt','.csv','.bin','.jsonl'}:
+ if pathlib.Path(relative).suffix.lower() not in {'.json','.md','.txt','.csv','.bin','.jsonl'} and not (pathlib.Path(relative).suffix.lower()=='.pdf' and isinstance(binding,dict) and binding.get('path')==relative):
   raise ValueError('UNSUPPORTED_SOURCE')
  # Open each component with O_NOFOLLOW: reject symlinks and parent replacement races.
  fd=os.open(root,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW)
@@ -54,11 +63,13 @@ def safe_read(root,relative):
    if not stat.S_ISREG(s.st_mode) or s.st_size>MAX_FILE:raise ValueError('NOT_REGULAR_OR_TOO_LARGE')
    b=f.read(MAX_FILE+1)
    if len(b)>MAX_FILE:raise ValueError('TOO_LARGE')
-   if os.fstat(f.fileno()).st_mtime_ns!=s.st_mtime_ns:raise ValueError('SOURCE_DRIFT')
+   after=os.fstat(f.fileno())
+   if (after.st_mtime_ns,after.st_ctime_ns,after.st_size)!=(s.st_mtime_ns,s.st_ctime_ns,s.st_size):raise ValueError('SOURCE_DRIFT')
+   if binding is not None and (len(b)!=binding.get('bytes') or sha(b)!=binding.get('sha256')):raise ValueError('BOUND_SOURCE_DRIFT '+relative)
    return b
  finally:os.close(fd)
 
-def provenance(b,now):
+def provenance(b,now,source_path=""):
  try:x=json.loads(b)
  except (ValueError,UnicodeError):return {},{}
  dates={};times={}
@@ -71,7 +82,10 @@ def provenance(b,now):
      for idx,z in enumerate(w if isinstance(w,list) else [w]):
       if not isinstance(z,str) or not re.match(r'^\d{4}-\d{2}-\d{2}',z):continue
       day=dt.date.fromisoformat(z[:10])
-      if day>now.astimezone(TZ).date():raise ValueError('FUTURE_SOURCE_DATE '+path)
+      calendar_end=k=='end_date' and (
+       (re.search(r'(^|/)mops-conferences-(sii|otc)-[0-9]{6}\.json$',source_path) and re.match(r'^events\[[0-9]+\]\.end_date$',path)) or
+       (re.search(r'(^|/)editorial-intake\.[a-z-]+\.json$',source_path) and re.match(r'^investor_conferences\[[0-9]+\]\.end_date$',path)))
+      if day>now.astimezone(TZ).date() and not calendar_end:raise ValueError('FUTURE_SOURCE_DATE '+path)
       label=day.strftime('%Y-%m-%d(%a)')+z[10:]
       target[path+(f'[{idx}]' if isinstance(w,list) else '')]=label
     walk(w,path)
@@ -79,7 +93,7 @@ def provenance(b,now):
    for i,w in enumerate(v):walk(w,f'{prefix}[{i}]')
  walk(x);return dates,times
 
-def collect(root,now,identity,shared,validator):
+def collect(root,now,identity,shared,validator,include_data=True):
  if (identity.get('instance/name'),identity.get('project/project-id'))!=('jcv-dev','jcv-dev-joyce-20260605'):
   raise ValueError('WRONG_IDENTITY')
  if shared.get('status')!='PASS' or shared.get('revision')!=EXPECTED_REVISION or shared.get('stateSha256')!=STATE_SHA:
@@ -89,9 +103,18 @@ def collect(root,now,identity,shared,validator):
          'exported_at':stamp(now),'sourceIdentity':identity,'shared':shared,'frozen':False,'status':'WAITING_SOURCE','missing':[],
          'blockers':[],'files':[],'checks':{},'drive':{'status':'DEPENDENCY_UNCONNECTED','uploaded':False},
          'scope':'readonly EP65 exact bound sources; no market refetch,prepare,author,models,publish,Notion or Drive writes'}
- cache={}
- def read(rel):
-  if rel not in cache:cache[rel]=safe_read(root,rel)
+ cache={};bindings={};total=0
+ def read(rel,binding=None):
+  nonlocal total
+  if binding is not None:
+   old=bindings.get(rel)
+   if old and (old['sha256'],old['bytes'])!=(binding['sha256'],binding['bytes']):raise ValueError('BOUND_SOURCE_DRIFT '+rel)
+   bindings[rel]=binding
+  if rel not in cache:
+   if len(cache)>=MAX_FILES:raise ValueError('TOO_MANY_FILES')
+   b=safe_read(root,rel,binding=bindings.get(rel));total+=len(b)
+   if total>MAX_TOTAL:raise ValueError('PACKET_TOO_LARGE')
+   cache[rel]=b
   return cache[rel]
  for p in CORE:
   try:read(p)
@@ -121,7 +144,7 @@ def collect(root,now,identity,shared,validator):
  roles={p:[] for p in CORE};source_paths={}
  def bind(row,role):
   rel=row['path'];real=snapshots.get(rel,{}).get('snapshot_path',rel)
-  b=read(real)
+  b=read(real,binding={**row,'path':real})
   if len(b)!=row['bytes'] or sha(b)!=row['sha256']:raise ValueError('BOUND_SOURCE_DRIFT '+rel)
   if real!=rel:
    snap=snapshots[rel]
@@ -135,21 +158,69 @@ def collect(root,now,identity,shared,validator):
   for role,row in brief.get('input_dispositions',{}).items():
    if isinstance(row,dict) and row.get('consumable') is True:bind(row,phase+':optional:'+role)
   result['checks'][phase]=validator(phase)
+  if any(len(str(result['checks'][phase].get(k,'')).encode())>MAX_CHECK for k in ('stdout','stderr')):raise ValueError('CHECK_OUTPUT_TOO_LARGE')
  if any(x.get('exit_code')!=0 for x in result['checks'].values()):
   result['status']='BLOCKED';result['blockers'].append('CANONICAL_BRIEF_CHECK_FAILED');return result
  total=0;files=[]
  for rel,b in sorted(cache.items()):
   total+=len(b)
   if total>MAX_TOTAL:raise ValueError('PACKET_TOO_LARGE')
-  dates,times=provenance(b,now)
+  dates,times=provenance(b,now,source_path=source_paths.get(rel,rel))
   files.append({'path':rel,'source_path':source_paths.get(rel,rel),'roles':roles.get(rel,[]),'sha256':sha(b),'bytes':len(b),
                 'source_dates':dates,'source_acquired_at':times,'provenance_note':'原件無上述欄位時留空；exported_at 僅本次取得時間，不推定來源發布日',
-                'obtained_at':stamp(now),'data':base64.b64encode(b).decode()})
+                'obtained_at':stamp(now),**({'data':base64.b64encode(b).decode()} if include_data else {})})
  # Reread every file after both canonical checks; no mixed-version packet.
  for rel,b in cache.items():
-  if safe_read(root,rel)!=b:raise ValueError('FINAL_SOURCE_DRIFT '+rel)
+  if safe_read(root,rel,binding=bindings.get(rel))!=b:raise ValueError('FINAL_SOURCE_DRIFT '+rel)
  result.update(frozen=True,status='FROZEN_EXACT_EXPORT',files=files)
  return result
+
+def canonical(value):
+ return json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()
+
+def index_sha(doc):
+ return sha(canonical([{k:v for k,v in row.items() if k not in ('data','obtained_at')} for row in doc['files']]))
+
+def chunk_plan(files):
+ if len(files)>MAX_FILES or sum(r['bytes'] for r in files)>MAX_TOTAL:raise ValueError('PACKET_TOO_LARGE')
+ plans=[];pieces=[];used=0
+ for row in files:
+  size=row['bytes']
+  if type(size) is not int or size<0 or size>MAX_FILE:raise ValueError('FILE_TOO_LARGE')
+  offset=0
+  # Empty sources have a zero-length piece so they still receive an exact hash check.
+  while offset<size or (offset==0 and size==0):
+   length=min(size-offset,CHUNK_RAW-used)
+   pieces.append({'path':row['path'],'offset':offset,'length':length,'bytes':size,'sha256':row['sha256']})
+   offset+=length;used+=length
+   if used==CHUNK_RAW:plans.append(pieces);pieces=[];used=0
+   if size==0:break
+ if pieces:plans.append(pieces)
+ if len(plans)>MAX_CHUNKS:raise ValueError('TOO_MANY_CHUNKS')
+ return plans
+
+def transport_response(root,doc,request=None):
+ if not request:
+  return {**doc,'payload_transport':'ep65-bounded-chunks/v1'}
+ if set(request)!={'mode','index_sha256','pieces'} or not doc.get('frozen') or request['index_sha256']!=index_sha(doc):raise ValueError('TRANSPORT_INDEX_DRIFT')
+ if request['mode']=='final' and request['pieces']==[]:
+  return {'schema_version':'ep65-export-final/v1','index_sha256':index_sha(doc),'status':'SOURCE_RECHECKED'}
+ if request['mode']!='chunk' or request['pieces'] not in chunk_plan(doc['files']):raise ValueError('INVALID_CHUNK_PLAN')
+ rows={r['path']:r for r in doc['files']};pieces=[]
+ for piece in request['pieces']:
+  row=rows[piece['path']]
+  role='post_close_witness' if row['path']=='.tmp/post-close/latest.json' and any(r.endswith(':post_close_witness') for r in row['roles']) else ''
+  b=safe_read(root,row['path'],binding={**row,'role':role})
+  h=b[piece['offset']:piece['offset']+piece['length']].hex()
+  pieces.append({**piece,'data_hex':[h[i:i+HEX_SEGMENT] for i in range(0,len(h),HEX_SEGMENT)]})
+ return {'schema_version':'ep65-export-chunk/v1','index_sha256':index_sha(doc),'pieces':pieces}
+
+def wire_json(response):
+ # Bridge redactor truncates each line at 64 KiB. Lowercase hex avoids accidental
+ # redaction of arbitrary binary; multiline JSON keeps every physical line bounded.
+ encoded=(json.dumps(response,ensure_ascii=False,indent=2)+'\n').encode()
+ if len(encoded)>MAX_NATIVE or any(len(line)>MAX_WIRE_LINE for line in encoded.splitlines()):raise ValueError('TRANSPORT_OUTPUT_TOO_LARGE')
+ return encoded
 
 def main():
  def meta(key):
@@ -167,7 +238,8 @@ def main():
  def validator(phase):
   c=as_owner(['node','tools/check-cowork-brief.mjs','--episode',EP,'--phase',phase,'--check'])
   return {'exit_code':c.returncode,'stdout':c.stdout,'stderr':c.stderr,'command':f'node tools/check-cowork-brief.mjs --episode {EP} --phase {phase} --check'}
- x=collect(repo/'podcast',dt.datetime.now(TZ),identity,json.loads(check.stdout),validator)
+ x=collect(repo/'podcast',dt.datetime.now(TZ),identity,json.loads(check.stdout),validator,include_data=False)
  x['repo']={'physical_path':str(repo),'origin':git('remote','get-url','origin'),'head':git('rev-parse','HEAD')}
- print(json.dumps(x,ensure_ascii=False))
+ response=transport_response(repo/'podcast',x,globals().get('EP65_EXPORT_REQUEST'))
+ print(wire_json(response).decode(),end='')
 if __name__=='__main__':main()

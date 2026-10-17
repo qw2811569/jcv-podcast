@@ -12,6 +12,8 @@ import { inspectCoworkHandoff } from './run-cowork-handoff.mjs'
 import { checkRecordingReady } from './check-recording-ready.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
+const MiB = 1024 ** 2
+const LIMITS = Object.freeze({ fileBytes: 16 * MiB, manifestBytes: 4 * MiB, sourceFiles: 256, sourceBytes: 128 * MiB, sandboxBytes: 512 * MiB, checkerBytes: 128 * MiB, treeFiles: 4096, treeEntries: 8192, treeDepth: 32 })
 const HASH = /^[a-f0-9]{64}$/u
 const FILES = ['broadcast-script.md', 'candidate-review.md', 'title-and-description.md']
 const FORMAL_DB = '2f241c31-5276-80b9-aacb-dec0a438b0a8'
@@ -21,7 +23,7 @@ const canonical = v => `${JSON.stringify(sort(v))}\n`
 const digest = v => sha(canonical(v))
 const requireValue = (ok, code, status = 422) => { if (!ok) throw Object.assign(Error(code), { status }) }
 const json = p => JSON.parse(fs.readFileSync(p, 'utf8'))
-function regular(root, relative) {
+function regular(root, relative, maxBytes = LIMITS.fileBytes) {
   requireValue(typeof relative === 'string' && relative && !path.isAbsolute(relative) && !relative.includes('\\') && !relative.includes('\0') && !relative.split('/').some(p => ['', '.', '..'].includes(p)), 'UNSAFE_PATH')
   let current = path.resolve(root)
   requireValue(fs.existsSync(current) && !fs.lstatSync(current).isSymbolicLink(), 'ROOT_MISSING_OR_SYMLINK')
@@ -29,11 +31,13 @@ function regular(root, relative) {
     current = path.join(current, part)
     requireValue(fs.existsSync(current) && !fs.lstatSync(current).isSymbolicLink(), 'FILE_MISSING_OR_SYMLINK')
   }
-  requireValue(fs.statSync(current).isFile() && fs.statSync(current).size <= 4 * 1024 ** 2, 'FILE_NOT_REGULAR_OR_TOO_LARGE')
+  const stat = fs.statSync(current)
+  requireValue(stat.isFile() && stat.size <= maxBytes, 'FILE_NOT_REGULAR_OR_TOO_LARGE')
   return current
 }
-function bytes(root, relative, expected) {
-  const value = fs.readFileSync(regular(root, relative))
+function bytes(root, relative, expected, maxBytes = LIMITS.fileBytes) {
+  const value = fs.readFileSync(regular(root, relative, maxBytes))
+  requireValue(value.length <= maxBytes, 'FILE_NOT_REGULAR_OR_TOO_LARGE')
   if (expected) requireValue(HASH.test(expected.sha256) && value.length === expected.bytes && sha(value) === expected.sha256, 'FILE_SHA_OR_BYTES_CHANGED')
   return value
 }
@@ -66,36 +70,43 @@ function protectedEpisode(root) {
   requireValue(ep?.air_date === '2026-10-21' && ep.slot_type === 'wed' && ['planned', 'in_production'].includes(ep.status), 'EP65_REGISTRY_NOT_AVAILABLE', 409)
   return r
 }
-function verifyPackage(config) {
+function verifyPackage(config, captureProof = false) {
+  const helper = path.join(HERE, 'ep65-package-proof.py')
+  requireValue(fs.existsSync(helper), 'PACKAGE_PROOF_HELPER_MISSING', 503)
   try {
-    const raw = bytes(config.packageDirectory, 'manifest.json')
+    const raw = bytes(config.packageDirectory, 'manifest.json', null, LIMITS.manifestBytes)
     requireValue(sha(raw) === config.packageSha, 'PACKAGE_SHA_CHANGED')
-    const m = JSON.parse(raw)
-    const native = m.schema_version === 'ep65-frozen-export/v1'
-    requireValue(m.episode === 'ep65' && Array.isArray(m.files) && m.files.length > 0 && m.files.length <= 100, 'PACKAGE_EPISODE_OR_FILES_INVALID')
-    if (native) {
-      requireValue(m.air_date === '2026-10-21(Wed)' && m.frozen === true && m.status === 'FROZEN_EXACT_EXPORT' && Array.isArray(m.missing) && !m.missing.length && Array.isArray(m.blockers) && !m.blockers.length, 'PACKAGE_NOT_FROZEN_CONSUMABLE')
-      requireValue(m.sourceIdentity?.['instance/name'] === 'jcv-dev' && m.sourceIdentity?.['project/project-id'] === 'jcv-dev-joyce-20260605' && m.shared?.status === 'PASS' && m.native_transport?.exitCode === 0 && m.native_transport?.closedObserved === true && HASH.test(m.exporter_sha256) && m.native_transport.sourceSha256 === m.exporter_sha256 && ['research', 'writing'].every(phase => m.checks?.[phase]?.exit_code === 0), 'PACKAGE_NATIVE_RECEIPT_INVALID')
-    } else requireValue(m.schema === 'jcv-ep65-data-package/1' && m.air_date === '2026-10-21' && m.status === 'FROZEN' && m.consumable === true && m.dry_run !== true && Array.isArray(m.gaps) && !m.gaps.length, 'PACKAGE_NOT_FROZEN_CONSUMABLE')
-    const sourceRoot = native ? path.join(config.packageDirectory, 'sources') : config.packageDirectory
-    safeDirectory(sourceRoot)
-    const seen = new Set()
-    for (const f of m.files) { requireValue(!seen.has(f.path) && f.path !== 'manifest.json', 'PACKAGE_DUPLICATE_FILE'); seen.add(f.path); bytes(sourceRoot, f.path, f) }
-    function listed(dir, prefix = '') {
-      for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
-        const name = prefix ? `${prefix}/${item.name}` : item.name
-        requireValue(!item.isSymbolicLink(), 'PACKAGE_SYMLINK')
-        if (item.isDirectory()) listed(path.join(dir, item.name), name)
-        else requireValue((!native && name === 'manifest.json') || seen.has(name), 'PACKAGE_UNLISTED_FILE')
-      }
-    }
-    listed(sourceRoot)
-    return m
-  } catch (e) { throw Object.assign(Error(`PACKAGE_INVALID:${e.message}`), { status: 422 }) }
+    const manifest = JSON.parse(raw)
+    requireValue(manifest.schema_version === 'ep65-frozen-export/v1', 'PACKAGE_NATIVE_RUN_REQUIRED')
+    const helperSha = sha(bytes(HERE, 'ep65-package-proof.py'))
+    const result = spawnSync('python3', [helper, '--root', config.packageDirectory, '--expected-sha', config.packageSha], {
+      shell: false, encoding: 'utf8', timeout: 60000, maxBuffer: MiB,
+      env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' },
+    })
+    requireValue(!result.error && !result.signal, 'PACKAGE_PROOF_EXECUTION_FAILED', 503)
+    let proof
+    try { proof = JSON.parse(result.stdout) } catch { throw Error('PACKAGE_PROOF_RESPONSE_INVALID') }
+    requireValue(result.status === 0 && proof.ok === true && proof.manifest_sha256 === config.packageSha, `PACKAGE_PROOF_REJECTED:${proof.error ?? 'INVALID_RECEIPT'}`)
+    requireValue(sha(bytes(HERE, 'ep65-package-proof.py')) === helperSha && bytes(config.packageDirectory, 'manifest.json', null, LIMITS.manifestBytes).equals(raw), 'PACKAGE_PROOF_INPUT_DRIFT')
+    // Pins record the exact verified run; helper alone owns chain/CORE/method validation.
+    const receipt = { scope: 'OPERATOR_PINNED_NATIVE_RECEIPT_INTEGRITY_NOT_REMOTE_SIGNATURE',
+      manifestSha: config.packageSha, helperSha,
+      nativeSha: sha(bytes(config.packageDirectory, 'native.json', null, MiB)),
+      transportSha: sha(bytes(config.packageDirectory, 'native-transport.json', null, MiB)),
+      sourceManifestSha: sha(bytes(config.packageDirectory, 'source-manifest.json', null, MiB)),
+      exporterSha: sha(bytes(config.packageDirectory, 'export-source.py', null, MiB)),
+      templateSha: sha(bytes(path.resolve(HERE, '..'), 'review/claude-app-skills-pilot-2026-10-16/ep65-data-export.py', null, MiB)) }
+    for (const [key, field] of [['helperSha', 'helper_sha256'], ['nativeSha', 'native_sha256'], ['transportSha', 'transport_sha256'], ['sourceManifestSha', 'source_manifest_sha256'], ['exporterSha', 'exporter_sha256'], ['templateSha', 'template_sha256']]) requireValue(receipt[key] === proof[field], 'PACKAGE_PROOF_INPUT_DRIFT')
+    requireValue(HASH.test(proof.index_sha256) && Number.isSafeInteger(proof.chunk_count) && proof.chunk_count > 0 && proof.chunk_count <= 512, 'PACKAGE_PROOF_RESPONSE_INVALID')
+    Object.assign(receipt, { indexSha: proof.index_sha256, chunkCount: proof.chunk_count, sourceCount: proof.source_count, sourceBytes: proof.source_bytes })
+    if (config.packageProof) requireValue(canonical(config.packageProof) === canonical(receipt), 'PACKAGE_PROOF_PIN_DRIFT')
+    return captureProof ? receipt : manifest
+  } catch (e) { throw Object.assign(Error(`PACKAGE_INVALID:${e.message}`), { status: e.status ?? 422 }) }
 }
 function load(root) {
   const config = json(regular(directory(root), 'config.json'))
   requireValue(config.schema === 'ep65-flow/1' && config.root === fs.realpathSync(root), 'FLOW_CONFIG_INVALID')
+  requireValue(config.packageProof?.manifestSha === config.packageSha, 'FLOW_NATIVE_PROOF_PIN_MISSING', 503)
   verifyPackage(config)
   const state = json(regular(directory(root), 'state.json'))
   requireValue(state.schema === 'ep65-flow-state/1' && state.packageSha === config.packageSha, 'FLOW_STATE_INVALID')
@@ -107,7 +118,7 @@ export function initializeFlow({ root, packageDirectory, expectedPackageSha, exp
   root = fs.realpathSync(root); safeDirectory(root); safeDirectory(packageDirectory)
   requireValue(HASH.test(expectedPackageSha) && HASH.test(expectedSkillSha), 'PACKAGE_AND_SKILL_SHA_REQUIRED')
   const config = { schema: 'ep65-flow/1', root, packageDirectory: fs.realpathSync(packageDirectory), packageSha: expectedPackageSha, skillSha: expectedSkillSha, gateRoots, writer }
-  verifyPackage(config)
+  config.packageProof = verifyPackage(config, true)
   const base = directory(root)
   safeDirectory(base); fs.mkdirSync(base, { recursive: true, mode: 0o700 })
   // 初始設定一次寫入；不同package或重跑不能清空修訂/nonce歷史。
@@ -201,15 +212,26 @@ export function snapshot({ root }) {
   return { ok: true, status: 200, episode: 65, environment: 'candidate', recordingReady: false, candidates, selection: state.selection,
     gaps: ['A', 'B'].filter(arm => !state.candidates[arm]).map(arm => `CANDIDATE_${arm}_MISSING`), publicationAllowed: false }
 }
-function treeDigest(root, codeOnly = false) {
-  const list = []; let total = 0
-  function walk(dir, rel = '') {
+export function treeDigest(root, codeOnly = false) {
+  const list = []; let total = 0; let entries = 0
+  const maxBytes = codeOnly ? LIMITS.checkerBytes : LIMITS.sandboxBytes
+  function walk(dir, rel = '', depth = 0) {
+    requireValue(depth <= LIMITS.treeDepth, 'GATE_TREE_TOO_DEEP')
     for (const e of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
       if (['node_modules', '.git', 'ep65-flow', '__pycache__'].includes(e.name)) continue
+      requireValue(++entries <= LIMITS.treeEntries, 'GATE_TREE_TOO_MANY_ENTRIES')
       const name = rel ? `${rel}/${e.name}` : e.name
       requireValue(!e.isSymbolicLink(), 'GATE_TREE_SYMLINK')
-      if (e.isDirectory()) walk(path.join(dir, e.name), name)
-      else { if (codeOnly && !/\.(?:mjs|js|json|py|sh|md|html|txt)$/u.test(name)) continue; const raw = bytes(root, name); total += raw.length; requireValue(total <= 64 * 1024 ** 2, 'GATE_TREE_TOO_LARGE'); list.push([name, raw.length, sha(raw)]) }
+      if (e.isDirectory()) walk(path.join(dir, e.name), name, depth + 1)
+      else {
+        if (codeOnly && !/\.(?:mjs|js|json|py|sh|md|html|txt)$/u.test(name)) continue
+        requireValue(list.length < LIMITS.treeFiles, 'GATE_TREE_TOO_MANY_FILES')
+        const source = regular(root, name); const size = fs.statSync(source).size
+        requireValue(total + size <= maxBytes, 'GATE_TREE_TOO_LARGE')
+        const raw = bytes(root, name)
+        total += raw.length; requireValue(total <= maxBytes, 'GATE_TREE_TOO_LARGE')
+        list.push([name, raw.length, sha(raw)])
+      }
     }
   }
   walk(root); return digest(list)
@@ -258,7 +280,7 @@ export async function runCandidateChecks({ root, arm, profile = 'recording' }) {
   const sandboxAfter = treeDigest(real); const checkerAfter = treeDigest(HERE, true)
   requireValue(sandboxAfter === sandboxSha && checkerAfter === checkerTreeSha, `GATE_INPUT_OR_CODE_DRIFT:sandbox=${sandboxAfter !== sandboxSha},checker=${checkerAfter !== checkerTreeSha}`)
   verifyCandidate(root, c); verifyPackage(config)
-  const receipt = { schema: 'ep65-flow-gates/1', subjectSha: c.contentSha, packageSha: config.packageSha, profile, sandboxSha, checkerTreeSha, runs, status: runs.every(r => r.exit === 0 && r.readyMarker) ? 'PASS' : 'BLOCKED' }
+  const receipt = { schema: 'ep65-flow-gates/1', subjectSha: c.contentSha, packageSha: config.packageSha, profile, sandboxSha, checkerTreeSha, packageProof: config.packageProof, runs, status: runs.every(r => r.exit === 0 && r.readyMarker) ? 'PASS' : 'BLOCKED' }
   const relative = `gates/${arm}/${runId}/receipt.json`; write(path.join(directory(root), relative), receipt)
   c.checks = { status: receipt.status, subjectSha: c.contentSha, packageSha: config.packageSha, receipt: relative, receiptSha: digest(receipt) }
   state.selection = null; state.proposals = {}; save(root, state)
@@ -353,7 +375,7 @@ export async function syncNotion({ root, target, maintenanceReference, clientFac
         for (const c of list) {
           const projection = recordingProjection(candidateText(root, c, FILES[0]), candidateText(root, c, FILES[2]))
           const databaseId = target === 'selected' ? FORMAL_DB : config.writer.candidateDatabaseId
-          if (target === 'candidates') projection.title = `EP.65 [候選${c.arm} r${c.revision} 草稿] ${projection.title}`
+          if (target === 'candidates') projection.title = `候選稿${c.arm}｜EP65 r${c.revision} 草稿｜${projection.title}`
           if (target === 'candidates') projection.sha256 = digest({ title: projection.title, blocks: projection.blocks })
           const receiptPath = path.join(directory(root), 'notion', target, `${c.arm}-${c.contentSha}.json`)
           // 既有writer的搜尋改為候選區exact title；正式頁沿原規則禁止覆寫。
@@ -362,7 +384,7 @@ export async function syncNotion({ root, target, maintenanceReference, clientFac
             if (method !== 'API_post_search') return r
             return { ...r, results: r.results.filter(p => Object.values(p.properties ?? {}).some(v => v.type === 'title' && v.title.map(x => x.plain_text ?? x.text?.content ?? '').join('') === projection.title)) }
           } }
-          const result = await syncRecordingNotion({ client: scoped, episode: 'ep65', projection, databaseId, prior: fs.existsSync(receiptPath) ? json(receiptPath) : null, save: async value => write(receiptPath, { ...value, subject_sha256: c.contentSha, maintenance_reference: maintenanceReference }) })
+          const result = await syncRecordingNotion({ client: scoped, episode: 'ep65', projection, databaseId, prior: fs.existsSync(receiptPath) ? json(receiptPath) : null, save: async value => write(receiptPath, { ...value, subject_sha256: c.contentSha, package_sha256: c.packageSha, package_proof: config.packageProof, scope: target === 'candidates' ? 'CANDIDATE_DRAFT_NOT_RECORDING_READY' : 'SELECTED_FORMAL_ROOT_GATE_AND_NOTION_READBACK', maintenance_reference: maintenanceReference }) })
           receipts.push({ arm: c.arm, subjectSha: c.contentSha, url: result.page_url, readbackAt: result.readback_at, readbackSha: result.readback_sha256 })
         }
         verifyPackage(config); for (const c of list) verifyCandidate(root, c); protectedEpisode(root)
