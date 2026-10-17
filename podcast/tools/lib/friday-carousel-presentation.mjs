@@ -229,18 +229,18 @@ export function renderFridayCarouselHtml(cardData, { revealWindows, closedDayNam
   const correction = revealCorrection === null ? '' : `<span class="correction-note">${escapeHtml(revealCorrection)}</span>`
 
   // ── 卡③ 籌碼矩陣 ──
-  const countNote = roster.counts.map((count, index) => `${GLYPHS[index]} ${index === 0 && !q1.counted ? '未發行' : `${count} 檔`}`).join('・')
-  const countBand = roster.counts.map((count, index) => `${GLYPHS[index]} ${index === 0 && !q1.counted ? '未發行' : count}`).join(' · ')
+  const countNote = rosterWithheld ? '分組待證' : roster.counts.map((count, index) => `${GLYPHS[index]} ${index === 0 && !q1.counted ? '未發行' : `${count} 檔`}`).join('・')
+  const countBand = rosterWithheld ? '' : roster.counts.map((count, index) => `${GLYPHS[index]} ${index === 0 && !q1.counted ? '未發行' : count}`).join(' · ')
   const tone = (value) => (value > 0 ? 'var(--orange)' : 'var(--gloss)')
-  const matrixRows = roster.rows.map((row) => `<tr data-stock-code="${row.code}" data-scored="false"><td>${escapeHtml(row.name)} ${row.code}<span class="sub">${escapeHtml(row.industry)}・${escapeHtml(row.market)}</span></td><td style="color:${omitted('ranking', row.code, 'foreign_lots') ? 'var(--gloss)' : tone(row.foreignLots)}">${omitted('ranking', row.code, 'foreign_lots') ? '未刊' : signedLots(row.foreignLots)}</td><td style="color:${omitted('ranking', row.code, 'trust_lots') ? 'var(--gloss)' : tone(row.trustLots)}">${omitted('ranking', row.code, 'trust_lots') ? '未刊' : signedLots(row.trustLots)}</td><td style="color:${omitted('ranking', row.code, 'adjusted_return_pct') ? 'var(--gloss)' : tone(row.returnPct)}">${omitted('ranking', row.code, 'adjusted_return_pct') ? '未刊' : signedPct(row.returnPct)}</td><td class="nature">${rosterWithheld ? '未刊' : MATRIX_POSITIONS[row.quadrant - 1]}</td></tr>`).join('')
+  const matrixRows = (rosterWithheld ? [] : roster.rows).map((row) => `<tr data-stock-code="${row.code}" data-scored="false"><td>${escapeHtml(row.name)} ${row.code}<span class="sub">${escapeHtml(row.industry)}・${escapeHtml(row.market)}</span></td><td style="color:${omitted('ranking', row.code, 'foreign_lots') ? 'var(--gloss)' : tone(row.foreignLots)}">${omitted('ranking', row.code, 'foreign_lots') ? '未刊' : signedLots(row.foreignLots)}</td><td style="color:${omitted('ranking', row.code, 'trust_lots') ? 'var(--gloss)' : tone(row.trustLots)}">${omitted('ranking', row.code, 'trust_lots') ? '未刊' : signedLots(row.trustLots)}</td><td style="color:${omitted('ranking', row.code, 'adjusted_return_pct') ? 'var(--gloss)' : tone(row.returnPct)}">${omitted('ranking', row.code, 'adjusted_return_pct') ? '未刊' : signedPct(row.returnPct)}</td><td class="nature">${rosterWithheld ? '未刊' : MATRIX_POSITIONS[row.quadrant - 1]}</td></tr>`).join('')
 
   // ── 卡④ 四象限（hybrid 公開順序：quad-label → h3 → q-stock；不渲染 .rule／.q-cash／.q-sig／.quad-take）──
   const quadrants = QUADRANT_LABELS.map((label, index) => {
-    const stocks = roster.rows.filter((row) => row.quadrant === index + 1)
+    const stocks = rosterWithheld ? [] : roster.rows.filter((row) => row.quadrant === index + 1)
     // q-stock 內只放一層 q-head：freeze-published-calls 以 `</div></div>` 切出每一檔。
     const stockRows = stocks.map((row) => `<div class="q-stock" data-stock-code="${row.code}" data-source-status="${rosterWithheld ? 'unverified' : escapeHtml(row.status)}"><div class="q-head"><span><span class="q-name">${escapeHtml(row.name)}</span> <span class="q-code">${row.code}</span>${rosterWithheld ? '' : `<span class="q-tag">${escapeHtml(row.status)}</span>`}</span><span class="q-price" style="color:${!omitted('ranking', row.code, 'adjusted_return_pct') && row.returnPct >= 0 ? 'var(--orange)' : 'var(--cream)'}">${omitted('ranking', row.code, 'adjusted_return_pct') ? '未刊' : signedPct(row.returnPct)}</span></div></div>`).join('')
     const disclosure = index === 3 && stocks.length && q4Copy ? `<div class="q-disclosure">${escapeHtml(q4Copy)}</div>` : ''
-    return `<article class="quad ${QUADRANT_CSS[index]}" data-quadrant="${index + 1}"><div class="quad-label"><span class="dot"></span>${rosterWithheld ? `第${GLYPHS[index]}格` : label}</div><h3>${index === 0 && q1.conclusion ? escapeHtml(q1.conclusion) : index === 0 && !q1.counted ? '未發行' : rosterWithheld ? '觀察名單' : QUADRANT_TITLES[index]}</h3>${stockRows}${disclosure}</article>`
+    return `<article class="quad ${rosterWithheld ? 'source-withheld' : QUADRANT_CSS[index]}" data-quadrant="${index + 1}"><div class="quad-label"><span class="dot"></span>${rosterWithheld ? `第${GLYPHS[index]}格` : label}</div><h3>${!rosterWithheld && index === 0 && q1.conclusion ? escapeHtml(q1.conclusion) : !rosterWithheld && index === 0 && !q1.counted ? '未發行' : rosterWithheld ? '分組待證' : QUADRANT_TITLES[index]}</h3>${stockRows}${disclosure}</article>`
   }).join('')
   const rankingTitleBase = q1.counted ? `埋伏格 <span class="o">${roster.counts[0]} 檔</span>` : '埋伏格 <span class="o">本週未發行</span>'
   const rankingTitle = rankingTitleBase + (q1.conclusion ? `<span class="research-conclusion">${escapeHtml(q1.conclusion)}</span>` : '')
@@ -283,5 +283,12 @@ export function renderFridayCarouselHtml(cardData, { revealWindows, closedDayNam
 <section class="card dark" data-role="quadrants"><div class="layer">${top(episodeNumber, week.asOf, 4)}<h2 class="inner-title">${rankingTitle}</h2><p class="register-note">觀察週 ${dateStamp(week.start)}–${dateStamp(week.end)}，共 ${week.sessions.length} 個交易日｜下集逐檔回看。<br>${closedLine ? `${closedLine}｜` : ''}<span class="nowrap">格內百分比為本週已發生報酬。</span></p><div class="quad-list" id="quadrant-ranking">${quadrants}</div><div class="wm">表態</div><div class="foot"><span>下週 ${total} 檔 · 四象限觀察</span><span>觀念分享 · 非投資建議</span></div></div></section>
 </body></html>
 `))
+  if (rosterWithheld) {
+    // The diagnostic layout preserves four roles, but no name/order/color may imply a verified roster.
+    return rendered.replaceAll(`韭菜之聲 EP.${episodeNumber} · 下週族群表態`, `EP.${episodeNumber} · 來源未齊・檢查用預覽`)
+      .replace(/<span class="o">下週 \d+ 檔<\/span>/gu, '名單待證')
+      .replace(/下週 <span class="o">\d+ 檔<\/span>/gu, '名單待證')
+      .replace('.quad.gold{', '.quad.source-withheld{border-left-color:#B7AE9F}.source-withheld .dot{background:#B7AE9F}.quad.gold{')
+  }
   return sourceOmissions ? rendered.replaceAll(`韭菜之聲 EP.${episodeNumber} · 下週族群表態`, `EP.${episodeNumber} · 來源未齊・檢查用預覽`) : rendered
 }

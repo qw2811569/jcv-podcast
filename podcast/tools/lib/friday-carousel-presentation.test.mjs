@@ -506,4 +506,10 @@ test('source omissions also withdraw hidden verdicts and dependent position clai
   assert.doesNotMatch(visible(section(html, 'opening')), /上週判斷|雙賣|已發動/u)
   assert.doesNotMatch(visible(section(html, 'matrix')), /双賣|雙賣風險|法人分歧|已發動|單位：張/u)
   assert.doesNotMatch(visible(section(html, 'quadrants')), /雙賣|法人分歧|已發動|新訊號|追高/u)
+  assert.doesNotMatch(section(html, 'matrix'), /tr data-stock-code/u)
+  assert.doesNotMatch(section(html, 'quadrants'), /q-stock|class="quad (?:gold|grey|brown)"/u)
+  assert.doesNotMatch(visible(section(html, 'quadrants')), /不選股|有候選|合成/u)
+  assert.match(visible(section(html, 'quadrants')), /分組待證/u)
+  assert.doesNotMatch(visible(section(html, 'cover')), /下週 \d+ 檔/u)
+
 })

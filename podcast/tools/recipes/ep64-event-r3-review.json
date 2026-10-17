@@ -1,0 +1,113 @@
+{
+  "episode": "EP64",
+  "inputs": {
+    "calendar-feed.json": "c472ee0aa23ef7283391883c29076f8fbf25d1c1a9f691b5870f9cffde3e309b",
+    "calendar.json": "291177272c79d79cc140b7a458505e91a44344b4d9f0805233605084ede71642",
+    "editorial.json": "c1ca2b57ff00e7c4ecf170b455e12891b8b8c6c412a2f94b4415ae2015656a36"
+  },
+  "windows": [],
+  "copy_replacements": [
+    {
+      "field": "cover.headline",
+      "before": "台積電指引過關，\n股價沒守住2,550",
+      "after": "台積電指引看增，\n價格仍低於前週",
+      "reason": "缺證歷史數字或複合前提不刊；以已雙證的指引／收盤與原稿未來條件作檢查預覽。"
+    },
+    {
+      "field": "cover.question",
+      "before": "兩個條件都成立，價格卻沒跟上。材料往後排，新錢先留現金。",
+      "after": "台光電檢查後轉弱，台積電法說後也沒站回前週收盤。新增資金先留現金。",
+      "reason": "缺證歷史數字或複合前提不刊；以已雙證的指引／收盤與原稿未來條件作檢查預覽。"
+    },
+    {
+      "field": "slots.tw-ccl-trust-check-20261012.headline",
+      "before": "投信沒連賣，材料仍跌",
+      "after": "台光電檢查後轉弱",
+      "reason": "缺證歷史數字或複合前提不刊；以已雙證的指引／收盤與原稿未來條件作檢查預覽。"
+    },
+    {
+      "field": "slots.tw-ccl-trust-check-20261012.watch",
+      "before": "投信兩天合計約542張、394張；台光電一週-13.9%。",
+      "after": "投信檢查之後，台光電的價格先轉弱。",
+      "reason": "缺證歷史數字或複合前提不刊；以已雙證的指引／收盤與原稿未來條件作檢查預覽。"
+    },
+    {
+      "field": "slots.tw-ccl-trust-check-20261012.detail-individual",
+      "before": "台燿-7.2%、聯茂-4.0%；三家合計把差距蓋掉了。",
+      "after": "台燿、聯茂分開觀察，不沿用台光電的價格結論。",
+      "reason": "缺證歷史數字或複合前提不刊；以已雙證的指引／收盤與原稿未來條件作檢查預覽。"
+    },
+    {
+      "field": "slots.tw-ccl-trust-check-20261012.detail-judgment",
+      "before": "材料往後排，之後只用單一公司設條件。",
+      "after": "材料先往後排，不把三家公司合計當成進場依據。",
+      "reason": "缺證歷史數字或複合前提不刊；以已雙證的指引／收盤與原稿未來條件作檢查預覽。"
+    },
+    {
+      "field": "slots.tw-ccl-trust-check-20261012.detail-checkpoint",
+      "before": "2026-10-23(Fri)收盤，再看外資是否停止賣超。",
+      "after": "2026-10-23(Fri)收盤，逐家檢查外資是否轉為買超。",
+      "reason": "缺證歷史數字或複合前提不刊；以已雙證的指引／收盤與原稿未來條件作檢查預覽。"
+    },
+    {
+      "field": "slots.tw-tsmc-conference-20261015.watch",
+      "before": "台積電毛利率指引65至67%；需求前提還在。",
+      "after": "指引看增，價格仍未回到前週收盤。",
+      "reason": "缺證歷史數字或複合前提不刊；以已雙證的指引／收盤與原稿未來條件作檢查預覽。"
+    },
+    {
+      "field": "slots.tw-tsmc-conference-20261015.detail-judgment",
+      "before": "需求前提還在，不因股價跌就說需求轉弱。",
+      "after": "指引仍看增，新增資金先等價格轉強。",
+      "reason": "缺證歷史數字或複合前提不刊；以已雙證的指引／收盤與原稿未來條件作檢查預覽。"
+    },
+    {
+      "field": "slots.tw-tsmc-close-check-20261016.headline",
+      "before": "台積電收2,420，\n沒守住2,550",
+      "after": "新錢先留現金",
+      "reason": "缺證歷史數字或複合前提不刊；以已雙證的指引／收盤與原稿未來條件作檢查預覽。"
+    },
+    {
+      "field": "slots.tw-tsmc-close-check-20261016.watch",
+      "before": "2026-10-08(Thu)收2,550元，一週-5.1%。",
+      "after": "法說後價格仍未過關，新增資金先不往前排。",
+      "reason": "缺證歷史數字或複合前提不刊；以已雙證的指引／收盤與原稿未來條件作檢查預覽。"
+    },
+    {
+      "field": "slots.tw-tsmc-close-check-20261016.detail-judgment",
+      "before": "價格沒過，不把任何一層往前排；新錢先留現金。",
+      "after": "上市整體外資轉買超、台積電站回2,550元，同時成立才調整新錢排序。",
+      "reason": "缺證歷史數字或複合前提不刊；以已雙證的指引／收盤與原稿未來條件作檢查預覽。"
+    },
+    {
+      "field": "slots.tw-tsmc-close-check-20261016.detail-checkpoint",
+      "before": "2026-10-23(Fri)收盤再看台積電能否站回2,550元。",
+      "after": "2026-10-23(Fri)收盤，檢查這兩個條件是否同時成立。",
+      "reason": "缺證歷史數字或複合前提不刊；以已雙證的指引／收盤與原稿未來條件作檢查預覽。"
+    },
+    {
+      "field": "slots.tw-tsmc-conference-20261015.headline",
+      "before": "第四季指引523至543億美元",
+      "after": "營運看增，價格未跟上",
+      "reason": "R3 固定角色去重；證據事實留 fact、條件只在末頁講一次。"
+    },
+    {
+      "field": "slots.tw-tsmc-conference-20261015.detail-price",
+      "before": "法說隔天收2,420元。",
+      "after": "法說隔天的股價，未回到前週收盤。",
+      "reason": "R3 固定角色去重；證據事實留 fact、條件只在末頁講一次。"
+    },
+    {
+      "field": "slots.tw-tsmc-conference-20261015.detail-checkpoint",
+      "before": "2026-10-23(Fri)收盤，看台積電能否站回2,550元。",
+      "after": "下個交易週，再看價格能否跟上營運展望。",
+      "reason": "R3 固定角色去重；證據事實留 fact、條件只在末頁講一次。"
+    },
+    {
+      "field": "slots.tw-tsmc-close-check-20261016.detail-price-gate",
+      "before": "2026-10-16(Fri)收2,420元，沒站回2,550元。",
+      "after": "價格是否轉強，另看下一個收盤檢查點。",
+      "reason": "R3 固定角色去重；證據事實留 fact、條件只在末頁講一次。"
+    }
+  ]
+}

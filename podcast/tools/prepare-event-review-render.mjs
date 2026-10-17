@@ -38,11 +38,11 @@ export function prepareEventReviewRender(sourceDir, outDir, recipe) {
     let owner, key
     if (['cover.question', 'cover.headline'].includes(change.field)) { owner = input.editorial.cover; key = change.field.split('.')[1] }
     else {
-      const match = /^slots\.([A-Za-z0-9-]+)\.(watch|headline|detail-judgment|detail-individual|detail-checkpoint)$/u.exec(change.field ?? '')
+      const match = /^slots\.([A-Za-z0-9-]+)\.(watch|headline|detail-judgment|detail-individual|detail-checkpoint|detail-price|detail-price-gate)$/u.exec(change.field ?? '')
       const slot = match && input.editorial.slots.find(item => item.event_id === match[1])
       if (slot && ['watch', 'headline'].includes(match[2])) { owner = slot; key = match[2] }
       if (slot && match[2].startsWith('detail-')) {
-        const labels = { 'detail-judgment': '目前判斷', 'detail-individual': '個別差距', 'detail-checkpoint': '下一個檢查' }
+        const labels = { 'detail-judgment': '目前判斷', 'detail-individual': '個別差距', 'detail-checkpoint': '下一個檢查', 'detail-price': '價格反應', 'detail-price-gate': '價格這關' }
         owner = slot.details.find(item => item.label === labels[match[2]]); key = 'text'
       }
     }

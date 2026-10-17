@@ -278,7 +278,7 @@ async function defaultLaunch() {
 }
 
 // 渲染＋QA 全在 stage 內完成；回傳 stage 內檔案與 QA 紀錄，不碰卡資料夾。
-async function renderInStage({ stage, targets, card, html, launch }) {
+async function renderInStage({ stage, targets, card, html, launch, sourceOmissions }) {
   const htmlStage = path.join(stage, path.basename(targets.html))
   fs.writeFileSync(htmlStage, html)
   const browser = await launch()
@@ -303,7 +303,9 @@ async function renderInStage({ stage, targets, card, html, launch }) {
       matrix: [...document.querySelectorAll('[data-role="matrix"] tr[data-stock-code]')].map((row) => row.dataset.stockCode),
       quadrants: [...document.querySelectorAll('[data-role="quadrants"] .q-stock')].map((row) => row.dataset.stockCode),
     }))
-    const roster = card.ranking.map((row) => String(row.code))
+    const rosterWithheld = sourceOmissions && [...sourceOmissions].some(key => key.startsWith('ranking.'))
+    const roster = rosterWithheld ? [] : card.ranking.map((row) => String(row.code))
+    if (rosterWithheld && !html.includes('data-source-preview="true"')) errors.push('缺證名單撤下但缺 source preview marker')
     const revealCodes = card.score.items.map((item) => String(item.stock).split(/\s+/u)[0])
     if (!isDeepStrictEqual(dom.roles, targets.pages.map((page) => page.role))) errors.push(`頁序 ${dom.roles.join('→')} 不是 core4`)
     if (dom.draft !== 'true' || dom.releaseReady !== 'false') errors.push('根節點不是草稿 marker')
@@ -469,7 +471,7 @@ export async function renderFridayCarouselDraft({ root = DEFAULT_ROOT, episodeAr
 
   const stage = fs.mkdtempSync(path.join(os.tmpdir(), `friday-carousel-${episodeArg}-`))
   try {
-    const rendered = await renderInStage({ stage, targets, card, html, launch })
+    const rendered = await renderInStage({ stage, targets, card, html, launch, sourceOmissions })
     // 渲染期間輸入或來源若被改寫，這批圖不代表任何一版資料。
     const after = {}
     for (const rel of Object.keys(inputs)) after[rel] = regularFile(path.join(root, rel)) ? shaBytes(fs.readFileSync(path.join(root, rel))) : null
