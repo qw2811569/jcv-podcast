@@ -1720,3 +1720,82 @@ test('EP62 起把差異重審改標成全稿、刪掉 diff 證據並重算收據
   assert.equal(result.ok, false)
   assert.match(result.issues.join('\n'), /簽名契約/u)
 })
+
+// R3：走真 proposal → 雙簽 → adoptDelivery → revision → consumer；runner 只模擬審查原文。
+async function r3CheckpointDelivery(t, { mode = 'proposal', checkpoint = '2026-10-26(Mon) 台股收盤觀察外資買賣超' } = {}) {
+  const f = fixture(t, 'ep58', 'fri')
+  const { CHECKPOINT_RULE, loadCheckpointCalendar } = await import('./lib/trading-checkpoint.mjs')
+  const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+  const registry = JSON.parse(fs.readFileSync(path.join(f.root, 'episode-registry.json')))
+  registry.episodes[f.ep].air_date = '2026-10-23'
+  f.write('episode-registry.json', registry)
+  f.options.now = new Date('2026-10-23T17:00:00+08:00')
+  const relative = `${f.ep}/research-mainline-trading-calendar-2026-10-23.json`
+  const raw = fs.readFileSync(path.join(import.meta.dirname, 'fixtures/research-mainline/twse-holiday-schedule-2026.json'), 'utf8')
+  f.write(relative, raw)
+  const { ref } = loadCheckpointCalendar({ podcastDir: f.root, episodeArg: f.ep, airDate: '2026-10-23' })
+  for (const phase of ['research', 'writing']) f.write(`${f.ep}/cowork/brief.${phase}.json`, {
+    required_inputs: [{ role: 'checkpoint_trading_calendar', path: ref.path, sha256: ref.sha256, bytes: Buffer.byteLength(raw) }],
+    guardrails: { source_policy: [CHECKPOINT_RULE, `checkpoint CALENDAR 原件：${JSON.stringify(ref)}；原件`] },
+  })
+  const original = '{"next_public_checkpoint":"2026-10-23(Fri) 台股收盤觀察"}'
+  f.write(`${f.ep}/cowork/staged/audience-brief.json`, original)
+  f.write(`${f.ep}/cowork/audience-brief-promotion.json`, { schema_version: 'audience-brief-promotion/v1', episode: f.ep,
+    promoted_at: '2026-10-01T08:00:00Z',
+    staged: { path: `${f.ep}/cowork/staged/audience-brief.json`, sha256: hash(original), bytes: Buffer.byteLength(original) },
+    canonical: { path: `${f.ep}/audience-brief.json`, sha256: hash(original), bytes: Buffer.byteLength(original) } })
+  const revised = () => `{"next_public_checkpoint":${JSON.stringify(checkpoint)},"review":"R3"}\n`
+  if (mode === 'canonical') f.write(`${f.ep}/audience-brief.json`, revised())
+  const runner = f.options.runner
+  f.options.runner = async (file, args, options) => {
+    const result = await runner(file, args, options)
+    if (file === '/bin/bash') {
+      const name = path.basename(args.at(-1)), n = JSON.parse(fs.readFileSync(path.join(f.root, f.job, 'latest.json'))).attempts
+      if (name === `codex-${n}.md`) f.write(`${f.job}/proposal-${n}/audience-brief.json`, revised())
+      const reviewName = name === `codex-${n}.md` ? `codex-review-${n}.json` : name === `confirm-${n}.md` ? `claude-final-${n}.json` : null
+      if (reviewName) {
+        const before = JSON.parse(fs.readFileSync(path.join(f.root, f.job, reviewName)))
+        f.write(`${f.job}/${reviewName}`, { ...before, subject_sha256: deliverySubject(f.root, f.ep, n) })
+      }
+    }
+    return result
+  }
+  return { ...f, revised, setCheckpoint: value => { checkpoint = value; if (mode === 'canonical') f.write(`${f.ep}/audience-brief.json`, revised()) } }
+}
+
+for (const mode of ['proposal', 'canonical']) test(`R3 delivery ${mode} 休市修訂先整組拒絕，合法重交雙審與consumer接受`, async t => {
+  const f = await r3CheckpointDelivery(t, { mode })
+  const original = fs.readFileSync(path.join(f.root, f.ep, 'cowork/staged/audience-brief.json'))
+  const promotion = fs.readFileSync(path.join(f.root, f.ep, 'cowork/audience-brief-promotion.json'))
+  const result = await runDeliveryJob(f.options)
+  assert.equal(result.status, 'DELIVERY_REPAIR_REQUIRED', result.error)
+  assert.match(result.error, /checkpoint.*2026-10-26\(Mon\).*2026-10-27\(Tue\)/su)
+  for (const name of ['research-claude.md', 'research-codex.md', 'editorial-debate.md', 'editorial-thesis.md', 'rundown.md', 'script-focus-contract.json', 'research.md', 'draft.md', 'title-and-description.md']) {
+    assert.equal(fs.existsSync(path.join(f.root, f.ep, name)), false, `整組先驗，不能先寫 ${name}`)
+  }
+  assert.equal(fs.existsSync(path.join(f.root, f.ep, 'cowork/audience-brief-revision.json')), false)
+  assert.equal(fs.existsSync(path.join(f.root, f.ep, 'cowork/audience-brief-revisions')), false)
+  if (mode === 'canonical') assert.equal(fs.readFileSync(path.join(f.root, f.ep, 'audience-brief.json'), 'utf8'), f.revised(), '未知canonical保留')
+  else assert.equal(fs.existsSync(path.join(f.root, f.ep, 'audience-brief.json')), false)
+  assert.equal(result.attempts, 1)
+  assert.equal(f.activity.models, 3, '模型曾接受的非法提案仍必須被機械gate拒絕')
+  const oldAccepted = structuredClone(result.accepted)
+  const oldAcceptedSha = result.accepted_sha256
+  f.setCheckpoint('2026-10-27(Tue) 台股收盤觀察外資買賣超')
+  // 真新input版本才重審，proposal保留舊原件，採用下一輪。
+  f.write(`${f.ep}/cowork/staged/title-and-description.md`, fs.readFileSync(path.join(f.root, f.ep, 'cowork/staged/title-and-description.md'), 'utf8') + '\n驗證點：2026-10-27(Tue) 台股收盤觀察外資買賣超。')
+  const accepted = await runDeliveryJob(f.options)
+  assert.equal(accepted.status, 'DELIVERED', accepted.error)
+  assert.equal(accepted.attempts, 2)
+  assert.equal(f.activity.models, 6)
+  assert.equal(accepted.model_usage_history.length, 6)
+  assert.equal(accepted.superseded_acceptances.at(-1).accepted_sha256, oldAcceptedSha)
+  assert.deepEqual(accepted.superseded_acceptances.at(-1).accepted, oldAccepted)
+  assert.equal(fs.readFileSync(path.join(f.root, f.ep, 'audience-brief.json'), 'utf8'), f.revised())
+  assert.ok(fs.readFileSync(path.join(f.root, f.ep, 'cowork/staged/audience-brief.json')).equals(original))
+  assert.ok(fs.readFileSync(path.join(f.root, f.ep, 'cowork/audience-brief-promotion.json')).equals(promotion))
+  const verified = verifyAudienceBriefRevision(f.root, f.ep, { airDate: '2026-10-23' })
+  assert.equal(verified.ok, true, verified.issues?.join('\n'))
+  assert.equal((await runDeliveryJob(f.options)).attempts, 2)
+  assert.equal(f.activity.models, 6, '同版輪詢不重付費')
+})

@@ -311,7 +311,7 @@ async function briefFixtureHelpers(t) {
   return helpers
 }
 
-async function realWednesday(t, { authorWritesBrief, checkpointFlow = false }) {
+async function realWednesday(t, { authorWritesBrief, checkpointFlow = false, checkpointTexts = null }) {
   const helpers = await briefFixtureHelpers(t)
   const fixture = helpers.makeCodeFirstWedFixture(t, 59)
   const root = fixture.root
@@ -357,14 +357,14 @@ async function realWednesday(t, { authorWritesBrief, checkpointFlow = false }) {
         const values = audienceValuesFromPrompt(prompt, { root, episode: ep })
         assert.ok(values, 'research prompt 必須帶程式算值')
         checkpointAudience = audienceBriefFromValues(values, { episode: ep, checkpoint: '2026-10-27(Tue) 收盤觀察台股量價' })
-        if (checkpointFlow) checkpointAudience.next_public_checkpoint = '2026-10-26(Mon) 收盤觀察台股股價'
+        if (checkpointFlow) checkpointAudience.next_public_checkpoint = checkpointTexts?.[0] ?? '2026-10-26(Mon) 收盤觀察台股股價'
         fs.writeFileSync(staged('audience-brief.json'), briefBytes(checkpointAudience))
       }
     } else {
       if (checkpointFlow) {
-        assert.match(prompt, /2026-10-27\(Tue\)/u, '真 author 必須把 BLOCK 與候選送回下一次模型呼叫')
-        checkpointAudience.next_public_checkpoint = '2026-10-27(Tue) 收盤觀察台股股價'
-        fs.writeFileSync(staged('audience-brief.json'), JSON.stringify(checkpointAudience))
+        if (!checkpointTexts) assert.match(prompt, /2026-10-27\(Tue\)/u, '真 author 必須把 BLOCK 與候選送回下一次模型呼叫')
+        checkpointAudience.next_public_checkpoint = checkpointTexts?.[1] ?? '2026-10-27(Tue) 收盤觀察台股股價'
+        fs.writeFileSync(staged('audience-brief.json'), checkpointTexts && checkpointTexts[0] === checkpointTexts[1] ? briefBytes(checkpointAudience) : JSON.stringify(checkpointAudience))
       }
       fs.writeFileSync(staged('broadcast-script.md'), '# 第一段 大盤週報\n')
       fs.writeFileSync(staged('title-and-description.md'), '# 標題\n')
@@ -531,4 +531,178 @@ for (const text of [
   assert.equal(f.has(f.receipt), false)
   assert.ok(f.read(f.staged).equals(before))
   assert.equal(result.checkpoint_normalization, undefined)
+})
+
+// R3：R2 原件反例與有限台股契約正例，先 RED 再修。
+const r3Rejected = [
+  "2026-10-26(Mon) 台股收盤是否追隨那斯達克",
+  "2026-10-27(Tue) 台股收盤是否追隨那斯達克",
+  "2026-10-26(Mon) 台股收盤看恒生是否同步",
+  "2026-10-27(Tue) 台股收盤看恒生是否同步",
+  "2026-10-26(Mon) 觀察台股是否隨費半反彈",
+  "2026-10-27(Tue) 觀察台股是否隨費半反彈",
+  "2026-10-26(Mon) 台股收盤是否受費半拖累",
+  "2026-10-27(Tue) 台股收盤是否受費半拖累",
+  "2026-10-26(Mon) 觀察台股收盤後恒生期貨走勢",
+  "2026-10-27(Tue) 觀察台股收盤後恒生期貨走勢",
+  "2026-10-26(Mon) 台股收盤後觀察日經是否同步回檔",
+  "2026-10-27(Tue) 台股收盤後觀察日經是否同步回檔",
+  "2026-10-26(Mon) 驗證台股收盤是否連動韓股",
+  "2026-10-27(Tue) 驗證台股收盤是否連動韓股",
+  "2026-10-26(Mon) 台股收盤察看新星交易所波動",
+  "2026-10-27(Tue) 台股收盤察看新星交易所波動",
+  "2026-10-26(Mon) 台股收盤映照銀河行情",
+  "2026-10-27(Tue) 台股收盤映照銀河行情",
+  "2026-10-26(Mon) 台股收盤受陌生股市帶動",
+  "2026-10-27(Tue) 台股收盤受陌生股市帶動",
+  "2026-10-26(Mon) 台股收盤神秘中文對象脫鉤",
+  "2026-10-27(Tue) 台股收盤神秘中文對象脫鉤",
+  "2026-10-23(Fri) 台股收盤後明早再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，明早再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後今晨再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，今晨再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後明夜再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，明夜再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後年底再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，年底再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後季底再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，季底再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後光復節後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，光復節後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後節前再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，節前再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後節後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，節後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後T+2再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，T+2再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後T＋2再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，T＋2再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後隔夜再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，隔夜再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後下一季再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，下一季再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後下回再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，下回再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後稍後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，稍後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後待結算日再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，待結算日再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後下個交易日再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，下個交易日再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後隔一個交易日再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，隔一個交易日再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後補假後首個交易日再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，補假後首個交易日再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後該週最後一個TWSE交易日再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，該週最後一個TWSE交易日再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後等三天再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，等三天再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後第三天再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，第三天再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後72小時後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，72小時後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後三個工作天後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，三個工作天後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後次週再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，次週再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後一週內再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，一週內再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後連假後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，連假後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後周末後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，周末後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後隔三天再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，隔三天再驗證外資是否回補"
+]
+const r3Accepted = [
+  "2026-10-27(Tue) 台股收盤驗證加權指數能否站上20日均線",
+  "2026-10-27(Tue) 台股收盤驗證台積電能否站上月線",
+  "2026-10-27(Tue) 台股收盤驗證台積電是否跌破5日線",
+  "2026-10-27(Tue) 台股收盤觀察欣興與南電外資買賣超",
+  "2026-10-27(Tue) 台股收盤的下一期對帳單",
+  "2026-10-27(Tue) 台股收盤觀察第三季財報",
+  "2026-10-27(Tue) 台股收盤觀察第1季財報",
+  "2026-10-27(Tue) 台股收盤觀察Q3財報",
+  "2026-10-27(Tue) 台股收盤比較EPS1.5元與毛利率10.2%",
+  "2026-10-27(Tue) 台股收盤觀察台積電外資買賣超",
+  "2026-10-27(Tue) 台股收盤驗證加權指數是否站穩月線",
+  "2026-10-27(Tue) 台股收盤觀察台積電第三季財報後股價反應",
+  "2026-10-27(Tue) 台股收盤觀察外資對台積電買賣超",
+  "2026-10-27(Tue) 台股收盤比較CCL族群與大盤",
+  "2026-10-27(Tue) 台股收盤觀察20日均線及法說後外資買賣超",
+  "2026-10-27(Tue) 台股盤前盤後觀察外資買賣超",
+  "2026-10-27(Tue) 台股開盤前觀察台積電",
+  "2026-10-27(Tue) 台股收盤後觀察台積電季線與年線",
+  "2026-10-27(Tue) 台股收盤觀察CCL族群外資是否續買",
+  "2026-10-27(Tue) 台股收盤觀察AI族群外資是否續買",
+  "2026-10-27(Tue) 台股收盤觀察PCB族群外資是否續買",
+  "2026-10-27(Tue) 台股收盤觀察ABF族群外資是否續買",
+  "2026-10-27(Tue) 台股收盤觀察CoWoS族群外資是否續買",
+  "2026-10-27(Tue) 台股收盤比較第1季EPS1.5元與Q3毛利率10.2%",
+  "2026-10-27(Tue) 台股收盤觀察法說會後外資買賣超",
+  "2026-10-27(Tue) 台股收盤觀察財報後外資買賣超"
+]
+for (const text of r3Rejected) test(`R3 拒絕且無TWSE候選 ${text}`, async t => {
+  const f = unitRoot(t, { slot: 'fri', ep: 'ep66' })
+  const registry = JSON.parse(f.read('episode-registry.json'))
+  registry.episodes.ep66.air_date = '2026-10-23'
+  f.write('episode-registry.json', registry)
+  f.write('ep66/research-mainline-trading-calendar-2026-10-23.json', fs.readFileSync(path.join(TOOLS, 'fixtures/research-mainline/twse-holiday-schedule-2026.json')))
+  const brief = audienceBriefFromValues(f.values, { episode: f.ep })
+  brief.next_public_checkpoint = text
+  const producer = f.stage(brief), before = f.read(f.staged)
+  const result = f.promote({ producers: [producer] })
+  assert.equal(result.status, 'INVALID', JSON.stringify(result))
+  assert.equal(result.checkpoint_normalization, undefined)
+  assert.equal(f.has(f.canonical), false)
+  assert.equal(f.has(f.receipt), false)
+  assert.ok(f.read(f.staged).equals(before))
+})
+for (const text of r3Accepted) test(`R3 合法保留exact bytes ${text}`, async t => {
+  const f = unitRoot(t, { slot: 'fri', ep: 'ep66' })
+  const registry = JSON.parse(f.read('episode-registry.json'))
+  registry.episodes.ep66.air_date = '2026-10-23'
+  f.write('episode-registry.json', registry)
+  f.write('ep66/research-mainline-trading-calendar-2026-10-23.json', fs.readFileSync(path.join(TOOLS, 'fixtures/research-mainline/twse-holiday-schedule-2026.json')))
+  const brief = audienceBriefFromValues(f.values, { episode: f.ep })
+  brief.next_public_checkpoint = text
+  const producer = f.stage(brief), before = f.read(f.staged)
+  const result = f.promote({ producers: [producer] })
+  assert.equal(result.status, 'PROMOTED', JSON.stringify(result))
+  assert.ok(f.read(f.canonical).equals(before))
+  assert.equal(sha(f.read(f.canonical)), sha(before))
+  assert.equal(f.promote({ producers: [producer] }).status, 'ALREADY_PROMOTED')
+})
+
+for (const action of ['台股收盤是否追隨那斯達克', '台股收盤看恒生是否同步', '觀察台股是否隨費半反彈', '台股收盤是否受費半拖累', '觀察台股收盤後恒生期貨走勢', '台股收盤後觀察日經是否同步回檔', '驗證台股收盤是否連動韓股', '台股收盤映照未命名行情']) {
+  test(`R3 author全鏈不把跨市場重交開市日升格 ${action}`, async t => {
+    const run = await realWednesday(t, { authorWritesBrief: true, checkpointFlow: true,
+      checkpointTexts: [`2026-10-26(Mon) ${action}`, `2026-10-27(Tue) ${action}`] })
+    const promotions = run.result.steps.filter(step => step.label === 'audience-brief-promotion')
+    assert.deepEqual(promotions.map(step => step.status), ['INVALID', 'INVALID'])
+    for (const step of promotions) {
+      assert.equal(step.checkpoint_normalization, undefined)
+      assert.doesNotMatch((step.errors ?? []).join('\n'), /交易觀察候選為/u)
+    }
+    assert.equal(fs.existsSync(path.join(run.root, run.ep, 'audience-brief.json')), false)
+    assert.equal(fs.existsSync(path.join(run.root, run.ep, AUDIENCE_BRIEF_PROMOTION_RECEIPT)), false)
+    const card = await runCardJob({ podcastDir: run.root, workspaceRoot: run.root, episodeArg: run.ep, now: new Date('2026-09-30T08:45:00Z'), check: true })
+    assert.equal(card.waiting_inputs?.[0]?.role, 'episode_editorial', JSON.stringify(card))
+  })
+}
+for (const relative of ['光復節後', '明早', '年底', 'T＋2']) test(`R3 author全鏈同句時間不借日期 ${relative}`, async t => {
+  const text = `2026-10-23(Fri) 台股收盤後${relative}再驗證外資是否回補`
+  const run = await realWednesday(t, { authorWritesBrief: true, checkpointFlow: true, checkpointTexts: [text, text] })
+  const promotions = run.result.steps.filter(step => step.label === 'audience-brief-promotion')
+  assert.deepEqual(promotions.map(step => step.status), ['INVALID', 'INVALID'])
+  assert.equal(fs.existsSync(path.join(run.root, run.ep, 'audience-brief.json')), false)
+})
+for (const action of ['台股收盤驗證加權指數能否站上20日均線', '台股收盤觀察CCL族群外資是否續買', '台股收盤觀察欣興與南電外資買賣超']) test(`R3 author全鏈合法自然句與card consumer ${action}`, async t => {
+  const text = `2026-10-27(Tue) ${action}`
+  const run = await realWednesday(t, { authorWritesBrief: true, checkpointFlow: true, checkpointTexts: [text, text] })
+  assert.deepEqual(run.result.steps.filter(step => step.label === 'audience-brief-promotion').map(step => step.status), ['PROMOTED', 'ALREADY_PROMOTED'])
+  const canonical = fs.readFileSync(path.join(run.root, run.ep, 'audience-brief.json'))
+  assert.ok(canonical.equals(fs.readFileSync(path.join(run.root, run.ep, 'cowork/staged/audience-brief.json'))))
+  const card = await runCardJob({ podcastDir: run.root, workspaceRoot: run.root, episodeArg: run.ep, now: new Date('2026-09-30T08:45:00Z'), check: true })
+  assert.notEqual(card.waiting_inputs?.[0]?.role, 'episode_editorial', JSON.stringify(card))
 })

@@ -175,17 +175,21 @@ export function promoteFridayEvents({
   const canonical = pairStates(root, rootReal, episode, 'canonical')
   const staged = pairStates(root, rootReal, `${episode}/${STAGED_DIR}`, 'staged')
   if (staged.all) {
+    const normalized = [], rejected = []
     for (const name of FRIDAY_EVENT_FILES) {
       try {
-        staged.states[name].bytes = normalizeCheckpointDocument(staged.states[name].bytes, {
+        normalized.push([name, normalizeCheckpointDocument(staged.states[name].bytes, {
           kind: 'events', podcastDir: root, episodeArg: episode, airDate: contract.registry.air_date,
-        }).bytes
+        }).bytes])
       } catch (error) {
         const blocked = new FridayEventPromotionError(`staged ${name} checkpoint：${error.message}`)
         if (error.checkpoint_normalization) blocked.checkpoint_normalization = error.checkpoint_normalization
-        throw blocked
+        rejected.push(blocked)
       }
     }
+    // 整對先證明語意／市場／年份，不能由前一檔休市短路而給下一檔錯誤的TWSE提案。
+    if (rejected.length) throw rejected.find(error => !error.checkpoint_normalization) ?? rejected[0]
+    for (const [name, bytes] of normalized) staged.states[name].bytes = bytes
   }
   const receipt = (state, extra = {}) => ({
     status: 'PASS', episode, state, files: FRIDAY_EVENT_FILES.map((name) => `${episode}/${name}`), ...extra,

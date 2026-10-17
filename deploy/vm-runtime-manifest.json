@@ -111,7 +111,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "ce4b8717f43863fbce2939d1f71726730361d023608464e6a52f11cc04956ea1"
+      "sha256": "f5f9aa32c08a408d92ce20b6e187b8afee7184aa55aec35320b5a23ae2a3cbcc"
     },
     {
       "path": "podcast/data/biaotai-policy-q34-r7-2026-10-11.json",
@@ -555,7 +555,7 @@
     },
     {
       "path": "podcast/tools/lib/audience-brief-revision.mjs",
-      "sha256": "e79ce66af02328f501f0203bf6f87d6b8c52ff6cb1f0cf704fa86faae185f50c"
+      "sha256": "e8491dbfe59d0b0a5ab07f50f0b93c7bdae78ca3604be9e0ac84f735d8eb8ac5"
     },
     {
       "path": "podcast/tools/lib/audience-tone-contract.mjs",
@@ -1187,7 +1187,7 @@
     },
     {
       "path": "podcast/tools/lib/trading-checkpoint.mjs",
-      "sha256": "07e4ce17235b405fae35a35dc136755b389ba3736098bf53505408c2555be85b"
+      "sha256": "a4511ef3e0ba4ea277ef01791065a6d30e95a091164527dd6c449b31da9cbabb"
     },
     {
       "path": "podcast/tools/lib/transcript-authority.mjs",
@@ -1371,7 +1371,7 @@
     },
     {
       "path": "podcast/tools/promote-friday-events.mjs",
-      "sha256": "62b1da74a467c34615f5db73d1f05d8c47f9309fe191283165583c9491afe734"
+      "sha256": "ef8e875f3b609c5b369dbc8bc3e1471b0da312ec2af402a8292cfb2cd8230575"
     },
     {
       "path": "podcast/tools/public-release-context.py",
@@ -1475,7 +1475,7 @@
     },
     {
       "path": "podcast/tools/run-podcast-delivery-job.mjs",
-      "sha256": "0dfd3c527145b798d01cc6b7ba1657f747248511cc85b64a5dded798c96d93f6"
+      "sha256": "b4226635734b3228703876548b892de27df58f78f8800be55d90eb7e307dbf97"
     },
     {
       "path": "podcast/tools/run-podcast-inbox-job.mjs",

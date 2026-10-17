@@ -156,11 +156,13 @@ for (const scenario of ['null', 'missing', 'string', 'float', 'out-of-range', 'z
     bindResearchCardOwner(f.root, 'ep60')
     const deadPid = spawnSync(process.execPath, ['-e', '0']).pid
     const kind = scenario.replace('writer-', '')
-    const values = { null: null, string: 'abc', float: 1.5, 'out-of-range': 2 ** 31, zero: 0, negative: -1, EPERM: deadPid, EIO: deadPid }
+    const writer = scenario.startsWith('writer-')
+    const writerPid = spawnSync(process.execPath, ['-e', '0']).pid
+    const targetPid = writer ? writerPid : deadPid
+    const values = { null: null, string: 'abc', float: 1.5, 'out-of-range': 2 ** 31, zero: 0, negative: -1, EPERM: targetPid, EIO: targetPid }
     const metadata = kind === 'missing' ? {} : { pid: values[kind] }
     const leaseFile = path.join(f.root, 'data/research-card-jobs/ep60/guard-lease.json')
     const writerFile = path.join(f.root, 'data/card-jobs/ep60/.worker-lock/owner.json')
-    const writer = scenario.startsWith('writer-')
     f.write('data/research-card-jobs/ep60/guard-lease.json', { ...(writer ? { pid: deadPid } : metadata), token: held.token })
     if (scenario === 'writer-owner-missing') fs.mkdirSync(path.dirname(writerFile), { recursive: true })
     else if (writer) f.write('data/card-jobs/ep60/.worker-lock/owner.json', kind === 'null-owner' ? null : { ...metadata, started_at: '2026-10-02T22:00:00+08:00', lease: 'a'.repeat(64) })
@@ -169,7 +171,7 @@ for (const scenario of ['null', 'missing', 'string', 'float', 'out-of-range', 'z
     const seen = []
     const kill = process.kill
     if (['EPERM', 'EIO'].includes(kind)) process.kill = (pid, signal) => {
-      if (pid === deadPid) throw Object.assign(Error(`fixture ${kind}`), { code: kind })
+      if (pid === targetPid) throw Object.assign(Error(`fixture ${kind}`), { code: kind })
       return kill(pid, signal)
     }
     try {
@@ -177,7 +179,7 @@ for (const scenario of ['null', 'missing', 'string', 'float', 'out-of-range', 'z
         const tick = await runCardJob({ podcastDir: f.root, workspaceRoot: f.root, episodeArg: 'ep60', now: new Date('2026-10-03T00:30:00+08:00'), diskSpace: () => ({ ok: true }), producerBusy: () => false, runner: offlineRunner(seen) })
         assert.ok(fs.existsSync(leaseFile), 'unknown owner must retain guard lease')
         assert.deepEqual(fs.readFileSync(leaseFile), before, 'unknown owner must retain exact lease bytes')
-        assert.ok(['PROCESS_WAITING', 'INPUT_BLOCKED'].includes(tick.research_lane?.status), JSON.stringify(tick))
+        assert.equal(tick.research_lane?.status, 'PROCESS_WAITING', JSON.stringify(tick))
         if (writerBefore) assert.deepEqual(fs.readFileSync(writerFile), writerBefore)
         else if (writer) assert.equal(fs.existsSync(writerFile), false)
         assert.deepEqual(seen, [], 'unknown owner must never launch a model')

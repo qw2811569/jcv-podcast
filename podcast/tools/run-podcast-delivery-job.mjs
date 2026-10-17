@@ -18,7 +18,7 @@ import { inspectWednesdayFixedUnits } from './lib/wednesday-sector-board.mjs'
 import { lineDiff, renderHunks, factTokens, headings, renderRevisionDiff, REVISION_DIFF_FILES } from './lib/revision-diff.mjs'
 import { parseModelUsage, readModelLogSlice } from './lib/model-usage.mjs'
 import { voiceDefenseCandidates } from './lib/voice-defense-candidates.mjs'
-import { recordAudienceBriefRevision } from './lib/audience-brief-revision.mjs'
+import { recordAudienceBriefRevision, validateAudienceRevisionCheckpoint } from './lib/audience-brief-revision.mjs'
 import { SUPPORT, COPIES } from './lib/delivery-proposal-files.mjs'
 import { signedDeliveryReview as signed, verifiedFacts } from './lib/delivery-review-signature.mjs'
 import { resolveWednesdayMarketProjection } from './lib/wednesday-market-projection.mjs'
@@ -176,6 +176,7 @@ export function adoptDelivery(root, ep, proposal) {
   for (const [name, item] of Object.entries(proposal)) {
     const current = fingerprint(root, `${ep}/${name}`)
     if (![item.before, item.after].includes(current) || fingerprint(root, item.source) !== item.after) throw Error(`DELIVERY_ADOPTION_DRIFT ${name}`)
+    if (name === 'audience-brief.json') validateAudienceRevisionCheckpoint({ root, ep, bytes: fs.readFileSync(safeFile(root, item.source)) })
   }
   for (const [name, item] of Object.entries(proposal)) {
     if (fingerprint(root, `${ep}/${name}`) === item.after) continue

@@ -14,6 +14,8 @@ import { podcastAuthorRole } from './podcast-author-policy.mjs'
 import { renderRevisionDiff, REVISION_DIFF_FILES } from './revision-diff.mjs'
 import { baselineWitnessIssue } from './revision-baseline.mjs'
 import { validateBoundMethodManifest } from './bound-method-snapshots.mjs'
+import { checkpointBriefPolicy, normalizeCheckpointDocument } from './trading-checkpoint.mjs'
+import { loadEpisodeContract } from './episode-contract.mjs'
 
 export const AUDIENCE_BRIEF_REVISION_SCHEMA = 'audience-brief-revision/v1'
 const POINTER_SCHEMA = 'audience-brief-revision-pointer/v1'
@@ -25,6 +27,16 @@ const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 const digest = value => sha(JSON.stringify(value))
 const pointerPath = ep => `${ep}/cowork/audience-brief-revision.json`
 const revisionDir = ep => `${ep}/cowork/audience-brief-revisions`
+
+// 所有修訂入口共用原checkpoint契約；無policy的已消費brief不追溯。
+// 日期只取既有episode contract，不能用收據或提案自填的air_date改變policy。
+export function validateAudienceRevisionCheckpoint({ root, ep, bytes, airDate }) {
+  const context = { podcastDir: root, episodeArg: ep }
+  if (checkpointBriefPolicy(context) === false) return
+  const contract = loadEpisodeContract(context)
+  if (airDate !== undefined && airDate !== contract.registry.air_date) throw Error('AUDIENCE_REVISION_AIR_DATE_DRIFT')
+  normalizeCheckpointDocument(bytes, { ...context, kind: 'audience', airDate: contract.registry.air_date })
+}
 
 // Root-contained relative path; every component must exist as a non-symlink.
 function safePath(root, relative, prefix = '') {
@@ -308,6 +320,7 @@ export function recordAudienceBriefRevision({ root, ep, airDate, accepted, accep
   const promotionBytes = regularBytes(root, promotionPath)
   const promotion = JSON.parse(promotionBytes)
   const audienceBytes = regularBytes(root, audiencePath)
+  validateAudienceRevisionCheckpoint({ root, ep, bytes: audienceBytes, airDate })
   const audienceSha = sha(audienceBytes)
   if (audienceSha !== item.after) throw Error('AUDIENCE_REVISION_ADOPTED_MISMATCH')
   if (promotion.canonical?.sha256 === audienceSha) return null
@@ -439,6 +452,7 @@ function verifyRecordChain(root, ep, recordPath, recordSha, { airDate, current =
       later = recordedAt
       const snap = record.audience?.snapshot
       if (sha(regularBytes(root, snap?.path, dir)) !== record.audience.sha256 || snap.sha256 !== record.audience.sha256) throw Error('受眾簡報快照不符')
+      validateAudienceRevisionCheckpoint({ root, ep, bytes: regularBytes(root, snap.path, dir), airDate: record.air_date })
       checkAcceptance(root, ep, record, dir)
       if (record.acceptance.accepted_snapshot && JSON.parse(regularBytes(root, record.acceptance.accepted_snapshot.path, dir)).proposal?.['audience-brief.json']?.after !== record.audience.sha256) throw Error('採用提案未包含這一版受眾簡報')
       if (!(Date.parse(record.acceptance.review_finished_at) <= recordedAt)) throw Error('審查完成晚於記錄')

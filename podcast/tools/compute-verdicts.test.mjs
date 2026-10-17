@@ -14,6 +14,9 @@ const fixtureFiles = [
   'tools/compute-verdicts.mjs',
   'tools/init-reveal-adjudication.mjs',
   'tools/lib/friday-copy-amendment.mjs',
+  'tools/lib/card-writer-lease.mjs',
+  'tools/lib/research-card-lane.mjs',
+  'tools/lib/episode-contract.mjs',
   'tools/lib/friday-release-markers.mjs',
   'tools/lib/ep62-reselection.mjs',
   'tools/lib/ep62-copy-cleanup.mjs',
@@ -100,7 +103,7 @@ test('fixture 靜態依賴閉包完整；漏 transport 或 threshold 必須失�
   const closure = JSON.parse(complete.stdout)
   assert.deepEqual(closure, fixtureFiles.filter(file => file.endsWith('.mjs')).sort())
   console.log('FIXTURE_IMPORT_CLOSURE ' + JSON.stringify(closure))
-  for (const missing of ['tools/lib/official-vm-transport.mjs', 'tools/lib/threshold-grammar.mjs']) {
+  for (const missing of ['tools/lib/official-vm-transport.mjs', 'tools/lib/threshold-grammar.mjs', 'tools/lib/card-writer-lease.mjs']) {
     const target = path.join(fixture.podcastDir, missing)
     fs.unlinkSync(target)
     const broken = inspectFixtureImports(fixture.podcastDir)

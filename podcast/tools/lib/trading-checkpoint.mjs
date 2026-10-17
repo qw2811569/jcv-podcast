@@ -8,7 +8,7 @@ import {
 } from './research-mainline-strategy.mjs'
 
 export const CHECKPOINT_CALENDAR_SINCE = '2026-10-18'
-export const CHECKPOINT_RULE = 'checkpoint-policy/v1: 交易觀察 checkpoint 只用已綁 path／SHA／year 的 TWSE CALENDAR 原始 holidaySchedule；非開市日先 BLOCK，只提供下一開市候選，確認語意後重新交 staged，禁止自動移動事件日。公布／公告／舉行等 calendar date 只驗有效日期與星期、保留原日，不要求同年交易日曆。每個日期與動作以逗號或句號等標點分句、每句自帶 YYYY-MM-DD(Ddd)，不可借獨立 checkpoint 補日期；除完整日期外不得另藏時間單位或序數，財務期間與指標除外。交易觀察必須明寫台股或 TWSE；多對象比較只接受可辨識的台股市場與財務指標，未知／混合市場須拆成各自明確日期與市場的分句，其他市場或市場不明不提供 TWSE 候選。混寫、相對日期、缺年、跨年未知、來源缺失或 invalid 一律 BLOCK。audience 升格保持 staged exact bytes，不重排 JSON。'
+export const CHECKPOINT_RULE = 'checkpoint-policy/v1: 交易觀察 checkpoint 只用已綁 path／SHA／year 的 TWSE CALENDAR 原始 holidaySchedule；非開市日先 BLOCK，只提供下一開市候選，確認語意後重新交 staged，禁止自動移動事件日。公布／公告／舉行等 calendar date 只驗有效日期與星期、保留原日，不要求同年交易日曆。每個日期與動作以逗號或句號等標點分句、每句自帶 YYYY-MM-DD(Ddd)，不可借獨立 checkpoint 補日期；除完整日期外不得另藏時間單位或序數，財務期間與指標除外。交易觀察必須明寫台股或 TWSE；多對象比較只接受可辨識的台股市場與財務指標，未知／混合市場須拆成各自明確日期與市場的分句，其他市場或市場不明不提供 TWSE 候選。交易句採有限台股詞法，未辨識詞彙請簡化重交，例如完整日期＋台股收盤觀察外資買賣超；技術線、財務量測與已辨識台股公司／族群可用。混寫、相對日期、缺年、跨年未知、來源缺失或 invalid 一律 BLOCK。audience 升格保持 staged exact bytes，不重排 JSON。'
 const PIN_PREFIX = 'checkpoint CALENDAR 原件：'
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
@@ -106,23 +106,38 @@ export function nextCheckpointTradingDay(calendar, value) {
   throw Error('checkpoint calendar 找不到下一開市日')
 }
 
-// 只遮掉明確的財務期間／量測，不遮動作或時間連接詞。
-// 時間驗證看剩餘的維度／序數，避免用相對日期短語清單猜語意。
+// 先辨識完整量測token，避免「站上月線」的「上月」被誤當相對日期。
+// 季別只有緊接財務資料才是背景；「下一季」不是財務期間。
 const FULL_DATE = /\d{4}-\d{2}-\d{2}(?:\([A-Za-z]{3}\))?/gu
 function withoutFinancialMeasures(text) {
   return text
     .replace(/\d+(?:\.\d+)?\s*-\s*\d+(?:\.\d+)?\s*[%％]/gu, '')
-    .replace(/[一二三四五六七八九十百兩\d]+\s*日(?:均線|移動平均線|平均線)/gu, '')
-    .replace(/[一二三四五六七八九十兩\d、]+月(?:營收|平均|拉貨)/gu, '')
+    .replace(/[一二三四五六七八九十百兩\d]+\s*日(?:移動平均線|平均線|均線|線)/gu, '')
+    .replace(/月線|季線|年線/gu, '')
+    .replace(/(?:第?[一二三四1-4]季|Q[1-4])(?:財報|營收|獲利)(?:之)?後/gu, '背景')
+    .replace(/(?:第?[一二三四1-4]季|Q[1-4])(?:財報|營收|獲利)/gu, '')
+    .replace(/(?:第?[一二三四1-4]季|Q[1-4])(?=EPS|毛利率|本益比)/gu, '')
+    .replace(/月營收|[一二三四五六七八九十兩\d、]+月(?:營收|平均|拉貨)/gu, '')
     .replace(/庫存週轉(?:周期)?/gu, '')
+    .replace(/下一期對帳單/gu, '對帳單')
     .replace(/\d+\.\d+\s*(?:[%％]|億元|百萬元|萬元|元|億|萬|倍|趴)/gu, '')
+}
+
+// 只有這些錨點明確屬同日，或已發生事件的背景；其他前/後不猜日期。
+const SAME_DAY_ANCHOR = /收盤後|開盤前|盤前|盤後/gu
+const PAST_EVENT_ANCHOR = /(?:法說(?:會)?|財報|營收|演說|公告)(?:之)?後/gu
+function withoutBackgroundAnchors(text) {
+  return text.replace(PAST_EVENT_ANCHOR, '背景').replace(SAME_DAY_ANCHOR, '背景')
 }
 
 function dateMentions(text) {
   if (typeof text !== 'string') throw Error('checkpoint 文字必須是 string')
   const matches = [...text.matchAll(FULL_DATE)]
-  const remainder = withoutFinancialMeasures(text.replace(FULL_DATE, ''))
-  const missing = remainder.match(/\d{1,2}\s*[\/月-]\s*\d{1,2}|(?:0?[1-9]|1[0-2])\.(?:0?[1-9]|[12]\d|3[01])|[０-９]{4}[－-]|[一二三四五六七八九十百兩半\d]+\s*(?:個)?\s*[日號月年時分秒]|交易日|工作日|工作天|營業日|開市日|星期|禮拜|小時|分鐘|秒鐘|天|週|周|假[前後]|第|首個|最後|(?:下|隔|本|上|次|當|翌|明|今|昨|後|前)(?:個)?[日月年晚]|月[底末初中]/u)
+  const remainder = withoutBackgroundAnchors(withoutFinancialMeasures(text)
+    // 明確完整日期的公布期限仍是calendar錨點，不推斷下一日。
+    .replace(/(\d{4}-\d{2}-\d{2}\([A-Za-z]{3}\))\s*前(?=公布|公告|發布|發佈)/gu, '$1')
+    .replace(FULL_DATE, ''))
+  const missing = remainder.match(/\d{1,2}\s*[\/月-]\s*\d{1,2}|(?:0?[1-9]|1[0-2])\.(?:0?[1-9]|[12]\d|3[01])|[０-９]{4}[－-]|[一二三四五六七八九十百兩半\d]+\s*(?:個)?\s*[日號月年時分秒]|交易日|工作日|工作天|營業日|開市日|星期|禮拜|小時|分鐘|秒鐘|天|週|周|假[前後]|第|首個|最後|(?:下|隔|本|上|次|當|翌|明|今|昨|後|前)(?:個)?[日月年季早晨夜晚]|[年季月週周][底末初中]|T\s*[+＋]\s*\d+|前|後|節/u)
   if (missing) throw Error(`checkpoint 日期缺年份或額外時間單位／序數不明：「${missing[0]}」，每個日期與動作須分句並自帶 YYYY-MM-DD(Ddd)`)
   return matches.map(match => {
     const date = match[0].slice(0, 10)
@@ -133,22 +148,25 @@ function dateMentions(text) {
   })
 }
 
-// 多對象／市場比較採保守契約：去除日期、台股名稱、已知量測與連接詞後，
-// 仍有未辨識對象就要求重交，不能靠 FOREIGN_MARKET 清單推定它屬於台股。
+// 有限checkpoint語言：整個交易分句都要能由台股主詞、已知量測與動作組成。
+// 不以比較關係詞決定是否檢查，不以foreign黑名單推定其餘都是台股。
+// 這不是任意自然語言parser；無法完整消費時要求主筆簡化重交。
+const TAIWAN_CHECKPOINT_TOKEN = /(?:台股(?:指數)?|TWSE|加權(?:指數)?|櫃買(?:指數)?|大盤|台積電|欣興|南電|(?:CCL|AI(?:伺服器)?|PCB|ABF|CoWoS|半導體)(?:族群|類股)?|族群|類股|供應商|先前事件|背景|當日|收盤|開盤|交易|股價反應|股價|量價|價量|市場反應|觀察|比較|反映|相對強弱|強弱|走勢|外資|投信|法人|買賣超|量能|成交(?:額|量)?|驗證|追蹤|對帳單|對帳|回補|是否|能否|續買|續強|轉正|站上|站穩|跌破|EPS|毛利率|本益比|營收|平均|拉貨|成長區間|與|和|及|跟|對照|對比|相對|強於|弱於|領先|落後|vs|對|再|以|於|的|[\s、/&%％\d.元億萬倍趴])/yiu
 function assertSingleTaiwanMarket(text, field) {
   if (!TAIWAN_MARKET.test(text)) throw Error(`${field} 交易觀察必須明寫台股或 TWSE，其他市場或市場不明不可套 TWSE calendar`)
-  const body = text.replace(FULL_DATE, '')
-  if (!/比|較|與|和|及|跟|對|相對|強於|弱於|領先|落後|[、/&]|\bvs\b|指數|市場|[A-Za-z]{2,}/iu.test(body.replace(/TWSE|EPS/gu, ''))) return
-  const unknown = withoutFinancialMeasures(body)
-    .replace(/台股(?:指數)?|TWSE|加權(?:指數)?|櫃買(?:指數)?/gu, '')
-    .replace(/先前事件|收盤|開盤|交易|股價|量價|價量|市場反應|觀察|比較|反映|相對強弱|強弱|走勢|外資|投信|法人|買賣超|量能|成交(?:額|量)?|驗證|追蹤|對帳|回補|供應商|是否|續強|轉正|EPS|毛利率|本益比|營收|平均|拉貨|成長區間/gu, '')
-    .replace(/與|和|及|跟|對照|對比|對|相對|強於|弱於|領先|落後|vs|再|以|於|後|前|能否|[\s、/&%％\d.元億萬倍趴]/giu, '')
-  if (unknown) throw Error(`${field} 跨市場或多對象比較無法確認排他台股契約，請分開市場與完整日期；未知對象不可取得 TWSE 候選`)
+  const body = withoutBackgroundAnchors(withoutFinancialMeasures(text.replace(FULL_DATE, '')))
+  TAIWAN_CHECKPOINT_TOKEN.lastIndex = 0
+  let cursor = 0
+  while (cursor < body.length) {
+    const token = TAIWAN_CHECKPOINT_TOKEN.exec(body)
+    if (!token) throw Error(`${field} 跨市場或未辨識checkpoint詞彙，無法證明排他台股契約，請分開市場與完整日期或簡化動作；未知對象不可取得 TWSE 候選`)
+    cursor = TAIWAN_CHECKPOINT_TOKEN.lastIndex
+  }
 }
 
 function intent(text, field) {
   // 已發生事件可以作為交易觀察的背景，不能因此把公布日移到交易日。
-  const classified = text.replace(/(?:法說(?:會)?|財報|營收|演說|公告)(?:之)?後/gu, '先前事件')
+  const classified = withoutFinancialMeasures(text).replace(PAST_EVENT_ANCHOR, '先前事件')
   if (TRADING.test(classified) && FOREIGN_MARKET.test(classified)) throw Error(`${field} 跨市場交易觀察不可套 TWSE calendar，請分開市場與日期`)
   if (TRADING.test(classified) && EVENT.test(classified)) throw Error(`${field} 混寫 calendar date 與交易觀察，請分開日期與動作`)
   if (TRADING.test(classified)) {
@@ -178,6 +196,7 @@ export function normalizeCheckpointDocument(bytes, { kind, podcastDir, episodeAr
     // event.date／純公告是 Gregorian 日期；只有交易觀察需同年 TWSE 原件。
     if (type === 'trading' && !isResearchMainlineTradingDay(calendar, date)) rejectClosed(field, date)
   }
+  const observations = []
   const inspectText = (text, field, { checkpoint = null } = {}) => {
     const mentions = dateMentions(text)
     if (!mentions.length) throw Error(`${field} checkpoint 每個動作須自帶完整日期年份，不可借獨立 checkpoint 補日期`)
@@ -195,7 +214,7 @@ export function normalizeCheckpointDocument(bytes, { kind, podcastDir, episodeAr
     }
     if (checkpoint && !targetSeen) throw Error(`${field} 必須明寫 checkpoint ${checkpointDateLabel(checkpoint)} 的動作，不從另一事件日推斷`)
     // 全部分句先證明日期歸屬與市場，才可回傳任何 TWSE 休市候選。
-    for (const { date, type } of actions) validateDate(date, type, field)
+    for (const { date, type } of actions) observations.push({ date, type, field })
   }
   if (kind === 'audience') {
     inspectText(document.next_public_checkpoint, 'next_public_checkpoint')
@@ -214,6 +233,9 @@ export function normalizeCheckpointDocument(bytes, { kind, podcastDir, episodeAr
       inspectText(event[key], `${field}.${key}`, { checkpoint: event.checkpoint })
     }
   } else throw Error('checkpoint document kind invalid')
+  // 先遍歷全部交易年份／原件契約，確認沒有未知年，再回報第一個合法台股休市候選。
+  const closed = observations.filter(({ date, type }) => type === 'trading' && !isResearchMainlineTradingDay(calendar, date))
+  if (closed.length) rejectClosed(closed[0].field, closed[0].date)
   const provenance = { schema_version: 'trading-checkpoint-normalization/v1', original_sha256: sha(original), original_base64: original.toString('base64'), calendar: ref, changes: [] }
   if (kind === 'events') document.checkpoint_normalization = provenance
   return { document, provenance, bytes: kind === 'audience' ? original : Buffer.from(`${JSON.stringify(document, null, 2)}\n`) }

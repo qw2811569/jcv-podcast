@@ -587,3 +587,224 @@ for (const variant of ['calendar-date', 'calendar-text', 'cross-year-trading', '
     assert.ok(inspectFridayEventDocuments({ review, forward, contract, podcastDir: f.podcastDir, draft: null }).some(x => /沿用|drift/u.test(x)))
   })
 }
+
+// R3：R2 原件反例與有限台股契約正例，先 RED 再修。
+const r3Rejected = [
+  "2026-10-26(Mon) 台股收盤是否追隨那斯達克",
+  "2026-10-27(Tue) 台股收盤是否追隨那斯達克",
+  "2026-10-26(Mon) 台股收盤看恒生是否同步",
+  "2026-10-27(Tue) 台股收盤看恒生是否同步",
+  "2026-10-26(Mon) 觀察台股是否隨費半反彈",
+  "2026-10-27(Tue) 觀察台股是否隨費半反彈",
+  "2026-10-26(Mon) 台股收盤是否受費半拖累",
+  "2026-10-27(Tue) 台股收盤是否受費半拖累",
+  "2026-10-26(Mon) 觀察台股收盤後恒生期貨走勢",
+  "2026-10-27(Tue) 觀察台股收盤後恒生期貨走勢",
+  "2026-10-26(Mon) 台股收盤後觀察日經是否同步回檔",
+  "2026-10-27(Tue) 台股收盤後觀察日經是否同步回檔",
+  "2026-10-26(Mon) 驗證台股收盤是否連動韓股",
+  "2026-10-27(Tue) 驗證台股收盤是否連動韓股",
+  "2026-10-26(Mon) 台股收盤察看新星交易所波動",
+  "2026-10-27(Tue) 台股收盤察看新星交易所波動",
+  "2026-10-26(Mon) 台股收盤映照銀河行情",
+  "2026-10-27(Tue) 台股收盤映照銀河行情",
+  "2026-10-26(Mon) 台股收盤受陌生股市帶動",
+  "2026-10-27(Tue) 台股收盤受陌生股市帶動",
+  "2026-10-26(Mon) 台股收盤神秘中文對象脫鉤",
+  "2026-10-27(Tue) 台股收盤神秘中文對象脫鉤",
+  "2026-10-23(Fri) 台股收盤後明早再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，明早再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後今晨再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，今晨再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後明夜再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，明夜再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後年底再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，年底再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後季底再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，季底再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後光復節後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，光復節後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後節前再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，節前再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後節後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，節後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後T+2再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，T+2再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後T＋2再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，T＋2再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後隔夜再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，隔夜再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後下一季再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，下一季再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後下回再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，下回再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後稍後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，稍後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後待結算日再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，待結算日再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後下個交易日再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，下個交易日再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後隔一個交易日再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，隔一個交易日再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後補假後首個交易日再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，補假後首個交易日再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後該週最後一個TWSE交易日再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，該週最後一個TWSE交易日再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後等三天再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，等三天再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後第三天再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，第三天再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後72小時後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，72小時後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後三個工作天後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，三個工作天後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後次週再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，次週再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後一週內再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，一週內再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後連假後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，連假後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後周末後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，周末後再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後隔三天再驗證外資是否回補",
+  "2026-10-23(Fri) 台股收盤後，隔三天再驗證外資是否回補"
+]
+const r3Accepted = [
+  "2026-10-27(Tue) 台股收盤驗證加權指數能否站上20日均線",
+  "2026-10-27(Tue) 台股收盤驗證台積電能否站上月線",
+  "2026-10-27(Tue) 台股收盤驗證台積電是否跌破5日線",
+  "2026-10-27(Tue) 台股收盤觀察欣興與南電外資買賣超",
+  "2026-10-27(Tue) 台股收盤的下一期對帳單",
+  "2026-10-27(Tue) 台股收盤觀察第三季財報",
+  "2026-10-27(Tue) 台股收盤觀察第1季財報",
+  "2026-10-27(Tue) 台股收盤觀察Q3財報",
+  "2026-10-27(Tue) 台股收盤比較EPS1.5元與毛利率10.2%",
+  "2026-10-27(Tue) 台股收盤觀察台積電外資買賣超",
+  "2026-10-27(Tue) 台股收盤驗證加權指數是否站穩月線",
+  "2026-10-27(Tue) 台股收盤觀察台積電第三季財報後股價反應",
+  "2026-10-27(Tue) 台股收盤觀察外資對台積電買賣超",
+  "2026-10-27(Tue) 台股收盤比較CCL族群與大盤",
+  "2026-10-27(Tue) 台股收盤觀察20日均線及法說後外資買賣超",
+  "2026-10-27(Tue) 台股盤前盤後觀察外資買賣超",
+  "2026-10-27(Tue) 台股開盤前觀察台積電",
+  "2026-10-27(Tue) 台股收盤後觀察台積電季線與年線",
+  "2026-10-27(Tue) 台股收盤觀察CCL族群外資是否續買",
+  "2026-10-27(Tue) 台股收盤觀察AI族群外資是否續買",
+  "2026-10-27(Tue) 台股收盤觀察PCB族群外資是否續買",
+  "2026-10-27(Tue) 台股收盤觀察ABF族群外資是否續買",
+  "2026-10-27(Tue) 台股收盤觀察CoWoS族群外資是否續買",
+  "2026-10-27(Tue) 台股收盤比較第1季EPS1.5元與Q3毛利率10.2%",
+  "2026-10-27(Tue) 台股收盤觀察法說會後外資買賣超",
+  "2026-10-27(Tue) 台股收盤觀察財報後外資買賣超"
+]
+for (const text of r3Rejected) test(`R3 拒絕且無TWSE候選 ${text}`, async t => {
+  const f = checkpointFixture(t)
+  Object.assign(f.forward.events[0], { date: text.slice(0, 10), checkpoint: text.slice(0, 10), stance: text })
+  writeJson(stagedPath(f, FORWARD_FILE), f.forward)
+  const before = fs.readFileSync(stagedPath(f, FORWARD_FILE))
+  assert.throws(() => promoteFridayEvents({ podcastDir: f.podcastDir, episodeArg: 'ep52', write: true }), error => {
+    assert.equal(error.checkpoint_normalization, undefined)
+    return error instanceof FridayEventPromotionError
+  })
+  assertNothingPromoted(f)
+  assert.ok(fs.readFileSync(stagedPath(f, FORWARD_FILE)).equals(before))
+})
+for (const text of r3Accepted) test(`R3 合法保留exact bytes ${text}`, async t => {
+  const f = checkpointFixture(t)
+  Object.assign(f.forward.events[0], { date: text.slice(0, 10), checkpoint: text.slice(0, 10), stance: text })
+  writeJson(stagedPath(f, FORWARD_FILE), f.forward)
+  const before = fs.readFileSync(stagedPath(f, FORWARD_FILE))
+  assert.equal(promoteFridayEvents({ podcastDir: f.podcastDir, episodeArg: 'ep52', write: true }).state, 'promoted')
+  const canonical = JSON.parse(fs.readFileSync(canonicalPath(f, FORWARD_FILE)))
+  const { checkpoint_normalization: proof, ...business } = canonical
+  assert.deepEqual(business, f.forward)
+  assert.ok(Buffer.from(proof.original_base64, 'base64').equals(before))
+  assert.equal(proof.original_sha256, sha(stagedPath(f, FORWARD_FILE)))
+  const { inspectFridayEventDocuments } = await import('./check-friday-events.mjs')
+  const { loadEpisodeContract } = await import('./lib/episode-contract.mjs')
+  assert.deepEqual(inspectFridayEventDocuments({ review: JSON.parse(fs.readFileSync(canonicalPath(f, REVIEW_FILE))), forward: canonical,
+    contract: loadEpisodeContract({ podcastDir: f.podcastDir, episodeArg: 'ep52' }), podcastDir: f.podcastDir, draft: null }), [])
+  assert.equal(promoteFridayEvents({ podcastDir: f.podcastDir, episodeArg: 'ep52', write: true }).state, 'idempotent')
+})
+
+// R3：沿R2真producer/authorContext fixture核整鏈，consumer重驗語意。
+async function r3ProducerChain(t, { forwardDate, forwardCheckpoint, stance, reviewView }) {
+  const tools = import.meta.dirname
+  const fixtureModule = fs.mkdtempSync(path.join(os.tmpdir(), 'friday-brief-helpers-'))
+  t.after(() => fs.rmSync(fixtureModule, { recursive: true, force: true }))
+  const source = fs.readFileSync(path.join(tools, 'build-cowork-brief.test.mjs'), 'utf8')
+  const testImport = "import test from 'node:test'"
+  const helper = path.join(fixtureModule, 'helpers.mjs')
+  fs.writeFileSync(helper, source.replace(testImport, 'const test = Object.assign(() => {}, { skip() {}, only() {}, todo() {} })')
+    .replaceAll("from './", `from '${pathToFileURL(tools).href}/`)
+    .replaceAll('import.meta.dirname', JSON.stringify(tools)) + '\nexport { makeFriFixture }\n')
+  const { makeFriFixture } = await import(pathToFileURL(helper).href)
+  const { buildCoworkBrief, writeCoworkBrief } = await import('./build-cowork-brief.mjs')
+  const { checkCoworkBrief } = await import('./check-cowork-brief.mjs')
+  const { authorContext } = await import('./lib/podcast-author-context.mjs')
+  const producer = makeFriFixture(t)
+  const f = makeFixture(t)
+  const root = producer.root
+  const registry = JSON.parse(fs.readFileSync(path.join(root, 'episode-registry.json')))
+  registry.episodes.ep50 = JSON.parse(fs.readFileSync(path.join(f.podcastDir, 'episode-registry.json'))).episodes.ep50
+  writeJson(path.join(root, 'episode-registry.json'), registry)
+  fs.copyFileSync(f.sourceFile, path.join(root, 'ep50', FORWARD_FILE))
+  for (const name of FRIDAY_EVENT_FILES) fs.unlinkSync(path.join(root, 'ep52', name))
+  fs.copyFileSync(path.join(tools, 'fixtures/research-mainline/twse-holiday-schedule-2026.json'), path.join(root, 'ep52/research-mainline-trading-calendar-2026-09-04.json'))
+  const options = { podcastDir: root, episodeArg: 'ep52', phase: 'research' }
+  const brief = buildCoworkBrief(options)
+  writeCoworkBrief({ podcastDir: root, brief })
+  const context = authorContext(root, 'ep52', 'research')
+  assert.ok(context.contract.guardrails.source_policy.some(x => x.startsWith('checkpoint-policy/v1:')))
+  assert.equal(checkCoworkBrief(options).ok, true)
+  f.review.events[0].updated_view = reviewView
+  Object.assign(f.forward.events[0], { date: forwardDate, checkpoint: forwardCheckpoint, stance })
+  const staged = name => path.join(root, 'ep52/cowork/staged', name)
+  for (const [name, document] of [[REVIEW_FILE, f.review], [FORWARD_FILE, f.forward]]) writeJson(staged(name), document)
+  const promote = () => promoteFridayEvents({ podcastDir: root, episodeArg: 'ep52', write: true })
+  return { root, f, staged, promote }
+}
+function r3ChainConsumer(chain) {
+  const { root, f } = chain
+  const copy = ['prior_view', 'observed_result', 'taiwan_market_implication', 'updated_view'].map(key => f.review.events[0][key]).join('\n')
+  fs.writeFileSync(path.join(root, 'ep52/draft.md'), `# 第一段｜大盤週報\n市場劇本。\n# 第二段｜開獎\n<!-- event-review:${EVENT_ID} -->\n${copy}\n<!-- event-forward:tsmc-august-sales-test -->\n${f.forward.events[0].stance}\n# 第三段｜持倉\n持倉。\n`)
+  return checkFridayEvents({ podcastDir: root, episodeArg: 'ep52' })
+}
+
+for (const text of [
+  ...['台股收盤是否追隨那斯達克', '台股收盤看恒生是否同步', '觀察台股是否隨費半反彈', '台股收盤是否受費半拖累', '觀察台股收盤後恒生期貨走勢', '台股收盤後觀察日經是否同步回檔', '驗證台股收盤是否連動韓股', '台股收盤映照未命名行情'].flatMap(action => ['2026-10-26(Mon)', '2026-10-27(Tue)'].map(date => `${date} ${action}`)),
+  ...['光復節後', '明早', '年底', 'T+2'].map(relative => `2026-10-30(Fri) 台股收盤後${relative}再驗證外資是否回補`),
+]) test(`R3 Friday全鏈promoter與consumer拒絕 ${text}`, async t => {
+  const date = text.slice(0, 10)
+  const chain = await r3ProducerChain(t, { forwardDate: date, forwardCheckpoint: date, stance: text,
+    reviewView: '2026-09-04(Fri) 台股收盤觀察外資買賣超' })
+  const original = fs.readFileSync(chain.staged(FORWARD_FILE))
+  assert.throws(chain.promote, error => { assert.equal(error.checkpoint_normalization, undefined); return true })
+  for (const name of FRIDAY_EVENT_FILES) assert.equal(fs.existsSync(path.join(chain.root, 'ep52', name)), false)
+  assert.ok(fs.readFileSync(chain.staged(FORWARD_FILE)).equals(original))
+  // 模擬R2已寫出的canonical：original/SHA/ref全部正確，consumer仍須重驗語意。
+  const { normalizeCheckpointDocument, loadCheckpointCalendar } = await import('./lib/trading-checkpoint.mjs')
+  const options = { podcastDir: chain.root, episodeArg: 'ep52', airDate: '2026-09-04' }
+  const { ref } = loadCheckpointCalendar(options)
+  fs.writeFileSync(path.join(chain.root, 'ep52', REVIEW_FILE), normalizeCheckpointDocument(fs.readFileSync(chain.staged(REVIEW_FILE)), { ...options, kind: 'events' }).bytes)
+  writeJson(path.join(chain.root, 'ep52', FORWARD_FILE), { ...chain.f.forward, checkpoint_normalization: {
+    schema_version: 'trading-checkpoint-normalization/v1', original_sha256: crypto.createHash('sha256').update(original).digest('hex'), original_base64: original.toString('base64'), calendar: ref, changes: [],
+  } })
+  const checked = r3ChainConsumer(chain)
+  assert.equal(checked.status, 'BLOCKED')
+  assert.ok(checked.issues.some(issue => /checkpoint.*(?:時間|市場)|每個日期|跨市場|未辨識/u.test(issue)), checked.issues.join('\n'))
+})
+
+test('R3 closure 成對事件檔語意全驗完才給TWSE候選', t => {
+  const f = checkpointFixture(t)
+  f.review.events[0].checkpoint = '2026-10-26'
+  f.review.events[0].updated_view = '2026-10-26(Mon) 台股收盤觀察'
+  f.forward.events[0].stance = '2026-10-26(Mon) 台股收盤追隨陌生交易所'
+  writeJson(stagedPath(f, REVIEW_FILE), f.review)
+  writeJson(stagedPath(f, FORWARD_FILE), f.forward)
+  assert.throws(() => promoteFridayEvents({ podcastDir: f.podcastDir, episodeArg: 'ep52', write: true }), error => {
+    assert.equal(error.checkpoint_normalization, undefined)
+    return error instanceof FridayEventPromotionError
+  })
+  assertNothingPromoted(f)
+})

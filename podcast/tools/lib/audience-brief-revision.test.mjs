@@ -463,3 +463,26 @@ test('diff 審查：基準輪次紀錄、diff 文字與改動事實都要能由�
     assert.throws(() => f.record({ rounds: rounds ? rounds(x.entry) : [x.entry], mutate: accepted => ({ ...accepted, review_scope: x.scopeFor(accepted, overrides) }) }), pattern, label)
   }
 })
+
+// R3 consumer：先用 legacy 取得原本會接受的真雙簽收據，再以同份brief啟policy重驗。
+// 所有accepted/context/reviews快照仍保持原bytes，測試checkpoint gate自身而非SHA拒絕。
+test('R3 revision consumer 不得僅憑雙簽接受休市checkpoint，legacy仍保留', async t => {
+  const f = fixture(t)
+  const text = '{"next_public_checkpoint":"2026-10-26(Mon) 台股收盤觀察外資買賣超"}'
+  f.record({ revised: text })
+  assert.equal(f.verify().ok, true, '無policy的歷史修訂保持原契約')
+  const { CHECKPOINT_RULE, loadCheckpointCalendar } = await import('./trading-checkpoint.mjs')
+  const relative = `${f.ep}/research-mainline-trading-calendar-2026-10-14.json`
+  f.write(relative, fs.readFileSync(path.join(import.meta.dirname, '../fixtures/research-mainline/twse-holiday-schedule-2026.json'), 'utf8'))
+  const { ref } = loadCheckpointCalendar({ podcastDir: f.root, episodeArg: f.ep, airDate: '2026-10-14' })
+  f.write(`${f.ep}/cowork/brief.research.json`, { required_inputs: [{ path: ref.path, sha256: ref.sha256 }],
+    guardrails: { source_policy: [CHECKPOINT_RULE, `checkpoint CALENDAR 原件：${JSON.stringify(ref)}；原件`] } })
+  // 完整episode contract由既有檔案提供，不能讓record.air_date代替authority。
+  f.write('tools/episode-types.json', fs.readFileSync(path.join(import.meta.dirname, '../episode-types.json'), 'utf8'))
+  f.write('episode-registry.json', { schema_version: 1, active_episode: f.ep, episodes: { [f.ep]: {
+    episode: 58, slot_type: 'wed', air_date: '2026-10-14', weekday: 'wed', status: 'in_production', previous_published_episode: 'ep57', exception: null,
+  } } })
+  const result = f.verify()
+  assert.equal(result.ok, false)
+  assert.match(result.issues.join('\n'), /checkpoint.*2026-10-26\(Mon\)/su)
+})
