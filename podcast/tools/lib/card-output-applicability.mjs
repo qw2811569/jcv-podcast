@@ -77,8 +77,11 @@ export function inspectCardOutputApplicability(episodeDir, { receiptNames = [] }
     publication?.card_source,
     ...(Array.isArray(publication?.assets) ? publication.assets.map((asset) => asset?.file) : []),
   ].filter((rel) => CARD_IMAGE.test(String(rel)) || CARD_HTML.test(String(rel)))
+  const episodePrefix = `${path.basename(episodeDir)}/`
   for (const rel of publicationArtifacts) {
-    if (!isCardArtifactRel(rel)) errors.push(`published-calls 宣告的公開卡不得藏在來源目錄：${rel}`)
+    // card_source is podcast-relative; the classifier accepts episode-relative paths.
+    const episodeRel = String(rel).startsWith(episodePrefix) ? String(rel).slice(episodePrefix.length) : rel
+    if (!isCardArtifactRel(episodeRel)) errors.push(`published-calls 宣告的公開卡不得藏在來源目錄：${rel}`)
   }
   if (publicationArtifacts.length) {
     signals.push(`published-calls 宣告 card artifact ${publicationArtifacts.length} 份`)

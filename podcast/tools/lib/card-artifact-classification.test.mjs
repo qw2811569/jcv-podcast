@@ -41,9 +41,11 @@ for (const rel of ['card.html','fourth/card.HTM','fourth/card.PNG','fourth/card.
  })
 }
 test('declared publication cannot hide cards in the receipt namespace',t=>{
- const {dir,write}=fixture(t);write(receipt)
- for (const [name,value] of [['deliverables.json',{artifacts:{friday_carousel:receipt}}],['published-calls.json',{card_source:receipt}]])fs.writeFileSync(path.join(dir,name),JSON.stringify(value))
- const p=inspectCardOutputApplicability(dir)
+ const {dir}=fixture(t),epDir=path.join(dir,'ep64')
+ fs.mkdirSync(path.join(epDir,'wrapup-r2-receipts'),{recursive:true})
+ fs.writeFileSync(path.join(epDir,receipt),'Firstory evidence')
+ for (const [name,value] of [['deliverables.json',{artifacts:{friday_carousel:receipt}}],['published-calls.json',{card_source:`ep64/${receipt}`} ]])fs.writeFileSync(path.join(epDir,name),JSON.stringify(value))
+ const p=inspectCardOutputApplicability(epDir)
  assert.equal(p.applies,true)
  assert.equal(p.errors.length,2)
 })
