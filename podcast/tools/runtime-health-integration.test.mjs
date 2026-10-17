@@ -131,7 +131,7 @@ function recordingFixture(t) {
     const r=spawnSync(process.execPath,[path.join(f.root,'tools/bind-recording.mjs'),'ep64',...args],{cwd:f.root,encoding:'utf8'})
     assert.equal(r.status,0,r.stdout+r.stderr)
   }}
-  f.deadline=()=>watchLaneHealth({podcastDir:f.root,now:new Date(`${f.today}T23:40:00+08:00`),maxAlerts:20,notify:async e=>{f.calls.push(e);return {outcome:'sent'}}})
+  f.deadline=()=>watchLaneHealth({podcastDir:f.root,now:new Date(Math.max(Date.now(), +new Date(`${f.today}T23:40:00+08:00`))),maxAlerts:20,notify:async e=>{f.calls.push(e);return {outcome:'sent'}}})
   return f
 }
 test('integration: verified real binding suppresses all pre-recording deadlines despite stale registry/delivery and later artifact drift',async t=>{
