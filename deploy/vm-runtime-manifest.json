@@ -715,7 +715,7 @@
     },
     {
       "path": "podcast/tools/lib/friday-carousel-presentation.mjs",
-      "sha256": "c64f31542d2ab2bc0cb2a26a8cad4f1caf749be190b2dd9c87ecb5090a22f0c5"
+      "sha256": "3550e8827a6eb40ce23e1eaba1207d523c143750682cb0bbbd7726100434fc0e"
     },
     {
       "path": "podcast/tools/lib/friday-copy-amendment.mjs",
@@ -1279,7 +1279,7 @@
     },
     {
       "path": "podcast/tools/prepare-event-review-render.mjs",
-      "sha256": "037e8383ad9344c82296757f12139b82339cdce03cfa5f711f6986ece0dce251"
+      "sha256": "368b6a53d4067e760a74e618a441c170e159cbeae5e690d1f6c42bbac6c9656c"
     },
     {
       "path": "podcast/tools/prepare-friday-release.mjs",
@@ -1355,7 +1355,7 @@
     },
     {
       "path": "podcast/tools/render-friday-carousel-draft.mjs",
-      "sha256": "17c379615cf113a92b2a8a99d682328fe9474dc47ea03989d46df1cb0759c8ec"
+      "sha256": "a3581e72ca8a8ddd9e6659b021e4814c2d0ae782ed36d2605c5b81440407c7ab"
     },
     {
       "path": "podcast/tools/render-shorts.mjs",
