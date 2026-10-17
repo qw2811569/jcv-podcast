@@ -820,8 +820,11 @@ function resolveRecordingScopeDirectory(episodeDir, scope, errors, label) {
   return target
 }
 
-function collectRecordingCards(scopeDir, episodeDir, errors, label) {
+function collectRecordingCards(scopeDir, episodeDir, errors, label, storedTargets = []) {
   const cards = []
+  // Existing receipts retain their exact targets even if discovery rules change.
+  // This preserves byte verification; it does not discover new evidence as cards.
+  const storedRels = new Set(storedTargets.filter(isObject).map(target => target.rel))
   const walk = (dir) => {
     const entries = fs.readdirSync(dir, { withFileTypes: true })
       .sort((a, b) => a.name.localeCompare(b.name))
@@ -837,7 +840,7 @@ function collectRecordingCards(scopeDir, episodeDir, errors, label) {
         walk(full)
         continue
       }
-      if (!isCardArtifactRel(rel)) continue
+      if (!isCardArtifactRel(rel) && !(storedRels.has(rel) && RECORDING_CARD_EXT.test(rel))) continue
       if (!stat.isFile()) {
         errors.push(`${label} card target 不是一般檔案：${rel}`)
         continue
@@ -1198,7 +1201,7 @@ function validateRecordingAdaptations({ binding, episodeDir, podcastDir, errors 
     const latest = chain.at(-1)
     const localErrors = []
     if (latest?.scopeDir && Array.isArray(latest.entry.current_targets)) {
-      const currentCards = collectRecordingCards(latest.scopeDir, episodeDir, localErrors, latest.label)
+      const currentCards = collectRecordingCards(latest.scopeDir, episodeDir, localErrors, latest.label, latest.entry.current_targets)
       if (!currentCards.length || !recordingTargetSetMatches(latest.entry.current_targets, currentCards)) {
         localErrors.push(`${latest.label}.current_targets 必須精確涵蓋 current scope cards`)
       }

@@ -559,7 +559,7 @@
     },
     {
       "path": "podcast/tools/lib/audience-tone-contract.mjs",
-      "sha256": "c8d77cf76cfb9dc61b4cccceab2880f074f5be19a32380bc8867afb263a92235"
+      "sha256": "ca4a31bdc8a98282f7c17355eb7fe4beaab4d8a07d1fb0d6828e149e7b63d3c9"
     },
     {
       "path": "podcast/tools/lib/author-prepare-digest.mjs",
