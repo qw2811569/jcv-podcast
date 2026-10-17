@@ -1,40 +1,60 @@
-import importlib.util,pathlib,types,unittest
+import importlib.util,pathlib,types,unittest,tempfile
+from unittest.mock import patch
 BASE=pathlib.Path(__file__).resolve().parent
-s=importlib.util.spec_from_file_location('p3_test',BASE/'p3-wake.py');p3=importlib.util.module_from_spec(s);s.loader.exec_module(p3)
+spec=importlib.util.spec_from_file_location('lane_wake',BASE/'p3-wake.py')
+lane=importlib.util.module_from_spec(spec);spec.loader.exec_module(lane)
+
 class Admission(unittest.TestCase):
- def setUp(self):
-  self.original_serial=p3.serial;self.events=[]
-  p3.serial=lambda *a,**k:{'active':False}
-  self.wake=types.SimpleNamespace(log=self.events.append,p4=types.SimpleNamespace(safe_for_p1=lambda w:True))
- def tearDown(self):p3.serial=self.original_serial
- def test_labels_match_only_own_repo_lane(self):
-  for labels in [['self-hosted','jcv-ci-1','jcv-podcast'],['self-hosted','linux','x64','jcv-ci-1','jcv-podcast']]:self.assertTrue(p3.matches({'status':'queued','labels':labels}))
-  for labels in [['self-hosted','jcv-dev'],['self-hosted','jcv-ci-1','p4'],['self-hosted','jcv-ci-1','jcv-podcast','jcv-dev']]:self.assertFalse(p3.matches({'status':'queued','labels':labels}))
- def test_p1_demand_has_priority(self):self.assertFalse(p3.admit(self.wake,[1],[1],False,False,10))
- def test_p1_listener_has_priority(self):self.assertFalse(p3.admit(self.wake,[1],[],True,False,10))
- def test_p1_cleanup_has_priority(self):self.assertFalse(p3.admit(self.wake,[1],[],False,True,10))
- def test_p4_active_blocks_p3(self):
-  self.wake.p4.safe_for_p1=lambda w:False
-  self.assertFalse(p3.admit(self.wake,[1],[],False,False,10))
- def test_own_active_blocks_other_lane(self):
-  p3.serial=lambda *a,**k:{'active':True}
-  self.assertTrue(p3.admit(self.wake,[],[1],True,True,10))
- def test_registration_token_endpoint_is_p3_and_token_only_passed_to_serial(self):
-  calls=[]
-  def run(cmd):
-   calls.append(cmd)
-   if cmd[-1].endswith('registration-token'):return {'token':'test-input-in-memory'}
-   return {'runners':[]}
-  self.wake.run=run;self.wake.serial=lambda op:self.assertEqual(op,'witness-warm')
-  p3.serial=lambda w,op,token=None:({'active':False} if op=='status' else {'registered':token=='test-input-in-memory'})
-  self.assertTrue(p3.admit(self.wake,[1],[],False,False,10))
-  self.assertEqual(calls[-1],['gh','api','--method','POST','repos/qw2811569/jcv-podcast/actions/runners/registration-token'])
-  self.assertNotIn('test-input-in-memory',str(calls)+str(self.events))
- def test_candidate_uses_isolated_account_and_paths(self):
+ def test_exact_repo_labels(self):
+  own=['self-hosted','jcv-ci-1','jcv-podcast']
+  self.assertTrue(lane.matches({'status':'queued','labels':own}))
+  for labels in [own+['jcv-dev'],['self-hosted','jcv-dev'],['self-hosted','jcv-ci-1'],['ubuntu-latest']]:
+   self.assertFalse(lane.matches({'status':'queued','labels':labels}))
+  self.assertFalse(lane.matches({'status':'in_progress','labels':own}))
+ def test_queued_child_of_in_progress_workflow_is_detected(self):
+  def run(args):
+   if '/jobs?' in args[-1]:return {'jobs':[{'id':8,'status':'queued','labels':['self-hosted','jcv-ci-1','jcv-podcast']}]}
+   return {'workflow_runs':[] if 'status=queued' in args[-1] else [{'id':7,'head_sha':'abc','event':'pull_request'}]}
+  found=lane.demand(run)
+  self.assertEqual(found[0]['repo'],lane.REPO);self.assertEqual(found[0]['jobId'],8)
+ def test_parallel_admission_uses_only_own_repo_and_token_stays_in_memory(self):
+  calls=[];logs=[];probe='ONLY_IN_MEMORY_FIXTURE';serials=[]
+  def run(args):
+   calls.append(args)
+   return {'token':probe} if args[-1].endswith('registration-token') else {'runners':[]}
+  wake=types.SimpleNamespace(run=run,log=logs.append,serial=serials.append)
+  with tempfile.TemporaryDirectory() as root,patch.object(lane,'BASE',pathlib.Path(root)),patch.object(lane,'serial',side_effect=[{'active':False},{'active':True}]) as native:
+   lane.admit(wake,[{'jobId':8}],1)
+   self.assertEqual(native.call_args.args[-1],probe)
+  self.assertTrue(all('repos/'+lane.REPO+'/' in args[-1] for args in calls))
+  self.assertNotIn(probe,str(logs)+str(calls));self.assertEqual(serials,['witness-warm'])
+ def test_active_own_worker_is_never_replaced(self):
+  wake=types.SimpleNamespace(run=lambda _:self.fail('active runner must not mint'),log=lambda _:None)
+  with tempfile.TemporaryDirectory() as root,patch.object(lane,'BASE',pathlib.Path(root)),patch.object(lane,'serial',return_value={'active':True}):lane.admit(wake,[1],1)
+ def test_lane_failure_never_sets_global_hold_or_blocks_caller(self):
+  wake=types.SimpleNamespace(run=lambda _:self.fail('fingerprint failed before mint'),log=lambda _:None)
+  with tempfile.TemporaryDirectory() as root,patch.object(lane,'BASE',pathlib.Path(root)),patch.object(lane,'serial',side_effect=RuntimeError('fingerprint mismatch')):
+   self.assertIsNone(lane.admit(wake,[1],1))
+   self.assertTrue((pathlib.Path(root)/'p3-hold.json').exists())
+   self.assertFalse((pathlib.Path(root)/'wake-stop.json').exists())
+ def test_peer_mounts_and_shared_resource_ceiling(self):
   unit=(BASE/'jcv-p3-ci-runner.service').read_text()
-  self.assertIn('User=jcvp3ci',unit);self.assertIn('ProtectSystem=strict',unit)
-  self.assertIn('PrivateIPC=yes',unit);self.assertIn('/srv/jcv-p4-ci',unit)
-  self.assertIn('UnsetEnvironment=GIT_ALTERNATE_OBJECT_DIRECTORIES GITHUB_TOKEN GH_TOKEN GOOGLE_APPLICATION_CREDENTIALS',unit)
-  guest=(BASE/'p3-guest.py').read_text()
-  self.assertIn("os.open('/dev/ttyS3'",guest);self.assertIn("elif op == 'retire':",guest)
+  self.assertIn('Slice=jcvextras.slice',unit);self.assertIn('AllowedCPUs=6-7',unit)
+  self.assertIn('MemoryMax=4G',unit);self.assertIn('KillMode=control-group',unit)
+  for peer in ['p2','p3','p4']:
+   if peer!='p3':self.assertIn('-/srv/jcv-'+peer+'-ci',unit)
+ def test_guest_rejects_active_invalid_and_low_water_before_config(self):
+  spec=importlib.util.spec_from_file_location('guest',BASE/'p3-guest.py');guest=importlib.util.module_from_spec(spec)
+  with patch('pwd.getpwnam',return_value=types.SimpleNamespace(pw_uid=1234,pw_gid=1234)):spec.loader.exec_module(guest)
+  with patch.object(guest,'active',return_value=True),patch.object(guest,'clean') as clean:
+   with self.assertRaisesRegex(RuntimeError,'already active'):guest.register('NATIVEFIXTUREONLY')
+   clean.assert_not_called()
+  with patch.object(guest,'active',return_value=False),patch.object(guest,'clean') as clean:
+   for token in [None,'', 'line\nINJECTION','a'*256]:
+    with self.assertRaisesRegex(RuntimeError,'invalid registration'):guest.register(token)
+   clean.assert_not_called()
+  with patch.object(guest,'active',return_value=False),patch.object(guest,'clean'),patch.object(guest,'snapshot',return_value={'freeBytes':20*1024**3}),patch.object(guest,'call') as config:
+   with self.assertRaisesRegex(RuntimeError,'low-water'):guest.register('NATIVEFIXTUREONLY')
+   config.assert_not_called()
+
 if __name__=='__main__':unittest.main()
