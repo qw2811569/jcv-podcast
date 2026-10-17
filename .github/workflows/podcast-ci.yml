@@ -10,11 +10,6 @@ on:
       - 'podcast/tools/**'
       - 'podcast/tests/**'
       - 'scripts/ci/**'
-      - 'scripts/ci/**'
-      - 'scripts/ci/**'
-      - 'scripts/ci/**'
-      - 'scripts/ci/**'
-      - 'scripts/ci/**'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/podcast-ci.yml'
@@ -22,11 +17,6 @@ on:
     paths:
       - 'podcast/tools/**'
       - 'podcast/tests/**'
-      - 'scripts/ci/**'
-      - 'scripts/ci/**'
-      - 'scripts/ci/**'
-      - 'scripts/ci/**'
-      - 'scripts/ci/**'
       - 'scripts/ci/**'
       - 'package.json'
       - 'package-lock.json'
@@ -57,6 +47,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install Chromium for the real browser regressions
+        run: npx --no-install playwright install chromium
       - run: npm run -s test:ci
       - run: >-
           python3 -m unittest

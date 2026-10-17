@@ -37,7 +37,8 @@ PrivateDevices=yes
 PrivateIPC=yes
 TemporaryFileSystem=/dev/shm:rw,nosuid,nodev,noexec,size=256M,mode=1777
 ProtectProc=invisible
-ProcSubset=pid
+ProcSubset=all
+ProtectKernelTunables=yes
 RestrictAddressFamilies=AF_UNIX AF_INET
 InaccessiblePaths=-/srv/jcv-ci -/var/lib/jcv-ci -/opt/jcv-ci -/srv/jcv-p2-ci -/var/lib/jcv-p2-ci -/opt/jcv-p2-ci -/srv/jcv-p4-ci -/var/lib/jcv-p4-ci -/opt/jcv-p4-ci /run/user /dev/mqueue
 ReadWritePaths=/srv/jcv-p3-ci/job
