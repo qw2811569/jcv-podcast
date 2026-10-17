@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { installCardFontResourceTracker, readCardFontIntegrity } from './lib/card-font-integrity.mjs'
 import { validateFridayQualitative, verifyFridayQualitativeSources } from './lib/friday-reviewed-qualitative.mjs'
+import { resolveFridayCardLifecycle } from './lib/research-card-lane.mjs'
 // EP60+ 週五「下週族群表態」core4 草稿渲染 CLI（card-format-system §4.1、§4.5）。
 //
 //   node tools/render-friday-carousel-draft.mjs --episode ep60 [--review-dir <dir>] [--root <podcast dir>] [--source-omissions <manifest.json>]
@@ -20,6 +21,7 @@ import { validateFridayQualitative, verifyFridayQualitativeSources } from './lib
 // 雙方獨立審核、升格、公開發布都不在本檔證明範圍，收據逐項標 NOT_PROVEN。
 import { sourcePreviewOmissions } from './lib/card-source-preview.mjs'
 import { PROMOTION_LOG } from './lib/ep62-promotion-state.mjs'
+import { acquireCardWriter } from './lib/card-writer-lease.mjs'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
@@ -221,7 +223,7 @@ function resolveTargets({ root, episodeArg }) {
 
 function releaseState({ root, episodeArg, epDir, html }) {
   const present = CANONICAL.filter((name) => exists(path.join(epDir, name))).map((name) => `${episodeArg}/${name}`)
-  const receipt = path.join(root, 'data/card-jobs', episodeArg, RELEASE_RECEIPT)
+  const receipt = path.join(root, resolveFridayCardLifecycle(root, episodeArg).receipt)
   if (exists(receipt)) present.push(path.relative(root, receipt))
   insist(!present.length, `${present.join('、')} 已存在；本集已進入升格／凍結，草稿 CLI 不重畫`)
   if (exists(html)) {
@@ -429,7 +431,13 @@ export function promoteDraftFiles(files, { rename = fs.renameSync } = {}) {
   }
 }
 
-export async function renderFridayCarouselDraft({ root = DEFAULT_ROOT, episodeArg, reviewDir = null, sourceOmissionsFile = null, launch = defaultLaunch, clock = () => new Date() } = {}) {
+export async function renderFridayCarouselDraft(options = {}) {
+  const writer = acquireCardWriter(options.root ?? DEFAULT_ROOT, options.episodeArg)
+  if (!writer) throw Error('CARD_WRITER_BUSY')
+  try { return await renderFridayCarouselDraftUnlocked(options) } finally { writer.release() }
+}
+
+async function renderFridayCarouselDraftUnlocked({ root = DEFAULT_ROOT, episodeArg, reviewDir = null, sourceOmissionsFile = null, launch = defaultLaunch, clock = () => new Date() } = {}) {
   insist(/^ep\d+$/u.test(episodeArg ?? ''), `集號要寫成 ep<N>，收到「${episodeArg ?? ''}」`)
   const EP = episodeArg.toUpperCase()
   root = path.resolve(root)
@@ -542,7 +550,7 @@ export async function renderFridayCarouselDraft({ root = DEFAULT_ROOT, episodeAr
       ...(researchConclusion ? { research_conclusion: researchConclusion } : {}),
       ...(reviewedEvaluation ? { reviewed_evaluation: reviewedEvaluation } : {}),
       review_thumbnails_240: { dir: rel(reviewRunDir), files: Object.fromEntries(rendered.qa.pngs.map((png) => [png.thumbnail.file, png.thumbnail.sha256])) },
-      canonical_absent: [...CANONICAL.map((name) => `${episodeArg}/${name}`), `data/card-jobs/${episodeArg}/${RELEASE_RECEIPT}`],
+      canonical_absent: [...CANONICAL.map((name) => `${episodeArg}/${name}`), resolveFridayCardLifecycle(root, episodeArg).receipt],
       draft_visual_qa: {
         status: 'PASS',
         proves: '這份 card-data 經共用 presentation 畫成 core4：通用 1080 QA（溢出／裁字／安全區／星期／破折號／底色節奏）零錯、五個字型實際載入、'

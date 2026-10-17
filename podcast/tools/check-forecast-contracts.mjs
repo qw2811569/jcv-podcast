@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { loadReviewedEvaluationDisposition } from './lib/ep64-reviewed-evaluation.mjs'
+import { researchRoleFromArgs } from './lib/research-card-lane.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-forecast-contracts.mjs — 契約覆蓋 gate（Codex R17 C3 · Q3 裁決）
 //
@@ -33,6 +34,7 @@ if (!epArg) {
   process.exit(2)
 }
 const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+try { researchRoleFromArgs(podcastDir, epArg) } catch (error) { console.error(error.message); process.exit(1) }
 const contractPath = path.join(podcastDir, epArg, 'forecast-contracts.json')
 const popPath = path.join(podcastDir, epArg, 'published-calls.json')
 for (const [p, label] of [[contractPath, 'forecast-contracts.json'], [popPath, 'published-calls.json']]) {

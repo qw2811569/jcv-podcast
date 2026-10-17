@@ -2,6 +2,7 @@
 // Read existing job receipts only. Missing historical usage is unknown, never zero.
 import fs from 'node:fs'
 import path from 'node:path'
+import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
@@ -41,23 +42,48 @@ function normalizedCalls(lane, state) {
 
 export function productionCost(root, episode) {
   if (!/^ep\d+$/u.test(episode)) throw Error('EPISODE_INVALID')
-  const lanes = Object.fromEntries(LANES.map(([name, directory]) => {
-    const state = receipt(root, directory, episode)
+  const scopedReceipt = receipt(root, 'research-card-jobs', episode)
+  const scopedExists = scopedReceipt || ['owner.json','friday-release.jsonl'].some(name=>fs.existsSync(path.join(root,'data/research-card-jobs',episode,name)))
+  const fullExists=fs.existsSync(path.join(root,`data/card-jobs/${episode}/full-episode/research-import.json`))
+  const activeLanes = [...(scopedExists ? [...LANES, ['research_cards', 'research-card-jobs']] : LANES),...(fullExists ? [['remaining_cards', 'full-episode']] : [])]
+  const lanes = Object.fromEntries(activeLanes.map(([name, directory]) => {
+    const state = name==='remaining_cards' ? receipt(root,`card-jobs/${episode}`,'full-episode') : receipt(root, directory, episode)
     const calls = normalizedCalls(name, state)
     const started = calls.filter(call => call.usage_status !== 'NOT_STARTED')
     const priced = started.filter(call => call.cost_usd !== null)
     const priorAttempts = state?.attempts ?? state?.attempt ?? 0
     const attemptNumbers = calls.map(call => call.attempt).filter(Number.isInteger)
-    const historyGap = priorAttempts > 0 && (calls.length === 0
-      || (attemptNumbers.length > 0 && Math.min(...attemptNumbers) > 1))
+    let inheritedAttempts = 0
+    let invalidInheritance = false
+    if (name === 'research_cards' && (state?.inherited_attempts || state?.legacy_accounting_ref)) {
+      try {
+        const rel = `data/card-jobs/${episode}/latest.json`
+        const ref = state.legacy_accounting_ref
+        const raw = fs.readFileSync(path.join(root,rel)), legacy = JSON.parse(raw)
+        invalidInheritance = ref?.path !== rel || ref.sha256 !== crypto.createHash('sha256').update(raw).digest('hex')
+          || !Number.isInteger(state.inherited_attempts) || state.inherited_attempts < 0
+          || state.inherited_attempts !== (legacy.attempts ?? 0)
+          || !Array.isArray(legacy.model_usage_history) || legacy.model_usage_history.some(call=>call.usage_status !== 'not_started')
+        if (!invalidInheritance) inheritedAttempts = state.inherited_attempts
+      } catch { invalidInheritance = true }
+    }
+    if(name==='remaining_cards') {
+      try {
+        const file=path.join(root,`data/card-jobs/${episode}/full-episode/research-import.json`),content=fs.readFileSync(file),imported=JSON.parse(content)
+        invalidInheritance=state?.research_import_sha256!==crypto.createHash('sha256').update(content).digest('hex')||imported.attempts!==state?.inherited_attempts||imported.receipt.sha256!==crypto.createHash('sha256').update(fs.readFileSync(path.join(root,imported.receipt.path))).digest('hex')
+        if(!invalidInheritance)inheritedAttempts=state.inherited_attempts
+      }catch{invalidInheritance=true}
+    }
+    const historyGap = priorAttempts > inheritedAttempts && (calls.length === 0
+      || (attemptNumbers.length > 0 && Math.min(...attemptNumbers) > inheritedAttempts + 1))
     return [name, {
       status: state?.status ?? 'NO_RECEIPT',
       // Producer carries this flag across revisions and repair cycles. An
       // array with only new calls cannot prove earlier attempts were free.
       legacy_unmeasured: state !== null && (Number(episode.slice(2)) < FIRST_COMPLETE_TELEMETRY_EPISODE
         || state.model_usage_history_incomplete === true || !Array.isArray(state.model_usage_history) && priorAttempts > 0
-        || historyGap),
-      in_flight_unmeasured: Boolean(state?.active_child || (name === 'author' && state?.child && !state.child.finished_at)),
+        || historyGap || invalidInheritance),
+      in_flight_unmeasured: Boolean(state?.pending_model_launch || state?.active_child || (name === 'author' && state?.child && !state.child.finished_at)),
       started_model_calls: started.length,
       missing_usage_calls: started.filter(call => call.usage_status !== 'RECORDED').length,
       known_model_duration_ms: started.reduce((sum, call) => sum + (call.duration_ms ?? 0), 0),

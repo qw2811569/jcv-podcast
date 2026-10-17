@@ -782,3 +782,37 @@ test('上一個 Friday 合法凍結 0 件 forward 時，下一個 Friday 必須�
   const result = checkFridayEvents({ episodeArg: 'ep52', podcastDir: fx.podcastDir })
   assert.equal(result.status, 'PASS', result.issues.join('\n'))
 })
+
+
+test('bug45 canonical checker：未經 promotion 的休市交易 checkpoint 與缺 provenance 均擋下', t => {
+  const f = makeFixture(t)
+  const base = loadEpisodeContract({ podcastDir: f.podcastDir, episodeArg: 'ep50' })
+  const contract = { ...base, registry: { ...base.registry, air_date: '2026-10-23' } }
+  fs.copyFileSync(path.join(import.meta.dirname, 'fixtures/research-mainline/twse-holiday-schedule-2026.json'), path.join(f.episodeDir, 'research-mainline-trading-calendar-2026-10-23.json'))
+  const forward = { schema_version: 'friday-event-forward/v1', episode: 'ep50', air_date: '2026-10-23', status: 'recording_ready', events: [{
+    event_id: 'checkpoint-probe', date: '2026-10-26', checkpoint: '2026-10-26', stance: '2026-10-26(Mon) 收盤觀察台股股價是否強於櫃買。', source: sources(), linked_call_id: null, broadcast: true,
+  }] }
+  const inspect = () => inspectFridayEventDocuments({ review: null, forward, contract, podcastDir: f.podcastDir, draft: null })
+  assert.match(inspect().join('\n'), /2026-10-27\(Tue\)/u)
+  forward.events[0].checkpoint = '2026-10-27'
+  forward.events[0].stance = '2026-10-27(Tue) 收盤觀察台股股價是否強於櫃買。'
+  assert.match(inspect().join('\n'), /缺 original.*provenance/u)
+})
+
+for (const stance of ['2026-10-28(Wed) 台股收盤後，隔三天再驗證外資是否回補', '2026-10-27(Tue) 台股與陌生指數收盤比較']) {
+  test(`R2 canonical consumer 重驗原件語意不只驗 SHA ${stance}`, async t => {
+    const f = makeFixture(t)
+    const base = loadEpisodeContract({ podcastDir: f.podcastDir, episodeArg: 'ep50' })
+    const contract = { ...base, registry: { ...base.registry, air_date: '2026-10-23' } }
+    fs.copyFileSync(path.join(import.meta.dirname, 'fixtures/research-mainline/twse-holiday-schedule-2026.json'), path.join(f.episodeDir, 'research-mainline-trading-calendar-2026-10-23.json'))
+    const { ref } = (await import('./lib/trading-checkpoint.mjs')).loadCheckpointCalendar({ podcastDir: f.podcastDir, episodeArg: 'ep50', airDate: '2026-10-23' })
+    const forward = { schema_version: 'friday-event-forward/v1', episode: 'ep50', air_date: '2026-10-23', status: 'recording_ready', events: [{
+      event_id: 'r2-checkpoint', date: stance.slice(0, 10), checkpoint: stance.slice(0, 10), stance, source: sources(), linked_call_id: null, broadcast: true,
+    }] }
+    const original = Buffer.from(JSON.stringify(forward))
+    const originalSha = crypto.createHash('sha256').update(original).digest('hex')
+    forward.checkpoint_normalization = { schema_version: 'trading-checkpoint-normalization/v1', original_sha256: originalSha, original_base64: original.toString('base64'), calendar: ref, changes: [] }
+    const issues = inspectFridayEventDocuments({ review: null, forward, contract, podcastDir: f.podcastDir, draft: null })
+    assert.ok(issues.some(issue => /checkpoint.*(?:時間|分句|市場)|每個日期|跨市場|多對象/u.test(issue)), issues.join('\n'))
+  })
+}

@@ -111,7 +111,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "153ab9bec160651016cfa40db7bf4df825230825c3f6e5271def9d467b3fb8cf"
+      "sha256": "ce4b8717f43863fbce2939d1f71726730361d023608464e6a52f11cc04956ea1"
     },
     {
       "path": "podcast/data/biaotai-policy-q34-r7-2026-10-11.json",
@@ -175,7 +175,7 @@
     },
     {
       "path": "podcast/tools/build-cowork-brief.mjs",
-      "sha256": "d91030b0e1b1162659c0bd90f6fc7cc3f16c4285187c5f2257f033948a069553"
+      "sha256": "71d59dc5a2ece9700375c349329cc4453fa1f9f28d8685ec617052064c3eef35"
     },
     {
       "path": "podcast/tools/build-research-market-history.mjs",
@@ -231,15 +231,15 @@
     },
     {
       "path": "podcast/tools/check-card-process.mjs",
-      "sha256": "be8084fdb4c0aeefd2b32f334ac21aabae8b7ede5557733cfb373b2b9267a157"
+      "sha256": "e4f8bc58d84c0c7b915caba12e287dfa9dc1ee002ca34e4e8ae988f76c9bd1d3"
     },
     {
       "path": "podcast/tools/check-card-qa.mjs",
-      "sha256": "d842d8d5b0413a29bd868005bea9f76203cb9d4e92939e7915bc5fba26abec2b"
+      "sha256": "ab3e3cac479cc122972dd43171f05909052511b9df5303954cfc3f3661a923e3"
     },
     {
       "path": "podcast/tools/check-card-source-alignment.mjs",
-      "sha256": "f8f325c5afcdb5060980f62b858a91379b67e34665259532ffcd4b9276a0dd70"
+      "sha256": "167d4d8aec646f7e3a665a898e81ee03e3cc69002e25cf4e13afe2930e3e9901"
     },
     {
       "path": "podcast/tools/check-cowork-brief.mjs",
@@ -275,11 +275,11 @@
     },
     {
       "path": "podcast/tools/check-forecast-contracts.mjs",
-      "sha256": "a027bdef88998e73041b64b850156be2e4b0e7c8ebdfcf78f69b1d40f8bc403b"
+      "sha256": "999ddf5c205d4acf854f6429fc7bb6ee059dc7f7a9b582dde099648f24561ffe"
     },
     {
       "path": "podcast/tools/check-friday-events.mjs",
-      "sha256": "21ca3e57f2284aed9c0574a059dcde6d9edcd93c22d85152e72b42f2172fd8c6"
+      "sha256": "7b2c2cb82ac2f1519d0b96494683055e663d7a8365d4bb155205d723139a786e"
     },
     {
       "path": "podcast/tools/check-friday-fixed-units.mjs",
@@ -411,7 +411,7 @@
     },
     {
       "path": "podcast/tools/check-visual-signoff.mjs",
-      "sha256": "5b0dcfac6dbd52233eb9847fb1a73686bec928cc6d48760a45ac5f2e6302d08e"
+      "sha256": "d88226253cca72252c1748c32e430a6400241678803f80817a9547e9b6d95d11"
     },
     {
       "path": "podcast/tools/check-weekly-market-events.mjs",
@@ -630,6 +630,10 @@
       "sha256": "93da1371cd7fb6d392241a8484d496c6c65f5049d75e25d4e25651232ee88a9f"
     },
     {
+      "path": "podcast/tools/lib/card-writer-lease.mjs",
+      "sha256": "3fe26472a522e03cccf22981c213ed414f8e77348d59c4a11c2c68d235cce1b4"
+    },
+    {
       "path": "podcast/tools/lib/correction-display-decisions.mjs",
       "sha256": "94df0f65b30583b0ce9e5e801463bda2be6384fc19d9aa34f96a30f248442550"
     },
@@ -743,7 +747,7 @@
     },
     {
       "path": "podcast/tools/lib/friday-copy-amendment.mjs",
-      "sha256": "8254a793e6894a64a9436c087226c7abe40e627e945e80424727cd2d307b5ad2"
+      "sha256": "4c2db0585ac5c2740e9c57c513c4d703da7be40cfe75092eaf3effdcb3e9208f"
     },
     {
       "path": "podcast/tools/lib/friday-copy-cleanup-text.mjs",
@@ -755,7 +759,7 @@
     },
     {
       "path": "podcast/tools/lib/friday-release-markers.mjs",
-      "sha256": "a7bd1520fc9aaa569efb1a411b55ac7b9f1655a7324331f8d354082edb55bdc1"
+      "sha256": "c95b22cac3c4db6ec799174ef1d3b675d725d55815193afda860f45891b39910"
     },
     {
       "path": "podcast/tools/lib/friday-reviewed-qualitative.mjs",
@@ -1026,6 +1030,18 @@
       "sha256": "b3bd07502dbacca4d9a0398bff325764a19a8bd20d3d657a1814cca573623343"
     },
     {
+      "path": "podcast/tools/lib/research-card-completion.mjs",
+      "sha256": "918153ee0fc71617746eae82a87c1b754bc211ee8c7542462fdb48f13bac1c1d"
+    },
+    {
+      "path": "podcast/tools/lib/research-card-full-import.mjs",
+      "sha256": "42f84d17f4035142763ef5ea9ed6f57d8554f00a42732fa12370e1380dbf7699"
+    },
+    {
+      "path": "podcast/tools/lib/research-card-lane.mjs",
+      "sha256": "b0ad7092938a410170c172eb1ae046d058845db8c1fd480e9a802d44aad86195"
+    },
+    {
       "path": "podcast/tools/lib/research-mainline-deadline.mjs",
       "sha256": "8b2a653f8d6081c5b5efe26b5e8cb80a7c1fa88f7d2c496743fde0831486d1bc"
     },
@@ -1170,6 +1186,10 @@
       "sha256": "b063f9ad1421df85ead6e3baba1aa92bbdaf41d85fbcabb805b3d5f1f72e82db"
     },
     {
+      "path": "podcast/tools/lib/trading-checkpoint.mjs",
+      "sha256": "07e4ce17235b405fae35a35dc136755b389ba3736098bf53505408c2555be85b"
+    },
+    {
       "path": "podcast/tools/lib/transcript-authority.mjs",
       "sha256": "a10a7d9da0f0ec20e36f8afdebe89447ce3ac94040c77bf7259f2badf365f62c"
     },
@@ -1311,7 +1331,7 @@
     },
     {
       "path": "podcast/tools/prepare-friday-release.mjs",
-      "sha256": "304b53dbce31d6009d10b7d3911fa34e0ac9ab92fff276a5d6673c4b7f81f55b"
+      "sha256": "a761d299bba57489ed61d7feea22e77a9be2f985b053953fa4ba3f5f87f3d549"
     },
     {
       "path": "podcast/tools/prepare-industry-map-week.mjs",
@@ -1335,7 +1355,7 @@
     },
     {
       "path": "podcast/tools/promote-audience-brief.mjs",
-      "sha256": "59cc6c8548c15e65b75673e3be412612ad02b9f0825287182d125b4aa0740a70"
+      "sha256": "796e277e9c0dd8ba9390974badf2e4c9544b46548f44b13321d97e9248f3795f"
     },
     {
       "path": "podcast/tools/promote-draft.mjs",
@@ -1351,7 +1371,7 @@
     },
     {
       "path": "podcast/tools/promote-friday-events.mjs",
-      "sha256": "3f6e1658937d030fdf64cd489676773e0bd964619aaa7d55455d4079a2d07ba9"
+      "sha256": "62b1da74a467c34615f5db73d1f05d8c47f9309fe191283165583c9491afe734"
     },
     {
       "path": "podcast/tools/public-release-context.py",
@@ -1395,7 +1415,7 @@
     },
     {
       "path": "podcast/tools/render-friday-carousel-draft.mjs",
-      "sha256": "300d17a1da3e15f145e07c8684d455ff3a85250227989b20adee40800e634c47"
+      "sha256": "8716d10a4df19203e1621a04b561e40a802b2ebdd74f6de11b312713ad84c2ae"
     },
     {
       "path": "podcast/tools/render-shorts.mjs",
@@ -1411,7 +1431,7 @@
     },
     {
       "path": "podcast/tools/report-podcast-production-cost.mjs",
-      "sha256": "9e55921013c6b667930f4046687da43231da3c8d590803c35aea11121842c3f8"
+      "sha256": "572f9e330b646a6aa6bcdaf33f6a6492e0e7a59785c96caac450fc0c086dcc72"
     },
     {
       "path": "podcast/tools/report-strategy-evaluation.mjs",
@@ -1451,7 +1471,7 @@
     },
     {
       "path": "podcast/tools/run-podcast-card-job.mjs",
-      "sha256": "c1e6c5374782a29b0398fbe2a8ca1189abd8b0f3063eec0c8ae66750a77cec21"
+      "sha256": "0622460dc5ef968818741bf3cb934f3e2f5906bfd258c807beec0fe41713832a"
     },
     {
       "path": "podcast/tools/run-podcast-delivery-job.mjs",

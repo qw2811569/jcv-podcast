@@ -1,6 +1,17 @@
-# P3 fast CI: dedicated VM by default after hosted minutes are exhausted.
-# Set repo variable CI_HOSTED_AVAILABLE=true to use hosted minutes again.
-# Full runtime tests remain the existing local gate.
+# P3 fast CI uses the existing dedicated repo runner by default.
+# CI_HOSTED_AVAILABLE=true restores the hosted route when minutes are available.
+# This is the same routing already verified by PR10/PR12:
+#   - npm run test:ci: the runtime test files that pass on a clean checkout
+#     and finish in a few seconds each;
+#   - the Python unit test modules under podcast/tests that pass on a clean
+#     checkout (160 of 214 tests).
+# Bug45 additionally runs the real browser recovery chain with file concurrency 1.
+# The full runtime suite (npm run test:podcast-runtime, about 15 minutes)
+# stays a local gate before every commit. These files need untracked
+# episode/runtime data and are local-only: run-podcast-author-job,
+# run-research-mainline-job, ep62-reselection, biaotai-seat-policy,
+# biaotai-legacy-comparison, biaotai-scanner-history, and the Python modules
+# test_biaotai_company_profile_replay and test_biaotai_r065.
 name: podcast-ci
 
 on:
@@ -33,7 +44,7 @@ permissions:
 jobs:
   fast:
     runs-on: ${{ vars.CI_HOSTED_AVAILABLE == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
-    timeout-minutes: 6
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
         with:
@@ -50,6 +61,8 @@ jobs:
       - name: Install Chromium for the real browser regressions
         run: npx --no-install playwright install chromium
       - run: npm run -s test:ci
+      - name: Bug45 checkpoint and author-failure card recovery regressions
+        run: npm run -s test:bug45
       - run: >-
           python3 -m unittest
           test_backtest_biaotai_q34 test_biaotai_issued_shares_mutation

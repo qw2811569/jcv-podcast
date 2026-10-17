@@ -3,6 +3,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { spawnSync } from 'node:child_process'
 import test from 'node:test'
 
@@ -369,3 +370,220 @@ test('CLI：真 spawn 帶 --write 升格並印 PASS；缺 staged 印 BLOCKED exi
   assert.equal(usage.status, 2)
   assert.match(usage.stderr, /未知參數：--bogus/u)
 })
+
+// bug45：使用現有 TWSE 原始 fixture，不另造 holiday 表。
+function checkpointFixture(t) {
+  const f = makeFixture(t)
+  const map = { '2026-08-28': '2026-10-16', '2026-08-31': '2026-10-19', '2026-09-02': '2026-10-21', '2026-09-04': '2026-10-23', '2026-09-10': '2026-10-26' }
+  for (const relative of ['episode-registry.json', 'ep50/event-forward-register.json', 'ep52/cowork/staged/event-review-verdicts.json', 'ep52/cowork/staged/event-forward-register.json']) {
+    const file = path.join(f.podcastDir, relative)
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/2026-\d{2}-\d{2}/gu, x => map[x] ?? x))
+  }
+  f.review = JSON.parse(fs.readFileSync(stagedPath(f, REVIEW_FILE)))
+  f.forward = JSON.parse(fs.readFileSync(stagedPath(f, FORWARD_FILE)))
+  f.review.source_register.sha256 = sha(f.sourceFile)
+  f.review.events[0].updated_view = '2026-10-23(Fri) 收盤觀察台股供應商股價是否續強。'
+  f.forward.events[0].stance = '2026-10-26(Mon) 收盤觀察台股股價是否續強。'
+  writeJson(stagedPath(f, REVIEW_FILE), f.review)
+  writeJson(stagedPath(f, FORWARD_FILE), f.forward)
+  fs.copyFileSync(path.join(import.meta.dirname, 'fixtures/research-mainline/twse-holiday-schedule-2026.json'), path.join(f.episodeDir, 'research-mainline-trading-calendar-2026-10-23.json'))
+  return f
+}
+
+test('bug45 RED：2026-10-26(Mon) 休市先 BLOCK，回傳 2026-10-27(Tue) 候選且 staged 不動', t => {
+  const f = checkpointFixture(t)
+  const before = fs.readFileSync(stagedPath(f, FORWARD_FILE))
+  expectBlocked(f, /2026-10-26\(Mon\).*2026-10-27\(Tue\)/su)
+  assertNothingPromoted(f)
+  assert.ok(fs.readFileSync(stagedPath(f, FORWARD_FILE)).equals(before))
+})
+
+for (const stance of [
+  'PMI於2026-10-26(Mon)公布，收盤觀察台股股價。',
+  '2026-10-26(Mon) 財報公布後觀察外資買賣超。',
+  '2026-10-23(Fri) 公布；兩週後收盤觀察股價。',
+  '2026-10-23(Fri) 公布；過兩天觀察股價。',
+  '2026-10-23(Fri) 公布；週末後觀察股價。',
+  '2026-10-23(Fri) 公布；10.26收盤觀察股價。',
+  '2026-10-23(Fri) 公布；10月底觀察股價。',
+]) {
+  test(`bug45 RED：混寫或相對日期不得漏驗 ${stance}`, t => {
+    const f = checkpointFixture(t)
+    f.forward.events[0].stance = stance
+    writeJson(stagedPath(f, FORWARD_FILE), f.forward)
+    expectBlocked(f, /checkpoint/u)
+    assertNothingPromoted(f)
+  })
+}
+
+
+test('bug45 全流程：真 producer brief → authorContext → staged → promoter → canonical → final checker', async t => {
+  const tools = import.meta.dirname
+  const fixtureModule = fs.mkdtempSync(path.join(os.tmpdir(), 'friday-brief-helpers-'))
+  t.after(() => fs.rmSync(fixtureModule, { recursive: true, force: true }))
+  const source = fs.readFileSync(path.join(tools, 'build-cowork-brief.test.mjs'), 'utf8')
+  const testImport = "import test from 'node:test'"
+  assert.equal(source.split(testImport).length, 2)
+  const helper = path.join(fixtureModule, 'helpers.mjs')
+  fs.writeFileSync(helper, source.replace(testImport, 'const test = Object.assign(() => {}, { skip() {}, only() {}, todo() {} })')
+    .replaceAll("from './", `from '${pathToFileURL(tools).href}/`)
+    .replaceAll('import.meta.dirname', JSON.stringify(tools)) + '\nexport { makeFriFixture }\n')
+  const { makeFriFixture } = await import(pathToFileURL(helper).href)
+  const { buildCoworkBrief, writeCoworkBrief } = await import('./build-cowork-brief.mjs')
+  const { checkCoworkBrief } = await import('./check-cowork-brief.mjs')
+  const { authorContext } = await import('./lib/podcast-author-context.mjs')
+  const producer = makeFriFixture(t)
+  const f = makeFixture(t)
+  const root = producer.root
+  const registry = JSON.parse(fs.readFileSync(path.join(root, 'episode-registry.json')))
+  registry.episodes.ep50 = JSON.parse(fs.readFileSync(path.join(f.podcastDir, 'episode-registry.json'))).episodes.ep50
+  writeJson(path.join(root, 'episode-registry.json'), registry)
+  fs.copyFileSync(f.sourceFile, path.join(root, 'ep50', FORWARD_FILE))
+  for (const name of FRIDAY_EVENT_FILES) fs.unlinkSync(path.join(root, 'ep52', name))
+  fs.copyFileSync(path.join(tools, 'fixtures/research-mainline/twse-holiday-schedule-2026.json'), path.join(root, 'ep52/research-mainline-trading-calendar-2026-09-04.json'))
+  const options = { podcastDir: root, episodeArg: 'ep52', phase: 'research' }
+  const brief = buildCoworkBrief(options)
+  writeCoworkBrief({ podcastDir: root, brief })
+  const context = authorContext(root, 'ep52', 'research')
+  // 全新 brief 因同年原件啟 policy；歷史 fixture 的 air_date 不能讓觀察日期繞 gate。
+  assert.equal(brief.air_date, '2026-09-04')
+  assert.ok(context.contract.guardrails.source_policy.some(x => x.startsWith('checkpoint-policy/v1:')))
+  assert.ok(context.contract.required_inputs.some(x => x.role === 'checkpoint_trading_calendar'))
+  assert.ok(context.contract.guardrails.source_policy.some(x => x.includes('2026-10-26(Mon)')))
+  assert.equal(checkCoworkBrief(options).ok, true)
+  f.review.events[0].updated_view = '2026-09-04(Fri) 收盤觀察台股股價是否強於櫃買。'
+  Object.assign(f.forward.events[0], { date: '2026-10-26', checkpoint: '2026-10-26', stance: '2026-10-26(Mon) 收盤觀察台股股價是否強於櫃買。' })
+  const staged = name => path.join(root, 'ep52/cowork/staged', name)
+  for (const [name, document] of [[REVIEW_FILE, f.review], [FORWARD_FILE, f.forward]]) writeJson(staged(name), document)
+  const promote = () => promoteFridayEvents({ podcastDir: root, episodeArg: 'ep52', write: true })
+  assert.throws(promote, error => error.checkpoint_normalization?.candidates[0].if_trading_observation === '2026-10-27')
+  assert.equal(fs.existsSync(path.join(root, 'ep52', FORWARD_FILE)), false)
+  f.forward.events[0].checkpoint = '2026-10-27'
+  f.forward.events[0].stance = '2026-10-26(Mon) PMI公布；2026-10-27(Tue) 收盤觀察台股股價是否強於櫃買。'
+  writeJson(staged(FORWARD_FILE), f.forward)
+  const original = fs.readFileSync(staged(FORWARD_FILE))
+  assert.equal(promote().state, 'promoted')
+  const canonical = JSON.parse(fs.readFileSync(path.join(root, 'ep52', FORWARD_FILE)))
+  assert.equal(canonical.events[0].date, '2026-10-26', '事件公布日保持原日')
+  assert.equal(canonical.events[0].checkpoint, '2026-10-27')
+  assert.equal(canonical.checkpoint_normalization.original_sha256, crypto.createHash('sha256').update(original).digest('hex'))
+  assert.ok(original.equals(fs.readFileSync(staged(FORWARD_FILE))))
+  assert.equal(promote().state, 'idempotent')
+  const copy = ['prior_view', 'observed_result', 'taiwan_market_implication', 'updated_view'].map(key => f.review.events[0][key]).join('\n')
+  fs.writeFileSync(path.join(root, 'ep52/draft.md'), `# 第一段｜大盤週報\n市場劇本。\n# 第二段｜開獎\n<!-- event-review:${EVENT_ID} -->\n${copy}\n<!-- event-forward:tsmc-august-sales-test -->\n${f.forward.events[0].stance}\n# 第三段｜持倉\n持倉。\n`)
+  const checked = checkFridayEvents({ podcastDir: root, episodeArg: 'ep52' })
+  assert.equal(checked.status, 'PASS', checked.issues.join('\n'))
+  // 同份 canonical 在來源 SHA 漂移時必須被真 checker 擋住。
+  fs.appendFileSync(path.join(root, 'ep52/research-mainline-trading-calendar-2026-09-04.json'), '\n')
+  assert.equal(checkFridayEvents({ podcastDir: root, episodeArg: 'ep52' }).status, 'BLOCKED')
+})
+
+
+for (const [checkpoint, stance] of [
+  ['2026-10-26', '2026-10-26(Mon) 恒生指數收盤觀察'],
+  ['2026-10-27', '2026-10-27(Tue) NASDAQ收盤觀察'],
+  ['2026-10-27', '台股半個月後收盤觀察'],
+  ['2026-10-27', '台股隔週收盤驗證'],
+  ['2026-10-27', '2026-10-27(Tue) 台股收盤後，次一個交易日再驗證'],
+]) {
+  test(`pre-review：真 Friday promoter 拒絕不明市場／相對日期且 canonical 不落地 ${stance}`, t => {
+    const f = checkpointFixture(t)
+    Object.assign(f.forward.events[0], { checkpoint, stance })
+    writeJson(stagedPath(f, FORWARD_FILE), f.forward)
+    const before = fs.readFileSync(stagedPath(f, FORWARD_FILE))
+    assert.throws(() => promoteFridayEvents({ podcastDir: f.podcastDir, episodeArg: 'ep52', write: true }), error => {
+      assert.equal(error.checkpoint_normalization, undefined, '不得把外國或日期不明交易送去 TWSE 順延')
+      return error instanceof FridayEventPromotionError
+    })
+    assertNothingPromoted(f)
+    assert.ok(fs.readFileSync(stagedPath(f, FORWARD_FILE)).equals(before))
+  })
+}
+
+// bug45 R2：R1 真漏放轉成 persistent regression。
+const r2Relative = ["下個交易日", "隔一個交易日", "補假後首個交易日", "該週最後一個TWSE交易日", "等三天", "第三天", "72小時後", "三個工作天後", "次週", "一週內", "連假後", "周末後", "隔三天", "半個月內", "三十六時"]
+const r2Cross = ["台股與NASDAQ收盤比較", "台股與恒生指數收盤對照", "台股及SENSEX收盤比較", "台股和未知指數收盤比較", "台股/未命名市場收盤對照", "台股、DAX收盤比較", "台股對陌生市場收盤比較", "未知指數相對台股收盤強弱", "台股比較陌生標的收盤"]
+
+for (const stance of [
+  ...r2Relative.map(relative => `2026-10-28(Wed) 台股收盤後，${relative}再驗證外資是否回補`),
+  ...r2Cross.flatMap(action => ['2026-10-26(Mon)', '2026-10-27(Tue)'].map(date => `${date} ${action}`)),
+]) test(`R2 真 Friday promoter 不落地 ${stance}`, t => {
+  const f = checkpointFixture(t), checkpoint = stance.slice(0, 10)
+  Object.assign(f.forward.events[0], { date: checkpoint, checkpoint, stance })
+  writeJson(stagedPath(f, FORWARD_FILE), f.forward)
+  const before = fs.readFileSync(stagedPath(f, FORWARD_FILE))
+  assert.throws(() => promoteFridayEvents({ podcastDir: f.podcastDir, episodeArg: 'ep52', write: true }), e => {
+    assert.equal(e.checkpoint_normalization, undefined)
+    return e instanceof FridayEventPromotionError
+  })
+  assertNothingPromoted(f)
+  assert.ok(fs.readFileSync(stagedPath(f, FORWARD_FILE)).equals(before))
+})
+
+async function r2YearFixture(t) {
+  const f = makeFixture(t)
+  // 以 datetime 核過：2025-12-26(Fri) 上週五、2025-12-29(Mon) 事件日、2025-12-31(Wed)、2026-01-02(Fri) 本集、2026-01-05(Mon) 新 forward
+  const map = { '2026-08-28': '2025-12-26', '2026-08-31': '2025-12-29', '2026-09-02': '2025-12-31', '2026-09-04': '2026-01-02', '2026-09-10': '2026-01-05' }
+  for (const relative of ['episode-registry.json', 'ep50/event-forward-register.json', 'ep52/cowork/staged/event-review-verdicts.json', 'ep52/cowork/staged/event-forward-register.json']) {
+    const file = path.join(f.podcastDir, relative)
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/2026-\d{2}-\d{2}/gu, x => map[x] ?? x))
+  }
+  const review = JSON.parse(fs.readFileSync(stagedPath(f, REVIEW_FILE)))
+  const forward = JSON.parse(fs.readFileSync(stagedPath(f, FORWARD_FILE)))
+  review.source_register.sha256 = sha(f.sourceFile)
+  review.events[0].updated_view = '2026-01-02(Fri) 收盤觀察台股供應商股價是否續強。'
+  forward.events[0].stance = '2026-01-05(Mon) 收盤觀察台股股價是否續強。'
+  writeJson(stagedPath(f, REVIEW_FILE), review)
+  writeJson(stagedPath(f, FORWARD_FILE), forward)
+  const OFFICIAL = fs.readFileSync(path.join(import.meta.dirname, 'fixtures/research-mainline/twse-holiday-schedule-2026.json'))
+  const rel = 'ep52/research-mainline-trading-calendar-2026-01-02.json'
+  fs.writeFileSync(path.join(f.podcastDir, rel), OFFICIAL)
+  const { loadCheckpointCalendar, CHECKPOINT_RULE } = await import('./lib/trading-checkpoint.mjs')
+  const { ref } = loadCheckpointCalendar({ podcastDir: f.podcastDir, episodeArg: 'ep52', airDate: '2026-01-02' })
+  writeJson(path.join(f.podcastDir, 'ep52/cowork/brief.research.json'), { guardrails: { source_policy: [CHECKPOINT_RULE, `checkpoint CALENDAR 原件：${JSON.stringify(ref)}；原件`] }, required_inputs: [{ role: 'checkpoint_trading_calendar', path: ref.path, sha256: ref.sha256 }] })
+  return { ...f, review, forward }
+}
+for (const variant of ['calendar-date', 'calendar-text', 'cross-year-trading', 'date-drift', 'source-sha', 'linked-call']) {
+  test(`R2 year-boundary 真 review promoter/checker ${variant}`, async t => {
+    const f = await r2YearFixture(t)
+    if (variant === 'calendar-text') Object.assign(f.review.events[0], { checkpoint: '2025-12-29', updated_view: '2025-12-29(Mon) 美國PMI公布' })
+    if (variant === 'cross-year-trading') Object.assign(f.review.events[0], { checkpoint: '2025-12-29', updated_view: '2025-12-29(Mon) 台股收盤觀察' })
+    if (variant === 'date-drift') f.review.events[0].date = '2025-12-30'
+    if (variant === 'source-sha') f.review.source_register.sha256 = 'f'.repeat(64)
+    if (variant === 'linked-call') f.review.events[0].linked_call_id = 'different-call'
+    writeJson(stagedPath(f, REVIEW_FILE), f.review)
+    if (!['calendar-date', 'calendar-text'].includes(variant)) {
+      assert.throws(() => promoteFridayEvents({ podcastDir: f.podcastDir, episodeArg: 'ep52', write: true }))
+      assertNothingPromoted(f)
+      // 模擬舊 canonical 的合法 SHA/provenance；consumer 仍須拒絕其交易日期或來源契約。
+      const { loadCheckpointCalendar } = await import('./lib/trading-checkpoint.mjs')
+      const { ref } = loadCheckpointCalendar({ podcastDir: f.podcastDir, episodeArg: 'ep52', airDate: '2026-01-02' })
+      const withProof = document => {
+        const raw = fs.readFileSync(stagedPath(f, document.schema_version === 'friday-event-review/v3' ? REVIEW_FILE : FORWARD_FILE))
+        return { ...document, checkpoint_normalization: { schema_version: 'trading-checkpoint-normalization/v1', original_sha256: crypto.createHash('sha256').update(raw).digest('hex'), original_base64: raw.toString('base64'), calendar: ref, changes: [] } }
+      }
+      const { inspectFridayEventDocuments } = await import('./check-friday-events.mjs')
+      const { loadEpisodeContract } = await import('./lib/episode-contract.mjs')
+      const issues = inspectFridayEventDocuments({ review: withProof(f.review), forward: withProof(f.forward), contract: loadEpisodeContract({ podcastDir: f.podcastDir, episodeArg: 'ep52' }), podcastDir: f.podcastDir, draft: null })
+      const expected = { 'cross-year-trading': /只涵蓋 2026/u, 'date-drift': /沿用 source event date/u, 'source-sha': /source_register.sha256 drift/u, 'linked-call': /linked_call_id/u }[variant]
+      assert.ok(issues.some(issue => expected.test(issue)), issues.join('\n'))
+      return
+    }
+    const original = fs.readFileSync(stagedPath(f, REVIEW_FILE))
+    assert.equal(promoteFridayEvents({ podcastDir: f.podcastDir, episodeArg: 'ep52', write: true }).state, 'promoted')
+    const review = JSON.parse(fs.readFileSync(canonicalPath(f, REVIEW_FILE)))
+    const { checkpoint_normalization: proof, ...business } = review
+    assert.deepEqual(business, f.review)
+    assert.ok(Buffer.from(proof.original_base64, 'base64').equals(original))
+    assert.equal(proof.original_sha256, sha(stagedPath(f, REVIEW_FILE)))
+    assert.ok(fs.readFileSync(stagedPath(f, REVIEW_FILE)).equals(original))
+    const { inspectFridayEventDocuments } = await import('./check-friday-events.mjs')
+    const { loadEpisodeContract } = await import('./lib/episode-contract.mjs')
+    const contract = loadEpisodeContract({ podcastDir: f.podcastDir, episodeArg: 'ep52' })
+    const forward = JSON.parse(fs.readFileSync(canonicalPath(f, FORWARD_FILE)))
+    assert.deepEqual(inspectFridayEventDocuments({ review, forward, contract, podcastDir: f.podcastDir, draft: null }), [])
+    assert.equal(promoteFridayEvents({ podcastDir: f.podcastDir, episodeArg: 'ep52', write: true }).state, 'idempotent')
+    review.events[0].date = '2025-12-30'
+    assert.ok(inspectFridayEventDocuments({ review, forward, contract, podcastDir: f.podcastDir, draft: null }).some(x => /沿用|drift/u.test(x)))
+  })
+}

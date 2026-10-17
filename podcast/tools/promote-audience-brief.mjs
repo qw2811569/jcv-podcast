@@ -22,6 +22,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { normalizeCheckpointDocument } from './lib/trading-checkpoint.mjs'
 import { checkCoworkBrief } from './check-cowork-brief.mjs'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { AUTHOR_TRANSACTION_RELATIVE } from './lib/podcast-author-policy.mjs'
@@ -200,6 +201,10 @@ export function inspectAudienceBriefBytes(bytes, { podcastDir, episodeArg, slotT
   let brief
   try { brief = JSON.parse(bytes.toString('utf8')) } catch (error) { return [`JSON 解析失敗：${error.message}`] }
   const errors = [...validateAudienceBrief(brief, { expectedEpisode: episode, podcastDir: root }).errors]
+  try {
+    const contract = loadEpisodeContract({ podcastDir: root, episodeArg })
+    normalizeCheckpointDocument(bytes, { kind: 'audience', podcastDir: root, episodeArg, airDate: contract.registry.air_date })
+  } catch (error) { errors.push(error.message) }
   if (brief?.episode !== `EP${episode}`) errors.push(`episode 必須逐字是 EP${episode}（gen-sector-card 逐字比對）`)
   if (!Array.isArray(brief?.planned_outputs) || !brief.planned_outputs.includes('carousel')) {
     errors.push('planned_outputs 必須含 carousel：本集固定出卡，缺它 card-process 會拒絕已產出的卡面')
@@ -299,6 +304,13 @@ export function promoteAudienceBrief({
   if (stagedState.state !== 'file') return refuse(stagedState.reason ?? `${staged} 不是一般檔`)
   const producer = [...(Array.isArray(producers) ? producers : [])].reverse().find(entry => entry?.sha256 === stagedState.sha256)
   if (!producer) return refuse(`${staged} 的 sha256=${stagedState.sha256} 不是任何一次 author 模型呼叫的產出：不升格來源不明的 brief`, { staged_sha256: stagedState.sha256 })
+  let checkpoint
+  try {
+    checkpoint = normalizeCheckpointDocument(stagedState.bytes, { kind: 'audience', podcastDir: root, episodeArg, airDate: contract.registry.air_date })
+  } catch (error) {
+    return result('INVALID', { staged_sha256: stagedState.sha256, errors: [error.message],
+      ...(error.checkpoint_normalization ? { checkpoint_normalization: error.checkpoint_normalization } : {}) })
+  }
   const contentErrors = inspectAudienceBriefBytes(stagedState.bytes, { podcastDir: root, episodeArg, slotType: contract.slotType })
   if (contentErrors.length) return result('INVALID', { staged_sha256: stagedState.sha256, errors: contentErrors })
 
@@ -373,6 +385,7 @@ export function promoteAudienceBrief({
       carousel_scopes: expectedCarouselScopes(root, contract.slotType, episode),
       research_brief_check: { before: 'PASS', after: 'PASS' },
     },
+    ...(checkpoint.provenance ? { checkpoint_normalization: checkpoint.provenance } : {}),
     note: '主筆 staged 受眾 brief 由 author job 在 writer guard＋交易 marker 內原位元組升格；不含 editorial-thesis.md。',
   }
   try {

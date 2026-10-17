@@ -9,7 +9,7 @@
 // 上一個 Friday register 的 path／SHA／roster、日期與雙證來源，通過才整對升格。
 //
 // 不做的事：不憑空生成缺件、不覆寫既有 canonical（現有合法 canonical 直接沿用）、
-// 不碰已錄／已發布集、不跟 symlink、不改 staged。升格前後 bytes exact 相同，
+// 不碰已錄／已發布集、不跟 symlink、不改 staged。新 checkpoint gate 只附來源存證，不改事件，
 // 所以最終 recording-ready 的 check-friday-events 仍讀同一份內容再加驗 draft.md 口播對齊。
 //
 // 用法：node tools/promote-friday-events.mjs --episode ep<N> [--write] [--podcast-dir path]
@@ -20,6 +20,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 import { inspectFridayEventDocuments } from './check-friday-events.mjs'
+import { normalizeCheckpointDocument } from './lib/trading-checkpoint.mjs'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 
 const DEFAULT_PODCAST_DIR = path.resolve(import.meta.dirname, '..')
@@ -173,6 +174,19 @@ export function promoteFridayEvents({
 
   const canonical = pairStates(root, rootReal, episode, 'canonical')
   const staged = pairStates(root, rootReal, `${episode}/${STAGED_DIR}`, 'staged')
+  if (staged.all) {
+    for (const name of FRIDAY_EVENT_FILES) {
+      try {
+        staged.states[name].bytes = normalizeCheckpointDocument(staged.states[name].bytes, {
+          kind: 'events', podcastDir: root, episodeArg: episode, airDate: contract.registry.air_date,
+        }).bytes
+      } catch (error) {
+        const blocked = new FridayEventPromotionError(`staged ${name} checkpoint：${error.message}`)
+        if (error.checkpoint_normalization) blocked.checkpoint_normalization = error.checkpoint_normalization
+        throw blocked
+      }
+    }
+  }
   const receipt = (state, extra = {}) => ({
     status: 'PASS', episode, state, files: FRIDAY_EVENT_FILES.map((name) => `${episode}/${name}`), ...extra,
   })
