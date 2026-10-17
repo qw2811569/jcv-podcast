@@ -17,6 +17,11 @@ class Admission(unittest.TestCase):
    return {'workflow_runs':[] if 'status=queued' in args[-1] else [{'id':7,'head_sha':'abc','event':'pull_request'}]}
   found=lane.demand(run)
   self.assertEqual(found[0]['repo'],lane.REPO);self.assertEqual(found[0]['jobId'],8)
+ def test_pending_workflow_with_queued_job_is_detected(self):
+  def run(args):
+   if '/jobs?' in args[-1]:return {'jobs':[{'id':9,'status':'queued','labels':['self-hosted','jcv-ci-1','jcv-podcast']}]}
+   return {'workflow_runs':[{'id':8,'head_sha':'pending','event':'pull_request'}] if 'status=pending' in args[-1] else []}
+  self.assertEqual(lane.demand(run)[0]['jobId'],9)
  def test_parallel_admission_uses_only_own_repo_and_token_stays_in_memory(self):
   calls=[];logs=[];probe='ONLY_IN_MEMORY_FIXTURE';serials=[]
   def run(args):

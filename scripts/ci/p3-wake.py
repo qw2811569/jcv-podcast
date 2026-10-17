@@ -22,7 +22,7 @@ def matches(job):
 
 def demand(run):
     found = []
-    for state in ('queued', 'in_progress'):
+    for state in ('queued', 'in_progress', 'pending', 'waiting'):
         page = 1
         while True:
             runs = run(['gh', 'api', f'repos/{REPO}/actions/runs?status={state}&per_page=100&page={page}'])['workflow_runs']
