@@ -111,7 +111,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "edd9c5cee253c63ed020ee2c169dfdad02fe600fb535daab9fd7e9c5ef53c0d7"
+      "sha256": "694b6b978261cb98991c7967a954e501808aecd4efce9f4d4374fdd61920bd6a"
     },
     {
       "path": "podcast/data/biaotai-policy-q34-r7-2026-10-11.json",
@@ -559,7 +559,7 @@
     },
     {
       "path": "podcast/tools/lib/audience-tone-contract.mjs",
-      "sha256": "ca4a31bdc8a98282f7c17355eb7fe4beaab4d8a07d1fb0d6828e149e7b63d3c9"
+      "sha256": "918368a3e2e95ca8ccea506948978bdfdec4a1f92e7f5675144e9148b8f0a257"
     },
     {
       "path": "podcast/tools/lib/author-prepare-digest.mjs",
@@ -603,7 +603,7 @@
     },
     {
       "path": "podcast/tools/lib/card-artifact-classification.mjs",
-      "sha256": "1183790e0594cebee6c4947b1ae95ae195a87b46f45469d54f683b1fd72d56be"
+      "sha256": "df07f7708f6e3dec35562a5d33890874bb8aff708b49007420d9c7a840f0a175"
     },
     {
       "path": "podcast/tools/lib/card-font-integrity.mjs",
@@ -615,7 +615,7 @@
     },
     {
       "path": "podcast/tools/lib/card-output-applicability.mjs",
-      "sha256": "01d93c6fdf0aa7143f9dd78be99e013f6a1c719c9c6136b77ee2be617202635f"
+      "sha256": "ca0ace09aaf07573606e618543030a65834c6c125bbec75ae22524c37d7a3405"
     },
     {
       "path": "podcast/tools/lib/card-qa-base.mjs",
@@ -1187,7 +1187,7 @@
     },
     {
       "path": "podcast/tools/lib/voice-05-contract.mjs",
-      "sha256": "f891193e48fac6d1a6b2f24a6a70489c2a4c85a464748fc4499056dcdf664714"
+      "sha256": "f393866a9b0bcff2c01361e137d4327884270bc92b7ba98e7be9add4600462a7"
     },
     {
       "path": "podcast/tools/lib/voice-defense-candidates.mjs",
@@ -1315,7 +1315,7 @@
     },
     {
       "path": "podcast/tools/prepare-friday-release.mjs",
-      "sha256": "304b53dbce31d6009d10b7d3911fa34e0ac9ab92fff276a5d6673c4b7f81f55b"
+      "sha256": "ecba4ec4cad094db9617c00d202989ee5c36788338020765953acf1952aed894"
     },
     {
       "path": "podcast/tools/prepare-industry-map-week.mjs",

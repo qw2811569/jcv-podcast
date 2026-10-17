@@ -857,8 +857,17 @@ function candidateId({ family, logicalSurface, matchText, occurrence }) {
   return `VOICE05-${sha256Text(payload).slice(0, 24)}`
 }
 
-function buildScan({ episodeDir, artifactRels = null }) {
+function buildScan({ episodeDir, artifactRels = null }, legacyEvidenceRels = []) {
   const artifacts = discoverVoice05Artifacts(episodeDir, artifactRels)
+  // Old v1 manifests included evidence HTML. Re-read only their stored evidence,
+  // alongside complete current public discovery; never rediscover it as a card.
+  for (const rel of legacyEvidenceRels) {
+    if (artifacts.some((artifact) => artifact.rel === rel)) {
+      throw new Voice05OperationalError(`artifactRels 不得重複：${rel}`)
+    }
+    artifacts.push({ rel, kind: 'html', file: resolveEpisodeFile(episodeDir, rel) })
+  }
+  artifacts.sort((a, b) => compareText(a.rel, b.rel))
   const surfaces = []
   const rawCandidates = []
   for (const artifact of artifacts) {
@@ -1323,7 +1332,12 @@ export function validateVoice05Handoff({
   try {
     // Never let the submitted manifest define its own universe. A forged manifest could omit a
     // newly added card/report and make both the scanner and validator agree on the same blind spot.
-    const scan = buildScan({ episodeDir })
+    const legacyEvidenceRels = manifest.artifacts
+      .filter((artifact) => artifact?.kind === 'html' && typeof artifact.rel === 'string' &&
+        /\.html?$/iu.test(artifact.rel) && !/\.raw\./iu.test(path.basename(artifact.rel)) &&
+        !artifactKind(artifact.rel))
+      .map((artifact) => artifact.rel)
+    const scan = buildScan({ episodeDir }, legacyEvidenceRels)
     current = scan.manifest
     surfaces = scan.surfaces
     candidateLocationsById = scan.candidateLocationsById

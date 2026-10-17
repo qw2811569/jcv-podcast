@@ -1,4 +1,4 @@
-import { isCardArtifactRel } from './card-artifact-classification.mjs'
+import { isCardArtifactRel, normalizeDeclaredCardArtifactRel } from './card-artifact-classification.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -379,9 +379,41 @@ function walkFiles(dir, root = dir) {
 }
 
 export function discoverEpisodeArtifactRels(episodeDir) {
-  return walkFiles(episodeDir)
+  const files = walkFiles(episodeDir)
+  validateDeclaredCardPaths(episodeDir)
+  return files
     .map((file) => path.relative(episodeDir, file).split(path.sep).join('/'))
     .sort()
+}
+
+function validateDeclaredCardPaths(episodeDir) {
+  const artifactPaths = (value) => {
+    if (typeof value === 'string') return [value]
+    if (value && typeof value === 'object') return Object.values(value).flatMap(artifactPaths)
+    return []
+  }
+  for (const name of ['deliverables.json', 'published-calls.json']) {
+    const file = path.join(episodeDir, name)
+    if (!fs.existsSync(file)) continue
+    let declaration
+    try {
+      declaration = JSON.parse(fs.readFileSync(file, 'utf8'))
+    } catch (error) {
+      throw new AudienceArtifactOperationalError(`artifact discovery 無法讀取 ${name}（${error?.code ?? 'invalid-json'}）`)
+    }
+    const published = name === 'published-calls.json'
+    const paths = published
+      ? [declaration?.card_source, ...(Array.isArray(declaration?.assets) ? declaration.assets.map(asset => asset?.file) : [])]
+      : artifactPaths(declaration?.artifacts)
+    for (const rel of paths.filter(rel => typeof rel === 'string' && /\.(?:html?|png|jpe?g|webp)$/iu.test(rel))) {
+      const normalized = normalizeDeclaredCardArtifactRel(rel, published ? { episodePrefix: path.basename(episodeDir) } : {})
+      // Invalid paths retain the existing consumer's path-safety errors. This
+      // discovery guard only prevents explicitly public evidence targets vanishing.
+      if (normalized !== null && !isCardArtifactRel(normalized)) {
+        throw new AudienceArtifactOperationalError(`${name} 宣告的公開卡不得藏在來源目錄：${rel}`)
+      }
+    }
+  }
 }
 
 function forbiddenReviewPublicArtifactReason(rel) {

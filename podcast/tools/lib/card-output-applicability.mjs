@@ -1,4 +1,4 @@
-import { isCardArtifactRel } from './card-artifact-classification.mjs'
+import { isCardArtifactRel, isDeclaredCardArtifactRel } from './card-artifact-classification.mjs'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -66,7 +66,7 @@ export function inspectCardOutputApplicability(episodeDir, { receiptNames = [] }
     CARD_IMAGE.test(String(rel)) || CARD_HTML.test(String(rel))
   ))
   for (const rel of declaredCardArtifacts) {
-    if (!isCardArtifactRel(rel)) errors.push(`deliverables 宣告的公開卡不得藏在來源目錄：${rel}`)
+    if (!isDeclaredCardArtifactRel(rel)) errors.push(`deliverables 宣告的公開卡不得藏在來源目錄或使用不安全路徑：${rel}`)
   }
   if (declaredCardArtifacts.length) {
     signals.push(`deliverables 宣告 card artifact ${declaredCardArtifacts.length} 份`)
@@ -77,11 +77,9 @@ export function inspectCardOutputApplicability(episodeDir, { receiptNames = [] }
     publication?.card_source,
     ...(Array.isArray(publication?.assets) ? publication.assets.map((asset) => asset?.file) : []),
   ].filter((rel) => CARD_IMAGE.test(String(rel)) || CARD_HTML.test(String(rel)))
-  const episodePrefix = `${path.basename(episodeDir)}/`
+  const episodePrefix = path.basename(episodeDir)
   for (const rel of publicationArtifacts) {
-    // card_source is podcast-relative; the classifier accepts episode-relative paths.
-    const episodeRel = String(rel).startsWith(episodePrefix) ? String(rel).slice(episodePrefix.length) : rel
-    if (!isCardArtifactRel(episodeRel)) errors.push(`published-calls 宣告的公開卡不得藏在來源目錄：${rel}`)
+    if (!isDeclaredCardArtifactRel(rel, { episodePrefix })) errors.push(`published-calls 宣告的公開卡不得藏在來源目錄或使用不安全路徑：${rel}`)
   }
   if (publicationArtifacts.length) {
     signals.push(`published-calls 宣告 card artifact ${publicationArtifacts.length} 份`)
