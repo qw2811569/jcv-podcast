@@ -19,6 +19,7 @@ import {
 } from './lib/recording-text-correction-chain.mjs'
 import { validateRecordingBinding } from './lib/audience-tone-contract.mjs'
 import { freezeBoundMethods } from './lib/bound-method-snapshots.mjs'
+import { validateRecordingBinding } from './lib/audience-tone-contract.mjs'
 
 const sourceTool = path.join(import.meta.dirname, 'bind-recording.mjs')
 const sourceChainHelper = path.join(import.meta.dirname, 'lib', 'recording-adaptation-chain.mjs')
@@ -1187,6 +1188,7 @@ test('四份文字 symlink、stored anchor extra key、duplicate reviewer 都 fa
   })
 })
 
+<<<<<<< HEAD
 // Native card-job receipt and reviewer originals are synthetic fixture data only.
 function addedScopeFixture(t) {
   const f = makeFixture(t)
@@ -1228,10 +1230,38 @@ function addedScopeFixture(t) {
   args[1] = scope
   args.push('--card-job', jobRel)
   const readerErrors = () => {
+=======
+test('legacy adaptation evidence targets retain exact-byte audience verification', (t) => {
+  const f = makeFixture(t)
+  f.bind()
+  f.mutateCards()
+  const accepted = f.run(...f.acceptArgs)
+  assert.equal(accepted.status, 0, f.all(accepted))
+  const binding = JSON.parse(fs.readFileSync(f.bindingPath))
+  const oldScope = 'event-cards', scope = 'wrapup-r2-receipts'
+  fs.renameSync(path.join(f.epDir, oldScope), path.join(f.epDir, scope))
+  const move = target => ({ ...target, rel: target.rel.startsWith(`${oldScope}/`) ? scope + target.rel.slice(oldScope.length) : target.rel })
+  binding.targets = binding.targets.map(move)
+  const entry = binding.post_record_adaptations[0]
+  entry.scope = scope
+  entry.old_targets = entry.old_targets.map(move)
+  entry.current_targets = entry.current_targets.map(move)
+  f.prepareReviewEvidence({ scope })
+  const evidence = fs.readFileSync(path.join(f.epDir, entry.review_evidence.rel))
+  entry.review_evidence.sha256 = crypto.createHash('sha256').update(evidence).digest('hex')
+  entry.review_evidence.bytes = evidence.length
+  const receipt = receiptSha256(entry)
+  binding.post_record_adaptation_chain_roots = [{ scope, root_receipt_sha256: receipt }]
+  binding.post_record_adaptation_chain_heads = [{ scope, head_receipt_sha256: receipt }]
+  fs.writeFileSync(f.bindingPath, `${JSON.stringify(binding)}\n`)
+  const before = fs.readFileSync(f.bindingPath)
+  const audienceErrors = () => {
+>>>>>>> 7a30617
     const errors = []
     validateRecordingBinding({ episodeDir: f.epDir, podcastDir: f.podcastDir, expectedEpisode: 99, errors })
     return errors
   }
+<<<<<<< HEAD
   return { ...f, scope, original, targets, args, job, jobPath, jobRel, prepare, readerErrors }
 }
 
@@ -1286,4 +1316,14 @@ test('新增scope接受後 job/reviewer/current再漂移，CLI與handoff都拒�
     assert.notEqual(f.run('--verify').status, 0)
     assert.ok(f.readerErrors().length)
   })
+=======
+  const verified = f.run('--verify')
+  assert.equal(verified.status, 0, f.all(verified))
+  assert.deepEqual(audienceErrors(), [])
+  assert.deepEqual(fs.readFileSync(f.bindingPath), before)
+  fs.appendFileSync(path.join(f.epDir, scope, 'cards.html'), 'changed evidence')
+  assert.notEqual(f.run('--verify').status, 0)
+  assert.ok(audienceErrors().some(error => error.includes('漂移')))
+  assert.deepEqual(fs.readFileSync(f.bindingPath), before)
+>>>>>>> 7a30617
 })
