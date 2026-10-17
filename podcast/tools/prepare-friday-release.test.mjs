@@ -391,3 +391,48 @@ test('續跑時的漂移／惡意狀態 fail closed，不覆寫', async t => {
     assert.match(result.error, /與 FROZEN 收據不同/u)
   })
 })
+
+// Legacy producers could persist a hash-consistent receipt before mandatory
+// forecast metadata was checked. A resume must validate that contract too.
+test('舊 PROMOTED／FREEZE_FAILED／FROZEN 缺契約 metadata 時，check 與 promote 都拒絕且完全不寫', async t => {
+  for (const stage of ['PROMOTED', 'FREEZE_FAILED', 'FROZEN']) {
+    for (const mode of ['check', 'promote']) {
+      await t.test(`${stage} ${mode}`, t2 => {
+        const f = fixture(t2)
+        const accepted = f.acceptance()
+        if (stage === 'PROMOTED') {
+          assert.throws(() => f.run({ acceptedPath: accepted,
+            freezeRunner: f.freezeRunner({ crashAfterSnapshot: true }) }), Crash)
+        } else if (stage === 'FREEZE_FAILED') {
+          const result = f.run({ acceptedPath: accepted,
+            freezeRunner: () => ({ code: 1, stdout: '', stderr: 'legacy freeze unavailable' }) })
+          assert.equal(result.status, 'BLOCKED')
+        } else {
+          assert.equal(f.run({ acceptedPath: accepted }).status, 'PREPARED')
+        }
+        assert.equal(f.receipts().at(-1).stage, stage)
+        const forecast = path.join(f.ep, 'forecast-contracts.json')
+        const legacy = JSON.parse(fs.readFileSync(forecast))
+        delete legacy.benchmark
+        delete legacy.evaluation_order
+        delete legacy.selection_policy
+        fs.writeFileSync(forecast, json(legacy))
+        const receipt = path.join(f.root, 'data/card-jobs/ep60/friday-release.jsonl')
+        // Model the bytes an old producer recorded, rather than a post-receipt drift.
+        const rows = f.receipts()
+        for (const row of rows) row.outputs['ep60/forecast-contracts.json'] = sha(fs.readFileSync(forecast))
+        fs.writeFileSync(receipt, rows.map(row => JSON.stringify(row)).join('\n') + '\n')
+        const files = [forecast, receipt, path.join(f.ep, 'published-calls.json'),
+          path.join(f.ep, 'selection-validation-issuance.json')]
+        const snapshot = () => files.map(file => fs.existsSync(file) ? fs.readFileSync(file).toString('base64') : null)
+        const before = snapshot(), freezes = f.freezeCalls.length, issuances = f.issuanceCalls.length
+        const result = f.run({ acceptedPath: accepted, mode })
+        assert.equal(result.status, 'BLOCKED', JSON.stringify(result))
+        assert.match(result.error, /draft forecast metadata/u)
+        assert.deepEqual(snapshot(), before)
+        assert.equal(f.freezeCalls.length, freezes)
+        assert.equal(f.issuanceCalls.length, issuances)
+      })
+    }
+  }
+})

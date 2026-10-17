@@ -602,6 +602,10 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
         insist(regularFile(paths[key]) && prior.outputs?.[relative] === shaFile(paths[key]) && preparing.outputs?.[relative] === prior.outputs[relative],
           `${relative} 與升格收據不同（升格後被改寫或重渲染）；fail closed，不沿用上一版`)
       }
+      // Hash-consistent legacy receipts may predate the metadata preflight.
+      // Validate their actual promoted contract before either a check result or
+      // any freeze/issuance retry can treat the release as ready.
+      validateForecastMetadata(readJson(paths.forecast, 'forecast-contracts.json'), readJson(paths.card, 'card-data.json'))
       promoted = prior
     }
     if (mode === 'check') {

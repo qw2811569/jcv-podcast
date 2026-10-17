@@ -1315,7 +1315,7 @@
     },
     {
       "path": "podcast/tools/prepare-friday-release.mjs",
-      "sha256": "ecba4ec4cad094db9617c00d202989ee5c36788338020765953acf1952aed894"
+      "sha256": "6872be2bb9e472593db9ae60887579fa4901d101958856c47192f262eb911178"
     },
     {
       "path": "podcast/tools/prepare-industry-map-week.mjs",
