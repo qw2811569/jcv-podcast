@@ -1203,19 +1203,21 @@ function addedScopeFixture(t) {
   })
   const jobDir = path.join(f.podcastDir, 'data/card-jobs/ep99')
   fs.mkdirSync(jobDir, { recursive: true })
-  const reviews = ['claude', 'codex'].map(name => {
-    const rel = `data/card-jobs/ep99/manual-${name}-attested-fixture.md`
-    fs.writeFileSync(path.join(f.podcastDir, rel), [
-      'CARD_REVIEW_VERDICT: ACCEPT', `CARD_SUBJECT_SHA256: ${'1'.repeat(64)}`,
-      `CARD_SOURCE_SHA256: ${'2'.repeat(64)}`, `CARD_DRAFT_PROJECTION_SHA256: ${'3'.repeat(64)}`,
-    ].join('\n'))
-    return rel
-  })
+  const reviews = ['claude', 'codex'].map(name => `data/card-jobs/ep99/manual-${name}-attested-0123456789abcdef.md`)
   const jobRel = 'data/card-jobs/ep99/draft-acceptance-fixture.json'
   const jobPath = path.join(f.podcastDir, jobRel)
+  const digest = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex')
+  const output = Object.fromEntries(targets.map(x => [x.rel, x.sha256]))
+  const source = { 'ep99/research.md': '2'.repeat(64) }
+  const projection = { 'ep99/new-weekly-cards/card-data.json': '3'.repeat(64), 'ep99/draft-roster-projection.json': '4'.repeat(64) }
   const job = { schema_version: 'friday-draft-acceptance-v1', episode: 'ep99',
-    subject: '1'.repeat(64), source_digest: '2'.repeat(64), draft_projection_digest: '3'.repeat(64),
-    output_sha256: Object.fromEntries(targets.map(x => [x.rel, x.sha256])), reviews }
+    subject: digest(output), source_digest: digest(source), draft_projection_digest: digest(projection),
+    output_sha256: output, source_sha256: source, draft_projection: projection, reviews }
+  reviews.forEach((rel, i) => fs.writeFileSync(path.join(f.podcastDir, rel), [
+    'CARD_REVIEW_VERDICT: ACCEPT', `CARD_SUBJECT_SHA256: ${job.subject}`,
+    `CARD_SOURCE_SHA256: ${job.source_digest}`, `CARD_DRAFT_PROJECTION_SHA256: ${job.draft_projection_digest}`,
+    `REVIEWER: ${i === 0 ? 'Claude' : 'Codex'}`, `CARD_REVIEW_RUN_NONCE: ${String(i + 1).repeat(32)}`,
+  ].join('\n')))
   const fingerprint = rel => ({ rel, sha256: crypto.createHash('sha256').update(fs.readFileSync(path.join(f.podcastDir, rel))).digest('hex'), bytes: fs.statSync(path.join(f.podcastDir, rel)).size })
   const prepare = () => {
     fs.writeFileSync(jobPath, JSON.stringify(job))
@@ -1260,6 +1262,38 @@ test('錄後新增 scope 缺收據/逐卡缺件/壞雙審/漂移/跳脫，一律
     missing_review: f => { f.job.reviews.pop(); f.prepare() },
     rejected_review: f => { fs.writeFileSync(path.join(f.podcastDir, f.job.reviews[0]), 'CARD_REVIEW_VERDICT: REJECT'); f.prepare() },
     wrong_subject: f => { f.job.subject = 'a'.repeat(64); f.prepare() },
+    stale_output_subject: f => {
+      const target = f.targets[0], file = path.join(f.epDir, target.rel)
+      fs.appendFileSync(file, 'tampered output')
+      f.job.output_sha256[target.rel] = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
+      f.prepare()
+    },
+    missing_source_map: f => { delete f.job.source_sha256; f.prepare() },
+    stale_source_digest: f => { f.job.source_sha256['ep99/research.md'] = 'a'.repeat(64); f.prepare() },
+    stale_projection_digest: f => { f.job.draft_projection['ep99/new-weekly-cards/card-data.json'] = 'a'.repeat(64); f.prepare() },
+    manual_missing_identity: f => {
+      const file = path.join(f.podcastDir, f.job.reviews[0])
+      fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/^REVIEWER:.*$/m, ''))
+      f.prepare()
+    },
+    manual_missing_nonce: f => {
+      const file = path.join(f.podcastDir, f.job.reviews[0])
+      fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(/^CARD_REVIEW_RUN_NONCE:.*$/m, ''))
+      f.prepare()
+    },
+    manual_mixed_id: f => { f.job.reviews[1] = f.job.reviews[1].replace('0123456789abcdef', 'abcdef0123456789');
+      fs.copyFileSync(path.join(f.podcastDir, f.job.reviews[1].replace('abcdef0123456789', '0123456789abcdef')), path.join(f.podcastDir, f.job.reviews[1])); f.prepare() },
+    manual_bare_review: f => { f.job.reviews[0] = f.job.reviews[0].replace('attested-0123456789abcdef', 'review');
+      fs.copyFileSync(path.join(f.podcastDir, 'data/card-jobs/ep99/manual-claude-attested-0123456789abcdef.md'), path.join(f.podcastDir, f.job.reviews[0])); f.prepare() },
+    different_review_namespace: f => {
+      const original = f.job.reviews[1], nested = original.replace('/manual-', '/nested/manual-')
+      fs.mkdirSync(path.dirname(path.join(f.podcastDir, nested)), { recursive: true })
+      fs.copyFileSync(path.join(f.podcastDir, original), path.join(f.podcastDir, nested))
+      f.job.reviews[1] = nested; f.prepare()
+    },
+    same_model_reviews: f => { f.job.reviews[1] = f.job.reviews[0]; f.prepare() },
+    job_symlink: f => { const original = f.jobPath + '.original'; fs.renameSync(f.jobPath, original); fs.symlinkSync(original, f.jobPath) },
+    job_hardlink: f => { const original = f.jobPath + '.original'; fs.linkSync(f.jobPath, original) },
     path_escape: f => { f.args[f.args.length - 1] = '../../outside.json' },
     audio_drift: f => fs.appendFileSync(path.join(f.epDir, 'audio.mp3'), 'drift'),
     draft_drift: f => fs.appendFileSync(path.join(f.epDir, 'draft.md'), 'drift'),
@@ -1325,4 +1359,20 @@ test('legacy adaptation evidence targets retain exact-byte audience verification
   assert.notEqual(f.run('--verify').status, 0)
   assert.ok(audienceErrors().some(error => error.includes('漂移')))
   assert.deepEqual(fs.readFileSync(f.bindingPath), before)
+})
+
+test('新增scope same-scope canonical revision 保留root與原targets，雙reader通過', t => {
+  const f = addedScopeFixture(t)
+  assert.equal(f.run(...f.args).status, 0)
+  const before = JSON.parse(fs.readFileSync(f.bindingPath))
+  fs.appendFileSync(path.join(f.podcastDir, 'card-format-system.md'), 'new policy\n')
+  f.prepareReviewEvidence({ scope: f.scope, revision: 2, cardJob: before.post_record_adaptations[0].card_job })
+  const args = [...f.reviseArgs, '--card-job', f.jobRel]; args[1] = f.scope
+  const result = f.run(...args)
+  assert.equal(result.status, 0, f.all(result))
+  const after = JSON.parse(fs.readFileSync(f.bindingPath))
+  assert.deepEqual(after.targets, before.targets)
+  assert.deepEqual(after.post_record_adaptations[0], before.post_record_adaptations[0])
+  assert.equal(f.run('--verify').status, 0)
+  assert.deepEqual(f.readerErrors(), [])
 })

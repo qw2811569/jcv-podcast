@@ -235,11 +235,21 @@ export function recordingAddedCardJobReceipt({ podcastDir, episode, scope, curre
   }
   if (receipt) checkKeys(receipt, ['rel', 'sha256', 'bytes', 'reviews'])
   const { actual, text } = read(receipt?.rel ?? jobRel, receipt ? { rel: receipt.rel, sha256: receipt.sha256, bytes: receipt.bytes } : null)
+  if (path.posix.dirname(actual.rel) !== `data/card-jobs/${episode}`) throw new Error('card job 必須直接在本集 data/card-jobs 內')
   const job = JSON.parse(text)
   if (job.schema_version !== 'friday-draft-acceptance-v1' || job.episode !== episode
     || ![job.subject, job.source_digest, job.draft_projection_digest].every(x => /^[a-f0-9]{64}$/.test(x))
     || !job.output_sha256 || typeof job.output_sha256 !== 'object' || Array.isArray(job.output_sha256)) {
     throw new Error('card job 必須是本集 native friday-draft-acceptance-v1')
+  }
+  // Same identity contract as prepare-friday-release.verifyDraftAcceptance;
+  // source bytes are historical here, but their signed inventory cannot change.
+  for (const [field, digest] of [['output_sha256', 'subject'], ['source_sha256', 'source_digest'], ['draft_projection', 'draft_projection_digest']]) {
+    const map = job[field]
+    if (!map || typeof map !== 'object' || Array.isArray(map)
+      || crypto.createHash('sha256').update(JSON.stringify(map)).digest('hex') !== job[digest]) {
+      throw new Error(`card job ${digest} 不是其 ${field} 清單的 digest`)
+    }
   }
   const output = Object.entries(job.output_sha256).filter(([rel]) => rel.startsWith(`${scope}/`) && RECORDING_CARD_EXT.test(rel))
   if (!currentTargets.length || output.length !== currentTargets.length
@@ -251,11 +261,24 @@ export function recordingAddedCardJobReceipt({ podcastDir, episode, scope, curre
     || (receipt && (!Array.isArray(receipt.reviews) || receipt.reviews.length !== 2))) {
     throw new Error('card job 必須含 Claude/Codex 兩份 ACCEPT 原件')
   }
-  const identities = new Set()
+  const directories = job.reviews.map(rel => typeof rel === 'string' ? path.posix.dirname(rel) : '')
+  const repairDirectory = episode === 'ep64' && /^data\/card-jobs\/ep64\/reviewed-repair-[a-f0-9]{64}$/u.test(directories[0])
+  if (new Set(directories).size !== 1 || (directories[0] !== `data/card-jobs/${episode}` && !repairDirectory)) {
+    throw new Error('card job reviewer originals 必須來自同一受控 namespace')
+  }
+  const names = job.reviews.map(rel => path.posix.basename(rel))
+  const normalized = repairDirectory ? names.map(name => name.replace(/^(manual-(?:claude|codex)-attested-[a-f0-9]{16})-[a-f0-9]{32}\.md$/u, '$1.md')) : names
+  if (normalized.filter(name => /^(?:codex-review-\d+|manual-codex-attested-[a-f0-9]{16})\.md$/u.test(name)).length !== 1
+    || normalized.filter(name => /^(?:claude-(?:final-)?review-\d+|manual-claude-attested-[a-f0-9]{16})\.md$/u.test(name)).length !== 1) {
+    throw new Error('card job 須一份 native Codex、一份 native Claude attested 原件')
+  }
+  const manual = names.some(name => name.startsWith('manual-'))
+  if (manual) {
+    const ids = normalized.map(name => /^manual-(?:codex|claude)-attested-([a-f0-9]{16})\.md$/u.exec(name)?.[1])
+    if (!ids.every(Boolean) || new Set(ids).size !== 1) throw new Error('card job manual attested 必須同版配對 ID')
+  }
   const reviews = job.reviews.map((rel, i) => {
-    const identity = typeof rel === 'string' ? path.posix.basename(rel).match(/^(?:manual-)?(claude|codex)-/)?.[1] : null
-    if (!identity || identities.has(identity)) throw new Error('card job 必須含 Claude/Codex 兩份不同 reviewer 原件')
-    identities.add(identity)
+    const identity = path.posix.basename(rel).includes('claude') ? 'Claude' : 'Codex'
     if (receipt && receipt.reviews[i]?.rel !== rel) throw new Error('card job reviewer path 與封存收據不同')
     const review = read(rel, receipt?.reviews[i])
     for (const [marker, value] of [
@@ -264,6 +287,14 @@ export function recordingAddedCardJobReceipt({ podcastDir, episode, scope, curre
     ]) {
       const values = markerValues(review.text, marker)
       if (values.length !== 1 || values[0] !== value) throw new Error(`card job ${identity} 缺同版 ${marker}: ${value}`)
+    }
+    if (manual) {
+      const reviewer = markerValues(review.text, 'REVIEWER'), nonces = markerValues(review.text, 'CARD_REVIEW_RUN_NONCE')
+      const suffix = repairDirectory ? /^manual-(?:claude|codex)-attested-[a-f0-9]{16}-([a-f0-9]{32})\.md$/u.exec(names[i])?.[1] : null
+      if (reviewer.length !== 1 || reviewer[0] !== identity || nonces.length !== 1
+        || !/^[a-f0-9]{32}$/u.test(nonces[0]) || (suffix && suffix !== nonces[0])) {
+        throw new Error('card job manual attested 缺獨立 reviewer 身份或本輪 nonce')
+      }
     }
     return review.actual
   })
