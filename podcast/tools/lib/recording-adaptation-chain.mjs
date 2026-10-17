@@ -1,4 +1,6 @@
 import crypto from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
 
 export const RECORDING_ADAPTATION_CLAIM_MODE = 'semantic_adaptation_not_verbatim'
 export const RECORDING_ADAPTATION_CHAIN_SCHEMA = 'recording-card-adaptation-chain/v1'
@@ -80,9 +82,11 @@ export function recordingAdaptationReviewSubjectSha256({
   currentTargets,
   canonicalCardFormat,
   transcript,
+  cardJob,
 }) {
   return crypto.createHash('sha256').update(stableJson({
-    schema_version: 'recording-card-adaptation-review-subject/v1',
+    schema_version: cardJob ? 'recording-card-adaptation-review-subject/v2' : 'recording-card-adaptation-review-subject/v1',
+    ...(cardJob ? { card_job: cardJob } : {}),
     scope,
     revision,
     current_targets: [...currentTargets]
@@ -145,6 +149,7 @@ export function recordingReviewEvidenceErrors({
   currentTargets,
   canonicalCardFormat,
   transcript,
+  cardJob,
   allowLegacyRoot = false,
 }) {
   const errors = []
@@ -156,7 +161,7 @@ export function recordingReviewEvidenceErrors({
     ...markerValues(evidence, 'TRANSCRIPT_SHA256'),
     ...markerValues(evidence, 'REVIEW_SUBJECT_SHA256'),
   ]
-  if (allowLegacyRoot && subjectMarkers.length === 0) {
+  if (allowLegacyRoot && !cardJob && subjectMarkers.length === 0) {
     for (const reviewer of reviewers) {
       if (!recordingReviewEvidenceHasExactReviewer(evidence, reviewer)) {
         errors.push(`review evidence 未包含 exact reviewer identity：${reviewer}`)
@@ -177,7 +182,9 @@ export function recordingReviewEvidenceErrors({
       currentTargets,
       canonicalCardFormat,
       transcript,
+      cardJob,
     })],
+    ...(cardJob ? [['CARD_JOB_SHA256', cardJob.sha256]] : []),
     ['DECISION', 'PASS'],
   ])
   for (const [marker, expected] of expectedMarkers) {
@@ -193,4 +200,72 @@ export function recordingReviewEvidenceErrors({
     errors.push('review evidence 的 REVIEWER markers 必須一人一行，且精確等於 receipt reviewers')
   }
   return errors
+}
+
+
+// New scopes have no recording-era card inventory. Require the native job's
+// exact scoped output set and both immutable reviewer originals instead.
+export function recordingAddedCardJobReceipt({ podcastDir, episode, scope, currentTargets, jobRel, receipt }) {
+  const checkKeys = (value, keys) => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)
+      || Object.keys(value).sort().join('\0') !== [...keys].sort().join('\0')) {
+      throw new Error('card job receipt 欄位不合法')
+    }
+  }
+  const read = (rel, expected) => {
+    const prefix = `data/card-jobs/${episode}/`
+    if (typeof rel !== 'string' || !rel.startsWith(prefix) || rel.includes('\\')
+      || path.posix.normalize(rel) !== rel || path.isAbsolute(rel)) {
+      throw new Error('card job path escape：必須在本集 data/card-jobs 內')
+    }
+    let abs = podcastDir
+    for (const part of rel.split('/')) {
+      abs = path.join(abs, part)
+      if (fs.lstatSync(abs).isSymbolicLink()) throw new Error('card job/review 不得經 symlink')
+    }
+    const stat = fs.statSync(abs)
+    if (!stat.isFile() || stat.nlink !== 1) throw new Error('card job/review 必須是非 hardlink regular file')
+    const content = fs.readFileSync(abs)
+    const actual = { rel, sha256: crypto.createHash('sha256').update(content).digest('hex'), bytes: stat.size }
+    if (expected) {
+      checkKeys(expected, ['rel', 'sha256', 'bytes'])
+      if (actual.sha256 !== expected.sha256 || actual.bytes !== expected.bytes) throw new Error(`card job/review 漂移：${rel}`)
+    }
+    return { actual, text: content.toString('utf8') }
+  }
+  if (receipt) checkKeys(receipt, ['rel', 'sha256', 'bytes', 'reviews'])
+  const { actual, text } = read(receipt?.rel ?? jobRel, receipt ? { rel: receipt.rel, sha256: receipt.sha256, bytes: receipt.bytes } : null)
+  const job = JSON.parse(text)
+  if (job.schema_version !== 'friday-draft-acceptance-v1' || job.episode !== episode
+    || ![job.subject, job.source_digest, job.draft_projection_digest].every(x => /^[a-f0-9]{64}$/.test(x))
+    || !job.output_sha256 || typeof job.output_sha256 !== 'object' || Array.isArray(job.output_sha256)) {
+    throw new Error('card job 必須是本集 native friday-draft-acceptance-v1')
+  }
+  const output = Object.entries(job.output_sha256).filter(([rel]) => rel.startsWith(`${scope}/`) && RECORDING_CARD_EXT.test(rel))
+  if (!currentTargets.length || output.length !== currentTargets.length
+    || currentTargets.some(target => job.output_sha256[target.rel] !== target.sha256)
+    || output.some(([rel]) => !currentTargets.some(target => target.rel === rel))) {
+    throw new Error('card job output 必須逐張精確涵蓋 current scope，不得缺卡/未知卡/壞 SHA')
+  }
+  if (!Array.isArray(job.reviews) || job.reviews.length !== 2 || new Set(job.reviews).size !== 2
+    || (receipt && (!Array.isArray(receipt.reviews) || receipt.reviews.length !== 2))) {
+    throw new Error('card job 必須含 Claude/Codex 兩份 ACCEPT 原件')
+  }
+  const identities = new Set()
+  const reviews = job.reviews.map((rel, i) => {
+    const identity = typeof rel === 'string' ? path.posix.basename(rel).match(/^(?:manual-)?(claude|codex)-/)?.[1] : null
+    if (!identity || identities.has(identity)) throw new Error('card job 必須含 Claude/Codex 兩份不同 reviewer 原件')
+    identities.add(identity)
+    if (receipt && receipt.reviews[i]?.rel !== rel) throw new Error('card job reviewer path 與封存收據不同')
+    const review = read(rel, receipt?.reviews[i])
+    for (const [marker, value] of [
+      ['CARD_REVIEW_VERDICT', 'ACCEPT'], ['CARD_SUBJECT_SHA256', job.subject],
+      ['CARD_SOURCE_SHA256', job.source_digest], ['CARD_DRAFT_PROJECTION_SHA256', job.draft_projection_digest],
+    ]) {
+      const values = markerValues(review.text, marker)
+      if (values.length !== 1 || values[0] !== value) throw new Error(`card job ${identity} 缺同版 ${marker}: ${value}`)
+    }
+    return review.actual
+  })
+  return { ...actual, reviews }
 }

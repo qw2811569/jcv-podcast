@@ -17,6 +17,7 @@ import {
   recordingTextCorrectionAuthoritySetSha256,
   recordingTextCorrectionReviewSubjectSha256,
 } from './lib/recording-text-correction-chain.mjs'
+import { validateRecordingBinding } from './lib/audience-tone-contract.mjs'
 import { freezeBoundMethods } from './lib/bound-method-snapshots.mjs'
 
 const sourceTool = path.join(import.meta.dirname, 'bind-recording.mjs')
@@ -107,6 +108,7 @@ function makeFixture(t) {
     revision = 1,
     rel = revision === 1 ? 'review.md' : 'review-v2.md',
     reviewers = ['Codex', 'Claude'],
+    cardJob,
     anchors = [{ raw: '00:01-00:04', start_seconds: 1, end_seconds: 4 }],
   } = {}) => {
     const currentTargets = collectScopeTargets(scope)
@@ -139,7 +141,9 @@ function makeFixture(t) {
         currentTargets,
         canonicalCardFormat,
         transcript,
+        cardJob,
       })}`,
+      ...(cardJob ? [`CARD_JOB_SHA256: ${cardJob.sha256}`] : []),
       'DECISION: PASS',
       ...reviewers.map((reviewer) => `REVIEWER: ${reviewer}`),
       'semantic adaptation reviewed',
@@ -1180,5 +1184,106 @@ test('四份文字 symlink、stored anchor extra key、duplicate reviewer 都 fa
     const verified = fixture.run('--verify')
     assert.equal(verified.status, 1, fixture.all(verified))
     assert.match(fixture.all(verified), /reviewer 不得重複|不同 reviewer/i)
+  })
+})
+
+// Native card-job receipt and reviewer originals are synthetic fixture data only.
+function addedScopeFixture(t) {
+  const f = makeFixture(t)
+  const original = f.bind()
+  const scope = 'new-weekly-cards'
+  const dir = path.join(f.epDir, scope)
+  fs.mkdirSync(dir)
+  fs.writeFileSync(path.join(dir, 'cards.html'), '<main>post-recording</main>\n')
+  fs.writeFileSync(path.join(dir, '01.png'), 'new png\n')
+  const targets = fs.readdirSync(dir).map(name => {
+    const rel = `${scope}/${name}`, abs = path.join(f.epDir, rel)
+    return { kind: name.endsWith('.html') ? 'card_html' : 'card_image', rel,
+      sha256: crypto.createHash('sha256').update(fs.readFileSync(abs)).digest('hex'), bytes: fs.statSync(abs).size }
+  })
+  const jobDir = path.join(f.podcastDir, 'data/card-jobs/ep99')
+  fs.mkdirSync(jobDir, { recursive: true })
+  const reviews = ['claude', 'codex'].map(name => {
+    const rel = `data/card-jobs/ep99/manual-${name}-attested-fixture.md`
+    fs.writeFileSync(path.join(f.podcastDir, rel), [
+      'CARD_REVIEW_VERDICT: ACCEPT', `CARD_SUBJECT_SHA256: ${'1'.repeat(64)}`,
+      `CARD_SOURCE_SHA256: ${'2'.repeat(64)}`, `CARD_DRAFT_PROJECTION_SHA256: ${'3'.repeat(64)}`,
+    ].join('\n'))
+    return rel
+  })
+  const jobRel = 'data/card-jobs/ep99/draft-acceptance-fixture.json'
+  const jobPath = path.join(f.podcastDir, jobRel)
+  const job = { schema_version: 'friday-draft-acceptance-v1', episode: 'ep99',
+    subject: '1'.repeat(64), source_digest: '2'.repeat(64), draft_projection_digest: '3'.repeat(64),
+    output_sha256: Object.fromEntries(targets.map(x => [x.rel, x.sha256])), reviews }
+  const fingerprint = rel => ({ rel, sha256: crypto.createHash('sha256').update(fs.readFileSync(path.join(f.podcastDir, rel))).digest('hex'), bytes: fs.statSync(path.join(f.podcastDir, rel)).size })
+  const prepare = () => {
+    fs.writeFileSync(jobPath, JSON.stringify(job))
+    const cardJob = { ...fingerprint(jobRel), reviews: reviews.map(fingerprint) }
+    f.prepareReviewEvidence({ scope, cardJob })
+    return cardJob
+  }
+  prepare()
+  const args = [...f.acceptArgs]
+  args[1] = scope
+  args.push('--card-job', jobRel)
+  const readerErrors = () => {
+    const errors = []
+    validateRecordingBinding({ episodeDir: f.epDir, podcastDir: f.podcastDir, expectedEpisode: 99, errors })
+    return errors
+  }
+  return { ...f, scope, original, targets, args, job, jobPath, jobRel, prepare, readerErrors }
+}
+
+test('錄後新增 scope 有 exact native job 與雙 ACCEPT 才 append，兩個 reader 皆通過', t => {
+  const f = addedScopeFixture(t)
+  const result = f.run(...f.args)
+  assert.equal(result.status, 0, f.all(result))
+  const binding = JSON.parse(fs.readFileSync(f.bindingPath))
+  for (const [key, value] of Object.entries(f.original)) {
+    if (key === 'post_record_adaptations' || key.startsWith('post_record_adaptation_chain_')) continue
+    assert.deepEqual(binding[key], value)
+  }
+  assert.deepEqual(binding.post_record_adaptations[0].old_targets, [])
+  assert.equal(binding.post_record_adaptations[0].card_job.rel, f.jobRel)
+  assert.equal(f.run('--verify').status, 0)
+  assert.deepEqual(f.readerErrors(), [])
+})
+
+test('錄後新增 scope 缺收據/逐卡缺件/壞雙審/漂移/跳脫，一律無寫入', async t => {
+  const cases = {
+    missing_flag: f => f.args.splice(-2),
+    missing_card: f => { delete f.job.output_sha256[f.targets[0].rel]; f.prepare() },
+    extra_card: f => { f.job.output_sha256[`${f.scope}/unknown.png`] = 'a'.repeat(64); f.prepare() },
+    wrong_hash: f => { f.job.output_sha256[f.targets[0].rel] = 'a'.repeat(64); f.prepare() },
+    wrong_episode: f => { f.job.episode = 'ep98'; f.prepare() },
+    missing_review: f => { f.job.reviews.pop(); f.prepare() },
+    rejected_review: f => { fs.writeFileSync(path.join(f.podcastDir, f.job.reviews[0]), 'CARD_REVIEW_VERDICT: REJECT'); f.prepare() },
+    wrong_subject: f => { f.job.subject = 'a'.repeat(64); f.prepare() },
+    path_escape: f => { f.args[f.args.length - 1] = '../../outside.json' },
+    audio_drift: f => fs.appendFileSync(path.join(f.epDir, 'audio.mp3'), 'drift'),
+    draft_drift: f => fs.appendFileSync(path.join(f.epDir, 'draft.md'), 'drift'),
+    title_drift: f => fs.appendFileSync(path.join(f.epDir, 'title-and-description.md'), 'drift'),
+    research_drift: f => fs.appendFileSync(path.join(f.epDir, 'research.md'), 'drift'),
+  }
+  for (const [name, mutate] of Object.entries(cases)) await t.test(name, t => {
+    const f = addedScopeFixture(t), before = fs.readFileSync(f.bindingPath)
+    mutate(f)
+    const result = f.run(...f.args)
+    assert.notEqual(result.status, 0, f.all(result))
+    assert.deepEqual(fs.readFileSync(f.bindingPath), before)
+  })
+})
+
+test('新增scope接受後 job/reviewer/current再漂移，CLI與handoff都拒絕', async t => {
+  for (const target of ['job', 'review', 'card']) await t.test(target, t => {
+    const f = addedScopeFixture(t)
+    const accepted = f.run(...f.args)
+    assert.equal(accepted.status, 0, f.all(accepted))
+    const file = target === 'job' ? f.jobPath : target === 'review'
+      ? path.join(f.podcastDir, f.job.reviews[0]) : path.join(f.epDir, f.targets[0].rel)
+    fs.appendFileSync(file, '\nchanged')
+    assert.notEqual(f.run('--verify').status, 0)
+    assert.ok(f.readerErrors().length)
   })
 })

@@ -11,6 +11,7 @@ import {
 } from './voice-05-contract.mjs'
 import {
   RECORDING_ADAPTATION_CLAIM_MODE,
+  recordingAddedCardJobReceipt,
   RECORDING_ADAPTATION_CHAIN_HEAD_ANCHOR_KEYS,
   RECORDING_ADAPTATION_CHAIN_ROOT_ANCHOR_KEYS,
   RECORDING_ADAPTATION_CHAIN_SCHEMA,
@@ -1016,7 +1017,7 @@ function validateRecordingAdaptations({ binding, episodeDir, podcastDir, errors 
     const previous = chain.at(-1)
     exactKeys(
       adaptation,
-      previous ? RECORDING_ADAPTATION_REVISION_KEYS : RECORDING_ADAPTATION_ROOT_KEYS,
+      [...(previous ? RECORDING_ADAPTATION_REVISION_KEYS : RECORDING_ADAPTATION_ROOT_KEYS), ...(adaptation.card_job ? ['card_job'] : [])],
       previous ? `${label} same-scope revision receipt` : `${label} root receipt`,
       localErrors,
     )
@@ -1043,8 +1044,15 @@ function validateRecordingAdaptations({ binding, episodeDir, podcastDir, errors 
       validateRecordingTargetList(adaptation.current_targets, scope, `${label}.current_targets`, localErrors)
       const expectedOld = binding.targets
         .filter((target) => isObject(target) && textIsReady(target.rel) && recordingScopeCovers(scope, target.rel))
-      if (!expectedOld.length || !recordingTargetSetMatches(adaptation.old_targets, expectedOld)) {
+      if ((!expectedOld.length && !adaptation.card_job) || !recordingTargetSetMatches(adaptation.old_targets, expectedOld)) {
         localErrors.push(`${label}.old_targets 必須精確等於錄音當時該 scope targets`)
+      }
+      if (adaptation.card_job) {
+        try {
+          if (expectedOld.length) throw new Error('card_job 只適用於錄後新增 scope')
+          recordingAddedCardJobReceipt({ podcastDir, episode: path.basename(episodeDir), scope,
+            currentTargets: adaptation.current_targets, receipt: adaptation.card_job })
+        } catch (error) { localErrors.push(`${label} ${error.message}`) }
       }
       if (!previous && recordingTargetSetMatches(adaptation.old_targets, adaptation.current_targets)) {
         localErrors.push(`${label} old/current targets 沒有 card drift，不需要 adaptation receipt`)
@@ -1084,6 +1092,7 @@ function validateRecordingAdaptations({ binding, episodeDir, podcastDir, errors 
           currentTargets: adaptation.current_targets,
           canonicalCardFormat: adaptation.canonical_card_format,
           transcript: adaptation.transcript,
+          cardJob: adaptation.card_job,
           allowLegacyRoot: !previous,
         })) localErrors.push(`${label}.review_evidence ${error}`)
       }

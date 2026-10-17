@@ -42,6 +42,7 @@ import {
   RECORDING_ADAPTATION_ROOT_KEYS,
   RECORDING_CARD_EXT,
   recordingAdaptationReceiptSha256,
+  recordingAddedCardJobReceipt,
   recordingCardKind,
   recordingReviewEvidenceErrors,
   recordingReviewerIdentity,
@@ -336,8 +337,8 @@ const assertExactKeys = (value, expected, label) => {
   }
 }
 
-const validateStoredTargetList = (targets, scope, label) => {
-  if (!Array.isArray(targets) || !targets.length) throw new Error(`${label} 必須是非空 array`)
+const validateStoredTargetList = (targets, scope, label, { allowEmpty = false } = {}) => {
+  if (!Array.isArray(targets) || (!allowEmpty && !targets.length)) throw new Error(`${label} 必須是非空 array`)
   const seen = new Set()
   for (const target of targets) {
     if (!target || typeof target !== 'object') throw new Error(`${label} 含非 object target`)
@@ -613,9 +614,9 @@ const validateAdaptations = (
     const chain = chains.get(scope.rel) ?? []
     const previous = chain.at(-1)
     if (!previous) {
-      assertExactKeys(adaptation, RECORDING_ADAPTATION_ROOT_KEYS, `${label} root receipt`)
+      assertExactKeys(adaptation, [...RECORDING_ADAPTATION_ROOT_KEYS, ...(adaptation.card_job ? ['card_job'] : [])], `${label} root receipt`)
     } else {
-      assertExactKeys(adaptation, RECORDING_ADAPTATION_REVISION_KEYS, `${label} same-scope revision receipt`)
+      assertExactKeys(adaptation, [...RECORDING_ADAPTATION_REVISION_KEYS, ...(adaptation.card_job ? ['card_job'] : [])], `${label} same-scope revision receipt`)
       if (!Number.isInteger(adaptation.revision) || adaptation.revision !== previous.revision + 1) {
         throw new Error(`${label} revision chain 版本必須是 ${previous.revision + 1}`)
       }
@@ -645,14 +646,19 @@ const validateAdaptations = (
       throw new Error(`adaptation ${scope.rel} reviewer 不得重複 identity`)
     }
 
-    validateStoredTargetList(adaptation.old_targets, scope.rel, `adaptation ${scope.rel} old_targets`)
+    validateStoredTargetList(adaptation.old_targets, scope.rel, `adaptation ${scope.rel} old_targets`, { allowEmpty: Boolean(adaptation.card_job) })
     validateStoredTargetList(adaptation.current_targets, scope.rel, `adaptation ${scope.rel} current_targets`)
     const oldExpected = binding.targets.filter((target) => scopeCovers(scope.rel, target.rel)).map(targetShape)
-    if (!oldExpected.length || !sameTargetSet(adaptation.old_targets, oldExpected)) {
+    if ((!oldExpected.length && !adaptation.card_job) || !sameTargetSet(adaptation.old_targets, oldExpected)) {
       throw new Error(`adaptation ${scope.rel} old target hashes 與錄音當時 targets 不一致`)
     }
     if (!previous && sameTargetSet(adaptation.old_targets, adaptation.current_targets)) {
       throw new Error(`adaptation ${scope.rel} root old/current targets 沒有 card drift`)
+    }
+    if (adaptation.card_job) {
+      if (oldExpected.length) throw new Error('card_job 只適用於錄後新增 scope')
+      recordingAddedCardJobReceipt({ podcastDir, episode: epArg, scope: scope.rel,
+        currentTargets: adaptation.current_targets, receipt: adaptation.card_job })
     }
     validateStoredCanonical(adaptation.canonical_card_format, scope.rel)
     if (previous
@@ -697,6 +703,7 @@ const validateAdaptations = (
       currentTargets: adaptation.current_targets,
       canonicalCardFormat: adaptation.canonical_card_format,
       transcript: adaptation.transcript,
+      cardJob: adaptation.card_job,
       allowLegacyRoot: !previous,
     })
     if (reviewErrors.length) throw new Error(reviewErrors.join('；'))
@@ -1161,7 +1168,7 @@ if (acceptAdaptationRequested || reviseAdaptationRequested) {
 
     const oldTargets = binding.targets.filter((target) => scopeCovers(scope.rel, target.rel)).map(targetShape)
     const currentScopedTargets = currentTargets.filter((target) => scopeCovers(scope.rel, target.rel)).map(targetShape)
-    if (!oldTargets.length || !currentScopedTargets.length) throw new Error(`scope ${scope.rel} 必須同時有錄音當時與 current cards`)
+    if (!currentScopedTargets.length) throw new Error(`scope ${scope.rel} 必須同時有錄音當時與 current cards`)
     if ([...oldTargets, ...currentScopedTargets].some((target) => !['card_html', 'card_image'].includes(target.kind))) {
       throw new Error(`scope ${scope.rel} 只允許 card_html/card_image，不得包含稿件`)
     }
@@ -1169,6 +1176,11 @@ if (acceptAdaptationRequested || reviseAdaptationRequested) {
       throw new Error(`scope ${scope.rel} 沒有 card drift，不需要 adaptation receipt`)
     }
 
+    const cardJob = oldTargets.length ? undefined : recordingAddedCardJobReceipt({
+      podcastDir, episode: epArg, scope: scope.rel, currentTargets: currentScopedTargets,
+      jobRel: arg('--card-job'),
+    })
+    if (oldTargets.length && process.argv.includes('--card-job')) throw new Error('--card-job 只適用於錄後新增 scope')
     const reason = arg('--reason')?.trim()
     if (!reason || reason.startsWith('--')) throw new Error(`${modeFlag} 必須給非空 --reason`)
     const reviewerList = args('--reviewer').map((value) => value.trim()).filter(Boolean)
@@ -1206,6 +1218,7 @@ if (acceptAdaptationRequested || reviseAdaptationRequested) {
       currentTargets: currentScopedTargets,
       canonicalCardFormat: canonical,
       transcript: transcriptReceipt,
+      cardJob,
     })
     if (reviewErrors.length) throw new Error(reviewErrors.join('；'))
     if (reviseAdaptationRequested) {
@@ -1218,6 +1231,7 @@ if (acceptAdaptationRequested || reviseAdaptationRequested) {
     const originalTargets = JSON.stringify(binding.targets)
     const entry = {
       scope: scope.rel,
+      ...(cardJob ? { card_job: cardJob } : {}),
       accepted_at: new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', dateStyle: 'short', timeStyle: 'medium' }).format(new Date()),
       claim_mode: RECORDING_ADAPTATION_CLAIM_MODE,
       reason,
