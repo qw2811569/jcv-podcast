@@ -167,7 +167,7 @@
     },
     {
       "path": "podcast/tools/bind-recording.mjs",
-      "sha256": "7ba9389c70f182260cead55860eda2d145eb1afbc0355b1a365b879291035ed5"
+      "sha256": "bc92ffd0c85ecf12785b9a503f50cf9ac14397d5ba6bef33a951d290f3a78208"
     },
     {
       "path": "podcast/tools/build-corporate-action-ledger.mjs",
@@ -559,7 +559,7 @@
     },
     {
       "path": "podcast/tools/lib/audience-tone-contract.mjs",
-      "sha256": "ca4a31bdc8a98282f7c17355eb7fe4beaab4d8a07d1fb0d6828e149e7b63d3c9"
+      "sha256": "278377fce55537cb09067659f43ec59ba75b90657aba99b093a2cd53034030fb"
     },
     {
       "path": "podcast/tools/lib/author-prepare-digest.mjs",
@@ -895,7 +895,7 @@
     },
     {
       "path": "podcast/tools/lib/recording-adaptation-chain.mjs",
-      "sha256": "474282f2827de3d4fec2de1c3be8086e11b50e79ad38c219acb8e14ccb4457d2"
+      "sha256": "f4bd2f150b00dd1fe2778006522ac0d945ab35421d76f52135bc894577b50972"
     },
     {
       "path": "podcast/tools/lib/recording-air-date-breadth.mjs",

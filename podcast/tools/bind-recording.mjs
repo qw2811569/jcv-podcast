@@ -18,6 +18,9 @@ import { isCardArtifactRel } from './lib/card-artifact-classification.mjs'
 //     --reason "錄後依圖卡載體重寫" --evidence reviews/card-review.md \
 //     --transcript ep48.srt --transcript-anchor 24:13-24:45 \
 //     --reviewer Codex --reviewer Claude
+//   // 錄後新增 scope（原 targets 無卡）：accept 同時傳
+//   // --card-job data/card-jobs/ep48/draft-acceptance-<id>.json
+//   // job 須 exact 輸出 SHA＋Claude/Codex 同版 ACCEPT，並與 adaptation subject 綁定。
 //   node tools/bind-recording.mjs ep48 --revise-card-adaptation 上週大小事 \
 //     --reason "同 scope 依新版卡片規範再轉譯" --evidence reviews/card-review-r2.md \
 //     --transcript ep48.srt --transcript-anchor 24:13-24:45 \
