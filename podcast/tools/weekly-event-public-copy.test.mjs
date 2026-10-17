@@ -10,13 +10,24 @@ import { buildWeeklyTaiwanWatch } from './lib/weekly-taiwan-watch.mjs'
 import { renderWeeklyTaiwanWatchHtml } from './lib/weekly-taiwan-watch-render.mjs'
 import { playwrightLaunchOptions } from './lib/episode-artifacts.mjs'
 
-test('pending event cards do not claim cross-verification, approved cards retain source labels', () => {
- const data=buildWeeklyTaiwanWatch(eventReviewFixture('EP64'))
- const before=JSON.stringify(data)
+test('EP64 pending source identity does not claim approval; earlier and future episodes retain prior rules', () => {
  const footers=html=>[...html.matchAll(/<footer class="foot">([\s\S]*?)<\/footer>/gu)].slice(1).map(m=>m[1])
- assert.ok(footers(renderWeeklyTaiwanWatchHtml(data)).every(s=>!s.includes('交叉：') && !s.includes('官方：')))
- assert.ok(footers(renderWeeklyTaiwanWatchHtml(data,{reviewStatus:'approved'})).every(s=>s.includes('交叉：')))
- assert.equal(JSON.stringify(data),before)
+ for (const episode of ['EP62','EP64','EP66']) {
+  const data=buildWeeklyTaiwanWatch(eventReviewFixture(episode)),before=JSON.stringify(data)
+  const pending=renderWeeklyTaiwanWatchHtml(data),approved=renderWeeklyTaiwanWatchHtml(data,{reviewStatus:'approved'})
+  if(episode==='EP66'){
+   assert.ok(footers(pending).every(s=>!s.includes('交叉：') && !s.includes('官方：')))
+   assert.ok(footers(approved).every(s=>s.includes('交叉：') && s.includes('官方：')))
+  } else {
+   assert.ok(footers(pending).every(s=>s.includes('交叉：') && s.includes('官方：')))
+   assert.deepEqual(footers(pending),footers(approved))
+  }
+  assert.match(pending,/data-review-status="pending"/u)
+  assert.match(pending,/data-preview="true"/u)
+  assert.match(pending,/開發預覽 EP\./u)
+  assert.doesNotMatch(approved,/data-preview="true"|開發預覽 EP\./u)
+  assert.equal(JSON.stringify(data),before)
+ }
 })
 test('event headline preserves its intended newline in the real browser', async () => {
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'event-lines-'))

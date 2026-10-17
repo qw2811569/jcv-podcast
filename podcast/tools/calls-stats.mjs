@@ -15,9 +15,18 @@
 //   但只針對 case_status=open；closed 的平手是終局判決，不隨時間改寫。
 import fs from 'node:fs'
 import path from 'node:path'
+import { loadDisclosureReviewedEvaluation } from './lib/biaotai-disclosure.mjs'
 
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const args = process.argv.slice(2)
+const rootIndex = args.indexOf('--podcast-dir')
+if (rootIndex !== -1 && (!args[rootIndex + 1] || args[rootIndex + 1].startsWith('--'))) {
+  throw new Error('--podcast-dir requires a path')
+}
+const podcastDir = rootIndex === -1
+  ? path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+  : path.resolve(args[rootIndex + 1])
+const reviewedEvaluation = loadDisclosureReviewedEvaluation(podcastDir)
+const excludedCallIds = new Set(reviewedEvaluation?.historical_exclusion.call_ids ?? [])
 const mdOnly = args.includes('--md')
 const monthFilter = (() => {
   const i = args.indexOf('--month')
@@ -36,11 +45,14 @@ for (const dir of fs.readdirSync(podcastDir).filter((d) => /^ep\d+$/.test(d)).so
   const callEp = pop.call_episode ?? null
   for (const item of pop.items ?? []) {
     const raw = String(item.stock ?? '')
+    const code = (raw.match(/\d{4,6}[A-Z]?/) ?? [null])[0]
+    const callId = item.call_id ?? (callEp && code ? `${callEp}-${code}` : null)
+    if (excludedCallIds.has(callId)) continue
     rows.push({
       reveal_ep: revealEp,
       reveal_date: revealDate,
       call_ep: callEp,
-      code: (raw.match(/\d{4,6}[A-Z]?/) ?? [null])[0],
+      code,
       name: raw.replace(/\s*\d{4,6}[A-Z]?\s*/g, '').trim(),
       verdict: item.verdict ?? null,
       excess_pp: item.excess_pp ?? null,
@@ -148,6 +160,7 @@ out.push('> 分母＝已判定（大中＋中＋失準）。平手不進分母�
 out.push('> 平手是終局判決，不掛續案、不逾期改記（2026-07-31 裁定）。失準不回頭改寫。')
 out.push(`> 統計基準日 as-of ${asOf}（可用 --as-of YYYY-MM-DD 覆寫）`)
 out.push('> 口徑為 as-published：每一集的判定就是當集卡面印的那個，不因後續集數而改寫。')
+if (reviewedEvaluation) out.push('> EP62 原週五筆晚於觀察窗開盤才公開，依 EP64 追加排除文件不列入統計；原始判決保留。')
 out.push('')
 out.push('## 月度')
 out.push('')

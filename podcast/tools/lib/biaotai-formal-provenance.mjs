@@ -684,6 +684,33 @@ export function findBiaotaiSelectionCardDataFiles(episodeDir) {
  * 另有 public-issuance research artifact 也不能跳過。只有沒有 formal fields、
  * 且 card-data 明寫 public_issuance_projection 時才是 editorial-only。
  */
+// EP64 was finalized by the pre-cache-validation-fix source. Preserve that
+// non-executed source epoch only for its exact native row; all roster/policy/
+// preflight/card checks below still apply. Never replace the production ledger.
+export function readEp64OriginalScannerSource({ expectedEpisode, scannerPath, ledgerEntry }) {
+  const originalSha='e68d952e99b7f79263896ad45dc47dee8c9af8f59ec3872f09c95829eeda04c6'
+  const currentSha='437daeedc03c46578922db27ee93ac30b18d9c65dc9bb6b8c8c51ced083cf228'
+  const rowSha='1458911035df0e53ab5476e734bafe67e25eb7e5e0fce998257c4e4dfcfc5511'
+  if (expectedEpisode !== 'EP64' || ledgerEntry?.payload?.input_hashes?.[FORMAL_SCANNER_INPUT_HASH_KEY] !== originalSha) return null
+  let exactRow=false
+  try {
+    exactRow=typeof ledgerEntry.raw==='string' && sha256Text(ledgerEntry.raw)===rowSha
+      && ledgerEntry.raw_sha256===rowSha && isDeepStrictEqual(JSON.parse(ledgerEntry.raw),ledgerEntry.payload)
+  } catch {}
+  if (!exactRow) throw Error('EP64 original scanner ledger row differs from native source')
+  if (!fs.lstatSync(scannerPath).isFile() || fs.lstatSync(scannerPath).isSymbolicLink() || sha256(scannerPath)!==currentSha) {
+    throw Error('EP64 current scanner epoch differs from reviewed cache-validation fix')
+  }
+  const archive=path.join(path.dirname(scannerPath),'historical-sources','scan_biaotai-ep64-20261016.py')
+  if (!fs.existsSync(archive) || !fs.lstatSync(archive).isFile() || fs.lstatSync(archive).isSymbolicLink()
+      || fs.realpathSync(archive)!==path.resolve(archive) || sha256(archive)!==originalSha) {
+    throw Error('EP64 archived producer scanner source missing or changed')
+  }
+  return {scanner_sha256:originalSha,current_scanner_sha256:currentSha,
+    scanner_source_path:'tools/historical-sources/scan_biaotai-ep64-20261016.py',
+    scanner_source_basis:'EP64_exact_native_original_producer_source',scanner_ledger_row_sha256:rowSha}
+}
+
 export function validateFormalScannerProvenance({
   episodeDir,
   cardDataPath,
@@ -826,6 +853,8 @@ export function validateFormalScannerProvenance({
     }
     scannerSha = preservedSourceSha
   }
+  const originalEp64Source = usePreservedR6Source ? null : readEp64OriginalScannerSource({expectedEpisode,scannerPath,ledgerEntry})
+  if (originalEp64Source) scannerSha=originalEp64Source.scanner_sha256
   const ledgerScannerSha = ledger?.input_hashes?.[FORMAL_SCANNER_INPUT_HASH_KEY]
   let provenanceTransition = null
   if (ledgerScannerSha !== scannerSha) {
@@ -917,6 +946,7 @@ export function validateFormalScannerProvenance({
     selection_policy_version: scanPolicyVersion,
     selection_policy_sha256: scanPolicyHash,
     scanner_sha256: scannerSha,
+    ...(originalEp64Source ?? {}),
     ...(usePreservedR6Source ? { scanner_source_path: 'data/scanner-sources/scan_biaotai-pre-r065.py', scanner_source_basis: 'R065_preserved_frozen_R6_source' } : {}),
     finalized_roster: effectiveRoster,
     ...(hybridSelection == null

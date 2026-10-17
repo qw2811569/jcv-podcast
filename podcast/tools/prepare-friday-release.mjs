@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { REVIEWED_EVALUATION_PATH, buildReviewedEvaluationDisposition, loadReviewedEvaluationDisposition } from './lib/ep64-reviewed-evaluation.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // Generic Friday release producer (EP60+). The card model renders a *draft*
 // projection only; this deterministic step is the single writer of
@@ -120,6 +121,7 @@ function releasePaths(root, episodeArg) {
     frozen: path.join(epDir, 'frozen-calls.json'),
     forecast: path.join(epDir, 'forecast-contracts.json'),
     published: path.join(epDir, 'published-calls.json'),
+    disposition: path.join(epDir, 'reviewed-evaluation-disposition.json'),
     issuance: path.join(epDir, 'selection-validation-issuance.json'),
     receipt: path.join(root, 'data/card-jobs', episodeArg, RELEASE_RECEIPT),
   }
@@ -221,7 +223,7 @@ export function validateDraftProjection({ root, episodeArg, paths, projection, c
   return { roster, contracts, window, hybrid }
 }
 
-function releaseFiles(roster, contracts, nowIso) {
+export function releaseFiles(roster, contracts, nowIso, evaluation = null) {
   const frozen = structuredClone(roster)
   frozen.status = FROZEN_STATUS
   frozen.issued = nowIso
@@ -233,6 +235,15 @@ function releaseFiles(roster, contracts, nowIso) {
   delete forecast.drafted_at
   forecast.note = forecast.note.replace(/^DRAFT[:：][^。]*。/u, '')
   insist(!forecast.note.startsWith('DRAFT'), 'forecast contract note 仍是 DRAFT')
+  if (evaluation) {
+    insist(roster.episode === 'EP64' && roster.q1_research_issuance?.state === 'CASH', 'reviewed disclosure-only requires EP64 CASH')
+    insist(isDeepStrictEqual(roster.calls.map(row=>String(row.code)), evaluation.current_issuance.observation_codes), 'reviewed observation roster differs')
+    frozen.disclosure = roster.calls.map(row=>({code:String(row.code),name:row.name ?? row.group,scored:false,evaluation_eligible:false,layer:'reviewed_observation',note:'本期只列中性觀察，不建立方向契約或後續計分。'}))
+    frozen.calls = []
+    frozen.evaluation_disposition = REVIEWED_EVALUATION_PATH
+    forecast.contracts = []
+    forecast.evaluation_disposition = REVIEWED_EVALUATION_PATH
+  }
   return { frozen, forecast }
 }
 
@@ -273,7 +284,7 @@ function appendReceipt(file, entry) {
 }
 function hashes(paths) {
   const rel = (file) => path.relative(path.dirname(paths.epDir), file)
-  return Object.fromEntries(['projection', 'card', 'html', 'scan', 'finalization', 'frozen', 'forecast', 'published']
+  return Object.fromEntries(['projection', 'card', 'html', 'scan', 'finalization', 'frozen', 'forecast', 'published', 'disposition']
     .map((key) => [rel(paths[key]), regularFile(paths[key]) ? shaFile(paths[key]) : null]))
 }
 // tmp + rename so a crash never leaves a truncated file. `create` uses link()
@@ -329,6 +340,7 @@ export function verifyDraftAcceptance({ root, episodeArg, paths, acceptance, pro
   // runner-internal and is re-checked by the runner right before this step.
   const owned = new Set([rel(paths.frozen), rel(paths.forecast), rel(paths.published), rel(paths.receipt)])
   const sources = acceptance.source_sha256 ?? {}
+  if (episodeArg === 'ep64' && Object.hasOwn(sources, REVIEWED_EVALUATION_PATH)) owned.add(REVIEWED_EVALUATION_PATH)
   for (const key of owned) insist(Object.hasOwn(sources, key) && sources[key] === null, `雙方簽草稿時 ${key} 應不存在`)
   for (const [key, value] of Object.entries(sources)) {
     if (owned.has(key) || key === 'data/strategy-evaluation/research-mainline-shadow-index.json') continue
@@ -341,7 +353,8 @@ export function verifyDraftAcceptance({ root, episodeArg, paths, acceptance, pro
   const reviews = acceptance.reviews
   insist(Array.isArray(reviews) && reviews.length === 2, 'draft acceptance 須恰好兩份審核原文')
   const names = reviews.map((file) => path.basename(file ?? ''))
-  insist(reviews.every((file) => path.dirname(file) === `data/card-jobs/${episodeArg}`), '審核原文不在本集 card-jobs')
+  insist(reviews.every((file) => path.dirname(file) === `data/card-jobs/${episodeArg}` || episodeArg === 'ep64' && /^data\/card-jobs\/ep64\/reviewed-repair-[a-f0-9]{64}$/u.test(path.dirname(file))), '審核原文不在本集受控 card-jobs')
+  insist(new Set(reviews.map(file=>path.dirname(file))).size === 1, '兩份確認必須來自同一 namespace')
   // manual-*-attested files are runner-launched independent confirmations;
   // the user-provided manual-*-review files alone are never producer authority.
   insist(names.filter((name) => /^(?:codex-review-\d+|manual-codex-attested-[a-f0-9]{16})\.md$/u.test(name)).length === 1
@@ -403,8 +416,10 @@ export function defaultIssuanceFreezer({ root, episodeArg, now }) {
 // draft plus one issue timestamp. Recomputable after a crash from the same
 // inputs, so a resumed run writes byte-identical files or blocks. A file that
 // is already promoted (null draft input) is not regenerated.
-function buildPlan({ root, paths, projection, draftHtml, draftCard, issuedAt }) {
-  const produced = releaseFiles(projection.draft_roster, projection.draft_contracts, issuedAt)
+function buildPlan({ root, paths, projection, draftHtml, draftCard, issuedAt, verifyDraftBytes = true }) {
+  const candidate = draftCard ?? (regularFile(paths.disposition) ? loadReviewedEvaluationDisposition(root, { required: true }).accepted_card : null)
+  const evaluation = candidate?.reviewed_presentation ? buildReviewedEvaluationDisposition(root, candidate) : null
+  const produced = releaseFiles(projection.draft_roster, projection.draft_contracts, issuedAt, evaluation)
   const frozenBytes = jsonBytes(produced.frozen)
   const forecastBytes = jsonBytes(produced.forecast)
   const issueDate = taipeiDate(new Date(issuedAt))
@@ -412,6 +427,7 @@ function buildPlan({ root, paths, projection, draftHtml, draftCard, issuedAt }) 
     { key: 'frozen', file: paths.frozen, draft: null, bytes: frozenBytes },
     { key: 'forecast', file: paths.forecast, draft: null, bytes: forecastBytes },
   ]
+  if (evaluation) plan.push({ key: 'disposition', file: paths.disposition, draft: null, bytes: jsonBytes(evaluation) })
   if (draftHtml !== null) {
     const releaseHtml = draftHtml.replace(DRAFT_MARKER, releaseMarker(issueDate))
     const issues = htmlPromotionIssues(draftHtml, releaseHtml, issueDate)
@@ -419,7 +435,7 @@ function buildPlan({ root, paths, projection, draftHtml, draftCard, issuedAt }) 
     plan.push({ key: 'html', file: paths.html, draft: shaBytes(draftHtml), bytes: Buffer.from(releaseHtml) })
   }
   if (draftCard !== null) {
-    insist(jsonBytes(draftCard) === fs.readFileSync(fridayArtifactFileForPath(paths.card), 'utf8'), 'card-data.json 不是 canonical JSON 格式；無法證明升格只改預期欄位')
+    insist(!verifyDraftBytes || jsonBytes(draftCard) === fs.readFileSync(fridayArtifactFileForPath(paths.card), 'utf8'), 'card-data.json 不是 canonical JSON 格式；無法證明升格只改預期欄位')
     const releaseCard = { ...draftCard, draft: false, canonical_frozen_calls_sha256: shaBytes(frozenBytes),
       generated_from: { ...draftCard.generated_from, 'frozen-calls.json': shaBytes(frozenBytes), 'forecast-contracts.json': shaBytes(forecastBytes) },
       dates: { ...draftCard.dates, issued_at: issueDate } }
@@ -428,6 +444,12 @@ function buildPlan({ root, paths, projection, draftHtml, draftCard, issuedAt }) 
     plan.push({ key: 'card', file: paths.card, draft: shaBytes(jsonBytes(draftCard)), bytes: jsonBytes(releaseCard) })
   }
   return plan.map((item) => ({ ...item, rel: path.relative(root, item.file), planned: shaBytes(item.bytes) }))
+}
+// Read-only recomputation for the bounded repair continuation. It never writes
+// or trusts a mutable receipt's claimed output hashes in place of derivation.
+export function expectedFridayReleasePlan({ root, episodeArg, projection, draftHtml, draftCard, issuedAt }) {
+  const paths=releasePaths(root,episodeArg)
+  return buildPlan({root,paths,projection,draftHtml,draftCard,issuedAt,verifyDraftBytes:false})
 }
 // Each file is either already the planned bytes (resume), or exactly the
 // accepted draft state (absent for canonical files) and gets written. Any
@@ -486,7 +508,7 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
       // Fresh: nothing this producer owns may pre-exist.
       const card = readJson(paths.card, 'card-data.json')
       const html = fs.readFileSync(fridayArtifactFileForPath(paths.html), 'utf8')
-      for (const key of ['frozen', 'forecast', 'published', 'issuance']) {
+      for (const key of ['frozen', 'forecast', 'published', 'issuance', 'disposition']) {
         insist(!fs.existsSync(paths[key]), `${path.basename(paths[key])} 已存在但沒有本 producer 的收據；不覆寫、不沿用`)
       }
       const projection = readJson(paths.projection, 'draft-roster-projection.json')
@@ -498,7 +520,7 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
       const issuedAt = now.toISOString()
       const plan = buildPlan({ root, paths, projection, draftHtml: html, draftCard: card, issuedAt })
       const report = { status: 'READY', q1: checked.roster.q1_research_issuance.state,
-        calls: checked.roster.calls.map((row) => row.call_id), window: checked.window, inputs: hashes(paths),
+        calls: card.reviewed_presentation ? [] : checked.roster.calls.map((row) => row.call_id), window: checked.window, inputs: hashes(paths),
         ...(accepted ? { draft_acceptance: accepted.relative } : {}) }
       if (mode === 'check') return { episode: episodeArg, ...report }
       insist(accepted, '升格需要 --accepted：兩位審核者對當版草稿的簽核收據；沒有就不寫任何 canonical')
@@ -549,7 +571,7 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
       // The promoted card/HTML and canonical roster must be exactly the bytes
       // this producer recorded. A re-render or hand edit blocks.
       insist(preparing, '有升格收據卻沒有 PREPARING 預寫紀錄；不接手來路不明的發行')
-      for (const key of ['frozen', 'forecast', 'card', 'html']) {
+      for (const key of ['frozen', 'forecast', 'card', 'html', ...(preparing.outputs?.[REVIEWED_EVALUATION_PATH] ? ['disposition'] : [])]) {
         const relative = path.relative(root, paths[key])
         insist(regularFile(paths[key]) && prior.outputs?.[relative] === shaFile(paths[key]) && preparing.outputs?.[relative] === prior.outputs[relative],
           `${relative} 與升格收據不同（升格後被改寫或重渲染）；fail closed，不沿用上一版`)
@@ -569,7 +591,7 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
       if (freeze.code !== 0 && !regularFile(paths.published)) {
         appendReceipt(paths.receipt, { stage: 'FREEZE_FAILED', at: clock().toISOString(), episode: episodeArg,
           inputs: promoted.inputs, calls: promoted.calls, q1: promoted.q1, window: promoted.window,
-          outputs: Object.fromEntries(['frozen', 'forecast', 'card', 'html'].map((key) => [path.relative(root, paths[key]), promoted.outputs[path.relative(root, paths[key])]])),
+          outputs: Object.fromEntries(['frozen', 'forecast', 'card', 'html', ...(promoted.outputs?.[REVIEWED_EVALUATION_PATH] ? ['disposition'] : [])].map((key) => [path.relative(root, paths[key]), promoted.outputs[path.relative(root, paths[key])]])),
           freeze: { code: freeze.code, stderr: freeze.stderr.slice(-2000) } })
         throw new ReleaseBlocked(`freeze-published-calls 失敗 (exit ${freeze.code})：${freeze.stderr.trim().split('\n').slice(-3).join(' / ')}`)
       }
@@ -590,7 +612,7 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
     insist(typeof issuance?.status === 'string' && ['FROZEN', 'MISSED_ISSUANCE'].includes(issuance.status),
       `selection-validation issuance 狀態 ${issuance?.status ?? '(none)'} 不是 FROZEN／MISSED_ISSUANCE`)
     insist(regularFile(paths.issuance), 'selection-validation-issuance.json 不存在；不寫 FROZEN')
-    const outputs = Object.fromEntries(['frozen', 'forecast', 'card', 'html', 'published', 'issuance']
+    const outputs = Object.fromEntries(['frozen', 'forecast', 'card', 'html', 'published', 'issuance', ...(promoted.outputs?.[REVIEWED_EVALUATION_PATH] ? ['disposition'] : [])]
       .map((key) => [path.relative(root, paths[key]), shaFile(paths[key])]))
     if (prior?.stage === 'FROZEN') {
       insist(isDeepStrictEqual(prior.outputs, outputs), 'canonical 與 FROZEN 收據不同；fail closed，不自動撤回')

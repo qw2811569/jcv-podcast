@@ -7,6 +7,8 @@ import { isDeepStrictEqual } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import {
   deriveQ4Disclosure,
+  loadDisclosureReviewedEvaluation,
+  assertReviewedQ4DisclosureMatchesLedger,
   findEpisodeHtmlFiles,
   htmlDisclosureText,
   q4DisclosureCoverageError,
@@ -95,6 +97,10 @@ try {
     )
     process.exit(0)
   }
+  const selectionCard = selectionCardDataFiles[0]
+    ? JSON.parse(fs.readFileSync(selectionCardDataFiles[0], 'utf8')) : null
+  const reviewed = targetEpisode === 'EP64' && Object.hasOwn(selectionCard ?? {}, 'reviewed_presentation')
+    ? loadDisclosureReviewedEvaluation(podcastDir, { allowCandidate: true }) : null
   if (!q4HasPublicSeats(scan)) {
     console.log(
       `PASS（不適用）: ${epArg} 的 ④ 沒有公開入席；` +
@@ -104,7 +110,7 @@ try {
   }
 
   const asOf = scan?.metadata?.selection_week_end
-  const authoritative = deriveQ4Disclosure(podcastDir, { asOf, beforeEpisode: targetEpisode })
+  const authoritative = deriveQ4Disclosure(podcastDir, { asOf, beforeEpisode: targetEpisode, allowReviewedCandidate: reviewed != null })
   let disclosureCarrier = scan.q4_disclosure
   let disclosureCarrierLabel = `${epArg}/biaotai-scan.json（legacy）`
   let htmlFiles = []
@@ -153,7 +159,14 @@ try {
     }
   }
 
-  if (!matchesAuthoritativeDisclosure(disclosureCarrier, authoritative)) {
+  if (reviewed) {
+    // Original card q4_disclosure is immutable (26/16); the reviewed projection
+    // is verified against the source ledger after the two late Q4 calls leave it.
+    disclosureCarrier = reviewed.q4_disclosure
+    disclosureCarrierLabel = 'ep64/reviewed-evaluation-disposition (source-verified projection)'
+    assertReviewedQ4DisclosureMatchesLedger(disclosureCarrier, authoritative)
+  }
+  if (!reviewed && !matchesAuthoritativeDisclosure(disclosureCarrier, authoritative)) {
     const actual = disclosureCarrier?.historical_record ?? null
     const expected = authoritative.historical_record
     throw new Error(

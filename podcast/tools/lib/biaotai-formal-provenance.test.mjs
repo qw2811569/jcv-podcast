@@ -8,6 +8,7 @@ import test from 'node:test'
 
 import {
   FORMAL_SCANNER_INPUT_HASH_KEY,
+  readEp64OriginalScannerSource,
   findBiaotaiSelectionCardDataFiles,
   validateEp50FormalProvenanceTransition,
   validateFormalScannerProvenance,
@@ -896,3 +897,45 @@ test('R065 historical source archive cannot authorize EP64 or new-policy scans',
  ledger.input_hashes[FORMAL_SCANNER_INPUT_HASH_KEY]=hashFile(archive);fs.writeFileSync(fx.ledgerPath,JSON.stringify(ledger)+'\n')
  assert.throws(()=>validateFormalScannerProvenance(fx),/未綁 current scan_biaotai/)
 },{episode:'ep64'}))
+
+
+function originalEp64ScannerFixture(fn) {
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'ep64-scanner-epoch-'))
+  try {
+    const tools=path.join(root,'tools'),scannerPath=path.join(tools,'scan_biaotai.py')
+    const archive=path.join(tools,'historical-sources/scan_biaotai-ep64-20261016.py')
+    fs.mkdirSync(path.dirname(archive),{recursive:true})
+    fs.copyFileSync(new URL('../scan_biaotai.py',import.meta.url),scannerPath)
+    fs.copyFileSync(new URL('../historical-sources/scan_biaotai-ep64-20261016.py',import.meta.url),archive)
+    const raw=fs.readFileSync(new URL('../fixtures/ep64-scanner-original-ledger.jsonl',import.meta.url),'utf8').trimEnd()
+    const ledgerEntry={payload:JSON.parse(raw),raw,raw_sha256:crypto.createHash('sha256').update(raw).digest('hex')}
+    return fn({expectedEpisode:'EP64',scannerPath,ledgerEntry},archive)
+  } finally { fs.rmSync(root,{recursive:true,force:true}) }
+}
+test('EP64 original producer source is validated without rewriting the native ledger or executing the archived scanner',()=>originalEp64ScannerFixture((args,archive)=>{
+  const before=JSON.stringify(args.ledgerEntry),source=readEp64OriginalScannerSource(args)
+  assert.equal(source.scanner_sha256,'e68d952e99b7f79263896ad45dc47dee8c9af8f59ec3872f09c95829eeda04c6')
+  assert.equal(source.current_scanner_sha256,hashFile(args.scannerPath))
+  assert.equal(source.scanner_source_path,'tools/historical-sources/scan_biaotai-ep64-20261016.py')
+  assert.equal(hashFile(archive),source.scanner_sha256)
+  assert.equal(JSON.stringify(args.ledgerEntry),before)
+}))
+test('EP64 original source requires exact native row and current code epoch',()=>originalEp64ScannerFixture(args=>{
+  const altered=structuredClone(args);altered.ledgerEntry.payload.valid_for_review=false
+  assert.throws(()=>readEp64OriginalScannerSource(altered),/EP64 original scanner ledger/)
+  const whitespace=structuredClone(args);whitespace.ledgerEntry.raw+=' '
+  assert.throws(()=>readEp64OriginalScannerSource(whitespace),/EP64 original scanner ledger/)
+  fs.appendFileSync(args.scannerPath,'# unexpected future code\n')
+  assert.throws(()=>readEp64OriginalScannerSource(args),/EP64 current scanner epoch/)
+}))
+test('EP64 original source archive drift or alias is rejected',()=>originalEp64ScannerFixture((args,archive)=>{
+  const original=fs.readFileSync(archive);fs.appendFileSync(archive,'# source drift\n')
+  assert.throws(()=>readEp64OriginalScannerSource(args),/EP64 archived producer scanner/)
+  fs.writeFileSync(archive,original);fs.renameSync(archive,archive+'.original');fs.symlinkSync(archive+'.original',archive)
+  assert.throws(()=>readEp64OriginalScannerSource(args),/EP64 archived producer scanner/)
+}))
+test('EP64 source preservation cannot authorize a different episode or arbitrary scanner hash',()=>originalEp64ScannerFixture(args=>{
+  assert.equal(readEp64OriginalScannerSource({...args,expectedEpisode:'EP66'}),null)
+  const other=structuredClone(args);other.ledgerEntry.payload.input_hashes[FORMAL_SCANNER_INPUT_HASH_KEY]='f'.repeat(64)
+  assert.equal(readEp64OriginalScannerSource(other),null)
+}))

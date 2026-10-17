@@ -161,7 +161,9 @@ function eventFooterCopy(card, position, totalEvents, episode, reviewStatus) {
   if (episode === 'EP46') {
     return `<span>${escapeHtml(card.source_labels[0])}</span><span>${escapeHtml(card.source_labels[1])}</span>`
   }
-  const labels = episodeNumber(episode) >= 64 && reviewStatus !== 'approved'
+  // Only the source-checked EP64 repair shows identity while review is pending.
+  // Preserve earlier episodes and the existing hide-until-approved rule for EP65+.
+  const labels = episodeNumber(episode) > 64 && reviewStatus !== 'approved'
     ? [] : card.source_labels
   const note = labels.length && card.footer_note ? `｜${card.footer_note}` : ''
   const source = `<span class="source-footer">${escapeHtml(labels.join('｜'))}${escapeHtml(note)}</span>`
@@ -175,6 +177,13 @@ function renderCover(data, windowLabel) {
   const profile = seriesProfileFromName(data.series)
   const dynamicHeadline = profile.coverHeadlineMode === 'episode'
   const headlineClass = dynamicHeadline ? ' dynamic-headline' : ''
+  const summaryLabels = ['官方：', '交叉：'].map(prefix => {
+    const names = data.cards.flatMap(card => card.source_labels)
+      .filter(label => label.startsWith(prefix)).flatMap(label => label.slice(prefix.length).split('／'))
+    return prefix + [...new Set(names)].join('／')
+  })
+  const coverSources = Number(episodeNumber(data.episode)) === 64
+    ? `<span class="source-footer">${escapeHtml(summaryLabels.join('｜'))}</span>` : ''
   return `<section class="card cover-card${headlineClass}" data-role="cover">
   <header class="top">
     <span><b>韭菜之聲 EP.${episodeNumber(data.episode)}</b> · ${escapeHtml(profile.seriesName)}</span>
@@ -190,7 +199,7 @@ function renderCover(data, windowLabel) {
     <p>${proseMarkup(data.cover.question)}</p>
   </div>
   <div class="cover-watermark" data-decor aria-hidden="true">韭菜之聲</div>
-  <footer class="foot"><span>${escapeHtml(data.cover.footer_left ?? `台灣事件 × ${data.cover.events.filter((event) => event.market_label === '台灣').length}`)}</span><span>${escapeHtml(data.cover.footer_right ?? `全球事件 × ${data.cover.events.filter((event) => event.market_label === '全球').length}`)}</span></footer>
+  <footer class="foot">${coverSources}<span>${escapeHtml(data.cover.footer_left ?? `台灣事件 × ${data.cover.events.filter((event) => event.market_label === '台灣').length}`)}</span><span>${escapeHtml(data.cover.footer_right ?? `全球事件 × ${data.cover.events.filter((event) => event.market_label === '全球').length}`)}</span></footer>
 </section>`
 }
 

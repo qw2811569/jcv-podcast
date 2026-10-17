@@ -34,22 +34,29 @@ export function prepareEventReviewRender(sourceDir, outDir, recipe) {
   const changes = recipe.copy_replacements ?? []
   if (!Array.isArray(changes)) throw Error('copy replacement 必須是陣列')
   const changed = new Set()
+  const changedTargets = new WeakMap()
   for (const change of changes) {
     let owner, key
-    if (['cover.question', 'cover.headline'].includes(change.field)) { owner = input.editorial.cover; key = change.field.split('.')[1] }
-    else {
-      const match = /^slots\.([A-Za-z0-9-]+)\.(watch|headline|detail-judgment|detail-individual|detail-checkpoint|detail-price|detail-price-gate)$/u.exec(change.field ?? '')
+    if (['cover.question', 'cover.headline', 'cover.kicker'].includes(change.field)) { owner = input.editorial.cover; key = change.field.split('.')[1] }
+    else if (/^slots\.([A-Za-z0-9-]+)\.details\.([0-2])\.(label|text)$/u.test(change.field ?? '')) {
+      const [, eventId, index, property] = /^slots\.([A-Za-z0-9-]+)\.details\.([0-2])\.(label|text)$/u.exec(change.field)
+      const slot = input.editorial.slots.find(item => item.event_id === eventId)
+      owner = slot?.details?.[Number(index)]; key = property
+    } else {
+      const match = /^slots\.([A-Za-z0-9-]+)\.(watch|headline|detail-judgment|detail-individual|detail-checkpoint|detail-price|detail-price-gate|detail-baseline)$/u.exec(change.field ?? '')
       const slot = match && input.editorial.slots.find(item => item.event_id === match[1])
       if (slot && ['watch', 'headline'].includes(match[2])) { owner = slot; key = match[2] }
       if (slot && match[2].startsWith('detail-')) {
-        const labels = { 'detail-judgment': '目前判斷', 'detail-individual': '個別差距', 'detail-checkpoint': '下一個檢查', 'detail-price': '價格反應', 'detail-price-gate': '價格這關' }
+        const labels = { 'detail-judgment': '目前判斷', 'detail-individual': '個別差距', 'detail-checkpoint': '下一個檢查', 'detail-price': '價格反應', 'detail-price-gate': '價格這關', 'detail-baseline': '前季基準' }
         owner = slot.details.find(item => item.label === labels[match[2]]); key = 'text'
       }
     }
-    if (!owner || changed.has(change.field) || typeof change.before !== 'string'
+    if (!owner || changed.has(change.field) || changedTargets.get(owner)?.has(key) || typeof change.before !== 'string'
       || owner[key] !== change.before || typeof change.after !== 'string' || !change.after.trim()
       || typeof change.reason !== 'string' || !change.reason.trim()) throw Error('copy replacement 原文或欄位不符')
     changed.add(change.field)
+    const targets = changedTargets.get(owner) ?? new Set()
+    targets.add(key); changedTargets.set(owner, targets)
     owner[key] = change.after
   }
   const dateEvidence = []

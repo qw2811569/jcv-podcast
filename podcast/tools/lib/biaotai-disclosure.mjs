@@ -1,5 +1,10 @@
 import fs from 'node:fs'
 import path from 'node:path'
+import crypto from 'node:crypto'
+import { fridayArtifactFileForPath } from './friday-copy-amendment.mjs'
+import { finalizationGapIssue, RECORDED_FINALIZATION_GAPS } from './finalization-gap.mjs'
+import { isDeepStrictEqual } from 'node:util'
+import { loadReviewedEvaluationDisposition, verifyReviewedEvaluationSources } from './ep64-reviewed-evaluation.mjs'
 
 const HIT_VERDICTS = new Set(['大中', '中'])
 const TIE_VERDICTS = new Set(['平手'])
@@ -45,6 +50,46 @@ export function disclosureIssueDate(value, field='issued_at') {
   const instant=new Date(text)
   if (!Number.isFinite(instant.valueOf()) || instant.toISOString()!==text) throw Error(`${field} 不是有效 timestamp：${text}`)
   return new Intl.DateTimeFormat('en-CA',{timeZone:TAIPEI_TIME_ZONE,year:'numeric',month:'2-digit',day:'2-digit'}).format(instant)
+}
+
+const fileSha256 = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
+
+// This approved historical ledger deliberately has no issuance timestamp. The
+// owner's append-only registration is a visibility bound, never publication proof.
+function publishedVisibility(podcastDir, file, payload) {
+  if (payload.issued_at != null) return { as_of: disclosureIssueDate(payload.issued_at) }
+  const rel = path.relative(podcastDir, file).split(path.sep).join('/')
+  if (rel !== 'ep60/published-calls.json') disclosureIssueDate(payload.issued_at, `${repoRelative(podcastDir, file)} issued_at`)
+  const ledgerSha = '4dd904fc336672fb75251b885034941b04d9890d43edaba2b72e964cf86566f9'
+  const acceptanceRel = 'ep60/finalization-gap-acceptance.json'
+  const acceptanceSha = '3eecc67ae014e8c73a259e65e9b33d25cffcecf1e958d9e38ca6da01b5c35731'
+  const demand = (ok, why) => { if (!ok) throw Error(`registered_as_of EP60: ${why}`) }
+  demand(rel === 'ep60/published-calls.json' && payload.issued_at === null && fileSha256(file) === ledgerSha,
+    'null issued_at is not the exact approved ledger')
+  const regular = ref => {
+    const target = path.join(podcastDir, ref)
+    demand(fs.existsSync(target) && fs.lstatSync(target).isFile() && !fs.lstatSync(target).isSymbolicLink() &&
+      fs.realpathSync(path.dirname(target)) === path.dirname(target), `missing regular source ${ref}`)
+    return target
+  }
+  regular(rel)
+  const acceptanceFile = regular(acceptanceRel)
+  demand(fileSha256(acceptanceFile) === acceptanceSha, 'acceptance SHA differs')
+  const acceptance = readJson(acceptanceFile)
+  const approved = RECORDED_FINALIZATION_GAPS.ep60
+  const cardDir = path.posix.dirname(approved.card_source)
+  const cardFile = regular(`${cardDir}/card-data.json`)
+  const htmlFile = regular(approved.card_source)
+  const pngSha256 = Object.fromEntries(Object.keys(approved.png_sha256).map(name =>
+    [name, fileSha256(regular(`${cardDir}/${name}`))]))
+  const issue = finalizationGapIssue({epArg:'ep60',cardData:readJson(cardFile),cardDataSha256:fileSha256(cardFile),
+    cardHtmlSha256:fileSha256(htmlFile),cardSource:payload.card_source,pngSha256,acceptance})
+  demand(issue == null, issue)
+  const registeredAsOf = disclosureIssueDate(acceptance.recorded_at, `${acceptanceRel} recorded_at`)
+  return {as_of:registeredAsOf, registration_evidence:{episode:'EP60',registered_as_of:registeredAsOf,
+    recorded_at:acceptance.recorded_at,ledger:{path:rel,sha256:ledgerSha},
+    acceptance:{path:acceptanceRel,sha256:acceptanceSha},
+    basis:'owner-approved registration visibility; issued_at remains null; not publication time'}}
 }
 
 const taipeiToday = () => {
@@ -119,13 +164,48 @@ export const q4DisclosureCardCopy = (historical) =>
  * 因此歷史週不可用 --refresh 重掃來取代這些 issuance records。
  * F-4：selection_week_end 應由 freeze 顯式寫入；本 gate 不從 issued_at 猜選股週。
  */
-export const readDisclosurePublishedCalls = file => readJson(file)
+export const readDisclosurePublishedCalls = file => readJson(fridayArtifactFileForPath(file))
+
+// Historical readers require the append-only producer receipt. Only the EP64
+// candidate gate may validate an unaccepted projection against its source bytes.
+export function loadDisclosureReviewedEvaluation(podcastDir, { allowCandidate = false } = {}) {
+  const disposition = loadReviewedEvaluationDisposition(podcastDir)
+  if (disposition) return disposition
+  const file = path.join(podcastDir, 'ep64/下週族群風向/card-data.json')
+  if (!fs.existsSync(file)) return null
+  const card = readJson(file)
+  if (!Object.hasOwn(card, 'reviewed_presentation')) return null
+  if (allowCandidate) return verifyReviewedEvaluationSources(podcastDir, card)
+  return loadReviewedEvaluationDisposition(podcastDir, { required: true })
+}
+
+const reviewedHistoricalPins = JSON.parse(fs.readFileSync(new URL('./ep64-reviewed-historical-pins.json', import.meta.url)))
+function verifyReviewedQ4History(podcastDir, evaluation) {
+  const card = evaluation.accepted_card ?? readJson(path.join(podcastDir, 'ep64/下週族群風向/card-data.json'))
+  const source = card.q4_disclosure.record_source
+  const refs = [...source.published_calls, ...source.verdicts].map(ref => ref.replace(/^podcast\//u, ''))
+  if (reviewedHistoricalPins.schema_version !== 'ep64-reviewed-historical-pins-v1' ||
+      reviewedHistoricalPins.episode !== 'EP64' ||
+      !isDeepStrictEqual([...refs].sort(), Object.keys(reviewedHistoricalPins.files).sort())) {
+    throw new Error('reviewed evaluation Q4 historical source scope differs')
+  }
+  for (const ref of refs) {
+    const file = fridayArtifactFileForPath(path.join(podcastDir, ref))
+    if (!fs.existsSync(file) || !fs.lstatSync(file).isFile() || fs.lstatSync(file).isSymbolicLink()) {
+      throw new Error(`reviewed evaluation Q4 history source missing: ${ref}`)
+    }
+    if (fileSha256(file) !== reviewedHistoricalPins.files[ref]) {
+      throw new Error(`reviewed evaluation Q4 history source SHA differs: ${ref}`)
+    }
+  }
+}
 
 export function deriveQ4Disclosure(podcastDir, {
   asOf = null,
   beforeEpisode = null,
   publishedCallScope = null,
   verdictBasis = 'effective',
+  allowReviewedCandidate = false,
 } = {}) {
   if (!VERDICT_BASES.has(verdictBasis)) {
     throw new Error(`verdictBasis 只接受 effective／baseline：${String(verdictBasis)}`)
@@ -147,6 +227,7 @@ export function deriveQ4Disclosure(podcastDir, {
     : episodeNumber(path.basename(path.dirname(scopeBoundaryFile)))
 
   const publishedPayloadByFile = new Map()
+  const visibilityByFile = new Map()
   for (const file of allPublishedFiles) {
     const payload = readDisclosurePublishedCalls(file)
     const directoryEpisode = strictEpisodeId(path.basename(path.dirname(file)), `${repoRelative(podcastDir, file)} directory`)
@@ -154,9 +235,12 @@ export function deriveQ4Disclosure(podcastDir, {
     if (payloadEpisode !== directoryEpisode) {
       throw new Error(`${repoRelative(podcastDir, file)} episode 與目錄不符：${payloadEpisode} != ${directoryEpisode}`)
     }
-    const issuedAt = String(payload?.issued_at ?? '')
-    disclosureIssueDate(issuedAt, `${repoRelative(podcastDir, file)} issued_at`)
     publishedPayloadByFile.set(file, payload)
+    // A frozen prefix must not depend on later, out-of-scope registrations.
+    if ((scopedPublishedFiles == null || scopedPublishedFiles.includes(file)) &&
+        (beforeEpisodeNumber == null || episodeNumber(directoryEpisode) < beforeEpisodeNumber)) {
+      visibilityByFile.set(file, publishedVisibility(podcastDir, file, payload))
+    }
   }
 
   const effectiveAsOf = asOf ?? (scopedPublishedFiles == null
@@ -170,11 +254,19 @@ export function deriveQ4Disclosure(podcastDir, {
       .sort()
       .at(-1))
   const asOfLabel = dateLabel(effectiveAsOf, 'asOf')
+  if (allowReviewedCandidate && beforeEpisodeId !== 'EP64') {
+    throw new Error('reviewed evaluation candidate is bounded to beforeEpisode EP64')
+  }
+  const reviewedEvaluation = effectiveAsOf >= '2026-10-16' &&
+    (beforeEpisodeNumber == null || beforeEpisodeNumber > 64 || allowReviewedCandidate)
+    ? loadDisclosureReviewedEvaluation(podcastDir, { allowCandidate: allowReviewedCandidate }) : null
+  if (reviewedEvaluation) verifyReviewedQ4History(podcastDir, reviewedEvaluation)
+  const latePublishedCallIds = new Set(reviewedEvaluation?.historical_exclusion.call_ids ?? [])
   const eligiblePublishedFile = (file) => {
     const payload = publishedPayloadByFile.get(file)
     const directoryEpisode = strictEpisodeId(path.basename(path.dirname(file)), `${repoRelative(podcastDir, file)} directory`)
-    return disclosureIssueDate(payload.issued_at) <= effectiveAsOf &&
-      (beforeEpisodeNumber == null || episodeNumber(directoryEpisode) < beforeEpisodeNumber)
+    return (beforeEpisodeNumber == null || episodeNumber(directoryEpisode) < beforeEpisodeNumber) &&
+      visibilityByFile.get(file)?.as_of <= effectiveAsOf
   }
   if (scopedPublishedFiles?.some((file) => !eligiblePublishedFile(file))) {
     throw new Error(`publishedCallScope 含 issued_at > ${asOfLabel} 或不在 beforeEpisode 之前的 artifact`)
@@ -272,6 +364,9 @@ export function deriveQ4Disclosure(podcastDir, {
         throw new Error(`${callId} 的 exclusion code／name 與 published call 不符（${exclusion._source}）`)
       }
 
+      // The source verdict remains immutable; a validated late publication is
+      // excluded from both overdue checks and the historical denominator.
+      if (latePublishedCallIds.has(callId)) continue
       const scored = call?.scored !== false
       const windowEnd = String(payload?.window?.end ?? '')
       const resultVisibleAsOf = result && windowEnd <= effectiveAsOf
@@ -372,6 +467,9 @@ export function deriveQ4Disclosure(podcastDir, {
       join_key: 'call_id',
       ...(beforeEpisodeId == null ? {} : { as_of: effectiveAsOf, before_episode: beforeEpisodeId }),
       published_calls: publishedFiles.map((file) => repoRelative(podcastDir, file)),
+      ...(publishedFiles.some(file => visibilityByFile.get(file)?.registration_evidence) ? {
+        registration_evidence: publishedFiles.flatMap(file => visibilityByFile.get(file)?.registration_evidence ?? []),
+      } : {}),
       verdicts: relevantVerdictFiles
         .map((file) => repoRelative(podcastDir, file))
         .filter((file) => visibleVerdictSources.has(file)),
@@ -379,6 +477,23 @@ export function deriveQ4Disclosure(podcastDir, {
     historical_record: historical,
     opened_pairs: openedPairs,
     card_copy: q4DisclosureCardCopy(historical),
+  }
+}
+
+// Compare the independently joined ledger rows, not a card's claimed totals.
+// The sealed card also stores verdict_file and display-only provenance notes.
+export function assertReviewedQ4DisclosureMatchesLedger(reviewed, ledger) {
+  const rows = value => value.opened_pairs.flatMap(pair => pair.calls.map(row => ({
+    episode: pair.episode,
+    call_id: row.call_id,
+    stock_id: row.stock_id,
+    name: row.name,
+    excess_pp: row.excess_pp,
+    verdict: row.verdict,
+  }))).sort((a, b) => a.call_id.localeCompare(b.call_id))
+  if (!isDeepStrictEqual(reviewed.historical_record, ledger.historical_record) ||
+      !isDeepStrictEqual(rows(reviewed), rows(ledger))) {
+    throw new Error('reviewed evaluation Q4 projection differs from independently joined ledger')
   }
 }
 

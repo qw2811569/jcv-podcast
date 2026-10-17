@@ -371,7 +371,7 @@ export function cardSourceSnapshot(root, ep) {
     'research-mainline-shadow-issuance.json', 'research-mainline-shadow-settlement.json', 'biaotai-scan.json', 'selection-finalization.json',
     'selection-source-correction.json', 'superseded/selection-finalization-g1.json',
     'superseded/selection-preflight-g1.json', 'superseded/selection-first-pass-g1.json.gz',
-    'frozen-calls.json', 'definition-lock.json', 'scoring-population.json',
+    'frozen-calls.json', ...(ep === 'ep64' ? ['reviewed-evaluation-disposition.json'] : []), 'definition-lock.json', 'scoring-population.json',
     'verdicts.computed.json', 'reveal-adjudication.json']) {
     // The same cohort's future outcome is not an input to its already-issued
     // prediction card. A procedural MISSED card has no issuance and continues
@@ -419,6 +419,16 @@ export function cardSourceSnapshot(root, ep) {
     files.add(`${ep}/${cardDir}/card-data.json`)
     files.add(`${ep}/${cardDir}/draft-roster-projection.json`)
     files.add(`data/card-jobs/${ep}/${RELEASE_RECEIPT}`)
+  }
+  // Only the reviewed EP64 late-publication repair adds this source contract.
+  // Older signed cohorts retain their original source identity.
+  const reviewedCard=`${ep}/下週族群風向/card-data.json`
+  if(ep==='ep64' && regular(root,reviewedCard) && read(path.join(root,reviewedCard)).reviewed_presentation) {
+    const pinsPath='tools/lib/ep64-reviewed-historical-pins.json'
+    const history=read(path.join(root,pinsPath))
+    if(history.schema_version!=='ep64-reviewed-historical-pins-v1' || history.episode!=='EP64') throw Error('EP64 reviewed historical pins schema differs')
+    files.add(pinsPath)
+    for(const rel of [...Object.keys(history.files ?? {}),...Object.keys(history.registration_sources ?? {})]) files.add(rel)
   }
   // A review of unchanged pixels is stale if the authoritative roster or scoring
   // inputs changed. Bind the originals, not the renderer's own card-data copy.
@@ -719,8 +729,10 @@ export function releaseCompleted(root, ep, reviewPaths) {
   if (hasFridayCopy(root, ep)) resolveFridayCopy({ podcastDir: root, episodeArg: ep })
   const rels = (reviewPaths ?? []).map(p => path.posix.relative(ep, p))
   return releaseStage(root, ep) === 'FROZEN' && rels.length === 2
-    && rels.some(rel => /^reviews\/claude-release-attest-\d+\.md$/u.test(rel))
-    && rels.some(rel => /^reviews\/codex-release-attest-\d+\.md$/u.test(rel))
+    && rels.some(rel => /^reviews\/claude-release-attest-\d+\.md$/u.test(rel)
+      || ep === 'ep64' && /^reviews\/claude-release-attest-\d+-repair-[a-f0-9]{64}\.md$/u.test(rel))
+    && rels.some(rel => /^reviews\/codex-release-attest-\d+\.md$/u.test(rel)
+      || ep === 'ep64' && /^reviews\/codex-release-attest-\d+-repair-[a-f0-9]{64}\.md$/u.test(rel))
     && releaseSourceTransitioned(root, ep, rels)
 }
 function releaseProvenanceSame(root, ep, state) {
@@ -729,7 +741,8 @@ function releaseProvenanceSame(root, ep, state) {
   return ATTESTATION_STEPS.every(label => {
     const item = proof[label]
     if (!Number.isInteger(item?.round) || item.round < 0 || item.round > AUTOMATIC_ROUNDS) return false
-    const relative = `${ep}/reviews/${label.startsWith('claude') ? 'claude' : 'codex'}-release-attest-${item?.round}.md`
+    const repairSuffix = ep === 'ep64' && /^[a-f0-9]{64}$/u.test(state.reviewed_repair_id ?? '') ? `-repair-${state.reviewed_repair_id}` : ''
+    const relative = `${ep}/reviews/${label.startsWith('claude') ? 'claude' : 'codex'}-release-attest-${item?.round}${repairSuffix}.md`
     return item?.launcher_code === 0 && /^[a-f0-9]{32}$/u.test(item.nonce ?? '')
       && state.review_paths.includes(relative) && regular(root, relative)
       && sha(path.join(root, relative)) === item.review_sha256
@@ -784,7 +797,7 @@ function checkStateStatus(jobDir) {
   } catch { return { status: 'REVIEW_REQUIRED', state: null, state_invalid: true } }
 }
 export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = null, now = new Date(), check = false,
-  episodeArg = 'auto', verifyReviewedOnly = false, rescueAuthority = null,
+  episodeArg = 'auto', verifyReviewedOnly = false, rescueAuthority = null, reviewedRepairAuthority = null,
   runner = runChild, groupAlive = processGroupAlive, diskSpace = null, producerBusy = releaseProducerBusy,
   verifySelectionReport = null, inspectMainline = inspectResearchMainlinePreflight, marketProjection = resolveWednesdayMarketProjection,
   afterChild = () => {} } = {}) {
@@ -792,7 +805,10 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
   const rescue = rescueAuthority === null ? null
     : (await import('./lib/ep64-card-rescue-authority.mjs')).requireEp64CardAuthority(rescueAuthority, root)
   if (rescue && (episodeArg !== 'ep64' || check || verifyReviewedOnly)) throw Error('EP64_RESCUE_CAPABILITY_SCOPE')
-  const producerIsBusy = () => rescue ? (rescue.assertCurrent(), false) : producerBusy(root)
+  const reviewedRepair = reviewedRepairAuthority === null ? null
+    : (await import('./lib/ep64-reviewed-repair-authority.mjs')).requireEp64ReviewedRepairAuthority(reviewedRepairAuthority, root)
+  if (reviewedRepair && (rescue || episodeArg !== 'ep64' || check || !verifyReviewedOnly)) throw Error('EP64_REVIEWED_REPAIR_CAPABILITY_SCOPE')
+  const producerIsBusy = () => rescue || reviewedRepair ? ((rescue ?? reviewedRepair).assertCurrent(), false) : producerBusy(root)
   workspaceRoot ??= resolveWorkspaceRoot(root)
   if (verifyReviewedOnly && (check || !/^ep\d+$/.test(episodeArg))) throw new Error('verify-reviewed 需要明確 ep<N>，不可與 --check 併用')
   const diskSpaceCheck = diskSpace ?? (() => diskSpaceSnapshot(
@@ -1017,7 +1033,7 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
   const ep = current.episodeArg
   try {
     fs.lstatSync(path.join(root, ep, AUTHOR_TRANSACTION_RELATIVE))
-    if (!rescue) return { ...base, status: 'AUTHOR_TRANSACTION_BLOCKED' }
+    if (!rescue && !reviewedRepair) return { ...base, status: 'AUTHOR_TRANSACTION_BLOCKED' }
   } catch (error) {
     if (error.code !== 'ENOENT') return { ...base, status: 'AUTHOR_TRANSACTION_BLOCKED', error: error.message }
   }
@@ -1108,7 +1124,10 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
       ...(prior?.effective_policy_ref ? { effective_policy_ref: prior.effective_policy_ref } : {}),
       ...(prior?.draft_acceptance ? { draft_acceptance: prior.draft_acceptance } : {}),
       ...(prior?.draft_review_paths ? { draft_review_paths: prior.draft_review_paths } : {}),
-      ...(prior?.release_attestation_provenance ? { release_attestation_provenance: prior.release_attestation_provenance } : {}),
+      ...(reviewedRepair ? { reviewed_repair_id: prior?.draft_acceptance && prior.reviewed_repair_id ? prior.reviewed_repair_id : reviewedRepair.id } : prior?.reviewed_repair_id ? { reviewed_repair_id: prior.reviewed_repair_id } : {}),
+    ...(reviewedRepair?.renderProofSha ? { reviewed_repair_render_proof_sha256: reviewedRepair.renderProofSha }
+      : prior?.reviewed_repair_render_proof_sha256 ? { reviewed_repair_render_proof_sha256: prior.reviewed_repair_render_proof_sha256 } : {}),
+    ...(prior?.release_attestation_provenance ? { release_attestation_provenance: prior.release_attestation_provenance } : {}),
       ...(prior?.release_attestation_launches ? { release_attestation_launches: prior.release_attestation_launches } : {}),
       ...(prior?.manual_draft_confirm_provenance ? { manual_draft_confirm_provenance: prior.manual_draft_confirm_provenance } : {}),
       ...(prior?.manual_draft_confirm_launches ? { manual_draft_confirm_launches: prior.manual_draft_confirm_launches } : {}),
@@ -1158,6 +1177,9 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
   }
   let attempt = (prior?.attempts ?? 0) + 1
   const result = { ...base, input_sha256: inputSha, source_sha256: sourceHashes, attempts: prior?.attempts ?? 0, started_at: now.toISOString(), status: 'CHECKING_INPUT', steps: [], model_usage_history: prior?.model_usage_history ?? [],
+    ...(reviewedRepair ? { reviewed_repair_id: prior?.draft_acceptance && prior.reviewed_repair_id ? prior.reviewed_repair_id : reviewedRepair.id } : prior?.reviewed_repair_id ? { reviewed_repair_id: prior.reviewed_repair_id } : {}),
+    ...(reviewedRepair?.renderProofSha ? { reviewed_repair_render_proof_sha256: reviewedRepair.renderProofSha }
+      : prior?.reviewed_repair_render_proof_sha256 ? { reviewed_repair_render_proof_sha256: prior.reviewed_repair_render_proof_sha256 } : {}),
     ...(prior?.release_attestation_provenance ? { release_attestation_provenance: prior.release_attestation_provenance } : {}),
     ...(prior?.release_attestation_launches ? { release_attestation_launches: prior.release_attestation_launches } : {}),
     ...(prior?.manual_draft_confirm_provenance ? { manual_draft_confirm_provenance: prior.manual_draft_confirm_provenance } : {}),
@@ -1190,8 +1212,13 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
   }
   const persist = () => atomic(statePath, result)
   persist()
+  const activeLog = () => path.join(jobDir, reviewedRepair ? `reviewed-repair-${reviewedRepair.id}.log` : `attempt-${attempt}.log`)
   const exec = async (label, file, args, cwd = root, env = process.env) => {
-    const log = path.join(jobDir, `attempt-${attempt}.log`)
+    if (reviewedRepair) {
+      reviewedRepair.assertCurrent()
+      if (['claude-card-production', 'codex-card-review', 'claude-final-review'].includes(label)) throw Error('EP64_REVIEWED_REPAIR_RENDER_FORBIDDEN')
+    }
+    const log = activeLog()
     const offset = fs.existsSync(log) ? fs.statSync(log).size : 0
     const started = Date.now()
     const response = await runner(file, args, { cwd, log, env,
@@ -1256,8 +1283,9 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
     // attestations; the source receipt moves only through the named
     // --scope-extend --refresh-scope transition bound to the same two files.
     const scope = path.posix.relative(ep, fridayCardDir(root, ep))
-    const evidence = { 'claude-release-attestation': `reviews/claude-release-attest-${round}.md`,
-      'codex-release-attestation': `reviews/codex-release-attest-${round}.md` }
+    const repairSuffix = result.reviewed_repair_id ? `-repair-${result.reviewed_repair_id}` : ''
+    const evidence = { 'claude-release-attestation': `reviews/claude-release-attest-${round}${repairSuffix}.md`,
+      'codex-release-attestation': `reviews/codex-release-attest-${round}${repairSuffix}.md` }
     const files = Object.fromEntries(Object.entries(evidence).map(([label, rel]) => [label, path.join(root, ep, rel)]))
     result.review_paths = Object.values(files).map(p => path.relative(root, p))
     persist()
@@ -1292,7 +1320,7 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
       return receiptsBlocked('來源 transition 已存在，但缺該兩次 launcher 的當版成功回執；預放簽名檔不得冒充模型覆核')
     }
     if (!transitioned && !ATTESTATION_STEPS.every(attested)) {
-      const log = path.join(jobDir, `attempt-${attempt}.log`)
+      const log = activeLog()
       const offset = fs.existsSync(log) ? fs.statSync(log).size : 0
       await exec('friday-release-scope-subject', process.execPath, [...alignArgs, '--subject-preview'])
       const text = fs.existsSync(log) ? fs.readFileSync(fridayArtifactFileForPath(log)).subarray(offset).toString('utf8') : ''
@@ -1312,12 +1340,12 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
         exhausted.push(label)
         continue
       }
-      const brief = path.join(jobDir, `${label}-${round}.md`)
+      const brief = path.join(jobDir, `${label}-${round}${repairSuffix}.md`)
       const reviewer = label.startsWith('claude') ? 'Claude' : 'Codex'
       const nonce = crypto.randomBytes(16).toString('hex')
       issuedNonces[label] = nonce
       const beforeSha = regular(root, path.relative(root, files[label])) ? sha(files[label]) : null
-      fs.writeFileSync(brief, `本集 ${ep} (${current.registry.air_date}) 週五發行，cwd=${root}。\n你是 ${reviewer} 的唯讀發行 attestation（當版復核）。兩位審核者已接受 ${acceptance} 所記的草稿；確定性 producer 依 data/card-jobs/${ep}/${RELEASE_RECEIPT} 升格並寫出 ${ep}/frozen-calls.json、forecast-contracts.json、published-calls.json。逐項核對：PNG 與草稿簽的 bytes 相同、HTML 只差 release marker、card-data 只差 draft／canonical_frozen_calls_sha256／generated_from 兩個 canonical sha／dates.issued_at、三份 canonical 的名單與順序等於草稿投影，並用眼睛看最終 PNG。\n升格使草稿時的卡面收據失效，runner 已預寫：${ep}/card-process-receipt.json 的 scope ${scope} 改綁升格後 HTML 並帶 release_transition（items／reviewers 沿用草稿審核）；核對 from／to 與 release 收據一致、那些 items 對當版卡面仍成立，visual-signoff 的四張 PNG sha 未變。來源綁定將以 node tools/check-card-source-alignment.mjs ${alignArgs.slice(1).map(a => (/\s/u.test(a) ? JSON.stringify(a) : a)).join(' ')} --subject-preview 算出的 subject 記錄（可自行重跑核對）。\n不得修改任何檔案（只寫你自己的原文）；有任何不符寫 REJECT 並列出差異，不要修。只有全部相符，原文 ${files[label]} 才各附唯一一行：CARD_REVIEW_VERDICT: ACCEPT、CARD_SUBJECT_SHA256: ${subject}（node tools/run-podcast-card-job.mjs --subject ${ep}）、CARD_SOURCE_SHA256: ${releasedDigest}、CARD_PROCESS_RELEASE_SHA256: ${processDigest}、SCOPE_EXTENSION_REVIEW: v1、REVIEWER: ${reviewer}、REVIEW_SUBJECT_SHA256: ${scopeSubject}、CARD_REVIEW_RUN_NONCE: ${nonce}、DECISION: PASS。`)
+      fs.writeFileSync(brief, `本集 ${ep} (${current.registry.air_date}) 週五發行，cwd=${root}。\n你是 ${reviewer} 的唯讀發行 attestation（當版復核）。兩位審核者已接受 ${acceptance} 所記的草稿；確定性 producer 依 data/card-jobs/${ep}/${RELEASE_RECEIPT} 升格並寫出 ${ep}/frozen-calls.json、forecast-contracts.json、published-calls.json。逐項核對：PNG 與草稿簽的 bytes 相同、HTML 只差 release marker、card-data 只差 draft／canonical_frozen_calls_sha256／generated_from 兩個 canonical sha／dates.issued_at、若 EP64 card-data.reviewed_presentation.evaluation_disposition 明定 disclosure_only：須核對 reviewed-evaluation-disposition.json 與 PREPARING/雙簽原件同版，三份 canonical calls/contracts 必須都是空集合、frozen/published disclosure 皆為原五檔同序且 scored=false，Q1 CASH 不變，EP62晚發排除投影不改舊原件；其他情況三份 canonical 的名單與順序等於草稿投影，並用眼睛看最終 PNG。\n升格使草稿時的卡面收據失效，runner 已預寫：${ep}/card-process-receipt.json 的 scope ${scope} 改綁升格後 HTML 並帶 release_transition（items／reviewers 沿用草稿審核）；核對 from／to 與 release 收據一致、那些 items 對當版卡面仍成立，visual-signoff 的四張 PNG sha 未變。來源綁定將以 node tools/check-card-source-alignment.mjs ${alignArgs.slice(1).map(a => (/\s/u.test(a) ? JSON.stringify(a) : a)).join(' ')} --subject-preview 算出的 subject 記錄（可自行重跑核對）。\n不得修改任何檔案（只寫你自己的原文）；有任何不符寫 REJECT 並列出差異，不要修。只有全部相符，原文 ${files[label]} 才各附唯一一行：CARD_REVIEW_VERDICT: ACCEPT、CARD_SUBJECT_SHA256: ${subject}（node tools/run-podcast-card-job.mjs --subject ${ep}）、CARD_SOURCE_SHA256: ${releasedDigest}、CARD_PROCESS_RELEASE_SHA256: ${processDigest}、SCOPE_EXTENSION_REVIEW: v1、REVIEWER: ${reviewer}、REVIEW_SUBJECT_SHA256: ${scopeSubject}、CARD_REVIEW_RUN_NONCE: ${nonce}、DECISION: PASS。`)
       tried.push(label)
       const launched = await exec(label, '/bin/bash', [path.join(workspaceRoot, `scripts/${label.startsWith('claude') ? 'launch-claude.sh' : 'launch-codex.sh'}`), '--local', brief],
         workspaceRoot, label.startsWith('claude') ? { ...process.env, ...CLAUDE_MODEL_ENV, CLAUDE_LOCAL_OUTPUT_FORMAT: 'json' } : process.env)
@@ -1475,8 +1503,8 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
     && inventory.every(s => s.status === 'PRESENT_UNVERIFIED')) {
     const subject = cardSubject(root, ep, inventory.map(s => s.role))
     const candidates = [prior?.review_paths ?? [], [
-      path.relative(root, path.join(jobDir, 'manual-claude-review.md')),
-      path.relative(root, path.join(jobDir, 'manual-codex-review.md')),
+      path.relative(root, path.join(jobDir, ...(reviewedRepair ? [`reviewed-repair-${reviewedRepair.plan.packet_sha256}`] : []), 'manual-claude-review.md')),
+      path.relative(root, path.join(jobDir, ...(reviewedRepair ? [`reviewed-repair-${reviewedRepair.plan.packet_sha256}`] : []), 'manual-codex-review.md')),
     ]]
     // A post-deadline repair may add missing inputs, but changing an existing
     // card-only input requires path-by-path acknowledgement by both reviewers.
@@ -1536,8 +1564,11 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
       // independent authorship. Before the irreversible producer promotion,
       // launch both models to confirm this exact draft with fresh nonces.
       const manualBinding = digest([subject, sourceDigest, projectionDigest])
+      const confirmDir = reviewedRepair
+        ? (await import('./lib/ep64-reviewed-repair-authority.mjs')).reviewedRepairConfirmDirectory(root, reviewedRepair, prior, manualBinding) : jobDir
+      fs.mkdirSync(confirmDir, { recursive: true })
       const confirmFiles = Object.fromEntries(['claude', 'codex'].map(who =>
-        [who, path.relative(root, path.join(jobDir, `manual-${who}-attested-${manualBinding.slice(0, 16)}.md`))]))
+        [who, path.relative(root, path.join(confirmDir, `manual-${who}-attested-${manualBinding.slice(0, 16)}.md`))]))
       if (result.manual_draft_confirm_binding !== manualBinding) {
         result.manual_draft_confirm_binding = manualBinding
         result.manual_draft_confirm_provenance = {}
@@ -1587,7 +1618,7 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
         const nonce = crypto.randomBytes(16).toString('hex')
         const target = path.join(root, confirmFiles[who])
         const beforeSha = regular(root, confirmFiles[who]) ? sha(target) : null
-        const brief = path.join(jobDir, `${label}-${prior?.attempts ?? 0}.md`)
+        const brief = path.join(confirmDir, `${label}-${prior?.attempts ?? 0}.md`)
         fs.writeFileSync(brief, `本集 ${ep} (${current.registry.air_date})，cwd=${root}。你是 ${who === 'claude' ? 'Claude' : 'Codex'}，只讀覆核已修好的週五草稿，這是 canonical 升格前的獨立確認，不繪圖、不修改任何來源。核對 ${manualClaude} 與 ${manualCodex} 的主張、四張 PNG、HTML、card-data 與 projection；對照當集正式研究主線，不拿前集代替。若不同意請在 ${target} 寫 REJECT 與理由。只有自己確實查完、接受當版才在 ${target} 寫唯一各行：CARD_REVIEW_VERDICT: ACCEPT\nCARD_SUBJECT_SHA256: ${subject}\nCARD_SOURCE_SHA256: ${sourceDigest}\nCARD_DRAFT_PROJECTION_SHA256: ${projectionDigest}\nREVIEWER: ${who === 'claude' ? 'Claude' : 'Codex'}\nCARD_REVIEW_RUN_NONCE: ${nonce}\n不得代另一位簽，也不得修改其他檔案。`)
         const launched = await exec(label, '/bin/bash', [path.join(workspaceRoot, `scripts/${who === 'claude' ? 'launch-claude.sh' : 'launch-codex.sh'}`), '--local', brief],
           workspaceRoot, who === 'claude' ? { ...process.env, ...CLAUDE_MODEL_ENV, CLAUDE_LOCAL_OUTPUT_FORMAT: 'json' } : process.env)

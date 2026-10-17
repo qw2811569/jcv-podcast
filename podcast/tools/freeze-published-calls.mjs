@@ -11,6 +11,7 @@ import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // 母體邊界（§2.2.6 · 2026-07-25 R14 收窄）：
 //   舊 lane：計分母體＝卡④四象限（data-role="quadrants"／"ranking"）點名的個股。
 //   thesis-led lane：計分母體＝public finalization.exact_call_ids；比較股只進 disclosure[]。
+import { loadReviewedEvaluationDisposition, readReviewedEvaluationRoleText, reviewedEvaluationWindow } from './lib/ep64-reviewed-evaluation.mjs'
 import { disclosureStockName } from './lib/disclosure-stock-name.mjs'
 import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
@@ -135,6 +136,11 @@ if (fs.existsSync(publicCardDataPath)) {
     console.error(`BLOCK: card-data.json 無法解析：${error.message}`)
     process.exit(1)
   }
+}
+let reviewedEvaluation = null
+if (publicCardData?.reviewed_presentation) {
+  try { reviewedEvaluation = loadReviewedEvaluationDisposition(podcastDir, { required: true }) }
+  catch (error) { console.error(`BLOCK: ${error.message}`); process.exit(1) }
 }
 const usePublicIssuance = cardDeclaresEditorialLane || policyArg === THESIS_LED_POLICY
 let publicIssuanceContext = null
@@ -264,6 +270,7 @@ function recordedFinalizationGap() {
   }
 }
 
+let reviewedVisibleWindow = null
 let hybridSelectionContext = null
 const finalizationGap = publicCardData?.hybrid_selection_authority ? recordedFinalizationGap() : null
 if (publicCardData?.hybrid_selection_authority && !finalizationGap) {
@@ -396,6 +403,11 @@ async function renderedForecastRoleText(sourcePath) {
         requirePlatformFonts: false,
       })
       if (fontErrors.length) throw new Error(fontErrors.join('；'))
+    }
+    if (reviewedEvaluation) {
+      const text=await readReviewedEvaluationRoleText(page, reviewedEvaluation)
+      reviewedVisibleWindow=reviewedEvaluationWindow(reviewedEvaluation.accepted_card,text)
+      return text
     }
     return await readForecastRoleRenderedText(page)
   } finally {
@@ -580,7 +592,7 @@ if (finalizationGap) {
     process.exit(1)
   }
 }
-if (hybridSelectionContext) {
+if (hybridSelectionContext && !reviewedEvaluation) {
   const actualByQuadrant = Object.fromEntries([1, 2, 3, 4].map((quadrant) => [
     `q${quadrant}`,
     calls.filter((call) => call.quadrant === quadrant).map((call) => String(call.code)),
@@ -601,7 +613,7 @@ if (hybridSelectionContext) {
   }
 }
 
-if (evidenceSection) {
+if (evidenceSection && !reviewedEvaluation) {
   const callCodes = calls.map((call) => call.code)
   if (JSON.stringify(evidenceCodes) !== JSON.stringify(callCodes)) {
     console.error(`BLOCK: 證據頁與四象限點名不同源同序（evidence=${evidenceCodes.join(',')}；calls=${callCodes.join(',')}）`)
@@ -720,6 +732,15 @@ if (matrix) {
   }
 }
 
+if (reviewedEvaluation) {
+  if (calls.length || evidenceSection && JSON.stringify(evidenceCodes) !== JSON.stringify(reviewedEvaluation.current_issuance.observation_codes)
+      || JSON.stringify(disclosure.map(row=>row.code)) !== JSON.stringify(reviewedEvaluation.current_issuance.observation_codes)
+      || disclosure.some(row=>row.scored !== false || row.is_recommendation !== false)) {
+    console.error('BLOCK: reviewed EP64 must have zero scored calls and exact five neutral disclosures'); process.exit(1)
+  }
+  for (const row of disclosure) { row.layer='reviewed_observation'; row.evaluation_eligible=false }
+}
+
 // A visible ticker in a forecast-role section is a public call even when it is
 // hidden from the structured q-stock/table parsers. Block before snapshot write.
 if (episodeNumber >= 48) {
@@ -772,11 +793,11 @@ let issuedAt = htmlIssuedAt
 // EP60+ 的 friday carousel renderer 把日期直接寫成「觀察週 YYYY-MM-DD(Ddd)–YYYY-MM-DD(Ddd)」文字。
 const textWindowDates = windowDates ? null
   : stripTags(quadSec).match(/觀察週\s*(\d{4}-\d{2}-\d{2})\([A-Z][a-z]{2}\)\s*[–-]\s*(\d{4}-\d{2}-\d{2})\([A-Z][a-z]{2}\)/u)
-let evalWindow = windowDates
+let evalWindow = reviewedVisibleWindow ?? (windowDates
   ? { start: windowDates[1], end: windowDates[2], source: '卡④觀察週' }
   : textWindowDates
     ? { start: textWindowDates[1], end: textWindowDates[2], source: '卡④觀察週（文字日期）' }
-    : { start: null, end: null, source: 'PARSE_FAILED' }
+    : { start: null, end: null, source: 'PARSE_FAILED' })
 if (publicIssuanceContext) {
   const expectedIssuedAt = publicIssuanceContext.issuance.issued_at
   const expectedWindow = {
@@ -860,7 +881,7 @@ const snapshot = {
   } : {}),
 }
 // v2 生效前提：本集卡③必須是純回顧，不得有個股級前瞻／行動詞
-if (policyArg === 'quadrants-v2') {
+if (policyArg === 'quadrants-v2' && !reviewedEvaluation) {
   const FORWARD_PATTERNS = [
     // 對未來的指示／建議＝前瞻語
     /下週看[^，。]/, /下週還/, /續買/, /續抱/, /偷偷埋伏/, /最值錢/,
@@ -877,7 +898,7 @@ if (policyArg === 'quadrants-v2') {
   }
 }
 
-const finalizedNoCall = Boolean(
+const finalizedNoCall = Boolean(reviewedEvaluation ||
   publicIssuanceContext
   && publicIssuanceContext.finalization.exact_call_ids.length === 0,
 )

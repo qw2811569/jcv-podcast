@@ -1,3 +1,4 @@
+import { validateFridayQualitative } from './friday-reviewed-qualitative.mjs'
 import { cleanupFridayCopy, stripFridayExplanations } from './friday-copy-cleanup-text.mjs'
 import { SOURCE_PREVIEW_MARKER } from './card-source-preview.mjs'
 import { cardFontUrl } from './card-font-paths.mjs'
@@ -183,6 +184,12 @@ const top = (episodeNumber, asOf, page) => `<div class="top"><span class="brand"
 // closedDayNames：{ 'YYYY-MM-DD': '國慶日' } 只加休市名稱；休市日本身由 prediction_sessions 推得。
 // revealCorrection：卡②頁腳的公開更正句（例：前集寫錯的更正），沒有就傳 null。
 export function renderFridayCarouselHtml(cardData, { revealWindows, closedDayNames = {}, revealCorrection = null, sourceOmissions = null } = {}) {
+  if (cardData?.reviewed_presentation) {
+    const view = validateFridayQualitative(cardData, revealWindows)
+    const baseline = structuredClone(cardData)
+    delete baseline.reviewed_presentation
+    return renderFridayQualitative(renderFridayCarouselHtml(baseline, { revealWindows, closedDayNames, revealCorrection }), cardData, view, revealWindows)
+  }
   const omitted = (group, code, field) => sourceOmissions?.has(`${group}.${code}.${field}`) ?? false
   const rosterWithheld = !!sourceOmissions && [...sourceOmissions].some(key => key.startsWith('ranking.'))
   const openingWithheld = !!sourceOmissions && [...sourceOmissions].some(key => key.startsWith('score.'))
@@ -291,4 +298,37 @@ export function renderFridayCarouselHtml(cardData, { revealWindows, closedDayNam
       .replace('.quad.gold{', '.quad.source-withheld{border-left-color:#B7AE9F}.source-withheld .dot{background:#B7AE9F}.quad.gold{')
   }
   return sourceOmissions ? rendered.replaceAll(`韭菜之聲 EP.${episodeNumber} · 下週族群表態`, `EP.${episodeNumber} · 來源未齊・檢查用預覽`) : rendered
+}
+
+
+function renderFridayQualitative(skeleton, card, view, revealWindows) {
+  const asOf = card.dates.as_of
+  const episode = card.episode.slice(2)
+  const publicationDate = view.publication.published_at.slice(0, 10)
+  const publicationTime = view.publication.published_at.slice(11, 16)
+  const period = `${dateStamp(card.dates.prediction_start)}–${dateStamp(card.dates.prediction_end)}`
+  const wrap = (role, number, content, footer, dark = false) => `<section class="card${dark ? ' dark' : ''}" data-role="${role}"><div class="layer">${top(episode, asOf, number)}${content}<div class="wm">${['', '表態', '開獎', '籌碼', '表態'][number]}</div><div class="foot qualitative-foot">${footer}</div></div></section>`
+  const openingRows = card.score.items.map(item => {
+    const [, code, name] = item.stock.match(/^(\d+)\s+(.+)$/u)
+    return `<tr data-call-count="0" data-stock-code="${code}" data-verdict="not-scored"><td>${escapeHtml(name)} ${code}</td><td>${escapeHtml(item.slot)}</td><td>不計分</td></tr>`
+  }).join('')
+  const matrixRows = card.ranking.map((row) => `<tr data-stock-code="${row.code}" data-scored="false"><td>${escapeHtml(row.name)} ${row.code}</td><td>${row.code === view.attention.code ? `${dateStamp(view.attention.event_date)}<br>列注意股` : ''}</td><td>${row.code === view.attention.code ? '注意股後，成交熱度會降溫嗎？' : ''}</td></tr>`).join('')
+  // The four fixed roles remain equal height and neutral. No stock is assigned a quadrant:
+  // these are future checks, not a reclassification of the unsupported original numeric roster.
+  const panelTitles = ['不選股', '先看延續', '先核方向', '先看共識']
+  const quads = QUADRANT_LABELS.map((label, i) => `<article class="quad qualitative-neutral" data-quadrant="${i+1}"><div class="quad-label"><span class="dot"></span>${label}</div><h3>${panelTitles[i]}</h3></article>`).join('')
+  const pages = [
+    wrap('cover', 1, `<div class="cover-body"><h1 class="cover-title">下週<br>誰先表態？</h1><div class="cover-week">下週＝<span class="range">${period}</span></div><p class="cover-sub">本週不選股</p></div>`, '<span>觀念分享 · 非投資建議</span>'),
+    wrap('opening', 2, `<h2 class="inner-title">${escapeHtml(card.score.source_episode)}｜本週不計分</h2><table class="open-table qualitative-opening"><colgroup><col><col><col></colgroup><thead><tr><th>公開原名單</th><th>原判斷</th><th>本週</th></tr></thead><tbody>${openingRows}</tbody></table>`, `<span>公開：${dateStamp(publicationDate)} ${publicationTime}</span><span>原觀察週：${dateStamp(revealWindows.evaluation.start)}–${dateStamp(asOf)}</span>`),
+    wrap('matrix', 3, `<h2 class="inner-title">下週觀察名單</h2><table class="matrix qualitative-matrix"><colgroup><col><col><col></colgroup><thead><tr><th>股票</th><th>確認事項</th><th>下週檢查點</th></tr></thead><tbody>${matrixRows}</tbody></table>`, ''),
+    wrap('quadrants', 4, `<h2 class="inner-title">下週｜看哪個訊號？</h2><p class="register-note">${period}</p><div class="quad-list" id="quadrant-ranking">${quads}</div>`, '', true),
+  ]
+  const styles = `.top .pg,.qualitative-neutral .quad-label{font-family:'PlexMonoB','Noto Sans TC',monospace}.qualitative-foot,.register-note{font-family:'PlexMono','Noto Sans TC',monospace}.qualitative-lead{margin-top:30px;font-size:29px;line-height:1.6;color:var(--gloss);font-weight:700}.qualitative-foot{height:auto;min-height:50px;display:block;line-height:1.6;white-space:normal}.qualitative-foot span{display:block}.qualitative-opening{margin-top:38px}.qualitative-opening col:nth-child(1){width:35%}.qualitative-opening col:nth-child(2){width:43%}.qualitative-opening col:nth-child(3){width:22%}.qualitative-opening td{font-size:24px;padding:25px 5px}.qualitative-matrix{margin-top:42px}.qualitative-matrix col:nth-child(1){width:29%}.qualitative-matrix col:nth-child(2){width:31%}.qualitative-matrix col:nth-child(3){width:40%}.qualitative-matrix td,.qualitative-matrix th{text-align:left;font-size:24px;line-height:1.5}.qualitative-matrix td{height:118px;padding:14px 4px}.qualitative-check{margin-top:26px;font-size:27px;line-height:1.7;color:#B9AE9C}.quad.qualitative-neutral{border-left-color:#B7AE9F}.qualitative-neutral .dot{background:#B7AE9F}`
+  let index = 0
+  return skeleton.replace('<html ', '<html data-reviewed-qualitative="true" ')
+    .replace('</style>', `${styles}</style>`)
+    // The qualitative view has no display metrics, but the fixed five-face contract still loads
+    // the real bundled Gloock FontFace. No synthetic face or font-status override is used.
+    .replace('</head>', `<script>document.fonts.load('48px Gloock','0123456789')</script></head>`)
+    .replace(/<section class="card[^"]*"[\s\S]*?<\/section>/gu, () => pages[index++])
 }

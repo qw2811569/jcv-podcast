@@ -1,0 +1,122 @@
+{
+  "episode": "EP64",
+  "inputs": {
+    "calendar-feed.json": "09f1b5688a969f43c894be9fc8cb9f75c14c7df0b7f8228d5e8919e12e5c8c03",
+    "calendar.json": "2bd6c2741d7760687680f12bbd66b350ae04009374d946a76c020007f9379d06",
+    "editorial.json": "3851d93f2755d2aaf0ca9d48ad10671d99a0725dc484c1aebc7f5ba6ebaf51fc"
+  },
+  "windows": [
+    {
+      "event_id": "tw-tsmc-close-check-20261016",
+      "date_window_label": "法說後收盤",
+      "price_window_source_ids": [
+        "twse-close-2026-10-08",
+        "twse-close-2026-10-16"
+      ]
+    }
+  ],
+  "copy_replacements": [
+    {
+      "field": "cover.headline",
+      "before": "台積電指引過關，\n股價沒守住2,550",
+      "after": "台積電指引看增，\n新錢仍先留現金",
+      "reason": "R4公開時序補正、逐頁來源歸屬與重複資訊刪修；不更動原公開call或已錄事實。"
+    },
+    {
+      "field": "cover.question",
+      "before": "兩個條件都成立，價格卻沒跟上。材料往後排，新錢先留現金。",
+      "after": "材料回看已發生的收盤；台積電追蹤公開後的法說與價格。營運展望和資金排序，分開檢查。",
+      "reason": "R4公開時序補正、逐頁來源歸屬與重複資訊刪修；不更動原公開call或已錄事實。"
+    },
+    {
+      "field": "slots.tw-ccl-trust-check-20261012.headline",
+      "before": "投信沒連賣，材料仍跌",
+      "after": "材料先讓位，\n改用單一公司追蹤",
+      "reason": "R4公開時序補正、逐頁來源歸屬與重複資訊刪修；不更動原公開call或已錄事實。"
+    },
+    {
+      "field": "slots.tw-ccl-trust-check-20261012.watch",
+      "before": "投信兩天合計約542張、394張；台光電一週-13.9%。",
+      "after": "EP62於2026-10-13(Tue)17:54盤後公開，原訂兩日檢查窗已結束。",
+      "reason": "R4公開時序補正、逐頁來源歸屬與重複資訊刪修；不更動原公開call或已錄事實。"
+    },
+    {
+      "field": "slots.tw-ccl-trust-check-20261012.detail-individual",
+      "before": "台燿-7.2%、聯茂-4.0%；三家合計把差距蓋掉了。",
+      "after": "十月十二至十三日只作事後回看，不計為事前驗證。",
+      "reason": "R4公開時序補正、逐頁來源歸屬與重複資訊刪修；不更動原公開call或已錄事實。"
+    },
+    {
+      "field": "slots.tw-ccl-trust-check-20261012.detail-judgment",
+      "before": "材料往後排，之後只用單一公司設條件。",
+      "after": "台光電的弱勢，不直接套到台燿、聯茂。",
+      "reason": "R4公開時序補正、逐頁來源歸屬與重複資訊刪修；不更動原公開call或已錄事實。"
+    },
+    {
+      "field": "slots.tw-ccl-trust-check-20261012.detail-checkpoint",
+      "before": "2026-10-23(Fri)收盤，再看外資是否停止賣超。",
+      "after": "下一個交易週，等外資停止賣超再談材料。",
+      "reason": "R4公開時序補正、逐頁來源歸屬與重複資訊刪修；不更動原公開call或已錄事實。"
+    },
+    {
+      "field": "slots.tw-tsmc-conference-20261015.watch",
+      "before": "台積電毛利率指引65至67%；需求前提還在。",
+      "after": "第四季營收指引下緣，高於第三季實績。",
+      "reason": "R4公開時序補正、逐頁來源歸屬與重複資訊刪修；不更動原公開call或已錄事實。"
+    },
+    {
+      "field": "slots.tw-tsmc-conference-20261015.detail-judgment",
+      "before": "需求前提還在，不因股價跌就說需求轉弱。",
+      "after": "不因股價下跌，就把需求判成轉弱。",
+      "reason": "R4公開時序補正、逐頁來源歸屬與重複資訊刪修；不更動原公開call或已錄事實。"
+    },
+    {
+      "field": "slots.tw-tsmc-close-check-20261016.headline",
+      "before": "台積電收2,420，\n沒守住2,550",
+      "after": "新錢先留現金",
+      "reason": "缺證歷史數字或複合前提不刊；以已雙證的指引／收盤與原稿未來條件作檢查預覽。"
+    },
+    {
+      "field": "slots.tw-tsmc-close-check-20261016.watch",
+      "before": "2026-10-08(Thu)收2,550元，一週-5.1%。",
+      "after": "法說後價格仍未過關，新增資金先不往前排。",
+      "reason": "缺證歷史數字或複合前提不刊；以已雙證的指引／收盤與原稿未來條件作檢查預覽。"
+    },
+    {
+      "field": "slots.tw-tsmc-close-check-20261016.detail-judgment",
+      "before": "價格沒過，不把任何一層往前排；新錢先留現金。",
+      "after": "上市整體外資轉買超、台積電站回2,550元，同時成立才調整新錢排序。",
+      "reason": "缺證歷史數字或複合前提不刊；以已雙證的指引／收盤與原稿未來條件作檢查預覽。"
+    },
+    {
+      "field": "slots.tw-tsmc-close-check-20261016.detail-checkpoint",
+      "before": "2026-10-23(Fri)收盤再看台積電能否站回2,550元。",
+      "after": "2026-10-23(Fri)收盤，檢查這兩個條件是否同時成立。",
+      "reason": "缺證歷史數字或複合前提不刊；以已雙證的指引／收盤與原稿未來條件作檢查預覽。"
+    },
+    {
+      "field": "slots.tw-tsmc-conference-20261015.headline",
+      "before": "第四季指引523至543億美元",
+      "after": "台積電第四季，\n營收展望再墊高",
+      "reason": "R4公開時序補正、逐頁來源歸屬與重複資訊刪修；不更動原公開call或已錄事實。"
+    },
+    {
+      "field": "slots.tw-tsmc-conference-20261015.detail-checkpoint",
+      "before": "2026-10-23(Fri)收盤，看台積電能否站回2,550元。",
+      "after": "下一次公司說明，續查明年先進封裝擴產。",
+      "reason": "R4公開時序補正、逐頁來源歸屬與重複資訊刪修；不更動原公開call或已錄事實。"
+    },
+    {
+      "field": "slots.tw-tsmc-close-check-20261016.detail-price-gate",
+      "before": "2026-10-16(Fri)收2,420元，沒站回2,550元。",
+      "after": "價格是否轉強，另看下一個收盤檢查點。",
+      "reason": "R3 固定角色去重；證據事實留 fact、條件只在末頁講一次。"
+    },
+    {
+      "field": "slots.tw-tsmc-conference-20261015.detail-baseline",
+      "before": "法說隔天收2,420元。",
+      "after": "第三季美元營收467.2億，作為本次比較基準。",
+      "reason": "刪除③價格內容；第三季基準由③自己的SEC與經濟日報雙證。"
+    }
+  ]
+}
