@@ -837,7 +837,21 @@ const validateCurrentTargets = (
 const coveredTargets = (binding) => {
   const skip = binding.out_of_scope?.paths ?? []
   const covered = (rel) => !skip.some((excluded) => rel === excluded || rel.startsWith(`${excluded}/`))
-  return { skip, targets: collectTargets().filter((target) => covered(target.rel)) }
+  const targets = collectTargets()
+  const seen = new Set(targets.map(target => target.rel))
+  // Existing bindings/accepted adaptations remain exact-byte contracts even
+  // when a former card target is now classified as evidence. Only new-card
+  // discovery uses the current classifier; never rewrite the old contracts.
+  const prior = [...binding.targets, ...(binding.post_record_adaptations ?? [])
+    .flatMap(entry => Array.isArray(entry.current_targets) ? entry.current_targets : [])]
+  for (const target of prior) {
+    if (!['card_html', 'card_image'].includes(target.kind) || seen.has(target.rel)
+      || isCardArtifactRel(target.rel) || !fs.existsSync(path.join(epDir, target.rel))) continue
+    const current = resolveEpisodeArtifact(target.rel, 'existing bound evidence')
+    targets.push({ kind: target.kind, rel: current.rel, sha256: current.sha256, bytes: current.bytes })
+    seen.add(target.rel)
+  }
+  return { skip, targets: targets.filter((target) => covered(target.rel)) }
 }
 
 const validateAudio = (binding) => {

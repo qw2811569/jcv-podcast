@@ -51,6 +51,7 @@ function makeFixture(t) {
   fs.mkdirSync(cardDir, { recursive: true })
   fs.mkdirSync(otherCardDir, { recursive: true })
   fs.copyFileSync(sourceTool, path.join(toolsDir, 'bind-recording.mjs'))
+  fs.copyFileSync(path.join(import.meta.dirname, 'lib/card-artifact-classification.mjs'), path.join(libDir, 'card-artifact-classification.mjs'))
   fs.copyFileSync(sourceChainHelper, path.join(libDir, 'recording-adaptation-chain.mjs'))
   fs.copyFileSync(sourceTextCorrectionHelper, path.join(libDir, 'recording-text-correction-chain.mjs'))
   fs.copyFileSync(sourceMethodSnapshots, path.join(libDir, 'bound-method-snapshots.mjs'))
