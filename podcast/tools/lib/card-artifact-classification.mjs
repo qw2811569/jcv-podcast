@@ -30,5 +30,6 @@ export function normalizeDeclaredCardArtifactRel(rel, { episodePrefix } = {}) {
 
 export function isDeclaredCardArtifactRel(rel, { episodePrefix, kind = 'any' } = {}) {
   const normalized = normalizeDeclaredCardArtifactRel(rel, { episodePrefix })
-  return normalized !== null && isCardArtifactRel(normalized, { kind })
+  return normalized !== null && !normalized.split('/').slice(0, -1).includes('reviews')
+    && isCardArtifactRel(normalized, { kind })
 }

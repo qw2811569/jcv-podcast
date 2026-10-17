@@ -2,7 +2,7 @@ import { isCardArtifactRel, isDeclaredCardArtifactRel } from './card-artifact-cl
 import fs from 'node:fs'
 import path from 'node:path'
 
-const CARD_IMAGE = /\.(?:png|jpe?g)$/iu
+const CARD_IMAGE = /\.(?:png|jpe?g|webp)$/iu
 const CARD_HTML = /\.html?$/iu
 
 const toPosix = (value) => value.split(path.sep).join('/')

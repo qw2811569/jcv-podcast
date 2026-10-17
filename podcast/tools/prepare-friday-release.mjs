@@ -104,7 +104,7 @@ const taipeiDate = (date) => new Intl.DateTimeFormat('en-CA', {
 // These declarations remain mandatory even when the reviewed release has no
 // scored calls. Reject an incomplete signed projection before planning writes;
 // never invent a benchmark or evaluation plan after the reviewers accepted it.
-function validateForecastMetadata(contracts, card) {
+export function validateForecastMetadata(contracts, card) {
   const problems = []
   for (const field of ['window', 'benchmark', 'evaluation_order', 'profile_snapshots']) {
     if (!contracts[field]) problems.push(`缺必填欄 ${field}`)

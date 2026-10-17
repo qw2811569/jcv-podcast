@@ -1,4 +1,4 @@
-import { isCardArtifactRel, normalizeDeclaredCardArtifactRel } from './card-artifact-classification.mjs'
+import { isCardArtifactRel, isDeclaredCardArtifactRel, normalizeDeclaredCardArtifactRel } from './card-artifact-classification.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -409,7 +409,7 @@ function validateDeclaredCardPaths(episodeDir) {
       const normalized = normalizeDeclaredCardArtifactRel(rel, published ? { episodePrefix: path.basename(episodeDir) } : {})
       // Invalid paths retain the existing consumer's path-safety errors. This
       // discovery guard only prevents explicitly public evidence targets vanishing.
-      if (normalized !== null && !isCardArtifactRel(normalized)) {
+      if (normalized !== null && !isDeclaredCardArtifactRel(rel, published ? { episodePrefix: path.basename(episodeDir) } : {})) {
         throw new AudienceArtifactOperationalError(`${name} 宣告的公開卡不得藏在來源目錄：${rel}`)
       }
     }

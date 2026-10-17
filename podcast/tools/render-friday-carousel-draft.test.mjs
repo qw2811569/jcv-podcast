@@ -74,7 +74,9 @@ function projectionFor(card, episodeArg) {
     draft_roster: { episode: EP, drafted_at: card.dates.drafted_at, canonical_frozen_calls: null,
       q1_research_issuance: card.q1_research_issuance, hybrid_selection_authority: card.hybrid_selection_authority,
       roster_source: { path: scanRel, sha256: card.generated_from['biaotai-scan.json'] }, calls },
-    draft_contracts: { schema_version: 'forecast-contracts-v2', episode: EP, drafted_at: card.dates.drafted_at, note: 'DRAFT：合成測試。', window,
+    draft_contracts: { schema_version: 'forecast-contracts-v2', episode: EP, drafted_at: card.dates.drafted_at, note: 'DRAFT：合成測試。', window, profile_snapshots: {}, benchmark: 'profile-specific',
+      evaluation_order: ['data_pending', 'invalidation', 'threshold', 'large_hit_upgrade'],
+      selection_policy: { hybrid_selection_authority: card.hybrid_selection_authority },
       contracts: calls.map((call) => ({ call_id: call.call_id })) },
   }
 }
@@ -456,6 +458,18 @@ test('渲染中途集資料夾只有輸入：暫存放系統 tmp，中斷也不�
 
 // 預檢失敗都在開瀏覽器之前：集資料夾（含既有成品與 canonical）byte 不動、review dir 不建立。
 const REFUSALS = [
+  ...[
+    ['缺 benchmark', contracts => { delete contracts.benchmark }],
+    ['缺 evaluation_order', contracts => { delete contracts.evaluation_order }],
+    ['缺 hybrid authority mirror', contracts => { delete contracts.selection_policy }],
+    ['evaluation_order 錯序', contracts => { contracts.evaluation_order.reverse() }],
+    ['hybrid authority 不同版', contracts => { contracts.selection_policy.hybrid_selection_authority = { wrong: true } }],
+  ].map(([label, mutate]) => [`projection 契約 ${label}`, root => {
+    const { card } = inputsOf(root, 'ep998')
+    const projection = projectionFor(card, 'ep998')
+    mutate(projection.draft_contracts)
+    writeCardInputs(root, 'ep998', { card, projection })
+  }, /draft forecast metadata/u]),
   ['canonical 已存在', (root) => fs.writeFileSync(path.join(root, 'ep998/frozen-calls.json'), '{}\n'), /frozen-calls\.json 已存在/u],
   ['release 收據已存在', (root) => { fs.mkdirSync(path.join(root, 'data/card-jobs/ep998'), { recursive: true }); fs.writeFileSync(path.join(root, 'data/card-jobs/ep998/friday-release.jsonl'), '{}\n') }, /friday-release\.jsonl 已存在/u],
   ['HTML 已升格', (root) => fs.writeFileSync(cardPath(root, 'ep998', 'EP998-下週族群風向.html'), `<html ${releaseMarker('2026-10-02')}></html>\n`), /沒有恰好一個草稿 marker/u],

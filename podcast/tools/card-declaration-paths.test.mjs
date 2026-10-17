@@ -17,6 +17,11 @@ function fixture(t, declaration, rawRel) {
     fs.mkdirSync(path.dirname(file), { recursive: true })
     fs.writeFileSync(file, 'unchanged evidence bytes')
   }
+  if (declaration && rawRel.includes('reviews')) {
+    const target = path.posix.normalize(rawRel).replace(/^ep64\//u, '')
+    fs.mkdirSync(path.dirname(path.join(epDir, target)), { recursive: true })
+    fs.writeFileSync(path.join(epDir, target), 'public card hidden in reviewer namespace')
+  }
   if (declaration) {
     const value = declaration === 'deliverables'
       ? { artifacts: { friday_carousel: { cover: rawRel } } }
@@ -27,10 +32,10 @@ function fixture(t, declaration, rawRel) {
 }
 
 for (const [declaration, rawRel] of [
-  ...['sources/card.png', 'sources//card.png', 'x/../sources/card.png',
+  ...['reviews/card.png', 'series/reviews/hidden.html', 'series//reviews/card.webp', 'sources/card.png', 'sources//card.png', 'x/../sources/card.png',
     'wrapup-r2-receipts/cards.html', 'wrapup-r2-receipts//cards.html',
     'x/../wrapup-r2-receipts/cards.html'].map(rel => ['deliverables', rel]),
-  ...['ep64/sources/card.png', './ep64/sources/card.png', 'ep64//sources/card.png',
+  ...['ep64/reviews/card.png', './ep64/series/reviews/hidden.html', 'ep64/series/x/../reviews/card.webp', 'ep64/sources/card.png', './ep64/sources/card.png', 'ep64//sources/card.png',
     'ep64/x/../sources/card.png', 'ep64/wrapup-r2-receipts/cards.html',
     './ep64/wrapup-r2-receipts/cards.html', 'ep64//wrapup-r2-receipts/cards.html',
     'ep64/x/../wrapup-r2-receipts/cards.html'].flatMap(rel => [['card_source', rel], ['assets', rel]]),

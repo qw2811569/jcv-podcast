@@ -34,7 +34,7 @@ import { renderFridayCarouselHtml } from './lib/friday-carousel-presentation.mjs
 import { loadLatestFridayResearchConclusion } from './lib/friday-selection-authority.mjs'
 import { DRAFT_MARKER, FIRST_GENERIC_RELEASE_EPISODE, RELEASE_RECEIPT } from './lib/friday-release-markers.mjs'
 import { parseResearchMainlineTradingCalendar, researchMainlineWeekMonday } from './lib/research-mainline-strategy.mjs'
-import { DRAFT_PROJECTION_SCHEMA } from './prepare-friday-release.mjs'
+import { DRAFT_PROJECTION_SCHEMA, validateForecastMetadata } from './prepare-friday-release.mjs'
 
 export const RENDER_OPTIONS_SCHEMA = 'friday-carousel-render-options-v1'
 export const RENDER_RECEIPT_SCHEMA = 'friday-carousel-draft-render-v1'
@@ -130,6 +130,8 @@ function verifyProjection({ root, episodeArg, EP, card, projection }) {
   const roster = projection.draft_roster
   const contracts = projection.draft_contracts
   insist(plainObject(roster) && plainObject(contracts), 'draft-roster-projection 缺 draft_roster／draft_contracts')
+  try { validateForecastMetadata(contracts, card) }
+  catch (error) { throw new RenderBlocked(error.message) }
   insist(roster.episode === EP && contracts.episode === EP, 'draft roster／contracts episode 不符')
   insist(roster.canonical_frozen_calls === null, 'draft roster 宣稱已有 canonical frozen calls')
   insist(typeof contracts.note === 'string' && contracts.note.startsWith('DRAFT'), 'draft contracts note 必須以 DRAFT 開頭標明草稿')
