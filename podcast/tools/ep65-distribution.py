@@ -26,6 +26,7 @@ PILOT = PODCAST/'review/claude-app-skills-pilot-2026-10-16'
 HELPER = HERE/'ep65-package-proof.py'
 MIB = 1024 * 1024
 MAX_ARCHIVE = 768 * MIB
+MAX_PROVIDER_BINARY = 128 * MIB
 MAX_MEMBERS = 2048
 SHA = re.compile(r'[a-f0-9]{64}')
 FORMAL_DB = '2f241c31-5276-80b9-aacb-dec0a438b0a8'
@@ -284,7 +285,7 @@ class Rclone:
         self.config = config
         binary = safe_path(config['rclone_binary']); auth = safe_path(config['rclone_config'])
         need(binary.is_file() and os.access(binary,os.X_OK) and auth.is_file(), 'PROVIDER_UNAVAILABLE')
-        self.binary_sha256, _ = digest_file(binary, 64*MIB)
+        self.binary_sha256, _ = digest_file(binary, MAX_PROVIDER_BINARY)
         self.env = {k:os.environ[k] for k in ('HOME','PATH','LANG','TZ','SSL_CERT_FILE','SSL_CERT_DIR') if k in os.environ}
 
     def call(self, args, limit=MIB, timeout=180, digest=False, drive=True):
@@ -320,7 +321,7 @@ class Rclone:
         return (h.hexdigest(),size) if digest else bytes(result)
 
     def verify_identity(self):
-        need(digest_file(Path(self.config['rclone_binary']),64*MIB)[0] == self.binary_sha256,
+        need(digest_file(Path(self.config['rclone_binary']),MAX_PROVIDER_BINARY)[0] == self.binary_sha256,
              'PROVIDER_BINARY_DRIFT')
 
     def probe(self):

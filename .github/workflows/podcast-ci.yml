@@ -71,6 +71,7 @@ jobs:
           python3 podcast/tools/ep65-reading-delivery.test.py
           python3 podcast/tools/ep65-r8-b-drive-bootstrap.test.py
           python3 podcast/tools/ep65-distribution.test.py
+          python3 podcast/tools/ep65-provider-binary.test.py
           python3 podcast/tools/ep65-distribution-ledger.test.py
           python3 podcast/tools/ep65-app-skill-contract.test.py
           node --test podcast/tools/ep65-registration-recovery.test.mjs podcast/tools/ep65-app-receive.test.mjs podcast/tools/ep65-flow.test.mjs podcast/tools/ep65-candidate-consumer.test.mjs podcast/tools/ep65-selection-delivery.test.mjs podcast/tools/ep65-candidate-review.test.mjs podcast/tools/lib/production-lock.test.mjs
