@@ -115,7 +115,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "ddac0e36ebaa928dcb0d943cf19ac699754ac66ffd5f4bf39a584c2af9bc379a"
+      "sha256": "d3b703bfe8c12a1fa10daa278ed8bbc9d5488f545793727cfe4dacbde658a559"
     },
     {
       "path": "podcast/data/biaotai-policy-q34-r7-2026-10-11.json",
@@ -771,7 +771,7 @@
     },
     {
       "path": "podcast/tools/lib/friday-card-generation.mjs",
-      "sha256": "ba475a038e13cc4c99f1a344083afe38d20a447bf6dd314aab5f94bea744a5cd"
+      "sha256": "86315ff62fbafb826119254e608fb96b0d34aa6c1c9f76e431cddecff245bde5"
     },
     {
       "path": "podcast/tools/lib/friday-cards-deadline.mjs",

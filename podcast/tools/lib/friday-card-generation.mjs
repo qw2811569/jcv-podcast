@@ -104,17 +104,18 @@ function lock(root,episode,writerLock){
  const st=fs.lstatSync(target(root,path.posix.dirname(rel)))
  return ()=>{const n=fs.lstatSync(target(root,path.posix.dirname(rel)));insist(n.dev===st.dev&&n.ino===st.ino&&raw(root,rel).equals(b),'WRITER_LOCK_DRIFT')}
 }
-function noPromotion(root,directory,episode){
+function noPromotion(root,directory,episode,role){
  for(const dir of [directory,`${directory}/generations/2`]){
   for(const name of ['promotion-plan.json','promotion-complete.json'])insist(!exists(root,`${dir}/${name}`),'PROMOTION_STARTED')
   if(exists(root,`${dir}/friday-release.jsonl`))insist(raw(root,`${dir}/friday-release.jsonl`).toString('utf8').trim()==='','RELEASE_STARTED')
  }
- for(const name of ['frozen-calls.json','forecast-contracts.json','published-calls.json'])insist(!exists(root,`${episode}/${name}`),'CANONICAL_STARTED')
+ // Only the carousel owns these canonical files; companions preserve them.
+ if(role==='friday_carousel')for(const name of ['frozen-calls.json','forecast-contracts.json','published-calls.json'])insist(!exists(root,`${episode}/${name}`),'CANONICAL_STARTED')
 }
 export function prepareFridayCardGeneration({root,episode,role,parentPairOptions,reservation,writerLock}){
  const recheck=lock(root,episode,writerLock),selection=resolveFridayCardGeneration(root,episode,role)
  insist(selection.generation===1,'ALREADY_SELECTED');const directory=selection.ownerDirectory
- noPromotion(root,directory,episode)
+ noPromotion(root,directory,episode,role)
  const reservationRef=reservation?.reservation_ref??reservation,stored=parse(byRef(root,reservationRef))
  const admitted=reserveFridayRepair(parentPairOptions,{clock:()=>parentPairOptions.now??new Date()})
  insist(equal(admitted.reservation_ref,reservationRef),'RESERVATION')
@@ -122,7 +123,7 @@ export function prepareFridayCardGeneration({root,episode,role,parentPairOptions
  const parent_archive_ref=archiveFridayGenerationParent({root,episode,role,parentPairOptions}),history=readFridayGenerationArchive({root,episode,role,archiveRef:parent_archive_ref})
  insist(equal(stored.parent_journal_ref,history.manifest.parent_journal_ref),'RESERVATION_PARENT')
  const descriptor={schema_version:'friday-card-generation/v1',episode,role,generation:2,parent_generation:1,owner_directory:directory,evidence_directory:`${directory}/generations/2`,status:'PENDING',formal:false,predecessor_ref:null,parent_archive_ref,reservation_ref:reservationRef,parent_journal_ref:stored.parent_journal_ref}
- recheck();noPromotion(root,directory,episode)
+ recheck();noPromotion(root,directory,episode,role)
  const prepared_descriptor_ref=writeFridayArchiveOnce(root,`${directory}/generations/2/generation.json`,encode(descriptor));recheck()
  return {...selection,evidenceDirectory:descriptor.evidence_directory,generation:2,prepared_descriptor_ref,parent_archive_ref,parent_state_ref:history.manifest.files.find(x=>x.original===`${directory}/latest.json`).ref,predecessor_ref:null}
 }
@@ -134,7 +135,7 @@ export function activateFridayCardGeneration({root,episode,role,prepared_descrip
  const history=readFridayGenerationArchive({root,episode,role,archiveRef:descriptor.parent_archive_ref});history.recheck()
  for(const item of history.manifest.files){if(item.original.startsWith(`${directory}/repair/`))continue;insist(raw(root,item.original).equals(history.read(item.original)),'PREDECESSOR_DRIFT')}
  for(const rel of history.manifest.absent)insist(!exists(root,rel),'ABSENCE_DRIFT')
- noPromotion(root,directory,episode);recheck();activationBindings(root,descriptor)
+ noPromotion(root,directory,episode,role);recheck();activationBindings(root,descriptor)
  writeFridayArchiveOnce(root,`${directory}/generation-activation.json`,encode({schema_version:'friday-card-generation-activation/v1',episode,role,descriptor_ref:prepared_descriptor_ref}))
  writeFridayArchiveOnce(root,`${directory}/generation-protocol.json`,encode(protocol(episode,role)))
  recheck()
