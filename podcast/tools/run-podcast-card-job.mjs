@@ -1015,6 +1015,17 @@ export function fridayCompanionCandidateSubject(root, episode, role) {
  const source_sha256=fridayCompanionSourceSnapshot(root,episode,role)
  return {...candidate,research_source_digest:digest(source_sha256),research_source_sha256:source_sha256}
 }
+// Original paired reviews are durable evidence, never permission to purchase
+// a repair. Both terminal verdicts keep the same candidate/source identity.
+function fridayOriginalPairOptions(root,episode,role,state,now) {
+ const carousel=role===RESEARCH_CARD_ROLE,archive=state.draft_archive
+ const candidatePath=carousel?`${archive?.archive_root}/${archive?.payload_ref?.path}`:state.candidate_manifest
+ const candidateRef=carousel?{...archive?.payload_ref,path:candidatePath}:{path:candidatePath,sha256:state.candidate_manifest_sha256,bytes:fs.statSync(path.join(root,candidatePath)).size}
+ return {root,episode,role,attempt:state.attempts,subject:carousel?archive?.payload?.subject:state.candidate_manifest_sha256,
+  sourceSha256:state.source_sha256,outputSha256:carousel?archive?.payload?.output_sha256:state.candidate_output_sha256,candidateRef,
+  reviewPaths:state.draft_review_paths,reviewProvenance:state.draft_review_provenance,usageHistory:state.model_usage_history,
+  pendingModelLaunch:state.pending_model_launch??null,activeChild:state.active_child??null,usageHistoryIncomplete:state.model_usage_history_incomplete===true,now}
+}
 export async function inspectFridayCardScope(options={}) {
  return runFridayCardScope({...options,check:true})
 }
@@ -1345,6 +1356,19 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     next_action: '等錄音日收盤的完整 pack＋正式榜就緒；不用前一天的窗口出卡。' }
   if (!['READY', 'NOT_APPLICABLE'].includes(projection.status)) return { ...base, status: 'INPUT_BLOCKED', model_calls: 0,
     input_errors: projection.issues, next_action: '第一段市場投影被擋；先查來源與已綁投影，不得沿用已驗卡或開新輪。' }
+  if(futureFriday&&check) {
+    const rejectedPath=`${jobDirectory(current.episodeArg)}/latest.json`
+    const rejected=regular(root,rejectedPath)?read(path.join(root,rejectedPath)):null
+    if(rejected?.terminal_review_pair) {
+      try {
+        const {readFridayReviewPair}=await import('./lib/friday-review-pair-journal.mjs')
+        const expectedPath=`${jobDirectory(current.episodeArg)}/review-pairs/attempt-${rejected.attempts}.json`
+        if(rejected.terminal_review_pair.path!==expectedPath||!regular(root,expectedPath)||sha(path.join(root,expectedPath))!==rejected.terminal_review_pair.sha256)throw Error('FRIDAY_REVIEW_PAIR_REF_DRIFT')
+        readFridayReviewPair(fridayOriginalPairOptions(root,current.episodeArg,scopeRole,rejected,clock()))
+        return {...base,status:'REVIEW_REQUIRED',reason:'friday_original_pair_rejected',terminal_review_pair:rejected.terminal_review_pair,model_calls:0,owner:'Code（圖卡主責）'}
+      }catch(error){return {...base,status:'REVIEW_REQUIRED',reason:'friday_original_pair_unverified',input_errors:[error.message],model_calls:0,owner:'Code（圖卡主責）'}}
+    }
+  }
   if(researchOnly) {
     const stateName=`${jobDirectory(current.episodeArg)}/latest.json`
     const state=regular(root,stateName)?scopedState(read(path.join(root,stateName))):null
@@ -1670,6 +1694,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
       ...(prior?.manual_draft_confirm_binding ? { manual_draft_confirm_binding: prior.manual_draft_confirm_binding } : {}),
       ...(prior?.reason === 'manual_draft_confirmation_rejected' ? { reason: prior.reason } : {}),
       ...(futureFriday&&prior?.rejected_review_sha256?{rejected_review_sha256:prior.rejected_review_sha256}:{}),
+      ...(futureFriday&&prior?.terminal_review_pair?{terminal_review_pair:prior.terminal_review_pair}:{}),
       ...(Number.isInteger(prior?.manual_draft_confirm_total_launches)
         ? { manual_draft_confirm_total_launches: prior.manual_draft_confirm_total_launches } : {}),
       ...(prior?.model_usage_history ? { model_usage_history: prior.model_usage_history } : {}),
@@ -1729,6 +1754,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     ...(prior?.draft_acceptance ? {draft_acceptance:prior.draft_acceptance} : {}),
     ...(candidateReviewOnce?Object.fromEntries(['candidate_manifest','candidate_manifest_sha256','candidate_source_digest','candidate_output_sha256','candidate_qa_scope_sha256','promotion_ledger','promotion_ledger_sha256','companion_render_checkpoint','review_paths'].filter(k=>prior?.[k]!==undefined).map(k=>[k,prior[k]])):{}),
     ...(futureFriday&&prior?.rejected_review_sha256?{rejected_review_sha256:prior.rejected_review_sha256}:{}),
+      ...(futureFriday&&prior?.terminal_review_pair?{terminal_review_pair:prior.terminal_review_pair}:{}),
     ...(prior?.draft_review_paths ? {draft_review_paths:prior.draft_review_paths} : {}),
     ...(prior?.draft_review_provenance ? {draft_review_provenance:prior.draft_review_provenance} : {}),
     ...(reviewedRepair ? { reviewed_repair_id: reviewedRepair.renderProofRepairId ?? reviewedRepair.id } : prior?.reviewed_repair_id ? { reviewed_repair_id: prior.reviewed_repair_id } : {}),
@@ -1935,7 +1961,17 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     return companionReviewInstructions(candidate)
   }
   const companionReviewInstructions = candidate => {
-    return `${methodRead}\n唯讀審核固定最終版面候選 ${candidate.manifest_path}；原兩尺寸圖全在同目錄，依manifest逐張1080與240實看。這是封存pending候選，不能改canonical/candidate/HTML/PNG/card-data/feed/calendar/editorial/source-map，不能寫別人的findings/原文，不執行--init/--sign/--record。沿source-map與research原件逐數字核對，其他scope或稿件不屬本輪。先寫自己具名反證，再讀另一方原文核對分歧。真缺陷就REJECT並CARD_DEFECT定位，不為求過關補造來源。\n自己的findings固定 ${path.relative(root,jobDir)}/<claude|codex>-findings-${attempt}.json，schema_version=friday-companion-human-findings/v1，provider=自己的小寫，candidate_manifest_sha256=${candidate.manifest_sha256}；cards依manifest1080順序逐張{path:候選相對PNG路徑,content:真內容發現,numbers:逐數字原件核對發現,view_1080:真實看發現,view_240:真實看發現}。另process:{reviewers:[自己的小寫],audited:[實際讀過的podcast-relative原件與方法快照],items:依check-card-process.mjs原ITEMS與status/pass或n_a規則逐項自己的真note,audience:依該checker currentAudienceSnapshot同版exact值}。不拿另一人名字填自己的reviewers。寫完findings後才簽其原bytes SHA，不能回頭改已簽findings。\n接受才在自己原文附唯一 REVIEWER: Claude或Codex、CARD_REVIEW_VERDICT: ACCEPT、CARD_SUBJECT_SHA256: ${candidate.manifest_sha256}、CARD_SOURCE_SHA256: ${sourceDigest}、CARD_CANDIDATE_SOURCE_SHA256: ${candidate.source_digest}、CARD_RENDER_SCOPE_SHA256: ${digest(result.candidate_output_sha256)}、CARD_HUMAN_FINDINGS_SHA256: 自己原findings的真SHA；nonce由runner另附，不共用。可用 node tools/run-podcast-card-job.mjs --friday-candidate-subject ${ep} ${companionRole} 唯讀核身分。`
+    return `${methodRead}\n唯讀審核固定最終版面候選 ${candidate.manifest_path}；原兩尺寸圖全在同目錄，依manifest逐張1080與240實看。這是封存pending候選，不能改canonical/candidate/HTML/PNG/card-data/feed/calendar/editorial/source-map，不能寫別人的findings/原文，不執行--init/--sign/--record。沿source-map與research原件逐數字核對，其他scope或稿件不屬本輪。先寫自己具名反證，再讀另一方原文核對分歧。真缺陷就REJECT並CARD_DEFECT定位，不為求過關補造來源。\n自己的findings固定 ${path.relative(root,jobDir)}/<claude|codex>-findings-${attempt}.json，schema_version=friday-companion-human-findings/v1，provider=自己的小寫，candidate_manifest_sha256=${candidate.manifest_sha256}；cards依manifest1080順序逐張{path:候選相對PNG路徑,content:真內容發現,numbers:逐數字原件核對發現,view_1080:真實看發現,view_240:真實看發現}。另process:{reviewers:[自己的小寫],audited:[實際讀過的podcast-relative原件與方法快照],items:依check-card-process.mjs原ITEMS與status/pass或n_a規則逐項自己的真note,audience:依該checker currentAudienceSnapshot同版exact值}。不拿另一人名字填自己的reviewers。寫完findings後才簽其原bytes SHA，不能回頭改已簽findings。\nACCEPT或REJECT都必須簽同版全部唯一欄位：REVIEWER: Claude或Codex、CARD_REVIEW_VERDICT: ACCEPT或REJECT、CARD_SUBJECT_SHA256: ${candidate.manifest_sha256}、CARD_SOURCE_SHA256: ${sourceDigest}、CARD_CANDIDATE_SOURCE_SHA256: ${candidate.source_digest}、CARD_RENDER_SCOPE_SHA256: ${digest(result.candidate_output_sha256)}、CARD_HUMAN_FINDINGS_SHA256: 自己原findings的真SHA；nonce由runner另附，不共用。可用 node tools/run-podcast-card-job.mjs --friday-candidate-subject ${ep} ${companionRole} 唯讀核身分。`
+  }
+  const sealOriginalRejection = async () => {
+    const reviews=result.draft_review_paths??[]
+    if(!reviews.some(rel=>regular(root,rel)&&singleLine(fs.readFileSync(path.join(root,rel),'utf8'),'CARD_REVIEW_VERDICT')==='REJECT'))return false
+    const {sealFridayReviewPair}=await import('./lib/friday-review-pair-journal.mjs')
+    sealFridayReviewPair(fridayOriginalPairOptions(root,ep,scopeRole,result,clock()))
+    const relative=`${path.relative(root,jobDir)}/review-pairs/attempt-${attempt}.json`
+    result.terminal_review_pair={path:relative,sha256:sha(path.join(root,relative))}
+    result.repair_eligible=false
+    persist();return true
   }
   const finishCompanionCandidate = async () => {
     const block=(reason,error)=>{result.status='REVIEW_REQUIRED';result.reason=reason;result.step=reason;result.owner='Code（圖卡主責）';result.input_errors=error?[error.message]:[];result.model_calls=result.steps.filter(step=>MODEL_STEPS.has(step.label)).length;persist();return result}
@@ -1953,6 +1989,13 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
         const calls=result.model_usage_history.filter(row=>row.attempt===attempt&&row.label===label)
         if(proof?.group_gone!==true||calls.length!==1||calls[0].code!==0||calls[0].group_gone!==true)throw Error('FRIDAY_ORIGINAL_REVIEW_UNSETTLED')
         if(!regular(root,proof.launcher_path)||sha(path.join(root,proof.launcher_path))!==proof.launcher_sha256)throw Error('FRIDAY_ORIGINAL_LAUNCHER_DRIFT')
+      }
+      if(!result.promotion_ledger){
+        // Reopen native candidate inventory and both original signatures before
+        // recording a rejection. Promotion still requires two ACCEPTs below.
+        const candidate=fridayCompanionCandidateSubject(root,ep,companionRole)
+        if(candidate.manifest_sha256!==result.candidate_manifest_sha256||candidate.research_source_digest!==sourceDigest)throw Error('FRIDAY_REJECT_CANDIDATE_DRIFT')
+        if(await sealOriginalRejection())return block('friday_original_pair_rejected')
       }
       if(!result.promotion_ledger){
         api.verifyFridayCompanionCandidateReviews({podcastDir:root,episode:ep,role:companionRole,candidateManifest:result.candidate_manifest,trustedLedger:ledger})
@@ -2166,6 +2209,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
         if(!originalsCurrent())return block('carousel_originals_changed_before_pair_acceptance')
         result.review_paths=[...result.draft_review_paths]
         result.rejected_review_sha256=Object.fromEntries(result.review_paths.filter(name=>regular(root,name)).map(name=>[name,sha(path.join(root,name))]))
+        if(await sealOriginalRejection())return block('friday_original_pair_rejected')
         const provenance=Object.fromEntries(result.review_paths.map(name=>[name,result.draft_review_provenance?.[name]]))
         const refs=result.review_paths.map(name=>{
           const proof=provenance[name]

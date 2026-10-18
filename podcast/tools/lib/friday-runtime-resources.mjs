@@ -111,6 +111,7 @@ export const FRIDAY_RUNTIME_CODE = Object.freeze([
   'tools/lib/friday-published-inspection.mjs',
   'tools/lib/friday-published-snapshot.mjs',
   'tools/lib/friday-release-equivalence.mjs',
+  'tools/lib/friday-review-pair-journal.mjs',
   'tools/lib/friday-release-markers.mjs',
   'tools/lib/friday-reviewed-qualitative.mjs',
   'tools/lib/friday-runtime-resources.mjs',

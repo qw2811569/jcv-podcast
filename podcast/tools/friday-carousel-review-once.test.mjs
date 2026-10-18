@@ -75,7 +75,7 @@ test('real sealed future sources include raw mirror/renderQA from absent to capt
 })
 
 import {carouselAudienceForScope} from './lib/audience-tone-contract.mjs'
-test('issued carousel full pipeline preserves original pair and rejects signed evidence drift', {timeout:240000},async t=>{
+for(const rejectOriginal of [false,true])test(`issued carousel full pipeline ${rejectOriginal?'seals original REJECT pair':'preserves original pair and rejects signed evidence drift'}`, {timeout:240000},async t=>{
  const f=await prepareFutureFridayCardFixture(t,{q1:'issued'})
  const local=await import(pathToFileURL(path.join(f.root,'tools/run-podcast-card-job.mjs')).href)
  const calls=[],cli=[],scope='下週族群風向',directory=`data/research-card-jobs/${f.episode}`
@@ -88,9 +88,10 @@ test('issued carousel full pipeline preserves original pair and rejects signed e
    if(prompt.includes('這次只有產製')){
     calls.push('production');await f.prepareDraft()
     assert.ok(fs.existsSync(path.join(f.root,'ep60/card-qa.config.json')), 'the real renderer supplies native policy; the model mock must not mutate QA')
-    fs.appendFileSync(options.log,'SYNTHETIC production, no acceptance\n');return {code:0,group_gone:true}
+    fs.appendFileSync(options.log,rejectOriginal?JSON.stringify({type:'result',usage:{input_tokens:11,output_tokens:7},total_cost_usd:0.02})+'\n':'SYNTHETIC production, no acceptance\n');return {code:0,group_gone:true}
    }
    const provider=tool==='launch-claude.sh'?'claude':'codex';calls.push(provider)
+   const verdict=rejectOriginal&&provider==='claude'?'REJECT':'ACCEPT'
    const state=latest(),payload=state.draft_archive.payload,nonce=/CARD_REVIEW_RUN_NONCE: ([a-f0-9]{32})/u.exec(prompt)?.[1];assert.ok(nonce)
    const briefRaw=fs.readFileSync(path.join(f.root,'ep60/audience-brief.json')),brief=JSON.parse(briefRaw),aud=carouselAudienceForScope(brief,scope)
    const audience={brief_sha256:hash(briefRaw),audience_version:brief.audience_version,primary_entry_state:brief.primary_entry_state,scope,audience_binding:aud.audience_binding,named_subject:aud.named_subject,current_conflict:aud.current_conflict,stock_or_financial_payoff:aud.stock_or_financial_payoff,next_public_checkpoint:aud.next_public_checkpoint,canonical_refs:brief.canonical_refs}
@@ -100,8 +101,8 @@ test('issued carousel full pipeline preserves original pair and rejects signed e
    const findings={schema_version:'friday-human-findings/v1',provider,draft_evidence_sha256:state.draft_evidence_sha256,cards:payload.images.filter(row=>row.view===1080).map(row=>({path:row.path,content:`SYNTHETIC ${provider} content finding`,numbers:`SYNTHETIC ${provider} per-number finding`,view_1080:'SYNTHETIC image review fixture',view_240:'SYNTHETIC image review fixture'})),process:{reviewers:[provider],audited:[...methods.inputs.filter(row=>['audience_and_tone','voice_profile','card_format_system'].includes(row.role)).map(row=>row.snapshot_path),'ep60/audience-brief.json'],audience,items}}
    const raw=JSON.stringify(findings,null,2)+'\n'
    f.write(`${directory}/${provider}-findings-1.json`,raw)
-   f.write(`${directory}/${provider}-review-1.md`,`SYNTHETIC wrapper fixture; no real model or human review.\nREVIEWER: ${provider==='claude'?'Claude':'Codex'}\nCARD_REVIEW_VERDICT: ACCEPT\nCARD_SUBJECT_SHA256: ${payload.subject}\nCARD_SOURCE_SHA256: ${payload.source_digest}\nCARD_DRAFT_PROJECTION_SHA256: ${payload.draft_projection_digest}\nCARD_DRAFT_EVIDENCE_SHA256: ${state.draft_evidence_sha256}\nCARD_HUMAN_FINDINGS_SHA256: ${hash(raw)}\nCARD_REVIEW_RUN_NONCE: ${nonce}\n`)
-   fs.appendFileSync(options.log,`SYNTHETIC ${provider} launcher original bytes\n`);return {code:0,group_gone:true}
+   f.write(`${directory}/${provider}-review-1.md`,`SYNTHETIC wrapper fixture; no real model or human review.\nREVIEWER: ${provider==='claude'?'Claude':'Codex'}\nCARD_REVIEW_VERDICT: ${verdict}\nCARD_SUBJECT_SHA256: ${payload.subject}\nCARD_SOURCE_SHA256: ${payload.source_digest}\nCARD_DRAFT_PROJECTION_SHA256: ${payload.draft_projection_digest}\nCARD_DRAFT_EVIDENCE_SHA256: ${state.draft_evidence_sha256}\nCARD_HUMAN_FINDINGS_SHA256: ${hash(raw)}\nCARD_REVIEW_RUN_NONCE: ${nonce}\n`)
+   fs.appendFileSync(options.log,rejectOriginal?(provider==='claude'?JSON.stringify({type:'result',usage:{input_tokens:11,output_tokens:7},total_cost_usd:0.02})+'\n':'tokens used\n123\n'):`SYNTHETIC ${provider} launcher original bytes\n`);return {code:0,group_gone:true}
   }
   cli.push({tool,args:args.slice(1)})
   const r=spawnSync(file,args,{cwd:options.cwd,env:{...options.env,NODE_OPTIONS:`${options.env?.NODE_OPTIONS??''} --import=${pathToFileURL(path.join(f.root,'synthetic-clock.mjs')).href}`.trim()},encoding:'utf8',timeout:110000})
@@ -112,6 +113,29 @@ test('issued carousel full pipeline preserves original pair and rejects signed e
   const result=await local.runFridayCardScope(options)
   t.diagnostic(JSON.stringify({status:result.status,reason:result.reason,errors:result.input_errors,changed:result.changed,calls,cli,steps:result.steps}))
   assert.deepEqual(calls,['production','claude','codex'])
+  if(rejectOriginal){
+   assert.equal(result.formal,false)
+   assert.equal(result.status,'REVIEW_REQUIRED');assert.equal(result.reason,'friday_original_pair_rejected')
+   const pairPath=path.join(f.root,`${directory}/review-pairs/attempt-1.json`)
+   assert.equal(fs.existsSync(pairPath),true,'original carousel REJECT must be sealed before return')
+   const pairRaw=fs.readFileSync(pairPath);assert.equal(JSON.parse(pairRaw).repair_eligible,false)
+   const before=latest(),originals=Object.fromEntries(before.draft_review_paths.flatMap(rel=>[rel,before.draft_review_provenance[rel].findings_path,`${directory}/${before.draft_review_provenance[rel].provider}-review-launcher-1.log`]).map(rel=>[rel,fs.readFileSync(path.join(f.root,rel))]))
+   const again=await local.runFridayCardScope(options)
+   assert.equal(again.formal,false);assert.equal(again.reason,'friday_original_pair_rejected')
+   assert.deepEqual(fs.readFileSync(pairPath),pairRaw)
+   for(const [rel,raw]of Object.entries(originals))assert.deepEqual(fs.readFileSync(path.join(f.root,rel)),raw)
+   const inspected=await local.inspectFridayCardScope(options)
+   assert.equal(inspected.reason,'friday_original_pair_rejected');assert.equal(inspected.model_calls,0)
+   const findingPath=before.draft_review_provenance[before.draft_review_paths[0]].findings_path,findingRaw=originals[findingPath]
+   fs.appendFileSync(path.join(f.root,findingPath),'SYNTHETIC tamper')
+   const drift=await local.inspectFridayCardScope(options)
+   assert.equal(drift.formal,false);assert.equal(drift.reason,'friday_original_pair_unverified');assert.equal(drift.model_calls,0)
+   assert.deepEqual(fs.readFileSync(pairPath),pairRaw)
+   fs.writeFileSync(path.join(f.root,findingPath),findingRaw)
+   assert.deepEqual(calls,['production','claude','codex'])
+   assert.deepEqual(fs.readFileSync(path.join(f.root,'ep60/cowork/author-transaction.json')),transaction)
+   return
+  }
   assert.equal(result.status,'CARDS_VERIFIED')
   assert.equal(result.formal,true)
   assert.equal((await runner(process.execPath,[path.join(f.root,'tools/lib/friday-mechanical-release.mjs'),f.episode,'--root',f.root,'--check'],{cwd:f.root,env:process.env,log:path.join(f.root,directory,'full-check.log')})).code,0)

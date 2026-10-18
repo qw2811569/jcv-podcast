@@ -115,7 +115,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "5ed2e738508a0cc82b979ff48e5f4bdd89339eb5a816f57bf1321f0f35b0e3eb"
+      "sha256": "6ee676e88294a747ed1c235999f0a7b92574ecff25b487f90ce4e5670e2131e9"
     },
     {
       "path": "podcast/data/biaotai-policy-q34-r7-2026-10-11.json",
@@ -830,12 +830,16 @@
       "sha256": "c95b22cac3c4db6ec799174ef1d3b675d725d55815193afda860f45891b39910"
     },
     {
+      "path": "podcast/tools/lib/friday-review-pair-journal.mjs",
+      "sha256": "a71ef3a449d7836519ac61e766cfa4078988b7910bb36414190e7edd6d166122"
+    },
+    {
       "path": "podcast/tools/lib/friday-reviewed-qualitative.mjs",
       "sha256": "3595f65f4ca3aee819401ba688e1b407d2f291407fdcb3a1b3484dab1b0af7d0"
     },
     {
       "path": "podcast/tools/lib/friday-runtime-resources.mjs",
-      "sha256": "14f0d1abdc7327255bd13413cb7bb6cee7b9df647cdad2ffa7a9cbab2908ecf4"
+      "sha256": "0dd6e3cdc5ea43a82465872773c67030c2be3b35f15a02ee44a5659af6d57160"
     },
     {
       "path": "podcast/tools/lib/friday-selection-authority.mjs",
@@ -1559,7 +1563,7 @@
     },
     {
       "path": "podcast/tools/run-podcast-card-job.mjs",
-      "sha256": "671088397f44d2f3f9bb821a25e1b953954de6259d23654a53d509c163405812"
+      "sha256": "f2a85d6c58dfcabb9669d39dbc8364f5e899956d296b4c249645264995b2c3dc"
     },
     {
       "path": "podcast/tools/run-podcast-delivery-job.mjs",
