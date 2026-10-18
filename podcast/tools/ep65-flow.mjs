@@ -161,7 +161,8 @@ function verifyCandidate(root, c) {
     const proof = json(regular(root, `${preview.directory}/projection.json`))
     requireValue(digest(proof) === preview.proofSha && proof.status === 'PREVIEW_UNREVIEWED' && proof.inputContentSha === preview.inputSubjectSha, 'CARD_PREVIEW_PROOF_DRIFT')
     requireValue(proof.schema === contract.schema && preview.inputSubjectSha === m.context_parent_subject_sha256, 'CARD_PREVIEW_SUBJECT_OR_PRODUCER_INVALID')
-    if (preview.cardId !== undefined) requireValue(proof.cardId === id && HASH.test(proof.codePins?.[contract.producer] ?? ''), 'CARD_PREVIEW_SUBJECT_OR_PRODUCER_INVALID')
+    requireValue(HASH.test(proof.codePins?.[contract.producer] ?? '') && proof.codePins[contract.producer] === sha(bytes(HERE, contract.producer)), 'CARD_PREVIEW_PRODUCER_PIN_MISMATCH')
+    if (preview.cardId !== undefined) requireValue(proof.cardId === id, 'CARD_PREVIEW_SUBJECT_OR_PRODUCER_INVALID')
     for (const [file, ref] of [['original.png', preview.original], ['thumb.png', preview.thumb]]) bytes(root, `${preview.directory}/${file}`, ref, 6 * MiB)
   }
   if (m.candidate === 'B') requireValue(sha(bytes(directory(root), `${c.relative}/submission.json`)) === m.submission_sha256, 'APP_SUBMISSION_ORIGINAL_CHANGED')

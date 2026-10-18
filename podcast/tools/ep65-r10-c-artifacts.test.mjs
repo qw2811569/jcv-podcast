@@ -64,7 +64,7 @@ function cardFixture(t) {
   const png=Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),Buffer.from('SYNTHETIC '+id)])
   const directory=`data/ep65-flow/previews/aaaa-${i}`
   const producer=id==='sector-board'?'gen-sector-card.mjs':'gen-weekly-scorecard.mjs'
-  const proof={schema:`ep65-${id==='sector-board'?'sector-focus':'weekly-scorecard'}-preview/1`,cardId:id,status:'PREVIEW_UNREVIEWED',inputContentSha:c.contentSha,codePins:{[producer]:sha('synthetic producer')}}
+  const proof={schema:`ep65-${id==='sector-board'?'sector-focus':'weekly-scorecard'}-preview/1`,cardId:id,status:'PREVIEW_UNREVIEWED',inputContentSha:c.contentSha,codePins:{[producer]:sha(fs.readFileSync(path.join(HERE,producer)))}}
   put(f.root,`${directory}/projection.json`,proof);put(f.root,`${directory}/original.png`,png);put(f.root,`${directory}/thumb.png`,png)
   return {cardId:id,directory,inputSubjectSha:c.contentSha,proofSha:hashObject(proof),original:{bytes:png.length,sha256:sha(png)},thumb:{bytes:png.length,sha256:sha(png)}}
  })
@@ -123,5 +123,23 @@ test('R10 C wrong producer pin, receipt identity, proof SHA, path and symlink ar
    if(row.proofSha!==sha('wrong'))row.proofSha=hashObject(p)
   }
   f.seal();const r=await artifact(f);assert.equal(r.ok,false,JSON.stringify(r))
+ }
+})
+
+test('R10 R2 valid-looking unaccepted producer digests are rejected for every declared series',async t=>{
+ for(const [id,producer] of [['sector-board','gen-sector-card.mjs'],['weekly-scorecard','gen-weekly-scorecard.mjs']]){
+  const f=cardFixture(t),row=f.m.previews.find(x=>x.cardId===id),proof=JSON.parse(fs.readFileSync(path.join(f.root,row.directory,'projection.json')))
+  proof.codePins[producer]=sha('different unaccepted producer')
+  put(f.root,`${row.directory}/projection.json`,proof);row.proofSha=hashObject(proof);f.seal()
+  assert.equal((await artifact(f,id)).ok,false,'64hex format alone is not an accepted producer digest')
+ }
+})
+test('R10 R2 legacy previews still require the accepted producer digest',async t=>{
+ for(const supplied of [null,sha('legacy substituted producer')]){
+  const f=cardFixture(t);f.m.previews=[f.m.previews[0]];const row=f.m.previews[0];delete row.cardId
+  const proof=JSON.parse(fs.readFileSync(path.join(f.root,row.directory,'projection.json')))
+  if(supplied===null)delete proof.codePins['gen-sector-card.mjs'];else proof.codePins['gen-sector-card.mjs']=supplied
+  put(f.root,`${row.directory}/projection.json`,proof);row.proofSha=hashObject(proof);f.seal()
+  assert.equal((await artifact(f,'sector-board')).ok,false,'legacy only omits cardId, never producer verification')
  }
 })
