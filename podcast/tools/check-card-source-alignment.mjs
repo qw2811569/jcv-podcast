@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { decodePngRgba } from './lib/png-rgba-decoder.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-card-source-alignment.mjs — PNG／JPEG 必須綁到產生它的那一版資料（P0-4 §A）
 //
@@ -572,7 +573,15 @@ const decodedHash = (file) => {
       { maxBuffer: 512 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] },
     )
     return { hash: sha(rgba), size, method: 'ffmpeg_rgba_pixels' }
-  } catch { /* 沒有 ffmpeg／ffprobe 再試 Pillow */ }
+  } catch { /* 沒有 ffmpeg／ffprobe 再試 builtin PNG／Pillow */ }
+
+  try {
+    const { hash, size, method } = decodePngRgba(fs.readFileSync(fridayArtifactFileForPath(file)))
+    return { hash, size, method }
+  } catch (error) {
+    // 未支援格式沿既有外部 fallback；已支援 PNG 的 integrity 失敗不得洗成檔案 hash。
+    if (error.code !== 'PNG_UNSUPPORTED') throw error
+  }
 
   const py = `
 from PIL import Image
@@ -1541,6 +1550,15 @@ const scopeExtensionErrors = (prior, {
 // prior 圖像必須用 current 成品獨立重算像素比對，不是相信 receipt 自己說沒變。
 // refreshScopeDirs 內的卡片是唯一例外——它們的內容更新由 scopeRefreshSummary 另外
 // 逐項記真實 before/after，這裡只保留「不得刪除」，不強制像素/尺寸/解碼方式不變。
+// 只接受已證相同 raw RGBA8 演算法家族；未知 method 永遠不能證明像素未變。
+const rgbaMethods = new Set(['ffmpeg_rgba_pixels', 'rgba_pixels'])
+const comparablePixels = (left, right) => {
+  if (rgbaMethods.has(left.method) && rgbaMethods.has(right.method)) {
+    return /^[1-9]\d*x[1-9]\d*$/u.test(left.size ?? '') && /^[1-9]\d*x[1-9]\d*$/u.test(right.size ?? '')
+  }
+  return left.method === 'file_bytes_fallback' && right.method === 'file_bytes_fallback'
+}
+
 const scopeExtensionPixelErrors = (prior, currentCards, refreshScopeDirs = new Set()) => {
   const errors = []
   const byRel = new Map(currentCards.map((card) => [card.rel, card]))
@@ -1548,7 +1566,7 @@ const scopeExtensionPixelErrors = (prior, currentCards, refreshScopeDirs = new S
     const now = byRel.get(priorCard?.rel)
     if (!now) { errors.push(`--scope-extend prior 卡圖已不存在：${String(priorCard?.rel)}`); continue }
     if (refreshScopeDirs.has(scopeDirOf(priorCard?.rel))) continue
-    if (now.method !== priorCard.method) {
+    if (!comparablePixels(now, priorCard)) {
       errors.push(`--scope-extend prior 卡圖 ${priorCard.rel} 的解碼方式與 receipt 不同（${priorCard.method}／${now.method}），無法證明未變`)
     } else if (now.hash !== priorCard.hash) {
       errors.push(`--scope-extend prior 卡圖 ${priorCard.rel} 的像素已改變`)
@@ -2415,11 +2433,12 @@ if (!Array.isArray(recordedFontFiles)) {
 // 3. 像素有沒有變
 const now = new Map(cards.map((c) => [c.rel, decodedHash(c.abs)]))
 const recorded = new Map((r.cards ?? []).map((c) => [c.rel, c]))
-// 只有「同一種解碼方式」算得出來的 hash 才能互相比較。record 那台有 ffmpeg、驗這台沒有（或反過來），
-// 兩邊 hash 必然不同但畫面可能一模一樣 — 把它報成「畫面變了」是假警報，而假警報會訓練大家忽略紅燈。
-const pxIncomparable = [...now].filter(([rel, v]) => recorded.has(rel) && recorded.get(rel).method !== v.method)
+// RGBA 家族可跨 backend；檔案 fallback 與未知 method 不可混比。
+const pxIncomparable = [...now].filter(([rel, v]) => recorded.has(rel) && !comparablePixels(recorded.get(rel), v))
 const pxChanged = [...now].filter(([rel, v]) =>
-  recorded.has(rel) && recorded.get(rel).method === v.method && recorded.get(rel).hash !== v.hash)
+  recorded.has(rel) && comparablePixels(recorded.get(rel), v) && recorded.get(rel).hash !== v.hash)
+const pxSizeChanged = [...now].filter(([rel, v]) =>
+  recorded.has(rel) && comparablePixels(recorded.get(rel), v) && recorded.get(rel).size !== v.size)
 const pxMissing = [...recorded.keys()].filter((rel) => !now.has(rel))
 const pxNew = [...now.keys()].filter((rel) => !recorded.has(rel))
 console.log(`卡圖 ${cards.length} 張（${now.values().next().value?.method}）`)
@@ -2428,18 +2447,19 @@ if (pxIncomparable.length) {
   for (const [rel, v] of pxIncomparable) {
     console.error(`   ${rel}：record 用 ${recorded.get(rel).method}／這台是 ${v.method}`)
   }
-  console.error('   修法：在跟出圖同一種解碼環境重驗（缺 ffmpeg 就裝，或都退到 Pillow）。')
+  console.error('   修法：以可解碼該格式的環境重驗，確認 canonical RGBA hash 與尺寸；file bytes 不可冒充像素。')
   console.error('   ⚠ 不要用 --record 蓋掉 — 那是把「沒驗過」洗成「驗過了」，綁定就失去意義。')
   fail += 1
 }
 if (pxChanged.length) { console.error(`❌ ${pxChanged.length} 張畫面變了：${pxChanged.map(([r_]) => r_).join('、')}`); fail += 1 }
+if (pxSizeChanged.length) { console.error(`❌ ${pxSizeChanged.length} 張尺寸已改變：${pxSizeChanged.map(([rel]) => rel).join('、')}`); fail += 1 }
 if (pxNew.length) { console.error(`❌ ${pxNew.length} 張沒被 receipt 涵蓋：${pxNew.join('、')}`); fail += 1 }
 if (pxMissing.length) {
   console.error(`❌ receipt 裡有 ${pxMissing.length} 張卡圖已不存在：${pxMissing.join('、')}`)
   console.error('   公開過的卡圖被刪＝那份綁定失效，要嘛把圖找回來，要嘛重跑 --record 並說明為什麼刪。')
   fail += 1
 }
-if (!pxChanged.length && !pxNew.length && !pxIncomparable.length) console.log(`   ✅ ${unchangedLabel}`)
+if (!pxChanged.length && !pxSizeChanged.length && !pxNew.length && !pxIncomparable.length) console.log(`   ✅ ${unchangedLabel}`)
 
 if (r.cards?.[0]?.method === 'file_bytes_fallback') {
   console.warn('\n⚠ 像素 hash 退化成檔案 bytes（PIL 不可用）— PNG 重壓縮會誤報，這是已知退化不是驗過了')

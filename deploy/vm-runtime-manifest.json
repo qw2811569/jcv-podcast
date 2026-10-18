@@ -111,7 +111,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "dbdc6d685b1a86982d170e265bab546eed91cf80658a4c88bd85f8fdc7aaf445"
+      "sha256": "dfc1db377a86b41172379b422e8b7b6c1c5669f572d61483b4beb23141da64f2"
     },
     {
       "path": "podcast/data/biaotai-policy-q34-r7-2026-10-11.json",
@@ -239,7 +239,7 @@
     },
     {
       "path": "podcast/tools/check-card-source-alignment.mjs",
-      "sha256": "f8f325c5afcdb5060980f62b858a91379b67e34665259532ffcd4b9276a0dd70"
+      "sha256": "bb795476656971c4fedd1d872faff8f47cb1d0edd9c976129471c938898e0a5d"
     },
     {
       "path": "podcast/tools/check-cowork-brief.mjs",
@@ -852,6 +852,10 @@
     {
       "path": "podcast/tools/lib/platform-runtime.sh",
       "sha256": "1fc4f1b6c58ec39f8db9ed610f6ff2c39f1bcf754425c3f70a8a5b1b969bf5b9"
+    },
+    {
+      "path": "podcast/tools/lib/png-rgba-decoder.mjs",
+      "sha256": "8940c5af66c60948653056915c3f3516a489b1e30e3029a48d039d31e857c046"
     },
     {
       "path": "podcast/tools/lib/podcast-author-context.mjs",

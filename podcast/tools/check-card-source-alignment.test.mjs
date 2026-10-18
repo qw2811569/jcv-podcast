@@ -1805,43 +1805,45 @@ test('EP52 scope 擴充拒絕：prior 卡圖尺寸改變必紅', (t) => {
   assert.deepEqual(fs.readFileSync(receiptPath), beforeReceipt)
 })
 
-// 拿掉 ffmpeg：PATH 最前面放必失敗的 ffmpeg／ffprobe 替身。只限縮成 /usr/bin:/bin 不夠——Linux 的 apt
-// ffmpeg 就裝在 /usr/bin，hosted CI 上方法根本沒變。兩種退路各自是必跑的一條（Codex R9 I1）：
-// 真解碼對真解碼（ffmpeg_rgba_pixels 對 PIL 的 rgba_pixels）不能因環境沒 PIL 就改測另一件事。
-function rejectAfterDecoderChange(t, { shimPython3 }) {
-  const { fixture, receiptPath, beforeReceipt } = makeScopeExtensionFixture(t)
-  const priorReceipt = JSON.parse(beforeReceipt.toString('utf8'))
-  assert.equal(priorReceipt.cards[0]?.method, 'ffmpeg_rgba_pixels', beforeReceipt.toString('utf8'))
-  const second = addScopeDir(fixture, '大小事後來呢', { names: ['cover', 'reveal'] })
-  writeStrictDeliverables(fixture, { ...FIRST_SCOPE_ROLE, weekly_event_review: second.descriptor })
-  const shims = fs.mkdtempSync(path.join(os.tmpdir(), 'no-ffmpeg-'))
+// 模擬 native 真缺 decoder：外部執行檔一律失敗，PNG 仍須解析真 RGBA。
+function withoutExternalDecoders(t, fixture, { python = true } = {}) {
+  const shims = fs.mkdtempSync(path.join(os.tmpdir(), 'no-decoders-'))
   t.after(() => fs.rmSync(shims, { recursive: true, force: true }))
-  for (const name of ['ffmpeg', 'ffprobe', ...(shimPython3 ? ['python3'] : [])]) {
+  for (const name of ['ffmpeg', 'ffprobe', ...(python ? ['python3'] : [])]) {
     fs.writeFileSync(path.join(shims, name), '#!/bin/sh\nexit 127\n', { mode: 0o755 })
   }
-  const env = { ...process.env, PATH: `${shims}:/usr/bin:/bin`, NODE_OPTIONS: '--jitless' }
-  const tool = path.join(fixture.podcastDir, 'tools', 'check-card-source-alignment.mjs')
-  const rejected = spawnSync(process.execPath, [
-    tool, 'ep52', '--record', '--scope-extend', '--reason', '測試解碼方式不同',
-  ], { cwd: fixture.podcastDir, encoding: 'utf8', env, timeout: 30_000 })
-  return { env, rejected, all: `${rejected.stdout}${rejected.stderr}`, receiptPath, beforeReceipt }
+  return (...args) => spawnSync(process.execPath, [
+    path.join(fixture.podcastDir, 'tools/check-card-source-alignment.mjs'), 'ep52', ...args,
+  ], { cwd: fixture.podcastDir, encoding: 'utf8',
+    env: { ...process.env, PATH: `${shims}:/usr/bin:/bin`, NODE_OPTIONS: '--jitless' }, timeout: 30_000 })
 }
 
-test('EP52 scope 擴充拒絕：prior 卡圖改用 PIL 真解碼（rgba_pixels）也不能跨方法宣稱未變', (t) => {
-  const pilCheck = spawnSync('/usr/bin/python3', ['-c', 'import PIL'], { stdio: 'ignore' })
-  assert.equal(pilCheck.status, 0, '這條必跑：需要 /usr/bin/python3 裝 Pillow（hosted CI 由「Install ffmpeg and Pillow」步驟提供），不得退成 fallback 版本')
-  const { rejected, all, receiptPath, beforeReceipt } = rejectAfterDecoderChange(t, { shimPython3: false })
-  assert.equal(rejected.status, 1, all)
-  assert.ok(all.includes('prior 卡圖 cards/cover.png 的解碼方式與 receipt 不同（ffmpeg_rgba_pixels／rgba_pixels），無法證明未變'), all)
-  assert.deepEqual(fs.readFileSync(receiptPath), beforeReceipt)
-})
+for (const python of [true, false]) {
+  test(`EP52 native 無 ffmpeg/Pillow=${python}：真 RGBA 同 hash/dims 可延續 prior scope`, (t) => {
+    const { fixture, receiptPath, beforeReceipt } = makeScopeExtensionFixture(t)
+    assert.equal(JSON.parse(beforeReceipt).cards[0].method, 'ffmpeg_rgba_pixels')
+    const run = withoutExternalDecoders(t, fixture, { python })
+    const verify = run()
+    assert.equal(verify.status, 0, `${verify.stdout}${verify.stderr}`)
+    const second = addScopeDir(fixture, '大小事後來呢', { names: ['cover', 'reveal'] })
+    writeStrictDeliverables(fixture, { ...FIRST_SCOPE_ROLE, weekly_event_review: second.descriptor })
+    fs.writeFileSync(path.join(fixture.cardDir, 'cover.png'), makeSamePixelDifferentEncodingPng())
+    const probe = run('--record', '--scope-extend', '--reason', 'native decoder difference')
+    const all = `${probe.stdout}${probe.stderr}`
+    assert.match(all, /SCOPE_EXTENSION_SUBJECT_SHA256=[a-f0-9]{64}/u)
+    assert.doesNotMatch(all, /解碼方式與 receipt 不同|像素已改變|尺寸已改變/u)
+    assert.deepEqual(fs.readFileSync(receiptPath), beforeReceipt)
+    fixture.run = run
+    const extended = runScopeExtend(fixture, receiptPath)
+    assert.equal(extended.status, 0, `${extended.stdout}${extended.stderr}`)
+    const receipt = JSON.parse(fs.readFileSync(receiptPath))
+    assert.ok(receipt.cards.every(card => card.method === 'rgba_pixels'))
+    const ffmpegVerify = spawnSync(process.execPath, [path.join(fixture.podcastDir, 'tools/check-card-source-alignment.mjs'), 'ep52'],
+      { cwd: fixture.podcastDir, encoding: 'utf8', timeout: 30_000 })
+    assert.equal(ffmpegVerify.status, 0, `${ffmpegVerify.stdout}${ffmpegVerify.stderr}`)
+  })
+}
 
-test('EP52 scope 擴充拒絕：prior 卡圖退化成檔案 bytes（file_bytes_fallback）時無法宣稱未變', (t) => {
-  const { rejected, all, receiptPath, beforeReceipt } = rejectAfterDecoderChange(t, { shimPython3: true })
-  assert.equal(rejected.status, 1, all)
-  assert.ok(all.includes('prior 卡圖 cards/cover.png 的解碼方式與 receipt 不同（ffmpeg_rgba_pixels／file_bytes_fallback），無法證明未變'), all)
-  assert.deepEqual(fs.readFileSync(receiptPath), beforeReceipt)
-})
 
 test('EP52 scope 擴充沒有新增任何卡時 fail closed 且 receipt bytes 不變', (t) => {
   const { fixture, receiptPath, beforeReceipt } = makeScopeExtensionFixture(t)
@@ -2717,4 +2719,92 @@ test('EP52 refreshed_scopes 的 before/after 被改成相同值後 verify 必紅
   const all = `${verify.stdout}${verify.stderr}`
   assert.equal(verify.status, 1, all)
   assert.match(all, /before\/after 相同，不是真實變動|subject_sha256 沒有 exact bind subject/)
+})
+
+for (const [label, mutate, expected] of [
+  ['pixel', (fixture) => fs.writeFileSync(path.join(fixture.cardDir, 'cover.png'), makeChangedPixelPng()), /像素已改變|畫面變了/u],
+  ['dimensions', (fixture) => fs.writeFileSync(path.join(fixture.cardDir, 'cover.png'), makeRealPng(1, 4, BASE_PIXELS)), /尺寸已改變/u],
+  ['missing prior', (fixture) => fs.unlinkSync(path.join(fixture.cardDir, 'cover.png')), /已不存在|不得刪除 prior 卡圖|宣告的卡圖輸出與 current 成品不 exact|恰好對應一個 deliverables role/u],
+  ['hiddenPath', (fixture) => {
+    fs.mkdirSync(path.join(fixture.epDir, '.hidden'), { recursive: true })
+    fs.renameSync(path.join(fixture.cardDir, 'cover.png'), path.join(fixture.epDir, '.hidden/cover.png'))
+  }, /已不存在|不得刪除 prior 卡圖|宣告的卡圖輸出與 current 成品不 exact|恰好對應一個 deliverables role/u],
+]) {
+  test(`EP52 native 無外部 decoder 仍拒絕 ${label}（general 與 scope）`, (t) => {
+    const { fixture, receiptPath, beforeReceipt } = makeScopeExtensionFixture(t)
+    const run = withoutExternalDecoders(t, fixture)
+    mutate(fixture)
+    const verify = run()
+    assert.equal(verify.status, 1, `${verify.stdout}${verify.stderr}`)
+    assert.match(`${verify.stdout}${verify.stderr}`, expected)
+    const second = addScopeDir(fixture, '大小事後來呢', { names: ['cover', 'reveal'] })
+    writeStrictDeliverables(fixture, { ...FIRST_SCOPE_ROLE, weekly_event_review: second.descriptor })
+    const extend = run('--record', '--scope-extend', '--reason', 'native negative')
+    assert.equal(extend.status, 1, `${extend.stdout}${extend.stderr}`)
+    assert.match(`${extend.stdout}${extend.stderr}`, expected)
+    assert.deepEqual(fs.readFileSync(receiptPath), beforeReceipt)
+  })
+}
+
+for (const method of ['file_bytes_fallback', 'unknownmethod']) {
+  test(`EP52 native RGBA 不可混比 receipt ${method}`, (t) => {
+    const { fixture, receiptPath } = makeScopeExtensionFixture(t)
+    // 負例僅修改獨立測試收據；不接觸任何 EP64 原件。
+    const receipt = JSON.parse(fs.readFileSync(receiptPath))
+    for (const card of receipt.cards) card.method = method
+    fs.writeFileSync(receiptPath, JSON.stringify(receipt))
+    const before = fs.readFileSync(receiptPath)
+    const run = withoutExternalDecoders(t, fixture)
+    const verify = run()
+    assert.equal(verify.status, 1, `${verify.stdout}${verify.stderr}`)
+    assert.match(`${verify.stdout}${verify.stderr}`, /無法比對|method/u)
+    const second = addScopeDir(fixture, '大小事後來呢', { names: ['cover', 'reveal'] })
+    writeStrictDeliverables(fixture, { ...FIRST_SCOPE_ROLE, weekly_event_review: second.descriptor })
+    const extend = run('--record', '--scope-extend', '--reason', 'incomparable method')
+    assert.equal(extend.status, 1, `${extend.stdout}${extend.stderr}`)
+    assert.match(`${extend.stdout}${extend.stderr}`, /解碼方式與 receipt 不同|method/u)
+    assert.deepEqual(fs.readFileSync(receiptPath), before)
+  })
+}
+
+// PNG 之外未支援格式仍須明說 file bytes，不能被 RGBA family 規則放過。
+test('EP52 無 decoder：真 GIF 使用明示 fallback，不能混比 ffmpeg receipt', (t) => {
+  const fixture = makeFixture(t, { episode: 'ep52' })
+  // 單幀 1x1 GIF89a（含 color table、graphic control、image data 與 trailer）。
+  const gif = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64')
+  fs.writeFileSync(path.join(fixture.cardDir, 'card.png'), gif)
+  writeScopeCards(fixture.cardDir, ['cover', 'reveal', 'matrix'], gif)
+  writeStrictDeliverables(fixture, FIRST_SCOPE_ROLE)
+  const record = fixture.run('--record')
+  assert.equal(record.status, 0, `${record.stdout}${record.stderr}`)
+  const receiptPath = path.join(fixture.epDir, 'card-render-receipt.json')
+  const before = fs.readFileSync(receiptPath)
+  assert.equal(JSON.parse(before).cards[0].method, 'ffmpeg_rgba_pixels')
+  const run = withoutExternalDecoders(t, fixture)
+  const verify = run()
+  assert.equal(verify.status, 1, `${verify.stdout}${verify.stderr}`)
+  assert.match(`${verify.stdout}${verify.stderr}`, /file_bytes_fallback/u)
+  const second = addScopeDir(fixture, '大小事後來呢', { names: ['cover', 'reveal'] })
+  writeStrictDeliverables(fixture, { ...FIRST_SCOPE_ROLE, weekly_event_review: second.descriptor })
+  const extend = run('--record', '--scope-extend', '--reason', 'unsupported format fallback')
+  assert.equal(extend.status, 1, `${extend.stdout}${extend.stderr}`)
+  assert.match(`${extend.stdout}${extend.stderr}`, /ffmpeg_rgba_pixels／file_bytes_fallback/u)
+  assert.deepEqual(fs.readFileSync(receiptPath), before)
+})
+
+test('EP52 native PNG integrity failure 不得退化成 file bytes', (t) => {
+  const { fixture, receiptPath, beforeReceipt } = makeScopeExtensionFixture(t)
+  const bytes = Buffer.from(fixture.png); bytes[29] ^= 1 // IHDR CRC；pixels 未變。
+  fs.writeFileSync(path.join(fixture.cardDir, 'cover.png'), bytes)
+  const run = withoutExternalDecoders(t, fixture)
+  const verify = run()
+  assert.equal(verify.status, 1, `${verify.stdout}${verify.stderr}`)
+  assert.match(verify.stderr, /PNG invalid: CRC IHDR/u)
+  assert.doesNotMatch(`${verify.stdout}${verify.stderr}`, /file_bytes_fallback/u)
+  const second = addScopeDir(fixture, '大小事後來呢', { names: ['cover', 'reveal'] })
+  writeStrictDeliverables(fixture, { ...FIRST_SCOPE_ROLE, weekly_event_review: second.descriptor })
+  const extend = run('--record', '--scope-extend', '--reason', 'corrupt PNG')
+  assert.equal(extend.status, 1, `${extend.stdout}${extend.stderr}`)
+  assert.match(extend.stderr, /PNG invalid: CRC IHDR/u)
+  assert.deepEqual(fs.readFileSync(receiptPath), beforeReceipt)
 })
