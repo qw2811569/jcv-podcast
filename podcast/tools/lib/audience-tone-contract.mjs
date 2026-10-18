@@ -46,6 +46,9 @@ export const CAROUSEL_AUDIENCE_FIELDS = Object.freeze([
 const NON_CAROUSEL_SOURCE_ROOTS = new Set([
   '.editorial-intake-staging',
   'editorial-intake-sources',
+  // Firstory/ASR wrapup evidence has a recording-binding consumer; it is not a card series.
+  // Exact top-level namespace only: similarly named or nested series still enter card gates.
+  'wrapup-r2-receipts',
 ])
 export const isCarouselArtifactRel = (rel) => {
   const normalized = String(rel).replaceAll('\\', '/').replace(/^\.\//, '')

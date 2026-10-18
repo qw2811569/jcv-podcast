@@ -1,0 +1,67 @@
+{
+  "schema_version": "ep64-reviewed-historical-pins-v1",
+  "episode": "EP64",
+  "scope": "read-only originals for EP64 late-publication repair; not publication proof or modified verdicts",
+  "native_readback": {
+    "at": "2026-10-17(Sat) 20:37:15 +0800",
+    "identity": {
+      "name": "jcv-dev",
+      "project": "jcv-dev-joyce-20260605",
+      "instanceId": "6713727124463636319",
+      "zone": "projects/226661152097/zones/asia-east1-b",
+      "ip": "34.80.207.76"
+    },
+    "provenance_path": "podcast/review/formal-cutover-2026-10-15/cards-r4-root/q4-history-native/provenance.json",
+    "provenance_sha256": "97d4aa700b57c6d40ec53f421816a600ed672c84999b51ab1e5a250f014f35ba",
+    "native_file_map_sha256": "8df5309ee7b34de67791f1744f0820d44c3773fb555ba74ee125bd1446101ba7"
+  },
+  "files": {
+    "ep38/published-calls.json": "5089e659354627c813ac06d37d2cfd32c6e5cbd06d37402454f4ed09d1caf456",
+    "ep38/verdicts.computed.json": "89bd62d38f3ff9fe7a23c5f140191bbc2d90c2168dc1caada50acb49592d1270",
+    "ep40/published-calls.json": "3ba7c725ef37aa6500982edbdae11f76831993af116ed67ba525e1aa375f843b",
+    "ep42/published-calls.json": "11787263a84c861c97a4a4097a4af1b7cd8e07bf91b91c3559443cffda143280",
+    "ep42/verdicts.computed.json": "11ae7b35758f36117facfc3387df0f028084104a1bdfd886c61a7e4932de6b19",
+    "ep44/published-calls.json": "354395eaedc58ca3d48972f4a66260f261686ea261e31a51de3d6eaaa67a75c2",
+    "ep44/verdicts.computed.json": "164848d47c203e9dbc843b321f21815df3a42624e18f80ea47b7e98b5a8fb6a6",
+    "ep46/published-calls.json": "38661ae8123c75beb17d4457c8b50a2d579d42ac6d64f6581d4d9137186f9a62",
+    "ep46/verdicts.computed.json": "c7722e28d3da9a83ef42749f303d60e3592c4f969b4c2c1af78e82e5257d206b",
+    "ep48/published-calls.json": "c5017bc19d9add48220bd9c6d93d7a253c4118056c7165fa24548f6b9300f72c",
+    "ep48/verdicts.computed.json": "8fa163d1b5a87d7c43a65ba0df0765bed3cf437c2d7d149f926d66b3e6e96daf",
+    "ep50/published-calls.json": "2039acebc633a01165f6189b3b30abc06d7bac129e8d73aa16b2d5dcffacd960",
+    "ep50/verdicts.computed.json": "1fb7c9dcf56a21f0c56c5b0071607456da2e1442f1175e82fce1406a8ffaad82",
+    "ep52/published-calls.json": "c68aae7b3fd24408ff8f6ce9eaa977fb34d17584d2c219c02cabd0d8dd390cfc",
+    "ep52/verdicts.computed.json": "9bfa94b480eb59964b5cc4871349f0edc62d1664fafb8317f870190e3f6ae704",
+    "ep54/published-calls.json": "1562173e3f26b7b94b97a18e8658c5cda393893c0d7d6293ccd8f6772bc4f65c",
+    "ep54/verdicts.computed.json": "bbc436e16c6575feeeecb28f59736228260e73d6dc4d27338d4eca7e18c27eb4",
+    "ep56/published-calls.json": "f8d8cf5a546ebbeb424f8d3634fec0f2311ec83d416d4b8d8818c21e6ca13c8d",
+    "ep56/verdicts.computed.json": "f2c150454e702511a5155cbe6e51f6aa8980b95375c9a1526f6871d5456c0c09",
+    "ep58/published-calls.json": "5c38d4ba8a71a287739e8588fe65d9c4b4f3e2afcb58e383ccbbcd617dd9c053",
+    "ep58/verdicts.computed.json": "4861bb513170a1c69c0d6f89be6219378497c533999e269f67af6e4d8dbea38d",
+    "ep60/published-calls.json": "4dd904fc336672fb75251b885034941b04d9890d43edaba2b72e964cf86566f9",
+    "ep60/verdicts.computed.json": "7cec2c910ab2142db7b9d9f2977259418e4cab9edec86ccd8faf4a77497319ec",
+    "ep62/published-calls.json": "f4778140c83959c2d701b28253a228a9e85903ee15175f4b6f8b836dbf6478fd",
+    "ep62/verdicts.computed.json": "aca18a6f5e53600fa24f563afde5eda7706beca41dabec81a4d752cf37391d3d",
+    "ep64/verdicts.computed.json": "b81ef04522e300c8050a2d4ccb816fbbb559b45248ce079a5cd94bd74fd1e1a9"
+  },
+  "registration_sources": {
+    "ep60/finalization-gap-acceptance.json": "3eecc67ae014e8c73a259e65e9b33d25cffcecf1e958d9e38ca6da01b5c35731",
+    "ep60/下週誰先表態-補發/card-data.json": "9bc82e7958fbaf1141946d651a40bdffe4e8b0e0376ead40dd9371fd4cfae14a",
+    "ep60/下週誰先表態-補發/EP60-下週族群風向.html": "8331434e9e1b61dbfade1477e2933f1fe0ccc18027e7d7f6521f08f0c7a6dc04",
+    "ep60/下週誰先表態-補發/EP60-下週族群風向-01-封面.png": "54b6bc74a7bae1eaa7a7e084bffae90d36da7b2c4cb2d087a5be0ca5d2348f93",
+    "ep60/下週誰先表態-補發/EP60-下週族群風向-02-上週開獎.png": "4c9348eccc32c1ded8aed7d356cbcbe6cec55ea767410835fc99c6f51a1484f6",
+    "ep60/下週誰先表態-補發/EP60-下週族群風向-03-籌碼矩陣.png": "6e666748c0ac920e4a6d4fbcd8beb2caeafbbddcfb1c7e7ee723beebea479c12",
+    "ep60/下週誰先表態-補發/EP60-下週族群風向-04-排行.png": "fefe9554a93339375bc19c1bb051d5746e2c167aba50f739ecabf5181e5f7ef6"
+  },
+  "registration_native_readback": {
+    "at": "2026-10-17(Sat) 20:42:49 +0800",
+    "identity": {
+      "name": "jcv-dev",
+      "project": "jcv-dev-joyce-20260605",
+      "instanceId": "6713727124463636319",
+      "zone": "projects/226661152097/zones/asia-east1-b",
+      "ip": "34.80.207.76"
+    },
+    "provenance_path": "podcast/review/formal-cutover-2026-10-15/cards-r4-root/ep60-evidence-native/provenance.json",
+    "provenance_sha256": "c12d4cba61a684927866ef7aa9a4923e0f36746bcb15e2a2ded98402bf8c52c6"
+  }
+}

@@ -1,0 +1,157 @@
+{
+  "_purpose": "機械算出的開獎結果。verdict 由契約 ＋ 報酬掃描決定，不經 LLM。",
+  "_ruling": "baseline 一律取 source episode 每檔 issuance contract/profile，不用象限猜。ep60/reveal-adjudication.json（separate）沒有 post-result adjudication。",
+  "episode": "ep60",
+  "computed_at": null,
+  "parent_population": "ep58/published-calls.json",
+  "source_contracts": "ep58/forecast-contracts.json",
+  "reveal_adjudication": "ep60/reveal-adjudication.json",
+  "reveal_adjudication_mode": "separate",
+  "baseline_strip": {
+    "大中": 0,
+    "中": 1,
+    "失準": 3,
+    "平手": 1
+  },
+  "baseline_data_pending": 0,
+  "baseline_hit_rate_pct": 25,
+  "baseline_hit_rate_basis": "原尺（大中＋中）÷（大中＋中＋失準）；平手不進分母",
+  "strip": {
+    "大中": 0,
+    "中": 1,
+    "失準": 3,
+    "平手": 1
+  },
+  "data_pending": 0,
+  "hit_rate_pct": 25,
+  "hit_rate_basis": "（大中＋中）÷（大中＋中＋失準）；平手不進分母",
+  "results": [
+    {
+      "call_id": "EP58-3037",
+      "code": "3037",
+      "name": "欣興",
+      "quadrant": 2,
+      "issuance_profile": "quadrants-v2.q2-no-chase@2",
+      "profile": "quadrants-v2.q2-no-chase@2",
+      "baseline_verdict": "失準",
+      "post_result_ruling": null,
+      "excess_pp": 9.1866,
+      "metric_values": {
+        "excess_return_vs_taiex_total_return_pp": 9.1866,
+        "individual_total_return_adjusted_pct": 10.126582,
+        "monday_open_to_friday_close_return_pct": null
+      },
+      "individual_return_pct": 10.126582,
+      "return_basis": "previous_close_to_friday_close_total_return",
+      "verdict": "失準",
+      "trace": [
+        "excess = 9.1866 pp（total_return_adjusted）",
+        "issuance contract: ep58/forecast-contracts.json#EP58-3037 → quadrants-v2.q2-no-chase@2",
+        "invalidation: 本檔契約沒有 invalidation 原子",
+        "baseline: two_stage_no_chase（2026-08-08 stage_a 作廢）→ 失準"
+      ]
+    },
+    {
+      "call_id": "EP58-2472",
+      "code": "2472",
+      "name": "立隆電",
+      "quadrant": 3,
+      "issuance_profile": "quadrants-v2.q3-flow-out@1",
+      "profile": "quadrants-v2.q3-flow-out@1",
+      "baseline_verdict": "失準",
+      "post_result_ruling": null,
+      "excess_pp": 3.8655,
+      "metric_values": {
+        "excess_return_vs_taiex_total_return_pp": 3.8655,
+        "individual_total_return_adjusted_pct": 4.805492,
+        "monday_open_to_friday_close_return_pct": null
+      },
+      "individual_return_pct": 4.805492,
+      "return_basis": "previous_close_to_friday_close_total_return",
+      "verdict": "失準",
+      "trace": [
+        "excess = 3.8655 pp（total_return_adjusted）",
+        "issuance contract: ep58/forecast-contracts.json#EP58-2472 → quadrants-v2.q3-flow-out@1",
+        "invalidation: 本檔契約沒有 invalidation 原子",
+        "baseline: threshold（underperform）→ 失準"
+      ]
+    },
+    {
+      "call_id": "EP58-4958",
+      "code": "4958",
+      "name": "臻鼎-KY",
+      "quadrant": 3,
+      "issuance_profile": "quadrants-v2.q3-flow-out@1",
+      "profile": "quadrants-v2.q3-flow-out@1",
+      "baseline_verdict": "失準",
+      "post_result_ruling": null,
+      "excess_pp": 17.0411,
+      "metric_values": {
+        "excess_return_vs_taiex_total_return_pp": 17.0411,
+        "individual_total_return_adjusted_pct": 17.981073,
+        "monday_open_to_friday_close_return_pct": null
+      },
+      "individual_return_pct": 17.981073,
+      "return_basis": "previous_close_to_friday_close_total_return",
+      "verdict": "失準",
+      "trace": [
+        "excess = 17.0411 pp（total_return_adjusted）",
+        "issuance contract: ep58/forecast-contracts.json#EP58-4958 → quadrants-v2.q3-flow-out@1",
+        "invalidation: 本檔契約沒有 invalidation 原子",
+        "baseline: threshold（underperform）→ 失準"
+      ]
+    },
+    {
+      "call_id": "EP58-6669",
+      "code": "6669",
+      "name": "緯穎",
+      "quadrant": 4,
+      "issuance_profile": "quadrants-v2.q4-divergence-avoid@3",
+      "profile": "quadrants-v2.q4-divergence-avoid@3",
+      "baseline_verdict": "中",
+      "post_result_ruling": null,
+      "excess_pp": -2.3584,
+      "metric_values": {
+        "excess_return_vs_taiex_total_return_pp": -2.3584,
+        "individual_total_return_adjusted_pct": -1.41844,
+        "monday_open_to_friday_close_return_pct": null
+      },
+      "individual_return_pct": -1.41844,
+      "return_basis": "previous_close_to_friday_close_total_return",
+      "verdict": "中",
+      "trace": [
+        "excess = -2.3584 pp（total_return_adjusted）",
+        "issuance contract: ep58/forecast-contracts.json#EP58-6669 → quadrants-v2.q4-divergence-avoid@3",
+        "invalidation: 本檔契約沒有 invalidation 原子",
+        "baseline: individual_total_return_adjusted_pct=-1.418440% → 中",
+        "baseline large_hit_upgrade: profile.large_hit_policy=none，不套用超額報酬大中升級"
+      ]
+    },
+    {
+      "call_id": "EP58-4749",
+      "code": "4749",
+      "name": "新應材",
+      "quadrant": 4,
+      "issuance_profile": "quadrants-v2.q4-divergence-avoid@3",
+      "profile": "quadrants-v2.q4-divergence-avoid@3",
+      "baseline_verdict": "平手",
+      "post_result_ruling": null,
+      "excess_pp": 6.8897,
+      "metric_values": {
+        "excess_return_vs_taiex_total_return_pp": 6.8897,
+        "individual_total_return_adjusted_pct": 7.82967,
+        "monday_open_to_friday_close_return_pct": null
+      },
+      "individual_return_pct": 7.82967,
+      "return_basis": "previous_close_to_friday_close_total_return",
+      "verdict": "平手",
+      "trace": [
+        "excess = 6.8897 pp（total_return_adjusted）",
+        "issuance contract: ep58/forecast-contracts.json#EP58-4749 → quadrants-v2.q4-divergence-avoid@3",
+        "invalidation: 本檔契約沒有 invalidation 原子",
+        "baseline: individual_total_return_adjusted_pct=7.829670% → 平手",
+        "baseline large_hit_upgrade: profile.large_hit_policy=none，不套用超額報酬大中升級"
+      ]
+    }
+  ]
+}

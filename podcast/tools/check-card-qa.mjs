@@ -12,6 +12,7 @@ import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // 用法：node tools/check-card-qa.mjs ep42 [--html <path>]
 import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
 import fs from 'node:fs'
+import { WEEKLY_EVENT_FONT_CONTRACT, weeklyEventFontContractErrors } from './lib/weekly-event-font-contract.mjs'
 import path from 'node:path'
 import { chromium } from 'playwright'
 import {
@@ -587,7 +588,11 @@ for (const html of htmls) {
     if (fontIntegrityConfigured) {
       try {
         const fontIntegrity = await readCardFontIntegrity(page, fontResourceTracker)
-        errors.push(...validateCardFontIntegrity(fontIntegrity, fileCfg.font_integrity))
+        if (fileCfg.font_integrity.contract === WEEKLY_EVENT_FONT_CONTRACT) {
+          if (!['weekly_event_review', 'weekly_taiwan_watch'].includes(scoped.role)) {
+            errors.push('weekly-events-bundled 字型契約只能用於事件卡 scope')
+          } else errors.push(...weeklyEventFontContractErrors(fontIntegrity, qa.fonts))
+        } else errors.push(...validateCardFontIntegrity(fontIntegrity, fileCfg.font_integrity))
       } catch (error) {
         errors.push(`字型完整性 gate 跑不起來：${error.message}`)
       }

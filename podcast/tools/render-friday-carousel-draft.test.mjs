@@ -546,3 +546,17 @@ test('R063 renderer refuses stale self-declared CASH when latest decision is uns
   fs.writeFileSync(path.join(root, 'ep998/research-mainline-mutual-review-r2-2026-10-02.md'), '未簽核\n')
   await assert.rejects(() => renderFridayCarouselDraft({ root, episodeArg: 'ep998', reviewDir: review, launch: () => { throw new Error('browser must not start') } }), /研究結論.*不同/)
 })
+
+test('explicit PLAYWRIGHT browser path is authoritative; unavailable path must never fall back to a different renderer', () => {
+  const { root, review, cleanup } = buildRoot([EP998])
+  try {
+    const before = tree(path.join(root, 'ep998'))
+    const missing = path.join(root, 'missing-explicit-chromium')
+    const result = spawnSync(process.execPath, [CLI, '--episode', 'ep998', '--root', root, '--review-dir', path.join(review, 'ep998')], {
+      encoding: 'utf8', timeout: 180_000, env: { ...process.env, PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: missing },
+    })
+    assert.notEqual(result.status, 0, 'explicit unavailable browser path was ignored and another browser rendered the cards')
+    assert.ok(result.stderr.includes(missing), result.stderr)
+    assert.deepEqual(tree(path.join(root, 'ep998')), before)
+  } finally { cleanup() }
+})

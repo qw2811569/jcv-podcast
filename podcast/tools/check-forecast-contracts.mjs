@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { loadReviewedEvaluationDisposition } from './lib/ep64-reviewed-evaluation.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-forecast-contracts.mjs — 契約覆蓋 gate（Codex R17 C3 · Q3 裁決）
 //
@@ -339,7 +340,9 @@ if (publicCardData?.hybrid_selection_authority) {
     if (!isDeepStrictEqual(researchCallIds, expectedResearchCallIds)) {
       errors.push(`研究主線 profile calls 必須 exact 等於 hybrid Q1：actual=${researchCallIds.join(',')} expected=${expectedResearchCallIds.join(',')}`)
     }
-    const cardRankingIds = (publicCardData.ranking ?? []).map((row) => `${String(contract.episode).toUpperCase()}-${row.code}`)
+    const reviewed = publicCardData.reviewed_presentation ? loadReviewedEvaluationDisposition(podcastDir, { required: true }) : null
+    const cardRankingIds = reviewed ? reviewed.current_issuance.formal_call_ids : (publicCardData.ranking ?? []).map((row) => `${String(contract.episode).toUpperCase()}-${row.code}`)
+    if (reviewed && (!isDeepStrictEqual((frozen.disclosure ?? []).map(row=>String(row.code)), reviewed.current_issuance.observation_codes) || (frozen.disclosure ?? []).some(row=>row.scored !== false || row.evaluation_eligible !== false))) errors.push('reviewed EP64 disclosure roster differs')
     if (!isDeepStrictEqual(cardRankingIds, frozenIds)
         || !isDeepStrictEqual(cardRankingIds, publishedIds)
         || !isDeepStrictEqual(cardRankingIds, contractIds)) {

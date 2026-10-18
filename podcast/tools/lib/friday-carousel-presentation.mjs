@@ -1,4 +1,6 @@
+import { validateFridayQualitative } from './friday-reviewed-qualitative.mjs'
 import { cleanupFridayCopy, stripFridayExplanations } from './friday-copy-cleanup-text.mjs'
+import { SOURCE_PREVIEW_MARKER } from './card-source-preview.mjs'
 import { cardFontUrl } from './card-font-paths.mjs'
 // 週五「下週族群表態」core4 的共用卡面：封面 → 上週逐檔開獎 → 籌碼矩陣 → 四象限
 // （card-format-system §4.1；CSS 與 DOM 自 EP58 已發行卡 derive，§4.5 DESIGN LOCK）。
@@ -168,7 +170,11 @@ function q1View(cardData, counts, rowTotal) {
   const conclusion = state === 'MISSED_ISSUANCE' && cardData.q1_research_issuance.research_conclusion
     ? fridayResearchConclusionCopy(cardData.q1_research_issuance.research_conclusion) : null
   if (state === 'MISSED_ISSUANCE' && Number(cardData.episode.slice(2)) >= 62 && !conclusion) fail('R063 漏發卡缺研究結論')
-  return { state, counted, advanceShare, conclusion }
+  // 公開短判斷由狀態／kind 投影，不靠 cleanup 辨識研究長句；terminal 不是 CASH。
+  const publicConclusion = state === 'CASH' ? '不選股'
+    : state === 'ISSUED' ? '有候選'
+    : conclusion ? (cardData.q1_research_issuance.research_conclusion.kind === 'CASH' ? '不選股' : '有候選') : null
+  return { state, counted, advanceShare, conclusion: publicConclusion }
 }
 
 const top = (episodeNumber, asOf, page) => `<div class="top"><span class="brand">韭菜之聲 EP.${episodeNumber} · 下週族群表態</span><span class="pg">截至 ${dateStamp(asOf)} · ${page}/4</span></div>`
@@ -177,7 +183,16 @@ const top = (episodeNumber, asOf, page) => `<div class="top"><span class="brand"
 // revealWindows：上一集觀察窗與計價窗（同 definition-lock.evaluation_window／price_window），只供卡②顯示。
 // closedDayNames：{ 'YYYY-MM-DD': '國慶日' } 只加休市名稱；休市日本身由 prediction_sessions 推得。
 // revealCorrection：卡②頁腳的公開更正句（例：前集寫錯的更正），沒有就傳 null。
-export function renderFridayCarouselHtml(cardData, { revealWindows, closedDayNames = {}, revealCorrection = null } = {}) {
+export function renderFridayCarouselHtml(cardData, { revealWindows, closedDayNames = {}, revealCorrection = null, sourceOmissions = null } = {}) {
+  if (cardData?.reviewed_presentation) {
+    const view = validateFridayQualitative(cardData, revealWindows)
+    const baseline = structuredClone(cardData)
+    delete baseline.reviewed_presentation
+    return renderFridayQualitative(renderFridayCarouselHtml(baseline, { revealWindows, closedDayNames, revealCorrection }), cardData, view, revealWindows)
+  }
+  const omitted = (group, code, field) => sourceOmissions?.has(`${group}.${code}.${field}`) ?? false
+  const rosterWithheld = !!sourceOmissions && [...sourceOmissions].some(key => key.startsWith('ranking.'))
+  const openingWithheld = !!sourceOmissions && [...sourceOmissions].some(key => key.startsWith('score.'))
   const episode = cardData?.episode
   if (typeof episode !== 'string' || !/^EP\d+$/u.test(episode)) fail(`card-data.episode 必須是 EP<N>：${episode}`)
   if (cardData.draft !== true || cardData.canonical_frozen_calls_sha256 !== null) {
@@ -212,8 +227,8 @@ export function renderFridayCarouselHtml(cardData, { revealWindows, closedDayNam
 
   // ── 卡② 上週逐檔開獎 ──
   const counts = Object.fromEntries(Object.keys(VERDICT_CLASSES).map((label) => [label, reveal.rows.filter((row) => row.verdict === label).length]))
-  const scoreStrip = Object.entries(counts).map(([label, count]) => `<div class="score-item"><span class="n ${VERDICT_CLASSES[label]}">${count}</span><span class="t">${label}</span></div>`).join('')
-  const revealRows = reveal.rows.map((row) => `<tr data-call-count="1" data-stock-code="${row.code}" data-verdict="${VERDICT_CLASSES[row.verdict]}"><td>${escapeHtml(row.name)} ${row.code}<span class="mini">${escapeHtml(row.slot)}</span></td><td class="actual">${revealReturn(row.returnPct)}<span class="mini">${row.detail}</span></td><td class="verdict"><span class="pill p-${VERDICT_CLASSES[row.verdict]}">${row.verdict}</span></td></tr>`).join('\n')
+  const scoreStrip = openingWithheld ? '' : Object.entries(counts).map(([label, count]) => `<div class="score-item"><span class="n ${VERDICT_CLASSES[label]}">${count}</span><span class="t">${label}</span></div>`).join('')
+  const revealRows = reveal.rows.map((row) => `<tr data-call-count="1" data-stock-code="${row.code}" data-verdict="${openingWithheld ? 'unverified' : VERDICT_CLASSES[row.verdict]}"><td>${escapeHtml(row.name)} ${row.code}<span class="mini">${openingWithheld ? '' : escapeHtml(row.slot)}</span></td><td class="actual">${openingWithheld ? '未刊' : revealReturn(row.returnPct)}<span class="mini">${openingWithheld ? '' : row.detail}</span></td><td class="verdict"><span class="pill p-${openingWithheld ? 'tbd' : VERDICT_CLASSES[row.verdict]}">${openingWithheld ? '未刊' : row.verdict}</span></td></tr>`).join('\n')
   const clockGroups = [...new Set(reveal.rows.map((row) => row.basis))].map((basis) => ({ basis, rows: reveal.rows.filter((row) => row.basis === basis) }))
   const clockLines = clockGroups.map(({ basis, rows }) => basis === PREVIOUS_CLOSE_RETURN_BASIS
     ? `${clockGroups.length > 1 ? `其餘 ${rows.length} 檔` : `${rows.length} 檔`}：${dateStamp(reveal.price.start)} 收盤 → ${dateStamp(reveal.price.end)} 收盤`
@@ -221,26 +236,26 @@ export function renderFridayCarouselHtml(cardData, { revealWindows, closedDayNam
   const correction = revealCorrection === null ? '' : `<span class="correction-note">${escapeHtml(revealCorrection)}</span>`
 
   // ── 卡③ 籌碼矩陣 ──
-  const countNote = roster.counts.map((count, index) => `${GLYPHS[index]} ${index === 0 && !q1.counted ? '未發行' : `${count} 檔`}`).join('・')
-  const countBand = roster.counts.map((count, index) => `${GLYPHS[index]} ${index === 0 && !q1.counted ? '未發行' : count}`).join(' · ')
+  const countNote = rosterWithheld ? '分組待證' : roster.counts.map((count, index) => `${GLYPHS[index]} ${index === 0 && !q1.counted ? '未發行' : `${count} 檔`}`).join('・')
+  const countBand = rosterWithheld ? '' : roster.counts.map((count, index) => `${GLYPHS[index]} ${index === 0 && !q1.counted ? '未發行' : count}`).join(' · ')
   const tone = (value) => (value > 0 ? 'var(--orange)' : 'var(--gloss)')
-  const matrixRows = roster.rows.map((row) => `<tr data-stock-code="${row.code}" data-scored="false"><td>${escapeHtml(row.name)} ${row.code}<span class="sub">${escapeHtml(row.industry)}・${escapeHtml(row.market)}</span></td><td style="color:${tone(row.foreignLots)}">${signedLots(row.foreignLots)}</td><td style="color:${tone(row.trustLots)}">${signedLots(row.trustLots)}</td><td style="color:${tone(row.returnPct)}">${signedPct(row.returnPct)}</td><td class="nature">${MATRIX_POSITIONS[row.quadrant - 1]}</td></tr>`).join('')
+  const matrixRows = (rosterWithheld ? [] : roster.rows).map((row) => `<tr data-stock-code="${row.code}" data-scored="false"><td>${escapeHtml(row.name)} ${row.code}<span class="sub">${escapeHtml(row.industry)}・${escapeHtml(row.market)}</span></td><td style="color:${omitted('ranking', row.code, 'foreign_lots') ? 'var(--gloss)' : tone(row.foreignLots)}">${omitted('ranking', row.code, 'foreign_lots') ? '未刊' : signedLots(row.foreignLots)}</td><td style="color:${omitted('ranking', row.code, 'trust_lots') ? 'var(--gloss)' : tone(row.trustLots)}">${omitted('ranking', row.code, 'trust_lots') ? '未刊' : signedLots(row.trustLots)}</td><td style="color:${omitted('ranking', row.code, 'adjusted_return_pct') ? 'var(--gloss)' : tone(row.returnPct)}">${omitted('ranking', row.code, 'adjusted_return_pct') ? '未刊' : signedPct(row.returnPct)}</td><td class="nature">${rosterWithheld ? '未刊' : MATRIX_POSITIONS[row.quadrant - 1]}</td></tr>`).join('')
 
   // ── 卡④ 四象限（hybrid 公開順序：quad-label → h3 → q-stock；不渲染 .rule／.q-cash／.q-sig／.quad-take）──
   const quadrants = QUADRANT_LABELS.map((label, index) => {
-    const stocks = roster.rows.filter((row) => row.quadrant === index + 1)
+    const stocks = rosterWithheld ? [] : roster.rows.filter((row) => row.quadrant === index + 1)
     // q-stock 內只放一層 q-head：freeze-published-calls 以 `</div></div>` 切出每一檔。
-    const stockRows = stocks.map((row) => `<div class="q-stock" data-stock-code="${row.code}" data-source-status="${escapeHtml(row.status)}"><div class="q-head"><span><span class="q-name">${escapeHtml(row.name)}</span> <span class="q-code">${row.code}</span><span class="q-tag">${escapeHtml(row.status)}</span></span><span class="q-price" style="color:${row.returnPct >= 0 ? 'var(--orange)' : '#B9AE9C'}">${signedPct(row.returnPct)}</span></div></div>`).join('')
+    const stockRows = stocks.map((row) => `<div class="q-stock" data-stock-code="${row.code}" data-source-status="${rosterWithheld ? 'unverified' : escapeHtml(row.status)}"><div class="q-head"><span><span class="q-name">${escapeHtml(row.name)}</span> <span class="q-code">${row.code}</span>${rosterWithheld ? '' : `<span class="q-tag">${escapeHtml(row.status)}</span>`}</span><span class="q-price" style="color:${!omitted('ranking', row.code, 'adjusted_return_pct') && row.returnPct >= 0 ? 'var(--orange)' : 'var(--cream)'}">${omitted('ranking', row.code, 'adjusted_return_pct') ? '未刊' : signedPct(row.returnPct)}</span></div></div>`).join('')
     const disclosure = index === 3 && stocks.length && q4Copy ? `<div class="q-disclosure">${escapeHtml(q4Copy)}</div>` : ''
-    return `<article class="quad ${QUADRANT_CSS[index]}" data-quadrant="${index + 1}"><div class="quad-label"><span class="dot"></span>${label}</div><h3>${index === 0 && q1.conclusion ? escapeHtml(q1.conclusion) : QUADRANT_TITLES[index]}</h3>${stockRows}${disclosure}</article>`
+    return `<article class="quad ${rosterWithheld ? 'source-withheld' : QUADRANT_CSS[index]}" data-quadrant="${index + 1}"><div class="quad-label"><span class="dot"></span>${rosterWithheld ? `第${GLYPHS[index]}格` : label}</div><h3>${!rosterWithheld && index === 0 && q1.conclusion ? escapeHtml(q1.conclusion) : !rosterWithheld && index === 0 && !q1.counted ? '未發行' : rosterWithheld ? '分組待證' : QUADRANT_TITLES[index]}</h3>${stockRows}${disclosure}</article>`
   }).join('')
   const rankingTitleBase = q1.counted ? `埋伏格 <span class="o">${roster.counts[0]} 檔</span>` : '埋伏格 <span class="o">本週未發行</span>'
   const rankingTitle = rankingTitleBase + (q1.conclusion ? `<span class="research-conclusion">${escapeHtml(q1.conclusion)}</span>` : '')
   // 休市名稱可能很長（例：臺灣光復暨金門古寧頭大捷紀念日），每一項與結尾句各自不斷行，折行只落在項目之間。
   const closedLine = week.skipped.map((day) => `<span class="nowrap">${dateStamp(day)} 休市</span>`).join('、')
 
-  return stripFridayExplanations(cleanupFridayCopy(`<!doctype html>
-<html lang="zh-Hant" data-carousel-variant="core4" data-drafted-at="${draftedAt.slice(0, 10)}" ${DRAFT_MARKER}>
+  const rendered = stripFridayExplanations(cleanupFridayCopy(`<!doctype html>
+<html lang="zh-Hant" data-carousel-variant="core4" data-drafted-at="${draftedAt.slice(0, 10)}" ${DRAFT_MARKER} ${sourceOmissions ? SOURCE_PREVIEW_MARKER : ''}>
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${episode} 下週族群表態</title>
 <style>
 /* 同 family 不混入 Google 固定字重：700／900 必須匹配下列 vendor variable face。 */
@@ -263,16 +278,57 @@ export function renderFridayCarouselHtml(cardData, { revealWindows, closedDayNam
 .open-table col:nth-child(1){width:34%}.open-table col:nth-child(2){width:47%}.open-table col:nth-child(3){width:19%}.reveal-foot{height:auto;display:block;white-space:normal;line-height:1.6;font-size:17px}.reveal-foot span{display:block}.open-table td{padding-top:18px;padding-bottom:18px}
 .dark{background:var(--ink);color:var(--cream)}.dark .top .brand,.dark .inner-title{color:var(--cream)}.dark .wm{color:rgba(244,238,225,.05)}.inner-note{position:relative;z-index:2;margin-top:12px;font-size:20px;line-height:1.5;color:var(--gloss)}
 .matrix{position:relative;z-index:2;width:100%;border-collapse:collapse;margin-top:26px;table-layout:fixed}.matrix col:nth-child(1){width:28%}.matrix col:nth-child(2),.matrix col:nth-child(3){width:17%}.matrix col:nth-child(4){width:16%}.matrix col:nth-child(5){width:22%}.matrix th{padding:0 4px 14px;border-bottom:2px solid var(--line);font-size:20px;color:var(--gloss);text-align:right}.matrix td{padding:19px 4px;border-bottom:1px solid var(--line);font-size:23px;font-weight:900;text-align:right}.matrix td:first-child,.matrix th:first-child{text-align:left}.matrix .sub{display:block;margin-top:6px;font-size:18px;font-weight:500;color:var(--gloss)}.matrix .nature{font-size:18px;line-height:1.3}
-.dark .inner-title{font-size:46px;letter-spacing:7px}.register-note{position:relative;z-index:2;margin-top:12px;font-family:'PlexMono',monospace;font-size:20px;line-height:1.4;color:#B9AE9C}.quad-list{position:relative;z-index:2;margin-top:30px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:280px 280px;gap:26px 28px}.quad{height:280px;padding-left:18px;border-left:4px solid var(--orange)}.quad.gold{border-left-color:#C9A24B}.quad.grey{border-left-color:#B7AE9F}.quad.brown{border-left-color:#8C4A3B}.quad-label{display:flex;align-items:center;gap:8px;font-family:'PlexMonoB',monospace;font-size:15px;color:#B9AE9C;letter-spacing:.2px}.dot{width:10px;height:10px;flex:none;background:var(--orange)}.gold .dot{background:#C9A24B}.grey .dot{background:#B7AE9F}.brown .dot{background:#8C4A3B}.quad h3{margin-top:12px;font-family:'Noto Serif TC',serif;font-size:27px;line-height:1.3;letter-spacing:2px}.q-stock{padding:18px 0 13px;border-bottom:1px solid rgba(216,205,186,.2)}.q-stock:last-of-type{border-bottom:0}.q-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.q-name{font-family:'Noto Serif TC',serif;font-size:28px;font-weight:900;white-space:nowrap}.q-code{font-family:'PlexMono',monospace;font-size:13px;color:#B9AE9C}.q-price{font-family:'Gloock',serif;font-size:27px;white-space:nowrap;color:var(--cream)}.q-tag{display:inline-block;margin-left:6px;padding:2px 7px;border:1.5px solid #C9A24B;border-radius:12px;font-size:12px;font-weight:900;color:#C9A24B;white-space:nowrap}.q-disclosure{margin-top:14px;font-size:15px;font-weight:700;line-height:1.4;color:#B9AE9C}.dark .foot{border-top-color:rgba(216,205,186,.25)}.nowrap{white-space:nowrap}
+.dark .inner-title{font-size:46px;letter-spacing:7px}.register-note{position:relative;z-index:2;margin-top:12px;font-family:'PlexMono',monospace;font-size:20px;line-height:1.4;color:#B9AE9C}.quad-list{position:relative;z-index:2;margin-top:30px;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:280px 280px;gap:26px 28px}.quad{height:280px;padding-left:18px;border-left:4px solid var(--orange)}.quad.gold{border-left-color:#C9A24B}.quad.grey{border-left-color:#B7AE9F}.quad.brown{border-left-color:#8C4A3B}.quad-label{display:flex;align-items:center;gap:8px;font-family:'PlexMonoB',monospace;font-size:15px;color:#B9AE9C;letter-spacing:.2px}.dot{width:10px;height:10px;flex:none;background:var(--orange)}.gold .dot{background:#C9A24B}.grey .dot{background:#B7AE9F}.brown .dot{background:#8C4A3B}.quad h3{margin-top:12px;font-family:'Noto Serif TC',serif;font-size:27px;line-height:1.3;letter-spacing:2px}.q-stock{padding:18px 0 13px;border-bottom:1px solid rgba(216,205,186,.2)}.q-stock:last-of-type{border-bottom:0}.q-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}.q-name{font-family:'Noto Serif TC',serif;font-size:28px;font-weight:900;white-space:nowrap}.q-code{font-family:'PlexMono',monospace;font-size:13px;color:#B9AE9C}.q-price{font-family:'PlexMonoB',monospace;font-weight:700;font-size:27px;white-space:nowrap;color:var(--cream)}.q-tag{display:inline-block;margin-left:6px;padding:2px 7px;border:1.5px solid #C9A24B;border-radius:12px;font-size:12px;font-weight:900;color:#C9A24B;white-space:nowrap}.q-disclosure{margin-top:14px;font-size:15px;font-weight:700;line-height:1.4;color:#B9AE9C}.dark .foot{border-top-color:rgba(216,205,186,.25)}.nowrap{white-space:nowrap}
 .research-conclusion{display:block;font-family:'Noto Sans TC',sans-serif;font-size:30px;line-height:1.4;letter-spacing:0;margin-top:8px}
 /* 七、八檔保留四頁版型與字級，只收緊逐列留白，避免表格蓋住 footer。 */
 .density-7 .open-table td{padding-top:14px;padding-bottom:14px}.density-8 .open-table td{padding-top:6px;padding-bottom:6px}
 .density-7 .matrix td{padding-top:12px;padding-bottom:12px}.density-8 .matrix td{padding-top:4px;padding-bottom:4px}
 </style></head><body data-subject="macro">
-<section class="card" data-role="cover"><div class="layer">${top(episodeNumber, week.asOf, 1)}<div class="cover-body"><div class="cover-kicker">${kicker}</div><h1 class="cover-title">下週<br>誰先表態？</h1><div class="cover-week">下週＝<span class="range">${dateStamp(week.start)}–${dateStamp(week.end)}</span></div><p class="cover-sub">${coverSub}</p></div><div class="wm">表態</div><div class="foot"><span>觀念分享 · 非投資建議</span><span>四象限看位置，不是買進排序</span></div></div></section>
-<section class="card${densityClass(reveal.rows.length)}" data-role="opening"><div class="layer">${top(episodeNumber, week.asOf, 2)}<h2 class="inner-title">上週 ${reveal.rows.length} 檔</h2><div class="score">${scoreStrip}</div><table class="open-table"><colgroup><col><col><col></colgroup><thead><tr><th>${reveal.sourceEpisode} 上週判斷</th><th>本週實際報酬</th><th>判定</th></tr></thead><tbody>${revealRows}</tbody></table><div class="wm">開獎</div><div class="foot reveal-foot">${correction}${clockLines.map((line) => `<span>${line}</span>`).join('')}<span>依原卡判定 · 漲跌幅已納入除權息</span></div></div></section>
-<section class="card${densityClass(total)}" data-role="matrix"><div class="layer">${top(episodeNumber, week.asOf, 3)}<h2 class="inner-title">下週 <span class="o">${total} 檔</span>｜本週籌碼</h2><p class="inner-note">${countNote}｜以下為已發生資料<br>籌碼：${dateStamp(chipStart)}–${dateStamp(week.asOf)}<br>週報酬：${dateStamp(priceStart)}收盤–${dateStamp(week.asOf)}收盤</p><table class="matrix"><colgroup><col><col><col><col><col></colgroup><thead><tr><th>代表股</th><th>外資</th><th>投信</th><th>週報酬</th><th>位置</th></tr></thead><tbody>${matrixRows}</tbody></table><div class="wm">籌碼</div><div class="foot"><span>上市／上櫃普通股 · 單位：張</span><span>${countBand}</span></div></div></section>
+<section class="card" data-role="cover"><div class="layer">${top(episodeNumber, week.asOf, 1)}<div class="cover-body"><div class="cover-kicker">${sourceOmissions ? '來源未齊・檢查用預覽' : kicker}</div><h1 class="cover-title">下週<br>誰先表態？</h1><div class="cover-week">下週＝<span class="range">${dateStamp(week.start)}–${dateStamp(week.end)}</span></div><p class="cover-sub">${coverSub}</p></div><div class="wm">表態</div><div class="foot"><span>觀念分享 · 非投資建議</span><span>四象限看位置，不是買進排序</span></div></div></section>
+<section class="card${densityClass(reveal.rows.length)}" data-role="opening"><div class="layer">${top(episodeNumber, week.asOf, 2)}<h2 class="inner-title">上週 ${reveal.rows.length} 檔</h2><div class="score">${scoreStrip}</div><table class="open-table"><colgroup><col><col><col></colgroup><thead><tr><th>${openingWithheld ? `${reveal.sourceEpisode} 本機草稿` : `${reveal.sourceEpisode} 上週判斷`}</th><th>本週實際報酬</th><th>判定</th></tr></thead><tbody>${revealRows}</tbody></table><div class="wm">開獎</div><div class="foot reveal-foot">${correction}${clockLines.map((line) => `<span>${line}</span>`).join('')}<span>${openingWithheld ? '' : '依原卡判定 · 漲跌幅已納入除權息'}</span></div></div></section>
+<section class="card${densityClass(total)}" data-role="matrix"><div class="layer">${top(episodeNumber, week.asOf, 3)}<h2 class="inner-title">下週 <span class="o">${total} 檔</span>｜本週籌碼</h2><p class="inner-note">${countNote}｜以下為已發生資料<br>籌碼：${dateStamp(chipStart)}–${dateStamp(week.asOf)}<br>週報酬：${dateStamp(priceStart)}收盤–${dateStamp(week.asOf)}收盤</p><table class="matrix"><colgroup><col><col><col><col><col></colgroup><thead><tr><th>代表股</th><th>外資</th><th>投信</th><th>週報酬</th><th>位置</th></tr></thead><tbody>${matrixRows}</tbody></table><div class="wm">籌碼</div><div class="foot"><span>${rosterWithheld ? '' : '上市／上櫃普通股 · 單位：張'}</span><span>${countBand}</span></div></div></section>
 <section class="card dark" data-role="quadrants"><div class="layer">${top(episodeNumber, week.asOf, 4)}<h2 class="inner-title">${rankingTitle}</h2><p class="register-note">觀察週 ${dateStamp(week.start)}–${dateStamp(week.end)}，共 ${week.sessions.length} 個交易日｜下集逐檔回看。<br>${closedLine ? `${closedLine}｜` : ''}<span class="nowrap">格內百分比為本週已發生報酬。</span></p><div class="quad-list" id="quadrant-ranking">${quadrants}</div><div class="wm">表態</div><div class="foot"><span>下週 ${total} 檔 · 四象限觀察</span><span>觀念分享 · 非投資建議</span></div></div></section>
 </body></html>
 `))
+  if (rosterWithheld) {
+    // The diagnostic layout preserves four roles, but no name/order/color may imply a verified roster.
+    return rendered.replaceAll(`韭菜之聲 EP.${episodeNumber} · 下週族群表態`, `EP.${episodeNumber} · 來源未齊・檢查用預覽`)
+      .replace(/<span class="o">下週 \d+ 檔<\/span>/gu, '名單待證')
+      .replace(/下週 <span class="o">\d+ 檔<\/span>/gu, '名單待證')
+      .replace('.quad.gold{', '.quad.source-withheld{border-left-color:#B7AE9F}.source-withheld .dot{background:#B7AE9F}.quad.gold{')
+  }
+  return sourceOmissions ? rendered.replaceAll(`韭菜之聲 EP.${episodeNumber} · 下週族群表態`, `EP.${episodeNumber} · 來源未齊・檢查用預覽`) : rendered
+}
+
+
+function renderFridayQualitative(skeleton, card, view, revealWindows) {
+  const asOf = card.dates.as_of
+  const episode = card.episode.slice(2)
+  const publicationDate = view.publication.published_at.slice(0, 10)
+  const publicationTime = view.publication.published_at.slice(11, 16)
+  const period = `${dateStamp(card.dates.prediction_start)}–${dateStamp(card.dates.prediction_end)}`
+  const wrap = (role, number, content, footer, dark = false) => `<section class="card${dark ? ' dark' : ''}" data-role="${role}"><div class="layer">${top(episode, asOf, number)}${content}<div class="wm">${['', '表態', '開獎', '籌碼', '表態'][number]}</div><div class="foot qualitative-foot">${footer}</div></div></section>`
+  const openingRows = card.score.items.map(item => {
+    const [, code, name] = item.stock.match(/^(\d+)\s+(.+)$/u)
+    return `<tr data-call-count="0" data-stock-code="${code}" data-verdict="not-scored"><td>${escapeHtml(name)} ${code}</td><td>${escapeHtml(item.slot)}</td><td>不計分</td></tr>`
+  }).join('')
+  const matrixRows = card.ranking.map((row) => `<tr data-stock-code="${row.code}" data-scored="false"><td>${escapeHtml(row.name)} ${row.code}</td><td>${row.code === view.attention.code ? `${dateStamp(view.attention.event_date)}<br>列注意股` : ''}</td><td>${row.code === view.attention.code ? '注意股後，成交熱度會降溫嗎？' : ''}</td></tr>`).join('')
+  // The four fixed roles remain equal height and neutral. No stock is assigned a quadrant:
+  // these are future checks, not a reclassification of the unsupported original numeric roster.
+  const panelTitles = ['不選股', '先看延續', '先核方向', '先看共識']
+  const quads = QUADRANT_LABELS.map((label, i) => `<article class="quad qualitative-neutral" data-quadrant="${i+1}"><div class="quad-label"><span class="dot"></span>${label}</div><h3>${panelTitles[i]}</h3></article>`).join('')
+  const pages = [
+    wrap('cover', 1, `<div class="cover-body"><h1 class="cover-title">下週<br>誰先表態？</h1><div class="cover-week">下週＝<span class="range">${period}</span></div><p class="cover-sub">本週不選股</p></div>`, '<span>觀念分享 · 非投資建議</span>'),
+    wrap('opening', 2, `<h2 class="inner-title">${escapeHtml(card.score.source_episode)}｜本週不計分</h2><table class="open-table qualitative-opening"><colgroup><col><col><col></colgroup><thead><tr><th>公開原名單</th><th>原判斷</th><th>本週</th></tr></thead><tbody>${openingRows}</tbody></table>`, `<span>公開：${dateStamp(publicationDate)} ${publicationTime}</span><span>原觀察週：${dateStamp(revealWindows.evaluation.start)}–${dateStamp(asOf)}</span>`),
+    wrap('matrix', 3, `<h2 class="inner-title">下週觀察名單</h2><table class="matrix qualitative-matrix"><colgroup><col><col><col></colgroup><thead><tr><th>股票</th><th>確認事項</th><th>下週檢查點</th></tr></thead><tbody>${matrixRows}</tbody></table>`, ''),
+    wrap('quadrants', 4, `<h2 class="inner-title">下週｜看哪個訊號？</h2><p class="register-note">${period}</p><div class="quad-list" id="quadrant-ranking">${quads}</div>`, '', true),
+  ]
+  const styles = `.top .pg,.qualitative-neutral .quad-label{font-family:'PlexMonoB','Noto Sans TC',monospace}.qualitative-foot,.register-note{font-family:'PlexMono','Noto Sans TC',monospace}.qualitative-lead{margin-top:30px;font-size:29px;line-height:1.6;color:var(--gloss);font-weight:700}.qualitative-foot{height:auto;min-height:50px;display:block;line-height:1.6;white-space:normal}.qualitative-foot span{display:block}.qualitative-opening{margin-top:38px}.qualitative-opening col:nth-child(1){width:35%}.qualitative-opening col:nth-child(2){width:43%}.qualitative-opening col:nth-child(3){width:22%}.qualitative-opening td{font-size:24px;padding:25px 5px}.qualitative-matrix{margin-top:42px}.qualitative-matrix col:nth-child(1){width:29%}.qualitative-matrix col:nth-child(2){width:31%}.qualitative-matrix col:nth-child(3){width:40%}.qualitative-matrix td,.qualitative-matrix th{text-align:left;font-size:24px;line-height:1.5}.qualitative-matrix td{height:118px;padding:14px 4px}.qualitative-check{margin-top:26px;font-size:27px;line-height:1.7;color:#B9AE9C}.quad.qualitative-neutral{border-left-color:#B7AE9F}.qualitative-neutral .dot{background:#B7AE9F}`
+  let index = 0
+  return skeleton.replace('<html ', '<html data-reviewed-qualitative="true" ')
+    .replace('</style>', `${styles}</style>`)
+    // The qualitative view has no display metrics, but the fixed five-face contract still loads
+    // the real bundled Gloock FontFace. No synthetic face or font-status override is used.
+    .replace('</head>', `<script>document.fonts.load('48px Gloock','0123456789')</script></head>`)
+    .replace(/<section class="card[^"]*"[\s\S]*?<\/section>/gu, () => pages[index++])
 }

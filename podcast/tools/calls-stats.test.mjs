@@ -15,7 +15,6 @@ const podcastDir = path.resolve(toolsDir, '..')
 function fixture() {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'calls-stats-'))
   fs.mkdirSync(path.join(root, 'tools'), { recursive: true })
-  fs.copyFileSync(path.join(toolsDir, 'calls-stats.mjs'), path.join(root, 'tools/calls-stats.mjs'))
   for (const dir of fs.readdirSync(podcastDir).filter((d) => /^ep\d+$/.test(d))) {
     const src = path.join(podcastDir, dir, 'scoring-population.json')
     if (!fs.existsSync(src)) continue
@@ -25,7 +24,7 @@ function fixture() {
   return root
 }
 
-const run = (root) => spawnSync(process.execPath, [path.join(root, 'tools/calls-stats.mjs')], { encoding: 'utf8' })
+const run = (root) => spawnSync(process.execPath, [path.join(toolsDir, 'calls-stats.mjs'), '--podcast-dir', root], { encoding: 'utf8' })
 
 test('baseline：四詞齊全時照常出表', () => {
   const root = fixture()

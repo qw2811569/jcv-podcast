@@ -1,7 +1,9 @@
 #!/usr/bin/env node
+import { installCardFontResourceTracker, readCardFontIntegrity } from './lib/card-font-integrity.mjs'
+import { validateFridayQualitative, verifyFridayQualitativeSources } from './lib/friday-reviewed-qualitative.mjs'
 // EP60+ 週五「下週族群表態」core4 草稿渲染 CLI（card-format-system §4.1、§4.5）。
 //
-//   node tools/render-friday-carousel-draft.mjs --episode ep60 [--review-dir <dir>] [--root <podcast dir>]
+//   node tools/render-friday-carousel-draft.mjs --episode ep60 [--review-dir <dir>] [--root <podcast dir>] [--source-omissions <manifest.json>]
 //
 // 只做「已寫好的本集 card-data → 四張 1080 PNG＋HTML＋240 review 縮圖＋render 收據」這一段：
 // 不選股、不組 card-data／draft-roster-projection、不寫 frozen／forecast／published canonical，
@@ -16,6 +18,7 @@
 // render-qa PASS 只是 draft_visual_qa：證明「這份 card-data 畫得出來、沒溢出／裁字／字型退回，PNG 是
 // 對應那張卡的真圖」。卡面數字與日曆是否正確（check-card-qa、prepare-friday-release 重算）、
 // 雙方獨立審核、升格、公開發布都不在本檔證明範圍，收據逐項標 NOT_PROVEN。
+import { sourcePreviewOmissions } from './lib/card-source-preview.mjs'
 import { PROMOTION_LOG } from './lib/ep62-promotion-state.mjs'
 import fs from 'node:fs'
 import os from 'node:os'
@@ -24,6 +27,7 @@ import crypto from 'node:crypto'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { chromium } from 'playwright'
+import { playwrightLaunchOptions } from './lib/episode-artifacts.mjs'
 import { buildManifest, loadEpisodeContract } from './lib/episode-contract.mjs'
 import { GENERIC_QA_FN, evaluateGeneric } from './lib/card-qa-base.mjs'
 import { renderFridayCarouselHtml } from './lib/friday-carousel-presentation.mjs'
@@ -269,20 +273,25 @@ function pngIssues(label, stat, size) {
 
 async function defaultLaunch() {
   const errors = []
-  // 與 check-card-qa 相同的退路順序：playwright 內建 binary 可能與模組版本脫鉤，系統 Chrome 是最後退路。
-  for (const option of [{}, { channel: 'chromium' }, { channel: 'chrome' }]) {
+  // The shared resolver honors an explicit browser pin. An explicit failure cannot
+  // fall through to another browser and silently change rendered artifacts.
+  const preferred = playwrightLaunchOptions(chromium)
+  const options = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
+    ? [preferred] : [preferred, { channel: 'chromium' }, { channel: 'chrome' }]
+  for (const option of options) {
     try { return await chromium.launch(option) } catch (error) { errors.push(`${JSON.stringify(option)}: ${String(error.message).split('\n')[0]}`) }
   }
   throw new Error(`找不到可用的瀏覽器（${errors.join('；')}）；npx playwright install chromium`)
 }
 
 // 渲染＋QA 全在 stage 內完成；回傳 stage 內檔案與 QA 紀錄，不碰卡資料夾。
-async function renderInStage({ stage, targets, card, html, launch }) {
+async function renderInStage({ stage, targets, card, html, launch, sourceOmissions }) {
   const htmlStage = path.join(stage, path.basename(targets.html))
   fs.writeFileSync(htmlStage, html)
   const browser = await launch()
   try {
     const page = await browser.newPage({ viewport: { width: 1200, height: 1400 }, deviceScaleFactor: 1 })
+    const fontTracker = card.reviewed_presentation ? await installCardFontResourceTracker(page) : null
     await page.goto(`file://${htmlStage}`, { waitUntil: 'networkidle' })
     const fonts = await page.evaluate(async ({ probes, families }) => {
       const text = document.body.innerText
@@ -302,14 +311,23 @@ async function renderInStage({ stage, targets, card, html, launch }) {
       matrix: [...document.querySelectorAll('[data-role="matrix"] tr[data-stock-code]')].map((row) => row.dataset.stockCode),
       quadrants: [...document.querySelectorAll('[data-role="quadrants"] .q-stock')].map((row) => row.dataset.stockCode),
     }))
-    const roster = card.ranking.map((row) => String(row.code))
+    const qualitative = !!card.reviewed_presentation
+    const rosterWithheld = !qualitative && sourceOmissions && [...sourceOmissions].some(key => key.startsWith('ranking.'))
+    const roster = rosterWithheld ? [] : card.ranking.map((row) => String(row.code))
+    if (rosterWithheld && !html.includes('data-source-preview="true"')) errors.push('缺證名單撤下但缺 source preview marker')
     const revealCodes = card.score.items.map((item) => String(item.stock).split(/\s+/u)[0])
     if (!isDeepStrictEqual(dom.roles, targets.pages.map((page) => page.role))) errors.push(`頁序 ${dom.roles.join('→')} 不是 core4`)
     if (dom.draft !== 'true' || dom.releaseReady !== 'false') errors.push('根節點不是草稿 marker')
     if (!isDeepStrictEqual(dom.opening, revealCodes)) errors.push(`卡② 畫出 ${dom.opening.join('、')}，card-data 開獎 ${revealCodes.join('、')}`)
     if (!isDeepStrictEqual(dom.matrix, roster)) errors.push(`卡③ 畫出 ${dom.matrix.join('、')}，card-data 名單 ${roster.join('、')}`)
-    if (!isDeepStrictEqual(dom.quadrants, roster)) errors.push(`卡④ 畫出 ${dom.quadrants.join('、')}，card-data 名單 ${roster.join('、')}`)
-    const qa = { generic_errors: errors, fonts, dom, cards: generic.cardCount }
+    if (!isDeepStrictEqual(dom.quadrants, qualitative ? [] : roster)) errors.push(`卡④ 畫出 ${dom.quadrants.join('、')}，card-data 名單 ${roster.join('、')}`)
+    const fontIntegrity = fontTracker ? await readCardFontIntegrity(page, fontTracker) : null
+    if (fontIntegrity) {
+      const fallback = fontIntegrity.platformFonts.filter(font => !font.isCustomFont)
+      if (fallback.length) errors.push(`定性卡 painted font 出現系統fallback：${fallback.map(font => font.postScriptName).join('、')}`)
+      if (fontIntegrity.remoteResources.length || fontIntegrity.dynamicFontFaces.length) errors.push('定性卡只允許bundled fonts，不收remote/dynamic FontFace')
+    }
+    const qa = { generic_errors: errors, fonts, dom, cards: generic.cardCount, ...(fontIntegrity ? { font_integrity: fontIntegrity } : {}) }
     if (errors.length) return { ok: false, qa }
 
     const shots = []
@@ -411,7 +429,7 @@ export function promoteDraftFiles(files, { rename = fs.renameSync } = {}) {
   }
 }
 
-export async function renderFridayCarouselDraft({ root = DEFAULT_ROOT, episodeArg, reviewDir = null, launch = defaultLaunch, clock = () => new Date() } = {}) {
+export async function renderFridayCarouselDraft({ root = DEFAULT_ROOT, episodeArg, reviewDir = null, sourceOmissionsFile = null, launch = defaultLaunch, clock = () => new Date() } = {}) {
   insist(/^ep\d+$/u.test(episodeArg ?? ''), `集號要寫成 ep<N>，收到「${episodeArg ?? ''}」`)
   const EP = episodeArg.toUpperCase()
   root = path.resolve(root)
@@ -444,6 +462,13 @@ export async function renderFridayCarouselDraft({ root = DEFAULT_ROOT, episodeAr
   verifyProjection({ root, episodeArg, EP, card, projection })
   const renderOptions = verifyOptions({ EP, card, options, lock, calendarBytes, calendarRel: `${episodeArg}/${calendarKey}` })
   const sources = verifySources(root, epDir, card)
+  let reviewedEvaluation = null
+  if (card.reviewed_presentation) {
+    const view = validateFridayQualitative(card, renderOptions.revealWindows)
+    verifyFridayQualitativeSources(card, view, key => fs.readFileSync(sourceFile(root, epDir, key)))
+    const { verifyReviewedEvaluationSources } = await import('./lib/ep64-reviewed-evaluation.mjs')
+    reviewedEvaluation = verifyReviewedEvaluationSources(root, card)
+  }
   let researchConclusion = null
   if (card.q1_research_issuance?.state === 'MISSED_ISSUANCE' && targets.contract.episode >= 62) {
     researchConclusion = loadLatestFridayResearchConclusion({ podcastDir: root, episode: episodeArg, selectionDate: card.dates.selection_slot_date })
@@ -457,13 +482,23 @@ export async function renderFridayCarouselDraft({ root = DEFAULT_ROOT, episodeAr
     for (const ref of [researchConclusion.decision_ref, researchConclusion.mutual_review_ref]) inputs[ref.path] = ref.sha256
   }
 
+  let sourceOmissions = null
+  if (sourceOmissionsFile) {
+    const manifest = readJsonInput(path.resolve(sourceOmissionsFile), 'source omissions', inputs, root)
+    sourceOmissions = sourcePreviewOmissions(card, fs.readFileSync(path.join(cardDir, 'card-data.json')), manifest)
+  }
   let html
-  try { html = renderFridayCarouselHtml(card, renderOptions) }
+  try {
+    // Read the shared evaluation projection on a render-only clone. The original card payload
+    // remains SHA-bound, including its historical baseline; no internal score is republished.
+    const renderCard = reviewedEvaluation ? { ...card, q4_disclosure: reviewedEvaluation.q4_disclosure } : card
+    html = renderFridayCarouselHtml(renderCard, { ...renderOptions, sourceOmissions })
+  }
   catch (error) { throw new RenderBlocked(error.message) }
 
   const stage = fs.mkdtempSync(path.join(os.tmpdir(), `friday-carousel-${episodeArg}-`))
   try {
-    const rendered = await renderInStage({ stage, targets, card, html, launch })
+    const rendered = await renderInStage({ stage, targets, card, html, launch, sourceOmissions })
     // 渲染期間輸入或來源若被改寫，這批圖不代表任何一版資料。
     const after = {}
     for (const rel of Object.keys(inputs)) after[rel] = regularFile(path.join(root, rel)) ? shaBytes(fs.readFileSync(path.join(root, rel))) : null
@@ -502,16 +537,17 @@ export async function renderFridayCarouselDraft({ root = DEFAULT_ROOT, episodeAr
       schema_version: RENDER_RECEIPT_SCHEMA, episode: EP, status: 'DRAFT_VISUAL_QA_PASS', rendered_at: reviewedAt,
       drafted_at: card.dates.drafted_at,
       renderer: { cli: toolSha(TOOL_FILE), presentation: toolSha(path.join(path.dirname(TOOL_FILE), 'lib/friday-carousel-presentation.mjs')),
-        qa_base: toolSha(path.join(path.dirname(TOOL_FILE), 'lib/card-qa-base.mjs')), browser: rendered.qa.browser },
+        qa_base: toolSha(path.join(path.dirname(TOOL_FILE), 'lib/card-qa-base.mjs')), ...(card.reviewed_presentation ? { qualitative: toolSha(path.join(path.dirname(TOOL_FILE), 'lib/friday-reviewed-qualitative.mjs')), evaluation: toolSha(path.join(path.dirname(TOOL_FILE), 'lib/ep64-reviewed-evaluation.mjs')) } : {}), browser: rendered.qa.browser },
       inputs, generated_from_verified: sources, outputs,
       ...(researchConclusion ? { research_conclusion: researchConclusion } : {}),
+      ...(reviewedEvaluation ? { reviewed_evaluation: reviewedEvaluation } : {}),
       review_thumbnails_240: { dir: rel(reviewRunDir), files: Object.fromEntries(rendered.qa.pngs.map((png) => [png.thumbnail.file, png.thumbnail.sha256])) },
       canonical_absent: [...CANONICAL.map((name) => `${episodeArg}/${name}`), `data/card-jobs/${episodeArg}/${RELEASE_RECEIPT}`],
       draft_visual_qa: {
         status: 'PASS',
         proves: '這份 card-data 經共用 presentation 畫成 core4：通用 1080 QA（溢出／裁字／安全區／星期／破折號／底色節奏）零錯、五個字型實際載入、'
           + '卡②③④列出的代號與 card-data 同序、四張 PNG 是對應頁的真圖且各不相同、240 縮圖由同一張 PNG 縮放。',
-        fonts: rendered.qa.fonts, dom: rendered.qa.dom, pngs: rendered.qa.pngs,
+        fonts: rendered.qa.fonts, dom: rendered.qa.dom, pngs: rendered.qa.pngs, ...(rendered.qa.font_integrity ? { font_integrity: rendered.qa.font_integrity } : {}),
       },
       unproven: {
         card_facts: { status: 'NOT_PROVEN', by: 'check-card-qa（卡②③逐列對 verdicts／scan）與 prepare-friday-release（官方日曆重算預測窗、hybrid authority exact 名單）' },
@@ -537,6 +573,7 @@ function parseArgs(argv) {
     if (flag === '--episode' && value) args.episodeArg = value
     else if (flag === '--review-dir' && value) args.reviewDir = value
     else if (flag === '--root' && value) args.root = value
+    else if (flag === '--source-omissions' && value) args.sourceOmissionsFile = value
     else throw new Error(`不認得的參數 ${flag}`)
     i += 1
   }
@@ -545,7 +582,7 @@ function parseArgs(argv) {
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === TOOL_FILE) {
-  const usage = '用法：node tools/render-friday-carousel-draft.mjs --episode ep<N> [--review-dir <dir>] [--root <podcast dir>]'
+  const usage = '用法：node tools/render-friday-carousel-draft.mjs --episode ep<N> [--review-dir <dir>] [--root <podcast dir>] [--source-omissions <manifest.json>]'
   let args
   try { args = parseArgs(process.argv.slice(2)) } catch (error) { console.error(`${error.message}\n${usage}`); process.exit(2) }
   try {
