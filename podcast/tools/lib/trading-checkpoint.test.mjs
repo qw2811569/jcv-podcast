@@ -475,3 +475,75 @@ test('R3 closure 全document交易年份也須先驗，未知年不可借前筆�
     return true
   })
 })
+
+// bug5-r2: announcement words cannot bypass the whole-clause market contract.
+const calendarBypass = [
+  '美國PMI公布帶動台股反彈', '那斯達克成分股財報公布台股是否追隨',
+  '恒生指數成分調整生效台股是否同步', '費半成分股財報公布台股是否受拖累',
+  '日本央行利率決議公布台股是否同步回檔', '韓國出口數據公布台股是否連動',
+  '美國PMI公布同日台股收紅', '台積電財報公布帶動台股收紅',
+  '台積電公告27日線上法說會', '台積電公告下月線上法說會',
+  '美國PMI公布帶動電子股反彈', '台積電公告下一季EPS',
+  '台股收盤驗證台積電再一季EPS',
+]
+for (const action of calendarBypass) for (const date of ['2026-10-26', '2026-10-27']) {
+  test(`bug5-r2 calendar bypass BLOCK/no candidate ${checkpointDateLabel(date)} ${action}`, t => {
+    const f = fixture(t), text = `${checkpointDateLabel(date)} ${action}`
+    for (const run of [() => f.audience(text), () => f.events(text, date)]) assert.throws(run, error => {
+      assert.equal(error.checkpoint_normalization, undefined)
+      return true
+    })
+  })
+}
+for (const action of ['美國PMI公布', 'NASDAQ公告', '休市補假', '台股休市', '台積電法說會舉行', '台積電財報公布', '台積電公告法說會']) {
+  test(`bug5-r2 pure calendar exact bytes ${action}`, t => {
+    const f = fixture(t), text = `2026-10-26(Mon) ${action}`
+    assert.equal(f.audience(text).document.next_public_checkpoint, text)
+    assert.equal(f.events(text).document.events[0].stance, text)
+  })
+}
+for (const [closed, next] of [
+  ['2026-10-26', '2026-10-27'], ['2026-01-31', '2026-02-02'],
+  ['2026-02-27', '2026-03-02'], ['2026-02-12', '2026-02-23'],
+  ['2026-04-03', '2026-04-07'],
+]) test(`bug5-r2 closed candidate ${checkpointDateLabel(closed)} -> ${checkpointDateLabel(next)}`, t => {
+  const f = fixture(t), text = `${checkpointDateLabel(closed)} 台股收盤觀察外資買賣超`
+  const bytes = Buffer.from(JSON.stringify({ next_public_checkpoint: text }))
+  assert.throws(() => normalizeCheckpointDocument(bytes, { ...f.context, kind: 'audience' }), error => {
+    assert.equal(error.checkpoint_normalization.candidates[0].if_trading_observation, next)
+    assert.equal(error.checkpoint_normalization.candidates[0].if_calendar_event, closed)
+    assert.equal(error.checkpoint_normalization.original_base64, bytes.toString('base64'))
+    assert.equal(error.checkpoint_normalization.requires_confirmation, true)
+    return true
+  })
+  assert.equal(f.audience(`${checkpointDateLabel(next)} 台股收盤觀察外資買賣超`).provenance.changes.length, 0)
+})
+for (const missing of ['missing', 'invalid', 'drift']) test(`bug5-r2 no usable calendar ${missing} fails closed before either intent`, t => {
+  const f = fixture(t)
+  f.pin()
+  if (missing === 'missing') fs.unlinkSync(path.join(f.root, f.relative))
+  else f.write(f.relative, missing === 'invalid' ? '{}' : Buffer.from(`${OFFICIAL}\n`))
+  for (const action of ['台股收盤觀察', '美國PMI公布']) assert.throws(() => f.audience(`2026-10-27(Tue) ${action}`), error => {
+    assert.equal(error.checkpoint_normalization, undefined)
+    return true
+  })
+})
+
+for (const text of ['2026-10-07(Wed) 月營收公布', '2026-10-26(Mon) 台積電月營收公布']) {
+  test(`bug5-r2 pure revenue announcement retains original ${text}`, t => {
+    const f = fixture(t)
+    assert.equal(f.audience(text).document.next_public_checkpoint, text)
+    assert.equal(f.events(text, text.slice(0, 10)).document.events[0].stance, text)
+  })
+}
+test('bug5-r2 revenue announcement cannot carry an undated subsequent action', t => {
+  assert.throws(() => fixture(t).audience('2026-10-07(Wed) 月營收公布後對帳'))
+})
+
+for (const action of ['台積電10月營收公布', '台積電公布10月營收', '十月營收公布', '台積電公告十月營收']) {
+  test(`bug5-r2 monthly period is an event subject ${action}`, t => {
+    const text = `2026-11-10(Tue) ${action}`, f = fixture(t)
+    assert.equal(f.audience(text).document.next_public_checkpoint, text)
+    assert.equal(f.events(text, '2026-11-10').document.events[0].stance, text)
+  })
+}

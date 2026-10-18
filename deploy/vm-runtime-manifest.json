@@ -1191,7 +1191,7 @@
     },
     {
       "path": "podcast/tools/lib/trading-checkpoint.mjs",
-      "sha256": "a4511ef3e0ba4ea277ef01791065a6d30e95a091164527dd6c449b31da9cbabb"
+      "sha256": "f2e982c17cce1bbc365e018fe0f3aecfda102621486c586c3097eacbdf7430d8"
     },
     {
       "path": "podcast/tools/lib/transcript-authority.mjs",
