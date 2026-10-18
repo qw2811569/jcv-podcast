@@ -1080,8 +1080,12 @@ export async function runCardJob(options = {}) {
     // inspection after Friday. Never import these cards into legacy FULL.
     const {runFridayCardsJob}=await import('./run-friday-cards-job.mjs')
     const {verifyReviewedOnly,...scopeOptions}=options
-    return runFridayCardsJob({...scopeOptions,podcastDir:root,episodeArg:ep,check:Boolean(options.check||verifyReviewedOnly),
+    const result=await runFridayCardsJob({...scopeOptions,podcastDir:root,episodeArg:ep,check:Boolean(options.check||verifyReviewedOnly),
       worker:{inspect:o=>inspectFridayCardScope({...scopeOptions,...o}),run:o=>runFridayCardScope({...scopeOptions,...o})}})
+    return {...result,slot_type:current.slotType,exception:current.registry.exception,expected_roles:[...FRIDAY_CARD_ROLES],sets:inspectCardSets(root,current),
+      friday_cards_status:result.status,status:result.status==='DEADLINE_MISSED'?'REPAIR_REQUIRED':result.status,
+      waiting_inputs:result.groups.filter(group=>!group.formal).map(group=>({role:group.role,missing:group.missing})),
+      ...(result.status==='DEADLINE_MISSED'?{reason:'friday_deadline_missed',next_action:`週五22:00已截止；Code核對原scope收據，不重買模型。${result.groups.filter(group=>!group.formal).map(group=>`${group.label}：${group.step}／${group.owner}`).join('；')}`}:{})}
   }
   let owner, inventory
   try {
