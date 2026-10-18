@@ -1,7 +1,11 @@
 #!/usr/bin/env node
 import { IMPLEMENTED_STEPS } from './lib/evaluation-plan.mjs'
+import { createRequire } from 'node:module'
+const require = createRequire(import.meta.url)
+const seriesProfile = role => require('./lib/weekly-taiwan-watch.mjs').seriesProfile(role)
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // 圖卡獨立 consumer：研究交出後啟動 Code 雙模型，不佔用 Cowork 寫稿入口。
+import { FRIDAY_CARD_ROLES, fridayCardsWindow, fridayCardReviewInstructions } from './lib/friday-cards-policy.mjs'
 import { hasFridayCopy, resolveFridayCopy } from './lib/friday-copy-amendment.mjs'
 import { bindResearchCardOwner, resolveFridayCardLifecycle, RESEARCH_CARD_ROLE, RESEARCH_CARD_SCHEMA } from './lib/research-card-lane.mjs'
 import { verifyResearchCardCompletion, authorWritingResearchProof, sealResearchFromAuthorWriting } from './lib/research-card-completion.mjs'
@@ -653,6 +657,15 @@ function snapshot(root, episode, researchOnly = false) {
     'cowork/author-transaction.json','cowork/inbox-transaction.json','recording-market-pack.json','sector-board.json'])
   return Object.fromEntries(files.filter(p=>!researchOnly||!manuscriptOutputs.has(p)).map(p => [p, regular(path.join(root, episode), p) ? sha(path.join(root, episode, p)) : null]))
 }
+export function fridayScopedQaHash(root,ep,role) {
+ if(!['weekly_taiwan_watch','weekly_event_review'].includes(role))throw Error('FRIDAY_COMPANION_ROLE')
+ const config=read(path.join(root,ep,'card-qa.config.json')),scope=seriesProfile(role).seriesDirName
+ const inScope=rel=>typeof rel==='string'&&(rel===scope||rel.startsWith(`${scope}/`))
+ const projected={...config,...(config.scopes?{scopes:{[role]:config.scopes[role]??null}}:{})}
+ if(Array.isArray(config.rhythm_groups))projected.rhythm_groups=config.rhythm_groups.filter(group=>Array.isArray(group?.htmls)&&group.htmls.some(inScope))
+ if(Array.isArray(config.standalone_html))projected.standalone_html=config.standalone_html.filter(inScope)
+ return digest(projected)
+}
 function cardHashes(root, episode, roles) {
   const epDir = path.join(root, episode)
   if (!regular(epDir, 'deliverables.json')) return {}
@@ -673,7 +686,16 @@ function cardHashes(root, episode, roles) {
       if (typeof cardData === 'string' && cardData.endsWith('.json')) files.push(cardData)
     }
   }
-  return Object.fromEntries([...new Set(files)].sort().filter(p => regular(epDir, p)).map(p => [p, roles.length===1 && roles[0]===RESEARCH_CARD_ROLE && p==='card-qa.config.json' ? importedResearchHash(root,episode,`${episode}/${p}`) ?? sha(path.join(epDir,p)) : sha(path.join(epDir,p))]))
+  const episodeRegistry=regular(root,'episode-registry.json')?read(path.join(root,'episode-registry.json')).episodes?.[episode]:null
+  if(episodeRegistry?.slot_type==='fri'&&episodeRegistry.air_date>='2026-10-23') {
+    for(const role of roles.filter(role=>['weekly_taiwan_watch','weekly_event_review'].includes(role))) {
+      const descriptor=manifest.artifacts?.[role]
+      files.push(...strings(descriptor).filter(p=>/\.json$/u.test(p)))
+      const scope=Object.values(descriptor??{}).find(p=>typeof p==='string'&&p.endsWith('/card-data.json'))
+      if(scope)files.push(`${path.posix.dirname(scope)}/source-map.json`)
+    }
+  }
+  return Object.fromEntries([...new Set(files)].sort().filter(p => regular(epDir, p)).map(p => [p, roles.length===1 && episodeRegistry?.air_date>='2026-10-23' && ['weekly_taiwan_watch','weekly_event_review'].includes(roles[0]) && p==='card-qa.config.json' ? fridayScopedQaHash(root,episode,roles[0]) : roles.length===1 && roles[0]===RESEARCH_CARD_ROLE && p==='card-qa.config.json' ? importedResearchHash(root,episode,`${episode}/${p}`) ?? sha(path.join(epDir,p)) : sha(path.join(epDir,p))]))
 }
 export function cardSubject(root, ep, roles = resolveFridayCardLifecycle(root, ep).owner ? [RESEARCH_CARD_ROLE] : ROLES) { return digest(cardHashes(root, ep, roles)) }
 function sourceBoundReview(ep) { return Number(ep.slice(2)) >= 58 }
@@ -796,10 +818,11 @@ function releaseProvenanceSame(root, ep, state) {
 // The fast --check deliberately does not rerun every gate. Bind the exact
 // receipts those gates approved so an edited review or process receipt cannot
 // keep an ALREADY_VERIFIED label merely because the PNG and source stayed put.
-function releaseEvidenceHashes(root, ep, reviewPaths = []) {
+function releaseEvidenceHashes(root, ep, reviewPaths = [], role = null) {
+  const proofDir=['weekly_taiwan_watch','weekly_event_review'].includes(role)?`data/friday-card-scopes/${ep}/${role}`:ep
   const paths = [...new Set([
-    `${ep}/card-render-receipt.json`, `${ep}/card-process-receipt.json`,
-    `${ep}/visual-signoff.json`, ...reviewPaths,
+    `${proofDir}/card-render-receipt.json`, `${proofDir}/card-process-receipt.json`,
+    `${proofDir}/visual-signoff.json`, ...reviewPaths,
   ])].sort()
   return Object.fromEntries(paths.map(relative => [relative,
     regular(root, relative) ? (reviewPaths.some(p=>p.startsWith(`${fullCardDirectory(ep)}/`)) ? null : importedResearchHash(root,ep,relative)) ?? sha(path.join(root, relative)) : null]))
@@ -807,7 +830,7 @@ function releaseEvidenceHashes(root, ep, reviewPaths = []) {
 function releaseEvidenceSame(root, ep, prior) {
   return prior?.verified_evidence_sha256
     && isDeepStrictEqual(prior.verified_evidence_sha256,
-      releaseEvidenceHashes(root, ep, prior.review_paths))
+      releaseEvidenceHashes(root, ep, prior.review_paths, prior.friday_scope_role))
 }
 function draftIsCurrent(root, ep) {
   try { return read(path.join(root, fridayCardDir(root, ep), 'card-data.json')).draft === true } catch { return false }
@@ -837,7 +860,7 @@ function checkStateStatus(jobDir, workerDir = jobDir) {
     if (['REVIEW_REQUIRED', 'REPAIR_REQUIRED', 'INPUT_BLOCKED', 'WAITING_CARD_INPUT', 'PROTECTED_SOURCE_CHANGED', 'RELEASE_BLOCKED',
       'RELEASE_FROZEN_AWAITING_ATTESTATION', 'FINAL_DISPUTED',
       'SOURCE_DRIFT_REVIEW_REQUIRED', 'INPUT_CHANGED_REVIEW_REQUIRED', 'OUTPUT_CHANGED_REVIEW_REQUIRED',
-      'LAUNCHER_UNAVAILABLE'].includes(state.status)) return { status: state.status, state }
+      'LAUNCHER_UNAVAILABLE','COMPANION_PROMOTION_REQUIRED'].includes(state.status)) return { status: state.status, state }
     return null
   } catch { return { status: 'REVIEW_REQUIRED', state: null, state_invalid: true } }
 }
@@ -852,6 +875,101 @@ export function fullCardSourceSnapshot(root,ep) {
 }
 const RESEARCH_EXECUTION = Symbol('fixed research card execution')
 const FULL_EXECUTION = Symbol('full episode after independent research')
+const FRIDAY_RESEARCH_EXECUTION = Symbol('future Friday sealed research')
+const FRIDAY_COMPANION_EXECUTION = Symbol('future Friday fixed companion execution')
+
+export function fridayHasBoundRepairFinding(root,prior) {
+ if(!prior?.output_sha256||!prior?.source_sha256)return false
+ return [...new Set([...(prior.review_paths??[]),...(prior.draft_review_paths??[])])].some(rel=>{
+  if(typeof rel!=='string'||path.isAbsolute(rel)||rel.split('/').some(p=>!p||p==='.'||p==='..')||!regular(root,rel))return false
+  const file=path.join(root,rel)
+  if(prior.rejected_review_sha256?.[rel]!==sha(file))return false
+  const text=fs.readFileSync(file,'utf8')
+  const proof=prior.draft_review_provenance?.[rel]
+  const findings=text.split(/\r?\n/u).filter(line=>line.startsWith('CARD_DEFECT:'))
+  const anchor=findings.length===1?/^CARD_DEFECT:\s+(.+?\.(?:json|html?|png|jpe?g|md)):(\S[^\r\n]{7,})$/u.exec(findings[0]):null
+  const known=anchor&&[...Object.keys(prior.output_sha256),...Object.keys(prior.source_sha256)].some(p=>p===anchor[1]||path.posix.basename(p)===anchor[1])
+  return proof?.launcher_code===0&&proof.review_sha256===sha(file)&&singleLine(text,'CARD_REVIEW_RUN_NONCE')===proof.nonce
+   &&singleLine(text,'CARD_REVIEW_VERDICT')==='REJECT'
+   &&singleLine(text,'CARD_SUBJECT_SHA256')===digest(prior.output_sha256)
+   &&singleLine(text,'CARD_SOURCE_SHA256')===digest(prior.source_sha256)&&Boolean(known)
+ })
+}
+function fridayScopeContext(options) {
+ if(!FRIDAY_CARD_ROLES.includes(options.role)||options.rescueAuthority!=null||options.reviewedRepairAuthority!=null||options.verifyReviewedOnly)throw Error('FRIDAY_SCOPE_ARGUMENTS')
+ const root=path.resolve(options.podcastDir??DEFAULT_ROOT),current=loadEpisodeContract({podcastDir:root,episodeArg:options.episodeArg??'auto'})
+ if(current.slotType!=='fri'||current.registry.air_date<'2026-10-23'||current.episode<60)throw Error('FRIDAY_SCOPE_NOT_APPLICABLE')
+ const now=options.now??new Date(),window=fridayCardsWindow({airDate:current.registry.air_date,now})
+ return {root,current,ep:current.episodeArg,now,window}
+}
+function fridayScopeResult(role,result) {
+ const verified=['CARDS_VERIFIED','ALREADY_VERIFIED','RESEARCH_CARD_SCOPE_VERIFIED'].includes(result.status)
+ return {...result,friday_scope_api:'friday-card-scope/v1',role,formal:verified,verified,
+  missing:verified?[]:result.waiting_inputs?.flatMap(x=>x.missing??[])??result.input_errors??[result.reason??result.error??result.status],
+  step:verified?'verified':result.step??(result.status==='COMPANION_PROMOTION_REQUIRED'?'draft-accepted-awaiting-promotion':'card-worker'),owner:result.owner??(result.status==='COMPANION_PROMOTION_REQUIRED'?'release-proof-owner':'card-owner')}
+}
+export function fridayCompanionSourceSnapshot(root,ep,role) {
+ if(!['weekly_taiwan_watch','weekly_event_review'].includes(role))throw Error('FRIDAY_COMPANION_ROLE')
+ const completion=verifyResearchCardCompletion(root,ep),brief=read(path.join(root,ep,'cowork/brief.research.json'))
+ const methods=readActiveBoundMethodSnapshots({podcastDir:root,episode:ep}).inputs
+ const methodRoles=new Set(methods.map(x=>x.role))
+ const inputs=[...(brief.required_inputs??[]),...(brief.optional_inputs??[]).filter(x=>x.consumable===true)].filter(x=>!methodRoles.has(x.role))
+ if(inputs.some(x=>/(?:^|\/)(?:draft\.md|broadcast-script\.md|title-and-description\.md)$/u.test(x.path??'')))throw Error('FRIDAY_COMPANION_SCRIPT_DEPENDENCY')
+ const files=new Set([...inputs.map(x=>x.path),...methods.map(x=>x.snapshot_path),completion.path,
+  `${ep}/cowork/brief.research.json`,`${ep}/cowork/source-freeze.json`,`${ep}/cowork/staged/research-pack.md`,
+  `${ep}/cowork/staged/event-review-verdicts.json`,`${ep}/cowork/staged/event-forward-register.json`,
+  `${ep}/audience-brief.json`,`${ep}/cowork/audience-brief-promotion.json`])
+ return Object.fromEntries([...files].sort().map(rel=>[rel,regular(root,rel)?sha(path.join(root,rel)):null]))
+}
+export async function inspectFridayCardScope(options={}) {
+ return runFridayCardScope({...options,check:true})
+}
+export async function runFridayCardScope(options={}) {
+ const {root,current,ep,now,window}=fridayScopeContext(options),role=options.role
+ const waiting=(status,missing,owner='card-owner')=>fridayScopeResult(role,{episode:ep,air_date:current.registry.air_date,status,waiting_inputs:[{role,missing}],step:owner==='research-producer'?'research-completion':'scope-input',owner,model_calls:0})
+ if(window.status==='NOT_DUE')return waiting('NOT_DUE',['尚未到本集盤後15:30'])
+ const check=options.check===true||!window.canProduce
+ if(check&&hasFridayCopy(root,ep))return waiting('REVIEW_REQUIRED',['本集有受控copy amendment；deadline inspector不啟動Chromium或重新跑producer，需專用exact覆核'])
+ try {
+  verifyResearchCardCompletion(root,ep)
+  const brief=read(path.join(root,ep,'cowork/brief.research.json'))
+  if(brief.air_date!==current.registry.air_date||brief.slot_type!=='fri')throw Error('FRIDAY_RESEARCH_AIR_DATE_DRIFT')
+ } catch(error) {return waiting(regular(root,`data/research-card-inputs/${ep}/verified.json`)?'INPUT_BLOCKED':'CONTENT_PENDING',[error.message],'research-producer')}
+ // A dead coordinator does not prove its model process is gone. Inspect only
+ // the fixed card ledgers, never an author child or arbitrary caller path.
+ const cardDirs=[`data/card-jobs/${ep}`,`data/research-card-jobs/${ep}`,fullCardDirectory(ep),...['weekly_taiwan_watch','weekly_event_review'].map(role=>`data/friday-card-scopes/${ep}/${role}`)]
+ for(const directory of cardDirs) {
+  if(!regular(root,`${directory}/latest.json`))continue
+  const state=read(path.join(root,directory,'latest.json')),child=state.active_child
+  if(child&&(!Number.isInteger(child.pgid)||(options.groupAlive??processGroupAlive)(child.pgid)))return waiting('PROCESS_WAITING',[`${directory}：圖卡子程序仍存活或身分未明；不回收它的writer鎖`])
+  if(state.pending_model_launch&&!child)return waiting('REVIEW_REQUIRED',[`${directory}：前次模型啟動結果未明，保留原額度及程序證據`])
+ }
+ const internal={...options,podcastDir:root,episodeArg:ep,now,check,clock:options.clock??(options.now?()=>options.now:()=>new Date())}
+ if(role===RESEARCH_CARD_ROLE) {
+  const owner=resolveFridayCardLifecycle(root,ep)
+  if(!owner.owner) {
+   if(check)return waiting('WAITING_CARD_OWNER',['sealed研究已驗；尚未由固定scope入口綁定card owner'])
+   try {bindResearchCardOwner(root,ep);verifyResearchCardCompletion(root,ep)}
+   catch(error) {return waiting('INPUT_BLOCKED',[error.message])}
+  }
+  return fridayScopeResult(role,await runCardJobInternal(internal,FRIDAY_RESEARCH_EXECUTION))
+ }
+ const helper=await import('./lib/research-card-lane.mjs')
+ if(typeof helper.bindFridayCompanionOwner!=='function'||typeof helper.resolveFridayCompanionLifecycle!=='function')return waiting('HOOK_REQUIRED',['固定companion selector helper仍在施工'])
+ let owner=helper.resolveFridayCompanionLifecycle(root,ep,role)
+ if(!owner.owner) {
+  for(const directory of [`data/card-jobs/${ep}`,fullCardDirectory(ep)]) {
+   if(!regular(root,`${directory}/latest.json`))continue
+   const legacy=read(path.join(root,directory,'latest.json'))
+   if((legacy.attempts??0)>0||(legacy.model_usage_history??[]).some(item=>item.usage_status!=='not_started'))return waiting('INPUT_BLOCKED',['既有付費card/full歷史不能由新companion namespace重設；須先核原role用量'])
+  }
+  if(check)return waiting('WAITING_CARD_OWNER',['sealed研究已驗；此companion owner尚未綁定'])
+  owner=helper.bindFridayCompanionOwner(root,ep,role)
+ }
+ verifyResearchCardCompletion(root,ep)
+ return fridayScopeResult(role,await runCardJobInternal(internal,{kind:FRIDAY_COMPANION_EXECUTION,role,directory:owner.directory}))
+}
+
 
 export async function runCardJob(options = {}) {
   if(options.rescueAuthority != null || options.reviewedRepairAuthority != null)return runCardJobInternal(options)
@@ -1016,16 +1134,20 @@ export async function runCardJob(options = {}) {
 async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = null, now = new Date(), check = false,
   episodeArg = 'auto', verifyReviewedOnly = false, rescueAuthority = null, reviewedRepairAuthority = null,
   runner = runChild, groupAlive = processGroupAlive, diskSpace = null, producerBusy = releaseProducerBusy,
-  verifySelectionReport = null, inspectMainline = inspectResearchMainlinePreflight, marketProjection = resolveWednesdayMarketProjection, afterChild = () => {} } = {}, capability = null) {
-  const researchOnly = capability === RESEARCH_EXECUTION
-  const fullContinuation = capability === FULL_EXECUTION
-  const jobDirectory = ep => researchOnly ? resolveFridayCardLifecycle(root,ep).directory : fullContinuation ? fullCardDirectory(ep) : `data/card-jobs/${ep}`
-  const currentSources = (root,ep) => fullContinuation ? fullCardSourceSnapshot(root,ep) : cardSourceSnapshot(root,ep)
-  const currentReviewedSources = (root,ep,prior) => fullContinuation ? fullCardSourceSnapshot(root,ep) : reviewedCardSourceSnapshot(root,ep,prior)
-  const scopedState = value => researchOnly && value ? { ...value, status: value.status === 'RESEARCH_CARD_SCOPE_VERIFIED' ? 'CARDS_VERIFIED' : value.status } : value
-  const persistState = (file, value) => atomic(file, researchOnly ? { ...value, schema_version: RESEARCH_CARD_SCHEMA, role: RESEARCH_CARD_ROLE,
-    status: value.status === 'CARDS_VERIFIED' ? 'RESEARCH_CARD_SCOPE_VERIFIED' : value.status } : value)
-  const inspectSets = (root, contract) => inspectCardSets(root, contract).filter(s => !researchOnly || s.role === RESEARCH_CARD_ROLE)
+  verifySelectionReport = null, inspectMainline = inspectResearchMainlinePreflight, marketProjection = resolveWednesdayMarketProjection, afterChild = () => {}, clock = () => new Date() } = {}, capability = null) {
+  const companionRole=capability?.kind===FRIDAY_COMPANION_EXECUTION?capability.role:null
+  const futureFriday=capability===FRIDAY_RESEARCH_EXECUTION||Boolean(companionRole)
+  const researchOnly=capability===RESEARCH_EXECUTION||capability===FRIDAY_RESEARCH_EXECUTION
+  const scopeOnly=researchOnly||Boolean(companionRole)
+  const scopeRole=companionRole??RESEARCH_CARD_ROLE
+  const fullContinuation=capability===FULL_EXECUTION
+  const roundLimit=futureFriday?1:AUTOMATIC_ROUNDS
+  const jobDirectory=ep=>companionRole?capability.directory:researchOnly?resolveFridayCardLifecycle(root,ep).directory:fullContinuation?fullCardDirectory(ep):`data/card-jobs/${ep}`
+  const currentSources=(root,ep)=>companionRole?fridayCompanionSourceSnapshot(root,ep,companionRole):fullContinuation?fullCardSourceSnapshot(root,ep):cardSourceSnapshot(root,ep)
+  const currentReviewedSources=(root,ep,prior)=>companionRole?fridayCompanionSourceSnapshot(root,ep,companionRole):fullContinuation?fullCardSourceSnapshot(root,ep):reviewedCardSourceSnapshot(root,ep,prior)
+  const scopedState=value=>researchOnly&&value?{...value,status:value.status==='RESEARCH_CARD_SCOPE_VERIFIED'?'CARDS_VERIFIED':value.status}:value
+  const persistState=(file,value)=>atomic(file,companionRole?{...value,schema_version:'friday-companion-card/v1',role:companionRole}:researchOnly?{...value,schema_version:RESEARCH_CARD_SCHEMA,role:RESEARCH_CARD_ROLE,status:value.status==='CARDS_VERIFIED'?'RESEARCH_CARD_SCOPE_VERIFIED':value.status}:value)
+  const inspectSets=(root,contract)=>inspectCardSets(root,contract).filter(s=>!scopeOnly||s.role===scopeRole)
   const root = path.resolve(podcastDir)
   const rescue = rescueAuthority === null ? null
     : (await import('./lib/ep64-card-rescue-authority.mjs')).requireEp64CardAuthority(rescueAuthority, root)
@@ -1049,7 +1171,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
       const gates = [...cardGatesFor(current.slotType, current.episode), ...(researchOnly ? [] : ['check-ep-deliverables'])].map(gate => {
         const args = gate === 'check-ep-deliverables'
           ? [path.join(root, current.episodeArg), '--slot', current.slotType]
-          : [current.episodeArg, ...(researchOnly ? ['--research-role', RESEARCH_CARD_ROLE] : [])]
+          : [current.episodeArg, ...(scopeOnly ? ['--research-role', scopeRole] : [])]
         const run = spawnSync(process.execPath, [path.join(root, 'tools', `${gate}.mjs`), ...args], { cwd: root, encoding: 'utf8', env: process.env })
         return { gate, code: run.status ?? 1, ...(run.status === 0 ? {} : { error: (run.stderr || run.stdout || run.error?.message || '').slice(-2500) }) }
       })
@@ -1096,7 +1218,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     } catch {}
   }
   const inventory = inspectSets(root, current)
-  const expectedRoles = researchOnly ? [RESEARCH_CARD_ROLE] : current.type.required_artifact_roles.filter(role => !NON_CARD_ROLES.includes(role))
+  const expectedRoles = scopeOnly ? [scopeRole] : current.type.required_artifact_roles.filter(role => !NON_CARD_ROLES.includes(role))
   const base = { episode: current.episodeArg, air_date: current.registry.air_date, slot_type: current.slotType,
     exception: current.registry.exception, expected_roles: expectedRoles,
     sets: inventory, scope: 'card-production-only; does not imply recording, Notion or publishing' }
@@ -1140,7 +1262,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
           const unchanged = prior.input_sha256 === sha(path.join(root, current.episodeArg, 'cowork/brief.research.json'))
             && digest(prior.source_sha256) === sourceDigest && digest(prior.output_sha256) === subject
             && inventory.every(s => s.status === 'PRESENT_UNVERIFIED')
-            && (current.slotType !== 'fri' || current.episode < FIRST_GENERIC_RELEASE_EPISODE || (fullContinuation && releaseEvidenceSame(root,current.episodeArg,prior))
+            && (current.slotType !== 'fri' || current.episode < FIRST_GENERIC_RELEASE_EPISODE || ((fullContinuation||companionRole) && releaseEvidenceSame(root,current.episodeArg,prior))
               || (releaseEvidenceSame(root, current.episodeArg, prior)
                 && releaseCompleted(root, current.episodeArg, prior.review_paths)
                 && releaseProvenanceSame(root, current.episodeArg, prior)))
@@ -1213,7 +1335,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
   if (current.episode < 55 || !['planned', 'in_production', 'published'].includes(current.registry.status)
     || (verifyReviewedOnly && (current.registry.air_date > date
       || (current.registry.air_date === date && hour < 23)))) return { ...base, status: 'NOT_DUE' }
-  if (!verifyReviewedOnly && (current.registry.air_date > date
+  if (!futureFriday && !verifyReviewedOnly && (current.registry.air_date > date
     || (current.registry.air_date === date && hour < 15))) return { ...base, status: 'NOT_DUE' }
   if (!verifyReviewedOnly && !rescue && !lateTerminalWindow && !lateIssuedWindow && !inFlightReleaseResume && (current.registry.air_date < date
     || (current.registry.air_date === date && hour >= 23))) {
@@ -1230,7 +1352,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
       verifiedSourceChanged = Boolean(lastVerified && lastVerified !== sourceDigest)
       stillVerified = prior?.status === 'CARDS_VERIFIED'
         && inventory.every(s => s.status === 'PRESENT_UNVERIFIED')
-        && (current.slotType !== 'fri' || current.episode < FIRST_GENERIC_RELEASE_EPISODE || (fullContinuation && releaseEvidenceSame(root,current.episodeArg,prior))
+        && (current.slotType !== 'fri' || current.episode < FIRST_GENERIC_RELEASE_EPISODE || ((fullContinuation||companionRole) && releaseEvidenceSame(root,current.episodeArg,prior))
           || (releaseEvidenceSame(root, current.episodeArg, prior)
             && releaseCompleted(root, current.episodeArg, prior.review_paths)
             && releaseProvenanceSame(root, current.episodeArg, prior)))
@@ -1257,7 +1379,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
   }
   const ep = current.episodeArg
   try {
-    if (!researchOnly) {
+    if (!scopeOnly) {
       fs.lstatSync(path.join(root, ep, AUTHOR_TRANSACTION_RELATIVE))
       if (!rescue && !reviewedRepair) return { ...base, status: 'AUTHOR_TRANSACTION_BLOCKED' }
     }
@@ -1265,7 +1387,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     if (error.code !== 'ENOENT') return { ...base, status: 'AUTHOR_TRANSACTION_BLOCKED', error: error.message }
   }
   try {
-    if (!researchOnly) fs.lstatSync(path.join(root, ep, 'cowork/inbox-transaction.json'))
+    if (!scopeOnly) fs.lstatSync(path.join(root, ep, 'cowork/inbox-transaction.json'))
     else throw Object.assign(new Error(), { code: 'ENOENT' })
     return { ...base, status: 'INBOX_TRANSACTION_BLOCKED' }
   } catch (error) {
@@ -1280,7 +1402,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     return { ...base, status: 'INPUT_BLOCKED', input_errors: ['已消費 research brief 缺 source-freeze；不可在播出日後重建或跳過版本證據'] }
   }
   let boundResearchVerification = null
-  if (verifyReviewedOnly || researchOnly) {
+  if (verifyReviewedOnly || scopeOnly) {
     try {
       boundResearchVerification = await verifyBoundCardResearchInputs(root, ep, verifySelectionReport)
     } catch (error) {
@@ -1332,6 +1454,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
   let inFlight = null
   try {
   let prior = fs.existsSync(statePath) ? scopedState(read(statePath)) : null
+  if(futureFriday&&!prior&&fs.readdirSync(jobDir).some(name=>/^(?:attempt-\d+\.log|(?:producer|reviewer|claude-review|codex-review)-\d+\.md|companion-content-[a-f0-9]+\.json)$/u.test(name)))return {...base,status:'INPUT_BLOCKED',reason:'scope_receipt_missing',model_calls:0,next_action:'scope已有模型／審核原件但latest缺失；保留原用量，不開新額度。'}
   if (!prior && fullContinuation) {
     const started = path.join(jobDir, 'continuation-started.json')
     const modelArtifacts = /^(?:attempt-\d+\.log|(?:claude|codex)-manual-draft-confirm-\d+\.md|manual-(?:claude|codex)-attested-[a-f0-9]{16}\.md|draft-acceptance(?:-manual-[a-f0-9]{16}|-\d+)\.json)$/u
@@ -1343,14 +1466,14 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
   if(fullContinuation) {
     const imported=readResearchImport(root,ep)
     const spent=(prior.model_usage_history??[]).filter(x=>['claude-card-production','codex-card-review','claude-final-review'].includes(x.label)).map(x=>x.attempt).filter(Number.isInteger)
-    if(!Number.isInteger(prior.attempts)||prior.attempts<Math.max(imported.attempts,...spent)||prior.attempts>AUTOMATIC_ROUNDS||prior.inherited_attempts!==imported.attempts)return {...base,status:'INPUT_BLOCKED',reason:'full_episode_budget_drift',model_calls:0}
+    if(!Number.isInteger(prior.attempts)||prior.attempts<Math.max(imported.attempts,...spent)||prior.attempts>roundLimit||prior.inherited_attempts!==imported.attempts)return {...base,status:'INPUT_BLOCKED',reason:'full_episode_budget_drift',model_calls:0}
   }
   if (!prior && researchOnly && regular(root, `data/card-jobs/${ep}/latest.json`)) {
     const inherited = read(path.join(root, `data/card-jobs/${ep}/latest.json`))
     prior = { attempts: inherited.attempts ?? 0, inherited_attempts: inherited.attempts ?? 0, model_usage_history: [],
       legacy_accounting_ref: {path:`data/card-jobs/${ep}/latest.json`,sha256:sha(path.join(root, `data/card-jobs/${ep}/latest.json`))} }
   }
-  if ((researchOnly || fullContinuation) && prior?.pending_model_launch && !prior.active_child) {
+  if ((scopeOnly || fullContinuation) && prior?.pending_model_launch && !prior.active_child) {
     return {...base,status:'REVIEW_REQUIRED',reason:'model_launch_outcome_unknown',model_calls:0,
       next_action:'前次模型啟動尚無 child 身分或 terminal receipt；先核對原 launcher／程序，不自動重買。'}
   }
@@ -1395,6 +1518,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
       ...(prior?.manual_draft_confirm_launches ? { manual_draft_confirm_launches: prior.manual_draft_confirm_launches } : {}),
       ...(prior?.manual_draft_confirm_binding ? { manual_draft_confirm_binding: prior.manual_draft_confirm_binding } : {}),
       ...(prior?.reason === 'manual_draft_confirmation_rejected' ? { reason: prior.reason } : {}),
+      ...(futureFriday&&prior?.rejected_review_sha256?{rejected_review_sha256:prior.rejected_review_sha256}:{}),
       ...(Number.isInteger(prior?.manual_draft_confirm_total_launches)
         ? { manual_draft_confirm_total_launches: prior.manual_draft_confirm_total_launches } : {}),
       ...(prior?.model_usage_history ? { model_usage_history: prior.model_usage_history } : {}),
@@ -1413,6 +1537,11 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     return blocked
   }
   let sourceDigest = digest(sourceHashes)
+  if(companionRole&&prior?.status==='COMPANION_PROMOTION_REQUIRED') {
+    const sameSource=digest(prior.source_sha256)===sourceDigest
+    const sameOutput=digest(prior.output_sha256)===cardSubject(root,ep,[companionRole])
+    return {...prior,...base,status:!sameSource?'INPUT_CHANGED_REVIEW_REQUIRED':!sameOutput?'OUTPUT_CHANGED_REVIEW_REQUIRED':prior.status,model_calls:0}
+  }
   const sourcesSame = prior?.source_sha256 && digest(prior.source_sha256) === digest(sourceHashes)
   const verifiedDigest = prior?.last_verified_source_digest
     ?? (prior?.status === 'CARDS_VERIFIED' && prior.source_sha256 ? digest(prior.source_sha256) : null)
@@ -1438,8 +1567,9 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     }
   }
   let attempt = (prior?.attempts ?? 0) + 1
-  const result = { ...base, ...(fullContinuation ? {inherited_attempts:prior.inherited_attempts,research_import_sha256:prior.research_import_sha256} : {}), ...(prior?.legacy_accounting_ref ? {legacy_accounting_ref:prior.legacy_accounting_ref,inherited_attempts:prior.inherited_attempts}:{}), input_sha256: inputSha, source_sha256: sourceHashes, attempts: prior?.attempts ?? 0, started_at: now.toISOString(), status: 'CHECKING_INPUT', steps: [], model_usage_history: prior?.model_usage_history ?? [],
+  const result = { ...base, ...(companionRole?{friday_scope_role:companionRole}:{}), ...(fullContinuation ? {inherited_attempts:prior.inherited_attempts,research_import_sha256:prior.research_import_sha256} : {}), ...(prior?.legacy_accounting_ref ? {legacy_accounting_ref:prior.legacy_accounting_ref,inherited_attempts:prior.inherited_attempts}:{}), input_sha256: inputSha, source_sha256: sourceHashes, attempts: prior?.attempts ?? 0, started_at: now.toISOString(), status: 'CHECKING_INPUT', steps: [], model_usage_history: prior?.model_usage_history ?? [],
     ...(prior?.draft_acceptance ? {draft_acceptance:prior.draft_acceptance} : {}),
+    ...(futureFriday&&prior?.rejected_review_sha256?{rejected_review_sha256:prior.rejected_review_sha256}:{}),
     ...(prior?.draft_review_paths ? {draft_review_paths:prior.draft_review_paths} : {}),
     ...(prior?.draft_review_provenance ? {draft_review_provenance:prior.draft_review_provenance} : {}),
     ...(reviewedRepair ? { reviewed_repair_id: reviewedRepair.renderProofRepairId ?? reviewedRepair.id } : prior?.reviewed_repair_id ? { reviewed_repair_id: prior.reviewed_repair_id } : {}),
@@ -1453,7 +1583,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     ...(prior?.manual_draft_confirm_binding ? { manual_draft_confirm_binding: prior.manual_draft_confirm_binding } : {}),
     ...(Number.isInteger(prior?.manual_draft_confirm_total_launches)
       ? { manual_draft_confirm_total_launches: prior.manual_draft_confirm_total_launches } : {}),
-    ...(current.slotType === 'fri' && current.episode >= 58
+    ...(!companionRole && current.slotType === 'fri' && current.episode >= 58
       && regular(root, 'data/strategy-evaluation/research-mainline-shadow-index.json')
       ? { effective_policy_ref: effectiveCardPolicyRef(root,
         read(path.join(root, 'data/strategy-evaluation/research-mainline-shadow-index.json')), ep) }
@@ -1486,7 +1616,11 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
   persist()
   const activeLog = () => path.join(jobDir, reviewedRepair ? `reviewed-repair-${reviewedRepair.id}.log` : `attempt-${attempt}.log`)
   const exec = async (label, file, args, cwd = root, env = process.env) => {
-    if (researchOnly && /check-(?:card-|visual-signoff)/u.test(path.basename(args[0] ?? '')) && !args.includes('--research-role')) args = [...args, '--research-role', RESEARCH_CARD_ROLE]
+    if(futureFriday&&MODEL_STEPS.has(label)&&!fridayCardsWindow({airDate:current.registry.air_date,now:clock()}).canProduce) {
+      result.status='REVIEW_REQUIRED';result.reason='friday_model_deadline_reached';result.model_calls=result.steps.filter(s=>MODEL_STEPS.has(s.label)).length;persist()
+      throw Error('FRIDAY_MODEL_DEADLINE_REACHED')
+    }
+    if (scopeOnly && /check-(?:card-|visual-signoff)/u.test(path.basename(args[0] ?? '')) && !args.includes('--research-role')) args = [...args, '--research-role', scopeRole]
     if (reviewedRepair) {
       reviewedRepair.assertCurrent()
       if (['claude-card-production', 'codex-card-review', 'claude-final-review'].includes(label)) throw Error('EP64_REVIEWED_REPAIR_RENDER_FORBIDDEN')
@@ -1494,16 +1628,16 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     const log = activeLog()
     const offset = fs.existsSync(log) ? fs.statSync(log).size : 0
     const started = Date.now()
-    if ((researchOnly || fullContinuation) && MODEL_STEPS.has(label)) { result.pending_model_launch = {label,attempt,started_at:new Date().toISOString()}; persist() }
+    if ((scopeOnly || fullContinuation) && MODEL_STEPS.has(label)) { result.pending_model_launch = {label,attempt,started_at:new Date().toISOString()}; persist() }
     let draftLaunch = null
-    if (researchOnly && ['claude-card-production', 'codex-card-review', 'claude-final-review'].includes(label)) {
+    if (scopeOnly && ['claude-card-production', 'codex-card-review', 'claude-final-review'].includes(label)) {
       const name = label === 'claude-card-production' ? 'claude-review' : label === 'codex-card-review' ? 'codex-review' : 'claude-final-review'
       const relative = path.relative(root, path.join(jobDir, `${name}-${attempt}.md`))
       const nonce = crypto.randomBytes(16).toString('hex')
       draftLaunch = { relative, nonce, before: regular(root,relative) ? sha(path.join(root,relative)) : null }
       result.draft_review_provenance ??= {}
       result.draft_review_provenance[relative] = { nonce, launcher_code: null, review_sha256: null }
-      fs.appendFileSync(args.at(-1), `\n只在你實際看過同版 1080/240 並接受後，原文另附 CARD_REVIEW_RUN_NONCE: ${nonce}。不得複製另一方簽名。\n`)
+      fs.appendFileSync(args.at(-1), futureFriday ? `\n完成本次獨立核對後，ACCEPT或REJECT都必須在自己的原文附唯一 CARD_REVIEW_RUN_NONCE: ${nonce}；REJECT另寫CARD_DEFECT: 檔案:定位與真缺陷，不得複製另一方簽名。\n` : `\n只在你實際看過同版 1080/240 並接受後，原文另附 CARD_REVIEW_RUN_NONCE: ${nonce}。不得複製另一方簽名。\n`)
       persist()
     }
     const response = await runner(file, args, { cwd, log, env: { ...env, JCV_CARD_WRITER_LEASE: writerLease },
@@ -1548,13 +1682,13 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
   const verifyGates = async () => {
     if (fullContinuation) readResearchImport(root,ep)
     let good = true
-    for (const gate of cardGatesFor(current.slotType, current.episode)) {
-      if (!await exec(gate, process.execPath, [path.join(root, `tools/${gate}.mjs`), ep, ...(researchOnly ? ['--research-role', RESEARCH_CARD_ROLE] : [])])) good = false
+    for (const gate of companionRole?CARD_GATES:cardGatesFor(current.slotType, current.episode)) {
+      if (!await exec(gate, process.execPath, [path.join(root, `tools/${gate}.mjs`), ep, ...(scopeOnly ? ['--research-role', scopeRole] : [])])) good = false
     }
     if (fullContinuation) readResearchImport(root,ep)
     return good
   }
-  const releaseLane = releaseLaneFor(current) && !fullContinuation
+  const releaseLane = releaseLaneFor(current) && !fullContinuation && !companionRole
   // EP60+ Friday, after both reviewers accepted the exact draft: the producer
   // promotes (idempotently resuming its own receipt), then Claude and Codex
   // each sign a read-only attestation of the promoted subject and source.
@@ -1573,7 +1707,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     const releasedSources = currentSources(root, ep)
     const releasedDigest = digest(releasedSources)
     result.source_sha256 = releasedSources
-    const baseline = snapshot(root, ep, researchOnly)
+    const baseline = snapshot(root, ep, scopeOnly)
     const subject = cardSubject(root, ep, inventory.map(s => s.role))
     // Promotion changes the Friday HTML (marker), card-data and adds
     // published-calls; the draft receipts bound the draft bytes. The card
@@ -1656,7 +1790,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
         persist()
       }
     }
-    const changed = Object.entries(baseline).filter(([relative, hash]) => snapshot(root, ep, researchOnly)[relative] !== hash).map(([relative]) => relative)
+    const changed = Object.entries(baseline).filter(([relative, hash]) => snapshot(root, ep, scopeOnly)[relative] !== hash).map(([relative]) => relative)
     if (changed.length || digest(currentSources(root, ep)) !== releasedDigest) {
       result.status = 'PROTECTED_SOURCE_CHANGED'
       result.changed = changed
@@ -1760,7 +1894,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
   if (!verifyReviewedOnly && !((researchOnly && verifiedDigest) || adoptedResearchContinuation || fullContinuation) && current.slotType === 'fri' && !await exec('research-output-check', process.execPath, [path.join(root, 'tools/check-cowork-staged.mjs'), '--episode', ep, '--phase', 'research', '--check'])) {
     result.status = 'INPUT_BLOCKED'; persist(); return result
   }
-  if (current.slotType === 'fri' && Number(ep.slice(2)) >= 58) {
+  if (!companionRole && current.slotType === 'fri' && Number(ep.slice(2)) >= 58) {
     const finalizationError = fridayFinalizationInputError(root, ep)
     if (finalizationError) {
       result.status = 'WAITING_CARD_INPUT'
@@ -1798,7 +1932,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
   // After the automatic budget is exhausted, a scoped human repair can be
   // accepted without buying another model round. Both reviewers must sign the
   // exact current pixels and (from EP58) the exact current research snapshot.
-  if (((prior?.attempts ?? 0) >= AUTOMATIC_ROUNDS || verifyReviewedOnly)
+  if (((prior?.attempts ?? 0) >= roundLimit || verifyReviewedOnly)
     && inventory.every(s => s.status === 'PRESENT_UNVERIFIED')) {
     const subject = cardSubject(root, ep, inventory.map(s => s.role))
     const candidates = [prior?.review_paths ?? [], [
@@ -1832,6 +1966,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     const [manualClaude, manualCodex] = candidates[1]
     if ((fullContinuation || (releaseLane && !releaseStage(root, ep))) && !verifiedDigest
       && [manualClaude, manualCodex].every(p => regular(root, p))) {
+      if(futureFriday&&!fridayHasBoundRepairFinding(root,prior)){result.status='REPAIR_REQUIRED';result.reason='bound_real_defect_required';persist();return result}
       if(fullContinuation)attempt=prior?.attempts ?? 0
       const projectionDigest = draftProjectionDigest(root, ep)
       const owned = ['frozen-calls.json', 'forecast-contracts.json', 'published-calls.json'].map(name => `${ep}/${name}`)
@@ -2079,14 +2214,14 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
   // must not silently buy a third review.
   const waiting = inventory.filter(s => s.status !== 'PRESENT_UNVERIFIED' && s.input_missing?.length)
   const actionable = inventory.filter(s => s.status !== 'PRESENT_UNVERIFIED' && !s.input_missing?.length)
-  if ((prior?.attempts ?? 0) >= AUTOMATIC_ROUNDS && waiting.length) {
+  if ((prior?.attempts ?? 0) >= roundLimit && waiting.length) {
     result.status = 'WAITING_CARD_INPUT'
     result.model_calls = 0
     result.waiting_inputs = waiting.map(s => ({ role: s.role, label: s.label, missing: s.input_missing.map(p => `${ep}/${p}`) }))
     result.next_action = '圖卡模型額度已用完，但先決來源仍缺；來源正式核對後交 Code 定點修卡並重簽兩方當版審核，不自動購買第三輪。'
     persist(); return result
   }
-  if ((prior?.attempts ?? 0) >= AUTOMATIC_ROUNDS) {
+  if ((prior?.attempts ?? 0) >= roundLimit) {
     result.status = 'REPAIR_REQUIRED'
     result.reason = 'automatic_review_budget_exhausted'
     result.next_action = fullContinuation
@@ -2101,11 +2236,11 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
   // file appears runs it. This never resets or adds rounds.
   // The first paid round may build independent sets in parallel, but never
   // spend it merely asking for a carousel whose scanner has not issued yet.
-  if (waiting.length && (attempt >= AUTOMATIC_ROUNDS || actionable.length === 0)) {
+  if (waiting.length && (attempt >= roundLimit || actionable.length === 0)) {
     result.status = 'WAITING_CARD_INPUT'
     result.model_calls = 0
     result.waiting_inputs = waiting.map(s => ({ role: s.role, label: s.label, missing: s.input_missing.map(p => `${ep}/${p}`) }))
-    result.next_action = `${attempt >= AUTOMATIC_ROUNDS ? '最後一輪' : '第一輪'}自動圖卡保留給有來源的工作：${waiting.map(s => `${s.label} 缺 ${s.input_missing.join('、')}`).join('；')}。`
+    result.next_action = `${attempt >= roundLimit ? '最後一輪' : '第一輪'}自動圖卡保留給有來源的工作：${waiting.map(s => `${s.label} 缺 ${s.input_missing.join('、')}`).join('；')}。`
       + `掃描器在播出日 20:00 前拒跑；本機 release 排程每五分鐘重試，20:00 後接住正式發行。若排程失敗，Code 才手動跑 /bin/bash tools/podcast-release-trigger.sh（同一把 producer lock）；產出後下一個 tick 自動接續，不重置額度。`
     persist(); return result
   }
@@ -2151,7 +2286,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     return result
   }
   result.attempts = attempt; result.status = 'RUNNING'; persist()
-  let before = snapshot(root, ep, researchOnly)
+  let before = snapshot(root, ep, scopeOnly)
   const requirements = fullContinuation ? `本集三組全部複審。只產製 weekly_taiwan_watch、weekly_event_review；friday_carousel 及 research-import.json 所綁研究原件、收據、費用、QA 既有 scope 唯讀，不重畫、不重買。沿用原 manifest 增加剩餘兩組，shared receipt 只走既有 scope-extension 審查入口。` : waiting.length && attempt === 1
     ? `本集 ${ep} (${current.registry.air_date}) 第一輪只做有資料的缺件：${actionable.map(s => s.role).join('、')}。${waiting.map(s => `${s.role} 缺 ${s.input_missing.join('、')}`).join('；')}，這輪不得繪製、推定名單或拿前集代替。整集最終仍須交齊 ${inventory.map(s => s.role).join('、')}，缺料那組留到上游定案後的下一輪。`
     : `本集 ${ep} (${current.registry.air_date}) 的全部 ${inventory.length} 組圖卡：${inventory.map(s => s.role).join('、')}。`
@@ -2176,9 +2311,13 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
   if (sectorVerdictRound) shared += `${sectorVerdictInstruction(ep, `EP${current.episode}`)}\n`
   if (waiting.length && attempt === 1) shared = shared.replace(`第一組完成後繼續其他組；本集 ${inventory.length} 組全部列入 manifest，再做全體收據。`, '只完成本輪有來源的 scope；缺上游組不繪製、不登記為已完成，整集收據維持未完成。')
   if (fullContinuation) shared += `\n簽名工具改用 node tools/run-podcast-card-job.mjs --full-episode-subject ${ep}；簽全部三組，不能沿用 research scope 簽名。不得執行 Friday renderer 或改研究 scope 收據；新增 scope 按既有 check-card-source-alignment --scope-extend 雙方確認。\n`
-  if (researchOnly) shared += `\n固定獨立研究角色 friday_carousel；不得產製或簽其他兩組，不讀 draft.md、broadcast-script.md 或 title。所有 check-card-source-alignment/check-card-process/check-visual-signoff/check-card-qa 命令須附 --research-role friday_carousel（包含 --record 與 --init）。保留完整 deliverables 其餘角色，不能縮整集母體。四頁各實看 1080 與 240，原件雙審、source-freeze、日曆、mainline、QA 一項不省。\n`
+  if (scopeOnly) shared += `\n固定獨立scope ${scopeRole}；只產製或簽這一組，不讀 draft.md、broadcast-script.md 或 title。所有 check-card-source-alignment/check-card-process/check-visual-signoff/check-card-qa 命令須附 --research-role ${scopeRole}（包含 --record 與 --init）。保留完整 deliverables 其餘角色，不能縮整集母體。四頁各實看 1080 與 240，原件雙審、source-freeze、日曆、mainline、QA 一項不省。\n`
   const producerBrief = path.join(jobDir, `producer-${attempt}.md`)
+  if(companionRole) shared = `${methodRead}\n本集 ${ep} ${current.registry.air_date} 只產製 ${companionRole}（${seriesProfile(companionRole).seriesDirName}）。原料是${briefPath}及已seal的cowork/staged/research-pack.md、event-forward-register/event-review-verdicts與required_inputs exact原件。不得等稿件、title、carousel、selection或issuance。禁止修改任何稿件、研究來源、registry、tools、排程、已錄/已發布事實。不得捏造新聞、數字、抓取時間、reviewers或批准。\n在本組canonical目錄建立calendar-feed/calendar/editorial及source-map，editorial.review保持pending/reviewers=[]/approved_at=null；由既有collect-weekly-taiwan-watch-calendar、build-weekly-taiwan-watch --stage review、render-weekly-taiwan-watch --stage review出同版1080/240草稿；使用--episode ${ep} --series-dir ${ep}/${seriesProfile(companionRole).seriesDirName}。deliverables只合併本role descriptor，保留其他role原樣。卡面逐數字核原件，兩位只各簽自己的真內容審核；不得預填另一位批准或用final gate缺pending批准當內容缺陷。正式升格/四個--research-role ${companionRole} gates由受控producer在雙簽之後處理，本輪不假稱正式。\n審核原文放${jobDir}/claude-review-${attempt}.md；末行CARD_REVIEW_VERDICT: ACCEPT或REJECT，並用node tools/run-podcast-card-job.mjs --friday-scope-subject ${ep} ${companionRole}照實簽CARD_SUBJECT_SHA256及CARD_SOURCE_SHA256。${fridayCardReviewInstructions(companionRole)}`
+  if (futureFriday) shared += `\n${inventory.map(s=>fridayCardReviewInstructions(s.role)).join('\n')}\n內容review只一輪；REJECT時必寫 CARD_DEFECT: 路徑:定位與真缺陷，並附當版CARD_SUBJECT_SHA256/CARD_SOURCE_SHA256。任何script/title只屬另一條線，不得讀寫。`
+  if(companionRole) shared=shared.replaceAll(`--subject ${ep}`,`--friday-scope-subject ${ep} ${companionRole}`)
   fs.writeFileSync(producerBrief, `${shared}\n你是 Claude Code 主責產製者。反駁只做一組/只跑gate算完成的想法。查看已完成部分避免重做，${waiting.length && attempt === 1 ? '完成本輪有來源的 scope；缺上游組等待下一輪' : '完成所有 scope'}。${attempt > 1 ? `先互讀 ${jobDir}/codex-review-${attempt - 1}.md，逐項同意或提出具體反證並解決分歧。` : ''}你只能記自己的審核，Codex 下一階段會獨立反證。最終原文寫 ${jobDir}/claude-review-${attempt}.md。`)
+  if(companionRole) fs.writeFileSync(producerBrief,`${shared}\n你是Claude本組產製者；只記自己的真內容審核，不簽Codex，不提前批准。`)
   const produced = await exec('claude-card-production', '/bin/bash', [path.join(workspaceRoot, 'scripts/launch-claude.sh'), '--local', producerBrief], workspaceRoot, { ...process.env, ...CLAUDE_MODEL_ENV, CLAUDE_LOCAL_OUTPUT_FORMAT: 'json' })
   // EP60+: the model renders a draft only. Both reviewers must accept the
   // exact draft before the deterministic producer writes anything canonical.
@@ -2197,7 +2336,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     return []
   }
   if (releaseRound) {
-    const touched = Object.entries(snapshot(root, ep, researchOnly)).filter(([relative, hash]) => before[relative] !== hash).map(([relative]) => relative)
+    const touched = Object.entries(snapshot(root, ep, scopeOnly)).filter(([relative, hash]) => before[relative] !== hash).map(([relative]) => relative)
     const drift = touched.length ? [] : rebaselineDraft()
     if (touched.length || drift.length) {
       result.status = 'PROTECTED_SOURCE_CHANGED'
@@ -2212,10 +2351,14 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     ? `${methodRead}\n本集 ${ep} (${current.registry.air_date}) 驗收範圍：${inventory.map(s => s.role).join('、')}；本輪缺上游者只記缺件，不補畫。原料入口 ${briefPath}。先看本輪實際圖片、card-data 與 ${cardFormatReference}${current.slotType === 'fri' ? ' §4.1' : ''}；有 source-map 的系列讀當版 source-map，週五族群風向沒有該檔時依 card-data.generated_from 及正式 issuance／settlement 逐項追到已驗來源與 SHA，不得要求它補一份不存在的 source-map。只查卡面實際主張及其關鍵反證，不重讀與卡面無關的整包原始檔，也不執行產製任務。四項分開下判斷：①每個數字／公司／日期與來源是否一致；②承諾的組數、正式發行名單及前週公開母體是否齊全；③交易日、政策版本與開獎期間是否正確；④逐張 1080／240 的可讀性、觀點與口吻。任何應有來源缺失、具體反證或卡面未看見即 REJECT，附檔名與定點修法；不得以省時為由略過既有 gate、改 SHA 或冒充實看。${current.slotType === 'fri' ? 'Q1 只認正式 research-mainline issuance；Q2–Q4 核對 final scanner。v3 以次週首個交易日開盤到同週最後交易日收盤，休市日不可當成交日；EP60+ 再用官方日曆與 resolveResearchMainlineExecutionWindow 獨立重算卡面的「下週＝」、card-data 與 contracts，不能只看它們互相一致。' : ''}禁止改廣播稿、標題敘述、研究 brief、canonical、registry、tools、排程、Notion 或已發圖卡。`
     : shared
   if (fullContinuation) reviewerContext += `\n全部三組複審；只讀已匯入的研究 scope；不得重畫。簽名工具 node tools/run-podcast-card-job.mjs --full-episode-subject ${ep}。新增 scope 使用既有 scope-extension 審查。`
-  if (researchOnly) reviewerContext += '\n固定獨立研究角色 friday_carousel；所有來源／製程／視覺／QA gate（含 --record／--init）一律附 --research-role friday_carousel。不讀寫稿件，不要求另兩組完成，也不把 scope PASS 當成整集完成。'
+  if (scopeOnly) reviewerContext += `\n固定獨立scope ${scopeRole}；所有來源／製程／視覺／QA gate（含 --record／--init）一律附 --research-role ${scopeRole}。不讀寫稿件，不要求另兩組完成，也不把 scope PASS 當成整集完成。`
+  if(companionRole) reviewerContext = `${methodRead}\n只讀獨立核${ep}/${seriesProfile(companionRole).seriesDirName}的當版pending草稿與source-map/原件。逐數字、公司、日期、事件沿革與觀點核對；1080/240逐張實看。不得改圖/HTML/feed/calendar/editorial/card-data/manifest/來源，不因缺carousel/稿件/正式批准而重審其他scope；pending尚未正式，不能預填reviewers。內容四項通過才可ACCEPT，正式producer/gates另行處理。先寫自己的具名反證再讀Claude原文；真缺陷寫CARD_DEFECT: 檔案:定位與理由。原文${jobDir}/codex-review-${attempt}.md；簽名一律node tools/run-podcast-card-job.mjs --friday-scope-subject ${ep} ${companionRole}，照實簽CARD_SUBJECT_SHA256/CARD_SOURCE_SHA256及唯一CARD_REVIEW_VERDICT。不得冒簽另一人。`
   const sectorReviewNote = sectorVerdictRound
     ? `族群榜另核 ${ep}/card-verdict.json：定調字與定調句必須忠於已採用 ${ep}/draft.md 第一段族群榜口播，並綁當版稿與 sector-board.json 的 SHA；稿裡沒有的判斷、或族群榜是資料／presentation 模式，都要 REJECT。\n` : ''
   fs.writeFileSync(reviewerBrief, `${reviewerContext}\n${sectorReviewNote}你是 Codex 獨立卡面驗收者，先逐組用眼睛看實際 PNG/JPG 並核對數字、日期、來源與敘事，在 ${jobDir}/codex-review-${attempt}.md 先寫自己的暫定結論與具名反證；然後才讀 ${jobDir}/claude-review-${attempt}.md，逐項比對、修正或反駁並留痕，不得直接照抄 Claude 的結論。${releaseRound ? 'EP60+ 週五草稿這輪只審不改圖片、HTML、card-data 或 projection；有實質缺口就 REJECT 並寫明定點修法，下輪由產製者修，避免在另一位審核者看過後偷換草稿。' : '請實質反駁並只修圖卡需要修的地方。'}紀錄你的原文 ${jobDir}/codex-review-${attempt}.md；不得幫 Claude 簽名。Claude 產製程序成功=${produced}；失敗也先核對已交付再補缺件。跑既有來源綁定/visual/card-process/QA，審核不得只補收據。${releaseRound ? `EP60+ 週五草稿的三份本集收據不可沿用前集：只在雙方實際看過同一版、決定接受後，對缺收據或本輪改過的 scope 跑 node tools/check-card-process.mjs ${ep} --scope <scope> --init（此指令會重置該 scope 的人審欄位，不得對已驗未改的 scope 重跑），依 Claude 原文與你實際覆核填入真實 audited／reviewers／items；逐張實看 1080 與 240 後，對相應 scope 跑 node tools/check-visual-signoff.mjs ${ep} --sign Codex --scope <scope>；再跑 node tools/check-card-source-alignment.mjs ${ep} --record。任一收據或 gate 紅就記缺口，不得用舊集收據複製、手搬 SHA 或假簽。` : ''}若有實質分歧，記到該檔供下一輪 Claude 互讀回應。`)
+  if(companionRole) fs.writeFileSync(reviewerBrief,`${reviewerContext}\n你是Codex獨立審核者；不修改草稿，先獨立核對再讀Claude結論。`)
+  const futureReviewSubject = futureFriday ? cardSubject(root, ep, inventory.map(s=>s.role)) : null
+  if(futureFriday) fs.appendFileSync(reviewerBrief,'\n本輪唯讀，不改PNG/HTML/card-data/feed/calendar/editorial/source-map；真缺陷寫CARD_DEFECT與subject/source，不以改圖後請Claude再看作例行第三輪。')
   await exec('codex-card-review', '/bin/bash', [path.join(workspaceRoot, 'scripts/launch-codex.sh'), '--local', reviewerBrief], workspaceRoot)
   if (releaseRound) {
     const drift = rebaselineDraft()
@@ -2230,7 +2373,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     : signedReview(file, subject, sourceDigest, sourceBoundReview(ep))
   let claudeReview = path.join(jobDir, `claude-review-${attempt}.md`)
   const codexReview = path.join(jobDir, `codex-review-${attempt}.md`)
-  if (accepted(codexReview) && !accepted(claudeReview)) {
+  if (!futureFriday && accepted(codexReview) && !accepted(claudeReview)) {
     claudeReview = path.join(jobDir, `claude-final-review-${attempt}.md`)
     const confirm = path.join(jobDir, `confirm-${attempt}.md`)
     fs.writeFileSync(confirm, `${shared}\n唯讀複核Codex最後版本及 ${codexReview}，不再改圖。逐項同意或反駁；只有同意且實看最後成品才附 CARD_SUBJECT_SHA256: ${subject}${sourceBoundReview(ep) ? ` 與 CARD_SOURCE_SHA256: ${sourceDigest}` : ''}${releaseRound ? ` 與 CARD_DRAFT_PROJECTION_SHA256: ${projectionDigest}` : ''}。未解分歧不簽。原文寫 ${claudeReview}。`)
@@ -2242,7 +2385,8 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     result.attempts = prior?.attempts ?? 0
     result.status = 'LAUNCHER_UNAVAILABLE'; persist(); return result
   }
-  const after = snapshot(root, ep, researchOnly)
+  if(futureFriday && cardSubject(root,ep,inventory.map(s=>s.role))!==futureReviewSubject) {result.status='REVIEW_REQUIRED';result.reason='readonly_reviewer_changed_outputs';persist();return result}
+  const after = snapshot(root, ep, scopeOnly)
   const changed = Object.entries(before).filter(([relative, hash]) => after[relative] !== hash).map(([relative]) => relative)
   if (changed.length || digest(currentSources(root, ep)) !== digest(sourceHashes)) {
     result.status = 'PROTECTED_SOURCE_CHANGED'
@@ -2251,6 +2395,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
   result.sets = inspectSets(root, current)
   if (releaseRound) {
     result.draft_review_paths = [claudeReview, codexReview].map(p => path.relative(root, p))
+    if(futureFriday){result.output_sha256=cardHashes(root,ep,inventory.map(s=>s.role));result.rejected_review_sha256=Object.fromEntries(result.draft_review_paths.filter(p=>regular(root,p)).map(p=>[p,sha(path.join(root,p))]))}
     const draftAccepted = result.sets.every(s => s.status === 'PRESENT_UNVERIFIED')
       && accepted(claudeReview) && accepted(codexReview)
       && subject === cardSubject(root, ep, inventory.map(s => s.role)) && projectionDigest === draftProjectionDigest(root, ep)
@@ -2276,22 +2421,38 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
   let good = result.sets.every(s => s.status === 'PRESENT_UNVERIFIED')
     && signedReview(claudeReview, subject, sourceDigest, sourceBoundReview(ep)) && signedReview(codexReview, subject, sourceDigest, sourceBoundReview(ep))
     && subject === cardSubject(root, ep, inventory.map(s => s.role))
+  if(companionRole&&good) {
+    const reviews=[claudeReview,codexReview].map(p=>path.relative(root,p))
+    const provenance=Object.fromEntries(reviews.map(rel=>[rel,result.draft_review_provenance?.[rel]??null]))
+    const real=reviews.every(rel=>provenance[rel]?.launcher_code===0&&provenance[rel]?.review_sha256===sha(path.join(root,rel)))
+    if(!real){result.status='REVIEW_REQUIRED';result.reason='content_review_provenance_missing';persist();return result}
+    const acceptance=path.join(jobDir,`companion-content-${digest([subject,sourceDigest])}.json`)
+    const value={schema_version:'friday-companion-content-acceptance/v1',episode:ep,role:companionRole,subject,source_digest:sourceDigest,
+      outputs:cardHashes(root,ep,[companionRole]),reviews,review_provenance:provenance}
+    const raw=JSON.stringify(value,null,2)+'\n'
+    try {fs.writeFileSync(acceptance,raw,{flag:'wx',mode:0o600})}catch(error){if(error.code!=='EEXIST'||fs.readFileSync(acceptance,'utf8')!==raw)throw error}
+    result.status='COMPANION_PROMOTION_REQUIRED';result.reason='typed_release_stage_required';result.step='draft-accepted-awaiting-promotion';result.owner='release-proof-owner'
+    result.draft_acceptance=path.relative(root,acceptance);result.draft_review_paths=reviews;result.output_sha256=cardHashes(root,ep,[companionRole]);result.finished_at=new Date().toISOString()
+    result.next_action='兩位真內容審核已綁同版pending草稿；須由受控producer依typed等價證據升格approved並完成固定role四gate，不假approved或假ACCEPT。'
+    persist();return result
+  }
   if (!await verifyGates()) good = false
   result.sets = inspectSets(root, current)
   if (!result.sets.every(s => s.status === 'PRESENT_UNVERIFIED')) good = false
   if (digest(currentSources(root, ep)) !== digest(sourceHashes)) good = false
   if (subject !== cardSubject(root, ep, inventory.map(s => s.role))) good = false
   result.status = good ? 'CARDS_VERIFIED' : 'REVIEW_REQUIRED'
-  if (good) {result.last_verified_source_digest = sourceDigest;if(fullContinuation)result.verified_evidence_sha256=releaseEvidenceHashes(root,ep,[claudeReview,codexReview].map(p=>path.relative(root,p)))}
+  if (good) {result.last_verified_source_digest = sourceDigest;if(fullContinuation||companionRole)result.verified_evidence_sha256=releaseEvidenceHashes(root,ep,[claudeReview,codexReview].map(p=>path.relative(root,p)),companionRole)}
   result.output_sha256 = cardHashes(root, ep, inventory.map(s => s.role))
   result.review_paths = [claudeReview, codexReview].map(p => path.relative(root, p))
+  if(futureFriday)result.rejected_review_sha256=Object.fromEntries(result.review_paths.filter(p=>regular(root,p)).map(p=>[p,sha(path.join(root,p))]))
   result.finished_at = new Date().toISOString()
   persist()
   return result
   } catch (error) {
-    if (error.message === 'CARD_CHILD_PROCESS_ALIVE') return read(path.join(jobDir, 'latest.json'))
+    if (['CARD_CHILD_PROCESS_ALIVE','FRIDAY_MODEL_DEADLINE_REACHED'].includes(error.message)) return read(path.join(jobDir, 'latest.json'))
     if (verifiedBeforeAttempt) {
-      const failed = { ...base, status: 'REVIEW_REQUIRED', previously_verified: true,
+      const failed = { ...base, ...(companionRole?{friday_scope_role:companionRole}:{}), status: 'REVIEW_REQUIRED', previously_verified: true,
         prior_status: verifiedBeforeAttempt.status,
         attempts: inFlight?.attempts ?? verifiedBeforeAttempt.attempts ?? 0,
         input_sha256: verifiedBeforeAttempt.input_sha256,
@@ -2342,6 +2503,13 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
       if (releaseLaneFor(loadEpisodeContract({ podcastDir: DEFAULT_ROOT, episodeArg: process.argv[3] })) && draftIsCurrent(DEFAULT_ROOT, process.argv[3])) {
         console.log(`CARD_DRAFT_PROJECTION_SHA256: ${draftProjectionDigest(DEFAULT_ROOT, process.argv[3])}`)
       }
+      process.exit(0)
+    }
+    if(process.argv[2]==='--friday-scope-subject'&&/^ep[1-9]\d*$/u.test(process.argv[3]??'')&&['weekly_taiwan_watch','weekly_event_review'].includes(process.argv[4])&&process.argv.length===5) {
+      const ep=process.argv[3],role=process.argv[4]
+      fridayScopeContext({episodeArg:ep,role})
+      console.log(`CARD_SUBJECT_SHA256: ${cardSubject(DEFAULT_ROOT,ep,[role])}`)
+      console.log(`CARD_SOURCE_SHA256: ${digest(fridayCompanionSourceSnapshot(DEFAULT_ROOT,ep,role))}`)
       process.exit(0)
     }
     if (process.argv[2] === '--print-scoped-index' && /^ep\d+$/.test(process.argv[3] ?? '') && process.argv.length === 4) {

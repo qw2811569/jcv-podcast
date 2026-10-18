@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { researchRoleFromArgs, restrictResearchPopulation } from './lib/research-card-lane.mjs'
+import { researchRoleFromArgs, restrictResearchPopulation, researchCardReceiptPath } from './lib/research-card-lane.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-visual-signoff.mjs — 人眼看過的 receipt（R33 §C3）
 //
@@ -36,9 +36,9 @@ if (!fs.existsSync(epDir)) { console.error(`找不到 ${epArg}/`); process.exit(
 const arg = (n) => { const i = process.argv.indexOf(n); return i !== -1 ? process.argv[i + 1] : null }
 const signBy = arg('--sign')
 const scope = arg('--scope')
-const receiptPath = path.join(epDir, 'visual-signoff.json')
+const receiptPath = researchCardReceiptPath(podcastDir, epArg, researchRole, 'visual-signoff.json')
 
-try { if (hasFridayCopy(podcastDir, epArg)) resolveFridayCopy({ podcastDir, episodeArg: epArg }) }
+try { if (!researchRole?.lifecycle && hasFridayCopy(podcastDir, epArg)) resolveFridayCopy({ podcastDir, episodeArg: epArg }) }
 catch (error) { console.error(error.message); process.exit(1) }
 const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(f))).digest('hex')
 let population
@@ -113,7 +113,7 @@ if (!fs.existsSync(receiptPath)) {
   process.exit(1)
 }
 let r = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(receiptPath), 'utf8'))
-try { if (hasFridayCopy(podcastDir, epArg)) r = amendedVisualReceipt(podcastDir, epArg, r) }
+try { if (!researchRole?.lifecycle && hasFridayCopy(podcastDir, epArg)) r = amendedVisualReceipt(podcastDir, epArg, r) }
 catch (error) { console.error(error.message); process.exit(1) }
 let fail = 0
 

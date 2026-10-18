@@ -10,6 +10,7 @@ import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
 import { confirmedDualMarketClosure } from './lib/market-closure.mjs'
+import { fridayCardsRetryPolicy } from './lib/friday-cards-retry.mjs'
 import { fileURLToPath } from 'node:url'
 
 import {
@@ -35,10 +36,41 @@ export function fridayTarget(podcastDir, now) {
   return hit ? { episodeArg: hit[0], slotType: 'fri', airDate: today } : null
 }
 
-// 週報酬基期＝上週最後交易日：先試上週五，遇休市（例 2026-09-25 中秋）往前一天再試。
-// 每次嘗試寫自己的 generation：失敗只丟掉自己那份，上一份完整版與它的標記都不動（Codex R11 H2）。
+// CLI、錄音備援及其他 callers 共用 persistent inode；FD 所有者退出由核心放鎖，不 unlink／猜 PID 年齡。
+function claimPreview(dir) {
+  fs.mkdirSync(dir, { recursive: true })
+  const lock = path.join(dir, '.run.lock')
+  const fd = fs.openSync(lock, fs.constants.O_CREAT | fs.constants.O_RDWR | fs.constants.O_NOFOLLOW, 0o600)
+  try {
+    const stat = fs.fstatSync(fd)
+    if (!stat.isFile() || stat.nlink !== 1) throw Error('PREVIEW_LOCK_INVALID')
+    const darwin = process.platform === 'darwin'
+    const run = spawnSync(darwin ? '/usr/bin/lockf' : '/usr/bin/flock', darwin ? ['-s', '-t', '0', '3'] : ['-n', '-E', '75', '3'], {
+      stdio: ['ignore', 'ignore', 'ignore', fd], timeout: 5_000,
+    })
+    const current = fs.lstatSync(lock)
+    if (current.dev !== stat.dev || current.ino !== stat.ino || current.isSymbolicLink()) throw Error('PREVIEW_LOCK_CHANGED')
+    if (run.status === 0 && !run.error && !run.signal) return fd
+    if (run.status !== 75 || run.error || run.signal) throw Error('PREVIEW_LOCK_FAILED')
+  } catch (error) { fs.closeSync(fd); throw error }
+  fs.closeSync(fd)
+  return null
+}
+
 export function runBiaotaiPreview(podcastDir, target, { spawn = spawnSync } = {}) {
   if (target.slotType !== 'fri') return { status: 'NOT_FRIDAY' }
+  const fd = claimPreview(previewDir(podcastDir, target.episodeArg))
+  if (fd === null) return { status: 'PREVIEW_BUSY' }
+  try {
+    // 必須 claim 後重讀：另一個 caller 可能已完成，不能換掉已被 brief 綁定的 winner。
+    if (readCompletePreview(podcastDir, target.episodeArg)) return { status: 'ALREADY_READY' }
+    return collectPreview(podcastDir, target, spawn)
+  } finally { fs.closeSync(fd) }
+}
+
+// 週報酬基期＝上週最後交易日：先試上週五，遇休市（例 2026-09-25 中秋）往前一天再試。
+// 每次嘗試寫自己的 generation：失敗只丟掉自己那份，上一份完整版與它的標記都不動（Codex R11 H2）。
+function collectPreview(podcastDir, target, spawn) {
   let last = null
   const closure = confirmedDualMarketClosure(target.airDate)
   for (const back of [7, 8, 9]) {
@@ -68,14 +100,17 @@ export function runBiaotaiPreview(podcastDir, target, { spawn = spawnSync } = {}
 }
 
 async function main() {
-  const target = fridayTarget(PODCAST_DIR, new Date())
+  const now = new Date()
+  const policy = fridayCardsRetryPolicy(now)
+  const target = fridayTarget(PODCAST_DIR, now)
   if (!target) { console.log(JSON.stringify({ status: 'NOT_DUE' })); return 0 }
-  if (readCompletePreview(PODCAST_DIR, target.episodeArg)) {
-    console.log(JSON.stringify({ status: 'PREVIEW_ALREADY_WRITTEN', episode: target.episodeArg })); return 0
+  // 新政策只約束排程 CLI；舊日期與直接呼叫 worker 的人工／備援入口保留。
+  if (policy.date >= '2026-10-23' && !policy.retryPreview) {
+    console.log(JSON.stringify({ status: 'NOT_DUE' })); return 0
   }
   const result = runBiaotaiPreview(PODCAST_DIR, target)
   console.log(JSON.stringify({ episode: target.episodeArg, ...result }))
-  return result.status === 'PREVIEW_WRITTEN' ? 0 : 3 // 3＝資料還沒齊，下一個 tick 再試
+  return ['PREVIEW_WRITTEN', 'ALREADY_READY'].includes(result.status) ? 0 : 3 // 3＝資料還沒齊，下一個 tick 再試
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

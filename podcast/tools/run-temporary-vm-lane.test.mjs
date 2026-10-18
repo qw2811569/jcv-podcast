@@ -4,6 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
+import { spawnSync } from 'node:child_process'
 import { runTemporaryLane, verifyRuntime, reportStartupFailure, lanes, verifyLaneGate, startupFailureAction } from './run-temporary-vm-lane.mjs'
 
 test('real child leaves terminal receipt; tampered source and expired date cannot launch', async t => {
@@ -144,4 +145,71 @@ test('unit mode must match the config; non-writer hosts refuse first and silentl
   assert.deepEqual([gate.ok, gate.mode, gate.writer_host, gate.manifest_sha256], [true, 'production-vm', 'jcv-dev', hash(manifestBytes)])
   assert.equal(fs.existsSync(marker), false)
   assert.equal(fs.existsSync(path.join(podcastDir, 'data/vm-runtime')), false, 'a gate check writes no receipt')
+})
+
+
+test('R2 真deadline runtime CLI啟動pin/config與terminal receipt失敗走原sendOpsAlert fake transport；非writer silent', t => {
+  for (const fault of ['config-pin', 'lane-disabled', 'terminal-receipt', 'non-writer', 'wrong-mode', 'transport-failed']) {
+    const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'deadline-runtime-start-'))
+    t.after(() => fs.rmSync(repo, { recursive: true, force: true }))
+    const podcastDir = path.join(repo, 'podcast'), tools = path.join(podcastDir, 'tools')
+    fs.mkdirSync(path.join(tools, 'lib'), { recursive: true })
+    fs.mkdirSync(path.join(repo, 'deploy'))
+    for (const rel of ['run-temporary-vm-lane.mjs', 'send-ops-alert.mjs', 'lib/workspace-roots.mjs', 'lib/runtime-result.mjs', 'lib/telegram-channel-config.mjs', 'lib/telegram-transport.mjs']) {
+      fs.copyFileSync(path.join(import.meta.dirname, rel), path.join(tools, rel))
+    }
+    const script = "import fs from 'node:fs'; fs.writeFileSync('child-fired', 'fixture');"
+    fs.writeFileSync(path.join(tools, 'friday-cards-deadline.mjs'), script)
+    const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+    const config = JSON.stringify({ mode: fault === 'wrong-mode' ? 'temporary-development-vm' : 'production-vm', writerHost: 'fixture-writer', enabledLanes: fault === 'lane-disabled' ? [] : ['friday-cards-deadline'] })
+    fs.writeFileSync(path.join(repo, '.podcast-local.json'), config)
+    const manifest = JSON.stringify({ schema: 'podcast-vm-runtime/v1', files: [{ path: 'podcast/tools/friday-cards-deadline.mjs', sha256: hash(script) }] })
+    fs.writeFileSync(path.join(repo, 'deploy/vm-runtime-manifest.json'), manifest)
+    fs.mkdirSync(path.join(podcastDir, 'data/production-notify'), { recursive: true })
+    fs.writeFileSync(path.join(podcastDir, 'data/production-notify/telegram-channel.json'), JSON.stringify({ enabled: true, env_file: '/fixture/no-token' }))
+    const hook = path.join(repo, 'fixture.mjs')
+    fs.writeFileSync(hook, `import os from 'node:os'; import fs from 'node:fs'; import https from 'node:https'; import { EventEmitter } from 'node:events';
+os.hostname = () => ${JSON.stringify(fault === 'non-writer' ? 'fixture-other' : 'fixture-writer')};
+const rename = fs.renameSync; let latestWrites = 0;
+fs.renameSync = (a, b) => {
+  if (${JSON.stringify(fault)} === 'terminal-receipt' && b.endsWith('/friday-cards-deadline/latest.json') && ++latestWrites === 2) throw Object.assign(Error('fixture EIO'), { code: 'EIO' });
+  return rename(a, b);
+};
+https.request = (_url, options, callback) => {
+  const req = new EventEmitter();
+  req.destroy = error => req.emit('error', error);
+  req.end = body => {
+    fs.appendFileSync(${JSON.stringify(path.join(repo, 'fake-transport.jsonl'))}, body + '\\n');
+    const res = new EventEmitter(); res.statusCode = 200;
+    queueMicrotask(() => { callback(res); res.emit('data', Buffer.from(${JSON.stringify(fault === 'transport-failed' ? '{"ok":false}' : '{"ok":true}')})); res.emit('end'); });
+  };
+  return req;
+};`)
+    const child = spawnSync(process.execPath, ['--import', hook, path.join(tools, 'run-temporary-vm-lane.mjs'), '--mode', 'production-vm', 'friday-cards-deadline'], {
+      cwd: repo, encoding: 'utf8', timeout: 10_000, env: { ...process.env,
+        PODCAST_VM_MANIFEST_SHA256: hash(manifest), PODCAST_VM_CONFIG_SHA256: ['config-pin', 'transport-failed'].includes(fault) ? '0'.repeat(64) : hash(config),
+        PODCAST_DISABLE_TELEGRAM_ALERT: '0', TELEGRAM_BOT_TOKEN: 'fixture-token', TELEGRAM_CHAT_ID: 'fixture-chat' },
+    })
+    assert.equal(child.status, 2, `${fault}: ${child.stderr}`)
+    const wire = path.join(repo, 'fake-transport.jsonl')
+    if (['non-writer', 'wrong-mode'].includes(fault)) {
+      assert.equal(child.stdout, '', fault)
+      assert.equal(fs.existsSync(wire), false, fault)
+      assert.equal(fs.existsSync(path.join(podcastDir, 'data/vm-runtime')), false, fault)
+      continue
+    }
+    assert.equal(fs.existsSync(wire), true, `${fault}: must reach actual sendOpsAlert transport; stdout=${child.stdout}`)
+    const message = JSON.parse(fs.readFileSync(wire, 'utf8').trim())
+    assert.match(message.text, /韭菜之聲｜VM 製作入口待修/u)
+    assert.match(message.text, /friday-cards-deadline/u)
+    const result = JSON.parse(child.stdout)
+    assert.equal(result.status, fault === 'terminal-receipt' ? 'TERMINAL_RECEIPT_FAILED' : 'START_FAILED')
+    assert.equal(result.external_writes_verified, false)
+    assert.equal(result.notification.action, fault === 'transport-failed' ? 'send_failed' : 'notified')
+    const ops = fs.readdirSync(path.join(podcastDir, 'data/production-notify/ops-alert')).find(x => x.endsWith('.json'))
+    const receipt = JSON.parse(fs.readFileSync(path.join(podcastDir, 'data/production-notify/ops-alert', ops)))
+    assert.equal(receipt.outcome, fault === 'transport-failed' ? 'failed' : 'sent')
+    assert.equal(receipt.semantics, 'transport_accepted_not_read')
+    assert.equal(fs.existsSync(path.join(podcastDir, 'child-fired')), fault === 'terminal-receipt')
+  }
 })

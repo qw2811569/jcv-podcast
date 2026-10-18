@@ -20,6 +20,7 @@ on:
     paths:
       - 'podcast/tools/**'
       - 'podcast/tests/**'
+      - 'deploy/**'
       - 'scripts/ci/**'
       - 'package.json'
       - 'package-lock.json'
@@ -28,6 +29,7 @@ on:
     paths:
       - 'podcast/tools/**'
       - 'podcast/tests/**'
+      - 'deploy/**'
       - 'scripts/ci/**'
       - 'package.json'
       - 'package-lock.json'
@@ -61,6 +63,8 @@ jobs:
       - name: Install Chromium for the real browser regressions
         run: npx --no-install playwright install chromium
       - run: npm run -s test:ci
+      - name: Friday cards source, deadline and candidate regressions
+        run: npm run -s test:friday-cards
       - name: Bug45 checkpoint and author-failure card recovery regressions
         run: npm run -s test:bug45
       - run: >-

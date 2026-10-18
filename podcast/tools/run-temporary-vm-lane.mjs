@@ -186,7 +186,7 @@ export async function reportStartupFailure({ lane, podcastDir, phase = 'startup'
   const safeLane = Object.hasOwn(lanes, lane) ? lane : 'unknown'
   const record = { schema: 'podcast-vm-lane/v1', lane: safeLane, status: phase === 'terminal-receipt' ? 'TERMINAL_RECEIPT_FAILED' : 'START_FAILED', exit_code: 2,
     finished_at: new Date().toISOString(), external_writes_verified: false }
-  if (['postclose', 'author', 'recording-preflight', 'recording-refresh', 'recording-deadline'].includes(safeLane)) {
+  if (['postclose', 'author', 'recording-preflight', 'recording-refresh', 'recording-deadline', 'friday-cards-deadline'].includes(safeLane)) {
     try { record.notification = await notify({ podcastDir, title: '韭菜之聲｜VM 製作入口待修', body: `今日 VM ${safeLane} 入口或回執寫入失敗；請查看該 lane 的 err.log 與 VM 終端回執。` }) }
     catch { record.notification = { action: 'send_failed', error: 'VM_ALERT_FAILED' } }
   }

@@ -3,6 +3,9 @@
 
 import { eventSourcePreviewOmissions } from './lib/card-source-preview.mjs'
 import assert from 'node:assert/strict'
+import crypto from 'node:crypto'
+import { planFridayCompanionCandidate } from './lib/friday-companion-candidate.mjs'
+import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { spawnSync } from 'node:child_process'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -39,7 +42,9 @@ const usage = [
 let cli
 let episode
 try {
-  cli = parseValueArgs(process.argv.slice(2), ['--episode', '--stage', '--series-dir', '--out-dir', '--source-omissions'])
+  cli = parseValueArgs(process.argv.slice(2), ['--episode', '--stage', '--series-dir', '--out-dir', '--source-omissions', '--layout'])
+  if (cli.layout && cli.layout !== 'candidate-final') throw Error('未知候選版面')
+  if (cli.layout && (cli.stage !== 'review' || cli['out-dir'] || cli['source-omissions'])) throw Error('私有候選只能 stage=review，不能指定 out-dir 或省略來源')
   if (!cli.episode) throw new Error('缺 --episode')
   if (!['review', 'release'].includes(cli.stage)) throw new Error('--stage 必須 review 或 release')
   episode = episodeContext(cli.episode, { mustExist: !cli['series-dir'] })
@@ -51,9 +56,13 @@ try {
 const seriesDir = cli['series-dir']
   ? path.resolve(process.cwd(), cli['series-dir'])
   : path.join(episode.dir, SERIES_DIR_NAME)
-const outDir = cli['out-dir'] ? path.resolve(process.cwd(), cli['out-dir']) : seriesDir
+let outDir = cli['out-dir'] ? path.resolve(process.cwd(), cli['out-dir']) : seriesDir
 const cardDataPath = path.join(seriesDir, CARD_DATA_FILE)
 
+let candidate = null, candidateFd = null
+const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const regularBytes = file => { const stat=fs.lstatSync(file); if(!stat.isFile()||stat.isSymbolicLink()||stat.nlink!==1)throw Error('CANDIDATE_OUTPUT_UNSAFE');return fs.readFileSync(file) }
 try {
   if (cli['source-omissions'] && cli.stage !== 'review') throw Error('source preview 不得 release')
   const input = loadWeeklyTaiwanWatch(seriesDir)
@@ -67,10 +76,30 @@ try {
   assert.deepStrictEqual(actual, expected, 'card-data.json 與 feed + calendar + editorial 重算不一致')
   if (actualRaw !== serializeJson(expected)) throw new Error('card-data.json 格式或尾端換行不是 canonical 輸出')
 
+  if (cli.layout) {
+    const contract=loadEpisodeContract({podcastDir:root,episodeArg:episode.dirName})
+    if(contract.slotType!=='fri'||path.resolve(seriesDir)!==path.join(episode.dir,profile.seriesDirName))throw Error('CANDIDATE_FIXED_SOURCE_REQUIRED')
+    candidate=planFridayCompanionCandidate({episode:episode.dirName,airDate:contract.registry.air_date,role:profile.scopeId,input})
+    outDir=path.join(root,candidate.directory)
+    let cursor=root
+    for(const part of candidate.directory.split('/')){cursor=path.join(cursor,part);if(fs.existsSync(cursor)&&fs.lstatSync(cursor).isSymbolicLink())throw Error('CANDIDATE_PATH_ALIAS')}
+    fs.mkdirSync(outDir,{recursive:true,mode:0o700})
+    candidateFd=fs.openSync(path.join(outDir,'.render.lock'),fs.constants.O_CREAT|fs.constants.O_RDWR|fs.constants.O_NOFOLLOW,0o600)
+    const darwin=process.platform==='darwin',locked=spawnSync(darwin?'/usr/bin/lockf':'/usr/bin/flock',darwin?['-s','-t','0','9']:['-n','9'],{stdio:['ignore','ignore','ignore','ignore','ignore','ignore','ignore','ignore','ignore',candidateFd]})
+    if(locked.status!==0)throw Error('CANDIDATE_RENDER_BUSY')
+    const manifestPath=path.join(outDir,'candidate-manifest.json')
+    if(fs.existsSync(manifestPath)) {
+      const old=JSON.parse(regularBytes(manifestPath))
+      const expectedFiles=[seriesHtmlFilename(episode.label,profile),'render-qa.json','inputs/calendar-feed.json','inputs/calendar.json','inputs/editorial.json','inputs/card-data.json',...seriesRolesFromCards(expected.cards).flatMap((r,i)=>{const name=seriesCardFilename(episode.label,i+1,r,profile);return [name,`240/${name}`]})].sort()
+      if(old.schema_version!=='friday-companion-review-candidate/v1'||old.source_digest!==candidate.source_digest||old.formal!==false||old.review_status!=='pending'||JSON.stringify(Object.keys(old.outputs??{}).sort())!==JSON.stringify(expectedFiles))throw Error('CANDIDATE_MANIFEST_DRIFT')
+      for(const [rel,ref]of Object.entries(old.outputs)){const raw=regularBytes(path.join(outDir,rel));if(raw.length!==ref.bytes||hash(raw)!==ref.sha256)throw Error('CANDIDATE_OUTPUT_DRIFT')}
+      console.log(`CANDIDATE_ALREADY_COMPLETE ${candidate.directory}`);process.exit(0)
+    }
+  }
   fs.mkdirSync(outDir, { recursive: true })
   const omissionBytes = cli['source-omissions'] ? fs.readFileSync(cli['source-omissions']) : null
   const sourceOmissions = omissionBytes ? eventSourcePreviewOmissions(expected, Buffer.from(actualRaw), JSON.parse(omissionBytes)) : null
-  const html = renderWeeklyTaiwanWatchHtml(expected, { reviewStatus: input.editorial.review.status, sourceOmissions })
+  const html = candidate?.html ?? renderWeeklyTaiwanWatchHtml(expected, { reviewStatus: input.editorial.review.status, sourceOmissions })
   const htmlPath = path.join(outDir, seriesHtmlFilename(episode.label, profile))
   fs.writeFileSync(htmlPath, html)
   const humanizer = spawnSync(process.execPath, [
@@ -81,6 +110,7 @@ try {
   if (humanizer.status !== 0) {
     throw new Error(`humanizer gate 擋下可見文案：${`${humanizer.stdout}${humanizer.stderr}`.trim()}`)
   }
+  if(candidate&&fs.readFileSync(htmlPath,'utf8')!==candidate.html)throw Error('CANDIDATE_RENDERER_TEXT_CHANGED')
   console.log(`  ${humanizer.stdout.trim().split('\n').at(-1)}`)
   const seriesRoles = seriesRolesFromCards(expected.cards)
 
@@ -179,8 +209,22 @@ try {
     await browser.close()
   }
   fs.writeFileSync(path.join(outDir, 'render-qa.json'), serializeJson(renderQa))
+  if(candidate) {
+    const current=loadWeeklyTaiwanWatch(seriesDir)
+    if(planFridayCompanionCandidate({episode:episode.dirName,airDate:candidate.air_date,role:candidate.role,input:current}).source_digest!==candidate.source_digest||fs.readFileSync(cardDataPath,'utf8')!==candidate.card_data)throw Error('CANDIDATE_SOURCE_DRIFT')
+    fs.mkdirSync(path.join(outDir,'inputs'),{recursive:true,mode:0o700})
+    for(const [name,raw]of Object.entries({'calendar-feed.json':input.feedRaw,'calendar.json':input.calendarRaw,'editorial.json':input.editorialRaw,'card-data.json':candidate.card_data}))fs.writeFileSync(path.join(outDir,'inputs',name),raw,{mode:0o600})
+    const rels=[path.basename(htmlPath),'render-qa.json','inputs/calendar-feed.json','inputs/calendar.json','inputs/editorial.json','inputs/card-data.json',...renderQa.cards.flatMap(card=>[card.file,card.thumbnail])]
+    const outputs=Object.fromEntries(rels.map(rel=>{const raw=regularBytes(path.join(outDir,rel));return [rel,{sha256:hash(raw),bytes:raw.length}]}))
+    const manifest={schema_version:candidate.schema_version,episode:candidate.episode,air_date:candidate.air_date,role:candidate.role,formal:false,review_status:'pending',source_digest:candidate.source_digest,source_sha256:candidate.source_sha256,outputs}
+    const temp=path.join(outDir,`candidate-manifest.${process.pid}.tmp`)
+    fs.writeFileSync(temp,serializeJson(manifest),{flag:'wx',mode:0o600});fs.renameSync(temp,path.join(outDir,'candidate-manifest.json'))
+    console.log(`REVIEW_CANDIDATE_ONLY ${candidate.directory}`)
+  }
   console.log(`RENDERED: ${path.relative(process.cwd(), htmlPath)}（stage=${cli.stage}）`)
 } catch (error) {
   console.error(`RENDER FAIL: ${error.message}`)
   process.exit(1)
+} finally {
+  if(candidateFd!==null)fs.closeSync(candidateFd)
 }

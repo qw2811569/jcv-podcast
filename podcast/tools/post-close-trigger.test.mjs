@@ -1905,7 +1905,13 @@ test('bug7: official postclose data pending preserves failed command exit and re
 test('bug7: dense but finite formal retry calendar covers official-data gap',()=>{
  const timer=fs.readFileSync(path.resolve(import.meta.dirname,'../..','deploy/systemd-user-formal/jcv-podcast-postclose.timer'),'utf8')
  for(const day of ['Wed','Fri'])for(const time of ['15:40','15:50','16:10','16:20','16:30','16:40','16:50','17:10','17:20','17:40','17:50'])assert.ok(timer.includes(`OnCalendar=${day} *-*-* ${time}:00 Asia/Taipei`),`${day} ${time}`)
- assert.doesNotMatch(timer,/OnUnitActiveSec|OnCalendar=(?:Wed|Fri).* (?:19|20|21):/)
+ assert.doesNotMatch(timer,/OnUnitActiveSec|OnCalendar=Wed.* (?:19|20|21):/)
+ const friday=timer.split('\n').filter(line=>line.startsWith('OnCalendar=Fri')).map(line=>{
+  const match=/^OnCalendar=Fri \*-\*-\* (\d{2}):(\d{2}):00 Asia\/Taipei$/.exec(line)
+  assert.ok(match,line)
+  return Number(match[1])*60+Number(match[2])
+ }).sort((a,b)=>a-b)
+ assert.deepEqual(friday,Array.from({length:40},(_,i)=>15*60+30+i*10),'Friday data retry ends at22:00; notification drain is a separate timer')
 })
 
 test('bug7: Wednesday retries start ten minutes after the 15:01 first attempt',()=>{

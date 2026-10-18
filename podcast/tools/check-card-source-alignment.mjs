@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { researchRoleFromArgs, restrictResearchPopulation } from './lib/research-card-lane.mjs'
+import { researchRoleFromArgs, restrictResearchPopulation, researchCardReceiptPath } from './lib/research-card-lane.mjs'
 import { resolveFridayCardLifecycle } from './lib/research-card-lane.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-card-source-alignment.mjs — PNG／JPEG 必須綁到產生它的那一版資料（P0-4 §A）
@@ -67,7 +67,7 @@ if (path.dirname(canonicalEpDir) !== canonicalPodcastDir || path.basename(canoni
   console.error('episode 目錄必須是 podcastDir 的 direct canonical child，拒絕 symlink／alias')
   process.exit(2)
 }
-try { if (hasFridayCopy(podcastDir, epArg)) resolveFridayCopy({ podcastDir, episodeArg: epArg }) }
+try { if (!researchRole?.lifecycle && hasFridayCopy(podcastDir, epArg)) resolveFridayCopy({ podcastDir, episodeArg: epArg }) }
 catch (error) { console.error(error.message); process.exit(1) }
 const record = process.argv.includes('--record')
 const reconcilePublished = process.argv.includes('--reconcile-published')
@@ -184,13 +184,13 @@ if (scopeExtend && !hasVisibleAuditIdentity(scopeExtendReason)) {
   console.error('❌ --scope-extend 缺必要參數：--reason')
   process.exit(2)
 }
-const receiptPath = path.join(epDir, 'card-render-receipt.json')
+const receiptPath = researchCardReceiptPath(podcastDir, epArg, researchRole, 'card-render-receipt.json')
 // EP60+ 週五發行：prepare-friday-release 一寫下 release 收據，HTML／card-data 就可能已升格、
 // published-calls.json 已凍結。那些 bytes 不是 render 出來的；普通 --record 把它們綁成新基準，
 // 等於把「沒人對升格版簽過」洗成「驗過了」。升格後唯一入口是具名
 // --scope-extend --refresh-scope <friday 子夾> 加兩份當版復核證據。
 const FRIDAY_RELEASE_SINCE_EPISODE = 60
-const fridayReleaseReceiptRel = resolveFridayCardLifecycle(podcastDir, epArg).receipt
+const fridayReleaseReceiptRel = (researchRole?.lifecycle ?? resolveFridayCardLifecycle(podcastDir, epArg)).receipt
 const fridayReleaseStarted = () => {
   try { return fs.statSync(path.join(podcastDir, fridayReleaseReceiptRel)).size > 0 } catch { return false }
 }
@@ -219,9 +219,18 @@ const SOURCES = [
 ]
 const sources = {}
 for (const s of SOURCES) {
-  if (researchRole && !['deliverables.json', 'market-pack.json', 'published-calls.json', 'biaotai-scan.json', 'correction-display-decisions.json'].includes(s)) continue
+  if (researchRole?.lifecycle && s !== 'deliverables.json') continue
+  if (researchRole && !researchRole.lifecycle && !['deliverables.json', 'market-pack.json', 'published-calls.json', 'biaotai-scan.json', 'correction-display-decisions.json'].includes(s)) continue
   const p = path.join(epDir, s)
   if (fs.existsSync(p)) sources[s] = sha(fs.readFileSync(fridayArtifactFileForPath(p)))
+}
+if (researchRole?.lifecycle) {
+  for (const rel of researchRole.sources) sources[rel] = sha(fs.readFileSync(path.join(epDir, rel)))
+  sources['research-completion'] = researchRole.research.sha256
+  for (const [rel, digest] of Object.entries(researchRole.research.sources)) sources[rel.slice(epArg.length + 1)] = digest
+  for (const rel of researchRole.sourceRefs) sources[`input:${rel}`] = sha(fs.readFileSync(path.join(podcastDir, rel)))
+  const manifest = JSON.parse(fs.readFileSync(path.join(epDir, 'deliverables.json'), 'utf8'))
+  sources['deliverables.json'] = canonicalValueSha({schema_version: manifest.schema_version, episode: manifest.episode, slot: manifest.slot, role: researchRole.role, descriptor: researchRole.descriptor})
 }
 // 系列型卡（一系列一子夾）的資料源放在子夾裡，root 固定清單掃不到。
 // 掃不到的後果不是少一行 metadata，是 receipt 記成「資料源 0 份」——
@@ -411,7 +420,7 @@ const renderFingerprint = (activeRoles = []) => {
       if (e.isDirectory()) walk(path.join(d, e.name), prefix ? `${prefix}/${e.name}` : e.name)
       // render.mjs 也要收：系列型卡的 renderer 叫 render.mjs 不叫 shot.mjs，
       // 漏收等於改 renderer 不會讓綁定失效，那是指紋的漏洞不是省事。
-      else if (/^(shot|render|gen-.*card)\.mjs$/.test(e.name)) local.push(`${prefix ? `${prefix}/` : ''}${e.name}:${sha(fs.readFileSync(fridayArtifactFileForPath(path.join(d, e.name)))).slice(0, 16)}`)
+      else if ((!researchRole?.lifecycle || prefix === researchRole.scope) && /^(shot|render|gen-.*card)\.mjs$/.test(e.name)) local.push(`${prefix ? `${prefix}/` : ''}${e.name}:${sha(fs.readFileSync(fridayArtifactFileForPath(path.join(d, e.name)))).slice(0, 16)}`)
     }
   }
   walk(epDir)
@@ -1702,12 +1711,12 @@ const readReceiptState = (operation) => {
 }
 
 const rendererGateReceipt = (filename, label) => {
-  const abs = path.join(epDir, filename)
+  const abs = researchCardReceiptPath(podcastDir, epArg, researchRole, filename)
   let stat
   try { stat = fs.lstatSync(abs) } catch { throw new Error(`${label} 缺 ${filename}`) }
   if (!stat.isFile() || stat.isSymbolicLink()) throw new Error(`${label} 的 ${filename} 必須是 episode-local 一般檔案`)
   const real = fs.realpathSync(abs)
-  if (!insidePath(canonicalEpDir, real)) throw new Error(`${label} 的 ${filename} 不得逃出 episode 目錄`)
+  if (!insidePath(researchRole?.lifecycle ? fs.realpathSync(path.join(podcastDir, researchRole.lifecycle.directory)) : canonicalEpDir, real)) throw new Error(`${label} 的 ${filename} 不得逃出 episode 目錄`)
   return sha(fs.readFileSync(fridayArtifactFileForPath(real)))
 }
 

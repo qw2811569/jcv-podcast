@@ -2,6 +2,11 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
+import crypto from 'node:crypto'
+import { createRequire } from 'node:module'
+import { inspectCardOutputApplicability } from './card-output-applicability.mjs'
+import { verifyResearchCardCompletion } from './research-card-completion.mjs'
+const require = createRequire(import.meta.url)
 import { buildManifest, loadEpisodeContract, staticManifestDescriptorMatches } from './episode-contract.mjs'
 export const RESEARCH_CARD_ROLE = 'friday_carousel'
 export const RESEARCH_CARD_SCHEMA = 'research-card-lane/v1'
@@ -47,6 +52,7 @@ export function bindResearchCardOwner(root, episode) {
 }
 const strings = v => typeof v==='string'?[v]:v && typeof v==='object'?Object.values(v).flatMap(strings):[]
 export function researchCardPopulation(root,episode,role) {
+ if(FRIDAY_COMPANION_ROLES.includes(role))return fridayCompanionPopulation(root,episode,role)
  if(role!==RESEARCH_CARD_ROLE)throw Error('RESEARCH_CARD_ROLE_INVALID')
  if(!resolveFridayCardLifecycle(root,episode).owner)throw Error('CARD_OWNER_REQUIRED')
  const contract=loadEpisodeContract({podcastDir:root,episodeArg:episode})
@@ -74,4 +80,106 @@ export function restrictResearchPopulation(population,role) {
  const extra=[...population.imageFiles,...population.htmlFiles].filter(f=>inScope(f.rel)&&!role.rels.includes(f.rel))
  if(extra.length)throw Error(`RESEARCH_CARD_UNDECLARED_OUTPUT ${extra.map(f=>f.rel).join(',')}`)
  return {...population,imageFiles:filter(population.imageFiles),htmlFiles:filter(population.htmlFiles)}
+}
+
+// Closed companion ownership, independent of the carousel lifecycle. Binding an
+// owner reserves the namespace; it never attests semantic research or content.
+export const FRIDAY_COMPANION_ROLES = Object.freeze(['weekly_taiwan_watch', 'weekly_event_review'])
+function companionContract(root, episode, role) {
+ if(!FRIDAY_COMPANION_ROLES.includes(role))throw Error('RESEARCH_CARD_ROLE_INVALID')
+ if(!/^ep[1-9]\d*$/u.test(episode??''))throw Error('EPISODE_INVALID')
+ const contract=loadEpisodeContract({podcastDir:root,episodeArg:episode})
+ const date=contract.registry.air_date
+ if(contract.slotType!=='fri' || date<'2026-10-23' || new Date(`${date}T00:00:00Z`).getUTCDay()!==5 || (!contract.type.dynamic_manifest_artifacts[role] || contract.episode < contract.type.dynamic_manifest_artifacts[role].since_episode))throw Error('FRIDAY_COMPANION_NOT_APPLICABLE')
+ return contract
+}
+function companionLifecycle(root, episode, role, { bind=false, allowMissing=false }={}) {
+ const contract=companionContract(root,episode,role)
+ const directory=`data/friday-card-scopes/${episode}/${role}`, owner=`${directory}/owner.json`
+ const expected={schema_version:'friday-companion-owner/v1',episode,role,lane:'friday-companion',air_date:contract.registry.air_date}
+ const file=checked(root,owner)
+ if(bind && !exists(file)) {
+  const directoryPath=checked(root,directory)
+  if(exists(directoryPath) && fs.readdirSync(directoryPath).length)throw Error('CARD_OWNER_MISSING')
+  fs.mkdirSync(checked(root,directory),{recursive:true})
+  try {fs.writeFileSync(file,`${JSON.stringify(expected,null,2)}\n`,{flag:'wx'})}catch(e){if(e.code!=='EEXIST')throw e}
+ }
+ if(!exists(file) && !allowMissing)throw Error('CARD_OWNER_REQUIRED')
+ if(exists(file) && !isDeepStrictEqual(json(root,owner),expected))throw Error('CARD_OWNER_INVALID')
+ return {lane:'friday-companion',role,directory,owner:exists(file)?owner:null,receipt:`${directory}/friday-release.jsonl`,gate_receipts:{source_alignment:`${directory}/card-render-receipt.json`,process:`${directory}/card-process-receipt.json`,visual:`${directory}/visual-signoff.json`}}
+}
+export function bindFridayCompanionOwner(root, episode, role) {
+ return companionLifecycle(root,episode,role,{bind:true})
+}
+export function resolveFridayCompanionLifecycle(root, episode, role) {
+ return companionLifecycle(root,episode,role,{allowMissing:true})
+}
+export function fridayCompanionOwner(root, episode, role) {
+ return companionLifecycle(root,episode,role)
+}
+// Lazy loading preserves historical readers that do not carry event authority
+// data. The existing weekly library owns schema, numerical and copy validation.
+function fridayCompanionPopulation(root, episode, role) {
+ const lifecycle=companionLifecycle(root,episode,role)
+ const research=verifyResearchCardCompletion(root,episode)
+ const {seriesProfile,seriesHtmlFilename,seriesCardFilename,loadWeeklyTaiwanWatch,buildWeeklyTaiwanWatch,seriesRolesFromCards,serializeJson,assertWeeklyTaiwanWatchEpisode}=require('./weekly-taiwan-watch.mjs')
+ const {renderWeeklyTaiwanWatchHtml}=require('./weekly-taiwan-watch-render.mjs')
+ const {assertWeeklyTaiwanWatchVisualLock}=require('./weekly-taiwan-watch-visual-lock.mjs')
+ const profile=seriesProfile(role), scope=profile.seriesDirName, label=episode.toUpperCase()
+ const input=loadWeeklyTaiwanWatch(checked(root,`${episode}/${scope}`))
+ assertWeeklyTaiwanWatchEpisode(input,label)
+ if((input.editorial.scope_id??'weekly_taiwan_watch')!==role)throw Error('RESEARCH_CARD_MANIFEST_ROLE')
+ const rebuilt=buildWeeklyTaiwanWatch(input,{requireApproval:true}), cardRoles=seriesRolesFromCards(rebuilt.cards)
+ if(cardRoles.length<4 || cardRoles.length>9 || cardRoles[0]!=='cover' || new Set(cardRoles).size!==cardRoles.length)throw Error('RESEARCH_CARD_CARD_COUNT')
+ const descriptor={feed:`${scope}/calendar-feed.json`,calendar:`${scope}/calendar.json`,editorial:`${scope}/editorial.json`,card_data:`${scope}/card-data.json`,html:`${scope}/${seriesHtmlFilename(label,profile)}`,cards:Object.fromEntries(cardRoles.map((r,i)=>[r,`${scope}/${seriesCardFilename(label,i+1,r,profile)}`]))}
+ const manifest=json(root,`${episode}/deliverables.json`)
+ if(manifest.schema_version!==1 || manifest.episode!==Number(episode.slice(2)) || manifest.slot!=='fri' || !isDeepStrictEqual(manifest.artifacts?.[role],descriptor))throw Error('RESEARCH_CARD_MANIFEST_DRIFT')
+ const sourceRefs=['tools/episode-types.json','data/weekly-taiwan-watch-authorities.json',...['feed','calendar','editorial','card-data'].map(name=>`tools/weekly-taiwan-watch.${name}.schema.json`)]
+ const declared=strings(descriptor)
+ for(const [other,value] of Object.entries(manifest.artifacts??{}))if(other!==role && strings(value).some(p=>declared.includes(path.posix.normalize(p.replaceAll('\\','/')))))throw Error('RESEARCH_CARD_DUPLICATE_OWNER')
+ for(const rel of declared) {
+  const file=checked(root,`${episode}/${rel}`)
+  if(!exists(file)||!fs.statSync(file).isFile()||!fs.statSync(file).size)throw Error(`RESEARCH_CARD_OUTPUT_MISSING ${rel}`)
+ }
+ if(fs.readFileSync(checked(root,`${episode}/${descriptor.card_data}`),'utf8')!==serializeJson(rebuilt))throw Error('RESEARCH_CARD_DATA_DRIFT')
+ const html=fs.readFileSync(checked(root,`${episode}/${descriptor.html}`),'utf8')
+ if(html!==renderWeeklyTaiwanWatchHtml(rebuilt,{reviewStatus:input.editorial.review.status}))throw Error('RESEARCH_CARD_HTML_DRIFT')
+ assertWeeklyTaiwanWatchVisualLock(html)
+ if(role==='weekly_event_review') {
+  const {resolvePriorFriday,ambiguousPriorFridayMessage}=require('./previous-friday.mjs')
+  const {eventReviewLineageErrors}=require('./weekly-taiwan-watch-gate.mjs')
+  const registry=json(root,'episode-registry.json'),current=registry.episodes[episode]
+  const {prior,ambiguous}=resolvePriorFriday(registry.episodes,{airDate:current.air_date,episode:current.episode})
+  if(ambiguous)throw Error(ambiguousPriorFridayMessage(ambiguous))
+  if(!prior)throw Error('RESEARCH_CARD_PRIOR_FRIDAY_MISSING')
+  const priorPaths=[`${prior.episodeArg}/每週台股大小事/editorial.json`,`${prior.episodeArg}/上週大小事開獎/editorial.json`]
+  sourceRefs.push(...priorPaths)
+  const errors=eventReviewLineageErrors({priorPreview:json(root,priorPaths[0]),priorReview:json(root,priorPaths[1]),currentReview:input.editorial})
+  if(errors.length)throw Error(errors.join('；'))
+ }
+ const pngHashes=[]
+ for(const rel of Object.values(descriptor.cards)) {
+  const bytes=fs.readFileSync(checked(root,`${episode}/${rel}`))
+  if(bytes.length<24 || bytes.subarray(0,8).toString('hex')!=='89504e470d0a1a0a' || bytes.subarray(12,16).toString()!=='IHDR' || bytes.readUInt32BE(16)!==1080 || bytes.readUInt32BE(20)!==1080)throw Error(`RESEARCH_CARD_PNG_INVALID ${rel}`)
+  pngHashes.push(crypto.createHash('sha256').update(bytes).digest('hex'))
+ }
+ if(new Set(pngHashes).size!==pngHashes.length)throw Error('RESEARCH_CARD_DUPLICATE_PIXELS')
+ const rels=[descriptor.html,...Object.values(descriptor.cards)]
+ const sources=[descriptor.feed,descriptor.calendar,descriptor.editorial,descriptor.card_data]
+ for(const name of ['source-map.json','prepare-receipt.json'])if(exists(checked(root,`${episode}/${scope}/${name}`)))sources.push(`${scope}/${name}`)
+ // Raw receipts are authoritative inputs when the feed declares them.
+ for(const source of input.feed.sources)if(source.raw_sha256) {
+  if(!/^[a-f0-9]{64}$/u.test(source.raw_sha256))throw Error('RESEARCH_CARD_RAW_SHA')
+  const rel=`${scope}/raw/${source.raw_sha256}.json`
+  if(crypto.createHash('sha256').update(fs.readFileSync(checked(root,`${episode}/${rel}`))).digest('hex')!==source.raw_sha256)throw Error('RESEARCH_CARD_RAW_DRIFT')
+  sources.push(rel)
+ }
+ const population={role,rels,scope,html:descriptor.html,descriptor,sources:[...new Set(sources)],sourceRefs,lifecycle,research}
+ restrictResearchPopulation(inspectCardOutputApplicability(checked(root,episode)),population)
+ return population
+}
+// Receipt names are code-owned, never selected by a CLI path.
+export function researchCardReceiptPath(root, episode, population, name) {
+ if(!['card-render-receipt.json','card-process-receipt.json','visual-signoff.json'].includes(name))throw Error('RESEARCH_CARD_RECEIPT_INVALID')
+ return population?.lifecycle ? checked(root,`${population.lifecycle.directory}/${name}`) : path.join(root,episode,name)
 }

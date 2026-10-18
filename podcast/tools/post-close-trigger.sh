@@ -217,7 +217,8 @@ from datetime import datetime
 from zoneinfo import ZoneInfo
 now = datetime.fromisoformat(sys.argv[1]) if sys.argv[1] else datetime.now(ZoneInfo("Asia/Taipei"))
 now = now.astimezone(ZoneInfo("Asia/Taipei"))
-print("已到18:00末輪，請查本輪回執與官方資料" if (now.hour, now.minute) >= (18, 0) else "下個排程補跑（最晚18:00）")
+deadline = 22 if now.weekday() == 4 and now.date().isoformat() >= "2026-10-23" else 18
+print(f"已到{deadline}:00末輪，請查本輪回執與官方資料" if (now.hour, now.minute) >= (deadline, 0) else f"下個排程補跑（最晚{deadline}:00）")
 RETRY_ACTION_PY
         )"
         message="${message}；官方原料待齊，${retry_action}，不放寬雙市場與日期驗證"
@@ -707,6 +708,8 @@ if [ "$ACTIVE_EPISODE_RC" -ne 0 ]; then
     "active episode 與 TODAY=${TODAY} 不一致；拒絕用 --episode auto 重跑舊集"
 fi
 ACTIVE_EPISODE="$(/usr/bin/python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["active_episode"])' "$PODCAST_DIR/episode-registry.json")"
+
+# 私有 preview 由獨立 biaotai-preview timer 補抓；postclose 不同步等 scanner，以免持有 producer lock 拖延 research。
 
 # 分類必須在 Friday intake、任何 collector 與任何 write_witness 之前跑完。
 if [ "${ACTIVE_EPISODE#ep}" -ge 53 ]; then

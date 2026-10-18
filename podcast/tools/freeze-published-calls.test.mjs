@@ -13,6 +13,26 @@ const workspaceNodeModules = path.resolve(podcastDir, '..', 'node_modules')
 
 function linkWorkspaceNodeModules(root) {
   fs.symlinkSync(workspaceNodeModules, path.join(root, 'node_modules'), 'dir')
+  // Keep disposable CLI trees aligned with the freezer's actual local imports.
+  // Stubbed runtime modules below still override their explicit files.
+  const seen = new Set()
+  function copyImports(file) {
+    if (seen.has(file)) return
+    seen.add(file)
+    const source = fs.readFileSync(file, 'utf8')
+    for (const match of source.matchAll(/(?:from\s*|import\s*)['"](\.[^'"]+\.mjs)['"]/gu)) {
+      const dependency = path.resolve(path.dirname(file), match[1])
+      assert.ok(dependency.startsWith(`${toolsDir}${path.sep}`), 'fixture dependency must stay under tools')
+      const target = path.join(root, 'tools', path.relative(toolsDir, dependency))
+      fs.mkdirSync(path.dirname(target), { recursive: true })
+      fs.copyFileSync(dependency, target)
+      copyImports(dependency)
+    }
+  }
+  copyImports(path.join(toolsDir, 'freeze-published-calls.mjs'))
+  for (const name of ['ep64-reviewed-historical-pins.json']) {
+    fs.copyFileSync(path.join(toolsDir, 'lib', name), path.join(root, 'tools/lib', name))
+  }
 }
 
 // EP54+ 的 freeze 會呼叫 tools/selection-validation.mjs 的 freezeSelectionValidation。
@@ -55,7 +75,7 @@ function fixture() {
   linkWorkspaceNodeModules(root)
   fs.mkdirSync(path.join(root, 'tools'), { recursive: true })
   fs.mkdirSync(path.join(root, 'tools/lib'), { recursive: true })
-  for (const moduleName of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs', 'disclosure-stock-name.mjs', 'ep62-reselection.mjs', 'ep62-promotion-state.mjs', 'biaotai-seat-policy.mjs', 'q1-sector-confirmation.mjs', 'strategy-governance.mjs', 'workspace-roots.mjs']) fs.copyFileSync(path.join(toolsDir, 'lib', moduleName), path.join(root, 'tools/lib', moduleName))
+  for (const moduleName of ['friday-published-snapshot.mjs', 'friday-copy-amendment.mjs', 'friday-release-markers.mjs', 'disclosure-stock-name.mjs', 'ep62-reselection.mjs', 'ep62-promotion-state.mjs', 'biaotai-seat-policy.mjs', 'q1-sector-confirmation.mjs', 'strategy-governance.mjs', 'workspace-roots.mjs']) fs.copyFileSync(path.join(toolsDir, 'lib', moduleName), path.join(root, 'tools/lib', moduleName))
   for (const f of ['freeze-published-calls.mjs', 'preflight-new-call.mjs']) {
     fs.copyFileSync(path.join(toolsDir, f), path.join(root, 'tools', f))
   }
@@ -120,7 +140,7 @@ function publicFixture(t, { zeroCall = false } = {}) {
   fs.mkdirSync(path.join(tools, 'lib'), { recursive: true })
   fs.mkdirSync(cardDir, { recursive: true })
   for (const name of ['freeze-published-calls.mjs','preflight-new-call.mjs']) fs.copyFileSync(path.join(toolsDir, name), path.join(tools, name))
-  for (const moduleName of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs', 'disclosure-stock-name.mjs', 'ep62-reselection.mjs', 'ep62-promotion-state.mjs', 'biaotai-seat-policy.mjs', 'q1-sector-confirmation.mjs', 'strategy-governance.mjs', 'workspace-roots.mjs']) fs.copyFileSync(path.join(toolsDir, 'lib', moduleName), path.join(tools, 'lib', moduleName))
+  for (const moduleName of ['friday-published-snapshot.mjs', 'friday-copy-amendment.mjs', 'friday-release-markers.mjs', 'disclosure-stock-name.mjs', 'ep62-reselection.mjs', 'ep62-promotion-state.mjs', 'biaotai-seat-policy.mjs', 'q1-sector-confirmation.mjs', 'strategy-governance.mjs', 'workspace-roots.mjs']) fs.copyFileSync(path.join(toolsDir, 'lib', moduleName), path.join(tools, 'lib', moduleName))
   fs.mkdirSync(path.join(tools, 'lib'), { recursive: true })
   fs.copyFileSync(path.join(toolsDir, 'lib/finalization-gap.mjs'), path.join(tools, 'lib/finalization-gap.mjs'))
   fs.copyFileSync(

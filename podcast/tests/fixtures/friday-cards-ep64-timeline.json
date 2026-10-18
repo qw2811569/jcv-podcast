@@ -1,0 +1,853 @@
+{
+  "schema": "friday-cards-ep64-timeline/v1",
+  "episode": "ep64",
+  "air_date": "2026-10-16",
+  "timezone": "Asia/Taipei",
+  "events": [
+    {
+      "id": "postclose-1",
+      "kind": "execution",
+      "at": "2026-10-16(Fri) 15:32:58 +0800",
+      "lane": "postclose",
+      "evidence": [
+        {
+          "source": "ep64-status-native.json",
+          "sha256": "2ddfa24e900a56a04b6a9786a3578a569dfe8d6e530ea19653e82a7e530f8c9e",
+          "pointer": "/lanes/postclose/receipts/1",
+          "value": {
+            "file": {
+              "path": "podcast/data/vm-runtime/postclose/2026-10-16T07-30-00.768Z-785004.json",
+              "bytes": 449,
+              "mtime": "2026-10-16(Fri) 15:32:58 +0800",
+              "sha256": "bcdf32e60eaa167ad2e21e828dccf709dcb3227bbd021911a448c077f00ea852"
+            },
+            "record": {
+              "schema": "podcast-vm-lane/v1",
+              "lane": "postclose",
+              "started_at": "2026-10-16T07:30:00.768Z",
+              "runtime_manifest_sha256": "1e6f967e8b64ea46a4a19481ed5f1bc07a4c7b23e6494f03457679d7854390e2",
+              "status": "COMMAND_FAILED",
+              "external_writes_verified": false,
+              "exit_code": 1,
+              "signal": null,
+              "finished_at": "2026-10-16T07:32:58.092Z",
+              "notification": {
+                "action": "notified",
+                "key": "32bf793adfc27434",
+                "error": null
+              }
+            }
+          }
+        },
+        {
+          "source": "ep64-status-executions.md",
+          "sha256": "b4953892cd74b44524c8a838a9962ba3eb8649daf668a8b6bd94c4c540110fed",
+          "lineStart": 138,
+          "lineEnd": 138,
+          "value": "| postclose | 2026-10-16(Fri) 15:30:00 +0800 | 2026-10-16(Fri) 15:32:58 +0800 | COMMAND_FAILED／1 | 見 postclose 詳述 |"
+        }
+      ]
+    },
+    {
+      "id": "postclose-5",
+      "kind": "execution",
+      "at": "2026-10-16(Fri) 16:04:02 +0800",
+      "lane": "postclose",
+      "evidence": [
+        {
+          "source": "ep64-status-native.json",
+          "sha256": "2ddfa24e900a56a04b6a9786a3578a569dfe8d6e530ea19653e82a7e530f8c9e",
+          "pointer": "/lanes/postclose/receipts/5",
+          "value": {
+            "file": {
+              "path": "podcast/data/vm-runtime/postclose/2026-10-16T08-00-00.757Z-799533.json",
+              "bytes": 429,
+              "mtime": "2026-10-16(Fri) 16:04:02 +0800",
+              "sha256": "ea3e052aaed397dfe04db3435225a6e1828791974272fc87f68258ef767005ba"
+            },
+            "record": {
+              "schema": "podcast-vm-lane/v1",
+              "lane": "postclose",
+              "started_at": "2026-10-16T08:00:00.757Z",
+              "runtime_manifest_sha256": "1e6f967e8b64ea46a4a19481ed5f1bc07a4c7b23e6494f03457679d7854390e2",
+              "status": "COMMAND_FAILED",
+              "external_writes_verified": false,
+              "exit_code": 1,
+              "signal": null,
+              "finished_at": "2026-10-16T08:04:02.567Z",
+              "notification": {
+                "action": "deduped",
+                "key": "32bf793adfc27434"
+              }
+            }
+          }
+        },
+        {
+          "source": "ep64-status-executions.md",
+          "sha256": "b4953892cd74b44524c8a838a9962ba3eb8649daf668a8b6bd94c4c540110fed",
+          "lineStart": 154,
+          "lineEnd": 154,
+          "value": "| postclose | 2026-10-16(Fri) 16:00:00 +0800 | 2026-10-16(Fri) 16:04:02 +0800 | COMMAND_FAILED／1 | 見 postclose 詳述 |"
+        }
+      ]
+    },
+    {
+      "id": "biaotai-preview-3",
+      "kind": "execution",
+      "at": "2026-10-16(Fri) 16:14:09 +0800",
+      "lane": "biaotai-preview",
+      "evidence": [
+        {
+          "source": "ep64-status-native.json",
+          "sha256": "2ddfa24e900a56a04b6a9786a3578a569dfe8d6e530ea19653e82a7e530f8c9e",
+          "pointer": "/lanes/biaotai-preview/receipts/3",
+          "value": {
+            "file": {
+              "path": "podcast/data/vm-runtime/biaotai-preview/2026-10-16T08-10-00.769Z-804687.json",
+              "bytes": 355,
+              "mtime": "2026-10-16(Fri) 16:14:09 +0800",
+              "sha256": "f3dbffb783180986d5a0d470922d75bfa11a0969403debf6687782375c8a816f"
+            },
+            "record": {
+              "schema": "podcast-vm-lane/v1",
+              "lane": "biaotai-preview",
+              "started_at": "2026-10-16T08:10:00.769Z",
+              "runtime_manifest_sha256": "1e6f967e8b64ea46a4a19481ed5f1bc07a4c7b23e6494f03457679d7854390e2",
+              "status": "COMMAND_FAILED",
+              "external_writes_verified": false,
+              "exit_code": 3,
+              "signal": null,
+              "finished_at": "2026-10-16T08:14:09.870Z"
+            }
+          }
+        },
+        {
+          "source": "ep64-status-executions.md",
+          "sha256": "b4953892cd74b44524c8a838a9962ba3eb8649daf668a8b6bd94c4c540110fed",
+          "lineStart": 160,
+          "lineEnd": 160,
+          "value": "| biaotai-preview | 2026-10-16(Fri) 16:10:00 +0800 | 2026-10-16(Fri) 16:14:09 +0800 | COMMAND_FAILED／3 | PREVIEW_NOT_READY |"
+        }
+      ]
+    },
+    {
+      "id": "biaotai-preview-2",
+      "kind": "execution",
+      "at": "2026-10-16(Fri) 16:40:26 +0800",
+      "lane": "biaotai-preview",
+      "evidence": [
+        {
+          "source": "ep64-status-native.json",
+          "sha256": "2ddfa24e900a56a04b6a9786a3578a569dfe8d6e530ea19653e82a7e530f8c9e",
+          "pointer": "/lanes/biaotai-preview/receipts/2",
+          "value": {
+            "file": {
+              "path": "podcast/data/vm-runtime/biaotai-preview/2026-10-16T08-40-00.765Z-820648.json",
+              "bytes": 355,
+              "mtime": "2026-10-16(Fri) 16:40:26 +0800",
+              "sha256": "41b4cb27771dad8adc3eaa06f98f341e5ed227d00d2046b0563b716daa8337e7"
+            },
+            "record": {
+              "schema": "podcast-vm-lane/v1",
+              "lane": "biaotai-preview",
+              "started_at": "2026-10-16T08:40:00.765Z",
+              "runtime_manifest_sha256": "1e6f967e8b64ea46a4a19481ed5f1bc07a4c7b23e6494f03457679d7854390e2",
+              "status": "COMMAND_FAILED",
+              "external_writes_verified": false,
+              "exit_code": 3,
+              "signal": null,
+              "finished_at": "2026-10-16T08:40:26.398Z"
+            }
+          }
+        },
+        {
+          "source": "ep64-status-executions.md",
+          "sha256": "b4953892cd74b44524c8a838a9962ba3eb8649daf668a8b6bd94c4c540110fed",
+          "lineStart": 176,
+          "lineEnd": 176,
+          "value": "| biaotai-preview | 2026-10-16(Fri) 16:40:00 +0800 | 2026-10-16(Fri) 16:40:26 +0800 | COMMAND_FAILED／3 | PREVIEW_NOT_READY |"
+        }
+      ]
+    },
+    {
+      "id": "biaotai-preview-4",
+      "kind": "execution",
+      "at": "2026-10-16(Fri) 17:10:25 +0800",
+      "lane": "biaotai-preview",
+      "evidence": [
+        {
+          "source": "ep64-status-native.json",
+          "sha256": "2ddfa24e900a56a04b6a9786a3578a569dfe8d6e530ea19653e82a7e530f8c9e",
+          "pointer": "/lanes/biaotai-preview/receipts/4",
+          "value": {
+            "file": {
+              "path": "podcast/data/vm-runtime/biaotai-preview/2026-10-16T09-10-00.754Z-837398.json",
+              "bytes": 355,
+              "mtime": "2026-10-16(Fri) 17:10:25 +0800",
+              "sha256": "1cf99957bb136d228abb17259d562f9cf621b46fd2bbb1fca6b29d3283ffebca"
+            },
+            "record": {
+              "schema": "podcast-vm-lane/v1",
+              "lane": "biaotai-preview",
+              "started_at": "2026-10-16T09:10:00.754Z",
+              "runtime_manifest_sha256": "1e6f967e8b64ea46a4a19481ed5f1bc07a4c7b23e6494f03457679d7854390e2",
+              "status": "COMMAND_FAILED",
+              "external_writes_verified": false,
+              "exit_code": 3,
+              "signal": null,
+              "finished_at": "2026-10-16T09:10:25.516Z"
+            }
+          }
+        },
+        {
+          "source": "ep64-status-executions.md",
+          "sha256": "b4953892cd74b44524c8a838a9962ba3eb8649daf668a8b6bd94c4c540110fed",
+          "lineStart": 192,
+          "lineEnd": 192,
+          "value": "| biaotai-preview | 2026-10-16(Fri) 17:10:00 +0800 | 2026-10-16(Fri) 17:10:25 +0800 | COMMAND_FAILED／3 | PREVIEW_NOT_READY |"
+        }
+      ]
+    },
+    {
+      "id": "cards-27",
+      "kind": "execution",
+      "at": "2026-10-16(Fri) 17:12:08 +0800",
+      "lane": "cards",
+      "evidence": [
+        {
+          "source": "ep64-status-native.json",
+          "sha256": "2ddfa24e900a56a04b6a9786a3578a569dfe8d6e530ea19653e82a7e530f8c9e",
+          "pointer": "/lanes/cards/receipts/27",
+          "value": {
+            "file": {
+              "path": "podcast/data/vm-runtime/cards/2026-10-16T09-04-55.285Z-834367.json",
+              "bytes": 345,
+              "mtime": "2026-10-16(Fri) 17:12:08 +0800",
+              "sha256": "63d1db8b64663d9464efbc240caa2f5c01f130968e959aad4f125702b58c4378"
+            },
+            "record": {
+              "schema": "podcast-vm-lane/v1",
+              "lane": "cards",
+              "started_at": "2026-10-16T09:04:55.285Z",
+              "runtime_manifest_sha256": "1e6f967e8b64ea46a4a19481ed5f1bc07a4c7b23e6494f03457679d7854390e2",
+              "status": "COMMAND_FAILED",
+              "external_writes_verified": false,
+              "exit_code": 4,
+              "signal": null,
+              "finished_at": "2026-10-16T09:12:08.735Z"
+            }
+          }
+        },
+        {
+          "source": "ep64-status-executions.md",
+          "sha256": "b4953892cd74b44524c8a838a9962ba3eb8649daf668a8b6bd94c4c540110fed",
+          "lineStart": 188,
+          "lineEnd": 188,
+          "value": "| cards | 2026-10-16(Fri) 17:04:55 +0800 | 2026-10-16(Fri) 17:12:08 +0800 | COMMAND_FAILED／4 | ISSUED_VERIFIED；WAITING_RAW_DATA；INPUT_BLOCKED |"
+        }
+      ]
+    },
+    {
+      "id": "postclose-4",
+      "kind": "execution",
+      "at": "2026-10-16(Fri) 17:13:35 +0800",
+      "lane": "postclose",
+      "evidence": [
+        {
+          "source": "ep64-status-native.json",
+          "sha256": "2ddfa24e900a56a04b6a9786a3578a569dfe8d6e530ea19653e82a7e530f8c9e",
+          "pointer": "/lanes/postclose/receipts/4",
+          "value": {
+            "file": {
+              "path": "podcast/data/vm-runtime/postclose/2026-10-16T09-00-00.771Z-832236.json",
+              "bytes": 352,
+              "mtime": "2026-10-16(Fri) 17:13:35 +0800",
+              "sha256": "353589ea287d0886394521e60deb39356bfdd8c5ba46596c0754402848e1a0bb"
+            },
+            "record": {
+              "schema": "podcast-vm-lane/v1",
+              "lane": "postclose",
+              "started_at": "2026-10-16T09:00:00.771Z",
+              "runtime_manifest_sha256": "1e6f967e8b64ea46a4a19481ed5f1bc07a4c7b23e6494f03457679d7854390e2",
+              "status": "COMMAND_COMPLETED",
+              "external_writes_verified": false,
+              "exit_code": 0,
+              "signal": null,
+              "finished_at": "2026-10-16T09:13:35.631Z"
+            }
+          }
+        },
+        {
+          "source": "ep64-status-executions.md",
+          "sha256": "b4953892cd74b44524c8a838a9962ba3eb8649daf668a8b6bd94c4c540110fed",
+          "lineStart": 186,
+          "lineEnd": 186,
+          "value": "| postclose | 2026-10-16(Fri) 17:00:00 +0800 | 2026-10-16(Fri) 17:13:35 +0800 | COMMAND_COMPLETED／0 | 見 postclose 詳述 |"
+        }
+      ]
+    },
+    {
+      "id": "cards-34",
+      "kind": "execution",
+      "at": "2026-10-16(Fri) 17:22:14 +0800",
+      "lane": "cards",
+      "evidence": [
+        {
+          "source": "ep64-status-native.json",
+          "sha256": "2ddfa24e900a56a04b6a9786a3578a569dfe8d6e530ea19653e82a7e530f8c9e",
+          "pointer": "/lanes/cards/receipts/34",
+          "value": {
+            "file": {
+              "path": "podcast/data/vm-runtime/cards/2026-10-16T09-14-56.287Z-839685.json",
+              "bytes": 345,
+              "mtime": "2026-10-16(Fri) 17:22:14 +0800",
+              "sha256": "a4ea164f9385fbecd0e8621924bf6dae18f7787071abf1fc39d0c8a1ea9e2728"
+            },
+            "record": {
+              "schema": "podcast-vm-lane/v1",
+              "lane": "cards",
+              "started_at": "2026-10-16T09:14:56.287Z",
+              "runtime_manifest_sha256": "1e6f967e8b64ea46a4a19481ed5f1bc07a4c7b23e6494f03457679d7854390e2",
+              "status": "COMMAND_FAILED",
+              "external_writes_verified": false,
+              "exit_code": 4,
+              "signal": null,
+              "finished_at": "2026-10-16T09:22:14.011Z"
+            }
+          }
+        },
+        {
+          "source": "ep64-status-executions.md",
+          "sha256": "b4953892cd74b44524c8a838a9962ba3eb8649daf668a8b6bd94c4c540110fed",
+          "lineStart": 194,
+          "lineEnd": 194,
+          "value": "| cards | 2026-10-16(Fri) 17:14:56 +0800 | 2026-10-16(Fri) 17:22:14 +0800 | COMMAND_FAILED／4 | ISSUED_VERIFIED；WAITING_RESEARCH；RESEARCH_REQUIRED |"
+        }
+      ]
+    },
+    {
+      "id": "postclose-0",
+      "kind": "execution",
+      "at": "2026-10-16(Fri) 17:30:08 +0800",
+      "lane": "postclose",
+      "evidence": [
+        {
+          "source": "ep64-status-native.json",
+          "sha256": "2ddfa24e900a56a04b6a9786a3578a569dfe8d6e530ea19653e82a7e530f8c9e",
+          "pointer": "/lanes/postclose/receipts/0",
+          "value": {
+            "file": {
+              "path": "podcast/data/vm-runtime/postclose/2026-10-16T09-30-00.310Z-847694.json",
+              "bytes": 352,
+              "mtime": "2026-10-16(Fri) 17:30:08 +0800",
+              "sha256": "859e348d5c1c6cf6ed53e299d96d7cddd381b7e6920e919e51bb04006281420d"
+            },
+            "record": {
+              "schema": "podcast-vm-lane/v1",
+              "lane": "postclose",
+              "started_at": "2026-10-16T09:30:00.310Z",
+              "runtime_manifest_sha256": "1e6f967e8b64ea46a4a19481ed5f1bc07a4c7b23e6494f03457679d7854390e2",
+              "status": "COMMAND_COMPLETED",
+              "external_writes_verified": false,
+              "exit_code": 0,
+              "signal": null,
+              "finished_at": "2026-10-16T09:30:08.654Z"
+            }
+          }
+        },
+        {
+          "source": "ep64-status-executions.md",
+          "sha256": "b4953892cd74b44524c8a838a9962ba3eb8649daf668a8b6bd94c4c540110fed",
+          "lineStart": 203,
+          "lineEnd": 203,
+          "value": "| postclose | 2026-10-16(Fri) 17:30:00 +0800 | 2026-10-16(Fri) 17:30:08 +0800 | COMMAND_COMPLETED／0 | 見 postclose 詳述 |"
+        }
+      ]
+    },
+    {
+      "id": "cards-2",
+      "kind": "execution",
+      "at": "2026-10-16(Fri) 17:32:13 +0800",
+      "lane": "cards",
+      "evidence": [
+        {
+          "source": "ep64-status-native.json",
+          "sha256": "2ddfa24e900a56a04b6a9786a3578a569dfe8d6e530ea19653e82a7e530f8c9e",
+          "pointer": "/lanes/cards/receipts/2",
+          "value": {
+            "file": {
+              "path": "podcast/data/vm-runtime/cards/2026-10-16T09-24-56.541Z-844831.json",
+              "bytes": 345,
+              "mtime": "2026-10-16(Fri) 17:32:13 +0800",
+              "sha256": "c832dbe6abcb99ec4e2968ce73bfa60bf657c65e447ff99cb43fff3586d3d7ab"
+            },
+            "record": {
+              "schema": "podcast-vm-lane/v1",
+              "lane": "cards",
+              "started_at": "2026-10-16T09:24:56.541Z",
+              "runtime_manifest_sha256": "1e6f967e8b64ea46a4a19481ed5f1bc07a4c7b23e6494f03457679d7854390e2",
+              "status": "COMMAND_FAILED",
+              "external_writes_verified": false,
+              "exit_code": 4,
+              "signal": null,
+              "finished_at": "2026-10-16T09:32:13.905Z"
+            }
+          }
+        },
+        {
+          "source": "ep64-status-executions.md",
+          "sha256": "b4953892cd74b44524c8a838a9962ba3eb8649daf668a8b6bd94c4c540110fed",
+          "lineStart": 200,
+          "lineEnd": 200,
+          "value": "| cards | 2026-10-16(Fri) 17:24:56 +0800 | 2026-10-16(Fri) 17:32:13 +0800 | COMMAND_FAILED／4 | ISSUED_VERIFIED；AUTHOR_TRANSACTION_BLOCKED |"
+        }
+      ]
+    },
+    {
+      "id": "biaotai-preview-6",
+      "kind": "execution",
+      "at": "2026-10-16(Fri) 17:40:41 +0800",
+      "lane": "biaotai-preview",
+      "evidence": [
+        {
+          "source": "ep64-status-native.json",
+          "sha256": "2ddfa24e900a56a04b6a9786a3578a569dfe8d6e530ea19653e82a7e530f8c9e",
+          "pointer": "/lanes/biaotai-preview/receipts/6",
+          "value": {
+            "file": {
+              "path": "podcast/data/vm-runtime/biaotai-preview/2026-10-16T09-40-00.784Z-853720.json",
+              "bytes": 355,
+              "mtime": "2026-10-16(Fri) 17:40:41 +0800",
+              "sha256": "9692d022b1a727c7cb8c7a73236041260148099fb466752fb703461123d17920"
+            },
+            "record": {
+              "schema": "podcast-vm-lane/v1",
+              "lane": "biaotai-preview",
+              "started_at": "2026-10-16T09:40:00.784Z",
+              "runtime_manifest_sha256": "1e6f967e8b64ea46a4a19481ed5f1bc07a4c7b23e6494f03457679d7854390e2",
+              "status": "COMMAND_FAILED",
+              "external_writes_verified": false,
+              "exit_code": 3,
+              "signal": null,
+              "finished_at": "2026-10-16T09:40:41.164Z"
+            }
+          }
+        },
+        {
+          "source": "ep64-status-executions.md",
+          "sha256": "b4953892cd74b44524c8a838a9962ba3eb8649daf668a8b6bd94c4c540110fed",
+          "lineStart": 209,
+          "lineEnd": 209,
+          "value": "| biaotai-preview | 2026-10-16(Fri) 17:40:00 +0800 | 2026-10-16(Fri) 17:40:41 +0800 | COMMAND_FAILED／3 | PREVIEW_NOT_READY |"
+        }
+      ]
+    },
+    {
+      "id": "postclose-2",
+      "kind": "execution",
+      "at": "2026-10-16(Fri) 18:00:08 +0800",
+      "lane": "postclose",
+      "evidence": [
+        {
+          "source": "ep64-status-native.json",
+          "sha256": "2ddfa24e900a56a04b6a9786a3578a569dfe8d6e530ea19653e82a7e530f8c9e",
+          "pointer": "/lanes/postclose/receipts/2",
+          "value": {
+            "file": {
+              "path": "podcast/data/vm-runtime/postclose/2026-10-16T10-00-00.775Z-863660.json",
+              "bytes": 352,
+              "mtime": "2026-10-16(Fri) 18:00:08 +0800",
+              "sha256": "762af2c659ca41ccd0cc71c460f3a352f80fd8eec50498e3642495525e5144b9"
+            },
+            "record": {
+              "schema": "podcast-vm-lane/v1",
+              "lane": "postclose",
+              "started_at": "2026-10-16T10:00:00.775Z",
+              "runtime_manifest_sha256": "1e6f967e8b64ea46a4a19481ed5f1bc07a4c7b23e6494f03457679d7854390e2",
+              "status": "COMMAND_COMPLETED",
+              "external_writes_verified": false,
+              "exit_code": 0,
+              "signal": null,
+              "finished_at": "2026-10-16T10:00:08.990Z"
+            }
+          }
+        },
+        {
+          "source": "ep64-status-executions.md",
+          "sha256": "b4953892cd74b44524c8a838a9962ba3eb8649daf668a8b6bd94c4c540110fed",
+          "lineStart": 220,
+          "lineEnd": 220,
+          "value": "| postclose | 2026-10-16(Fri) 18:00:00 +0800 | 2026-10-16(Fri) 18:00:08 +0800 | COMMAND_COMPLETED／0 | 見 postclose 詳述 |"
+        }
+      ]
+    },
+    {
+      "id": "biaotai-preview-0",
+      "kind": "execution",
+      "at": "2026-10-16(Fri) 18:11:00 +0800",
+      "lane": "biaotai-preview",
+      "evidence": [
+        {
+          "source": "ep64-status-native.json",
+          "sha256": "2ddfa24e900a56a04b6a9786a3578a569dfe8d6e530ea19653e82a7e530f8c9e",
+          "pointer": "/lanes/biaotai-preview/receipts/0",
+          "value": {
+            "file": {
+              "path": "podcast/data/vm-runtime/biaotai-preview/2026-10-16T10-10-01.071Z-868479.json",
+              "bytes": 355,
+              "mtime": "2026-10-16(Fri) 18:11:00 +0800",
+              "sha256": "c8f47489b1965a15ede7df35e4efb427bc08e14fd95af503d511fb99136f750d"
+            },
+            "record": {
+              "schema": "podcast-vm-lane/v1",
+              "lane": "biaotai-preview",
+              "started_at": "2026-10-16T10:10:01.071Z",
+              "runtime_manifest_sha256": "1e6f967e8b64ea46a4a19481ed5f1bc07a4c7b23e6494f03457679d7854390e2",
+              "status": "COMMAND_FAILED",
+              "external_writes_verified": false,
+              "exit_code": 3,
+              "signal": null,
+              "finished_at": "2026-10-16T10:11:00.046Z"
+            }
+          }
+        },
+        {
+          "source": "ep64-status-executions.md",
+          "sha256": "b4953892cd74b44524c8a838a9962ba3eb8649daf668a8b6bd94c4c540110fed",
+          "lineStart": 226,
+          "lineEnd": 226,
+          "value": "| biaotai-preview | 2026-10-16(Fri) 18:10:01 +0800 | 2026-10-16(Fri) 18:11:00 +0800 | COMMAND_FAILED／3 | PREVIEW_NOT_READY |"
+        }
+      ]
+    },
+    {
+      "id": "delivery:ep64#telegram",
+      "kind": "notification",
+      "at": "2026-10-16(Fri) 18:15:03 +0800",
+      "evidence": [
+        {
+          "source": "ep64-status-detail-native.json",
+          "sha256": "7bd6f7d3ba998d3873e2706ad17cba9cbb170488a44db52bb7037d8cf9df5229",
+          "pointer": "/files/data~1production-notify~1secondary-state~1delivery_ep64_telegram-6185f478.json/content",
+          "value": "{\n  \"key\": \"delivery:ep64#telegram\",\n  \"lane\": \"delivery\",\n  \"episode\": \"ep64\",\n  \"status\": \"AUTHOR_TRANSACTION_BLOCKED\",\n  \"signature\": \"405d7d7950c5e5cc1c3a39ab67ac3b9c68e43f36200eaafdbdd3749dc532592b\",\n  \"outcome\": \"failed\",\n  \"channel\": \"telegram\",\n  \"error\": \"TIMEOUT\",\n  \"semantics\": \"transport_accepted_not_read\",\n  \"at\": \"2026-10-16T10:15:03.800Z\",\n  \"title\": \"韭菜之聲｜EP64 稿件卡關\",\n  \"failed_sends\": 6\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "cards:ep64#telegram",
+      "kind": "notification",
+      "at": "2026-10-16(Fri) 18:15:03 +0800",
+      "evidence": [
+        {
+          "source": "ep64-status-detail-native.json",
+          "sha256": "7bd6f7d3ba998d3873e2706ad17cba9cbb170488a44db52bb7037d8cf9df5229",
+          "pointer": "/files/data~1production-notify~1secondary-state~1cards_ep64_telegram-a88c8afe.json/content",
+          "value": "{\n  \"key\": \"cards:ep64#telegram\",\n  \"lane\": \"cards\",\n  \"episode\": \"ep64\",\n  \"status\": \"AUTHOR_TRANSACTION_BLOCKED\",\n  \"signature\": \"babfa69f3791b4f543bf8764438198fd6b181601d9450ddba153ffa99c08ee7f\",\n  \"outcome\": \"failed\",\n  \"channel\": \"telegram\",\n  \"error\": \"TIMEOUT\",\n  \"semantics\": \"transport_accepted_not_read\",\n  \"at\": \"2026-10-16T10:15:03.800Z\",\n  \"title\": \"韭菜之聲｜EP64 圖卡卡關\",\n  \"failed_sends\": 6\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "deadline:ep64#telegram",
+      "kind": "notification",
+      "at": "2026-10-16(Fri) 18:15:58 +0800",
+      "evidence": [
+        {
+          "source": "ep64-status-detail-native.json",
+          "sha256": "7bd6f7d3ba998d3873e2706ad17cba9cbb170488a44db52bb7037d8cf9df5229",
+          "pointer": "/files/data~1production-notify~1secondary-state~1deadline_ep64_telegram-23350161.json/content",
+          "value": "{\n  \"key\": \"deadline:ep64#telegram\",\n  \"lane\": \"deadline\",\n  \"episode\": \"ep64\",\n  \"status\": \"FALLBACK_INPUT_UNAVAILABLE\",\n  \"signature\": \"861dea4f7c1cfc486cecc121a4ba82ef5c164432531f10d1b590254edb54fe37\",\n  \"outcome\": \"sent\",\n  \"channel\": \"telegram\",\n  \"error\": null,\n  \"semantics\": \"transport_accepted_not_read\",\n  \"at\": \"2026-10-16T10:15:58.077Z\",\n  \"title\": \"韭菜之聲｜EP64 錄音截止卡關\",\n  \"failed_sends\": 0\n}\n"
+        }
+      ]
+    },
+    {
+      "id": "biaotai-preview-1",
+      "kind": "execution",
+      "at": "2026-10-16(Fri) 18:25:21 +0800",
+      "lane": "biaotai-preview",
+      "evidence": [
+        {
+          "source": "ep64-status-native.json",
+          "sha256": "2ddfa24e900a56a04b6a9786a3578a569dfe8d6e530ea19653e82a7e530f8c9e",
+          "pointer": "/lanes/biaotai-preview/receipts/1",
+          "value": {
+            "file": {
+              "path": "podcast/data/vm-runtime/biaotai-preview/2026-10-16T10-25-00.763Z-875689.json",
+              "bytes": 355,
+              "mtime": "2026-10-16(Fri) 18:25:21 +0800",
+              "sha256": "5706e756345dddf34880eba61dcf5724ef47f4676d9bf4e0ece84ca7adf38c79"
+            },
+            "record": {
+              "schema": "podcast-vm-lane/v1",
+              "lane": "biaotai-preview",
+              "started_at": "2026-10-16T10:25:00.763Z",
+              "runtime_manifest_sha256": "1e6f967e8b64ea46a4a19481ed5f1bc07a4c7b23e6494f03457679d7854390e2",
+              "status": "COMMAND_FAILED",
+              "external_writes_verified": false,
+              "exit_code": 3,
+              "signal": null,
+              "finished_at": "2026-10-16T10:25:21.061Z"
+            }
+          }
+        },
+        {
+          "source": "ep64-status-executions.md",
+          "sha256": "b4953892cd74b44524c8a838a9962ba3eb8649daf668a8b6bd94c4c540110fed",
+          "lineStart": 234,
+          "lineEnd": 234,
+          "value": "| biaotai-preview | 2026-10-16(Fri) 18:25:00 +0800 | 2026-10-16(Fri) 18:25:21 +0800 | COMMAND_FAILED／3 | PREVIEW_NOT_READY |"
+        }
+      ]
+    },
+    {
+      "id": "author-10",
+      "kind": "execution",
+      "at": "2026-10-16(Fri) 18:39:04 +0800",
+      "lane": "author",
+      "evidence": [
+        {
+          "source": "ep64-status-native.json",
+          "sha256": "2ddfa24e900a56a04b6a9786a3578a569dfe8d6e530ea19653e82a7e530f8c9e",
+          "pointer": "/lanes/author/receipts/10",
+          "value": {
+            "file": {
+              "path": "podcast/data/vm-runtime/author/2026-10-16T10-30-00.804Z-878350.json",
+              "bytes": 349,
+              "mtime": "2026-10-16(Fri) 18:39:04 +0800",
+              "sha256": "cafb70e16a6ea1db13dcdc25310c872e90933723aa5c7b275f9f689c38df2628"
+            },
+            "record": {
+              "schema": "podcast-vm-lane/v1",
+              "lane": "author",
+              "started_at": "2026-10-16T10:30:00.804Z",
+              "runtime_manifest_sha256": "1e6f967e8b64ea46a4a19481ed5f1bc07a4c7b23e6494f03457679d7854390e2",
+              "status": "COMMAND_COMPLETED",
+              "external_writes_verified": false,
+              "exit_code": 0,
+              "signal": null,
+              "finished_at": "2026-10-16T10:39:04.275Z"
+            }
+          }
+        },
+        {
+          "source": "ep64-status-executions.md",
+          "sha256": "b4953892cd74b44524c8a838a9962ba3eb8649daf668a8b6bd94c4c540110fed",
+          "lineStart": 240,
+          "lineEnd": 240,
+          "value": "| author | 2026-10-16(Fri) 18:30:00 +0800 | 2026-10-16(Fri) 18:39:04 +0800 | COMMAND_COMPLETED／0 | SELF_REVIEW_INCOMPLETE |"
+        }
+      ]
+    },
+    {
+      "id": "preview-complete-still-no-formal-inputs",
+      "kind": "preview_snapshot",
+      "at": "2026-10-16(Fri) 19:28:35 +0800",
+      "evidence": [
+        {
+          "source": "ep64-biaotai-card-final-r2-native.json",
+          "sha256": "5040fe717e6d2d4d6c877640fd6235ae5271b8cc9f1c614f9000895d3e779b02",
+          "pointer": "/at",
+          "value": "2026-10-16(Fri) 19:28:35 +0800"
+        },
+        {
+          "source": "ep64-biaotai-card-final-r2-native.json",
+          "sha256": "5040fe717e6d2d4d6c877640fd6235ae5271b8cc9f1c614f9000895d3e779b02",
+          "pointer": "/generation/marker",
+          "value": {
+            "schema": "biaotai-preview-complete/v2",
+            "episode": "ep64",
+            "generation": "g1792148664384-896380-defec415",
+            "json": {
+              "path": "ep64/biaotai-preview/generations/g1792148664384-896380-defec415/biaotai-scan.json",
+              "sha256": "d2dd75bd87fd49f862d3c08c59b14b8f6082586654be2012a70060e32885d71c",
+              "bytes": 14244142
+            },
+            "md": {
+              "path": "ep64/biaotai-preview/generations/g1792148664384-896380-defec415/biaotai-scan.md",
+              "sha256": "943770deeaa31ba8e6bf328ee502a2f920fdc74133a30dda3fbf6177eb201ab7",
+              "bytes": 5253
+            }
+          }
+        },
+        {
+          "source": "ep64-biaotai-card-final-r2-native.json",
+          "sha256": "5040fe717e6d2d4d6c877640fd6235ae5271b8cc9f1c614f9000895d3e779b02",
+          "pointer": "/generation/verified",
+          "value": {
+            "json": {
+              "sha256": "d2dd75bd87fd49f862d3c08c59b14b8f6082586654be2012a70060e32885d71c",
+              "bytes": 14244142
+            },
+            "md": {
+              "sha256": "943770deeaa31ba8e6bf328ee502a2f920fdc74133a30dda3fbf6177eb201ab7",
+              "bytes": 5253
+            }
+          }
+        },
+        {
+          "source": "ep64-biaotai-card-final-r2-native.json",
+          "sha256": "5040fe717e6d2d4d6c877640fd6235ae5271b8cc9f1c614f9000895d3e779b02",
+          "pointer": "/generation/scan_metadata/generated_at_asia_taipei",
+          "value": "2026-10-16T19:04:46+08:00"
+        },
+        {
+          "source": "ep64-biaotai-card-final-r2-native.json",
+          "sha256": "5040fe717e6d2d4d6c877640fd6235ae5271b8cc9f1c614f9000895d3e779b02",
+          "pointer": "/files",
+          "value": {
+            "ep64/cowork/author-transaction.json": {
+              "exists": true,
+              "sha256": "872d84ffb32aedeeab679a2fa265aa6bdfbd9dcb823a90184e29b336a90c4172",
+              "bytes": 323
+            },
+            "ep64/cowork/recording-completed.json": {
+              "exists": false
+            },
+            "ep64/recording-binding.json": {
+              "exists": false
+            },
+            "ep64/draft.md": {
+              "exists": false
+            },
+            "ep64/biaotai-scan.json": {
+              "exists": false
+            },
+            "ep64/selection-preflight.json": {
+              "exists": false
+            },
+            "ep64/selection-first-pass.json": {
+              "exists": false
+            },
+            "ep64/selection-finalization.json": {
+              "exists": false
+            },
+            "ep64/下週族群風向/card-data.json": {
+              "exists": false
+            },
+            "ep64/下週族群風向/draft-roster-projection.json": {
+              "exists": false
+            },
+            "ep64/下週族群風向/render-options.json": {
+              "exists": false
+            },
+            "ep64/definition-lock.json": {
+              "exists": true,
+              "sha256": "8fa5f4649385558df02e34af9d986b43e365ce64afcccd849018dc3b4b186c65",
+              "bytes": 2030
+            },
+            "ep64/verdicts.computed.json": {
+              "exists": true,
+              "sha256": "b81ef04522e300c8050a2d4ccb816fbbb559b45248ce079a5cd94bd74fd1e1a9",
+              "bytes": 6216
+            },
+            "ep64/research-mainline-trading-calendar-2026-10-16.json": {
+              "exists": true,
+              "sha256": "7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117",
+              "bytes": 3774
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "sunday-r6-closeout",
+      "kind": "closeout",
+      "at": "2026-10-18(Sun) 02:09:02 +0800",
+      "evidence": [
+        {
+          "source": "ep64-cards-final/r6-status.json",
+          "sha256": "fe2fd56d10cc606a120b004884417d46d3b9991846fb6454a730f28efa6de544",
+          "pointer": "",
+          "value": {
+            "schema_version": "ep64-cards-r6-development-status/v1",
+            "at": "2026-10-18(Sun) 02:09:02 +0800",
+            "status": "CARDS_BLOCKED",
+            "formal": false,
+            "candidate_head": "7a3061772d4c22b6559aec9f659da115c14d976f",
+            "production_head": "4b143cef85ee19246948a926a0642793f5d43479",
+            "production_operated": false,
+            "primary_blocker": {
+              "code": "R3_ENGINEERING_REJECT",
+              "environment": "development candidate",
+              "reasons": [
+                "noncanonical declared paths bypass hidden-card rejection",
+                "legacy VOICE-05 manifest loses exact evidence targets"
+              ],
+              "evidence": [
+                "cards-r6-claude-r3.log",
+                "cards-r6-r3-path-red.log",
+                "cards-r6-r3-voice-red.log"
+              ]
+            },
+            "local_ci": {
+              "tests": 1240,
+              "passed": 1240,
+              "skipped": 0,
+              "evidence": "cards-r6-ci-local-r3.log"
+            },
+            "dedicated_ci": {
+              "run": 39055470085,
+              "status": "PASS",
+              "evidence": "cards-r6-deploy/ci-proof.json"
+            },
+            "review": {
+              "rounds_used": 3,
+              "codex": "R3_ACCEPT",
+              "claude": "R3_REJECT",
+              "dual_accept": false,
+              "evidence": [
+                "cards-r6-codex-r3.log",
+                "cards-r6-claude-r3.log"
+              ]
+            },
+            "replay_entry": {
+              "head": "b4981135f4e73cb7c45d8425362a1b077c70b891",
+              "status": "RELEASE_FROZEN_AWAITING_ATTESTATION",
+              "note": "same-byte current candidate forecast checker independently reproduced blocking gate; source clone and old entry not formal outputs",
+              "result": "cards-r6-run/offline-final-resume-result.json",
+              "process_finished": true,
+              "source_transition_preview_passed": true,
+              "attestations": {
+                "claude": "REJECT_TEXT_NO_VALID_SUCCESS_NONCE",
+                "codex": "VALID_NONCE_ACCEPT"
+              }
+            },
+            "signed_surfaces": {
+              "images_opened": 24,
+              "html_numeric_token_maps": 3,
+              "card_data_maps": 3,
+              "evidence": "cards-r6-run/surface-verification-r6.json"
+            },
+            "existing_final_manifest": {
+              "path": "manifest.json",
+              "sha256": "19be8d30dfbc7d7fe688117866c6e7a11f6f025a307a818871b393699828b02a",
+              "note": "prior R5 native delivery left unchanged; no R6 formal artifacts"
+            },
+            "prohibited_actions_called": [],
+            "additional_blockers": [
+              {
+                "code": "RELEASE_AUDIENCE_RECEIPT_MISMATCH",
+                "reviewer": "Claude",
+                "verdict": "REJECT",
+                "environment": "development exact replay",
+                "reason": "audience claims scored formal issuance; signed card is disclosure_only",
+                "evidence": "cards-r6-run/replay-final/podcast/ep64/reviews/claude-release-attest-2-repair-12b2849751fd34e199c40d2525b2b15369bc560eed918a97fd0b1eadcc6ee164.md"
+              },
+              {
+                "code": "FORECAST_CONTRACT_GATE",
+                "exitCode": 1,
+                "errors": 4,
+                "evidence": "cards-r6-forecast-gate-repro.json"
+              }
+            ],
+            "scope": "development results only; no R6 native production deployment or final artifact export"
+          }
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Only captured observations; no continuous Friday-night or Sunday-night monitoring proof.",
+    "No fabricated readiness, review durations, delivery or completion events.",
+    "The historical notification snapshot ends before 21:00; absence of a 21:00 receipt is not proof of no send."
+  ]
+}

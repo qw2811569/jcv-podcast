@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { researchRoleFromArgs, restrictResearchPopulation } from './lib/research-card-lane.mjs'
+import { researchRoleFromArgs, restrictResearchPopulation, researchCardReceiptPath } from './lib/research-card-lane.mjs'
 import { resolveFridayCardLifecycle } from './lib/research-card-lane.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-card-process.mjs — §Z 矩陣裡「只能靠人」那幾條的收據制 gate（2026-08-04）
@@ -58,7 +58,7 @@ let researchRole
 try { researchRole = researchRoleFromArgs(podcastDir, epArg) }
 catch (error) { console.error(error.message); process.exit(1) }
 if (!fs.existsSync(epDir)) { console.error(`找不到 ${epArg}/`); process.exit(2) }
-try { if (hasFridayCopy(podcastDir, epArg)) resolveFridayCopy({ podcastDir, episodeArg: epArg }) }
+try { if (!researchRole?.lifecycle && hasFridayCopy(podcastDir, epArg)) resolveFridayCopy({ podcastDir, episodeArg: epArg }) }
 catch (error) { console.error(error.message); process.exit(1) }
 const inside = (root, target) => {
   const rel = path.relative(root, target)
@@ -74,7 +74,7 @@ const episode = Number(String(epArg).replace(/\D/g, '')) || 0
 const audienceGateApplies = episode >= AUDIENCE_GATE_SINCE_EPISODE
 const arg = (n) => { const i = process.argv.indexOf(n); return i !== -1 ? process.argv[i + 1] : null }
 const scope = arg('--scope')
-const receiptPath = path.join(epDir, 'card-process-receipt.json')
+const receiptPath = researchCardReceiptPath(podcastDir, epArg, researchRole, 'card-process-receipt.json')
 const sha = (f) => crypto.createHash('sha256').update(fs.readFileSync(fridayArtifactFileForPath(f))).digest('hex')
 
 // 卡面 artifact 所在資料夾＝一個 receipt scope；遞迴掃描，避免
@@ -88,7 +88,10 @@ const scopeSeriesByName = new Map()
 let cardArtifacts
 try {
   cardArtifacts = discoverEpisodeArtifactRels(epDir).filter(isCarouselArtifactRel)
-  if (researchRole) cardArtifacts = cardArtifacts.filter(rel => rel.startsWith(`${researchRole.scope}/`))
+  if (researchRole) {
+    if (researchRole.lifecycle) restrictResearchPopulation({ imageFiles: cardArtifacts.filter(rel => !CARD_HTML.test(rel)).map(rel => ({rel})), htmlFiles: cardArtifacts.filter(rel => CARD_HTML.test(rel)).map(rel => ({rel})) }, researchRole)
+    cardArtifacts = cardArtifacts.filter(rel => rel.startsWith(`${researchRole.scope}/`))
+  }
 } catch (error) {
   console.error(`REFUSE: card artifact discovery 失敗：${error.message}`)
   process.exit(2)
@@ -402,7 +405,7 @@ function currentAudienceSnapshot(scopeName) {
 // 復核原文還沒簽之前，這個 scope 一律 FAIL。
 const RELEASE_TRANSITION_SCHEMA = 'friday-release-rebind/v1'
 const RELEASE_TRANSITION_KEYS = ['from_sha256', 'release_receipt', 'review_evidence', 'schema', 'to_sha256']
-const releaseReceiptRel = resolveFridayCardLifecycle(podcastDir, epArg).receipt
+const releaseReceiptRel = (researchRole?.lifecycle ?? resolveFridayCardLifecycle(podcastDir, epArg)).receipt
 const canonicalJsonValue = (value) => {
   if (Array.isArray(value)) return value.map(canonicalJsonValue)
   if (value && typeof value === 'object') {
@@ -585,7 +588,7 @@ if (!fs.existsSync(receiptPath)) {
 }
 const originalReceipt = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(receiptPath), 'utf8'))
 let r = originalReceipt
-try { if (hasFridayCopy(podcastDir, epArg)) r = amendedProcessReceipt(podcastDir, epArg, r) }
+try { if (!researchRole?.lifecycle && hasFridayCopy(podcastDir, epArg)) r = amendedProcessReceipt(podcastDir, epArg, r) }
 catch (error) { console.error(error.message); process.exit(1) }
 const byScope = new Map((r.reviews ?? []).map((x) => [x.scope, x]))
 let fail = 0

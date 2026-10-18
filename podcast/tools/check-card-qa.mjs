@@ -60,7 +60,7 @@ const epDir = path.join(podcastDir, epArg)
 let researchRole
 try { researchRole = researchRoleFromArgs(podcastDir, epArg) }
 catch (error) { console.error(error.message); process.exit(1) }
-try { if (hasFridayCopy(podcastDir, epArg)) resolveFridayCopy({ podcastDir, episodeArg: epArg }) }
+try { if (!researchRole?.lifecycle && hasFridayCopy(podcastDir, epArg)) resolveFridayCopy({ podcastDir, episodeArg: epArg }) }
 catch (error) { console.error(error.message); process.exit(1) }
 if (!fs.existsSync(epDir)) { console.error(`找不到 ${epArg}/`); process.exit(2) }
 const episode = Number(String(epArg).replace(/\D/g, '')) || 0

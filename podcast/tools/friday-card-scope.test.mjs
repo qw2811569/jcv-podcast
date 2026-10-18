@@ -1,0 +1,232 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import * as core from './run-podcast-card-job.mjs'
+function fixture(t,{airDate='2026-10-23',ep='ep66'}={}) {
+ const root=fs.mkdtempSync(path.join(os.tmpdir(),'friday-scope-'))
+ t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
+ fs.mkdirSync(path.join(root,'tools'));fs.copyFileSync(path.join(import.meta.dirname,'episode-types.json'),path.join(root,'tools/episode-types.json'))
+ fs.mkdirSync(path.join(root,ep,'cowork'),{recursive:true})
+ fs.writeFileSync(path.join(root,'episode-registry.json'),JSON.stringify({schema_version:1,active_episode:ep,episodes:{[ep]:{episode:Number(ep.slice(2)),air_date:airDate,weekday:'fri',slot_type:'fri',status:'in_production',previous_published_episode:'ep64',exception:null}}}))
+ return {podcastDir:root,workspaceRoot:root,episodeArg:ep,now:new Date(`${airDate}T16:00:00+08:00`),role:'friday_carousel',runner:async()=>assert.fail('missing source cannot launch')}
+}
+test('actual scope exports exist; new source wait is content pending before the 20:00 publication-hour gate',async t=>{
+ assert.equal(typeof core.inspectFridayCardScope,'function');assert.equal(typeof core.runFridayCardScope,'function')
+ const o=fixture(t),result=await core.runFridayCardScope(o)
+ assert.equal(result.status,'CONTENT_PENDING');assert.equal(result.formal,false)
+ assert.equal(result.owner,'research-producer');assert.equal(result.role,'friday_carousel')
+ assert.equal(fs.existsSync(path.join(o.podcastDir,'data')),false)
+})
+test('real check mode is read-only for all fixed roles; bare packet cannot impersonate seal',async t=>{
+ const o=fixture(t)
+ for(const name of ['brief.research.json','source-freeze.json'])fs.writeFileSync(path.join(o.podcastDir,'ep66/cowork',name),'{}')
+ for(const role of ['friday_carousel','weekly_taiwan_watch','weekly_event_review']) {
+  const r=await core.inspectFridayCardScope({...o,role})
+  assert.equal(r.friday_scope_api,'friday-card-scope/v1');assert.equal(r.formal,false);assert.equal(r.status,'CONTENT_PENDING')
+ }
+ assert.equal(fs.existsSync(path.join(o.podcastDir,'data')),false)
+})
+test('new admission never resets legacy history, applies retroactively, accepts rescue or arbitrary role',async t=>{
+ const old=fixture(t,{airDate:'2026-10-16',ep:'ep64'}),o=fixture(t)
+ for(const options of [old,{...o,role:'arbitrary'},{...o,rescueAuthority:{}},{...o,reviewedRepairAuthority:{}}]) await assert.rejects(core.runFridayCardScope(options))
+ assert.equal(fs.existsSync(path.join(old.podcastDir,'data')),false)
+})
+test('22:00 call inspects but cannot bind owner or start a new paid draw',async t=>{
+ const o=fixture(t)
+ const r=await core.runFridayCardScope({...o,now:new Date('2026-10-23T22:00:00+08:00')})
+ assert.equal(r.formal,false);assert.equal(fs.existsSync(path.join(o.podcastDir,'data')),false)
+})
+
+import crypto from 'node:crypto'
+import { spawnSync } from 'node:child_process'
+import { researchFridayFixture } from './testlib/research-card-integration-fixture.mjs'
+import { prepareSyntheticCardSources } from './testlib/research-card-model-fixture.mjs'
+import { writeSelectionValidationReport } from './selection-validation.mjs'
+import { buildCoworkBrief, writeCoworkBrief } from './build-cowork-brief.mjs'
+import { freezeBoundMethods } from './lib/bound-method-snapshots.mjs'
+import { acquireGuard, releaseGuard } from './cowork-session-guard.mjs'
+import { audienceBriefFromValues, CANONICAL_METHOD_DOCS } from './testlib/audience-brief-fixture.mjs'
+import { currentCanonicalRefs, readCanonicalAudienceVersion } from './lib/audience-tone-contract.mjs'
+import { promoteAudienceBrief } from './promote-audience-brief.mjs'
+import { checkCoworkBrief } from './check-cowork-brief.mjs'
+import { checkCoworkStaged } from './check-cowork-staged.mjs'
+import { sealResearchCardCompletion } from './lib/research-card-completion.mjs'
+const hash=raw=>crypto.createHash('sha256').update(raw).digest('hex')
+async function sealedFutureResearch(t) {
+ t.mock.timers.enable({apis:['Date'],now:new Date('2026-10-23T18:31:00+08:00').getTime()})
+ const f=researchFridayFixture(t),root=f.root
+ const write=(rel,value)=>{fs.mkdirSync(path.dirname(path.join(root,rel)),{recursive:true});fs.writeFileSync(path.join(root,rel),typeof value==='string'?value:JSON.stringify(value,null,2)+'\n')}
+ for(const [rel,v]of Object.entries(CANONICAL_METHOD_DOCS))write(rel,v)
+ prepareSyntheticCardSources(root)
+ const registry=JSON.parse(fs.readFileSync(path.join(root,'episode-registry.json')))
+ registry.episodes.ep60.air_date='2026-10-23'
+ write('episode-registry.json',registry)
+ write('.tmp/post-close/latest.json',fs.readFileSync(path.join(root,'.tmp/post-close/latest.json'),'utf8').replaceAll('2026-10-02','2026-10-23'))
+ const walk=dir=>fs.readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)])
+ for(const file of walk(path.join(root,'ep60')).filter(file=>file.includes('editorial-intake')||file.endsWith('/market-pack.json')||file.endsWith('/recording-market-pack.json')))fs.writeFileSync(file,fs.readFileSync(file,'utf8').replaceAll('2026-10-02','2026-10-23'))
+ const rebind=value=>{if(Array.isArray(value)){value.forEach(rebind);return}if(!value||typeof value!=='object')return;Object.values(value).forEach(rebind);if(typeof value.path==='string'&&typeof value.sha256==='string'){const file=path.join(root,value.path);if(fs.existsSync(file)&&fs.statSync(file).isFile()){const raw=fs.readFileSync(file);value.sha256=hash(raw);if('bytes'in value)value.bytes=raw.length}}}
+ for(let pass=0;pass<3;pass++)for(const file of walk(path.join(root,'ep60')).filter(p=>p.includes('editorial-intake')&&p.endsWith('.json'))){let value;try{value=JSON.parse(fs.readFileSync(file))}catch{continue}rebind(value);fs.writeFileSync(file,JSON.stringify(value,null,2)+'\n')}
+
+ fs.copyFileSync(path.join(root,'ep60/research-mainline-trading-calendar-2026-10-02.json'),path.join(root,'ep60/research-mainline-trading-calendar-2026-10-23.json'))
+ const now=new Date('2026-10-23T18:31:00+08:00')
+ writeSelectionValidationReport({podcastDir:root,episodeArg:'ep60',now})
+ const daily=f.daily.replace('2026-10-02','2026-10-23')
+ write(daily,fs.readFileSync(path.join(root,f.daily),'utf8').replaceAll('2026-10-02','2026-10-23'))
+ const brief=buildCoworkBrief({podcastDir:root,episodeArg:'ep60',phase:'research',dailyAnalysis:daily})
+ writeCoworkBrief({podcastDir:root,episodeArg:'ep60',phase:'research',brief})
+ const bound=hash(fs.readFileSync(path.join(root,'ep60/cowork/brief.research.json')))
+ freezeBoundMethods({podcastDir:root,episode:'ep60',briefSha256:bound})
+ write('ep60/cowork/source-freeze.json',{schema_version:'podcast-source-freeze/v1',episode:'ep60',brief_research_sha256:bound})
+ write('ep60/cowork/staged/research-pack.md',brief.output_contract.required_sections.map(h=>`## ${h}\n\n合成離線研究；證據、反證、驗證點。`).join('\n\n'))
+ for(const name of ['event-review-verdicts.json','event-forward-register.json'])write(`ep60/cowork/staged/${name}`,fs.readFileSync(path.join(root,'ep60',name),'utf8'))
+ write('ep60/cowork/author-transaction.json',{schema_version:'podcast-author/v1',episode:'ep60',window:'16:30',attempt:1})
+ const guard=acquireGuard({podcastDirArg:root,episodeArg:'ep60',actor:'claude-code'})
+ t.after(()=>{try{releaseGuard({podcastDirArg:root,episodeArg:'ep60',token:guard.token})}catch{}})
+ const audience=audienceBriefFromValues({episode_label:'EP60',audience_version:readCanonicalAudienceVersion(root,60),canonical_refs:currentCanonicalRefs(root,60),carousel_scopes:['下週族群風向','每週台股大小事','上週大小事開獎']},{episode:'ep60',checkpoint:'2026-10-29(Thu) 台股收盤驗證點'})
+ audience.carousel_scopes=audience.carousel_scopes.map(scope=>scope.scope==='下週族群風向'?scope:{...scope,audience_binding:'override',named_subject:'已發生事件與個股結果',current_conflict:'新聞已發生，股價與獲利未同步',stock_or_financial_payoff:'連回營收與獲利',next_public_checkpoint:'2026-10-29(Thu) 台股收盤對帳'})
+ write('ep60/cowork/staged/audience-brief.json',audience)
+ assert.equal(promoteAudienceBrief({podcastDir:root,episodeArg:'ep60',guardToken:guard.token,producers:[{phase:'research',attempt:1,sha256:hash(fs.readFileSync(path.join(root,'ep60/cowork/staged/audience-brief.json')))}],trigger:'fixture-research-complete',now:()=>now}).status,'PROMOTED')
+ write('data/author-jobs/ep60/research.log','offline synthetic research child completed\n')
+ write('data/author-jobs/ep60/latest.json',{schema_version:'podcast-author/v1',episode:'ep60',phase:'research',window:'16:30',status:'AUTHORING',child:{phase:'research',group_gone:true,finished_at:now.toISOString(),code:0},steps:[{label:'author-research',code:0,group_gone:true,log:'data/author-jobs/ep60/research.log'}]})
+ await sealResearchCardCompletion({podcastDir:root,episode:'ep60',guardToken:guard.token})
+ write('data/author-jobs/ep60/latest.json',{schema_version:'podcast-author/v1',episode:'ep60',phase:'writing',window:'16:30',status:'AUTHORING',active_child:{phase:'writing',pgid:process.pid},steps:[]})
+ fs.cpSync(import.meta.dirname,path.join(root,'tools'),{recursive:true})
+ fs.symlinkSync(path.resolve(import.meta.dirname,'../../node_modules'),path.join(root,'node_modules'),'dir')
+ return {root,guard,now,write}
+}
+test('real sealed research dispatches a companion without carousel outputs while normal author keeps its guard',async t=>{
+ const f=await sealedFutureResearch(t),seen=[]
+ const marker=fs.readFileSync(path.join(f.root,'ep60/cowork/author-transaction.json'))
+ const runner=async(file,args,options)=>{
+  if(path.basename(args[0]??'').startsWith('launch-')){seen.push(path.basename(args[0]));return {code:127,error:'offline no model',group_gone:true}}
+  if(['check-cowork-brief.mjs','check-cowork-staged.mjs'].includes(path.basename(args[0]??''))){const check=path.basename(args[0])==='check-cowork-brief.mjs'?checkCoworkBrief:checkCoworkStaged;const checked=check({podcastDir:f.root,episodeArg:'ep60',phase:'research'});fs.appendFileSync(options.log,JSON.stringify(checked)+'\n');return {code:checked.ok?0:1,group_gone:true}}
+  const r=spawnSync(file,args,{cwd:options.cwd,env:options.env,encoding:'utf8'})
+  fs.appendFileSync(options.log,(r.stdout??'')+(r.stderr??''));return {code:r.status??1,group_gone:true}
+ }
+ const result=await core.runFridayCardScope({podcastDir:f.root,workspaceRoot:f.root,episodeArg:'ep60',role:'weekly_taiwan_watch',now:f.now,runner,diskSpace:()=>({ok:true}),producerBusy:()=>false,inspectMainline:()=>({status:'ISSUED_VERIFIED',episode:'ep60'})})
+ t.diagnostic(JSON.stringify({status:result.status,reason:result.reason,input_errors:result.input_errors,seen,steps:result.steps?.map(s=>({label:s.label,code:s.code})),log:fs.existsSync(path.join(f.root,'data/friday-card-scopes/ep60/weekly_taiwan_watch/attempt-1.log'))?fs.readFileSync(path.join(f.root,'data/friday-card-scopes/ep60/weekly_taiwan_watch/attempt-1.log'),'utf8').slice(-1800):null}))
+ assert.equal(fs.existsSync(path.join(f.root,'data/friday-card-scopes/ep60/weekly_taiwan_watch/owner.json')),true)
+ assert.ok(!['AUTHOR_TRANSACTION_BLOCKED','WAITING_AUTHOR_SETTLED','NOT_DUE'].includes(result.status))
+ assert.deepEqual(fs.readFileSync(path.join(f.root,'ep60/cowork/author-transaction.json')),marker)
+ assert.equal(fs.readFileSync(path.join(f.root,'ep60/cowork/.session-lock/owner'),'utf8'),f.guard.token)
+ assert.ok(seen.length>0,'must reach actual model dispatch after real sealed-input check')
+ assert.equal(result.formal,false)
+})
+
+test('a third content pass needs an unchanged, exact bound REJECT with a named real defect',t=>{
+ assert.equal(typeof core.fridayHasBoundRepairFinding,'function')
+ const o=fixture(t),rel='data/research-card-jobs/ep66/codex-review-1.md',file=path.join(o.podcastDir,rel)
+ fs.mkdirSync(path.dirname(file),{recursive:true})
+ const prior={output_sha256:{'每週台股大小事/card-data.json':'a'.repeat(64)},source_sha256:{'原件.json':'b'.repeat(64)},review_paths:[rel]}
+ const text=`CARD_REVIEW_VERDICT: REJECT\nCARD_SUBJECT_SHA256: ${hash(JSON.stringify(prior.output_sha256))}\nCARD_SOURCE_SHA256: ${hash(JSON.stringify(prior.source_sha256))}\nCARD_DEFECT: card-data.json:score[0] 與保存原件的數字不一致\nCARD_REVIEW_RUN_NONCE: ${'a'.repeat(32)}\n`
+ fs.writeFileSync(file,text);prior.rejected_review_sha256={[rel]:hash(text)};prior.draft_review_provenance={[rel]:{launcher_code:0,nonce:'a'.repeat(32),review_sha256:hash(text)}}
+ assert.equal(core.fridayHasBoundRepairFinding(o.podcastDir,prior),true)
+ fs.writeFileSync(file,text.replace('REJECT','ACCEPT'));assert.equal(core.fridayHasBoundRepairFinding(o.podcastDir,prior),false)
+ fs.writeFileSync(file,text.replace('CARD_DEFECT:','COMMENT:'));prior.rejected_review_sha256[rel]=hash(fs.readFileSync(file));assert.equal(core.fridayHasBoundRepairFinding(o.podcastDir,prior),false)
+})
+
+test('exact per-scope subject survives unrelated QA additions but revokes own or shared rules',t=>{
+ const o=fixture(t),file=path.join(o.podcastDir,'ep66/card-qa.config.json')
+ const write=value=>fs.writeFileSync(file,JSON.stringify(value))
+ const cfg={common:{min_font:28},scopes:{weekly_taiwan_watch:{must_contain:['甲']}},rhythm_groups:[],standalone_html:['每週台股大小事/EP66.html']}
+ write(cfg)
+ const before=core.fridayScopedQaHash(o.podcastDir,'ep66','weekly_taiwan_watch')
+ cfg.scopes.weekly_event_review={must_contain:['乙']};cfg.standalone_html.push('上週大小事開獎/EP66.html');write(cfg)
+ assert.equal(core.fridayScopedQaHash(o.podcastDir,'ep66','weekly_taiwan_watch'),before)
+ cfg.common.min_font=20;write(cfg);assert.notEqual(core.fridayScopedQaHash(o.podcastDir,'ep66','weekly_taiwan_watch'),before)
+ cfg.common.min_font=28;cfg.scopes.weekly_taiwan_watch.must_contain=['丙'];write(cfg);assert.notEqual(core.fridayScopedQaHash(o.podcastDir,'ep66','weekly_taiwan_watch'),before)
+})
+
+import childProcess from 'node:child_process'
+import { syncBuiltinESMExports } from 'node:module'
+test('actual observer invokes zero child processes even with copy, interrupted or misleading green state',async t=>{
+ const o=fixture(t),originals={}
+ for(const name of ['spawn','spawnSync','execFile','execFileSync','exec','execSync','fork']){originals[name]=childProcess[name];childProcess[name]=()=>assert.fail(`observer invoked ${name}`)}
+ syncBuiltinESMExports()
+ t.after(()=>{Object.assign(childProcess,originals);syncBuiltinESMExports()})
+ for(const state of ['none','RUNNING','CARDS_VERIFIED','copy']) {
+  const dir=path.join(o.podcastDir,'data/card-jobs/ep66')
+  if(state!=='none'){fs.mkdirSync(dir,{recursive:true});fs.writeFileSync(path.join(dir,'latest.json'),JSON.stringify({status:state,model_usage_history:[]}))}
+  if(state==='copy')fs.mkdirSync(path.join(dir,'copy-versions'))
+  const before=fs.existsSync(dir)?fs.readdirSync(dir).sort():[]
+  for(const role of ['friday_carousel','weekly_taiwan_watch','weekly_event_review']){
+   const result=await core.inspectFridayCardScope({...o,role})
+   assert.equal(result.formal,false)
+   if(state==='copy')assert.equal(result.status,'REVIEW_REQUIRED')
+  }
+  assert.deepEqual(fs.existsSync(dir)?fs.readdirSync(dir).sort():[],before)
+ }
+})
+
+test('two content signatures remain pending controlled promotion; they never become fake approved formal cards',async t=>{
+ const f=await sealedFutureResearch(t),role='weekly_taiwan_watch',scope='每週台股大小事',calls=[]
+ const runner=async(file,args,options)=>{
+  const tool=path.basename(args[0]??'')
+  if(['check-cowork-brief.mjs','check-cowork-staged.mjs'].includes(tool)){
+   const checked=(tool==='check-cowork-brief.mjs'?checkCoworkBrief:checkCoworkStaged)({podcastDir:f.root,episodeArg:'ep60',phase:'research'})
+   fs.appendFileSync(options.log,JSON.stringify(checked)+'\n');return {code:checked.ok?0:1,group_gone:true}
+  }
+  if(!tool.startsWith('launch-'))assert.fail(`no final checker or producer may run before promotion: ${tool}`)
+  calls.push(tool)
+  const who=tool==='launch-claude.sh'?'claude':'codex'
+  if(who==='claude'){
+   const cards=Object.fromEntries([1,2,3,4].map(n=>[`card${n}`,`${scope}/${n}.png`]))
+   for(const name of Object.values(cards))f.write(`ep60/${name}`,'offline draft bytes; not a validated or approved PNG')
+   const descriptor={cards,html:`${scope}/draft.html`,card_data:`${scope}/card-data.json`,feed:`${scope}/calendar-feed.json`,calendar:`${scope}/calendar.json`,editorial:`${scope}/editorial.json`}
+   for(const name of [descriptor.html,descriptor.card_data,descriptor.feed,descriptor.calendar])f.write(`ep60/${name}`,'{}')
+   f.write(`ep60/${descriptor.editorial}`,{review:{status:'pending',reviewers:[],approved_at:null}})
+   f.write('ep60/deliverables.json',{schema_version:1,episode:60,slot:'fri',artifacts:{[role]:descriptor}})
+  }
+  const prompt=fs.readFileSync(args.at(-1),'utf8'),nonce=/CARD_REVIEW_RUN_NONCE: ([a-f0-9]{32})/u.exec(prompt)?.[1]
+  assert.ok(nonce)
+  f.write(`data/friday-card-scopes/ep60/${role}/${who}-review-1.md`,`CARD_REVIEW_VERDICT: ACCEPT\nCARD_SUBJECT_SHA256: ${core.cardSubject(f.root,'ep60',[role])}\nCARD_SOURCE_SHA256: ${hash(JSON.stringify(core.fridayCompanionSourceSnapshot(f.root,'ep60',role)))}\nCARD_REVIEW_RUN_NONCE: ${nonce}\nOFFLINE MOCK: no real model or human visual acceptance.\n`)
+  fs.appendFileSync(options.log,'offline mock provider; no external call\n')
+  return {code:0,group_gone:true}
+ }
+ const options={podcastDir:f.root,workspaceRoot:f.root,episodeArg:'ep60',role,now:f.now,runner,diskSpace:()=>({ok:true}),producerBusy:()=>false}
+ const result=await core.runFridayCardScope(options)
+ assert.equal(result.status,'COMPANION_PROMOTION_REQUIRED');assert.equal(result.formal,false)
+ assert.equal(calls.length,2)
+ assert.deepEqual(JSON.parse(fs.readFileSync(path.join(f.root,'ep60',scope,'editorial.json'))).review,{status:'pending',reviewers:[],approved_at:null})
+ assert.equal((await core.runFridayCardScope(options)).status,'COMPANION_PROMOTION_REQUIRED')
+ assert.equal(calls.length,2,'no routine third content review')
+ const latest=path.join(f.root,'data/friday-card-scopes/ep60',role,'latest.json'),before=fs.readFileSync(latest)
+ const originals={}
+ for(const name of ['spawn','spawnSync','execFile','execFileSync','exec','execSync','fork']){originals[name]=childProcess[name];childProcess[name]=()=>assert.fail(`ready observer invoked ${name}`)}
+ syncBuiltinESMExports()
+ try {assert.equal((await core.inspectFridayCardScope(options)).status,'COMPANION_PROMOTION_REQUIRED')}
+ finally {Object.assign(childProcess,originals);syncBuiltinESMExports()}
+ assert.deepEqual(fs.readFileSync(latest),before)
+})
+
+test('model launch rechecks actual clock after inputs; crossing 22:00 does not purchase even the first call',async t=>{
+ const f=await sealedFutureResearch(t),calls=[]
+ const runner=async(file,args,options)=>{
+  const tool=path.basename(args[0]??'')
+  if(tool.startsWith('launch-')){calls.push(tool);assert.fail('deadline must fence actual model branch')}
+  const checked=(tool==='check-cowork-brief.mjs'?checkCoworkBrief:checkCoworkStaged)({podcastDir:f.root,episodeArg:'ep60',phase:'research'})
+  fs.appendFileSync(options.log,JSON.stringify(checked)+'\n');return {code:checked.ok?0:1,group_gone:true}
+ }
+ const result=await core.runFridayCardScope({podcastDir:f.root,workspaceRoot:f.root,episodeArg:'ep60',role:'weekly_taiwan_watch',now:f.now,clock:()=>new Date('2026-10-23T22:00:00+08:00'),runner,diskSpace:()=>({ok:true}),producerBusy:()=>false})
+ assert.equal(result.reason,'friday_model_deadline_reached');assert.deepEqual(calls,[])
+ assert.equal(result.formal,false)
+})
+
+test('a live card child from another scope is not mistaken for a reclaimable dead parent lock',async t=>{
+ const f=await sealedFutureResearch(t)
+ f.write('data/card-jobs/ep60/latest.json',{status:'RUNNING',active_child:{pgid:12345,label:'claude-card-production'}})
+ const result=await core.runFridayCardScope({podcastDir:f.root,workspaceRoot:f.root,episodeArg:'ep60',role:'weekly_taiwan_watch',now:f.now,groupAlive:()=>true,runner:async()=>assert.fail('other card child is still writing')})
+ assert.equal(result.status,'PROCESS_WAITING');assert.equal(result.formal,false)
+ assert.equal(fs.existsSync(path.join(f.root,'data/friday-card-scopes/ep60/weekly_taiwan_watch/owner.json')),false)
+})
+
+test('a new namespace never resets a same-episode paid legacy/full card history',async t=>{
+ const f=await sealedFutureResearch(t)
+ f.write('data/card-jobs/ep60/latest.json',{status:'REVIEW_REQUIRED',attempts:1,model_usage_history:[{label:'claude-card-production',usage_status:'missing_receipt'}]})
+ const result=await core.runFridayCardScope({podcastDir:f.root,workspaceRoot:f.root,episodeArg:'ep60',role:'weekly_taiwan_watch',now:f.now,runner:async()=>assert.fail('must not buy against a reset namespace')})
+ assert.equal(result.status,'INPUT_BLOCKED')
+ assert.ok(result.missing.some(text=>text.includes('既有付費')))
+ assert.equal(fs.existsSync(path.join(f.root,'data/friday-card-scopes/ep60/weekly_taiwan_watch/owner.json')),false)
+})

@@ -18,7 +18,7 @@ test('no fresh budget for spent, unknown or published lifecycle; no fallback for
  const g=fixture(t);g.write('data/research-card-jobs/ep64/latest.json',{});assert.throws(()=>resolveFridayCardLifecycle(g.root,'ep64'),/OWNER/)
  const h=fixture(t);bindResearchCardOwner(h.root,'ep64');h.write('data/card-jobs/ep64/friday-release.jsonl',{});assert.throws(()=>resolveFridayCardLifecycle(h.root,'ep64'),/OWNER/)
 })
-test('scope population rejects absent, unknown or forged ownership', t=>{ const f=fixture(t); assert.throws(()=>researchCardPopulation(f.root,'ep64','weekly_event_review'),/ROLE/);assert.throws(()=>researchCardPopulation(f.root,'ep64','friday_carousel'),/OWNER/) })
+test('scope population rejects absent, unknown or forged ownership', t=>{ const f=fixture(t); assert.throws(()=>researchCardPopulation(f.root,'ep64','unknown_role'),/ROLE/);assert.throws(()=>researchCardPopulation(f.root,'ep64','friday_carousel'),/OWNER/) })
 test('writer capability serializes independent calls, permits only the issued nested lease, and retains a live orphan', async t => {
  const { withCardWriter } = await import('./card-writer-lease.mjs'); const f=fixture(t)
  let release; const held=withCardWriter(f.root,'ep64',async lease=>{ assert.equal((await withCardWriter(f.root,'ep64',()=>assert.fail('busy'))).status,'WORKER_BUSY'); assert.equal((await withCardWriter(f.root,'ep64',()=>42,{lease})).value,42); await new Promise(r=>release=r) })
@@ -41,4 +41,16 @@ test('a failed writing call proves exact previously consumed research through it
  const state={schema_version:'podcast-author/v1',episode:'ep64',phase:'writing',status:'AUTHOR_CHILD_FAILED',source_sha256:{writing_brief:hash(fs.readFileSync(path.join(f.root,'ep64/cowork/brief.writing.json')))},child:{phase:'writing',group_gone:true,finished_at:'2026-10-16T20:00:00+08:00'},steps:[{label:'author-writing',code:1,group_gone:true,log:'data/author-jobs/ep64/writing.log'}]}
  f.write('data/author-jobs/ep64/latest.json',state);assert.equal(authorWritingResearchProof(f.root,'ep64').research_sha256,refs[0].sha256)
  f.write('ep64/cowork/staged/research-pack.md',{tampered:true});assert.throws(()=>authorWritingResearchProof(f.root,'ep64'),/RESEARCH_COMPLETION/)
+})
+
+test('companion inspect resolves fixed receipt paths without creating an owner or files', async t=>{
+ const {resolveFridayCompanionLifecycle}=await import('./research-card-lane.mjs')
+ const f=fixture(t)
+ const source=path.resolve(import.meta.dirname,'../episode-types.json')
+ f.write('tools/episode-types.json',JSON.parse(fs.readFileSync(source)))
+ f.write('episode-registry.json',{schema_version:1,active_episode:'ep66',episodes:{ep66:{episode:66,air_date:'2026-10-23',weekday:'fri',slot_type:'fri',status:'in_production',previous_published_episode:'ep64',exception:null}}})
+ const result=resolveFridayCompanionLifecycle(f.root,'ep66','weekly_event_review')
+ assert.equal(result.owner,null)
+ assert.equal(result.gate_receipts.process,'data/friday-card-scopes/ep66/weekly_event_review/card-process-receipt.json')
+ assert.equal(fs.existsSync(path.join(f.root,'data')),false)
 })

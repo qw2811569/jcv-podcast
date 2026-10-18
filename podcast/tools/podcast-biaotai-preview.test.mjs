@@ -4,7 +4,7 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 
-import { spawnSync } from 'node:child_process'
+import { spawn as spawnChild, spawnSync } from 'node:child_process'
 
 import { fridayTarget, runBiaotaiPreview } from './podcast-biaotai-preview.mjs'
 import { discardPreviewGeneration, publishPreviewGeneration, readCompletePreview } from './lib/biaotai-preview-complete.mjs'
@@ -75,26 +75,24 @@ test('只有今天是週五集才跑', () => {
   assert.equal(fridayTarget('/nonexistent', new Date('2026-10-02T09:00:00Z')), null)
 })
 
-// Codex R10 H2＋R11 last-good：scanner 寫完 JSON、寫 markdown 前失敗，三次都失敗。半套不能變成完成，
-// 但上一份完整版也不能因此作廢（R10 版先撤標記，失敗後連舊的完整版都讀不到）。
-test('scanner 寫出 JSON 後失敗：回 PREVIEW_NOT_READY；上一份完整版原樣可讀，半套的 generation 清掉', (t) => {
+// R2 single-flight：完整 winner 一旦被消費就不能因另一個 caller 重跑而替換。
+test('已有完整winner：不重抓、不換generation，上一份完整版原樣可讀', (t) => {
   const root = tempRoot(t)
   const target = { episodeArg: 'ep62', slotType: 'fri', airDate: '2026-10-09' }
   const ok = (_cmd, args) => { writeOutputs(args, { name: '瑞昱' }); return { status: 0 } }
   assert.equal(runBiaotaiPreview(root, target, { spawn: ok }).status, 'PREVIEW_WRITTEN')
   const before = readCompletePreview(root, 'ep62')
-  const spawn = (_cmd, args) => { writeOutputs(args, { md: false, name: '聯發科' }); return { status: 1, stdout: '', stderr: 'EIO markdown' } }
-  assert.equal(runBiaotaiPreview(root, target, { spawn }).status, 'PREVIEW_NOT_READY')
+  assert.equal(runBiaotaiPreview(root, target, { spawn: () => { throw Error('完整winner不得重抓') } }).status, 'ALREADY_READY')
   assert.deepEqual(readPair(root, 'ep62'), ['瑞昱', '| 瑞昱 |\n'])
   assert.equal(readCompletePreview(root, 'ep62').marker.generation, before.marker.generation)
   assert.deepEqual(generations(root, 'ep62'), [before.marker.generation])
 })
 
 // Codex R11 H2：A 的子程序寫好兩檔、還沒退出時，B 整輪跑完。舊版兩者共用目錄，B 的 JSON 蓋掉 A 的，
-// A 成功後對「當下」兩檔標完成＝替 JSON B＋markdown A 背書。現在各寫各的 generation，誰發布都是成對的。
+// A 成功後對「當下」兩檔標完成＝替 JSON B＋markdown A 背書。現在 B 直接 busy，不啟 scanner。
 for (const [label, bStatus, expected] of [
   ['B 失敗', 1, '瑞昱'],
-  ['B 成功（A 較晚發布，A 勝）', 0, '瑞昱'],
+  ['B scanner原本可成功', 0, '瑞昱'],
 ]) {
   test(`R11 H2 交錯：A 寫完未退出時 ${label}，讀到的兩檔永遠出自同一次成功`, (t) => {
     const root = tempRoot(t)
@@ -109,7 +107,7 @@ for (const [label, bStatus, expected] of [
       return { status: 0 }
     }
     assert.equal(runBiaotaiPreview(root, target, { spawn: a }).status, 'PREVIEW_WRITTEN')
-    assert.equal(bResult.status, bStatus === 0 ? 'PREVIEW_WRITTEN' : 'PREVIEW_NOT_READY')
+    assert.equal(bResult.status, 'PREVIEW_BUSY')
     assert.deepEqual(readPair(root, 'ep62'), [expected, `| ${expected} |\n`])
   })
 }
@@ -214,4 +212,122 @@ test('播出日休市：傳 --verified-closure-last-session，週末時段日期
   const normal = []
   runBiaotaiPreview(tempRoot(t), { episodeArg: 'ep60', slotType: 'fri', airDate: '2026-10-02' }, { spawn: (_c, args) => { normal.push(args.includes('--verified-closure-last-session')); writeOutputs(args); return { status: 0 } } })
   assert.deepEqual(normal, [false])
+})
+
+
+const waitFor = async predicate => {
+  const until = Date.now() + 5_000
+  while (!predicate()) {
+    if (Date.now() >= until) throw Error('fixture barrier timeout')
+    await new Promise(resolve => setTimeout(resolve, 10))
+  }
+}
+const resultOf = child => new Promise((resolve, reject) => {
+  let stdout = '', stderr = ''
+  child.stdout.on('data', bytes => { stdout += bytes })
+  child.stderr.on('data', bytes => { stderr += bytes })
+  child.once('error', reject)
+  child.once('close', (code, signal) => resolve({ code, signal, stdout, stderr }))
+})
+
+test('R2 真兩process single-flight：busy不fetch/寫空cache；winner完整後重入不換marker，persistent inode不變', async t => {
+  const root = tempRoot(t)
+  const worker = path.join(root, 'worker.mjs')
+  fs.writeFileSync(worker, `
+import fs from 'node:fs'
+import path from 'node:path'
+import { runBiaotaiPreview } from ${JSON.stringify(new URL('./podcast-biaotai-preview.mjs', import.meta.url).href)}
+const root = process.argv[2], owner = process.argv[3]
+const result = runBiaotaiPreview(root, { episodeArg: 'ep66', slotType: 'fri', airDate: '2026-10-23' }, { spawn: (_cmd, args) => {
+  fs.appendFileSync(path.join(root, 'fetches'), owner + '\\n')
+  const out = args[args.indexOf('--output-dir') + 1]
+  fs.writeFileSync(path.join(out, 'biaotai-scan.json'), JSON.stringify({ generated_at: owner, main_ranking: [{ name: owner }] }))
+  fs.writeFileSync(path.join(out, 'biaotai-scan.md'), owner)
+  if (owner === 'A') {
+    fs.writeFileSync(path.join(root, 'entered'), '')
+    const until = Date.now() + 8_000
+    while (!fs.existsSync(path.join(root, 'release'))) {
+      if (Date.now() >= until) throw Error('worker timeout')
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 10)
+    }
+  }
+  return { status: 0 }
+} })
+console.log(JSON.stringify(result))
+`)
+  const child = spawnChild(process.execPath, [worker, root, 'A'], { stdio: ['ignore', 'pipe', 'pipe'] })
+  const finished = resultOf(child)
+  t.after(() => { if (child.exitCode === null) child.kill('SIGKILL') })
+  await waitFor(() => fs.existsSync(path.join(root, 'entered')))
+  const b = spawnSync(process.execPath, [worker, root, 'B'], { encoding: 'utf8', timeout: 5_000 })
+  const before = fs.existsSync(path.join(root, 'ep66/biaotai-preview/.run.lock'))
+    ? fs.statSync(path.join(root, 'ep66/biaotai-preview/.run.lock')).ino : null
+  const during = readCompletePreview(root, 'ep66')
+  fs.writeFileSync(path.join(root, 'release'), '')
+  const a = await finished
+  assert.equal(b.status, 0, b.stderr)
+  assert.equal(JSON.parse(b.stdout).status, 'PREVIEW_BUSY')
+  assert.equal(during, null, 'busy不得標空cache或搶先發布')
+  assert.equal(a.code, 0, a.stderr)
+  assert.equal(JSON.parse(a.stdout).status, 'PREVIEW_WRITTEN')
+  const marker = fs.readFileSync(path.join(root, 'ep66/biaotai-preview/preview-complete.json'))
+  const again = spawnSync(process.execPath, [worker, root, 'C'], { encoding: 'utf8', timeout: 5_000 })
+  assert.equal(again.status, 0, again.stderr)
+  assert.equal(JSON.parse(again.stdout).status, 'ALREADY_READY')
+  assert.deepEqual(fs.readFileSync(path.join(root, 'ep66/biaotai-preview/preview-complete.json')), marker)
+  assert.equal(fs.readFileSync(path.join(root, 'fetches'), 'utf8').trim(), 'A')
+  assert.equal(fs.statSync(path.join(root, 'ep66/biaotai-preview/.run.lock')).ino, before)
+})
+
+test('R2 scanner例外與損毀partial：不標完成；OS lock釋放後可重試，原partial保留', t => {
+  const root = tempRoot(t), target = { episodeArg: 'ep66', slotType: 'fri', airDate: '2026-10-23' }
+  assert.throws(() => runBiaotaiPreview(root, target, { spawn: (_cmd, args) => { writeOutputs(args, { md: false }); throw Error('scanner threw') } }), /scanner threw/)
+  assert.equal(readCompletePreview(root, 'ep66'), null)
+  const dir = path.join(root, 'ep66/biaotai-preview')
+  const damaged = '{broken-marker'
+  fs.writeFileSync(path.join(dir, 'preview-complete.json'), damaged)
+  const partial = path.join(dir, 'generations/g1000000000000-999999-aaaaaaaa')
+  fs.mkdirSync(partial, { recursive: true })
+  fs.writeFileSync(path.join(partial, 'biaotai-scan.json'), 'original partial')
+  assert.equal(runBiaotaiPreview(root, target, { spawn: () => ({ status: 2 }) }).status, 'PREVIEW_NOT_READY')
+  assert.equal(fs.readFileSync(path.join(dir, 'preview-complete.json'), 'utf8'), damaged)
+  assert.equal(runBiaotaiPreview(root, target, { spawn: (_cmd, args) => { writeOutputs(args); return { status: 0 } } }).status, 'PREVIEW_WRITTEN')
+  assert.ok(readCompletePreview(root, 'ep66'))
+  assert.equal(fs.readFileSync(path.join(partial, 'biaotai-scan.json'), 'utf8'), 'original partial')
+})
+
+
+test('R2 持鎖process被SIGKILL後核心解鎖，同inode可重試，不按年齡搶鎖', async t => {
+  const root = tempRoot(t), target = { episodeArg: 'ep66', slotType: 'fri', airDate: '2026-10-23' }
+  const worker = path.join(root, 'holder.mjs')
+  fs.writeFileSync(worker, `import fs from 'node:fs'; import path from 'node:path';
+import { runBiaotaiPreview } from ${JSON.stringify(new URL('./podcast-biaotai-preview.mjs', import.meta.url).href)};
+runBiaotaiPreview(${JSON.stringify(root)}, ${JSON.stringify(target)}, { spawn: () => {
+  fs.writeFileSync(${JSON.stringify(path.join(root, 'entered'))}, '');
+  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 8_000);
+  throw Error('fixture timeout');
+} });`)
+  const child = spawnChild(process.execPath, [worker], { stdio: ['ignore', 'pipe', 'pipe'] })
+  const finished = resultOf(child)
+  t.after(() => { if (child.exitCode === null) child.kill('SIGKILL') })
+  await waitFor(() => fs.existsSync(path.join(root, 'entered')))
+  const lock = path.join(root, 'ep66/biaotai-preview/.run.lock')
+  const inode = fs.statSync(lock).ino
+  assert.equal(runBiaotaiPreview(root, target, { spawn: () => { throw Error('busy不得重抓') } }).status, 'PREVIEW_BUSY')
+  child.kill('SIGKILL')
+  assert.equal((await finished).signal, 'SIGKILL')
+  assert.equal(runBiaotaiPreview(root, target, { spawn: (_cmd, args) => { writeOutputs(args); return { status: 0 } } }).status, 'PREVIEW_WRITTEN')
+  assert.equal(fs.statSync(lock).ino, inode)
+})
+
+test('R2 不合法lock拒絕而非誤報busy，不刪原件', t => {
+  const root = tempRoot(t), target = { episodeArg: 'ep66', slotType: 'fri', airDate: '2026-10-23' }
+  const dir = path.join(root, 'ep66/biaotai-preview')
+  fs.mkdirSync(dir, { recursive: true })
+  const original = path.join(root, 'original')
+  fs.writeFileSync(original, 'keep')
+  fs.symlinkSync(original, path.join(dir, '.run.lock'))
+  assert.throws(() => runBiaotaiPreview(root, target, { spawn: () => { throw Error('must not fetch') } }), /ELOOP/)
+  assert.equal(fs.readFileSync(original, 'utf8'), 'keep')
+  assert.equal(fs.lstatSync(path.join(dir, '.run.lock')).isSymbolicLink(), true)
 })
