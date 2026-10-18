@@ -58,9 +58,29 @@ test('正式timer Friday每10分鐘延至22:00，Wed slots逐字保全', () => {
     const time = `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}:00`
     assert.ok(timer.includes(`OnCalendar=Fri *-*-* ${time} Asia/Taipei`), time)
   }
-  const old = spawnSync('git', ['show', 'ba8d9cd:deploy/systemd-user-formal/jcv-podcast-postclose.timer'], { encoding: 'utf8', cwd: path.resolve(import.meta.dirname, '../../..') })
-  assert.equal(old.status, 0)
-  assert.deepEqual(timer.split('\n').filter(x => x.startsWith('OnCalendar=Wed')), old.stdout.split('\n').filter(x => x.startsWith('OnCalendar=Wed')))
+  // Exact ba8d9cd baseline; CI uses a depth-one checkout without historical objects.
+  const originalWednesdaySlots = [
+      "OnCalendar=Wed *-*-* 15:01:00 Asia/Taipei",
+      "OnCalendar=Wed *-*-* 15:10:00 Asia/Taipei",
+      "OnCalendar=Wed *-*-* 15:20:00 Asia/Taipei",
+      "OnCalendar=Wed *-*-* 15:30:00 Asia/Taipei",
+      "OnCalendar=Wed *-*-* 16:00:00 Asia/Taipei",
+      "OnCalendar=Wed *-*-* 17:00:00 Asia/Taipei",
+      "OnCalendar=Wed *-*-* 17:30:00 Asia/Taipei",
+      "OnCalendar=Wed *-*-* 18:00:00 Asia/Taipei",
+      "OnCalendar=Wed *-*-* 15:40:00 Asia/Taipei",
+      "OnCalendar=Wed *-*-* 15:50:00 Asia/Taipei",
+      "OnCalendar=Wed *-*-* 16:10:00 Asia/Taipei",
+      "OnCalendar=Wed *-*-* 16:20:00 Asia/Taipei",
+      "OnCalendar=Wed *-*-* 16:30:00 Asia/Taipei",
+      "OnCalendar=Wed *-*-* 16:40:00 Asia/Taipei",
+      "OnCalendar=Wed *-*-* 16:50:00 Asia/Taipei",
+      "OnCalendar=Wed *-*-* 17:10:00 Asia/Taipei",
+      "OnCalendar=Wed *-*-* 17:20:00 Asia/Taipei",
+      "OnCalendar=Wed *-*-* 17:40:00 Asia/Taipei",
+      "OnCalendar=Wed *-*-* 17:50:00 Asia/Taipei"
+  ]
+  assert.deepEqual(timer.split('\n').filter(x => x.startsWith('OnCalendar=Wed')), originalWednesdaySlots)
 })
 
 
