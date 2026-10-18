@@ -535,7 +535,7 @@
     },
     {
       "path": "podcast/tools/ep65-candidate-review.mjs",
-      "sha256": "3f4a35bc416097c7d7ffe6607c2df742aeab7205ef4644df22613aab7beafc5c"
+      "sha256": "19bbe90026acea287fd930723a6236758b1a6479d59e0f3543658f424f510ab0"
     },
     {
       "path": "podcast/tools/ep65-distribution.py",

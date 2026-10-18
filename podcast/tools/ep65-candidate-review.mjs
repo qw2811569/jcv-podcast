@@ -6,7 +6,7 @@ import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { validateCoworkSelfReview } from './lib/cowork-editorial-review.mjs'
 import { SUPPORT } from './lib/delivery-proposal-files.mjs'
 import { processGroupAlive } from './run-podcast-card-job.mjs'
-import { sha, safeFile } from './lib/delivery-evidence-read.mjs'
+import { sha, safeFile, deliveryInputs, digest } from './lib/delivery-evidence-read.mjs'
 const HERE = import.meta.dirname
 const EP = 'ep65'
 const FIELDS = ['arm', 'ownerRoot', 'packageSha', 'subjectSha']
@@ -163,6 +163,8 @@ function rememberProjection(ownerRoot, sandbox, context, review) {
   fs.mkdirSync(path.dirname(file), { recursive: true })
   const temp = `${file}.${process.pid}.tmp`; fs.writeFileSync(temp, JSON.stringify(receipt), { mode: 0o600 }); fs.renameSync(temp, file)
 }
+// Delivery persists these states only after adoptDelivery has checked/written the full set.
+const adoptionRecorded = review => review?.accepted && ['CHECKING_RECORDING', 'RECORDING_REPAIR_REQUIRED', 'CANDIDATE_REVIEWED'].includes(review.status)
 export async function runEp65CandidateReviewTick({ ownerRoot, workspaceRoot, now, deliveryOptions = {} }) {
   physical(ownerRoot)
   const contract = loadEpisodeContract({ podcastDir: ownerRoot, episodeArg: 'auto' })
@@ -187,16 +189,29 @@ export async function runEp65CandidateReviewTick({ ownerRoot, workspaceRoot, now
     // Do not overwrite a previous round's inputs while its reviewer process still lives.
     if (previous?.active_child && (deliveryOptions.groupAlive ?? processGroupAlive)(previous.active_child.pgid)) return { status: 'REVIEW_PROCESS_WAITING', scope: 'candidate_only', arm, active_child: previous.active_child }
     if (previous?.candidate_review?.subjectSha === candidate.contentSha && (previous.accepted || previous.awaiting_revision || previous.attempts >= 2)) {
-      if (previous.accepted && !['PASS', 'BLOCKED'].includes(candidate.checks?.status)) {
-        // A paid review survives a busy/stale gate. Resume only the original pure checker;
-        // never recharge models, rewrite inputs, or overwrite paid state on this path.
+      if (previous.accepted && (!adoptionRecorded(previous) || !['PASS', 'BLOCKED'].includes(candidate.checks?.status))) {
+        let review = null
         try {
+          if (!adoptionRecorded(previous)) {
+            // Validate the complete original projection before adoption can update it.
+            // Missing crash-window evidence stays fail-closed; never infer its hash.
+            regular(base(ownerRoot), `review-producers/${arm}.json`)
+            await validateCandidateReview({ podcastDir: sandbox, candidateReview: context })
+            const preflight = await flow.main(['prepare-workspace', '--root', ownerRoot, '--arm', arm])
+            need(preflight.disposition === 'EXACT_NOOP' && preflight.subjectSha === candidate.contentSha, 'ACCEPTED_PREFLIGHT_NOT_NOOP')
+            const inputs = deliveryInputs(sandbox, EP); delete inputs[`${EP}/cowork/review.md`]
+            need(digest(inputs) === previous.input_sha256, 'ACCEPTED_INPUT_DRIFT')
+            const { runDeliveryJob } = await import('./run-podcast-delivery-job.mjs')
+            review = await runDeliveryJob({ ...deliveryOptions, podcastDir: sandbox, workspaceRoot, now, check: false, repair: false, candidateReview: context })
+            if (!adoptionRecorded(review)) return { status: 'EP65_CANDIDATE_REVIEW_PROGRESS', scope: 'candidate_only', arm, subjectSha: candidate.contentSha, review, model_calls: 0, recordingReady: false, publicationAllowed: false }
+            rememberProjection(ownerRoot, sandbox, { ...context, candidateRelative: candidate.relative }, review)
+          }
           // Same-subject prepare is an exact NOOP and validates the managed
           // projection/support receipt before a pure gate may consume it.
           await flow.main(['prepare-workspace', '--root', ownerRoot, '--arm', arm])
           await validateCandidateReview({ podcastDir: sandbox, candidateReview: context })
           const gate = await flow.main(['gate', '--root', ownerRoot, '--arm', arm])
-          return { status: 'EP65_CANDIDATE_REVIEW_PROGRESS', scope: 'candidate_only', arm, subjectSha: candidate.contentSha, gate, model_calls: 0, recordingReady: false, publicationAllowed: false }
+          return { status: 'EP65_CANDIDATE_REVIEW_PROGRESS', scope: 'candidate_only', arm, subjectSha: candidate.contentSha, ...(review ? { review } : {}), gate, model_calls: 0, recordingReady: false, publicationAllowed: false }
         } catch (error) {
           return { status: 'EP65_CANDIDATE_REVIEW_PROGRESS', scope: 'candidate_only', arm, subjectSha: candidate.contentSha, blocked: [{ arm, state: 'CANDIDATE_REVIEW_BLOCKED', error: error.message }], model_calls: 0, recordingReady: false, publicationAllowed: false }
         }
@@ -218,6 +233,9 @@ export async function runEp65CandidateReviewTick({ ownerRoot, workspaceRoot, now
       dispatched = true
       review = await runDeliveryJob({ ...deliveryOptions, podcastDir: sandbox, workspaceRoot, now, check: false, repair: false, candidateReview: context })
       rememberProjection(ownerRoot, sandbox, { ...context, candidateRelative: candidate.relative }, review)
+      // Acceptance may precede a BUSY post-review guard. Let the next tick adopt
+      // the same signed proposal before a checker can bind an unadopted tree.
+      if (review.status === 'WAITING_COWORK' || (review.accepted && !adoptionRecorded(review))) return { status: 'EP65_CANDIDATE_REVIEW_PROGRESS', scope: 'candidate_only', arm, subjectSha: candidate.contentSha, review, recordingReady: false, publicationAllowed: false }
       // The exact original pure checker owns gate receipts; models cannot submit PASS.
       await validateCandidateReview({ podcastDir: sandbox, candidateReview: context })
       const gate = await flow.main(['gate', '--root', ownerRoot, '--arm', arm])

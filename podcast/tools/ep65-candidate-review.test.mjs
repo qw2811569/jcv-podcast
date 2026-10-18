@@ -13,8 +13,8 @@ const sha = b => crypto.createHash('sha256').update(b).digest('hex')
 const put = (r,p,v) => { const f=path.join(r,p);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,typeof v==='string'||Buffer.isBuffer(v)?v:JSON.stringify(v));return f }
 const read = p => JSON.parse(fs.readFileSync(p,'utf8'))
 const NOW = new Date('2026-10-21T17:00:00+08:00') // Synthetic trusted tick clock; never native time override.
-function fixture(t, { local = false } = {}) {
- const root=fs.mkdtempSync(local ? path.join(import.meta.dirname,'../review/claude-app-skills-pilot-2026-10-16/ep65-e2-render-fixture-') : path.join(os.tmpdir(),'ep65-review-synthetic-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
+function fixture(t, { local = false, fence = false } = {}) {
+ const root=fs.mkdtempSync(local ? path.join(os.tmpdir(),'ep65-e2-render-fixture-') : path.join(os.tmpdir(),'ep65-review-synthetic-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
  const script='# EP.65｜合成測試\n## 第一段｜大盤週報＋本週族群榜\n合成市場觀察。\n## 第二段｜追蹤清單中場問責＋本集主題\n合成比較。\n## 第三段｜持倉動作\n合成持倉。'
  const title='## 推薦標題\nEP.65｜合成測試\n## 節目描述\n合成測試並非真內容驗收。'
  const registry={schema_version:1,active_episode:'ep65',episodes:{ep65:{episode:65,air_date:'2026-10-21',weekday:'wed',slot_type:'wed',status:'in_production',previous_published_episode:'ep64',exception:null}}}
@@ -24,7 +24,7 @@ function fixture(t, { local = false } = {}) {
  put(root,'episode-registry.json',registry);put(root,'tools/episode-types.json',fs.readFileSync(path.join(import.meta.dirname,'episode-types.json')))
  initializeFlow({root,packageDirectory:path.join(root,'package'),expectedPackageSha:packageSha,expectedSkillSha:sha('skill'),gateRoots:Object.fromEntries(['A','B'].map(a=>[a,path.join(root,'data/ep65-flow/sandboxes',a)]))})
  const self={schema_version:'cowork-self-review/1',episode:'ep65',reviewed_at:'2026-10-21T08:00:00Z',sources:Object.fromEntries([['research',fs.readFileSync(path.join(root,'package/sources/ep65/cowork/staged/research-pack.md'))],['script',script],['title',title]].map(([k,v])=>[k,{sha256:sha(v)}])),answers:Object.fromEntries(['promise','sequence','listener','delivery'].map(k=>[k,{answer:'SYNTHETIC authored answer',anchor:'合成市場觀察。'}])),lessons:{applied:[],next_check:'SYNTHETIC no lessons'},blocking_findings:[]}
- const values={'broadcast-script.md':script,'candidate-review.md':JSON.stringify(self),'title-and-description.md':title}
+ const values={'broadcast-script.md':script,'candidate-review.md':fence ? '```cowork-self-review\n'+JSON.stringify(self)+'\n```' : JSON.stringify(self),'title-and-description.md':title}
  const files=Object.entries(values).map(([p,b])=>{put(root,'intake/'+p,b);return{path:p,bytes:Buffer.byteLength(b),sha256:sha(b)}}).sort((a,b)=>a.path<b.path?-1:1)
  const m={schema:'jcv-ep65-app-intake/1',episode:'ep65',candidate:'B',revision:0,package_sha256:packageSha,skill_zip_sha256:sha('skill'),parent_subject_sha256:null,files,provenance:'SYNTHETIC_TEST_ONLY_NOT_LIVE'}
  const submission=JSON.stringify({...m,schema:'jcv-ep65-app-submission/1',author_platform:'Claude app'});put(root,'intake/submission.json',submission)
@@ -428,4 +428,118 @@ test('R6 D crash after original restore retains exact archived fence and retryab
  assert.deepEqual(fs.readFileSync(archive),fenced)
  assert.equal((await flowMain(['prepare-workspace','--root',f.root,'--arm','B'])).status,'INPUTS_PREPARED_UNREVIEWED')
  assert.deepEqual(fs.readFileSync(archive),fenced);assert.equal(f.activity.models.length,0)
+})
+
+// #67: acceptance may persist before the post-review sandbox guard is available.
+async function acceptedBeforeAdoption(t, { fence = false } = {}) {
+ const f=fixture(t,{fence});let acquires=0
+ f.options.acquire=()=>{if(++acquires===2)throw Error('BUSY: SYNTHETIC post-review guard');return{token:'synthetic'}}
+ const first=await reviewFixture(f)
+ const latest=path.join(f.sandbox,'data/delivery-jobs/ep65/latest.json'),state=read(latest)
+ assert.equal(first.review.status,'WAITING_COWORK');assert.ok(state.accepted)
+ assert.equal(state.status,'WAITING_COWORK');assert.equal(f.activity.models.length,3)
+ assert.equal(fs.existsSync(path.join(f.sandbox,'ep65/research-codex.md')),false)
+ f.options.acquire=()=>({token:'synthetic'})
+ return{f,latest,state,first}
+}
+test('#67 normal tick resumes accepted adoption after BUSY even with an old BLOCKED gate, zero new models (SYNTHETIC)',async t=>{
+ const {f,latest,state}=await acceptedBeforeAdoption(t)
+ const projectionPath=path.join(f.root,'data/ep65-flow/review-producers/B.json'),beforeProjection=read(projectionPath)
+ // A pre-fix tick could leave a current BLOCKED receipt. It must not suppress adoption.
+ assert.equal((await flowMain(['gate','--root',f.root,'--arm','B'])).checks.status,'BLOCKED')
+ const rawCandidate=path.join(f.root,'data/ep65-flow',snapshot({root:f.root}).candidates[0].relative,'candidate-review.md'),original=fs.readFileSync(rawCandidate)
+ const resumed=await reviewFixture(f),after=read(latest)
+ assert.equal(fs.existsSync(path.join(f.sandbox,'ep65/research-codex.md')),true,'normal tick must adopt the accepted support')
+ assert.equal(fs.readFileSync(path.join(f.sandbox,'ep65/research-codex.md'),'utf8'),'SYNTHETIC research-codex.md')
+ assert.equal(resumed.review.status,'RECORDING_REPAIR_REQUIRED',JSON.stringify(resumed))
+ assert.equal(resumed.gate.checks.status,'BLOCKED');assert.equal(resumed.model_calls,0)
+ assert.equal(f.activity.models.length,3);assert.equal(f.activity.external,0)
+ assert.deepEqual(after.accepted,state.accepted);assert.equal(after.accepted_sha256,state.accepted_sha256)
+ assert.equal(after.attempts,1);assert.deepEqual(after.rounds,state.rounds);assert.deepEqual(after.model_usage_history,state.model_usage_history)
+ assert.equal(beforeProjection.generatedSupport.length,0);assert.equal(read(projectionPath).generatedSupport.length,7)
+ assert.deepEqual(fs.readFileSync(rawCandidate),original)
+ const paid=fs.readFileSync(latest),review=fs.readFileSync(path.join(f.sandbox,'ep65/cowork/review.md'))
+ const noop=await reviewFixture(f);assert.equal(noop.reason,'NO_PENDING_REVIEWABLE_CANDIDATE')
+ assert.deepEqual(fs.readFileSync(latest),paid);assert.deepEqual(fs.readFileSync(path.join(f.sandbox,'ep65/cowork/review.md')),review)
+ assert.equal(f.activity.models.length,3)
+})
+test('#67 continuing BUSY stays retryable without premature gate, state rewrite or new models (SYNTHETIC)',async t=>{
+ const {f,latest,state,first}=await acceptedBeforeAdoption(t)
+ const paid=fs.readFileSync(latest),projectionPath=path.join(f.root,'data/ep65-flow/review-producers/B.json'),projection=fs.readFileSync(projectionPath)
+ assert.equal(first.gate,undefined);assert.equal(snapshot({root:f.root}).candidates[0].checks.status,'NOT_RUN')
+ f.options.acquire=()=>{throw Error('BUSY: SYNTHETIC still held')}
+ for(let i=0;i<2;i++){
+  const waiting=await reviewFixture(f)
+  assert.equal(waiting.review.status,'WAITING_COWORK');assert.equal(waiting.gate,undefined)
+  assert.equal(waiting.model_calls,0);assert.equal(snapshot({root:f.root}).candidates[0].checks.status,'NOT_RUN')
+  assert.deepEqual(fs.readFileSync(latest),paid);assert.deepEqual(fs.readFileSync(projectionPath),projection)
+  assert.equal(f.activity.models.length,3);assert.equal(f.activity.gates.length,0)
+ }
+ f.options.acquire=()=>({token:'synthetic'})
+ const resumed=await reviewFixture(f);assert.equal(resumed.review.status,'RECORDING_REPAIR_REQUIRED')
+ assert.deepEqual(read(latest).accepted,state.accepted);assert.equal(read(latest).attempts,1);assert.equal(f.activity.models.length,3)
+})
+for(const drift of ['accepted','proposal','signature','managed-review'])test(`#67 accepted resume refuses ${drift} drift and preserves originals, zero new models (SYNTHETIC)`,async t=>{
+ const {f,latest,state}=await acceptedBeforeAdoption(t)
+ const projectionPath=path.join(f.root,'data/ep65-flow/review-producers/B.json'),projection=fs.readFileSync(projectionPath)
+ const reviewPath=path.join(f.sandbox,'ep65/cowork/review.md')
+ let editedPath
+ if(drift==='accepted'){
+  editedPath=latest;state.accepted.proposal['research-codex.md'].after=sha('SYNTHETIC wrong acceptance');fs.writeFileSync(latest,JSON.stringify(state))
+ }else{
+  editedPath=drift==='proposal'?path.join(f.sandbox,state.accepted.proposal['research-codex.md'].source):drift==='signature'?path.join(f.sandbox,state.accepted.reviews[0]):reviewPath
+  fs.appendFileSync(editedPath,'\nSYNTHETIC unknown owner edit')
+ }
+ const edited=fs.readFileSync(editedPath),accepted=read(latest).accepted
+ const result=await reviewFixture(f)
+ assert.equal(result.gate,undefined,JSON.stringify(result))
+ assert.match(JSON.stringify(result),/DELIVERY_STATE_INVALID|DELIVERY_ADOPTION_DRIFT|DELIVERY_ACCEPTANCE_DRIFT|WORKSPACE_OWNER_EDIT_PRESERVED/)
+ assert.deepEqual(fs.readFileSync(editedPath),edited);assert.deepEqual(read(latest).accepted,accepted)
+ assert.deepEqual(read(latest).rounds,state.rounds);assert.equal(read(latest).attempts,1)
+ assert.deepEqual(fs.readFileSync(projectionPath),projection,'failed validation cannot bless a new projection')
+ assert.equal(fs.existsSync(path.join(f.sandbox,'ep65/research-codex.md')),false)
+ assert.equal(f.activity.models.length,3);assert.equal(f.activity.gates.length,0);assert.equal(f.activity.external,0)
+})
+test('#67 adopted CHECKING_RECORDING and RECORDING_REPAIR_REQUIRED only retry the pure gate (SYNTHETIC)',async t=>{
+ const f=fixture(t);await reviewFixture(f)
+ const latest=path.join(f.sandbox,'data/delivery-jobs/ep65/latest.json'),original=read(latest)
+ assert.equal(original.status,'RECORDING_REPAIR_REQUIRED')
+ for(const status of ['CHECKING_RECORDING','RECORDING_REPAIR_REQUIRED']){
+  fs.writeFileSync(latest,JSON.stringify({...original,status}));const paid=fs.readFileSync(latest)
+  const c=snapshot({root:f.root}).candidates[0],receipt=path.join(f.root,'data/ep65-flow',c.checks.receipt),doc=read(receipt)
+  fs.writeFileSync(receipt,JSON.stringify({...doc,checkerTreeSha:sha('SYNTHETIC stale checker')}))
+  f.options.acquire=()=>{assert.fail('already adopted state must not re-enter delivery')}
+  const result=await reviewFixture(f)
+  assert.equal(result.gate.checks.status,'BLOCKED',JSON.stringify(result));assert.equal(result.model_calls,0)
+  assert.deepEqual(fs.readFileSync(latest),paid);assert.equal(f.activity.models.length,3)
+ }
+})
+
+for(const drift of ['originalReview','generatedSupport'])test(`#67 projection ${drift} tamper blocks before adoption and preserves receipt (SYNTHETIC)`,async t=>{
+ const {f,latest,state}=await acceptedBeforeAdoption(t)
+ const projectionPath=path.join(f.root,'data/ep65-flow/review-producers/B.json'),projection=read(projectionPath)
+ if(drift==='originalReview')projection.originalReview.sha256=sha('SYNTHETIC unknown original')
+ else projection.generatedSupport='SYNTHETIC not an array'
+ fs.writeFileSync(projectionPath,JSON.stringify(projection));const before=fs.readFileSync(projectionPath),paid=fs.readFileSync(latest)
+ const result=await reviewFixture(f)
+ assert.equal(fs.existsSync(path.join(f.sandbox,'ep65/research-codex.md')),false,'tampered projection must block before adoption')
+ assert.match(JSON.stringify(result),/WORKSPACE_PROJECTION_ORIGINAL_DRIFT|WORKSPACE_PROJECTION_SUPPORT_INVALID/)
+ assert.deepEqual(fs.readFileSync(projectionPath),before);assert.deepEqual(fs.readFileSync(latest),paid)
+ assert.equal(f.activity.models.length,3);assert.equal(f.activity.external,0)
+})
+
+for(const tamper of [false,true])test(`#67 missing managed receipt refuses fenced-original resume before writes (tampered projection=${tamper}, SYNTHETIC)`,async t=>{
+ const {f,latest}=await acceptedBeforeAdoption(t,{fence:true})
+ const projectionPath=path.join(f.root,'data/ep65-flow/review-producers/B.json'),managed=path.join(f.root,'data/ep65-flow/workspaces/B.json')
+ if(tamper){const p=read(projectionPath);p.originalReview.sha256=sha('SYNTHETIC unknown original');fs.writeFileSync(projectionPath,JSON.stringify(p))}
+ const original=fs.readFileSync(path.join(f.root,'data/ep65-flow',snapshot({root:f.root}).candidates[0].relative,'candidate-review.md'))
+ assert.deepEqual(fs.readFileSync(path.join(f.sandbox,'ep65/cowork/review.md')),original)
+ fs.unlinkSync(managed)
+ const projection=fs.readFileSync(projectionPath),paid=fs.readFileSync(latest),review=fs.readFileSync(path.join(f.sandbox,'ep65/cowork/review.md'))
+ const result=await reviewFixture(f)
+ assert.equal(fs.existsSync(path.join(f.sandbox,'ep65/research-codex.md')),false,'missing managed evidence must block adoption')
+ assert.equal(fs.existsSync(managed),false,'never recreate managed evidence on accepted resume')
+ assert.equal(result.gate,undefined);assert.match(JSON.stringify(result),/ENOENT|WORKSPACE_NOT_CURRENT|ACCEPTED_PREFLIGHT_NOT_NOOP/)
+ assert.deepEqual(fs.readFileSync(projectionPath),projection);assert.deepEqual(fs.readFileSync(latest),paid);assert.deepEqual(fs.readFileSync(path.join(f.sandbox,'ep65/cowork/review.md')),review)
+ assert.equal(f.activity.models.length,3);assert.equal(f.activity.external,0)
 })
