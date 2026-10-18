@@ -1,0 +1,2 @@
+source/**/*.json.gz
+source/**/__pycache__/
