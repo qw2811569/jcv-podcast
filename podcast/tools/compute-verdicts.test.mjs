@@ -16,6 +16,10 @@ const fixtureFiles = [
   'tools/lib/friday-copy-amendment.mjs',
   'tools/lib/card-writer-lease.mjs',
   'tools/lib/research-card-lane.mjs',
+  // Actual research-card-lane static closure; retain exact import and missing-dependency assertions.
+  'tools/lib/card-artifact-classification.mjs',
+  'tools/lib/card-output-applicability.mjs',
+  'tools/lib/research-card-completion.mjs',
   'tools/lib/episode-contract.mjs',
   'tools/lib/friday-release-markers.mjs',
   'tools/lib/ep62-reselection.mjs',
