@@ -29,6 +29,7 @@ import { isResearchMainlineTradingDay, parseResearchMainlineTradingCalendar,
   resolveResearchMainlineExecutionWindow } from './lib/research-mainline-strategy.mjs'
 import { assertNotSourcePreview } from './lib/card-source-preview.mjs'
 import { DRAFT_MARKER, FIRST_GENERIC_RELEASE_EPISODE, RELEASE_RECEIPT, releaseMarker } from './lib/friday-release-markers.mjs'
+import { evaluationOrderProblems } from './lib/evaluation-plan.mjs'
 
 export { FIRST_GENERIC_RELEASE_EPISODE, RELEASE_RECEIPT }
 
@@ -102,6 +103,24 @@ const taipeiDate = (date) => new Intl.DateTimeFormat('en-CA', {
   timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit',
 }).format(date)
 
+// These declarations remain mandatory even when the reviewed release has no
+// scored calls. Reject an incomplete signed projection before planning writes;
+// never invent a benchmark or evaluation plan after the reviewers accepted it.
+export function validateForecastMetadata(contracts, card) {
+  const problems = []
+  for (const field of ['window', 'benchmark', 'evaluation_order', 'profile_snapshots']) {
+    if (!contracts[field]) problems.push(`缺必填欄 ${field}`)
+  }
+  for (const problem of evaluationOrderProblems(contracts.evaluation_order)) {
+    problems.push(`evaluation_order ${problem}`)
+  }
+  if (card.hybrid_selection_authority
+      && !isDeepStrictEqual(contracts.selection_policy?.hybrid_selection_authority, card.hybrid_selection_authority)) {
+    problems.push('forecast selection_policy.hybrid_selection_authority 必須 exact mirror card-data 權威')
+  }
+  insist(!problems.length, `draft forecast metadata：${problems.join('；')}`)
+}
+
 // Everything an EP60+ Friday release is derived from. Paths are
 // podcast-relative so receipts are comparable across checkouts.
 function releasePaths(root, episodeArg) {
@@ -143,6 +162,7 @@ export function validateDraftProjection({ root, episodeArg, paths, projection, c
   const roster = projection.draft_roster
   const contracts = projection.draft_contracts
   insist(roster && typeof roster === 'object' && contracts && typeof contracts === 'object', 'draft projection 缺 draft_roster／draft_contracts')
+  validateForecastMetadata(contracts, card)
   insist(roster.episode === EP && contracts.episode === EP, 'draft roster／contracts episode 不符')
   insist(roster.canonical_frozen_calls === null, 'draft roster 宣稱已有 canonical frozen calls')
   insist(contracts.schema_version === 'forecast-contracts-v2', `draft contracts schema=${contracts.schema_version}`)
@@ -437,6 +457,8 @@ export function defaultIssuanceFreezer({ root, episodeArg, now }) {
 // is already promoted (null draft input) is not regenerated.
 function buildPlan({ root, paths, projection, draftHtml, draftCard, issuedAt, verifyDraftBytes = true }) {
   const candidate = draftCard ?? (regularFile(paths.disposition) ? loadReviewedEvaluationDisposition(root, { required: true }).accepted_card : null)
+  // Resumes recompute from the same signed roster when card-data is promoted.
+  validateForecastMetadata(projection.draft_contracts, candidate ?? projection.draft_roster)
   const evaluation = candidate?.reviewed_presentation ? buildReviewedEvaluationDisposition(root, candidate) : null
   const produced = releaseFiles(projection.draft_roster, projection.draft_contracts, issuedAt, evaluation)
   const frozenBytes = jsonBytes(produced.frozen)
@@ -597,6 +619,10 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
         insist(regularFile(paths[key]) && prior.outputs?.[relative] === shaFile(paths[key]) && preparing.outputs?.[relative] === prior.outputs[relative],
           `${relative} 與升格收據不同（升格後被改寫或重渲染）；fail closed，不沿用上一版`)
       }
+      // Hash-consistent legacy receipts may predate the metadata preflight.
+      // Validate their actual promoted contract before either a check result or
+      // any freeze/issuance retry can treat the release as ready.
+      validateForecastMetadata(readJson(paths.forecast, 'forecast-contracts.json'), readJson(paths.card, 'card-data.json'))
       promoted = prior
     }
     if (mode === 'check') {

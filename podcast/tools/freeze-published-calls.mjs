@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { isCardArtifactRel } from './lib/card-artifact-classification.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // freeze-published-calls.mjs — 出卡當下凍結公開母體（issuance snapshot）
 //
@@ -82,7 +83,7 @@ const candidates = fs
   .filter((d) => d.isDirectory())
   .map((d) => path.join(epDir, d.name))
   .flatMap((dir) => fs.readdirSync(dir)
-    .filter((f) => f.endsWith('.html') && /風向|表態/.test(f))
+    .filter((f) => isCardArtifactRel(path.relative(epDir, path.join(dir, f)), { kind: 'html' }) && /風向|表態/.test(f))
     .map((f) => ({ dir, file: f, rel: path.relative(epDir, path.join(dir, f)) })))
   .sort((a, b) => a.rel.localeCompare(b.rel))
 if (!candidates.length) {

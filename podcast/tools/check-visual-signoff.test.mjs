@@ -19,7 +19,17 @@ function makeFixture(t, { html = false, images = 0, planned = false, declared = 
   fs.cpSync(import.meta.dirname, toolsDir, {recursive:true})
   for (const moduleName of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs']) fs.copyFileSync(path.join(import.meta.dirname, 'lib', moduleName), path.join(libDir, moduleName))
   fs.mkdirSync(cardDir, { recursive: true })
-  fs.copyFileSync(sourceTool, path.join(toolsDir, 'check-visual-signoff.mjs'))
+  const copied = new Set()
+  function copyModule(source) {
+    if (copied.has(source)) return
+    copied.add(source)
+    const target = path.join(toolsDir, path.relative(import.meta.dirname, source))
+    fs.mkdirSync(path.dirname(target), { recursive: true })
+    fs.copyFileSync(source, target)
+    for (const match of fs.readFileSync(source, 'utf8').matchAll(/from ['"](\.[^'"]+\.mjs)['"]/g)) copyModule(path.resolve(path.dirname(source), match[1]))
+  }
+  copyModule(sourceTool)
+  fs.symlinkSync(path.resolve(import.meta.dirname, '../../node_modules'), path.join(podcastDir, 'node_modules'))
   fs.copyFileSync(sourceHelper, path.join(libDir, 'card-output-applicability.mjs'))
   if (html) fs.writeFileSync(path.join(cardDir, 'card.html'), '<div class="card">fixture</div>\n')
   for (let index = 1; index <= images; index += 1) {
