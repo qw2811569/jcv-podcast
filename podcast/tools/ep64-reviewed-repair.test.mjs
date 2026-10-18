@@ -572,3 +572,110 @@ test('owner revision: actual card source snapshot binds old issuance SHA require
   f.put('tools/episode-types.json',fs.readFileSync(new URL('./episode-types.json',import.meta.url)))
   assert.equal(cardSourceSnapshot(f.root,'ep64')['ep64/selection-validation-issuance.json'],f.outputs['ep64/selection-validation-issuance.json'])
 })
+
+// Synthetic crash fixture: no model, clock, runtime or native evidence is changed.
+async function producerResumeFixture(t) {
+  const f=await revisionFixture(t),r=await import('./lib/ep64-repair-revision.mjs')
+  const {cardSourceSnapshot}=await import('./run-podcast-card-job.mjs')
+  const {expectedFridayReleasePlan}=await import('./prepare-friday-release.mjs')
+  const digest=value=>hash(JSON.stringify(value)),json=value=>`${JSON.stringify(value,null,2)}\n`
+  const card='ep64/下週族群風向/card-data.json',html='ep64/下週族群風向/EP64-下週族群風向.html',projection='ep64/下週族群風向/draft-roster-projection.json'
+  const draftCard={episode:'EP64',draft:true,canonical_frozen_calls_sha256:null,generated_from:{},dates:{}}
+  const draftHtml='<html data-draft="true" data-release-ready="false"><body>synthetic signed cards</body></html>\n'
+  const draftProjection={draft_roster:{episode:'EP64',calls:[],q1_research_issuance:{state:'CASH'}},draft_contracts:{episode:'EP64',note:'DRAFT：草稿。synthetic',contracts:[],window:{start:'2026-10-19',end:'2026-10-23'},benchmark:'profile-specific',profile_snapshots:{},evaluation_order:['data_pending','invalidation','threshold','large_hit_upgrade']}}
+  const files=[]
+  for(const [rel,bytes]of [[card,json(draftCard)],[html,draftHtml],[projection,json(draftProjection)]]) {
+    const source=`resume-${files.length}`;fs.writeFileSync(path.join(f.packet,source),bytes)
+    f.put(rel,bytes);files.push({path:rel,source,sha256:hash(bytes),before_sha256:hash(bytes)})
+  }
+  f.put('ep64/cowork/brief.research.json','{}')
+  f.put('episode-registry.json',JSON.stringify({schema_version:1,active_episode:'ep64',episodes:{ep64:{episode:64,air_date:'2026-10-16',weekday:'fri',slot_type:'fri',status:'in_production',previous_published_episode:'ep63',exception:null}}}))
+  f.put('tools/episode-types.json',fs.readFileSync(new URL('./episode-types.json',import.meta.url)))
+  const packetSha=(await api()).repairPacketDigest(files),revisionPlan={predecessor:f.predecessor,latest_sha256:f.predecessor.latest_sha256,packet_sha256:packetSha}
+  // Restore the old canonical card/HTML while its predecessor is archived.
+  for(const rel of [card,html])f.put(rel,`synthetic predecessor ${rel}`)
+  r.archiveRepairRevision(f.root,revisionPlan)
+  const receipt='data/card-jobs/ep64/friday-release.jsonl'
+  fs.appendFileSync(path.join(f.root,receipt),JSON.stringify(r.repairRevisionMarker(revisionPlan))+'\n')
+  for(const item of files)f.put(item.path,fs.readFileSync(path.join(f.packet,item.source)))
+  const maps={output_sha256:{surface:hash('synthetic signed surface')},source_sha256:cardSourceSnapshot(f.root,'ep64'),draft_projection:{[card]:files[0].sha256,[projection]:files[2].sha256}}
+  const plan={schema_version:r.REVISION_SCHEMA,episode:'ep64',predecessor:f.predecessor,packet_sha256:packetSha,subject_sha256:digest(maps.output_sha256),source_sha256:digest(maps.source_sha256),projection_sha256:digest(maps.draft_projection),files}
+  const origin=f.put(`data/ep64-reviewed-repair/${digest(plan)}/plan.json`,JSON.stringify(plan))
+  const proof={status:'EXACT_SIGNED_SURFACES_RENDERED',plan_sha256:origin,packet_sha256:packetSha,subject_sha256:plan.subject_sha256,source_sha256:plan.source_sha256}
+  const proofSha=f.put(`data/ep64-reviewed-repair/${origin}/deterministic-render.json`,JSON.stringify(proof)),binding=digest([plan.subject_sha256,plan.source_sha256,plan.projection_sha256])
+  const provenance={},reviews=[],reviewHashes={}
+  for(const who of ['claude','codex']) {
+    const nonce=(who==='claude'?'6':'7').repeat(32),rel=`data/card-jobs/ep64/reviewed-repair-${origin}/manual-${who}-attested-${binding.slice(0,16)}-${nonce}.md`
+    const raw=`SYNTHETIC ONLY\nREVIEWER: ${who==='claude'?'Claude':'Codex'}\nCARD_REVIEW_VERDICT: ACCEPT\nCARD_SUBJECT_SHA256: ${plan.subject_sha256}\nCARD_SOURCE_SHA256: ${plan.source_sha256}\nCARD_DRAFT_PROJECTION_SHA256: ${plan.projection_sha256}\nCARD_REVIEW_RUN_NONCE: ${nonce}\n`
+    reviewHashes[rel]=f.put(rel,raw);reviews.push(rel);provenance[who]={launcher_code:0,nonce,review_path:rel,review_sha256:hash(raw)}
+  }
+  const acceptance={episode:'ep64',subject:plan.subject_sha256,source_digest:plan.source_sha256,draft_projection_digest:plan.projection_sha256,reviews,...maps}
+  const acceptancePath=`data/card-jobs/ep64/draft-acceptance-manual-${binding.slice(0,16)}.json`,acceptanceSha=f.put(acceptancePath,JSON.stringify(acceptance))
+  const state={...f.state,reviewed_repair_id:origin,reviewed_repair_render_proof_sha256:proofSha,draft_acceptance:acceptancePath,manual_draft_confirm_origin_repair_id:origin,manual_draft_confirm_binding:binding,manual_draft_confirm_provenance:provenance,manual_draft_confirm_total_launches:4}
+  f.put('data/card-jobs/ep64/latest.json',JSON.stringify(state))
+  const issuedAt='2026-10-18T03:00:00.000Z',expected=expectedFridayReleasePlan({root:f.root,episodeArg:'ep64',draftCard,draftHtml,projection:draftProjection,issuedAt})
+  const outputs=Object.fromEntries(expected.map(item=>[item.rel,item.planned]))
+  const preparing={stage:'PREPARING',episode:'ep64',calls:[],q1:'CASH',issued_at:issuedAt,acceptance:{path:acceptancePath,sha256:acceptanceSha},reviews:reviewHashes,draft:{[card]:files[0].sha256,[html]:files[1].sha256},outputs}
+  const append=row=>fs.appendFileSync(path.join(f.root,receipt),JSON.stringify(row)+'\n')
+  append(preparing);append({stage:'PROMOTED',episode:'ep64',calls:[],q1:'CASH',outputs});append({stage:'FREEZE_FAILED',episode:'ep64',calls:[],q1:'CASH',outputs})
+  for(const item of expected)f.put(item.rel,item.bytes)
+  return {...f,state,plan,outputs,append,receipt}
+}
+
+test('producer resume: retired archived freeze preimages are allowed after FREEZE_FAILED without claiming new FROZEN',async t=>{
+  const f=await producerResumeFixture(t),{assertRepairProducerResume}=await import('./ep64-reviewed-repair.mjs')
+  for(const rel of ['ep64/published-calls.json','ep64/selection-validation-issuance.json'])fs.unlinkSync(path.join(f.root,rel))
+  const {treeSnapshot}=await import('./lib/ep64-card-rescue-authority.mjs'),before=treeSnapshot(f.root)
+  const proof=assertRepairProducerResume(f.root,f.state,f.plan,f.packet)
+  assert.deepEqual(proof.outputs,f.outputs,'retirement is not proof of a new freeze')
+  assert.deepEqual(treeSnapshot(f.root),before,'helper never changes crash evidence or paid budget')
+  assert.equal(f.state.attempts,2);assert.equal(f.state.manual_draft_confirm_total_launches,4)
+})
+
+test('producer resume: exact archived old freeze bytes may await retirement after promotion',async t=>{
+  const f=await producerResumeFixture(t),{assertRepairProducerResume}=await import('./ep64-reviewed-repair.mjs')
+  assert.deepEqual(assertRepairProducerResume(f.root,f.state,f.plan,f.packet).outputs,f.outputs)
+})
+
+test('producer resume: changed freeze bytes, archive, predecessor, nonce and receipt still fail closed',async t=>{
+  const {assertRepairProducerResume}=await import('./ep64-reviewed-repair.mjs'),r=await import('./lib/ep64-repair-revision.mjs')
+  for(const kind of ['new-freeze','issuance-drift','archive','predecessor','nonce','review','acceptance','prefix','receipt','unrelated-source'])await t.test(kind,async t=>{
+    const f=await producerResumeFixture(t)
+    for(const rel of ['ep64/published-calls.json','ep64/selection-validation-issuance.json'])fs.unlinkSync(path.join(f.root,rel))
+    let error
+    if(kind==='new-freeze'){f.put('ep64/published-calls.json','{"published_at":null,"unproven_new_freeze":true}');error=/RESUME_UNPROVEN_FREEZE/}
+    if(kind==='issuance-drift'){f.put('ep64/selection-validation-issuance.json','{"status":"FROZEN","unproven":true}');error=/RESUME_UNPROVEN_FREEZE/}
+    if(kind==='archive'){fs.appendFileSync(path.join(f.root,r.repairRevisionArchiveRel(f.predecessor),f.predecessor.outputs['ep64/published-calls.json']),'tamper');error=/ARCHIVE_SHA/}
+    if(kind==='predecessor') {
+      const rel=`data/ep64-reviewed-repair/${f.state.reviewed_repair_id}/plan.json`,plan=JSON.parse(fs.readFileSync(path.join(f.root,rel)))
+      plan.predecessor.outputs['ep64/published-calls.json']='f'.repeat(64)
+      const origin=hash(JSON.stringify(plan)),proof={status:'EXACT_SIGNED_SURFACES_RENDERED',plan_sha256:origin,packet_sha256:plan.packet_sha256,subject_sha256:plan.subject_sha256,source_sha256:plan.source_sha256}
+      f.put(`data/ep64-reviewed-repair/${origin}/plan.json`,JSON.stringify(plan));f.state.reviewed_repair_id=origin
+      f.state.reviewed_repair_render_proof_sha256=f.put(`data/ep64-reviewed-repair/${origin}/deterministic-render.json`,JSON.stringify(proof));error=/RESUME_REVISION_BINDING/
+    }
+    if(kind==='nonce'){f.state.manual_draft_confirm_provenance.claude.nonce='8'.repeat(32);error=/CONFIRM_ORIGIN/}
+    if(kind==='review'){fs.appendFileSync(path.join(f.root,f.state.manual_draft_confirm_provenance.codex.review_path),'tamper');error=/CONFIRM_ORIGIN/}
+    if(kind==='acceptance'){fs.appendFileSync(path.join(f.root,f.state.draft_acceptance),' ');error=/RESUME_ACCEPTANCE_SHA/}
+    if(kind==='prefix'){const file=path.join(f.root,f.receipt),raw=fs.readFileSync(file,'utf8');fs.writeFileSync(file,raw.replace('"PREPARING"','"PREPARING" '));error=/REVISION_PREFIX/}
+    if(kind==='receipt'){const file=path.join(f.root,f.receipt),rows=fs.readFileSync(file,'utf8').trimEnd().split('\n').map(JSON.parse);rows.at(-1).outputs['ep64/frozen-calls.json']='f'.repeat(64);fs.writeFileSync(file,rows.map(JSON.stringify).join('\n')+'\n');error=/RESUME_RECEIPT_OUTPUTS/}
+    if(kind==='unrelated-source'){f.put('ep64/market-pack.json','unreviewed');error=/RESUME_SOURCE ep64\/market-pack/}
+    const {treeSnapshot}=await import('./lib/ep64-card-rescue-authority.mjs'),before=treeSnapshot(f.root)
+    assert.throws(()=>assertRepairProducerResume(f.root,f.state,f.plan,f.packet),error)
+    assert.deepEqual(treeSnapshot(f.root),before)
+  })
+})
+
+test('producer resume: retirement is bounded to promoted revisions and never substitutes for terminal freeze outputs',async t=>{
+  const {assertRepairProducerResume}=await import('./ep64-reviewed-repair.mjs')
+  for(const [stage,absent,want]of [['PREPARING',[],true],['PREPARING',['published-calls.json'],false],['PROMOTED',['published-calls.json','selection-validation-issuance.json'],true],['FREEZE_FAILED',['published-calls.json'],true],['FREEZE_FAILED',['selection-validation-issuance.json'],true],['FROZEN',['published-calls.json','selection-validation-issuance.json'],false]])await t.test(`${stage}/${absent.join(',')||'old-exact'}`,async t=>{
+    const f=await producerResumeFixture(t),file=path.join(f.root,f.receipt),rows=fs.readFileSync(file,'utf8').trimEnd().split('\n').map(JSON.parse)
+    if(stage==='PREPARING')rows.splice(-2)
+    else if(stage==='PROMOTED')rows.pop()
+    else if(stage==='FROZEN')rows.at(-1).stage='FROZEN',rows.at(-1).outputs={...f.outputs,'ep64/published-calls.json':f.predecessor.outputs['ep64/published-calls.json'],'ep64/selection-validation-issuance.json':f.predecessor.outputs['ep64/selection-validation-issuance.json']}
+    fs.writeFileSync(file,rows.map(JSON.stringify).join('\n')+'\n')
+    for(const name of absent)fs.unlinkSync(path.join(f.root,'ep64',name))
+    const run=()=>assertRepairProducerResume(f.root,f.state,f.plan,f.packet)
+    if(want)assert.deepEqual(run().outputs,f.outputs)
+    else assert.throws(run,stage==='FROZEN'?/RESUME_RECEIPT_OUTPUTS/:/RESUME_SOURCE/)
+  })
+})

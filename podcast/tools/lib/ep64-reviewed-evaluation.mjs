@@ -63,12 +63,26 @@ export function deriveReviewedEvaluation(card) {
  }
  return {schema_version:REVIEWED_EVALUATION_SCHEMA,episode:'EP64',current_issuance:{mode:'disclosure_only',evaluation_eligible:false,observation_codes:[...view.roster_codes],formal_call_ids:[]},historical_exclusion:{source_episode:'EP62',call_ids:callIds,q4_call_ids:q4ids,published_at:view.publication.published_at,reason:'published_after_window_open'},source_refs,historical_source_refs:{...historicalPins.files},registration_source_refs:{...historicalPins.registration_sources},q4_disclosure:q4}
 }
+function visibleWindowRows(text) {
+ return [...text.matchAll(/(\d{4}-\d{2}-\d{2})\(([A-Z][a-z]{2})\)(?:收盤)?\s*[–-]\s*(\d{4}-\d{2}-\d{2})\(([A-Z][a-z]{2})\)(?:收盤)?/gu)].map(row=>({
+  start:row[1],startDay:row[2],end:row[3],endDay:row[4],
+  label:text.slice(0,row.index).match(/(下週＝|觀察週|籌碼：|週報酬：)\s*$/u)?.[1],
+ }))
+}
 export function reviewedEvaluationWindow(card,text) {
  deriveReviewedEvaluation(card)
  const start=card.dates.prediction_start,end=card.dates.prediction_end
- const rows=[...text.matchAll(/(\d{4}-\d{2}-\d{2})\(([A-Z][a-z]{2})\)\s*[–-]\s*(\d{4}-\d{2}-\d{2})\(([A-Z][a-z]{2})\)/gu)]
+ const formal=isFormalReviewedEvaluation(card)
+ // v1 keeps its original all-ranges comparison. The normal v2 matrix also
+ // exposes historical chip/return windows; bind each visible range to its use.
+ const rows=formal ? visibleWindowRows(text) : [...text.matchAll(/(\d{4}-\d{2}-\d{2})\(([A-Z][a-z]{2})\)\s*[–-]\s*(\d{4}-\d{2}-\d{2})\(([A-Z][a-z]{2})\)/gu)].map(row=>({start:row[1],startDay:row[2],end:row[3],endDay:row[4]}))
  const weekday=date=>new Intl.DateTimeFormat('en-US',{weekday:'short',timeZone:'Asia/Taipei'}).format(new Date(`${date}T12:00:00+08:00`))
- demand(rows.length>0 && rows.every(row=>row[1]===start && row[3]===end && row[2]===weekday(start) && row[4]===weekday(end)),'visible window differs from accepted card')
+ const windows=new Map([['下週＝',[start,end]],['觀察週',[start,end]],['籌碼：',[card.dates.actual_start,card.dates.as_of]],['週報酬：',[card.dates.price_start,card.dates.as_of]]])
+ if(formal) for(const label of ['下週＝','觀察週']) demand(rows.filter(row=>row.label===label).length===1,'visible window role label missing or duplicated')
+ demand(rows.length>0 && rows.every(row=>{
+  const expected=formal ? windows.get(row.label) : [start,end]
+  return expected && row.start===expected[0] && row.end===expected[1] && row.startDay===weekday(expected[0]) && row.endDay===weekday(expected[1])
+ }),'visible window differs from accepted card')
  return {start,end,source:isFormalReviewedEvaluation(card)?'reviewed formal accepted visible range':'reviewed disclosure-only accepted visible range'}
 }
 export async function readReviewedEvaluationRoleText(page,evaluation) {
@@ -76,6 +90,11 @@ export async function readReviewedEvaluationRoleText(page,evaluation) {
  const fullText = await readForecastRoleRenderedText(page)
  if (evaluation.schema_version === FORMAL_EVALUATION_SCHEMA) {
   demand(eq(extractForecastRoleStockCodes(fullText),evaluation.current_issuance.observation_codes),'rendered formal roster differs')
+  for(const [role,label] of [['cover','下週＝'],['quadrants','觀察週']]) {
+   const scoped=await readCardRoleRenderedTextDetails(page,[role])
+   const rows=visibleWindowRows(scoped.renderedText)
+   demand(rows.length===1 && rows[0].label===label,`visible window role differs: ${role}`)
+  }
   return fullText
  }
  const matrix=await readCardRoleRenderedTextDetails(page,['matrix'])

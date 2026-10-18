@@ -136,11 +136,21 @@ export function assertRepairProducerResume(root,state,plan,packet) {
   const expected=expectedFridayReleasePlan({root,episodeArg:'ep64',draftCard:JSON.parse(packetBytes(card)),draftHtml:packetBytes(html).toString('utf8'),projection:JSON.parse(packetBytes(projection)),issuedAt:preparing.issued_at})
   const outputs=Object.fromEntries(expected.map(item=>[item.rel,item.planned]))
   if(!isDeepStrictEqual(preparing.outputs,outputs)) fail('RESUME_PLANNED_OUTPUTS')
-  // Public freeze/issuance are generated after promotion. Their current bytes
-  // require the real terminal FROZEN receipt; otherwise continuation stops.
+  const revision=original.schema_version===REVISION_SCHEMA ? readActiveRepairRevision(root) : null
+  if(revision && (revision.predecessor_sha256!==digest(original.predecessor) || revision.packet_sha256!==plan.packet_sha256)) fail('RESUME_REVISION_BINDING')
+  const retired={}
+  // The revision producer retires only these verified archived preimages after
+  // promotion. Neither an old preimage nor its absence proves a new freeze.
   for(const rel of ['ep64/published-calls.json','ep64/selection-validation-issuance.json']) {
-    if(fs.existsSync(path.join(root,rel))) {
-      if(last.stage!=='FROZEN' || last.outputs?.[rel]!==hash(fs.readFileSync(repairFile(root,rel)))) fail(`RESUME_UNPROVEN_FREEZE ${rel}`)
+    const current=fs.existsSync(path.join(root,rel)) ? hash(fs.readFileSync(repairFile(root,rel))) : null
+    const old=revision?.predecessor.outputs[rel]
+    if(last.stage!=='FROZEN' && old && acceptance.source_sha256[rel]===old
+      && (current===old || current===null && ['PROMOTED','FREEZE_FAILED'].includes(last.stage))) {
+      retired[rel]=current
+      continue
+    }
+    if(current!==null) {
+      if(last.stage!=='FROZEN' || last.outputs?.[rel]!==current) fail(`RESUME_UNPROVEN_FREEZE ${rel}`)
       outputs[rel]=last.outputs[rel]
     }
   }
@@ -171,7 +181,7 @@ export function assertRepairProducerResume(root,state,plan,packet) {
     derived[renderPath]=hash(fs.readFileSync(repairFile(root,renderPath)))
   }
   assertRepairResumeFiles(root,plan,outputs,derived)
-  assertRepairResumeSources(acceptance.source_sha256,cardSourceSnapshot(root,'ep64'),outputs,hash(receiptBytes))
+  assertRepairResumeSources({...acceptance.source_sha256,...retired},cardSourceSnapshot(root,'ep64'),outputs,hash(receiptBytes))
   return {...prior,outputs,derived}
 }
 export function assertRepairImportEvidence(files, frozenOld) {
