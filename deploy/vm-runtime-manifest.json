@@ -567,7 +567,7 @@
     },
     {
       "path": "podcast/tools/ep65-writer-lock.mjs",
-      "sha256": "522bc42ae94be695d7b3bd91cc870d79b5b51340e4ecb371f739a74bcdf20263"
+      "sha256": "ccb5099c4f1ed3a24a003156194fdb5994d7f6ee2d533356505d8ef06778d9e6"
     },
     {
       "path": "podcast/tools/export-fullmarket-weekly-returns.mjs",

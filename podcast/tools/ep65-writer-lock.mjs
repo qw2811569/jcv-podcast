@@ -59,17 +59,32 @@ export async function withEp65WriterLock({ root, base, recoveryIdentity = null }
     if (created) append(marker, protocol, fd)
     else if (!fs.existsSync(marker)) fail('FLOW_BUSY_NO_LOCK_STEAL') // Legacy owner cannot be invented.
     if (!read(marker).equals(Buffer.from(canonical(protocol)))) fail('FLOW_WRITER_PROTOCOL_CHANGED')
-    const names = fs.readdirSync(lock)
-    if (names.length > 4097 || names.some(n => n !== 'protocol.json' && !/^[a-f0-9]{32}\.(owner|done)\.json$/u.test(n))) fail('FLOW_WRITER_RECEIPTS_INVALID')
     const pending = []
-    for (const name of names.filter(n => n.endsWith('.owner.json'))) {
-      const owner = read(path.join(lock, name)), done = name.replace('.owner.', '.done.')
-      if (names.includes(done)) {
-        if (!read(path.join(lock, done)).equals(Buffer.from(canonical({ ownerSha: sha(owner) })))) fail('FLOW_WRITER_COMPLETION_CHANGED')
-      } else pending.push({ name, bytes: owner })
+    // Stream the audit while holding the same kernel lock. Retain all receipts;
+    // memory holds a bounded directory batch and at most one pending owner.
+    const receipts = fs.opendirSync(lock, { bufferSize: 32 })
+    try {
+      for (let entry; (entry = receipts.readSync()) !== null;) {
+        const name = entry.name
+        if (name === 'protocol.json') continue
+        if (!/^[a-f0-9]{32}\.(owner|done)\.json$/u.test(name)) fail('FLOW_WRITER_RECEIPTS_INVALID')
+        if (name.endsWith('.done.json')) {
+          if (!fs.existsSync(path.join(lock, name.replace('.done.', '.owner.')))) fail('FLOW_WRITER_RECEIPTS_INVALID')
+          continue
+        }
+        const owner = read(path.join(lock, name)), done = name.replace('.owner.', '.done.')
+        let completion
+        try { completion = read(path.join(lock, done)) } catch (e) {
+          if (e.code !== 'ENOENT') throw e
+          pending.push({ name, bytes: owner })
+          if (pending.length > 1) fail('FLOW_WRITER_RECEIPTS_INVALID')
+          continue
+        }
+        if (!completion.equals(Buffer.from(canonical({ ownerSha: sha(owner) })))) fail('FLOW_WRITER_COMPLETION_CHANGED')
+      }
+    } finally {
+      receipts.closeSync()
     }
-    if (names.filter(n => n.endsWith('.done.json')).some(n => !names.includes(n.replace('.done.', '.owner.')))) fail('FLOW_WRITER_RECEIPTS_INVALID')
-    if (pending.length > 1) fail('FLOW_WRITER_RECEIPTS_INVALID')
     // Only explicitly connected register/capture/receive callers are recoverable.
     const request = recoveryIdentity ? recoveryIdentity() : null
     // Bind the complete canonical identity without storing an unbounded request in the receipt.
