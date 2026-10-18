@@ -1799,3 +1799,19 @@ for (const mode of ['proposal', 'canonical']) test(`R3 delivery ${mode} 休市�
   assert.equal((await runDeliveryJob(f.options)).attempts, 2)
   assert.equal(f.activity.models, 6, '同版輪詢不重付費')
 })
+
+for (const action of ['美國PMI公布帶動台股反彈', '費半成分股財報公布台股是否受拖累', '台積電公告27日線上法說會', '台積電公告下月線上法說會']) {
+  for (const mode of ['proposal', 'canonical']) test(`bug5-r2 delivery ${mode} rejects calendar bypass before adoption ${action}`, async t => {
+    const f = await r3CheckpointDelivery(t, { mode, checkpoint: `2026-10-26(Mon) ${action}` })
+    const staged = fs.readFileSync(path.join(f.root, f.ep, 'cowork/staged/audience-brief.json'))
+    const result = await runDeliveryJob(f.options)
+    assert.equal(result.status, 'DELIVERY_REPAIR_REQUIRED', JSON.stringify(result))
+    for (const name of ['draft.md', 'title-and-description.md', 'research.md', 'rundown.md', 'editorial-thesis.md', 'cowork/audience-brief-revision.json', 'cowork/audience-brief-revisions']) {
+      assert.equal(fs.existsSync(path.join(f.root, f.ep, name)), false, name)
+    }
+    if (mode === 'canonical') assert.equal(fs.readFileSync(path.join(f.root, f.ep, 'audience-brief.json'), 'utf8'), f.revised())
+    else assert.equal(fs.existsSync(path.join(f.root, f.ep, 'audience-brief.json')), false)
+    assert.ok(fs.readFileSync(path.join(f.root, f.ep, 'cowork/staged/audience-brief.json')).equals(staged))
+    assert.equal(f.activity.models, 3)
+  })
+}

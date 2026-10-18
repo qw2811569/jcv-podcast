@@ -808,3 +808,28 @@ test('R3 closure 成對事件檔語意全驗完才給TWSE候選', t => {
   })
   assertNothingPromoted(f)
 })
+
+for (const action of ['美國PMI公布帶動台股反彈', '費半成分股財報公布台股是否受拖累', '台積電公告27日線上法說會', '台積電公告下月線上法說會']) {
+  for (const date of ['2026-10-26', '2026-10-27']) test(`bug5-r2 Friday producer/promoter/consumer rejects ${date} ${action}`, async t => {
+    const { checkpointDateLabel, normalizeCheckpointDocument, loadCheckpointCalendar } = await import('./lib/trading-checkpoint.mjs')
+    const text = `${checkpointDateLabel(date)} ${action}`
+    const chain = await r3ProducerChain(t, { forwardDate: date, forwardCheckpoint: date, stance: text,
+      reviewView: '2026-09-04(Fri) 台股收盤觀察外資買賣超' })
+    const originals = FRIDAY_EVENT_FILES.map(name => fs.readFileSync(chain.staged(name)))
+    assert.throws(chain.promote, error => { assert.equal(error.checkpoint_normalization, undefined); return true })
+    FRIDAY_EVENT_FILES.forEach((name, i) => {
+      assert.equal(fs.existsSync(path.join(chain.root, 'ep52', name)), false)
+      assert.ok(fs.readFileSync(chain.staged(name)).equals(originals[i]))
+    })
+    const options = { podcastDir: chain.root, episodeArg: 'ep52', airDate: '2026-09-04' }
+    const { ref } = loadCheckpointCalendar(options)
+    fs.writeFileSync(path.join(chain.root, 'ep52', REVIEW_FILE), normalizeCheckpointDocument(originals[0], { ...options, kind: 'events' }).bytes)
+    writeJson(path.join(chain.root, 'ep52', FORWARD_FILE), { ...chain.f.forward, checkpoint_normalization: {
+      schema_version: 'trading-checkpoint-normalization/v1', original_sha256: crypto.createHash('sha256').update(originals[1]).digest('hex'),
+      original_base64: originals[1].toString('base64'), calendar: ref, changes: [],
+    } })
+    const checked = r3ChainConsumer(chain)
+    assert.equal(checked.status, 'BLOCKED', JSON.stringify(checked))
+    assert.ok(checked.issues.some(issue => /checkpoint|calendar|日期/u.test(issue)), checked.issues.join('\n'))
+  })
+}

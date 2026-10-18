@@ -706,3 +706,17 @@ for (const action of ['台股收盤驗證加權指數能否站上20日均線', '
   const card = await runCardJob({ podcastDir: run.root, workspaceRoot: run.root, episodeArg: run.ep, now: new Date('2026-09-30T08:45:00Z'), check: true })
   assert.notEqual(card.waiting_inputs?.[0]?.role, 'episode_editorial', JSON.stringify(card))
 })
+
+for (const action of ['美國PMI公布帶動台股反彈', '費半成分股財報公布台股是否受拖累', '台積電公告27日線上法說會', '台積電公告下月線上法說會']) {
+  test(`bug5-r2 author/promoter/card refuses calendar bypass ${action}`, async t => {
+    const texts = ['2026-10-26(Mon)', '2026-10-27(Tue)'].map(date => `${date} ${action}`)
+    const run = await realWednesday(t, { authorWritesBrief: true, checkpointFlow: true, checkpointTexts: texts })
+    const promotions = run.result.steps.filter(step => step.label === 'audience-brief-promotion')
+    assert.deepEqual(promotions.map(step => step.status), ['INVALID', 'INVALID'])
+    promotions.forEach(step => assert.equal(step.checkpoint_normalization, undefined))
+    for (const name of ['audience-brief.json', AUDIENCE_BRIEF_PROMOTION_RECEIPT]) assert.equal(fs.existsSync(path.join(run.root, run.ep, name)), false)
+    assert.equal(JSON.parse(fs.readFileSync(path.join(run.root, run.ep, 'cowork/staged/audience-brief.json'))).next_public_checkpoint, texts[1])
+    const card = await runCardJob({ podcastDir: run.root, workspaceRoot: run.root, episodeArg: run.ep, now: new Date('2026-09-30T08:45:00Z'), check: true })
+    assert.equal(card.waiting_inputs?.[0]?.role, 'episode_editorial', JSON.stringify(card))
+  })
+}
