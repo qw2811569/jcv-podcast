@@ -12,6 +12,29 @@ function fixture(t) {
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
   return root
 }
+test('R6: reviewed repair admits the extended window but keeps both time boundaries and protected pins', async t => {
+  const { assertReviewedRepairRuntime } = await api(), root = fixture(t)
+  const firstPin = path.join(root, 'data/author-jobs/ep64/latest.json')
+  fs.mkdirSync(path.dirname(firstPin), { recursive: true })
+  const clock = t.mock.method(Date, 'now')
+  for (const now of ['2026-10-17T00:00:00+08:00', '2026-10-18T23:59:59.999+08:00',
+    '2026-10-19T00:00:00+08:00', '2026-10-22T23:59:59.999+08:00', '2026-10-22T15:59:59.999Z']) {
+    clock.mock.mockImplementation(() => Date.parse(now))
+    // Passing the clock gate must still reach the real protected-file check;
+    // this empty fixture grants no runtime authority or lock.
+    assert.throws(() => assertReviewedRepairRuntime(root, {}), error => error.code === 'ENOENT' && error.path === firstPin, now)
+  }
+  for (const now of ['2026-10-16T23:59:59.999+08:00', '2026-10-23T00:00:00+08:00', '2026-10-22T16:00:00Z']) {
+    clock.mock.mockImplementation(() => Date.parse(now))
+    assert.throws(() => assertReviewedRepairRuntime(root, {}), /EP64_REVIEWED_REPAIR_TIME_WINDOW/, now)
+  }
+  assert.deepEqual(fs.readdirSync(root), ['data'], 'time rejection and admission never acquire locks or reserve a repair')
+  assert.deepEqual(fs.readdirSync(path.dirname(firstPin)), [])
+  fs.writeFileSync(firstPin, 'unapproved author state')
+  clock.mock.mockImplementation(() => Date.parse('2026-10-22T23:59:59.999+08:00'))
+  assert.throws(() => assertReviewedRepairRuntime(root, {}), /EP64_REVIEWED_REPAIR_PIN data\/author-jobs\/ep64\/latest.json/)
+  assert.equal(fs.readFileSync(firstPin, 'utf8'), 'unapproved author state')
+})
 test('forged reviewed repair capabilities cannot bypass author or choose another episode', async () => {
   for (const reviewedRepairAuthority of [true, {}, { episode: 'ep64', verifyReviewedOnly: true }]) {
     await assert.rejects(runCardJob({ podcastDir: '/nonexistent', workspaceRoot: '/nonexistent', episodeArg: 'ep64',
@@ -119,6 +142,18 @@ async function packetFixture(t) {
   const save = () => { const bytes = JSON.stringify(plan); const file = path.join(packet, 'plan.json'); fs.writeFileSync(file, bytes); return [file, hash(bytes)] }
   return { root, packet, plan, save }
 }
+test('R6: extended time does not authorize another episode or an unapproved brief', async t => {
+  const { readRepairPlan } = await api(), f = await packetFixture(t)
+  t.mock.method(Date, 'now', () => Date.parse('2026-10-22T23:59:59.999+08:00'))
+  assert.equal(readRepairPlan(f.root, ...f.save()).plan.episode, 'ep64')
+  f.plan.episode = 'ep65'
+  assert.throws(() => readRepairPlan(f.root, ...f.save()), /EP64_REVIEWED_REPAIR_PLAN_SCOPE/)
+  f.plan.episode = 'ep64'
+  fs.writeFileSync(path.join(f.packet, 'brief.md'), 'unapproved extension authorization')
+  f.plan.authorization.sha256 = hash('unapproved extension authorization')
+  assert.throws(() => readRepairPlan(f.root, ...f.save()), /EP64_REVIEWED_REPAIR_AUTHORIZATION_SHA/)
+  assert.equal(fs.existsSync(path.join(f.root, 'data/ep64-reviewed-repair')), false)
+})
 test('sealed packet validates both actual review originals against all imported bytes and rejects duplicate or foreign signatures', async t => {
   const { readRepairPlan } = await api(), f = await packetFixture(t)
   assert.equal(readRepairPlan(f.root, ...f.save()).plan.episode, 'ep64')

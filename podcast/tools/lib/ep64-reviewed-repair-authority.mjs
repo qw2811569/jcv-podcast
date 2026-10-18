@@ -213,7 +213,7 @@ export function requireEp64ReviewedRepairAuthority(capability, root) {
 }
 function validateRuntime(root, plan, { initial = false } = {}) {
   const now = Date.now()
-  if (initial && (now < Date.parse('2026-10-17T00:00:00+08:00') || now > Date.parse('2026-10-18T23:59:59.999+08:00'))) fail('TIME_WINDOW')
+  if (initial && (now < Date.parse('2026-10-17T00:00:00+08:00') || now > Date.parse('2026-10-22T23:59:59.999+08:00'))) fail('TIME_WINDOW')
   for (const [rel, expected] of Object.entries(pins)) if (hash(fs.readFileSync(repairFile(root, rel))) !== expected) fail(`PIN ${rel}`)
   const registry = JSON.parse(fs.readFileSync(repairFile(root, 'episode-registry.json')))
   const row = registry.episodes?.ep64
