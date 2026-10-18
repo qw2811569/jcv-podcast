@@ -12,6 +12,7 @@ import { runtimeTarget, isExpectedPostclosePending } from './lib/runtime-result.
 export const lanes = Object.freeze({
   author: ['podcast-friday-author-trigger.sh'],
   cards: ['podcast-card-trigger.sh'],
+  'friday-cards-deadline': ['friday-cards-deadline.mjs'],
   postclose: ['post-close-trigger.sh'],
   release: ['podcast-release-trigger.sh'],
   'mainline-preflight': ['podcast-mainline-preflight-trigger.sh'],
@@ -113,7 +114,14 @@ export async function runTemporaryLane({ lane, podcastDir = path.resolve(import.
   const gate = verifyLaneGate({ lane, podcastDir, expectedMode, hostname, env, now })
   if (!gate.ok) { const { ok, ...expired } = gate; return expired }
   const manifestSha = gate.manifest_sha256
-  const [script, ...args] = lanes[lane]
+  const registry = readResult(path.join(podcastDir, 'episode-registry.json'))
+  const target = runtimeTarget(registry)
+  const fridaySlot = registry?.episodes?.[target?.episode]?.slot_type === 'fri'
+  const today = dayTaipei(now)
+  const friday = new Date(`${today}T12:00:00Z`).getUTCDay() === 5
+  const route = lane === 'cards' && today >= '2026-10-23' && friday && fridaySlot && target?.date === today
+    ? ['run-friday-cards-job.mjs'] : lanes[lane]
+  const [script, ...args] = route
   const shell = script.endsWith('.sh')
   const command = shell ? '/bin/bash' : process.execPath
   const commandArgs = [path.join(podcastDir, 'tools', script), ...(shell ? [process.execPath] : args)]
