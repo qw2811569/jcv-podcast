@@ -583,3 +583,51 @@ test('R7 author r0 retry after phone r1 without context remains EXACT_NOOP with 
  assert.equal(another.status,409);assert.equal(JSON.parse(before).histories.A.length,2)
  assert.deepEqual(fs.readFileSync(statePath),before)
 })
+
+
+test('R7 author disk-only capture resumes uncommitted r0 and r1 after bounded state-save fault', t => {
+ for(const revision of [0,1]){
+  const f=normalAuthorFixture(t)
+  if(revision===1){
+   captureAuthor(f)
+   const draft='正常author 第二窗修訂稿',rel='ep65/cowork/staged/broadcast-script.md'
+   put(f.root,rel,draft)
+   const author=JSON.parse(fs.readFileSync(path.join(f.root,'data/author-jobs/ep65/latest.json')))
+   author.output.staged['broadcast-script.md']=sha(draft)
+   put(f.root,'data/author-jobs/ep65/latest.json',author)
+  }
+  const statePath=path.join(f.root,'data/ep65-flow/state.json'),before=fs.readFileSync(statePath)
+  const rename=fs.renameSync
+  let faults=0
+  try{
+   fs.renameSync=(source,target)=>{
+    if(target===statePath){faults++;throw Error('SYNTHETIC_BEFORE_STATE_COMMIT')}
+    return rename(source,target)
+   }
+   assert.throws(()=>captureAuthor({...f,revision}),/SYNTHETIC_BEFORE_STATE_COMMIT/)
+  }finally{fs.renameSync=rename}
+  assert.equal(faults,1)
+  assert.deepEqual(fs.readFileSync(statePath),before)
+  assert.equal(JSON.parse(before).histories.A.length,revision)
+  const capture=path.join(f.root,`data/ep65-flow/author-capture/r${revision}`)
+  const manifest=JSON.parse(fs.readFileSync(path.join(capture,'manifest.json')))
+  const registered=path.join(f.root,`data/ep65-flow/candidates/A/r${revision}-${manifest.subject_sha256}`)
+  const originals=[capture,registered].flatMap(dir=>['manifest.json',...manifest.files.map(x=>x.path)].map(file=>{
+   const p=path.join(dir,file);return {p,raw:fs.readFileSync(p),mtime:fs.statSync(p).mtimeMs}
+  }))
+  const resumed=captureAuthor({...f,revision})
+  assert.equal(resumed.ok,true)
+  assert.equal(resumed.disposition,undefined)
+  const state=JSON.parse(fs.readFileSync(statePath))
+  assert.equal(state.histories.A.length,revision+1)
+  assert.equal(state.candidates.A.revision,revision)
+  assert.equal(state.candidates.A.contentSha,manifest.subject_sha256)
+  const committed=fs.readFileSync(statePath)
+  assert.equal(captureAuthor({...f,revision}).disposition,'EXACT_NOOP')
+  assert.deepEqual(fs.readFileSync(statePath),committed)
+  for(const original of originals){
+   assert.deepEqual(fs.readFileSync(original.p),original.raw)
+   assert.equal(fs.statSync(original.p).mtimeMs,original.mtime)
+  }
+ }
+})

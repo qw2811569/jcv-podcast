@@ -52,6 +52,29 @@ class Intake(unittest.TestCase):
         if not (self.validator_root/'tools/lib/recording-draft-segments.mjs').exists():
             self.validator_root=Path('/home/chenkuichen/app/jcv-podcast.worktrees/ep65-flow/podcast')
 
+    def test_v05_rejects_skill_only_from_direct_zip(self):
+        # Build a valid full bundle, then bind its unchanged references to a
+        # smaller valid freeze. This exercises intake without calling builder.
+        spec=importlib.util.spec_from_file_location('builder_fixture',TOOL.with_name('build-app-skill-zip.test.py'))
+        t=importlib.util.module_from_spec(spec);spec.loader.exec_module(t)
+        case=t.FrozenSkill();case.setUp();self.addCleanup(case.doCleanups)
+        case.build()
+        del case.methods['short-video-tagging.md'];case.seal()
+        with zipfile.ZipFile(case.output) as archive:
+            blobs={name:archive.read(name) for name in archive.namelist()}
+        name=m.SKILL+'/references/source-manifest.json'
+        refs=json.loads(blobs[name])
+        method_path='ep65/cowork/method-snapshots/manifest.json'
+        entry=next(row for row in case.manifest['files'] if row['path']==method_path)
+        refs['frozen_package'].update(manifest_sha256=case.pin,
+            method_manifest_sha256=entry['sha256'],method_count=len(case.methods))
+        blobs[name]=raw(refs)
+        candidate=self.root/'skill-only.zip'
+        with zipfile.ZipFile(candidate,'w') as archive:
+            for path,value in blobs.items():archive.writestr(path,value)
+        with self.assertRaisesRegex(ValueError,'SKILL_METHOD_NOT_IN_FREEZE:short-video-tagging.md'):
+            m.verify_skill_methods(case.package,case.pin,candidate,sha(candidate.read_bytes()))
+
     def update_package(self):
         (self.package/'manifest.json').write_bytes(raw(self.pm)); self.package_sha=sha(raw(self.pm))
 

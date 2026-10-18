@@ -60,11 +60,19 @@ class FrozenSkill(unittest.TestCase):
             skill=archive.read(intake.SKILL+'/SKILL.md').decode()
             self.assertNotIn('只比較實際重疊',skill)
             self.assertIn('revision=1',skill)
+            self.assertIn('規則只引用該節，不另訂詞表或次數門檻。',skill)
             self.assertIn('cowork-self-review',skill)
             self.assertEqual(refs['frozen_package']['manifest_sha256'],self.pin)
             self.assertEqual(refs['skill_version'],'0.5.0-ep65')
             self.assertEqual(archive.read(intake.SKILL+'/'+intake.DELIVERY_REFERENCE),
                              (TEMPLATE/intake.DELIVERY_REFERENCE).read_bytes())
+
+    def test_template_method_absent_from_freeze_rejected_before_output(self):
+        del self.methods['short-video-tagging.md']
+        self.seal()
+        with self.assertRaisesRegex(ValueError, 'SKILL_METHOD_NOT_IN_FREEZE:short-video-tagging.md'):
+            self.build()
+        self.assertFalse(self.output.exists())
 
     def test_rebuilt_zip_deterministic_and_existing_delivery_never_overwritten(self):
         self.build(); before=self.output.read_bytes()

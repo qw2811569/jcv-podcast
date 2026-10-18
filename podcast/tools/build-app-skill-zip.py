@@ -41,6 +41,9 @@ def bind_frozen_methods(manifest, files, package_dir, package_sha):
     inputs = proof['method_inputs']
     if not inputs or 'editorial-method.md' not in {row['source_path'] for row in inputs}:
         raise ValueError('SKILL_PR9_FROZEN_EDITORIAL_MISSING')
+    skill_only = sorted(set(mapping) - {row['source_path'] for row in inputs})
+    if skill_only:
+        raise ValueError('SKILL_METHOD_NOT_IN_FREEZE:' + ','.join(skill_only))
     template_section = repetition_section(files[mapping['editorial-method.md']])
     if digest(template_section) != manifest['pr9']['repetition_section_sha256']:
         raise ValueError('SKILL_PR9_TEMPLATE_DRIFT')
@@ -74,6 +77,7 @@ def bind_frozen_methods(manifest, files, package_dir, package_sha):
     text = before + ('收件程式依 reference_method_map 要求本包所有 method snapshots 全數 exact bytes/SHA 納入 references；缺一份或漂移即拒收。'
                     '本版綁定 source-manifest.json 的 frozen_package：僅可用同一 manifest SHA，不能拿 canonical 最新版或別包方法替代。'
                     'editorial-method 的 PR #9 同集論點重複原節須與 freeze 相同，異版交上游處理，不改 snapshot。'
+                    '規則只引用該節，不另訂詞表或次數門檻。'
                     ' references 都釘在 [source-manifest.json](references/source-manifest.json)。\n\n'
                     '同包方法逐份入口（包含完整歷史原件，唯讀，不授權執行）：\n\n')
     text += ''.join('- ['+source+']('+reference+')\n' for source,reference in sorted(mapping.items()))

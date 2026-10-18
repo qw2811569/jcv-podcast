@@ -201,13 +201,16 @@ def verify_skill_methods(package_dir, package_sha, skill_zip, skill_sha):
         snapshots = {r['source_path']:r for r in proof['method_inputs']}
         package_only = sorted(set(snapshots) - set(mapping))
         need(not package_only, 'SKILL_METHOD_MISSING:' + ','.join(package_only))
+        skill_only = sorted(set(mapping) - set(snapshots))
+        if refs['skill_version'] == '0.5.0-ep65':
+            need(not skill_only, 'SKILL_METHOD_NOT_IN_FREEZE:' + ','.join(skill_only))
         compared = []
         for source in sorted(set(mapping) & set(snapshots)):
             value = archive.read(prefix + mapping[source]); snapshot = snapshots[source]
             need(len(value) == snapshot['bytes'] and digest(value) == snapshot['sha256'], 'SKILL_METHOD_DRIFT:' + source)
             compared.append({'source_path':source, 'reference_path':mapping[source], 'sha256':digest(value)})
     return {'compared':compared, 'package_only':package_only,
-            'skill_only':sorted(set(mapping)-set(snapshots))}
+            'skill_only':skill_only}
 
 
 def validate_script(script, validator_root=None):

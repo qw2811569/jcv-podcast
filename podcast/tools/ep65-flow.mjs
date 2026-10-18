@@ -242,7 +242,7 @@ export function captureAuthor({ root, revision = 0, inspect = inspectCoworkHando
       const registered = verifyCandidate(root, { relative: `candidates/A/r${revision}-${original.subject_sha256}`, contentSha: original.subject_sha256 })
       requireValue(canonical(registered) === canonical(original), 'AUTHOR_CONTEXT_ORIGINAL_CHANGED', 409)
     }
-    if (current && current.contentSha !== original.subject_sha256 && !state.histories.A.includes(original.subject_sha256)) {
+    if (current && state.histories.A.length > revision && current.contentSha !== original.subject_sha256 && !state.histories.A.includes(original.subject_sha256)) {
       // Context changes replace the revision's history slot. Only the verified
       // original revision history slot anchors the immutable context lineage, even after r1.
       requireValue(current.arm === 'A' && current.packageSha === config.packageSha && current.revision >= revision && state.histories.A.length === current.revision + 1 && state.histories.A[current.revision] === current.contentSha && HASH.test(state.histories.A[revision]), 'AUTHOR_CONTEXT_REVISION_MISMATCH', 409)
