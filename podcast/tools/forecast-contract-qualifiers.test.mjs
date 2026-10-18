@@ -66,6 +66,7 @@ function makeFixture() {
     'workspace-roots.mjs',
 
     'friday-release-markers.mjs',
+    'friday-published-snapshot.mjs',
     'card-artifact-classification.mjs',
     'ep64-reviewed-evaluation.mjs',
     'ep64-reviewed-historical-pins.json',
@@ -76,6 +77,25 @@ function makeFixture() {
   for (const script of ['freeze-published-calls.mjs', 'check-forecast-contracts.mjs', 'preflight-new-call.mjs']) {
     fs.copyFileSync(path.join(toolsDir, script), path.join(podcastDir, 'tools', script))
   }
+  // Keep deliberately supplied fixture stubs, but materialize the complete
+  // static import closure of the actual scripts instead of chasing one new lib.
+  const copied = new Set()
+  const copyStatic = relative => {
+    if (copied.has(relative)) return
+    copied.add(relative)
+    const source = path.join(toolsDir, relative), target = path.join(podcastDir, 'tools', relative)
+    if (!fs.existsSync(target)) {
+      fs.mkdirSync(path.dirname(target), { recursive: true })
+      fs.copyFileSync(source, target)
+    }
+    if (!/\.mjs$/u.test(relative)) return
+    for (const match of fs.readFileSync(target, 'utf8').matchAll(/(?:from\s*|^\s*import\s*)(['"])(\.[^'"]+)\1/gmu)) {
+      const next = path.posix.normalize(path.posix.join(path.posix.dirname(relative), match[2]))
+      if (next.startsWith('../') || path.posix.isAbsolute(next)) throw Error('fixture import escapes tools')
+      copyStatic(next)
+    }
+  }
+  for (const script of ['freeze-published-calls.mjs', 'check-forecast-contracts.mjs', 'preflight-new-call.mjs']) copyStatic(script)
   return { root, podcastDir }
 }
 
