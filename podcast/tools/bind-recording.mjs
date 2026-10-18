@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { isCardArtifactRel } from './lib/card-artifact-classification.mjs'
 // bind-recording.mjs — 把錄音綁到它實際錄的那一版稿與卡（P0-9）
 //
 // 為什麼要這支（Codex R25 latent P0-6 · 三方簽字）：
@@ -256,7 +257,7 @@ const collectTargets = () => {
         continue
       }
       if (d.isDirectory()) { walk(abs, rel); continue }
-      if (!CARD_EXT.test(d.name)) continue
+      if (!isCardArtifactRel(rel)) continue
       const stat = fs.lstatSync(abs)
       if (!stat.isFile() || stat.nlink > 1) throw new Error(`card target 必須是非 hardlink 的 regular file：${rel}`)
       out.push({ kind: kindOf(d.name), rel, sha256: sha(abs), bytes: stat.size })
@@ -836,7 +837,21 @@ const validateCurrentTargets = (
 const coveredTargets = (binding) => {
   const skip = binding.out_of_scope?.paths ?? []
   const covered = (rel) => !skip.some((excluded) => rel === excluded || rel.startsWith(`${excluded}/`))
-  return { skip, targets: collectTargets().filter((target) => covered(target.rel)) }
+  const targets = collectTargets()
+  const seen = new Set(targets.map(target => target.rel))
+  // Existing bindings/accepted adaptations remain exact-byte contracts even
+  // when a former card target is now classified as evidence. Only new-card
+  // discovery uses the current classifier; never rewrite the old contracts.
+  const prior = [...binding.targets, ...(binding.post_record_adaptations ?? [])
+    .flatMap(entry => Array.isArray(entry.current_targets) ? entry.current_targets : [])]
+  for (const target of prior) {
+    if (!['card_html', 'card_image'].includes(target.kind) || seen.has(target.rel)
+      || isCardArtifactRel(target.rel) || !fs.existsSync(path.join(epDir, target.rel))) continue
+    const current = resolveEpisodeArtifact(target.rel, 'existing bound evidence')
+    targets.push({ kind: target.kind, rel: current.rel, sha256: current.sha256, bytes: current.bytes })
+    seen.add(target.rel)
+  }
+  return { skip, targets: targets.filter((target) => covered(target.rel)) }
 }
 
 const validateAudio = (binding) => {

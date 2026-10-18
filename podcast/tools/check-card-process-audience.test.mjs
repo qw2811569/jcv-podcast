@@ -33,7 +33,7 @@ function makeFixture(t, episode = 46) {
       copyModule(path.resolve(path.dirname(source), match[1]))
     }
   }
-  for (const name of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs']) copyModule(path.join(sourceTools, 'lib', name))
+  for (const name of ['card-artifact-classification.mjs', 'friday-copy-amendment.mjs', 'friday-release-markers.mjs', 'ep64-repair-revision.mjs']) copyModule(path.join(sourceTools, 'lib', name))
   fs.symlinkSync(path.resolve(sourceTools, '../../node_modules'), path.join(repo, 'node_modules'))
   fs.mkdirSync(cardDir, { recursive: true })
   fs.copyFileSync(path.join(sourceTools, 'check-card-process.mjs'), path.join(toolsDir, 'check-card-process.mjs'))

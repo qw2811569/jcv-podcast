@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readActiveRepairRevision } from './lib/ep64-repair-revision.mjs'
 import { installCardFontResourceTracker, readCardFontIntegrity } from './lib/card-font-integrity.mjs'
 import { validateFridayQualitative, verifyFridayQualitativeSources } from './lib/friday-reviewed-qualitative.mjs'
 import { resolveFridayCardLifecycle } from './lib/research-card-lane.mjs'
@@ -36,7 +37,7 @@ import { renderFridayCarouselHtml } from './lib/friday-carousel-presentation.mjs
 import { loadLatestFridayResearchConclusion } from './lib/friday-selection-authority.mjs'
 import { DRAFT_MARKER, FIRST_GENERIC_RELEASE_EPISODE, RELEASE_RECEIPT } from './lib/friday-release-markers.mjs'
 import { parseResearchMainlineTradingCalendar, researchMainlineWeekMonday } from './lib/research-mainline-strategy.mjs'
-import { DRAFT_PROJECTION_SCHEMA } from './prepare-friday-release.mjs'
+import { DRAFT_PROJECTION_SCHEMA, validateForecastMetadata } from './prepare-friday-release.mjs'
 
 export const RENDER_OPTIONS_SCHEMA = 'friday-carousel-render-options-v1'
 export const RENDER_RECEIPT_SCHEMA = 'friday-carousel-draft-render-v1'
@@ -132,6 +133,8 @@ function verifyProjection({ root, episodeArg, EP, card, projection }) {
   const roster = projection.draft_roster
   const contracts = projection.draft_contracts
   insist(plainObject(roster) && plainObject(contracts), 'draft-roster-projection 缺 draft_roster／draft_contracts')
+  try { validateForecastMetadata(contracts, card) }
+  catch (error) { throw new RenderBlocked(error.message) }
   insist(roster.episode === EP && contracts.episode === EP, 'draft roster／contracts episode 不符')
   insist(roster.canonical_frozen_calls === null, 'draft roster 宣稱已有 canonical frozen calls')
   insist(typeof contracts.note === 'string' && contracts.note.startsWith('DRAFT'), 'draft contracts note 必須以 DRAFT 開頭標明草稿')
@@ -221,11 +224,20 @@ function resolveTargets({ root, episodeArg }) {
   return { contract, epDir, cardDir, htmlRel: carousel.source_html, html: path.join(epDir, carousel.source_html), pages }
 }
 
-function releaseState({ root, episodeArg, epDir, html }) {
+export function assertFridayDraftReleaseState({ root, episodeArg, epDir, html }) {
   const present = CANONICAL.filter((name) => exists(path.join(epDir, name))).map((name) => `${episodeArg}/${name}`)
   const receipt = path.join(root, resolveFridayCardLifecycle(root, episodeArg).receipt)
   if (exists(receipt)) present.push(path.relative(root, receipt))
-  insist(!present.length, `${present.join('、')} 已存在；本集已進入升格／凍結，草稿 CLI 不重畫`)
+  const revision = episodeArg === 'ep64' && exists(receipt) ? readActiveRepairRevision(root) : null
+  if (revision) {
+    insist(revision.rows.length === 0, 'revision 已進入升格／凍結，草稿 CLI 不重畫')
+    for (const name of [...CANONICAL, 'selection-validation-issuance.json', 'reviewed-evaluation-disposition.json']) {
+      const rel = `${episodeArg}/${name}`, file = path.join(epDir, name), expected = revision.predecessor.outputs[rel] ?? null
+      const actual = exists(file) && regularFile(file) ? shaBytes(fs.readFileSync(file)) : null
+      insist(actual === expected && (!exists(file) || regularFile(file)), `revision ${rel} 與已保全 predecessor 不同；不重畫`)
+    }
+  } else insist(!present.length, `${present.join('、')} 已存在；本集已進入升格／凍結，草稿 CLI 不重畫`)
+
   if (exists(html)) {
     insist(regularFile(html), `${path.relative(root, html)} 不是一般檔案（symlink 或空檔）；不覆寫`)
     insist(fs.readFileSync(html, 'utf8').split(DRAFT_MARKER).length === 2,
@@ -313,7 +325,7 @@ async function renderInStage({ stage, targets, card, html, launch, sourceOmissio
       matrix: [...document.querySelectorAll('[data-role="matrix"] tr[data-stock-code]')].map((row) => row.dataset.stockCode),
       quadrants: [...document.querySelectorAll('[data-role="quadrants"] .q-stock')].map((row) => row.dataset.stockCode),
     }))
-    const qualitative = !!card.reviewed_presentation
+    const qualitative = card.reviewed_presentation?.evaluation_disposition?.mode === 'disclosure_only'
     const rosterWithheld = !qualitative && sourceOmissions && [...sourceOmissions].some(key => key.startsWith('ranking.'))
     const roster = rosterWithheld ? [] : card.ranking.map((row) => String(row.code))
     if (rosterWithheld && !html.includes('data-source-preview="true"')) errors.push('缺證名單撤下但缺 source preview marker')
@@ -449,7 +461,8 @@ async function renderFridayCarouselDraftUnlocked({ root = DEFAULT_ROOT, episodeA
   const reviewInEpisode = path.relative(epDir, review)
   insist(reviewInEpisode.startsWith('..') || path.isAbsolute(reviewInEpisode),
     `review dir 不可放在集資料夾內（${path.relative(root, review)}）；縮圖不是交付物`)
-  releaseState({ root, episodeArg, epDir, html: targets.html })
+  assertFridayDraftReleaseState({ root, episodeArg, epDir, html: targets.html })
+  const revision = episodeArg === 'ep64' ? readActiveRepairRevision(root) : null
 
   const inputs = {}
   const card = readJsonInput(path.join(cardDir, 'card-data.json'), 'card-data.json', inputs, root)
@@ -518,7 +531,7 @@ async function renderFridayCarouselDraftUnlocked({ root = DEFAULT_ROOT, episodeA
         if (!isDeepStrictEqual(current, researchConclusion)) rendered.qa.generic_errors.push('渲染期間最新研究結論換版')
       } catch (error) { rendered.qa.generic_errors.push(error.message) }
     }
-    try { releaseState({ root, episodeArg, epDir, html: targets.html }) } catch (error) { rendered.qa.generic_errors.push(error.message) }
+    try { assertFridayDraftReleaseState({ root, episodeArg, epDir, html: targets.html }) } catch (error) { rendered.qa.generic_errors.push(error.message) }
     if (rendered.qa.generic_errors.length) {
       const kept = path.join(review, `failed-attempt-${clock().toISOString().replace(/[^0-9A-Za-z]/gu, '')}-${crypto.randomBytes(4).toString('hex')}`)
       fs.mkdirSync(review, { recursive: true })
@@ -550,7 +563,10 @@ async function renderFridayCarouselDraftUnlocked({ root = DEFAULT_ROOT, episodeA
       ...(researchConclusion ? { research_conclusion: researchConclusion } : {}),
       ...(reviewedEvaluation ? { reviewed_evaluation: reviewedEvaluation } : {}),
       review_thumbnails_240: { dir: rel(reviewRunDir), files: Object.fromEntries(rendered.qa.pngs.map((png) => [png.thumbnail.file, png.thumbnail.sha256])) },
-      canonical_absent: [...CANONICAL.map((name) => `${episodeArg}/${name}`), resolveFridayCardLifecycle(root, episodeArg).receipt],
+      ...(revision ? {
+        revision_predecessor: { schema_version: 'ep64-reviewed-repair-revision/v1', predecessor_sha256: revision.predecessor_sha256,
+          outputs: revision.predecessor.outputs, archive: revision.archive }, canonical_absent: []
+      } : { canonical_absent: [...CANONICAL.map((name) => `${episodeArg}/${name}`), resolveFridayCardLifecycle(root, episodeArg).receipt] }),
       draft_visual_qa: {
         status: 'PASS',
         proves: '這份 card-data 經共用 presentation 畫成 core4：通用 1080 QA（溢出／裁字／安全區／星期／破折號／底色節奏）零錯、五個字型實際載入、'

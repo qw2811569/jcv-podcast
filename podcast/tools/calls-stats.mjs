@@ -160,7 +160,7 @@ out.push('> 分母＝已判定（大中＋中＋失準）。平手不進分母�
 out.push('> 平手是終局判決，不掛續案、不逾期改記（2026-07-31 裁定）。失準不回頭改寫。')
 out.push(`> 統計基準日 as-of ${asOf}（可用 --as-of YYYY-MM-DD 覆寫）`)
 out.push('> 口徑為 as-published：每一集的判定就是當集卡面印的那個，不因後續集數而改寫。')
-if (reviewedEvaluation) out.push('> EP62 原週五筆晚於觀察窗開盤才公開，依 EP64 追加排除文件不列入統計；原始判決保留。')
+if (excludedCallIds.size) out.push('> EP62 原週五筆晚於觀察窗開盤才公開，依 EP64 追加排除文件不列入統計；原始判決保留。')
 out.push('')
 out.push('## 月度')
 out.push('')

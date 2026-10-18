@@ -97,9 +97,21 @@ function makeFixture(t, { badAsset = false, episode = 'ep44' } = {}) {
   const cardDir = path.join(epDir, 'cards')
   fs.mkdirSync(libDir, { recursive: true })
   fs.cpSync(import.meta.dirname, toolsDir, {recursive:true})
-  for (const moduleName of ['friday-copy-amendment.mjs', 'friday-release-markers.mjs']) fs.copyFileSync(path.join(import.meta.dirname, 'lib', moduleName), path.join(libDir, moduleName))
+  for (const moduleName of ['card-artifact-classification.mjs', 'friday-copy-amendment.mjs', 'friday-release-markers.mjs']) fs.copyFileSync(path.join(import.meta.dirname, 'lib', moduleName), path.join(libDir, moduleName))
   fs.mkdirSync(cardDir, { recursive: true })
-  fs.copyFileSync(sourceTool, path.join(toolsDir, 'check-card-source-alignment.mjs'))
+  const copied = new Set()
+  function copyModule(source) {
+    if (copied.has(source)) return
+    copied.add(source)
+    const target = path.join(toolsDir, path.relative(import.meta.dirname, source))
+    fs.mkdirSync(path.dirname(target), { recursive: true })
+    fs.copyFileSync(source, target)
+    for (const match of fs.readFileSync(source, 'utf8').matchAll(/from ['"](\.[^'"]+\.mjs)['"]/g)) {
+      copyModule(path.resolve(path.dirname(source), match[1]))
+    }
+  }
+  copyModule(sourceTool)
+  fs.symlinkSync(path.resolve(import.meta.dirname, '../../node_modules'), path.join(podcastDir, 'node_modules'))
   fs.copyFileSync(sourceHelper, path.join(libDir, 'card-output-applicability.mjs'))
   fs.copyFileSync(sourceRoleHelper, path.join(libDir, 'card-role-projection.mjs'))
 
@@ -2509,6 +2521,8 @@ function makePromotedFridayFixture(t, { episode = 'ep60' } = {}) {
 
 test('EP60 升格 transition：--refresh-scope 下週族群風向 收進 published-calls derived snapshot；preview 與正式 subject 相同且不寫檔', (t) => {
   const { fixture, receiptPath, beforeReceipt } = makePromotedFridayFixture(t)
+  fs.mkdirSync(path.join(fixture.epDir, 'wrapup-r2-receipts'), { recursive: true })
+  fs.writeFileSync(path.join(fixture.epDir, 'wrapup-r2-receipts/firstory-public-description.html'), '<html>Firstory evidence, not a card</html>')
   const reason = 'EP60 週五發行升格'
   const extraArgs = ['--refresh-scope', '下週族群風向']
   const preview = fixture.run('--record', '--scope-extend', '--reason', reason, ...extraArgs, '--subject-preview')

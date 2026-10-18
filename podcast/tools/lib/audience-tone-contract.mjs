@@ -1,3 +1,4 @@
+import { isCardArtifactRel, isDeclaredCardArtifactRel, normalizeDeclaredCardArtifactRel } from './card-artifact-classification.mjs'
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
@@ -43,23 +44,7 @@ export const CAROUSEL_AUDIENCE_FIELDS = Object.freeze([
   'stock_or_financial_payoff',
   'next_public_checkpoint',
 ])
-const NON_CAROUSEL_SOURCE_ROOTS = new Set([
-  '.editorial-intake-staging',
-  'editorial-intake-sources',
-  // Firstory/ASR wrapup evidence has a recording-binding consumer; it is not a card series.
-  // Exact top-level namespace only: similarly named or nested series still enter card gates.
-  'wrapup-r2-receipts',
-])
-export const isCarouselArtifactRel = (rel) => {
-  const normalized = String(rel).replaceAll('\\', '/').replace(/^\.\//, '')
-  const segments = normalized.split('/')
-  const [root] = segments
-  // Snapshots of original websites may live beside the card HTML. They are
-  // evidence, not extra cards; treating them as cards makes QA inspect the
-  // source site's arbitrary layout and hides the three actual deliverables.
-  return !NON_CAROUSEL_SOURCE_ROOTS.has(root) && !segments.slice(0, -1).includes('sources')
-    && /\.(?:html?|png|jpe?g|webp)$/i.test(normalized)
-}
+export const isCarouselArtifactRel = isCardArtifactRel
 
 export class AudienceArtifactOperationalError extends Error {
   constructor(message) {
@@ -394,9 +379,41 @@ function walkFiles(dir, root = dir) {
 }
 
 export function discoverEpisodeArtifactRels(episodeDir) {
-  return walkFiles(episodeDir)
+  const files = walkFiles(episodeDir)
+  validateDeclaredCardPaths(episodeDir)
+  return files
     .map((file) => path.relative(episodeDir, file).split(path.sep).join('/'))
     .sort()
+}
+
+function validateDeclaredCardPaths(episodeDir) {
+  const artifactPaths = (value) => {
+    if (typeof value === 'string') return [value]
+    if (value && typeof value === 'object') return Object.values(value).flatMap(artifactPaths)
+    return []
+  }
+  for (const name of ['deliverables.json', 'published-calls.json']) {
+    const file = path.join(episodeDir, name)
+    if (!fs.existsSync(file)) continue
+    let declaration
+    try {
+      declaration = JSON.parse(fs.readFileSync(file, 'utf8'))
+    } catch (error) {
+      throw new AudienceArtifactOperationalError(`artifact discovery 無法讀取 ${name}（${error?.code ?? 'invalid-json'}）`)
+    }
+    const published = name === 'published-calls.json'
+    const paths = published
+      ? [declaration?.card_source, ...(Array.isArray(declaration?.assets) ? declaration.assets.map(asset => asset?.file) : [])]
+      : artifactPaths(declaration?.artifacts)
+    for (const rel of paths.filter(rel => typeof rel === 'string' && /\.(?:html?|png|jpe?g|webp)$/iu.test(rel))) {
+      const normalized = normalizeDeclaredCardArtifactRel(rel, published ? { episodePrefix: path.basename(episodeDir) } : {})
+      // Invalid paths retain the existing consumer's path-safety errors. This
+      // discovery guard only prevents explicitly public evidence targets vanishing.
+      if (normalized !== null && !isDeclaredCardArtifactRel(rel, published ? { episodePrefix: path.basename(episodeDir) } : {})) {
+        throw new AudienceArtifactOperationalError(`${name} 宣告的公開卡不得藏在來源目錄：${rel}`)
+      }
+    }
+  }
 }
 
 function forbiddenReviewPublicArtifactReason(rel) {
@@ -835,8 +852,11 @@ function resolveRecordingScopeDirectory(episodeDir, scope, errors, label) {
   return target
 }
 
-function collectRecordingCards(scopeDir, episodeDir, errors, label) {
+function collectRecordingCards(scopeDir, episodeDir, errors, label, storedTargets = []) {
   const cards = []
+  // Existing receipts retain their exact targets even if discovery rules change.
+  // This preserves byte verification; it does not discover new evidence as cards.
+  const storedRels = new Set(storedTargets.filter(isObject).map(target => target.rel))
   const walk = (dir) => {
     const entries = fs.readdirSync(dir, { withFileTypes: true })
       .sort((a, b) => a.name.localeCompare(b.name))
@@ -852,7 +872,7 @@ function collectRecordingCards(scopeDir, episodeDir, errors, label) {
         walk(full)
         continue
       }
-      if (!RECORDING_CARD_EXT.test(entry.name)) continue
+      if (!isCardArtifactRel(rel) && !(storedRels.has(rel) && RECORDING_CARD_EXT.test(rel))) continue
       if (!stat.isFile()) {
         errors.push(`${label} card target 不是一般檔案：${rel}`)
         continue
@@ -1213,7 +1233,7 @@ function validateRecordingAdaptations({ binding, episodeDir, podcastDir, errors 
     const latest = chain.at(-1)
     const localErrors = []
     if (latest?.scopeDir && Array.isArray(latest.entry.current_targets)) {
-      const currentCards = collectRecordingCards(latest.scopeDir, episodeDir, localErrors, latest.label)
+      const currentCards = collectRecordingCards(latest.scopeDir, episodeDir, localErrors, latest.label, latest.entry.current_targets)
       if (!currentCards.length || !recordingTargetSetMatches(latest.entry.current_targets, currentCards)) {
         localErrors.push(`${latest.label}.current_targets 必須精確涵蓋 current scope cards`)
       }
@@ -1680,6 +1700,7 @@ export function detectHandoffTopicSignals(artifacts, episodeDir) {
   const text = artifacts
     .filter((artifact) => /\.(?:md|txt|srt|html?|json)$/i.test(artifact.rel))
     .filter((artifact) => !['recording-binding.json', VOICE_05_CANDIDATE_REL].includes(path.basename(artifact.rel)))
+    .filter((artifact) => !/\.html?$/iu.test(artifact.rel) || isCardArtifactRel(artifact.rel, { kind: 'html' }))
     .map((artifact) => fs.readFileSync(path.join(episodeDir, artifact.rel), 'utf8'))
     .join('\n')
   return topicSignalsFromText(text)
@@ -1711,10 +1732,10 @@ function anchorPathAllowed(id, rel) {
   if (id === 'AUD-02' || id === 'MEAS-01') return rel === 'audience-brief.json'
   const base = path.basename(rel)
   if (rel === 'audience-brief.json' || base === 'recording-binding.json') return false
-  if (id.startsWith('VIS-')) return /\.html?$/iu.test(rel) || path.basename(rel) === 'caption.md'
+  if (id.startsWith('VIS-')) return isCardArtifactRel(rel, { kind: 'html' }) || path.basename(rel) === 'caption.md'
   if (id === 'VOICE-05') {
     return ['draft.md', 'title-and-description.md', 'caption.md', 'shorts.json'].includes(base) ||
-      /\.html?$/iu.test(rel) ||
+      isCardArtifactRel(rel, { kind: 'html' }) ||
       isFinalTranscriptArtifact(rel)
   }
   if (id.startsWith('VOICE-') || id === 'READ-01') {
@@ -1722,7 +1743,7 @@ function anchorPathAllowed(id, rel) {
   }
   return rel === 'draft.md' ||
     rel === 'title-and-description.md' ||
-    /\.html?$/iu.test(rel) ||
+    isCardArtifactRel(rel, { kind: 'html' }) ||
     path.basename(rel) === 'caption.md' ||
     rel === 'shorts.json' ||
     isFinalTranscriptArtifact(rel)

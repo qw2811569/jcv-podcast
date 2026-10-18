@@ -43,4 +43,126 @@ test('disclosure-only evaluation window is bound to the visible accepted range w
  assert.deepEqual(reviewedEvaluationWindow(fixture,range),{start:'2026-10-19',end:'2026-10-23',source:'reviewed disclosure-only accepted visible range'})
  assert.throws(()=>reviewedEvaluationWindow(fixture,'2026-10-20(Tue)–2026-10-23(Fri)'),/visible window/)
  assert.throws(()=>reviewedEvaluationWindow(fixture,'no visible dates'),/visible window/)
+ assert.throws(()=>reviewedEvaluationWindow(fixture,range+'\n籌碼：2026-10-12(Mon)–2026-10-16(Fri)'),/visible window/)
+ assert.throws(()=>reviewedEvaluationWindow(fixture,'2026-10-19(Tue)–2026-10-23(Fri)'),/visible window/)
+})
+
+// Owner ruling regression: past settlement and the next issuance are separate populations.
+function formalFixture() {
+ const card=structuredClone(fixture)
+ card.reviewed_presentation.evaluation_disposition={schema_version:'ep64-reviewed-evaluation-v2',mode:'formal_scoring',evaluation_eligible:true}
+ card.reviewed_presentation.publication.disposition='scored_per_owner'
+ card.score.items.forEach((row,i)=>row.verdict=['失準','中','大中','中','中'][i])
+ return card
+}
+test('owner ruling keeps five settled EP62 calls and both Q4 hits without a publication-time veto',()=>{
+ const card=formalFixture(), value=deriveReviewedEvaluation(card)
+ assert.deepEqual(value.settlement.call_ids,card.score.items.map(r=>r.call_id))
+ assert.equal(value.settlement.hit_count,4);assert.equal(value.settlement.miss_count,1)
+ assert.deepEqual(value.historical_exclusion.call_ids,[])
+ assert.deepEqual(value.q4_disclosure,card.q4_disclosure)
+ assert.deepEqual(value.current_issuance.formal_call_ids,card.ranking.map(r=>`EP64-${r.code}`))
+ card.reviewed_presentation.publication.published_at='2026-10-17T01:04:23+08:00'
+ assert.doesNotThrow(()=>deriveReviewedEvaluation(card))
+})
+test('owner ruling producer preserves the new authority roster and contracts while Q1 remains CASH',async()=>{
+ const {releaseFiles}=await import('../prepare-friday-release.mjs')
+ const card=formalFixture(), evaluation=deriveReviewedEvaluation(card)
+ const roster={episode:'EP64',calls:card.ranking.map(r=>({call_id:`EP64-${r.code}`,code:r.code,name:r.name})),q1_research_issuance:{state:'CASH'}}
+ const contracts={episode:'EP64',note:'DRAFT：尚未升格。原契約。',contracts:roster.calls}
+ const before=structuredClone({roster,contracts})
+ const out=releaseFiles(roster,contracts,'2026-10-18T02:00:00Z',evaluation)
+ assert.deepEqual(out.frozen.calls,roster.calls);assert.deepEqual(out.forecast.contracts,contracts.contracts)
+ assert.deepEqual({roster,contracts},before)
+})
+
+test('active reviewed disposition binds the latest append-only PREPARING without changing the predecessor',async()=>{
+ const {selectReviewedEvaluationPreparing}=await import('./ep64-reviewed-evaluation.mjs')
+ const old={stage:'PREPARING',outputs:{old:'a'}}, current={stage:'PREPARING',outputs:{current:'b'}}
+ const receipts=[old,{stage:'FROZEN'},current,{stage:'PROMOTED'}],before=structuredClone(receipts)
+ assert.equal(selectReviewedEvaluationPreparing(receipts),current)
+ assert.deepEqual(receipts,before)
+})
+for (const [label,mutate] of Object.entries({
+ wrong_verdict:c=>c.score.items[0].verdict='中',
+ missing_settlement:c=>c.score.items.pop(),
+ invented_stock:c=>c.ranking[0].code='9999',
+ false_cash:c=>c.q1_research_issuance.state='STOCK',
+ incomplete_disposition:c=>delete c.reviewed_presentation.evaluation_disposition.evaluation_eligible,
+})) test(`formal owner settlement rejects ${label}`,()=>{
+ const card=formalFixture();mutate(card);assert.throws(()=>deriveReviewedEvaluation(card))
+})
+test('formal rendered roles carry the authority roster and reject a visible extra ticker',async()=>{
+ const {chromium}=await import('playwright')
+ const {readReviewedEvaluationRoleText,reviewedEvaluationWindow}=await import('./ep64-reviewed-evaluation.mjs')
+ const evaluation=deriveReviewedEvaluation(formalFixture()),browser=await chromium.launch()
+ try {
+  const page=await browser.newPage()
+  const content='<section data-role="cover">下週＝2026-10-19(Mon)–2026-10-23(Fri)</section><section data-role="matrix">'+evaluation.current_issuance.observation_codes.join(' ')+'</section><section data-role="quadrants">觀察週 2026-10-19(Mon)–2026-10-23(Fri) '+evaluation.current_issuance.observation_codes.join(' ')+'</section>'
+  await page.setContent(content)
+  const text=await readReviewedEvaluationRoleText(page,evaluation)
+  assert.equal(reviewedEvaluationWindow(formalFixture(),text).source,'reviewed formal accepted visible range')
+  await page.setContent(content+'<section data-role="ranking">9999</section>')
+  await assert.rejects(readReviewedEvaluationRoleText(page,evaluation),/formal roster differs/)
+ } finally {await browser.close()}
+})
+test('formal renderer keeps the normal opening, matrix and quadrant contract without mutating the card',async()=>{
+ const {renderFridayCarouselHtml}=await import('./friday-carousel-presentation.mjs')
+ // A synthetic full presentation card, with no external or live data dependency.
+ const card=formalFixture()
+ const statuses=['新訊號','流出要避','流出要避','看戲別當佈局','看戲別當佈局']
+ card.friday_carousel_variant='core4';card.draft=true;card.canonical_frozen_calls_sha256=null
+ card.ranking.forEach((row,i)=>Object.assign(row,{quadrant:[2,3,3,4,4][i],market:'上市',industry:'合成產業',status:statuses[i],foreign_lots:i+1,trust_lots:i+2,adjusted_return_pct:i+3}))
+ card.score.items.forEach((row,i)=>Object.assign(row,{stock:`${row.call_id.split('-')[1]} 合成${i}`,slot:'合成原判斷',published_return_pct:i+1,excess_pp:i-2,return_basis:'previous_close_to_friday_close_total_return'}))
+ const {HYBRID_QUADRANT_SELECTION_CONTRACT}=await import('./hybrid-quadrant-selection.mjs')
+ card.hybrid_selection_authority={contract_version:HYBRID_QUADRANT_SELECTION_CONTRACT,copy_bindings:{cover_kicker:{value:50},cover_non_q1_count:{value:5},cover_q1_count:{value:0}}}
+ const options={revealWindows:{evaluation:{start:'2026-10-12',end:'2026-10-16'},price:{start:'2026-10-08',end:'2026-10-16'}}}
+ const before=structuredClone(card),baseline=structuredClone(card);delete baseline.reviewed_presentation
+ const html=renderFridayCarouselHtml(card,options)
+ assert.equal(html,renderFridayCarouselHtml(baseline,options))
+ assert.match(html,/class="pill p-big">大中/);assert.match(html,/class="pill p-miss">失準/)
+ assert.equal((html.match(/class="q-stock"/g)??[]).length,5)
+ assert.doesNotMatch(html,/本週不計分|qualitative-neutral/)
+ assert.deepEqual(card,before)
+ const {chromium}=await import('playwright')
+ const {readReviewedEvaluationRoleText,reviewedEvaluationWindow}=await import('./ep64-reviewed-evaluation.mjs')
+ const browser=await chromium.launch()
+ try {
+  const page=await browser.newPage();await page.setContent(html)
+  const text=await readReviewedEvaluationRoleText(page,deriveReviewedEvaluation(card))
+  assert.match(text,/籌碼：2026-10-12\(Mon\)–2026-10-16\(Fri\)/)
+  assert.deepEqual(reviewedEvaluationWindow(card,text),{start:'2026-10-19',end:'2026-10-23',source:'reviewed formal accepted visible range'})
+ } finally {await browser.close()}
+})
+
+test('formal window accepts the normal rendered historical matrix alongside both future roles',async()=>{
+ const {chromium}=await import('playwright')
+ const {readReviewedEvaluationRoleText,reviewedEvaluationWindow}=await import('./ep64-reviewed-evaluation.mjs')
+ const card=formalFixture(),evaluation=deriveReviewedEvaluation(card),browser=await chromium.launch()
+ try {
+  const page=await browser.newPage()
+  const future='2026-10-19(Mon)–2026-10-23(Fri)'
+  const cover=`<section data-role="cover">下週＝<span>${future}</span></section>`
+  const matrix='<section data-role="matrix">籌碼：2026-10-12(Mon)–2026-10-16(Fri)<br>週報酬：2026-10-08(Thu)–2026-10-16(Fri)<br>'+evaluation.current_issuance.observation_codes.join(' ')+'</section>'
+  const quadrants=`<section data-role="quadrants">觀察週 ${future}</section>`
+  const html=cover+matrix+quadrants
+  const read=async source=>{await page.setContent(source);return reviewedEvaluationWindow(card,await readReviewedEvaluationRoleText(page,evaluation))}
+  assert.deepEqual(await read(html),{start:'2026-10-19',end:'2026-10-23',source:'reviewed formal accepted visible range'})
+  for(const [label,source] of Object.entries({
+   wrong_date:html.replaceAll(future,'2026-10-20(Tue)–2026-10-23(Fri)'),
+   wrong_weekday:html.replaceAll('(Mon)–2026-10-23','(Tue)–2026-10-23'),
+   inconsistent:html.replace(future,'2026-10-20(Tue)–2026-10-23(Fri)'),
+   history_date:html.replace('籌碼：2026-10-12(Mon)','籌碼：2026-10-13(Tue)'),
+   history_weekday:html.replace('籌碼：2026-10-12(Mon)','籌碼：2026-10-12(Tue)'),
+   unknown_window:html+`<p>${future}</p>`,
+   duplicate:html+`<p>下週＝${future}</p>`,
+   wrong_role:html.replace('data-role="cover"','data-role="ranking"'),
+   swapped_roles:html.replace('data-role="cover"','data-role="quadrants"').replace('data-role="quadrants">觀察週','data-role="cover">觀察週'),
+   wrong_label:html.replace('下週＝','上週＝'),
+   missing:matrix+quadrants,
+   hidden:html.replace(`<span>${future}</span>`,`<span style="display:none">${future}</span>`),
+   transparent:html.replace(`<span>${future}</span>`,`<span style="opacity:0">${future}</span>`),
+   paint:html+'<canvas width="50" height="50"></canvas>',
+  })) await assert.rejects(read(source),undefined,label)
+ } finally {await browser.close()}
 })

@@ -15,7 +15,9 @@ export function validateFridayQualitative(card, revealWindows) {
   if (!view?.evaluation_disposition) fail('evaluation_disposition missing')
   const disposition = view.evaluation_disposition
   keys(disposition, ['schema_version', 'mode', 'evaluation_eligible'], 'evaluation_disposition')
-  if (disposition.schema_version !== 'ep64-reviewed-evaluation-v1' || disposition.mode !== 'disclosure_only' || disposition.evaluation_eligible !== false) fail('evaluation_disposition must be disclosure_only and ineligible')
+  const formal = disposition.schema_version === 'ep64-reviewed-evaluation-v2' && disposition.mode === 'formal_scoring' && disposition.evaluation_eligible === true
+  const legacy = disposition.schema_version === 'ep64-reviewed-evaluation-v1' && disposition.mode === 'disclosure_only' && disposition.evaluation_eligible === false
+  if (!formal && !legacy) fail('unsupported evaluation_disposition')
   keys(view, ['schema_version', 'original_card_ref', 'publication', 'evidence_refs', 'attention', 'roster_codes', 'evaluation_disposition'], 'projection')
   if (view.schema_version !== QUALITATIVE_SCHEMA) fail('unsupported schema')
   if (card.q1_research_issuance?.state !== 'CASH') fail('qualitative projection requires verified CASH; no invented stock selection')
@@ -25,10 +27,10 @@ export function validateFridayQualitative(card, revealWindows) {
   for (const ref of Object.values(view.evidence_refs)) if (!/^[a-zA-Z0-9_./-]+$/u.test(ref) || !card.generated_from[ref]) fail('evidence not bound in generated_from')
   keys(view.publication, ['source_episode', 'published_at', 'post_url', 'disposition'], 'publication')
   const pub = view.publication
-  if (pub.source_episode !== 'EP62' || pub.source_episode !== card.score.source_episode || pub.disposition !== 'not_scored_late_publication') fail('publication disposition differs')
+  if (pub.source_episode !== 'EP62' || pub.source_episode !== card.score.source_episode || pub.disposition !== (formal ? 'scored_per_owner' : 'not_scored_late_publication')) fail('publication disposition differs')
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+08:00$/u.test(pub.published_at) || !Number.isFinite(Date.parse(pub.published_at))) fail('publication must have explicit Taipei offset')
-  if (Date.parse(pub.published_at) <= Date.parse(`${date(revealWindows.evaluation.start)}T09:00:00+08:00`)) fail('publication is not after original observation opening')
-  if (Date.parse(pub.published_at) > Date.parse(`${date(revealWindows.evaluation.end)}T23:59:59+08:00`)) fail('publication after evaluation end')
+  if (legacy && Date.parse(pub.published_at) <= Date.parse(`${date(revealWindows.evaluation.start)}T09:00:00+08:00`)) fail('publication is not after original observation opening')
+  if (legacy && Date.parse(pub.published_at) > Date.parse(`${date(revealWindows.evaluation.end)}T23:59:59+08:00`)) fail('publication after evaluation end')
   if (pub.post_url !== 'https://www.instagram.com/p/DeZuj6fIyn1/') fail('post outside bounded EP62 provenance')
   if (!/^https:\/\/www\.instagram\.com\/p\/[A-Za-z0-9_-]+\/$/u.test(pub.post_url)) fail('invalid public post URL')
   keys(view.attention, ['code', 'event_date', 'news_date', 'kind'], 'attention')

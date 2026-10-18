@@ -2919,3 +2919,14 @@ test('post-child integrity rejection preserves actual paid usage before stopping
   assert.equal(state.model_usage_history[0].usage.total_cost_usd, 0.02)
   assert.equal(state.active_child, undefined)
 })
+
+test('EP60 週五 producer brief 先交代完整 forecast metadata 與 exact 權威來源', async t => {
+  const { f, jobDir, runner } = ep60Round(t)
+  assert.equal((await runCardJob({ ...f.options, runner: runner() })).status, 'CARDS_VERIFIED')
+  const text = fs.readFileSync(path.join(jobDir, 'producer-1.md'), 'utf8')
+  for (const field of ['benchmark', 'evaluation_order', 'selection_policy.hybrid_selection_authority', 'profile_snapshots']) {
+    assert.ok(text.includes(field), `producer brief 缺 ${field}`)
+  }
+  assert.ok(text.includes('["data_pending","invalidation","threshold","large_hit_upgrade"]'))
+  assert.match(text, /不得.*預設/u)
+})
