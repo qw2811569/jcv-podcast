@@ -211,10 +211,9 @@ test('model launch rechecks actual clock after inputs; crossing 22:00 does not p
   const tool=path.basename(args[0]??'')
   if(tool.startsWith('launch-')){calls.push(tool);assert.fail('deadline must fence actual model branch')}
   const checked=(tool==='check-cowork-brief.mjs'?checkCoworkBrief:checkCoworkStaged)({podcastDir:f.root,episodeArg:'ep60',phase:'research'})
-  if(tool==='check-cowork-staged.mjs')dispatchNow=new Date('2026-10-23T22:00:00+08:00')
   fs.appendFileSync(options.log,JSON.stringify(checked)+'\n');return {code:checked.ok?0:1,group_gone:true}
  }
- const result=await core.runFridayCardScope({podcastDir:f.root,workspaceRoot:f.root,episodeArg:'ep60',role:'weekly_taiwan_watch',now:f.now,clock:()=>dispatchNow,runner,diskSpace:()=>({ok:true}),producerBusy:()=>false})
+ const result=await core.runFridayCardScope({podcastDir:f.root,workspaceRoot:f.root,episodeArg:'ep60',role:'weekly_taiwan_watch',now:f.now,clock:()=>dispatchNow,runner,diskSpace:()=>{dispatchNow=new Date('2026-10-23T22:00:00+08:00');return {ok:true}},producerBusy:()=>false})
  assert.equal(result.reason,'friday_model_deadline_reached');assert.deepEqual(calls,[])
  assert.equal(result.formal,false)
 })
