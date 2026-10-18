@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { resolveWorkspaceRoot } from './lib/workspace-roots.mjs'
+import { inspectEp65ComparisonIntent } from './ep65-candidate-consumer.mjs'
 // Code's recording delivery consumer. It never rewrites Cowork's manuscript.
 import fs from 'node:fs'
 import path from 'node:path'
@@ -284,6 +285,8 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     }
     if (historyInvalid) return { ...base, status: 'REPAIR_REQUIRED', read_only: true, error: 'DELIVERY_STATE_INVALID',
       history_status: null, next_action: INVALID_STATE_ACTION }
+    const comparison = inspectEp65ComparisonIntent({ podcastDir: root, episode: ep })
+    if (comparison) return { ...base, ...comparison }
     if (history?.status === 'DELIVERED') {
       const projection = marketProjection({ contract, podcastDir: root })
       if (!['READY', 'NOT_APPLICABLE'].includes(projection.status)) return { ...base, status: 'REPAIR_REQUIRED', read_only: true,
@@ -309,6 +312,19 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
   }
   if (authorTransactionPending()) return { ...base, status: 'AUTHOR_TRANSACTION_BLOCKED' }
   const observed = inspect({ podcastDir: root, episodeArg: ep, now })
+  if (['RECORDED_PROTECTED', 'RECORDING_STATE_BLOCKED'].includes(observed.state)) return { ...base, status: observed.state, errors: observed.errors, next_action: observed.next_action }
+  const comparison = inspectEp65ComparisonIntent({ podcastDir: root, episode: ep })
+  if (comparison) {
+    if (comparison.status === 'WAITING_EP65_COMPARISON' && observed.state === 'SELF_REVIEWED_DRAFT' && fs.existsSync(path.join(root, 'data/ep65-flow/config.json'))) {
+      // Capture the actual author output only. Never initialize a fake package or dispatch another author.
+      try {
+        const flow = await import('./ep65-flow.mjs')
+        const capture = await flow.main(['capture-author', '--root', root, '--revision', '0'])
+        return { ...base, ...comparison, author_capture: capture }
+      } catch (error) { return { ...base, ...comparison, status: 'EP65_COMPARISON_CAPTURE_BLOCKED', error: error.message } }
+    }
+    return { ...base, ...comparison }
+  }
   if (observed.state !== 'SELF_REVIEWED_DRAFT') return { ...base, status: observed.state, errors: observed.errors, next_action: observed.next_action }
   let guard
   try { guard = acquire({ podcastDirArg: root, episodeArg: ep }) }

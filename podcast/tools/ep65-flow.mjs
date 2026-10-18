@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// EP65 候選控制面。只寫自己的 data/ep65-flow；不啟動 author、不改 canonical。
+// EP65 同包候選與本人選稿；明配 consumer 後才受控採用，正式頁沿既有 writer。
 import fs from 'node:fs'
 import path from 'node:path'
 import os from 'node:os'
@@ -10,6 +10,7 @@ import { recordingProjection, syncRecordingNotion } from './lib/notion-recording
 import { withProductionLock } from './lib/production-lock.mjs'
 import { inspectCoworkHandoff } from './run-cowork-handoff.mjs'
 import { checkRecordingReady } from './check-recording-ready.mjs'
+import { planCandidateAdoption, adoptCandidateTransaction, rollbackCandidateAdoption, planSha, armEp65Comparison, inspectEp65ComparisonIntent, renderCandidateSectorPreview } from './ep65-candidate-consumer.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const MiB = 1024 ** 2
@@ -114,10 +115,10 @@ function load(root) {
   return { config, state }
 }
 const save = (root, state) => write(path.join(directory(root), 'state.json'), state)
-export function initializeFlow({ root, packageDirectory, expectedPackageSha, expectedSkillSha, gateRoots = {}, writer = null }) {
+export function initializeFlow({ root, packageDirectory, expectedPackageSha, expectedSkillSha, gateRoots = {}, writer = null, consumer = null }) {
   root = fs.realpathSync(root); safeDirectory(root); safeDirectory(packageDirectory)
   requireValue(HASH.test(expectedPackageSha) && HASH.test(expectedSkillSha), 'PACKAGE_AND_SKILL_SHA_REQUIRED')
-  const config = { schema: 'ep65-flow/1', root, packageDirectory: fs.realpathSync(packageDirectory), packageSha: expectedPackageSha, skillSha: expectedSkillSha, gateRoots, writer }
+  const config = { schema: 'ep65-flow/1', root, packageDirectory: fs.realpathSync(packageDirectory), packageSha: expectedPackageSha, skillSha: expectedSkillSha, gateRoots, writer, ...(consumer ? { consumer } : {}) }
   config.packageProof = verifyPackage(config, true)
   const base = directory(root)
   safeDirectory(base); fs.mkdirSync(base, { recursive: true, mode: 0o700 })
@@ -130,12 +131,23 @@ export function initializeFlow({ root, packageDirectory, expectedPackageSha, exp
   return snapshot({ root })
 }
 export function candidateSubject(m) {
-  return digest(Object.fromEntries(['episode', 'candidate', 'revision', 'package_sha256', 'skill_zip_sha256', 'parent_subject_sha256', 'files'].map(k => [k, m[k]])))
+  return digest(Object.fromEntries(['episode', 'candidate', 'revision', 'package_sha256', 'skill_zip_sha256', 'parent_subject_sha256', 'files', ...['focus', 'previews', 'context_parent_subject_sha256', 'author_version_sha256', 'author_receipt'].filter(k => Object.hasOwn(m, k))].map(k => [k, m[k]])))
 }
 function verifyCandidate(root, c) {
   const m = json(regular(directory(root), `${c.relative}/manifest.json`))
   requireValue(candidateSubject(m) === c.contentSha && m.subject_sha256 === c.contentSha, 'CANDIDATE_SUBJECT_CHANGED')
   for (const f of m.files) bytes(directory(root), `${c.relative}/${f.path}`, f)
+  if (m.author_version_sha256) {
+    requireValue(m.candidate === 'A' && /^author-receipts\/[a-f0-9]{64}\.json$/u.test(m.author_receipt?.path), 'AUTHOR_RECEIPT_REQUIRED')
+    const a = JSON.parse(bytes(directory(root), m.author_receipt.path, m.author_receipt))
+    requireValue(digest({ source_sha256: a.source_sha256, output: a.output }) === m.author_version_sha256 && a.schema_version === 'podcast-author/v1' && a.episode === 'ep65', 'AUTHOR_RECEIPT_VERSION_DRIFT')
+  }
+  for (const preview of m.previews ?? []) {
+    requireValue(/^data\/ep65-flow\/previews\/[a-f0-9-]+$/u.test(preview.directory), 'CARD_PREVIEW_PATH_INVALID')
+    const proof = json(regular(root, `${preview.directory}/projection.json`))
+    requireValue(digest(proof) === preview.proofSha && proof.status === 'PREVIEW_UNREVIEWED' && proof.inputContentSha === preview.inputSubjectSha, 'CARD_PREVIEW_PROOF_DRIFT')
+    for (const [file, ref] of [['original.png', preview.original], ['thumb.png', preview.thumb]]) bytes(root, `${preview.directory}/${file}`, ref, 6 * MiB)
+  }
   if (m.candidate === 'B') requireValue(sha(bytes(directory(root), `${c.relative}/submission.json`)) === m.submission_sha256, 'APP_SUBMISSION_ORIGINAL_CHANGED')
   return m
 }
@@ -163,7 +175,7 @@ function register(root, manifestPath, { author = false } = {}) {
     requireValue(sha(submission) === m.submission_sha256 && candidateSubject({ ...original, files: submittedFiles }) === subject && original.author_platform === 'Claude app', 'APP_SUBMISSION_ORIGINAL_CHANGED')
   }
   const history = state.histories[m.candidate]
-  if (history.includes(subject)) return { ok: true, status: 200, disposition: 'EXACT_NOOP', subjectSha: subject }
+  if (history.includes(subject) || (fs.existsSync(path.join(directory(root), `candidates/${m.candidate}/r${m.revision}-${subject}/manifest.json`)) && bytes(directory(root), `candidates/${m.candidate}/r${m.revision}-${subject}/manifest.json`).equals(raw))) return { ok: true, status: 200, disposition: 'EXACT_NOOP', subjectSha: subject }
   const previous = state.candidates[m.candidate]
   requireValue(m.revision === history.length && (previous ? m.parent_subject_sha256 === previous.contentSha : m.parent_subject_sha256 === null), 'REVISION_PARENT_OR_LIMIT', 409)
   const contents = m.files.map(f => { const b = bytes(source, f.path, f); requireValue(b.length && !b.includes(0) && Buffer.from(b.toString('utf8')).equals(b), 'CANDIDATE_TEXT_INVALID'); return [f, b] })
@@ -180,12 +192,12 @@ function register(root, manifestPath, { author = false } = {}) {
 }
 // Operator CLI registration is synchronous; HTTP adapter and other mutators hold .writer.
 export function registerCandidate({ root, manifestPath }) { return register(root, manifestPath) }
-export function captureAuthor({ root, revision = 0 }) {
+export function captureAuthor({ root, revision = 0, inspect = inspectCoworkHandoff }) {
   protectedEpisode(root)
   const { config, state } = load(root)
-  const author = json(regular(root, 'data/author-jobs/ep65/latest.json'))
-  requireValue(author.schema_version === 'podcast-author/v1' && author.episode === 'ep65' && author.status === 'SELF_REVIEWED_DRAFT', 'AUTHOR_NOT_SELF_REVIEWED')
-  requireValue(inspectCoworkHandoff({ podcastDir: root, episodeArg: 'ep65' }).state === 'SELF_REVIEWED_DRAFT', 'AUTHOR_CURRENT_STAGED_CHECK_NOT_READY')
+  const authorRaw = bytes(root, 'data/author-jobs/ep65/latest.json'); const author = JSON.parse(authorRaw)
+  requireValue(author.schema_version === 'podcast-author/v1' && author.episode === 'ep65' && ['SELF_REVIEWED_DRAFT', 'NOOP_SELF_REVIEWED_DRAFT'].includes(author.status), 'AUTHOR_NOT_SELF_REVIEWED')
+  requireValue(inspect({ podcastDir: root, episodeArg: 'ep65' }).state === 'SELF_REVIEWED_DRAFT', 'AUTHOR_CURRENT_STAGED_CHECK_NOT_READY')
   const p = verifyPackage(config)
   for (const [key, name] of [['research_brief', 'brief.research.json'], ['writing_brief', 'brief.writing.json']]) {
     const rel = `ep65/cowork/${name}`; const raw = bytes(root, rel)
@@ -198,19 +210,121 @@ export function captureAuthor({ root, revision = 0 }) {
     requireValue(sha(raw) === (name === 'candidate-review.md' ? author.output?.review_md : author.output?.staged?.[name]), 'AUTHOR_OUTPUT_DRIFT')
     return { path: name, bytes: raw.length, sha256: sha(raw) }
   }).sort((a, b) => a.path < b.path ? -1 : 1)
+  const authorVersionSha = digest({ source_sha256: author.source_sha256, output: author.output })
+  const authorReceipt = { path: `author-receipts/${sha(authorRaw)}.json`, bytes: authorRaw.length, sha256: sha(authorRaw) }
+  requireValue(bytes(root, 'data/author-jobs/ep65/latest.json').equals(authorRaw), 'AUTHOR_CAPTURE_CHANGED')
+  const receiptFile = path.join(directory(root), authorReceipt.path)
+  if (fs.existsSync(receiptFile)) bytes(directory(root), authorReceipt.path, authorReceipt)
+  else write(receiptFile, authorRaw)
   const output = path.join(directory(root), 'author-capture', `r${revision}`)
-  const m = { schema: 'ep65-flow-author/1', episode: 'ep65', candidate: 'A', revision, package_sha256: config.packageSha, skill_zip_sha256: config.skillSha, parent_subject_sha256: state.candidates.A?.contentSha ?? null, files, provenance: { platform: 'NORMAL_AUTHOR_LANE', author_state_sha256: sha(bytes(root, 'data/author-jobs/ep65/latest.json')) } }
+  if (fs.existsSync(path.join(output, 'manifest.json'))) {
+    const original = json(regular(output, 'manifest.json'))
+    requireValue(original.package_sha256 === config.packageSha && original.skill_zip_sha256 === config.skillSha && canonical(original.files) === canonical(files) && original.author_version_sha256 === authorVersionSha, 'AUTHOR_CAPTURE_CHANGED')
+    return register(root, path.join(output, 'manifest.json'), { author: true })
+  }
+  const m = { schema: 'ep65-flow-author/1', episode: 'ep65', candidate: 'A', revision, package_sha256: config.packageSha, skill_zip_sha256: config.skillSha, parent_subject_sha256: state.candidates.A?.contentSha ?? null, files, author_version_sha256: authorVersionSha, author_receipt: authorReceipt, provenance: { platform: 'NORMAL_AUTHOR_LANE', author_state_sha256: sha(bytes(root, 'data/author-jobs/ep65/latest.json')) } }
   m.subject_sha256 = candidateSubject(m)
   for (const f of files) write(path.join(output, f.path), bytes(root, staged[f.path]))
   requireValue(sha(bytes(root, 'data/author-jobs/ep65/latest.json')) === m.provenance.author_state_sha256 && files.every(f => sha(bytes(root, staged[f.path])) === f.sha256), 'AUTHOR_CAPTURE_CHANGED')
   write(path.join(output, 'manifest.json'), m)
   return register(root, path.join(output, 'manifest.json'), { author: true })
 }
+function displayRevisionDiff(before, after) {
+  if (before === after) return '無文字改動'
+  const a = before.split('\n'), b = after.split('\n')
+  let start = 0, endA = a.length, endB = b.length
+  while (start < endA && start < endB && a[start] === b[start]) start++
+  while (endA > start && endB > start && a[endA - 1] === b[endB - 1]) { endA--; endB-- }
+  const prefix = a.slice(Math.max(0, start - 3), start).map(line => `  ${line}`)
+  const changed = [...a.slice(start, endA).map(line => `- ${line}`), ...b.slice(start, endB).map(line => `+ ${line}`)]
+  const suffix = b.slice(endB, Math.min(b.length, endB + 3)).map(line => `  ${line}`)
+  const text = [`--- 前版`, `+++ 當版`, `@@ 前版第${start + 1}行／當版第${start + 1}行 @@`, ...prefix, ...changed, ...suffix].join('\n')
+  if (Buffer.byteLength(text) <= 64 * 1024) return text
+  const head = text.slice(0, 7900).replace(/[\uD800-\uDBFF]$/u, '')
+  const tail = text.slice(-7900).replace(/^[\uDC00-\uDFFF]/u, '')
+  return `${head}\n…中間差異較長，請對照完整前版與當版；全文未截斷…\n${tail}`
+}
+function revisionView(root, state, c) {
+  const draft = candidateText(root, c, FILES[0])
+  const previousSha = state.histories[c.arm].at(-2)
+  const previous = previousSha ? { relative: `candidates/${c.arm}/r0-${previousSha}` } : null
+  const previousDraft = previous ? candidateText(root, previous, FILES[0]) : null
+  // Bounded linear display diff: full exact originals remain independently addressable.
+  const diff = previousDraft === null ? '' : displayRevisionDiff(previousDraft, draft)
+  const focus = frozenFocus(root, c, false)
+  return { draft, selfReview: candidateText(root, c, FILES[1]), previousDraft, diff, selection: c.focus?.symbols ?? focus.symbols, allowedSymbols: focus.symbols, cards: c.cards?.length ? c.cards : focus.symbols.length ? [{ id: 'sector-board', title: '本週族群榜焦點預覽', series: 'sector_board', status: 'NOT_RENDERED', reason: '未執行當版renderer；非正式圖卡', renderable: true, contentSha: c.contentSha }] : [], capabilities: {
+    reviseDraft: c.revision === 0, editorialChoice: focus.symbols.length > 0, renderCard: focus.symbols.length > 0,
+    reason: c.revision === 0 ? null : 'REVISION_LIMIT',
+  } }
+}
+function selectedNotionUrl(root, state) {
+  const c = state.candidates[state.selection?.candidateId]
+  if (!c || state.selection.contentSha !== c.contentSha) return null
+  try {
+    const receipt = json(regular(directory(root), `notion/selected/${c.arm}-${c.contentSha}.json`))
+    if (receipt.status !== 'DELIVERED' || receipt.subject_sha256 !== c.contentSha
+      || receipt.package_sha256 !== c.packageSha || !/^[a-f0-9]{64}$/u.test(receipt.readback_sha256 ?? '')) return null
+    const url = new URL(receipt.page_url)
+    return url.protocol === 'https:' && !url.username && !url.password && !url.port
+      && ['notion.so', 'www.notion.so', 'app.notion.com', 'www.notion.com'].includes(url.hostname) ? receipt.page_url : null
+  } catch { return null }
+}
 export function snapshot({ root }) {
   const { config, state } = load(root)
-  const candidates = Object.values(state.candidates).map(c => ({ ...c, checks: { ...c.checks, ...(c.checks.status === 'PASS' && !gateCurrent(root, c, config) ? { status: 'STALE' } : {}) }, draft: candidateText(root, c, FILES[0]) }))
-  return { ok: true, status: 200, episode: 65, environment: 'candidate', recordingReady: false, candidates, selection: state.selection,
+  const candidates = Object.values(state.candidates).map(c => ({ ...c, checks: { ...c.checks, ...(c.checks.status === 'PASS' && !gateCurrent(root, c, config) ? { status: 'STALE' } : {}) }, ...revisionView(root, state, c) }))
+  return { ok: true, status: 200, episode: 65, environment: 'candidate', recordingReady: false, candidates, selection: state.selection, notionReadonlyUrl: selectedNotionUrl(root, state),
     gaps: ['A', 'B'].filter(arm => !state.candidates[arm]).map(arm => `CANDIDATE_${arm}_MISSING`), publicationAllowed: false }
+}
+function frozenFocus(root, c, required = true) {
+  const { config } = loadConfigOnly(root)
+  const rawManifest = bytes(config.packageDirectory, 'manifest.json', null, LIMITS.manifestBytes)
+  requireValue(sha(rawManifest) === config.packageSha, 'PACKAGE_SHA_CHANGED')
+  const manifest = JSON.parse(rawManifest)
+  const source = manifest.files.find(f => f.path === 'ep65/sector-board.json')
+  if (!source) { requireValue(!required, 'FOCUS_FROZEN_SOURCE_MISSING', 503); return { symbols: [] } }
+  const board = JSON.parse(bytes(config.packageDirectory, `sources/${source.path}`, source))
+  const symbols = [...(board.board?.strong_row_ids ?? []), ...(board.board?.weak_row_ids ?? [])]
+  requireValue(board.episode === 65 && symbols.length && new Set(symbols).size === symbols.length && symbols.every(code => /^[A-Za-z0-9.-]{1,20}$/u.test(code) && board.rows?.some(r => r.security?.stock_id === code && r.measures?.eligible && Number.isFinite(r.measures.published_return_pct))), 'FOCUS_FROZEN_ALLOWLIST_INVALID')
+  return { symbols, sourceSha: source.sha256 }
+}
+function loadConfigOnly(root) { return { config: json(regular(directory(root), 'config.json')) } }
+function candidateContext(root, state, c, extra) {
+  const previous = verifyCandidate(root, c)
+  const m = { ...previous, ...extra, context_parent_subject_sha256: c.contentSha }
+  m.subject_sha256 = candidateSubject(m)
+  const relative = `candidates/${c.arm}/r${c.revision}-${m.subject_sha256}`
+  for (const f of m.files) write(path.join(directory(root), relative, f.path), bytes(directory(root), `${c.relative}/${f.path}`, f))
+  if (c.arm === 'B') write(path.join(directory(root), relative, 'submission.json'), bytes(directory(root), `${c.relative}/submission.json`))
+  write(path.join(directory(root), relative, 'manifest.json'), m)
+  state.candidates[c.arm] = { ...c, relative, contentSha: m.subject_sha256, focus: m.focus, checks: { status: 'NOT_RUN' }, cards: [] }
+  state.histories[c.arm][c.revision] = m.subject_sha256
+  state.selection = null; state.proposals = {}
+  return state.candidates[c.arm]
+}
+function revisedCandidate(root, config, state, c, input, actor) {
+  requireValue(c.revision === 0 && state.histories[c.arm].length === 1, 'REVISION_LIMIT', 409)
+  const draft = input.draft ?? candidateText(root, c, FILES[0])
+  requireValue(typeof draft === 'string' && draft.trim() && !draft.includes('\0') && Buffer.byteLength(draft) <= 512 * 1024, 'DRAFT_INVALID_OR_TOO_LARGE', 413)
+  requireValue(typeof input.title === 'string' && input.title.trim() && input.title.length <= 1000 && !/[\r\n\0]/u.test(input.title), 'TITLE_INVALID')
+  requireValue(typeof input.selfReview === 'string' && input.selfReview.trim() && input.selfReview.length <= 8000 && !input.selfReview.includes('\0'), 'SELF_REVIEW_REQUIRED')
+  const oldTitle = candidateText(root, c, FILES[2])
+  const title = oldTitle.replace(/(## 推薦標題[^\n]*\n)[^\n]+/u, (_, heading) => `${heading}${input.title}`)
+  requireValue(title !== oldTitle || input.title === c.title, 'TITLE_SECTION_NOT_FOUND')
+  requireValue(recordingProjection(draft, title).episode === 'ep65', 'CANDIDATE_TITLE_EPISODE_MISMATCH')
+  const values = { [FILES[0]]: draft, [FILES[1]]: input.selfReview, [FILES[2]]: title }
+  const files = FILES.map(name => ({ path: name, bytes: Buffer.byteLength(values[name]), sha256: sha(values[name]) }))
+  const prior = verifyCandidate(root, c)
+  const m = { ...prior, schema: 'ep65-flow-revision/1', revision: 1, parent_subject_sha256: c.contentSha, files,
+    provenance: { platform: 'OWNER_WEB_REVISION_NOT_MODEL_SELF_REVIEW', actor, parent_subject_sha256: c.contentSha, original_provenance: prior.provenance } }
+  delete m.context_parent_subject_sha256; m.previews = []
+  m.subject_sha256 = candidateSubject(m)
+  const relative = `candidates/${c.arm}/r1-${m.subject_sha256}`
+  for (const f of files) write(path.join(directory(root), relative, f.path), values[f.path])
+  if (c.arm === 'B') write(path.join(directory(root), relative, 'submission.json'), bytes(directory(root), `${c.relative}/submission.json`))
+  write(path.join(directory(root), relative, 'manifest.json'), m)
+  state.candidates[c.arm] = { ...c, revision: 1, contentSha: m.subject_sha256, title: input.title, relative, provenance: m.provenance, checks: { status: 'NOT_RUN' }, cards: [] }
+  state.histories[c.arm].push(m.subject_sha256); state.selection = null; state.proposals = {}
+  return { ok: true, status: 200, subjectSha: m.subject_sha256, candidate: state.candidates[c.arm], recordingReady: false, publicationAllowed: false }
 }
 export function treeDigest(root, codeOnly = false) {
   const list = []; let total = 0; let entries = 0
@@ -245,6 +359,82 @@ function gateCurrent(root, c, config) {
       && receipt.sandboxSha === treeDigest(config.gateRoots[c.arm]) && receipt.checkerTreeSha === treeDigest(HERE, true)
       && receipt.runs.every(r => sha(bytes(directory(root), r.log)) === r.logSha && r.exit === 0)
   } catch { return false }
+}
+export function prepareCandidateWorkspace({ root, arm }) {
+  protectedEpisode(root)
+  const { config, state } = load(root); const c = state.candidates[arm]
+  requireValue(c, 'CANDIDATE_MISSING')
+  const target = config.gateRoots[arm]
+  requireValue(target && path.resolve(target).startsWith(`${directory(root)}/sandboxes/`), 'GATE_ROOT_NOT_ISOLATED', 503)
+  safeDirectory(target)
+  const manifest = verifyPackage(config)
+  // This creates an input workspace, not a review or a PASS receipt.
+  const managedPath = `workspaces/${arm}.json`
+  const prior = fs.existsSync(path.join(directory(root), managedPath)) ? json(regular(directory(root), managedPath)) : null
+  const originals = manifest.files.map(f => [f.path, bytes(config.packageDirectory, `sources/${f.path}`, f)])
+  const values = [
+    ...originals,
+    [`ep65/draft.md`, bytes(directory(root), `${c.relative}/${FILES[0]}`)],
+    [`ep65/title-and-description.md`, bytes(directory(root), `${c.relative}/${FILES[2]}`)],
+    [`ep65/cowork/staged/broadcast-script.md`, bytes(directory(root), `${c.relative}/${FILES[0]}`)],
+    [`ep65/cowork/staged/title-and-description.md`, bytes(directory(root), `${c.relative}/${FILES[2]}`)],
+    [`ep65/cowork/review.md`, bytes(directory(root), `${c.relative}/${FILES[1]}`)],
+  ]
+  requireValue(new Set(values.map(([p]) => p)).size === values.length, 'WORKSPACE_PACKAGE_MANUSCRIPT_COLLISION')
+  for (const [rel, b] of values) {
+    if (!fs.existsSync(path.join(target, rel))) continue
+    const current = bytes(target, rel)
+    requireValue(current.equals(b) || prior?.files?.[rel] === sha(current), `WORKSPACE_OWNER_EDIT_PRESERVED:${rel}`, 409)
+  }
+  for (const [rel, b] of values) write(path.join(target, rel), b)
+  treeDigest(target)
+  const receipt = { subjectSha: c.contentSha, packageSha: config.packageSha, workspace: path.resolve(target), files: Object.fromEntries(values.map(([rel, b]) => [rel, sha(b)])), status: 'INPUTS_PREPARED_UNREVIEWED' }
+  write(path.join(directory(root), managedPath), receipt)
+  return { ok: true, status: 200, ...receipt, recordingReady: false }
+}
+function selectedContext(root) {
+  protectedEpisode(root)
+  const { config, state } = load(root); eligible(root, state, config)
+  const selected = state.selection
+  requireValue(selected?.status === 'OWNER_SELECTED_NOT_SYNCED' && selected.contentSha === state.candidates[selected.candidateId]?.contentSha, 'OWNER_SELECTION_REQUIRED')
+  const candidate = state.candidates[selected.candidateId]
+  return { config, state, candidate, selectionSha: digest(selected), workspace: config.gateRoots[candidate.arm] }
+}
+function buildAdoptionPlan(root, config, candidate, selectionSha) {
+  const workspace = config.gateRoots[candidate.arm]
+  const files = []
+  const fixed = ['research-claude.md', 'research-codex.md', 'editorial-debate.md', 'editorial-thesis.md', 'audience-brief.json', 'rundown.md', 'script-focus-contract.json', 'research.md', 'draft.md', 'title-and-description.md', 'cowork/review.md', 'cowork/staged/research-pack.md', 'cowork/staged/broadcast-script.md', 'cowork/staged/title-and-description.md']
+  for (const name of fixed) { regular(workspace, `ep65/${name}`); files.push(`ep65/${name}`) }
+  function walk(rel) {
+    regularDirectory(rel)
+    for (const e of fs.readdirSync(path.join(workspace, rel), { withFileTypes: true })) {
+      const p = `${rel}/${e.name}`
+      requireValue(!e.isSymbolicLink(), 'ADOPTION_EVIDENCE_SYMLINK')
+      if (e.isDirectory()) walk(p)
+      else { regular(workspace, p); files.push(p) }
+      requireValue(files.length <= 1024, 'ADOPTION_FILES_TOO_MANY')
+    }
+  }
+  function regularDirectory(rel) { safeDirectory(path.join(workspace, rel)); requireValue(fs.statSync(path.join(workspace, rel)).isDirectory(), 'ADOPTION_EVIDENCE_MISSING') }
+  walk('data/delivery-jobs/ep65')
+  const plan = planCandidateAdoption({ root, workspace, files, subjectSha: candidate.contentSha, packageSha: config.packageSha, selectionSha })
+  return { ok: true, status: 200, plan, planSha: planSha(plan), applied: false }
+}
+export function candidateAdoptionPlan({ root }) {
+  const { config, candidate, selectionSha } = selectedContext(root)
+  return buildAdoptionPlan(root, config, candidate, selectionSha)
+}
+const adoptionInputSha = plan => digest(Object.fromEntries(['root', 'workspace', 'subjectSha', 'packageSha', 'registrySha', 'files'].map(k => [k, plan[k]])))
+function consumerAuthorized(config, reference) {
+  requireValue(config.consumer?.enabled === true && config.consumer.hostname === os.hostname() && typeof reference === 'string' && reference.trim(), 'CANONICAL_CONSUMER_NOT_AUTHORIZED', 503)
+}
+export async function adoptSelectedCandidate({ root, plan, expectedPlanSha, maintenanceReference }) {
+  const current = selectedContext(root); consumerAuthorized(current.config, maintenanceReference)
+  const verify = () => {
+    const { config, state } = load(root); eligible(root, state, config)
+    requireValue(digest(state.selection) === plan.selectionSha && plan.subjectSha === state.candidates[state.selection?.candidateId]?.contentSha && plan.packageSha === config.packageSha && plan.workspace === fs.realpathSync(config.gateRoots[state.selection.candidateId]), 'ADOPTION_OWNER_SELECTION_DRIFT', 409)
+  }
+  return locked(root, () => adoptCandidateTransaction({ root, plan, expectedPlanSha, authorize: verify }))
 }
 export async function runCandidateChecks({ root, arm, profile = 'recording' }) {
   protectedEpisode(root)
@@ -298,47 +488,118 @@ function eligible(root, state, config) {
 }
 export function consumeSelectionProposal({ proposal, input, candidate, actor, now }) {
   const p = proposal
-  requireValue(p && p.actor === actor && !p.used && now.getTime() < Date.parse(p.expiresAt) && input.confirmed === true && input.payloadSha === p.payloadSha && p.payloadSha === digest(p.subject) && p.subject.candidateId === candidate.id && p.subject.expectedRevision === candidate.revision && p.subject.packageSha === candidate.packageSha && p.subject.contentSha === candidate.contentSha && p.subject.gateReceiptSha === candidate.checks.receiptSha, 'SELECTION_NONCE_INVALID_OR_STALE', 409)
+  requireValue(p && p.actor === actor && !p.used && now.getTime() < Date.parse(p.expiresAt) && input.confirmed === true && input.payloadSha === p.payloadSha && p.payloadSha === digest(p.subject) && p.subject.candidateId === candidate.id && p.subject.expectedRevision === candidate.revision && p.subject.packageSha === candidate.packageSha && p.subject.contentSha === candidate.contentSha && (p.subject.purpose === 'editorial_choice' || p.subject.gateReceiptSha === candidate.checks.receiptSha), 'SELECTION_NONCE_INVALID_OR_STALE', 409)
   p.used = true
-  return { ...p.subject, actor, confirmedAt: now.toISOString(), nonceSha: sha(input.nonce), payloadSha: p.payloadSha, status: 'OWNER_SELECTED_NOT_SYNCED' }
+  return { ...p.subject, actor, confirmedAt: now.toISOString(), nonceSha: sha(input.nonce), payloadSha: p.payloadSha, status: p.subject.purpose === 'editorial_choice' ? 'OWNER_FOCUS_CONFIRMED' : 'OWNER_SELECTED_NOT_SYNCED' }
 }
 export async function handleRequest({ root, request, trustedActor = null, now = () => new Date() }) {
   try {
     requireValue(request?.version === 1 && request.episode === 65 && typeof request.operation === 'string', 'FLOW_REQUEST_INVALID')
     if (request.operation === 'snapshot') return snapshot({ root })
+    if (request.operation === 'card_artifact') {
+      const { state } = load(root); const input = request.input ?? {}; const c = state.candidates[input.candidateId]
+      requireValue(c && c.contentSha === input.contentSha, 'CARD_CANDIDATE_STALE', 409)
+      requireValue(input.cardId === 'sector-board' && ['original', 'thumb'].includes(input.size), 'CARD_ARTIFACT_INVALID')
+      const m = verifyCandidate(root, c); const preview = m.previews?.at(-1)
+      requireValue(preview, 'CARD_ARTIFACT_NOT_AVAILABLE')
+      const ref = input.size === 'original' ? preview.original : preview.thumb
+      const b = bytes(root, `${preview.directory}/${input.size === 'original' ? 'original.png' : 'thumb.png'}`, ref, 6 * MiB)
+      requireValue(b.subarray(0, 8).equals(Buffer.from([137, 80, 78, 71, 13, 10, 26, 10])), 'CARD_PNG_INVALID')
+      return { ok: true, status: 200, mimeType: 'image/png', sha256: sha(b), dataBase64: b.toString('base64'), contentSha: c.contentSha }
+    }
     return await locked(root, async () => {
       protectedEpisode(root)
       const { config, state } = load(root); const input = request.input ?? {}
-      if (['render_card', 'propose_editorial_choice', 'confirm_editorial_choice'].includes(request.operation)) throw Object.assign(Error('BACKEND_NOT_CONNECTED_NO_CANONICAL_WRITE'), { status: 503 })
       requireValue(trustedActor && trustedActor === request.actor, 'AUTHENTICATED_BRIDGE_REQUIRED', 503)
-      const c = fence(state, input)
-      if (['propose_selection', 'confirm_selection'].includes(request.operation)) eligible(root, state, config)
       const replayKey = `${trustedActor}:${input.idempotencyKey}`; const payloadSha = digest(request)
       if (state.replay[replayKey]) {
         requireValue(state.replay[replayKey].payloadSha === payloadSha, 'IDEMPOTENCY_CONFLICT', 409)
-        if (request.operation === 'run_checks' && state.replay[replayKey].result.checks?.status === 'PASS') requireValue(gateCurrent(root, c, config), 'GATE_REPLAY_STALE', 409)
+        if (['propose_selection', 'confirm_selection'].includes(request.operation)) { fence(state, input); eligible(root, state, config) }
+        if (request.operation === 'run_checks' && state.replay[replayKey].result.checks?.status === 'PASS') requireValue(gateCurrent(root, fence(state, input), config), 'GATE_REPLAY_STALE', 409)
+        if (['revise_draft', 'revise_metadata', 'confirm_editorial_choice', 'render_card'].includes(request.operation)) requireValue(state.candidates[input.candidateId]?.contentSha === state.replay[replayKey].result.subjectSha, 'REVISION_REPLAY_STALE', 409)
+
         return state.replay[replayKey].result
       }
+      const c = fence(state, input)
       let result
+      if (request.operation === 'render_card') {
+        requireValue(input.cardId === 'sector-board', 'CARD_PRODUCER_NOT_CONNECTED_FOR_SERIES', 503)
+        const allowed = frozenFocus(root, c); prepareCandidateWorkspace({ root, arm: c.arm })
+        const authorize = () => { protectedEpisode(root); verifyPackage(config); verifyCandidate(root, c) }
+        const preview = await renderCandidateSectorPreview({ root, workspace: config.gateRoots[c.arm], contentSha: c.contentSha, symbols: c.focus?.symbols ?? allowed.symbols, authorize })
+        if (preview.status !== 'PREVIEW_UNREVIEWED') {
+          c.checks = { status: 'NOT_RUN' }; state.selection = null; state.proposals = {}
+          result = { ok: false, status: 422, error: preview.reason, preview, recordingReady: false }
+        } else {
+          const next = candidateContext(root, state, c, { previews: [{ ...preview, inputSubjectSha: c.contentSha }] })
+          next.cards = [{ id: 'sector-board', title: '本週族群榜焦點預覽', series: 'sector_board', status: 'PREVIEW_UNREVIEWED', reason: '既有renderer預覽；完整正式卡審查未通過', renderable: true, contentSha: next.contentSha }]
+          result = { ok: true, status: 200, subjectSha: next.contentSha, cards: next.cards, recordingReady: false, publicationAllowed: false }
+        }
+        state.replay[replayKey] = { payloadSha, result }; save(root, state); return result
+      }
+      if (request.operation === 'propose_editorial_choice') {
+        const allowed = frozenFocus(root, c)
+        const before = c.focus?.symbols ?? allowed.symbols
+        requireValue(canonical(input.beforeSymbols) === canonical(before), 'FOCUS_BEFORE_SYMBOLS_STALE', 409)
+        requireValue(Array.isArray(input.afterSymbols) && input.afterSymbols.length > 0 && input.afterSymbols.length <= allowed.symbols.length && new Set(input.afterSymbols).size === input.afterSymbols.length && input.afterSymbols.every(x => allowed.symbols.includes(x)), 'FOCUS_SYMBOL_NOT_IN_FROZEN_ALLOWLIST')
+        requireValue(['reason', 'ownerText'].every(k => typeof input[k] === 'string' && input[k].trim() && input[k].length <= 8000), 'FOCUS_OWNER_REASON_REQUIRED')
+        const subject = { candidateId: c.id, expectedRevision: c.revision, contentSha: c.contentSha, packageSha: c.packageSha, purpose: 'editorial_choice', beforeSymbols: input.beforeSymbols, afterSymbols: input.afterSymbols, reason: input.reason, ownerText: input.ownerText }
+        const nonce = crypto.randomBytes(24).toString('hex')
+        const proposal = { nonce, payloadSha: digest(subject), subject, expiresAt: new Date(now().getTime() + 5 * 60 * 1000).toISOString() }
+        state.proposals[nonce] = { ...proposal, actor: trustedActor, used: false }
+        result = { ok: true, status: 200, proposal }; state.replay[replayKey] = { payloadSha, result }; save(root, state); return result
+      }
+      if (request.operation === 'confirm_editorial_choice') {
+        const p = state.proposals[input.nonce]
+        requireValue(p?.subject?.purpose === 'editorial_choice', 'FOCUS_NONCE_PURPOSE_INVALID', 409)
+        const allowed = frozenFocus(root, c)
+        const confirmed = consumeSelectionProposal({ proposal: p, input, candidate: c, actor: trustedActor, now: now() })
+        requireValue(p.subject.afterSymbols.every(x => allowed.symbols.includes(x)), 'FOCUS_SYMBOL_NOT_IN_FROZEN_ALLOWLIST')
+        const next = candidateContext(root, state, c, { focus: { symbols: p.subject.afterSymbols, sourceSha: allowed.sourceSha, decision: confirmed, purpose: 'OWNER_FOCUS_ORIGINAL_RANKS_UNCHANGED' }, previews: [] })
+        result = { ok: true, status: 200, subjectSha: next.contentSha, candidate: next, recordingReady: false, publicationAllowed: false }
+        state.replay[replayKey] = { payloadSha, result }; save(root, state); return result
+      }
+      if (['revise_draft', 'revise_metadata'].includes(request.operation)) {
+        result = revisedCandidate(root, config, state, c, input, trustedActor)
+        state.replay[replayKey] = { payloadSha, result }; save(root, state); return result
+      }
       if (request.operation === 'run_checks') {
+        prepareCandidateWorkspace({ root, arm: c.arm })
         result = await runCandidateChecks({ root, arm: c.arm, profile: input.profile })
         const current = load(root).state
         current.replay[replayKey] = { payloadSha, result }; save(root, current)
         return result
       }
-      if (request.operation === 'revise_metadata') throw Object.assign(Error('AUTHOR_REVISION_INTAKE_REQUIRED_NO_UNREVIEWED_TITLE_PATCH'), { status: 503 })
       requireValue(['propose_selection', 'confirm_selection'].includes(request.operation), 'OPERATION_UNSUPPORTED', 503)
       requireValue(input.profile === 'recording', 'PROFILE_BACKEND_NOT_CONNECTED', 503)
       eligible(root, state, config)
       if (request.operation === 'propose_selection') {
         const subject = { candidateId: c.id, expectedRevision: c.revision, contentSha: c.contentSha, packageSha: c.packageSha, profile: input.profile, purpose: 'selection', gateReceiptSha: c.checks.receiptSha, peerSubjectSha: state.candidates[c.arm === 'A' ? 'B' : 'A'].contentSha }
+        if (config.consumer?.autoAdopt === true) {
+          consumerAuthorized(config, config.consumer.maintenanceReference)
+          subject.adoptionPlanSha = adoptionInputSha(buildAdoptionPlan(root, config, c, digest(subject)).plan)
+        }
         const nonce = crypto.randomBytes(24).toString('hex')
         const proposal = { nonce, payloadSha: digest(subject), subject, expiresAt: new Date(now().getTime() + 5 * 60 * 1000).toISOString() }
         state.proposals[nonce] = { ...proposal, actor: trustedActor, used: false }; result = { ok: true, status: 200, proposal }
       } else {
         const p = state.proposals[input.nonce]
         state.selection = consumeSelectionProposal({ proposal: p, input, candidate: c, actor: trustedActor, now: now() })
-        result = { ok: true, status: 200, selection: state.selection, recordingReady: false, publicationAllowed: false }
+        result = { ok: true, status: 200, selection: state.selection, adoption: { status: 'NOT_ADOPTED', reason: 'CANONICAL_CONSUMER_NOT_CONFIGURED' }, recordingReady: false, publicationAllowed: false }
+        // Persist the single-use owner confirmation before any guarded consumer mutation.
+        save(root, state)
+        if (config.consumer?.autoAdopt === true) {
+          consumerAuthorized(config, config.consumer.maintenanceReference)
+          const planned = buildAdoptionPlan(root, config, c, digest(state.selection))
+          requireValue(p.subject.adoptionPlanSha === adoptionInputSha(planned.plan), 'ADOPTION_PROPOSED_PREIMAGE_DRIFT', 409)
+          const authorize = () => {
+            const live = load(root); eligible(root, live.state, live.config)
+            requireValue(digest(live.state.selection) === planned.plan.selectionSha && c.contentSha === live.state.candidates[c.arm]?.contentSha, 'ADOPTION_OWNER_SELECTION_DRIFT', 409)
+          }
+          result.adoption = await adoptCandidateTransaction({ root, plan: planned.plan, expectedPlanSha: planned.planSha, authorize })
+          write(path.join(directory(root), 'adoption-current.json'), result.adoption)
+          result.ok = result.adoption.status === 'ADOPTED'; result.status = result.ok ? 200 : 422
+        }
       }
       state.replay[replayKey] = { payloadSha, result }; save(root, state); return result
     })
@@ -354,13 +615,19 @@ export function notionPlan({ root, target = 'selected' }) {
   return { ok: true, status: 200, action: 'EXISTING_P3_SYNC_RECORDING_NOTION', applied: false, target, subjects: list.map(c => ({ arm: c.arm, subjectSha: c.contentSha, packageSha: c.packageSha })), writerConfigured: config.writer?.enabled === true, prerequisites: target === 'selected' ? ['EXISTING_CONTROLLED_CANONICAL_ADOPTION', 'REAL_ROOT_RECORDING_READY'] : ['OWNER_CANDIDATE_DATABASE'] }
 }
 // 僅供未來受控operator：必須明配writer、正式host與維護窗；目前不呼叫。
-export async function syncNotion({ root, target, maintenanceReference, clientFactory }) {
+export async function syncNotion({ root, target, maintenanceReference, clientFactory, expectedSubjectSha = null }) {
   return locked(root, async () => {
-    const plan = notionPlan({ root, target }); const { config, state } = load(root)
+    const { config, state } = load(root)
+    if (expectedSubjectSha !== null) requireValue(target === 'selected' && /^[a-f0-9]{64}$/u.test(expectedSubjectSha) && state.selection?.contentSha === expectedSubjectSha, 'NOTION_SELECTED_SUBJECT_DRIFT', 409)
+    const plan = notionPlan({ root, target })
     requireValue(config.writer?.enabled === true && config.writer.hostname === os.hostname() && typeof maintenanceReference === 'string' && maintenanceReference.trim(), 'NOTION_WRITER_NOT_AUTHORIZED', 503)
     const outcome = await withProductionLock(root, async () => {
       protectedEpisode(root); notionPlan({ root, target })
       if (target === 'selected') {
+        if (config.consumer?.enabled === true) {
+          const adopted = json(regular(directory(root), 'adoption-current.json'))
+          requireValue(adopted.status === 'ADOPTED' && adopted.subjectSha === state.selection.contentSha && adopted.selectionSha === digest(state.selection), 'CANONICAL_ADOPTION_RECEIPT_REQUIRED')
+        }
         const chosen = state.candidates[state.selection.candidateId]
         for (const [name, canonicalName] of [[FILES[0], 'draft.md'], [FILES[2], 'title-and-description.md']]) requireValue(bytes(root, `ep65/${canonicalName}`).equals(bytes(directory(root), `${chosen.relative}/${name}`)), 'FORMAL_CANONICAL_ADOPTION_REQUIRED')
         // sandbox PASS不能冒充正式root已採用；只讀重跑既有錄前gate，不自行升格B。
@@ -399,14 +666,20 @@ export async function main(argv) {
   const [command, ...rest] = argv; const opts = {}
   for (let i = 0; i < rest.length; i += 2) { requireValue(/^--[a-z-]+$/u.test(rest[i]) && rest[i + 1] && !Object.hasOwn(opts, rest[i]), 'ARGUMENTS_INVALID'); opts[rest[i]] = rest[i + 1] }
   const root = opts['--root']; requireValue(root && fs.existsSync(root), 'PODCAST_ROOT_REQUIRED')
+  if (command === 'prearm') return armEp65Comparison({ root, ownerReference: opts['--owner-reference'], writerHostname: opts['--writer-hostname'] })
+  if (command === 'prearm-status') return { ok: true, status: 200, intent: inspectEp65ComparisonIntent({ podcastDir: root, episode: 'ep65' }) }
   if (command === 'init') {
     const extra = opts['--operator-config'] ? json(opts['--operator-config']) : {}
-    requireValue(Object.keys(extra).every(k => ['gateRoots', 'writer'].includes(k)), 'OPERATOR_CONFIG_UNKNOWN_FIELD')
+    requireValue(Object.keys(extra).every(k => ['gateRoots', 'writer', 'consumer'].includes(k)), 'OPERATOR_CONFIG_UNKNOWN_FIELD')
     return initializeFlow({ root, packageDirectory: opts['--package-directory'], expectedPackageSha: opts['--package-sha'], expectedSkillSha: opts['--skill-sha'], ...extra })
   }
   if (command === 'status') { if (!fs.existsSync(path.join(directory(root), 'config.json'))) return { ok: false, status: 422, episode: 65, candidates: [], gaps: ['FROZEN_PACKAGE_NOT_INITIALIZED', 'CANDIDATE_A_MISSING', 'CANDIDATE_B_MISSING'], recordingReady: false }; return snapshot({ root }) }
   if (command === 'register') return locked(root, () => registerCandidate({ root, manifestPath: opts['--candidate'] }))
   if (command === 'capture-author') return locked(root, () => captureAuthor({ root, revision: Number(opts['--revision'] ?? 0) }))
+  if (command === 'prepare-workspace') return locked(root, () => prepareCandidateWorkspace({ root, arm: opts['--arm'] }))
+  if (command === 'adoption-plan') return candidateAdoptionPlan({ root })
+  if (command === 'adopt-selection') return adoptSelectedCandidate({ root, plan: json(opts['--plan']), expectedPlanSha: opts['--plan-sha'], maintenanceReference: opts['--maintenance-reference'] })
+  if (command === 'rollback-adoption') { const { config } = load(root); consumerAuthorized(config, opts['--maintenance-reference']); return locked(root, async () => ({ ok: true, status: 200, ...await rollbackCandidateAdoption({ root, receiptDirectory: opts['--receipt-directory'], expectedReceiptSha: opts['--receipt-sha'] }) })) }
   if (command === 'gate') return locked(root, () => runCandidateChecks({ root, arm: opts['--arm'], profile: opts['--profile'] ?? 'recording' }))
   if (command === 'notion-plan') return notionPlan({ root, target: opts['--target'] ?? 'selected' })
   if (command === 'notion-sync') { const { openNotionClient } = await import('./lib/notion-stdio-client.mjs'); return syncNotion({ root, target: opts['--target'], maintenanceReference: opts['--maintenance-reference'], clientFactory: openNotionClient }) }

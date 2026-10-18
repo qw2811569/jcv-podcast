@@ -1,48 +1,26 @@
 # EP65 雙候選 operator
 
-`--root` 指本 repo 的 `podcast/`。只寫 `ROOT/data/ep65-flow/`；不取 author guard、不啟動主筆、不改 canonical 稿件／registry／交易／錄音 binding。此輪未部署或啟用 writer。
+`--root` 是本 repo 的 `podcast/`。本線提供候選編修、本人focus、原renderer預覽、真gate、選稿與受控採用；writer/consumer預設關閉。這是開發交件，不代表真EP65包、雙稿、手機本人確認、Notion或正式可錄。
 
-1. 主責先用 A 的既有唯讀 operator 取得真 frozen run（連同 native、transport、export-source、source-manifest、chunks/final 原始 sidecars）。`WAITING_SOURCE` 不可初始化，不以合成 fixture 代替。從 B 真 ZIP 另 pin `--skill-sha`；資料包身分仍是 A 原 manifest bytes SHA，不正規化重包。
-2. 到資料合法齊備後，初始化一次；同一 root 不接受換包重置輪次。`operator.json` 只可含 `gateRoots`、`writer`，預設 writer 為 null。
+完整預備/時序/採用指令見`podcast/review/claude-app-skills-pilot-2026-10-16/ep65-d3-authorA-operations.md`。先用`prearm`在T−1記本人比較意圖；不造package/config，不啟author。正常delivery在錄完保護後攔到意圖即WAITING_EP65_COMPARISON，`--check`純讀；其他集與無意圖原路不變。真包初始化後只capture正常author A的同版原件，重送冪等。
 
-```bash
-node podcast/tools/ep65-flow.mjs init --root /absolute/podcast \
-  --package-directory /absolute/A-run --package-sha SHA --skill-sha SKILL_ZIP_SHA \
-  --operator-config /absolute/operator.json
-node podcast/tools/ep65-flow.mjs capture-author --root /absolute/podcast --revision 0
-node podcast/tools/ep65-flow.mjs register --root /absolute/podcast --candidate /absolute/B-intake/r0/manifest.json
-```
+1. 真資料齊備，由A既有唯讀operator取得完整native run；`WAITING_SOURCE`不可初始化。D每次init/load/gate呼叫同repo `ep65-package-proof.py --root RUN --expected-sha 原manifest_SHA`，不執行exporter、不重包。缺helper/sidecar/來源/方法/hash拒絕；沒有legacy自證捷徑。
+2. `init --root ROOT --package-directory RUN --package-sha SHA --skill-sha SKILL_ZIP_SHA --operator-config CONFIG.json`。config僅`gateRoots`、`writer`、`consumer`；gateRoots固定ROOT/data/ep65-flow/sandboxes/A及B，其他兩項預設null。相同root不能換包重置額度/nonce。
+3. `capture-author --revision 0`嚴驗正常author最新收據、current staged、自審、兩份同包brief；接受正常SELF_REVIEWED_DRAFT及NOOP_SELF_REVIEWED_DRAFT，但仍走真staged inspector及逐output SHA。以source_sha256＋output釘穩定author version，每次latest原bytes封存author-receipts，metadata更新不改原A subject。B由既有`ep65-app-intake.py`產三原件及submission，再`register --candidate MANIFEST`；保留來源與exact bytes，不收假A。
+4. `prepare-workspace --arm A|B`只複製凍結原料與當版候選，不造review PASS；未知workspace手改保留拒覆蓋。`gate --arm A|B`跑原style及完整checkRecordingReady，含雙審/voice/市場；兩稿都必須當版PASS，不能由外部送入PASS JSON。缺研究或真互審仍BLOCKED。
 
-A 必須由正常 author lane 當日產出、既有 staged checker 仍為 `SELF_REVIEWED_DRAFT`，兩份 brief 與輸出必須吻合 author 原收據及同資料包；不重跑 author。B 收件沿 `ep65-app-intake.py`，D 重算 importer subject 並保留三原文、submission 原文與原 manifest。各線 revision 只可 0、1；修訂必接本線初稿 subject，所有舊版保留。
+手機固定adapter stdin/stdout v1沿C契約；P2先驗SSO/Origin/CSRF，server固定env `EP65_FLOW_TRUSTED_BRIDGE=1`及可信actor。CLI不是身份認證，client不能指定actor/env/script/root。input上限1MiB；stdin按Buffer計數，完整concat後一次UTF8解碼；拒非法UTF8，避免中文字跨chunk損毀。snapshot與取圖output上限由P2設9MiB。
 
-3. 主責用真研究與原始互審收據備好各自隔離 root `ROOT/data/ep65-flow/sandboxes/A|B`，在 init 的 `gateRoots` 固定配置。不能只複製兩份稿件，不能偽造 mtime、來源、自審或 delivery 接受原文。本文不授權向正式機大包下載。缺正常 consumer 支持檔／真審稿時停在缺件。
+- `revise_draft`/`revise_metadata`：全文512KiB、標題1000chars、自審8000chars，各臂只r0→r1一次；同包/parent subject綁定，前版全文保留。snapshot回exact draft/selfReview/previousDraft，diff以線性共同前後綴消去保留尾段變更；超64KiB才明示省略中間差異；未截斷全文，不把本人編修說明當模型自審PASS。
+- `propose_editorial_choice`/`confirm_editorial_choice`：保留beforeSymbols/afterSymbols/reason/ownerText，五分鐘、actor/subject/payload綁定單次nonce，確認才記本人focus。allowlist是凍結sector-board原卡可顯示行；保留排名、原方法及原數字，focus不是重算名次。decision/context另換subject，不重置全文一次額度。
+- `render_card`：目前cardId=`sector-board`，真既有gen-sector-card在隔離runtime跑原驗證/Chrome；再對選定原行加focus框，保留所有原行/數字/順序，出1080原圖及240縮圖。標PREVIEW_UNREVIEWED，正式card/release QA仍未通過；其他系列明報缺producer。只用固定四producer程式及本repo五個字型，原碼/字型pins留projection receipt，不套用EP64沙盒模板。
+- `card_artifact`：只收candidateId/cardId/size/contentSha；依candidate manifest之preview receipt驗SHA/bytes與PNG，只讀本線allowlisted路徑，max6MiB。舊subject、任意路徑、損毀原圖拒絕。
+- 所有編修、本人focus或重出卡都使舊gate/nonce/選稿失效；兩稿仍須同包真gate。`propose_selection`/`confirm_selection`沿本人兩鍵，模型不得代按。
 
-```bash
-node podcast/tools/ep65-flow.mjs gate --root /absolute/podcast --arm A
-node podcast/tools/ep65-flow.mjs gate --root /absolute/podcast --arm B
-```
+只在operator明配consumer `{enabled:true,hostname:EXACT_HOST,autoAdopt:true,maintenanceReference:REAL_REFERENCE}` 時，選稿提案加adoptionPlanSha釘完整preSHA及inventory；本人確認後接真adoptDelivery，在flow lock＋production lock＋Cowork guard下採用canonical/staged/雙審原件，保存backup與plan/receipt。正式root再跑同一完整錄音gate；紅就回退。回退前整組驗所有backup與當前SHA，不覆蓋後續本人修改；恢復失敗保留guard，不偷刪他人鎖。亦有adoption-plan/adopt-selection/rollback-adoption受控CLI；未配回NOT_ADOPTED，不當作完成。
 
-兩線執行同一份現有 style 與完整 `check-recording-ready`；先驗同包原件與候選 exact bytes，釘候選 subject、package、工具樹、隔離資料樹、原始 console、exit 與時間。只接 `recording` profile；card/release backend 未接回 503。程式不收外部 `PASS` JSON。來源／程式／簽名漂移後舊 PASS 無效。
+Notion只走既有syncRecordingNotion。候選DB由本人指定且不得等於正式DB，候選標題`候選稿B｜EP65 r0 草稿｜…`避免污染正式EP.65搜尋。正式同步需當版雙gate、本人選稿、canonical exact及root完整gate，啟用consumer時另驗當版採用receipt；既有本人手改頁不覆寫。writer還須enabled/hostname/真maintenance-reference，憑證留既有本機入口；本輪沒有外部寫入。
 
-4. P2 配置固定 script/root，以 stdin/stdout 一個 JSON 呼叫 adapter。P2 先用原 SSO cookie、Origin、CSRF、human intent 核對，再在固定 child env 設 `EP65_FLOW_TRUSTED_BRIDGE=1`；不能讓 client 自設 actor/env/path。這是私有程序信任邊界，CLI 不提供人類身份驗證。
+容量沿D2：source256檔/單檔16MiB/總128MiB、manifest4MiB；sandbox512MiB、checker128MiB、各4096檔/8192entries/depth32，先stat再讀。固定render字型在獨立runtime，每檔32MiB，未放進source或gate workspace，不提高來源gate上限。proof/native/transport/source-manifest/exporter/template/helper原SHA保留，receipt scope只是operator-pinned integrity，不是遠端簽章或內容ACCEPT。
 
-`snapshot` 只讀；`run_checks` 跑真 gate；`propose_selection` 要兩候選當版真 gate，回五分鐘 nonce；`confirm_selection` 驗 exact expectedRevision/full subject/package、server actor、payload SHA 及單次 nonce。持久 idempotency 防重送；只記 `OWNER_SELECTED_NOT_SYNCED`，不自動寫 Notion。`revise_metadata`、選股與 render 尚無受控 producer hook，回 503；稿件修訂先回原作者/importer 的 revision1。
-
-5. Notion 只經既有 P3 `syncRecordingNotion`。候選區 DB 必須由本人指定，與正式 DB 不同；候選頁標題為`候選稿B｜EP65 r0 草稿｜…`，避免被正式頁`^EP.65`搜尋誤認；正式標題仍為`EP.65…`。正式同步還需兩真 gate、本人選稿、**現有受控 consumer 已將所選版本採用到正式 canonical**，且程式在 production-tick lock 內重跑正式 root 錄前 gate；本工具不代替 consumer 升格 B。既有頁有任何未知／本人手改就保留並拒絕覆寫。
-
-```bash
-node podcast/tools/ep65-flow.mjs notion-plan --root /absolute/podcast --target candidates
-node podcast/tools/ep65-flow.mjs notion-plan --root /absolute/podcast --target selected
-```
-
-未來主責在已排定、不撞其他正式任務的維護窗，另經審查部署並明配 writer `{enabled:true,hostname:實際正式hostname,candidateDatabaseId:本人指定DB}`，才可使用 `notion-sync --target candidates|selected --maintenance-reference 真維護窗編號`。這不是本輪正式寫入授權。開發／測試 writer 維持 null，憑證由既有本機 Notion client 入口讀取，不搬 token。
-
-驗證：`node --test podcast/tools/ep65-flow.test.mjs`；B/D 真 CLI 合成接線：`PYTHONDONTWRITEBYTECODE=1 python3 podcast/tools/ep65-flow-integration.test.py`。fixture 不證明內容接受、本人手機選稿、正式採用或 Notion 完成。
-
-D2 容量與收據契約：A2/B2 source 上限256檔、單檔16MiB、總128MiB、manifest4MiB；D regular讀取16MiB，manifest另限4MiB。gate sandbox樹總512MiB、checker工具/支援樹128MiB，各至多4096檔、8192 entries、深度32；讀檔前先檢size與剩餘budget。超限仍拒絕，不以略過來源解決。
-
-每次init/load/gate都以`spawnSync('python3', [same-repo/ep65-package-proof.py, '--root', RUN, '--expected-sha', 原SHA], {shell:false, timeout:60000, maxBuffer:1MiB})`驗原run。共用helper負責template僅兩pin替換、native/chunks/final全鏈、CORE六檔、brief與method snapshot逐bytes/SHA；缺helper明報503 `PACKAGE_PROOF_HELPER_MISSING`。legacy `jcv-ep65-data-package/1`與manifest自述native不再可初始化。成功config與gate/Notion receipt留helper/template/native/transport/source-manifest/exporter及原manifest exact SHA；scope是operator-pinned receipt integrity，不是遠端簽章、OS隔離或內容ACCEPT。相同包不rewrite/normalize；舊版未含proof pin的flow需另經主責受控處理，本工具不重設原revision/nonce歷史。
-
-D測試的正向初始化使用B2 `ep65-package-proof.test.py:build_run`完整合成native鏈，143檔/>73MB/5MB JSON/160KiB metadata用於容量回歸，仍用真checker得到缺件BLOCKED。Notion兩步測試使用同一mock workspace與既有真syncRecordingNotion，不測網路、不繞D正式root gate、不冒稱正式同步完成。
-
-真EP63唯讀容量驗證需明配`EP65_FLOW_REAL_EP63_ROOT=/absolute/canonical/podcast`再跑D tests；未設時該項明列skip。可另設`EP65_FLOW_TEST_EVIDENCE_DIR=/absolute/local/evidence`存真checker BLOCKED、容量摘要與mock Notion兩步收據；這些不是正式內容PASS。
+驗證：`node --test podcast/tools/ep65-flow.test.mjs podcast/tools/ep65-candidate-consumer.test.mjs`；真B/D CLI合成接線：`PYTHONDONTWRITEBYTECODE=1 python3 podcast/tools/ep65-flow-integration.test.py`。交易正向測試有明示gate替身；另有真完整gate負例及真renderer/adapter全鏈，均非native EP65。真EP63容量驗證需明配EP65_FLOW_REAL_EP63_ROOT，未設明列skip。EP65_FLOW_TEST_EVIDENCE_DIR可存console/PNG與scope receipt。

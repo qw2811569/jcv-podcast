@@ -13,12 +13,14 @@ import { adapter } from './ep65-flow-adapter.mjs'
 const sha = b => createHash('sha256').update(b).digest('hex')
 const put = (root, rel, value) => { const p = path.join(root, rel); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, typeof value === 'string' ? value : JSON.stringify(value)); return p }
 const HERE = path.dirname(fileURLToPath(import.meta.url))
-function nativeRun(root, scale = false) {
+function nativeRun(root, scale = false, sector = false) {
   const code = `import importlib.util,json,sys
 from pathlib import Path
 spec=importlib.util.spec_from_file_location('fixture',Path(sys.argv[1])/'ep65-package-proof.test.py')
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
 extra={'evidence/source.txt':b'fixture source only'}
+if sys.argv[3]=='sector':
+ extra['ep65/sector-board.json']=json.dumps({'schema_version':'sector-board/v1','episode':65,'window':{'baseline_date':'2026-10-15','as_of':'2026-10-16','session_dates':['2026-10-16']},'rows':[{'security':{'stock_id':str(i),'name':'測試'+str(i),'market':'twse','official_industry_name':'合成分類'},'memberships':{'leader_topic_id':'synthetic','leader_topic_label':'測試'},'measures':{'eligible':True,'published_return_pct':float(i-1003)}} for i in range(1000,1010)],'board':{'strong_row_ids':[str(i) for i in range(1009,1002,-1)],'weak_row_ids':['1002','1001','1000'],'leader_topic_ids':['synthetic'],'claims':[{'text':'合成來源，非真EP65行情'}],'display_precision':2}}).encode()
 if sys.argv[3]=='scale':
  raw=json.dumps({'synthetic':'x'*(5063857-17)},separators=(',',':')).encode()
  extra.update({f'evidence/scale-{i}.json':raw if i==0 else b'{}'+b' '*(512*1024-2) for i in range(135)})
@@ -27,13 +29,13 @@ if sys.argv[3]=='scale':
  doc=json.loads((Path(sys.argv[2])/'native.json').read_bytes());doc['fixture_padding']='x'*(160*1024)
  manifest,pin=m.seal_run(Path(sys.argv[2]),doc)
 print(pin)`
-  const r = spawnSync('python3', ['-c', code, HERE, root, scale ? 'scale' : 'small'], { shell: false, encoding: 'utf8', timeout: 60000, maxBuffer: 1024 ** 2, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } })
+  const r = spawnSync('python3', ['-c', code, HERE, root, sector ? 'sector' : scale ? 'scale' : 'small'], { shell: false, encoding: 'utf8', timeout: 60000, maxBuffer: 1024 ** 2, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } })
   assert.equal(r.status, 0, r.stderr); return r.stdout.trim()
 }
-function fixture(t, { gate = false, writer = null, scale = false } = {}) {
-  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'ep65-flow-test-'))
+function fixture(t, { gate = false, writer = null, scale = false, sector = false, local = false } = {}) {
+  const root = fs.mkdtempSync(local ? path.join(HERE, '../review/claude-app-skills-pilot-2026-10-16/ep65-d3-flow-render-') : path.join(os.tmpdir(), 'ep65-flow-test-'))
   t.after(() => fs.rmSync(root, { recursive: true, force: true }))
-  const packageSha = nativeRun(path.join(root, 'package'), scale)
+  const packageSha = nativeRun(path.join(root, 'package'), scale, sector)
   put(root, 'episode-registry.json', fs.readFileSync(path.join(root, 'package/sources/episode-registry.json')).toString())
   const gateRoots = gate ? { B: path.join(root, 'data/ep65-flow/sandboxes/B') } : {}
   initializeFlow({ root, packageDirectory: path.join(root, 'package'), expectedPackageSha: packageSha, expectedSkillSha: sha('skill'), gateRoots, writer })
@@ -52,7 +54,7 @@ function seedSandbox(f, c) {
 }
 function candidate(f, arm = 'B', revision = 0, parent = null) {
   const dir = `intake/${arm}/${revision}`
-  const text = arm === 'A' ? '正常author fixture原稿' : 'Claude app fixture原稿'
+  const text = f.customDraft ?? (arm === 'A' ? '正常author fixture原稿' : 'Claude app fixture原稿')
   const values = { 'broadcast-script.md': text, 'title-and-description.md': '## 推薦標題\nEP.65 候選\n## 節目描述\n測試描述', 'candidate-review.md': '自審fixture原件；不能冒充真審核。' }
   const files = Object.entries(values).map(([name, bytes]) => { put(f.root, `${dir}/${name}`, bytes); return { path: name, bytes: Buffer.byteLength(bytes), sha256: sha(bytes) } }).sort((a, b) => a.path.localeCompare(b.path, 'en'))
   const value = { schema: 'jcv-ep65-app-intake/1', episode: 'ep65', candidate: arm, revision, package_sha256: f.packageSha, skill_zip_sha256: sha('skill'), parent_subject_sha256: parent, files, provenance: 'CLAUDE_APP_DECLARED_NOT_INDEPENDENTLY_VERIFIED' }
@@ -305,4 +307,154 @@ test('digest總量仍有限：sandbox512MiB及工具支援樹128MiB超量拒絕'
   for (let i = 0; i < 33; i++) { const p = put(root, `support-${i}.json`, 'x'); fs.truncateSync(p, 16 * 1024 ** 2) }
   assert.throws(() => treeDigest(root, true), /GATE_TREE_TOO_LARGE/)
   assert.throws(() => treeDigest(root), /GATE_TREE_TOO_LARGE/)
+})
+
+// D3: real HTTP facade must persist exact full revision, not a successful stub.
+test('D3 全文修訂保留前版與同包subject且一次額度持久', async t => {
+  const f = fixture(t); registerCandidate({ ...f, manifestPath: candidate(f) })
+  const first = snapshot(f).candidates[0]
+  const draft = '完整中文稿\n\n'.repeat(2300)
+  const input = { candidateId: first.id, expectedRevision: first.revision, contentSha: first.contentSha, packageSha: first.packageSha, idempotencyKey: 'revise-full', draft, title: 'EP.65 本人編修候選', selfReview: '本人編修說明，仍須重新跑真雙審和錄音gate。' }
+  const request = { version: 1, episode: 65, operation: 'revise_draft', actor: 'owner', input }
+  const result = await adapter({ root: f.root, raw: JSON.stringify(request), trustedBridge: true })
+  assert.equal(result.ok, true, JSON.stringify(result))
+  const current = snapshot(f).candidates[0]
+  assert.equal(current.draft, draft); assert.equal(current.previousDraft, first.draft)
+  assert.equal(current.packageSha, first.packageSha); assert.notEqual(current.contentSha, first.contentSha)
+  assert.equal(current.revision, 1); assert.equal(current.checks.status, 'NOT_RUN')
+  assert.ok(current.diff.includes('完整中文稿')); assert.equal(current.capabilities.reviseDraft, false)
+  const replay = await adapter({ root: f.root, raw: JSON.stringify(request), trustedBridge: true })
+  assert.deepEqual(replay, result)
+  const second = await adapter({ root: f.root, raw: JSON.stringify({ ...request, input: { ...input, expectedRevision: 1, contentSha: current.contentSha, idempotencyKey: 'second' } }), trustedBridge: true })
+  assert.equal(second.ok, false); assert.match(second.error, /REVISION_LIMIT/)
+  assert.equal(snapshot(f).candidates[0].draft, draft)
+})
+test('D3 snapshot exposes capabilities and no arbitrary image path is accepted', async t => {
+ const f=fixture(t);registerCandidate({...f,manifestPath:candidate(f)})
+ const c=snapshot(f).candidates[0]
+ assert.deepEqual(c.cards,[]);assert.equal(c.previousDraft,null);assert.equal(typeof c.capabilities.reviseDraft,'boolean')
+ const r=await adapter({root:f.root,raw:JSON.stringify({version:1,episode:65,operation:'card_artifact',input:{candidateId:c.id,contentSha:c.contentSha,cardId:'../../secret',size:'original'}})})
+ assert.equal(r.ok,false);assert.match(r.error,/CARD/)
+})
+test('D3 actual prepare-workspace -> same candidate -> actual complete checker chain stays BLOCKED without real reviews',async t=>{
+ const f=fixture(t,{gate:true});registerCandidate({...f,manifestPath:candidate(f)})
+ const c=snapshot(f).candidates[0]
+ const {main}=await import('./ep65-flow.mjs')
+ const prepared=await main(['prepare-workspace','--root',f.root,'--arm','B'])
+ assert.equal(prepared.ok,true)
+ const workspace=path.join(f.root,'data/ep65-flow/sandboxes/B')
+ assert.equal(fs.readFileSync(path.join(workspace,'ep65/draft.md'),'utf8'),c.draft)
+ assert.equal(fs.readFileSync(path.join(workspace,'ep65/cowork/staged/broadcast-script.md'),'utf8'),c.draft)
+ const r=await runCandidateChecks({...f,arm:'B'})
+ assert.equal(r.checks.status,'BLOCKED');assert.equal(snapshot(f).selection,null)
+ const plan=await handleRequest({...f,trustedActor:'owner',request:{version:1,episode:65,operation:'propose_selection',actor:'owner',input:{candidateId:c.id,expectedRevision:c.revision,contentSha:c.contentSha,packageSha:c.packageSha,idempotencyKey:'select-after-real-check',profile:'recording'}}})
+ assert.equal(plan.ok,false);assert.match(plan.error,/TWO_CANDIDATES/)
+})
+
+test('D3 frozen focus owner proposal/confirmation changes subject and invalidates gates without rewriting rankings',async t=>{
+ const f=fixture(t,{sector:true});registerCandidate({...f,manifestPath:candidate(f)})
+ const c=snapshot(f).candidates[0]
+ const source=fs.readFileSync(path.join(f.root,'package/sources/ep65/sector-board.json'))
+ assert.equal(c.capabilities.editorialChoice,true)
+ const base={candidateId:c.id,expectedRevision:c.revision,contentSha:c.contentSha,packageSha:c.packageSha}
+ const request=(operation,input)=>handleRequest({...f,trustedActor:'owner',request:{version:1,episode:65,operation,actor:'owner',input:{...base,...input}}})
+ const proposed=await request('propose_editorial_choice',{idempotencyKey:'focus-propose',beforeSymbols:c.selection,afterSymbols:['1009'],reason:'合成本人焦點',ownerText:'合成本人明確確認，不是真本人紀錄'})
+ assert.equal(proposed.ok,true,JSON.stringify(proposed));assert.equal(proposed.proposal.subject.purpose,'editorial_choice')
+ assert.equal(snapshot(f).candidates[0].contentSha,c.contentSha)
+ const confirmed=await request('confirm_editorial_choice',{idempotencyKey:'focus-confirm',nonce:proposed.proposal.nonce,payloadSha:proposed.proposal.payloadSha,confirmed:true})
+ assert.equal(confirmed.ok,true,JSON.stringify(confirmed))
+ const next=snapshot(f).candidates[0];assert.notEqual(next.contentSha,c.contentSha);assert.deepEqual(next.selection,['1009']);assert.equal(next.revision,0)
+ assert.equal(next.checks.status,'NOT_RUN');assert.equal(next.draft,c.draft)
+ assert.deepEqual(fs.readFileSync(path.join(f.root,'package/sources/ep65/sector-board.json')),source)
+ const repeated=await request('confirm_editorial_choice',{idempotencyKey:'focus-confirm',nonce:proposed.proposal.nonce,payloadSha:proposed.proposal.payloadSha,confirmed:true})
+ assert.deepEqual(repeated,confirmed)
+ const invalid=await handleRequest({...f,trustedActor:'owner',request:{version:1,episode:65,operation:'propose_editorial_choice',actor:'owner',input:{...base,contentSha:next.contentSha,idempotencyKey:'bad-focus',beforeSymbols:['1009'],afterSymbols:['9999'],reason:'bad',ownerText:'bad'}}})
+ assert.equal(invalid.ok,false);assert.match(invalid.error,/FOCUS/)
+})
+test('D3 actual CLI preserves UTF8 codepoint split across separate stdin chunks',async t=>{
+ const f=fixture(t);registerCandidate({...f,manifestPath:candidate(f)})
+ const c=snapshot(f).candidates[0]
+ const draft='中文稿\n\n'.repeat(12000)
+ const raw=Buffer.from(JSON.stringify({version:1,episode:65,operation:'revise_draft',actor:'owner',input:{candidateId:c.id,expectedRevision:0,contentSha:c.contentSha,packageSha:c.packageSha,idempotencyKey:'split-utf8',draft,title:c.title,selfReview:'完整自審原文，不冒PASS'}}))
+ const {spawn}=await import('node:child_process')
+ const out=await new Promise((resolve,reject)=>{
+  const child=spawn(process.execPath,[path.join(HERE,'ep65-flow-adapter.mjs'),'--root',f.root],{env:{...process.env,EP65_FLOW_TRUSTED_BRIDGE:'1'}})
+  const parts=[];child.stdout.on('data',b=>parts.push(b));child.on('error',reject);child.on('close',()=>{try{resolve(JSON.parse(Buffer.concat(parts).toString()))}catch(e){reject(e)}})
+  const split=raw.indexOf(Buffer.from('中文稿'))+1;child.stdin.write(raw.subarray(0,split));setTimeout(()=>child.stdin.end(raw.subarray(split)),30)
+ })
+ assert.equal(out.ok,true,JSON.stringify(out));assert.equal(sha(snapshot(f).candidates[0].draft),sha(draft))
+})
+
+test('D3 actual adapter -> frozen source -> existing renderer -> authenticated SHA-pinned PNG -> full recording blocker',async t=>{
+ const f=fixture(t,{gate:true,sector:true,local:true});registerCandidate({...f,manifestPath:candidate(f)})
+ const c=snapshot(f).candidates[0]
+ const req={version:1,episode:65,operation:'render_card',actor:'owner',input:{candidateId:c.id,expectedRevision:c.revision,contentSha:c.contentSha,packageSha:c.packageSha,idempotencyKey:'render-real',cardId:'sector-board'}}
+ const rendered=await adapter({root:f.root,raw:JSON.stringify(req),trustedBridge:true})
+ assert.equal(rendered.ok,true,JSON.stringify(rendered))
+ const current=snapshot(f).candidates[0];assert.notEqual(current.contentSha,c.contentSha);assert.equal(current.cards[0].status,'PREVIEW_UNREVIEWED')
+ const image=await adapter({root:f.root,raw:JSON.stringify({version:1,episode:65,operation:'card_artifact',input:{candidateId:c.id,cardId:'sector-board',size:'original',contentSha:current.contentSha}})})
+ assert.equal(image.ok,true,JSON.stringify(image));const png=Buffer.from(image.dataBase64,'base64');assert.equal(sha(png),image.sha256);assert.equal(png.readUInt32BE(16),1080)
+ const old=await adapter({root:f.root,raw:JSON.stringify({version:1,episode:65,operation:'card_artifact',input:{candidateId:c.id,cardId:'sector-board',size:'thumb',contentSha:c.contentSha}})})
+ assert.equal(old.status,409)
+ const gate=await runCandidateChecks({...f,arm:'B'});assert.equal(gate.checks.status,'BLOCKED')
+ assert.equal(snapshot(f).recordingReady,false)
+ if(process.env.EP65_FLOW_TEST_EVIDENCE_DIR){const evidence=process.env.EP65_FLOW_TEST_EVIDENCE_DIR;fs.mkdirSync(evidence,{recursive:true});fs.writeFileSync(path.join(evidence,'flow-preview-original.png'),png);put(evidence,'flow-preview-scope.json',{scope:'SYNTHETIC_FIXTURE_ACTUAL_ADAPTER_AND_EXISTING_RENDERER_NOT_NATIVE_EP65',subjectSha:current.contentSha,sourcePackage:f.packageSha,gate:gate.checks,recordingReady:false})}
+})
+
+test('D3 owner focus nonce remains confirmable after real checker produced a receipt',()=>{
+ const c={id:'B',revision:0,contentSha:sha('content'),packageSha:sha('package'),checks:{status:'BLOCKED',receiptSha:sha('failed actual checker receipt')}}
+ const subject={candidateId:'B',expectedRevision:0,contentSha:c.contentSha,packageSha:c.packageSha,purpose:'editorial_choice',beforeSymbols:['1009','1008'],afterSymbols:['1009'],reason:'synthetic owner focus',ownerText:'synthetic only'}
+ const payloadSha=sha(JSON.stringify(Object.fromEntries(Object.entries(subject).sort()))+'\n')
+ const proposal={actor:'owner',used:false,expiresAt:'2026-10-21T10:05:00Z',subject,payloadSha}
+ const confirmed=consumeSelectionProposal({proposal,input:{nonce:'synthetic',payloadSha,confirmed:true},candidate:c,actor:'owner',now:new Date('2026-10-21T10:01:00Z')})
+ assert.equal(confirmed.status,'OWNER_FOCUS_CONFIRMED');assert.equal(proposal.used,true)
+})
+
+test('D3 bounded tail diff shows changed end of long draft without truncating either original',async t=>{
+ const f=fixture(t);f.customDraft='共同長稿內容\n'.repeat(8000)+'原版最後一句\n';registerCandidate({...f,manifestPath:candidate(f)})
+ const c=snapshot(f).candidates[0],draft=f.customDraft.replace('原版最後一句','新版最後一句')
+ const r=await handleRequest({...f,trustedActor:'owner',request:{version:1,episode:65,operation:'revise_draft',actor:'owner',input:{candidateId:c.id,expectedRevision:0,contentSha:c.contentSha,packageSha:c.packageSha,idempotencyKey:'tail-edit',draft,title:c.title,selfReview:'合成尾段變更說明，仍須重跑真gate。'}}})
+ assert.equal(r.ok,true,JSON.stringify(r));const next=snapshot(f).candidates[0]
+ assert.equal(sha(next.previousDraft),sha(f.customDraft));assert.equal(sha(next.draft),sha(draft))
+ assert.ok(next.diff.includes('- 原版最後一句'));assert.ok(next.diff.includes('+ 新版最後一句'));assert.ok(Buffer.byteLength(next.diff)<=64*1024)
+})
+test('D3 producer NOOP_SELF_REVIEWED_DRAFT exact output/brief capture is idempotent with immutable raw author receipts',t=>{
+ const f=fixture(t)
+ for(const rel of ['ep65/cowork/brief.research.json','ep65/cowork/brief.writing.json'])put(f.root,rel,fs.readFileSync(path.join(f.root,'package/sources',rel)).toString())
+ const p=candidate(f),m=JSON.parse(fs.readFileSync(p)),dir=path.dirname(p)
+ for(const [file,target] of [['broadcast-script.md','ep65/cowork/staged/broadcast-script.md'],['title-and-description.md','ep65/cowork/staged/title-and-description.md'],['candidate-review.md','ep65/cowork/review.md']])put(f.root,target,fs.readFileSync(path.join(dir,file)).toString())
+ const author={schema_version:'podcast-author/v1',episode:'ep65',status:'NOOP_SELF_REVIEWED_DRAFT',fixture_scope:'SYNTHETIC_RECEIPT_WITH_EXPLICIT_STAGED_INSPECTOR_INJECTION',source_sha256:{research_brief:sha(fs.readFileSync(path.join(f.root,'ep65/cowork/brief.research.json'))),writing_brief:sha(fs.readFileSync(path.join(f.root,'ep65/cowork/brief.writing.json')))},output:{staged:Object.fromEntries(m.files.filter(x=>x.path!=='candidate-review.md').map(x=>[x.path,x.sha256])),review_md:m.files.find(x=>x.path==='candidate-review.md').sha256}}
+ const a=JSON.stringify(author);put(f.root,'data/author-jobs/ep65/latest.json',a)
+ const result=captureAuthor({...f,inspect:()=>({state:'SELF_REVIEWED_DRAFT'})})
+ assert.equal(result.ok,true)
+ const first=snapshot(f).candidates[0],firstManifest=fs.readFileSync(path.join(f.root,'data/ep65-flow',first.relative,'manifest.json'))
+ const b=JSON.stringify({...author,updated_at:'synthetic second normal window',next_action:'NOOP metadata only'});put(f.root,'data/author-jobs/ep65/latest.json',b)
+ const repeated=captureAuthor({...f,inspect:()=>({state:'SELF_REVIEWED_DRAFT'})})
+ assert.equal(repeated.disposition,'EXACT_NOOP');assert.equal(snapshot(f).candidates[0].contentSha,first.contentSha)
+ assert.deepEqual(fs.readFileSync(path.join(f.root,'data/ep65-flow',first.relative,'manifest.json')),firstManifest)
+ for(const original of [a,b])assert.equal(fs.readFileSync(path.join(f.root,'data/ep65-flow/author-receipts',sha(original)+'.json'),'utf8'),original)
+ assert.throws(()=>captureAuthor(f),/AUTHOR_CURRENT_STAGED_CHECK_NOT_READY/)
+ put(f.root,'data/author-jobs/ep65/latest.json',{...author,output:{...author.output,review_md:sha('tampered')}})
+ assert.throws(()=>captureAuthor({...f,inspect:()=>({state:'SELF_REVIEWED_DRAFT'})}),/AUTHOR_OUTPUT_DRIFT/)
+})
+
+test('手機正式頁同步先核當次選稿，錯subject不開Notion client', async t => {
+  const f = fixture(t); registerCandidate({ ...f, manifestPath: candidate(f) })
+  let opened = false
+  await assert.rejects(syncNotion({ ...f, target: 'selected', expectedSubjectSha: sha('another selected manuscript'), maintenanceReference: 'SYNTHETIC', clientFactory: async () => { opened = true; throw Error('UNEXPECTED_NOTION_CALL') } }), /NOTION_SELECTED_SUBJECT_DRIFT/)
+  assert.equal(opened, false)
+})
+
+test('手機只提供當版已讀回正式頁的網址，錯包或外部網址不顯示', t => {
+  const f = fixture(t); registerCandidate({ ...f, manifestPath: candidate(f) })
+  const c = snapshot(f).candidates[0]
+  const statePath = path.join(f.root, 'data/ep65-flow/state.json')
+  const state = JSON.parse(fs.readFileSync(statePath)); state.selection = { candidateId: c.id, contentSha: c.contentSha }; put(f.root, 'data/ep65-flow/state.json', state)
+  const receiptPath = `data/ep65-flow/notion/selected/${c.arm}-${c.contentSha}.json`
+  const receipt = { status: 'DELIVERED', subject_sha256: c.contentSha, package_sha256: c.packageSha, readback_sha256: sha('synthetic readback'), page_url: 'https://www.notion.so/selected' }
+  put(f.root, receiptPath, receipt)
+  assert.equal(snapshot(f).notionReadonlyUrl, receipt.page_url)
+  for (const patch of [{ package_sha256: sha('other package') }, { page_url: 'https://unrelated.example/' }, { status: 'CREATING' }]) {
+    put(f.root, receiptPath, { ...receipt, ...patch }); assert.equal(snapshot(f).notionReadonlyUrl, null)
+  }
 })
