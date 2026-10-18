@@ -1,6 +1,7 @@
 // Trusted normal delivery tick producer. No HTTP/CLI model dispatch or remote writer port.
 import fs from 'node:fs'
 import path from 'node:path'
+import crypto from 'node:crypto'
 import { loadEpisodeContract } from './lib/episode-contract.mjs'
 import { validateCoworkSelfReview } from './lib/cowork-editorial-review.mjs'
 import { SUPPORT } from './lib/delivery-proposal-files.mjs'
@@ -80,6 +81,15 @@ export async function validateCandidateReview({ podcastDir, candidateReview }) {
   need(currentReview.startsWith(originalReview) || (arm === 'B' && currentReview.startsWith(`\`\`\`cowork-self-review\n${originalReview}\n\`\`\``)), 'SELF_REVIEW_ORIGINAL_DRIFT')
   return { ...candidateReview, sandbox, candidate, originalReview }
 }
+function atomicReviewWrite(file, bytes) {
+  const temp = `${file}.${process.pid}.${crypto.randomBytes(8).toString('hex')}.tmp`
+  fs.writeFileSync(temp, bytes, { mode: 0o600, flag: 'wx' })
+  const fd = fs.openSync(temp, 'r')
+  try { fs.fsyncSync(fd) } finally { fs.closeSync(fd) }
+  fs.renameSync(temp, file)
+  const dir = fs.openSync(path.dirname(file), 'r')
+  try { fs.fsyncSync(dir) } finally { fs.closeSync(dir) }
+}
 export function inspectCandidateSelfReview({ root, context, now }) {
   const sources = Object.fromEntries([['research', 'research-pack.md'], ['script', 'broadcast-script.md'], ['title', 'title-and-description.md']].map(([k, p]) => [k, fs.readFileSync(regular(root, `${EP}/cowork/staged/${p}`), 'utf8')]))
   const raw = context.originalReview
@@ -106,13 +116,13 @@ export function inspectCandidateSelfReview({ root, context, now }) {
     fs.mkdirSync(path.dirname(journal), { recursive: true })
     if (fs.existsSync(journal)) need(fs.readFileSync(regular(base(context.ownerRoot), `review-producers/${context.arm}-self-review.json`), 'utf8') === bytes, 'SELF_REVIEW_INTENT_DRIFT')
     else {
-      const temp = `${journal}.${process.pid}.tmp`, fd = fs.openSync(temp, 'wx', 0o600)
+      const temp = `${journal}.${process.pid}.${crypto.randomBytes(8).toString('hex')}.tmp`, fd = fs.openSync(temp, 'wx', 0o600)
       try { fs.writeFileSync(fd, bytes); fs.fsyncSync(fd) } finally { fs.closeSync(fd) }
       fs.renameSync(temp, journal)
       const dir = fs.openSync(path.dirname(journal), 'r')
       try { fs.fsyncSync(dir) } finally { fs.closeSync(dir) }
     }
-    fs.writeFileSync(file, reviewText, { mode: 0o600 })
+    atomicReviewWrite(file, reviewText)
   }
   const currentChecked = validateCoworkSelfReview({ reviewText: fs.readFileSync(file, 'utf8'), episode: EP, sources, now })
   if (!currentChecked.ok) return { state: 'CANDIDATE_SELF_REVIEW_BLOCKED', errors: currentChecked.errors }

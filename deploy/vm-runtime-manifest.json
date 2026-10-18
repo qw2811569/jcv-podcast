@@ -515,11 +515,15 @@
     },
     {
       "path": "podcast/tools/ep65-app-intake.py",
-      "sha256": "aa53c8006e337a2b5c882119b65d7c0de76ca701fbfae9dd93924892f32445a8"
+      "sha256": "e31062eea8dd261aac551b59bc36db8a1813993b5d3685b167432ebe99aa8804"
     },
     {
       "path": "podcast/tools/ep65-app-reading.py",
-      "sha256": "94d83e7fbd51640e1df4854bbd413f71e098a5b1e744479de5f6313caef981fe"
+      "sha256": "9b301bbcaf6935762be794dd946c5a884d0e498847e6faeadc37e8301855b1b8"
+    },
+    {
+      "path": "podcast/tools/ep65-app-receive.mjs",
+      "sha256": "360d5b1b0e63e725f788e1ece881fa74a0c3e5d97eeea64f501c089382d9f00c"
     },
     {
       "path": "podcast/tools/ep65-candidate-consumer.mjs",
@@ -527,7 +531,7 @@
     },
     {
       "path": "podcast/tools/ep65-candidate-review.mjs",
-      "sha256": "4a8d49100cbd2a1f08e4fced0c84309d653cbb2cfc70f052fd6a3a9cb2be3b56"
+      "sha256": "3f4a35bc416097c7d7ffe6607c2df742aeab7205ef4644df22613aab7beafc5c"
     },
     {
       "path": "podcast/tools/ep65-distribution.py",
@@ -539,7 +543,7 @@
     },
     {
       "path": "podcast/tools/ep65-flow.mjs",
-      "sha256": "e8f330a17148081a52a706048f02dae70de5c7c9294ad64036bff4947f15ffce"
+      "sha256": "ca10b3ab5c3d7ac4576c39ab78a4fd402635590b9736a52c52f9a66d04ea7601"
     },
     {
       "path": "podcast/tools/ep65-package-proof.py",

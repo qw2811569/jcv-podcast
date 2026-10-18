@@ -300,12 +300,12 @@ async function crashFence(f, boundary = 'after-review') {
  const { inspectCandidateSelfReview } = await import('./ep65-candidate-review.mjs')
  const c=snapshot({root:f.root}).candidates[0]
  const context={...contextFor(f),candidate:c,originalReview:JSON.stringify(f.self)}
- const original=fs.writeFileSync,review=path.join(f.sandbox,'ep65/cowork/review.md')
- fs.writeFileSync=function(file,...args){
-  if(String(file)===review){if(boundary==='after-review')original.call(fs,file,...args);throw Error('SYNTHETIC_CRASH_FENCE_WINDOW')}
-  return original.call(fs,file,...args)
+ const original=fs.renameSync,review=path.join(f.sandbox,'ep65/cowork/review.md')
+ fs.renameSync=function(file,dest,...args){
+  if(String(dest)===review){if(boundary==='after-review')original.call(fs,file,dest,...args);throw Error('SYNTHETIC_CRASH_FENCE_WINDOW')}
+  return original.call(fs,file,dest,...args)
  }
- try {assert.throws(()=>inspectCandidateSelfReview({root:f.sandbox,context,now:NOW}),/SYNTHETIC_CRASH_FENCE_WINDOW/)} finally {fs.writeFileSync=original}
+ try {assert.throws(()=>inspectCandidateSelfReview({root:f.sandbox,context,now:NOW}),/SYNTHETIC_CRASH_FENCE_WINDOW/)} finally {fs.renameSync=original}
 }
 async function reviseCrash(f) {
  const draft=f.script+'\nowner r1 after crash',self={...f.self,sources:{...f.self.sources,script:{sha256:sha(draft)}}}
@@ -364,7 +364,7 @@ test('R5 D actual process exit after durable fence write recovers r1 without a p
  const f=fixture(t);await flowMain(['prepare-workspace','--root',f.root,'--arm','B'])
  const c=snapshot({root:f.root}).candidates[0],context={...contextFor(f),candidate:c,originalReview:JSON.stringify(f.self)}
  const code=`import fs from 'node:fs';import {inspectCandidateSelfReview} from ${JSON.stringify(new URL('./ep65-candidate-review.mjs',import.meta.url).href)};
- const p=JSON.parse(process.env.EP65_D_CRASH_PAYLOAD),write=fs.writeFileSync;fs.writeFileSync=function(file,...args){const r=write.call(fs,file,...args);if(String(file)===p.review)process.exit(73);return r};inspectCandidateSelfReview({root:p.root,context:p.context,now:new Date(p.now)});`
+ const p=JSON.parse(process.env.EP65_D_CRASH_PAYLOAD),rename=fs.renameSync;fs.renameSync=function(file,dest,...args){const r=rename.call(fs,file,dest,...args);if(String(dest)===p.review)process.exit(73);return r};inspectCandidateSelfReview({root:p.root,context:p.context,now:new Date(p.now)});`
  const child=spawnSync(process.execPath,['--input-type=module','-e',code],{encoding:'utf8',env:{...process.env,EP65_D_CRASH_PAYLOAD:JSON.stringify({root:f.sandbox,context,now:NOW.toISOString(),review:path.join(f.sandbox,'ep65/cowork/review.md')})}})
  assert.equal(child.status,73,child.stderr)
  const exact=fs.readFileSync(path.join(f.sandbox,'ep65/cowork/review.md'))
@@ -387,4 +387,36 @@ test('R5 root accepted pure-gate retry refuses owner review edits without new pa
  assert.equal(second.gate,undefined,'must not run the checker over an unknown managed review projection')
  assert.match(JSON.stringify(second),/WORKSPACE_OWNER_EDIT_PRESERVED/)
  assert.equal(f.activity.models.length,3);assert.deepEqual(fs.readFileSync(paidPath),paid);assert.deepEqual(fs.readFileSync(review),changed)
+})
+
+// R6: reproduce crashes at the actual writes; synthetic, zero model calls.
+test('R6 D partial fence write leaves original review intact and retryable (SYNTHETIC)',async t=>{
+ const f=fixture(t);await flowMain(['prepare-workspace','--root',f.root,'--arm','B'])
+ const c=snapshot({root:f.root}).candidates[0],context={...contextFor(f),candidate:c,originalReview:JSON.stringify(f.self)}
+ const {inspectCandidateSelfReview}=await import('./ep65-candidate-review.mjs')
+ const review=path.join(f.sandbox,'ep65/cowork/review.md'),before=fs.readFileSync(review),write=fs.writeFileSync
+ fs.writeFileSync=function(file,...args){if(typeof file==='string'&&(file===review||file.startsWith(review+'.'))){write.call(fs,file,'```cowork-');throw Error('R6_PARTIAL_WRITE')}return write.call(fs,file,...args)}
+ try{assert.throws(()=>inspectCandidateSelfReview({root:f.sandbox,context,now:NOW}),/R6_PARTIAL_WRITE/)}finally{fs.writeFileSync=write}
+ assert.deepEqual(fs.readFileSync(review),before,'partial write must remain a temporary file')
+ await reviseCrash(f);assert.equal((await flowMain(['prepare-workspace','--root',f.root,'--arm','B'])).status,'INPUTS_PREPARED_UNREVIEWED')
+ assert.equal(f.activity.models.length,0)
+})
+test('R6 D intent removal crash preserves a valid old workspace for r1 retry (SYNTHETIC)',async t=>{
+ const f=fixture(t);await crashFence(f);await reviseCrash(f)
+ const journal=path.join(f.root,'data/ep65-flow/review-producers/B-self-review.json'),unlink=fs.unlinkSync
+ fs.unlinkSync=function(file,...args){const r=unlink.call(fs,file,...args);if(String(file)===journal)throw Error('R6_AFTER_INTENT_REMOVAL');return r}
+ try{await assert.rejects(flowMain(['prepare-workspace','--root',f.root,'--arm','B']),/R6_AFTER_INTENT_REMOVAL/)}finally{fs.unlinkSync=unlink}
+ assert.equal((await flowMain(['prepare-workspace','--root',f.root,'--arm','B'])).status,'INPUTS_PREPARED_UNREVIEWED')
+ assert.equal(f.activity.models.length,0)
+})
+
+test('R6 D crash after original restore retains exact archived fence and retryable intent (SYNTHETIC)',async t=>{
+ const f=fixture(t);await crashFence(f);const c=snapshot({root:f.root}).candidates[0]
+ const review=path.join(f.sandbox,'ep65/cowork/review.md'),fenced=fs.readFileSync(review);await reviseCrash(f)
+ const rename=fs.renameSync;fs.renameSync=function(file,dest,...args){const r=rename.call(fs,file,dest,...args);if(String(dest)===review)throw Error('R6_AFTER_ORIGINAL_RESTORE');return r}
+ try{await assert.rejects(flowMain(['prepare-workspace','--root',f.root,'--arm','B']),/R6_AFTER_ORIGINAL_RESTORE/)}finally{fs.renameSync=rename}
+ const archive=path.join(f.root,'data/ep65-flow/review-producers/history',`B-${c.contentSha}-self-review.md`)
+ assert.deepEqual(fs.readFileSync(archive),fenced)
+ assert.equal((await flowMain(['prepare-workspace','--root',f.root,'--arm','B'])).status,'INPUTS_PREPARED_UNREVIEWED')
+ assert.deepEqual(fs.readFileSync(archive),fenced);assert.equal(f.activity.models.length,0)
 })

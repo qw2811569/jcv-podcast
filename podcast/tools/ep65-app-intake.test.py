@@ -158,11 +158,72 @@ class Intake(unittest.TestCase):
         (self.package/'native.json').unlink()
         with self.assertRaises(ValueError): self.receive()
 
-    def test_methods_overlap_drift_rejected_but_other_methods_allowed(self):
-        methods={'editorial-method.md':'主體＋論點＋本段新增資訊；機械 PASS 不等於內容 ACCEPT。'.encode(), 'new-legal-method.md':b'Other legitimate method'}
-        self.pm,self.package_sha=self.fixture.build_run(self.package,methods=methods)
-        self.sm['package_sha256']=self.package_sha;self.update_submission()
-        result=self.receive();self.assertEqual(result['method_proof']['package_only'],['new-legal-method.md'])
+    def frozen_coverage_fixture(self, omit=False, skill_only=False):
+        # Independent frozen inputs are declared before constructing the Skill.
+        methods = {'editorial-method.md': '主體＋論點＋本段新增資訊；機械 PASS 不等於內容 ACCEPT。'.encode(),
+                   'coverage-method.md': b'Independent frozen coverage requirement\n'}
+        if not skill_only:
+            self.pm,self.package_sha=self.fixture.build_run(self.package,methods=methods)
+        with zipfile.ZipFile(self.skill) as z:
+            blobs={name:z.read(name) for name in z.namelist()}
+        prefix='jcv-ep65-app-writer/'
+        refs=json.loads(blobs[prefix+'references/source-manifest.json'])
+        name='references/coverage-method.md'; value=methods['coverage-method.md']
+        blobs[prefix+name]=value
+        refs['files'].append(dict(path=name,source_repo_path='podcast/coverage-method.md',bytes=len(value),sha256=sha(value)))
+        refs['reference_method_map'].append(dict(source_path='coverage-method.md',reference_path=name))
+        blobs[prefix+'SKILL.md']+=b'[Coverage](references/coverage-method.md)\n'
+        if omit:
+            del blobs[prefix+name]
+            refs['files']=[row for row in refs['files'] if row['path']!=name]
+            refs['reference_method_map']=[row for row in refs['reference_method_map'] if row['reference_path']!=name]
+            blobs[prefix+'SKILL.md']=blobs[prefix+'SKILL.md'].replace(b'[Coverage](references/coverage-method.md)\n',b'')
+        blobs[prefix+'references/source-manifest.json']=raw(refs)
+        with zipfile.ZipFile(self.skill,'w') as z:
+            for name,value in blobs.items():z.writestr(name,value)
+        self.skill_sha=sha(self.skill.read_bytes())
+        self.sm.update(package_sha256=self.package_sha,skill_zip_sha256=self.skill_sha)
+        self.update_submission()
+        m.verify_package(self.package,self.package_sha)
+        m.verify_skill(self.skill,self.skill_sha)
+
+    def test_receive_rejects_removed_frozen_reference_before_output(self):
+        self.frozen_coverage_fixture(omit=True)
+        original={p.relative_to(self.root):p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
+        with self.assertRaisesRegex(ValueError,'SKILL_METHOD_MISSING:coverage-method.md'):
+            self.receive()
+        self.assertFalse(self.out.exists())
+        self.assertEqual(original,{p.relative_to(self.root):p.read_bytes() for p in self.root.rglob('*') if p.is_file()})
+
+    def test_prepare_rejects_removed_frozen_reference_before_submission(self):
+        self.frozen_coverage_fixture(omit=True)
+        (self.sub/'submission.json').unlink()
+        original={p.relative_to(self.root):p.read_bytes() for p in self.root.rglob('*') if p.is_file()}
+        with self.assertRaisesRegex(ValueError,'SKILL_METHOD_MISSING:coverage-method.md'):
+            m.prepare_submission(self.package,self.package_sha,self.skill,self.skill_sha,self.sub,0,None,
+                'https://claude.ai/chat/synthetic-test-only','unknown','2026-10-18T01:00:00+08:00',self.validator_root)
+        self.assertFalse((self.sub/'submission.json').exists())
+        self.assertEqual(original,{p.relative_to(self.root):p.read_bytes() for p in self.root.rglob('*') if p.is_file()})
+
+    def test_independent_frozen_methods_covered_in_both_callers(self):
+        self.frozen_coverage_fixture()
+        original=self.skill.read_bytes()
+        (self.sub/'submission.json').unlink()
+        m.prepare_submission(self.package,self.package_sha,self.skill,self.skill_sha,self.sub,0,None,
+            'https://claude.ai/chat/synthetic-test-only','unknown','2026-10-18T01:00:00+08:00',self.validator_root)
+        result=self.receive()
+        self.assertEqual({r['source_path'] for r in result['method_proof']['compared']},
+                         {'editorial-method.md','coverage-method.md'})
+        self.assertEqual(result['method_proof']['package_only'],[])
+        self.assertEqual(self.skill.read_bytes(),original)
+
+    def test_extra_skill_only_method_remains_allowed(self):
+        self.frozen_coverage_fixture(skill_only=True)
+        result=self.receive()
+        self.assertEqual(result['method_proof']['skill_only'],['coverage-method.md'])
+        self.assertEqual(result['method_proof']['package_only'],[])
+
+    def test_methods_overlap_drift_rejected(self):
         # A fully rehashed native chain with a changed overlapping method must still fail.
         other=self.root/'other-package';self.pm,self.package_sha=self.fixture.build_run(other,methods={'editorial-method.md':b'different method'})
         self.package=other;self.sm['package_sha256']=self.package_sha;self.update_submission()

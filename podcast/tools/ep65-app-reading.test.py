@@ -1,6 +1,7 @@
 """Synthetic exact native chains, not actual Claude app reading evidence."""
 import importlib.util,json,tempfile,unittest
 from pathlib import Path
+from unittest.mock import patch
 P=Path(__file__).parent
 
 def module(name,file):
@@ -67,6 +68,20 @@ class ReadingTests(unittest.TestCase):
   with self.assertRaisesRegex(ValueError,'READING_MANIFEST_DRIFT'):m.verify(self.run,self.pin,self.out)
   for target in ['/home/chenkuichen/app/jcv-podcast/podcast/ep65/app-reading-never-created','/home/chenkuichen/app/jcv-podcast-formal/podcast/data/never-created']:
    with self.subTest(path=target),self.assertRaisesRegex(ValueError,'CANONICAL_OUTPUT_FORBIDDEN'):m.prepare(self.run,self.pin,target)
+ def test_protected_output_rejected_before_filesystem_probe(self):
+  targets=[
+   Path('/home/chenkuichen/app/jcv-podcast/podcast/ep65/never-created'),
+   Path('/home/chenkuichen/app/jcv-podcast-formal/podcast/data/never-created'),
+   P.parent/'ep65/never-created',
+  ]
+  for target in targets:
+   with self.subTest(path=target),patch.object(Path,'is_symlink',side_effect=PermissionError('protected parent cannot be traversed')):
+    with self.assertRaisesRegex(ValueError,'CANONICAL_OUTPUT_FORBIDDEN'):m.destination(target)
+ def test_symlink_ancestor_rejected_before_unreadable_target(self):
+  blocked=self.base/'blocked';blocked.mkdir();blocked.chmod(0)
+  self.addCleanup(blocked.chmod,0o700)
+  alias=self.base/'alias';alias.symlink_to(blocked,target_is_directory=True)
+  with self.assertRaisesRegex(ValueError,'SYMLINK_FORBIDDEN'):m.destination(alias/'child/never-created')
  def test_wrong_package_or_waiting_source_cannot_project(self):
   self.build()
   with self.assertRaises(ValueError):m.prepare(self.run,'0'*64,self.out)

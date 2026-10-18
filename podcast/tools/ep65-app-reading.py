@@ -26,7 +26,7 @@ def need(ok,code):
 
 def destination(value):
  p=Path(value).absolute();need('..' not in p.parts,'OUTPUT_PATH_INVALID')
- for part in reversed([p,*p.parents]):need(not part.is_symlink(),'SYMLINK_FORBIDDEN')
+ # writable denies protected roots lexically, then checks symlinks root to leaf.
  return distribution.writable(p)
 
 def projection(run,pin,document_bytes,max_documents):

@@ -185,12 +185,14 @@ def verify_skill_methods(package_dir, package_sha, skill_zip, skill_sha):
         refs = load(archive.read(prefix + 'references/source-manifest.json'))
         mapping = {r['source_path']:r['reference_path'] for r in refs['reference_method_map']}
         snapshots = {r['source_path']:r for r in proof['method_inputs']}
+        package_only = sorted(set(snapshots) - set(mapping))
+        need(not package_only, 'SKILL_METHOD_MISSING:' + ','.join(package_only))
         compared = []
         for source in sorted(set(mapping) & set(snapshots)):
             value = archive.read(prefix + mapping[source]); snapshot = snapshots[source]
             need(len(value) == snapshot['bytes'] and digest(value) == snapshot['sha256'], 'SKILL_METHOD_DRIFT:' + source)
             compared.append({'source_path':source, 'reference_path':mapping[source], 'sha256':digest(value)})
-    return {'compared':compared, 'package_only':sorted(set(snapshots)-set(mapping)),
+    return {'compared':compared, 'package_only':package_only,
             'skill_only':sorted(set(mapping)-set(snapshots))}
 
 

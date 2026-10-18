@@ -12,6 +12,7 @@ import { SUPPORT } from './lib/delivery-proposal-files.mjs'
 import { inspectCoworkHandoff } from './run-cowork-handoff.mjs'
 import { checkRecordingReady } from './check-recording-ready.mjs'
 import { planCandidateAdoption, adoptCandidateTransaction, rollbackCandidateAdoption, planSha, armEp65Comparison, inspectEp65ComparisonIntent, renderCandidateSectorPreview } from './ep65-candidate-consumer.mjs'
+import { appIntakeCapability, appReceiveInput, receiveAppOriginals } from './ep65-app-receive.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const MiB = 1024 ** 2
@@ -51,11 +52,13 @@ function safeDirectory(root) {
     requireValue(!fs.existsSync(current) || !fs.lstatSync(current).isSymbolicLink(), 'DIRECTORY_SYMLINK')
   }
 }
-function write(p, value) {
+function write(p, value, durable = false) {
   safeDirectory(path.dirname(p)); fs.mkdirSync(path.dirname(p), { recursive: true, mode: 0o700 })
   const temp = `${p}.${process.pid}.${crypto.randomBytes(5).toString('hex')}.tmp`
   fs.writeFileSync(temp, typeof value === 'string' || Buffer.isBuffer(value) ? value : canonical(value), { mode: 0o600, flag: 'wx' })
+  if (durable) { const fd = fs.openSync(temp, 'r'); try { fs.fsyncSync(fd) } finally { fs.closeSync(fd) } }
   fs.renameSync(temp, p)
+  if (durable) { const fd = fs.openSync(path.dirname(p), 'r'); try { fs.fsyncSync(fd) } finally { fs.closeSync(fd) } }
 }
 async function locked(root, fn) {
   const base = directory(root); safeDirectory(base); fs.mkdirSync(base, { recursive: true, mode: 0o700 })
@@ -116,10 +119,10 @@ function load(root) {
   return { config, state }
 }
 const save = (root, state) => write(path.join(directory(root), 'state.json'), state)
-export function initializeFlow({ root, packageDirectory, expectedPackageSha, expectedSkillSha, gateRoots = {}, writer = null, consumer = null }) {
+export function initializeFlow({ root, packageDirectory, expectedPackageSha, expectedSkillSha, gateRoots = {}, writer = null, consumer = null, appIntake = null }) {
   root = fs.realpathSync(root); safeDirectory(root); safeDirectory(packageDirectory)
   requireValue(HASH.test(expectedPackageSha) && HASH.test(expectedSkillSha), 'PACKAGE_AND_SKILL_SHA_REQUIRED')
-  const config = { schema: 'ep65-flow/1', root, packageDirectory: fs.realpathSync(packageDirectory), packageSha: expectedPackageSha, skillSha: expectedSkillSha, gateRoots, writer, ...(consumer ? { consumer } : {}) }
+  const config = { schema: 'ep65-flow/1', root, packageDirectory: fs.realpathSync(packageDirectory), packageSha: expectedPackageSha, skillSha: expectedSkillSha, gateRoots, writer, ...(consumer ? { consumer } : {}), ...(appIntake ? { appIntake } : {}) }
   config.packageProof = verifyPackage(config, true)
   const base = directory(root)
   safeDirectory(base); fs.mkdirSync(base, { recursive: true, mode: 0o700 })
@@ -274,7 +277,7 @@ export function snapshot({ root }) {
   const { config, state } = load(root)
   const candidates = Object.values(state.candidates).map(c => ({ ...c, checks: { ...c.checks, ...(['PASS', 'BLOCKED'].includes(c.checks.status) && !gateReceiptCurrent(root, c, config) ? { status: 'STALE' } : {}) }, ...revisionView(root, state, c) }))
   return { ok: true, status: 200, episode: 65, environment: 'candidate', recordingReady: false, candidates, selection: state.selection, notionReadonlyUrl: selectedNotionUrl(root, state),
-    gaps: ['A', 'B'].filter(arm => !state.candidates[arm]).map(arm => `CANDIDATE_${arm}_MISSING`), publicationAllowed: false }
+    gaps: ['A', 'B'].filter(arm => !state.candidates[arm]).map(arm => `CANDIDATE_${arm}_MISSING`), appIntake: appIntakeCapability(config), publicationAllowed: false }
 }
 function frozenFocus(root, c, required = true) {
   const { config } = loadConfigOnly(root)
@@ -437,9 +440,18 @@ export function prepareCandidateWorkspace({ root, arm }) {
     else write(path.join(directory(root), history), raw)
     // Keep the exact interrupted projection as evidence even without a completed paid receipt.
     const reviewHistory = `review-producers/history/${arm}-${prior.subjectSha}-self-review.md`, reviewRaw = bytes(target, 'ep65/cowork/review.md')
-    if (fs.existsSync(path.join(directory(root), reviewHistory))) requireValue(bytes(directory(root), reviewHistory).equals(reviewRaw), 'WORKSPACE_SELF_REVIEW_INTENT_HISTORY_DRIFT', 409)
-    else write(path.join(directory(root), reviewHistory), reviewRaw)
-    fs.unlinkSync(regular(directory(root), intentPath))
+    if (fs.existsSync(path.join(directory(root), reviewHistory))) {
+      const historyRaw = bytes(directory(root), reviewHistory)
+      // A retry after restoring the original may see the previously archived fence.
+      requireValue(historyRaw.equals(reviewRaw) || (sha(historyRaw) === selfReviewIntent.fencedSha && sha(reviewRaw) === selfReviewIntent.originalSha), 'WORKSPACE_SELF_REVIEW_INTENT_HISTORY_DRIFT', 409)
+    } else write(path.join(directory(root), reviewHistory), reviewRaw, true)
+    if (!projection) {
+      // Restore verified original bytes durably before removing their recovery authority.
+      // Crashes before/after unlink leave a workspace valid under the old receipt.
+      const original = bytes(directory(root), `${selfReviewIntent.candidateRelative}/${FILES[1]}`)
+      write(path.join(target, 'ep65/cowork/review.md'), original, true)
+      fs.unlinkSync(regular(directory(root), intentPath))
+    }
   }
   if (projection) {
     // Retain exact prior projection/receipt alongside the untouched paid round originals.
@@ -455,6 +467,7 @@ export function prepareCandidateWorkspace({ root, arm }) {
   treeDigest(target)
   const receipt = { subjectSha: c.contentSha, packageSha: config.packageSha, workspace: path.resolve(target), files: Object.fromEntries(values.map(([rel, b]) => [rel, sha(b)])), status: 'INPUTS_PREPARED_UNREVIEWED' }
   write(path.join(directory(root), managedPath), receipt)
+  if (selfReviewIntent && projection) fs.unlinkSync(regular(directory(root), intentPath))
   return { ok: true, status: 200, ...receipt, recordingReady: false }
 }
 function selectedContext(root) {
@@ -583,8 +596,23 @@ export async function handleRequest({ root, request, trustedActor = null, now = 
         if (['propose_selection', 'confirm_selection'].includes(request.operation)) { fence(state, input); eligible(root, state, config) }
         if (request.operation === 'run_checks' && state.replay[replayKey].result.checks?.status === 'PASS') requireValue(gateCurrent(root, fence(state, input), config), 'GATE_REPLAY_STALE', 409)
         if (['revise_draft', 'revise_metadata', 'confirm_editorial_choice', 'render_card'].includes(request.operation)) requireValue(state.candidates[input.candidateId]?.contentSha === state.replay[replayKey].result.subjectSha, 'REVISION_REPLAY_STALE', 409)
+        if (request.operation === 'receive_app_candidate') requireValue(state.candidates.B?.contentSha === state.replay[replayKey].result.contentSha, 'APP_INTAKE_REPLAY_STALE', 409)
 
         return state.replay[replayKey].result
+      }
+      if (request.operation === 'receive_app_candidate') {
+        const prepared = appReceiveInput(config, input)
+        const current = state.candidates.B
+        const recovering = current?.contentSha === prepared.subjectSha && current.revision === input.revision
+          && fs.existsSync(path.join(directory(root), 'app-intake/requests', `${payloadSha}.json`))
+        requireValue(recovering || (input.revision === 0 ? !current && state.histories.B.length === 0
+          : current?.revision === input.expectedRevision && current.contentSha === input.expectedContentSha && state.histories.B.length === 1), 'APP_INTAKE_CANDIDATE_STALE', 409)
+        const received = receiveAppOriginals({ root, config, input, prepared, requestSha: payloadSha, actor: trustedActor })
+        const registered = registerCandidate({ root, manifestPath: received.manifestPath })
+        requireValue(registered.subjectSha === prepared.subjectSha, 'APP_INTAKE_REGISTER_SUBJECT_DRIFT', 409)
+        const latest = load(root).state
+        latest.replay[replayKey] = { payloadSha, result: received.result }; save(root, latest)
+        return received.result
       }
       const c = fence(state, input)
       let result
@@ -735,7 +763,7 @@ export async function main(argv) {
   if (command === 'prearm-status') return { ok: true, status: 200, intent: inspectEp65ComparisonIntent({ podcastDir: root, episode: 'ep65' }) }
   if (command === 'init') {
     const extra = opts['--operator-config'] ? json(opts['--operator-config']) : {}
-    requireValue(Object.keys(extra).every(k => ['gateRoots', 'writer', 'consumer'].includes(k)), 'OPERATOR_CONFIG_UNKNOWN_FIELD')
+    requireValue(Object.keys(extra).every(k => ['gateRoots', 'writer', 'consumer', 'appIntake'].includes(k)), 'OPERATOR_CONFIG_UNKNOWN_FIELD')
     return initializeFlow({ root, packageDirectory: opts['--package-directory'], expectedPackageSha: opts['--package-sha'], expectedSkillSha: opts['--skill-sha'], ...extra })
   }
   if (command === 'status') { if (!fs.existsSync(path.join(directory(root), 'config.json'))) return { ok: false, status: 422, episode: 65, candidates: [], gaps: ['FROZEN_PACKAGE_NOT_INITIALIZED', 'CANDIDATE_A_MISSING', 'CANDIDATE_B_MISSING'], recordingReady: false }; return snapshot({ root }) }
