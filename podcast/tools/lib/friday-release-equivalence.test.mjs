@@ -196,3 +196,78 @@ test('canonical files must be explicitly signed absent before future promotion',
   assert.throws(()=>captureFridaySignedDraft({authority:f.authority,files:f.snapshot.files,
     images:p.images,paths:p.paths,source_sha256:source,output_sha256:p.output_sha256,draft_projection:p.draft_projection}),/CANONICAL_ABSENCE/)
 })
+
+// Re-reading full signed originals and current root is mandatory; no caller
+// supplied currentFiles/snapshot or trusted:true may bypass this bounded reader.
+test('R2 published archive reader requires exact root originals and original draft authority validation', async t=>{
+  const {inspectFridayPublishedEquivalence}=await import('./friday-release-equivalence.mjs')
+  assert.equal(typeof inspectFridayPublishedEquivalence,'function')
+  const f=fixture(t), archiveRoot=path.join(f.root,'archive')
+  const write=(name,bytes)=>{const file=path.join(archiveRoot,name);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,bytes);return ref(name,bytes)}
+  const payloadRef=write('payload.json',f.snapshot.payload)
+  for (const [name,bytes] of Object.entries(f.snapshot.files)) write(name,bytes)
+  const acceptanceRef=write('acceptance.json',json(f.acceptance))
+  const reviewRefs=f.reviews.map((row,i)=>({review:write(row.path,row.bytes),findings:write(row.findingsPath,row.findingsBytes),launcher:write(`evidence/launcher-${i}.json`,row.launcherBytes)}))
+  for(const [name,bytes] of Object.entries(f.currentFiles)) {
+    const file=path.join(f.root,name);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,bytes)
+  }
+  const input={root:f.root,episodeArg:f.authority.episode,archiveRoot,payloadRef,acceptanceRef,reviewRefs,
+    authority:f.authority,inventory:f.inventory,ledgerProvenance:f.ledgerProvenance,preparing:f.preparing}
+  await assert.rejects(inspectFridayPublishedEquivalence({...input,trusted:true}),/SCHEMA/)
+  const card=path.join(archiveRoot,f.paths.card),original=fs.readFileSync(card)
+  fs.appendFileSync(card,' ')
+  await assert.rejects(inspectFridayPublishedEquivalence(input),/SIGNED_BYTES/)
+  fs.writeFileSync(card,original)
+  const html=path.join(f.root,f.paths.html),after=fs.readFileSync(html)
+  fs.appendFileSync(html,' ')
+  await assert.rejects(inspectFridayPublishedEquivalence(input),/SIGNED_BYTES|TRANSFORMATION/)
+  fs.writeFileSync(html,after)
+  // The original stage fixture intentionally has no independent scanner or
+  // mainline authority. It must fail the actual prepare validator, not pass on
+  // the plan or a trusted boolean. This is NOT a full positive release fixture.
+  await assert.rejects(inspectFridayPublishedEquivalence(input),/DRAFT_AUTHORITY/)
+})
+
+test('R2 full verifier stays blocked with explicit durable trust gaps even for a caller trusted flag',()=>{
+  assert.throws(()=>verifyFridayReleaseEquivalence({trusted:true,kind:'FRIDAY_PUBLISHED_INSPECTION'}),
+    error=>error.code==='INTEGRATION_PENDING' && /ledger\/PREPARING chain readers/u.test(error.message)
+      && /five gates and final manifest/u.test(error.message))
+})
+
+test('R2 signed source projection uses fixed raw-to-logical adapter and keeps raw refs', t=>{
+  const f=fixture(t),p=JSON.parse(f.snapshot.payload)
+  const name='episode-registry.json',registry=JSON.parse(fs.readFileSync(path.join(f.root,name)))
+  registry.episodes.ep999={...registry.episodes.ep998,episode:999,air_date:'2026-10-30'}
+  const bytes=json(registry)
+  return import('./friday-source-bindings.mjs').then(({fridaySourceBindingSha})=>{
+    const files={...f.snapshot.files,[name]:bytes}
+    const source={...p.source_sha256,[name]:fridaySourceBindingSha({root:f.root,episode:'ep998',name,bytes})}
+    assert.notEqual(source[name],sha(bytes))
+    const captured=captureFridaySignedDraft({authority:f.authority,files,images:p.images,paths:p.paths,
+      source_sha256:source,output_sha256:p.output_sha256,draft_projection:p.draft_projection,sourceRoot:f.root})
+    assert.deepEqual(JSON.parse(captured.payload).files[name],ref(name,bytes))
+  })
+})
+
+test('R2 reviewer-owned process is an optional closed addition to stage findings',t=>{
+  const f=fixture(t),review=f.reviews[0],finding=JSON.parse(review.findingsBytes)
+  finding.process={reviewers:['claude'],audited:['podcast/editorial-method.md'],items:{'CARD-COPY-04':{status:'pass',note:'SYNTHETIC'}},audience:{synthetic:true}}
+  review.findingsBytes=json(finding)
+  const previous=f.acceptance.human_findings.claude.sha256
+  f.acceptance.human_findings.claude=ref(review.findingsPath,review.findingsBytes)
+  review.bytes=Buffer.from(review.bytes.toString().replace(previous,sha(review.findingsBytes)))
+  f.acceptance.review_provenance[review.path].review_sha256=sha(review.bytes)
+  f.ledgerProvenance[review.path]=clone(f.acceptance.review_provenance[review.path])
+  assert.equal(verifyFridaySignedDraft(f).kind,'FRIDAY_SIGNED_DRAFT')
+})
+
+test('R2 actual producer options retain schema_version/episode raw and cannot rebind another episode',t=>{
+ const f=fixture(t),p=JSON.parse(f.snapshot.payload),options=JSON.parse(f.snapshot.files[f.paths.render_options])
+ const original={schema_version:'friday-carousel-render-options-v1',episode:'EP998',...options}
+ const files={...f.snapshot.files,[f.paths.render_options]:json(original)}
+ const capture=()=>captureFridaySignedDraft({authority:f.authority,files,images:p.images,paths:p.paths,source_sha256:{...p.source_sha256,[f.paths.render_options]:sha(files[f.paths.render_options])},output_sha256:p.output_sha256,draft_projection:p.draft_projection,sourceRoot:f.root})
+ const snapshot=capture()
+ assert.deepEqual(snapshot.files[f.paths.render_options],json(original))
+ files[f.paths.render_options]=json({...original,episode:'EP997'})
+ assert.throws(capture,/RENDER_OPTIONS/)
+})

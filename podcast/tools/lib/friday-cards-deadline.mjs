@@ -97,19 +97,37 @@ export async function runFridayCardsDeadline({ podcastDir, now = new Date(), ins
     for (const hour of [21, 22].filter(h => target.minute >= h * 60)) {
       const key = `${target.episode}-${target.air_date}-${hour}`
       const file = path.join(stateDir, `${key}.json`)
-      let prior = null
-      try { prior = read(file) } catch { /* 損毀只影響此key，重試而非假已送 */ }
+      let prior = null, corruptOriginal = null
+      try { prior = read(file) } catch (error) {
+        if (error.code !== 'ENOENT') {
+          // A damaged durable event is evidence of an earlier checkpoint. Keep
+          // its exact bytes before replacing state and report that loss even
+          // during the drain window, when new deadline events are prohibited.
+          const bytes = fs.readFileSync(file)
+          const fingerprint = crypto.createHash('sha256').update(bytes).digest('hex')
+          const archived = path.join(stateDir, `${key}.corrupt-${fingerprint}.json`)
+          try { fs.writeFileSync(archived, bytes, { flag: 'wx', mode: 0o600 }) }
+          catch (saved) { if (saved.code !== 'EEXIST' || !fs.readFileSync(archived).equals(bytes)) throw saved }
+          corruptOriginal = { path: path.relative(podcastDir, archived), sha256: fingerprint, bytes: bytes.length }
+        }
+      }
       const title = `韭菜之聲 ${target.episode.toUpperCase()} 圖卡 ${hour}:00${hour === 22 ? ' 最終缺件' : ' 未完成預警'}`
       if (prior?.key === key && priorAccepted(podcastDir, prior, title)) { alerts.push({ key, outcome: 'sent', action: 'deduped', telegram_receipt: prior.telegram_receipt, semantics: SEMANTICS }); continue }
       const pendingMessage = prior?.key === key && prior.outcome === 'failed' && prior.message?.title === title && typeof prior.message.body === 'string' ? prior.message : null
-      if (!pendingMessage && (outboxOnly || complete)) continue
-      const body = pendingMessage?.body ?? [`${target.display_date} ${hour}:00 Asia/Taipei｜三組圖卡尚未全部正式 verified`,
+      if (!pendingMessage && !corruptOriginal && (outboxOnly || complete)) continue
+      const recoveryBody = corruptOriginal ? [
+        `${target.display_date} ${hour}:00 Asia/Taipei｜原待補送內容損毀，無法還原原缺件清單。`,
+        `步驟：deadline outbox recovery；owner：Code（圖卡）；原件：${corruptOriginal.path}；SHA256：${corruptOriginal.sha256}`,
+        '這則只回報待補送原件損毀，不表示原告警已送達或圖卡已完成。',
+      ].join('\n') : null
+      const body = pendingMessage?.body ?? recoveryBody ?? [`${target.display_date} ${hour}:00 Asia/Taipei｜三組圖卡尚未全部正式 verified`,
         ...details(snapshot, target), hour === 21 ? '下一步：各 owner 依原件補齊並驗收，22:00 截止。' : '下一步：期限已到，保留缺件與原件；不放寬逐數字、雙審或1080/240實看 gate。'].join('\n')
       let sent
       try { sent = await sendAlert({ podcastDir, title, body, env, now, transport }) } catch { sent = { action: 'send_failed' } }
       const receipt = acceptedReceipt(podcastDir, { title, body }, sent, now)
       const outcome = receipt ? 'sent' : 'failed'
-      const record = { key, title, message: { title, body }, episode: target.episode, air_date: target.air_date, display_date: target.display_date, checkpoint: `${hour}:00`,
+      const record = { key, title, message: { title, body },
+        ...(corruptOriginal ? { recovery: 'corrupt-outbox', corrupt_original: corruptOriginal } : prior?.recovery === 'corrupt-outbox' ? { recovery: prior.recovery, corrupt_original: prior.corrupt_original } : {}), episode: target.episode, air_date: target.air_date, display_date: target.display_date, checkpoint: `${hour}:00`,
         outcome, pending: outcome !== 'sent', telegram_receipt: receipt, transport_action: ['notified', 'deduped', 'send_failed', 'claimed_elsewhere', 'disabled', 'no_channel', 'config_invalid'].includes(sent?.action) ? sent.action : 'send_failed', action: outcome === 'sent' ? sent.action : 'send_failed', semantics: SEMANTICS, at: now.toISOString(),
         attempts: (Number.isSafeInteger(prior?.attempts) ? prior.attempts : 0) + 1 }
       const tmp = `${file}.${process.pid}.tmp`

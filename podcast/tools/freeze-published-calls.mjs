@@ -20,7 +20,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { createRequire } from 'node:module'
-import { pathToFileURL } from 'node:url'
+import { pathToFileURL, fileURLToPath } from 'node:url'
 import { validatePublicIssuance } from './lib/biaotai-public-issuance.mjs'
 import { validateHybridQuadrantSelection } from './lib/hybrid-quadrant-selection.mjs'
 import { finalizationGapIssue } from './lib/finalization-gap.mjs'
@@ -36,6 +36,14 @@ import {
   waitForForecastRoleReady,
 } from './lib/forecast-role-rendered-text.mjs'
 
+async function main() {
+const inspect = process.argv.includes('--inspect')
+const rootIndex = process.argv.indexOf('--inspect-root')
+if ((rootIndex >= 0 && (!inspect || !process.argv[rootIndex + 1] || process.argv[rootIndex + 1].startsWith('--')))
+  || (inspect && process.argv.includes('--force'))) {
+  console.error('BLOCK: --inspect-root 僅供 --inspect；唯讀 inspection 不接受 --force')
+  process.exit(2)
+}
 const epArg = process.argv[2]
 const episodeNumber = Number(String(epArg ?? '').replace(/\D/g, '')) || 0
 const force = process.argv.includes('--force')
@@ -56,7 +64,8 @@ if (!policyArg || policyArg.startsWith('--')) {
   console.error('BLOCK: --policy 必須帶明確值')
   process.exit(2)
 }
-const podcastDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
+const podcastDir = inspect && rootIndex >= 0 ? path.resolve(process.argv[rootIndex + 1])
+  : path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const epDir = path.resolve(podcastDir, epArg)
 if (!fs.existsSync(epDir)) {
   console.error(`找不到 ${epArg}/`)
@@ -65,6 +74,7 @@ if (!fs.existsSync(epDir)) {
 
 // R064 freezes the same calls once. Even --force cannot rewrite amended snapshots.
 if (hasFridayCopy(podcastDir, epArg)) {
+  if (inspect) { console.error('BLOCK: inspection 不支援 copy amendment'); process.exit(1) }
   try {
     const copy = resolveFridayCopy({ podcastDir, episodeArg: epArg })
     if (copy.snapshot.published_at) throw new Error('COPY_AMENDMENT BLOCK: 已發布不重凍')
@@ -829,7 +839,7 @@ if (fs.existsSync(outPath)) {
     console.error('  首次公開後只能 append 更正版，不得覆寫（§2.2.6 append-only）。--force 不能繞過此鎖。')
     process.exit(1)
   }
-  if (!force) {
+  if (!force && !inspect) {
     console.error(`BLOCK: ${epArg}/published-calls.json 已存在（尚未公開）。確認要重凍再加 --force。`)
     process.exit(1)
   }
@@ -886,6 +896,12 @@ if (episodeNumber >= SELECTION_VALIDATION_FIRST_EPISODE) {
     process.exit(1)
   }
 }
+// Inspection shares every source/DOM/browser/font/selection preflight above.
+// Return before either canonical writer; do not freeze issuance or manufacture a clock.
+if (inspect) {
+  process.stdout.write(publishedSnapshotBytes(snapshot))
+  return
+}
 // tmp + rename：寫到一半崩潰不能留下截斷的公開 snapshot（下游 producer 會把它當來路不明而擋住）。
 const tmpOut = `${outPath}.${process.pid}.tmp`
 fs.writeFileSync(tmpOut, publishedSnapshotBytes(snapshot))
@@ -917,3 +933,8 @@ if (episodeNumber >= SELECTION_VALIDATION_FIRST_EPISODE) {
   }
   console.log(`  selection validation freeze：${status}`)
 }
+
+}
+
+// Import is inert, including caller argv, browser launch and process.exit.
+if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) await main()

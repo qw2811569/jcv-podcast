@@ -60,3 +60,9 @@ test('unbound parsed input cannot alter a card while retaining the original raw-
   source.editorial.slots[0].details[0].text += '，未綁原件的變更'
   assert.throws(() => api.planFridayCompanionCandidate({ episode:'ep66', airDate:'2026-10-23', role:'weekly_taiwan_watch', input:source }), /RAW/u)
 })
+
+test('review candidate labels the pending editorial hash as reviewed provenance so approval cannot force a second HTML change',()=>{
+ const source=input(),result=api.planFridayCompanionCandidate({episode:'ep66',airDate:'2026-10-23',role:'weekly_taiwan_watch',input:source})
+ assert.match(result.html,new RegExp(`<meta name="reviewed-editorial-sha256" content="${hashText(source.editorialRaw)}">`,'u'))
+ assert.doesNotMatch(result.html,/<meta name="editorial-sha256"/u)
+})

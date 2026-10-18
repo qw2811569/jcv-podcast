@@ -163,3 +163,24 @@ test('已發生的21:00告警失敗，卡後來verified仍補送原outbox，不�
   assert.equal(result.alerts[0].outcome, 'sent')
   assert.deepEqual(messages[1], messages[0])
 })
+
+
+test('failed outbox JSON corruption after22:10 retains original bytes and sends an explicit recovery alert', async t => {
+  const root = fixture(t), messages = []
+  const options = { podcastDir: root, inspect: async () => pending(),
+    transport: async message => { messages.push(message); return { outcome: messages.length <= 2 ? 'failed' : 'sent', error: 'NETWORK_ERROR' } } }
+  const first = await runFridayCardsDeadline({ ...options, now: at('22:00') })
+  const damaged = Buffer.from('{"key":"' + first.alerts[0].key + '","outcome":"failed",')
+  const file = path.join(root, `data/friday-cards-deadline/${first.alerts[0].key}.json`)
+  fs.writeFileSync(file, damaged)
+  const drained = await runFridayCardsDeadline({ ...options, now: at('22:11'), inspect: async () => { throw Error('drain must not inspect') } })
+  const recovery = drained.alerts.find(x => x.key === first.alerts[0].key)
+  assert.equal(recovery?.outcome, 'sent')
+  assert.equal(recovery?.recovery, 'corrupt-outbox')
+  assert.match(recovery?.message.body ?? '', /原待補送內容損毀/u)
+  assert.ok(messages[2].body.includes('21:00'))
+  assert.ok(fs.readFileSync(path.join(root, recovery.corrupt_original.path)).equals(damaged))
+  const again = await runFridayCardsDeadline({ ...options, now: at('22:12') })
+  assert.equal(messages.length, 4, 'recovered checkpoint is deduped only after a real Telegram receipt')
+  assert.equal(again.alerts[0].action, 'deduped')
+})

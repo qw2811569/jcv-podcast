@@ -26,8 +26,12 @@ function scopedRegistry(registry, episode, { normalizePrevious = true } = {}) {
   return { ...registry, active_episode: episode, episodes }
 }
 
+export function scopedCardRegistryBytes(raw, episode) {
+  return Buffer.from(canonical(scopedRegistry(JSON.parse(raw.toString('utf8')), episode)))
+}
+
 export function scopedCardRegistrySha(file, episode) {
-  return sha(canonical(scopedRegistry(JSON.parse(fs.readFileSync(file, 'utf8')), episode)))
+  return sha(scopedCardRegistryBytes(fs.readFileSync(file), episode))
 }
 
 // EP58 signed the entire registry before the scoped projection existed.

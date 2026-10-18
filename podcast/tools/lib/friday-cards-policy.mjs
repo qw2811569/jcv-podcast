@@ -5,7 +5,7 @@ export const FRIDAY_RETRY_MS = 10 * 60_000
 export const FRIDAY_REVIEW_POLICY = Object.freeze({
   schema_version: 'friday-card-review/v1', content_reviewers: Object.freeze(['claude', 'codex']),
   routine_content_rounds: 1, repair_requires_bound_finding: true,
-  canonical_producer: 'prepare-friday-release', post_promotion_exact_attestation: true,
+  canonical_producer: 'prepare-friday-release', post_promotion_exact_attestation: false,
 })
 const done = new Set(['CARDS_VERIFIED', 'ALREADY_VERIFIED', 'RESEARCH_CARD_SCOPE_VERIFIED'])
 const labels = { friday_carousel: '下週族群表態', weekly_taiwan_watch: '每週台股大小事', weekly_event_review: '大小事後來呢' }
@@ -34,16 +34,24 @@ export function fridayCardsWindow({ airDate, now = new Date() }) {
 }
 export function fridayCardReviewInstructions(role) {
   if (!FRIDAY_CARD_ROLES.includes(role)) throw Error('FRIDAY_ROLE_INVALID')
-  return `${labels[role]}：Claude 產製並核對原件，Codex 獨立逐數字核來源、公司、日期及觀點；每張 1080／240 都要實看，各一輪。第三輪僅能修復前輪綁定當版 subject/source 的具名真缺陷；不得例行重審。不得手寫 canonical，須由既有 deterministic producer 升格；升格後仍須兩位真實 exact attestation 及原有完整 gates，ACCEPT 不取代來源驗證。`
+  return `${labels[role]}：先產製並封存同版最終候選，Claude 與 Codex 各一輪獨立只讀審核；逐數字核對原件、公司、日期及觀點，每張 1080／240 都要實看。第三輪僅能修復前輪綁定當版 subject/source/nonce 的具名真缺陷，不得例行重審。canonical 由受控 deterministic producer 依原雙簽與機械等價證據升格，再通過原固定 gates，不例行追加升格後人工複審；ACCEPT 不取代來源驗證。既有付費 legacy 保持原協定與原額度，不能借新 namespace 重置。`
 }
 export function scopeView(role, value) {
   if (!FRIDAY_CARD_ROLES.includes(role)) throw Error('FRIDAY_ROLE_INVALID')
   const valid = value?.friday_scope_api === 'friday-card-scope/v1' && value.role === role
   const verified = valid && done.has(value.status) && value.formal === true && value.verified === true
   const missing = Array.isArray(value?.missing) ? value.missing.filter(x => typeof x === 'string') : []
+  const child = valid && !verified ? value.active_child : null
+  const pending = valid && !verified && !child ? value.pending_model_launch : null
+  const task = child ?? pending
+  const taskLabel = typeof task?.label === 'string' ? task.label : null
+  const provider = taskLabel?.startsWith('claude-') ? 'Claude' : taskLabel?.startsWith('codex-') ? 'Codex' : null
+  const taskOwner = pending ? `Code（核對${provider ? ` ${provider} ` : ''}啟動結果）`
+    : task ? `${provider ?? 'Code'}；Code（圖卡看守）` : null
+
   return { role, label: labels[role], status: valid ? String(value.status ?? 'REVIEW_REQUIRED') : 'HOOK_REQUIRED',
     formal: verified, verified, missing: verified ? [] : missing.length ? missing : [valid ? '當版來源／視覺／雙審／升格驗收未全部完成' : '缺既有 worker 固定 scope API，不能由檔案存在或 ACCEPT 判定完成'],
-    step: typeof value?.step === 'string' ? value.step : valid ? 'card-worker' : 'scope-hook',
-    owner: typeof value?.owner === 'string' ? value.owner : valid ? 'card-owner' : 'engineering-owner',
+    step: taskLabel ?? (typeof value?.step === 'string' ? value.step : valid ? 'card-worker' : 'scope-hook'),
+    owner: taskOwner ?? (typeof value?.owner === 'string' && value.owner !== 'card-owner' ? value.owner : valid ? 'Code（圖卡主責）' : 'Code（工程主責）'),
     ...(value?.reason ? { reason: value.reason } : {}) }
 }

@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import { researchRoleFromArgs, restrictResearchPopulation, researchCardReceiptPath } from './lib/research-card-lane.mjs'
 import { resolveFridayCardLifecycle } from './lib/research-card-lane.mjs'
+let carouselMechanicalModule=null
+const carouselMechanicalReader=()=>{if(!carouselMechanicalModule)throw new Error('carousel mechanical reader not loaded');return carouselMechanicalModule}
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-card-source-alignment.mjs — PNG／JPEG 必須綁到產生它的那一版資料（P0-4 §A）
 //
@@ -91,6 +93,7 @@ const rendererRebaseline = process.argv.includes('--renderer-rebaseline')
 // 所以這裡走另一條 append-only 路：prior 的卡、role、來源、renderer、像素全部逐項比對未變，
 // 只接受 current deliverables 具名的**全新 scope 子夾**的 exact outputs 與該 role 算得出的新依賴。
 const scopeExtend = process.argv.includes('--scope-extend')
+const mechanicalCarousel = process.argv.includes('--mechanical-carousel')
 // `--refresh-scope <既有系列子夾>`：跟 --scope-extend 綁在同一次原子 transition，
 // 但做的是相反的事——不是新增 scope，是允許對一個**具名既有 scope** 的
 // source／卡 HTML／像素做內容更新（例如既有系列這集多補一段驗證亮點）。
@@ -103,6 +106,10 @@ const refreshScopeDirs = args('--refresh-scope')
 // gate、不驗 --review-evidence、不寫 receipt，並以 exit 3 結束；正式 --record 的每一道
 // 檢查（含重算 subject 必須等於復核者簽的那個）完全不變。
 const subjectPreview = process.argv.includes('--subject-preview')
+if(mechanicalCarousel&&(!scopeExtend||!process.argv.includes('--record')||subjectPreview||fontRebaseline||rendererRebaseline||researchRole?.role!=='friday_carousel'||!resolveFridayCardLifecycle(podcastDir,epArg).owner)){
+  console.error('REFUSE: --mechanical-carousel requires the new research carousel scope transition only')
+  process.exit(2)
+}
 if (subjectPreview && !(scopeExtend && process.argv.includes('--record'))) {
   console.error('❌ --subject-preview 只能搭配 --record --scope-extend 使用')
   process.exit(2)
@@ -185,6 +192,12 @@ if (scopeExtend && !hasVisibleAuditIdentity(scopeExtendReason)) {
   process.exit(2)
 }
 const receiptPath = researchCardReceiptPath(podcastDir, epArg, researchRole, 'card-render-receipt.json')
+let hasCarouselMechanicalAudit=false
+try{hasCarouselMechanicalAudit=JSON.parse(fs.readFileSync(fridayArtifactFileForPath(receiptPath),'utf8')).audit_history?.some(entry=>Object.hasOwn(entry,'mechanical_equivalence'))===true}catch{/* Original malformed/missing receipt handling remains below. */}
+if(mechanicalCarousel||hasCarouselMechanicalAudit){
+  try{carouselMechanicalModule=await import('./lib/friday-mechanical-release.mjs')}
+  catch(error){console.error(`REFUSE: carousel mechanical reader load: ${error.message}`);process.exit(1)}
+}
 // EP60+ 週五發行：prepare-friday-release 一寫下 release 收據，HTML／card-data 就可能已升格、
 // published-calls.json 已凍結。那些 bytes 不是 render 出來的；普通 --record 把它們綁成新基準，
 // 等於把「沒人對升格版簽過」洗成「驗過了」。升格後唯一入口是具名
@@ -920,8 +933,19 @@ const scopeAuditSubjectErrors = (entry, label) => {
   }
   const expectedSubjectSha = canonicalValueSha(subject)
   if (entry.subject_sha256 !== expectedSubjectSha) errors.push(`${label}.subject_sha256 沒有 exact bind subject`)
-  errors.push(...reviewEvidencePairErrors(entry, expectedSubjectSha, label, SCOPE_REVIEW_MARKER))
+  if(Object.hasOwn(entry,'mechanical_equivalence'))errors.push(...carouselMechanicalSourceErrors(entry))
+  else errors.push(...reviewEvidencePairErrors(entry, expectedSubjectSha, label, SCOPE_REVIEW_MARKER))
   return errors
+}
+
+// The full artifacts leaf is independently reread, never accepted by kind.
+// Existing scopeAuditSubjectErrors still validates the original exact subject.
+function carouselMechanicalSourceErrors(entry) {
+  try {
+    const receipt=JSON.parse(fs.readFileSync(fridayArtifactFileForPath(receiptPath),'utf8'))
+    carouselMechanicalReader().validateFridayCarouselSourceTransition({root:podcastDir,episodeArg:epArg,entry,receipt})
+    return []
+  }catch(error){return [`carousel mechanical source: ${error.message}`]}
 }
 
 // renderer projection 的 audit chain 現在有兩種 entry：純 renderer rebaseline，
@@ -992,7 +1016,7 @@ const auditHistoryErrors = (receipt, { required = false } = {}) => {
       }
       if (entry.subject?.after) previousRendererAfter = entry.subject.after
     } else if (entry.action === 'scope_extension') {
-      const expectedKeys = ['action', 'reason', 'recorded_at', 'review_evidence', 'subject', 'subject_sha256']
+      const expectedKeys = ['action', 'reason', 'recorded_at', 'review_evidence', 'subject', 'subject_sha256',...(Object.hasOwn(entry,'mechanical_equivalence')?['mechanical_equivalence']:[])].sort()
       if (canonicalJson(Object.keys(entry).sort()) !== canonicalJson(expectedKeys)) errors.push(`${label} 欄位不是 closed schema`)
       errors.push(...scopeAuditSubjectErrors(entry, label))
       const rendererPair = auditRendererProjectionPair(entry)
@@ -1971,6 +1995,16 @@ if (record) {
   const prior = strictReceiptSchema && receiptState.working?.schema_version !== 2 && receiptState.head
     ? receiptState.head
     : receiptState.current
+  if(mechanicalCarousel&&prior?.audit_history?.some(entry=>Object.hasOwn(entry,'mechanical_equivalence'))){
+    try{
+      carouselMechanicalReader().verifyFridayCarouselSourceReceipt({root:podcastDir,episodeArg:epArg})
+      const errors=strictReceiptErrors(prior,cards.map(card=>card.rel),fp,{headPrior:receiptState.head})
+      const nowCards=cards.map(card=>({rel:card.rel,...decodedHash(card.abs)}))
+      if(errors.length||canonicalJson(prior.source_hashes)!==canonicalJson(sources)||canonicalJson(prior.template_hashes)!==canonicalJson(collectTemplates())||canonicalJson(prior.cards)!==canonicalJson(nowCards))throw new Error(`current source/renderer/pixels drift: ${errors.join(';')}`)
+      console.log('RECORDED: existing carousel mechanical transition exact; no write')
+      process.exit(0)
+    }catch(error){console.error(`REFUSE: ${error.message}`);process.exit(1)}
+  }
   if (rendererRebaseline && (!strictReceiptSchema || prior?.schema_version !== 2)) {
     console.error('RECORD 中止：--renderer-rebaseline 只接受 EP50+ 且必須已有 schema2 prior baseline。')
     process.exit(2)
@@ -2135,6 +2169,16 @@ if (record) {
       console.log('PREVIEW_ONLY：未跑 visual-signoff／card-process gate、未驗 review evidence、未寫 receipt；正式 --record 仍全部要過')
       process.exit(3)
     }
+    if (mechanicalCarousel) {
+      if(rendererReviewEvidenceRels.length||refreshScopeDirs.length!==1||refreshScopeDirs[0]!==researchRole.scope){
+        console.error('REFUSE: mechanical carousel accepts only its one original scope, without postattests')
+        process.exit(2)
+      }
+      try {
+        scopeAudit={action:'scope_extension',recorded_at:nowStamp(),reason:scopeExtendReason,subject,subject_sha256:subjectSha256,review_evidence:[],
+          mechanical_equivalence:carouselMechanicalReader().fridayCarouselSourceTransitionFields({root:podcastDir,episodeArg:epArg})}
+      }catch(error){console.error(`REFUSE: ${error.message}`);process.exit(1)}
+    } else {
     if (rendererReviewEvidenceRels.length !== 2) {
       console.error('RECORD 中止：--scope-extend 必須提供恰好兩份 --review-evidence（Codex 與 Claude 各一份）。')
       process.exit(2)
@@ -2164,6 +2208,7 @@ if (record) {
     } catch (error) {
       console.error(`RECORD 中止：scope extension review evidence 無效：${error.message}`)
       process.exit(1)
+    }
     }
   }
   let rendererAudit = null
@@ -2269,6 +2314,10 @@ if (record) {
     render_fingerprint: strictFields.render_fingerprint ?? fp,
     cards: currentCards,
     ...(strictReceiptSchema || auditHistory.length ? { audit_history: auditHistory } : {}),
+  }
+  if(mechanicalCarousel){
+    try{carouselMechanicalReader().validateFridayCarouselSourceTransition({root:podcastDir,episodeArg:epArg,entry:receipt.audit_history.at(-1),receipt})}
+    catch(error){console.error(`REFUSE: ${error.message}`);process.exit(1)}
   }
   fs.writeFileSync(receiptPath, `${JSON.stringify(receipt, null, 2)}\n`)
   console.log(`RECORDED: ${epArg.toUpperCase()} ${cards.length} 張卡`)

@@ -336,13 +336,26 @@ function currentSha(root, relative) {
 // the producer re-verifies every claim it can recompute and never trusts the
 // runner's summary alone. `promotable` lists files that may already carry
 // this producer's planned bytes during a resumed promotion.
-export function verifyDraftAcceptance({ root, episodeArg, paths, acceptance, promotable = new Set() }) {
+export function verifyDraftAcceptance({ root, episodeArg, paths, acceptance, acceptancePath = null, promotable = new Set() }) {
   const rel = (file) => path.relative(root, file)
   const cardDirRel = path.relative(root, path.dirname(paths.card))
-  insist(acceptance?.schema_version === DRAFT_ACCEPTANCE_SCHEMA, `draft acceptance schema 須為 ${DRAFT_ACCEPTANCE_SCHEMA}`)
+  const v2=acceptance?.schema_version==='friday-draft-acceptance-v2'
+  insist(v2||acceptance?.schema_version === DRAFT_ACCEPTANCE_SCHEMA, `draft acceptance schema 須為 ${DRAFT_ACCEPTANCE_SCHEMA} 或受控V2`)
+  if(v2) {
+    insist(typeof acceptancePath==='string'&&acceptancePath.length>0,'V2 acceptance 須由producer固定原path讀入')
+    const checked=spawnSync(process.execPath,[path.join(root,'tools/lib/friday-signed-draft.mjs'),'--verify-acceptance','--episode',episodeArg,'--root',root,'--accepted',acceptancePath],{cwd:root,encoding:'utf8',timeout:120000})
+    insist(!checked.error&&checked.status===0,`V2原封包驗證失敗：${(checked.stderr??checked.error?.message??'').slice(-1000)}`)
+    let proof;try{proof=JSON.parse(checked.stdout)}catch{insist(false,'V2原封包回值不是唯一JSON')}
+    insist(proof?.status==='DRAFT_ARCHIVE_VERIFIED'&&proof.acceptance_value_digest===digestOf(acceptance),'V2原件與producer所讀接受收據不同')
+  }
   insist(acceptance.episode === episodeArg, 'draft acceptance 集號不符')
   const research = resolveFridayCardLifecycle(root, episodeArg).owner
-  if (research) insist(acceptance.lane === 'research-card' && acceptance.role === 'friday_carousel', 'research acceptance scope/role 不符')
+  const lifecycle=resolveFridayCardLifecycle(root,episodeArg)
+  const latestPath=path.join(root,lifecycle.directory,'latest.json')
+  const pinnedV2=regularFile(path.join(root,lifecycle.directory,'equivalence-mode.json'))
+    ||regularFile(latestPath)&&readJson(latestPath,'card latest').review_protocol==='friday-single-draft/v2'
+  insist(!research||!pinnedV2||v2,'V2已選定，不得降級為V1接受收據')
+  if (research) insist(v2?acceptance.authority?.lane === 'research-card' && acceptance.authority?.role === 'friday_carousel':acceptance.lane === 'research-card' && acceptance.role === 'friday_carousel', 'research acceptance scope/role 不符')
   insist(SHA.test(acceptance.subject ?? '') && digestOf(acceptance.output_sha256) === acceptance.subject, 'draft acceptance subject 不是其 output 清單的 digest')
   insist(SHA.test(acceptance.source_digest ?? '') && digestOf(acceptance.source_sha256) === acceptance.source_digest, 'draft acceptance source digest 不是其來源清單的 digest')
   const projectionMap = acceptance.draft_projection ?? {}
@@ -559,7 +572,7 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
       const windowOpen = Date.parse(`${checked.window.start}T09:00:00+08:00`)
       insist(now.getTime() < windowOpen, `預測窗 ${checked.window.start} 已開盤；開盤後發行不是事前預測，需人工裁定，不自動凍結`)
       const accepted = acceptedPath ? loadAcceptance(acceptedPath) : null
-      const verified = accepted ? verifyDraftAcceptance({ root, episodeArg, paths, acceptance: accepted.value }) : null
+      const verified = accepted ? verifyDraftAcceptance({ root, episodeArg, paths, acceptance: accepted.value, acceptancePath:accepted.relative }) : null
       const issuedAt = now.toISOString()
       const plan = buildPlan({ root, paths, projection, draftHtml: html, draftCard: card, issuedAt })
       const report = { status: 'READY', q1: checked.roster.q1_research_issuance.state,
@@ -593,7 +606,7 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
       const htmlState = state(paths.html)
       const cardState = state(paths.card)
       const promotable = new Set([...(htmlState === 'planned' ? ['html'] : []), ...(cardState === 'planned' ? ['card'] : [])])
-      const verified = verifyDraftAcceptance({ root, episodeArg, paths, acceptance: accepted.value, promotable })
+      const verified = verifyDraftAcceptance({ root, episodeArg, paths, acceptance: accepted.value, acceptancePath:accepted.relative, promotable })
       insist(isDeepStrictEqual(verified.reviewSha, prior.reviews), '審核原文在升格中途被改寫')
       const projection = readJson(paths.projection, 'draft-roster-projection.json')
       // A promoted file cannot be turned back into its draft; regenerate its

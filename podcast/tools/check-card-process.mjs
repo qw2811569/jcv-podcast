@@ -1,6 +1,8 @@
 #!/usr/bin/env node
+import { createRequire } from 'node:module'
 import { researchRoleFromArgs, restrictResearchPopulation, researchCardReceiptPath } from './lib/research-card-lane.mjs'
 import { resolveFridayCardLifecycle } from './lib/research-card-lane.mjs'
+import { isDeepStrictEqual } from 'node:util'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-card-process.mjs — §Z 矩陣裡「只能靠人」那幾條的收據制 gate（2026-08-04）
 //
@@ -90,7 +92,7 @@ try {
   cardArtifacts = discoverEpisodeArtifactRels(epDir).filter(isCarouselArtifactRel)
   if (researchRole) {
     if (researchRole.lifecycle) restrictResearchPopulation({ imageFiles: cardArtifacts.filter(rel => !CARD_HTML.test(rel)).map(rel => ({rel})), htmlFiles: cardArtifacts.filter(rel => CARD_HTML.test(rel)).map(rel => ({rel})) }, researchRole)
-    cardArtifacts = cardArtifacts.filter(rel => rel.startsWith(`${researchRole.scope}/`))
+    cardArtifacts = cardArtifacts.filter(rel => rel.startsWith(`${researchRole.scope}/`) && !(researchRole.review_rels??[]).includes(rel))
   }
 } catch (error) {
   console.error(`REFUSE: card artifact discovery 失敗：${error.message}`)
@@ -587,6 +589,11 @@ if (!fs.existsSync(receiptPath)) {
   process.exit(1)
 }
 const originalReceipt = JSON.parse(fs.readFileSync(fridayArtifactFileForPath(receiptPath), 'utf8'))
+let carouselMechanicalModule=null
+if(originalReceipt.reviews?.some(rev=>Object.hasOwn(rev,'mechanical_transition'))){
+  try{carouselMechanicalModule=await import('./lib/friday-mechanical-release.mjs')}
+  catch(error){console.error(`REFUSE: carousel mechanical reader load: ${error.message}`);process.exit(1)}
+}
 let r = originalReceipt
 try { if (!researchRole?.lifecycle && hasFridayCopy(podcastDir, epArg)) r = amendedProcessReceipt(podcastDir, epArg, r) }
 catch (error) { console.error(error.message); process.exit(1) }
@@ -595,6 +602,24 @@ let fail = 0
 
 // 一個 scope 收據的全部判定；`evidence=false` 只給 --release-rebind 預寫時用：
 // 那時兩份當版復核原文還沒寫，其餘每一項（含 drift）照樣要過。
+// Carousel-only typed reader. It reconstructs both original reviewers' payloads
+// from the artifacts leaf; the normal item/audience/valuation checks still run.
+function companionMechanicalProcessErrors(name,rev) {
+  try {
+    if(!['weekly_taiwan_watch','weekly_event_review'].includes(researchRole?.role))throw Error('fixed companion role required')
+    const {expectedFridayCompanionHumanReceipts}=createRequire(import.meta.url)('./lib/friday-companion-human-receipts.mjs')
+    const expected=expectedFridayCompanionHumanReceipts({podcastDir,episode:epArg,role:researchRole.role}).process.reviews[0]
+    return name===expected.scope&&isDeepStrictEqual(rev,expected)?[]:['companion mechanical process differs from the original pair']
+  }catch(error){return [`companion mechanical process: ${error.message}`]}
+}
+function carouselMechanicalProcessErrors(name, rev) {
+  try {
+    const {expectedFridayCarouselHumanReceipts}=carouselMechanicalModule
+    const expected=expectedFridayCarouselHumanReceipts({root:podcastDir,episodeArg:epArg}).process.reviews[0]
+    if(name!==expected.scope||!isDeepStrictEqual(rev,expected))return ['carousel mechanical process receipt differs from original pair']
+    return []
+  } catch(error) {return [`carousel mechanical process: ${error.message}`]}
+}
 function scopeErrors(name, cards, rev, { evidence = true } = {}) {
   const scopeRole = roleForScope(name)
 
@@ -675,7 +700,9 @@ function scopeErrors(name, cards, rev, { evidence = true } = {}) {
     }
   }
   if (reviewerIdentities.size < 2) bad.push(`reviewers 正規化後只有 ${reviewerIdentities.size} 個，設計／文案定案不得 solo（鐵律 7）`)
-  if (Object.hasOwn(rev, 'release_transition')) bad.push(...releaseTransitionErrors(name, rev, { evidence }))
+  if(rev.mechanical_transition?.schema_version==='friday-companion-human-materialization/v1')bad.push(...companionMechanicalProcessErrors(name,rev))
+  else if (Object.hasOwn(rev, 'mechanical_transition')) bad.push(...carouselMechanicalProcessErrors(name,rev))
+  else if (Object.hasOwn(rev, 'release_transition')) bad.push(...releaseTransitionErrors(name, rev, { evidence }))
   else if (episode >= FIRST_GENERIC_RELEASE_EPISODE && releaseStarted()) {
     // 升格一開始，Friday scope 只收 release_transition：任何其他形式綁到升格後 HTML 的收據，
     // 都分不出是當版復核還是把 sha 手搬過去。

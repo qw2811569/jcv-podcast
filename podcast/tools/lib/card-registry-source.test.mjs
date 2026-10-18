@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
-import { scopedCardRegistrySha, legacyPublishedCardRegistrySha, compatibleFridayBriefRegistrySha } from './card-registry-source.mjs'
+import { scopedCardRegistryBytes, scopedCardRegistrySha, legacyPublishedCardRegistrySha, compatibleFridayBriefRegistrySha } from './card-registry-source.mjs'
 
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 const save = (file, value) => fs.writeFileSync(file, `${JSON.stringify(value, null, 2)}\n`)
@@ -77,4 +77,18 @@ test('EP60 週五圖卡與已綁 brief 只容忍前一集週三上架，不容�
   save(file, registry)
   assert.notEqual(scopedCardRegistrySha(file, 'ep60'), cardSource)
   assert.equal(compatibleFridayBriefRegistrySha(file, 'ep60', boundBrief), null)
+})
+
+
+test('archive registry adapter reconstructs original scoped digest without discarding the raw source', t => {
+  const dir=fs.mkdtempSync(path.join(os.tmpdir(),'card-registry-archive-'))
+  t.after(()=>fs.rmSync(dir,{recursive:true,force:true}))
+  const file=path.join(dir,'episode-registry.json')
+  const registry={active_episode:'ep66',episodes:{ep65:{slot_type:'wed',status:'published'},ep66:{slot_type:'fri',status:'in_production',air_date:'2026-10-23'},ep67:{air_date:'2026-10-28'}}}
+  const raw=Buffer.from(JSON.stringify(registry))
+  fs.writeFileSync(file,raw)
+  assert.equal(sha(scopedCardRegistryBytes(raw,'ep66')),scopedCardRegistrySha(file,'ep66'))
+  assert.ok(fs.readFileSync(file).equals(raw))
+  registry.episodes.ep66.air_date='2026-10-30'
+  assert.notEqual(sha(scopedCardRegistryBytes(Buffer.from(JSON.stringify(registry)),'ep66')),scopedCardRegistrySha(file,'ep66'))
 })

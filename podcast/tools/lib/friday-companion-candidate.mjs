@@ -26,6 +26,7 @@ export function planFridayCompanionCandidate({ episode, airDate, role, input }) 
   // The original renderer chooses final typography and source labels. The outer
   // private namespace and explicit marker carry pending status, not public pixels.
   const html = renderWeeklyTaiwanWatchHtml(data, { reviewStatus: 'approved' })
+    .replace('<meta name="editorial-sha256"', '<meta name="reviewed-editorial-sha256"')
     .replace('<html ', '<html data-formal="false" data-review-candidate="true" ')
   return { schema_version: 'friday-companion-review-candidate/v1', episode, air_date: airDate, role,
     formal: false, review_status: 'pending', source_sha256, source_digest,

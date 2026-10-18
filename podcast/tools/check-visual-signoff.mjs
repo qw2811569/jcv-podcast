@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createRequire } from 'node:module'
 import { researchRoleFromArgs, restrictResearchPopulation, researchCardReceiptPath } from './lib/research-card-lane.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-visual-signoff.mjs — 人眼看過的 receipt（R33 §C3）
@@ -22,6 +23,7 @@ import { hasFridayCopy, resolveFridayCopy, amendedVisualReceipt } from './lib/fr
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { isDeepStrictEqual } from 'node:util'
 
 import { inspectCardOutputApplicability } from './lib/card-output-applicability.mjs'
 
@@ -126,8 +128,34 @@ if (!r.reviews) {
 
 const now = new Map(pngs.map((p) => [p.rel, p.sha256]))
 const covered = new Map()
+let carouselMechanicalModule=null
+if(r.reviews?.some(rev=>Object.hasOwn(rev,'mechanical_transition'))){
+  try{carouselMechanicalModule=await import('./lib/friday-mechanical-release.mjs')}
+  catch(error){console.error(`REFUSE: carousel mechanical reader load: ${error.message}`);process.exit(1)}
+}
+// Do not treat a typed marker or a combined reviewed_by string as two people.
+// Rebuild from the exact two original 1080/240 findings and signed image bytes.
+function companionMechanicalVisualErrors(rev) {
+  try {
+    if(!['weekly_taiwan_watch','weekly_event_review'].includes(researchRole?.role))throw Error('fixed companion role required')
+    const {expectedFridayCompanionHumanReceipts}=createRequire(import.meta.url)('./lib/friday-companion-human-receipts.mjs')
+    const expected=expectedFridayCompanionHumanReceipts({podcastDir,episode:epArg,role:researchRole.role}).visual.reviews[0]
+    return isDeepStrictEqual(rev,expected)?[]:['companion mechanical visual differs from the original pair']
+  }catch(error){return [`companion mechanical visual: ${error.message}`]}
+}
+function carouselMechanicalVisualErrors(rev) {
+  try {
+    const {expectedFridayCarouselHumanReceipts}=carouselMechanicalModule
+    const expected=expectedFridayCarouselHumanReceipts({root:podcastDir,episodeArg:epArg}).visual.reviews[0]
+    return isDeepStrictEqual(rev,expected)?[]:['carousel mechanical visual differs from original pair']
+  }catch(error){return [`carousel mechanical visual: ${error.message}`]}
+}
 for (const rev of r.reviews) {
   if (researchRole && rev.scope !== researchRole.scope) continue
+  if(Object.hasOwn(rev,'mechanical_transition')){
+    const errors=rev.mechanical_transition?.schema_version==='friday-companion-human-materialization/v1'?companionMechanicalVisualErrors(rev):carouselMechanicalVisualErrors(rev)
+    if(errors.length){for(const error of errors)console.error(`❌ ${error}`);fail+=errors.length;continue}
+  }
   if (!rev.reviewed_by) { console.error(`❌ ${rev.scope}: reviewed_by 是空的 — 沒有人負責就不是簽核`); fail += 1; continue }
   for (const p of rev.pngs) covered.set(p.rel, { sha: p.sha256, by: rev.reviewed_by, at: rev.reviewed_at, scope: rev.scope })
 }

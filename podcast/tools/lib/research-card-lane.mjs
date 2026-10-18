@@ -79,7 +79,7 @@ export function restrictResearchPopulation(population,role) {
  // Undeclared extra pixels/HTML in this role cannot be hidden by the selector.
  const extra=[...population.imageFiles,...population.htmlFiles].filter(f=>inScope(f.rel)&&!role.rels.includes(f.rel))
  if(extra.length)throw Error(`RESEARCH_CARD_UNDECLARED_OUTPUT ${extra.map(f=>f.rel).join(',')}`)
- return {...population,imageFiles:filter(population.imageFiles),htmlFiles:filter(population.htmlFiles)}
+ return {...population,imageFiles:filter(population.imageFiles).filter(file=>!(role.review_rels??[]).includes(file.rel)),htmlFiles:filter(population.htmlFiles)}
 }
 
 // Closed companion ownership, independent of the carousel lifecycle. Binding an
@@ -132,6 +132,8 @@ function fridayCompanionPopulation(root, episode, role) {
  const rebuilt=buildWeeklyTaiwanWatch(input,{requireApproval:true}), cardRoles=seriesRolesFromCards(rebuilt.cards)
  if(cardRoles.length<4 || cardRoles.length>9 || cardRoles[0]!=='cover' || new Set(cardRoles).size!==cardRoles.length)throw Error('RESEARCH_CARD_CARD_COUNT')
  const descriptor={feed:`${scope}/calendar-feed.json`,calendar:`${scope}/calendar.json`,editorial:`${scope}/editorial.json`,card_data:`${scope}/card-data.json`,html:`${scope}/${seriesHtmlFilename(label,profile)}`,cards:Object.fromEntries(cardRoles.map((r,i)=>[r,`${scope}/${seriesCardFilename(label,i+1,r,profile)}`]))}
+ const currentState=exists(checked(root,`${lifecycle.directory}/latest.json`))?json(root,`${lifecycle.directory}/latest.json`):null
+ if(currentState?.review_protocol==='friday-final-candidate/v1')descriptor.thumbnails=Object.fromEntries(Object.entries(descriptor.cards).map(([key,rel])=>[key,`${path.posix.dirname(rel)}/240/${path.posix.basename(rel)}`]))
  const manifest=json(root,`${episode}/deliverables.json`)
  if(manifest.schema_version!==1 || manifest.episode!==Number(episode.slice(2)) || manifest.slot!=='fri' || !isDeepStrictEqual(manifest.artifacts?.[role],descriptor))throw Error('RESEARCH_CARD_MANIFEST_DRIFT')
  const sourceRefs=['tools/episode-types.json','data/weekly-taiwan-watch-authorities.json',...['feed','calendar','editorial','card-data'].map(name=>`tools/weekly-taiwan-watch.${name}.schema.json`)]
@@ -143,7 +145,19 @@ function fridayCompanionPopulation(root, episode, role) {
  }
  if(fs.readFileSync(checked(root,`${episode}/${descriptor.card_data}`),'utf8')!==serializeJson(rebuilt))throw Error('RESEARCH_CARD_DATA_DRIFT')
  const html=fs.readFileSync(checked(root,`${episode}/${descriptor.html}`),'utf8')
- if(html!==renderWeeklyTaiwanWatchHtml(rebuilt,{reviewStatus:input.editorial.review.status}))throw Error('RESEARCH_CARD_HTML_DRIFT')
+ let candidateProof=null
+ if(html!==renderWeeklyTaiwanWatchHtml(rebuilt,{reviewStatus:input.editorial.review.status})) {
+  // A reviewed final-layout candidate displays the archived editorial input
+  // hash. Approval only changes metadata; recomputing that visible hash would
+  // change what both reviewers saw. Only the exact typed producer output is
+  // allowed to retain that original provenance label.
+  const state=exists(checked(root,`${lifecycle.directory}/latest.json`))?json(root,`${lifecycle.directory}/latest.json`):null
+  if(state?.review_protocol!=='friday-final-candidate/v1')throw Error('RESEARCH_CARD_HTML_DRIFT')
+  const proof=require('./friday-companion-promotion.mjs').verifyFridayCompanionPromotion({podcastDir:root,episode,role})
+  candidateProof=proof
+  if(proof.candidate_manifest_sha256!==state.candidate_manifest_sha256
+    || proof.after[`${episode}/${descriptor.html}`]?.sha256!==crypto.createHash('sha256').update(html).digest('hex'))throw Error('RESEARCH_CARD_HTML_DRIFT')
+ }
  assertWeeklyTaiwanWatchVisualLock(html)
  if(role==='weekly_event_review') {
   const {resolvePriorFriday,ambiguousPriorFridayMessage}=require('./previous-friday.mjs')
@@ -165,6 +179,12 @@ function fridayCompanionPopulation(root, episode, role) {
  }
  if(new Set(pngHashes).size!==pngHashes.length)throw Error('RESEARCH_CARD_DUPLICATE_PIXELS')
  const rels=[descriptor.html,...Object.values(descriptor.cards)]
+ if(candidateProof) {
+  const expectedThumbs=Object.values(descriptor.cards).map(rel=>`${path.posix.dirname(rel)}/240/${path.posix.basename(rel)}`)
+  const proofThumbs=candidateProof.pixels_unchanged.filter(x=>x.canonical.includes('/240/')).map(x=>x.canonical.slice(episode.length+1))
+  if(!isDeepStrictEqual(proofThumbs,expectedThumbs))throw Error('RESEARCH_CARD_THUMBNAIL_INVENTORY')
+  rels.push(...expectedThumbs)
+ }
  const sources=[descriptor.feed,descriptor.calendar,descriptor.editorial,descriptor.card_data]
  for(const name of ['source-map.json','prepare-receipt.json'])if(exists(checked(root,`${episode}/${scope}/${name}`)))sources.push(`${scope}/${name}`)
  // Raw receipts are authoritative inputs when the feed declares them.
@@ -174,7 +194,7 @@ function fridayCompanionPopulation(root, episode, role) {
   if(crypto.createHash('sha256').update(fs.readFileSync(checked(root,`${episode}/${rel}`))).digest('hex')!==source.raw_sha256)throw Error('RESEARCH_CARD_RAW_DRIFT')
   sources.push(rel)
  }
- const population={role,rels,scope,html:descriptor.html,descriptor,sources:[...new Set(sources)],sourceRefs,lifecycle,research}
+ const population={role,rels,...(candidateProof?{review_rels:Object.values(descriptor.thumbnails)}:{}),scope,html:descriptor.html,descriptor,sources:[...new Set(sources)],sourceRefs,lifecycle,research}
  restrictResearchPopulation(inspectCardOutputApplicability(checked(root,episode)),population)
  return population
 }

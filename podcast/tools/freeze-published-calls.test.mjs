@@ -1179,3 +1179,125 @@ test('R4 freeze matrix disclosure reads material star KY through shared visible-
  const published=JSON.parse(fs.readFileSync(path.join(root,'ep46/published-calls.json')))
  assert.equal(published.disclosure.find(r=>r.code==='4763').name,'材料-KY')
 })
+
+// R2: actual CLI import must be inert; restoring top-level main makes this fail.
+test('R2 freezer actual import does not exit or inspect the caller argv', () => {
+  const url = new URL('./freeze-published-calls.mjs', import.meta.url).href
+  const probe = spawnSync(process.execPath, ['--input-type=module', '-e',
+    `await import(${JSON.stringify(url)}); console.log('IMPORT_RETURNED')`], {encoding:'utf8'})
+  assert.equal(probe.status, 0, probe.stderr)
+  assert.equal(probe.stdout, 'IMPORT_RETURNED\n')
+  assert.equal(probe.stderr, '')
+})
+
+function treeBytes(root) {
+  const rows = {}
+  function walk(dir) {
+    for (const entry of fs.readdirSync(dir, {withFileTypes:true})) {
+      const file=path.join(dir,entry.name), rel=path.relative(root,file)
+      if (entry.isSymbolicLink()) { rows[rel]=`link:${fs.readlinkSync(file)}`; continue }
+      if (entry.isDirectory()) walk(file)
+      else rows[rel]=sha256(file)
+    }
+  }
+  walk(root)
+  return rows
+}
+
+test('R2 inspection is write-free and byte-identical to actual CLI snapshot', async t => {
+  const root=fixture()
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
+  const out=path.join(root,'ep46/published-calls.json')
+  fs.rmSync(out,{force:true})
+  const before=treeBytes(root)
+  const inspected=run(root,['--inspect'])
+  assert.equal(inspected.status,0,inspected.stderr)
+  assert.deepEqual(treeBytes(root),before,'inspection must not write snapshot/issuance/scratch into root')
+  const snapshot=JSON.parse(inspected.stdout)
+  assert.equal(snapshot.episode,'EP46')
+  const frozen=run(root)
+  assert.equal(frozen.status,0,frozen.stderr)
+  assert.equal(inspected.stdout,fs.readFileSync(out,'utf8'))
+  const {inspectExpectedPublishedSnapshot}=await import('./lib/friday-published-inspection.mjs')
+  const postFreeze=treeBytes(root)
+  const result=await inspectExpectedPublishedSnapshot({root,episodeArg:'ep46'})
+  assert.deepEqual(result.bytes,fs.readFileSync(out))
+  assert.deepEqual(result.snapshot,snapshot)
+  assert.deepEqual(treeBytes(root),postFreeze)
+})
+
+test('R2 expected snapshot comparison rejects every semantic or public byte drift', async t => {
+  const root=fixture()
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
+  const out=path.join(root,'ep46/published-calls.json')
+  fs.rmSync(out,{force:true})
+  const frozen=run(root)
+  assert.equal(frozen.status,0,frozen.stderr)
+  const bytes=fs.readFileSync(out), original=JSON.parse(bytes)
+  const {verifyExpectedPublishedSnapshot}=await import('./lib/friday-published-inspection.mjs')
+  assert.equal((await verifyExpectedPublishedSnapshot({root,episodeArg:'ep46'})).snapshot.episode,'EP46')
+  for (const [field,edit] of [
+    ['signal',s=>{s.calls[0].signal='SYNTHETIC TAMPER'}],
+    ['status',s=>{s.calls[0].status='SYNTHETIC TAMPER'}],
+    ['qualifier',s=>{s.calls[0].issuance_qualifiers=['SYNTHETIC TAMPER']}],
+    ['disclosure',s=>{s.disclosure[0].name='SYNTHETIC TAMPER'}],
+    ['profile',s=>{s.calls[0].contract_profile='SYNTHETIC TAMPER'}],
+    ['window',s=>{s.window.end='2026-10-30'}],
+    ['PNG',s=>{s.assets[0].sha256='0'.repeat(64)}],
+    ['public chain',s=>{s.published_versions=[{published_at:'SYNTHETIC TAMPER'}]}],
+  ]) {
+    await t.test(field,async()=>{
+      const tampered=structuredClone(original);edit(tampered);writeJson(out,tampered)
+      await assert.rejects(verifyExpectedPublishedSnapshot({root,episodeArg:'ep46'}),/PUBLISHED_(BYTES|HISTORY)/u)
+    })
+  }
+  fs.writeFileSync(out,bytes)
+})
+
+test('R2 inspection rejects force, temporal proof overrides and published lock without writes',async t=>{
+  const root=fixture()
+  t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
+  const out=path.join(root,'ep46/published-calls.json')
+  fs.rmSync(out,{force:true})
+  const before=treeBytes(root)
+  assert.equal(run(root,['--inspect','--force']).status,2)
+  const {inspectExpectedPublishedSnapshot}=await import('./lib/friday-published-inspection.mjs')
+  await assert.rejects(inspectExpectedPublishedSnapshot({root,episodeArg:'ep46',priorVersions:[]}),/unknown option/)
+  assert.deepEqual(treeBytes(root),before)
+  assert.equal(run(root).status,0)
+  const published=JSON.parse(fs.readFileSync(out));published.published_at='2026-10-23T12:00:00Z';writeJson(out,published)
+  const locked=treeBytes(root)
+  await assert.rejects(inspectExpectedPublishedSnapshot({root,episodeArg:'ep46'}),/已標 published_at/)
+  assert.deepEqual(treeBytes(root),locked)
+})
+
+test('R2 inspection keeps actual browser ticker and font gates before all writes',async t=>{
+  await t.test('rendered-only undeclared ticker',st=>{
+    const f=publicFixture(st)
+    const before=fs.readFileSync(f.htmlPath,'utf8')
+    fs.writeFileSync(f.htmlPath,before.replace('</body>',`<script>document.body.insertAdjacentHTML('beforeend','<p>6670</p>')</script></body>`))
+    const tree=treeBytes(f.root)
+    const result=runEpisode(f.root,'ep99',['--inspect','--policy','thesis-led-public-issuance-v1'])
+    assert.notEqual(result.status,0)
+    assert.match(result.stderr,/forecast role.*6670/u)
+    assert.deepEqual(treeBytes(f.root),tree)
+  })
+  await t.test('dynamic FontFace',st=>{
+    const f=publicFixture(st)
+    const before=fs.readFileSync(f.htmlPath,'utf8')
+    fs.writeFileSync(f.htmlPath,before.replace('</body>',`<script>document.fonts.add(new FontFace('R2Injected','local("Arial")'))</script></body>`))
+    const tree=treeBytes(f.root)
+    const result=runEpisode(f.root,'ep99',['--inspect','--policy','thesis-led-public-issuance-v1'])
+    assert.notEqual(result.status,0)
+    assert.match(result.stderr,/動態 FontFace API 不允許/u)
+    assert.deepEqual(treeBytes(f.root),tree)
+  })
+  await t.test('selection preview only, never issuance writer',st=>{
+    const f=publicFixture(st), before=treeBytes(f.root)
+    const result=runEpisode(f.root,'ep99',['--inspect','--policy','thesis-led-public-issuance-v1'])
+    assert.equal(result.status,0,result.stderr)
+    assert.equal(JSON.parse(result.stdout).public_issuance.policy.cli,'thesis-led-public-issuance-v1')
+    assert.deepEqual(treeBytes(f.root),before)
+    assert.deepEqual(stubFreezeCalls(f.root),[])
+  })
+})

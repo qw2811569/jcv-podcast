@@ -59,7 +59,7 @@ const seriesDir = cli['series-dir']
 let outDir = cli['out-dir'] ? path.resolve(process.cwd(), cli['out-dir']) : seriesDir
 const cardDataPath = path.join(seriesDir, CARD_DATA_FILE)
 
-let candidate = null, candidateFd = null
+let candidate = null, candidateFd = null, candidateSourceMap = null, candidateRawSources = new Map()
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const regularBytes = file => { const stat=fs.lstatSync(file); if(!stat.isFile()||stat.isSymbolicLink()||stat.nlink!==1)throw Error('CANDIDATE_OUTPUT_UNSAFE');return fs.readFileSync(file) }
@@ -79,6 +79,8 @@ try {
   if (cli.layout) {
     const contract=loadEpisodeContract({podcastDir:root,episodeArg:episode.dirName})
     if(contract.slotType!=='fri'||path.resolve(seriesDir)!==path.join(episode.dir,profile.seriesDirName))throw Error('CANDIDATE_FIXED_SOURCE_REQUIRED')
+    candidateSourceMap=fs.existsSync(path.join(seriesDir,'source-map.json'))?regularBytes(path.join(seriesDir,'source-map.json')):null
+    for(const source of input.feed.sources)if(source.raw_sha256){if(!/^[a-f0-9]{64}$/u.test(source.raw_sha256))throw Error('CANDIDATE_RAW_SHA');const rel=`raw/${source.raw_sha256}.json`,raw=regularBytes(path.join(seriesDir,rel));if(hash(raw)!==source.raw_sha256)throw Error('CANDIDATE_RAW_DRIFT');candidateRawSources.set(rel,raw)}
     candidate=planFridayCompanionCandidate({episode:episode.dirName,airDate:contract.registry.air_date,role:profile.scopeId,input})
     outDir=path.join(root,candidate.directory)
     let cursor=root
@@ -90,9 +92,12 @@ try {
     const manifestPath=path.join(outDir,'candidate-manifest.json')
     if(fs.existsSync(manifestPath)) {
       const old=JSON.parse(regularBytes(manifestPath))
-      const expectedFiles=[seriesHtmlFilename(episode.label,profile),'render-qa.json','inputs/calendar-feed.json','inputs/calendar.json','inputs/editorial.json','inputs/card-data.json',...seriesRolesFromCards(expected.cards).flatMap((r,i)=>{const name=seriesCardFilename(episode.label,i+1,r,profile);return [name,`240/${name}`]})].sort()
+      const expectedFiles=[seriesHtmlFilename(episode.label,profile),'render-qa.json','inputs/calendar-feed.json','inputs/calendar.json','inputs/editorial.json','inputs/card-data.json',...(candidateSourceMap!==null?['inputs/source-map.json']:[]),...[...candidateRawSources.keys()].map(rel=>`inputs/${rel}`),...seriesRolesFromCards(expected.cards).flatMap((r,i)=>{const name=seriesCardFilename(episode.label,i+1,r,profile);return [name,`240/${name}`]})].sort()
       if(old.schema_version!=='friday-companion-review-candidate/v1'||old.source_digest!==candidate.source_digest||old.formal!==false||old.review_status!=='pending'||JSON.stringify(Object.keys(old.outputs??{}).sort())!==JSON.stringify(expectedFiles))throw Error('CANDIDATE_MANIFEST_DRIFT')
       for(const [rel,ref]of Object.entries(old.outputs)){const raw=regularBytes(path.join(outDir,rel));if(raw.length!==ref.bytes||hash(raw)!==ref.sha256)throw Error('CANDIDATE_OUTPUT_DRIFT')}
+      if(regularBytes(path.join(outDir,seriesHtmlFilename(episode.label,profile))).toString('utf8')!==candidate.html)throw Error('CANDIDATE_HTML_DRIFT')
+      if(candidateSourceMap!==null&&!regularBytes(path.join(outDir,'inputs/source-map.json')).equals(candidateSourceMap))throw Error('CANDIDATE_SOURCE_MAP_DRIFT')
+      for(const [rel,raw]of candidateRawSources)if(!regularBytes(path.join(outDir,'inputs',rel)).equals(raw))throw Error('CANDIDATE_RAW_DRIFT')
       console.log(`CANDIDATE_ALREADY_COMPLETE ${candidate.directory}`);process.exit(0)
     }
   }
@@ -214,9 +219,12 @@ try {
     if(planFridayCompanionCandidate({episode:episode.dirName,airDate:candidate.air_date,role:candidate.role,input:current}).source_digest!==candidate.source_digest||fs.readFileSync(cardDataPath,'utf8')!==candidate.card_data)throw Error('CANDIDATE_SOURCE_DRIFT')
     fs.mkdirSync(path.join(outDir,'inputs'),{recursive:true,mode:0o700})
     for(const [name,raw]of Object.entries({'calendar-feed.json':input.feedRaw,'calendar.json':input.calendarRaw,'editorial.json':input.editorialRaw,'card-data.json':candidate.card_data}))fs.writeFileSync(path.join(outDir,'inputs',name),raw,{mode:0o600})
-    const rels=[path.basename(htmlPath),'render-qa.json','inputs/calendar-feed.json','inputs/calendar.json','inputs/editorial.json','inputs/card-data.json',...renderQa.cards.flatMap(card=>[card.file,card.thumbnail])]
+    if(candidateSourceMap!==null){if(!regularBytes(path.join(seriesDir,'source-map.json')).equals(candidateSourceMap))throw Error('CANDIDATE_SOURCE_MAP_DRIFT');fs.writeFileSync(path.join(outDir,'inputs/source-map.json'),candidateSourceMap,{mode:0o600})}
+    else if(fs.existsSync(path.join(seriesDir,'source-map.json')))throw Error('CANDIDATE_SOURCE_MAP_DRIFT')
+    for(const [rel,raw]of candidateRawSources){if(!regularBytes(path.join(seriesDir,rel)).equals(raw))throw Error('CANDIDATE_RAW_DRIFT');fs.mkdirSync(path.dirname(path.join(outDir,'inputs',rel)),{recursive:true,mode:0o700});fs.writeFileSync(path.join(outDir,'inputs',rel),raw,{mode:0o600})}
+    const rels=[path.basename(htmlPath),'render-qa.json','inputs/calendar-feed.json','inputs/calendar.json','inputs/editorial.json','inputs/card-data.json',...(candidateSourceMap!==null?['inputs/source-map.json']:[]),...[...candidateRawSources.keys()].map(rel=>`inputs/${rel}`),...renderQa.cards.flatMap(card=>[card.file,card.thumbnail])]
     const outputs=Object.fromEntries(rels.map(rel=>{const raw=regularBytes(path.join(outDir,rel));return [rel,{sha256:hash(raw),bytes:raw.length}]}))
-    const manifest={schema_version:candidate.schema_version,episode:candidate.episode,air_date:candidate.air_date,role:candidate.role,formal:false,review_status:'pending',source_digest:candidate.source_digest,source_sha256:candidate.source_sha256,outputs}
+    const manifest={schema_version:candidate.schema_version,episode:candidate.episode,air_date:candidate.air_date,role:candidate.role,formal:false,review_status:'pending',created_at:new Date().toISOString(),source_digest:candidate.source_digest,source_sha256:candidate.source_sha256,outputs}
     const temp=path.join(outDir,`candidate-manifest.${process.pid}.tmp`)
     fs.writeFileSync(temp,serializeJson(manifest),{flag:'wx',mode:0o600});fs.renameSync(temp,path.join(outDir,'candidate-manifest.json'))
     console.log(`REVIEW_CANDIDATE_ONLY ${candidate.directory}`)
