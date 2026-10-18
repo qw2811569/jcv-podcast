@@ -28,4 +28,4 @@ Notion只走既有syncRecordingNotion。候選DB由本人指定且不得等於�
 
 R7 author 原 r0 重讀：`capture-author --revision 0` 先驗當前 staged/brief/output 與原 author receipt。已註冊的原 capture manifest/三檔必須 exact；context 鏈只能從該 revision 的 history subject 回溯到同一不可變原件。手機 r1 後仍只回讀原 r0，不覆寫 current、卡片預覽、checks、selection、history 或修稿額度；相同 subject 仍沿原 `EXACT_NOOP`。不放行改過的原件、symlink、未知祖先或失敗的 author gate。B context 後的 operator re-import 及 HTTP stale gate 維持原拒絕語意。
 
-`.writer` 界線：直接 `registerCandidate` function 不自行持鎖；operator CLI 與 HTTP adapter 皆持鎖。任一持鎖程序硬退出可能遺留 `.writer`，候選 rename 前中斷也可能遺留 `.tmp` 而受原白名單拒絕。本修不刪鎖、不回收 `.tmp`、不提供通用恢復，不代表正式 author／手機 native 驗收。
+`.writer` 界線：直接 `registerCandidate` function 不自行持鎖；operator CLI 與 HTTP adapter 共用 Linux kernel flock（本機 Python3/fcntl），持久保留 mode0700 `.writer` 與只追加的 protocol/owner/done 收據。只有已接線的 register、capture-author、可信 app 收件，在相同 root/inode/owner、request digest、來源與 config/state preimage 下可有限續接；不刪鎖、不靠 PID/age 認死、不追認 legacy 空鎖或 unknown `.tmp`。state 已提交但 done 未完成、協定/收據寫一半仍 fail closed，不是通用 crash 恢復。升級後舊版 mkdir writer 會安全拒絕這個 root，回退須另備相容方案，不能直接換回舊程式或刪持久鎖。這不代表正式 author／手機 native 已驗收。

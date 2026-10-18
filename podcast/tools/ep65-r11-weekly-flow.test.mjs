@@ -57,7 +57,16 @@ function fixture(t, weekly = true, sector = false, correction = false) {
   // producer dependency resolution. Only this unique SYNTHETIC tree is owned.
   const root = fs.mkdtempSync(path.join(HERE, '../review/claude-app-skills-pilot-2026-10-16/ep65-r11-weekly-SYNTHETIC-'))
   t.after(() => {
-    assert.equal(fs.existsSync(path.join(root, 'data/ep65-flow/.writer')), false, `Lock preserved; inspect SYNTHETIC fixture ${root}`)
+    const lock = path.join(root, 'data/ep65-flow/.writer')
+    if (fs.existsSync(lock)) {
+      assert.equal(fs.lstatSync(lock).isSymbolicLink(), false)
+      assert.equal(doc(root, 'data/ep65-flow/.writer/protocol.json').schema, 'ep65-writer-kernel/1')
+      const names = fs.readdirSync(lock), owners = names.filter(name => name.endsWith('.owner.json'))
+      assert.ok(owners.length > 0, `Missing writer receipt; inspect SYNTHETIC fixture ${root}`)
+      assert.equal(names.length, 1 + 2 * owners.length)
+      for (const name of owners) assert.deepEqual(JSON.parse(fs.readFileSync(path.join(lock, name.replace('.owner.', '.done.')))), { ownerSha: sha(fs.readFileSync(path.join(lock, name))) })
+      return // Preserve this owned SYNTHETIC tree and every persistent lock receipt.
+    }
     fs.rmSync(root, { recursive: true, force: true })
   })
   const packageDirectory = path.join(root, 'package')

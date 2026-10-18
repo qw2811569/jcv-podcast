@@ -80,11 +80,14 @@ test('missing disabled/wrong-host Skill provider and protection/lock fail closed
     assert.equal((await send(f)).status, 503); assert.equal(snapshot(f).appIntake.enabled, false)
   }
   fs.writeFileSync(cp, JSON.stringify(original))
-  fs.mkdirSync(path.join(f.root, 'data/ep65-flow/.writer'))
-  assert.equal((await send(f)).error, 'FLOW_BUSY_NO_LOCK_STEAL')
-  fs.rmdirSync(path.join(f.root, 'data/ep65-flow/.writer'))
-  fs.mkdirSync(path.join(f.root, 'ep65')); fs.writeFileSync(path.join(f.root, 'ep65/recording-binding.json'), '{}')
-  assert.equal((await send(f)).error, 'RECORDED_OR_AUTHOR_BUSY')
+  // Legacy unknown owner and recorded protection use separate roots; neither lock is deleted.
+  const blocked = fixture(t), lock = path.join(blocked.root, 'data/ep65-flow/.writer')
+  fs.mkdirSync(lock); const originalLock = fs.lstatSync(lock)
+  assert.equal((await send(blocked)).error, 'FLOW_BUSY_NO_LOCK_STEAL')
+  assert.equal(fs.lstatSync(lock).ino, originalLock.ino)
+  const recorded = fixture(t)
+  fs.mkdirSync(path.join(recorded.root, 'ep65')); fs.writeFileSync(path.join(recorded.root, 'ep65/recording-binding.json'), '{}')
+  assert.equal((await send(recorded)).error, 'RECORDED_OR_AUTHOR_BUSY')
   assert.equal(snapshot(f).candidates.length, 0)
 })
 test('phone r1 consumes the same total revision budget; app cannot add another r1', async t => {
@@ -197,7 +200,7 @@ test('actual adapter throw before register state save releases its own lock and 
   }
   try { failed = await send(f) } finally { fs.renameSync = rename }
   assert.equal(injected, true); assert.equal(failed.ok, false); assert.equal(failed.error, 'INJECTED_REGISTER_STATE_RENAME')
-  assert.equal(fs.existsSync(path.join(f.root, 'data/ep65-flow/.writer')), false)
+  assert.equal(fs.existsSync(path.join(f.root, 'data/ep65-flow/.writer/protocol.json')), true)
   assert.equal(snapshot(f).candidates.length, 0)
   const restored = await send(f); assert.equal(restored.ok, true, JSON.stringify(restored))
   assert.equal(snapshot(f).candidates[0].contentSha, restored.contentSha)

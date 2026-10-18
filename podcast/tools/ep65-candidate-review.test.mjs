@@ -279,12 +279,20 @@ test('E2 projection receipt mismatches and original candidate tampering never au
  assert.equal(f.activity.models.length,3);assert.equal(f.activity.external,0)
 })
 
+function holdFixtureWriter(root) {
+ const fd=fs.openSync(path.join(root,'data/ep65-flow/.writer'),fs.constants.O_RDONLY|fs.constants.O_DIRECTORY|fs.constants.O_NOFOLLOW)
+ const claim=spawnSync('python3',['-I','-c','import fcntl\nfcntl.flock(3,fcntl.LOCK_EX|fcntl.LOCK_NB)'],{stdio:['ignore','ignore','pipe',fd],timeout:10000})
+ if(claim.error||claim.signal||claim.status!==0){fs.closeSync(fd);assert.fail('SYNTHETIC writer lock could not be acquired')}
+ return ()=>fs.closeSync(fd)
+}
+
 test('E2 accepted review retries a busy or stale gate on next tick with zero new paid calls (SYNTHETIC actual checker)',async t=>{
- const f=fixture(t),lock=path.join(f.root,'data/ep65-flow/.writer'),runner=f.options.runner
- f.options.runner=async(file,args,options)=>{const r=await runner(file,args,options);if(file==='/bin/bash'&&path.basename(args.at(-1)).startsWith('confirm-'))fs.mkdirSync(lock);return r}
+ let releaseLock=null;t.after(()=>{releaseLock?.();releaseLock=null})
+ const f=fixture(t),runner=f.options.runner
+ f.options.runner=async(file,args,options)=>{const r=await runner(file,args,options);if(file==='/bin/bash'&&path.basename(args.at(-1)).startsWith('confirm-'))releaseLock=holdFixtureWriter(f.root);return r}
  const first=await reviewFixture(f);assert.match(JSON.stringify(first),/FLOW_BUSY_NO_LOCK_STEAL/);assert.equal(f.activity.models.length,3)
  assert.equal(snapshot({root:f.root}).candidates[0].checks.status,'NOT_RUN')
- fs.rmdirSync(lock);f.options.runner=runner // Release only this fixture's held synthetic lock.
+ releaseLock();releaseLock=null;f.options.runner=runner // Close only this fixture's held kernel descriptor; retain every receipt.
  const paid=fs.readFileSync(path.join(f.sandbox,'data/delivery-jobs/ep65/latest.json')),review=fs.readFileSync(path.join(f.sandbox,'ep65/cowork/review.md'))
  const second=await reviewFixture(f);assert.ok(second.gate?.checks,JSON.stringify(second));assert.equal(second.model_calls,0)
  const current=snapshot({root:f.root}).candidates[0];assert.equal(current.checks.status,'BLOCKED');assert.equal(f.activity.models.length,3)
@@ -377,10 +385,11 @@ test('R5 D actual process exit after durable fence write recovers r1 without a p
 
 // Regression for the exact cloud finding 4305583519, not paid/model evidence.
 test('R5 root accepted pure-gate retry refuses owner review edits without new paid models (SYNTHETIC)',async t=>{
- const f=fixture(t),lock=path.join(f.root,'data/ep65-flow/.writer'),runner=f.options.runner
- f.options.runner=async(file,args,options)=>{const r=await runner(file,args,options);if(file==='/bin/bash'&&path.basename(args.at(-1)).startsWith('confirm-'))fs.mkdirSync(lock);return r}
+ let releaseLock=null;t.after(()=>{releaseLock?.();releaseLock=null})
+ const f=fixture(t),runner=f.options.runner
+ f.options.runner=async(file,args,options)=>{const r=await runner(file,args,options);if(file==='/bin/bash'&&path.basename(args.at(-1)).startsWith('confirm-'))releaseLock=holdFixtureWriter(f.root);return r}
  const first=await reviewFixture(f);assert.match(JSON.stringify(first),/FLOW_BUSY_NO_LOCK_STEAL/);assert.equal(f.activity.models.length,3)
- fs.rmdirSync(lock);f.options.runner=runner
+ releaseLock();releaseLock=null;f.options.runner=runner
  const review=path.join(f.sandbox,'ep65/cowork/review.md'),paidPath=path.join(f.sandbox,'data/delivery-jobs/ep65/latest.json'),paid=fs.readFileSync(paidPath)
  fs.appendFileSync(review,'\nSYNTHETIC unknown owner addition');const changed=fs.readFileSync(review)
  const second=await reviewFixture(f)

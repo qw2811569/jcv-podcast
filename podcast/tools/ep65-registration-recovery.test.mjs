@@ -48,7 +48,7 @@ test('R8 actual adapter exception releases only its own lock and retries known t
  const f=fixture(),rn=fs.renameSync;let failed
  fs.renameSync=(a,b)=>{if(String(b).includes('/candidates/B/')&&String(b).endsWith('title-and-description.md'))throw Error('R8_BEFORE_RENAME');return rn(a,b)}
  try{failed=await send(f)}finally{fs.renameSync=rn}
- assert.equal(failed.error,'R8_BEFORE_RENAME');assert.equal(fs.existsSync(path.join(f.root,'data/ep65-flow/.writer')),false)
+ assert.equal(failed.error,'R8_BEFORE_RENAME');assert.equal(fs.existsSync(path.join(f.root,'data/ep65-flow/.writer/protocol.json')),true)
  const dir=target(f),tmp=fs.readdirSync(dir).find(n=>n.endsWith('.tmp')),before=pin(path.join(dir,tmp))
  const r=await send(f);assert.equal(r.ok,true,JSON.stringify(r));assert.deepEqual(pin(path.join(dir,tmp)),before)
 })
@@ -71,10 +71,12 @@ test('R8 unknown tmp, altered known tmp, symlink, hardlink, actor/request/state 
   assert.equal(snapshot(f).candidates.length,0)
  })
 })
-test('R8 real CLI and HTTP adapter hard exits retain original writer and remain busy without deleting locks',async t=>{
+test('R24 legacy empty writer remains busy for CLI and adapter without deleting original lock',async t=>{
  for(const transport of ['CLI','HTTP-adapter'])await t.test(transport,async()=>{
-  const f=fixture(),received=intake(f);child(f,received.manifestPath,'complete',transport==='CLI',transport==='HTTP-adapter')
-  const lock=path.join(f.root,'data/ep65-flow/.writer'),before=fs.lstatSync(lock),dir=target(f)
+  const f=fixture(),received=intake(f);child(f,received.manifestPath,'complete')
+  // Model the pre-protocol empty directory; current hard-exit recovery is tested in ep65-writer-recovery.test.mjs.
+  const lock=path.join(f.root,'data/ep65-flow/.writer');fs.mkdirSync(lock)
+  const before=fs.lstatSync(lock),dir=target(f)
   const originals=Object.fromEntries(fs.readdirSync(dir).map(n=>[n,pin(path.join(dir,n))]))
   const cli=spawnSync(process.execPath,[new URL('./ep65-flow.mjs',import.meta.url).pathname,'register','--root',f.root,'--candidate',received.manifestPath],{encoding:'utf8',timeout:60000})
   assert.match(cli.stdout,/FLOW_BUSY_NO_LOCK_STEAL/)

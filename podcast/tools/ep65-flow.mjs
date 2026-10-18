@@ -13,6 +13,7 @@ import { inspectCoworkHandoff } from './run-cowork-handoff.mjs'
 import { checkRecordingReady } from './check-recording-ready.mjs'
 import { planCandidateAdoption, adoptCandidateTransaction, rollbackCandidateAdoption, planSha, armEp65Comparison, inspectEp65ComparisonIntent, renderCandidateSectorPreview, renderCandidateWeeklyPreview } from './ep65-candidate-consumer.mjs'
 import { appIntakeCapability, appReceiveInput, receiveAppOriginals } from './ep65-app-receive.mjs'
+import { withEp65WriterLock } from './ep65-writer-lock.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 const MiB = 1024 ** 2
@@ -65,11 +66,28 @@ function write(p, value, durable = false, plannedTemp = null) {
   fs.renameSync(temp, p)
   if (durable) { const fd = fs.openSync(path.dirname(p), 'r'); try { fs.fsyncSync(fd) } finally { fs.closeSync(fd) } }
 }
-async function locked(root, fn) {
+async function locked(root, fn, request = null) {
+  root = path.resolve(root)
   const base = directory(root); safeDirectory(base); fs.mkdirSync(base, { recursive: true, mode: 0o700 })
-  const lock = path.join(base, '.writer')
-  try { fs.mkdirSync(lock) } catch (e) { if (e.code === 'EEXIST') throw Object.assign(Error('FLOW_BUSY_NO_LOCK_STEAL'), { status: 409 }); throw e }
-  try { return await fn() } finally { fs.rmdirSync(lock) }
+  const recoveryIdentity = request ? () => {
+    let source = null
+    const sourcePin = (sourceRoot, relative) => {
+      safeDirectory(sourceRoot)
+      const p = regular(sourceRoot, relative), st = fs.lstatSync(p)
+      requireValue(st.nlink === 1, 'FLOW_WRITER_SOURCE_LINKED', 409)
+      return { path: p, dev: st.dev, ino: st.ino, uid: st.uid, gid: st.gid, mode: st.mode, sha: sha(bytes(sourceRoot, relative)) }
+    }
+    if (request.channel === 'cli' && request.command === 'register') {
+      const manifest = path.resolve(request.opts['--candidate'])
+      source = sourcePin(path.dirname(manifest), path.basename(manifest))
+    }
+    if (request.channel === 'cli' && request.command === 'capture-author') source = [
+      'data/author-jobs/ep65/latest.json', 'ep65/cowork/brief.research.json', 'ep65/cowork/brief.writing.json',
+      'ep65/cowork/staged/broadcast-script.md', 'ep65/cowork/staged/title-and-description.md', 'ep65/cowork/review.md',
+    ].map(relative => sourcePin(root, relative))
+    return { request, source, configSha: sha(bytes(base, 'config.json')), stateSha: sha(bytes(base, 'state.json')) }
+  } : null
+  return withEp65WriterLock({ root, base, recoveryIdentity }, fn)
 }
 function protectedEpisode(root) {
   for (const name of ['recording-binding.json', 'cowork/recording-completed.json', 'cowork/.session-lock']) {
@@ -824,7 +842,7 @@ export async function handleRequest({ root, request, trustedActor = null, now = 
         }
       }
       state.replay[replayKey] = { payloadSha, result }; save(root, state); return result
-    })
+    }, request.operation === 'receive_app_candidate' && trustedActor && trustedActor === request.actor ? { channel: 'http', trustedActor, request } : null)
   } catch (e) { return { ok: false, status: e.status ?? 422, error: e.message, recordingReady: false, publicationAllowed: false } }
 }
 export function notionPlan({ root, target = 'selected' }) {
@@ -896,8 +914,8 @@ export async function main(argv) {
     return initializeFlow({ root, packageDirectory: opts['--package-directory'], expectedPackageSha: opts['--package-sha'], expectedSkillSha: opts['--skill-sha'], ...extra })
   }
   if (command === 'status') { if (!fs.existsSync(path.join(directory(root), 'config.json'))) return { ok: false, status: 422, episode: 65, candidates: [], gaps: ['FROZEN_PACKAGE_NOT_INITIALIZED', 'CANDIDATE_A_MISSING', 'CANDIDATE_B_MISSING'], recordingReady: false }; return snapshot({ root }) }
-  if (command === 'register') return locked(root, () => registerCandidate({ root, manifestPath: opts['--candidate'] }))
-  if (command === 'capture-author') return locked(root, () => captureAuthor({ root, revision: Number(opts['--revision'] ?? 0) }))
+  if (command === 'register') return locked(root, () => registerCandidate({ root, manifestPath: opts['--candidate'] }), { channel: 'cli', command, opts })
+  if (command === 'capture-author') return locked(root, () => captureAuthor({ root, revision: Number(opts['--revision'] ?? 0) }), { channel: 'cli', command, opts })
   if (command === 'prepare-workspace') return locked(root, () => prepareCandidateWorkspace({ root, arm: opts['--arm'] }))
   if (command === 'adoption-plan') return candidateAdoptionPlan({ root })
   if (command === 'adopt-selection') return adoptSelectedCandidate({ root, plan: json(opts['--plan']), expectedPlanSha: opts['--plan-sha'], maintenanceReference: opts['--maintenance-reference'] })

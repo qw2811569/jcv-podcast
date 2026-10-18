@@ -547,7 +547,7 @@
     },
     {
       "path": "podcast/tools/ep65-flow.mjs",
-      "sha256": "efc110f164abdd4cdf4e3d751e8382914dc2a85f31baf77fd483600e5a6ca9de"
+      "sha256": "225a32d482f5adcbc956391625340782faf2769f7ef68080dd7cd171dd70995d"
     },
     {
       "path": "podcast/tools/ep65-package-proof.py",
@@ -564,6 +564,10 @@
     {
       "path": "podcast/tools/ep65-selection-delivery.mjs",
       "sha256": "6c89337d5fadcdb3ec6f8c9da9e7d57e200806d260240b402d486cbbb6984de6"
+    },
+    {
+      "path": "podcast/tools/ep65-writer-lock.mjs",
+      "sha256": "522bc42ae94be695d7b3bd91cc870d79b5b51340e4ecb371f739a74bcdf20263"
     },
     {
       "path": "podcast/tools/export-fullmarket-weekly-returns.mjs",
