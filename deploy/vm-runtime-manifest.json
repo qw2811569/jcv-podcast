@@ -111,7 +111,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "1b4cbd6a4c6a569405b6191a07d27ec5bd5b348ca6f18785fe7165a4f63c34c5"
+      "sha256": "dbdc6d685b1a86982d170e265bab546eed91cf80658a4c88bd85f8fdc7aaf445"
     },
     {
       "path": "podcast/data/biaotai-policy-q34-r7-2026-10-11.json",
@@ -235,7 +235,7 @@
     },
     {
       "path": "podcast/tools/check-card-qa.mjs",
-      "sha256": "d842d8d5b0413a29bd868005bea9f76203cb9d4e92939e7915bc5fba26abec2b"
+      "sha256": "ad15f2b109f9120258d4eb65194629b70cf783b5a37839614c7f90590d534ac4"
     },
     {
       "path": "podcast/tools/check-card-source-alignment.mjs",
@@ -712,6 +712,10 @@
     {
       "path": "podcast/tools/lib/ep64-reviewed-historical-pins.json",
       "sha256": "7343bc1e70e57526d673fa34f5faac00ae8e038fce6170fe2ffdf45719915d50"
+    },
+    {
+      "path": "podcast/tools/lib/ep64-reviewed-qa-compat.mjs",
+      "sha256": "ad3d8113185c42ba3e85c3017053b98820fc4c23b451b8f4e28ff4f7c3724e6f"
     },
     {
       "path": "podcast/tools/lib/ep64-reviewed-repair-authority.mjs",
