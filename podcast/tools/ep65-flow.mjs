@@ -386,6 +386,8 @@ export function prepareCandidateWorkspace({ root, arm }) {
   requireValue(new Set(values.map(([p]) => p)).size === values.length, 'WORKSPACE_PACKAGE_MANUSCRIPT_COLLISION')
   let projection = null
   const projectionPath = `review-producers/${arm}.json`
+  const intentPath = `review-producers/${arm}-self-review.json`
+  let selfReviewIntent = null
   if (prior) {
     requireValue(prior.packageSha === config.packageSha && prior.workspace === path.resolve(target) && HASH.test(prior.subjectSha), 'WORKSPACE_RECEIPT_DRIFT', 409)
     const relative = [0, 1].map(r => `candidates/${arm}/r${r}-${prior.subjectSha}`).find(rel => fs.existsSync(path.join(directory(root), rel, 'manifest.json')))
@@ -399,6 +401,16 @@ export function prepareCandidateWorkspace({ root, arm }) {
       for (const rel of targets) oldValues.set(rel, original)
     }
     requireValue(canonical(prior.files) === canonical(Object.fromEntries([...oldValues].map(([rel, b]) => [rel, sha(b)]))), 'WORKSPACE_RECEIPT_FILES_DRIFT', 409)
+    if (fs.existsSync(path.join(directory(root), intentPath))) {
+      selfReviewIntent = json(regular(directory(root), intentPath))
+      const raw = oldValues.get('ep65/cowork/review.md').toString()
+      // Recompute permitted bytes from the verified immutable original, never from journal claims.
+      requireValue(arm === 'B' && !raw.includes('```cowork-self-review') && JSON.parse(raw)?.schema_version === 'cowork-self-review/1', 'WORKSPACE_SELF_REVIEW_INTENT_ORIGINAL_DRIFT', 409)
+      const expected = { schema: 'ep65-self-review-intent/1', ownerRoot: root, arm,
+        subjectSha: prior.subjectSha, packageSha: config.packageSha, candidateRelative: relative,
+        originalSha: sha(raw), fencedSha: sha(`\`\`\`cowork-self-review\n${raw}\n\`\`\``) }
+      requireValue(canonical(selfReviewIntent) === canonical(expected), 'WORKSPACE_SELF_REVIEW_INTENT_DRIFT', 409)
+    }
     if (fs.existsSync(path.join(directory(root), projectionPath))) {
       projection = json(regular(directory(root), projectionPath))
       requireValue(projection.schema === 'ep65-candidate-review-projection/1' && projection.ownerRoot === root && projection.arm === arm && projection.packageSha === config.packageSha && projection.subjectSha === prior.subjectSha && projection.candidateRelative === relative, 'WORKSPACE_PROJECTION_RECEIPT_DRIFT', 409)
@@ -410,12 +422,24 @@ export function prepareCandidateWorkspace({ root, arm }) {
     for (const [rel, b] of oldValues) {
       requireValue(fs.existsSync(path.join(target, rel)), `WORKSPACE_OWNER_EDIT_PRESERVED:${rel}`, 409)
       const current = bytes(target, rel)
-      requireValue(sha(current) === (rel === 'ep65/cowork/review.md' && projection ? projection.reviewProjectionSha : sha(b)), `WORKSPACE_OWNER_EDIT_PRESERVED:${rel}`, 409)
+      const allowed = rel === 'ep65/cowork/review.md' && projection ? [projection.reviewProjectionSha]
+        : rel === 'ep65/cowork/review.md' && selfReviewIntent ? [sha(b), selfReviewIntent.fencedSha] : [sha(b)]
+      requireValue(allowed.includes(sha(current)), `WORKSPACE_OWNER_EDIT_PRESERVED:${rel}`, 409)
     }
     treeDigest(target)
     if (prior.subjectSha === c.contentSha) return { ok: true, status: 200, ...prior, disposition: 'EXACT_NOOP', recordingReady: false }
   } else {
     for (const [rel, b] of values) if (fs.existsSync(path.join(target, rel))) requireValue(bytes(target, rel).equals(b), `WORKSPACE_OWNER_EDIT_PRESERVED:${rel}`, 409)
+  }
+  if (selfReviewIntent) {
+    const history = `review-producers/history/${arm}-${prior.subjectSha}-self-review.json`, raw = bytes(directory(root), intentPath)
+    if (fs.existsSync(path.join(directory(root), history))) requireValue(bytes(directory(root), history).equals(raw), 'WORKSPACE_SELF_REVIEW_INTENT_HISTORY_DRIFT', 409)
+    else write(path.join(directory(root), history), raw)
+    // Keep the exact interrupted projection as evidence even without a completed paid receipt.
+    const reviewHistory = `review-producers/history/${arm}-${prior.subjectSha}-self-review.md`, reviewRaw = bytes(target, 'ep65/cowork/review.md')
+    if (fs.existsSync(path.join(directory(root), reviewHistory))) requireValue(bytes(directory(root), reviewHistory).equals(reviewRaw), 'WORKSPACE_SELF_REVIEW_INTENT_HISTORY_DRIFT', 409)
+    else write(path.join(directory(root), reviewHistory), reviewRaw)
+    fs.unlinkSync(regular(directory(root), intentPath))
   }
   if (projection) {
     // Retain exact prior projection/receipt alongside the untouched paid round originals.

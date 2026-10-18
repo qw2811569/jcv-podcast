@@ -96,6 +96,22 @@ export function inspectCandidateSelfReview({ root, context, now }) {
   const file = regular(root, `${EP}/cowork/review.md`), current = fs.readFileSync(file, 'utf8')
   if (!current.startsWith(reviewText)) {
     need(current === raw, 'SELF_REVIEW_OWNER_EDIT_PRESERVED')
+    // Commit the exact transport-only transformation before touching review.md.
+    // A crash on either side of the write is recoverable without trusting a new hash.
+    const intent = { schema: 'ep65-self-review-intent/1', ownerRoot: context.ownerRoot,
+      arm: context.arm, subjectSha: context.subjectSha, packageSha: context.packageSha,
+      candidateRelative: context.candidate.relative, originalSha: sha(raw), fencedSha: sha(reviewText) }
+    const journal = safeFile(base(context.ownerRoot), `review-producers/${context.arm}-self-review.json`)
+    const bytes = JSON.stringify(intent)
+    fs.mkdirSync(path.dirname(journal), { recursive: true })
+    if (fs.existsSync(journal)) need(fs.readFileSync(regular(base(context.ownerRoot), `review-producers/${context.arm}-self-review.json`), 'utf8') === bytes, 'SELF_REVIEW_INTENT_DRIFT')
+    else {
+      const temp = `${journal}.${process.pid}.tmp`, fd = fs.openSync(temp, 'wx', 0o600)
+      try { fs.writeFileSync(fd, bytes); fs.fsyncSync(fd) } finally { fs.closeSync(fd) }
+      fs.renameSync(temp, journal)
+      const dir = fs.openSync(path.dirname(journal), 'r')
+      try { fs.fsyncSync(dir) } finally { fs.closeSync(dir) }
+    }
     fs.writeFileSync(file, reviewText, { mode: 0o600 })
   }
   const currentChecked = validateCoworkSelfReview({ reviewText: fs.readFileSync(file, 'utf8'), episode: EP, sources, now })
@@ -163,8 +179,12 @@ export async function runEp65CandidateReviewTick({ ownerRoot, workspaceRoot, now
     if (previous?.candidate_review?.subjectSha === candidate.contentSha && (previous.accepted || previous.awaiting_revision || previous.attempts >= 2)) {
       if (previous.accepted && !['PASS', 'BLOCKED'].includes(candidate.checks?.status)) {
         // A paid review survives a busy/stale gate. Resume only the original pure checker;
-        // never prepare, recharge models, or overwrite the paid state on this path.
+        // never recharge models, rewrite inputs, or overwrite paid state on this path.
         try {
+          // Same-subject prepare is an exact NOOP and validates the managed
+          // projection/support receipt before a pure gate may consume it.
+          await flow.main(['prepare-workspace', '--root', ownerRoot, '--arm', arm])
+          await validateCandidateReview({ podcastDir: sandbox, candidateReview: context })
           const gate = await flow.main(['gate', '--root', ownerRoot, '--arm', arm])
           return { status: 'EP65_CANDIDATE_REVIEW_PROGRESS', scope: 'candidate_only', arm, subjectSha: candidate.contentSha, gate, model_calls: 0, recordingReady: false, publicationAllowed: false }
         } catch (error) {

@@ -210,6 +210,48 @@ class Intake(unittest.TestCase):
         self.skill_sha=sha(self.skill.read_bytes()); self.sm['skill_zip_sha256']=self.skill_sha; self.update_submission()
         with self.assertRaisesRegex(ValueError,'SKILL'): self.receive()
 
+    def real_skill(self, mutate=None):
+        original=Path(__file__).resolve().parents[1]/'review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/jcv-ep65-app-writer.zip'
+        with zipfile.ZipFile(original) as z: blobs={n:z.read(n) for n in z.namelist()}
+        prefix='jcv-ep65-app-writer/'
+        manifest=json.loads(blobs[prefix+'references/source-manifest.json'])
+        if mutate:mutate(manifest)
+        blobs[prefix+'references/source-manifest.json']=raw(manifest)
+        with zipfile.ZipFile(self.skill,'w') as z:
+            for name,b in blobs.items():z.writestr(name,b)
+        return m.verify_skill(self.skill,sha(self.skill.read_bytes()))
+
+    def test_real_04_skill_is_accepted_by_actual_intake(self):
+        result=self.real_skill()
+        self.assertEqual(result['version'],'0.4.0-ep65');self.assertEqual(result['references'],12)
+
+    def test_real_04_receive_matches_frozen_methods_and_preserves_originals(self):
+        self.real_skill()
+        with zipfile.ZipFile(self.skill) as z:
+            prefix='jcv-ep65-app-writer/'
+            refs=json.loads(z.read(prefix+'references/source-manifest.json'))
+            methods={row['source_path']:z.read(prefix+row['reference_path']) for row in refs['reference_method_map']}
+        self.pm,self.package_sha=self.fixture.build_run(self.package,methods=methods)
+        self.skill_sha=sha(self.skill.read_bytes());self.sm.update(package_sha256=self.package_sha,skill_zip_sha256=self.skill_sha)
+        self.update_submission();result=self.receive()
+        self.assertEqual(result['skill']['version'],'0.4.0-ep65')
+        self.assertEqual(len(result['method_proof']['compared']),11)
+        self.assertEqual((Path(result['directory'])/'candidate-review.md').read_bytes(),(self.sub/'candidate-review.md').read_bytes())
+
+    def test_04_contract_cannot_hide_missing_frozen_method_mapping(self):
+        with self.assertRaisesRegex(ValueError,'SKILL_METHOD_MAP_INVALID'):
+            self.real_skill(lambda x:x['reference_method_map'].pop(0))
+
+    def test_04_contract_source_identity_cannot_be_an_arbitrary_unmapped_method(self):
+        def alter(x):
+            row=next(r for r in x['files'] if r['path']=='references/app-self-review-contract.md')
+            row['source_repo_path']='podcast/editorial-method.md'
+        with self.assertRaisesRegex(ValueError,'SKILL_METHOD_MAP_INVALID'):self.real_skill(alter)
+
+    def test_unknown_future_skill_version_not_silently_accepted(self):
+        with self.assertRaisesRegex(ValueError,'SKILL_MANIFEST_INVALID'):
+            self.real_skill(lambda x:x.update(skill_version='0.5.0-ep65'))
+
     def test_receipt_corruption_not_silently_repaired(self):
         first=self.receive(); target=Path(first['directory'])/'broadcast-script.md'; target.chmod(0o644); target.write_bytes(b'corrupt')
         with self.assertRaisesRegex(ValueError,'DRIFT'): self.receive()

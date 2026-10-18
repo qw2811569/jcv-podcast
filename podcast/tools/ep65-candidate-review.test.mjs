@@ -293,3 +293,98 @@ test('E2 accepted review retries a busy or stale gate on next tick with zero new
  const repaired=await reviewFixture(f);assert.ok(repaired.gate?.checks,JSON.stringify(repaired));assert.notEqual(repaired.gate.checks.receipt,current.checks.receipt);assert.equal(repaired.model_calls,0);assert.equal(f.activity.models.length,3)
  const noop=await reviewFixture(f);assert.equal(noop.reason,'NO_PENDING_REVIEWABLE_CANDIDATE');assert.equal(f.activity.models.length,3)
 })
+
+// Interrupt the real filesystem boundary, without invoking a paid model or clearing state.
+async function crashFence(f, boundary = 'after-review') {
+ await flowMain(['prepare-workspace','--root',f.root,'--arm','B'])
+ const { inspectCandidateSelfReview } = await import('./ep65-candidate-review.mjs')
+ const c=snapshot({root:f.root}).candidates[0]
+ const context={...contextFor(f),candidate:c,originalReview:JSON.stringify(f.self)}
+ const original=fs.writeFileSync,review=path.join(f.sandbox,'ep65/cowork/review.md')
+ fs.writeFileSync=function(file,...args){
+  if(String(file)===review){if(boundary==='after-review')original.call(fs,file,...args);throw Error('SYNTHETIC_CRASH_FENCE_WINDOW')}
+  return original.call(fs,file,...args)
+ }
+ try {assert.throws(()=>inspectCandidateSelfReview({root:f.sandbox,context,now:NOW}),/SYNTHETIC_CRASH_FENCE_WINDOW/)} finally {fs.writeFileSync=original}
+}
+async function reviseCrash(f) {
+ const draft=f.script+'\nowner r1 after crash',self={...f.self,sources:{...f.self.sources,script:{sha256:sha(draft)}}}
+ const revised=await phone(f,'revise_draft',{draft,title:'EP.65｜合成測試',selfReview:JSON.stringify(self)})
+ assert.equal(revised.ok,true,JSON.stringify(revised))
+}
+test('R5 D crash after fence before projection receipt permits exact r1 prepare and preserves originals (SYNTHETIC)',async t=>{
+ const f=fixture(t);await crashFence(f)
+ const c=snapshot({root:f.root}).candidates[0],rawPath=path.join(f.root,'data/ep65-flow',c.relative,'candidate-review.md'),raw=fs.readFileSync(rawPath)
+ const paid=put(f.sandbox,'data/delivery-jobs/ep65/latest.json',{attempts:1,rounds:[{nonce:'preserve-paid-nonce'}]})
+ const paidRaw=fs.readFileSync(paid)
+ await reviseCrash(f)
+ const prepared=await flowMain(['prepare-workspace','--root',f.root,'--arm','B'])
+ assert.equal(prepared.subjectSha,snapshot({root:f.root}).candidates[0].contentSha)
+ assert.deepEqual(fs.readFileSync(paid),paidRaw);assert.deepEqual(fs.readFileSync(rawPath),raw);assert.equal(f.activity.models.length,0)
+})
+test('R5 D write-ahead intent before review write permits partial journal r1 recovery (SYNTHETIC)',async t=>{
+ const f=fixture(t);await crashFence(f,'before-review')
+ const journal=path.join(f.root,'data/ep65-flow/review-producers/B-self-review.json')
+ assert.ok(fs.existsSync(journal),'intent must commit before review mutation')
+ assert.equal(fs.readFileSync(path.join(f.sandbox,'ep65/cowork/review.md'),'utf8'),JSON.stringify(f.self))
+ await reviseCrash(f);assert.equal((await flowMain(['prepare-workspace','--root',f.root,'--arm','B'])).status,'INPUTS_PREPARED_UNREVIEWED')
+})
+test('R5 D tampered intent or unknown owner bytes never authorize recovery (SYNTHETIC)',async t=>{
+ const f=fixture(t);await crashFence(f)
+ const journal=path.join(f.root,'data/ep65-flow/review-producers/B-self-review.json'),original=fs.readFileSync(journal),intent=JSON.parse(original)
+ await reviseCrash(f)
+ const before=treeDigest(f.sandbox)
+ for(const change of [{subjectSha:sha('wrong')},{fencedSha:sha('wrong')},{originalSha:sha('wrong')},{candidateRelative:'candidates/B/r0-'+sha('wrong')}]){
+  fs.writeFileSync(journal,JSON.stringify({...intent,...change}))
+  await assert.rejects(flowMain(['prepare-workspace','--root',f.root,'--arm','B']),/WORKSPACE_SELF_REVIEW_INTENT/)
+  assert.equal(treeDigest(f.sandbox),before)
+ }
+ fs.writeFileSync(journal,original)
+ const review=path.join(f.sandbox,'ep65/cowork/review.md'),edited=fs.readFileSync(review,'utf8')+'\nunknown owner edit'
+ fs.writeFileSync(review,edited)
+ await assert.rejects(flowMain(['prepare-workspace','--root',f.root,'--arm','B']),/WORKSPACE_OWNER_EDIT_PRESERVED/)
+ assert.equal(fs.readFileSync(review,'utf8'),edited);assert.equal(f.activity.models.length,0)
+})
+test('R5 D interrupted temporary journal and truncated committed intent fail safely (SYNTHETIC)',async t=>{
+ const f=fixture(t)
+ await flowMain(['prepare-workspace','--root',f.root,'--arm','B'])
+ const temp=put(f.root,'data/ep65-flow/review-producers/B-self-review.json.interrupted.tmp','{"schema":')
+ const before=treeDigest(f.sandbox)
+ assert.equal((await flowMain(['prepare-workspace','--root',f.root,'--arm','B'])).disposition,'EXACT_NOOP')
+ assert.equal(fs.readFileSync(temp,'utf8'),'{"schema":');assert.equal(treeDigest(f.sandbox),before)
+ await crashFence(f)
+ const journal=path.join(f.root,'data/ep65-flow/review-producers/B-self-review.json')
+ fs.writeFileSync(journal,'{"schema":')
+ const fenced=treeDigest(f.sandbox)
+ await reviseCrash(f)
+ await assert.rejects(flowMain(['prepare-workspace','--root',f.root,'--arm','B']))
+ assert.equal(treeDigest(f.sandbox),fenced);assert.equal(fs.readFileSync(journal,'utf8'),'{"schema":')
+})
+test('R5 D actual process exit after durable fence write recovers r1 without a paid call (SYNTHETIC)',async t=>{
+ const f=fixture(t);await flowMain(['prepare-workspace','--root',f.root,'--arm','B'])
+ const c=snapshot({root:f.root}).candidates[0],context={...contextFor(f),candidate:c,originalReview:JSON.stringify(f.self)}
+ const code=`import fs from 'node:fs';import {inspectCandidateSelfReview} from ${JSON.stringify(new URL('./ep65-candidate-review.mjs',import.meta.url).href)};
+ const p=JSON.parse(process.env.EP65_D_CRASH_PAYLOAD),write=fs.writeFileSync;fs.writeFileSync=function(file,...args){const r=write.call(fs,file,...args);if(String(file)===p.review)process.exit(73);return r};inspectCandidateSelfReview({root:p.root,context:p.context,now:new Date(p.now)});`
+ const child=spawnSync(process.execPath,['--input-type=module','-e',code],{encoding:'utf8',env:{...process.env,EP65_D_CRASH_PAYLOAD:JSON.stringify({root:f.sandbox,context,now:NOW.toISOString(),review:path.join(f.sandbox,'ep65/cowork/review.md')})}})
+ assert.equal(child.status,73,child.stderr)
+ const exact=fs.readFileSync(path.join(f.sandbox,'ep65/cowork/review.md'))
+ assert.equal(exact.toString(),'```cowork-self-review\n'+JSON.stringify(f.self)+'\n```')
+ await reviseCrash(f);const prepared=await flowMain(['prepare-workspace','--root',f.root,'--arm','B'])
+ assert.equal(prepared.subjectSha,snapshot({root:f.root}).candidates[0].contentSha)
+ assert.deepEqual(fs.readFileSync(path.join(f.root,'data/ep65-flow/review-producers/history',`B-${c.contentSha}-self-review.md`)),exact)
+ assert.equal(f.activity.models.length,0)
+})
+
+// Regression for the exact cloud finding 4305583519, not paid/model evidence.
+test('R5 root accepted pure-gate retry refuses owner review edits without new paid models (SYNTHETIC)',async t=>{
+ const f=fixture(t),lock=path.join(f.root,'data/ep65-flow/.writer'),runner=f.options.runner
+ f.options.runner=async(file,args,options)=>{const r=await runner(file,args,options);if(file==='/bin/bash'&&path.basename(args.at(-1)).startsWith('confirm-'))fs.mkdirSync(lock);return r}
+ const first=await reviewFixture(f);assert.match(JSON.stringify(first),/FLOW_BUSY_NO_LOCK_STEAL/);assert.equal(f.activity.models.length,3)
+ fs.rmdirSync(lock);f.options.runner=runner
+ const review=path.join(f.sandbox,'ep65/cowork/review.md'),paidPath=path.join(f.sandbox,'data/delivery-jobs/ep65/latest.json'),paid=fs.readFileSync(paidPath)
+ fs.appendFileSync(review,'\nSYNTHETIC unknown owner addition');const changed=fs.readFileSync(review)
+ const second=await reviewFixture(f)
+ assert.equal(second.gate,undefined,'must not run the checker over an unknown managed review projection')
+ assert.match(JSON.stringify(second),/WORKSPACE_OWNER_EDIT_PRESERVED/)
+ assert.equal(f.activity.models.length,3);assert.deepEqual(fs.readFileSync(paidPath),paid);assert.deepEqual(fs.readFileSync(review),changed)
+})

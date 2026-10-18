@@ -17,7 +17,10 @@ import zipfile
 SHA = re.compile(r'[a-f0-9]{64}')
 FILES = {'broadcast-script.md', 'title-and-description.md', 'candidate-review.md'}
 SKILL = 'jcv-ep65-app-writer'
-VERSION = '0.3.0-ep65'
+VERSIONS = {'0.3.0-ep65', '0.4.0-ep65'}
+DELIVERY_REFERENCE = 'references/app-self-review-contract.md'
+DELIVERY_SOURCE = ('podcast/review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/'
+                   'skill-source/jcv-ep65-app-writer/' + DELIVERY_REFERENCE)
 MAX = 2 * 1024 * 1024
 
 
@@ -143,7 +146,7 @@ def verify_skill(file, expected):
     need('SKILL.md' in blobs and 'references/source-manifest.json' in blobs, 'SKILL_MANIFEST_MISSING')
     manifest = load(blobs['references/source-manifest.json'])
     need(manifest.get('schema') == 'jcv-skill-references/1' and manifest.get('skill_id') == SKILL
-         and manifest.get('skill_version') == VERSION, 'SKILL_MANIFEST_INVALID')
+         and manifest.get('skill_version') in VERSIONS, 'SKILL_MANIFEST_INVALID')
     listed = {'SKILL.md', 'references/source-manifest.json'}
     for entry in manifest['files']:
         name = relative(entry['path'])
@@ -156,7 +159,7 @@ def verify_skill(file, expected):
     for link in re.findall(r'\]\((references/[^)]+)\)', text):
         need(link in blobs, 'SKILL_LINK_MISSING:' + link)
     mapping = manifest.get('reference_method_map')
-    need(isinstance(mapping, list) and len(mapping) == len(manifest['files']), 'SKILL_METHOD_MAP_INVALID')
+    need(isinstance(mapping, list), 'SKILL_METHOD_MAP_INVALID')
     mapped_sources = set(); mapped_refs = set()
     entries = {row['path']:row for row in manifest['files']}
     for row in mapping:
@@ -164,8 +167,13 @@ def verify_skill(file, expected):
         need(reference in entries and source not in mapped_sources and reference not in mapped_refs
              and entries[reference].get('source_repo_path') == 'podcast/' + source, 'SKILL_METHOD_MAP_INVALID')
         mapped_sources.add(source); mapped_refs.add(reference)
-    need(mapped_refs == set(entries), 'SKILL_METHOD_MAP_INVALID')
-    return {'skill_id': SKILL, 'version': VERSION, 'zip_sha256': expected,
+    delivery = {DELIVERY_REFERENCE} if manifest['skill_version'] == '0.4.0-ep65' else set()
+    need(mapped_refs.isdisjoint(delivery) and mapped_refs | delivery == set(entries), 'SKILL_METHOD_MAP_INVALID')
+    if delivery:
+        item = entries[DELIVERY_REFERENCE]
+        need(item.get('source_repo_path') == DELIVERY_SOURCE and item.get('source_sha256') == item['sha256'],
+             'SKILL_METHOD_MAP_INVALID')
+    return {'skill_id': SKILL, 'version': manifest['skill_version'], 'zip_sha256': expected,
             'skill_sha256': digest(blobs['SKILL.md']), 'references': len(manifest['files']), 'files': len(blobs)}
 
 
