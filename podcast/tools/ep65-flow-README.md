@@ -13,7 +13,7 @@
 
 - `revise_draft`/`revise_metadata`：全文512KiB、標題1000chars、自審8000chars，各臂只r0→r1一次；同包/parent subject綁定，前版全文保留。snapshot回exact draft/selfReview/previousDraft，diff以線性共同前後綴消去保留尾段變更；超64KiB才明示省略中間差異；未截斷全文，不把本人編修說明當模型自審PASS。
 - `propose_editorial_choice`/`confirm_editorial_choice`：保留beforeSymbols/afterSymbols/reason/ownerText，五分鐘、actor/subject/payload綁定單次nonce，確認才記本人focus。allowlist是凍結sector-board原卡可顯示行；保留排名、原方法及原數字，focus不是重算名次。decision/context另換subject，不重置全文一次額度。
-- `render_card`：目前cardId=`sector-board`，真既有gen-sector-card在隔離runtime跑原驗證/Chrome；再對選定原行加focus框，保留所有原行/數字/順序，出1080原圖及240縮圖。標PREVIEW_UNREVIEWED，正式card/release QA仍未通過；其他系列明報缺producer。只用固定四producer程式及本repo五個字型，原碼/字型pins留projection receipt，不套用EP64沙盒模板。
+- `render_card`：支援 `sector-board` 與 `weekly-scorecard`。族群榜使用既有 gen-sector-card在隔離runtime跑原驗證/Chrome；再對選定原行加focus框，保留所有原行/數字/順序，出1080原圖及240縮圖。標PREVIEW_UNREVIEWED，正式card/release QA仍未通過；對帳單只讀凍結包的 `weekly-scorecard-2026-10-20-data.json`，使用既有 gen-weekly-scorecard 及原 QA，將原 JPG 轉為 1080×1920 PNG 與 240×427 縮圖，原碼／字型 pins 留 projection receipt。每次重出會把當版已有的系列一起重新產圖並綁同一父版本；全部成功才提交，未知系列仍拒絕。這是本機預覽接線，尚未驗真 EP65、手機或正式圖卡。
 - `card_artifact`：只收candidateId/cardId/size/contentSha；依candidate manifest之preview receipt驗SHA/bytes與PNG，只讀本線allowlisted路徑，max6MiB。舊subject、任意路徑、損毀原圖拒絕。
 - 所有編修、本人focus或重出卡都使舊gate/nonce/選稿失效；兩稿仍須同包真gate。`propose_selection`/`confirm_selection`沿本人兩鍵，模型不得代按。
 

@@ -278,3 +278,80 @@ export async function renderCandidateSectorPreview({ root, workspace, contentSha
   writeJson(root, `${dir}/projection.json`, proof)
   return { status: 'PREVIEW_UNREVIEWED', directory: dir, focusSymbols: symbols, original: { bytes: original.length, sha256: sha(original) }, thumb: { bytes: thumb.length, sha256: sha(thumb) }, proofSha: planSha(proof), recordingReady: false }
 }
+
+// Wednesday scorecard keeps the existing producer, its return basis and layout QA.
+// The caller prepares and authorizes the frozen candidate workspace; this returns
+// a preview row for candidateContext, never a gate result or a formal card.
+export async function renderCandidateWeeklyPreview({ root, workspace, contentSha, authorize }) {
+  ensure(typeof authorize === 'function' && HASH.test(contentSha), 'RENDER_AUTHORIZATION_REQUIRED')
+  ensure(fs.realpathSync(workspace).startsWith(`${fs.realpathSync(root)}/data/ep65-flow/sandboxes/`), 'RENDER_ROOT_NOT_ISOLATED')
+  authorize()
+  const sourceRel = 'ep65/weekly-scorecard-2026-10-20-data.json'
+  const source = raw(workspace, sourceRel); ensure(source, 'RENDER_FROZEN_WEEKLY_SCORECARD_MISSING')
+  const data = JSON.parse(source)
+  ensure(data.episode === 'EP65' && data.window?.end === '2026-10-20', 'RENDER_WEEKLY_EPISODE_OR_WINDOW_INVALID')
+  ensure(Array.isArray(data.rows) && data.rows.length > 0 && data.rows.every(r => /^\d{4,5}$/u.test(String(r.code))), 'RENDER_WEEKLY_ROWS_INVALID')
+  const correctionRel = 'ep65/correction-display-decisions.json'
+  const correction = raw(workspace, correctionRel)
+  const sources = { [sourceRel]: source, [correctionRel]: correction }
+  const runtimeRel = `data/ep65-flow/render-runtimes/${crypto.randomUUID()}`
+  const runtime = path.join(root, runtimeRel)
+  for (const [rel, b] of Object.entries(sources)) if (b !== null) atomic(runtime, rel, b)
+  const codeFiles = ['gen-weekly-scorecard.mjs', 'lib/episode-artifacts.mjs', 'lib/scorecard-render.mjs', 'lib/scorecard-sources.mjs', 'lib/card-font-paths.mjs', 'lib/correction-display-decisions.mjs']
+  const pins = {}
+  for (const file of codeFiles) {
+    const b = raw(import.meta.dirname, file); ensure(b, 'RENDER_PRODUCER_MISSING')
+    pins[file] = sha(b); atomic(runtime, `tools/${file}`, b)
+  }
+  const fontRel = 'vendor/fonts/NotoSansTC-VariableFont_wght.ttf'
+  const font = raw(path.resolve(import.meta.dirname, '..'), fontRel, 32 * 1024 ** 2); ensure(font, 'RENDER_FONT_MISSING')
+  pins[fontRel] = sha(font); atomic(runtime, fontRel, font)
+  const unchanged = () => {
+    authorize()
+    for (const [rel, b] of Object.entries(sources)) ensure(fingerprint(workspace, rel) === (b === null ? null : sha(b)), 'RENDER_SOURCE_DRIFT')
+    for (const file of codeFiles) ensure(fingerprint(import.meta.dirname, file) === pins[file] && fingerprint(runtime, `tools/${file}`) === pins[file], 'RENDER_PRODUCER_CODE_DRIFT')
+    ensure(sha(raw(runtime, fontRel, 32 * 1024 ** 2)) === pins[fontRel] && sha(raw(path.resolve(import.meta.dirname, '..'), fontRel, 32 * 1024 ** 2)) === pins[fontRel], 'RENDER_FONT_DRIFT')
+  }
+  const dir = `data/ep65-flow/previews/${crypto.randomUUID()}`
+  const output = path.join(root, dir, 'producer')
+  const env = { ...process.env }; delete env.PODCAST_CARD_FONT_ROOT
+  const args = [path.join(runtime, 'tools/gen-weekly-scorecard.mjs'), '--episode', 'ep65', '--end', '2026-10-20', '--data-dir', path.join(runtime, 'ep65'), '--out-dir', output]
+  const result = spawnSync(process.execPath, args, { cwd: runtime, env, shell: false, encoding: 'utf8', timeout: 120000, maxBuffer: 2 * 1024 ** 2 })
+  atomic(root, `${dir}/producer.log`, `${result.stdout ?? ''}${result.stderr ?? ''}${result.error?.message ?? ''}`)
+  if (result.status !== 0 || result.error || result.signal) return { status: 'RENDER_BLOCKED', reason: 'EXISTING_WEEKLY_PRODUCER_REJECTED', producerExit: result.status, directory: dir, recordingReady: false }
+  unchanged()
+  const report = JSON.parse(result.stdout.slice(result.stdout.indexOf('{\n  "episode":')))
+  ensure(report.episode === 'EP65' && report.check?.layer_overflow === 0 && report.check.footer_text_bottom_px <= report.check.bottom_safe_zone_top_px, 'RENDER_WEEKLY_QA_INVALID')
+  const htmlName = 'EP65-每週對帳單-2026-10-20.html'
+  const jpgName = 'EP65-每週對帳單-2026-10-20.jpg'
+  ensure(fs.readdirSync(output).sort().join('\n') === [htmlName, jpgName].sort().join('\n'), 'RENDER_OUTPUT_NOT_EXACT')
+  const html = raw(root, `${dir}/producer/${htmlName}`), jpg = raw(root, `${dir}/producer/${jpgName}`, 6 * 1024 ** 2)
+  ensure(html && jpg && jpg[0] === 255 && jpg[1] === 216, 'RENDER_WEEKLY_OUTPUT_INVALID')
+  const { chromium } = await import('playwright')
+  const { playwrightLaunchOptions } = await import('./lib/episode-artifacts.mjs')
+  const browser = await chromium.launch(playwrightLaunchOptions(chromium))
+  let original, thumb, rows
+  try {
+    const page = await browser.newPage({ viewport: { width: 1080, height: 1920 }, deviceScaleFactor: 1 })
+    await page.route(/^https?:/u, r => r.abort())
+    await page.goto(pathToFileURL(path.join(output, htmlName)).href, { waitUntil: 'load' })
+    rows = await page.locator('.tr').evaluateAll(nodes => nodes.map(n => ({ code: n.dataset.code, cumulative: n.dataset.cum, weekly: n.dataset.week })))
+    const expected = data.rows.map(r => ({ code: String(r.code), cumulative: r.cumulative.display_return_pct.toFixed(2), weekly: r.weekly.display_return_pct.toFixed(2) }))
+    const sorted = rs => [...rs].sort((a, b) => a.code.localeCompare(b.code))
+    ensure(planSha(sorted(rows)) === planSha(sorted(expected)), 'RENDER_WEEKLY_VALUES_CHANGED')
+    // Convert the actual QA-approved JPEG, not a separate replacement layout.
+    await page.setContent(`<body style="margin:0"><img src="data:image/jpeg;base64,${jpg.toString('base64')}"></body>`)
+    const image = page.locator('img')
+    const dimensions = await image.evaluate(async img => { await img.decode(); return [img.naturalWidth, img.naturalHeight] })
+    ensure(dimensions[0] === 1080 && dimensions[1] === 1920, 'RENDER_DIMENSIONS_INVALID')
+    original = await image.screenshot({ animations: 'disabled', type: 'png' })
+    await image.evaluate(img => { img.style.width = '240px'; img.style.height = '427px' })
+    thumb = await image.screenshot({ animations: 'disabled', type: 'png' })
+  } finally { await browser.close() }
+  unchanged()
+  ensure(original.length <= 6 * 1024 ** 2 && thumb.length <= 6 * 1024 ** 2, 'RENDER_PREVIEW_TOO_LARGE')
+  atomic(root, `${dir}/original.png`, original); atomic(root, `${dir}/thumb.png`, thumb)
+  const proof = { schema: 'ep65-weekly-scorecard-preview/1', cardId: 'weekly-scorecard', inputContentSha: contentSha, sourceSha: sha(source), correctionSha: correction === null ? null : sha(correction), producerExit: result.status, codePins: pins, runtime: runtimeRel, rows, rendererCheck: report.check, producerHtmlSha: sha(html), producerJpgSha: sha(jpg), originalSha: sha(original), thumbSha: sha(thumb), status: 'PREVIEW_UNREVIEWED' }
+  writeJson(root, `${dir}/projection.json`, proof)
+  return { status: 'PREVIEW_UNREVIEWED', cardId: 'weekly-scorecard', directory: dir, original: { bytes: original.length, sha256: sha(original) }, thumb: { bytes: thumb.length, sha256: sha(thumb) }, proofSha: planSha(proof), recordingReady: false }
+}

@@ -11,7 +11,7 @@ import { withProductionLock } from './lib/production-lock.mjs'
 import { SUPPORT } from './lib/delivery-proposal-files.mjs'
 import { inspectCoworkHandoff } from './run-cowork-handoff.mjs'
 import { checkRecordingReady } from './check-recording-ready.mjs'
-import { planCandidateAdoption, adoptCandidateTransaction, rollbackCandidateAdoption, planSha, armEp65Comparison, inspectEp65ComparisonIntent, renderCandidateSectorPreview } from './ep65-candidate-consumer.mjs'
+import { planCandidateAdoption, adoptCandidateTransaction, rollbackCandidateAdoption, planSha, armEp65Comparison, inspectEp65ComparisonIntent, renderCandidateSectorPreview, renderCandidateWeeklyPreview } from './ep65-candidate-consumer.mjs'
 import { appIntakeCapability, appReceiveInput, receiveAppOriginals } from './ep65-app-receive.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
@@ -21,7 +21,7 @@ const HASH = /^[a-f0-9]{64}$/u
 const FILES = ['broadcast-script.md', 'candidate-review.md', 'title-and-description.md']
 const PREVIEW_CARDS = Object.freeze({
   'sector-board': { title: '本週族群榜焦點預覽', series: 'sector_board', producer: 'gen-sector-card.mjs', schema: 'ep65-sector-focus-preview/1', renderable: true },
-  'weekly-scorecard': { title: '每週對帳單預覽', series: 'weekly_scorecard', producer: 'gen-weekly-scorecard.mjs', schema: 'ep65-weekly-scorecard-preview/1', renderable: false },
+  'weekly-scorecard': { title: '每週對帳單預覽', series: 'weekly_scorecard', producer: 'gen-weekly-scorecard.mjs', schema: 'ep65-weekly-scorecard-preview/1', renderable: true },
 })
 const previewId = preview => preview.cardId ?? 'sector-board'
 const FORMAL_DB = '2f241c31-5276-80b9-aacb-dec0a438b0a8'
@@ -260,6 +260,10 @@ export function registerCandidate({ root, manifestPath, registrationOwner = null
 export function captureAuthor({ root, revision = 0, inspect = inspectCoworkHandoff }) {
   protectedEpisode(root)
   const { config, state } = load(root)
+  requireValue([0, 1].includes(revision), 'REVISION_LIMIT')
+  const output = path.join(directory(root), 'author-capture', `r${revision}`)
+  // Reject a new out-of-order capture before immutable originals can block a later valid revision.
+  if (!fs.existsSync(path.join(output, 'manifest.json'))) requireValue(revision === state.histories.A.length, 'REVISION_PARENT_OR_LIMIT', 409)
   const authorRaw = bytes(root, 'data/author-jobs/ep65/latest.json'); const author = JSON.parse(authorRaw)
   requireValue(author.schema_version === 'podcast-author/v1' && author.episode === 'ep65' && ['SELF_REVIEWED_DRAFT', 'NOOP_SELF_REVIEWED_DRAFT'].includes(author.status), 'AUTHOR_NOT_SELF_REVIEWED')
   requireValue(inspect({ podcastDir: root, episodeArg: 'ep65' }).state === 'SELF_REVIEWED_DRAFT', 'AUTHOR_CURRENT_STAGED_CHECK_NOT_READY')
@@ -281,7 +285,6 @@ export function captureAuthor({ root, revision = 0, inspect = inspectCoworkHando
   const receiptFile = path.join(directory(root), authorReceipt.path)
   if (fs.existsSync(receiptFile)) bytes(directory(root), authorReceipt.path, authorReceipt)
   else write(receiptFile, authorRaw)
-  const output = path.join(directory(root), 'author-capture', `r${revision}`)
   if (fs.existsSync(path.join(output, 'manifest.json'))) {
     const original = json(regular(output, 'manifest.json'))
     requireValue(original.package_sha256 === config.packageSha && original.skill_zip_sha256 === config.skillSha && canonical(original.files) === canonical(files) && original.author_version_sha256 === authorVersionSha, 'AUTHOR_CAPTURE_CHANGED')
@@ -342,13 +345,19 @@ function revisionView(root, state, c) {
   // Bounded linear display diff: full exact originals remain independently addressable.
   const diff = previousDraft === null ? '' : displayRevisionDiff(previousDraft, draft)
   const focus = frozenFocus(root, c, false)
+  const weeklySource = frozenWeeklySource(root)
   const manifest = verifyCandidate(root, c)
   const cards = (manifest.previews ?? []).map(preview => {
     const id = previewId(preview), contract = PREVIEW_CARDS[id]
     return { id, title: contract.title, series: contract.series, status: 'PREVIEW_UNREVIEWED', reason: contract.renderable ? '既有renderer預覽；完整正式卡審查未通過' : '已綁候選預覽；此系列重繪producer尚未接線', renderable: contract.renderable, contentSha: c.contentSha }
   })
-  return { draft, selfReview: candidateText(root, c, FILES[1]), previousDraft, diff, selection: c.focus?.symbols ?? focus.symbols, allowedSymbols: focus.symbols, cards: cards.length ? cards : focus.symbols.length ? [{ id: 'sector-board', title: '本週族群榜焦點預覽', series: 'sector_board', status: 'NOT_RENDERED', reason: '未執行當版renderer；非正式圖卡', renderable: true, contentSha: c.contentSha }] : [], capabilities: {
-    reviseDraft: c.revision === 0, editorialChoice: focus.symbols.length > 0, renderCard: focus.symbols.length > 0,
+  for (const id of [...(focus.symbols.length ? ['sector-board'] : []), ...(weeklySource ? ['weekly-scorecard'] : [])]) {
+    if (cards.some(card => card.id === id)) continue
+    const contract = PREVIEW_CARDS[id]
+    cards.push({ id, title: contract.title, series: contract.series, status: 'NOT_RENDERED', reason: '尚未產生當版預覽；未執行renderer，非正式圖卡', renderable: contract.renderable, contentSha: c.contentSha })
+  }
+  return { draft, selfReview: candidateText(root, c, FILES[1]), previousDraft, diff, selection: c.focus?.symbols ?? focus.symbols, allowedSymbols: focus.symbols, cards, capabilities: {
+    reviseDraft: c.revision === 0, editorialChoice: focus.symbols.length > 0, renderCard: focus.symbols.length > 0 || Boolean(weeklySource),
     reason: c.revision === 0 ? null : 'REVISION_LIMIT',
   } }
 }
@@ -381,6 +390,15 @@ function frozenFocus(root, c, required = true) {
   const symbols = [...(board.board?.strong_row_ids ?? []), ...(board.board?.weak_row_ids ?? [])]
   requireValue(board.episode === 65 && symbols.length && new Set(symbols).size === symbols.length && symbols.every(code => /^[A-Za-z0-9.-]{1,20}$/u.test(code) && board.rows?.some(r => r.security?.stock_id === code && r.measures?.eligible && Number.isFinite(r.measures.published_return_pct))), 'FOCUS_FROZEN_ALLOWLIST_INVALID')
   return { symbols, sourceSha: source.sha256 }
+}
+function frozenWeeklySource(root, required = false) {
+  const { config } = loadConfigOnly(root)
+  const rawManifest = bytes(config.packageDirectory, 'manifest.json', null, LIMITS.manifestBytes)
+  requireValue(sha(rawManifest) === config.packageSha, 'PACKAGE_SHA_CHANGED')
+  const source = JSON.parse(rawManifest).files.find(f => f.path === 'ep65/weekly-scorecard-2026-10-20-data.json')
+  requireValue(source || !required, 'WEEKLY_FROZEN_SOURCE_MISSING:凍結資料包缺少每週對帳單來源', 503)
+  if (source) bytes(config.packageDirectory, `sources/${source.path}`, source)
+  return source
 }
 function loadConfigOnly(root) { return { config: json(regular(directory(root), 'config.json')) } }
 function candidateContext(root, state, c, extra) {
@@ -708,16 +726,33 @@ export async function handleRequest({ root, request, trustedActor = null, now = 
       const c = fence(state, input)
       let result
       if (request.operation === 'render_card') {
-        requireValue(input.cardId === 'sector-board', 'CARD_PRODUCER_NOT_CONNECTED_FOR_SERIES', 503)
-        const allowed = frozenFocus(root, c); prepareCandidateWorkspace({ root, arm: c.arm })
+        requireValue(Object.hasOwn(PREVIEW_CARDS, input.cardId) && PREVIEW_CARDS[input.cardId].renderable, 'CARD_PRODUCER_NOT_CONNECTED_FOR_SERIES', 503)
+        const manifest = verifyCandidate(root, c)
+        const ids = [...new Set([...(manifest.previews ?? []).map(previewId), input.cardId])]
+        // Every retained series needs a new real proof against this same parent.
+        // Preflight sources before any renderer; never look in canonical for a missing frozen source.
+        const allowed = ids.includes('sector-board') ? frozenFocus(root, c) : null
+        if (ids.includes('weekly-scorecard')) frozenWeeklySource(root, true)
+        prepareCandidateWorkspace({ root, arm: c.arm })
         const authorize = () => { protectedEpisode(root); verifyPackage(config); verifyCandidate(root, c) }
-        const preview = await renderCandidateSectorPreview({ root, workspace: config.gateRoots[c.arm], contentSha: c.contentSha, symbols: c.focus?.symbols ?? allowed.symbols, authorize })
-        if (preview.status !== 'PREVIEW_UNREVIEWED') {
+        const previews = []
+        let blocked = null
+        for (const id of ids) {
+          const preview = id === 'weekly-scorecard'
+            ? await renderCandidateWeeklyPreview({ root, workspace: config.gateRoots[c.arm], contentSha: c.contentSha, authorize })
+            : await renderCandidateSectorPreview({ root, workspace: config.gateRoots[c.arm], contentSha: c.contentSha, symbols: c.focus?.symbols ?? allowed.symbols, authorize })
+          if (preview.status !== 'PREVIEW_UNREVIEWED') { blocked = preview; break }
+          previews.push({ ...preview, inputSubjectSha: c.contentSha })
+        }
+        if (blocked) {
           c.checks = { status: 'NOT_RUN' }; state.selection = null; state.proposals = {}
-          result = { ok: false, status: 422, error: preview.reason, preview, recordingReady: false }
+          result = { ok: false, status: 422, error: blocked.reason, preview: blocked, recordingReady: false, publicationAllowed: false }
         } else {
-          const next = candidateContext(root, state, c, { previews: [{ ...preview, inputSubjectSha: c.contentSha }] })
-          next.cards = [{ id: 'sector-board', title: '本週族群榜焦點預覽', series: 'sector_board', status: 'PREVIEW_UNREVIEWED', reason: '既有renderer預覽；完整正式卡審查未通過', renderable: true, contentSha: next.contentSha }]
+          const next = candidateContext(root, state, c, { previews })
+          next.cards = previews.map(preview => {
+            const id = previewId(preview), contract = PREVIEW_CARDS[id]
+            return { id, title: contract.title, series: contract.series, status: 'PREVIEW_UNREVIEWED', reason: '既有renderer預覽；完整正式卡審查未通過', renderable: contract.renderable, contentSha: next.contentSha }
+          })
           result = { ok: true, status: 200, subjectSha: next.contentSha, cards: next.cards, recordingReady: false, publicationAllowed: false }
         }
         state.replay[replayKey] = { payloadSha, result }; save(root, state); return result

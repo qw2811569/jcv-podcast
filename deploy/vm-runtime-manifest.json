@@ -531,7 +531,7 @@
     },
     {
       "path": "podcast/tools/ep65-candidate-consumer.mjs",
-      "sha256": "68b1221f86192852ad1f8d8d8e3552dd73fa5d08fb16992a312976e42308decd"
+      "sha256": "1c47f5a145d36836506d3eeb4ac9d757f9dd6040830c38f9b7872573d00772ad"
     },
     {
       "path": "podcast/tools/ep65-candidate-review.mjs",
@@ -547,7 +547,7 @@
     },
     {
       "path": "podcast/tools/ep65-flow.mjs",
-      "sha256": "5a28f12014623fa9c829cdfd22125a7e7f222d1653b5d250121dc36b05faf673"
+      "sha256": "860e5fc191ccff2f289ca6bac2ee46364f014701a8e4cd07759851784318f68a"
     },
     {
       "path": "podcast/tools/ep65-package-proof.py",
