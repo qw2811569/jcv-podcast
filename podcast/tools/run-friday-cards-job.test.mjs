@@ -98,3 +98,18 @@ test('a second coordinator respects the actual held OS lock without deleting it'
  finish();await first
  assert.equal(fs.statSync(lock).ino,inode)
 })
+
+test('later scope invalidation cannot leave an earlier stale formal group in the final result',async t=>{
+ const o=fixture(t),finished=new Set(),calls=[]
+ const worker={inspect:async({role})=>finished.has(role)?done(role):pending(role),run:async({role})=>{
+  calls.push(role);finished.add(role)
+  if(role==='weekly_event_review')finished.delete('weekly_taiwan_watch')
+  return done(role)
+ }}
+ const result=await runFridayCardsJob({...o,worker})
+ assert.deepEqual(calls,[...FRIDAY_CARD_ROLES])
+ assert.equal(result.formal,false)
+ assert.equal(result.groups.find(g=>g.role==='weekly_taiwan_watch').formal,false)
+ const saved=JSON.parse(fs.readFileSync(path.join(o.podcastDir,'data/friday-card-jobs/ep66/latest.json')))
+ assert.equal(saved.formal,false,'durable coordinator state also reflects the final readback')
+})

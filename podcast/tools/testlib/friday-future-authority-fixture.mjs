@@ -33,7 +33,7 @@ function redated(value) {
   return value
 }
 
-export async function prepareFutureFridayCardFixture(t, { q1 = 'missed' } = {}) {
+export async function prepareFutureFridayCardFixture(t, { q1 = 'missed', priorFriday = false } = {}) {
   assert.ok(['missed', 'issued'].includes(q1), 'q1 must be missed or issued')
   // The inherited process-terminal fixture has no fake issuance/reviewer.
   // MISSED is authoritative only after the real Friday cutoff.
@@ -210,6 +210,40 @@ export async function prepareFutureFridayCardFixture(t, { q1 = 'missed' } = {}) 
   writeSelectionValidationReport({ podcastDir: root, episodeArg: EPISODE, now })
   const { buildCoworkBrief, writeCoworkBrief } = await moduleAt('build-cowork-brief.mjs')
   const { checkCoworkBrief } = await moduleAt('check-cowork-brief.mjs')
+  if (priorFriday) {
+    // Seed input authority before the brief/freeze/seal. These synthetic source
+    // editorials are not formal cards or fabricated card acceptance receipts.
+    const registry = read('episode-registry.json')
+    registry.episodes.ep58 = { episode: 58, air_date: addDays(DAY, -7), weekday: 'fri', slot_type: 'fri',
+      status: 'published', previous_published_episode: 'ep57', exception: null }
+    write('episode-registry.json', registry)
+    // The inherited carousel-only fixture omits the manifest version. Use the
+    // real three-role contract before sealing; producers later merge own fields.
+    const { buildManifest, loadEpisodeContract } = await moduleAt('lib/episode-contract.mjs')
+    write('ep60/deliverables.json',buildManifest(loadEpisodeContract({podcastDir:root,episodeArg:EPISODE})))
+    write('data/weekly-taiwan-watch-authorities.json', fs.readFileSync(path.join(SOURCE, 'data/weekly-taiwan-watch-authorities.json')))
+    const { fixtureForEpisode, eventReviewFixture } = await moduleAt('lib/weekly-taiwan-watch.fixture.mjs')
+    const { generateWeeklyTaiwanWatchCalendar, serializeJson, buildWeeklyTaiwanWatch } = await moduleAt('lib/weekly-taiwan-watch.mjs')
+    for (const [scope, input, offset] of [
+      ['每週台股大小事', fixtureForEpisode('EP58'), 63],
+      ['上週大小事開獎', eventReviewFixture('EP58'), 56],
+    ]) {
+      const shift = value => JSON.parse(JSON.stringify(value).replace(/2026-08-\d{2}/gu, day => addDays(day, offset)))
+      input.feed = shift(input.feed)
+      input.feedRaw = serializeJson(input.feed)
+      input.calendar = generateWeeklyTaiwanWatchCalendar(input.feed, input.feedRaw)
+      input.calendarRaw = serializeJson(input.calendar)
+      input.editorial = shift(input.editorial)
+      input.editorial.calendar_sha256 = sha(input.calendarRaw)
+      input.editorial.window = { ...input.calendar.window }
+      input.editorial.review = { status: 'pending', reviewers: [], approved_at: null }
+      if (scope === '上週大小事開獎') input.editorial.slots = input.editorial.slots.map((slot, i) => ({ ...slot, headline: `SYNTHETIC 前週事件 ${i + 1}` }))
+      input.editorial.authored_from = 'SYNTHETIC prior Friday source; no actual publication or human acceptance'
+      input.editorialRaw = serializeJson(input.editorial)
+      buildWeeklyTaiwanWatch(input, { requireApproval: false })
+      for (const name of ['feed', 'calendar', 'editorial']) write(`ep58/${scope}/${name === 'feed' ? 'calendar-feed' : name}.json`, input[`${name}Raw`])
+    }
+  }
   const brief = buildCoworkBrief({ podcastDir: root, episodeArg: EPISODE, phase: 'research', dailyAnalysis: redated(f.daily) })
   writeCoworkBrief({ podcastDir: root, episodeArg: EPISODE, phase: 'research', brief })
   const briefCheck = checkCoworkBrief({ podcastDir: root, episodeArg: EPISODE, phase: 'research' })

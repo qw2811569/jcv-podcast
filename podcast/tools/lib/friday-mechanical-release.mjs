@@ -7,15 +7,16 @@ import { inflateSync } from 'node:zlib'
 import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
 import { spawnSync } from 'node:child_process'
+import { fridayRuntimeResourceNames, assertFridayResearchRuntimeInputs } from './friday-runtime-resources.mjs'
 import { cardSourceSnapshot } from '../run-podcast-card-job.mjs'
 import { resolveFridayCardLifecycle } from './research-card-lane.mjs'
 import { loadEpisodeContract, buildManifest } from './episode-contract.mjs'
-import { fridaySourceBindingSha } from './friday-source-bindings.mjs'
+import { fridayRoleQaBindingSha, FRIDAY_ROLE_QA_BINDING, fridaySourceBindingSha } from './friday-source-bindings.mjs'
 import { readActiveBoundMethodSnapshots } from './bound-method-snapshots-read.mjs'
 import { expectedFridayReleasePlan, validateDraftProjection } from '../prepare-friday-release.mjs'
 import { verifyExpectedPublishedSnapshot } from './friday-published-inspection.mjs'
 import { FridayEquivalenceBlocked, readFridayArchiveFile, verifyFridaySignedDraft,
-  verifyFridayArtifactTransformation, EQUIVALENCE_MODE } from './friday-release-equivalence.mjs'
+  verifyFridayArtifactTransformation, EQUIVALENCE_MODE, isFridayScopedQaOutput } from './friday-release-equivalence.mjs'
 
 const SHA=/^[a-f0-9]{64}$/u
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex')
@@ -101,16 +102,7 @@ export function verifyFridayCarouselPng(bytes,size) {
 }
 
 function codePins(root) {
-  // Pin the executable closure, including dynamically named checker CLIs. No
-  // caller chooses a smaller set, and new executable files invalidate proofs.
-  const names=[]
-  const walk=(directory)=>{for(const item of fs.readdirSync(path.join(root,directory),{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){
-    const rel=`${directory}/${item.name}`
-    insist(!item.isSymbolicLink(),'CODE_LINK',rel)
-    if(item.isDirectory())walk(rel)
-    else if(item.isFile()&&(/\.(?:mjs|json|py|sh)$/u.test(item.name))&&!/\.test\./u.test(item.name))names.push(rel)
-  }}
-  walk('tools')
+  const names=fridayRuntimeResourceNames()
   const executingRoot=path.resolve(fileURLToPath(new URL('../..',import.meta.url)))
   return names.map(name=>{
     const bytes=read(root,name)
@@ -122,17 +114,8 @@ function codePins(root) {
 // Fixed renderer dependency closure, not the candidate's chosen list. Keep
 // whole raw modules and all file:// fonts; never reduce them to fingerprints.
 export function collectFridayCarouselResources({root,html}) {
-  const pending=['tools/lib/friday-carousel-presentation.mjs'],seen=new Set()
-  while(pending.length){
-    const name=pending.pop();if(seen.has(name))continue
-    relative(name);seen.add(name)
-    const text=read(root,name).toString()
-    for(const match of text.matchAll(/(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s*)['"](\.[^'"]+)['"]/gu)){
-      const child=path.posix.normalize(path.posix.join(path.posix.dirname(name),match[1]));relative(child)
-      if(/\.(?:mjs|json)$/u.test(child))pending.push(child)
-    }
-    for(const match of text.matchAll(/new URL\(['"](\.[^'"]+\.(?:json|css))['"],\s*import\.meta\.url\)/gu))pending.push(path.posix.normalize(path.posix.join(path.posix.dirname(name),match[1])))
-  }
+  const seen=new Set(fridayRuntimeResourceNames())
+  for(const name of seen)read(root,name)
   for(const match of html.matchAll(/file:\/\/[^'"\s)<>]+/gu)){
     const file=fileURLToPath(match[0]),name=path.relative(root,file).split(path.sep).join('/')
     relative(name);read(root,name);seen.add(name)
@@ -219,6 +202,7 @@ export function loadFridayMechanicalContext(o) {
   // calendar/profile/policy/index authority; signed inventory alone never does.
   for(const name of ['episode-registry.json',`${episodeArg}/biaotai-scan.json`,`${episodeArg}/selection-finalization.json`,`${episodeArg}/selection-preflight.json`,`${episodeArg}/selection-first-pass.json`,`${episodeArg}/audience-brief.json`,`${episodeArg}/cowork/brief.research.json`,`${episodeArg}/cowork/source-freeze.json`,`${episodeArg}/research-mainline-trading-calendar-${input.authority.air_date}.json`,'data/strategy-evaluation/research-mainline-shadow-index.json'])insist(Object.hasOwn(p.source_sha256,name)&&Object.hasOwn(p.files,name),'SOURCE_CLOSURE',name)
   const brief=parse(snapshot.files[`${episodeArg}/cowork/brief.research.json`],'research brief')
+  assertFridayResearchRuntimeInputs({root,episode:episodeArg,brief})
   // The research seal freezes method roles to their original snapshots.
   // Canonical method files may advance after that seal and are deliberately
   // absent from the producer's card source map.
@@ -266,7 +250,8 @@ export function loadFridayMechanicalContext(o) {
   for(const [name,b]of expected){
     const current=read(root,name)
     const logical=!plan.some(x=>x.rel===name)&&['episode-registry.json','data/strategy-evaluation/research-mainline-shadow-index.json'].includes(name)
-    insist(logical?fridaySourceBindingSha({root,episode:episodeArg,name,bytes:current})===p.source_sha256[name]:current.equals(b),'TRANSFORMATION',name)
+    const scopedQa=!plan.some(x=>x.rel===name)&&isFridayScopedQaOutput(p,name)
+    insist(scopedQa?fridayRoleQaBindingSha({episode:episodeArg,name,role:input.authority.role,bytes:current})===p.output_sha256['card-qa.config.json']:logical?fridaySourceBindingSha({root,episode:episodeArg,name,bytes:current})===p.source_sha256[name]:current.equals(b),'TRANSFORMATION',name)
     // The pure stage checks raw equality; for the two explicitly supported
     // logical identities retain the archived raw in that comparison only.
     currentFiles[name]=logical?b:current
@@ -280,7 +265,8 @@ export function loadFridayMechanicalContext(o) {
   // Snapshot current immutable refs. Mutable latest is revalidated for the exact
   // detached pair on every read, never placed in a self-referential SHA chain.
   return {...context,input,inputBytes,inputName,p,snapshot,acceptance,originals,ledgerProvenance,signed,artifacts,plan,preparing,preparingRaw,frozen,immutable,
-    current_refs:[...expected].map(([name])=>['episode-registry.json','data/strategy-evaluation/research-mainline-shadow-index.json'].includes(name)
+    current_refs:[...expected].map(([name])=>isFridayScopedQaOutput(p,name)
+      ?{path:name,sha256:p.output_sha256['card-qa.config.json'],binding:FRIDAY_ROLE_QA_BINDING}:['episode-registry.json','data/strategy-evaluation/research-mainline-shadow-index.json'].includes(name)
       ?{path:name,sha256:p.source_sha256[name],binding:'friday-source-binding/v1'}:ref(name,read(root,name))),published_ref:ref(`${episodeArg}/published-calls.json`,read(root,`${episodeArg}/published-calls.json`)),code_pins:codePins(root)}
 }
 

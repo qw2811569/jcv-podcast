@@ -70,3 +70,29 @@ export function fridaySourceBindingSha({ root, episode, name, bytes }) {
   }
   return crypto.createHash('sha256').update(logical).digest('hex')
 }
+
+// Fixed three-role QA identity. This is not a raw file ref or a generic JSON
+// normalizer: only these namespaces may be excluded as peer-only settings.
+export const FRIDAY_ROLE_QA_BINDING = 'friday-role-qa-binding/v1'
+const FRIDAY_QA_DIRS = Object.freeze({friday_carousel:'下週族群風向',weekly_taiwan_watch:'每週台股大小事',weekly_event_review:'上週大小事開獎'})
+export function fridayRoleQaBindingSha({episode,name,role,bytes}) {
+  if (!/^ep[1-9]\d*$/u.test(episode ?? '') || name!==`${episode}/card-qa.config.json`
+    || !Object.hasOwn(FRIDAY_QA_DIRS,role) || !Buffer.isBuffer(bytes) || !bytes.length) throw Error('FRIDAY_ROLE_QA_IDENTITY')
+  const config=JSON.parse(bytes)
+  if (!config || typeof config!=='object' || Array.isArray(config)
+    || !config.scopes || typeof config.scopes!=='object' || Array.isArray(config.scopes)
+    || !Object.hasOwn(config.scopes,role) || !config.scopes[role]
+    || typeof config.scopes[role]!=='object' || Array.isArray(config.scopes[role])) throw Error('FRIDAY_ROLE_QA_SCOPE')
+  const peerPath=rel=>typeof rel==='string' && !rel.includes('\\') && !rel.includes('\0')
+    && rel.split('/').every(part=>part && part!=='.' && part!=='..')
+    && Object.entries(FRIDAY_QA_DIRS).some(([other,dir])=>other!==role && rel.startsWith(`${dir}/`))
+  const projected={...config,scopes:Object.fromEntries(Object.entries(config.scopes).filter(([key])=>key===role || !Object.hasOwn(FRIDAY_QA_DIRS,key)))}
+  if (Array.isArray(config.rhythm_groups)) projected.rhythm_groups=config.rhythm_groups.filter(group=>!(
+    group && typeof group==='object' && !Array.isArray(group)
+    && Object.keys(group).sort().join(',')==='htmls,id' && typeof group.id==='string' && group.id.trim()
+    && config.rhythm_groups.filter(other=>other?.id===group.id).length===1
+    && Array.isArray(group.htmls) && group.htmls.length>=2 && group.htmls.every(peerPath)))
+  if (Array.isArray(config.standalone_html)) projected.standalone_html=config.standalone_html.filter(rel=>!peerPath(rel))
+  for(const key of ['rhythm_groups','standalone_html'])if(Array.isArray(projected[key]) && projected[key].length===0)delete projected[key]
+  return crypto.createHash('sha256').update(JSON.stringify(projected)).digest('hex')
+}

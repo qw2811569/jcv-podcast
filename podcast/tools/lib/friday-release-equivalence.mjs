@@ -3,7 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
-import { fridaySourceBindingSha } from './friday-source-bindings.mjs'
+import { fridayRoleQaBindingSha, FRIDAY_ROLE_QA_BINDING, fridaySourceBindingSha } from './friday-source-bindings.mjs'
 import { verifyFridayMechanicalRelease } from './friday-mechanical-release.mjs'
 import { expectedFridayReleasePlan, validateDraftProjection } from '../prepare-friday-release.mjs'
 import { loadEpisodeContract, buildManifest } from './episode-contract.mjs'
@@ -13,6 +13,8 @@ import { DRAFT_MARKER, releaseMarker } from './friday-release-markers.mjs'
 
 export const EQUIVALENCE_MODE = 'deterministic-equivalence-v1'
 export const SIGNED_DRAFT_SCHEMA = 'friday-signed-draft-evidence/v1'
+export const SCOPED_SIGNED_DRAFT_SCHEMA = 'friday-signed-draft-evidence/v2'
+export const isFridayScopedQaOutput = (payload,name) => payload.schema_version===SCOPED_SIGNED_DRAFT_SCHEMA && name===`${payload.authority.episode}/card-qa.config.json`
 const SHA = /^[a-f0-9]{64}$/u
 const AUTHORITY_KEYS = ['episode','air_date','slot_type','role','scope','lane','policy_id']
 const PATH_KEYS = ['card','projection','html','render_options','human_process','visual_subject','resources']
@@ -93,7 +95,7 @@ function validateMaps(payload, files, sourceRoot) {
   }
   for (const [name,value] of Object.entries(payload.output_sha256)) {
     const full=`${authority.episode}/${name}`
-    insist(value!==null && sha(raw(files[full],full))===value,'OUTPUT',full)
+    insist(value!==null && (isFridayScopedQaOutput(payload,full) ? fridayRoleQaBindingSha({episode:authority.episode,name:full,role:authority.role,bytes:raw(files[full],full)}) : sha(raw(files[full],full)))===value,'OUTPUT',full)
   }
   insist(payload.output_sha256[paths.html.slice(authority.episode.length+1)]===sha(files[paths.html]),'OUTPUT','HTML must be signed')
 }
@@ -113,11 +115,11 @@ function validateImages(images, files) {
   }
   insist(pairs.get(1080)>0 && pairs.get(1080)===pairs.get(240),'IMAGES','both view inventories required')
 }
-export function captureFridaySignedDraft({authority,files,images,paths,source_sha256,output_sha256,draft_projection,sourceRoot}) {
+export function captureFridaySignedDraft({authority,files,images,paths,source_sha256,output_sha256,draft_projection,sourceRoot,schemaVersion=SIGNED_DRAFT_SCHEMA}) {
   validateAuthority(authority); closed(paths,PATH_KEYS,'paths')
   insist(Array.isArray(paths.resources) && paths.resources.length>0,'RESOURCES','exact deployed dependency inventory required')
   const copied=Object.fromEntries(Object.entries(files).map(([name,bytes])=>[relative(name),Buffer.from(raw(bytes,name))]))
-  const payload={schema_version:SIGNED_DRAFT_SCHEMA,authority:structuredClone(authority),evidence_mode:EQUIVALENCE_MODE,
+  const payload={schema_version:schemaVersion,authority:structuredClone(authority),evidence_mode:EQUIVALENCE_MODE,
     paths:structuredClone(paths),files:Object.fromEntries(Object.entries(copied).map(([name,bytes])=>[name,ref(name,bytes)])),
     images:structuredClone(images),source_sha256:structuredClone(source_sha256),source_digest:digest(source_sha256),
     output_sha256:structuredClone(output_sha256),subject:digest(output_sha256),draft_projection:structuredClone(draft_projection),
@@ -129,7 +131,7 @@ function verifySnapshot(snapshot, authority, sourceRoot) {
   closed(snapshot,['payload','files'],'snapshot')
   const p=parse(snapshot.payload,'payload')
   closed(p,['schema_version','authority','evidence_mode','paths','files','images','source_sha256','source_digest','output_sha256','subject','draft_projection','draft_projection_digest'],'signed evidence')
-  insist(p.schema_version===SIGNED_DRAFT_SCHEMA && p.evidence_mode===EQUIVALENCE_MODE,'SCHEMA','signed evidence mode/schema')
+  insist([SIGNED_DRAFT_SCHEMA,SCOPED_SIGNED_DRAFT_SCHEMA].includes(p.schema_version) && p.evidence_mode===EQUIVALENCE_MODE,'SCHEMA','signed evidence mode/schema')
   validateAuthority(authority); insist(isDeepStrictEqual(p.authority,authority),'AUTHORITY','archive authority differs')
   closed(p.paths,PATH_KEYS,'paths')
   insist(Array.isArray(p.paths.resources) && p.paths.resources.length>0,'RESOURCES','missing resources')
@@ -140,6 +142,7 @@ function verifySnapshot(snapshot, authority, sourceRoot) {
   for (const name of [...Object.values(p.paths).filter(x=>typeof x==='string'),...p.paths.resources]) {
     insist(Object.hasOwn(p.files,relative(name)),'MISSING_ARCHIVE',name)
   }
+  if(p.schema_version===SCOPED_SIGNED_DRAFT_SCHEMA)insist(Object.hasOwn(p.output_sha256, 'card-qa.config.json'),'OUTPUT','fixed QA required')
   validateMaps(p,snapshot.files,sourceRoot); validateImages(p.images,snapshot.files)
   const card=parse(snapshot.files[p.paths.card],'card-data')
   insist(card.schema_version===1 && card.episode===authority.episode.toUpperCase() && card.draft===true
@@ -222,7 +225,8 @@ export function verifyFridaySignedDraft({snapshot,acceptance,reviews,ledgerProve
     result[proof.provider]={review_sha256:proof.review_sha256,findings_sha256:findingRef.sha256,launcher_sha256:proof.launcher_sha256}
   }
   insist(new Set(providers).size===2 && new Set(nonces).size===2,'PROVENANCE','distinct original providers/nonces')
-  return {kind:'FRIDAY_SIGNED_DRAFT',draft_evidence_sha256:sha(snapshot.payload),human_findings:result}
+  return {kind:'FRIDAY_SIGNED_DRAFT',draft_evidence_sha256:sha(snapshot.payload),human_findings:result,
+    ...(p.schema_version===SCOPED_SIGNED_DRAFT_SCHEMA?{qa_binding:{path:`${authority.episode}/card-qa.config.json`,sha256:p.output_sha256['card-qa.config.json'],binding:FRIDAY_ROLE_QA_BINDING}}:{})}
 }
 
 export function verifyFridayArtifactTransformation(input) {
@@ -248,6 +252,12 @@ export function verifyFridayArtifactTransformation(input) {
   const artifacts=[]
   for (const name of expectedNames) {
     const expected=byPath.has(name)?Buffer.from(byPath.get(name).bytes):snapshot.files[name]
+    if(isFridayScopedQaOutput(p,name)) {
+      const current=raw(currentFiles[name],name)
+      insist(fridayRoleQaBindingSha({episode:authority.episode,name,role:authority.role,bytes:current})===p.output_sha256['card-qa.config.json'],'TRANSFORMATION',name)
+      artifacts.push({path:name,before_sha256:sha(expected),after_sha256:p.output_sha256['card-qa.config.json'],binding:FRIDAY_ROLE_QA_BINDING,rule:'role-scoped-qa'})
+      continue
+    }
     insist(raw(currentFiles[name],name).equals(expected),'TRANSFORMATION',name)
     artifacts.push({path:name,before_sha256:snapshot.files[name]?sha(snapshot.files[name]):null,
       after_sha256:sha(expected),bytes:expected.length,rule:byPath.get(name)?.key ?? 'unchanged'})
@@ -265,7 +275,13 @@ export function verifyFridayArtifactTransformation(input) {
 }
 
 export function readFridayArchiveFile(root, entry) {
-  closed(entry,['path','sha256','bytes'],'archive ref'); relative(entry.path)
+  closed(entry,['path','sha256','bytes'],'archive ref')
+  const bytes=readFridayOriginalFile(root,entry.path)
+  matches(bytes,entry,entry.path)
+  return bytes
+}
+function readFridayOriginalFile(root, name) {
+  relative(name)
   // Linux dirfd walk closes parent-symlink races as well as final-component ones.
   // There is deliberately no weaker lstat-then-open fallback on other hosts.
   insist(process.platform==='linux','ARCHIVE_PLATFORM','dirfd reader requires Linux')
@@ -275,7 +291,7 @@ export function readFridayArchiveFile(root, entry) {
   try {
     let parent=fs.openSync(physical,fs.constants.O_RDONLY|fs.constants.O_DIRECTORY|fs.constants.O_NOFOLLOW)
     descriptors.push(parent)
-    const components=entry.path.split('/')
+    const components=name.split('/')
     for (const component of components.slice(0,-1)) {
       parent=fs.openSync(`/proc/self/fd/${parent}/${component}`,fs.constants.O_RDONLY|fs.constants.O_DIRECTORY|fs.constants.O_NOFOLLOW)
       descriptors.push(parent)
@@ -286,12 +302,11 @@ export function readFridayArchiveFile(root, entry) {
     insist(before.isFile() && before.nlink===1,'ARCHIVE_LINK','regular single-link file required')
     const bytes=fs.readFileSync(fd),after=fs.fstatSync(fd)
     insist(before.dev===after.dev && before.ino===after.ino && before.size===after.size
-      && before.mtimeMs===after.mtimeMs && before.ctimeMs===after.ctimeMs,'ARCHIVE_DRIFT',entry.path)
-    matches(bytes,entry,entry.path)
+      && before.mtimeMs===after.mtimeMs && before.ctimeMs===after.ctimeMs,'ARCHIVE_DRIFT',name)
     return bytes
   } catch (error) {
     if (error instanceof FridayEquivalenceBlocked) throw error
-    throw new FridayEquivalenceBlocked('ARCHIVE_LINK',`${entry.path}: ${error.code ?? 'read failed'}`)
+    throw new FridayEquivalenceBlocked('ARCHIVE_LINK',`${name}: ${error.code ?? 'read failed'}`)
   } finally { for (const fd of descriptors.reverse()) fs.closeSync(fd) }
 }
 
@@ -332,7 +347,13 @@ export async function inspectFridayPublishedEquivalence(input) {
   const expected=new Map(Object.entries(snapshot.files))
   for (const item of plan) expected.set(item.rel,Buffer.from(item.bytes))
   // Use independently computed refs for current files, never caller currentFiles.
-  const currentFiles=Object.fromEntries([...expected].map(([name,bytes])=>[name,readFridayArchiveFile(root,ref(name,bytes))]))
+  const currentBytes=(name,bytes)=>{
+    if(!isFridayScopedQaOutput(p,name))return readFridayArchiveFile(root,ref(name,bytes))
+    const current=readFridayOriginalFile(root,name)
+    insist(fridayRoleQaBindingSha({episode:authority.episode,name,role:authority.role,bytes:current})===p.output_sha256['card-qa.config.json'],'TRANSFORMATION',name)
+    return current
+  }
+  const currentFiles=Object.fromEntries([...expected].map(([name,bytes])=>[name,currentBytes(name,bytes)]))
   const artifacts=verifyFridayArtifactTransformation({...verified,currentFiles})
   try {
     validateDraftProjection({root,episodeArg,projection,card,html,paths:{contract,epDir,
@@ -342,7 +363,7 @@ export async function inspectFridayPublishedEquivalence(input) {
   readFridayArchiveFile(root,ref(`${episodeArg}/published-calls.json`,published.bytes))
   // Source/PNG/240 drift during the browser pass must not be hidden by its
   // observations. Re-read every archived/planned current file after inspection.
-  for (const [name,bytes] of expected) readFridayArchiveFile(root,ref(name,bytes))
+  for (const [name,bytes] of expected) currentBytes(name,bytes)
   return {kind:'FRIDAY_PUBLISHED_INSPECTION',draft_evidence_sha256:artifacts.draft_evidence_sha256,
     published:{path:`${episodeArg}/published-calls.json`,sha256:sha(published.bytes),bytes:published.bytes.length},
     snapshot:published.snapshot,integration_pending:['durable-collector-ledger-PREPARING-readers',

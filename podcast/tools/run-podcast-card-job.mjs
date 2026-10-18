@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { IMPLEMENTED_STEPS } from './lib/evaluation-plan.mjs'
+import validateCoworkBriefSchema, {SCHEMA_SHA256 as COWORK_BRIEF_SCHEMA_SHA256} from './vendor/cowork-brief-validator.mjs'
 import { createRequire } from 'node:module'
 const require = createRequire(import.meta.url)
 const seriesProfile = role => require('./lib/weekly-taiwan-watch.mjs').seriesProfile(role)
@@ -26,7 +27,7 @@ import { hasBoundSourceFreeze, readActiveBoundMethodSnapshots } from './lib/boun
 import { DEFAULT_MIN_FREE_BYTES, diskSpaceSnapshot } from './lib/podcast-disk-space.mjs'
 import { parseModelUsage, readModelLogSlice } from './lib/model-usage.mjs'
 import { loadVerifiedProcessTerminal, resolveResearchMainlineEntry } from './lib/friday-selection-authority.mjs'
-import { fridaySourceBindingSha, effectiveCardPolicyRef, cardMainlineIndexProjection, cardMainlineIndexSha } from './lib/friday-source-bindings.mjs'
+import { fridayRoleQaBindingSha, fridaySourceBindingSha, effectiveCardPolicyRef, cardMainlineIndexProjection, cardMainlineIndexSha } from './lib/friday-source-bindings.mjs'
 import { boundMethodRolesFor } from './lib/bound-method-roles.mjs'
 import { validateAudienceBrief } from './lib/audience-tone-contract.mjs'
 import { AUDIENCE_BRIEF_PROMOTION_SCHEMA } from './promote-audience-brief.mjs'
@@ -610,13 +611,7 @@ function snapshot(root, episode, researchOnly = false) {
   return Object.fromEntries(files.filter(p=>!researchOnly||!manuscriptOutputs.has(p)).map(p => [p, regular(path.join(root, episode), p) ? sha(path.join(root, episode, p)) : null]))
 }
 export function fridayScopedQaHash(root,ep,role) {
- if(!['weekly_taiwan_watch','weekly_event_review'].includes(role))throw Error('FRIDAY_COMPANION_ROLE')
- const config=read(path.join(root,ep,'card-qa.config.json')),scope=seriesProfile(role).seriesDirName
- const inScope=rel=>typeof rel==='string'&&(rel===scope||rel.startsWith(`${scope}/`))
- const projected={...config,...(config.scopes?{scopes:{[role]:config.scopes[role]??null}}:{})}
- if(Array.isArray(config.rhythm_groups))projected.rhythm_groups=config.rhythm_groups.filter(group=>Array.isArray(group?.htmls)&&group.htmls.some(inScope))
- if(Array.isArray(config.standalone_html))projected.standalone_html=config.standalone_html.filter(inScope)
- return digest(projected)
+ return fridayRoleQaBindingSha({episode:ep,name:`${ep}/card-qa.config.json`,role,bytes:fs.readFileSync(fridayArtifactFileForPath(path.join(root,ep,'card-qa.config.json')))})
 }
 function cardHashes(root, episode, roles) {
   const epDir = path.join(root, episode)
@@ -647,7 +642,7 @@ function cardHashes(root, episode, roles) {
       if(scope)files.push(`${path.posix.dirname(scope)}/source-map.json`)
     }
   }
-  return Object.fromEntries([...new Set(files)].sort().filter(p => regular(epDir, p)).map(p => [p, roles.length===1 && episodeRegistry?.air_date>='2026-10-23' && ['weekly_taiwan_watch','weekly_event_review'].includes(roles[0]) && p==='card-qa.config.json' ? fridayScopedQaHash(root,episode,roles[0]) : roles.length===1 && roles[0]===RESEARCH_CARD_ROLE && p==='card-qa.config.json' ? importedResearchHash(root,episode,`${episode}/${p}`) ?? sha(path.join(epDir,p)) : sha(path.join(epDir,p))]))
+  return Object.fromEntries([...new Set(files)].sort().filter(p => regular(epDir, p)).map(p => [p, roles.length===1 && episodeRegistry?.slot_type==='fri' && episodeRegistry.air_date>='2026-10-23' && FRIDAY_CARD_ROLES.includes(roles[0]) && p==='card-qa.config.json' ? fridayScopedQaHash(root,episode,roles[0]) : roles.length===1 && roles[0]===RESEARCH_CARD_ROLE && p==='card-qa.config.json' ? importedResearchHash(root,episode,`${episode}/${p}`) ?? sha(path.join(epDir,p)) : sha(path.join(epDir,p))]))
 }
 export function fridayCardOutputHashes(root,ep,role) {
  if(!FRIDAY_CARD_ROLES.includes(role))throw Error('FRIDAY_CARD_ROLE_INVALID')
@@ -683,8 +678,7 @@ export function fridayCarouselReviewSourceSnapshot(root, ep) {
 // Read actual fixed namespaces. A caller's empty history is never admission.
 export function fridayCarouselPaidHistory(root, ep) {
   const found = new Set()
-  const directories = [`data/card-jobs/${ep}`, `data/research-card-jobs/${ep}`, fullCardDirectory(ep),
-    ...['weekly_taiwan_watch','weekly_event_review'].map(role=>`data/friday-card-scopes/${ep}/${role}`), `${ep}/reviews`]
+  const directories = [`data/card-jobs/${ep}`, `data/research-card-jobs/${ep}`, fullCardDirectory(ep), `${ep}/reviews`]
   const walk = relative => {
     if (!fs.existsSync(path.join(root,relative))) return
     for (const entry of fs.readdirSync(path.join(root,relative),{withFileTypes:true})) {
@@ -944,9 +938,51 @@ function fridayCompanionPriorPaths(root,ep,role) {
  if(!prior)throw Error('FRIDAY_EVENT_PRIOR_FRIDAY_MISSING')
  return [`${prior.episodeArg}/每週台股大小事/editorial.json`,`${prior.episodeArg}/上週大小事開獎/editorial.json`]
 }
+// A settled research producer already ran the full research checker before
+// sealing these exact bytes. Card promotion may add this episode's issuance;
+// that must not replay selection with a different population for companions.
+// Revalidate every consumed original and bound method instead, on every read.
+export function verifyFridayCompanionResearchInputs(root,ep,role) {
+ if(!['weekly_taiwan_watch','weekly_event_review'].includes(role))throw Error('FRIDAY_COMPANION_BOUND_ROLE')
+ const completion=verifyResearchCardCompletion(root,ep)
+ const raw=(rel)=>{
+  if(typeof rel!=='string'||path.isAbsolute(rel)||rel.includes('\\')||rel.includes('\0')||rel.split('/').some(p=>!p||p==='.'||p==='..'))throw Error('FRIDAY_COMPANION_BOUND_PATH')
+  let file=root
+  for(const part of rel.split('/')){file=path.join(file,part);if(fs.lstatSync(file).isSymbolicLink())throw Error(`FRIDAY_COMPANION_BOUND_ALIAS ${rel}`)}
+  const fd=fs.openSync(file,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW|fs.constants.O_NONBLOCK)
+  try {
+   const before=fs.fstatSync(fd)
+   if(!before.isFile()||before.nlink!==1)throw Error(`FRIDAY_COMPANION_BOUND_FILE ${rel}`)
+   const bytes=fs.readFileSync(fd),after=fs.fstatSync(fd)
+   if(['dev','ino','size','mtimeMs','ctimeMs','nlink'].some(k=>before[k]!==after[k]))throw Error(`FRIDAY_COMPANION_BOUND_DRIFT ${rel}`)
+   return bytes
+  }finally{fs.closeSync(fd)}
+ }
+ const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex')
+ if(hash(raw('tools/cowork-brief.schema.json'))!==COWORK_BRIEF_SCHEMA_SHA256)throw Error('FRIDAY_COMPANION_BOUND_SCHEMA_PIN')
+ const brief=JSON.parse(raw(`${ep}/cowork/brief.research.json`))
+ const current=loadEpisodeContract({podcastDir:root,episodeArg:ep})
+ if(!validateCoworkBriefSchema(brief)||brief.episode!==ep||brief.phase!=='research'||brief.slot_type!=='fri'||brief.air_date!==current.registry.air_date)throw Error('FRIDAY_COMPANION_BOUND_BRIEF')
+ const methods=readActiveBoundMethodSnapshots({podcastDir:root,episode:ep}).inputs
+ const inputs=[...brief.required_inputs,...(brief.optional_inputs??[]).filter(row=>row.consumable===true)]
+ if(new Set(inputs.map(row=>row.role)).size!==inputs.length||new Set(inputs.map(row=>row.path)).size!==inputs.length)throw Error('FRIDAY_COMPANION_BOUND_DUPLICATE')
+ for(const row of inputs){
+  const method=methods.find(item=>item.role===row.role)
+  if(method&&(method.source_path!==row.path||method.sha256!==row.sha256||method.bytes!==row.bytes))throw Error(`FRIDAY_COMPANION_BOUND_METHOD ${row.role}`)
+  const rel=method?.snapshot_path??row.path,bytes=raw(rel)
+  const registryTransition=!method&&row.role==='episode_registry'&&rel==='episode-registry.json'
+    &&compatibleFridayBriefRegistrySha(path.join(root,rel),ep,row.sha256,row.bytes)
+  if((bytes.length!==row.bytes||hash(bytes)!==row.sha256)&&!registryTransition)throw Error(`FRIDAY_COMPANION_BOUND_INPUT ${row.role} ${row.path}`)
+ }
+ // Re-read the producer seal after input verification; this is never a new
+ // seal, report regeneration, or permission to modify source originals.
+ if(!isDeepStrictEqual(completion,verifyResearchCardCompletion(root,ep)))throw Error('FRIDAY_COMPANION_BOUND_COMPLETION_DRIFT')
+ return {status:'SEALED_RESEARCH_INPUTS_VERIFIED',inputs:inputs.length,completion}
+}
+
 export function fridayCompanionSourceSnapshot(root,ep,role) {
  if(!['weekly_taiwan_watch','weekly_event_review'].includes(role))throw Error('FRIDAY_COMPANION_ROLE')
- const completion=verifyResearchCardCompletion(root,ep),brief=read(path.join(root,ep,'cowork/brief.research.json'))
+ const {completion}=verifyFridayCompanionResearchInputs(root,ep,role),brief=read(path.join(root,ep,'cowork/brief.research.json'))
  const methods=readActiveBoundMethodSnapshots({podcastDir:root,episode:ep}).inputs
  const methodRoles=new Set(methods.map(x=>x.role))
  const inputs=[...(brief.required_inputs??[]),...(brief.optional_inputs??[]).filter(x=>x.consumable===true)].filter(x=>!methodRoles.has(x.role))
@@ -956,19 +992,9 @@ export function fridayCompanionSourceSnapshot(root,ep,role) {
   `${ep}/cowork/staged/event-review-verdicts.json`,`${ep}/cowork/staged/event-forward-register.json`,
   `${ep}/audience-brief.json`,`${ep}/cowork/audience-brief-promotion.json`,`${ep}/cowork/method-snapshots/manifest.json`,
   ...Object.keys(completion.sources ?? {}),...fridayCompanionPriorPaths(root,ep,role)])
- // Code/schema/font inputs are part of the reviewed authority as well. Keep
- // this fixed by the installed tree, not a proof-selected dependency list.
- const collect=(directory)=>{
-  const base=path.join(root,directory)
-  if(!fs.existsSync(base))return
-  for(const entry of fs.readdirSync(base,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){
-   const rel=`${directory}/${entry.name}`
-   if(entry.isSymbolicLink())throw Error(`FRIDAY_COMPANION_CODE_ALIAS ${rel}`)
-   if(entry.isDirectory())collect(rel)
-   else if(entry.isFile()&&/\.(?:mjs|json|py|sh|ttf)$/u.test(entry.name)&&!entry.name.includes('.test.'))files.add(rel)
-  }
- }
- collect('tools');collect('vendor/fonts')
+ const {fridayRuntimeResourceNames,assertFridayResearchRuntimeInputs}=require('./lib/friday-runtime-resources.mjs')
+ assertFridayResearchRuntimeInputs({root,episode:ep,brief})
+ for(const rel of fridayRuntimeResourceNames())files.add(rel)
  files.add('data/weekly-taiwan-watch-authorities.json')
  return Object.fromEntries([...files].sort().map(rel=>[rel,regular(root,rel)?fridaySourceBindingSha({root,episode:ep,name:rel,bytes:fs.readFileSync(path.join(root,rel))}):null]))
 }
@@ -1564,7 +1590,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
       next_action: prior.next_action ?? '升格後有具名覆核退件；來源暫時故障不得洗掉爭議，須人工跨模型處理。' }
   }
   if (current.slotType === 'fri' && current.episode >= FIRST_GENERIC_RELEASE_EPISODE
-    && !fullContinuation && releaseStage(root, ep) && !prior?.draft_acceptance) {
+    && !fullContinuation && !companionRole && releaseStage(root, ep) && !prior?.draft_acceptance) {
     return { ...base, status: 'RELEASE_BLOCKED',
       next_action: '發行 canonical 已開始寫入，但當集接受收據遺失；不重畫、不覆寫，先恢復原回執或人工查明。' }
   }
@@ -1577,11 +1603,17 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
       next_action: '前輪圖卡子程序仍存活，不啟動第二個模型；待整個 process group 消失後由下一個 tick 接續。' }
   }
   let carouselReviewOnce=false
+  if(futureFriday&&researchOnly&&!reviewedRepair&&hasFridayCopy(root,ep))return {...base,status:'INPUT_BLOCKED',reason:'carousel_future_copy_requires_original_protocol',model_calls:0}
   if(researchOnly&&!reviewedRepair&&!hasFridayCopy(root,ep)
     &&(futureFriday||regular(root,`${path.relative(root,jobDir)}/equivalence-mode.json`))) {
     const modePath=`${path.relative(root,jobDir)}/equivalence-mode.json`
     if(regular(root,modePath)) {
-      const mode=read(path.join(root,modePath))
+      const mode=read(path.join(root,modePath)),history=fridayCarouselPaidHistory(root,ep)
+      const canonical=new Set(['frozen-calls.json','forecast-contracts.json','published-calls.json',RELEASE_RECEIPT].map(name=>`${ep}/${name}`))
+      const external=history.filter(name=>!name.startsWith(`${path.relative(root,jobDir)}/`)&&!(prior?.draft_acceptance&&canonical.has(name)))
+      if(external.length||(prior?.review_protocol===CAROUSEL_PROTOCOL&&(
+        !Array.isArray(prior.model_usage_history)||((prior.attempts??0)===0&&history.length>0)
+        ||((prior.attempts??0)>0&&!prior.carousel_production_started&&!prior.model_usage_history.some(row=>row.label==='claude-card-production')))))return {...base,status:'INPUT_BLOCKED',reason:'carousel_mode_history_drift',model_calls:0}
       if(mode.schema_version!=='friday-equivalence-mode/v1'||mode.episode!==ep||mode.evidence_mode!=='deterministic-equivalence-v1'
         || !Number.isFinite(Date.parse(mode.selected_at)) || Date.parse(mode.selected_at)>clock().getTime() || (prior?.review_protocol&&prior.review_protocol!==CAROUSEL_PROTOCOL)
         || (prior?.review_protocol!==CAROUSEL_PROTOCOL&&fridayCarouselPaidHistory(root,ep).length))return {...base,status:'INPUT_BLOCKED',reason:'carousel_mode_drift',model_calls:0}
@@ -1591,7 +1623,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
       const {writeFridayArchiveOnce}=await import('./lib/friday-signed-draft.mjs')
       writeFridayArchiveOnce(root,modePath,Buffer.from(JSON.stringify({schema_version:'friday-equivalence-mode/v1',episode:ep,evidence_mode:'deterministic-equivalence-v1',selected_at:clock().toISOString()},null,2)+'\n'))
       carouselReviewOnce=true
-    }
+    } else return {...base,status:'INPUT_BLOCKED',reason:'carousel_paid_history_requires_original_mode',model_calls:0}
   }
   const inputSha = sha(briefPath)
   let sourceHashes
@@ -1601,7 +1633,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
       && prior.input_errors?.length === 1 && prior.input_errors[0] === message) {
       return { ...prior, ...base, unchanged_blocker: true, rechecked_at: now.toISOString() }
     }
-    const blocked = { ...base, input_sha256: inputSha, attempts: prior?.attempts ?? 0,
+    const blocked = { ...base, ...(futureFriday?Object.fromEntries(['review_protocol','candidate_manifest','candidate_manifest_sha256','candidate_source_digest','candidate_output_sha256','candidate_qa_scope_sha256','promotion_ledger','promotion_ledger_sha256','companion_render_checkpoint','draft_archive','draft_evidence_sha256','equivalence_input','carousel_production_complete','carousel_production_started','carousel_capture_checkpoint','carousel_capture_recovery_only'].filter(k=>prior?.[k]!==undefined).map(k=>[k,prior[k]])):{}), input_sha256: inputSha, attempts: prior?.attempts ?? 0,
       ...(prior?.effective_policy_ref ? { effective_policy_ref: prior.effective_policy_ref } : {}),
       ...(prior?.draft_acceptance ? { draft_acceptance: prior.draft_acceptance } : {}),
       ...(prior?.draft_review_paths ? { draft_review_paths: prior.draft_review_paths } : {}),
@@ -1672,9 +1704,9 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     }
   }
   let attempt = (prior?.attempts ?? 0) + 1
-  const result = { ...base, ...(companionRole?{friday_scope_role:companionRole}:{}), ...(candidateReviewOnce?{review_protocol:'friday-final-candidate/v1'}:{}), ...(carouselReviewOnce?{review_protocol:CAROUSEL_PROTOCOL,...Object.fromEntries(['draft_archive','draft_evidence_sha256','equivalence_input','carousel_production_complete','carousel_production_started','review_paths'].filter(k=>prior?.[k]!==undefined).map(k=>[k,prior[k]]))}:{}), ...(fullContinuation ? {inherited_attempts:prior.inherited_attempts,research_import_sha256:prior.research_import_sha256} : {}), ...(prior?.legacy_accounting_ref ? {legacy_accounting_ref:prior.legacy_accounting_ref,inherited_attempts:prior.inherited_attempts}:{}), input_sha256: inputSha, source_sha256: sourceHashes, attempts: prior?.attempts ?? 0, started_at: now.toISOString(), status: 'CHECKING_INPUT', steps: [], model_usage_history: prior?.model_usage_history ?? [],
+  const result = { ...base, ...(companionRole?{friday_scope_role:companionRole}:{}), ...(candidateReviewOnce?{review_protocol:'friday-final-candidate/v1'}:{}), ...(carouselReviewOnce?{review_protocol:CAROUSEL_PROTOCOL,...Object.fromEntries(['draft_archive','draft_evidence_sha256','equivalence_input','carousel_production_complete','carousel_production_started','carousel_capture_checkpoint','carousel_capture_recovery_only','review_paths'].filter(k=>prior?.[k]!==undefined).map(k=>[k,prior[k]]))}:{}), ...(fullContinuation ? {inherited_attempts:prior.inherited_attempts,research_import_sha256:prior.research_import_sha256} : {}), ...(prior?.legacy_accounting_ref ? {legacy_accounting_ref:prior.legacy_accounting_ref,inherited_attempts:prior.inherited_attempts}:{}), input_sha256: inputSha, source_sha256: sourceHashes, attempts: prior?.attempts ?? 0, started_at: now.toISOString(), status: 'CHECKING_INPUT', steps: [], model_usage_history: prior?.model_usage_history ?? [],
     ...(prior?.draft_acceptance ? {draft_acceptance:prior.draft_acceptance} : {}),
-    ...(candidateReviewOnce?Object.fromEntries(['candidate_manifest','candidate_manifest_sha256','candidate_source_digest','candidate_output_sha256','promotion_ledger','review_paths'].filter(k=>prior?.[k]!==undefined).map(k=>[k,prior[k]])):{}),
+    ...(candidateReviewOnce?Object.fromEntries(['candidate_manifest','candidate_manifest_sha256','candidate_source_digest','candidate_output_sha256','candidate_qa_scope_sha256','promotion_ledger','promotion_ledger_sha256','companion_render_checkpoint','review_paths'].filter(k=>prior?.[k]!==undefined).map(k=>[k,prior[k]])):{}),
     ...(futureFriday&&prior?.rejected_review_sha256?{rejected_review_sha256:prior.rejected_review_sha256}:{}),
     ...(prior?.draft_review_paths ? {draft_review_paths:prior.draft_review_paths} : {}),
     ...(prior?.draft_review_provenance ? {draft_review_provenance:prior.draft_review_provenance} : {}),
@@ -1751,9 +1783,9 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     if (draftLaunch) {
       const {relative,nonce,before} = draftLaunch
       const actual = regular(root,relative) ? sha(path.join(root,relative)) : null
-      if (response.code === 0 && actual && actual !== before
+      if (response.code === 0 && (!(candidateReviewOnce||carouselReviewOnce)||response.group_gone===true) && actual && actual !== before
         && singleLine(fs.readFileSync(path.join(root,relative),'utf8'),'CARD_REVIEW_RUN_NONCE') === nonce) {
-        const original={ nonce, launcher_code: 0, review_sha256: actual }
+        const original={ nonce, launcher_code: 0, review_sha256: actual, ...(candidateReviewOnce?{group_gone:true}:{}) }
         if(carouselReviewOnce) {
           const provider=label==='codex-card-review'?'codex':'claude'
           const findings_path=path.relative(root,path.join(jobDir,`${provider}-findings-${attempt}.json`))
@@ -1796,7 +1828,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
       ...(response.pgid ? { pgid: response.pgid, group_gone: response.group_gone } : {}) }
     result.steps.push(step)
     if (MODEL_STEPS.has(label)) result.model_usage_history.push({
-      attempt, label, duration_ms: durationMs, usage, usage_status: usageStatus,
+      attempt, label, duration_ms: durationMs, usage, usage_status: usageStatus, ...((candidateReviewOnce||carouselReviewOnce)?{code:response.code,group_gone:response.group_gone===true}:{}),
       log_offset_start: offset, log_offset_end: logSlice.end, log_truncated: logSlice.truncated,
     })
     if (response.group_gone === false) {
@@ -1813,7 +1845,11 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     // the transaction. A post-child audit must never erase a real paid call.
     if (fullContinuation) readResearchImport(root,ep)
     await afterChild({ label, response, log, offset })
-    return response.code === 0
+    return response.code === 0&&(!(MODEL_STEPS.has(label)&&(candidateReviewOnce||carouselReviewOnce))||response.group_gone===true)
+  }
+  const reviewSettled=label=>{
+    const calls=result.model_usage_history.filter(row=>row.attempt===attempt&&row.label===label)
+    return calls.length===1&&calls[0].code===0&&calls[0].group_gone===true&&!result.pending_model_launch&&!result.active_child
   }
   const verifyGates = async () => {
     if (fullContinuation) readResearchImport(root,ep)
@@ -1830,27 +1866,89 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
   // each sign a read-only attestation of the promoted subject and source.
   // Neither step renders or spends a card round; a launcher that cannot start
   // leaves the frozen release waiting for attestation on the next tick.
+  const methodRead = Number(ep.slice(2)) >= 58 && hasBoundSourceFreeze({ podcastDir: root, episode: ep })
+    ? `先讀 ${root}/${ep}/cowork/method-snapshots/manifest.json，並按 role 的 snapshot_path 讀 cowork_workflow、episode_playbook、production_guideline、audience_and_tone、voice_profile、card_format_system；card-process receipt 的 audited 須填實際讀過的這三份受眾／口吻／卡面 snapshot_path 與本集 audience-brief.json，不得拿 root 路徑冒充；不要改讀 root 當下的新版本。`
+    : `先讀 ${root}/cowork-workflow.md、EPISODE-PLAYBOOK.md 的本集集型圖卡規範、production-guideline.md。`
+  const sealCompanionCandidate = async () => {
+    if (!fridayCardsWindow({airDate:current.registry.air_date,now:clock()}).canProduce) {
+      result.status='REVIEW_REQUIRED';result.reason='friday_commit_deadline_reached';persist();return null
+    }
+    const scope=seriesProfile(companionRole).seriesDirName
+    const manifestPath=path.join(root,ep,'deliverables.json'),candidateManifest=read(manifestPath)
+    const descriptor=candidateManifest.artifacts?.[companionRole]
+    if(!descriptor?.cards||Object.values(descriptor.cards).some(rel=>typeof rel!=='string'||!rel.startsWith(`${scope}/`)||rel.includes('/240/')))throw Error('FRIDAY_CANDIDATE_DESCRIPTOR')
+    const thumbnails=Object.fromEntries(Object.entries(descriptor.cards).map(([key,rel])=>[key,`${path.posix.dirname(rel)}/240/${path.posix.basename(rel)}`]))
+    if(descriptor.thumbnails&&!isDeepStrictEqual(descriptor.thumbnails,thumbnails))throw Error('FRIDAY_CANDIDATE_THUMBNAIL_DESCRIPTOR')
+    if(!descriptor.thumbnails){descriptor.thumbnails=thumbnails;atomic(manifestPath,candidateManifest)}
+    const qaPath=path.join(root,ep,'card-qa.config.json'),qa=regular(root,`${ep}/card-qa.config.json`)?read(qaPath):{}
+    if(qa.scopes!==undefined&&(!qa.scopes||typeof qa.scopes!=='object'||Array.isArray(qa.scopes)))throw Error('FRIDAY_QA_SCOPE_CONFIG_INVALID')
+    qa.scopes??={}
+    if(!Object.hasOwn(qa.scopes,companionRole)){qa.scopes[companionRole]={allowed_canvas:[[1080,1080]]};atomic(qaPath,qa)}
+    const checkpoint={sources:currentSources(root,ep),outputs:cardHashes(root,ep,[companionRole]),qa_scope_sha256:fridayScopedQaHash(root,ep,companionRole)}
+    if(result.companion_render_checkpoint&&!isDeepStrictEqual(result.companion_render_checkpoint,checkpoint))throw Error('FRIDAY_RENDER_RESUME_INPUT_DRIFT')
+    if(!result.companion_render_checkpoint){result.companion_render_checkpoint=checkpoint;persist()}
+    if (!await exec('friday-final-layout-candidate',process.execPath,[path.join(root,'tools/render-weekly-taiwan-watch.mjs'),
+      '--episode',ep,'--stage','review','--series-dir',path.join(root,ep,scope),'--layout','candidate-final'])) {
+      result.status='REVIEW_REQUIRED';result.reason='final_candidate_not_sealed';persist();return null
+    }
+    const candidate=fridayCompanionCandidateSubject(root,ep,companionRole)
+    const rendered=read(path.join(root,path.posix.dirname(candidate.manifest_path),'render-qa.json'))
+    const {weeklyEventFontContractErrors}=require('./lib/weekly-event-font-contract.mjs')
+    const {validateCardFontIntegrity}=require('./lib/card-font-integrity.mjs')
+    const fontErrors=weeklyEventFontContractErrors(rendered.font_integrity,rendered.font_contract?.loaded??{})
+    if(fontErrors.length)throw Error(`FRIDAY_CANDIDATE_FONT_CONTRACT ${fontErrors.join(';')}`)
+    if(!qa.scopes[companionRole].font_integrity){
+      qa.scopes[companionRole].font_integrity={...rendered.font_integrity.hashes,systemFontFiles:[]};atomic(qaPath,qa)
+    }else{
+      const errors=validateCardFontIntegrity(rendered.font_integrity,qa.scopes[companionRole].font_integrity)
+      if(errors.length)throw Error(`FRIDAY_CANDIDATE_FONT_BASELINE ${errors.join(';')}`)
+    }
+    result.candidate_manifest=candidate.manifest_path
+    result.candidate_manifest_sha256=candidate.manifest_sha256
+    result.candidate_source_digest=candidate.source_digest
+    result.candidate_output_sha256=cardHashes(root,ep,[companionRole])
+    result.candidate_qa_scope_sha256=fridayScopedQaHash(root,ep,companionRole)
+    result.draft_review_paths=['claude','codex'].map(who=>path.relative(root,path.join(jobDir,`${who}-review-${attempt}.md`)))
+    if(candidate.research_source_digest!==sourceDigest){result.status='PROTECTED_SOURCE_CHANGED';result.reason='candidate_source_drift';persist();return null}
+    persist()
+    return companionReviewInstructions(candidate)
+  }
+  const companionReviewInstructions = candidate => {
+    return `${methodRead}\n唯讀審核固定最終版面候選 ${candidate.manifest_path}；原兩尺寸圖全在同目錄，依manifest逐張1080與240實看。這是封存pending候選，不能改canonical/candidate/HTML/PNG/card-data/feed/calendar/editorial/source-map，不能寫別人的findings/原文，不執行--init/--sign/--record。沿source-map與research原件逐數字核對，其他scope或稿件不屬本輪。先寫自己具名反證，再讀另一方原文核對分歧。真缺陷就REJECT並CARD_DEFECT定位，不為求過關補造來源。\n自己的findings固定 ${path.relative(root,jobDir)}/<claude|codex>-findings-${attempt}.json，schema_version=friday-companion-human-findings/v1，provider=自己的小寫，candidate_manifest_sha256=${candidate.manifest_sha256}；cards依manifest1080順序逐張{path:候選相對PNG路徑,content:真內容發現,numbers:逐數字原件核對發現,view_1080:真實看發現,view_240:真實看發現}。另process:{reviewers:[自己的小寫],audited:[實際讀過的podcast-relative原件與方法快照],items:依check-card-process.mjs原ITEMS與status/pass或n_a規則逐項自己的真note,audience:依該checker currentAudienceSnapshot同版exact值}。不拿另一人名字填自己的reviewers。寫完findings後才簽其原bytes SHA，不能回頭改已簽findings。\n接受才在自己原文附唯一 REVIEWER: Claude或Codex、CARD_REVIEW_VERDICT: ACCEPT、CARD_SUBJECT_SHA256: ${candidate.manifest_sha256}、CARD_SOURCE_SHA256: ${sourceDigest}、CARD_CANDIDATE_SOURCE_SHA256: ${candidate.source_digest}、CARD_RENDER_SCOPE_SHA256: ${digest(result.candidate_output_sha256)}、CARD_HUMAN_FINDINGS_SHA256: 自己原findings的真SHA；nonce由runner另附，不共用。可用 node tools/run-podcast-card-job.mjs --friday-candidate-subject ${ep} ${companionRole} 唯讀核身分。`
+  }
   const finishCompanionCandidate = async () => {
     const block=(reason,error)=>{result.status='COMPANION_PROMOTION_REQUIRED';result.reason=reason;result.input_errors=error?[error.message]:[];result.model_calls=result.steps.filter(step=>MODEL_STEPS.has(step.label)).length;persist();return result}
     try {
-      if(!fridayCardsWindow({airDate:current.registry.air_date,now:clock()}).canProduce)return block('friday_commit_deadline_reached')
-      if(producerIsBusy())return block('producer_busy_before_promotion')
+      if(prior?.active_child||prior?.pending_model_launch||result.active_child||result.pending_model_launch||result.model_usage_history_incomplete)return block('candidate_original_review_unsettled')
       const api=await import('./lib/friday-companion-promotion.mjs')
       const human=await import('./lib/friday-companion-human-receipts.mjs')
       const ledgerPath=result.promotion_ledger??path.relative(root,path.join(jobDir,'candidate-launcher-ledger.json'))
       const ledger=result.promotion_ledger?read(path.join(root,ledgerPath)):{episode:ep,source_sha256:result.source_sha256,candidate_output_sha256:result.candidate_output_sha256,
         draft_review_paths:result.draft_review_paths,draft_review_provenance:Object.fromEntries(result.draft_review_paths.map(rel=>[rel,result.draft_review_provenance[rel]]))}
+      if(!isDeepStrictEqual(ledger.draft_review_paths,result.draft_review_paths)||!isDeepStrictEqual(ledger.draft_review_provenance,Object.fromEntries(result.draft_review_paths.map(rel=>[rel,result.draft_review_provenance?.[rel]]))))throw Error('FRIDAY_PROMOTION_LEDGER_DRIFT')
+      if(sha(path.join(root,result.candidate_manifest))!==result.candidate_manifest_sha256)throw Error('FRIDAY_CANDIDATE_CAPTURE_DRIFT')
+      for(const rel of ledger.draft_review_paths){
+        const proof=ledger.draft_review_provenance[rel],label=`${proof?.provider}-card-review`
+        const calls=result.model_usage_history.filter(row=>row.attempt===attempt&&row.label===label)
+        if(proof?.group_gone!==true||calls.length!==1||calls[0].code!==0||calls[0].group_gone!==true)throw Error('FRIDAY_ORIGINAL_REVIEW_UNSETTLED')
+        if(!regular(root,proof.launcher_path)||sha(path.join(root,proof.launcher_path))!==proof.launcher_sha256)throw Error('FRIDAY_ORIGINAL_LAUNCHER_DRIFT')
+      }
       if(!result.promotion_ledger){
+        api.verifyFridayCompanionCandidateReviews({podcastDir:root,episode:ep,role:companionRole,candidateManifest:result.candidate_manifest,trustedLedger:ledger})
         const value=JSON.stringify(ledger,null,2)+'\n'
         if(regular(root,ledgerPath)){if(fs.readFileSync(path.join(root,ledgerPath),'utf8')!==value)throw Error('FRIDAY_PROMOTION_LEDGER_DRIFT')}
-        else fs.writeFileSync(path.join(root,ledgerPath),value,{flag:'wx',mode:0o600})
-        result.promotion_ledger=ledgerPath;persist()
+        const {writeFridayArchiveOnce}=await import('./lib/friday-signed-draft.mjs')
+        writeFridayArchiveOnce(root,ledgerPath,Buffer.from(value))
+        result.promotion_ledger=ledgerPath;result.promotion_ledger_sha256=sha(path.join(root,ledgerPath));persist()
       }
+      if(sha(path.join(root,ledgerPath))!==result.promotion_ledger_sha256)throw Error('FRIDAY_PROMOTION_LEDGER_DRIFT')
       if(ledger.candidate_output_sha256?.['card-qa.config.json']!==fridayScopedQaHash(root,ep,companionRole))throw Error('FRIDAY_QA_CHANGED_AFTER_REVIEW')
       for(const file of ledger.draft_review_paths){
         const raw=fs.readFileSync(path.join(root,file),'utf8')
         if(singleLine(raw,'CARD_RENDER_SCOPE_SHA256')!==digest(ledger.candidate_output_sha256))throw Error('FRIDAY_REVIEW_RENDER_SCOPE_MISSING')
       }
+      if(!fridayCardsWindow({airDate:current.registry.air_date,now:clock()}).canProduce)return block('friday_commit_deadline_reached')
+      if(producerIsBusy())return block('producer_busy_before_promotion')
       const proof=api.promoteFridayCompanionCandidate({podcastDir:root,episode:ep,role:companionRole,candidateManifest:result.candidate_manifest,trustedLedger:ledger})
       human.materializeFridayCompanionHumanReceipts({podcastDir:root,episode:ep,role:companionRole})
       // First baseline binds the exact deterministic output. Subsequent retries
@@ -1872,9 +1970,53 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
       persist();return result
     }catch(error){return block('candidate_promotion_blocked',error)}
   }
-  if(candidateReviewOnce&&prior?.candidate_manifest&&prior?.draft_review_paths?.length===2&&prior?.promotion_ledger){
+  const runCompanionFirstReviews = async instructions => {
+    const block=(reason,error)=>{result.status='REVIEW_REQUIRED';result.reason=reason;if(error)result.input_errors=[error.message];persist();return result}
+    try {
+      const history=result.model_usage_history
+      if(prior?.active_child||prior?.pending_model_launch||result.active_child||result.pending_model_launch||result.model_usage_history_incomplete
+        ||history.some(row=>row.attempt!==attempt||row.code!==0||row.group_gone!==true||!['claude-card-production','claude-card-review','codex-card-review'].includes(row.label))
+        ||!reviewSettled('claude-card-production'))return block('candidate_original_review_unsettled')
+      for(const provider of ['claude','codex']) {
+        const relative=path.relative(root,path.join(jobDir,`${provider}-review-${attempt}.md`)),label=`${provider}-card-review`
+        const candidate=fridayCompanionCandidateSubject(root,ep,companionRole)
+        if(candidate.manifest_sha256!==result.candidate_manifest_sha256||candidate.source_digest!==result.candidate_source_digest
+          ||candidate.research_source_digest!==sourceDigest||fridayScopedQaHash(root,ep,companionRole)!==result.candidate_qa_scope_sha256||!isDeepStrictEqual(cardHashes(root,ep,[companionRole]),result.candidate_output_sha256))return block('candidate_originals_changed_before_review')
+        const proof=result.draft_review_provenance?.[relative]
+        if(proof&&reviewSettled(label)) {
+          if(proof.group_gone!==true||proof.launcher_code!==0||proof.review_sha256!==sha(path.join(root,relative))
+            ||proof.findings_sha256!==sha(path.join(root,proof.findings_path))||proof.launcher_sha256!==sha(path.join(root,proof.launcher_path))
+            ||singleLine(fs.readFileSync(path.join(root,relative),'utf8'),'CARD_REVIEW_RUN_NONCE')!==proof.nonce)return block('candidate_original_review_unsettled')
+          continue
+        }
+        if(proof||history.some(row=>row.label===label)||['review','findings','review-launcher'].some(kind=>present(root,path.relative(root,path.join(jobDir,`${provider}-${kind}-${attempt}.${kind==='review'?'md':kind==='findings'?'json':'log'}`)))))return block('candidate_original_review_unsettled')
+        if(!fridayCardsWindow({airDate:current.registry.air_date,now:clock()}).canProduce)return block('friday_model_deadline_reached')
+        if(producerIsBusy())return block('producer_busy_before_review')
+        if(!diskSpaceCheck()?.ok)return block('candidate_review_disk_pending')
+        const brief=path.join(jobDir,`${provider}-candidate-review-${attempt}.md`)
+        fs.writeFileSync(brief,`${instructions}\n你是${provider==='claude'?'Claude':'Codex'}獨立內容審核者；只寫自己的原文${relative}與${provider}-findings-${attempt}.json。這是本候選唯一一次內容審核；先獨立反證再讀另一方原文，不照抄其結論。`)
+        const settled=await exec(label,'/bin/bash',[path.join(workspaceRoot,`scripts/launch-${provider}.sh`),'--local',brief],workspaceRoot,provider==='claude'?{...process.env,...CLAUDE_MODEL_ENV,CLAUDE_LOCAL_OUTPUT_FORMAT:'json'}:process.env)
+        if(!settled||!reviewSettled(label)||result.draft_review_provenance?.[relative]?.group_gone!==true)return block('candidate_original_review_unsettled')
+      }
+      result.review_paths=result.draft_review_paths
+      return finishCompanionCandidate()
+    }catch(error){return block('candidate_first_review_blocked',error)}
+  }
+  if(candidateReviewOnce&&prior?.candidate_manifest&&prior?.draft_review_paths?.length===2){
     attempt=prior.attempts
-    return finishCompanionCandidate()
+    if(['claude-card-review','codex-card-review'].every(reviewSettled))return finishCompanionCandidate()
+    return runCompanionFirstReviews(companionReviewInstructions(fridayCompanionCandidateSubject(root,ep,companionRole)))
+  }
+  if(candidateReviewOnce&&prior?.companion_render_checkpoint&&!prior.candidate_manifest){
+    attempt=prior.attempts
+    try {
+      if(prior.active_child||prior.pending_model_launch||prior.model_usage_history_incomplete)throw Error('FRIDAY_RENDER_RESUME_UNSETTLED')
+      const produced=prior.model_usage_history.filter(row=>row.attempt===attempt&&row.label==='claude-card-production')
+      if(produced.length!==1||produced[0].code!==0||produced[0].group_gone!==true||prior.model_usage_history.length!==1)throw Error('FRIDAY_RENDER_RESUME_UNSETTLED')
+      if(producerIsBusy()||!diskSpaceCheck()?.ok)throw Error('FRIDAY_RENDER_RESUME_RESOURCE_PENDING')
+      const instructions=await sealCompanionCandidate();if(!instructions)return result
+      return runCompanionFirstReviews(instructions)
+    }catch(error){result.status='REVIEW_REQUIRED';result.reason='final_candidate_resume_blocked';result.input_errors=[error.message];persist();return result}
   }
   const runSingleCarousel = async () => {
     const block=(reason,error)=>{
@@ -1904,24 +2046,60 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
           if(!diskSpaceCheck()?.ok)return block('carousel_disk_pending')
           fence()
           const before=snapshot(root,ep,true),beforeSources=currentSources(root,ep)
+          const qaConfig=path.join(root,ep,'card-qa.config.json')
+          const withoutFont=value=>{
+            const copy=structuredClone(value)
+            if(copy.scopes?.friday_carousel){delete copy.scopes.friday_carousel.font_integrity;if(!Object.keys(copy.scopes.friday_carousel).length)delete copy.scopes.friday_carousel}
+            if(copy.scopes&&!Object.keys(copy.scopes).length)delete copy.scopes
+            return copy
+          }
+          const priorQa=fs.existsSync(qaConfig)?read(qaConfig):{}
           const producer=path.join(jobDir,`producer-${attempt}.md`)
-          fs.writeFileSync(producer,`本集 ${ep} (${current.registry.air_date})，只產製 friday_carousel 四張草稿。先讀 cowork/brief.research.json、其 method-snapshots/manifest.json 指定卡面/口吻/受眾/工作流程及已seal研究原件。Q1只依正式 indexed issuance 或已驗 terminal，Q2–Q4依 final scan/finalization；日期按本集官方交易日曆與正式policy。不得寫 canonical、registry、tools、研究、author state、稿件、Notion。\n產出當集 card-data.json(draft=true)、draft-roster-projection.json(schema=${DRAFT_PROJECTION_SCHEMA}，roster_source、window、benchmark、evaluation_order=${JSON.stringify(IMPLEMENTED_STEPS)}、profile_snapshots、hybrid_selection_authority 均依真原件)、render-options.json（schema_version=friday-carousel-render-options-v1、episode=${ep.toUpperCase()}、revealWindows、closedDayNames、revealCorrection 五key）。用 node tools/render-friday-carousel-draft.mjs --episode ${ep} 走受控 renderer，產四頁1080與240及render-qa。deliverables/card-qa.config只納本scope。\n這次只有產製，不是接受審核；禁止先填雙reviewers、human findings、任何人工receipt或ACCEPT，不代簽nonce。缺真來源即停，勿造數字或繞validator。\n`)
+          fs.writeFileSync(producer,`本集 ${ep} (${current.registry.air_date})，只產製 friday_carousel 四張草稿。先讀 cowork/brief.research.json、其 method-snapshots/manifest.json 指定卡面/口吻/受眾/工作流程及已seal研究原件。Q1只依正式 indexed issuance 或已驗 terminal，Q2–Q4依 final scan/finalization；日期按本集官方交易日曆與正式policy。不得寫 canonical、registry、tools、研究、author state、稿件、Notion。\n產出當集 card-data.json(draft=true)、draft-roster-projection.json(schema=${DRAFT_PROJECTION_SCHEMA}，roster_source、window、benchmark、evaluation_order=${JSON.stringify(IMPLEMENTED_STEPS)}、profile_snapshots、hybrid_selection_authority 均依真原件)、render-options.json（schema_version=friday-carousel-render-options-v1、episode=${ep.toUpperCase()}、revealWindows、closedDayNames、revealCorrection 五key）。用 node tools/render-friday-carousel-draft.mjs --episode ${ep} 走受控 renderer，產四頁1080與240及render-qa；native font_integrity只能由renderer依真Chrome/字型binary metadata機械產生，禁止手填hash或引用testlib。deliverables只宣告本scope成品。card-qa.config.json只允renderer機械補native font_integrity；其餘既有欄位原樣保留，不自行新增allowed_canvas或其他斷言，也不重寫其他scope。\n這次只有產製，不是接受審核；禁止先填雙reviewers、human findings、任何人工receipt或ACCEPT，不代簽nonce。缺真來源即停，勿造數字或繞validator。\n`)
           result.attempts=attempt;result.status='RUNNING';result.carousel_production_started=true;persist()
           const produced=await exec('claude-card-production','/bin/bash',[path.join(workspaceRoot,'scripts/launch-claude.sh'),'--local',producer],workspaceRoot,{...process.env,...CLAUDE_MODEL_ENV,CLAUDE_LOCAL_OUTPUT_FORMAT:'json'})
           if(!produced)return block('carousel_production_failed_no_reviews')
           const after=snapshot(root,ep,true)
           const protectedChanged=Object.keys(before).filter(name=>after[name]!==before[name])
-          const owned=new Set([...Object.keys(draftProjectionBinding(root,ep)),`${fridayCardDir(root,ep)}/render-options.json`,`${fridayCardDir(root,ep)}/render-qa.json`])
+          const owned=new Set([...Object.keys(draftProjectionBinding(root,ep)),`${fridayCardDir(root,ep)}/render-options.json`,`${fridayCardDir(root,ep)}/render-qa.json`,`${ep}/card-qa.config.json`])
           const fresh=currentSources(root,ep)
+          if(!isDeepStrictEqual(withoutFont(priorQa),withoutFont(fs.existsSync(qaConfig)?read(qaConfig):{})))return block('carousel_protected_qa_changed')
           const drift=[...new Set([...Object.keys(beforeSources),...Object.keys(fresh)])].filter(name=>beforeSources[name]!==fresh[name]&&!owned.has(name))
           if(protectedChanged.length||drift.length){result.changed=[...protectedChanged,...drift];return block('carousel_protected_source_changed')}
           result.carousel_production_complete=true;sourceHashes=fresh;sourceDigest=digest(fresh);result.source_sha256=fresh;persist()
         }
         if(!result.draft_archive) {
           fence()
-          if(digest(currentSources(root,ep))!==digest(result.source_sha256))return block('carousel_sources_changed_before_capture')
           if(releaseStage(root,ep)||!draftIsCurrent(root,ep))return block('carousel_capture_requires_unreleased_draft')
-          if(!await exec('friday-draft-source-baseline',process.execPath,[path.join(root,'tools/check-card-source-alignment.mjs'),ep,'--record','--research-role',RESEARCH_CARD_ROLE]))return block('carousel_draft_baseline_failed')
+          const { prereviewFridayCarouselQa } = await import('./lib/friday-prereview-qa.mjs')
+          const preflightSources=currentSources(root,ep)
+          const preflightOutputs=cardHashes(root,ep,[RESEARCH_CARD_ROLE])
+          await prereviewFridayCarouselQa({root,episodeArg:ep,now:clock()})
+          fence()
+          if(!isDeepStrictEqual(currentSources(root,ep),preflightSources)||!isDeepStrictEqual(cardHashes(root,ep,[RESEARCH_CARD_ROLE]),preflightOutputs))return block('carousel_prereview_inputs_changed')
+          const baseline=`${relativeDir}/equivalence-source-baseline.json`,receipt=`${ep}/card-render-receipt.json`
+          // Capture may have durably written its mirror before the parent got
+          // its return value. Only that exact mirror may extend the saved map.
+          const captureSourcesCurrent=(expected,mirror)=>{
+            const allowed={...expected}
+            if(present(root,baseline)){
+              if(!regular(root,baseline)||sha(path.join(root,baseline))!==mirror)return false
+              allowed[baseline]=mirror
+            }
+            return isDeepStrictEqual(currentSources(root,ep),allowed)
+          }
+          if(!result.carousel_capture_checkpoint){
+            const expected=prior?.carousel_production_complete?prior.source_sha256:result.source_sha256
+            const mirror=regular(root,receipt)?sha(path.join(root,receipt)):null
+            if(!expected||!captureSourcesCurrent(expected,mirror))return block('carousel_sources_changed_before_capture')
+            if(!present(root,baseline)&&!await exec('friday-draft-source-baseline',process.execPath,[path.join(root,'tools/check-card-source-alignment.mjs'),ep,'--record','--research-role',RESEARCH_CARD_ROLE]))return block('carousel_draft_baseline_failed')
+            result.carousel_capture_checkpoint={sources:expected,baseline_sha256:sha(path.join(root,receipt))}
+            if(prior?.carousel_production_complete)result.carousel_capture_recovery_only=true
+            persist()
+          }
+          const checkpoint=result.carousel_capture_checkpoint
+          if(!captureSourcesCurrent(checkpoint.sources,checkpoint.baseline_sha256)||sha(path.join(root,receipt))!==checkpoint.baseline_sha256)return block('carousel_capture_checkpoint_drift')
+          if(prior?.carousel_capture_checkpoint)result.carousel_capture_recovery_only=true
           fence()
           const captured=archiveApi.captureFridayDraftArchive({root,episodeArg:ep,now:clock()})
           result.draft_archive=captured;result.draft_evidence_sha256=captured.payload_ref.sha256
@@ -1931,6 +2109,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
           result.draft_review_paths=['claude','codex'].map(who=>`${relativeDir}/${who}-review-${attempt}.md`)
           persist()
         }
+        if(!reviewSettled('claude-card-production')||result.model_usage_history.some(row=>row.attempt!==attempt||row.code!==0||row.group_gone!==true||!['claude-card-production','claude-card-review','codex-card-review'].includes(row.label)))return block('carousel_usage_or_child_unsettled')
         const archive=result.draft_archive
         const payloadRaw=carouselEquivalenceApi.readFridayArchiveFile(path.join(root,archive.archive_root),archive.payload_ref)
         const payload=JSON.parse(payloadRaw)
@@ -1945,13 +2124,22 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
           const relative=`${relativeDir}/${provider}-review-${attempt}.md`
           const label=`${provider}-card-review`
           const proof=result.draft_review_provenance?.[relative]
-          if(proof?.launcher_code===0)continue
+          if(proof?.launcher_code===0&&reviewSettled(label)){
+            if(proof.review_sha256!==sha(path.join(root,relative))||proof.findings_sha256!==sha(path.join(root,proof.findings_path))
+              ||proof.launcher_sha256!==sha(path.join(root,`${relativeDir}/${provider}-review-launcher-${attempt}.log`))
+              ||proof.candidate_evidence_sha256!==result.draft_evidence_sha256
+              ||singleLine(fs.readFileSync(path.join(root,relative),'utf8'),'CARD_REVIEW_RUN_NONCE')!==proof.nonce)return block('carousel_original_review_unsettled')
+            continue
+          }
           if((result.model_usage_history??[]).some(row=>row.label===label&&row.attempt===attempt))return block('carousel_original_review_unsettled')
+          if(proof||[relative,`${relativeDir}/${provider}-findings-${attempt}.json`,`${relativeDir}/${provider}-review-launcher-${attempt}.log`].some(name=>present(root,name)))return block('carousel_original_review_unsettled')
+          if(!diskSpaceCheck()?.ok)return block('carousel_disk_pending')
           fence();readSnapshot()
           if(!originalsCurrent())return block('carousel_originals_changed_before_review')
           const reviewBrief=path.join(jobDir,`${provider}-single-draft-${attempt}.md`)
           fs.writeFileSync(reviewBrief,`你是${provider==='claude'?'Claude':'Codex'}，本次唯一一次 friday_carousel 唯讀內容審核。先獨立看卡、逐數字/公司/日期追來源、逐張實開1080和240，寫自己的反證，之後才讀另一位結論。不得改圖/HTML/card-data/來源/canonical/receipt或代另一人簽名。\n同版封包 ${archive.archive_root}/payload.json，SHA ${archive.payload_ref.sha256}；payload.files指向archive raw，images列原1080/240，paths.human_process與visual_subject是待你實審subject，並非人工已通過。請同時核對當下原件。依原method snapshots/card-format與audience要求核audited/items/audience。\n先寫 ${relativeDir}/${provider}-findings-${attempt}.json，closed schema {schema_version:'friday-human-findings/v1',provider:'${provider}',draft_evidence_sha256:'${archive.payload_ref.sha256}',cards:[依序${JSON.stringify(payload.images.filter(x=>x.view===1080).map(x=>x.path))}各{path,content,numbers,view_1080,view_240}皆真文字],process:{reviewers:['${provider}'],audited:實讀原snapshot與audience路徑,items:原checker各key之{status,note},audience:原checker要求exact內容}}。只列自己，不預填另一人。\n再寫 ${relative} 原文，八項各唯一一行：REVIEWER: ${provider==='claude'?'Claude':'Codex'}；CARD_REVIEW_VERDICT: ACCEPT或REJECT；CARD_SUBJECT_SHA256: ${payload.subject}；CARD_SOURCE_SHA256: ${payload.source_digest}；CARD_DRAFT_PROJECTION_SHA256: ${payload.draft_projection_digest}；CARD_DRAFT_EVIDENCE_SHA256: ${archive.payload_ref.sha256}；CARD_HUMAN_FINDINGS_SHA256: 自己findings原檔SHA；CARD_REVIEW_RUN_NONCE由runner附下。REJECT也保留自己findings、原subject/source/nonce，另寫CARD_DEFECT: 檔案:定位與真缺陷。不得因來源/容量/程序暫失敗造內容缺陷。\n`)
-          await exec(label,'/bin/bash',[path.join(workspaceRoot,`scripts/launch-${provider}.sh`),'--local',reviewBrief],workspaceRoot,provider==='claude'?{...process.env,...CLAUDE_MODEL_ENV,CLAUDE_LOCAL_OUTPUT_FORMAT:'json'}:process.env)
+          const settled=await exec(label,'/bin/bash',[path.join(workspaceRoot,`scripts/launch-${provider}.sh`),'--local',reviewBrief],workspaceRoot,provider==='claude'?{...process.env,...CLAUDE_MODEL_ENV,CLAUDE_LOCAL_OUTPUT_FORMAT:'json'}:process.env)
+          if(!settled||!reviewSettled(label)||result.draft_review_provenance?.[relative]?.launcher_code!==0)return block('carousel_original_review_unsettled')
           if(!originalsCurrent())return block('carousel_readonly_review_changed_originals')
         }
         if(!originalsCurrent())return block('carousel_originals_changed_before_pair_acceptance')
@@ -1976,6 +2164,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
           archive_root:archive.archive_root,payload_ref:archive.payload_ref,inventory:archive.inventory,acceptance_ref:accepted,reviews:refs})
         result.draft_acceptance=accepted.path;result.equivalence_input=input.path;persist()
       }
+      if(!['claude-card-review','codex-card-review'].every(reviewSettled))return block('carousel_original_review_unsettled')
       const mechanical=path.join(root,'tools/lib/friday-mechanical-release.mjs')
       const scope=path.posix.basename(fridayCardDir(root,ep))
       const writers=[['friday-release-prepare',path.join(root,'tools/prepare-friday-release.mjs'),[ep,'--promote','--accepted',result.draft_acceptance]],
@@ -2171,7 +2360,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
   // incorrectly rejects the already-bound edition. The explicit reviewed-only
   // path has checked each bound immutable receipt and the method snapshots
   // directly; both reviewers also sign the exact current card snapshot.
-  if (!verifyReviewedOnly && !((researchOnly && verifiedDigest) || adoptedResearchContinuation || fullContinuation) && !await exec('research-input-check', process.execPath, [path.join(root, 'tools/check-cowork-brief.mjs'), '--episode', ep, '--phase', 'research', '--check'])) {
+  if (!companionRole && !verifyReviewedOnly && !((researchOnly && verifiedDigest) || adoptedResearchContinuation || fullContinuation) && !await exec('research-input-check', process.execPath, [path.join(root, 'tools/check-cowork-brief.mjs'), '--episode', ep, '--phase', 'research', '--check'])) {
     // The child log has the detailed failure, but latest.json and desktop
     // notifications are the actual operator surfaces. Re-run read-only only
     // on failure; never rebind a consumed brief or buy a model attempt.
@@ -2189,7 +2378,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
       : `Code 查看 research-input-check 當輪 log 與 input_errors；不要重抓行情或改已凍結 brief。`
     result.status = 'INPUT_BLOCKED'; persist(); return result
   }
-  if (!verifyReviewedOnly && !((researchOnly && verifiedDigest) || adoptedResearchContinuation || fullContinuation) && current.slotType === 'fri' && !await exec('research-output-check', process.execPath, [path.join(root, 'tools/check-cowork-staged.mjs'), '--episode', ep, '--phase', 'research', '--check'])) {
+  if (!companionRole && !verifyReviewedOnly && !((researchOnly && verifiedDigest) || adoptedResearchContinuation || fullContinuation) && current.slotType === 'fri' && !await exec('research-output-check', process.execPath, [path.join(root, 'tools/check-cowork-staged.mjs'), '--episode', ep, '--phase', 'research', '--check'])) {
     result.status = 'INPUT_BLOCKED'; persist(); return result
   }
   if (!companionRole && current.slotType === 'fri' && Number(ep.slice(2)) >= 58) {
@@ -2590,9 +2779,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     ? `本集 ${ep} (${current.registry.air_date}) 第一輪只做有資料的缺件：${actionable.map(s => s.role).join('、')}。${waiting.map(s => `${s.role} 缺 ${s.input_missing.join('、')}`).join('；')}，這輪不得繪製、推定名單或拿前集代替。整集最終仍須交齊 ${inventory.map(s => s.role).join('、')}，缺料那組留到上游定案後的下一輪。`
     : `本集 ${ep} (${current.registry.air_date}) 的全部 ${inventory.length} 組圖卡：${inventory.map(s => s.role).join('、')}。`
   const releaseRound = releaseLane && !waiting.some(s => s.role === 'friday_carousel')
-  const methodRead = Number(ep.slice(2)) >= 58 && hasBoundSourceFreeze({ podcastDir: root, episode: ep })
-    ? `先讀 ${root}/${ep}/cowork/method-snapshots/manifest.json，並按 role 的 snapshot_path 讀 cowork_workflow、episode_playbook、production_guideline、audience_and_tone、voice_profile、card_format_system；card-process receipt 的 audited 須填實際讀過的這三份受眾／口吻／卡面 snapshot_path 與本集 audience-brief.json，不得拿 root 路徑冒充；不要改讀 root 當下的新版本。`
-    : `先讀 ${root}/cowork-workflow.md、EPISODE-PLAYBOOK.md 的本集集型圖卡規範、production-guideline.md。`
+
   const cardFormatReference = Number(ep.slice(2)) >= 58 && hasBoundSourceFreeze({ podcastDir: root, episode: ep })
     ? '當集 manifest 裡 card_format_system 的 snapshot_path' : 'card-format-system.md'
   let shared = `${methodRead}並看近期核准圖卡。\n${requirements}\n原料入口 ${briefPath}。Code 負責圖卡，本機 Claude Code 主筆寫稿，彼此獨立。禁止改任何廣播稿、標題敘述、主筆工作目錄、研究 brief、行情 canonical、registry、tools、排程、錄音；禁止 OCR、Notion、發布、git commit。只改本集圖卡及必要的卡面 manifest/scoped review。若共用 audience brief 修改會牽動寫稿，留下具體衝突，不代改。資料只取當期已驗證原料；絕不沿用前集數值或捏造新聞抓取時間、URL、核准、另一模型評語。缺觀點證據可明講缺口，不能亂選股或假造命中。用既有 renderer。每個 scope 都要實際圖片、貼文與來源對照。第一組完成後繼續其他組；本集 ${inventory.length} 組全部列入 manifest，再做全體收據。20 分鐘內完成本輪並在 ${jobDir} 留下具體待辦；不要複製大音檔或整個repo。\n`
@@ -2654,45 +2841,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     persist()
   }
   let candidateReviewInstructions = null
-  if (candidateReviewOnce) {
-    if (!fridayCardsWindow({airDate:current.registry.air_date,now:clock()}).canProduce) {
-      result.status='REVIEW_REQUIRED';result.reason='friday_commit_deadline_reached';persist();return result
-    }
-    const scope=seriesProfile(companionRole).seriesDirName
-    const manifestPath=path.join(root,ep,'deliverables.json'),candidateManifest=read(manifestPath)
-    const descriptor=candidateManifest.artifacts?.[companionRole]
-    if(!descriptor?.cards||Object.values(descriptor.cards).some(rel=>typeof rel!=='string'||!rel.startsWith(`${scope}/`)||rel.includes('/240/')))throw Error('FRIDAY_CANDIDATE_DESCRIPTOR')
-    const thumbnails=Object.fromEntries(Object.entries(descriptor.cards).map(([key,rel])=>[key,`${path.posix.dirname(rel)}/240/${path.posix.basename(rel)}`]))
-    if(descriptor.thumbnails&&!isDeepStrictEqual(descriptor.thumbnails,thumbnails))throw Error('FRIDAY_CANDIDATE_THUMBNAIL_DESCRIPTOR')
-    if(!descriptor.thumbnails){descriptor.thumbnails=thumbnails;atomic(manifestPath,candidateManifest)}
-    const qaPath=path.join(root,ep,'card-qa.config.json'),qa=regular(root,`${ep}/card-qa.config.json`)?read(qaPath):{}
-    if(qa.scopes!==undefined&&(!qa.scopes||typeof qa.scopes!=='object'||Array.isArray(qa.scopes)))throw Error('FRIDAY_QA_SCOPE_CONFIG_INVALID')
-    qa.scopes??={}
-    if(!Object.hasOwn(qa.scopes,companionRole)){qa.scopes[companionRole]={allowed_canvas:[[1080,1080]]};atomic(qaPath,qa)}
-    if (!await exec('friday-final-layout-candidate',process.execPath,[path.join(root,'tools/render-weekly-taiwan-watch.mjs'),
-      '--episode',ep,'--stage','review','--series-dir',path.join(root,ep,scope),'--layout','candidate-final'])) {
-      result.status='REVIEW_REQUIRED';result.reason='final_candidate_not_sealed';persist();return result
-    }
-    const candidate=fridayCompanionCandidateSubject(root,ep,companionRole)
-    const rendered=read(path.join(root,path.posix.dirname(candidate.manifest_path),'render-qa.json'))
-    const {weeklyEventFontContractErrors}=require('./lib/weekly-event-font-contract.mjs')
-    const {validateCardFontIntegrity}=require('./lib/card-font-integrity.mjs')
-    const fontErrors=weeklyEventFontContractErrors(rendered.font_integrity,rendered.font_contract?.loaded??{})
-    if(fontErrors.length)throw Error(`FRIDAY_CANDIDATE_FONT_CONTRACT ${fontErrors.join(';')}`)
-    if(!qa.scopes[companionRole].font_integrity){
-      qa.scopes[companionRole].font_integrity={...rendered.font_integrity.hashes,systemFontFiles:[]};atomic(qaPath,qa)
-    }else{
-      const errors=validateCardFontIntegrity(rendered.font_integrity,qa.scopes[companionRole].font_integrity)
-      if(errors.length)throw Error(`FRIDAY_CANDIDATE_FONT_BASELINE ${errors.join(';')}`)
-    }
-    result.candidate_manifest=candidate.manifest_path
-    result.candidate_manifest_sha256=candidate.manifest_sha256
-    result.candidate_source_digest=candidate.source_digest
-    result.candidate_output_sha256=cardHashes(root,ep,[companionRole])
-    if(candidate.research_source_digest!==sourceDigest){result.status='PROTECTED_SOURCE_CHANGED';result.reason='candidate_source_drift';persist();return result}
-    persist()
-    candidateReviewInstructions=`${methodRead}\n唯讀審核固定最終版面候選 ${candidate.manifest_path}；原兩尺寸圖全在同目錄，依manifest逐張1080與240實看。這是封存pending候選，不能改canonical/candidate/HTML/PNG/card-data/feed/calendar/editorial/source-map，不能寫別人的findings/原文，不執行--init/--sign/--record。沿source-map與research原件逐數字核對，其他scope或稿件不屬本輪。先寫自己具名反證，再讀另一方原文核對分歧。真缺陷就REJECT並CARD_DEFECT定位，不為求過關補造來源。\n自己的findings固定 ${path.relative(root,jobDir)}/<claude|codex>-findings-${attempt}.json，schema_version=friday-companion-human-findings/v1，provider=自己的小寫，candidate_manifest_sha256=${candidate.manifest_sha256}；cards依manifest1080順序逐張{path:候選相對PNG路徑,content:真內容發現,numbers:逐數字原件核對發現,view_1080:真實看發現,view_240:真實看發現}。另process:{reviewers:[自己的小寫],audited:[實際讀過的podcast-relative原件與方法快照],items:依check-card-process.mjs原ITEMS與status/pass或n_a規則逐項自己的真note,audience:依該checker currentAudienceSnapshot同版exact值}。不拿另一人名字填自己的reviewers。寫完findings後才簽其原bytes SHA，不能回頭改已簽findings。\n接受才在自己原文附唯一 REVIEWER: Claude或Codex、CARD_REVIEW_VERDICT: ACCEPT、CARD_SUBJECT_SHA256: ${candidate.manifest_sha256}、CARD_SOURCE_SHA256: ${sourceDigest}、CARD_CANDIDATE_SOURCE_SHA256: ${candidate.source_digest}、CARD_RENDER_SCOPE_SHA256: ${digest(result.candidate_output_sha256)}、CARD_HUMAN_FINDINGS_SHA256: 自己原findings的真SHA；nonce由runner另附，不共用。可用 node tools/run-podcast-card-job.mjs --friday-candidate-subject ${ep} ${companionRole} 唯讀核身分。`
-  }
+  if(candidateReviewOnce){candidateReviewInstructions=await sealCompanionCandidate();if(!candidateReviewInstructions)return result;return runCompanionFirstReviews(candidateReviewInstructions)}
   const reviewerBrief = path.join(jobDir, `reviewer-${attempt}.md`)
   // The reviewer needs an independent, current-version audit, not the
   // producer's full work order. EP58 spent more time re-reviewing than drawing.
@@ -2706,12 +2855,6 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     ? `族群榜另核 ${ep}/card-verdict.json：定調字與定調句必須忠於已採用 ${ep}/draft.md 第一段族群榜口播，並綁當版稿與 sector-board.json 的 SHA；稿裡沒有的判斷、或族群榜是資料／presentation 模式，都要 REJECT。\n` : ''
   fs.writeFileSync(reviewerBrief, `${reviewerContext}\n${sectorReviewNote}你是 Codex 獨立卡面驗收者，先逐組用眼睛看實際 PNG/JPG 並核對數字、日期、來源與敘事，在 ${jobDir}/codex-review-${attempt}.md 先寫自己的暫定結論與具名反證；然後才讀 ${jobDir}/claude-review-${attempt}.md，逐項比對、修正或反駁並留痕，不得直接照抄 Claude 的結論。${releaseRound ? 'EP60+ 週五草稿這輪只審不改圖片、HTML、card-data 或 projection；有實質缺口就 REJECT 並寫明定點修法，下輪由產製者修，避免在另一位審核者看過後偷換草稿。' : '請實質反駁並只修圖卡需要修的地方。'}紀錄你的原文 ${jobDir}/codex-review-${attempt}.md；不得幫 Claude 簽名。Claude 產製程序成功=${produced}；失敗也先核對已交付再補缺件。跑既有來源綁定/visual/card-process/QA，審核不得只補收據。${releaseRound ? `EP60+ 週五草稿的三份本集收據不可沿用前集：只在雙方實際看過同一版、決定接受後，對缺收據或本輪改過的 scope 跑 node tools/check-card-process.mjs ${ep} --scope <scope> --init（此指令會重置該 scope 的人審欄位，不得對已驗未改的 scope 重跑），依 Claude 原文與你實際覆核填入真實 audited／reviewers／items；逐張實看 1080 與 240 後，對相應 scope 跑 node tools/check-visual-signoff.mjs ${ep} --sign Codex --scope <scope>；再跑 node tools/check-card-source-alignment.mjs ${ep} --record。任一收據或 gate 紅就記缺口，不得用舊集收據複製、手搬 SHA 或假簽。` : ''}若有實質分歧，記到該檔供下一輪 Claude 互讀回應。`)
   if(companionRole) fs.writeFileSync(reviewerBrief,`${reviewerContext}\n你是Codex獨立審核者；不修改草稿，先獨立核對再讀Claude結論。`)
-  if(candidateReviewOnce) {
-    const claudeBrief=path.join(jobDir,`claude-candidate-review-${attempt}.md`)
-    fs.writeFileSync(claudeBrief,`${candidateReviewInstructions}\n你是Claude獨立內容審核者；只寫自己的原文${path.relative(root,jobDir)}/claude-review-${attempt}.md與claude-findings-${attempt}.json。這是本候選唯一一次Claude內容審核，不是升格後複核。`)
-    await exec('claude-card-review','/bin/bash',[path.join(workspaceRoot,'scripts/launch-claude.sh'),'--local',claudeBrief],workspaceRoot,{...process.env,...CLAUDE_MODEL_ENV,CLAUDE_LOCAL_OUTPUT_FORMAT:'json'})
-    fs.writeFileSync(reviewerBrief,`${candidateReviewInstructions}\n你是Codex獨立內容審核者；只寫自己的原文${path.relative(root,jobDir)}/codex-review-${attempt}.md與codex-findings-${attempt}.json。先獨立反證再讀Claude原文，不照抄其結論。`)
-  }
   const futureReviewSubject = candidateReviewOnce ? digest(result.candidate_output_sha256) : futureFriday ? cardSubject(root, ep, inventory.map(s=>s.role)) : null
   if(futureFriday) fs.appendFileSync(reviewerBrief,'\n本輪唯讀，不改PNG/HTML/card-data/feed/calendar/editorial/source-map；真缺陷寫CARD_DEFECT與subject/source，不以改圖後請Claude再看作例行第三輪。')
   await exec('codex-card-review', '/bin/bash', [path.join(workspaceRoot, 'scripts/launch-codex.sh'), '--local', reviewerBrief], workspaceRoot)

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { REVIEWED_EVALUATION_PATH, buildReviewedEvaluationDisposition, loadReviewedEvaluationDisposition } from './lib/ep64-reviewed-evaluation.mjs'
 import { resolveFridayCardLifecycle } from './lib/research-card-lane.mjs'
+import { fridayRoleQaBindingSha, FRIDAY_ROLE_QA_BINDING } from './lib/friday-source-bindings.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // Generic Friday release producer (EP60+). The card model renders a *draft*
 // projection only; this deterministic step is the single writer of
@@ -339,6 +340,7 @@ function currentSha(root, relative) {
 export function verifyDraftAcceptance({ root, episodeArg, paths, acceptance, acceptancePath = null, promotable = new Set() }) {
   const rel = (file) => path.relative(root, file)
   const cardDirRel = path.relative(root, path.dirname(paths.card))
+  let qaBinding=null
   const v2=acceptance?.schema_version==='friday-draft-acceptance-v2'
   insist(v2||acceptance?.schema_version === DRAFT_ACCEPTANCE_SCHEMA, `draft acceptance schema 須為 ${DRAFT_ACCEPTANCE_SCHEMA} 或受控V2`)
   if(v2) {
@@ -347,6 +349,10 @@ export function verifyDraftAcceptance({ root, episodeArg, paths, acceptance, acc
     insist(!checked.error&&checked.status===0,`V2原封包驗證失敗：${(checked.stderr??checked.error?.message??'').slice(-1000)}`)
     let proof;try{proof=JSON.parse(checked.stdout)}catch{insist(false,'V2原封包回值不是唯一JSON')}
     insist(proof?.status==='DRAFT_ARCHIVE_VERIFIED'&&proof.acceptance_value_digest===digestOf(acceptance),'V2原件與producer所讀接受收據不同')
+    qaBinding=proof.proof?.qa_binding??null
+    if(qaBinding)insist(isDeepStrictEqual(Object.keys(qaBinding).sort(),['binding','path','sha256'])
+      &&qaBinding.binding===FRIDAY_ROLE_QA_BINDING&&qaBinding.path===`${episodeArg}/card-qa.config.json`
+      &&qaBinding.sha256===acceptance.output_sha256?.['card-qa.config.json'],'V2固定QA binding不符')
   }
   insist(acceptance.episode === episodeArg, 'draft acceptance 集號不符')
   const research = resolveFridayCardLifecycle(root, episodeArg).owner
@@ -369,7 +375,10 @@ export function verifyDraftAcceptance({ root, episodeArg, paths, acceptance, acc
   for (const file of Object.values(carousel)) insist(SHA.test(outputs[file] ?? ''), `draft acceptance 沒有綁 ${file}`)
   for (const [file, value] of Object.entries(outputs)) {
     if (file === paths.htmlRel && promotable.has('html')) continue
-    insist(currentSha(paths.epDir, file) === value, `${file} 與雙方簽的草稿 bytes 不同`)
+    const actual=file==='card-qa.config.json'&&qaBinding
+      ?regularFile(path.join(paths.epDir,file))?fridayRoleQaBindingSha({episode:episodeArg,name:`${episodeArg}/${file}`,role:'friday_carousel',bytes:fs.readFileSync(fridayArtifactFileForPath(path.join(paths.epDir,file)))}):null
+      :currentSha(paths.epDir,file)
+    insist(actual === value, `${file} 與雙方簽的草稿 bytes 不同`)
   }
   // Source identity. The producer's own outputs must be absent in what was
   // signed (nothing canonical before acceptance); every other plain file must

@@ -135,7 +135,18 @@ export async function runFridayCardsJob({ podcastDir = DEFAULT_ROOT, workspaceRo
       result.groups = result.groups.map(g=>g.role===role?produced:g)
       persist(root, ep, summarize())
     }
-    return summarize()
+    // A later producer can change shared metadata. Re-read every scope after
+    // all dispatches so an earlier success cannot survive as a stale summary.
+    const finalGroups = []
+    for (const role of FRIDAY_CARD_ROLES) {
+      const fresh = await inspect(role), previous = result.groups.find(group=>group.role===role)
+      // Preserve the producer's concrete failure when both views are blocked.
+      finalGroups.push(previous.formal || fresh.formal ? fresh : previous)
+    }
+    result.groups = finalGroups
+    const final = summarize()
+    persist(root, ep, final)
+    return final
   } finally { release() }
 }
 const direct = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
