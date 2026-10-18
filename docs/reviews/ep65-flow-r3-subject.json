@@ -1,0 +1,45 @@
+{
+  "base": "742910c417a934580d9646b5c947d84265e905cf",
+  "runtimePinCount": 426,
+  "files": [
+    {
+      "path": "podcast/tools/ep65-flow.mjs",
+      "sha256": "0f9f59ba30f58bd7f5e8475dd87d27acb6f7a08746f4bffe1440669635d6ed7a"
+    },
+    {
+      "path": "podcast/tools/ep65-candidate-review.mjs",
+      "sha256": "f2498e03b9056995703f92e22e83d218f0bc145f060a93fe1ae7c47c7209083b"
+    },
+    {
+      "path": "podcast/tools/ep65-candidate-review.test.mjs",
+      "sha256": "214e9455baf27fc983d5997f1fadaf19967a61a6164a6cab323186091cdff056"
+    },
+    {
+      "path": "deploy/vm-runtime-manifest.json",
+      "sha256": "59bc6074d3795896916c5ec6b8c516c8ef4108e76151a9ab53a410177c246d8a"
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "sha256": "2547f89f7d9971301c27de52bbee7d6084799a6d7898110223d8e60a40bc332d"
+    },
+    {
+      "path": "podcast/tools/ep65-candidate-consumer.mjs",
+      "sha256": "68b1221f86192852ad1f8d8d8e3552dd73fa5d08fb16992a312976e42308decd"
+    },
+    {
+      "path": "podcast/tools/ep65-flow-adapter.mjs",
+      "sha256": "949a9313897b5ecaf3a88e42b8dc13895d1e14da61f853e699e5eb35a5b82fff"
+    },
+    {
+      "path": "podcast/tools/ep65-selection-delivery.mjs",
+      "sha256": "6c89337d5fadcdb3ec6f8c9da9e7d57e200806d260240b402d486cbbb6984de6"
+    },
+    {
+      "path": "podcast/tools/ep65-flow.test.mjs",
+      "sha256": "70f9d2b489b65f6131c4db7e00015843d6ca63183e7caaf2ffdb998cc8ea09e6"
+    }
+  ],
+  "sourceStatus": "R3_SOURCE_CANDIDATE_NOT_DEPLOYED_NOT_NATIVE_ACCEPTANCE",
+  "reviewStatus": "INDEPENDENT_CLAUDE_REVIEW_PENDING",
+  "evidenceBoundary": "source SHA map and exact 426 runtime pins; no claim of native package or model receipts"
+}

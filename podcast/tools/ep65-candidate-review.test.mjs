@@ -5,7 +5,7 @@ import os from 'node:os'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
-import { initializeFlow, registerCandidate, candidateSubject, snapshot, treeDigest, handleRequest, captureAuthor } from './ep65-flow.mjs'
+import { initializeFlow, registerCandidate, candidateSubject, snapshot, treeDigest, handleRequest, captureAuthor, main as flowMain } from './ep65-flow.mjs'
 import { armEp65Comparison } from './ep65-candidate-consumer.mjs'
 import { runDeliveryJob, deliverySubject, inspectDeliveryEvidence } from './run-podcast-delivery-job.mjs'
 import { checkRecordingReady } from './check-recording-ready.mjs'
@@ -13,12 +13,12 @@ const sha = b => crypto.createHash('sha256').update(b).digest('hex')
 const put = (r,p,v) => { const f=path.join(r,p);fs.mkdirSync(path.dirname(f),{recursive:true});fs.writeFileSync(f,typeof v==='string'||Buffer.isBuffer(v)?v:JSON.stringify(v));return f }
 const read = p => JSON.parse(fs.readFileSync(p,'utf8'))
 const NOW = new Date('2026-10-21T17:00:00+08:00') // Synthetic trusted tick clock; never native time override.
-function fixture(t) {
- const root=fs.mkdtempSync(path.join(os.tmpdir(),'ep65-review-synthetic-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
+function fixture(t, { local = false } = {}) {
+ const root=fs.mkdtempSync(local ? path.join(import.meta.dirname,'../review/claude-app-skills-pilot-2026-10-16/ep65-e2-render-fixture-') : path.join(os.tmpdir(),'ep65-review-synthetic-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
  const script='# EP.65｜合成測試\n## 第一段｜大盤週報＋本週族群榜\n合成市場觀察。\n## 第二段｜追蹤清單中場問責＋本集主題\n合成比較。\n## 第三段｜持倉動作\n合成持倉。'
  const title='## 推薦標題\nEP.65｜合成測試\n## 節目描述\n合成測試並非真內容驗收。'
  const registry={schema_version:1,active_episode:'ep65',episodes:{ep65:{episode:65,air_date:'2026-10-21',weekday:'wed',slot_type:'wed',status:'in_production',previous_published_episode:'ep64',exception:null}}}
- const code=`import importlib.util,json,sys\nfrom pathlib import Path\np=Path(sys.argv[1]);root=Path(sys.argv[2])\ns=importlib.util.spec_from_file_location('f',p/'ep65-package-proof.test.py');f=importlib.util.module_from_spec(s);s.loader.exec_module(f)\ndoc,pin=f.build_run(root,methods={})\ndoc=json.loads((root/'native.json').read_bytes())\nsources={r['path']:(root/'sources'/r['path']).read_bytes() for r in doc['files']}\nsources['episode-registry.json']=sys.argv[3].encode()\nroles={'cowork_workflow':'cowork-workflow.md','editorial_method':'editorial-method.md','voice_profile':'voice-profile-奎叔.md','voice_lexicon':'voice-lexicon-奎叔.md'}\ninputs=[];required=[]\nfor role,name in roles.items():\n b=('SYNTHETIC METHOD '+role).encode();loc='ep65/cowork/method-snapshots/'+f.sha(b)+'.bin';sources[loc]=b\n inputs.append(dict(role=role,source_path=name,snapshot_path=loc,sha256=f.sha(b),bytes=len(b)))\n required.append(dict(role=role,path=name,sha256=f.sha(b),bytes=len(b),producer_lane='none'))\nfor phase in ['research','writing']:\n b=json.loads(sources['ep65/cowork/brief.'+phase+'.json']);b['required_inputs']=[*required,*[i for i in b['required_inputs'] if i.get('role')=='research_pack']];sources['ep65/cowork/brief.'+phase+'.json']=f.raw(b)\nsources['ep65/cowork/source-freeze.json']=f.raw(dict(schema_version='podcast-source-freeze/v1',episode='ep65',air_date='2026-10-21',brief_research_sha256=f.sha(sources['ep65/cowork/brief.research.json'])))\nsources['ep65/cowork/method-snapshots/manifest.json']=f.raw(dict(schema_version='podcast-bound-method-snapshots/v1',episode='ep65',brief_sha256=f.sha(sources['ep65/cowork/brief.research.json']),inputs=inputs))\ndoc['files']=[]\nfor loc,b in sorted(sources.items()):\n target=root/'sources'/loc;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(b)\n doc['files'].append(dict(path=loc,source_path=next((x['source_path'] for x in inputs if x['snapshot_path']==loc),loc),sha256=f.sha(b),bytes=len(b)))\nprint(f.seal_run(root,doc)[1])`
+ const code=`import importlib.util,json,sys\nfrom pathlib import Path\np=Path(sys.argv[1]);root=Path(sys.argv[2])\ns=importlib.util.spec_from_file_location('f',p/'ep65-package-proof.test.py');f=importlib.util.module_from_spec(s);s.loader.exec_module(f)\ndoc,pin=f.build_run(root,methods={})\ndoc=json.loads((root/'native.json').read_bytes())\nsources={r['path']:(root/'sources'/r['path']).read_bytes() for r in doc['files']}\nsources['episode-registry.json']=sys.argv[3].encode()\nroles={'cowork_workflow':'cowork-workflow.md','editorial_method':'editorial-method.md','voice_profile':'voice-profile-奎叔.md','voice_lexicon':'voice-lexicon-奎叔.md'}\ninputs=[];required=[]\nfor role,name in roles.items():\n b=('SYNTHETIC METHOD '+role).encode();loc='ep65/cowork/method-snapshots/'+f.sha(b)+'.bin';sources[loc]=b\n inputs.append(dict(role=role,source_path=name,snapshot_path=loc,sha256=f.sha(b),bytes=len(b)))\n required.append(dict(role=role,path=name,sha256=f.sha(b),bytes=len(b),producer_lane='none'))\nfor phase in ['research','writing']:\n b=json.loads(sources['ep65/cowork/brief.'+phase+'.json']);b['required_inputs']=[*required,*[i for i in b['required_inputs'] if i.get('role')=='research_pack']];sources['ep65/cowork/brief.'+phase+'.json']=f.raw(b)\nsources['ep65/sector-board.json']=f.raw({'schema_version':'sector-board/v1','episode':65,'window':{'baseline_date':'2026-10-15','as_of':'2026-10-16','session_dates':['2026-10-16']},'rows':[{'security':{'stock_id':str(i),'name':'測試'+str(i),'market':'twse','official_industry_name':'合成分類'},'memberships':{'leader_topic_id':'synthetic','leader_topic_label':'測試'},'measures':{'eligible':True,'published_return_pct':float(i-1003)}} for i in range(1000,1010)],'board':{'strong_row_ids':[str(i) for i in range(1009,1002,-1)],'weak_row_ids':['1002','1001','1000'],'leader_topic_ids':['synthetic'],'claims':[{'text':'合成來源，非真行情'}],'display_precision':2}})\nsources['ep65/cowork/source-freeze.json']=f.raw(dict(schema_version='podcast-source-freeze/v1',episode='ep65',air_date='2026-10-21',brief_research_sha256=f.sha(sources['ep65/cowork/brief.research.json'])))\nsources['ep65/cowork/method-snapshots/manifest.json']=f.raw(dict(schema_version='podcast-bound-method-snapshots/v1',episode='ep65',brief_sha256=f.sha(sources['ep65/cowork/brief.research.json']),inputs=inputs))\ndoc['files']=[]\nfor loc,b in sorted(sources.items()):\n target=root/'sources'/loc;target.parent.mkdir(parents=True,exist_ok=True);target.write_bytes(b)\n doc['files'].append(dict(path=loc,source_path=next((x['source_path'] for x in inputs if x['snapshot_path']==loc),loc),sha256=f.sha(b),bytes=len(b)))\nprint(f.seal_run(root,doc)[1])`
  const built=spawnSync('python3',['-c',code,import.meta.dirname,path.join(root,'package'),JSON.stringify(registry)],{encoding:'utf8',env:{...process.env,PYTHONDONTWRITEBYTECODE:'1'}})
  assert.equal(built.status,0,built.stderr);const packageSha=built.stdout.trim()
  put(root,'episode-registry.json',registry);put(root,'tools/episode-types.json',fs.readFileSync(path.join(import.meta.dirname,'episode-types.json')))
@@ -44,7 +44,7 @@ function fixture(t) {
   for(const k of ['snapshot_sha256','review_scope_sha256']) {const v=new RegExp('"'+k+'":"([a-f0-9]{64})"','u').exec(prompt)?.[1];if(v)echo[k]=v}
   if(brief===`claude-${n}.md`)put(sandbox,`${job}/claude-review-${n}.md`,'SYNTHETIC runner Claude memo only')
   if(brief===`codex-${n}.md`) {
-   for(const p of ['research-claude.md','research-codex.md','editorial-debate.md','editorial-thesis.md','audience-brief.json','rundown.md','script-focus-contract.json'])put(sandbox,`${job}/proposal-${n}/${p}`,p==='research-claude.md'?'SYNTHETIC runner Claude memo only':`SYNTHETIC ${p}`)
+   for(const p of ['research-claude.md','research-codex.md','editorial-debate.md','editorial-thesis.md','audience-brief.json','rundown.md','script-focus-contract.json'])put(sandbox,`${job}/proposal-${n}/${p}`,p==='research-claude.md'?'SYNTHETIC runner Claude memo only':p==='audience-brief.json'?JSON.stringify({schema_version:'audience-brief/v1',episode:'EP65',carousel_scopes:[]}):`SYNTHETIC ${p}`)
   }
   if(brief.startsWith('codex-')||brief.startsWith('confirm-')) {
    const ledger=path.join(sandbox,round.voice_candidates.path), v=read(ledger)
@@ -196,4 +196,100 @@ test('a failed paid A review cannot dispatch B in the same tick (SYNTHETIC)',asy
  assert.equal(f.activity.models.length,1,'one paid arm per tick even when its post-review verifier throws')
  assert.ok(!fs.existsSync(path.join(f.sandbox,'data/delivery-jobs/ep65/latest.json')))
  assert.notEqual(result.model_calls,0,'never report zero calls after a failed paid reviewer')
+})
+
+const phone = (f, operation, extra = {}) => {
+ const c=snapshot({root:f.root}).candidates.find(c=>c.arm==='B')
+ return handleRequest({root:f.root,trustedActor:'owner',request:{version:1,episode:65,operation,actor:'owner',input:{candidateId:c.id,expectedRevision:c.revision,contentSha:c.contentSha,packageSha:c.packageSha,idempotencyKey:crypto.randomUUID(),profile:'recording',...extra}}})
+}
+test('E2 phone checker after background review preserves exact projection and paid originals (SYNTHETIC actual API)',async t=>{
+ const f=fixture(t);await reviewFixture(f)
+ const review=fs.readFileSync(path.join(f.sandbox,'ep65/cowork/review.md')),paid=fs.readFileSync(path.join(f.sandbox,'data/delivery-jobs/ep65/latest.json'))
+ const r=await phone(f,'run_checks')
+ assert.ok(r.checks,JSON.stringify(r));assert.equal(r.checks.status,'BLOCKED')
+ assert.deepEqual(fs.readFileSync(path.join(f.sandbox,'ep65/cowork/review.md')),review)
+ assert.deepEqual(fs.readFileSync(path.join(f.sandbox,'data/delivery-jobs/ep65/latest.json')),paid);assert.equal(f.activity.models.length,3)
+})
+test('E2 operator prepare is exact same-subject NOOP after background review (SYNTHETIC actual CLI)',async t=>{
+ const f=fixture(t);await reviewFixture(f);const before=treeDigest(f.sandbox)
+ const r=await flowMain(['prepare-workspace','--root',f.root,'--arm','B'])
+ assert.equal(r.disposition,'EXACT_NOOP');assert.equal(treeDigest(f.sandbox),before)
+ assert.equal(f.activity.models.length,3)
+})
+test('E2 r1 phone prepare restores only exact managed projection and background can resume (SYNTHETIC)',async t=>{
+ const f=fixture(t);f.activity.reject=true;await reviewFixture(f)
+ const old=snapshot({root:f.root}).candidates[0],oldReview=fs.readFileSync(path.join(f.sandbox,'ep65/cowork/review.md')),oldReceipt=fs.readFileSync(path.join(f.root,'data/ep65-flow/review-producers/B.json'))
+ const paid=fs.readFileSync(path.join(f.sandbox,'data/delivery-jobs/ep65/latest.json')),draft=f.script+'\nowner r1'
+ const self={...f.self,sources:{...f.self.sources,script:{sha256:sha(draft)}}}
+ assert.equal((await phone(f,'revise_draft',{draft,title:'EP.65｜合成測試',selfReview:JSON.stringify(self)})).ok,true)
+ const ownerFile=path.join(f.sandbox,'ep65/cowork/staged/broadcast-script.md'),beforeOwner=fs.readFileSync(ownerFile);fs.writeFileSync(ownerFile,'unknown owner change')
+ const denied=await phone(f,'run_checks');assert.equal(denied.status,409);assert.equal(fs.readFileSync(ownerFile,'utf8'),'unknown owner change');assert.deepEqual(fs.readFileSync(path.join(f.sandbox,'ep65/cowork/review.md')),oldReview);fs.writeFileSync(ownerFile,beforeOwner)
+ const r=await phone(f,'run_checks');assert.ok(r.checks,JSON.stringify(r));assert.equal(r.checks.status,'BLOCKED')
+ assert.deepEqual(fs.readFileSync(path.join(f.root,`data/ep65-flow/review-producers/history/B-${old.contentSha}.json`)),oldReceipt)
+ assert.deepEqual(fs.readFileSync(path.join(f.root,`data/ep65-flow/review-producers/history/B-${old.contentSha}-review.md`)),oldReview)
+ assert.deepEqual(fs.readFileSync(path.join(f.sandbox,'data/delivery-jobs/ep65/latest.json')),paid)
+ await reviewFixture(f);assert.equal(f.activity.models.length,4)
+ const latest=read(path.join(f.sandbox,'data/delivery-jobs/ep65/latest.json'));assert.equal(latest.rounds.length,2);assert.equal(latest.attempts,2)
+})
+test('E2 unknown owner manuscript/frozen/review/support edits remain untouched and rejected (SYNTHETIC)',async t=>{
+ const f=fixture(t);await reviewFixture(f)
+ const targets=['ep65/cowork/review.md','ep65/cowork/staged/broadcast-script.md','ep65/cowork/staged/research-pack.md','ep65/research-claude.md']
+ for(const rel of targets){
+  const file=path.join(f.sandbox,rel),original=fs.readFileSync(file),edited=Buffer.concat([original,Buffer.from('\nowner edit')]);fs.writeFileSync(file,edited)
+  const r=await phone(f,'run_checks');assert.equal(r.ok,false,rel);assert.equal(r.status,409,JSON.stringify(r));assert.deepEqual(fs.readFileSync(file),edited)
+  fs.writeFileSync(file,original)
+ }
+ assert.equal(f.activity.models.length,3)
+})
+
+test('E2 background review -> render -> new context checks and focus prepare never erase paid history (SYNTHETIC actual API)',async t=>{
+ const f=fixture(t,{local:true});await reviewFixture(f)
+ const original=snapshot({root:f.root}).candidates[0],paid=fs.readFileSync(path.join(f.sandbox,'data/delivery-jobs/ep65/latest.json'))
+ const r=await phone(f,'render_card',{cardId:'sector-board'})
+ assert.equal(r.ok,true,JSON.stringify(r)+(r.preview?.directory?fs.readFileSync(path.join(f.root,r.preview.directory,'producer.log'),'utf8'):''));assert.notEqual(r.subjectSha,original.contentSha)
+ const afterRender=await phone(f,'run_checks');assert.ok(afterRender.checks,JSON.stringify(afterRender));assert.equal(afterRender.checks.status,'BLOCKED')
+ const current=snapshot({root:f.root}).candidates[0]
+ const proposed=await phone(f,'propose_editorial_choice',{beforeSymbols:current.selection,afterSymbols:['1009'],reason:'synthetic',ownerText:'synthetic owner'})
+ assert.equal(proposed.ok,true,JSON.stringify(proposed))
+ const focused=await phone(f,'confirm_editorial_choice',{nonce:proposed.proposal.nonce,payloadSha:proposed.proposal.payloadSha,confirmed:true})
+ assert.equal(focused.ok,true,JSON.stringify(focused));assert.notEqual(focused.subjectSha,r.subjectSha)
+ const prepared=await flowMain(['prepare-workspace','--root',f.root,'--arm','B']);assert.equal(prepared.subjectSha,focused.subjectSha)
+ assert.deepEqual(fs.readFileSync(path.join(f.sandbox,'data/delivery-jobs/ep65/latest.json')),paid)
+ assert.equal(snapshot({root:f.root}).candidates[0].checks.status,'NOT_RUN')
+ const resumed=await reviewFixture(f);assert.equal(resumed.status,'EP65_CANDIDATE_REVIEW_PROGRESS',JSON.stringify(resumed))
+ assert.equal(resumed.subjectSha,focused.subjectSha);assert.equal(resumed.gate.checks.subjectSha,focused.subjectSha);assert.equal(resumed.gate.checks.status,'BLOCKED')
+ const latest=read(path.join(f.sandbox,'data/delivery-jobs/ep65/latest.json'))
+ assert.equal(f.activity.models.length,3,'unchanged manuscript retains original paid review; context requires fresh checker receipt')
+ assert.equal(latest.rounds.length,1);assert.equal(latest.attempts,1);assert.equal(latest.accepted.candidate_author_source.subjectSha,original.contentSha)
+ assert.equal(latest.candidate_review.subjectSha,focused.subjectSha)
+})
+
+test('E2 projection receipt mismatches and original candidate tampering never authorize a rewrite (SYNTHETIC)',async t=>{
+ const f=fixture(t);await reviewFixture(f)
+ const receiptPath=path.join(f.root,'data/ep65-flow/review-producers/B.json'),raw=fs.readFileSync(receiptPath),receipt=JSON.parse(raw)
+ const sandboxBefore=treeDigest(f.sandbox)
+ for(const change of [{arm:'A'},{ownerRoot:f.sandbox},{packageSha:sha('other')},{subjectSha:sha('other')},{candidateRelative:'candidates/B/r0-'+sha('other')},{originalReview:{path:receipt.originalReview.path,sha256:sha('wrong')}},{reviewProjectionSha:sha('wrong')}]){
+  fs.writeFileSync(receiptPath,JSON.stringify({...receipt,...change}))
+  const r=await phone(f,'run_checks');assert.equal(r.ok,false,JSON.stringify(change));assert.equal(r.status,409,JSON.stringify(r));assert.equal(treeDigest(f.sandbox),sandboxBefore)
+ }
+ fs.writeFileSync(receiptPath,raw)
+ const c=snapshot({root:f.root}).candidates[0]
+ const original=path.join(f.root,'data/ep65-flow',receipt.originalReview.path),before=fs.readFileSync(original);fs.writeFileSync(original,'owner altered original')
+ const rejected=await handleRequest({root:f.root,trustedActor:'owner',request:{version:1,episode:65,operation:'run_checks',actor:'owner',input:{candidateId:c.id,expectedRevision:c.revision,contentSha:c.contentSha,packageSha:c.packageSha,idempotencyKey:'tampered-original',profile:'recording'}}});assert.equal(rejected.ok,false);assert.equal(treeDigest(f.sandbox),sandboxBefore);fs.writeFileSync(original,before)
+ assert.equal(f.activity.models.length,3);assert.equal(f.activity.external,0)
+})
+
+test('E2 accepted review retries a busy or stale gate on next tick with zero new paid calls (SYNTHETIC actual checker)',async t=>{
+ const f=fixture(t),lock=path.join(f.root,'data/ep65-flow/.writer'),runner=f.options.runner
+ f.options.runner=async(file,args,options)=>{const r=await runner(file,args,options);if(file==='/bin/bash'&&path.basename(args.at(-1)).startsWith('confirm-'))fs.mkdirSync(lock);return r}
+ const first=await reviewFixture(f);assert.match(JSON.stringify(first),/FLOW_BUSY_NO_LOCK_STEAL/);assert.equal(f.activity.models.length,3)
+ assert.equal(snapshot({root:f.root}).candidates[0].checks.status,'NOT_RUN')
+ fs.rmdirSync(lock);f.options.runner=runner // Release only this fixture's held synthetic lock.
+ const paid=fs.readFileSync(path.join(f.sandbox,'data/delivery-jobs/ep65/latest.json')),review=fs.readFileSync(path.join(f.sandbox,'ep65/cowork/review.md'))
+ const second=await reviewFixture(f);assert.ok(second.gate?.checks,JSON.stringify(second));assert.equal(second.model_calls,0)
+ const current=snapshot({root:f.root}).candidates[0];assert.equal(current.checks.status,'BLOCKED');assert.equal(f.activity.models.length,3)
+ assert.deepEqual(fs.readFileSync(path.join(f.sandbox,'data/delivery-jobs/ep65/latest.json')),paid);assert.deepEqual(fs.readFileSync(path.join(f.sandbox,'ep65/cowork/review.md')),review)
+ const receipt=path.join(f.root,'data/ep65-flow',current.checks.receipt),raw=fs.readFileSync(receipt),doc=JSON.parse(raw);doc.checkerTreeSha=sha('stale checker');fs.writeFileSync(receipt,JSON.stringify(doc))
+ const repaired=await reviewFixture(f);assert.ok(repaired.gate?.checks,JSON.stringify(repaired));assert.notEqual(repaired.gate.checks.receipt,current.checks.receipt);assert.equal(repaired.model_calls,0);assert.equal(f.activity.models.length,3)
+ const noop=await reviewFixture(f);assert.equal(noop.reason,'NO_PENDING_REVIEWABLE_CANDIDATE');assert.equal(f.activity.models.length,3)
 })

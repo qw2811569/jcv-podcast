@@ -137,21 +137,6 @@ function rememberProjection(ownerRoot, sandbox, context, review) {
   fs.mkdirSync(path.dirname(file), { recursive: true })
   const temp = `${file}.${process.pid}.tmp`; fs.writeFileSync(temp, JSON.stringify(receipt), { mode: 0o600 }); fs.renameSync(temp, file)
 }
-function restoreManagedProjection(ownerRoot, sandbox, arm, previousSubject) {
-  const file = safeFile(base(ownerRoot), `review-producers/${arm}.json`)
-  if (!fs.existsSync(file)) return
-  const receipt = read(regular(base(ownerRoot), `review-producers/${arm}.json`))
-  need(receipt.schema === 'ep65-candidate-review-projection/1' && receipt.ownerRoot === ownerRoot && receipt.arm === arm && receipt.subjectSha === previousSubject, 'PROJECTION_RECEIPT_DRIFT')
-  const review = regular(sandbox, 'ep65/cowork/review.md'), original = fs.readFileSync(regular(base(ownerRoot), receipt.originalReview.path))
-  need(sha(fs.readFileSync(review)) === receipt.reviewProjectionSha && sha(original) === receipt.originalReview.sha256, 'PROJECTION_OWNER_EDIT_PRESERVED')
-  for (const item of receipt.generatedSupport) {
-    need(SUPPORT.some(name => item.path === `ep65/${name}`) && sha(fs.readFileSync(regular(sandbox, item.path))) === item.sha256, 'SUPPORT_OWNER_EDIT_PRESERVED')
-  }
-  // Restore only our exact sandbox projection so original workspace ownership checks can run.
-  // All paid round originals/state remain intact across r0 -> r1.
-  fs.writeFileSync(review, original)
-  for (const item of receipt.generatedSupport) fs.unlinkSync(safeFile(sandbox, item.path))
-}
 export async function runEp65CandidateReviewTick({ ownerRoot, workspaceRoot, now, deliveryOptions = {} }) {
   physical(ownerRoot)
   const contract = loadEpisodeContract({ podcastDir: ownerRoot, episodeArg: 'auto' })
@@ -175,13 +160,24 @@ export async function runEp65CandidateReviewTick({ ownerRoot, workspaceRoot, now
     const context = { ownerRoot, arm, subjectSha: candidate.contentSha, packageSha: candidate.packageSha }
     // Do not overwrite a previous round's inputs while its reviewer process still lives.
     if (previous?.active_child && (deliveryOptions.groupAlive ?? processGroupAlive)(previous.active_child.pgid)) return { status: 'REVIEW_PROCESS_WAITING', scope: 'candidate_only', arm, active_child: previous.active_child }
-    if (previous?.candidate_review?.subjectSha === candidate.contentSha && (previous.accepted || previous.awaiting_revision || previous.attempts >= 2)) continue
+    if (previous?.candidate_review?.subjectSha === candidate.contentSha && (previous.accepted || previous.awaiting_revision || previous.attempts >= 2)) {
+      if (previous.accepted && !['PASS', 'BLOCKED'].includes(candidate.checks?.status)) {
+        // A paid review survives a busy/stale gate. Resume only the original pure checker;
+        // never prepare, recharge models, or overwrite the paid state on this path.
+        try {
+          const gate = await flow.main(['gate', '--root', ownerRoot, '--arm', arm])
+          return { status: 'EP65_CANDIDATE_REVIEW_PROGRESS', scope: 'candidate_only', arm, subjectSha: candidate.contentSha, gate, model_calls: 0, recordingReady: false, publicationAllowed: false }
+        } catch (error) {
+          return { status: 'EP65_CANDIDATE_REVIEW_PROGRESS', scope: 'candidate_only', arm, subjectSha: candidate.contentSha, blocked: [{ arm, state: 'CANDIDATE_REVIEW_BLOCKED', error: error.message }], model_calls: 0, recordingReady: false, publicationAllowed: false }
+        }
+      }
+      continue
+    }
     let dispatched = false, review = null
     try {
       const managed = safeFile(base(ownerRoot), `workspaces/${arm}.json`)
       const prepared = fs.existsSync(managed) ? read(regular(base(ownerRoot), `workspaces/${arm}.json`)) : null
       if (prepared?.subjectSha !== candidate.contentSha) {
-        if (prepared) restoreManagedProjection(ownerRoot, sandbox, arm, prepared.subjectSha)
         await flow.main(['prepare-workspace', '--root', ownerRoot, '--arm', arm])
       }
       physical(sandbox); ensureTree(sandbox); installRuntime(sandbox)

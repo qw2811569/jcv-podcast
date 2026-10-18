@@ -523,7 +523,7 @@
     },
     {
       "path": "podcast/tools/ep65-candidate-review.mjs",
-      "sha256": "6abd05da8b972e9a63f88140969261adb0eb3fb4fd35f13d44b9a596297af552"
+      "sha256": "f2498e03b9056995703f92e22e83d218f0bc145f060a93fe1ae7c47c7209083b"
     },
     {
       "path": "podcast/tools/ep65-distribution.py",
@@ -535,7 +535,7 @@
     },
     {
       "path": "podcast/tools/ep65-flow.mjs",
-      "sha256": "61e117f8a9533396d4aea397023ee17dfab537fbe206586db98156c8d3ed5472"
+      "sha256": "0f9f59ba30f58bd7f5e8475dd87d27acb6f7a08746f4bffe1440669635d6ed7a"
     },
     {
       "path": "podcast/tools/ep65-package-proof.py",

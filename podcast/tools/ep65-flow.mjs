@@ -8,6 +8,7 @@ import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { recordingProjection, syncRecordingNotion } from './lib/notion-recording-delivery.mjs'
 import { withProductionLock } from './lib/production-lock.mjs'
+import { SUPPORT } from './lib/delivery-proposal-files.mjs'
 import { inspectCoworkHandoff } from './run-cowork-handoff.mjs'
 import { checkRecordingReady } from './check-recording-ready.mjs'
 import { planCandidateAdoption, adoptCandidateTransaction, rollbackCandidateAdoption, planSha, armEp65Comparison, inspectEp65ComparisonIntent, renderCandidateSectorPreview } from './ep65-candidate-consumer.mjs'
@@ -271,7 +272,7 @@ function selectedNotionUrl(root, state) {
 }
 export function snapshot({ root }) {
   const { config, state } = load(root)
-  const candidates = Object.values(state.candidates).map(c => ({ ...c, checks: { ...c.checks, ...(c.checks.status === 'PASS' && !gateCurrent(root, c, config) ? { status: 'STALE' } : {}) }, ...revisionView(root, state, c) }))
+  const candidates = Object.values(state.candidates).map(c => ({ ...c, checks: { ...c.checks, ...(['PASS', 'BLOCKED'].includes(c.checks.status) && !gateReceiptCurrent(root, c, config) ? { status: 'STALE' } : {}) }, ...revisionView(root, state, c) }))
   return { ok: true, status: 200, episode: 65, environment: 'candidate', recordingReady: false, candidates, selection: state.selection, notionReadonlyUrl: selectedNotionUrl(root, state),
     gaps: ['A', 'B'].filter(arm => !state.candidates[arm]).map(arm => `CANDIDATE_${arm}_MISSING`), publicationAllowed: false }
 }
@@ -350,16 +351,18 @@ export function treeDigest(root, codeOnly = false) {
   }
   walk(root); return digest(list)
 }
-function gateCurrent(root, c, config) {
+function gateReceiptCurrent(root, c, config) {
   const g = c.checks
-  if (g.status !== 'PASS' || g.subjectSha !== c.contentSha || g.packageSha !== config.packageSha) return false
+  if (!['PASS', 'BLOCKED'].includes(g.status) || g.subjectSha !== c.contentSha || g.packageSha !== config.packageSha) return false
   try {
     const receipt = json(regular(directory(root), g.receipt))
-    return digest(receipt) === g.receiptSha && receipt.status === 'PASS' && receipt.subjectSha === c.contentSha
+    return digest(receipt) === g.receiptSha && receipt.status === g.status && receipt.subjectSha === c.contentSha
       && receipt.sandboxSha === treeDigest(config.gateRoots[c.arm]) && receipt.checkerTreeSha === treeDigest(HERE, true)
-      && receipt.runs.every(r => sha(bytes(directory(root), r.log)) === r.logSha && r.exit === 0)
+      && receipt.runs.every(r => sha(bytes(directory(root), r.log)) === r.logSha)
+      && receipt.status === (receipt.runs.every(r => r.exit === 0 && r.readyMarker) ? 'PASS' : 'BLOCKED')
   } catch { return false }
 }
+function gateCurrent(root, c, config) { return c.checks.status === 'PASS' && gateReceiptCurrent(root, c, config) }
 export function prepareCandidateWorkspace({ root, arm }) {
   protectedEpisode(root)
   const { config, state } = load(root); const c = state.candidates[arm]
@@ -381,10 +384,48 @@ export function prepareCandidateWorkspace({ root, arm }) {
     [`ep65/cowork/review.md`, bytes(directory(root), `${c.relative}/${FILES[1]}`)],
   ]
   requireValue(new Set(values.map(([p]) => p)).size === values.length, 'WORKSPACE_PACKAGE_MANUSCRIPT_COLLISION')
-  for (const [rel, b] of values) {
-    if (!fs.existsSync(path.join(target, rel))) continue
-    const current = bytes(target, rel)
-    requireValue(current.equals(b) || prior?.files?.[rel] === sha(current), `WORKSPACE_OWNER_EDIT_PRESERVED:${rel}`, 409)
+  let projection = null
+  const projectionPath = `review-producers/${arm}.json`
+  if (prior) {
+    requireValue(prior.packageSha === config.packageSha && prior.workspace === path.resolve(target) && HASH.test(prior.subjectSha), 'WORKSPACE_RECEIPT_DRIFT', 409)
+    const relative = [0, 1].map(r => `candidates/${arm}/r${r}-${prior.subjectSha}`).find(rel => fs.existsSync(path.join(directory(root), rel, 'manifest.json')))
+    requireValue(relative, 'WORKSPACE_ORIGINAL_MANIFEST_MISSING', 409)
+    const old = verifyCandidate(root, { relative, contentSha: prior.subjectSha })
+    requireValue(old.candidate === arm && old.package_sha256 === config.packageSha, 'WORKSPACE_ORIGINAL_MANIFEST_DRIFT', 409)
+    const oldValues = new Map(values.map(([rel, b]) => [rel, b]))
+    for (const [name, targets] of [[FILES[0], ['ep65/draft.md', 'ep65/cowork/staged/broadcast-script.md']], [FILES[2], ['ep65/title-and-description.md', 'ep65/cowork/staged/title-and-description.md']], [FILES[1], ['ep65/cowork/review.md']]]) {
+      const ref = old.files.find(f => f.path === name)
+      const original = bytes(directory(root), `${relative}/${name}`, ref)
+      for (const rel of targets) oldValues.set(rel, original)
+    }
+    requireValue(canonical(prior.files) === canonical(Object.fromEntries([...oldValues].map(([rel, b]) => [rel, sha(b)]))), 'WORKSPACE_RECEIPT_FILES_DRIFT', 409)
+    if (fs.existsSync(path.join(directory(root), projectionPath))) {
+      projection = json(regular(directory(root), projectionPath))
+      requireValue(projection.schema === 'ep65-candidate-review-projection/1' && projection.ownerRoot === root && projection.arm === arm && projection.packageSha === config.packageSha && projection.subjectSha === prior.subjectSha && projection.candidateRelative === relative, 'WORKSPACE_PROJECTION_RECEIPT_DRIFT', 409)
+      requireValue(projection.originalReview?.path === `${relative}/${FILES[1]}` && projection.originalReview.sha256 === sha(oldValues.get('ep65/cowork/review.md')) && HASH.test(projection.reviewProjectionSha), 'WORKSPACE_PROJECTION_ORIGINAL_DRIFT', 409)
+      requireValue(Array.isArray(projection.generatedSupport) && new Set(projection.generatedSupport.map(f => f.path)).size === projection.generatedSupport.length, 'WORKSPACE_PROJECTION_SUPPORT_INVALID', 409)
+      for (const item of projection.generatedSupport) requireValue(SUPPORT.some(name => item.path === `ep65/${name}`) && HASH.test(item.sha256) && sha(bytes(target, item.path)) === item.sha256, `WORKSPACE_OWNER_EDIT_PRESERVED:${item.path}`, 409)
+    }
+    // Validate the complete previous frozen/manuscript set before any write or removal.
+    for (const [rel, b] of oldValues) {
+      requireValue(fs.existsSync(path.join(target, rel)), `WORKSPACE_OWNER_EDIT_PRESERVED:${rel}`, 409)
+      const current = bytes(target, rel)
+      requireValue(sha(current) === (rel === 'ep65/cowork/review.md' && projection ? projection.reviewProjectionSha : sha(b)), `WORKSPACE_OWNER_EDIT_PRESERVED:${rel}`, 409)
+    }
+    treeDigest(target)
+    if (prior.subjectSha === c.contentSha) return { ok: true, status: 200, ...prior, disposition: 'EXACT_NOOP', recordingReady: false }
+  } else {
+    for (const [rel, b] of values) if (fs.existsSync(path.join(target, rel))) requireValue(bytes(target, rel).equals(b), `WORKSPACE_OWNER_EDIT_PRESERVED:${rel}`, 409)
+  }
+  if (projection) {
+    // Retain exact prior projection/receipt alongside the untouched paid round originals.
+    const history = `review-producers/history/${arm}-${prior.subjectSha}`
+    for (const [rel, raw] of [[`${history}.json`, bytes(directory(root), projectionPath)], [`${history}-review.md`, bytes(target, 'ep65/cowork/review.md')]]) {
+      if (fs.existsSync(path.join(directory(root), rel))) requireValue(bytes(directory(root), rel).equals(raw), 'WORKSPACE_PROJECTION_HISTORY_DRIFT', 409)
+      else write(path.join(directory(root), rel), raw)
+    }
+    for (const item of projection.generatedSupport) fs.unlinkSync(regular(target, item.path))
+    fs.unlinkSync(regular(directory(root), projectionPath))
   }
   for (const [rel, b] of values) write(path.join(target, rel), b)
   treeDigest(target)
