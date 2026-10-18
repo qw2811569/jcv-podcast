@@ -77,7 +77,7 @@ test('R10 C manifest declares two Wednesday series: snapshot and artifact select
  const f=cardFixture(t),out=snapshot(f)
  assert.deepEqual(out.candidates[0].cards.map(c=>c.id),['sector-board','weekly-scorecard'])
  assert.ok(out.candidates[0].cards.every(c=>c.status==='PREVIEW_UNREVIEWED'))
- assert.equal(out.candidates[0].cards[1].renderable,false)
+ assert.equal(out.candidates[0].cards[1].renderable,true)
  for(const row of f.m.previews){const r=await artifact(f,row.cardId);assert.equal(r.ok,true,JSON.stringify(r));assert.equal(r.sha256,row.original.sha256);assert.equal(sha(Buffer.from(r.dataBase64,'base64')),row.original.sha256)}
  assert.equal(out.recordingReady,false)
 })
@@ -105,7 +105,7 @@ test('R10 C legacy sector preview stays readable without explicit cardId',async 
 })
 test('R10 C unsupported render cannot create a successful card or alter subject',async t=>{
  const f=cardFixture(t),before=fs.readFileSync(path.join(f.root,'data/ep65-flow/state.json'))
- const r=await handleRequest({root:f.root,trustedActor:'owner',request:{version:1,episode:65,actor:'owner',operation:'render_card',input:{candidateId:f.c.id,expectedRevision:f.c.revision,contentSha:f.c.contentSha,packageSha:f.c.packageSha,idempotencyKey:'blocked-weekly',cardId:'weekly-scorecard'}}})
+ const r=await handleRequest({root:f.root,trustedActor:'owner',request:{version:1,episode:65,actor:'owner',operation:'render_card',input:{candidateId:f.c.id,expectedRevision:f.c.revision,contentSha:f.c.contentSha,packageSha:f.c.packageSha,idempotencyKey:'blocked-unsupported',cardId:'friday-carousel'}}})
  assert.equal(r.status,503);assert.equal(r.error,'CARD_PRODUCER_NOT_CONNECTED_FOR_SERIES')
  assert.deepEqual(fs.readFileSync(path.join(f.root,'data/ep65-flow/state.json')),before)
 })
