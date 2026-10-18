@@ -3,9 +3,10 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
+import os from 'node:os'
 import { spawnSync } from 'node:child_process'
 import { receiveFixture } from './ep65-app-receive-fixture.mjs'
-const evidence='/mnt/data/bug-ledger-r24-b1-evidence'
+const evidence = fs.mkdtempSync(path.join(os.tmpdir(), 'ep65-writer-boundary-SYNTHETIC-'))
 fs.mkdirSync(evidence,{recursive:true})
 const adapter=new URL('./ep65-flow-adapter.mjs',import.meta.url).pathname
 const send=(f,request)=>{const raw=JSON.stringify(request),r=spawnSync(process.execPath,[adapter,'--root',f.root],{input:raw,encoding:'utf8',timeout:60000,env:{...process.env,EP65_FLOW_TRUSTED_BRIDGE:'1'}});assert.equal(r.signal,null);return {processExit:r.status,rawBytes:Buffer.byteLength(raw),...JSON.parse(r.stdout)}}

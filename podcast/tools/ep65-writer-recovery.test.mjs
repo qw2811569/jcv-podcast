@@ -3,10 +3,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
+import os from 'node:os'
 import { spawn, spawnSync } from 'node:child_process'
 import { receiveFixture, sha } from './ep65-app-receive-fixture.mjs'
 import { appReceiveInput, receiveAppOriginals } from './ep65-app-receive.mjs'
-const evidence = '/mnt/data/bug-ledger-r24-bug43-evidence'
+const evidence = fs.mkdtempSync(path.join(os.tmpdir(), 'ep65-writer-recovery-SYNTHETIC-'))
 const flow = new URL('./ep65-flow.mjs', import.meta.url).pathname
 const adapter = new URL('./ep65-flow-adapter.mjs', import.meta.url).pathname
 const fixture = () => receiveFixture(fs.mkdtempSync(path.join(evidence, 'fixture-')))
