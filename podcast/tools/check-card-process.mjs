@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { activeRepairReleaseRows, readActiveRepairRevision } from './lib/ep64-repair-revision.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // check-card-process.mjs — §Z 矩陣裡「只能靠人」那幾條的收據制 gate（2026-08-04）
 //
@@ -423,6 +424,8 @@ function releaseChain(htmlRel) {
   let lines
   try { lines = fs.readFileSync(fridayArtifactFileForPath(file), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line)) }
   catch (error) { throw new Error(`${releaseReceiptRel} 無法讀取：${error.message}`) }
+  if (epArg === 'ep64' && lines.some(row => row.stage === 'REVISION_READY')) readActiveRepairRevision(podcastDir)
+  lines = activeRepairReleaseRows(lines)
   const key = `${epArg}/${htmlRel}`
   const frozen = lines.at(-1)
   const preparing = lines.find((line) => line.stage === 'PREPARING')

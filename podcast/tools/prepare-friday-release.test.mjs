@@ -69,14 +69,18 @@ function fixture(t) {
   fs.mkdirSync(path.join(ep, DIR), { recursive: true })
   fs.mkdirSync(job, { recursive: true })
   const drafted = '2026-09-25T12:30:00.000Z'
-  const roster = { episode: 'EP60', drafted_at: drafted, canonical_frozen_calls: null, calls: [{ call_id: 'EP60-2330', code: '2330' }],
+  const hybrid = { fixture: 'same signed authority' }
+  const roster = { episode: 'EP60', drafted_at: drafted, canonical_frozen_calls: null, hybrid_selection_authority: hybrid, calls: [{ call_id: 'EP60-2330', code: '2330' }],
     q1_research_issuance: { state: 'FROZEN', release_blocker: null } }
   const contracts = { episode: 'EP60', schema_version: 'forecast-contracts-v2', drafted_at: drafted,
-    note: 'DRAFT：尚未升格。契約內容。', contracts: [{ call_id: 'EP60-2330' }] }
+    note: 'DRAFT：尚未升格。契約內容。', contracts: [{ call_id: 'EP60-2330' }],
+    window: { start: '2026-09-29', end: '2026-10-02' }, profile_snapshots: {},
+    benchmark: 'profile-specific', evaluation_order: ['data_pending', 'invalidation', 'threshold', 'large_hit_upgrade'],
+    selection_policy: { hybrid_selection_authority: hybrid } }
   const write = (rel, bytes) => fs.writeFileSync(path.join(ep, rel), bytes)
   write(HTML, `<html ${MARKER} data-drafted-at="2026-09-25"><body>cards</body></html>\n`)
   for (const png of PNGS) write(png, `png ${png}`)
-  write(`${DIR}/card-data.json`, json({ episode: 'EP60', draft: true, canonical_frozen_calls_sha256: null,
+  write(`${DIR}/card-data.json`, json({ episode: 'EP60', draft: true, canonical_frozen_calls_sha256: null, hybrid_selection_authority: hybrid,
     generated_from: { 'biaotai-scan.json': 'abc' }, dates: { drafted_at: drafted, prediction_start: '2026-09-29', prediction_end: '2026-10-02' } }))
   write(`${DIR}/draft-roster-projection.json`, json({ schema_version: 'friday-draft-roster-projection-v1', episode: 'EP60', drafted_at: drafted,
     draft_roster: roster, draft_contracts: contracts }))
@@ -151,6 +155,46 @@ test('雙方接受草稿後才升格：write-ahead → 原子寫 → freeze → 
   assert.equal(again.status, 'PREPARED', again.error)
   assert.equal(f.receipts().length, 3, '冪等重跑不得多寫收據')
   assert.equal(f.freezeCalls.length, 1, 'published 已存在就不重跑 freeze')
+})
+
+test('forecast metadata 缺漏或錯序必須在任何 canonical／PREPARING 寫入前拒絕', async t => {
+  const cases = [
+    ['缺 benchmark', doc => { delete doc.draft_contracts.benchmark }, /缺必填欄 benchmark/u],
+    ['缺 evaluation_order', doc => { delete doc.draft_contracts.evaluation_order }, /evaluation_order/u],
+    ['錯序 evaluation_order', doc => { doc.draft_contracts.evaluation_order.reverse() }, /與 runner 實際執行的計畫不一致/u],
+    ['缺 authority mirror', doc => { delete doc.draft_contracts.selection_policy }, /exact mirror card-data/u],
+    ['錯版 authority mirror', doc => { doc.draft_contracts.selection_policy.hybrid_selection_authority = {} }, /exact mirror card-data/u],
+  ]
+  for (const empty of [false, true]) for (const [name, mutate, message] of cases) {
+    await t.test(`${empty ? '空 contracts（disclosure 不豁免）' : '計分 contracts'}：${name}`, t2 => {
+      const f = fixture(t2)
+      const projectionPath = path.join(f.ep, DIR, 'draft-roster-projection.json')
+      const projection = JSON.parse(fs.readFileSync(projectionPath))
+      if (empty) projection.draft_contracts.contracts = []
+      mutate(projection)
+      fs.writeFileSync(projectionPath, json(projection))
+      const result = f.run({ acceptedPath: f.acceptance() })
+      assert.equal(result.status, 'BLOCKED', result.error)
+      assert.match(result.error, message)
+      assert.ok(f.canonicalAbsent())
+      assert.deepEqual(f.receipts(), [])
+      assert.deepEqual(f.freezeCalls, [])
+    })
+  }
+})
+
+test('完整 forecast metadata 原樣升格，不改 accepted projection、不自行補預設值', t => {
+  const f = fixture(t)
+  const projectionPath = path.join(f.ep, DIR, 'draft-roster-projection.json')
+  const before = fs.readFileSync(projectionPath)
+  const projection = JSON.parse(before)
+  const result = f.run({ acceptedPath: f.acceptance() })
+  assert.equal(result.status, 'PREPARED', result.error)
+  const forecast = JSON.parse(fs.readFileSync(path.join(f.ep, 'forecast-contracts.json')))
+  for (const key of ['benchmark', 'evaluation_order', 'selection_policy']) {
+    assert.deepEqual(forecast[key], projection.draft_contracts[key])
+  }
+  assert.deepEqual(fs.readFileSync(projectionPath), before)
 })
 
 test('兩輪額度用完後的 runner 模型草稿雙確認走同一條升格', t => {
@@ -346,4 +390,49 @@ test('續跑時的漂移／惡意狀態 fail closed，不覆寫', async t => {
     assert.equal(result.status, 'BLOCKED')
     assert.match(result.error, /與 FROZEN 收據不同/u)
   })
+})
+
+// Legacy producers could persist a hash-consistent receipt before mandatory
+// forecast metadata was checked. A resume must validate that contract too.
+test('舊 PROMOTED／FREEZE_FAILED／FROZEN 缺契約 metadata 時，check 與 promote 都拒絕且完全不寫', async t => {
+  for (const stage of ['PROMOTED', 'FREEZE_FAILED', 'FROZEN']) {
+    for (const mode of ['check', 'promote']) {
+      await t.test(`${stage} ${mode}`, t2 => {
+        const f = fixture(t2)
+        const accepted = f.acceptance()
+        if (stage === 'PROMOTED') {
+          assert.throws(() => f.run({ acceptedPath: accepted,
+            freezeRunner: f.freezeRunner({ crashAfterSnapshot: true }) }), Crash)
+        } else if (stage === 'FREEZE_FAILED') {
+          const result = f.run({ acceptedPath: accepted,
+            freezeRunner: () => ({ code: 1, stdout: '', stderr: 'legacy freeze unavailable' }) })
+          assert.equal(result.status, 'BLOCKED')
+        } else {
+          assert.equal(f.run({ acceptedPath: accepted }).status, 'PREPARED')
+        }
+        assert.equal(f.receipts().at(-1).stage, stage)
+        const forecast = path.join(f.ep, 'forecast-contracts.json')
+        const legacy = JSON.parse(fs.readFileSync(forecast))
+        delete legacy.benchmark
+        delete legacy.evaluation_order
+        delete legacy.selection_policy
+        fs.writeFileSync(forecast, json(legacy))
+        const receipt = path.join(f.root, 'data/card-jobs/ep60/friday-release.jsonl')
+        // Model the bytes an old producer recorded, rather than a post-receipt drift.
+        const rows = f.receipts()
+        for (const row of rows) row.outputs['ep60/forecast-contracts.json'] = sha(fs.readFileSync(forecast))
+        fs.writeFileSync(receipt, rows.map(row => JSON.stringify(row)).join('\n') + '\n')
+        const files = [forecast, receipt, path.join(f.ep, 'published-calls.json'),
+          path.join(f.ep, 'selection-validation-issuance.json')]
+        const snapshot = () => files.map(file => fs.existsSync(file) ? fs.readFileSync(file).toString('base64') : null)
+        const before = snapshot(), freezes = f.freezeCalls.length, issuances = f.issuanceCalls.length
+        const result = f.run({ acceptedPath: accepted, mode })
+        assert.equal(result.status, 'BLOCKED', JSON.stringify(result))
+        assert.match(result.error, /draft forecast metadata/u)
+        assert.deepEqual(snapshot(), before)
+        assert.equal(f.freezeCalls.length, freezes)
+        assert.equal(f.issuanceCalls.length, issuances)
+      })
+    }
+  }
 })

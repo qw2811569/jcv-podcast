@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { isCardArtifactRel } from './lib/card-artifact-classification.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // ep-deliverables.check-all.mjs — 週五集出卡總 gate（串所有子 gate）
 //
@@ -357,7 +358,7 @@ if (fs.existsSync(sectorPath)) {
 {
   const hasHtml = fs.existsSync(path.join(podcastDir, epArg)) && (() => {
     const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).some((e) =>
-      e.isDirectory() ? walk(path.join(d, e.name)) : /\.html?$/i.test(e.name))
+      e.isDirectory() ? walk(path.join(d, e.name)) : isCardArtifactRel(path.relative(path.join(podcastDir, epArg), path.join(d, e.name)), { kind: 'html' }))
     return walk(path.join(podcastDir, epArg))
   })()
   const epNo0 = Number(String(epArg).replace(/\D/g, '')) || 0
@@ -368,7 +369,7 @@ if (fs.existsSync(sectorPath)) {
     const collectHtml = (dir) => fs.readdirSync(dir, { withFileTypes: true }).forEach((entry) => {
       const full = path.join(dir, entry.name)
       if (entry.isDirectory()) collectHtml(full)
-      else if (/\.html?$/iu.test(entry.name)) htmls.push(path.relative(podcastDir, full))
+      else if (isCardArtifactRel(path.relative(path.join(podcastDir, epArg), full), { kind: 'html' })) htmls.push(path.relative(podcastDir, full))
     })
     collectHtml(path.join(podcastDir, epArg))
     const humanizer = run('check-humanizer.mjs', [...htmls, '--sync'])
@@ -384,7 +385,7 @@ if (fs.existsSync(sectorPath)) {
 {
   const hasPng = fs.existsSync(path.join(podcastDir, epArg)) && (() => {
     const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).some((e) =>
-      e.isDirectory() ? walk(path.join(d, e.name)) : /\.png$/i.test(e.name))
+      e.isDirectory() ? walk(path.join(d, e.name)) : isCardArtifactRel(path.relative(path.join(podcastDir, epArg), path.join(d, e.name)), { kind: 'image' }))
     return walk(path.join(podcastDir, epArg))
   })()
   // 生效集數：這兩個機制建立於 EP40（R33）。回溯要求舊集會讓 gate 永遠紅，
@@ -503,7 +504,7 @@ if (fs.existsSync(sectorPath)) {
 {
   const hasCards = fs.existsSync(path.join(podcastDir, epArg)) && (() => {
     const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).some((e) =>
-      e.isDirectory() ? walk(path.join(d, e.name)) : /\.(png|jpe?g)$/i.test(e.name))
+      e.isDirectory() ? walk(path.join(d, e.name)) : isCardArtifactRel(path.relative(path.join(podcastDir, epArg), path.join(d, e.name)), { kind: 'image' }))
     return walk(path.join(podcastDir, epArg))
   })()
   const epNo2 = Number(String(epArg).replace(/\D/g, '')) || 0

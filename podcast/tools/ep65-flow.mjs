@@ -19,6 +19,11 @@ const MiB = 1024 ** 2
 const LIMITS = Object.freeze({ fileBytes: 16 * MiB, manifestBytes: 4 * MiB, sourceFiles: 256, sourceBytes: 128 * MiB, sandboxBytes: 512 * MiB, checkerBytes: 128 * MiB, treeFiles: 4096, treeEntries: 8192, treeDepth: 32 })
 const HASH = /^[a-f0-9]{64}$/u
 const FILES = ['broadcast-script.md', 'candidate-review.md', 'title-and-description.md']
+const PREVIEW_CARDS = Object.freeze({
+  'sector-board': { title: '本週族群榜焦點預覽', series: 'sector_board', producer: 'gen-sector-card.mjs', schema: 'ep65-sector-focus-preview/1', renderable: true },
+  'weekly-scorecard': { title: '每週對帳單預覽', series: 'weekly_scorecard', producer: 'gen-weekly-scorecard.mjs', schema: 'ep65-weekly-scorecard-preview/1', renderable: false },
+})
+const previewId = preview => preview.cardId ?? 'sector-board'
 const FORMAL_DB = '2f241c31-5276-80b9-aacb-dec0a438b0a8'
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
 const sort = v => Array.isArray(v) ? v.map(sort) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sort(v[k])])) : v
@@ -146,10 +151,17 @@ function verifyCandidate(root, c) {
     const a = JSON.parse(bytes(directory(root), m.author_receipt.path, m.author_receipt))
     requireValue(digest({ source_sha256: a.source_sha256, output: a.output }) === m.author_version_sha256 && a.schema_version === 'podcast-author/v1' && a.episode === 'ep65', 'AUTHOR_RECEIPT_VERSION_DRIFT')
   }
+  requireValue(Array.isArray(m.previews ?? []) && (m.previews?.length ?? 0) <= 12, 'CARD_PREVIEW_LIST_INVALID')
+  const cardIds = new Set()
   for (const preview of m.previews ?? []) {
+    const id = previewId(preview), contract = PREVIEW_CARDS[id]
+    requireValue(Object.hasOwn(PREVIEW_CARDS, id) && !cardIds.has(id), 'CARD_PREVIEW_SERIES_OR_DUPLICATE_INVALID')
+    cardIds.add(id)
     requireValue(/^data\/ep65-flow\/previews\/[a-f0-9-]+$/u.test(preview.directory), 'CARD_PREVIEW_PATH_INVALID')
     const proof = json(regular(root, `${preview.directory}/projection.json`))
     requireValue(digest(proof) === preview.proofSha && proof.status === 'PREVIEW_UNREVIEWED' && proof.inputContentSha === preview.inputSubjectSha, 'CARD_PREVIEW_PROOF_DRIFT')
+    requireValue(proof.schema === contract.schema && preview.inputSubjectSha === m.context_parent_subject_sha256, 'CARD_PREVIEW_SUBJECT_OR_PRODUCER_INVALID')
+    if (preview.cardId !== undefined) requireValue(proof.cardId === id && HASH.test(proof.codePins?.[contract.producer] ?? ''), 'CARD_PREVIEW_SUBJECT_OR_PRODUCER_INVALID')
     for (const [file, ref] of [['original.png', preview.original], ['thumb.png', preview.thumb]]) bytes(root, `${preview.directory}/${file}`, ref, 6 * MiB)
   }
   if (m.candidate === 'B') requireValue(sha(bytes(directory(root), `${c.relative}/submission.json`)) === m.submission_sha256, 'APP_SUBMISSION_ORIGINAL_CHANGED')
@@ -329,7 +341,12 @@ function revisionView(root, state, c) {
   // Bounded linear display diff: full exact originals remain independently addressable.
   const diff = previousDraft === null ? '' : displayRevisionDiff(previousDraft, draft)
   const focus = frozenFocus(root, c, false)
-  return { draft, selfReview: candidateText(root, c, FILES[1]), previousDraft, diff, selection: c.focus?.symbols ?? focus.symbols, allowedSymbols: focus.symbols, cards: c.cards?.length ? c.cards : focus.symbols.length ? [{ id: 'sector-board', title: '本週族群榜焦點預覽', series: 'sector_board', status: 'NOT_RENDERED', reason: '未執行當版renderer；非正式圖卡', renderable: true, contentSha: c.contentSha }] : [], capabilities: {
+  const manifest = verifyCandidate(root, c)
+  const cards = (manifest.previews ?? []).map(preview => {
+    const id = previewId(preview), contract = PREVIEW_CARDS[id]
+    return { id, title: contract.title, series: contract.series, status: 'PREVIEW_UNREVIEWED', reason: contract.renderable ? '既有renderer預覽；完整正式卡審查未通過' : '已綁候選預覽；此系列重繪producer尚未接線', renderable: contract.renderable, contentSha: c.contentSha }
+  })
+  return { draft, selfReview: candidateText(root, c, FILES[1]), previousDraft, diff, selection: c.focus?.symbols ?? focus.symbols, allowedSymbols: focus.symbols, cards: cards.length ? cards : focus.symbols.length ? [{ id: 'sector-board', title: '本週族群榜焦點預覽', series: 'sector_board', status: 'NOT_RENDERED', reason: '未執行當版renderer；非正式圖卡', renderable: true, contentSha: c.contentSha }] : [], capabilities: {
     reviseDraft: c.revision === 0, editorialChoice: focus.symbols.length > 0, renderCard: focus.symbols.length > 0,
     reason: c.revision === 0 ? null : 'REVISION_LIMIT',
   } }
@@ -651,8 +668,8 @@ export async function handleRequest({ root, request, trustedActor = null, now = 
     if (request.operation === 'card_artifact') {
       const { state } = load(root); const input = request.input ?? {}; const c = state.candidates[input.candidateId]
       requireValue(c && c.contentSha === input.contentSha, 'CARD_CANDIDATE_STALE', 409)
-      requireValue(input.cardId === 'sector-board' && ['original', 'thumb'].includes(input.size), 'CARD_ARTIFACT_INVALID')
-      const m = verifyCandidate(root, c); const preview = m.previews?.at(-1)
+      requireValue(Object.hasOwn(PREVIEW_CARDS, input.cardId) && ['original', 'thumb'].includes(input.size), 'CARD_ARTIFACT_INVALID')
+      const m = verifyCandidate(root, c); const preview = m.previews?.find(row => previewId(row) === input.cardId)
       requireValue(preview, 'CARD_ARTIFACT_NOT_AVAILABLE')
       const ref = input.size === 'original' ? preview.original : preview.thumb
       const b = bytes(root, `${preview.directory}/${input.size === 'original' ? 'original.png' : 'thumb.png'}`, ref, 6 * MiB)

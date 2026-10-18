@@ -60,6 +60,11 @@ function makeFixture() {
     'workspace-roots.mjs',
 
     'friday-release-markers.mjs',
+    'card-artifact-classification.mjs',
+    'ep64-reviewed-evaluation.mjs',
+    'ep64-repair-revision.mjs',
+    'ep64-reviewed-historical-pins.json',
+    'friday-reviewed-qualitative.mjs',
   ]) {
     fs.copyFileSync(path.join(toolsDir, 'lib', libFile), path.join(podcastDir, 'tools/lib', libFile))
   }

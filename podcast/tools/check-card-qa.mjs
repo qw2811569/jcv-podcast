@@ -15,6 +15,7 @@ import fs from 'node:fs'
 import { WEEKLY_EVENT_FONT_CONTRACT, weeklyEventFontContractErrors } from './lib/weekly-event-font-contract.mjs'
 import path from 'node:path'
 import { chromium } from 'playwright'
+import { resolveEp64ReviewedQaCompatibility, validateEp64ReviewedFonts } from './lib/ep64-reviewed-qa-compat.mjs'
 import {
   FONT_SIZE_QA_FN,
   GENERIC_QA_FN,
@@ -319,7 +320,7 @@ const stockCodesFromFrozenCalls = (frozen) => {
 }
 const duplicateValues = (values) => [...new Set(values.filter((value, index) => values.indexOf(value) !== index))]
 const exactArray = (left, right) => JSON.stringify(left) === JSON.stringify(right)
-const evaluateFridayCarouselContract = ({ structure, frozenCodes, hybridSelection = false }) => {
+const evaluateFridayCarouselContract = ({ structure, frozenCodes, hybridSelection = false, qaCompatibility = null }) => {
   const errors = []
   const {
     matrixCodes,
@@ -391,7 +392,9 @@ const evaluateFridayCarouselContract = ({ structure, frozenCodes, hybridSelectio
     errors.push(`固定系列封面檔數 ${coverTotalMatch[1]} 與四格 q-stock 總數 ${quadrantTotal} 不一致`)
   }
   const kickerGlyphs = [...String(coverKicker ?? '').replace(/\s+/gu, '')]
-  if (!String(coverKicker ?? '').trim().endsWith('之後') || !/\d/u.test(String(coverKicker ?? '')) || kickerGlyphs.length > 14) {
+  if (qaCompatibility?.ruling === 'R068') {
+    if (kickerGlyphs.length) errors.push('固定系列 R068 封面不得印盤勢 kicker')
+  } else if (!String(coverKicker ?? '').trim().endsWith('之後') || !/\d/u.test(String(coverKicker ?? '')) || kickerGlyphs.length > 14) {
     errors.push(`固定系列 kicker 必須句尾「之後」＋含數字＋不超過 14 字：實際=${coverKicker || '(empty)'}`)
   }
   if (hybridSelection) {
@@ -513,6 +516,7 @@ for (const html of htmls) {
   const rel = path.relative(podcastDir, html)
   const scoped = scopeForHtml(html)
   const fileCfg = scoped.config
+  const qaCompatibility = resolveEp64ReviewedQaCompatibility({ podcastDir, episode, role: scoped.role, html, configFile: cfgPath })
   if (episode >= 50 && !scopedMode) {
     scoped.errors.push('EP50+ 只要有公開卡 HTML 就必須使用 scopes 綁定唯一角色，不得降級成 legacy episode-wide config')
   }
@@ -592,6 +596,10 @@ for (const html of htmls) {
           if (!['weekly_event_review', 'weekly_taiwan_watch'].includes(scoped.role)) {
             errors.push('weekly-events-bundled 字型契約只能用於事件卡 scope')
           } else errors.push(...weeklyEventFontContractErrors(fontIntegrity, qa.fonts))
+        } else if (qaCompatibility) {
+          const loadedFonts = await page.evaluate(() => Object.fromEntries([...document.fonts]
+            .map(face => [face.family.replace(/["']/gu, ''), face.status === 'loaded'])))
+          errors.push(...validateEp64ReviewedFonts(fontIntegrity, fileCfg.font_integrity, loadedFonts))
         } else errors.push(...validateCardFontIntegrity(fontIntegrity, fileCfg.font_integrity))
       } catch (error) {
         errors.push(`字型完整性 gate 跑不起來：${error.message}`)
@@ -938,7 +946,7 @@ for (const html of htmls) {
           structure.forecastRoleVisibleText = await readForecastRoleRenderedText(page)
         }
         structure.forecastRoleFourDigitTokens = extractForecastRoleStockCodes(structure.forecastRoleVisibleText)
-        errors.push(...evaluateFridayCarouselContract({ structure, frozenCodes, hybridSelection }))
+        errors.push(...evaluateFridayCarouselContract({ structure, frozenCodes, hybridSelection, qaCompatibility }))
       } catch (error) {
         errors.push(`固定系列 formal roster gate 跑不起來：${error.message}`)
       }
@@ -962,6 +970,7 @@ for (const html of htmls) {
 
     console.log(`\n${rel}`)
     console.log(`   scope ${scoped.role ?? '未涵蓋'}`)
+    if (qaCompatibility) console.log(`   QA 契約 ${qaCompatibility.ruling} · ${qaCompatibility.fontContract}（accepted candidate／當次 authority chain 已驗）`)
     console.log(`   卡 ${qa.cardCount} 張｜尺寸 ${[...new Set(qa.sizes.map((s) => `${s.width}x${s.height}`))].join('、')}｜星期戳 ${qa.weekdayMatches.length} 個`)
     if (fontQa) {
       console.log(`   字級 floor 正文 ${fontQa.bodyMin}px｜註記 ${fontQa.annotationMin}px`)
