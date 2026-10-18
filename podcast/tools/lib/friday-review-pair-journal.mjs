@@ -5,8 +5,8 @@ import path from 'node:path'
 import crypto from 'node:crypto'
 import { isDeepStrictEqual as equal } from 'node:util'
 import { fridaySourceBindingSha, fridayRoleQaBindingSha } from './friday-source-bindings.mjs'
-import { resolveFridayCardLifecycle } from './research-card-lane.mjs'
-import { writeFridayArchiveOnce } from './friday-signed-draft.mjs'
+import { resolveFridayCardGeneration, readFridayGenerationArchive } from './friday-card-generation.mjs'
+import { writeFridayArchiveOnce } from './friday-archive-write-once.mjs'
 import { parseModelUsage } from './model-usage.mjs'
 const sha=raw=>crypto.createHash('sha256').update(raw).digest('hex')
 const digest=value=>sha(JSON.stringify(value))
@@ -43,25 +43,28 @@ function checkRef(value) {closed(value,['path','sha256','bytes']);relative(value
 function time(value) {insist(typeof value==='string'&&/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/u.test(value)&&Number.isFinite(Date.parse(value)),'TIME');return Date.parse(value)}
 function single(text,key) {const lines=text.split(/\r?\n/u).filter(x=>x.startsWith(`${key}:`));insist(lines.length===1,`SIGNATURE_${key}`);return lines[0].slice(key.length+1).trim()}
 function inspect(options) {
- closed(options,['root','episode','role','attempt','subject','sourceSha256','outputSha256','candidateRef','reviewPaths','reviewProvenance','usageHistory','pendingModelLaunch','activeChild','usageHistoryIncomplete'],['now'])
+ closed(options,['root','episode','role','attempt','subject','sourceSha256','outputSha256','candidateRef','reviewPaths','reviewProvenance','usageHistory','pendingModelLaunch','activeChild','usageHistoryIncomplete'],['now','historyArchiveRef','ownerUsageHistory'])
  const {root,episode,role,attempt,subject,sourceSha256,outputSha256,candidateRef,reviewPaths,reviewProvenance,usageHistory}=options
  insist(/^ep[1-9]\d*$/u.test(episode??'')&&roles.includes(role)&&Number.isSafeInteger(attempt)&&attempt>0&&SHA.test(subject),'IDENTITY')
  const now=options.now??new Date();insist(now instanceof Date&&Number.isFinite(+now),'NOW')
  insist(options.pendingModelLaunch===null&&options.activeChild===null&&options.usageHistoryIncomplete===false,'UNSETTLED')
  const carousel=role==='friday_carousel'
- const directory=carousel?resolveFridayCardLifecycle(root,episode).directory:`data/friday-card-scopes/${episode}/${role}`
- insist(!carousel||directory===`data/research-card-jobs/${episode}`,'OWNER')
+ const history=options.historyArchiveRef?readFridayGenerationArchive({root,episode,role,archiveRef:options.historyArchiveRef}):null
+ const selected=history?null:resolveFridayCardGeneration(root,episode,role)
+ const directory=history?path.posix.dirname(path.posix.dirname(history.manifest.parent_journal_ref.path)):selected.evidenceDirectory
+ const ownerDirectory=history?directory:selected.ownerDirectory
+ insist(!carousel||ownerDirectory===`data/research-card-jobs/${episode}`,'OWNER')
  safe(root,`${directory}/review-pairs/attempt-${attempt}.json`)
  const originals=new Map(),absent=new Set()
- const read=rel=>{const raw=original(root,rel);if(originals.has(rel))insist(raw.equals(originals.get(rel)),'ORIGINAL_DRIFT');else originals.set(rel,raw);return raw}
+ const read=rel=>{const raw=history?history.read(rel):original(root,rel);if(originals.has(rel))insist(raw.equals(originals.get(rel)),'ORIGINAL_DRIFT');else originals.set(rel,raw);return raw}
  const byRef=value=>{checkRef(value);const raw=read(value.path);insist(equal(ref(value.path,raw),value),'REF_DRIFT');return raw}
  const checkMap=(map,output=false)=>{
   insist(object(map)&&Object.keys(map).length>0,'MAP')
   for(const [name,value]of Object.entries(map)) {
    relative(name);const rel=output?`${episode}/${name}`:name
-   if(value===null&&!output){insist(!fs.existsSync(safe(root,rel)),'ABSENCE_DRIFT');absent.add(rel);continue}
+   if(value===null&&!output){insist(history?history.absent(rel):!fs.existsSync(safe(root,rel)),'ABSENCE_DRIFT');absent.add(rel);continue}
    insist(SHA.test(value),'MAP_SHA');const raw=read(rel)
-   const actual=output?(name==='card-qa.config.json'?fridayRoleQaBindingSha({episode,name:rel,role,bytes:raw}):sha(raw)):fridaySourceBindingSha({root,episode,name,bytes:raw})
+   const actual=output?(name==='card-qa.config.json'?fridayRoleQaBindingSha({episode,name:rel,role,bytes:raw}):sha(raw)):fridaySourceBindingSha({root:history?history.archiveRoot:root,episode,name,bytes:raw})
    insist(actual===value,output?'OUTPUT_DRIFT':'SOURCE_DRIFT')
   }
  }
@@ -103,6 +106,13 @@ function inspect(options) {
   closed(row,['attempt','label','duration_ms','usage','usage_status','code','group_gone','log_offset_start','log_offset_end','log_truncated'])
   insist(row.attempt===attempt&&row.code===0&&row.group_gone===true&&row.usage_status==='recorded'&&object(row.usage)&&Object.keys(row.usage).length>0&&finiteUsage(row.usage)&&row.log_truncated===false&&Number.isFinite(row.duration_ms)&&row.duration_ms>=0&&Number.isSafeInteger(row.log_offset_start)&&row.log_offset_start>=0&&Number.isSafeInteger(row.log_offset_end)&&row.log_offset_end>row.log_offset_start,'USAGE_UNSETTLED')
  }
+ if(selected?.generation>1) {
+  const full=options.ownerUsageHistory
+  insist(Array.isArray(full)&&full.length===6&&equal(full.slice(-3),usageHistory)&&equal(full.slice(0,3),readFridayGenerationArchive({root,episode,role,archiveRef:selected.descriptor.parent_archive_ref}).manifest.pair_options.usageHistory),'OWNER_USAGE_SLICE')
+  const state=parse(original(root,`${ownerDirectory}/latest.json`))
+  insist(equal(state.model_usage_history,full)&&state.pending_model_launch==null&&state.active_child==null&&state.model_usage_history_incomplete!==true,'OWNER_USAGE_DRIFT')
+  insist(full.slice(0,3).every(row=>row.attempt===1),'GENERATION_ATTEMPT')
+ }
  insist(Array.isArray(reviewPaths)&&reviewPaths.length===2&&new Set(reviewPaths).size===2&&object(reviewProvenance)&&equal(Object.keys(reviewProvenance).sort(),[...reviewPaths].sort()),'PAIR')
  const reviews=[],providers=new Set(),nonces=new Set()
  for(const reviewPath of reviewPaths) {
@@ -132,18 +142,19 @@ function inspect(options) {
   reviews.push({provider,verdict,review_ref:ref(reviewPath,reviewRaw),findings_ref:ref(proof.findings_path,findingsRaw),launcher_ref:ref(launcherPath,launcherRaw),provenance:proof,defects:findings.defects??[]})
   providers.add(provider);nonces.add(proof.nonce)
  }
- const journal={schema_version:'friday-review-pair-journal/v1',status:'TERMINAL',episode,role,protocol,attempt,subject,source_sha256:sourceSha256,output_sha256:outputSha256,candidate_ref:candidateRef,archive_refs:archiveRefs,review_paths:reviewPaths,reviews,usage_history:usageHistory,settled_at:new Date(Math.max(...reviews.map(x=>time(x.provenance.finished_at)))).toISOString(),repair_eligible:false,formal:false}
- const recheck=()=>{for(const [rel,raw]of originals)insist(original(root,rel).equals(raw),'ORIGINAL_DRIFT');for(const rel of absent)insist(!fs.existsSync(safe(root,rel)),'ABSENCE_DRIFT')}
+ const journal={schema_version:selected?.generation>1?'friday-review-pair-journal/v2':'friday-review-pair-journal/v1',...(selected?.generation>1?{generation:selected.generation,generation_descriptor_ref:selected.descriptor_ref,owner_directory:ownerDirectory,owner_usage_history:options.ownerUsageHistory}:{}),status:'TERMINAL',episode,role,protocol,attempt,subject,source_sha256:sourceSha256,output_sha256:outputSha256,candidate_ref:candidateRef,archive_refs:archiveRefs,review_paths:reviewPaths,reviews,usage_history:usageHistory,settled_at:new Date(Math.max(...reviews.map(x=>time(x.provenance.finished_at)))).toISOString(),repair_eligible:false,formal:false}
+ const recheck=()=>{for(const [rel,raw]of originals)insist((history?history.read(rel):original(root,rel)).equals(raw),'ORIGINAL_DRIFT');for(const rel of absent)insist(history?history.absent(rel):!fs.existsSync(safe(root,rel)),'ABSENCE_DRIFT');history?.recheck();if(selected?.generation>1)insist(equal(resolveFridayCardGeneration(root,episode,role).descriptor_ref,selected.descriptor_ref),'GENERATION_DRIFT')}
  recheck()
- return {root,journal,relativePath:`${directory}/review-pairs/attempt-${attempt}.json`,recheck}
+ return {root,journal,history,relativePath:`${directory}/review-pairs/attempt-${attempt}.json`,recheck}
 }
 export function sealFridayReviewPair(options) {
+ insist(!options.historyArchiveRef,'HISTORY_READ_ONLY')
  const checked=inspect(options),raw=encode(checked.journal)
  checked.recheck();writeFridayArchiveOnce(checked.root,checked.relativePath,raw);checked.recheck()
  return readFridayReviewPair(options)
 }
 export function readFridayReviewPair(options) {
- const checked=inspect(options),raw=original(checked.root,checked.relativePath)
+ const checked=inspect(options),raw=checked.history?checked.history.read(checked.relativePath):original(checked.root,checked.relativePath)
  insist(raw.equals(encode(checked.journal)),'JOURNAL_DRIFT');checked.recheck()
  return {...checked.journal,journal_ref:ref(checked.relativePath,raw)}
 }

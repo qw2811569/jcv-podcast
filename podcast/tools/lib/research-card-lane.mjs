@@ -5,6 +5,7 @@ import { isDeepStrictEqual } from 'node:util'
 import crypto from 'node:crypto'
 import { createRequire } from 'node:module'
 import { inspectCardOutputApplicability } from './card-output-applicability.mjs'
+import { resolveFridayCardGeneration } from './friday-card-generation.mjs'
 import { verifyResearchCardCompletion } from './research-card-completion.mjs'
 const require = createRequire(import.meta.url)
 import { buildManifest, loadEpisodeContract, staticManifestDescriptorMatches } from './episode-contract.mjs'
@@ -28,7 +29,8 @@ export function resolveFridayCardLifecycle(root, episode) {
  if(!bound && ['latest.json','friday-release.jsonl'].some(n=>exists(checked(root,`${scoped}/${n}`))))throw Error('CARD_OWNER_MISSING')
  if(bound && exists(checked(root,`${legacy}/friday-release.jsonl`)))throw Error('CARD_OWNER_CONFLICT')
  const directory=bound?scoped:legacy
- return {lane:bound?'research-card':'cards',role:RESEARCH_CARD_ROLE,directory,receipt:`${directory}/friday-release.jsonl`,owner:bound?owner:null}
+ const generation=resolveFridayCardGeneration(root,episode,RESEARCH_CARD_ROLE)
+ return {...generation,lane:bound?'research-card':'cards',role:RESEARCH_CARD_ROLE,directory:generation.evidenceDirectory,receipt:`${directory}/friday-release.jsonl`,owner:bound?owner:null}
 }
 export function bindResearchCardOwner(root, episode) {
  const resolved=resolveFridayCardLifecycle(root,episode)
@@ -64,7 +66,8 @@ export function researchCardPopulation(root,episode,role) {
  if(new Set(rels).size!==rels.length)throw Error('RESEARCH_CARD_DUPLICATE_OUTPUT')
  for(const [other,value] of Object.entries(manifest.artifacts??{}))if(other!==role && strings(value).some(p=>rels.includes(p)))throw Error('RESEARCH_CARD_DUPLICATE_OWNER')
  for(const rel of rels) {const f=checked(root,`${episode}/${rel}`);if(!exists(f)||!fs.statSync(f).isFile()||!fs.statSync(f).size)throw Error(`RESEARCH_CARD_OUTPUT_MISSING ${rel}`)}
- return {role,rels,scope:path.posix.dirname(fixed.source_html),html:fixed.source_html,descriptor:fixed}
+ const lifecycle=resolveFridayCardLifecycle(root,episode)
+ return {role,rels,scope:path.posix.dirname(fixed.source_html),html:fixed.source_html,descriptor:fixed,...(lifecycle.generation>1?{generationLifecycle:lifecycle}:{})}
 }
 export function researchRoleFromArgs(root,episode,args=process.argv) {
  if(!args.includes('--research-role'))return null
@@ -106,7 +109,8 @@ function companionLifecycle(root, episode, role, { bind=false, allowMissing=fals
  }
  if(!exists(file) && !allowMissing)throw Error('CARD_OWNER_REQUIRED')
  if(exists(file) && !isDeepStrictEqual(json(root,owner),expected))throw Error('CARD_OWNER_INVALID')
- return {lane:'friday-companion',role,directory,owner:exists(file)?owner:null,receipt:`${directory}/friday-release.jsonl`,gate_receipts:{source_alignment:`${directory}/card-render-receipt.json`,process:`${directory}/card-process-receipt.json`,visual:`${directory}/visual-signoff.json`}}
+ const generation=resolveFridayCardGeneration(root,episode,role),evidenceDirectory=generation.evidenceDirectory
+ return {...generation,lane:'friday-companion',role,directory:evidenceDirectory,owner:exists(file)?owner:null,receipt:`${directory}/friday-release.jsonl`,gate_receipts:{source_alignment:`${evidenceDirectory}/card-render-receipt.json`,process:`${evidenceDirectory}/card-process-receipt.json`,visual:`${evidenceDirectory}/visual-signoff.json`}}
 }
 export function bindFridayCompanionOwner(root, episode, role) {
  return companionLifecycle(root,episode,role,{bind:true})
@@ -201,5 +205,6 @@ function fridayCompanionPopulation(root, episode, role) {
 // Receipt names are code-owned, never selected by a CLI path.
 export function researchCardReceiptPath(root, episode, population, name) {
  if(!['card-render-receipt.json','card-process-receipt.json','visual-signoff.json'].includes(name))throw Error('RESEARCH_CARD_RECEIPT_INVALID')
- return population?.lifecycle ? checked(root,`${population.lifecycle.directory}/${name}`) : path.join(root,episode,name)
+ const lifecycle=population?.lifecycle??population?.generationLifecycle
+ return lifecycle ? checked(root,`${lifecycle.directory}/${name}`) : path.join(root,episode,name)
 }

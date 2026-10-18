@@ -174,7 +174,8 @@
     "tools/testlib/wednesday-projection-fixture.mjs": "R059 temp fixture：只寫隔離本集 registry 與市場原件，不查前集。",
     "tools/lib/friday-prereview-qa.mjs": "隔離審前inspection只複製registry交原本集contract/QA/freezer，不自行查找上一個週五。",
     "tools/testlib/friday-pair-fixture.mjs": "Synthetic pair fixture pins only one episode and candidate air_date; no previous Friday lookup.",
-    "tools/lib/friday-repair-transaction.mjs": "只讀同集原封存候選的 air_date 驗週五修復截止，不尋找或排序前一週五集。"
+    "tools/lib/friday-repair-transaction.mjs": "只讀同集原封存候選的 air_date 驗週五修復截止，不尋找或排序前一週五集。",
+    "tools/testlib/friday-generation-authority-fixture.mjs": "明示 SYNTHETIC 修復鏈 fixture，只建立固定本集與已知前集的日期及 registry，沒有在 registry 列間尋找前一個 Friday。"
   },
   "no_registry_fields": [
     "tools/analyze-pre-spike-chips.py",
@@ -272,6 +273,8 @@
     "tools/lib/evaluation-plan.mjs",
     "tools/lib/forecast-role-rendered-text.mjs",
     "tools/lib/forecast-role-stock-codes.mjs",
+    "tools/lib/friday-archive-write-once.mjs",
+    "tools/lib/friday-card-generation.mjs",
     "tools/lib/friday-carousel-presentation.mjs",
     "tools/lib/friday-release-markers.mjs",
     "tools/lib/friday-runtime-resources.mjs",

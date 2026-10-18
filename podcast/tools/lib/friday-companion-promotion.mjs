@@ -3,6 +3,7 @@
 // research semantics, bound-method/audience completeness and four gates remain
 // the runner's responsibility. No model or human findings are synthesized here.
 import fs from 'node:fs'
+import { resolveFridayCardGeneration } from './friday-card-generation.mjs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { spawnSync } from 'node:child_process'
@@ -45,8 +46,8 @@ function context({podcastDir,episode,role}) {
  const contract=loadEpisodeContract({podcastDir:root,episodeArg:episode}),date=contract.registry.air_date
  const d=new Date(`${date}T00:00:00Z`)
  insist(contract.slotType==='fri' && /^\d{4}-\d{2}-\d{2}$/u.test(date??'') && Number.isFinite(+d) && d.toISOString().slice(0,10)===date && d.getUTCDay()===5 && date>='2026-10-23','FUTURE_FRIDAY')
- const profile=seriesProfile(role),directory=`data/friday-card-scopes/${episode}/${role}`
- return {root,episode,role,air_date:date,profile,directory,series:`${episode}/${profile.seriesDirName}`}
+ const profile=seriesProfile(role),selection=resolveFridayCardGeneration(root,episode,role),directory=selection.evidenceDirectory
+ return {root,episode,role,air_date:date,profile,directory,ownerDirectory:selection.ownerDirectory,selection,series:`${episode}/${profile.seriesDirName}`}
 }
 function timestamp(value) {
  insist(typeof value==='string' && /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{3})?Z$/u.test(value) && Number.isFinite(Date.parse(value)),'TIMESTAMP')
@@ -56,7 +57,7 @@ function readCandidate(options) {
  const c=context(options),{root,episode,role}=c,rel=options.candidateManifest
  const raw=bytes(root,rel),manifest=JSON.parse(raw),dir=path.posix.dirname(rel)
  insist(manifest.schema_version==='friday-companion-review-candidate/v1' && manifest.episode===episode && manifest.role===role && manifest.air_date===c.air_date && manifest.formal===false && manifest.review_status==='pending','CANDIDATE_SCHEMA')
- const owner=json(root,`${c.directory}/owner.json`)
+ const owner=json(root,`${c.ownerDirectory}/owner.json`)
  insist(isDeepStrictEqual(owner,{schema_version:'friday-companion-owner/v1',episode,role,lane:'friday-companion',air_date:c.air_date}),'OWNER')
  const created=timestamp(manifest.created_at)
  insist(created<=Date.now(),'CANDIDATE_TIME')
@@ -64,7 +65,7 @@ function readCandidate(options) {
  for(const [key,name] of [['feed','calendar-feed.json'],['calendar','calendar.json'],['editorial','editorial.json']]) {
   input[`${key}Raw`]=bytes(root,`${dir}/inputs/${name}`).toString('utf8');input[key]=JSON.parse(input[`${key}Raw`])
  }
- const candidate=planFridayCompanionCandidate({episode,airDate:c.air_date,role,input})
+ const candidate=planFridayCompanionCandidate({episode,airDate:c.air_date,role,input,podcastDir:root})
  insist(rel===`${candidate.directory}/candidate-manifest.json` && manifest.source_digest===candidate.source_digest && isDeepStrictEqual(manifest.source_sha256,candidate.source_sha256),'CANDIDATE_SOURCE')
  const html=seriesHtmlFilename(episode.toUpperCase(),c.profile),cardRoles=seriesRolesFromCards(candidate.data.cards)
  const images=cardRoles.flatMap((role,i)=>{const name=seriesCardFilename(episode.toUpperCase(),i+1,role,c.profile);return [name,`240/${name}`]})
@@ -83,7 +84,11 @@ function readCandidate(options) {
  return {...c,input,candidate,manifest,dir,html,images,rawSources,manifest_path:rel,manifest_sha256:sha(raw),source_digest:candidate.source_digest}
 }
 function candidatePublic(c) {return {schema_version:'friday-companion-candidate-subject/v1',episode:c.episode,role:c.role,air_date:c.air_date,manifest_path:c.manifest_path,manifest_sha256:c.manifest_sha256,source_digest:c.source_digest,outputs:c.manifest.outputs,created_at:c.manifest.created_at}}
+function assertCurrent(c) {
+ insist(isDeepStrictEqual(resolveFridayCardGeneration(c.root,c.episode,c.role),c.selection),'GENERATION_DRIFT')
+}
 function pendingSources(c) {
+ assertCurrent(c)
  for(const name of ['calendar-feed.json','calendar.json','editorial.json','card-data.json','source-map.json',...c.rawSources])insist(bytes(c.root,`${c.series}/${name}`).equals(bytes(c.root,`${c.dir}/inputs/${name}`)),'SOURCE_DRIFT')
 }
 export function collectFridayCompanionCandidate(options) {
@@ -194,6 +199,7 @@ function replace(root,rel,raw) {
 const planPath = c => `${c.directory}/promotion-plan.json`
 const completePath = c => `${c.directory}/promotion-complete.json`
 function verifyPlan(c,plan) {
+ assertCurrent(c)
  insist(plan.schema_version==='friday-companion-promotion-plan/v1' && plan.status==='PREPARING' && plan.episode===c.episode && plan.role===c.role && plan.candidate_manifest===c.manifest_path && plan.candidate_manifest_sha256===c.manifest_sha256,'PLAN')
  const archive=`${c.directory}/promotions/${c.manifest_sha256}`
  insist(plan.archive===archive,'PLAN_ARCHIVE')
@@ -227,10 +233,28 @@ export function verifyFridayCompanionPromotion(options) {
  insist(isDeepStrictEqual(complete,expected),'COMPLETE_DRIFT')
  return expected
 }
+// Source readers may resume an interrupted deterministic promotion. This is
+// never completion: both original reviews, every archived byte and all live
+// before/after states must still match the same immutable plan.
+export function inspectFridayCompanionPromotionTransition(options) {
+ const c0=context(options),plan=json(c0.root,planPath(c0))
+ const c=readCandidate({...options,candidateManifest:plan.candidate_manifest})
+ const output=verifyPlan(c,plan)
+ for(const rel of Object.keys(output)) {
+  const current=exists(c.root,rel)?ref(bytes(c.root,rel)):null
+  insist(isDeepStrictEqual(current,plan.before[rel])||isDeepStrictEqual(current,plan.after[rel]),`CANONICAL_DRIFT ${rel}`)
+ }
+ assertCurrent(c)
+ if(exists(c.root,completePath(c)))return verifyFridayCompanionPromotion(options)
+ return {schema_version:'friday-companion-promotion-transition/v1',episode:c.episode,role:c.role,
+  status:'PREPARING',formal:false,candidate_manifest:c.manifest_path,candidate_manifest_sha256:c.manifest_sha256,
+  source_digest:plan.source_proof.source_digest,source_proof:plan.source_proof,review_proof:plan.review_proof,
+  plan_path:planPath(c),plan_sha256:sha(bytes(c.root,planPath(c)))}
+}
 export function promoteFridayCompanionCandidate(options) {
  const initial=context(options),{root}=initial
  fs.mkdirSync(safe(root,initial.directory),{recursive:true,mode:0o700})
- const lock=safe(root,`${initial.directory}/.promotion.lock`),fd=fs.openSync(lock,fs.constants.O_CREAT|fs.constants.O_RDWR|fs.constants.O_NOFOLLOW,0o600)
+ const lock=safe(root,`${initial.ownerDirectory}/.promotion.lock`),fd=fs.openSync(lock,fs.constants.O_CREAT|fs.constants.O_RDWR|fs.constants.O_NOFOLLOW,0o600)
  try {
   const darwin=process.platform==='darwin',locked=spawnSync(darwin?'/usr/bin/lockf':'/usr/bin/flock',darwin?['-s','-t','0','9']:['-n','9'],{stdio:['ignore','ignore','ignore','ignore','ignore','ignore','ignore','ignore','ignore',fd]})
   insist(locked.status===0,'PROMOTION_BUSY')
@@ -260,6 +284,7 @@ export function promoteFridayCompanionCandidate(options) {
    const current=exists(root,rel)?ref(bytes(root,rel)):null
    insist(isDeepStrictEqual(current,plan.before[rel]) || isDeepStrictEqual(current,plan.after[rel]),`CANONICAL_DRIFT ${rel}`)
   }
+  assertCurrent(c)
   for(const [rel,raw]of Object.entries(output))if(!exists(root,rel) || !bytes(root,rel).equals(raw))replace(root,rel,raw)
   verifyPlan(c,plan)
   for(const [rel,value]of Object.entries(plan.after))matches(root,rel,value)

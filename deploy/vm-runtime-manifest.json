@@ -115,7 +115,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "c6f4eda1844923ea2ec5f75d569d60b3f01366bff03fb87723e3b5b777edbb93"
+      "sha256": "ddac0e36ebaa928dcb0d943cf19ac699754ac66ffd5f4bf39a584c2af9bc379a"
     },
     {
       "path": "podcast/data/biaotai-policy-q34-r7-2026-10-11.json",
@@ -243,7 +243,7 @@
     },
     {
       "path": "podcast/tools/check-card-source-alignment.mjs",
-      "sha256": "bd18087292a3978945d717a2dfc553675379d8f6bc9399608d87014a6e164f01"
+      "sha256": "7bc2edfaa41b942e9d1ec883cad7b0b4ef695e129a61af8de6530daaa43f5283"
     },
     {
       "path": "podcast/tools/check-cowork-brief.mjs",
@@ -766,6 +766,14 @@
       "sha256": "0cd3f1b248163f1a90573a23ec506c1ac209df1b9b5c743ad391d2468f74079e"
     },
     {
+      "path": "podcast/tools/lib/friday-archive-write-once.mjs",
+      "sha256": "cb8ad4a7af10ae787e92c1ea2d3b67c6502be288a79d667fa63a3c14b78e0c2f"
+    },
+    {
+      "path": "podcast/tools/lib/friday-card-generation.mjs",
+      "sha256": "ba475a038e13cc4c99f1a344083afe38d20a447bf6dd314aab5f94bea744a5cd"
+    },
+    {
       "path": "podcast/tools/lib/friday-cards-deadline.mjs",
       "sha256": "aef80354b8fdbb54f9717b0bef05d6233246b75c3fac20663cfb31846a97d18c"
     },
@@ -783,15 +791,15 @@
     },
     {
       "path": "podcast/tools/lib/friday-companion-candidate.mjs",
-      "sha256": "ab2fd0c08e90ee509cc7d691bd314d140ce132890371046666e9f93fd9fbb8b6"
+      "sha256": "f7693a266a4ad9ead614b4abe4242cff4fb3d98640f085294aeb2e55b18fc681"
     },
     {
       "path": "podcast/tools/lib/friday-companion-human-receipts.mjs",
-      "sha256": "3ce4901109ae3228294587fc157d4ab82a4424e128397e9263245380240c7a6f"
+      "sha256": "8b7d2d23891cf2a1fd39f36961d65983f69e9d8d1d955c44cb3110f48ddb5169"
     },
     {
       "path": "podcast/tools/lib/friday-companion-promotion.mjs",
-      "sha256": "1d5b64ee9e70828622232734bb568188c7cfefd1e980a56f44d30de124a13e3a"
+      "sha256": "e0a5d6dabe70593e495b58318143b14865379503e096078bc26b0487be642049"
     },
     {
       "path": "podcast/tools/lib/friday-copy-amendment.mjs",
@@ -807,11 +815,11 @@
     },
     {
       "path": "podcast/tools/lib/friday-mechanical-release.mjs",
-      "sha256": "5566bd0c83fc82ea874298b2f14cd5cbfd3ea93c74d55829ec445c047981464f"
+      "sha256": "cd059a0e33a5cbfe3a8de5049ae672ae23d9abe5161f4d38b9d27ce442d0b944"
     },
     {
       "path": "podcast/tools/lib/friday-prereview-qa.mjs",
-      "sha256": "107b2611eb8058cdb55336e476b794984c231e35e8bc4349a470afee1907fa62"
+      "sha256": "e509d09248948697154646b1ae827be960bbbece9246c7eb19a8d1e995937601"
     },
     {
       "path": "podcast/tools/lib/friday-published-inspection.mjs",
@@ -830,8 +838,12 @@
       "sha256": "c95b22cac3c4db6ec799174ef1d3b675d725d55815193afda860f45891b39910"
     },
     {
+      "path": "podcast/tools/lib/friday-repair-transaction.mjs",
+      "sha256": "f8dbafcb875b05a2874e2bedab829d4bfde69a836a5f5867b9ad1ecca1178492"
+    },
+    {
       "path": "podcast/tools/lib/friday-review-pair-journal.mjs",
-      "sha256": "a71ef3a449d7836519ac61e766cfa4078988b7910bb36414190e7edd6d166122"
+      "sha256": "7cf149179ab0506caae85b92cdd52ed8856a7d6f49c7d7ad73385b7e840d6fbd"
     },
     {
       "path": "podcast/tools/lib/friday-reviewed-qualitative.mjs",
@@ -839,7 +851,7 @@
     },
     {
       "path": "podcast/tools/lib/friday-runtime-resources.mjs",
-      "sha256": "0dd6e3cdc5ea43a82465872773c67030c2be3b35f15a02ee44a5659af6d57160"
+      "sha256": "db7524aa37a140095d1e713f3ccc0128627333dc556cd7fead945e5c203b57cf"
     },
     {
       "path": "podcast/tools/lib/friday-selection-authority.mjs",
@@ -847,11 +859,15 @@
     },
     {
       "path": "podcast/tools/lib/friday-signed-draft.mjs",
-      "sha256": "ea35914cd88707be43dec6e612d5605029554aa565c61b5f20a70cfe3835f922"
+      "sha256": "bc687ff1c783f1d6cd74db56a2041ade8cacac41523ff2eff3b210fa43ff63b7"
     },
     {
       "path": "podcast/tools/lib/friday-source-bindings.mjs",
       "sha256": "b8d06244aa0cf060451c535355c469df9beca1311b00583e864128ea67384c0c"
+    },
+    {
+      "path": "podcast/tools/lib/friday-typed-repair-findings.mjs",
+      "sha256": "90959907278feb4b6923de3b8bde315f89fa33ff1d3c8f81672cb3952020ec9b"
     },
     {
       "path": "podcast/tools/lib/humanizer-patterns.json",
@@ -1127,7 +1143,7 @@
     },
     {
       "path": "podcast/tools/lib/research-card-lane.mjs",
-      "sha256": "f235e4be1b864586c93b234eb77001dc1981f584dc7c34970bf6adf7a1746880"
+      "sha256": "146c702fc2ac8c476bd5487cc2ca4ea2cbfdb1eea6ad39b50457beea3bb4fe2e"
     },
     {
       "path": "podcast/tools/lib/research-mainline-deadline.mjs",
@@ -1419,7 +1435,7 @@
     },
     {
       "path": "podcast/tools/prepare-friday-release.mjs",
-      "sha256": "2a49b71df6d5fed06333d3990e9567a43467f9e5a4af66ac238b43235341bcae"
+      "sha256": "7f660a4f6c73a5220a470ac18ff81211fdb8c006cd0fb60ae1f391c69e246323"
     },
     {
       "path": "podcast/tools/prepare-industry-map-week.mjs",
@@ -1511,7 +1527,7 @@
     },
     {
       "path": "podcast/tools/render-weekly-taiwan-watch.mjs",
-      "sha256": "d1b34609997a891c651b444ceb08933299942b39d2c475033bd5e01fb6d8ac8a"
+      "sha256": "3409b73ca334d8371d6bbf8b0481866364a476200168b27955196aee0ba7798f"
     },
     {
       "path": "podcast/tools/replay-author-prepare.mjs",
@@ -1563,7 +1579,7 @@
     },
     {
       "path": "podcast/tools/run-podcast-card-job.mjs",
-      "sha256": "f2a85d6c58dfcabb9669d39dbc8364f5e899956d296b4c249645264995b2c3dc"
+      "sha256": "1dd808f0994c6365310115d9ee72b172803769d0b72591fd92528c2289dfd310"
     },
     {
       "path": "podcast/tools/run-podcast-delivery-job.mjs",

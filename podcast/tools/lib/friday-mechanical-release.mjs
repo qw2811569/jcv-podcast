@@ -157,7 +157,7 @@ export function loadFridayMechanicalContext(o) {
   const archiveRoot=path.join(root,input.archive_root)
   const payload=readFridayArchiveFile(archiveRoot,input.payload_ref),p=parse(payload,'payload')
   const snapshot={payload,files:Object.fromEntries(Object.entries(p.files??{}).map(([name,r])=>[name,readFridayArchiveFile(archiveRoot,r)]))}
-  const modeName=`${directory}/equivalence-mode.json`,modeBytes=read(root,modeName),mode=parse(modeBytes,'mode')
+  const modeName=`${lifecycle.ownerDirectory ?? directory}/equivalence-mode.json`,modeBytes=read(root,modeName),mode=parse(modeBytes,'mode')
   closed(mode,['schema_version','episode','evidence_mode','selected_at'],'immutable mode')
   insist(mode.schema_version==='friday-equivalence-mode/v1'&&mode.episode===episodeArg&&mode.evidence_mode===EQUIVALENCE_MODE&&Number.isFinite(Date.parse(mode.selected_at)),'MODE','fixed before paid')
   const captureName=`${input.archive_root}/capture.json`,captureBytes=read(root,captureName),capture=parse(captureBytes,'capture')
@@ -167,6 +167,10 @@ export function loadFridayMechanicalContext(o) {
   insist(path.posix.dirname(input.acceptance_ref.path)===directory,'ACCEPTANCE','fixed owner namespace')
   const acceptanceBytes=readFridayArchiveFile(root,input.acceptance_ref),acceptance=parse(acceptanceBytes,'acceptance')
   const latest=parse(read(root,`${directory}/latest.json`),'latest')
+  if(lifecycle.ownerDirectory && directory!==lifecycle.ownerDirectory){
+    const owner=parse(read(root,`${lifecycle.ownerDirectory}/latest.json`),'owner latest')
+    insist(!owner.pending_model_launch&&!owner.active_child&&!owner.model_usage_history_incomplete,'LEDGER','settled owner accounting required')
+  }
   insist(latest.episode===episodeArg&&!latest.pending_model_launch&&!latest.active_child&&!latest.model_usage_history_incomplete,'LEDGER','settled owner ledger required')
   insist(Array.isArray(input.reviews)&&input.reviews.length===2,'REVIEWS','original pair')
   const originals=input.reviews.map(r=>{
@@ -264,6 +268,7 @@ export function loadFridayMechanicalContext(o) {
   insist(!published.published_at&&Array.isArray(published.published_versions)&&published.published_versions.length===0,'PUBLISHED','future new chain only')
   // Snapshot current immutable refs. Mutable latest is revalidated for the exact
   // detached pair on every read, never placed in a self-referential SHA chain.
+  insist(isDeepStrictEqual(resolveFridayCardLifecycle(root,episodeArg),lifecycle),'GENERATION_DRIFT','selected evidence changed during inspection')
   return {...context,input,inputBytes,inputName,p,snapshot,acceptance,originals,ledgerProvenance,signed,artifacts,plan,preparing,preparingRaw,frozen,immutable,
     current_refs:[...expected].map(([name])=>isFridayScopedQaOutput(p,name)
       ?{path:name,sha256:p.output_sha256['card-qa.config.json'],binding:FRIDAY_ROLE_QA_BINDING}:['episode-registry.json','data/strategy-evaluation/research-mainline-shadow-index.json'].includes(name)
@@ -336,14 +341,17 @@ export function expectedFridayCarouselHumanReceipts(o) {
   const c=loadFridayMechanicalContext(o),leaf=artifactsLeaf(c)
   return {artifact_proof:leaf,...humanReceipts(c,leaf)}
 }
+function receiptName(c,name) {
+  return `${c.lifecycle.ownerDirectory && c.lifecycle.directory!==c.lifecycle.ownerDirectory ? c.lifecycle.directory : c.episodeArg}/${name}`
+}
 export function materializeFridayMechanicalReceipts(o) {
   const c=loadFridayMechanicalContext(o),leaf=artifactsLeaf(c),receipts=humanReceipts(c,leaf)
   const files={'card-process-receipt.json':encoded(receipts.process),'visual-signoff.json':encoded(receipts.visual)}
   // Preflight both before creating either. Existing different receipts are
   // evidence, not material to overwrite or silently migrate.
-  for(const [name,b]of Object.entries(files)){const target=path.join(c.root,c.episodeArg,name);if(fs.existsSync(target))readFridayArchiveFile(c.root,ref(`${c.episodeArg}/${name}`,b))}
-  for(const [name,b]of Object.entries(files))stableWrite(c.root,`${c.episodeArg}/${name}`,b)
-  return {schema_version:'friday-carousel-human-receipts/v1',artifact_proof:leaf,files:Object.entries(files).map(([name,b])=>ref(`${c.episodeArg}/${name}`,b))}
+  for(const [name,b]of Object.entries(files)){const target=path.join(c.root,receiptName(c,name));if(fs.existsSync(target))readFridayArchiveFile(c.root,ref(receiptName(c,name),b))}
+  for(const [name,b]of Object.entries(files))stableWrite(c.root,receiptName(c,name),b)
+  return {schema_version:'friday-carousel-human-receipts/v1',artifact_proof:leaf,files:Object.entries(files).map(([name,b])=>ref(receiptName(c,name),b))}
 }
 
 const canonicalValue=x=>Array.isArray(x)?x.map(canonicalValue):x&&typeof x==='object'?Object.fromEntries(Object.keys(x).sort().map(k=>[k,canonicalValue(x[k])])):x
@@ -393,7 +401,7 @@ export function validateFridayCarouselSourceTransition({root,episodeArg,entry,re
   return sourceTransition(c,leaf,entry,receipt)
 }
 export function verifyFridayCarouselSourceReceipt(o) {
-  const c=loadFridayMechanicalContext(o),leaf=artifactsLeaf(c),name=`${c.episodeArg}/card-render-receipt.json`,b=read(c.root,name),receipt=parse(b,'source receipt')
+  const c=loadFridayMechanicalContext(o),leaf=artifactsLeaf(c),name=receiptName(c,'card-render-receipt.json'),b=read(c.root,name),receipt=parse(b,'source receipt')
   const entry=receipt.audit_history?.at(-1)
   sourceTransition(c,leaf,entry,receipt)
   return ref(name,b)
@@ -402,7 +410,7 @@ export function verifyFridayCarouselSourceReceipt(o) {
 function receiptSubjects(c,leaf) {
   const human=humanReceipts(c,leaf)
   const receipts=Object.entries({'card-process-receipt.json':human.process,'visual-signoff.json':human.visual}).map(([name,value])=>{
-    const r=ref(`${c.episodeArg}/${name}`,encoded(value));readFridayArchiveFile(c.root,r);return r
+    const r=ref(receiptName(c,name),encoded(value));readFridayArchiveFile(c.root,r);return r
   })
   receipts.push(verifyFridayCarouselSourceReceipt({root:c.root,episodeArg:c.episodeArg}))
   return receipts

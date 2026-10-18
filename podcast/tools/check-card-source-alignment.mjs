@@ -1740,7 +1740,8 @@ const rendererGateReceipt = (filename, label) => {
   try { stat = fs.lstatSync(abs) } catch { throw new Error(`${label} 缺 ${filename}`) }
   if (!stat.isFile() || stat.isSymbolicLink()) throw new Error(`${label} 的 ${filename} 必須是 episode-local 一般檔案`)
   const real = fs.realpathSync(abs)
-  if (!insidePath(researchRole?.lifecycle ? fs.realpathSync(path.join(podcastDir, researchRole.lifecycle.directory)) : canonicalEpDir, real)) throw new Error(`${label} 的 ${filename} 不得逃出 episode 目錄`)
+  const receiptLifecycle = researchRole?.lifecycle ?? researchRole?.generationLifecycle
+  if (!insidePath(receiptLifecycle ? fs.realpathSync(path.join(podcastDir, receiptLifecycle.directory)) : canonicalEpDir, real)) throw new Error(`${label} 的 ${filename} 不得逃出 episode 目錄`)
   return sha(fs.readFileSync(fridayArtifactFileForPath(real)))
 }
 

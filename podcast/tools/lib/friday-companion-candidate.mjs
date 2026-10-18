@@ -1,10 +1,11 @@
 // A private final layout is review material, never editorial approval or formal delivery.
 import crypto from 'node:crypto'
+import { resolveFridayCardGeneration } from './friday-card-generation.mjs'
 import { isDeepStrictEqual } from 'node:util'
 import { buildWeeklyTaiwanWatch, serializeJson, assertWeeklyTaiwanWatchEpisode, seriesProfile } from './weekly-taiwan-watch.mjs'
 import { renderWeeklyTaiwanWatchHtml } from './weekly-taiwan-watch-render.mjs'
 const sha = value => crypto.createHash('sha256').update(value).digest('hex')
-export function planFridayCompanionCandidate({ episode, airDate, role, input }) {
+export function planFridayCompanionCandidate({ episode, airDate, role, input, podcastDir }) {
   if (!/^ep[1-9]\d*$/u.test(episode ?? '') || !['weekly_taiwan_watch','weekly_event_review'].includes(role)) throw Error('FRIDAY_CANDIDATE_ROLE')
   const date = new Date(`${airDate}T12:00:00Z`)
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(airDate ?? '') || !Number.isFinite(date.getTime()) || date.toISOString().slice(0,10) !== airDate || date.getUTCDay() !== 5 || airDate < '2026-10-23') throw Error('FRIDAY_CANDIDATE_DATE')
@@ -28,8 +29,9 @@ export function planFridayCompanionCandidate({ episode, airDate, role, input }) 
   const html = renderWeeklyTaiwanWatchHtml(data, { reviewStatus: 'approved' })
     .replace('<meta name="editorial-sha256"', '<meta name="reviewed-editorial-sha256"')
     .replace('<html ', '<html data-formal="false" data-review-candidate="true" ')
+  const directory = podcastDir ? resolveFridayCardGeneration(podcastDir, episode, role).evidenceDirectory : `data/friday-card-scopes/${episode}/${role}`
   return { schema_version: 'friday-companion-review-candidate/v1', episode, air_date: airDate, role,
     formal: false, review_status: 'pending', source_sha256, source_digest,
-    directory: `data/friday-card-scopes/${episode}/${role}/candidates/${source_digest}`,
+    directory: `${directory}/candidates/${source_digest}`,
     profile: seriesProfile(role), data, card_data: serializeJson(data), html }
 }

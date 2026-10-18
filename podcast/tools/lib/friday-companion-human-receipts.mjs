@@ -1,6 +1,7 @@
 // Pure transformation of original reviewer findings. The caller must first
 // authenticate the exact two files using the durable launcher ledger. Existing
 // process/visual gates still validate the resulting findings and real inventory.
+import { resolveFridayCardGeneration } from './friday-card-generation.mjs'
 import { isDeepStrictEqual } from 'node:util'
 const SHA=/^[a-f0-9]{64}$/u
 const insist=(ok,code)=>{if(!ok)throw Error(`FRIDAY_HUMAN_${code}`)}
@@ -64,7 +65,7 @@ function expectedReceipts(options) {
   findings_sha256:item.findings_sha256,findings:JSON.parse(originalBytes(root,item.findings_path,item.findings_sha256))}))
  const receipts=buildFridayCompanionHumanReceipts({episode:options.episode,scope,html:html.slice(options.episode.length+1),htmlSha:proof.after[html].sha256,pngs,
   candidateManifestSha:proof.candidate_manifest_sha256,reviewedAt:proof.approved_at,reviews})
- const directory=`data/friday-card-scopes/${options.episode}/${options.role}`
+ const directory=resolveFridayCardGeneration(root,options.episode,options.role).evidenceDirectory
  return {root,proof,files:{[`${directory}/card-process-receipt.json`]:encoded(receipts.process),[`${directory}/visual-signoff.json`]:encoded(receipts.visual)}}
 }
 export function materializeFridayCompanionHumanReceipts(options) {
@@ -91,6 +92,6 @@ export function verifyFridayCompanionHumanReceipts(options) {
 }
 
 export function expectedFridayCompanionHumanReceipts(options) {
- const expected=expectedReceipts(options),directory=`data/friday-card-scopes/${options.episode}/${options.role}`
+ const expected=expectedReceipts(options),directory=resolveFridayCardGeneration(expected.root,options.episode,options.role).evidenceDirectory
  return {process:JSON.parse(expected.files[`${directory}/card-process-receipt.json`]),visual:JSON.parse(expected.files[`${directory}/visual-signoff.json`])}
 }

@@ -379,7 +379,7 @@ export function verifyDraftAcceptance({ root, episodeArg, paths, acceptance, acc
   const research = resolveFridayCardLifecycle(root, episodeArg).owner
   const lifecycle=resolveFridayCardLifecycle(root,episodeArg)
   const latestPath=path.join(root,lifecycle.directory,'latest.json')
-  const pinnedV2=regularFile(path.join(root,lifecycle.directory,'equivalence-mode.json'))
+  const pinnedV2=regularFile(path.join(root,lifecycle.ownerDirectory ?? lifecycle.directory,'equivalence-mode.json'))
     ||regularFile(latestPath)&&readJson(latestPath,'card latest').review_protocol==='friday-single-draft/v2'
   insist(!research||!pinnedV2||v2,'V2已選定，不得降級為V1接受收據')
   if (research) insist(v2?acceptance.authority?.lane === 'research-card' && acceptance.authority?.role === 'friday_carousel':acceptance.lane === 'research-card' && acceptance.role === 'friday_carousel', 'research acceptance scope/role 不符')

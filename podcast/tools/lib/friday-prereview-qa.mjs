@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { validateCardFontIntegrity } from './card-font-integrity.mjs'
 import { buildManifest, loadEpisodeContract } from './episode-contract.mjs'
 import { diskSpaceSnapshot, DEFAULT_MIN_FREE_BYTES } from './podcast-disk-space.mjs'
-import { fridayRuntimeResourceNames } from './friday-runtime-resources.mjs'
+import { fridayRuntimeResourceNames, FRIDAY_RUNTIME_FONTS } from './friday-runtime-resources.mjs'
 import { resolveFridayCardLifecycle } from './research-card-lane.mjs'
 import { expectedFridayReleasePlan, prepareFridayRelease } from '../prepare-friday-release.mjs'
 
@@ -82,6 +82,19 @@ function inspectionOriginal(root, relative) {
   } finally { fs.closeSync(fd) }
 }
 
+function inspectionDirectory(root, relative) {
+  if (typeof relative !== 'string' || path.isAbsolute(relative) || relative.includes('\\')
+    || relative.split('/').some(part => !part || part === '.' || part === '..')) fail(`inspection directory path: ${relative}`)
+  let file = root
+  for (const part of relative.split('/')) {
+    file = path.join(file, part)
+    const stat = fs.lstatSync(file)
+    if (!stat.isDirectory() || stat.isSymbolicLink()) fail(`inspection directory alias: ${relative}`)
+  }
+  const stat = fs.lstatSync(file)
+  return {path:relative, identity:[stat.dev,stat.ino,stat.mtimeMs,stat.ctimeMs].join(':')}
+}
+
 async function inspectionClosure({root, episodeArg, htmlRel, rendered, plan}) {
   // Use the same authority collector and fixed executable/schema/font contract
   // as signed review; callers cannot select a smaller input population.
@@ -104,6 +117,17 @@ async function inspectionClosure({root, episodeArg, htmlRel, rendered, plan}) {
     const rel = `${lifecycle.directory}/${name}`
     try { fs.lstatSync(path.join(root,rel)); names.add(rel) } catch (error) { if (error.code !== 'ENOENT') throw error }
   }
+  const directories = new Map()
+  if (lifecycle.generation > 1) {
+    for (const name of ['owner.json','latest.json','equivalence-mode.json','friday-release.jsonl',
+      'generation-protocol.json','current-generation.json','generation-activation.json',
+      'repair/reservation.json','repair/consume-intent.json']) {
+      const rel = `${lifecycle.ownerDirectory}/${name}`
+      try { fs.lstatSync(path.join(root,rel)); names.add(rel) } catch (error) { if (error.code !== 'ENOENT') throw error }
+    }
+    const claim = `${lifecycle.ownerDirectory}/repair/launch-claim`
+    directories.set(claim,inspectionDirectory(root,claim))
+  }
   for (const name of ['public-issuance.json','public-issuance-finalization.json','finalization-gap-acceptance.json','selection-validation-report.json','selection-validation-report.md']) {
     const rel = `${episodeArg}/${name}`
     try { fs.lstatSync(path.join(root,rel)); names.add(rel) } catch (error) { if (error.code !== 'ENOENT') throw error }
@@ -124,11 +148,28 @@ async function inspectionClosure({root, episodeArg, htmlRel, rendered, plan}) {
     if (!name.endsWith('.json') || name.startsWith('tools/') || name.startsWith('vendor/')) return
     const refs = value => {
       if (!value || typeof value !== 'object') return
+      if (typeof value.archive_root === 'string' && value.payload_ref?.path === 'payload.json') {
+        const payload = value.payload_ref
+        const owners = [lifecycle.ownerDirectory ?? lifecycle.directory,lifecycle.directory]
+        if (!/^[a-f0-9]{64}$/u.test(payload.sha256 ?? '')
+          || !owners.some(owner => value.archive_root === `${owner}/signed-draft/${payload.sha256}`)) fail('inspection signed archive path')
+        const relative = `${value.archive_root}/payload.json`, original = inspectionOriginal(root,relative)
+        if (original.sha256 !== payload.sha256 || original.bytes.length !== payload.bytes) fail(`inspection signed archive drift: ${relative}`)
+        add(relative)
+        for (const [key,child] of Object.entries(value)) if (key !== 'payload_ref') refs(child)
+        return
+      }
       if (typeof value.path === 'string' && /^[a-f0-9]{64}$/u.test(value.sha256 ?? '')) {
         if (path.isAbsolute(value.path) && Array.isArray(value.postScriptNames)) {
           const row = inspectionOriginal(path.parse(value.path).root, value.path.slice(1))
           if (row.sha256 !== value.sha256) fail(`native font drift: ${value.path}`)
           nativeOriginals.set(value.path,{...row,path:value.path})
+        } else if (path.isAbsolute(value.path)) {
+          const relative = path.relative(root,value.path).split(path.sep).join('/')
+          if (!FRIDAY_RUNTIME_FONTS.includes(relative)) fail(`inspection unsupported absolute ref: ${value.path}`)
+          const font = inspectionOriginal(root,relative)
+          if (font.sha256 !== value.sha256) fail(`vendor font drift: ${value.path}`)
+          add(relative)
         } else add(value.path)
       }
       for (const child of Object.values(value)) refs(child)
@@ -154,7 +195,7 @@ async function inspectionClosure({root, episodeArg, htmlRel, rendered, plan}) {
     }
     refs(JSON.parse(item.bytes))
   }
-  return {originals,nativeOriginals}
+  return {originals,nativeOriginals,directories}
 }
 
 export async function prereviewFridayCarouselQa({root,episodeArg,now=new Date()}) {
@@ -177,13 +218,14 @@ export async function prereviewFridayCarouselQa({root,episodeArg,now=new Date()}
     if (path.isAbsolute(relative)||relative.split(/[\\/]/u).includes('..')||hash(read(relative))!==sha) fail(`rendered original drift: ${relative}`)
   }
   const plan = expectedFridayReleasePlan({root,episodeArg,projection,draftHtml,draftCard,issuedAt:now.toISOString()})
-  const {originals,nativeOriginals} = await inspectionClosure({root,episodeArg,htmlRel,rendered,plan})
+  const {originals,nativeOriginals,directories} = await inspectionClosure({root,episodeArg,htmlRel,rendered,plan})
   const copyBytes = [...originals.values()].reduce((sum,row)=>sum+row.bytes.length,0)
   const plannedBytes = plan.reduce((sum,row)=>sum+Buffer.byteLength(row.bytes),0)
   const diskBefore = diskSpaceSnapshot([os.tmpdir()], DEFAULT_MIN_FREE_BYTES + copyBytes + plannedBytes)
   if (!diskBefore.ok) fail(`inspection disk reserve: ${JSON.stringify(diskBefore)}`)
   const overlay = fs.mkdtempSync(path.join(os.tmpdir(),'friday-prereview-'))
   try {
+    for (const row of directories.values()) fs.mkdirSync(path.join(overlay,row.path),{recursive:true})
     for (const row of originals.values()) {
       const file = path.join(overlay,row.path)
       fs.mkdirSync(path.dirname(file),{recursive:true})
@@ -201,6 +243,9 @@ export async function prereviewFridayCarouselQa({root,episodeArg,now=new Date()}
     for (const row of nativeOriginals.values()) {
       const current = inspectionOriginal(path.parse(row.path).root,row.path.slice(1))
       if (current.identity !== row.identity || current.sha256 !== row.sha256) fail(`native font drift: ${row.path}`)
+    }
+    for (const row of directories.values()) {
+      if (inspectionDirectory(root,row.path).identity !== row.identity) fail(`inspection directory drift: ${row.path}`)
     }
     const diskAfter = diskSpaceSnapshot([overlay])
     if (!diskAfter.ok) fail(`inspection disk reserve after copy: ${JSON.stringify(diskAfter)}`)

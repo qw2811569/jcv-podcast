@@ -4,11 +4,13 @@ import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { isDeepStrictEqual as equal } from 'node:util'
+import { resolveFridayCardGeneration, readFridayGenerationArchive } from './friday-card-generation.mjs'
 import { readFridayReviewPair } from './friday-review-pair-journal.mjs'
 import { inspectFridayTypedRepairFindings } from './friday-typed-repair-findings.mjs'
-import { writeFridayArchiveOnce } from './friday-signed-draft.mjs'
+import { writeFridayArchiveOnce } from './friday-archive-write-once.mjs'
 import { fridayCardsWindow } from './friday-cards-policy.mjs'
 const hash=bytes=>crypto.createHash('sha256').update(bytes).digest('hex')
+const launchCapabilities=new WeakMap()
 const encoded=value=>Buffer.from(JSON.stringify(value,null,2)+'\n')
 const insist=(ok,code)=>{if(!ok)throw Error(`FRIDAY_REPAIR_${code}`)}
 function relative(rel){insist(typeof rel==='string'&&rel&&!path.isAbsolute(rel)&&!rel.includes('\\')&&!rel.includes('\0')&&rel.split('/').every(x=>x&&x!=='.'&&x!=='..'),'PATH');return rel}
@@ -54,7 +56,13 @@ function admission(options){
  insist(fridayCardsWindow({airDate,now}).canProduce,'DEADLINE')
  const directory=path.posix.dirname(path.posix.dirname(pair.journal_ref.path))
  const stateRaw=raw(options.root,`${directory}/latest.json`),state=parse(stateRaw)
- insist(state.attempts===pair.attempt&&state.review_protocol===pair.protocol&&equal(state.terminal_review_pair,pair.journal_ref)
+ const runnerProtocol=pair.role==='friday_carousel'?'friday-single-draft/v2':'friday-final-candidate/v1'
+ const terminal=state.terminal_review_pair
+ const terminalBound=terminal&&typeof terminal==='object'&&!Array.isArray(terminal)
+  &&Object.keys(terminal).every(key=>['path','sha256','bytes'].includes(key))
+  &&terminal.path===pair.journal_ref.path&&terminal.sha256===pair.journal_ref.sha256
+  &&(!Object.hasOwn(terminal,'bytes')||terminal.bytes===pair.journal_ref.bytes)
+ insist(state.attempts===pair.attempt&&[pair.protocol,runnerProtocol].includes(state.review_protocol)&&terminalBound
   &&state.formal!==true&&!['CARDS_VERIFIED','ALREADY_VERIFIED'].includes(state.status),'RUNNER_IDENTITY')
  insist(state.pending_model_launch==null&&state.active_child==null&&state.model_usage_history_incomplete!==true
   &&equal(state.model_usage_history,pair.usage_history),'RUNNER_USAGE')
@@ -113,5 +121,30 @@ export function consumeFridayRepair(originalPairOptions,{clock=()=>new Date()}={
  insist(raw(a.root,intent).equals(intentBytes)&&raw(a.root,a.reservationPath).equals(bytes),'INTENT_DRIFT')
  insist(equal(admission({...originalPairOptions,now:clock()}).reservation,a.reservation),'PARENT_DRIFT')
  parent(a.root,claim,name=>{const st=fs.lstatSync(name);insist(st.isDirectory()&&!st.isSymbolicLink()&&st.dev===claimed.dev&&st.ino===claimed.ino,'CLAIM_DRIFT')})
- return result(a,reservationRef,{status:'CONSUMED',consume_intent_ref:intentRef,launch_allowed:true})
+ const consumed=result(a,reservationRef,{status:'CONSUMED',consume_intent_ref:intentRef,launch_allowed:true})
+ launchCapabilities.set(consumed,{a,reservationRef,intentRef})
+ return consumed
+}
+
+// An in-process consume result is necessary, but never sufficient. Recheck the
+// live lease and trusted wall clock immediately before the correction launcher.
+export function authorizeFridayRepairLaunch(originalPairOptions,consumed,{clock=()=>new Date(),writerLock}={}){
+ const capability=launchCapabilities.get(consumed)
+ insist(capability,'LAUNCH_CAPABILITY')
+ const {a,reservationRef,intentRef}=capability
+ insist(originalPairOptions.root===a.root&&originalPairOptions.episode===a.pair.episode&&originalPairOptions.role===a.pair.role,'LAUNCH_IDENTITY')
+ const now=clock();insist(now instanceof Date&&Number.isFinite(+now),'NOW')
+ insist(fridayCardsWindow({airDate:a.reservation.air_date,now}).canProduce,'DEADLINE')
+ const leasePath=`data/card-jobs/${a.pair.episode}/.worker-lock/owner.json`,leaseRaw=raw(a.root,leasePath),lease=parse(leaseRaw)
+ insist(typeof writerLock==='string'&&/^[a-f0-9]{64}$/u.test(writerLock)&&lease.lease===writerLock&&lease.pid===process.pid,'WRITER_LOCK')
+ insist(equal(ref(reservationRef.path,raw(a.root,reservationRef.path)),reservationRef)&&equal(ref(intentRef.path,raw(a.root,intentRef.path)),intentRef),'INTENT_DRIFT')
+ const selection=resolveFridayCardGeneration(a.root,a.pair.episode,a.pair.role)
+ const pairOptions=selection.generation>1?{...originalPairOptions,historyArchiveRef:selection.descriptor.parent_archive_ref,now}: {...originalPairOptions,now}
+ const pair=readFridayReviewPair(pairOptions)
+ insist(equal(pair.journal_ref,a.pair.journal_ref),'PARENT_DRIFT')
+ const state=parse(raw(a.root,`${a.directory}/latest.json`))
+ insist(state.pending_model_launch==null&&state.active_child==null&&state.model_usage_history_incomplete!==true&&equal(state.model_usage_history,a.pair.usage_history),'RUNNER_USAGE')
+ insist(raw(a.root,leasePath).equals(leaseRaw),'WRITER_LOCK_DRIFT')
+ launchCapabilities.delete(consumed)
+ return {status:'LAUNCH_AUTHORIZED',transaction_sha256:a.transaction,consume_intent_ref:intentRef,formal:false}
 }

@@ -81,7 +81,7 @@ try {
     if(contract.slotType!=='fri'||path.resolve(seriesDir)!==path.join(episode.dir,profile.seriesDirName))throw Error('CANDIDATE_FIXED_SOURCE_REQUIRED')
     candidateSourceMap=fs.existsSync(path.join(seriesDir,'source-map.json'))?regularBytes(path.join(seriesDir,'source-map.json')):null
     for(const source of input.feed.sources)if(source.raw_sha256){if(!/^[a-f0-9]{64}$/u.test(source.raw_sha256))throw Error('CANDIDATE_RAW_SHA');const rel=`raw/${source.raw_sha256}.json`,raw=regularBytes(path.join(seriesDir,rel));if(hash(raw)!==source.raw_sha256)throw Error('CANDIDATE_RAW_DRIFT');candidateRawSources.set(rel,raw)}
-    candidate=planFridayCompanionCandidate({episode:episode.dirName,airDate:contract.registry.air_date,role:profile.scopeId,input})
+    candidate=planFridayCompanionCandidate({episode:episode.dirName,airDate:contract.registry.air_date,role:profile.scopeId,input,podcastDir:root})
     outDir=path.join(root,candidate.directory)
     let cursor=root
     for(const part of candidate.directory.split('/')){cursor=path.join(cursor,part);if(fs.existsSync(cursor)&&fs.lstatSync(cursor).isSymbolicLink())throw Error('CANDIDATE_PATH_ALIAS')}
@@ -216,7 +216,8 @@ try {
   fs.writeFileSync(path.join(outDir, 'render-qa.json'), serializeJson(renderQa))
   if(candidate) {
     const current=loadWeeklyTaiwanWatch(seriesDir)
-    if(planFridayCompanionCandidate({episode:episode.dirName,airDate:candidate.air_date,role:candidate.role,input:current}).source_digest!==candidate.source_digest||fs.readFileSync(cardDataPath,'utf8')!==candidate.card_data)throw Error('CANDIDATE_SOURCE_DRIFT')
+    const currentCandidate=planFridayCompanionCandidate({episode:episode.dirName,airDate:candidate.air_date,role:candidate.role,input:current,podcastDir:root})
+    if(currentCandidate.directory!==candidate.directory||currentCandidate.source_digest!==candidate.source_digest||fs.readFileSync(cardDataPath,'utf8')!==candidate.card_data)throw Error('CANDIDATE_SOURCE_DRIFT')
     fs.mkdirSync(path.join(outDir,'inputs'),{recursive:true,mode:0o700})
     for(const [name,raw]of Object.entries({'calendar-feed.json':input.feedRaw,'calendar.json':input.calendarRaw,'editorial.json':input.editorialRaw,'card-data.json':candidate.card_data}))fs.writeFileSync(path.join(outDir,'inputs',name),raw,{mode:0o600})
     if(candidateSourceMap!==null){if(!regularBytes(path.join(seriesDir,'source-map.json')).equals(candidateSourceMap))throw Error('CANDIDATE_SOURCE_MAP_DRIFT');fs.writeFileSync(path.join(outDir,'inputs/source-map.json'),candidateSourceMap,{mode:0o600})}

@@ -1,6 +1,7 @@
 // First-review boundary. All shared candidate bytes are copied before either
 // review starts; this collector creates no human findings, verdict or nonce.
 import fs from 'node:fs'
+import { writeFridayArchiveOnce } from './friday-archive-write-once.mjs'
 import path from 'node:path'
 import crypto from 'node:crypto'
 import { captureFridaySignedDraft, EQUIVALENCE_MODE, SCOPED_SIGNED_DRAFT_SCHEMA } from './friday-release-equivalence.mjs'
@@ -28,65 +29,14 @@ function original(root,relative) {
  const file=target(root,relative),fd=fs.openSync(file,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW|fs.constants.O_NONBLOCK)
  try{const before=fs.fstatSync(fd);insist(before.isFile()&&before.nlink===1,'FILE');const raw=fs.readFileSync(fd),after=fs.fstatSync(fd);insist(before.ino===after.ino&&before.dev===after.dev&&before.size===after.size&&before.mtimeMs===after.mtimeMs&&before.ctimeMs===after.ctimeMs,'DRIFT');return raw}finally{fs.closeSync(fd)}
 }
-export function writeFridayArchiveOnce(root,relative,bytes) {
- insist(Buffer.isBuffer(bytes)&&bytes.length>0,'RAW')
- insist(typeof relative==='string'&&!path.isAbsolute(relative)&&!relative.includes('\\')&&relative.split('/').every(x=>x&&x!=='.'&&x!=='..'),'PATH')
- const descriptors=[]
- try {
-  insist(fs.realpathSync(path.resolve(root))===path.resolve(root),'ROOT_ALIAS')
-  let parent=fs.openSync(path.resolve(root),fs.constants.O_RDONLY|fs.constants.O_DIRECTORY|fs.constants.O_NOFOLLOW);descriptors.push(parent)
-  const parts=relative.split('/')
-  for(const part of parts.slice(0,-1)){
-   const contained=`/proc/self/fd/${parent}/${part}`
-   try{fs.mkdirSync(contained,{mode:0o700})}catch(error){if(error.code!=='EEXIST')throw error}
-   parent=fs.openSync(contained,fs.constants.O_RDONLY|fs.constants.O_DIRECTORY|fs.constants.O_NOFOLLOW);descriptors.push(parent)
-  }
-  const parentPath=`/proc/self/fd/${parent}`,name=`${parentPath}/${parts.at(-1)}`
-  // Same-directory staging names bind both the destination and complete bytes.
-  // Partial unpublished files remain evidence; only our exact linked inode is
-  // eligible for removal after a crash between link and unlink.
-  const prefix=`.friday-archive-${hash(Buffer.from(parts.at(-1)))}-${hash(bytes)}-`
-  if(!fs.existsSync(name)) {
-   const temporary=`${parentPath}/${prefix}${crypto.randomBytes(16).toString('hex')}.tmp`
-   const fd=fs.openSync(temporary,fs.constants.O_WRONLY|fs.constants.O_CREAT|fs.constants.O_EXCL|fs.constants.O_NOFOLLOW,0o600)
-   try{fs.writeFileSync(fd,bytes);fs.fsyncSync(fd)}finally{fs.closeSync(fd)}
-   try{fs.linkSync(temporary,name)}catch(error){if(error.code!=='EEXIST')throw error}
-   fs.fsyncSync(parent)
-   fs.unlinkSync(temporary);fs.fsyncSync(parent)
-  }
-  const fd=fs.openSync(name,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW|fs.constants.O_NONBLOCK);descriptors.push(fd)
-  let before=fs.fstatSync(fd);insist(before.isFile(),'FILE')
-  const value=fs.readFileSync(fd),after=fs.fstatSync(fd)
-  insist(before.ino===after.ino&&before.dev===after.dev&&before.size===after.size&&before.mtimeMs===after.mtimeMs&&before.ctimeMs===after.ctimeMs,'DRIFT')
-  insist(value.equals(bytes),'DIFFERENT_ORIGINAL')
-  if(before.nlink===2){
-   const owned=fs.readdirSync(parentPath).filter(entry=>entry.startsWith(prefix)&&/^[a-f0-9]{32}\.tmp$/u.test(entry.slice(prefix.length))).filter(entry=>{
-    const st=fs.lstatSync(`${parentPath}/${entry}`)
-    return st.isFile()&&!st.isSymbolicLink()&&st.ino===before.ino&&st.dev===before.dev&&st.nlink===2
-   })
-   insist(owned.length===1,'FILE')
-   const staging=`${parentPath}/${owned[0]}`
-   const stagingFd=fs.openSync(staging,fs.constants.O_RDONLY|fs.constants.O_NOFOLLOW|fs.constants.O_NONBLOCK);descriptors.push(stagingFd)
-   const st=fs.fstatSync(stagingFd)
-   insist(st.isFile()&&st.ino===before.ino&&st.dev===before.dev&&st.nlink===2
-     &&st.uid===process.getuid()&&(st.mode&0o777)===0o600&&fs.readFileSync(stagingFd).equals(bytes),'FILE')
-   fs.fsyncSync(parent)
-   const current=fs.lstatSync(staging)
-   insist(current.isFile()&&current.ino===st.ino&&current.dev===st.dev&&current.nlink===2,'FILE')
-   fs.unlinkSync(staging);fs.fsyncSync(parent)
-   before=fs.fstatSync(fd)
-  }
-  insist(before.nlink===1,'FILE');fs.fsyncSync(parent)
-  return {path:relative,sha256:hash(bytes),bytes:bytes.length}
- }catch(error){if(error.message.startsWith('FRIDAY_ARCHIVE_'))throw error;throw Error(`FRIDAY_ARCHIVE_PATH_OR_WRITE ${error.code??error.message}`)}
- finally{for(const fd of descriptors.reverse())fs.closeSync(fd)}
-}
+export { writeFridayArchiveOnce } from './friday-archive-write-once.mjs'
 
 export function captureFridayDraftArchive({root,episodeArg,now=new Date()}) {
  const lifecycle=resolveFridayCardLifecycle(root,episodeArg),contract=loadEpisodeContract({podcastDir:root,episodeArg})
  insist(lifecycle.owner&&contract.slotType==='fri'&&contract.registry.air_date>='2026-10-23','FUTURE_OWNER')
+ insist(!fs.existsSync(path.join(root,lifecycle.receipt)),'CANONICAL_RELEASE_STARTED')
  assertFridayResearchRuntimeInputs({root,episode:episodeArg,brief:JSON.parse(original(root,`${episodeArg}/cowork/brief.research.json`))})
- const mode=JSON.parse(original(root,`${lifecycle.directory}/equivalence-mode.json`))
+ const mode=JSON.parse(original(root,`${lifecycle.ownerDirectory ?? lifecycle.directory}/equivalence-mode.json`))
  insist(mode.episode===episodeArg&&mode.evidence_mode===EQUIVALENCE_MODE&&Date.parse(mode.selected_at)<=now.getTime(),'MODE')
  const descriptor=buildManifest(contract).artifacts.friday_carousel,html=`${episodeArg}/${descriptor.source_html}`,directory=path.posix.dirname(html)
  const paths={card:`${directory}/card-data.json`,projection:`${directory}/draft-roster-projection.json`,html,render_options:`${directory}/render-options.json`,
@@ -112,7 +62,8 @@ export function captureFridayDraftArchive({root,episodeArg,now=new Date()}) {
  writeFridayArchiveOnce(root,paths.human_process,encoded(human))
  writeFridayArchiveOnce(root,paths.visual_subject,encoded({schema_version:'friday-human-visual-subject/v1',episode:episodeArg,images}))
  const baseline=`${lifecycle.directory}/equivalence-source-baseline.json`
- writeFridayArchiveOnce(root,baseline,original(root,`${episodeArg}/card-render-receipt.json`))
+ const sourceReceipt=lifecycle.ownerDirectory && lifecycle.directory!==lifecycle.ownerDirectory ? `${lifecycle.directory}/card-render-receipt.json` : `${episodeArg}/card-render-receipt.json`
+ writeFridayArchiveOnce(root,baseline,original(root,sourceReceipt))
  insist(typeof cardJob.fridayCarouselReviewSourceSnapshot==='function','SOURCE_COLLECTOR_UNAVAILABLE')
  const sources={...cardJob.fridayCarouselReviewSourceSnapshot(root,episodeArg),[baseline]:hash(original(root,baseline)),[renderReceiptPath]:hash(renderReceiptRaw)}
  const output=fridayCardOutputHashes(root,episodeArg,'friday_carousel'),projection=draftProjectionBinding(root,episodeArg)
@@ -128,6 +79,7 @@ export function captureFridayDraftArchive({root,episodeArg,now=new Date()}) {
  const boundary=JSON.parse(original(root,capturePath))
  insist(boundary.schema_version==='friday-equivalence-capture/v1'&&boundary.episode===episodeArg&&boundary.payload_sha256===payloadSha
   &&Date.parse(mode.selected_at)<=Date.parse(boundary.captured_at)&&Date.parse(boundary.captured_at)<=now.getTime(),'CAPTURE_BOUNDARY')
+ insist(isDeepStrictEqual(resolveFridayCardLifecycle(root,episodeArg),lifecycle),'GENERATION_DRIFT')
  return {authority,archive_root,payload_ref:{...stored,path:'payload.json'},inventory:{paths,images,files:Object.keys(files)},payload:JSON.parse(snapshot.payload)}
 }
 
@@ -139,13 +91,18 @@ export function verifyFridayDraftArchiveAcceptance({root,episodeArg,acceptance})
  const lifecycle=resolveFridayCardLifecycle(root,episodeArg),contract=loadEpisodeContract({podcastDir:root,episodeArg})
  insist(lifecycle.owner&&contract.slotType==='fri'&&contract.registry.air_date>='2026-10-23','V2_AUTHORITY')
  const latest=JSON.parse(original(root,`${lifecycle.directory}/latest.json`))
+ if(lifecycle.ownerDirectory && lifecycle.directory!==lifecycle.ownerDirectory){
+  const owner=JSON.parse(original(root,`${lifecycle.ownerDirectory}/latest.json`))
+  insist(!owner.pending_model_launch&&!owner.active_child&&!owner.model_usage_history_incomplete,'V2_OWNER_UNSETTLED')
+ }
  insist(latest.review_protocol==='friday-single-draft/v2','V2_PROTOCOL')
  assertFridayResearchRuntimeInputs({root,episode:episodeArg,brief:JSON.parse(original(root,`${episodeArg}/cowork/brief.research.json`))})
- const mode=JSON.parse(original(root,`${lifecycle.directory}/equivalence-mode.json`))
+ const mode=JSON.parse(original(root,`${lifecycle.ownerDirectory ?? lifecycle.directory}/equivalence-mode.json`))
  insist(mode.schema_version==='friday-equivalence-mode/v1'&&mode.episode===episodeArg&&mode.evidence_mode===EQUIVALENCE_MODE,'V2_MODE')
  const input=JSON.parse(original(root,`${lifecycle.directory}/equivalence-input.json`))
  insist(input.schema_version==='friday-equivalence-input/v1'&&input.episode===episodeArg&&input.payload_ref?.path==='payload.json'
   &&input.archive_root===`${lifecycle.directory}/signed-draft/${input.payload_ref.sha256}`,'V2_INPUT')
+ insist(path.posix.dirname(input.acceptance_ref?.path??'')===lifecycle.directory,'V2_ACCEPTANCE_PATH')
  const acceptedRaw=readFridayArchiveFile(root,input.acceptance_ref)
  insist(isDeepStrictEqual(JSON.parse(acceptedRaw),acceptance)&&latest.draft_acceptance===input.acceptance_ref.path,'V2_ACCEPTANCE')
  const archiveRoot=path.join(root,input.archive_root),payload=readFridayArchiveFile(archiveRoot,input.payload_ref),p=JSON.parse(payload)
@@ -160,6 +117,7 @@ export function verifyFridayDraftArchiveAcceptance({root,episodeArg,acceptance})
  for(const name of Object.keys(cardSourceSnapshot(root,episodeArg)))insist(Object.hasOwn(p.source_sha256,name),'V2_SOURCE_CLOSURE')
  for(const name of collectFridayCarouselResources({root,html:snapshot.files[p.paths.html].toString('utf8')}))insist(p.paths.resources.includes(name),'V2_RENDERER_CLOSURE')
  const reviews=input.reviews.map(ref=>{
+  insist([ref.path,ref.findings_ref?.path,ref.launcher_ref?.path].every(name=>typeof name==='string'&&path.posix.dirname(name)===lifecycle.directory),'V2_REVIEW_PATH')
   const bytes=readFridayArchiveFile(root,{path:ref.path,sha256:ref.sha256,bytes:ref.bytes})
   const findingsBytes=readFridayArchiveFile(root,ref.findings_ref),launcherBytes=readFridayArchiveFile(root,ref.launcher_ref)
   const proof=latest.draft_review_provenance?.[ref.path]
@@ -169,6 +127,7 @@ export function verifyFridayDraftArchiveAcceptance({root,episodeArg,acceptance})
   insist(JSON.parse(findingsBytes).process,'V2_HUMAN_PROCESS')
   return {path:ref.path,bytes,findingsPath:ref.findings_ref.path,findingsBytes,launcherBytes}
  })
+ insist(isDeepStrictEqual(resolveFridayCardLifecycle(root,episodeArg),lifecycle),'GENERATION_DRIFT')
  return verifyFridaySignedDraft({root,snapshot,acceptance,reviews,ledgerProvenance:Object.fromEntries(reviews.map(x=>[x.path,latest.draft_review_provenance[x.path]])),authority,inventory:input.inventory})
 }
 
