@@ -17,7 +17,7 @@ import zipfile
 SHA = re.compile(r'[a-f0-9]{64}')
 FILES = {'broadcast-script.md', 'title-and-description.md', 'candidate-review.md'}
 SKILL = 'jcv-ep65-app-writer'
-VERSIONS = {'0.3.0-ep65', '0.4.0-ep65'}
+VERSIONS = {'0.3.0-ep65', '0.4.0-ep65', '0.5.0-ep65'}
 DELIVERY_REFERENCE = 'references/app-self-review-contract.md'
 DELIVERY_SOURCE = ('podcast/review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/'
                    'skill-source/jcv-ep65-app-writer/' + DELIVERY_REFERENCE)
@@ -167,12 +167,20 @@ def verify_skill(file, expected):
         need(reference in entries and source not in mapped_sources and reference not in mapped_refs
              and entries[reference].get('source_repo_path') == 'podcast/' + source, 'SKILL_METHOD_MAP_INVALID')
         mapped_sources.add(source); mapped_refs.add(reference)
-    delivery = {DELIVERY_REFERENCE} if manifest['skill_version'] == '0.4.0-ep65' else set()
+    delivery = {DELIVERY_REFERENCE} if manifest['skill_version'] in {'0.4.0-ep65', '0.5.0-ep65'} else set()
     need(mapped_refs.isdisjoint(delivery) and mapped_refs | delivery == set(entries), 'SKILL_METHOD_MAP_INVALID')
     if delivery:
         item = entries[DELIVERY_REFERENCE]
         need(item.get('source_repo_path') == DELIVERY_SOURCE and item.get('source_sha256') == item['sha256'],
              'SKILL_METHOD_MAP_INVALID')
+    if manifest['skill_version'] == '0.5.0-ep65':
+        frozen = manifest.get('frozen_package')
+        need(isinstance(frozen, dict) and isinstance(frozen.get('manifest_sha256'), str)
+             and SHA.fullmatch(frozen['manifest_sha256'])
+             and isinstance(frozen.get('method_manifest_sha256'), str) and SHA.fullmatch(frozen['method_manifest_sha256'])
+             and frozen.get('method_manifest_path') == 'ep65/cowork/method-snapshots/manifest.json'
+             and type(frozen.get('method_count')) is int and 0 < frozen['method_count'] <= len(mapping),
+             'SKILL_PACKAGE_BINDING_INVALID')
     return {'skill_id': SKILL, 'version': manifest['skill_version'], 'zip_sha256': expected,
             'skill_sha256': digest(blobs['SKILL.md']), 'references': len(manifest['files']), 'files': len(blobs)}
 
@@ -183,6 +191,12 @@ def verify_skill_methods(package_dir, package_sha, skill_zip, skill_sha):
     with zipfile.ZipFile(skill_zip) as archive:
         prefix = SKILL + '/'
         refs = load(archive.read(prefix + 'references/source-manifest.json'))
+        if refs['skill_version'] == '0.5.0-ep65':
+            frozen = refs['frozen_package']
+            method_manifest = next(row for row in proof['manifest']['files'] if row['path'] == frozen['method_manifest_path'])
+            need(frozen['manifest_sha256'] == package_sha
+                 and frozen['method_manifest_sha256'] == method_manifest['sha256']
+                 and frozen['method_count'] == len(proof['method_inputs']), 'SKILL_PACKAGE_MISMATCH')
         mapping = {r['source_path']:r['reference_path'] for r in refs['reference_method_map']}
         snapshots = {r['source_path']:r for r in proof['method_inputs']}
         package_only = sorted(set(snapshots) - set(mapping))

@@ -174,6 +174,10 @@
       "sha256": "a5ff645cdc548911941fb9c2ac16f6be8674bfaba93d1cbe48192ce01476e982"
     },
     {
+      "path": "podcast/tools/build-app-skill-zip.py",
+      "sha256": "84372ccbd0dd2faf075581d5184a5f1972e63a7ed7024fdf2410b501eb097ff8"
+    },
+    {
       "path": "podcast/tools/build-corporate-action-ledger.mjs",
       "sha256": "c80a83b8809a72fd4ad1171edff60ae331a79e6045adf2b3c76bd8acab6c132c"
     },
@@ -515,7 +519,7 @@
     },
     {
       "path": "podcast/tools/ep65-app-intake.py",
-      "sha256": "e31062eea8dd261aac551b59bc36db8a1813993b5d3685b167432ebe99aa8804"
+      "sha256": "8470b657f17595ffae8d71ae72f8b61ec5dd7fe900e34049518d6e98f669ebfc"
     },
     {
       "path": "podcast/tools/ep65-app-reading.py",
@@ -543,11 +547,15 @@
     },
     {
       "path": "podcast/tools/ep65-flow.mjs",
-      "sha256": "e7631dadc5e258c18c33ed7d40ac977ddd6b3836614bbd5ec942a692a46ff7df"
+      "sha256": "2bbdadf6d335005b7a3cd9d14cc12e3447dc38c2b92d15f8a85de441f7d64101"
     },
     {
       "path": "podcast/tools/ep65-package-proof.py",
       "sha256": "5331f966edeea9ab8e0d8a50495c0280dc88c328bdafa1ae033a45ac5f3f9944"
+    },
+    {
+      "path": "podcast/tools/ep65-reading-delivery.py",
+      "sha256": "1a8d67b1ca422ad80a0c406ab76a293449b4af0a4be734ecc63db5e0c7e8f52e"
     },
     {
       "path": "podcast/tools/ep65-selection-delivery.mjs",

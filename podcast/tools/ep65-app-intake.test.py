@@ -311,7 +311,7 @@ class Intake(unittest.TestCase):
 
     def test_unknown_future_skill_version_not_silently_accepted(self):
         with self.assertRaisesRegex(ValueError,'SKILL_MANIFEST_INVALID'):
-            self.real_skill(lambda x:x.update(skill_version='0.5.0-ep65'))
+            self.real_skill(lambda x:x.update(skill_version='0.6.0-ep65'))
 
     def test_receipt_corruption_not_silently_repaired(self):
         first=self.receive(); target=Path(first['directory'])/'broadcast-script.md'; target.chmod(0o644); target.write_bytes(b'corrupt')

@@ -24,3 +24,8 @@ Notion只走既有syncRecordingNotion。候選DB由本人指定且不得等於�
 容量沿D2：source256檔/單檔16MiB/總128MiB、manifest4MiB；sandbox512MiB、checker128MiB、各4096檔/8192entries/depth32，先stat再讀。固定render字型在獨立runtime，每檔32MiB，未放進source或gate workspace，不提高來源gate上限。proof/native/transport/source-manifest/exporter/template/helper原SHA保留，receipt scope只是operator-pinned integrity，不是遠端簽章或內容ACCEPT。
 
 驗證：`node --test podcast/tools/ep65-flow.test.mjs podcast/tools/ep65-candidate-consumer.test.mjs`；真B/D CLI合成接線：`PYTHONDONTWRITEBYTECODE=1 python3 podcast/tools/ep65-flow-integration.test.py`。交易正向測試有明示gate替身；另有真完整gate負例及真renderer/adapter全鏈，均非native EP65。真EP63容量驗證需明配EP65_FLOW_REAL_EP63_ROOT，未設明列skip。EP65_FLOW_TEST_EVIDENCE_DIR可存console/PNG與scope receipt。
+
+
+R7 author 原 r0 重讀：`capture-author --revision 0` 先驗當前 staged/brief/output 與原 author receipt。已註冊的原 capture manifest/三檔必須 exact；context 鏈只能從該 revision 的 history subject 回溯到同一不可變原件。手機 r1 後仍只回讀原 r0，不覆寫 current、卡片預覽、checks、selection、history 或修稿額度；相同 subject 仍沿原 `EXACT_NOOP`。不放行改過的原件、symlink、未知祖先或失敗的 author gate。B context 後的 operator re-import 及 HTTP stale gate 維持原拒絕語意。
+
+`.writer` 界線：直接 `registerCandidate` function 不自行持鎖；operator CLI 與 HTTP adapter 皆持鎖。任一持鎖程序硬退出可能遺留 `.writer`，候選 rename 前中斷也可能遺留 `.tmp` 而受原白名單拒絕。本修不刪鎖、不回收 `.tmp`、不提供通用恢復，不代表正式 author／手機 native 驗收。

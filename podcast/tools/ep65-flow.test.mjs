@@ -419,12 +419,8 @@ test('D3 bounded tail diff shows changed end of long draft without truncating ei
  assert.ok(next.diff.includes('- 原版最後一句'));assert.ok(next.diff.includes('+ 新版最後一句'));assert.ok(Buffer.byteLength(next.diff)<=64*1024)
 })
 test('D3 producer NOOP_SELF_REVIEWED_DRAFT exact output/brief capture is idempotent with immutable raw author receipts',t=>{
- const f=fixture(t)
- for(const rel of ['ep65/cowork/brief.research.json','ep65/cowork/brief.writing.json'])put(f.root,rel,fs.readFileSync(path.join(f.root,'package/sources',rel)).toString())
- const p=candidate(f),m=JSON.parse(fs.readFileSync(p)),dir=path.dirname(p)
- for(const [file,target] of [['broadcast-script.md','ep65/cowork/staged/broadcast-script.md'],['title-and-description.md','ep65/cowork/staged/title-and-description.md'],['candidate-review.md','ep65/cowork/review.md']])put(f.root,target,fs.readFileSync(path.join(dir,file)).toString())
- const author={schema_version:'podcast-author/v1',episode:'ep65',status:'NOOP_SELF_REVIEWED_DRAFT',fixture_scope:'SYNTHETIC_RECEIPT_WITH_EXPLICIT_STAGED_INSPECTOR_INJECTION',source_sha256:{research_brief:sha(fs.readFileSync(path.join(f.root,'ep65/cowork/brief.research.json'))),writing_brief:sha(fs.readFileSync(path.join(f.root,'ep65/cowork/brief.writing.json')))},output:{staged:Object.fromEntries(m.files.filter(x=>x.path!=='candidate-review.md').map(x=>[x.path,x.sha256])),review_md:m.files.find(x=>x.path==='candidate-review.md').sha256}}
- const a=JSON.stringify(author);put(f.root,'data/author-jobs/ep65/latest.json',a)
+ const f=normalAuthorFixture(t)
+ const a=fs.readFileSync(path.join(f.root,'data/author-jobs/ep65/latest.json'),'utf8'),author=JSON.parse(a)
  const result=captureAuthor({...f,inspect:()=>({state:'SELF_REVIEWED_DRAFT'})})
  assert.equal(result.ok,true)
  const first=snapshot(f).candidates[0],firstManifest=fs.readFileSync(path.join(f.root,'data/ep65-flow',first.relative,'manifest.json'))
@@ -433,7 +429,7 @@ test('D3 producer NOOP_SELF_REVIEWED_DRAFT exact output/brief capture is idempot
  assert.equal(repeated.disposition,'EXACT_NOOP');assert.equal(snapshot(f).candidates[0].contentSha,first.contentSha)
  assert.deepEqual(fs.readFileSync(path.join(f.root,'data/ep65-flow',first.relative,'manifest.json')),firstManifest)
  for(const original of [a,b])assert.equal(fs.readFileSync(path.join(f.root,'data/ep65-flow/author-receipts',sha(original)+'.json'),'utf8'),original)
- assert.throws(()=>captureAuthor(f),/AUTHOR_CURRENT_STAGED_CHECK_NOT_READY/)
+ assert.throws(()=>captureAuthor({...f,inspect:undefined}),/AUTHOR_CURRENT_STAGED_CHECK_NOT_READY/)
  put(f.root,'data/author-jobs/ep65/latest.json',{...author,output:{...author.output,review_md:sha('tampered')}})
  assert.throws(()=>captureAuthor({...f,inspect:()=>({state:'SELF_REVIEWED_DRAFT'})}),/AUTHOR_OUTPUT_DRIFT/)
 })
@@ -469,4 +465,121 @@ test('R2 selection nonce consumer rejects a focus-purpose or unknown-purpose pro
   assert.throws(()=>consumeSelectionProposal({proposal,input:{nonce:'synthetic',payloadSha,confirmed:true},candidate:c,actor:'owner',now:new Date('2026-10-21T10:01:00Z')}),/PURPOSE/)
   assert.equal(proposal.used,false)
  }
+})
+
+function normalAuthorFixture(t, options = {}) {
+ const f=fixture(t,options)
+ for(const rel of ['ep65/cowork/brief.research.json','ep65/cowork/brief.writing.json'])put(f.root,rel,fs.readFileSync(path.join(f.root,'package/sources',rel)).toString())
+ const p=candidate(f),m=JSON.parse(fs.readFileSync(p)),dir=path.dirname(p)
+ for(const [file,target] of [['broadcast-script.md','ep65/cowork/staged/broadcast-script.md'],['title-and-description.md','ep65/cowork/staged/title-and-description.md'],['candidate-review.md','ep65/cowork/review.md']])put(f.root,target,fs.readFileSync(path.join(dir,file)).toString())
+ const author={schema_version:'podcast-author/v1',episode:'ep65',status:'NOOP_SELF_REVIEWED_DRAFT',fixture_scope:'SYNTHETIC_RECEIPT_WITH_EXPLICIT_STAGED_INSPECTOR_INJECTION',source_sha256:{research_brief:sha(fs.readFileSync(path.join(f.root,'ep65/cowork/brief.research.json'))),writing_brief:sha(fs.readFileSync(path.join(f.root,'ep65/cowork/brief.writing.json')))},output:{staged:Object.fromEntries(m.files.filter(x=>x.path!=='candidate-review.md').map(x=>[x.path,x.sha256])),review_md:m.files.find(x=>x.path==='candidate-review.md').sha256}}
+ const a=JSON.stringify(author);put(f.root,'data/author-jobs/ep65/latest.json',a)
+ return {...f,inspect:()=>({state:'SELF_REVIEWED_DRAFT'})}
+}
+
+async function ownerFocus(f, symbols, key) {
+ const c=snapshot(f).candidates.find(c=>c.arm==='A')
+ const base={candidateId:c.id,expectedRevision:c.revision,contentSha:c.contentSha,packageSha:c.packageSha}
+ const request=(operation,input)=>handleRequest({...f,trustedActor:'owner',request:{version:1,episode:65,operation,actor:'owner',input:{...base,...input}}})
+ const p=await request('propose_editorial_choice',{idempotencyKey:key+'-propose',beforeSymbols:c.selection,afterSymbols:symbols,reason:'synthetic context',ownerText:'synthetic owner only'})
+ assert.equal(p.ok,true,JSON.stringify(p))
+ const r=await request('confirm_editorial_choice',{idempotencyKey:key+'-confirm',nonce:p.proposal.nonce,payloadSha:p.proposal.payloadSha,confirmed:true})
+ assert.equal(r.ok,true,JSON.stringify(r))
+}
+test('author context retry follows verified A ancestors without mutating state or originals',async t=>{
+ const f=normalAuthorFixture(t,{sector:true})
+ assert.equal(captureAuthor(f).ok,true)
+ assert.equal(captureAuthor(f).disposition,'EXACT_NOOP')
+ const base=snapshot(f).candidates[0]
+ const original=path.join(f.root,'data/ep65-flow',base.relative,'manifest.json')
+ const raw=fs.readFileSync(original),mtime=fs.statSync(original).mtimeMs
+ for(const [i,symbols] of [['one',['1009']],['two',['1008']]]){
+  await ownerFocus(f,symbols,i)
+  const stateFile=path.join(f.root,'data/ep65-flow/state.json'),before=fs.readFileSync(stateFile),stamp=fs.statSync(stateFile).mtimeMs
+  for(let tick=0;tick<3;tick++)assert.equal(captureAuthor(f).disposition,'VERIFIED_AUTHOR_CONTEXT_NOOP')
+  assert.deepEqual(fs.readFileSync(stateFile),before);assert.equal(fs.statSync(stateFile).mtimeMs,stamp)
+ }
+ assert.deepEqual(fs.readFileSync(original),raw);assert.equal(fs.statSync(original).mtimeMs,mtime)
+})
+test('author context retry rejects drift and unknown lineage while preserving revised A',async t=>{
+ const f=normalAuthorFixture(t,{sector:true});captureAuthor(f);await ownerFocus(f,['1009'],'negative')
+ const statePath=path.join(f.root,'data/ep65-flow/state.json'),stateRaw=fs.readFileSync(statePath),state=JSON.parse(stateRaw)
+ state.histories.A[0]=sha('unknown state subject');fs.writeFileSync(statePath,JSON.stringify(state))
+ assert.throws(()=>captureAuthor(f),/AUTHOR_CONTEXT/);fs.writeFileSync(statePath,stateRaw)
+ const c=snapshot(f).candidates[0],manifest=path.join(f.root,'data/ep65-flow',c.relative,'manifest.json')
+ const raw=fs.readFileSync(manifest),m=JSON.parse(raw)
+ fs.writeFileSync(manifest,JSON.stringify({...m,context_parent_subject_sha256:sha('unknown')}))
+ assert.throws(()=>captureAuthor(f),/CANDIDATE_SUBJECT_CHANGED|AUTHOR_CONTEXT/)
+ fs.writeFileSync(manifest,raw)
+ for(const change of [{package_sha256:sha('wrong package')},{author_version_sha256:sha('wrong version')},{context_parent_subject_sha256:sha('unknown ancestor')}]){
+  const changed={...m,...change};changed.subject_sha256=candidateSubject(changed)
+  const rel=`candidates/A/r0-${changed.subject_sha256}`
+  fs.cpSync(path.dirname(manifest),path.join(f.root,'data/ep65-flow',rel),{recursive:true})
+  put(f.root,`data/ep65-flow/${rel}/manifest.json`,changed)
+  const forged=JSON.parse(stateRaw);forged.candidates.A={...forged.candidates.A,contentSha:changed.subject_sha256,relative:rel};forged.histories.A[0]=changed.subject_sha256
+  fs.writeFileSync(statePath,JSON.stringify(forged));assert.throws(()=>captureAuthor(f),/AUTHOR_CONTEXT|AUTHOR_RECEIPT|FILE_MISSING/)
+  fs.writeFileSync(statePath,stateRaw)
+ }
+ const authorState=path.join(f.root,'data/author-jobs/ep65/latest.json'),authorRaw=fs.readFileSync(authorState),author=JSON.parse(authorRaw)
+ put(f.root,'data/author-jobs/ep65/latest.json',{...author,status:'BLOCKED'});assert.throws(()=>captureAuthor(f),/AUTHOR_NOT_SELF_REVIEWED/);fs.writeFileSync(authorState,authorRaw)
+ const cli=spawnSync(process.execPath,[path.join(HERE,'ep65-flow.mjs'),'capture-author','--root',f.root,'--revision','0'],{encoding:'utf8',env:process.env})
+ assert.equal(cli.status,2);assert.match(cli.stdout,/AUTHOR_CURRENT_STAGED_CHECK_NOT_READY/)
+ const staged=path.join(f.root,'ep65/cowork/staged/broadcast-script.md'),draft=fs.readFileSync(staged)
+ fs.writeFileSync(staged,'drift');assert.throws(()=>captureAuthor(f),/AUTHOR_OUTPUT_DRIFT/);fs.writeFileSync(staged,draft)
+ const receipt=path.join(f.root,'data/ep65-flow',m.author_receipt.path),receiptRaw=fs.readFileSync(receipt)
+ fs.writeFileSync(receipt,'{}');assert.throws(()=>captureAuthor(f),/SHA|BYTES|DRIFT/);fs.writeFileSync(receipt,receiptRaw)
+ const revised=await handleRequest({...f,trustedActor:'owner',request:{version:1,episode:65,operation:'revise_draft',actor:'owner',input:{candidateId:c.id,expectedRevision:0,contentSha:c.contentSha,packageSha:c.packageSha,idempotencyKey:'revise-A',draft:c.draft+' revised',title:c.title,selfReview:'synthetic revision'}}})
+ assert.equal(revised.ok,true,JSON.stringify(revised))
+ const before=fs.readFileSync(statePath)
+ assert.equal(captureAuthor(f).ok,true)
+ assert.deepEqual(fs.readFileSync(statePath),before)
+ assert.equal(snapshot(f).candidates[0].revision,1)
+ assert.throws(()=>captureAuthor({...f,revision:2}),/REVISION/)
+})
+
+
+test('R7 author exact retry rejects changed capture bytes, owner manifest and symlink without changing current', async t => {
+ const f=normalAuthorFixture(t,{sector:true});captureAuthor(f)
+ const capture=path.join(f.root,'data/ep65-flow/author-capture/r0')
+ const statePath=path.join(f.root,'data/ep65-flow/state.json'),before=fs.readFileSync(statePath)
+ for(const [file,changed] of [['broadcast-script.md','owner bytes'],['manifest.json',null]]){
+  const p=path.join(capture,file),raw=fs.readFileSync(p)
+  fs.writeFileSync(p,changed??JSON.stringify({...JSON.parse(raw),provenance:{platform:'owner changed'}}))
+  assert.throws(()=>captureAuthor(f),/SHA|BYTES|ORIGINAL|CHANGED/)
+  assert.deepEqual(fs.readFileSync(statePath),before);fs.writeFileSync(p,raw)
+ }
+ const p=path.join(capture,'broadcast-script.md'),raw=fs.readFileSync(p)
+ fs.unlinkSync(p);fs.symlinkSync(path.join(capture,'missing-owner-target'),p)
+ assert.throws(()=>captureAuthor(f),/SYMLINK|ORIGINAL|CHANGED/)
+ assert.equal(fs.lstatSync(p).isSymbolicLink(),true)
+ assert.deepEqual(fs.readFileSync(statePath),before)
+})
+
+test('R7 author render context retry reads original r0 and leaves preview, checks and revision current', async t => {
+ const f=normalAuthorFixture(t,{sector:true,local:true})
+ const configPath=path.join(f.root,'data/ep65-flow/config.json'),config=JSON.parse(fs.readFileSync(configPath))
+ config.gateRoots.A=path.join(f.root,'data/ep65-flow/sandboxes/A');fs.writeFileSync(configPath,JSON.stringify(config))
+ captureAuthor(f)
+ const c=snapshot(f).candidates[0]
+ const rendered=await adapter({root:f.root,trustedBridge:true,raw:JSON.stringify({version:1,episode:65,operation:'render_card',actor:'owner',input:{candidateId:'A',expectedRevision:0,contentSha:c.contentSha,packageSha:c.packageSha,idempotencyKey:'r7-author-render',cardId:'sector-board'}})})
+ assert.equal(rendered.ok,true,JSON.stringify(rendered))
+ const statePath=path.join(f.root,'data/ep65-flow/state.json'),before=fs.readFileSync(statePath)
+ assert.equal(captureAuthor(f).ok,true)
+ assert.deepEqual(fs.readFileSync(statePath),before)
+ assert.equal(snapshot(f).candidates[0].contentSha,rendered.subjectSha)
+ assert.equal(snapshot(f).candidates[0].cards[0].status,'PREVIEW_UNREVIEWED')
+})
+
+
+test('R7 author r0 retry after phone r1 without context remains EXACT_NOOP with unchanged budget', async t => {
+ const f=normalAuthorFixture(t);captureAuthor(f)
+ const c=snapshot(f).candidates[0]
+ const revised=await handleRequest({...f,trustedActor:'owner',request:{version:1,episode:65,operation:'revise_draft',actor:'owner',input:{candidateId:'A',expectedRevision:0,contentSha:c.contentSha,packageSha:c.packageSha,idempotencyKey:'r7-author-r1',draft:c.draft+' revised',title:c.title,selfReview:'synthetic revision'}}})
+ assert.equal(revised.ok,true,JSON.stringify(revised))
+ const statePath=path.join(f.root,'data/ep65-flow/state.json'),before=fs.readFileSync(statePath),current=snapshot(f)
+ assert.equal(captureAuthor(f).disposition,'EXACT_NOOP')
+ assert.deepEqual(fs.readFileSync(statePath),before);assert.deepEqual(snapshot(f),current)
+ const another=await handleRequest({...f,trustedActor:'owner',request:{version:1,episode:65,operation:'revise_draft',actor:'owner',input:{candidateId:'A',expectedRevision:1,contentSha:current.candidates[0].contentSha,packageSha:c.packageSha,idempotencyKey:'r7-author-another-r1',draft:c.draft,title:c.title,selfReview:'must reject'}}})
+ assert.equal(another.status,409);assert.equal(JSON.parse(before).histories.A.length,2)
+ assert.deepEqual(fs.readFileSync(statePath),before)
 })

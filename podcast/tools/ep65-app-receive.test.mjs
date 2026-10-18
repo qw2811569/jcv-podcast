@@ -6,7 +6,7 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { adapter } from './ep65-flow-adapter.mjs'
-import { snapshot } from './ep65-flow.mjs'
+import { snapshot, registerCandidate } from './ep65-flow.mjs'
 import { receiveFixture, sha } from './ep65-app-receive-fixture.mjs'
 import { appReceiveInput, receiveAppOriginals } from './ep65-app-receive.mjs'
 
@@ -203,4 +203,25 @@ test('actual adapter throw before register state save releases its own lock and 
   assert.equal(snapshot(f).candidates[0].contentSha, restored.contentSha)
   assert.deepEqual(await send(f), restored)
   assert.equal(JSON.parse(fs.readFileSync(path.join(f.root, 'data/ep65-flow/state.json'))).histories.B.length, 1)
+})
+
+
+test('R7 phone and app r1 keep shared budget and current snapshot after exact operator r0 retry', async t => {
+ for(const mode of ['phone','app'])await t.test(mode,async t=>{
+  const f=fixture(t),first=await send(f)
+  assert.equal(first.ok,true,JSON.stringify(first))
+  const original=path.join(f.root,'data/ep65-flow/app-intake/received/r0/manifest.json')
+  const beforeOriginal=fs.readFileSync(original),mtime=fs.statSync(original).mtimeMs
+  const revisedInput={...f.input,revision:1,expectedRevision:0,expectedContentSha:first.contentSha,idempotencyKey:'r7-app-r1',draftBase64:Buffer.from(f.draft+'\napp revision').toString('base64')}
+  const revised=mode==='app'?await send(f,revisedInput):await adapter({root:f.root,trustedBridge:true,raw:JSON.stringify({version:1,episode:65,operation:'revise_draft',actor:'owner-fixture',input:{candidateId:'B',expectedRevision:0,contentSha:first.contentSha,packageSha:f.packageSha,idempotencyKey:'r7-phone-r1',draft:f.draft+'\nphone revision',title:'EP.65 手機修訂',selfReview:'synthetic revision only'}})})
+  assert.equal(revised.ok,true,JSON.stringify(revised))
+  const statePath=path.join(f.root,'data/ep65-flow/state.json'),state=fs.readFileSync(statePath),current=snapshot(f)
+  for(let i=0;i<3;i++)assert.equal(registerCandidate({root:f.root,manifestPath:original}).disposition,'EXACT_NOOP')
+  assert.deepEqual(fs.readFileSync(statePath),state);assert.deepEqual(snapshot(f),current)
+  assert.equal(current.candidates[0].revision,1);assert.equal(JSON.parse(state).histories.B.length,2)
+  assert.equal((await send(f,{...revisedInput,idempotencyKey:'r7-another-app-r1'})).status,409)
+  assert.equal((await send(f)).error,'APP_INTAKE_REPLAY_STALE')
+  assert.deepEqual(fs.readFileSync(original),beforeOriginal);assert.equal(fs.statSync(original).mtimeMs,mtime)
+  assert.deepEqual(fs.readFileSync(statePath),state)
+ })
 })

@@ -206,7 +206,7 @@ function register(root, manifestPath, { author = false } = {}) {
   save(root, state)
   return { ok: true, status: 200, subjectSha: subject, candidate: state.candidates[m.candidate] }
 }
-// Operator CLI registration is synchronous; HTTP adapter and other mutators hold .writer.
+// Direct registration does not acquire a lock; operator CLI and HTTP callers hold .writer.
 export function registerCandidate({ root, manifestPath }) { return register(root, manifestPath) }
 export function captureAuthor({ root, revision = 0, inspect = inspectCoworkHandoff }) {
   protectedEpisode(root)
@@ -236,6 +236,31 @@ export function captureAuthor({ root, revision = 0, inspect = inspectCoworkHando
   if (fs.existsSync(path.join(output, 'manifest.json'))) {
     const original = json(regular(output, 'manifest.json'))
     requireValue(original.package_sha256 === config.packageSha && original.skill_zip_sha256 === config.skillSha && canonical(original.files) === canonical(files) && original.author_version_sha256 === authorVersionSha, 'AUTHOR_CAPTURE_CHANGED')
+    for (const f of original.files) bytes(output, f.path, f)
+    const current = state.candidates.A
+    if (current && state.histories.A[revision]) {
+      const registered = verifyCandidate(root, { relative: `candidates/A/r${revision}-${original.subject_sha256}`, contentSha: original.subject_sha256 })
+      requireValue(canonical(registered) === canonical(original), 'AUTHOR_CONTEXT_ORIGINAL_CHANGED', 409)
+    }
+    if (current && current.contentSha !== original.subject_sha256 && !state.histories.A.includes(original.subject_sha256)) {
+      // Context changes replace the revision's history slot. Only the verified
+      // original revision history slot anchors the immutable context lineage, even after r1.
+      requireValue(current.arm === 'A' && current.packageSha === config.packageSha && current.revision >= revision && state.histories.A.length === current.revision + 1 && state.histories.A[current.revision] === current.contentSha && HASH.test(state.histories.A[revision]), 'AUTHOR_CONTEXT_REVISION_MISMATCH', 409)
+      requireValue(original.schema === 'ep65-flow-author/1' && original.candidate === 'A' && original.episode === 'ep65' && original.revision === revision && original.subject_sha256 === candidateSubject(original), 'AUTHOR_CONTEXT_ORIGINAL_INVALID', 409)
+      const stable = m => Object.fromEntries(Object.entries(m).filter(([key]) => !['subject_sha256', 'context_parent_subject_sha256', 'focus', 'previews'].includes(key)))
+      const seen = new Set()
+      let subject = state.histories.A[revision]
+      while (subject !== original.subject_sha256) {
+        requireValue(HASH.test(subject) && !seen.has(subject) && seen.size < 256, 'AUTHOR_CONTEXT_ANCESTRY_INVALID', 409)
+        seen.add(subject)
+        const relative = `candidates/A/r${revision}-${subject}`
+        if (subject === current.contentSha) requireValue(current.relative === relative, 'AUTHOR_CONTEXT_PATH_MISMATCH', 409)
+        const ancestor = verifyCandidate(root, { relative, contentSha: subject })
+        requireValue(canonical(stable(ancestor)) === canonical(stable(original)), 'AUTHOR_CONTEXT_LINEAGE_MISMATCH', 409)
+        subject = ancestor.context_parent_subject_sha256
+      }
+      return { ok: true, status: 200, disposition: 'VERIFIED_AUTHOR_CONTEXT_NOOP', subjectSha: current.contentSha, authorSubjectSha: subject }
+    }
     return register(root, path.join(output, 'manifest.json'), { author: true })
   }
   const m = { schema: 'ep65-flow-author/1', episode: 'ep65', candidate: 'A', revision, package_sha256: config.packageSha, skill_zip_sha256: config.skillSha, parent_subject_sha256: state.candidates.A?.contentSha ?? null, files, author_version_sha256: authorVersionSha, author_receipt: authorReceipt, provenance: { platform: 'NORMAL_AUTHOR_LANE', author_state_sha256: sha(bytes(root, 'data/author-jobs/ep65/latest.json')) } }
