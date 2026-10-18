@@ -547,11 +547,15 @@
     },
     {
       "path": "podcast/tools/ep65-flow.mjs",
-      "sha256": "098d9d28a3acb28ba57cc342b532fe0cfbd33d9377c4f2d3286b1519754d67f8"
+      "sha256": "97d1053e53ee66e74a21ffb74e91445942058ee838ff1bf6e667932baebb2c2e"
     },
     {
       "path": "podcast/tools/ep65-package-proof.py",
       "sha256": "5331f966edeea9ab8e0d8a50495c0280dc88c328bdafa1ae033a45ac5f3f9944"
+    },
+    {
+      "path": "podcast/tools/ep65-r8-b-drive-bootstrap.py",
+      "sha256": "acf1220b82c98f46cdb74a84882abe0654b28a547a968eaedacef38c422dac0b"
     },
     {
       "path": "podcast/tools/ep65-reading-delivery.py",

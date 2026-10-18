@@ -52,9 +52,9 @@ function safeDirectory(root) {
     requireValue(!fs.existsSync(current) || !fs.lstatSync(current).isSymbolicLink(), 'DIRECTORY_SYMLINK')
   }
 }
-function write(p, value, durable = false) {
+function write(p, value, durable = false, plannedTemp = null) {
   safeDirectory(path.dirname(p)); fs.mkdirSync(path.dirname(p), { recursive: true, mode: 0o700 })
-  const temp = `${p}.${process.pid}.${crypto.randomBytes(5).toString('hex')}.tmp`
+  const temp = plannedTemp ?? `${p}.${process.pid}.${crypto.randomBytes(5).toString('hex')}.tmp`
   fs.writeFileSync(temp, typeof value === 'string' || Buffer.isBuffer(value) ? value : canonical(value), { mode: 0o600, flag: 'wx' })
   if (durable) { const fd = fs.openSync(temp, 'r'); try { fs.fsyncSync(fd) } finally { fs.closeSync(fd) } }
   fs.renameSync(temp, p)
@@ -156,7 +156,7 @@ function verifyCandidate(root, c) {
   return m
 }
 function candidateText(root, c, name) { return bytes(directory(root), `${c.relative}/${name}`).toString('utf8') }
-function register(root, manifestPath, { author = false } = {}) {
+function register(root, manifestPath, { author = false, registrationOwner = null } = {}) {
   protectedEpisode(root)
   const { config, state } = load(root)
   const source = path.dirname(path.resolve(manifestPath)); safeDirectory(source)
@@ -188,17 +188,53 @@ function register(root, manifestPath, { author = false } = {}) {
   // registration, not authority for NOOP; preserve them and finish the same CAS.
   const expected = [...contents.map(([f, b]) => [f.path, b]), ...(submission ? [['submission.json', submission]] : []), ['manifest.json', raw]]
   const target = path.join(directory(root), relative); safeDirectory(target)
-  if (fs.existsSync(target)) requireValue(fs.statSync(target).isDirectory()
-    && fs.readdirSync(target).every(name => expected.some(([file]) => file === name)), 'REGISTRATION_DISK_ORIGINAL_CHANGED', 409)
+  // A temp is not authority. Only a durable, exact write intent may explain it;
+  // preserve that temp and copy verified incoming bytes into a fresh write.
+  const sourceStat = fs.statSync(source)
+  const identity = { schema: 'ep65-registration-temp/1', root: fs.realpathSync(root), source,
+    uid: process.getuid(), gid: process.getgid(), sourceUid: sourceStat.uid, sourceGid: sourceStat.gid,
+    owner: registrationOwner ?? { channel: author ? 'author' : 'operator', manifestSha: sha(raw) },
+    subject, relative, configSha: sha(bytes(directory(root), 'config.json')),
+    stateSha: sha(bytes(directory(root), 'state.json')),
+    files: expected.map(([file, b]) => ({ file, bytes: b.length, sha256: sha(b) })) }
+  const intentRoot = path.join(directory(root), 'registration-temp-intents', subject)
+  const identityPath = path.join(intentRoot, 'identity.json')
+  safeDirectory(intentRoot)
+  const identityStat = fs.lstatSync(identityPath, { throwIfNoEntry: false })
+  if (identityStat) requireValue(identityStat.isFile() && identityStat.nlink === 1
+    && identityStat.uid === identity.uid && identityStat.gid === identity.gid
+    && bytes(intentRoot, 'identity.json').equals(Buffer.from(canonical(identity))), 'REGISTRATION_OWNER_OR_REQUEST_CHANGED', 409)
+  const names = fs.existsSync(target) ? fs.readdirSync(target) : []
+  requireValue(names.length <= 256, 'REGISTRATION_DISK_ORIGINAL_CHANGED', 409)
+  for (const name of names) {
+    if (expected.some(([file]) => file === name)) continue
+    const match = expected.find(([file]) => name.startsWith(`${file}.`) && /^\d+\.[a-f0-9]{10}\.tmp$/u.test(name.slice(file.length + 1)))
+    requireValue(match && identityStat, 'REGISTRATION_DISK_ORIGINAL_CHANGED', 409)
+    const [file, b] = match
+    try {
+      safeDirectory(intentRoot)
+      const tmp = path.join(target, name), intent = path.join(intentRoot, `${name}.json`)
+      const ts = fs.lstatSync(tmp), is = fs.lstatSync(intent)
+      requireValue([ts, is].every(st => st.isFile() && !st.isSymbolicLink() && st.nlink === 1 && st.uid === identity.uid && st.gid === identity.gid), 'REGISTRATION_TEMP_OWNER_CHANGED', 409)
+      requireValue(bytes(intentRoot, `${name}.json`).equals(Buffer.from(canonical({ ...identity, file, temp: name }))), 'REGISTRATION_TEMP_INTENT_CHANGED', 409)
+      const original = bytes(target, name)
+      requireValue(original.length <= b.length && original.equals(b.subarray(0, original.length)), 'REGISTRATION_TEMP_BYTES_CHANGED', 409)
+    } catch { throw Object.assign(Error('REGISTRATION_TEMP_INTENT_INVALID'), { status: 409 }) }
+  }
   const present = new Set()
   for (const [file, b] of expected) {
     const stat = fs.lstatSync(path.join(target, file), { throwIfNoEntry: false })
     if (stat) {
-      requireValue(stat.isFile() && !stat.isSymbolicLink() && bytes(directory(root), `${relative}/${file}`).equals(b), 'REGISTRATION_DISK_ORIGINAL_CHANGED', 409)
+      requireValue(stat.isFile() && !stat.isSymbolicLink() && stat.nlink === 1 && bytes(directory(root), `${relative}/${file}`).equals(b), 'REGISTRATION_DISK_ORIGINAL_CHANGED', 409)
       present.add(file)
     }
   }
-  for (const [file, b] of expected) if (!present.has(file)) write(path.join(target, file), b)
+  if (!identityStat) write(identityPath, identity, true)
+  for (const [file, b] of expected) if (!present.has(file)) {
+    const name = `${file}.${process.pid}.${crypto.randomBytes(5).toString('hex')}.tmp`
+    write(path.join(intentRoot, `${name}.json`), { ...identity, file, temp: name }, true)
+    write(path.join(target, file), b, true, path.join(target, name))
+  }
   const projection = recordingProjection(contents.find(([f]) => f.path === FILES[0])[1].toString(), contents.find(([f]) => f.path === FILES[2])[1].toString())
   requireValue(projection.episode === 'ep65', 'CANDIDATE_TITLE_EPISODE_MISMATCH')
   state.candidates[m.candidate] = { id: m.candidate, arm: m.candidate, revision: m.revision, contentSha: subject, packageSha: config.packageSha, title: projection.title, relative, provenance: m.provenance, checks: { status: 'NOT_RUN' } }
@@ -207,7 +243,7 @@ function register(root, manifestPath, { author = false } = {}) {
   return { ok: true, status: 200, subjectSha: subject, candidate: state.candidates[m.candidate] }
 }
 // Direct registration does not acquire a lock; operator CLI and HTTP callers hold .writer.
-export function registerCandidate({ root, manifestPath }) { return register(root, manifestPath) }
+export function registerCandidate({ root, manifestPath, registrationOwner = null }) { return register(root, manifestPath, { registrationOwner }) }
 export function captureAuthor({ root, revision = 0, inspect = inspectCoworkHandoff }) {
   protectedEpisode(root)
   const { config, state } = load(root)
@@ -645,7 +681,7 @@ export async function handleRequest({ root, request, trustedActor = null, now = 
         requireValue(recovering || (input.revision === 0 ? !current && state.histories.B.length === 0
           : current?.revision === input.expectedRevision && current.contentSha === input.expectedContentSha && state.histories.B.length === 1), 'APP_INTAKE_CANDIDATE_STALE', 409)
         const received = receiveAppOriginals({ root, config, input, prepared, requestSha: payloadSha, actor: trustedActor })
-        const registered = registerCandidate({ root, manifestPath: received.manifestPath })
+        const registered = registerCandidate({ root, manifestPath: received.manifestPath, registrationOwner: { actor: trustedActor, requestSha: payloadSha } })
         requireValue(registered.subjectSha === prepared.subjectSha, 'APP_INTAKE_REGISTER_SUBJECT_DRIFT', 409)
         const latest = load(root).state
         latest.replay[replayKey] = { payloadSha, result: received.result }; save(root, latest)

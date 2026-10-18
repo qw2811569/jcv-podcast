@@ -125,7 +125,7 @@ function crashRegisterBeforeState(f, input) {
   const code = `import fs from 'node:fs';import {registerCandidate} from ${JSON.stringify(new URL('./ep65-flow.mjs', import.meta.url).href)};
 const [root,manifestPath]=process.argv.slice(1);const rename=fs.renameSync;
 fs.renameSync=(from,to)=>{if(to===root+'/data/ep65-flow/state.json')process.exit(73);return rename(from,to)};
-registerCandidate({root,manifestPath});process.exit(74);`
+registerCandidate({root,manifestPath,registrationOwner:{actor:'owner-fixture',requestSha:${JSON.stringify(requestSha)}}});process.exit(74);`
   const child = spawnSync(process.execPath, ['--input-type=module', '-e', code, f.root, received.manifestPath], { encoding: 'utf8', timeout: 60000 })
   assert.equal(child.status, 73, `${child.stdout}${child.stderr}`)
   return received.result
