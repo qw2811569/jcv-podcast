@@ -1,5 +1,6 @@
 // Scheduling only. Semantic source validation and release authority belong to
 // the existing card worker and its deterministic producer/checkers.
+import { FRIDAY_PROCESS_TERMINAL_STATUSES } from './research-mainline-statuses.mjs'
 export const FRIDAY_CARD_ROLES = Object.freeze(['friday_carousel', 'weekly_taiwan_watch', 'weekly_event_review'])
 export const FRIDAY_RETRY_MS = 10 * 60_000
 export const FRIDAY_REVIEW_POLICY = Object.freeze({
@@ -51,6 +52,8 @@ export function scopeView(role, value) {
 
   return { role, label: labels[role], status: valid ? String(value.status ?? 'REVIEW_REQUIRED') : 'HOOK_REQUIRED',
     formal: verified, verified, missing: verified ? [] : missing.length ? missing : [valid ? '當版來源／視覺／雙審／升格驗收未全部完成' : '缺既有 worker 固定 scope API，不能由檔案存在或 ACCEPT 判定完成'],
+    ...(verified && role === 'friday_carousel' && FRIDAY_PROCESS_TERMINAL_STATUSES.includes(value.process_settlement)
+      ? { process_settlement: value.process_settlement } : {}),
     step: taskLabel ?? (typeof value?.step === 'string' ? value.step : valid ? 'card-worker' : 'scope-hook'),
     owner: taskOwner ?? (typeof value?.owner === 'string' && value.owner !== 'card-owner' ? value.owner : valid ? 'Code（圖卡主責）' : 'Code（工程主責）'),
     ...(value?.reason ? { reason: value.reason } : {}) }

@@ -115,7 +115,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "ab153c3bd636cc1ed7c331f335a1caec7ab6a0e5d70c626630c1c7b16dc8d90e"
+      "sha256": "2b9090b2820eff6d09b0ee181de74f91ca5dae114094ca582fd7738671972cdf"
     },
     {
       "path": "podcast/data/biaotai-policy-q34-r7-2026-10-11.json",
@@ -779,7 +779,7 @@
     },
     {
       "path": "podcast/tools/lib/friday-cards-policy.mjs",
-      "sha256": "85bbbfa44aa38a033c654b8da2cfaec0222505979e5d27e3f79c017b44fd0b2c"
+      "sha256": "b97c80b0f96fc4afbd63e197a076894f01aeec056fbdfe92648ebe4a8a8895b5"
     },
     {
       "path": "podcast/tools/lib/friday-cards-retry.mjs",
@@ -975,7 +975,15 @@
     },
     {
       "path": "podcast/tools/lib/production-notify.mjs",
-      "sha256": "c5d9f204eb957922041b5a0fe8bd7f97883d8091241d995ed03c1ded81adf79a"
+      "sha256": "fff332e58f7d7d7b420d317a41587da9e44452f114b426308de2c2c60255ecc5"
+    },
+    {
+      "path": "podcast/tools/lib/production-ops-evidence.mjs",
+      "sha256": "c0d6e7ba333e52854341b4865937416b3450b9a7082e53791e683ca9ffa3de1b"
+    },
+    {
+      "path": "podcast/tools/lib/production-ops-projection.mjs",
+      "sha256": "d7a087b2a582dbfccde83470544597ef559ace3dce29ab4cb6adce2d7676269d"
     },
     {
       "path": "podcast/tools/lib/production-receipt.mjs",
@@ -1394,6 +1402,10 @@
       "sha256": "44bd4aef862e03c31cf02918c2c5b73490c3e2b634e194ae929f076b2cd0efbb"
     },
     {
+      "path": "podcast/tools/podcast-ops-status.mjs",
+      "sha256": "c0d0e98ec61c82b1a94cf3d222f4a55d11e6fe7e73b0cac013668d53b67764d4"
+    },
+    {
       "path": "podcast/tools/podcast-recording-deadline.mjs",
       "sha256": "c1ead1259cdf101996e1c70e03a710db8d7251d651eb9755836db9db33a8de08"
     },
@@ -1567,7 +1579,7 @@
     },
     {
       "path": "podcast/tools/run-friday-cards-job.mjs",
-      "sha256": "f80de8f93ca250d82e80d1a26b8d4f4c70faa5f10189040a218418f008d79a8c"
+      "sha256": "d388832f948e4bf2491426836734f82ff25ac272e871ab8b913c4a2c0ec6a17f"
     },
     {
       "path": "podcast/tools/run-negative-fixtures.mjs",

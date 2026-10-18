@@ -98,6 +98,11 @@ export async function runFridayCardsJob({ podcastDir = DEFAULT_ROOT, workspaceRo
     delete result.next_retry_label
     result.formal = result.groups.length === 3 && result.groups.every(g=>g.formal&&g.verified)
     result.status = result.formal ? 'CARDS_VERIFIED' : currentWindow.canProduce ? 'WAITING_CARD_INPUT' : 'DEADLINE_MISSED'
+    // Only the current verified research scope carries mainline semantics.
+    // Never inherit it from persisted retry state or a companion's receipt.
+    delete result.process_settlement
+    const carousel = result.groups.find(g=>g.role==='friday_carousel'&&g.formal&&g.verified)
+    if (carousel?.process_settlement) result.process_settlement = carousel.process_settlement
     if (!result.formal && currentWindow.canProduce) {
       const due = result.groups.filter(g=>!g.formal).map(g=>Date.parse(result.last_attempt_at[g.role] ?? result.observed_at) + FRIDAY_RETRY_MS)
       const retry = new Date(Math.min(new Date(window.deadline).getTime(), Math.max(observedNow.getTime(), Math.min(...due))))

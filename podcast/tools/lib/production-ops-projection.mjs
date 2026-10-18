@@ -4,6 +4,7 @@ import { opsTime, readOpsFile, readOpsJson, receiptView, validateOpsRoot } from 
 import { recordingProjection } from './notion-recording-delivery.mjs'
 import { readTranscriptAuthority } from './transcript-authority.mjs'
 import { transcriptCandidateTiers } from './transcript-tiers.mjs'
+import { FRIDAY_CARD_ROLES } from './friday-cards-policy.mjs'
 
 const hash = value => crypto.createHash('sha256').update(value).digest('hex')
 const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
@@ -50,6 +51,96 @@ function registryView(root, episode) {
     ...base, air_date: row.air_date, declared_status: declaredStatus(row.status),
     slot_type: slotTypes.has(row.slot_type) ? row.slot_type : 'UNKNOWN',
   })
+}
+
+// This synchronous view reports declarations, never runs the async scope
+// checkers. Routing reads use the same bounded, no-follow evidence adapter.
+function cardsView(root, episode, now, maxAgeMs) {
+  const registry = readOpsJson(root, 'episode-registry.json')
+  if (!registry.ok) return unknown(registry.reason, { freshness: 'UNKNOWN' })
+  const row = registry.value.episodes?.[episode]
+  const invalid = () => unknown('INVALID_REGISTRY', { freshness: 'UNKNOWN', registry_source: registry.source })
+  if (registry.value.schema_version !== 1 || !object(row) || row.episode !== Number(episode.slice(2))
+    || !validDate(row.air_date) || !slotTypes.has(row.slot_type)) return invalid()
+  const legacyView = () => receiptView(root, `data/card-jobs/${episode}/latest.json`, episode, null, now, maxAgeMs)
+  // Preserve the historical declaration reader, including its historical slot
+  // aliases. A new-date row must pass the ordinary registry routing fields.
+  if (row.air_date < '2026-10-23') return legacyView()
+  const weekdays = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
+  const exceptionFields = ['reason', 'original_slot', 'replaces', 'counts_as_episode', 'next_normal_slot']
+  const validException = value => value === null || (object(value)
+    && Object.keys(value).length === exceptionFields.length && exceptionFields.every(key => Object.hasOwn(value, key))
+    && exceptionFields.filter(key => key !== 'counts_as_episode').every(key => typeof value[key] === 'string' && value[key].trim())
+    && typeof value.counts_as_episode === 'boolean')
+  const fields = ['episode', 'air_date', 'weekday', 'slot_type', 'status', 'previous_published_episode', 'exception']
+  if (Object.keys(registry.value).sort().join(',') !== 'active_episode,episodes,schema_version'
+    || !object(registry.value.episodes) || !/^ep\d+$/u.test(registry.value.active_episode ?? '')
+    || !Object.hasOwn(registry.value.episodes, registry.value.active_episode)
+    || !fields.every(key => Object.hasOwn(row, key))
+    || Object.keys(row).some(key => ![...fields, 'release_preflight_exception'].includes(key))
+    || !['planned', 'in_production', 'published', 'cancelled'].includes(row.status)
+    || !/^ep\d+$/u.test(row.previous_published_episode ?? '') || !['fri', 'wed'].includes(row.slot_type)
+    || row.weekday !== weekdays[new Date(`${row.air_date}T12:00:00Z`).getUTCDay()]
+    || !validException(row.exception) || (row.weekday !== row.slot_type && row.exception === null)) return invalid()
+  if (row.slot_type !== 'fri' || row.episode < 60) return legacyView()
+
+  // hasFridayCopy uses the carousel lifecycle directory, which may be legacy,
+  // research-owned or a repair generation. Unknown lifecycle markers must not
+  // turn an old successful card-jobs receipt into today's result. Full copy /
+  // generation validation belongs to the existing dedicated authority reader.
+  for (const directory of [`data/card-jobs/${episode}`, `data/research-card-jobs/${episode}`]) {
+    for (const marker of ['friday-copy-amendments.jsonl', 'copy-versions', 'current-generation.json', 'generation-protocol.json', 'generation-activation.json']) {
+      const read = readOpsFile(root, `${directory}/${marker}`)
+      if (read.ok || read.reason !== 'MISSING') return unknown('COPY_LIFECYCLE_NOT_EVALUATED', { freshness: 'UNKNOWN' })
+    }
+  }
+  const owner = readOpsJson(root, `data/research-card-jobs/${episode}/owner.json`)
+  if (owner.ok ? Object.keys(owner.value).sort().join(',') !== 'episode,lane,role,schema_version'
+    || owner.value.schema_version !== 'research-card-owner/v1' || owner.value.episode !== episode
+    || owner.value.role !== 'friday_carousel' || owner.value.lane !== 'research-card' : owner.reason !== 'MISSING') {
+    return unknown('COPY_LIFECYCLE_NOT_EVALUATED', { freshness: 'UNKNOWN' })
+  }
+  const exists = relative => { const read = readOpsFile(root, relative); return read.ok || read.reason !== 'MISSING' }
+  if (owner.ok ? exists(`data/card-jobs/${episode}/friday-release.jsonl`)
+    : ['latest.json', 'friday-release.jsonl'].some(name => exists(`data/research-card-jobs/${episode}/${name}`))) {
+    return unknown('COPY_LIFECYCLE_NOT_EVALUATED', { freshness: 'UNKNOWN' })
+  }
+  const read = readOpsJson(root, `data/friday-card-jobs/${episode}/latest.json`)
+  const base = { state: 'UNKNOWN', freshness: 'UNKNOWN' }
+  if (!read.ok) return { ...base, reason: read.reason }
+  base.source = read.source
+  const value = read.value
+  if (value.schema_version !== 'friday-cards-job/v1' || Object.hasOwn(value, 'schema') || value.episode !== episode) {
+    return { ...base, reason: 'SCHEMA_OR_EPISODE_MISMATCH' }
+  }
+  if (value.air_date !== row.air_date) return { ...base, reason: 'FRIDAY_RECEIPT_DATE_MISMATCH' }
+  const jobStatuses = new Set(['CARDS_VERIFIED', 'WAITING_CARD_INPUT', 'DEADLINE_MISSED', 'WORKER_BUSY', 'NOT_DUE', 'NOT_APPLICABLE'])
+  if (!jobStatuses.has(value.status)) return { ...base, reason: 'UNRECOGNIZED_DECLARED_STATUS' }
+  base.declared_status = value.status
+  if (!Array.isArray(value.groups) || value.groups.length !== FRIDAY_CARD_ROLES.length
+    || !FRIDAY_CARD_ROLES.every(role => value.groups.filter(group => object(group) && group.role === role).length === 1)
+    || value.groups.some(group => typeof group.formal !== 'boolean' || typeof group.verified !== 'boolean')) {
+    return { ...base, reason: 'INVALID_FRIDAY_GROUPS' }
+  }
+  const groupStatuses = new Set([...statuses, 'RESEARCH_CARD_SCOPE_VERIFIED', 'WAITING_CARD_INPUT',
+    'WAITING_CARD_OWNER', 'CONTENT_PENDING', 'HOOK_REQUIRED', 'INSPECTION_ERROR', 'WORKER_ERROR',
+    'WORKER_BUSY', 'PROCESS_WAITING', 'RUNNING', 'NOT_DUE', 'NOT_APPLICABLE', 'CHECKING_INPUT',
+    'WAITING_RESEARCH', 'WAITING_EVENT_INPUT', 'WAITING_RAW_DATA', 'RELEASE_BLOCKED',
+    'RELEASE_FROZEN_AWAITING_ATTESTATION', 'RELEASE_ATTESTATION_ATTENTION_REQUIRED'])
+  if (value.groups.some(group => !groupStatuses.has(group.status))) return { ...base, reason: 'UNRECOGNIZED_GROUP_STATUS' }
+  base.groups = FRIDAY_CARD_ROLES.map(role => {
+    const group = value.groups.find(group => group.role === role)
+    return { role, declared_status: group.status, declared_formal: group.formal, declared_verified: group.verified }
+  })
+  base.digest_binding = 'DECLARED_ONLY_NOT_RECOMPUTED'
+  const produced = value.observed_at
+  if (produced == null) return { ...base, produced_at: null, reason: 'PRODUCER_TIME_UNAVAILABLE' }
+  const time = opsTime(produced)
+  if (time === null) return { ...base, produced_at: null, reason: 'INVALID_PROVIDER_TIME' }
+  base.produced_at = produced
+  if (time > now.getTime()) return { ...base, reason: 'FUTURE_PROVIDER_TIME' }
+  if (now.getTime() - time > maxAgeMs) return { ...base, state: 'STALE', freshness: 'STALE', reason: 'EXPIRED' }
+  return { ...base, freshness: 'FRESH', reason: 'FRIDAY_SCOPE_AUTHORITY_NOT_VERIFIED' }
 }
 
 function notionView(root, episode, now, maxAgeMs) {
@@ -302,7 +393,7 @@ export function projectOpsStatus({ podcastDir, episode, now = new Date(), maxAge
       author: laneView(() => receiptView(podcastDir, `data/author-jobs/${episode}/latest.json`, episode, 'podcast-author/v1', now, maxAgeMs)),
       delivery: laneView(() => receiptView(podcastDir, `data/delivery-jobs/${episode}/latest.json`, episode, 'podcast-delivery/v1', now, maxAgeMs)),
     },
-    cards: laneView(() => receiptView(podcastDir, `data/card-jobs/${episode}/latest.json`, episode, null, now, maxAgeMs)),
+    cards: laneView(() => cardsView(podcastDir, episode, now, maxAgeMs)),
     preflight: laneView(() => receiptView(podcastDir, `data/recording-preflight/${episode}/latest.json`, episode, null, now, maxAgeMs)),
     notion,
     owner_exception: laneView(() => ownerView(podcastDir, episode, notion)),

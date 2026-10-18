@@ -85,3 +85,18 @@ test('spawned humanizer gate and its actual patterns are pinned runtime resource
   assert.ok(fridayRuntimeResourceNames().some(resource=>!incomplete.has('podcast/'+resource)))
  }
 })
+
+test('read-only ops entry and its actual imports are pinned alongside the Friday readers',()=>{
+ const names=closure(['podcast/tools/podcast-ops-status.mjs'])
+ const manifest=JSON.parse(fs.readFileSync(path.join(root,'deploy/vm-runtime-manifest.json')))
+ const pins=new Map(manifest.files.map(row=>[row.path,row.sha256]))
+ assert.ok(names.includes('podcast/tools/lib/production-ops-projection.mjs'))
+ assert.ok(names.includes('podcast/tools/lib/production-ops-evidence.mjs'))
+ assert.ok(names.includes('podcast/tools/lib/friday-cards-policy.mjs'))
+ assert.deepEqual(names.filter(name=>!pins.has(name)),[],'ops runtime imports missing from manifest')
+ for(const name of names)assert.equal(pins.get(name),crypto.createHash('sha256').update(fs.readFileSync(path.join(root,name))).digest('hex'),name)
+ for(const omitted of ['podcast/tools/podcast-ops-status.mjs','podcast/tools/lib/production-ops-projection.mjs','podcast/tools/lib/production-ops-evidence.mjs']){
+  const incomplete=new Map(pins);incomplete.delete(omitted)
+  assert.ok(names.some(name=>!incomplete.has(name)),`removed ${omitted} must fail ops coverage`)
+ }
+})

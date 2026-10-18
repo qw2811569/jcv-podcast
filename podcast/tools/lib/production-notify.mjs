@@ -11,6 +11,7 @@ import { spawn, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { loadEpisodeContract } from './episode-contract.mjs'
 import { FRIDAY_PROCESS_TERMINAL_STATUSES } from './research-mainline-statuses.mjs'
+import { FRIDAY_CARD_ROLES } from './friday-cards-policy.mjs'
 import { readTelegramCredentials, telegramTransport, TELEGRAM_CHANNEL } from './telegram-transport.mjs'
 import { readTelegramChannelConfig, safeErrorKind } from './telegram-channel-config.mjs'
 
@@ -192,6 +193,28 @@ export function classifyLaneResult(lane, result = {}) {
     return null
   }
   if (lane === 'cards') {
+    // Preserve ignored transitions before validating notification evidence.
+    if (!CARD_DONE.has(status) && !CARD_UPSTREAM.has(status) && !CARD_CODE.has(status)
+      && !['INPUT_BLOCKED', 'WAITING_CARD_INPUT'].includes(status)) return null
+    const typed = Object.hasOwn(result, 'schema_version') || Object.hasOwn(result, 'schema')
+    const date = typeof result.air_date === 'string' && /^\d{4}-\d{2}-\d{2}$/u.test(result.air_date)
+      ? new Date(`${result.air_date}T12:00:00Z`) : null
+    const future = result.schema_version === 'friday-cards-job/v1' && !Object.hasOwn(result, 'schema')
+      && /^ep[1-9]\d*$/u.test(episode ?? '') && Number(episode.slice(2)) >= 60
+      && date && Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === result.air_date
+      && result.air_date >= '2026-10-23' && date.getUTCDay() === 5
+      && (result.slot_type === undefined || result.slot_type === 'fri')
+      && Array.isArray(result.groups) && result.groups.length === FRIDAY_CARD_ROLES.length
+      && FRIDAY_CARD_ROLES.every(role => result.groups.filter(group => group?.role === role).length === 1)
+    const receipt = future ? `data/friday-card-jobs/${episode}/latest.json` : `data/card-jobs/${episode ?? '<ep>'}/latest.json`
+    const guidance = future ? `Code 讀 ${receipt}；三 scope 原件：data/research-card-jobs/${episode}、data/friday-card-scopes/${episode}/weekly_taiwan_watch、data/friday-card-scopes/${episode}/weekly_event_review；宣告不取代各 scope 驗收。` : null
+    if (typed && (!future || (CARD_DONE.has(status) && (result.formal !== true
+      || result.groups.some(group => group.formal !== true || group.verified !== true
+        || !['CARDS_VERIFIED', 'ALREADY_VERIFIED', 'RESEARCH_CARD_SCOPE_VERIFIED'].includes(group.status)))))) {
+      return { lane, episode, status: 'SETS_INCOMPLETE', kind: 'blocked', owner: 'Code',
+        missing: ['圖卡收據 schema／三 scope 宣告不符；不能宣稱完成'],
+        next: guidance ?? 'Code 核對當版圖卡收據 schema 與原 scope；不得以舊成功收據代替' }
+    }
     // Name every incomplete set first: a generic "repair then sign" notice hid
     // that EP58 下週族群表態 had zero images.
     const sets = Array.isArray(result.sets) ? result.sets : []
@@ -250,13 +273,13 @@ export function classifyLaneResult(lane, result = {}) {
           next: `可檢視圖卡；同時查 ${episode ?? '<ep>'} 的正式 ${terminal} 結算，不得宣稱研究決策完成。` }
       }
       return { lane, episode, status: 'CARDS_VERIFIED', kind: 'done', owner: '本人（可檢視圖卡）', missing: [], url: null,
-        next: `圖卡雙審與 gate 通過；看 data/card-jobs/${episode ?? '<ep>'}/latest.json` }
+        next: guidance ?? `圖卡雙審與 gate 通過；看 ${receipt}` }
     }
     if (CARD_DONE.has(status)) return { lane, episode, status: 'SETS_INCOMPLETE', kind: 'blocked', owner: 'Code', missing: incomplete,
-      next: `收據稱通過但交付母體不齊；Code 讀 data/card-jobs/${episode ?? '<ep>'}/latest.json，不得宣稱整集圖卡完成` }
+      next: guidance ?? `收據稱通過但交付母體不齊；Code 讀 ${receipt}，不得宣稱整集圖卡完成` }
     if (status === 'INPUT_BLOCKED') return { lane, episode, status, kind: 'blocked', owner: 'Code（來源綁定）',
       missing: [...incomplete, ...list(result.input_errors?.length ? result.input_errors : result.error ?? result.errors), ...failedSteps(result)],
-      next: result.next_action ?? `Code 查 data/card-jobs/${episode ?? '<ep>'}/latest.json 的來源差異；不重抓原料` }
+      next: guidance ?? result.next_action ?? `Code 查 ${receipt} 的來源差異；不重抓原料` }
     if (status === 'WAITING_CARD_INPUT') {
       const waiting = (result.waiting_inputs ?? []).flatMap(w => list(w.missing))
       const needsMainline = waiting.some(item => /research-mainline-shadow-(?:issuance|settlement)/u.test(item))
@@ -265,18 +288,18 @@ export function classifyLaneResult(lane, result = {}) {
         owner: needsMainline ? '研究主線（Codex＋Claude）'
           : needsEditorial ? '上游企劃（Codex＋Claude）' : 'Code（週五 release lane）',
         missing: [...incomplete, ...waiting],
-        next: needsMainline
+        next: guidance ?? (needsMainline
           ? `研究主線尚無正式發行；release 不會代寫。${Number(String(episode ?? '').replace(/^ep/u, '')) >= 60
             ? 'EP60 起週五休市不取消選股，依官方日曆以當週最後開市日收盤結算；'
             : '依當版政策核對官方日曆；'}截止前須完成經驗證的 STOCK／CASH，逾時依規登記 MISSED／VOID，不能補造推薦。`
           : needsEditorial
             ? result.next_action ?? '主筆補當集受眾簡報；圖卡下個 tick 接續，稿件與錄音不等圖卡。'
-            : result.next_action ?? 'Code 產出缺少的上游檔後，圖卡由下一個 tick 自動接續' }
+            : result.next_action ?? 'Code 產出缺少的上游檔後，圖卡由下一個 tick 自動接續') }
     }
     if (CARD_UPSTREAM.has(status)) return { lane, episode, status, kind: 'blocked', owner: '盤後原料／主筆研究', missing: [...incomplete, ...list(result.error ?? result.errors), ...failedSteps(result)],
-      next: result.next_action ?? `上游原料或研究包備妥後，圖卡由下一個 tick 自動接手；檢查紀錄在 data/card-jobs/${episode ?? '<ep>'}/` }
+      next: guidance ?? result.next_action ?? `上游原料或研究包備妥後，圖卡由下一個 tick 自動接手；檢查紀錄在 data/card-jobs/${episode ?? '<ep>'}/` }
     if (CARD_CODE.has(status)) return { lane, episode, status, kind: 'blocked', owner: 'Code', missing: [...incomplete, ...list(result.error ?? result.errors ?? result.changed), ...failedSteps(result)],
-      next: result.next_action ?? (status === 'WORKER_ERROR'
+      next: guidance ?? result.next_action ?? (status === 'WORKER_ERROR'
         ? 'Code 查當輪 production tick 的 error；latest.json 可能仍是上輪成功回執，不得把它當本輪完成。'
         : `Code 讀 data/card-jobs/${episode ?? '<ep>'}/latest.json 與當輪 log 修復`) }
     return null
