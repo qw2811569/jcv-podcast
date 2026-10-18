@@ -26,6 +26,7 @@ TOOLS = [PILOT/'ep65-data-operator.py', PILOT/'ep65-data-export.py', PILOT/'ep65
          Path('podcast/tools/ep65-package-proof.py'), Path('podcast/tools/ep65-app-reading.py'),
          Path('podcast/tools/ep65-distribution.py')]
 TZ = ZoneInfo('Asia/Taipei')
+READING_ATTACHMENT_LIMIT = 16 * 1024 * 1024
 
 def need(ok, code):
     if not ok: raise ValueError(code)
@@ -130,8 +131,8 @@ def execute(root, pins_path, output, run=None, expected_sha=None, collect=False)
         write(output/(name+'.exit.json'),raw({'exit_code':call.returncode,'at':stamp()}))
         need(call.returncode == 0, 'STEP_FAILED:'+name)
         return json.loads(call.stdout)
-    def pin(path):
-        b = read(path); evidence.append({'path':str(path),'sha256':sha(b),'bytes':len(b)})
+    def pin(path, limit=4*1024*1024):
+        b = read(path,limit); evidence.append({'path':str(path),'sha256':sha(b),'bytes':len(b)})
     try:
         mode = 'READONLY_NATIVE_COLLECTION' if collect else 'OFFLINE_RECEIPT_REPLAY'
         if collect:
@@ -163,7 +164,8 @@ def execute(root, pins_path, output, run=None, expected_sha=None, collect=False)
         for row in a3['evidence']:
             b = read(row['path']); need(sha(b) == row['sha256'] and len(b) == row['bytes'], 'FINAL_A3_EVIDENCE_DRIFT')
             pin(Path(row['path']))
-        for path in sorted((output/'reading').iterdir()): pin(path)
+        for path in sorted((output/'reading').iterdir()):
+            pin(path,READING_ATTACHMENT_LIMIT if path.suffix.lower() == '.pdf' else 4*1024*1024)
         for path in sorted(output.iterdir()):
             if path.is_file(): pin(path)
         pin(pins_path)

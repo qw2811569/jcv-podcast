@@ -32,8 +32,8 @@ class OrchestrationTests(unittest.TestCase):
         self.pins = self.base/'pins.json'
         self.pins.write_bytes(raw(self.m.source_pins(ENGINE)))
         self.frozen()
-    def frozen(self):
-        seed = self.base/'seed'; self.f.build_run(seed, extra={'ep65/large.txt':b'x'*(800*1024)})
+    def frozen(self, extra=None):
+        seed = self.base/'seed'; self.f.build_run(seed, extra=extra or {'ep65/large.txt':b'x'*(800*1024)})
         doc = json.loads((seed/'native.json').read_bytes())
         doc['exported_at'] = '2026-10-21(Wed) 18:00:00 +0800'
         self.f.seal_run(seed, doc)
@@ -72,6 +72,20 @@ class OrchestrationTests(unittest.TestCase):
             self.assertEqual(sha(Path(row['path']).read_bytes()), row['sha256'])
         after = {str(p.relative_to(self.run)):(sha(p.read_bytes()),p.stat().st_mtime_ns) for p in self.run.rglob('*') if p.is_file()}
         self.assertEqual(before, after)
+    def test_five_mib_pdf_is_pinned_after_all_reading_checks(self):
+        self.base = self.base/'pdf-case'; self.base.mkdir()
+        self.run = self.base/'run'; self.out = self.base/'out'
+        self.frozen({'ep65/evidence.pdf':b'%PDF-1.7\n'+b'x'*(5*1024*1024)})
+        c = self.call(); self.assertEqual(c.returncode, 0, c.stdout+c.stderr)
+        receipt = json.loads((self.out/'ready.json').read_bytes())
+        attachments = list((self.out/'reading').glob('*.pdf'))
+        self.assertEqual(len(attachments), 1)
+        attachment = attachments[0]
+        self.assertEqual(receipt['status'], 'LOCAL_PACKAGE_READING_READY')
+        self.assertEqual(attachment.stat().st_size, 5*1024*1024+9)
+        row = next(row for row in receipt['evidence'] if row['path'] == str(attachment))
+        self.assertEqual(row['bytes'], attachment.stat().st_size)
+        self.assertEqual(row['sha256'], sha(attachment.read_bytes()))
     def test_waiting_exit_zero_never_ready(self):
         waiting = P/'ep65-r5-a-evidence/run'
         c = self.call(run=waiting, pin=sha((waiting/'manifest.json').read_bytes()))
