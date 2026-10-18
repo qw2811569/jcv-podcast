@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {renderWeeklyTaiwanWatchHtml} from '../../tools/lib/weekly-taiwan-watch-render.mjs';
+const dir=path.dirname(fileURLToPath(import.meta.url));
+const series=path.basename(dir);
+const data=JSON.parse(fs.readFileSync(path.join(dir,'card-data.json'),'utf8'));
+const reference=fs.readFileSync(path.resolve(dir,'../../ep62',series,`EP62-${series}.html`),'utf8');
+const css=reference.match(/<style>([\s\S]*?)<\/style>/)[1];
+const status=JSON.parse(fs.readFileSync(path.join(dir,'review-approval.json'),'utf8')).status;
+let html=renderWeeklyTaiwanWatchHtml(data,{reviewStatus:status}).replace(/<style>[\s\S]*?<\/style>/,`<style>${css}</style>`);
+const referenceClasses=[...reference.matchAll(/<section class="([^"]+)"/g)].map(m=>m[1]);
+let classIndex=0;
+html=html.replace(/<section class="[^"]+"/g,()=>`<section class="${referenceClasses[classIndex++]}"`);
+fs.writeFileSync(path.join(dir,`EP64-${series}.html`),html);
+console.log('RENDERED shared DOM + exact EP62 CSS');

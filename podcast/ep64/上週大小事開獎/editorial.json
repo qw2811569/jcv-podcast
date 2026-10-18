@@ -1,0 +1,124 @@
+{
+  "schema_version": "weekly-taiwan-watch-editorial/v3",
+  "scope_id": "weekly_event_review",
+  "episode": "EP64",
+  "window": {
+    "start": "2026-10-12",
+    "end": "2026-10-16",
+    "timezone": "Asia/Taipei"
+  },
+  "calendar_sha256": "116950852769366501b5772ed62fb4925046bc40a3673f190aa7bab0d07f517b",
+  "authored_from": "沿 EP64 已錄稿及既有官方／同日新聞雙證原件；依 R7 本人裁示照常交代投信條件成立、價格未過與材料排序，不以圖卡發布時間降級。不改原 call、錄音、價格或來源原件。；2026-10-18(Sun)本人指定EP62版型重做；僅壓縮卡面文字，凍結事實與判斷不變。",
+  "cover": {
+    "kicker": "材料・台積電指引・法說後收盤",
+    "headline": "台積電指引看增，\n新錢能往前嗎？",
+    "headline_subject": {
+      "event_id": "tw-tsmc-close-check-20261016",
+      "stock_name": "台積電",
+      "stock_code": "2330",
+      "evidence_claim_ids": [
+        "tsmc-guidance-price"
+      ]
+    },
+    "question": "材料先讓位；台積電需求看增，新增資金仍以現金優先。",
+    "scope": "收盤截至 2026-10-16(Fri)",
+    "date_range": "2026-10-12(Mon) 至 2026-10-16(Fri)",
+    "box_label": "這週的取捨",
+    "footer_left": "台灣事件 × 3",
+    "footer_right": "全球事件 × 0｜收盤截至 2026-10-16(Fri)"
+  },
+  "slots": [
+    {
+      "role": "review-1",
+      "event_id": "tw-ccl-trust-check-20261012",
+      "evidence_claim_ids": [
+        "ccl-emc-close-20261013"
+      ],
+      "section": "review",
+      "box_label": "消息之後",
+      "date_label": "2026-10-13(Tue)",
+      "tone": "light",
+      "headline": "投信過關，材料還第一嗎？",
+      "watch": "投信關卡成立；價格未過關。",
+      "details": [
+        {
+          "label": "原先順位",
+          "text": "材料第一。"
+        },
+        {
+          "label": "目前判斷",
+          "text": "組裝＞材料。"
+        },
+        {
+          "label": "下一個檢查",
+          "text": "2026-10-19(Mon)至2026-10-23(Fri)｜外資停止賣超。"
+        }
+      ],
+      "time_label": "2026-10-12(Mon)至2026-10-13(Tue)"
+    },
+    {
+      "role": "review-2",
+      "event_id": "tw-tsmc-conference-20261015",
+      "evidence_claim_ids": [
+        "tsmc-guidance"
+      ],
+      "section": "review",
+      "box_label": "消息之後",
+      "date_label": "2026-10-15(Thu)",
+      "tone": "light",
+      "headline": "台積電指引，需求再墊高？",
+      "watch": "第四季營收指引下緣＞第三季實績。",
+      "details": [
+        {
+          "label": "前季基準",
+          "text": "第三季營收467.2億美元。"
+        },
+        {
+          "label": "目前判斷",
+          "text": "需求看增；股價另看。"
+        },
+        {
+          "label": "下一個檢查",
+          "text": "2027年先進封裝擴產：尚待公司說明。"
+        }
+      ],
+      "time_label": "第三季法說"
+    },
+    {
+      "role": "review-3",
+      "event_id": "tw-tsmc-close-check-20261016",
+      "evidence_claim_ids": [
+        "tsmc-guidance-price"
+      ],
+      "section": "review",
+      "box_label": "消息之後",
+      "date_label": "2026-10-16(Fri)",
+      "tone": "dark",
+      "headline": "股價沒過關，新錢往前嗎？",
+      "watch": "2,420＜2,550元；價格未過關。",
+      "details": [
+        {
+          "label": "前週基準",
+          "text": "2026-10-08(Thu)收盤。"
+        },
+        {
+          "label": "目前判斷",
+          "text": "上市外資買超＋台積電站回門檻 → 高倍數 AI 硬體第一。"
+        },
+        {
+          "label": "下一個檢查",
+          "text": "2026-10-23(Fri)收盤；一項以下 → 現金第一。"
+        }
+      ],
+      "time_label": "法說後收盤"
+    }
+  ],
+  "review": {
+    "status": "approved",
+    "reviewers": [
+      "Codex",
+      "Claude Code"
+    ],
+    "approved_at": "2026-10-18T22:52:54+08:00"
+  }
+}

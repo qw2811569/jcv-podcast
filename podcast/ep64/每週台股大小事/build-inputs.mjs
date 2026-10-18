@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import {fileURLToPath} from 'node:url';
+import {generateWeeklyTaiwanWatchCalendar,serializeJson,loadWeeklyTaiwanWatch,buildWeeklyTaiwanWatch} from '../../tools/lib/weekly-taiwan-watch.mjs';
+const dir=path.dirname(fileURLToPath(import.meta.url));
+const feedRaw=fs.readFileSync(path.join(dir,'calendar-feed.json'),'utf8');
+const calendar=generateWeeklyTaiwanWatchCalendar(JSON.parse(feedRaw),feedRaw);
+const calendarRaw=serializeJson(calendar);
+fs.writeFileSync(path.join(dir,'calendar.json'),calendarRaw);
+const ed=JSON.parse(fs.readFileSync(path.join(dir,'editorial.json'),'utf8'));
+ed.calendar_sha256=crypto.createHash('sha256').update(calendarRaw).digest('hex');
+ed.review=JSON.parse(fs.readFileSync(path.join(dir,'review-approval.json'),'utf8'));
+fs.writeFileSync(path.join(dir,'editorial.json'),serializeJson(ed));
+fs.writeFileSync(path.join(dir,'card-data.json'),serializeJson(buildWeeklyTaiwanWatch(loadWeeklyTaiwanWatch(dir))));
+console.log('BUILT frozen EP64 inputs; no fetch/release');

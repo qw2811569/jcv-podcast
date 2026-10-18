@@ -1,0 +1,114 @@
+{
+  "schema_version": "weekly-taiwan-watch-editorial/v3",
+  "scope_id": "weekly_taiwan_watch",
+  "episode": "EP64",
+  "window": {
+    "start": "2026-10-19",
+    "end": "2026-10-23",
+    "timezone": "Asia/Taipei"
+  },
+  "calendar_sha256": "fcacb9cc11f55bda3974000e9b5c61b1194c1b481372c4a4a4b77951eeaa272d",
+  "authored_from": "raw/ep64-event-forward-register.json兩事件；raw/ep64-broadcast-script.md:85及raw/ep64-audience-brief.json:40每日外資與台積電；休市順延只改review。；2026-10-18(Sun)本人指定EP62版型重做；僅壓縮卡面文字，凍結事實與判斷不變。",
+  "cover": {
+    "kicker": "鴻海會議・穩懋法說",
+    "headline": "每週台股大小事",
+    "question": "新錢排序：現金第一、組裝第二、材料往後排。",
+    "scope": "鴻海・穩懋・台積電",
+    "date_range": "2026-10-19(Mon) 至 2026-10-23(Fri)",
+    "box_label": "本週判讀主軸"
+  },
+  "slots": [
+    {
+      "role": "preview-1",
+      "event_id": "tw-honhai-kgi-meeting-20261020",
+      "evidence_claim_ids": [
+        "honhai-meeting"
+      ],
+      "section": "preview",
+      "tone": "light",
+      "headline": "鴻海會議，組裝能升格嗎？",
+      "watch": "AI 機櫃出貨／毛利：有新數字才升格。",
+      "details": [
+        {
+          "label": "會後觀察窗",
+          "text": "2026-10-20(Tue)收盤至2026-10-23(Fri)收盤。"
+        },
+        {
+          "label": "落後加權",
+          "text": "＞3個百分點 → 組裝＝材料。",
+          "hero": true
+        },
+        {
+          "label": "新錢順位",
+          "text": "現金仍排組裝前面。"
+        }
+      ],
+      "box_label": "重點看什麼",
+      "time_label": "15:00 凱基投資人會議"
+    },
+    {
+      "role": "preview-2",
+      "event_id": "tw-winsemi-q3-conference-20261023",
+      "evidence_claim_ids": [
+        "winsemi-meeting"
+      ],
+      "section": "preview",
+      "tone": "light",
+      "headline": "穩懋毛利率，能到30%嗎？",
+      "watch": "第三季毛利率≥30%＋第四季營收季增。",
+      "details": [
+        {
+          "label": "毛利率未達",
+          "text": "營收守住也不追。",
+          "hero": true
+        },
+        {
+          "label": "股價門檻",
+          "text": "2026-10-23(Fri)收盤至2026-10-27(Tue)收盤，漲幅＞櫃買。"
+        },
+        {
+          "label": "兩關都過",
+          "text": "列入下一輪候選。"
+        }
+      ],
+      "box_label": "重點看什麼",
+      "time_label": "14:00 第三季法說"
+    },
+    {
+      "role": "preview-3",
+      "event_id": "tw-daily-tsmc-check-20261019",
+      "evidence_claim_ids": [
+        "tsmc-reference"
+      ],
+      "section": "preview",
+      "tone": "dark",
+      "headline": "台積電，重回2,550元嗎？",
+      "watch": "上市整體外資買超＋收盤≥2,550元。",
+      "details": [
+        {
+          "label": "兩項皆達",
+          "text": "高倍數 AI 硬體排回第一。",
+          "hero": true
+        },
+        {
+          "label": "一項以下",
+          "text": "現金第一，維持。"
+        },
+        {
+          "label": "反證條件",
+          "text": "外資停賣、高倍數遠勝組裝 → 原排序看錯。"
+        }
+      ],
+      "box_label": "重點看什麼",
+      "time_label": "每日收盤觀察"
+    }
+  ],
+  "review": {
+    "status": "approved",
+    "reviewers": [
+      "Codex",
+      "Claude Code"
+    ],
+    "approved_at": "2026-10-18T22:52:54+08:00"
+  }
+}

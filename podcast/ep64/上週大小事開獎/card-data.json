@@ -1,0 +1,166 @@
+{
+  "schema_version": "weekly-taiwan-watch-card-data/v3",
+  "episode": "EP64",
+  "series": "大小事後來呢",
+  "window": {
+    "start": "2026-10-12",
+    "end": "2026-10-16",
+    "timezone": "Asia/Taipei"
+  },
+  "built_from": {
+    "feed_sha256": "e3e7b5212b253dfa6615bccecf230ef17337c65610e9e7ebfebe8a65da24b58a",
+    "calendar_sha256": "116950852769366501b5772ed62fb4925046bc40a3673f190aa7bab0d07f517b",
+    "editorial_sha256": "1307da3c71826a3a154893c18d827ee155410d736335eb0b0f571a4887633a90"
+  },
+  "cover": {
+    "index": 1,
+    "role": "cover",
+    "kicker": "材料・台積電指引・法說後收盤",
+    "scope": "收盤截至 2026-10-16(Fri)",
+    "date_range": "2026-10-12(Mon) 至 2026-10-16(Fri)",
+    "headline": "台積電指引看增，\n新錢能往前嗎？",
+    "box_label": "這週的取捨",
+    "question": "材料先讓位；台積電需求看增，新增資金仍以現金優先。",
+    "footer_left": "台灣事件 × 3",
+    "footer_right": "全球事件 × 0｜收盤截至 2026-10-16(Fri)",
+    "events": [
+      {
+        "date_label": "2026-10-13(Tue)",
+        "market_label": "台灣",
+        "title": "材料兩日檢查的事後回看",
+        "lens_label": "原先順位",
+        "lens_text": "材料第一。"
+      },
+      {
+        "date_label": "2026-10-15(Thu)",
+        "market_label": "台灣",
+        "title": "台積電第四季指引",
+        "lens_label": "前季基準",
+        "lens_text": "第三季營收467.2億美元。"
+      },
+      {
+        "date_label": "2026-10-16(Fri)",
+        "market_label": "台灣",
+        "title": "台積電法說後收盤複核",
+        "lens_label": "前週基準",
+        "lens_text": "2026-10-08(Thu)收盤。"
+      }
+    ]
+  },
+  "cards": [
+    {
+      "index": 2,
+      "role": "review-1",
+      "event_id": "tw-ccl-trust-check-20261012",
+      "evidence_claim_ids": [
+        "ccl-emc-close-20261013"
+      ],
+      "market": "taiwan",
+      "section": "review",
+      "date_label": "2026-10-13(Tue)",
+      "time_label": "2026-10-12(Mon)至2026-10-13(Tue)",
+      "title": "材料兩日檢查的事後回看",
+      "headline": "投信過關，材料還第一嗎？",
+      "fact": "台光電（2383）｜2026-10-13(Tue)收盤近跌停。",
+      "box_label": "消息之後",
+      "watch": "投信關卡成立；價格未過關。",
+      "details": [
+        {
+          "label": "原先順位",
+          "text": "材料第一。"
+        },
+        {
+          "label": "目前判斷",
+          "text": "組裝＞材料。"
+        },
+        {
+          "label": "下一個檢查",
+          "text": "2026-10-19(Mon)至2026-10-23(Fri)｜外資停止賣超。"
+        }
+      ],
+      "uncertainty": null,
+      "source_labels": [
+        "官方：證交所",
+        "交叉：MoneyDJ"
+      ],
+      "footer_note": null,
+      "tone": "light"
+    },
+    {
+      "index": 3,
+      "role": "review-2",
+      "event_id": "tw-tsmc-conference-20261015",
+      "evidence_claim_ids": [
+        "tsmc-guidance"
+      ],
+      "market": "taiwan",
+      "section": "review",
+      "date_label": "2026-10-15(Thu)",
+      "time_label": "第三季法說",
+      "title": "台積電第四季指引",
+      "headline": "台積電指引，需求再墊高？",
+      "fact": "台積電（2330）｜第四季營收523至543億美元，毛利率65至67%。",
+      "box_label": "消息之後",
+      "watch": "第四季營收指引下緣＞第三季實績。",
+      "details": [
+        {
+          "label": "前季基準",
+          "text": "第三季營收467.2億美元。"
+        },
+        {
+          "label": "目前判斷",
+          "text": "需求看增；股價另看。"
+        },
+        {
+          "label": "下一個檢查",
+          "text": "2027年先進封裝擴產：尚待公司說明。"
+        }
+      ],
+      "uncertainty": null,
+      "source_labels": [
+        "官方：SEC",
+        "交叉：經濟日報"
+      ],
+      "footer_note": null,
+      "tone": "light"
+    },
+    {
+      "index": 4,
+      "role": "review-3",
+      "event_id": "tw-tsmc-close-check-20261016",
+      "evidence_claim_ids": [
+        "tsmc-guidance-price"
+      ],
+      "market": "taiwan",
+      "section": "review",
+      "date_label": "2026-10-16(Fri)",
+      "time_label": "法說後收盤",
+      "title": "台積電法說後收盤複核",
+      "headline": "股價沒過關，新錢往前嗎？",
+      "fact": "台積電（2330）｜法說後第一個收盤。",
+      "box_label": "消息之後",
+      "watch": "2,420＜2,550元；價格未過關。",
+      "details": [
+        {
+          "label": "前週基準",
+          "text": "2026-10-08(Thu)收盤。"
+        },
+        {
+          "label": "目前判斷",
+          "text": "上市外資買超＋台積電站回門檻 → 高倍數 AI 硬體第一。"
+        },
+        {
+          "label": "下一個檢查",
+          "text": "2026-10-23(Fri)收盤；一項以下 → 現金第一。"
+        }
+      ],
+      "uncertainty": null,
+      "source_labels": [
+        "官方：證交所",
+        "交叉：中央社／MoneyDJ"
+      ],
+      "footer_note": null,
+      "tone": "dark"
+    }
+  ]
+}
