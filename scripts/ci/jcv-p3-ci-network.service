@@ -1,0 +1,11 @@
+[Unit]
+Description=P3 UID network deny, after existing CI network restore
+After=jcv-ci-network.service
+Requires=jcv-ci-network.service
+Before=jcv-p3-ci-control.service jcv-p3-ci-runner.service
+[Service]
+Type=oneshot
+ExecStart=/bin/bash /opt/jcv-p3-ci/p3-network.sh
+RemainAfterExit=yes
+[Install]
+WantedBy=multi-user.target
