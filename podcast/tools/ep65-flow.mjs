@@ -186,6 +186,11 @@ function verifyCandidate(root, c) {
   if (m.candidate === 'B') requireValue(sha(bytes(directory(root), `${c.relative}/submission.json`)) === m.submission_sha256, 'APP_SUBMISSION_ORIGINAL_CHANGED')
   return m
 }
+function requireNoRetirement(root, arm) {
+  const file = path.join(directory(root), 'review-producers', `${arm}-retirement.json`)
+  safeDirectory(path.dirname(file))
+  requireValue(!fs.lstatSync(file, { throwIfNoEntry: false }), 'WORKSPACE_RETIREMENT_ACTIVE', 409)
+}
 function candidateText(root, c, name) { return bytes(directory(root), `${c.relative}/${name}`).toString('utf8') }
 function register(root, manifestPath, { author = false, registrationOwner = null } = {}) {
   protectedEpisode(root)
@@ -193,6 +198,7 @@ function register(root, manifestPath, { author = false, registrationOwner = null
   const source = path.dirname(path.resolve(manifestPath)); safeDirectory(source)
   const raw = bytes(source, path.basename(manifestPath)); const m = JSON.parse(raw)
   requireValue(m.episode === 'ep65' && ['A', 'B'].includes(m.candidate), 'CANDIDATE_EPISODE_OR_ARM_INVALID')
+  requireNoRetirement(root, m.candidate)
   requireValue((author && m.candidate === 'A' && m.schema === 'ep65-flow-author/1') || (!author && m.candidate === 'B' && m.schema === 'jcv-ep65-app-intake/1'), 'AUTHOR_ONLY_CAPTURE_OR_APP_INTAKE_REQUIRED')
   requireValue(m.package_sha256 === config.packageSha && m.skill_zip_sha256 === config.skillSha, 'CANDIDATE_PACKAGE_OR_SKILL_MISMATCH')
   requireValue([0, 1].includes(m.revision), 'REVISION_LIMIT')
@@ -277,6 +283,7 @@ function register(root, manifestPath, { author = false, registrationOwner = null
 export function registerCandidate({ root, manifestPath, registrationOwner = null }) { return register(root, manifestPath, { registrationOwner }) }
 export function captureAuthor({ root, revision = 0, inspect = inspectCoworkHandoff }) {
   protectedEpisode(root)
+  requireNoRetirement(root, 'A')
   const { config, state } = load(root)
   requireValue([0, 1].includes(revision), 'REVISION_LIMIT')
   const output = path.join(directory(root), 'author-capture', `r${revision}`)
@@ -423,6 +430,7 @@ function frozenWeeklySource(root, required = false) {
 }
 function loadConfigOnly(root) { return { config: json(regular(directory(root), 'config.json')) } }
 function candidateContext(root, state, c, extra) {
+  requireNoRetirement(root, c.arm)
   const previous = verifyCandidate(root, c)
   const m = { ...previous, ...extra, context_parent_subject_sha256: c.contentSha }
   m.subject_sha256 = candidateSubject(m)
@@ -436,6 +444,7 @@ function candidateContext(root, state, c, extra) {
   return state.candidates[c.arm]
 }
 function revisedCandidate(root, config, state, c, input, actor) {
+  requireNoRetirement(root, c.arm)
   requireValue(c.revision === 0 && state.histories[c.arm].length === 1, 'REVISION_LIMIT', 409)
   const draft = input.draft ?? candidateText(root, c, FILES[0])
   requireValue(typeof draft === 'string' && draft.trim() && !draft.includes('\0') && Buffer.byteLength(draft) <= 512 * 1024, 'DRAFT_INVALID_OR_TOO_LARGE', 413)
@@ -496,6 +505,103 @@ function gateReceiptCurrent(root, c, config) {
   } catch { return false }
 }
 function gateCurrent(root, c, config) { return c.checks.status === 'PASS' && gateReceiptCurrent(root, c, config) }
+
+// Completed projection retirement has one durable authority across all file commits.
+function retirementFile(root, rel) {
+  safeDirectory(root)
+  const p = regular(root, rel)
+  requireValue(fs.lstatSync(p).nlink === 1, 'WORKSPACE_RETIREMENT_LINKED', 409)
+  return bytes(root, rel)
+}
+function retireUnlink(root, rel) {
+  if (!fs.existsSync(path.join(root, rel))) return
+  retirementFile(root, rel); fs.unlinkSync(regular(root, rel))
+  const fd = fs.openSync(path.dirname(path.join(root, rel)), 'r')
+  try { fs.fsyncSync(fd) } finally { fs.closeSync(fd) }
+}
+function workspacePins(target, rel = '') {
+  const out = {}
+  function walk(dir) {
+    safeDirectory(path.join(target, dir))
+    for (const e of fs.readdirSync(path.join(target, dir), { withFileTypes: true })) {
+      const p = dir ? `${dir}/${e.name}` : e.name
+      requireValue(!e.isSymbolicLink(), 'WORKSPACE_RETIREMENT_LINKED', 409)
+      if (e.isDirectory()) walk(p)
+      else out[p] = sha(retirementFile(target, p))
+      requireValue(Object.keys(out).length <= LIMITS.treeFiles, 'WORKSPACE_RETIREMENT_TOO_LARGE')
+    }
+  }
+  walk(rel); return out
+}
+function retirementCandidates(root, arm, candidates) {
+  const base = directory(root)
+  for (const candidate of candidates) {
+    const manifest = verifyCandidate(root, candidate)
+    requireValue(manifest.candidate === arm, 'WORKSPACE_RETIREMENT_CANDIDATE_ARM_DRIFT', 409)
+    retirementFile(base, `${candidate.relative}/manifest.json`)
+    for (const f of manifest.files) retirementFile(base, `${candidate.relative}/${f.path}`)
+    if (arm === 'B') retirementFile(base, `${candidate.relative}/submission.json`)
+  }
+}
+function resumeRetirement(root, arm, config, c, values, activePath) {
+  const base = directory(root), pointer = JSON.parse(retirementFile(base, activePath))
+  requireValue(pointer.schema === 'ep65-workspace-retirement-pointer/1' && HASH.test(pointer.planSha), 'WORKSPACE_RETIREMENT_POINTER_DRIFT', 409)
+  const planRaw = retirementFile(base, `review-producers/history/retirement-${pointer.planSha}.json`)
+  requireValue(sha(planRaw) === pointer.planSha, 'WORKSPACE_RETIREMENT_PLAN_DRIFT', 409)
+  const plan = JSON.parse(planRaw), target = config.gateRoots[arm]
+  requireValue(plan.schema === 'ep65-workspace-retirement/1' && plan.ownerRoot === root && plan.arm === arm && plan.workspace === path.resolve(target) && plan.packageSha === config.packageSha && plan.newSubject === c.contentSha && plan.newRelative === c.relative, 'WORKSPACE_RETIREMENT_IDENTITY_DRIFT', 409)
+  const old = verifyCandidate(root, { relative: plan.oldRelative, contentSha: plan.prior.subjectSha })
+  requireValue(old.candidate === arm && old.package_sha256 === config.packageSha, 'WORKSPACE_RETIREMENT_OLD_DRIFT', 409)
+  retirementCandidates(root, arm, [{ relative: plan.oldRelative, contentSha: plan.prior.subjectSha }, c])
+  const oldValues = new Map(values)
+  for (const [name, targets] of [[FILES[0], ['ep65/draft.md', 'ep65/cowork/staged/broadcast-script.md']], [FILES[2], ['ep65/title-and-description.md', 'ep65/cowork/staged/title-and-description.md']], [FILES[1], ['ep65/cowork/review.md']]]) {
+    const b = retirementFile(base, `${plan.oldRelative}/${name}`)
+    for (const rel of targets) oldValues.set(rel, b)
+  }
+  const oldHashes = Object.fromEntries([...oldValues].map(([rel, b]) => [rel, sha(b)]))
+  const receipt = { subjectSha: c.contentSha, packageSha: config.packageSha, workspace: path.resolve(target), files: Object.fromEntries(values.map(([rel, b]) => [rel, sha(b)])), status: 'INPUTS_PREPARED_UNREVIEWED' }
+  requireValue(canonical(plan.prior.files) === canonical(oldHashes) && plan.prior.packageSha === config.packageSha && plan.prior.workspace === path.resolve(target) && canonical(plan.next) === canonical(receipt), 'WORKSPACE_RETIREMENT_RECEIPT_DRIFT', 409)
+  const history = `review-producers/history/${arm}-${plan.prior.subjectSha}`
+  const projectionRaw = retirementFile(base, `${history}.json`), projection = JSON.parse(projectionRaw)
+  const reviewRaw = retirementFile(base, `${history}-review.md`)
+  requireValue(sha(projectionRaw) === plan.projectionSha && sha(reviewRaw) === plan.reviewSha && projection.reviewProjectionSha === plan.reviewSha && projection.schema === 'ep65-candidate-review-projection/1' && projection.ownerRoot === root && projection.arm === arm && projection.subjectSha === plan.prior.subjectSha && projection.packageSha === config.packageSha && projection.candidateRelative === plan.oldRelative && projection.originalReview.path === `${plan.oldRelative}/${FILES[1]}` && projection.originalReview.sha256 === oldHashes['ep65/cowork/review.md'], 'WORKSPACE_RETIREMENT_PROJECTION_DRIFT', 409)
+  requireValue(Array.isArray(projection.generatedSupport) && new Set(projection.generatedSupport.map(f => f.path)).size === projection.generatedSupport.length && canonical(plan.paid) === canonical(workspacePins(target, 'data/delivery-jobs/ep65')), 'WORKSPACE_RETIREMENT_PAID_DRIFT', 409)
+  const projectedOld = { ...oldHashes, 'ep65/cowork/review.md': plan.reviewSha }
+  for (const [rel, h] of Object.entries(projectedOld)) requireValue(plan.oldTree[rel] === h, 'WORKSPACE_RETIREMENT_OLD_TREE_DRIFT', 409)
+  const nextTree = { ...plan.oldTree, ...receipt.files }
+  for (const item of projection.generatedSupport) {
+    requireValue(plan.oldTree[item.path] === item.sha256, 'WORKSPACE_RETIREMENT_SUPPORT_TREE_DRIFT', 409)
+    delete nextTree[item.path]
+  }
+  requireValue(canonical(nextTree) === canonical(plan.newTree) && digest(plan.oldTree) === plan.oldTreeSha && digest(nextTree) === plan.newTreeSha, 'WORKSPACE_RETIREMENT_TREE_PLAN_DRIFT', 409)
+  const currentTree = workspacePins(target)
+  for (const [rel, h] of Object.entries(currentTree)) requireValue(h === plan.oldTree[rel] || h === nextTree[rel], `WORKSPACE_RETIREMENT_UNKNOWN_EDIT:${rel}`, 409)
+  for (const rel of Object.keys(nextTree)) requireValue(Object.hasOwn(currentTree, rel), `WORKSPACE_RETIREMENT_UNKNOWN_MISSING:${rel}`, 409)
+  const currentReceipt = JSON.parse(retirementFile(base, `workspaces/${arm}.json`))
+  requireValue([canonical(plan.prior), canonical(receipt)].includes(canonical(currentReceipt)), 'WORKSPACE_RETIREMENT_MANAGED_DRIFT', 409)
+  // Complete validation before the next mutation; only planned missing support is legal.
+  for (const item of projection.generatedSupport) {
+    requireValue(SUPPORT.some(n => item.path === `ep65/${n}`) && HASH.test(item.sha256), 'WORKSPACE_RETIREMENT_SUPPORT_DRIFT', 409)
+    if (fs.existsSync(path.join(target, item.path))) requireValue(sha(retirementFile(target, item.path)) === item.sha256, 'WORKSPACE_RETIREMENT_OWNER_EDIT', 409)
+  }
+  for (const [rel, b] of values) {
+    const oldSha = rel === 'ep65/cowork/review.md' ? plan.reviewSha : oldHashes[rel]
+    requireValue([oldSha, sha(b)].includes(sha(retirementFile(target, rel))), `WORKSPACE_RETIREMENT_OWNER_EDIT:${rel}`, 409)
+  }
+  for (const [rel, expected] of [[`review-producers/${arm}.json`, plan.projectionSha], [`review-producers/${arm}-self-review.json`, plan.selfIntentSha]]) {
+    if (fs.existsSync(path.join(base, rel))) requireValue(expected && sha(retirementFile(base, rel)) === expected, 'WORKSPACE_RETIREMENT_PRODUCER_DRIFT', 409)
+  }
+  treeDigest(target)
+  for (const item of projection.generatedSupport) retireUnlink(target, item.path)
+  retireUnlink(base, `review-producers/${arm}.json`)
+  for (const [rel, b] of values) if (!retirementFile(target, rel).equals(b)) write(path.join(target, rel), b, true)
+  treeDigest(target)
+  write(path.join(base, `workspaces/${arm}.json`), receipt, true)
+  retireUnlink(base, `review-producers/${arm}-self-review.json`)
+  retireUnlink(base, activePath)
+  return { ok: true, status: 200, ...receipt, recordingReady: false }
+}
+
 export function prepareCandidateWorkspace({ root, arm }) {
   protectedEpisode(root)
   const { config, state } = load(root); const c = state.candidates[arm]
@@ -517,6 +623,8 @@ export function prepareCandidateWorkspace({ root, arm }) {
     [`ep65/cowork/review.md`, bytes(directory(root), `${c.relative}/${FILES[1]}`)],
   ]
   requireValue(new Set(values.map(([p]) => p)).size === values.length, 'WORKSPACE_PACKAGE_MANUSCRIPT_COLLISION')
+  const retirementPath = `review-producers/${arm}-retirement.json`
+  if (fs.existsSync(path.join(directory(root), retirementPath))) return resumeRetirement(root, arm, config, c, values, retirementPath)
   let projection = null
   const projectionPath = `review-producers/${arm}.json`
   const intentPath = `review-producers/${arm}-self-review.json`
@@ -588,10 +696,22 @@ export function prepareCandidateWorkspace({ root, arm }) {
     const history = `review-producers/history/${arm}-${prior.subjectSha}`
     for (const [rel, raw] of [[`${history}.json`, bytes(directory(root), projectionPath)], [`${history}-review.md`, bytes(target, 'ep65/cowork/review.md')]]) {
       if (fs.existsSync(path.join(directory(root), rel))) requireValue(bytes(directory(root), rel).equals(raw), 'WORKSPACE_PROJECTION_HISTORY_DRIFT', 409)
-      else write(path.join(directory(root), rel), raw)
+      else write(path.join(directory(root), rel), raw, true)
     }
-    for (const item of projection.generatedSupport) fs.unlinkSync(regular(target, item.path))
-    fs.unlinkSync(regular(directory(root), projectionPath))
+    const oldRelative = projection.candidateRelative
+    retirementCandidates(root, arm, [{ relative: oldRelative, contentSha: prior.subjectSha }, c])
+    const oldTree = workspacePins(target), newTree = { ...oldTree, ...Object.fromEntries(values.map(([rel, b]) => [rel, sha(b)])) }
+    for (const item of projection.generatedSupport) delete newTree[item.path]
+    const plan = { oldTree, newTree, oldTreeSha: digest(oldTree), newTreeSha: digest(newTree), schema: 'ep65-workspace-retirement/1', ownerRoot: root, arm, workspace: path.resolve(target), packageSha: config.packageSha,
+      oldRelative, newSubject: c.contentSha, newRelative: c.relative, prior,
+      projectionSha: sha(retirementFile(directory(root), projectionPath)), reviewSha: sha(retirementFile(target, 'ep65/cowork/review.md')),
+      selfIntentSha: selfReviewIntent ? sha(retirementFile(directory(root), intentPath)) : null,
+      paid: workspacePins(target, 'data/delivery-jobs/ep65'), next: { subjectSha: c.contentSha, packageSha: config.packageSha, workspace: path.resolve(target), files: Object.fromEntries(values.map(([rel, b]) => [rel, sha(b)])), status: 'INPUTS_PREPARED_UNREVIEWED' } }
+    const planRaw = canonical(plan), planSha = sha(planRaw), planPath = `review-producers/history/retirement-${planSha}.json`
+    if (fs.existsSync(path.join(directory(root), planPath))) requireValue(retirementFile(directory(root), planPath).equals(Buffer.from(planRaw)), 'WORKSPACE_RETIREMENT_PLAN_DRIFT', 409)
+    else write(path.join(directory(root), planPath), planRaw, true)
+    write(path.join(directory(root), retirementPath), { schema: 'ep65-workspace-retirement-pointer/1', planSha }, true)
+    return resumeRetirement(root, arm, config, c, values, retirementPath)
   }
   for (const [rel, b] of values) write(path.join(target, rel), b)
   treeDigest(target)
@@ -646,6 +766,7 @@ export async function adoptSelectedCandidate({ root, plan, expectedPlanSha, main
 }
 export async function runCandidateChecks({ root, arm, profile = 'recording' }) {
   protectedEpisode(root)
+  requireNoRetirement(root, arm)
   const { config, state } = load(root); const c = state.candidates[arm]
   requireValue(c, 'CANDIDATE_MISSING')
   requireValue(profile === 'recording', 'PROFILE_BACKEND_NOT_CONNECTED', 503)
@@ -731,6 +852,7 @@ export async function handleRequest({ root, request, trustedActor = null, now = 
         return state.replay[replayKey].result
       }
       if (request.operation === 'receive_app_candidate') {
+        requireNoRetirement(root, 'B')
         const prepared = appReceiveInput(config, input)
         const current = state.candidates.B
         const recovering = current?.contentSha === prepared.subjectSha && current.revision === input.revision
