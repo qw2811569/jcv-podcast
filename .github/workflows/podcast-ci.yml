@@ -61,6 +61,7 @@ jobs:
         run: |
           python3 podcast/review/claude-app-skills-pilot-2026-10-16/ep65-data-export.test.py
           python3 podcast/review/claude-app-skills-pilot-2026-10-16/ep65-data-operator.test.py
+          python3 podcast/review/claude-app-skills-pilot-2026-10-16/ep65-data-operator-caller.test.py
           python3 podcast/review/claude-app-skills-pilot-2026-10-16/ep65-a3-verify.test.py
           python3 podcast/review/claude-app-skills-pilot-2026-10-16/ep65-a3-ledger.test.py
           python3 podcast/tools/ep65-package-proof.test.py

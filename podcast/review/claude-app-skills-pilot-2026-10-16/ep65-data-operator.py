@@ -149,6 +149,34 @@ def collect_diagnostic(run,prefix,invoke):
  with pathlib.Path(str(prefix)+'-binding.json').open('x') as f:json.dump(binding,f,sort_keys=True);f.write('\n')
  return binding
 
+def collect_with_diagnostic(run,source,invoke):
+ """One bounded read after a proven context-drift failure; re-raise export error."""
+ try:return collect_run(run,source,invoke)
+ except Exception as error:
+  # A timeout is incomplete even if a stale/partial sidecar happens to exist.
+  if isinstance(error,subprocess.TimeoutExpired):raise
+  try:
+   run=pathlib.Path(run).absolute()
+   def read(path,maximum):
+    if path.resolve()!=path or path.is_symlink() or not path.is_file() or path.stat().st_size>maximum:raise ValueError('UNSAFE_EVIDENCE_PATH')
+    return path.read_bytes()
+   if read(run/'export-source.py',len(source))!=source:raise ValueError('SOURCE_TEMPLATE_DRIFT')
+   raw=read(run/'native.json',limits.MAX_NATIVE)
+   transport=json.loads(read(run/'native-transport.json',65536))
+   if (type(transport.get('exitCode')) is not int or transport['exitCode']!=1
+       or transport.get('closedObserved') is not True
+       or transport.get('sourceSha256')!=digest(source)
+       or type(transport.get('outputBytes')) is not int or transport['outputBytes']!=len(raw)
+       or raw.splitlines()[-1:]!=[b'ValueError: SHARED_CONTEXT_DRIFT']):
+    raise ValueError('NATIVE_FAILURE_NOT_PROVEN_CONTEXT_DRIFT')
+   def diagnostic_invoke(sealed,prefix):
+    invoke(sealed,str(prefix.relative_to(run)))
+   collect_diagnostic(run,run/'diagnostic',diagnostic_invoke)
+  except Exception:
+   # Diagnostic failure/old evidence must never replace the original export error.
+   pass
+  raise
+
 def main():
  # Existing operator owns its own credentials; never copy them or create a new endpoint.
  root=P/'ep65-data'
@@ -180,6 +208,6 @@ def main():
   (run/(label+'-operator-stdout.log')).write_text(call.stdout)
   (run/(label+'-operator-stderr.log')).write_text(call.stderr)
   if call.returncode:raise RuntimeError('EXISTING_OPERATOR_FAILED; inspect '+str(run))
- manifest=collect_run(run,source.encode(),invoke)
+ manifest=collect_with_diagnostic(run,source.encode(),invoke)
  print(json.dumps({'status':manifest['status'],'frozen':manifest['frozen'],'manifest':str(run/'manifest.json'),'missing':manifest['missing'],'blockers':manifest['blockers']},ensure_ascii=False))
 if __name__=='__main__':main()
