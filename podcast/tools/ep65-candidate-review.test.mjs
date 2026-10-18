@@ -14,7 +14,7 @@ const put = (r,p,v) => { const f=path.join(r,p);fs.mkdirSync(path.dirname(f),{re
 const read = p => JSON.parse(fs.readFileSync(p,'utf8'))
 const NOW = new Date('2026-10-21T17:00:00+08:00') // Synthetic trusted tick clock; never native time override.
 function fixture(t, { local = false, fence = false } = {}) {
- const root=fs.mkdtempSync(local ? path.join(os.tmpdir(),'ep65-e2-render-fixture-') : path.join(os.tmpdir(),'ep65-review-synthetic-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
+ const root=fs.mkdtempSync(local ? path.join(import.meta.dirname,'../review/claude-app-skills-pilot-2026-10-16/ep65-e2-render-fixture-') : path.join(os.tmpdir(),'ep65-review-synthetic-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
  const script='# EP.65｜合成測試\n## 第一段｜大盤週報＋本週族群榜\n合成市場觀察。\n## 第二段｜追蹤清單中場問責＋本集主題\n合成比較。\n## 第三段｜持倉動作\n合成持倉。'
  const title='## 推薦標題\nEP.65｜合成測試\n## 節目描述\n合成測試並非真內容驗收。'
  const registry={schema_version:1,active_episode:'ep65',episodes:{ep65:{episode:65,air_date:'2026-10-21',weekday:'wed',slot_type:'wed',status:'in_production',previous_published_episode:'ep64',exception:null}}}
