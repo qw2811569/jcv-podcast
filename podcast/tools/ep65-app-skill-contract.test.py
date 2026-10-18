@@ -47,7 +47,12 @@ try {
  for(const [k,name] of [['research','research-pack.md'],['script','broadcast-script.md'],['title','title-and-description.md']]){const p=path.join(root,'ep65/cowork/staged',name);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,sources[k])}
  const file=path.join(root,'ep65/cowork/review.md');const originalReview=fenced(review);fs.writeFileSync(file,originalReview);
  const result=inspect({root,context:{arm:'B',originalReview},now});assert.equal(result.state,'CANDIDATE_SELF_REVIEW_SUPPLIED');assert.equal(fs.readFileSync(file,'utf8'),originalReview);
- const raw=JSON.stringify(review);fs.writeFileSync(file,raw);assert.equal(inspect({root,context:{arm:'B',originalReview:raw},now}).state,'CANDIDATE_SELF_REVIEW_SUPPLIED');assert.equal(fs.readFileSync(file,'utf8'),'```cowork-self-review\n'+raw+'\n```');
+ const raw=JSON.stringify(review);fs.writeFileSync(file,raw);
+ // The supplier now journals its transport projection against the validated
+ // candidate context, as supplied by the real candidate-only caller.
+ const context={arm:'B',ownerRoot:root,subjectSha:hash('SYNTHETIC subject'),packageSha:hash('SYNTHETIC package'),candidate:{relative:'candidates/B/r0-'+hash('SYNTHETIC subject')},originalReview:raw};
+ assert.equal(inspect({root,context,now}).state,'CANDIDATE_SELF_REVIEW_SUPPLIED');assert.equal(fs.readFileSync(file,'utf8'),'```cowork-self-review\n'+raw+'\n```');
+ const intent=JSON.parse(fs.readFileSync(path.join(root,'data/ep65-flow/review-producers/B-self-review.json'),'utf8'));assert.equal(intent.originalSha,hash(raw));assert.equal(intent.fencedSha,hash(fs.readFileSync(file,'utf8')));assert.equal(intent.subjectSha,context.subjectSha);
  assert.equal(inspect({root,context:{arm:'B',originalReview:'只有四問 prose'},now}).state,'CANDIDATE_SELF_REVIEW_BLOCKED');
 } finally {fs.rmSync(root,{recursive:true,force:true})}
 console.log('SYNTHETIC: documented template accepted; 16 validator negatives + supplier fenced/raw/prose verified; NOT native app');
