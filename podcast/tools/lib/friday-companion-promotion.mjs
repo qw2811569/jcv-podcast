@@ -100,6 +100,7 @@ function reviews(c,ledger) {
   const start=timestamp(proof.started_at),end=timestamp(proof.finished_at)
   insist(start>=timestamp(c.manifest.created_at) && end>=start && end<=Date.now(),'REVIEW_TIME')
   const who=single(text,'REVIEWER')
+  insist(['Claude','Codex'].includes(who)&&who.toLowerCase()===proof.provider,'REVIEWER_IDENTITY')
   insist(['Claude','Codex'].includes(who) && single(text,'CARD_REVIEW_VERDICT')==='ACCEPT' && single(text,'CARD_SUBJECT_SHA256')===c.manifest_sha256 && single(text,'CARD_SOURCE_SHA256')===sha(JSON.stringify(ledger.source_sha256)) && single(text,'CARD_REVIEW_RUN_NONCE')===proof.nonce && !nonces.has(proof.nonce),'REVIEW_BINDING')
   insist(typeof proof.findings_path==='string' && proof.findings_path.startsWith(`${c.directory}/`) && !proof.findings_path.startsWith(`${c.directory}/candidates/`) && !ledger.draft_review_paths.includes(proof.findings_path) && !used.has(proof.findings_path),'FINDINGS_PATH')
   const findings=bytes(c.root,proof.findings_path)

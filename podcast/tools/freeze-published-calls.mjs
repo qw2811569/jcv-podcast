@@ -150,9 +150,11 @@ if (fs.existsSync(publicCardDataPath)) {
   }
 }
 let reviewedEvaluation = null
+let reviewedDisclosureOnly = false
 if (publicCardData?.reviewed_presentation) {
   try { reviewedEvaluation = loadReviewedEvaluationDisposition(podcastDir, { required: true }) }
   catch (error) { console.error(`BLOCK: ${error.message}`); process.exit(1) }
+  reviewedDisclosureOnly = reviewedEvaluation.current_issuance.mode === 'disclosure_only'
 }
 const usePublicIssuance = cardDeclaresEditorialLane || policyArg === THESIS_LED_POLICY
 let publicIssuanceContext = null
@@ -604,7 +606,7 @@ if (finalizationGap) {
     process.exit(1)
   }
 }
-if (hybridSelectionContext && !reviewedEvaluation) {
+if (hybridSelectionContext && !reviewedDisclosureOnly) {
   const actualByQuadrant = Object.fromEntries([1, 2, 3, 4].map((quadrant) => [
     `q${quadrant}`,
     calls.filter((call) => call.quadrant === quadrant).map((call) => String(call.code)),
@@ -625,7 +627,7 @@ if (hybridSelectionContext && !reviewedEvaluation) {
   }
 }
 
-if (evidenceSection && !reviewedEvaluation) {
+if (evidenceSection && !reviewedDisclosureOnly) {
   const callCodes = calls.map((call) => call.code)
   if (JSON.stringify(evidenceCodes) !== JSON.stringify(callCodes)) {
     console.error(`BLOCK: 證據頁與四象限點名不同源同序（evidence=${evidenceCodes.join(',')}；calls=${callCodes.join(',')}）`)
@@ -744,7 +746,7 @@ if (matrix) {
   }
 }
 
-if (reviewedEvaluation) {
+if (reviewedDisclosureOnly) {
   if (calls.length || evidenceSection && JSON.stringify(evidenceCodes) !== JSON.stringify(reviewedEvaluation.current_issuance.observation_codes)
       || JSON.stringify(disclosure.map(row=>row.code)) !== JSON.stringify(reviewedEvaluation.current_issuance.observation_codes)
       || disclosure.some(row=>row.scored !== false || row.is_recommendation !== false)) {
@@ -852,7 +854,7 @@ const snapshot = buildFridayPublishedSnapshot({
   priorVersions, assets, calls, disclosure, finalizationGap, THESIS_LED_POLICY,
 })
 // v2 生效前提：本集卡③必須是純回顧，不得有個股級前瞻／行動詞
-if (policyArg === 'quadrants-v2' && !reviewedEvaluation) {
+if (policyArg === 'quadrants-v2' && !reviewedDisclosureOnly) {
   const FORWARD_PATTERNS = [
     // 對未來的指示／建議＝前瞻語
     /下週看[^，。]/, /下週還/, /續買/, /續抱/, /偷偷埋伏/, /最值錢/,
@@ -869,7 +871,7 @@ if (policyArg === 'quadrants-v2' && !reviewedEvaluation) {
   }
 }
 
-const finalizedNoCall = Boolean(reviewedEvaluation ||
+const finalizedNoCall = Boolean(reviewedDisclosureOnly ||
   publicIssuanceContext
   && publicIssuanceContext.finalization.exact_call_ids.length === 0,
 )

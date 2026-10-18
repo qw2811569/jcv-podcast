@@ -117,9 +117,7 @@ export async function runTemporaryLane({ lane, podcastDir = path.resolve(import.
   const registry = readResult(path.join(podcastDir, 'episode-registry.json'))
   const target = runtimeTarget(registry)
   const fridaySlot = registry?.episodes?.[target?.episode]?.slot_type === 'fri'
-  const today = dayTaipei(now)
-  const friday = new Date(`${today}T12:00:00Z`).getUTCDay() === 5
-  const route = lane === 'cards' && today >= '2026-10-23' && friday && fridaySlot && target?.date === today
+  const route = lane === 'cards' && fridaySlot && target?.date >= '2026-10-23'
     ? ['run-friday-cards-job.mjs'] : lanes[lane]
   const [script, ...args] = route
   const shell = script.endsWith('.sh')

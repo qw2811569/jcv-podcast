@@ -41,6 +41,13 @@ for (const [date, slot, wanted] of [
   assert.equal(fs.readFileSync(f.marker, 'utf8'), wanted)
 })
 
+for(const at of ['2026-10-24T00:30:00+08:00','2026-10-25T10:00:00+08:00'])test(`future Friday keeps its coordinator on ${at}`,async t=>{
+  const f=fixture(t,'2026-10-23')
+  const result=await runTemporaryLane({...f,lane:'cards',now:new Date(at),hostname:'jcv-dev',expectedMode:'production-vm'})
+  assert.equal(result.exit_code,0)
+  assert.equal(fs.readFileSync(f.marker,'utf8'),'friday','expired future-Friday episodes cannot enter legacy full production')
+})
+
 test('deadline is a separately pinned lane and wrong writer cannot execute it', async t => {
   const f = fixture(t, '2026-10-23', 'fri', ['friday-cards-deadline'])
   const options = { ...f, lane: 'friday-cards-deadline', now: new Date('2026-10-23T21:00:00+08:00'), expectedMode: 'production-vm' }

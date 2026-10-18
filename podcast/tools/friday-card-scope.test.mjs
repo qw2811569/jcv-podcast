@@ -263,7 +263,7 @@ import { fixtureForEpisode, eventReviewFixture } from './lib/weekly-taiwan-watch
 import { buildWeeklyTaiwanWatch, serializeJson, generateWeeklyTaiwanWatchCalendar, seriesRolesFromCards, seriesProfile, seriesCardFilename, seriesHtmlFilename } from './lib/weekly-taiwan-watch.mjs'
 import { buildManifest, loadEpisodeContract } from './lib/episode-contract.mjs'
 import { carouselAudienceForScope } from './lib/audience-tone-contract.mjs'
-for(const role of ['weekly_taiwan_watch','weekly_event_review'])test(`sealed research -> private final candidate -> exactly one review per provider -> ${role} controlled promotion and real gates`, {timeout:180000},async t=>{
+for(const [role,swapIdentity] of [['weekly_taiwan_watch',false],['weekly_event_review',false],['weekly_taiwan_watch',true]])test(`sealed research -> private final candidate -> exactly one review per provider -> ${role}${swapIdentity?' rejects swapped reviewer identities':' controlled promotion and real gates'}`, {timeout:180000},async t=>{
  const f=await sealedFutureResearch(t,{withPriorFriday:role==='weekly_event_review'}),scope=seriesProfile(role).seriesDirName,calls=[]
  f.write('synthetic-clock.mjs',`const OriginalDate=globalThis.Date;const iso='2026-10-23T10:31:00Z';globalThis.Date=class extends OriginalDate{constructor(...args){super(...(args.length?args:[iso]))}static now(){return new OriginalDate(iso).getTime()}};`)
  const localCore=await import((await import('node:url')).pathToFileURL(path.join(f.root,'tools/run-podcast-card-job.mjs')).href)
@@ -288,16 +288,17 @@ for(const role of ['weekly_taiwan_watch','weekly_event_review'])test(`sealed res
   if(tool.startsWith('launch-')){
    if(prompt.includes('產製階段不作內容接受簽核')){calls.push('production');prepare();fs.appendFileSync(options.log,'SYNTHETIC production without acceptance\n');return {code:0,group_gone:true}}
    const provider=tool==='launch-claude.sh'?'claude':'codex';calls.push(provider)
+   const claimed=swapIdentity?(provider==='claude'?'codex':'claude'):provider
    const candidate=localCore.fridayCompanionCandidateSubject(f.root,'ep60',role),nonce=/CARD_REVIEW_RUN_NONCE: ([a-f0-9]{32})/u.exec(prompt)?.[1];assert.ok(nonce)
    const brief=JSON.parse(fs.readFileSync(path.join(f.root,'ep60/audience-brief.json'))),aud=carouselAudienceForScope(brief,scope)
    const audience={brief_sha256:hash(fs.readFileSync(path.join(f.root,'ep60/audience-brief.json'))),audience_version:brief.audience_version,primary_entry_state:brief.primary_entry_state,scope,audience_binding:aud.audience_binding,named_subject:aud.named_subject,current_conflict:aud.current_conflict,stock_or_financial_payoff:aud.stock_or_financial_payoff,next_public_checkpoint:aud.next_public_checkpoint,canonical_refs:brief.canonical_refs}
    const methods=JSON.parse(fs.readFileSync(path.join(f.root,'ep60/cowork/method-snapshots/manifest.json')))
    const items=Object.fromEntries(['CARD-COPY-04','CARD-COPY-05','CARD-ILLO-02','CARD-PROC-01','CARD-PROC-02','CARD-COVER-02','CARD-AUD-01'].map(key=>[key,{status:'pass',note:`SYNTHETIC ${provider} own ${key} finding, no human acceptance claimed`}]))
    items['CARD-COVER-02']=role==='weekly_taiwan_watch'?{status:'n_a',note:'固定系列 h1 依 CARD-WEEKLY-H1-01 驗；合成fixture，不冒內容審核。'}:{status:'pass',note:'主標：合成消息之後\n具體錨點：本集研究原件\n觀眾問題：價格能否接上\n淘汰平淡候選：資料目錄；沒有衝突'}
-   const findings={schema_version:'friday-companion-human-findings/v1',provider,candidate_manifest_sha256:candidate.manifest_sha256,cards:Object.keys(candidate.outputs).filter(name=>name.endsWith('.png')&&!name.startsWith('240/')).map(name=>({path:name,content:'SYNTHETIC content finding',numbers:'SYNTHETIC per-number finding',view_1080:'SYNTHETIC image review fixture',view_240:'SYNTHETIC image review fixture'})),process:{reviewers:[provider],audited:[...methods.inputs.filter(x=>['audience_and_tone','voice_profile','card_format_system'].includes(x.role)).map(x=>x.snapshot_path),'ep60/audience-brief.json'],audience,items}}
+   const findings={schema_version:'friday-companion-human-findings/v1',provider:claimed,candidate_manifest_sha256:candidate.manifest_sha256,cards:Object.keys(candidate.outputs).filter(name=>name.endsWith('.png')&&!name.startsWith('240/')).map(name=>({path:name,content:'SYNTHETIC content finding',numbers:'SYNTHETIC per-number finding',view_1080:'SYNTHETIC image review fixture',view_240:'SYNTHETIC image review fixture'})),process:{reviewers:[claimed],audited:[...methods.inputs.filter(x=>['audience_and_tone','voice_profile','card_format_system'].includes(x.role)).map(x=>x.snapshot_path),'ep60/audience-brief.json'],audience,items}}
    const dir=`data/friday-card-scopes/ep60/${role}`,raw=serializeJson(findings)
    f.write(`${dir}/${provider}-findings-1.json`,raw)
-   f.write(`${dir}/${provider}-review-1.md`,`SYNTHETIC wrapper fixture; no real model or human review.\nREVIEWER: ${provider==='claude'?'Claude':'Codex'}\nCARD_REVIEW_VERDICT: ACCEPT\nCARD_SUBJECT_SHA256: ${candidate.manifest_sha256}\nCARD_SOURCE_SHA256: ${candidate.research_source_digest}\nCARD_CANDIDATE_SOURCE_SHA256: ${candidate.source_digest}\nCARD_RENDER_SCOPE_SHA256: ${hash(JSON.stringify(localCore.fridayCardOutputHashes(f.root,'ep60',role)))}\nCARD_REVIEW_RUN_NONCE: ${nonce}\nCARD_HUMAN_FINDINGS_SHA256: ${hash(raw)}\n`)
+   f.write(`${dir}/${provider}-review-1.md`,`SYNTHETIC wrapper fixture; no real model or human review.\nREVIEWER: ${claimed==='claude'?'Claude':'Codex'}\nCARD_REVIEW_VERDICT: ACCEPT\nCARD_SUBJECT_SHA256: ${candidate.manifest_sha256}\nCARD_SOURCE_SHA256: ${candidate.research_source_digest}\nCARD_CANDIDATE_SOURCE_SHA256: ${candidate.source_digest}\nCARD_RENDER_SCOPE_SHA256: ${hash(JSON.stringify(localCore.fridayCardOutputHashes(f.root,'ep60',role)))}\nCARD_REVIEW_RUN_NONCE: ${nonce}\nCARD_HUMAN_FINDINGS_SHA256: ${hash(raw)}\n`)
    fs.appendFileSync(options.log,`SYNTHETIC ${provider} launcher original bytes\n`);return {code:0,group_gone:true}
   }
   if(['check-cowork-brief.mjs','check-cowork-staged.mjs'].includes(tool)){
@@ -313,6 +314,15 @@ for(const role of ['weekly_taiwan_watch','weekly_event_review'])test(`sealed res
  const log=fs.readFileSync(path.join(f.root,'data/friday-card-scopes/ep60',role,'attempt-1.log'),'utf8')
  t.diagnostic(JSON.stringify({status:result.status,reason:result.reason,errors:result.input_errors,steps:result.steps,calls,tail:log.slice(-3500)}))
  assert.deepEqual(calls,['production','claude','codex'])
+ if(swapIdentity){
+  assert.equal(result.formal,false,'launcher provider must match the signed reviewer identity')
+  assert.match(result.input_errors?.join(';')??'',/REVIEWER_IDENTITY/u)
+  assert.equal(result.status,'REVIEW_REQUIRED','invalid original reviewers cannot be described as accepted')
+  assert.equal(result.step,'candidate_promotion_blocked')
+  assert.equal(result.owner,'Code（圖卡主責）')
+  assert.deepEqual(fs.readFileSync(path.join(f.root,'ep60/cowork/author-transaction.json')),originalTransaction)
+  return
+ }
  assert.equal(result.status,'CARDS_VERIFIED')
  assert.equal(result.formal,true)
  assert.deepEqual(fs.readFileSync(path.join(f.root,'ep60/cowork/author-transaction.json')),originalTransaction)

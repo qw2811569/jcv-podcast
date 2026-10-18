@@ -40,7 +40,7 @@ import { buildReviewedEvaluationDisposition } from './lib/ep64-reviewed-evaluati
 import { assertReviewedQ4DisclosureMatchesLedger } from './lib/biaotai-disclosure.mjs'
 const digest=bytes=>crypto.createHash('sha256').update(bytes).digest('hex')
 const json=value=>JSON.stringify(value,null,2)+'\n'
-function completeFixture({canonical=true}={}){
+function completeFixture({canonical=true,formal=false}={}){
  const root=fs.mkdtempSync(path.join(os.tmpdir(),'synthetic-reviewed-protocol-'))
  // Exact native historical inputs; only acceptance/owner/attention protocol
  // evidence and the statistics aggregate below are synthetic test material.
@@ -62,13 +62,14 @@ function completeFixture({canonical=true}={}){
  write(root,evidence_refs.official,{stat:'OK',fields:['注意交易資訊'],data:[['','6278','','','','115.10.15']]})
  raw(evidence_refs.news,'SYNTHETIC TEST ONLY 2026-10-16 時報新聞 台表科(6278)於15日遭證交所列入注意股')
  const generated_from=Object.fromEntries(['ep62/published-calls.json','scoring-population.json','verdicts.computed.json','research-mainline-shadow-issuance.json'].map(ref=>[ref,digest(fs.readFileSync(path.join(root,ref.startsWith('ep62/')?ref:`ep64/${ref}`)))]))
- const card={episode:'EP64',draft:true,canonical_frozen_calls_sha256:null,dates:{actual_start:'2026-10-12',as_of:'2026-10-16',selection_slot_date:'2026-10-16'},generated_from,q1_research_issuance:{state:'CASH'},ranking:['6278','8210','3131','6526','8112'].map(code=>({code})),score:{source_episode:'EP62',items:lateCalls.map(({call_id})=>({call_id}))},q4_disclosure:deriveQ4Disclosure(root,{asOf:'2026-10-16',beforeEpisode:'EP64'})}
+ const card={episode:'EP64',draft:true,canonical_frozen_calls_sha256:null,dates:{actual_start:'2026-10-12',as_of:'2026-10-16',selection_slot_date:'2026-10-16'},generated_from,q1_research_issuance:{state:'CASH'},ranking:['6278','8210','3131','6526','8112'].map(code=>({code})),score:{source_episode:'EP62',items:lateCalls.map(({call_id})=>({call_id,...(formal?{verdict:lateResults.find(r=>r.call_id===call_id).verdict}:{})}))},q4_disclosure:deriveQ4Disclosure(root,{asOf:'2026-10-16',beforeEpisode:'EP64'})}
  for(const key of ['published_calls','verdicts'])card.q4_disclosure.record_source[key]=card.q4_disclosure.record_source[key].map(ref=>ref.replace(/^.*?(ep[0-9]+\/)/u,'$1'))
  for(const pair of card.q4_disclosure.opened_pairs)for(const row of pair.calls)row.verdict_file=pair.episode==='EP62'?'ep64/verdicts.computed.json':'ep62/verdicts.computed.json'
  for(const ref of [...card.q4_disclosure.record_source.published_calls,...card.q4_disclosure.record_source.verdicts]){const rel=ref.replace(/^.*?(ep[0-9]+\/)/u,'$1');card.generated_from[ref]=digest(fs.readFileSync(path.join(root,rel)))}
  const original='ep64/reviewed-qualitative/original-card.json'
  write(root,original,card)
  card.reviewed_presentation={schema_version:'friday-reviewed-qualitative-v1',original_card_ref:original,publication:{source_episode:'EP62',published_at:'2026-10-13T01:04:23+08:00',post_url:'https://www.instagram.com/p/DeZuj6fIyn1/',disposition:'not_scored_late_publication'},evidence_refs,attention:{code:'6278',event_date:'2026-10-15',news_date:'2026-10-16',kind:'twse_attention'},roster_codes:card.ranking.map(r=>r.code),evaluation_disposition:{schema_version:'ep64-reviewed-evaluation-v1',mode:'disclosure_only',evaluation_eligible:false}}
+ if(formal){card.reviewed_presentation.evaluation_disposition={schema_version:'ep64-reviewed-evaluation-v2',mode:'formal_scoring',evaluation_eligible:true};card.reviewed_presentation.publication.disposition='scored_per_owner'}
  for(const ref of [original,...Object.values(evidence_refs)])card.generated_from[ref]=digest(fs.readFileSync(path.join(root,ref)))
  write(root,'ep64/下週族群風向/card-data.json',card)
  const disposition=buildReviewedEvaluationDisposition(root,card)
@@ -140,4 +141,23 @@ for(const kind of ['missing published history','missing verdict history','wrong 
   else fs.unlinkSync(path.join(root,ref))
   assert.throws(()=>deriveQ4Disclosure(root,{asOf:'2026-10-23',beforeEpisode:'EP66'}),error=>kind==='wrong history SHA' ? /historical source SHA differs|Q4 history source SHA differs/u.test(error.message) : error.code==='ENOENT' && error.path===path.join(root,ref))
  }finally{fs.rmSync(root,{recursive:true,force:true})}
+})
+
+for(const canonical of [false,true])test(`formal owner settlement keeps EP62 in actual Q4 ${canonical?'canonical':'candidate'} consumer`,()=>{
+ const {root,card,disposition}=completeFixture({canonical,formal:true})
+ try {
+  const before=immutableHashes(root)
+  const ledger=deriveQ4Disclosure(root,{asOf:canonical?'2026-10-23':'2026-10-16',beforeEpisode:canonical?'EP66':'EP64',allowReviewedCandidate:!canonical})
+  assertReviewedQ4DisclosureMatchesLedger(disposition.q4_disclosure,ledger)
+  assert.deepEqual(ledger.historical_record,{published_count:26,opened_count:26,pending_count:0,tie_count:3,effective_denominator:23,hit_count:16,miss_count:7})
+  assert.deepEqual(disposition.historical_exclusion.call_ids,[])
+  if(canonical){
+   const stats=spawnSync(process.execPath,[path.join(import.meta.dirname,'calls-stats.mjs'),'--podcast-dir',root],{encoding:'utf8'})
+   assert.equal(stats.status,0,stats.stderr)
+   assert.match(stats.stdout,/\| EP64 \| 2026-10-16 \| EP62 \| 5 \| 1 \| 3 \| 1 \| 0 \|/u)
+   assert.doesNotMatch(stats.stdout,/不列入統計/u)
+   assert.match(stats.stdout,/\| \*\*累計\*\* \| \*\*29\*\* \|/u)
+  }
+  assert.deepEqual(immutableHashes(root),before)
+ } finally {fs.rmSync(root,{recursive:true,force:true})}
 })

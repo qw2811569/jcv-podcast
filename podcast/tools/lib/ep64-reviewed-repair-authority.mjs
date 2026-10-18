@@ -8,6 +8,8 @@ import { withProductionLock, productionLockPath } from './production-lock.mjs'
 import { acquireGuard, releaseGuard } from '../cowork-session-guard.mjs'
 import { withProducerFlock, assertEp64Idle, treeSnapshot } from './ep64-card-rescue-authority.mjs'
 
+import { REVISION_SCHEMA, REVISION_AUTHORIZATION_SHA, validateRepairRevisionPredecessor, repairRevisionPredecessorSha } from './ep64-repair-revision.mjs'
+
 export const REPAIR_AUTHORIZATION_SHA = '7388b5264bcac2c96fdd966382107fe27a4a8003df1107f5b6bc1dd4435652b7'
 export const REPAIR_DIR = 'data/ep64-reviewed-repair'
 export const REPAIR_ROLES = ['friday_carousel', 'weekly_taiwan_watch', 'weekly_event_review']
@@ -173,11 +175,15 @@ export function readRepairPlan(root, planFile, expectedPlanSha) {
   const bytes = fs.readFileSync(planFile)
   if (!/^[a-f0-9]{64}$/u.test(expectedPlanSha ?? '') || hash(bytes) !== expectedPlanSha) fail('PLAN_SHA')
   const plan = JSON.parse(bytes)
-  if (plan.schema_version !== 'ep64-reviewed-repair/v1' || plan.episode !== 'ep64'
+  const revision = plan.schema_version === REVISION_SCHEMA
+  if ((!revision && plan.schema_version !== 'ep64-reviewed-repair/v1') || plan.episode !== 'ep64'
     || !/^[a-f0-9]{40}$/u.test(plan.deployment_head ?? '') || !/^[a-f0-9]{64}$/u.test(plan.latest_sha256 ?? '')
     || !['subject_sha256', 'source_sha256', 'projection_sha256'].every(k => /^[a-f0-9]{64}$/u.test(plan[k] ?? ''))) fail('PLAN_SCOPE')
+  if (revision) validateRepairRevisionPredecessor(plan.predecessor)
+  else if (Object.hasOwn(plan, 'predecessor')) fail('REVISION_SCHEMA_REQUIRED')
+  const authorizationSha = revision ? REVISION_AUTHORIZATION_SHA : REPAIR_AUTHORIZATION_SHA
   const brief = fs.readFileSync(repairFile(packet, plan.authorization?.path))
-  if (brief.length === 0 || hash(brief) !== REPAIR_AUTHORIZATION_SHA || hash(brief) !== plan.authorization?.sha256) fail('AUTHORIZATION_SHA')
+  if (brief.length === 0 || hash(brief) !== authorizationSha || hash(brief) !== plan.authorization?.sha256) fail('AUTHORIZATION_SHA')
   validateRepairFiles(root, packet, plan.files)
   if (repairPacketDigest(plan.files) !== plan.packet_sha256) fail('PACKET_DIGEST')
   validateRepairInventory(packet, plan.files)
@@ -190,6 +196,7 @@ export function readRepairPlan(root, planFile, expectedPlanSha) {
       || line(text, 'CARD_REVIEW_VERDICT') !== 'ACCEPT' || line(text, 'EP64_REPAIR_PACKET_SHA256') !== plan.packet_sha256
       || line(text, 'CARD_SUBJECT_SHA256') !== plan.subject_sha256 || line(text, 'CARD_SOURCE_SHA256') !== plan.source_sha256
       || line(text, 'CARD_DRAFT_PROJECTION_SHA256') !== plan.projection_sha256) fail(`REVIEW_PROOF ${who}`)
+    if (revision && line(text, 'EP64_REPAIR_PREDECESSOR_SHA256') !== repairRevisionPredecessorSha(plan.predecessor)) fail(`REVISION_REVIEW ${who}`)
     const manualTarget = `data/card-jobs/ep64/reviewed-repair-${plan.packet_sha256}/manual-${who}-review.md`
     const manual = plan.files.find(f => f.path === manualTarget)
     if (!manual || manual.sha256 !== item.sha256) fail(`REVIEW_IMPORT ${who}`)
@@ -246,7 +253,7 @@ export async function withEp64ReviewedRepairAuthority(root, sealed, fn) {
         const protectedRows = {}
         for (const [rel, stamp] of Object.entries(priorSnapshot)) {
           if (stamp === 'directory' || !(rel.startsWith('data/ep64-card-rescue/') || rel.startsWith('data/author-jobs/ep64/')
-            || rel.startsWith('data/card-jobs/ep64/') || rel.startsWith('ep64/cowork/') || /^ep64\/(?:下週族群風向|每週台股大小事|上週大小事開獎)\/render-qa\.json$/u.test(rel) || sealed.plan.files.some(item => item.path === rel))) continue
+            || rel.startsWith('data/card-jobs/ep64/') || rel.startsWith('ep64/cowork/') || /^ep64\/(?:下週族群風向|每週台股大小事|上週大小事開獎)\/render-qa\.json$/u.test(rel) || Object.hasOwn(sealed.plan.predecessor?.outputs ?? {}, rel) || sealed.plan.files.some(item => item.path === rel))) continue
           const bytes = fs.readFileSync(repairFile(root, rel)), digest = hash(bytes)
           const backup = path.join(dir, digest)
           if (!fs.existsSync(backup)) fs.writeFileSync(backup, bytes, { flag: 'wx', mode: 0o600 })
@@ -291,7 +298,7 @@ export function reviewedRepairConfirmDirectory(root, context, prior, binding) {
   const bytes = fs.readFileSync(repairFile(root, `${REPAIR_DIR}/${origin}/plan.json`))
   if (hash(bytes) !== origin) stop()
   const original = JSON.parse(bytes)
-  if (original.schema_version !== 'ep64-reviewed-repair/v1' || original.episode !== 'ep64'
+  if (!['ep64-reviewed-repair/v1', REVISION_SCHEMA].includes(original.schema_version) || original.episode !== 'ep64'
     || ['packet_sha256', 'subject_sha256', 'source_sha256', 'projection_sha256'].some(key => original[key] !== context.plan[key])
     || binding !== hash(JSON.stringify([original.subject_sha256, original.source_sha256, original.projection_sha256]))) stop()
   const dir = path.join(root, 'data/card-jobs/ep64', `reviewed-repair-${origin}`)

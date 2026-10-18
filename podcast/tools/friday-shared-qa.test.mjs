@@ -103,6 +103,23 @@ test(`peer companion QA scope write vs carousel (${when})`,{timeout:600000},asyn
   assert.deepEqual(calls,['production','claude','codex','production','claude','codex','production','claude','codex'])
   const replay=await runFridayCardsJob({...options,worker});assert.equal(replay.formal,true)
   assert.equal(calls.length,9,'no provider rebuy on coordinator rerun')
+  // Legacy shell/API callers must consume the same completed scopes. A live
+  // author transaction cannot turn these already finished cards into debt.
+  const originalStates=Object.fromEntries(['friday_carousel','weekly_taiwan_watch','weekly_event_review'].map(role=>{
+   const directory=role==='friday_carousel'?'data/research-card-jobs/ep60':`data/friday-card-scopes/ep60/${role}`
+   return [directory,fs.readFileSync(path.join(f.root,directory,'latest.json'))]
+  }))
+  const normalCheck=await local.runCardJob({...options,check:true})
+  t.diagnostic('NORMAL_CONSUMER_CHECK '+JSON.stringify({status:normalCheck.status,formal:normalCheck.formal,calls:calls.length}))
+  assert.equal(normalCheck.formal,true,'ordinary read-only API consumes all three existing formal scopes')
+  assert.equal((await local.runCardJob(options)).formal,true,'ordinary API cannot buy a full-episode review')
+  const {productionTick}=await import(pathToFileURL(path.join(f.root,'tools/run-podcast-production-tick.mjs')).href)
+  const ordinaryTick=await productionTick({cards:()=>local.runCardJob(options),delivery:async()=>({status:'NOT_DUE'})})
+  assert.equal(ordinaryTick.cards.formal,true,'original production tick uses the same scope completion')
+  const nextDay=new Date('2026-10-24T10:00:00+08:00')
+  assert.equal((await local.runCardJob({...options,now:nextDay,clock:()=>nextDay,check:true})).formal,true,'next-day debt inspection consumes the original exact scope proofs')
+  for(const [directory,raw]of Object.entries(originalStates))assert.deepEqual(fs.readFileSync(path.join(f.root,directory,'latest.json')),raw,'ordinary completed consumers preserve '+directory)
+  assert.equal(calls.length,9,'ordinary API, tick and next-day checks cannot rebuy models')
   assert.deepEqual(roleCalls,['friday_carousel','weekly_taiwan_watch','weekly_event_review'].flatMap(role=>['production','claude','codex'].map(stage=>({role,stage}))))
   // Completed source/own policy drift must fail without another paid call.
   for(const role of ['friday_carousel','weekly_taiwan_watch','weekly_event_review']){

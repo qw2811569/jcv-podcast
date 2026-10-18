@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readActiveRepairRevision, revisionJobPrior, revisionOwnedSourceMatches } from './lib/ep64-repair-revision.mjs'
 import { IMPLEMENTED_STEPS } from './lib/evaluation-plan.mjs'
 import validateCoworkBriefSchema, {SCHEMA_SHA256 as COWORK_BRIEF_SCHEMA_SHA256} from './vendor/cowork-brief-validator.mjs'
 import { createRequire } from 'node:module'
@@ -391,6 +392,9 @@ export function cardSourceSnapshot(root, ep) {
     files.add(`${ep}/${cardDir}/card-data.json`)
     files.add(`${ep}/${cardDir}/draft-roster-projection.json`)
     files.add(resolveFridayCardLifecycle(root, ep).receipt)
+    if (ep === 'ep64' && regular(root, `data/card-jobs/${ep}/${RELEASE_RECEIPT}`)
+      && fs.readFileSync(path.join(root, `data/card-jobs/${ep}/${RELEASE_RECEIPT}`), 'utf8').includes('\"REVISION_READY\"')
+      && readActiveRepairRevision(root)) files.add(`${ep}/selection-validation-issuance.json`)
   }
   // Only the reviewed EP64 late-publication repair adds this source contract.
   // Older signed cohorts retain their original source identity.
@@ -756,7 +760,9 @@ function releaseStage(root, ep) {
   const file = path.join(root, resolveFridayCardLifecycle(root, ep).receipt)
   if (!regular(root, path.relative(root, file))) return null
   const lines = fs.readFileSync(fridayArtifactFileForPath(file), 'utf8').split('\n').filter(Boolean)
-  return lines.length ? JSON.parse(lines.at(-1)).stage ?? null : null
+  const stage = lines.length ? JSON.parse(lines.at(-1)).stage ?? null : null
+  if (ep === 'ep64' && stage === 'REVISION_READY') { readActiveRepairRevision(root); return null }
+  return stage
 }
 // Every EP60+ Friday verified exit must itself prove the release finished:
 // canonical FROZEN by the producer and the named source transition recorded
@@ -1069,6 +1075,14 @@ export async function runCardJob(options = {}) {
   const root = path.resolve(options.podcastDir ?? DEFAULT_ROOT)
   const current = loadEpisodeContract({ podcastDir: root, episodeArg: options.episodeArg ?? 'auto' })
   const ep = current.episodeArg
+  if(current.slotType==='fri'&&current.episode>=FIRST_GENERIC_RELEASE_EPISODE&&current.registry.air_date>='2026-10-23'&&!hasFridayCopy(root,ep)) {
+    // Every ordinary caller consumes the same role receipts, including debt
+    // inspection after Friday. Never import these cards into legacy FULL.
+    const {runFridayCardsJob}=await import('./run-friday-cards-job.mjs')
+    const {verifyReviewedOnly,...scopeOptions}=options
+    return runFridayCardsJob({...scopeOptions,podcastDir:root,episodeArg:ep,check:Boolean(options.check||verifyReviewedOnly),
+      worker:{inspect:o=>inspectFridayCardScope({...scopeOptions,...o}),run:o=>runFridayCardScope({...scopeOptions,...o})}})
+  }
   let owner, inventory
   try {
     owner = resolveFridayCardLifecycle(root, ep)
@@ -1560,7 +1574,10 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
   let verifiedBeforeAttempt = null
   let inFlight = null
   try {
-  let prior = fs.existsSync(statePath) ? scopedState(read(statePath)) : null
+  const storedPrior = fs.existsSync(statePath) ? scopedState(read(statePath)) : null
+  const revision = reviewedRepair?.plan.schema_version === 'ep64-reviewed-repair-revision/v1' ? readActiveRepairRevision(root) : null
+  let prior = revision && revision.rows.length === 0 && storedPrior?.reviewed_repair_id === revision.predecessor.plan_sha256
+    ? revisionJobPrior(storedPrior) : storedPrior
   if(futureFriday&&!prior&&fs.readdirSync(jobDir).some(name=>/^(?:attempt-\d+\.log|(?:producer|reviewer|claude-review|codex-review)-\d+\.md|companion-content-[a-f0-9]+\.json)$/u.test(name)))return {...base,status:'INPUT_BLOCKED',reason:'scope_receipt_missing',model_calls:0,next_action:'scope已有模型／審核原件但latest缺失；保留原用量，不開新額度。'}
   if (!prior && fullContinuation) {
     const started = path.join(jobDir, 'continuation-started.json')
@@ -1917,7 +1934,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
     return `${methodRead}\n唯讀審核固定最終版面候選 ${candidate.manifest_path}；原兩尺寸圖全在同目錄，依manifest逐張1080與240實看。這是封存pending候選，不能改canonical/candidate/HTML/PNG/card-data/feed/calendar/editorial/source-map，不能寫別人的findings/原文，不執行--init/--sign/--record。沿source-map與research原件逐數字核對，其他scope或稿件不屬本輪。先寫自己具名反證，再讀另一方原文核對分歧。真缺陷就REJECT並CARD_DEFECT定位，不為求過關補造來源。\n自己的findings固定 ${path.relative(root,jobDir)}/<claude|codex>-findings-${attempt}.json，schema_version=friday-companion-human-findings/v1，provider=自己的小寫，candidate_manifest_sha256=${candidate.manifest_sha256}；cards依manifest1080順序逐張{path:候選相對PNG路徑,content:真內容發現,numbers:逐數字原件核對發現,view_1080:真實看發現,view_240:真實看發現}。另process:{reviewers:[自己的小寫],audited:[實際讀過的podcast-relative原件與方法快照],items:依check-card-process.mjs原ITEMS與status/pass或n_a規則逐項自己的真note,audience:依該checker currentAudienceSnapshot同版exact值}。不拿另一人名字填自己的reviewers。寫完findings後才簽其原bytes SHA，不能回頭改已簽findings。\n接受才在自己原文附唯一 REVIEWER: Claude或Codex、CARD_REVIEW_VERDICT: ACCEPT、CARD_SUBJECT_SHA256: ${candidate.manifest_sha256}、CARD_SOURCE_SHA256: ${sourceDigest}、CARD_CANDIDATE_SOURCE_SHA256: ${candidate.source_digest}、CARD_RENDER_SCOPE_SHA256: ${digest(result.candidate_output_sha256)}、CARD_HUMAN_FINDINGS_SHA256: 自己原findings的真SHA；nonce由runner另附，不共用。可用 node tools/run-podcast-card-job.mjs --friday-candidate-subject ${ep} ${companionRole} 唯讀核身分。`
   }
   const finishCompanionCandidate = async () => {
-    const block=(reason,error)=>{result.status='COMPANION_PROMOTION_REQUIRED';result.reason=reason;result.input_errors=error?[error.message]:[];result.model_calls=result.steps.filter(step=>MODEL_STEPS.has(step.label)).length;persist();return result}
+    const block=(reason,error)=>{result.status='REVIEW_REQUIRED';result.reason=reason;result.step=reason;result.owner='Code（圖卡主責）';result.input_errors=error?[error.message]:[];result.model_calls=result.steps.filter(step=>MODEL_STEPS.has(step.label)).length;persist();return result}
     try {
       if(prior?.active_child||prior?.pending_model_launch||result.active_child||result.pending_model_launch||result.model_usage_history_incomplete)return block('candidate_original_review_unsettled')
       const api=await import('./lib/friday-companion-promotion.mjs')
@@ -2461,7 +2478,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
         .concat(resolveFridayCardLifecycle(root, ep).receipt)
       const issues = [
         ...(fullContinuation || draftIsCurrent(root, ep) ? [] : ['card-data.json 不是 draft=true 的草稿']),
-        ...owned.filter(p => !fullContinuation && sourceHashes[p] !== null).map(p => `${p} 在人工接受草稿前已存在`),
+        ...owned.filter(p => !fullContinuation && sourceHashes[p] !== null && !revisionOwnedSourceMatches(revision, p, sourceHashes[p])).map(p => `${p} 在人工接受草稿前已存在`),
         ...[manualClaude, manualCodex].filter(p => !signedDraft(path.join(root, p), subject, sourceDigest, projectionDigest))
           .map(p => `${p} 未對當版草稿（CARD_SUBJECT／CARD_SOURCE／CARD_DRAFT_PROJECTION）簽 ACCEPT`),
         ...[manualClaude, manualCodex].filter(p => !acknowledged(path.join(root, p))).map(p => `${p} 缺 CARD_SOURCE_CHANGE_ACK`),
