@@ -172,7 +172,9 @@
     "tools/vendor/cowork-brief-validator.mjs": "scan-2026-10-03",
     "tools/lib/wednesday-market-projection.mjs": "R059：只核本集 air_date／slot_type、已錄保護與公開市場窗口，不在 registry 多集之間選上一個週五；Friday N/A。",
     "tools/testlib/wednesday-projection-fixture.mjs": "R059 temp fixture：只寫隔離本集 registry 與市場原件，不查前集。",
-    "tools/lib/friday-prereview-qa.mjs": "隔離審前inspection只複製registry交原本集contract/QA/freezer，不自行查找上一個週五。"
+    "tools/lib/friday-prereview-qa.mjs": "隔離審前inspection只複製registry交原本集contract/QA/freezer，不自行查找上一個週五。",
+    "tools/testlib/friday-pair-fixture.mjs": "Synthetic pair fixture pins only one episode and candidate air_date; no previous Friday lookup.",
+    "tools/lib/friday-repair-transaction.mjs": "只讀同集原封存候選的 air_date 驗週五修復截止，不尋找或排序前一週五集。"
   },
   "no_registry_fields": [
     "tools/analyze-pre-spike-chips.py",
@@ -273,6 +275,7 @@
     "tools/lib/friday-carousel-presentation.mjs",
     "tools/lib/friday-release-markers.mjs",
     "tools/lib/friday-runtime-resources.mjs",
+    "tools/lib/friday-typed-repair-findings.mjs",
     "tools/lib/hybrid-quadrant-selection.mjs",
     "tools/lib/market-closure.mjs",
     "tools/lib/market-fetch.mjs",
