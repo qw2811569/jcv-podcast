@@ -30,7 +30,21 @@ class Ledger2324(T.DistributionTests):
   for p in ['/home/chenkuichen/app/jcv-podcast/deploy/never-created-probe.json','/home/chenkuichen/app/jcv-podcast/podcast/review/claude-app-skills-pilot-2026-10-16/ep65-b3-never-created-probe/plan.json','/home/chenkuichen/app/jcv-podcast-formal/deploy/never-created-probe.json']:
    with self.subTest(path=p),self.assertRaisesRegex(ValueError,'CANONICAL_OUTPUT_FORBIDDEN'):m.writable(pathlib.Path(p))
   # Preserve the accepted pilot exception for the executing canonical checkout only.
-  m.PODCAST=m.CANONICAL_PODCAST
-  allowed=m.CANONICAL_PODCAST/'review/claude-app-skills-pilot-2026-10-16/ep65-b3-never-created-probe/plan.json'
+  canonical=self.base/'canonical-fixture/podcast';canonical.mkdir(parents=True)
+  m.CANONICAL_PODCAST=canonical;m.PODCAST=canonical
+  allowed=canonical/'review/claude-app-skills-pilot-2026-10-16/ep65-b3-never-created-probe/plan.json'
   self.assertEqual(m.writable(allowed),allowed)
+ def test_protected_output_rejected_before_any_physical_probe(self):
+  from unittest.mock import patch
+  s=importlib.util.spec_from_file_location('dist_permission',T.TOOL);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
+  for root in [m.CANONICAL_PODCAST.parent,m.FORMAL_PODCAST.parent]:
+   with self.subTest(root=str(root)),patch.object(m,'safe_path',side_effect=PermissionError('synthetic protected path cannot be traversed')):
+    with self.assertRaisesRegex(ValueError,'CANONICAL_OUTPUT_FORBIDDEN'):m.writable(root/'data/never-created')
+ def test_symlink_ancestor_rejected_before_inaccessible_target_leaf(self):
+  s=importlib.util.spec_from_file_location('dist_ancestor',T.TOOL);m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
+  blocked=self.base/'permission-denied';blocked.mkdir();alias=self.base/'permission-alias';alias.symlink_to(blocked,target_is_directory=True)
+  blocked.chmod(0)
+  try:
+   with self.assertRaisesRegex(ValueError,'SYMLINK_FORBIDDEN'):m.writable(alias/'child/never-created')
+  finally:blocked.chmod(0o700)
 if __name__=='__main__':unittest.main(verbosity=2)

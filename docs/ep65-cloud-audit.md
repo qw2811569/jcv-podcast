@@ -30,3 +30,5 @@
 上述 native 目錄是歷史不可改取讀原件，含當時非秘密 profile／source／transport；不作現在環境操作依據。現在操作仍讀主機唯一 AI_CONTEXT 並 check。原09:40 r70/r69 drift收據保留，不與10:48新快照互相覆蓋；frozen=false，不是成功全量取包或可錄證明。
 
 R3 精確 source map：[ep65-flow-r3-subject.json](reviews/ep65-flow-r3-subject.json)。central prepare 同版時核所有 frozen/manuscript 與 managed review/support SHA 後保持原件；換版只處理 exact 代管投影並存歷史，原付費輪次不重置。背景已審候選若 gate 未跑或過期，只補原 checker、不再付費。新20案／原flow34PASS與1skip已跑，真Claude R3及專用CI仍待驗；native/正式流程仍PARTIAL。
+
+R4 為 CI 低權限修正：[三檔 subject](reviews/ep65-flow-r4-subject.json)。[R3 原生 CI 失敗原件](https://github.com/qw2811569/jcv-podcast/actions/runs/39093713409)在 distribution ledger 出現7個 PermissionError；protected roots 現於 filesystem probe 前 lexical 拒絕，symlink先查 ancestor，再查 leaf。原 allowlist 未放寬，正向 canonical fixture 改可讀 temporary clone，原真 canonical/formal 負例保留，新37案零skip通過；待同版專用CI與窄工程審。R3核心8檔byte-equal，原P1修正保留；產品仍PARTIAL。

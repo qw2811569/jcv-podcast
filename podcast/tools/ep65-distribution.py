@@ -58,11 +58,17 @@ def load(b):
         raise ValueError('JSON_INVALID') from None
 
 
-def safe_path(value):
+def absolute_path(value):
     need(isinstance(value, (str, Path)) and Path(value).is_absolute(), 'ABSOLUTE_PATH_REQUIRED')
     p = Path(value)
     need('..' not in p.parts, 'PATH_INVALID')
-    for node in [p, *p.parents]: need(not node.is_symlink(), 'SYMLINK_FORBIDDEN')
+    return p
+
+
+def safe_path(value):
+    p = absolute_path(value)
+    # Inspect ancestors before any descendant can traverse an inaccessible target.
+    for node in [*reversed(p.parents), p]: need(not node.is_symlink(), 'SYMLINK_FORBIDDEN')
     return p
 
 
@@ -96,8 +102,8 @@ def digest_file(path, limit=MAX_ARCHIVE):
 
 def writable(path):
     need(socket.gethostname().split('.')[0] != 'jcv-dev', 'PRODUCTION_HOST_FORBIDDEN')
-    p = safe_path(path)
-    need(p == p.resolve(), 'SYMLINK_FORBIDDEN')
+    # Lexically deny protected roots before probing another account's filesystem.
+    p = absolute_path(path)
     need(not p.is_relative_to(FORMAL_PODCAST.parent), 'CANONICAL_OUTPUT_FORBIDDEN')
     if p.is_relative_to(CANONICAL_PODCAST.parent):
         canonical_pilot = CANONICAL_PODCAST/'review/claude-app-skills-pilot-2026-10-16'
@@ -108,6 +114,8 @@ def writable(path):
         pilot = PODCAST/'review/claude-app-skills-pilot-2026-10-16'
         need(p.is_relative_to(pilot) and p.relative_to(pilot).parts
              and p.relative_to(pilot).parts[0].startswith('ep65-b3-'), 'CANONICAL_OUTPUT_FORBIDDEN')
+    p = safe_path(p)
+    need(p == p.resolve(), 'SYMLINK_FORBIDDEN')
     return p
 
 
