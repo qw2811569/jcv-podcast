@@ -282,7 +282,7 @@ export async function renderCandidateSectorPreview({ root, workspace, contentSha
 // Wednesday scorecard keeps the existing producer, its return basis and layout QA.
 // The caller prepares and authorizes the frozen candidate workspace; this returns
 // a preview row for candidateContext, never a gate result or a formal card.
-export async function renderCandidateWeeklyPreview({ root, workspace, contentSha, authorize }) {
+export async function renderCandidateWeeklyPreview({ root, workspace, contentSha, authorize, correctionSource = null }) {
   ensure(typeof authorize === 'function' && HASH.test(contentSha), 'RENDER_AUTHORIZATION_REQUIRED')
   ensure(fs.realpathSync(workspace).startsWith(`${fs.realpathSync(root)}/data/ep65-flow/sandboxes/`), 'RENDER_ROOT_NOT_ISOLATED')
   authorize()
@@ -293,6 +293,9 @@ export async function renderCandidateWeeklyPreview({ root, workspace, contentSha
   ensure(Array.isArray(data.rows) && data.rows.length > 0 && data.rows.every(r => /^\d{4,5}$/u.test(String(r.code))), 'RENDER_WEEKLY_ROWS_INVALID')
   const correctionRel = 'ep65/correction-display-decisions.json'
   const correction = raw(workspace, correctionRel)
+  ensure(correctionSource === null
+    ? correction === null
+    : correctionSource.path === correctionRel && HASH.test(correctionSource.sha256 ?? '') && Number.isSafeInteger(correctionSource.bytes) && correction !== null && correction.length === correctionSource.bytes && sha(correction) === correctionSource.sha256, 'RENDER_CORRECTION_NOT_FROZEN')
   const sources = { [sourceRel]: source, [correctionRel]: correction }
   const runtimeRel = `data/ep65-flow/render-runtimes/${crypto.randomUUID()}`
   const runtime = path.join(root, runtimeRel)

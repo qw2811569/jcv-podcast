@@ -66,3 +66,15 @@ test('R11 C unisolated or symlinked source is refused before producer', async t 
   const p=path.join(f.workspace,SOURCE);fs.renameSync(p,p+'.saved');fs.symlinkSync(p+'.saved',p)
   await assert.rejects(()=>renderer()(f),/CONSUMER_SYMLINK/)
 })
+
+
+test('R11 M1 correction references require the exact frozen path, bytes and digest before producer',async t=>{
+ const f=fixture(t), rel='ep65/correction-display-decisions.json'
+ const value=JSON.stringify({schema_version:'correction-display-decisions/v1',episode:'EP65',suppressed_corrections:[]})
+ put(f.workspace,rel,value)
+ const ref={path:rel,bytes:Buffer.byteLength(value),sha256:sha(value)}
+ for(const changed of [{...ref,path:'ep65/other.json'},{...ref,bytes:ref.bytes+1},{...ref,sha256:sha('wrong frozen bytes')}]){
+  await assert.rejects(()=>renderer()({...f,correctionSource:changed}),/RENDER_CORRECTION_NOT_FROZEN/)
+ }
+ assert.equal(fs.existsSync(path.join(f.root,'data/ep65-flow/previews')),false)
+})

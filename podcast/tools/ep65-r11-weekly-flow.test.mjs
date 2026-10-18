@@ -5,7 +5,7 @@ import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { createHash } from 'node:crypto'
-import { initializeFlow, registerCandidate, snapshot, handleRequest, candidateSubject } from './ep65-flow.mjs'
+import { initializeFlow, registerCandidate, snapshot, handleRequest, candidateSubject, prepareCandidateWorkspace } from './ep65-flow.mjs'
 
 // SYNTHETIC ONLY: native package integrity + real flow/renderer; no EP65 market
 // facts, model review, recording approval, publication, Notion or network data.
@@ -22,7 +22,7 @@ function put(root, rel, value) {
   fs.writeFileSync(p, typeof value === 'string' || Buffer.isBuffer(value) ? value : JSON.stringify(value))
   return p
 }
-function nativeRun(root, weekly, sector) {
+function nativeRun(root, weekly, sector, correction) {
   const code = `import importlib.util,json,sys
 from pathlib import Path
 from datetime import date
@@ -40,9 +40,11 @@ if sys.argv[3]=='weekly':
  extra['${WEEKLY}']=json.dumps(data,ensure_ascii=False).encode()
 if sys.argv[4]=='sector':
  extra['ep65/sector-board.json']=json.dumps({'schema_version':'sector-board/v1','episode':65,'window':{'baseline_date':'2026-10-19','as_of':'2026-10-20','session_dates':['2026-10-20']},'rows':[{'security':{'stock_id':str(i),'name':'測試'+str(i),'market':'twse','official_industry_name':'合成分類'},'memberships':{'leader_topic_id':'synthetic','leader_topic_label':'測試'},'measures':{'eligible':True,'published_return_pct':float(i-1003)}} for i in range(1000,1010)],'board':{'strong_row_ids':[str(i) for i in range(1009,1002,-1)],'weak_row_ids':['1002','1001','1000'],'leader_topic_ids':['synthetic'],'claims':[{'text':'SYNTHETIC 非真EP65行情'}],'display_precision':2}}).encode()
+if sys.argv[5]=='correction':
+ extra['ep65/correction-display-decisions.json']=json.dumps({'schema_version':'correction-display-decisions/v1','episode':'EP65','suppressed_corrections':[]}).encode()
 manifest,pin=m.build_run(Path(sys.argv[2]),extra=extra)
 print(pin)`
-  const r = spawnSync('python3', ['-c', code, HERE, root, weekly ? 'weekly' : 'missing', sector ? 'sector' : 'none'], {
+  const r = spawnSync('python3', ['-c', code, HERE, root, weekly ? 'weekly' : 'missing', sector ? 'sector' : 'none', correction ? 'correction' : 'none'], {
     shell: false, encoding: 'utf8', timeout: 60000, maxBuffer: 1024 ** 2,
     env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' },
   })
@@ -50,7 +52,7 @@ print(pin)`
   assert.match(r.stdout.trim(), /^[a-f0-9]{64}$/)
   return r.stdout.trim()
 }
-function fixture(t, weekly = true, sector = false) {
+function fixture(t, weekly = true, sector = false, correction = false) {
   // Like the existing native render fixture, stay below the repo for actual
   // producer dependency resolution. Only this unique SYNTHETIC tree is owned.
   const root = fs.mkdtempSync(path.join(HERE, '../review/claude-app-skills-pilot-2026-10-16/ep65-r11-weekly-SYNTHETIC-'))
@@ -59,7 +61,7 @@ function fixture(t, weekly = true, sector = false) {
     fs.rmSync(root, { recursive: true, force: true })
   })
   const packageDirectory = path.join(root, 'package')
-  const packageSha = nativeRun(packageDirectory, weekly, sector)
+  const packageSha = nativeRun(packageDirectory, weekly, sector, correction)
   put(root, 'episode-registry.json', read(packageDirectory, 'sources/episode-registry.json'))
   initializeFlow({ root, packageDirectory, expectedPackageSha: packageSha, expectedSkillSha: sha('SYNTHETIC skill'), gateRoots: { B: path.join(root, 'data/ep65-flow/sandboxes/B') } })
   const values = {
@@ -261,4 +263,29 @@ test('R11 real sequential weekly and sector rendering keeps both current artifac
  for(const preview of m.previews)assert.equal(preview.inputSubjectSha,before.contentSha)
  assert.equal(c.revision,0);assert.equal(state(f).histories.B.length,1)
  assert.equal(c.draft,first.draft);assert.equal(snapshot(f).recordingReady,false)
+})
+
+
+test('R11 M1 rejects a sandbox correction that was absent from the frozen package',async t=>{
+ const f=fixture(t), c=current(f)
+ prepareCandidateWorkspace({root:f.root,arm:'B'})
+ const correction='ep65/correction-display-decisions.json'
+ assert.equal(fs.existsSync(path.join(f.root,'package/sources',correction)),false)
+ put(f.root,'data/ep65-flow/sandboxes/B/'+correction,{schema_version:'correction-display-decisions/v1',episode:'EP65',suppressed_corrections:[]})
+ const before=read(f.root,'data/ep65-flow/state.json')
+ const out=await request(f,'render_card',c,{idempotencyKey:'unfrozen-correction',cardId:'weekly-scorecard'})
+ assert.equal(out.ok,false,JSON.stringify(out))
+ assert.match(out.error,/CORRECTION_NOT_FROZEN/)
+ assert.deepEqual(read(f.root,'data/ep65-flow/state.json'),before)
+ noSuccessfulPreview(f)
+})
+
+test('R11 M1 accepts the exact correction declared in the frozen package', {timeout:120000},async t=>{
+ const f=fixture(t,true,false,true), c=current(f)
+ const expected=sha(read(f.root,'package/sources/ep65/correction-display-decisions.json'))
+ const out=await request(f,'render_card',c,{idempotencyKey:'frozen-correction',cardId:'weekly-scorecard'})
+ assert.equal(out.ok,true,JSON.stringify(out))
+ const latest=current(f), m=doc(f.root,`data/ep65-flow/${latest.relative}/manifest.json`)
+ const proof=doc(f.root,m.previews[0].directory+'/projection.json')
+ assert.equal(proof.correctionSha,expected);assert.equal(out.recordingReady,false)
 })

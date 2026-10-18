@@ -349,12 +349,12 @@ function revisionView(root, state, c) {
   const manifest = verifyCandidate(root, c)
   const cards = (manifest.previews ?? []).map(preview => {
     const id = previewId(preview), contract = PREVIEW_CARDS[id]
-    return { id, title: contract.title, series: contract.series, status: 'PREVIEW_UNREVIEWED', reason: contract.renderable ? '既有renderer預覽；完整正式卡審查未通過' : '已綁候選預覽；此系列重繪producer尚未接線', renderable: contract.renderable, contentSha: c.contentSha }
+    return { id, title: contract.title, series: contract.series, status: 'PREVIEW_UNREVIEWED', reason: contract.renderable ? '圖卡預覽；還沒通過正式檢查' : '已綁候選預覽；此系列重繪producer尚未接線', renderable: contract.renderable, contentSha: c.contentSha }
   })
   for (const id of [...(focus.symbols.length ? ['sector-board'] : []), ...(weeklySource ? ['weekly-scorecard'] : [])]) {
     if (cards.some(card => card.id === id)) continue
     const contract = PREVIEW_CARDS[id]
-    cards.push({ id, title: contract.title, series: contract.series, status: 'NOT_RENDERED', reason: '尚未產生當版預覽；未執行renderer，非正式圖卡', renderable: contract.renderable, contentSha: c.contentSha })
+    cards.push({ id, title: contract.title, series: contract.series, status: 'NOT_RENDERED', reason: '尚未製作這版預覽；還不是正式圖卡', renderable: contract.renderable, contentSha: c.contentSha })
   }
   return { draft, selfReview: candidateText(root, c, FILES[1]), previousDraft, diff, selection: c.focus?.symbols ?? focus.symbols, allowedSymbols: focus.symbols, cards, capabilities: {
     reviseDraft: c.revision === 0, editorialChoice: focus.symbols.length > 0, renderCard: focus.symbols.length > 0 || Boolean(weeklySource),
@@ -395,10 +395,13 @@ function frozenWeeklySource(root, required = false) {
   const { config } = loadConfigOnly(root)
   const rawManifest = bytes(config.packageDirectory, 'manifest.json', null, LIMITS.manifestBytes)
   requireValue(sha(rawManifest) === config.packageSha, 'PACKAGE_SHA_CHANGED')
-  const source = JSON.parse(rawManifest).files.find(f => f.path === 'ep65/weekly-scorecard-2026-10-20-data.json')
+  const manifest = JSON.parse(rawManifest)
+  const source = manifest.files.find(f => f.path === 'ep65/weekly-scorecard-2026-10-20-data.json')
+  const correction = manifest.files.find(f => f.path === 'ep65/correction-display-decisions.json')
   requireValue(source || !required, 'WEEKLY_FROZEN_SOURCE_MISSING:凍結資料包缺少每週對帳單來源', 503)
   if (source) bytes(config.packageDirectory, `sources/${source.path}`, source)
-  return source
+  if (correction) bytes(config.packageDirectory, `sources/${correction.path}`, correction)
+  return source ? { source, correction: correction ?? null } : null
 }
 function loadConfigOnly(root) { return { config: json(regular(directory(root), 'config.json')) } }
 function candidateContext(root, state, c, extra) {
@@ -732,14 +735,14 @@ export async function handleRequest({ root, request, trustedActor = null, now = 
         // Every retained series needs a new real proof against this same parent.
         // Preflight sources before any renderer; never look in canonical for a missing frozen source.
         const allowed = ids.includes('sector-board') ? frozenFocus(root, c) : null
-        if (ids.includes('weekly-scorecard')) frozenWeeklySource(root, true)
+        const weeklyInputs = ids.includes('weekly-scorecard') ? frozenWeeklySource(root, true) : null
         prepareCandidateWorkspace({ root, arm: c.arm })
         const authorize = () => { protectedEpisode(root); verifyPackage(config); verifyCandidate(root, c) }
         const previews = []
         let blocked = null
         for (const id of ids) {
           const preview = id === 'weekly-scorecard'
-            ? await renderCandidateWeeklyPreview({ root, workspace: config.gateRoots[c.arm], contentSha: c.contentSha, authorize })
+            ? await renderCandidateWeeklyPreview({ root, workspace: config.gateRoots[c.arm], contentSha: c.contentSha, authorize, correctionSource: weeklyInputs.correction })
             : await renderCandidateSectorPreview({ root, workspace: config.gateRoots[c.arm], contentSha: c.contentSha, symbols: c.focus?.symbols ?? allowed.symbols, authorize })
           if (preview.status !== 'PREVIEW_UNREVIEWED') { blocked = preview; break }
           previews.push({ ...preview, inputSubjectSha: c.contentSha })
@@ -751,7 +754,7 @@ export async function handleRequest({ root, request, trustedActor = null, now = 
           const next = candidateContext(root, state, c, { previews })
           next.cards = previews.map(preview => {
             const id = previewId(preview), contract = PREVIEW_CARDS[id]
-            return { id, title: contract.title, series: contract.series, status: 'PREVIEW_UNREVIEWED', reason: '既有renderer預覽；完整正式卡審查未通過', renderable: contract.renderable, contentSha: next.contentSha }
+            return { id, title: contract.title, series: contract.series, status: 'PREVIEW_UNREVIEWED', reason: '圖卡預覽；還沒通過正式檢查', renderable: contract.renderable, contentSha: next.contentSha }
           })
           result = { ok: true, status: 200, subjectSha: next.contentSha, cards: next.cards, recordingReady: false, publicationAllowed: false }
         }
