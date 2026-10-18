@@ -85,21 +85,30 @@ function properties(text) {
 }
 
 const directives = (text, key) => [...text.matchAll(new RegExp(`^${key}=(.+)$`, 'gm'))].map(m => m[1])
-const execArgs = text => [...(text ?? '').matchAll(/argv\[\]=([^;]+);\s*ignore_errors=(yes|no)\s*;/gu)]
-  .map(m => ({ argv: m[1].trim(), ignore_errors: m[2] }))
+const execArgs = text => [...(text ?? '').matchAll(/path=([^;]+);\s*argv\[\]=([^;]+);\s*ignore_errors=(yes|no)\s*;/gu)]
+  .map(m => ({ path: m[1].trim(), argv: m[2].trim(), ignore_errors: m[3] }))
+
+function systemctlRead(args) {
+  const result = spawnSync('systemctl', ['--user', ...args],
+    { encoding: 'utf8', timeout: 10000, maxBuffer: 1024 * 1024 })
+  need(result.status === 0 && !result.error, 'SYSTEMD_SHOW_FAILED')
+  return result.stdout
+}
 
 export function verifyInstalledOpsUnits(plan, { unitRoot = path.join(os.homedir(), '.config/systemd/user'),
-  show = name => {
-    const result = spawnSync('systemctl', ['--user', 'show', name, '--no-pager',
-      '--property=LoadState,NeedDaemonReload,FragmentPath,Environment,EnvironmentFiles,UnsetEnvironment,ExecStartPre,ExecStart,ExecStopPost,Unit,TimersCalendar,TimersMonotonic,Persistent,ActiveState,UnitFileState,NextElapseUSecRealtime'],
-    { encoding: 'utf8', timeout: 10000, maxBuffer: 1024 * 1024 })
-    need(result.status === 0 && !result.error, 'SYSTEMD_SHOW_FAILED')
-    return result.stdout
-  } } = {}) {
+  showEnvironment = () => systemctlRead(['show-environment']),
+  show = name => systemctlRead(['show', name, '--no-pager',
+    '--property=LoadState,NeedDaemonReload,FragmentPath,DropInPaths,Environment,EnvironmentFiles,UnsetEnvironment,ExecStartPre,ExecStart,ExecStopPost,Unit,TimersCalendar,TimersMonotonic,Persistent,ActiveState,UnitFileState,NextElapseUSecRealtime']) } = {}) {
   safePath(unitRoot, true)
   for (const file of plan.files) {
     const installed = safePath(path.join(unitRoot, file.path))
     need(fs.readFileSync(installed).equals(file.bytes), 'INSTALLED_BYTES_MISMATCH')
+  }
+  // Manager-inherited values are absent from `show <unit>`. Read them once,
+  // inspect only keys, and never return or log their potentially secret values.
+  for (const line of showEnvironment().split('\n').filter(Boolean)) {
+    const key = /^([A-Za-z_][A-Za-z0-9_]*)=/u.exec(line)?.[1]
+    need(key && !/^(PODCAST_|TELEGRAM_)/u.test(key), 'MANAGER_ENVIRONMENT')
   }
   const results = []
   const services = [...Object.keys(lanes).map(l => `jcv-podcast@${l}.service`), 'jcv-podcast-lane-health.service']
@@ -109,16 +118,19 @@ export function verifyInstalledOpsUnits(plan, { unitRoot = path.join(os.homedir(
     const template = name.startsWith('jcv-podcast@') ? 'jcv-podcast@.service' : name
     need(state.FragmentPath === path.join(unitRoot, template), 'LOADED_FRAGMENT')
     const source = plan.files.find(f => f.path === template).bytes.toString()
+    const dropins = (state.DropInPaths ?? '').trim().split(/\s+/u).filter(Boolean)
+    const expectedDropins = services.includes(name) ? [path.join(unitRoot, `${template}.d/runtime-pin.conf`)] : []
+    need(JSON.stringify(dropins) === JSON.stringify(expectedDropins), 'LOADED_DROPINS')
     if (services.includes(name)) {
       // systemctl omits empty array properties (EnvironmentFiles/Exec*) entirely.
       need(!(state.EnvironmentFiles ?? '') && !(state.UnsetEnvironment ?? ''), 'LOADED_ENVIRONMENT')
-      for (const [key, value] of Object.entries({ PODCAST_VM_MANIFEST_SHA256: plan.manifest_sha256,
-        PODCAST_VM_CONFIG_SHA256: plan.config_sha256, PODCAST_NOTIFY_ISOLATE_SECONDARY: '1' })) {
-        const values = [...(state.Environment ?? '').matchAll(new RegExp(`(?:^|\\s)${key}=([^\\s]+)`, 'g'))].map(m => m[1])
-        need(values.length === 1 && values[0] === value, 'LOADED_ENVIRONMENT')
-      }
+      const expectedEnv = [...directives(source, 'Environment'), `PODCAST_VM_MANIFEST_SHA256=${plan.manifest_sha256}`,
+        `PODCAST_VM_CONFIG_SHA256=${plan.config_sha256}`].sort()
+      const actualEnv = (state.Environment ?? '').trim().split(/\s+/u).filter(Boolean).sort()
+      need(JSON.stringify(actualEnv) === JSON.stringify(expectedEnv), 'LOADED_ENVIRONMENT')
       for (const key of ['ExecStartPre', 'ExecStart', 'ExecStopPost']) {
-        const expected = directives(source, key).map(s => ({ argv: s.replace(/^-/, '').replaceAll('%i', name.slice('jcv-podcast@'.length, -'.service'.length)),
+        const expected = directives(source, key).map(s => ({ path: s.replace(/^-/, '').split(/\s+/u)[0],
+          argv: s.replace(/^-/, '').replaceAll('%i', name.slice('jcv-podcast@'.length, -'.service'.length)),
           ignore_errors: s.startsWith('-') ? 'yes' : 'no' }))
         need(JSON.stringify(execArgs(state[key])) === JSON.stringify(expected), 'LOADED_EXEC')
       }

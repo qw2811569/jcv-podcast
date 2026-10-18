@@ -26,7 +26,8 @@ async function installed(t) {
     const template = name.startsWith('jcv-podcast@') ? 'jcv-podcast@.service' : name
     const source = plan.files.find(f => f.path === template).bytes.toString()
     const state = { LoadState: 'loaded', NeedDaemonReload: 'no', FragmentPath: path.join(unitRoot, template),
-      Environment: `PODCAST_VM_MANIFEST_SHA256=${manifestSha()} PODCAST_VM_CONFIG_SHA256=${configSha} PODCAST_NOTIFY_ISOLATE_SECONDARY=1 SECRET_LOCAL_VALUE=do-not-print`,
+      Environment: [...directives(source, 'Environment'), `PODCAST_VM_MANIFEST_SHA256=${manifestSha()}`, `PODCAST_VM_CONFIG_SHA256=${configSha}`].join(' '),
+      DropInPaths: name.endsWith('.service') ? path.join(unitRoot, `${template}.d/runtime-pin.conf`) : '',
       ActiveState: 'inactive', UnitFileState: 'disabled', NextElapseUSecRealtime: '',
       EnvironmentFiles: '', UnsetEnvironment: '', Persistent: 'no',
       Unit: directives(source, 'Unit')[0] ?? '',
@@ -38,7 +39,7 @@ async function installed(t) {
     states[name] = state
   }
   const show = name => Object.entries(states[name]).map(([k, v]) => `${k}=${v}`).join('\n')
-  return { plan, unitRoot, states, show, verify: () => verifyInstalledOpsUnits(plan, { unitRoot, show }) }
+  return { plan, unitRoot, states, show, verify: () => verifyInstalledOpsUnits(plan, { unitRoot, show, showEnvironment: () => '' }) }
 }
 
 test('CLI stages the four accepted units and separate template/health pins without activating anything', t => {
@@ -93,7 +94,7 @@ test('systemctl show repeats each timer expression on its own property line', as
   const { verifyInstalledOpsUnits } = await import('./prepare-production-ops-units.mjs')
   const show = name => fixture.show(name).replaceAll(' } { OnCalendar=', ' }\nTimersCalendar={ OnCalendar=')
     .replaceAll(' } { OnUnitActiveUSec=', ' }\nTimersMonotonic={ OnUnitActiveUSec=')
-  assert.equal(verifyInstalledOpsUnits(fixture.plan, { unitRoot: fixture.unitRoot, show }).ok, true)
+  assert.equal(verifyInstalledOpsUnits(fixture.plan, { unitRoot: fixture.unitRoot, show, showEnvironment: () => '' }).ok, true)
 })
 
 test('systemctl omits empty array properties even with --all', async t => {
@@ -113,6 +114,13 @@ for (const [name, alter, error] of [
   ['missing health config pin', f => { f.states['jcv-podcast-lane-health.service'].Environment = `PODCAST_VM_MANIFEST_SHA256=${manifestSha()} PODCAST_NOTIFY_ISOLATE_SECONDARY=1` }, /LOADED_ENVIRONMENT/],
   ['old instance manifest pin', f => { f.states['jcv-podcast@cards.service'].Environment = f.states['jcv-podcast@cards.service'].Environment.replace(manifestSha(), 'b'.repeat(64)) }, /LOADED_ENVIRONMENT/],
   ['secondary isolation off', f => { f.states['jcv-podcast@cards.service'].Environment = f.states['jcv-podcast@cards.service'].Environment.replace('ISOLATE_SECONDARY=1', 'ISOLATE_SECONDARY=0') }, /LOADED_ENVIRONMENT/],
+  ['Telegram disabled in health environment', f => { f.states['jcv-podcast-lane-health.service'].Environment += ' PODCAST_DISABLE_TELEGRAM_ALERT=1' }, /LOADED_ENVIRONMENT/],
+  ['Telegram disabled in every lane environment', f => { for (const [n,s] of Object.entries(f.states)) if (n.startsWith('jcv-podcast@')) s.Environment += ' PODCAST_DISABLE_TELEGRAM_ALERT=1' }, /LOADED_ENVIRONMENT/],
+  ['Telegram redirected', f => { f.states['jcv-podcast-lane-health.service'].Environment += ' TELEGRAM_CHAT_ID=do-not-print' }, /LOADED_ENVIRONMENT/],
+  ['timezone override', f => { f.states['jcv-podcast-lane-health.service'].Environment = f.states['jcv-podcast-lane-health.service'].Environment.replace('TZ=Asia/Taipei','TZ=UTC') }, /LOADED_ENVIRONMENT/],
+  ['unknown service dropin', f => { f.states['jcv-podcast-lane-health.service'].DropInPaths += ' /private/success-exit.conf' }, /LOADED_DROPINS/],
+  ['unknown timer dropin', f => { f.states['jcv-podcast-postclose.timer'].DropInPaths = '/private/random-delay.conf' }, /LOADED_DROPINS/],
+  ['changed executable path', f => { f.states['jcv-podcast@cards.service'].ExecStart = f.states['jcv-podcast@cards.service'].ExecStart.replace(/path=[^;]+;/, 'path=/bin/true ;') }, /LOADED_EXEC/],
   ['environment-file override', f => { f.states['jcv-podcast@author.service'].EnvironmentFiles = '/private/local.env (ignore_errors=no)' }, /LOADED_ENVIRONMENT/],
   ['unset pins', f => { f.states['jcv-podcast@author.service'].UnsetEnvironment = 'PODCAST_VM_CONFIG_SHA256' }, /LOADED_ENVIRONMENT/],
   ['hook override', f => { f.states['jcv-podcast@author.service'].ExecStartPre = '' }, /LOADED_EXEC/],
@@ -183,18 +191,28 @@ test('staging and installed verification reject parent aliases', async t => {
   assert.throws(() => verifyInstalledOpsUnits(fixture.plan, { unitRoot: alias, show: fixture.show }), /PATH_ALIAS/)
 })
 
-test('verify-only CLI only issues thirteen systemctl show requests and keeps environment out of stdout', async t => {
+test('verify-only CLI issues thirteen show requests plus manager environment preflight without leaking values', async t => {
   const fixture = await installed(t)
   const bin = path.join(fixture.unitRoot, 'fake-bin'), calls = path.join(fixture.unitRoot, 'calls.jsonl')
   fs.mkdirSync(bin)
   const responses = Object.fromEntries(Object.keys(fixture.states).map(name => [name, fixture.show(name)]))
-  fs.writeFileSync(path.join(bin, 'systemctl'), `#!${process.execPath}\nimport fs from 'node:fs';const args=process.argv.slice(2);fs.appendFileSync(${JSON.stringify(calls)},JSON.stringify(args)+'\\n');if(args[0]!=='--user'||args[1]!=='show')process.exit(23);process.stdout.write(${JSON.stringify(responses)}[args[2]]);`, { mode: 0o700 })
+  fs.writeFileSync(path.join(bin, 'systemctl'), `#!${process.execPath}\nimport fs from 'node:fs';const args=process.argv.slice(2);fs.appendFileSync(${JSON.stringify(calls)},JSON.stringify(args)+'\\n');if(args[0]!=='--user')process.exit(23);if(args[1]==='show-environment'){process.stdout.write('SAFE_LOCAL_VALUE=do-not-print\\n');process.exit(0)}if(args[1]!=='show')process.exit(23);process.stdout.write(${JSON.stringify(responses)}[args[2]]);`, { mode: 0o700 })
   const result = spawnSync(process.execPath, [tool, '--verify-only', '--unit-root', fixture.unitRoot, '--manifest-sha256', manifestSha(), '--config-sha256', configSha],
     { encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}` } })
   assert.equal(result.status, 0, result.stderr)
   assert.equal(JSON.parse(result.stdout).ok, true)
   const requests = fs.readFileSync(calls, 'utf8').trim().split('\n').map(JSON.parse)
-  assert.equal(requests.length, 13)
-  assert.ok(requests.every(args => args[1] === 'show'))
+  assert.equal(requests.length, 14)
+  assert.equal(requests.filter(args => args[1] === 'show').length, 13)
+  assert.equal(requests.filter(args => args[1] === 'show-environment').length, 1)
   assert.doesNotMatch(result.stdout + result.stderr, /SECRET_LOCAL_VALUE|do-not-print/)
 })
+
+for (const key of ['PODCAST_DISABLE_TELEGRAM_ALERT', 'TELEGRAM_CHAT_ID', 'PODCAST_ENV_FILE']) {
+  test(`manager inherited ${key} cannot bypass loaded environment checks`, async t => {
+    const fixture = await installed(t)
+    const { verifyInstalledOpsUnits } = await import('./prepare-production-ops-units.mjs')
+    assert.throws(() => verifyInstalledOpsUnits(fixture.plan, { unitRoot: fixture.unitRoot, show: fixture.show,
+      showEnvironment: () => `${key}=do-not-print\n` }), /MANAGER_ENVIRONMENT/)
+  })
+}

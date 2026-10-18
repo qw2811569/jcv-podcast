@@ -14,7 +14,7 @@ node podcast/tools/prepare-production-ops-units.mjs --stage <不存在的絕對�
 
 封包不是 live installer。部署 owner 必須先完成共用 profile 兩端同 revision／SHA、native 身分、維護窗排隊、原有十 timer 及 health timer 狀態／installed units／drop-ins 備份、service 與 writer idle、原鎖與內容保全等既有前置；有未知 writer 或 drift 就停止。不得用本工具跳過這些門檻。
 
-在既有維護交易內，僅將六個封包檔案按原相對路徑原子安裝到該主機 user unit root。既有 template pin 如含其他設定，先檢視；不得整份覆蓋而遺失非本次 ownership 設定。對既有額外 drop-in 保留原件，由下列 effective readback 拒絕不相符的 override。檔案／父目錄 alias 停止，不沿 symlink 寫入。兩個 pin 必須一致且與正式 config／manifest bytes 相符。此步尚不 enable／start health timer。
+在既有維護交易內，僅將六個封包檔案按原相對路徑原子安裝到該主機 user unit root。既有 template pin 如含其他設定，先檢視；不得整份覆蓋而遺失非本次 ownership 設定。對既有額外 drop-in 保留原件；本工具只接受每個 service 唯一的 runtime-pin.conf，timer 不得有 drop-in。發現其他 drop-in 就停止交 owner 審查，不刪檔硬過。檔案／父目錄 alias 停止，不沿 symlink 寫入。兩個 pin 必須一致且與正式 config／manifest bytes 相符。此步尚不 enable／start health timer。
 
 ## daemon-reload 後的唯讀驗證
 
@@ -26,7 +26,7 @@ node podcast/tools/prepare-production-ops-units.mjs --verify-only --manifest-sha
 
 預設核對 `~/.config/systemd/user`；非標準 unit root 以 `--unit-root <絕對路徑>` 明確指定。工具不讀 config 原件，這兩個 SHA 必須由部署 owner 先與正式 bytes 對帳；它不能代替原 host／mode／config／source gate。
 
-唯讀驗證要求六檔 disk bytes exact，十 lane 與 health service 的雙 pin／通知隔離環境與 ExecStartPre／ExecStart／ExecStopPost exact，且忽略 watcher hook 錯誤的語意不變；兩個 timer 的 loaded target 與補跑／5min schedule exact，`NeedDaemonReload=no`。只發 `systemctl --user show`，回報安全狀態／NextElapse，不輸出原 Environment。原 source 的週三／五補跑時格、18:00 末輪及日期／雙市場 gates 不變。
+唯讀驗證要求六檔 disk bytes exact，十 lane 與 health service 的雙 pin／通知隔離環境與 ExecStartPre／ExecStart／ExecStopPost exact，且忽略 watcher hook 錯誤的語意不變；兩個 timer 的 loaded target 與補跑／5min schedule exact，`NeedDaemonReload=no`。只發十三次 `systemctl --user show`，加一次 `show-environment` 唯讀 manager 環境檢查；回報安全狀態／NextElapse，不輸出原 Environment 或 manager 值。loaded Environment 必須完全等於 source 的全部 Environment 加兩個 pin，未知 key／不同值均拒絕；service 的 DropInPaths 必須只有 template 或 health 自己的 runtime-pin.conf，timer 必須無 drop-in。manager 環境任何 PODCAST_*／TELEGRAM_* key 都拒絕，避免停用 Telegram、換 chat 或改 envFile 的繼承值繞過 unit Environment 讀回；不自動清理 manager 環境。Exec 同時核 path、argv 與 ignore_errors。原 source 的週三／五補跑時格、18:00 末輪及日期／雙市場 gates 不變。
 
 再依既有流程跑全部十 lane `run-temporary-vm-lane.mjs --mode production-vm --verify-only <lane>`，逐一解析 `.ok === true`；健康檢查的 production gate 走同一個 postclose lane gate，不能直接執行 watcher 充當唯讀驗證。保存 loaded readback 與原內容／dirty／鎖保全證據後，才由 owner 按當次授權恢復十 timer 原狀並啟用既有獨立 health timer。保留 enable/active 及 NextElapse 原生收據；工具不替 owner 啟用。
 
