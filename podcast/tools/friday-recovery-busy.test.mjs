@@ -1,3 +1,5 @@
+// Synthetic wrapper accounting; no real provider call or human acceptance.
+const syntheticUsage=provider=>provider==='claude'?JSON.stringify({type:'result',usage:{input_tokens:11,output_tokens:7},total_cost_usd:0.02})+'\n':'tokens used\n123\n'
 const TOOLS=import.meta.dirname
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -90,7 +92,7 @@ for(const role of ['weekly_taiwan_watch'])test(`REPRO producer busy at promotion
  const runner=async(file,args,options)=>{
   const tool=path.basename(args[0]??''),prompt=tool.startsWith('launch-')?fs.readFileSync(args.at(-1),'utf8'):''
   if(tool.startsWith('launch-')){
-   if(prompt.includes('產製階段不作內容接受簽核')){calls.push('production');prepare();fs.appendFileSync(options.log,'SYNTHETIC production without acceptance\n');return {code:0,group_gone:true}}
+   if(prompt.includes('產製階段不作內容接受簽核')){calls.push('production');prepare();fs.appendFileSync(options.log,'SYNTHETIC production without acceptance\n'+syntheticUsage('claude'));return {code:0,group_gone:true}}
    const provider=tool==='launch-claude.sh'?'claude':'codex';calls.push(provider)
    const candidate=localCore.fridayCompanionCandidateSubject(f.root,'ep60',role),nonce=/CARD_REVIEW_RUN_NONCE: ([a-f0-9]{32})/u.exec(prompt)?.[1];assert.ok(nonce)
    const brief=JSON.parse(fs.readFileSync(path.join(f.root,'ep60/audience-brief.json'))),aud=carouselAudienceForScope(brief,scope)
@@ -102,7 +104,7 @@ for(const role of ['weekly_taiwan_watch'])test(`REPRO producer busy at promotion
    const dir=`data/friday-card-scopes/ep60/${role}`,raw=serializeJson(findings)
    f.write(`${dir}/${provider}-findings-1.json`,raw)
    f.write(`${dir}/${provider}-review-1.md`,`SYNTHETIC wrapper fixture; no real model or human review.\nREVIEWER: ${provider==='claude'?'Claude':'Codex'}\nCARD_REVIEW_VERDICT: ACCEPT\nCARD_SUBJECT_SHA256: ${candidate.manifest_sha256}\nCARD_SOURCE_SHA256: ${candidate.research_source_digest}\nCARD_CANDIDATE_SOURCE_SHA256: ${candidate.source_digest}\nCARD_RENDER_SCOPE_SHA256: ${hash(JSON.stringify(localCore.fridayCardOutputHashes(f.root,'ep60',role)))}\nCARD_REVIEW_RUN_NONCE: ${nonce}\nCARD_HUMAN_FINDINGS_SHA256: ${hash(raw)}\n`)
-   fs.appendFileSync(options.log,`SYNTHETIC ${provider} launcher original bytes\n`);return {code:0,group_gone:true}
+   fs.appendFileSync(options.log,`SYNTHETIC ${provider} launcher original bytes\n`+syntheticUsage(provider));return {code:0,group_gone:true}
   }
   if(['check-cowork-brief.mjs','check-cowork-staged.mjs'].includes(tool)){
    const checked=(tool==='check-cowork-brief.mjs'?checkCoworkBrief:checkCoworkStaged)({podcastDir:f.root,episodeArg:'ep60',phase:'research'})

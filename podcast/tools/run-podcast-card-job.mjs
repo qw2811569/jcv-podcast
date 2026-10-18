@@ -1065,7 +1065,12 @@ export function fridayCompanionSourceSnapshot(root,ep,role) {
  files.add('data/weekly-taiwan-watch-authorities.json')
  const series=`${ep}/${seriesProfile(role).seriesDirName}`,map=`${series}/source-map.json`
  files.add(map)
- if(regular(root,map))for(const source of read(path.join(root,map)).sources??[]){if(!/^[a-f0-9]{64}$/u.test(source.raw_sha256??''))throw Error('FRIDAY_COMPANION_RAW_REF');files.add(`${series}/raw/${source.raw_sha256}.json`)}
+ if(regular(root,map))for(const source of read(path.join(root,map)).sources??[]){
+  // A failed fetch has a bound receipt, but never an invented empty raw file.
+  if(source.raw_sha256===null&&source.retrieval_status==='fetch_failed'&&typeof source.retrieval_note==='string'&&source.retrieval_note.trim())continue
+  if(!/^[a-f0-9]{64}$/u.test(source.raw_sha256??''))throw Error('FRIDAY_COMPANION_RAW_REF')
+  files.add(`${series}/raw/${source.raw_sha256}.json`)
+ }
  const snapshot=Object.fromEntries([...files].sort().map(rel=>[rel,regular(root,rel)?fridaySourceBindingSha({root,episode:ep,name:rel,bytes:fs.readFileSync(path.join(root,rel))}):null]))
  const selected=resolveFridayCardGeneration(root,ep,role)
  if(regular(root,`${selected.evidenceDirectory}/promotion-plan.json`)){
@@ -1742,7 +1747,12 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
       jobDir=path.join(root,generationContext.evidenceDirectory);statePath=path.join(jobDir,'latest.json')
       prior={attempts:0,generation_usage_start:prior.model_usage_history.length,model_usage_history:prior.model_usage_history,repair_reservation_ref:reserved.reservation_ref,repair_consume_intent_ref:consumed.consume_intent_ref}
       repairLaunchAllowed=true;repairAdmission={pairOptions,consumed,authorizeFridayRepairLaunch}
-    }catch(error){return {...base,status:'REVIEW_REQUIRED',reason:'friday_typed_repair_not_admitted',input_errors:[error.message],model_calls:0}}
+    }catch(error){
+      // Admission verifies the original pair before reporting no bound defect;
+      // an untyped REJECT keeps its original reason and buys no new call.
+      if(error.message==='FRIDAY_REPAIR_NO_BOUND_REJECT')return {...base,status:'REVIEW_REQUIRED',reason:'friday_original_pair_rejected',terminal_review_pair:prior.terminal_review_pair,model_calls:0,owner:'Code（圖卡主責）'}
+      return {...base,status:'REVIEW_REQUIRED',reason:'friday_typed_repair_not_admitted',input_errors:[error.message],model_calls:0}
+    }
   }
   if(futureFriday&&generationContext.generation===2){
     if(!prior)return {...base,status:'REVIEW_REQUIRED',reason:'generation_launch_outcome_unknown',model_calls:0}
@@ -2032,7 +2042,7 @@ async function runCardJobInternal({ podcastDir = DEFAULT_ROOT, workspaceRoot = n
       ...(response.pgid ? { pgid: response.pgid, group_gone: response.group_gone } : {}) }
     result.steps.push(step)
     if (MODEL_STEPS.has(label)) result.model_usage_history.push({
-      attempt, label, duration_ms: durationMs, usage, usage_status: usageStatus, ...((candidateReviewOnce||carouselReviewOnce)?{code:response.code,group_gone:response.group_gone===true}:{}),
+      attempt, label, duration_ms: durationMs, usage, usage_status: usageStatus, ...((futureFriday||candidateReviewOnce||carouselReviewOnce)?{code:response.code,group_gone:response.group_gone===true}:{}),
       log_offset_start: offset, log_offset_end: logSlice.end, log_truncated: logSlice.truncated,
     })
     if (response.group_gone === false) {

@@ -314,11 +314,16 @@ export async function prepareFutureFridayCardFixture(t, { q1 = 'missed', priorFr
   write('synthetic-fixture-authority.json', { schema_version: 'synthetic-future-friday-fixture/v1', synthetic_market_and_research: true,
     selection_day: label(DAY), sessions: sessions.map(label), closed_days: execution.skipped_closed_dates.map(label), calendar: ref(calendarRel), source_epoch: sourceEpoch })
 
-  const prepareDraft = async () => {
+  const prepareDraft = async ({env} = {}) => {
     const cardDir = 'ep60/下週族群風向'
     for (const [name, value] of Object.entries({ 'card-data.json': input.card, 'draft-roster-projection.json': input.projection, 'render-options.json': input.options })) write(`${cardDir}/${name}`, value)
     const { renderFridayCarouselDraft } = await moduleAt('render-friday-carousel-draft.mjs')
-    const render = await renderFridayCarouselDraft({ root, episodeArg: EPISODE, reviewDir: path.join(root, '.tmp/future-friday-review') })
+    // The real wrapper inherits this exact capability from the root runner.
+    const priorLease = process.env.JCV_CARD_WRITER_LEASE
+    if (env?.JCV_CARD_WRITER_LEASE !== undefined) process.env.JCV_CARD_WRITER_LEASE = env.JCV_CARD_WRITER_LEASE
+    let render
+    try { render = await renderFridayCarouselDraft({ root, episodeArg: EPISODE, reviewDir: path.join(root, '.tmp/future-friday-review') }) }
+    finally { if (priorLease === undefined) delete process.env.JCV_CARD_WRITER_LEASE; else process.env.JCV_CARD_WRITER_LEASE = priorLease }
     assert.equal(render.receipt.status, 'DRAFT_VISUAL_QA_PASS', JSON.stringify(render))
     const { validateDraftProjection, expectedFridayReleasePlan, prepareFridayRelease } = await moduleAt('prepare-friday-release.mjs')
     const { loadEpisodeContract } = await moduleAt('lib/episode-contract.mjs')

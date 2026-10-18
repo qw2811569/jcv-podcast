@@ -1,3 +1,5 @@
+// Synthetic wrapper accounting; no real provider call or human acceptance.
+const syntheticUsage=provider=>provider==='claude'?JSON.stringify({type:'result',usage:{input_tokens:11,output_tokens:7},total_cost_usd:0.02})+'\n':'tokens used\n123\n'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -19,8 +21,8 @@ for(const outcome of ['capture','nonzero','unknown','live'])test(`R4 carousel re
   const tool=path.basename(args[0]??''),prompt=tool.startsWith('launch-')?fs.readFileSync(args.at(-1),'utf8'):''
   if(tool.startsWith('launch-')){
    if(prompt.includes('這次只有產製')){
-    calls.push('production');await f.prepareDraft()
-    fs.appendFileSync(options.log,'SYNTHETIC production, no acceptance\n');return {code:0,group_gone:true}
+    calls.push('production');await f.prepareDraft({env:options.env})
+    fs.appendFileSync(options.log,'SYNTHETIC production, no acceptance\n'+syntheticUsage('claude'));return {code:0,group_gone:true}
    }
    const provider=tool==='launch-claude.sh'?'claude':'codex';calls.push(provider)
    const state=latest(),payload=state.draft_archive.payload,nonce=/CARD_REVIEW_RUN_NONCE: ([a-f0-9]{32})/u.exec(prompt)?.[1];assert.ok(nonce)
@@ -33,7 +35,7 @@ for(const outcome of ['capture','nonzero','unknown','live'])test(`R4 carousel re
    const raw=JSON.stringify(findings,null,2)+'\n'
    f.write(`${directory}/${provider}-findings-1.json`,raw)
    f.write(`${directory}/${provider}-review-1.md`,`SYNTHETIC wrapper fixture; no real model or human review.\nREVIEWER: ${provider==='claude'?'Claude':'Codex'}\nCARD_REVIEW_VERDICT: ACCEPT\nCARD_SUBJECT_SHA256: ${payload.subject}\nCARD_SOURCE_SHA256: ${payload.source_digest}\nCARD_DRAFT_PROJECTION_SHA256: ${payload.draft_projection_digest}\nCARD_DRAFT_EVIDENCE_SHA256: ${state.draft_evidence_sha256}\nCARD_HUMAN_FINDINGS_SHA256: ${hash(raw)}\nCARD_REVIEW_RUN_NONCE: ${nonce}\n`)
-   fs.appendFileSync(options.log,`SYNTHETIC ${provider} launcher original bytes\n`);return provider==='claude'&&outcome!=='capture'?{code:outcome==='nonzero'?127:outcome==='unknown'?null:0,group_gone:outcome==='live'?false:true,pid:12345,pgid:12345}:{code:0,group_gone:true}
+   fs.appendFileSync(options.log,`SYNTHETIC ${provider} launcher original bytes\n`+syntheticUsage(provider));return provider==='claude'&&outcome!=='capture'?{code:outcome==='nonzero'?127:outcome==='unknown'?null:0,group_gone:outcome==='live'?false:true,pid:12345,pgid:12345}:{code:0,group_gone:true}
   }
   cli.push({tool,args:args.slice(1)})
   const r=spawnSync(file,args,{cwd:options.cwd,env:{...options.env,NODE_OPTIONS:`${options.env?.NODE_OPTIONS??''} --import=${pathToFileURL(path.join(f.root,'synthetic-clock.mjs')).href}`.trim()},encoding:'utf8',timeout:110000})

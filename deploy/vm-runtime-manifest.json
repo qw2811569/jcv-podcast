@@ -115,7 +115,7 @@
     },
     {
       "path": "package.json",
-      "sha256": "d3b703bfe8c12a1fa10daa278ed8bbc9d5488f545793727cfe4dacbde658a559"
+      "sha256": "ab153c3bd636cc1ed7c331f335a1caec7ab6a0e5d70c626630c1c7b16dc8d90e"
     },
     {
       "path": "podcast/data/biaotai-policy-q34-r7-2026-10-11.json",
@@ -1579,7 +1579,7 @@
     },
     {
       "path": "podcast/tools/run-podcast-card-job.mjs",
-      "sha256": "1dd808f0994c6365310115d9ee72b172803769d0b72591fd92528c2289dfd310"
+      "sha256": "24f123a58faa79aa12352abc65b8d6a6cf45dc6e98c825b3b185d71a6e033520"
     },
     {
       "path": "podcast/tools/run-podcast-delivery-job.mjs",

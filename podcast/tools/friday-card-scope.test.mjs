@@ -1,3 +1,5 @@
+// Synthetic wrapper accounting; no real provider call or human acceptance.
+const syntheticUsage=provider=>provider==='claude'?JSON.stringify({type:'result',usage:{input_tokens:11,output_tokens:7},total_cost_usd:0.02})+'\n':'tokens used\n123\n'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
@@ -185,7 +187,7 @@ test('legacy two content signatures remain pending controlled promotion; they ne
   const prompt=fs.readFileSync(args.at(-1),'utf8'),nonce=/CARD_REVIEW_RUN_NONCE: ([a-f0-9]{32})/u.exec(prompt)?.[1]
   assert.ok(nonce)
   f.write(`data/friday-card-scopes/ep60/${role}/${who}-review-1.md`,`CARD_REVIEW_VERDICT: ACCEPT\nCARD_SUBJECT_SHA256: ${core.cardSubject(f.root,'ep60',[role])}\nCARD_SOURCE_SHA256: ${hash(JSON.stringify(core.fridayCompanionSourceSnapshot(f.root,'ep60',role)))}\nCARD_REVIEW_RUN_NONCE: ${nonce}\nOFFLINE MOCK: no real model or human visual acceptance.\n`)
-  fs.appendFileSync(options.log,'offline mock provider; no external call\n')
+  fs.appendFileSync(options.log,'offline mock provider; no external call\n'+syntheticUsage(who))
   return {code:0,group_gone:true}
  }
  const options={podcastDir:f.root,workspaceRoot:f.root,episodeArg:'ep60',role,now:f.now,runner,diskSpace:()=>({ok:true}),producerBusy:()=>false}
@@ -286,7 +288,7 @@ for(const [role,swapIdentity,rejectProvider] of [['weekly_taiwan_watch',false],[
  const runner=async(file,args,options)=>{
   const tool=path.basename(args[0]??''),prompt=tool.startsWith('launch-')?fs.readFileSync(args.at(-1),'utf8'):''
   if(tool.startsWith('launch-')){
-   if(prompt.includes('產製階段不作內容接受簽核')){calls.push('production');prepare();fs.appendFileSync(options.log,rejectProvider?JSON.stringify({type:'result',usage:{input_tokens:11,output_tokens:7},total_cost_usd:0.02})+'\n':'SYNTHETIC production without acceptance\n');return {code:0,group_gone:true}}
+   if(prompt.includes('產製階段不作內容接受簽核')){calls.push('production');prepare();fs.appendFileSync(options.log,rejectProvider?JSON.stringify({type:'result',usage:{input_tokens:11,output_tokens:7},total_cost_usd:0.02})+'\n':'SYNTHETIC production without acceptance\n'+syntheticUsage('claude'));return {code:0,group_gone:true}}
    const provider=tool==='launch-claude.sh'?'claude':'codex';calls.push(provider)
    const claimed=swapIdentity?(provider==='claude'?'codex':'claude'):provider
    if(rejectProvider)assert.ok(prompt.includes('ACCEPT或REJECT都必須簽'), 'REJECT must carry the same exact identity fields as ACCEPT')
@@ -301,7 +303,7 @@ for(const [role,swapIdentity,rejectProvider] of [['weekly_taiwan_watch',false],[
    const dir=`data/friday-card-scopes/ep60/${role}`,raw=serializeJson(findings)
    f.write(`${dir}/${provider}-findings-1.json`,raw)
    f.write(`${dir}/${provider}-review-1.md`,`SYNTHETIC wrapper fixture; no real model or human review.\nREVIEWER: ${claimed==='claude'?'Claude':'Codex'}\nCARD_REVIEW_VERDICT: ${verdict}\nCARD_SUBJECT_SHA256: ${candidate.manifest_sha256}\nCARD_SOURCE_SHA256: ${candidate.research_source_digest}\nCARD_CANDIDATE_SOURCE_SHA256: ${candidate.source_digest}\nCARD_RENDER_SCOPE_SHA256: ${hash(JSON.stringify(localCore.fridayCardOutputHashes(f.root,'ep60',role)))}\nCARD_REVIEW_RUN_NONCE: ${nonce}\nCARD_HUMAN_FINDINGS_SHA256: ${hash(raw)}\n`)
-   fs.appendFileSync(options.log,rejectProvider?(provider==='claude'?JSON.stringify({type:'result',usage:{input_tokens:11,output_tokens:7},total_cost_usd:0.02})+'\n':'tokens used\n123\n'):`SYNTHETIC ${provider} launcher original bytes\n`);return {code:0,group_gone:true}
+   fs.appendFileSync(options.log,rejectProvider?(provider==='claude'?JSON.stringify({type:'result',usage:{input_tokens:11,output_tokens:7},total_cost_usd:0.02})+'\n':'tokens used\n123\n'):`SYNTHETIC ${provider} launcher original bytes\n`+syntheticUsage(provider));return {code:0,group_gone:true}
   }
   if(['check-cowork-brief.mjs','check-cowork-staged.mjs'].includes(tool)){
    const checked=(tool==='check-cowork-brief.mjs'?checkCoworkBrief:checkCoworkStaged)({podcastDir:f.root,episodeArg:'ep60',phase:'research'})
