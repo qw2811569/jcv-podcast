@@ -160,7 +160,7 @@ test('真checker紅燈存console+subject receipt，不能自報PASS', async t =>
 })
 test('純nonce消耗單次、expiry及exact candidate gate subject檢查', () => {
   const c = { id: 'B', revision: 1, contentSha: sha('candidate'), packageSha: sha('package'), checks: { receiptSha: sha('receipt') } }
-  const subject = { candidateId: 'B', expectedRevision: 1, contentSha: c.contentSha, packageSha: c.packageSha, gateReceiptSha: c.checks.receiptSha }
+  const subject = { candidateId: 'B', expectedRevision: 1, contentSha: c.contentSha, packageSha: c.packageSha, purpose: 'selection', gateReceiptSha: c.checks.receiptSha }
   const p = { actor: 'server-owner', used: false, expiresAt: '2026-10-21T10:05:00Z', payloadSha: sha(`${JSON.stringify(Object.fromEntries(Object.entries(subject).sort()))}\n`), subject }
   const input = { nonce: 'unit-nonce', confirmed: true, payloadSha: p.payloadSha }
   assert.throws(() => consumeSelectionProposal({ proposal: structuredClone(p), input, candidate: c, actor: 'other', now: new Date('2026-10-21T10:01:00Z') }), /NONCE/)
@@ -406,7 +406,7 @@ test('D3 owner focus nonce remains confirmable after real checker produced a rec
  const subject={candidateId:'B',expectedRevision:0,contentSha:c.contentSha,packageSha:c.packageSha,purpose:'editorial_choice',beforeSymbols:['1009','1008'],afterSymbols:['1009'],reason:'synthetic owner focus',ownerText:'synthetic only'}
  const payloadSha=sha(JSON.stringify(Object.fromEntries(Object.entries(subject).sort()))+'\n')
  const proposal={actor:'owner',used:false,expiresAt:'2026-10-21T10:05:00Z',subject,payloadSha}
- const confirmed=consumeSelectionProposal({proposal,input:{nonce:'synthetic',payloadSha,confirmed:true},candidate:c,actor:'owner',now:new Date('2026-10-21T10:01:00Z')})
+ const confirmed=consumeSelectionProposal({proposal,input:{nonce:'synthetic',payloadSha,confirmed:true},candidate:c,actor:'owner',now:new Date('2026-10-21T10:01:00Z'),expectedPurpose:'editorial_choice'})
  assert.equal(confirmed.status,'OWNER_FOCUS_CONFIRMED');assert.equal(proposal.used,true)
 })
 
@@ -457,4 +457,16 @@ test('手機只提供當版已讀回正式頁的網址，錯包或外部網址�
   for (const patch of [{ package_sha256: sha('other package') }, { page_url: 'https://unrelated.example/' }, { status: 'CREATING' }]) {
     put(f.root, receiptPath, { ...receipt, ...patch }); assert.equal(snapshot(f).notionReadonlyUrl, null)
   }
+})
+
+
+test('R2 selection nonce consumer rejects a focus-purpose or unknown-purpose proposal without consuming it',()=>{
+ const c={id:'B',revision:0,contentSha:sha('candidate'),packageSha:sha('package'),checks:{receiptSha:sha('gate')}}
+ for(const purpose of ['editorial_choice','unknown']){
+  const subject={candidateId:'B',expectedRevision:0,contentSha:c.contentSha,packageSha:c.packageSha,purpose,gateReceiptSha:c.checks.receiptSha}
+  const payloadSha=sha(JSON.stringify(Object.fromEntries(Object.entries(subject).sort()))+'\n')
+  const proposal={actor:'owner',used:false,expiresAt:'2026-10-21T10:05:00Z',subject,payloadSha}
+  assert.throws(()=>consumeSelectionProposal({proposal,input:{nonce:'synthetic',payloadSha,confirmed:true},candidate:c,actor:'owner',now:new Date('2026-10-21T10:01:00Z')}),/PURPOSE/)
+  assert.equal(proposal.used,false)
+ }
 })

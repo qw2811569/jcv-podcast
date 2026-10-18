@@ -122,6 +122,33 @@ def collect_run(run,source,invoke):
  with (run/'source-manifest.json').open('x') as f:json.dump(proof,f,indent=2);f.write('\n')
  return materialize(doc,transport,source,run,payloads=payloads)
 
+def collect_diagnostic(run,prefix,invoke):
+ """Collect NEW diagnostic via existing operator; never retro-seal old evidence.
+ invoke(sealed_path, absolute_prefix) must write prefix.json and -transport.json.
+ Caller owns Bridge invocation/credentials; this function performs no dispatch.
+ """
+ run=pathlib.Path(run).absolute();prefix=pathlib.Path(prefix).absolute()
+ if run.resolve()!=run or prefix.resolve()!=prefix:raise ValueError('UNSAFE_EVIDENCE_PATH')
+ def read(path):
+  path=pathlib.Path(path)
+  if path.resolve()!=path or path.is_symlink() or not path.is_file() or path.stat().st_size>limits.MAX_NATIVE:raise ValueError('UNSAFE_EVIDENCE_PATH')
+  return path.read_bytes()
+ failure=read(run/'native.json');failed_transport=read(run/'native-transport.json');t=json.loads(failed_transport)
+ if t.get('exitCode')!=1 or failure.splitlines()[-1:]!=[b'ValueError: SHARED_CONTEXT_DRIFT']:raise ValueError('NATIVE_FAILURE_NOT_CONTEXT_DRIFT')
+ for suffix in ('.json','-transport.json','-sealed.py','-binding.json'):
+  if pathlib.Path(str(prefix)+suffix).exists() or pathlib.Path(str(prefix)+suffix).is_symlink():raise ValueError('DIAGNOSTIC_ALREADY_EXISTS')
+ sealed=SOURCE.read_bytes().split(b'def main():',1)[0]+b'\n'+(P/'ep65-a3-native-read.py').read_bytes()
+ source=pathlib.Path(str(prefix)+'-sealed.py')
+ with source.open('xb') as f:f.write(sealed)
+ invoke(source,prefix)
+ raw=read(str(prefix)+'.json');transport=read(str(prefix)+'-transport.json')
+ if read(run/'native.json')!=failure or read(run/'native-transport.json')!=failed_transport or read(source)!=sealed:raise ValueError('DIAGNOSTIC_COLLECTION_DRIFT')
+ binding={'schema_version':'ep65-a3-diagnostic-binding/v1','failed_run':str(run),
+          'failed_native_sha256':digest(failure),'failed_transport_sha256':digest(failed_transport),
+          'diagnostic_sha256':digest(raw),'diagnostic_transport_sha256':digest(transport),'source_sha256':digest(sealed)}
+ with pathlib.Path(str(prefix)+'-binding.json').open('x') as f:json.dump(binding,f,sort_keys=True);f.write('\n')
+ return binding
+
 def main():
  # Existing operator owns its own credentials; never copy them or create a new endpoint.
  root=P/'ep65-data'

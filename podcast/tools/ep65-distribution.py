@@ -20,6 +20,8 @@ import zipfile
 
 HERE = Path(__file__).resolve().parent
 PODCAST = HERE.parent
+CANONICAL_PODCAST = Path('/home/chenkuichen/app/jcv-podcast/podcast')
+FORMAL_PODCAST = Path('/home/chenkuichen/app/jcv-podcast-formal/podcast')
 PILOT = PODCAST/'review/claude-app-skills-pilot-2026-10-16'
 HELPER = HERE/'ep65-package-proof.py'
 MIB = 1024 * 1024
@@ -95,9 +97,17 @@ def digest_file(path, limit=MAX_ARCHIVE):
 def writable(path):
     need(socket.gethostname().split('.')[0] != 'jcv-dev', 'PRODUCTION_HOST_FORBIDDEN')
     p = safe_path(path)
+    need(p == p.resolve(), 'SYMLINK_FORBIDDEN')
+    need(not p.is_relative_to(FORMAL_PODCAST.parent), 'CANONICAL_OUTPUT_FORBIDDEN')
+    if p.is_relative_to(CANONICAL_PODCAST.parent):
+        canonical_pilot = CANONICAL_PODCAST/'review/claude-app-skills-pilot-2026-10-16'
+        need(PODCAST == CANONICAL_PODCAST and p.is_relative_to(canonical_pilot)
+             and p.relative_to(canonical_pilot).parts
+             and p.relative_to(canonical_pilot).parts[0].startswith('ep65-b3-'), 'CANONICAL_OUTPUT_FORBIDDEN')
     if p.is_relative_to(PODCAST):
-        need(p.is_relative_to(PILOT) and p.relative_to(PILOT).parts
-             and p.relative_to(PILOT).parts[0].startswith('ep65-b3-'), 'CANONICAL_OUTPUT_FORBIDDEN')
+        pilot = PODCAST/'review/claude-app-skills-pilot-2026-10-16'
+        need(p.is_relative_to(pilot) and p.relative_to(pilot).parts
+             and p.relative_to(pilot).parts[0].startswith('ep65-b3-'), 'CANONICAL_OUTPUT_FORBIDDEN')
     return p
 
 
@@ -266,10 +276,12 @@ class Rclone:
         self.config = config
         binary = safe_path(config['rclone_binary']); auth = safe_path(config['rclone_config'])
         need(binary.is_file() and os.access(binary,os.X_OK) and auth.is_file(), 'PROVIDER_UNAVAILABLE')
+        self.binary_sha256, _ = digest_file(binary, 64*MIB)
         self.env = {k:os.environ[k] for k in ('HOME','PATH','LANG','TZ','SSL_CERT_FILE','SSL_CERT_DIR') if k in os.environ}
 
     def call(self, args, limit=MIB, timeout=180, digest=False, drive=True):
         c = self.config
+        self.verify_identity()
         flags = ['--config',c['rclone_config'],'--ask-password=false','--retries','1','--low-level-retries','1',
                  '--contimeout','15s','--timeout','60s']
         if drive:
@@ -296,14 +308,25 @@ class Rclone:
         finally:
             if process.poll() is None: process.kill()
             process.wait(); sel.close(); process.stdout.close(); process.stderr.close()
+        self.verify_identity()
         return (h.hexdigest(),size) if digest else bytes(result)
 
+    def verify_identity(self):
+        need(digest_file(Path(self.config['rclone_binary']),64*MIB)[0] == self.binary_sha256,
+             'PROVIDER_BINARY_DRIFT')
+
     def probe(self):
+        version = self.call(['version'],drive=False,limit=65536).decode('utf-8').splitlines()
+        need(version and re.fullmatch(r'rclone v[0-9][A-Za-z0-9.+_-]{0,120}',version[0]), 'PROVIDER_VERSION_INVALID')
+        self.version = version[0]
         rows = self.call(['listremotes','--long'],drive=False).decode('utf-8').splitlines()
         matches = [r.split() for r in rows if r.split() and r.split()[0] == self.config['remote']+':']
         need(len(matches) == 1 and len(matches[0]) >= 2 and matches[0][1] == 'drive', 'PROVIDER_NOT_CONFIGURED_DRIVE')
         root = load(self.call(['lsjson',self.config['remote']+':','--stat']))
         need(isinstance(root,dict) and root.get('IsDir') is True, 'DRIVE_ROOT_INVALID')
+        self.identity = dict(binary_path=self.config['rclone_binary'], binary_sha256=self.binary_sha256,
+                             version=self.version, remote_type='drive', remote=self.config['remote'],
+                             config_path=self.config['rclone_config'], identity_attested=False)
 
     def lookup(self, name):
         rows = load(self.call(['lsjson',self.config['remote']+':','--files-only','--max-depth','1','--include','/'+name]))
@@ -325,6 +348,8 @@ class Rclone:
 
 
 def upload(args):
+    boundary = getattr(args,'evidence_boundary','unverified')
+    need(boundary in {'synthetic','unverified'}, 'LIVE_PROVIDER_ATTESTATION_REQUIRED')
     c = config_at(args.config,args.config_sha); directory = writable(args.prepared_dir)
     need(directory.is_dir(), 'PREPARED_DIRECTORY_MISSING')
     fd = lock_directory(directory)
@@ -348,16 +373,18 @@ def upload(args):
         # Revalidate the entire package before publishing a success receipt.
         verify_prepared(directory,args.plan_sha,args.config_sha)
         config_at(args.config,args.config_sha)
-        result = dict(ok=True, status='REMOTE_VERIFIED_NOOP' if existed else 'UPLOADED_VERIFIED', uploaded=True,
+        provider.verify_identity()
+        result = dict(ok=True, status=('SYNTHETIC_' if boundary == 'synthetic' else 'UNATTESTED_')+('REMOTE_VERIFIED_NOOP' if existed else 'UPLOADED_VERIFIED'), uploaded=False if boundary == 'synthetic' else None,
+            simulated_uploaded=boundary == 'synthetic',live_verified=False,provider=provider.identity,
             formal=False, notion_applied=False, package_sha256=plan['package_sha256'], plan_sha256=args.plan_sha,
             config_sha256=args.config_sha, bundle_sha256=plan['bundle_sha256'], bundle_bytes=plan['bundle_bytes'],
-            file_id=row['ID'], file_url='https://drive.google.com/file/d/'+row['ID']+'/view', folder_url=c['folder_url'],
+            file_id=row['ID'], file_url=None, folder_url=c['folder_url'],
             verified_by='full remote download SHA256 and exact bytes',
-            evidence_boundary='single configured writer; no cross-writer atomic creation or WORM guarantee')
+            evidence_boundary=boundary, integrity_boundary='configured executable readback only; provider identity and credentials unattested; single writer, no WORM guarantee')
         receipt = directory/'upload-receipt.json'
         if receipt.exists():
             old = load(read(receipt))
-            for key in ('plan_sha256','config_sha256','package_sha256','bundle_sha256','file_id'):
+            for key in ('plan_sha256','config_sha256','package_sha256','bundle_sha256','file_id','provider','evidence_boundary'):
                 need(old.get(key) == result[key], 'EXISTING_RECEIPT_CONFLICT')
         else:
             create_exact(receipt,raw({**result,'verified_at':datetime.datetime.now().astimezone().strftime('%Y-%m-%d(%a) %H:%M:%S %z')}))
@@ -392,6 +419,7 @@ def main():
             for flag in ('package-dir','package-sha','output-root'):p.add_argument('--'+flag,required=True)
         elif name == 'upload':
             for flag in ('prepared-dir','plan-sha'):p.add_argument('--'+flag,required=True)
+            p.add_argument('--evidence-boundary',choices=['synthetic','unverified'],default='unverified')
     args = parser.parse_args()
     try:
         result = {'configure':configure,'prepare':prepare,'upload':upload,'notion-config':notion_config}[args.command](args)

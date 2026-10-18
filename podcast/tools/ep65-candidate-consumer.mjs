@@ -46,6 +46,12 @@ function atomic(root, rel, value) {
   fs.writeFileSync(temp, value, { flag: 'wx', mode: 0o600 }); fs.renameSync(temp, p)
 }
 const writeJson = (root, rel, v) => atomic(root, rel, `${JSON.stringify(stable(v))}\n`)
+const CURRENT = 'data/ep65-flow/adoption-current.json'
+function publishAdoption(root, receipt) {
+  const result = { ...receipt, receiptSha: planSha(receipt) }
+  writeJson(root, CURRENT, result)
+  return result
+}
 function unrecorded(root) {
   const registry = JSON.parse(raw(root, 'episode-registry.json'))
   const ep = registry.episodes?.ep65
@@ -100,6 +106,7 @@ export async function adoptCandidateTransaction({ root, plan, expectedPlanSha, a
       writeJson(root, `${dir}/plan.json`, plan)
       writeJson(root, `${dir}/journal.json`, { status: 'PREPARED', planSha: expectedPlanSha, guardTokenSha: sha(guard.token) })
       authorize(); preflight(root, plan)
+      writeJson(root, CURRENT, { status: 'PREPARING', planSha: expectedPlanSha, subjectSha: plan.subjectSha, directory: dir })
       // Reuse the actual producer's adoption consumer: complete-set before/after SHA preflight and atomic writes.
       const episodeRows = plan.files.filter(r => canonicalFiles.has(r.path))
       const proposal = Object.fromEntries(episodeRows.map(r => [r.path.slice(5), { before: r.before, after: r.after, source: path.relative(root, path.join(plan.workspace, r.path)) }]))
@@ -108,19 +115,26 @@ export async function adoptCandidateTransaction({ root, plan, expectedPlanSha, a
       adoptDelivery(root, 'ep65', proposal)
       const gate = await check({ podcastDir: root, episodeArg: 'ep65' })
       if (gate.status !== 'READY' || gate.exitCode !== 0) {
-        restore(root, plan, dir); clean = true
+        restore(root, plan, dir)
         const receipt = { schema: 'ep65-candidate-adoption/1', status: 'ROLLED_BACK', planSha: expectedPlanSha, subjectSha: plan.subjectSha, packageSha: plan.packageSha, selectionSha: plan.selectionSha, gate, directory: dir }
         writeJson(root, `${dir}/receipt.json`, receipt)
-        return { ...receipt, receiptSha: planSha(receipt) }
+        const result = publishAdoption(root, receipt); clean = true; return result
       }
       authorize()
       for (const row of plan.files) ensure(fingerprint(root, row.path) === row.after, 'ADOPTION_POSTCHECK_DRIFT')
       const receipt = { schema: 'ep65-candidate-adoption/1', status: 'ADOPTED', planSha: expectedPlanSha, subjectSha: plan.subjectSha, packageSha: plan.packageSha, selectionSha: plan.selectionSha, gate, directory: dir }
-      writeJson(root, `${dir}/receipt.json`, receipt); clean = true
-      return { ...receipt, receiptSha: planSha(receipt) }
+      writeJson(root, `${dir}/receipt.json`, receipt)
+      const result = publishAdoption(root, receipt); clean = true; return result
     } catch (error) {
-      try { restore(root, plan, dir); writeJson(root, `${dir}/failure.json`, { status: 'ROLLED_BACK', error: error.message, planSha: expectedPlanSha }); clean = true }
-      catch (recovery) { writeJson(root, `${dir}/failure.json`, { status: 'RECOVERY_REQUIRED_GUARD_HELD', error: error.message, recovery: recovery.message, planSha: expectedPlanSha }) }
+      clean = false
+      try {
+        restore(root, plan, dir)
+        const failure = { status: 'ROLLED_BACK', error: error.message, planSha: expectedPlanSha, subjectSha: plan.subjectSha, directory: dir }
+        writeJson(root, `${dir}/failure.json`, failure); writeJson(root, CURRENT, failure); clean = true
+      } catch (recovery) {
+        const failure = { status: 'RECOVERY_REQUIRED', error: error.message, recovery: recovery.message, planSha: expectedPlanSha, subjectSha: plan.subjectSha, directory: dir }
+        writeJson(root, `${dir}/failure.json`, failure); writeJson(root, CURRENT, failure)
+      }
       throw error
     } finally {
       // A crash or failed recovery leaves the existing guard held. Never steal/remove someone else's guard.
@@ -138,9 +152,29 @@ export async function rollbackCandidateAdoption({ root, receiptDirectory, expect
   const outcome = await withProductionLock(root, async () => {
     unrecorded(root)
     for (const row of plan.files) ensure(fingerprint(root, row.path) === row.after, 'ROLLBACK_DRIFT_OWNER_EDIT_PRESERVED')
+    const current = JSON.parse(raw(root, CURRENT))
+    ensure(current.status === 'ADOPTED' && current.receiptSha === expectedReceiptSha, 'ROLLBACK_NOT_CURRENT_ADOPTION')
     const guard = acquireGuard({ podcastDirArg: root, episodeArg: 'ep65', actor: 'code' })
-    try { restore(root, plan, receiptDirectory); writeJson(root, `${receiptDirectory}/rollback.json`, { status: 'ROLLED_BACK', receiptSha: expectedReceiptSha }); return { status: 'ROLLED_BACK' } }
-    finally { releaseGuard({ podcastDirArg: root, episodeArg: 'ep65', token: guard.token }) }
+    let clean = false
+    try {
+      // Revoke authority before changing bytes; a crash cannot leave an ADOPTED pointer.
+      writeJson(root, CURRENT, { status: 'ROLLBACK_STARTED', previousReceiptSha: expectedReceiptSha, directory: receiptDirectory })
+      const stateBytes = raw(root, 'data/ep65-flow/state.json')
+      if (stateBytes !== null) {
+        const state = JSON.parse(stateBytes)
+        ensure(state.schema === 'ep65-flow-state/1' && state.packageSha === plan.packageSha, 'ROLLBACK_FLOW_STATE_INVALID')
+        state.selection = null; state.proposals = {}
+        for (const [key, entry] of Object.entries(state.replay ?? {})) if (entry.result?.selection || entry.result?.adoption) delete state.replay[key]
+        writeJson(root, 'data/ep65-flow/state.json', state)
+      }
+      restore(root, plan, receiptDirectory)
+      const result = { status: 'ROLLED_BACK', previousReceiptSha: expectedReceiptSha, directory: receiptDirectory }
+      writeJson(root, `${receiptDirectory}/rollback.json`, result); writeJson(root, CURRENT, result); clean = true
+      return result
+    } catch (error) {
+      writeJson(root, CURRENT, { status: 'RECOVERY_REQUIRED', previousReceiptSha: expectedReceiptSha, directory: receiptDirectory, error: error.message })
+      throw error
+    } finally { if (clean) releaseGuard({ podcastDirArg: root, episodeArg: 'ep65', token: guard.token }) }
   })
   ensure(!outcome.busy, 'PRODUCTION_LOCK_BUSY'); return outcome.value
 }

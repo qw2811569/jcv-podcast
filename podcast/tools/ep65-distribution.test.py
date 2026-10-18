@@ -27,6 +27,8 @@ with (base/'calls.jsonl').open('a') as f:f.write(json.dumps(args)+'\n')
 control=json.loads((base/'control.json').read_text())
 if control.get('fail') == args[0]:
  print('simulated token=DO_NOT_LEAK',file=sys.stderr);sys.exit(7)
+if args[0]=='version':
+ print('rclone v1.70.0-synthetic');sys.exit(0)
 if args[0]=='listremotes':
  print('existing: '+control.get('type','drive'));sys.exit(0)
 folder=args[args.index('--drive-root-folder-id')+1]
@@ -83,7 +85,7 @@ class DistributionTests(unittest.TestCase):
 
     def upload(self,ok=True):
         return self.call('upload','--prepared-dir',self.prepared,'--plan-sha',self.plan_sha,
-                         '--config',self.config,'--config-sha',self.config_sha,ok=ok)
+                         '--config',self.config,'--config-sha',self.config_sha,'--evidence-boundary','synthetic',ok=ok)
 
     def ready(self):
         self.prepare();self.plan_sha=sha((self.prepared/'plan.json').read_bytes())
@@ -150,13 +152,13 @@ class DistributionTests(unittest.TestCase):
 
     def test_upload_and_retry_no_second_copy(self):
         self.ready();first=json.loads(self.upload().stdout)
-        self.assertEqual(first['status'],'UPLOADED_VERIFIED');self.assertFalse(first['formal'])
-        second=json.loads(self.upload().stdout);self.assertEqual(second['status'],'REMOTE_VERIFIED_NOOP')
+        self.assertEqual(first['status'],'SYNTHETIC_UPLOADED_VERIFIED');self.assertFalse(first['formal'])
+        second=json.loads(self.upload().stdout);self.assertEqual(second['status'],'SYNTHETIC_REMOTE_VERIFIED_NOOP')
         self.assertEqual(sum(c[0]=='copyto' for c in self.calls()),1)
         self.assertTrue(any(c[0]=='cat' for c in self.calls()))
         for c in self.calls():
             self.assertNotIn(c[0],['sync','delete','move','link'])
-            if c[0]!='listremotes':self.assertEqual(c[c.index('--drive-root-folder-id')+1],'OWNER_FIXED_FOLDER_123')
+            if c[0] not in ('listremotes','version'):self.assertEqual(c[c.index('--drive-root-folder-id')+1],'OWNER_FIXED_FOLDER_123')
 
     def test_existing_remote_conflict_no_overwrite(self):
         self.ready();remote=self.base/'remote';remote.mkdir();(remote/self.plan['remote_name']).write_bytes(b'conflict')
@@ -169,7 +171,7 @@ class DistributionTests(unittest.TestCase):
         self.assertIsNone(json.loads(bad.stdout)['uploaded'])
         self.assertTrue(json.loads(bad.stdout)['remote_write_may_have_occurred'])
         self.assertFalse((self.prepared/'upload-receipt.json').exists())
-        self.controls();self.assertEqual(json.loads(self.upload().stdout)['status'],'REMOTE_VERIFIED_NOOP')
+        self.controls();self.assertEqual(json.loads(self.upload().stdout)['status'],'SYNTHETIC_REMOTE_VERIFIED_NOOP')
         self.assertEqual(sum(c[0]=='copyto' for c in self.calls()),1)
 
     def test_corrupt_readback_never_success_receipt(self):

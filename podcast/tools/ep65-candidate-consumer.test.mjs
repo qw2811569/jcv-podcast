@@ -24,12 +24,52 @@ test('D3 actual adoptDelivery transaction preserves backups and exact pre-SHA, t
  let verified=0
  const receipt=await api.adoptCandidateTransaction({...f,plan,expectedPlanSha:api.planSha(plan),authorize:()=>{verified++},check:()=>({status:'READY',exitCode:0,scope:'SYNTHETIC_CHECK_INJECTION'})})
  assert.equal(receipt.status,'ADOPTED');assert.ok(verified>=2)
+ const current=JSON.parse(fs.readFileSync(path.join(f.root,'data/ep65-flow/adoption-current.json')))
+ assert.equal(current.status,'ADOPTED');assert.equal(current.receiptSha,receipt.receiptSha)
  assert.equal(fs.readFileSync(path.join(f.root,'ep65/draft.md'),'utf8'),'selected B')
  assert.equal(fs.readFileSync(path.join(f.root,receipt.directory,'backup/ep65/draft.md'),'utf8'),'old draft')
  const rolled=await api.rollbackCandidateAdoption({root:f.root,receiptDirectory:receipt.directory,expectedReceiptSha:receipt.receiptSha})
  assert.equal(rolled.status,'ROLLED_BACK');assert.equal(fs.readFileSync(path.join(f.root,'ep65/draft.md'),'utf8'),'old draft')
  assert.equal(fs.readFileSync(path.join(f.root,'ep64/recording-binding.json'),'utf8'),'protected EP64')
  assert.equal(fs.readFileSync(path.join(f.root,'ep65/owner-note.md'),'utf8'),'owner data')
+})
+test('R2 rollback撤銷同bytes的採用權威與舊confirm快取，不把歷史receipt當目前狀態',async t=>{
+ const f=fixture(t),files=['ep65/draft.md','ep65/title-and-description.md']
+ f.write('data/ep65-flow/sandboxes/B/ep65/draft.md','old draft')
+ f.write('data/ep65-flow/sandboxes/B/ep65/title-and-description.md','old title')
+ const plan=api.planCandidateAdoption({...f,files,subjectSha:sha('same-byte-A'),packageSha:sha('package'),selectionSha:sha('owner nonce')})
+ const r=await api.adoptCandidateTransaction({...f,plan,expectedPlanSha:api.planSha(plan),authorize:()=>{},check:()=>({status:'READY',exitCode:0})})
+ f.write('data/ep65-flow/adoption-current.json',JSON.stringify(r))
+ f.write('data/ep65-flow/state.json',JSON.stringify({schema:'ep65-flow-state/1',packageSha:plan.packageSha,selection:{contentSha:plan.subjectSha},proposals:{old:{used:true}},replay:{confirmed:{result:{selection:{},adoption:r}},readonlyCheck:{result:{checks:{status:'BLOCKED'}}}}}))
+ await api.rollbackCandidateAdoption({root:f.root,receiptDirectory:r.directory,expectedReceiptSha:r.receiptSha})
+ assert.equal(fs.readFileSync(path.join(f.root,'ep65/draft.md'),'utf8'),'old draft')
+ const current=JSON.parse(fs.readFileSync(path.join(f.root,'data/ep65-flow/adoption-current.json')))
+ assert.equal(current.status,'ROLLED_BACK')
+ const state=JSON.parse(fs.readFileSync(path.join(f.root,'data/ep65-flow/state.json')))
+ assert.equal(state.selection,null);assert.deepEqual(state.proposals,{})
+ assert.equal(state.replay.confirmed,undefined);assert.ok(state.replay.readonlyCheck)
+ assert.equal(JSON.parse(fs.readFileSync(path.join(f.root,r.directory,'receipt.json'))).status,'ADOPTED','原始採用歷史不覆寫')
+})
+test('R2 rollback不撤銷後續不同採用收據，即使稿件bytes相同',async t=>{
+ const f=fixture(t),plan=api.planCandidateAdoption({...f,files:['ep65/draft.md','ep65/title-and-description.md'],subjectSha:sha('B'),packageSha:sha('package'),selectionSha:sha('owner nonce')})
+ const r=await api.adoptCandidateTransaction({...f,plan,expectedPlanSha:api.planSha(plan),authorize:()=>{},check:()=>({status:'READY',exitCode:0})})
+ f.write('data/ep65-flow/adoption-current.json',JSON.stringify({...r,receiptSha:sha('later owner adoption')}))
+ await assert.rejects(api.rollbackCandidateAdoption({root:f.root,receiptDirectory:r.directory,expectedReceiptSha:r.receiptSha}),/ROLLBACK_NOT_CURRENT_ADOPTION/)
+ assert.equal(fs.readFileSync(path.join(f.root,'ep65/draft.md'),'utf8'),'selected B')
+})
+test('R2 current pointer寫入失敗且復原也失敗時保留writer guard',async t=>{
+ const f=fixture(t),plan=api.planCandidateAdoption({...f,files:['ep65/draft.md','ep65/title-and-description.md'],subjectSha:sha('B'),packageSha:sha('package'),selectionSha:sha('owner nonce')})
+ const rename=fs.renameSync;let pointerFailed=false
+ t.mock.method(fs,'renameSync',(from,to)=>{
+  if(to===path.join(f.root,'data/ep65-flow/adoption-current.json') && JSON.parse(fs.readFileSync(from)).status==='ADOPTED'){
+   pointerFailed=true;throw Error('SYNTHETIC_POINTER_WRITE_FAILURE')
+  }
+  if(pointerFailed && to===path.join(f.root,'ep65/draft.md'))throw Error('SYNTHETIC_RESTORE_FAILURE')
+  return rename(from,to)
+ })
+ await assert.rejects(api.adoptCandidateTransaction({...f,plan,expectedPlanSha:api.planSha(plan),authorize:()=>{},check:()=>({status:'READY',exitCode:0})}),/SYNTHETIC_POINTER_WRITE_FAILURE/)
+ assert.equal(JSON.parse(fs.readFileSync(path.join(f.root,'data/ep65-flow/adoption-current.json'))).status,'RECOVERY_REQUIRED')
+ assert.equal(fs.existsSync(path.join(f.root,'ep65/cowork/.session-lock')),true)
 })
 test('D3 real complete recording gate rejects synthetic unreviewed B and transaction restores all canonical bytes',async t=>{
  assert.equal(typeof api.adoptCandidateTransaction,'function')
@@ -70,6 +110,8 @@ test('D3 rollback validates every backup before restoring any file',async t=>{
  f.write(`${r.directory}/backup/ep65/title-and-description.md`,'corrupted backup')
  await assert.rejects(api.rollbackCandidateAdoption({root:f.root,receiptDirectory:r.directory,expectedReceiptSha:r.receiptSha}),/BACKUP_SHA/)
  assert.equal(fs.readFileSync(path.join(f.root,'ep65/draft.md'),'utf8'),'selected B')
+ assert.equal(JSON.parse(fs.readFileSync(path.join(f.root,'data/ep65-flow/adoption-current.json'))).status,'RECOVERY_REQUIRED')
+ assert.equal(fs.existsSync(path.join(f.root,'ep65/cowork/.session-lock')),true)
 })
 test('D3 explicit pre-arm holds automatic delivery without fake frozen config and preserves recorded stop',t=>{
  assert.equal(typeof api.armEp65Comparison,'function')

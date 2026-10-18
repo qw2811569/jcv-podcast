@@ -486,8 +486,9 @@ function eligible(root, state, config) {
   requireValue(state.candidates.A && state.candidates.B, 'TWO_CANDIDATES_REQUIRED')
   requireValue(['A', 'B'].every(arm => gateCurrent(root, state.candidates[arm], config)), 'CURRENT_REAL_GATES_REQUIRED')
 }
-export function consumeSelectionProposal({ proposal, input, candidate, actor, now }) {
+export function consumeSelectionProposal({ proposal, input, candidate, actor, now, expectedPurpose = 'selection' }) {
   const p = proposal
+  requireValue(['selection', 'editorial_choice'].includes(expectedPurpose) && p?.subject?.purpose === expectedPurpose, 'NONCE_PURPOSE_INVALID', 409)
   requireValue(p && p.actor === actor && !p.used && now.getTime() < Date.parse(p.expiresAt) && input.confirmed === true && input.payloadSha === p.payloadSha && p.payloadSha === digest(p.subject) && p.subject.candidateId === candidate.id && p.subject.expectedRevision === candidate.revision && p.subject.packageSha === candidate.packageSha && p.subject.contentSha === candidate.contentSha && (p.subject.purpose === 'editorial_choice' || p.subject.gateReceiptSha === candidate.checks.receiptSha), 'SELECTION_NONCE_INVALID_OR_STALE', 409)
   p.used = true
   return { ...p.subject, actor, confirmedAt: now.toISOString(), nonceSha: sha(input.nonce), payloadSha: p.payloadSha, status: p.subject.purpose === 'editorial_choice' ? 'OWNER_FOCUS_CONFIRMED' : 'OWNER_SELECTED_NOT_SYNCED' }
@@ -553,7 +554,7 @@ export async function handleRequest({ root, request, trustedActor = null, now = 
         const p = state.proposals[input.nonce]
         requireValue(p?.subject?.purpose === 'editorial_choice', 'FOCUS_NONCE_PURPOSE_INVALID', 409)
         const allowed = frozenFocus(root, c)
-        const confirmed = consumeSelectionProposal({ proposal: p, input, candidate: c, actor: trustedActor, now: now() })
+        const confirmed = consumeSelectionProposal({ proposal: p, input, candidate: c, actor: trustedActor, now: now(), expectedPurpose: 'editorial_choice' })
         requireValue(p.subject.afterSymbols.every(x => allowed.symbols.includes(x)), 'FOCUS_SYMBOL_NOT_IN_FROZEN_ALLOWLIST')
         const next = candidateContext(root, state, c, { focus: { symbols: p.subject.afterSymbols, sourceSha: allowed.sourceSha, decision: confirmed, purpose: 'OWNER_FOCUS_ORIGINAL_RANKS_UNCHANGED' }, previews: [] })
         result = { ok: true, status: 200, subjectSha: next.contentSha, candidate: next, recordingReady: false, publicationAllowed: false }
@@ -597,7 +598,6 @@ export async function handleRequest({ root, request, trustedActor = null, now = 
             requireValue(digest(live.state.selection) === planned.plan.selectionSha && c.contentSha === live.state.candidates[c.arm]?.contentSha, 'ADOPTION_OWNER_SELECTION_DRIFT', 409)
           }
           result.adoption = await adoptCandidateTransaction({ root, plan: planned.plan, expectedPlanSha: planned.planSha, authorize })
-          write(path.join(directory(root), 'adoption-current.json'), result.adoption)
           result.ok = result.adoption.status === 'ADOPTED'; result.status = result.ok ? 200 : 422
         }
       }

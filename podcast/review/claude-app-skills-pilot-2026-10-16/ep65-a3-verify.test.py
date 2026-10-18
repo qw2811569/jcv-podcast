@@ -50,28 +50,34 @@ class NativeReadTests(unittest.TestCase):
   rc,x=self.call();self.assertEqual(rc,2);self.assertEqual(x.get('error'),'NATIVE_TRANSPORT_UNPROVEN');self.assertIs(x.get('native_read_verified'),False)
  def failed_native(self):
   raw=b'Traceback\nValueError: SHARED_CONTEXT_DRIFT\n';(self.run/'native.json').write_bytes(raw)
-  self.write(self.run/'native-transport.json',{'exitCode':1,'closedObserved':True,'sourceSha256':H(self.source),'outputBytes':len(raw)})
+  self.write(self.run/'native-transport.json',{'at':'2026-10-18T02:00:00Z','name':'failed-native-run','sessionId':'failure-123','exitCode':1,'closedObserved':True,'sourceSha256':H(self.source),'outputBytes':len(raw)})
  def diagnostic(self):
   remote={**self.shared,'revision':69,'stateSha256':'c'*64}
   obs=[{'path':p,'present':False} for p in op.limits.CORE]
   obs[0]={'path':op.limits.CORE[0],'present':True,'bytes':77,'sha256':'d'*64,'registry_observation':{'active_episode':'ep64','ep65':None}}
   x={'schema_version':'ep65-a3-native-read/v1','observed_at':'2026-10-18(Sun) 10:00:01 +0800','sourceIdentity':self.doc['sourceIdentity'],'repo':self.doc['repo'],'shared':remote,'context_sha256':'e'*64,'observations':obs}
-  self.write(pathlib.Path(str(self.diag)+'.json'),x)
-  sealed=op.SOURCE.read_bytes().split(b'def main():',1)[0]+b'\n'+(P/'ep65-a3-native-read.py').read_bytes()
-  pathlib.Path(str(self.diag)+'-sealed.py').write_bytes(sealed)
-  raw=pathlib.Path(str(self.diag)+'.json').read_bytes()
-  self.write(pathlib.Path(str(self.diag)+'-transport.json'),{'exitCode':0,'closedObserved':True,'sourceSha256':H(sealed),'outputBytes':len(raw)})
+  def invoke(sealed_path,prefix):
+   self.write(pathlib.Path(str(prefix)+'.json'),x)
+   raw=pathlib.Path(str(prefix)+'.json').read_bytes()
+   self.write(pathlib.Path(str(prefix)+'-transport.json'),{'at':'2026-10-18T02:00:02Z','name':'diagnostic-run','sessionId':'diagnostic-456','exitCode':0,'closedObserved':True,'sourceSha256':H(sealed_path.read_bytes()),'outputBytes':len(raw)})
+  op.collect_diagnostic(self.run,self.diag,invoke)
+ def reseal_synthetic_binding(self):
+  # Deliberate fixture corruption with a re-bound SHA permits testing deeper validators.
+  p=pathlib.Path(str(self.diag)+'-binding.json');v=json.loads(p.read_bytes())
+  v['diagnostic_sha256']=H(pathlib.Path(str(self.diag)+'.json').read_bytes())
+  v['diagnostic_transport_sha256']=H(pathlib.Path(str(self.diag)+'-transport.json').read_bytes());self.write(p,v)
+
  def test_drift_diagnostic_proves_presence_only_exit2(self):
   self.failed_native();self.diagnostic();rc,x=self.call(True)
-  self.assertEqual(x.get('status'),'WAITING_SOURCE');self.assertEqual(rc,2);self.assertIs(x.get('native_read_verified'),True);self.assertIs(x.get('profile_aligned'),False);self.assertEqual(x.get('export_status'),'BLOCKED_CONTEXT_DRIFT');self.assertIs(x.get('frozen_package_verified'),False)
+  self.assertEqual(x.get('status'),'WAITING_SOURCE');self.assertEqual(rc,2);self.assertIs(x.get('native_read_verified'),False);self.assertIs(x.get('diagnostic_read_verified'),True);self.assertIs(x.get('profile_aligned'),False);self.assertEqual(x.get('export_status'),'BLOCKED_CONTEXT_DRIFT');self.assertIs(x.get('frozen_package_verified'),False)
  def test_diagnostic_wrong_host_rejected(self):
   self.failed_native();self.diagnostic();f=pathlib.Path(str(self.diag)+'.json');x=json.loads(f.read_bytes());x['sourceIdentity']['instance/name']='jcv-staging';self.write(f,x)
   t=pathlib.Path(str(self.diag)+'-transport.json');v=json.loads(t.read_bytes());v['outputBytes']=f.stat().st_size;self.write(t,v)
-  rc,x=self.call(True);self.assertEqual(rc,2);self.assertEqual(x.get('error'),'SOURCE_IDENTITY_INVALID')
+  self.reseal_synthetic_binding();rc,x=self.call(True);self.assertEqual(rc,2);self.assertEqual(x.get('error'),'SOURCE_IDENTITY_INVALID')
  def test_diagnostic_incomplete_core_rejected(self):
   self.failed_native();self.diagnostic();f=pathlib.Path(str(self.diag)+'.json');x=json.loads(f.read_bytes());x['observations'].pop();self.write(f,x)
   t=pathlib.Path(str(self.diag)+'-transport.json');v=json.loads(t.read_bytes());v['outputBytes']=f.stat().st_size;self.write(t,v)
-  rc,x=self.call(True);self.assertEqual(rc,2);self.assertEqual(x.get('error'),'CORE_OBSERVATION_INCOMPLETE')
+  self.reseal_synthetic_binding();rc,x=self.call(True);self.assertEqual(rc,2);self.assertEqual(x.get('error'),'CORE_OBSERVATION_INCOMPLETE')
 class FrozenHelperIntegration(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.root=pathlib.Path(self.tmp.name);self.run=self.root/'run'

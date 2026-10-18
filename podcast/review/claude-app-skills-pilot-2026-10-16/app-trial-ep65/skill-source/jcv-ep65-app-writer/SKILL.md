@@ -5,7 +5,7 @@ description: 韭菜之聲 EP65 週三 Claude app 候選稿 B；只用同版凍�
 
 # EP65 Claude app 整稿
 
-版本 0.3.0-ep65。本人已選雲端製作：機器備料、Claude app 起稿、手機頁選稿。這是 EP65 B 臂；不要讀 A 稿或互審結論。候選沒有採用／錄音／發布權限；不寫 Notion、IG、交易、排程或 VM，也不替本人選稿。
+版本 0.4.0-ep65。本人已選雲端製作：機器備料、Claude app 起稿、手機頁選稿。這是 EP65 B 臂；不要讀 A 稿或互審結論。候選沒有採用／錄音／發布權限；不寫 Notion、IG、交易、排程或 VM，也不替本人選稿。
 
 ## 先確認輸入
 
@@ -29,6 +29,8 @@ description: 韭菜之聲 EP65 週三 Claude app 候選稿 B；只用同版凍�
 
 整稿前後都依 [editorial-method.md](references/editorial-method.md)〈同集論點重複〉核對。逐段將完整說明位置、跨段引用的新增用途、刪併處記在 `candidate-review.md`。不要只數公司名、換章名／公司順序／同義詞／數字就當新資訊。機械工具只有該節聲明的有限覆蓋；反覆觀察、改判門檻、群組換稱、代名詞等須通讀全稿。app 不能跑 CLI 時如實標「機械待跑」，不能填 PASS。後端會對 A/B 跑同一套既有 checker，機械 PASS 不等於內容 ACCEPT。
 
+交稿前必讀 [app-self-review-contract.md](references/app-self-review-contract.md)，依真 schema 交唯一 `cowork-self-review` fenced JSON（含三原件真 SHA、四問實答與正文原句、真實 UTC 時間、lessons、blocking_findings）；只交 prose 會 BLOCK。工具若能讀完整 bytes 就實算，不能則明列未驗與缺項，不造 hash，主責不代簽。格式與 raw JSON transport 相容細節只看該 reference。
+
 自審只簽自己的稿：逐一回答開場承諾、章節順序、新聽眾能否跟上、固定責任，各附正文 exact quote；再核上集公開承諾、必回收／留別段／禁止重複、來源缺口、作者自保旁白刪除。只讀到 RSS 說明不冒充前集實錄，讀不到公開卡面不冒稱已核全卡。必要未知用「已知狀態、影響、下次查核點」寫一次；查證流程與缺件敘述留附件。短影音若有依 [short-video-tagging.md](references/short-video-tagging.md)，不代替全稿。
 
 ## 原件交付與一次修訂
@@ -37,6 +39,6 @@ description: 韭菜之聲 EP65 週三 Claude app 候選稿 B；只用同版凍�
 
 - `broadcast-script.md`：第一行 `# EP.65｜<主題>`，依序用同層級 headings `## 第一段｜大盤週報＋本週族群榜`、`## 第二段｜追蹤清單中場問責＋本集主題`、`## 第三段｜持倉動作`。這三段名稱須通過既有 `recording-draft-segments.mjs` 與 `episode-types.json` 週三 validator；不可僅保留「第一段」等空標題，或將第二段改成不含追蹤名單／追蹤清單的名稱。可驗事實與數字附 `[S01]` 等，文末 `## 數字與事實來源` 每行 `標記 檔名 :: 精確原句或 JSON Pointer=value :: 官方來源 URL :: 第二來源及當日新聞狀態`；換算另附原值與算式。不得把「待人工雙證」改成已驗。
 - `title-and-description.md`：一個推薦標題與節目描述，依原規範；免責留描述，不塞口播。
-- `candidate-review.md`：episode、package SHA、Skill 版本、revision、parent subject（初稿 null）、真實 app 對話 URL、可見模型（看不到寫 unknown）、真實交稿時間、主命題、四問與原句、逐段重複論點取捨、未雙證項、前集與固定責任缺件。不要捏造 artifact SHA 或獨立 reviewer 簽字。
+- `candidate-review.md`：依上述 reference 留唯一完整 self-review JSON，再附 episode、package SHA、Skill 版本、revision、parent subject（初稿 null）、真實 app 對話 URL、可見模型（看不到寫 unknown）、真實交稿時間、主命題、四問與原句、逐段重複論點取捨、未雙證項、前集與固定責任缺件。不要捏造 artifact SHA 或獨立 reviewer 簽字。
 
 主責以收到的 exact bytes 產生 `submission.json`；這是平台自述及收件證據，不單獨證明 Claude app 真起稿。本人／主責另核實平台來源。初稿 revision=0；共同檢查提出具體問題後最多修一次 revision=1，綁初稿 subject 及同 package SHA。保留兩版，第二次仍未過就交退件；不另開對話、換包或改名重置額度。兩稿同包、同檢查通過後仍由本人手機頁挑一份；不聲稱可錄或已同步。

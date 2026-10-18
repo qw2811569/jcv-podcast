@@ -1,7 +1,7 @@
 {
   "schema": "jcv-skill-references/1",
   "skill_id": "jcv-ep65-app-writer",
-  "skill_version": "0.3.0-ep65",
+  "skill_version": "0.4.0-ep65",
   "files": [
     {
       "path": "references/editorial-method.md",
@@ -90,6 +90,14 @@
       "bytes": 20777,
       "sha256": "402773c120425d7434a59e9f6f329de35d7b9cf2bcdc1f25c51b0bc94b9ed40e",
       "transform": "exact current workspace bytes; source may include preserved owner edits"
+    },
+    {
+      "path": "references/app-self-review-contract.md",
+      "source_repo_path": "podcast/review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/skill-source/jcv-ep65-app-writer/references/app-self-review-contract.md",
+      "source_sha256": "7591f91dd81b0e57f4082aa278927ee5f06793c74f9402a604d37916a26b2e23",
+      "bytes": 7604,
+      "sha256": "7591f91dd81b0e57f4082aa278927ee5f06793c74f9402a604d37916a26b2e23",
+      "transform": "new B4 app delivery-interface contract; not a frozen editorial method source; validated against existing cowork-editorial-review and candidate-review helpers"
     }
   ],
   "pr9": {

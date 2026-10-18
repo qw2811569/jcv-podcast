@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { resolveWorkspaceRoot } from './lib/workspace-roots.mjs'
+import { validateCandidateReview, inspectCandidateSelfReview, runEp65CandidateReviewTick } from './ep65-candidate-review.mjs'
 import { inspectEp65ComparisonIntent } from './ep65-candidate-consumer.mjs'
 // Code's recording delivery consumer. It never rewrites Cowork's manuscript.
 import fs from 'node:fs'
@@ -232,8 +233,10 @@ export function planReviewScope(root, ep, rounds, inputs, roundDir) {
 export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolveWorkspaceRoot(podcastDir), now = new Date(), check = false, repair = false,
   runner = runChild, groupAlive = processGroupAlive, inspect = inspectCoworkHandoff, acquire = acquireGuard, release = releaseGuard, notionClient = openNotionClient, reconcile = reportAutomaticReconcile,
   notifyRecordable = null, unauthorizedSingleReviewRecordableExperiment = false, clock = () => new Date(),
-  marketProjection = resolveWednesdayMarketProjection } = {}) {
+  marketProjection = resolveWednesdayMarketProjection, candidateReview = null } = {}) {
   const root = path.resolve(podcastDir)
+  let candidateContext = candidateReview === null ? null : await validateCandidateReview({ podcastDir: root, candidateReview })
+  if (candidateContext && (repair || unauthorizedSingleReviewRecordableExperiment)) throw Error('CANDIDATE_REVIEW_UNSUPPORTED_OPTION')
   // 只供未授權實驗分支：可錄稿一上 Notion 就通知，不等同一輪的 Codex／最後互讀跑完才由外層 runAndNotify 回報。
   const recordableNotice = notifyRecordable ?? (result => notifyLaneResult({ podcastDir: root, lane: 'delivery', result }))
   const contract = loadEpisodeContract({ podcastDir: root, episodeArg: 'auto' })
@@ -248,13 +251,13 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
   const unauthorizedSingleReviewRecordable = unauthorizedSingleReviewRecordableExperiment === true &&
     contract.episode >= UNAUTHORIZED_RECORDABLE_EXPERIMENT_MIN_EPISODE
   const localAuthor = podcastAuthorRole(contract.registry) === 'claude-code'
-  const authorName = localAuthor ? '本機 Claude Code' : 'Cowork'
+  const authorName = candidateContext?.arm === 'B' ? 'Claude app／本人修訂（平台自述、importer exact bytes，非本機author簽字）' : localAuthor ? '本機 Claude Code' : 'Cowork'
   const reviewRoles = localAuthor
     ? { author: 'claude-code', claude: 'same-model-second-read', codex: 'cross-model-independent-review' }
     : { author: 'cowork', claude: 'second-session-review', codex: 'cross-model-independent-review' }
   const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei', dateStyle: 'short' }).format(now)
   const hour = Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Taipei', hour: '2-digit', hourCycle: 'h23' }).format(now))
-  const base = { episode: ep, air_date: contract.registry.air_date, author: authorName, scope: 'recording-script-and-notion; not cards or publishing' }
+  const base = { episode: ep, air_date: contract.registry.air_date, author: authorName, scope: candidateContext ? 'candidate_only' : 'recording-script-and-notion; not cards or publishing', ...(candidateContext ? { candidate_review: candidateReview } : {}) }
   // 週五事件檔適用與否由 registry slot_type 決定，寫進 state 當結構化證據；
   // reviewer 不再每輪自己猜（EP57 週三被要求 event-forward-register.json 而退件）。
   const fridayEvents = contract.slotType === 'fri'
@@ -285,7 +288,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     }
     if (historyInvalid) return { ...base, status: 'REPAIR_REQUIRED', read_only: true, error: 'DELIVERY_STATE_INVALID',
       history_status: null, next_action: INVALID_STATE_ACTION }
-    const comparison = inspectEp65ComparisonIntent({ podcastDir: root, episode: ep })
+    const comparison = candidateContext ? null : inspectEp65ComparisonIntent({ podcastDir: root, episode: ep })
     if (comparison) return { ...base, ...comparison }
     if (history?.status === 'DELIVERED') {
       const projection = marketProjection({ contract, podcastDir: root })
@@ -311,19 +314,26 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     catch (error) { if (error.code === 'ENOENT') return false; throw error }
   }
   if (authorTransactionPending()) return { ...base, status: 'AUTHOR_TRANSACTION_BLOCKED' }
+  if (candidateContext) {
+    if (ep !== 'ep65') throw Error('CANDIDATE_REVIEW_EPISODE_INVALID')
+    const supplied = inspectCandidateSelfReview({ root, context: candidateContext, now })
+    if (supplied.state !== 'CANDIDATE_SELF_REVIEW_SUPPLIED') return { ...base, status: supplied.state, errors: supplied.errors }
+  }
   const observed = inspect({ podcastDir: root, episodeArg: ep, now })
   if (['RECORDED_PROTECTED', 'RECORDING_STATE_BLOCKED'].includes(observed.state)) return { ...base, status: observed.state, errors: observed.errors, next_action: observed.next_action }
-  const comparison = inspectEp65ComparisonIntent({ podcastDir: root, episode: ep })
+  const comparison = candidateContext ? null : inspectEp65ComparisonIntent({ podcastDir: root, episode: ep })
   if (comparison) {
+    let authorCapture = null
     if (comparison.status === 'WAITING_EP65_COMPARISON' && observed.state === 'SELF_REVIEWED_DRAFT' && fs.existsSync(path.join(root, 'data/ep65-flow/config.json'))) {
-      // Capture the actual author output only. Never initialize a fake package or dispatch another author.
       try {
         const flow = await import('./ep65-flow.mjs')
-        const capture = await flow.main(['capture-author', '--root', root, '--revision', '0'])
-        return { ...base, ...comparison, author_capture: capture }
-      } catch (error) { return { ...base, ...comparison, status: 'EP65_COMPARISON_CAPTURE_BLOCKED', error: error.message } }
+        authorCapture = await flow.main(['capture-author', '--root', root, '--revision', '0'])
+      } catch (error) { authorCapture = { status: 'EP65_COMPARISON_CAPTURE_BLOCKED', error: error.message } }
     }
-    return { ...base, ...comparison }
+    if (comparison.status !== 'WAITING_EP65_COMPARISON') return { ...base, ...comparison }
+    const progress = await runEp65CandidateReviewTick({ ownerRoot: root, workspaceRoot, now,
+      deliveryOptions: { runner, groupAlive, inspect, acquire, release, marketProjection, clock } })
+    return { ...base, ...progress, author_capture: authorCapture }
   }
   if (observed.state !== 'SELF_REVIEWED_DRAFT') return { ...base, status: observed.state, errors: observed.errors, next_action: observed.next_action }
   let guard
@@ -442,6 +452,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     if (knownReceipt !== null && ![state.delivery_receipt_sha256, state.pending_receipt_sha256].includes(knownReceipt)) throw Error('DELIVERY_RECEIPT_OWNER_EDIT_PRESERVED')
     // A committed receipt that vanished is missing evidence, not a first delivery.
     if (knownReceipt === null && state.delivery_receipt_sha256) throw Error('DELIVERY_RECEIPT_MISSING')
+    if (candidateContext) { state.candidate_review = candidateReview; state.scope = 'candidate_only'; state.self_review_source = candidateContext.arm === 'B' ? 'CANDIDATE_SELF_REVIEW_SUPPLIED' : 'NORMAL_AUTHOR_CAPTURE_ORIGINAL' }
     if (state.pending_feedback) { if (note(state.pending_feedback)) delete state.pending_feedback; persist() }
     // An editorial REJECT needs a new input version, not another paid opinion
     // about identical bytes. Normal scheduled runs keep the two-round cap.
@@ -457,6 +468,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
       return digest(current) === inputSha
     }
     const exec = async (label, file, args, cwd = root, env = process.env) => {
+      if (candidateContext) candidateContext = await validateCandidateReview({ podcastDir: root, candidateReview })
       const started = new Date().toISOString()
       const logFile = path.join(jobDir, `attempt-${state.attempts}.log`)
       const logOffset = fs.existsSync(logFile) ? fs.statSync(logFile).size : 0
@@ -761,7 +773,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
       for (const [name, item] of Object.entries(proposal)) if (`${ep}/${name}` in inputs && inputs[`${ep}/${name}`] !== item.after) throw Error(`DELIVERY_BOUND_CANONICAL ${name}`)
       state.accepted = { subject, proposal, reviews: [path.relative(root, codexReview), path.relative(root, claudeReview)], reviewer_context: reviewContext, snapshot,
         ...(voiceCandidateReceipt ? { voice_candidates: voiceCandidateReceipt } : {}),
-        review_mode: 'post-writing-mutual-review', review_scope: scope, review_roles: reviewRoles, claude_memo: path.relative(root,claudeMemo), model_steps: structuredClone(state.steps) }
+        review_mode: 'post-writing-mutual-review', review_scope: scope, review_roles: reviewRoles, ...(candidateContext ? { candidate_author_source: { arm: candidateContext.arm, subjectSha: candidateContext.subjectSha, packageSha: candidateContext.packageSha, source: candidateContext.arm === 'B' ? 'VERIFIED_IMPORT_BYTES_PLATFORM_DECLARED_SELF_REVIEW_NOT_LOCAL_AUTHOR_SIGNATURE' : 'NORMAL_AUTHOR_CAPTURE_ORIGINAL' } } : {}), claude_memo: path.relative(root,claudeMemo), model_steps: structuredClone(state.steps) }
       state.accepted_sha256 = digest(state.accepted)
       closeRound('ACCEPT', [])
       state.status = 'ADOPTING'; persist()
@@ -780,6 +792,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     // Pi B4: acceptance alone must not carry a blocked market window into canonical.
     requireMarketProjection()
     if (!unchanged() || state.accepted_sha256 !== digest(state.accepted) || digest({ inputs, proposal: state.accepted.proposal }) !== state.accepted.subject || (needsVoiceLedger && (!acceptedScriptPath || !acceptedCandidateFile)) || !state.accepted.reviews.every(p => signed(safeFile(root, p), state.accepted.subject, ep, acceptedScriptPath && safeFile(root, acceptedScriptPath), acceptedCandidateFile, state.accepted.review_scope)) || (state.accepted.reviewer_context && fingerprint(root, state.accepted.reviewer_context.path) !== state.accepted.reviewer_context.sha256) || Object.entries(state.accepted.snapshot ?? {}).some(([file, hash]) => fingerprint(root, file) !== hash)) throw Error('DELIVERY_ACCEPTANCE_DRIFT')
+    if (candidateContext) candidateContext = await validateCandidateReview({ podcastDir: root, candidateReview })
     adoptDelivery(root, ep, state.accepted.proposal)
     // Adoption-time evidence that the two-model review accepted an audience brief
     // revised after promotion; cards cannot prove this after a later script edit.
@@ -795,6 +808,11 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
     }
     if (!unchanged()) throw Error('DELIVERY_INPUT_CHANGED_AFTER_GATE')
     adoptDelivery(root, ep, state.accepted.proposal) // read/check-only for an unchanged adopted set
+    if (candidateContext) {
+      state.status = 'CANDIDATE_REVIEWED'; state.completed_at = new Date().toISOString();
+      state.self_review_source = candidateContext.arm === 'B' ? 'CANDIDATE_SELF_REVIEW_SUPPLIED' : 'NORMAL_AUTHOR_CAPTURE_ORIGINAL';
+      persist(); return state
+    }
     const script = fs.readFileSync(path.join(root, ep, 'draft.md'), 'utf8')
     const title = fs.readFileSync(path.join(root, ep, 'title-and-description.md'), 'utf8')
     const projection = recordingProjection(script, title)
@@ -898,7 +916,7 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
   } finally {
     if (guard) {
       release({ podcastDirArg: root, episodeArg: ep, token: guard.token })
-      reconcile({ podcastDir: root, episode: ep, trigger: 'guard-release' })
+      if (!candidateContext) reconcile({ podcastDir: root, episode: ep, trigger: 'guard-release' })
     }
   }
 }
