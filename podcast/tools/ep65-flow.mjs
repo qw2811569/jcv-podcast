@@ -179,14 +179,26 @@ function register(root, manifestPath, { author = false } = {}) {
     requireValue(sha(submission) === m.submission_sha256 && candidateSubject({ ...original, files: submittedFiles }) === subject && original.author_platform === 'Claude app', 'APP_SUBMISSION_ORIGINAL_CHANGED')
   }
   const history = state.histories[m.candidate]
-  if (history.includes(subject) || (fs.existsSync(path.join(directory(root), `candidates/${m.candidate}/r${m.revision}-${subject}/manifest.json`)) && bytes(directory(root), `candidates/${m.candidate}/r${m.revision}-${subject}/manifest.json`).equals(raw))) return { ok: true, status: 200, disposition: 'EXACT_NOOP', subjectSha: subject }
+  if (history.includes(subject)) return { ok: true, status: 200, disposition: 'EXACT_NOOP', subjectSha: subject }
   const previous = state.candidates[m.candidate]
   requireValue(m.revision === history.length && (previous ? m.parent_subject_sha256 === previous.contentSha : m.parent_subject_sha256 === null), 'REVISION_PARENT_OR_LIMIT', 409)
   const contents = m.files.map(f => { const b = bytes(source, f.path, f); requireValue(b.length && !b.includes(0) && Buffer.from(b.toString('utf8')).equals(b), 'CANDIDATE_TEXT_INVALID'); return [f, b] })
   const relative = `candidates/${m.candidate}/r${m.revision}-${subject}`
-  for (const [f, b] of contents) write(path.join(directory(root), relative, f.path), b)
-  if (submission) write(path.join(directory(root), relative, 'submission.json'), submission)
-  write(path.join(directory(root), relative, 'manifest.json'), raw)
+  // Disk files may survive a crash before state commit. They are incomplete
+  // registration, not authority for NOOP; preserve them and finish the same CAS.
+  const expected = [...contents.map(([f, b]) => [f.path, b]), ...(submission ? [['submission.json', submission]] : []), ['manifest.json', raw]]
+  const target = path.join(directory(root), relative); safeDirectory(target)
+  if (fs.existsSync(target)) requireValue(fs.statSync(target).isDirectory()
+    && fs.readdirSync(target).every(name => expected.some(([file]) => file === name)), 'REGISTRATION_DISK_ORIGINAL_CHANGED', 409)
+  const present = new Set()
+  for (const [file, b] of expected) {
+    const stat = fs.lstatSync(path.join(target, file), { throwIfNoEntry: false })
+    if (stat) {
+      requireValue(stat.isFile() && !stat.isSymbolicLink() && bytes(directory(root), `${relative}/${file}`).equals(b), 'REGISTRATION_DISK_ORIGINAL_CHANGED', 409)
+      present.add(file)
+    }
+  }
+  for (const [file, b] of expected) if (!present.has(file)) write(path.join(target, file), b)
   const projection = recordingProjection(contents.find(([f]) => f.path === FILES[0])[1].toString(), contents.find(([f]) => f.path === FILES[2])[1].toString())
   requireValue(projection.episode === 'ep65', 'CANDIDATE_TITLE_EPISODE_MISMATCH')
   state.candidates[m.candidate] = { id: m.candidate, arm: m.candidate, revision: m.revision, contentSha: subject, packageSha: config.packageSha, title: projection.title, relative, provenance: m.provenance, checks: { status: 'NOT_RUN' } }

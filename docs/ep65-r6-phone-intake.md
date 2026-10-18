@@ -11,3 +11,5 @@ The first upload requires revision0 with null parent CAS. One replacement requir
 Known limit: after focus/card context changes a revision0 subject, the existing Python intake parent may differ; an app revision1 then fails closed with LINEAGE_MISMATCH. Phone editing remains the supported revision path. This candidate does not extend original intake lineage or reset any review budget.
 
 The synthetic test fixture is named `ep65-app-receive-fixture.mjs` so the existing runtime copier excludes it. Runtime manifest pins the new helper; the dedicated CI runs its real CLI tests. Root renamed the fixture after B sealing without changing its bytes.
+
+Disk-only candidate registration also resumes after files exist but state was not saved. Existing bytes are verified as a complete set before writing missing files or state; unknown edits and symlinks fail closed. This covers normal error/finally release and the register operator component. It does not remove a flow lock left by a hard exit of the entire HTTP process.

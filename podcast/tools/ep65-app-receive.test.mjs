@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url'
 import { adapter } from './ep65-flow-adapter.mjs'
 import { snapshot } from './ep65-flow.mjs'
 import { receiveFixture, sha } from './ep65-app-receive-fixture.mjs'
+import { appReceiveInput, receiveAppOriginals } from './ep65-app-receive.mjs'
 
 const HERE = path.dirname(fileURLToPath(import.meta.url))
 function fixture(t) {
@@ -115,4 +116,91 @@ test('existing canonical script validator rejects malformed draft and preserves 
   assert.equal(snapshot(f).candidates.length, 0)
   assert.equal(fs.existsSync(path.join(f.root, 'data/ep65-flow/app-intake/received')), false)
   assert.equal(fs.readdirSync(path.join(f.root, 'data/ep65-flow/app-intake/submissions')).length, 1)
+})
+function crashRegisterBeforeState(f, input) {
+  const config = JSON.parse(fs.readFileSync(path.join(f.root, 'data/ep65-flow/config.json')))
+  const sort = v => Array.isArray(v) ? v.map(sort) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().map(k => [k, sort(v[k])])) : v
+  const requestSha = sha(`${JSON.stringify(sort(request(input)))}\n`)
+  const received = receiveAppOriginals({ root: f.root, config, input, prepared: appReceiveInput(config, input), requestSha, actor: 'owner-fixture' })
+  const code = `import fs from 'node:fs';import {registerCandidate} from ${JSON.stringify(new URL('./ep65-flow.mjs', import.meta.url).href)};
+const [root,manifestPath]=process.argv.slice(1);const rename=fs.renameSync;
+fs.renameSync=(from,to)=>{if(to===root+'/data/ep65-flow/state.json')process.exit(73);return rename(from,to)};
+registerCandidate({root,manifestPath});process.exit(74);`
+  const child = spawnSync(process.execPath, ['--input-type=module', '-e', code, f.root, received.manifestPath], { encoding: 'utf8', timeout: 60000 })
+  assert.equal(child.status, 73, `${child.stdout}${child.stderr}`)
+  return received.result
+}
+function originalsAt(f, c) {
+  const base = path.join(f.root, 'data/ep65-flow/candidates/B', `r${c.revision}-${c.contentSha}`)
+  return Object.fromEntries(['broadcast-script.md', 'title-and-description.md', 'candidate-review.md', 'submission.json', 'manifest.json'].map(name => {
+    const file = path.join(base, name)
+    return [name, { file, bytes: fs.readFileSync(file), mtime: fs.statSync(file).mtimeMs }]
+  }))
+}
+test('register real exit73 after disk originals before state save retries r0/r1 without duplicate generation', async t => {
+  const f = fixture(t)
+  const statePath = path.join(f.root, 'data/ep65-flow/state.json')
+  const initial = JSON.parse(fs.readFileSync(statePath)); initial.replay['kept:earlier'] = { preserved: true }; fs.writeFileSync(statePath, JSON.stringify(initial))
+  const first = crashRegisterBeforeState(f, f.input)
+  assert.equal(snapshot(f).candidates.length, 0)
+  assert.deepEqual(JSON.parse(fs.readFileSync(statePath)).histories.B, [])
+  const r0 = originalsAt(f, first)
+  const restored = await send(f); assert.equal(restored.ok, true, JSON.stringify(restored))
+  assert.equal(snapshot(f).candidates[0]?.contentSha, first.contentSha)
+  assert.equal(JSON.parse(fs.readFileSync(statePath)).replay['kept:earlier'].preserved, true)
+  assert.deepEqual(await send(f), restored)
+  const revised = { ...f.input, revision: 1, expectedRevision: 0, expectedContentSha: first.contentSha, idempotencyKey: 'crash-r1', draftBase64: Buffer.from(f.draft.replace('僅測試。', '真crash第二版。')).toString('base64') }
+  const second = crashRegisterBeforeState(f, revised)
+  assert.equal(snapshot(f).candidates[0].contentSha, first.contentSha)
+  const r1 = originalsAt(f, second)
+  const restoredR1 = await send(f, revised); assert.equal(restoredR1.ok, true, JSON.stringify(restoredR1))
+  assert.equal(snapshot(f).candidates[0].contentSha, second.contentSha)
+  const state = JSON.parse(fs.readFileSync(statePath))
+  assert.deepEqual(state.histories.B, [first.contentSha, second.contentSha]); assert.equal(state.replay['kept:earlier'].preserved, true)
+  assert.deepEqual(await send(f, revised), restoredR1)
+  assert.equal((await send(f, { ...revised, idempotencyKey: 'third-original', draftBase64: Buffer.from(f.draft).toString('base64') })).status, 409)
+  assert.equal(fs.readdirSync(path.join(f.root, 'data/ep65-flow/candidates/B')).length, 2)
+  for (const entry of [...Object.values(r0), ...Object.values(r1)]) {
+    assert.deepEqual(fs.readFileSync(entry.file), entry.bytes); assert.equal(fs.statSync(entry.file).mtimeMs, entry.mtime)
+  }
+})
+test('register disk-only retry rejects changed manuscript/submission/manifest without overwriting owner bytes', async t => {
+  for (const changed of ['broadcast-script.md', 'submission.json', 'manifest.json']) {
+    await t.test(changed, async t => {
+      const f = fixture(t); const received = crashRegisterBeforeState(f, f.input)
+      const originals = originalsAt(f, received); const target = originals[changed].file
+      const ownerBytes = Buffer.concat([originals[changed].bytes, Buffer.from('\nOWNER CHANGE\n')]); fs.writeFileSync(target, ownerBytes)
+      const result = await send(f)
+      assert.equal(result.ok, false, JSON.stringify(result)); assert.match(result.error, /REGISTRATION_DISK_ORIGINAL_CHANGED/)
+      assert.deepEqual(fs.readFileSync(target), ownerBytes)
+      assert.equal(snapshot(f).candidates.length, 0)
+      assert.deepEqual(JSON.parse(fs.readFileSync(path.join(f.root, 'data/ep65-flow/state.json'))).histories.B, [])
+    })
+  }
+})
+test('register disk-only retry preserves a dangling owner symlink instead of replacing it', async t => {
+  const f = fixture(t); const received = crashRegisterBeforeState(f, f.input)
+  const target = originalsAt(f, received)['candidate-review.md'].file
+  fs.unlinkSync(target); fs.symlinkSync('missing-owner-original.md', target)
+  const result = await send(f)
+  assert.equal(result.ok, false); assert.match(result.error, /REGISTRATION_DISK_ORIGINAL_CHANGED/)
+  assert.equal(fs.lstatSync(target).isSymbolicLink(), true)
+  assert.equal(fs.readlinkSync(target), 'missing-owner-original.md')
+  assert.equal(snapshot(f).candidates.length, 0)
+})
+test('actual adapter throw before register state save releases its own lock and retry restores visible B', async t => {
+  const f = fixture(t); const rename = fs.renameSync; let injected = false
+  let failed
+  fs.renameSync = (from, to) => {
+    if (!injected && to === path.join(f.root, 'data/ep65-flow/state.json')) { injected = true; throw Error('INJECTED_REGISTER_STATE_RENAME') }
+    return rename(from, to)
+  }
+  try { failed = await send(f) } finally { fs.renameSync = rename }
+  assert.equal(injected, true); assert.equal(failed.ok, false); assert.equal(failed.error, 'INJECTED_REGISTER_STATE_RENAME')
+  assert.equal(fs.existsSync(path.join(f.root, 'data/ep65-flow/.writer')), false)
+  assert.equal(snapshot(f).candidates.length, 0)
+  const restored = await send(f); assert.equal(restored.ok, true, JSON.stringify(restored))
+  assert.equal(snapshot(f).candidates[0].contentSha, restored.contentSha)
+  assert.deepEqual(await send(f), restored)
+  assert.equal(JSON.parse(fs.readFileSync(path.join(f.root, 'data/ep65-flow/state.json'))).histories.B.length, 1)
 })
