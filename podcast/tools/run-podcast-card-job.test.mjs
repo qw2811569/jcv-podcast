@@ -2928,3 +2928,15 @@ test('EP60 週五 producer brief 先交代完整 forecast metadata 與 exact 權
   assert.ok(text.includes('["data_pending","invalidation","threshold","large_hit_upgrade"]'))
   assert.match(text, /不得.*預設/u)
 })
+
+test('R5 repair release briefs use fresh nonce names and O_EXCL preserves failed originals',async t=>{
+  const {releaseAttestationBriefPath}=await import('./run-podcast-card-job.mjs')
+  const root=fs.mkdtempSync(path.join(os.tmpdir(),'repair-brief-'));t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
+  const suffix=`-repair-${'a'.repeat(64)}`,old=path.join(root,`claude-release-attestation-2${suffix}.md`)
+  fs.writeFileSync(old,'failed original')
+  const first=releaseAttestationBriefPath(root,'claude-release-attestation',2,suffix,'1'.repeat(32)),second=releaseAttestationBriefPath(root,'claude-release-attestation',2,suffix,'2'.repeat(32))
+  assert.notEqual(first,old);assert.notEqual(first,second)
+  fs.writeFileSync(first,'first nonce',{flag:'wx'});fs.writeFileSync(second,'second nonce',{flag:'wx'})
+  assert.throws(()=>fs.writeFileSync(first,'overwrite',{flag:'wx'}),/EEXIST/)
+  assert.equal(fs.readFileSync(old,'utf8'),'failed original')
+})

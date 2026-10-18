@@ -712,6 +712,65 @@ function releaseAttested(file, label, { subject, sourceDigest, processDigest, sc
     && singleLine(text, 'CARD_REVIEW_RUN_NONCE') === nonce
     && /^[a-f0-9]{64}$/u.test(scoped ?? '') && (scopeSubject === null || scoped === scopeSubject)
 }
+// Only the controlled repair consumer may replace one failed wrapper's partial
+// report. Read all authority from the sealed prior state and existing originals.
+export function repairReleaseRetryCandidate(root, state) {
+  const stop = reason => { throw Error(`EP64_RELEASE_RETRY_${reason}`) }
+  if (!isDeepStrictEqual(state, read(path.join(root, 'data/card-jobs/ep64/latest.json')))) stop('LATEST_SNAPSHOT')
+  if (state.status !== 'RELEASE_FROZEN_AWAITING_ATTESTATION' || state.active_child
+    || state.attempts !== 2 || releaseStage(root, 'ep64') !== 'FROZEN'
+    || !/^[a-f0-9]{64}$/u.test(state.reviewed_repair_id ?? '')) stop('STATE')
+  const missing = ATTESTATION_STEPS.filter(label => !state.release_attestation_provenance?.[label])
+  if (missing.length !== 1 || !isDeepStrictEqual(state.awaiting_attestation, missing)) stop('PROVIDERS')
+  const label = missing[0], round = state.attempts
+  if (state.release_attestation_launches?.[label] !== 1 || MAX_ATTESTATION_AUTO_LAUNCHES !== 2) stop('CAP')
+  const calls = state.steps?.filter(step => step.label === label) ?? []
+  const usage = state.model_usage_history?.filter(step => step.label === label) ?? []
+  if (calls.length !== 1 || !Number.isInteger(calls[0].code) || calls[0].code === 0
+    || calls[0].group_gone !== true || usage.length !== 1 || usage[0].attempt !== round) stop('FAILED_CALL')
+  const suffix = `-repair-${state.reviewed_repair_id}`
+  const relative = `ep64/reviews/${label.startsWith('claude') ? 'claude' : 'codex'}-release-attest-${round}${suffix}.md`
+  const briefStem = `${label}-${round}${suffix}`
+  const jobRel = 'data/card-jobs/ep64'
+  const briefNames = fs.readdirSync(path.join(root, jobRel)).filter(name => name === `${briefStem}.md`
+    || name.startsWith(`${briefStem}-`) && /^[a-f0-9]{32}\.md$/u.test(name.slice(briefStem.length + 1)))
+  if (briefNames.length !== 1) stop('PATH')
+  const briefRel = `${jobRel}/${briefNames[0]}`
+  const filenameNonce = briefNames[0] === `${briefStem}.md` ? null : briefNames[0].slice(briefStem.length + 1, -3)
+  const expectedPaths = ATTESTATION_STEPS.map(step => `ep64/reviews/${step.startsWith('claude') ? 'claude' : 'codex'}-release-attest-${round}${suffix}.md`)
+  if (!isDeepStrictEqual(state.review_paths, expectedPaths) || !regular(root, relative) || !regular(root, briefRel)) stop('PATH')
+  const processEntry = read(path.join(root, 'ep64/card-process-receipt.json')).reviews?.find(row => row.scope === '下週族群風向')
+  if (!isDeepStrictEqual(processEntry?.release_transition?.review_evidence, expectedPaths.map(rel => rel.slice(5)))) stop('PROCESS_PATHS')
+  const brief = fs.readFileSync(path.join(root, briefRel), 'utf8')
+  const binding = key => {
+    const matches = [...brief.matchAll(new RegExp(`${key}: ([a-f0-9]{${key === 'CARD_REVIEW_RUN_NONCE' ? 32 : 64}})`, 'gu'))]
+    if (matches.length !== 1) stop('BRIEF_BINDING')
+    return matches[0][1]
+  }
+  const subject = cardSubject(root, 'ep64'), sourceDigest = digest(cardSourceSnapshot(root, 'ep64'))
+  const processDigest = releaseProcessDigest(root, 'ep64', '下週族群風向')
+  const nonce = binding('CARD_REVIEW_RUN_NONCE'), scopeSubject = binding('REVIEW_SUBJECT_SHA256')
+  if (filenameNonce !== null && filenameNonce !== nonce) stop('BRIEF_PATH_NONCE')
+  if (binding('CARD_SUBJECT_SHA256') !== subject || binding('CARD_SOURCE_SHA256') !== sourceDigest
+    || binding('CARD_PROCESS_RELEASE_SHA256') !== processDigest || digest(state.source_sha256) !== sourceDigest) stop('SOURCE')
+  const bytes = fs.readFileSync(path.join(root, relative)), text = bytes.toString('utf8')
+  if (/^CARD_REVIEW_VERDICT:\s*REJECT\s*$/mu.test(text) || /^DECISION:\s*FAIL\s*$/mu.test(text)) stop('REJECT')
+  for (const [key, expected] of Object.entries({REVIEWER: label.startsWith('claude') ? 'Claude' : 'Codex',
+    CARD_REVIEW_RUN_NONCE: nonce, CARD_SUBJECT_SHA256: subject, CARD_SOURCE_SHA256: sourceDigest,
+    CARD_PROCESS_RELEASE_SHA256: processDigest, REVIEW_SUBJECT_SHA256: scopeSubject})) {
+    if (new RegExp(`^${key}:`, 'mu').test(text) && singleLine(text, key) !== expected) stop('PARTIAL_BINDING')
+  }
+  const other = ATTESTATION_STEPS.find(step => step !== label), proof = state.release_attestation_provenance[other]
+  const otherPath = expectedPaths[ATTESTATION_STEPS.indexOf(other)]
+  if (proof?.launcher_code !== 0 || proof.round !== round || !/^[a-f0-9]{32}$/u.test(proof.nonce ?? '')
+    || !regular(root, otherPath) || sha(path.join(root, otherPath)) !== proof.review_sha256
+    || !releaseAttested(path.join(root, otherPath), other, {subject, sourceDigest, processDigest, scopeSubject, nonce: proof.nonce})) stop('SUCCESS_PROVENANCE')
+  return {label, relative, before_sha256: sha(path.join(root, relative)), nonce, round, subject, sourceDigest, processDigest, scopeSubject,
+    brief_path: briefRel, brief_sha256: sha(path.join(root, briefRel))}
+}
+export function releaseAttestationBriefPath(jobDir, label, round, repairSuffix, nonce) {
+  return path.join(jobDir, `${label}-${round}${repairSuffix}${repairSuffix ? `-${nonce}` : ''}.md`)
+}
 // The named source transition already recorded these two attestations.
 function releaseSourceTransitioned(root, ep, evidenceRels) {
   const file = path.join(root, ep, 'card-render-receipt.json')
@@ -1353,12 +1412,15 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
         exhausted.push(label)
         continue
       }
-      const brief = path.join(jobDir, `${label}-${round}${repairSuffix}.md`)
       const reviewer = label.startsWith('claude') ? 'Claude' : 'Codex'
       const nonce = crypto.randomBytes(16).toString('hex')
+      const brief = releaseAttestationBriefPath(jobDir, label, round, repairSuffix, nonce)
+      if (reviewedRepair?.authorizeReleaseRetry && prior?.awaiting_attestation?.includes(label)) {
+        reviewedRepair.authorizeReleaseRetry(label, path.relative(root, files[label]), {subject, sourceDigest: releasedDigest, processDigest, scopeSubject, nonce})
+      }
       issuedNonces[label] = nonce
       const beforeSha = regular(root, path.relative(root, files[label])) ? sha(files[label]) : null
-      fs.writeFileSync(brief, `本集 ${ep} (${current.registry.air_date}) 週五發行，cwd=${root}。\n你是 ${reviewer} 的唯讀發行 attestation（當版復核）。兩位審核者已接受 ${acceptance} 所記的草稿；確定性 producer 依 data/card-jobs/${ep}/${RELEASE_RECEIPT} 升格並寫出 ${ep}/frozen-calls.json、forecast-contracts.json、published-calls.json。逐項核對：PNG 與草稿簽的 bytes 相同、HTML 只差 release marker、card-data 只差 draft／canonical_frozen_calls_sha256／generated_from 兩個 canonical sha／dates.issued_at、若 EP64 card-data.reviewed_presentation.evaluation_disposition 明定 disclosure_only：須核對 reviewed-evaluation-disposition.json 與 PREPARING/雙簽原件同版，三份 canonical calls/contracts 必須都是空集合、frozen/published disclosure 皆為原五檔同序且 scored=false，Q1 CASH 不變，EP62晚發排除投影不改舊原件；其他情況三份 canonical 的名單與順序等於草稿投影，並用眼睛看最終 PNG。\n升格使草稿時的卡面收據失效，runner 已預寫：${ep}/card-process-receipt.json 的 scope ${scope} 改綁升格後 HTML 並帶 release_transition（items／reviewers 沿用草稿審核）；核對 from／to 與 release 收據一致、那些 items 對當版卡面仍成立，visual-signoff 的四張 PNG sha 未變。來源綁定將以 node tools/check-card-source-alignment.mjs ${alignArgs.slice(1).map(a => (/\s/u.test(a) ? JSON.stringify(a) : a)).join(' ')} --subject-preview 算出的 subject 記錄（可自行重跑核對）。\n不得修改任何檔案（只寫你自己的原文）；有任何不符寫 REJECT 並列出差異，不要修。只有全部相符，原文 ${files[label]} 才各附唯一一行：CARD_REVIEW_VERDICT: ACCEPT、CARD_SUBJECT_SHA256: ${subject}（node tools/run-podcast-card-job.mjs --subject ${ep}）、CARD_SOURCE_SHA256: ${releasedDigest}、CARD_PROCESS_RELEASE_SHA256: ${processDigest}、SCOPE_EXTENSION_REVIEW: v1、REVIEWER: ${reviewer}、REVIEW_SUBJECT_SHA256: ${scopeSubject}、CARD_REVIEW_RUN_NONCE: ${nonce}、DECISION: PASS。`)
+      fs.writeFileSync(brief, `本集 ${ep} (${current.registry.air_date}) 週五發行，cwd=${root}。\n你是 ${reviewer} 的唯讀發行 attestation（當版復核）。兩位審核者已接受 ${acceptance} 所記的草稿；確定性 producer 依 data/card-jobs/${ep}/${RELEASE_RECEIPT} 升格並寫出 ${ep}/frozen-calls.json、forecast-contracts.json、published-calls.json。逐項核對：PNG 與草稿簽的 bytes 相同、HTML 只差 release marker、card-data 只差 draft／canonical_frozen_calls_sha256／generated_from 兩個 canonical sha／dates.issued_at、若 EP64 card-data.reviewed_presentation.evaluation_disposition 明定 disclosure_only：須核對 reviewed-evaluation-disposition.json 與 PREPARING/雙簽原件同版，三份 canonical calls/contracts 必須都是空集合、frozen/published disclosure 皆為原五檔同序且 scored=false，Q1 CASH 不變，EP62晚發排除投影不改舊原件；其他情況三份 canonical 的名單與順序等於草稿投影，並用眼睛看最終 PNG。\n升格使草稿時的卡面收據失效，runner 已預寫：${ep}/card-process-receipt.json 的 scope ${scope} 改綁升格後 HTML 並帶 release_transition（items／reviewers 沿用草稿審核）；核對 from／to 與 release 收據一致、那些 items 對當版卡面仍成立，visual-signoff 的四張 PNG sha 未變。來源綁定將以 node tools/check-card-source-alignment.mjs ${alignArgs.slice(1).map(a => (/\s/u.test(a) ? JSON.stringify(a) : a)).join(' ')} --subject-preview 算出的 subject 記錄（可自行重跑核對）。\n不得修改任何檔案（只寫你自己的原文）；有任何不符寫 REJECT 並列出差異，不要修。只有全部相符，原文 ${files[label]} 才各附唯一一行：CARD_REVIEW_VERDICT: ACCEPT、CARD_SUBJECT_SHA256: ${subject}（node tools/run-podcast-card-job.mjs --subject ${ep}）、CARD_SOURCE_SHA256: ${releasedDigest}、CARD_PROCESS_RELEASE_SHA256: ${processDigest}、SCOPE_EXTENSION_REVIEW: v1、REVIEWER: ${reviewer}、REVIEW_SUBJECT_SHA256: ${scopeSubject}、CARD_REVIEW_RUN_NONCE: ${nonce}、DECISION: PASS。`, reviewedRepair ? { flag: 'wx', mode: 0o600 } : undefined)
       tried.push(label)
       const launched = await exec(label, '/bin/bash', [path.join(workspaceRoot, `scripts/${label.startsWith('claude') ? 'launch-claude.sh' : 'launch-codex.sh'}`), '--local', brief],
         workspaceRoot, label.startsWith('claude') ? { ...process.env, ...CLAUDE_MODEL_ENV, CLAUDE_LOCAL_OUTPUT_FORMAT: 'json' } : process.env)

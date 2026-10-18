@@ -7,7 +7,7 @@ import { spawnSync } from 'node:child_process'
 import { expectedFridayReleasePlan } from './prepare-friday-release.mjs'
 import { isDeepStrictEqual } from 'node:util'
 import { fileURLToPath } from 'node:url'
-import { runCardJob, cardSubject, cardSourceSnapshot, draftProjectionDigest } from './run-podcast-card-job.mjs'
+import { runCardJob, cardSubject, cardSourceSnapshot, draftProjectionDigest, repairReleaseRetryCandidate } from './run-podcast-card-job.mjs'
 import { cardWriteAllowed } from './ep64-card-rescue.mjs'
 import { runChild } from './lib/run-child.mjs'
 import { hasFridayCopy } from './lib/friday-copy-amendment.mjs'
@@ -187,6 +187,50 @@ export function assertRepairProducerResume(root,state,plan,packet) {
 export function assertRepairImportEvidence(files, frozenOld) {
   if (files.some(item => frozenOld(item.path) && item.before_sha256 !== item.sha256)) fail('ORIGINAL_EVIDENCE_IMPORT')
 }
+export function repairEvidencePolicy(root, priorSnapshot, state, dir, resume = false) {
+  const retry = resume && state.status === 'RELEASE_FROZEN_AWAITING_ATTESTATION'
+    ? repairReleaseRetryCandidate(root, state) : null
+  const mutable = new Set(), archivePins = new Map()
+  const originalLatest = retry ? fs.readFileSync(repairFile(root, 'data/card-jobs/ep64/latest.json')) : null
+  const namespace = path.relative(root, dir)
+  if (!/^data\/ep64-reviewed-repair\/[a-f0-9]{64}$/u.test(namespace)) fail('RETRY_NAMESPACE')
+  const archiveDir = `${namespace}/failed-release-originals`
+  const frozenOriginal = rel => Object.hasOwn(priorSnapshot, rel) && (rel.startsWith('data/ep64-card-rescue/')
+    || rel.startsWith('ep64/reviews/') || rel.startsWith('data/card-jobs/ep64/')
+      && !['data/card-jobs/ep64/latest.json', RELEASE_RECEIPT_PATH].includes(rel)
+)
+  const assertArchives = () => {
+    for (const [rel, expected] of archivePins) if (hash(fs.readFileSync(repairFile(root, rel))) !== expected) fail('RETRY_ARCHIVE_CHANGED')
+  }
+  const frozenOld = rel => rel === archiveDir || rel.startsWith(`${archiveDir}/`)
+    || resume && /^ep64\/.*\.(?:png|html)$/u.test(rel)
+    || frozenOriginal(rel) && !mutable.has(rel)
+  const authorize = (label, relative, bindings) => {
+    assertArchives()
+    if (!retry || label !== retry.label || relative !== retry.relative || mutable.size
+      || !/^[a-f0-9]{32}$/u.test(bindings.nonce ?? '') || bindings.nonce === retry.nonce
+      || ['subject','sourceDigest','processDigest','scopeSubject'].some(key => bindings[key] !== retry[key])) fail('RETRY_AUTHORITY')
+    if (hash(fs.readFileSync(repairFile(root, relative))) !== retry.before_sha256
+      || hash(fs.readFileSync(repairFile(root, retry.brief_path))) !== retry.brief_sha256) fail('RETRY_ORIGINAL_CHANGED')
+    // O_EXCL copies, never moves: the failed original remains at its named
+    // evidence path until the new legal model invocation writes that path.
+    fs.mkdirSync(path.join(root, archiveDir), { mode: 0o700 })
+    const originals = [relative, retry.brief_path, 'data/card-jobs/ep64/latest.json']
+    const mapping = originals.map((rel, index) => {
+      const bytes = rel === 'data/card-jobs/ep64/latest.json' ? originalLatest : fs.readFileSync(repairFile(root, rel)), sha256 = hash(bytes)
+      const archive = `${archiveDir}/${index}-${sha256}`
+      fs.writeFileSync(path.join(root, archive), bytes, {flag:'wx', mode:0o600})
+      archivePins.set(archive, sha256)
+      return {path:rel, sha256, archive}
+    })
+    const receipt = `${archiveDir}/receipt.json`
+    const bytes = Buffer.from(`${JSON.stringify({schema:'ep64-failed-release-archive/v1', ...retry, replacement_nonce:bindings.nonce, originals:mapping}, null, 2)}\n`)
+    fs.writeFileSync(path.join(root, receipt), bytes, {flag:'wx',mode:0o600}); archivePins.set(receipt, hash(bytes))
+    assertArchives()
+    mutable.add(relative)
+  }
+  return {frozenOld, importFrozenOld: frozenOriginal, assertArchives, authorize, retry, archiveDir}
+}
 export async function runEp64ReviewedRepair({ podcastDir = ROOT, planFile, expectedPlanSha } = {}) {
   const root = path.resolve(podcastDir)
   const sealed = readRepairPlan(root, path.resolve(planFile), expectedPlanSha)
@@ -211,8 +255,20 @@ export async function runEp64ReviewedRepair({ podcastDir = ROOT, planFile, expec
     let deterministicRendering = false
     const releaseReceipt = 'data/card-jobs/ep64/friday-release.jsonl'
     const oldReleaseBytes = fs.existsSync(path.join(root, releaseReceipt)) ? fs.readFileSync(path.join(root, releaseReceipt)) : null
-    const frozenOld = rel => Object.hasOwn(priorSnapshot, rel) && (rel.startsWith('data/ep64-card-rescue/')
-      || rel.startsWith('ep64/reviews/') || rel.startsWith('data/card-jobs/ep64/') && !['data/card-jobs/ep64/latest.json', releaseReceipt].includes(rel))
+    const evidencePolicy = repairEvidencePolicy(root, priorSnapshot, beforeState, dir, Boolean(resumeProof))
+    const frozenOld = evidencePolicy.frozenOld
+    requireEp64ReviewedRepairAuthority(capability, root).authorizeReleaseRetry = (...args) => {
+      assertCurrent()
+      evidencePolicy.authorize(...args)
+      // Admit only freshly created, verified archive entries into the baseline;
+      // their bytes remain frozen even under this repair directory's allowlist.
+      const current = treeSnapshot(root)
+      for (const [rel, stamp] of Object.entries(current)) if (rel === evidencePolicy.archiveDir || rel.startsWith(`${evidencePolicy.archiveDir}/`)) {
+        if (Object.hasOwn(baseline, rel)) fail('RETRY_ARCHIVE_EXISTS')
+        baseline[rel] = stamp
+      }
+      assertCurrent()
+    }
     const producerMutable = new Set(['ep64/card-process-receipt.json', 'ep64/card-render-receipt.json',
       'ep64/下週族群風向/card-data.json', 'ep64/下週族群風向/EP64-下週族群風向.html'])
     const renderMutable = rel => deterministicRendering && /^ep64\/下週族群風向\/[^/]+\.(?:html|png)$/u.test(rel)
@@ -226,6 +282,7 @@ export async function runEp64ReviewedRepair({ podcastDir = ROOT, planFile, expec
       || rel === REPAIR_DIR || rel === `${REPAIR_DIR}/${sealed.id}` || rel.startsWith(`${REPAIR_DIR}/${sealed.id}/`))
     const assertCurrent = () => {
       const context = requireEp64ReviewedRepairAuthority(capability, root)
+      evidencePolicy.assertArchives()
       if (baseline) assertAllowedChanges(baseline, treeSnapshot(root), allowed)
       if (!isDeepStrictEqual(nonCards(beforeManifest), nonCards(read(root, 'ep64/deliverables.json')))) fail('MANUSCRIPT_DESCRIPTOR_CHANGED')
       assertRepairHistory(beforeState, read(root, 'data/card-jobs/ep64/latest.json'))
@@ -235,7 +292,7 @@ export async function runEp64ReviewedRepair({ podcastDir = ROOT, planFile, expec
     try {
       baseline = treeSnapshot(root)
       // Already existing originals cannot be replaced by the import allowlist.
-      assertRepairImportEvidence(sealed.plan.files, frozenOld)
+      assertRepairImportEvidence(sealed.plan.files, evidencePolicy.importFrozenOld)
       if (resumeProof) assertRepairProducerResume(root, beforeState, sealed.plan, sealed.packet)
       else {
         if (revisionProof && !revisionProof.alreadyActivated) {

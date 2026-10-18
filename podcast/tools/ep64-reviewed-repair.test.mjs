@@ -679,3 +679,107 @@ test('producer resume: retirement is bounded to promoted revisions and never sub
     else assert.throws(run,stage==='FROZEN'?/RESUME_RECEIPT_OUTPUTS/:/RESUME_SOURCE/)
   })
 })
+
+// Small protocol fixture exercises the exact source consumer, not a parallel
+// retry-policy implementation. It never launches a model.
+async function failedReleaseFixture(t) {
+  const root=fixture(t),put=(rel,bytes)=>{fs.mkdirSync(path.dirname(path.join(root,rel)),{recursive:true});fs.writeFileSync(path.join(root,rel),bytes)}
+  put('tools/episode-types.json',fs.readFileSync(new URL('./episode-types.json',import.meta.url)))
+  put('episode-registry.json',JSON.stringify({schema_version:1,active_episode:'ep64',episodes:{ep64:{episode:64,air_date:'2026-10-16',weekday:'fri',slot_type:'fri',status:'in_production',previous_published_episode:'ep63',exception:null}}}))
+  put('ep64/cowork/brief.research.json','{}');put('ep64/下週族群風向/card-data.json','{}')
+  put('ep64/deliverables.json',JSON.stringify({artifacts:{friday_carousel:{source_html:'下週族群風向/EP64-下週族群風向.html',images:['下週族群風向/01.png']}}}))
+  put('ep64/下週族群風向/01.png','signed image');put('ep64/下週族群風向/EP64-下週族群風向.html','signed html')
+  put('data/card-jobs/ep64/friday-release.jsonl','{"stage":"FROZEN"}\n')
+  const id='a'.repeat(64),rel=who=>`ep64/reviews/${who}-release-attest-2-repair-${id}.md`
+  const processEntry={scope:'下週族群風向',release_transition:{review_evidence:['claude','codex'].map(who=>rel(who).slice(5))}}
+  put('ep64/card-process-receipt.json',JSON.stringify({reviews:[processEntry]}))
+  const canonical=v=>Array.isArray(v)?v.map(canonical):v&&typeof v==='object'?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v
+  const {cardSubject,cardSourceSnapshot}=await import('./run-podcast-card-job.mjs')
+  const source=cardSourceSnapshot(root,'ep64'),bindings={subject:cardSubject(root,'ep64'),sourceDigest:hash(JSON.stringify(source)),processDigest:hash(JSON.stringify(canonical(processEntry))),scopeSubject:'b'.repeat(64)}
+  const nonce={claude:'1'.repeat(32),codex:'2'.repeat(32)},raw={}
+  for(const who of ['claude','codex']) {
+    raw[who]=`SYNTHETIC protocol\nREVIEWER: ${who==='claude'?'Claude':'Codex'}\nCARD_REVIEW_VERDICT: ACCEPT\nCARD_SUBJECT_SHA256: ${bindings.subject}\nCARD_SOURCE_SHA256: ${bindings.sourceDigest}\nCARD_PROCESS_RELEASE_SHA256: ${bindings.processDigest}\nREVIEW_SUBJECT_SHA256: ${bindings.scopeSubject}\nCARD_REVIEW_RUN_NONCE: ${nonce[who]}\nSCOPE_EXTENSION_REVIEW: v1\nDECISION: PASS\n`
+    put(rel(who),raw[who]);put(`data/card-jobs/ep64/${who}-release-attestation-2-repair-${id}.md`,raw[who])
+  }
+  const state={status:'RELEASE_FROZEN_AWAITING_ATTESTATION',attempts:2,reviewed_repair_id:id,source_sha256:source,awaiting_attestation:['claude-release-attestation'],review_paths:['claude','codex'].map(rel),release_attestation_launches:{'claude-release-attestation':1,'codex-release-attestation':1},release_attestation_provenance:{'codex-release-attestation':{round:2,launcher_code:0,nonce:nonce.codex,review_sha256:hash(raw.codex)}},steps:[{label:'claude-release-attestation',code:124,group_gone:true}],model_usage_history:[{attempt:2,label:'claude-release-attestation',usage_status:'missing_killed'}]}
+  put('data/card-jobs/ep64/latest.json',JSON.stringify(state))
+  return {root,put,state,rel,bindings,raw,dir:path.join(root,'data/ep64-reviewed-repair','c'.repeat(64))}
+}
+test('R5 failed wrapper: controlled retry archives bytes and permits only its Claude path; same 2ae-style evidence/process bindings remain',async t=>{
+  const f=await failedReleaseFixture(t),{repairEvidencePolicy}=await import('./ep64-reviewed-repair.mjs'),{treeSnapshot,assertAllowedChanges}=await import('./lib/ep64-card-rescue-authority.mjs')
+  for(const rel of ['data/card-jobs/ep64/manual-original.md','ep64/reviews/other.md','ep64/Firstory.html','ep64/下週族群風向/.hidden.png'])f.put(rel,'immutable original')
+  fs.mkdirSync(f.dir,{recursive:true});const original=treeSnapshot(f.root),stateBefore=structuredClone(f.state)
+  const policy=repairEvidencePolicy(f.root,original,f.state,f.dir,true)
+  assert.equal(policy.frozenOld(f.rel('claude')),true)
+  const {assertRepairImportEvidence}=await import('./ep64-reviewed-repair.mjs')
+  assert.doesNotThrow(()=>assertRepairImportEvidence([{path:'ep64/下週族群風向/EP64-下週族群風向.html',before_sha256:hash('promoted'),sha256:hash('signed draft')}],policy.importFrozenOld),'zero-import producer resume retains the original signed draft plan despite the proven release marker')
+  assert.throws(()=>assertRepairImportEvidence([{path:f.rel('claude'),before_sha256:'old',sha256:'new'}],policy.importFrozenOld),/ORIGINAL_EVIDENCE_IMPORT/)
+  f.put('data/card-jobs/ep64/latest.json',JSON.stringify({...f.state,status:'RUNNING'}))
+  policy.authorize('claude-release-attestation',f.rel('claude'),{...f.bindings,nonce:'3'.repeat(32)})
+  assert.equal(fs.readFileSync(path.join(f.root,f.rel('claude')),'utf8'),f.raw.claude,'copy preserves original until model writes')
+  const baseline=treeSnapshot(f.root)
+  f.put(f.rel('claude'),f.raw.claude.replaceAll('1'.repeat(32),'3'.repeat(32)))
+  assert.doesNotThrow(()=>assertAllowedChanges(baseline,treeSnapshot(f.root),rel=>!policy.frozenOld(rel)))
+  const receipt=JSON.parse(fs.readFileSync(path.join(f.root,policy.archiveDir,'receipt.json')))
+  assert.equal(receipt.nonce,'1'.repeat(32));assert.equal(receipt.before_sha256,hash(f.raw.claude))
+  for(const row of receipt.originals)assert.equal(hash(fs.readFileSync(path.join(f.root,row.archive))),row.sha256)
+  assert.equal(receipt.originals.find(row=>row.path.endsWith('latest.json')).sha256,hash(JSON.stringify(stateBefore)),'archive pins terminal current10 raw, not the in-flight RUNNING rewrite')
+  for(const rel of [f.rel('codex'),'data/card-jobs/ep64/manual-original.md','ep64/reviews/other.md','ep64/下週族群風向/01.png','ep64/Firstory.html','ep64/下週族群風向/.hidden.png']) {
+    const before=treeSnapshot(f.root),after={...before,[rel]:'changed'}
+    assert.throws(()=>assertAllowedChanges(before,after,r=>!policy.frozenOld(r)),/PROTECTED_DRIFT/)
+  }
+  assert.equal(policy.frozenOld('ep64/下週族群風向/.new-hidden.png'),true,'new hidden cards cannot be added during frozen resume')
+  assert.deepEqual(f.state,stateBefore,'no cap, manual, usage or review binding changes')
+  assert.throws(()=>policy.authorize('claude-release-attestation',f.rel('claude'),{...f.bindings,nonce:'4'.repeat(32)}),/RETRY_AUTHORITY/)
+  f.put(receipt.originals[0].archive,'tamper')
+  assert.throws(policy.assertArchives,/RETRY_ARCHIVE_CHANGED/)
+  assert.equal(policy.frozenOld(receipt.originals[0].archive),true,'archive frozen even inside active repair wildcard')
+})
+test('R5 failed wrapper: reject state/cap/provenance/provider/nonce/source/path or active child before any archive',async t=>{
+  const {repairReleaseRetryCandidate}=await import('./run-podcast-card-job.mjs'),{repairEvidencePolicy}=await import('./ep64-reviewed-repair.mjs'),{treeSnapshot}=await import('./lib/ep64-card-rescue-authority.mjs')
+  for(const kind of ['active','not-frozen','cap','provenance','exit0','wrong-provider','wrong-nonce','source','reject','fail','unknown-path','process-path'])await t.test(kind,async t=>{
+    const f=await failedReleaseFixture(t)
+    if(kind==='active')f.state.active_child={pgid:123}
+    if(kind==='not-frozen')f.put('data/card-jobs/ep64/friday-release.jsonl','{"stage":"PROMOTED"}\n')
+    if(kind==='cap')f.state.release_attestation_launches['claude-release-attestation']=2
+    if(kind==='provenance')f.state.release_attestation_provenance['claude-release-attestation']={launcher_code:0}
+    if(kind==='exit0')f.state.steps[0].code=0
+    if(kind==='wrong-provider')f.put(f.rel('claude'),f.raw.claude.replace('REVIEWER: Claude','REVIEWER: Codex'))
+    if(kind==='wrong-nonce')f.put(f.rel('claude'),f.raw.claude.replace('1'.repeat(32),'f'.repeat(32)))
+    if(kind==='source')f.put('ep64/market-pack.json','changed')
+    if(kind==='reject')f.put(f.rel('claude'),f.raw.claude.replace('VERDICT: ACCEPT','VERDICT: REJECT'))
+    if(kind==='fail')f.put(f.rel('claude'),f.raw.claude.replace('DECISION: PASS','DECISION: FAIL'))
+    if(kind==='unknown-path')f.state.review_paths[0]='ep64/reviews/unknown.md'
+    if(kind==='process-path')f.put('ep64/card-process-receipt.json',JSON.stringify({reviews:[{scope:'下週族群風向',release_transition:{review_evidence:['reviews/unknown.md']}}]}))
+    f.put('data/card-jobs/ep64/latest.json',JSON.stringify(f.state))
+    assert.throws(()=>repairReleaseRetryCandidate(f.root,f.state),/EP64_RELEASE_RETRY_/)
+    assert.equal(fs.existsSync(f.dir),false)
+  })
+  for(const kind of ['provider','nonce','source','path','before'])await t.test(`authorize-${kind}`,async t=>{
+    const f=await failedReleaseFixture(t);fs.mkdirSync(f.dir,{recursive:true})
+    const p=repairEvidencePolicy(f.root,treeSnapshot(f.root),f.state,f.dir,true),bindings={...f.bindings,nonce:'3'.repeat(32)}
+    if(kind==='nonce')bindings.nonce='1'.repeat(32)
+    if(kind==='source')bindings.sourceDigest='f'.repeat(64)
+    if(kind==='before')f.put(f.rel('claude'),'changed original')
+    assert.throws(()=>p.authorize(kind==='provider'?'codex-release-attestation':'claude-release-attestation',kind==='path'?f.rel('codex'):f.rel('claude'),bindings),/RETRY_/)
+    assert.equal(fs.existsSync(path.join(f.root,p.archiveDir)),false)
+  })
+})
+
+test('R5 nonce brief discovery: a failed first call from the new unique-name writer resumes with its exact nonce',async t=>{
+  const f=await failedReleaseFixture(t),{repairReleaseRetryCandidate}=await import('./run-podcast-card-job.mjs')
+  const legacy=`data/card-jobs/ep64/claude-release-attestation-2-repair-${f.state.reviewed_repair_id}.md`
+  const unique=legacy.replace(/\.md$/u,`-${'1'.repeat(32)}.md`)
+  fs.renameSync(path.join(f.root,legacy),path.join(f.root,unique))
+  const result=repairReleaseRetryCandidate(f.root,f.state)
+  assert.equal(result.brief_path,unique);assert.equal(result.nonce,'1'.repeat(32))
+})
+test('R5 nonce brief discovery: legacy plus unique candidates are ambiguous and a filename nonce cannot differ from contents',async t=>{
+  const {repairReleaseRetryCandidate}=await import('./run-podcast-card-job.mjs')
+  for(const kind of ['ambiguous','nonce'])await t.test(kind,async t=>{
+    const f=await failedReleaseFixture(t),legacy=`data/card-jobs/ep64/claude-release-attestation-2-repair-${f.state.reviewed_repair_id}.md`,unique=legacy.replace(/\.md$/u,`-${(kind==='nonce'?'f':'1').repeat(32)}.md`)
+    fs.copyFileSync(path.join(f.root,legacy),path.join(f.root,unique))
+    if(kind==='nonce')fs.unlinkSync(path.join(f.root,legacy))
+    assert.throws(()=>repairReleaseRetryCandidate(f.root,f.state),/EP64_RELEASE_RETRY_(?:PATH|BRIEF_PATH_NONCE)/)
+  })
+})
