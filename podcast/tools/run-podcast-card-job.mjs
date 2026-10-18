@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readActiveRepairRevision, revisionJobPrior, revisionOwnedSourceMatches } from './lib/ep64-repair-revision.mjs'
 import { IMPLEMENTED_STEPS } from './lib/evaluation-plan.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // 圖卡獨立 consumer：研究交出後啟動 Code 雙模型，不佔用 Cowork 寫稿入口。
@@ -421,6 +422,9 @@ export function cardSourceSnapshot(root, ep) {
     files.add(`${ep}/${cardDir}/card-data.json`)
     files.add(`${ep}/${cardDir}/draft-roster-projection.json`)
     files.add(`data/card-jobs/${ep}/${RELEASE_RECEIPT}`)
+    if (ep === 'ep64' && regular(root, `data/card-jobs/${ep}/${RELEASE_RECEIPT}`)
+      && fs.readFileSync(path.join(root, `data/card-jobs/${ep}/${RELEASE_RECEIPT}`), 'utf8').includes('\"REVISION_READY\"')
+      && readActiveRepairRevision(root)) files.add(`${ep}/selection-validation-issuance.json`)
   }
   // Only the reviewed EP64 late-publication repair adds this source contract.
   // Older signed cohorts retain their original source identity.
@@ -720,7 +724,9 @@ function releaseStage(root, ep) {
   const file = path.join(root, 'data/card-jobs', ep, RELEASE_RECEIPT)
   if (!regular(root, path.relative(root, file))) return null
   const lines = fs.readFileSync(fridayArtifactFileForPath(file), 'utf8').split('\n').filter(Boolean)
-  return lines.length ? JSON.parse(lines.at(-1)).stage ?? null : null
+  const stage = lines.length ? JSON.parse(lines.at(-1)).stage ?? null : null
+  if (ep === 'ep64' && stage === 'REVISION_READY') { readActiveRepairRevision(root); return null }
+  return stage
 }
 // Every EP60+ Friday verified exit must itself prove the release finished:
 // canonical FROZEN by the producer and the named source transition recorded
@@ -1095,7 +1101,10 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
   let verifiedBeforeAttempt = null
   let inFlight = null
   try {
-  const prior = fs.existsSync(statePath) ? read(statePath) : null
+  const storedPrior = fs.existsSync(statePath) ? read(statePath) : null
+  const revision = reviewedRepair?.plan.schema_version === 'ep64-reviewed-repair-revision/v1' ? readActiveRepairRevision(root) : null
+  const prior = revision && revision.rows.length === 0 && storedPrior?.reviewed_repair_id === revision.predecessor.plan_sha256
+    ? revisionJobPrior(storedPrior) : storedPrior
   if (prior?.last_verified_source_digest || prior?.status === 'CARDS_VERIFIED') verifiedBeforeAttempt = prior
   if (prior?.status === 'FINAL_DISPUTED') {
     return { ...prior, ...base, status: 'FINAL_DISPUTED',
@@ -1542,7 +1551,7 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
         .concat(`data/card-jobs/${ep}/${RELEASE_RECEIPT}`)
       const issues = [
         ...(draftIsCurrent(root, ep) ? [] : ['card-data.json 不是 draft=true 的草稿']),
-        ...owned.filter(p => sourceHashes[p] !== null).map(p => `${p} 在人工接受草稿前已存在`),
+        ...owned.filter(p => sourceHashes[p] !== null && !revisionOwnedSourceMatches(revision, p, sourceHashes[p])).map(p => `${p} 在人工接受草稿前已存在`),
         ...[manualClaude, manualCodex].filter(p => !signedDraft(path.join(root, p), subject, sourceDigest, projectionDigest))
           .map(p => `${p} 未對當版草稿（CARD_SUBJECT／CARD_SOURCE／CARD_DRAFT_PROJECTION）簽 ACCEPT`),
         ...[manualClaude, manualCodex].filter(p => !acknowledged(path.join(root, p))).map(p => `${p} 缺 CARD_SOURCE_CHANGE_ACK`),

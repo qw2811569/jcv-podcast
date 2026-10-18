@@ -113,7 +113,7 @@ test('real browser detects removed CJK stack and unused Gloock, corrected bundle
   try {
     const results = []
     for (const broken of [true, false]) {
-      const source = broken ? html.replace(/\.top \.pg,\.qualitative-neutral \.quad-label\{[^}]+\}\.qualitative-foot,\.register-note\{[^}]+\}/u, '').replace(/<script>document\.fonts\.load\('48px Gloock','0123456789'\)<\/script>/u, '') : html
+      const source = broken ? html.replace(/\.top \.pg,\.qualitative-neutral \.quad-label\{[^}]+\}\.qualitative-foot,\.register-note\{[^}]+\}/u, '').replace(/<script>document\.fonts\.load\('48px Gloock','0123456789'\)<\/script>/u, '').replaceAll("'PlexMonoB','Noto Sans TC',monospace", "'PlexMonoB',monospace").replaceAll("'PlexMono','Noto Sans TC',monospace", "'PlexMono',monospace") : html
       const file = path.join(dir, broken ? 'broken.html' : 'fixed.html'); fs.writeFileSync(file, source)
       const page = await browser.newPage()
       const tracker = await installCardFontResourceTracker(page)
@@ -209,4 +209,19 @@ test('R3 Q1 stays one short conclusion and all four public quadrant names match 
   assert.doesNotMatch(fourth, /q-stock|歷史|24 筆|26 筆/u)
   assert.match(fourth, /<h3>不選股<\/h3>/u)
   assert.match(html, /注意股後，成交熱度會降溫嗎？/u)
+})
+test('formal score card paints CJK dates and quadrant labels with bundled fonts only',async()=>{
+ const {card}=fixture()
+ card.reviewed_presentation.evaluation_disposition={schema_version:'ep64-reviewed-evaluation-v2',mode:'formal_scoring',evaluation_eligible:true}
+ card.reviewed_presentation.publication.disposition='scored_per_owner'
+ const html=renderFridayCarouselHtml(card,{revealWindows:windows}),dir=fs.mkdtempSync(path.join(os.tmpdir(),'formal-score-font-'))
+ const browser=await chromium.launch(playwrightLaunchOptions(chromium))
+ try {
+  const file=path.join(dir,'formal.html');fs.writeFileSync(file,html)
+  const page=await browser.newPage(),tracker=await installCardFontResourceTracker(page)
+  await page.goto(`file://${file}`,{waitUntil:'networkidle'});await page.evaluate(()=>document.fonts.ready)
+  const integrity=await readCardFontIntegrity(page,tracker)
+  assert.deepEqual(integrity.platformFonts.filter(font=>!font.isCustomFont),[])
+  assert.deepEqual(integrity.dynamicFontFaces,[]);assert.deepEqual(integrity.remoteResources,[])
+ } finally {await browser.close();fs.rmSync(dir,{recursive:true,force:true})}
 })

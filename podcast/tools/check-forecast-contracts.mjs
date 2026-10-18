@@ -342,7 +342,7 @@ if (publicCardData?.hybrid_selection_authority) {
     }
     const reviewed = publicCardData.reviewed_presentation ? loadReviewedEvaluationDisposition(podcastDir, { required: true }) : null
     const cardRankingIds = reviewed ? reviewed.current_issuance.formal_call_ids : (publicCardData.ranking ?? []).map((row) => `${String(contract.episode).toUpperCase()}-${row.code}`)
-    if (reviewed && (!isDeepStrictEqual((frozen.disclosure ?? []).map(row=>String(row.code)), reviewed.current_issuance.observation_codes) || (frozen.disclosure ?? []).some(row=>row.scored !== false || row.evaluation_eligible !== false))) errors.push('reviewed EP64 disclosure roster differs')
+    if (reviewed?.current_issuance.mode === 'disclosure_only' && (!isDeepStrictEqual((frozen.disclosure ?? []).map(row=>String(row.code)), reviewed.current_issuance.observation_codes) || (frozen.disclosure ?? []).some(row=>row.scored !== false || row.evaluation_eligible !== false))) errors.push('reviewed EP64 disclosure roster differs')
     if (!isDeepStrictEqual(cardRankingIds, frozenIds)
         || !isDeepStrictEqual(cardRankingIds, publishedIds)
         || !isDeepStrictEqual(cardRankingIds, contractIds)) {

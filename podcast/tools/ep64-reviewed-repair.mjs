@@ -14,6 +14,7 @@ import { hasFridayCopy } from './lib/friday-copy-amendment.mjs'
 import { treeSnapshot, assertAllowedChanges } from './lib/ep64-card-rescue-authority.mjs'
 import { REPAIR_DIR, REPAIR_ROLES, readRepairPlan, installRepairFiles, withEp64ReviewedRepairAuthority,
   requireEp64ReviewedRepairAuthority, repairFile, reviewedRepairConfirmDirectory, assertReviewedRepairRuntime } from './lib/ep64-reviewed-repair-authority.mjs'
+import { REVISION_SCHEMA, readRepairRevision, archiveRepairRevision, repairRevisionMarker, readActiveRepairRevision, activeRepairReleaseRows } from './lib/ep64-repair-revision.mjs'
 const ROOT = path.resolve(import.meta.dirname, '..')
 const SUPERVISOR = path.join(import.meta.dirname, 'lib/ep64-producer-child.py')
 const hash = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
@@ -117,8 +118,9 @@ export function assertRepairProducerResume(root,state,plan,packet) {
   reviewedRepairConfirmDirectory(root,{id:prior.id,plan},state,binding)
   const receiptBytes=fs.readFileSync(repairFile(root,RELEASE_RECEIPT_PATH))
   const receipts=receiptBytes.toString('utf8').split('\n').filter(Boolean).map(row=>JSON.parse(row))
-  const preparing=receipts.find(row=>row.stage==='PREPARING'),last=receipts.at(-1)
-  if(!preparing || !['PREPARING','PROMOTED','FREEZE_FAILED','FROZEN'].includes(last?.stage) || receipts.filter(row=>row.stage==='PREPARING').length!==1) fail('RESUME_RELEASE_CHAIN')
+  const activeReceipts=activeRepairReleaseRows(receipts)
+  const preparing=activeReceipts.find(row=>row.stage==='PREPARING'),last=activeReceipts.at(-1)
+  if(!preparing || !['PREPARING','PROMOTED','FREEZE_FAILED','FROZEN'].includes(last?.stage) || activeReceipts.filter(row=>row.stage==='PREPARING').length!==1) fail('RESUME_RELEASE_CHAIN')
   const acceptanceBytes=fs.readFileSync(repairFile(root,state.draft_acceptance))
   if(preparing.acceptance?.path!==state.draft_acceptance || preparing.acceptance?.sha256!==hash(acceptanceBytes)) fail('RESUME_ACCEPTANCE_SHA')
   const acceptance=JSON.parse(acceptanceBytes)
@@ -142,8 +144,8 @@ export function assertRepairProducerResume(root,state,plan,packet) {
       outputs[rel]=last.outputs[rel]
     }
   }
-  for(const row of receipts) {
-    if(row.episode!=='ep64' || !isDeepStrictEqual(row.calls,[]) || row.q1!=='CASH') fail('RESUME_RECEIPT_IDENTITY')
+  for(const row of activeReceipts) {
+    if(row.episode!=='ep64' || !isDeepStrictEqual(row.calls,preparing.calls) || row.q1!=='CASH') fail('RESUME_RECEIPT_IDENTITY')
     for(const [rel,value]of Object.entries(row.outputs??{})) if(outputs[rel]!==value) fail('RESUME_RECEIPT_OUTPUTS')
   }
   const derived={}
@@ -188,7 +190,9 @@ export async function runEp64ReviewedRepair({ podcastDir = ROOT, planFile, expec
   // A read-only transition verifier must itself come from the pinned code.
   assertReviewedRepairRuntime(root, sealed.plan)
   // Validate before any lock, reservation or packet write. Resumes are read-only imports.
-  const resumeProof = beforeState.draft_acceptance && fs.existsSync(path.join(root, 'data/card-jobs/ep64/friday-release.jsonl'))
+  const revisionProof = sealed.plan.schema_version === REVISION_SCHEMA ? readRepairRevision(root, sealed.plan) : null
+  const resumeProof = (!revisionProof || revisionProof.alreadyActivated) && beforeState.draft_acceptance && fs.existsSync(path.join(root, 'data/card-jobs/ep64/friday-release.jsonl'))
+    && (!revisionProof || revisionProof.rows.length > 0)
     ? assertRepairProducerResume(root, beforeState, sealed.plan, sealed.packet) : null
   return withEp64ReviewedRepairAuthority(root, sealed, async (capability, { dir, priorSnapshot }) => {
     const event = value => fs.appendFileSync(path.join(dir, 'events.jsonl'), `${JSON.stringify({ at: new Date().toISOString(), ...value })}\n`, { mode: 0o600 })
@@ -208,6 +212,7 @@ export async function runEp64ReviewedRepair({ podcastDir = ROOT, planFile, expec
       || (rel.startsWith(`${REPAIR_DIR}/previews/`) && sealed.plan.files.some(item => item.path === rel || item.path.startsWith(`${rel}/`)))
       || rel === `${REPAIR_DIR}/previews`
       || (rel.startsWith('ep64/reviewed-qualitative') && sealed.plan.files.some(item => item.path === rel || item.path.startsWith(`${rel}/`)))
+      || (revisionProof && !importComplete && (rel === `${REPAIR_DIR}/revisions` || rel.startsWith(`${REPAIR_DIR}/revisions/${revisionProof.predecessor_sha256}`)))
       || rel === REPAIR_DIR || rel === `${REPAIR_DIR}/${sealed.id}` || rel.startsWith(`${REPAIR_DIR}/${sealed.id}/`))
     const assertCurrent = () => {
       const context = requireEp64ReviewedRepairAuthority(capability, root)
@@ -223,6 +228,14 @@ export async function runEp64ReviewedRepair({ podcastDir = ROOT, planFile, expec
       assertRepairImportEvidence(sealed.plan.files, frozenOld)
       if (resumeProof) assertRepairProducerResume(root, beforeState, sealed.plan, sealed.packet)
       else {
+        if (revisionProof && !revisionProof.alreadyActivated) {
+          const checked = readRepairRevision(root, sealed.plan)
+          archiveRepairRevision(root, sealed.plan, checked)
+          const marker = repairRevisionMarker(sealed.plan)
+          fs.appendFileSync(repairFile(root, releaseReceipt), `${JSON.stringify(marker)}\n`, { mode: 0o600 })
+          readActiveRepairRevision(root)
+          event({ phase: 'REVISION_ACTIVATED', predecessor_sha256: checked.predecessor_sha256 })
+        }
         reviewedRepairConfirmDirectory(root, sealed, beforeState, confirmBinding)
         installRepairFiles(root, sealed.packet, sealed.plan.files)
         assertRepairSubject(root, sealed.plan)
@@ -251,7 +264,7 @@ export async function runEp64ReviewedRepair({ podcastDir = ROOT, planFile, expec
         return response
       }
       const afterChild = () => { if (auditError) throw auditError; assertCurrent() }
-      if (beforeState.draft_acceptance && fs.existsSync(path.join(root, releaseReceipt))) {
+      if (resumeProof) {
         const priorProof = resumeProof
         requireEp64ReviewedRepairAuthority(capability, root).renderProofSha = priorProof.sha256
         requireEp64ReviewedRepairAuthority(capability, root).renderProofRepairId = priorProof.id

@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { REVIEWED_EVALUATION_PATH, buildReviewedEvaluationDisposition, loadReviewedEvaluationDisposition } from './lib/ep64-reviewed-evaluation.mjs'
+import { REVIEWED_EVALUATION_PATH, buildReviewedEvaluationDisposition, loadReviewedEvaluationDisposition, isFormalReviewedEvaluation } from './lib/ep64-reviewed-evaluation.mjs'
+import { activeRepairReleaseRows, readActiveRepairRevision } from './lib/ep64-repair-revision.mjs'
 import { fridayArtifactFileForPath } from './lib/friday-copy-amendment.mjs'
 // Generic Friday release producer (EP60+). The card model renders a *draft*
 // projection only; this deterministic step is the single writer of
@@ -255,7 +256,7 @@ export function releaseFiles(roster, contracts, nowIso, evaluation = null) {
   delete forecast.drafted_at
   forecast.note = forecast.note.replace(/^DRAFT[:：][^。]*。/u, '')
   insist(!forecast.note.startsWith('DRAFT'), 'forecast contract note 仍是 DRAFT')
-  if (evaluation) {
+  if (evaluation?.current_issuance.mode === 'disclosure_only') {
     insist(roster.episode === 'EP64' && roster.q1_research_issuance?.state === 'CASH', 'reviewed disclosure-only requires EP64 CASH')
     insist(isDeepStrictEqual(roster.calls.map(row=>String(row.code)), evaluation.current_issuance.observation_codes), 'reviewed observation roster differs')
     frozen.disclosure = roster.calls.map(row=>({code:String(row.code),name:row.name ?? row.group,scored:false,evaluation_eligible:false,layer:'reviewed_observation',note:'本期只列中性觀察，不建立方向契約或後續計分。'}))
@@ -297,6 +298,26 @@ export function cardPromotionIssues(draftCard, releaseCard) {
 function readReceipts(file) {
   if (!regularFile(file)) return []
   return fs.readFileSync(fridayArtifactFileForPath(file), 'utf8').split('\n').filter(Boolean).map((line) => JSON.parse(line))
+}
+function activeRevision(root, paths) {
+  const rows = readReceipts(paths.receipt)
+  return rows.some(row => row.stage === 'REVISION_READY') ? readActiveRepairRevision(root) : null
+}
+function revisionSourceReceiptSha(root, paths) {
+  const lines = fs.readFileSync(paths.receipt, 'utf8').trimEnd().split('\n')
+  const at = lines.findIndex(line => JSON.parse(line).stage === 'REVISION_READY')
+  insist(at >= 0, 'revision marker missing')
+  return shaBytes(lines.slice(0, at + 1).join('\n') + '\n')
+}
+function retireRevisionFreezeOutputs(root, paths, revision) {
+  if (!revision) return
+  for (const key of ['published', 'issuance']) {
+    const rel = path.relative(root, paths[key]), old = revision.predecessor.outputs[rel]
+    insist(SHA.test(old ?? ''), `revision 缺 predecessor ${rel}`)
+    // Every removed preimage is already a verified content-addressed archive object.
+    // A successor file produced before a crash is left for the normal freezer to verify.
+    if (regularFile(paths[key]) && shaFile(paths[key]) === old) fs.unlinkSync(paths[key])
+  }
 }
 function appendReceipt(file, entry) {
   fs.mkdirSync(path.dirname(file), { recursive: true })
@@ -361,7 +382,13 @@ export function verifyDraftAcceptance({ root, episodeArg, paths, acceptance, pro
   const owned = new Set([rel(paths.frozen), rel(paths.forecast), rel(paths.published), rel(paths.receipt)])
   const sources = acceptance.source_sha256 ?? {}
   if (episodeArg === 'ep64' && Object.hasOwn(sources, REVIEWED_EVALUATION_PATH)) owned.add(REVIEWED_EVALUATION_PATH)
-  for (const key of owned) insist(Object.hasOwn(sources, key) && sources[key] === null, `雙方簽草稿時 ${key} 應不存在`)
+  const revision = episodeArg === 'ep64' ? activeRevision(root, paths) : null
+  if (revision) owned.add(rel(paths.issuance))
+  for (const key of owned) {
+    const expected = revision ? key === rel(paths.receipt) ? revisionSourceReceiptSha(root, paths) : revision.predecessor.outputs[key] ?? null : null
+    insist(Object.hasOwn(sources, key) && sources[key] === expected,
+      revision ? `revision 草稿來源 ${key} 必須 exact predecessor SHA` : `雙方簽草稿時 ${key} 應不存在`)
+  }
   for (const [key, value] of Object.entries(sources)) {
     if (owned.has(key) || key === 'data/strategy-evaluation/research-mainline-shadow-index.json') continue
     if (key === `${cardDirRel}/card-data.json`) continue // bound through draft_projection above
@@ -445,15 +472,17 @@ function buildPlan({ root, paths, projection, draftHtml, draftCard, issuedAt, ve
   // Resumes recompute from the same signed roster when card-data is promoted.
   validateForecastMetadata(projection.draft_contracts, candidate ?? projection.draft_roster)
   const evaluation = candidate?.reviewed_presentation ? buildReviewedEvaluationDisposition(root, candidate) : null
+  const revision = paths.contract.episode === 64 ? activeRevision(root, paths) : null
+  const preimage = file => revision?.predecessor.outputs[path.relative(root, file)] ?? null
   const produced = releaseFiles(projection.draft_roster, projection.draft_contracts, issuedAt, evaluation)
   const frozenBytes = jsonBytes(produced.frozen)
   const forecastBytes = jsonBytes(produced.forecast)
   const issueDate = taipeiDate(new Date(issuedAt))
   const plan = [
-    { key: 'frozen', file: paths.frozen, draft: null, bytes: frozenBytes },
-    { key: 'forecast', file: paths.forecast, draft: null, bytes: forecastBytes },
+    { key: 'frozen', file: paths.frozen, draft: preimage(paths.frozen), bytes: frozenBytes },
+    { key: 'forecast', file: paths.forecast, draft: preimage(paths.forecast), bytes: forecastBytes },
   ]
-  if (evaluation) plan.push({ key: 'disposition', file: paths.disposition, draft: null, bytes: jsonBytes(evaluation) })
+  if (evaluation) plan.push({ key: 'disposition', file: paths.disposition, draft: preimage(paths.disposition), bytes: jsonBytes(evaluation) })
   if (draftHtml !== null) {
     const releaseHtml = draftHtml.replace(DRAFT_MARKER, releaseMarker(issueDate))
     const issues = htmlPromotionIssues(draftHtml, releaseHtml, issueDate)
@@ -518,7 +547,9 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
         calls: copy.snapshot.calls.map(row => row.call_id), outputs: copy.outputs,
         issuance_status: copy.frozen.issuance_status }
     }
-    const receipts = readReceipts(paths.receipt)
+    const allReceipts = readReceipts(paths.receipt)
+    const revision = episodeArg === 'ep64' && allReceipts.some(row => row.stage === 'REVISION_READY') ? readActiveRepairRevision(root) : null
+    const receipts = activeRepairReleaseRows(allReceipts)
     const prior = receipts.at(-1) ?? null
     const preparing = [...receipts].reverse().find((entry) => entry.stage === 'PREPARING') ?? null
     insist(regularFile(paths.html), `缺 ${paths.htmlRel}`)
@@ -533,9 +564,13 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
     if (!prior) {
       // Fresh: nothing this producer owns may pre-exist.
       const card = readJson(paths.card, 'card-data.json')
+      if (revision?.predecessor.outputs[REVIEWED_EVALUATION_PATH]) insist(isFormalReviewedEvaluation(card), 'owner revision requires formal_scoring；不得留下舊排除投影')
       const html = fs.readFileSync(fridayArtifactFileForPath(paths.html), 'utf8')
       for (const key of ['frozen', 'forecast', 'published', 'issuance', 'disposition']) {
-        insist(!fs.existsSync(paths[key]), `${path.basename(paths[key])} 已存在但沒有本 producer 的收據；不覆寫、不沿用`)
+        const expected = revision?.predecessor.outputs[path.relative(root, paths[key])] ?? null
+        const actual = regularFile(paths[key]) ? shaFile(paths[key]) : null
+        insist(revision ? actual === expected : !fs.existsSync(paths[key]), revision ? `${path.basename(paths[key])} 不是已保全 predecessor；不覆寫、不沿用` : `${path.basename(paths[key])} 已存在但沒有本 producer 的收據；不覆寫、不沿用`)
+
       }
       const projection = readJson(paths.projection, 'draft-roster-projection.json')
       const checked = validateDraft({ root, episodeArg, paths, projection, card, html })
@@ -546,7 +581,7 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
       const issuedAt = now.toISOString()
       const plan = buildPlan({ root, paths, projection, draftHtml: html, draftCard: card, issuedAt })
       const report = { status: 'READY', q1: checked.roster.q1_research_issuance.state,
-        calls: card.reviewed_presentation ? [] : checked.roster.calls.map((row) => row.call_id), window: checked.window, inputs: hashes(paths),
+        calls: JSON.parse(plan.find(row => row.key === 'frozen').bytes).calls.map(row => row.call_id), window: checked.window, inputs: hashes(paths),
         ...(accepted ? { draft_acceptance: accepted.relative } : {}) }
       if (mode === 'check') return { episode: episodeArg, ...report }
       insist(accepted, '升格需要 --accepted：兩位審核者對當版草稿的簽核收據；沒有就不寫任何 canonical')
@@ -554,7 +589,8 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
         acceptance: { path: accepted.relative, sha256: accepted.sha, subject: accepted.value.subject,
           source_digest: accepted.value.source_digest, draft_projection_digest: accepted.value.draft_projection_digest },
         reviews: verified.reviewSha, draft: Object.fromEntries(plan.filter((item) => item.draft).map((item) => [item.rel, item.draft])),
-        inputs: report.inputs, calls: report.calls, q1: report.q1, window: report.window, outputs: plannedOutputs(plan) })
+        inputs: report.inputs, calls: report.calls, q1: report.q1, window: report.window, outputs: plannedOutputs(plan),
+        ...(revision ? { accepted_card: card } : {}) })
       applyPlan(plan, onWrite)
       promoted = { inputs: report.inputs, calls: report.calls, q1: report.q1, window: report.window, outputs: plannedOutputs(plan) }
       appendReceipt(paths.receipt, { stage: 'PROMOTED', at: clock().toISOString(), episode: episodeArg, ...promoted })
@@ -583,7 +619,9 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
       // planned bytes from the accepted draft only while it is still a draft.
       const draftHtml = htmlState === 'draft' ? fs.readFileSync(fridayArtifactFileForPath(paths.html), 'utf8') : null
       const draftCard = cardState === 'draft' ? readJson(paths.card, 'card-data.json') : null
-      const plan = buildPlan({ root, paths, projection, draftHtml, draftCard, issuedAt: prior.issued_at })
+      const acceptedCard = revision ? prior.accepted_card : draftCard
+      if (revision) insist(acceptedCard && shaBytes(jsonBytes(acceptedCard)) === accepted.value.draft_projection[path.relative(root, paths.card)], 'revision accepted_card 與雙簽 SHA 不同')
+      const plan = buildPlan({ root, paths, projection, draftHtml, draftCard: acceptedCard, issuedAt: prior.issued_at, verifyDraftBytes: !revision })
       for (const item of plan) {
         insist(prior.outputs?.[item.rel] === item.planned, `${item.rel} 重算的 planned bytes 與 PREPARING 收據不同；不續寫`)
       }
@@ -611,6 +649,7 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
     if (mode === 'check') {
       return { episode: episodeArg, status: prior?.stage === 'FROZEN' ? 'PREPARED' : 'PROMOTED_AWAITING_FREEZE', calls: promoted.calls }
     }
+    if (prior?.stage !== 'FROZEN') retireRevisionFreezeOutputs(root, paths, revision)
     const frozen = readJson(paths.frozen, 'frozen-calls.json')
     let freeze = null
     if (!regularFile(paths.published)) {
@@ -656,7 +695,7 @@ export function prepareFridayRelease({ podcastDir = DEFAULT_ROOT, episodeArg, mo
       issuance_status: issuance.status,
       next_action: '兩位審核者以唯讀 attestation 簽升格後的卡圖與來源；本步不公開、不填 published_at。' }
   } catch (error) {
-    if (error instanceof ReleaseBlocked || error.message?.startsWith('COPY_AMENDMENT BLOCK:')) return { episode: episodeArg, status: 'BLOCKED', error: error.message }
+    if (error instanceof ReleaseBlocked || error.message?.startsWith('COPY_AMENDMENT BLOCK:') || error.message?.startsWith('EP64_REVIEWED_REPAIR_REVISION_')) return { episode: episodeArg, status: 'BLOCKED', error: error.message }
     throw error
   }
 }
