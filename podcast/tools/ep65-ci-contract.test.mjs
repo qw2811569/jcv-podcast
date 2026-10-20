@@ -28,6 +28,7 @@ const required = [
 
 function checkWorkflow(source) {
   const active = source.split('\n').filter(line => !/^\s*#/u.test(line)).join('\n')
+  assert.match(active, /^env:\n  PLAYWRIGHT_BROWSERS_PATH: '0'$/mu, 'browser install and isolated tests must use the dependency-local cache')
   const job = active.slice(active.indexOf('\n  fast:'))
   assert.match(job, /timeout-minutes: 45\b/u)
   assert.doesNotMatch(job, /^\s*(?:if|continue-on-error):/mu)
@@ -50,6 +51,11 @@ test('dropping an EP65 trigger or runtime/browser step fails the CI contract', (
   for (const token of ["      - 'podcast/review/claude-app-skills-pilot-2026-10-16/**'", 'npm run test:podcast-runtime:isolated', 'npm run test:browser']) {
     assert.throws(() => checkWorkflow(workflow().replaceAll(token, 'REMOVED')), /missing (?:trigger|required EP65 CI suite)/u)
   }
+})
+
+test('dropping the shared browser cache setting fails the CI contract', () => {
+  assert.throws(() => checkWorkflow(workflow().replace("  PLAYWRIGHT_BROWSERS_PATH: '0'", '  REMOVED: true')),
+    /browser install and isolated tests must use the dependency-local cache/u)
 })
 
 const imports = /(?:\bfrom\s*|\bimport\s*\(\s*|\bimport\s*|\brequire\s*\(\s*)['"](\.[^'"\n]+)['"]/gu

@@ -140,6 +140,9 @@ export function isolatedEnvironment({ home, workspace, envFile, guardBin, withWo
     HOME: absolutePath(home),
     PODCAST_DISABLE_DESKTOP_ALERT: '1',
     PODCAST_DISABLE_TELEGRAM_ALERT: '1',
+    // The reviewed dependency owns its browser cache. A temporary HOME must
+    // neither hide that installation nor accept an outer executable location.
+    PLAYWRIGHT_BROWSERS_PATH: '0',
   }
   if (withWorkspace) {
     childEnv.PODCAST_WORKSPACE_ROOT = absolutePath(workspace)
