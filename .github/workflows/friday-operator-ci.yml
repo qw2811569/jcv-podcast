@@ -1,0 +1,25 @@
+name: friday-operator-ci
+
+on:
+  pull_request:
+    paths:
+      - 'scripts/friday-operator/**'
+      - '.github/workflows/friday-operator-ci.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  friday-operator:
+    runs-on: [self-hosted, jcv-ci-1, jcv-podcast]
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Pinned source and complete synthetic transactions
+        run: python3 -I -B scripts/friday-operator/run-checks.py

@@ -1,0 +1,149 @@
+{
+  "schema": "friday-r18-source-distribution/v1",
+  "files": [
+    {
+      "path": "cards-r7-owner-deploy/lease.py",
+      "sha256": "8dd198b2bfadf6c94ad664a6fc8d2e111bd6dcbcfb57f1577c191439bfa8da84",
+      "bytes": 2129
+    },
+    {
+      "path": "friday-r13-operator/friday_operator.py",
+      "sha256": "3d8e255fb4208b291e483470adfbc83812a17a91a2ab2d00e90bdfdcd8251402",
+      "bytes": 20245
+    },
+    {
+      "path": "friday-r13-operator/offline_preservation.py",
+      "sha256": "90e169955a36cb58f1ee7f57db5c6597219de2ed77b3978daa6c0d0278445b29",
+      "bytes": 10026
+    },
+    {
+      "path": "friday-r14-collector/native_collector.py",
+      "sha256": "2763e6785bdf6b8efa5721f8e1fd5bc414d64a8b70a7b3ced07bdd9f553bd3c2",
+      "bytes": 31177
+    },
+    {
+      "path": "friday-r14-collector/test_collector.py",
+      "sha256": "38ccc822c6d3f48e98add2dad6a655500931c12740a4b3895cd696ef11f32ae2",
+      "bytes": 15304
+    },
+    {
+      "path": "friday-r15-bridge/capture_guard.py",
+      "sha256": "03a2d8b21e04ab05f1ec6aa425a6b41ce8f9d562f1d747e5df955133760bb800",
+      "bytes": 9784
+    },
+    {
+      "path": "friday-r15-runtime/runtime.py",
+      "sha256": "750dd861686674418d039fb070ac693fbaa6a6d7930e440087ee9421339fc4cc",
+      "bytes": 16192
+    },
+    {
+      "path": "friday-r16-git/git_trust.py",
+      "sha256": "88e660c69ddf313b670818fb1324b4f2076bbac264cd4b82c60e9ec68b4af820",
+      "bytes": 5424
+    },
+    {
+      "path": "friday-r17-phase/adapter.py",
+      "sha256": "48f841b09cdf28f72fc4ebc9c93779cf14ea15ef2b6d1f489daff67cb75db538",
+      "bytes": 29238
+    },
+    {
+      "path": "friday-r17-phase/journal.py",
+      "sha256": "ad49c14725bd47c7303234f9cd355b656623603089d7b7915fed45f92b7caceb",
+      "bytes": 16462
+    },
+    {
+      "path": "friday-r17-phase/native_collector.py",
+      "sha256": "7f2033de7ed83e44d8e2a28c9a26503ffa65c1c8c258e5c2b65aab9163645e95",
+      "bytes": 32452
+    },
+    {
+      "path": "friday-r17-phase/test_transaction.py",
+      "sha256": "7c6a399ab4cf8595919e5358a0c1c4fde421a9ba5e2741c323e1324cbee5a019",
+      "bytes": 16708
+    },
+    {
+      "path": "friday-r17-phase-r3/adapter.py",
+      "sha256": "a979cdbfec960990c18e12c5ed054634b9e5aa6a6f8ffe9f23048d920b80646f",
+      "bytes": 32017
+    },
+    {
+      "path": "friday-r17-git-r2/routes.py",
+      "sha256": "491420c675570aa034d9eb6d9251dc12baa7eba0777777f8ab397dceb0170b3f",
+      "bytes": 5230
+    },
+    {
+      "path": "friday-r17-lease/coordinator.py",
+      "sha256": "f752b31f1fa5b4f62adc236a5053c9ff25b33d5fd70d4fd008cb60d56bd15df1",
+      "bytes": 8116
+    },
+    {
+      "path": "friday-r17-lease/lease_owned.py",
+      "sha256": "63627696e8df78b9fb7097af6dd488bc6767e0c0f605620896b1fbb4359faeb2",
+      "bytes": 7234
+    },
+    {
+      "path": "friday-r18-paths/journal.py",
+      "sha256": "b240d6afd3a370b80ffce84ecb9265d8238faaeb7d94f9a16510b0aa0013231a",
+      "bytes": 16855
+    },
+    {
+      "path": "friday-r18-paths/fixture_fixed.py",
+      "sha256": "3b7a56180517611ffc2463479d3cf5248da4952a578ba14c23b827b5d2198e9b",
+      "bytes": 13762
+    },
+    {
+      "path": "friday-r18-caller/support.py",
+      "sha256": "8f98d104a5b6a961ec2b9dd11e3f21610a3058c971fb35426c95bcac627a3651",
+      "bytes": 2608
+    },
+    {
+      "path": "friday-r18-composed/caller.py",
+      "sha256": "025842d91bf97d5988c2d30aca145e66717cb8051885298419cdb323939abf3f",
+      "bytes": 9352
+    },
+    {
+      "path": "friday-r18-composed/journal_delta.py",
+      "sha256": "5f97945a85ceeee24f868f795f49ceac4cb1cdf27250d3a86ba9302ed698d064",
+      "bytes": 1191
+    },
+    {
+      "path": "friday-r18-composed/world.py",
+      "sha256": "0a7592c91151591f7caa69a94a1d30fa3c0db8e0fef2b6d84aa532c6c1969068",
+      "bytes": 878
+    },
+    {
+      "path": "friday-r18-composed/test_binding.py",
+      "sha256": "e6c3bea7ddf8673d9be385e3bf1c263d1ab3b5b37341ec85a194fdce1bf91882",
+      "bytes": 2437
+    },
+    {
+      "path": "friday-r18-composed/test_transaction.py",
+      "sha256": "bbca11e8b66e709c42fa4f517ee71d77fbd54f01e954fbda3f0f51166aeb78a8",
+      "bytes": 5177
+    },
+    {
+      "path": "friday-r18-gates/release_gate.py",
+      "sha256": "38e2d62d2fafc3e663fd428249431b68ac2198036cf836a6dec0a3183b930eb6",
+      "bytes": 22324
+    },
+    {
+      "path": "friday-r18-gates/test_current_anchors.py",
+      "sha256": "bac5e83740ce8b8197c677808f2d06e8cef119cc05ac1e2bf31f7ef966748826",
+      "bytes": 2967
+    },
+    {
+      "path": "friday-r18-gates/test_fixture_delta.py",
+      "sha256": "2efead8190b07071296d3af6cd7cf0314385e558d0b57dfbd9f7b2933883494a",
+      "bytes": 3653
+    },
+    {
+      "path": "friday-r18-gates/test_release_gate_original.py",
+      "sha256": "0f94ee598d5cfe6fb75deb09365144c6573df4b29a6f0c0a30909d48793a2158",
+      "bytes": 20373
+    }
+  ],
+  "sourceFiles": 28,
+  "nativeAllowed": false,
+  "formal": false,
+  "scope": "SYNTHETIC operator integration only; original app target/467 export bundle unchanged"
+}
