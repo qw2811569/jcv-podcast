@@ -1,0 +1,12 @@
+{
+  "reviewer": "Claude Code (claude-opus-5-5) engineering review R2, read-only",
+  "host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+  "executionRoot": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-flow-r2",
+  "sharedContext": {"revision": 71, "stateSha256": "7f5c6c51331e48902b5673fe5199595cabd343b083b7509a6b2d8f33eadd0b3c", "status": "PASS"},
+  "subjectJsonSha256": "f12c0487c65214b60f9e5f9b9087c5273273e31d7af8bb7dc4b5cca6727c72c0",
+  "pre": {"at": "2026-10-18(Sun) 11:04 +0800", "worktreeHead": "6739e7b7adc5bc81db5aba49bb098b9223b3dce5", "subjectFiles": 23, "subjectMismatch": 0, "manifestPins": 426, "manifestMismatch": 0},
+  "post": {"at": "2026-10-18(Sun) 11:19:00 +0800", "worktreeHead": "742910c417a934580d9646b5c947d84265e905cf", "headMovedBy": "main owner commit during review (not reviewer)", "commitVsSubject": "23/23 exact; commit additionally adds docs/ep65-cloud-audit.md (not in subject, not runtime)", "subjectFiles": 23, "subjectMismatch": 0, "manifestPins": 426, "manifestMismatch": 0},
+  "r1Tree": {"path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep65-flow", "head": "6739e7b7adc5bc81db5aba49bb098b9223b3dce5", "status": "only untracked ep65-integration.md (unchanged from R1)"},
+  "gateHelpersChangedVsBase": ["podcast/tools/lib/production-lock.mjs (holder regex only)", "podcast/tools/lib/production-lock.test.mjs"],
+  "scope": "SYNTHETIC focused tests and probes only; no native model, no VM/production/Notion/CI/commit/push"
+}

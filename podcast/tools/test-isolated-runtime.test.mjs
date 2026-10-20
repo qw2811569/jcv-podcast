@@ -11,6 +11,8 @@ import {
   parseCoreSelection, runtimeSelection, runtimeGroups, runIsolatedRuntime, main,
 } from './test-isolated-runtime.mjs'
 
+import {createHistoryFixture, historicalBytes, verifyHistoryFixture, verifyWarningHistory} from './fixtures/ep62-history/index.mjs'
+
 const originalCommand = JSON.parse(fs.readFileSync(path.join(DEFAULT_REPO_ROOT, 'package.json'), 'utf8'))
   .scripts['test:podcast-runtime']
 const originalCore = originalCommand.trim().split(/\s+/u).slice(2)
@@ -70,6 +72,15 @@ const expectedCore = [
   'podcast/tools/imap-alert-broker.test.mjs',
   'podcast/tools/lib/industry-map-recording.test.mjs',
   'podcast/tools/check-recording-ready.test.mjs',
+  'podcast/tools/lib/runtime-result.test.mjs',
+  'podcast/tools/lib/recording-state.test.mjs',
+  'podcast/tools/runtime-health-integration.test.mjs',
+  'podcast/tools/lib/production-notify-telegram.test.mjs',
+  'podcast/tools/run-temporary-vm-lane.test.mjs',
+  'podcast/tools/lib/author-resume-authority.test.mjs',
+  'podcast/tools/lib/production-lock.test.mjs',
+  'podcast/tools/sync-staged-recording-notion.test.mjs',
+  'podcast/tools/lane-health-watch.test.mjs',
 ]
 const expectedExtras = [
   'podcast/tools/lib/production-notify-lanes.test.mjs',
@@ -83,7 +94,7 @@ const expectedWith = [
   'podcast/tools/run-research-mainline-job.test.mjs',
   'podcast/tools/podcast-recording-deadline.test.mjs',
 ]
-const expectedAll = [...expectedCore, ...expectedExtras]
+const expectedAll = [...new Set([...expectedCore, ...expectedExtras])]
 const expectedWithout = expectedAll.filter(file => !expectedWith.includes(file))
 const telegramDecoys = [
   'podcast/tools/lib/telegram-transport.test.mjs',
@@ -153,16 +164,16 @@ function advancingClock(values) {
   }
 }
 
-test('固定五項真檔名，不以 Telegram 候選探索；原 core53 完整保留', t => {
+test('固定五項真檔名，不以 Telegram 候選探索；原 core53 與九項新增完整保留', t => {
   const f = fixture(t)
-  assert.equal(originalCore.length, 53)
+  assert.equal(originalCore.length, 62)
   assert.deepEqual(originalCore, expectedCore)
   assert.deepEqual(FIXED_EXTRA_TESTS, expectedExtras)
   assert.deepEqual(runtimeSelection(f.repoRoot), expectedAll)
   for (const decoy of telegramDecoys) assert.equal(runtimeSelection(f.repoRoot).includes(decoy), false)
 })
 
-test('兩組 exact membership、union=58、disjoint；分組不是 skip', t => {
+test('兩組 exact membership、union=66、disjoint；分組不是 skip', t => {
   const f = fixture(t)
   assert.deepEqual(WITH_WORKSPACE_TESTS, expectedWith)
   const groups = runtimeGroups(runtimeSelection(f.repoRoot))
@@ -171,10 +182,10 @@ test('兩組 exact membership、union=58、disjoint；分組不是 skip', t => {
     { withWorkspace: false, selection: expectedWithout },
   ])
   assert.equal(groups[0].selection.length, 3)
-  assert.equal(groups[1].selection.length, 55)
+  assert.equal(groups[1].selection.length, 63)
   const union = groups.flatMap(group => group.selection)
-  assert.equal(union.length, 58)
-  assert.equal(new Set(union).size, 58)
+  assert.equal(union.length, 66)
+  assert.equal(new Set(union).size, 66)
   assert.deepEqual([...union].sort(), [...expectedAll].sort())
   assert.equal(groups[0].selection.some(file => groups[1].selection.includes(file)), false)
 })
@@ -807,3 +818,51 @@ test('import 無 workspace env 仍零副作用，不建 temp、不執行 child',
   }
   assert.deepEqual(Object.keys(process.env).sort(), keysBefore)
 })
+
+// Real historical bytes are test inputs, never canonical episode writes.
+test('historical replay verifies pinned originals and materializes only a private root', t => {
+  const {manifest,files} = verifyHistoryFixture()
+  assert.equal(manifest.files.length, 121)
+  assert.equal(files.get('ep62/biaotai-scan.json').length, 14389437)
+  assert.equal(hash(files.get('ep62/biaotai-scan.json')), '07792caf8655783aa76e4e4c7c747269cf1b4e18cbb94b16fb8305d8328c5379')
+  assert.equal(hash(files.get('baseline/biaotai-formal-provenance.mjs')), '2fd08502845bbe45b33a103d4648e6fb723561dcf2c070694db4c5b48dda9ace')
+  const root = createHistoryFixture(t)
+  assert.notEqual(root, path.join(DEFAULT_REPO_ROOT, 'podcast'))
+  for (const [relative,bytes] of files) assert.deepEqual(fs.readFileSync(path.join(root,relative)), bytes)
+  const copy = historicalBytes('ep62/forecast-contracts.json'), before = hash(copy)
+  copy[0] ^= 1
+  assert.equal(hash(historicalBytes('ep62/forecast-contracts.json')), before)
+  assert.equal(fs.existsSync(path.join(root,'data/card-jobs/ep62/friday-reselections.jsonl')), false)
+})
+
+for (const kind of ['manifest', 'archive', 'warning', 'reuse', 'symlink']) {
+  test(`historical replay ${kind} drift rejects before materialization`, t => {
+    const f = fixture(t), fixtureDir = path.join(f.root,'history')
+    fs.mkdirSync(fixtureDir)
+    for (const name of ['source-pins.json','bytes.json.gz','warning-history.json.gz']) {
+      fs.copyFileSync(path.join(DEFAULT_REPO_ROOT,'podcast/tools/fixtures/ep62-history',name),path.join(fixtureDir,name))
+    }
+    let sourceRepo = DEFAULT_REPO_ROOT
+    if (kind === 'manifest') fs.appendFileSync(path.join(fixtureDir,'source-pins.json'),' ')
+    if (kind === 'archive') {
+      const file=path.join(fixtureDir,'bytes.json.gz'), bytes=fs.readFileSync(file)
+      bytes[0]^=1; fs.writeFileSync(file,bytes)
+    }
+    if (kind === 'warning') fs.appendFileSync(path.join(fixtureDir,'warning-history.json.gz'),' ')
+    if (kind === 'symlink') {
+      fs.unlinkSync(path.join(fixtureDir,'bytes.json.gz'))
+      fs.symlinkSync(path.join(DEFAULT_REPO_ROOT,'podcast/tools/fixtures/ep62-history/bytes.json.gz'),path.join(fixtureDir,'bytes.json.gz'))
+    }
+    if (kind === 'reuse') {
+      sourceRepo=path.join(f.root,'wrong-repo'); fs.mkdirSync(sourceRepo)
+      const manifest=JSON.parse(fs.readFileSync(path.join(fixtureDir,'source-pins.json')))
+      for (const row of manifest.files.filter(row=>row.reuse)) {
+        const dest=path.join(sourceRepo,row.reuse);fs.mkdirSync(path.dirname(dest),{recursive:true})
+        fs.copyFileSync(path.join(DEFAULT_REPO_ROOT,row.reuse),dest)
+      }
+      const reused=manifest.files.find(row=>row.reuse).reuse
+      fs.appendFileSync(path.join(sourceRepo,reused),' ')
+    }
+    assert.throws(()=>(kind==='warning'?verifyWarningHistory:verifyHistoryFixture)({fixtureDir,sourceRepo}),/HISTORY_(MANIFEST_DRIFT|ARCHIVE_DRIFT|BYTES_DRIFT|SYMLINK)/u)
+  })
+}

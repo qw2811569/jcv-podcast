@@ -8,7 +8,8 @@ import test from 'node:test'
 import { buildRevealScanContract, sealTradingCalendar } from './collect-reveal-scan.mjs'
 import { scoreLegacySeat, issueLegacyComparison, settleLegacyComparison, issueLegacyComparisonBackground, settleLegacyComparisonBackground } from './biaotai-legacy-comparison.mjs'
 const ROOT=path.resolve(import.meta.dirname,'..')
-const profiles=JSON.parse(fs.readFileSync(path.join(ROOT,'ep62/forecast-contracts.json'))).profile_snapshots
+import {historicalBytes} from './fixtures/ep62-history/index.mjs'
+const profiles=JSON.parse(historicalBytes('ep62/forecast-contracts.json')).profile_snapshots
 const sha = p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex')
 const read = (root,rel)=>JSON.parse(fs.readFileSync(path.join(root,rel)))
 const write = (root,rel,obj)=>{fs.mkdirSync(path.dirname(path.join(root,rel)),{recursive:true});fs.writeFileSync(path.join(root,rel),JSON.stringify(obj,null,2)+'\n')}
@@ -34,7 +35,7 @@ function fixture(t){
  write(root,'ep64/selection-finalization.json',{episode:'ep64',scan_sha256:sha(path.join(root,'ep64/biaotai-scan.json')),receipt_sha256:sha(path.join(root,'ep64/selection-preflight.json')),first_pass_sha256:sha(path.join(root,'ep64/selection-first-pass.json'))})
  write(root,'ep64/published-calls.json',{episode:'EP64',window:{start:'2026-10-19',end:'2026-10-23'},calls})
  write(root,'ep64/forecast-contracts.json',{episode:'EP64',window:{start:'2026-10-19',end:'2026-10-23'},profile_snapshots:profiles,contracts:calls.map(c=>({call_id:c.call_id,contract_profile:Object.keys(profiles)[c.quadrant-2]})),large_hit_rule:'abs(excess) >= 10 pp'})
- fs.copyFileSync(path.join(ROOT,'ep62/research-mainline-trading-calendar-2026-10-09.json'),path.join(root,'ep64/research-mainline-trading-calendar-2026-10-16.json'))
+ fs.writeFileSync(path.join(root,'ep64/research-mainline-trading-calendar-2026-10-16.json'),historicalBytes('ep62/research-mainline-trading-calendar-2026-10-09.json'))
  return root
 }
 const before=new Date('2026-10-16T18:00:00+08:00')

@@ -1,0 +1,164 @@
+{
+  "schema": "ep65-b-delivery-files/1",
+  "created_at": "2026-10-18(Sun) 01:30:55 +0800",
+  "runtime_external_dependencies": [],
+  "files": [
+    {
+      "path": "podcast/tools/ep65-app-intake.py",
+      "bytes": 17659,
+      "sha256": "e43b45354152254eabf999c64511d7702b2262cfbec49625551f7149dbc43e76"
+    },
+    {
+      "path": "podcast/tools/ep65-app-intake.test.py",
+      "bytes": 12819,
+      "sha256": "7d4889b0615e8a3072b6865ad707d418355ee53d359124325c02870a8cf8b010"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/jcv-ep65-app-writer.zip",
+      "bytes": 207239,
+      "sha256": "ded61da8a2141334af052b5f0334c01f3489c4ab46a8f5889b6c6da21810c217"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/skill-source/jcv-ep65-app-writer/SKILL.md",
+      "bytes": 6654,
+      "sha256": "d44f95542d68aa921f76960e0c3a757af8a6ac52310e5288815b5de2b466f319"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/skill-source/jcv-ep65-app-writer/references/EPISODE-PLAYBOOK.md",
+      "bytes": 77768,
+      "sha256": "eef594d0e394cbe02b4a48e049292526da37650bc7d08d3a637f00b26997bfd5"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/skill-source/jcv-ep65-app-writer/references/audience-and-tone.md",
+      "bytes": 34030,
+      "sha256": "a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/skill-source/jcv-ep65-app-writer/references/cowork-workflow.md",
+      "bytes": 78110,
+      "sha256": "3490efe46cbb2de152b02de297c2403f9fd2fe12b92b310a3f51f5f79ceffd03"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/skill-source/jcv-ep65-app-writer/references/editorial-method.md",
+      "bytes": 36047,
+      "sha256": "ca1e8b74a9e43360dcc1e17317657dd454ed20f9bf5ee9b515b6250a7132f0ba"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/skill-source/jcv-ep65-app-writer/references/ep-planning-checklist.md",
+      "bytes": 83199,
+      "sha256": "9c0508e3479a8e389154f281eeb331deb223219ed839f7e005379490c6a52001"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/skill-source/jcv-ep65-app-writer/references/episode-workflow.md",
+      "bytes": 20777,
+      "sha256": "402773c120425d7434a59e9f6f329de35d7b9cf2bcdc1f25c51b0bc94b9ed40e"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/skill-source/jcv-ep65-app-writer/references/pre-write-transcript-review.md",
+      "bytes": 6861,
+      "sha256": "7c5d38b36bdc923979cb8d0d23af7783a67ee3153f49d4ea876497a9046d7d9a"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/skill-source/jcv-ep65-app-writer/references/production-guideline.md",
+      "bytes": 31787,
+      "sha256": "f67df8dab2de03d557b1f325c769ca3e986d919c17da7c99a2de09d1c92e001f"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/skill-source/jcv-ep65-app-writer/references/short-video-tagging.md",
+      "bytes": 14881,
+      "sha256": "08c8b4cf51390fac34373f943c563c7f9e675c0666074b71ef2debb3727db04c"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/skill-source/jcv-ep65-app-writer/references/source-manifest.json",
+      "bytes": 5172,
+      "sha256": "fd54ba86eb158ff537b58d1065d73f27f233efdcfea5b465180e19da58ff65fb"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/skill-source/jcv-ep65-app-writer/references/voice-lexicon-奎叔.md",
+      "bytes": 13744,
+      "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/skill-source/jcv-ep65-app-writer/references/voice-profile-奎叔.md",
+      "bytes": 29898,
+      "sha256": "712d15fb02da02dc3d0955034b62aa1c02875d78450b126bc34f120adb68b687"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/先讀我.md",
+      "bytes": 2889,
+      "sha256": "4c54394573491261615f69c6ff3c8ff8c10bde98fda67dd899a3d1672b02db72"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-b-actual-package-blocked.json",
+      "bytes": 611,
+      "sha256": "82f9e11edb2d9fb725e586d26463e60e83bc410f3d9ac882e5275e77c6ca7be6"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-b-adapter-red.log",
+      "bytes": 1434,
+      "sha256": "10046034d99ff74bd49516293f291fa703dbecad9b5c23bd1524db69dc5bc9a6"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-b-cli-smoke.json",
+      "bytes": 1450,
+      "sha256": "a4f54b0ccae3d94b07f408941c588c2b4f0d423dcf18611533588274f7ab5818"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-b-contract.md",
+      "bytes": 4666,
+      "sha256": "0f5a92d40b044f51a495bd285e5e7b8e7a97e22032347e3f04ab2bb89e9e4eb0"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-b-dry-run-red.log",
+      "bytes": 649,
+      "sha256": "cc5fcd53a924ffd19916fd662370e26e86ed2a8e63bd1a27e326d1e6db6a111c"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-b-green.log",
+      "bytes": 122,
+      "sha256": "6fee73287ab3d377822d1cf390179f0555506b84a995deed72f3086c424cbe0a"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-b-output-path-red.log",
+      "bytes": 697,
+      "sha256": "68d2676bde6ce9691370953b0b371336a5744416f114f497f5e5e112e7421611"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-b-pr9-editorial.diff",
+      "bytes": 5482,
+      "sha256": "2dd9fd4d35ef8594099af4a04628459c509e07a59108f6aecadd3a8a4faec780"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-b-pr9-source.json",
+      "bytes": 432,
+      "sha256": "2f35b14660922a6d64f6826c391e6e768c6ad459ad2b85a977593c935148bdd0"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-b-prepare-red.log",
+      "bytes": 753,
+      "sha256": "69659463a8cae2a49de732be235bb5b6198654dce6903701c8b59f2accabe51d"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-b-red.log",
+      "bytes": 512,
+      "sha256": "436d4ffa490c7f1f0fed2a5c8a17add7624d0198d8fbd90abc88ed4ffe68bba3"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-b-report.md",
+      "bytes": 6192,
+      "sha256": "e52ef7377e5b308089253f374290ca72321815776f9cbe3a7bc6954c66a14ddc"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-b-skill-build.json",
+      "bytes": 582,
+      "sha256": "0430164babd902a8c1f950e9151b7d5e11f50c84c847f307d12e786a7476464e"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-b-skill-verification.json",
+      "bytes": 272,
+      "sha256": "49fd3ff9a32b6028680a6100b55314197d16ef7f409a251f5a6d753fb85833a1"
+    }
+  ],
+  "shared_file_append_only": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-flow-progress.md",
+  "exclude": "existing worker brief/launch logs and other lane files"
+}

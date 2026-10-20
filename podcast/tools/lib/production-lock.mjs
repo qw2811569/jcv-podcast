@@ -20,7 +20,7 @@ export function productionLockPath(podcastDir) {
 export function isHolderCommand(command) {
   const tokens = String(command ?? '').trim().split(/\s+/u)
   if (path.basename(tokens[0] ?? '') !== 'node') return false
-  return tokens.slice(1).some(token => /(?:^|\/)(?:run-podcast-(?:production-tick|delivery-job|author-job)|sync-staged-recording-notion|deploy-staged)\.mjs$/u.test(token))
+  return tokens.slice(1).some(token => /(?:^|\/)(?:run-podcast-(?:production-tick|delivery-job|author-job)|sync-staged-recording-notion|deploy-staged|ep65-flow(?:-adapter)?)\.mjs$/u.test(token))
 }
 const LSTART = /^\s*([A-Z][a-z]{2} [A-Z][a-z]{2} [ \d]\d \d{2}:\d{2}:\d{2} \d{4})\s+(.*)$/su
 export function lockHolderAlive(holder, { lockMtimeMs = null, run = spawnSync } = {}) {

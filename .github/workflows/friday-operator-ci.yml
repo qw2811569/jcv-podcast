@@ -1,10 +1,30 @@
 name: friday-operator-ci
 
 on:
+  push:
+    branches: [main, migration/podcast-standalone-20261007]
+    paths:
+      - 'scripts/friday-operator/**'
+      - 'podcast/tools/**'
+      - 'podcast/tests/**'
+      - 'scripts/ci/**'
+      - 'deploy/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/podcast-ci.yml'
+      - '.github/workflows/friday-operator-ci.yml'
   pull_request:
     paths:
       - 'scripts/friday-operator/**'
+      - 'podcast/tools/**'
+      - 'podcast/tests/**'
+      - 'scripts/ci/**'
+      - 'deploy/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/podcast-ci.yml'
       - '.github/workflows/friday-operator-ci.yml'
+  workflow_dispatch:
 
 permissions:
   contents: read

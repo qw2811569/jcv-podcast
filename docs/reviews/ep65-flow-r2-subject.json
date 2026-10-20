@@ -1,0 +1,124 @@
+{
+  "base": "6739e7b7adc5bc81db5aba49bb098b9223b3dce5",
+  "runtimePinCount": 426,
+  "files": [
+    {
+      "path": ".github/workflows/podcast-ci.yml",
+      "bytes": 3584,
+      "sha256": "ea83d4123492de16d696f5c30f2d88927e795fed351a27cd93638bd9d39742c6"
+    },
+    {
+      "path": "deploy/vm-runtime-manifest.json",
+      "bytes": 66767,
+      "sha256": "2a333b32c49bbb35a8f2a34523cb7e3fe2e6d703519c63e6489ad4e86a830568"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/jcv-ep65-app-writer.zip",
+      "bytes": 212387,
+      "sha256": "85007280ba2739103df1d8f8bde5d7ca86c89cac4d4bdda7f3f3a5376e50cb82"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/skill-source/jcv-ep65-app-writer/SKILL.md",
+      "bytes": 7993,
+      "sha256": "95b08c00ed476abded7d4e0406043d15f711930280f37c30b730f653803b4d0c"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/skill-source/jcv-ep65-app-writer/references/app-self-review-contract.md",
+      "bytes": 7604,
+      "sha256": "7591f91dd81b0e57f4082aa278927ee5f06793c74f9402a604d37916a26b2e23"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/app-trial-ep65/skill-source/jcv-ep65-app-writer/references/source-manifest.json",
+      "bytes": 7130,
+      "sha256": "31a82ff33fd436744fd289629863827334002c3204396189b2d58286284b2938"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-a3-ledger.test.py",
+      "bytes": 4209,
+      "sha256": "344238b2098cbfd67c08e36cfaf3efb8138d6ae3bf2a2edeee13b6d373370f73"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-a3-verify.py",
+      "bytes": 11110,
+      "sha256": "152a85160631784ad03958ee59398441fe5e4824a127cd0552b2dc01d3899592"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-a3-verify.test.py",
+      "bytes": 8864,
+      "sha256": "33a50ed7a59558dd37b94f8925514b7394e9e3f2141788bf66c661bf6ed4d143"
+    },
+    {
+      "path": "podcast/review/claude-app-skills-pilot-2026-10-16/ep65-data-operator.py",
+      "bytes": 12169,
+      "sha256": "6900157475ce72dd641e8595fb832ab20711a10f505db58cb9cb74f3d97c09ca"
+    },
+    {
+      "path": "podcast/tools/ep65-app-skill-contract.test.py",
+      "bytes": 7219,
+      "sha256": "086b60c3afaebe5be7be8e09c1ec78cc154d122d9dbac22b65f14f3369473a65"
+    },
+    {
+      "path": "podcast/tools/ep65-candidate-consumer.mjs",
+      "bytes": 21126,
+      "sha256": "68b1221f86192852ad1f8d8d8e3552dd73fa5d08fb16992a312976e42308decd"
+    },
+    {
+      "path": "podcast/tools/ep65-candidate-consumer.test.mjs",
+      "bytes": 15379,
+      "sha256": "78f68cb3c276ab36c80a0394076605665ac54234a70bfa74307d00b8356aa936"
+    },
+    {
+      "path": "podcast/tools/ep65-candidate-review.mjs",
+      "bytes": 15129,
+      "sha256": "6abd05da8b972e9a63f88140969261adb0eb3fb4fd35f13d44b9a596297af552"
+    },
+    {
+      "path": "podcast/tools/ep65-candidate-review.test.mjs",
+      "bytes": 20714,
+      "sha256": "1815d4380eee4726e889f706cf9dd1f9e7088f05bec4baa00c46ec221ab1a3b5"
+    },
+    {
+      "path": "podcast/tools/ep65-distribution-ledger.test.py",
+      "bytes": 4171,
+      "sha256": "d03562a9b9ff38909980dca18d27ac659e7cacfc5f401b988c05ce6074bb17b3"
+    },
+    {
+      "path": "podcast/tools/ep65-distribution.py",
+      "bytes": 24327,
+      "sha256": "02e1a999d63c91a7d9e969698e330a05afcd22459297a171d7373248867e3a92"
+    },
+    {
+      "path": "podcast/tools/ep65-distribution.test.py",
+      "bytes": 14561,
+      "sha256": "242cda783094d3ae2a1f2ed5768f6f59c9db809035abf7a4914f4259cb34b17a"
+    },
+    {
+      "path": "podcast/tools/ep65-flow.mjs",
+      "bytes": 58645,
+      "sha256": "61e117f8a9533396d4aea397023ee17dfab537fbe206586db98156c8d3ed5472"
+    },
+    {
+      "path": "podcast/tools/ep65-flow.test.mjs",
+      "bytes": 40717,
+      "sha256": "70f9d2b489b65f6131c4db7e00015843d6ca63183e7caaf2ffdb998cc8ea09e6"
+    },
+    {
+      "path": "podcast/tools/lib/production-lock.mjs",
+      "bytes": 3397,
+      "sha256": "7cba78028376deeda854770cb7c46f64a79de8f0b2fec09868b1411e2fa79f4a"
+    },
+    {
+      "path": "podcast/tools/lib/production-lock.test.mjs",
+      "bytes": 14247,
+      "sha256": "37dadc6c7f6cd0dd7b3ef3c7019e03d5692f00c2d127d933d436ad2226110b15"
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "bytes": 82234,
+      "sha256": "2547f89f7d9971301c27de52bbee7d6084799a6d7898110223d8e60a40bc332d"
+    }
+  ],
+  "reviewedHead": "742910c417a934580d9646b5c947d84265e905cf",
+  "verdict": "REJECT",
+  "reviewBoundary": "exact R2 source only; P1 managed projection and gate retry remains; R3 repair pending"
+}

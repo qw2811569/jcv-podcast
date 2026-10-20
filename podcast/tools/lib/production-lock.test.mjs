@@ -65,6 +65,18 @@ test('production lock recognizes authorized resume and staged-sync owners withou
       lockMtimeMs: Date.parse(started) - 2000 }), false)
   }
 })
+test('EP65 CLI與手機adapter是正式鎖持有者，保留wrapper及PID重用拒絕', () => {
+  const started = 'Wed Oct 21 17:00:00 2026'
+  for (const file of ['ep65-flow.mjs', 'ep65-flow-adapter.mjs']) {
+    assert.equal(isHolderCommand(`node /x/${file} --root /fixed`), true)
+    assert.equal(lockHolderAlive('4242', { run: fakePs(0, `${started} node /x/${file} --root /fixed\n`).run,
+      lockMtimeMs: Date.parse(started) + 1000 }), true)
+    assert.equal(isHolderCommand(`/bin/bash -c node /x/${file}`), false)
+    assert.equal(isHolderCommand(`node /x/${file}.bak`), false)
+    assert.equal(lockHolderAlive('4242', { run: fakePs(0, `${started} node /x/${file}\n`).run,
+      lockMtimeMs: Date.parse(started) - 2000 }), false)
+  }
+})
 
 test('lockHolderAlive：持有者必須比鎖檔早啟動；晚於鎖檔＋1 秒才啟動的同名程序是 PID 重用，算殘鎖', () => {
   const lockMtimeMs = Date.parse('Thu Oct  1 18:06:30 2026')

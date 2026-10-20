@@ -1,0 +1,45 @@
+{
+  "scope": "HISTORICAL_READ_ONLY_WAITING_SOURCE_NOT_FROZEN_NOT_CURRENT_ENVIRONMENT_AUTHORITY",
+  "observedAt": "2026-10-18(Sun) 10:48:56 +0800",
+  "originalRun": "/home/chenkuichen/app/jcv-podcast/podcast/review/claude-app-skills-pilot-2026-10-16/ep65-data/run-20261018T024855Z-a9633325",
+  "sourceRevision": 71,
+  "profileAligned": true,
+  "frozen": false,
+  "files": [
+    {
+      "path": "export-source.py",
+      "sha256": "df7591621c9879fe05259468acd3a19cfd60838eaf484a1bc98e696545a2b953",
+      "bytes": 14432
+    },
+    {
+      "path": "local-context.md",
+      "sha256": "f9c8129958f23fcdb8ceddecc214678b77983ddc2a009ac376fad4302ac53121",
+      "bytes": 24413
+    },
+    {
+      "path": "local-check.json",
+      "sha256": "30d6abddc5311369e49d8315edffa653614c500fd2355f5ea10df55ad62ac2a4",
+      "bytes": 221
+    },
+    {
+      "path": "native.json",
+      "sha256": "f4b739244a3e158e222338795cf9d3b4a877f360a5ee4e9e06a763e1a77a450a",
+      "bytes": 1567
+    },
+    {
+      "path": "native-transport.json",
+      "sha256": "9ad802775786380e0bec150afd0a7b4e50a8f12ecf4c24d16135f9d024076d3f",
+      "bytes": 732
+    },
+    {
+      "path": "source-manifest.json",
+      "sha256": "76cc9b5ebacabe02fc939c470d16bfcee53d00be93d51f2653d54dd54089685f",
+      "bytes": 396
+    },
+    {
+      "path": "manifest.json",
+      "sha256": "2297b8da08e2ed65c63c7e288df48acfd30c9a018171725f2aa1d529f4bf052a",
+      "bytes": 2569
+    }
+  ]
+}
