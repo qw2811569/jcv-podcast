@@ -1,6 +1,6 @@
 # P3 fast CI: dedicated VM by default after hosted minutes are exhausted.
 # Set repo variable CI_HOSTED_AVAILABLE=true to use hosted minutes again.
-# Full runtime tests remain the existing local gate.
+# Required isolated runtime and browser suites run on the same candidate tree.
 name: podcast-ci
 
 on:
@@ -11,6 +11,8 @@ on:
       - 'podcast/tests/**'
       - 'podcast/review/claude-app-skills-pilot-2026-10-16/**'
       - 'scripts/ci/**'
+      - 'scripts/**'
+      - 'deploy/**'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/podcast-ci.yml'
@@ -20,6 +22,8 @@ on:
       - 'podcast/tests/**'
       - 'podcast/review/claude-app-skills-pilot-2026-10-16/**'
       - 'scripts/ci/**'
+      - 'scripts/**'
+      - 'deploy/**'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/podcast-ci.yml'
@@ -36,7 +40,7 @@ jobs:
   fast:
     runs-on: ${{ vars.CI_HOSTED_AVAILABLE == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
     # The frozen packet and real candidate renderer extend the original fast lane.
-    timeout-minutes: 15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:
@@ -49,10 +53,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Read effective native P3 runner budget
+        env:
+          P3_RUNNER_ENVIRONMENT: ${{ runner.environment }}
+        run: python3 -I -B scripts/ci/p3-runner-readback.py
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Install Chromium for the real browser regressions
-        run: npx --no-install playwright install chromium
+        run: npm run install:browsers
       - run: npm run -s test:ci
+      - name: Isolated Podcast runtime
+        run: npm run test:podcast-runtime:isolated
+      - name: Browser regressions
+        run: npm run test:browser
       - name: Historical phone sandbox upgrade safety
         run: |
           python3 podcast/review/claude-app-skills-pilot-2026-10-16/web-entry-runtime/feedback-deploy.test.py
