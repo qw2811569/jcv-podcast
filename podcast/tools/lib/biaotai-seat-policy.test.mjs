@@ -3,7 +3,8 @@ import test from 'node:test'
 import fs from 'node:fs'
 import { rankPublicSeats, auditPublicSeatPolicy, policyPathForEpisode, seatSnapshotBindings, legacySeatRankings } from './biaotai-seat-policy.mjs'
 const ROOT = new URL('../../', import.meta.url)
-const scan62 = () => JSON.parse(fs.readFileSync(new URL('ep62/biaotai-scan.json', ROOT)))
+import {historicalBytes} from '../fixtures/ep62-history/index.mjs'
+const scan62 = () => JSON.parse(historicalBytes('ep62/biaotai-scan.json'))
 const policy = () => JSON.parse(fs.readFileSync(new URL('data/biaotai-policy-q34-r7-2026-10-11.json', ROOT)))
 const r = (stock_id, d, ret=0, excess=0) => ({stock_id,price:{end_close:d===null?null:100+d,ma20:100},metrics:{adjusted_return_pct:ret,excess_pct_points:excess}})
 test('MA20 sort uses primitive close/MA20, signed distance absolute, stable tie and null last',()=>{

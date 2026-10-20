@@ -1,9 +1,11 @@
-import test from 'node:test'
+import test, {after} from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
 import { rankR066Pool, buildR066Preflight, validateR066Authority, r066CallProjection, r066CardProjection } from './lib/ep62-reselection.mjs'
-const root = path.resolve(import.meta.dirname, '..')
+import {createHistoryFixture,createRegisteredHistoryFixture,copyWarningHistory} from './fixtures/ep62-history/index.mjs'
+const sourceRoot = path.resolve(import.meta.dirname, '..')
+const root = createHistoryFixture({after})
 // EP62 was registered and promoted on 2026-10-11, so its live outputs are the new
 // bytes. Fixtures that model the pre-registration state read the sealed originals.
 const realRegistrationPath = path.join(root, 'data/card-jobs/ep62/friday-reselections.jsonl')
@@ -150,13 +152,15 @@ function installTools(temp,entries) {
  const seen=new Set()
  const visit=rel=>{
   if(seen.has(rel))return;seen.add(rel)
-  const file=path.join(root,rel),text=fs.readFileSync(file,'utf8'),dest=path.join(temp,rel)
+  const file=path.join(sourceRoot,rel),text=fs.readFileSync(file,'utf8'),dest=path.join(temp,rel)
   fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(file,dest)
   for(const hit of text.matchAll(/(?:from\s*|import\s*)['"]([^'"]+)['"]/gu))if(hit[1].startsWith('.'))visit(path.posix.normalize(path.posix.join(path.posix.dirname(rel),hit[1])))
  }
  for(const entry of entries)visit(`tools/${entry}.mjs`)
- fs.copyFileSync(path.join(root,'tools/episode-types.json'),path.join(temp,'tools/episode-types.json'))
- fs.symlinkSync(path.resolve(root,'../node_modules'),path.join(temp,'node_modules'),'dir')
+ const pins='tools/lib/ep64-reviewed-historical-pins.json'
+ fs.mkdirSync(path.dirname(path.join(temp,pins)),{recursive:true});fs.copyFileSync(path.join(sourceRoot,pins),path.join(temp,pins))
+ fs.copyFileSync(path.join(sourceRoot,'tools/episode-types.json'),path.join(temp,'tools/episode-types.json'))
+ fs.symlinkSync(path.resolve(sourceRoot,'../node_modules'),path.join(temp,'node_modules'),'dir')
 }
 test('real CLI snapshot and EP64 reveal/compute consume five new seats, reject old lock and damaged R066',async t=>{
  const f=await acceptedFixture(t)
@@ -220,10 +224,10 @@ test('R066 formal HARD_BLOCK continues in same ranking; UNKNOWN successor still 
 test('all thirteen R064 consumers explicitly resolve R066; publication writers use append-only snapshots',()=>{
  const consumers=['check-card-process','check-card-source-alignment','check-ep-deliverables','check-card-qa','check-visual-signoff','mark-published','ep-deliverables.check-all','freeze-published-calls','prepare-reveal-inputs','verify-publication','verify-published-calls','run-podcast-card-job','prepare-friday-release']
  for(const name of consumers) {
-  const code=fs.readFileSync(path.join(root,'tools',`${name}.mjs`),'utf8')
+  const code=fs.readFileSync(path.join(sourceRoot,'tools',`${name}.mjs`),'utf8')
   assert.match(code,/resolveFridayCopy\(/u,name);assert.match(code,/fridayArtifactFileForPath\(/u,name)
  }
- for(const name of ['mark-published','verify-publication'])assert.match(fs.readFileSync(path.join(root,'tools',`${name}.mjs`),'utf8'),/appendR066Publication\(/u,name)
+ for(const name of ['mark-published','verify-publication'])assert.match(fs.readFileSync(path.join(sourceRoot,'tools',`${name}.mjs`),'utf8'),/appendR066Publication\(/u,name)
 })
 
 test('real read-only card/release consumers BLOCK damaged R066 instead of reading original seats',async t=>{
@@ -402,7 +406,7 @@ test('R3 actual disclosure, scanner cooldown, carousel opening and cowork reader
  const scanner=path.join(f.temp,'scanner');fs.mkdirSync(path.join(scanner,'ep62'),{recursive:true})
  for(const rel of ['published-calls.json','biaotai-scan.json'])fs.copyFileSync(path.join(f.temp,'ep62',rel),path.join(scanner,'ep62',rel))
  const script=`import sys,json\nfrom pathlib import Path\nfrom datetime import date\nsys.path.insert(0,sys.argv[1])\nimport scan_biaotai as s\np=Path(sys.argv[2])\ncalls,_=s.load_published_call_ledger(p,selection_week_end=date(2026,10,16))\nassert not calls, 'unpublished promotion must not cool down'\nf=p/'ep62/published-calls.json'\nd=json.loads(f.read_text()); d['published_at']='2026-10-11T06:00:00Z'; f.write_text(json.dumps(d))\ncalls,_=s.load_published_call_ledger(p,selection_week_end=date(2026,10,16))\nids=[c['stock_id'] for c in calls]\nassert ids==['6672','4979','6488','4763','4915'],ids\nfor c in calls:\n assert s.latest_same_quadrant_call_in_cooldown(calls,stock_id=c['stock_id'],quadrant=c['quadrant'],selection_week_end=date(2026,10,16),complete_weeks=2) is not None\nprint(json.dumps(ids))\n`
- const r=spawnSync('python3',['-c',script,path.join(root,'tools'),scanner],{encoding:'utf8'})
+ const r=spawnSync('python3',['-c',script,path.join(sourceRoot,'tools'),scanner],{encoding:'utf8'})
  assert.equal(r.status,0,r.stderr)
  assert.deepEqual(JSON.parse(r.stdout),codes)
  for(const code of background)assert(!r.stdout.includes(code) && !calls.calls.some(c=>c.code===code))
@@ -495,6 +499,7 @@ test('R4 EP64 warning report uses only new public five, with registered R066 pro
  fs.writeFileSync(path.join(f.temp,'ep64/reveal-scan-contract.json'),json({meta:{resolved_end:'2026-10-16',observation_window:{start:'2026-10-12',end:'2026-10-16'},price_window:{start:'2026-10-08',end:'2026-10-16'}}}))
  const contracts=f.view.forecast.contracts
  fs.writeFileSync(path.join(f.temp,'ep64/verdicts.computed.json'),json({parent_population:'ep62/published-calls.json',results:f.view.snapshot.calls.map(c=>({call_id:c.call_id,code:c.code,quadrant:c.quadrant,issuance_profile:contracts.find(x=>x.call_id===c.call_id).contract_profile,baseline_verdict:'平手',verdict:'平手'}))}))
+ copyWarningHistory(f.temp)
  const report=buildSelectionValidationReport({podcastDir:f.temp,episodeArg:'ep64',now:new Date('2026-10-17T00:00:00Z')})
  assert.deepEqual(report.calls.filter(x=>x.source_episode==='ep62').map(c=>c.code),['6672','4979','6488','4763','4915'])
  assert.equal(report.prospective.cohorts.find(c=>c.episode==='ep62').reselection.entry_sha256,f.view.reselection.sha256)
@@ -517,16 +522,18 @@ test('R4 Q3 old experiment replays originals, appends explicit live note and ret
  const pending=await settleShadow({podcastDir:f.temp,episodeArg:'ep62',now:new Date('2026-10-11T12:00:00+08:00'),collector:()=>{throw Error('must not collect before due')}})
  assert.equal(pending.status,'NOT_DUE');assert.deepEqual(pending.live_comparison.experiment_live_codes,['4979','2449'])
 })
-test('R4 future disclosure recognizes interior star KY; registered EP62 legacy null still verifies',async()=>{
+test('R4 future disclosure recognizes interior star KY; registered EP62 legacy null still verifies',async t=>{
+ const registeredRoot=createRegisteredHistoryFixture(t)
  const {r066DisclosureProjection}=await import('./lib/ep62-reselection.mjs')
  const {disclosureStockName}=await import('./lib/disclosure-stock-name.mjs')
  for(const name of ['材料*-KY','材料＊-KY','材料-KY*','材料†-KY'])assert.equal(disclosureStockName(`${name} 4763`,'4763'),name.replace(/[*＊†]/gu,''))
  assert.equal(r066DisclosureProjection({ranking:[{code:'4763',name:'材料*-KY',quadrant:4}]} )[0].name,'材料-KY')
- assert.equal(resolveFridayCopy({podcastDir:root,episodeArg:'ep62'}).snapshot.disclosure.find(c=>c.code==='4763').name,null)
+ assert.equal(resolveFridayCopy({podcastDir:registeredRoot,episodeArg:'ep62'}).snapshot.disclosure.find(c=>c.code==='4763').name,null)
 })
-test('R4 background research entry exists and cannot run before locked window closes',async()=>{
+test('R4 background research entry exists and cannot run before locked window closes',async t=>{
+ const registeredRoot=createRegisteredHistoryFixture(t)
  const {settleEP62Background}=await import('./settle-ep62-background.mjs')
- const result=await settleEP62Background({podcastDir:root,now:new Date('2026-10-11T12:00:00+08:00'),collector:()=>{throw Error('must not collect')}})
+ const result=await settleEP62Background({podcastDir:registeredRoot,now:new Date('2026-10-11T12:00:00+08:00'),collector:()=>{throw Error('must not collect')}})
  assert.equal(result.status,'NOT_DUE');assert.deepEqual(result.codes,['2449','6805','8021'])
 })
 
