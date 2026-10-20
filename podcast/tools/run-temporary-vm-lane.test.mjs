@@ -7,6 +7,66 @@ import test from 'node:test'
 import { spawnSync } from 'node:child_process'
 import { runTemporaryLane, verifyRuntime, reportStartupFailure, lanes, verifyLaneGate, startupFailureAction } from './run-temporary-vm-lane.mjs'
 
+test('future Friday VM lane retains the real shell, tick, lock and durable notification path (SYNTHETIC card result)', async t => {
+  const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'friday-vm-notify-'))
+  t.after(() => fs.rmSync(repo, { recursive: true, force: true }))
+  const podcastDir = path.join(repo, 'podcast'), tools = path.join(podcastDir, 'tools')
+  fs.mkdirSync(path.join(tools, 'lib'), { recursive: true })
+  fs.mkdirSync(path.join(repo, 'deploy'))
+  for (const name of ['podcast-card-trigger.sh', 'lib/platform-runtime.sh', 'episode-types.json']) {
+    fs.copyFileSync(path.join(import.meta.dirname, name), path.join(tools, name))
+  }
+  const wire = path.join(repo, 'wire.jsonl'), bypass = path.join(repo, 'bypass')
+  const roles = ['friday_carousel', 'weekly_taiwan_watch', 'weekly_event_review']
+  const cards = { schema_version: 'friday-cards-job/v1', episode: 'ep66', air_date: '2026-10-23', slot_type: 'fri',
+    status: 'CARDS_VERIFIED', formal: true, groups: roles.map(role => ({role, status: 'CARDS_VERIFIED', formal: true, verified: true})),
+    expected_roles: roles, sets: roles.map(role => ({role, status: 'PRESENT_UNVERIFIED', images: 4, required_images: 4, missing: [], input_missing: []})) }
+  // The successful content is synthetic; the scheduler, shell, kernel locks,
+  // production tick and notification state below are the actual implementations.
+  const tick = `import fs from 'node:fs';
+import {runLockedTick, productionTick} from ${JSON.stringify(path.join(import.meta.dirname, 'run-podcast-production-tick.mjs'))};
+import {withProductionLock} from ${JSON.stringify(path.join(import.meta.dirname, 'lib/production-lock.mjs'))};
+import {notifyLaneResult} from ${JSON.stringify(path.join(import.meta.dirname, 'lib/production-notify.mjs'))};
+const podcastDir=${JSON.stringify(podcastDir)};
+const locked=await withProductionLock(podcastDir,async()=>{
+  process.exitCode=await runLockedTick({podcastDir,auditDebts:async()=>{},
+    tick:options=>productionTick({...options,mainline:async()=>({status:'NOT_DUE'}),
+      delivery:async()=>({status:'NOT_DUE'}),cards:async()=>(${JSON.stringify(cards)})}),
+    notify:options=>notifyLaneResult({...options,secondaries:[],transport:async message=>{
+      fs.appendFileSync(${JSON.stringify(wire)},JSON.stringify(message)+'\\n');
+      return {outcome:'sent',channel:'test-transport'};
+    }})});
+});
+if(locked.busy)process.exitCode=3;`
+  fs.writeFileSync(path.join(tools, 'run-podcast-production-tick.mjs'), tick)
+  fs.writeFileSync(path.join(tools, 'run-friday-cards-job.mjs'), `import fs from 'node:fs';fs.writeFileSync(${JSON.stringify(bypass)},'bypassed tick');`)
+  fs.writeFileSync(path.join(podcastDir, 'episode-registry.json'), JSON.stringify({schema_version:1,active_episode:'ep66',episodes:{
+    ep66:{episode:66,air_date:'2026-10-23',slot_type:'fri',weekday:'fri',status:'in_production',previous_published_episode:'ep64',exception:null}}}))
+  const config = JSON.stringify({mode:'production-vm',writerHost:'jcv-dev',enabledLanes:['cards']})
+  fs.writeFileSync(path.join(repo, '.podcast-local.json'), config)
+  const hash = value => crypto.createHash('sha256').update(value).digest('hex')
+  const names = ['podcast-card-trigger.sh','lib/platform-runtime.sh','episode-types.json','run-podcast-production-tick.mjs','run-friday-cards-job.mjs']
+  const manifest = JSON.stringify({schema:'podcast-vm-runtime/v1',configuration_sha256:'d'.repeat(64),
+    files:names.map(name=>({path:`podcast/tools/${name}`,sha256:hash(fs.readFileSync(path.join(tools,name)))}))})
+  fs.writeFileSync(path.join(repo, 'deploy/vm-runtime-manifest.json'), manifest)
+  const run = () => runTemporaryLane({podcastDir,lane:'cards',now:new Date('2026-10-23T20:00:00+08:00'),
+    hostname:'jcv-dev',expectedMode:'production-vm',env:{PODCAST_VM_MANIFEST_SHA256:hash(manifest),PODCAST_VM_CONFIG_SHA256:hash(config)}})
+  assert.equal((await run()).status, 'COMMAND_COMPLETED')
+  assert.equal(fs.existsSync(wire), true, 'future Friday must reach the existing completion notification path')
+  assert.equal(fs.existsSync(bypass), false, 'coordinator-only CLI bypasses ordinary notification')
+  assert.equal((await run()).status, 'COMMAND_COMPLETED')
+  const messages = fs.readFileSync(wire, 'utf8').trim().split('\n').map(line=>JSON.parse(line))
+  assert.equal(messages.length, 1, 'the original notifier deduplicates the repeated completed state')
+  assert.match(messages[0].title, /圖卡/u)
+  const state = JSON.parse(fs.readFileSync(path.join(podcastDir, 'data/production-notify/state.json')))
+  const accepted = Object.values(state).filter(row=>row?.outcome==='sent')
+  assert.equal(accepted.length, 1)
+  assert.equal(accepted[0].status, 'CARDS_VERIFIED')
+  assert.equal(accepted[0].channel, 'test-transport')
+  assert.equal(accepted[0].semantics, 'transport_accepted_not_read')
+  assert.equal(fs.existsSync(path.join(podcastDir, 'data/.production-tick.lock')), false)
+})
+
 test('real child leaves terminal receipt; tampered source and expired date cannot launch', async t => {
   const repo = fs.mkdtempSync(path.join(os.tmpdir(), 'podcast-vm-'))
   t.after(() => fs.rmSync(repo, { recursive: true, force: true }))

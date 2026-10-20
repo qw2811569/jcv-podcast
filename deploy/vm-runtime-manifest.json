@@ -775,7 +775,7 @@
     },
     {
       "path": "podcast/tools/lib/friday-cards-deadline.mjs",
-      "sha256": "aef80354b8fdbb54f9717b0bef05d6233246b75c3fac20663cfb31846a97d18c"
+      "sha256": "9338ce5a0204892b9db7af80e5b7a2274dbf5301ebf4cef83dd5210cc655552b"
     },
     {
       "path": "podcast/tools/lib/friday-cards-policy.mjs",
@@ -1623,7 +1623,7 @@
     },
     {
       "path": "podcast/tools/run-temporary-vm-lane.mjs",
-      "sha256": "834c9b3e84af06e20cd873e582632eaa5d7684dc430b8bdce1ee16e591178783"
+      "sha256": "67c3704d2b0cc495a1829cf19b2a207e234f9f249625ae0023214e9f6ed1120a"
     },
     {
       "path": "podcast/tools/run-weekly-scorecard.mjs",
