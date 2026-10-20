@@ -199,6 +199,16 @@ for (const relative of expectedWith) {
   })
 }
 
+test('isolated browser lookup uses the dependency-local cache regardless of outer HOME or browser path', () => {
+  const env = isolatedEnvironment({ home: '/isolated-home', workspace: '/isolated-workspace',
+    envFile: '/isolated.env', guardBin: '/isolated-bin',
+    env: { HOME: '/live-home', PLAYWRIGHT_BROWSERS_PATH: '/live-browser', OPENAI_API_KEY: 'do-not-forward' } })
+  assert.equal(env.PLAYWRIGHT_BROWSERS_PATH, '0')
+  assert.equal(env.HOME, '/isolated-home')
+  assert.equal(JSON.stringify(env).includes('/live-'), false)
+  assert.equal(Object.hasOwn(env, 'OPENAI_API_KEY'), false)
+})
+
 test('原 core 順序保留、五項去重；兩次 child 各自嚴格環境隔離', t => {
   const f = fixture(t)
   f.command(`${originalCommand} ${originalCore[0]} ${expectedExtras[1]} ${expectedExtras[0]}`)
@@ -215,7 +225,7 @@ test('原 core 順序保留、五項去重；兩次 child 各自嚴格環境隔�
     JCV_SHARED_CONTEXT_ROOT: '/real-shared-context', JCV_ROUTE: 'live-route',
     PODCAST_ENV_FILE: '/real-env', PODCAST_WORKSPACE_ROOT: '/real-workspace',
     PODCAST_DISABLE_DESKTOP_ALERT: '0', PODCAST_DISABLE_TELEGRAM_ALERT: '0',
-    BASH_ENV: '/real-init', TMPDIR: '/real-runtime',
+    BASH_ENV: '/real-init', TMPDIR: '/real-runtime', PLAYWRIGHT_BROWSERS_PATH: '/real-browser',
   }
   const before = { ...env }
   let tempRoot, calls = 0
@@ -236,11 +246,12 @@ test('原 core 順序保留、五項去重；兩次 child 各自嚴格環境隔�
       assert.equal(options.timeout, DEFAULT_TIMEOUT_MS)
       assert.equal(options.killSignal, 'SIGKILL')
       assert.deepEqual(Object.keys(options.env).sort(), [
-        'HOME', 'LANG', 'PATH', 'PODCAST_DISABLE_DESKTOP_ALERT', 'PODCAST_DISABLE_TELEGRAM_ALERT', 'TZ',
+        'HOME', 'LANG', 'PATH', 'PLAYWRIGHT_BROWSERS_PATH', 'PODCAST_DISABLE_DESKTOP_ALERT', 'PODCAST_DISABLE_TELEGRAM_ALERT', 'TZ',
         ...(withWorkspace ? ['PODCAST_ENV_FILE', 'PODCAST_WORKSPACE_ROOT'] : []),
       ].sort())
       assert.equal(options.env.LANG, env.LANG)
       assert.equal(options.env.TZ, env.TZ)
+      assert.equal(options.env.PLAYWRIGHT_BROWSERS_PATH, '0')
       const guardBin = path.join(tempRoot, 'guard-bin')
       assert.equal(options.env.PATH, [...new Set([guardBin, path.dirname(process.execPath), '/usr/bin', '/bin'])].join(path.delimiter))
       assert.equal(options.env.PODCAST_DISABLE_DESKTOP_ALERT, '1')
@@ -373,7 +384,7 @@ test('child env 沒有 LANG/TZ 時不補 outer keys', () => {
   assert.deepEqual(Object.keys(isolatedEnvironment(envOptions({
     env: { LANG: 42, TZ: undefined, JCV_ANYTHING: 'secret' },
   }))).sort(), [
-    'HOME', 'PATH', 'PODCAST_DISABLE_DESKTOP_ALERT', 'PODCAST_DISABLE_TELEGRAM_ALERT',
+    'HOME', 'PATH', 'PLAYWRIGHT_BROWSERS_PATH', 'PODCAST_DISABLE_DESKTOP_ALERT', 'PODCAST_DISABLE_TELEGRAM_ALERT',
     'PODCAST_ENV_FILE', 'PODCAST_WORKSPACE_ROOT',
   ].sort())
 })
@@ -384,7 +395,7 @@ test('WITHOUT env 即使 outer 兩 workspace key 有值仍完全沒有兩 key', 
       API_KEY: 'secret', NODE_OPTIONS: '--require secret', MODEL_HANDOFF_IDENTITY_FD: '3', JCV_ROUTE: 'secret' },
   }))
   assert.deepEqual(Object.keys(childEnv).sort(), [
-    'HOME', 'PATH', 'PODCAST_DISABLE_DESKTOP_ALERT', 'PODCAST_DISABLE_TELEGRAM_ALERT',
+    'HOME', 'PATH', 'PLAYWRIGHT_BROWSERS_PATH', 'PODCAST_DISABLE_DESKTOP_ALERT', 'PODCAST_DISABLE_TELEGRAM_ALERT',
   ].sort())
   assert.equal(Object.hasOwn(childEnv, 'PODCAST_WORKSPACE_ROOT'), false)
   assert.equal(Object.hasOwn(childEnv, 'PODCAST_ENV_FILE'), false)

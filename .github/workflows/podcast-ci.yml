@@ -36,6 +36,9 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  PLAYWRIGHT_BROWSERS_PATH: '0'
+
 jobs:
   fast:
     runs-on: ${{ vars.CI_HOSTED_AVAILABLE == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
