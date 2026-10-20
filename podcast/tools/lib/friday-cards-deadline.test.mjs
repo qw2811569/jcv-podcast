@@ -184,3 +184,24 @@ test('failed outbox JSON corruption after22:10 retains original bytes and sends 
   assert.equal(messages.length, 4, 'recovered checkpoint is deduped only after a real Telegram receipt')
   assert.equal(again.alerts[0].action, 'deduped')
 })
+
+
+test('sent checkpoint must retain the exact payload bound to its original Telegram receipt', async t => {
+  for (const mutation of ['body', 'title', 'missing']) await t.test(mutation, async t => {
+    const root = fixture(t), messages = []
+    const options = { podcastDir: root, inspect: async () => pending(),
+      transport: async message => { messages.push(message); return { outcome: 'sent' } } }
+    const first = await runFridayCardsDeadline({ ...options, now: at('21:00') })
+    const file = path.join(root, 'data/friday-cards-deadline/ep66-2026-10-23-21.json')
+    const state = JSON.parse(fs.readFileSync(file, 'utf8')), original = state.message
+    if (mutation === 'missing') delete state.message
+    else state.message = { ...state.message, [mutation]: 'SYNTHETIC mismatched payload; never sent' }
+    fs.writeFileSync(file, JSON.stringify(state))
+    const resumed = await runFridayCardsDeadline({ ...options, now: at('21:01') })
+    const repaired = JSON.parse(fs.readFileSync(file, 'utf8'))
+    assert.deepEqual(repaired.message, original, 'mismatched outbox payload cannot inherit sent from a different original')
+    assert.equal(repaired.attempts, 2, 'checkpoint must be reconciled through sendOpsAlert, not trusted by title alone')
+    assert.deepEqual(resumed.alerts[0].telegram_receipt, first.alerts[0].telegram_receipt)
+    assert.equal(messages.length, 1, 'the real original payload may dedupe; corrupted payload is never sent')
+  })
+})

@@ -277,3 +277,29 @@ test('2026-10-23(Fri): non-notifying card transitions keep their existing null/e
     assert.equal(tickExitCode({ cards: result }, {}), 0, status)
   }
 })
+
+test('2026-10-23(Fri): ordinary producer reaches all real scope input checks and ignores an old success', async t => {
+  const root = fixture(t)
+  put(root, 'tools/episode-types.json', fs.readFileSync(new URL('../episode-types.json', import.meta.url), 'utf8'))
+  put(root, CURRENT, receipt())
+  const result = await runCardJob({ podcastDir: root, workspaceRoot: root, episodeArg: 'ep66', now: NOW, clock: () => NOW,
+    runner: async () => assert.fail('unsealed research must never reach a model or subprocess') })
+  assert.equal(result.status, 'WAITING_CARD_INPUT')
+  assert.equal(result.formal, false)
+  assert.deepEqual(result.groups.map(g => [g.role, g.status]), FRIDAY_CARD_ROLES.map(role => [role, 'CONTENT_PENDING']))
+  assert.ok(result.groups.every(g => g.missing.length > 0 && g.owner === 'research-producer'))
+  const stored = JSON.parse(fs.readFileSync(path.join(root, CURRENT)))
+  assert.deepEqual(Object.keys(stored.last_attempt_at), FRIDAY_CARD_ROLES, 'all three real scope producer exits are reachable')
+  assert.equal(stored.formal, false, 'old coordinator and legacy success cannot stand in for current scope evidence')
+  assert.equal(classifyLaneResult('cards', result).kind, 'blocked')
+  for (const iso of ['2026-10-23T22:00:00+08:00', '2026-10-24T10:00:00+08:00']) {
+    const now = new Date(iso), before = snapshot(root)
+    const overdue = await runCardJob({ podcastDir: root, workspaceRoot: root, episodeArg: 'ep66', now, clock: () => now,
+      runner: async () => assert.fail('deadline must not open production') })
+    assert.equal(overdue.status, 'REPAIR_REQUIRED')
+    assert.equal(overdue.friday_cards_status, 'DEADLINE_MISSED')
+    assert.equal(overdue.next_retry_at, null)
+    assert.equal(overdue.formal, false)
+    assert.deepEqual(snapshot(root), before, 'deadline and next-day source inspections write no state')
+  }
+})

@@ -23,13 +23,13 @@ if (!process.execArgv.includes('--experimental-test-module-mocks')) {
   const child=spawnSync(process.execPath,['--experimental-test-module-mocks','--test','--test-reporter=tap',fileURLToPath(import.meta.url)],
    {encoding:'utf8',env:{...env,TMPDIR:'/tmp'},timeout:30000})
   assert.equal(child.status,0,child.stdout+child.stderr)
-  assert.match(child.stdout, /^# tests 4$/mu, 'all four inner regressions must execute')
+  assert.match(child.stdout, /^# tests 5$/mu, 'all five inner regressions must execute')
   assert.match(child.stdout, /^# fail 0$/mu, child.stdout+child.stderr)
-  t.diagnostic('inner regressions executed: tests 4, fail 0')
+  t.diagnostic('inner regressions executed: tests 5, fail 0')
  })
 } else {
  const verified=role=>({friday_scope_api:'friday-card-scope/v1',role,status:'ALREADY_VERIFIED',formal:true,verified:true,missing:[]})
- function fixture(t) {
+ function fixture(t, {withTerminal=true}={}) {
   const root=fs.mkdtempSync(path.join(os.tmpdir(),'card-settlement-transport-'))
   t.after(()=>fs.rmSync(root,{recursive:true,force:true}))
   const write=(rel,value)=>{const file=path.join(root,rel);fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,typeof value==='string'?value:JSON.stringify(value))}
@@ -38,10 +38,13 @@ if (!process.execArgv.includes('--experimental-test-module-mocks')) {
   const settlement={contract_version:'research-mainline-shadow-settlement-v1',strategy_id:'research-mainline-shadow-v1',episode:'ep66',cohort_kind:'WEEKLY',sequence:4,
    settled_at:'2026-10-24T00:10:00+08:00',issuance_ref:null,price_evidence_ref:null,status:'MISSED_ISSUANCE',window:null,results:[],reason:'SYNTHETIC transport only; no actual missed event',source_refs:[]}
   const rel='ep66/research-mainline-shadow-settlement.json'
-  write(rel,settlement)
+  if(withTerminal)write(rel,settlement)
   const entry={episode:'ep66',cohort_kind:'WEEKLY',sequence:4,selection_date:'2026-10-23',issuance_ref:null,
-   settlement_ref:{path:rel,sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(root,rel))).digest('hex')}}
-  write('data/strategy-evaluation/research-mainline-shadow-index.json',{entries:[entry]})
+   settlement_ref:withTerminal?{path:rel,sha256:crypto.createHash('sha256').update(fs.readFileSync(path.join(root,rel))).digest('hex')}:null}
+  if(withTerminal)write('data/strategy-evaluation/research-mainline-shadow-index.json',{entries:[entry]})
+  // The ordinary inventory checks presence; the injected scope workers below
+  // replace all semantic authority. This marker is never a valid issuance.
+  else write('ep66/research-mainline-shadow-issuance.json',{synthetic:true,purpose:'inventory wiring only; no issuance authority'})
   const readAuthority=()=>loadVerifiedProcessTerminal({podcastDir:root,episode:'ep66',entry:resolveResearchMainlineEntry({episode:'ep66',
    index:JSON.parse(fs.readFileSync(path.join(root,'data/strategy-evaluation/research-mainline-shadow-index.json')))})})
   // Real inventory discovery, synthetic image bytes: no visual acceptance claim.
@@ -57,6 +60,39 @@ if (!process.execArgv.includes('--experimental-test-module-mocks')) {
   return {root,write,entry,settlement,readAuthority,options:{podcastDir:root,workspaceRoot:root,episodeArg:'ep66',now:new Date('2026-10-24T00:31:00+08:00'),check:true}}
  }
  fixture.contract=await import('./lib/episode-contract.mjs')
+
+ test('ordinary three-scope wiring completes without a terminal and rechecks already-complete/next-day evidence',async t=>{
+  const f=fixture(t,{withTerminal:false}),finished=new Set(),calls=[]
+  let now=new Date('2026-10-23T20:00:00+08:00')
+  const worker={inspect:async({role})=>finished.has(role)?verified(role):{...verified(role),status:'WAITING_CARD_INPUT',formal:false,verified:false,missing:['SYNTHETIC worker boundary']},
+   run:async({role})=>{calls.push(role);finished.add(role);return verified(role)}}
+  t.mock.module('./run-friday-cards-job.mjs',{namedExports:{runFridayCardsJob:options=>runFridayCardsJob({...options,worker})}})
+  const {runCardJob}=await import('./run-podcast-card-job.mjs')
+  const options={...f.options,check:false,clock:()=>now}
+  const result=await runCardJob({...options,now})
+  assert.deepEqual(calls,[...FRIDAY_CARD_ROLES])
+  assert.equal(result.formal,true)
+  assert.equal(result.status,'CARDS_VERIFIED')
+  assert.equal(classifyLaneResult('cards',result).kind,'done')
+  assert.equal(Object.hasOwn(result,'process_settlement'),false)
+  const file=path.join(f.root,'data/friday-card-jobs/ep66/latest.json'),before=fs.readFileSync(file)
+  const already=await runCardJob({...options,now})
+  assert.equal(already.status,'CARDS_VERIFIED')
+  assert.deepEqual(calls,[...FRIDAY_CARD_ROLES],'already complete creates no new producer attempts')
+  now=new Date('2026-10-24T10:00:00+08:00')
+  assert.equal((await runCardJob({...options,now})).status,'CARDS_VERIFIED')
+  finished.delete('weekly_event_review')
+  const stale=await runCardJob({...options,now})
+  assert.equal(stale.status,'REPAIR_REQUIRED')
+  assert.equal(stale.friday_cards_status,'DEADLINE_MISSED')
+  assert.equal(stale.formal,false)
+  assert.equal(stale.next_retry_at,null)
+  assert.equal(classifyLaneResult('cards',stale).kind,'blocked')
+  assert.deepEqual(calls,[...FRIDAY_CARD_ROLES],'next-day inspection never starts production')
+  assert.deepEqual(fs.readFileSync(file),before,'already-complete and overdue reads leave the stored receipt unchanged')
+  assert.equal(fs.existsSync(path.join(f.root,'ep66/research-mainline-shadow-settlement.json')),false)
+  t.diagnostic('SYNTHETIC scope workers only; real ordinary API/coordinator/inventory/classifier. No terminal, real content acceptance or delivered notification claimed.')
+ })
 
  test('real indexed MISSED reader → scope projection → ordinary runCardJob → missed classifier',async t=>{
   // This is a synthetic future session, not the host session Date.now().

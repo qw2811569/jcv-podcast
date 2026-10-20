@@ -70,6 +70,9 @@ function priorAccepted(podcastDir, prior, title) {
   const receipt = prior?.telegram_receipt
   if (prior?.outcome !== 'sent' || prior.title !== title || receipt?.channel !== 'telegram' || receipt.outcome !== 'sent' ||
     receipt.semantics !== SEMANTICS || !/^ops-alert:[a-f0-9]{16}$/u.test(receipt.key ?? '') || !Number.isFinite(Date.parse(receipt.at))) return false
+  if (prior.message?.title !== title || typeof prior.message.body !== 'string') return false
+  const payloadKey = crypto.createHash('sha256').update(`${title}\n${prior.message.body}`).digest('hex').slice(0, 16)
+  if (receipt.key !== `ops-alert:${payloadKey}`) return false
   try {
     const original = read(path.join(podcastDir, OPS_STATE_REL, `${receipt.key.slice('ops-alert:'.length)}.json`))
     return original.key === receipt.key && original.title === title && original.outcome === 'sent' && original.channel === 'telegram' &&
