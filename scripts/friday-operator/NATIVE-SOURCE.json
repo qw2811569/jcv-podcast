@@ -1,0 +1,19 @@
+{
+  "schema": "friday-native-source/v1",
+  "files": [
+    {
+      "path": "native_adapter.py",
+      "bytes": 11234,
+      "sha256": "c8e9568be2cc5fcd5fa46bac54f66d1e1960c706e904d48e9be591469277a367"
+    },
+    {
+      "path": "native_entry.py",
+      "bytes": 1269,
+      "sha256": "66789dc1e9192a68a90571ab4aee2b617cb5b417ebd7b22d98489430628d51f0"
+    }
+  ],
+  "sourceManifest": "SOURCE.json",
+  "sourceManifestSha256": "6e78ef808967fe42da09103ed62b2f7b7bfbc86ec1f545231380517afdc0efae",
+  "sourceFiles": 28,
+  "sourceRowsSha256": "d7a3c58152ffbe5b642ec0a638387d669739f326cc0fe2647cf26600cfa2555d"
+}
