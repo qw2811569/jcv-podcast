@@ -276,6 +276,46 @@ class NativeSession:
     def _held(self, transaction):
         return {'status':'HELD_REQUIRES_OWNER','transaction':transaction}
 
+    def _restore_binding(self, transaction):
+        need(self.operation == 'restore' and type(transaction) is str and
+             re.fullmatch('[a-f0-9]{64}', transaction) is not None and
+             self.request.get('operation') == 'restore' and
+             self.request.get('transaction') == transaction and
+             self.request.get('releaseId') == self.release['id'] and
+             self.request.get('planDigest') == self.release['planDigest'],
+             'RESTORE_TRANSACTION_INVALID')
+
+    def _restore_history(self, transaction):
+        """Use authenticated original history, never a mutable checkpoint."""
+        self._restore_binding(transaction)
+        history = self.backend._verified_history(transaction)
+        need(type(history) is dict and history.get('transaction') == transaction and
+             history.get('releaseId') == self.release['id'] and
+             history.get('planDigest') == self.release['planDigest'] and
+             type(history.get('applyEnvelopeBytes')) is bytes and
+             _sha(history['applyEnvelopeBytes']) == self.release['planFileSha256'],
+             'RESTORE_RELEASE_BINDING')
+        original = _complete(history['baseline'])
+        need(_guard._semantic(original) ==
+             _guard._semantic(_complete(self.release['baseline'])) and
+             _freeze(original['snapshot']) == _freeze(self.plan.before),
+             'RESTORE_BASELINE_BINDING')
+        _phase_matches(_complete(history['expected']), history['phase'], self.release['id'])
+        return history
+
+    def _finish_restore(self, transaction, history, result, permit, lease):
+        if result['status'] != 'DONE': return self._held(transaction)
+        expected, phase = self._replay({'id':transaction}, history['expected'],
+                                       history['phase'], result)
+        _Boundary(self).check(expected, phase, permit, lease, 'restored', lease_mode='released')
+        # This dispatcher currently accepts only file undo. Its exact target is
+        # the immutable original; timer activation projection is a separate case.
+        need(_guard._semantic(capture_document(expected)) ==
+             _guard._semantic(capture_document(history['baseline'])),
+             'RESTORE_BASELINE_MISMATCH')
+        self.backend.close_originals()
+        return {'status':'RESTORED','transaction':transaction}
+
     def _recover(self, transaction, lease):
         """Acquire separate restoration authority; an apply Permit cannot restore."""
         try:
@@ -286,15 +326,11 @@ class NativeSession:
             session=NativeSession(config=self.config,release=self.release,plan=self.plan,
                 request=request,gate=self.gate,collector=self.collector,backend=self.backend,
                 operation='restore',monotonic=self.monotonic)
-            loaded=self.backend.load_transaction(self.config,_contracts(),transaction)
+            session._restore_binding(transaction)
             permit=session.authorize()
+            history=session._restore_history(transaction)
             result=self.backend.recover({'id':transaction},permit,lease,boundary=_Boundary(session))
-            if result['status'] != 'DONE': return self._held(transaction)
-            expected,phase=session._replay({'id':transaction},loaded['expected'],loaded['phase'],result)
-            _Boundary(session).check(expected,phase,permit,lease,'recovered',lease_mode='released')
-            need(_guard._semantic(capture_document(expected)) ==
-                 _guard._semantic(capture_document(self.release['baseline'])), 'RESTORE_BASELINE_MISMATCH')
-            return {'status':'RESTORED','transaction':transaction}
+            return session._finish_restore(transaction,history,result,permit,lease)
         except Exception:
             return self._held(transaction)
     def execute(self):
@@ -316,22 +352,18 @@ class NativeSession:
                 expected,phase=self._replay(tx,before,old,result)
             boundary.check(expected,phase,permit,lease,'final',lease_mode='released')
             self._final(expected,phase)
+            self.backend.close_originals()
             return {'status':'COMMITTED','transaction':tx['id']}
         except Exception:
             transaction=tx['id'] if tx else self.backend.pending_transaction()
             if transaction is None: raise
             return self._recover(transaction,lease)
     def restore(self,transaction):
-        need(self.operation=='restore' and transaction==self.request['transaction'],'RESTORE_TRANSACTION_INVALID'); permit=self.authorize(); owner=self.config['owner']
-        loaded=self.backend.load_transaction(self.config,_contracts(),transaction)
+        self._restore_binding(transaction); permit=self.authorize(); owner=self.config['owner']
+        history=self._restore_history(transaction)
         lease=self.backend.restore_lease(transaction,owner['uid'],owner['gid'],_guard._digest(self.release['source']))
         result=self.backend.restore_owned(transaction,permit,lease,boundary=_Boundary(self))
-        if result['status'] != 'DONE': return self._held(transaction)
-        expected,phase=self._replay({'id':transaction},loaded['expected'],loaded['phase'],result)
-        _Boundary(self).check(expected,phase,permit,lease,'restored',lease_mode='released')
-        need(_guard._semantic(capture_document(expected)) ==
-             _guard._semantic(capture_document(self.release['baseline'])), 'RESTORE_BASELINE_MISMATCH')
-        return {'status':'RESTORED','transaction':transaction}
+        return self._finish_restore(transaction,history,result,permit,lease)
 
 def _contracts():
     modules=globals().get('_PINNED_NATIVE_MODULES',{})

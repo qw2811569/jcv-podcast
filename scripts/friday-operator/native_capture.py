@@ -210,7 +210,7 @@ def _project_unit_properties(name, raw, props, refused):
         _need(sep and key in props and key not in row,
               "UNIT_PROPERTIES_INCOMPLETE", refused)
         row[key] = value
-    if row.get("LoadState") == "loaded":
+    if row.get("LoadState") in ("loaded", "not-found"):
         _need(name.endswith((".timer", ".service")), "UNIT_TYPE_UNSUPPORTED", refused)
         inapplicable = (("MainPID", "ControlGroup") if name.endswith(".timer")
                         else ("LastTriggerUSec", "NextElapseUSecRealtime"))

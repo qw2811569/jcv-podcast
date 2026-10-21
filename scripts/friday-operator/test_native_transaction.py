@@ -102,10 +102,7 @@ class Tests(unittest.TestCase):
         self.lease=self.b.checked_lease(self.tx,self.plan,self.uid,self.gid,'a'*64)
 
     def tearDown(self):
-        for fd in self.b._original_fds.values():
-            try: os.close(fd)
-            except OSError: pass
-        self.b._original_fds.clear()
+        self.b.close_originals()
         if self.lease.fd is not None: os.close(self.lease.fd); self.lease.fd=None
         if self.lease.marker_fd is not None: os.close(self.lease.marker_fd); self.lease.marker_fd=None
         self.t.cleanup()
@@ -359,17 +356,30 @@ class Tests(unittest.TestCase):
         self.assertEqual(projected.private_catalog[key],after)
 
     def test_23_timer_helper_receives_full_unit_properties(self):
-        lane=OLD_LANES[0]; unit='jcv-podcast-'+lane+'.timer'
-        props={name:'fixture' for name in ('LoadState','ActiveState','SubState','UnitFileState',
-            'Result','Job','InvocationID','ActiveEnterTimestampMonotonic','ActiveExitTimestampMonotonic',
-            'InactiveEnterTimestampMonotonic','InactiveExitTimestampMonotonic','NextElapseUSecMonotonic')}
+        # The job is SYNTHETIC; the real twelve-field pure consumer is used.
+        spec=importlib.util.spec_from_file_location('transaction_systemd_fixture',HERE/'native_systemd.py')
+        systemd=importlib.util.module_from_spec(spec);spec.loader.exec_module(systemd)
+        raw=(HERE/'native_systemd.py').read_bytes();source=hashlib.sha256(raw).hexdigest()
+        lane=OLD_LANES[0];unit='jcv-podcast-'+lane+'.timer'
+        props={key:'' for key in systemd.PROPS}
+        props.update(LoadState='loaded',ActiveState='inactive',SubState='dead',UnitFileState='enabled',
+                     Result='success',FragmentPath='/private/'+unit,InvocationID='1'*32)
         self.cap.private_observations['unitProperties'][unit]=props
-        self.cap.snapshot['timers'][lane]['active']=False
-        class Helper:
-            def run_timer_job(inner,owner,home,operation,got_unit,before):
-                self.assertEqual(before,props); return {'properties':props}
-        self.b.contracts=types.SimpleNamespace(**vars(contracts),native_systemd=Helper())
-        _,proof=self.b._timer(self.cap,{'lane':lane,'enabled':self.cap.snapshot['timers'][lane]['enabled'],'active':True})
-        self.assertEqual(proof['operations'][0]['properties'],props)
+        self.cap.snapshot['timers'][lane].update(active=False,lastTrigger='')
+        after={**props,'ActiveState':'active','SubState':'waiting','InvocationID':'2'*32}
+        def job(owner,home,operation,got_unit,before,**kwargs):
+            self.assertEqual((operation,got_unit,before),('StartUnit',unit,props))
+            self.assertIn('deadline_monotonic',kwargs)
+            return {'schema':'friday-native-systemd-job/v1','operation':operation,'unit':unit,
+                    'jobPath':'/org/freedesktop/systemd1/job/1','jobId':1,'result':'done',
+                    'properties':after,'pid':os.getpid(),'startTicks':1,'sourceSha256':source,'foreignJobs':[]}
+        helper=types.SimpleNamespace(PROPS=systemd.PROPS,_source_bytes=lambda:raw,
+            run_timer_job=job,project_timer_activation=systemd.project_timer_activation)
+        self.b.contracts=types.SimpleNamespace(**vars(contracts),native_systemd=helper)
+        effects,proof=self.b._timer(self.cap,{'kind':'timer','lane':lane,'enabled':True,'active':True})
+        self.assertEqual(proof['activation']['properties'],after)
+        observed=next(p['after'] for p in effects if p['field']=='private_observations')
+        self.assertEqual(observed[unit],after)
+        self.assertEqual(self.cap.private_observations['unitProperties'][unit],props)
 
 if __name__=='__main__': unittest.main(verbosity=2)

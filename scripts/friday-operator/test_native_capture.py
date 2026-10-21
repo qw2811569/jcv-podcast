@@ -254,6 +254,18 @@ class NativeCaptureTests(unittest.TestCase):
             key='parent:'+str(parent)
             self.assertNotEqual(before[key]['ino'],after[key]['ino'])
 
+    def test_missing_native_timer_keeps_complete_typed_inapplicability(self):
+        raw=(b"NextElapseUSecRealtime=\nLastTriggerUSec=\nResult=success\n"
+             b"LoadState=not-found\nActiveState=inactive\nSubState=dead\n"
+             b"FragmentPath=\nDropInPaths=\nUnitFileState=\nInvocationID=\n")
+        row=capture_mod._project_unit_properties("private-missing.timer",raw,collector.PROPS,contracts.Refused)
+        self.assertEqual(set(row),set(collector.PROPS))
+        self.assertEqual(row["LoadState"],"not-found")
+        self.assertEqual((row["MainPID"],row["ControlGroup"]),("",""))
+        self.assertEqual((row["LastTriggerUSec"],row["NextElapseUSecRealtime"]),("",""))
+        with self.assertRaisesRegex(contracts.Refused,"UNIT_PROPERTIES_INCOMPLETE"):
+            capture_mod._project_unit_properties("private-missing.timer",raw.replace(b"Result=success\n",b""),collector.PROPS,contracts.Refused)
+
     def test_named_parent_only_reads_directory_identity_and_refuses_symlinks(self):
         with tempfile.TemporaryDirectory(dir="/tmp") as td:
             root=Path(td);parent=root/'external';parent.mkdir()

@@ -350,6 +350,7 @@ class NativeBackend:
         self._restore_histories = {}
         self._verified_ff_children = {}
         self._ff_witnesses = {}
+        self._native_witnesses = {}
 
     def _need(self, condition, code):
         if not condition: raise self.Refused(code)
@@ -569,6 +570,9 @@ class NativeBackend:
             key="unit:"+str(Path(self.config["unitInstallDir"])/action["name"])
             pairs=(("snapshot","units"),*[("private_catalog",x) for x in
                    self._catalog_presentations(doc,key)])
+        elif kind=="timer":
+            timer_spec=self._timer_spec(expected,action)
+            pairs=tuple(self._timer_scope(expected,action,timer_spec))
         elif kind=="ff":
             ff_projection=self._ff_preflight(expected,action["target"])
             pairs=tuple(tuple(x) for x in ff_projection["scope"])
@@ -599,6 +603,7 @@ class NativeBackend:
                               (owned.source if owned is not None else
                                (doc["snapshot"].get("lease") or {}).get("sourceSubject"))}}
         if kind=="ff":authority["desired"]["ffProjection"]=ff_projection
+        if kind=="timer":authority["desired"]["timerSpec"]=timer_spec
         if kind == "marker-publish":
             authority["desired"]["markerGit"] = self._marker_git_preflight(expected)
         if kind == "restore-step":
@@ -671,7 +676,8 @@ class NativeBackend:
             loaded={lane:_copy(snap["pins"]["disk"]) for lane in self.contracts.operator.LANES}
             effects=[self._effect("snapshot","pins/loaded",snap["pins"]["loaded"],loaded)]
         elif kind=="timer":
-            effects,proof=self._timer(baseline,intent["action"])
+            effects,proof=self._timer(baseline,intent["action"],intent["authority"]["desired"]["timerSpec"])
+            self._seal_native_witness(tx,intent,proof)
         else:
             self._need(False,"ACTION_NOT_IMPLEMENTED")
         outcome={"schema":"friday-native-outcome/v1","transaction":tx["id"],
@@ -1287,7 +1293,8 @@ class NativeBackend:
                         if not part:break
                         raw+=part
                     after=os.fstat(fd)
-                    self._need(before==after and len(raw)==before.st_size,"FF_CHILD_WITNESS_INVALID")
+                    identity=lambda st:(st.st_dev,st.st_ino,st.st_mode,st.st_uid,st.st_gid,st.st_size,st.st_mtime_ns,st.st_ctime_ns)
+                    self._need(identity(before)==identity(after) and len(raw)==before.st_size,"FF_CHILD_WITNESS_INVALID")
                 finally:os.close(fd)
             finally:os.close(parent)
             record=_strict_json(raw)
@@ -1346,20 +1353,152 @@ class NativeBackend:
         return effects,proof
 
 
-    def _timer(self,expected,action):
-        doc=self.contracts.guard._capture(expected); snap=doc["snapshot"]; lane=action["lane"]
-        before=snap["timers"][lane]; desired={**before,"enabled":action["enabled"],"active":action["active"]}
-        proofs=[]; unit="jcv-podcast-"+lane+".timer"
-        if before["enabled"] != desired["enabled"]:
-            proofs.append(self._child(("systemctl","--user","enable" if desired["enabled"] else "disable",unit)))
-        if before["active"] != desired["active"]:
-            helper=getattr(self.contracts,"native_systemd",None); self._need(helper is not None,"SYSTEMD_HELPER_REQUIRED")
-            properties=doc["private_observations"].get("unitProperties",{}).get(unit)
-            self._need(type(properties) is dict,"TIMER_PROPERTIES_MISSING")
-            proofs.append(helper.run_timer_job(self.config["owner"],self.config["home"],
-                          "StartUnit" if desired["active"] else "StopUnit",unit,_copy(properties)))
-        timers=_copy(snap["timers"]); timers[lane]=desired
-        return [self._effect("snapshot","timers",snap["timers"],timers)],{"operations":proofs}
+    def _systemd_source_sha(self):
+        helper=getattr(self.contracts,"native_systemd",None)
+        self._need(helper is not None,"SYSTEMD_HELPER_REQUIRED")
+        try:return _sha(helper._source_bytes())
+        except Exception as exc:raise self.Refused("SYSTEMD_SOURCE_UNAVAILABLE") from exc
+
+    def _timer_spec(self,expected,action):
+        doc=self.contracts.guard._capture(expected);lane=action["lane"]
+        self._need(lane in self.contracts.operator.LANES,"TIMER_LANE_INVALID")
+        before=doc["snapshot"]["timers"].get(lane)
+        self._need(type(before) is dict,"TIMER_BEFORE_MISSING")
+        unit="jcv-podcast-"+lane+".timer"
+        if before["enabled"]==action["enabled"] and before["active"]==action["active"]:
+            return {"unit":unit,"noop":True,"sourceSha256":None,"fileOperation":None,"files":None}
+        properties=doc["private_observations"]["unitProperties"].get(unit)
+        helper=getattr(self.contracts,"native_systemd",None)
+        self._need(helper is not None and type(properties) is dict and set(properties)==set(helper.PROPS),
+                   "TIMER_PROPERTIES_MISSING")
+        source=self._systemd_source_sha();files=None;file_operation=None
+        if before["enabled"]!=action["enabled"]:
+            directory=Path(self.config["unitInstallDir"]);prefix="unit:"+str(directory)
+            state={key[len(prefix)+1:] if key!=prefix else "":_copy(row)
+                   for key,row in doc["private_catalog"].items() if key==prefix or key.startswith(prefix+"/")}
+            path=directory/unit;row=state.get(unit)
+            self._need(type(row) is dict and row.get("type")=="file","TIMER_UNIT_FILE_MISSING")
+            _,raw=self._read_catalog_entry(path,row)
+            try:text=raw.decode("utf-8","strict")
+            except UnicodeError as exc:raise self.Refused("TIMER_UNIT_FILE_INVALID") from exc
+            unit_file={"row":_copy(row),"text":text}
+            link=state.get("timers.target.wants/"+unit)
+            physical=type(link) is dict and link.get("type")=="symlink" and link.get("target")==str(path)
+            if physical!=action["enabled"]:
+                file_operation="EnableUnitFiles" if action["enabled"] else "DisableUnitFiles"
+                files={"unit_install_dir":str(directory),"unit_file":unit_file,"file_state":state}
+                helper._unit_file_policy(properties,unit=unit,operation=file_operation,**files)
+        return {"unit":unit,"noop":False,"sourceSha256":source,"fileOperation":file_operation,"files":files}
+
+    def _timer_scope(self,expected,action,spec):
+        result=[("snapshot","timers")]
+        if spec["noop"]:return result
+        result.append(("private_observations","unitProperties"))
+        if spec["fileOperation"] is not None:
+            path=Path(spec["files"]["unit_install_dir"])/"timers.target.wants"/spec["unit"]
+            self._need(not path.is_relative_to(self.config["repo"]),"TIMER_COLOCATED_FILES_UNSUPPORTED")
+            result.extend((("snapshot","units"),("private_catalog","unit:"+str(path)),
+                           ("private_observations","aliases")))
+        return result
+
+    def _timer_projection(self,expected,action,spec,proof):
+        doc=self.contracts.guard._capture(expected);snap=doc["snapshot"];unit=spec["unit"]
+        self._need(type(proof) is dict and set(proof)=={"schema","unit","sourceSha256","unitFile","activation"} and
+                   proof["schema"]=="friday-native-timer-transition/v1" and proof["unit"]==unit and
+                   proof["sourceSha256"]==spec["sourceSha256"],"TIMER_PROOF_INVALID")
+        if spec["noop"]:
+            self._need(proof["unitFile"] is None and proof["activation"] is None,"TIMER_PROOF_INVALID")
+            return [self._effect("snapshot","timers",snap["timers"],snap["timers"])]
+        helper=self.contracts.native_systemd;props=_copy(doc["private_observations"]["unitProperties"])
+        current=props[unit];changes=[]
+        if spec["fileOperation"] is not None:
+            projection=helper.project_unit_file_change(current,proof["unitFile"],unit=unit,
+                operation=spec["fileOperation"],source_sha256=spec["sourceSha256"],**spec["files"])
+            current=projection["properties"];changes=projection["fileChanges"]
+        else:self._need(proof["unitFile"] is None,"TIMER_PROOF_INVALID")
+        if snap["timers"][action["lane"]]["active"]!=action["active"]:
+            operation="StartUnit" if action["active"] else "StopUnit"
+            current=helper.project_timer_activation(current,proof["activation"],unit=unit,
+                operation=operation,source_sha256=spec["sourceSha256"])
+        else:self._need(proof["activation"] is None,"TIMER_PROOF_INVALID")
+        props[unit]=current;timers=_copy(snap["timers"])
+        timers[action["lane"]]={"enabled":current["UnitFileState"]=="enabled",
+            "active":current["ActiveState"]=="active","lastTrigger":current["LastTriggerUSec"]}
+        effects=[self._effect("snapshot","timers",snap["timers"],timers),
+                 self._effect("private_observations","unitProperties",doc["private_observations"]["unitProperties"],props)]
+        if changes:
+            self._need(len(changes)==1,"TIMER_PROOF_INVALID")
+            change=changes[0];key="unit:"+change["path"];catalog=_copy(doc["private_catalog"])
+            self._need(catalog.get(key,{"type":"ABSENT"})==change["before"],"TIMER_PROOF_INVALID")
+            if change["after"]=={"type":"ABSENT"}:catalog.pop(key,None)
+            else:catalog[key]=_copy(change["after"])
+            units={k:v for k,v in catalog.items() if k.startswith("unit:")}
+            aliases={k:v for k,v in catalog.items() if v.get("type")=="symlink"}
+            effects.extend((self._effect("snapshot","units",snap["units"],units),
+                self._effect("private_catalog",key,change["before"],change["after"]),
+                self._effect("private_observations","aliases",doc["private_observations"]["aliases"],aliases)))
+        return effects
+
+    def _timer(self,expected,action,spec=None):
+        spec=self._timer_spec(expected,action) if spec is None else spec
+        proof={"schema":"friday-native-timer-transition/v1","unit":spec["unit"],
+               "sourceSha256":spec["sourceSha256"],"unitFile":None,"activation":None}
+        if not spec["noop"]:
+            helper=self.contracts.native_systemd
+            props=_copy(self.contracts.guard._capture(expected)["private_observations"]["unitProperties"][spec["unit"]])
+            deadline=getattr(getattr(self,"_active_permit",None),"expires_monotonic",None)
+            if spec["fileOperation"] is not None:
+                proof["unitFile"]=helper.run_unit_file_change(self.config["owner"],self.config["home"],
+                    spec["fileOperation"],spec["unit"],props,deadline_monotonic=deadline,**spec["files"])
+                props=helper.project_unit_file_change(props,proof["unitFile"],unit=spec["unit"],
+                    operation=spec["fileOperation"],source_sha256=spec["sourceSha256"],**spec["files"])["properties"]
+            before=self.contracts.guard._capture(expected)["snapshot"]["timers"][action["lane"]]
+            if before["active"]!=action["active"]:
+                proof["activation"]=helper.run_timer_job(self.config["owner"],self.config["home"],
+                    "StartUnit" if action["active"] else "StopUnit",spec["unit"],props,deadline_monotonic=deadline)
+        return self._timer_projection(expected,action,spec,proof),proof
+
+    def _seal_native_witness(self,tx,intent,proof):
+        raw=_canon(proof);key=(tx["id"],intent["sequence"],intent["intentSha256"])
+        self._need(key not in self._native_witnesses,"NATIVE_WITNESS_REUSE")
+        parent,_=self._open_parent(self._txdir(tx["id"])/".anchor")
+        try:
+            name="native-witness-"+str(intent["sequence"])+".json"
+            fd=os.open(name,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o600,dir_fd=parent)
+            try:
+                os.fchmod(fd,0o600);_write_all(fd,_canon({"schema":"friday-native-event-witness/v1",
+                    "transaction":key[0],"sequence":key[1],"intentSha256":key[2],"kind":intent["kind"],"proof":proof}));os.fsync(fd)
+            finally:os.close(fd)
+            os.fsync(parent)
+        finally:os.close(parent)
+        self._native_witnesses[key]=raw
+
+    def _load_native_witnesses(self,ref):
+        self._native_witnesses={}
+        for row in self._records(ref):
+            intent=row.get("intent")
+            if row["state"]!="INTENT" or not intent or intent.get("kind")!="timer":continue
+            parent,_=self._open_parent(self._txdir(ref)/".anchor")
+            try:
+                fd=os.open("native-witness-"+str(intent["sequence"])+".json",os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=parent)
+                try:
+                    st=os.fstat(fd);self._need(stat.S_ISREG(st.st_mode) and st.st_uid==os.geteuid() and
+                        stat.S_IMODE(st.st_mode)==0o600 and st.st_size<=_FF_CHILD_MAX,"NATIVE_WITNESS_INVALID")
+                    raw=b""
+                    while len(raw)<=_FF_CHILD_MAX:
+                        part=os.read(fd,min(1024*1024,_FF_CHILD_MAX+1-len(raw)))
+                        if not part:break
+                        raw+=part
+                    end=os.fstat(fd);identity=lambda v:(v.st_dev,v.st_ino,v.st_mode,v.st_uid,v.st_gid,v.st_size,v.st_mtime_ns,v.st_ctime_ns)
+                    self._need(identity(st)==identity(end) and len(raw)==st.st_size,"NATIVE_WITNESS_INVALID")
+                finally:os.close(fd)
+            finally:os.close(parent)
+            value=_strict_json(raw)
+            self._need(type(value) is dict and set(value)=={"schema","transaction","sequence","intentSha256","kind","proof"} and
+                value["schema"]=="friday-native-event-witness/v1" and value["transaction"]==ref and
+                value["sequence"]==intent["sequence"] and value["intentSha256"]==intent["intentSha256"] and value["kind"]==intent["kind"],
+                "NATIVE_WITNESS_INVALID")
+            self._native_witnesses[(ref,intent["sequence"],intent["intentSha256"])]=_canon(value["proof"])
 
     def _lease_value(self, lease, state):
         return {"state":state,"transaction":lease.txid,"nonceSha256":_sha(lease.token.encode()),
@@ -1553,6 +1692,7 @@ class NativeBackend:
             "ff":{("snapshot","repo/head"),("snapshot","source")},
             "reload":{("snapshot","pins/loaded")},"timer":{("snapshot","timers")},
             "verify":set(),"unit":None,"restore-step":None}
+        if intent["kind"]=="timer":expected_scope["timer"]=set(self._timer_scope(expected,intent["action"],intent["authority"]["desired"]["timerSpec"]))
         if intent["kind"]=="ff":expected_scope["ff"]={tuple(x) for x in intent["authority"]["desired"]["ffProjection"]["scope"]}
         scope=expected_scope.get(intent["kind"])
         self._need(scope is not None or intent["kind"] in ("unit","restore-step","config","pins"),"OUTCOME_EFFECT_SCOPE")
@@ -1574,6 +1714,7 @@ class NativeBackend:
         desired_keys={"pid","producerPath","markerPath","sourceSubject"}
         if intent["kind"]=="marker-publish": desired_keys.add("markerGit")
         if intent["kind"]=="ff":desired_keys.add("ffProjection")
+        if intent["kind"]=="timer":desired_keys.add("timerSpec")
         if intent["kind"]=="restore-step":
             desired_keys.update(("originalSequence","originalIntentSha256"))
         self._need(type(authority) is dict and set(authority)=={"effects","leaseModeBefore","leaseModeAfter","desired"} and
@@ -1642,6 +1783,11 @@ class NativeBackend:
                        proof.get("originalSequence")==original["sequence"] and
                        proof.get("originalIntentSha256")==original["intentSha256"] and
                        proof.get("fileCAS") is True,"RESTORE_PROOF_INVALID")
+        elif intent["kind"]=="timer":
+            witness=self._native_witnesses.get((intent["transaction"],intent["sequence"],intent["intentSha256"]))
+            self._need(witness is not None and witness==_canon(proof),"NATIVE_WITNESS_MISMATCH")
+            expected_effects=self._timer_projection(expected,intent["action"],desired["timerSpec"],proof)
+            self._need(outcome["effects"]==expected_effects,"TIMER_PROOF_INVALID")
         elif intent["kind"]=="ff":
             projection=desired["ffProjection"]
             witness=getattr(self,"_ff_witnesses",{}).get((intent["transaction"],intent["sequence"],intent["intentSha256"]))
@@ -1718,6 +1864,8 @@ class NativeBackend:
             # it must not consume permit lifetime between that check and write.
             self._need(self._marker_git_preflight(expected)==intent["authority"]["desired"]["markerGit"],
                        "MARKER_GIT_CLASS_DRIFT")
+        if kind=="timer":
+            self._need(self._timer_spec(expected,intent["action"])==intent["authority"]["desired"]["timerSpec"],"TIMER_PREFLIGHT_DRIFT")
         if kind=="ff":
             self._need(self._ff_preflight(expected,intent["action"]["target"])==intent["authority"]["desired"]["ffProjection"],"FF_PREFLIGHT_DRIFT")
         before_mode={"guard-acquire":"none","marker-publish":"guard","marker-release":"marker","guard-close":"guard"}.get(
@@ -1911,6 +2059,7 @@ class NativeBackend:
         """Authenticate and replay immutable history, ignoring mutable checkpoints."""
         rows=self._records(ref); d=self._txdir(ref)
         self._load_ff_witnesses(ref)
+        self._load_native_witnesses(ref)
         try:
             contract=_strict_json((d/"contract.json").read_bytes())
             envelope=(d/"apply-envelope.bin").read_bytes()
