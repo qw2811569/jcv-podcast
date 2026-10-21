@@ -3,8 +3,8 @@
   "files": [
     {
       "path": "native_adapter.py",
-      "bytes": 8927,
-      "sha256": "87d2bdfd552e8bace32641558fcf06ee48c6d89eacf7e3e91309e9d30d7fac17"
+      "bytes": 22430,
+      "sha256": "552f46be7596b09c31783f4b3e70adab259daf5cd2f9189eafcaf7c0a837fce1"
     },
     {
       "path": "native_capture.py",
@@ -23,13 +23,13 @@
     },
     {
       "path": "native_transaction.py",
-      "bytes": 25814,
-      "sha256": "608e5a9f23d9eca08aae38c7e722141e23b1cdeb02b708ee0a817a6892238ed2"
+      "bytes": 43578,
+      "sha256": "64de7983c0bf04729711cb3ff1df9157828c342d15df159fdc5fc4374f5a631d"
     },
     {
       "path": "native_trust.py",
-      "bytes": 50553,
-      "sha256": "c46a51395bc691ddfbc7a4dcf8afc6d996a62283066a42c46993801c0323ca2c"
+      "bytes": 50742,
+      "sha256": "b26b10615fbeede22f25f5ceaf3a92572a1cd0348e5447a6dbbeca1e42f1c59e"
     }
   ],
   "sourceManifest": "SOURCE.json",

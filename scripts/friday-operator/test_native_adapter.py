@@ -101,27 +101,32 @@ class NativeTests(unittest.TestCase):
 
     def test_replay_uses_only_sealed_intent_and_rejects_sequence(self):
         plan=self.plan(); cap=complete_capture()
-        phase={"sequence":0,"expectedCaptureSubject":"a"*64}
+        phase=n._phase(n.capture_document(cap),'R',0)
+        intent={'schema':'friday-native-intent/v1','transaction':'a'*64,'sequence':1,
+                'kind':'fixture','action':'fixture','beforeSubject':phase['expectedCaptureSubject']}
+        intent['intentSha256']=n._guard._digest(intent)
         class Backend:
             def read_intent(self,tx,seq,digest):
-                self.read=(tx,seq,digest); return {"sequence":seq}
+                self.read=(tx,seq,digest); return copy.deepcopy(intent)
             def predict(self,expected,old,intent,outcome):
                 return expected,{**old,"sequence":intent["sequence"]}
         backend=Backend()
         class Gate: pass
         session=n.NativeSession(config={},release={"id":"R"},plan=plan,request={},
             gate=Gate(),collector=object(),backend=backend)
-        result={"expected":cap,"phase":{**phase,"sequence":1},"outcomes":[
-            {"sequence":1,"intentSha256":"b"*64}]}
-        self.assertEqual(session._replay("tx",cap,phase,result)[1]["sequence"],1)
+        result={"expected":cap,"phase":{**phase,"sequence":1},"status":"DONE","outcomes":[
+            {"schema":"friday-native-outcome/v1","transaction":"a"*64,"sequence":1,
+             "intentSha256":intent['intentSha256'],"kind":"fixture","beforeSubject":phase['expectedCaptureSubject'],
+             "effects":[],"proof":{},"status":"DONE"}]}
+        self.assertEqual(session._replay({'id':'a'*64},cap,phase,result)[1]["sequence"],1)
         result["outcomes"][0]["sequence"]=2
         with self.assertRaisesRegex(n.Refused,"OUTCOME_SEQUENCE_INVALID"):
-            session._replay("tx",cap,phase,result)
+            session._replay({'id':'a'*64},cap,phase,result)
 
     def test_capture_full_requires_canonical_complete_five_field_capture(self):
         cap=complete_capture()
         class Collector:
-            def initial_phase(self): return {"p":1}
+            def initial_phase(self): return n._phase(n.capture_document(cap),'R',0)
             def observe(self,phase): return cap
         session=n.NativeSession(config={},release={"id":"R"},plan=self.plan(),request={},
             gate=object(),collector=Collector(),backend=object())
@@ -129,6 +134,137 @@ class NativeTests(unittest.TestCase):
         cap.contract_gaps=["foreign-gap"]; cap.receipt["contractGaps"]=cap.contract_gaps
         with self.assertRaisesRegex(n.Refused,"D1_CAPTURE_INCOMPLETE"):
             session.capture_full()
+
+class RootBindingTests(unittest.TestCase):
+    """SYNTHETIC approval data exercises the real root orchestration checks."""
+
+    def approved(self):
+        cap=complete_capture(evidence='SYNTHETIC'); s=cap.snapshot
+        s.update(identity={'name':'private-vm','project':'fixture','instanceId':'42'},
+            shared={'check':'PASS','revision':79,'stateSha256':'a'*64},
+            repo={'head':'a'*40,'root':'/fixture','origin':n._operator.ORIGIN,
+                  'uid':1001,'targetIsDescendant':True},
+            source={'manifest':'b'*64,'pins':2,'exports':3,'liveCommittedExact':True,
+                    'closureExact':True,'observedIndexLiveExact':True,'sourceDigest':'c'*64},
+            protected={'protected-%d'%i:'d'*64 for i in range(6)},
+            lease=None,freeBytes=8*1024**3)
+        s['dirty']['aliases']={}
+        pins={'manifest':s['source']['manifest'],'config':s['config']}
+        s['pins']={'disk':pins,'loaded':{lane:copy.deepcopy(pins) for lane in n._operator.LANES}}
+        s['timers']={lane:{'enabled':True,'active':i%2==0,'lastTrigger':'n/a'}
+                     for i,lane in enumerate(n._operator.OLD_LANES)}
+        s['services']={lane:{'active':False,'pid':0,'cgroupPids':[]}
+                       for lane in n._operator.LANES}
+        s['writers']['excludedOwnLease']=None
+        cap.receipt['snapshotSha256']=n._guard._digest(s)
+        config={'repo':'/fixture','origin':n._operator.ORIGIN,'owner':{'name':'fixture','uid':1001,'gid':1001},
+                'identity':copy.deepcopy(s['identity']),'shared':{k:v for k,v in s['shared'].items() if k!='check'},
+                'protected':copy.deepcopy(s['protected']),'markerPath':'/fixture/podcast/data/.production-tick.lock',
+                'unitInstallDir':'/fixture/units'}
+        plan=NativeTests().plan(); plan.before=copy.deepcopy(s); plan.target='b'*40
+        plan.unit_shas={name:'e'*64 for name in n._operator.INSTALL_UNITS}
+        release={'id':'R','baseline':n.capture_document(cap),'source':{'head':plan.target,
+                 'artifactRef':{'sha256':plan.package_sha},'manifestRef':{'sha256':'f'*64},
+                 'nativeRows':[{'path':'scripts/friday-operator/native_adapter.py','sha256':plan.operator_sha}],
+                 'pins':2,'exports':3},'reviewedPlanRef':{'sha256':plan.reviewed_plan_sha},
+                 'targetConfigRef':{'sha256':plan.target_config},
+                 'unitRefs':{k:{'sha256':v} for k,v in plan.unit_shas.items()}}
+        release['planDigest']=n._guard._digest(n._plan_dict(plan))
+        return config,release,plan,cap
+
+    def test_dynamic_target_uses_current_release_without_old_validator(self):
+        config,release,plan,cap=self.approved()
+        self.assertNotEqual(plan.target,n._operator.TARGET)
+        with mock.patch.object(n._operator,'_validate_plan',side_effect=AssertionError('old target')) as old:
+            self.assertEqual(n.validate_plan(plan,release,config),n._plan_dict(plan))
+            old.assert_not_called()
+        self.assertEqual(n.capture_document(release['baseline']),n.capture_document(cap))
+
+    def test_each_reviewed_plan_binding_rejects_a_changed_value(self):
+        mutations={'target':'c'*40,'package_sha':'9'*64,'operator_sha':'8'*64,
+            'reviewed_plan_sha':'7'*64,'target_config':'6'*64,'unit_shas':{},
+            'changed_paths':('../outside',),'backup_upper_bytes':True,
+            'lease_token':'short','deadline_enabled':False,'deadline_active':False}
+        for key,value in mutations.items():
+            with self.subTest(field=key):
+                config,release,plan,_=self.approved(); setattr(plan,key,value)
+                release['planDigest']=n._guard._digest(n._plan_dict(plan))
+                with self.assertRaises(n.Refused): n.validate_plan(plan,release,config)
+
+    def test_closed_sequence_keeps_every_verify_and_original_timer_state(self):
+        _,_,plan,_=self.approved(); actions=n.closed_actions(plan)
+        self.assertEqual([a['lane'] for a in actions if a['kind']=='verify'],list(n._operator.LANES))
+        self.assertEqual([a['name'] for a in actions if a['kind']=='unit'],list(n._operator.INSTALL_UNITS))
+        self.assertEqual(actions[-1],{'kind':'timer','lane':n._operator.DEADLINE,'enabled':True,'active':True})
+        for lane in n._operator.OLD_LANES:
+            last=next(a for a in reversed(actions) if a.get('lane')==lane)
+            self.assertEqual((last['enabled'],last['active']),
+                (plan.before['timers'][lane]['enabled'],plan.before['timers'][lane]['active']))
+
+    def test_empty_backend_cannot_commit_or_begin_a_transaction(self):
+        config,release,plan,_=self.approved()
+        class Gate:
+            def authorize(self,request): return n.Permit(copy.deepcopy(request),100)
+            def revalidate(self,permit,request): return permit
+        backend=mock.Mock(); backend.actions.return_value=()
+        session=n.NativeSession(config=config,release=release,plan=plan,request={},gate=Gate(),
+            collector=object(),backend=backend,monotonic=lambda:1)
+        with self.assertRaisesRegex(n.Refused,'CLOSED_ACTION_SEQUENCE_INVALID'): session.execute()
+        backend.begin.assert_not_called()
+
+    def test_expired_permit_refuses_even_if_the_synthetic_gate_does_not_check_time(self):
+        class Gate:
+            def authorize(self,request): return n.Permit(copy.deepcopy(request),1)
+            def revalidate(self,permit,request): return permit
+        session=n.NativeSession(config={},release={'id':'R'},plan=NativeTests().plan(),request={},gate=Gate(),
+            collector=object(),backend=object(),monotonic=lambda:2)
+        with self.assertRaisesRegex(n.Refused,'PERMIT_EXPIRED'): session.authorize()
+
+    def test_configuration_mutation_cannot_change_the_running_session(self):
+        class Gate:
+            def authorize(self,request): return n.Permit(copy.deepcopy(request),10)
+            def revalidate(self,permit,request): return permit
+        session=n.NativeSession(config={'owner':{'uid':1001}},release={'id':'R'},
+            plan=NativeTests().plan(),request={},gate=Gate(),collector=object(),backend=object(),
+            monotonic=lambda:1)
+        permit=session.authorize(); session.config['owner']['uid']=0
+        with self.assertRaisesRegex(n.Refused,'SESSION_BINDING_MUTATED'): session._check_frozen(permit)
+
+    def test_full_boundary_refuses_foreign_catalog_even_with_valid_recomputed_receipt(self):
+        config,release,plan,expected=self.approved(); actual=copy.deepcopy(expected)
+        actual.private_catalog['repo:untracked']['sha256']='9'*64
+        actual.receipt['snapshotSha256']=n._guard._digest(actual.snapshot)
+        actual.receipt['catalogSha256']=n._guard._digest(
+            {'catalog':actual.private_catalog,**actual.private_observations})
+        class Gate:
+            def authorize(self,request): return n.Permit(copy.deepcopy(request),100)
+            def revalidate(self,permit,request): return permit
+        collector=mock.Mock(); collector.observe.return_value=actual
+        session=n.NativeSession(config=config,release=release,plan=plan,request={},gate=Gate(),
+            collector=collector,backend=object(),monotonic=lambda:1)
+        permit=session.authorize(); phase=n._phase(n.capture_document(expected),'R',0)
+        with self.assertRaisesRegex(n.Refused,'FULL_CAPTURE_DRIFT'):
+            n._Boundary(session).check(expected,phase,permit,None,'before',lease_mode='none')
+
+    def test_partial_coverage_and_false_phase_cannot_be_adopted(self):
+        config,release,plan,expected=self.approved(); actual=copy.deepcopy(expected)
+        actual.snapshot['coverage']['allEpisodes']=False
+        actual.receipt['snapshotSha256']=n._guard._digest(actual.snapshot)
+        class Gate:
+            def authorize(self,request): return n.Permit(copy.deepcopy(request),100)
+            def revalidate(self,permit,request): return permit
+        collector=mock.Mock(); collector.observe.return_value=actual
+        session=n.NativeSession(config=config,release=release,plan=plan,request={},gate=Gate(),
+            collector=collector,backend=object(),monotonic=lambda:1)
+        permit=session.authorize(); phase=n._phase(n.capture_document(expected),'R',0)
+        with self.assertRaisesRegex(n.Refused,'D1_CAPTURE_INCOMPLETE'):
+            n._Boundary(session).check(expected,phase,permit,None,'before',lease_mode='none')
+        phase['expectedCaptureSubject']='f'*64
+        collector.reset_mock()
+        with self.assertRaisesRegex(n.Refused,'EXPECTED_PHASE_BINDING'):
+            n._Boundary(session).check(expected,phase,permit,None,'before',lease_mode='none')
+        collector.observe.assert_not_called()
+
 
 class EntryTests(unittest.TestCase):
     """Pure bootstrap checks do not grant a native release or require CI sudo."""
@@ -155,7 +291,7 @@ class EntryTests(unittest.TestCase):
         self.assertIsNone(e.validate_bundle(self.fixture_bundle()))
 
     def test_closure_rejects_missing_extra_and_drifted_code(self):
-        for name in ("native_trust.py", "native_capture.py", "native_transaction.py"):
+        for name in ("native_trust.py", "native_capture.py", "native_transaction.py", "native_systemd.py"):
             with self.subTest(name=name):
                 raws = self.fixture_bundle()
                 del raws[name]

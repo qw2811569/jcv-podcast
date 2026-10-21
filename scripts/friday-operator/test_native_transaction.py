@@ -19,7 +19,10 @@ class Guard:
     def _digest(v): return hashlib.sha256(json.dumps(v,sort_keys=True,separators=(',',':')).encode()).hexdigest()
     @staticmethod
     def _semantic(v): return json.dumps(v,sort_keys=True,separators=(',',':'))
-contracts=types.SimpleNamespace(Refused=Refused,Capture=Capture,guard=Guard)
+LANES=('recording-preflight','postclose','biaotai-preview','recording-refresh','recording-deadline','mainline-deadline','author','cards','mainline-preflight','release','friday-cards-deadline')
+OLD_LANES=LANES[:-1]; INSTALL_UNITS=('jcv-podcast-friday-cards-deadline.timer','jcv-podcast-biaotai-preview.timer','jcv-podcast-postclose.timer')
+operator=types.SimpleNamespace(OLD_LANES=OLD_LANES,LANES=LANES,INSTALL_UNITS=INSTALL_UNITS,DEADLINE=LANES[-1])
+contracts=types.SimpleNamespace(Refused=Refused,Capture=Capture,guard=Guard,operator=operator)
 
 class Boundary:
     def __init__(self): self.calls=[]
@@ -43,10 +46,12 @@ class Tests(unittest.TestCase):
             # Genuine root -> nonzero controlled child needs search permission on
             # TemporaryDirectory's otherwise 0700 private parent.
             os.chmod(root,0o755); os.chmod(self.repo,0o755)
-        self.config={'vaultRoot':str(self.vault),'repo':str(self.repo),'identity':{'name':'PRIVATE_FIXTURE'},
+        self.config={'vaultRoot':str(self.vault),'repo':str(self.repo),'home':str(root),'identity':{'name':'PRIVATE_FIXTURE'},
+                     'owner':{'name':'fixture','uid':self.uid,'gid':self.gid},
                      'producer':{'path':str(self.producer),'bytes':0,'sha256':hashlib.sha256(b'').hexdigest()},
                      'markerPath':str(self.repo/'data/.production-tick.lock')}
-        self.release={'id':'PRIVATE-SYNTHETIC','backupUpperBytes':1024*1024,'actions':[],
+        self.release={'id':'PRIVATE-SYNTHETIC','source':{'head':'1'*40,'manifest':'2'*64,'pins':1,'exports':1,
+                      'manifestRef':{'sha256':'2'*64}},
                       '_private':{'planBytes':b'{"private":"apply"}'}}
         self.b=m.NativeBackend(self.config,contracts,self.release,None)
         def row(path,typ='file'):
@@ -57,8 +62,17 @@ class Tests(unittest.TestCase):
             return r
         catalog={'repo:original.bin':row(self.original),'repo:empty':row(self.empty,'directory'),
                  'repo:link':row(self.link,'symlink'),'git:index':row(self.repo/'.git/index')}
-        self.plan=types.SimpleNamespace(lease_token='secret',backup_upper_bytes=1024*1024)
-        self.cap=Capture({'lease':None},catalog); self.phase={'sequence':0,'expectedCaptureSubject':hashlib.sha256(Guard._semantic(Guard._capture(self.cap)).encode()).hexdigest()}
+        pins={'manifest':'0'*64,'config':'3'*64}; timers={x:{'enabled':i%2==0,'active':i%3==0,'lastTrigger':'n/a'} for i,x in enumerate(LANES)}
+        snapshot={'repo':{'head':'0'*40},'source':{'manifest':'0'*64,'pins':1,'exports':1,'liveCommittedExact':True,'closureExact':True,'observedIndexLiveExact':True,'sourceDigest':'4'*64},
+                  'config':'3'*64,'pins':{'disk':pins,'loaded':{x:copy.deepcopy(pins) for x in LANES}},'units':{},'timers':timers,
+                  'writers':{'excludedOwnLease':None},'lease':None}
+        receipt={'entries':len(catalog),'snapshotSha256':'','catalogSha256':'','contractGaps':[]}
+        observations={'aliases':{},'unitProperties':{},'cgroups':{},'kernelLocks':[]}
+        self.cap=Capture(snapshot,catalog,[],receipt,observations)
+        receipt['snapshotSha256']=Guard._digest(snapshot); receipt['catalogSha256']=Guard._digest({'catalog':catalog,**observations})
+        self.plan=types.SimpleNamespace(before=copy.deepcopy(snapshot),target='1'*40,lease_token='secret',backup_upper_bytes=1024*1024,
+                 deadline_enabled=True,deadline_active=True,changed_paths=('x',))
+        self.phase=self.b._phase_from_capture(self.cap,0)
         self.boundary=Boundary(); self.tx=self.b.begin(self.plan,self.cap,{'apply':object()},boundary=self.boundary)
         self.lease=self.b.checked_lease(self.tx,self.plan,self.uid,self.gid,'a'*64)
 
@@ -79,7 +93,7 @@ class Tests(unittest.TestCase):
     def test_01_guard_marker_release_close_and_replay(self):
         for action in ('guard-acquire','prepare-backup','marker-publish','marker-release','guard-close'):
             self.assertEqual(self.run_step(action)['status'],'DONE')
-        self.assertEqual(self.boundary.calls,[('before:guard-acquire','none'),('after:guard-acquire','guard'),
+        self.assertEqual(self.boundary.calls,[('before:begin','none'),('before:guard-acquire','none'),('after:guard-acquire','guard'),
           ('before:prepare-backup','guard'),('after:prepare-backup','guard'),
           ('before:marker-publish','guard'),('after:marker-publish','marker'),('before:marker-release','marker'),
           ('after:marker-release','guard'),('before:guard-close','guard'),('after:guard-close','released')])
@@ -180,5 +194,28 @@ class Tests(unittest.TestCase):
         archive=self.b._txdir(self.tx['id'])/'backup.tar.gz'; raw=archive.read_bytes(); archive.write_bytes(raw[:len(raw)//2])
         with self.assertRaises((tarfile.TarError,EOFError,gzip.BadGzipFile,OSError)):
             with tarfile.open(archive,'r:gz') as t: list(t)
+
+    def test_16_actions_are_derived_not_descriptor_controlled(self):
+        self.release['actions']=[{'kind':'evil'}]
+        got=self.b.actions(self.plan)
+        self.assertEqual(got[0],{'kind':'timer','lane':OLD_LANES[0],'enabled':True,'active':False})
+        self.assertIn({'kind':'ff','target':'1'*40},got)
+        self.assertEqual(got[-1],{'kind':'timer','lane':LANES[-1],'enabled':True,'active':True})
+        self.assertNotIn({'kind':'evil'},got)
+
+    def test_17_exact_action_rejects_extra_caller_key(self):
+        with self.assertRaisesRegex(Refused,'ACTION_NOT_ALLOWED'):
+            self.b.intent(self.tx,self.cap,self.phase,{'kind':'ff','target':'1'*40,'command':['sh']})
+
+    def test_18_backup_corruption_blocks_marker_publication(self):
+        self.run_step('guard-acquire'); self.run_step('prepare-backup')
+        archive=self.b._txdir(self.tx['id'])/'backup.tar.gz'
+        with archive.open('ab') as stream: stream.write(b'foreign')
+        with self.assertRaisesRegex(Refused,'BACKUP_NOT_VERIFIED'): self.run_step('marker-publish')
+        self.assertFalse(pathlib.Path(self.config['markerPath']).exists())
+
+    def test_19_begin_collision_never_resumes_unverified_wal(self):
+        with self.assertRaisesRegex(Refused,'TRANSACTION_COLLISION'):
+            self.b.begin(self.plan,self.cap,{'apply':object()},boundary=self.boundary)
 
 if __name__=='__main__': unittest.main(verbosity=2)

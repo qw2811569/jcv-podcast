@@ -14,12 +14,19 @@ import json
 import io
 import os
 from pathlib import Path
+import re
 import stat
+import subprocess
 import tarfile
+import tempfile
 import time
+from types import SimpleNamespace
 
 _SPECIAL = ("guard-acquire", "prepare-backup", "marker-publish", "commit-seal",
             "marker-release", "guard-close")
+_SHA40 = re.compile(r"[0-9a-f]{40}\Z")
+_SHA64 = re.compile(r"[0-9a-f]{64}\Z")
+_RESERVE = 4 * 1024 ** 3
 
 
 def _canon(value):
@@ -210,7 +217,9 @@ class NativeBackend:
         except Exception as exc: raise self.Refused("WAL_INVALID") from exc
 
     def begin(self, plan, baseline, permits, *, boundary):
-        plan_doc = getattr(plan, "__dict__", plan)
+        plan_doc = _copy(getattr(plan, "__dict__", plan))
+        if isinstance(plan_doc.get("changed_paths"), tuple):
+            plan_doc["changed_paths"] = list(plan_doc["changed_paths"])
         base_doc = self.contracts.guard._capture(baseline)
         seed = {"host":self.config["identity"], "release":self.release["id"],
                 "plan":self.contracts.guard._digest(plan_doc), "baseline":self.contracts.guard._digest(base_doc),
@@ -221,6 +230,8 @@ class NativeBackend:
         # The trust root and discoverable registry are provisioned by the host;
         # transaction code must never silently manufacture either one.
         self._need(d.parent.is_dir() and not d.parent.is_symlink(), "VAULT_REGISTRY_UNAVAILABLE")
+        phase=self._phase_from_capture(baseline,0)
+        boundary.check(baseline,phase,permits.get("apply"),None,"before:begin",lease_mode="none")
         try:
             d.mkdir(mode=0o700); _fsync_dir(d.parent)
             (d/"wal.jsonl").touch(mode=0o600, exist_ok=False); _fsync_dir(d)
@@ -234,13 +245,24 @@ class NativeBackend:
             contract={"schema":"friday-native-transaction/v1","transaction":txid,
                       "releaseId":self.release["id"],"planDigest":seed["plan"],
                       "baselineSubject":seed["baseline"],"applyEnvelopeSha256":_sha(raw),
-                      "expected":base_doc,"phase":None}
+                      "plan":plan_doc,"backupUpperBytes":plan_doc["backup_upper_bytes"],
+                      "expected":base_doc,"originalExpected":base_doc,
+                      "phase":phase,"originalPhase":phase}
             (d/"contract.json").write_bytes(_canon(contract));
             cfd=os.open(d/"contract.json",os.O_RDONLY|os.O_CLOEXEC); os.fsync(cfd); os.close(cfd); _fsync_dir(d)
             self._append(tx,"NEW",before=seed)
-        except FileExistsError:
-            self._need(bool(self._records(txid)), "TRANSACTION_COLLISION")
+        except FileExistsError as exc:
+            raise self.Refused("TRANSACTION_COLLISION") from exc
         return _copy(tx)
+
+    def _phase_from_capture(self, capture, sequence):
+        d=self.contracts.guard._capture(capture); s=d["snapshot"]
+        return {"sequence":sequence,"releaseId":self.release["id"],
+                "source":{"head":s["repo"]["head"],"summary":_copy(s["source"])},
+                "configSha256":s["config"],"diskPins":_copy(s["pins"]["disk"]),
+                "loadedPins":_copy(s["pins"]["loaded"]),"unitBytes":_copy(s["units"]),
+                "timerState":_copy(s["timers"]),"lease":_copy(s["lease"]),
+                "expectedCaptureSubject":_sha(self.contracts.guard._semantic(d).encode())}
 
     def pending_transaction(self): return self._pending
 
@@ -252,9 +274,8 @@ class NativeBackend:
         self._leases[tx["id"]]=lease; return lease
 
     def _phase(self, expected, phase, lease_value, sequence):
-        out=_copy(phase); out["sequence"]=sequence; out["lease"]=_copy(lease_value)
-        doc=self.contracts.guard._capture(expected)
-        out["expectedCaptureSubject"]=_sha(self.contracts.guard._semantic(doc).encode())
+        out=self._phase_from_capture(expected,sequence)
+        self._need(out["lease"]==lease_value,"PHASE_LEASE_INVALID")
         return out
 
     def _effect(self, field, path, before, after):
@@ -262,7 +283,13 @@ class NativeBackend:
 
     def intent(self, tx, expected, phase, action):
         kind=action if isinstance(action,str) else action.get("kind")
-        self._need(kind in _SPECIAL or kind in {a.get("kind") for a in self.actions(None)}, "ACTION_NOT_ALLOWED")
+        allowed=False
+        if kind in _SPECIAL:
+            allowed=type(action) is str and action==kind
+        elif type(action) is dict:
+            contract=json.loads((self._txdir(tx["id"])/"contract.json").read_bytes())
+            allowed=action in self.actions(SimpleNamespace(**contract["plan"]))
+        self._need(allowed,"ACTION_NOT_ALLOWED")
         sequence=phase["sequence"]+1
         value={"schema":"friday-native-intent/v1","transaction":tx["id"],"sequence":sequence,
                "kind":kind,"action":_copy(action),"beforeSubject":phase["expectedCaptureSubject"]}
@@ -285,7 +312,7 @@ class NativeBackend:
         if kind=="guard-acquire":
             row=lease.acquire_guard(); effects=[self._effect("lease","",None,self._lease_value(lease,"guard"))]; proof={"producer":row}
         elif kind=="marker-publish":
-            self._need((self._txdir(tx["id"])/"backup-proof.json").is_file(),"BACKUP_NOT_VERIFIED")
+            self._verify_backup_proof(tx)
             row=lease.publish(); effects=[self._effect("lease","",self._lease_value(lease,"guard"),self._lease_value(lease,"marker"))]; proof={"marker":row}
         elif kind=="marker-release":
             before=self._lease_value(lease,"marker"); row=lease.release_marker(); effects=[self._effect("lease","",before,self._lease_value(lease,"guard"))]; proof={"removed":row}
@@ -299,14 +326,147 @@ class NativeBackend:
             finally: os.close(fd)
             _fsync_dir(proof_path.parent)
         elif kind=="commit-seal": proof={"wal":True}
+        elif kind=="config":
+            effects,proof=self._write_ref_effect(baseline,"config",Path(self.config["configPath"]),
+                                                 self.release["targetConfigRef"],"config")
+        elif kind=="pins":
+            snap=self.contracts.guard._capture(baseline)["snapshot"]
+            path=Path(self.config["pinFile"]); raw=path.read_bytes()
+            desired=self.contracts.operator.replace_pins(raw,snap["pins"]["disk"],
+                {"manifest":self.release["source"]["manifestRef"]["sha256"],
+                 "config":self.release["targetConfigRef"]["sha256"]})
+            effects,proof=self._write_bytes_effect(baseline,"pins",path,desired,"pins")
+        elif kind=="unit":
+            name=intent["action"]["name"]
+            effects,proof=self._write_ref_effect(baseline,"unit",Path(self.config["unitInstallDir"])/name,
+                                                 self.release["unitRefs"][name],"unit:"+str(Path(self.config["unitInstallDir"])/name))
+        elif kind=="ff":
+            effects,proof=self._ff(baseline,intent["action"]["target"])
+        elif kind=="verify":
+            proof=self._child(("node","podcast/tools/run-temporary-vm-lane.mjs","--mode","production-vm",
+                               "--verify-only",intent["action"]["lane"]),timeout=120)
+        elif kind=="reload":
+            proof=self._child(("systemctl","--user","daemon-reload"),timeout=30)
+            snap=self.contracts.guard._capture(baseline)["snapshot"]
+            loaded={lane:_copy(snap["pins"]["disk"]) for lane in self.contracts.operator.LANES}
+            effects=[self._effect("snapshot","pins/loaded",snap["pins"]["loaded"],loaded)]
+        elif kind=="timer":
+            effects,proof=self._timer(baseline,intent["action"])
         else:
-            # Git/systemd/timer/application dispatch is deliberately root-owned.
-            self._need(False,"ROOT_ACTION_DISPATCH_REQUIRED")
+            self._need(False,"ACTION_NOT_IMPLEMENTED")
         outcome={"schema":"friday-native-outcome/v1","transaction":tx["id"],
                  "sequence":intent["sequence"],"intentSha256":intent["intentSha256"],
                  "kind":kind,"beforeSubject":intent["beforeSubject"],"effects":effects,
                  "proof":proof,"status":"DONE"}
         return outcome
+
+    def _verify_backup_proof(self,tx):
+        proof_path=self._txdir(tx["id"])/"backup-proof.json"; archive=self._txdir(tx["id"])/"backup.tar.gz"
+        try: proof=json.loads(proof_path.read_bytes())
+        except Exception as exc: raise self.Refused("BACKUP_NOT_VERIFIED") from exc
+        h=hashlib.sha256(); total=0
+        try:
+            with open(archive,"rb",buffering=0) as f:
+                while True:
+                    block=f.read(1024*1024)
+                    if not block: break
+                    h.update(block); total+=len(block)
+        except OSError as exc: raise self.Refused("BACKUP_NOT_VERIFIED") from exc
+        self._need(proof.get("readback") is True and proof.get("sha256")==h.hexdigest() and
+                   proof.get("bytes")==total,"BACKUP_NOT_VERIFIED")
+
+    def _child(self, argv, timeout=30):
+        owner=self.config.get("owner",{}); uid=owner.get("uid"); gid=owner.get("gid")
+        self._need(type(uid) is int and uid>0 and type(gid) is int and gid>0,"NONZERO_OWNER_REQUIRED")
+        env={"HOME":self.config["home"],"PATH":"/usr/bin:/bin","LANG":"C","LC_ALL":"C",
+             "GIT_CONFIG_NOSYSTEM":"1","GIT_TERMINAL_PROMPT":"0"}
+        def demote():
+            os.setgroups([]); os.setgid(gid); os.setuid(uid)
+        started=time.monotonic_ns()
+        try:
+            cp=subprocess.run(argv,cwd=self.config["repo"],env=env,stdin=subprocess.DEVNULL,
+                              stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=timeout,
+                              preexec_fn=demote if os.geteuid()==0 else None)
+        except subprocess.TimeoutExpired as exc: raise self.Refused("CHILD_TIMEOUT") from exc
+        self._need(cp.returncode==0,"CHILD_FAILED")
+        return {"argv":list(argv),"exit":cp.returncode,"startedMonotonicNs":started,
+                "stdoutSha256":_sha(cp.stdout),"stderrSha256":_sha(cp.stderr)}
+
+    def _path_row(self,path):
+        st=os.lstat(path); common={"mode":stat.S_IMODE(st.st_mode),"uid":st.st_uid,"gid":st.st_gid,
+                                  "dev":st.st_dev,"ino":st.st_ino}
+        if stat.S_ISREG(st.st_mode):
+            h=hashlib.sha256(); total=0
+            with open(path,"rb",buffering=0) as f:
+                while True:
+                    b=f.read(1024*1024)
+                    if not b: break
+                    total+=len(b); h.update(b)
+            return {"type":"file",**common,"bytes":total,"sha256":h.hexdigest()}
+        if stat.S_ISDIR(st.st_mode): return {"type":"directory",**common}
+        if stat.S_ISLNK(st.st_mode): return {"type":"symlink",**common,"target":os.readlink(path)}
+        raise self.Refused("CATALOG_TYPE_UNSUPPORTED")
+
+    def _write_bytes_effect(self,expected,field,path,raw,catalog_key):
+        doc=self.contracts.guard._capture(expected); before=doc["private_catalog"].get(catalog_key,{"type":"ABSENT"})
+        if path.exists() or path.is_symlink():
+            self._need(self._path_row(path)==before,"FILE_CAS_BEFORE")
+            mode=before["mode"]
+        else: mode=0o600
+        fd,name=tempfile.mkstemp(prefix=".friday-native-",dir=path.parent)
+        try:
+            os.fchmod(fd,mode); os.fchown(fd,self.config["owner"]["uid"],self.config["owner"]["gid"])
+            view=memoryview(raw)
+            while view:
+                n=os.write(fd,view); self._need(n>0,"PARTIAL_WRITE"); view=view[n:]
+            os.fsync(fd)
+            if path.exists() or path.is_symlink(): self._need(self._path_row(path)==before,"FILE_CAS_REPLACE")
+            os.replace(name,path); _fsync_dir(path.parent); after=self._path_row(path)
+        finally:
+            os.close(fd)
+            try: os.unlink(name)
+            except FileNotFoundError: pass
+        effects=[self._effect("private_catalog",catalog_key,before,after)]
+        snap=doc["snapshot"]
+        if field=="config": effects.append(self._effect("snapshot","config",snap["config"],_sha(raw)))
+        elif field=="pins":
+            target={"manifest":self.release["source"]["manifestRef"]["sha256"],"config":self.release["targetConfigRef"]["sha256"]}
+            effects.append(self._effect("snapshot","pins/disk",snap["pins"]["disk"],target))
+        elif field=="unit":
+            units=_copy(snap["units"]); units[catalog_key]=after
+            effects.append(self._effect("snapshot","units",snap["units"],units))
+        return effects,{"path":str(path),"after":after,"bytesSha256":_sha(raw)}
+
+    def _write_ref_effect(self,expected,field,path,ref,catalog_key):
+        raw=Path(ref["path"]).read_bytes()
+        self._need(len(raw)==ref["bytes"] and _sha(raw)==ref["sha256"],"RELEASE_REF_DRIFT")
+        return self._write_bytes_effect(expected,field,path,raw,catalog_key)
+
+    def _ff(self,expected,target):
+        self._need(type(target) is str and _SHA40.fullmatch(target),"TARGET_INVALID")
+        snap=self.contracts.guard._capture(expected)["snapshot"]
+        self._need(target==self.release["source"]["head"],"TARGET_NOT_APPROVED")
+        proof=self._child(("git","merge","--ff-only",target),timeout=120)
+        head=subprocess.run(("git","rev-parse","HEAD"),cwd=self.config["repo"],env={"PATH":"/usr/bin:/bin","LC_ALL":"C"},stdout=subprocess.PIPE,check=True).stdout.decode().strip()
+        self._need(head==target,"FF_HEAD_MISMATCH")
+        source={k:_copy(self.release["source"][k]) for k in ("manifest","pins","exports")}
+        source.update(liveCommittedExact=True,closureExact=True,observedIndexLiveExact=True,
+                      sourceDigest=self.release["source"].get("sourceDigest",snap["source"].get("sourceDigest")))
+        return [self._effect("snapshot","repo/head",snap["repo"]["head"],target),
+                self._effect("snapshot","source",snap["source"],source)],proof
+
+    def _timer(self,expected,action):
+        snap=self.contracts.guard._capture(expected)["snapshot"]; lane=action["lane"]
+        before=snap["timers"][lane]; desired={**before,"enabled":action["enabled"],"active":action["active"]}
+        proofs=[]; unit="jcv-podcast-"+lane+".timer"
+        if before["enabled"] != desired["enabled"]:
+            proofs.append(self._child(("systemctl","--user","enable" if desired["enabled"] else "disable",unit)))
+        if before["active"] != desired["active"]:
+            helper=getattr(self.contracts,"native_systemd",None); self._need(helper is not None,"SYSTEMD_HELPER_REQUIRED")
+            proofs.append(helper.run_timer_job(self.config["owner"],self.config["home"],
+                          "StartUnit" if desired["active"] else "StopUnit",unit,before))
+        timers=_copy(snap["timers"]); timers[lane]=desired
+        return [self._effect("snapshot","timers",snap["timers"],timers)],{"operations":proofs}
 
     def _lease_value(self, lease, state):
         return {"state":state,"transaction":lease.txid,"nonceSha256":_sha(lease.token.encode()),
@@ -316,11 +476,22 @@ class NativeBackend:
                 "marker":_copy(lease.marker) if state=="marker" else None}
 
     def _catalog_path(self, key):
-        if key == "git:index": return Path(self.config["repo"]) / ".git/index"
+        if key == "git:index":
+            git=Path(self.config["repo"])/".git"
+            if git.is_file():
+                line=git.read_text().strip(); self._need(line.startswith("gitdir: "),"GITDIR_INVALID")
+                git=(Path(self.config["repo"])/line[8:]).resolve()
+            return git/"index"
         if key.startswith("repo:"):
             rel=Path(key[5:]); self._need(not rel.is_absolute() and ".." not in rel.parts,"CATALOG_PATH_INVALID")
             return Path(self.config["repo"]) / rel
         if key.startswith("unit:"): return Path(key[5:])
+        if key.startswith("alias:"): return Path(key[6:])
+        if key in ("config","host:config"): return Path(self.config["configPath"])
+        if key in ("pins","host:pins"): return Path(self.config["pinFile"])
+        if key.startswith("protected:"):
+            rel=Path(key.split(":",1)[1]); self._need(not rel.is_absolute() and ".." not in rel.parts,"CATALOG_PATH_INVALID")
+            return Path(self.config["repo"])/rel
         self._need(False,"CATALOG_PATH_INVALID")
 
     def _read_catalog_entry(self, path, row):
@@ -355,11 +526,14 @@ class NativeBackend:
 
     def _backup(self, tx, intent, lease, baseline):
         lease.check(False)
-        action = intent["action"] if isinstance(intent["action"], dict) else {}
-        upper=int(action.get("backup_upper_bytes",self.release.get("backupUpperBytes",0)))
+        contract=json.loads((self._txdir(tx["id"])/"contract.json").read_bytes())
+        upper=contract.get("backupUpperBytes")
+        self._need(type(upper) is int and not isinstance(upper,bool),"BACKUP_BOUND_REQUIRED")
         self._need(upper>0,"BACKUP_BOUND_REQUIRED")
-        free=os.statvfs(self.config["repo"]).f_bavail*os.statvfs(self.config["repo"]).f_frsize
-        self._need(free>4*1024**3+upper,"CAPACITY_INSUFFICIENT")
+        rs=os.stat(self.config["repo"]); vs=os.stat(self.config["vaultRoot"])
+        self._need(rs.st_dev==vs.st_dev,"BACKUP_FILESYSTEM_MISMATCH")
+        v=os.statvfs(self.config["repo"]); free=v.f_bavail*v.f_frsize
+        self._need(free>_RESERVE+upper,"CAPACITY_INSUFFICIENT")
         catalog=self.contracts.guard._capture(baseline)["private_catalog"]
         path=self._txdir(tx["id"])/"backup.tar.gz"; manifest=[]
         with open(path,"xb") as raw:
@@ -400,7 +574,22 @@ class NativeBackend:
                    outcome["sequence"]==intent["sequence"] and outcome["intentSha256"]==intent["intentSha256"] and
                    outcome["beforeSubject"]==phase["expectedCaptureSubject"],"OUTCOME_BINDING_INVALID")
         out=_copy(expected); doc=self.contracts.guard._capture(out)
-        allowed={"lease","snapshot","private_catalog","private_observations","contract_gaps","receipt"}
+        expected_scope={
+            "guard-acquire":{("lease","")},"prepare-backup":set(),"marker-publish":{("lease","")},
+            "marker-release":{("lease","")},"guard-close":{("lease","")},"commit-seal":set(),
+            "config":{("snapshot","config"),("private_catalog","config")},
+            "pins":{("snapshot","pins/disk"),("private_catalog","pins")},
+            "ff":{("snapshot","repo/head"),("snapshot","source")},
+            "reload":{("snapshot","pins/loaded")},"timer":{("snapshot","timers")},
+            "verify":set(),"unit":None}
+        scope=expected_scope.get(intent["kind"])
+        self._need(scope is not None or intent["kind"]=="unit","OUTCOME_EFFECT_SCOPE")
+        if intent["kind"]=="unit":
+            key="unit:"+str(Path(self.config["unitInstallDir"])/intent["action"]["name"])
+            scope={("snapshot","units"),("private_catalog",key)}
+        self._need({(p.get("field"),p.get("path")) for p in outcome["effects"]}==scope,
+                   "OUTCOME_EFFECT_SCOPE")
+        allowed={"lease","snapshot","private_catalog"}
         for patch in outcome["effects"]:
             self._need(type(patch) is dict and set(patch)=={"field","path","before","after"} and
                        patch["field"] in allowed,"OUTCOME_EFFECT_SCOPE")
@@ -409,6 +598,13 @@ class NativeBackend:
             for key in keys[:-1]: target=target[key]
             self._need(target.get(keys[-1])==patch["before"],"OUTCOME_BEFORE_MISMATCH")
             target[keys[-1]]=_copy(patch["after"])
+        receipt=doc["receipt"]
+        if "entries" in receipt: receipt["entries"]=len(doc["private_catalog"])
+        if "contractGaps" in receipt: receipt["contractGaps"]=_copy(doc["contract_gaps"])
+        if "snapshotSha256" in receipt: receipt["snapshotSha256"]=self.contracts.guard._digest(doc["snapshot"])
+        if "catalogSha256" in receipt:
+            receipt["catalogSha256"]=self.contracts.guard._digest(
+                {"catalog":doc["private_catalog"],**doc["private_observations"]})
         # Canonical Capture classes are reused, never manufactured.
         for name in ("snapshot","private_catalog","private_observations","contract_gaps","receipt"):
             setattr(out,name,doc[name])
@@ -430,7 +626,9 @@ class NativeBackend:
         except BaseException:
             self._append(tx,"HELD_REQUIRES_OWNER",before=intent["beforeSubject"],intent=intent,after=outcome)
             return {"expected":projected,"phase":newphase,"outcomes":[outcome],"status":"HELD_REQUIRES_OWNER"}
-        self._append(tx,"COMMITTING" if kind=="commit-seal" else "MUTATING",before=intent["beforeSubject"],intent=intent,after=outcome)
+        state=("COMMITTED" if kind=="guard-close" else
+               "COMMITTING" if kind=="commit-seal" else "MUTATING")
+        self._append(tx,state,before=intent["beforeSubject"],intent=intent,after=outcome)
         contract_path=self._txdir(tx["id"])/"contract.json"
         contract=json.loads(contract_path.read_bytes()); contract["expected"]=self.contracts.guard._capture(projected); contract["phase"]=newphase
         tmp=contract_path.with_suffix(".tmp"); fd=os.open(tmp,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_CLOEXEC,0o600)
@@ -440,8 +638,28 @@ class NativeBackend:
         return {"expected":projected,"phase":newphase,"outcomes":[outcome],"status":"DONE"}
 
     def actions(self, plan):
-        actions=self.release.get("actions",())
-        return tuple(_copy(actions))
+        self._need(plan is not None,"PLAN_REQUIRED")
+        before=getattr(plan,"before",None); target=getattr(plan,"target",None)
+        self._need(type(before) is dict and type(before.get("timers")) is dict,
+                   "PLAN_BEFORE_INVALID")
+        op=self.contracts.operator; result=[]
+        for lane in op.OLD_LANES:
+            row=before["timers"].get(lane)
+            self._need(type(row) is dict and type(row.get("enabled")) is bool and
+                       type(row.get("active")) is bool,"PLAN_TIMER_INVALID")
+            if row["active"]:
+                result.append({"kind":"timer","lane":lane,
+                               "enabled":row["enabled"],"active":False})
+        result += [{"kind":"ff","target":target},{"kind":"config"},{"kind":"pins"}]
+        result += [{"kind":"unit","name":name} for name in op.INSTALL_UNITS]
+        result.append({"kind":"reload"})
+        result += [{"kind":"verify","lane":lane} for lane in op.LANES]
+        result += [{"kind":"timer","lane":lane,"enabled":before["timers"][lane]["enabled"],
+                    "active":before["timers"][lane]["active"]} for lane in op.OLD_LANES]
+        result.append({"kind":"timer","lane":op.DEADLINE,
+                       "enabled":getattr(plan,"deadline_enabled"),
+                       "active":getattr(plan,"deadline_active")})
+        return tuple(_copy(result))
 
     def recover(self, tx, recovery_permit, lease, *, boundary):
         rows=self._records(tx["id"])
@@ -450,10 +668,76 @@ class NativeBackend:
         # the specific blocker inspected by root; StepResult retains its exact API.
         if ambiguous:
             self._append(tx,"HELD_REQUIRES_OWNER",before="AMBIGUOUS_INTENT")
-        return {"expected":None,"phase":None,"outcomes":[],"status":"HELD_REQUIRES_OWNER"}
+            return {"expected":None,"phase":None,"outcomes":[],"status":"HELD_REQUIRES_OWNER"}
+        return self.restore_owned(tx["id"],recovery_permit,lease,boundary=boundary)
 
     def restore_owned(self, ref, permit, lease, *, boundary):
-        return self.recover({"id":ref},permit,lease,boundary=boundary)
+        loaded=self.load_transaction(self.config,self.contracts,ref)
+        expected=loaded["expected"]; phase=loaded["phase"]
+        self._need(expected is not None and phase is not None,"RESTORE_STATE_INVALID")
+        tx={"id":ref,"planDigest":loaded["planDigest"],"baselineSubject":loaded["baselineSubject"]}
+        result=self.step(tx,expected,phase,"guard-acquire",{"apply":permit},lease,boundary)
+        if result["status"]!="DONE": return result
+        expected,phase=result["expected"],result["phase"]; outcomes=list(result["outcomes"])
+        original=json.loads((self._txdir(ref)/"contract.json").read_bytes())["originalExpected"]
+        current=self.contracts.guard._capture(expected); foreign=[]
+        # Restore only catalog entries that a proven outcome changed, and only
+        # while they still equal that exact owned after-image.
+        changed={}
+        for row in self._records(ref):
+            for effect in (row.get("after") or {}).get("effects",[]):
+                if effect.get("field")=="private_catalog": changed[effect["path"]]=effect["after"]
+        objects=self._backup_objects(ref)
+        for key,after in reversed(tuple(changed.items())):
+            path=self._catalog_path(key)
+            actual=self._path_row(path) if path.exists() or path.is_symlink() else {"type":"ABSENT"}
+            if actual!=after: foreign.append(key); continue
+            before=original["private_catalog"].get(key,{"type":"ABSENT"})
+            boundary.check(expected,phase,permit,lease,"before:restore-file",lease_mode="guard")
+            self._restore_one(path,before,objects.get(key))
+            current["private_catalog"][key]=_copy(before)
+            boundary.check(self.contracts.Capture(**current),phase,permit,lease,"after:restore-file",lease_mode="guard")
+        if foreign:
+            self._append(tx,"HELD_REQUIRES_OWNER",before="FOREIGN_AFTER_IMAGE",after={"keysSha256":_sha(foreign)})
+            return {"expected":expected,"phase":phase,"outcomes":outcomes,"status":"HELD_REQUIRES_OWNER"}
+        # Product fields are returned to the original approved values only
+        # after every corresponding filesystem CAS succeeded.
+        restored=self.contracts.Capture(**original); restored_phase=self._phase_from_capture(restored,phase["sequence"])
+        boundary.check(restored,restored_phase,permit,lease,"after:restore-owned",lease_mode="guard")
+        for special in ("guard-close",):
+            r=self.step(tx,restored,restored_phase,special,{"apply":permit},lease,boundary)
+            outcomes.extend(r["outcomes"]); restored,restored_phase=r["expected"],r["phase"]
+        self._append(tx,"RESTORED",before=loaded["baselineSubject"])
+        return {"expected":restored,"phase":restored_phase,"outcomes":outcomes,"status":"DONE"}
+
+    def _backup_objects(self,ref):
+        result={}; manifest=None; numbered={}
+        try:
+            with tarfile.open(self._txdir(ref)/"backup.tar.gz","r:gz") as tar:
+                manifest=json.load(tar.extractfile("MANIFEST.json"))
+                for number,item in enumerate(manifest["entries"]):
+                    member=tar.getmember(f"objects/{number}") if item["row"].get("type")!="ABSENT" else None
+                    numbered[item["key"]]=(member,tar.extractfile(member).read() if member and member.isfile() else None)
+        except Exception as exc: raise self.Refused("BACKUP_READBACK_FAILED") from exc
+        return numbered
+
+    def _restore_one(self,path,row,obj):
+        if row.get("type")=="ABSENT":
+            os.unlink(path); _fsync_dir(path.parent); return
+        member,data=obj
+        if row["type"]=="file":
+            fd,name=tempfile.mkstemp(prefix=".friday-restore-",dir=path.parent)
+            try:
+                os.write(fd,data); os.fchmod(fd,row["mode"]); os.fchown(fd,row["uid"],row["gid"]); os.fsync(fd)
+                os.replace(name,path); _fsync_dir(path.parent)
+            finally:
+                os.close(fd)
+                try: os.unlink(name)
+                except FileNotFoundError: pass
+        elif row["type"]=="symlink":
+            os.unlink(path); os.symlink(row["target"],path); os.lchown(path,row["uid"],row["gid"]); _fsync_dir(path.parent)
+        elif row["type"]=="directory":
+            path.mkdir(mode=row["mode"]); os.chown(path,row["uid"],row["gid"]); _fsync_dir(path.parent)
 
     def restore_lease(self, ref, owner_uid, owner_gid, source_subject):
         self._need(not Path(self.config["markerPath"]).exists(),"STALE_MARKER_REQUIRES_OWNER")

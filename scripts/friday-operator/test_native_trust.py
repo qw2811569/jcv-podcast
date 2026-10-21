@@ -357,6 +357,20 @@ class CompleteValidatorTests(unittest.TestCase):
         self.memory.clear()
         self.verify_ci(self.ci_fixture(prefixed=False, allowed_skip=False))
 
+    def test_timestamped_raw_api_with_real_unittest_blank_lines(self):
+        ci=self.ci_fixture(prefixed=False,allowed_skip=False)
+        for ref in ci['logRefs']:
+            text=self.memory[ref['path']].decode().replace('s\nOK','s\n\nOK')
+            self.memory[ref['path']]=(''.join('2026-10-21T01:02:03.0000000Z '+line+'\n'
+                for line in text.splitlines())).encode()
+        self.verify_ci(ci)
+
+    def test_adjacent_distinct_command_runs_are_not_a_header_echo_pair(self):
+        command='python3 -I -B scripts/friday-operator/test_native_trust.py'
+        self.assertEqual(trust._command_runs([command,command],command),2)
+        self.assertEqual(trust._command_runs(['##[group]Run '+command,
+            '\x1b[36;1m'+command+'\x1b[0m'],command),1)
+
     def test_ci_adversarial_metrics_commands_steps_and_bindings(self):
         mutations = [
             ("missing native command", lambda ci: self.memory.__setitem__(ci["logRefs"][-1]["path"],

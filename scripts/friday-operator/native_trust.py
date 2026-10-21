@@ -550,24 +550,28 @@ def _log_lines(log, job, contracts):
         if len(parts) == 4 and re.fullmatch(r"\d{4}-\d\d-\d\dT[^\t]+", parts[2]):
             _need(parts[0] == job["name"] and parts[1] in names, contracts, "CI_LOG_PREFIX_BINDING")
             line = parts[3]
+        line = re.sub(r"^\d{4}-\d\d-\d\dT\S+\s+", "", line)
+        line = re.sub(r"\x1b\[[0-9;]*m", "", line)
         output.append(line)
     return output
 
 
 def _command_runs(lines, command):
     # A GitHub `##[group]Run ...` header followed by the shell echo is one run.
-    hits = []
+    runs = 0
+    header = None
     for number, line in enumerate(lines):
         clean = re.sub(r"^\d{4}-\d\d-\d\dT\S+\s+", "", line).strip()
-        if clean in (command, "Run " + command, "##[group]Run " + command):
-            hits.append(number)
-    groups = []
-    for hit in hits:
-        if not groups or hit - groups[-1][-1] > 2:
-            groups.append([hit])
-        else:
-            groups[-1].append(hit)
-    return len(groups)
+        clean = re.sub(r"\x1b\[[0-9;]*m", "", clean)
+        if clean in ("Run " + command, "##[group]Run " + command):
+            runs += 1
+            header = number
+        elif clean == command:
+            if header is not None and 0 < number - header <= 2:
+                header = None
+            else:
+                runs += 1
+    return runs
 
 
 def _verify_ci(ci, vault, contracts, observed, source):
@@ -655,7 +659,7 @@ def _verify_ci(ci, vault, contracts, observed, source):
               all(_command_runs(lines, command) == 0 for name, lines in normalized.items() if name != owner),
               contracts, "CI_COMMAND_LOG_MISSING")
     joined = "\n".join(line for lines in normalized.values() for line in lines)
-    python = re.findall(r"(?m)^Ran (\d+) tests? in [0-9.]+s\n(OK(?: \(skipped=\d+\))?)\s*$", joined)
+    python = re.findall(r"(?m)^Ran (\d+) tests? in [0-9.]+s\n(?:\n)?(OK(?: \(skipped=\d+\))?)\s*$", joined)
     _need([int(n) for n, _ in python] == ci["pythonCounts"] and all(ok == "OK" for _, ok in python),
           contracts, "CI_PYTHON_METRICS")
     metrics = re.findall(r"(?m)^(?:ℹ\s+|#\s*)(tests|pass|fail|cancelled|skipped|todo)\s+(\d+)\s*$", joined)
