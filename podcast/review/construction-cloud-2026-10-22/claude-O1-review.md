@@ -56,7 +56,7 @@
 ### R4 Critical — NoSuchUnit canonical 形狀與 `_MISSING_TIMER`／baseline 不一致
 
 - 接點：`native_systemd.py:2018` 產 `{"LoadState":"not-found", 其餘 ""}`；對照 `_MISSING_TIMER`（`native_systemd.py:1359`：`not-found, inactive, dead, …, Result=success`）。
-- 真 consumer：`native_transaction._unit_spec` `:1724` 要求 deadline 原狀 `== helper._MISSING_TIMER`（否則 `UNIT_LOAD_BEFORE_INVALID`）；`_restore_spec` retire `:2675` 要求 baseline 為 `_MISSING_TIMER`；typed fixture `test_native_typed_restore_canonical.py:292`。
+- 真 consumer：`native_transaction._unit_spec` `:1689` 要求 deadline 原狀 `== helper._MISSING_TIMER`（否則 `UNIT_LOAD_BEFORE_INVALID`）；`_restore_spec` retire `:2675-2676` 要求 baseline 為 `_MISSING_TIMER`；typed fixture `test_native_typed_restore_canonical.py:292`。
 - 反例：新 observer 擷取 deadline 缺席 → apply 第一個 unit step 拒絕；或與用舊 `systemctl show`（會 load stub、印 `ActiveState=inactive` 等）拍下的 immutable baseline 比對失敗。
 - 修正規則：不可為通關改 `_MISSING_TIMER` 或 normalize baseline。`NoSuchUnit` 投影必須逐 byte 等於**已批准原件中的 missing 形狀**；若原 SOURCE28／baseline 的 missing 形狀和 typed 讀法無法同義，依 R2-protocol-v1「原批准 baseline 形狀不符即拒絕」保存確切缺口。須原件核：service 的 missing 形狀（`MainPID` 為 `"0"` 或 `""`）。
 
@@ -123,7 +123,7 @@
   1. 沒有被 timer `Triggers=` 引用的 template instance，例如 deadline timer 缺席時的 `jcv-podcast@<deadline>.service`（fixture `test_native_typed_restore_canonical.py:302` 對每個 lane service 都給 `loaded/inactive/dead/static`）；
   2. 有檔案但 disabled、inactive、無 `WantedBy` 依賴的 timer（fixture `:296-301` 偶數 index 才 enabled）；manager 可隨時 GC；
   3. `jcv-podcast@.service` template 名稱本身。
-- 反例：新 observer 依 GC 時機讀到 `not-found` 或 `loaded`，兩次 sample 可能一致地都是 `not-found`，與 baseline 的 `loaded` 不等 → 每次 Capture 都 `APPROVED_BASELINE_DRIFT`（`native_adapter.py:350`），或 GC 時序不同造成 `CAPTURE_RACE`。
+- 反例：新 observer 依 GC 時機讀到 `not-found` 或 `loaded`，兩次 sample 可能一致地都是 `not-found`，與 baseline 的 `loaded` 不等 → 每次 Capture 都 `APPROVED_BASELINE_DRIFT`（`native_adapter.py:349`），或 GC 時序不同造成 `CAPTURE_RACE`。
 - 判斷（source 可判，不是含糊待 owner）：在「immutable baseline 不變、不 normalize、不 reapprove」下，嚴格非載入 reader **不能**對上述列產生與 baseline 相等的值；以未 load 的狀態合成 loaded 屬性就是捏造。最小具體作法：root 在私有 UUID native 上逐列核對 baseline；凡只能靠 load 重現的列，O1 reader 回確切 refusal `BASELINE_READER_INDUCED_LOAD:<unit>`，保存為缺口。是否以非載入 reader 重新擷取並重新批准 baseline，是此輪範圍外的 owner 動作，本審不代選。被 timer `Triggers=` 引用的 service instance、enabled timer（`timers.target` 的 `Wants=` 會保住它們）不在此列，可以直接讀。
 
 ## synthetic 測試與真 native 缺口
