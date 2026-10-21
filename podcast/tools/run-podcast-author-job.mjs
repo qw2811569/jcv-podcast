@@ -38,6 +38,8 @@ import { authorContext } from './lib/podcast-author-context.mjs'
 import { parseModelUsage, readModelLogSlice } from './lib/model-usage.mjs'
 import { freezeBoundMethods } from './lib/bound-method-snapshots.mjs'
 import { authorPrepareDigest } from './lib/author-prepare-digest.mjs'
+import { withProductionLock } from './lib/production-lock.mjs'
+import { readResumeAuthority, consumeResumeAuthority, assertResumeTime } from './lib/author-resume-authority.mjs'
 import {
   AUDIENCE_BRIEF_PROMOTION_FIRST_EPISODE,
   AUDIENCE_BRIEF_PROMOTION_RECEIPT,
@@ -148,6 +150,35 @@ async function waitGroupGone(pgid, { deadline, sleep }) {
     if (Date.now() >= deadline) return false
     await sleep(500)
   }
+}
+
+function authorChildAlive(child) {
+  if (child?.finished_at && child.group_gone === true) return false
+  for (const [id, group] of [[child?.pgid, true], [child?.pid, false]]) {
+    if (!Number.isInteger(id) || id <= 0) continue
+    try { process.kill(group ? -id : id, 0); return true }
+    catch (error) { if (error.code !== 'ESRCH') return true }
+  }
+  return false
+}
+
+async function withAuthorWorkerLock(root, fn) {
+  // Match the Linux trigger's flock on the SAME persistent inode. The child
+  // locks our inherited open-file description; the parent fd retains that
+  // lock until after guard-release reconciliation. Never unlink worker.lock.
+  if (process.platform !== 'linux') throw new AuthorJobError('AUTHOR_RESUME_WORKER_LOCK_UNSUPPORTED_PLATFORM')
+  const file = safeFile(root, 'data/author-jobs/worker.lock')
+  fs.mkdirSync(path.dirname(file), { recursive: true })
+  const fd = fs.openSync(file, fs.constants.O_RDWR | fs.constants.O_CREAT | fs.constants.O_NOFOLLOW, 0o600)
+  try {
+    if (!fs.fstatSync(fd).isFile()) throw new AuthorJobError('AUTHOR_WORKER_LOCK_INVALID')
+    const locked = spawnSync('/usr/bin/flock', ['-n', '-E', '75', '3'], {
+      stdio: ['ignore', 'ignore', 'pipe', fd], encoding: 'utf8', timeout: 5000,
+    })
+    if (locked.status === 75) return { status: 'AUTHOR_WORKER_BUSY', lock: file }
+    if (locked.status !== 0) throw new AuthorJobError(`AUTHOR_WORKER_LOCK_FAILED ${locked.error?.code ?? locked.status}`)
+    return await fn()
+  } finally { fs.closeSync(fd) }
 }
 
 export function runAuthorChild(file, args, {
@@ -335,6 +366,7 @@ export function writingBriefText({ root, episode, airDate, slotType, workspaceRo
     `  - ${episode}/cowork/review.md 內唯一一個 cowork-self-review fenced block（通讀全稿後自簽當版自審）`,
     '自審只能你自己簽，Code 不代簽，也不得出現第二個 self-review fenced block。',
     `依 ${usesSnapshot ? 'snapshot 內 editorial_method' : 'editorial-method'} 四問通讀全稿，answers／lessons／blocking_findings 填真實內容；三檔 SHA 必須綁最後交付版本。`,
+    `另依 ${editorialRef}〈同集論點重複〉完成整稿逐段取捨，結果留既有 review；先跑 node tools/check-script-repetition.mjs ${episode}/cowork/staged/broadcast-script.md，命中就修稿重驗，不以新增 role 或更新 SHA 取代。`,
     '另照 snapshot 內 voice_profile §13B／§13C 做一次作者自保旁白刪除：逐段問「刪掉這句，事實、數字、結論、查核點會變嗎？」只替作者交代查證過程或防誤解的句子直接刪；資訊狀態真的會改變投資判斷，才用已知狀態、影響與下次查核點講一次。遇到反證先改寫原句，不另加防誤解旁白。不要因此刪掉必要的 SOURCE-STATUS、具體認錯、反證或失效條件；style PASS 不能代替這次整稿通讀。',
     `跑 node tools/check-cowork-style.mjs ${episode}/cowork/staged/broadcast-script.md ${episode}/cowork/staged/title-and-description.md，再跑 node tools/run-cowork-handoff.mjs --episode ${episode} --phase writing --mode check；修稿就重簽重驗，不沿用舊 PASS。`,
     ...(isWednesday ? [
@@ -374,7 +406,18 @@ export function writingBriefText({ root, episode, airDate, slotType, workspaceRo
   return lines.join('\n')
 }
 
-export async function runAuthorJob({
+export async function runAuthorJob(options = {}) {
+  if (options.resumeAuthorityFile !== undefined || options.resumeAuthoritySha256 !== undefined) {
+    if (options.check) throw new AuthorJobError('AUTHOR_RESUME_AUTHORITY_INVALID_CHECK_COMBINATION')
+    safeFile(path.resolve(options.podcastDir ?? ROOT), 'data/.production-tick.lock')
+    const locked = await withProductionLock(options.podcastDir ?? ROOT, () =>
+      withAuthorWorkerLock(path.resolve(options.podcastDir ?? ROOT), () => runAuthorJobUnlocked(options)))
+    return locked.busy ? { status: 'PRODUCTION_BUSY', lock: locked.lock, holder: locked.holder } : locked.value
+  }
+  return runAuthorJobUnlocked(options)
+}
+
+async function runAuthorJobUnlocked({
   podcastDir = ROOT,
   workspaceRoot = null,
   now = new Date(),
@@ -394,6 +437,8 @@ export async function runAuthorJob({
   diskSpace = null,
   promoteAudienceBrief = promoteStagedAudienceBrief,
   publicContext = readPublicReleaseContext,
+  resumeAuthorityFile,
+  resumeAuthoritySha256,
 } = {}) {
   const root = path.resolve(podcastDir)
   workspaceRoot ??= resolveWorkspaceRoot(root)
@@ -405,20 +450,62 @@ export async function runAuthorJob({
   const ep = contract.episodeArg
   const entry = contract.registry
   const clock = taipeiClock(now)
-  const window = resolveAuthorWindow(now)
+  let window = resolveAuthorWindow(now)
   const role = authorRole(entry)
   const stateRelative = `data/author-jobs/${ep}/latest.json`
   const stateFile = safeFile(root, stateRelative)
   const markerFile = safeFile(root, `${ep}/${transactionMarker}`)
-  const readState = () => {
+  const readStateSnapshot = () => {
     try {
-      const state = JSON.parse(fs.readFileSync(stateFile, 'utf8'))
+      const bytes = fs.readFileSync(stateFile)
+      const state = JSON.parse(bytes.toString('utf8'))
       if (state?.schema_version !== AUTHOR_SCHEMA_VERSION || state.episode !== ep) throw Error('state schema／episode 不符')
-      return state
+      return { state, sha256: sha(bytes) }
     } catch (error) {
-      if (error.code === 'ENOENT') return null
+      if (error.code === 'ENOENT') return { state: null, sha256: null }
       throw new AuthorJobError(`AUTHOR_STATE_INVALID ${stateRelative}: ${error.message}`)
     }
+  }
+  const readState = () => readStateSnapshot().state
+  const resumeStarted = Date.now()
+  const resumeNow = () => new Date(now.getTime() + Date.now() - resumeStarted)
+  const readAuthority = () => readResumeAuthority({ root, file: resumeAuthorityFile,
+    sha256: resumeAuthoritySha256, episode: ep, now: resumeNow() })
+  const resume = resumeAuthorityFile !== undefined || resumeAuthoritySha256 !== undefined ? readAuthority() : null
+  const verifyResumeSources = previous => {
+    const expected = previous.source_sha256?.research_brief
+    if (!/^[a-f0-9]{64}$/u.test(expected ?? '') || fingerprint(root, `${ep}/cowork/brief.research.json`) !== expected) {
+      throw new AuthorJobError('AUTHOR_RESUME_SOURCE_FREEZE_RESEARCH_SHA_DRIFT')
+    }
+    let freeze
+    try { freeze = JSON.parse(fs.readFileSync(safeFile(root, `${ep}/cowork/source-freeze.json`), 'utf8')) }
+    catch (error) { throw new AuthorJobError(`AUTHOR_RESUME_SOURCE_FREEZE_INVALID ${error.message}`) }
+    if (freeze?.schema_version !== SOURCE_FREEZE_SCHEMA || freeze.episode !== ep || freeze.brief_research_sha256 !== expected) {
+      throw new AuthorJobError('AUTHOR_RESUME_SOURCE_FREEZE_DRIFT')
+    }
+  }
+  const verifyResumeSnapshot = () => {
+    const originalState = fs.readFileSync(safeFile(root, stateRelative), 'utf8')
+    const originalTransaction = fs.readFileSync(safeFile(root, `${ep}/${transactionMarker}`), 'utf8')
+    if (sha(originalState) !== resume.value.expected_state_sha256) throw new AuthorJobError('AUTHOR_RESUME_STATE_SHA_DRIFT')
+    if (sha(originalTransaction) !== resume.value.expected_transaction_sha256) throw new AuthorJobError('AUTHOR_RESUME_TRANSACTION_SHA_DRIFT')
+    const previous = JSON.parse(originalState)
+    const transaction = JSON.parse(originalTransaction)
+    if (!previous || previous.schema_version !== AUTHOR_SCHEMA_VERSION || previous.episode !== ep ||
+        previous.air_date !== entry.air_date || previous.slot_type !== entry.slot_type ||
+        transaction.schema_version !== AUTHOR_SCHEMA_VERSION || transaction.episode !== ep ||
+        !AUTHOR_WINDOWS.some(w => w.id === previous.window) ||
+        !Number.isSafeInteger(previous.attempt) || previous.attempt < 1 ||
+        !Number.isSafeInteger(previous.model_calls) || previous.model_calls < 1 ||
+        !Array.isArray(previous.steps)) throw new AuthorJobError('AUTHOR_RESUME_SNAPSHOT_INVALID')
+    verifyResumeSources(previous)
+    return { alive: authorChildAlive(previous.child), previous, originalState, originalTransaction }
+  }
+  if (resume) {
+    const snapshot = verifyResumeSnapshot()
+    if (snapshot.alive) return { status: 'AUTHOR_GROUP_ALIVE', episode: ep, child: snapshot.previous.child }
+    const originalWindow = AUTHOR_WINDOWS.find(w => w.id === snapshot.previous.window)
+    window = { ...originalWindow, slug: `resume-${resume.value.authorization_id}` }
   }
   const base = {
     schema_version: AUTHOR_SCHEMA_VERSION, episode: ep, air_date: entry.air_date,
@@ -441,8 +528,9 @@ export async function runAuthorJob({
   }
 
   // 非本日／非週三週五／非本 job 的集／時窗外：一律不寫 state，不動任何檔。
-  if (role !== 'claude-code' || !['wed', 'fri'].includes(entry.slot_type) || entry.air_date !== clock.date ||
-    entry.slot_type !== clock.weekday || !['planned', 'in_production'].includes(entry.status) || window === null) {
+  if (role !== 'claude-code' || !['wed', 'fri'].includes(entry.slot_type) ||
+      !['planned', 'in_production'].includes(entry.status) ||
+      (!resume && (entry.air_date !== clock.date || entry.slot_type !== clock.weekday || window === null))) {
     return { ...base, status: 'NOT_DUE' }
   }
 
@@ -451,7 +539,9 @@ export async function runAuthorJob({
   if (['RECORDED_PROTECTED', 'RECORDING_STATE_BLOCKED', 'SKIPPED'].includes(observedBefore.state)) {
     return { ...base, status: observedBefore.state, errors: observedBefore.errors, next_action: observedBefore.next_action }
   }
-  const prior = readState()
+  const priorSnapshot = readStateSnapshot()
+  const prior = priorSnapshot.state
+  const priorFingerprint = priorSnapshot.sha256
   const sameWindow = prior?.episode === ep && prior?.window === window.id
   // 先處理交易與既有主筆狀態，再處理缺料等待。否則缺料期間會把外部 marker
   // 或仍在／剛中斷的 AUTHORING 靜音成 WAITING_SOURCE，失去交 Code 的警報。
@@ -473,7 +563,7 @@ export async function runAuthorJob({
     if (Number.isInteger(pgid) && pgid > 0) {
       try { process.kill(-pgid, 0); alive = true } catch (error) { alive = error.code !== 'ESRCH' }
     }
-    if (sameWindow || alive) {
+    if ((!resume && sameWindow) || alive) {
       return {
         ...base, status: alive ? 'AUTHOR_GROUP_ALIVE' : 'AUTHOR_INTERRUPTED',
         attempt: prior.attempt, model_calls: prior.model_calls ?? 0, child: prior.child ?? null,
@@ -487,7 +577,7 @@ export async function runAuthorJob({
   }
   // Retry deterministic prepare only after its tools or inputs changed. The
   // digest budget is episode-wide, including the 16:30/18:30 boundary.
-  const pendingPrepare = prior?.episode === ep &&
+  const pendingPrepare = !resume && prior?.episode === ep &&
     (['PREPARE_FAILED', 'PREPARING'].includes(prior?.status) || prior?.writing_prepare_pending === true)
   const prepareStates = ['WRITING_PREPARE_REQUIRED', 'WRITING_REQUIRED', 'WRITING_BINDING_BLOCKED']
   if (pendingPrepare && !ownMarker) {
@@ -521,7 +611,7 @@ export async function runAuthorJob({
   // 再被退才交 Code。退稿必須綁本版 input（pendingCodeRejection 四條件），舊版退稿不觸發。
   const sameWindowRevision = sameWindow && !pendingPrepare && observedBefore.state === 'SELF_REVIEWED_DRAFT' &&
     (prior.window_revision_calls ?? 0) < SAME_WINDOW_REVISION_LIMIT && Boolean(rejectionSource({ root, episode: ep, state: prior }))
-  if (sameWindow && ((prior.model_calls ?? 0) > 0 || pendingPrepare) && !retryPrepare && !sameWindowRevision) {
+  if (!resume && sameWindow && ((prior.model_calls ?? 0) > 0 || pendingPrepare) && !retryPrepare && !sameWindowRevision) {
     return { ...base, status: 'WINDOW_ATTEMPT_USED', attempt: prior.attempt, model_calls: prior.model_calls, previous_status: prior.status }
   }
   // 上游 brief／episode cowork 目錄尚未落地時，不能先取 writer guard。
@@ -552,7 +642,7 @@ export async function runAuthorJob({
   // ENOSPC 曾讓 16:30 的研究子程序消耗整個 window，後續只剩人工重跑。
   // 在取 guard／叫模型前先做同一台 Mac 的 volume preflight；低於門檻就明確等待，
   // 不花模型額度，也不留下半套 transaction。實際 ENOSPC 仍由 child exit 照實回報。
-  const needsModel = pendingPrepare || ['RESEARCH_REQUIRED', 'RESEARCH_REPAIR_REQUIRED', 'WRITING_PREPARE_REQUIRED', 'WRITING_REQUIRED', 'WRITING_REVIEW_REQUIRED'].includes(observedBefore.state)
+  const needsModel = resume || pendingPrepare || ['RESEARCH_REQUIRED', 'RESEARCH_REPAIR_REQUIRED', 'WRITING_PREPARE_REQUIRED', 'WRITING_REQUIRED', 'WRITING_REVIEW_REQUIRED'].includes(observedBefore.state)
     || (observedBefore.state === 'SELF_REVIEWED_DRAFT' && Boolean(rejectionSource({ root, episode: ep, state: prior })))
   if (needsModel) {
     const disk = diskSpaceCheck()
@@ -584,13 +674,48 @@ export async function runAuthorJob({
     throw error
   }
 
-  let state = sameWindow ? prior : {
+  // Revalidate under BOTH locks before consuming the one-shot authorization.
+  // Failure here must release only the guard acquired by this call, without
+  // modifying the previous state, transaction or consumption receipt.
+  let resumeReceipt = null
+  let resumeSnapshot = null
+  if (!resume && fingerprint(root, stateRelative) !== priorFingerprint) {
+    release({ podcastDirArg: root, episodeArg: ep, token: guard.token })
+    return { ...base, status: 'AUTHOR_STATE_DRIFT', next_action: '取 guard 前後 author state 改變；不覆寫其他 writer 結果，下一 tick 重讀。' }
+  }
+  if (resume) {
+    try {
+      readAuthority()
+      const snapshot = verifyResumeSnapshot()
+      if (snapshot.alive) throw new AuthorJobError('AUTHOR_RESUME_LIVE_CHILD')
+      const currentContract = loadEpisodeContract({ podcastDir: root, episodeArg: 'auto' })
+      const current = inspect({ podcastDir: root, episodeArg: ep, now: resumeNow() })
+      if (currentContract.episodeArg !== ep || JSON.stringify(currentContract.registry) !== JSON.stringify(entry) ||
+          !['planned', 'in_production'].includes(currentContract.registry.status) ||
+          !['WRITING_PREPARE_REQUIRED', 'WRITING_REQUIRED', 'WRITING_REVIEW_REQUIRED', 'SELF_REVIEWED_DRAFT'].includes(current.state)) {
+        throw new AuthorJobError(`AUTHOR_RESUME_SCOPE_BLOCKED ${current.state}`)
+      }
+      resumeReceipt = consumeResumeAuthority({ root, authority: resume,
+        originalState: snapshot.originalState, originalTransaction: snapshot.originalTransaction })
+      resumeSnapshot = snapshot.previous
+    } catch (error) {
+      release({ podcastDirArg: root, episodeArg: ep, token: guard.token })
+      throw error
+    }
+  }
+  let state = resume ? { ...resumeSnapshot, attempt: resumeSnapshot.attempt + 1, status: 'RESUMING',
+    steps: [...resumeSnapshot.steps],
+    model_usage_history: Array.isArray(resumeSnapshot.model_usage_history) ? [...resumeSnapshot.model_usage_history] : [],
+    resume_runs: [...(resumeSnapshot.resume_runs ?? []), { authorization_id: resume.value.authorization_id,
+      authority_sha256: resume.sha256, receipt: resumeReceipt, started_at: resumeNow().toISOString() }],
+  } : sameWindow ? prior : {
     ...base, status: 'STARTING', window: window.id, attempt: (prior?.episode === ep ? prior.attempt ?? 0 : 0) + 1,
     model_calls: 0, steps: [], started_at: now.toISOString(),
     // The 18:30 NOOP is a new window, not a new episode. Keep the actual
     // 16:30 usage receipt so the next tick cannot erase the cost baseline.
     model_usage: prior?.episode === ep ? prior.model_usage ?? {} : {},
     model_usage_history: prior?.episode === ep ? prior.model_usage_history ?? [] : [],
+    ...(prior?.resume_runs ? { resume_runs: prior.resume_runs } : {}),
     handled_rejection_sha256: prior?.episode === ep ? prior.handled_rejection_sha256 ?? null : null,
     // A failed or interrupted prepare stays pending even if reconcile or a
     // later repair receipt overwrites status. Only prepare exit 0 clears it.
@@ -609,13 +734,24 @@ export async function runAuthorJob({
   }
   // A new window may take over after the prior parent died mid-model. The
   // unfinished child is a real call even if no CLI usage footer survived.
-  if (prior?.episode === ep && prior.child && !prior.child.finished_at && !sameWindow &&
-      ['research', 'writing'].includes(prior.child.phase ?? prior.phase)) {
+  const priorCallPhase = prior?.child?.phase ?? prior?.phase
+  const accountedIndex = prior?.child?.usage_history_index
+  const childUsageAccounted = Number.isSafeInteger(accountedIndex) && accountedIndex >= 0 &&
+    Boolean(state.model_usage_history?.[accountedIndex]) &&
+    digest(state.model_usage_history[accountedIndex]) === prior.child.usage_history_sha256
+  const unfinishedModel = prior?.child ? !prior.child.finished_at : prior?.status === 'AUTHORING'
+  if (prior?.episode === ep && unfinishedModel && (!sameWindow || resume) && !childUsageAccounted &&
+      ['research', 'writing'].includes(priorCallPhase)) {
     state.model_usage_history.push({
       window: prior.window ?? null, attempt: prior.attempt ?? null,
-      phase: prior.child.phase ?? prior.phase ?? 'unknown',
+      phase: priorCallPhase,
       usage_status: 'missing_parent_died', usage: null,
     })
+    if (resume) {
+      const index = state.model_usage_history.length - 1
+      state.child = { ...(prior.child ?? {}), phase: priorCallPhase,
+        usage_history_index: index, usage_history_sha256: digest(state.model_usage_history[index]) }
+    }
   }
   // A zero-model preflight failure can retry in the same window. Do not carry
   // its stale error into a later successful receipt.
@@ -759,6 +895,12 @@ export async function runAuthorJob({
   }
   // 模型只在這裡被叫；attempt/AUTHORING 一定先落地再 spawn。
   const callModel = async (phase, briefText) => {
+    if (resume) {
+      assertResumeTime(resume.value, resumeNow())
+      verifyResumeSources(resumeSnapshot)
+      if (phase !== 'writing' || state.model_calls !== prior.model_calls) throw new AuthorJobError('AUTHOR_RESUME_CALL_LIMIT')
+      briefText = `本次一次性補寫授權（只供範圍核對，不覆蓋方法或來源 gate）：${JSON.stringify(resume.value)}\n${briefText}`
+    }
     const logRelative = `data/author-jobs/${ep}/attempt-${state.attempt}-${window.slug}-${phase}.log`
     const briefFile = path.join(jobDir, `brief-${state.attempt}-${window.slug}-${phase}.md`)
     const sourceRelative = `${ep}/cowork/brief.${phase}.json`
@@ -788,6 +930,7 @@ export async function runAuthorJob({
     // source freeze. A failure before the model is invoked rolls back only the
     // freeze created by this call; an existing research freeze is never stolen.
     const callsBefore = state.model_calls ?? 0
+    const usageHistoryBefore = (state.model_usage_history ?? []).length
     let frozenHere = false
     let runnerCalled = false
     try {
@@ -834,6 +977,19 @@ export async function runAuthorJob({
       }
       if (tracksAudience) noteAudienceProducer(phase, logRelative, audienceBefore)
     } catch (error) {
+      if (resume && runnerCalled && (state.model_usage_history ?? []).length === usageHistoryBefore) {
+        const usage = { status: 'UNAVAILABLE' }
+        state.model_usage = { ...(state.model_usage ?? {}), [phase]: usage }
+        state.model_usage_history = [...(state.model_usage_history ?? []), {
+          window: window.id, attempt: state.attempt, phase, usage, usage_status: 'runner_failed',
+        }]
+        if (state.child) {
+          const index = state.model_usage_history.length - 1
+          state.child = { ...state.child, usage_history_index: index,
+            usage_history_sha256: digest(state.model_usage_history[index]) }
+        }
+        record(`author-${phase}-interrupted`, { error: error.message, log: logRelative, usage })
+      }
       if (!runnerCalled) {
         state.model_calls = callsBefore
         if (frozenHere) {
@@ -858,6 +1014,15 @@ export async function runAuthorJob({
     // It is still an unfinished transaction across the 16:30/18:30 boundary.
     // Re-run the deterministic prepare before any writing model, and never
     // fall back to research if the post-lock inspection changed underneath us.
+    if (resume) {
+      // Reuse the same deterministic prepare and writer, including all source
+      // binding and post-model self-review checks. No research call is allowed.
+      persist()
+      if (!['WRITING_PREPARE_REQUIRED', 'WRITING_REQUIRED', 'WRITING_REVIEW_REQUIRED', 'SELF_REVIEWED_DRAFT'].includes(observed.state)) {
+        throw new AuthorJobError(`AUTHOR_RESUME_SCOPE_BLOCKED ${observed.state}`)
+      }
+      observed = { state: 'WRITING_PREPARE_REQUIRED' }
+    }
     if (pendingPrepare) {
       // Old receipts have no historical digest. Capture a baseline under the
       // guard, but never claim that a repair happened without that evidence.
@@ -924,7 +1089,7 @@ export async function runAuthorJob({
       const beforePrepare = authorPrepareDigest({ podcastDir: root, episode: ep })
       // Recheck under the guard: a changed input seen before acquire may have
       // reverted. Consume this digest durably before starting any child.
-      if ((state.prepare_digests ?? []).includes(beforePrepare.sha256)) {
+      if (!resume && (state.prepare_digests ?? []).includes(beforePrepare.sha256)) {
         state.status = 'PREPARE_RECOVERY_BLOCKED'; state.reason = 'PREPARE_DIGEST_UNCHANGED'
         persist(); return state
       }
@@ -971,6 +1136,7 @@ export async function runAuthorJob({
       state.source_sha256.writing_brief = fingerprint(root, `${ep}/cowork/brief.writing.json`)
     }
 
+    if (resume && observed.state === 'SELF_REVIEWED_DRAFT') observed = { state: 'WRITING_REVIEW_REQUIRED' }
     if (observed.state === 'SELF_REVIEWED_DRAFT') {
       const rejection = rejectionSource({ root, episode: ep, state })
       if (!rejection) {
@@ -1057,6 +1223,11 @@ export async function runAuthorJob({
     return state
   } finally {
     // group 還活著就不釋鎖：釋鎖等於把一個還在寫 staged 的孫程序放進無保護狀態。
+    if (resume && authorChildAlive(state?.child)) {
+      state.status = 'AUTHOR_GROUP_ALIVE'
+      state.next_action = 'child PID／PGID 仍存活；保留 session guard 與 transaction，不自動接管。'
+      persist()
+    }
     if (guard && state?.status !== 'AUTHOR_GROUP_ALIVE') {
       try {
         release({ podcastDirArg: root, episodeArg: ep, token: guard.token })
@@ -1078,14 +1249,25 @@ export async function runAuthorJob({
   }
 }
 
+export function parseAuthorArgs(args) {
+  if (args.length === 0) return {}
+  if (args.length === 1 && args[0] === '--check') return { check: true }
+  if (args.length === 4 && args[0] === '--resume-authority' && args[2] === '--authority-sha256' &&
+      args[1] && !args[1].startsWith('--') && /^[a-f0-9]{64}$/u.test(args[3])) {
+    return { resumeAuthorityFile: args[1], resumeAuthoritySha256: args[3] }
+  }
+  throw new AuthorJobError('只接受 --check 或 --resume-authority <JSON> --authority-sha256 <SHA256>；補寫須有本次本人原文授權')
+}
+
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   try {
-    const rest = process.argv.slice(2).filter(a => a !== '--check')
-    if (rest.length) throw new AuthorJobError('只接受 --check；正式執行由 launchd job 觸發')
-    const result = await runAuthorJob({ check: process.argv.includes('--check') })
+    const options = parseAuthorArgs(process.argv.slice(2))
+    const result = await runAuthorJob(options)
     // launchd 的 author.out.log 供後續機器對帳；維持一行一筆 JSON。
     console.log(JSON.stringify(result))
-    if (!result.read_only && /FAILED|BLOCKED|STUCK|ALIVE|INTERRUPTED|REPAIR_REQUIRED|PRESENT|BUSY|WAITING_DISK_SPACE/u.test(result.status)) process.exitCode = 1
+    if (['PRODUCTION_BUSY', 'AUTHOR_WORKER_BUSY'].includes(result.status)) process.exitCode = 75
+    else if (options.resumeAuthorityFile && result.status !== 'SELF_REVIEWED_DRAFT') process.exitCode = 1
+    else if (!result.read_only && /FAILED|BLOCKED|STUCK|ALIVE|INTERRUPTED|REPAIR_REQUIRED|PRESENT|BUSY|WAITING_DISK_SPACE/u.test(result.status)) process.exitCode = 1
   } catch (error) {
     console.error(`AUTHOR_JOB_BLOCKED ${error.message}`)
     process.exitCode = 2

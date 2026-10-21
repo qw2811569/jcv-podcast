@@ -19,11 +19,12 @@ async function waitGroupGone(pgid, graceMs) {
 }
 
 export function runChild(file, args, { cwd, log, env = process.env, timeoutMs = 20 * 60_000,
-  groupGraceMs = 15_000, onSpawn = () => {} } = {}) {
+  groupGraceMs = 15_000, onSpawn = () => {}, inheritedFd = null } = {}) {
   return new Promise(resolve => {
     const fd = fs.openSync(log, 'a', 0o600)
     let child
-    try { child = spawn(file, args, { cwd, env, detached: true, stdio: ['ignore', fd, fd] }) }
+    try { child = spawn(file, args, { cwd, env, detached: true,
+      stdio: ['ignore', fd, fd, ...(inheritedFd === null ? [] : [inheritedFd])] }) }
     finally { fs.closeSync(fd) }
     const pgid = child.pid ?? null
     let spawnError = null
@@ -34,7 +35,7 @@ export function runChild(file, args, { cwd, log, env = process.env, timeoutMs = 
     }
     let expired = false
     let settled = false
-    const timer = spawnError ? null : setTimeout(() => {
+    const timer = spawnError || timeoutMs === null ? null : setTimeout(() => {
       expired = true
       if (!pgid) return
       try { process.kill(-pgid, 'SIGTERM') } catch {}

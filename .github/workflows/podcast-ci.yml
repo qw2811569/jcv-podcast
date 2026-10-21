@@ -1,17 +1,6 @@
-# Minimal GitHub-hosted CI for P3 (owner 2026-10-13: use the free monthly
-# minutes first; CI does not run on the staging VM or a new VM). The 2,000
-# free minutes are shared by every private repo of the account, so this job
-# runs only the fast, checkout-independent tests (about 1-2 minutes):
-#   - npm run test:ci: the runtime test files that pass on a clean checkout
-#     and finish in a few seconds each;
-#   - the Python unit test modules under podcast/tests that pass on a clean
-#     checkout (160 of 214 tests).
-# The full runtime suite (npm run test:podcast-runtime, about 15 minutes)
-# stays a local gate before every commit. These files need untracked
-# episode/runtime data and are local-only: run-podcast-author-job,
-# run-research-mainline-job, ep62-reselection, biaotai-seat-policy,
-# biaotai-legacy-comparison, biaotai-scanner-history, and the Python modules
-# test_biaotai_company_profile_replay and test_biaotai_r065.
+# P3 fast CI: dedicated VM by default after hosted minutes are exhausted.
+# Set repo variable CI_HOSTED_AVAILABLE=true to use hosted minutes again.
+# Full runtime tests remain the existing local gate.
 name: podcast-ci
 
 on:
@@ -20,6 +9,7 @@ on:
     paths:
       - 'podcast/tools/**'
       - 'podcast/tests/**'
+      - 'scripts/ci/**'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/podcast-ci.yml'
@@ -27,6 +17,7 @@ on:
     paths:
       - 'podcast/tools/**'
       - 'podcast/tests/**'
+      - 'scripts/ci/**'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/podcast-ci.yml'
@@ -41,7 +32,7 @@ permissions:
 
 jobs:
   fast:
-    runs-on: ubuntu-latest
+    runs-on: ${{ vars.CI_HOSTED_AVAILABLE == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
@@ -56,12 +47,16 @@ jobs:
         with:
           python-version: '3.12'
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install Chromium for the real browser regressions
+        run: npx --no-install playwright install chromium
       - run: npm run -s test:ci
       - run: >-
           python3 -m unittest
           test_backtest_biaotai_q34 test_biaotai_issued_shares_mutation
-          test_biaotai_official_fetcher_transport test_biaotai_policy_ledger
+          test_biaotai_official_fetcher_transport test_biaotai_flow_cache test_biaotai_policy_ledger
           test_fetch_us_market test_pre_spike_chip_study
           test_public_release_context test_q2_provenance_parity
           test_scan_biaotai_quadrants test_scan_biaotai_returns
         working-directory: podcast/tests
+      - name: P3 CI admission guards
+        run: python3 -m unittest discover -s scripts/ci -p 'test_*.py'

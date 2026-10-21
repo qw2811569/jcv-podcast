@@ -773,7 +773,6 @@ const audienceHashAttribute = audienceCheckpoint
 const rankingHtml = `<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="sector-board-sha256" content="${scanHash}">${editorialHashMeta}<style>
 
 @font-face{font-family:'Noto Sans TC Local';src:url('${localFontUrl}') format('truetype');font-style:normal;font-weight:100 900;font-display:block}
-@font-face{font-family:'Noto Sans TC';src:url('${cardFontUrl('NotoSansTC-VariableFont_wght.ttf')}');font-weight:100 900}
 @font-face{font-family:'Noto Serif TC';src:url('${cardFontUrl('NotoSerifTC-VariableFont_wght.ttf')}');font-weight:100 900}
 @font-face{font-family:'Gloock';src:url('${cardFontUrl('Gloock-Regular.ttf')}');}
 @font-face{font-family:'PlexMono';src:url('${cardFontUrl('IBMPlexMono-Regular.ttf')}');}
@@ -835,7 +834,7 @@ body{background:#cfc8ba;font-family:"Noto Sans TC Local",sans-serif;padding:40px
 .foot span{white-space:nowrap}.foot .legend{grid-column:1;grid-row:1}.foot .scope{grid-column:2;grid-row:1}.foot .disclaimer{grid-column:1;grid-row:2}.foot .source{grid-column:2;grid-row:2}.foot b{font-family:'PlexMonoB';color:var(--gloss)}
 .card.editorial .foot{margin-top:10px;padding-top:9px;font-size:15px;letter-spacing:.2px;column-gap:16px;row-gap:5px}
 </style></head><body>
-<div class="card${editorial || presentation ? ' editorial' : ''}" id="card" data-role="sector_board" data-verdict-mode="${verdictMode}" data-episode="${episode.label}" data-source-sha256="${scanHash}" data-bar-scale="absolute-return-shared" data-bar-scale-max="${barScaleMax.toFixed(precision)}"${editorialHashAttribute}${audienceHashAttribute}><div class="wm">韭菜之聲</div>
+<div class="card${editorial || presentation ? ' editorial' : ''}" id="card" data-role="sector_board" data-verdict-mode="${verdictMode}" data-episode="${episode.label}" data-source-sha256="${scanHash}" data-bar-scale="absolute-return-shared" data-bar-scale-max="${barScaleMax}"${editorialHashAttribute}${audienceHashAttribute}><div class="wm">韭菜之聲</div>
   <div class="meta"><span><b>韭菜之聲</b> ${episode.label}</span><span>${cardName} · 截至 <b style="font-family:'PlexMonoB';color:var(--ink)">${asOfLabel}</b></span></div>
   <div class="chap" data-trading-days="${sessionDates.length}"><span class="ix">①</span> ${escapeHtml(title)}</div>
   <div class="sub" data-claim="${escapeHtml(primaryClaim)}">${escapeHtml(subtitle)}</div>

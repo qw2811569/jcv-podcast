@@ -28,7 +28,7 @@ function makeFixture(t, episode = 46) {
     path.join(sourceTools, 'lib', 'audience-tone-contract.mjs'),
     path.join(libDir, 'audience-tone-contract.mjs'),
   )
-  for (const moduleName of ['bound-method-snapshots.mjs', 'bound-method-roles.mjs']) {
+  for (const moduleName of ['bound-method-snapshots.mjs', 'bound-method-snapshots-read.mjs', 'bound-method-roles.mjs']) {
     fs.copyFileSync(path.join(sourceTools, 'lib', moduleName), path.join(libDir, moduleName))
   }
   fs.copyFileSync(

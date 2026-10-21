@@ -1,0 +1,2579 @@
+{
+  "snapshot": "source-r1; before adversarial refinements",
+  "command": "npm test",
+  "exit": 1,
+  "node": {
+    "tests": 4400,
+    "pass": 4030,
+    "fail": 370
+  },
+  "python": {
+    "tests": 221,
+    "errors": 5
+  },
+  "log_sha256": "76e1b18b23b9911459b4819577683b0393aeee90138b1772f111c23b48c61829",
+  "node_failure_groups": [
+    {
+      "location": "podcast/tools/biaotai-legacy-comparison.test.mjs:1:1",
+      "names": [
+        "podcast/tools/biaotai-legacy-comparison.test.mjs (193.657044ms)"
+      ],
+      "error": "see full log"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:208:1",
+      "names": [
+        "每週台股大小事豁免只認 exact HTML marker＋h1＋唯一 deliverables role，資料夾名與註解都不能冒用 (184.77704ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:346:1",
+      "names": [
+        "EP46 卡收據必綁 audience snapshot、封面停留證據、四份必讀檔與 CARD-AUD-01 (130.881229ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:408:1",
+      "names": [
+        "mutation witness (a)：carousel_scopes 指向不存在系列目錄必紅 (112.896491ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:418:1",
+      "names": [
+        "EP48 current 系列漏明文 binding 必紅，不能把忘填當成 episode fallback (98.998256ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:428:1",
+      "names": [
+        "mutation witness (b)：兩組卡中一組明文 episode 但內容不符，CARD-AUD-01 blocked 必紅 (158.621388ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:447:1",
+      "names": [
+        "mutation witness (c)：兩組卡逐系列正確 episode／override binding 才綠 (162.184875ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:461:1",
+      "names": [
+        "EP48 實際有卡時，漏 planned_outputs=carousel 不得關掉 scope gate (243.526986ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:473:1",
+      "names": [
+        "EP48 PNG/JPG-only carousel 仍須 scope binding 並綁進 receipt (155.609302ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:492:1",
+      "names": [
+        "真實系列目錄可命名為根目錄卡，不與虛擬 root scope 混淆 (154.202162ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:510:1",
+      "names": [
+        "系列目錄名 __proto__ 不得污染 scope table 或繞成 N/A (155.877663ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /沒有 card-process-receipt\\.json — 1 個系列/. Input:"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:533:1",
+      "names": [
+        "EP45 保持 legacy 相容，不要求新增 audience 欄 (95.225434ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:556:1",
+      "names": [
+        "深兩層以上與大小寫 .HTM 仍會形成 scope，不得用路徑或副檔名繞過 (150.600288ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:569:1",
+      "names": [
+        "episode root symlink 與非 ep token 都不得觸發 --init 寫入 (128.151549ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:585:1",
+      "names": [
+        "structured status mutation witness：blocked 必紅，僅改成 pass 後必綠 (100.11253ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:623:1",
+      "names": [
+        "structured item status 採 closed enum，n_a 必須留下 note (96.193717ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:684:1",
+      "names": [
+        "legacy 字串 EP47 前警告但可過，EP48 起拒收 (99.580412ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:711:1",
+      "names": [
+        "EP58 圖卡製程收據必審當集方法快照；root 標籤不能冒充 (187.327878ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:802:1",
+      "names": [
+        "EP60 升格後：草稿收據失效；--release-rebind 預寫後仍紅，兩份當版復核簽同一 digest 才 PASS (150.796069ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:830:1",
+      "names": [
+        "EP60 升格後當版復核反例：digest 不符、同一 provider、REJECT、事後拿掉 transition 都紅 (92.477121ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:864:1",
+      "names": [
+        "EP60 --release-rebind 拒絕：HTML 差異不只 marker、release 未 FROZEN、證據路徑不合法、已預寫不同證據 (93.924522ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:891:1",
+      "names": [
+        "EP60 --release-rebind 拒絕：草稿收據沒綁雙方接受的草稿 HTML 或本身不完整，不搬到升格版 (101.934424ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:950:1",
+      "names": [
+        "EP61 卡面多 EPS 情境走真 CLI：來源完整可過，換年度被擋 (100.965051ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:962:1",
+      "names": [
+        "EP61 非估值卡：沒談未來股價就不要求估值底稿 (108.734707ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:968:1",
+      "names": [
+        "EP61 估值卡：底稿只有一句「前瞻／同業／歷史」關鍵字必紅 (151.224923ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:979:1",
+      "names": [
+        "EP61 估值卡：同業只有 TTM 必紅，換成同期間同業的完整底稿才綠 (114.075547ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /audience brief 未過：method_by_subject\\[0\\]\\.peers 沒有任何一家與 forward\\.period=FY2027 同期間/u. Input:"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:993:1",
+      "names": [
+        "EP61 卡旁的新聞原文快照（raw／sources）寫了目標價，不算我們的卡面主張 (100.744264ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:1015:1",
+      "names": [
+        "EP61 估值卡：底稿只有世芯，卡面講創意、講沒登記的股票、或世芯價錢對不上，都紅 (115.42481ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-process-audience.test.mjs:1029:1",
+      "names": [
+        "EP61 估值卡：註明日期的舊目標價回顧不當新主張，跟同一張卡的情境價一起過 (185.961531ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-qa-population.test.mjs:374:1",
+      "names": [
+        "EP50 opt-in browser gate：不可拆短語與數詞量詞跨實際行框時 FAIL，正常同列 PASS (16572.667913ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: === 卡面視覺 QA（EP50）==="
+    },
+    {
+      "location": "podcast/tools/check-card-qa-population.test.mjs:395:1",
+      "names": [
+        "固定下週族群表態：卡③、卡④ q-stock、frozen formal calls exact 相等才綠 (5008.247839ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: === 卡面視覺 QA（EP50）==="
+    },
+    {
+      "location": "podcast/tools/check-card-qa-population.test.mjs:457:1",
+      "names": [
+        "固定下週族群表態：副標只能有一段橘色關鍵短語 (20546.336022ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: === 卡面視覺 QA（EP50）==="
+    },
+    {
+      "location": "podcast/tools/check-card-qa-population.test.mjs:483:1",
+      "names": [
+        "hybrid production branch：卡面埋伏數偏離 Q1 roster 時必紅 (10045.599742ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: === 卡面視覺 QA（EP50）==="
+    },
+    {
+      "location": "podcast/tools/check-card-qa-population.test.mjs:555:1",
+      "names": [
+        "hybrid production branch：公開卡出現策略、尺規或門檻文字必紅 (11250.703678ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: === 卡面視覺 QA（EP50）==="
+    },
+    {
+      "location": "podcast/tools/check-card-qa-population.test.mjs:579:1",
+      "names": [
+        "hybrid production branch：CSS pseudo-content 出現策略或尺規文字必紅 (9423.057699ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: === 卡面視覺 QA（EP50）==="
+    },
+    {
+      "location": "podcast/tools/check-card-qa-population.test.mjs:607:1",
+      "names": [
+        "hybrid production branch：role 子樹外的 CSS pseudo-content 疊進卡面也必紅 (10786.986979ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: === 卡面視覺 QA（EP50）==="
+    },
+    {
+      "location": "podcast/tools/check-card-qa-population.test.mjs:632:1",
+      "names": [
+        "hybrid production branch：公開表面會攔 visibility 翻回與 role 外 DOM 文案 (10360.149858ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: === 卡面視覺 QA（EP50）==="
+    },
+    {
+      "location": "podcast/tools/check-card-qa-population.test.mjs:671:1",
+      "names": [
+        "hybrid production branch：QA 外距帶在出圖位移後也不得藏 DOM 或 pseudo 文案 (10461.663699ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: === 卡面視覺 QA（EP50）==="
+    },
+    {
+      "location": "podcast/tools/check-card-qa-population.test.mjs:709:1",
+      "names": [
+        "hybrid production branch：會自行繪字或載入文字圖片的表面一律必紅 (10601.710447ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: === 卡面視覺 QA（EP50）==="
+    },
+    {
+      "location": "podcast/tools/check-card-qa-population.test.mjs:739:1",
+      "names": [
+        "hybrid production branch：URL pseudo 依實際可見性攔漏但不得假紅 (10711.915411ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: === 卡面視覺 QA（EP50）==="
+    },
+    {
+      "location": "podcast/tools/check-card-qa-population.test.mjs:792:1",
+      "names": [
+        "hybrid production branch：layout.text 遺漏的 direct glyph 與新 pseudo 一律必紅 (9888.213834ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: === 卡面視覺 QA（EP50）==="
+    },
+    {
+      "location": "podcast/tools/check-card-qa-population.test.mjs:838:1",
+      "names": [
+        "hybrid production branch：四碼代號須有正向字元排列與正面 quad 幾何見證 (7463.740229ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: === 卡面視覺 QA（EP50）==="
+    },
+    {
+      "location": "podcast/tools/check-card-qa-population.test.mjs:962:1",
+      "names": [
+        "hybrid production branch：open／closed Shadow DOM 以同一快照 fail-closed (8325.447883ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: === 卡面視覺 QA（EP50）==="
+    },
+    {
+      "location": "podcast/tools/check-card-qa-population.test.mjs:1031:1",
+      "names": [
+        "hybrid production branch：所有 computed style 的 URL paint 都必須 fail-closed (9083.898117ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: === 卡面視覺 QA（EP50）==="
+    },
+    {
+      "location": "podcast/tools/check-card-qa-population.test.mjs:1071:1",
+      "names": [
+        "hybrid production branch：CSS quoted strings 不得誤判成 paint function (7492.785619ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: === 卡面視覺 QA（EP50）==="
+    },
+    {
+      "location": "podcast/tools/check-card-qa-population.test.mjs:1092:1",
+      "names": [
+        "hybrid production branch：策略結構偷放回公開卡必紅 (6424.851501ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: === 卡面視覺 QA（EP50）==="
+    },
+    {
+      "location": "podcast/tools/check-card-qa-population.test.mjs:1152:1",
+      "names": [
+        "hybrid production branch：card-data 卡②報酬時計必須綁 verdicts.computed.json canonical return_basis，不能沿用 card-data 自宣 (6618.923143ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: === 卡面視覺 QA（EP50）==="
+    },
+    {
+      "location": "podcast/tools/check-card-qa-population.test.mjs:1240:1",
+      "names": [
+        "固定下週族群表態：forecast role 可見四碼代號不在 frozen calls 必紅，日期年份不誤判 (61750.953217ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: === 卡面視覺 QA（EP50）==="
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:252:1",
+      "names": [
+        "published reconciliation 先 exact 驗 snapshot，再留下 no-rerender/no-provenance receipt (154.068356ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:273:1",
+      "names": [
+        "reconciliation 後 source 漂移仍要紅，不能因為是追認模式就放行 (138.824057ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:284:1",
+      "names": [
+        "issuance snapshot 的 PNG hash 不相符時不得寫追認 receipt (131.173773ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /RECONCILE 中止.*sha256／bytes 不一致/. Input:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:294:1",
+      "names": [
+        "追認參數缺任一欄都 fail closed (133.570935ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:301:1",
+      "names": [
+        "追認 reviewer／confirmed-by／reason 不接受 invisible-only audit identity (172.040842ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:319:1",
+      "names": [
+        "正確 fixture：非空 source population record 後 verify 為綠 (174.07178ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:328:1",
+      "names": [
+        "EP50+ 首次 record 寫入 schema、空 audit、exact card role 與 shared path set (174.63826ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:345:1",
+      "names": [
+        "EP49-like legacy receipt 只缺 gate-owned deliverables.json 時 verify 綠且不改 receipt (231.919081ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:369:3",
+      "names": [
+        "legacy receipt 缺 market-pack 仍必須紅 (292.681106ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:369:3",
+      "names": [
+        "legacy record 後真正新增其他 source 仍必須紅 (168.718139ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:387:1",
+      "names": [
+        "schema2 receipt 缺 deliverables.json 必須紅 (177.705216ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:400:1",
+      "names": [
+        "episode 入口拒絕 path/absolute/uppercase/leading-zero/dot/symlink aliases 且不改 receipt (180.827715ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:418:1",
+      "names": [
+        "mutation：同一個 @font-face file URL 的 binary bytes 被替換時 verify 必紅 (294.918824ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:446:1",
+      "names": [
+        "font rebaseline 缺 reason 或 reviewer 時 fail closed，不能寫 receipt (270.346462ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:468:1",
+      "names": [
+        "顯式 font rebaseline 會留下 before／after audit，後續相同基準 record 為 idempotent (200.844818ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:507:1",
+      "names": [
+        "無 font SHA 漂移時拒絕假的 --font-rebaseline，首次普通 record 不受影響 (164.177874ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:529:3",
+      "names": [
+        "font rebaseline audit 不接受 variation selector U+FE0F 冒充可見 reason／reviewer (250.498133ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:529:3",
+      "names": [
+        "font rebaseline audit 不接受 combining acute U+0301 冒充可見 reason／reviewer (222.349521ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:529:3",
+      "names": [
+        "font rebaseline audit 不接受 combining grapheme joiner U+034F 冒充可見 reason／reviewer (336.83554ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:560:3",
+      "names": [
+        "EP50 writer/verify 共用 visible identity，拒絕 zero width space U+200B (372.714394ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:560:3",
+      "names": [
+        "EP50 writer/verify 共用 visible identity，拒絕 variation selector U+FE0F (280.357186ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:560:3",
+      "names": [
+        "EP50 writer/verify 共用 visible identity，拒絕 combining acute U+0301 (194.680261ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:560:3",
+      "names": [
+        "EP50 writer/verify 共用 visible identity，拒絕 combining grapheme joiner U+034F (205.227851ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:560:3",
+      "names": [
+        "EP50 writer/verify 共用 visible identity，拒絕 Hangul choseong filler U+115F (145.884613ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:560:3",
+      "names": [
+        "EP50 writer/verify 共用 visible identity，拒絕 Hangul jungseong filler U+1160 (180.119018ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:560:3",
+      "names": [
+        "EP50 writer/verify 共用 visible identity，拒絕 Hangul filler U+3164 (213.739669ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:560:3",
+      "names": [
+        "EP50 writer/verify 共用 visible identity，拒絕 halfwidth Hangul filler U+FFA0 (151.433147ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:593:3",
+      "names": [
+        "font URL query 改寫仍是同一實體 path，普通 record 不得洗 SHA (431.106082ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:593:3",
+      "names": [
+        "font URL fragment 改寫仍是同一實體 path，普通 record 不得洗 SHA (220.793894ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:629:1",
+      "names": [
+        "同一實體 font 漂移時同步增減另一 font，仍須授權且 audit 保留完整集合 (155.448118ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:683:1",
+      "names": [
+        "完整換成全新 font path 也不得用普通 record 洗 baseline (300.031554ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:709:1",
+      "names": [
+        "只新增一個 font 也必須 font rebaseline (597.286547ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:738:1",
+      "names": [
+        "只移除一個 font 也必須 font rebaseline (325.118599ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:767:1",
+      "names": [
+        "reconcile-published 也不能繞過 font replacement，授權後保留既有 audit history (340.460124ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:819:1",
+      "names": [
+        "recorded shared renderer 項目從 current expected set 消失時必紅 (491.059739ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:840:1",
+      "names": [
+        "deliverables cards 路徑改變必視為 source drift (210.440955ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:870:3",
+      "names": [
+        "EP50 card role unmapped 必須 fail closed (196.449635ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:870:3",
+      "names": [
+        "EP50 card role duplicate 必須 fail closed (250.397406ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:870:3",
+      "names": [
+        "EP50 card role role remap 必須 fail closed (270.028819ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:885:1",
+      "names": [
+        "EP50 current 新增 shared dependency path 也必須紅 (329.140049ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:909:3",
+      "names": [
+        "EP50 schema2 shared 刪除 hash entry 必須 verify/record fail closed (250.387176ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:909:3",
+      "names": [
+        "EP50 schema2 shared duplicate path 必須 verify/record fail closed (233.18792ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:927:1",
+      "names": [
+        "EP50 receipt card 重複列入時不得用 Map collapse 冒充一對一 (306.861954ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:946:3",
+      "names": [
+        "EP50 audit history 刪除必須紅 (252.963601ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:946:3",
+      "names": [
+        "EP50 audit history 重排必須紅 (157.35257ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:946:3",
+      "names": [
+        "EP50 audit history 斷鏈必須紅 (206.05979ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:962:1",
+      "names": [
+        "working receipt 被 rm 時以 git HEAD 為 oracle，普通 record 不能洗 font transition (252.139495ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:989:1",
+      "names": [
+        "legacy HEAD/working 無 font_files 時合法 rebaseline 明列 before=[] 且可 verify (232.678886ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1017:1",
+      "names": [
+        "--recover-legacy-font-bootstrap 永遠拒絕且 receipt bytes 不變 (160.096474ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1046:1",
+      "names": [
+        "retrospective receipt 不得被 plain --record 降級 (173.476145ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1062:1",
+      "names": [
+        "git HEAD 與 working 都是 retrospective 時 verify 必須綠，不得誤報 provenance downgrade (144.14372ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1089:1",
+      "names": [
+        "git HEAD retrospective 即使 working 換回普通 receipt，plain record 仍拒絕 (290.185128ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1109:1",
+      "names": [
+        "git HEAD schema2 而 working receipt 降級時 record/reconcile 都拒絕 (184.014262ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1127:1",
+      "names": [
+        "retrospective superseded immediate prior 必須保留 history prefix 與 font handoff (119.110086ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1164:1",
+      "names": [
+        "malformed working prior 對 record 與 reconcile 都 fail closed (131.247536ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1180:3",
+      "names": [
+        "weekly_taiwan_watch 的 shared renderer 內容漂移必須讓 receipt 失效 (135.639651ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1180:3",
+      "names": [
+        "weekly_event_review 的 shared renderer 內容漂移必須讓 receipt 失效 (156.971082ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1201:1",
+      "names": [
+        "EP50 普通 record 不得洗掉 episode-local renderer 漂移 (158.252458ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1218:1",
+      "names": [
+        "EP50 顯式 renderer rebaseline 以兩份 review 與 current gates append audit 後 verify 通過 (217.057687ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1263:1",
+      "names": [
+        "EP50 合法 renderer audit 的 subject 或 subject_sha256 被手改後 verify 必紅 (139.24863ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1300:1",
+      "names": [
+        "EP50 renderer rebaseline 不得把 shared renderer 檔案刪除洗成 absent baseline (229.4214ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1320:1",
+      "names": [
+        "EP50 renderer rebaseline no-op 必須拒絕且 receipt bytes 不變 (143.499759ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1335:1",
+      "names": [
+        "EP50 renderer rebaseline 缺 reason 必須拒絕且 receipt bytes 不變 (263.364043ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1343:1",
+      "names": [
+        "EP50 renderer rebaseline 只有一份 evidence 必須拒絕且 receipt bytes 不變 (133.891856ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1374:3",
+      "names": [
+        "EP50 renderer rebaseline 兩份同 family 必須拒絕且 receipt bytes 不變 (385.435296ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1374:3",
+      "names": [
+        "EP50 renderer rebaseline 同檔重複 必須拒絕且 receipt bytes 不變 (282.891106ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1374:3",
+      "names": [
+        "EP50 renderer rebaseline subject SHA 竄改 必須拒絕且 receipt bytes 不變 (381.769423ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1374:3",
+      "names": [
+        "EP50 renderer rebaseline DECISION BLOCK 必須拒絕且 receipt bytes 不變 (227.651943ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1392:3",
+      "names": [
+        "EP50 renderer rebaseline visual-signoff gate exit 1 必須拒絕且 receipt bytes 不變 (213.947531ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1392:3",
+      "names": [
+        "EP50 renderer rebaseline card-process gate exit 1 必須拒絕且 receipt bytes 不變 (168.454625ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1403:1",
+      "names": [
+        "EP50 renderer rebaseline 同時新增 shared dependency path 必須拒絕且 receipt bytes 不變 (315.608221ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1419:1",
+      "names": [
+        "EP50 renderer rebaseline 不得豁免 role remap (215.218195ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1430:1",
+      "names": [
+        "EP50 renderer review subject 後發生 unrelated source drift 必須拒絕且 receipt bytes 不變 (164.99039ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1446:1",
+      "names": [
+        "EP50 renderer rebaseline 不得豁免 font drift (147.211769ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1457:1",
+      "names": [
+        "mutation：非空 cards + current/receipt source population 都是 0 時必紅 (170.603139ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1473:1",
+      "names": [
+        "mutation：HTML/receipt 仍在但 rendered cards 全刪，不得退回 N/A (136.11049ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1597:1",
+      "names": [
+        "EP52 合法新增第二、三組卡：普通 record 被當 prior drift，--scope-extend 是唯一 append-only 出口 (149.886716ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1660:1",
+      "names": [
+        "EP52 scope 擴充後把新增卡手填進 prior 洗掉 transition，verify 必紅 (144.648416ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1675:1",
+      "names": [
+        "EP52 scope 擴充的 subject 被手改後 verify 必紅 (147.721434ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1731:3",
+      "names": [
+        "EP52 scope 擴充拒絕：刪掉一張 prior 卡 (226.650227ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1731:3",
+      "names": [
+        "EP52 scope 擴充拒絕：把 prior 卡換 role (132.00327ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1731:3",
+      "names": [
+        "EP52 scope 擴充拒絕：往既有 scope 塞雜圖 (163.383269ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1731:3",
+      "names": [
+        "EP52 scope 擴充拒絕：既有資料源漂移 (159.198382ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1731:3",
+      "names": [
+        "EP52 scope 擴充拒絕：既有卡 HTML 漂移 (205.147017ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1731:3",
+      "names": [
+        "EP52 scope 擴充拒絕：既有 episode-local renderer 漂移 (186.703933ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1731:3",
+      "names": [
+        "EP52 scope 擴充拒絕：新 scope 少產一張已宣告的卡 (178.345421ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1731:3",
+      "names": [
+        "EP52 scope 擴充拒絕：新 scope 多出未宣告的雜圖 (272.211609ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1731:3",
+      "names": [
+        "EP52 scope 擴充拒絕：新增資料源落在既有 scope (163.136334ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1751:1",
+      "names": [
+        "EP52 scope 擴充不得夾帶 prior 卡圖像素改變（真實 RGBA 改一個 pixel） (270.261552ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1767:1",
+      "names": [
+        "EP52 scope 擴充：prior 卡圖只是重新壓縮／多一個 metadata chunk（像素相同）必須放行 (196.222863ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1782:1",
+      "names": [
+        "EP52 scope 擴充拒絕：prior 卡圖尺寸改變必紅 (223.912229ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1818:1",
+      "names": [
+        "EP52 scope 擴充拒絕：prior 卡圖改用 PIL 真解碼（rgba_pixels）也不能跨方法宣稱未變 (725.25949ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: 這條必跑：需要 /usr/bin/python3 裝 Pillow（hosted CI 由「Install ffmpeg and Pillow」步驟提供），不得退成 fallback 版本"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1827:1",
+      "names": [
+        "EP52 scope 擴充拒絕：prior 卡圖退化成檔案 bytes（file_bytes_fallback）時無法宣稱未變 (298.171345ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1834:1",
+      "names": [
+        "EP52 scope 擴充沒有新增任何卡時 fail closed 且 receipt bytes 不變 (180.567172ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1842:1",
+      "names": [
+        "EP52 scope 擴充缺 reason／缺 record／只有一份 evidence 都 fail closed (241.714438ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1870:3",
+      "names": [
+        "EP52 scope 擴充 review 證據拒絕：兩份同 family (233.708612ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1870:3",
+      "names": [
+        "EP52 scope 擴充 review 證據拒絕：拿 renderer rebaseline 的收據冒充 (310.649522ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1888:1",
+      "names": [
+        "EP52 scope 擴充時 visual-signoff／card-process 沒 PASS 就 fail closed (502.634772ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1900:1",
+      "names": [
+        "EP52 新 scope HTML 沿用同一支字型：仍要 --font-rebaseline，且字型 binary 同時被換必紅 (504.689013ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1946:1",
+      "names": [
+        "EP52 --scope-extend 與 --renderer-rebaseline 不得同時使用 (451.386791ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1954:1",
+      "names": [
+        "EP52 一次擴充兩組新 scope 也合法，audit 記錄兩個 added_roles (153.983361ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:1982:1",
+      "names": [
+        "EP52 scope 擴充拒絕：同一個新 role 的卡圖橫跨兩個系列子夾 (239.3552ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2003:1",
+      "names": [
+        "EP52 scope 擴充拒絕：同一個新系列子夾被兩個不同新 role 瓜分 (245.475107ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2023:1",
+      "names": [
+        "EP52 scope 擴充拒絕：新 scope 出現未被任何 role 宣告的卡 HTML (288.524033ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2045:1",
+      "names": [
+        "EP52 scope 擴充：friday_carousel 新增 root 級 biaotai-scan.json 合法（具名 allow-list 命中） (305.290008ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2080:1",
+      "names": [
+        "EP52 scope 擴充拒絕：added_root_sources 被塞進未登記的來源（subject_sha256 同步竄改也要紅） (156.97374ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2118:1",
+      "names": [
+        "EP52 scope 擴充拒絕：新增 root json 沒被具名 allow-list 認領（不是任意 root json 都能過） (192.728375ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2131:1",
+      "names": [
+        "EP52 scope 擴充拒絕：root 資料源被 manifest 宣告但新增角色不在允許清單內 (246.855711ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2152:1",
+      "names": [
+        "EP52 scope 擴充：friday_carousel 同時新增兩份 root 級輸入（biaotai-scan.json＋market-pack.json）合法 (175.121511ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2177:1",
+      "names": [
+        "EP52 scope 擴充拒絕：market-pack.json 被 manifest 宣告但新增角色不是 friday_carousel (241.34726ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2198:1",
+      "names": [
+        "EP52 scope 擴充拒絕：published-calls.json 缺 published_urls／published_versions 時視為未綁定，即使跟 friday_carousel 新卡同時出現也要擋 (191.439348ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2274:1",
+      "names": [
+        "EP52 scope 擴充：真 EP52 形狀——biaotai-scan.json＋market-pack.json＋未發布 published-calls.json 三份 root 同時新增合法 (268.497122ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2302:1",
+      "names": [
+        "EP52 scope 擴充拒絕：published-calls.json 新增角色不是 friday_carousel 時仍照一般 root-source 規則擋 (212.949432ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2315:1",
+      "names": [
+        "EP52 scope 擴充拒絕：published-calls.card_source 指到別的 scope 的 HTML（跨 scope 綁定） (163.204389ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2333:1",
+      "names": [
+        "EP52 scope 擴充拒絕：published-calls.assets 少一張 friday_carousel 的卡 (170.528828ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2352:1",
+      "names": [
+        "EP52 scope 擴充拒絕：published-calls.assets 多帶 friday_carousel 以外的卡 (254.050794ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2375:1",
+      "names": [
+        "EP52 scope 擴充拒絕：published-calls.assets 的 sha256 與實際卡圖不一致 (244.98543ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2395:1",
+      "names": [
+        "EP52 scope 擴充拒絕：任意 root JSON 不會被誤判成 derived-snapshot (152.881174ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2415:1",
+      "names": [
+        "EP52 三組十二張同批擴充：derived snapshot 僅綁新增 Friday，其他新角色不改其歸屬 (197.540012ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2445:3",
+      "names": [
+        "EP52 derived snapshot 拒絕錯集或缺集號：EP51 (216.183407ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2445:3",
+      "names": [
+        "EP52 derived snapshot 拒絕錯集或缺集號：undefined (163.921254ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2464:1",
+      "names": [
+        "EP52 scope 擴充拒絕：published-calls.json 已發布（published_at／urls 非空）不得當 derived-snapshot 收 (217.903248ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2509:1",
+      "names": [
+        "EP60 升格 transition：--refresh-scope 下週族群風向 收進 published-calls derived snapshot；preview 與正式 subject 相同且不寫檔 (277.400931ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2532:1",
+      "names": [
+        "EP60 升格 transition 拒絕：沒具名 refresh Friday 子夾時，published-calls 仍照一般 root-source 規則擋 (153.761815ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2543:1",
+      "names": [
+        "EP60 升格 transition 拒絕：published-calls 綁的 HTML 不是當版（升格後又改 HTML） (146.059872ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2552:1",
+      "names": [
+        "EP60 週五發行開始後，普通 --record 不得洗掉已簽收據 (154.948341ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2566:1",
+      "names": [
+        "EP60 verify：published-calls 進了 receipt 卻沒有兩方復核的 derived snapshot 綁它＝紅；EP52 不追溯 (358.921506ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2579:1",
+      "names": [
+        "EP60 --subject-preview 在製程收據等當版復核（gate 紅）時仍印 subject；正式 record 同一狀態照樣擋 (325.53162ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2593:1",
+      "names": [
+        "--subject-preview 參數驗證：只能搭配 --record --scope-extend、不得帶 --review-evidence (136.465303ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2606:1",
+      "names": [
+        "EP52 --refresh-scope 允許具名既有 scope 的內容更新（不需要新增 scope） (158.229647ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2631:1",
+      "names": [
+        "EP52 --scope-extend 與 --refresh-scope 是同一個原子 transition：新增第二組同時更新既有第一組內容 (202.700474ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2647:1",
+      "names": [
+        "EP52 --refresh-scope 只放行具名 scope，其他既有 scope 漂移仍然紅 (223.742679ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2667:1",
+      "names": [
+        "EP52 --refresh-scope 參數驗證：只能搭配 --scope-extend、不得重複、必須是既有 scope、必須有真實變動 (169.171442ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-card-source-alignment.test.mjs:2693:1",
+      "names": [
+        "EP52 refreshed_scopes 的 before/after 被改成相同值後 verify 必紅（假裝有變動） (201.630692ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-definition-lock.test.mjs:48:1",
+      "names": [
+        "baseline：EP46 定義鎖通過 (508.464157ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-definition-lock.test.mjs:59:1",
+      "names": [
+        "刪掉 scoring_population.source_episode → BLOCK，不得靜默跳過整段交叉驗 (479.774106ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /source_episode 缺/. Input:"
+    },
+    {
+      "location": "podcast/tools/check-definition-lock.test.mjs:77:1",
+      "names": [
+        "EP48 Friday 刪掉 price_window → BLOCK，不得把 v3 整鏈降級成 legacy (794.726751ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /price_window 缺.*不得刪宣告降級/. Input:"
+    },
+    {
+      "location": "podcast/tools/check-definition-lock.test.mjs:94:1",
+      "names": [
+        "EP48 Friday 的 price_window.start_expected 必須是真實西元日期 (438.459601ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /start_expected 必須是有效 YYYY-MM-DD/. Input:"
+    },
+    {
+      "location": "podcast/tools/check-definition-lock.test.mjs:110:1",
+      "names": [
+        "EP48 price_window 與 registry authority 同時被刪／改也必須 fail-closed (224.03995ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /episode registry contract 不合法/. Input:"
+    },
+    {
+      "location": "podcast/tools/check-definition-lock.test.mjs:147:1",
+      "names": [
+        "EP48 registry 改 slot 並補合法 exception 仍不能關掉 typed price_window (238.031888ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /price_window 缺.*不得刪宣告降級/. Input:"
+    },
+    {
+      "location": "podcast/tools/check-scoring-population.test.mjs:37:1",
+      "names": [
+        "EP46 母體 baseline 通過 (328.174249ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-scoring-population.test.mjs:45:1",
+      "names": [
+        "hit_rate_pct 與 items 重算不一致 → BLOCK (233.967478ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /hit_rate_pct 宣告 99\\.9，由 items 重算是 60/. Input:"
+    },
+    {
+      "location": "podcast/tools/check-visual-signoff.test.mjs:48:1",
+      "names": [
+        "正確 fixture：current images 經具名 scope 簽核後為綠 (151.763493ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/check-visual-signoff.test.mjs:57:1",
+      "names": [
+        "mutation：HTML 非空但 image population 被清空時必紅 (153.717804ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /rendered card population 是 0|應存在的卡圖已缺失/. Input:"
+    },
+    {
+      "location": "podcast/tools/check-visual-signoff.test.mjs:64:1",
+      "names": [
+        "mutation：簽核後刪掉全部 image，不得退回 N/A (194.755633ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-visual-signoff.test.mjs:73:1",
+      "names": [
+        "mutation：只刪部分已簽 image 也必紅 (131.308143ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/check-visual-signoff.test.mjs:82:1",
+      "names": [
+        "planned carousel 或 manifest image role 任一存在，零 image 都必紅 (124.745948ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /planned_outputs=carousel/. Input:"
+    },
+    {
+      "location": "podcast/tools/check-visual-signoff.test.mjs:94:1",
+      "names": [
+        "真正沒有任何 applicability signal 才可明列 N/A (83.65514ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/ci-workflow-shape.test.mjs:65:1",
+      "names": [
+        "CI 存在 (6.99016ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Got unwanted exception: ci.yml 不見了——沒有 CI 就沒有 gate"
+    },
+    {
+      "location": "podcast/tools/ci-workflow-shape.test.mjs:69:1",
+      "names": [
+        "pull_request 不得有 branches 過濾——stacked PR 的中間層也要跑 (6.090676ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, open '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/.github/workflows/ci.yml'"
+    },
+    {
+      "location": "podcast/tools/ci-workflow-shape.test.mjs:88:1",
+      "names": [
+        "test job 沒有被 if: 關掉 (2.786747ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, open '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/.github/workflows/ci.yml'"
+    },
+    {
+      "location": "podcast/tools/ci-workflow-shape.test.mjs:96:1",
+      "names": [
+        "npm test 與非零覆蓋 witness 兩步都在 (0.442173ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, open '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/.github/workflows/ci.yml'"
+    },
+    {
+      "location": "podcast/tools/ci-workflow-shape.test.mjs:104:1",
+      "names": [
+        "research corpus gate 有接進 CI，且沒被 if: 關掉 (0.417852ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, open '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/.github/workflows/ci.yml'"
+    },
+    {
+      "location": "podcast/tools/ci-workflow-shape.test.mjs:116:1",
+      "names": [
+        "strategy issuance live-state gate 有接進 CI，且沒被條件降級 (0.375705ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, open '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/.github/workflows/ci.yml'"
+    },
+    {
+      "location": "podcast/tools/ci-workflow-shape.test.mjs:135:1",
+      "names": [
+        "research-mainline tracked-state gate 有接進 CI、先於 npm test，且沒被條件降級 (0.484497ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, open '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/.github/workflows/ci.yml'"
+    },
+    {
+      "location": "podcast/tools/ci-workflow-shape.test.mjs:163:1",
+      "names": [
+        "第一個 gate 之後的每一步都帶 `if: ${{ !cancelled() }}`——前一步紅燈不得讓後面整組跳過 (0.481788ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, open '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/.github/workflows/ci.yml'"
+    },
+    {
+      "location": "podcast/tools/ci-workflow-shape.test.mjs:186:1",
+      "names": [
+        "package.json 的 verify:research 涵蓋五支 gate (1.028464ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: verify:research 少了 check:research-reviews"
+    },
+    {
+      "location": "podcast/tools/collect-abf-valuation.test.mjs:1:1",
+      "names": [
+        "podcast/tools/collect-abf-valuation.test.mjs (103.84372ms)"
+      ],
+      "error": "see full log"
+    },
+    {
+      "location": "podcast/tools/collect-reveal-scan.test.mjs:902:1",
+      "names": [
+        "stored v3 checker 要將 row.name exact 綁定 locked source snapshot (13.463513ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /locked source snapshot name/. Input:"
+    },
+    {
+      "location": "podcast/tools/collect-weekly-scorecard-prior.test.mjs:44:1",
+      "names": [
+        "週報前卡查找：挑集號最近、有對帳卡的較早集（不讀 registry）；那一集沒卡就往前一集 (154.894285ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /EP60-每週對帳單-2026-09-29\\.html 缺同日 scorecard data JSON/u. Input:"
+    },
+    {
+      "location": "podcast/tools/collect-weekly-scorecard-prior.test.mjs:59:1",
+      "names": [
+        "週報前一份對帳窗：挑集號最近、有 scorecard JSON 的較早集；partial 直接擋，不往更早的完整窗退 (186.385291ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /EP60 前一份 scorecard 不是完整 7 日窗：2026-09-22 → 2026-09-25/u. Input:"
+    },
+    {
+      "location": "podcast/tools/dependency-contract.test.mjs:69:1",
+      "names": [
+        "本 repo 宣告的依賴版本與實裝一致 (6.46302ms)"
+      ],
+      "error": "Error [ERR_PACKAGE_PATH_NOT_EXPORTED]: Package subpath './package.json' is not defined by \"exports\" in /home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/node_modules/parse5/package.json"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.check-all.test.mjs:330:1",
+      "names": [
+        "三個 artifact 都在時全過，且逐項呼叫的工具與 argv 都對 (235.243798ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.check-all.test.mjs:341:1",
+      "names": [
+        "EP46 與 EP47 都預設 Audience/Tone final handoff；錄音前必須明示 brief (153.797997ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.check-all.test.mjs:367:1",
+      "names": [
+        "aggregate 拒絕未知、缺值或非法 audience phase 參數 (191.598751ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.check-all.test.mjs:385:1",
+      "names": [
+        "child gate 存在但執行失敗時要判紅，並把它的輸出帶出來 (273.326748ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /STUB FAIL check-roster-coverage/. Input:"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.check-all.test.mjs:404:1",
+      "names": [
+        "成功 child 的 machine warning 仍要穿過 aggregate，不能只留 stdout 第一行 (260.798844ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.check-all.test.mjs:416:1",
+      "names": [
+        "缺 return-basis.config.json 時報酬口徑要判紅，不是靜默跳過 (216.978127ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /週三集必須有 ep39\\/return-basis\\.config\\.json/. Input:"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.check-all.test.mjs:435:1",
+      "names": [
+        "多視窗 return-basis config 逐 role 各跑一次，不把兩個 scan 揉成一關 (468.461421ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.check-all.test.mjs:458:1",
+      "names": [
+        "negative：artifact 缺失時由 capability probe 點名 producer/verifier 現況並 BLOCK (258.033855ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /❌ 大盤 pack（artifact=missing producer=present verifier=present）/. Input:"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.check-all.test.mjs:489:1",
+      "names": [
+        "negative：sector artifact 缺失也只陳述 probe observation (206.534284ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /❌ 族群榜（artifact=missing producer=present verifier=present）/. Input:"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.check-all.test.mjs:518:1",
+      "names": [
+        "child gate 工具本身不存在時要判紅並點名，不能當作沒這關 (279.156212ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /工具不存在：check-roster-coverage\\.mjs/. Input:"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.check-all.test.mjs:536:1",
+      "names": [
+        "兩個 required artifact 都缺時，兩關都要點名，不是只報第一個 (161.107369ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /^FAIL: 2\\/20 關未過 — 大盤 pack（artifact=missing producer=present verifier=present）、族群榜（artifact=missing producer=present verifier=present）$/m. Input:"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.check-all.test.mjs:549:1",
+      "names": [
+        "negative：producer 真缺時 probe 必須與單純 artifact 缺失區分 (136.060279ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /大盤 pack（artifact=missing producer=missing verifier=present）/. Input:"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.check-all.test.mjs:599:1",
+      "names": [
+        "runtime：shorts.json 與 shorts-skipped.json 同在時不得先跑 child gate 繞過互斥 (168.039055ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /同時存在 shorts\\.json 與 shorts-skipped\\.json/. Input:"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.check-all.test.mjs:612:1",
+      "names": [
+        "runtime：互斥狀態就算連 timing 也沒有，仍要先判紅而非 N/A (151.90585ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /同時存在 shorts\\.json 與 shorts-skipped\\.json/. Input:"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.check-all.test.mjs:625:1",
+      "names": [
+        "runtime：有 shorts.json 卻沒有 timing 是壞狀態，不得說尚未開始 (141.934218ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /有 shorts\\.json 卻缺 transcript-timing\\.json/. Input:"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.check-all.test.mjs:637:1",
+      "names": [
+        "runtime：shorts 定案後同時驗 mechanics 與本機 render receipt (168.709307ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.check-all.test.mjs:655:1",
+      "names": [
+        "有 reveal-scan 但 return-basis.config 沒指向它 → 多一關判紅，不得靜默略過 (180.883259ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /報酬口徑（開獎掃描 ep39\\/reveal-scan-contract\\.json）/. Input:"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.check-all.test.mjs:674:1",
+      "names": [
+        "契約宣告正式開獎、卻把掃描檔刪掉 → 仍然紅（刪證據不得變綠） (174.526372ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /報酬口徑（開獎掃描 ep39\\/reveal-scan-contract\\.json 不存在）/. Input:"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.check-all.test.mjs:687:1",
+      "names": [
+        "return-basis.config 有指向 reveal-scan 時不再多判一關 (148.930006ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: []"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.release-preflight.test.mjs:111:1",
+      "names": [
+        "一般總 gate 即使 registry 有 waiver，producer receipt 仍如實紅 (613.564435ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /❌ 唯一 producer 執行收據/. Input:"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.release-preflight.test.mjs:119:1",
+      "names": [
+        "release mode 只接受 valid waiver 加唯一 production_receipt red (249.208791ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.release-preflight.test.mjs:135:1",
+      "names": [
+        "producer receipt 再加第二個紅燈時 fail closed (163.305416ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /FAIL: 2\\//. Input:"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.release-preflight.test.mjs:143:1",
+      "names": [
+        "一般 aggregate 以 review stage 驗 weekly child (219.378935ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.release-preflight.test.mjs:153:1",
+      "names": [
+        "release preflight 以 release stage 驗 weekly child (239.32102ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/ep-deliverables.release-preflight.test.mjs:163:1",
+      "names": [
+        "weekly child 在 release preflight 失敗時 aggregate 必須 fail closed (217.015514ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /❌ 每週事件圖卡雙系列（資料覆蓋／人工簽核）.*WEEKLY FAILURE/su. Input:"
+    },
+    {
+      "location": "podcast/tools/ep62-reselection.test.mjs:1:1",
+      "names": [
+        "podcast/tools/ep62-reselection.test.mjs (2222.234574ms)"
+      ],
+      "error": "see full log"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:331:11",
+      "names": [
+        "baseline control 可凍結 (196.175332ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:340:11",
+      "names": [
+        "new FontFace／document.fonts.add mutation 精確 BLOCK (135.96272ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /BLOCK: freeze 前無法讀取 forecast role.*動態 FontFace API 不允許：new FontFace:InjectedFreezeFont,document\\.fonts\\.add:InjectedFreezeFont/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:360:11",
+      "names": [
+        "EP99 no-config dynamic 仍由 tracker BLOCK 且不落 snapshot (172.300135ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /動態 FontFace API 不允許/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:375:11",
+      "names": [
+        "EP99 缺 card-qa.config 必須在 snapshot 前 BLOCK (113.560533ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /EP50\\+ 缺 card-qa\\.config\\.json/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:388:13",
+      "names": [
+        "EP99 missing friday scope 必須在 snapshot 前 BLOCK (182.469678ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /缺 scopes\\.friday_carousel\\.font_integrity object/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:388:13",
+      "names": [
+        "EP99 incomplete font policy 必須在 snapshot 前 BLOCK (125.374668ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /font_integrity 不完整或格式錯誤：remoteResources/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:401:11",
+      "names": [
+        "EP49 no-policy legacy baseline 可凍結 (169.169985ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:416:1",
+      "names": [
+        "卡目錄只有一份 html → 照常凍結 (133.806896ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:427:1",
+      "names": [
+        "formal card 不得因同集殘留 public-issuance 研究檔而被切到 editorial lane (123.154262ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:442:1",
+      "names": [
+        "同一個卡目錄有兩份候選 → BLOCK，不得靠檔名排序決定凍誰 (187.504023ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:465:1",
+      "names": [
+        "兩個候選目錄各一份卡 → 也要 BLOCK（唯一性必須是整集全域的） (232.037026ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:488:1",
+      "names": [
+        "thesis-led policy 必須明寫，snapshot 保留 issuance 權威鏈與 frozen qualifiers (132.173228ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /must|必須明寫 --policy thesis-led-public-issuance-v1/i. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:522:13",
+      "names": [
+        "wrong id (142.762909ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /不得冒用名稱/. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:522:13",
+      "names": [
+        "future version (120.903397ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /不得冒用名稱/. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:534:11",
+      "names": [
+        "delete formal call (119.590496ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /HTML q-stock 必須 exact 等於 finalization\\.exact_call_ids/. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:544:11",
+      "names": [
+        "add undeclared formal call (103.097947ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /HTML q-stock 必須 exact 等於 finalization\\.exact_call_ids/. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:556:11",
+      "names": [
+        "comparison q-peer masquerades as q-stock (197.310853ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /HTML q-stock 必須 exact 等於 finalization\\.exact_call_ids/. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:568:11",
+      "names": [
+        "quadrants m-note 偷塞未宣告股票 (113.89549ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /forecast role.*3706/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:580:11",
+      "names": [
+        "finalization 明列的 comparison 仍可出現在 forecast role (125.452063ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:586:11",
+      "names": [
+        "日期、千分位與帶單位數字不得誤判成股票代號 (172.219087ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:597:11",
+      "names": [
+        "封面偷塞未宣告股票也必須 BLOCK (177.299158ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /forecast role.*6670/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:609:11",
+      "names": [
+        "role 外的可見代號也必須 BLOCK (151.468354ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /forecast role.*6670/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:619:11",
+      "names": [
+        "opening 回顧卡代號不得被誤算成下週 forecast (159.287425ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:629:11",
+      "names": [
+        "opening pseudo 的回顧代號也不得被誤算成下週 forecast (140.855818ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:642:11",
+      "names": [
+        "opening pseudo 的 quoted paint-like 文字不得誤報成繪圖表面 (127.36557ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:655:11",
+      "names": [
+        "DOMSnapshot layout.text 遺漏的 direct glyph 與新 pseudo 必須 fail-closed (92.525051ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: text-emphasis-style"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:688:11",
+      "names": [
+        "role 外 body pseudo 的未宣告代號仍必須 BLOCK (110.422152ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /forecast role.*6670/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:699:13",
+      "names": [
+        "open Shadow DOM 的可見表面必須 fail-closed (122.810044ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /shadow-root:open/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:699:13",
+      "names": [
+        "closed Shadow DOM 的可見表面必須 fail-closed (113.563257ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /shadow-root:closed/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:714:11",
+      "names": [
+        "hidden host 下翻回 visible 的 URL pseudo 必須 BLOCK (113.801889ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /::after:background-image/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:726:11",
+      "names": [
+        "display none 的 URL pseudo 不得假紅 (166.691904ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:738:11",
+      "names": [
+        "filter URL paint 不得繞過 forecast freeze (187.960501ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /div:filter/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:753:11",
+      "names": [
+        "表單或圖片等無法文字稽核的繪製表面必須 BLOCK (163.827355ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /無法文字稽核的繪製元素：input/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:765:11",
+      "names": [
+        "相鄰 inline 標籤拆開代號也必須 BLOCK (172.8056ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /forecast role.*6670/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:777:11",
+      "names": [
+        "延遲 inline script 動態加入封面代號也必須 BLOCK (153.113445ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /forecast role.*6670/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:791:11",
+      "names": [
+        "超過 settle deadline 的 pending timer 必須 fail-closed (108.287015ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /freeze 前無法讀取 forecast role.*async state 未在 2000ms 內收斂/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:805:11",
+      "names": [
+        "CSS pseudo-content 的可見代號也必須 BLOCK (154.271508ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /forecast role.*6670/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:820:13",
+      "names": [
+        "CSS marker 產生的可見代號也必須 BLOCK (113.90338ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /forecast role.*6670/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:820:13",
+      "names": [
+        "CSS counter 產生的可見代號也必須 BLOCK (129.085253ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /forecast role.*6670/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:832:11",
+      "names": [
+        "CSS 延遲動畫顯示代號時必須等完成再 BLOCK (136.675579ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /forecast role.*6670/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:846:11",
+      "names": [
+        "scheduler.postTask 延遲加入代號也必須 BLOCK (120.052443ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /forecast role.*6670/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:869:13",
+      "names": [
+        "逗號串列 也不得逃過 freeze (117.88872ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /forecast role.*3706,6670/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:869:13",
+      "names": [
+        "檔量詞 也不得逃過 freeze (137.724039ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /forecast role.*6670/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:869:13",
+      "names": [
+        "年報語境 也不得逃過 freeze (139.789606ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /forecast role.*6670/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:869:13",
+      "names": [
+        "全形代號 也不得逃過 freeze (160.691284ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /forecast role.*3706/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:869:13",
+      "names": [
+        "零寬字元 也不得逃過 freeze (181.370718ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /default-ignorable:U\\+200B/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:869:13",
+      "names": [
+        "variation selector 也不得逃過 freeze (209.46739ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /default-ignorable:U\\+FE0F/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:869:13",
+      "names": [
+        "點號串兩碼 也不得逃過 freeze (137.494955ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /forecast role.*3706,6670/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:882:11",
+      "names": [
+        "裸年份語境不得假紅 (122.996998ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:893:11",
+      "names": [
+        "連續四象限圈號不得被 NFKC 造出股票代號 (180.048012ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:905:11",
+      "names": [
+        "opacity 0 的不可見代號不得假紅 (166.53999ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:917:11",
+      "names": [
+        "隱藏祖先底下的 pseudo-content 不得假紅 (250.138536ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:928:11",
+      "names": [
+        "cross-clear timer ID 必須同步清掉 tracker state (186.37829ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:945:11",
+      "names": [
+        "短整數部位的小數不得假紅 (232.587949ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:957:11",
+      "names": [
+        "四位整數部位但帶百分號的小數不得假紅 (285.882071ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:973:13",
+      "names": [
+        "年份加年報 維持刻意 fail-closed (198.534637ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /forecast role.*2026/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:973:13",
+      "names": [
+        "整數加股 維持刻意 fail-closed (266.348119ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /forecast role.*1000/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:987:1",
+      "names": [
+        "freeze 前四碼代號須有正向字元排列與正面 quad 幾何見證 (261.401351ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: unicode bidi override 反排代號"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:1062:1",
+      "names": [
+        "thesis-led finalized 0-call 合法，舊 policy 的空母體仍 BLOCK (447.131574ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:1085:1",
+      "names": [
+        "EP54 以前不觸發 selection validation freeze (743.303489ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:1096:1",
+      "names": [
+        "EP54 起 snapshot 寫成功後才凍 selection validation，狀態原樣印出 (316.830298ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:1110:1",
+      "names": [
+        "過窗第一次 freeze 記 MISSED 而不是靜靜成功或回填時間 (305.364338ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:1119:1",
+      "names": [
+        "policy／source drift 一律非零，且已寫出的 snapshot 保留原樣不被回捲 (380.483751ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:1134:1",
+      "names": [
+        "freezeSelectionValidation 回傳形狀不合約也 BLOCK，不當成成功 (214.247641ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /必須回傳 \\{ status: <非空字串> \\}/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:1142:1",
+      "names": [
+        "EP54 起缺 selection-validation.mjs 直接 BLOCK，不 fail-open (196.155745ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /需要 selection validation freeze，但 tools\\/selection-validation\\.mjs 載入或來源預驗失敗/u. Input:"
+    },
+    {
+      "location": "podcast/tools/freeze-published-calls.test.mjs:1152:1",
+      "names": [
+        "R4 freeze matrix disclosure reads material star KY through shared visible-name rule (416.718628ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/lib/biaotai-disclosure.test.mjs:21:1",
+      "names": [
+        "global frozen policy 用 prior published scope 與 baseline verdict 驗證，且不改寫 policy (221.915775ms)"
+      ],
+      "error": "Error: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp："
+    },
+    {
+      "location": "podcast/tools/lib/biaotai-disclosure.test.mjs:93:1",
+      "names": [
+        "第一手發布帳推導出 ④ 的 10 發布／8 開獎／2 pending 與四集 opened pairs (18.057619ms)"
+      ],
+      "error": "Error: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp："
+    },
+    {
+      "location": "podcast/tools/lib/biaotai-disclosure.test.mjs:138:1",
+      "names": [
+        "舊 4/1/3/1/2 + 致茂／健策 payload 會被 CLI gate 擋下 (485.518776ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /第一手發布帳不一致/. Input:"
+    },
+    {
+      "location": "podcast/tools/lib/biaotai-disclosure.test.mjs:544:1",
+      "names": [
+        "④ 有入席但卡面缺 disclosure 會紅，放入同一句才綠 (28.40212ms)"
+      ],
+      "error": "Error: podcast/ep60/published-calls.json issued_at 不是 YYYY-MM-DD 或完整 UTC timestamp："
+    },
+    {
+      "location": "podcast/tools/lib/biaotai-scanner-history.test.mjs:11:1",
+      "names": [
+        "EP62 frozen formal source validation matches pre-R065 result without rewriting any history (2.161028ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, open '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/ep62/biaotai-scan.json'"
+    },
+    {
+      "location": "podcast/tools/lib/biaotai-seat-policy.test.mjs:13:1",
+      "names": [
+        "new policies route by episode and old frozen EP62 needs no extra binding (1.066982ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, open '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/ep62/biaotai-scan.json'"
+    },
+    {
+      "location": "podcast/tools/lib/biaotai-seat-policy.test.mjs:18:1",
+      "names": [
+        "R065 policy before EP64 and old policy after EP64 fail closed (0.403917ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, open '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/ep62/biaotai-scan.json'"
+    },
+    {
+      "location": "podcast/tools/lib/previous-friday.test.mjs:120:1",
+      "names": [
+        "R12 H1：registry 列的 air_date 只在 previous-friday.mjs 比大小／排序；其他用途逐行登記 (448.580947ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:"
+    },
+    {
+      "location": "podcast/tools/lib/previous-friday.test.mjs:218:1",
+      "names": [
+        "R15／R16 H1：tools 下每個程式檔都分類過；找上一個週五的模組都用唯一 resolver 且有行為 witness (177.771257ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:"
+    },
+    {
+      "location": "podcast/tools/lib/production-lock.test.mjs:105:1",
+      "names": [
+        "程序外見證：tick 入口遇到殘鎖回 3、印 TICK_LOCK_HOLDER_DEAD、不清鎖；活的持有者照舊回 0 (1645.321627ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: tick 沒有任何輸出（status=1）：node:fs:439"
+    },
+    {
+      "location": "podcast/tools/lib/sector-card-mode.test.mjs:12:1",
+      "names": [
+        "只從 gen-sector-card 寫出的卡片根節點讀定調模式 (5.062592ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, open '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/ep61/本週族群榜/EP61-本週族群榜-2026-10-07.html'"
+    },
+    {
+      "location": "podcast/tools/mark-published.test.mjs:42:1",
+      "names": [
+        "negative：aggregate/release receipt gate 紅時 mark-published 不得改 snapshot (215.4182ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /BLOCK: release preflight 未過/. Input:"
+    },
+    {
+      "location": "podcast/tools/mark-published.test.mjs:51:1",
+      "names": [
+        "release preflight config error（exit 2）同樣不得改 snapshot (168.224205ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /BLOCK: release preflight 未過/. Input:"
+    },
+    {
+      "location": "podcast/tools/mark-published.test.mjs:58:1",
+      "names": [
+        "release preflight 綠後才允許 append-only 發布蓋章 (252.30845ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275"
+    },
+    {
+      "location": "podcast/tools/podcast-recording-deadline.test.mjs:1:1",
+      "names": [
+        "podcast/tools/podcast-recording-deadline.test.mjs (575.13295ms)"
+      ],
+      "error": "see full log"
+    },
+    {
+      "location": "podcast/tools/prepare-reveal-inputs.test.mjs:49:1",
+      "names": [
+        "建立後既有check-definition及init-adjudication真CLI可消費；拒overwrite、check保留日期 (137.394902ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: check-definition-lock.mjs"
+    },
+    {
+      "location": "podcast/tools/q3-confirmation-shadow.test.mjs:54:1",
+      "names": [
+        "formal Q3 total-return excess, exact ±2pp ties, large-hit utility +1 (0.850444ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, open '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/ep62/forecast-contracts.json'"
+    },
+    {
+      "location": "podcast/tools/q3-confirmation-shadow.test.mjs:64:1",
+      "names": [
+        "score agrees with actual live Q3 mechanical verdicts, without changing the original cohort (0.752128ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, open '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/ep62/reveal-scan-contract.json'"
+    },
+    {
+      "location": "podcast/tools/q3-confirmation-shadow.test.mjs:76:1",
+      "names": [
+        "EP62 prospective registration: all three shadow arms Hua Xing + GlobalWafers; Friday holiday baseline stays Thursday (4.046123ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, copyfile '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-ybF1iA/ep62/research-mainline-trading-calendar-2026-10-09.json'"
+    },
+    {
+      "location": "podcast/tools/q3-confirmation-shadow.test.mjs:88:1",
+      "names": [
+        "deadline is actual clock: first issue at Monday 09:00 blocked; invalid clock/date/episode fail (3.469502ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, copyfile '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-1VylEv/ep62/research-mainline-trading-calendar-2026-10-09.json'"
+    },
+    {
+      "location": "podcast/tools/q3-confirmation-shadow.test.mjs:97:1",
+      "names": [
+        "scan/policy/finalization/previous-week drift fail before writes; no live release changes (6.370735ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, copyfile '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-zgeC4C/ep62/research-mainline-trading-calendar-2026-10-09.json'"
+    },
+    {
+      "location": "podcast/tools/q3-confirmation-shadow.test.mjs:111:1",
+      "names": [
+        "publication-only metadata can advance, roster changes cannot; orphan index recovers original issuance (4.948372ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, copyfile '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-59sFaA/ep62/research-mainline-trading-calendar-2026-10-09.json'"
+    },
+    {
+      "location": "podcast/tools/q3-confirmation-shadow.test.mjs:122:1",
+      "names": [
+        "live observation window uses first/last official trading session, including Monday closure (0.51875ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, open '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json'"
+    },
+    {
+      "location": "podcast/tools/q3-confirmation-shadow.test.mjs:129:1",
+      "names": [
+        "report exposes missed Friday, issuance without index, and settlement without ledger; no selective hidden denominator (8.030033ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, copyfile '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-Zn0Tf8/ep62/research-mainline-trading-calendar-2026-10-09.json'"
+    },
+    {
+      "location": "podcast/tools/q3-confirmation-shadow.test.mjs:146:1",
+      "names": [
+        "NOT_DUE makes zero requests/writes; complete paired settlement is append-only and report has no auto-promotion (9.63875ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, copyfile '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-zplYZW/ep62/research-mainline-trading-calendar-2026-10-09.json'"
+    },
+    {
+      "location": "podcast/tools/q3-confirmation-shadow.test.mjs:165:1",
+      "names": [
+        "incomplete/wrong-year/nonfinite outcomes and failed collector return errors without ledger append (11.398594ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, copyfile '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-sF8jbT/ep62/research-mainline-trading-calendar-2026-10-09.json'"
+    },
+    {
+      "location": "podcast/tools/q3-confirmation-shadow.test.mjs:176:1",
+      "names": [
+        "production verifier requires actual pinned raw, not just internally consistent contract/hash strings (6.12214ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, copyfile '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-xLH5Mr/ep62/research-mainline-trading-calendar-2026-10-09.json'"
+    },
+    {
+      "location": "podcast/tools/q3-confirmation-shadow.test.mjs:182:1",
+      "names": [
+        "settlement orphan recovers, outcome and ledger tampering cannot be hidden by report (6.159807ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, copyfile '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-80FO3U/ep62/research-mainline-trading-calendar-2026-10-09.json'"
+    },
+    {
+      "location": "podcast/tools/q3-confirmation-shadow.test.mjs:202:1",
+      "names": [
+        "empty report is pending, symlink output rejected, CLI fails clearly (10.633804ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, copyfile '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/ep62/research-mainline-trading-calendar-2026-10-09.json' -> '/tmp/q3-shadow-w8orQo/ep62/research-mainline-trading-calendar-2026-10-09.json'"
+    },
+    {
+      "location": "podcast/tools/research-mainline-raw-manifest.test.mjs:23:1",
+      "names": [
+        "tracked raw manifest derives exact closure and replays official prices without cache/network (26.27809ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/data/raw/6465e97f62fa285fd5c21efcd5f3fe4b56b1974a2c502209fb48fa2077ad98a5.json'"
+    },
+    {
+      "location": "podcast/tools/research-mainline-raw-manifest.test.mjs:29:1",
+      "names": [
+        "manifest absent, omitted row, extra row, bytes mismatch and corrupt JSON all fail closed (20.031332ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/data/raw/6465e97f62fa285fd5c21efcd5f3fe4b56b1974a2c502209fb48fa2077ad98a5.json'"
+    },
+    {
+      "location": "podcast/tools/research-mainline-raw-manifest.test.mjs:51:1",
+      "names": [
+        "missing/tampered/symlink official raw and changed artifact cannot pass (7.285892ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/data/raw/6465e97f62fa285fd5c21efcd5f3fe4b56b1974a2c502209fb48fa2077ad98a5.json'"
+    },
+    {
+      "location": "podcast/tools/research-mainline-raw-manifest.test.mjs:70:1",
+      "names": [
+        "--all entry enforces manifest before registry/state: absent manifest is a real CLI failure (7.898977ms)"
+      ],
+      "error": "Error: ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/data/raw/6465e97f62fa285fd5c21efcd5f3fe4b56b1974a2c502209fb48fa2077ad98a5.json'"
+    },
+    {
+      "location": "podcast/tools/run-podcast-author-job.test.mjs:446:1",
+      "names": [
+        "本機 Claude launcher 的 opt-in JSON 模式真的傳給 CLI，既有預設不變 (4.509605ms)"
+      ],
+      "error": "Error: PODCAST_WORKSPACE_ROOT_UNSET"
+    },
+    {
+      "location": "podcast/tools/run-podcast-delivery-job.test.mjs:1343:1",
+      "names": [
+        "manual delivery CLI shares the scheduled OS lock: busy lock runs nothing, free lock is released (723.612384ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:fs:439"
+    },
+    {
+      "location": "podcast/tools/run-research-mainline-job.test.mjs:1:1",
+      "names": [
+        "podcast/tools/run-research-mainline-job.test.mjs (483.485757ms)"
+      ],
+      "error": "see full log"
+    },
+    {
+      "location": "podcast/tools/send-ops-alert.test.mjs:237:1",
+      "names": [
+        "同一次殘鎖的手機則數：第一輪 2 則（具名殘鎖＋通用製作待修，刻意的雙保險），同一小時第二輪 0 則 (1342.308725ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: node:fs:439"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard-version.test.mjs:24:1",
+      "names": [
+        "歷史 EP51 的 v1 仍可通過版本門，後續資料檢查照常執行 (214.306721ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /缺驗證輸入/u. Input:"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard-version.test.mjs:30:1",
+      "names": [
+        "EP53 v2 通過版本門，缺其他原件仍擋下 (138.137155ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /缺驗證輸入/u. Input:"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:206:1",
+      "names": [
+        "--data-only：沒有 HTML 也通過，但印的是 DATA_READY 不是 PASS (277.409868ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/lib/workspace-roots.mjs:23"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:224:1",
+      "names": [
+        "同一份 artifact 在預設 full 模式必須 FAIL：HTML 是必要輸入 (160.829098ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /缺驗證輸入/u. Input:"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:232:1",
+      "names": [
+        "full 模式有合法 HTML 時仍 PASS，預設行為沒被 data-only 改掉 (134.62513ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/lib/workspace-roots.mjs:23"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:243:1",
+      "names": [
+        "HTML 被竄改：full 抓得到，data-only 明說自己沒看——邊界要可反證 (231.026564ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /HTML data attribute 與 JSON 不一致/u. Input:"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:256:1",
+      "names": [
+        "--data-only：JSON 報酬被灌水仍 FAIL（端點重算沒被拿掉） (235.621163ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /published_return_pct=20 與端點重算/u. Input:"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:270:1",
+      "names": [
+        "--data-only：CSV 與 JSON 對不上仍 FAIL (213.150702ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /2330 累計報酬 JSON\\/CSV 不一致/u. Input:"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:279:1",
+      "names": [
+        "--data-only：CSV 少一列仍 FAIL（釘住的 universe.count 還在把關） (185.848757ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /universe\\.count=2 不符/u. Input:"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:288:1",
+      "names": [
+        "--data-only：官方抽核不是 match 仍 FAIL（原始官方價檢查沒被跳過） (129.260511ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /2454 官方抽核不是 match/u. Input:"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:303:1",
+      "names": [
+        "--data-only：有現金股利但還原沒生效仍 FAIL（公司行動視窗照驗） (223.647716ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /有現金股利，但 published return 與 raw 完全相同/u. Input:"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:329:1",
+      "names": [
+        "--data-only：視窗未走滿時明講 partial，不冒充完整就緒 (208.2893ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/lib/workspace-roots.mjs:23"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:403:1",
+      "names": [
+        "schema v2：配股事件形狀正確時通過（gate 的綠側 witness） (223.394802ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/lib/workspace-roots.mjs:23"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:413:1",
+      "names": [
+        "schema v2：配股率被改動，verify 自己用官方權值重算就抓得到 (228.953214ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /重建權值\\+息值/u. Input:"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:432:1",
+      "names": [
+        "schema v2：官方原件有、兩個窗都漏掉就必紅（連 producer 掃描摘要一起漏也一樣） (256.415477ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /事件集合與官方原件不一致/u. Input:"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:454:1",
+      "names": [
+        "CA-01 schema v2：只有週窗漏掉事件、累計與掃描摘要都正確，仍必紅 (163.432907ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /2330 weekly \\(2026-09-02, 2026-09-09\\] 事件集合與官方原件不一致/u. Input:"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:471:1",
+      "names": [
+        "CA-02 schema v2：同日事件重複兩筆、彙總自洽，仍必紅（股數不得複利兩次） (150.006742ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /有同一天的重複事件：2026-09-04/u. Input:"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:490:1",
+      "names": [
+        "CA-03 schema v2：payload 內部自洽但與官方原件對不上，仍必紅 (269.331093ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /但封存官方原件寫的是/u. Input:"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:513:1",
+      "names": [
+        "CA-03 schema v2：完全不封存官方原件＝沒有獨立地面，必紅 (225.681422ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /缺 official_source_documents/u. Input:"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:526:1",
+      "names": [
+        "CA-03 schema v2：封存原件被動過（SHA 對不上）必紅 (162.325732ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /還原後 SHA-256/u. Input:"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:540:1",
+      "names": [
+        "CA-05 schema v2：封存查詢窗蓋不住最早的累計起日就必紅（沒查到 ≠ 沒有） (175.251406ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /查詢窗蓋不住的期間/u. Input:"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:553:1",
+      "names": [
+        "CA-05 schema v2：事件日期跑到截止日之後就必紅 (146.608474ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /不在視窗 \\(2026-09-02, 2026-09-09\\] 內/u. Input:"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:570:1",
+      "names": [
+        "schema v2：彙總值與事件清單對不上就必紅 (205.067548ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /依事件逐日重放得到/u. Input:"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:583:1",
+      "names": [
+        "schema v2：官方標示「權」卻記成沒有配股就必紅 (252.53968ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: The input did not match the regular expression /官方標示「權」/u. Input:"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:615:1",
+      "names": [
+        "schema v1 歷史快照仍可驗，但不要求官方事件欄位 (176.857219ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/lib/workspace-roots.mjs:23"
+    },
+    {
+      "location": "podcast/tools/verify-weekly-scorecard.test.mjs:673:1",
+      "names": [
+        "v1 下限的另一側：EP49 歷史快照仍准用 v1（誤報也會殺掉 gate） (198.719749ms)"
+      ],
+      "error": "AssertionError [ERR_ASSERTION]: file:///home/chenkuichen/app/jcv-podcast.worktrees/repetition-gate-20261016/podcast/tools/lib/workspace-roots.mjs:23"
+    }
+  ],
+  "python_errors": [
+    "test_ep58_holiday_slot_uses_prior_actual_session_without_lookahead (test_biaotai_company_profile_replay.ClosedFridayPinnedIntakeTests.test_ep58_holiday_slot_uses_prior_actual_session_without_lookahead)",
+    "test_company_maps_come_from_the_replay_with_zero_network (test_biaotai_company_profile_replay.RealEp52ObservationReplayTests.test_company_maps_come_from_the_replay_with_zero_network)",
+    "test_pinned_chain_reproduces_the_observed_master (test_biaotai_company_profile_replay.RealEp52ObservationReplayTests.test_pinned_chain_reproduces_the_observed_master)",
+    "test_receipts_never_present_the_replay_as_a_live_same_day_source (test_biaotai_company_profile_replay.RealEp52ObservationReplayTests.test_receipts_never_present_the_replay_as_a_live_same_day_source)",
+    "test_ep62_readonly_demo_has_one_q2_without_capacity_block (test_biaotai_r065.R065Tests.test_ep62_readonly_demo_has_one_q2_without_capacity_block)"
+  ]
+}

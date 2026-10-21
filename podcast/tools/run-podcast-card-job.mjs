@@ -784,10 +784,15 @@ function checkStateStatus(jobDir) {
   } catch { return { status: 'REVIEW_REQUIRED', state: null, state_invalid: true } }
 }
 export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = null, now = new Date(), check = false,
-  episodeArg = 'auto', verifyReviewedOnly = false,
+  episodeArg = 'auto', verifyReviewedOnly = false, rescueAuthority = null,
   runner = runChild, groupAlive = processGroupAlive, diskSpace = null, producerBusy = releaseProducerBusy,
-  verifySelectionReport = null, inspectMainline = inspectResearchMainlinePreflight, marketProjection = resolveWednesdayMarketProjection } = {}) {
+  verifySelectionReport = null, inspectMainline = inspectResearchMainlinePreflight, marketProjection = resolveWednesdayMarketProjection,
+  afterChild = () => {} } = {}) {
   const root = path.resolve(podcastDir)
+  const rescue = rescueAuthority === null ? null
+    : (await import('./lib/ep64-card-rescue-authority.mjs')).requireEp64CardAuthority(rescueAuthority, root)
+  if (rescue && (episodeArg !== 'ep64' || check || verifyReviewedOnly)) throw Error('EP64_RESCUE_CAPABILITY_SCOPE')
+  const producerIsBusy = () => rescue ? (rescue.assertCurrent(), false) : producerBusy(root)
   workspaceRoot ??= resolveWorkspaceRoot(root)
   if (verifyReviewedOnly && (check || !/^ep\d+$/.test(episodeArg))) throw new Error('verify-reviewed 需要明確 ep<N>，不可與 --check 併用')
   const diskSpaceCheck = diskSpace ?? (() => diskSpaceSnapshot(
@@ -969,7 +974,7 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
       || (current.registry.air_date === date && hour < 23)))) return { ...base, status: 'NOT_DUE' }
   if (!verifyReviewedOnly && (current.registry.air_date > date
     || (current.registry.air_date === date && hour < 15))) return { ...base, status: 'NOT_DUE' }
-  if (!verifyReviewedOnly && !lateTerminalWindow && !lateIssuedWindow && !inFlightReleaseResume && (current.registry.air_date < date
+  if (!verifyReviewedOnly && !rescue && !lateTerminalWindow && !lateIssuedWindow && !inFlightReleaseResume && (current.registry.air_date < date
     || (current.registry.air_date === date && hour >= 23))) {
     const jobDir = path.join(root, 'data/card-jobs', current.episodeArg)
     let prior = null
@@ -1012,7 +1017,7 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
   const ep = current.episodeArg
   try {
     fs.lstatSync(path.join(root, ep, AUTHOR_TRANSACTION_RELATIVE))
-    return { ...base, status: 'AUTHOR_TRANSACTION_BLOCKED' }
+    if (!rescue) return { ...base, status: 'AUTHOR_TRANSACTION_BLOCKED' }
   } catch (error) {
     if (error.code !== 'ENOENT') return { ...base, status: 'AUTHOR_TRANSACTION_BLOCKED', error: error.message }
   }
@@ -1083,7 +1088,7 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
     return { ...base, status: 'RELEASE_BLOCKED',
       next_action: '發行 canonical 已開始寫入，但當集接受收據遺失；不重畫、不覆寫，先恢復原回執或人工查明。' }
   }
-  if (verifyReviewedOnly && current.slotType === 'fri' && producerBusy(root)) {
+  if (verifyReviewedOnly && current.slotType === 'fri' && producerIsBusy()) {
     return { ...base, status: 'WAITING_CARD_INPUT',
       next_action: 'release producer 仍持鎖；待原料交易結束，再驗既有卡圖，不呼叫模型。' }
   }
@@ -1212,6 +1217,9 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
     }
     delete result.active_child
     persist()
+    // Preserve the completed call's usage before an extra integrity gate stops
+    // the transaction. A post-child audit must never erase a real paid call.
+    await afterChild({ label, response, log, offset })
     return response.code === 0
   }
   const verifyGates = async () => {
@@ -1507,7 +1515,7 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
           .map(p => `${p} 未對當版草稿（CARD_SUBJECT／CARD_SOURCE／CARD_DRAFT_PROJECTION）簽 ACCEPT`),
         ...[manualClaude, manualCodex].filter(p => !acknowledged(path.join(root, p))).map(p => `${p} 缺 CARD_SOURCE_CHANGE_ACK`),
       ]
-      if (!issues.length && current.slotType === 'fri' && producerBusy(root)) {
+      if (!issues.length && current.slotType === 'fri' && producerIsBusy()) {
         result.status = 'WAITING_CARD_INPUT'
         result.model_calls = 0
         result.next_action = 'producer lock 仍由盤後或 release 原料交易持有；人工草稿簽收暫不升格，待交易結束由下一個 tick 重驗當版。'
@@ -1745,7 +1753,7 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
       + `掃描器在播出日 20:00 前拒跑；本機 release 排程每五分鐘重試，20:00 後接住正式發行。若排程失敗，Code 才手動跑 /bin/bash tools/podcast-release-trigger.sh（同一把 producer lock）；產出後下一個 tick 自動接續，不重置額度。`
     persist(); return result
   }
-  if (current.slotType === 'fri' && producerBusy(root)) {
+  if (current.slotType === 'fri' && producerIsBusy()) {
     result.status = 'WAITING_CARD_INPUT'
     result.model_calls = 0
     result.next_action = 'producer lock 仍由盤後或 release 原料交易持有，暫停付費圖卡模型；待交易結束再讀正式掃描與定案，下一個 tick 接續。'
@@ -1882,6 +1890,7 @@ export async function runCardJob({ podcastDir = DEFAULT_ROOT, workspaceRoot = nu
       && subject === cardSubject(root, ep, inventory.map(s => s.role)) && projectionDigest === draftProjectionDigest(root, ep)
     if (!draftAccepted) {
       result.status = 'REVIEW_REQUIRED'
+      result.reason = 'draft_review_rejected'
       result.review_paths = result.draft_review_paths
       result.next_action = '草稿未獲兩位審核者對同一版本（subject／source／draft projection）接受；canonical 未寫入，下一輪可重畫後重簽草稿。'
       result.finished_at = new Date().toISOString()

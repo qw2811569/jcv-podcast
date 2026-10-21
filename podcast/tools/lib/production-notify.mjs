@@ -7,7 +7,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
-import { spawnSync } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
 import { loadEpisodeContract } from './episode-contract.mjs'
 import { FRIDAY_PROCESS_TERMINAL_STATUSES } from './research-mainline-statuses.mjs'
@@ -47,9 +47,9 @@ export function classifyLaneResult(lane, result = {}) {
   // 錄音截止備援（podcast-recording-deadline.mjs）：正常 lane 截止點沒交稿，備援稿寫好或失敗都要讓本人知道。
   if (lane === 'deadline') {
     if (status === 'FALLBACK_DRAFT_WRITTEN') {
-      return { lane, episode, status, kind: 'blocked', owner: '本人（可錄備援稿）',
+      return { lane, episode, status, kind: 'blocked', owner: 'Code（未雙審備援稿）',
         missing: list([`正常 lane 未交可錄稿；備援稿：${result.draft}`, ...(result.missing_materials ?? []).map((rel) => `缺原料：${rel}`)]),
-        next: '先看備援稿；要上 Notion 跟 Claude 說一聲。' }
+        next: '備援稿僅供檢視，未完成雙審與完整錄前 gate，不得直接錄音；Code 接續同版審查與驗收。' }
     }
     if (status === 'FALLBACK_FAILED' || status === 'FALLBACK_GROUP_ALIVE' || status === 'FALLBACK_ATTEMPTS_EXHAUSTED') {
       return { lane, episode, status, kind: 'blocked', owner: 'Code（備援稿失敗）',
@@ -67,9 +67,9 @@ export function classifyLaneResult(lane, result = {}) {
         next: '是檢查程式壞了，不是稿不合格；稿與寫稿次數都保留。修好 check-fixed-units 後下一次排程只重驗、不重寫。' }
     }
     if (status === 'FALLBACK_CHECK_FAILED') {
-      return { lane, episode, status, kind: 'blocked', owner: '本人＋Code（備援稿有缺段）',
+      return { lane, episode, status, kind: 'blocked', owner: 'Code（未雙審備援稿有缺段）',
         missing: list([`備援稿：${result.draft}`, ...(result.check_issues ?? [])]),
-        next: '稿已寫出但固定單元檢查沒過；Code 照缺項補齊後再交本人錄。' }
+        next: '稿已寫出但固定單元檢查沒過；Code 補齊後先重驗固定單元；通過後仍須同版雙審與完整錄前 gate，不得直接錄音。' }
     }
     return null
   }
@@ -288,8 +288,10 @@ export function renderNotification(event) {
   // 集號未能判定時明說，不冒用任何集號（例如 tick 崩潰且 registry 也讀不到）。
   const ep = (event.episode ?? '').toUpperCase()
     || (event.lane === 'mainline' && event.status === 'FOUR_WEEK_REVIEW_REQUIRED' ? '前四週回顧' : '集數未能判定')
-  const laneName = event.lane === 'delivery' ? '稿件' : ['mainline', 'mainline-startup'].includes(event.lane) ? '研究主線'
-    : event.lane === 'calendar' ? '官方休市表' : '圖卡'
+  const laneName = event.lane === 'preflight'
+    ? event.status === 'OWNER_INPUT_REQUIRED' ? '錄前本人待答' : '錄前工程待修'
+    : ({ delivery: '稿件', mainline: '研究主線', 'mainline-startup': '研究主線',
+        calendar: '官方休市表', cards: '圖卡', deadline: '錄音截止', ops: '製作排程' }[event.lane] ?? '未知流程')
   const title = event.lane === 'ops' ? '韭菜之聲｜製作排程停擺（殘鎖）'
     : event.lane === 'mainline' && event.status === 'INPUT_BLOCKED' && /^\d{4}-\d{2}-\d{2}$/u.test(event.target_date ?? '')
     ? `韭菜之聲｜${event.target_date} 週五研究主線卡關（集號未就緒）`
@@ -349,7 +351,7 @@ export function secondaryTransports(podcastDir, { env = process.env, readCredent
   try { credentials = readCredentials({ env, envFile: config.envFile }) } catch (error) {
     process.stderr.write(`TELEGRAM_CHANNEL_CREDENTIALS_READ_FAILED ${safeErrorKind(error)}\n`); return []
   }
-  try { return [{ channel: TELEGRAM_CHANNEL, transport: makeTransport({ credentials }) }] } catch (error) {
+  try { return [{ channel: TELEGRAM_CHANNEL, isolated: env.PODCAST_NOTIFY_ISOLATE_SECONDARY === '1', transport: makeTransport({ credentials }) }] } catch (error) {
     process.stderr.write(`TELEGRAM_CHANNEL_TRANSPORT_INIT_FAILED ${safeErrorKind(error)}\n`); return []
   }
 }
@@ -419,6 +421,20 @@ function logSecondaryFault(p, key, channel, now) {
 // 各入口都沒有 process.exit()，Node 會等背景送完（每則最多 SECONDARY_DEADLINE_MS）才結束。
 const inflight = new Map()
 const pendingLatest = new Map()
+// Synchronous producer gates can starve this process's sockets/timers. In formal units the
+// complete secondary send + receipt runs in a child with its own event loop; no token on argv/IPC.
+function notifyIsolated(args, entry) {
+  return new Promise((resolve, reject) => {
+    const child = spawn(process.execPath, [fileURLToPath(import.meta.url), '--secondary-worker'],
+      { stdio: ['pipe', 'ignore', 'inherit'], env: process.env })
+    child.once('error', reject)
+    child.once('close', code => code === 0 ? resolve() : reject(Error('SECONDARY_WORKER_FAILED')))
+    child.stdin.on('error', () => {})
+    child.stdin.end(JSON.stringify({ podcastDir: args.podcastDir, key: args.key, lane: args.lane,
+      event: args.event, message: args.message, signature: args.signature, now: args.now.toISOString(),
+      channel: entry.channel, deadlineMs: args.deadlineMs }) + "\n")
+  })
+}
 function launchSecondary(args, entry) {
   const id = `${args.p.dir}\0${args.key}#${entry?.channel}`
   if (inflight.has(id)) { pendingLatest.set(id, { args, entry }); return }
@@ -426,7 +442,8 @@ function launchSecondary(args, entry) {
     let next = { args, entry }
     while (next) {
       try {
-        await notifySecondary({ ...next.args, channel: next.entry.channel, transport: next.entry.transport })
+        if (next.entry.isolated) await notifyIsolated(next.args, next.entry)
+        else await notifySecondary({ ...next.args, channel: next.entry.channel, transport: next.entry.transport })
       } catch { logSecondaryFault(next.args.p, next.args.key, next.entry?.channel, next.args.now) }
       next = pendingLatest.get(id)
       pendingLatest.delete(id)
@@ -556,7 +573,19 @@ export async function sendFlowTest({ podcastDir, now = new Date(), transport = m
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  if (process.argv[2] !== '--flow-test' || process.argv.length !== 3) {
+  if (process.argv[2] === '--secondary-worker' && process.argv.length === 3) {
+    try {
+      let input = ''
+      for await (const chunk of process.stdin) { input += chunk; if (input.length > 64 * 1024) throw Error('SECONDARY_INPUT_TOO_LARGE'); if (input.includes('\n')) break }
+      const args = JSON.parse(input)
+      const entry = secondaryTransports(args.podcastDir).find(item => item.channel === args.channel)
+      if (!entry) throw Error('SECONDARY_CHANNEL_UNAVAILABLE')
+      const p = paths(args.podcastDir)
+      fs.mkdirSync(p.dir, { recursive: true })
+      await notifySecondary({ ...args, p, now: new Date(args.now), transport: entry.transport,
+        deadlineMs: Math.min(SECONDARY_DEADLINE_MS, args.deadlineMs) })
+    } catch { console.error('SECONDARY_WORKER_FAILED'); process.exitCode = 1 }
+  } else if (process.argv[2] !== '--flow-test' || process.argv.length !== 3) {
     console.error('用法：node tools/lib/production-notify.mjs --flow-test（最多送一次「流程測試」）')
     process.exitCode = 2
   } else {
@@ -564,4 +593,22 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     console.log(JSON.stringify(r, null, 2))
     if (r.outcome === 'failed') process.exitCode = 1
   }
+}
+
+// Lane watchdog sends only through the existing enabled Telegram channel and credential loader.
+// Stable incident key gives dedup; recovery uses a fresh generation. No desktop side effects.
+export async function notifyHealthAlert({ podcastDir, episode, key, title, body }) {
+  const entries = secondaryTransports(podcastDir)
+  if (!entries.length) return { outcome: 'failed', error: 'NO_ENABLED_TELEGRAM_CHANNEL' }
+  const p = paths(podcastDir)
+  fs.mkdirSync(p.dir, { recursive: true })
+  const healthKey = `health:${key}`
+  const event = { episode, status: 'LANE_HEALTH_ALERT' }
+  const signature = digest({ key })
+  // The caller caps incident attempts; notifySecondary also bounds each transport wait.
+  await serialized(`${p.dir}\0${healthKey}`, () => notifySecondary({ p, podcastDir, key: healthKey,
+    lane: 'health', event, message: { title, body }, signature, now: new Date(),
+    ...entries[0], deadlineMs: SECONDARY_DEADLINE_MS }))
+  const record = readRecord(secondaryStateFile(podcastDir, `${healthKey}#${entries[0].channel}`))
+  return { outcome: record?.outcome ?? 'failed', error: record?.error ?? null, semantics: SEMANTICS }
 }

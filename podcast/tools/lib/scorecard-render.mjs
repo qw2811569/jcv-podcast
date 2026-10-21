@@ -3,6 +3,8 @@
 // 為什麼獨立：這些映射原本內嵌在 gen-weekly-scorecard.mjs 的樣板字串裡，只能靠
 // 改 production 檔做 mutation 才驗得到。內嵌 = 每次驗都要動 production，沒人會常做。
 
+import { cardDateLabel } from './episode-artifacts.mjs'
+
 // tracking-universe 的 status 是內部研究欄位。公開對帳單只呈現來源分組、報酬與
 // 持倉／已下車揭露；三種 status 都必須驗為已知值後省略，不能把 Watch／Radar
 // 翻成另一套公開分級。
@@ -77,7 +79,13 @@ export function layoutHeadroom({ slackPx, rowHeightPx }) {
   return Math.max(0, Math.floor(slackPx / rowHeightPx))
 }
 
+// 本週窗口：兩端都由 ISO 經 cardDateLabel 算出 YYYY-MM-DD(Ddd)，跟同卡其他日期同一格式。
+// 2026-10-14 EP63 卡面審 B5：舊版只印 MM/DD，缺西元年與星期。
 export function weekWindowLabel(window) {
-  const monthDay = (iso) => `${iso.slice(5, 7)}/${iso.slice(8, 10)}`
-  return `${monthDay(window.week_start)}–${monthDay(window.end)}`
+  const start = cardDateLabel(window?.week_start)
+  const end = cardDateLabel(window?.end)
+  if (window.week_start >= window.end) {
+    throw new Error(`本週窗口起日必須早於截止日：${window.week_start}–${window.end}`)
+  }
+  return `${start}–${end}`
 }

@@ -55,6 +55,7 @@ STAMP="$(date +%Y-%m-%d)"
 RUN_ID="$(date -u +%Y%m%dT%H%M%SZ)-$$"
 STARTED_AT="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
 LOG="$LOG_DIR/$STAMP.log"
+COMMAND_LOG_START=1
 RUN_RECEIPT="$RUNS_DIR/$RUN_ID.json"
 LATEST_RECEIPT="$LOG_DIR/latest.json"
 NODE_BIN="${1:-/Users/chenkuichen/.nvm/versions/node/v24.13.1/bin/node}"
@@ -203,6 +204,26 @@ block_run() {
   local message="$3"
   local status="BLOCKED"
   if [ "$exit_code" -eq 3 ]; then status="REVIEW_REQUIRED"; fi
+  # Only known official-data availability failures from this command are pending.
+  # Schema/date/frozen-source checker failures remain BLOCKED, with their original exit.
+  case "$phase" in
+    editorial-intake-postclose-collect|market-pack-collect|sector-board-collect)
+      if tail -n +"$COMMAND_LOG_START" "$LOG" | /usr/bin/grep -Eq 'TPEx.*(尚未|缺資料|無資料|terminated)|TWSE.*(尚未|無資料)|雙市場.*(未齊|資料不足)|response body.*terminated'; then
+        status="PENDING_OFFICIAL_DATA"
+        local retry_action
+        retry_action="$(/usr/bin/python3 - "${PODCAST_TEST_NOW:-}" <<'RETRY_ACTION_PY'
+import sys
+from datetime import datetime
+from zoneinfo import ZoneInfo
+now = datetime.fromisoformat(sys.argv[1]) if sys.argv[1] else datetime.now(ZoneInfo("Asia/Taipei"))
+now = now.astimezone(ZoneInfo("Asia/Taipei"))
+print("已到18:00末輪，請查本輪回執與官方資料" if (now.hour, now.minute) >= (18, 0) else "下個排程補跑（最晚18:00）")
+RETRY_ACTION_PY
+        )"
+        message="${message}；官方原料待齊，${retry_action}，不放寬雙市場與日期驗證"
+      fi
+      ;;
+  esac
   write_witness "$status" "$phase" "$exit_code" "$message" 1 || true
   emit_alert "$message"
   exit "$exit_code"
@@ -255,6 +276,7 @@ run_or_block() {
   local phase="$1"
   local label="$2"
   shift 2
+  COMMAND_LOG_START=$(( $(wc -l < "$LOG") + 1 ))
   "$NODE_BIN" "$@" >> "$LOG" 2>&1
   local rc=$?
   if [ "$rc" -ne 0 ]; then
@@ -888,6 +910,7 @@ PY
   # research authoring 與 recording 都會消費 postclose delta，所以 Friday 必須先
   # collect → check，再允許任何 recording producer。TWSE／TPEx freshness 或 MOPS
   # source coverage 任一不足都由 collector/checker 非零擋下，不拿半套資料宣稱 READY。
+  COMMAND_LOG_START=$(( $(wc -l < "$LOG") + 1 ))
   "$NODE_BIN" tools/collect-editorial-intake.mjs \
     --episode auto \
     --phase postclose \

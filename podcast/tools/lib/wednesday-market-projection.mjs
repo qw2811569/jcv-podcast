@@ -8,6 +8,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { confirmedDualMarketClosure } from './market-closure.mjs'
 import { colIndex, num, rocToIso } from './market-fetch.mjs'
 import { validateRecordingBinding } from './audience-tone-contract.mjs'
+import { createWednesdayCheckerBoundary } from './recording-checker-boundaries.mjs'
 
 export const WEDNESDAY_MARKET_PROJECTION_FIRST_EPISODE = 62
 const POLICY = 'wednesday-market-projection/v1'
@@ -64,11 +65,7 @@ export function wednesdayProjectionCommands({ podcastDir, projection }) {
 }
 
 function check(root, name, args) {
-  const script = regularFile(root, `tools/${name}`)
-  const child = spawnSync(process.execPath, [script, ...args], { cwd: root, encoding: 'utf8', timeout: 30_000, maxBuffer: 8 * 1024 * 1024 })
-  if (child.error || child.status !== 0) {
-    fail(`${name} 未通過（${child.error?.code ?? child.status}）：${String(child.stderr || child.stdout || child.error?.message).trim().slice(-1500)}`)
-  }
+  return createWednesdayCheckerBoundary({ regularFile, spawnSync, process, fail }).check(root, name, args)
 }
 
 function checkPackIdentity(pack, contract, window, recording) {

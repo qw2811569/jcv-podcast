@@ -8,7 +8,7 @@ import { spawn, spawnSync } from 'node:child_process'
 
 import {
   runAuthorJob, runAuthorChild, resolveAuthorWindow, pendingCodeRejection,
-  AUTHOR_SCHEMA_VERSION, DEFAULT_TRANSACTION_MARKER, modelUsageFromLog, PREPARE_RECOVERY_LIMIT,
+  AUTHOR_SCHEMA_VERSION, DEFAULT_TRANSACTION_MARKER, modelUsageFromLog, PREPARE_RECOVERY_LIMIT, parseAuthorArgs,
 } from './run-podcast-author-job.mjs'
 import { authorPrepareDigest } from './lib/author-prepare-digest.mjs'
 import { inspectCoworkHandoff } from './run-cowork-handoff.mjs'
@@ -21,6 +21,7 @@ import { BOUND_METHOD_ROLES, METHOD_CANONICAL_INPUTS, VOICE_CALIBRATION_INPUTS }
 import { AUDIENCE_BRIEF_PROMOTION_RECEIPT, promoteAudienceBrief } from './promote-audience-brief.mjs'
 import { CANONICAL_METHOD_DOCS, audienceBriefFromValues, audienceValuesFromPrompt, briefBytes } from './testlib/audience-brief-fixture.mjs'
 import { resolveWorkspaceRoot } from './lib/workspace-roots.mjs'
+import { isHolderCommand } from './lib/production-lock.mjs'
 
 const FRI = '2026-09-18'
 const WED = '2026-09-16'
@@ -191,6 +192,461 @@ const repairPrepare = f => fs.appendFileSync(path.join(f.root, f.rel('research-p
 
 const stateOf = f => JSON.parse(fs.readFileSync(path.join(f.root, `data/author-jobs/${f.ep}/latest.json`), 'utf8'))
 const marker = f => path.join(f.root, f.ep, DEFAULT_TRANSACTION_MARKER)
+
+// Explicit owner-authorized writing continuation. No real model or production data.
+async function resumeFixture(t) {
+  const f = fixture(t)
+  f.stage.raw(); f.stage.research(); f.stage.writingBrief()
+  f.activity.skipSelfReview = true
+  f.activity.emitUsage = true
+  assert.equal((await runAuthorJob(f.options)).status, 'SELF_REVIEW_INCOMPLETE')
+  f.activity.skipSelfReview = false
+  const fileSha = file => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
+  const authority = {
+    schema_version: 'podcast-author-resume/v1',
+    authorization_id: crypto.randomUUID(), episode: f.ep,
+    owner_authorization: '本人授權本次指定集數追加一次 writing 與全稿自審，保留原額度及費用。',
+    authorized_at: '2026-09-18T18:40:00+08:00', expires_at: '2026-09-18T19:40:00+08:00',
+    scope: 'writing-once',
+    expected_state_sha256: fileSha(path.join(f.root, `data/author-jobs/${f.ep}/latest.json`)),
+    expected_transaction_sha256: fileSha(marker(f)),
+  }
+  const authorityFile = path.join(f.root, 'resume.json')
+  const options = { ...f.options, now: at('2026-09-18T18:45:00+08:00'), resumeAuthorityFile: authorityFile }
+  const pin = () => { f.write('resume.json', authority); options.resumeAuthoritySha256 = fileSha(authorityFile) }
+  pin()
+  return { ...f, authority, options, pin, fileSha }
+}
+
+test('受控補寫沿既有 prepare／writing／self-review 收交易，原呼叫與費用追加保留', async t => {
+  const f = await resumeFixture(t)
+  fs.unlinkSync(path.join(f.root, f.ep, 'cowork/brief.writing.json'))
+  const prior = stateOf(f)
+  const originalMarker = fs.readFileSync(marker(f), 'utf8')
+  const result = await runAuthorJob(f.options)
+  assert.equal(result.status, 'SELF_REVIEWED_DRAFT')
+  assert.equal(f.activity.handoffs, 1)
+  assert.equal(f.activity.models.length, 2)
+  assert.equal(result.model_calls, prior.model_calls + 1)
+  assert.equal(result.model_usage_history.length, prior.model_usage_history.length + 1)
+  assert.deepEqual(result.model_usage_history[0], prior.model_usage_history[0])
+  assert.equal(result.window, prior.window)
+  assert.equal(result.resume_runs.length, 1)
+  const receipt = JSON.parse(fs.readFileSync(path.join(f.root, result.resume_runs[0].receipt), 'utf8'))
+  assert.equal(receipt.original_transaction, originalMarker)
+  assert.deepEqual(JSON.parse(receipt.original_state), prior)
+  assert.deepEqual(receipt.authority, f.authority)
+  assert.equal(fs.existsSync(marker(f)), false)
+  assert.ok(f.activity.modelBriefs.at(-1).includes(f.authority.owner_authorization))
+})
+
+test('補寫可在排程窗外依限時授權執行，不偽造 now／window', async t => {
+  const f = await resumeFixture(t)
+  f.authority.authorized_at = '2026-09-18T23:00:00+08:00'
+  f.authority.expires_at = '2026-09-19T00:00:00+08:00'
+  f.pin(); f.options.now = at('2026-09-18T23:15:00+08:00')
+  assert.equal((await runAuthorJob(f.options)).status, 'SELF_REVIEWED_DRAFT')
+})
+
+test('補寫失敗一次性消耗不退回、transaction 留存、舊 log 不覆寫', async t => {
+  const f = await resumeFixture(t)
+  const before = stateOf(f)
+  const oldLog = path.join(f.root, before.steps.find(x => x.label === 'author-writing').log)
+  const oldBytes = fs.readFileSync(oldLog)
+  const markerBytes = fs.readFileSync(marker(f))
+  f.activity.childCode = 9
+  const result = await runAuthorJob(f.options)
+  assert.equal(result.status, 'AUTHOR_CHILD_FAILED')
+  assert.equal(result.model_calls, before.model_calls + 1)
+  assert.deepEqual(fs.readFileSync(marker(f)), markerBytes)
+  assert.deepEqual(fs.readFileSync(oldLog), oldBytes)
+  await assert.rejects(runAuthorJob(f.options), /AUTHOR_RESUME_REPLAY/u)
+  // Re-pinning a changed authorization under the same ID is still replay.
+  f.authority.expected_state_sha256 = f.fileSha(path.join(f.root, `data/author-jobs/${f.ep}/latest.json`))
+  f.authority.owner_authorization += ' changed'
+  f.pin()
+  await assert.rejects(runAuthorJob(f.options), /AUTHOR_RESUME_REPLAY/u)
+  assert.equal(f.activity.models.length, 2)
+})
+
+for (const [name, change, pattern] of [
+  ['授權檔 SHA 漂移', f => fs.appendFileSync(f.options.resumeAuthorityFile, ' '), /AUTHORITY_SHA/u],
+  ['state SHA 漂移', f => fs.appendFileSync(path.join(f.root, `data/author-jobs/${f.ep}/latest.json`), ' '), /STATE_SHA/u],
+  ['transaction SHA 漂移', f => fs.appendFileSync(marker(f), ' '), /TRANSACTION_SHA/u],
+  ['缺本人原文', f => { f.authority.owner_authorization = ''; f.pin() }, /AUTHORITY_INVALID/u],
+  ['過期', f => { f.options.now = at('2026-09-18T20:00:00+08:00') }, /AUTHORITY_EXPIRED/u],
+  ['超長有效期', f => { f.authority.expires_at = '2027-09-18T19:40:00+08:00'; f.pin() }, /AUTHORITY_INVALID/u],
+  ['跨集授權', f => { f.authority.episode = 'ep57'; f.pin() }, /EPISODE/u],
+  ['任意 boolean', f => { f.options.resumeAuthorityFile = true }, /AUTHORITY_INVALID/u],
+]) test(`補寫拒絕${name}，零新模型與原 state 不動`, async t => {
+  const f = await resumeFixture(t)
+  change(f)
+  const before = fs.readFileSync(path.join(f.root, `data/author-jobs/${f.ep}/latest.json`))
+  await assert.rejects(runAuthorJob(f.options), pattern)
+  assert.equal(f.activity.models.length, 1)
+  assert.deepEqual(fs.readFileSync(path.join(f.root, `data/author-jobs/${f.ep}/latest.json`)), before)
+})
+
+test('補寫持 production lock 再取 guard；競爭者不能耗授權或呼叫模型', async t => {
+  const f = await resumeFixture(t)
+  f.write('data/.production-tick.lock', 'existing owner\n')
+  const result = await runAuthorJob(f.options)
+  assert.equal(result.status, 'PRODUCTION_BUSY')
+  assert.equal(f.activity.models.length, 1)
+  assert.equal(fs.readFileSync(path.join(f.root, 'data/.production-tick.lock'), 'utf8'), 'existing owner\n')
+  fs.unlinkSync(path.join(f.root, 'data/.production-tick.lock'))
+  const guard = acquireGuard({ podcastDirArg: f.root, episodeArg: f.ep, actor: 'claude-code' })
+  assert.equal((await runAuthorJob(f.options)).status, 'GUARD_BUSY')
+  releaseGuard({ podcastDirArg: f.root, episodeArg: f.ep, token: guard.token })
+  const runner = f.options.runner
+  f.options.runner = async (...args) => {
+    assert.ok(f.has('data/.production-tick.lock'))
+    const competing = await runAuthorJob(f.options)
+    assert.equal(competing.status, 'PRODUCTION_BUSY')
+    return runner(...args)
+  }
+  assert.equal((await runAuthorJob(f.options)).status, 'SELF_REVIEWED_DRAFT')
+})
+
+test('補寫在 guard 內再驗 SHA，拒絕 acquire 前後競爭漂移', async t => {
+  const f = await resumeFixture(t)
+  f.options.acquire = options => {
+    const guard = acquireGuard(options)
+    fs.appendFileSync(marker(f), ' ')
+    return guard
+  }
+  await assert.rejects(runAuthorJob(f.options), /TRANSACTION_SHA/u)
+  assert.equal(f.activity.models.length, 1)
+  assert.equal(f.has(`${f.ep}/cowork/.session-lock`), false)
+})
+
+test('補寫拒絕仍存活的 child，即使 prior status 已不是 AUTHORING', async t => {
+  const f = await resumeFixture(t)
+  const prior = stateOf(f)
+  prior.child = { pid: process.pid, pgid: process.pid }
+  f.write(`data/author-jobs/${f.ep}/latest.json`, prior)
+  f.authority.expected_state_sha256 = f.fileSha(path.join(f.root, `data/author-jobs/${f.ep}/latest.json`))
+  f.pin()
+  const result = await runAuthorJob(f.options)
+  assert.equal(result.status, 'AUTHOR_GROUP_ALIVE')
+  assert.equal(f.activity.models.length, 1)
+})
+
+test('補寫遇已錄／已發零模型，不消耗授權、不改原 state', async t => {
+  const f = await resumeFixture(t)
+  f.write(`${f.ep}/cowork/recording-completed.json`, {})
+  const before = fs.readFileSync(path.join(f.root, `data/author-jobs/${f.ep}/latest.json`))
+  assert.equal((await runAuthorJob(f.options)).status, 'RECORDED_PROTECTED')
+  assert.deepEqual(fs.readFileSync(path.join(f.root, `data/author-jobs/${f.ep}/latest.json`)), before)
+  assert.equal(f.activity.models.length, 1)
+})
+
+test('補寫 CLI 沒有 boolean／time／episode gate 捷徑，必須 exact 授權檔及 SHA', () => {
+  assert.deepEqual(parseAuthorArgs(['--resume-authority', 'data/resume.json', '--authority-sha256', 'a'.repeat(64)]), {
+    resumeAuthorityFile: 'data/resume.json', resumeAuthoritySha256: 'a'.repeat(64),
+  })
+  for (const args of [['--resume'], ['--resume-authority', 'true'],
+    ['--check', '--resume-authority', 'x', '--authority-sha256', 'a'.repeat(64)],
+    ['--resume-authority', 'x', '--authority-sha256', 'a'.repeat(64), '--now', FRI],
+    ['--resume-authority', 'x', '--authority-sha256', 'a'.repeat(64), '--episode', 'ep64'],
+  ]) assert.throws(() => parseAuthorArgs(args), /只接受/u)
+})
+
+test('補寫已發保護與 guard 內已錄競爭，均不消耗 ID', async t => {
+  for (const published of [true, false]) {
+    const f = await resumeFixture(t)
+    const stateBytes = fs.readFileSync(path.join(f.root, `data/author-jobs/${f.ep}/latest.json`))
+    if (published) {
+      const registry = JSON.parse(fs.readFileSync(path.join(f.root, 'episode-registry.json')))
+      registry.episodes[f.ep].status = 'published'
+      f.write('episode-registry.json', registry)
+      assert.equal((await runAuthorJob(f.options)).status, 'NOT_DUE')
+    } else {
+      f.options.acquire = options => {
+        const guard = acquireGuard(options)
+        f.write(`${f.ep}/cowork/recording-completed.json`, {})
+        return guard
+      }
+      await assert.rejects(runAuthorJob(f.options), /SCOPE_BLOCKED RECORDED_PROTECTED/u)
+    }
+    assert.equal(f.activity.models.length, 1)
+    assert.deepEqual(fs.readFileSync(path.join(f.root, `data/author-jobs/${f.ep}/latest.json`)), stateBytes)
+    assert.equal(f.has(`data/author-resume-authorities/${f.authority.authorization_id}.json`), false)
+  }
+})
+
+test('補寫不能退回研究，也不能用授權略過原料 SHA freeze gate', async t => {
+  const f = await resumeFixture(t)
+  fs.appendFileSync(path.join(f.root, f.ep, 'cowork/brief.research.json'), ' ')
+  const before = stateOf(f)
+  await assert.rejects(runAuthorJob(f.options), /SOURCE_FREEZE_RESEARCH_SHA_DRIFT/u)
+  assert.deepEqual(stateOf(f), before)
+  assert.equal(f.activity.models.length, 1)
+  assert.equal(f.has(`data/author-resume-authorities/${f.authority.authorization_id}.json`), false)
+})
+
+test('補寫 prepare 失敗保留原 transaction 與一次性消耗，零新模型', async t => {
+  const f = await resumeFixture(t)
+  const markerBytes = fs.readFileSync(marker(f))
+  f.activity.handoffCode = 9
+  assert.equal((await runAuthorJob(f.options)).status, 'PREPARE_FAILED')
+  assert.equal(f.activity.models.length, 1)
+  assert.deepEqual(fs.readFileSync(marker(f)), markerBytes)
+  await assert.rejects(runAuthorJob(f.options), /REPLAY/u)
+})
+
+test('補寫 spawn／傳輸例外也追加未知費用紀錄，不把舊用量當本輪', async t => {
+  const f = await resumeFixture(t)
+  const prior = stateOf(f)
+  f.options.runner = async () => { throw Error('transport lost after possible spawn') }
+  const result = await runAuthorJob(f.options)
+  assert.equal(result.status, 'AUTHOR_REPAIR_REQUIRED')
+  assert.equal(result.model_calls, prior.model_calls + 1)
+  assert.equal(result.model_usage_history.length, prior.model_usage_history.length + 1)
+  assert.equal(result.model_usage_history.at(-1).usage.status, 'UNAVAILABLE')
+  assert.ok(fs.existsSync(marker(f)))
+})
+
+test('補寫拒絕 root 外與 symlink 授權，不建立越界 receipt', async t => {
+  const f = await resumeFixture(t)
+  const oldFile = f.options.resumeAuthorityFile
+  const external = fs.mkdtempSync(path.join(os.tmpdir(), 'resume-outside-'))
+  t.after(() => fs.rmSync(external, { recursive: true, force: true }))
+  fs.copyFileSync(oldFile, path.join(external, 'authority.json'))
+  f.options.resumeAuthorityFile = path.join(external, 'authority.json')
+  await assert.rejects(runAuthorJob(f.options), /INVALID_PATH/u)
+  f.options.resumeAuthorityFile = path.join(f.root, 'linked.json')
+  fs.symlinkSync(oldFile, f.options.resumeAuthorityFile)
+  await assert.rejects(runAuthorJob(f.options), /SYMLINK/u)
+  assert.equal(f.activity.models.length, 1)
+})
+
+test('補寫模型群仍活著時保留新 guard，production lock 釋放後仍不得續入', async t => {
+  const f = await resumeFixture(t)
+  f.activity.groupGone = false
+  const result = await runAuthorJob(f.options)
+  assert.equal(result.status, 'AUTHOR_GROUP_ALIVE')
+  assert.ok(f.has(`${f.ep}/cowork/.session-lock/owner`))
+  assert.ok(fs.existsSync(marker(f)))
+  assert.equal(f.has('data/.production-tick.lock'), false)
+  await assert.rejects(runAuthorJob(f.options), /REPLAY/u)
+})
+
+test('補寫 runner 拋錯但 onSpawn 已留下存活 child，仍保留 guard', async t => {
+  const f = await resumeFixture(t)
+  f.options.runner = async (_file, _args, options) => {
+    options.onSpawn({ pid: process.pid, pgid: process.pid })
+    throw Error('transport lost while child is alive')
+  }
+  const result = await runAuthorJob(f.options)
+  assert.equal(result.status, 'AUTHOR_GROUP_ALIVE')
+  assert.ok(f.has(`${f.ep}/cowork/.session-lock/owner`))
+  assert.ok(fs.existsSync(marker(f)))
+})
+
+test('R1：補寫保留先前 parent 死亡那輪未知成本，cost report 不漏呼叫', async t => {
+  const f = await resumeFixture(t)
+  const prior = stateOf(f)
+  prior.status = 'AUTHORING'; prior.phase = 'writing'; prior.model_calls++
+  prior.child = { pid: 2 ** 22 - 1, pgid: 2 ** 22 - 1, phase: 'writing' }
+  f.write(`data/author-jobs/${f.ep}/latest.json`, prior)
+  f.authority.expected_state_sha256 = f.fileSha(path.join(f.root, `data/author-jobs/${f.ep}/latest.json`)); f.pin()
+  const result = await runAuthorJob(f.options)
+  assert.equal(result.status, 'SELF_REVIEWED_DRAFT')
+  const calls = productionCost(f.root, f.ep).lanes.author.calls
+  assert.equal(calls.length, result.model_calls)
+  assert.equal(calls.filter(call => call.usage_status === 'MISSING_PARENT_DIED').length, 1)
+})
+
+test('R1：同原文與時點換 UUID／有效期／expected SHA 仍是授權重播', async t => {
+  const f = await resumeFixture(t)
+  f.activity.childCode = 9
+  assert.equal((await runAuthorJob(f.options)).status, 'AUTHOR_CHILD_FAILED')
+  f.authority.authorization_id = crypto.randomUUID()
+  f.authority.owner_authorization = `  ${f.authority.owner_authorization.replaceAll(' ', '\n  ')}  `
+  f.authority.authorized_at = '2026-09-18T10:40:00Z'
+  f.authority.expires_at = '2026-09-18T20:40:00+08:00'
+  f.authority.expected_state_sha256 = f.fileSha(path.join(f.root, `data/author-jobs/${f.ep}/latest.json`)); f.pin()
+  await assert.rejects(runAuthorJob(f.options), /REPLAY/u)
+  assert.equal(f.activity.models.length, 2)
+})
+
+test('R1：production lock 必須識別真正的 author 程序，不能誤判殘鎖', () => {
+  assert.equal(isHolderCommand('node /podcast/tools/run-podcast-author-job.mjs --resume-authority data/a.json --authority-sha256 ' + 'a'.repeat(64)), true)
+})
+
+test('R1：補寫與排程共用真 worker.lock；持鎖期間不耗授權', async t => {
+  if (process.platform !== 'linux') return t.skip('Linux flock witness')
+  const f = await resumeFixture(t)
+  const file = path.join(f.root, 'data/author-jobs/worker.lock')
+  const fd = fs.openSync(file, 'a+')
+  assert.equal(spawnSync('/usr/bin/flock', ['-n', '3'], { stdio: ['ignore', 'ignore', 'ignore', fd] }).status, 0)
+  try {
+    assert.equal((await runAuthorJob(f.options)).status, 'AUTHOR_WORKER_BUSY')
+    assert.equal(f.activity.models.length, 1)
+  } finally { fs.closeSync(fd) }
+  const runner = f.options.runner
+  f.options.runner = async (...args) => {
+    assert.equal(spawnSync('/usr/bin/flock', ['-n', file, '/bin/true']).status, 1)
+    return runner(...args)
+  }
+  assert.equal((await runAuthorJob(f.options)).status, 'SELF_REVIEWED_DRAFT')
+  assert.ok(fs.existsSync(file))
+  assert.equal(spawnSync('/usr/bin/flock', ['-n', file, '/bin/true']).status, 0)
+})
+
+test('R1：補寫收據索引跨排程新窗保留', async t => {
+  const f = await resumeFixture(t)
+  assert.equal((await runAuthorJob(f.options)).status, 'SELF_REVIEWED_DRAFT')
+  const result = await runAuthorJob({ ...f.options, resumeAuthorityFile: undefined, resumeAuthoritySha256: undefined })
+  assert.equal(result.status, 'NOOP_SELF_REVIEWED_DRAFT')
+  assert.equal(result.resume_runs.length, 1)
+})
+
+test('R1：一般 author 取 guard 前後 state 漂移不能拿舊 prior 覆寫', async t => {
+  const f = fixture(t)
+  f.stage.raw(); f.stage.research(); f.stage.writingBrief()
+  const state = { schema_version: AUTHOR_SCHEMA_VERSION, episode: f.ep, status: 'OTHER_WRITER_RESULT', attempt: 8, window: '18:30', model_calls: 1 }
+  const result = await runAuthorJob({ ...f.options, acquire: options => {
+    const guard = acquireGuard(options)
+    f.write(`data/author-jobs/${f.ep}/latest.json`, state)
+    return guard
+  } })
+  assert.equal(result.status, 'AUTHOR_STATE_DRIFT')
+  assert.equal(stateOf(f).status, 'OTHER_WRITER_RESULT')
+  assert.equal(f.activity.models.length, 0)
+})
+
+test('R1：真 CLI 遇非播出日 SKIPPED 必回非零，原 state／transaction 不動', async t => {
+  if (process.platform !== 'linux') return t.skip('Linux resume entry')
+  const f = await resumeFixture(t)
+  fs.cpSync(import.meta.dirname, path.join(f.root, 'tools'), { recursive: true, dereference: true })
+  fs.symlinkSync(path.resolve(import.meta.dirname, '../../node_modules'), path.join(f.root, 'node_modules'))
+  const now = new Date()
+  f.authority.authorized_at = new Date(now.getTime() - 1000).toISOString()
+  f.authority.expires_at = new Date(now.getTime() + 60_000).toISOString()
+  f.pin()
+  const bytes = fs.readFileSync(path.join(f.root, `data/author-jobs/${f.ep}/latest.json`))
+  const markerBytes = fs.readFileSync(marker(f))
+  const result = spawnSync(process.execPath, [path.join(f.root, 'tools/run-podcast-author-job.mjs'),
+    '--resume-authority', f.options.resumeAuthorityFile, '--authority-sha256', f.options.resumeAuthoritySha256], {
+    encoding: 'utf8', timeout: 15_000, env: { ...process.env, PODCAST_WORKSPACE_ROOT: f.root },
+  })
+  assert.equal(result.status, 1, result.stderr)
+  assert.equal(JSON.parse(result.stdout).status, 'SKIPPED')
+  assert.deepEqual(fs.readFileSync(path.join(f.root, `data/author-jobs/${f.ep}/latest.json`)), bytes)
+  assert.deepEqual(fs.readFileSync(marker(f)), markerBytes)
+  assert.equal(f.has(`data/author-resume-authorities/${f.authority.authorization_id}.json`), false)
+})
+
+const repinResumeState = f => {
+  f.authority.expected_state_sha256 = f.fileSha(path.join(f.root, `data/author-jobs/${f.ep}/latest.json`))
+  f.pin()
+}
+const nextOwnerGrant = f => {
+  f.authority.authorization_id = crypto.randomUUID()
+  f.authority.authorized_at = new Date(Date.parse(f.authority.authorized_at) + 1000).toISOString()
+  repinResumeState(f)
+}
+
+test('R3：runner_failed 已入帳的 child 不能在新授權／新窗再記 missing_parent_died', async t => {
+  for (const mode of ['owner-grant', 'scheduled-window']) {
+    const f = await resumeFixture(t)
+    const runner = f.options.runner
+    f.options.runner = async (_file, _args, options) => {
+      options.onSpawn({ pid: 2 ** 22 - 1, pgid: 2 ** 22 - 1 })
+      throw Error('transport failed after spawn')
+    }
+    assert.equal((await runAuthorJob(f.options)).status, 'AUTHOR_REPAIR_REQUIRED')
+    assert.equal(productionCost(f.root, f.ep).lanes.author.calls.length, stateOf(f).model_calls)
+    if (mode === 'owner-grant') nextOwnerGrant(f)
+    else {
+      f.options.resumeAuthorityFile = undefined
+      f.options.resumeAuthoritySha256 = undefined
+    }
+    f.options.runner = runner
+    const result = await runAuthorJob(f.options)
+    assert.equal(result.status, 'SELF_REVIEWED_DRAFT')
+    assert.equal(productionCost(f.root, f.ep).lanes.author.calls.length, 3)
+    assert.equal(result.model_usage_history.filter(x => x.usage_status === 'missing_parent_died').length, 0)
+  }
+})
+
+test('R3：中斷舊 child 已補帳後、prepare 前再中止，新授權不得重複補帳', async t => {
+  const f = await resumeFixture(t)
+  const prior = stateOf(f)
+  prior.status = 'AUTHORING'; prior.phase = 'writing'; prior.model_calls++
+  prior.child = { pid: 2 ** 22 - 1, pgid: 2 ** 22 - 1, phase: 'writing' }
+  f.write(`data/author-jobs/${f.ep}/latest.json`, prior); repinResumeState(f)
+  const inspect = f.options.inspect
+  let inspected = 0
+  f.options.inspect = options => ++inspected === 3 ? { state: 'INPUT_BLOCKED' } : inspect(options)
+  assert.equal((await runAuthorJob(f.options)).status, 'AUTHOR_REPAIR_REQUIRED')
+  assert.equal(productionCost(f.root, f.ep).lanes.author.calls.length, 2)
+  f.options.inspect = inspect; nextOwnerGrant(f)
+  const result = await runAuthorJob(f.options)
+  assert.equal(result.status, 'SELF_REVIEWED_DRAFT')
+  assert.equal(productionCost(f.root, f.ep).lanes.author.calls.length, result.model_calls)
+  assert.equal(result.model_usage_history.filter(x => x.usage_status === 'missing_parent_died').length, 1)
+})
+
+test('R3：舊格式沒有 model_usage_history 且 child 中斷，仍可補寫並標歷史費用不完整', async t => {
+  const f = await resumeFixture(t)
+  const prior = stateOf(f)
+  delete prior.model_usage_history
+  prior.status = 'AUTHORING'; prior.phase = 'writing'
+  prior.child = { pid: 2 ** 22 - 1, pgid: 2 ** 22 - 1, phase: 'writing' }
+  f.write(`data/author-jobs/${f.ep}/latest.json`, prior); repinResumeState(f)
+  const result = await runAuthorJob(f.options)
+  assert.equal(result.status, 'SELF_REVIEWED_DRAFT')
+  assert.equal(result.model_usage_history_incomplete, true)
+  assert.equal(productionCost(f.root, f.ep).lanes.author.calls.length, result.model_calls)
+  assert.equal(f.has(`${f.ep}/cowork/.session-lock`), false)
+})
+
+test('R3：parent 死於呼叫計數落地後但 onSpawn 之前，也保留未知呼叫', async t => {
+  const f = await resumeFixture(t)
+  const prior = stateOf(f)
+  prior.status = 'AUTHORING'; prior.phase = 'writing'; prior.model_calls++; prior.child = null
+  f.write(`data/author-jobs/${f.ep}/latest.json`, prior); repinResumeState(f)
+  const result = await runAuthorJob(f.options)
+  assert.equal(result.status, 'SELF_REVIEWED_DRAFT')
+  assert.equal(productionCost(f.root, f.ep).lanes.author.calls.length, result.model_calls)
+})
+
+test('R3：source freeze 原件遺失不得用補寫重新封存，即使研究 brief 看似有效', async t => {
+  const f = await resumeFixture(t)
+  fs.unlinkSync(path.join(f.root, f.ep, 'cowork/source-freeze.json'))
+  const prior = fs.readFileSync(path.join(f.root, `data/author-jobs/${f.ep}/latest.json`))
+  await assert.rejects(runAuthorJob(f.options), /SOURCE_FREEZE/u)
+  assert.equal(f.activity.models.length, 1)
+  assert.equal(f.has(`${f.ep}/cowork/source-freeze.json`), false)
+  assert.deepEqual(fs.readFileSync(path.join(f.root, `data/author-jobs/${f.ep}/latest.json`)), prior)
+})
+
+test('R3：prepare 期間 source freeze 遺失，保留消耗並阻止新模型', async t => {
+  const f = await resumeFixture(t)
+  const handoff = f.options.handoff
+  f.options.handoff = async (...args) => {
+    const result = await handoff(...args)
+    fs.unlinkSync(path.join(f.root, f.ep, 'cowork/source-freeze.json'))
+    return result
+  }
+  const result = await runAuthorJob(f.options)
+  assert.equal(result.status, 'AUTHOR_REPAIR_REQUIRED')
+  assert.match(result.error, /SOURCE_FREEZE/u)
+  assert.equal(f.activity.models.length, 1)
+  assert.ok(f.has(`data/author-resume-authorities/${f.authority.authorization_id}.json`))
+  assert.ok(fs.existsSync(marker(f)))
+})
+
+test('R3：一次性收據保留授權 JSON 原始 bytes，可逐 byte 重驗原 SHA', async t => {
+  const f = await resumeFixture(t)
+  const original = fs.readFileSync(f.options.resumeAuthorityFile)
+  const result = await runAuthorJob(f.options)
+  const receipt = JSON.parse(fs.readFileSync(path.join(f.root, result.resume_runs[0].receipt)))
+  assert.deepEqual(Buffer.from(receipt.original_authority_base64, 'base64'), original)
+})
 
 test('主筆語意視圖保留未來規則與逐筆來源，明列共用 PDF 且不暴露 withheld 文件', t => {
   const f = fixture(t)
