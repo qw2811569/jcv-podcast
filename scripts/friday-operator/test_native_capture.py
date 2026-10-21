@@ -29,8 +29,10 @@ def load(name, path):
 capture_mod = load("native_capture_under_test", HERE / "native_capture.py")
 collector = load("capture_collector_contract", HERE / "source/friday-r14-collector/native_collector.py")
 guard = load("capture_guard_contract", HERE / "source/friday-r15-bridge/capture_guard.py")
+native_systemd = load("capture_native_systemd_contract", HERE / "native_systemd.py")
 contracts = types.SimpleNamespace(Capture=collector.Capture, Refused=collector.Refused,
-                                  collector=collector, guard=guard)
+                                  collector=collector, guard=guard,
+                                  native_systemd=native_systemd)
 
 H40 = "a" * 40
 H64 = "b" * 64
@@ -265,6 +267,28 @@ class NativeCaptureTests(unittest.TestCase):
         self.assertEqual((row["LastTriggerUSec"],row["NextElapseUSecRealtime"]),("",""))
         with self.assertRaisesRegex(contracts.Refused,"UNIT_PROPERTIES_INCOMPLETE"):
             capture_mod._project_unit_properties("private-missing.timer",raw.replace(b"Result=success\n",b""),collector.PROPS,contracts.Refused)
+
+    def test_real_reader_units_uses_injected_verified_observer(self):
+        calls=[]
+        missing={key:"" for key in collector.PROPS}
+        missing.update(LoadState="not-found",ActiveState="inactive",SubState="dead",Result="success")
+        def observe(owner,home,names):
+            calls.append((owner,home,names))
+            return {"schema":"friday-native-owner-observer/v1","owner":":1.7",
+                    "units":{name:dict(missing) for name in names},
+                    "environment":{},"discovered":list(names),"calls":"read-only"}
+        frozen_helper=types.SimpleNamespace(observe_owner_units=observe)
+        injected=types.SimpleNamespace(Capture=collector.Capture,Refused=collector.Refused,
+            collector=collector,guard=guard,native_systemd=frozen_helper)
+        config={"repo":"/fixture","owner":{"name":"owner","uid":1001,"gid":1001},
+                "home":"/home/owner"}
+        reader=capture_mod._RealReader(config,injected,{})
+        props,pins,timers,services=reader._units({})
+        self.assertEqual(len(calls),1)
+        self.assertIn("jcv-podcast@recording-preflight.service",calls[0][2])
+        self.assertEqual(props["jcv-podcast-lane-health.timer"],missing)
+        self.assertEqual((pins,timers),({},{}))
+        self.assertFalse(services["recording-preflight"]["active"])
 
     def test_named_parent_only_reads_directory_identity_and_refuses_symlinks(self):
         with tempfile.TemporaryDirectory(dir="/tmp") as td:

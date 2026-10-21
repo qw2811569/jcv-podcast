@@ -19,8 +19,6 @@ import stat
 import subprocess
 import urllib.request
 
-from native_systemd import observe_owner_units
-
 
 _SHA40 = re.compile(r"[0-9a-f]{40}\Z")
 _SHA64 = re.compile(r"[0-9a-f]{64}\Z")
@@ -545,7 +543,10 @@ class _RealReader:
                  "jcv-podcast-lane-health.timer"}
         for lane in C.LANES:
             names.update(("jcv-podcast-"+lane+".timer", "jcv-podcast@"+lane+".service"))
-        try: witness=observe_owner_units(self.c["owner"],self.c["home"],sorted(names))
+        helper = getattr(self.contracts, "native_systemd", None)
+        _need(helper is not None and callable(getattr(helper, "observe_owner_units", None)),
+              "SYSTEMD_READ_GAP", self.contracts.Refused)
+        try: witness=helper.observe_owner_units(self.c["owner"],self.c["home"],sorted(names))
         except Exception as exc:
             if isinstance(exc,self.contracts.Refused):raise
             raise self.contracts.Refused(str(exc)) from exc

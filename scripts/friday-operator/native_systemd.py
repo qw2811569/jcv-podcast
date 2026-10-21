@@ -945,47 +945,17 @@ def _reload_protocol(bus, before, policy, timeout_sec, show, environment, files,
 
 
 def _show(unit, timeout):
-    argv = ["/usr/bin/systemctl", "--user", "show", unit, "--all"]
-    for prop in PROPS: argv += ["-p", prop]
-    try:
-        cp = subprocess.run(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                            stderr=subprocess.DEVNULL, close_fds=True, timeout=timeout, check=False)
-    except (OSError, subprocess.TimeoutExpired):
-        _fail("SYSTEMD_BUS_UNAVAILABLE")
-    if cp.returncode or len(cp.stdout) > 65536:
-        _fail("SYSTEMD_BUS_UNAVAILABLE")
-    out = {}
-    try:
-        for raw in cp.stdout.decode("utf-8", "strict").splitlines():
-            key, sep, value = raw.partition("=")
-            if not sep or key in out or key not in PROPS: _fail("SYSTEMD_PROTOCOL_ERROR")
-            out[key] = value
-    except UnicodeError:
-        _fail("SYSTEMD_PROTOCOL_ERROR")
-    load = out.get("LoadState")
-    if load != "loaded":
-        _fail("SYSTEMD_PROTOCOL_ERROR")
-    if unit.endswith(".timer"):
-        inapplicable = ("MainPID", "ControlGroup")
-    elif unit.endswith(".service"):
-        inapplicable = ("LastTriggerUSec", "NextElapseUSecRealtime")
-    else:
-        _fail("SYSTEMD_PROTOCOL_ERROR")
-    for key in inapplicable:
-        if key not in out: out[key] = ""
-    if set(out) != set(PROPS): _fail("SYSTEMD_PROTOCOL_ERROR")
-    return {key: out[key] for key in PROPS}
+    proof = _local_observation(unit, timeout)
+    row = proof["units"][unit]
+    if row["LoadState"] != "loaded": _fail("SYSTEMD_PROTOCOL_ERROR")
+    return row
 
 
 def _environment(unit, timeout):
-    try:
-        cp = subprocess.run(["/usr/bin/systemctl", "--user", "show", unit, "-p", "Environment", "--value"],
-                            stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                            close_fds=True, timeout=timeout, check=False)
-    except (OSError, subprocess.TimeoutExpired): _fail("SYSTEMD_BUS_UNAVAILABLE")
-    if cp.returncode or len(cp.stdout) > 65536: _fail("SYSTEMD_BUS_UNAVAILABLE")
-    try: values = shlex.split(cp.stdout.decode("utf-8", "strict"))
-    except (ValueError, UnicodeError): _fail("SYSTEMD_PROTOCOL_ERROR")
+    proof = _local_observation(unit, timeout)
+    if proof["units"][unit]["LoadState"] != "loaded": _fail("SYSTEMD_PROTOCOL_ERROR")
+    values = proof["environment"].get(unit)
+    if type(values) is not list: _fail("SYSTEMD_PROTOCOL_ERROR")
     pins = {}
     for label, key in _PIN_KEYS.items():
         found = [v[len(key) + 1:] for v in values if v.startswith(key + "=")]
@@ -1546,20 +1516,10 @@ class _LoadBus(_ManagerBus):
 
 
 def _unit_load_show(unit, timeout):
-    argv=["/usr/bin/systemctl","--user","show",unit,"--all"]
-    for key in PROPS: argv += ["-p",key]
-    try: result=subprocess.run(argv,stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,close_fds=True,timeout=timeout)
-    except (OSError,subprocess.TimeoutExpired): _fail("SYSTEMD_BUS_UNAVAILABLE")
-    if result.returncode or len(result.stdout)>65536: _fail("SYSTEMD_BUS_UNAVAILABLE")
-    props={}
-    for row in result.stdout.decode("utf-8","strict").splitlines():
-        key,sep,value=row.partition("=")
-        if not sep or key in props or key not in PROPS: _fail("SYSTEMD_PROTOCOL_ERROR")
-        props[key]=value
-    if props.get("LoadState") not in ("loaded","not-found"): _fail("SYSTEMD_STATE_MISMATCH")
-    for key in ("MainPID","ControlGroup"):
-        if key not in props: props[key]=""
-    return _properties(props,"SYSTEMD_PROTOCOL_ERROR")
+    props = _local_observation(unit, timeout)["units"][unit]
+    if props["LoadState"] not in ("loaded", "not-found"):
+        _fail("SYSTEMD_STATE_MISMATCH")
+    return _properties(props, "SYSTEMD_PROTOCOL_ERROR")
 
 
 def _unit_load_protocol(bus, operation, unit, before, policy, timeout_sec, show, inventory, files, *, deadline_monotonic):
@@ -1970,11 +1930,34 @@ _PROPERTY_TYPES = {
     "ActiveState": ("org.freedesktop.systemd1.Unit", "s"),
     "SubState": ("org.freedesktop.systemd1.Unit", "s"),
     "UnitFileState": ("org.freedesktop.systemd1.Unit", "s"),
-    "ControlGroup": ("org.freedesktop.systemd1.Unit", "s"),
     "FragmentPath": ("org.freedesktop.systemd1.Unit", "s"),
     "DropInPaths": ("org.freedesktop.systemd1.Unit", "as"),
     "InvocationID": ("org.freedesktop.systemd1.Unit", "ay"),
 }
+_UINT64_MAX = (1 << 64) - 1
+
+
+def _timestamp(value):
+    """Render systemd's USEC properties like systemctl does in the C locale."""
+    if type(value) is not int or isinstance(value, bool) or not 0 <= value <= _UINT64_MAX:
+        _fail("SYSTEMD_OBSERVER_INVALID")
+    if value in (0, _UINT64_MAX):
+        return ""
+    try:
+        return time.strftime("%a %Y-%m-%d %H:%M:%S %Z", time.localtime(value // 1000000))
+    except (OverflowError, OSError, ValueError):
+        _fail("SYSTEMD_OBSERVER_INVALID")
+
+
+def _missing_observation(name):
+    # These are the pre-existing approved canonical missing-unit rows.  In
+    # particular a failed GetUnit is not permission to LoadUnit for details.
+    if name.endswith(".timer"):
+        return dict(_MISSING_TIMER)
+    row = {key: "" for key in PROPS}
+    row.update(LoadState="not-found", ActiveState="inactive", SubState="dead",
+               Result="success")
+    return row
 
 
 def _canonical_observation(bus, configured):
@@ -1984,7 +1967,7 @@ def _canonical_observation(bus, configured):
     Properties.Get.  Keeping this protocol independent from ctypes makes the
     refusal rules directly testable without weakening the real implementation.
     """
-    if (type(configured) is not list or len(configured) > 256 or
+    if (type(configured) is not list or len(configured) > 256 or len(set(configured)) != len(configured) or
             any(type(n) is not str or not _MANAGED_UNIT.fullmatch(n) for n in configured)):
         _fail("SYSTEMD_OBSERVER_INVALID")
     owner = bus.manager_owner()
@@ -1992,7 +1975,7 @@ def _canonical_observation(bus, configured):
         _fail("SYSTEMD_OBSERVER_INVALID")
     loaded = bus.list_units()
     files = bus.list_unit_files()
-    if (type(loaded) is not list or type(files) is not list or
+    if (type(loaded) is not list or type(files) is not list or len(loaded) > 4096 or len(files) > 4096 or
             any(type(x) is not tuple or len(x) != 2 or type(x[0]) is not str or
                 type(x[1]) is not str for x in loaded + files)):
         _fail("SYSTEMD_OBSERVER_INVALID")
@@ -2000,24 +1983,33 @@ def _canonical_observation(bus, configured):
     loaded_paths = {}
     for name, path in loaded:
         if name.startswith(_OBSERVED_PREFIX):
-            if not _MANAGED_UNIT.fullmatch(name) or not _OBJECT_PATH.fullmatch(path):
-                _fail("SYSTEMD_OBSERVER_INVALID")
-            if name in loaded_paths and loaded_paths[name] != path:
+            if (not _MANAGED_UNIT.fullmatch(name) or not _OBJECT_PATH.fullmatch(path) or
+                    path != _load_object_path(name) or name in loaded_paths):
                 _fail("SYSTEMD_OBSERVER_INVALID")
             loaded_paths[name] = path; discovered.add(name)
-    for name, state in files:
+    file_records = {}
+    for file_path, state in files:
+        if (not file_path.startswith("/") or file_path != os.path.normpath(file_path) or
+                "//" in file_path or any(ord(c) < 32 or ord(c) == 127 for c in file_path)):
+            _fail("SYSTEMD_OBSERVER_INVALID")
+        name = os.path.basename(file_path)
         if name.startswith(_OBSERVED_PREFIX):
-            if not _MANAGED_UNIT.fullmatch(name) or not state:
+            if not _MANAGED_UNIT.fullmatch(name) or not state or any(ord(c) < 32 or ord(c) == 127 for c in state):
                 _fail("SYSTEMD_OBSERVER_INVALID")
+            previous = file_records.get(name)
+            if previous is not None and previous != (file_path, state):
+                _fail("SYSTEMD_OBSERVER_INVALID")
+            file_records[name] = (file_path, state)
             discovered.add(name)
     rows = {}; environments = {}
     for name in sorted(discovered):
         path = bus.get_unit(name)
         if path is None:
             if name in loaded_paths: _fail("SYSTEMD_OBSERVER_INVALID")
-            rows[name] = {k: ("not-found" if k == "LoadState" else "") for k in PROPS}
+            rows[name] = _missing_observation(name)
             continue
-        if not isinstance(path, str) or not _OBJECT_PATH.fullmatch(path):
+        if (not isinstance(path, str) or not _OBJECT_PATH.fullmatch(path) or
+                path != _load_object_path(name)):
             _fail("SYSTEMD_OBSERVER_INVALID")
         if name in loaded_paths and loaded_paths[name] != path:
             _fail("SYSTEMD_OBSERVER_INVALID")
@@ -2025,9 +2017,11 @@ def _canonical_observation(bus, configured):
         specs = dict(_PROPERTY_TYPES)
         if kind == "Service":
             specs.update(MainPID=("org.freedesktop.systemd1.Service", "u"),
+                         ControlGroup=("org.freedesktop.systemd1.Service", "s"),
                          Result=("org.freedesktop.systemd1.Service", "s"))
         else:
-            specs.update(LastTriggerUSec=("org.freedesktop.systemd1.Timer", "t"),
+            specs.update(Result=("org.freedesktop.systemd1.Timer", "s"),
+                         LastTriggerUSec=("org.freedesktop.systemd1.Timer", "t"),
                          NextElapseUSecRealtime=("org.freedesktop.systemd1.Timer", "t"))
         row = {k: "" for k in PROPS}
         for prop, (interface, signature) in specs.items():
@@ -2038,7 +2032,7 @@ def _canonical_observation(bus, configured):
             elif signature in ("u", "t"):
                 if type(value) is not int or isinstance(value, bool) or value < 0:
                     _fail("SYSTEMD_OBSERVER_INVALID")
-                row[prop] = "" if signature == "t" and value == 0 else str(value)
+                row[prop] = _timestamp(value) if signature == "t" else str(value)
             elif signature == "as":
                 if type(value) is not list or any(type(x) is not str for x in value):
                     _fail("SYSTEMD_OBSERVER_INVALID")
@@ -2055,6 +2049,36 @@ def _canonical_observation(bus, configured):
     return {"schema": "friday-native-owner-observer/v1", "owner": owner,
             "units": rows, "environment": environments,
             "discovered": sorted(discovered), "calls": "read-only"}
+
+
+def _validate_observer_proof(proof, names, owner, source_sha, pid, start_ticks):
+    keys={"schema","owner","units","environment","discovered","calls",
+          "pid","startTicks","sourceSha256","uid","gid","groups"}
+    if (type(proof) is not dict or set(proof) != keys or
+            proof["schema"] != "friday-native-owner-observer/v1" or
+            type(proof["owner"]) is not str or not proof["owner"].startswith(":") or
+            proof["calls"] != "read-only" or proof["pid"] != pid or
+            proof["startTicks"] != start_ticks or proof["sourceSha256"] != source_sha or
+            proof["uid"] != owner["uid"] or proof["gid"] != owner["gid"] or proof["groups"] != [] or
+            type(proof["discovered"]) is not list or
+            any(type(name) is not str for name in proof["discovered"]) or
+            proof["discovered"] != sorted(set(proof["discovered"])) or
+            not set(names).issubset(proof["discovered"]) or len(proof["discovered"]) > 4352 or
+            type(proof["units"]) is not dict or set(proof["units"]) != set(proof["discovered"]) or
+            type(proof["environment"]) is not dict or not set(proof["environment"]).issubset(proof["units"])):
+        _fail("CHILD_FAILURE")
+    for name,row in proof["units"].items():
+        if (type(name) is not str or not _MANAGED_UNIT.fullmatch(name) or
+                type(row) is not dict or set(row) != set(PROPS) or
+                any(type(value) is not str or any(ord(c)<32 or ord(c)==127 for c in value)
+                    for value in row.values())):
+            _fail("CHILD_FAILURE")
+    for name,values in proof["environment"].items():
+        if (proof["units"][name]["LoadState"] != "loaded" or type(values) is not list or
+                any(type(value) is not str or any(ord(c)<32 or ord(c)==127 for c in value)
+                    for value in values) or (name.endswith(".timer") and values)):
+            _fail("CHILD_FAILURE")
+    return proof
 
 
 class _ObserverBus(_SDBus):
@@ -2157,6 +2181,18 @@ class _ObserverBus(_SDBus):
         finally:self.lib.sd_bus_message_unref(reply)
 
 
+def _local_observation(unit, timeout):
+    """One non-loading typed read for already sealed non-root helper children."""
+    if (type(unit) is not str or not _MANAGED_UNIT.fullmatch(unit) or
+            type(timeout) not in (int, float) or isinstance(timeout, bool) or not 0 < timeout <= 120):
+        _fail("SYSTEMD_PROTOCOL_ERROR")
+    bus = _ObserverBus(timeout)
+    try:
+        return _canonical_observation(bus, [unit])
+    finally:
+        bus.close()
+
+
 def _observer_child(payload, source_sha):
     owner=payload["owner"]
     expected={"HOME":payload["home"],"USER":owner["name"],"LOGNAME":owner["name"],"PATH":"/usr/bin:/bin",
@@ -2207,9 +2243,7 @@ def observe_owner_units(owner, home, names, *, timeout_sec=30):
             except Exception:error=None
             _fail(error if error in _ERRORS else "CHILD_FAILURE")
         proof=_strict_load(out)
-        if (proof.get("pid")!=proc.pid or proof.get("startTicks")!=ticks or proof.get("sourceSha256")!=sha or
-                proof.get("uid")!=owner["uid"] or proof.get("gid")!=owner["gid"] or proof.get("groups")!=[]):_fail("CHILD_FAILURE")
-        return proof
+        return _validate_observer_proof(proof,names,owner,sha,proc.pid,ticks)
     finally:
         if proc is not None and proc.poll() is None:_kill_manager_group(proc)
         os.close(fd)

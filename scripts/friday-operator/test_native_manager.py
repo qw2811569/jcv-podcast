@@ -618,14 +618,30 @@ class NativeFilesystemAndWireTests(unittest.TestCase):
                 ns._verify_unit_files(f.before, f.policy, 2)
 
     def test_environment_requires_one_native_value_for_each_pin(self):
-        class Reply:
-            returncode = 0
-            stdout = b'PODCAST_VM_MANIFEST_SHA256=' + b'a' * 64 + b' PODCAST_VM_CONFIG_SHA256=' + b'b' * 64 + b'\n'
-        with mock.patch.object(ns.subprocess, "run", return_value=Reply()) as run:
+        values = ["PODCAST_VM_MANIFEST_SHA256=" + "a" * 64,
+                  "PODCAST_VM_CONFIG_SHA256=" + "b" * 64]
+        calls = []
+        class Bus:
+            def manager_owner(self): return ":1.9"
+            def list_units(self): return []
+            def list_unit_files(self): return []
+            def get_unit(self, name): return ns._load_object_path(name)
+            def get_property(self, path, interface, prop, signature):
+                calls.append((path, interface, prop, signature))
+                native = {**properties("safe.service"), "MainPID": 0,
+                          "DropInPaths": [], "InvocationID": b"", "Environment": values}
+                return native[prop]
+            def close(self): pass
+        with mock.patch.object(ns, "_ObserverBus", side_effect=lambda _timeout: Bus()), \
+             mock.patch.object(ns.subprocess, "run", side_effect=AssertionError("external reader")):
             self.assertEqual(ns._environment("safe.service", 1), {"manifest": "a" * 64, "config": "b" * 64})
-            self.assertEqual(run.call_args.args[0], ["/usr/bin/systemctl", "--user", "show", "safe.service", "-p", "Environment", "--value"])
-        reply = Reply(); reply.stdout += b' PODCAST_VM_CONFIG_SHA256=' + b'b' * 64
-        with mock.patch.object(ns.subprocess, "run", return_value=reply):
+            self.assertIn((ns._load_object_path("safe.service"),
+                           "org.freedesktop.systemd1.Service", "Environment", "as"), calls)
+            values.append("PODCAST_VM_CONFIG_SHA256=" + "b" * 64)
+            with self.assertRaisesRegex(ns.Refused, "^SYSTEMD_PROTOCOL_ERROR$"): ns._environment("safe.service", 1)
+            values[:] = ["PODCAST_VM_MANIFEST_SHA256=" + "a" * 64]
+            with self.assertRaisesRegex(ns.Refused, "^SYSTEMD_PROTOCOL_ERROR$"): ns._environment("safe.service", 1)
+            values.append("PODCAST_VM_CONFIG_SHA256=not-a-sha")
             with self.assertRaisesRegex(ns.Refused, "^SYSTEMD_PROTOCOL_ERROR$"): ns._environment("safe.service", 1)
 
     def test_invalid_reload_policy_is_rejected_before_process_spawn(self):

@@ -386,39 +386,17 @@ class InputAndKernelTests(unittest.TestCase):
         self.assertEqual(ns._start_ticks(raw), 4242)
 
     def test_show_projects_only_documented_loaded_unit_inapplicability(self):
-        base={k:"x" for k in ns.PROPS}; base["LoadState"]="loaded"
-        def cp(unit, missing=(), extra=()):
-            raw="".join("%s=%s\n"%(k,v) for k,v in base.items() if k not in missing)
-            raw += "".join(extra)
-            return mock.Mock(returncode=0,stdout=raw.encode())
-        cases=(("known.timer",("MainPID","ControlGroup")),
-               ("known.service",("LastTriggerUSec","NextElapseUSecRealtime")))
-        for unit,missing in cases:
-            with mock.patch.object(ns.subprocess,"run",return_value=cp(unit,missing)) as run:
-                got=ns._show(unit,1)
-            self.assertTrue(all(got[k]=="" for k in missing))
-            self.assertIn("--all",run.call_args.args[0])
+        base={k:"x" for k in ns.PROPS};base.update(LoadState="loaded",MainPID="",ControlGroup="")
+        proof={"units":{"jcv-podcast-known.timer":base}}
+        with mock.patch.object(ns,"_local_observation",return_value=proof) as observe:
+            self.assertEqual(ns._show("jcv-podcast-known.timer",1),base)
+        observe.assert_called_once_with("jcv-podcast-known.timer",1)
 
     def test_show_refuses_missing_applicable_unknown_malformed_duplicate_and_failure(self):
-        base={k:"x" for k in ns.PROPS}; base["LoadState"]="loaded"
-        def output(missing=(), tail="", code=0):
-            raw="".join("%s=%s\n"%(k,v) for k,v in base.items() if k not in missing)+tail
-            return mock.Mock(returncode=code,stdout=raw.encode())
-        cases=(("known.service",output(("MainPID",))),
-               ("known.timer",output(("ActiveState",))),
-               ("known.socket",output(("MainPID","ControlGroup"))),
-               ("known.timer",output(tail="Unknown=x\n")),
-               ("known.timer",output(tail="ActiveState=x\n")),
-               ("known.timer",output(tail="malformed\n")))
-        unsupported=output(); unsupported.stdout=unsupported.stdout.replace(b"LoadState=loaded",b"LoadState=masked")
-        cases=cases+(("known.timer",unsupported),)
-        for unit,result in cases:
-            with mock.patch.object(ns.subprocess,"run",return_value=result):
-                with self.assertRaisesRegex(ns.Refused,"^SYSTEMD_PROTOCOL_ERROR$"):
-                    ns._show(unit,1)
-        with mock.patch.object(ns.subprocess,"run",return_value=output(code=1)):
-            with self.assertRaisesRegex(ns.Refused,"^SYSTEMD_BUS_UNAVAILABLE$"):
-                ns._show("known.timer",1)
+        missing=dict(ns._MISSING_TIMER)
+        with mock.patch.object(ns,"_local_observation",return_value={"units":{"jcv-podcast-known.timer":missing}}):
+            with self.assertRaisesRegex(ns.Refused,"^SYSTEMD_PROTOCOL_ERROR$"):
+                ns._show("jcv-podcast-known.timer",1)
 
 
 if __name__ == "__main__":

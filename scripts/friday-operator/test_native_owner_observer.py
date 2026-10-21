@@ -1,8 +1,11 @@
 """Focused synthetic-bus tests for the non-loading owner observer."""
 import importlib.util
+import os
 from pathlib import Path
 import sys
+import time
 import unittest
+from unittest import mock
 
 HERE=Path(__file__).resolve().parent
 spec=importlib.util.spec_from_file_location("native_systemd_observer_test",HERE/"native_systemd.py")
@@ -14,8 +17,8 @@ class FakeBus:
         self.calls=[];self.owners=[":1.9",":1.9"]
         self.loaded=[("jcv-podcast@alpha.service","/org/freedesktop/systemd1/unit/jcv_2dpodcast_40alpha_2eservice"),
                      ("jcv-podcast-transient.timer","/org/freedesktop/systemd1/unit/jcv_2dpodcast_2dtransient_2etimer")]
-        self.files=[("jcv-podcast-known.timer","enabled"),
-                    ("unrelated.timer","disabled")]
+        self.files=[("/home/test/.config/systemd/user/jcv-podcast-known.timer","enabled"),
+                    ("/usr/lib/systemd/user/unrelated.timer","disabled")]
     def manager_owner(self):self.calls.append(("owner",));return self.owners.pop(0)
     def list_units(self):self.calls.append(("ListUnits",));return self.loaded
     def list_unit_files(self):self.calls.append(("ListUnitFiles",));return self.files
@@ -32,6 +35,7 @@ class FakeBus:
                 "Environment":["PODCAST_VM_MANIFEST_SHA256="+"a"*64,
                                "PODCAST_VM_CONFIG_SHA256="+"b"*64]}
         return values[prop]
+    def close(self):self.calls.append(("close",))
 
 
 class OwnerObserverTests(unittest.TestCase):
@@ -43,7 +47,8 @@ class OwnerObserverTests(unittest.TestCase):
         self.assertEqual(service["Result"],"success")
         self.assertEqual(service["LastTriggerUSec"],"")
         self.assertEqual((timer["LastTriggerUSec"],timer["NextElapseUSecRealtime"]),("",""))
-        self.assertEqual(proof["units"]["jcv-podcast-absent.service"]["LoadState"],"not-found")
+        self.assertEqual(proof["units"]["jcv-podcast-absent.service"],
+                         systemd._missing_observation("jcv-podcast-absent.service"))
         self.assertIn("jcv-podcast-transient.timer",proof["discovered"])
         main=[c for c in bus.calls if len(c)>4 and c[3]=="MainPID"]
         self.assertEqual(main,[('Get','/org/freedesktop/systemd1/unit/jcv_2dpodcast_40alpha_2eservice',
@@ -73,6 +78,46 @@ class OwnerObserverTests(unittest.TestCase):
         bus=FakeBus();bus.loaded=[("jcv-podcast-bad.socket","/bad")]
         with self.assertRaisesRegex(systemd.Refused,"SYSTEMD_OBSERVER_INVALID"):
             systemd._canonical_observation(bus,[])
+
+    def test_absolute_unit_file_discovery_and_conflicts(self):
+        bus=FakeBus();proof=systemd._canonical_observation(bus,[])
+        self.assertIn("jcv-podcast-known.timer",proof["discovered"])
+        bus=FakeBus();bus.files=[("jcv-podcast-known.timer","enabled")]
+        with self.assertRaisesRegex(systemd.Refused,"SYSTEMD_OBSERVER_INVALID"):
+            systemd._canonical_observation(bus,[])
+        bus=FakeBus();bus.files += [("/other/jcv-podcast-known.timer","disabled")]
+        with self.assertRaisesRegex(systemd.Refused,"SYSTEMD_OBSERVER_INVALID"):
+            systemd._canonical_observation(bus,[])
+
+    def test_timestamps_zero_infinity_and_finite(self):
+        self.assertEqual(systemd._timestamp(0),"")
+        self.assertEqual(systemd._timestamp((1<<64)-1),"")
+        for zone, expected in (("UTC", "Wed 2026-10-21 00:00:00 UTC"),
+                               ("Asia/Taipei", "Wed 2026-10-21 08:00:00 CST")):
+            try:
+                with mock.patch.dict(os.environ, {"TZ": zone}):
+                    time.tzset()
+                    self.assertEqual(systemd._timestamp(1792540800*1000000), expected)
+            finally:
+                time.tzset()
+
+    def test_actual_getters_share_nonloading_typed_observer(self):
+        made=[]
+        def factory(_timeout):
+            bus=FakeBus();made.append(bus);return bus
+        with mock.patch.object(systemd,"_ObserverBus",side_effect=factory):
+            row=systemd._show("jcv-podcast@alpha.service",1)
+            pins=systemd._environment("jcv-podcast@alpha.service",1)
+            missing=systemd._unit_load_show("jcv-podcast-absent.timer",1)
+        self.assertEqual(row["MainPID"],"321")
+        self.assertEqual(pins,{"manifest":"a"*64,"config":"b"*64})
+        self.assertEqual(missing,systemd._MISSING_TIMER)
+        self.assertTrue(all(not any(call[0] in {"LoadUnit","StartUnit","StopUnit","RefUnit"}
+                                    for call in bus.calls) for bus in made))
+
+    def test_child_proof_validator_rejects_malformed_without_keyerror(self):
+        with self.assertRaisesRegex(systemd.Refused,"CHILD_FAILURE"):
+            systemd._validate_observer_proof({"schema":"bad"},[],{"uid":1,"gid":1},"a"*64,2,3)
         bus=FakeBus();bus.loaded[0]=(bus.loaded[0][0],"/tmp/not-systemd")
         with self.assertRaisesRegex(systemd.Refused,"SYSTEMD_OBSERVER_INVALID"):
             systemd._canonical_observation(bus,[])
