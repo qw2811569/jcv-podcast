@@ -35,14 +35,15 @@ class Bus:
     def __init__(self,unit=UNIT,props=None,loaded=True,after=None):
         self.events=[];self.conflict=False;self.unit=unit;self.loaded=loaded
         self.props=copy.deepcopy(props if props is not None else before());self.after=after
-        self.refs=[];self.removed=[];self.serial=10;self.gc_signal=True;self.reads=[]
+        self.refs=[];self.removed=[];self.serial=10;self.gc_signal=True;self.reads=[];self.job_rows=[]
+        self.reference_audit=False
     def subscribe(self,s):self.events.append('subscribe');self.sink=s
     def subscribe_manager(self,s):self.events.append('manager');self.manager=s
     def subscribe_removed(self,unit):self.events.append(('removed-match',unit))
     def manager_subscribe(self):self.events.append('subscription')
     def drain(self):pass
     def process(self,_seconds):pass
-    def jobs(self):return []
+    def jobs(self):return copy.deepcopy(self.job_rows)
     def manager_owner(self):return ':1.9'
     def manager_uid(self,owner):return OWNER.pw_uid
     def unique_name(self):return ':1.77'
@@ -194,6 +195,16 @@ class PureTests(unittest.TestCase):
         bus.unref=foreign
         with self.assertRaisesRegex(m.Refused,'REFERENCE_GC_UNOBSERVED'):
             m._reference_release(bus,ready(),UNIT,{**value,'deadline':time.monotonic()+3},1)
+    def test_pending_same_unit_job_refuses_check_and_release_before_unref(self):
+        row=[41,UNIT,'start','waiting','/org/freedesktop/systemd1/job/41',m._load_object_path(UNIT)]
+        for gc in (False,True):
+            bus=Bus();bus.refs=[':1.77'];bus.job_rows=[row]
+            with self.subTest(op='check'),self.assertRaisesRegex(m.Refused,'SYSTEMD_JOB_CONFLICT'):
+                m._reference_verify(bus,ready(),UNIT,before())
+            with self.subTest(gc=gc),self.assertRaisesRegex(m.Refused,'SYSTEMD_JOB_CONFLICT'):
+                m._reference_release(bus,ready(),UNIT,{'deadline':time.monotonic()+3,'gc':gc,'expected':before()},1)
+            self.assertFalse(any(e[0]=='UnrefUnit' for e in bus.events if type(e) is tuple))
+            self.assertTrue(bus.reference_audit)
     def test_non_gc_release_keeps_unit_and_drops_only_own_ref(self):
         bus=Bus();bus.refs=[':1.5',':1.77'];bus.gc_signal=False
         removed,gone,after,refs=m._reference_release(bus,ready(),UNIT,

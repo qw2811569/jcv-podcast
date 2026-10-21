@@ -33,7 +33,10 @@ _SHA64 = re.compile(r"[0-9a-f]{64}\Z")
 _RESERVE = 4 * 1024 ** 3
 _FF_CHILD_SCHEMA = "friday-native-ff-child/v1"
 _FF_CHILD_MAX = 16 * 1024 * 1024
-_RESTORE_KINDS = ("restore-step", "restore-timer", "restore-unit", "restore-reload")
+_REFERENCE_KINDS = ("guard-reference-acquire", "unit-reference-acquire", "unit-reference-release",
+                    "guard-reference-release", "restore-reference-acquire", "restore-reference-release")
+_RESTORE_KINDS = ("restore-step", "restore-timer", "restore-unit", "restore-reload",
+                  "restore-reference-acquire", "restore-reference-release")
 _RESTORE_DECISION = "B3-RESTORE-ACTIVATION-20261021"
 
 
@@ -341,7 +344,7 @@ class _Lease:
                 "laneProcess":any(b"/podcast/tools/" in a or a.startswith(b"podcast/tools/") for a in argv),
                 "writePathShas":writes,"cgroupSha":_sha(cgroup.encode())}
 
-    def check(self, require_marker=False):
+    def check(self, require_marker=False, expected=None):
         if self.fd is None or self.producer is None:
             self._refuse("LEASE_ORIGINAL_FD_LOST")
         st, pst = os.fstat(self.fd), os.stat(self.path, follow_symlinks=False)
@@ -370,7 +373,7 @@ class _Lease:
                 self._refuse("MARKER_OWNERSHIP_LOST")
             if self.marker_delta is not None and self._process_row() != self.marker_delta["process"]:
                 self._refuse("MARKER_OWNERSHIP_LOST")
-        self.backend._check_references(self)
+        self.backend._check_references(self, expected)
         return True
 
     def publish(self):
@@ -425,6 +428,10 @@ class NativeBackend:
         self._native_witnesses = {}
         self._unit_references = {}
         self._reference_prefixes = {}
+        # Immutable original catalogs (begin baseline / authenticated contract);
+        # pure projectors read only this frozen copy, never the WAL.
+        self._original_catalogs = {}
+        self._step_expected = None
 
     def _need(self, condition, code):
         if not condition: raise self.Refused(code)
@@ -497,6 +504,7 @@ class NativeBackend:
                 "nonce":plan_doc["lease_token"]}
         txid=_sha(seed); tx={"id":txid,"planDigest":seed["plan"],"baselineSubject":seed["baseline"]}
         self._pending=txid
+        self._original_catalogs[txid]=_copy(base_doc["private_catalog"])
         d=self._txdir(txid)
         # The trust root and discoverable registry are provisioned by the host;
         # transaction code must never silently manufacture either one.
@@ -637,15 +645,21 @@ class NativeBackend:
         allowed=False
         if kind in _SPECIAL:
             allowed=type(action) is str and action==kind
+            if kind=="guard-close":
+                # guard-close closes ONLY the producer flock: every holder of
+                # this leg must already have a separately proven release.
+                self._need(not self._unit_references.get(tx["id"]) and
+                           not (self._leases.get(tx["id"]) and self._leases[tx["id"]].reference_bindings),
+                           "REFERENCE_STILL_HELD")
         elif type(action) is dict and kind in _RESTORE_KINDS:
-            actions=self.undo_actions(tx["id"])
+            actions=tuple(a for a in self.undo_actions(tx["id"]) if type(a) is dict and a.get("kind") in _RESTORE_KINDS)
             done=[row["intent"]["action"] for row in self._records(tx["id"])
                   if (row.get("after") or {}).get("kind") in _RESTORE_KINDS]
             self._need(tuple(done)==actions[:len(done)],"RESTORE_ACTION_ORDER_INVALID")
             allowed=len(done)<len(actions) and action==actions[len(done)]
         elif type(action) is dict:
             contract=_strict_json((self._txdir(tx["id"])/"contract.json").read_bytes())
-            allowed=action in self.actions(SimpleNamespace(**contract["plan"]))
+            allowed=action in self.apply_table(SimpleNamespace(**contract["plan"]))
         self._need(allowed,"ACTION_NOT_ALLOWED")
         sequence=phase["sequence"]+1
         doc=self.contracts.guard._capture(expected)
@@ -659,9 +673,14 @@ class NativeBackend:
             "reload":(("snapshot","pins/loaded"),),
             "timer":(("snapshot","timers"),), "verify":(),
         }
-        if kind in _RESTORE_KINDS and kind!="restore-step":
+        if kind in _REFERENCE_KINDS:
+            reference_spec=self._reference_spec(tx["id"],expected,action)
+            if kind in _RESTORE_KINDS:
+                reference_spec["causes"]=_copy(action["causes"]);self._restore_causes(tx["id"],action)
+            pairs=tuple(self._reference_scope(expected,reference_spec,tx["id"]))
+        elif kind in _RESTORE_KINDS and kind!="restore-step":
             restore_spec=self._restore_spec(tx["id"],expected,action)
-            pairs=tuple(self._restore_scope(expected,action,restore_spec))
+            pairs=tuple(self._restore_scope(expected,action,restore_spec,tx["id"]))
         elif kind == "restore-step":
             original=self._restore_original(tx["id"],action)
             pairs=tuple((p["field"],p["path"]) for p in reversed(original["effects"]))
@@ -696,7 +715,8 @@ class NativeBackend:
             return _copy(target)
         modes={"guard-acquire":("none","guard"),"marker-publish":("guard","marker"),
                "marker-release":("marker","guard"),"guard-close":("guard","released")}
-        default="guard" if kind=="prepare-backup" or kind in _RESTORE_KINDS else "marker"
+        default=("guard" if kind=="prepare-backup" or kind in _RESTORE_KINDS or
+                 kind in ("guard-reference-acquire","unit-reference-release","guard-reference-release") else "marker")
         mode_before,mode_after=modes.get(kind,(default,default))
         owned=self._leases.get(tx["id"])
         authority={"effects":[{"field":f,"path":p,"before":before_value(f,p)} for f,p in pairs],
@@ -714,6 +734,7 @@ class NativeBackend:
         if kind == "restore-step":
             authority["desired"]["originalSequence"]=action["originalSequence"]
             authority["desired"]["originalIntentSha256"]=action["originalIntentSha256"]
+        elif kind in _REFERENCE_KINDS:authority["desired"]["referenceSpec"]=reference_spec
         elif kind in _RESTORE_KINDS:authority["desired"]["restoreSpec"]=restore_spec
         value={"schema":"friday-native-intent/v1","transaction":tx["id"],"sequence":sequence,
                "kind":kind,"action":_copy(action),"beforeSubject":phase["expectedCaptureSubject"],
@@ -736,10 +757,10 @@ class NativeBackend:
         kind=intent["kind"]; effects=[]; proof={}
         if kind=="guard-acquire":
             row=lease.acquire_guard()
-            references=self._acquire_active_references(tx,baseline)
             effects,proof=self._owned_guard_effects(baseline,lease,True); proof["producer"]=row
-            if references:
-                proof["unitReferences"]=references;self._seal_native_witness(tx,intent,proof)
+        elif kind in _REFERENCE_KINDS:
+            effects,proof=self._reference_step(tx,intent,baseline)
+            self._seal_native_witness(tx,intent,proof)
         elif kind=="marker-publish":
             self._verify_backup_proof(tx)
             self._need(intent["authority"]["desired"].get("markerGit")=="untracked",
@@ -750,10 +771,7 @@ class NativeBackend:
             row=lease.release_marker(); effects,proof=self._owned_marker_effects(baseline,lease,False); proof["removed"]=row
         elif kind=="guard-close":
             effects,proof=self._owned_guard_effects(baseline,lease,False)
-            releases=self._close_references(tx)
             lease.close_guard(); proof["closed"]=True
-            if releases:
-                proof["unitReferenceReleases"]=releases;self._seal_native_witness(tx,intent,proof)
         elif kind=="prepare-backup":
             proof=self._backup(tx,intent,lease,baseline)
             proof_path=self._txdir(tx["id"])/"backup-proof.json"
@@ -779,7 +797,6 @@ class NativeBackend:
             effects,proof=self._write_bytes_effect(baseline,"pins",path,desired,"pins",tx=tx)
         elif kind=="unit":
             effects,proof=self._unit(baseline,intent["action"],intent["authority"]["desired"]["unitSpec"],tx)
-            self._seal_native_witness(tx,intent,proof)
         elif kind=="ff":
             effects,proof=self._ff(baseline,intent["action"]["target"],intent["authority"]["desired"].get("ffProjection"))
             self._seal_ff_witness(tx,intent,proof["child"])
@@ -1570,73 +1587,95 @@ class NativeBackend:
         return effects,proof
 
 
-    def _reference_ready(self,unit,before,proof):
-        keys={"schema","operation","sequence","status","before","pid","startTicks","sourceSha256","unit","uid","gid",
-              "groups","calls","properties","foreignJobs"}
-        self._need(type(proof) is dict and set(proof)==keys and proof["schema"]=="friday-native-unit-reference/v1" and
+    def _reference_ready(self,unit,before,proof,after=None):
+        """Validate one sealed helper RefUnit proof (narrow witness, not Capture)."""
+        after=before if after is None else after
+        keys={"schema","operation","sequence","status","branch","before","properties","pid","startTicks",
+              "sourceSha256","unit","uid","gid","groups","calls","foreignJobs","objectPath","sender",
+              "managerEpoch","managerUid","bus","refs"}
+        helper=self.contracts.native_systemd
+        self._need(type(proof) is dict and set(proof)==keys and proof["schema"]=="friday-native-unit-reference/v2" and
                    proof["operation"]=="RefUnit" and proof["sequence"]==0 and proof["status"]=="HELD" and
-                   proof["before"]==proof["properties"]==before and proof["unit"]==unit and
+                   proof["before"]==before and proof["properties"]==after and proof["unit"]==unit and
+                   proof["branch"]==("loaded" if before==after else "missing") and
                    proof["uid"]==self.config["owner"]["uid"] and proof["gid"]==self.config["owner"]["gid"] and
+                   proof["managerUid"]==self.config["owner"]["uid"] and
                    proof["groups"]==[] and proof["calls"]==[{"method":"RefUnit","unit":unit}] and
                    proof["foreignJobs"]==[] and type(proof["pid"]) is int and proof["pid"]>0 and
                    type(proof["startTicks"]) is int and proof["startTicks"]>0 and
+                   proof["objectPath"]==helper._load_object_path(unit) and
+                   type(proof["sender"]) is str and proof["sender"].startswith(":") and
+                   type(proof["managerEpoch"]) is str and proof["managerEpoch"].startswith(":") and
+                   type(proof["refs"]) is list and proof["refs"].count(proof["sender"])==1 and
+                   type(proof["bus"]) is dict and set(proof["bus"])=={"fd","dev","ino"} and
+                   all(type(proof["bus"][k]) is int and proof["bus"][k]>=0 for k in ("fd","dev","ino")) and
                    proof["sourceSha256"]==self._systemd_source_sha(),"REFERENCE_PROOF_INVALID")
         return proof
 
-    def _reference_release(self,ready,proof):
-        keys={"schema","operation","sequence","status","pid","startTicks","sourceSha256","unit","uid","gid",
-              "groups","calls","connectionClosed"}
-        self._need(type(proof) is dict and set(proof)==keys and proof["schema"]=="friday-native-unit-reference-release/v1" and
+    def _reference_release(self,ready,proof,expected,gc):
+        keys={"schema","operation","sequence","status","expected","gc","removed","noSuchUnit","after","refsAfter",
+              "sender","managerEpoch","objectPath","calls","connectionClosed",
+              "pid","startTicks","sourceSha256","unit","uid","gid","groups"}
+        exact={"sender":ready["managerEpoch"],"headerPath":"/org/freedesktop/systemd1","name":ready["unit"],
+               "objectPath":ready["objectPath"]}
+        self._need(type(proof) is dict and set(proof)==keys and proof["schema"]=="friday-native-unit-reference-release/v2" and
                    proof["operation"]=="UnrefUnit" and proof["status"]=="RELEASED" and
                    type(proof["sequence"]) is int and proof["sequence"]>0 and proof["connectionClosed"] is True and
-                   proof["calls"]==[{"method":"UnrefUnit","unit":ready["unit"]}] and all(
-                       proof[key]==ready[key] for key in ("pid","startTicks","sourceSha256","unit","uid","gid","groups")),
+                   proof["calls"]==[{"method":"UnrefUnit","unit":ready["unit"]}] and
+                   proof["expected"]==expected and proof["gc"] is gc and
+                   all(proof[key]==ready[key] for key in ("pid","startTicks","sourceSha256","unit","uid","gid","groups",
+                                                          "sender","managerEpoch","objectPath")),
                    "REFERENCE_PROOF_INVALID")
+        if gc:
+            removed=proof["removed"]
+            self._need(type(removed) is dict and set(removed)==set(exact)|{"cookie"} and
+                       all(removed[k]==v for k,v in exact.items()) and type(removed["cookie"]) is int and
+                       proof["noSuchUnit"]==2 and proof["after"] is None and proof["refsAfter"] is None,
+                       "REFERENCE_PROOF_INVALID")
+        else:
+            self._need(proof["removed"] is None and proof["noSuchUnit"]==0 and proof["after"]==expected and
+                       type(proof["refsAfter"]) is list and ready["sender"] not in proof["refsAfter"],
+                       "REFERENCE_PROOF_INVALID")
 
-    def _hold_reference(self,tx,unit,before):
+    def _hold_reference(self,tx,unit,before,after=None,policy=None):
         lease=self._leases.get(tx["id"])
         self._need(lease is not None and lease.fd is not None,"REFERENCE_LEASE_REQUIRED")
         refs=self._unit_references.setdefault(tx["id"],{})
         self._need(unit not in refs and unit not in lease.reference_bindings,"REFERENCE_REUSED")
         holder=self.contracts.native_systemd.run_unit_reference(self.config["owner"],self.config["home"],unit,before,
-            deadline_monotonic=getattr(getattr(self,"_active_permit",None),"expires_monotonic",None))
+            deadline_monotonic=getattr(getattr(self,"_active_permit",None),"expires_monotonic",None),policy=policy)
         # Register before subsequent checks: any failure retains the original
         # description instead of creating a replacement lease on recovery.
         refs[unit]=holder;proof=holder.proof;lease.reference_bindings[unit]=_canon(proof)
-        self._reference_ready(unit,before,proof);holder.check()
+        self._reference_ready(unit,before,proof,after);holder.check(proof["properties"])
         return _copy(proof)
 
-    def _check_references(self,lease):
+    def _check_references(self,lease,expected=None):
+        """Read-only check of every original holder against CURRENT sealed props."""
         refs=getattr(self,"_unit_references",{}).get(lease.txid,{})
         self._need(set(refs)==set(lease.reference_bindings),"REFERENCE_ORIGINAL_FD_LOST")
+        if not refs:return
+        doc=self.contracts.guard._capture(expected if expected is not None else self._step_expected)
+        props=doc["private_observations"]["unitProperties"]
         for unit,raw in lease.reference_bindings.items():
             try:
-                self._need(_canon(refs[unit].proof)==raw,"REFERENCE_ORIGINAL_FD_LOST")
-                refs[unit].check()
+                self._need(_canon(refs[unit].proof)==raw and type(props.get(unit)) is dict,"REFERENCE_ORIGINAL_FD_LOST")
+                refs[unit].check(_copy(props[unit]))
             except Exception as exc:raise self.Refused("REFERENCE_ORIGINAL_FD_LOST") from exc
 
-    def _acquire_active_references(self,tx,expected):
-        doc=self.contracts.guard._capture(expected);result=[]
-        for lane,row in sorted(doc["snapshot"]["timers"].items()):
-            if not row["active"]:continue
-            unit="jcv-podcast-"+lane+".timer";props=doc["private_observations"]["unitProperties"].get(unit)
-            self._need(type(props) is dict,"REFERENCE_PROPERTIES_MISSING")
-            result.append(self._hold_reference(tx,unit,props))
-        return result
-
-    def _drop_reference(self,tx,unit):
+    def _drop_reference(self,tx,unit,expected,gc):
         lease=self._leases.get(tx["id"]);refs=self._unit_references.get(tx["id"],{})
         self._need(lease is not None and unit in refs and unit in lease.reference_bindings,"REFERENCE_ORIGINAL_FD_LOST")
-        self._check_references(lease);ready=_strict_json(lease.reference_bindings[unit])
-        proof=refs[unit].close(deadline_monotonic=getattr(getattr(self,"_active_permit",None),"expires_monotonic",None))
-        self._reference_release(ready,proof)
+        props=self.contracts.guard._capture(expected)["private_observations"]["unitProperties"][unit]
+        self._check_references(lease,expected);ready=_strict_json(lease.reference_bindings[unit])
+        release=refs[unit].close(deadline_monotonic=getattr(getattr(self,"_active_permit",None),"expires_monotonic",None),
+                                 expected=_copy(props),gc=gc)
+        self._reference_release(ready,release,props,gc)
         del refs[unit];del lease.reference_bindings[unit]
-        return {"reference":ready,"release":proof}
-
-    def _close_references(self,tx):
-        return [self._drop_reference(tx,unit) for unit in sorted(self._unit_references.get(tx["id"],{}))]
+        return ready,release
 
     def _reference_open_history(self,ref,before_sequence=None,intent_sha256=None):
+        """Frozen (never re-read) holder ledger across apply and restore legs."""
         frozen=self._reference_prefixes.get(ref)
         self._need(frozen is not None,"REFERENCE_HISTORY_NOT_LOADED")
         outcomes,prefixes=frozen
@@ -1647,23 +1686,125 @@ class NativeBackend:
         opened={}
         for raw in outcomes:
             outcome=_strict_json(raw)
-            proof=outcome["proof"];ready=[];released=[]
-            if outcome["kind"]=="guard-acquire":ready=proof.get("unitReferences",[])
-            elif outcome["kind"]=="unit" and proof.get("reference") is not None:ready=[proof["reference"]]
-            elif outcome["kind"]=="guard-close":released=proof.get("unitReferenceReleases",[])
-            elif outcome["kind"]=="restore-unit" and proof.get("referenceRelease") is not None:released=[proof["referenceRelease"]]
-            if ready or released:
-                self._need(self._native_witnesses.get((ref,outcome["sequence"],outcome["intentSha256"]))==_canon(proof),
-                           "NATIVE_WITNESS_MISMATCH")
-            for item in ready:
-                self._reference_ready(item["unit"],item["before"],item)
-                self._need(item["unit"] not in opened,"REFERENCE_HISTORY_INVALID");opened[item["unit"]]=_copy(item)
-            for item in released:
-                self._need(type(item) is dict and set(item)=={"reference","release"} and
-                           opened.get(item["reference"].get("unit"))==item["reference"],"REFERENCE_HISTORY_INVALID")
-                self._reference_release(item["reference"],item["release"])
-                del opened[item["reference"]["unit"]]
+            if outcome["kind"] not in _REFERENCE_KINDS:continue
+            proof=outcome["proof"];unit=proof.get("unit")
+            self._need(self._native_witnesses.get((ref,outcome["sequence"],outcome["intentSha256"]))==_canon(proof),
+                       "NATIVE_WITNESS_MISMATCH")
+            if proof.get("reference") is not None:
+                self._need(unit not in opened,"REFERENCE_HISTORY_INVALID")
+                opened[unit]={"reference":_copy(proof["reference"]),"leg":proof["leg"],
+                              "cause":self._cause(outcome)}
+            else:
+                self._need(unit in opened and proof.get("acquire")==opened[unit]["cause"],"REFERENCE_HISTORY_INVALID")
+                del opened[unit]
         return opened
+
+    def _reference_spec(self,ref,expected,action):
+        """Pure-at-replay spec of one fixed Ref/Unref primitive."""
+        kind=action["kind"];unit=action.get("unit");op=self.contracts.operator
+        doc=self.contracts.guard._capture(expected);props=doc["private_observations"]["unitProperties"]
+        self._need(type(unit) is str and type(props.get(unit)) is dict,"REFERENCE_ACTION_INVALID")
+        new_unit="jcv-podcast-"+op.DEADLINE+".timer"
+        acquire=kind in ("guard-reference-acquire","unit-reference-acquire","restore-reference-acquire")
+        role=("unit" if kind.startswith("unit-") else "guard" if kind.startswith("guard-") else action.get("role"))
+        self._need(role in ("guard","unit") and (role!="unit" or unit==new_unit),"REFERENCE_ACTION_INVALID")
+        leg=("restore-" if kind.startswith("restore-") else "apply-")+role
+        open_refs=self._reference_open_history(ref)
+        spec={"kind":kind,"unit":unit,"leg":leg,"before":_copy(props[unit]),"after":_copy(props[unit]),
+              "policy":None,"gc":False,"acquire":None,"sourceSha256":self._systemd_source_sha()}
+        if acquire:
+            self._need(unit not in open_refs,"REFERENCE_REUSED")
+            if kind=="unit-reference-acquire":
+                helper=self.contracts.native_systemd
+                self._need(props[unit]==helper._MISSING_TIMER and op.DEADLINE not in doc["snapshot"]["timers"],
+                           "UNIT_REFERENCE_BEFORE_INVALID")
+                path=Path(self.config["unitInstallDir"])/unit;row=doc["private_catalog"].get("unit:"+str(path))
+                ref_row=self.release["unitRefs"][unit]
+                self._need(type(row) is dict and row.get("type")=="file" and row.get("sha256")==ref_row["sha256"],
+                           "UNIT_REFERENCE_FILE_INVALID")
+                _,raw=self._read_catalog_entry(path,row)
+                try:text=raw.decode("utf-8","strict")
+                except UnicodeError as exc:raise self.Refused("UNIT_TEXT_INVALID") from exc
+                files=self._unit_file_state(expected)
+                policy={"unit_install_dir":str(path.parent),"unit_file":{"row":_copy(row),"text":text},"file_state":files}
+                spec.update(policy=policy,after=helper._unit_load_policy(props[unit],unit=unit,operation="LoadUnit",**policy))
+        else:
+            self._need(unit in open_refs and open_refs[unit]["leg"].endswith(role),"REFERENCE_ORIGINAL_FD_LOST")
+            spec["acquire"]=_copy(open_refs[unit]["cause"])
+            # Only the restore release of the transaction-created unit expects
+            # garbage collection; every other release keeps the unit loaded.
+            spec["gc"]=kind=="restore-reference-release" and role=="unit"
+            if spec["gc"]:spec["after"]=_copy(self.contracts.native_systemd._MISSING_TIMER)
+        return spec
+
+    def _reference_scope(self,expected,spec,ref):
+        if spec["kind"]=="unit-reference-acquire" or spec["gc"]:
+            pairs=[("private_observations","unitProperties"),("snapshot","timers")]
+            pairs.extend(self._presentation_pairs(expected,spec,ref))
+            return pairs
+        return []
+
+    def _presentation_pairs(self,expected,spec,ref):
+        """Named-ABSENT catalog rows this unit's cached FragmentPath stops referencing."""
+        if not spec["gc"]:return []
+        doc=self.contracts.guard._capture(expected);fragment=spec["before"].get("FragmentPath")
+        key="unit:"+fragment if fragment else None
+        if key is None or doc["private_catalog"].get(key)!={"type":"ABSENT"}:return []
+        if self._absent_presented(doc,key,ref,exclude=spec["unit"]):return []
+        return [("private_catalog",key),("snapshot","units")]
+
+    def _absent_presented(self,doc,key,ref,exclude=None):
+        """An explicit ABSENT row stays iff the immutable original shows it or a
+        current unit property still names that path (cached FragmentPath)."""
+        original=self._original_catalogs.get(ref)
+        self._need(type(original) is dict,"ORIGINAL_CATALOG_NOT_LOADED")
+        if original.get(key)=={"type":"ABSENT"}:return True
+        path=key[len("unit:"):] if key.startswith("unit:") else None
+        if path is None:return False
+        for name,row in doc["private_observations"]["unitProperties"].items():
+            if name==exclude:continue
+            try:dropins=shlex.split(row.get("DropInPaths",""))
+            except ValueError:dropins=[]
+            if row.get("FragmentPath")==path or path in dropins:return True
+        return False
+
+    def _reference_projection(self,expected,spec,proof,ref):
+        doc=self.contracts.guard._capture(expected);snap=doc["snapshot"]
+        self._need(type(proof) is dict and set(proof)=={"schema","kind","leg","unit","acquire","reference","release"} and
+                   proof["schema"]=="friday-native-reference-step/v1" and proof["kind"]==spec["kind"] and
+                   proof["leg"]==spec["leg"] and proof["unit"]==spec["unit"] and proof["acquire"]==spec["acquire"],
+                   "REFERENCE_PROOF_INVALID")
+        if spec["acquire"] is None:
+            self._need(proof["release"] is None,"REFERENCE_PROOF_INVALID")
+            self._reference_ready(spec["unit"],spec["before"],proof["reference"],spec["after"])
+        else:
+            self._need(proof["reference"] is None and type(proof["release"]) is dict,"REFERENCE_PROOF_INVALID")
+        if spec["kind"]!="unit-reference-acquire" and not spec["gc"]:return []
+        op=self.contracts.operator;props=_copy(doc["private_observations"]["unitProperties"]);timers=_copy(snap["timers"])
+        props[spec["unit"]]=_copy(spec["after"])
+        if spec["gc"]:timers.pop(op.DEADLINE,None)
+        else:
+            after=spec["after"]
+            timers[op.DEADLINE]={"enabled":after["UnitFileState"]=="enabled","active":after["ActiveState"]=="active",
+                                 "lastTrigger":after["LastTriggerUSec"]}
+        effects=[self._effect("private_observations","unitProperties",doc["private_observations"]["unitProperties"],props),
+                 self._effect("snapshot","timers",snap["timers"],timers)]
+        pairs=self._presentation_pairs(expected,spec,ref)
+        if pairs:
+            key=pairs[0][1];catalog=_copy(doc["private_catalog"]);catalog.pop(key)
+            effects.extend((self._effect("private_catalog",key,{"type":"ABSENT"},{"type":"ABSENT"}),
+                self._effect("snapshot","units",snap["units"],{k:v for k,v in catalog.items() if k.startswith("unit:")})))
+        return effects
+
+    def _reference_step(self,tx,intent,expected):
+        spec=intent["authority"]["desired"]["referenceSpec"]
+        proof={"schema":"friday-native-reference-step/v1","kind":spec["kind"],"leg":spec["leg"],"unit":spec["unit"],
+               "acquire":_copy(spec["acquire"]),"reference":None,"release":None}
+        if spec["acquire"] is None:
+            proof["reference"]=self._hold_reference(tx,spec["unit"],spec["before"],spec["after"],spec["policy"])
+        else:
+            proof["release"]=self._drop_reference(tx,spec["unit"],expected,spec["gc"])[1]
+        return self._reference_projection(expected,spec,proof,tx["id"]),proof
 
     def _unit_file_state(self,expected):
         directory=Path(self.config["unitInstallDir"]);prefix="unit:"+str(directory)
@@ -1680,7 +1821,7 @@ class NativeBackend:
         self._need(before.get("type") in ("file","ABSENT"),"UNIT_TYPE_UNSUPPORTED")
         ref=self.release["unitRefs"][name]
         target={"sha256":ref["sha256"],"bytes":ref["bytes"]}
-        spec={"unit":name,"target":target,"load":False,"sourceSha256":None,"text":None,"files":None}
+        spec={"unit":name,"target":target,"creates":False}
         if before["type"]!="ABSENT":return spec
         helper=getattr(self.contracts,"native_systemd",None)
         self._need(helper is not None and name=="jcv-podcast-"+self.contracts.operator.DEADLINE+".timer",
@@ -1694,24 +1835,22 @@ class NativeBackend:
         except UnicodeError as exc:raise self.Refused("UNIT_TEXT_INVALID") from exc
         files=self._unit_file_state(expected)
         self._need(files.get("",{}).get("type")=="directory" and name not in files,"UNIT_LOAD_FILES_INVALID")
-        # Validate content/role before the file write. The future inode is owned
-        # by _write_bytes_effect and is bound into the actual helper request.
+        # Validate content/role before the FILE-ONLY write; the separate
+        # unit-reference-acquire primitive is the only manager call for it.
         sections=helper._unit_sections(text,"UNIT_LOAD_UNSUPPORTED")
         self._need(sections.get("Timer") and sections.get("Install")==[("WantedBy","timers.target")],
                    "UNIT_LOAD_UNSUPPORTED")
-        return {"unit":name,"target":target,"load":True,"sourceSha256":self._systemd_source_sha(),"text":text,"files":files}
+        return {"unit":name,"target":target,"creates":True}
 
     def _unit_scope(self,expected,action,spec):
         doc=self.contracts.guard._capture(expected);key="unit:"+str(Path(self.config["unitInstallDir"])/action["name"])
-        result=[("snapshot","units"),*(("private_catalog",x) for x in self._catalog_presentations(doc,key))]
-        if spec["load"]:result.extend((("snapshot","timers"),("private_observations","unitProperties")))
-        return result
+        return [("snapshot","units"),*(("private_catalog",x) for x in self._catalog_presentations(doc,key))]
 
     def _unit_projection(self,expected,action,spec,proof):
         doc=self.contracts.guard._capture(expected);snap=doc["snapshot"]
         path=Path(self.config["unitInstallDir"])/action["name"];key="unit:"+str(path)
-        self._need(type(proof) is dict and set(proof)=={"schema","file","load","reference","sourceSha256"} and
-                   proof["schema"]=="friday-native-unit-mutation/v1" and proof["sourceSha256"]==spec["sourceSha256"],
+        self._need(type(proof) is dict and set(proof)=={"schema","file","creates"} and
+                   proof["schema"]=="friday-native-unit-file/v1" and proof["creates"] is spec["creates"],
                    "UNIT_PROOF_INVALID")
         file_proof=proof["file"];ref=spec["target"]
         self._need(type(file_proof) is dict and set(file_proof)=={"path","after","bytesSha256"} and
@@ -1726,35 +1865,14 @@ class NativeBackend:
         effects=[self._effect("private_catalog",name,doc["private_catalog"].get(name,{"type":"ABSENT"}),row)
                  for name in self._catalog_presentations(doc,key)]
         effects.append(self._effect("snapshot","units",snap["units"],units))
-        if spec["load"]:
-            helper=self.contracts.native_systemd;props=_copy(doc["private_observations"]["unitProperties"])
-            state=_copy(spec["files"]);state[action["name"]]=_copy(row)
-            current=helper.project_unit_load(props[action["name"]],proof["load"],unit=action["name"],operation="LoadUnit",
-                source_sha256=spec["sourceSha256"],unit_install_dir=str(path.parent),
-                unit_file={"row":row,"text":spec["text"]},file_state=state)
-            props[action["name"]]=current;timers=_copy(snap["timers"])
-            self._reference_ready(action["name"],current,proof["reference"])
-            timers[self.contracts.operator.DEADLINE]={"enabled":current["UnitFileState"]=="enabled",
-                "active":current["ActiveState"]=="active","lastTrigger":current["LastTriggerUSec"]}
-            effects.extend((self._effect("snapshot","timers",snap["timers"],timers),
-                self._effect("private_observations","unitProperties",doc["private_observations"]["unitProperties"],props)))
-        else:self._need(proof["load"] is None and proof["reference"] is None,"UNIT_PROOF_INVALID")
         return effects
 
     def _unit(self,expected,action,spec,tx):
+        # FILE-ONLY CAS. A created unit is loaded+held only by the separate
+        # durable unit-reference-acquire step; there is no LoadUnit here.
         name=action["name"];path=Path(self.config["unitInstallDir"])/name
         _,file_proof=self._write_ref_effect(expected,"unit",path,self.release["unitRefs"][name],"unit:"+str(path),tx=tx)
-        proof={"schema":"friday-native-unit-mutation/v1","file":file_proof,"load":None,"reference":None,"sourceSha256":spec["sourceSha256"]}
-        if spec["load"]:
-            state=_copy(spec["files"]);state[name]=_copy(file_proof["after"])
-            props=self.contracts.guard._capture(expected)["private_observations"]["unitProperties"][name]
-            proof["load"]=self.contracts.native_systemd.run_unit_load(self.config["owner"],self.config["home"],"LoadUnit",name,props,
-                unit_install_dir=str(path.parent),unit_file={"row":file_proof["after"],"text":spec["text"]},file_state=state,
-                deadline_monotonic=getattr(getattr(self,"_active_permit",None),"expires_monotonic",None))
-            loaded=self.contracts.native_systemd.project_unit_load(props,proof["load"],unit=name,operation="LoadUnit",
-                source_sha256=spec["sourceSha256"],unit_install_dir=str(path.parent),
-                unit_file={"row":file_proof["after"],"text":spec["text"]},file_state=state)
-            proof["reference"]=self._hold_reference(tx,name,loaded)
+        proof={"schema":"friday-native-unit-file/v1","file":file_proof,"creates":spec["creates"]}
         return self._unit_projection(expected,action,spec,proof),proof
 
     def _systemd_source_sha(self):
@@ -1774,6 +1892,16 @@ class NativeBackend:
         return _sha(bundle["native_systemd.py"])
 
 
+    def _reload_held(self,expected):
+        """The one transaction-held unit whose fragment the restore removed."""
+        doc=self.contracts.guard._capture(expected);op=self.contracts.operator
+        unit="jcv-podcast-"+op.DEADLINE+".timer";row=doc["private_observations"]["unitProperties"].get(unit) or {}
+        path=str(Path(self.config["unitInstallDir"])/unit)
+        if (row.get("LoadState")=="loaded" and row.get("FragmentPath")==path and
+                doc["private_catalog"].get("unit:"+path,{"type":"ABSENT"})=={"type":"ABSENT"}):
+            return {unit:_copy(row)}
+        return None
+
     def _reload_before(self,expected):
         doc=self.contracts.guard._capture(expected);props=doc["private_observations"].get("unitProperties")
         helper=getattr(self.contracts,"native_systemd",None)
@@ -1789,6 +1917,7 @@ class NativeBackend:
                 if name==timer and row["LoadState"]=="not-found":
                     self._need(row==missing and lane not in doc["snapshot"]["timers"],"RELOAD_MISSING_TIMER_INVALID")
                     continue
+                if name in (self._reload_held(expected) or {}):continue
                 self._need(row["LoadState"]=="loaded","RELOAD_UNIT_NOT_LOADED")
                 before[name]=_copy(row)
         return before
@@ -1818,6 +1947,8 @@ class NativeBackend:
                "file_state":{key[len(prefix)+1:] if key!=prefix else "":_copy(row)
                     for key,row in doc["private_catalog"].items()
                     if (key==prefix or key.startswith(prefix+"/")) and row!={"type":"ABSENT"}}}
+        held=self._reload_held(expected)
+        if held is not None:files["held"]=held
         spec={"schema":"friday-native-reload-spec/v1","sourceSha256":self._reload_source_sha(),
               "before":before,"files":files}
         self._reload_validate_spec(expected,spec)
@@ -1834,6 +1965,9 @@ class NativeBackend:
         before=spec["before"];files=spec["files"]
         self._need(type(before) is dict and before==self._reload_before(expected),"RELOAD_SPEC_INVALID")
         keys={"unit_install_dir","unit_files","pin_file","loaded_pins","disk_pins","file_state"}
+        held=self._reload_held(expected)
+        if held is not None:
+            keys.add("held");self._need(type(files) is dict and files.get("held")==held,"RELOAD_SPEC_INVALID")
         directory=str(Path(self.config["unitInstallDir"]));prefix="unit:"+directory
         state={key[len(prefix)+1:] if key!=prefix else "":_copy(row)
                for key,row in doc["private_catalog"].items()
@@ -1851,7 +1985,7 @@ class NativeBackend:
             timer=before.get("jcv-podcast-"+lane+".timer");service=before["jcv-podcast@"+lane+".service"]
             if timer is None:
                 self._need("jcv-podcast-"+lane+".timer" not in state,"RELOAD_MISSING_TIMER_FILE_PRESENT")
-            if timer is not None:
+            if timer is not None and timer["LoadState"]=="loaded":
                 expected_timer={"enabled":timer["UnitFileState"]=="enabled","active":timer["ActiveState"]=="active",
                                 "lastTrigger":timer["LastTriggerUSec"]}
                 self._need(snap["timers"].get(lane)==expected_timer,"RELOAD_SNAPSHOT_MISMATCH")
@@ -1867,13 +2001,27 @@ class NativeBackend:
         except Exception as exc:raise self.Refused("RELOAD_SPEC_UNSUPPORTED") from exc
 
 
-    def _reload_scope(self,expected,spec):
+    def _reload_held_presentation(self,expected,spec,ref):
+        """After the held unit becomes a not-found stub its cached path is gone;
+        drop that named ABSENT row unless the immutable original shows it."""
+        held=spec["files"].get("held")
+        if not held:return None
+        (unit,row),=held.items();key="unit:"+row["FragmentPath"]
+        doc=self.contracts.guard._capture(expected)
+        if doc["private_catalog"].get(key)!={"type":"ABSENT"}:return None
+        if self._original_catalogs.get(ref,{}).get(key)=={"type":"ABSENT"}:return None
+        return key
+
+    def _reload_scope(self,expected,spec,ref=None):
         self._reload_validate_spec(expected,spec)
-        return [("snapshot","pins/loaded"),("snapshot","timers"),("snapshot","services"),
+        result=[("snapshot","pins/loaded"),("snapshot","timers"),("snapshot","services"),
                 ("private_observations","unitProperties")]
+        if ref is not None and self._reload_held_presentation(expected,spec,ref):
+            result+=[("private_catalog",self._reload_held_presentation(expected,spec,ref)),("snapshot","units")]
+        return result
 
 
-    def _reload_projection(self,expected,spec,proof):
+    def _reload_projection(self,expected,spec,proof,ref=None):
         self._reload_validate_spec(expected,spec)
         helper=self.contracts.native_systemd
         try:typed=helper.project_manager_reload(spec["before"],proof,
@@ -1887,18 +2035,25 @@ class NativeBackend:
             t=typed["properties"].get("jcv-podcast-"+lane+".timer")
             s=typed["properties"]["jcv-podcast@"+lane+".service"]
             loaded[lane]=_copy(typed["loadedPins"]["jcv-podcast@"+lane+".service"])
-            if t is not None:
+            if t is not None and t["LoadState"]=="not-found":timers.pop(lane,None)   # held stub
+            elif t is not None:
                 timers[lane]={"enabled":t["UnitFileState"]=="enabled","active":t["ActiveState"]=="active",
                               "lastTrigger":t["LastTriggerUSec"]}
             services[lane].update(active=s["ActiveState"] not in ("inactive","failed"),pid=int(s["MainPID"] or "0"),
                                   invocation=s["InvocationID"],properties=_copy(s))
-        return [self._effect("snapshot","pins/loaded",snap["pins"]["loaded"],loaded),
-                self._effect("snapshot","timers",snap["timers"],timers),
-                self._effect("snapshot","services",snap["services"],services),
-                self._effect("private_observations","unitProperties",doc["private_observations"]["unitProperties"],props)]
+        effects=[self._effect("snapshot","pins/loaded",snap["pins"]["loaded"],loaded),
+                 self._effect("snapshot","timers",snap["timers"],timers),
+                 self._effect("snapshot","services",snap["services"],services),
+                 self._effect("private_observations","unitProperties",doc["private_observations"]["unitProperties"],props)]
+        key=self._reload_held_presentation(expected,spec,ref) if ref is not None else None
+        if key:
+            catalog=_copy(doc["private_catalog"]);catalog.pop(key)
+            effects+=[self._effect("private_catalog",key,{"type":"ABSENT"},{"type":"ABSENT"}),
+                      self._effect("snapshot","units",snap["units"],{k:v for k,v in catalog.items() if k.startswith("unit:")})]
+        return effects
 
 
-    def _reload(self,expected,spec):
+    def _reload(self,expected,spec,ref=None):
         self._reload_validate_spec(expected,spec)
         permit=getattr(self,"_active_permit",None);deadline=getattr(permit,"expires_monotonic",None)
         self._need(type(deadline) in (int,float) and 0<deadline<1e100,"RELOAD_PERMIT_REQUIRED")
@@ -1906,7 +2061,7 @@ class NativeBackend:
         try:proof=self.contracts.native_systemd.run_manager_reload(self.config["owner"],self.config["home"],
             _copy(spec["before"]),deadline_monotonic=deadline,**_copy(spec["files"]))
         except Exception as exc:raise self.Refused("RELOAD_NATIVE_FAILED") from exc
-        return self._reload_projection(expected,spec,proof),proof
+        return self._reload_projection(expected,spec,proof,ref),proof
 
 
     def _timer_spec(self,expected,action):
@@ -2034,10 +2189,8 @@ class NativeBackend:
         for row in rows:
             intent=row.get("intent")
             if row["state"]!="INTENT" or not intent:continue
-            if intent.get("kind") in ("guard-acquire","guard-close"):
-                outcomes=[r.get("after") for r in rows if (r.get("after") or {}).get("intentSha256")==intent["intentSha256"]]
-                if not any(p.get("proof",{}).get("unitReferences") or p.get("proof",{}).get("unitReferenceReleases") for p in outcomes):continue
-            elif intent.get("kind") not in ("timer","unit","reload","restore-timer","restore-unit","restore-reload"):continue
+            if intent.get("kind") not in ("timer","reload","restore-timer","restore-unit","restore-reload",*_REFERENCE_KINDS):
+                continue
             parent,_=self._open_parent(self._txdir(ref)/".anchor")
             try:
                 try:fd=os.open("native-witness-"+str(intent["sequence"])+".json",os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=parent)
@@ -2260,8 +2413,13 @@ class NativeBackend:
             "verify":set(),"unit":None,"restore-step":None}
         if intent["kind"]=="timer":expected_scope["timer"]=set(self._timer_scope(expected,intent["action"],intent["authority"]["desired"]["timerSpec"]))
         if intent["kind"]=="reload":expected_scope["reload"]=set(self._reload_scope(expected,intent["authority"]["desired"]["reloadSpec"]))
-        if intent["kind"] in _RESTORE_KINDS and intent["kind"]!="restore-step":
-            expected_scope[intent["kind"]]=set(self._restore_scope(expected,intent["action"],intent["authority"]["desired"]["restoreSpec"]))
+        if intent["kind"] in _REFERENCE_KINDS:
+            spec=(intent.get("authority") or {}).get("desired",{}).get("referenceSpec")
+            self._need(type(spec) is dict,"SEALED_INTENT_INVALID")
+            expected_scope[intent["kind"]]=set(self._reference_scope(expected,spec,intent["transaction"]))
+        elif intent["kind"] in _RESTORE_KINDS and intent["kind"]!="restore-step":
+            expected_scope[intent["kind"]]=set(self._restore_scope(expected,intent["action"],intent["authority"]["desired"]["restoreSpec"],
+                                                                   intent["transaction"]))
         if intent["kind"]=="ff":expected_scope["ff"]={tuple(x) for x in intent["authority"]["desired"]["ffProjection"]["scope"]}
         scope=expected_scope.get(intent["kind"])
         self._need(scope is not None or intent["kind"] in ("unit","restore-step","config","pins"),"OUTCOME_EFFECT_SCOPE")
@@ -2288,6 +2446,7 @@ class NativeBackend:
         if intent["kind"]=="reload":desired_keys.add("reloadSpec")
         if intent["kind"]=="restore-step":
             desired_keys.update(("originalSequence","originalIntentSha256"))
+        elif intent["kind"] in _REFERENCE_KINDS:desired_keys.add("referenceSpec")
         elif intent["kind"] in _RESTORE_KINDS:desired_keys.add("restoreSpec")
         self._need(type(authority) is dict and set(authority)=={"effects","leaseModeBefore","leaseModeAfter","desired"} and
                    type(authority["desired"]) is dict and set(authority["desired"])==desired_keys,
@@ -2314,14 +2473,11 @@ class NativeBackend:
             self._need(current==patch["before"],"OUTCOME_BEFORE_MISMATCH")
             if patch["field"]=="private_catalog" and patch["after"]=={"type":"ABSENT"}:
                 # Named scopes may explicitly record absence; inventory scopes
-                # omit missing entries. Preserve the immutable original shape.
-                original_catalog={}
-                if intent["kind"] in _RESTORE_KINDS:
-                    history=self._restore_histories.get(intent["transaction"])
-                    self._need(type(history) is dict and "baseline" in history,"RESTORE_BASELINE_INVALID")
-                    original_catalog=self.contracts.guard._capture(history["baseline"])["private_catalog"]
-                if (original_catalog.get(patch["path"])=={"type":"ABSENT"} or
-                        patch["path"].startswith("git:")):
+                # omit missing entries. Preserve the immutable original shape,
+                # and keep a named ABSENT row while a cached unit FragmentPath
+                # still references it (actual observed manager state).
+                if (patch["path"].startswith("git:") or
+                        self._absent_presented(doc,patch["path"],intent["transaction"])):
                     target[keys[-1]]={"type":"ABSENT"}
                 else:target.pop(keys[-1],None)
             else: target[keys[-1]]=_copy(patch["after"])
@@ -2332,17 +2488,9 @@ class NativeBackend:
             self._need(type(lease_after) is dict and lease_after.get("state")=="guard" and
                        lease_after.get("pid")==desired["pid"] and
                        lease_after.get("sourceSubject")==desired["sourceSubject"] and
-                       proof.get("producer")==lease_after.get("producer") and type(proof.get("kernelLock")) is dict,
+                       proof.get("producer")==lease_after.get("producer") and type(proof.get("kernelLock")) is dict and
+                       set(proof)=={"producer","kernelLock"},
                        "OUTCOME_PROOF_INVALID")
-            active={"jcv-podcast-"+lane+".timer" for lane,row in self.contracts.guard._capture(expected)["snapshot"]["timers"].items()
-                    if row["active"]}
-            references=proof.get("unitReferences",[])
-            self._need(type(references) is list and len(references)==len(active) and
-                       {p.get("unit") for p in references}==active,"REFERENCE_PROOF_INVALID")
-            for item in references:self._reference_ready(item["unit"],
-                self.contracts.guard._capture(expected)["private_observations"]["unitProperties"][item["unit"]],item)
-            if references:self._need(self._native_witnesses.get((intent["transaction"],intent["sequence"],intent["intentSha256"]))==_canon(proof),
-                                     "NATIVE_WITNESS_MISMATCH")
         elif intent["kind"]=="marker-publish":
             lease_after=outcome["effects"][0].get("after")
             self._need(type(lease_after) is dict and lease_after.get("state")=="marker" and
@@ -2354,18 +2502,35 @@ class NativeBackend:
         elif intent["kind"]=="marker-release":
             self._need(type(proof.get("removed")) is dict and type(proof.get("process")) is dict,"OUTCOME_PROOF_INVALID")
         elif intent["kind"]=="guard-close":
-            self._need(proof.get("closed") is True and type(proof.get("kernelLock")) is dict,
+            self._need(proof.get("closed") is True and type(proof.get("kernelLock")) is dict and
+                       set(proof)=={"closed","kernelLock"} and
+                       not self._reference_open_history(intent["transaction"],intent["sequence"],intent["intentSha256"]),
                        "OUTCOME_PROOF_INVALID")
-            opened=self._reference_open_history(intent["transaction"],intent["sequence"],intent["intentSha256"])
-            releases=proof.get("unitReferenceReleases",[])
-            self._need(type(releases) is list and len(releases)==len(opened) and
-                       {p.get("reference",{}).get("unit") for p in releases}==set(opened),"REFERENCE_HISTORY_INVALID")
-            for item in releases:
-                self._need(type(item) is dict and set(item)=={"reference","release"} and
-                           item["reference"]==opened.get(item["reference"].get("unit")),"REFERENCE_HISTORY_INVALID")
-                self._reference_release(item["reference"],item["release"])
-            if releases:self._need(self._native_witnesses.get((intent["transaction"],intent["sequence"],intent["intentSha256"]))==_canon(proof),
-                                   "NATIVE_WITNESS_MISMATCH")
+        elif intent["kind"] in _REFERENCE_KINDS:
+            spec=desired["referenceSpec"];ref=intent["transaction"];unit=spec.get("unit")
+            witness=self._native_witnesses.get((ref,intent["sequence"],intent["intentSha256"]))
+            self._need(witness is not None and witness==_canon(proof),"NATIVE_WITNESS_MISMATCH")
+            before_doc=self.contracts.guard._capture(expected)   # patches already applied to ``doc``
+            props=before_doc["private_observations"]["unitProperties"]
+            helper_proof=proof.get("reference") if type(proof.get("reference")) is dict else proof.get("release")
+            self._need(spec["kind"]==intent["kind"] and spec["unit"]==intent["action"].get("unit") and
+                       spec["before"]==props.get(unit) and type(helper_proof) is dict and
+                       spec["sourceSha256"]==helper_proof.get("sourceSha256"),"REFERENCE_SPEC_INVALID")
+            opened=self._reference_open_history(ref,intent["sequence"],intent["intentSha256"])
+            if spec["acquire"] is None:
+                self._need(unit not in opened,"REFERENCE_REUSED")
+                if spec["kind"]=="unit-reference-acquire":
+                    helper=self.contracts.native_systemd;policy=spec["policy"]
+                    key="unit:"+str(Path(self.config["unitInstallDir"])/unit)
+                    self._need(policy["unit_file"]["row"]==before_doc["private_catalog"].get(key) and
+                               policy["file_state"]==self._unit_file_state(expected) and
+                               spec["after"]==helper._unit_load_policy(spec["before"],unit=unit,operation="LoadUnit",**policy),
+                               "REFERENCE_SPEC_INVALID")
+                else:self._need(spec["after"]==spec["before"] and spec["policy"] is None,"REFERENCE_SPEC_INVALID")
+            else:
+                self._need(opened.get(unit,{}).get("cause")==spec["acquire"],"REFERENCE_HISTORY_INVALID")
+                self._reference_release(opened[unit]["reference"],proof.get("release"),spec["before"],spec["gc"])
+            self._need(outcome["effects"]==self._reference_projection(expected,spec,proof,ref),"REFERENCE_PROOF_INVALID")
         elif intent["kind"]=="restore-step":
             original=self._restore_original(intent["transaction"],intent["action"])
             self._need(outcome["effects"]==self._file_restore_projection(expected,original,intent["transaction"]) and
@@ -2381,12 +2546,10 @@ class NativeBackend:
             self._need(witness is not None and witness==_canon(proof),"NATIVE_WITNESS_MISMATCH")
             if intent["kind"]=="restore-timer":
                 effects=self._timer_projection(expected,spec["timerAction"],spec["timerSpec"],proof)
-            elif intent["kind"]=="restore-reload":effects=self._reload_projection(expected,spec["reloadSpec"],proof)
+            elif intent["kind"]=="restore-reload":effects=self._reload_projection(expected,spec["reloadSpec"],proof,intent["transaction"])
             else:effects=self._restore_unit_projection(expected,spec,proof,intent["transaction"],intent["sequence"],intent["intentSha256"])
             self._need(outcome["effects"]==effects,"RESTORE_PROOF_INVALID")
         elif intent["kind"]=="unit":
-            witness=self._native_witnesses.get((intent["transaction"],intent["sequence"],intent["intentSha256"]))
-            self._need(witness is not None and witness==_canon(proof),"NATIVE_WITNESS_MISMATCH")
             self._need(outcome["effects"]==self._unit_projection(expected,intent["action"],desired["unitSpec"],proof),
                        "UNIT_PROOF_INVALID")
         elif intent["kind"]=="reload":
@@ -2468,12 +2631,15 @@ class NativeBackend:
         kind=action if isinstance(action,str) else action.get("kind")
         if kind=="marker-publish":
             self._need((self._txdir(tx["id"])/"backup-proof.json").is_file(),"BACKUP_NOT_VERIFIED")
-        intent=self.intent(tx,expected,phase,action); kind=intent["kind"]
-        # The root freezes the closed table.  Validate the durable sealed
-        # INTENT before any preflight that may observe mutable manager state,
-        # before the full Boundary sample, and above all before mutation.
+        # The root freezes the closed table.  Its hook is mandatory: without it
+        # no INTENT is even created, so no backend-selected action can run.
         check_intent=getattr(boundary,"check_intent",None)
-        if check_intent is not None: check_intent(intent)
+        self._need(callable(check_intent),"ROOT_INTENT_HOOK_REQUIRED")
+        self._step_expected=expected
+        intent=self.intent(tx,expected,phase,action); kind=intent["kind"]
+        # Validate the durable sealed INTENT before any preflight that may
+        # observe mutable manager state, the full Boundary, and any mutation.
+        check_intent(intent)
         if kind=="marker-publish":
             # Read-only classification precedes the fresh authority barrier;
             # it must not consume permit lifetime between that check and write.
@@ -2485,12 +2651,18 @@ class NativeBackend:
             self._need(self._unit_spec(expected,intent["action"])==intent["authority"]["desired"]["unitSpec"],"UNIT_PREFLIGHT_DRIFT")
         if kind=="reload":
             self._need(self._reload_spec(expected)==intent["authority"]["desired"]["reloadSpec"],"RELOAD_PREFLIGHT_DRIFT")
-        if kind in _RESTORE_KINDS and kind!="restore-step":
+        if kind in _REFERENCE_KINDS:
+            spec=self._reference_spec(tx["id"],expected,intent["action"])
+            if kind in _RESTORE_KINDS:spec["causes"]=_copy(intent["action"]["causes"])
+            self._need(spec==intent["authority"]["desired"]["referenceSpec"],"REFERENCE_PREFLIGHT_DRIFT")
+        elif kind in _RESTORE_KINDS and kind!="restore-step":
             self._need(self._restore_spec(tx["id"],expected,intent["action"])==intent["authority"]["desired"]["restoreSpec"],
                        "RESTORE_PREFLIGHT_DRIFT")
         if kind=="ff":
             self._need(self._ff_preflight(expected,intent["action"]["target"])==intent["authority"]["desired"]["ffProjection"],"FF_PREFLIGHT_DRIFT")
-        before_mode={"guard-acquire":"none","marker-publish":"guard","marker-release":"marker","guard-close":"guard"}.get(
+        before_mode={"guard-acquire":"none","marker-publish":"guard","marker-release":"marker","guard-close":"guard",
+                     "guard-reference-acquire":"guard","unit-reference-release":"guard",
+                     "guard-reference-release":"guard"}.get(
             kind,"guard" if kind=="prepare-backup" or kind in _RESTORE_KINDS else "marker")
         permit=(permits.get("recovery") if isinstance(permits,dict) and "recovery" in permits
                 else permits.get("apply") if isinstance(permits,dict) else permits)
@@ -2542,6 +2714,23 @@ class NativeBackend:
                        "active":getattr(plan,"deadline_active")})
         return tuple(_copy(result))
 
+    def apply_table(self, plan):
+        """Backend's own complete apply table; the root derives its own copy."""
+        normal=list(self.actions(plan));op=self.contracts.operator;before=getattr(plan,"before",None)
+        guards=[];new_unit=None
+        if before is not None:   # actions() already refused a production plan without it
+            guards=sorted("jcv-podcast-"+lane+".timer" for lane in op.OLD_LANES if before["timers"][lane]["active"])
+            new_unit=op.INSTALL_UNITS[0] if op.DEADLINE not in before["timers"] else None
+        rows=["guard-acquire",*({"kind":"guard-reference-acquire","unit":u} for u in guards),"prepare-backup","marker-publish"]
+        for action in normal:
+            rows.append(action)
+            if new_unit is not None and action=={"kind":"unit","name":new_unit}:
+                rows.append({"kind":"unit-reference-acquire","unit":new_unit})
+        rows+=["commit-seal","marker-release"]
+        if new_unit is not None:rows.append({"kind":"unit-reference-release","unit":new_unit})
+        rows+=[{"kind":"guard-reference-release","unit":u} for u in guards]+["guard-close"]
+        return tuple(_copy(rows))
+
     def recover(self, tx, recovery_permit, lease, *, boundary):
         rows=self._records(tx["id"])
         ambiguous=any(r["state"]=="INTENT" and not any((x.get("after") or {}).get("intentSha256")==r["intent"]["intentSha256"] for x in rows) for r in rows)
@@ -2553,6 +2742,8 @@ class NativeBackend:
         return self.restore_owned(tx["id"],recovery_permit,lease,boundary=boundary)
 
     def restore_owned(self, ref, permit, lease, *, boundary):
+        accept=getattr(boundary,"accept",None)
+        self._need(callable(accept) and callable(getattr(boundary,"check_intent",None)),"ROOT_INTENT_HOOK_REQUIRED")
         history=self._verified_history(ref)
         self._restore_histories[ref]=history
         actions=self.undo_actions(ref)       # blockers precede all restoration writes
@@ -2561,6 +2752,7 @@ class NativeBackend:
         baseline=self.contracts.guard._capture(history["baseline"])["private_catalog"]
         keys=set()
         for action in actions:
+            if type(action) is not dict:continue
             if action["kind"]=="restore-step":
                 original=self._restore_original(ref,action)
                 keys.update(p["path"] for p in original["effects"] if p["field"]=="private_catalog")
@@ -2573,18 +2765,20 @@ class NativeBackend:
         if mode is None:
             self._need(lease is not None and lease.fd is None and lease.marker_fd is None,
                        "RESTORE_LEASE_INVALID")
-            prefix=("guard-acquire",)
         else:
             self._need(mode in ("guard","marker") and self._leases.get(ref) is lease and
-                       lease is not None and lease.txid==ref and lease.check(mode=="marker") is True,
+                       lease is not None and lease.txid==ref and lease.check(mode=="marker",expected) is True,
                        "RESTORE_LEASE_INVALID")
             boundary.check(expected,phase,permit,lease,"restore-retained-lease",lease_mode=mode)
-            prefix=("marker-release",) if mode=="marker" else ()
         outcomes=[]
-        for action in (*prefix,*actions,"guard-close"):
+        for index in range(len(actions)):
+            # Leg-dependent causes resolve only from the already PROVEN prefix.
+            action=self.undo_actions(ref)[index]
             result=self.step(tx,expected,phase,action,{"recovery":permit},lease,boundary)
             outcomes.extend(result["outcomes"])
-            expected,phase=result["expected"],result["phase"]
+            # Root independently authenticates this outcome and advances its
+            # cursor BEFORE the next mutation is allowed to start.
+            expected,phase=accept(tx,result)
             if result["status"]!="DONE":return {"expected":expected,"phase":phase,
                 "outcomes":outcomes,"status":"HELD_REQUIRES_OWNER"}
         return {"expected":expected,"phase":phase,"outcomes":outcomes,"status":"DONE"}
@@ -2631,23 +2825,6 @@ class NativeBackend:
             events.append({"sequence":intent["sequence"],"before":before,"after":after,"proof":_copy(job)})
         return events
 
-    def _retire_activation(self,ref,unit,before):
-        if before.get("InvocationID")=="":return None
-        events=self._activation_events(ref,unit)
-        self._need(len(events)>=2,"RESTORE_ACTIVATION_INVALID")
-        start,stop=events[-2:]
-        self._need(start["proof"]["operation"]=="StartUnit" and stop["proof"]["operation"]=="StopUnit" and
-                   start["after"]==stop["before"] and stop["after"]==before,"RESTORE_ACTIVATION_INVALID")
-        # Any intervening transition of this unit must be represented in that
-        # exact two-job algebra. A reload changing cached state is not hidden.
-        for row in self._records(ref):
-            outcome=row.get("after")
-            if not outcome or not start["sequence"]<outcome.get("sequence",-1)<stop["sequence"]:continue
-            for patch in outcome.get("effects",[]):
-                if (patch["field"],patch["path"])==("private_observations","unitProperties"):
-                    self._need(patch["before"].get(unit)==patch["after"].get(unit),"RESTORE_ACTIVATION_INTERLEAVED")
-        return {"startBefore":start["before"],"startProof":start["proof"],"stopProof":stop["proof"]}
-
     def _restore_spec(self,ref,expected,action):
         causes=self._restore_causes(ref,action);doc=self.contracts.guard._capture(expected)
         history=self._restore_histories[ref];baseline=self.contracts.guard._capture(history["baseline"])
@@ -2675,79 +2852,53 @@ class NativeBackend:
         original=baseline["private_catalog"].get(key,{"type":"ABSENT"})
         value={**base,"key":key,"before":_copy(before),"original":_copy(original),"retire":None}
         if action["role"]=="retire":
+            # FILE-ONLY: return the transaction-created fragment to ABSENT. The
+            # unit stays held (cached FragmentPath) until its own release.
             unit="jcv-podcast-"+self.contracts.operator.DEADLINE+".timer"
             self._need(path==directory/unit and original=={"type":"ABSENT"} and before.get("type")=="file" and
                        baseline["private_observations"]["unitProperties"].get(unit)==self.contracts.native_systemd._MISSING_TIMER,
                        "RESTORE_RETIRE_INVALID")
-            props=doc["private_observations"]["unitProperties"][unit]
-            self._need(doc["snapshot"]["timers"][self.contracts.operator.DEADLINE]["active"] is False,
+            self._need(doc["snapshot"]["timers"].get(self.contracts.operator.DEADLINE,{}).get("active") is not True,
                        "RESTORE_RETIRE_ACTIVE")
-            _,raw=self._read_catalog_entry(path,before);self._need(len(raw)<=65536,"RESTORE_RETIRE_INVALID")
             files=self._unit_file_state(expected);self._need(files.pop(unit,None)==before,"RESTORE_RETIRE_INVALID")
             self._need("timers.target.wants/"+unit not in files,"RESTORE_RETIRE_LINK_PRESENT")
-            activation=self._retire_activation(ref,unit,props)
-            args={"unit_install_dir":str(directory),"unit_file":{"row":before,"text":raw.decode("utf-8","strict")},
-                  "file_state":files,"retire_activation":activation}
-            self.contracts.native_systemd._unit_load_policy(props,unit=unit,operation="RetireUnit",**args)
-            reference=self._reference_open_history(ref).get(unit)
-            self._need(reference is not None,"REFERENCE_HISTORY_INVALID")
-            value["retire"]={"unit":unit,"sourceSha256":self._systemd_source_sha(),"before":_copy(props),"files":args,
-                              "reference":reference}
+            self._need(unit in self._reference_open_history(ref),"REFERENCE_HISTORY_INVALID")
+            value["retire"]={"unit":unit}
         return value
 
-    def _restore_scope(self,expected,action,spec):
+    def _restore_scope(self,expected,action,spec,ref=None):
         if action["kind"]=="restore-timer":return self._timer_scope(expected,spec["timerAction"],spec["timerSpec"])
-        if action["kind"]=="restore-reload":return self._reload_scope(expected,spec["reloadSpec"])
+        if action["kind"]=="restore-reload":return self._reload_scope(expected,spec["reloadSpec"],ref)
         doc=self.contracts.guard._capture(expected)
         pairs=[("private_catalog",x) for x in self._catalog_presentations(doc,spec["key"])]
         pairs.extend((("snapshot","units"),("private_observations","aliases")))
-        if spec["retire"] is not None:pairs.extend((("snapshot","timers"),("private_observations","unitProperties")))
         return pairs
 
     def _restore_unit_projection(self,expected,spec,proof,ref,sequence,intent_sha256):
         doc=self.contracts.guard._capture(expected);snap=doc["snapshot"]
-        self._need(type(proof) is dict and set(proof)=={"schema","fileCAS","restored","retire","referenceRelease"} and
-                   proof["schema"]=="friday-native-restore-unit/v1" and proof["fileCAS"] is True and
+        self._need(type(proof) is dict and set(proof)=={"schema","fileCAS","restored"} and
+                   proof["schema"]=="friday-native-restore-unit/v2" and proof["fileCAS"] is True and
                    proof["restored"]==spec["original"],"RESTORE_UNIT_PROOF_INVALID")
-        catalog=_copy(doc["private_catalog"]);original_catalog=self.contracts.guard._capture(
-            self._restore_histories[ref]["baseline"])["private_catalog"]
+        catalog=_copy(doc["private_catalog"])
         effects=[]
         for key in self._catalog_presentations(doc,spec["key"]):
             before=catalog.get(key,{"type":"ABSENT"});self._need(before==spec["before"],"RESTORE_UNIT_BEFORE_INVALID")
             effects.append(self._effect("private_catalog",key,before,spec["original"]))
-            if spec["original"]=={"type":"ABSENT"} and key not in original_catalog:catalog.pop(key,None)
+            # A fragment the held unit still names stays a named ABSENT row.
+            if spec["original"]=={"type":"ABSENT"} and not self._absent_presented(doc,key,ref):catalog.pop(key,None)
             else:catalog[key]=_copy(spec["original"])
         effects.extend((self._effect("snapshot","units",snap["units"],{k:v for k,v in catalog.items() if k.startswith("unit:")}),
             self._effect("private_observations","aliases",doc["private_observations"]["aliases"],
                          {k:v for k,v in catalog.items() if v.get("type")=="symlink"})))
-        if spec["retire"] is not None:
-            retire=spec["retire"];props=_copy(doc["private_observations"]["unitProperties"])
-            self._need(self._reference_open_history(ref,sequence,intent_sha256).get(retire["unit"])==retire["reference"] and
-                       type(proof["referenceRelease"]) is dict and
-                       set(proof["referenceRelease"])=={"reference","release"} and
-                       proof["referenceRelease"]["reference"]==retire["reference"],"REFERENCE_HISTORY_INVALID")
-            self._reference_release(retire["reference"],proof["referenceRelease"]["release"])
-            props[retire["unit"]]=self.contracts.native_systemd.project_unit_load(retire["before"],proof["retire"],
-                unit=retire["unit"],operation="RetireUnit",source_sha256=retire["sourceSha256"],**retire["files"])
-            timers=_copy(snap["timers"]);timers.pop(self.contracts.operator.DEADLINE)
-            effects.extend((self._effect("snapshot","timers",snap["timers"],timers),
-                self._effect("private_observations","unitProperties",doc["private_observations"]["unitProperties"],props)))
-        else:self._need(proof["retire"] is None and proof["referenceRelease"] is None,"RESTORE_UNIT_PROOF_INVALID")
         return effects
 
     def _restore_native(self,tx,intent,expected):
         spec=intent["authority"]["desired"]["restoreSpec"];kind=intent["kind"]
         if kind=="restore-timer":return self._timer(expected,spec["timerAction"],spec["timerSpec"])
-        if kind=="restore-reload":return self._reload(expected,spec["reloadSpec"])
+        if kind=="restore-reload":return self._reload(expected,spec["reloadSpec"],tx["id"])
         restored=self._restore_catalog_object(tx["id"],spec["key"],spec["before"],spec["original"],
                                                intent["sequence"],expected=expected)
-        proof={"schema":"friday-native-restore-unit/v1","fileCAS":True,"restored":restored,"retire":None,"referenceRelease":None}
-        if spec["retire"] is not None:
-            retire=spec["retire"]
-            proof["referenceRelease"]=self._drop_reference(tx,retire["unit"])
-            proof["retire"]=self.contracts.native_systemd.run_unit_load(self.config["owner"],self.config["home"],
-                "RetireUnit",retire["unit"],retire["before"],**retire["files"],
-                deadline_monotonic=getattr(getattr(self,"_active_permit",None),"expires_monotonic",None))
+        proof={"schema":"friday-native-restore-unit/v2","fileCAS":True,"restored":restored}
         return self._restore_unit_projection(expected,spec,proof,tx["id"],intent["sequence"],intent["intentSha256"]),proof
 
     def seal_restore(self,ref,expected,history):
@@ -2978,6 +3129,7 @@ class NativeBackend:
                    contract["backupUpperBytes"]==contract["plan"].get("backup_upper_bytes"),
                    "APPLY_ENVELOPE_INVALID")
         baseline=self.contracts.Capture(**_copy(contract["originalExpected"]))
+        self._original_catalogs[ref]=_copy(self.contracts.guard._capture(baseline)["private_catalog"])
         if not self.release:
             self.release={"id":contract["releaseId"]}
         self._need(self.contracts.guard._digest(self.contracts.guard._capture(baseline))==
@@ -3015,13 +3167,22 @@ class NativeBackend:
                 "baseline":baseline,"expected":expected,"phase":phase,"outcomes":tuple(outcomes),
                 "state":rows[-1]["state"]}
 
+    def _restore_leg(self,ref):
+        """Outcomes this restore leg has already durably proved (frozen)."""
+        history=self._restore_histories.get(ref)
+        self._need(type(history) is dict,"RESTORE_HISTORY_NOT_LOADED")
+        frozen=self._reference_prefixes.get(ref)
+        self._need(frozen is not None,"REFERENCE_HISTORY_NOT_LOADED")
+        return [_strict_json(raw) for raw in frozen[0][len(history["outcomes"]):]]
+
     def undo_actions(self, ref):
+        """Complete fixed restore table (prefix, undo, releases, guard-close)."""
         history=self._restore_histories.get(ref) or self._verified_history(ref)
         self._restore_histories[ref]=history
         self._need(history["state"] in ("COMMITTED","MUTATING","COMMITTING","NEW"),"RESTORE_NOT_COMMITTED")
         self._need(not any(x["kind"] in _RESTORE_KINDS for x in history["outcomes"]),"RESTORE_ALREADY_STARTED")
         for outcome in history["outcomes"]:
-            if outcome["kind"] not in ("timer","reload"):continue
+            if outcome["kind"] not in ("timer","reload",*_REFERENCE_KINDS):continue
             witness=self._native_witnesses.get((ref,outcome["sequence"],outcome["intentSha256"]))
             self._need(witness is not None and witness==_canon(outcome["proof"]),
                        "RESTORE_UNSUPPORTED_"+outcome["kind"].upper())
@@ -3036,45 +3197,109 @@ class NativeBackend:
             witness=self._ff_witnesses.get((ref,outcome["sequence"],outcome["intentSha256"]))
             self._need(required==described and required <= set(baseline_catalog) and witness is not None,
                        "RESTORE_FF_HISTORY_INCOMPLETE")
+        op=self.contracts.operator;new_unit="jcv-podcast-"+op.DEADLINE+".timer"
+        original=self.contracts.guard._capture(history["baseline"])
+        current=self.contracts.guard._capture(history["expected"])
+        outcomes=history["outcomes"]
+        acquired={};released={}
+        for x in outcomes:
+            if x["kind"] in ("guard-reference-acquire","unit-reference-acquire"):acquired[x["proof"]["unit"]]=x
+            elif x["kind"] in ("guard-reference-release","unit-reference-release"):released[x["proof"]["unit"]]=x
+        lease_state=(current["snapshot"].get("lease") or {}).get("state")
+        if history["state"]=="COMMITTED":
+            # Fresh leg: only a complete COMMITTED history whose every apply
+            # holder has a proved release may take NEW restore-owned holders.
+            self._need(lease_state is None and set(acquired)==set(released) and
+                       all(released[u]["proof"]["acquire"]==self._cause(acquired[u]) for u in released),
+                       "RESTORE_FRESH_GATE")
+            mode="fresh"
+        elif lease_state in ("guard","marker"):
+            # Same process keeps every ORIGINAL holder.  A holder already
+            # released by an unfinished apply suffix cannot be reacquired.
+            self._need(not released,"RESTORE_RELEASED_HOLDER_REQUIRES_OWNER")
+            mode="same-"+lease_state
+        else:
+            self._need(lease_state is None and not acquired,"RESTORE_UNGUARDED_REFERENCE")
+            mode="unguarded"
+        creation=[x for x in outcomes if x["kind"]=="unit" and x["proof"].get("creates") is True]
+        activations=[x for x in outcomes if x["kind"]=="timer" and x["proof"].get("unit")==new_unit and
+                     x["proof"].get("activation") is not None]
+        def ancestry(unit,role):
+            rows=[acquired[unit]]+([released[unit]] if unit in released else [])
+            if role=="unit":rows+=creation+activations
+            return [self._cause(x) for x in sorted(rows,key=lambda x:x["sequence"])]
         reversible={"config","pins","unit","ff"}
         def file_action(value):return {"kind":"restore-step","originalSequence":value["sequence"],
                                       "originalIntentSha256":value["intentSha256"]}
-        native=any(x["kind"]=="reload" or x["kind"]=="timer" and
-                   (x["proof"].get("activation") is not None or x["proof"].get("unitFile") is not None) or
-                   x["kind"]=="unit" and x["proof"].get("load") is not None for x in history["outcomes"])
-        if not native:return tuple(file_action(x) for x in reversed(history["outcomes"]) if x["kind"] in reversible)
-        original=self.contracts.guard._capture(history["baseline"])
-        current=self.contracts.guard._capture(history["expected"])
-        mutations=[x for x in history["outcomes"] if x["kind"] in reversible|{"timer","reload"}]
-        causes=[self._cause(x) for x in mutations];result=[]
-        for lane,row in current["snapshot"]["timers"].items():
-            if not row["active"]:continue
+        native=bool(acquired) or any(x["kind"]=="reload" or x["kind"]=="timer" and
+                   (x["proof"].get("activation") is not None or x["proof"].get("unitFile") is not None)
+                   for x in outcomes)
+        prefix=["guard-acquire"] if mode in ("fresh","unguarded") else ["marker-release"] if mode=="same-marker" else []
+        guards=[];unit_holder=None
+        if mode=="fresh" and native:
+            guards=sorted("jcv-podcast-"+lane+".timer" for lane,row in current["snapshot"]["timers"].items()
+                          if row["active"] and lane!=op.DEADLINE)
+            self._need(all(u in acquired and u in released for u in guards),"RESTORE_GUARD_ANCESTRY_MISSING")
+            if new_unit in acquired and op.DEADLINE in current["snapshot"]["timers"]:unit_holder=new_unit
+            prefix+=[{"kind":"restore-reference-acquire","role":"guard","unit":u,"causes":ancestry(u,"guard"),"leg":[]}
+                     for u in guards]
+            if unit_holder:prefix.append({"kind":"restore-reference-acquire","role":"unit","unit":unit_holder,
+                                          "causes":ancestry(unit_holder,"unit"),"leg":[]})
+        elif mode.startswith("same"):
+            guards=sorted(u for u,x in acquired.items() if x["kind"]=="guard-reference-acquire")
+            unit_holder=new_unit if new_unit in acquired else None
+        leg=self._restore_leg(ref)
+        def leg_cause(kind,unit):
+            found=[x for x in leg if x["kind"]==kind and x["proof"].get("unit")==unit]
+            return [self._cause(found[-1])] if found else None
+        def release(role,unit):
+            causes=ancestry(unit,role);legs=[]
+            if mode=="fresh":
+                cause=leg_cause("restore-reference-acquire",unit);legs=cause
+            if role=="unit":
+                stops=[x for x in leg if x["kind"]=="restore-timer" and x["proof"].get("unit")==unit and
+                       (x["proof"].get("activation") or {}).get("operation")=="StopUnit"]
+                if legs is not None:legs=legs+[self._cause(x) for x in stops]
+            return {"kind":"restore-reference-release","role":role,"unit":unit,"causes":causes,"leg":legs}
+        if not native:
+            body=[file_action(x) for x in reversed(outcomes) if x["kind"] in reversible]
+            suffix=[release("guard",u) for u in guards]
+            return tuple(_copy(prefix+body+suffix+["guard-close"]))
+        mutations=[x for x in outcomes if x["kind"] in reversible|{"timer","reload"}]
+        causes=[self._cause(x) for x in mutations];body=[]
+        for lane in op.LANES:
+            row=current["snapshot"]["timers"].get(lane)
+            if not row or not row["active"]:continue
             self._need(any(x["kind"]=="timer" and x["proof"].get("unit")=="jcv-podcast-"+lane+".timer"
                            for x in mutations),"RESTORE_UNOWNED_ACTIVE_TIMER")
-            result.append({"kind":"restore-timer","stage":"quiesce","lane":lane,"causes":causes})
+            body.append({"kind":"restore-timer","stage":"quiesce","lane":lane,"causes":causes})
         links=sorted({p["path"] for x in mutations if x["kind"]=="timer" for p in x["effects"]
                       if p["field"]=="private_catalog" and p["path"].startswith("unit:")})
         for key in links:
-            result.append({"kind":"restore-unit","role":"install-link","key":key,"causes":causes})
+            body.append({"kind":"restore-unit","role":"install-link","key":key,"causes":causes})
         for value in reversed(mutations):
             if value["kind"]=="unit":
                 keys=[p["path"] for p in value["effects"] if p["field"]=="private_catalog" and p["path"].startswith("unit:")]
                 self._need(len(keys)==1,"RESTORE_UNIT_PRESENTATIONS_UNSUPPORTED")
                 key=keys[0]
                 role="retire" if original["private_catalog"].get(key,{"type":"ABSENT"})=={"type":"ABSENT"} else "fragment"
-                result.append({"kind":"restore-unit","role":role,"key":key,"causes":causes})
-            elif value["kind"] in reversible:result.append(file_action(value))
-        if any(x["kind"]=="reload" for x in mutations):result.append({"kind":"restore-reload","causes":causes})
-        for lane,row in original["snapshot"]["timers"].items():
-            if row["active"]:
-                result.append({"kind":"restore-timer","stage":"resume","lane":lane,"causes":causes})
-        return tuple(_copy(result))
+                body.append({"kind":"restore-unit","role":role,"key":key,"causes":causes})
+            elif value["kind"] in reversible:body.append(file_action(value))
+        if any(x["kind"]=="reload" for x in mutations):body.append({"kind":"restore-reload","causes":causes})
+        if unit_holder:body.append(release("unit",unit_holder))
+        for lane in op.LANES:
+            row=original["snapshot"]["timers"].get(lane)
+            if row and row["active"]:
+                body.append({"kind":"restore-timer","stage":"resume","lane":lane,"causes":causes})
+        suffix=[release("guard",u) for u in guards]
+        return tuple(_copy(prefix+body+suffix+["guard-close"]))
 
     @classmethod
     def load_transaction(cls, config, contracts, ref):
         obj=object.__new__(cls); obj.config=_copy(config); obj.contracts=contracts
         obj.Refused=contracts.Refused; obj.release={}; obj._original_fds={}; obj._original_parent_fds={}; obj._restore_histories={}
-        obj._reference_prefixes={}
+        obj._reference_prefixes={}; obj._original_catalogs={}; obj._native_witnesses={}
+        obj._unit_references={}; obj._step_expected=None
         history=obj._verified_history(ref)
         return {k:v for k,v in history.items() if k not in ("baseline","outcomes")}
 

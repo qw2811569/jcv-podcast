@@ -78,7 +78,14 @@ class PrivateLease:
 
 class SyntheticFullBoundary:
     """SYNTHETIC authorization with complete independent model comparison."""
-    def __init__(self,cap,permit,trace):self.actual=copy.deepcopy(cap);self.permit=permit;self.calls=[];self.trace=trace
+    def __init__(self,cap,permit,trace):
+        self.actual=copy.deepcopy(cap);self.permit=permit;self.calls=[];self.trace=trace;self.backend=None
+    def check_intent(self,intent):
+        # Test ROOT double: this suite's only declared row is the fixed reload.
+        self.trace.append('root-intent')
+        if intent.get('kind')!='reload' or intent.get('action')!={'kind':'reload'}:raise Refused('CLOSED_ACTION_SEQUENCE_INVALID')
+        if self.backend.read_intent({'id':intent['transaction']},intent['sequence'],intent['intentSha256'])!=intent:
+            raise Refused('SEALED_INTENT_BINDING_INVALID')
     def check(self,expected,phase,permit,lease,stage,*,lease_mode):
         self.trace.append(stage);self.calls.append((stage,Guard._capture(expected)))
         if permit is not self.permit or time.monotonic()>=permit.expires_monotonic:raise Refused('PERMIT_EXPIRED')
@@ -180,6 +187,7 @@ class ReloadBackendTests(unittest.TestCase):
         plan_doc=copy.deepcopy(vars(self.plan));plan_doc['changed_paths']=[]
         self.release={'id':'SYNTHETIC-RELOAD-ONLY','_private':{'planBytes':m._canon({'release':'SYNTHETIC-RELOAD-ONLY','plan':plan_doc})}}
         self.backend=m.NativeBackend(self.config,self.contracts,self.release,None)
+        self.boundary.backend=self.backend
         self.phase=self.backend._phase_from_capture(self.cap,0)
         self.tx=self.backend.begin(self.plan,self.cap,{'apply':self.permit},boundary=self.boundary)
         self.backend._leases[self.tx['id']]=self.lease
@@ -253,7 +261,9 @@ class ReloadBackendTests(unittest.TestCase):
         self.backend._reload_spec=spec
         result=self.step();intent,outcome=self.sealed(result)
         self.assertEqual(result['status'],'DONE')
-        self.assertEqual(self.trace[-5:],['read-only-spec','read-only-spec','before:reload','synthetic-manager','after:reload'])
+        # The root hook sees the durable sealed INTENT after its spec and before
+        # the read-only preflight, the full Boundary and the single manager call.
+        self.assertEqual(self.trace[-6:],['read-only-spec','root-intent','read-only-spec','before:reload','synthetic-manager','after:reload'])
         self.assertEqual({(e['field'],e['path']) for e in outcome['effects']},
             {('snapshot','pins/loaded'),('snapshot','timers'),('snapshot','services'),('private_observations','unitProperties')})
         self.assertEqual(len(self.manager.calls),1);self.assertEqual(self.manager.calls[0][3],self.permit.expires_monotonic)

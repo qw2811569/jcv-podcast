@@ -88,29 +88,60 @@ class SyntheticVerifyBackend(transaction.NativeBackend):
 
 
 class SyntheticHolder:
-    """SYNTHETIC connection identity; backend reference ownership remains real."""
-    def __init__(self, manager, owner, unit, before):
-        self.manager, self.live, self.sequence = manager, True, 0
-        self.proof = {'schema':'friday-native-unit-reference/v1', 'operation':'RefUnit',
-            'sequence':0, 'status':'HELD', 'before':copy.deepcopy(before),
-            **manager.subject(), 'unit':unit, 'uid':owner['uid'], 'gid':owner['gid'], 'groups':[],
-            'calls':[{'method':'RefUnit', 'unit':unit}], 'properties':copy.deepcopy(before), 'foreignJobs':[]}
+    """SYNTHETIC connection identity on a SYNTHETIC manager; backend ownership is real.
 
-    def check(self):
+    Models the v2 holder lifecycle: one RefUnit (which itself loads a missing
+    unit), read-only checks against the CURRENT sealed properties, and one own
+    UnrefUnit after which the manager may garbage-collect the unit.
+    """
+    def __init__(self, manager, owner, unit, before, after, branch):
+        self.manager, self.live, self.sequence, self.unit = manager, True, 0, unit
+        manager.serial += 1
+        self.sender = ':1.%d' % manager.serial
+        manager.refs.setdefault(unit, []).append(self.sender)
+        self.proof = {'schema':'friday-native-unit-reference/v2', 'operation':'RefUnit',
+            'sequence':0, 'status':'HELD', 'branch':branch, 'before':copy.deepcopy(before),
+            **manager.subject(), 'unit':unit, 'uid':owner['uid'], 'gid':owner['gid'], 'groups':[],
+            'calls':[{'method':'RefUnit', 'unit':unit}], 'properties':copy.deepcopy(after), 'foreignJobs':[],
+            'objectPath':systemd._load_object_path(unit), 'sender':self.sender, 'managerEpoch':manager.epoch,
+            'managerUid':owner['uid'], 'bus':{'fd':3, 'dev':7, 'ino':manager.serial},
+            'refs':list(manager.refs[unit])}
+
+    def check(self, expected):
         if not self.live:
             raise systemd.Refused('SYNTHETIC_REFERENCE_LOST')
+        if self.manager.state['properties'][self.unit] != expected:
+            raise systemd.Refused('SYSTEMD_PROPERTIES_CHANGED')
+        if self.manager.refs.get(self.unit, []).count(self.sender) != 1:
+            raise systemd.Refused('REFERENCE_NOT_OWNED')
         return True
 
-    def close(self, *, deadline_monotonic=None):
+    def close(self, *, deadline_monotonic=None, expected=None, gc=False):
         self.manager.deadline(deadline_monotonic)
-        self.check()
+        self.check(expected)
         self.live = False
         self.sequence += 1
-        self.manager.calls.append(('UnrefUnit', self.proof['unit']))
-        return {'schema':'friday-native-unit-reference-release/v1', 'operation':'UnrefUnit',
-            'sequence':self.sequence, 'status':'RELEASED',
-            **{key:self.proof[key] for key in ('pid','startTicks','sourceSha256','unit','uid','gid','groups')},
-            'calls':[{'method':'UnrefUnit', 'unit':self.proof['unit']}], 'connectionClosed':True}
+        self.manager.calls.append(('UnrefUnit', self.unit))
+        self.manager.refs[self.unit].remove(self.sender)
+        removed = None; gone = 0; after = None; refs_after = None
+        if gc:
+            if not self.manager.collectable(self.unit):
+                raise systemd.Refused('REFERENCE_GC_UNOBSERVED')
+            self.manager.state['properties'][self.unit] = copy.deepcopy(systemd._MISSING_TIMER)
+            self.manager.sync()
+            self.manager.serial += 1
+            removed = {'sender':self.manager.epoch, 'headerPath':'/org/freedesktop/systemd1', 'name':self.unit,
+                       'objectPath':systemd._load_object_path(self.unit), 'cookie':self.manager.serial}
+            gone = 2
+        else:
+            after = copy.deepcopy(self.manager.state['properties'][self.unit])
+            refs_after = list(self.manager.refs[self.unit])
+        return {'schema':'friday-native-unit-reference-release/v2', 'operation':'UnrefUnit',
+            'sequence':self.sequence, 'status':'RELEASED', 'expected':copy.deepcopy(expected), 'gc':gc,
+            'removed':removed, 'noSuchUnit':gone, 'after':after, 'refsAfter':refs_after,
+            **{key:self.proof[key] for key in ('pid','startTicks','sourceSha256','unit','uid','gid','groups',
+                                              'sender','managerEpoch','objectPath')},
+            'calls':[{'method':'UnrefUnit', 'unit':self.unit}], 'connectionClosed':True}
 
 
 class SyntheticTypedManager:
@@ -118,6 +149,7 @@ class SyntheticTypedManager:
     def __init__(self, testcase):
         self.case, self.state, self.calls, self.holders = testcase, testcase.manager, [], []
         self.serial = 700000
+        self.epoch, self.refs, self.wanted = ':1.9', {}, set()
         self.proof_attack = None
         self.before_mutation = None
         self.after_mutation = None
@@ -159,12 +191,25 @@ class SyntheticTypedManager:
                 'invocation':props['InvocationID'], 'properties':copy.deepcopy(props)}
         self.state['timers'], self.state['services'] = timers, services
 
-    def reference(self, owner, home, unit, before, *, deadline_monotonic=None, **kwargs):
+    def collectable(self, unit):
+        """SYNTHETIC GC model (A1/A2 are native validation gates): an
+        unreferenced inactive unit with no in-memory Wants= dependency."""
+        props = self.state['properties'][unit]
+        return (not self.refs.get(unit) and unit not in self.wanted and
+                (props['ActiveState'], props['SubState']) == ('inactive', 'dead'))
+
+    def reference(self, owner, home, unit, before, *, deadline_monotonic=None, policy=None, **kwargs):
         self.before('RefUnit', unit, before, deadline_monotonic)
-        holder = SyntheticHolder(self, owner, unit, before)
+        after = copy.deepcopy(before); branch = 'loaded'
+        if policy is not None:
+            # The single RefUnit loads the fragment the file-only CAS wrote.
+            self.case.assertEqual(contracts.collector.inventory(policy['unit_install_dir']), policy['file_state'])
+            after = systemd._unit_load_policy(before, unit=unit, operation='LoadUnit', **policy)
+            self.state['properties'][unit] = copy.deepcopy(after); branch = 'missing'
+            self.sync()
+        holder = SyntheticHolder(self, owner, unit, before, after, branch)
         self.holders.append(holder)
-        self.calls.append(('RefUnit', unit))
-        return holder
+        return self.finish('RefUnit', unit, holder)
 
     def timer(self, owner, home, operation, unit, before, *, deadline_monotonic=None, **kwargs):
         self.before(operation, unit, before, deadline_monotonic)
@@ -211,17 +256,24 @@ class SyntheticTypedManager:
         return self.finish(operation, unit, proof)
 
     def reload(self, owner, home, before, *, unit_install_dir, unit_files, pin_file,
-               loaded_pins, disk_pins, file_state=None, deadline_monotonic=None, **kwargs):
+               loaded_pins, disk_pins, file_state=None, held=None, deadline_monotonic=None, **kwargs):
         self.deadline(deadline_monotonic)
         self.case.assertEqual({name:self.state['properties'][name] for name in before}, before)
+        for name,props in (held or {}).items():
+            self.case.assertEqual(self.state['properties'][name], props)
         self.case.assertEqual(contracts.collector.inventory(unit_install_dir), file_state)
         for path,ref in unit_files.items():
             self.case.assertEqual(contracts.collector.inventory(path)[''], ref['row'])
             self.case.assertEqual(Path(path).read_text(), ref['text'])
         policy = dict(unit_install_dir=unit_install_dir, unit_files=unit_files, pin_file=pin_file,
                       loaded_pins=loaded_pins, disk_pins=disk_pins, file_state=file_state)
+        if held is not None: policy['held'] = held
         loaded = systemd._reload_policy(before, **policy)
         props = systemd._reload_disk_properties(before, unit_install_dir, unit_files, file_state)
+        props.update(systemd._held_reload_policy(held, unit_install_dir, file_state))
+        # Reload rebuilds in-memory Wants= from the install links on disk.
+        self.wanted = {name for name in props if name.endswith('.timer') and
+                       'timers.target.wants/'+name in (file_state or {})}
         self.deadline(deadline_monotonic)
         proof = {'schema':'friday-native-manager-reload/v1', 'operation':'Reload', 'result':'done',
             'properties':props, 'loadedPins':loaded,
@@ -236,6 +288,9 @@ class SyntheticTypedManager:
 
     def load(self, owner, home, operation, unit, before, *, unit_install_dir, unit_file,
              file_state, retire_activation=None, deadline_monotonic=None, **kwargs):
+        # Tripwire: the accepted R2 path has no LoadUnit/RetireUnit compound.
+        self.calls.append(('FORBIDDEN-'+operation, unit))
+        raise AssertionError('LoadUnit/RetireUnit compound helper must not be called')
         self.before(operation, unit, before, deadline_monotonic)
         self.case.assertEqual(contracts.collector.inventory(unit_install_dir), file_state)
         policy = dict(unit_install_dir=unit_install_dir, unit_file=unit_file,
@@ -415,6 +470,7 @@ class TypedCanonicalRestoreTests(base.CanonicalRestoreTests):
         self.permit = self.apply_session.authorize()
         self.boundary = n._Boundary(self.apply_session)
         self.tx = self.backend.begin(self.plan, self.baseline, {'apply':self.permit}, boundary=self.boundary)
+        self.boundary = None
         owner = self.config['owner']
         self.lease = self.backend.checked_lease(self.tx, self.plan, owner['uid'], owner['gid'],
                                                contracts.guard._digest(self.release['source']))
@@ -499,7 +555,15 @@ class TypedCanonicalRestoreTests(base.CanonicalRestoreTests):
         self.assertNotEqual(ff['pid'], os.getpid())
         self.assertGreater(ff['startTicks'], 0)
         self.assertEqual(ff['sourceSha256'], self.source_shas['native_transaction.py'])
-        self.assertEqual(len([row for row in history['outcomes'] if row['kind']=='unit' and row['proof']['load']]), 1)
+        self.assertEqual(len([row for row in history['outcomes'] if row['kind']=='unit' and row['proof']['creates']]), 1)
+        self.assertEqual([row['proof']['unit'] for row in history['outcomes'] if row['kind']=='unit-reference-acquire'],
+                         [self.new_unit])
+        kinds = [row['kind'] for row in history['outcomes']]
+        self.assertEqual(kinds.index('unit-reference-acquire'),
+                         1+max(i for i,row in enumerate(history['outcomes']) if row['kind']=='unit' and row['proof']['creates']))
+        self.assertLess(kinds.index('guard-reference-release'), kinds.index('guard-close'))
+        self.assertFalse(any(call[0].startswith('FORBIDDEN-') or call[0] in ('LoadUnit','RetireUnit')
+                             for call in self.synthetic.calls))
         self.assertEqual(self.manager['properties'][self.new_unit]['UnitFileState'], 'enabled')
         before_restore = len(self.synthetic.calls)
         restore = self.fresh_restore()
@@ -528,11 +592,16 @@ class TypedCanonicalRestoreTests(base.CanonicalRestoreTests):
         self.assertFalse(self.backend._original_parent_fds)
         self.assertTrue(all(not holder.live for holder in self.synthetic.holders))
         calls = self.synthetic.calls[before_restore:]
-        self.assertIn(('RetireUnit', self.new_unit), calls)
+        self.assertFalse(any(call[0].startswith('FORBIDDEN-') for call in calls))
+        # Fresh leg: new restore-owned holders, never a resurrected apply FD.
+        self.assertEqual(calls[:2], [('RefUnit', old_unit), ('RefUnit', self.new_unit)])
         self.assertIn(('Reload', None), calls)
-        self.assertLess(calls.index(('UnrefUnit',self.new_unit)), calls.index(('RetireUnit',self.new_unit)))
-        self.assertLess(calls.index(('RetireUnit',self.new_unit)), calls.index(('Reload',None)))
-        self.assertLess(calls.index(('Reload',None)), calls.index(('StartUnit',old_unit)))
+        # A1: the created unit's own release follows the restore reload.
+        self.assertLess(calls.index(('Reload',None)), calls.index(('UnrefUnit',self.new_unit)))
+        self.assertLess(calls.index(('UnrefUnit',self.new_unit)), calls.index(('StartUnit',old_unit)))
+        self.assertEqual(calls[-1], ('UnrefUnit', old_unit))
+        self.assertEqual([c for c in calls if c[0] in ('RefUnit','UnrefUnit')],
+                         [('RefUnit',old_unit),('RefUnit',self.new_unit),('UnrefUnit',self.new_unit),('UnrefUnit',old_unit)])
         self.assertEqual(self.git('symbolic-ref','HEAD').decode().strip(), 'refs/heads/'+self.branch)
         self.assertEqual(self.git('rev-parse','HEAD').decode().strip(), self.plan.before['repo']['head'])
         self.assertTrue(any(phase['lease'] and phase['lease']['state']=='marker' for phase in self.observer.seen))
@@ -569,7 +638,11 @@ class TypedCanonicalRestoreTests(base.CanonicalRestoreTests):
 
     def test_retained_lease_lost_original_reference_never_fresh_reacquires(self):
         self.begin_typed()
-        for action in ('guard-acquire','prepare-backup','marker-publish', n.closed_actions(self.plan)[0]):
+        table = n.closed_apply_table(self.plan)
+        prefix = table[:table.index(n.closed_actions(self.plan)[0])+1]
+        self.assertEqual(prefix[:2], ('guard-acquire', {'kind':'guard-reference-acquire','unit':timer_name(self.old_active)}))
+        self.declare(*table)
+        for action in prefix:
             self.step(action)
         unit = timer_name(self.old_active)
         holder = self.backend._unit_references[self.tx['id']][unit]
@@ -594,12 +667,14 @@ class TypedCanonicalRestoreTests(base.CanonicalRestoreTests):
 
     def test_expired_permit_at_actual_boundary_preserves_reference_and_product(self):
         self.begin_typed()
-        for action in ('guard-acquire','prepare-backup','marker-publish'):
+        table = n.closed_apply_table(self.plan)
+        self.declare(*table)
+        for action in table[:table.index('marker-publish')+1]:
             self.step(action)
         before, calls = self.product_state(), list(self.synthetic.calls)
         self.observer.after_read = lambda phase:setattr(self, 'clock_value', self.clock_value+1000)
         with self.assertRaisesRegex(n.Refused, 'PERMIT_EXPIRED'):
-            self.step(n.closed_actions(self.plan)[0])
+            self.step(table[table.index('marker-publish')+1])
         self.assertEqual(self.product_state(), before)
         self.assertEqual(self.synthetic.calls, calls)
         self.assertTrue(self.lease.check(True))

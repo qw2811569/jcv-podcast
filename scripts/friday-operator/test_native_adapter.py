@@ -138,25 +138,44 @@ class NativeTests(unittest.TestCase):
         with self.assertRaisesRegex(n.Refused,'STEP_REPLAY_MISMATCH'):
             session._replay({'id':'a'*64},cap,phase,{**result,'expected':None,'phase':None})
 
-    def test_root_closed_cursor_rejects_before_mutation_and_advances_only_on_outcome(self):
+    def test_root_intent_hook_authenticates_sealed_intent_before_cursor_advance(self):
+        cap=complete_capture(); phase=n._phase(n.capture_document(cap),'R',7)
+        sealed={}
+        def make(sequence,kind,action,before=None):
+            value={'schema':'friday-native-intent/v1','transaction':'a'*64,'sequence':sequence,'kind':kind,
+                   'action':action,'beforeSubject':before or phase['expectedCaptureSubject'],'authority':{}}
+            value['intentSha256']=n._guard._digest(value); sealed[(sequence,value['intentSha256'])]=copy.deepcopy(value)
+            return value
+        class Backend:
+            def read_intent(self,tx,seq,digest): return copy.deepcopy(sealed[(seq,digest)])
+            def predict(self,expected,old,intent,outcome): return expected,{**old,'sequence':intent['sequence']}
         session=n.NativeSession(config={},release={'id':'R'},plan=self.plan(),request={},
-            gate=object(),collector=object(),backend=object())
-        boundary=n._Boundary(session,('guard-acquire',{'kind':'unit','name':'approved.timer'}),7)
-        first={'sequence':8,'intentSha256':'1'*64,'kind':'guard-acquire','action':'guard-acquire'}
+            gate=object(),collector=object(),backend=Backend())
+        boundary=n._Boundary(session,('guard-acquire',{'kind':'unit','name':'approved.timer'}),cap,phase)
+        first=make(8,'guard-acquire','guard-acquire')
+        with self.assertRaisesRegex(n.Refused,'CLOSED_ACTION_SEQUENCE_INVALID'):
+            boundary.check_intent(first)              # unbound transaction
+        boundary.bind('a'*64)
+        tampered=copy.deepcopy(first); tampered['beforeSubject']='f'*64
+        with self.assertRaisesRegex(n.Refused,'CLOSED_ACTION_SEQUENCE_INVALID'):
+            boundary.check_intent(tampered)           # returned object differs from the sealed one
+        rehashed=copy.deepcopy(tampered); rehashed['intentSha256']=n._guard._digest(
+            {k:v for k,v in rehashed.items() if k!='intentSha256'})
+        with self.assertRaisesRegex(n.Refused,'CLOSED_ACTION_SEQUENCE_INVALID'):
+            boundary.check_intent(rehashed)           # wrong beforeSubject even if self-consistent
         boundary.check_intent(first)
         with self.assertRaisesRegex(n.Refused,'CLOSED_ACTION_SEQUENCE_INVALID'):
-            boundary.check_intent(first) # pending INTENT is ambiguous, never adopted
-        boundary.prove_outcome({'sequence':8,'intentSha256':'1'*64})
-        foreign={'sequence':9,'intentSha256':'2'*64,'kind':'unit',
-                 'action':{'kind':'unit','name':'foreign.timer'}}
+            boundary.check_intent(first)              # pending INTENT is ambiguous, never adopted
+        outcome={'schema':'friday-native-outcome/v1','transaction':'a'*64,'sequence':8,
+                 'intentSha256':first['intentSha256'],'kind':'guard-acquire',
+                 'beforeSubject':phase['expectedCaptureSubject'],'effects':[],'proof':{},'status':'DONE'}
+        result={'expected':cap,'phase':{**phase,'sequence':8},'outcomes':[outcome],'status':'DONE'}
+        self.assertEqual(boundary.accept({'id':'a'*64},result)[1]['sequence'],8)
+        foreign=make(9,'unit',{'kind':'unit','name':'foreign.timer'})
         with self.assertRaisesRegex(n.Refused,'CLOSED_ACTION_SEQUENCE_INVALID'):
             boundary.check_intent(foreign)
-        approved={**foreign,'action':{'kind':'unit','name':'approved.timer'}}
-        boundary.check_intent(approved)
         with self.assertRaisesRegex(n.Refused,'CLOSED_ACTION_SEQUENCE_INVALID'):
             boundary.complete()
-        boundary.prove_outcome({'sequence':9,'intentSha256':'2'*64})
-        boundary.complete()
 
     def test_held_prefix_is_verified_before_restore_returns_held(self):
         cap=complete_capture(); phase=n._phase(n.capture_document(cap),'R',0)
@@ -352,7 +371,7 @@ class RootBindingTests(unittest.TestCase):
                          'beforeKernel':[],'afterKernel':[lock],'kernelLock':lock}
             marker_delta={'beforeWriters':guard_writers,'afterWriters':marker_writers,
                           'process':process}
-            def check(self,marker): return True
+            def check(self,marker,expected=None): return True
         class Gate:
             def authorize(self,request): return n.Permit(copy.deepcopy(request),100)
             def revalidate(self,permit,request): return permit

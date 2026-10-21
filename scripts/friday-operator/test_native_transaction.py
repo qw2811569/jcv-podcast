@@ -25,7 +25,21 @@ operator=types.SimpleNamespace(OLD_LANES=OLD_LANES,LANES=LANES,INSTALL_UNITS=INS
 contracts=types.SimpleNamespace(Refused=Refused,Capture=Capture,guard=Guard,operator=operator)
 
 class Boundary:
-    def __init__(self): self.calls=[]
+    """Test double of the ROOT boundary: the backend's mandatory intent hook
+    sees a root-declared row and verifies the durable sealed INTENT."""
+    def __init__(self): self.calls=[]; self.rows=[]; self.backend=None; self.intents=[]
+    def expect(self,*rows): self.rows=copy.deepcopy(list(rows))
+    def check_intent(self,intent):
+        if not self.rows: raise Refused('CLOSED_ACTION_SEQUENCE_INVALID')
+        row=self.rows.pop(0); kind=row if type(row) is str else row.get('kind')
+        if intent.get('kind')!=kind or intent.get('action')!=row: raise Refused('CLOSED_ACTION_SEQUENCE_INVALID')
+        if Guard._digest({k:v for k,v in intent.items() if k!='intentSha256'})!=intent.get('intentSha256'):
+            raise Refused('CLOSED_ACTION_SEQUENCE_INVALID')
+        if self.backend.read_intent({'id':intent['transaction']},intent['sequence'],intent['intentSha256'])!=intent:
+            raise Refused('SEALED_INTENT_BINDING_INVALID')
+        self.intents.append(intent['kind'])
+    def accept(self,tx,result):
+        return result['expected'],result['phase']
     def check(self,e,p,permit,lease,stage,*,lease_mode):
         self.calls.append((stage,lease_mode))
         if lease_mode=='guard': lease.check(False)
@@ -100,7 +114,8 @@ class Tests(unittest.TestCase):
             sort_keys=True,separators=(',',':')).encode()
         self.b.release['_private']['planBytes']=self.release['_private']['planBytes']
         self.phase=self.b._phase_from_capture(self.cap,0)
-        self.boundary=Boundary(); self.tx=self.b.begin(self.plan,self.cap,{'apply':object()},boundary=self.boundary)
+        self.boundary=Boundary(); self.boundary.backend=self.b
+        self.tx=self.b.begin(self.plan,self.cap,{'apply':object()},boundary=self.boundary)
         self.lease=self.b.checked_lease(self.tx,self.plan,self.uid,self.gid,'a'*64)
 
     def tearDown(self):
@@ -110,6 +125,7 @@ class Tests(unittest.TestCase):
         self.t.cleanup()
 
     def run_step(self,action):
+        self.boundary.expect(action)
         r=self.b.step(self.tx,self.cap,self.phase,action,{'apply':object()},self.lease,self.boundary)
         # Root-style independent reconstruction exclusively through sealed accessor.
         for outcome in r['outcomes']:
@@ -313,8 +329,15 @@ class Tests(unittest.TestCase):
         self.assertNotEqual(os.lstat(self.original).st_ino,original[1])
         fresh=m.NativeBackend(self.config,contracts,self.release,None)
         lease=fresh.restore_lease(self.tx['id'],self.uid,self.gid,'b'*64)
+        history=fresh._verified_history(self.tx['id'])
+        config_outcome=next(x for x in history['outcomes'] if x['kind']=='config')
+        # Root-declared fresh table for a file-only COMMITTED history.
+        self.boundary.backend=fresh
+        self.boundary.expect('guard-acquire',{'kind':'restore-step','originalSequence':config_outcome['sequence'],
+                             'originalIntentSha256':config_outcome['intentSha256']},'guard-close')
         try:
             result=fresh.restore_owned(self.tx['id'],object(),lease,boundary=self.boundary)
+            self.assertEqual(self.boundary.intents[-3:],['guard-acquire','restore-step','guard-close'])
             self.assertEqual(result['status'],'DONE')
             self.assertEqual((os.lstat(self.original).st_dev,os.lstat(self.original).st_ino,
                 hashlib.sha256(self.original.read_bytes()).hexdigest()),original)
@@ -351,9 +374,8 @@ class Tests(unittest.TestCase):
         self.cap.snapshot['units']={key:before}
         self.b.release['unitRefs']={action['name']:{'sha256':after['sha256'],'bytes':1}}
         intent=self.b.intent(self.tx,self.cap,self.phase,action)
-        proof={'schema':'friday-native-unit-mutation/v1','sourceSha256':None,'load':None,'reference':None,
+        proof={'schema':'friday-native-unit-file/v1','creates':False,
                'file':{'path':'/tmp/a/'+action['name'],'after':after,'bytesSha256':after['sha256']}}
-        self.b._seal_native_witness(self.tx,intent,proof)
         outcome={'schema':'friday-native-outcome/v1','transaction':self.tx['id'],
                  'sequence':intent['sequence'],'intentSha256':intent['intentSha256'],
                  'kind':'unit','beforeSubject':intent['beforeSubject'],

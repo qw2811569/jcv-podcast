@@ -1972,8 +1972,13 @@ class _ReferenceBus(_LoadBus):
 
 
 def _reference_verify(bus, ready, unit, expected):
-    """Read-only holder check on the ORIGINAL connection; never Ref/Unref."""
-    bus.drain();bus.jobs();bus.drain()
+    """Read-only holder check on the ORIGINAL connection; never Ref/Unref.
+
+    A pending job for this unit (ListJobs) is a foreign manager transition:
+    refuse rather than read past it.
+    """
+    jobs = _ManagerState([unit],'reference')
+    bus.drain();jobs.check_jobs(bus.jobs());bus.drain()
     if bus.manager_owner() != ready['managerEpoch']: _fail('SYSTEMD_OWNER_CHANGED')
     if bus.unique_name() != ready['sender'] or bus.bus_fd() != ready['bus']['fd']: _fail('REFERENCE_IDENTITY')
     st=os.fstat(ready['bus']['fd'])
@@ -1982,6 +1987,7 @@ def _reference_verify(bus, ready, unit, expected):
     if found != ready['objectPath'] or row != expected: _fail('SYSTEMD_PROPERTIES_CHANGED')
     refs = _unit_refs(bus,found)
     if refs.count(ready['sender']) != 1: _fail('REFERENCE_NOT_OWNED')
+    jobs.check_jobs(bus.jobs());bus.drain()
     return row, refs
 
 
@@ -1996,8 +2002,15 @@ def _reference_release(bus, ready, unit, value, timeout):
     and cannot exclude an unobservable foreign ref add/remove (ABA).
     """
     _deadline_check(value['deadline'])
+    # Re-arm the acquisition-time job/manager sinks for the whole release
+    # window: any JobNew/JobRemoved for this unit or a Reloading /
+    # UnitFilesChanged signal now fails closed (before Unref when queued
+    # earlier, otherwise as an unknown partial after it).
+    bus.reference_audit=True
+    jobs=_ManagerState([unit],'reference')
+    bus.drain();jobs.check_jobs(bus.jobs());bus.drain()
     if value['gc']:
-        bus.drain();bus.removed.clear()
+        bus.removed.clear()
     cookie=bus.unref(unit)
     removed=None;gone=0;after=None;refs_after=None
     if value['gc']:
@@ -2010,14 +2023,16 @@ def _reference_release(bus, ready, unit, value, timeout):
             if time.monotonic()>=limit: _fail('REFERENCE_GC_UNOBSERVED')
             bus.process(limit-time.monotonic())
         for _ in range(2):
-            bus.drain()
+            bus.drain();jobs.check_jobs(bus.jobs())
             if bus.get_unit(unit) is not None: _fail('REFERENCE_GC_UNOBSERVED')
             gone+=1
     else:
+        bus.drain();jobs.check_jobs(bus.jobs())
         found,after,_=_typed_unit_row(bus,unit)
         if found!=ready['objectPath'] or after!=value['expected']: _fail('SYSTEMD_PROPERTIES_CHANGED')
         refs_after=_unit_refs(bus,found)
         if ready['sender'] in refs_after: _fail('REFERENCE_PROTOCOL')
+    bus.drain();jobs.check_jobs(bus.jobs());bus.drain()
     if bus.manager_owner()!=ready['managerEpoch']: _fail('SYSTEMD_OWNER_CHANGED')
     return removed,gone,after,refs_after
 

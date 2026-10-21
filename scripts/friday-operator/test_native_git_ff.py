@@ -122,6 +122,9 @@ class RealGitFF(unittest.TestCase):
         (self.vault/'transactions'/self.tx['id']/'wal.jsonl').write_bytes(b'')
         plan={'target':self.target}; (self.vault/'transactions'/self.tx['id']/'contract.json').write_text(json.dumps({'plan':plan}))
         self.backend.actions=lambda plan:[{'kind':'ff','target':self.target}]
+        # This fixture builds the transaction without begin(); record the same
+        # immutable original catalog begin() freezes for pure projection.
+        self.backend._original_catalogs[self.tx['id']]=copy.deepcopy(self.cap.private_catalog)
 
     def tearDown(self): self.tmp.cleanup()
 

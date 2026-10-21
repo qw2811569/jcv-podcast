@@ -85,6 +85,113 @@ def closed_actions(plan):
                 'active':plan.deadline_active}]
     return tuple(result)
 
+def closed_apply_table(plan):
+    """Complete root apply table: one fixed side effect per row.
+
+    guard-acquire/guard-close only touch the producer flock; every RefUnit and
+    UnrefUnit is its own row; the created unit's file CAS is followed by its
+    own unit-reference-acquire; every holder is released before guard-close.
+    """
+    before=plan.before
+    guards=sorted('jcv-podcast-'+lane+'.timer' for lane in _operator.OLD_LANES if before['timers'][lane]['active'])
+    new_unit=_operator.INSTALL_UNITS[0] if _operator.DEADLINE not in before['timers'] else None
+    rows=['guard-acquire',*({'kind':'guard-reference-acquire','unit':u} for u in guards),'prepare-backup','marker-publish']
+    for action in closed_actions(plan):
+        rows.append(action)
+        if new_unit is not None and action=={'kind':'unit','name':new_unit}:
+            rows.append({'kind':'unit-reference-acquire','unit':new_unit})
+    rows+=['commit-seal','marker-release']
+    if new_unit is not None: rows.append({'kind':'unit-reference-release','unit':new_unit})
+    rows+=[{'kind':'guard-reference-release','unit':u} for u in guards]+['guard-close']
+    return tuple(copy.deepcopy(rows))
+
+def _cause(outcome): return {'sequence':outcome['sequence'],'intentSha256':outcome['intentSha256']}
+
+def closed_restore_table(history, proven=()):
+    """Root-derived complete restore table from authenticated immutable history.
+
+    ``proven`` holds only outcomes the root itself already authenticated in
+    this restore leg; leg-dependent causes stay None until proven.
+    """
+    outcomes=list(history['outcomes']); new_unit='jcv-podcast-'+_operator.DEADLINE+'.timer'
+    need(history['state'] in ('COMMITTED','MUTATING','COMMITTING','NEW') and
+         not any(str(x['kind']).startswith('restore-') for x in outcomes),'RESTORE_TABLE_STATE_INVALID')
+    current=capture_document(history['expected']); original=capture_document(history['baseline'])
+    acquired={}; released={}
+    for x in outcomes:
+        if x['kind'] in ('guard-reference-acquire','unit-reference-acquire'): acquired[x['proof']['unit']]=x
+        elif x['kind'] in ('guard-reference-release','unit-reference-release'): released[x['proof']['unit']]=x
+    lease_state=(current['snapshot'].get('lease') or {}).get('state')
+    if history['state']=='COMMITTED':
+        need(lease_state is None and set(acquired)==set(released) and
+             all(released[u]['proof'].get('acquire')==_cause(acquired[u]) for u in released),'RESTORE_FRESH_GATE')
+        mode='fresh'
+    elif lease_state in ('guard','marker'):
+        need(not released,'RESTORE_RELEASED_HOLDER_REQUIRES_OWNER'); mode='same-'+lease_state
+    else:
+        need(lease_state is None and not acquired,'RESTORE_UNGUARDED_REFERENCE'); mode='unguarded'
+    creation=[x for x in outcomes if x['kind']=='unit' and x['proof'].get('creates') is True]
+    activations=[x for x in outcomes if x['kind']=='timer' and x['proof'].get('unit')==new_unit and
+                 x['proof'].get('activation') is not None]
+    def ancestry(unit,role):
+        rows=[acquired[unit]]+([released[unit]] if unit in released else [])
+        if role=='unit': rows+=creation+activations
+        return [_cause(x) for x in sorted(rows,key=lambda x:x['sequence'])]
+    reversible={'config','pins','unit','ff'}
+    def file_action(x): return {'kind':'restore-step','originalSequence':x['sequence'],'originalIntentSha256':x['intentSha256']}
+    native=bool(acquired) or any(x['kind']=='reload' or x['kind']=='timer' and
+        (x['proof'].get('activation') is not None or x['proof'].get('unitFile') is not None) for x in outcomes)
+    prefix=['guard-acquire'] if mode in ('fresh','unguarded') else ['marker-release'] if mode=='same-marker' else []
+    guards=[]; holder=None
+    if mode=='fresh' and native:
+        guards=sorted('jcv-podcast-'+lane+'.timer' for lane,row in current['snapshot']['timers'].items()
+                      if row['active'] and lane!=_operator.DEADLINE)
+        need(all(u in acquired and u in released for u in guards),'RESTORE_GUARD_ANCESTRY_MISSING')
+        if new_unit in acquired and _operator.DEADLINE in current['snapshot']['timers']: holder=new_unit
+        prefix+=[{'kind':'restore-reference-acquire','role':'guard','unit':u,'causes':ancestry(u,'guard'),'leg':[]} for u in guards]
+        if holder: prefix.append({'kind':'restore-reference-acquire','role':'unit','unit':holder,
+                                  'causes':ancestry(holder,'unit'),'leg':[]})
+    elif mode.startswith('same'):
+        guards=sorted(u for u,x in acquired.items() if x['kind']=='guard-reference-acquire')
+        holder=new_unit if new_unit in acquired else None
+    proven=list(proven)
+    def release(role,unit):
+        legs=[]
+        if mode=='fresh':
+            found=[x for x in proven if x['kind']=='restore-reference-acquire' and x['proof'].get('unit')==unit]
+            legs=[_cause(found[-1])] if found else None
+        if role=='unit' and legs is not None:
+            legs=legs+[_cause(x) for x in proven if x['kind']=='restore-timer' and x['proof'].get('unit')==unit and
+                       (x['proof'].get('activation') or {}).get('operation')=='StopUnit']
+        return {'kind':'restore-reference-release','role':role,'unit':unit,'causes':ancestry(unit,role),'leg':legs}
+    if not native:
+        body=[file_action(x) for x in reversed(outcomes) if x['kind'] in reversible]
+        return tuple(copy.deepcopy(prefix+body+[release('guard',u) for u in guards]+['guard-close']))
+    mutations=[x for x in outcomes if x['kind'] in reversible|{'timer','reload'}]
+    causes=[_cause(x) for x in mutations]; body=[]
+    for lane in _operator.LANES:
+        row=current['snapshot']['timers'].get(lane)
+        if not row or not row['active']: continue
+        need(any(x['kind']=='timer' and x['proof'].get('unit')=='jcv-podcast-'+lane+'.timer' for x in mutations),
+             'RESTORE_UNOWNED_ACTIVE_TIMER')
+        body.append({'kind':'restore-timer','stage':'quiesce','lane':lane,'causes':causes})
+    for key in sorted({p['path'] for x in mutations if x['kind']=='timer' for p in x['effects']
+                       if p['field']=='private_catalog' and p['path'].startswith('unit:')}):
+        body.append({'kind':'restore-unit','role':'install-link','key':key,'causes':causes})
+    for x in reversed(mutations):
+        if x['kind']=='unit':
+            keys=[p['path'] for p in x['effects'] if p['field']=='private_catalog' and p['path'].startswith('unit:')]
+            need(len(keys)==1,'RESTORE_UNIT_PRESENTATIONS_UNSUPPORTED')
+            role='retire' if original['private_catalog'].get(keys[0],{'type':'ABSENT'})=={'type':'ABSENT'} else 'fragment'
+            body.append({'kind':'restore-unit','role':role,'key':keys[0],'causes':causes})
+        elif x['kind'] in reversible: body.append(file_action(x))
+    if any(x['kind']=='reload' for x in mutations): body.append({'kind':'restore-reload','causes':causes})
+    if holder: body.append(release('unit',holder))
+    for lane in _operator.LANES:
+        row=original['snapshot']['timers'].get(lane)
+        if row and row['active']: body.append({'kind':'restore-timer','stage':'resume','lane':lane,'causes':causes})
+    return tuple(copy.deepcopy(prefix+body+[release('guard',u) for u in guards]+['guard-close']))
+
 def validate_plan(plan, release, config):
     d=_plan_dict(plan)
     need(set(d)=={'before','target','package_sha','operator_sha','reviewed_plan_sha','target_config','unit_shas','changed_paths','backup_upper_bytes','lease_token','deadline_enabled','deadline_active'},'PLAN_FIELDS')
@@ -151,35 +258,60 @@ def validate_plan(plan, release, config):
     return d
 
 class _Boundary:
-    def __init__(self,session,actions=None,sequence=0):
-        self.session=session
-        self._actions=None if actions is None else tuple(copy.deepcopy(tuple(actions)))
-        self._cursor=0
-        self._sequence=sequence
-        self._pending=None
-    def check_intent(self,intent):
-        """Root-owned, mutation-before check of the sealed dispatch row.
+    """Root boundary.  With a table it is also the mandatory per-INTENT gate.
 
-        The backend is allowed to construct and durably append the INTENT, but
-        it cannot cross the observation/mutation boundary until this check has
-        matched the independently frozen table.  An INTENT-only interruption
-        deliberately leaves ``_pending`` set and is never adopted or retried.
-        """
-        need(self._actions is not None and self._pending is None and
-             self._cursor < len(self._actions),'CLOSED_ACTION_SEQUENCE_INVALID')
-        expected=self._actions[self._cursor]
-        need(type(intent) is dict and intent.get('sequence')==self._sequence+1 and
-             intent.get('kind')==(expected if type(expected) is str else expected.get('kind')) and
-             _freeze(intent.get('action'))==_freeze(expected),
+    ``rows`` is a frozen tuple, or a pure callable of the root-proven outcome
+    prefix (restore leg causes).  The backend may durably append an INTENT,
+    but no preflight/mutation may follow until ``check_intent`` matched the
+    exact root row AND the durable sealed INTENT; ``accept`` authenticates the
+    single outcome before the cursor (and so the next mutation) can advance.
+    """
+    def __init__(self,session,rows=None,expected=None,phase=None,transaction=None):
+        self.session=session
+        self._rows=(rows if callable(rows) or rows is None else
+                    (lambda _proven,frozen=tuple(copy.deepcopy(tuple(rows))):frozen))
+        self._expected,self._phase=expected,copy.deepcopy(phase)
+        self._transaction=transaction; self._cursor=0; self._pending=None; self._proven=[]
+    def bind(self,transaction):
+        need(self._transaction is None and type(transaction) is str and
+             re.fullmatch('[a-f0-9]{64}',transaction) is not None,'ROOT_TABLE_BINDING_INVALID')
+        self._transaction=transaction
+    def table(self):
+        need(self._rows is not None,'CLOSED_ACTION_SEQUENCE_INVALID')
+        return tuple(copy.deepcopy(self._rows(tuple(self._proven))))
+    def next_row(self):
+        rows=self.table(); need(self._pending is None and self._cursor<len(rows),'CLOSED_ACTION_SEQUENCE_INVALID')
+        return copy.deepcopy(rows[self._cursor])
+    def check_intent(self,intent):
+        rows=self.table()
+        need(self._transaction is not None and self._phase is not None and self._pending is None and
+             self._cursor<len(rows),'CLOSED_ACTION_SEQUENCE_INVALID')
+        expected=rows[self._cursor]; kind=expected if type(expected) is str else expected.get('kind')
+        need(type(intent) is dict and intent.get('schema')=='friday-native-intent/v1' and
+             intent.get('transaction')==self._transaction and
+             intent.get('sequence')==self._phase['sequence']+1 and
+             intent.get('beforeSubject')==self._phase['expectedCaptureSubject'] and
+             intent.get('kind')==kind and _freeze(intent.get('action'))==_freeze(expected) and
+             _guard._digest({k:v for k,v in intent.items() if k!='intentSha256'})==intent.get('intentSha256'),
              'CLOSED_ACTION_SEQUENCE_INVALID')
-        self._pending=(intent['sequence'],intent.get('intentSha256'))
-    def prove_outcome(self,outcome):
-        need(self._pending==(outcome.get('sequence'),outcome.get('intentSha256')),
+        # The object handed to root must be the durably sealed one itself.
+        sealed=self.session.backend.read_intent({'id':self._transaction},intent['sequence'],intent['intentSha256'])
+        need(_freeze(sealed)==_freeze(intent),'SEALED_INTENT_BINDING_INVALID')
+        self._pending=(intent['sequence'],intent['intentSha256'])
+    def accept(self,tx,result):
+        need(type(tx) is dict and tx.get('id')==self._transaction and self._pending is not None and
+             type(result) is dict and type(result.get('outcomes')) is list and len(result['outcomes'])==1,
              'CLOSED_ACTION_SEQUENCE_INVALID')
-        self._sequence=outcome['sequence']; self._cursor+=1; self._pending=None
+        outcome=result['outcomes'][0]
+        need(type(outcome) is dict and (outcome.get('sequence'),outcome.get('intentSha256'))==self._pending,
+             'CLOSED_ACTION_SEQUENCE_INVALID')
+        expected,phase=self.session._replay(tx,self._expected,self._phase,result)
+        self._expected,self._phase=expected,copy.deepcopy(phase)
+        self._proven.append(copy.deepcopy(outcome)); self._cursor+=1; self._pending=None
+        return expected,phase
+    def state(self): return self._expected,copy.deepcopy(self._phase)
     def complete(self):
-        need(self._actions is not None and self._pending is None and
-             self._cursor==len(self._actions),'CLOSED_ACTION_SEQUENCE_INVALID')
+        need(self._pending is None and self._cursor==len(self.table()),'CLOSED_ACTION_SEQUENCE_INVALID')
     def check(self,expected,phase,permit,lease,stage,*,lease_mode):
         self.session._check_frozen(permit)
         document = _complete(expected)
@@ -187,7 +319,7 @@ class _Boundary:
         if lease_mode in ('guard','marker'):
             need(document['snapshot']['lease'] is not None and
                  document['snapshot']['lease']['state'] == lease_mode, 'LEASE_PHASE_MISMATCH')
-            need(lease.check(lease_mode == 'marker') is True, 'LEASE_CHECK_NOT_PROVEN')
+            need(lease.check(lease_mode == 'marker', expected) is True, 'LEASE_CHECK_NOT_PROVEN')
         elif lease_mode in ('none','released'):
             need(document['snapshot']['lease'] is None and
                  (lease is None or lease.fd is None and lease.marker_fd is None),
@@ -251,7 +383,7 @@ class NativeSession:
         _complete(cap); _phase_matches(doc,phase,self.release['id'])
         return cap,phase
     def inspect(self): return self.collector.inspect()
-    def _replay(self,tx,before,phase,result,boundary=None):
+    def _replay(self,tx,before,phase,result):
         need(type(result) is dict and set(result) == {'expected','phase','outcomes','status'} and
              result['status'] in ('DONE','HELD_REQUIRES_OWNER') and
              type(result['outcomes']) is list and
@@ -277,7 +409,6 @@ class NativeSession:
                  'SEALED_INTENT_BINDING_INVALID')
             expected,projected=self.backend.predict(expected,projected,intent,outcome); last+=1
             _complete(expected); _phase_matches(capture_document(expected),projected,self.release['id'])
-            if boundary is not None: boundary.prove_outcome(outcome)
         need(result['expected'] is not None and result['phase'] is not None and
              _freeze(capture_document(expected))==_freeze(capture_document(result['expected'])) and
              _freeze(projected)==_freeze(result['phase']),'STEP_REPLAY_MISMATCH')
@@ -337,13 +468,26 @@ class NativeSession:
         _phase_matches(_complete(history['expected']), history['phase'], self.release['id'])
         return history
 
-    def _finish_restore(self, transaction, history, result, permit, lease):
+    def _restore_boundary(self, transaction, history):
+        return _Boundary(self,lambda proven:closed_restore_table(history,proven),
+                         history['expected'],history['phase'],transaction)
+
+    def _finish_restore(self, transaction, history, result, permit, lease, boundary=None):
         if (result.get('status') == 'HELD_REQUIRES_OWNER' and not result.get('outcomes') and
                 result.get('expected') is None and result.get('phase') is None):
             return self._held(transaction)
-        expected, phase = self._replay({'id':transaction}, history['expected'],
-                                       history['phase'], result)
+        if boundary is None:
+            expected, phase = self._replay({'id':transaction}, history['expected'],
+                                           history['phase'], result)
+        else:
+            # Every outcome was already authenticated one by one; the batch
+            # result must be exactly the root-proven state, never adopted.
+            expected, phase = boundary.state()
+            need(result.get('expected') is not None and
+                 _freeze(capture_document(expected))==_freeze(capture_document(result['expected'])) and
+                 _freeze(phase)==_freeze(result.get('phase')),'STEP_REPLAY_MISMATCH')
         if result['status'] != 'DONE': return self._held(transaction)
+        if boundary is not None: boundary.complete()
         _Boundary(self).check(expected, phase, permit, lease, 'restored', lease_mode='released')
         target = self.backend.derive_restore_target(transaction, history)
         need(_guard._semantic(capture_document(expected)) ==
@@ -366,8 +510,9 @@ class NativeSession:
             session._restore_binding(transaction)
             permit=session.authorize()
             history=session._restore_history(transaction)
-            result=self.backend.recover({'id':transaction},permit,lease,boundary=_Boundary(session))
-            return session._finish_restore(transaction,history,result,permit,lease)
+            boundary=session._restore_boundary(transaction,history)
+            result=self.backend.recover({'id':transaction},permit,lease,boundary=boundary)
+            return session._finish_restore(transaction,history,result,permit,lease,boundary)
         except Exception:
             return self._held(transaction)
     def execute(self):
@@ -375,17 +520,20 @@ class NativeSession:
         normal = closed_actions(self.plan)
         need(_freeze(list(self.backend.actions(self.plan))) == _freeze(list(normal)),
              'CLOSED_ACTION_SEQUENCE_INVALID')
+        table = closed_apply_table(self.plan)
+        need(_freeze(list(self.backend.apply_table(self.plan))) == _freeze(list(table)),
+             'CLOSED_ACTION_SEQUENCE_INVALID')
         baseline,phase=self.capture_full(); need(_guard._semantic(capture_document(baseline))==_guard._semantic(capture_document(self.release['baseline'])),'APPROVED_BASELINE_DRIFT')
-        actions=('guard-acquire','prepare-backup','marker-publish')+normal+('commit-seal','marker-release','guard-close')
-        boundary=_Boundary(self,actions,phase['sequence']); tx=None; lease=None
+        boundary=_Boundary(self,table,baseline,phase); tx=None; lease=None
         try:
             boundary.check(baseline,phase,permit,None,'begin',lease_mode='none')
             tx=self.backend.begin(self.plan,baseline,{'apply':permit},boundary=boundary); owner=self.config['owner']
+            boundary.bind(tx['id'])
             lease=self.backend.checked_lease(tx,self.plan,owner['uid'],owner['gid'],_guard._digest(self.release['source'])); expected=baseline
-            for action in actions:
-                self._check_frozen(permit); before,old=expected,phase
+            for _ in table:
+                self._check_frozen(permit); action=boundary.next_row()
                 result=self.backend.step(tx,expected,phase,action,{'apply':permit},lease,boundary)
-                expected,phase=self._replay(tx,before,old,result,boundary)
+                expected,phase=boundary.accept(tx,result)
                 if result['status'] != 'DONE': return self._held(tx['id'])
             boundary.complete()
             boundary.check(expected,phase,permit,lease,'final',lease_mode='released')
@@ -399,9 +547,11 @@ class NativeSession:
     def restore(self,transaction):
         self._restore_binding(transaction); permit=self.authorize(); owner=self.config['owner']
         history=self._restore_history(transaction)
+        boundary=self._restore_boundary(transaction,history)
+        boundary.table()  # root gates (fresh leg, holder ancestry) refuse before any new lease
         lease=self.backend.restore_lease(transaction,owner['uid'],owner['gid'],_guard._digest(self.release['source']))
-        result=self.backend.restore_owned(transaction,permit,lease,boundary=_Boundary(self))
-        return self._finish_restore(transaction,history,result,permit,lease)
+        result=self.backend.restore_owned(transaction,permit,lease,boundary=boundary)
+        return self._finish_restore(transaction,history,result,permit,lease,boundary)
 
 def _contracts():
     modules=globals().get('_PINNED_NATIVE_MODULES',{})

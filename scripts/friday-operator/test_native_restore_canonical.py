@@ -375,6 +375,7 @@ class CanonicalRestoreTests(unittest.TestCase):
         self.permit = self.apply_session.authorize()
         self.boundary = n._Boundary(self.apply_session)
         self.tx = self.backend.begin(self.plan, self.baseline, {'apply':self.permit}, boundary=self.boundary)
+        self.boundary = None  # each fixture declares its root table before stepping
         owner = self.config['owner']
         self.lease = self.backend.checked_lease(self.tx, self.plan, owner['uid'], owner['gid'], contracts.guard._digest(self.release['source']))
         self.expected = self.baseline
@@ -422,11 +423,20 @@ class CanonicalRestoreTests(unittest.TestCase):
             request=request, gate=self.gate, collector=self.observer, backend=self.backend,
             operation=operation, monotonic=lambda:self.clock_value)
 
+    def declare(self, *actions):
+        """The fixture plays ROOT: it freezes the exact table it will step.
+
+        Steps go through the real backend and the real root hook, so an
+        action outside this declared table never reaches its mutation.
+        """
+        self.boundary = n._Boundary(self.apply_session, actions, self.expected, self.phase, self.tx['id'])
+
     def step(self, action):
-        old, phase = self.expected, self.phase
-        result = self.backend.step(self.tx, old, phase, action, {'apply':self.permit}, self.lease, self.boundary)
+        if self.boundary is None:
+            raise AssertionError('fixture must declare its root table first')
+        result = self.backend.step(self.tx, self.expected, self.phase, action, {'apply':self.permit}, self.lease, self.boundary)
         self.assertEqual(result['status'], 'DONE')
-        self.expected, self.phase = self.apply_session._replay(self.tx, old, phase, result)
+        self.expected, self.phase = self.boundary.accept(self.tx, result)
         capture._validate_phase(self.phase, self.release['id'], contracts)
 
     def apply_files(self, *, committed=True, all_files=False, extra=()):
@@ -436,15 +446,18 @@ class CanonicalRestoreTests(unittest.TestCase):
         actions += list(extra)
         if committed:
             actions += ['commit-seal', 'marker-release', 'guard-close']
+        self.declare(*actions)
         for action in actions:
             self.step(action)
 
     def apply_ff_prefix(self):
         """Genuine begin/backup/FF/commit WAL; no full apply or D1 claim."""
         self.ff_source_sha = digest(transaction._ff_source_bytes())
-        for action in ('guard-acquire', 'prepare-backup', 'marker-publish',
-                       {'kind':'ff', 'target':self.plan.target},
-                       'commit-seal', 'marker-release', 'guard-close'):
+        actions = ('guard-acquire', 'prepare-backup', 'marker-publish',
+                   {'kind':'ff', 'target':self.plan.target},
+                   'commit-seal', 'marker-release', 'guard-close')
+        self.declare(*actions)
+        for action in actions:
             self.step(action)
         rows = self.backend._records(self.tx['id'])
         self.assertEqual(rows[0]['state'], 'NEW')
@@ -516,6 +529,7 @@ class CanonicalRestoreTests(unittest.TestCase):
         name = n._operator.INSTALL_UNITS[-1]
         self.assertFalse(os.path.lexists(self.units/name))
         self.assertEqual(self.manager['properties'][name]['LoadState'], 'loaded')
+        self.declare('guard-acquire', 'prepare-backup', 'marker-publish', {'kind':'unit', 'name':name})
         for action in ('guard-acquire', 'prepare-backup', 'marker-publish'):
             self.step(action)
         before = self.product_state()
@@ -735,6 +749,7 @@ class CanonicalRestoreTests(unittest.TestCase):
         self.backend = backend
         self.apply_session.backend = backend
         self.observer.backend = backend
+        self.declare('guard-acquire', 'prepare-backup', 'marker-publish', {'kind':'reload'})
         for action in ('guard-acquire', 'prepare-backup', 'marker-publish'):
             self.step(action)
         before = self.product_state()

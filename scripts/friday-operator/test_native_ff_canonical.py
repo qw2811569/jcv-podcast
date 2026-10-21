@@ -57,6 +57,7 @@ class CanonicalFF(unittest.TestCase):
         template.receipt['target']=self.fixture.target
         template.receipt['policySha256']=contracts.guard._digest(self.config)
         self.cap=self.actual(template,None)
+        self.backend._original_catalogs[self.fixture.tx['id']]=copy.deepcopy(self.cap.private_catalog)
         self.phase=self.backend._phase_from_capture(self.cap,0)
         capture._validate_phase(self.phase,self.backend.release['id'],contracts)
         self.assertTrue(self.cap.snapshot['source']['liveCommittedExact'])
