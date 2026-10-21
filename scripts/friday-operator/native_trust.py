@@ -38,8 +38,15 @@ REQUIRED_SUITES = {"test:ci", "test:friday-cards", "test:bug45", "operator"}
 REQUIRED_JOBS = {"fast", "friday-cards", "bug45", "friday-operator"}
 REQUIRED_COMMANDS = {"npm run -s test:ci", "npm run -s test:friday-cards",
                      "npm run -s test:bug45",
-                     "python3 -I -B scripts/friday-operator/run-checks.py"}
-ALLOWED_SKIP = "EP65_FLOW_REAL_EP63_ROOT"
+                     "python3 -I -B scripts/friday-operator/run-checks.py",
+                     *{"python3 -I -B scripts/friday-operator/test_native_" + name + ".py"
+                       for name in ("trust", "capture", "transaction", "adapter", "systemd")}}
+ALLOWED_SKIP = "真EP63唯讀143來源/73176335bytes與工具樹可digest，原件SHA前後相同"
+ALLOWED_SKIP_GUARD = "!process.env.EP65_FLOW_REAL_EP63_ROOT"
+SOURCE_MANIFEST_SHA256 = "6e78ef808967fe42da09103ed62b2f7b7bfbc86ec1f545231380517afdc0efae"
+M1_FAST_SHA256 = "be1b6a0b50b3d92fcb145db598d2cb4aef7016351f560df3f58f4b286d7f18a0"
+SKIP_GUARD_ROW = ("podcast/tools/ep65-flow.test.mjs",
+                  "148e924fee0fc15ad9b65d442a45c2933d41eeb70f3432911e28298336764f83")
 P3_ORIGIN = "https://github.com/qw2811569/jcv-podcast.git"
 
 
@@ -428,19 +435,33 @@ def _verify_source(source, config, vault, contracts, observed):
         _need(path in rows and row.get("sha256") == rows[path]["sha256"] and
               ("bytes" not in row or row["bytes"] == rows[path]["bytes"]), contracts,
               "RUNTIME_MANIFEST_DRIFT")
-    sman = _strict_json(_read_ref(source["sourceManifestRef"], vault, contracts, observed), contracts)
+    sman_raw = _read_ref(source["sourceManifestRef"], vault, contracts, observed)
+    _need(hashlib.sha256(sman_raw).hexdigest() == SOURCE_MANIFEST_SHA256, contracts,
+          "ORIGINAL_SOURCE_MANIFEST_SHA")
+    sman = _strict_json(sman_raw, contracts)
     _need(type(sman) is dict and sman.get("nativeAllowed") is False and sman.get("formal") is False and
           type(sman.get("files")) is list and len(sman["files"]) == 28, contracts, "ORIGINAL_SOURCE_MANIFEST")
-    original = {r.get("path") for r in sman["files"] if type(r) is dict}
-    required_native = {"native_entry.py", "native_adapter.py", "native_trust.py", "native_capture.py", "native_transaction.py"}
+    original_rows = sman["files"]
+    _need(all(type(r) is dict and set(r) == {"path", "sha256", "bytes"} and
+              type(r["bytes"]) is int and not isinstance(r["bytes"], bool) and r["bytes"] >= 0 and
+              SHA64.fullmatch(r["sha256"] or "") for r in original_rows), contracts,
+          "ORIGINAL_SOURCE_MANIFEST")
+    original = {r["path"]: r for r in original_rows}
+    _need(len(original) == 28, contracts, "ORIGINAL_SOURCE_MANIFEST")
+    required_native = {"native_entry.py", "native_adapter.py", "native_trust.py", "native_capture.py",
+                       "native_transaction.py", "native_systemd.py"}
     native_names = set(native)
     _need(all(any(p == name or p.endswith("/" + name) for p in native_names)
               for name in required_native) and
-          all(any(p == name or p.endswith("/source/" + name) for p in native_names)
-              for name in original), contracts, "NATIVE_IMPORT_CLOSURE")
+          all(any((p == name or p.endswith("/source/" + name)) and
+                  native[p]["bytes"] == row["bytes"] and native[p]["sha256"] == row["sha256"]
+                  for p in native_names) for name, row in original.items()), contracts, "NATIVE_IMPORT_CLOSURE")
+    _need(type(source["exports"]) is int and not isinstance(source["exports"], bool) and
+          source["exports"] == len(rows) and type(source["pins"]) is int and
+          not isinstance(source["pins"], bool) and source["pins"] > 0, contracts, "SOURCE_COUNTS")
     # Object existence and the complete approved tree are checked locally.  No
     # remote/fetch is accepted as a substitute for already-present objects.
-    owner = config["owner"]
+    owner, repo = config["owner"], Path(config["repo"])
     def demote():
         os.setgroups([])
         os.setgid(owner["gid"])
@@ -480,6 +501,75 @@ def _verify_source(source, config, vault, contracts, observed):
     return copy.deepcopy(source)
 
 
+def _workflow_jobs(raw, contracts):
+    """Parse only the deliberately fixed, indentation-based workflow dialect."""
+    text = raw.decode("utf-8", "strict")
+    jobs_at = re.search(r"(?m)^jobs:\s*$", text)
+    _need(jobs_at is not None, contracts, "CI_WORKFLOW_DIALECT")
+    result = {}
+    matches = list(re.finditer(r"(?m)^  ([A-Za-z0-9_-]+):\s*$", text[jobs_at.end():]))
+    for index, match in enumerate(matches):
+        name = match.group(1)
+        start = jobs_at.end() + match.end()
+        end = jobs_at.end() + (matches[index + 1].start() if index + 1 < len(matches) else len(text[jobs_at.end():]))
+        body = text[start:end]
+        _need(not re.search(r"(?m)^\s{4}(?:if|continue-on-error):", body), contracts,
+              "CI_WORKFLOW_BYPASS")
+        timeout = "20" if name == "friday-operator" else "45"
+        _need(name not in REQUIRED_JOBS or
+              re.search(r"(?m)^    timeout-minutes:\s*" + timeout + r"\s*$", body) is not None,
+              contracts, "CI_WORKFLOW_TIMEOUT")
+        step_at = re.search(r"(?m)^    steps:\s*$", body)
+        _need(step_at is not None, contracts, "CI_WORKFLOW_STEPS")
+        chunks = re.split(r"(?m)(?=^      - )", body[step_at.end():])
+        steps = []
+        for chunk in chunks:
+            if not chunk.startswith("      - "):
+                continue
+            _need(not re.search(r"(?m)^\s+(?:-\s+)?(?:if|continue-on-error):", chunk), contracts,
+                  "CI_WORKFLOW_BYPASS")
+            shell = re.search(r"(?m)^\s+shell:\s*(\S+)\s*$", chunk)
+            _need(shell is None or shell.group(1) in ("bash", "bash\n"), contracts,
+                  "CI_WORKFLOW_SHELL")
+            explicit = re.search(r"(?m)^\s+-?\s*name:\s*(.+?)\s*$", chunk)
+            uses = re.search(r"(?m)^\s+-?\s*uses:\s*(\S+)\s*$", chunk)
+            run = re.search(r"(?m)^\s+-?\s*run:\s*(?:>-|\|)?\s*(.*)$", chunk)
+            _need(uses is not None or run is not None, contracts, "CI_WORKFLOW_STEP_DIALECT")
+            value = uses.group(1) if uses else run.group(1).strip()
+            steps.append((explicit.group(1).strip() if explicit else "Run " + value, chunk))
+        result[name] = {"body": body, "steps": steps}
+    return result
+
+
+def _log_lines(log, job, contracts):
+    """Strip authentic gh `job<TAB>step<TAB>timestamp` prefixes, rejecting impostors."""
+    names = {s.get("name") for s in job["steps"] if type(s) is dict and type(s.get("name")) is str}
+    output = []
+    for line in log.splitlines():
+        parts = line.split("\t", 3)
+        if len(parts) == 4 and re.fullmatch(r"\d{4}-\d\d-\d\dT[^\t]+", parts[2]):
+            _need(parts[0] == job["name"] and parts[1] in names, contracts, "CI_LOG_PREFIX_BINDING")
+            line = parts[3]
+        output.append(line)
+    return output
+
+
+def _command_runs(lines, command):
+    # A GitHub `##[group]Run ...` header followed by the shell echo is one run.
+    hits = []
+    for number, line in enumerate(lines):
+        clean = re.sub(r"^\d{4}-\d\d-\d\dT\S+\s+", "", line).strip()
+        if clean in (command, "Run " + command, "##[group]Run " + command):
+            hits.append(number)
+    groups = []
+    for hit in hits:
+        if not groups or hit - groups[-1][-1] > 2:
+            groups.append([hit])
+        else:
+            groups[-1].append(hit)
+    return len(groups)
+
+
 def _verify_ci(ci, vault, contracts, observed, source):
     _need(type(ci) is dict and set(ci) == CI_KEYS, contracts, "CI_SCHEMA")
     for key in ("runRefs", "jobRefs", "checkoutRefs", "treeRefs", "logRefs", "workflowRefs"):
@@ -516,13 +606,23 @@ def _verify_ci(ci, vault, contracts, observed, source):
     _need(workflow_paths <= set(source_rows), contracts, "CI_WORKFLOW_NOT_IN_SOURCE")
     _need({hashlib.sha256(raw).hexdigest() for raw in workflows} ==
           {source_rows[p]["sha256"] for p in workflow_paths}, contracts, "CI_WORKFLOW_SOURCE_DRIFT")
+    parsed = {}
+    for raw in workflows:
+        for name, definition in _workflow_jobs(raw, contracts).items():
+            _need(name not in parsed, contracts, "CI_WORKFLOW_JOB_DUPLICATE")
+            parsed[name] = definition
     workflow_text = b"\n".join(workflows).decode("utf-8", "strict")
     _need(all(command in workflow_text for command in REQUIRED_COMMANDS), contracts, "CI_WORKFLOW_COMMAND_MISSING")
+    _need(REQUIRED_JOBS <= set(parsed), contracts, "CI_WORKFLOW_JOB_MISSING")
+    fast_body = parsed["fast"]["body"].rstrip() + "\n"
+    _need(hashlib.sha256(fast_body.encode()).hexdigest() == M1_FAST_SHA256, contracts,
+          "CI_M1_FAST_DRIFT")
     # Required jobs may not turn failure into success or conditionally bypass their test command.
     _need("continue-on-error: true" not in workflow_text and
           not re.search(r"(?m)^\s*if:\s*(?:false|\$\{\{\s*false\s*\}\})\s*$", workflow_text),
           contracts, "CI_WORKFLOW_BYPASS")
     expected_rows = {(p, r["mode"], r["type"], r["blob"]) for p, r in source_rows.items()}
+    normalized = {}
     for job, checkout, tree, log in zip(jobs, checkouts, trees, logs):
         run = run_by_id.get(job.get("run_id"))
         identity = (job.get("id"), job.get("run_id"), job.get("run_attempt"), job.get("head_sha"))
@@ -538,17 +638,39 @@ def _verify_ci(ci, vault, contracts, observed, source):
               contracts, "CI_CHECKOUT_FULL_TREE_MISMATCH")
         _need(source["head"] in log and source["tree"] in log and str(job["id"]) in log,
               contracts, "CI_CHECKOUT_LOG_BINDING")
-    joined = "\n".join(logs)
-    _need(all(joined.count(command) == 1 for command in REQUIRED_COMMANDS), contracts, "CI_COMMAND_LOG_MISSING")
-    _need(all(re.search(r"(?:Ran |tests[=: ]+)" + str(count) + r"\b", joined) for count in ci["pythonCounts"]),
-          contracts, "CI_METRICS_MISSING")
-    metrics = re.findall(r"(?m)^ℹ (tests|pass|fail|cancelled|skipped|todo) (\d+)\s*$", joined)
-    _need(metrics and all(int(v) == 0 for k, v in metrics if k in {"fail", "cancelled", "todo"}) and
-          all(int(v) > 0 for k, v in metrics if k in {"tests", "pass"}), contracts, "CI_METRICS_FAILURE")
-    skips = set(re.findall(r"SKIP(?:PED)?[: ]+([A-Za-z0-9_.-]+)", joined, re.I))
+        api_names = [s.get("name") for s in job["steps"] if type(s) is dict]
+        expected_names = [name for name, _ in parsed[job["name"]]["steps"]]
+        cursor = 0
+        for expected_name in expected_names:
+            while cursor < len(api_names) and api_names[cursor] != expected_name:
+                cursor += 1
+            _need(cursor < len(api_names), contracts, "CI_JOB_STEP_SOURCE_MISMATCH")
+            cursor += 1
+        normalized[job["name"]] = _log_lines(log, job, contracts)
+    owners = {"npm run -s test:ci": "fast", "npm run -s test:friday-cards": "friday-cards",
+              "npm run -s test:bug45": "bug45", **{c: "friday-operator" for c in REQUIRED_COMMANDS
+              if c.startswith("python3 -I -B scripts/friday-operator/")}}
+    for command, owner in owners.items():
+        _need(_command_runs(normalized[owner], command) == 1 and
+              all(_command_runs(lines, command) == 0 for name, lines in normalized.items() if name != owner),
+              contracts, "CI_COMMAND_LOG_MISSING")
+    joined = "\n".join(line for lines in normalized.values() for line in lines)
+    python = re.findall(r"(?m)^Ran (\d+) tests? in [0-9.]+s\n(OK(?: \(skipped=\d+\))?)\s*$", joined)
+    _need([int(n) for n, _ in python] == ci["pythonCounts"] and all(ok == "OK" for _, ok in python),
+          contracts, "CI_PYTHON_METRICS")
+    metrics = re.findall(r"(?m)^(?:ℹ\s+|#\s*)(tests|pass|fail|cancelled|skipped|todo)\s+(\d+)\s*$", joined)
+    _need(metrics and len(metrics) % 6 == 0, contracts, "CI_METRICS_FAILURE")
+    blocks = [dict((k, int(v)) for k, v in metrics[i:i + 6]) for i in range(0, len(metrics), 6)]
+    _need(all(len(block) == 6 and block["tests"] > 0 and block["pass"] > 0 and
+              block["tests"] == block["pass"] + block["skipped"] and
+              block["fail"] == block["cancelled"] == block["todo"] == 0 for block in blocks),
+          contracts, "CI_METRICS_FAILURE")
+    skip_lines = [line for line in joined.splitlines() if re.search(r"#\s*SKIP\b", line, re.I)]
     allowed = ci["allowedSkipCase"]
-    _need(allowed in (None, ALLOWED_SKIP) and skips <= ({ALLOWED_SKIP} if allowed == ALLOWED_SKIP else set()) and
-          (allowed != ALLOWED_SKIP or ALLOWED_SKIP in joined),
+    _need(allowed in (None, ALLOWED_SKIP) and
+          (not skip_lines if allowed is None else len(skip_lines) == 1 and ALLOWED_SKIP in skip_lines[0]) and
+          sum(block["skipped"] for block in blocks) == (1 if allowed == ALLOWED_SKIP else 0) and
+          (allowed is None or source_rows.get(SKIP_GUARD_ROW[0], {}).get("sha256") == SKIP_GUARD_ROW[1]),
           contracts, "CI_SKIP_NOT_ALLOWED")
 
 
@@ -608,7 +730,8 @@ def _verify_reviews(reviews, vault, contracts, observed, source, plan_digest):
               launch.get("provider") == provider and launch.get("round") == round_id and
               launch.get("report") == pair["report"] and launch.get("rawRef") == pair["rawRef"] and
               type(argv) is list and all(type(x) is str and x for x in argv) and
-              len(argv) == 4 and argv[:3] == exact_prefix and bound(launch), contracts,
+              len(argv) == 4 and argv[:3] == exact_prefix and argv[3] == reviews["subjectRef"]["path"] and
+              bound(launch), contracts,
               "REVIEW_LAUNCHER_INVALID")
     _need(set(found) == set(expected), contracts, "REVIEW_FAMILIES_MISSING")
 

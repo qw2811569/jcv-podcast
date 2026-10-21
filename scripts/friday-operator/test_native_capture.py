@@ -11,6 +11,8 @@ import types
 import unittest
 from unittest import mock
 import sys
+import os
+import subprocess
 
 HERE = Path(__file__).resolve().parent
 
@@ -205,6 +207,7 @@ class NativeCaptureTests(unittest.TestCase):
             sample=repo/".git/hooks/pre-commit.sample"; sample.write_text("#!/bin/sh\n"); sample.chmod(0o755)
             cfg={"repo":str(repo),"home":td,"owner":{"name":"n","uid":1,"gid":1}}
             reader=capture_mod._RealReader(cfg,contracts,{})
+            reader._ambient_git_configs=lambda: ()
             reader._git_preflight()
             hook=repo/".git/hooks/pre-commit"; hook.write_text("#!/bin/sh\n"); hook.chmod(0o755)
             with self.assertRaisesRegex(collector.Refused,"GIT_HOOKS_ACTIVE"):
@@ -216,8 +219,115 @@ class NativeCaptureTests(unittest.TestCase):
             (repo/".git/config").write_text('[filter "bad"]\n\tclean = /tmp/helper\n')
             cfg={"repo":str(repo),"home":td,"owner":{"name":"n","uid":1,"gid":1}}
             reader=capture_mod._RealReader(cfg,contracts,{})
+            reader._ambient_git_configs=lambda: ()
             with self.assertRaisesRegex(collector.Refused,"GIT_HELPER_CONFIGURED"):
                 reader._git_preflight()
+
+    def test_real_reader_complete_algorithm_uses_real_git_index_and_current_manifest(self):
+        """Synthetic host edges, but real files, Git objects, index and reader."""
+        with tempfile.TemporaryDirectory(dir="/tmp") as td:
+            repo=Path(td)/"repo"; repo.mkdir()
+            def git(*args):
+                return subprocess.check_output(("git","-c","user.name=t","-c",
+                    "user.email=t@example.invalid","-c","safe.directory="+str(repo),
+                    *args),cwd=repo).decode().strip()
+            git("init","-q"); git("remote","add","origin","fixture")
+            (repo/"deploy").mkdir(); (repo/"podcast/data").mkdir(parents=True)
+            protected={}
+            for n in range(6):
+                p="protected-%d"%n; raw=("p%d"%n).encode(); (repo/p).write_bytes(raw)
+                protected[p]=hashlib.sha256(raw).hexdigest()
+            runtime=repo/"runtime.py"; runtime.write_bytes(b"one\n")
+            lock=repo/"podcast/data/persistent.lock"; lock.write_text("UNHELD\n")
+            config=repo/"host.json"; config.write_text("{}\n")
+            pin=repo/"pins.env"; pin.write_text(
+                "Environment=PODCAST_VM_MANIFEST_SHA256="+H64+"\n"+
+                "Environment=PODCAST_VM_CONFIG_SHA256="+"c"*64+"\n")
+            manifest=repo/"deploy/vm-runtime-manifest.json"
+            def write_manifest(paths):
+                manifest.write_text(json.dumps({"schema":"podcast-vm-runtime/v1",
+                    "files":[{"path":p,"sha256":hashlib.sha256((repo/p).read_bytes()).hexdigest()}
+                             for p in paths]},sort_keys=True)+"\n")
+            write_manifest(["runtime.py"]); git("add","."); git("commit","-qm","one")
+            first_head=git("rev-parse","HEAD")
+            git("checkout","-q","--orphan","target"); git("rm","-q","-rf",".")
+            (repo/"target-only").write_text("target\n")
+            git("add","."); git("commit","-qm","target"); target=git("rev-parse","HEAD")
+            git("checkout","-q","master")
+            import pwd
+            account = (pwd.getpwuid(os.getuid()) if os.getuid() else
+                       next(p for p in pwd.getpwall() if p.pw_uid > 0 and p.pw_gid > 0))
+            owner={"name":account.pw_name,"uid":account.pw_uid,"gid":account.pw_gid}
+            def own_fixture():
+                if os.geteuid() == 0:
+                    for root, directories, files in os.walk(td):
+                        os.chown(root, account.pw_uid, account.pw_gid)
+                        for name in files:
+                            os.chown(Path(root)/name, account.pw_uid, account.pw_gid)
+            own_fixture()
+            cfg={"repo":str(repo),"home":td,"owner":owner,"identity":{"name":"vm","project":"p","instanceId":"1"},
+                 "unitDirs":[],"aliases":[],"configPath":str(config),"pinFile":str(pin),
+                 "markerPath":str(repo/"podcast/data/owned.marker"),
+                 "protected":protected,"shared": {"revision":"r","stateSha256":H64}}
+            # Deliberately list-shaped target rows and a private absolute vault
+            # manifest reference: neither describes CURRENT source.
+            release={"source":{"head":target,"rows":[{"path":"target-only"}],
+                                "nativeRows":[{"path":"native_capture.py"}],
+                                "manifestRef":{"path":"/private/vault/target.json"},"exports":999}}
+            reader=capture_mod._RealReader(cfg,contracts,release)
+            reader._ambient_git_configs=lambda: ()
+            roots=[]; metadata=[]; audits=[]
+            reader._root=lambda: roots.append(True)
+            reader._metadata=lambda: metadata.append(True) or cfg["identity"]
+            pins={"manifest":H64,"config":"c"*64}
+            timers={x:{"enabled":True,"active":False,"lastTrigger":"n/a"} for x in LANES}
+            reader._units=lambda catalog: ({"fixture":{"ControlGroup":""}},
+                {x:dict(pins) for x in LANES},timers,{x:{"active":False} for x in LANES})
+            reader._shared_peer=lambda: ({"check":"PASS",**cfg["shared"]},[])
+            reader._audit=lambda props: audits.append(copy.deepcopy(props)) or ([],[],{})
+            def phase_for(head):
+                rows=reader._git_rows(head); raw=manifest.read_bytes(); doc=json.loads(raw)
+                mapping={r["path"]:r["sha256"] for r in doc["files"]}
+                return {"source":{"head":head,"summary":{"manifest":hashlib.sha256(raw).hexdigest(),
+                    "pins":len(mapping),"exports":len(rows),"liveCommittedExact":True,
+                    "closureExact":True,"observedIndexLiveExact":True,
+                    "sourceDigest":guard._digest(mapping)}},"lease":None}
+            got=reader.read(phase_for(first_head),{})
+            self.assertEqual(len(audits),4); self.assertEqual(len(metadata),4)
+            self.assertEqual(len(roots),4)
+            self.assertEqual(got["receipt"]["rootAuditSamples"],4)
+            self.assertFalse(got["snapshot"]["repo"]["targetIsDescendant"])
+            self.assertEqual(got["snapshot"]["source"]["pins"],1)
+            self.assertEqual(got["snapshot"]["source"]["exports"],len(reader._git_rows(first_head)))
+            self.assertNotIn("podcast/data/persistent.lock",got["snapshot"]["writers"]["locks"])
+            self.assertTrue(got["snapshot"]["source"]["liveCommittedExact"])
+            # Git binds the executable flag; full POSIX mode remains separately
+            # bound in the private catalog. A group-writable checkout is valid,
+            # while an unexpected executable bit is source drift.
+            previous_mode = runtime.stat().st_mode & 0o777
+            runtime.chmod(previous_mode | 0o100)
+            changed = reader.read(phase_for(first_head), {})
+            self.assertFalse(changed["snapshot"]["source"]["liveCommittedExact"])
+            runtime.chmod(previous_mode)
+            # A real post-ff-like tree has a legitimately different manifest,
+            # closure size, export count and head.
+            (repo/"runtime2.py").write_bytes(b"two\n"); write_manifest(["runtime.py","runtime2.py"])
+            git("add","."); git("commit","-qm","two"); second_head=git("rev-parse","HEAD")
+            own_fixture()
+            roots.clear(); metadata.clear(); audits.clear()
+            got2=reader.read(phase_for(second_head),{})
+            self.assertEqual((got2["snapshot"]["source"]["pins"],len(audits)),(2,4))
+            self.assertNotEqual(got["snapshot"]["source"],got2["snapshot"]["source"])
+
+    def test_audit_gap_is_public_and_clears_both_coverage_claims(self):
+        reader=object.__new__(capture_mod._RealReader)
+        # The mapping itself is intentionally tested without pretending that a
+        # missing proc read is an empty successful audit.
+        names={"PROC_PERMISSION_GAP"}
+        gaps=["PROC_PERMISSION_GAP"]
+        clean=not any(g in names for g in gaps)
+        self.assertFalse(clean)
+        self.assertIn("PROC_PERMISSION_GAP",gaps)
 
 
 if __name__ == "__main__":

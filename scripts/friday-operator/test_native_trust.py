@@ -257,5 +257,185 @@ class CustodyTests(unittest.TestCase):
                 trust._open_regular = original_open
 
 
+class CompleteValidatorTests(unittest.TestCase):
+    """Complete in-memory private corpus; none of these documents is a receipt."""
+    head, tree = "1" * 40, "2" * 40
+
+    def ref(self, name, value):
+        raw = value if type(value) is bytes else json.dumps(value, sort_keys=True).encode()
+        path = "/SYNTHETIC/" + name
+        self.memory[path] = raw
+        return {"path": path, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+
+    @staticmethod
+    def row(path, raw, sha=None):
+        return {"path": path, "bytes": len(raw), "sha256": sha or hashlib.sha256(raw).hexdigest(),
+                "mode": "100644", "type": "blob", "blob": "3" * 40}
+
+    def setUp(self):
+        self.memory = {}
+        self.old_read = trust._read_ref
+        def private_reader(ref, _vault, _contracts, observed):
+            raw = self.memory[ref["path"]]
+            observed[ref["path"]] = "SYNTHETIC-READ"
+            return raw
+        trust._read_ref = private_reader
+        podcast = (HERE.parent.parent / ".github/workflows/podcast-ci.yml").read_bytes()
+        operator_workflow = (HERE.parent.parent / ".github/workflows/friday-operator-ci.yml").read_text()
+        commands = ["python3 -I -B scripts/friday-operator/run-checks.py"] + [
+            "python3 -I -B scripts/friday-operator/test_native_" + n + ".py"
+            for n in ("trust", "capture", "transaction", "adapter", "systemd")]
+        operator_workflow = operator_workflow.replace(
+            "run: python3 -I -B scripts/friday-operator/run-checks.py",
+            "run: |\n" + "\n".join("          " + c for c in commands))
+        operator_workflow = operator_workflow.encode()
+        guard_raw = b"SYNTHETIC bytes represented by the independently pinned real digest"
+        self.rows = [self.row(".github/workflows/podcast-ci.yml", podcast),
+                     self.row(".github/workflows/friday-operator-ci.yml", operator_workflow),
+                     self.row(trust.SKIP_GUARD_ROW[0], guard_raw, trust.SKIP_GUARD_ROW[1])]
+        self.source = {"head": self.head, "tree": self.tree, "rows": self.rows}
+        self.workflows = [podcast, operator_workflow]
+
+    def tearDown(self):
+        trust._read_ref = self.old_read
+
+    def ci_fixture(self, *, prefixed=True, allowed_skip=True):
+        parsed = {}
+        for raw in self.workflows:
+            parsed.update(trust._workflow_jobs(raw, contracts))
+        jobs, checkouts, trees, logs = [], [], [], []
+        run_ids = {"fast": 10, "friday-cards": 10, "bug45": 10, "friday-operator": 20}
+        commands = {"fast": ["npm run -s test:ci"],
+                    "friday-cards": ["npm run -s test:friday-cards"],
+                    "bug45": ["npm run -s test:bug45"],
+                    "friday-operator": ["python3 -I -B scripts/friday-operator/run-checks.py"] + [
+                        "python3 -I -B scripts/friday-operator/test_native_" + n + ".py"
+                        for n in ("trust", "capture", "transaction", "adapter", "systemd")]}
+        for number, name in enumerate(("fast", "friday-cards", "bug45", "friday-operator"), 101):
+            step_names = [x[0] for x in parsed[name]["steps"]]
+            steps = [{"name": "Set up job", "status": "completed", "conclusion": "success"}]
+            steps += [{"name": n, "status": "completed", "conclusion": "success"} for n in step_names]
+            steps += [{"name": "Complete job", "status": "completed", "conclusion": "success"}]
+            job = {"id": number, "run_id": run_ids[name], "run_attempt": 1, "head_sha": self.head,
+                   "name": name, "status": "completed", "conclusion": "success",
+                   "runner_name": "jcv-ci-1-p3", "runner_id": 7, "steps": steps}
+            jobs.append(job)
+            checkouts.append({"job_id": number, "run_id": run_ids[name], "attempt": 1,
+                              "head": self.head, "tree": self.tree})
+            trees.append({"job_id": number, "run_id": run_ids[name], "attempt": 1,
+                          "head": self.head, "tree": self.tree, "rows": self.rows})
+            lines = [self.head, self.tree, str(number)]
+            for command in commands[name]:
+                lines += ["##[group]Run " + command, command]
+            if name == "fast":
+                lines += ["# tests 8", "# pass 7" if allowed_skip else "# pass 8", "# fail 0",
+                          "# cancelled 0", "# skipped 1" if allowed_skip else "# skipped 0", "# todo 0"]
+                if allowed_skip:
+                    lines += [trust.ALLOWED_SKIP + " # SKIP"]
+            if name == "friday-operator":
+                lines += ["Ran 3 tests in 0.010s", "OK", "Ran 4 tests in 0.020s", "OK"]
+            if prefixed:
+                step = step_names[-1]
+                lines = [name + "\t" + step + "\t2026-10-21T01:02:03.000Z\t" + x for x in lines]
+            logs.append("\n".join(lines) + "\n")
+        runs = [{"id": rid, "head_sha": self.head, "run_attempt": 1, "status": "completed",
+                 "conclusion": "success"} for rid in (10, 20)]
+        return {"runRefs": [self.ref("run" + str(i), x) for i, x in enumerate(runs)],
+                "jobRefs": [self.ref("job" + str(i), x) for i, x in enumerate(jobs)],
+                "checkoutRefs": [self.ref("checkout" + str(i), x) for i, x in enumerate(checkouts)],
+                "treeRefs": [self.ref("tree" + str(i), x) for i, x in enumerate(trees)],
+                "logRefs": [self.ref("log" + str(i), x.encode()) for i, x in enumerate(logs)],
+                "workflowRefs": [self.ref("workflow" + str(i), x) for i, x in enumerate(self.workflows)],
+                "requiredJobs": sorted(trust.REQUIRED_JOBS), "requiredCommands": sorted(trust.REQUIRED_COMMANDS),
+                "pythonCounts": [3, 4], "allowedSkipCase": trust.ALLOWED_SKIP if allowed_skip else None}
+
+    def verify_ci(self, ci):
+        return trust._verify_ci(ci, Path("/SYNTHETIC"), contracts, {}, self.source)
+
+    def test_complete_ci_positive_gh_and_api_logs(self):
+        self.verify_ci(self.ci_fixture(prefixed=True, allowed_skip=True))
+        self.memory.clear()
+        self.verify_ci(self.ci_fixture(prefixed=False, allowed_skip=False))
+
+    def test_ci_adversarial_metrics_commands_steps_and_bindings(self):
+        mutations = [
+            ("missing native command", lambda ci: self.memory.__setitem__(ci["logRefs"][-1]["path"],
+                self.memory[ci["logRefs"][-1]["path"]].replace(b"test_native_systemd.py", b"test_native_MISSING.py"))),
+            ("wrong metric", lambda ci: self.memory.__setitem__(ci["logRefs"][0]["path"],
+                self.memory[ci["logRefs"][0]["path"]].replace(b"# tests 8", b"# tests 9"))),
+            ("extra python", lambda ci: self.memory.__setitem__(ci["logRefs"][-1]["path"],
+                self.memory[ci["logRefs"][-1]["path"]] + b"Ran 1 test in 0.1s\nOK\n")),
+            ("bad OK", lambda ci: self.memory.__setitem__(ci["logRefs"][-1]["path"],
+                self.memory[ci["logRefs"][-1]["path"]].replace(b"OK\n", b"OK (skipped=1)\n", 1))),
+            ("bad attempt", lambda ci: self._mutate_json(ci["checkoutRefs"][0], "attempt", 2)),
+            ("omitted step", lambda ci: self._drop_job_step(ci["jobRefs"][0])),
+            ("extra Chinese skip", lambda ci: self._append_log(ci["logRefs"][0],
+                "其他中文案例 # SKIP\n")),
+            ("misowned command", lambda ci: self._append_log(ci["logRefs"][1],
+                "npm run -s test:ci\n")),
+        ]
+        for label, mutate in mutations:
+            with self.subTest(label=label):
+                self.memory.clear(); ci = self.ci_fixture(); mutate(ci)
+                with self.assertRaises(operator.Refused): self.verify_ci(ci)
+
+    def _mutate_json(self, ref, key, value):
+        doc = json.loads(self.memory[ref["path"]]); doc[key] = value
+        self.memory[ref["path"]] = json.dumps(doc, sort_keys=True).encode()
+
+    def _drop_job_step(self, ref):
+        doc = json.loads(self.memory[ref["path"]]); doc["steps"].pop(2)
+        self.memory[ref["path"]] = json.dumps(doc, sort_keys=True).encode()
+
+    def _append_log(self, ref, text):
+        self.memory[ref["path"]] += text.encode()
+
+    def test_workflow_step_conditional_and_unknown_shell_refuse(self):
+        raw = self.workflows[1]
+        changed_cases = {"conditional": raw.replace(b"      - name: Pinned source",
+                                    b"      - if: false\n        name: Pinned source"),
+                         "shell": raw.replace(b"        run: |",
+                                              b"        shell: python\n        run: |")}
+        for label, changed in changed_cases.items():
+            with self.subTest(label=label), self.assertRaises(operator.Refused):
+                trust._workflow_jobs(changed, contracts)
+
+    def review_fixture(self):
+        digest, round_id = "4" * 64, "SYNTHETIC-ROUND"
+        common = {"target": self.head, "tree": self.tree, "planDigest": digest,
+                  "round": round_id, "scope": "operator-release", "origin": "NATIVE"}
+        subject = self.ref("subject", common)
+        pairs, report_refs, launcher_refs, raw_refs = [], [], [], []
+        for provider, family in (("codex", "openai"), ("claude", "anthropic")):
+            raw = self.ref(provider + ".raw", (provider + " SYNTHETIC review").encode())
+            report = self.ref(provider + ".report", {**common, "provider": provider,
+                "model_family": family, "status": "ACCEPT", "runAllowed": True, "rawRef": raw})
+            launcher = self.ref(provider + ".launcher", {**common, "provider": provider,
+                "model_family": family, "exit": 0, "report": report, "rawRef": raw,
+                "argv": ["bash", "/home/chenkuichen/app/jcv-agent-bridge/scripts/launch-" + provider + ".sh",
+                         "--local", subject["path"]]})
+            pairs.append({"provider": provider, "report": report, "launcher": launcher, "rawRef": raw})
+            report_refs.append(report); launcher_refs.append(launcher); raw_refs.append(raw)
+        aggregate = self.ref("aggregate", {**common, "status": "ACCEPT", "runAllowed": True,
+                                             "reviews": pairs})
+        return {"subjectRef": subject, "aggregateRef": aggregate, "reportRefs": report_refs,
+                "launcherRefs": launcher_refs, "rawReportRefs": raw_refs, "appDeltaRefs": []}, digest
+
+    def test_complete_reviews_positive_and_swaps_refuse(self):
+        reviews, digest = self.review_fixture()
+        trust._verify_reviews(reviews, Path("/SYNTHETIC"), contracts, {}, self.source, digest)
+        for field in ("report", "launcher", "rawRef"):
+            with self.subTest(field=field):
+                self.memory.clear(); changed, digest = self.review_fixture()
+                aggregate = json.loads(self.memory[changed["aggregateRef"]["path"]])
+                aggregate["reviews"][0][field], aggregate["reviews"][1][field] = (
+                    aggregate["reviews"][1][field], aggregate["reviews"][0][field])
+                raw = json.dumps(aggregate, sort_keys=True).encode()
+                ref = changed["aggregateRef"]
+                self.memory[ref["path"]] = raw; ref.update(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+                with self.assertRaises(operator.Refused):
+                    trust._verify_reviews(changed, Path("/SYNTHETIC"), contracts, {}, self.source, digest)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

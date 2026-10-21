@@ -62,17 +62,14 @@ class NativeBackend: native = True
 
 
 class NativeTests(unittest.TestCase):
-    def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
-        self.root = pathlib.Path(self.tmp.name) / "repo"
-        self.root.mkdir()
-        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
-    def tearDown(self): self.tmp.cleanup()
+    """SYNTHETIC composition tests; these are not native release evidence."""
 
-    def session(self, collector=lambda: complete_capture()):
-        return n.NativeSession(self.root.resolve(), gate=Gate(lambda:10), collector=collector,
-            backend=NativeBackend(), source_subject="a"*64, owner_uid=1001,
-            owner_gid=1001, monotonic=lambda:10)
+    def plan(self):
+        return n.Plan(before={}, target="0"*40, package_sha="1"*64,
+            operator_sha="2"*64, reviewed_plan_sha="3"*64,
+            target_config="4"*64, unit_shas={}, changed_paths=("a",),
+            backup_upper_bytes=1, lease_token="fixture-nonce-0001",
+            deadline_enabled=True, deadline_active=True)
 
     def test_canonical_contract_identity(self):
         self.assertIs(n.Plan, n._operator.Plan)
@@ -80,56 +77,58 @@ class NativeTests(unittest.TestCase):
         self.assertIs(n.Capture, n._collector.Capture)
         self.assertEqual(set(n.SNAPSHOT_KEYS), set(n._guard.SNAPSHOT_KEYS))
 
-    def test_authorize_returns_canonical_exact_binding(self):
-        request={"target":"0"*40,"planSha256":"1"*64}
-        permit=self.session().authorize(request)
-        self.assertIsInstance(permit,n.Permit)
-        self.assertEqual(permit.bindings,request)
+    def test_production_factory_requires_bootstrap_injection(self):
+        with self.assertRaisesRegex(RuntimeError, "NATIVE_TRUST_WIRING_NOT_PROVISIONED"):
+            n.host_session("R1", b"{}")
 
-    def test_expired_or_alternate_permit_refused(self):
-        class Bad:
-            def authorize(self, request): return {"bindings":request,"expires_monotonic":99}
-        with self.assertRaisesRegex(n.Refused,"RELEASE_PERMIT_INVALID"):
-            n.NativeSession(self.root.resolve(),gate=Bad(),collector=lambda:complete_capture(),
-                backend=NativeBackend(),source_subject="a"*64,owner_uid=1001,
-                owner_gid=1001,monotonic=lambda:10).authorize({"x":1})
-        class Old:
-            def authorize(self, request): return n.Permit(request,9)
-        with self.assertRaisesRegex(n.Refused,"RELEASE_PERMIT_INVALID"):
-            n.NativeSession(self.root.resolve(),gate=Old(),collector=lambda:complete_capture(),
-                backend=NativeBackend(),source_subject="a"*64,owner_uid=1001,
-                owner_gid=1001,monotonic=lambda:10).authorize({"x":1})
+    def test_authorize_freezes_plan_request_release_and_revalidates(self):
+        request={"schema":"fixture"}; plan=self.plan(); release={"id":"R"}
+        class Gate:
+            def __init__(self): self.calls=0
+            def authorize(self, value):
+                self.calls += 1; return n.Permit(copy.deepcopy(value), 100)
+            def revalidate(self, permit, value):
+                self.calls += 1
+                if permit.bindings != value: raise n.Refused("PERMIT_BINDING_MUTATED")
+        gate=Gate()
+        session=n.NativeSession(config={},release=release,plan=plan,request=request,
+            gate=gate,collector=object(),backend=object(),monotonic=lambda:1)
+        self.assertIsInstance(session.authorize(), n.Permit)
+        self.assertEqual(gate.calls,2)
+        plan.changed_paths=("foreign",)
+        with self.assertRaisesRegex(n.Refused,"SESSION_BINDING_MUTATED"):
+            session.authorize()
 
-    def test_full_capture_and_untracked_bytes_affect_subject(self):
-        first=complete_capture(content=b"one"); second=complete_capture(content=b"two")
-        self.assertNotEqual(n._guard._digest(n.capture_document(first)),
-                            n._guard._digest(n.capture_document(second)))
-        cap,subject=self.session(lambda:first).capture_full()
-        self.assertIs(cap,first); self.assertEqual(len(subject),64)
+    def test_replay_uses_only_sealed_intent_and_rejects_sequence(self):
+        plan=self.plan(); cap=complete_capture()
+        phase={"sequence":0,"expectedCaptureSubject":"a"*64}
+        class Backend:
+            def read_intent(self,tx,seq,digest):
+                self.read=(tx,seq,digest); return {"sequence":seq}
+            def predict(self,expected,old,intent,outcome):
+                return expected,{**old,"sequence":intent["sequence"]}
+        backend=Backend()
+        class Gate: pass
+        session=n.NativeSession(config={},release={"id":"R"},plan=plan,request={},
+            gate=Gate(),collector=object(),backend=backend)
+        result={"expected":cap,"phase":{**phase,"sequence":1},"outcomes":[
+            {"sequence":1,"intentSha256":"b"*64}]}
+        self.assertEqual(session._replay("tx",cap,phase,result)[1]["sequence"],1)
+        result["outcomes"][0]["sequence"]=2
+        with self.assertRaisesRegex(n.Refused,"OUTCOME_SEQUENCE_INVALID"):
+            session._replay("tx",cap,phase,result)
 
-    def test_incomplete_capture_fails_closed_d1(self):
-        cap=complete_capture();cap.contract_gaps=["unit-scope"]
-        cap.receipt["contractGaps"]=cap.contract_gaps
+    def test_capture_full_requires_canonical_complete_five_field_capture(self):
+        cap=complete_capture()
+        class Collector:
+            def initial_phase(self): return {"p":1}
+            def observe(self,phase): return cap
+        session=n.NativeSession(config={},release={"id":"R"},plan=self.plan(),request={},
+            gate=object(),collector=Collector(),backend=object())
+        self.assertIs(session.capture_full()[0],cap)
+        cap.contract_gaps=["foreign-gap"]; cap.receipt["contractGaps"]=cap.contract_gaps
         with self.assertRaisesRegex(n.Refused,"D1_CAPTURE_INCOMPLETE"):
-            self.session(lambda:cap).capture_full()
-
-    def test_source_closure_checks_all_28_rows(self):
-        self.assertEqual(n.verify_source_closure(),
-            hashlib.sha256((HERE/"SOURCE.json").read_bytes()).hexdigest())
-
-    def test_checked_lease_real_flock_and_inode_replacement(self):
-        lock=self.root/"lease";lock.write_bytes(b"");os.chown(lock,1001,1001)
-        lease=n.CheckedLease(lock,token="t",owner_uid=1001,source_subject="a"*64).acquire()
-        self.assertEqual(lease.check()["uid"],1001)
-        replacement=self.root/"replacement";replacement.write_bytes(b"");os.chown(replacement,1001,1001)
-        os.replace(replacement,lock)
-        with self.assertRaisesRegex(n.Refused,"LEASE_PATH_CHANGED"):lease.check()
-        lease.close()
-
-    def test_cli_factory_is_fixed_and_missing_provision_refuses(self):
-        p=pathlib.Path(self.tmp.name)/"plan.json";p.write_text("{}")
-        with self.assertRaisesRegex(n.Refused,"NATIVE_TRUST_WIRING_NOT_PROVISIONED"):
-            e.main(["inspect","--plan",str(p),"--plan-sha256",hashlib.sha256(b"{}").hexdigest(),"--release","R"])
+            session.capture_full()
 
 class EntryTests(unittest.TestCase):
     """Pure bootstrap checks do not grant a native release or require CI sudo."""

@@ -16,7 +16,7 @@ BOOTSTRAP = Path("/etc/jcv-podcast/friday-bootstrap.json")
 ARTIFACTS = Path("/opt/jcv-podcast/friday-operator")
 LIMIT = 64 * 1024 * 1024
 NATIVE_FILES = frozenset(("native_entry.py", "native_adapter.py", "native_trust.py",
-                          "native_capture.py", "native_transaction.py"))
+                          "native_capture.py", "native_transaction.py", "native_systemd.py"))
 SOURCE_SHA256 = "6e78ef808967fe42da09103ed62b2f7b7bfbc86ec1f545231380517afdc0efae"
 
 
@@ -179,7 +179,7 @@ def verified_modules():
     recheck()
     modules = {}
     bundle = MappingProxyType(dict(raws))
-    for name in ("native_adapter", "native_trust", "native_capture", "native_transaction"):
+    for name in ("native_systemd", "native_adapter", "native_trust", "native_capture", "native_transaction"):
         module = ModuleType("_jcv_verified_" + name)
         module.__file__ = str(root / (name + ".py"))
         module.__dict__.update(_VERIFIED_BUNDLE=bundle,

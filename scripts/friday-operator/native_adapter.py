@@ -1,269 +1,113 @@
-"""Native B3 composition boundary.
-
-This module deliberately reuses the reviewed R13 Plan/Permit and R14/R15 Capture
-contracts.  It contains no alternate authorisation or capture schema.  Native
-host observations and mutations are capabilities supplied by the fixed local
-factory; JSON can never select them.
-"""
+"""Trusted composition and orchestration for the native Friday operator."""
 from __future__ import annotations
-
-import copy
-import fcntl
-import hashlib
-import importlib.util
-import json
-import math
-import os
+import copy, hashlib, json, math, re, time
 from pathlib import Path
-import re
-import stat
-import sys
-import time
-from types import ModuleType
+from types import ModuleType, SimpleNamespace
 
-HERE = Path(__file__).resolve().parent
-SOURCE = HERE / "source"
-SOURCE_MANIFEST = HERE / "SOURCE.json"
-NATIVE_MANIFEST = HERE / "NATIVE-SOURCE.json"
-HOST_FACTORY = Path("/usr/lib/jcv-podcast/friday_native_host.py")
-HOST_FACTORY_PIN = Path("/etc/jcv-podcast/friday-native-factory.sha256")
-
-
-def _sha(raw):
-    return hashlib.sha256(raw).hexdigest()
-
-
-def _load_pinned(name, relative, expected):
-    path = SOURCE / relative
-    raw = path.read_bytes()
-    if _sha(raw) != expected:
-        raise RuntimeError("SOURCE_PIN_DRIFT")
-    module = ModuleType(name)
-    module.__file__ = str(path)
-    sys.modules[name] = module
-    exec(compile(raw, str(path), "exec"), module.__dict__)
-    return module
-
-
-# These hashes are trust anchors copied from immutable SOURCE.json, not computed
-# from a request or NATIVE-SOURCE.json.
-_operator = _load_pinned("_b3_r13_operator", "friday-r13-operator/friday_operator.py",
-                         "3d8e255fb4208b291e483470adfbc83812a17a91a2ab2d00e90bdfdcd8251402")
-_collector = _load_pinned("_b3_r14_collector", "friday-r14-collector/native_collector.py",
-                          "2763e6785bdf6b8efa5721f8e1fd5bc414d64a8b70a7b3ced07bdd9f553bd3c2")
-_guard = _load_pinned("_b3_r15_guard", "friday-r15-bridge/capture_guard.py",
-                      "03a2d8b21e04ab05f1ec6aa425a6b41ce8f9d562f1d747e5df955133760bb800")
-Plan = _operator.Plan
-Permit = _operator.Permit
-Capture = _collector.Capture
-SNAPSHOT_KEYS = _operator.SNAPSHOT_KEYS
-COVERAGE = _operator.COVERAGE
-Refused = _operator.Refused
-
-
+def _sha(raw): return hashlib.sha256(raw).hexdigest()
 def need(ok, code):
-    if not ok:
-        raise Refused(code)
+    if not ok: raise Refused(code)
+def _modules():
+    m=globals().get('_PINNED_NATIVE_MODULES'); r=globals().get('_BOOTSTRAP_RECHECK')
+    if type(m) is not dict or not callable(r) or not all(x in m for x in ('native_trust','native_capture','native_transaction')):
+        raise RuntimeError('NATIVE_TRUST_WIRING_NOT_PROVISIONED')
+    r(); return m
+def _original(name, relative):
+    bundle=globals().get('_VERIFIED_BUNDLE')
+    raw=(bundle['source/'+relative] if bundle is not None else
+         (Path(__file__).resolve().parent/'source'/relative).read_bytes())
+    import sys
+    mod=ModuleType(name); mod.__file__='<verified:'+relative+'>'; sys.modules[name]=mod
+    exec(compile(raw,mod.__file__,'exec'),mod.__dict__); return mod
+_operator=_original('_b3_native_operator','friday-r13-operator/friday_operator.py')
+_collector=_original('_b3_native_collector','friday-r14-collector/native_collector.py')
+_guard=_original('_b3_native_guard','friday-r15-bridge/capture_guard.py')
+Plan,Permit,Capture,Refused=_operator.Plan,_operator.Permit,_collector.Capture,_operator.Refused
+SNAPSHOT_KEYS,COVERAGE=_operator.SNAPSHOT_KEYS,_operator.COVERAGE
 
+def capture_document(value):
+    doc=_guard._capture(value); _guard._validate(doc); return doc
+def _freeze(value): return json.dumps(value,sort_keys=True,separators=(',',':'),ensure_ascii=True,allow_nan=False).encode()
+def _plan_dict(plan):
+    need(isinstance(plan,Plan),'PLAN_TYPE'); d=copy.deepcopy(vars(plan)); d['changed_paths']=list(d['changed_paths']); return d
 
-def digest(value):
-    return _operator.digest(value)
+def validate_plan(plan, release, config):
+    d=_plan_dict(plan)
+    need(set(d)=={'before','target','package_sha','operator_sha','reviewed_plan_sha','target_config','unit_shas','changed_paths','backup_upper_bytes','lease_token','deadline_enabled','deadline_active'},'PLAN_FIELDS')
+    _operator._validate_plan(plan); source=release['source']
+    need(d['target']==source['head'],'PLAN_TARGET_BINDING')
+    need(d['package_sha']==source['artifactRef']['sha256'],'PLAN_PACKAGE_BINDING')
+    need(d['reviewed_plan_sha']==release['reviewedPlanRef']['sha256'],'PLAN_REVIEW_BINDING')
+    need(d['target_config']==release['targetConfigRef']['sha256'],'PLAN_CONFIG_BINDING')
+    need(d['unit_shas']=={k:v['sha256'] for k,v in release['unitRefs'].items()},'PLAN_UNIT_BINDING')
+    candidates={r['sha256'] for r in source['nativeRows'] if r['path'].endswith('native_adapter.py')}
+    need(d['operator_sha'] in candidates,'PLAN_OPERATOR_BINDING')
+    base=capture_document(release['baseline'])
+    need(d['before']==base['snapshot'],'PLAN_BASELINE_BINDING')
+    need(d['backup_upper_bytes']>0 and len(set(d['changed_paths']))==len(d['changed_paths']),'PLAN_MUTATION_SCOPE')
+    need(re.fullmatch(r'[A-Za-z0-9._:-]{16,256}',d['lease_token'] or '') is not None,'PLAN_NONCE_BINDING')
+    return d
 
-
-def verify_source_closure():
-    """Verify every byte in the original 28-file closure and this adapter set."""
-    doc = json.loads(SOURCE_MANIFEST.read_bytes())
-    need(doc.get("nativeAllowed") is False and doc.get("formal") is False,
-         "SYNTHETIC_SOURCE_BOUNDARY_DRIFT")
-    rows = doc.get("files")
-    need(isinstance(rows, list) and len(rows) == doc.get("sourceFiles") == 28,
-         "SOURCE_CLOSURE_DRIFT")
-    normalized = []
-    for row in rows:
-        rel = row.get("path", "")
-        need(rel and not rel.startswith("/") and all(x not in ("", ".", "..") for x in rel.split("/")),
-             "SOURCE_PATH_SCOPE")
-        raw = (SOURCE / rel).read_bytes()
-        need(len(raw) == row.get("bytes") and _sha(raw) == row.get("sha256"), "SOURCE_BYTES_DRIFT")
-        normalized.append(row)
-    need(_sha(json.dumps(normalized, sort_keys=True, separators=(",", ":")).encode()) ==
-         json.loads(NATIVE_MANIFEST.read_bytes()).get("sourceRowsSha256"), "SOURCE_ROWS_DRIFT")
-    return _sha(SOURCE_MANIFEST.read_bytes())
-
-
-def capture_document(capture):
-    """Validate and copy the canonical five-field Capture."""
-    document = _guard._capture(capture)
-    _guard._validate(document)
-    return document
-
-
-class CheckedLease:
-    """A checked open-description lease; checks never acquire a lock."""
-    def __init__(self, path, *, token, owner_uid, source_subject):
-        self.path = Path(path)
-        self.token = token
-        self.owner_uid = owner_uid
-        self.source_subject = source_subject
-        self.fd = None
-        self.identity = None
-
-    def acquire(self):
-        need(self.fd is None and isinstance(self.token, str) and self.token, "LEASE_CONTEXT_NOT_NEW")
-        fd = os.open(self.path, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC | os.O_NOFOLLOW, 0o600)
-        try:
-            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            st = os.fstat(fd)
-            need(stat.S_ISREG(st.st_mode) and st.st_uid == self.owner_uid, "LEASE_ROOT_BINDING")
-            self.fd = fd
-            self.identity = (st.st_dev, st.st_ino, st.st_uid, st.st_gid)
-            self.check()
-        except BaseException:
-            os.close(fd)
-            raise
-        return self
-
-    def check(self):
-        need(self.fd is not None and self.identity is not None, "LEASE_NOT_HELD")
-        st = os.fstat(self.fd)
-        need((st.st_dev, st.st_ino, st.st_uid, st.st_gid) == self.identity, "LEASE_ORIGINAL_FD_CHANGED")
-        pst = self.path.stat(follow_symlinks=False)
-        need((pst.st_dev, pst.st_ino, pst.st_uid, pst.st_gid) == self.identity, "LEASE_PATH_CHANGED")
-        # Linux fdinfo reports locks owned by this exact open file description;
-        # unlike flock(), this cannot reacquire a released lock.
-        info = Path(f"/proc/self/fdinfo/{self.fd}").read_text()
-        need(any(line.startswith("lock:") and "FLOCK" in line and "WRITE" in line
-                 for line in info.splitlines()), "LEASE_FLOCK_NOT_HELD_BY_ORIGINAL_FD")
-        return {"tokenSha256": _sha(self.token.encode()), "source": self.source_subject,
-                "uid": self.owner_uid, "dev": st.st_dev, "ino": st.st_ino}
-
-    def close(self):
-        if self.fd is not None:
-            os.close(self.fd)
-            self.fd = None
-
+class _Boundary:
+    def __init__(self,session): self.session=session
+    def check(self,expected,phase,permit,lease,stage,*,lease_mode):
+        self.session._check_frozen(permit)
+        if lease_mode=='guard': lease.check(False)
+        elif lease_mode=='marker': lease.check(True)
+        elif lease_mode not in ('none','released'): raise Refused('LEASE_MODE_INVALID')
+        actual=self.session.collector.observe(phase)
+        need(_guard._semantic(capture_document(actual))==_guard._semantic(capture_document(expected)),'FULL_CAPTURE_DRIFT')
 
 class NativeSession:
-    """Composition of independently trusted gates, collector, lease and backend.
+    def __init__(self,*,config,release,plan,request,gate,collector,backend,operation='apply',monotonic=time.monotonic):
+        self.config,self.release=config,release; self.plan,self.request=plan,copy.deepcopy(request)
+        self.gate,self.collector,self.backend=gate,collector,backend; self.operation,self.monotonic=operation,monotonic
+        self._plan_frozen=_freeze(_plan_dict(plan)); self._request_frozen=_freeze(request); self._release_frozen=_freeze(dict(release))
+    def _check_frozen(self,permit):
+        need(_freeze(_plan_dict(self.plan))==self._plan_frozen and _freeze(self.request)==self._request_frozen and _freeze(dict(self.release))==self._release_frozen,'SESSION_BINDING_MUTATED')
+        self.gate.revalidate(permit,self.request)
+    def authorize(self):
+        permit=self.gate.authorize(copy.deepcopy(self.request))
+        need(isinstance(permit,Permit) and permit.bindings==self.request and type(permit.expires_monotonic) in (int,float) and not isinstance(permit.expires_monotonic,bool) and math.isfinite(permit.expires_monotonic),'RELEASE_PERMIT_INVALID')
+        self._check_frozen(permit); return permit
+    def capture_full(self,phase=None):
+        phase=self.collector.initial_phase() if phase is None else copy.deepcopy(phase); cap=self.collector.observe(phase); doc=capture_document(cap)
+        need(not doc['contract_gaps'] and set(doc['snapshot']['coverage'])==set(COVERAGE) and all(doc['snapshot']['coverage'].values()),'D1_CAPTURE_INCOMPLETE')
+        return cap,phase
+    def inspect(self): return self.collector.inspect()
+    def _replay(self,tx,before,phase,result):
+        expected,projected,last=before,phase,phase['sequence']
+        for outcome in result['outcomes']:
+            need(outcome['sequence']==last+1,'OUTCOME_SEQUENCE_INVALID')
+            intent=self.backend.read_intent(tx,outcome['sequence'],outcome['intentSha256'])
+            expected,projected=self.backend.predict(expected,projected,intent,outcome); last+=1
+        need(capture_document(expected)==capture_document(result['expected']) and projected==result['phase'],'STEP_REPLAY_MISMATCH')
+        return expected,projected
+    def execute(self):
+        need(self.operation=='apply','SESSION_OPERATION_MISMATCH'); validate_plan(self.plan,self.release,self.config); permit=self.authorize()
+        baseline,phase=self.capture_full(); need(_guard._semantic(capture_document(baseline))==_guard._semantic(capture_document(self.release['baseline'])),'APPROVED_BASELINE_DRIFT')
+        boundary=_Boundary(self); tx=self.backend.begin(self.plan,baseline,{'apply':permit},boundary=boundary); owner=self.config['owner']
+        lease=self.backend.checked_lease(tx,self.plan,owner['uid'],owner['gid'],_guard._digest(self.release['source'])); expected=baseline
+        actions=('guard-acquire','prepare-backup','marker-publish')+tuple(self.backend.actions(self.plan))+('commit-seal','marker-release','guard-close')
+        for action in actions:
+            self._check_frozen(permit); before,old=expected,phase
+            result=self.backend.step(tx,expected,phase,action,{'apply':permit},lease,boundary); expected,phase=self._replay(tx,before,old,result)
+            if result['status']!='DONE': return {'status':result['status'],'transaction':tx['id']}
+        boundary.check(expected,phase,permit,lease,'final',lease_mode='released'); return {'status':'COMMITTED','transaction':tx['id']}
+    def restore(self,transaction):
+        need(self.operation=='restore' and transaction==self.request['transaction'],'RESTORE_TRANSACTION_INVALID'); permit=self.authorize(); owner=self.config['owner']
+        lease=self.backend.restore_lease(transaction,owner['uid'],owner['gid'],_guard._digest(self.release['source']))
+        return self.backend.restore_owned(transaction,permit,lease,boundary=_Boundary(self))
 
-    ``gate`` owns release evidence loading and returns the canonical Permit.
-    ``collector`` returns a fresh canonical Capture on every call. ``backend``
-    owns the closed R13 action implementation and durable journal/backup.
-    """
-    def __init__(self, root, *, gate, collector, backend, source_subject,
-                 owner_uid, owner_gid, monotonic=time.monotonic):
-        self.root = Path(root)
-        need(self.root.is_absolute() and self.root.resolve() == self.root and (self.root / ".git").is_dir(),
-             "ROOT_REQUIRED")
-        need(type(owner_uid) is int and type(owner_gid) is int and owner_uid > 0 and owner_gid > 0,
-             "NONROOT_OWNER_REQUIRED")
-        need(re.fullmatch("[0-9a-f]{64}", source_subject or "") is not None, "SOURCE_SUBJECT_REQUIRED")
-        need(callable(getattr(gate, "authorize", None)), "TRUSTED_GATE_REQUIRED")
-        need(callable(collector) and backend is not None, "NATIVE_COMPOSITION_REQUIRED")
-        self.gate, self.collector, self.backend = gate, collector, backend
-        self.source_subject = source_subject
-        self.owner_uid, self.owner_gid = owner_uid, owner_gid
-        self.monotonic = monotonic
-        verify_source_closure()
-
-    def authorize(self, request):
-        """Return only the canonical R13 Permit, with all request fields bound."""
-        need(type(request) is dict and bool(request), "REQUEST_SCHEMA")
-        permit = self.gate.authorize(copy.deepcopy(request))
-        need(isinstance(permit, Permit) and permit.bindings == request and
-             type(permit.expires_monotonic) in (int, float) and
-             math.isfinite(permit.expires_monotonic) and
-             self.monotonic() < permit.expires_monotonic, "RELEASE_PERMIT_INVALID")
-        return permit
-
-    def capture_full(self):
-        verify_source_closure()
-        capture = self.collector()
-        document = capture_document(capture)
-        # Native collection may truthfully report gaps but may never authorize a
-        # mutation until D1 observes all coverage and no gaps.
-        need(document["receipt"]["evidence"] == "NATIVE_READ_ONLY_UNREVIEWED",
-             "NATIVE_CAPTURE_REQUIRED")
-        need(not document["contract_gaps"] and
-             set(document["snapshot"]["coverage"]) == set(COVERAGE) and
-             all(document["snapshot"]["coverage"].values()), "D1_CAPTURE_INCOMPLETE")
-        return capture, _guard._digest(document)
-
-    def _barrier(self, expected, permit, lease):
-        need(self.monotonic() < permit.expires_monotonic, "RELEASE_PERMIT_EXPIRED")
-        lease.check()
-        actual, _ = self.capture_full()
-        expected_doc = capture_document(expected)
-        actual_doc = capture_document(actual)
-        need(_guard._semantic(actual_doc) == _guard._semantic(expected_doc), "FULL_CAPTURE_DRIFT")
-        return actual
-
-    def execute(self, request):
-        need(type(request) is dict and set(request) == {"plan", "authorization"}, "REQUEST_SCHEMA")
-        plan = request["plan"]
-        permit = self.authorize(request["authorization"])
-        need(isinstance(plan, Plan), "PLAN_TYPE")
-        _operator._validate_plan(plan)
-        need(getattr(self.backend, "native", False) is True, "NATIVE_BACKEND_REQUIRED")
-        lease = self.backend.checked_lease(plan, self.owner_uid, self.owner_gid, self.source_subject)
-        try:
-            lease.acquire()
-            baseline, _ = self.capture_full()
-            self._barrier(baseline, permit, lease)
-            # Backend must make and verify the lossless backup and durable WAL
-            # before returning a transaction handle. No action has occurred yet.
-            tx = self.backend.prepare(plan, baseline, permit, lease)
-            need(type(tx) is dict and tx.get("backupVerified") is True and tx.get("walDurable") is True,
-                 "BACKUP_AND_WAL_REQUIRED")
-            expected = baseline
-            for action in self.backend.actions(plan):
-                self._barrier(expected, permit, lease)
-                predicted = self.backend.predict(expected, action)
-                need(isinstance(predicted, Capture), "FULL_CAPTURE_PREDICTION_REQUIRED")
-                self.backend.mutate(tx, action, lease)
-                self._barrier(predicted, permit, lease)
-                expected = predicted
-            self.backend.commit(tx, expected, lease)
-            return {"status": "COMMITTED", "transaction": tx["id"]}
-        except BaseException:
-            # Recovery is backend/WAL driven and only-owned CAS. Never guess a
-            # reverse checkout or blanket-restore runtime here.
-            if "tx" in locals():
-                self.backend.recover(tx, lease)
-            raise
-        finally:
-            lease.close()
-
-    def restore(self, request):
-        need(type(request) is dict and set(request) == {"transaction", "authorization"}, "REQUEST_SCHEMA")
-        permit = self.authorize(request["authorization"])
-        ref = request["transaction"]
-        need(type(ref) is str and re.fullmatch("[0-9a-f]{64}", ref) is not None,
-             "TRANSACTION_UNKNOWN")
-        lease = self.backend.restore_lease(ref, self.owner_uid, self.owner_gid, self.source_subject)
-        try:
-            lease.acquire()
-            return self.backend.restore_owned(ref, permit, lease, self.capture_full)
-        finally:
-            lease.close()
-
-
-def host_session():
-    """Load the one fixed, root-owned, hash-pinned host-local composition."""
-    try:
-        st = HOST_FACTORY.stat(follow_symlinks=False)
-        pin_st = HOST_FACTORY_PIN.stat(follow_symlinks=False)
-        need(st.st_uid == 0 and pin_st.st_uid == 0 and stat.S_IMODE(st.st_mode) & 0o022 == 0 and
-             stat.S_IMODE(pin_st.st_mode) & 0o022 == 0, "HOST_FACTORY_TRUST")
-        expected = HOST_FACTORY_PIN.read_text().strip()
-        raw = HOST_FACTORY.read_bytes()
-        need(re.fullmatch("[0-9a-f]{64}", expected or "") is not None and _sha(raw) == expected,
-             "HOST_FACTORY_PIN_DRIFT")
-        spec = importlib.util.spec_from_file_location("_jcv_friday_native_host", HOST_FACTORY)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        session = module.create_session(NativeSession=NativeSession)
-        need(isinstance(session, NativeSession), "HOST_FACTORY_SESSION_REQUIRED")
-        return session
-    except (FileNotFoundError, OSError, ValueError, Refused):
-        raise Refused("NATIVE_TRUST_WIRING_NOT_PROVISIONED") from None
+def _contracts(): return SimpleNamespace(Plan=Plan,Permit=Permit,Capture=Capture,Refused=Refused,guard=_guard,collector=_collector,operator=_operator)
+def host_session(release_id,plan_bytes,operation='apply',transaction=None):
+    modules=_modules(); contracts=_contracts(); trust=modules['native_trust']; cm=modules['native_capture']; tm=modules['native_transaction']
+    config=trust.load_host_config(contracts=contracts)
+    if operation=='restore':
+        loaded=tm.NativeBackend.load_transaction(config,contracts,transaction); release_id=loaded['releaseId']; original=loaded['applyEnvelopeBytes']; release=trust.verify_release(config,release_id,original,contracts=contracts); plan_doc=json.loads(original)['plan']
+    else:
+        release=trust.verify_release(config,release_id,plan_bytes,contracts=contracts); plan_doc=json.loads(plan_bytes)['plan']
+    plan=Plan(**{**plan_doc,'changed_paths':tuple(plan_doc['changed_paths'])})
+    request=trust.derive_request(plan,plan_file_sha256=release['planFileSha256'],release=release,operation=operation,transaction=transaction,contracts=contracts)
+    gate=trust.TrustedGate(config,contracts,release); collector=cm.NativeCapture(dict(config),contracts,dict(release)); backend=tm.NativeBackend(dict(config),contracts,release,collector)
+    return NativeSession(config=config,release=release,plan=plan,request=request,gate=gate,collector=collector,backend=backend,operation=operation)
