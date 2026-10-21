@@ -37,6 +37,7 @@ class Tests(unittest.TestCase):
         self.t=tempfile.TemporaryDirectory(); root=pathlib.Path(self.t.name); self.repo=root/'repo'; self.repo.mkdir()
         self.vault=root/'vault'; self.vault.mkdir(mode=0o700); (self.vault/'transactions').mkdir(mode=0o700); (self.repo/'data').mkdir()
         self.original=self.repo/'original.bin'; self.original.write_bytes(b'\x00original\xffbytes')
+        self.target=root/'target-config'; self.target.write_bytes(b'approved replacement')
         self.empty=self.repo/'empty'; self.empty.mkdir(); self.link=self.repo/'link'; self.link.symlink_to('original.bin')
         self.producer=self.repo/'producer.lock'; self.producer.write_bytes(b'')
         git_env={'HOME':str(root),'PATH':'/usr/bin:/bin','LC_ALL':'C',
@@ -59,10 +60,13 @@ class Tests(unittest.TestCase):
         self.config={'vaultRoot':str(self.vault),'repo':str(self.repo),'home':str(root),'identity':{'name':'PRIVATE_FIXTURE'},
                      'owner':{'name':'fixture','uid':self.uid,'gid':self.gid},
                      'producer':{'path':str(self.producer),'bytes':0,'sha256':hashlib.sha256(b'').hexdigest()},
-                     'markerPath':str(self.repo/'data/.production-tick.lock')}
+                     'markerPath':str(self.repo/'data/.production-tick.lock'),
+                     'configPath':str(self.original),'pinFile':str(self.repo/'pins.json'),
+                     'unitInstallDir':str(self.repo/'units')}
         self.release={'id':'PRIVATE-SYNTHETIC','source':{'head':'1'*40,'manifest':'2'*64,'pins':1,'exports':1,
                       'manifestRef':{'sha256':'2'*64}},
-                      '_private':{'planBytes':b'{"private":"apply"}'}}
+                      'targetConfigRef':{'path':str(self.target),'bytes':len(self.target.read_bytes()),
+                          'sha256':hashlib.sha256(self.target.read_bytes()).hexdigest()},'_private':{}}
         self.b=m.NativeBackend(self.config,contracts,self.release,None)
         def row(path,typ='file'):
             st=os.lstat(path); r={'type':typ,'mode':st.st_mode&0o7777,'uid':st.st_uid,'gid':st.st_gid,'dev':st.st_dev,'ino':st.st_ino}
@@ -74,6 +78,7 @@ class Tests(unittest.TestCase):
                  'repo:original.bin':row(self.original),'repo:empty':row(self.empty,'directory'),
                  'repo:link':row(self.link,'symlink'),'git:index':{**row(self.repo/'.git/index'),
                     'pathSha256':hashlib.sha256(str(self.repo/'.git/index').encode()).hexdigest()}}
+        catalog['config']=copy.deepcopy(catalog['repo:original.bin'])
         pins={'manifest':'0'*64,'config':'3'*64}; timers={x:{'enabled':i%2==0,'active':i%3==0,'lastTrigger':'n/a'} for i,x in enumerate(LANES)}
         snapshot={'repo':{'head':'0'*40},'source':{'manifest':'0'*64,'pins':1,'exports':1,'liveCommittedExact':True,'closureExact':True,'observedIndexLiveExact':True,'sourceDigest':'4'*64},
                   'config':'3'*64,'pins':{'disk':pins,'loaded':{x:copy.deepcopy(pins) for x in LANES}},'units':{},'timers':timers,
@@ -88,6 +93,10 @@ class Tests(unittest.TestCase):
         receipt['snapshotSha256']=Guard._digest(snapshot); receipt['catalogSha256']=Guard._digest({'catalog':catalog,**observations})
         self.plan=types.SimpleNamespace(before=copy.deepcopy(snapshot),target='1'*40,lease_token='secret',backup_upper_bytes=1024*1024,
                  deadline_enabled=True,deadline_active=True,changed_paths=('x',))
+        plan_doc=copy.deepcopy(vars(self.plan)); plan_doc['changed_paths']=list(plan_doc['changed_paths'])
+        self.release['_private']['planBytes']=json.dumps({'release':self.release['id'],'plan':plan_doc},
+            sort_keys=True,separators=(',',':')).encode()
+        self.b.release['_private']['planBytes']=self.release['_private']['planBytes']
         self.phase=self.b._phase_from_capture(self.cap,0)
         self.boundary=Boundary(); self.tx=self.b.begin(self.plan,self.cap,{'apply':object()},boundary=self.boundary)
         self.lease=self.b.checked_lease(self.tx,self.plan,self.uid,self.gid,'a'*64)
@@ -215,7 +224,7 @@ class Tests(unittest.TestCase):
     def test_14_load_returns_exact_envelope_expected_and_phase(self):
         self.run_step('guard-acquire'); self.run_step('prepare-backup')
         loaded=m.NativeBackend.load_transaction(self.config,contracts,self.tx['id'])
-        self.assertEqual(loaded['applyEnvelopeBytes'],b'{"private":"apply"}')
+        self.assertEqual(loaded['applyEnvelopeBytes'],self.release['_private']['planBytes'])
         self.assertEqual(Guard._capture(loaded['expected']),Guard._capture(self.cap))
         self.assertEqual(loaded['phase'],self.phase)
 
@@ -294,6 +303,25 @@ class Tests(unittest.TestCase):
         marker=pathlib.Path(self.config['markerPath']); marker.symlink_to('missing')
         with self.assertRaisesRegex(Refused,'STALE_MARKER_REQUIRES_OWNER'):
             self.b.restore_lease(self.tx['id'],self.uid,self.gid,'a'*64)
+
+    def test_30_file_apply_commit_fresh_restore_reinstates_original_inode(self):
+        original=(os.lstat(self.original).st_dev,os.lstat(self.original).st_ino,
+                  hashlib.sha256(self.original.read_bytes()).hexdigest())
+        for action in ('guard-acquire','prepare-backup','marker-publish',{'kind':'config'},
+                       'commit-seal','marker-release','guard-close'):
+            self.assertEqual(self.run_step(action)['status'],'DONE')
+        self.assertNotEqual(os.lstat(self.original).st_ino,original[1])
+        fresh=m.NativeBackend(self.config,contracts,self.release,None)
+        lease=fresh.restore_lease(self.tx['id'],self.uid,self.gid,'b'*64)
+        try:
+            result=fresh.restore_owned(self.tx['id'],object(),lease,boundary=self.boundary)
+            self.assertEqual(result['status'],'DONE')
+            self.assertEqual((os.lstat(self.original).st_dev,os.lstat(self.original).st_ino,
+                hashlib.sha256(self.original.read_bytes()).hexdigest()),original)
+            self.assertFalse(any(x.name.startswith('.restore-') for x in
+                (fresh._txdir(self.tx['id'])/'originals').iterdir()))
+        finally:
+            if lease.fd is not None: os.close(lease.fd); lease.fd=None
 
     def test_21_forged_guard_proof_is_rejected(self):
         intent=self.b.intent(self.tx,self.cap,self.phase,'guard-acquire')
