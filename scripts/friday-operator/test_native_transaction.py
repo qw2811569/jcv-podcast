@@ -36,10 +36,17 @@ class Tests(unittest.TestCase):
     def setUp(self):
         self.t=tempfile.TemporaryDirectory(); root=pathlib.Path(self.t.name); self.repo=root/'repo'; self.repo.mkdir()
         self.vault=root/'vault'; self.vault.mkdir(mode=0o700); (self.vault/'transactions').mkdir(mode=0o700); (self.repo/'data').mkdir()
-        (self.repo/'.git').mkdir(); (self.repo/'.git/index').write_bytes(b'RAW-INDEX')
         self.original=self.repo/'original.bin'; self.original.write_bytes(b'\x00original\xffbytes')
         self.empty=self.repo/'empty'; self.empty.mkdir(); self.link=self.repo/'link'; self.link.symlink_to('original.bin')
         self.producer=self.repo/'producer.lock'; self.producer.write_bytes(b'')
+        git_env={'HOME':str(root),'PATH':'/usr/bin:/bin','LC_ALL':'C',
+                 'GIT_CONFIG_NOSYSTEM':'1','GIT_CONFIG_GLOBAL':'/dev/null','GIT_OPTIONAL_LOCKS':'0'}
+        for args in [('init','--quiet'),('add','original.bin','link','producer.lock'),
+                     ('-c','user.name=Private Fixture','-c','user.email=fixture@invalid',
+                      'commit','--quiet','-m','private before')]:
+            subprocess.run(['/usr/bin/git','--no-optional-locks',*args],cwd=self.repo,
+                           env=git_env,check=True,capture_output=True)
+        self.original_index=(self.repo/'.git/index').read_bytes()
         self.uid=os.getuid() or 65534; self.gid=os.getgid() or 65534
         if os.getuid()==0: os.chown(self.producer,self.uid,self.gid); os.chown(self.repo/'data',self.uid,self.gid)
         if os.getuid()==0:
@@ -62,7 +69,8 @@ class Tests(unittest.TestCase):
             return r
         catalog={'repo:':row(self.repo,'directory'),'repo:data':row(self.repo/'data','directory'),
                  'repo:original.bin':row(self.original),'repo:empty':row(self.empty,'directory'),
-                 'repo:link':row(self.link,'symlink'),'git:index':row(self.repo/'.git/index')}
+                 'repo:link':row(self.link,'symlink'),'git:index':{**row(self.repo/'.git/index'),
+                    'pathSha256':hashlib.sha256(str(self.repo/'.git/index').encode()).hexdigest()}}
         pins={'manifest':'0'*64,'config':'3'*64}; timers={x:{'enabled':i%2==0,'active':i%3==0,'lastTrigger':'n/a'} for i,x in enumerate(LANES)}
         snapshot={'repo':{'head':'0'*40},'source':{'manifest':'0'*64,'pins':1,'exports':1,'liveCommittedExact':True,'closureExact':True,'observedIndexLiveExact':True,'sourceDigest':'4'*64},
                   'config':'3'*64,'pins':{'disk':pins,'loaded':{x:copy.deepcopy(pins) for x in LANES}},'units':{},'timers':timers,
@@ -185,7 +193,7 @@ class Tests(unittest.TestCase):
             manifest=json.load(t.extractfile('MANIFEST.json'))
             bykey={x['key']:n for n,x in enumerate(manifest['entries'])}
             self.assertEqual(t.extractfile(f"objects/{bykey['repo:original.bin']}").read(),b'\x00original\xffbytes')
-            self.assertEqual(t.extractfile(f"objects/{bykey['git:index']}").read(),b'RAW-INDEX')
+            self.assertEqual(t.extractfile(f"objects/{bykey['git:index']}").read(),self.original_index)
             self.assertTrue(members[f"objects/{bykey['repo:empty']}"].isdir())
             self.assertTrue(members[f"objects/{bykey['repo:link']}"].issym())
             self.assertEqual(members[f"objects/{bykey['repo:link']}"].linkname,'original.bin')
@@ -240,6 +248,15 @@ class Tests(unittest.TestCase):
         self.assertEqual(intent['authority']['desired']['producerPath'],str(self.producer))
         self.assertEqual(intent['authority']['leaseModeBefore'],'none')
         self.assertEqual(intent['authority']['leaseModeAfter'],'guard')
+
+    def test_25_ignored_marker_refuses_before_publishing_or_sealing_intent(self):
+        (self.repo/'.git/info/exclude').write_text('/data/.production-tick.lock\n')
+        self.run_step('guard-acquire'); self.run_step('prepare-backup')
+        before=len(self.b._records(self.tx['id']))
+        with self.assertRaisesRegex(Refused,'MARKER_GIT_IGNORED'):
+            self.run_step('marker-publish')
+        self.assertFalse(pathlib.Path(self.config['markerPath']).exists())
+        self.assertEqual(len(self.b._records(self.tx['id'])),before)
 
     def test_21_forged_guard_proof_is_rejected(self):
         intent=self.b.intent(self.tx,self.cap,self.phase,'guard-acquire')

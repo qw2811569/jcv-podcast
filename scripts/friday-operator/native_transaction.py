@@ -388,6 +388,8 @@ class NativeBackend:
                               "markerPath":str(Path(self.config["markerPath"])),"sourceSubject":
                               (owned.source if owned is not None else
                                (doc["snapshot"].get("lease") or {}).get("sourceSubject"))}}
+        if kind == "marker-publish":
+            authority["desired"]["markerGit"] = self._marker_git_preflight(expected)
         value={"schema":"friday-native-intent/v1","transaction":tx["id"],"sequence":sequence,
                "kind":kind,"action":_copy(action),"beforeSubject":phase["expectedCaptureSubject"],
                "authority":authority}
@@ -411,7 +413,10 @@ class NativeBackend:
             row=lease.acquire_guard(); effects,proof=self._owned_guard_effects(baseline,lease,True); proof["producer"]=row
         elif kind=="marker-publish":
             self._verify_backup_proof(tx)
+            self._need(intent["authority"]["desired"].get("markerGit")=="untracked",
+                       "MARKER_GIT_CLASS_DRIFT")
             row=lease.publish(); effects,proof=self._owned_marker_effects(baseline,lease,True); proof["marker"]=row
+            proof["markerGit"]="untracked"
         elif kind=="marker-release":
             row=lease.release_marker(); effects,proof=self._owned_marker_effects(baseline,lease,False); proof["removed"]=row
         elif kind=="guard-close":
@@ -486,6 +491,41 @@ class NativeBackend:
                 self._effect("private_observations","kernelLocks",
                              doc["private_observations"]["kernelLocks"],kernel)], {
                     "kernelLock":_copy(lease.guard_delta["kernelLock"])}
+
+    def _marker_git_preflight(self, expected):
+        """Refuse unsupported tracked/ignored markers before sealing or writing."""
+        doc=self.contracts.guard._capture(expected)
+        try:
+            rel=str(Path(self.config["markerPath"]).relative_to(self.config["repo"]))
+            index=self._catalog_path("git:index")
+            before={**self._path_row(index),"pathSha256":_sha(str(index).encode())}
+        except (OSError,ValueError) as exc:
+            raise self.Refused("MARKER_GIT_INDEX_DRIFT") from exc
+        self._need(before==doc["private_catalog"].get("git:index"),"MARKER_GIT_INDEX_DRIFT")
+        owner=self.config["owner"]; uid=owner["uid"]; gid=owner["gid"]
+        self._need(type(uid) is int and uid>0 and type(gid) is int and gid>0,"NONZERO_OWNER_REQUIRED")
+        self._need(os.geteuid()==0 or (os.geteuid(),os.getegid())==(uid,gid),"MARKER_GIT_OWNER")
+        env={"HOME":self.config["home"],"PATH":"/usr/bin:/bin","LANG":"C.UTF-8","LC_ALL":"C.UTF-8",
+             "GIT_CONFIG_NOSYSTEM":"1","GIT_CONFIG_GLOBAL":"/dev/null","GIT_OPTIONAL_LOCKS":"0",
+             "GIT_TERMINAL_PROMPT":"0"}
+        def demote():
+            os.setgroups([]); os.setgid(gid); os.setuid(uid)
+        prefix=("/usr/bin/git","--no-optional-locks","-c","core.fsmonitor=false",
+                "-c","core.hooksPath=/dev/null","-c","filter.lfs.required=false","-c","diff.external=")
+        def query(args):
+            try:
+                cp=subprocess.run((*prefix,*args),cwd=self.config["repo"],env=env,
+                    stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
+                    timeout=10,close_fds=True,preexec_fn=demote if os.geteuid()==0 else None)
+                current={**self._path_row(index),"pathSha256":_sha(str(index).encode())}
+                self._need(current==before,"MARKER_GIT_INDEX_DRIFT")
+            except (OSError,subprocess.TimeoutExpired) as exc:
+                raise self.Refused("MARKER_GIT_QUERY_FAILED") from exc
+            self._need(cp.returncode in (0,1),"MARKER_GIT_QUERY_FAILED")
+            return cp.returncode
+        self._need(query(("ls-files","--error-unmatch","--",rel))==1,"MARKER_GIT_TRACKED")
+        self._need(query(("check-ignore","--no-index","--quiet","--",rel))==1,"MARKER_GIT_IGNORED")
+        return "untracked"
 
     def _owned_marker_effects(self, expected, lease, publish):
         doc=self.contracts.guard._capture(expected); snap=doc["snapshot"]
@@ -762,9 +802,10 @@ class NativeBackend:
                    {(p.get("field"),p.get("path")) for p in outcome["effects"]}==scope,
                    "OUTCOME_EFFECT_SCOPE")
         authority=intent.get("authority")
+        desired_keys={"pid","producerPath","markerPath","sourceSubject"}
+        if intent["kind"]=="marker-publish": desired_keys.add("markerGit")
         self._need(type(authority) is dict and set(authority)=={"effects","leaseModeBefore","leaseModeAfter","desired"} and
-                   type(authority["desired"]) is dict and set(authority["desired"])==
-                   {"pid","producerPath","markerPath","sourceSubject"},
+                   type(authority["desired"]) is dict and set(authority["desired"])==desired_keys,
                    "SEALED_INTENT_INVALID")
         desired=authority["desired"]
         self._need(desired["pid"]==os.getpid() and desired["producerPath"]==self.config["producer"]["path"] and
@@ -798,7 +839,8 @@ class NativeBackend:
         elif intent["kind"]=="marker-publish":
             lease_after=outcome["effects"][0].get("after")
             self._need(type(lease_after) is dict and lease_after.get("state")=="marker" and
-                       proof.get("marker")==lease_after.get("marker") and type(proof.get("process")) is dict,
+                       proof.get("marker")==lease_after.get("marker") and type(proof.get("process")) is dict and
+                       desired.get("markerGit")==proof.get("markerGit")=="untracked",
                        "OUTCOME_PROOF_INVALID")
         elif intent["kind"]=="marker-release":
             self._need(type(proof.get("removed")) is dict and type(proof.get("process")) is dict,"OUTCOME_PROOF_INVALID")
@@ -823,6 +865,11 @@ class NativeBackend:
         if kind=="marker-publish":
             self._need((self._txdir(tx["id"])/"backup-proof.json").is_file(),"BACKUP_NOT_VERIFIED")
         intent=self.intent(tx,expected,phase,action); kind=intent["kind"]
+        if kind=="marker-publish":
+            # Read-only classification precedes the fresh authority barrier;
+            # it must not consume permit lifetime between that check and write.
+            self._need(self._marker_git_preflight(expected)==intent["authority"]["desired"]["markerGit"],
+                       "MARKER_GIT_CLASS_DRIFT")
         before_mode={"guard-acquire":"none","marker-publish":"guard","marker-release":"marker","guard-close":"guard"}.get(kind,"marker" if kind not in ("prepare-backup",) else "guard")
         permit=permits.get("recovery" if str(kind).startswith("restore") else "apply") if isinstance(permits,dict) else permits
         boundary.check(expected,phase,permit,lease,"before:"+kind,lease_mode=before_mode)
