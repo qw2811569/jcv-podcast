@@ -137,6 +137,27 @@ def _ff_child_row(path):
     raise ValueError("artifact type")
 
 
+def _ff_git_paths(repo):
+    """Resolve only the fixed, preflighted metadata paths affected by FF."""
+    gitdir=Path(repo)/".git"
+    if not gitdir.is_dir() or gitdir.is_symlink() or (gitdir/"commondir").exists():
+        raise ValueError("layout")
+    raw=(gitdir/"HEAD").read_bytes()
+    if len(raw)>4096 or not raw.endswith(b"\n"): raise ValueError("head")
+    paths={"git:HEAD":gitdir/"HEAD","git:index":gitdir/"index",
+           "git:logs-HEAD":gitdir/"logs/HEAD","git:ORIG_HEAD":gitdir/"ORIG_HEAD",
+           "git:packed-refs":gitdir/"packed-refs"}
+    if raw.startswith(b"ref: "):
+        ref=raw[5:-1].decode("ascii")
+        if not re.fullmatch(r"refs/heads/[A-Za-z0-9][A-Za-z0-9._/-]*",ref) or ".." in ref or "//" in ref or ref.endswith(("/",".lock")):
+            raise ValueError("head")
+        paths.update({"git:branch-ref":gitdir/ref,"git:logs-branch":gitdir/"logs"/ref})
+    elif _SHA40.fullmatch(raw[:-1].decode("ascii","ignore")):
+        pass
+    else: raise ValueError("head")
+    return paths
+
+
 def _ff_sealed_child(payload, source_sha):
     owner=payload["owner"]
     if (os.getuid()==0 or os.geteuid()==0 or os.getuid()!=owner["uid"] or
@@ -147,6 +168,24 @@ def _ff_sealed_child(payload, source_sha):
          "GIT_OPTIONAL_LOCKS":"0","GIT_ATTR_NOSYSTEM":"1"}
     argv=["/usr/bin/git","-c","core.hooksPath=/dev/null","-c","core.fsmonitor=false",
           "-c","credential.helper=","-c","diff.external=","-c","gc.auto=0","-c","maintenance.auto=false","merge","--ff-only","--no-edit",payload["target"]]
+    # The parent supplies names only as a redundant binding.  The child derives
+    # all Git metadata paths from the approved repository, never from a caller.
+    derived=_ff_git_paths(payload["repo"])
+    for key,path in derived.items():
+        if key in payload["paths"] and payload["paths"][key]!=str(path):
+            raise ValueError("path")
+    # Durable custody is a hardlink.  Break that link inside the controlled
+    # child before Git can append a reflog or rewrite an index in place; the
+    # original inode then remains immutable in the vault for undo.
+    for path in derived.values():
+        if not os.path.exists(path) or not stat.S_ISREG(os.lstat(path).st_mode): continue
+        st=os.lstat(path)
+        temporary=path.with_name(".ff-cow-"+str(os.getpid())+"-"+os.urandom(8).hex())
+        fd=os.open(temporary,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,stat.S_IMODE(st.st_mode))
+        try:
+            _write_all(fd,Path(path).read_bytes());os.fchmod(fd,stat.S_IMODE(st.st_mode));os.fsync(fd)
+        finally:os.close(fd)
+        os.replace(temporary,path);_fsync_dir(path.parent)
     cp=subprocess.run(argv,cwd=payload["repo"],env=env,stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=payload["timeout"],close_fds=True)
     if cp.returncode: raise ValueError("merge")
@@ -1111,7 +1150,12 @@ class NativeBackend:
                    _sha(index_rows_raw)==snap["dirty"]["trackedIndexSha"] and
                    before_index=={p:{"mode":r["mode"],"blob":r["blob"]} for p,r in beforetree.items()},
                    "FF_INDEX_BEFORE_DRIFT")
-        keys={"git:index"}
+        try: metadata=_ff_git_paths(self.config["repo"])
+        except (OSError,ValueError,UnicodeError) as exc: raise self.Refused("GIT_LAYOUT_UNSUPPORTED") from exc
+        keys=set(metadata)
+        # The Capture, not a current-path discovery, approves the complete
+        # namespace (including explicit absence).
+        self._need(all(key in doc["private_catalog"] for key in keys),"FF_GIT_METADATA_INCOMPLETE")
         for path in touched:
             keys.add("repo:"+path)
             parent=Path(path).parent
@@ -1132,6 +1176,8 @@ class NativeBackend:
         self._need(index_mode in (0o644,0o664),"FF_MODE_POLICY_UNSUPPORTED")
         child_umask=0o022 if index_mode==0o644 else 0o002
         modes={"git:index":index_mode}
+        for key in metadata:
+            if key!="git:index":modes[key]=doc["private_catalog"][key].get("mode")
         parents={str(Path(p).parent) for p in rows}
         parents={str(Path(*Path(p).parts[:i])) for p in parents for i in range(1,len(Path(p).parts)+1) if p!="."}
         for key in keys:
@@ -1164,6 +1210,12 @@ class NativeBackend:
                 self._need(row.get("type")=="file" and (row.get("uid"),row.get("gid"))==
                            (owner["uid"],owner["gid"]) and row.get("mode")==declared["modes"][key],
                            "FF_AFTER_ARTIFACT_DRIFT")
+                continue
+            if key.startswith("git:"):
+                # Git may replace these files atomically. Their bytes and full
+                # identity are sealed by the child; semantic constraints below
+                # ensure the ref cannot escape the approved FF.
+                self._need(row.get("type") in ("file","ABSENT"),"FF_AFTER_ARTIFACT_DRIFT")
                 continue
             rel=key[5:]; target=declared["rows"].get(rel)
             if target is not None:
@@ -1508,12 +1560,18 @@ class NativeBackend:
                 "marker":_copy(lease.marker) if state=="marker" else None}
 
     def _catalog_path(self, key):
-        if key == "git:index":
+        git_parents={"git-parent:root":".","git-parent:refs":"refs",
+                     "git-parent:heads":"refs/heads","git-parent:logs":"logs",
+                     "git-parent:logs-heads":"logs/refs/heads"}
+        if key in git_parents:
             git=Path(self.config["repo"])/".git"
-            if git.is_file():
-                line=git.read_text().strip(); self._need(line.startswith("gitdir: "),"GITDIR_INVALID")
-                git=(Path(self.config["repo"])/line[8:]).resolve()
-            return git/"index"
+            self._need(git.is_dir() and not git.is_symlink(),"GITDIR_INVALID")
+            return git/git_parents[key]
+        if key.startswith("git:"):
+            try: paths=_ff_git_paths(self.config["repo"])
+            except (OSError,ValueError,UnicodeError) as exc: raise self.Refused("GITDIR_INVALID") from exc
+            self._need(key in paths and paths[key] is not None,"CATALOG_PATH_INVALID")
+            return paths[key]
         if key.startswith("repo:"):
             rel=Path(key[5:]); self._need(not rel.is_absolute() and ".." not in rel.parts,"CATALOG_PATH_INVALID")
             return Path(self.config["repo"]) / rel
@@ -1748,7 +1806,8 @@ class NativeBackend:
                     history=self._restore_histories.get(intent["transaction"])
                     self._need(type(history) is dict and "baseline" in history,"RESTORE_BASELINE_INVALID")
                     original_catalog=self.contracts.guard._capture(history["baseline"])["private_catalog"]
-                if original_catalog.get(patch["path"])=={"type":"ABSENT"}:
+                if (original_catalog.get(patch["path"])=={"type":"ABSENT"} or
+                        patch["path"].startswith("git:")):
                     target[keys[-1]]={"type":"ABSENT"}
                 else:target.pop(keys[-1],None)
             else: target[keys[-1]]=_copy(patch["after"])
@@ -2024,6 +2083,14 @@ class NativeBackend:
         original=self._restore_original(tx["id"],intent["action"])
         inverse=[self._effect(p["field"],p["path"],p["after"],p["before"])
                  for p in reversed(original["effects"])]
+        # One FF restore is atomic with respect to authorization: establish
+        # every owned after-image before relinking even the first original.
+        for patch in inverse:
+            if patch["field"]!="private_catalog":continue
+            live=self._path_row(self._catalog_path(patch["path"]))
+            wanted=patch["before"]
+            if patch["path"]=="git:index":wanted={k:v for k,v in wanted.items() if k!="pathSha256"}
+            self._need(live==wanted,"FILE_AFTER_IMAGE_CAS")
         restored_paths={}
         for patch in inverse:
             if patch["field"]=="private_catalog":
@@ -2033,8 +2100,22 @@ class NativeBackend:
                                self._path_row(Path(physical))==patch["after"],
                                "DUPLICATE_PRESENTATION_INVALID")
                 else:
-                    restored_paths[physical]=self._restore_catalog_object(
-                        tx["id"],patch["path"],patch["before"],patch["after"],intent["sequence"],expected=expected)
+                    current,original_row=patch["before"],patch["after"]
+                    if current==original_row:
+                        self._need(self._path_row(Path(physical))==current,"FILE_AFTER_IMAGE_CAS")
+                        restored_paths[physical]=patch["after"]
+                        continue
+                    if patch["path"]=="git:index":
+                        # pathSha256 binds the derived pathname presentation;
+                        # the generic inode restorer intentionally compares only
+                        # filesystem rows and custody manifests.
+                        current={k:v for k,v in current.items() if k!="pathSha256"}
+                        original_row={k:v for k,v in original_row.items() if k!="pathSha256"}
+                    # Capture may explicitly carry ABSENT path bindings; the
+                    # custody manifest has no inode row for those entries.
+                    self._restore_catalog_object(tx["id"],patch["path"],current,original_row,
+                                                 intent["sequence"],expected=expected)
+                    restored_paths[physical]=patch["after"]
         return inverse,{"fileCAS":True,"originalSequence":original["sequence"],
                         "originalIntentSha256":original["intentSha256"]}
 
@@ -2126,10 +2207,21 @@ class NativeBackend:
         self._restore_histories[ref]=history
         self._need(history["state"] in ("COMMITTED","MUTATING","COMMITTING","NEW"),"RESTORE_NOT_COMMITTED")
         self._need(not any(x["kind"]=="restore-step" for x in history["outcomes"]),"RESTORE_ALREADY_STARTED")
-        unsupported={"ff","reload","timer"}
+        unsupported={"reload","timer"}
         blockers=sorted({x["kind"] for x in history["outcomes"] if x["kind"] in unsupported})
         self._need(not blockers,"RESTORE_UNSUPPORTED_"+"_".join(x.upper() for x in blockers))
-        reversible={"config","pins","unit"}
+        baseline_catalog=self.contracts.guard._capture(history["baseline"])["private_catalog"]
+        for outcome in (x for x in history["outcomes"] if x["kind"]=="ff"):
+            try:
+                required=set(_ff_git_paths(self.config["repo"]))
+            except (OSError,ValueError,UnicodeError) as exc:
+                raise self.Refused("RESTORE_FF_LAYOUT_UNSUPPORTED") from exc
+            described={p.get("path") for p in outcome.get("effects",())
+                       if p.get("field")=="private_catalog" and str(p.get("path","")).startswith("git:")}
+            witness=self._ff_witnesses.get((ref,outcome["sequence"],outcome["intentSha256"]))
+            self._need(required==described and required <= set(baseline_catalog) and witness is not None,
+                       "RESTORE_FF_HISTORY_INCOMPLETE")
+        reversible={"config","pins","unit","ff"}
         return tuple({"kind":"restore-step","originalSequence":x["sequence"],
                       "originalIntentSha256":x["intentSha256"]}
                      for x in reversed(history["outcomes"]) if x["kind"] in reversible)

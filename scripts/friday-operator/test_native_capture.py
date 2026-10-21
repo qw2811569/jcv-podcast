@@ -215,7 +215,7 @@ class NativeCaptureTests(unittest.TestCase):
             self.assertEqual(rows["empty"]["type"], "directory")
 
     def test_row_does_not_lie_that_permission_failure_is_absent(self):
-        fake = types.SimpleNamespace(inventory=mock.Mock(side_effect=PermissionError()))
+        fake = types.SimpleNamespace(Refused=collector.Refused, inventory=mock.Mock(side_effect=PermissionError()))
         with self.assertRaises(PermissionError):
             capture_mod._row("/private", fake)
 
@@ -281,6 +281,7 @@ class NativeCaptureTests(unittest.TestCase):
         with tempfile.TemporaryDirectory(dir="/tmp") as td:
             repo=Path(td); (repo/".git/hooks").mkdir(parents=True)
             (repo/".git/config").write_text("[core]\n\trepositoryformatversion = 0\n")
+            (repo/".git/HEAD").write_text("ref: refs/heads/private-fixture\n")
             sample=repo/".git/hooks/pre-commit.sample"; sample.write_text("#!/bin/sh\n"); sample.chmod(0o755)
             cfg={"repo":str(repo),"home":td,"owner":{"name":"n","uid":1,"gid":1}}
             reader=capture_mod._RealReader(cfg,contracts,{})

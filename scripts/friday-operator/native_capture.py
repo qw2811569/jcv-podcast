@@ -164,6 +164,17 @@ def _row(path, collector):
         rows = collector.inventory(Path(path))
     except FileNotFoundError:
         return {"type": "ABSENT"}
+    except collector.Refused as error:
+        # The pinned collector wraps ENOENT as READ_GAP. Disambiguate only an
+        # actually missing leaf under a physically opened parent; permission,
+        # parent, race and every other read gap remain refusals.
+        if str(error)!="READ_GAP":raise
+        path=Path(path);parent=collector._open_dir(path.parent)
+        try:
+            try:os.stat(path.name,dir_fd=parent,follow_symlinks=False)
+            except FileNotFoundError:return {"type":"ABSENT"}
+        finally:os.close(parent)
+        raise
     return rows[""]
 
 
@@ -288,6 +299,38 @@ class _RealReader:
                 _need(not (p.is_file() and os.access(p, os.X_OK) and
                            not p.name.endswith(".sample")), "GIT_HOOKS_ACTIVE",
                       self.contracts.Refused)
+
+        # FF is deliberately a closed metadata transaction.  Layouts which can
+        # redirect the index/ref/reflog writes outside this physical gitdir are
+        # not guessed at (linked worktrees, split/shared indexes, alternates and
+        # unusual ref backends all need their own policy).
+        _need(not (gitdir / "commondir").exists() and not (gitdir / "sharedindex").exists(),
+              "GIT_LAYOUT_UNSUPPORTED", self.contracts.Refused)
+        head = self._read(gitdir / "HEAD")
+        _need(len(head) <= 4096 and head.endswith(b"\n"), "GIT_HEAD_UNSAFE",
+              self.contracts.Refused)
+        if head.startswith(b"ref: "):
+            try: ref = head[5:-1].decode("ascii")
+            except UnicodeError as exc: raise self.contracts.Refused("GIT_HEAD_UNSAFE") from exc
+            _need(re.fullmatch(r"refs/heads/[A-Za-z0-9][A-Za-z0-9._/-]*", ref) is not None
+                  and ".." not in ref and "//" not in ref and not ref.endswith(("/", ".lock")),
+                  "GIT_HEAD_UNSAFE", self.contracts.Refused)
+        else:
+            _need(_SHA40.fullmatch(head[:-1].decode("ascii", "ignore")) is not None,
+                  "GIT_HEAD_UNSAFE", self.contracts.Refused)
+
+    def _git_metadata(self):
+        """Return the fixed FF metadata namespace and its physical paths."""
+        gitdir=self.repo/".git"; head=self._read(gitdir/"HEAD")
+        symbolic=head.startswith(b"ref: ")
+        ref=head[5:-1].decode("ascii") if symbolic else None
+        paths={"git:HEAD":gitdir/"HEAD", "git:index":gitdir/"index",
+               "git:logs-HEAD":gitdir/"logs/HEAD", "git:ORIG_HEAD":gitdir/"ORIG_HEAD",
+               "git:packed-refs":gitdir/"packed-refs"}
+        if symbolic:
+            paths["git:branch-ref"]=gitdir/ref
+            paths["git:logs-branch"]=gitdir/"logs"/ref
+        return paths
 
     def _ambient_git_configs(self):
         return (Path("/etc/gitconfig"), Path(self.c["home"]) / ".gitconfig",
@@ -621,6 +664,22 @@ class _RealReader:
             index_path,rawindex,index_row=self._index_witness
             catalog["git:index"]={**index_row,
                 "pathSha256":hashlib.sha256(str(index_path).encode()).hexdigest()}
+            # Preserve explicit ABSENT versus omission for every member of the
+            # closed FF metadata set.  Custody therefore archives the exact raw
+            # bytes/inodes of existing refs and reflogs, not just their values.
+            for key,path in self._git_metadata().items():
+                if key == "git:index": continue
+                row=_row(path,C)
+                catalog[key]=row
+            gitdir=repo/".git"
+            for key,path in {"git-parent:root":gitdir,
+                             "git-parent:refs":gitdir/"refs",
+                             "git-parent:heads":gitdir/"refs/heads",
+                             "git-parent:logs":gitdir/"logs",
+                             "git-parent:logs-heads":gitdir/"logs/refs/heads"}.items():
+                row=_row(path,C)
+                _need(row.get("type")=="directory","GIT_LAYOUT_UNSUPPORTED",self.contracts.Refused)
+                catalog[key]=row
             dirty["indexSha"]=hashlib.sha256(rawindex).hexdigest()
             lease=self._observed_lease(phase["lease"])
             repo_stat=os.stat(repo); sv=os.statvfs(repo)

@@ -84,6 +84,11 @@ class RealGitFF(unittest.TestCase):
         self.release={'id':'PRIVATE-SYNTHETIC','source':source}
         index=self.repo/'.git/index'; tracked=git('ls-files','-z','--stage').stdout
         status={}; catalog={'repo:':dir_row(self.repo),'git:index':{**file_row(index),'pathSha256':hashlib.sha256(str(index).encode()).hexdigest()}}
+        for key,path in m._ff_git_paths(self.repo).items():
+            if key!='git:index': catalog[key]=file_row(path) if path.exists() else {'type':'ABSENT'}
+        for key,rel in {'git-parent:root':'.','git-parent:refs':'refs','git-parent:heads':'refs/heads',
+                        'git-parent:logs':'logs','git-parent:logs-heads':'logs/refs/heads'}.items():
+            catalog[key]=dir_row(self.repo/'.git'/rel)
         for p in self.repo.rglob('*'):
             if '.git' in p.parts: continue
             rel=str(p.relative_to(self.repo)); catalog['repo:'+rel]=dir_row(p) if p.is_dir() else file_row(p)
