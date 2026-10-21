@@ -15,6 +15,9 @@ import io
 import os
 from pathlib import Path
 import re
+import sys
+import struct
+import signal
 import stat
 import subprocess
 import tarfile
@@ -27,6 +30,8 @@ _SPECIAL = ("guard-acquire", "prepare-backup", "marker-publish", "commit-seal",
 _SHA40 = re.compile(r"[0-9a-f]{40}\Z")
 _SHA64 = re.compile(r"[0-9a-f]{64}\Z")
 _RESERVE = 4 * 1024 ** 3
+_FF_CHILD_SCHEMA = "friday-native-ff-child/v1"
+_FF_CHILD_MAX = 16 * 1024 * 1024
 
 
 def _canon(value):
@@ -69,6 +74,99 @@ def _fsync_dir(path):
         os.fsync(fd)
     finally:
         os.close(fd)
+
+
+def _index_structure(raw):
+    """Validate the complete index envelope, not merely its stage-0 view."""
+    if len(raw) < 32 or raw[:4] != b"DIRC" or hashlib.sha1(raw[:-20]).digest() != raw[-20:]:
+        raise ValueError("index checksum")
+    version, count = struct.unpack(">II", raw[4:12])
+    if version not in (2, 3):
+        raise ValueError("index version")
+    pos = 12; entries = []
+    for _ in range(count):
+        start = pos
+        if pos + 62 > len(raw) - 20: raise ValueError("index entry")
+        fields = struct.unpack(">10I20sH", raw[pos:pos + 62]); flags = fields[-1]; pos += 62
+        # assume-valid, extended flags, and non-stage-zero entries are outside
+        # this primitive's closed transition policy.
+        if flags & 0x8000 or flags & 0x4000 or flags & 0x3000: raise ValueError("index flags")
+        end = raw.find(b"\0", pos, len(raw) - 20)
+        if end < 0: raise ValueError("index path")
+        name = raw[pos:end]
+        if not name or b"\0" in name: raise ValueError("index path")
+        try: path = name.decode("utf-8", "strict")
+        except UnicodeError as exc: raise ValueError("index path") from exc
+        if (flags & 0xfff) != min(len(name), 0xfff): raise ValueError("index length")
+        pos = start + ((end + 1 - start + 7) & ~7)
+        if pos > len(raw) - 20: raise ValueError("index padding")
+        entries.append({"path": path, "mode": "%06o" % fields[6],
+                        "blob": fields[10].hex(), "flags": flags})
+    extensions = []
+    while pos < len(raw) - 20:
+        if pos + 8 > len(raw) - 20: raise ValueError("index extension")
+        sig = raw[pos:pos + 4]; size = struct.unpack(">I", raw[pos + 4:pos + 8])[0]; pos += 8
+        if pos + size > len(raw) - 20 or sig not in (b"TREE",):
+            raise ValueError("index extension")
+        extensions.append({"signature": sig.decode("ascii"), "sha256": _sha(raw[pos:pos + size]), "bytes": size})
+        pos += size
+    if pos != len(raw) - 20: raise ValueError("index trailer")
+    return {"version": version, "entries": entries, "extensions": extensions,
+            "checksum": raw[-20:].hex(), "sha256": _sha(raw), "bytes": len(raw)}
+
+
+def _ff_source_bytes():
+    bundle = globals().get("_VERIFIED_BUNDLE")
+    if bundle is not None:
+        raw = bundle.get("native_transaction.py")
+        if isinstance(raw, bytes): return raw
+        raise RuntimeError("FF_CHILD_SOURCE_UNAVAILABLE")
+    # Source-tree execution is allowed only when it is already non-root.  Root
+    # production must be descended from native_entry's immutable bundle.
+    if os.geteuid() == 0: raise RuntimeError("FF_CHILD_SOURCE_UNAVAILABLE")
+    return Path(__file__).read_bytes()
+
+
+def _ff_child_row(path):
+    st = os.lstat(path); common = {"mode": stat.S_IMODE(st.st_mode), "uid": st.st_uid,
+        "gid": st.st_gid, "dev": st.st_dev, "ino": st.st_ino}
+    if stat.S_ISREG(st.st_mode):
+        raw = Path(path).read_bytes(); return {"type":"file", **common, "bytes":len(raw), "sha256":_sha(raw)}
+    if stat.S_ISDIR(st.st_mode): return {"type":"directory", **common}
+    if stat.S_ISLNK(st.st_mode): return {"type":"symlink", **common, "target":os.readlink(path)}
+    raise ValueError("artifact type")
+
+
+def _ff_sealed_child(payload, source_sha):
+    owner=payload["owner"]
+    if (os.getuid()==0 or os.geteuid()==0 or os.getuid()!=owner["uid"] or
+            os.getgid()!=owner["gid"] or os.getgroups()): raise ValueError("privilege")
+    os.umask(payload["umask"])
+    env={"HOME":payload["home"],"PATH":"/usr/bin:/bin","LANG":"C","LC_ALL":"C",
+         "GIT_CONFIG_NOSYSTEM":"1","GIT_CONFIG_GLOBAL":"/dev/null","GIT_TERMINAL_PROMPT":"0",
+         "GIT_OPTIONAL_LOCKS":"0","GIT_ATTR_NOSYSTEM":"1"}
+    argv=["/usr/bin/git","-c","core.hooksPath=/dev/null","-c","core.fsmonitor=false",
+          "-c","credential.helper=","-c","diff.external=","-c","gc.auto=0","-c","maintenance.auto=false","merge","--ff-only","--no-edit",payload["target"]]
+    cp=subprocess.run(argv,cwd=payload["repo"],env=env,stdin=subprocess.DEVNULL,
+        stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=payload["timeout"],close_fds=True)
+    if cp.returncode: raise ValueError("merge")
+    def git(*args):
+        p=subprocess.run(["/usr/bin/git",*args],cwd=payload["repo"],env=env,stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=30,close_fds=True)
+        if p.returncode: raise ValueError("query")
+        return p.stdout
+    rows={}
+    for key,path in payload["paths"].items():
+        rows[key]={"type":"ABSENT"} if not os.path.lexists(path) else _ff_child_row(path)
+        if key=="git:index": rows[key]["pathSha256"]=_sha(path.encode())
+    index_path=payload["paths"]["git:index"]; index_raw=Path(index_path).read_bytes()
+    structure=_index_structure(index_raw)
+    ticks=int(Path("/proc/self/stat").read_text().rsplit(")",1)[1].split()[19])
+    return {"schema":_FF_CHILD_SCHEMA,"pid":os.getpid(),"startTicks":ticks,"sourceSha256":source_sha,
+        "target":payload["target"],"head":git("rev-parse","HEAD").decode().strip(),
+        "tree":git("rev-parse","HEAD^{tree}").decode().strip(),"indexStage":git("ls-files","-z","--stage").hex(),
+        "rawIndexHex":index_raw.hex(),"rawIndexStructure":structure,"catalogAfter":rows,
+        "argv":argv,"stdoutSha256":_sha(cp.stdout),"stderrSha256":_sha(cp.stderr),"exit":0}
 
 
 class _Lease:
@@ -250,6 +348,8 @@ class NativeBackend:
         self._original_fds = {}
         self._original_parent_fds = {}
         self._restore_histories = {}
+        self._verified_ff_children = {}
+        self._ff_witnesses = {}
 
     def _need(self, condition, code):
         if not condition: raise self.Refused(code)
@@ -404,7 +504,6 @@ class NativeBackend:
                 os.close(fd);fd=nxt
             return fd,path.name
         except BaseException:os.close(fd);raise
-        return manifest
 
     def _phase_from_capture(self, capture, sequence):
         d=self.contracts.guard._capture(capture); s=d["snapshot"]
@@ -470,6 +569,9 @@ class NativeBackend:
             key="unit:"+str(Path(self.config["unitInstallDir"])/action["name"])
             pairs=(("snapshot","units"),*[("private_catalog",x) for x in
                    self._catalog_presentations(doc,key)])
+        elif kind=="ff":
+            ff_projection=self._ff_preflight(expected,action["target"])
+            pairs=tuple(tuple(x) for x in ff_projection["scope"])
         else:
             pairs=scopes[kind]
             if kind in ("config","pins"):
@@ -496,6 +598,7 @@ class NativeBackend:
                               "markerPath":str(Path(self.config["markerPath"])),"sourceSubject":
                               (owned.source if owned is not None else
                                (doc["snapshot"].get("lease") or {}).get("sourceSubject"))}}
+        if kind=="ff":authority["desired"]["ffProjection"]=ff_projection
         if kind == "marker-publish":
             authority["desired"]["markerGit"] = self._marker_git_preflight(expected)
         if kind == "restore-step":
@@ -544,20 +647,21 @@ class NativeBackend:
             effects,proof=self._restore_step(tx,intent,baseline)
         elif kind=="config":
             effects,proof=self._write_ref_effect(baseline,"config",Path(self.config["configPath"]),
-                                                 self.release["targetConfigRef"],"config")
+                                                 self.release["targetConfigRef"],"config",tx=tx)
         elif kind=="pins":
             snap=self.contracts.guard._capture(baseline)["snapshot"]
             path=Path(self.config["pinFile"]); raw=path.read_bytes()
             desired=self.contracts.operator.replace_pins(raw,snap["pins"]["disk"],
                 {"manifest":self.release["source"]["manifestRef"]["sha256"],
                  "config":self.release["targetConfigRef"]["sha256"]})
-            effects,proof=self._write_bytes_effect(baseline,"pins",path,desired,"pins")
+            effects,proof=self._write_bytes_effect(baseline,"pins",path,desired,"pins",tx=tx)
         elif kind=="unit":
             name=intent["action"]["name"]
             effects,proof=self._write_ref_effect(baseline,"unit",Path(self.config["unitInstallDir"])/name,
-                                                 self.release["unitRefs"][name],"unit:"+str(Path(self.config["unitInstallDir"])/name))
+                                                 self.release["unitRefs"][name],"unit:"+str(Path(self.config["unitInstallDir"])/name),tx=tx)
         elif kind=="ff":
-            effects,proof=self._ff(baseline,intent["action"]["target"])
+            effects,proof=self._ff(baseline,intent["action"]["target"],intent["authority"]["desired"].get("ffProjection"))
+            self._seal_ff_witness(tx,intent,proof["child"])
         elif kind=="verify":
             proof=self._child(("node","podcast/tools/run-temporary-vm-lane.mjs","--mode","production-vm",
                                "--verify-only",intent["action"]["lane"]),timeout=120)
@@ -736,80 +840,511 @@ class NativeBackend:
         return {"argv":list(argv),"exit":cp.returncode,"startedMonotonicNs":started,
                 "stdoutSha256":_sha(cp.stdout),"stderrSha256":_sha(cp.stderr)}
 
-    def _path_row(self,path):
-        st=os.lstat(path); common={"mode":stat.S_IMODE(st.st_mode),"uid":st.st_uid,"gid":st.st_gid,
-                                  "dev":st.st_dev,"ino":st.st_ino}
+    def _row_at(self,parent,name):
+        try:st=os.stat(name,dir_fd=parent,follow_symlinks=False)
+        except FileNotFoundError:return {"type":"ABSENT"}
+        common={"mode":stat.S_IMODE(st.st_mode),"uid":st.st_uid,"gid":st.st_gid,
+                "dev":st.st_dev,"ino":st.st_ino}
+        identity=lambda value:(value.st_dev,value.st_ino,value.st_mode,value.st_uid,value.st_gid,
+                                value.st_size,value.st_mtime_ns,value.st_ctime_ns)
         if stat.S_ISREG(st.st_mode):
-            h=hashlib.sha256(); total=0
-            with open(path,"rb",buffering=0) as f:
+            fd=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=parent)
+            try:
+                self._need(identity(os.fstat(fd))==identity(st),"FILE_READ_RACE")
+                h=hashlib.sha256();total=0
                 while True:
-                    b=f.read(1024*1024)
-                    if not b: break
-                    total+=len(b); h.update(b)
-            return {"type":"file",**common,"bytes":total,"sha256":h.hexdigest()}
-        if stat.S_ISDIR(st.st_mode): return {"type":"directory",**common}
-        if stat.S_ISLNK(st.st_mode): return {"type":"symlink",**common,"target":os.readlink(path)}
-        raise self.Refused("CATALOG_TYPE_UNSUPPORTED")
+                    data=os.read(fd,1024*1024)
+                    if not data:break
+                    total+=len(data);h.update(data)
+                self._need(identity(os.fstat(fd))==identity(st),"FILE_READ_RACE")
+            finally:os.close(fd)
+            row={"type":"file",**common,"bytes":total,"sha256":h.hexdigest()}
+        elif stat.S_ISDIR(st.st_mode):row={"type":"directory",**common}
+        elif stat.S_ISLNK(st.st_mode):row={"type":"symlink",**common,"target":os.readlink(name,dir_fd=parent)}
+        else:raise self.Refused("CATALOG_TYPE_UNSUPPORTED")
+        self._need(identity(os.stat(name,dir_fd=parent,follow_symlinks=False))==identity(st),"FILE_READ_RACE")
+        return row
 
-    def _write_bytes_effect(self,expected,field,path,raw,catalog_key):
-        doc=self.contracts.guard._capture(expected); before=doc["private_catalog"].get(catalog_key,{"type":"ABSENT"})
-        if path.exists() or path.is_symlink():
-            self._need(self._path_row(path)==before,"FILE_CAS_BEFORE")
-            mode=before["mode"]
-        else: mode=0o600
-        fd,name=tempfile.mkstemp(prefix=".friday-native-",dir=path.parent)
+    def _path_row(self,path):
+        parent,name=self._open_parent(path)
         try:
-            os.fchmod(fd,mode); os.fchown(fd,self.config["owner"]["uid"],self.config["owner"]["gid"])
-            view=memoryview(raw)
-            while view:
-                n=os.write(fd,view); self._need(n>0,"PARTIAL_WRITE"); view=view[n:]
-            os.fsync(fd)
-            if path.exists() or path.is_symlink(): self._need(self._path_row(path)==before,"FILE_CAS_REPLACE")
-            os.replace(name,path); _fsync_dir(path.parent); after=self._path_row(path)
+            row=self._row_at(parent,name)
+            check,_=self._open_parent(path)
+            try:self._need(os.fstat(parent).st_dev==os.fstat(check).st_dev and
+                           os.fstat(parent).st_ino==os.fstat(check).st_ino,"FILE_PARENT_DRIFT")
+            finally:os.close(check)
+            return row
+        finally:os.close(parent)
+
+    def _check_parent(self,expected,path,parent):
+        catalog=self.contracts.guard._capture(expected)["private_catalog"]
+        rows=[]
+        for key,row in catalog.items():
+            try:match=self._catalog_path(key)==path.parent
+            except self.Refused:continue
+            if match:rows.append(row)
+        st=os.fstat(parent);actual={"type":"directory","mode":stat.S_IMODE(st.st_mode),
+            "uid":st.st_uid,"gid":st.st_gid,"dev":st.st_dev,"ino":st.st_ino}
+        self._need(rows and all(row==actual for row in rows),"FILE_PARENT_DRIFT")
+        current,_=self._open_parent(path)
+        try:self._need(os.fstat(current).st_dev==st.st_dev and os.fstat(current).st_ino==st.st_ino,"FILE_PARENT_DRIFT")
+        finally:os.close(current)
+
+    def _write_bytes_effect(self,expected,field,path,raw,catalog_key,*,tx):
+        doc=self.contracts.guard._capture(expected);before=doc["private_catalog"].get(catalog_key,{"type":"ABSENT"})
+        self._need(before.get("type") in ("file","ABSENT"),"FILE_TYPE_UNSUPPORTED")
+        parent,name=self._open_parent(path);vault_fd=None;fd=None;temporary=None
+        try:
+            self._check_parent(expected,path,parent)
+            self._need(self._row_at(parent,name)==before,"FILE_CAS_BEFORE")
+            mode=before["mode"] if before["type"]=="file" else 0o600
+            vault_fd,_=self._open_parent(self._txdir(tx["id"])/".anchor")
+            self._need(os.fstat(vault_fd).st_dev==os.fstat(parent).st_dev,"BACKUP_FILESYSTEM_MISMATCH")
+            temporary=".apply-"+os.urandom(16).hex()
+            fd=os.open(temporary,os.O_RDWR|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o600,dir_fd=vault_fd)
+            os.fchmod(fd,mode);os.fchown(fd,self.config["owner"]["uid"],self.config["owner"]["gid"])
+            _write_all(fd,raw);os.fsync(fd)
+            after=self._row_at(vault_fd,temporary)
+            self._need(after.get("sha256")==_sha(raw) and after.get("bytes")==len(raw),"FILE_WRITE_READBACK")
+            self._check_parent(expected,path,parent)
+            self._need(self._row_at(parent,name)==before,"FILE_CAS_REPLACE")
+            os.replace(temporary,name,src_dir_fd=vault_fd,dst_dir_fd=parent);temporary=None
+            os.fsync(parent);os.fsync(vault_fd)
+            self._need(self._row_at(parent,name)==after,"FILE_CAS_AFTER")
         finally:
-            os.close(fd)
-            try: os.unlink(name)
-            except FileNotFoundError: pass
+            if fd is not None:os.close(fd)
+            if temporary is not None:
+                try:os.unlink(temporary,dir_fd=vault_fd)
+                except FileNotFoundError:pass
+            if vault_fd is not None:os.close(vault_fd)
+            os.close(parent)
         effects=[self._effect("private_catalog",key,doc["private_catalog"].get(key,{"type":"ABSENT"}),after)
                  for key in self._catalog_presentations(doc,catalog_key)]
         snap=doc["snapshot"]
-        if field=="config": effects.append(self._effect("snapshot","config",snap["config"],_sha(raw)))
+        if field=="config":effects.append(self._effect("snapshot","config",snap["config"],_sha(raw)))
         elif field=="pins":
             target={"manifest":self.release["source"]["manifestRef"]["sha256"],"config":self.release["targetConfigRef"]["sha256"]}
             effects.append(self._effect("snapshot","pins/disk",snap["pins"]["disk"],target))
         elif field=="unit":
-            units=_copy(snap["units"]); units[catalog_key]=after
+            units=_copy(snap["units"]);units[catalog_key]=after
             effects.append(self._effect("snapshot","units",snap["units"],units))
         return effects,{"path":str(path),"after":after,"bytesSha256":_sha(raw)}
 
     def _catalog_presentations(self,doc,primary):
-        """All canonical catalog keys naming the same fixed physical object."""
-        wanted=self._catalog_path(primary)
-        keys=[]
+        wanted=self._catalog_path(primary);keys=[]
         for key in doc["private_catalog"]:
-            try: same=self._catalog_path(key)==wanted
-            except self.Refused: same=False
-            if same: keys.append(key)
-        if primary not in keys: keys.append(primary)
+            try:same=self._catalog_path(key)==wanted
+            except self.Refused:same=False
+            if same:keys.append(key)
+        if primary not in keys:keys.append(primary)
         return tuple(sorted(keys))
 
-    def _write_ref_effect(self,expected,field,path,ref,catalog_key):
+    def _write_ref_effect(self,expected,field,path,ref,catalog_key,*,tx):
         raw=Path(ref["path"]).read_bytes()
         self._need(len(raw)==ref["bytes"] and _sha(raw)==ref["sha256"],"RELEASE_REF_DRIFT")
-        return self._write_bytes_effect(expected,field,path,raw,catalog_key)
+        return self._write_bytes_effect(expected,field,path,raw,catalog_key,tx=tx)
 
-    def _ff(self,expected,target):
+    def _git(self, *args, timeout=30, mutate=False):
+        """Run the fixed Git binary as the configured, non-root owner.
+
+        Git's optional helpers are disabled here as defence in depth.  The
+        root trust layer has already rejected unsafe repository/global config;
+        this command must not accidentally re-enable a prompt, hook, filter,
+        fsmonitor, credential helper, or index refresh.
+        """
+        argv=("/usr/bin/git","-c","core.hooksPath=/dev/null","-c","core.fsmonitor=false",
+              "-c","credential.helper=","-c","diff.external=",*args)
+        owner=self.config.get("owner",{}); uid=owner.get("uid"); gid=owner.get("gid")
+        self._need(type(uid) is int and uid>0 and type(gid) is int and gid>0,
+                   "NONZERO_OWNER_REQUIRED")
+        env={"HOME":self.config["home"],"PATH":"/usr/bin:/bin","LANG":"C","LC_ALL":"C",
+             "GIT_CONFIG_NOSYSTEM":"1","GIT_CONFIG_GLOBAL":"/dev/null",
+             "GIT_TERMINAL_PROMPT":"0","GIT_OPTIONAL_LOCKS":"0","GIT_ATTR_NOSYSTEM":"1"}
+        def demote(): os.setgroups([]); os.setgid(gid); os.setuid(uid)
+        started=time.monotonic_ns()
+        try:
+            cp=subprocess.run(argv,cwd=self.config["repo"],env=env,stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=timeout,close_fds=True,
+                preexec_fn=demote if os.geteuid()==0 else None)
+        except subprocess.TimeoutExpired as exc:
+            raise self.Refused("GIT_FF_TIMEOUT" if mutate else "GIT_PREFLIGHT_FAILED") from exc
+        witness=getattr(self,"_ff_index_witness",None)
+        if witness is not None and not mutate:
+            path,before=witness
+            try: current={**self._path_row(path),"pathSha256":_sha(str(path).encode())}
+            except OSError as exc: raise self.Refused("FF_INDEX_BEFORE_DRIFT") from exc
+            self._need(current==before,"FF_INDEX_BEFORE_DRIFT")
+        self._need(cp.returncode==0,"GIT_FF_FAILED" if mutate else "GIT_PREFLIGHT_FAILED")
+        return cp.stdout,{"argv":list(argv),"exit":cp.returncode,"startedMonotonicNs":started,
+                          "stdoutSha256":_sha(cp.stdout),"stderrSha256":_sha(cp.stderr)}
+
+
+    def _approved_rows(self):
+        source=self.release.get("source")
+        required={"head","tree","artifactRef","manifestRef","pins","exports","rows",
+                  "nativeRows","sourceManifestRef"}
+        self._need(type(source) is dict and set(source)==required,"FF_SOURCE_SCHEMA")
+        rows={}
+        for row in source["rows"]:
+            self._need(type(row) is dict and set(row)=={"path","bytes","sha256","mode","type","blob"},
+                       "FF_SOURCE_ROW_INVALID")
+            path=row["path"]
+            self._need(type(path) is str and path and not path.startswith("/") and
+                       ".." not in Path(path).parts and path not in rows and
+                       type(row["bytes"]) is int and not isinstance(row["bytes"],bool) and
+                       row["bytes"]>=0 and _SHA64.fullmatch(row["sha256"] or "") and
+                       row["mode"] in ("100644","100755","120000") and row["type"]=="blob" and
+                       _SHA40.fullmatch(row["blob"] or ""),"FF_SOURCE_ROW_INVALID")
+            rows[path]=_copy(row)
+        self._need(len(rows)==source["exports"] and type(source["pins"]) is int and
+                   not isinstance(source["pins"],bool) and source["pins"]>0,
+                   "FF_SOURCE_COUNTS")
+        return source,rows
+
+
+    @staticmethod
+    def _parse_ls_tree(raw):
+        rows={}
+        for field in raw.split(b"\0"):
+            if not field: continue
+            meta,name=field.split(b"\t",1); mode,kind,blob=meta.decode("ascii").split()
+            rows[name.decode("utf-8","strict")]={"mode":mode,"type":kind,"blob":blob}
+        return rows
+
+
+    def _parse_index(self,raw):
+        rows={}
+        for field in raw.split(b"\0"):
+            if not field: continue
+            meta,name=field.split(b"\t",1); mode,blob,stage=meta.decode("ascii").split()
+            path=name.decode("utf-8","strict")
+            self._need(stage=="0" and path not in rows,"FF_INDEX_UNMERGED")
+            rows[path]={"mode":mode,"blob":blob}
+        return rows
+
+
+    def _source_summary(self,source,rows):
+        ref=source["manifestRef"]
+        self._need(type(ref) is dict and set(ref)=={"path","bytes","sha256"},"FF_MANIFEST_REF_INVALID")
+        self._need(type(ref["bytes"]) is int and not isinstance(ref["bytes"],bool) and
+                   0 < ref["bytes"] <= 16*1024*1024 and Path(ref["path"]).is_absolute(),
+                   "FF_MANIFEST_REF_INVALID")
+        try:
+            fd=os.open(ref["path"],os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)
+            try:
+                before=os.fstat(fd); raw=os.read(fd,ref["bytes"]+1); after=os.fstat(fd)
+            finally: os.close(fd)
+        except OSError as exc: raise self.Refused("FF_MANIFEST_REF_INVALID") from exc
+        identity=lambda st:(st.st_dev,st.st_ino,st.st_mode,st.st_uid,st.st_gid,st.st_size,st.st_mtime_ns)
+        self._need(stat.S_ISREG(before.st_mode) and identity(before)==identity(after) and
+                   len(raw)==ref["bytes"] and _sha(raw)==ref["sha256"],"FF_MANIFEST_REF_INVALID")
+        try: manifest=json.loads(raw)
+        except (UnicodeError,json.JSONDecodeError) as exc: raise self.Refused("FF_MANIFEST_REF_INVALID") from exc
+        manifest_row=rows.get("deploy/vm-runtime-manifest.json")
+        self._need(type(manifest_row) is dict and manifest_row["mode"]=="100644" and
+                   manifest_row["bytes"]==ref["bytes"] and manifest_row["sha256"]==ref["sha256"],
+                   "FF_MANIFEST_BINDING")
+        files=manifest.get("files") if type(manifest) is dict else None
+        self._need(type(files) is list and len(files)==source["pins"],"FF_MANIFEST_BINDING")
+        pins={}
+        for item in files:
+            self._need(type(item) is dict and set(item) in ({"path","sha256"},{"path","sha256","bytes"}) and
+                       item.get("path") in rows and item["path"] not in pins and
+                       item.get("sha256")==rows[item["path"]]["sha256"] and
+                       ("bytes" not in item or item["bytes"]==rows[item["path"]]["bytes"]),
+                       "FF_MANIFEST_BINDING")
+            pins[item["path"]]=item["sha256"]
+        return {"manifest":ref["sha256"],"pins":source["pins"],"exports":len(rows),
+                "liveCommittedExact":True,"closureExact":True,"observedIndexLiveExact":True,
+                "sourceDigest":self.contracts.guard._digest(pins)}
+
+
+    def _ff_preflight(self,expected,target):
         self._need(type(target) is str and _SHA40.fullmatch(target),"TARGET_INVALID")
-        snap=self.contracts.guard._capture(expected)["snapshot"]
-        self._need(target==self.release["source"]["head"],"TARGET_NOT_APPROVED")
-        proof=self._child(("git","merge","--ff-only",target),timeout=120)
-        head=subprocess.run(("git","rev-parse","HEAD"),cwd=self.config["repo"],env={"PATH":"/usr/bin:/bin","LC_ALL":"C"},stdout=subprocess.PIPE,check=True).stdout.decode().strip()
-        self._need(head==target,"FF_HEAD_MISMATCH")
-        source={k:_copy(self.release["source"][k]) for k in ("manifest","pins","exports")}
-        source.update(liveCommittedExact=True,closureExact=True,observedIndexLiveExact=True,
-                      sourceDigest=self.release["source"].get("sourceDigest",snap["source"].get("sourceDigest")))
-        return [self._effect("snapshot","repo/head",snap["repo"]["head"],target),
-                self._effect("snapshot","source",snap["source"],source)],proof
+        doc=self.contracts.guard._capture(expected); path=self._catalog_path("git:index")
+        try: row={**self._path_row(path),"pathSha256":_sha(str(path).encode())}
+        except OSError as exc: raise self.Refused("FF_INDEX_BEFORE_DRIFT") from exc
+        self._need(row==doc["private_catalog"].get("git:index"),"FF_INDEX_BEFORE_DRIFT")
+        self._need(not hasattr(self,"_ff_index_witness"),"FF_PREFLIGHT_REENTRANT")
+        self._ff_index_witness=(path,row)
+        try: return self._ff_projection(expected,target)
+        finally: del self._ff_index_witness
+
+
+    def _ff_projection(self,expected,target):
+        self._need(type(target) is str and _SHA40.fullmatch(target),"TARGET_INVALID")
+        source,rows=self._approved_rows(); doc=self.contracts.guard._capture(expected); snap=doc["snapshot"]
+        self._need(target==source["head"] and snap["repo"]["head"]!=target,"TARGET_NOT_APPROVED")
+        head,_=self._git("rev-parse","HEAD"); tree,_=self._git("rev-parse",target+"^{tree}")
+        self._need(head.decode().strip()==snap["repo"]["head"],"FF_HEAD_BEFORE_DRIFT")
+        self._need(tree.decode().strip()==source["tree"],"FF_TARGET_TREE_DRIFT")
+        ancestor,_=self._git("merge-base","--is-ancestor",snap["repo"]["head"],target)
+        rawtree,_=self._git("ls-tree","-rz","-r","--full-tree",target)
+        actual=self._parse_ls_tree(rawtree)
+        self._need(set(actual)==set(rows) and all(actual[p]=={k:rows[p][k] for k in ("mode","type","blob")} for p in rows),
+                   "FF_TARGET_ROWS_DRIFT")
+        beforetree_raw,_=self._git("ls-tree","-rz","-r","--full-tree",snap["repo"]["head"])
+        beforetree=self._parse_ls_tree(beforetree_raw)
+        touched=sorted(p for p in set(beforetree)|set(rows) if beforetree.get(p)!=
+                       ({k:rows[p][k] for k in ("mode","type","blob")} if p in rows else None))
+        self._need(not set(touched)&set(snap.get("protected",{})),"FF_PROTECTED_PATH")
+        for key in doc["private_catalog"]:
+            if key in ("config","host:config","pins","host:pins") or key.startswith("unit:"):
+                path=self._catalog_path(key)
+                if path.is_relative_to(self.config["repo"]):
+                    self._need(str(path.relative_to(self.config["repo"])) not in touched,
+                               "FF_COLOCATED_NAMED_SCOPE")
+        status,_=self._git("status","--porcelain=v1","-z","--untracked-files=all","--ignored=matching","--",*touched)
+        self._need(not status,"FF_TOUCHED_PATH_DIRTY")
+        index_raw=self._catalog_path("git:index").read_bytes()
+        index_rows_raw,_=self._git("ls-files","-z","--stage")
+        before_index=self._parse_index(index_rows_raw)
+        try: before_structure=_index_structure(index_raw)
+        except ValueError as exc: raise self.Refused("FF_INDEX_STRUCTURE_UNSUPPORTED") from exc
+        self._need(_sha(index_raw)==snap["dirty"]["indexSha"] and
+                   _sha(index_rows_raw)==snap["dirty"]["trackedIndexSha"] and
+                   before_index=={p:{"mode":r["mode"],"blob":r["blob"]} for p,r in beforetree.items()},
+                   "FF_INDEX_BEFORE_DRIFT")
+        keys={"git:index"}
+        for path in touched:
+            keys.add("repo:"+path)
+            parent=Path(path).parent
+            while str(parent)!=".": keys.add("repo:"+str(parent)); parent=parent.parent
+        scope=[("snapshot","repo/head"),("snapshot","source"),("snapshot","dirty"),
+               ("snapshot","runtime")]+[("private_catalog",k) for k in sorted(keys)]+[("private_observations","aliases")]
+        for field,key in scope:
+            if field!="private_catalog": continue
+            self._need(key in doc["private_catalog"] or key.startswith("repo:"),"FF_CATALOG_SCOPE_MISSING")
+            before=doc["private_catalog"].get(key,{"type":"ABSENT"})
+            if key.startswith("repo:") and before.get("type")=="directory":
+                prefix=key[5:]+"/"
+                self._need(any(path.startswith(prefix) for path in rows),"FF_ORIGINAL_DIRECTORY_REMOVAL")
+        # Seal every permission outcome before mutation.  Git's regular-file
+        # creation policy is derived from the approved 0644/0664 index before
+        # mutation. Existing directories retain their exact complete modes.
+        index_mode=doc["private_catalog"]["git:index"]["mode"]
+        self._need(index_mode in (0o644,0o664),"FF_MODE_POLICY_UNSUPPORTED")
+        child_umask=0o022 if index_mode==0o644 else 0o002
+        modes={"git:index":index_mode}
+        parents={str(Path(p).parent) for p in rows}
+        parents={str(Path(*Path(p).parts[:i])) for p in parents for i in range(1,len(Path(p).parts)+1) if p!="."}
+        for key in keys:
+            if key=="git:index": continue
+            rel=key[5:]; target_row=rows.get(rel); before=doc["private_catalog"].get(key,{"type":"ABSENT"})
+            if target_row and target_row["mode"]!="120000": modes[key]=(0o777 if target_row["mode"]=="100755" else 0o666) & ~child_umask
+            elif target_row: modes[key]=0o777
+            elif rel in parents: modes[key]=before["mode"] if before.get("type")=="directory" else 0o777 & ~child_umask
+            elif rel in touched: modes[key]=None
+            else: modes[key]=before.get("mode")
+            if before.get("type") in ("file","directory"):
+                self._need(before["mode"] & ~0o777 == 0,"FF_MODE_POLICY_UNSUPPORTED")
+        return {"target":target,"tree":source["tree"],"rows":rows,"touched":touched,
+                "beforeIndex":before_index,"beforeIndexSha256":_sha(index_raw),
+                "beforeIndexStructure":before_structure,"modes":modes,"umask":child_umask,
+                "summary":self._source_summary(source,rows),"scope":[list(x) for x in scope]}
+
+
+    def _ff_catalog_proof(self,expected,declared,after_rows):
+        """Validate each closed target artifact, without adopting foreign bytes."""
+        doc=self.contracts.guard._capture(expected); owner=self.config["owner"]
+        parents={str(Path(p).parent) for p in declared["rows"]}
+        parents={str(Path(*Path(p).parts[:i])) for p in parents
+                 for i in range(1,len(Path(p).parts)+1) if p!="."}
+        for field,key in declared["scope"]:
+            if field!="private_catalog": continue
+            self._need(field=="private_catalog" and key in after_rows,"FF_AFTER_ARTIFACT_DRIFT")
+            row=after_rows[key]
+            if key=="git:index":
+                self._need(row.get("type")=="file" and (row.get("uid"),row.get("gid"))==
+                           (owner["uid"],owner["gid"]) and row.get("mode")==declared["modes"][key],
+                           "FF_AFTER_ARTIFACT_DRIFT")
+                continue
+            rel=key[5:]; target=declared["rows"].get(rel)
+            if target is not None:
+                self._need((row.get("uid"),row.get("gid"))==(owner["uid"],owner["gid"]),
+                           "FF_AFTER_ARTIFACT_DRIFT")
+                if target["mode"]=="120000":
+                    raw=os.fsencode(row.get("target",""))
+                    exact=row.get("type")=="symlink" and len(raw)==target["bytes"] and _sha(raw)==target["sha256"]
+                else:
+                    exact=(row.get("type")=="file" and row.get("sha256")==target["sha256"] and
+                           row.get("bytes")==target["bytes"] and row.get("mode")==declared["modes"][key])
+                if target["mode"]=="120000": exact=exact and row.get("mode")==declared["modes"][key]
+                self._need(exact,"FF_AFTER_ARTIFACT_DRIFT")
+            elif rel in parents:
+                before=doc["private_catalog"].get(key,{"type":"ABSENT"})
+                self._need(row.get("type")=="directory","FF_AFTER_ARTIFACT_DRIFT")
+                if before.get("type")=="directory": self._need(row==before,"FF_AFTER_ARTIFACT_DRIFT")
+                else: self._need((row.get("uid"),row.get("gid"),row.get("mode"))==
+                                     (owner["uid"],owner["gid"],declared["modes"][key]),"FF_AFTER_ARTIFACT_DRIFT")
+            elif rel in declared["touched"]:
+                self._need(row=={"type":"ABSENT"},"FF_AFTER_ARTIFACT_DRIFT")
+            else:
+                self._need(row==doc["private_catalog"].get(key),"FF_AFTER_ARTIFACT_DRIFT")
+
+
+    def _ff_metadata(self,expected,declared,after_rows,index_sha):
+        doc=self.contracts.guard._capture(expected);snap=doc["snapshot"]
+        catalog=_copy(doc["private_catalog"])
+        for key,row in after_rows.items():
+            if row=={"type":"ABSENT"}:catalog.pop(key,None)
+            else:catalog[key]=_copy(row)
+        index_bytes=b"".join((row["mode"]+" "+row["blob"]+" 0\t").encode()+path.encode()+b"\0"
+            for path,row in sorted(declared["rows"].items(),key=lambda item:item[0].encode()))
+        dirty=_copy(snap["dirty"])
+        dirty.update(indexSha=index_sha,trackedIndexSha=_sha(index_bytes),
+            aliases={k[5:]:v for k,v in catalog.items() if k.startswith("repo:") and v.get("type")=="symlink"})
+        runtime=_copy(snap["runtime"])
+        for key,row in after_rows.items():
+            if key.startswith("repo:"):
+                rel=key[5:]
+                if rel.startswith(("podcast/data/","podcast/.tmp/",".tmp/")) or re.match(r"^podcast/ep[^/]*(/|$)",rel):
+                    if row=={"type":"ABSENT"}:runtime.pop(rel,None)
+                    else:runtime[rel]=_copy(row)
+        aliases={k:v for k,v in catalog.items() if v.get("type")=="symlink"}
+        return dirty,runtime,aliases
+
+
+    def _run_ff_child(self, declared, timeout=120):
+        try: source=_ff_source_bytes()
+        except Exception as exc: raise self.Refused("FF_CHILD_SOURCE_UNAVAILABLE") from exc
+        sha=_sha(source); fd=os.memfd_create("jcv-native-ff",os.MFD_CLOEXEC|getattr(os,"MFD_ALLOW_SEALING",0))
+        os.write(fd,source); os.lseek(fd,0,os.SEEK_SET)
+        paths={key:str(self._catalog_path(key)) for field,key in declared["scope"] if field=="private_catalog"}
+        payload={"owner":self.config["owner"],"home":self.config["home"],"repo":self.config["repo"],
+                 "target":declared["target"],"paths":paths,"umask":declared["umask"],"timeout":timeout}
+        owner=self.config["owner"]
+        def demote(): os.setgroups([]); os.setgid(owner["gid"]); os.setuid(owner["uid"])
+        try:
+            fcntl.fcntl(fd,fcntl.F_ADD_SEALS,fcntl.F_SEAL_WRITE|fcntl.F_SEAL_GROW|fcntl.F_SEAL_SHRINK|fcntl.F_SEAL_SEAL)
+            os.set_inheritable(fd,True)
+            proc=subprocess.Popen(["/usr/bin/python3","-I","-B",f"/proc/self/fd/{fd}","--sealed-ff-child",sha],
+                stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,
+                env={"PATH":"/usr/bin:/bin","LANG":"C"},pass_fds=(fd,),preexec_fn=demote if os.geteuid()==0 else None,
+                start_new_session=True)
+            try:
+                stat_raw=Path(f"/proc/{proc.pid}/stat").read_bytes(); ticks=int(stat_raw.rsplit(b")",1)[1].split()[19])
+                out,_=proc.communicate(_canon(payload),timeout=timeout+2)
+            except subprocess.TimeoutExpired as exc:
+                os.killpg(proc.pid,signal.SIGKILL); proc.wait(); raise self.Refused("GIT_FF_TIMEOUT") from exc
+        except self.Refused: raise
+        except Exception as exc: raise self.Refused("FF_CHILD_FAILED") from exc
+        finally: os.close(fd)
+        self._need(proc.returncode==0 and len(out)<=_FF_CHILD_MAX,"FF_CHILD_FAILED")
+        try: result=json.loads(out)
+        except Exception as exc: raise self.Refused("FF_CHILD_FAILED") from exc
+        self._need(type(result) is dict and result.get("schema")==_FF_CHILD_SCHEMA and
+                   result.get("pid")==proc.pid and result.get("startTicks")==ticks and
+                   result.get("sourceSha256")==sha,"FF_CHILD_PROVENANCE_INVALID")
+        self._verified_ff_children[_sha(result)]=_canon(result)
+        return result
+
+
+    def _seal_ff_witness(self,tx,intent,child):
+        raw=_canon(child); digest=_sha(raw)
+        self._need(self._verified_ff_children.pop(digest,None)==raw,"FF_CHILD_WITNESS_MISMATCH")
+        key=(tx["id"],intent["sequence"],intent["intentSha256"])
+        self._need(key not in self._ff_witnesses,"FF_CHILD_WITNESS_REUSE")
+        record={"schema":"friday-native-ff-witness/v1","transaction":key[0],
+                "sequence":key[1],"intentSha256":key[2],"child":child}
+        parent,name=self._open_witness_parent(tx["id"],intent["sequence"])
+        try:
+            fd=os.open(name,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,0o600,dir_fd=parent)
+            try:
+                os.fchmod(fd,0o600);view=memoryview(_canon(record))
+                while view:
+                    count=os.write(fd,view);self._need(count>0,"PARTIAL_WRITE");view=view[count:]
+                os.fsync(fd)
+            finally:os.close(fd)
+            os.fsync(parent)
+        finally:os.close(parent)
+        self._ff_witnesses[key]=raw
+
+
+    def _open_witness_parent(self,ref,sequence):
+        parent=self._txdir(ref)
+        fd,_=self._open_parent(parent/".anchor")
+        return fd,"ff-witness-"+str(sequence)+".json"
+
+
+    def _load_ff_witnesses(self,ref):
+        """Read producer-owned records once; pure replay only consumes frozen bytes."""
+        self._ff_witnesses={}
+        for row in self._records(ref):
+            intent=row.get("intent")
+            if row["state"]!="INTENT" or not intent or intent.get("kind")!="ff":continue
+            parent,name=self._open_witness_parent(ref,intent["sequence"])
+            try:
+                fd=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=parent)
+                try:
+                    before=os.fstat(fd)
+                    self._need(stat.S_ISREG(before.st_mode) and stat.S_IMODE(before.st_mode)==0o600 and
+                               before.st_uid==os.geteuid() and before.st_size<=_FF_CHILD_MAX,
+                               "FF_CHILD_WITNESS_INVALID")
+                    raw=b""
+                    while len(raw)<=_FF_CHILD_MAX:
+                        part=os.read(fd,min(1024*1024,_FF_CHILD_MAX+1-len(raw)))
+                        if not part:break
+                        raw+=part
+                    after=os.fstat(fd)
+                    self._need(before==after and len(raw)==before.st_size,"FF_CHILD_WITNESS_INVALID")
+                finally:os.close(fd)
+            finally:os.close(parent)
+            record=_strict_json(raw)
+            self._need(type(record) is dict and set(record)=={"schema","transaction","sequence","intentSha256","child"} and
+                       record["schema"]=="friday-native-ff-witness/v1" and record["transaction"]==ref and
+                       record["sequence"]==intent["sequence"] and record["intentSha256"]==intent["intentSha256"],
+                       "FF_CHILD_WITNESS_INVALID")
+            self._ff_witnesses[(ref,intent["sequence"],intent["intentSha256"])]=_canon(record["child"])
+
+
+    def _ff(self,expected,target,declared):
+        # step() repeats all read-only queries before the fresh authority
+        # barrier.  No extra queries may consume that authority before merge.
+        self._need(type(declared) is dict and declared.get("target")==target==self.release["source"]["head"],
+                   "FF_PREFLIGHT_DRIFT")
+        doc=self.contracts.guard._capture(expected); snap=doc["snapshot"]
+        child=self._run_ff_child(declared)
+        hook=getattr(self,"_ff_after_child_test_hook",None)
+        if hook is not None: hook()
+        index_raw=bytes.fromhex(child["rawIndexHex"]); index_out=bytes.fromhex(child["indexStage"]); index_rows=self._parse_index(index_out)
+        wanted={p:{"mode":r["mode"],"blob":r["blob"]} for p,r in declared["rows"].items()}
+        self._need(child["head"]==target and child["tree"]==declared["tree"] and
+                   index_rows==wanted,"FF_AFTER_GIT_DRIFT")
+        effects=[self._effect("snapshot","repo/head",snap["repo"]["head"],target),
+                 self._effect("snapshot","source",snap["source"],declared["summary"])]
+        catalog=_copy(doc["private_catalog"]); after_rows={}
+        for field,key in declared["scope"]:
+            if field!="private_catalog": continue
+            after=child["catalogAfter"][key]
+            before=catalog.get(key,{"type":"ABSENT"}); effects.append(self._effect(field,key,before,after))
+            if after=={"type":"ABSENT"}: catalog.pop(key,None)
+            else: catalog[key]=after
+            after_rows[key]=after
+        self._ff_catalog_proof(expected,declared,after_rows)
+        try: structure=_index_structure(index_raw)
+        except ValueError as exc: raise self.Refused("FF_INDEX_STRUCTURE_UNSUPPORTED") from exc
+        self._need(structure==child["rawIndexStructure"],"FF_AFTER_GIT_DRIFT")
+        # The parent authorizes only the immutable child-owned outcome.  Any
+        # chmod/index rewrite after child exit is ambiguous and is left intact.
+        live={}
+        for key in after_rows:
+            path=self._catalog_path(key); live[key]={"type":"ABSENT"} if not (path.exists() or path.is_symlink()) else self._path_row(path)
+            if key=="git:index": live[key]["pathSha256"]=_sha(str(path).encode())
+        self._need(live==after_rows and Path(self._catalog_path("git:index")).read_bytes()==index_raw,
+                   "FF_AFTER_CHILD_DRIFT")
+        dirty,runtime,aliases=self._ff_metadata(expected,declared,after_rows,_sha(index_raw))
+        self._need(dirty["trackedIndexSha"]==_sha(index_out),"FF_AFTER_GIT_DRIFT")
+        effects.insert(2,self._effect("snapshot","dirty",snap["dirty"],dirty))
+        effects.insert(3,self._effect("snapshot","runtime",snap["runtime"],runtime))
+        effects.append(self._effect("private_observations","aliases",doc["private_observations"]["aliases"],aliases))
+        proof={"child":child,"target":target,"tree":declared["tree"],"touched":declared["touched"],
+               "targetRows":declared["rows"],"indexEntries":index_rows,
+               "rawIndex":{"beforeSha256":declared["beforeIndexSha256"],"afterSha256":_sha(index_raw),
+                           "structure":structure,"after":after_rows["git:index"]},"catalogAfter":after_rows,
+               "sourceSummary":declared["summary"]}
+        return effects,proof
+
 
     def _timer(self,expected,action):
         doc=self.contracts.guard._capture(expected); snap=doc["snapshot"]; lane=action["lane"]
@@ -1018,6 +1553,7 @@ class NativeBackend:
             "ff":{("snapshot","repo/head"),("snapshot","source")},
             "reload":{("snapshot","pins/loaded")},"timer":{("snapshot","timers")},
             "verify":set(),"unit":None,"restore-step":None}
+        if intent["kind"]=="ff":expected_scope["ff"]={tuple(x) for x in intent["authority"]["desired"]["ffProjection"]["scope"]}
         scope=expected_scope.get(intent["kind"])
         self._need(scope is not None or intent["kind"] in ("unit","restore-step","config","pins"),"OUTCOME_EFFECT_SCOPE")
         if intent["kind"]=="unit":
@@ -1037,6 +1573,7 @@ class NativeBackend:
         authority=intent.get("authority")
         desired_keys={"pid","producerPath","markerPath","sourceSubject"}
         if intent["kind"]=="marker-publish": desired_keys.add("markerGit")
+        if intent["kind"]=="ff":desired_keys.add("ffProjection")
         if intent["kind"]=="restore-step":
             desired_keys.update(("originalSequence","originalIntentSha256"))
         self._need(type(authority) is dict and set(authority)=={"effects","leaseModeBefore","leaseModeAfter","desired"} and
@@ -1063,7 +1600,16 @@ class NativeBackend:
             current=target.get(keys[-1],{"type":"ABSENT"}) if patch["field"]=="private_catalog" else target.get(keys[-1])
             self._need(current==patch["before"],"OUTCOME_BEFORE_MISMATCH")
             if patch["field"]=="private_catalog" and patch["after"]=={"type":"ABSENT"}:
-                target.pop(keys[-1],None)
+                # Named scopes may explicitly record absence; inventory scopes
+                # omit missing entries. Preserve the immutable original shape.
+                original_catalog={}
+                if intent["kind"]=="restore-step":
+                    history=self._restore_histories.get(intent["transaction"])
+                    self._need(type(history) is dict and "baseline" in history,"RESTORE_BASELINE_INVALID")
+                    original_catalog=self.contracts.guard._capture(history["baseline"])["private_catalog"]
+                if original_catalog.get(patch["path"])=={"type":"ABSENT"}:
+                    target[keys[-1]]={"type":"ABSENT"}
+                else:target.pop(keys[-1],None)
             else: target[keys[-1]]=_copy(patch["after"])
         proof=outcome.get("proof")
         self._need(type(proof) is dict,"OUTCOME_PROOF_INVALID")
@@ -1096,6 +1642,59 @@ class NativeBackend:
                        proof.get("originalSequence")==original["sequence"] and
                        proof.get("originalIntentSha256")==original["intentSha256"] and
                        proof.get("fileCAS") is True,"RESTORE_PROOF_INVALID")
+        elif intent["kind"]=="ff":
+            projection=desired["ffProjection"]
+            witness=getattr(self,"_ff_witnesses",{}).get((intent["transaction"],intent["sequence"],intent["intentSha256"]))
+            self._need(witness is not None and witness==_canon(proof.get("child")),"FF_CHILD_WITNESS_MISMATCH")
+            patches={(p["field"],p["path"]):p for p in outcome["effects"]}
+            expected_index={p:{"mode":r["mode"],"blob":r["blob"]}
+                            for p,r in projection["rows"].items()}
+            try:
+                child_index=bytes.fromhex(proof.get("child",{}).get("rawIndexHex",""))
+                child_stage=bytes.fromhex(proof.get("child",{}).get("indexStage",""))
+                child_structure=_index_structure(child_index)
+                raw_entries={r["path"]:{"mode":r["mode"],"blob":r["blob"]} for r in child_structure["entries"]}
+                self._need(len(raw_entries)==len(child_structure["entries"]) and raw_entries==expected_index,
+                           "OUTCOME_PROOF_INVALID")
+            except (TypeError,ValueError):
+                child_index=b""; child_stage=b""; child_structure=None
+            self._need(set(proof)=={"child","target","tree","touched","targetRows","indexEntries",
+                       "rawIndex","catalogAfter","sourceSummary"} and
+                       proof["target"]==projection["target"] and proof["tree"]==projection["tree"] and
+                       proof["touched"]==projection["touched"] and proof["targetRows"]==projection["rows"] and
+                       proof["indexEntries"]==expected_index and
+                       proof["sourceSummary"]==projection["summary"] and
+                       proof["rawIndex"].get("beforeSha256")==projection["beforeIndexSha256"] and
+                       proof["rawIndex"].get("after")==proof["catalogAfter"].get("git:index") and
+                       patches[("snapshot","repo/head")]["after"]==projection["target"] and
+                       patches[("snapshot","source")]["after"]==projection["summary"] and
+                       type(proof["child"]) is dict and proof["child"].get("exit")==0 and
+                       proof["child"].get("schema")==_FF_CHILD_SCHEMA and
+                       proof["child"].get("target")==projection["target"] and
+                       proof["child"].get("head")==projection["target"] and
+                       proof["child"].get("tree")==projection["tree"] and
+                       proof["child"].get("catalogAfter")==proof["catalogAfter"] and
+                       type(proof["child"].get("pid")) is int and proof["child"]["pid"]>0 and
+                       type(proof["child"].get("startTicks")) is int and proof["child"]["startTicks"]>0 and
+                       _SHA64.fullmatch(proof["child"].get("sourceSha256","") or "") and
+                       child_structure==proof["child"].get("rawIndexStructure")==proof["rawIndex"].get("structure") and
+                       self._parse_index(child_stage)==expected_index and
+                       _sha(child_index)==proof["rawIndex"].get("afterSha256"),
+                       "OUTCOME_PROOF_INVALID")
+            catalog_scope={p for f,p in scope if f=="private_catalog"}
+            self._need(set(proof["catalogAfter"])==catalog_scope and
+                       all(patches[("private_catalog",key)]["after"]==row
+                           for key,row in proof["catalogAfter"].items()) and
+                       patches[("snapshot","dirty")]["after"].get("indexSha")==
+                           proof["rawIndex"].get("afterSha256"),"OUTCOME_PROOF_INVALID")
+            self._ff_catalog_proof(expected,projection,proof["catalogAfter"])
+            self._need(proof["rawIndex"]["afterSha256"]==proof["rawIndex"]["after"]["sha256"],
+                       "OUTCOME_PROOF_INVALID")
+            dirty,runtime,aliases=self._ff_metadata(expected,projection,proof["catalogAfter"],proof["rawIndex"]["afterSha256"])
+            self._need(patches[("snapshot","dirty")]["after"]==dirty and
+                       patches[("snapshot","runtime")]["after"]==runtime and
+                       patches[("private_observations","aliases")]["after"]==aliases,
+                       "OUTCOME_PROOF_INVALID")
         receipt=doc["receipt"]
         if "entries" in receipt: receipt["entries"]=len(doc["private_catalog"])
         if "contractGaps" in receipt: receipt["contractGaps"]=_copy(doc["contract_gaps"])
@@ -1119,6 +1718,8 @@ class NativeBackend:
             # it must not consume permit lifetime between that check and write.
             self._need(self._marker_git_preflight(expected)==intent["authority"]["desired"]["markerGit"],
                        "MARKER_GIT_CLASS_DRIFT")
+        if kind=="ff":
+            self._need(self._ff_preflight(expected,intent["action"]["target"])==intent["authority"]["desired"]["ffProjection"],"FF_PREFLIGHT_DRIFT")
         before_mode={"guard-acquire":"none","marker-publish":"guard","marker-release":"marker","guard-close":"guard"}.get(
             kind,"guard" if kind in ("prepare-backup","restore-step") else "marker")
         permit=(permits.get("recovery") if isinstance(permits,dict) and "recovery" in permits
@@ -1133,7 +1734,8 @@ class NativeBackend:
         except BaseException:
             self._append(tx,"HELD_REQUIRES_OWNER",before=intent["beforeSubject"],intent=intent,after=outcome)
             return {"expected":projected,"phase":newphase,"outcomes":[outcome],"status":"HELD_REQUIRES_OWNER"}
-        state=("COMMITTED" if kind=="guard-close" else
+        state=("RESTORING" if isinstance(permits,dict) and "recovery" in permits else
+               "COMMITTED" if kind=="guard-close" else
                "COMMITTING" if kind=="commit-seal" else "MUTATING")
         self._append(tx,state,before=intent["beforeSubject"],intent=intent,after=outcome)
         contract_path=self._txdir(tx["id"])/"contract.json"
@@ -1180,16 +1782,27 @@ class NativeBackend:
 
     def restore_owned(self, ref, permit, lease, *, boundary):
         history=self._verified_history(ref)
-        actions=self.undo_actions(ref)       # static blockers before any lease/mutation
         self._restore_histories[ref]=history
+        actions=self.undo_actions(ref)       # blockers precede all restoration writes
         expected,phase=history["expected"],history["phase"]
         tx={"id":ref,"planDigest":history["planDigest"],"baselineSubject":history["baselineSubject"]}
+        mode=(self.contracts.guard._capture(expected)["snapshot"].get("lease") or {}).get("state")
+        if mode is None:
+            self._need(lease is not None and lease.fd is None and lease.marker_fd is None,
+                       "RESTORE_LEASE_INVALID")
+            prefix=("guard-acquire",)
+        else:
+            self._need(mode in ("guard","marker") and self._leases.get(ref) is lease and
+                       lease is not None and lease.txid==ref and lease.check(mode=="marker") is True,
+                       "RESTORE_LEASE_INVALID")
+            boundary.check(expected,phase,permit,lease,"restore-retained-lease",lease_mode=mode)
+            prefix=("marker-release",) if mode=="marker" else ()
         outcomes=[]
-        for action in ("guard-acquire",*actions,"guard-close"):
+        for action in (*prefix,*actions,"guard-close"):
             result=self.step(tx,expected,phase,action,{"recovery":permit},lease,boundary)
             outcomes.extend(result["outcomes"])
             expected,phase=result["expected"],result["phase"]
-            if result["status"]!="DONE": return {"expected":expected,"phase":phase,
+            if result["status"]!="DONE":return {"expected":expected,"phase":phase,
                 "outcomes":outcomes,"status":"HELD_REQUIRES_OWNER"}
         self._append(tx,"RESTORED",before=history["baselineSubject"])
         return {"expected":expected,"phase":phase,"outcomes":outcomes,"status":"DONE"}
@@ -1215,39 +1828,49 @@ class NativeBackend:
         except self.Refused: raise
         except Exception as exc: raise self.Refused("ORIGINAL_CUSTODY_INVALID") from exc
 
-    def _restore_catalog_object(self,ref,key,after,before,sequence):
-        path=self._catalog_path(key)
-        actual=self._path_row(path) if os.path.lexists(path) else {"type":"ABSENT"}
-        self._need(actual==after,"FILE_AFTER_IMAGE_CAS")
-        if before.get("type")=="ABSENT":
-            if after.get("type")=="directory":
-                try: path.rmdir()
-                except OSError as exc: raise self.Refused("OWNED_DIRECTORY_NOT_EMPTY") from exc
-            else: os.unlink(path)
-            _fsync_dir(path.parent)
-            return {"type":"ABSENT"}
-        custody=self._custody_rows(ref).get(key)
-        self._need(type(custody) is dict and custody.get("row")==before and
-                   before["type"] in ("file","symlink"),"ORIGINAL_CUSTODY_INVALID")
-        vault=self._txdir(ref)/"originals"/custody["vault"]
-        self._need(self._path_row(vault)==before,"ORIGINAL_VAULT_CAS")
-        flags=(os.O_PATH if before["type"]=="symlink" else os.O_RDONLY)|os.O_NOFOLLOW|os.O_CLOEXEC
-        held=os.open(vault,flags)
-        temporary=self._txdir(ref)/"originals"/(".restore-"+str(sequence))
+    def _restore_catalog_object(self,ref,key,after,before,sequence,*,expected):
+        path=self._catalog_path(key);parent,name=self._open_parent(path)
+        vault_fd=None;held=None;temporary=None
         try:
-            self._need(os.fstat(held).st_ino==before["ino"] and os.fstat(held).st_dev==before["dev"],
-                       "ORIGINAL_VAULT_CAS")
-            os.link(vault,temporary,follow_symlinks=False); _fsync_dir(temporary.parent)
-            self._need((self._path_row(path) if os.path.lexists(path) else {"type":"ABSENT"})==after,
-                       "FILE_AFTER_IMAGE_CAS")
-            os.replace(temporary,path); _fsync_dir(path.parent)
+            self._check_parent(expected,path,parent)
+            self._need(self._row_at(parent,name)==after,"FILE_AFTER_IMAGE_CAS")
+            if before.get("type")=="ABSENT":
+                self._check_parent(expected,path,parent)
+                self._need(self._row_at(parent,name)==after,"FILE_AFTER_IMAGE_CAS")
+                if after.get("type")=="directory":
+                    try:os.rmdir(name,dir_fd=parent)
+                    except OSError as exc:raise self.Refused("OWNED_DIRECTORY_NOT_EMPTY") from exc
+                else:os.unlink(name,dir_fd=parent)
+                os.fsync(parent);return {"type":"ABSENT"}
+            custody=self._custody_rows(ref).get(key)
+            self._need(type(custody) is dict and custody.get("row")==before and
+                       before["type"] in ("file","symlink") and
+                       type(custody.get("vault")) is str and re.fullmatch(r"[0-9]+",custody["vault"]),
+                       "ORIGINAL_CUSTODY_INVALID")
+            vault_fd,_=self._open_parent(self._txdir(ref)/"originals/.anchor")
+            original=custody["vault"]
+            self._need(self._row_at(vault_fd,original)==before,"ORIGINAL_VAULT_CAS")
+            flags=(os.O_PATH if before["type"]=="symlink" else os.O_RDONLY)|os.O_NOFOLLOW|os.O_CLOEXEC
+            held=os.open(original,flags,dir_fd=vault_fd)
+            st=os.fstat(held)
+            self._need((st.st_dev,st.st_ino)==(before["dev"],before["ino"]),"ORIGINAL_VAULT_CAS")
+            temporary=".restore-"+str(sequence)+"-"+os.urandom(16).hex()
+            os.link(original,temporary,src_dir_fd=vault_fd,dst_dir_fd=vault_fd,follow_symlinks=False)
+            os.fsync(vault_fd)
+            self._need(self._row_at(vault_fd,temporary)==before,"ORIGINAL_VAULT_CAS")
+            self._check_parent(expected,path,parent)
+            self._need(self._row_at(parent,name)==after,"FILE_AFTER_IMAGE_CAS")
+            os.replace(temporary,name,src_dir_fd=vault_fd,dst_dir_fd=parent);temporary=None
+            os.fsync(parent);os.fsync(vault_fd)
+            self._need(self._row_at(parent,name)==before,"ORIGINAL_INODE_RESTORE_INVALID")
+            return _copy(before)
         finally:
-            os.close(held)
-            try: os.unlink(temporary)
-            except FileNotFoundError: pass
-        restored=self._path_row(path)
-        self._need(restored==before,"ORIGINAL_INODE_RESTORE_INVALID")
-        return restored
+            if held is not None:os.close(held)
+            if temporary is not None:
+                try:os.unlink(temporary,dir_fd=vault_fd)
+                except FileNotFoundError:pass
+            if vault_fd is not None:os.close(vault_fd)
+            os.close(parent)
 
     def _restore_step(self,tx,intent,expected):
         original=self._restore_original(tx["id"],intent["action"])
@@ -1263,7 +1886,7 @@ class NativeBackend:
                                "DUPLICATE_PRESENTATION_INVALID")
                 else:
                     restored_paths[physical]=self._restore_catalog_object(
-                        tx["id"],patch["path"],patch["before"],patch["after"],intent["sequence"])
+                        tx["id"],patch["path"],patch["before"],patch["after"],intent["sequence"],expected=expected)
         return inverse,{"fileCAS":True,"originalSequence":original["sequence"],
                         "originalIntentSha256":original["intentSha256"]}
 
@@ -1287,6 +1910,7 @@ class NativeBackend:
     def _verified_history(self, ref):
         """Authenticate and replay immutable history, ignoring mutable checkpoints."""
         rows=self._records(ref); d=self._txdir(ref)
+        self._load_ff_witnesses(ref)
         try:
             contract=_strict_json((d/"contract.json").read_bytes())
             envelope=(d/"apply-envelope.bin").read_bytes()
@@ -1319,6 +1943,7 @@ class NativeBackend:
         self._need(contract["originalPhase"]==derived,"TRANSACTION_ORIGINAL_PHASE_INVALID")
         phase=_copy(derived); expected=baseline; outcomes=[]
         intents={}
+        if not hasattr(self,"_restore_histories"):self._restore_histories={}
         for row in rows:
             intent=row.get("intent"); outcome=row.get("after")
             if row["state"]=="INTENT":
@@ -1334,6 +1959,8 @@ class NativeBackend:
                            seq==phase["sequence"]+1 and
                            outcome.get("intentSha256")==intents[seq]["intentSha256"],
                            "WAL_OUTCOME_INVALID")
+                self._restore_histories[ref]={"baseline":baseline,"expected":expected,"phase":phase,
+                    "outcomes":tuple(outcomes),"state":"REPLAYING"}
                 expected,phase=self.predict(expected,phase,intents[seq],outcome)
                 outcomes.append(_copy(outcome))
         self._need(not set(intents)-{x["sequence"] for x in outcomes},"WAL_AMBIGUOUS_INTENT")
@@ -1348,7 +1975,8 @@ class NativeBackend:
     def undo_actions(self, ref):
         history=self._restore_histories.get(ref) or self._verified_history(ref)
         self._restore_histories[ref]=history
-        self._need(history["state"]=="COMMITTED","RESTORE_NOT_COMMITTED")
+        self._need(history["state"] in ("COMMITTED","MUTATING","COMMITTING","NEW"),"RESTORE_NOT_COMMITTED")
+        self._need(not any(x["kind"]=="restore-step" for x in history["outcomes"]),"RESTORE_ALREADY_STARTED")
         unsupported={"ff","reload","timer"}
         blockers=sorted({x["kind"] for x in history["outcomes"] if x["kind"] in unsupported})
         self._need(not blockers,"RESTORE_UNSUPPORTED_"+"_".join(x.upper() for x in blockers))
@@ -1360,6 +1988,36 @@ class NativeBackend:
     @classmethod
     def load_transaction(cls, config, contracts, ref):
         obj=object.__new__(cls); obj.config=_copy(config); obj.contracts=contracts
-        obj.Refused=contracts.Refused; obj.release={}; obj._original_fds={}
+        obj.Refused=contracts.Refused; obj.release={}; obj._original_fds={}; obj._original_parent_fds={}; obj._restore_histories={}
         history=obj._verified_history(ref)
         return {k:v for k,v in history.items() if k not in ("baseline","outcomes")}
+
+
+def _ff_child_main():
+    if len(sys.argv)!=3 or sys.argv[1]!="--sealed-ff-child" or not _SHA64.fullmatch(sys.argv[2]): return 64
+    try:
+        match=re.fullmatch(r"/proc/self/fd/(\d+)",sys.argv[0])
+        if not match: raise ValueError("source")
+        fd=int(match.group(1)); raw=b""; offset=0
+        while True:
+            part=os.pread(fd,1024*1024,offset)
+            if not part: break
+            raw+=part; offset+=len(part)
+            if len(raw)>2*1024*1024: raise ValueError("source")
+        if _sha(raw)!=sys.argv[2]: raise ValueError("source")
+        incoming=sys.stdin.buffer.read(_FF_CHILD_MAX+1)
+        if len(incoming)>_FF_CHILD_MAX: raise ValueError("input")
+        payload=json.loads(incoming)
+        required={"owner","home","repo","target","paths","umask","timeout"}
+        if type(payload) is not dict or set(payload)!=required: raise ValueError("input")
+        result=_ff_sealed_child(payload,sys.argv[2])
+        sys.stdout.write(json.dumps(result,sort_keys=True,separators=(",",":")))
+        return 0
+    except Exception:
+        sys.stdout.write('{"error":"FF_CHILD_FAILED"}')
+        return 70
+
+
+
+if __name__=="__main__":
+    raise SystemExit(_ff_child_main())
