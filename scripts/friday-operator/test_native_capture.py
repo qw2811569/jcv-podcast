@@ -127,6 +127,24 @@ class NativeCaptureTests(unittest.TestCase):
         self.assertEqual(got.private_observations["unitProperties"]["fixture"]
                          ["NextElapseUSecRealtime"], "n/a")
 
+    def test_foreign_fd_and_flock_remain_independently_observable(self):
+        d = copy.deepcopy(self.base)
+        foreign_proc = {"pid": 7331, "fd": 9, "inodeKey": "7:55",
+                        "pathHash": "d" * 64, "flags": "0100001"}
+        foreign_lock = {"pid": 7331, "kind": "FLOCK", "mode": "WRITE",
+                        "inodeKey": "7:55", "start": "0", "end": "EOF"}
+        d["snapshot"]["writers"]["proc"] = [foreign_proc]
+        d["snapshot"]["writers"]["locks"] = ["podcast/data/foreign.lock"]
+        d["private_observations"]["kernelLocks"] = [foreign_lock]
+        seal(d)
+        release = {"id": "R-fixture", "source": {"head": H40}, "baseline": d}
+        cap = capture_mod.NativeCapture(self.config, contracts, release)
+        cap._reader = Reader()
+        got = cap()
+        self.assertEqual(got.snapshot["writers"]["proc"], [foreign_proc])
+        self.assertEqual(got.snapshot["writers"]["locks"], ["podcast/data/foreign.lock"])
+        self.assertEqual(got.private_observations["kernelLocks"], [foreign_lock])
+
     def test_current_source_is_not_release_target_assertion(self):
         phase = self.cap.initial_phase(); phase["source"]["head"] = "d" * 40
         with self.assertRaisesRegex(collector.Refused, "PHASE_OBSERVATION_DRIFT"):
@@ -199,6 +217,27 @@ class NativeCaptureTests(unittest.TestCase):
         fake = types.SimpleNamespace(inventory=mock.Mock(side_effect=PermissionError()))
         with self.assertRaises(PermissionError):
             capture_mod._row("/private", fake)
+
+    def test_external_config_and_pins_have_stable_lossless_catalog_keys(self):
+        with tempfile.TemporaryDirectory(dir="/tmp") as td:
+            root = Path(td)
+            config = root / "host.json"; config.write_bytes(b'{"x":1}\n')
+            pins = root / "pins.env"; pins.write_bytes(b"PIN=value\n")
+            catalog = {}
+            capture_mod._catalog_named_file(catalog, "config", config, collector)
+            capture_mod._catalog_named_file(catalog, "pins", pins, collector)
+            self.assertEqual(catalog["config"], collector.inventory(config)[""])
+            self.assertEqual(catalog["pins"], collector.inventory(pins)[""])
+            self.assertEqual(catalog["config"]["ino"], config.stat().st_ino)
+
+    def test_named_catalog_key_does_not_replace_repo_alias(self):
+        with tempfile.TemporaryDirectory(dir="/tmp") as td:
+            path = Path(td) / "inside"; path.write_bytes(b"same object")
+            row = collector.inventory(path)[""]
+            catalog = {"repo:inside": copy.deepcopy(row)}
+            capture_mod._catalog_named_file(catalog, "config", path, collector)
+            self.assertEqual(catalog["repo:inside"], catalog["config"])
+            self.assertEqual(set(catalog), {"repo:inside", "config"})
 
     def test_git_preflight_accepts_executable_sample_but_rejects_real_hook(self):
         with tempfile.TemporaryDirectory(dir="/tmp") as td:

@@ -188,6 +188,21 @@ class GateTests(unittest.TestCase):
 
 
 class CustodyTests(unittest.TestCase):
+    def test_physical_owner_paths_reject_symlink_endpoint_and_parent(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            physical = root / "physical"
+            physical.mkdir()
+            endpoint = root / "endpoint"
+            endpoint.symlink_to(physical, target_is_directory=True)
+            parent = root / "parent"
+            parent.symlink_to(root, target_is_directory=True)
+            owner = {"uid": os.getuid(), "gid": os.getgid()}
+            for path in (endpoint, parent / "physical"):
+                with self.subTest(path=path), self.assertRaisesRegex(operator.Refused,
+                                                                    "HOST_OWNER_PATH_SYMLINK"):
+                    trust._physical_owner_dir(path, owner, contracts)
+
     def test_ref_alias_and_replacement_are_rejected(self):
         with self.assertRaisesRegex(operator.Refused, "PATH_ALIAS"):
             trust._absolute("/root/../root/a", contracts)
@@ -356,6 +371,52 @@ class CompleteValidatorTests(unittest.TestCase):
         self.verify_ci(self.ci_fixture(prefixed=True, allowed_skip=True))
         self.memory.clear()
         self.verify_ci(self.ci_fixture(prefixed=False, allowed_skip=False))
+
+    def test_native_and_manifest_rows_are_exactly_bound_to_artifact_rows(self):
+        native_path = "scripts/friday-operator/native_trust.py"
+        manifest_path = "deploy/vm-runtime-manifest.json"
+        native = self.row(native_path, b"native")
+        manifest = self.row(manifest_path, b"manifest")
+        rows = {native_path: native, manifest_path: manifest}
+        trust._verify_source_row_bindings(rows, {native_path: copy.deepcopy(native)},
+                                          {"path": "/SYNTHETIC/manifest", "bytes": manifest["bytes"],
+                                           "sha256": manifest["sha256"]}, contracts)
+        mutations = [
+            ({native_path: {**native, "blob": "9" * 40}},
+             {"path": "/SYNTHETIC/manifest", "bytes": manifest["bytes"],
+              "sha256": manifest["sha256"]}),
+            ({native_path: copy.deepcopy(native)},
+             {"path": "/SYNTHETIC/manifest", "bytes": manifest["bytes"], "sha256": "9" * 64}),
+        ]
+        for native_rows, manifest_ref in mutations:
+            with self.subTest(native=native_rows, manifest=manifest_ref), \
+                    self.assertRaises(operator.Refused):
+                trust._verify_source_row_bindings(rows, native_rows, manifest_ref, contracts)
+
+    def test_malicious_git_configuration_refuses_before_git_runs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory) / "repo"
+            (repo / ".git/hooks").mkdir(parents=True)
+            (repo / ".git/config").write_text("[core]\nrepositoryformatversion = 0\n")
+            source = {"head": self.head, "tree": self.tree}
+            owner = {"uid": os.getuid(), "gid": os.getgid()}
+            original_run = trust.subprocess.run
+            calls = []
+            trust.subprocess.run = lambda *a, **k: calls.append((a, k))
+            cases = [
+                '[alias]\nco = !/tmp/owned-helper\n',
+                '[diff "owned"]\ntextconv = /tmp/owned-helper\n',
+                '[core]\nfsmonitor = /tmp/owned-helper\n',
+                '[uploadpack]\nallowfilter = true\n',
+            ]
+            try:
+                for malicious in cases:
+                    (repo / ".git/config").write_text(malicious)
+                    with self.subTest(config=malicious), self.assertRaises(operator.Refused):
+                        trust._verify_git_target(repo, owner, source, "/nonexistent", contracts)
+                    self.assertEqual(calls, [])
+            finally:
+                trust.subprocess.run = original_run
 
     def test_timestamped_raw_api_with_real_unittest_blank_lines(self):
         ci=self.ci_fixture(prefixed=False,allowed_skip=False)

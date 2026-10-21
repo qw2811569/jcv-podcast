@@ -8,8 +8,8 @@
     },
     {
       "path": "native_capture.py",
-      "bytes": 39617,
-      "sha256": "76b841f5bd92e641a0fcc3a9cdaf585a1dc14c5012f72bde93819033a99f90ff"
+      "bytes": 41317,
+      "sha256": "d351e2abe1050cdcb812a4e70ef55a0ccebd056a98af60b5c03843233c24105d"
     },
     {
       "path": "native_entry.py",
@@ -18,18 +18,18 @@
     },
     {
       "path": "native_systemd.py",
-      "bytes": 18906,
-      "sha256": "9d5beaaddff43a99b978939e8970cd3dd11515776dcd771f79b3bef685d6e9d3"
+      "bytes": 19034,
+      "sha256": "e56e289e88fd59e5e2cb610e55f13d3c563984251895d8e5073efc7cf157d043"
     },
     {
       "path": "native_transaction.py",
-      "bytes": 43578,
-      "sha256": "64de7983c0bf04729711cb3ff1df9157828c342d15df159fdc5fc4374f5a631d"
+      "bytes": 47065,
+      "sha256": "2fb32a68e852a43c8c94d80a275a74e6d767add4504ef9a4fc0c861e4a1e205e"
     },
     {
       "path": "native_trust.py",
-      "bytes": 50742,
-      "sha256": "b26b10615fbeede22f25f5ceaf3a92572a1cd0348e5447a6dbbeca1e42f1c59e"
+      "bytes": 56670,
+      "sha256": "8757c5021f8ce216158940d8b52e802e0ff6ebd14d6cf074b65528f2ba4a688a"
     }
   ],
   "sourceManifest": "SOURCE.json",

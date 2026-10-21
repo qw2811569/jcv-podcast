@@ -218,4 +218,58 @@ class Tests(unittest.TestCase):
         with self.assertRaisesRegex(Refused,'TRANSACTION_COLLISION'):
             self.b.begin(self.plan,self.cap,{'apply':object()},boundary=self.boundary)
 
+    def test_20_intent_seals_exact_effect_scope_and_before_values(self):
+        intent=self.b.intent(self.tx,self.cap,self.phase,'guard-acquire')
+        self.assertEqual(intent['authority']['effects'],[
+            {'field':'lease','path':'','before':None}])
+        self.assertEqual(intent['authority']['leaseModeBefore'],'none')
+        self.assertEqual(intent['authority']['leaseModeAfter'],'guard')
+
+    def test_21_forged_guard_proof_is_rejected(self):
+        intent=self.b.intent(self.tx,self.cap,self.phase,'guard-acquire')
+        lease_value={'state':'guard','transaction':self.tx['id'],'nonceSha256':'0'*64,
+                     'pid':1,'startTicks':1,'bootId':'x','sourceSubject':'a'*64,
+                     'producer':{'path':'/forged'},'marker':None}
+        outcome={'schema':'friday-native-outcome/v1','transaction':self.tx['id'],
+                 'sequence':intent['sequence'],'intentSha256':intent['intentSha256'],
+                 'kind':'guard-acquire','beforeSubject':intent['beforeSubject'],
+                 'effects':[{'field':'lease','path':'','before':None,'after':lease_value}],
+                 'proof':{'producer':{'path':'/different'}},'status':'DONE'}
+        with self.assertRaisesRegex(Refused,'OUTCOME_PROOF_INVALID'):
+            self.b.predict(self.cap,self.phase,intent,outcome)
+
+    def test_22_private_catalog_colon_key_is_atomic(self):
+        key='unit:/tmp/a/b.timer'; before={'type':'ABSENT'}; after={
+            'type':'file','mode':0o600,'uid':self.uid,'gid':self.gid,'dev':1,'ino':2,
+            'bytes':1,'sha256':hashlib.sha256(b'x').hexdigest()}
+        self.cap.private_catalog[key]=before
+        action={'kind':'unit','name':'jcv-podcast-friday-cards-deadline.timer'}
+        # Exercise the projector with the configured absolute unit key.
+        self.config['unitInstallDir']='/tmp/a'; self.b.config['unitInstallDir']='/tmp/a'
+        key='unit:/tmp/a/'+action['name']; self.cap.private_catalog[key]=before
+        intent=self.b.intent(self.tx,self.cap,self.phase,action)
+        outcome={'schema':'friday-native-outcome/v1','transaction':self.tx['id'],
+                 'sequence':intent['sequence'],'intentSha256':intent['intentSha256'],
+                 'kind':'unit','beforeSubject':intent['beforeSubject'],
+                 'effects':[{'field':'private_catalog','path':key,'before':before,'after':after},
+                            {'field':'snapshot','path':'units','before':{},'after':{key:after}}],
+                 'proof':{'path':'/tmp/a/'+action['name'],'after':after,
+                          'bytesSha256':after['sha256']},'status':'DONE'}
+        projected,_=self.b.predict(self.cap,self.phase,intent,outcome)
+        self.assertEqual(projected.private_catalog[key],after)
+
+    def test_23_timer_helper_receives_full_unit_properties(self):
+        lane=OLD_LANES[0]; unit='jcv-podcast-'+lane+'.timer'
+        props={name:'fixture' for name in ('LoadState','ActiveState','SubState','UnitFileState',
+            'Result','Job','InvocationID','ActiveEnterTimestampMonotonic','ActiveExitTimestampMonotonic',
+            'InactiveEnterTimestampMonotonic','InactiveExitTimestampMonotonic','NextElapseUSecMonotonic')}
+        self.cap.private_observations['unitProperties'][unit]=props
+        self.cap.snapshot['timers'][lane]['active']=False
+        class Helper:
+            def run_timer_job(inner,owner,home,operation,got_unit,before):
+                self.assertEqual(before,props); return {'properties':props}
+        self.b.contracts=types.SimpleNamespace(**vars(contracts),native_systemd=Helper())
+        _,proof=self.b._timer(self.cap,{'lane':lane,'enabled':self.cap.snapshot['timers'][lane]['enabled'],'active':True})
+        self.assertEqual(proof['operations'][0]['properties'],props)
+
 if __name__=='__main__': unittest.main(verbosity=2)

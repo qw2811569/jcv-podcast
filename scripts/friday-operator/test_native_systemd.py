@@ -102,6 +102,14 @@ class ProtocolTests(unittest.TestCase):
         self.assertCode("SYSTEMD_STATE_MISMATCH", lambda: self.runp(
             SyntheticBus(during_call=[self.own]), before=props()))
 
+    def test_properties_proof_retains_all_twelve_fields(self):
+        before = props("inactive", "dead")
+        after = props()
+        got = self.runp(SyntheticBus(during_call=[self.own]), [after, dict(after)],
+                        before=before)
+        self.assertEqual(tuple(got["properties"]), ns.PROPS)
+        self.assertEqual(len(got["properties"]), 12)
+
     def test_close_called_by_child_style_finally(self):
         bus = SyntheticBus();
         try: self.runp(bus, timeout=.01)
@@ -121,6 +129,43 @@ class ProtocolTests(unittest.TestCase):
         bus.close()
         self.assertEqual(bus.lib.calls, [("slot", 2), ("slot", 1), ("bus", 3)])
         self.assertEqual((bus.slots, bus.callbacks, bus.bus), ([], [], None))
+
+    def test_real_wire_signatures_and_argument_counts(self):
+        import ctypes
+        class Lib:
+            def __init__(self): self.reads = []; self.matches = []
+            def sd_bus_add_match(self, _bus, slot, rule, callback, _data):
+                slot._obj.value = len(self.matches) + 1
+                self.matches.append((rule, callback)); return 0
+            def sd_bus_message_read(self, _message, signature, *args):
+                self.reads.append((signature, len(args)))
+                args[0]._obj.value = 42
+                args[1]._obj.value = b"/org/freedesktop/systemd1/job/42"
+                args[2]._obj.value = b"safe.timer"
+                if signature == b"uoss": args[3]._obj.value = b"done"
+                return 1
+        bus = ns._SDBus.__new__(ns._SDBus); bus.lib = Lib(); bus.bus = ctypes.c_void_p(1)
+        bus._handler_type = lambda callback: callback
+        bus.slots = []; bus.callbacks = []; bus.callback_error = None
+        got = []; bus.subscribe(lambda *row: got.append(row))
+        for _rule, callback in bus.lib.matches: self.assertEqual(callback(1, None, None), 0)
+        self.assertEqual(bus.lib.reads, [(b"uos", 3), (b"uoss", 4)])
+        self.assertEqual(got[0], ("JobNew", 42, "/org/freedesktop/systemd1/job/42", "safe.timer", None))
+        self.assertEqual(got[1][-1], "done")
+
+    def test_wire_decode_failure_is_sticky_protocol_failure(self):
+        import ctypes
+        class Lib:
+            def sd_bus_add_match(self, _bus, slot, _rule, callback, _data):
+                slot._obj.value = 1; self.callback = callback; return 0
+            def sd_bus_message_read(self, _message, _signature, *_args): return -74
+        bus = ns._SDBus.__new__(ns._SDBus); bus.lib = Lib(); bus.bus = ctypes.c_void_p(1)
+        bus._handler_type = lambda callback: callback
+        bus.slots = []; bus.callbacks = []; bus.callback_error = None
+        bus.subscribe(lambda *_row: None)
+        self.assertEqual(bus.lib.callback(1, None, None), -74)
+        self.assertIsInstance(bus.callback_error, ns.Refused)
+        self.assertEqual(str(bus.callback_error), "SYSTEMD_PROTOCOL_ERROR")
 
 
 class InputAndKernelTests(unittest.TestCase):

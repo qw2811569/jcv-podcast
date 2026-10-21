@@ -129,6 +129,20 @@ def _secure_parents(path, contracts, *, include=True):
         _need(st.st_uid == 0 and not (st.st_mode & 0o022), contracts, "CUSTODY_WRITABLE_OR_NOT_ROOT")
 
 
+def _physical_owner_dir(path, owner, contracts):
+    """Validate an owner directory without following any component symlink."""
+    path = _absolute(str(path), contracts)
+    for node in reversed((path, *path.parents)):
+        try:
+            current = os.lstat(node)
+        except OSError:
+            _refused(contracts, "HOST_OWNER_PATH_MISSING")
+        _need(not stat.S_ISLNK(current.st_mode), contracts, "HOST_OWNER_PATH_SYMLINK")
+    _need(stat.S_ISDIR(current.st_mode) and current.st_uid == owner["uid"] and
+          current.st_gid == owner["gid"], contracts, "HOST_OWNER_PATH_INVALID")
+    return path
+
+
 def _open_regular(path, contracts, *, expected=None, maximum=MAX_DOCUMENT):
     path = _absolute(str(path), contracts)
     if expected is not None:
@@ -243,12 +257,8 @@ def load_host_config(*, contracts):
     vst = os.lstat(vault)
     _need(stat.S_ISDIR(vst.st_mode) and stat.S_IMODE(vst.st_mode) == 0o700,
           contracts, "VAULT_CUSTODY_INVALID")
-    try:
-        rst, hst = os.stat(doc["repo"]), os.stat(doc["home"])
-    except OSError:
-        _refused(contracts, "HOST_OWNER_PATH_MISSING")
-    _need(rst.st_uid == owner["uid"] and hst.st_uid == owner["uid"] and
-          rst.st_gid == owner["gid"] and hst.st_gid == owner["gid"], contracts, "HOST_OWNER_PATH_INVALID")
+    _physical_owner_dir(doc["repo"], owner, contracts)
+    _physical_owner_dir(doc["home"], owner, contracts)
     scopes = [Path(doc["repo"]), Path(doc["home"]), Path(doc["unitInstallDir"]),
               Path(doc["pinFile"]), Path(doc["configPath"]), *map(Path, doc["aliases"])]
     _need(all(vault != p and vault not in p.parents and p not in vault.parents for p in scopes),
@@ -419,12 +429,155 @@ def _verify_artifact(ref, vault, rows, contracts, observed):
     observed[key] = frozen
 
 
+def _verify_source_row_bindings(rows, native, manifest_ref, contracts):
+    """Bind both approved projections to the exact full artifact rows."""
+    _need(set(native) <= set(rows) and all(native[path] == rows[path] for path in native),
+          contracts, "NATIVE_CLOSURE_NOT_IN_SOURCE")
+    manifest = rows.get("deploy/vm-runtime-manifest.json")
+    _need(type(manifest_ref) is dict and set(manifest_ref) == REF_KEYS and
+          manifest is not None and manifest["mode"] == "100644" and manifest["type"] == "blob" and
+          manifest_ref.get("bytes") == manifest["bytes"] and
+          manifest_ref.get("sha256") == manifest["sha256"], contracts,
+          "RUNTIME_MANIFEST_ARTIFACT_MISMATCH")
+
+
+def _pure_git_preflight(repo, home, contracts):
+    """Reject helper-capable Git state using only no-follow filesystem reads."""
+    forbidden_env = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_CONFIG",
+                     "GIT_CONFIG_COUNT", "GIT_CONFIG_SYSTEM", "GIT_CONFIG_GLOBAL",
+                     "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+                     "GIT_COMMON_DIR", "GIT_CEILING_DIRECTORIES", "GIT_EXEC_PATH",
+                     "GIT_EXTERNAL_DIFF", "GIT_SSH", "GIT_SSH_COMMAND", "GIT_ASKPASS")
+    _need(not any(os.environ.get(key) for key in forbidden_env), contracts, "GIT_ENV_UNSAFE")
+    gitdir = repo / ".git"
+    try:
+        gst = os.lstat(gitdir)
+    except OSError:
+        _refused(contracts, "GITDIR_UNSAFE")
+    _need(stat.S_ISDIR(gst.st_mode) and not stat.S_ISLNK(gst.st_mode), contracts, "GITDIR_UNSAFE")
+    for special, code in ((gitdir / "objects/info/alternates", "GIT_ALTERNATES_UNSAFE"),
+                          (gitdir / "index", "GIT_INDEX_UNSAFE")):
+        try:
+            special_stat = os.lstat(special)
+        except FileNotFoundError:
+            continue
+        except OSError:
+            _refused(contracts, code)
+        if special.name == "alternates":
+            _refused(contracts, code)
+        _need(stat.S_ISREG(special_stat.st_mode) and not stat.S_ISLNK(special_stat.st_mode),
+              contracts, code)
+
+    allowed = {"core": {"repositoryformatversion", "filemode", "bare", "logallrefupdates",
+                         "ignorecase", "precomposeunicode"},
+               "remote": {"url", "fetch", "pushurl"},
+               "branch": {"remote", "merge", "vscode-merge-base"}}
+
+    def read_config(path):
+        try:
+            st = os.lstat(path)
+        except FileNotFoundError:
+            return
+        except OSError:
+            _refused(contracts, "GIT_CONFIG_UNSAFE")
+        _need(stat.S_ISREG(st.st_mode) and not stat.S_ISLNK(st.st_mode) and st.st_size <= 1024 * 1024,
+              contracts, "GIT_CONFIG_UNSAFE")
+        try:
+            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+            with os.fdopen(fd, "rb") as stream:
+                raw = stream.read(1024 * 1024 + 1)
+                after = os.fstat(stream.fileno())
+        except OSError:
+            _refused(contracts, "GIT_CONFIG_UNSAFE")
+        _need(len(raw) <= 1024 * 1024 and
+              (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns) ==
+              (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns),
+              contracts, "GIT_CONFIG_UNSAFE")
+        try:
+            lines = raw.decode("utf-8", "strict").splitlines()
+        except UnicodeError:
+            _refused(contracts, "GIT_CONFIG_UNSAFE")
+        section = None
+        for original in lines:
+            line = original.strip()
+            if not line or line.startswith(("#", ";")):
+                continue
+            if line.startswith("[") and line.endswith("]"):
+                section = line[1:-1].strip().lower()
+                continue
+            key, separator, _value = line.partition("=")
+            key = key.strip().lower()
+            base = (section or "").split(' "', 1)[0]
+            _need(separator == "=" and base in allowed and key in allowed[base],
+                  contracts, "GIT_CONFIG_UNSUPPORTED")
+
+    read_config(gitdir / "config")
+    read_config(Path("/etc/gitconfig"))
+    read_config(Path(home) / ".gitconfig")
+    read_config(Path(home) / ".config/git/config")
+    hooks = gitdir / "hooks"
+    try:
+        hooks_stat = os.lstat(hooks)
+    except FileNotFoundError:
+        hooks_stat = None
+    except OSError:
+        _refused(contracts, "GIT_HOOKS_UNSAFE")
+    if hooks_stat is not None:
+        _need(stat.S_ISDIR(hooks_stat.st_mode) and not stat.S_ISLNK(hooks_stat.st_mode),
+              contracts, "GIT_HOOKS_UNSAFE")
+        try:
+            entries = list(hooks.iterdir())
+        except OSError:
+            _refused(contracts, "GIT_HOOKS_UNSAFE")
+        for hook in entries:
+            try:
+                hst = os.lstat(hook)
+            except OSError:
+                _refused(contracts, "GIT_HOOKS_UNSAFE")
+            _need(not (stat.S_ISREG(hst.st_mode) and hst.st_mode & 0o111 and
+                       not hook.name.endswith(".sample")), contracts, "GIT_HOOKS_ACTIVE")
+
+
+def _verify_git_target(repo, owner, source, home, contracts):
+    """Run fixed read-only Git only after the pure preflight has accepted."""
+    _pure_git_preflight(repo, home, contracts)
+    def demote():
+        os.setgroups([])
+        os.setgid(owner["gid"])
+        os.setuid(owner["uid"])
+    env = {"PATH": "/usr/bin:/bin", "HOME": "/nonexistent", "LANG": "C", "LC_ALL": "C",
+           "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",
+           "GIT_CONFIG_COUNT": "5", "GIT_CONFIG_KEY_0": "core.hooksPath", "GIT_CONFIG_VALUE_0": "/dev/null",
+           "GIT_CONFIG_KEY_1": "core.fsmonitor", "GIT_CONFIG_VALUE_1": "false",
+           "GIT_CONFIG_KEY_2": "filter.lfs.required", "GIT_CONFIG_VALUE_2": "false",
+           "GIT_CONFIG_KEY_3": "protocol.file.allow", "GIT_CONFIG_VALUE_3": "never",
+           "GIT_CONFIG_KEY_4": "include.path", "GIT_CONFIG_VALUE_4": "/dev/null",
+           "GIT_TERMINAL_PROMPT": "0", "GIT_EXTERNAL_DIFF": "", "GIT_ATTR_NOSYSTEM": "1"}
+    try:
+        proc = subprocess.run(["/usr/bin/git", "-C", str(repo), "rev-parse", source["head"] + "^{tree}"],
+                              stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                              env=env, close_fds=True, check=False, timeout=30,
+                              preexec_fn=demote if os.geteuid() == 0 else None)
+        _need(proc.returncode == 0 and proc.stdout.strip().decode("ascii") == source["tree"],
+              contracts, "GIT_TARGET_TREE_MISMATCH")
+        tree = subprocess.run(["/usr/bin/git", "-C", str(repo), "ls-tree", "-rz", "-r", "--full-tree", source["head"]],
+                              stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                              env=env, close_fds=True, check=False, timeout=30,
+                              preexec_fn=demote if os.geteuid() == 0 else None)
+        _need(tree.returncode == 0, contracts, "GIT_TREE_UNAVAILABLE")
+        return tree.stdout
+    except contracts.Refused:
+        raise
+    except (OSError, subprocess.SubprocessError, UnicodeError, ValueError):
+        _refused(contracts, "GIT_OBJECT_CHECK_FAILED")
+
+
 def _verify_source(source, config, vault, contracts, observed):
     _need(type(source) is dict and set(source) == SOURCE_KEYS and SHA40.fullmatch(source["head"] or "")
           and SHA40.fullmatch(source["tree"] or ""), contracts, "SOURCE_SCHEMA")
     rows = _rows(source["rows"], contracts)
     native = _rows(source["nativeRows"], contracts)
-    _need(set(native) <= set(rows), contracts, "NATIVE_CLOSURE_NOT_IN_SOURCE")
+    _verify_source_row_bindings(rows, native, source["manifestRef"], contracts)
     _verify_artifact(source["artifactRef"], vault, rows, contracts, observed)
     manifest = _doc_ref(source["manifestRef"], vault, contracts, observed)
     mrows = manifest.get("files")
@@ -462,32 +615,10 @@ def _verify_source(source, config, vault, contracts, observed):
     # Object existence and the complete approved tree are checked locally.  No
     # remote/fetch is accepted as a substitute for already-present objects.
     owner, repo = config["owner"], Path(config["repo"])
-    def demote():
-        os.setgroups([])
-        os.setgid(owner["gid"])
-        os.setuid(owner["uid"])
-    env = {"PATH": "/usr/bin:/bin", "HOME": "/nonexistent", "LANG": "C", "LC_ALL": "C",
-           "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null",
-           "GIT_CONFIG_COUNT": "5", "GIT_CONFIG_KEY_0": "core.hooksPath", "GIT_CONFIG_VALUE_0": "/dev/null",
-           "GIT_CONFIG_KEY_1": "core.fsmonitor", "GIT_CONFIG_VALUE_1": "false",
-           "GIT_CONFIG_KEY_2": "filter.lfs.required", "GIT_CONFIG_VALUE_2": "false",
-           "GIT_CONFIG_KEY_3": "protocol.file.allow", "GIT_CONFIG_VALUE_3": "never",
-           "GIT_CONFIG_KEY_4": "include.path", "GIT_CONFIG_VALUE_4": "/dev/null",
-           "GIT_TERMINAL_PROMPT": "0", "GIT_EXTERNAL_DIFF": "", "GIT_ATTR_NOSYSTEM": "1"}
     try:
-        proc = subprocess.run(["/usr/bin/git", "-C", str(repo), "rev-parse", source["head"] + "^{tree}"],
-                              stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                              env=env, close_fds=True, check=False, timeout=30,
-                              preexec_fn=demote if os.geteuid() == 0 else None)
-        _need(proc.returncode == 0 and proc.stdout.strip().decode("ascii") == source["tree"],
-              contracts, "GIT_TARGET_TREE_MISMATCH")
-        tree = subprocess.run(["/usr/bin/git", "-C", str(repo), "ls-tree", "-rz", "-r", "--full-tree", source["head"]],
-                              stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-                              env=env, close_fds=True, check=False, timeout=30,
-                              preexec_fn=demote if os.geteuid() == 0 else None)
-        _need(tree.returncode == 0, contracts, "GIT_TREE_UNAVAILABLE")
+        tree_output = _verify_git_target(repo, owner, source, config["home"], contracts)
         actual = {}
-        for record in tree.stdout.split(b"\0"):
+        for record in tree_output.split(b"\0"):
             if not record: continue
             meta, name = record.split(b"\t", 1)
             mode, typ, blob = meta.decode("ascii").split()

@@ -291,8 +291,38 @@ class NativeBackend:
             allowed=action in self.actions(SimpleNamespace(**contract["plan"]))
         self._need(allowed,"ACTION_NOT_ALLOWED")
         sequence=phase["sequence"]+1
+        doc=self.contracts.guard._capture(expected)
+        scopes={
+            "guard-acquire":(("lease",""),), "prepare-backup":(),
+            "marker-publish":(("lease",""),), "marker-release":(("lease",""),),
+            "guard-close":(("lease",""),), "commit-seal":(),
+            "config":(("snapshot","config"),("private_catalog","config")),
+            "pins":(("snapshot","pins/disk"),("private_catalog","pins")),
+            "ff":(("snapshot","repo/head"),("snapshot","source")),
+            "reload":(("snapshot","pins/loaded"),),
+            "timer":(("snapshot","timers"),), "verify":(),
+        }
+        if kind == "unit":
+            key="unit:"+str(Path(self.config["unitInstallDir"])/action["name"])
+            pairs=(("snapshot","units"),("private_catalog",key))
+        else:
+            pairs=scopes[kind]
+        def before_value(field,path):
+            if field == "lease": return _copy(doc["snapshot"]["lease"])
+            if field == "private_catalog":
+                return _copy(doc["private_catalog"].get(path,{"type":"ABSENT"}))
+            target=doc[field]
+            for part in (x for x in path.split('/') if x): target=target[part]
+            return _copy(target)
+        modes={"guard-acquire":("none","guard"),"marker-publish":("guard","marker"),
+               "marker-release":("marker","guard"),"guard-close":("guard","released")}
+        default="guard" if kind=="prepare-backup" else "marker"
+        mode_before,mode_after=modes.get(kind,(default,default))
+        authority={"effects":[{"field":f,"path":p,"before":before_value(f,p)} for f,p in pairs],
+                   "leaseModeBefore":mode_before,"leaseModeAfter":mode_after}
         value={"schema":"friday-native-intent/v1","transaction":tx["id"],"sequence":sequence,
-               "kind":kind,"action":_copy(action),"beforeSubject":phase["expectedCaptureSubject"]}
+               "kind":kind,"action":_copy(action),"beforeSubject":phase["expectedCaptureSubject"],
+               "authority":authority}
         value["intentSha256"]=_sha(value)
         self._append(tx,"INTENT",before=value["beforeSubject"],intent=value)
         return _copy(value)
@@ -456,15 +486,17 @@ class NativeBackend:
                 self._effect("snapshot","source",snap["source"],source)],proof
 
     def _timer(self,expected,action):
-        snap=self.contracts.guard._capture(expected)["snapshot"]; lane=action["lane"]
+        doc=self.contracts.guard._capture(expected); snap=doc["snapshot"]; lane=action["lane"]
         before=snap["timers"][lane]; desired={**before,"enabled":action["enabled"],"active":action["active"]}
         proofs=[]; unit="jcv-podcast-"+lane+".timer"
         if before["enabled"] != desired["enabled"]:
             proofs.append(self._child(("systemctl","--user","enable" if desired["enabled"] else "disable",unit)))
         if before["active"] != desired["active"]:
             helper=getattr(self.contracts,"native_systemd",None); self._need(helper is not None,"SYSTEMD_HELPER_REQUIRED")
+            properties=doc["private_observations"].get("unitProperties",{}).get(unit)
+            self._need(type(properties) is dict,"TIMER_PROPERTIES_MISSING")
             proofs.append(helper.run_timer_job(self.config["owner"],self.config["home"],
-                          "StartUnit" if desired["active"] else "StopUnit",unit,before))
+                          "StartUnit" if desired["active"] else "StopUnit",unit,_copy(properties)))
         timers=_copy(snap["timers"]); timers[lane]=desired
         return [self._effect("snapshot","timers",snap["timers"],timers)],{"operations":proofs}
 
@@ -589,15 +621,37 @@ class NativeBackend:
             scope={("snapshot","units"),("private_catalog",key)}
         self._need({(p.get("field"),p.get("path")) for p in outcome["effects"]}==scope,
                    "OUTCOME_EFFECT_SCOPE")
+        authority=intent.get("authority")
+        self._need(type(authority) is dict and set(authority)=={"effects","leaseModeBefore","leaseModeAfter"},
+                   "SEALED_INTENT_INVALID")
+        sealed={(p["field"],p["path"]):p["before"] for p in authority["effects"]}
+        self._need(set(sealed)==scope,"SEALED_INTENT_INVALID")
         allowed={"lease","snapshot","private_catalog"}
         for patch in outcome["effects"]:
             self._need(type(patch) is dict and set(patch)=={"field","path","before","after"} and
                        patch["field"] in allowed,"OUTCOME_EFFECT_SCOPE")
+            self._need(sealed[(patch["field"],patch["path"])]==patch["before"],
+                       "OUTCOME_BEFORE_MISMATCH")
             if patch["field"]=="lease": target=doc["snapshot"]; keys=["lease"]
+            elif patch["field"]=="private_catalog": target=doc; keys=["private_catalog",patch["path"]]
             else: target=doc; keys=[patch["field"]]+([x for x in patch["path"].split('/') if x] if patch["path"] else [])
             for key in keys[:-1]: target=target[key]
             self._need(target.get(keys[-1])==patch["before"],"OUTCOME_BEFORE_MISMATCH")
             target[keys[-1]]=_copy(patch["after"])
+        proof=outcome.get("proof")
+        self._need(type(proof) is dict,"OUTCOME_PROOF_INVALID")
+        if intent["kind"]=="guard-acquire":
+            lease_after=outcome["effects"][0].get("after") if len(outcome["effects"])==1 else None
+            self._need(type(lease_after) is dict and lease_after.get("state")=="guard" and
+                       proof.get("producer")==lease_after.get("producer"),"OUTCOME_PROOF_INVALID")
+        elif intent["kind"]=="marker-publish":
+            lease_after=outcome["effects"][0].get("after") if len(outcome["effects"])==1 else None
+            self._need(type(lease_after) is dict and lease_after.get("state")=="marker" and
+                       proof.get("marker")==lease_after.get("marker"),"OUTCOME_PROOF_INVALID")
+        elif intent["kind"]=="marker-release":
+            self._need(type(proof.get("removed")) is dict,"OUTCOME_PROOF_INVALID")
+        elif intent["kind"]=="guard-close":
+            self._need(proof=={"closed":True},"OUTCOME_PROOF_INVALID")
         receipt=doc["receipt"]
         if "entries" in receipt: receipt["entries"]=len(doc["private_catalog"])
         if "contractGaps" in receipt: receipt["contractGaps"]=_copy(doc["contract_gaps"])

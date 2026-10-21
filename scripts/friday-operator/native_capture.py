@@ -167,6 +167,20 @@ def _row(path, collector):
     return rows[""]
 
 
+def _catalog_named_file(catalog, key, path, collector):
+    """Add a canonical external-file key without coalescing physical aliases.
+
+    Config and pins may also live below the repository (and therefore already
+    have a ``repo:`` row).  Both names are contractual lookup keys, while the
+    repeated dev/ino metadata makes their shared physical identity explicit.
+    """
+    rows = collector.inventory(Path(path))
+    _need(set(rows) == {""}, "NAMED_CATALOG_NOT_FILE", collector.Refused)
+    row = rows[""]
+    _need(row.get("type") == "file", "NAMED_CATALOG_NOT_FILE", collector.Refused)
+    catalog[key] = row
+
+
 class _RealReader:
     """A real, read-only host observer (no values are copied from baseline)."""
     def __init__(self, config, contracts, release):
@@ -482,6 +496,8 @@ class _RealReader:
             except Exception: local_gaps.append("METADATA_UNAVAILABLE")
             before,bg=audited({}); local_gaps += bg
             rows=C.inventory(repo, exclude=(".git",)); catalog={"repo:"+k:v for k,v in rows.items()}
+            _catalog_named_file(catalog, "config", self.c["configPath"], C)
+            _catalog_named_file(catalog, "pins", self.c["pinFile"], C)
             for root in self.c.get("unitDirs",[]):
                 p=Path(root)
                 if p.exists() or p.is_symlink():
@@ -498,9 +514,6 @@ class _RealReader:
             for alias in sorted(aliases):
                 rr=C.inventory(Path(alias)); _need(set(rr)=={""} and rr[""]["type"]=="symlink",
                     "DECLARED_ALIAS_NOT_SYMLINK",self.contracts.Refused); catalog["alias:"+alias]=rr[""]
-            index_path=Path(self._git("rev-parse","--git-path","index").decode().strip())
-            if not index_path.is_absolute(): index_path=repo/index_path
-            rawindex=self._read(index_path); catalog["git:index"]={**C.inventory(index_path)[""],"pathSha256":hashlib.sha256(str(index_path).encode()).hexdigest()}
             status=C.parse_status(self._git("status","--porcelain=v1","-z","--untracked-files=all","--ignored=matching"))
             tracked=self._git("ls-files","-z","--stage")
             untracked=[x for x in self._git("ls-files","--others","--exclude-standard","-z").decode("utf8","surrogateescape").split("\0") if x]
@@ -513,7 +526,7 @@ class _RealReader:
                 parts=Path(path).parts
                 expanded.update(str(Path(*parts[:n])) for n in range(1,len(parts)))
             entries={p:catalog.get("repo:"+p,{"type":"ABSENT"}) for p in sorted(expanded)}
-            dirty={"status":status,"entries":entries,"indexSha":hashlib.sha256(rawindex).hexdigest(),
+            dirty={"status":status,"entries":entries,"indexSha":"",
                    "trackedIndexSha":hashlib.sha256(tracked).hexdigest(),"untracked":untracked,
                    "ignoredCollisions":ignored,
                    "aliases":{k[5:]:v for k,v in catalog.items() if k.startswith("repo:") and v.get("type")=="symlink"},
@@ -533,6 +546,16 @@ class _RealReader:
             source,_current_rows=self._current_source(catalog,head,phase)
             descendant=self._git_result("merge-base","--is-ancestor",head,self._target,
                                         ok=(0,1)).returncode==0
+            # Snapshot the raw index only after every Git query.  Although all
+            # queries disable optional locks, this ordering also detects an
+            # implementation that unexpectedly refreshes the index: the next
+            # complete pass must see these exact final bytes and inode.
+            index_path=Path(self._git("rev-parse","--git-path","index").decode().strip())
+            if not index_path.is_absolute(): index_path=repo/index_path
+            rawindex=self._read(index_path)
+            catalog["git:index"]={**C.inventory(index_path)[""],
+                "pathSha256":hashlib.sha256(str(index_path).encode()).hexdigest()}
+            dirty["indexSha"]=hashlib.sha256(rawindex).hexdigest()
             lease=self._observed_lease(phase["lease"])
             repo_stat=os.stat(repo); sv=os.statvfs(repo)
             filesystem=(repo_stat.st_uid,repo_stat.st_dev,sv.f_bavail*sv.f_frsize)
@@ -548,7 +571,15 @@ class _RealReader:
                     protected,runtime,source,lease,filesystem,descendant)
 
         first=sample(); self._root(); self._root(); second=sample(); self._root()
-        _need(first==second,"CAPTURE_RACE",self.contracts.Refused)
+        # Available blocks are a capacity reading, not object identity.  Host
+        # noise may consume/free blocks between the two complete passes; bind
+        # the conservative minimum while still requiring filesystem uid/dev
+        # and every catalog/proc/unit observation to be byte-for-byte stable.
+        first_stable = list(first); second_stable = list(second)
+        first_stable[19] = first[19][:2]; second_stable[19] = second[19][:2]
+        _need(first_stable==second_stable,"CAPTURE_RACE",self.contracts.Refused)
+        second = list(second)
+        second[19] = (*second[19][:2], min(first[19][2], second[19][2]))
         (catalog,dirty,head,origin,props,loaded,timers,services,shared,identity,
          audit_before,audit_after,sample_gaps,configraw,pinraw,protected,runtime,
          source,lease,filesystem,descendant)=second

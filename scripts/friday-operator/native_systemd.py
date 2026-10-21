@@ -203,12 +203,15 @@ class _SDBus:
         self.lib.sd_bus_message_unref(reply)
 
     def subscribe(self, sink):
-        for member, signature in (("JobNew", b"uoss"), ("JobRemoved", b"uoss")):
+        for member, signature in (("JobNew", b"uos"), ("JobRemoved", b"uoss")):
             def callback(message, _userdata, _error, member=member, signature=signature):
                 jid = ctypes.c_uint32(); path = ctypes.c_char_p(); unit = ctypes.c_char_p(); result = ctypes.c_char_p()
-                rc = self.lib.sd_bus_message_read(message, signature, ctypes.byref(jid),
-                                                   ctypes.byref(path), ctypes.byref(unit), ctypes.byref(result))
+                args = (ctypes.byref(jid), ctypes.byref(path), ctypes.byref(unit))
+                if member == "JobRemoved":
+                    args += (ctypes.byref(result),)
+                rc = self.lib.sd_bus_message_read(message, signature, *args)
                 if rc < 0:
+                    self.callback_error = Refused("SYSTEMD_PROTOCOL_ERROR")
                     return rc
                 try:
                     sink(member, int(jid.value), path.value.decode("utf-8"), unit.value.decode("utf-8"),
