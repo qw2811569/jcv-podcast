@@ -1,152 +1,269 @@
-"""Fail-closed native file transaction boundary.
+"""Native B3 composition boundary.
 
-Production trust (issuer keys, expected source subject and release approval) is
-constructor-only.  The command line cannot select a trust root or executor.
+This module deliberately reuses the reviewed R13 Plan/Permit and R14/R15 Capture
+contracts.  It contains no alternate authorisation or capture schema.  Native
+host observations and mutations are capabilities supplied by the fixed local
+factory; JSON can never select them.
 """
 from __future__ import annotations
-from dataclasses import dataclass, asdict
-import fcntl, hashlib, hmac, json, os, stat, subprocess, time
+
+import copy
+import fcntl
+import hashlib
+import importlib.util
+import json
+import math
+import os
 from pathlib import Path
+import re
+import stat
+import sys
+import time
+from types import ModuleType
 
-SCHEMA="friday-native/v1"
-SOURCE_MANIFEST=Path(__file__).with_name("NATIVE-SOURCE.json")
+HERE = Path(__file__).resolve().parent
+SOURCE = HERE / "source"
+SOURCE_MANIFEST = HERE / "SOURCE.json"
+NATIVE_MANIFEST = HERE / "NATIVE-SOURCE.json"
+HOST_FACTORY = Path("/usr/lib/jcv-podcast/friday_native_host.py")
+HOST_FACTORY_PIN = Path("/etc/jcv-podcast/friday-native-factory.sha256")
 
-class Refused(RuntimeError): pass
-def need(value, reason):
-    if not value: raise Refused(reason)
-def digest(value): return hashlib.sha256(json.dumps(value,sort_keys=True,separators=(",",":"),ensure_ascii=True).encode()).hexdigest()
-def file_row(path):
-    try: s=path.lstat()
-    except FileNotFoundError:return None
-    need(stat.S_ISREG(s.st_mode) and not path.is_symlink(),"UNSAFE_PATH")
-    raw=path.read_bytes()
-    return {"sha256":hashlib.sha256(raw).hexdigest(),"bytes":len(raw),"mode":stat.S_IMODE(s.st_mode),"uid":s.st_uid,"gid":s.st_gid}
 
-@dataclass(frozen=True)
-class Permit:
-    schema:str; source:str; tree:str; plan:str; ci:str; release:str
-    issued:int; expires:int; signatures:dict
+def _sha(raw):
+    return hashlib.sha256(raw).hexdigest()
 
-@dataclass(frozen=True)
-class Capture:
-    schema:str; subject:str; head:str; tree:str; index:str; tracked:list
-    dirty:list; untracked:list; ignored:list; ancestors:list; runtime:dict
-    config:dict; units:dict; timers:dict; owner:dict; modes:dict; lock:dict
-    source:dict
 
-class TrustedIssuer:
-    """Fixed dual-verifier. Keys are provisioned by root/Pi, never read from a plan."""
-    def __init__(self, keys, *, clock=time.time):
-        need(set(keys)=={"root","pi"} and all(isinstance(v,bytes) and len(v)>=32 for v in keys.values()),"TRUST_ROOT_REQUIRED")
-        self._keys=dict(keys); self._clock=clock
-    def issue(self, binding, ttl=300):
-        now=int(self._clock()); body={"schema":SCHEMA,**binding,"issued":now,"expires":now+ttl}
-        sig={n:hmac.new(k,digest(body).encode(),hashlib.sha256).hexdigest() for n,k in self._keys.items()}
-        return Permit(**body,signatures=sig)
-    def verify(self, permit, binding):
-        need(isinstance(permit,Permit),"PERMIT_TYPE")
-        body=asdict(permit); sig=body.pop("signatures")
-        need(all(body.get(k)==v for k,v in {"schema":SCHEMA,**binding}.items()),"PERMIT_BINDING")
-        now=int(self._clock()); need(body["issued"]<=now<=body["expires"] and body["expires"]-body["issued"]<=300,"PERMIT_EXPIRED")
-        need(set(sig)==set(self._keys) and all(hmac.compare_digest(sig[n],hmac.new(k,digest(body).encode(),hashlib.sha256).hexdigest()) for n,k in self._keys.items()),"DUAL_SIGNATURE_REQUIRED")
+def _load_pinned(name, relative, expected):
+    path = SOURCE / relative
+    raw = path.read_bytes()
+    if _sha(raw) != expected:
+        raise RuntimeError("SOURCE_PIN_DRIFT")
+    module = ModuleType(name)
+    module.__file__ = str(path)
+    sys.modules[name] = module
+    exec(compile(raw, str(path), "exec"), module.__dict__)
+    return module
+
+
+# These hashes are trust anchors copied from immutable SOURCE.json, not computed
+# from a request or NATIVE-SOURCE.json.
+_operator = _load_pinned("_b3_r13_operator", "friday-r13-operator/friday_operator.py",
+                         "3d8e255fb4208b291e483470adfbc83812a17a91a2ab2d00e90bdfdcd8251402")
+_collector = _load_pinned("_b3_r14_collector", "friday-r14-collector/native_collector.py",
+                          "2763e6785bdf6b8efa5721f8e1fd5bc414d64a8b70a7b3ced07bdd9f553bd3c2")
+_guard = _load_pinned("_b3_r15_guard", "friday-r15-bridge/capture_guard.py",
+                      "03a2d8b21e04ab05f1ec6aa425a6b41ce8f9d562f1d747e5df955133760bb800")
+Plan = _operator.Plan
+Permit = _operator.Permit
+Capture = _collector.Capture
+SNAPSHOT_KEYS = _operator.SNAPSHOT_KEYS
+COVERAGE = _operator.COVERAGE
+Refused = _operator.Refused
+
+
+def need(ok, code):
+    if not ok:
+        raise Refused(code)
+
+
+def digest(value):
+    return _operator.digest(value)
+
+
+def verify_source_closure():
+    """Verify every byte in the original 28-file closure and this adapter set."""
+    doc = json.loads(SOURCE_MANIFEST.read_bytes())
+    need(doc.get("nativeAllowed") is False and doc.get("formal") is False,
+         "SYNTHETIC_SOURCE_BOUNDARY_DRIFT")
+    rows = doc.get("files")
+    need(isinstance(rows, list) and len(rows) == doc.get("sourceFiles") == 28,
+         "SOURCE_CLOSURE_DRIFT")
+    normalized = []
+    for row in rows:
+        rel = row.get("path", "")
+        need(rel and not rel.startswith("/") and all(x not in ("", ".", "..") for x in rel.split("/")),
+             "SOURCE_PATH_SCOPE")
+        raw = (SOURCE / rel).read_bytes()
+        need(len(raw) == row.get("bytes") and _sha(raw) == row.get("sha256"), "SOURCE_BYTES_DRIFT")
+        normalized.append(row)
+    need(_sha(json.dumps(normalized, sort_keys=True, separators=(",", ":")).encode()) ==
+         json.loads(NATIVE_MANIFEST.read_bytes()).get("sourceRowsSha256"), "SOURCE_ROWS_DRIFT")
+    return _sha(SOURCE_MANIFEST.read_bytes())
+
+
+def capture_document(capture):
+    """Validate and copy the canonical five-field Capture."""
+    document = _guard._capture(capture)
+    _guard._validate(document)
+    return document
+
+
+class CheckedLease:
+    """A checked open-description lease; checks never acquire a lock."""
+    def __init__(self, path, *, token, owner_uid, source_subject):
+        self.path = Path(path)
+        self.token = token
+        self.owner_uid = owner_uid
+        self.source_subject = source_subject
+        self.fd = None
+        self.identity = None
+
+    def acquire(self):
+        need(self.fd is None and isinstance(self.token, str) and self.token, "LEASE_CONTEXT_NOT_NEW")
+        fd = os.open(self.path, os.O_RDWR | os.O_CREAT | os.O_CLOEXEC | os.O_NOFOLLOW, 0o600)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            st = os.fstat(fd)
+            need(stat.S_ISREG(st.st_mode) and st.st_uid == self.owner_uid, "LEASE_ROOT_BINDING")
+            self.fd = fd
+            self.identity = (st.st_dev, st.st_ino, st.st_uid, st.st_gid)
+            self.check()
+        except BaseException:
+            os.close(fd)
+            raise
+        return self
+
+    def check(self):
+        need(self.fd is not None and self.identity is not None, "LEASE_NOT_HELD")
+        st = os.fstat(self.fd)
+        need((st.st_dev, st.st_ino, st.st_uid, st.st_gid) == self.identity, "LEASE_ORIGINAL_FD_CHANGED")
+        pst = self.path.stat(follow_symlinks=False)
+        need((pst.st_dev, pst.st_ino, pst.st_uid, pst.st_gid) == self.identity, "LEASE_PATH_CHANGED")
+        # Linux fdinfo reports locks owned by this exact open file description;
+        # unlike flock(), this cannot reacquire a released lock.
+        info = Path(f"/proc/self/fdinfo/{self.fd}").read_text()
+        need(any(line.startswith("lock:") and "FLOCK" in line and "WRITE" in line
+                 for line in info.splitlines()), "LEASE_FLOCK_NOT_HELD_BY_ORIGINAL_FD")
+        return {"tokenSha256": _sha(self.token.encode()), "source": self.source_subject,
+                "uid": self.owner_uid, "dev": st.st_dev, "ino": st.st_ino}
+
+    def close(self):
+        if self.fd is not None:
+            os.close(self.fd)
+            self.fd = None
+
 
 class NativeSession:
-    def __init__(self, root, *, issuer, source_subject, ci_subject, release, owner_uid=None, clock=time.time):
-        self.root=Path(root).absolute(); need(self.root.resolve()==self.root and (self.root/".git").is_dir(),"ROOT_REQUIRED")
-        self.issuer=issuer; self.source_subject=source_subject; self.ci_subject=ci_subject; self.release=release
-        self.owner_uid=os.getuid() if owner_uid is None else owner_uid; self.clock=clock
-        self._lease=None; self._capture=None; self._transactions={}
-        self._verify_source()
-    def _git(self,*args):
-        env={k:v for k,v in os.environ.items() if not k.startswith("GIT_")}; env.update(GIT_CONFIG_NOSYSTEM="1",GIT_CONFIG_GLOBAL=os.devnull,GIT_CONFIG_SYSTEM=os.devnull,GIT_TERMINAL_PROMPT="0")
-        cp=subprocess.run(("/usr/bin/git","--git-dir="+str(self.root/".git"),"--work-tree="+str(self.root),"-c","core.hooksPath=/dev/null","-c","filter.lfs.required=false",*args),cwd=self.root,env=env,stdout=subprocess.PIPE,stderr=subprocess.PIPE,check=False)
-        need(cp.returncode==0,"GIT_READ_FAILED"); return cp.stdout
-    def _verify_source(self):
-        doc=json.loads(SOURCE_MANIFEST.read_text()); need(doc["schema"]=="friday-native-source/v1","SOURCE_SCHEMA")
-        for row in doc["files"]:
-            p=Path(__file__).parent/row["path"]; raw=p.read_bytes(); need(len(raw)==row["bytes"] and hashlib.sha256(raw).hexdigest()==row["sha256"],"SOURCE_DRIFT")
-        need(doc["sourceManifestSha256"]==hashlib.sha256((Path(__file__).parent/"SOURCE.json").read_bytes()).hexdigest() and doc["sourceFiles"]==28,"SOURCE_PIN_DRIFT")
-    def _safe(self, rel):
-        need(isinstance(rel,str) and rel and not rel.startswith("/") and ".." not in Path(rel).parts,"UNSAFE_PATH")
-        p=self.root/rel; need(p.resolve().is_relative_to(self.root) and not any(x.is_symlink() for x in [p,*list(p.parents)[:len(p.parents)-len(self.root.parents)]]),"UNSAFE_PATH"); return p
-    def _binding(self,plan):
-        return {"source":self.source_subject,"tree":self._git("rev-parse","HEAD^{tree}").decode().strip(),"plan":digest(plan),"ci":self.ci_subject,"release":self.release}
+    """Composition of independently trusted gates, collector, lease and backend.
+
+    ``gate`` owns release evidence loading and returns the canonical Permit.
+    ``collector`` returns a fresh canonical Capture on every call. ``backend``
+    owns the closed R13 action implementation and durable journal/backup.
+    """
+    def __init__(self, root, *, gate, collector, backend, source_subject,
+                 owner_uid, owner_gid, monotonic=time.monotonic):
+        self.root = Path(root)
+        need(self.root.is_absolute() and self.root.resolve() == self.root and (self.root / ".git").is_dir(),
+             "ROOT_REQUIRED")
+        need(type(owner_uid) is int and type(owner_gid) is int and owner_uid > 0 and owner_gid > 0,
+             "NONROOT_OWNER_REQUIRED")
+        need(re.fullmatch("[0-9a-f]{64}", source_subject or "") is not None, "SOURCE_SUBJECT_REQUIRED")
+        need(callable(getattr(gate, "authorize", None)), "TRUSTED_GATE_REQUIRED")
+        need(callable(collector) and backend is not None, "NATIVE_COMPOSITION_REQUIRED")
+        self.gate, self.collector, self.backend = gate, collector, backend
+        self.source_subject = source_subject
+        self.owner_uid, self.owner_gid = owner_uid, owner_gid
+        self.monotonic = monotonic
+        verify_source_closure()
+
     def authorize(self, request):
-        need(isinstance(request,dict) and set(request)=={"plan","permit"},"REQUEST_SCHEMA")
-        binding=self._binding(request["plan"]); self.issuer.verify(request["permit"],binding); return request["permit"]
-    def _lease_check(self):
-        need(self._lease is not None,"LEASE_NOT_HELD")
-        try: fcntl.flock(self._lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
-        except OSError: raise Refused("LEASE_LOST")
+        """Return only the canonical R13 Permit, with all request fields bound."""
+        need(type(request) is dict and bool(request), "REQUEST_SCHEMA")
+        permit = self.gate.authorize(copy.deepcopy(request))
+        need(isinstance(permit, Permit) and permit.bindings == request and
+             type(permit.expires_monotonic) in (int, float) and
+             math.isfinite(permit.expires_monotonic) and
+             self.monotonic() < permit.expires_monotonic, "RELEASE_PERMIT_INVALID")
+        return permit
+
     def capture_full(self):
-        self._verify_source(); head=self._git("rev-parse","HEAD").decode().strip(); tree=self._git("rev-parse","HEAD^{tree}").decode().strip()
-        index=hashlib.sha256((self.root/".git/index").read_bytes()).hexdigest()
-        tracked=self._git("ls-files","-z").decode().split("\0")[:-1]
-        status=self._git("status","--porcelain=v1","-z","--untracked-files=all").decode().split("\0")[:-1]
-        ignored=self._git("ls-files","--others","--ignored","--exclude-standard","-z").decode().split("\0")[:-1]
-        untracked=[x[3:] for x in status if x.startswith("?? ")]
-        ancestors=[{"path":str(p),"uid":p.stat().st_uid,"gid":p.stat().st_gid,"mode":stat.S_IMODE(p.stat().st_mode)} for p in [self.root,*self.root.parents]]
-        config={x:file_row(self.root/x) for x in ("deploy/vm-runtime-manifest.json","package.json")}
-        runtime={x:file_row(self.root/x) for x in ("data/.production-tick.lock",)}
-        source={"subject":self.source_subject,"manifest":hashlib.sha256(SOURCE_MANIFEST.read_bytes()).hexdigest()}
-        cap=Capture(SCHEMA,digest({"head":head,"tree":tree,"index":index,"status":status,"ignored":ignored,"config":config,"runtime":runtime,"source":source}),head,tree,index,tracked,status,untracked,ignored,ancestors,runtime,config,{}, {},{"uid":os.getuid(),"euid":os.geteuid(),"targetUid":self.owner_uid},{x:file_row(self.root/x) for x in tracked},{"held":self._lease is not None},source)
-        return cap,cap.subject
-    def _acquire(self):
-        p=self.root/".git/friday-native.lock"; self._lease=os.open(p,os.O_RDWR|os.O_CREAT|os.O_CLOEXEC|os.O_NOFOLLOW,0o600); fcntl.flock(self._lease,fcntl.LOCK_EX|fcntl.LOCK_NB)
-    def _owner_child(self, op, tx):
-        """Make each filesystem change in a kernel child with a fixed uid."""
-        need(os.geteuid()==0,"ROOT_PARENT_REQUIRED")
-        read_fd,write_fd=os.pipe(); pid=os.fork()
-        if pid==0:
-            try:
-                os.close(read_fd)
-                if self.owner_uid!=0:
-                    os.setgroups([]); os.setgid(self.owner_uid); os.setuid(self.owner_uid)
-                need(os.geteuid()==self.owner_uid,"OWNER_CHILD_REQUIRED")
-                p=self._safe(op["path"])
-                if "content" in op:
-                    raw=op["content"].encode(); p.parent.mkdir(parents=True,exist_ok=True); tmp=p.with_name("."+p.name+"."+tx); tmp.write_bytes(raw); os.chmod(tmp,op["mode"]); os.replace(tmp,p)
-                else: need(op["delete"] is True,"OP_SCHEMA"); p.unlink(missing_ok=True)
-                os.write(write_fd,b"OK")
-            except BaseException as error: os.write(write_fd,("ERR:"+str(error)).encode()[:4096])
-            finally: os.close(write_fd); os._exit(0)
-        os.close(write_fd); message=os.read(read_fd,4096); os.close(read_fd); _,status=os.waitpid(pid,0)
-        need(os.WIFEXITED(status) and message==b"OK","OWNER_CHILD_FAILED:"+message.decode(errors="replace"))
+        verify_source_closure()
+        capture = self.collector()
+        document = capture_document(capture)
+        # Native collection may truthfully report gaps but may never authorize a
+        # mutation until D1 observes all coverage and no gaps.
+        need(document["receipt"]["evidence"] == "NATIVE_READ_ONLY_UNREVIEWED",
+             "NATIVE_CAPTURE_REQUIRED")
+        need(not document["contract_gaps"] and
+             set(document["snapshot"]["coverage"]) == set(COVERAGE) and
+             all(document["snapshot"]["coverage"].values()), "D1_CAPTURE_INCOMPLETE")
+        return capture, _guard._digest(document)
+
+    def _barrier(self, expected, permit, lease):
+        need(self.monotonic() < permit.expires_monotonic, "RELEASE_PERMIT_EXPIRED")
+        lease.check()
+        actual, _ = self.capture_full()
+        expected_doc = capture_document(expected)
+        actual_doc = capture_document(actual)
+        need(_guard._semantic(actual_doc) == _guard._semantic(expected_doc), "FULL_CAPTURE_DRIFT")
+        return actual
+
     def execute(self, request):
-        permit=self.authorize(request); plan=request["plan"]; need(set(plan)=={"operations"},"PLAN_SCHEMA")
-        self._acquire(); before,_=self.capture_full(); self._capture=before; self._lease_check()
-        records=[]; tx=digest({"permit":asdict(permit),"pid":os.getpid(),"time":int(self.clock())})
+        need(type(request) is dict and set(request) == {"plan", "authorization"}, "REQUEST_SCHEMA")
+        plan = request["plan"]
+        permit = self.authorize(request["authorization"])
+        need(isinstance(plan, Plan), "PLAN_TYPE")
+        _operator._validate_plan(plan)
+        need(getattr(self.backend, "native", False) is True, "NATIVE_BACKEND_REQUIRED")
+        lease = self.backend.checked_lease(plan, self.owner_uid, self.owner_gid, self.source_subject)
         try:
-            for op in plan["operations"]:
-                need(set(op) in ({"path","content","mode"},{"path","delete"}),"OP_SCHEMA"); p=self._safe(op["path"]); old=None if not p.exists() else p.read_bytes(); oldrow=file_row(p)
-                self._owner_child(op,tx)
-                records.append({"path":op["path"],"old":None if old is None else old.hex(),"oldrow":oldrow,"newrow":file_row(p)})
-                self._lease_check(); now,_=self.capture_full(); need(now.head==before.head and now.index==before.index and now.source==before.source,"PHASE_BARRIER_DRIFT")
-            transaction={"records":records,"subject":before.subject}
-            journal=self.root/".git"/("friday-native-"+tx+".json")
-            encoded=json.dumps(transaction,sort_keys=True,separators=(",",":")).encode()
-            need(journal.parent.stat().st_dev==self.root.stat().st_dev and len(encoded)<16*1024*1024,"BACKUP_CAPACITY")
-            fd=os.open(journal,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_CLOEXEC|os.O_NOFOLLOW,0o600)
-            try: os.write(fd,encoded); os.fsync(fd)
-            finally: os.close(fd)
-            need(journal.read_bytes()==encoded,"BACKUP_READBACK")
-            self._transactions[tx]=transaction; return {"status":"COMMITTED","transaction":tx,"subject":before.subject}
+            lease.acquire()
+            baseline, _ = self.capture_full()
+            self._barrier(baseline, permit, lease)
+            # Backend must make and verify the lossless backup and durable WAL
+            # before returning a transaction handle. No action has occurred yet.
+            tx = self.backend.prepare(plan, baseline, permit, lease)
+            need(type(tx) is dict and tx.get("backupVerified") is True and tx.get("walDurable") is True,
+                 "BACKUP_AND_WAL_REQUIRED")
+            expected = baseline
+            for action in self.backend.actions(plan):
+                self._barrier(expected, permit, lease)
+                predicted = self.backend.predict(expected, action)
+                need(isinstance(predicted, Capture), "FULL_CAPTURE_PREDICTION_REQUIRED")
+                self.backend.mutate(tx, action, lease)
+                self._barrier(predicted, permit, lease)
+                expected = predicted
+            self.backend.commit(tx, expected, lease)
+            return {"status": "COMMITTED", "transaction": tx["id"]}
         except BaseException:
-            self._rollback(records); raise
+            # Recovery is backend/WAL driven and only-owned CAS. Never guess a
+            # reverse checkout or blanket-restore runtime here.
+            if "tx" in locals():
+                self.backend.recover(tx, lease)
+            raise
         finally:
-            if self._lease is not None: os.close(self._lease); self._lease=None
-    def _rollback(self,records):
-        for rec in reversed(records):
-            p=self._safe(rec["path"]); need(file_row(p)==rec["newrow"],"ROLLBACK_CAS_REFUSED")
-            if rec["old"] is None:p.unlink(missing_ok=True)
-            else:
-                tmp=p.with_name("."+p.name+".restore"); tmp.write_bytes(bytes.fromhex(rec["old"])); os.chmod(tmp,rec["oldrow"]["mode"]); os.replace(tmp,p)
-    def restore(self, transaction_ref):
-        need(isinstance(transaction_ref,str) and len(transaction_ref)==64 and all(c in "0123456789abcdef" for c in transaction_ref),"TRANSACTION_UNKNOWN")
-        journal=self.root/".git"/("friday-native-"+transaction_ref+".json")
-        if transaction_ref not in self._transactions:
-            need(file_row(journal) is not None and journal.stat().st_uid==0 and stat.S_IMODE(journal.stat().st_mode)==0o600,"TRANSACTION_UNKNOWN")
-            self._transactions[transaction_ref]=json.loads(journal.read_text())
-        self._acquire()
-        try:self._lease_check(); self._rollback(self._transactions[transaction_ref]["records"]); del self._transactions[transaction_ref]; journal.unlink(); return {"status":"RESTORED","transaction":transaction_ref}
-        finally:os.close(self._lease);self._lease=None
+            lease.close()
+
+    def restore(self, request):
+        need(type(request) is dict and set(request) == {"transaction", "authorization"}, "REQUEST_SCHEMA")
+        permit = self.authorize(request["authorization"])
+        ref = request["transaction"]
+        need(type(ref) is str and re.fullmatch("[0-9a-f]{64}", ref) is not None,
+             "TRANSACTION_UNKNOWN")
+        lease = self.backend.restore_lease(ref, self.owner_uid, self.owner_gid, self.source_subject)
+        try:
+            lease.acquire()
+            return self.backend.restore_owned(ref, permit, lease, self.capture_full)
+        finally:
+            lease.close()
+
+
+def host_session():
+    """Load the one fixed, root-owned, hash-pinned host-local composition."""
+    try:
+        st = HOST_FACTORY.stat(follow_symlinks=False)
+        pin_st = HOST_FACTORY_PIN.stat(follow_symlinks=False)
+        need(st.st_uid == 0 and pin_st.st_uid == 0 and stat.S_IMODE(st.st_mode) & 0o022 == 0 and
+             stat.S_IMODE(pin_st.st_mode) & 0o022 == 0, "HOST_FACTORY_TRUST")
+        expected = HOST_FACTORY_PIN.read_text().strip()
+        raw = HOST_FACTORY.read_bytes()
+        need(re.fullmatch("[0-9a-f]{64}", expected or "") is not None and _sha(raw) == expected,
+             "HOST_FACTORY_PIN_DRIFT")
+        spec = importlib.util.spec_from_file_location("_jcv_friday_native_host", HOST_FACTORY)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        session = module.create_session(NativeSession=NativeSession)
+        need(isinstance(session, NativeSession), "HOST_FACTORY_SESSION_REQUIRED")
+        return session
+    except (FileNotFoundError, OSError, ValueError, Refused):
+        raise Refused("NATIVE_TRUST_WIRING_NOT_PROVISIONED") from None

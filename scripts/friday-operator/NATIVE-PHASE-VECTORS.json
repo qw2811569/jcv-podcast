@@ -1,0 +1,1307 @@
+{
+  "schema": "friday-native-phase-vectors/v1",
+  "evidence": "SYNTHETIC",
+  "formal": false,
+  "deployAllowed": false,
+  "purpose": "mapping-only, not a full validated Capture",
+  "vectors": {
+    "initial": {
+      "phase": {
+        "sequence": 0,
+        "releaseId": "R-example",
+        "source": {
+          "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "summary": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "pins": 471,
+            "exports": 480,
+            "liveCommittedExact": true,
+            "closureExact": true,
+            "observedIndexLiveExact": true,
+            "sourceDigest": "6666666666666666666666666666666666666666666666666666666666666666"
+          }
+        },
+        "configSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "diskPins": {
+          "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "config": "2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        "loadedPins": {
+          "recording-preflight": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "config": "2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "postclose": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "config": "2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "biaotai-preview": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "config": "2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "recording-refresh": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "config": "2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "recording-deadline": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "config": "2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "mainline-deadline": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "config": "2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "author": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "config": "2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "cards": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "config": "2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "mainline-preflight": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "config": "2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "release": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "config": "2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "friday-cards-deadline": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "config": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        },
+        "unitBytes": {
+          "unit:/fixture/user/jcv-podcast-postclose.timer": {
+            "type": "file",
+            "mode": 420,
+            "uid": 1001,
+            "gid": 1001,
+            "dev": 1,
+            "ino": 21,
+            "bytes": 7,
+            "sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          }
+        },
+        "timerState": {
+          "recording-preflight": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "postclose": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "biaotai-preview": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "recording-refresh": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "recording-deadline": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "mainline-deadline": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "author": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "cards": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "mainline-preflight": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "release": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "friday-cards-deadline": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          }
+        },
+        "lease": null,
+        "expectedCaptureSubject": "5c90fb0dddb0d620c90aa3d1550d61a7f325759ea8c6955a33a629d8ba4f90d4"
+      },
+      "semanticPayload": {
+        "snapshot": {
+          "repo": {
+            "head": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          "source": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "pins": 471,
+            "exports": 480,
+            "liveCommittedExact": true,
+            "closureExact": true,
+            "observedIndexLiveExact": true,
+            "sourceDigest": "6666666666666666666666666666666666666666666666666666666666666666"
+          },
+          "config": "2222222222222222222222222222222222222222222222222222222222222222",
+          "pins": {
+            "disk": {
+              "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+              "config": "2222222222222222222222222222222222222222222222222222222222222222"
+            },
+            "loaded": {
+              "recording-preflight": {
+                "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "config": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              "postclose": {
+                "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "config": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              "biaotai-preview": {
+                "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "config": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              "recording-refresh": {
+                "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "config": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              "recording-deadline": {
+                "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "config": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              "mainline-deadline": {
+                "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "config": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              "author": {
+                "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "config": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              "cards": {
+                "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "config": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              "mainline-preflight": {
+                "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "config": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              "release": {
+                "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "config": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              "friday-cards-deadline": {
+                "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "config": "2222222222222222222222222222222222222222222222222222222222222222"
+              }
+            }
+          },
+          "units": {
+            "unit:/fixture/user/jcv-podcast-postclose.timer": {
+              "type": "file",
+              "mode": 420,
+              "uid": 1001,
+              "gid": 1001,
+              "dev": 1,
+              "ino": 21,
+              "bytes": 7,
+              "sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+            }
+          },
+          "timers": {
+            "recording-preflight": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "postclose": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "biaotai-preview": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "recording-refresh": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "recording-deadline": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "mainline-deadline": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "author": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "cards": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "mainline-preflight": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "release": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "friday-cards-deadline": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            }
+          },
+          "lease": null
+        },
+        "private_catalog": {
+          "repo:": {
+            "type": "directory",
+            "dev": 1,
+            "ino": 1
+          },
+          "git:index": {
+            "type": "file",
+            "mode": 420,
+            "uid": 1001,
+            "gid": 1001,
+            "dev": 1,
+            "ino": 21,
+            "bytes": 7,
+            "sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          }
+        },
+        "private_observations": {
+          "aliases": {},
+          "unitProperties": {
+            "fixture": {
+              "InvocationID": "fixture-only"
+            }
+          },
+          "cgroups": {},
+          "kernelLocks": []
+        },
+        "contract_gaps": [
+          "SYNTHETIC_MAPPING_VECTOR_NOT_FULL_CAPTURE"
+        ],
+        "receipt": {
+          "schema": "friday-r14-collector/v1",
+          "evidence": "SYNTHETIC",
+          "policySha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        }
+      },
+      "semanticPayloadSha256": "5c90fb0dddb0d620c90aa3d1550d61a7f325759ea8c6955a33a629d8ba4f90d4"
+    },
+    "post_ff": {
+      "phase": {
+        "sequence": 7,
+        "releaseId": "R-example",
+        "source": {
+          "head": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "summary": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "pins": 471,
+            "exports": 480,
+            "liveCommittedExact": true,
+            "closureExact": true,
+            "observedIndexLiveExact": true,
+            "sourceDigest": "6666666666666666666666666666666666666666666666666666666666666666"
+          }
+        },
+        "configSha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "diskPins": {
+          "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+          "config": "2222222222222222222222222222222222222222222222222222222222222222"
+        },
+        "loadedPins": {
+          "recording-preflight": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "config": "2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "postclose": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "config": "2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "biaotai-preview": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "config": "2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "recording-refresh": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "config": "2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "recording-deadline": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "config": "2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "mainline-deadline": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "config": "2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "author": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "config": "2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "cards": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "config": "2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "mainline-preflight": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "config": "2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "release": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "config": "2222222222222222222222222222222222222222222222222222222222222222"
+          },
+          "friday-cards-deadline": {
+            "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+            "config": "2222222222222222222222222222222222222222222222222222222222222222"
+          }
+        },
+        "unitBytes": {
+          "unit:/fixture/user/jcv-podcast-postclose.timer": {
+            "type": "file",
+            "mode": 420,
+            "uid": 1001,
+            "gid": 1001,
+            "dev": 1,
+            "ino": 21,
+            "bytes": 7,
+            "sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          }
+        },
+        "timerState": {
+          "recording-preflight": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "postclose": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "biaotai-preview": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "recording-refresh": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "recording-deadline": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "mainline-deadline": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "author": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "cards": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "mainline-preflight": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "release": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "friday-cards-deadline": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          }
+        },
+        "lease": null,
+        "expectedCaptureSubject": "aa9652dc56c82726b503c98676abbdf6e39b5de286dbdf4bd6c8559b3d2acfbd"
+      },
+      "semanticPayload": {
+        "snapshot": {
+          "repo": {
+            "head": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "source": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "pins": 471,
+            "exports": 480,
+            "liveCommittedExact": true,
+            "closureExact": true,
+            "observedIndexLiveExact": true,
+            "sourceDigest": "6666666666666666666666666666666666666666666666666666666666666666"
+          },
+          "config": "2222222222222222222222222222222222222222222222222222222222222222",
+          "pins": {
+            "disk": {
+              "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+              "config": "2222222222222222222222222222222222222222222222222222222222222222"
+            },
+            "loaded": {
+              "recording-preflight": {
+                "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "config": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              "postclose": {
+                "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "config": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              "biaotai-preview": {
+                "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "config": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              "recording-refresh": {
+                "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "config": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              "recording-deadline": {
+                "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "config": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              "mainline-deadline": {
+                "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "config": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              "author": {
+                "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "config": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              "cards": {
+                "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "config": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              "mainline-preflight": {
+                "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "config": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              "release": {
+                "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "config": "2222222222222222222222222222222222222222222222222222222222222222"
+              },
+              "friday-cards-deadline": {
+                "manifest": "1111111111111111111111111111111111111111111111111111111111111111",
+                "config": "2222222222222222222222222222222222222222222222222222222222222222"
+              }
+            }
+          },
+          "units": {
+            "unit:/fixture/user/jcv-podcast-postclose.timer": {
+              "type": "file",
+              "mode": 420,
+              "uid": 1001,
+              "gid": 1001,
+              "dev": 1,
+              "ino": 21,
+              "bytes": 7,
+              "sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+            }
+          },
+          "timers": {
+            "recording-preflight": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "postclose": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "biaotai-preview": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "recording-refresh": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "recording-deadline": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "mainline-deadline": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "author": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "cards": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "mainline-preflight": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "release": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "friday-cards-deadline": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            }
+          },
+          "lease": null
+        },
+        "private_catalog": {
+          "repo:": {
+            "type": "directory",
+            "dev": 1,
+            "ino": 1
+          },
+          "git:index": {
+            "type": "file",
+            "mode": 420,
+            "uid": 1001,
+            "gid": 1001,
+            "dev": 1,
+            "ino": 21,
+            "bytes": 7,
+            "sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          }
+        },
+        "private_observations": {
+          "aliases": {},
+          "unitProperties": {
+            "fixture": {
+              "InvocationID": "fixture-only"
+            }
+          },
+          "cgroups": {},
+          "kernelLocks": []
+        },
+        "contract_gaps": [
+          "SYNTHETIC_MAPPING_VECTOR_NOT_FULL_CAPTURE"
+        ],
+        "receipt": {
+          "schema": "friday-r14-collector/v1",
+          "evidence": "SYNTHETIC",
+          "policySha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        }
+      },
+      "semanticPayloadSha256": "aa9652dc56c82726b503c98676abbdf6e39b5de286dbdf4bd6c8559b3d2acfbd"
+    },
+    "post_reload": {
+      "phase": {
+        "sequence": 10,
+        "releaseId": "R-example",
+        "source": {
+          "head": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "summary": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "pins": 471,
+            "exports": 480,
+            "liveCommittedExact": true,
+            "closureExact": true,
+            "observedIndexLiveExact": true,
+            "sourceDigest": "6666666666666666666666666666666666666666666666666666666666666666"
+          }
+        },
+        "configSha256": "4444444444444444444444444444444444444444444444444444444444444444",
+        "diskPins": {
+          "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+          "config": "4444444444444444444444444444444444444444444444444444444444444444"
+        },
+        "loadedPins": {
+          "recording-preflight": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "config": "4444444444444444444444444444444444444444444444444444444444444444"
+          },
+          "postclose": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "config": "4444444444444444444444444444444444444444444444444444444444444444"
+          },
+          "biaotai-preview": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "config": "4444444444444444444444444444444444444444444444444444444444444444"
+          },
+          "recording-refresh": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "config": "4444444444444444444444444444444444444444444444444444444444444444"
+          },
+          "recording-deadline": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "config": "4444444444444444444444444444444444444444444444444444444444444444"
+          },
+          "mainline-deadline": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "config": "4444444444444444444444444444444444444444444444444444444444444444"
+          },
+          "author": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "config": "4444444444444444444444444444444444444444444444444444444444444444"
+          },
+          "cards": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "config": "4444444444444444444444444444444444444444444444444444444444444444"
+          },
+          "mainline-preflight": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "config": "4444444444444444444444444444444444444444444444444444444444444444"
+          },
+          "release": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "config": "4444444444444444444444444444444444444444444444444444444444444444"
+          },
+          "friday-cards-deadline": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "config": "4444444444444444444444444444444444444444444444444444444444444444"
+          }
+        },
+        "unitBytes": {
+          "unit:/fixture/user/jcv-podcast-postclose.timer": {
+            "type": "file",
+            "mode": 420,
+            "uid": 1001,
+            "gid": 1001,
+            "dev": 1,
+            "ino": 21,
+            "bytes": 7,
+            "sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          }
+        },
+        "timerState": {
+          "recording-preflight": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "postclose": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "biaotai-preview": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "recording-refresh": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "recording-deadline": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "mainline-deadline": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "author": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "cards": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "mainline-preflight": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "release": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "friday-cards-deadline": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          }
+        },
+        "lease": null,
+        "expectedCaptureSubject": "731d340cc39790cc440fb94008fba3fda26fc712c55648f9293b5e7d79d3977c"
+      },
+      "semanticPayload": {
+        "snapshot": {
+          "repo": {
+            "head": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "source": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "pins": 471,
+            "exports": 480,
+            "liveCommittedExact": true,
+            "closureExact": true,
+            "observedIndexLiveExact": true,
+            "sourceDigest": "6666666666666666666666666666666666666666666666666666666666666666"
+          },
+          "config": "4444444444444444444444444444444444444444444444444444444444444444",
+          "pins": {
+            "disk": {
+              "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+              "config": "4444444444444444444444444444444444444444444444444444444444444444"
+            },
+            "loaded": {
+              "recording-preflight": {
+                "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+                "config": "4444444444444444444444444444444444444444444444444444444444444444"
+              },
+              "postclose": {
+                "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+                "config": "4444444444444444444444444444444444444444444444444444444444444444"
+              },
+              "biaotai-preview": {
+                "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+                "config": "4444444444444444444444444444444444444444444444444444444444444444"
+              },
+              "recording-refresh": {
+                "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+                "config": "4444444444444444444444444444444444444444444444444444444444444444"
+              },
+              "recording-deadline": {
+                "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+                "config": "4444444444444444444444444444444444444444444444444444444444444444"
+              },
+              "mainline-deadline": {
+                "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+                "config": "4444444444444444444444444444444444444444444444444444444444444444"
+              },
+              "author": {
+                "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+                "config": "4444444444444444444444444444444444444444444444444444444444444444"
+              },
+              "cards": {
+                "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+                "config": "4444444444444444444444444444444444444444444444444444444444444444"
+              },
+              "mainline-preflight": {
+                "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+                "config": "4444444444444444444444444444444444444444444444444444444444444444"
+              },
+              "release": {
+                "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+                "config": "4444444444444444444444444444444444444444444444444444444444444444"
+              },
+              "friday-cards-deadline": {
+                "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+                "config": "4444444444444444444444444444444444444444444444444444444444444444"
+              }
+            }
+          },
+          "units": {
+            "unit:/fixture/user/jcv-podcast-postclose.timer": {
+              "type": "file",
+              "mode": 420,
+              "uid": 1001,
+              "gid": 1001,
+              "dev": 1,
+              "ino": 21,
+              "bytes": 7,
+              "sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+            }
+          },
+          "timers": {
+            "recording-preflight": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "postclose": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "biaotai-preview": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "recording-refresh": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "recording-deadline": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "mainline-deadline": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "author": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "cards": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "mainline-preflight": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "release": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "friday-cards-deadline": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            }
+          },
+          "lease": null
+        },
+        "private_catalog": {
+          "repo:": {
+            "type": "directory",
+            "dev": 1,
+            "ino": 1
+          },
+          "git:index": {
+            "type": "file",
+            "mode": 420,
+            "uid": 1001,
+            "gid": 1001,
+            "dev": 1,
+            "ino": 21,
+            "bytes": 7,
+            "sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          }
+        },
+        "private_observations": {
+          "aliases": {},
+          "unitProperties": {
+            "fixture": {
+              "InvocationID": "fixture-only"
+            }
+          },
+          "cgroups": {},
+          "kernelLocks": []
+        },
+        "contract_gaps": [
+          "SYNTHETIC_MAPPING_VECTOR_NOT_FULL_CAPTURE"
+        ],
+        "receipt": {
+          "schema": "friday-r14-collector/v1",
+          "evidence": "SYNTHETIC",
+          "policySha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        }
+      },
+      "semanticPayloadSha256": "731d340cc39790cc440fb94008fba3fda26fc712c55648f9293b5e7d79d3977c"
+    },
+    "post_marker_release": {
+      "phase": {
+        "sequence": 14,
+        "releaseId": "R-example",
+        "source": {
+          "head": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "summary": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "pins": 471,
+            "exports": 480,
+            "liveCommittedExact": true,
+            "closureExact": true,
+            "observedIndexLiveExact": true,
+            "sourceDigest": "6666666666666666666666666666666666666666666666666666666666666666"
+          }
+        },
+        "configSha256": "4444444444444444444444444444444444444444444444444444444444444444",
+        "diskPins": {
+          "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+          "config": "4444444444444444444444444444444444444444444444444444444444444444"
+        },
+        "loadedPins": {
+          "recording-preflight": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "config": "4444444444444444444444444444444444444444444444444444444444444444"
+          },
+          "postclose": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "config": "4444444444444444444444444444444444444444444444444444444444444444"
+          },
+          "biaotai-preview": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "config": "4444444444444444444444444444444444444444444444444444444444444444"
+          },
+          "recording-refresh": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "config": "4444444444444444444444444444444444444444444444444444444444444444"
+          },
+          "recording-deadline": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "config": "4444444444444444444444444444444444444444444444444444444444444444"
+          },
+          "mainline-deadline": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "config": "4444444444444444444444444444444444444444444444444444444444444444"
+          },
+          "author": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "config": "4444444444444444444444444444444444444444444444444444444444444444"
+          },
+          "cards": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "config": "4444444444444444444444444444444444444444444444444444444444444444"
+          },
+          "mainline-preflight": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "config": "4444444444444444444444444444444444444444444444444444444444444444"
+          },
+          "release": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "config": "4444444444444444444444444444444444444444444444444444444444444444"
+          },
+          "friday-cards-deadline": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "config": "4444444444444444444444444444444444444444444444444444444444444444"
+          }
+        },
+        "unitBytes": {
+          "unit:/fixture/user/jcv-podcast-postclose.timer": {
+            "type": "file",
+            "mode": 420,
+            "uid": 1001,
+            "gid": 1001,
+            "dev": 1,
+            "ino": 21,
+            "bytes": 7,
+            "sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          }
+        },
+        "timerState": {
+          "recording-preflight": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "postclose": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "biaotai-preview": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "recording-refresh": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "recording-deadline": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "mainline-deadline": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "author": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "cards": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "mainline-preflight": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "release": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          },
+          "friday-cards-deadline": {
+            "enabled": true,
+            "active": false,
+            "lastTrigger": "unchanged"
+          }
+        },
+        "lease": {
+          "state": "guard",
+          "transaction": "8888888888888888888888888888888888888888888888888888888888888888",
+          "nonceSha256": "9999999999999999999999999999999999999999999999999999999999999999",
+          "pid": 123,
+          "startTicks": 456,
+          "bootId": "fixture-boot-id",
+          "sourceSubject": "5555555555555555555555555555555555555555555555555555555555555555",
+          "producer": {
+            "path": "/fixture/repo/podcast/.tmp/post-close/producer.lock",
+            "fd": 9,
+            "dev": 1,
+            "ino": 100,
+            "mode": 384,
+            "uid": 1001,
+            "gid": 1001,
+            "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          },
+          "marker": null
+        },
+        "expectedCaptureSubject": "52939299317d6e0358a463d234a0d4c89e13feb3e36bcfd30abb4aa9e96ba8be"
+      },
+      "semanticPayload": {
+        "snapshot": {
+          "repo": {
+            "head": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+          },
+          "source": {
+            "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+            "pins": 471,
+            "exports": 480,
+            "liveCommittedExact": true,
+            "closureExact": true,
+            "observedIndexLiveExact": true,
+            "sourceDigest": "6666666666666666666666666666666666666666666666666666666666666666"
+          },
+          "config": "4444444444444444444444444444444444444444444444444444444444444444",
+          "pins": {
+            "disk": {
+              "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+              "config": "4444444444444444444444444444444444444444444444444444444444444444"
+            },
+            "loaded": {
+              "recording-preflight": {
+                "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+                "config": "4444444444444444444444444444444444444444444444444444444444444444"
+              },
+              "postclose": {
+                "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+                "config": "4444444444444444444444444444444444444444444444444444444444444444"
+              },
+              "biaotai-preview": {
+                "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+                "config": "4444444444444444444444444444444444444444444444444444444444444444"
+              },
+              "recording-refresh": {
+                "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+                "config": "4444444444444444444444444444444444444444444444444444444444444444"
+              },
+              "recording-deadline": {
+                "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+                "config": "4444444444444444444444444444444444444444444444444444444444444444"
+              },
+              "mainline-deadline": {
+                "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+                "config": "4444444444444444444444444444444444444444444444444444444444444444"
+              },
+              "author": {
+                "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+                "config": "4444444444444444444444444444444444444444444444444444444444444444"
+              },
+              "cards": {
+                "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+                "config": "4444444444444444444444444444444444444444444444444444444444444444"
+              },
+              "mainline-preflight": {
+                "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+                "config": "4444444444444444444444444444444444444444444444444444444444444444"
+              },
+              "release": {
+                "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+                "config": "4444444444444444444444444444444444444444444444444444444444444444"
+              },
+              "friday-cards-deadline": {
+                "manifest": "3333333333333333333333333333333333333333333333333333333333333333",
+                "config": "4444444444444444444444444444444444444444444444444444444444444444"
+              }
+            }
+          },
+          "units": {
+            "unit:/fixture/user/jcv-podcast-postclose.timer": {
+              "type": "file",
+              "mode": 420,
+              "uid": 1001,
+              "gid": 1001,
+              "dev": 1,
+              "ino": 21,
+              "bytes": 7,
+              "sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+            }
+          },
+          "timers": {
+            "recording-preflight": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "postclose": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "biaotai-preview": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "recording-refresh": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "recording-deadline": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "mainline-deadline": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "author": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "cards": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "mainline-preflight": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "release": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            },
+            "friday-cards-deadline": {
+              "enabled": true,
+              "active": false,
+              "lastTrigger": "unchanged"
+            }
+          },
+          "lease": {
+            "state": "guard",
+            "transaction": "8888888888888888888888888888888888888888888888888888888888888888",
+            "nonceSha256": "9999999999999999999999999999999999999999999999999999999999999999",
+            "pid": 123,
+            "startTicks": 456,
+            "bootId": "fixture-boot-id",
+            "sourceSubject": "5555555555555555555555555555555555555555555555555555555555555555",
+            "producer": {
+              "path": "/fixture/repo/podcast/.tmp/post-close/producer.lock",
+              "fd": 9,
+              "dev": 1,
+              "ino": 100,
+              "mode": 384,
+              "uid": 1001,
+              "gid": 1001,
+              "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+            },
+            "marker": null
+          }
+        },
+        "private_catalog": {
+          "repo:": {
+            "type": "directory",
+            "dev": 1,
+            "ino": 1
+          },
+          "git:index": {
+            "type": "file",
+            "mode": 420,
+            "uid": 1001,
+            "gid": 1001,
+            "dev": 1,
+            "ino": 21,
+            "bytes": 7,
+            "sha256": "7777777777777777777777777777777777777777777777777777777777777777"
+          }
+        },
+        "private_observations": {
+          "aliases": {},
+          "unitProperties": {
+            "fixture": {
+              "InvocationID": "fixture-only"
+            }
+          },
+          "cgroups": {},
+          "kernelLocks": []
+        },
+        "contract_gaps": [
+          "SYNTHETIC_MAPPING_VECTOR_NOT_FULL_CAPTURE"
+        ],
+        "receipt": {
+          "schema": "friday-r14-collector/v1",
+          "evidence": "SYNTHETIC",
+          "policySha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+        }
+      },
+      "semanticPayloadSha256": "52939299317d6e0358a463d234a0d4c89e13feb3e36bcfd30abb4aa9e96ba8be"
+    }
+  }
+}
