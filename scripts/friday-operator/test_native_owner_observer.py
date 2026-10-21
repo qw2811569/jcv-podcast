@@ -16,7 +16,8 @@ class FakeBus:
     def __init__(self):
         self.calls=[];self.owners=[":1.9",":1.9"]
         self.loaded=[("jcv-podcast@alpha.service","/org/freedesktop/systemd1/unit/jcv_2dpodcast_40alpha_2eservice"),
-                     ("jcv-podcast-transient.timer","/org/freedesktop/systemd1/unit/jcv_2dpodcast_2dtransient_2etimer")]
+                     ("jcv-podcast-transient.timer","/org/freedesktop/systemd1/unit/jcv_2dpodcast_2dtransient_2etimer"),
+                     ("jcv-podcast-known.timer","/org/freedesktop/systemd1/unit/jcv_2dpodcast_2dknown_2etimer")]
         self.files=[("/home/test/.config/systemd/user/jcv-podcast-known.timer","enabled"),
                     ("/usr/lib/systemd/user/unrelated.timer","disabled")]
     def manager_owner(self):self.calls.append(("owner",));return self.owners.pop(0)
@@ -88,6 +89,22 @@ class OwnerObserverTests(unittest.TestCase):
         bus=FakeBus();bus.files += [("/other/jcv-podcast-known.timer","disabled")]
         with self.assertRaisesRegex(systemd.Refused,"SYSTEMD_OBSERVER_INVALID"):
             systemd._canonical_observation(bus,[])
+
+    def test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found(self):
+        bus=FakeBus();bus.loaded=[x for x in bus.loaded if x[0]!="jcv-podcast-known.timer"]
+        with self.assertRaisesRegex(systemd.Refused,"^UNIT_NOT_LOADED$"):
+            systemd._canonical_observation(bus,[])
+        self.assertFalse(any(c[0] in {"LoadUnit","RefUnit"} for c in bus.calls))
+        # A template name is never loadable; its absence is not a load gap.
+        bus=FakeBus();bus.files.append(("/home/test/.config/systemd/user/jcv-podcast@.service","static"))
+        proof=systemd._canonical_observation(bus,["jcv-podcast@.service"])
+        self.assertEqual(proof["units"]["jcv-podcast@.service"]["LoadState"],"not-found")
+
+    def test_single_target_helper_read_has_no_discovery(self):
+        bus=FakeBus();row=systemd._show("jcv-podcast@alpha.service",1,bus)
+        self.assertEqual(row["MainPID"],"321")
+        self.assertFalse(any(c[0] in ("ListUnits","ListUnitFiles") for c in bus.calls))
+        self.assertEqual([c for c in bus.calls if c[0]=="GetUnit"],[("GetUnit","jcv-podcast@alpha.service")])
 
     def test_timestamps_zero_infinity_and_finite(self):
         self.assertEqual(systemd._timestamp(0),"")

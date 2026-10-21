@@ -35,7 +35,7 @@ _ERRORS = {"BAD_INPUT", "BAD_OWNER", "BAD_HOME", "BAD_OPERATION", "BAD_UNIT",
 _ERRORS.update({"SYSTEMD_FILES_CHANGED", "SYSTEMD_FILES_UNSUPPORTED", "SYSTEMD_CHANGE_MISMATCH",
                 "SYSTEMD_MANAGER_CONFLICT", "SYSTEMD_MANAGER_TIMEOUT", "SYSTEMD_RELOAD_UNSUPPORTED",
                 "AUTHORITY_EXPIRED"})
-_ERRORS.update({"SYSTEMD_OBSERVER_INVALID", "SYSTEMD_OWNER_CHANGED"})
+_ERRORS.update({"SYSTEMD_OBSERVER_INVALID", "SYSTEMD_OWNER_CHANGED", "UNIT_NOT_LOADED"})
 
 
 class Refused(RuntimeError):
@@ -454,7 +454,33 @@ def _reload_disk_properties(before, directory, unit_files, file_state):
     return projected
 
 
-def _reload_policy(before, *, unit_install_dir, unit_files, pin_file, loaded_pins, disk_pins, file_state=None):
+def _held_reload_stub(props):
+    """Modelled manager state of the one transaction-held unit whose fragment
+    the restore removed: daemon-reload keeps the held object as a not-found
+    stub.  Native validation (A2) observed LoadState/FragmentPath/UnitFileState
+    and own Refs; every other field is checked by the helper's typed reads."""
+    stub = _copy_json(props)
+    stub.update(LoadState="not-found", FragmentPath="", UnitFileState="", DropInPaths="",
+                NextElapseUSecRealtime="")
+    return stub
+
+
+def _held_reload_policy(held, directory, file_state):
+    if held is None: return {}
+    if type(held) is not dict or len(held) != 1 or file_state is None:
+        _fail("SYSTEMD_RELOAD_UNSUPPORTED")
+    for name, props in held.items():
+        if type(name) is not str or not _LOAD_UNIT.fullmatch(name): _fail("BAD_UNIT")
+        props = _properties(props)
+        if (props["LoadState"] != "loaded" or (props["ActiveState"], props["SubState"]) != ("inactive", "dead") or
+                props["FragmentPath"] != directory + "/" + name or props["DropInPaths"] != "" or
+                props["MainPID"] != "" or props["ControlGroup"] != "" or
+                name in file_state or "timers.target.wants/" + name in file_state):
+            _fail("SYSTEMD_RELOAD_UNSUPPORTED")
+    return {name: _held_reload_stub(props) for name, props in held.items()}
+
+
+def _reload_policy(before, *, unit_install_dir, unit_files, pin_file, loaded_pins, disk_pins, file_state=None, held=None):
     directory = _absolute(unit_install_dir); pin_file = _absolute(pin_file)
     if (not pin_file.startswith(directory + "/") or type(before) is not dict or not before or
             len(before) > 64 or type(unit_files) is not dict or not unit_files or len(unit_files) > 128 or
@@ -525,15 +551,19 @@ def _reload_policy(before, *, unit_install_dir, unit_files, pin_file, loaded_pin
         if path.endswith(".service") and set(sections) != {"Unit", "Service"}:
             _fail("SYSTEMD_RELOAD_UNSUPPORTED")
     _reload_disk_properties(before, directory, unit_files, file_state)
+    if held is not None and set(held) & set(before): _fail("SYSTEMD_RELOAD_UNSUPPORTED")
+    _held_reload_policy(held, directory, file_state)
     return {name: _copy_json(disk_pins) for name in sorted(services)}
 
 
 def project_manager_reload(before, proof, *, source_sha256, unit_install_dir,
-                           unit_files, pin_file, loaded_pins, disk_pins, file_state=None):
+                           unit_files, pin_file, loaded_pins, disk_pins, file_state=None, held=None):
     """PURE fixed-pin reload with optional disk-proved install-state refresh."""
     desired = _reload_policy(before, unit_install_dir=unit_install_dir, unit_files=unit_files,
-                             pin_file=pin_file, loaded_pins=loaded_pins, disk_pins=disk_pins, file_state=file_state)
+                             pin_file=pin_file, loaded_pins=loaded_pins, disk_pins=disk_pins, file_state=file_state,
+                             held=held)
     expected = _reload_disk_properties(before, unit_install_dir, unit_files, file_state)
+    expected.update(_held_reload_policy(held, _absolute(unit_install_dir), file_state))
     keys = {"schema", "operation", "result", "properties", "loadedPins", "files", "fileChanges",
             "signals", "pid", "startTicks", "sourceSha256", "foreignJobs"}
     if file_state is not None: keys.add("fileState")
@@ -654,6 +684,22 @@ class _SDBus:
         L.sd_bus_message_unref.argtypes = [ctypes.c_void_p]; L.sd_bus_message_unref.restype = ctypes.c_void_p
         L.sd_bus_slot_unref.argtypes = [ctypes.c_void_p]; L.sd_bus_slot_unref.restype = ctypes.c_void_p
         L.sd_bus_unref.argtypes = [ctypes.c_void_p]; L.sd_bus_unref.restype = ctypes.c_void_p
+        # Typed read-only getters live on the base connection so a helper reads
+        # its target on the SAME owner connection that performs its mutation.
+        L.sd_bus_message_enter_container.argtypes = [ctypes.c_void_p, ctypes.c_char, ctypes.c_char_p]
+        L.sd_bus_message_enter_container.restype = ctypes.c_int
+        L.sd_bus_message_exit_container.argtypes = [ctypes.c_void_p]; L.sd_bus_message_exit_container.restype = ctypes.c_int
+        L.sd_bus_message_at_end.argtypes = [ctypes.c_void_p, ctypes.c_int]; L.sd_bus_message_at_end.restype = ctypes.c_int
+        L.sd_bus_message_read_basic.argtypes = [ctypes.c_void_p, ctypes.c_char, ctypes.c_void_p]
+        L.sd_bus_message_read_basic.restype = ctypes.c_int
+        L.sd_bus_error_free.argtypes = [ctypes.c_void_p]; L.sd_bus_error_free.restype = ctypes.c_void_p
+        L.sd_bus_get_unique_name.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_char_p)]
+        L.sd_bus_get_unique_name.restype = ctypes.c_int
+        L.sd_bus_get_fd.argtypes = [ctypes.c_void_p]; L.sd_bus_get_fd.restype = ctypes.c_int
+        L.sd_bus_message_get_sender.argtypes = [ctypes.c_void_p]; L.sd_bus_message_get_sender.restype = ctypes.c_char_p
+        L.sd_bus_message_get_path.argtypes = [ctypes.c_void_p]; L.sd_bus_message_get_path.restype = ctypes.c_char_p
+        L.sd_bus_message_get_cookie.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_uint64)]
+        L.sd_bus_message_get_cookie.restype = ctypes.c_int
         self.bus = ctypes.c_void_p(); self.slots = []; self.callbacks = []
         self.callback_error = None
         if L.sd_bus_open_user(ctypes.byref(self.bus)) < 0:
@@ -736,6 +782,90 @@ class _SDBus:
         for slot in reversed(self.slots): self.lib.sd_bus_slot_unref(slot)
         self.slots.clear(); self.callbacks.clear()
         if self.bus: self.lib.sd_bus_unref(self.bus); self.bus = None
+
+    def unique_name(self):
+        value = ctypes.c_char_p()
+        if self.lib.sd_bus_get_unique_name(self.bus, ctypes.byref(value)) < 0 or not value.value:
+            _fail("SYSTEMD_BUS_UNAVAILABLE")
+        return value.value.decode("ascii", "strict")
+
+    def bus_fd(self):
+        fd = self.lib.sd_bus_get_fd(self.bus)
+        if fd < 0: _fail("SYSTEMD_BUS_UNAVAILABLE")
+        return fd
+
+    def manager_owner(self):
+        reply = ctypes.c_void_p()
+        rc = self.lib.sd_bus_call_method(self.bus, b"org.freedesktop.DBus", b"/org/freedesktop/DBus",
+            b"org.freedesktop.DBus", b"GetNameOwner", None, ctypes.byref(reply), b"s", self.DEST)
+        if rc < 0: _fail("SYSTEMD_BUS_UNAVAILABLE")
+        value = ctypes.c_char_p()
+        try:
+            if self.lib.sd_bus_message_read(reply, b"s", ctypes.byref(value)) <= 0: _fail("SYSTEMD_OBSERVER_INVALID")
+            return value.value.decode("utf-8", "strict")
+        finally: self.lib.sd_bus_message_unref(reply)
+
+    def manager_uid(self, owner):
+        reply = ctypes.c_void_p()
+        rc = self.lib.sd_bus_call_method(self.bus, b"org.freedesktop.DBus", b"/org/freedesktop/DBus",
+            b"org.freedesktop.DBus", b"GetConnectionUnixUser", None, ctypes.byref(reply), b"s", owner.encode())
+        if rc < 0: _fail("SYSTEMD_BUS_UNAVAILABLE")
+        value = ctypes.c_uint32()
+        try:
+            if self.lib.sd_bus_message_read(reply, b"u", ctypes.byref(value)) <= 0: _fail("SYSTEMD_OBSERVER_INVALID")
+            return int(value.value)
+        finally: self.lib.sd_bus_message_unref(reply)
+
+    def get_unit(self, name):
+        class BusError(ctypes.Structure):
+            _fields_ = [("name", ctypes.c_char_p), ("message", ctypes.c_char_p), ("need_free", ctypes.c_int)]
+        reply = ctypes.c_void_p(); error = BusError()
+        rc = self.lib.sd_bus_call_method(self.bus, self.DEST, self.PATH, self.IFACE, b"GetUnit", ctypes.byref(error),
+                                         ctypes.byref(reply), b"s", name.encode())
+        if rc < 0:
+            try:
+                # ENOENT alone is ambiguous; accept only the exact D-Bus error.
+                if error.name == b"org.freedesktop.systemd1.NoSuchUnit": return None
+                _fail("SYSTEMD_BUS_UNAVAILABLE")
+            finally: self.lib.sd_bus_error_free(ctypes.byref(error))
+        value = ctypes.c_char_p()
+        try:
+            if self.lib.sd_bus_message_read(reply, b"o", ctypes.byref(value)) <= 0: _fail("SYSTEMD_OBSERVER_INVALID")
+            return value.value.decode("utf-8", "strict")
+        finally: self.lib.sd_bus_message_unref(reply)
+
+    def get_property(self, path, interface, prop, signature):
+        reply = ctypes.c_void_p()
+        rc = self.lib.sd_bus_call_method(self.bus, self.DEST, path.encode(), b"org.freedesktop.DBus.Properties",
+                                         b"Get", None, ctypes.byref(reply), b"ss", interface.encode(), prop.encode())
+        if rc < 0: _fail("SYSTEMD_BUS_UNAVAILABLE")
+        L = self.lib
+        try:
+            if L.sd_bus_message_enter_container(reply, b"v", signature.encode()) <= 0: _fail("SYSTEMD_OBSERVER_INVALID")
+            if signature in ("s", "o"):
+                value = ctypes.c_char_p()
+                if L.sd_bus_message_read_basic(reply, b"s" if signature == "s" else b"o", ctypes.byref(value)) <= 0:
+                    _fail("SYSTEMD_OBSERVER_INVALID")
+                result = value.value.decode("utf-8", "strict")
+            elif signature in ("u", "t"):
+                value = ctypes.c_uint32() if signature == "u" else ctypes.c_uint64()
+                if L.sd_bus_message_read_basic(reply, signature.encode(), ctypes.byref(value)) <= 0:
+                    _fail("SYSTEMD_OBSERVER_INVALID")
+                result = int(value.value)
+            elif signature in ("as", "ay"):
+                subtype = b"s" if signature == "as" else b"y"; result = []
+                if L.sd_bus_message_enter_container(reply, b"a", subtype) <= 0: _fail("SYSTEMD_OBSERVER_INVALID")
+                while L.sd_bus_message_at_end(reply, 0) == 0:
+                    value = ctypes.c_char_p() if subtype == b"s" else ctypes.c_uint8()
+                    if L.sd_bus_message_read_basic(reply, subtype, ctypes.byref(value)) <= 0: _fail("SYSTEMD_OBSERVER_INVALID")
+                    result.append(value.value.decode("utf-8", "strict") if subtype == b"s" else int(value.value))
+                if L.sd_bus_message_exit_container(reply) < 0: _fail("SYSTEMD_OBSERVER_INVALID")
+                if signature == "ay": result = bytes(result)
+            else: _fail("SYSTEMD_OBSERVER_INVALID")
+            if L.sd_bus_message_exit_container(reply) < 0 or L.sd_bus_message_at_end(reply, 1) <= 0:
+                _fail("SYSTEMD_OBSERVER_INVALID")
+            return result
+        finally: L.sd_bus_message_unref(reply)
 
 
 class _ManagerBus(_SDBus):
@@ -915,20 +1045,25 @@ def _unit_files_protocol(bus, operation, unit, before, policy, timeout_sec, show
 
 
 def _reload_protocol(bus, before, policy, timeout_sec, show, environment, files, *,
-                     deadline_monotonic=None, inventory=None):
+                     deadline_monotonic=None, inventory=None, held_show=None):
     _reload_policy(before, **policy)
+    held = policy.get("held") or {}
+    if held and held_show is None: _fail("BAD_INPUT")
+    _held_reload_policy(policy.get("held"), _absolute(policy["unit_install_dir"]), policy.get("file_state"))
     approved_files = policy.get("file_state")
     if approved_files is not None and inventory is None: _fail("BAD_INPUT")
     state = _ManagerState(before, "Reload"); deadline = time.monotonic() + timeout_sec
     _manager_begin(bus, state)
     expected_files = {path: ref["row"] for path, ref in policy["unit_files"].items()}
     def sample():
-        return ({unit: show(unit, _remaining(deadline)) for unit in sorted(before)},
+        props = {unit: show(unit, _remaining(deadline)) for unit in sorted(before)}
+        props.update({unit: held_show(unit, _remaining(deadline)) for unit in sorted(held)})
+        return (props,
                 {unit: environment(unit, _remaining(deadline)) for unit in sorted(policy["loaded_pins"])},
                 files(policy["unit_files"]), inventory(policy["unit_install_dir"]) if approved_files is not None else None)
     for _ in range(2):
         props, pins, rows, complete = sample()
-        if props != before or pins != policy["loaded_pins"] or rows != expected_files or complete != approved_files:
+        if props != {**before, **held} or pins != policy["loaded_pins"] or rows != expected_files or complete != approved_files:
             _fail("SYSTEMD_FILES_CHANGED")
         bus.drain(); state.check_jobs(bus.jobs())
     state.started = True; _deadline_check(deadline_monotonic)
@@ -944,15 +1079,15 @@ def _reload_protocol(bus, before, policy, timeout_sec, show, environment, files,
     return proof
 
 
-def _show(unit, timeout):
-    proof = _local_observation(unit, timeout)
+def _show(unit, timeout, bus=None):
+    proof = _local_observation(unit, timeout) if bus is None else _local_observation(unit, timeout, bus)
     row = proof["units"][unit]
     if row["LoadState"] != "loaded": _fail("SYSTEMD_PROTOCOL_ERROR")
     return row
 
 
-def _environment(unit, timeout):
-    proof = _local_observation(unit, timeout)
+def _environment(unit, timeout, bus=None):
+    proof = _local_observation(unit, timeout) if bus is None else _local_observation(unit, timeout, bus)
     if proof["units"][unit]["LoadState"] != "loaded": _fail("SYSTEMD_PROTOCOL_ERROR")
     values = proof["environment"].get(unit)
     if type(values) is not list: _fail("SYSTEMD_PROTOCOL_ERROR")
@@ -1091,7 +1226,8 @@ def _child(payload, source_sha):
         _fail("PRIVILEGE_FAILURE")
     bus = _SDBus()
     try:
-        proof = _protocol(bus, payload["operation"], payload["unit"], payload["before"], payload["timeout"], _show,
+        proof = _protocol(bus, payload["operation"], payload["unit"], payload["before"], payload["timeout"],
+                          lambda unit, timeout: _show(unit, timeout, bus),
                           deadline_monotonic=payload.get("deadline"))
     finally:
         bus.close()
@@ -1190,7 +1326,7 @@ def _validate_manager_payload(payload):
             _fail("BAD_OWNER")
     elif p["operation"] == "Reload":
         keys = {"unit_install_dir", "unit_files", "pin_file", "loaded_pins", "disk_pins"}
-        if (p["unit"] is not None or set(policy) not in (keys, keys | {"file_state"}) or
+        if (p["unit"] is not None or set(policy) not in (keys, keys | {"file_state"}, keys | {"file_state", "held"}) or
                 type(p["before"]) is not dict or not p["before"]):
             _fail("BAD_INPUT")
         _validate(p["owner"], p["home"], "StartUnit", "manager-validation.timer", next(iter(p["before"].values())), p["timeout"])
@@ -1220,12 +1356,15 @@ def _manager_child(payload, source_sha):
     try:
         if payload["operation"] == "Reload":
             _verify_unit_files(payload["before"], policy, payload["timeout"])
-            proof = _reload_protocol(bus, payload["before"], policy, payload["timeout"], _show, _environment, _manager_file_rows,
-                                     deadline_monotonic=payload.get("deadline"), inventory=_manager_inventory)
+            proof = _reload_protocol(bus, payload["before"], policy, payload["timeout"],
+                                     lambda unit, timeout: _show(unit, timeout, bus),
+                                     lambda unit, timeout: _environment(unit, timeout, bus), _manager_file_rows,
+                                     deadline_monotonic=payload.get("deadline"), inventory=_manager_inventory,
+                                     held_show=lambda unit, timeout: _unit_load_show(unit, timeout, bus))
             schema = "friday-native-manager-reload/v1"
         else:
             proof = _unit_files_protocol(bus, payload["operation"], payload["unit"], payload["before"], policy,
-                                         payload["timeout"], _show, _manager_inventory,
+                                         payload["timeout"], lambda unit, timeout: _show(unit, timeout, bus), _manager_inventory,
                                          deadline_monotonic=payload.get("deadline"))
             schema = "friday-native-unit-files/v1"
     except OSError: _fail("SYSTEMD_FILES_CHANGED")
@@ -1316,12 +1455,13 @@ def run_unit_file_change(owner, home, operation, unit, before, *, unit_install_d
 
 
 def run_manager_reload(owner, home, before, *, unit_install_dir, unit_files,
-                       pin_file, loaded_pins, disk_pins, file_state=None, timeout_sec=30, deadline_monotonic=None):
+                       pin_file, loaded_pins, disk_pins, file_state=None, held=None, timeout_sec=30, deadline_monotonic=None):
     """Root-only quiescent fixed-pin reload; unsupported shapes refuse first."""
+    policy = {"unit_install_dir": unit_install_dir, "unit_files": unit_files, "pin_file": pin_file,
+              "loaded_pins": loaded_pins, "disk_pins": disk_pins, "file_state": file_state}
+    if held is not None: policy["held"] = held
     return _run_manager({"owner": owner, "home": home, "operation": "Reload", "unit": None,
-        "before": before, "timeout": timeout_sec, "deadline": deadline_monotonic, "policy": {"unit_install_dir": unit_install_dir,
-        "unit_files": unit_files, "pin_file": pin_file, "loaded_pins": loaded_pins, "disk_pins": disk_pins,
-        "file_state": file_state}})
+        "before": before, "timeout": timeout_sec, "deadline": deadline_monotonic, "policy": policy})
 
 
 _ERRORS.update({"SYSTEMD_LOAD_UNSUPPORTED", "SYSTEMD_LOAD_CAUSALITY", "SYSTEMD_RETIRE_REQUIRES_RELOAD"})
@@ -1515,8 +1655,8 @@ class _LoadBus(_ManagerBus):
             self.slots.append(slot)
 
 
-def _unit_load_show(unit, timeout):
-    props = _local_observation(unit, timeout)["units"][unit]
+def _unit_load_show(unit, timeout, bus=None):
+    props = (_local_observation(unit, timeout) if bus is None else _local_observation(unit, timeout, bus))["units"][unit]
     if props["LoadState"] not in ("loaded", "not-found"):
         _fail("SYSTEMD_STATE_MISMATCH")
     return _properties(props, "SYSTEMD_PROTOCOL_ERROR")
@@ -1603,7 +1743,7 @@ def _unit_load_child(payload, source_sha):
     bus=_LoadBus(payload["timeout"])
     try:
         proof=_unit_load_protocol(bus,payload["operation"],payload["unit"],payload["before"],payload["policy"],payload["timeout"],
-                                  _unit_load_show,_manager_inventory,_manager_file_rows,deadline_monotonic=payload["deadline"])
+                                  lambda unit,timeout:_unit_load_show(unit,timeout,bus),_manager_inventory,_manager_file_rows,deadline_monotonic=payload["deadline"])
     finally:bus.close()
     with open("/proc/self/stat","rb") as stream:ticks=_start_ticks(stream.read())
     proof.update(schema="friday-native-unit-load/v1",operation=payload["operation"],pid=os.getpid(),
@@ -1672,24 +1812,54 @@ _REFERENCE_PRIVATE = re.compile(r'jcv-private-(?:load|reference)-[a-f0-9]{32}\.t
 _REFERENCE_LIMIT = 32768
 
 
+_ERRORS.update({'REFERENCE_GC_UNOBSERVED', 'REFERENCE_NOT_OWNED'})
+_MANAGER_PATH = '/org/freedesktop/systemd1'
+_REFERENCE_READY = {'schema','operation','sequence','status','branch','before','properties','pid','startTicks',
+                    'sourceSha256','unit','uid','gid','groups','calls','foreignJobs','objectPath','sender',
+                    'managerEpoch','managerUid','bus','refs'}
+_REFERENCE_CHECK = {'schema','sequence','status','properties','refs','sender','managerEpoch','objectPath',
+                    'pid','startTicks','sourceSha256','unit','uid','gid','groups'}
+_REFERENCE_RELEASE = {'schema','operation','sequence','status','expected','gc','removed','noSuchUnit','after',
+                      'refsAfter','sender','managerEpoch','objectPath','calls','connectionClosed',
+                      'pid','startTicks','sourceSha256','unit','uid','gid','groups'}
+
+
 def _reference_payload(payload):
-    keys = {'owner','home','unit','before','timeout','deadline','controlFd','parentPid'}
+    """Validate one RefUnit leg; returns the exact after-Ref properties.
+
+    ``policy`` is None for an already-loaded unit.  For the single approved
+    missing timer it carries the file-only CAS result, and the one RefUnit
+    itself loads and holds the unit (no LoadUnit, no name-show).
+    """
+    keys = {'owner','home','unit','before','timeout','deadline','controlFd','parentPid','policy'}
     if type(payload) is not dict or set(payload) != keys: _fail('BAD_INPUT')
     p = payload
     _validate(p['owner'],p['home'],'StartUnit',p['unit'],p['before'],p['timeout'])
     if p['home'] != pwd.getpwnam(p['owner']['name']).pw_dir: _fail('BAD_HOME')
     if p['unit'] not in _REFERENCE_UNITS and not _REFERENCE_PRIVATE.fullmatch(p['unit']): _fail('BAD_UNIT')
     before = _properties(p['before'])
-    if (before['LoadState'] != 'loaded' or
-            (before['ActiveState'],before['SubState']) not in (('inactive','dead'),('active','waiting')) or
-            before['MainPID'] != '' or before['ControlGroup'] != '' or
-            before['FragmentPath'] != p['home']+'/.config/systemd/user/'+p['unit'] or
-            before['DropInPaths'] != '' or before['UnitFileState'] not in ('enabled','disabled')):
-        _fail('SYSTEMD_STATE_MISMATCH')
+    directory = p['home']+'/.config/systemd/user'
+    if p['policy'] is None:
+        if (before['LoadState'] != 'loaded' or
+                (before['ActiveState'],before['SubState']) not in (('inactive','dead'),('active','waiting')) or
+                before['MainPID'] != '' or before['ControlGroup'] != '' or
+                before['FragmentPath'] != directory+'/'+p['unit'] or
+                before['DropInPaths'] != '' or before['UnitFileState'] not in ('enabled','disabled')):
+            _fail('SYSTEMD_STATE_MISMATCH')
+        expected = before
+    else:
+        policy = p['policy']
+        if (type(policy) is not dict or set(policy) != {'unit_install_dir','unit_file','file_state'} or
+                policy['unit_install_dir'] != directory): _fail('BAD_INPUT')
+        if not _LOAD_UNIT.fullmatch(p['unit']) or before != _MISSING_TIMER: _fail('SYSTEMD_STATE_MISMATCH')
+        expected = _unit_load_policy(before, unit=p['unit'], operation='LoadUnit', **policy)
+        if (policy['file_state']['']['uid'],policy['file_state']['']['gid']) != (p['owner']['uid'],p['owner']['gid']):
+            _fail('BAD_OWNER')
     if (type(p['controlFd']) is not int or p['controlFd'] < 3 or
             type(p['parentPid']) is not int or p['parentPid'] <= 0): _fail('BAD_INPUT')
     if p['deadline'] is None: _fail('BAD_TIMEOUT')
     _deadline_check(p['deadline'])
+    return expected
 
 
 def _reference_send(channel, value):
@@ -1710,41 +1880,146 @@ def _reference_receive(channel, timeout):
 
 def _reference_command(value, sequence):
     if type(value) is not dict or value.get('op') not in ('check','close'): _fail('REFERENCE_PROTOCOL')
-    required = {'op','sequence'} | ({'deadline'} if value['op']=='close' else set())
+    required = {'op','sequence','expected'} | ({'deadline','gc'} if value['op']=='close' else set())
     if (set(value)!=required or type(value['sequence']) is not int or value['sequence']!=sequence):
         _fail('REFERENCE_PROTOCOL')
+    _properties(value['expected'], 'REFERENCE_PROTOCOL')
     if value['op']=='close':
         if value['deadline'] is None: _fail('BAD_TIMEOUT')
+        if type(value['gc']) is not bool: _fail('REFERENCE_PROTOCOL')
         _deadline_check(value['deadline'])
     return value['op']
 
 
-def _reference_acquire(bus, unit, before, timeout, deadline):
-    # Install matches before the RefUnit syscall. They are retained but only
-    # audited during this acquisition: the transaction owns later job checks.
+def _reference_acquire(bus, unit, before, expected, policy, timeout, deadline, owner_uid):
+    # Install matches before the RefUnit call. Job/manager sinks are audited
+    # only during acquisition; the UnitRemoved sink stays live for release.
     state = _ManagerState([unit],'reference')
     def reject_manager(_member,_active): _fail('SYSTEMD_MANAGER_CONFLICT')
-    bus.subscribe(state.job);bus.subscribe_manager(reject_manager);bus.manager_subscribe()
+    bus.subscribe(state.job);bus.subscribe_manager(reject_manager);bus.subscribe_removed(unit);bus.manager_subscribe()
     bus.drain();state.check_jobs(bus.jobs());bus.drain()
-    if _unit_load_show(unit,timeout) != before: _fail('SYSTEMD_STATE_MISMATCH')
+    epoch = bus.manager_owner()
+    if type(epoch) is not str or not epoch.startswith(':') or bus.manager_uid(epoch) != owner_uid:
+        _fail('REFERENCE_IDENTITY')
+    sender = bus.unique_name(); path = _load_object_path(unit)
+    def files_unchanged():
+        if policy is None: return
+        if _manager_inventory(policy['unit_install_dir']) != policy['file_state']: _fail('SYSTEMD_FILES_CHANGED')
+        target = policy['unit_install_dir']+'/'+unit
+        if _manager_file_rows({target:policy['unit_file']}) != {target:policy['unit_file']['row']}:
+            _fail('SYSTEMD_FILES_CHANGED')
+    if policy is None:
+        found,row,_ = _typed_unit_row(bus,unit)
+        if found != path or row != before: _fail('SYSTEMD_STATE_MISMATCH')
+    else:
+        # Non-loading precondition: the manager does not hold the unit yet.
+        if bus.get_unit(unit) is not None: _fail('SYSTEMD_STATE_MISMATCH')
+        files_unchanged()
     _deadline_check(deadline)
     bus.reference(unit,True)
-    reads=[]
+    reads = []
     for _ in range(2):
-        reads.append(_unit_load_show(unit,min(timeout,_remaining(deadline))))
-        bus.drain();state.check_jobs(bus.jobs());bus.drain()
-    if reads != [before,before]: _fail('SYSTEMD_PROPERTIES_CHANGED')
-    # Replace retained Python sinks with inert mode via the reference bus below.
-    return {'calls':[{'method':'RefUnit','unit':unit}], 'properties':dict(before), 'foreignJobs':[]}
+        found,row,_ = _typed_unit_row(bus,unit); files_unchanged()
+        reads.append([found,row]); bus.drain();state.check_jobs(bus.jobs());bus.drain()
+    if reads != [[path,expected],[path,expected]]: _fail('SYSTEMD_PROPERTIES_CHANGED')
+    refs = _unit_refs(bus,path)
+    if refs.count(sender) != 1: _fail('REFERENCE_IDENTITY')
+    if bus.manager_owner() != epoch: _fail('SYSTEMD_OWNER_CHANGED')
+    fd = bus.bus_fd(); st = os.fstat(fd)
+    return {'calls':[{'method':'RefUnit','unit':unit}], 'properties':dict(expected), 'foreignJobs':[],
+            'branch':'loaded' if policy is None else 'missing', 'objectPath':path, 'sender':sender,
+            'managerEpoch':epoch, 'managerUid':owner_uid, 'bus':{'fd':fd,'dev':st.st_dev,'ino':st.st_ino},
+            'refs':refs}
 
 
 class _ReferenceBus(_LoadBus):
     def __init__(self, timeout):
-        super().__init__(timeout);self.reference_audit=True
+        super().__init__(timeout);self.reference_audit=True;self.removed=[]
     def subscribe(self, sink):
         super().subscribe(lambda *args: sink(*args) if self.reference_audit else None)
     def subscribe_manager(self, sink):
         super().subscribe_manager(lambda *args: sink(*args) if self.reference_audit else None)
+    def subscribe_removed(self, unit):
+        def callback(message,_userdata,_error):
+            try:
+                name=ctypes.c_char_p();path=ctypes.c_char_p();cookie=ctypes.c_uint64()
+                if self.lib.sd_bus_message_read(message,b"so",ctypes.byref(name),ctypes.byref(path)) <= 0:
+                    _fail("SYSTEMD_PROTOCOL_ERROR")
+                if self.lib.sd_bus_message_at_end(message,1) <= 0: _fail("SYSTEMD_PROTOCOL_ERROR")
+                if self.lib.sd_bus_message_get_cookie(message,ctypes.byref(cookie)) < 0: _fail("SYSTEMD_PROTOCOL_ERROR")
+                sender=self.lib.sd_bus_message_get_sender(message);header=self.lib.sd_bus_message_get_path(message)
+                if name.value.decode("ascii")==unit:
+                    self.removed.append({'sender':(sender or b'').decode('ascii'),'headerPath':(header or b'').decode('ascii'),
+                        'name':name.value.decode('ascii'),'objectPath':path.value.decode('ascii'),'cookie':int(cookie.value)})
+                    if len(self.removed)>256: _fail("SYSTEMD_PROTOCOL_ERROR")
+            except Refused as exc: self.callback_error=exc;return -74
+            except Exception: self.callback_error=Refused("SYSTEMD_PROTOCOL_ERROR");return -74
+            return 0
+        cb=self._handler_type(callback);self.callbacks.append(cb);slot=ctypes.c_void_p()
+        rule=("type='signal',sender='org.freedesktop.systemd1',path='/org/freedesktop/systemd1',"
+              "interface='org.freedesktop.systemd1.Manager',member='UnitRemoved'").encode()
+        if self.lib.sd_bus_add_match(self.bus,ctypes.byref(slot),rule,cb,None)<0: _fail("SYSTEMD_BUS_UNAVAILABLE")
+        self.slots.append(slot)
+    def unref(self, unit):
+        """Single own UnrefUnit; returns the manager reply's own serial."""
+        reply=self._call("UnrefUnit","s",unit)
+        try:
+            cookie=ctypes.c_uint64()
+            if self.lib.sd_bus_message_at_end(reply,1) <= 0 or self.lib.sd_bus_message_get_cookie(reply,ctypes.byref(cookie)) < 0:
+                _fail("SYSTEMD_PROTOCOL_ERROR")
+            return int(cookie.value)
+        finally: self.lib.sd_bus_message_unref(reply)
+
+
+def _reference_verify(bus, ready, unit, expected):
+    """Read-only holder check on the ORIGINAL connection; never Ref/Unref."""
+    bus.drain();bus.jobs();bus.drain()
+    if bus.manager_owner() != ready['managerEpoch']: _fail('SYSTEMD_OWNER_CHANGED')
+    if bus.unique_name() != ready['sender'] or bus.bus_fd() != ready['bus']['fd']: _fail('REFERENCE_IDENTITY')
+    st=os.fstat(ready['bus']['fd'])
+    if (st.st_dev,st.st_ino) != (ready['bus']['dev'],ready['bus']['ino']): _fail('REFERENCE_IDENTITY')
+    found,row,_ = _typed_unit_row(bus,unit)
+    if found != ready['objectPath'] or row != expected: _fail('SYSTEMD_PROPERTIES_CHANGED')
+    refs = _unit_refs(bus,found)
+    if refs.count(ready['sender']) != 1: _fail('REFERENCE_NOT_OWNED')
+    return row, refs
+
+
+def _reference_release(bus, ready, unit, value, timeout):
+    """One own UnrefUnit on the original connection.
+
+    For a GC release, earlier UnitRemoved events (for example the ones a held
+    daemon-reload emits) are invalidated, and only an exact UnitRemoved that
+    the same manager epoch sent AFTER its Unref reply (higher sender serial)
+    is accepted, followed by two non-loading NoSuchUnit reads.  This bounds
+    ordering on the original connection; it is not a proof of unique cause
+    and cannot exclude an unobservable foreign ref add/remove (ABA).
+    """
+    _deadline_check(value['deadline'])
+    if value['gc']:
+        bus.drain();bus.removed.clear()
+    cookie=bus.unref(unit)
+    removed=None;gone=0;after=None;refs_after=None
+    if value['gc']:
+        limit=time.monotonic()+timeout
+        exact={'sender':ready['managerEpoch'],'headerPath':_MANAGER_PATH,'name':unit,'objectPath':ready['objectPath']}
+        while True:
+            later=[e for e in bus.removed if e['cookie']>cookie]
+            if any(any(e.get(k)!=v for k,v in exact.items()) for e in later): _fail('REFERENCE_GC_UNOBSERVED')
+            if later: removed=dict(later[0]);break
+            if time.monotonic()>=limit: _fail('REFERENCE_GC_UNOBSERVED')
+            bus.process(limit-time.monotonic())
+        for _ in range(2):
+            bus.drain()
+            if bus.get_unit(unit) is not None: _fail('REFERENCE_GC_UNOBSERVED')
+            gone+=1
+    else:
+        found,after,_=_typed_unit_row(bus,unit)
+        if found!=ready['objectPath'] or after!=value['expected']: _fail('SYSTEMD_PROPERTIES_CHANGED')
+        refs_after=_unit_refs(bus,found)
+        if ready['sender'] in refs_after: _fail('REFERENCE_PROTOCOL')
+    if bus.manager_owner()!=ready['managerEpoch']: _fail('SYSTEMD_OWNER_CHANGED')
+    return removed,gone,after,refs_after
 
 
 def _reference_child(payload, source_sha, source_fd):
@@ -1754,42 +2029,55 @@ def _reference_child(payload, source_sha, source_fd):
             os.getegid()!=owner['gid'] or os.getgroups() or
             os.environ.get('DBUS_SESSION_BUS_ADDRESS')!='unix:path=/run/user/%d/bus'%owner['uid']):
         _fail('PRIVILEGE_FAILURE')
+    expected=_reference_payload(payload)
     channel=socket.socket(fileno=payload['controlFd'])
     if channel.family!=socket.AF_UNIX or channel.type!=socket.SOCK_SEQPACKET: _fail('REFERENCE_PROTOCOL')
     peer=struct.unpack('3i',channel.getsockopt(socket.SOL_SOCKET,socket.SO_PEERCRED,12))
     if peer!=(payload['parentPid'],0,0) or os.getppid()!=payload['parentPid']: _fail('REFERENCE_IDENTITY')
     with open('/proc/self/stat','rb') as stream:ticks=_start_ticks(stream.read())
-    identity={'pid':os.getpid(),'startTicks':ticks,'sourceSha256':source_sha,'unit':payload['unit'],
+    unit=payload['unit']
+    identity={'pid':os.getpid(),'startTicks':ticks,'sourceSha256':source_sha,'unit':unit,
               'uid':os.getuid(),'gid':os.getgid(),'groups':[]}
     bus=None
     try:
         bus=_ReferenceBus(payload['timeout'])
-        ready=_reference_acquire(bus,payload['unit'],payload['before'],payload['timeout'],payload['deadline'])
+        ready=_reference_acquire(bus,unit,payload['before'],expected,payload['policy'],payload['timeout'],
+                                 payload['deadline'],owner['uid'])
         bus.reference_audit=False
-        _reference_send(channel,{'schema':'friday-native-unit-reference/v1','operation':'RefUnit',
+        _reference_send(channel,{'schema':'friday-native-unit-reference/v2','operation':'RefUnit',
             'sequence':0,'status':'HELD','before':payload['before'],**identity,**ready})
         sequence=1
         while True:
             # An established hold has no authority-expiry auto-release. Parent
             # death/EOF disconnects only this own bus; it never claims success.
             value=_reference_receive(channel,None)
-            try:op=_reference_command(value,sequence)
+            try:
+                op=_reference_command(value,sequence)
+                os.fstat(source_fd)
+                row,refs=_reference_verify(bus,ready,unit,value['expected'])
             except Refused as exc:
                 _reference_send(channel,{'error':str(exc),'sequence':sequence});continue
-            bus.drain();bus.jobs();bus.drain()
             if op=='check':
-                os.fstat(source_fd)
-                _reference_send(channel,{'schema':'friday-native-unit-reference-check/v1',
-                    'sequence':sequence,'status':'HELD',**identity})
+                _reference_send(channel,{'schema':'friday-native-unit-reference-check/v2','sequence':sequence,
+                    'status':'HELD','properties':row,'refs':refs,'sender':ready['sender'],
+                    'managerEpoch':ready['managerEpoch'],'objectPath':ready['objectPath'],**identity})
                 sequence+=1;continue
-            # No change of unit/connection is possible. Close performs only
-            # own UnrefUnit, then closes that connection before its receipt.
-            _deadline_check(value['deadline'])
-            bus.reference(payload['unit'],False)
+            # One own UnrefUnit on the original connection. For a GC release,
+            # earlier UnitRemoved events (e.g. during a held reload) are
+            # invalidated and only an exact signal the manager sent AFTER its
+            # Unref reply (higher manager serial) is accepted, followed by two
+            # non-loading NoSuchUnit reads. This bounds ordering, not cause.
+            try:
+                removed,gone,after,refs_after=_reference_release(bus,ready,unit,value,payload['timeout'])
+            except Refused as exc:
+                # The own Unref may already have happened: report, never retry.
+                _reference_send(channel,{'error':str(exc),'sequence':sequence});return 70
             bus.close();bus=None
-            _reference_send(channel,{'schema':'friday-native-unit-reference-release/v1',
-                'operation':'UnrefUnit','sequence':sequence,'status':'RELEASED',**identity,
-                'calls':[{'method':'UnrefUnit','unit':payload['unit']}],'connectionClosed':True})
+            _reference_send(channel,{'schema':'friday-native-unit-reference-release/v2',
+                'operation':'UnrefUnit','sequence':sequence,'status':'RELEASED','expected':value['expected'],
+                'gc':value['gc'],'removed':removed,'noSuchUnit':gone,'after':after,'refsAfter':refs_after,
+                'sender':ready['sender'],'managerEpoch':ready['managerEpoch'],'objectPath':ready['objectPath'],
+                **identity,'calls':[{'method':'UnrefUnit','unit':unit}],'connectionClosed':True})
             return 0
     finally:
         if bus is not None:bus.close()
@@ -1823,6 +2111,9 @@ class UnitReference:
             with open('/proc/%d/cmdline'%pid,'rb') as stream:cmd=stream.read().split(b'\0')[:-1]
             child=os.stat('/proc/%d/fd/%d'%(pid,self._child_fd))
             source=os.stat('/proc/%d/fd/%d'%(pid,self._source_fd))
+            bus=None
+            if self._proof is not None:
+                bus=os.stat('/proc/%d/fd/%d'%(pid,self._proof['bus']['fd']))
         except (OSError,ValueError,KeyError):_fail('REFERENCE_IDENTITY')
         expected=[b'/usr/bin/python3',b'-I',b'-B',('/proc/self/fd/%d'%self._source_fd).encode(),
                   b'--sealed-reference-child',self._sha.encode()]
@@ -1831,14 +2122,18 @@ class UnitReference:
                 cmd!=expected or os.getsid(pid)!=pid or
                 (child.st_dev,child.st_ino)!=(self._child_control.st_dev,self._child_control.st_ino) or
                 (source.st_dev,source.st_ino,source.st_mode)!=self._source_identity):_fail('REFERENCE_IDENTITY')
+        if bus is not None and (bus.st_dev,bus.st_ino)!=(self._proof['bus']['dev'],self._proof['bus']['ino']):
+            _fail('REFERENCE_IDENTITY')
         seals=fcntl.F_SEAL_WRITE|fcntl.F_SEAL_GROW|fcntl.F_SEAL_SHRINK|fcntl.F_SEAL_SEAL
         if fcntl.fcntl(self._source_fd,fcntl.F_GET_SEALS)&seals!=seals:_fail('REFERENCE_IDENTITY')
         st=os.fstat(self._source_fd)
         if hashlib.sha256(os.pread(self._source_fd,st.st_size+1,0)).hexdigest()!=self._sha:_fail('REFERENCE_IDENTITY')
     def _binding(self,value):
-        return all(value.get(k)==v for k,v in {'pid':self._proc.pid,'startTicks':self._ticks,
-            'sourceSha256':self._sha,'unit':self._proof['unit'],'uid':self._owner['uid'],
-            'gid':self._owner['gid'],'groups':[]}.items())
+        wanted={'pid':self._proc.pid,'startTicks':self._ticks,'sourceSha256':self._sha,'unit':self._proof['unit'],
+                'uid':self._owner['uid'],'gid':self._owner['gid'],'groups':[]}
+        for key in ('sender','managerEpoch','objectPath'):
+            if key in value:wanted[key]=self._proof[key]
+        return all(value.get(k)==v for k,v in wanted.items())
     def _request(self,value):
         try:
             self._identity();_reference_send(self._channel,value)
@@ -1850,20 +2145,31 @@ class UnitReference:
         except Exception:
             self._held=True
             raise
-    def check(self):
-        value=self._request({'op':'check','sequence':self._sequence})
-        if (set(value)!={'schema','sequence','status','pid','startTicks','sourceSha256','unit','uid','gid','groups'} or
-                value['schema']!='friday-native-unit-reference-check/v1' or value['status']!='HELD'):
+    def check(self,expected):
+        """Read-only proof against the CURRENT sealed properties."""
+        expected=_properties(expected,'REFERENCE_PROTOCOL')
+        value=self._request({'op':'check','sequence':self._sequence,'expected':expected})
+        if (set(value)!=_REFERENCE_CHECK or value['schema']!='friday-native-unit-reference-check/v2' or
+                value['status']!='HELD' or value['properties']!=expected or value['refs'].count(self._proof['sender'])!=1):
             self._held=True;_fail('REFERENCE_PROTOCOL')
         self._identity();return value
-    def close(self,*,deadline_monotonic):
+    def close(self,*,deadline_monotonic,expected,gc):
         if deadline_monotonic is None:_fail('BAD_TIMEOUT')
         _deadline_check(deadline_monotonic)
-        value=self._request({'op':'close','sequence':self._sequence,'deadline':deadline_monotonic})
-        if (set(value)!={'schema','operation','sequence','status','pid','startTicks','sourceSha256','unit','uid','gid',
-                         'groups','calls','connectionClosed'} or value['schema']!='friday-native-unit-reference-release/v1' or
+        expected=_properties(expected,'REFERENCE_PROTOCOL')
+        if type(gc) is not bool:_fail('REFERENCE_PROTOCOL')
+        value=self._request({'op':'close','sequence':self._sequence,'deadline':deadline_monotonic,
+                             'expected':expected,'gc':gc})
+        unit=self._proof['unit'];path=self._proof['objectPath']
+        exact={'sender':self._proof['managerEpoch'],'headerPath':_MANAGER_PATH,'name':unit,'objectPath':path}
+        if (set(value)!=_REFERENCE_RELEASE or value['schema']!='friday-native-unit-reference-release/v2' or
                 value['status']!='RELEASED' or value['operation']!='UnrefUnit' or value['connectionClosed'] is not True or
-                value['calls']!=[{'method':'UnrefUnit','unit':self._proof['unit']}]):
+                value['calls']!=[{'method':'UnrefUnit','unit':unit}] or value['expected']!=expected or value['gc'] is not gc or
+                (gc and (type(value['removed']) is not dict or set(value['removed'])!=set(exact)|{'cookie'} or
+                         any(value['removed'][k]!=v for k,v in exact.items()) or value['noSuchUnit']!=2 or
+                         value['after'] is not None or value['refsAfter'] is not None)) or
+                (not gc and (value['removed'] is not None or value['noSuchUnit']!=0 or value['after']!=expected or
+                             type(value['refsAfter']) is not list or self._proof['sender'] in value['refsAfter']))):
             self._held=True;_fail('REFERENCE_PROTOCOL')
         try:code=self._proc.wait(timeout=self._timeout)
         except subprocess.TimeoutExpired:self._held=True;_fail('REFERENCE_HELD')
@@ -1872,14 +2178,18 @@ class UnitReference:
         return value
 
 
-def run_unit_reference(owner,home,unit,before,*,deadline_monotonic,timeout_sec=30):
-    """Acquire one persistent reference with sealed source and closed control."""
+def run_unit_reference(owner,home,unit,before,*,deadline_monotonic,timeout_sec=30,policy=None):
+    """Acquire one persistent reference with sealed source and closed control.
+
+    ``policy`` (file-only CAS state) selects the single missing-unit branch in
+    which this one RefUnit loads and holds the unit.
+    """
     import socket,fcntl
     if os.getuid()!=0 or os.geteuid()!=0:_fail('PRIVILEGE_FAILURE')
     # Validate all caller input before descriptors or child creation.
     payload={'owner':owner,'home':home,'unit':unit,'before':before,'timeout':timeout_sec,
-             'deadline':deadline_monotonic,'controlFd':3,'parentPid':os.getpid()}
-    _reference_payload(payload)
+             'deadline':deadline_monotonic,'controlFd':3,'parentPid':os.getpid(),'policy':policy}
+    expected=_reference_payload(payload)
     source=_source_bytes();sha=hashlib.sha256(source).hexdigest()
     fd=os.memfd_create('jcv-native-reference',os.MFD_CLOEXEC|os.MFD_ALLOW_SEALING)
     parent=None;child=None;proc=None
@@ -1907,11 +2217,14 @@ def run_unit_reference(owner,home,unit,before,*,deadline_monotonic,timeout_sec=3
         with open('/proc/%d/stat'%proc.pid,'rb') as stream:ticks=_start_ticks(stream.read())
         proc.stdin.write(raw);proc.stdin.close()
         proof=_reference_receive(parent,min(timeout_sec+2,_remaining(deadline_monotonic)))
-        expected={'schema','operation','sequence','status','before','pid','startTicks','sourceSha256','unit','uid','gid',
-                  'groups','calls','properties','foreignJobs'}
-        if (set(proof)!=expected or proof['schema']!='friday-native-unit-reference/v1' or proof['operation']!='RefUnit' or
-                proof['sequence']!=0 or proof['status']!='HELD' or proof['before']!=before or proof['properties']!=before or
-                proof['calls']!=[{'method':'RefUnit','unit':unit}] or proof['foreignJobs']!=[]):_fail('REFERENCE_PROTOCOL')
+        if (set(proof)!=_REFERENCE_READY or proof['schema']!='friday-native-unit-reference/v2' or
+                proof['operation']!='RefUnit' or proof['sequence']!=0 or proof['status']!='HELD' or
+                proof['before']!=before or proof['properties']!=expected or
+                proof['branch']!=('loaded' if policy is None else 'missing') or
+                proof['calls']!=[{'method':'RefUnit','unit':unit}] or proof['foreignJobs']!=[] or
+                proof['objectPath']!=_load_object_path(unit) or proof['managerUid']!=owner['uid'] or
+                type(proof['refs']) is not list or proof['refs'].count(proof['sender'])!=1 or
+                type(proof['bus']) is not dict or set(proof['bus'])!={'fd','dev','ino'}):_fail('REFERENCE_PROTOCOL')
         holder=UnitReference(proc,parent,fd,child_number,owner,sha,ticks,timeout_sec);holder._proof=_copy_json(proof)
         if not holder._binding(proof):_fail('REFERENCE_IDENTITY')
         holder._identity();return holder
@@ -1950,14 +2263,72 @@ def _timestamp(value):
 
 
 def _missing_observation(name):
-    # These are the pre-existing approved canonical missing-unit rows.  In
-    # particular a failed GetUnit is not permission to LoadUnit for details.
+    # NoSuchUnit projection for a name WITHOUT an on-disk fragment.  The timer
+    # row is the pre-existing _MISSING_TIMER constant.  The service row follows
+    # the original reader's applicable fields for a private absent service
+    # (MainPID=0, Result=success, inactive/dead); that native evidence omits
+    # the two inapplicable timer fields, so it is NOT an approved 12-property
+    # original baseline row.  A failed GetUnit never permits LoadUnit.
     if name.endswith(".timer"):
         return dict(_MISSING_TIMER)
     row = {key: "" for key in PROPS}
     row.update(LoadState="not-found", ActiveState="inactive", SubState="dead",
-               Result="success")
+               MainPID="0", Result="success")
     return row
+
+
+_TEMPLATE_UNIT = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]*@\.(?:timer|service)\Z")
+
+
+def _typed_unit_row(bus, name):
+    """GetUnit then typed Properties.Get on that object path, on ``bus`` only.
+
+    Returns ``(None, None, None)`` for the exact NoSuchUnit error; never loads.
+    """
+    path = bus.get_unit(name)
+    if path is None: return None, None, None
+    if (not isinstance(path, str) or not _OBJECT_PATH.fullmatch(path) or
+            path != _load_object_path(name)):
+        _fail("SYSTEMD_OBSERVER_INVALID")
+    kind = "Service" if name.endswith(".service") else "Timer"
+    specs = dict(_PROPERTY_TYPES)
+    if kind == "Service":
+        specs.update(MainPID=("org.freedesktop.systemd1.Service", "u"),
+                     ControlGroup=("org.freedesktop.systemd1.Service", "s"),
+                     Result=("org.freedesktop.systemd1.Service", "s"))
+    else:
+        specs.update(Result=("org.freedesktop.systemd1.Timer", "s"),
+                     LastTriggerUSec=("org.freedesktop.systemd1.Timer", "t"),
+                     NextElapseUSecRealtime=("org.freedesktop.systemd1.Timer", "t"))
+    row = {k: "" for k in PROPS}
+    for prop, (interface, signature) in specs.items():
+        value = bus.get_property(path, interface, prop, signature)
+        if signature == "s":
+            if type(value) is not str: _fail("SYSTEMD_OBSERVER_INVALID")
+            row[prop] = value
+        elif signature in ("u", "t"):
+            if type(value) is not int or isinstance(value, bool) or value < 0:
+                _fail("SYSTEMD_OBSERVER_INVALID")
+            row[prop] = _timestamp(value) if signature == "t" else str(value)
+        elif signature == "as":
+            if type(value) is not list or any(type(x) is not str for x in value):
+                _fail("SYSTEMD_OBSERVER_INVALID")
+            row[prop] = " ".join(shlex.quote(x) for x in value)
+        elif signature == "ay":
+            if type(value) is not bytes or len(value) not in (0, 16):
+                _fail("SYSTEMD_OBSERVER_INVALID")
+            row[prop] = value.hex()
+    env = bus.get_property(path, "org.freedesktop.systemd1.Service", "Environment", "as") if kind == "Service" else []
+    if type(env) is not list or any(type(x) is not str for x in env):
+        _fail("SYSTEMD_OBSERVER_INVALID")
+    return path, row, env
+
+
+def _unit_refs(bus, path):
+    refs = bus.get_property(path, "org.freedesktop.systemd1.Unit", "Refs", "as")
+    if type(refs) is not list or len(refs) > 256 or any(type(x) is not str or not x.startswith(":") for x in refs):
+        _fail("SYSTEMD_OBSERVER_INVALID")
+    return refs
 
 
 def _canonical_observation(bus, configured):
@@ -2003,46 +2374,17 @@ def _canonical_observation(bus, configured):
             discovered.add(name)
     rows = {}; environments = {}
     for name in sorted(discovered):
-        path = bus.get_unit(name)
+        path, row, env = _typed_unit_row(bus, name)
         if path is None:
             if name in loaded_paths: _fail("SYSTEMD_OBSERVER_INVALID")
+            # NoSuchUnit is "not in manager memory", not LoadState=not-found.
+            # When a fragment for this exact (non-template) name is on disk,
+            # the truthful answer is a refusal rather than a fabricated row.
+            if name in file_records and not _TEMPLATE_UNIT.fullmatch(name):
+                _fail("UNIT_NOT_LOADED")
             rows[name] = _missing_observation(name)
             continue
-        if (not isinstance(path, str) or not _OBJECT_PATH.fullmatch(path) or
-                path != _load_object_path(name)):
-            _fail("SYSTEMD_OBSERVER_INVALID")
         if name in loaded_paths and loaded_paths[name] != path:
-            _fail("SYSTEMD_OBSERVER_INVALID")
-        kind = "Service" if name.endswith(".service") else "Timer"
-        specs = dict(_PROPERTY_TYPES)
-        if kind == "Service":
-            specs.update(MainPID=("org.freedesktop.systemd1.Service", "u"),
-                         ControlGroup=("org.freedesktop.systemd1.Service", "s"),
-                         Result=("org.freedesktop.systemd1.Service", "s"))
-        else:
-            specs.update(Result=("org.freedesktop.systemd1.Timer", "s"),
-                         LastTriggerUSec=("org.freedesktop.systemd1.Timer", "t"),
-                         NextElapseUSecRealtime=("org.freedesktop.systemd1.Timer", "t"))
-        row = {k: "" for k in PROPS}
-        for prop, (interface, signature) in specs.items():
-            value = bus.get_property(path, interface, prop, signature)
-            if signature == "s":
-                if type(value) is not str: _fail("SYSTEMD_OBSERVER_INVALID")
-                row[prop] = value
-            elif signature in ("u", "t"):
-                if type(value) is not int or isinstance(value, bool) or value < 0:
-                    _fail("SYSTEMD_OBSERVER_INVALID")
-                row[prop] = _timestamp(value) if signature == "t" else str(value)
-            elif signature == "as":
-                if type(value) is not list or any(type(x) is not str for x in value):
-                    _fail("SYSTEMD_OBSERVER_INVALID")
-                row[prop] = " ".join(shlex.quote(x) for x in value)
-            elif signature == "ay":
-                if type(value) is not bytes or len(value) not in (0, 16):
-                    _fail("SYSTEMD_OBSERVER_INVALID")
-                row[prop] = value.hex()
-        env = bus.get_property(path, "org.freedesktop.systemd1.Service", "Environment", "as") if kind == "Service" else []
-        if type(env) is not list or any(type(x) is not str for x in env):
             _fail("SYSTEMD_OBSERVER_INVALID")
         rows[name] = row; environments[name] = env
     if bus.manager_owner() != owner: _fail("SYSTEMD_OWNER_CHANGED")
@@ -2110,17 +2452,6 @@ class _ObserverBus(_SDBus):
         if self.lib.sd_bus_message_exit_container(reply)<0:_fail("SYSTEMD_OBSERVER_INVALID")
         return out
 
-    def manager_owner(self):
-        reply=ctypes.c_void_p()
-        rc=self.lib.sd_bus_call_method(self.bus,b"org.freedesktop.DBus",b"/org/freedesktop/DBus",b"org.freedesktop.DBus",
-            b"GetNameOwner",None,ctypes.byref(reply),b"s",self.DEST)
-        if rc<0:_fail("SYSTEMD_BUS_UNAVAILABLE")
-        value=ctypes.c_char_p()
-        try:
-            if self.lib.sd_bus_message_read(reply,b"s",ctypes.byref(value))<=0:_fail("SYSTEMD_OBSERVER_INVALID")
-            return value.value.decode("utf-8","strict")
-        finally:self.lib.sd_bus_message_unref(reply)
-
     def list_units(self):
         reply=self._call("ListUnits")
         try:return [(r[0],r[6]) for r in self._strings(reply,b"ssssssouso")]
@@ -2131,67 +2462,28 @@ class _ObserverBus(_SDBus):
         try:return [tuple(r) for r in self._strings(reply,b"ss")]
         finally:self.lib.sd_bus_message_unref(reply)
 
-    def get_unit(self,name):
-        class BusError(ctypes.Structure):
-            _fields_=[("name",ctypes.c_char_p),("message",ctypes.c_char_p),("need_free",ctypes.c_int)]
-        reply=ctypes.c_void_p();error=BusError();rc=self.lib.sd_bus_call_method(self.bus,self.DEST,self.PATH,self.IFACE,b"GetUnit",ctypes.byref(error),
-            ctypes.byref(reply),b"s",name.encode())
-        if rc<0:
-            try:
-                # ENOENT alone is ambiguous; accept only the exact D-Bus error.
-                if error.name==b"org.freedesktop.systemd1.NoSuchUnit":return None
-                _fail("SYSTEMD_BUS_UNAVAILABLE")
-            finally:self.lib.sd_bus_error_free(ctypes.byref(error))
-        value=ctypes.c_char_p()
-        try:
-            if self.lib.sd_bus_message_read(reply,b"o",ctypes.byref(value))<=0:_fail("SYSTEMD_OBSERVER_INVALID")
-            return value.value.decode("utf-8","strict")
-        finally:self.lib.sd_bus_message_unref(reply)
 
-    def get_property(self,path,interface,prop,signature):
-        reply=ctypes.c_void_p();rc=self.lib.sd_bus_call_method(self.bus,self.DEST,path.encode(),b"org.freedesktop.DBus.Properties",
-            b"Get",None,ctypes.byref(reply),b"ss",interface.encode(),prop.encode())
-        if rc<0:_fail("SYSTEMD_BUS_UNAVAILABLE")
-        try:
-            if self.lib.sd_bus_message_enter_container(reply,b"v",signature.encode())<=0:_fail("SYSTEMD_OBSERVER_INVALID")
-            if signature in ("s","o"):
-                value=ctypes.c_char_p(); typ=b"s"
-                if self.lib.sd_bus_message_read_basic(reply,typ,ctypes.byref(value))<=0:_fail("SYSTEMD_OBSERVER_INVALID")
-                result=value.value.decode("utf-8","strict")
-            elif signature=="u":
-                value=ctypes.c_uint32();
-                if self.lib.sd_bus_message_read_basic(reply,b"u",ctypes.byref(value))<=0:_fail("SYSTEMD_OBSERVER_INVALID")
-                result=int(value.value)
-            elif signature=="t":
-                value=ctypes.c_uint64();
-                if self.lib.sd_bus_message_read_basic(reply,b"t",ctypes.byref(value))<=0:_fail("SYSTEMD_OBSERVER_INVALID")
-                result=int(value.value)
-            elif signature in ("as","ay"):
-                subtype=b"s" if signature=="as" else b"y"; result=[]
-                if self.lib.sd_bus_message_enter_container(reply,b"a",subtype)<=0:_fail("SYSTEMD_OBSERVER_INVALID")
-                while self.lib.sd_bus_message_at_end(reply,0)==0:
-                    value=ctypes.c_char_p() if subtype==b"s" else ctypes.c_uint8()
-                    if self.lib.sd_bus_message_read_basic(reply,subtype,ctypes.byref(value))<=0:_fail("SYSTEMD_OBSERVER_INVALID")
-                    result.append(value.value.decode("utf-8","strict") if subtype==b"s" else int(value.value))
-                if self.lib.sd_bus_message_exit_container(reply)<0:_fail("SYSTEMD_OBSERVER_INVALID")
-                if signature=="ay":result=bytes(result)
-            else:_fail("SYSTEMD_OBSERVER_INVALID")
-            if self.lib.sd_bus_message_exit_container(reply)<0 or self.lib.sd_bus_message_at_end(reply,1)<=0:_fail("SYSTEMD_OBSERVER_INVALID")
-            return result
-        finally:self.lib.sd_bus_message_unref(reply)
+def _local_observation(unit, timeout, bus=None):
+    """One non-loading typed read of exactly ``unit``.
 
-
-def _local_observation(unit, timeout):
-    """One non-loading typed read for already sealed non-root helper children."""
+    Helper children pass their own already-open owner connection so the read
+    shares the mutation's sender and manager epoch.  No discovery is done.
+    """
     if (type(unit) is not str or not _MANAGED_UNIT.fullmatch(unit) or
             type(timeout) not in (int, float) or isinstance(timeout, bool) or not 0 < timeout <= 120):
         _fail("SYSTEMD_PROTOCOL_ERROR")
-    bus = _ObserverBus(timeout)
+    own = bus is None
+    if own: bus = _ObserverBus(timeout)
     try:
-        return _canonical_observation(bus, [unit])
+        owner = bus.manager_owner()
+        if type(owner) is not str or not owner.startswith(":"): _fail("SYSTEMD_OBSERVER_INVALID")
+        path, row, env = _typed_unit_row(bus, unit)
+        if path is None: row, env = _missing_observation(unit), None
+        if bus.manager_owner() != owner: _fail("SYSTEMD_OWNER_CHANGED")
+        return {"owner": owner, "units": {unit: row},
+                "environment": {} if env is None else {unit: env}}
     finally:
-        bus.close()
-
+        if own: bus.close()
 
 def _observer_child(payload, source_sha):
     owner=payload["owner"]
