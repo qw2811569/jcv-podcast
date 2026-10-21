@@ -3,6 +3,19 @@ sys.dont_write_bytecode=True
 import base64,hashlib,importlib.util,json,pathlib,tempfile,unittest,subprocess
 P=pathlib.Path(__file__).parent
 s=importlib.util.spec_from_file_location('operator_ep65',P/'ep65-data-operator.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
+FIXTURES=P/'fixtures/bridge-replay'
+# Byte-for-byte copies supplied from the named native sources; these pins make
+# the real operator/redactor replay portable without consulting either host.
+FIXTURE_PINS={
+ 'remote-bridge-exec.mjs':(4777,'deadf1ff0c3f0d53ea7a1476a287793dfd3e8db6b83f50442c3fe843439a6c8e'),
+ 'redact-secrets.mjs':(4736,'0c45c9afd50bf5246e48d9ddec6847c4d6836f41ae7dcd10c5af1a8f06598a6a'),
+}
+def pinned_fixture(name,root=FIXTURES):
+ path=root/name
+ if not path.is_file():raise AssertionError('PINNED_FIXTURE_MISSING: '+name)
+ data=path.read_bytes();size,sha=FIXTURE_PINS[name]
+ if len(data)!=size or hashlib.sha256(data).hexdigest()!=sha:raise AssertionError('PINNED_FIXTURE_DRIFT: '+name)
+ return data
 class OperatorTests(unittest.TestCase):
  def setUp(self):self.temp=tempfile.TemporaryDirectory();self.root=pathlib.Path(self.temp.name);self.source=b'fixture source';self.transport={'exitCode':0,'closedObserved':True,'sourceSha256':hashlib.sha256(self.source).hexdigest()}
  def tearDown(self):self.temp.cleanup()
@@ -55,9 +68,6 @@ class A2TransportTests(unittest.TestCase):
   rows=[{'path':p,'source_path':p,'roles':['research:source'],'sha256':m.digest(b),'bytes':len(b),'source_dates':{},'source_acquired_at':{},'obtained_at':'2026-10-21(Wed) 18:00:00 +0800','provenance_note':'fixture'} for p,b in sorted(self.payloads.items())]
   self.doc={'schema_version':'ep65-frozen-export/v1','episode':'ep65','air_date':'2026-10-21(Wed)','status':'FROZEN_EXACT_EXPORT','frozen':True,'files':rows,'blockers':[],'missing':[],'payload_transport':'ep65-bounded-chunks/v1'}
  def test_true_redactor_and_real_operator_event_path_with_fake_network(self):
-  import os
-  if not m.OPERATOR.is_file() or not os.path.isfile('/home/chenkuichen/app/jcv-agent-bridge/agent-bridge-standalone/workers/redact-secrets.mjs'):
-   self.skipTest('LOCAL_SOURCE_REPLAY_ONLY: real P2 redactor/operator replay is verified separately from clean-checkout CI')
   self.package(n=1,size=32)
   pieces=m.limits.chunk_plan(self.doc['files'])[0]
   doc={'schema_version':'ep65-export-chunk/v1','index_sha256':m.limits.index_sha(self.doc),'pieces':[]}
@@ -66,13 +76,14 @@ class A2TransportTests(unittest.TestCase):
    doc['pieces'].append({**p,'data_hex':[h[i:i+m.limits.HEX_SEGMENT] for i in range(0,len(h),m.limits.HEX_SEGMENT)]})
   raw=m.limits.wire_json(doc)
   (self.root/'wire.json').write_bytes(raw);(self.root/'source.py').write_bytes(self.source)
-  operator=m.OPERATOR.read_text()
+  operator=pinned_fixture('remote-bridge-exec.mjs').decode()
+  redactor=self.root/'redact-secrets.mjs';redactor.write_bytes(pinned_fixture('redact-secrets.mjs'))
   # Replay actual remote operator event accumulation, completion marker and file writes.
   # Replace credential loading/DNS/fetch/WebSocket only; never read secrets or use network.
   start=operator.index('const values = {}');end=operator.index('let base =',start)
   operator=operator[:start]+"const values={AGENT_BRIDGE_REMOTE_URL:'https://fixture.invalid',AGENT_BRIDGE_REMOTE_TOKEN:'fixture',AGENT_BRIDGE_REMOTE_PIN:'fixture'}\n"+operator[end:]
   operator=operator.replace("import dns from 'node:dns/promises'","const dns={lookup:async()=>[{address:'34.80.207.76'}]}")
-  operator=operator.replace("import WebSocket from '/home/chenkuichen/app/test/node_modules/ws/wrapper.mjs'", "import {EventEmitter} from 'node:events'\nimport {createRedactedOutput} from '/home/chenkuichen/app/jcv-agent-bridge/agent-bridge-standalone/workers/redact-secrets.mjs'\n"+r"""
+  operator=operator.replace("import WebSocket from '/home/chenkuichen/app/test/node_modules/ws/wrapper.mjs'", "import {EventEmitter} from 'node:events'\nimport {createRedactedOutput} from './redact-secrets.mjs'\n"+r"""
 let socket
 class WebSocket extends EventEmitter {
  constructor(){super();socket=this;queueMicrotask(()=>this.emit('open'))}
@@ -97,6 +108,12 @@ globalThis.fetch=async url=>{
   self.assertEqual((self.root/'fixture-native.json').read_bytes(),raw)
   receipt=json.loads((self.root/'fixture-native-transport.json').read_bytes())
   self.assertEqual(receipt['outputBytes'],len(raw));self.assertTrue(receipt['closedObserved']);self.assertEqual(receipt['exitCode'],0)
+ def test_bridge_replay_fixture_missing_and_drift_fail_closed(self):
+  fixtures=self.root/'fixtures';fixtures.mkdir()
+  with self.assertRaisesRegex(AssertionError,'PINNED_FIXTURE_MISSING'):pinned_fixture('remote-bridge-exec.mjs',fixtures)
+  for name in FIXTURE_PINS:(fixtures/name).write_bytes(pinned_fixture(name))
+  (fixtures/'redact-secrets.mjs').write_bytes(pinned_fixture('redact-secrets.mjs')+b'\n')
+  with self.assertRaisesRegex(AssertionError,'PINNED_FIXTURE_DRIFT'):pinned_fixture('redact-secrets.mjs',fixtures)
  def test_full_73mb_operator_fake_transport_no_truncation_and_preserves_sidecars(self):
   self.package();out=m.collect_run(self.root,self.source,self.fake_run)
   self.assertEqual(out['status'],'FROZEN_EXACT_EXPORT');self.assertGreater(len(self.calls),100)
