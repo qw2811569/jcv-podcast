@@ -9,6 +9,9 @@ import copy, hashlib, importlib.util, json, os, pathlib, pwd, stat, subprocess, 
 HERE=pathlib.Path(__file__).resolve().parent
 spec=importlib.util.spec_from_file_location('native_transaction',HERE/'native_transaction.py')
 m=importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+# Explicit frozen verified-bytes fixture for the root bootstrap edge.  This is
+# test scaffolding only; it is not production custody or D1 evidence.
+m._VERIFIED_BUNDLE={"native_transaction.py":(HERE/'native_transaction.py').read_bytes()}
 
 class Refused(Exception): pass
 class Capture:
@@ -137,16 +140,24 @@ class RealGitFF(unittest.TestCase):
 
     def test_foreign_file_written_after_git_child_is_not_adopted(self):
         intent=self.backend.intent(self.tx,self.cap,self.phase,{'kind':'ff','target':self.target})
-        original=self.backend._git
-        def foreign_after_child(*args,**kwargs):
-            result=original(*args,**kwargs)
-            if kwargs.get('mutate'):
-                (self.repo/'nested/add').write_text('FOREIGN LATER CONTENT\n')
-            return result
-        self.backend._git=foreign_after_child
-        with self.assertRaisesRegex(Refused,'FF_AFTER_ARTIFACT_DRIFT'):
+        self.backend._ff_after_child_test_hook=lambda:(self.repo/'nested/add').write_text('FOREIGN LATER CONTENT\n')
+        with self.assertRaisesRegex(Refused,'FF_AFTER_CHILD_DRIFT'):
             self.backend.mutate(self.tx,intent,None,None,self.cap)
         self.assertEqual((self.repo/'nested/add').read_text(),'FOREIGN LATER CONTENT\n')
+
+    def test_foreign_chmod_after_sealed_child_is_not_adopted(self):
+        intent=self.backend.intent(self.tx,self.cap,self.phase,{'kind':'ff','target':self.target})
+        self.backend._ff_after_child_test_hook=lambda:os.chmod(self.repo/'nested/add',0o666)
+        with self.assertRaisesRegex(Refused,'FF_AFTER_CHILD_DRIFT'):
+            self.backend.mutate(self.tx,intent,None,None,self.cap)
+        self.assertEqual(stat.S_IMODE((self.repo/'nested/add').stat().st_mode),0o666)
+
+    def test_foreign_index_flags_after_sealed_child_are_not_adopted(self):
+        intent=self.backend.intent(self.tx,self.cap,self.phase,{'kind':'ff','target':self.target})
+        self.backend._ff_after_child_test_hook=lambda:self.git('update-index','--assume-unchanged','nested/add')
+        with self.assertRaisesRegex(Refused,'FF_AFTER_CHILD_DRIFT'):
+            self.backend.mutate(self.tx,intent,None,None,self.cap)
+        self.assertIn(b'h nested/add',self.git('ls-files','-v','--','nested/add').stdout)
 
     def test_predictor_rejects_matching_forged_catalog_and_effect(self):
         intent=self.backend.intent(self.tx,self.cap,self.phase,{'kind':'ff','target':self.target})
@@ -156,5 +167,21 @@ class RealGitFF(unittest.TestCase):
         next(p for p in outcome['effects'] if p['field']=='private_catalog' and p['path']==key)['after']['sha256']='9'*64
         with self.assertRaisesRegex(Refused,'FF_AFTER_ARTIFACT_DRIFT'):
             self.backend.predict(self.cap,self.phase,intent,outcome)
+
+    def test_predictor_rejects_forged_child_source_pid_and_raw_flags(self):
+        intent=self.backend.intent(self.tx,self.cap,self.phase,{'kind':'ff','target':self.target})
+        outcome=self.backend.mutate(self.tx,intent,None,None,self.cap)
+        forged=copy.deepcopy(outcome); forged['proof']['child']['pid']=0
+        forged['proof']['child']['sourceSha256']='0'*64
+        with self.assertRaisesRegex(Refused,'OUTCOME_PROOF_INVALID'):
+            self.backend.predict(self.cap,self.phase,intent,forged)
+        forged=copy.deepcopy(outcome)
+        raw=bytearray.fromhex(forged['proof']['child']['rawIndexHex'])
+        flags=int.from_bytes(raw[72:74],'big')|0x8000; raw[72:74]=flags.to_bytes(2,'big')
+        raw[-20:]=hashlib.sha1(raw[:-20]).digest()
+        forged['proof']['child']['rawIndexHex']=raw.hex()
+        forged['proof']['rawIndex']['afterSha256']=hashlib.sha256(raw).hexdigest()
+        with self.assertRaisesRegex(Refused,'OUTCOME_PROOF_INVALID'):
+            self.backend.predict(self.cap,self.phase,intent,forged)
 
 if __name__=='__main__': unittest.main(verbosity=2)
