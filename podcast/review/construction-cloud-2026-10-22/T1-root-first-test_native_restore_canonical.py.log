@@ -1,0 +1,464 @@
+test_ambiguous_intent_cannot_be_promoted_to_recovery_outcome (__main__.CanonicalRestoreTests.test_ambiguous_intent_cannot_be_promoted_to_recovery_outcome) ... ERROR
+test_broken_symlink_marker_blocks_new_lease_without_touching_files (__main__.CanonicalRestoreTests.test_broken_symlink_marker_blocks_new_lease_without_touching_files) ... ERROR
+test_expired_recovery_retains_original_fds_marker_and_after_image (__main__.CanonicalRestoreTests.test_expired_recovery_retains_original_fds_marker_and_after_image) ... ERROR
+test_expiry_at_real_boundary_holds_before_file_undo (__main__.CanonicalRestoreTests.test_expiry_at_real_boundary_holds_before_file_undo) ... ERROR
+test_ff_foreign_symbolic_head_target_survives_restore_refusal (__main__.CanonicalRestoreTests.test_ff_foreign_symbolic_head_target_survives_restore_refusal) ... ERROR
+test_ff_missing_native_witness_refuses_before_first_product_restore (__main__.CanonicalRestoreTests.test_ff_missing_native_witness_refuses_before_first_product_restore) ... ERROR
+test_ff_same_bytes_foreign_branch_ref_inode_survives_restore_refusal (__main__.CanonicalRestoreTests.test_ff_same_bytes_foreign_branch_ref_inode_survives_restore_refusal) ... ERROR
+test_ff_tampered_native_witness_refuses_before_first_product_restore (__main__.CanonicalRestoreTests.test_ff_tampered_native_witness_refuses_before_first_product_restore) ... ERROR
+test_foreign_lasttrigger_is_not_normalized_or_adopted (__main__.CanonicalRestoreTests.test_foreign_lasttrigger_is_not_normalized_or_adopted) ... ERROR
+test_foreign_recovery_drift_retains_foreign_bytes_and_owned_lease (__main__.CanonicalRestoreTests.test_foreign_recovery_drift_retains_foreign_bytes_and_owned_lease) ... ERROR
+test_legacy_ff_catalog_without_complete_metadata_refuses_preflight (__main__.CanonicalRestoreTests.test_legacy_ff_catalog_without_complete_metadata_refuses_preflight) ... ok
+test_lost_original_guard_never_reacquires_or_undoes_files (__main__.CanonicalRestoreTests.test_lost_original_guard_never_reacquires_or_undoes_files) ... ERROR
+test_missing_restore_permit_refuses_before_any_new_lease (__main__.CanonicalRestoreTests.test_missing_restore_permit_refuses_before_any_new_lease) ... ERROR
+test_mutable_checkpoint_cannot_replace_verified_history (__main__.CanonicalRestoreTests.test_mutable_checkpoint_cannot_replace_verified_history) ... ERROR
+test_original_absent_non_deadline_unit_refuses_before_any_file_write (__main__.CanonicalRestoreTests.test_original_absent_non_deadline_unit_refuses_before_any_file_write) ... ERROR
+test_real_ff_commit_fresh_restore_preserves_complete_git_metadata_and_original_fds (__main__.CanonicalRestoreTests.test_real_ff_commit_fresh_restore_preserves_complete_git_metadata_and_original_fds) ... ERROR
+test_same_bytes_foreign_after_inode_survives_full_boundary_refusal (__main__.CanonicalRestoreTests.test_same_bytes_foreign_after_inode_survives_full_boundary_refusal) ... ERROR
+test_same_process_recover_uses_fresh_permit_and_original_held_descriptions (__main__.CanonicalRestoreTests.test_same_process_recover_uses_fresh_permit_and_original_held_descriptions) ... ERROR
+test_standalone_original_session_restore_replays_canonical_file_wal (__main__.CanonicalRestoreTests.test_standalone_original_session_restore_replays_canonical_file_wal) ... ERROR
+test_synthetic_manager_reload_invalid_shape_refuses_preflight_without_manager (__main__.CanonicalRestoreTests.test_synthetic_manager_reload_invalid_shape_refuses_preflight_without_manager) ... ERROR
+test_timer_history_without_native_witness_refuses_before_first_restore_change (__main__.CanonicalRestoreTests.test_timer_history_without_native_witness_refuses_before_first_restore_change) ... ERROR
+test_wrong_operation_or_transaction_refuses_before_authorize (__main__.CanonicalRestoreTests.test_wrong_operation_or_transaction_refuses_before_authorize) ... ERROR
+
+======================================================================
+ERROR: test_ambiguous_intent_cannot_be_promoted_to_recovery_outcome (__main__.CanonicalRestoreTests.test_ambiguous_intent_cannot_be_promoted_to_recovery_outcome)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 787, in test_ambiguous_intent_cannot_be_promoted_to_recovery_outcome
+    self.apply_files(committed=False)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 440, in apply_files
+    self.step(action)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 427, in step
+    result = self.backend.step(self.tx, old, phase, action, {'apply':self.permit}, self.lease, self.boundary)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_transaction.py", line 2476, in step
+    if check_intent is not None: check_intent(intent)
+                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 168, in check_intent
+    need(self._actions is not None and self._pending is None and
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 9, in need
+    if not ok: raise Refused(code)
+               ^^^^^^^^^^^^^^^^^^^
+_b3_native_operator.Refused: CLOSED_ACTION_SEQUENCE_INVALID
+
+======================================================================
+ERROR: test_broken_symlink_marker_blocks_new_lease_without_touching_files (__main__.CanonicalRestoreTests.test_broken_symlink_marker_blocks_new_lease_without_touching_files)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 557, in test_broken_symlink_marker_blocks_new_lease_without_touching_files
+    self.apply_files()
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 440, in apply_files
+    self.step(action)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 427, in step
+    result = self.backend.step(self.tx, old, phase, action, {'apply':self.permit}, self.lease, self.boundary)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_transaction.py", line 2476, in step
+    if check_intent is not None: check_intent(intent)
+                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 168, in check_intent
+    need(self._actions is not None and self._pending is None and
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 9, in need
+    if not ok: raise Refused(code)
+               ^^^^^^^^^^^^^^^^^^^
+_b3_native_operator.Refused: CLOSED_ACTION_SEQUENCE_INVALID
+
+======================================================================
+ERROR: test_expired_recovery_retains_original_fds_marker_and_after_image (__main__.CanonicalRestoreTests.test_expired_recovery_retains_original_fds_marker_and_after_image)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 800, in test_expired_recovery_retains_original_fds_marker_and_after_image
+    self.apply_files(committed=False)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 440, in apply_files
+    self.step(action)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 427, in step
+    result = self.backend.step(self.tx, old, phase, action, {'apply':self.permit}, self.lease, self.boundary)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_transaction.py", line 2476, in step
+    if check_intent is not None: check_intent(intent)
+                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 168, in check_intent
+    need(self._actions is not None and self._pending is None and
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 9, in need
+    if not ok: raise Refused(code)
+               ^^^^^^^^^^^^^^^^^^^
+_b3_native_operator.Refused: CLOSED_ACTION_SEQUENCE_INVALID
+
+======================================================================
+ERROR: test_expiry_at_real_boundary_holds_before_file_undo (__main__.CanonicalRestoreTests.test_expiry_at_real_boundary_holds_before_file_undo)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 588, in test_expiry_at_real_boundary_holds_before_file_undo
+    self.apply_files()
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 440, in apply_files
+    self.step(action)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 427, in step
+    result = self.backend.step(self.tx, old, phase, action, {'apply':self.permit}, self.lease, self.boundary)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_transaction.py", line 2476, in step
+    if check_intent is not None: check_intent(intent)
+                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 168, in check_intent
+    need(self._actions is not None and self._pending is None and
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 9, in need
+    if not ok: raise Refused(code)
+               ^^^^^^^^^^^^^^^^^^^
+_b3_native_operator.Refused: CLOSED_ACTION_SEQUENCE_INVALID
+
+======================================================================
+ERROR: test_ff_foreign_symbolic_head_target_survives_restore_refusal (__main__.CanonicalRestoreTests.test_ff_foreign_symbolic_head_target_survives_restore_refusal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 687, in test_ff_foreign_symbolic_head_target_survives_restore_refusal
+    self.apply_ff_prefix()
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 448, in apply_ff_prefix
+    self.step(action)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 427, in step
+    result = self.backend.step(self.tx, old, phase, action, {'apply':self.permit}, self.lease, self.boundary)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_transaction.py", line 2476, in step
+    if check_intent is not None: check_intent(intent)
+                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 168, in check_intent
+    need(self._actions is not None and self._pending is None and
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 9, in need
+    if not ok: raise Refused(code)
+               ^^^^^^^^^^^^^^^^^^^
+_b3_native_operator.Refused: CLOSED_ACTION_SEQUENCE_INVALID
+
+======================================================================
+ERROR: test_ff_missing_native_witness_refuses_before_first_product_restore (__main__.CanonicalRestoreTests.test_ff_missing_native_witness_refuses_before_first_product_restore)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 675, in test_ff_missing_native_witness_refuses_before_first_product_restore
+    self.apply_ff_prefix()
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 448, in apply_ff_prefix
+    self.step(action)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 427, in step
+    result = self.backend.step(self.tx, old, phase, action, {'apply':self.permit}, self.lease, self.boundary)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_transaction.py", line 2476, in step
+    if check_intent is not None: check_intent(intent)
+                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 168, in check_intent
+    need(self._actions is not None and self._pending is None and
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 9, in need
+    if not ok: raise Refused(code)
+               ^^^^^^^^^^^^^^^^^^^
+_b3_native_operator.Refused: CLOSED_ACTION_SEQUENCE_INVALID
+
+======================================================================
+ERROR: test_ff_same_bytes_foreign_branch_ref_inode_survives_restore_refusal (__main__.CanonicalRestoreTests.test_ff_same_bytes_foreign_branch_ref_inode_survives_restore_refusal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 697, in test_ff_same_bytes_foreign_branch_ref_inode_survives_restore_refusal
+    self.apply_ff_prefix()
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 448, in apply_ff_prefix
+    self.step(action)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 427, in step
+    result = self.backend.step(self.tx, old, phase, action, {'apply':self.permit}, self.lease, self.boundary)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_transaction.py", line 2476, in step
+    if check_intent is not None: check_intent(intent)
+                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 168, in check_intent
+    need(self._actions is not None and self._pending is None and
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 9, in need
+    if not ok: raise Refused(code)
+               ^^^^^^^^^^^^^^^^^^^
+_b3_native_operator.Refused: CLOSED_ACTION_SEQUENCE_INVALID
+
+======================================================================
+ERROR: test_ff_tampered_native_witness_refuses_before_first_product_restore (__main__.CanonicalRestoreTests.test_ff_tampered_native_witness_refuses_before_first_product_restore)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 680, in test_ff_tampered_native_witness_refuses_before_first_product_restore
+    self.apply_ff_prefix()
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 448, in apply_ff_prefix
+    self.step(action)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 427, in step
+    result = self.backend.step(self.tx, old, phase, action, {'apply':self.permit}, self.lease, self.boundary)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_transaction.py", line 2476, in step
+    if check_intent is not None: check_intent(intent)
+                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 168, in check_intent
+    need(self._actions is not None and self._pending is None and
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 9, in need
+    if not ok: raise Refused(code)
+               ^^^^^^^^^^^^^^^^^^^
+_b3_native_operator.Refused: CLOSED_ACTION_SEQUENCE_INVALID
+
+======================================================================
+ERROR: test_foreign_lasttrigger_is_not_normalized_or_adopted (__main__.CanonicalRestoreTests.test_foreign_lasttrigger_is_not_normalized_or_adopted)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 600, in test_foreign_lasttrigger_is_not_normalized_or_adopted
+    self.apply_files()
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 440, in apply_files
+    self.step(action)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 427, in step
+    result = self.backend.step(self.tx, old, phase, action, {'apply':self.permit}, self.lease, self.boundary)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_transaction.py", line 2476, in step
+    if check_intent is not None: check_intent(intent)
+                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 168, in check_intent
+    need(self._actions is not None and self._pending is None and
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 9, in need
+    if not ok: raise Refused(code)
+               ^^^^^^^^^^^^^^^^^^^
+_b3_native_operator.Refused: CLOSED_ACTION_SEQUENCE_INVALID
+
+======================================================================
+ERROR: test_foreign_recovery_drift_retains_foreign_bytes_and_owned_lease (__main__.CanonicalRestoreTests.test_foreign_recovery_drift_retains_foreign_bytes_and_owned_lease)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 818, in test_foreign_recovery_drift_retains_foreign_bytes_and_owned_lease
+    self.apply_files(committed=False)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 440, in apply_files
+    self.step(action)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 427, in step
+    result = self.backend.step(self.tx, old, phase, action, {'apply':self.permit}, self.lease, self.boundary)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_transaction.py", line 2476, in step
+    if check_intent is not None: check_intent(intent)
+                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 168, in check_intent
+    need(self._actions is not None and self._pending is None and
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 9, in need
+    if not ok: raise Refused(code)
+               ^^^^^^^^^^^^^^^^^^^
+_b3_native_operator.Refused: CLOSED_ACTION_SEQUENCE_INVALID
+
+======================================================================
+ERROR: test_lost_original_guard_never_reacquires_or_undoes_files (__main__.CanonicalRestoreTests.test_lost_original_guard_never_reacquires_or_undoes_files)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 857, in test_lost_original_guard_never_reacquires_or_undoes_files
+    self.apply_files(committed=False)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 440, in apply_files
+    self.step(action)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 427, in step
+    result = self.backend.step(self.tx, old, phase, action, {'apply':self.permit}, self.lease, self.boundary)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_transaction.py", line 2476, in step
+    if check_intent is not None: check_intent(intent)
+                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 168, in check_intent
+    need(self._actions is not None and self._pending is None and
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 9, in need
+    if not ok: raise Refused(code)
+               ^^^^^^^^^^^^^^^^^^^
+_b3_native_operator.Refused: CLOSED_ACTION_SEQUENCE_INVALID
+
+======================================================================
+ERROR: test_missing_restore_permit_refuses_before_any_new_lease (__main__.CanonicalRestoreTests.test_missing_restore_permit_refuses_before_any_new_lease)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 580, in test_missing_restore_permit_refuses_before_any_new_lease
+    self.apply_files()
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 440, in apply_files
+    self.step(action)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 427, in step
+    result = self.backend.step(self.tx, old, phase, action, {'apply':self.permit}, self.lease, self.boundary)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_transaction.py", line 2476, in step
+    if check_intent is not None: check_intent(intent)
+                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 168, in check_intent
+    need(self._actions is not None and self._pending is None and
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 9, in need
+    if not ok: raise Refused(code)
+               ^^^^^^^^^^^^^^^^^^^
+_b3_native_operator.Refused: CLOSED_ACTION_SEQUENCE_INVALID
+
+======================================================================
+ERROR: test_mutable_checkpoint_cannot_replace_verified_history (__main__.CanonicalRestoreTests.test_mutable_checkpoint_cannot_replace_verified_history)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 844, in test_mutable_checkpoint_cannot_replace_verified_history
+    self.apply_files()
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 440, in apply_files
+    self.step(action)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 427, in step
+    result = self.backend.step(self.tx, old, phase, action, {'apply':self.permit}, self.lease, self.boundary)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_transaction.py", line 2476, in step
+    if check_intent is not None: check_intent(intent)
+                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 168, in check_intent
+    need(self._actions is not None and self._pending is None and
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 9, in need
+    if not ok: raise Refused(code)
+               ^^^^^^^^^^^^^^^^^^^
+_b3_native_operator.Refused: CLOSED_ACTION_SEQUENCE_INVALID
+
+======================================================================
+ERROR: test_original_absent_non_deadline_unit_refuses_before_any_file_write (__main__.CanonicalRestoreTests.test_original_absent_non_deadline_unit_refuses_before_any_file_write)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 520, in test_original_absent_non_deadline_unit_refuses_before_any_file_write
+    self.step(action)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 427, in step
+    result = self.backend.step(self.tx, old, phase, action, {'apply':self.permit}, self.lease, self.boundary)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_transaction.py", line 2476, in step
+    if check_intent is not None: check_intent(intent)
+                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 168, in check_intent
+    need(self._actions is not None and self._pending is None and
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 9, in need
+    if not ok: raise Refused(code)
+               ^^^^^^^^^^^^^^^^^^^
+_b3_native_operator.Refused: CLOSED_ACTION_SEQUENCE_INVALID
+
+======================================================================
+ERROR: test_real_ff_commit_fresh_restore_preserves_complete_git_metadata_and_original_fds (__main__.CanonicalRestoreTests.test_real_ff_commit_fresh_restore_preserves_complete_git_metadata_and_original_fds)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 629, in test_real_ff_commit_fresh_restore_preserves_complete_git_metadata_and_original_fds
+    self.apply_ff_prefix()
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 448, in apply_ff_prefix
+    self.step(action)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 427, in step
+    result = self.backend.step(self.tx, old, phase, action, {'apply':self.permit}, self.lease, self.boundary)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_transaction.py", line 2476, in step
+    if check_intent is not None: check_intent(intent)
+                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 168, in check_intent
+    need(self._actions is not None and self._pending is None and
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 9, in need
+    if not ok: raise Refused(code)
+               ^^^^^^^^^^^^^^^^^^^
+_b3_native_operator.Refused: CLOSED_ACTION_SEQUENCE_INVALID
+
+======================================================================
+ERROR: test_same_bytes_foreign_after_inode_survives_full_boundary_refusal (__main__.CanonicalRestoreTests.test_same_bytes_foreign_after_inode_survives_full_boundary_refusal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 546, in test_same_bytes_foreign_after_inode_survives_full_boundary_refusal
+    self.apply_files()
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 440, in apply_files
+    self.step(action)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 427, in step
+    result = self.backend.step(self.tx, old, phase, action, {'apply':self.permit}, self.lease, self.boundary)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_transaction.py", line 2476, in step
+    if check_intent is not None: check_intent(intent)
+                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 168, in check_intent
+    need(self._actions is not None and self._pending is None and
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 9, in need
+    if not ok: raise Refused(code)
+               ^^^^^^^^^^^^^^^^^^^
+_b3_native_operator.Refused: CLOSED_ACTION_SEQUENCE_INVALID
+
+======================================================================
+ERROR: test_same_process_recover_uses_fresh_permit_and_original_held_descriptions (__main__.CanonicalRestoreTests.test_same_process_recover_uses_fresh_permit_and_original_held_descriptions)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 762, in test_same_process_recover_uses_fresh_permit_and_original_held_descriptions
+    self.apply_files(committed=False, all_files=True)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 440, in apply_files
+    self.step(action)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 427, in step
+    result = self.backend.step(self.tx, old, phase, action, {'apply':self.permit}, self.lease, self.boundary)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_transaction.py", line 2476, in step
+    if check_intent is not None: check_intent(intent)
+                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 168, in check_intent
+    need(self._actions is not None and self._pending is None and
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 9, in need
+    if not ok: raise Refused(code)
+               ^^^^^^^^^^^^^^^^^^^
+_b3_native_operator.Refused: CLOSED_ACTION_SEQUENCE_INVALID
+
+======================================================================
+ERROR: test_standalone_original_session_restore_replays_canonical_file_wal (__main__.CanonicalRestoreTests.test_standalone_original_session_restore_replays_canonical_file_wal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 530, in test_standalone_original_session_restore_replays_canonical_file_wal
+    self.apply_files(all_files=True)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 440, in apply_files
+    self.step(action)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 427, in step
+    result = self.backend.step(self.tx, old, phase, action, {'apply':self.permit}, self.lease, self.boundary)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_transaction.py", line 2476, in step
+    if check_intent is not None: check_intent(intent)
+                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 168, in check_intent
+    need(self._actions is not None and self._pending is None and
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 9, in need
+    if not ok: raise Refused(code)
+               ^^^^^^^^^^^^^^^^^^^
+_b3_native_operator.Refused: CLOSED_ACTION_SEQUENCE_INVALID
+
+======================================================================
+ERROR: test_synthetic_manager_reload_invalid_shape_refuses_preflight_without_manager (__main__.CanonicalRestoreTests.test_synthetic_manager_reload_invalid_shape_refuses_preflight_without_manager)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 739, in test_synthetic_manager_reload_invalid_shape_refuses_preflight_without_manager
+    self.step(action)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 427, in step
+    result = self.backend.step(self.tx, old, phase, action, {'apply':self.permit}, self.lease, self.boundary)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_transaction.py", line 2476, in step
+    if check_intent is not None: check_intent(intent)
+                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 168, in check_intent
+    need(self._actions is not None and self._pending is None and
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 9, in need
+    if not ok: raise Refused(code)
+               ^^^^^^^^^^^^^^^^^^^
+_b3_native_operator.Refused: CLOSED_ACTION_SEQUENCE_INVALID
+
+======================================================================
+ERROR: test_timer_history_without_native_witness_refuses_before_first_restore_change (__main__.CanonicalRestoreTests.test_timer_history_without_native_witness_refuses_before_first_restore_change)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 611, in test_timer_history_without_native_witness_refuses_before_first_restore_change
+    self.apply_files(extra=({'kind':'timer', 'lane':lane, 'enabled':False, 'active':False},))
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 440, in apply_files
+    self.step(action)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 427, in step
+    result = self.backend.step(self.tx, old, phase, action, {'apply':self.permit}, self.lease, self.boundary)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_transaction.py", line 2476, in step
+    if check_intent is not None: check_intent(intent)
+                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 168, in check_intent
+    need(self._actions is not None and self._pending is None and
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 9, in need
+    if not ok: raise Refused(code)
+               ^^^^^^^^^^^^^^^^^^^
+_b3_native_operator.Refused: CLOSED_ACTION_SEQUENCE_INVALID
+
+======================================================================
+ERROR: test_wrong_operation_or_transaction_refuses_before_authorize (__main__.CanonicalRestoreTests.test_wrong_operation_or_transaction_refuses_before_authorize)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 569, in test_wrong_operation_or_transaction_refuses_before_authorize
+    self.apply_files()
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 440, in apply_files
+    self.step(action)
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py", line 427, in step
+    result = self.backend.step(self.tx, old, phase, action, {'apply':self.permit}, self.lease, self.boundary)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_transaction.py", line 2476, in step
+    if check_intent is not None: check_intent(intent)
+                                 ^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 168, in check_intent
+    need(self._actions is not None and self._pending is None and
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py", line 9, in need
+    if not ok: raise Refused(code)
+               ^^^^^^^^^^^^^^^^^^^
+_b3_native_operator.Refused: CLOSED_ACTION_SEQUENCE_INVALID
+
+----------------------------------------------------------------------
+Ran 22 tests in 8.125s
+
+FAILED (errors=21)

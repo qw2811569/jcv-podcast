@@ -138,6 +138,26 @@ class NativeTests(unittest.TestCase):
         with self.assertRaisesRegex(n.Refused,'STEP_REPLAY_MISMATCH'):
             session._replay({'id':'a'*64},cap,phase,{**result,'expected':None,'phase':None})
 
+    def test_root_closed_cursor_rejects_before_mutation_and_advances_only_on_outcome(self):
+        session=n.NativeSession(config={},release={'id':'R'},plan=self.plan(),request={},
+            gate=object(),collector=object(),backend=object())
+        boundary=n._Boundary(session,('guard-acquire',{'kind':'unit','name':'approved.timer'}),7)
+        first={'sequence':8,'intentSha256':'1'*64,'kind':'guard-acquire','action':'guard-acquire'}
+        boundary.check_intent(first)
+        with self.assertRaisesRegex(n.Refused,'CLOSED_ACTION_SEQUENCE_INVALID'):
+            boundary.check_intent(first) # pending INTENT is ambiguous, never adopted
+        boundary.prove_outcome({'sequence':8,'intentSha256':'1'*64})
+        foreign={'sequence':9,'intentSha256':'2'*64,'kind':'unit',
+                 'action':{'kind':'unit','name':'foreign.timer'}}
+        with self.assertRaisesRegex(n.Refused,'CLOSED_ACTION_SEQUENCE_INVALID'):
+            boundary.check_intent(foreign)
+        approved={**foreign,'action':{'kind':'unit','name':'approved.timer'}}
+        boundary.check_intent(approved)
+        with self.assertRaisesRegex(n.Refused,'CLOSED_ACTION_SEQUENCE_INVALID'):
+            boundary.complete()
+        boundary.prove_outcome({'sequence':9,'intentSha256':'2'*64})
+        boundary.complete()
+
     def test_held_prefix_is_verified_before_restore_returns_held(self):
         cap=complete_capture(); phase=n._phase(n.capture_document(cap),'R',0)
         intent={'schema':'friday-native-intent/v1','transaction':'a'*64,'sequence':1,

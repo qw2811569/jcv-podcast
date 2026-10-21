@@ -2469,6 +2469,11 @@ class NativeBackend:
         if kind=="marker-publish":
             self._need((self._txdir(tx["id"])/"backup-proof.json").is_file(),"BACKUP_NOT_VERIFIED")
         intent=self.intent(tx,expected,phase,action); kind=intent["kind"]
+        # The root freezes the closed table.  Validate the durable sealed
+        # INTENT before any preflight that may observe mutable manager state,
+        # before the full Boundary sample, and above all before mutation.
+        check_intent=getattr(boundary,"check_intent",None)
+        if check_intent is not None: check_intent(intent)
         if kind=="marker-publish":
             # Read-only classification precedes the fresh authority barrier;
             # it must not consume permit lifetime between that check and write.

@@ -151,7 +151,35 @@ def validate_plan(plan, release, config):
     return d
 
 class _Boundary:
-    def __init__(self,session): self.session=session
+    def __init__(self,session,actions=None,sequence=0):
+        self.session=session
+        self._actions=None if actions is None else tuple(copy.deepcopy(tuple(actions)))
+        self._cursor=0
+        self._sequence=sequence
+        self._pending=None
+    def check_intent(self,intent):
+        """Root-owned, mutation-before check of the sealed dispatch row.
+
+        The backend is allowed to construct and durably append the INTENT, but
+        it cannot cross the observation/mutation boundary until this check has
+        matched the independently frozen table.  An INTENT-only interruption
+        deliberately leaves ``_pending`` set and is never adopted or retried.
+        """
+        need(self._actions is not None and self._pending is None and
+             self._cursor < len(self._actions),'CLOSED_ACTION_SEQUENCE_INVALID')
+        expected=self._actions[self._cursor]
+        need(type(intent) is dict and intent.get('sequence')==self._sequence+1 and
+             intent.get('kind')==(expected if type(expected) is str else expected.get('kind')) and
+             _freeze(intent.get('action'))==_freeze(expected),
+             'CLOSED_ACTION_SEQUENCE_INVALID')
+        self._pending=(intent['sequence'],intent.get('intentSha256'))
+    def prove_outcome(self,outcome):
+        need(self._pending==(outcome.get('sequence'),outcome.get('intentSha256')),
+             'CLOSED_ACTION_SEQUENCE_INVALID')
+        self._sequence=outcome['sequence']; self._cursor+=1; self._pending=None
+    def complete(self):
+        need(self._actions is not None and self._pending is None and
+             self._cursor==len(self._actions),'CLOSED_ACTION_SEQUENCE_INVALID')
     def check(self,expected,phase,permit,lease,stage,*,lease_mode):
         self.session._check_frozen(permit)
         document = _complete(expected)
@@ -223,7 +251,7 @@ class NativeSession:
         _complete(cap); _phase_matches(doc,phase,self.release['id'])
         return cap,phase
     def inspect(self): return self.collector.inspect()
-    def _replay(self,tx,before,phase,result):
+    def _replay(self,tx,before,phase,result,boundary=None):
         need(type(result) is dict and set(result) == {'expected','phase','outcomes','status'} and
              result['status'] in ('DONE','HELD_REQUIRES_OWNER') and
              type(result['outcomes']) is list and
@@ -249,6 +277,7 @@ class NativeSession:
                  'SEALED_INTENT_BINDING_INVALID')
             expected,projected=self.backend.predict(expected,projected,intent,outcome); last+=1
             _complete(expected); _phase_matches(capture_document(expected),projected,self.release['id'])
+            if boundary is not None: boundary.prove_outcome(outcome)
         need(result['expected'] is not None and result['phase'] is not None and
              _freeze(capture_document(expected))==_freeze(capture_document(result['expected'])) and
              _freeze(projected)==_freeze(result['phase']),'STEP_REPLAY_MISMATCH')
@@ -347,17 +376,18 @@ class NativeSession:
         need(_freeze(list(self.backend.actions(self.plan))) == _freeze(list(normal)),
              'CLOSED_ACTION_SEQUENCE_INVALID')
         baseline,phase=self.capture_full(); need(_guard._semantic(capture_document(baseline))==_guard._semantic(capture_document(self.release['baseline'])),'APPROVED_BASELINE_DRIFT')
-        boundary=_Boundary(self); tx=None; lease=None
+        actions=('guard-acquire','prepare-backup','marker-publish')+normal+('commit-seal','marker-release','guard-close')
+        boundary=_Boundary(self,actions,phase['sequence']); tx=None; lease=None
         try:
             boundary.check(baseline,phase,permit,None,'begin',lease_mode='none')
             tx=self.backend.begin(self.plan,baseline,{'apply':permit},boundary=boundary); owner=self.config['owner']
             lease=self.backend.checked_lease(tx,self.plan,owner['uid'],owner['gid'],_guard._digest(self.release['source'])); expected=baseline
-            actions=('guard-acquire','prepare-backup','marker-publish')+normal+('commit-seal','marker-release','guard-close')
             for action in actions:
                 self._check_frozen(permit); before,old=expected,phase
                 result=self.backend.step(tx,expected,phase,action,{'apply':permit},lease,boundary)
-                expected,phase=self._replay(tx,before,old,result)
+                expected,phase=self._replay(tx,before,old,result,boundary)
                 if result['status'] != 'DONE': return self._held(tx['id'])
+            boundary.complete()
             boundary.check(expected,phase,permit,lease,'final',lease_mode='released')
             self._final(expected,phase)
             self.backend.close_originals()
