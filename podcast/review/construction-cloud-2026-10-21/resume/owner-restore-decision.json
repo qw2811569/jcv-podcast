@@ -1,0 +1,11 @@
+{
+  "schema": "p3-owner-decision/v1",
+  "id": "B3-RESTORE-ACTIVATION-20261021",
+  "observed_at": "2026-10-21T11:31:38.504569+00:00",
+  "owner_words": "採逐筆受證的新 activation 回退契約（建議）",
+  "proposal_sha256": "05aa36f7bbe2584300df094b257e9515740c6b11287329c22245410f0785b741",
+  "pi_review_sha256": "adc3d310c7e243280353b1d7c31129563b12a79627559c654842f39a80223fca",
+  "approved_scope": "Preserve complete Capture comparisons; independently derive restore target from immutable original baseline plus verified owned activation undo history. Unknown/foreign changes remain HELD. No schema weakening or fresh-baseline adoption.",
+  "production_authorized_by_this_decision": false,
+  "supersedes": "Final comparison against original baseline without allowance for proven owned new activation only; old failed receipts retained."
+}
