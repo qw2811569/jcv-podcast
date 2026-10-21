@@ -48,7 +48,10 @@ class Tests(unittest.TestCase):
                            env=git_env,check=True,capture_output=True)
         self.original_index=(self.repo/'.git/index').read_bytes()
         self.uid=os.getuid() or 65534; self.gid=os.getgid() or 65534
-        if os.getuid()==0: os.chown(self.producer,self.uid,self.gid); os.chown(self.repo/'data',self.uid,self.gid)
+        if os.getuid()==0:
+            for owned in [self.repo, *self.repo.rglob('*')]:
+                if not owned.is_symlink(): os.chown(owned,self.uid,self.gid)
+            os.lchown(self.link,self.uid,self.gid)
         if os.getuid()==0:
             # Genuine root -> nonzero controlled child needs search permission on
             # TemporaryDirectory's otherwise 0700 private parent.
@@ -90,6 +93,10 @@ class Tests(unittest.TestCase):
         self.lease=self.b.checked_lease(self.tx,self.plan,self.uid,self.gid,'a'*64)
 
     def tearDown(self):
+        for fd in self.b._original_fds.values():
+            try: os.close(fd)
+            except OSError: pass
+        self.b._original_fds.clear()
         if self.lease.fd is not None: os.close(self.lease.fd); self.lease.fd=None
         if self.lease.marker_fd is not None: os.close(self.lease.marker_fd); self.lease.marker_fd=None
         self.t.cleanup()
@@ -257,6 +264,36 @@ class Tests(unittest.TestCase):
             self.run_step('marker-publish')
         self.assertFalse(pathlib.Path(self.config['markerPath']).exists())
         self.assertEqual(len(self.b._records(self.tx['id'])),before)
+
+    def test_26_prepare_retains_original_regular_and_symlink_inodes(self):
+        original_inode=os.lstat(self.original).st_ino
+        link_inode=os.lstat(self.link).st_ino
+        self.run_step('guard-acquire'); self.run_step('prepare-backup')
+        custody=self.b._txdir(self.tx['id'])/'originals'
+        manifest=json.loads((custody/'manifest.json').read_bytes())['entries']
+        rows={x['key']:x for x in manifest}
+        self.assertEqual(os.lstat(custody/rows['repo:original.bin']['vault']).st_ino,original_inode)
+        self.assertEqual(os.lstat(custody/rows['repo:link']['vault']).st_ino,link_inode)
+        self.assertIn((self.tx['id'],'repo:original.bin'),self.b._original_fds)
+
+    def test_27_begin_is_registered_before_transaction_contents(self):
+        registration=self.b._txdir(self.tx['id']).parent/(self.tx['id']+'.begin')
+        row=json.loads(registration.read_bytes())
+        self.assertEqual(row['state'],'BEGIN_INTENT')
+        self.assertEqual(row['transaction'],self.tx['id'])
+
+    def test_28_mutable_checkpoint_is_not_authority(self):
+        self.run_step('guard-acquire')
+        contract=self.b._txdir(self.tx['id'])/'contract.json'
+        row=json.loads(contract.read_bytes()); row['expected']['snapshot']['repo']['head']='f'*40
+        contract.write_bytes(json.dumps(row,separators=(',',':'),sort_keys=True).encode())
+        with self.assertRaisesRegex(Refused,'TRANSACTION_CHECKPOINT_INVALID'):
+            m.NativeBackend.load_transaction(self.config,contracts,self.tx['id'])
+
+    def test_29_broken_symlink_marker_blocks_fresh_restore_lease(self):
+        marker=pathlib.Path(self.config['markerPath']); marker.symlink_to('missing')
+        with self.assertRaisesRegex(Refused,'STALE_MARKER_REQUIRES_OWNER'):
+            self.b.restore_lease(self.tx['id'],self.uid,self.gid,'a'*64)
 
     def test_21_forged_guard_proof_is_rejected(self):
         intent=self.b.intent(self.tx,self.cap,self.phase,'guard-acquire')

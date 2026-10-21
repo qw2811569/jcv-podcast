@@ -42,6 +42,27 @@ def _copy(value):
     return copy.deepcopy(value)
 
 
+def _write_all(fd, data):
+    view = memoryview(data)
+    while view:
+        written = os.write(fd, view)
+        if written <= 0:
+            raise OSError("short write")
+        view = view[written:]
+
+
+def _strict_json(raw):
+    def pairs(values):
+        out = {}
+        for key, value in values:
+            if key in out:
+                raise ValueError("duplicate key")
+            out[key] = value
+        return out
+    return json.loads(raw, object_pairs_hook=pairs,
+                      parse_constant=lambda value: (_ for _ in ()).throw(ValueError(value)))
+
+
 def _fsync_dir(path):
     fd = os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
     try:
@@ -191,7 +212,7 @@ class _Lease:
             raise self.backend.Refused("PRODUCTION_MARKER_BUSY") from exc
         try:
             raw = f"{os.getpid()}\n".encode()
-            os.write(fd, raw); os.fchmod(fd, 0o600); os.fchown(fd, self.uid, self.gid)
+            _write_all(fd, raw); os.fchmod(fd, 0o600); os.fchown(fd, self.uid, self.gid)
             os.fsync(fd); _fsync_dir(self.marker_path.parent)
             self.marker_fd = fd; self.marker = self._row(self.marker_path, fd)
             self.check(True)
@@ -225,6 +246,8 @@ class NativeBackend:
         self.Refused = contracts.Refused
         self._pending = None
         self._leases = {}
+        # Same-process recovery proof only; journal replay never fabricates FDs.
+        self._original_fds = {}
 
     def _need(self, condition, code):
         if not condition: raise self.Refused(code)
@@ -247,7 +270,7 @@ class NativeBackend:
                   "state":state, "durability":durability}
         raw = _canon(record) + b"\n"
         fd = os.open(path, os.O_WRONLY | os.O_APPEND | os.O_CLOEXEC)
-        try: os.write(fd, raw); os.fsync(fd)
+        try: _write_all(fd, raw); os.fsync(fd)
         finally: os.close(fd)
         _fsync_dir(path.parent)
         return record
@@ -260,7 +283,7 @@ class NativeBackend:
         try:
             lines = path.read_bytes().splitlines(); rows=[]; prev="0"*64
             for n, raw in enumerate(lines):
-                row=json.loads(raw)
+                row=_strict_json(raw)
                 self._need(row["transaction"]==txid and row["sequence"]==n and
                            row["prevRecordSha"]==prev, "WAL_CHAIN_INVALID")
                 prev=_sha(row); rows.append(row)
@@ -286,6 +309,15 @@ class NativeBackend:
         phase=self._phase_from_capture(baseline,0)
         boundary.check(baseline,phase,permits.get("apply"),None,"before:begin",lease_mode="none")
         try:
+            # The discoverable registration is the first write, before mkdir.
+            registration=d.parent/(txid+".begin")
+            rfd=os.open(registration,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_CLOEXEC,0o600)
+            try:
+                _write_all(rfd,_canon({"transaction":txid,"plan":seed["plan"],
+                                       "baseline":seed["baseline"],"state":"BEGIN_INTENT"}))
+                os.fsync(rfd)
+            finally: os.close(rfd)
+            _fsync_dir(d.parent)
             d.mkdir(mode=0o700); _fsync_dir(d.parent)
             (d/"wal.jsonl").touch(mode=0o600, exist_ok=False); _fsync_dir(d)
             private=getattr(self.release,"_private",None)
@@ -293,7 +325,7 @@ class NativeBackend:
             raw=(private or {}).get("planBytes")
             self._need(type(raw) is bytes,"APPLY_ENVELOPE_REQUIRED")
             fd=os.open(d/"apply-envelope.bin",os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_CLOEXEC,0o600)
-            try: os.write(fd,raw); os.fsync(fd)
+            try: _write_all(fd,raw); os.fsync(fd)
             finally: os.close(fd)
             contract={"schema":"friday-native-transaction/v1","transaction":txid,
                       "releaseId":self.release["id"],"planDigest":seed["plan"],
@@ -307,6 +339,34 @@ class NativeBackend:
         except FileExistsError as exc:
             raise self.Refused("TRANSACTION_COLLISION") from exc
         return _copy(tx)
+
+    def _custody(self, tx, catalog):
+        """Take durable same-filesystem custody of original inodes."""
+        root=self._txdir(tx["id"])/"originals"
+        root.mkdir(mode=0o700); _fsync_dir(root.parent)
+        manifest=[]
+        for number,key in enumerate(sorted(catalog)):
+            row=catalog[key]; path=self._catalog_path(key)
+            actual,_=self._read_catalog_entry(path,row)
+            if actual is None:
+                manifest.append({"key":key,"type":"ABSENT"}); continue
+            self._need(actual["dev"]==os.stat(root).st_dev,"BACKUP_FILESYSTEM_MISMATCH")
+            if actual["type"]=="directory":
+                manifest.append({"key":key,"type":"directory","row":actual}); continue
+            vault=root/str(number)
+            os.link(path,vault,follow_symlinks=False); _fsync_dir(root)
+            vst=os.lstat(vault)
+            self._need((vst.st_dev,vst.st_ino)==(actual["dev"],actual["ino"]),
+                       "ORIGINAL_CUSTODY_INVALID")
+            flags=(os.O_PATH if actual["type"]=="symlink" else os.O_RDONLY)|os.O_NOFOLLOW|os.O_CLOEXEC
+            self._original_fds[(tx["id"],key)]=os.open(path,flags)
+            manifest.append({"key":key,"type":actual["type"],"row":actual,"vault":str(number)})
+        raw=_canon({"schema":"friday-native-custody/v1","entries":manifest})
+        fd=os.open(root/"manifest.json",os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_CLOEXEC,0o600)
+        try: _write_all(fd,raw); os.fsync(fd)
+        finally: os.close(fd)
+        _fsync_dir(root)
+        return manifest
 
     def _phase_from_capture(self, capture, sequence):
         d=self.contracts.guard._capture(capture); s=d["snapshot"]
@@ -348,7 +408,7 @@ class NativeBackend:
         if kind in _SPECIAL:
             allowed=type(action) is str and action==kind
         elif type(action) is dict:
-            contract=json.loads((self._txdir(tx["id"])/"contract.json").read_bytes())
+            contract=_strict_json((self._txdir(tx["id"])/"contract.json").read_bytes())
             allowed=action in self.actions(SimpleNamespace(**contract["plan"]))
         self._need(allowed,"ACTION_NOT_ALLOWED")
         sequence=phase["sequence"]+1
@@ -425,7 +485,7 @@ class NativeBackend:
             proof=self._backup(tx,intent,lease,baseline)
             proof_path=self._txdir(tx["id"])/"backup-proof.json"
             fd=os.open(proof_path,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_CLOEXEC,0o600)
-            try: os.write(fd,_canon(proof)); os.fsync(fd)
+            try: _write_all(fd,_canon(proof)); os.fsync(fd)
             finally: os.close(fd)
             _fsync_dir(proof_path.parent)
         elif kind=="commit-seal": proof={"wal":True}
@@ -569,7 +629,7 @@ class NativeBackend:
 
     def _verify_backup_proof(self,tx):
         proof_path=self._txdir(tx["id"])/"backup-proof.json"; archive=self._txdir(tx["id"])/"backup.tar.gz"
-        try: proof=json.loads(proof_path.read_bytes())
+        try: proof=_strict_json(proof_path.read_bytes())
         except Exception as exc: raise self.Refused("BACKUP_NOT_VERIFIED") from exc
         h=hashlib.sha256(); total=0
         try:
@@ -735,7 +795,7 @@ class NativeBackend:
 
     def _backup(self, tx, intent, lease, baseline):
         lease.check(False)
-        contract=json.loads((self._txdir(tx["id"])/"contract.json").read_bytes())
+        contract=_strict_json((self._txdir(tx["id"])/"contract.json").read_bytes())
         upper=contract.get("backupUpperBytes")
         self._need(type(upper) is int and not isinstance(upper,bool),"BACKUP_BOUND_REQUIRED")
         self._need(upper>0,"BACKUP_BOUND_REQUIRED")
@@ -744,6 +804,7 @@ class NativeBackend:
         v=os.statvfs(self.config["repo"]); free=v.f_bavail*v.f_frsize
         self._need(free>_RESERVE+upper,"CAPACITY_INSUFFICIENT")
         catalog=self.contracts.guard._capture(baseline)["private_catalog"]
+        self._custody(tx,catalog)
         path=self._txdir(tx["id"])/"backup.tar.gz"; manifest=[]
         with open(path,"xb") as raw:
             with gzip.GzipFile(fileobj=raw,mode="wb",mtime=0) as gz, tarfile.open(fileobj=gz,mode="w|") as tar:
@@ -775,7 +836,10 @@ class NativeBackend:
         for number,item in enumerate(manifest):
             if item["row"].get("type")=="file":
                 self._need(_sha(seen[f"objects/{number}"][1])==item["row"]["sha256"],"BACKUP_READBACK_FAILED")
-        return {"pathSha256":_sha(str(path).encode()),"sha256":_sha(path.read_bytes()),
+        digest=hashlib.sha256()
+        with open(path,"rb",buffering=0) as stream:
+            for block in iter(lambda:stream.read(1024*1024),b""): digest.update(block)
+        return {"pathSha256":_sha(str(path).encode()),"sha256":digest.hexdigest(),
                 "contentSha256":_sha(payload),"bytes":path.stat().st_size,"entries":len(manifest),"readback":True}
 
     def predict(self, expected, phase, intent, outcome):
@@ -808,7 +872,8 @@ class NativeBackend:
                    type(authority["desired"]) is dict and set(authority["desired"])==desired_keys,
                    "SEALED_INTENT_INVALID")
         desired=authority["desired"]
-        self._need(desired["pid"]==os.getpid() and desired["producerPath"]==self.config["producer"]["path"] and
+        self._need(type(desired["pid"]) is int and desired["pid"] > 0 and
+                   desired["producerPath"]==self.config["producer"]["path"] and
                    desired["markerPath"]==self.config["markerPath"] and type(desired["sourceSubject"]) is str,
                    "SEALED_INTENT_INVALID")
         sealed={(p["field"],p["path"]):p["before"] for p in authority["effects"]}
@@ -884,9 +949,9 @@ class NativeBackend:
                "COMMITTING" if kind=="commit-seal" else "MUTATING")
         self._append(tx,state,before=intent["beforeSubject"],intent=intent,after=outcome)
         contract_path=self._txdir(tx["id"])/"contract.json"
-        contract=json.loads(contract_path.read_bytes()); contract["expected"]=self.contracts.guard._capture(projected); contract["phase"]=newphase
+        contract=_strict_json(contract_path.read_bytes()); contract["expected"]=self.contracts.guard._capture(projected); contract["phase"]=newphase
         tmp=contract_path.with_suffix(".tmp"); fd=os.open(tmp,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_CLOEXEC,0o600)
-        try: os.write(fd,_canon(contract)); os.fsync(fd)
+        try: _write_all(fd,_canon(contract)); os.fsync(fd)
         finally: os.close(fd)
         os.replace(tmp,contract_path); _fsync_dir(contract_path.parent)
         return {"expected":projected,"phase":newphase,"outcomes":[outcome],"status":"DONE"}
@@ -994,19 +1059,71 @@ class NativeBackend:
             path.mkdir(mode=row["mode"]); os.chown(path,row["uid"],row["gid"]); _fsync_dir(path.parent)
 
     def restore_lease(self, ref, owner_uid, owner_gid, source_subject):
-        self._need(not Path(self.config["markerPath"]).exists(),"STALE_MARKER_REQUIRES_OWNER")
+        self._need(not os.path.lexists(self.config["markerPath"]),"STALE_MARKER_REQUIRES_OWNER")
         return _Lease(self,ref,"restore:"+ref,owner_uid,owner_gid,source_subject)
+
+    def _verified_history(self, ref):
+        """Authenticate and replay immutable history, ignoring mutable checkpoints."""
+        rows=self._records(ref); d=self._txdir(ref)
+        try:
+            contract=_strict_json((d/"contract.json").read_bytes())
+            envelope=(d/"apply-envelope.bin").read_bytes()
+        except Exception as exc:
+            raise self.Refused("TRANSACTION_CONTRACT_INVALID") from exc
+        exact={"schema","transaction","releaseId","planDigest","baselineSubject",
+               "applyEnvelopeSha256","plan","backupUpperBytes","expected","originalExpected",
+               "phase","originalPhase"}
+        self._need(set(contract)==exact and contract["schema"]=="friday-native-transaction/v1" and
+                   contract["transaction"]==ref and contract["releaseId"]==rows[0]["release"] and
+                   contract["planDigest"]==rows[0]["plan"] and
+                   contract["baselineSubject"]==rows[0]["baseline"] and
+                   contract["applyEnvelopeSha256"]==_sha(envelope),"TRANSACTION_CONTRACT_INVALID")
+        baseline=self.contracts.Capture(**_copy(contract["originalExpected"]))
+        if not self.release:
+            self.release={"id":contract["releaseId"]}
+        self._need(self.contracts.guard._digest(self.contracts.guard._capture(baseline))==
+                   contract["baselineSubject"],"TRANSACTION_BASELINE_INVALID")
+        phase=_copy(contract["originalPhase"]); expected=baseline; outcomes=[]
+        intents={}
+        for row in rows:
+            intent=row.get("intent"); outcome=row.get("after")
+            if row["state"]=="INTENT":
+                self._need(type(intent) is dict and intent.get("transaction")==ref and
+                           intent.get("sequence")==phase["sequence"]+1 and
+                           intent.get("beforeSubject")==phase["expectedCaptureSubject"] and
+                           _sha({k:v for k,v in intent.items() if k!="intentSha256"})==intent.get("intentSha256") and
+                           intent["sequence"] not in intents,"WAL_INTENT_INVALID")
+                intents[intent["sequence"]]=intent
+            if type(outcome) is dict and outcome.get("schema")=="friday-native-outcome/v1":
+                seq=outcome.get("sequence")
+                self._need(seq in intents and not any(x["sequence"]==seq for x in outcomes) and
+                           outcome.get("intentSha256")==intents[seq]["intentSha256"],
+                           "WAL_OUTCOME_INVALID")
+                expected,phase=self.predict(expected,phase,intents[seq],outcome)
+                outcomes.append(_copy(outcome))
+        self._need(not set(intents)-{x["sequence"] for x in outcomes},"WAL_AMBIGUOUS_INTENT")
+        # Mutable fields are merely checkpoints and must agree if present.
+        self._need(self.contracts.guard._capture(expected)==contract["expected"] and
+                   phase==contract["phase"],"TRANSACTION_CHECKPOINT_INVALID")
+        return {"transaction":ref,"releaseId":contract["releaseId"],"planDigest":contract["planDigest"],
+                "baselineSubject":contract["baselineSubject"],"applyEnvelopeBytes":envelope,
+                "baseline":baseline,"expected":expected,"phase":phase,"outcomes":tuple(outcomes),
+                "state":rows[-1]["state"]}
+
+    def undo_actions(self, ref):
+        history=self._verified_history(ref)
+        self._need(history["state"]=="COMMITTED","RESTORE_NOT_COMMITTED")
+        unsupported={"ff","reload","timer"}
+        blockers=sorted({x["kind"] for x in history["outcomes"] if x["kind"] in unsupported})
+        self._need(not blockers,"RESTORE_UNSUPPORTED_"+"_".join(x.upper() for x in blockers))
+        reversible={"config","pins","unit"}
+        return tuple({"kind":"restore-step","originalSequence":x["sequence"],
+                      "originalIntentSha256":x["intentSha256"]}
+                     for x in reversed(history["outcomes"]) if x["kind"] in reversible)
 
     @classmethod
     def load_transaction(cls, config, contracts, ref):
-        obj=object.__new__(cls); obj.config=_copy(config); obj.contracts=contracts; obj.Refused=contracts.Refused
-        rows=obj._records(ref)
-        first=rows[0]; d=obj._txdir(ref)
-        try: contract=json.loads((d/"contract.json").read_bytes()); raw=(d/"apply-envelope.bin").read_bytes()
-        except Exception as exc: raise contracts.Refused("TRANSACTION_CONTRACT_INVALID") from exc
-        obj._need(contract["transaction"]==ref and contract["applyEnvelopeSha256"]==_sha(raw) and
-                  contract["planDigest"]==first["plan"] and contract["baselineSubject"]==first["baseline"],
-                  "TRANSACTION_CONTRACT_INVALID")
-        return {"transaction":ref,"releaseId":contract["releaseId"],"planDigest":first["plan"],
-                "baselineSubject":first["baseline"],"state":rows[-1]["state"],
-                "applyEnvelopeBytes":raw,"expected":contracts.Capture(**contract["expected"]),"phase":contract["phase"]}
+        obj=object.__new__(cls); obj.config=_copy(config); obj.contracts=contracts
+        obj.Refused=contracts.Refused; obj.release={}; obj._original_fds={}
+        history=obj._verified_history(ref)
+        return {k:v for k,v in history.items() if k not in ("baseline","outcomes")}

@@ -20,6 +20,25 @@ def props(active="active", sub="waiting"):
     return {k: d[k] for k in ns.PROPS}
 
 
+def activation_props(active="active", sub="waiting", invocation="1" * 32,
+                     next_elapse="Wed 2026-10-21 12:00:00 UTC"):
+    d = props(active, sub)
+    d.update(MainPID="", ControlGroup="", FragmentPath="/etc/systemd/user/safe.timer",
+             DropInPaths="", InvocationID=invocation,
+             NextElapseUSecRealtime=next_elapse)
+    return d
+
+
+def job_proof(properties, **updates):
+    d = {"schema": "friday-native-systemd-job/v1", "operation": "StartUnit",
+         "unit": "safe.timer", "jobPath": "/org/freedesktop/systemd1/job/42",
+         "jobId": 42, "result": "done", "properties": properties,
+         "pid": 123, "startTicks": 456, "sourceSha256": "a" * 64,
+         "foreignJobs": []}
+    d.update(updates)
+    return d
+
+
 class SyntheticBus:
     """Explicitly SYNTHETIC signal transport exercising the production state machine."""
     def __init__(self, events=(), during_call=(), path="/org/freedesktop/systemd1/job/42"):
@@ -167,6 +186,110 @@ class ProtocolTests(unittest.TestCase):
         self.assertEqual(bus.lib.callback(1, None, None), -74)
         self.assertIsInstance(bus.callback_error, ns.Refused)
         self.assertEqual(str(bus.callback_error), "SYSTEMD_PROTOCOL_ERROR")
+
+
+class ActivationProjectorTests(unittest.TestCase):
+    def assertCode(self, code, fn):
+        with self.assertRaisesRegex(ns.Refused, "^" + code + "$"): fn()
+
+    def project(self, before, proof, operation="StartUnit"):
+        return ns.project_timer_activation(before, proof, unit="safe.timer",
+                                           operation=operation, source_sha256="a" * 64)
+
+    def test_start_derives_each_field_and_preserves_fixed_properties(self):
+        before = activation_props("inactive", "dead", "2" * 32, "n/a")
+        after = activation_props()
+        got = self.project(before, job_proof(after))
+        self.assertEqual(tuple(got), ns.PROPS)
+        self.assertEqual(got, after)
+        for key in ("LoadState", "UnitFileState", "FragmentPath", "DropInPaths",
+                    "MainPID", "ControlGroup", "Result", "LastTriggerUSec"):
+            self.assertEqual(got[key], before[key])
+
+    def test_stop_preserves_invocation_and_removes_schedule(self):
+        before = activation_props()
+        after = activation_props("inactive", "dead", before["InvocationID"], "n/a")
+        proof = job_proof(after, operation="StopUnit")
+        got = self.project(before, proof, "StopUnit")
+        self.assertEqual(got, after)
+        self.assertEqual(got["InvocationID"], before["InvocationID"])
+        self.assertEqual(got["LastTriggerUSec"], before["LastTriggerUSec"])
+
+    def test_native_empty_realtime_schedule_is_preserved_without_defaulting(self):
+        # Actual --all readback of an OnActiveSec timer uses an empty realtime
+        # timestamp, including while it is active on its monotonic schedule.
+        active=activation_props(next_elapse="")
+        inactive=activation_props("inactive","dead",active["InvocationID"],"")
+        stopped=self.project(active,job_proof(inactive,operation="StopUnit"),"StopUnit")
+        self.assertEqual(stopped["NextElapseUSecRealtime"],"")
+        restarted=activation_props(invocation="3"*32,next_elapse="")
+        started=self.project(inactive,job_proof(restarted))
+        self.assertEqual(started["NextElapseUSecRealtime"],"")
+
+    def test_exact_proof_envelope_and_bindings_refuse(self):
+        before = activation_props("inactive", "dead", "", "n/a")
+        after = activation_props()
+        mutations = [
+            ("schema", "other"), ("operation", "StopUnit"), ("unit", "other.timer"),
+            ("jobPath", "/org/freedesktop/systemd1/job/41"), ("jobId", 0),
+            ("jobId", True), ("result", "failed"), ("pid", 0), ("pid", True),
+            ("startTicks", 0), ("startTicks", True), ("sourceSha256", "b" * 64),
+            ("foreignJobs", [[9, "/org/freedesktop/systemd1/job/9", "safe.timer", None]])]
+        for key, value in mutations:
+            proof = job_proof(dict(after)); proof[key] = value
+            self.assertCode("SYSTEMD_PROTOCOL_ERROR", lambda proof=proof: self.project(before, proof))
+        for edit in (lambda d: d.__setitem__("extra", 1), lambda d: d.pop("pid")):
+            proof = job_proof(dict(after)); edit(proof)
+            self.assertCode("SYSTEMD_PROTOCOL_ERROR", lambda proof=proof: self.project(before, proof))
+
+    def test_unknown_property_shape_and_noncanonical_values_refuse(self):
+        before = activation_props("inactive", "dead", "", "n/a")
+        after = activation_props()
+        for edit in (lambda d: d.__setitem__("Unknown", "x"),
+                     lambda d: d.pop("Result"),
+                     lambda d: d.__setitem__("Result", 1)):
+            changed = dict(after); edit(changed)
+            self.assertCode("SYSTEMD_PROTOCOL_ERROR",
+                            lambda changed=changed: self.project(before, job_proof(changed)))
+
+    def test_every_fixed_or_last_trigger_change_refuses(self):
+        before = activation_props("inactive", "dead", "", "n/a")
+        for key in ("LoadState", "UnitFileState", "FragmentPath", "DropInPaths",
+                    "MainPID", "ControlGroup", "Result", "LastTriggerUSec"):
+            after = activation_props(); after[key] = "foreign"
+            self.assertCode("SYSTEMD_STATE_MISMATCH",
+                            lambda after=after: self.project(before, job_proof(after)))
+
+    def test_wrong_transitions_identity_and_schedule_refuse(self):
+        inactive = activation_props("inactive", "dead", "2" * 32, "n/a")
+        cases = []
+        for key, value in (("ActiveState", "inactive"), ("SubState", "dead"),
+                           ("InvocationID", ""), ("InvocationID", "2" * 32),
+                           ("InvocationID", "z" * 32),
+                           ("NextElapseUSecRealtime", "n/a"),
+                           ("NextElapseUSecRealtime", "bad\nvalue")):
+            after = activation_props(); after[key] = value; cases.append(after)
+        for after in cases:
+            self.assertCode("SYSTEMD_STATE_MISMATCH",
+                            lambda after=after: self.project(inactive, job_proof(after)))
+        active = activation_props()
+        for key, value in (("InvocationID", "2" * 32),
+                           ("NextElapseUSecRealtime", "still scheduled"),
+                           ("ActiveState", "active"), ("SubState", "waiting")):
+            after = activation_props("inactive", "dead", active["InvocationID"], "n/a")
+            after[key] = value
+            self.assertCode("SYSTEMD_STATE_MISMATCH", lambda after=after: self.project(
+                active, job_proof(after, operation="StopUnit"), "StopUnit"))
+
+    def test_projector_has_zero_io_and_does_not_alias_inputs(self):
+        before = activation_props("inactive", "dead", "", "n/a")
+        after = activation_props(); proof = job_proof(after)
+        with mock.patch.object(ns.os, "open", side_effect=AssertionError("I/O")), \
+             mock.patch.object(ns.subprocess, "run", side_effect=AssertionError("I/O")):
+            got = self.project(before, proof)
+        got["ActiveState"] = "mutated"
+        self.assertEqual(before["ActiveState"], "inactive")
+        self.assertEqual(proof["properties"]["ActiveState"], "active")
 
 
 class InputAndKernelTests(unittest.TestCase):

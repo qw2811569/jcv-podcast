@@ -19,6 +19,8 @@ PROPS = ("LoadState", "ActiveState", "SubState", "UnitFileState", "MainPID",
          "LastTriggerUSec", "NextElapseUSecRealtime")
 _UNIT = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.@:-]{0,127}\.timer\Z")
 _JOB = re.compile(r"/org/freedesktop/systemd1/job/([1-9][0-9]*)\Z")
+_SHA256 = re.compile(r"[0-9a-f]{64}\Z")
+_INVOCATION = re.compile(r"[0-9a-f]{32}\Z")
 _MAX_INPUT = 16384
 _ERRORS = {"BAD_INPUT", "BAD_OWNER", "BAD_HOME", "BAD_OPERATION", "BAD_UNIT",
            "BAD_BEFORE", "BAD_TIMEOUT", "PRIVILEGE_FAILURE", "CHILD_FAILURE",
@@ -82,6 +84,82 @@ def _validate(owner, home, operation, unit, before, timeout_sec):
         _fail("BAD_BEFORE")
     if type(timeout_sec) not in (int, float) or isinstance(timeout_sec, bool) or not (0.05 <= timeout_sec <= 120):
         _fail("BAD_TIMEOUT")
+
+
+def project_timer_activation(before, proof, *, unit, operation, source_sha256):
+    """Verify one sealed helper proof and project its twelve properties.
+
+    This deliberately has no collector or I/O seam.  The helper observation is
+    evidence for only the closed activation transition below, not authority to
+    replace an expected properties mapping wholesale.
+    """
+    proof_keys = {"schema", "operation", "unit", "jobPath", "jobId", "result",
+                  "properties", "pid", "startTicks", "sourceSha256", "foreignJobs"}
+    if (type(before) is not dict or set(before) != set(PROPS) or
+            any(type(value) is not str for value in before.values())):
+        _fail("BAD_BEFORE")
+    if operation not in ("StartUnit", "StopUnit"):
+        _fail("BAD_OPERATION")
+    if type(unit) is not str or not unit.isascii() or not _UNIT.fullmatch(unit):
+        _fail("BAD_UNIT")
+    if type(source_sha256) is not str or not _SHA256.fullmatch(source_sha256):
+        _fail("SYSTEMD_PROTOCOL_ERROR")
+    if type(proof) is not dict or set(proof) != proof_keys:
+        _fail("SYSTEMD_PROTOCOL_ERROR")
+    path_match = _JOB.fullmatch(proof["jobPath"]) if type(proof["jobPath"]) is str else None
+    if (proof["schema"] != "friday-native-systemd-job/v1" or
+            proof["operation"] != operation or proof["unit"] != unit or
+            proof["sourceSha256"] != source_sha256 or proof["result"] != "done" or
+            type(proof["jobId"]) is not int or isinstance(proof["jobId"], bool) or
+            proof["jobId"] <= 0 or path_match is None or
+            int(path_match.group(1)) != proof["jobId"] or
+            type(proof["pid"]) is not int or isinstance(proof["pid"], bool) or proof["pid"] <= 0 or
+            type(proof["startTicks"]) is not int or isinstance(proof["startTicks"], bool) or
+            proof["startTicks"] <= 0 or type(proof["foreignJobs"]) is not list or
+            proof["foreignJobs"]):
+        _fail("SYSTEMD_PROTOCOL_ERROR")
+    observed = proof["properties"]
+    if (type(observed) is not dict or set(observed) != set(PROPS) or
+            any(type(value) is not str for value in observed.values())):
+        _fail("SYSTEMD_PROTOCOL_ERROR")
+
+    # A loaded timer has no process/cgroup properties.  All configuration and
+    # non-causal result/trigger properties are immutable across this job.
+    if (before["LoadState"] != "loaded" or observed["LoadState"] != "loaded" or
+            before["MainPID"] != "" or observed["MainPID"] != "" or
+            before["ControlGroup"] != "" or observed["ControlGroup"] != ""):
+        _fail("SYSTEMD_STATE_MISMATCH")
+    for key in ("LoadState", "UnitFileState", "FragmentPath", "DropInPaths",
+                "MainPID", "ControlGroup", "Result", "LastTriggerUSec"):
+        if observed[key] != before[key]:
+            _fail("SYSTEMD_STATE_MISMATCH")
+
+    projected = {key: before[key] for key in PROPS}
+    if operation == "StartUnit":
+        if (before["ActiveState"], before["SubState"]) != ("inactive", "dead"):
+            _fail("SYSTEMD_STATE_MISMATCH")
+        if (observed["ActiveState"], observed["SubState"]) != ("active", "waiting"):
+            _fail("SYSTEMD_STATE_MISMATCH")
+        if (not _INVOCATION.fullmatch(observed["InvocationID"]) or
+                observed["InvocationID"] == before["InvocationID"]):
+            _fail("SYSTEMD_STATE_MISMATCH")
+        if (before["NextElapseUSecRealtime"] not in ("", "n/a") or
+                observed["NextElapseUSecRealtime"] == "n/a" or
+                any(ord(char) < 32 or ord(char) == 127
+                    for char in observed["NextElapseUSecRealtime"])):
+            _fail("SYSTEMD_STATE_MISMATCH")
+    else:
+        if (before["ActiveState"], before["SubState"]) != ("active", "waiting"):
+            _fail("SYSTEMD_STATE_MISMATCH")
+        if (observed["ActiveState"], observed["SubState"]) != ("inactive", "dead"):
+            _fail("SYSTEMD_STATE_MISMATCH")
+        if (not _INVOCATION.fullmatch(before["InvocationID"]) or
+                observed["InvocationID"] != before["InvocationID"] or
+                observed["NextElapseUSecRealtime"] not in ("", "n/a")):
+            _fail("SYSTEMD_STATE_MISMATCH")
+    for key in ("ActiveState", "SubState", "InvocationID", "NextElapseUSecRealtime"):
+        projected[key] = observed[key]
+    return {key: projected[key] for key in PROPS}
 
 
 class _State:
