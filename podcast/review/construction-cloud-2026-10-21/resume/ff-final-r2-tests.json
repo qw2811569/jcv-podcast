@@ -1,0 +1,41 @@
+{
+  "at": "2026-10-21T11:47:01.113547+00:00",
+  "tests": [
+    {
+      "tier": "current_nonzero",
+      "file": "test_native_git_ff.py",
+      "exit": 0,
+      "counts": [
+        "4"
+      ],
+      "skips": []
+    },
+    {
+      "tier": "current_nonzero",
+      "file": "test_native_ff_canonical.py",
+      "exit": 0,
+      "counts": [
+        "3"
+      ],
+      "skips": []
+    },
+    {
+      "tier": "root_to_nonzero",
+      "file": "test_native_git_ff.py",
+      "exit": 0,
+      "counts": [
+        "4"
+      ],
+      "skips": []
+    },
+    {
+      "tier": "root_to_nonzero",
+      "file": "test_native_ff_canonical.py",
+      "exit": 0,
+      "counts": [
+        "3"
+      ],
+      "skips": []
+    }
+  ]
+}

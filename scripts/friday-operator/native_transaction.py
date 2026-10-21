@@ -368,6 +368,10 @@ class NativeBackend:
             pairs=(("snapshot","units"),("private_catalog",key))
         else:
             pairs=scopes[kind]
+        ff_projection=None
+        if kind == "ff":
+            ff_projection=self._ff_preflight(expected,action["target"])
+            pairs=tuple(ff_projection["scope"])
         marker_key="repo:"+str(Path(self.config["markerPath"]).relative_to(self.config["repo"]))
         pairs=tuple((f,marker_key if p=="__MARKER__" else p) for f,p in pairs)
         def before_value(field,path):
@@ -388,6 +392,8 @@ class NativeBackend:
                               "markerPath":str(Path(self.config["markerPath"])),"sourceSubject":
                               (owned.source if owned is not None else
                                (doc["snapshot"].get("lease") or {}).get("sourceSubject"))}}
+        if ff_projection is not None:
+            authority["desired"]["ffProjection"]=_copy(ff_projection)
         value={"schema":"friday-native-intent/v1","transaction":tx["id"],"sequence":sequence,
                "kind":kind,"action":_copy(action),"beforeSubject":phase["expectedCaptureSubject"],
                "authority":authority}
@@ -439,7 +445,8 @@ class NativeBackend:
             effects,proof=self._write_ref_effect(baseline,"unit",Path(self.config["unitInstallDir"])/name,
                                                  self.release["unitRefs"][name],"unit:"+str(Path(self.config["unitInstallDir"])/name))
         elif kind=="ff":
-            effects,proof=self._ff(baseline,intent["action"]["target"])
+            effects,proof=self._ff(baseline,intent["action"]["target"],
+                                   intent["authority"]["desired"].get("ffProjection"))
         elif kind=="verify":
             proof=self._child(("node","podcast/tools/run-temporary-vm-lane.mjs","--mode","production-vm",
                                "--verify-only",intent["action"]["lane"]),timeout=120)
@@ -609,18 +616,271 @@ class NativeBackend:
         self._need(len(raw)==ref["bytes"] and _sha(raw)==ref["sha256"],"RELEASE_REF_DRIFT")
         return self._write_bytes_effect(expected,field,path,raw,catalog_key)
 
-    def _ff(self,expected,target):
+    def _git(self, *args, timeout=30, mutate=False):
+        """Run the fixed Git binary as the configured, non-root owner.
+
+        Git's optional helpers are disabled here as defence in depth.  The
+        root trust layer has already rejected unsafe repository/global config;
+        this command must not accidentally re-enable a prompt, hook, filter,
+        fsmonitor, credential helper, or index refresh.
+        """
+        argv=("/usr/bin/git","-c","core.hooksPath=/dev/null","-c","core.fsmonitor=false",
+              "-c","credential.helper=","-c","diff.external=",*args)
+        owner=self.config.get("owner",{}); uid=owner.get("uid"); gid=owner.get("gid")
+        self._need(type(uid) is int and uid>0 and type(gid) is int and gid>0,
+                   "NONZERO_OWNER_REQUIRED")
+        env={"HOME":self.config["home"],"PATH":"/usr/bin:/bin","LANG":"C","LC_ALL":"C",
+             "GIT_CONFIG_NOSYSTEM":"1","GIT_CONFIG_GLOBAL":"/dev/null",
+             "GIT_TERMINAL_PROMPT":"0","GIT_OPTIONAL_LOCKS":"0","GIT_ATTR_NOSYSTEM":"1"}
+        def demote(): os.setgroups([]); os.setgid(gid); os.setuid(uid)
+        started=time.monotonic_ns()
+        try:
+            cp=subprocess.run(argv,cwd=self.config["repo"],env=env,stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=timeout,close_fds=True,
+                preexec_fn=demote if os.geteuid()==0 else None)
+        except subprocess.TimeoutExpired as exc:
+            raise self.Refused("GIT_FF_TIMEOUT" if mutate else "GIT_PREFLIGHT_FAILED") from exc
+        witness=getattr(self,"_ff_index_witness",None)
+        if witness is not None and not mutate:
+            path,before=witness
+            try: current={**self._path_row(path),"pathSha256":_sha(str(path).encode())}
+            except OSError as exc: raise self.Refused("FF_INDEX_BEFORE_DRIFT") from exc
+            self._need(current==before,"FF_INDEX_BEFORE_DRIFT")
+        self._need(cp.returncode==0,"GIT_FF_FAILED" if mutate else "GIT_PREFLIGHT_FAILED")
+        return cp.stdout,{"argv":list(argv),"exit":cp.returncode,"startedMonotonicNs":started,
+                          "stdoutSha256":_sha(cp.stdout),"stderrSha256":_sha(cp.stderr)}
+
+    def _approved_rows(self):
+        source=self.release.get("source")
+        required={"head","tree","artifactRef","manifestRef","pins","exports","rows",
+                  "nativeRows","sourceManifestRef"}
+        self._need(type(source) is dict and set(source)==required,"FF_SOURCE_SCHEMA")
+        rows={}
+        for row in source["rows"]:
+            self._need(type(row) is dict and set(row)=={"path","bytes","sha256","mode","type","blob"},
+                       "FF_SOURCE_ROW_INVALID")
+            path=row["path"]
+            self._need(type(path) is str and path and not path.startswith("/") and
+                       ".." not in Path(path).parts and path not in rows and
+                       type(row["bytes"]) is int and not isinstance(row["bytes"],bool) and
+                       row["bytes"]>=0 and _SHA64.fullmatch(row["sha256"] or "") and
+                       row["mode"] in ("100644","100755","120000") and row["type"]=="blob" and
+                       _SHA40.fullmatch(row["blob"] or ""),"FF_SOURCE_ROW_INVALID")
+            rows[path]=_copy(row)
+        self._need(len(rows)==source["exports"] and type(source["pins"]) is int and
+                   not isinstance(source["pins"],bool) and source["pins"]>0,
+                   "FF_SOURCE_COUNTS")
+        return source,rows
+
+    @staticmethod
+    def _parse_ls_tree(raw):
+        rows={}
+        for field in raw.split(b"\0"):
+            if not field: continue
+            meta,name=field.split(b"\t",1); mode,kind,blob=meta.decode("ascii").split()
+            rows[name.decode("utf-8","strict")]={"mode":mode,"type":kind,"blob":blob}
+        return rows
+
+    def _parse_index(self,raw):
+        rows={}
+        for field in raw.split(b"\0"):
+            if not field: continue
+            meta,name=field.split(b"\t",1); mode,blob,stage=meta.decode("ascii").split()
+            path=name.decode("utf-8","strict")
+            self._need(stage=="0" and path not in rows,"FF_INDEX_UNMERGED")
+            rows[path]={"mode":mode,"blob":blob}
+        return rows
+
+    def _source_summary(self,source,rows):
+        ref=source["manifestRef"]
+        self._need(type(ref) is dict and set(ref)=={"path","bytes","sha256"},"FF_MANIFEST_REF_INVALID")
+        self._need(type(ref["bytes"]) is int and not isinstance(ref["bytes"],bool) and
+                   0 < ref["bytes"] <= 16*1024*1024 and Path(ref["path"]).is_absolute(),
+                   "FF_MANIFEST_REF_INVALID")
+        try:
+            fd=os.open(ref["path"],os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)
+            try:
+                before=os.fstat(fd); raw=os.read(fd,ref["bytes"]+1); after=os.fstat(fd)
+            finally: os.close(fd)
+        except OSError as exc: raise self.Refused("FF_MANIFEST_REF_INVALID") from exc
+        identity=lambda st:(st.st_dev,st.st_ino,st.st_mode,st.st_uid,st.st_gid,st.st_size,st.st_mtime_ns)
+        self._need(stat.S_ISREG(before.st_mode) and identity(before)==identity(after) and
+                   len(raw)==ref["bytes"] and _sha(raw)==ref["sha256"],"FF_MANIFEST_REF_INVALID")
+        try: manifest=json.loads(raw)
+        except (UnicodeError,json.JSONDecodeError) as exc: raise self.Refused("FF_MANIFEST_REF_INVALID") from exc
+        manifest_row=rows.get("deploy/vm-runtime-manifest.json")
+        self._need(type(manifest_row) is dict and manifest_row["mode"]=="100644" and
+                   manifest_row["bytes"]==ref["bytes"] and manifest_row["sha256"]==ref["sha256"],
+                   "FF_MANIFEST_BINDING")
+        files=manifest.get("files") if type(manifest) is dict else None
+        self._need(type(files) is list and len(files)==source["pins"],"FF_MANIFEST_BINDING")
+        pins={}
+        for item in files:
+            self._need(type(item) is dict and set(item) in ({"path","sha256"},{"path","sha256","bytes"}) and
+                       item.get("path") in rows and item["path"] not in pins and
+                       item.get("sha256")==rows[item["path"]]["sha256"] and
+                       ("bytes" not in item or item["bytes"]==rows[item["path"]]["bytes"]),
+                       "FF_MANIFEST_BINDING")
+            pins[item["path"]]=item["sha256"]
+        return {"manifest":ref["sha256"],"pins":source["pins"],"exports":len(rows),
+                "liveCommittedExact":True,"closureExact":True,"observedIndexLiveExact":True,
+                "sourceDigest":self.contracts.guard._digest(pins)}
+
+    def _ff_preflight(self,expected,target):
         self._need(type(target) is str and _SHA40.fullmatch(target),"TARGET_INVALID")
-        snap=self.contracts.guard._capture(expected)["snapshot"]
-        self._need(target==self.release["source"]["head"],"TARGET_NOT_APPROVED")
-        proof=self._child(("git","merge","--ff-only",target),timeout=120)
-        head=subprocess.run(("git","rev-parse","HEAD"),cwd=self.config["repo"],env={"PATH":"/usr/bin:/bin","LC_ALL":"C"},stdout=subprocess.PIPE,check=True).stdout.decode().strip()
-        self._need(head==target,"FF_HEAD_MISMATCH")
-        source={k:_copy(self.release["source"][k]) for k in ("manifest","pins","exports")}
-        source.update(liveCommittedExact=True,closureExact=True,observedIndexLiveExact=True,
-                      sourceDigest=self.release["source"].get("sourceDigest",snap["source"].get("sourceDigest")))
-        return [self._effect("snapshot","repo/head",snap["repo"]["head"],target),
-                self._effect("snapshot","source",snap["source"],source)],proof
+        doc=self.contracts.guard._capture(expected); path=self._catalog_path("git:index")
+        try: row={**self._path_row(path),"pathSha256":_sha(str(path).encode())}
+        except OSError as exc: raise self.Refused("FF_INDEX_BEFORE_DRIFT") from exc
+        self._need(row==doc["private_catalog"].get("git:index"),"FF_INDEX_BEFORE_DRIFT")
+        self._need(not hasattr(self,"_ff_index_witness"),"FF_PREFLIGHT_REENTRANT")
+        self._ff_index_witness=(path,row)
+        try: return self._ff_projection(expected,target)
+        finally: del self._ff_index_witness
+
+    def _ff_projection(self,expected,target):
+        self._need(type(target) is str and _SHA40.fullmatch(target),"TARGET_INVALID")
+        source,rows=self._approved_rows(); doc=self.contracts.guard._capture(expected); snap=doc["snapshot"]
+        self._need(target==source["head"] and snap["repo"]["head"]!=target,"TARGET_NOT_APPROVED")
+        head,_=self._git("rev-parse","HEAD"); tree,_=self._git("rev-parse",target+"^{tree}")
+        self._need(head.decode().strip()==snap["repo"]["head"],"FF_HEAD_BEFORE_DRIFT")
+        self._need(tree.decode().strip()==source["tree"],"FF_TARGET_TREE_DRIFT")
+        ancestor,_=self._git("merge-base","--is-ancestor",snap["repo"]["head"],target)
+        rawtree,_=self._git("ls-tree","-rz","-r","--full-tree",target)
+        actual=self._parse_ls_tree(rawtree)
+        self._need(set(actual)==set(rows) and all(actual[p]=={k:rows[p][k] for k in ("mode","type","blob")} for p in rows),
+                   "FF_TARGET_ROWS_DRIFT")
+        beforetree_raw,_=self._git("ls-tree","-rz","-r","--full-tree",snap["repo"]["head"])
+        beforetree=self._parse_ls_tree(beforetree_raw)
+        touched=sorted(p for p in set(beforetree)|set(rows) if beforetree.get(p)!=
+                       ({k:rows[p][k] for k in ("mode","type","blob")} if p in rows else None))
+        self._need(not set(touched)&set(snap.get("protected",{})),"FF_PROTECTED_PATH")
+        for key in doc["private_catalog"]:
+            if key in ("config","host:config","pins","host:pins") or key.startswith("unit:"):
+                path=self._catalog_path(key)
+                if path.is_relative_to(self.config["repo"]):
+                    self._need(str(path.relative_to(self.config["repo"])) not in touched,
+                               "FF_COLOCATED_NAMED_SCOPE")
+        status,_=self._git("status","--porcelain=v1","-z","--untracked-files=all","--ignored=matching","--",*touched)
+        self._need(not status,"FF_TOUCHED_PATH_DIRTY")
+        index_raw=Path(self.config["repo"],".git/index").read_bytes()
+        index_rows_raw,_=self._git("ls-files","-z","--stage")
+        before_index=self._parse_index(index_rows_raw)
+        self._need(_sha(index_raw)==snap["dirty"]["indexSha"] and
+                   _sha(index_rows_raw)==snap["dirty"]["trackedIndexSha"] and
+                   before_index=={p:{"mode":r["mode"],"blob":r["blob"]} for p,r in beforetree.items()},
+                   "FF_INDEX_BEFORE_DRIFT")
+        keys={"git:index"}
+        for path in touched:
+            keys.add("repo:"+path)
+            parent=Path(path).parent
+            while str(parent)!=".": keys.add("repo:"+str(parent)); parent=parent.parent
+        scope=[("snapshot","repo/head"),("snapshot","source"),("snapshot","dirty"),
+               ("snapshot","runtime")]+[("private_catalog",k) for k in sorted(keys)]+[("private_observations","aliases")]
+        for field,key in scope:
+            if field!="private_catalog": continue
+            self._need(key in doc["private_catalog"] or key.startswith("repo:"),"FF_CATALOG_SCOPE_MISSING")
+            before=doc["private_catalog"].get(key,{"type":"ABSENT"})
+            if key.startswith("repo:") and before.get("type")=="directory":
+                prefix=key[5:]+"/"
+                self._need(any(path.startswith(prefix) for path in rows),"FF_ORIGINAL_DIRECTORY_REMOVAL")
+        return {"target":target,"tree":source["tree"],"rows":rows,"touched":touched,
+                "beforeIndex":before_index,"beforeIndexSha256":_sha(index_raw),
+                "summary":self._source_summary(source,rows),"scope":[list(x) for x in scope]}
+
+    def _ff_catalog_proof(self,expected,declared,after_rows):
+        """Validate each closed target artifact, without adopting foreign bytes."""
+        doc=self.contracts.guard._capture(expected); owner=self.config["owner"]
+        parents={str(Path(p).parent) for p in declared["rows"]}
+        parents={str(Path(*Path(p).parts[:i])) for p in parents
+                 for i in range(1,len(Path(p).parts)+1) if p!="."}
+        for field,key in declared["scope"]:
+            if field!="private_catalog": continue
+            self._need(field=="private_catalog" and key in after_rows,"FF_AFTER_ARTIFACT_DRIFT")
+            row=after_rows[key]
+            if key=="git:index":
+                self._need(row.get("type")=="file" and (row.get("uid"),row.get("gid"))==
+                           (owner["uid"],owner["gid"]),"FF_AFTER_ARTIFACT_DRIFT")
+                continue
+            rel=key[5:]; target=declared["rows"].get(rel)
+            if target is not None:
+                self._need((row.get("uid"),row.get("gid"))==(owner["uid"],owner["gid"]),
+                           "FF_AFTER_ARTIFACT_DRIFT")
+                if target["mode"]=="120000":
+                    raw=os.fsencode(row.get("target",""))
+                    exact=row.get("type")=="symlink" and len(raw)==target["bytes"] and _sha(raw)==target["sha256"]
+                else:
+                    exact=(row.get("type")=="file" and row.get("sha256")==target["sha256"] and
+                           row.get("bytes")==target["bytes"] and type(row.get("mode")) is int and
+                           bool(row["mode"]&0o111)==(target["mode"]=="100755"))
+                self._need(exact,"FF_AFTER_ARTIFACT_DRIFT")
+            elif rel in parents:
+                before=doc["private_catalog"].get(key,{"type":"ABSENT"})
+                self._need(row.get("type")=="directory","FF_AFTER_ARTIFACT_DRIFT")
+                if before.get("type")=="directory": self._need(row==before,"FF_AFTER_ARTIFACT_DRIFT")
+                else: self._need((row.get("uid"),row.get("gid"))==(owner["uid"],owner["gid"]),"FF_AFTER_ARTIFACT_DRIFT")
+            elif rel in declared["touched"]:
+                self._need(row=={"type":"ABSENT"},"FF_AFTER_ARTIFACT_DRIFT")
+            else:
+                self._need(row==doc["private_catalog"].get(key),"FF_AFTER_ARTIFACT_DRIFT")
+
+    def _ff_metadata(self,expected,declared,after_rows,index_sha):
+        doc=self.contracts.guard._capture(expected);snap=doc["snapshot"]
+        catalog=_copy(doc["private_catalog"])
+        for key,row in after_rows.items():
+            if row=={"type":"ABSENT"}:catalog.pop(key,None)
+            else:catalog[key]=_copy(row)
+        index_bytes=b"".join((row["mode"]+" "+row["blob"]+" 0\t").encode()+path.encode()+b"\0"
+            for path,row in sorted(declared["rows"].items(),key=lambda item:item[0].encode()))
+        dirty=_copy(snap["dirty"])
+        dirty.update(indexSha=index_sha,trackedIndexSha=_sha(index_bytes),
+            aliases={k[5:]:v for k,v in catalog.items() if k.startswith("repo:") and v.get("type")=="symlink"})
+        runtime=_copy(snap["runtime"])
+        for key,row in after_rows.items():
+            if key.startswith("repo:"):
+                rel=key[5:]
+                if rel.startswith(("podcast/data/","podcast/.tmp/",".tmp/")) or re.match(r"^podcast/ep[^/]*(/|$)",rel):
+                    if row=={"type":"ABSENT"}:runtime.pop(rel,None)
+                    else:runtime[rel]=_copy(row)
+        aliases={k:v for k,v in catalog.items() if v.get("type")=="symlink"}
+        return dirty,runtime,aliases
+
+    def _ff(self,expected,target,declared):
+        # step() repeats all read-only queries before the fresh authority
+        # barrier.  No extra queries may consume that authority before merge.
+        self._need(type(declared) is dict and declared.get("target")==target==self.release["source"]["head"],
+                   "FF_PREFLIGHT_DRIFT")
+        doc=self.contracts.guard._capture(expected); snap=doc["snapshot"]
+        _,child=self._git("merge","--ff-only","--no-edit",target,timeout=120,mutate=True)
+        head,_=self._git("rev-parse","HEAD"); tree,_=self._git("rev-parse","HEAD^{tree}")
+        index_raw=Path(self.config["repo"],".git/index").read_bytes()
+        index_out,_=self._git("ls-files","-z","--stage"); index_rows=self._parse_index(index_out)
+        wanted={p:{"mode":r["mode"],"blob":r["blob"]} for p,r in declared["rows"].items()}
+        self._need(head.decode().strip()==target and tree.decode().strip()==declared["tree"] and
+                   index_rows==wanted,"FF_AFTER_GIT_DRIFT")
+        effects=[self._effect("snapshot","repo/head",snap["repo"]["head"],target),
+                 self._effect("snapshot","source",snap["source"],declared["summary"])]
+        catalog=_copy(doc["private_catalog"]); after_rows={}
+        for field,key in declared["scope"]:
+            if field!="private_catalog": continue
+            path=self._catalog_path(key)
+            after={"type":"ABSENT"} if not (path.exists() or path.is_symlink()) else self._path_row(path)
+            if key=="git:index": after["pathSha256"]=_sha(str(path).encode())
+            before=catalog.get(key,{"type":"ABSENT"}); effects.append(self._effect(field,key,before,after))
+            if after=={"type":"ABSENT"}: catalog.pop(key,None)
+            else: catalog[key]=after
+            after_rows[key]=after
+        self._ff_catalog_proof(expected,declared,after_rows)
+        dirty,runtime,aliases=self._ff_metadata(expected,declared,after_rows,_sha(index_raw))
+        self._need(dirty["trackedIndexSha"]==_sha(index_out),"FF_AFTER_GIT_DRIFT")
+        effects.insert(2,self._effect("snapshot","dirty",snap["dirty"],dirty))
+        effects.insert(3,self._effect("snapshot","runtime",snap["runtime"],runtime))
+        effects.append(self._effect("private_observations","aliases",doc["private_observations"]["aliases"],aliases))
+        proof={"child":child,"target":target,"tree":declared["tree"],"touched":declared["touched"],
+               "targetRows":declared["rows"],"indexEntries":index_rows,
+               "rawIndex":{"beforeSha256":declared["beforeIndexSha256"],"afterSha256":_sha(index_raw),
+                           "after":after_rows["git:index"]},"catalogAfter":after_rows,
+               "sourceSummary":declared["summary"]}
+        return effects,proof
 
     def _timer(self,expected,action):
         doc=self.contracts.guard._capture(expected); snap=doc["snapshot"]; lane=action["lane"]
@@ -750,21 +1010,27 @@ class NativeBackend:
             "marker-release":lease_scope("marker-release"),"guard-close":lease_scope("guard-close"),"commit-seal":set(),
             "config":{("snapshot","config"),("private_catalog","config")},
             "pins":{("snapshot","pins/disk"),("private_catalog","pins")},
-            "ff":{("snapshot","repo/head"),("snapshot","source")},
+            "ff":None,
             "reload":{("snapshot","pins/loaded")},"timer":{("snapshot","timers")},
             "verify":set(),"unit":None}
         scope=expected_scope.get(intent["kind"])
-        self._need(scope is not None or intent["kind"]=="unit","OUTCOME_EFFECT_SCOPE")
+        self._need(scope is not None or intent["kind"] in ("unit","ff"),"OUTCOME_EFFECT_SCOPE")
         if intent["kind"]=="unit":
             key="unit:"+str(Path(self.config["unitInstallDir"])/intent["action"]["name"])
             scope={("snapshot","units"),("private_catalog",key)}
+        elif intent["kind"]=="ff":
+            projection=intent.get("authority",{}).get("desired",{}).get("ffProjection")
+            self._need(type(projection) is dict and type(projection.get("scope")) is list,
+                       "SEALED_INTENT_INVALID")
+            scope={tuple(x) for x in projection["scope"]}
         self._need(len(outcome["effects"])==len(scope) and
                    {(p.get("field"),p.get("path")) for p in outcome["effects"]}==scope,
                    "OUTCOME_EFFECT_SCOPE")
         authority=intent.get("authority")
+        desired_keys={"pid","producerPath","markerPath","sourceSubject"}
+        if intent["kind"]=="ff": desired_keys.add("ffProjection")
         self._need(type(authority) is dict and set(authority)=={"effects","leaseModeBefore","leaseModeAfter","desired"} and
-                   type(authority["desired"]) is dict and set(authority["desired"])==
-                   {"pid","producerPath","markerPath","sourceSubject"},
+                   type(authority["desired"]) is dict and set(authority["desired"])==desired_keys,
                    "SEALED_INTENT_INVALID")
         desired=authority["desired"]
         self._need(desired["pid"]==os.getpid() and desired["producerPath"]==self.config["producer"]["path"] and
@@ -805,6 +1071,37 @@ class NativeBackend:
         elif intent["kind"]=="guard-close":
             self._need(proof.get("closed") is True and type(proof.get("kernelLock")) is dict,
                        "OUTCOME_PROOF_INVALID")
+        elif intent["kind"]=="ff":
+            projection=desired["ffProjection"]
+            patches={(p["field"],p["path"]):p for p in outcome["effects"]}
+            expected_index={p:{"mode":r["mode"],"blob":r["blob"]}
+                            for p,r in projection["rows"].items()}
+            self._need(set(proof)=={"child","target","tree","touched","targetRows","indexEntries",
+                       "rawIndex","catalogAfter","sourceSummary"} and
+                       proof["target"]==projection["target"] and proof["tree"]==projection["tree"] and
+                       proof["touched"]==projection["touched"] and proof["targetRows"]==projection["rows"] and
+                       proof["indexEntries"]==expected_index and
+                       proof["sourceSummary"]==projection["summary"] and
+                       proof["rawIndex"].get("beforeSha256")==projection["beforeIndexSha256"] and
+                       proof["rawIndex"].get("after")==proof["catalogAfter"].get("git:index") and
+                       patches[("snapshot","repo/head")]["after"]==projection["target"] and
+                       patches[("snapshot","source")]["after"]==projection["summary"] and
+                       type(proof["child"]) is dict and proof["child"].get("exit")==0,
+                       "OUTCOME_PROOF_INVALID")
+            catalog_scope={p for f,p in scope if f=="private_catalog"}
+            self._need(set(proof["catalogAfter"])==catalog_scope and
+                       all(patches[("private_catalog",key)]["after"]==row
+                           for key,row in proof["catalogAfter"].items()) and
+                       patches[("snapshot","dirty")]["after"].get("indexSha")==
+                           proof["rawIndex"].get("afterSha256"),"OUTCOME_PROOF_INVALID")
+            self._ff_catalog_proof(expected,projection,proof["catalogAfter"])
+            self._need(proof["rawIndex"]["afterSha256"]==proof["rawIndex"]["after"]["sha256"],
+                       "OUTCOME_PROOF_INVALID")
+            dirty,runtime,aliases=self._ff_metadata(expected,projection,proof["catalogAfter"],proof["rawIndex"]["afterSha256"])
+            self._need(patches[("snapshot","dirty")]["after"]==dirty and
+                       patches[("snapshot","runtime")]["after"]==runtime and
+                       patches[("private_observations","aliases")]["after"]==aliases,
+                       "OUTCOME_PROOF_INVALID")
         receipt=doc["receipt"]
         if "entries" in receipt: receipt["entries"]=len(doc["private_catalog"])
         if "contractGaps" in receipt: receipt["contractGaps"]=_copy(doc["contract_gaps"])
@@ -823,6 +1120,9 @@ class NativeBackend:
         if kind=="marker-publish":
             self._need((self._txdir(tx["id"])/"backup-proof.json").is_file(),"BACKUP_NOT_VERIFIED")
         intent=self.intent(tx,expected,phase,action); kind=intent["kind"]
+        if kind=="ff":
+            self._need(self._ff_preflight(expected,intent["action"]["target"])==
+                       intent["authority"]["desired"]["ffProjection"],"FF_PREFLIGHT_DRIFT")
         before_mode={"guard-acquire":"none","marker-publish":"guard","marker-release":"marker","guard-close":"guard"}.get(kind,"marker" if kind not in ("prepare-backup",) else "guard")
         permit=permits.get("recovery" if str(kind).startswith("restore") else "apply") if isinstance(permits,dict) else permits
         boundary.check(expected,phase,permit,lease,"before:"+kind,lease_mode=before_mode)

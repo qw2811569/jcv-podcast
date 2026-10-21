@@ -1,0 +1,21 @@
+# B3 native FF bounded implementation report — 2026-10-21
+
+## Scope and disposition
+
+This worker changed only the assigned native transaction implementation, its private real-Git test, and this report. The canonical source descriptor accepted by the primitive has the exact verified keys `head`, `tree`, `artifactRef`, `manifestRef`, `pins`, `exports`, `rows`, `nativeRows`, and `sourceManifestRef`; there is deliberately no `manifest` alias.
+
+The former `_ff` implementation advanced Git and only then attempted `source["manifest"]`. The replacement first derives and seals a complete FF projection. Before mutation it validates the descriptor shape, target/head/tree, complete target tree rows, manifestRef bytes and its target-row binding, manifest pin count and each pin-to-row binding, independently derived source summary/sourceDigest, original HEAD, original raw index hash and catalog witness, stage-0 index against the original tree, touched-path cleanliness, and the complete effect scope (HEAD/source/dirty/runtime/raw index/all touched artifacts and parents). A second identical preflight is required immediately before the child.
+
+The child is the fixed `/usr/bin/git merge --ff-only --no-edit <approved target>` run as the configured nonzero owner with empty supplementary groups, no prompt, no global/system config, no optional locks, and explicit hook/fsmonitor/credential/diff disabling. Post-child proof binds the target HEAD/tree, all target stage-0 index entries, raw-index hash and metadata, approved rows, touched paths, exact catalog outcomes (including additions, deletions, and parents), and the independently derived source summary. The typed predictor requires the exact sealed dynamic scope and exact proof keys/bindings; missing, extra, or forged effects/proof are refused. Untouched catalog, dirty/untracked/ignored data, observations, and foreign metadata are copied rather than replaced by a fresh Capture. Receipt snapshot/catalog hashes and phase source are recomputed by the existing projector.
+
+The positive test uses a private synthetic approval/Capture edge but a real repository and real Git child under the `nobody` nonzero account. It starts from an existing commit, fast-forwards to an actual descendant containing tracked add/change/delete plus a nested parent, retains the raw index witness, and verifies unrelated tracked-dirty, untracked, and ignored files survive. It performs root-style typed prediction; it does **not** fake Guard validation or claim whole-Capture/native-host acceptance. Negative coverage rejects a drifted manifestRef before the child and rejects a forged approved-row proof in the predictor.
+
+## RED / GREEN evidence
+
+* RED: `python3 -m py_compile scripts/friday-operator/native_transaction.py scripts/friday-operator/test_native_git_ff.py && python3 -I -B scripts/friday-operator/test_native_git_ff.py` — exit 1; 2 tests, 2 errors (initial private fixture omitted WAL transaction bindings).
+* Intermediate RED: `python3 -I -B scripts/friday-operator/test_native_git_ff.py` — exit 1; 2 tests, 1 failure and 1 error (fixture omitted the already-held lease source subject).
+* GREEN: `python3 -I -B scripts/friday-operator/test_native_git_ff.py && python3 -I -B scripts/friday-operator/test_native_transaction.py` — exit 0; 2/2 real-Git FF tests and 24/24 affected transaction tests passed; no skips.
+
+## Explicit limitation / integration truth
+
+This bounded change does not implement inode-preserving Git undo/WAL recovery. A nonzero or timed-out mutating Git child is not represented as an untouched outcome: mutation raises with its already sealed intent, leaving the transaction ambiguous for the existing HELD/recovery path. Consequently, this report does not claim B3 installed, complete, or production-accepted. Root still owns manifest/entry/source acceptance and must run the full canonical NativeCapture boundary and integration entry against an approved release. Shapes that cannot establish the complete descriptor, manifest, clean touched scope, original index/tree, parent scope, or target rows are refused before mutation; post-child drift remains HELD through the step boundary rather than being adopted from a fresh Capture.
