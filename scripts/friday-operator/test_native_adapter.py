@@ -265,6 +265,48 @@ class RootBindingTests(unittest.TestCase):
             n._Boundary(session).check(expected,phase,permit,None,'before',lease_mode='none')
         collector.observe.assert_not_called()
 
+    def test_owned_rows_are_retained_in_full_comparison_but_only_exact_rows_are_idle_subtracted(self):
+        config,release,plan,expected=self.approved()
+        lease_value={'state':'marker','transaction':'a'*64,'nonceSha256':'b'*64,
+            'pid':os.getpid(),'startTicks':1,'bootId':'fixture','sourceSubject':'c'*64,
+            'producer':{'path':'producer','fd':7},'marker':{'path':'marker','fd':8}}
+        lock={'type':'FLOCK','scope':'ADVISORY','access':'WRITE','pid':os.getpid(),
+              'inodeKey':'00:00:42','start':'0','end':'EOF'}
+        process={'pid':os.getpid(),'startTicks':'1','laneProcess':False,
+                 'writePathShas':['d'*64],'cgroupSha':'e'*64}
+        base_writers=copy.deepcopy(expected.snapshot['writers'])
+        guard_writers=copy.deepcopy(base_writers); guard_writers['locks']=['podcast/.tmp/post-close/producer.lock']
+        guard_writers['excludedOwnLease']={**lease_value,'state':'guard','marker':None}
+        marker_writers=copy.deepcopy(guard_writers); marker_writers['proc']=[process]
+        marker_writers['excludedOwnLease']=lease_value
+        expected.snapshot['lease']=copy.deepcopy(lease_value); expected.snapshot['writers']=marker_writers
+        expected.private_observations['kernelLocks']=[lock]
+        expected.receipt['snapshotSha256']=n._guard._digest(expected.snapshot)
+        expected.receipt['catalogSha256']=n._guard._digest(
+            {'catalog':expected.private_catalog,**expected.private_observations})
+        phase=n._phase(n.capture_document(expected),'R',1)
+        class Lease:
+            fd=7; marker_fd=8
+            guard_delta={'beforeWriters':base_writers,'afterWriters':guard_writers,
+                         'beforeKernel':[],'afterKernel':[lock],'kernelLock':lock}
+            marker_delta={'beforeWriters':guard_writers,'afterWriters':marker_writers,
+                          'process':process}
+            def check(self,marker): return True
+        class Gate:
+            def authorize(self,request): return n.Permit(copy.deepcopy(request),100)
+            def revalidate(self,permit,request): return permit
+        collector=mock.Mock(); collector.observe.return_value=copy.deepcopy(expected)
+        session=n.NativeSession(config=config,release=release,plan=plan,request={},gate=Gate(),
+            collector=collector,backend=object(),monotonic=lambda:1)
+        permit=session.authorize()
+        n._Boundary(session).check(expected,phase,permit,Lease(),'after:marker',lease_mode='marker')
+        foreign=copy.deepcopy(expected); foreign.snapshot['writers']['proc'].append(
+            {**process,'writePathShas':['f'*64]})
+        foreign.receipt['snapshotSha256']=n._guard._digest(foreign.snapshot)
+        collector.observe.return_value=foreign
+        with self.assertRaisesRegex(n.Refused,'FULL_CAPTURE_DRIFT'):
+            n._Boundary(session).check(expected,phase,permit,Lease(),'after:marker',lease_mode='marker')
+
 
 class EntryTests(unittest.TestCase):
     """Pure bootstrap checks do not grant a native release or require CI sudo."""

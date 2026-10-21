@@ -58,6 +58,8 @@ class _Lease:
         self.token, self.uid, self.gid, self.source = token, uid, gid, source
         self.fd = self.marker_fd = None
         self.producer = self.marker = None
+        self.guard_delta = self.marker_delta = None
+        self.process_identity = None
 
     def _refuse(self, code):
         raise self.backend.Refused(code)
@@ -91,6 +93,8 @@ class _Lease:
             fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
             self.fd = fd
             self.producer = self._row(self.path, fd)
+            self.process_identity=(os.getpid(),int(Path('/proc/self/stat').read_text().split()[21]),
+                                   Path('/proc/sys/kernel/random/boot_id').read_text().strip())
             self.check(False)
         except BlockingIOError as exc:
             if 'fd' in locals(): os.close(fd)
@@ -107,6 +111,46 @@ class _Lease:
             raise self.backend.Refused("LEASE_FDINFO_UNAVAILABLE") from exc
         return any(x.startswith("lock:") and "FLOCK" in x and "WRITE" in x for x in lines)
 
+    def _kernel_lock(self):
+        """Return the collector's exact row for this FD's lock, not a guess."""
+        st = os.fstat(self.fd); suffix = f":{st.st_ino}"
+        rows=[]
+        try: lines=Path("/proc/locks").read_text().splitlines()
+        except OSError as exc: raise self.backend.Refused("LEASE_LOCK_AUDIT_UNAVAILABLE") from exc
+        for line in lines:
+            words=line.split()
+            if len(words) >= 8 and words[1] == "->": words.pop(1)
+            if (len(words) >= 8 and words[1] == "FLOCK" and words[2] == "ADVISORY"
+                    and words[3] == "WRITE" and int(words[4]) == os.getpid()
+                    and words[5].endswith(suffix)):
+                rows.append({"type":words[1],"scope":words[2],"access":words[3],
+                             "pid":int(words[4]),"inodeKey":words[5],
+                             "start":words[6],"end":words[7]})
+        if len(rows) != 1: self._refuse("LEASE_KERNEL_LOCK_IDENTITY")
+        return rows[0]
+
+    def _process_row(self):
+        """Exact canonical proc row caused by the retained O_RDWR marker FD."""
+        try:
+            start=Path("/proc/self/stat").read_text().rsplit(")",1)[1].split()[19]
+            argv=Path("/proc/self/cmdline").read_bytes().split(b"\0")
+            cgroup=Path("/proc/self/cgroup").read_text()
+        except OSError as exc: raise self.backend.Refused("LEASE_PROC_AUDIT_UNAVAILABLE") from exc
+        marker=str(self.marker_path)
+        writes=[]
+        for entry in Path("/proc/self/fd").iterdir():
+            try:
+                target=os.readlink(entry)
+                flags=[x.split()[1] for x in Path("/proc/self/fdinfo",entry.name).read_text().splitlines()
+                       if x.startswith("flags:")]
+                if len(flags)!=1: self._refuse("LEASE_FDINFO_UNAVAILABLE")
+                if int(flags[0],8)&3 and target==marker: writes.append(_sha(target.encode()))
+            except FileNotFoundError: continue
+        if writes != [_sha(marker.encode())]: self._refuse("MARKER_FD_IDENTITY")
+        return {"pid":os.getpid(),"startTicks":start,
+                "laneProcess":any(b"/podcast/tools/" in a or a.startswith(b"podcast/tools/") for a in argv),
+                "writePathShas":writes,"cgroupSha":_sha(cgroup.encode())}
+
     def check(self, require_marker=False):
         if self.fd is None or self.producer is None:
             self._refuse("LEASE_ORIGINAL_FD_LOST")
@@ -114,6 +158,13 @@ class _Lease:
         identity = lambda x: (x.st_dev, x.st_ino, x.st_uid, x.st_gid)
         wanted = (self.producer["dev"], self.producer["ino"], self.uid, self.gid)
         if identity(st) != wanted or identity(pst) != wanted or not self._flock_proven():
+            self._refuse("LEASE_ORIGINAL_FD_LOST")
+        now_identity=(os.getpid(),int(Path('/proc/self/stat').read_text().split()[21]),
+                      Path('/proc/sys/kernel/random/boot_id').read_text().strip())
+        if now_identity != self.process_identity or self._row(self.path,self.fd) != self.producer:
+            self._refuse("LEASE_ORIGINAL_FD_LOST")
+        lock=self._kernel_lock()
+        if self.guard_delta is not None and lock != self.guard_delta["kernelLock"]:
             self._refuse("LEASE_ORIGINAL_FD_LOST")
         if require_marker:
             if self.marker_fd is None or self.marker is None:
@@ -126,6 +177,8 @@ class _Lease:
                 self._refuse("MARKER_OWNERSHIP_LOST")
             os.lseek(self.marker_fd, 0, os.SEEK_SET)
             if os.read(self.marker_fd, 64) != f"{os.getpid()}\n".encode():
+                self._refuse("MARKER_OWNERSHIP_LOST")
+            if self.marker_delta is not None and self._process_row() != self.marker_delta["process"]:
                 self._refuse("MARKER_OWNERSHIP_LOST")
         return True
 
@@ -281,6 +334,14 @@ class NativeBackend:
     def _effect(self, field, path, before, after):
         return {"field":field,"path":path,"before":_copy(before),"after":_copy(after)}
 
+    @staticmethod
+    def _lease_scopes(kind):
+        common=(("lease",""),("snapshot","writers"),("private_observations","kernelLocks"))
+        if kind in ("marker-publish","marker-release"):
+            return common + (("snapshot","runtime"),("snapshot","dirty"),
+                             ("private_catalog","__MARKER__"))
+        return common
+
     def intent(self, tx, expected, phase, action):
         kind=action if isinstance(action,str) else action.get("kind")
         allowed=False
@@ -293,9 +354,9 @@ class NativeBackend:
         sequence=phase["sequence"]+1
         doc=self.contracts.guard._capture(expected)
         scopes={
-            "guard-acquire":(("lease",""),), "prepare-backup":(),
-            "marker-publish":(("lease",""),), "marker-release":(("lease",""),),
-            "guard-close":(("lease",""),), "commit-seal":(),
+            "guard-acquire":self._lease_scopes(kind), "prepare-backup":(),
+            "marker-publish":self._lease_scopes(kind), "marker-release":self._lease_scopes(kind),
+            "guard-close":self._lease_scopes(kind), "commit-seal":(),
             "config":(("snapshot","config"),("private_catalog","config")),
             "pins":(("snapshot","pins/disk"),("private_catalog","pins")),
             "ff":(("snapshot","repo/head"),("snapshot","source")),
@@ -307,6 +368,8 @@ class NativeBackend:
             pairs=(("snapshot","units"),("private_catalog",key))
         else:
             pairs=scopes[kind]
+        marker_key="repo:"+str(Path(self.config["markerPath"]).relative_to(self.config["repo"]))
+        pairs=tuple((f,marker_key if p=="__MARKER__" else p) for f,p in pairs)
         def before_value(field,path):
             if field == "lease": return _copy(doc["snapshot"]["lease"])
             if field == "private_catalog":
@@ -318,8 +381,13 @@ class NativeBackend:
                "marker-release":("marker","guard"),"guard-close":("guard","released")}
         default="guard" if kind=="prepare-backup" else "marker"
         mode_before,mode_after=modes.get(kind,(default,default))
+        owned=self._leases.get(tx["id"])
         authority={"effects":[{"field":f,"path":p,"before":before_value(f,p)} for f,p in pairs],
-                   "leaseModeBefore":mode_before,"leaseModeAfter":mode_after}
+                   "leaseModeBefore":mode_before,"leaseModeAfter":mode_after,
+                   "desired":{"pid":os.getpid(),"producerPath":str(Path(self.config["producer"]["path"])),
+                              "markerPath":str(Path(self.config["markerPath"])),"sourceSubject":
+                              (owned.source if owned is not None else
+                               (doc["snapshot"].get("lease") or {}).get("sourceSubject"))}}
         value={"schema":"friday-native-intent/v1","transaction":tx["id"],"sequence":sequence,
                "kind":kind,"action":_copy(action),"beforeSubject":phase["expectedCaptureSubject"],
                "authority":authority}
@@ -340,14 +408,14 @@ class NativeBackend:
     def mutate(self, tx, intent, lease, boundary, baseline=None):
         kind=intent["kind"]; effects=[]; proof={}
         if kind=="guard-acquire":
-            row=lease.acquire_guard(); effects=[self._effect("lease","",None,self._lease_value(lease,"guard"))]; proof={"producer":row}
+            row=lease.acquire_guard(); effects,proof=self._owned_guard_effects(baseline,lease,True); proof["producer"]=row
         elif kind=="marker-publish":
             self._verify_backup_proof(tx)
-            row=lease.publish(); effects=[self._effect("lease","",self._lease_value(lease,"guard"),self._lease_value(lease,"marker"))]; proof={"marker":row}
+            row=lease.publish(); effects,proof=self._owned_marker_effects(baseline,lease,True); proof["marker"]=row
         elif kind=="marker-release":
-            before=self._lease_value(lease,"marker"); row=lease.release_marker(); effects=[self._effect("lease","",before,self._lease_value(lease,"guard"))]; proof={"removed":row}
+            row=lease.release_marker(); effects,proof=self._owned_marker_effects(baseline,lease,False); proof["removed"]=row
         elif kind=="guard-close":
-            before=self._lease_value(lease,"guard"); lease.close_guard(); effects=[self._effect("lease","",before,None)]; proof={"closed":True}
+            effects,proof=self._owned_guard_effects(baseline,lease,False); lease.close_guard(); proof["closed"]=True
         elif kind=="prepare-backup":
             proof=self._backup(tx,intent,lease,baseline)
             proof_path=self._txdir(tx["id"])/"backup-proof.json"
@@ -389,6 +457,75 @@ class NativeBackend:
                  "kind":kind,"beforeSubject":intent["beforeSubject"],"effects":effects,
                  "proof":proof,"status":"DONE"}
         return outcome
+
+    def _owned_guard_effects(self, expected, lease, acquire):
+        doc=self.contracts.guard._capture(expected); snap=doc["snapshot"]
+        if acquire:
+            lock=lease._kernel_lock(); value=self._lease_value(lease,"guard")
+            writers=_copy(snap["writers"]); writers["excludedOwnLease"]=_copy(value)
+            producer_rel=str(Path(lease.path).relative_to(self.config["repo"]))
+            writers.setdefault("locks",[])
+            self._need(producer_rel not in writers["locks"],"OWNED_LOCK_ALREADY_PRESENT")
+            writers["locks"]=sorted(writers["locks"]+[producer_rel])
+            kernel=_copy(doc["private_observations"]["kernelLocks"])
+            self._need(lock not in kernel,"OWNED_LOCK_ALREADY_PRESENT")
+            kernel=sorted(kernel+[lock],key=lambda x:_canon(x))
+            lease.guard_delta={"beforeWriters":_copy(snap["writers"]),"afterWriters":_copy(writers),
+                "beforeKernel":_copy(doc["private_observations"]["kernelLocks"]),
+                "afterKernel":_copy(kernel),"kernelLock":_copy(lock),"producerRel":producer_rel}
+            before_lease=snap["lease"]; after_lease=value
+        else:
+            self._need(type(lease.guard_delta) is dict,"OWNED_GUARD_PROOF_MISSING")
+            g=lease.guard_delta
+            self._need(snap["writers"]==g["afterWriters"] and
+                doc["private_observations"]["kernelLocks"]==g["afterKernel"],"OWNED_DELTA_DRIFT")
+            writers,kernel=_copy(g["beforeWriters"]),_copy(g["beforeKernel"])
+            before_lease=snap["lease"]; after_lease=None
+        return [self._effect("lease","",before_lease,after_lease),
+                self._effect("snapshot","writers",snap["writers"],writers),
+                self._effect("private_observations","kernelLocks",
+                             doc["private_observations"]["kernelLocks"],kernel)], {
+                    "kernelLock":_copy(lease.guard_delta["kernelLock"])}
+
+    def _owned_marker_effects(self, expected, lease, publish):
+        doc=self.contracts.guard._capture(expected); snap=doc["snapshot"]
+        key="repo:"+str(lease.marker_path.relative_to(self.config["repo"])); rel=key[5:]
+        if publish:
+            process=lease._process_row()
+            marker={"type":"file",**{k:v for k,v in lease.marker.items() if k not in ("path","fd")}}
+            marker["bytes"]=os.fstat(lease.marker_fd).st_size
+            self._need(doc["private_catalog"].get(key,{"type":"ABSENT"}).get("type")=="ABSENT",
+                       "MARKER_CATALOG_ALREADY_PRESENT")
+            writers=_copy(snap["writers"]); writers["excludedOwnLease"]=_copy(self._lease_value(lease,"marker"))
+            self._need(process not in writers.setdefault("proc",[]),"OWNED_PROCESS_ALREADY_PRESENT")
+            writers["proc"]=sorted(writers["proc"]+[process],key=lambda x:_canon(x))
+            runtime=_copy(snap["runtime"]); runtime[rel]=_copy(marker)
+            dirty=_copy(snap["dirty"])
+            if all(k in dirty for k in ("status","entries","untracked")):
+                self._need(rel not in dirty["status"] and rel not in dirty["untracked"],"MARKER_DIRTY_ALREADY_PRESENT")
+                dirty["status"][rel]="??"; dirty["untracked"]=sorted(dirty["untracked"]+[rel])
+                for path in [rel,*[str(Path(*Path(rel).parts[:n])) for n in range(1,len(Path(rel).parts))]]:
+                    dirty["entries"][path]=_copy(marker if path==rel else doc["private_catalog"]["repo:"+path])
+            lease.marker_delta={"process":_copy(process),"marker":_copy(marker),
+                "beforeWriters":_copy(snap["writers"]),"afterWriters":_copy(writers),
+                "beforeRuntime":_copy(snap["runtime"]),"afterRuntime":_copy(runtime),
+                "beforeDirty":_copy(snap["dirty"]),"afterDirty":_copy(dirty),
+                "beforeCatalog":_copy(doc["private_catalog"].get(key,{"type":"ABSENT"}))}
+            before_lease=snap["lease"]; after_lease=self._lease_value(lease,"marker"); catalog_after=marker
+        else:
+            self._need(type(lease.marker_delta) is dict,"OWNED_MARKER_PROOF_MISSING"); d=lease.marker_delta
+            self._need(snap["writers"]==d["afterWriters"] and snap["runtime"]==d["afterRuntime"] and
+                snap["dirty"]==d["afterDirty"] and doc["private_catalog"].get(key)==d["marker"],
+                "OWNED_DELTA_DRIFT")
+            writers,runtime,dirty=(_copy(d[x]) for x in ("beforeWriters","beforeRuntime","beforeDirty"))
+            before_lease=snap["lease"]; after_lease=self._lease_value(lease,"guard"); catalog_after=_copy(d["beforeCatalog"])
+        return [self._effect("lease","",before_lease,after_lease),
+                self._effect("snapshot","writers",snap["writers"],writers),
+                self._effect("private_observations","kernelLocks",doc["private_observations"]["kernelLocks"],doc["private_observations"]["kernelLocks"]),
+                self._effect("snapshot","runtime",snap["runtime"],runtime),
+                self._effect("snapshot","dirty",snap["dirty"],dirty),
+                self._effect("private_catalog",key,doc["private_catalog"].get(key,{"type":"ABSENT"}),catalog_after)], {
+                    "process":_copy(lease.marker_delta["process"]),"kernelLock":_copy(lease.guard_delta["kernelLock"])}
 
     def _verify_backup_proof(self,tx):
         proof_path=self._txdir(tx["id"])/"backup-proof.json"; archive=self._txdir(tx["id"])/"backup.tar.gz"
@@ -606,9 +743,11 @@ class NativeBackend:
                    outcome["sequence"]==intent["sequence"] and outcome["intentSha256"]==intent["intentSha256"] and
                    outcome["beforeSubject"]==phase["expectedCaptureSubject"],"OUTCOME_BINDING_INVALID")
         out=_copy(expected); doc=self.contracts.guard._capture(out)
+        marker_key="repo:"+str(Path(self.config["markerPath"]).relative_to(self.config["repo"]))
+        lease_scope=lambda kind:{(f,marker_key if p=="__MARKER__" else p) for f,p in self._lease_scopes(kind)}
         expected_scope={
-            "guard-acquire":{("lease","")},"prepare-backup":set(),"marker-publish":{("lease","")},
-            "marker-release":{("lease","")},"guard-close":{("lease","")},"commit-seal":set(),
+            "guard-acquire":lease_scope("guard-acquire"),"prepare-backup":set(),"marker-publish":lease_scope("marker-publish"),
+            "marker-release":lease_scope("marker-release"),"guard-close":lease_scope("guard-close"),"commit-seal":set(),
             "config":{("snapshot","config"),("private_catalog","config")},
             "pins":{("snapshot","pins/disk"),("private_catalog","pins")},
             "ff":{("snapshot","repo/head"),("snapshot","source")},
@@ -619,14 +758,21 @@ class NativeBackend:
         if intent["kind"]=="unit":
             key="unit:"+str(Path(self.config["unitInstallDir"])/intent["action"]["name"])
             scope={("snapshot","units"),("private_catalog",key)}
-        self._need({(p.get("field"),p.get("path")) for p in outcome["effects"]}==scope,
+        self._need(len(outcome["effects"])==len(scope) and
+                   {(p.get("field"),p.get("path")) for p in outcome["effects"]}==scope,
                    "OUTCOME_EFFECT_SCOPE")
         authority=intent.get("authority")
-        self._need(type(authority) is dict and set(authority)=={"effects","leaseModeBefore","leaseModeAfter"},
+        self._need(type(authority) is dict and set(authority)=={"effects","leaseModeBefore","leaseModeAfter","desired"} and
+                   type(authority["desired"]) is dict and set(authority["desired"])==
+                   {"pid","producerPath","markerPath","sourceSubject"},
+                   "SEALED_INTENT_INVALID")
+        desired=authority["desired"]
+        self._need(desired["pid"]==os.getpid() and desired["producerPath"]==self.config["producer"]["path"] and
+                   desired["markerPath"]==self.config["markerPath"] and type(desired["sourceSubject"]) is str,
                    "SEALED_INTENT_INVALID")
         sealed={(p["field"],p["path"]):p["before"] for p in authority["effects"]}
         self._need(set(sealed)==scope,"SEALED_INTENT_INVALID")
-        allowed={"lease","snapshot","private_catalog"}
+        allowed={"lease","snapshot","private_catalog","private_observations"}
         for patch in outcome["effects"]:
             self._need(type(patch) is dict and set(patch)=={"field","path","before","after"} and
                        patch["field"] in allowed,"OUTCOME_EFFECT_SCOPE")
@@ -634,24 +780,31 @@ class NativeBackend:
                        "OUTCOME_BEFORE_MISMATCH")
             if patch["field"]=="lease": target=doc["snapshot"]; keys=["lease"]
             elif patch["field"]=="private_catalog": target=doc; keys=["private_catalog",patch["path"]]
+            elif patch["field"]=="private_observations": target=doc; keys=["private_observations",patch["path"]]
             else: target=doc; keys=[patch["field"]]+([x for x in patch["path"].split('/') if x] if patch["path"] else [])
             for key in keys[:-1]: target=target[key]
-            self._need(target.get(keys[-1])==patch["before"],"OUTCOME_BEFORE_MISMATCH")
-            target[keys[-1]]=_copy(patch["after"])
+            current=target.get(keys[-1],{"type":"ABSENT"}) if patch["field"]=="private_catalog" else target.get(keys[-1])
+            self._need(current==patch["before"],"OUTCOME_BEFORE_MISMATCH")
+            if patch["field"]=="private_catalog" and patch["after"]=={"type":"ABSENT"}:
+                target.pop(keys[-1],None)
+            else: target[keys[-1]]=_copy(patch["after"])
         proof=outcome.get("proof")
         self._need(type(proof) is dict,"OUTCOME_PROOF_INVALID")
         if intent["kind"]=="guard-acquire":
-            lease_after=outcome["effects"][0].get("after") if len(outcome["effects"])==1 else None
+            lease_after=outcome["effects"][0].get("after")
             self._need(type(lease_after) is dict and lease_after.get("state")=="guard" and
-                       proof.get("producer")==lease_after.get("producer"),"OUTCOME_PROOF_INVALID")
+                       proof.get("producer")==lease_after.get("producer") and type(proof.get("kernelLock")) is dict,
+                       "OUTCOME_PROOF_INVALID")
         elif intent["kind"]=="marker-publish":
-            lease_after=outcome["effects"][0].get("after") if len(outcome["effects"])==1 else None
+            lease_after=outcome["effects"][0].get("after")
             self._need(type(lease_after) is dict and lease_after.get("state")=="marker" and
-                       proof.get("marker")==lease_after.get("marker"),"OUTCOME_PROOF_INVALID")
+                       proof.get("marker")==lease_after.get("marker") and type(proof.get("process")) is dict,
+                       "OUTCOME_PROOF_INVALID")
         elif intent["kind"]=="marker-release":
-            self._need(type(proof.get("removed")) is dict,"OUTCOME_PROOF_INVALID")
+            self._need(type(proof.get("removed")) is dict and type(proof.get("process")) is dict,"OUTCOME_PROOF_INVALID")
         elif intent["kind"]=="guard-close":
-            self._need(proof=={"closed":True},"OUTCOME_PROOF_INVALID")
+            self._need(proof.get("closed") is True and type(proof.get("kernelLock")) is dict,
+                       "OUTCOME_PROOF_INVALID")
         receipt=doc["receipt"]
         if "entries" in receipt: receipt["entries"]=len(doc["private_catalog"])
         if "contractGaps" in receipt: receipt["contractGaps"]=_copy(doc["contract_gaps"])

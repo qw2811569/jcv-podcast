@@ -13,6 +13,7 @@ import tarfile
 import tempfile
 import types
 import unittest
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 
@@ -415,6 +416,52 @@ class CompleteValidatorTests(unittest.TestCase):
                     with self.subTest(config=malicious), self.assertRaises(operator.Refused):
                         trust._verify_git_target(repo, owner, source, "/nonexistent", contracts)
                     self.assertEqual(calls, [])
+            finally:
+                trust.subprocess.run = original_run
+
+    def test_symlink_hook_refuses_before_git_runs(self):
+        with tempfile.TemporaryDirectory() as directory:
+            repo = Path(directory) / "repo"
+            hooks = repo / ".git/hooks"
+            hooks.mkdir(parents=True)
+            (repo / ".git/config").write_text("[core]\nrepositoryformatversion = 0\n")
+            helper = Path(directory) / "helper"
+            helper.write_text("#!/bin/sh\nexit 0\n")
+            helper.chmod(0o755)
+            (hooks / "pre-commit").symlink_to(helper)
+            source = {"head": self.head, "tree": self.tree}
+            owner = {"uid": os.getuid(), "gid": os.getgid()}
+            original_run = trust.subprocess.run
+            calls = []
+
+            def git_sentinel(*args, **kwargs):
+                calls.append((args, kwargs))
+                raise AssertionError("GIT_SENTINEL_REACHED")
+
+            trust.subprocess.run = git_sentinel
+            try:
+                real_lstat = os.lstat
+
+                def isolated_lstat(path, *args, **kwargs):
+                    if os.fspath(path) == "/etc/gitconfig":
+                        raise FileNotFoundError(path)
+                    return real_lstat(path, *args, **kwargs)
+
+                with mock.patch.object(trust.os, "lstat", side_effect=isolated_lstat), \
+                        self.assertRaisesRegex(operator.Refused, "GIT_HOOKS_ACTIVE"):
+                    trust._verify_git_target(repo, owner, source, directory, contracts)
+                self.assertEqual(calls, [])
+
+                (hooks / "pre-commit").unlink()
+                sample = hooks / "pre-commit.sample"
+                sample.write_text("#!/bin/sh\nexit 0\n")
+                sample.chmod(0o755)
+                with mock.patch.object(trust.os, "lstat", side_effect=isolated_lstat):
+                    trust._pure_git_preflight(repo, directory, contracts)
+                sample.rename(hooks / "pre-commit")
+                with mock.patch.object(trust.os, "lstat", side_effect=isolated_lstat), \
+                        self.assertRaisesRegex(operator.Refused, "GIT_HOOKS_ACTIVE"):
+                    trust._pure_git_preflight(repo, directory, contracts)
             finally:
                 trust.subprocess.run = original_run
 

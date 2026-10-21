@@ -168,8 +168,30 @@ class _Boundary:
             raise Refused('LEASE_MODE_INVALID')
         actual=self.session.collector.observe(phase)
         actual_document = _complete(actual)
-        _operator._idle(actual_document['snapshot'])
         need(_guard._semantic(actual_document)==_guard._semantic(document),'FULL_CAPTURE_DRIFT')
+        # The canonical idle function remains untouched.  Feed it a private
+        # view with only the independently proven, exact owned rows removed;
+        # the complete documents above retain and compare every observation.
+        idle=copy.deepcopy(actual_document['snapshot'])
+        if lease_mode in ('guard','marker'):
+            delta=getattr(lease,'guard_delta',None)
+            need(type(delta) is dict and
+                 actual_document['private_observations']['kernelLocks']==delta['afterKernel'],
+                 'OWNED_IDLE_DELTA_INVALID')
+            idle['lease']=None
+            if lease_mode == 'marker':
+                marker=getattr(lease,'marker_delta',None)
+                need(type(marker) is dict and
+                     actual_document['snapshot']['writers']==marker['afterWriters'],
+                     'OWNED_IDLE_DELTA_INVALID')
+                # Remove the marker FD row, then the guard row, in that order.
+                idle['writers']=copy.deepcopy(marker['beforeWriters'])
+                need(idle['writers']==delta['afterWriters'],'OWNED_IDLE_DELTA_INVALID')
+            else:
+                need(idle['writers']==delta['afterWriters'],'OWNED_IDLE_DELTA_INVALID')
+            idle['writers']=copy.deepcopy(delta['beforeWriters'])
+            idle['writers']['excludedOwnLease']=None
+        _operator._idle(idle)
         self.session._check_frozen(permit)
 
 class NativeSession:

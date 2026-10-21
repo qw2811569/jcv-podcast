@@ -268,7 +268,7 @@ class _SDBus:
 
 
 def _show(unit, timeout):
-    argv = ["/usr/bin/systemctl", "--user", "show", unit]
+    argv = ["/usr/bin/systemctl", "--user", "show", unit, "--all"]
     for prop in PROPS: argv += ["-p", prop]
     try:
         cp = subprocess.run(argv, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
@@ -285,6 +285,17 @@ def _show(unit, timeout):
             out[key] = value
     except UnicodeError:
         _fail("SYSTEMD_PROTOCOL_ERROR")
+    load = out.get("LoadState")
+    if load != "loaded":
+        _fail("SYSTEMD_PROTOCOL_ERROR")
+    if unit.endswith(".timer"):
+        inapplicable = ("MainPID", "ControlGroup")
+    elif unit.endswith(".service"):
+        inapplicable = ("LastTriggerUSec", "NextElapseUSecRealtime")
+    else:
+        _fail("SYSTEMD_PROTOCOL_ERROR")
+    for key in inapplicable:
+        if key not in out: out[key] = ""
     if set(out) != set(PROPS): _fail("SYSTEMD_PROTOCOL_ERROR")
     return {key: out[key] for key in PROPS}
 

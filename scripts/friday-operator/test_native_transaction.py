@@ -60,12 +60,17 @@ class Tests(unittest.TestCase):
                 raw=path.read_bytes(); r.update(bytes=len(raw),sha256=hashlib.sha256(raw).hexdigest())
             if typ=='symlink': r['target']=os.readlink(path)
             return r
-        catalog={'repo:original.bin':row(self.original),'repo:empty':row(self.empty,'directory'),
+        catalog={'repo:':row(self.repo,'directory'),'repo:data':row(self.repo/'data','directory'),
+                 'repo:original.bin':row(self.original),'repo:empty':row(self.empty,'directory'),
                  'repo:link':row(self.link,'symlink'),'git:index':row(self.repo/'.git/index')}
         pins={'manifest':'0'*64,'config':'3'*64}; timers={x:{'enabled':i%2==0,'active':i%3==0,'lastTrigger':'n/a'} for i,x in enumerate(LANES)}
         snapshot={'repo':{'head':'0'*40},'source':{'manifest':'0'*64,'pins':1,'exports':1,'liveCommittedExact':True,'closureExact':True,'observedIndexLiveExact':True,'sourceDigest':'4'*64},
                   'config':'3'*64,'pins':{'disk':pins,'loaded':{x:copy.deepcopy(pins) for x in LANES}},'units':{},'timers':timers,
-                  'writers':{'excludedOwnLease':None},'lease':None}
+                  'runtime':{'data':catalog['repo:data']},
+                  'dirty':{'status':{},'entries':{},'untracked':[], 'ignoredCollisions':[],
+                           'aliases':{},'indexSha':'0'*64,'trackedIndexSha':'0'*64,
+                           'stagedDeltaSha':'0'*64,'unstagedDeltaSha':'0'*64},
+                  'writers':{'proc':[],'cgroup':[],'gaps':[],'locks':[],'excludedOwnLease':None},'lease':None}
         receipt={'entries':len(catalog),'snapshotSha256':'','catalogSha256':'','contractGaps':[]}
         observations={'aliases':{},'unitProperties':{},'cgroups':{},'kernelLocks':[]}
         self.cap=Capture(snapshot,catalog,[],receipt,observations)
@@ -113,6 +118,10 @@ class Tests(unittest.TestCase):
         if os.getuid()==0: os.chown(self.producer,self.uid,self.gid)
         with self.assertRaisesRegex(Refused,'LEASE_ORIGINAL_FD_LOST'): self.lease.check(False)
 
+    def test_04b_changed_original_producer_source_refuses(self):
+        self.run_step('guard-acquire'); self.producer.write_bytes(b'foreign')
+        with self.assertRaisesRegex(Refused,'LEASE_ORIGINAL_FD_LOST'): self.lease.check(False)
+
     def test_05_busy_flock_is_bidirectional(self):
         code="import fcntl,os,sys,time; f=os.open(sys.argv[1],os.O_RDONLY); fcntl.flock(f,fcntl.LOCK_EX); print('ready',flush=True); time.sleep(5)"
         kwargs={}
@@ -134,8 +143,14 @@ class Tests(unittest.TestCase):
         o={'transaction':self.tx['id'],'sequence':i['sequence'],'intentSha256':i['intentSha256'],'beforeSubject':i['beforeSubject'],
            'effects':[{'field':'evil','path':'','before':None,'after':1}]}
         with self.assertRaisesRegex(Refused,'OUTCOME_EFFECT_SCOPE'): self.b.predict(self.cap,self.phase,i,o)
-        o['effects']=[{'field':'lease','path':'','before':'wrong','after':None}]
+        o['effects']=copy.deepcopy(i['authority']['effects'])
+        for effect in o['effects']: effect['after']=effect['before']
+        o['effects'][0]['before']='wrong'
         with self.assertRaisesRegex(Refused,'OUTCOME_BEFORE_MISMATCH'): self.b.predict(self.cap,self.phase,i,o)
+        o['effects']=copy.deepcopy(i['authority']['effects'])
+        for effect in o['effects']: effect['after']=effect['before']
+        o['effects'].append(copy.deepcopy(o['effects'][-1]))
+        with self.assertRaisesRegex(Refused,'OUTCOME_EFFECT_SCOPE'): self.b.predict(self.cap,self.phase,i,o)
 
     def test_08_wal_tamper_and_partial_intent_hold(self):
         self.b.intent(self.tx,self.cap,self.phase,'guard-acquire')
@@ -220,8 +235,9 @@ class Tests(unittest.TestCase):
 
     def test_20_intent_seals_exact_effect_scope_and_before_values(self):
         intent=self.b.intent(self.tx,self.cap,self.phase,'guard-acquire')
-        self.assertEqual(intent['authority']['effects'],[
-            {'field':'lease','path':'','before':None}])
+        self.assertEqual([(x['field'],x['path']) for x in intent['authority']['effects']],
+            [('lease',''),('snapshot','writers'),('private_observations','kernelLocks')])
+        self.assertEqual(intent['authority']['desired']['producerPath'],str(self.producer))
         self.assertEqual(intent['authority']['leaseModeBefore'],'none')
         self.assertEqual(intent['authority']['leaseModeAfter'],'guard')
 
@@ -233,7 +249,9 @@ class Tests(unittest.TestCase):
         outcome={'schema':'friday-native-outcome/v1','transaction':self.tx['id'],
                  'sequence':intent['sequence'],'intentSha256':intent['intentSha256'],
                  'kind':'guard-acquire','beforeSubject':intent['beforeSubject'],
-                 'effects':[{'field':'lease','path':'','before':None,'after':lease_value}],
+                 'effects':[{'field':'lease','path':'','before':None,'after':lease_value},
+                            {'field':'snapshot','path':'writers','before':copy.deepcopy(self.cap.snapshot['writers']),'after':copy.deepcopy(self.cap.snapshot['writers'])},
+                            {'field':'private_observations','path':'kernelLocks','before':[],'after':[]}],
                  'proof':{'producer':{'path':'/different'}},'status':'DONE'}
         with self.assertRaisesRegex(Refused,'OUTCOME_PROOF_INVALID'):
             self.b.predict(self.cap,self.phase,intent,outcome)

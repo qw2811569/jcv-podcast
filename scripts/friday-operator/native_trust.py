@@ -525,17 +525,28 @@ def _pure_git_preflight(repo, home, contracts):
     if hooks_stat is not None:
         _need(stat.S_ISDIR(hooks_stat.st_mode) and not stat.S_ISLNK(hooks_stat.st_mode),
               contracts, "GIT_HOOKS_UNSAFE")
+        hooks_fd = None
         try:
-            entries = list(hooks.iterdir())
-        except OSError:
-            _refused(contracts, "GIT_HOOKS_UNSAFE")
-        for hook in entries:
             try:
-                hst = os.lstat(hook)
+                hooks_fd = os.open(hooks, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+                opened_hooks = os.fstat(hooks_fd)
+                _need((hooks_stat.st_dev, hooks_stat.st_ino, hooks_stat.st_mode) ==
+                      (opened_hooks.st_dev, opened_hooks.st_ino, opened_hooks.st_mode),
+                      contracts, "GIT_HOOKS_UNSAFE")
+                entries = os.listdir(hooks_fd)
             except OSError:
                 _refused(contracts, "GIT_HOOKS_UNSAFE")
-            _need(not (stat.S_ISREG(hst.st_mode) and hst.st_mode & 0o111 and
-                       not hook.name.endswith(".sample")), contracts, "GIT_HOOKS_ACTIVE")
+            for name in entries:
+                try:
+                    hst = os.stat(name, dir_fd=hooks_fd, follow_symlinks=False)
+                except OSError:
+                    _refused(contracts, "GIT_HOOKS_UNSAFE")
+                _need(stat.S_ISREG(hst.st_mode), contracts, "GIT_HOOKS_ACTIVE")
+                _need(not (hst.st_mode & 0o111) or name.endswith(".sample"),
+                      contracts, "GIT_HOOKS_ACTIVE")
+        finally:
+            if hooks_fd is not None:
+                os.close(hooks_fd)
 
 
 def _verify_git_target(repo, owner, source, home, contracts):

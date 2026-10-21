@@ -12,6 +12,7 @@ import unittest
 from unittest import mock
 import sys
 import os
+import pwd
 import subprocess
 
 HERE = Path(__file__).resolve().parent
@@ -261,6 +262,77 @@ class NativeCaptureTests(unittest.TestCase):
             reader._ambient_git_configs=lambda: ()
             with self.assertRaisesRegex(collector.Refused,"GIT_HELPER_CONFIGURED"):
                 reader._git_preflight()
+
+    def test_first_git_query_index_inode_and_bytes_replacement_refuses(self):
+        """A one-time A->B replacement cannot become either pass's baseline."""
+        with tempfile.TemporaryDirectory(dir="/tmp") as td:
+            repo=Path(td)/"repo"; repo.mkdir()
+            subprocess.check_call(("git","init","-q"),cwd=repo)
+            (repo/"tracked").write_text("one\n")
+            subprocess.check_call(("git","add","tracked"),cwd=repo)
+            account = (pwd.getpwuid(os.getuid()) if os.getuid() else
+                       next(p for p in pwd.getpwall() if p.pw_uid > 0 and p.pw_gid > 0))
+            if os.geteuid() == 0:
+                for root, dirs, files in os.walk(td):
+                    os.chown(root,account.pw_uid,account.pw_gid)
+                    for f in files: os.chown(Path(root)/f,account.pw_uid,account.pw_gid)
+            cfg={"repo":str(repo),"home":td,
+                 "owner":{"name":account.pw_name,"uid":account.pw_uid,"gid":account.pw_gid}}
+            reader=capture_mod._RealReader(cfg,contracts,{})
+            reader._begin_index_witness()
+            real_run=subprocess.run
+            def mutate_once(*args,**kwargs):
+                result=real_run(*args,**kwargs)
+                index=repo/".git/index"; replacement=repo/".git/index.new"
+                replacement.write_bytes(index.read_bytes()+b"B")
+                if os.geteuid()==0: os.chown(replacement,account.pw_uid,account.pw_gid)
+                os.replace(replacement,index)
+                return result
+            with mock.patch.object(capture_mod.subprocess,"run",side_effect=mutate_once):
+                with self.assertRaisesRegex(collector.Refused,"GIT_INDEX_CHANGED"):
+                    reader._git("status","--porcelain=v1","-z")
+
+    def test_real_private_git_query_is_read_only_with_refresh_disabled(self):
+        with tempfile.TemporaryDirectory(dir="/tmp") as td:
+            repo=Path(td)/"repo"; repo.mkdir()
+            subprocess.check_call(("git","init","-q"),cwd=repo)
+            (repo/"tracked").write_text("one\n")
+            subprocess.check_call(("git","add","tracked"),cwd=repo)
+            account = (pwd.getpwuid(os.getuid()) if os.getuid() else
+                       next(p for p in pwd.getpwall() if p.pw_uid > 0 and p.pw_gid > 0))
+            if os.geteuid() == 0:
+                for root, dirs, files in os.walk(td):
+                    os.chown(root,account.pw_uid,account.pw_gid)
+                    for f in files: os.chown(Path(root)/f,account.pw_uid,account.pw_gid)
+            reader=capture_mod._RealReader(
+                {"repo":str(repo),"home":td,
+                 "owner":{"name":account.pw_name,"uid":account.pw_uid,"gid":account.pw_gid}},
+                contracts,{})
+            reader._begin_index_witness(); before=reader._index_witness
+            self.assertEqual(reader._git("status","--porcelain=v1","-z"),b"A  tracked\x00")
+            reader._check_index_witness()
+            self.assertEqual(reader._index_witness,before)
+
+    def test_reader_projects_only_known_loaded_mixed_type_fields(self):
+        values={k:"x" for k in collector.PROPS}; values["LoadState"]="loaded"
+        def raw_without(*missing):
+            return "".join("%s=%s\n"%(k,v) for k,v in values.items() if k not in missing).encode()
+        timer=capture_mod._project_unit_properties(
+            "known.timer",raw_without("MainPID","ControlGroup"),collector.PROPS,collector.Refused)
+        service=capture_mod._project_unit_properties(
+            "known.service",raw_without("LastTriggerUSec","NextElapseUSecRealtime"),
+            collector.PROPS,collector.Refused)
+        self.assertEqual((timer["MainPID"],timer["ControlGroup"]),("",""))
+        self.assertEqual((service["LastTriggerUSec"],service["NextElapseUSecRealtime"]),("",""))
+        for name,missing in (("known.service",("MainPID",)),("known.timer",("ActiveState",)),
+                             ("known.socket",("MainPID","ControlGroup"))):
+            with self.assertRaises(collector.Refused):
+                capture_mod._project_unit_properties(name,raw_without(*missing),collector.PROPS,
+                                                       collector.Refused)
+        for malformed in (raw_without()+b"Unknown=x\n",raw_without()+b"ActiveState=x\n",b"bad\n"):
+            with self.assertRaises(collector.Refused):
+                capture_mod._project_unit_properties("known.timer",malformed,collector.PROPS,
+                                                       collector.Refused)
 
     def test_real_reader_complete_algorithm_uses_real_git_index_and_current_manifest(self):
         """Synthetic host edges, but real files, Git objects, index and reader."""

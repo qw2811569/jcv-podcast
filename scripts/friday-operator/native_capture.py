@@ -181,6 +181,28 @@ def _catalog_named_file(catalog, key, path, collector):
     catalog[key] = row
 
 
+def _project_unit_properties(name, raw, props, refused):
+    """Strictly project only documented mixed timer/service inapplicability."""
+    row = {}
+    try:
+        lines = raw.decode("utf-8", "strict").splitlines()
+    except UnicodeError as exc:
+        raise refused("UNIT_PROPERTIES_INCOMPLETE") from exc
+    for line in lines:
+        key, sep, value = line.partition("=")
+        _need(sep and key in props and key not in row,
+              "UNIT_PROPERTIES_INCOMPLETE", refused)
+        row[key] = value
+    if row.get("LoadState") == "loaded":
+        _need(name.endswith((".timer", ".service")), "UNIT_TYPE_UNSUPPORTED", refused)
+        inapplicable = (("MainPID", "ControlGroup") if name.endswith(".timer")
+                        else ("LastTriggerUSec", "NextElapseUSecRealtime"))
+        for key in inapplicable:
+            if key not in row: row[key] = ""
+    _need(set(row) == set(props), "UNIT_PROPERTIES_INCOMPLETE", refused)
+    return {key: row[key] for key in props}
+
+
 class _RealReader:
     """A real, read-only host observer (no values are copied from baseline)."""
     def __init__(self, config, contracts, release):
@@ -259,7 +281,7 @@ class _RealReader:
                "HOME": self.c["home"], "GIT_OPTIONAL_LOCKS": "0",
                "GIT_TERMINAL_PROMPT": "0", "PYTHONDONTWRITEBYTECODE": "1"}
         env.update(GIT_CONFIG_NOSYSTEM="1", GIT_CONFIG_GLOBAL="/dev/null")
-        cmd = ("/usr/bin/git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
+        cmd = ("/usr/bin/git", "--no-optional-locks", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
                "-c", "filter.lfs.required=false", "-c", "diff.external=", *args)
         owner = self.c["owner"]
         _need(type(owner["uid"]) is int and type(owner["gid"]) is int and
@@ -282,8 +304,30 @@ class _RealReader:
                                check=False, preexec_fn=child_setup)
         except (OSError, subprocess.SubprocessError) as exc:
             raise self.contracts.Refused("GIT_READER_FAILED") from exc
+        # Every Git invocation is a potentially helper-capable boundary.  Bind
+        # it to the index that existed before the first invocation, rather than
+        # allowing a first-query A->B refresh/replacement to become our sample.
+        if hasattr(self, "_index_witness"):
+            self._check_index_witness()
         _need(p.returncode in ok, "GIT_READER_FAILED", self.contracts.Refused)
         return p
+
+    def _begin_index_witness(self):
+        path = self.repo / ".git" / "index"
+        raw = self._read(path)
+        row = self.contracts.collector.inventory(path)[""]
+        _need(row.get("type") == "file", "GIT_INDEX_UNSAFE", self.contracts.Refused)
+        self._index_witness = (path, raw, row)
+
+    def _check_index_witness(self):
+        path, raw, row = self._index_witness
+        try:
+            now_raw = self._read(path)
+            now_row = self.contracts.collector.inventory(path)[""]
+        except (FileNotFoundError, OSError) as exc:
+            raise self.contracts.Refused("GIT_INDEX_CHANGED") from exc
+        _need(now_raw == raw and now_row == row, "GIT_INDEX_CHANGED",
+              self.contracts.Refused)
 
     def _git(self, *args, ok=(0,)):
         return self._git_result(*args, ok=ok).stdout
@@ -455,11 +499,11 @@ class _RealReader:
                 if tok and tok[0] == "●": tok=tok[1:]
                 if tok: names.add(tok[0])
         for name in sorted(names):
-            argv=["show",name]
+            argv=["show",name,"--all"]
             for key in C.PROPS: argv += ["-p",key]
-            row=dict(x.split("=",1) for x in self._systemctl(*argv).decode().splitlines() if "=" in x)
-            _need(set(C.PROPS) <= set(row), "UNIT_PROPERTIES_INCOMPLETE", self.contracts.Refused)
-            props[name]={k:row[k] for k in C.PROPS}
+            row=_project_unit_properties(name, self._systemctl(*argv), C.PROPS,
+                                         self.contracts.Refused)
+            props[name]=row
             for p in ([row["FragmentPath"]] if row["FragmentPath"] else []) + shlex.split(row["DropInPaths"]):
                 _need("unit:"+p in catalog, "UNIT_FRAGMENT_UNOBSERVED", self.contracts.Refused)
             if row["LoadState"] != "not-found":
@@ -491,6 +535,7 @@ class _RealReader:
                 return ([],[],{}), [str(exc)]
 
         def sample():
+            self._begin_index_witness()
             identity_start={}; local_gaps=[]
             try: identity_start=self._metadata()
             except Exception: local_gaps.append("METADATA_UNAVAILABLE")
@@ -518,8 +563,8 @@ class _RealReader:
             tracked=self._git("ls-files","-z","--stage")
             untracked=[x for x in self._git("ls-files","--others","--exclude-standard","-z").decode("utf8","surrogateescape").split("\0") if x]
             ignored=[x for x in self._git("ls-files","--others","--ignored","--exclude-standard","-z").decode("utf8","surrogateescape").split("\0") if x]
-            staged=self._git("diff","--cached","--binary","--no-ext-diff","--no-textconv","HEAD","--")
-            unstaged=self._git("diff","--binary","--no-ext-diff","--no-textconv","--")
+            staged=self._git("diff-index","--cached","-p","--binary","--no-ext-diff","HEAD","--")
+            unstaged=self._git("diff-files","-p","--binary","--no-ext-diff","--")
             head=self._git("rev-parse","HEAD").decode().strip(); origin=self._git("remote","get-url","origin").decode().strip()
             expanded=set(status)
             for path in tuple(status):
@@ -546,14 +591,12 @@ class _RealReader:
             source,_current_rows=self._current_source(catalog,head,phase)
             descendant=self._git_result("merge-base","--is-ancestor",head,self._target,
                                         ok=(0,1)).returncode==0
-            # Snapshot the raw index only after every Git query.  Although all
-            # queries disable optional locks, this ordering also detects an
-            # implementation that unexpectedly refreshes the index: the next
-            # complete pass must see these exact final bytes and inode.
-            index_path=Path(self._git("rev-parse","--git-path","index").decode().strip())
-            if not index_path.is_absolute(): index_path=repo/index_path
-            rawindex=self._read(index_path)
-            catalog["git:index"]={**C.inventory(index_path)[""],
+            # Preserve the pre-first-Git index as the sample and check it once
+            # more at the end; per-query checks above prevent absorbing a
+            # one-time bytes or inode replacement in either complete pass.
+            self._check_index_witness()
+            index_path,rawindex,index_row=self._index_witness
+            catalog["git:index"]={**index_row,
                 "pathSha256":hashlib.sha256(str(index_path).encode()).hexdigest()}
             dirty["indexSha"]=hashlib.sha256(rawindex).hexdigest()
             lease=self._observed_lease(phase["lease"])
@@ -566,6 +609,8 @@ class _RealReader:
             except Exception: local_gaps.append("METADATA_UNAVAILABLE_END")
             if identity_start and identity_end:
                 _need(identity_start==identity_end==self.c["identity"],"WRONG_HOST",self.contracts.Refused)
+            self._check_index_witness()
+            del self._index_witness
             return (catalog,dirty,head,origin,props,loaded,timers,services,shared,
                     identity_end or identity_start,before,after,local_gaps,configraw,pinraw,
                     protected,runtime,source,lease,filesystem,descendant)
