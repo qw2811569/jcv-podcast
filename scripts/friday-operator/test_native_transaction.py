@@ -363,6 +363,16 @@ class Tests(unittest.TestCase):
         projected,_=self.b.predict(self.cap,self.phase,intent,outcome)
         self.assertEqual(projected.private_catalog[key],after)
 
+    def test_combined_timer_change_refuses_before_either_manager_call(self):
+        lane=OLD_LANES[0]
+        self.cap.snapshot['timers'][lane].update(enabled=False,active=False)
+        def unexpected(*args,**kwargs):
+            self.fail('combined request reached a native manager helper')
+        helper=types.SimpleNamespace(run_unit_file_change=unexpected,run_timer_job=unexpected)
+        self.b.contracts=types.SimpleNamespace(**vars(contracts),native_systemd=helper)
+        with self.assertRaisesRegex(Refused,'TIMER_COMBINED_MUTATION_UNSUPPORTED'):
+            self.b._timer(self.cap,{'kind':'timer','lane':lane,'enabled':True,'active':True})
+
     def test_23_timer_helper_receives_full_unit_properties(self):
         # The job is SYNTHETIC; the real twelve-field pure consumer is used.
         spec=importlib.util.spec_from_file_location('transaction_systemd_fixture',HERE/'native_systemd.py')

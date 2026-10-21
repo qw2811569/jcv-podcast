@@ -1917,6 +1917,11 @@ class NativeBackend:
         unit="jcv-podcast-"+lane+".timer"
         if before["enabled"]==action["enabled"] and before["active"]==action["active"]:
             return {"unit":unit,"noop":True,"sourceSha256":None,"fileOperation":None,"files":None}
+        # A file-state operation and an activation job need separate complete
+        # boundaries. Refuse the combined request before either native call.
+        self._need(not (before["enabled"]!=action["enabled"] and
+                        before["active"]!=action["active"]),
+                   "TIMER_COMBINED_MUTATION_UNSUPPORTED")
         properties=doc["private_observations"]["unitProperties"].get(unit)
         helper=getattr(self.contracts,"native_systemd",None)
         self._need(helper is not None and type(properties) is dict and set(properties)==set(helper.PROPS),

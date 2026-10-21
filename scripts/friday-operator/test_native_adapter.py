@@ -123,6 +123,47 @@ class NativeTests(unittest.TestCase):
         with self.assertRaisesRegex(n.Refused,"OUTCOME_SEQUENCE_INVALID"):
             session._replay({'id':'a'*64},cap,phase,result)
 
+    def test_empty_held_prefix_is_identity_and_empty_done_is_rejected(self):
+        cap=complete_capture(); phase=n._phase(n.capture_document(cap),'R',0)
+        session=n.NativeSession(config={},release={'id':'R'},plan=self.plan(),request={},
+            gate=object(),collector=object(),backend=object())
+        result={'expected':cap,'phase':phase,'outcomes':[],'status':'HELD_REQUIRES_OWNER'}
+        self.assertEqual(session._replay({'id':'a'*64},cap,phase,result),(cap,phase))
+        with self.assertRaisesRegex(n.Refused,'STEP_RESULT_INVALID'):
+            session._replay({'id':'a'*64},cap,phase,{**result,'status':'DONE'})
+        changed=copy.deepcopy(cap); changed.snapshot['protected']['foreign']='f'*64
+        changed.receipt['snapshotSha256']=n._guard._digest(changed.snapshot)
+        with self.assertRaisesRegex(n.Refused,'STEP_REPLAY_MISMATCH'):
+            session._replay({'id':'a'*64},cap,phase,{**result,'expected':changed})
+        with self.assertRaisesRegex(n.Refused,'STEP_REPLAY_MISMATCH'):
+            session._replay({'id':'a'*64},cap,phase,{**result,'expected':None,'phase':None})
+
+    def test_held_prefix_is_verified_before_restore_returns_held(self):
+        cap=complete_capture(); phase=n._phase(n.capture_document(cap),'R',0)
+        intent={'schema':'friday-native-intent/v1','transaction':'a'*64,'sequence':1,
+                'kind':'fixture','action':'fixture','beforeSubject':phase['expectedCaptureSubject']}
+        intent['intentSha256']=n._guard._digest(intent)
+        class Backend:
+            calls=0
+            def read_intent(self,tx,seq,digest): return copy.deepcopy(intent)
+            def predict(self,expected,old,approved,outcome):
+                self.calls+=1; return expected,{**old,'sequence':approved['sequence']}
+        backend=Backend()
+        session=n.NativeSession(config={},release={'id':'R'},plan=self.plan(),request={},
+            gate=object(),collector=object(),backend=backend)
+        outcome={'schema':'friday-native-outcome/v1','transaction':'a'*64,'sequence':1,
+            'intentSha256':intent['intentSha256'],'kind':'fixture','beforeSubject':phase['expectedCaptureSubject'],
+            'effects':[],'proof':{},'status':'DONE'}
+        result={'expected':cap,'phase':{**phase,'sequence':1},'outcomes':[outcome],
+                'status':'HELD_REQUIRES_OWNER'}
+        self.assertEqual(session._finish_restore('a'*64,{'expected':cap,'phase':phase},
+            result,object(),object()),{'status':'HELD_REQUIRES_OWNER','transaction':'a'*64})
+        self.assertEqual(backend.calls,1)
+        bad=copy.deepcopy(result); bad['outcomes'][0]['intentSha256']='0'*64
+        with self.assertRaisesRegex(n.Refused,'SEALED_INTENT_BINDING_INVALID'):
+            session._finish_restore('a'*64,{'expected':cap,'phase':phase},bad,object(),object())
+        self.assertEqual(backend.calls,1)
+
     def test_capture_full_requires_canonical_complete_five_field_capture(self):
         cap=complete_capture()
         class Collector:

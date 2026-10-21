@@ -226,7 +226,9 @@ class NativeSession:
     def _replay(self,tx,before,phase,result):
         need(type(result) is dict and set(result) == {'expected','phase','outcomes','status'} and
              result['status'] in ('DONE','HELD_REQUIRES_OWNER') and
-             type(result['outcomes']) is list and bool(result['outcomes']), 'STEP_RESULT_INVALID')
+             type(result['outcomes']) is list and
+             (bool(result['outcomes']) or result['status']=='HELD_REQUIRES_OWNER'),
+             'STEP_RESULT_INVALID')
         expected,projected,last=before,phase,phase['sequence']
         for outcome in result['outcomes']:
             need(type(outcome) is dict and set(outcome) == {'schema','transaction','sequence',
@@ -247,7 +249,8 @@ class NativeSession:
                  'SEALED_INTENT_BINDING_INVALID')
             expected,projected=self.backend.predict(expected,projected,intent,outcome); last+=1
             _complete(expected); _phase_matches(capture_document(expected),projected,self.release['id'])
-        need(_freeze(capture_document(expected))==_freeze(capture_document(result['expected'])) and
+        need(result['expected'] is not None and result['phase'] is not None and
+             _freeze(capture_document(expected))==_freeze(capture_document(result['expected'])) and
              _freeze(projected)==_freeze(result['phase']),'STEP_REPLAY_MISMATCH')
         return expected,projected
 
@@ -306,9 +309,12 @@ class NativeSession:
         return history
 
     def _finish_restore(self, transaction, history, result, permit, lease):
-        if result['status'] != 'DONE': return self._held(transaction)
+        if (result.get('status') == 'HELD_REQUIRES_OWNER' and not result.get('outcomes') and
+                result.get('expected') is None and result.get('phase') is None):
+            return self._held(transaction)
         expected, phase = self._replay({'id':transaction}, history['expected'],
                                        history['phase'], result)
+        if result['status'] != 'DONE': return self._held(transaction)
         _Boundary(self).check(expected, phase, permit, lease, 'restored', lease_mode='released')
         target = self.backend.derive_restore_target(transaction, history)
         need(_guard._semantic(capture_document(expected)) ==
@@ -350,8 +356,8 @@ class NativeSession:
             for action in actions:
                 self._check_frozen(permit); before,old=expected,phase
                 result=self.backend.step(tx,expected,phase,action,{'apply':permit},lease,boundary)
-                if result['status'] != 'DONE': return self._held(tx['id'])
                 expected,phase=self._replay(tx,before,old,result)
+                if result['status'] != 'DONE': return self._held(tx['id'])
             boundary.check(expected,phase,permit,lease,'final',lease_mode='released')
             self._final(expected,phase)
             self.backend.close_originals()

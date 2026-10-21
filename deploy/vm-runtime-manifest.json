@@ -1887,7 +1887,7 @@
     },
     {
       "path": "scripts/friday-operator/NATIVE-SOURCE.json",
-      "sha256": "21a1b382e122e21aa603131ab66aacb9c3d822511e3436af056e6e5bd128af9a"
+      "sha256": "0ddb6792dba253be6a1f93e8b917c1369cdc95e8d7566db20750f31e7cc64dec"
     },
     {
       "path": "scripts/friday-operator/SOURCE.json",
@@ -1895,7 +1895,7 @@
     },
     {
       "path": "scripts/friday-operator/native_adapter.py",
-      "sha256": "752e188b597a5ba1d6e9d2e22678940977584682fbe255f57692a016834c5dbf"
+      "sha256": "55c90e89abe30c79562b7da25419c50f0e0b3a760e3b079964e18cbf71a2b145"
     },
     {
       "path": "scripts/friday-operator/native_capture.py",
@@ -1911,7 +1911,7 @@
     },
     {
       "path": "scripts/friday-operator/native_transaction.py",
-      "sha256": "cd9b0a2e139047b82ad5b5c474bbf54211cc30b7e28f228634953299c38a7801"
+      "sha256": "60f471e80c6953feaf2178c1a9b45c1422c9f902783b5989b073494d6bba75cf"
     },
     {
       "path": "scripts/friday-operator/native_trust.py",
