@@ -815,7 +815,7 @@
     },
     {
       "path": "podcast/tools/lib/forecast-role-rendered-text.mjs",
-      "sha256": "32bc82ba714485b82297b1f4cf5ed8d16cf24eefc38c677f2ae4f6abc77a6664"
+      "sha256": "8a2649753b48ab3f49633eaed3d3f66af08bf74cfc6f08032475e852c5d681d7"
     },
     {
       "path": "podcast/tools/lib/forecast-role-stock-codes.mjs",
