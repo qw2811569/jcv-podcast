@@ -1,0 +1,590 @@
+"""Root-custodied release evidence verification for the native Friday operator.
+
+This module deliberately contains no deployment mechanism.  It turns an exact,
+independently-owned host policy and release descriptor into data, and only then
+into the already canonical R13 ``Permit`` supplied by the composition root.
+"""
+from __future__ import annotations
+
+import copy
+import datetime as _datetime
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import re
+import stat
+import subprocess
+import time
+
+
+HOST_CONFIG_PATH = "/etc/jcv-podcast/friday-host.json"
+MAX_DOCUMENT = 64 * 1024 * 1024
+SHA64 = re.compile(r"[0-9a-f]{64}\Z")
+SHA40 = re.compile(r"[0-9a-f]{40}\Z")
+SAFE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}\Z")
+HOST_KEYS = set("schema repo home owner identity origin shared sharedHelper peerReceipt peerMaxAgeSec unitDirs unitInstallDir pinFile configPath producer markerPath protected aliases vaultRoot releaseRefs".split())
+RELEASE_KEYS = set("schema id scope notBeforeUtc notAfterUtc permitTtlSec hostConfigSha256 planFileSha256 planDigest reviewedPlanRef baselineRef baselineSemanticSha256 source targetConfigRef unitRefs ci reviews recovery".split())
+REF_KEYS = {"path", "bytes", "sha256"}
+SOURCE_KEYS = set("head tree artifactRef manifestRef pins exports rows nativeRows sourceManifestRef".split())
+CI_KEYS = set("runRefs jobRefs checkoutRefs treeRefs logRefs workflowRefs requiredJobs requiredCommands pythonCounts allowedSkipCase".split())
+REVIEW_KEYS = set("subjectRef aggregateRef reportRefs launcherRefs rawReportRefs appDeltaRefs".split())
+RECOVERY_KEYS = {"allowed", "notAfterUtc", "scope"}
+UNITS = {"jcv-podcast-friday-cards-deadline.timer", "jcv-podcast-biaotai-preview.timer", "jcv-podcast-postclose.timer"}
+REQUIRED_SUITES = {"test:ci", "test:friday-cards", "test:bug45", "operator"}
+ALLOWED_SKIP = "EP65_FLOW_REAL_EP63_ROOT"
+P3_ORIGIN = "https://github.com/qw2811569/jcv-podcast.git"
+
+
+def _refused(contracts, code):
+    raise contracts.Refused(code)
+
+
+def _need(ok, contracts, code):
+    if not ok:
+        _refused(contracts, code)
+
+
+def _encode(value, contracts):
+    try:
+        # guard encoding is authoritative, including ensure_ascii behaviour.
+        copied = contracts.guard._copy(value)
+        return json.dumps(copied, sort_keys=True, separators=(",", ":"),
+                          ensure_ascii=True, allow_nan=False).encode()
+    except (TypeError, ValueError, OverflowError, RecursionError):
+        _refused(contracts, "INVALID_JSON_SCOPE")
+
+
+def _digest(value, contracts):
+    return contracts.guard._digest(value)
+
+
+def _strict_json(raw, contracts):
+    def unique(pairs):
+        result = {}
+        for key, value in pairs:
+            _need(type(key) is str and key not in result, contracts, "DUPLICATE_JSON_KEY")
+            result[key] = value
+        return result
+    try:
+        value = json.loads(raw, object_pairs_hook=unique,
+                           parse_constant=lambda _x: _refused(contracts, "NONFINITE_JSON"))
+        _encode(value, contracts)
+        return value
+    except contracts.Refused:
+        raise
+    except (UnicodeError, ValueError, TypeError, RecursionError, OverflowError):
+        _refused(contracts, "INVALID_JSON")
+
+
+def _utc(value, contracts, code="UTC_TIMESTAMP_INVALID"):
+    _need(type(value) is str and value.endswith("Z"), contracts, code)
+    try:
+        parsed = _datetime.datetime.fromisoformat(value[:-1] + "+00:00")
+    except ValueError:
+        _refused(contracts, code)
+    _need(parsed.tzinfo is not None, contracts, code)
+    return parsed.timestamp()
+
+
+def _absolute(value, contracts):
+    _need(type(value) is str and value.startswith("/") and "\0" not in value,
+          contracts, "ABSOLUTE_PATH_REQUIRED")
+    path = Path(value)
+    _need(str(path) == value and not any(p in ("", ".", "..") for p in path.parts[1:]),
+          contracts, "PATH_ALIAS")
+    return path
+
+
+def _safe_rel(value, contracts):
+    _need(type(value) is str and value and not value.startswith("/") and "\\" not in value
+          and not any(ord(c) < 32 for c in value), contracts, "UNSAFE_RELATIVE_PATH")
+    _need(all(p not in ("", ".", "..") for p in value.split("/")), contracts,
+          "UNSAFE_RELATIVE_PATH")
+    return value
+
+
+def _secure_parents(path, contracts, *, include=True):
+    nodes = [path, *path.parents] if include else list(path.parents)
+    for node in nodes:
+        try:
+            st = os.lstat(node)
+        except OSError:
+            _refused(contracts, "CUSTODY_PATH_MISSING")
+        _need(not stat.S_ISLNK(st.st_mode), contracts, "CUSTODY_SYMLINK")
+        _need(st.st_uid == 0 and not (st.st_mode & 0o022), contracts, "CUSTODY_WRITABLE_OR_NOT_ROOT")
+
+
+def _read_regular(path, contracts, *, expected=None):
+    path = _absolute(str(path), contracts)
+    _secure_parents(path, contracts, include=False)
+    directory = os.open("/", os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        for component in path.parts[1:-1]:
+            nxt = os.open(component, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                          dir_fd=directory)
+            os.close(directory)
+            directory = nxt
+        fd = os.open(path.name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
+                     dir_fd=directory)
+        with os.fdopen(fd, "rb") as stream:
+            before = os.fstat(stream.fileno())
+            _need(stat.S_ISREG(before.st_mode) and before.st_uid == 0 and
+                  not (before.st_mode & 0o022), contracts, "CUSTODY_FILE_INVALID")
+            _need(before.st_size <= MAX_DOCUMENT, contracts, "CUSTODY_FILE_OVERSIZE")
+            raw = stream.read(MAX_DOCUMENT + 1)
+            after = os.fstat(stream.fileno())
+            witness = (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns,
+                       before.st_mode, before.st_uid, before.st_gid)
+            _need(witness == (after.st_dev, after.st_ino, after.st_size, after.st_mtime_ns,
+                              after.st_mode, after.st_uid, after.st_gid), contracts,
+                  "CUSTODY_READ_RACE")
+    except contracts.Refused:
+        raise
+    except OSError:
+        _refused(contracts, "CUSTODY_READ_FAILED")
+    finally:
+        os.close(directory)
+    if expected is not None:
+        _need(set(expected) == REF_KEYS and type(expected["bytes"]) is int and
+              expected["bytes"] >= 0 and SHA64.fullmatch(expected["sha256"] or "") and
+              expected["path"] == str(path), contracts, "REF_SCHEMA")
+        _need(len(raw) == expected["bytes"] and hashlib.sha256(raw).hexdigest() == expected["sha256"],
+              contracts, "REF_DRIFT")
+    return raw, witness
+
+
+class _Custodied(dict):
+    """Data receiver with non-serialised read witnesses."""
+    def __deepcopy__(self, memo):
+        result = type(self)(copy.deepcopy(dict(self), memo))
+        result._private = copy.deepcopy(self._private, memo)
+        return result
+
+
+def _policy(config, contracts):
+    value = copy.deepcopy(dict(config))
+    value.pop("releaseRefs", None)
+    return value
+
+
+def load_host_config(*, contracts):
+    """Read the sole host policy path through root-owned, no-follow custody."""
+    raw, witness = _read_regular(Path(HOST_CONFIG_PATH), contracts)
+    doc = _strict_json(raw, contracts)
+    _need(type(doc) is dict and set(doc) == HOST_KEYS and doc["schema"] == "friday-native-host/v1",
+          contracts, "HOST_CONFIG_SCHEMA")
+    for name in ("repo", "home", "unitInstallDir", "pinFile", "configPath", "markerPath", "vaultRoot"):
+        _absolute(doc[name], contracts)
+    owner = doc["owner"]
+    _need(type(owner) is dict and set(owner) == {"name", "uid", "gid"} and
+          type(owner["name"]) is str and owner["name"] and type(owner["uid"]) is int and
+          type(owner["gid"]) is int and owner["uid"] > 0 and owner["gid"] > 0,
+          contracts, "HOST_OWNER_INVALID")
+    _need(type(doc["unitDirs"]) is list and doc["unitDirs"] and len(set(doc["unitDirs"])) == len(doc["unitDirs"]),
+          contracts, "HOST_UNIT_DIRS_INVALID")
+    for item in doc["unitDirs"] + doc["aliases"]:
+        _absolute(item, contracts)
+    _need(type(doc["aliases"]) is list and len(set(doc["aliases"])) == len(doc["aliases"]),
+          contracts, "HOST_ALIASES_INVALID")
+    _need(doc["origin"] == P3_ORIGIN, contracts, "HOST_ORIGIN_INVALID")
+    _need(type(doc["identity"]) is dict and set(doc["identity"]) == {"name", "project", "instanceId"}
+          and all(type(x) is str and x for x in doc["identity"].values()), contracts, "HOST_IDENTITY_INVALID")
+    _need(type(doc["shared"]) is dict and set(doc["shared"]) == {"revision", "stateSha256"}
+          and type(doc["shared"]["revision"]) is str and doc["shared"]["revision"] and
+          SHA64.fullmatch(doc["shared"]["stateSha256"] or ""), contracts, "HOST_SHARED_INVALID")
+    _need(type(doc["peerMaxAgeSec"]) is int and not isinstance(doc["peerMaxAgeSec"], bool)
+          and 0 < doc["peerMaxAgeSec"] <= 86400, contracts, "HOST_PEER_AGE_INVALID")
+    _need(type(doc["protected"]) is dict and len(doc["protected"]) == 6 and
+          all(_safe_rel(k, contracts) and SHA64.fullmatch(v or "") for k, v in doc["protected"].items()),
+          contracts, "HOST_PROTECTED_INVALID")
+    _need(type(doc["releaseRefs"]) is dict and doc["releaseRefs"], contracts, "HOST_RELEASE_REFS_INVALID")
+    for rid, ref in doc["releaseRefs"].items():
+        _need(SAFE_ID.fullmatch(rid or "") is not None, contracts, "RELEASE_ID_INVALID")
+        _validate_ref(ref, Path(doc["vaultRoot"]), contracts)
+    for name in ("sharedHelper", "peerReceipt"):
+        _validate_ref(doc[name], None, contracts)
+    _need(type(doc["producer"]) is dict and set(doc["producer"]) == REF_KEYS,
+          contracts, "HOST_PRODUCER_INVALID")
+    expected_producer = str(Path(doc["repo"]) / "podcast/.tmp/post-close/producer.lock")
+    _need(doc["producer"]["path"] == expected_producer and
+          doc["markerPath"] == str(Path(doc["repo"]) / "podcast/data/.production-tick.lock"),
+          contracts, "HOST_LOCK_PATH_INVALID")
+    vault = Path(doc["vaultRoot"])
+    _secure_parents(vault, contracts)
+    vst = os.lstat(vault)
+    _need(stat.S_ISDIR(vst.st_mode) and stat.S_IMODE(vst.st_mode) == 0o700,
+          contracts, "VAULT_CUSTODY_INVALID")
+    try:
+        rst, hst = os.stat(doc["repo"]), os.stat(doc["home"])
+    except OSError:
+        _refused(contracts, "HOST_OWNER_PATH_MISSING")
+    _need(rst.st_uid == owner["uid"] and hst.st_uid == owner["uid"] and
+          rst.st_gid == owner["gid"] and hst.st_gid == owner["gid"], contracts, "HOST_OWNER_PATH_INVALID")
+    scopes = [Path(doc["repo"]), Path(doc["home"]), Path(doc["unitInstallDir"]),
+              Path(doc["pinFile"]), Path(doc["configPath"]), *map(Path, doc["aliases"])]
+    _need(all(vault != p and vault not in p.parents and p not in vault.parents for p in scopes),
+          contracts, "VAULT_SCOPE_OVERLAP")
+    _need(os.stat(vault).st_dev == os.stat(doc["repo"]).st_dev, contracts, "VAULT_FILESYSTEM_MISMATCH")
+    result = _Custodied(copy.deepcopy(doc))
+    result._private = {"path": HOST_CONFIG_PATH, "rawSha256": hashlib.sha256(raw).hexdigest(),
+                       "witness": witness, "policySha256": _digest(_policy(doc, contracts), contracts)}
+    return copy.deepcopy(result)
+
+
+def _validate_ref(ref, vault, contracts):
+    _need(type(ref) is dict and set(ref) == REF_KEYS and type(ref["bytes"]) is int and
+          ref["bytes"] >= 0 and ref["bytes"] <= MAX_DOCUMENT and
+          SHA64.fullmatch(ref["sha256"] or "") is not None, contracts, "REF_SCHEMA")
+    path = _absolute(ref["path"], contracts)
+    if vault is not None:
+        try:
+            path.relative_to(vault)
+        except ValueError:
+            _refused(contracts, "REF_OUTSIDE_VAULT")
+        _need(path != vault, contracts, "REF_OUTSIDE_VAULT")
+    return path
+
+
+def _read_ref(ref, vault, contracts, observed):
+    path = _validate_ref(ref, vault, contracts)
+    raw, witness = _read_regular(path, contracts, expected=ref)
+    key = str(path)
+    frozen = (copy.deepcopy(ref), witness)
+    _need(key not in observed or observed[key] == frozen, contracts, "REF_SUBSTITUTION")
+    observed[key] = frozen
+    return raw
+
+
+def _doc_ref(ref, vault, contracts, observed):
+    value = _strict_json(_read_ref(ref, vault, contracts, observed), contracts)
+    _need(type(value) is dict, contracts, "REF_JSON_OBJECT_REQUIRED")
+    return value
+
+
+def _plan_data(plan, contracts):
+    _need(isinstance(plan, contracts.Plan), contracts, "PLAN_TYPE")
+    fields = tuple(getattr(plan, "__dataclass_fields__", {}).keys())
+    _need(fields, contracts, "PLAN_SCHEMA")
+    result = {}
+    for key in fields:
+        value = getattr(plan, key)
+        result[key] = list(value) if key == "changed_paths" else copy.deepcopy(value)
+    _encode(result, contracts)
+    _need(type(result.get("backup_upper_bytes")) is int and result["backup_upper_bytes"] >= 0 and
+          type(result.get("deadline_enabled")) is bool and type(result.get("deadline_active")) is bool,
+          contracts, "PLAN_FIELD_TYPE")
+    _need(type(result.get("changed_paths")) is list and len(result["changed_paths"]) == len(set(result["changed_paths"]))
+          and all(_safe_rel(p, contracts) for p in result["changed_paths"]), contracts, "PLAN_CHANGED_PATHS")
+    _need(type(result.get("unit_shas")) is dict and set(result["unit_shas"]) == UNITS and
+          all(SHA64.fullmatch(v or "") for v in result["unit_shas"].values()), contracts, "PLAN_UNITS")
+    for key in ("package_sha", "operator_sha", "reviewed_plan_sha", "target_config"):
+        _need(SHA64.fullmatch(result.get(key, "")) is not None, contracts, "PLAN_SHA")
+    _need(SHA40.fullmatch(result.get("target", "")) is not None, contracts, "PLAN_TARGET")
+    return result
+
+
+def _rows(rows, contracts):
+    _need(type(rows) is list and rows, contracts, "SOURCE_ROWS_EMPTY")
+    result = {}
+    for row in rows:
+        _need(type(row) is dict and set(row) == {"path", "bytes", "sha256", "mode", "type", "blob"},
+              contracts, "SOURCE_ROW_SCHEMA")
+        path = _safe_rel(row["path"], contracts)
+        _need(path not in result and type(row["bytes"]) is int and row["bytes"] >= 0 and
+              SHA64.fullmatch(row["sha256"] or "") and row["mode"] in ("100644", "100755") and
+              row["type"] == "blob" and SHA40.fullmatch(row["blob"] or ""), contracts, "SOURCE_ROW_INVALID")
+        result[path] = row
+    return result
+
+
+def _verify_source(source, config, vault, contracts, observed):
+    _need(type(source) is dict and set(source) == SOURCE_KEYS and SHA40.fullmatch(source["head"] or "")
+          and SHA40.fullmatch(source["tree"] or ""), contracts, "SOURCE_SCHEMA")
+    rows = _rows(source["rows"], contracts)
+    native = _rows(source["nativeRows"], contracts)
+    _need(set(native) <= set(rows), contracts, "NATIVE_CLOSURE_NOT_IN_SOURCE")
+    artifact = _doc_ref(source["artifactRef"], vault, contracts, observed)
+    _need(artifact.get("target") == source["head"] and artifact.get("tree") == source["tree"] and
+          artifact.get("rows") == source["rows"], contracts, "SOURCE_ARTIFACT_MISMATCH")
+    manifest = _doc_ref(source["manifestRef"], vault, contracts, observed)
+    mrows = manifest.get("files")
+    _need(type(mrows) is list and len(mrows) == source["pins"], contracts, "RUNTIME_MANIFEST_COUNT")
+    mindex = {r.get("path"): r for r in mrows if type(r) is dict}
+    _need(len(mindex) == len(mrows), contracts, "RUNTIME_MANIFEST_DUPLICATE")
+    for path, row in mindex.items():
+        _need(path in rows and row.get("sha256") == rows[path]["sha256"] and
+              ("bytes" not in row or row["bytes"] == rows[path]["bytes"]), contracts,
+              "RUNTIME_MANIFEST_DRIFT")
+    sman = _strict_json(_read_ref(source["sourceManifestRef"], vault, contracts, observed), contracts)
+    _need(type(sman) is dict and sman.get("nativeAllowed") is False and sman.get("formal") is False and
+          type(sman.get("files")) is list and len(sman["files"]) == 28, contracts, "ORIGINAL_SOURCE_MANIFEST")
+    original = {r.get("path") for r in sman["files"] if type(r) is dict}
+    required_native = {"native_entry.py", "native_adapter.py", "native_trust.py", "native_capture.py", "native_transaction.py"}
+    native_names = set(native)
+    _need(all(any(p == name or p.endswith("/" + name) for p in native_names)
+              for name in required_native) and
+          all(any(p == name or p.endswith("/source/" + name) for p in native_names)
+              for name in original), contracts, "NATIVE_IMPORT_CLOSURE")
+    repo = Path(config["repo"])
+    for path, row in rows.items():
+        target = repo / path
+        try:
+            raw = target.read_bytes()
+            mode = "100755" if os.stat(target, follow_symlinks=False).st_mode & 0o111 else "100644"
+        except OSError:
+            _refused(contracts, "SOURCE_FILE_MISSING")
+        blob = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+        _need(len(raw) == row["bytes"] and hashlib.sha256(raw).hexdigest() == row["sha256"] and
+              mode == row["mode"] and blob == row["blob"], contracts, "SOURCE_IMPORT_DRIFT")
+    # Object existence and the complete approved tree are checked locally.  No
+    # remote/fetch is accepted as a substitute for already-present objects.
+    owner = config["owner"]
+    def demote():
+        os.setgroups([])
+        os.setgid(owner["gid"])
+        os.setuid(owner["uid"])
+    env = {"PATH": "/usr/bin:/bin", "HOME": config["home"], "LANG": "C", "LC_ALL": "C",
+           "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0"}
+    try:
+        proc = subprocess.run(["/usr/bin/git", "-C", str(repo), "rev-parse", source["head"] + "^{tree}"],
+                              stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                              env=env, close_fds=True, check=False, timeout=30,
+                              preexec_fn=demote if os.geteuid() == 0 else None)
+        _need(proc.returncode == 0 and proc.stdout.strip().decode("ascii") == source["tree"],
+              contracts, "GIT_TARGET_TREE_MISMATCH")
+        tree = subprocess.run(["/usr/bin/git", "-C", str(repo), "ls-tree", "-rz", "--full-tree", source["head"]],
+                              stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                              env=env, close_fds=True, check=False, timeout=30,
+                              preexec_fn=demote if os.geteuid() == 0 else None)
+        _need(tree.returncode == 0, contracts, "GIT_TREE_UNAVAILABLE")
+        actual = {}
+        for record in tree.stdout.split(b"\0"):
+            if not record: continue
+            meta, name = record.split(b"\t", 1)
+            mode, typ, blob = meta.decode("ascii").split()
+            actual[name.decode("utf-8")] = (mode, typ, blob)
+        _need(set(rows) == set(actual) and all(actual[p] == (r["mode"], r["type"], r["blob"])
+              for p, r in rows.items()), contracts, "GIT_FULL_TREE_MISMATCH")
+    except contracts.Refused:
+        raise
+    except (OSError, subprocess.SubprocessError, UnicodeError, ValueError):
+        _refused(contracts, "GIT_OBJECT_CHECK_FAILED")
+    return copy.deepcopy(source)
+
+
+def _verify_ci(ci, vault, contracts, observed):
+    _need(type(ci) is dict and set(ci) == CI_KEYS, contracts, "CI_SCHEMA")
+    for key in ("runRefs", "jobRefs", "checkoutRefs", "treeRefs", "logRefs", "workflowRefs"):
+        _need(type(ci[key]) is list and ci[key], contracts, "CI_EVIDENCE_MISSING")
+    jobs = [_doc_ref(r, vault, contracts, observed) for r in ci["jobRefs"]]
+    runs = [_doc_ref(r, vault, contracts, observed) for r in ci["runRefs"]]
+    workflows = [_doc_ref(r, vault, contracts, observed) for r in ci["workflowRefs"]]
+    for refs in (ci["checkoutRefs"], ci["treeRefs"]):
+        for ref in refs: _doc_ref(ref, vault, contracts, observed)
+    logs = [_read_ref(r, vault, contracts, observed).decode("utf-8", "strict") for r in ci["logRefs"]]
+    _need(type(ci["requiredJobs"]) is list and REQUIRED_SUITES <= set(ci["requiredJobs"]), contracts,
+          "CI_REQUIRED_JOBS_INCOMPLETE")
+    _need(type(ci["requiredCommands"]) is list and all(type(x) is str and x for x in ci["requiredCommands"]),
+          contracts, "CI_REQUIRED_COMMANDS")
+    _need(type(ci["pythonCounts"]) is list and ci["pythonCounts"] and
+          all(type(x) is int and x > 0 for x in ci["pythonCounts"]), contracts, "CI_PYTHON_COUNTS")
+    names = {j.get("name") for j in jobs}
+    _need(set(ci["requiredJobs"]) <= names and all(j.get("status") == "completed" and
+          j.get("conclusion") == "success" and type(j.get("runner_id")) is int and j["runner_id"] > 0 and
+          type(j.get("run_attempt")) is int and j["run_attempt"] > 0 for j in jobs), contracts,
+          "CI_JOB_NOT_SUCCESSFUL")
+    _need(all(r.get("status") == "completed" and r.get("conclusion") == "success" for r in runs),
+          contracts, "CI_RUN_NOT_SUCCESSFUL")
+    wf_names = {w.get("name") for w in workflows}
+    _need(REQUIRED_SUITES <= wf_names, contracts, "CI_WORKFLOW_INCOMPLETE")
+    joined = "\n".join(logs)
+    _need(all(command in joined for command in ci["requiredCommands"]), contracts, "CI_COMMAND_LOG_MISSING")
+    _need(all(re.search(r"(?:Ran |tests[=: ]+)" + str(count) + r"\b", joined) for count in ci["pythonCounts"]),
+          contracts, "CI_METRICS_MISSING")
+    skips = set(re.findall(r"SKIP(?:PED)?[: ]+([A-Za-z0-9_.-]+)", joined, re.I))
+    allowed = ci["allowedSkipCase"]
+    _need(allowed in (None, ALLOWED_SKIP) and skips <= ({ALLOWED_SKIP} if allowed == ALLOWED_SKIP else set()),
+          contracts, "CI_SKIP_NOT_ALLOWED")
+
+
+def _verify_reviews(reviews, vault, contracts, observed, source, plan_digest):
+    _need(type(reviews) is dict and set(reviews) == REVIEW_KEYS, contracts, "REVIEWS_SCHEMA")
+    subject = _doc_ref(reviews["subjectRef"], vault, contracts, observed)
+    aggregate = _doc_ref(reviews["aggregateRef"], vault, contracts, observed)
+    reports = [_doc_ref(r, vault, contracts, observed) for r in reviews["reportRefs"]]
+    launchers = [_doc_ref(r, vault, contracts, observed) for r in reviews["launcherRefs"]]
+    raws = [_read_ref(r, vault, contracts, observed) for r in reviews["rawReportRefs"]]
+    for ref in reviews["appDeltaRefs"]: _read_ref(ref, vault, contracts, observed)
+    identity = (source["head"], source["tree"], plan_digest)
+    def bound(doc):
+        return (doc.get("target"), doc.get("tree"), doc.get("planDigest")) == identity
+    _need(bound(subject) and bound(aggregate) and aggregate.get("status") == "ACCEPT" and
+          aggregate.get("runAllowed") is True and aggregate.get("scope") == "operator-release" and
+          aggregate.get("origin") == "NATIVE", contracts, "REVIEW_AGGREGATE_INVALID")
+    _need(len(reports) == len(launchers) == len(raws) == 2 and
+          len({hashlib.sha256(raw).digest() for raw in raws}) == 2,
+          contracts, "REVIEW_PAIR_REQUIRED")
+    expected = {"codex": "openai", "claude": "anthropic"}
+    found = {}
+    for report in reports:
+        provider = report.get("provider")
+        _need(provider in expected and provider not in found and report.get("model_family") == expected[provider]
+              and report.get("status") == "ACCEPT" and report.get("runAllowed") is True and
+              report.get("scope") == "operator-release" and report.get("origin") == "NATIVE" and bound(report),
+              contracts, "REVIEW_PROVIDER_INVALID")
+        found[provider] = report
+    _need(set(found) == set(expected), contracts, "REVIEW_FAMILIES_MISSING")
+    for launch in launchers:
+        provider = launch.get("provider")
+        argv = launch.get("argv")
+        _need(provider in expected and launch.get("model_family") == expected[provider] and
+              type(launch.get("exit")) is int and launch["exit"] == 0 and
+              type(argv) is list and all(type(x) is str for x in argv) and argv and
+              ("launch-" + provider + ".sh") in " ".join(argv) and bound(launch), contracts,
+              "REVIEW_LAUNCHER_INVALID")
+
+
+def verify_release(config, release_id, plan_bytes, *, contracts):
+    """Verify and freeze a release descriptor and every referenced witness."""
+    _need(type(config) is _Custodied and hasattr(config, "_private"), contracts, "HOST_CONFIG_RECEIVER_REQUIRED")
+    _need(SAFE_ID.fullmatch(release_id or "") is not None and release_id in config["releaseRefs"],
+          contracts, "RELEASE_UNKNOWN")
+    _need(type(plan_bytes) is bytes and len(plan_bytes) <= MAX_DOCUMENT, contracts, "PLAN_BYTES_REQUIRED")
+    # Re-read both raw host index and the stable policy before trusting its ref.
+    raw, witness = _read_regular(Path(config._private["path"]), contracts)
+    _need(hashlib.sha256(raw).hexdigest() == config._private["rawSha256"] and witness == config._private["witness"],
+          contracts, "HOST_CONFIG_DRIFT")
+    observed = {}
+    vault = Path(config["vaultRoot"])
+    release_ref = config["releaseRefs"][release_id]
+    release_raw = _read_ref(release_ref, vault, contracts, observed)
+    doc = _strict_json(release_raw, contracts)
+    _need(type(doc) is dict and set(doc) == RELEASE_KEYS and doc["schema"] == "friday-native-release/v1"
+          and doc["id"] == release_id and doc["scope"] in ("staging", "production"), contracts,
+          "RELEASE_SCHEMA")
+    now = time.time()
+    _need(_utc(doc["notBeforeUtc"], contracts) <= now < _utc(doc["notAfterUtc"], contracts),
+          contracts, "RELEASE_EXPIRED_OR_NOT_YET_VALID")
+    _need(type(doc["permitTtlSec"]) is int and 0 < doc["permitTtlSec"] <= 3600,
+          contracts, "PERMIT_TTL_INVALID")
+    _need(doc["hostConfigSha256"] == config._private["policySha256"], contracts, "HOST_POLICY_MISMATCH")
+    _need(doc["planFileSha256"] == hashlib.sha256(plan_bytes).hexdigest(), contracts, "PLAN_FILE_SHA_MISMATCH")
+    plan_doc = _strict_json(plan_bytes, contracts)
+    _need(type(plan_doc) is dict and _digest(plan_doc, contracts) == doc["planDigest"], contracts,
+          "PLAN_DIGEST_MISMATCH")
+    reviewed_raw = _read_ref(doc["reviewedPlanRef"], vault, contracts, observed)
+    _need(hashlib.sha256(reviewed_raw).hexdigest() == plan_doc.get("reviewed_plan_sha"), contracts,
+          "REVIEWED_PLAN_MISMATCH")
+    baseline = _doc_ref(doc["baselineRef"], vault, contracts, observed)
+    try:
+        capture = contracts.Capture(**baseline)
+        contracts.guard._validate(contracts.guard._capture(capture))
+    except contracts.Refused:
+        raise
+    except (TypeError, AttributeError):
+        _refused(contracts, "BASELINE_CAPTURE_INVALID")
+    _need(not baseline["contract_gaps"] and
+          hashlib.sha256(contracts.guard._semantic(baseline).encode()).hexdigest() == doc["baselineSemanticSha256"]
+          and plan_doc.get("before") == baseline["snapshot"], contracts, "BASELINE_BINDING_MISMATCH")
+    source = _verify_source(doc["source"], config, vault, contracts, observed)
+    _need(plan_doc.get("target") == source["head"], contracts, "PLAN_SOURCE_TARGET_MISMATCH")
+    _need(type(doc["unitRefs"]) is dict and set(doc["unitRefs"]) == UNITS, contracts, "UNIT_REFS_INVALID")
+    config_raw = _read_ref(doc["targetConfigRef"], vault, contracts, observed)
+    _need(hashlib.sha256(config_raw).hexdigest() == plan_doc.get("target_config"), contracts,
+          "TARGET_CONFIG_BINDING_MISMATCH")
+    for name, ref in doc["unitRefs"].items():
+        unit_raw = _read_ref(ref, vault, contracts, observed)
+        _need(hashlib.sha256(unit_raw).hexdigest() == plan_doc.get("unit_shas", {}).get(name),
+              contracts, "UNIT_BINDING_MISMATCH")
+    _verify_ci(doc["ci"], vault, contracts, observed)
+    _verify_reviews(doc["reviews"], vault, contracts, observed, source, doc["planDigest"])
+    recovery = doc["recovery"]
+    _need(type(recovery) is dict and set(recovery) == RECOVERY_KEYS and type(recovery["allowed"]) is bool and
+          recovery["scope"] == "only-owned-cas" and _utc(recovery["notAfterUtc"], contracts) >= now,
+          contracts, "RECOVERY_POLICY_INVALID")
+    result = _Custodied(copy.deepcopy(doc))
+    result.update(baseline=copy.deepcopy(baseline), configIdentity=copy.deepcopy(config["identity"]),
+                  configRepo=config["repo"], configOwner=copy.deepcopy(config["owner"]),
+                  ciSha256=_digest(doc["ci"], contracts), reviewsSha256=_digest(doc["reviews"], contracts))
+    result._private = {"observed": observed, "releaseRef": copy.deepcopy(release_ref),
+                       "releaseRawSha256": hashlib.sha256(release_raw).hexdigest(),
+                       "config": copy.deepcopy(config), "planBytes": bytes(plan_bytes),
+                       "frozen": _encode(dict(result), contracts)}
+    return result
+
+
+def derive_request(plan, *, plan_file_sha256, release, operation="apply", transaction=None, contracts):
+    data = _plan_data(plan, contracts)
+    _need(type(release) is _Custodied and hasattr(release, "_private"), contracts, "VERIFIED_RELEASE_REQUIRED")
+    _need(operation in ("inspect", "apply", "restore"), contracts, "REQUEST_OPERATION_INVALID")
+    _need(SHA64.fullmatch(plan_file_sha256 or "") is not None and plan_file_sha256 == release["planFileSha256"],
+          contracts, "REQUEST_PLAN_FILE_SHA")
+    if operation == "restore":
+        _need(type(transaction) is str and SHA64.fullmatch(transaction), contracts, "RESTORE_TRANSACTION_INVALID")
+    else:
+        _need(transaction is None, contracts, "REQUEST_TRANSACTION_INVALID")
+    _need(_digest(data, contracts) == release["planDigest"], contracts, "REQUEST_PLAN_DIGEST")
+    return {"schema": "friday-native-request/v1", "operation": operation, "releaseId": release["id"],
+            "plan": data, "planDigest": release["planDigest"], "planFileSha256": plan_file_sha256,
+            "baselineSemanticSha256": release["baselineSemanticSha256"],
+            "hostConfigSha256": release["hostConfigSha256"], "identity": copy.deepcopy(release["configIdentity"]),
+            "repo": release["configRepo"], "owner": copy.deepcopy(release["configOwner"]),
+            "source": copy.deepcopy(release["source"]), "ciSha256": release["ciSha256"],
+            "reviewsSha256": release["reviewsSha256"], "transaction": transaction,
+            "recoveryScope": release["recovery"]["scope"]}
+
+
+class TrustedGate:
+    def __init__(self, config, contracts, release, *, monotonic=time.monotonic):
+        _need(type(config) is _Custodied and type(release) is _Custodied, contracts, "TRUST_RECEIVER_REQUIRED")
+        self._config, self._contracts, self._release = copy.deepcopy(config), contracts, copy.deepcopy(release)
+        self._monotonic = monotonic
+        self._issued = {}
+
+    def _fresh(self):
+        c = self._contracts
+        _need(_encode(dict(self._release), c) == self._release._private["frozen"], c, "RELEASE_BINDING_MUTATED")
+        fresh = verify_release(self._config, self._release["id"], self._release._private["planBytes"], contracts=c)
+        _need(_encode(dict(fresh), c) == self._release._private["frozen"], c, "RELEASE_CUSTODY_DRIFT")
+
+    def _expected(self, request):
+        c = self._contracts
+        plan = c.Plan(**{**request["plan"], "changed_paths": tuple(request["plan"]["changed_paths"])})
+        return derive_request(plan, plan_file_sha256=self._release["planFileSha256"], release=self._release,
+                              operation=request["operation"], transaction=request["transaction"], contracts=c)
+
+    def authorize(self, request):
+        c = self._contracts
+        _need(type(request) is dict, c, "REQUEST_SCHEMA")
+        self._fresh()
+        expected = self._expected(request)
+        frozen = _encode(expected, c)
+        _need(_encode(request, c) == frozen, c, "REQUEST_BINDING_MISMATCH")
+        now = self._monotonic()
+        _need(type(now) in (int, float) and not isinstance(now, bool) and math.isfinite(now), c, "MONOTONIC_INVALID")
+        wall_left = (_utc(self._release["notAfterUtc"], c) - time.time())
+        if request["operation"] == "restore":
+            _need(self._release["recovery"]["allowed"] and
+                  _utc(self._release["recovery"]["notAfterUtc"], c) > time.time(), c, "RECOVERY_AUTHORITY_EXPIRED")
+            wall_left = min(wall_left, _utc(self._release["recovery"]["notAfterUtc"], c) - time.time())
+        _need(wall_left > 0, c, "RELEASE_AUTHORITY_EXPIRED")
+        deadline = now + min(self._release["permitTtlSec"], wall_left)
+        permit = c.Permit(bindings=copy.deepcopy(expected), expires_monotonic=deadline)
+        self._issued[id(permit)] = (frozen, deadline)
+        return permit
+
+    def revalidate(self, permit, request):
+        c = self._contracts
+        _need(isinstance(permit, c.Permit) and id(permit) in self._issued, c, "PERMIT_NOT_ISSUED")
+        frozen, deadline = self._issued[id(permit)]
+        _need(type(permit.expires_monotonic) in (int, float) and not isinstance(permit.expires_monotonic, bool)
+              and math.isfinite(permit.expires_monotonic) and permit.expires_monotonic == deadline,
+              c, "PERMIT_DEADLINE_MUTATED")
+        _need(_encode(permit.bindings, c) == frozen and _encode(request, c) == frozen,
+              c, "PERMIT_BINDING_MUTATED")
+        _need(self._monotonic() < deadline, c, "PERMIT_EXPIRED")
+        self._fresh()
+        _need(_encode(self._expected(request), c) == frozen, c, "REQUEST_BINDING_MISMATCH")
+        return permit

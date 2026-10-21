@@ -8,6 +8,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout, redirect_stderr
+from io import StringIO
+from unittest import mock
 
 HERE = pathlib.Path(__file__).resolve().parent
 
@@ -127,5 +130,111 @@ class NativeTests(unittest.TestCase):
         p=pathlib.Path(self.tmp.name)/"plan.json";p.write_text("{}")
         with self.assertRaisesRegex(n.Refused,"NATIVE_TRUST_WIRING_NOT_PROVISIONED"):
             e.main(["inspect","--plan",str(p),"--plan-sha256",hashlib.sha256(b"{}").hexdigest(),"--release","R"])
+
+class EntryTests(unittest.TestCase):
+    """Pure bootstrap checks do not grant a native release or require CI sudo."""
+
+    def fixture_bundle(self):
+        original = (HERE / "SOURCE.json").read_bytes()
+        raws = {"SOURCE.json": original}
+        for row in json.loads(original)["files"]:
+            raws["source/" + row["path"]] = (HERE / "source" / row["path"]).read_bytes()
+        # These fixture bytes must never execute, even when a manifest is valid.
+        for name in e.NATIVE_FILES:
+            raws[name] = b'raise RuntimeError("UNTRUSTED_FIXTURE_EXECUTED")\n'
+        rows = [{"path": name, "bytes": len(raws[name]),
+                 "sha256": e.sha(raws[name])} for name in sorted(e.NATIVE_FILES)]
+        manifest = {"schema": "friday-native-source/v1", "files": rows,
+                    "sourceManifest": "SOURCE.json", "sourceManifestSha256": e.SOURCE_SHA256,
+                    "sourceFiles": 28,
+                    "sourceRowsSha256": e.sha(json.dumps(json.loads(original)["files"],
+                        sort_keys=True, separators=(",", ":")).encode())}
+        raws["NATIVE-SOURCE.json"] = json.dumps(manifest).encode()
+        return raws
+
+    def test_pure_closure_validates_without_executing_any_source(self):
+        self.assertIsNone(e.validate_bundle(self.fixture_bundle()))
+
+    def test_closure_rejects_missing_extra_and_drifted_code(self):
+        for name in ("native_trust.py", "native_capture.py", "native_transaction.py"):
+            with self.subTest(name=name):
+                raws = self.fixture_bundle()
+                del raws[name]
+                with self.assertRaisesRegex(e.EntryRefused, "BOOTSTRAP_CLOSURE_SCOPE"):
+                    e.validate_bundle(raws)
+        raws = self.fixture_bundle()
+        raws["surprise.py"] = b"raise SystemExit(0)"
+        with self.assertRaisesRegex(e.EntryRefused, "BOOTSTRAP_CLOSURE_SCOPE"):
+            e.validate_bundle(raws)
+        for name in ("native_adapter.py", next(k for k in raws if k.startswith("source/"))):
+            broken = self.fixture_bundle()
+            broken[name] += b"# drift\n"
+            with self.assertRaisesRegex(e.EntryRefused, "VERIFIED_SOURCE_BYTES_DRIFT"):
+                e.validate_bundle(broken)
+
+    def test_original_synthetic_manifest_cannot_self_promote(self):
+        raws = self.fixture_bundle()
+        original = json.loads(raws["SOURCE.json"])
+        original["nativeAllowed"] = True
+        raws["SOURCE.json"] = json.dumps(original).encode()
+        with self.assertRaisesRegex(e.EntryRefused, "ORIGINAL_SOURCE_DRIFT"):
+            e.validate_bundle(raws)
+
+    def test_strict_json_rows_and_cli_reject_ambiguity(self):
+        for raw in (b'{"x":1,"x":2}', b'{"x":NaN}', b'{"x":Infinity}'):
+            with self.assertRaises(e.EntryRefused):
+                e.strict_json(raw)
+        with self.assertRaises(e.EntryRefused):
+            e.source_rows([{"path": "module.py", "bytes": True, "sha256": "0" * 64}])
+        for name in ("../x", "/absolute", "x//y", "x\\y"):
+            with self.assertRaises(e.EntryRefused):
+                e.source_rows([{"path": name, "bytes": 0, "sha256": "0" * 64}])
+        with redirect_stderr(StringIO()), self.assertRaises(SystemExit) as stopped:
+            e.parser().parse_args(["apply", "--plan", "/p", "--plan-sha256", "0" * 64,
+                                   "--release", "R1", "--runner", "anything"])
+        self.assertEqual(stopped.exception.code, 2)
+
+    def test_no_follow_read_and_root_custody_refusal(self):
+        with tempfile.TemporaryDirectory(prefix="native-entry-") as td:
+            root = pathlib.Path(td)
+            plain = root / "input"
+            plain.write_bytes(b"private input")
+            self.assertEqual(e.read_regular(plain)[0], b"private input")
+            alias = root / "alias"
+            alias.symlink_to(plain)
+            with self.assertRaises(OSError):
+                e.read_regular(alias)
+            with self.assertRaises(e.EntryRefused):
+                e.read_regular(plain, trusted=True)
+
+    def test_extra_authorization_refuses_before_native_code_load(self):
+        with tempfile.TemporaryDirectory(prefix="native-envelope-") as td:
+            plan = pathlib.Path(td) / "plan.json"
+            plan.write_text(json.dumps({"release": "R1", "plan": {},
+                                        "authorization": {"accepted": True}}))
+            output = StringIO()
+            with mock.patch.object(e, "verified_modules") as loader, redirect_stdout(output):
+                result = e.main(["apply", "--plan", str(plan), "--plan-sha256",
+                                 e.sha(plan.read_bytes()), "--release", "R1"])
+            self.assertEqual(result, 3)
+            loader.assert_not_called()
+            self.assertEqual(json.loads(output.getvalue())["reason"], "REQUEST_ENVELOPE_SCHEMA")
+
+    def test_missing_provision_is_public_refusal_without_private_dump(self):
+        with tempfile.TemporaryDirectory(prefix="native-missing-") as td:
+            root = pathlib.Path(td)
+            plan = root / "plan.json"
+            plan.write_text(json.dumps({"release": "R1", "plan": {}}))
+            output = StringIO()
+            missing = pathlib.Path("/etc") / ("jcv-unprovisioned-" + root.name) / "bootstrap.json"
+            with mock.patch.object(e, "BOOTSTRAP", missing), redirect_stdout(output):
+                result = e.main(["inspect", "--plan", str(plan), "--plan-sha256",
+                                 e.sha(plan.read_bytes()), "--release", "R1"])
+            self.assertEqual(result, 3)
+            record = json.loads(output.getvalue())
+            self.assertEqual(record["reason"], "NATIVE_TRUST_WIRING_NOT_PROVISIONED")
+            self.assertFalse(record["formal"])
+            self.assertNotIn(str(root), output.getvalue())
+
 
 if __name__ == "__main__": unittest.main(verbosity=2)
