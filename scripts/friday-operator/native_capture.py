@@ -281,6 +281,9 @@ class _RealReader:
                            key in ("textconv", "command") or full in
                            ("core.fsmonitor", "core.hookspath")),
                       "GIT_HELPER_CONFIGURED", self.contracts.Refused)
+                _need(full not in ("core.worktree", "core.gitdir", "core.splitindex",
+                                   "extensions.worktreeconfig", "extensions.refstorage"),
+                      "GIT_LAYOUT_UNSUPPORTED", self.contracts.Refused)
                 if section == "include" or section.startswith("includeif "):
                     _need(key == "path", "GIT_CONFIG_UNSAFE", self.contracts.Refused)
                     child = Path(value).expanduser()
@@ -304,7 +307,8 @@ class _RealReader:
         # redirect the index/ref/reflog writes outside this physical gitdir are
         # not guessed at (linked worktrees, split/shared indexes, alternates and
         # unusual ref backends all need their own policy).
-        _need(not (gitdir / "commondir").exists() and not (gitdir / "sharedindex").exists(),
+        _need(not (gitdir / "commondir").exists() and
+              not any(gitdir.glob("sharedindex.*")),
               "GIT_LAYOUT_UNSUPPORTED", self.contracts.Refused)
         head = self._read(gitdir / "HEAD")
         _need(len(head) <= 4096 and head.endswith(b"\n"), "GIT_HEAD_UNSAFE",
@@ -672,11 +676,15 @@ class _RealReader:
                 row=_row(path,C)
                 catalog[key]=row
             gitdir=repo/".git"
-            for key,path in {"git-parent:root":gitdir,
-                             "git-parent:refs":gitdir/"refs",
-                             "git-parent:heads":gitdir/"refs/heads",
-                             "git-parent:logs":gitdir/"logs",
-                             "git-parent:logs-heads":gitdir/"logs/refs/heads"}.items():
+            metadata=self._git_metadata(); parent_paths={gitdir}
+            for path in metadata.values():
+                parent=path.parent
+                while parent != gitdir.parent:
+                    parent_paths.add(parent)
+                    if parent == gitdir: break
+                    parent=parent.parent
+            for path in sorted(parent_paths,key=str):
+                key="git-parent:"+str(path.relative_to(gitdir))
                 row=_row(path,C)
                 _need(row.get("type")=="directory","GIT_LAYOUT_UNSUPPORTED",self.contracts.Refused)
                 catalog[key]=row

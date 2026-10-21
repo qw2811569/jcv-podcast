@@ -76,6 +76,7 @@ def closed_actions(plan):
               for lane in _operator.OLD_LANES if timers[lane]['active']]
     result += [{'kind':'ff','target':plan.target}, {'kind':'config'}, {'kind':'pins'}]
     result += [{'kind':'unit','name':name} for name in _operator.INSTALL_UNITS]
+    result += [{'kind':'timer','lane':_operator.DEADLINE,'enabled':plan.deadline_enabled,'active':False}]
     result += [{'kind':'reload'}]
     result += [{'kind':'verify','lane':lane} for lane in _operator.LANES]
     result += [{'kind':'timer','lane':lane,'enabled':timers[lane]['enabled'],
@@ -296,9 +297,10 @@ class NativeSession:
              _sha(history['applyEnvelopeBytes']) == self.release['planFileSha256'],
              'RESTORE_RELEASE_BINDING')
         original = _complete(history['baseline'])
+        approved = _complete(self.release['baseline'])
         need(_guard._semantic(original) ==
-             _guard._semantic(_complete(self.release['baseline'])) and
-             _freeze(original['snapshot']) == _freeze(self.plan.before),
+             _guard._semantic(approved) and
+             _freeze(approved['snapshot']) == _freeze(self.plan.before),
              'RESTORE_BASELINE_BINDING')
         _phase_matches(_complete(history['expected']), history['phase'], self.release['id'])
         return history
@@ -308,11 +310,11 @@ class NativeSession:
         expected, phase = self._replay({'id':transaction}, history['expected'],
                                        history['phase'], result)
         _Boundary(self).check(expected, phase, permit, lease, 'restored', lease_mode='released')
-        # This dispatcher currently accepts only file undo. Its exact target is
-        # the immutable original; timer activation projection is a separate case.
+        target = self.backend.derive_restore_target(transaction, history)
         need(_guard._semantic(capture_document(expected)) ==
-             _guard._semantic(capture_document(history['baseline'])),
+             _guard._semantic(capture_document(target)),
              'RESTORE_BASELINE_MISMATCH')
+        self.backend.seal_restore(transaction, expected, history)
         self.backend.close_originals()
         return {'status':'RESTORED','transaction':transaction}
 

@@ -308,6 +308,34 @@ class RootBindingTests(unittest.TestCase):
             n._Boundary(session).check(expected,phase,permit,Lease(),'after:marker',lease_mode='marker')
 
 
+    def test_restore_capacity_uses_existing_semantics_and_keeps_approved_plan_exact(self):
+        config,release,plan,approved=self.approved()
+        envelope=b'SYNTHETIC approved apply envelope'
+        release['planFileSha256']=hashlib.sha256(envelope).hexdigest()
+        original=copy.deepcopy(approved)
+        original.snapshot['freeBytes']-=4096
+        original.receipt['snapshotSha256']=n._guard._digest(original.snapshot)
+        ref='a'*64
+        history={'transaction':ref,'releaseId':'R','planDigest':release['planDigest'],
+                 'applyEnvelopeBytes':envelope,'baseline':original,'expected':original,
+                 'phase':n._phase(n.capture_document(original),'R',0)}
+        backend=mock.Mock(); backend._verified_history.return_value=history
+        session=n.NativeSession(config=config,release=release,plan=plan,
+            request={'operation':'restore','transaction':ref,'releaseId':'R','planDigest':release['planDigest']},
+            gate=object(),collector=object(),backend=backend,operation='restore')
+        self.assertIs(session._restore_history(ref),history)
+        original.private_catalog['repo:untracked']['sha256']='9'*64
+        original.receipt['snapshotSha256']=n._guard._digest(original.snapshot)
+        original.receipt['catalogSha256']=n._guard._digest(
+            {'catalog':original.private_catalog,**original.private_observations})
+        with self.assertRaisesRegex(n.Refused,'RESTORE_BASELINE_BINDING'):
+            session._restore_history(ref)
+        history['baseline']=copy.deepcopy(approved)
+        session.plan.before['freeBytes']-=1
+        with self.assertRaisesRegex(n.Refused,'RESTORE_BASELINE_BINDING'):
+            session._restore_history(ref)
+
+
 class EntryTests(unittest.TestCase):
     """Pure bootstrap checks do not grant a native release or require CI sudo."""
 

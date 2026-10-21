@@ -297,14 +297,7 @@ class CompleteValidatorTests(unittest.TestCase):
             return raw
         trust._read_ref = private_reader
         podcast = (HERE.parent.parent / ".github/workflows/podcast-ci.yml").read_bytes()
-        operator_workflow = (HERE.parent.parent / ".github/workflows/friday-operator-ci.yml").read_text()
-        commands = ["python3 -I -B scripts/friday-operator/run-checks.py"] + [
-            "python3 -I -B scripts/friday-operator/test_native_" + n + ".py"
-            for n in ("trust", "capture", "transaction", "adapter", "systemd")]
-        operator_workflow = operator_workflow.replace(
-            "run: python3 -I -B scripts/friday-operator/run-checks.py",
-            "run: |\n" + "\n".join("          " + c for c in commands))
-        operator_workflow = operator_workflow.encode()
+        operator_workflow = (HERE.parent.parent / ".github/workflows/friday-operator-ci.yml").read_bytes()
         guard_raw = b"SYNTHETIC bytes represented by the independently pinned real digest"
         self.rows = [self.row(".github/workflows/podcast-ci.yml", podcast),
                      self.row(".github/workflows/friday-operator-ci.yml", operator_workflow),
@@ -326,7 +319,7 @@ class CompleteValidatorTests(unittest.TestCase):
                     "bug45": ["npm run -s test:bug45"],
                     "friday-operator": ["python3 -I -B scripts/friday-operator/run-checks.py"] + [
                         "python3 -I -B scripts/friday-operator/test_native_" + n + ".py"
-                        for n in ("trust", "capture", "transaction", "adapter", "systemd")]}
+                        for n in ("trust", "capture", "transaction", "adapter", "systemd", "ci")]}
         for number, name in enumerate(("fast", "friday-cards", "bug45", "friday-operator"), 101):
             step_names = [x[0] for x in parsed[name]["steps"]]
             steps = [{"name": "Set up job", "status": "completed", "conclusion": "success"}]
@@ -516,9 +509,10 @@ class CompleteValidatorTests(unittest.TestCase):
         raw = self.workflows[1]
         changed_cases = {"conditional": raw.replace(b"      - name: Pinned source",
                                     b"      - if: false\n        name: Pinned source"),
-                         "shell": raw.replace(b"        run: |",
-                                              b"        shell: python\n        run: |")}
+                         "shell": raw.replace(b"        run: python3 -I -B scripts/friday-operator/run-checks.py",
+                                              b"        shell: python\n        run: python3 -I -B scripts/friday-operator/run-checks.py", 1)}
         for label, changed in changed_cases.items():
+            self.assertNotEqual(changed, raw, label+' fixture must change the real workflow')
             with self.subTest(label=label), self.assertRaises(operator.Refused):
                 trust._workflow_jobs(changed, contracts)
 

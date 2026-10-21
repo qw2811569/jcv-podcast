@@ -15,6 +15,7 @@ import io
 import os
 from pathlib import Path
 import re
+import shlex
 import sys
 import struct
 import signal
@@ -23,7 +24,7 @@ import subprocess
 import tarfile
 import tempfile
 import time
-from types import SimpleNamespace
+from types import MappingProxyType, SimpleNamespace
 
 _SPECIAL = ("guard-acquire", "prepare-backup", "marker-publish", "commit-seal",
             "marker-release", "guard-close")
@@ -32,6 +33,8 @@ _SHA64 = re.compile(r"[0-9a-f]{64}\Z")
 _RESERVE = 4 * 1024 ** 3
 _FF_CHILD_SCHEMA = "friday-native-ff-child/v1"
 _FF_CHILD_MAX = 16 * 1024 * 1024
+_RESTORE_KINDS = ("restore-step", "restore-timer", "restore-unit", "restore-reload")
+_RESTORE_DECISION = "B3-RESTORE-ACTIVATION-20261021"
 
 
 def _canon(value):
@@ -137,13 +140,10 @@ def _ff_child_row(path):
     raise ValueError("artifact type")
 
 
-def _ff_git_paths(repo):
-    """Resolve only the fixed, preflighted metadata paths affected by FF."""
+def _ff_paths_from_head(repo,raw):
+    """Pure namespace from the approved original raw HEAD, including nesting."""
     gitdir=Path(repo)/".git"
-    if not gitdir.is_dir() or gitdir.is_symlink() or (gitdir/"commondir").exists():
-        raise ValueError("layout")
-    raw=(gitdir/"HEAD").read_bytes()
-    if len(raw)>4096 or not raw.endswith(b"\n"): raise ValueError("head")
+    if type(raw) is not bytes or len(raw)>4096 or not raw.endswith(b"\n"): raise ValueError("head")
     paths={"git:HEAD":gitdir/"HEAD","git:index":gitdir/"index",
            "git:logs-HEAD":gitdir/"logs/HEAD","git:ORIG_HEAD":gitdir/"ORIG_HEAD",
            "git:packed-refs":gitdir/"packed-refs"}
@@ -158,6 +158,13 @@ def _ff_git_paths(repo):
     return paths
 
 
+def _ff_git_paths(repo):
+    """Live layout is a consistency check, never historical path authority."""
+    gitdir=Path(repo)/".git"
+    if not gitdir.is_dir() or gitdir.is_symlink() or (gitdir/"commondir").exists():raise ValueError("layout")
+    return _ff_paths_from_head(repo,(gitdir/"HEAD").read_bytes())
+
+
 def _ff_sealed_child(payload, source_sha):
     owner=payload["owner"]
     if (os.getuid()==0 or os.geteuid()==0 or os.getuid()!=owner["uid"] or
@@ -168,23 +175,41 @@ def _ff_sealed_child(payload, source_sha):
          "GIT_OPTIONAL_LOCKS":"0","GIT_ATTR_NOSYSTEM":"1"}
     argv=["/usr/bin/git","-c","core.hooksPath=/dev/null","-c","core.fsmonitor=false",
           "-c","credential.helper=","-c","diff.external=","-c","gc.auto=0","-c","maintenance.auto=false","merge","--ff-only","--no-edit",payload["target"]]
-    # The parent supplies names only as a redundant binding.  The child derives
-    # all Git metadata paths from the approved repository, never from a caller.
-    derived=_ff_git_paths(payload["repo"])
+    # Paths and complete before images are sealed by the approved Capture.  A
+    # fresh HEAD is only a consistency check; it is never path authority.
+    derived={k:Path(v) for k,v in payload["gitPaths"].items()}
+    if {k:str(v) for k,v in _ff_git_paths(payload["repo"]).items()} != payload["gitPaths"]:
+        raise ValueError("path")
+    def row(path):
+        return {"type":"ABSENT"} if not os.path.lexists(path) else _ff_child_row(path)
     for key,path in derived.items():
-        if key in payload["paths"] and payload["paths"][key]!=str(path):
-            raise ValueError("path")
+        if row(path)!=payload["beforeRows"][key]: raise ValueError("before")
+    for path,want in payload["parents"].items():
+        if row(Path(path))!=want: raise ValueError("parent")
     # Durable custody is a hardlink.  Break that link inside the controlled
     # child before Git can append a reflog or rewrite an index in place; the
     # original inode then remains immutable in the vault for undo.
-    for path in derived.values():
-        if not os.path.exists(path) or not stat.S_ISREG(os.lstat(path).st_mode): continue
+    for key,path in derived.items():
+        if row(path)!=payload["beforeRows"][key]: raise ValueError("before")
+        if not os.path.exists(path): continue
+        if not stat.S_ISREG(os.lstat(path).st_mode): raise ValueError("type")
+        if key=="git:packed-refs" or (key=="git:HEAD" and
+                bytes.fromhex(payload["beforeRaw"][key]).startswith(b"ref: ")): continue
         st=os.lstat(path)
         temporary=path.with_name(".ff-cow-"+str(os.getpid())+"-"+os.urandom(8).hex())
         fd=os.open(temporary,os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW|os.O_CLOEXEC,stat.S_IMODE(st.st_mode))
+        source=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)
         try:
-            _write_all(fd,Path(path).read_bytes());os.fchmod(fd,stat.S_IMODE(st.st_mode));os.fsync(fd)
-        finally:os.close(fd)
+            if _ff_child_row(path)!=payload["beforeRows"][key]: raise ValueError("before")
+            while True:
+                block=os.read(source,1024*1024)
+                if not block:break
+                _write_all(fd,block)
+            if _ff_child_row(path)!=payload["beforeRows"][key]: raise ValueError("before")
+            os.fchmod(fd,stat.S_IMODE(st.st_mode));os.fsync(fd)
+        finally:
+            os.close(source);os.close(fd)
+        if _ff_child_row(path)!=payload["beforeRows"][key]: raise ValueError("before")
         os.replace(temporary,path);_fsync_dir(path.parent)
     cp=subprocess.run(argv,cwd=payload["repo"],env=env,stdin=subprocess.DEVNULL,
         stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=payload["timeout"],close_fds=True)
@@ -199,12 +224,18 @@ def _ff_sealed_child(payload, source_sha):
         rows[key]={"type":"ABSENT"} if not os.path.lexists(path) else _ff_child_row(path)
         if key=="git:index": rows[key]["pathSha256"]=_sha(path.encode())
     index_path=payload["paths"]["git:index"]; index_raw=Path(index_path).read_bytes()
+    metadata_raw={}
+    for key,path in derived.items():
+        if key=="git:index":continue
+        raw=Path(path).read_bytes() if rows[key]["type"]=="file" else None
+        if raw is not None and (len(raw)>1024*1024 or _sha(raw)!=rows[key]["sha256"]):raise ValueError("metadata")
+        metadata_raw[key]=raw.hex() if raw is not None else None
     structure=_index_structure(index_raw)
     ticks=int(Path("/proc/self/stat").read_text().rsplit(")",1)[1].split()[19])
     return {"schema":_FF_CHILD_SCHEMA,"pid":os.getpid(),"startTicks":ticks,"sourceSha256":source_sha,
         "target":payload["target"],"head":git("rev-parse","HEAD").decode().strip(),
         "tree":git("rev-parse","HEAD^{tree}").decode().strip(),"indexStage":git("ls-files","-z","--stage").hex(),
-        "rawIndexHex":index_raw.hex(),"rawIndexStructure":structure,"catalogAfter":rows,
+        "rawIndexHex":index_raw.hex(),"rawIndexStructure":structure,"catalogAfter":rows,"metadataRaw":metadata_raw,
         "argv":argv,"stdoutSha256":_sha(cp.stdout),"stderrSha256":_sha(cp.stderr),"exit":0}
 
 
@@ -215,6 +246,7 @@ class _Lease:
         self.marker_path = Path(backend.config["markerPath"])
         self.token, self.uid, self.gid, self.source = token, uid, gid, source
         self.fd = self.marker_fd = None
+        self.reference_bindings = {}
         self.producer = self.marker = None
         self.guard_delta = self.marker_delta = None
         self.process_identity = None
@@ -338,6 +370,7 @@ class _Lease:
                 self._refuse("MARKER_OWNERSHIP_LOST")
             if self.marker_delta is not None and self._process_row() != self.marker_delta["process"]:
                 self._refuse("MARKER_OWNERSHIP_LOST")
+        self.backend._check_references(self)
         return True
 
     def publish(self):
@@ -390,6 +423,8 @@ class NativeBackend:
         self._verified_ff_children = {}
         self._ff_witnesses = {}
         self._native_witnesses = {}
+        self._unit_references = {}
+        self._reference_prefixes = {}
 
     def _need(self, condition, code):
         if not condition: raise self.Refused(code)
@@ -415,12 +450,29 @@ class NativeBackend:
         try: _write_all(fd, raw); os.fsync(fd)
         finally: os.close(fd)
         _fsync_dir(path.parent)
+        self._freeze_reference_prefixes(tx["id"], (*records, record))
         return record
+
+    def _freeze_reference_prefixes(self, ref, rows):
+        """Freeze read/append-boundary evidence; projectors never reopen WAL."""
+        outcomes=[]; prefixes={}
+        for row in rows:
+            intent=row.get("intent")
+            if row.get("state")=="INTENT" and type(intent) is dict:
+                key=(intent.get("sequence"),intent.get("intentSha256"))
+                self._need(key not in prefixes,"REFERENCE_HISTORY_INVALID")
+                prefixes[key]=len(outcomes)
+            outcome=row.get("after")
+            if type(outcome) is dict and outcome.get("schema")=="friday-native-outcome/v1":
+                outcomes.append(_canon(outcome))
+        self._reference_prefixes[ref]=(tuple(outcomes),MappingProxyType(prefixes))
 
     def _records(self, txid, allow_empty=False):
         path = self._txdir(txid) / "wal.jsonl"
         if not path.exists():
-            if allow_empty: return []
+            if allow_empty:
+                self._freeze_reference_prefixes(txid, ())
+                return []
             raise self.Refused("TRANSACTION_NOT_FOUND")
         try:
             lines = path.read_bytes().splitlines(); rows=[]; prev="0"*64
@@ -430,6 +482,7 @@ class NativeBackend:
                            row["prevRecordSha"]==prev, "WAL_CHAIN_INVALID")
                 prev=_sha(row); rows.append(row)
             self._need(rows or allow_empty, "WAL_EMPTY")
+            self._freeze_reference_prefixes(txid, rows)
             return rows
         except self.Refused: raise
         except Exception as exc: raise self.Refused("WAL_INVALID") from exc
@@ -584,8 +637,12 @@ class NativeBackend:
         allowed=False
         if kind in _SPECIAL:
             allowed=type(action) is str and action==kind
-        elif type(action) is dict and kind == "restore-step":
-            allowed=action in self.undo_actions(tx["id"])
+        elif type(action) is dict and kind in _RESTORE_KINDS:
+            actions=self.undo_actions(tx["id"])
+            done=[row["intent"]["action"] for row in self._records(tx["id"])
+                  if (row.get("after") or {}).get("kind") in _RESTORE_KINDS]
+            self._need(tuple(done)==actions[:len(done)],"RESTORE_ACTION_ORDER_INVALID")
+            allowed=len(done)<len(actions) and action==actions[len(done)]
         elif type(action) is dict:
             contract=_strict_json((self._txdir(tx["id"])/"contract.json").read_bytes())
             allowed=action in self.actions(SimpleNamespace(**contract["plan"]))
@@ -602,16 +659,21 @@ class NativeBackend:
             "reload":(("snapshot","pins/loaded"),),
             "timer":(("snapshot","timers"),), "verify":(),
         }
-        if kind == "restore-step":
+        if kind in _RESTORE_KINDS and kind!="restore-step":
+            restore_spec=self._restore_spec(tx["id"],expected,action)
+            pairs=tuple(self._restore_scope(expected,action,restore_spec))
+        elif kind == "restore-step":
             original=self._restore_original(tx["id"],action)
             pairs=tuple((p["field"],p["path"]) for p in reversed(original["effects"]))
         elif kind == "unit":
-            key="unit:"+str(Path(self.config["unitInstallDir"])/action["name"])
-            pairs=(("snapshot","units"),*[("private_catalog",x) for x in
-                   self._catalog_presentations(doc,key)])
+            unit_spec=self._unit_spec(expected,action)
+            pairs=tuple(self._unit_scope(expected,action,unit_spec))
         elif kind=="timer":
             timer_spec=self._timer_spec(expected,action)
             pairs=tuple(self._timer_scope(expected,action,timer_spec))
+        elif kind=="reload":
+            reload_spec=self._reload_spec(expected)
+            pairs=tuple(self._reload_scope(expected,reload_spec))
         elif kind=="ff":
             ff_projection=self._ff_preflight(expected,action["target"])
             pairs=tuple(tuple(x) for x in ff_projection["scope"])
@@ -621,6 +683,8 @@ class NativeBackend:
                 primary=kind
                 pairs=tuple(x for x in pairs if x[0]!="private_catalog")+tuple(
                     ("private_catalog",x) for x in self._catalog_presentations(doc,primary))
+                if any(key.startswith("unit:") for key in self._catalog_presentations(doc,primary)):
+                    pairs+=(("snapshot","units"),)
         marker_key="repo:"+str(Path(self.config["markerPath"]).relative_to(self.config["repo"]))
         pairs=tuple((f,marker_key if p=="__MARKER__" else p) for f,p in pairs)
         def before_value(field,path):
@@ -632,7 +696,7 @@ class NativeBackend:
             return _copy(target)
         modes={"guard-acquire":("none","guard"),"marker-publish":("guard","marker"),
                "marker-release":("marker","guard"),"guard-close":("guard","released")}
-        default="guard" if kind in ("prepare-backup","restore-step") else "marker"
+        default="guard" if kind=="prepare-backup" or kind in _RESTORE_KINDS else "marker"
         mode_before,mode_after=modes.get(kind,(default,default))
         owned=self._leases.get(tx["id"])
         authority={"effects":[{"field":f,"path":p,"before":before_value(f,p)} for f,p in pairs],
@@ -643,11 +707,14 @@ class NativeBackend:
                                (doc["snapshot"].get("lease") or {}).get("sourceSubject"))}}
         if kind=="ff":authority["desired"]["ffProjection"]=ff_projection
         if kind=="timer":authority["desired"]["timerSpec"]=timer_spec
+        if kind=="unit":authority["desired"]["unitSpec"]=unit_spec
+        if kind=="reload":authority["desired"]["reloadSpec"]=reload_spec
         if kind == "marker-publish":
             authority["desired"]["markerGit"] = self._marker_git_preflight(expected)
         if kind == "restore-step":
             authority["desired"]["originalSequence"]=action["originalSequence"]
             authority["desired"]["originalIntentSha256"]=action["originalIntentSha256"]
+        elif kind in _RESTORE_KINDS:authority["desired"]["restoreSpec"]=restore_spec
         value={"schema":"friday-native-intent/v1","transaction":tx["id"],"sequence":sequence,
                "kind":kind,"action":_copy(action),"beforeSubject":phase["expectedCaptureSubject"],
                "authority":authority}
@@ -668,7 +735,11 @@ class NativeBackend:
     def mutate(self, tx, intent, lease, boundary, baseline=None):
         kind=intent["kind"]; effects=[]; proof={}
         if kind=="guard-acquire":
-            row=lease.acquire_guard(); effects,proof=self._owned_guard_effects(baseline,lease,True); proof["producer"]=row
+            row=lease.acquire_guard()
+            references=self._acquire_active_references(tx,baseline)
+            effects,proof=self._owned_guard_effects(baseline,lease,True); proof["producer"]=row
+            if references:
+                proof["unitReferences"]=references;self._seal_native_witness(tx,intent,proof)
         elif kind=="marker-publish":
             self._verify_backup_proof(tx)
             self._need(intent["authority"]["desired"].get("markerGit")=="untracked",
@@ -678,7 +749,11 @@ class NativeBackend:
         elif kind=="marker-release":
             row=lease.release_marker(); effects,proof=self._owned_marker_effects(baseline,lease,False); proof["removed"]=row
         elif kind=="guard-close":
-            effects,proof=self._owned_guard_effects(baseline,lease,False); lease.close_guard(); proof["closed"]=True
+            effects,proof=self._owned_guard_effects(baseline,lease,False)
+            releases=self._close_references(tx)
+            lease.close_guard(); proof["closed"]=True
+            if releases:
+                proof["unitReferenceReleases"]=releases;self._seal_native_witness(tx,intent,proof)
         elif kind=="prepare-backup":
             proof=self._backup(tx,intent,lease,baseline)
             proof_path=self._txdir(tx["id"])/"backup-proof.json"
@@ -689,6 +764,9 @@ class NativeBackend:
         elif kind=="commit-seal": proof={"wal":True}
         elif kind=="restore-step":
             effects,proof=self._restore_step(tx,intent,baseline)
+        elif kind in _RESTORE_KINDS:
+            effects,proof=self._restore_native(tx,intent,baseline)
+            self._seal_native_witness(tx,intent,proof)
         elif kind=="config":
             effects,proof=self._write_ref_effect(baseline,"config",Path(self.config["configPath"]),
                                                  self.release["targetConfigRef"],"config",tx=tx)
@@ -700,9 +778,8 @@ class NativeBackend:
                  "config":self.release["targetConfigRef"]["sha256"]})
             effects,proof=self._write_bytes_effect(baseline,"pins",path,desired,"pins",tx=tx)
         elif kind=="unit":
-            name=intent["action"]["name"]
-            effects,proof=self._write_ref_effect(baseline,"unit",Path(self.config["unitInstallDir"])/name,
-                                                 self.release["unitRefs"][name],"unit:"+str(Path(self.config["unitInstallDir"])/name),tx=tx)
+            effects,proof=self._unit(baseline,intent["action"],intent["authority"]["desired"]["unitSpec"],tx)
+            self._seal_native_witness(tx,intent,proof)
         elif kind=="ff":
             effects,proof=self._ff(baseline,intent["action"]["target"],intent["authority"]["desired"].get("ffProjection"))
             self._seal_ff_witness(tx,intent,proof["child"])
@@ -710,10 +787,8 @@ class NativeBackend:
             proof=self._child(("node","podcast/tools/run-temporary-vm-lane.mjs","--mode","production-vm",
                                "--verify-only",intent["action"]["lane"]),timeout=120)
         elif kind=="reload":
-            proof=self._child(("systemctl","--user","daemon-reload"),timeout=30)
-            snap=self.contracts.guard._capture(baseline)["snapshot"]
-            loaded={lane:_copy(snap["pins"]["disk"]) for lane in self.contracts.operator.LANES}
-            effects=[self._effect("snapshot","pins/loaded",snap["pins"]["loaded"],loaded)]
+            effects,proof=self._reload(baseline,intent["authority"]["desired"]["reloadSpec"])
+            self._seal_native_witness(tx,intent,proof)
         elif kind=="timer":
             effects,proof=self._timer(baseline,intent["action"],intent["authority"]["desired"]["timerSpec"])
             self._seal_native_witness(tx,intent,proof)
@@ -973,11 +1048,22 @@ class NativeBackend:
         elif field=="unit":
             units=_copy(snap["units"]);units[catalog_key]=after
             effects.append(self._effect("snapshot","units",snap["units"],units))
+        if field in ("config","pins"):
+            unit_keys=[key for key in self._catalog_presentations(doc,catalog_key) if key.startswith("unit:")]
+            if unit_keys:
+                units=_copy(snap["units"])
+                for key in unit_keys:units[key]=_copy(after)
+                effects.append(self._effect("snapshot","units",snap["units"],units))
         return effects,{"path":str(path),"after":after,"bytesSha256":_sha(raw)}
 
     def _catalog_presentations(self,doc,primary):
+        self._need(not primary.startswith(("git:","git-parent:")),"CATALOG_PRESENTATION_SCOPE")
         wanted=self._catalog_path(primary);keys=[]
+        # Config/pins/unit presentations are disjoint from Git internals.
+        # Git layout validation belongs to the read/CAS boundary, never replay.
+        self._need(not wanted.is_relative_to(Path(self.config["repo"])/".git"),"CATALOG_PRESENTATION_SCOPE")
         for key in doc["private_catalog"]:
+            if key.startswith(("git:","git-parent:")):continue
             try:same=self._catalog_path(key)==wanted
             except self.Refused:same=False
             if same:keys.append(key)
@@ -1156,6 +1242,34 @@ class NativeBackend:
         # The Capture, not a current-path discovery, approves the complete
         # namespace (including explicit absence).
         self._need(all(key in doc["private_catalog"] for key in keys),"FF_GIT_METADATA_INCOMPLETE")
+        git_paths={key:str(path) for key,path in metadata.items()}
+        before_rows={key:{k:v for k,v in doc["private_catalog"][key].items()
+                          if k!="pathSha256"} for key in metadata}
+        for key,path in metadata.items():
+            try:live={"type":"ABSENT"} if not os.path.lexists(path) else self._path_row(path)
+            except OSError as exc:raise self.Refused("FF_GIT_METADATA_BEFORE_DRIFT") from exc
+            self._need(live==before_rows[key],"FF_GIT_METADATA_BEFORE_DRIFT")
+        metadata_raw={key:(path.read_bytes().hex() if before_rows[key].get("type")=="file" else None)
+                      for key,path in metadata.items()}
+        self._need(all(row.get("type")=="ABSENT" or
+                       (row.get("uid"),row.get("gid"))==(self.config["owner"]["uid"],self.config["owner"]["gid"])
+                       for row in before_rows.values()),"FF_METADATA_OWNER_UNSUPPORTED")
+        self._need(all(value is None or len(value)<=2*1024*1024 for value in metadata_raw.values()),
+                   "FF_METADATA_SIZE_UNSUPPORTED")
+        approved=_ff_paths_from_head(self.config["repo"],bytes.fromhex(metadata_raw["git:HEAD"]))
+        self._need({key:str(path) for key,path in approved.items()}==git_paths,"FF_GIT_BINDING_INVALID")
+        self._git_paths_bound=_copy(git_paths)
+        gitdir=Path(self.config["repo"])/".git"; parent_rows={}
+        for path in metadata.values():
+            parent=path.parent
+            while parent != gitdir.parent:
+                pkey="git-parent:"+str(parent.relative_to(gitdir))
+                self._need(pkey in doc["private_catalog"] and
+                           doc["private_catalog"][pkey].get("type")=="directory",
+                           "FF_GIT_METADATA_INCOMPLETE")
+                parent_rows[str(parent)]=_copy(doc["private_catalog"][pkey])
+                if parent==gitdir:break
+                parent=parent.parent
         for path in touched:
             keys.add("repo:"+path)
             parent=Path(path).parent
@@ -1177,11 +1291,11 @@ class NativeBackend:
         child_umask=0o022 if index_mode==0o644 else 0o002
         modes={"git:index":index_mode}
         for key in metadata:
-            if key!="git:index":modes[key]=doc["private_catalog"][key].get("mode")
+            if key!="git:index":modes[key]=doc["private_catalog"][key].get("mode",0o666 & ~child_umask)
         parents={str(Path(p).parent) for p in rows}
         parents={str(Path(*Path(p).parts[:i])) for p in parents for i in range(1,len(Path(p).parts)+1) if p!="."}
         for key in keys:
-            if key=="git:index": continue
+            if key.startswith("git:"): continue
             rel=key[5:]; target_row=rows.get(rel); before=doc["private_catalog"].get(key,{"type":"ABSENT"})
             if target_row and target_row["mode"]!="120000": modes[key]=(0o777 if target_row["mode"]=="100755" else 0o666) & ~child_umask
             elif target_row: modes[key]=0o777
@@ -1193,12 +1307,16 @@ class NativeBackend:
         return {"target":target,"tree":source["tree"],"rows":rows,"touched":touched,
                 "beforeIndex":before_index,"beforeIndexSha256":_sha(index_raw),
                 "beforeIndexStructure":before_structure,"modes":modes,"umask":child_umask,
-                "summary":self._source_summary(source,rows),"scope":[list(x) for x in scope]}
+                "summary":self._source_summary(source,rows),"scope":[list(x) for x in scope],
+                "gitPaths":git_paths,"gitBeforeRows":before_rows,"gitParents":parent_rows,
+                "gitBeforeRaw":metadata_raw}
 
 
-    def _ff_catalog_proof(self,expected,declared,after_rows):
+    def _ff_catalog_proof(self,expected,declared,after_rows,metadata_raw):
         """Validate each closed target artifact, without adopting foreign bytes."""
         doc=self.contracts.guard._capture(expected); owner=self.config["owner"]
+        self._need(type(metadata_raw) is dict and set(metadata_raw)==set(declared["gitPaths"])-{"git:index"},
+                   "FF_AFTER_ARTIFACT_DRIFT")
         parents={str(Path(p).parent) for p in declared["rows"]}
         parents={str(Path(*Path(p).parts[:i])) for p in parents
                  for i in range(1,len(Path(p).parts)+1) if p!="."}
@@ -1215,7 +1333,45 @@ class NativeBackend:
                 # Git may replace these files atomically. Their bytes and full
                 # identity are sealed by the child; semantic constraints below
                 # ensure the ref cannot escape the approved FF.
+                before=doc["private_catalog"][key]; rawhex=declared["gitBeforeRaw"][key]
                 self._need(row.get("type") in ("file","ABSENT"),"FF_AFTER_ARTIFACT_DRIFT")
+                value=metadata_raw[key]
+                try:after_raw=bytes.fromhex(value) if value is not None else None
+                except (TypeError,ValueError) as exc:raise self.Refused("FF_AFTER_ARTIFACT_DRIFT") from exc
+                self._need((after_raw is None and row=={"type":"ABSENT"}) or
+                           type(after_raw) is bytes and row.get("type")=="file" and
+                           len(after_raw)==row.get("bytes")<=1024*1024 and _sha(after_raw)==row.get("sha256"),
+                           "FF_AFTER_ARTIFACT_DRIFT")
+                if key=="git:packed-refs":
+                    self._need(row==before,"FF_AFTER_ARTIFACT_DRIFT")
+                elif key=="git:HEAD":
+                    old=bytes.fromhex(rawhex)
+                    if old.startswith(b"ref: "):
+                        self._need(row==before,"FF_AFTER_ARTIFACT_DRIFT")
+                    else:
+                        raw=(declared["target"]+"\n").encode()
+                        self._need(row.get("type")=="file" and row.get("sha256")==_sha(raw) and
+                                   row.get("bytes")==len(raw),"FF_AFTER_ARTIFACT_DRIFT")
+                elif key=="git:branch-ref":
+                    raw=(declared["target"]+"\n").encode()
+                    self._need(row.get("type")=="file" and row.get("sha256")==_sha(raw) and
+                               row.get("bytes")==len(raw),"FF_AFTER_ARTIFACT_DRIFT")
+                elif key=="git:ORIG_HEAD":
+                    raw=(doc["snapshot"]["repo"]["head"]+"\n").encode()
+                    self._need(row.get("type")=="file" and row.get("sha256")==_sha(raw),
+                               "FF_AFTER_ARTIFACT_DRIFT")
+                elif key.startswith("git:logs-"):
+                    self._need(row.get("type")=="file","FF_AFTER_ARTIFACT_DRIFT")
+                    prefix=bytes.fromhex(rawhex) if rawhex else b""
+                    self._need(after_raw.startswith(prefix) and len(after_raw)>len(prefix),
+                               "FF_AFTER_ARTIFACT_DRIFT")
+                    appended=after_raw[len(prefix):]
+                    self._need(appended.startswith((doc["snapshot"]["repo"]["head"]+" "+declared["target"]+" ").encode()) and
+                               appended.endswith(b"\n") and appended.count(b"\n")==1 and b"\t" in appended,
+                               "FF_AFTER_ARTIFACT_DRIFT")
+                if row.get("type")=="file":
+                    self._need((row.get("uid"),row.get("gid"))==(owner["uid"],owner["gid"]) and
+                               row.get("mode")==declared["modes"][key],"FF_AFTER_ARTIFACT_DRIFT")
                 continue
             rel=key[5:]; target=declared["rows"].get(rel)
             if target is not None:
@@ -1270,7 +1426,10 @@ class NativeBackend:
         os.write(fd,source); os.lseek(fd,0,os.SEEK_SET)
         paths={key:str(self._catalog_path(key)) for field,key in declared["scope"] if field=="private_catalog"}
         payload={"owner":self.config["owner"],"home":self.config["home"],"repo":self.config["repo"],
-                 "target":declared["target"],"paths":paths,"umask":declared["umask"],"timeout":timeout}
+                 "target":declared["target"],"paths":paths,"gitPaths":declared["gitPaths"],
+                 "beforeRows":declared["gitBeforeRows"],"parents":declared["gitParents"],
+                 "beforeRaw":declared["gitBeforeRaw"],
+                 "umask":declared["umask"],"timeout":timeout}
         owner=self.config["owner"]
         def demote(): os.setgroups([]); os.setgid(owner["gid"]); os.setuid(owner["uid"])
         try:
@@ -1288,7 +1447,12 @@ class NativeBackend:
         except self.Refused: raise
         except Exception as exc: raise self.Refused("FF_CHILD_FAILED") from exc
         finally: os.close(fd)
-        self._need(proc.returncode==0 and len(out)<=_FF_CHILD_MAX,"FF_CHILD_FAILED")
+        if proc.returncode:
+            try:error=json.loads(out).get("error")
+            except Exception:error=None
+            self._need(error!="FF_CHILD_BEFORE_DRIFT","FF_CHILD_BEFORE_DRIFT")
+            self._need(False,"FF_CHILD_FAILED")
+        self._need(len(out)<=_FF_CHILD_MAX,"FF_CHILD_FAILED")
         try: result=json.loads(out)
         except Exception as exc: raise self.Refused("FF_CHILD_FAILED") from exc
         self._need(type(result) is dict and result.get("schema")==_FF_CHILD_SCHEMA and
@@ -1333,7 +1497,8 @@ class NativeBackend:
             if row["state"]!="INTENT" or not intent or intent.get("kind")!="ff":continue
             parent,name=self._open_witness_parent(ref,intent["sequence"])
             try:
-                fd=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=parent)
+                try:fd=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=parent)
+                except OSError as exc:raise self.Refused("FF_CHILD_WITNESS_MISSING") from exc
                 try:
                     before=os.fstat(fd)
                     self._need(stat.S_ISREG(before.st_mode) and stat.S_IMODE(before.st_mode)==0o600 and
@@ -1380,7 +1545,7 @@ class NativeBackend:
             if after=={"type":"ABSENT"}: catalog.pop(key,None)
             else: catalog[key]=after
             after_rows[key]=after
-        self._ff_catalog_proof(expected,declared,after_rows)
+        self._ff_catalog_proof(expected,declared,after_rows,child["metadataRaw"])
         try: structure=_index_structure(index_raw)
         except ValueError as exc: raise self.Refused("FF_INDEX_STRUCTURE_UNSUPPORTED") from exc
         self._need(structure==child["rawIndexStructure"],"FF_AFTER_GIT_DRIFT")
@@ -1405,11 +1570,344 @@ class NativeBackend:
         return effects,proof
 
 
+    def _reference_ready(self,unit,before,proof):
+        keys={"schema","operation","sequence","status","before","pid","startTicks","sourceSha256","unit","uid","gid",
+              "groups","calls","properties","foreignJobs"}
+        self._need(type(proof) is dict and set(proof)==keys and proof["schema"]=="friday-native-unit-reference/v1" and
+                   proof["operation"]=="RefUnit" and proof["sequence"]==0 and proof["status"]=="HELD" and
+                   proof["before"]==proof["properties"]==before and proof["unit"]==unit and
+                   proof["uid"]==self.config["owner"]["uid"] and proof["gid"]==self.config["owner"]["gid"] and
+                   proof["groups"]==[] and proof["calls"]==[{"method":"RefUnit","unit":unit}] and
+                   proof["foreignJobs"]==[] and type(proof["pid"]) is int and proof["pid"]>0 and
+                   type(proof["startTicks"]) is int and proof["startTicks"]>0 and
+                   proof["sourceSha256"]==self._systemd_source_sha(),"REFERENCE_PROOF_INVALID")
+        return proof
+
+    def _reference_release(self,ready,proof):
+        keys={"schema","operation","sequence","status","pid","startTicks","sourceSha256","unit","uid","gid",
+              "groups","calls","connectionClosed"}
+        self._need(type(proof) is dict and set(proof)==keys and proof["schema"]=="friday-native-unit-reference-release/v1" and
+                   proof["operation"]=="UnrefUnit" and proof["status"]=="RELEASED" and
+                   type(proof["sequence"]) is int and proof["sequence"]>0 and proof["connectionClosed"] is True and
+                   proof["calls"]==[{"method":"UnrefUnit","unit":ready["unit"]}] and all(
+                       proof[key]==ready[key] for key in ("pid","startTicks","sourceSha256","unit","uid","gid","groups")),
+                   "REFERENCE_PROOF_INVALID")
+
+    def _hold_reference(self,tx,unit,before):
+        lease=self._leases.get(tx["id"])
+        self._need(lease is not None and lease.fd is not None,"REFERENCE_LEASE_REQUIRED")
+        refs=self._unit_references.setdefault(tx["id"],{})
+        self._need(unit not in refs and unit not in lease.reference_bindings,"REFERENCE_REUSED")
+        holder=self.contracts.native_systemd.run_unit_reference(self.config["owner"],self.config["home"],unit,before,
+            deadline_monotonic=getattr(getattr(self,"_active_permit",None),"expires_monotonic",None))
+        # Register before subsequent checks: any failure retains the original
+        # description instead of creating a replacement lease on recovery.
+        refs[unit]=holder;proof=holder.proof;lease.reference_bindings[unit]=_canon(proof)
+        self._reference_ready(unit,before,proof);holder.check()
+        return _copy(proof)
+
+    def _check_references(self,lease):
+        refs=getattr(self,"_unit_references",{}).get(lease.txid,{})
+        self._need(set(refs)==set(lease.reference_bindings),"REFERENCE_ORIGINAL_FD_LOST")
+        for unit,raw in lease.reference_bindings.items():
+            try:
+                self._need(_canon(refs[unit].proof)==raw,"REFERENCE_ORIGINAL_FD_LOST")
+                refs[unit].check()
+            except Exception as exc:raise self.Refused("REFERENCE_ORIGINAL_FD_LOST") from exc
+
+    def _acquire_active_references(self,tx,expected):
+        doc=self.contracts.guard._capture(expected);result=[]
+        for lane,row in sorted(doc["snapshot"]["timers"].items()):
+            if not row["active"]:continue
+            unit="jcv-podcast-"+lane+".timer";props=doc["private_observations"]["unitProperties"].get(unit)
+            self._need(type(props) is dict,"REFERENCE_PROPERTIES_MISSING")
+            result.append(self._hold_reference(tx,unit,props))
+        return result
+
+    def _drop_reference(self,tx,unit):
+        lease=self._leases.get(tx["id"]);refs=self._unit_references.get(tx["id"],{})
+        self._need(lease is not None and unit in refs and unit in lease.reference_bindings,"REFERENCE_ORIGINAL_FD_LOST")
+        self._check_references(lease);ready=_strict_json(lease.reference_bindings[unit])
+        proof=refs[unit].close(deadline_monotonic=getattr(getattr(self,"_active_permit",None),"expires_monotonic",None))
+        self._reference_release(ready,proof)
+        del refs[unit];del lease.reference_bindings[unit]
+        return {"reference":ready,"release":proof}
+
+    def _close_references(self,tx):
+        return [self._drop_reference(tx,unit) for unit in sorted(self._unit_references.get(tx["id"],{}))]
+
+    def _reference_open_history(self,ref,before_sequence=None,intent_sha256=None):
+        frozen=self._reference_prefixes.get(ref)
+        self._need(frozen is not None,"REFERENCE_HISTORY_NOT_LOADED")
+        outcomes,prefixes=frozen
+        if before_sequence is not None:
+            key=(before_sequence,intent_sha256)
+            self._need(key in prefixes,"REFERENCE_HISTORY_INVALID")
+            outcomes=outcomes[:prefixes[key]]
+        opened={}
+        for raw in outcomes:
+            outcome=_strict_json(raw)
+            proof=outcome["proof"];ready=[];released=[]
+            if outcome["kind"]=="guard-acquire":ready=proof.get("unitReferences",[])
+            elif outcome["kind"]=="unit" and proof.get("reference") is not None:ready=[proof["reference"]]
+            elif outcome["kind"]=="guard-close":released=proof.get("unitReferenceReleases",[])
+            elif outcome["kind"]=="restore-unit" and proof.get("referenceRelease") is not None:released=[proof["referenceRelease"]]
+            if ready or released:
+                self._need(self._native_witnesses.get((ref,outcome["sequence"],outcome["intentSha256"]))==_canon(proof),
+                           "NATIVE_WITNESS_MISMATCH")
+            for item in ready:
+                self._reference_ready(item["unit"],item["before"],item)
+                self._need(item["unit"] not in opened,"REFERENCE_HISTORY_INVALID");opened[item["unit"]]=_copy(item)
+            for item in released:
+                self._need(type(item) is dict and set(item)=={"reference","release"} and
+                           opened.get(item["reference"].get("unit"))==item["reference"],"REFERENCE_HISTORY_INVALID")
+                self._reference_release(item["reference"],item["release"])
+                del opened[item["reference"]["unit"]]
+        return opened
+
+    def _unit_file_state(self,expected):
+        directory=Path(self.config["unitInstallDir"]);prefix="unit:"+str(directory)
+        catalog=self.contracts.guard._capture(expected)["private_catalog"]
+        return {key[len(prefix)+1:] if key!=prefix else "":_copy(row)
+                for key,row in catalog.items() if key==prefix or key.startswith(prefix+"/")
+                if row.get("type")!="ABSENT"}
+
+    def _unit_spec(self,expected,action):
+        name=action["name"];doc=self.contracts.guard._capture(expected)
+        self._need(name in self.contracts.operator.INSTALL_UNITS,"UNIT_NOT_ALLOWED")
+        path=Path(self.config["unitInstallDir"])/name;key="unit:"+str(path)
+        before=doc["private_catalog"].get(key,{"type":"ABSENT"})
+        self._need(before.get("type") in ("file","ABSENT"),"UNIT_TYPE_UNSUPPORTED")
+        ref=self.release["unitRefs"][name]
+        target={"sha256":ref["sha256"],"bytes":ref["bytes"]}
+        spec={"unit":name,"target":target,"load":False,"sourceSha256":None,"text":None,"files":None}
+        if before["type"]!="ABSENT":return spec
+        helper=getattr(self.contracts,"native_systemd",None)
+        self._need(helper is not None and name=="jcv-podcast-"+self.contracts.operator.DEADLINE+".timer",
+                   "UNIT_LOAD_UNSUPPORTED")
+        properties=doc["private_observations"]["unitProperties"].get(name)
+        self._need(properties==helper._MISSING_TIMER,"UNIT_LOAD_BEFORE_INVALID")
+        self._need(self.contracts.operator.DEADLINE not in doc["snapshot"]["timers"],"UNIT_LOAD_TIMER_ALREADY_PRESENT")
+        raw=Path(ref["path"]).read_bytes()
+        self._need(len(raw)==ref["bytes"]<=65536 and _sha(raw)==ref["sha256"],"RELEASE_REF_DRIFT")
+        try:text=raw.decode("utf-8","strict")
+        except UnicodeError as exc:raise self.Refused("UNIT_TEXT_INVALID") from exc
+        files=self._unit_file_state(expected)
+        self._need(files.get("",{}).get("type")=="directory" and name not in files,"UNIT_LOAD_FILES_INVALID")
+        # Validate content/role before the file write. The future inode is owned
+        # by _write_bytes_effect and is bound into the actual helper request.
+        sections=helper._unit_sections(text,"UNIT_LOAD_UNSUPPORTED")
+        self._need(sections.get("Timer") and sections.get("Install")==[("WantedBy","timers.target")],
+                   "UNIT_LOAD_UNSUPPORTED")
+        return {"unit":name,"target":target,"load":True,"sourceSha256":self._systemd_source_sha(),"text":text,"files":files}
+
+    def _unit_scope(self,expected,action,spec):
+        doc=self.contracts.guard._capture(expected);key="unit:"+str(Path(self.config["unitInstallDir"])/action["name"])
+        result=[("snapshot","units"),*(("private_catalog",x) for x in self._catalog_presentations(doc,key))]
+        if spec["load"]:result.extend((("snapshot","timers"),("private_observations","unitProperties")))
+        return result
+
+    def _unit_projection(self,expected,action,spec,proof):
+        doc=self.contracts.guard._capture(expected);snap=doc["snapshot"]
+        path=Path(self.config["unitInstallDir"])/action["name"];key="unit:"+str(path)
+        self._need(type(proof) is dict and set(proof)=={"schema","file","load","reference","sourceSha256"} and
+                   proof["schema"]=="friday-native-unit-mutation/v1" and proof["sourceSha256"]==spec["sourceSha256"],
+                   "UNIT_PROOF_INVALID")
+        file_proof=proof["file"];ref=spec["target"]
+        self._need(type(file_proof) is dict and set(file_proof)=={"path","after","bytesSha256"} and
+                   file_proof["path"]==str(path) and file_proof["bytesSha256"]==ref["sha256"],"UNIT_PROOF_INVALID")
+        row=file_proof["after"];before=doc["private_catalog"].get(key,{"type":"ABSENT"})
+        self._need(type(row) is dict and set(row)=={"type","mode","uid","gid","dev","ino","bytes","sha256"} and
+                   row["type"]=="file" and row["sha256"]==ref["sha256"] and row["bytes"]==ref["bytes"] and
+                   row["mode"]==(before["mode"] if before["type"]=="file" else 0o600) and
+                   row["uid"]==self.config["owner"]["uid"] and row["gid"]==self.config["owner"]["gid"] and
+                   type(row["ino"]) is int and row["ino"]>0 and row["dev"]==snap["filesystem"],"UNIT_PROOF_INVALID")
+        units=_copy(snap["units"]);units[key]=_copy(row)
+        effects=[self._effect("private_catalog",name,doc["private_catalog"].get(name,{"type":"ABSENT"}),row)
+                 for name in self._catalog_presentations(doc,key)]
+        effects.append(self._effect("snapshot","units",snap["units"],units))
+        if spec["load"]:
+            helper=self.contracts.native_systemd;props=_copy(doc["private_observations"]["unitProperties"])
+            state=_copy(spec["files"]);state[action["name"]]=_copy(row)
+            current=helper.project_unit_load(props[action["name"]],proof["load"],unit=action["name"],operation="LoadUnit",
+                source_sha256=spec["sourceSha256"],unit_install_dir=str(path.parent),
+                unit_file={"row":row,"text":spec["text"]},file_state=state)
+            props[action["name"]]=current;timers=_copy(snap["timers"])
+            self._reference_ready(action["name"],current,proof["reference"])
+            timers[self.contracts.operator.DEADLINE]={"enabled":current["UnitFileState"]=="enabled",
+                "active":current["ActiveState"]=="active","lastTrigger":current["LastTriggerUSec"]}
+            effects.extend((self._effect("snapshot","timers",snap["timers"],timers),
+                self._effect("private_observations","unitProperties",doc["private_observations"]["unitProperties"],props)))
+        else:self._need(proof["load"] is None and proof["reference"] is None,"UNIT_PROOF_INVALID")
+        return effects
+
+    def _unit(self,expected,action,spec,tx):
+        name=action["name"];path=Path(self.config["unitInstallDir"])/name
+        _,file_proof=self._write_ref_effect(expected,"unit",path,self.release["unitRefs"][name],"unit:"+str(path),tx=tx)
+        proof={"schema":"friday-native-unit-mutation/v1","file":file_proof,"load":None,"reference":None,"sourceSha256":spec["sourceSha256"]}
+        if spec["load"]:
+            state=_copy(spec["files"]);state[name]=_copy(file_proof["after"])
+            props=self.contracts.guard._capture(expected)["private_observations"]["unitProperties"][name]
+            proof["load"]=self.contracts.native_systemd.run_unit_load(self.config["owner"],self.config["home"],"LoadUnit",name,props,
+                unit_install_dir=str(path.parent),unit_file={"row":file_proof["after"],"text":spec["text"]},file_state=state,
+                deadline_monotonic=getattr(getattr(self,"_active_permit",None),"expires_monotonic",None))
+            loaded=self.contracts.native_systemd.project_unit_load(props,proof["load"],unit=name,operation="LoadUnit",
+                source_sha256=spec["sourceSha256"],unit_install_dir=str(path.parent),
+                unit_file={"row":file_proof["after"],"text":spec["text"]},file_state=state)
+            proof["reference"]=self._hold_reference(tx,name,loaded)
+        return self._unit_projection(expected,action,spec,proof),proof
+
     def _systemd_source_sha(self):
         helper=getattr(self.contracts,"native_systemd",None)
         self._need(helper is not None,"SYSTEMD_HELPER_REQUIRED")
         try:return _sha(helper._source_bytes())
         except Exception as exc:raise self.Refused("SYSTEMD_SOURCE_UNAVAILABLE") from exc
+
+    def _reload_source_sha(self):
+        # NativeEntry has already verified and frozen this exact import bundle.
+        # Replay must never reopen a mutable source-tree path for authority.
+        helper=getattr(self.contracts,"native_systemd",None)
+        bundle=getattr(helper,"_VERIFIED_BUNDLE",None)
+        self._need((type(bundle) is dict or type(bundle) is MappingProxyType) and
+                   type(bundle.get("native_systemd.py")) is bytes,
+                   "RELOAD_FROZEN_SOURCE_REQUIRED")
+        return _sha(bundle["native_systemd.py"])
+
+
+    def _reload_before(self,expected):
+        doc=self.contracts.guard._capture(expected);props=doc["private_observations"].get("unitProperties")
+        helper=getattr(self.contracts,"native_systemd",None)
+        self._need(helper is not None and type(props) is dict,"RELOAD_PROPERTIES_MISSING")
+        missing={key:"" for key in helper.PROPS}
+        missing.update(LoadState="not-found",ActiveState="inactive",SubState="dead",Result="success")
+        before={}
+        for lane in self.contracts.operator.LANES:
+            timer="jcv-podcast-"+lane+".timer";service="jcv-podcast@"+lane+".service"
+            for name in (timer,service):
+                row=props.get(name)
+                self._need(type(row) is dict and set(row)==set(helper.PROPS),"RELOAD_PROPERTIES_MISSING")
+                if name==timer and row["LoadState"]=="not-found":
+                    self._need(row==missing and lane not in doc["snapshot"]["timers"],"RELOAD_MISSING_TIMER_INVALID")
+                    continue
+                self._need(row["LoadState"]=="loaded","RELOAD_UNIT_NOT_LOADED")
+                before[name]=_copy(row)
+        return before
+
+
+    def _reload_spec(self,expected):
+        doc=self.contracts.guard._capture(expected);snap=doc["snapshot"]
+        before=self._reload_before(expected);paths=set()
+        for row in before.values():
+            self._need(type(row["FragmentPath"]) is str and row["FragmentPath"],"RELOAD_FRAGMENT_MISSING")
+            paths.add(row["FragmentPath"])
+            try:paths.update(shlex.split(row["DropInPaths"]))
+            except (TypeError,ValueError) as exc:raise self.Refused("RELOAD_DROPINS_INVALID") from exc
+        refs={}
+        for path in sorted(paths):
+            row=doc["private_catalog"].get("unit:"+path)
+            self._need(type(row) is dict and row.get("type")=="file","RELOAD_UNIT_FILE_MISSING")
+            _,raw=self._read_catalog_entry(Path(path),row)
+            try:text=raw.decode("utf-8","strict")
+            except UnicodeError as exc:raise self.Refused("RELOAD_UNIT_FILE_INVALID") from exc
+            refs[path]={"row":_copy(row),"text":text}
+        directory=str(Path(self.config["unitInstallDir"]));prefix="unit:"+directory
+        files={"unit_install_dir":directory,"unit_files":refs,"pin_file":self.config["pinFile"],
+               "loaded_pins":{"jcv-podcast@"+lane+".service":_copy(snap["pins"]["loaded"].get(lane))
+                              for lane in self.contracts.operator.LANES},
+               "disk_pins":_copy(snap["pins"]["disk"]),
+               "file_state":{key[len(prefix)+1:] if key!=prefix else "":_copy(row)
+                    for key,row in doc["private_catalog"].items()
+                    if (key==prefix or key.startswith(prefix+"/")) and row!={"type":"ABSENT"}}}
+        spec={"schema":"friday-native-reload-spec/v1","sourceSha256":self._reload_source_sha(),
+              "before":before,"files":files}
+        self._reload_validate_spec(expected,spec)
+        return spec
+
+
+    def _reload_validate_spec(self,expected,spec):
+        """Pure binding to the original complete expected Capture and sealed bytes."""
+        doc=self.contracts.guard._capture(expected);snap=doc["snapshot"]
+        helper=getattr(self.contracts,"native_systemd",None)
+        self._need(type(spec) is dict and set(spec)=={"schema","sourceSha256","before","files"} and
+                   spec["schema"]=="friday-native-reload-spec/v1" and
+                   spec["sourceSha256"]==self._reload_source_sha(),"RELOAD_SPEC_INVALID")
+        before=spec["before"];files=spec["files"]
+        self._need(type(before) is dict and before==self._reload_before(expected),"RELOAD_SPEC_INVALID")
+        keys={"unit_install_dir","unit_files","pin_file","loaded_pins","disk_pins","file_state"}
+        directory=str(Path(self.config["unitInstallDir"]));prefix="unit:"+directory
+        state={key[len(prefix)+1:] if key!=prefix else "":_copy(row)
+               for key,row in doc["private_catalog"].items()
+               if (key==prefix or key.startswith(prefix+"/")) and row!={"type":"ABSENT"}}
+        self._need(type(files) is dict and set(files)==keys and files["unit_install_dir"]==directory and
+                   files["pin_file"]==self.config["pinFile"] and files["file_state"]==state and
+                   files["disk_pins"]==snap["pins"]["disk"] and
+                   files["loaded_pins"]=={"jcv-podcast@"+lane+".service":snap["pins"]["loaded"].get(lane)
+                                          for lane in self.contracts.operator.LANES},"RELOAD_SPEC_INVALID")
+        self._need(type(files["unit_files"]) is dict and all(
+            type(ref) is dict and set(ref)=={"row","text"} and
+            ref["row"]==doc["private_catalog"].get("unit:"+path)
+            for path,ref in files["unit_files"].items()),"RELOAD_SPEC_INVALID")
+        for lane in self.contracts.operator.LANES:
+            timer=before.get("jcv-podcast-"+lane+".timer");service=before["jcv-podcast@"+lane+".service"]
+            if timer is None:
+                self._need("jcv-podcast-"+lane+".timer" not in state,"RELOAD_MISSING_TIMER_FILE_PRESENT")
+            if timer is not None:
+                expected_timer={"enabled":timer["UnitFileState"]=="enabled","active":timer["ActiveState"]=="active",
+                                "lastTrigger":timer["LastTriggerUSec"]}
+                self._need(snap["timers"].get(lane)==expected_timer,"RELOAD_SNAPSHOT_MISMATCH")
+            observed_service=snap.get("services",{}).get(lane)
+            self._need(type(observed_service) is dict and
+                       set(observed_service)=={"active","pid","cgroupPids","invocation","properties"} and
+                       observed_service["properties"]==service and
+                       observed_service["active"]==(service["ActiveState"] not in ("inactive","failed")) and
+                       type(observed_service["pid"]) is int and str(observed_service["pid"])==service["MainPID"] and
+                       observed_service["invocation"]==service["InvocationID"] and
+                       observed_service["cgroupPids"]==[],"RELOAD_SNAPSHOT_MISMATCH")
+        try:helper._reload_policy(before,**files)
+        except Exception as exc:raise self.Refused("RELOAD_SPEC_UNSUPPORTED") from exc
+
+
+    def _reload_scope(self,expected,spec):
+        self._reload_validate_spec(expected,spec)
+        return [("snapshot","pins/loaded"),("snapshot","timers"),("snapshot","services"),
+                ("private_observations","unitProperties")]
+
+
+    def _reload_projection(self,expected,spec,proof):
+        self._reload_validate_spec(expected,spec)
+        helper=self.contracts.native_systemd
+        try:typed=helper.project_manager_reload(spec["before"],proof,
+                source_sha256=spec["sourceSha256"],**spec["files"])
+        except Exception as exc:raise self.Refused("RELOAD_PROOF_INVALID") from exc
+        doc=self.contracts.guard._capture(expected);snap=doc["snapshot"]
+        props=_copy(doc["private_observations"]["unitProperties"])
+        props.update(_copy(typed["properties"]))
+        loaded=_copy(snap["pins"]["loaded"]);timers=_copy(snap["timers"]);services=_copy(snap["services"])
+        for lane in self.contracts.operator.LANES:
+            t=typed["properties"].get("jcv-podcast-"+lane+".timer")
+            s=typed["properties"]["jcv-podcast@"+lane+".service"]
+            loaded[lane]=_copy(typed["loadedPins"]["jcv-podcast@"+lane+".service"])
+            if t is not None:
+                timers[lane]={"enabled":t["UnitFileState"]=="enabled","active":t["ActiveState"]=="active",
+                              "lastTrigger":t["LastTriggerUSec"]}
+            services[lane].update(active=s["ActiveState"] not in ("inactive","failed"),pid=int(s["MainPID"] or "0"),
+                                  invocation=s["InvocationID"],properties=_copy(s))
+        return [self._effect("snapshot","pins/loaded",snap["pins"]["loaded"],loaded),
+                self._effect("snapshot","timers",snap["timers"],timers),
+                self._effect("snapshot","services",snap["services"],services),
+                self._effect("private_observations","unitProperties",doc["private_observations"]["unitProperties"],props)]
+
+
+    def _reload(self,expected,spec):
+        self._reload_validate_spec(expected,spec)
+        permit=getattr(self,"_active_permit",None);deadline=getattr(permit,"expires_monotonic",None)
+        self._need(type(deadline) in (int,float) and 0<deadline<1e100,"RELOAD_PERMIT_REQUIRED")
+        self._need(time.monotonic()<deadline,"PERMIT_EXPIRED")
+        try:proof=self.contracts.native_systemd.run_manager_reload(self.config["owner"],self.config["home"],
+            _copy(spec["before"]),deadline_monotonic=deadline,**_copy(spec["files"]))
+        except Exception as exc:raise self.Refused("RELOAD_NATIVE_FAILED") from exc
+        return self._reload_projection(expected,spec,proof),proof
+
 
     def _timer_spec(self,expected,action):
         doc=self.contracts.guard._capture(expected);lane=action["lane"]
@@ -1527,12 +2025,18 @@ class NativeBackend:
 
     def _load_native_witnesses(self,ref):
         self._native_witnesses={}
-        for row in self._records(ref):
+        rows=self._records(ref)
+        for row in rows:
             intent=row.get("intent")
-            if row["state"]!="INTENT" or not intent or intent.get("kind")!="timer":continue
+            if row["state"]!="INTENT" or not intent:continue
+            if intent.get("kind") in ("guard-acquire","guard-close"):
+                outcomes=[r.get("after") for r in rows if (r.get("after") or {}).get("intentSha256")==intent["intentSha256"]]
+                if not any(p.get("proof",{}).get("unitReferences") or p.get("proof",{}).get("unitReferenceReleases") for p in outcomes):continue
+            elif intent.get("kind") not in ("timer","unit","reload","restore-timer","restore-unit","restore-reload"):continue
             parent,_=self._open_parent(self._txdir(ref)/".anchor")
             try:
-                fd=os.open("native-witness-"+str(intent["sequence"])+".json",os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=parent)
+                try:fd=os.open("native-witness-"+str(intent["sequence"])+".json",os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=parent)
+                except OSError as exc:raise self.Refused("NATIVE_WITNESS_MISSING") from exc
                 try:
                     st=os.fstat(fd);self._need(stat.S_ISREG(st.st_mode) and st.st_uid==os.geteuid() and
                         stat.S_IMODE(st.st_mode)==0o600 and st.st_size<=_FF_CHILD_MAX,"NATIVE_WITNESS_INVALID")
@@ -1560,15 +2064,14 @@ class NativeBackend:
                 "marker":_copy(lease.marker) if state=="marker" else None}
 
     def _catalog_path(self, key):
-        git_parents={"git-parent:root":".","git-parent:refs":"refs",
-                     "git-parent:heads":"refs/heads","git-parent:logs":"logs",
-                     "git-parent:logs-heads":"logs/refs/heads"}
-        if key in git_parents:
+        if key.startswith("git-parent:"):
             git=Path(self.config["repo"])/".git"
             self._need(git.is_dir() and not git.is_symlink(),"GITDIR_INVALID")
-            return git/git_parents[key]
+            rel=Path(key[len("git-parent:"):])
+            self._need(not rel.is_absolute() and ".." not in rel.parts,"CATALOG_PATH_INVALID")
+            return git/rel
         if key.startswith("git:"):
-            try: paths=_ff_git_paths(self.config["repo"])
+            try: paths={k:Path(v) for k,v in self._git_paths_bound.items()} if getattr(self,"_git_paths_bound",None) else _ff_git_paths(self.config["repo"])
             except (OSError,ValueError,UnicodeError) as exc: raise self.Refused("GITDIR_INVALID") from exc
             self._need(key in paths and paths[key] is not None,"CATALOG_PATH_INVALID")
             return paths[key]
@@ -1751,13 +2254,14 @@ class NativeBackend:
             "reload":{("snapshot","pins/loaded")},"timer":{("snapshot","timers")},
             "verify":set(),"unit":None,"restore-step":None}
         if intent["kind"]=="timer":expected_scope["timer"]=set(self._timer_scope(expected,intent["action"],intent["authority"]["desired"]["timerSpec"]))
+        if intent["kind"]=="reload":expected_scope["reload"]=set(self._reload_scope(expected,intent["authority"]["desired"]["reloadSpec"]))
+        if intent["kind"] in _RESTORE_KINDS and intent["kind"]!="restore-step":
+            expected_scope[intent["kind"]]=set(self._restore_scope(expected,intent["action"],intent["authority"]["desired"]["restoreSpec"]))
         if intent["kind"]=="ff":expected_scope["ff"]={tuple(x) for x in intent["authority"]["desired"]["ffProjection"]["scope"]}
         scope=expected_scope.get(intent["kind"])
         self._need(scope is not None or intent["kind"] in ("unit","restore-step","config","pins"),"OUTCOME_EFFECT_SCOPE")
         if intent["kind"]=="unit":
-            key="unit:"+str(Path(self.config["unitInstallDir"])/intent["action"]["name"])
-            scope={("snapshot","units"),*(("private_catalog",x)
-                   for x in self._catalog_presentations(doc,key))}
+            scope=set(self._unit_scope(expected,intent["action"],intent["authority"]["desired"]["unitSpec"]))
         elif intent["kind"]=="restore-step":
             original=self._restore_original(intent["transaction"],intent["action"])
             scope={(p["field"],p["path"]) for p in original["effects"]}
@@ -1765,6 +2269,8 @@ class NativeBackend:
             primary=intent["kind"]
             main=("snapshot","config" if primary=="config" else "pins/disk")
             scope={main,*(("private_catalog",x) for x in self._catalog_presentations(doc,primary))}
+            if any(key.startswith("unit:") for key in self._catalog_presentations(doc,primary)):
+                scope.add(("snapshot","units"))
         self._need(len(outcome["effects"])==len(scope) and
                    {(p.get("field"),p.get("path")) for p in outcome["effects"]}==scope,
                    "OUTCOME_EFFECT_SCOPE")
@@ -1773,8 +2279,11 @@ class NativeBackend:
         if intent["kind"]=="marker-publish": desired_keys.add("markerGit")
         if intent["kind"]=="ff":desired_keys.add("ffProjection")
         if intent["kind"]=="timer":desired_keys.add("timerSpec")
+        if intent["kind"]=="unit":desired_keys.add("unitSpec")
+        if intent["kind"]=="reload":desired_keys.add("reloadSpec")
         if intent["kind"]=="restore-step":
             desired_keys.update(("originalSequence","originalIntentSha256"))
+        elif intent["kind"] in _RESTORE_KINDS:desired_keys.add("restoreSpec")
         self._need(type(authority) is dict and set(authority)=={"effects","leaseModeBefore","leaseModeAfter","desired"} and
                    type(authority["desired"]) is dict and set(authority["desired"])==desired_keys,
                    "SEALED_INTENT_INVALID")
@@ -1802,7 +2311,7 @@ class NativeBackend:
                 # Named scopes may explicitly record absence; inventory scopes
                 # omit missing entries. Preserve the immutable original shape.
                 original_catalog={}
-                if intent["kind"]=="restore-step":
+                if intent["kind"] in _RESTORE_KINDS:
                     history=self._restore_histories.get(intent["transaction"])
                     self._need(type(history) is dict and "baseline" in history,"RESTORE_BASELINE_INVALID")
                     original_catalog=self.contracts.guard._capture(history["baseline"])["private_catalog"]
@@ -1820,6 +2329,15 @@ class NativeBackend:
                        lease_after.get("sourceSubject")==desired["sourceSubject"] and
                        proof.get("producer")==lease_after.get("producer") and type(proof.get("kernelLock")) is dict,
                        "OUTCOME_PROOF_INVALID")
+            active={"jcv-podcast-"+lane+".timer" for lane,row in self.contracts.guard._capture(expected)["snapshot"]["timers"].items()
+                    if row["active"]}
+            references=proof.get("unitReferences",[])
+            self._need(type(references) is list and len(references)==len(active) and
+                       {p.get("unit") for p in references}==active,"REFERENCE_PROOF_INVALID")
+            for item in references:self._reference_ready(item["unit"],
+                self.contracts.guard._capture(expected)["private_observations"]["unitProperties"][item["unit"]],item)
+            if references:self._need(self._native_witnesses.get((intent["transaction"],intent["sequence"],intent["intentSha256"]))==_canon(proof),
+                                     "NATIVE_WITNESS_MISMATCH")
         elif intent["kind"]=="marker-publish":
             lease_after=outcome["effects"][0].get("after")
             self._need(type(lease_after) is dict and lease_after.get("state")=="marker" and
@@ -1833,15 +2351,43 @@ class NativeBackend:
         elif intent["kind"]=="guard-close":
             self._need(proof.get("closed") is True and type(proof.get("kernelLock")) is dict,
                        "OUTCOME_PROOF_INVALID")
+            opened=self._reference_open_history(intent["transaction"],intent["sequence"],intent["intentSha256"])
+            releases=proof.get("unitReferenceReleases",[])
+            self._need(type(releases) is list and len(releases)==len(opened) and
+                       {p.get("reference",{}).get("unit") for p in releases}==set(opened),"REFERENCE_HISTORY_INVALID")
+            for item in releases:
+                self._need(type(item) is dict and set(item)=={"reference","release"} and
+                           item["reference"]==opened.get(item["reference"].get("unit")),"REFERENCE_HISTORY_INVALID")
+                self._reference_release(item["reference"],item["release"])
+            if releases:self._need(self._native_witnesses.get((intent["transaction"],intent["sequence"],intent["intentSha256"]))==_canon(proof),
+                                   "NATIVE_WITNESS_MISMATCH")
         elif intent["kind"]=="restore-step":
             original=self._restore_original(intent["transaction"],intent["action"])
-            inverse={(p["field"],p["path"]):(p["after"],p["before"])
-                     for p in original["effects"]}
-            self._need(all(inverse[(p["field"],p["path"])]==(p["before"],p["after"])
-                           for p in outcome["effects"]) and
+            self._need(outcome["effects"]==self._file_restore_projection(expected,original,intent["transaction"]) and
                        proof.get("originalSequence")==original["sequence"] and
                        proof.get("originalIntentSha256")==original["intentSha256"] and
                        proof.get("fileCAS") is True,"RESTORE_PROOF_INVALID")
+        elif intent["kind"] in _RESTORE_KINDS:
+            spec=desired["restoreSpec"]
+            self._need(spec.get("decision")==_RESTORE_DECISION and spec.get("causes")==intent["action"].get("causes"),
+                       "RESTORE_SPEC_INVALID")
+            self._restore_causes(intent["transaction"],intent["action"])
+            witness=self._native_witnesses.get((intent["transaction"],intent["sequence"],intent["intentSha256"]))
+            self._need(witness is not None and witness==_canon(proof),"NATIVE_WITNESS_MISMATCH")
+            if intent["kind"]=="restore-timer":
+                effects=self._timer_projection(expected,spec["timerAction"],spec["timerSpec"],proof)
+            elif intent["kind"]=="restore-reload":effects=self._reload_projection(expected,spec["reloadSpec"],proof)
+            else:effects=self._restore_unit_projection(expected,spec,proof,intent["transaction"],intent["sequence"],intent["intentSha256"])
+            self._need(outcome["effects"]==effects,"RESTORE_PROOF_INVALID")
+        elif intent["kind"]=="unit":
+            witness=self._native_witnesses.get((intent["transaction"],intent["sequence"],intent["intentSha256"]))
+            self._need(witness is not None and witness==_canon(proof),"NATIVE_WITNESS_MISMATCH")
+            self._need(outcome["effects"]==self._unit_projection(expected,intent["action"],desired["unitSpec"],proof),
+                       "UNIT_PROOF_INVALID")
+        elif intent["kind"]=="reload":
+            witness=self._native_witnesses.get((intent["transaction"],intent["sequence"],intent["intentSha256"]))
+            self._need(witness is not None and witness==_canon(proof),"NATIVE_WITNESS_MISMATCH")
+            self._need(outcome["effects"]==self._reload_projection(expected,desired["reloadSpec"],proof),"RELOAD_PROOF_INVALID")
         elif intent["kind"]=="timer":
             witness=self._native_witnesses.get((intent["transaction"],intent["sequence"],intent["intentSha256"]))
             self._need(witness is not None and witness==_canon(proof),"NATIVE_WITNESS_MISMATCH")
@@ -1892,7 +2438,7 @@ class NativeBackend:
                            for key,row in proof["catalogAfter"].items()) and
                        patches[("snapshot","dirty")]["after"].get("indexSha")==
                            proof["rawIndex"].get("afterSha256"),"OUTCOME_PROOF_INVALID")
-            self._ff_catalog_proof(expected,projection,proof["catalogAfter"])
+            self._ff_catalog_proof(expected,projection,proof["catalogAfter"],proof["child"]["metadataRaw"])
             self._need(proof["rawIndex"]["afterSha256"]==proof["rawIndex"]["after"]["sha256"],
                        "OUTCOME_PROOF_INVALID")
             dirty,runtime,aliases=self._ff_metadata(expected,projection,proof["catalogAfter"],proof["rawIndex"]["afterSha256"])
@@ -1925,10 +2471,17 @@ class NativeBackend:
                        "MARKER_GIT_CLASS_DRIFT")
         if kind=="timer":
             self._need(self._timer_spec(expected,intent["action"])==intent["authority"]["desired"]["timerSpec"],"TIMER_PREFLIGHT_DRIFT")
+        if kind=="unit":
+            self._need(self._unit_spec(expected,intent["action"])==intent["authority"]["desired"]["unitSpec"],"UNIT_PREFLIGHT_DRIFT")
+        if kind=="reload":
+            self._need(self._reload_spec(expected)==intent["authority"]["desired"]["reloadSpec"],"RELOAD_PREFLIGHT_DRIFT")
+        if kind in _RESTORE_KINDS and kind!="restore-step":
+            self._need(self._restore_spec(tx["id"],expected,intent["action"])==intent["authority"]["desired"]["restoreSpec"],
+                       "RESTORE_PREFLIGHT_DRIFT")
         if kind=="ff":
             self._need(self._ff_preflight(expected,intent["action"]["target"])==intent["authority"]["desired"]["ffProjection"],"FF_PREFLIGHT_DRIFT")
         before_mode={"guard-acquire":"none","marker-publish":"guard","marker-release":"marker","guard-close":"guard"}.get(
-            kind,"guard" if kind in ("prepare-backup","restore-step") else "marker")
+            kind,"guard" if kind=="prepare-backup" or kind in _RESTORE_KINDS else "marker")
         permit=(permits.get("recovery") if isinstance(permits,dict) and "recovery" in permits
                 else permits.get("apply") if isinstance(permits,dict) else permits)
         boundary.check(expected,phase,permit,lease,"before:"+kind,lease_mode=before_mode)
@@ -1968,6 +2521,8 @@ class NativeBackend:
                                "enabled":row["enabled"],"active":False})
         result += [{"kind":"ff","target":target},{"kind":"config"},{"kind":"pins"}]
         result += [{"kind":"unit","name":name} for name in op.INSTALL_UNITS]
+        result.append({"kind":"timer","lane":op.DEADLINE,
+                       "enabled":getattr(plan,"deadline_enabled"),"active":False})
         result.append({"kind":"reload"})
         result += [{"kind":"verify","lane":lane} for lane in op.LANES]
         result += [{"kind":"timer","lane":lane,"enabled":before["timers"][lane]["enabled"],
@@ -1992,6 +2547,17 @@ class NativeBackend:
         self._restore_histories[ref]=history
         actions=self.undo_actions(ref)       # blockers precede all restoration writes
         expected,phase=history["expected"],history["phase"]
+        current=self.contracts.guard._capture(expected)["private_catalog"]
+        baseline=self.contracts.guard._capture(history["baseline"])["private_catalog"]
+        keys=set()
+        for action in actions:
+            if action["kind"]=="restore-step":
+                original=self._restore_original(ref,action)
+                keys.update(p["path"] for p in original["effects"] if p["field"]=="private_catalog")
+            elif action["kind"]=="restore-unit":
+                keys.update(self._catalog_presentations(self.contracts.guard._capture(expected),action["key"]))
+        if keys:self._preflight_restore_objects(ref,expected,[self._effect("private_catalog",key,
+            current.get(key,{"type":"ABSENT"}),baseline.get(key,{"type":"ABSENT"})) for key in sorted(keys)])
         tx={"id":ref,"planDigest":history["planDigest"],"baselineSubject":history["baselineSubject"]}
         mode=(self.contracts.guard._capture(expected)["snapshot"].get("lease") or {}).get("state")
         if mode is None:
@@ -2011,16 +2577,203 @@ class NativeBackend:
             expected,phase=result["expected"],result["phase"]
             if result["status"]!="DONE":return {"expected":expected,"phase":phase,
                 "outcomes":outcomes,"status":"HELD_REQUIRES_OWNER"}
-        self._append(tx,"RESTORED",before=history["baselineSubject"])
         return {"expected":expected,"phase":phase,"outcomes":outcomes,"status":"DONE"}
+
+    @staticmethod
+    def _cause(outcome):
+        return {"sequence":outcome["sequence"],"intentSha256":outcome["intentSha256"]}
+
+    def _restore_causes(self,ref,action):
+        history=self._restore_histories.get(ref)
+        self._need(type(history) is dict and type(action.get("causes")) is list and action["causes"],
+                   "RESTORE_CAUSE_INVALID")
+        wanted=action["causes"];self._need(len({_canon(x) for x in wanted})==len(wanted),"RESTORE_CAUSE_INVALID")
+        found=[]
+        for cause in wanted:
+            self._need(type(cause) is dict and set(cause)=={"sequence","intentSha256"},"RESTORE_CAUSE_INVALID")
+            matches=[x for x in history["outcomes"] if self._cause(x)==cause and x["kind"] not in _RESTORE_KINDS]
+            self._need(len(matches)==1,"RESTORE_CAUSE_INVALID");found.append(matches[0])
+        self._need([x["sequence"] for x in found]==sorted(x["sequence"] for x in found),"RESTORE_CAUSE_INVALID")
+        return found
+
+    def _activation_events(self,ref,unit):
+        """Extract only independently witnessed, fully replayable job ancestry."""
+        events=[]
+        for row in self._records(ref):
+            intent,outcome=row.get("intent"),row.get("after")
+            if not intent or not outcome or outcome.get("schema")!="friday-native-outcome/v1":continue
+            if outcome["kind"] not in ("timer","restore-timer"):continue
+            desired=intent["authority"]["desired"]
+            spec=desired["timerSpec"] if outcome["kind"]=="timer" else desired["restoreSpec"]["timerSpec"]
+            proof=outcome["proof"]
+            if spec["unit"]!=unit or proof.get("activation") is None:continue
+            witness=self._native_witnesses.get((ref,intent["sequence"],intent["intentSha256"]))
+            self._need(witness==_canon(proof),"NATIVE_WITNESS_MISMATCH")
+            before=[x["before"][unit] for x in intent["authority"]["effects"]
+                    if (x["field"],x["path"])==("private_observations","unitProperties")]
+            self._need(len(before)==1,"RESTORE_ACTIVATION_INVALID");before=_copy(before[0])
+            if proof["unitFile"] is not None:
+                before=self.contracts.native_systemd.project_unit_file_change(before,proof["unitFile"],unit=unit,
+                    operation=spec["fileOperation"],source_sha256=spec["sourceSha256"],**spec["files"])["properties"]
+            job=proof["activation"];operation=job.get("operation")
+            after=self.contracts.native_systemd.project_timer_activation(before,job,unit=unit,
+                operation=operation,source_sha256=spec["sourceSha256"])
+            events.append({"sequence":intent["sequence"],"before":before,"after":after,"proof":_copy(job)})
+        return events
+
+    def _retire_activation(self,ref,unit,before):
+        if before.get("InvocationID")=="":return None
+        events=self._activation_events(ref,unit)
+        self._need(len(events)>=2,"RESTORE_ACTIVATION_INVALID")
+        start,stop=events[-2:]
+        self._need(start["proof"]["operation"]=="StartUnit" and stop["proof"]["operation"]=="StopUnit" and
+                   start["after"]==stop["before"] and stop["after"]==before,"RESTORE_ACTIVATION_INVALID")
+        # Any intervening transition of this unit must be represented in that
+        # exact two-job algebra. A reload changing cached state is not hidden.
+        for row in self._records(ref):
+            outcome=row.get("after")
+            if not outcome or not start["sequence"]<outcome.get("sequence",-1)<stop["sequence"]:continue
+            for patch in outcome.get("effects",[]):
+                if (patch["field"],patch["path"])==("private_observations","unitProperties"):
+                    self._need(patch["before"].get(unit)==patch["after"].get(unit),"RESTORE_ACTIVATION_INTERLEAVED")
+        return {"startBefore":start["before"],"startProof":start["proof"],"stopProof":stop["proof"]}
+
+    def _restore_spec(self,ref,expected,action):
+        causes=self._restore_causes(ref,action);doc=self.contracts.guard._capture(expected)
+        history=self._restore_histories[ref];baseline=self.contracts.guard._capture(history["baseline"])
+        base={"decision":_RESTORE_DECISION,"causes":_copy(action["causes"])}
+        if action["kind"]=="restore-timer":
+            lane=action["lane"];current=doc["snapshot"]["timers"].get(lane)
+            self._need(type(current) is dict and action["stage"] in ("quiesce","resume"),"RESTORE_TIMER_INVALID")
+            active=action["stage"]=="resume"
+            self._need(current["active"] is not active and
+                       (not active or baseline["snapshot"]["timers"].get(lane,{}).get("active") is True),
+                       "RESTORE_TIMER_INVALID")
+            timer_action={"kind":"timer","lane":lane,"enabled":current["enabled"],"active":active}
+            spec=self._timer_spec(expected,timer_action)
+            self._need(not spec["noop"] and spec["fileOperation"] is None,"RESTORE_TIMER_INVALID")
+            return {**base,"timerAction":timer_action,"timerSpec":spec}
+        if action["kind"]=="restore-reload":return {**base,"reloadSpec":self._reload_spec(expected)}
+        self._need(action["kind"]=="restore-unit" and action["role"] in ("install-link","fragment","retire"),
+                   "RESTORE_UNIT_INVALID")
+        key=action["key"];path=self._catalog_path(key);directory=Path(self.config["unitInstallDir"])
+        self._need(key.startswith("unit:") and path.is_relative_to(directory) and
+                   not path.is_relative_to(self.config["repo"]),"RESTORE_UNIT_INVALID")
+        self._need(any(any(p["field"]=="private_catalog" and p["path"]==key for p in x["effects"])
+                       for x in causes),"RESTORE_CAUSE_INVALID")
+        before=doc["private_catalog"].get(key,{"type":"ABSENT"})
+        original=baseline["private_catalog"].get(key,{"type":"ABSENT"})
+        value={**base,"key":key,"before":_copy(before),"original":_copy(original),"retire":None}
+        if action["role"]=="retire":
+            unit="jcv-podcast-"+self.contracts.operator.DEADLINE+".timer"
+            self._need(path==directory/unit and original=={"type":"ABSENT"} and before.get("type")=="file" and
+                       baseline["private_observations"]["unitProperties"].get(unit)==self.contracts.native_systemd._MISSING_TIMER,
+                       "RESTORE_RETIRE_INVALID")
+            props=doc["private_observations"]["unitProperties"][unit]
+            self._need(doc["snapshot"]["timers"][self.contracts.operator.DEADLINE]["active"] is False,
+                       "RESTORE_RETIRE_ACTIVE")
+            _,raw=self._read_catalog_entry(path,before);self._need(len(raw)<=65536,"RESTORE_RETIRE_INVALID")
+            files=self._unit_file_state(expected);self._need(files.pop(unit,None)==before,"RESTORE_RETIRE_INVALID")
+            self._need("timers.target.wants/"+unit not in files,"RESTORE_RETIRE_LINK_PRESENT")
+            activation=self._retire_activation(ref,unit,props)
+            args={"unit_install_dir":str(directory),"unit_file":{"row":before,"text":raw.decode("utf-8","strict")},
+                  "file_state":files,"retire_activation":activation}
+            self.contracts.native_systemd._unit_load_policy(props,unit=unit,operation="RetireUnit",**args)
+            reference=self._reference_open_history(ref).get(unit)
+            self._need(reference is not None,"REFERENCE_HISTORY_INVALID")
+            value["retire"]={"unit":unit,"sourceSha256":self._systemd_source_sha(),"before":_copy(props),"files":args,
+                              "reference":reference}
+        return value
+
+    def _restore_scope(self,expected,action,spec):
+        if action["kind"]=="restore-timer":return self._timer_scope(expected,spec["timerAction"],spec["timerSpec"])
+        if action["kind"]=="restore-reload":return self._reload_scope(expected,spec["reloadSpec"])
+        doc=self.contracts.guard._capture(expected)
+        pairs=[("private_catalog",x) for x in self._catalog_presentations(doc,spec["key"])]
+        pairs.extend((("snapshot","units"),("private_observations","aliases")))
+        if spec["retire"] is not None:pairs.extend((("snapshot","timers"),("private_observations","unitProperties")))
+        return pairs
+
+    def _restore_unit_projection(self,expected,spec,proof,ref,sequence,intent_sha256):
+        doc=self.contracts.guard._capture(expected);snap=doc["snapshot"]
+        self._need(type(proof) is dict and set(proof)=={"schema","fileCAS","restored","retire","referenceRelease"} and
+                   proof["schema"]=="friday-native-restore-unit/v1" and proof["fileCAS"] is True and
+                   proof["restored"]==spec["original"],"RESTORE_UNIT_PROOF_INVALID")
+        catalog=_copy(doc["private_catalog"]);original_catalog=self.contracts.guard._capture(
+            self._restore_histories[ref]["baseline"])["private_catalog"]
+        effects=[]
+        for key in self._catalog_presentations(doc,spec["key"]):
+            before=catalog.get(key,{"type":"ABSENT"});self._need(before==spec["before"],"RESTORE_UNIT_BEFORE_INVALID")
+            effects.append(self._effect("private_catalog",key,before,spec["original"]))
+            if spec["original"]=={"type":"ABSENT"} and key not in original_catalog:catalog.pop(key,None)
+            else:catalog[key]=_copy(spec["original"])
+        effects.extend((self._effect("snapshot","units",snap["units"],{k:v for k,v in catalog.items() if k.startswith("unit:")}),
+            self._effect("private_observations","aliases",doc["private_observations"]["aliases"],
+                         {k:v for k,v in catalog.items() if v.get("type")=="symlink"})))
+        if spec["retire"] is not None:
+            retire=spec["retire"];props=_copy(doc["private_observations"]["unitProperties"])
+            self._need(self._reference_open_history(ref,sequence,intent_sha256).get(retire["unit"])==retire["reference"] and
+                       type(proof["referenceRelease"]) is dict and
+                       set(proof["referenceRelease"])=={"reference","release"} and
+                       proof["referenceRelease"]["reference"]==retire["reference"],"REFERENCE_HISTORY_INVALID")
+            self._reference_release(retire["reference"],proof["referenceRelease"]["release"])
+            props[retire["unit"]]=self.contracts.native_systemd.project_unit_load(retire["before"],proof["retire"],
+                unit=retire["unit"],operation="RetireUnit",source_sha256=retire["sourceSha256"],**retire["files"])
+            timers=_copy(snap["timers"]);timers.pop(self.contracts.operator.DEADLINE)
+            effects.extend((self._effect("snapshot","timers",snap["timers"],timers),
+                self._effect("private_observations","unitProperties",doc["private_observations"]["unitProperties"],props)))
+        else:self._need(proof["retire"] is None and proof["referenceRelease"] is None,"RESTORE_UNIT_PROOF_INVALID")
+        return effects
+
+    def _restore_native(self,tx,intent,expected):
+        spec=intent["authority"]["desired"]["restoreSpec"];kind=intent["kind"]
+        if kind=="restore-timer":return self._timer(expected,spec["timerAction"],spec["timerSpec"])
+        if kind=="restore-reload":return self._reload(expected,spec["reloadSpec"])
+        restored=self._restore_catalog_object(tx["id"],spec["key"],spec["before"],spec["original"],
+                                               intent["sequence"],expected=expected)
+        proof={"schema":"friday-native-restore-unit/v1","fileCAS":True,"restored":restored,"retire":None,"referenceRelease":None}
+        if spec["retire"] is not None:
+            retire=spec["retire"]
+            proof["referenceRelease"]=self._drop_reference(tx,retire["unit"])
+            proof["retire"]=self.contracts.native_systemd.run_unit_load(self.config["owner"],self.config["home"],
+                "RetireUnit",retire["unit"],retire["before"],**retire["files"],
+                deadline_monotonic=getattr(getattr(self,"_active_permit",None),"expires_monotonic",None))
+        return self._restore_unit_projection(expected,spec,proof,tx["id"],intent["sequence"],intent["intentSha256"]),proof
+
+    def seal_restore(self,ref,expected,history):
+        self._need(self.contracts.guard._semantic(self.contracts.guard._capture(expected))==
+                   self.contracts.guard._semantic(self.contracts.guard._capture(self.derive_restore_target(ref,history))),
+                   "RESTORE_BASELINE_MISMATCH")
+        tx={"id":ref,"planDigest":history["planDigest"],"baselineSubject":history["baselineSubject"]}
+        self._append(tx,"RESTORED",before=history["baselineSubject"])
+
+    def derive_restore_target(self,ref,history):
+        """Immutable original plus only independently witnessed owned activation."""
+        target=_copy(history["baseline"]);doc=self.contracts.guard._capture(target)
+        baseline=doc["private_observations"]["unitProperties"]
+        for lane in self.contracts.operator.LANES:
+            unit="jcv-podcast-"+lane+".timer";before=baseline.get(unit)
+            if not before or before.get("LoadState")!="loaded":continue
+            events=self._activation_events(ref,unit)
+            if not events:continue
+            after=events[-1]["after"]
+            self._need(after["ActiveState"]==before["ActiveState"] and after["SubState"]==before["SubState"] and
+                       after["LastTriggerUSec"]==before["LastTriggerUSec"],"RESTORE_ACTIVATION_TARGET_INVALID")
+            for key in ("InvocationID","NextElapseUSecRealtime"):before[key]=after[key]
+        receipt=doc["receipt"]
+        if "snapshotSha256" in receipt:receipt["snapshotSha256"]=self.contracts.guard._digest(doc["snapshot"])
+        if "catalogSha256" in receipt:receipt["catalogSha256"]=self.contracts.guard._digest(
+            {"catalog":doc["private_catalog"],**doc["private_observations"]})
+        for name in ("snapshot","private_catalog","private_observations","contract_gaps","receipt"):
+            setattr(target,name,doc[name])
+        return target
 
     def _restore_original(self, ref, action):
         self._need(type(action) is dict and set(action)=={"kind","originalSequence","originalIntentSha256"}
                    and action["kind"]=="restore-step" and type(action["originalSequence"]) is int
                    and _SHA64.fullmatch(action["originalIntentSha256"] or ""),"RESTORE_ACTION_INVALID")
         history=self._restore_histories.get(ref)
-        if history is None:
-            history=self._verified_history(ref); self._restore_histories[ref]=history
+        self._need(type(history) is dict,"RESTORE_HISTORY_NOT_LOADED")
         found=[x for x in history["outcomes"] if x["sequence"]==action["originalSequence"] and
                x["intentSha256"]==action["originalIntentSha256"]]
         self._need(len(found)==1,"RESTORE_ACTION_INVALID")
@@ -2079,18 +2832,58 @@ class NativeBackend:
             if vault_fd is not None:os.close(vault_fd)
             os.close(parent)
 
+    def _file_restore_projection(self,expected,original,ref):
+        doc=self.contracts.guard._capture(expected);baseline=self.contracts.guard._capture(self._restore_histories[ref]["baseline"])
+        marker=str(Path(self.config["markerPath"]).relative_to(self.config["repo"]))
+        result=[]
+        for patch in reversed(original["effects"]):
+            field,path=patch["field"],patch["path"]
+            if field=="private_catalog":current=doc[field].get(path,{"type":"ABSENT"})
+            else:
+                current=doc[field]
+                for part in path.split("/"):current=current[part]
+            owned=_copy(patch["after"]);wanted=_copy(patch["before"])
+            if original["kind"]=="ff" and field=="snapshot" and path in ("dirty","runtime"):
+                if path=="runtime":owned.pop(marker,None)
+                else:
+                    owned["status"].pop(marker,None)
+                    owned["untracked"]=[p for p in owned["untracked"] if p!=marker]
+                    expanded=set(owned["status"])
+                    for name in tuple(expanded):
+                        expanded.update(str(Path(*Path(name).parts[:i])) for i in range(1,len(Path(name).parts)))
+                    owned["entries"]={p:v for p,v in owned["entries"].items() if p in expanded}
+                wanted=_copy(baseline["snapshot"][path])
+            self._need(current==owned,"RESTORE_OWNED_CHAIN_INVALID")
+            result.append(self._effect(field,path,current,wanted))
+        return result
+
+    def _preflight_restore_objects(self,ref,expected,inverse):
+        """All physical leaves, parents and originals precede any relink."""
+        custody=self._custody_rows(ref);vault_fd=None
+        try:
+            for patch in inverse:
+                if patch["field"]!="private_catalog":continue
+                path=self._catalog_path(patch["path"]);parent,name=self._open_parent(path)
+                try:self._check_parent(expected,path,parent);live=self._row_at(parent,name)
+                finally:os.close(parent)
+                wanted,before=_copy(patch["before"]),_copy(patch["after"])
+                if patch["path"]=="git:index":
+                    wanted.pop("pathSha256",None);before.pop("pathSha256",None)
+                self._need(live==wanted,"FILE_AFTER_IMAGE_CAS")
+                if before.get("type")=="directory":self._need(wanted==before,"ORIGINAL_DIRECTORY_RESTORE_UNSUPPORTED")
+                if before.get("type") in ("file","symlink") and wanted!=before:
+                    item=custody.get(patch["path"])
+                    self._need(type(item) is dict and item.get("row")==before and
+                               re.fullmatch(r"[0-9]+",item.get("vault","") or ""),"ORIGINAL_CUSTODY_INVALID")
+                    if vault_fd is None:vault_fd,_=self._open_parent(self._txdir(ref)/"originals/.anchor")
+                    self._need(self._row_at(vault_fd,item["vault"])==before,"ORIGINAL_VAULT_CAS")
+        finally:
+            if vault_fd is not None:os.close(vault_fd)
+
     def _restore_step(self,tx,intent,expected):
         original=self._restore_original(tx["id"],intent["action"])
-        inverse=[self._effect(p["field"],p["path"],p["after"],p["before"])
-                 for p in reversed(original["effects"])]
-        # One FF restore is atomic with respect to authorization: establish
-        # every owned after-image before relinking even the first original.
-        for patch in inverse:
-            if patch["field"]!="private_catalog":continue
-            live=self._path_row(self._catalog_path(patch["path"]))
-            wanted=patch["before"]
-            if patch["path"]=="git:index":wanted={k:v for k,v in wanted.items() if k!="pathSha256"}
-            self._need(live==wanted,"FILE_AFTER_IMAGE_CAS")
+        inverse=self._file_restore_projection(expected,original,tx["id"])
+        self._preflight_restore_objects(tx["id"],expected,inverse)
         restored_paths={}
         for patch in inverse:
             if patch["field"]=="private_catalog":
@@ -2139,6 +2932,16 @@ class NativeBackend:
     def _verified_history(self, ref):
         """Authenticate and replay immutable history, ignoring mutable checkpoints."""
         rows=self._records(ref); d=self._txdir(ref)
+        for row in rows:
+            intent=row.get("intent")
+            if row["state"]!="INTENT" or not intent or intent.get("kind")!="ff":continue
+            projection=intent["authority"]["desired"]["ffProjection"]
+            try:paths=_ff_paths_from_head(self.config["repo"],bytes.fromhex(projection["gitBeforeRaw"]["git:HEAD"]))
+            except (KeyError,TypeError,ValueError,UnicodeError) as exc:raise self.Refused("FF_GIT_BINDING_INVALID") from exc
+            mapping={key:str(path) for key,path in paths.items()}
+            self._need(mapping==projection.get("gitPaths") and
+                       (not getattr(self,"_git_paths_bound",None) or self._git_paths_bound==mapping),"FF_GIT_BINDING_INVALID")
+            self._git_paths_bound=mapping
         self._load_ff_witnesses(ref)
         self._load_native_witnesses(ref)
         try:
@@ -2206,14 +3009,16 @@ class NativeBackend:
         history=self._restore_histories.get(ref) or self._verified_history(ref)
         self._restore_histories[ref]=history
         self._need(history["state"] in ("COMMITTED","MUTATING","COMMITTING","NEW"),"RESTORE_NOT_COMMITTED")
-        self._need(not any(x["kind"]=="restore-step" for x in history["outcomes"]),"RESTORE_ALREADY_STARTED")
-        unsupported={"reload","timer"}
-        blockers=sorted({x["kind"] for x in history["outcomes"] if x["kind"] in unsupported})
-        self._need(not blockers,"RESTORE_UNSUPPORTED_"+"_".join(x.upper() for x in blockers))
+        self._need(not any(x["kind"] in _RESTORE_KINDS for x in history["outcomes"]),"RESTORE_ALREADY_STARTED")
+        for outcome in history["outcomes"]:
+            if outcome["kind"] not in ("timer","reload"):continue
+            witness=self._native_witnesses.get((ref,outcome["sequence"],outcome["intentSha256"]))
+            self._need(witness is not None and witness==_canon(outcome["proof"]),
+                       "RESTORE_UNSUPPORTED_"+outcome["kind"].upper())
         baseline_catalog=self.contracts.guard._capture(history["baseline"])["private_catalog"]
         for outcome in (x for x in history["outcomes"] if x["kind"]=="ff"):
             try:
-                required=set(_ff_git_paths(self.config["repo"]))
+                required=set(self._git_paths_bound) if getattr(self,"_git_paths_bound",None) else set(_ff_git_paths(self.config["repo"]))
             except (OSError,ValueError,UnicodeError) as exc:
                 raise self.Refused("RESTORE_FF_LAYOUT_UNSUPPORTED") from exc
             described={p.get("path") for p in outcome.get("effects",())
@@ -2222,14 +3027,44 @@ class NativeBackend:
             self._need(required==described and required <= set(baseline_catalog) and witness is not None,
                        "RESTORE_FF_HISTORY_INCOMPLETE")
         reversible={"config","pins","unit","ff"}
-        return tuple({"kind":"restore-step","originalSequence":x["sequence"],
-                      "originalIntentSha256":x["intentSha256"]}
-                     for x in reversed(history["outcomes"]) if x["kind"] in reversible)
+        def file_action(value):return {"kind":"restore-step","originalSequence":value["sequence"],
+                                      "originalIntentSha256":value["intentSha256"]}
+        native=any(x["kind"]=="reload" or x["kind"]=="timer" and
+                   (x["proof"].get("activation") is not None or x["proof"].get("unitFile") is not None) or
+                   x["kind"]=="unit" and x["proof"].get("load") is not None for x in history["outcomes"])
+        if not native:return tuple(file_action(x) for x in reversed(history["outcomes"]) if x["kind"] in reversible)
+        original=self.contracts.guard._capture(history["baseline"])
+        current=self.contracts.guard._capture(history["expected"])
+        mutations=[x for x in history["outcomes"] if x["kind"] in reversible|{"timer","reload"}]
+        causes=[self._cause(x) for x in mutations];result=[]
+        for lane,row in current["snapshot"]["timers"].items():
+            if not row["active"]:continue
+            self._need(any(x["kind"]=="timer" and x["proof"].get("unit")=="jcv-podcast-"+lane+".timer"
+                           for x in mutations),"RESTORE_UNOWNED_ACTIVE_TIMER")
+            result.append({"kind":"restore-timer","stage":"quiesce","lane":lane,"causes":causes})
+        links=sorted({p["path"] for x in mutations if x["kind"]=="timer" for p in x["effects"]
+                      if p["field"]=="private_catalog" and p["path"].startswith("unit:")})
+        for key in links:
+            result.append({"kind":"restore-unit","role":"install-link","key":key,"causes":causes})
+        for value in reversed(mutations):
+            if value["kind"]=="unit":
+                keys=[p["path"] for p in value["effects"] if p["field"]=="private_catalog" and p["path"].startswith("unit:")]
+                self._need(len(keys)==1,"RESTORE_UNIT_PRESENTATIONS_UNSUPPORTED")
+                key=keys[0]
+                role="retire" if original["private_catalog"].get(key,{"type":"ABSENT"})=={"type":"ABSENT"} else "fragment"
+                result.append({"kind":"restore-unit","role":role,"key":key,"causes":causes})
+            elif value["kind"] in reversible:result.append(file_action(value))
+        if any(x["kind"]=="reload" for x in mutations):result.append({"kind":"restore-reload","causes":causes})
+        for lane,row in original["snapshot"]["timers"].items():
+            if row["active"]:
+                result.append({"kind":"restore-timer","stage":"resume","lane":lane,"causes":causes})
+        return tuple(_copy(result))
 
     @classmethod
     def load_transaction(cls, config, contracts, ref):
         obj=object.__new__(cls); obj.config=_copy(config); obj.contracts=contracts
         obj.Refused=contracts.Refused; obj.release={}; obj._original_fds={}; obj._original_parent_fds={}; obj._restore_histories={}
+        obj._reference_prefixes={}
         history=obj._verified_history(ref)
         return {k:v for k,v in history.items() if k not in ("baseline","outcomes")}
 
@@ -2249,13 +3084,15 @@ def _ff_child_main():
         incoming=sys.stdin.buffer.read(_FF_CHILD_MAX+1)
         if len(incoming)>_FF_CHILD_MAX: raise ValueError("input")
         payload=json.loads(incoming)
-        required={"owner","home","repo","target","paths","umask","timeout"}
+        required={"owner","home","repo","target","paths","gitPaths","beforeRows",
+                  "beforeRaw","parents","umask","timeout"}
         if type(payload) is not dict or set(payload)!=required: raise ValueError("input")
         result=_ff_sealed_child(payload,sys.argv[2])
         sys.stdout.write(json.dumps(result,sort_keys=True,separators=(",",":")))
         return 0
-    except Exception:
-        sys.stdout.write('{"error":"FF_CHILD_FAILED"}')
+    except Exception as exc:
+        code="FF_CHILD_BEFORE_DRIFT" if str(exc).startswith(("before","parent")) else "FF_CHILD_FAILED"
+        sys.stdout.write(json.dumps({"error":code},sort_keys=True,separators=(",",":")))
         return 70
 
 

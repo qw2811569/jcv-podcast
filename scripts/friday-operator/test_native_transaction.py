@@ -79,7 +79,9 @@ class Tests(unittest.TestCase):
                  'repo:link':row(self.link,'symlink'),'git:index':{**row(self.repo/'.git/index'),
                     'pathSha256':hashlib.sha256(str(self.repo/'.git/index').encode()).hexdigest()}}
         catalog['config']=copy.deepcopy(catalog['repo:original.bin'])
-        pins={'manifest':'0'*64,'config':'3'*64}; timers={x:{'enabled':i%2==0,'active':i%3==0,'lastTrigger':'n/a'} for i,x in enumerate(LANES)}
+        # File/WAL fixture has no manager or reference-holder seam. Active
+        # timer ownership is exercised by the full typed canonical fixture.
+        pins={'manifest':'0'*64,'config':'3'*64}; timers={x:{'enabled':i%2==0,'active':False,'lastTrigger':'n/a'} for i,x in enumerate(LANES)}
         snapshot={'repo':{'head':'0'*40},'source':{'manifest':'0'*64,'pins':1,'exports':1,'liveCommittedExact':True,'closureExact':True,'observedIndexLiveExact':True,'sourceDigest':'4'*64},
                   'config':'3'*64,'pins':{'disk':pins,'loaded':{x:copy.deepcopy(pins) for x in LANES}},'units':{},'timers':timers,
                   'runtime':{'data':catalog['repo:data']},
@@ -233,6 +235,7 @@ class Tests(unittest.TestCase):
 
     def test_16_actions_are_derived_not_descriptor_controlled(self):
         self.release['actions']=[{'kind':'evil'}]
+        self.plan.before['timers'][OLD_LANES[0]]['active']=True
         got=self.b.actions(self.plan)
         self.assertEqual(got[0],{'kind':'timer','lane':OLD_LANES[0],'enabled':True,'active':False})
         self.assertIn({'kind':'ff','target':'1'*40},got)
@@ -336,22 +339,27 @@ class Tests(unittest.TestCase):
             self.b.predict(self.cap,self.phase,intent,outcome)
 
     def test_22_private_catalog_colon_key_is_atomic(self):
-        key='unit:/tmp/a/b.timer'; before={'type':'ABSENT'}; after={
-            'type':'file','mode':0o600,'uid':self.uid,'gid':self.gid,'dev':1,'ino':2,
+        self.cap.snapshot['filesystem']=self.repo.stat().st_dev
+        after={
+            'type':'file','mode':0o600,'uid':self.uid,'gid':self.gid,'dev':self.cap.snapshot['filesystem'],'ino':2,
             'bytes':1,'sha256':hashlib.sha256(b'x').hexdigest()}
-        self.cap.private_catalog[key]=before
+        before={**after,'ino':3,'sha256':hashlib.sha256(b'y').hexdigest()}
         action={'kind':'unit','name':'jcv-podcast-friday-cards-deadline.timer'}
         # Exercise the projector with the configured absolute unit key.
         self.config['unitInstallDir']='/tmp/a'; self.b.config['unitInstallDir']='/tmp/a'
         key='unit:/tmp/a/'+action['name']; self.cap.private_catalog[key]=before
+        self.cap.snapshot['units']={key:before}
+        self.b.release['unitRefs']={action['name']:{'sha256':after['sha256'],'bytes':1}}
         intent=self.b.intent(self.tx,self.cap,self.phase,action)
+        proof={'schema':'friday-native-unit-mutation/v1','sourceSha256':None,'load':None,'reference':None,
+               'file':{'path':'/tmp/a/'+action['name'],'after':after,'bytesSha256':after['sha256']}}
+        self.b._seal_native_witness(self.tx,intent,proof)
         outcome={'schema':'friday-native-outcome/v1','transaction':self.tx['id'],
                  'sequence':intent['sequence'],'intentSha256':intent['intentSha256'],
                  'kind':'unit','beforeSubject':intent['beforeSubject'],
                  'effects':[{'field':'private_catalog','path':key,'before':before,'after':after},
-                            {'field':'snapshot','path':'units','before':{},'after':{key:after}}],
-                 'proof':{'path':'/tmp/a/'+action['name'],'after':after,
-                          'bytesSha256':after['sha256']},'status':'DONE'}
+                            {'field':'snapshot','path':'units','before':{key:before},'after':{key:after}}],
+                 'proof':proof,'status':'DONE'}
         projected,_=self.b.predict(self.cap,self.phase,intent,outcome)
         self.assertEqual(projected.private_catalog[key],after)
 

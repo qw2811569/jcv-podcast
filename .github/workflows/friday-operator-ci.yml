@@ -38,8 +38,23 @@ jobs:
         with:
           fetch-depth: 1
           persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.13.1'
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Pinned source and complete synthetic transactions
         run: python3 -I -B scripts/friday-operator/run-checks.py
+      - name: Native trust contracts
+        run: python3 -I -B scripts/friday-operator/test_native_trust.py
+      - name: Native complete Capture contracts
+        run: python3 -I -B scripts/friday-operator/test_native_capture.py
+      - name: Native WAL and filesystem transactions
+        run: python3 -I -B scripts/friday-operator/test_native_transaction.py
+      - name: Native fixed entry and adapter contracts
+        run: python3 -I -B scripts/friday-operator/test_native_adapter.py
+      - name: Native timer protocol contracts
+        run: python3 -I -B scripts/friday-operator/test_native_systemd.py
+      - name: Native manager and restore protocol counterexamples
+        run: python3 -I -B scripts/friday-operator/test_native_ci.py

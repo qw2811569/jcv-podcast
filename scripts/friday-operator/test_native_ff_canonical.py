@@ -77,9 +77,15 @@ class CanonicalFF(unittest.TestCase):
         for key,path in git_fixture.m._ff_git_paths(self.repo).items():
             if key!='git:index':
                 catalog[key]=contracts.collector.inventory(path)[''] if path.exists() else {'type':'ABSENT'}
-        for key,rel in {'git-parent:root':'.','git-parent:refs':'refs','git-parent:heads':'refs/heads',
-                        'git-parent:logs':'logs','git-parent:logs-heads':'logs/refs/heads'}.items():
-            catalog[key]=contracts.collector.inventory(self.repo/'.git'/rel)['']
+        gitdir=self.repo/'.git'; parents={gitdir}
+        for path in git_fixture.m._ff_git_paths(self.repo).values():
+            parent=path.parent
+            while parent != gitdir.parent:
+                parents.add(parent)
+                if parent==gitdir:break
+                parent=parent.parent
+        for path in parents:
+            catalog['git-parent:'+str(path.relative_to(gitdir))]=contracts.collector.inventory(path)['']
         status=contracts.collector.parse_status(self.git('status','--porcelain=v1','-z','--untracked-files=all','--ignored=matching'))
         expanded=set(status)
         for path in tuple(status):

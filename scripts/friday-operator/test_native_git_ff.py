@@ -64,7 +64,10 @@ class RealGitFF(unittest.TestCase):
         (self.repo/'added-link').symlink_to('keep');os.lchown(self.repo/'added-link',self.uid,self.gid)
         for p in (self.repo/'change',self.repo/'nested',self.repo/'nested/add'): os.chown(p,self.uid,self.gid)
         git('add','.'); git('commit','-qm','target'); self.target=git('rev-parse','HEAD').stdout.decode().strip()
-        git('checkout','-q',self.before)
+        # Exercise the supported closed layout with a nested symbolic branch.
+        # Packed-only active refs are deliberately refused because creating a
+        # missing parent is outside the physical-parent restore policy.
+        git('checkout','-qb','team/topic',self.before)
         # Foreign state that FF must preserve.
         (self.repo/'keep').write_text('foreign dirty\n'); (self.repo/'untracked').write_text('u'); (self.repo/'ignored').write_text('i')
         for p in (self.repo/'keep',self.repo/'untracked',self.repo/'ignored'): os.chown(p,self.uid,self.gid)
@@ -86,9 +89,15 @@ class RealGitFF(unittest.TestCase):
         status={}; catalog={'repo:':dir_row(self.repo),'git:index':{**file_row(index),'pathSha256':hashlib.sha256(str(index).encode()).hexdigest()}}
         for key,path in m._ff_git_paths(self.repo).items():
             if key!='git:index': catalog[key]=file_row(path) if path.exists() else {'type':'ABSENT'}
-        for key,rel in {'git-parent:root':'.','git-parent:refs':'refs','git-parent:heads':'refs/heads',
-                        'git-parent:logs':'logs','git-parent:logs-heads':'logs/refs/heads'}.items():
-            catalog[key]=dir_row(self.repo/'.git'/rel)
+        gitdir=self.repo/'.git'; parents={gitdir}
+        for path in m._ff_git_paths(self.repo).values():
+            parent=path.parent
+            while parent != gitdir.parent:
+                parents.add(parent)
+                if parent==gitdir:break
+                parent=parent.parent
+        for path in parents:
+            catalog['git-parent:'+str(path.relative_to(gitdir))]=dir_row(path)
         for p in self.repo.rglob('*'):
             if '.git' in p.parts: continue
             rel=str(p.relative_to(self.repo)); catalog['repo:'+rel]=dir_row(p) if p.is_dir() else file_row(p)
@@ -129,6 +138,15 @@ class RealGitFF(unittest.TestCase):
         self.assertEqual((self.repo/'untracked').read_text(),'u'); self.assertEqual((self.repo/'ignored').read_text(),'i')
         self.assertFalse((self.repo/'delete').exists()); self.assertEqual((self.repo/'nested/add').read_text(),'add\n')
         self.assertEqual(outcome['proof']['rawIndex']['afterSha256'],hashlib.sha256((self.repo/'.git/index').read_bytes()).hexdigest())
+
+    def test_packed_only_nested_active_branch_is_refused_before_mutation(self):
+        sentinel=self.repo.parent/'outside-sentinel';sentinel.write_bytes(b'outside\n')
+        identity=(sentinel.stat().st_ino,sentinel.read_bytes())
+        self.git('pack-refs','--all')
+        with self.assertRaisesRegex(Refused,'FF_GIT_METADATA_BEFORE_DRIFT|FF_GIT_METADATA_INCOMPLETE'):
+            self.backend.intent(self.tx,self.cap,self.phase,{'kind':'ff','target':self.target})
+        self.assertEqual((sentinel.stat().st_ino,sentinel.read_bytes()),identity)
+        self.assertEqual(self.git('rev-parse','HEAD').stdout.decode().strip(),self.before)
 
     def test_independent_witness_rejects_coordinated_valid_index_cache_and_identity_forgery(self):
         intent=self.backend.intent(self.tx,self.cap,self.phase,{'kind':'ff','target':self.target})

@@ -2,7 +2,7 @@
 """Private real FS/Git/FD/flock/proc evidence through the original boundary.
 
 Host metadata/shared approval, issuer and systemd manager replies are explicit
-SYNTHETIC edges. This is a restricted file-action WAL fixture, not a full
+SYNTHETIC edges. This is a restricted file/FF-action WAL fixture, not a full
 NativeSession.apply, root host audit, D1, systemd or deployment acceptance.
 The observer reads its private host; it never reads backend expected captures.
 """
@@ -68,13 +68,10 @@ class SyntheticIssuer:
 
 
 class SyntheticReloadManager(transaction.NativeBackend):
-    """Only the manager reply is synthetic; restore policy is inherited intact."""
+    """Tripwire: an invalid reload fixture must refuse before manager I/O."""
     def _child(self, argv, timeout=30):
-        if tuple(argv) != ('systemctl', '--user', 'daemon-reload'):
-            raise n.Refused('SYNTHETIC_MANAGER_OPERATION_NOT_DECLARED')
         self.manager_calls = getattr(self, 'manager_calls', 0) + 1
-        return {'argv':list(argv), 'exit':0, 'startedMonotonicNs':time.monotonic_ns(),
-                'stdoutSha256':digest(b''), 'stderrSha256':digest(b'')}
+        raise n.Refused('UNEXPECTED_SYNTHETIC_MANAGER_CALL')
 
 
 class IndependentPrivateCapture:
@@ -159,6 +156,24 @@ class IndependentPrivateCapture:
         catalog = {'repo:'+key:row for key,row in C.inventory(repo, exclude=('.git',)).items()}
         index = repo / '.git/index'
         catalog['git:index'] = {**C.inventory(index)[''], 'pathSha256':digest(str(index).encode())}
+        metadata = reader._git_metadata()
+        parents = {repo/'.git'}
+        for key,path in metadata.items():
+            if key != 'git:index':
+                catalog[key] = C.inventory(path)[''] if os.path.lexists(path) else {'type':'ABSENT'}
+            parent = path.parent
+            while parent != repo:
+                parents.add(parent)
+                if parent == repo/'.git':
+                    break
+                parent = parent.parent
+        for path in sorted(parents, key=str):
+            st = os.lstat(path)
+            if not stat.S_ISDIR(st.st_mode):
+                raise n.Refused('PRIVATE_GIT_PARENT_NOT_PHYSICAL')
+            catalog['git-parent:'+str(path.relative_to(repo/'.git'))] = {
+                'type':'directory', 'mode':stat.S_IMODE(st.st_mode),
+                'uid':st.st_uid, 'gid':st.st_gid, 'dev':st.st_dev, 'ino':st.st_ino}
         for key, path in [('config', c['configPath']), ('host:config', c['configPath']),
                           ('pins', c['pinFile']), ('host:pins', c['pinFile'])]:
             catalog[key] = C.inventory(Path(path))['']
@@ -305,7 +320,9 @@ class CanonicalRestoreTests(unittest.TestCase):
                                 'bytes':len(raw_blob), 'sha256':digest(raw_blob)})
         target_manifest_file = self.root/'target-manifest.json'
         target_manifest_file.write_bytes(manifest.read_bytes())
-        self.git('checkout', '--quiet', before)
+        self.branch = 'restore-canonical/private/nested/original'
+        self.git('branch', 'unrelated/private-stable', before)
+        self.git('checkout', '--quiet', '-b', self.branch, before)
         pins = {'manifest':before_manifest, 'config':digest(self.config_file.read_bytes())}
         self.pin_file.write_text(''.join(f'Environment={contracts.collector.PIN_KEYS[key]}={value}\n' for key,value in pins.items()))
         self.manager = {'loaded':{lane:copy.deepcopy(pins) for lane in n._operator.LANES},
@@ -362,9 +379,18 @@ class CanonicalRestoreTests(unittest.TestCase):
         self.lease = self.backend.checked_lease(self.tx, self.plan, owner['uid'], owner['gid'], contracts.guard._digest(self.release['source']))
         self.expected = self.baseline
         self.phase = self.backend._phase_from_capture(self.baseline, 0)
+        self.git_paths = capture._RealReader(self.config, contracts, self.release)._git_metadata()
+        original_paths = {self.config_file, self.pin_file, self.units/n._operator.INSTALL_UNITS[0],
+            self.repo/'source.txt', self.repo/'deploy/vm-runtime-manifest.json',
+            self.repo/'podcast/data/foreign.json', self.repo/'.git/refs/heads/unrelated/private-stable',
+            self.repo/'.git/logs/refs/heads/unrelated/private-stable',
+            *(path for path in self.git_paths.values() if os.path.lexists(path))}
+        self.original_absent = {path for path in self.git_paths.values() if not os.path.lexists(path)}
         self.original_fds = {path:os.open(path, os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)
-                             for path in (self.config_file, self.pin_file, self.units/n._operator.INSTALL_UNITS[0], self.repo/'.git/index')}
+                             for path in original_paths}
         self.originals = {path:self.identity(path) for path in self.original_fds}
+        self.original_bytes = {path:os.pread(fd, os.fstat(fd).st_size, 0)
+                               for path,fd in self.original_fds.items()}
 
     def git(self, *args):
         env = {'HOME':str(self.root), 'PATH':'/usr/bin:/bin', 'LC_ALL':'C',
@@ -413,6 +439,38 @@ class CanonicalRestoreTests(unittest.TestCase):
         for action in actions:
             self.step(action)
 
+    def apply_ff_prefix(self):
+        """Genuine begin/backup/FF/commit WAL; no full apply or D1 claim."""
+        self.ff_source_sha = digest(transaction._ff_source_bytes())
+        for action in ('guard-acquire', 'prepare-backup', 'marker-publish',
+                       {'kind':'ff', 'target':self.plan.target},
+                       'commit-seal', 'marker-release', 'guard-close'):
+            self.step(action)
+        rows = self.backend._records(self.tx['id'])
+        self.assertEqual(rows[0]['state'], 'NEW')
+        self.assertEqual(rows[-1]['state'], 'COMMITTED')
+        self.assertTrue(any(row['state']=='COMMITTING' for row in rows))
+        intents = [row['intent'] for row in rows if row['state']=='INTENT' and row['intent']['kind']=='ff']
+        self.assertEqual(len(intents), 1)
+        intent = intents[0]
+        self.ff_witness_path = self.backend._txdir(self.tx['id'])/f"ff-witness-{intent['sequence']}.json"
+        witness = json.loads(self.ff_witness_path.read_bytes())
+        st = self.ff_witness_path.stat()
+        self.assertEqual((stat.S_IMODE(st.st_mode), st.st_uid), (0o600, os.geteuid()))
+        self.assertEqual((witness['transaction'], witness['sequence'], witness['intentSha256']),
+                         (self.tx['id'], intent['sequence'], intent['intentSha256']))
+        outcome = [row['after'] for row in rows if row.get('after') and row['after']['kind']=='ff']
+        self.assertEqual(len(outcome), 1)
+        self.assertEqual(outcome[0]['proof']['child'], witness['child'])
+        self.assertNotEqual(witness['child']['pid'], os.getpid())
+        self.assertGreater(witness['child']['startTicks'], 0)
+        self.assertEqual(witness['child']['sourceSha256'], self.ff_source_sha)
+        checkpoint = json.loads((self.backend._txdir(self.tx['id'])/'contract.json').read_bytes())
+        self.assertEqual(checkpoint['originalExpected'], n.capture_document(self.baseline))
+        self.assertEqual(checkpoint['expected']['snapshot']['repo']['head'], self.plan.target)
+        capture._validate_phase(checkpoint['phase'], self.release['id'], contracts)
+        return witness
+
     def fresh_restore(self):
         self.backend = transaction.NativeBackend(self.config, contracts, self.release, self.observer)
         self.backends.append(self.backend)
@@ -424,9 +482,13 @@ class CanonicalRestoreTests(unittest.TestCase):
         self.assertEqual(self.backend._original_parent_fds, {})
         for path, original in self.originals.items():
             self.assertEqual(self.identity(path), original)
+            self.assertEqual(path.read_bytes(), self.original_bytes[path])
             fd = self.original_fds[path]
             self.assertEqual((os.fstat(fd).st_dev, os.fstat(fd).st_ino), original[:2])
             self.assertEqual(digest(os.pread(fd, os.fstat(fd).st_size, 0)), original[2])
+            self.assertEqual(os.pread(fd, os.fstat(fd).st_size, 0), self.original_bytes[path])
+        for path in self.original_absent:
+            self.assertFalse(os.path.lexists(path), str(path))
         actual = self.observer.read()
         self.assertEqual(contracts.guard._semantic(n.capture_document(actual)),
                          contracts.guard._semantic(n.capture_document(self.baseline)))
@@ -450,14 +512,19 @@ class CanonicalRestoreTests(unittest.TestCase):
         for path,fd in self.original_fds.items():
             self.assertEqual(digest(os.pread(fd, os.fstat(fd).st_size, 0)), self.originals[path][2])
 
-    def test_original_absent_unit_returns_to_complete_absent_presentation(self):
+    def test_original_absent_non_deadline_unit_refuses_before_any_file_write(self):
         name = n._operator.INSTALL_UNITS[-1]
         self.assertFalse(os.path.lexists(self.units/name))
-        self.apply_files(extra=({'kind':'unit', 'name':name},))
-        self.assertTrue((self.units/name).is_file())
-        self.assertEqual(self.fresh_restore().restore(self.tx['id'])['status'], 'RESTORED')
+        self.assertEqual(self.manager['properties'][name]['LoadState'], 'loaded')
+        for action in ('guard-acquire', 'prepare-backup', 'marker-publish'):
+            self.step(action)
+        before = self.product_state()
+        wal = (self.backend._txdir(self.tx['id'])/'wal.jsonl').read_bytes()
+        with self.assertRaisesRegex(n.Refused, '^UNIT_LOAD_UNSUPPORTED$'):
+            self.step({'kind':'unit', 'name':name})
         self.assertFalse(os.path.lexists(self.units/name))
-        self.assert_originals()
+        self.assertEqual(self.product_state(), before)
+        self.assertEqual((self.backend._txdir(self.tx['id'])/'wal.jsonl').read_bytes(), wal)
 
     def test_standalone_original_session_restore_replays_canonical_file_wal(self):
         self.apply_files(all_files=True)
@@ -481,7 +548,7 @@ class CanonicalRestoreTests(unittest.TestCase):
         replacement.write_bytes(self.config_file.read_bytes())
         replacement.replace(self.config_file)
         foreign = self.identity(self.config_file)
-        with self.assertRaisesRegex(n.Refused, 'FULL_CAPTURE_DRIFT'):
+        with self.assertRaisesRegex(n.Refused, 'FULL_CAPTURE_DRIFT|FILE_AFTER_IMAGE_CAS'):
             self.fresh_restore().restore(self.tx['id'])
         self.assertEqual(self.identity(self.config_file), foreign)
         self.assertEqual(digest(os.pread(self.original_fds[self.config_file], 4096, 0)), self.originals[self.config_file][2])
@@ -539,30 +606,128 @@ class CanonicalRestoreTests(unittest.TestCase):
         self.assertEqual(self.manager['properties']['jcv-podcast-'+lane+'.timer']['LastTriggerUSec'], 'foreign-trigger')
         self.assertEqual(self.identity(self.config_file), after)
 
-    def test_timer_history_refuses_before_first_restore_change(self):
+    def test_timer_history_without_native_witness_refuses_before_first_restore_change(self):
         lane = n._operator.OLD_LANES[0]
         self.apply_files(extra=({'kind':'timer', 'lane':lane, 'enabled':False, 'active':False},))
-        after = self.identity(self.config_file)
+        intents = [row['intent'] for row in self.backend._records(self.tx['id'])
+                   if row['state']=='INTENT' and row['intent']['kind']=='timer']
+        self.assertEqual(len(intents), 1)
+        # A genuine authenticated noop is now supported.  Its missing native
+        # witness remains an authority failure before any product restoration.
+        (self.backend._txdir(self.tx['id'])/f"native-witness-{intents[0]['sequence']}.json").unlink()
         wal = (self.backend._txdir(self.tx['id'])/'wal.jsonl').read_bytes()
-        with self.assertRaisesRegex(n.Refused, 'RESTORE_UNSUPPORTED_TIMER'):
-            self.fresh_restore().restore(self.tx['id'])
-        self.assertEqual(self.identity(self.config_file), after)
+        self.assert_restore_refused_before_product_write('^NATIVE_WITNESS_MISSING$')
         self.assertEqual((self.backend._txdir(self.tx['id'])/'wal.jsonl').read_bytes(), wal)
 
-    def test_real_ff_history_refuses_before_first_restore_change(self):
-        self.apply_files(extra=({'kind':'ff', 'target':self.plan.target},))
+    def test_real_ff_commit_fresh_restore_preserves_complete_git_metadata_and_original_fds(self):
+        self.assertEqual(set(self.git_paths), {'git:HEAD','git:index','git:branch-ref','git:logs-HEAD',
+                                              'git:logs-branch','git:ORIG_HEAD','git:packed-refs'})
+        self.assertEqual((self.repo/'.git/HEAD').read_bytes(), ('ref: refs/heads/'+self.branch+'\n').encode())
+        self.assertEqual(self.original_absent, {self.repo/'.git/ORIG_HEAD',self.repo/'.git/packed-refs'})
+        self.assertIn('git-parent:refs/heads/restore-canonical/private/nested', self.baseline.private_catalog)
+        self.assertIn('git-parent:logs/refs/heads/restore-canonical/private/nested', self.baseline.private_catalog)
+        self.apply_ff_prefix()
         self.assertEqual(self.git('rev-parse', 'HEAD').decode().strip(), self.plan.target)
-        after = self.identity(self.config_file)
-        index = self.identity(self.repo/'.git/index')
-        wal = (self.backend._txdir(self.tx['id'])/'wal.jsonl').read_bytes()
-        with self.assertRaisesRegex(n.Refused, 'RESTORE_UNSUPPORTED_FF'):
+        self.assertTrue((self.repo/'.git/ORIG_HEAD').is_file())
+        session = self.fresh_restore()
+        self.assertEqual(self.backend._restore_histories, {})
+        self.assertEqual(self.backend._ff_witnesses, {})
+        seen = len(self.observer.seen)
+        try:
+            result = session.restore(self.tx['id'])
+        except n.Refused as exc:
+            tb = exc.__traceback__
+            while tb is not None:
+                values = tb.tb_frame.f_locals
+                if tb.tb_frame.f_code.co_name=='predict' and 'patch' in values and 'sealed' in values:
+                    patch = values['patch']
+                    exc.add_note('FF_RESTORE_PATCH_DIAGNOSTIC '+json.dumps({
+                        'field':patch['field'], 'path':patch['path'], 'declaredBefore':patch['before'],
+                        'sealedBefore':values['sealed'].get((patch['field'],patch['path']))},sort_keys=True))
+                tb = tb.tb_next
+            raise
+        self.assertEqual(result, {'status':'RESTORED','transaction':self.tx['id']})
+        self.assert_originals()
+        self.assertEqual(self.git('symbolic-ref', 'HEAD').decode().strip(), 'refs/heads/'+self.branch)
+        self.assertEqual(self.git('rev-parse', 'HEAD').decode().strip(), self.plan.before['repo']['head'])
+        self.assertGreater(len(self.observer.seen), seen)
+        self.assertTrue(any(phase['lease'] and phase['lease']['state']=='guard' for phase in self.observer.seen[seen:]))
+
+    def product_state(self):
+        C = contracts.collector
+        return {'repo':C.inventory(self.repo, exclude=('.git',)), 'git':C.inventory(self.repo/'.git'),
+                'config':C.inventory(self.config_file), 'pins':C.inventory(self.pin_file),
+                'units':C.inventory(self.units)}
+
+    def assert_restore_refused_before_product_write(self, pattern):
+        before = self.product_state()
+        rows = self.backend._records(self.tx['id'])
+        with self.assertRaisesRegex(n.Refused, pattern):
             self.fresh_restore().restore(self.tx['id'])
-        self.assertEqual(self.identity(self.config_file), after)
-        self.assertEqual(self.identity(self.repo/'.git/index'), index)
+        self.assertEqual(self.product_state(), before)
+        for row in self.backend._records(self.tx['id'])[len(rows):]:
+            self.assertFalse(str((row.get('intent') or {}).get('kind','')).startswith('restore-'))
+            self.assertFalse(str((row.get('after') or {}).get('kind','')).startswith('restore-'))
+        for path,fd in self.original_fds.items():
+            self.assertEqual(os.pread(fd,os.fstat(fd).st_size,0), self.original_bytes[path])
+
+    def test_ff_missing_native_witness_refuses_before_first_product_restore(self):
+        self.apply_ff_prefix()
+        self.ff_witness_path.unlink()
+        self.assert_restore_refused_before_product_write('FF_CHILD_WITNESS')
+
+    def test_ff_tampered_native_witness_refuses_before_first_product_restore(self):
+        self.apply_ff_prefix()
+        witness = json.loads(self.ff_witness_path.read_bytes())
+        witness['child']['head'] = 'f'*40
+        self.ff_witness_path.write_bytes(n._freeze(witness))
+        self.assert_restore_refused_before_product_write('FF_CHILD_WITNESS')
+
+    def test_ff_foreign_symbolic_head_target_survives_restore_refusal(self):
+        self.apply_ff_prefix()
+        self.git('branch', 'foreign/same-target', self.plan.target)
+        self.git('symbolic-ref', 'HEAD', 'refs/heads/foreign/same-target')
         self.assertEqual(self.git('rev-parse', 'HEAD').decode().strip(), self.plan.target)
+        foreign = (self.repo/'.git/HEAD').read_bytes()
+        self.assert_restore_refused_before_product_write('FULL_CAPTURE_DRIFT|FF_GIT_METADATA_BEFORE_DRIFT|FILE_AFTER_IMAGE_CAS')
+        self.assertEqual((self.repo/'.git/HEAD').read_bytes(), foreign)
+        self.assertEqual(self.git('symbolic-ref', 'HEAD').decode().strip(), 'refs/heads/foreign/same-target')
+
+    def test_ff_same_bytes_foreign_branch_ref_inode_survives_restore_refusal(self):
+        self.apply_ff_prefix()
+        path = self.git_paths['git:branch-ref']
+        before = self.identity(path)
+        replacement = self.root/'same-byte-foreign-ref'
+        replacement.write_bytes(path.read_bytes())
+        replacement.chmod(stat.S_IMODE(path.stat().st_mode))
+        replacement.replace(path)
+        foreign = self.identity(path)
+        self.assertEqual(before[2], foreign[2])
+        self.assertNotEqual(before[1], foreign[1])
+        self.assert_restore_refused_before_product_write('FULL_CAPTURE_DRIFT|FF_GIT_METADATA_BEFORE_DRIFT|FILE_AFTER_IMAGE_CAS')
+        self.assertEqual(self.identity(path), foreign)
+
+    def test_legacy_ff_catalog_without_complete_metadata_refuses_preflight(self):
+        # Deliberately invalid old collector shape is a negative policy input;
+        # it never replaces the original full Capture or enters a transaction.
+        document = n.capture_document(self.baseline)
+        catalog = document['private_catalog']
+        for key in tuple(catalog):
+            if key.startswith(('git:','git-parent:')) and key!='git:index':
+                catalog.pop(key)
+        document['receipt']['catalogSha256'] = contracts.guard._digest({
+            'catalog':catalog, **document['private_observations']})
+        document['receipt']['entries'] = len(catalog)
+        legacy = n.Capture(**document)
+        n._complete(legacy)
+        before = self.product_state()
+        wal = (self.backend._txdir(self.tx['id'])/'wal.jsonl').read_bytes()
+        with self.assertRaisesRegex(n.Refused, '^FF_GIT_METADATA_INCOMPLETE$'):
+            self.backend._ff_preflight(legacy, self.plan.target)
+        self.assertEqual(self.product_state(), before)
         self.assertEqual((self.backend._txdir(self.tx['id'])/'wal.jsonl').read_bytes(), wal)
 
-    def test_synthetic_manager_reload_history_refuses_before_first_restore_change(self):
+    def test_synthetic_manager_reload_invalid_shape_refuses_preflight_without_manager(self):
         backend = SyntheticReloadManager(self.config, contracts, self.release, self.observer)
         backend._leases = self.backend._leases
         self.lease.backend = backend
@@ -570,13 +735,14 @@ class CanonicalRestoreTests(unittest.TestCase):
         self.backend = backend
         self.apply_session.backend = backend
         self.observer.backend = backend
-        self.apply_files(extra=({'kind':'reload'},))
-        self.assertEqual(backend.manager_calls, 1)
-        after = self.identity(self.config_file)
+        for action in ('guard-acquire', 'prepare-backup', 'marker-publish'):
+            self.step(action)
+        before = self.product_state()
         wal = (self.backend._txdir(self.tx['id'])/'wal.jsonl').read_bytes()
-        with self.assertRaisesRegex(n.Refused, 'RESTORE_UNSUPPORTED_RELOAD'):
-            self.fresh_restore().restore(self.tx['id'])
-        self.assertEqual(self.identity(self.config_file), after)
+        with self.assertRaisesRegex(n.Refused, 'RELOAD_.*|SYSTEMD_.*|FILE_.*'):
+            self.step({'kind':'reload'})
+        self.assertEqual(getattr(backend,'manager_calls',0), 0)
+        self.assertEqual(self.product_state(), before)
         self.assertEqual((self.backend._txdir(self.tx['id'])/'wal.jsonl').read_bytes(), wal)
 
     def recovery_modules(self):
@@ -663,7 +829,15 @@ class CanonicalRestoreTests(unittest.TestCase):
         self.assertEqual(self.identity(self.config_file), after)
         self.assertEqual((self.lease.fd, self.lease.marker_fd), descriptors)
         self.assertEqual((self.backend._txdir(self.tx['id'])/'wal.jsonl').read_bytes(), wal)
-        self._assert_custody_retained(custody)
+        self.assertEqual(self._custody_descriptors(), custody)
+        for path,fd in self.original_fds.items():
+            st = os.fstat(fd)
+            self.assertEqual((st.st_dev,st.st_ino), self.originals[path][:2])
+            # This attack writes the sentinel's original inode in place. Its
+            # retained RO FD must expose those foreign bytes; no restore writes
+            # them away or pretends the original inode stayed immutable.
+            wanted = b'foreign after the sealed file write\n' if path==foreign else self.original_bytes[path]
+            self.assertEqual(os.pread(fd,st.st_size,0), wanted)
         self.lease.check(True)
 
     def test_mutable_checkpoint_cannot_replace_verified_history(self):

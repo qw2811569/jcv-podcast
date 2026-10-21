@@ -40,7 +40,7 @@ REQUIRED_COMMANDS = {"npm run -s test:ci", "npm run -s test:friday-cards",
                      "npm run -s test:bug45",
                      "python3 -I -B scripts/friday-operator/run-checks.py",
                      *{"python3 -I -B scripts/friday-operator/test_native_" + name + ".py"
-                       for name in ("trust", "capture", "transaction", "adapter", "systemd")}}
+                       for name in ("trust", "capture", "transaction", "adapter", "systemd", "ci")}}
 ALLOWED_SKIP = "真EP63唯讀143來源/73176335bytes與工具樹可digest，原件SHA前後相同"
 ALLOWED_SKIP_GUARD = "!process.env.EP65_FLOW_REAL_EP63_ROOT"
 SOURCE_MANIFEST_SHA256 = "6e78ef808967fe42da09103ed62b2f7b7bfbc86ec1f545231380517afdc0efae"
