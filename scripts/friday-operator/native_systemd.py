@@ -35,6 +35,7 @@ _ERRORS = {"BAD_INPUT", "BAD_OWNER", "BAD_HOME", "BAD_OPERATION", "BAD_UNIT",
 _ERRORS.update({"SYSTEMD_FILES_CHANGED", "SYSTEMD_FILES_UNSUPPORTED", "SYSTEMD_CHANGE_MISMATCH",
                 "SYSTEMD_MANAGER_CONFLICT", "SYSTEMD_MANAGER_TIMEOUT", "SYSTEMD_RELOAD_UNSUPPORTED",
                 "AUTHORITY_EXPIRED"})
+_ERRORS.update({"SYSTEMD_OBSERVER_INVALID", "SYSTEMD_OWNER_CHANGED"})
 
 
 class Refused(RuntimeError):
@@ -1962,13 +1963,266 @@ def run_unit_reference(owner,home,unit,before,*,deadline_monotonic,timeout_sec=3
         raise
 
 
+_OBSERVED_PREFIX = "jcv-podcast"
+_OBJECT_PATH = re.compile(r"/org/freedesktop/systemd1/unit/[A-Za-z0-9_]+\Z")
+_PROPERTY_TYPES = {
+    "LoadState": ("org.freedesktop.systemd1.Unit", "s"),
+    "ActiveState": ("org.freedesktop.systemd1.Unit", "s"),
+    "SubState": ("org.freedesktop.systemd1.Unit", "s"),
+    "UnitFileState": ("org.freedesktop.systemd1.Unit", "s"),
+    "ControlGroup": ("org.freedesktop.systemd1.Unit", "s"),
+    "FragmentPath": ("org.freedesktop.systemd1.Unit", "s"),
+    "DropInPaths": ("org.freedesktop.systemd1.Unit", "as"),
+    "InvocationID": ("org.freedesktop.systemd1.Unit", "ay"),
+}
+
+
+def _canonical_observation(bus, configured):
+    """Observe an owner manager without causing a unit to be loaded.
+
+    ``bus`` deliberately exposes only ListUnits, ListUnitFiles, GetUnit and
+    Properties.Get.  Keeping this protocol independent from ctypes makes the
+    refusal rules directly testable without weakening the real implementation.
+    """
+    if (type(configured) is not list or len(configured) > 256 or
+            any(type(n) is not str or not _MANAGED_UNIT.fullmatch(n) for n in configured)):
+        _fail("SYSTEMD_OBSERVER_INVALID")
+    owner = bus.manager_owner()
+    if type(owner) is not str or not owner.startswith(":"):
+        _fail("SYSTEMD_OBSERVER_INVALID")
+    loaded = bus.list_units()
+    files = bus.list_unit_files()
+    if (type(loaded) is not list or type(files) is not list or
+            any(type(x) is not tuple or len(x) != 2 or type(x[0]) is not str or
+                type(x[1]) is not str for x in loaded + files)):
+        _fail("SYSTEMD_OBSERVER_INVALID")
+    discovered = set(configured)
+    loaded_paths = {}
+    for name, path in loaded:
+        if name.startswith(_OBSERVED_PREFIX):
+            if not _MANAGED_UNIT.fullmatch(name) or not _OBJECT_PATH.fullmatch(path):
+                _fail("SYSTEMD_OBSERVER_INVALID")
+            if name in loaded_paths and loaded_paths[name] != path:
+                _fail("SYSTEMD_OBSERVER_INVALID")
+            loaded_paths[name] = path; discovered.add(name)
+    for name, state in files:
+        if name.startswith(_OBSERVED_PREFIX):
+            if not _MANAGED_UNIT.fullmatch(name) or not state:
+                _fail("SYSTEMD_OBSERVER_INVALID")
+            discovered.add(name)
+    rows = {}; environments = {}
+    for name in sorted(discovered):
+        path = bus.get_unit(name)
+        if path is None:
+            if name in loaded_paths: _fail("SYSTEMD_OBSERVER_INVALID")
+            rows[name] = {k: ("not-found" if k == "LoadState" else "") for k in PROPS}
+            continue
+        if not isinstance(path, str) or not _OBJECT_PATH.fullmatch(path):
+            _fail("SYSTEMD_OBSERVER_INVALID")
+        if name in loaded_paths and loaded_paths[name] != path:
+            _fail("SYSTEMD_OBSERVER_INVALID")
+        kind = "Service" if name.endswith(".service") else "Timer"
+        specs = dict(_PROPERTY_TYPES)
+        if kind == "Service":
+            specs.update(MainPID=("org.freedesktop.systemd1.Service", "u"),
+                         Result=("org.freedesktop.systemd1.Service", "s"))
+        else:
+            specs.update(LastTriggerUSec=("org.freedesktop.systemd1.Timer", "t"),
+                         NextElapseUSecRealtime=("org.freedesktop.systemd1.Timer", "t"))
+        row = {k: "" for k in PROPS}
+        for prop, (interface, signature) in specs.items():
+            value = bus.get_property(path, interface, prop, signature)
+            if signature == "s":
+                if type(value) is not str: _fail("SYSTEMD_OBSERVER_INVALID")
+                row[prop] = value
+            elif signature in ("u", "t"):
+                if type(value) is not int or isinstance(value, bool) or value < 0:
+                    _fail("SYSTEMD_OBSERVER_INVALID")
+                row[prop] = "" if signature == "t" and value == 0 else str(value)
+            elif signature == "as":
+                if type(value) is not list or any(type(x) is not str for x in value):
+                    _fail("SYSTEMD_OBSERVER_INVALID")
+                row[prop] = " ".join(shlex.quote(x) for x in value)
+            elif signature == "ay":
+                if type(value) is not bytes or len(value) not in (0, 16):
+                    _fail("SYSTEMD_OBSERVER_INVALID")
+                row[prop] = value.hex()
+        env = bus.get_property(path, "org.freedesktop.systemd1.Service", "Environment", "as") if kind == "Service" else []
+        if type(env) is not list or any(type(x) is not str for x in env):
+            _fail("SYSTEMD_OBSERVER_INVALID")
+        rows[name] = row; environments[name] = env
+    if bus.manager_owner() != owner: _fail("SYSTEMD_OWNER_CHANGED")
+    return {"schema": "friday-native-owner-observer/v1", "owner": owner,
+            "units": rows, "environment": environments,
+            "discovered": sorted(discovered), "calls": "read-only"}
+
+
+class _ObserverBus(_SDBus):
+    """Narrow libsystemd adapter used only by the non-loading observer."""
+    def __init__(self, timeout_sec):
+        super().__init__()
+        L = self.lib
+        L.sd_bus_set_method_call_timeout.argtypes = [ctypes.c_void_p, ctypes.c_uint64]
+        L.sd_bus_set_method_call_timeout.restype = ctypes.c_int
+        L.sd_bus_message_enter_container.argtypes = [ctypes.c_void_p, ctypes.c_char, ctypes.c_char_p]
+        L.sd_bus_message_enter_container.restype = ctypes.c_int
+        L.sd_bus_message_exit_container.argtypes = [ctypes.c_void_p]; L.sd_bus_message_exit_container.restype = ctypes.c_int
+        L.sd_bus_message_at_end.argtypes = [ctypes.c_void_p, ctypes.c_int]; L.sd_bus_message_at_end.restype = ctypes.c_int
+        L.sd_bus_message_read_basic.argtypes = [ctypes.c_void_p, ctypes.c_char, ctypes.c_void_p]
+        L.sd_bus_message_read_basic.restype = ctypes.c_int
+        L.sd_bus_error_free.argtypes = [ctypes.c_void_p]; L.sd_bus_error_free.restype = ctypes.c_void_p
+        if L.sd_bus_set_method_call_timeout(self.bus, int(timeout_sec * 1e6)) < 0:
+            self.close(); _fail("SYSTEMD_BUS_UNAVAILABLE")
+
+    def _strings(self, reply, struct_sig):
+        if self.lib.sd_bus_message_enter_container(reply, b"a", (b"(" + struct_sig + b")")) <= 0: _fail("SYSTEMD_OBSERVER_INVALID")
+        out=[]
+        while self.lib.sd_bus_message_enter_container(reply,b"r",struct_sig)>0:
+            vals=[ctypes.c_uint32() if c == ord("u") else ctypes.c_char_p() for c in struct_sig]
+            if self.lib.sd_bus_message_read(reply,struct_sig,*(ctypes.byref(v) for v in vals))<=0: _fail("SYSTEMD_OBSERVER_INVALID")
+            decoded=[int(v.value) if isinstance(v,ctypes.c_uint32) else v.value.decode("utf-8","strict") for v in vals]
+            out.append(decoded)
+            if self.lib.sd_bus_message_exit_container(reply)<0:_fail("SYSTEMD_OBSERVER_INVALID")
+        if self.lib.sd_bus_message_exit_container(reply)<0:_fail("SYSTEMD_OBSERVER_INVALID")
+        return out
+
+    def manager_owner(self):
+        reply=ctypes.c_void_p()
+        rc=self.lib.sd_bus_call_method(self.bus,b"org.freedesktop.DBus",b"/org/freedesktop/DBus",b"org.freedesktop.DBus",
+            b"GetNameOwner",None,ctypes.byref(reply),b"s",self.DEST)
+        if rc<0:_fail("SYSTEMD_BUS_UNAVAILABLE")
+        value=ctypes.c_char_p()
+        try:
+            if self.lib.sd_bus_message_read(reply,b"s",ctypes.byref(value))<=0:_fail("SYSTEMD_OBSERVER_INVALID")
+            return value.value.decode("utf-8","strict")
+        finally:self.lib.sd_bus_message_unref(reply)
+
+    def list_units(self):
+        reply=self._call("ListUnits")
+        try:return [(r[0],r[6]) for r in self._strings(reply,b"ssssssouso")]
+        finally:self.lib.sd_bus_message_unref(reply)
+
+    def list_unit_files(self):
+        reply=self._call("ListUnitFiles")
+        try:return [tuple(r) for r in self._strings(reply,b"ss")]
+        finally:self.lib.sd_bus_message_unref(reply)
+
+    def get_unit(self,name):
+        class BusError(ctypes.Structure):
+            _fields_=[("name",ctypes.c_char_p),("message",ctypes.c_char_p),("need_free",ctypes.c_int)]
+        reply=ctypes.c_void_p();error=BusError();rc=self.lib.sd_bus_call_method(self.bus,self.DEST,self.PATH,self.IFACE,b"GetUnit",ctypes.byref(error),
+            ctypes.byref(reply),b"s",name.encode())
+        if rc<0:
+            try:
+                # ENOENT alone is ambiguous; accept only the exact D-Bus error.
+                if error.name==b"org.freedesktop.systemd1.NoSuchUnit":return None
+                _fail("SYSTEMD_BUS_UNAVAILABLE")
+            finally:self.lib.sd_bus_error_free(ctypes.byref(error))
+        value=ctypes.c_char_p()
+        try:
+            if self.lib.sd_bus_message_read(reply,b"o",ctypes.byref(value))<=0:_fail("SYSTEMD_OBSERVER_INVALID")
+            return value.value.decode("utf-8","strict")
+        finally:self.lib.sd_bus_message_unref(reply)
+
+    def get_property(self,path,interface,prop,signature):
+        reply=ctypes.c_void_p();rc=self.lib.sd_bus_call_method(self.bus,self.DEST,path.encode(),b"org.freedesktop.DBus.Properties",
+            b"Get",None,ctypes.byref(reply),b"ss",interface.encode(),prop.encode())
+        if rc<0:_fail("SYSTEMD_BUS_UNAVAILABLE")
+        try:
+            if self.lib.sd_bus_message_enter_container(reply,b"v",signature.encode())<=0:_fail("SYSTEMD_OBSERVER_INVALID")
+            if signature in ("s","o"):
+                value=ctypes.c_char_p(); typ=b"s"
+                if self.lib.sd_bus_message_read_basic(reply,typ,ctypes.byref(value))<=0:_fail("SYSTEMD_OBSERVER_INVALID")
+                result=value.value.decode("utf-8","strict")
+            elif signature=="u":
+                value=ctypes.c_uint32();
+                if self.lib.sd_bus_message_read_basic(reply,b"u",ctypes.byref(value))<=0:_fail("SYSTEMD_OBSERVER_INVALID")
+                result=int(value.value)
+            elif signature=="t":
+                value=ctypes.c_uint64();
+                if self.lib.sd_bus_message_read_basic(reply,b"t",ctypes.byref(value))<=0:_fail("SYSTEMD_OBSERVER_INVALID")
+                result=int(value.value)
+            elif signature in ("as","ay"):
+                subtype=b"s" if signature=="as" else b"y"; result=[]
+                if self.lib.sd_bus_message_enter_container(reply,b"a",subtype)<=0:_fail("SYSTEMD_OBSERVER_INVALID")
+                while self.lib.sd_bus_message_at_end(reply,0)==0:
+                    value=ctypes.c_char_p() if subtype==b"s" else ctypes.c_uint8()
+                    if self.lib.sd_bus_message_read_basic(reply,subtype,ctypes.byref(value))<=0:_fail("SYSTEMD_OBSERVER_INVALID")
+                    result.append(value.value.decode("utf-8","strict") if subtype==b"s" else int(value.value))
+                if self.lib.sd_bus_message_exit_container(reply)<0:_fail("SYSTEMD_OBSERVER_INVALID")
+                if signature=="ay":result=bytes(result)
+            else:_fail("SYSTEMD_OBSERVER_INVALID")
+            if self.lib.sd_bus_message_exit_container(reply)<0 or self.lib.sd_bus_message_at_end(reply,1)<=0:_fail("SYSTEMD_OBSERVER_INVALID")
+            return result
+        finally:self.lib.sd_bus_message_unref(reply)
+
+
+def _observer_child(payload, source_sha):
+    owner=payload["owner"]
+    expected={"HOME":payload["home"],"USER":owner["name"],"LOGNAME":owner["name"],"PATH":"/usr/bin:/bin",
+              "LANG":"C.UTF-8","LC_ALL":"C.UTF-8","XDG_RUNTIME_DIR":"/run/user/%d"%owner["uid"],
+              "DBUS_SESSION_BUS_ADDRESS":"unix:path=/run/user/%d/bus"%owner["uid"]}
+    if (os.getuid(),os.geteuid(),os.getgid(),os.getegid())!=(owner["uid"],owner["uid"],owner["gid"],owner["gid"]) or os.getgroups() or dict(os.environ)!=expected:
+        _fail("PRIVILEGE_FAILURE")
+    bus=_ObserverBus(payload["timeout"])
+    try:proof=_canonical_observation(bus,payload["names"])
+    finally:bus.close()
+    with open("/proc/self/stat","rb") as stream:ticks=_start_ticks(stream.read())
+    proof.update(pid=os.getpid(),startTicks=ticks,sourceSha256=source_sha,uid=owner["uid"],gid=owner["gid"],groups=[])
+    return proof
+
+
+def observe_owner_units(owner, home, names, *, timeout_sec=30):
+    """Run the fixed read-only observer as the configured non-root owner."""
+    if os.getuid()!=0 or os.geteuid()!=0:_fail("PRIVILEGE_FAILURE")
+    if type(timeout_sec) not in (int,float) or isinstance(timeout_sec,bool) or not .05<=timeout_sec<=120:_fail("BAD_TIMEOUT")
+    # Reuse the strict account/home validation without broadening an operation.
+    dummy={k:"" for k in PROPS};_validate(owner,home,"StartUnit","observer.timer",dummy,timeout_sec)
+    if home!=pwd.getpwnam(owner["name"]).pw_dir:_fail("BAD_HOME")
+    if type(names) is not list or any(type(n) is not str or not _MANAGED_UNIT.fullmatch(n) for n in names):_fail("BAD_INPUT")
+    source=_source_bytes();sha=hashlib.sha256(source).hexdigest();payload={"owner":owner,"home":home,"names":names,"timeout":timeout_sec}
+    raw=json.dumps(payload,separators=(",",":"),ensure_ascii=True,allow_nan=False).encode()
+    if len(raw)>_MAX_INPUT:_fail("BAD_INPUT")
+    import fcntl
+    fd=os.memfd_create("jcv-native-observer",os.MFD_CLOEXEC|os.MFD_ALLOW_SEALING);proc=None
+    try:
+        offset=0
+        while offset<len(source):
+            written=os.write(fd,source[offset:])
+            if written<=0:_fail("CHILD_FAILURE")
+            offset+=written
+        os.lseek(fd,0,os.SEEK_SET);seals=fcntl.F_SEAL_WRITE|fcntl.F_SEAL_GROW|fcntl.F_SEAL_SHRINK|fcntl.F_SEAL_SEAL
+        fcntl.fcntl(fd,fcntl.F_ADD_SEALS,seals)
+        if fcntl.fcntl(fd,fcntl.F_GET_SEALS)&seals!=seals:_fail("CHILD_FAILURE")
+        def demote():os.setgroups([]);os.setgid(owner["gid"]);os.setuid(owner["uid"]);os.chdir(home)
+        env={"HOME":home,"USER":owner["name"],"LOGNAME":owner["name"],"PATH":"/usr/bin:/bin","LANG":"C.UTF-8","LC_ALL":"C.UTF-8",
+             "XDG_RUNTIME_DIR":"/run/user/%d"%owner["uid"],"DBUS_SESSION_BUS_ADDRESS":"unix:path=/run/user/%d/bus"%owner["uid"]}
+        proc=subprocess.Popen(["/usr/bin/python3","-I","-B","/proc/self/fd/%d"%fd,"--sealed-observer-child",sha],stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,stderr=subprocess.DEVNULL,env=env,pass_fds=(fd,),preexec_fn=demote,start_new_session=True)
+        with open("/proc/%d/stat"%proc.pid,"rb") as stream:ticks=_start_ticks(stream.read())
+        try:out,_=proc.communicate(raw,timeout=timeout_sec+2)
+        except subprocess.TimeoutExpired:_kill_manager_group(proc);_fail("CHILD_TIMEOUT")
+        if proc.returncode or len(out)>_MAX_MANAGER_INPUT:
+            try:error=_strict_load(out).get("error")
+            except Exception:error=None
+            _fail(error if error in _ERRORS else "CHILD_FAILURE")
+        proof=_strict_load(out)
+        if (proof.get("pid")!=proc.pid or proof.get("startTicks")!=ticks or proof.get("sourceSha256")!=sha or
+                proof.get("uid")!=owner["uid"] or proof.get("gid")!=owner["gid"] or proof.get("groups")!=[]):_fail("CHILD_FAILURE")
+        return proof
+    finally:
+        if proc is not None and proc.poll() is None:_kill_manager_group(proc)
+        os.close(fd)
+
+
 def _main():
-    if len(sys.argv) != 3 or sys.argv[1] not in ("--sealed-child", "--sealed-manager-child", "--sealed-load-child", "--sealed-reference-child") or not re.fullmatch(r"[0-9a-f]{64}", sys.argv[2]):
+    if len(sys.argv) != 3 or sys.argv[1] not in ("--sealed-child", "--sealed-manager-child", "--sealed-load-child", "--sealed-reference-child", "--sealed-observer-child") or not re.fullmatch(r"[0-9a-f]{64}", sys.argv[2]):
         return 64
     manager = sys.argv[1] == "--sealed-manager-child"
     load = sys.argv[1] == "--sealed-load-child"
     reference = sys.argv[1] == "--sealed-reference-child"
-    limit = _MAX_MANAGER_INPUT if manager or load or reference else _MAX_INPUT
+    observer = sys.argv[1] == "--sealed-observer-child"
+    limit = _MAX_MANAGER_INPUT if manager or load or reference or observer else _MAX_INPUT
     raw = sys.stdin.buffer.read(limit + 1)
     try:
         fd_match = re.fullmatch(r"/proc/self/fd/([0-9]+)", sys.argv[0])
@@ -1989,7 +2243,13 @@ def _main():
         if reference:
             _reference_payload(p)
             return _reference_child(p, sys.argv[2], source_fd)
-        if load:
+        if observer:
+            if type(p) is not dict or set(p)!={"owner","home","names","timeout"}:_fail("BAD_INPUT")
+            dummy={k:"" for k in PROPS};_validate(p["owner"],p["home"],"StartUnit","observer.timer",dummy,p["timeout"])
+            if p["home"]!=pwd.getpwnam(p["owner"]["name"]).pw_dir:_fail("BAD_HOME")
+            if type(p["names"]) is not list or any(type(n) is not str or not _MANAGED_UNIT.fullmatch(n) for n in p["names"]):_fail("BAD_INPUT")
+            data=_observer_child(p,sys.argv[2])
+        elif load:
             _validate_load_payload(p)
             data = _unit_load_child(p, sys.argv[2])
         elif manager:

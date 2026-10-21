@@ -19,6 +19,8 @@ import stat
 import subprocess
 import urllib.request
 
+from native_systemd import observe_owner_units
+
 
 _SHA40 = re.compile(r"[0-9a-f]{40}\Z")
 _SHA64 = re.compile(r"[0-9a-f]{64}\Z")
@@ -516,19 +518,6 @@ class _RealReader:
                 out[key] = raw.decode().strip()
         return out
 
-    def _systemctl(self, *args):
-        owner = self.c["owner"]
-        env = {"PATH":"/usr/bin:/bin", "LANG":"C.UTF-8", "LC_ALL":"C.UTF-8",
-               "HOME":self.c["home"], "USER":owner["name"], "LOGNAME":owner["name"],
-               "XDG_RUNTIME_DIR":"/run/user/%d" % owner["uid"],
-               "DBUS_SESSION_BUS_ADDRESS":"unix:path=/run/user/%d/bus" % owner["uid"]}
-        def drop(): os.setgroups([]); os.setgid(owner["gid"]); os.setuid(owner["uid"])
-        p = subprocess.run(("/usr/bin/systemctl", "--user", *args), cwd=self.c["repo"],
-                           env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-                           stderr=subprocess.PIPE, timeout=60, check=False, preexec_fn=drop)
-        _need(p.returncode == 0, "SYSTEMD_READ_GAP", self.contracts.Refused)
-        return p.stdout
-
     def _observed_lease(self, claimed):
         marker = Path(self.c["markerPath"])
         if claimed is None:
@@ -556,25 +545,25 @@ class _RealReader:
                  "jcv-podcast-lane-health.timer"}
         for lane in C.LANES:
             names.update(("jcv-podcast-"+lane+".timer", "jcv-podcast@"+lane+".service"))
-        for verb in ("list-units", "list-unit-files"):
-            for line in self._systemctl(verb, "--all", "--plain", "--no-legend",
-                                        "--no-pager", "jcv-podcast*").decode().splitlines():
-                tok=line.split();
-                if tok and tok[0] == "●": tok=tok[1:]
-                if tok: names.add(tok[0])
-        for name in sorted(names):
-            argv=["show",name,"--all"]
-            for key in C.PROPS: argv += ["-p",key]
-            row=_project_unit_properties(name, self._systemctl(*argv), C.PROPS,
-                                         self.contracts.Refused)
+        try: witness=observe_owner_units(self.c["owner"],self.c["home"],sorted(names))
+        except Exception as exc:
+            if isinstance(exc,self.contracts.Refused):raise
+            raise self.contracts.Refused(str(exc)) from exc
+        _need(type(witness) is dict and witness.get("schema")=="friday-native-owner-observer/v1" and
+              type(witness.get("units")) is dict and type(witness.get("environment")) is dict,
+              "SYSTEMD_READ_GAP",self.contracts.Refused)
+        for name,row in witness["units"].items():
+            _need(type(name) is str and type(row) is dict and set(row)==set(C.PROPS) and
+                  all(type(v) is str for v in row.values()),"SYSTEMD_READ_GAP",self.contracts.Refused)
             props[name]=row
             for p in ([row["FragmentPath"]] if row["FragmentPath"] else []) + shlex.split(row["DropInPaths"]):
                 _need("unit:"+p in catalog, "UNIT_FRAGMENT_UNOBSERVED", self.contracts.Refused)
             if row["LoadState"] != "not-found":
                 _need(row["LoadState"] == "loaded", "UNIT_LOAD_UNSUPPORTED", self.contracts.Refused)
-                env=self._systemctl("show",name,"-p","Environment","--value").decode(); pins={}
+                env=witness["environment"].get(name);pins={}
+                _need(type(env) is list and all(type(v) is str for v in env),"LOADED_PIN_INVALID",self.contracts.Refused)
                 for label,key in C.PIN_KEYS.items():
-                    vals=[v.split("=",1)[1] for v in shlex.split(env) if v.startswith(key+"=")]
+                    vals=[v.split("=",1)[1] for v in env if v.startswith(key+"=")]
                     if vals: _need(len(vals)==1 and _SHA64.fullmatch(vals[0]), "LOADED_PIN_INVALID", self.contracts.Refused); pins[label]=vals[0]
                 loaded[name]=pins
         for lane in C.LANES:
