@@ -240,6 +240,31 @@ class NativeCaptureTests(unittest.TestCase):
             self.assertEqual(catalog["repo:inside"], catalog["config"])
             self.assertEqual(set(catalog), {"repo:inside", "config"})
 
+    def test_external_parent_replacement_is_visible_even_with_same_file_inode(self):
+        with tempfile.TemporaryDirectory(dir="/tmp") as td:
+            root=Path(td);parent=root/'external';parent.mkdir()
+            path=parent/'host.json';path.write_bytes(b'same data')
+            before={};capture_mod._catalog_named_file(before,'config',path,collector)
+            capture_mod._catalog_named_parent(before,path,collector)
+            parent.rename(root/'original-parent');parent.mkdir()
+            os.link(root/'original-parent/host.json',path)
+            after={};capture_mod._catalog_named_file(after,'config',path,collector)
+            capture_mod._catalog_named_parent(after,path,collector)
+            self.assertEqual(before['config'],after['config'])
+            key='parent:'+str(parent)
+            self.assertNotEqual(before[key]['ino'],after[key]['ino'])
+
+    def test_named_parent_only_reads_directory_identity_and_refuses_symlinks(self):
+        with tempfile.TemporaryDirectory(dir="/tmp") as td:
+            root=Path(td);parent=root/'external';parent.mkdir()
+            with mock.patch.object(collector,'inventory',side_effect=AssertionError('unrelated inventory')):
+                catalog={};capture_mod._catalog_named_parent(catalog,parent/'config',collector)
+            row=catalog['parent:'+str(parent)]
+            self.assertEqual(row['type'],'directory')
+            self.assertEqual(row['ino'],parent.stat().st_ino)
+            alias=root/'alias';alias.symlink_to(parent,target_is_directory=True)
+            with self.assertRaises(OSError):capture_mod._catalog_named_parent({},alias/'config',collector)
+
     def test_git_preflight_accepts_executable_sample_but_rejects_real_hook(self):
         with tempfile.TemporaryDirectory(dir="/tmp") as td:
             repo=Path(td); (repo/".git/hooks").mkdir(parents=True)
@@ -350,8 +375,9 @@ class NativeCaptureTests(unittest.TestCase):
                 protected[p]=hashlib.sha256(raw).hexdigest()
             runtime=repo/"runtime.py"; runtime.write_bytes(b"one\n")
             lock=repo/"podcast/data/persistent.lock"; lock.write_text("UNHELD\n")
-            config=repo/"host.json"; config.write_text("{}\n")
-            pin=repo/"pins.env"; pin.write_text(
+            external=Path(td)/"private-external";external.mkdir()
+            config=external/"host.json"; config.write_text("{}\n")
+            pin=external/"pins.env"; pin.write_text(
                 "Environment=PODCAST_VM_MANIFEST_SHA256="+H64+"\n"+
                 "Environment=PODCAST_VM_CONFIG_SHA256="+"c"*64+"\n")
             manifest=repo/"deploy/vm-runtime-manifest.json"
@@ -404,6 +430,7 @@ class NativeCaptureTests(unittest.TestCase):
                     "closureExact":True,"observedIndexLiveExact":True,
                     "sourceDigest":guard._digest(mapping)}},"lease":None}
             got=reader.read(phase_for(first_head),{})
+            self.assertEqual(got['private_catalog']['parent:'+str(external)]['ino'],external.stat().st_ino)
             self.assertEqual(len(audits),4); self.assertEqual(len(metadata),4)
             self.assertEqual(len(roots),4)
             self.assertEqual(got["receipt"]["rootAuditSamples"],4)

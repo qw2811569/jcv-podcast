@@ -248,6 +248,7 @@ class NativeBackend:
         self._leases = {}
         # Same-process recovery proof only; journal replay never fabricates FDs.
         self._original_fds = {}
+        self._original_parent_fds = {}
 
     def _need(self, condition, code):
         if not condition: raise self.Refused(code)
@@ -347,25 +348,61 @@ class NativeBackend:
         manifest=[]
         for number,key in enumerate(sorted(catalog)):
             row=catalog[key]; path=self._catalog_path(key)
-            actual,_=self._read_catalog_entry(path,row)
+            actual,_=self._read_catalog_entry(path,row,collect=False)
             if actual is None:
                 manifest.append({"key":key,"type":"ABSENT"}); continue
             self._need(actual["dev"]==os.stat(root).st_dev,"BACKUP_FILESYSTEM_MISMATCH")
             if actual["type"]=="directory":
+                parent,name=self._open_parent(path)
+                try:fd=os.open(name,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=parent)
+                finally:os.close(parent)
+                st=os.fstat(fd)
+                if (st.st_dev,st.st_ino,stat.S_IMODE(st.st_mode),st.st_uid,st.st_gid)!=tuple(actual[k] for k in ("dev","ino","mode","uid","gid")):
+                    os.close(fd);self._need(False,"ORIGINAL_CUSTODY_INVALID")
+                self._original_fds[(tx["id"],key)]=fd
                 manifest.append({"key":key,"type":"directory","row":actual}); continue
-            vault=root/str(number)
-            os.link(path,vault,follow_symlinks=False); _fsync_dir(root)
-            vst=os.lstat(vault)
-            self._need((vst.st_dev,vst.st_ino)==(actual["dev"],actual["ino"]),
-                       "ORIGINAL_CUSTODY_INVALID")
-            flags=(os.O_PATH if actual["type"]=="symlink" else os.O_RDONLY)|os.O_NOFOLLOW|os.O_CLOEXEC
-            self._original_fds[(tx["id"],key)]=os.open(path,flags)
+            parent,name=self._open_parent(path);vault_fd=os.open(root,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC)
+            fd=None
+            try:
+                os.link(name,str(number),src_dir_fd=parent,dst_dir_fd=vault_fd,follow_symlinks=False);os.fsync(vault_fd)
+                vst=os.stat(str(number),dir_fd=vault_fd,follow_symlinks=False)
+                self._need((vst.st_dev,vst.st_ino)==(actual["dev"],actual["ino"]),"ORIGINAL_CUSTODY_INVALID")
+                flags=(os.O_PATH if actual["type"]=="symlink" else os.O_RDONLY)|os.O_NOFOLLOW|os.O_CLOEXEC
+                fd=os.open(name,flags,dir_fd=parent);st=os.fstat(fd)
+                self._need((st.st_dev,st.st_ino,stat.S_IMODE(st.st_mode),st.st_uid,st.st_gid)==
+                    (actual["dev"],actual["ino"],actual["mode"],actual["uid"],actual["gid"]),"ORIGINAL_CUSTODY_INVALID")
+                self._original_fds[(tx["id"],key)]=fd;fd=None
+                self._original_parent_fds[(tx["id"],key)]=parent;parent=None
+            finally:
+                if fd is not None:os.close(fd)
+                if parent is not None:os.close(parent)
+                os.close(vault_fd)
             manifest.append({"key":key,"type":actual["type"],"row":actual,"vault":str(number)})
         raw=_canon({"schema":"friday-native-custody/v1","entries":manifest})
         fd=os.open(root/"manifest.json",os.O_WRONLY|os.O_CREAT|os.O_EXCL|os.O_CLOEXEC,0o600)
         try: _write_all(fd,raw); os.fsync(fd)
         finally: os.close(fd)
         _fsync_dir(root)
+
+    def close_originals(self):
+        """Release read-only custody descriptions; durable original links stay."""
+        for name in ("_original_fds","_original_parent_fds"):
+            mapping=getattr(self,name,{})
+            for key in tuple(mapping):
+                fd=mapping.pop(key)
+                try:os.close(fd)
+                except OSError:pass
+
+    def _open_parent(self,path):
+        path=Path(path)
+        self._need(path.is_absolute() and path.name and ".." not in path.parts,"CATALOG_PATH_INVALID")
+        fd=os.open("/",os.O_RDONLY|os.O_DIRECTORY|os.O_CLOEXEC)
+        try:
+            for part in path.parts[1:-1]:
+                nxt=os.open(part,os.O_RDONLY|os.O_DIRECTORY|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=fd)
+                os.close(fd);fd=nxt
+            return fd,path.name
+        except BaseException:os.close(fd);raise
         return manifest
 
     def _phase_from_capture(self, capture, sequence):
@@ -756,6 +793,9 @@ class NativeBackend:
             return Path(self.config["repo"]) / rel
         if key.startswith("unit:"): return Path(key[5:])
         if key.startswith("alias:"): return Path(key[6:])
+        if key.startswith("parent:"):
+            path=Path(key[7:]);self._need(path.is_absolute() and ".." not in path.parts,"CATALOG_PATH_INVALID")
+            return path
         if key in ("config","host:config"): return Path(self.config["configPath"])
         if key in ("pins","host:pins"): return Path(self.config["pinFile"])
         if key.startswith("protected:"):
@@ -763,32 +803,49 @@ class NativeBackend:
             return Path(self.config["repo"])/rel
         self._need(False,"CATALOG_PATH_INVALID")
 
-    def _read_catalog_entry(self, path, row):
-        try: st=os.lstat(path)
+    def _read_catalog_entry(self, path, row, *, collect=True):
+        try:parent,name=self._open_parent(path)
+        except FileNotFoundError:
+            self._need(row.get("type")=="ABSENT","BASELINE_DRIFT");return None,b""
+        try:return self._read_catalog_at(parent,name,path,row,collect=collect)
+        finally:os.close(parent)
+
+    def _read_catalog_at(self,parent,name,path,row,*,collect):
+        try: st=os.stat(name,dir_fd=parent,follow_symlinks=False)
         except FileNotFoundError:
             self._need(row.get("type")=="ABSENT","BASELINE_DRIFT"); return None,b""
         common={"mode":stat.S_IMODE(st.st_mode),"uid":st.st_uid,"gid":st.st_gid,
                 "dev":st.st_dev,"ino":st.st_ino}
         if stat.S_ISREG(st.st_mode):
-            fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC)
+            fd=os.open(name,os.O_RDONLY|os.O_NOFOLLOW|os.O_CLOEXEC,dir_fd=parent)
             try:
-                first=os.fstat(fd); chunks=[]; h=hashlib.sha256()
+                first=os.fstat(fd); chunks=[]; h=hashlib.sha256(); total=0
+                sig=lambda x:(x.st_dev,x.st_ino,x.st_mode,x.st_uid,x.st_gid,x.st_size,x.st_mtime_ns,x.st_ctime_ns)
+                self._need(sig(first)==sig(st),"BASELINE_DRIFT")
                 while True:
+                    health=getattr(self,"_backup_health",None)
+                    if health is not None:health()
                     block=os.read(fd,1024*1024)
                     if not block: break
-                    chunks.append(block); h.update(block)
+                    if collect:chunks.append(block)
+                    total+=len(block); h.update(block)
                 last=os.fstat(fd)
             finally: os.close(fd)
             sig=lambda x:(x.st_dev,x.st_ino,x.st_mode,x.st_uid,x.st_gid,x.st_size,x.st_mtime_ns,x.st_ctime_ns)
             self._need(sig(first)==sig(last),"BASELINE_DRIFT")
-            data=b"".join(chunks); actual={"type":"file",**common,"bytes":len(data),"sha256":h.hexdigest()}
+            data=b"".join(chunks); actual={"type":"file",**common,"bytes":total,"sha256":h.hexdigest()}
         elif stat.S_ISDIR(st.st_mode): data=b""; actual={"type":"directory",**common}
         elif stat.S_ISLNK(st.st_mode):
-            target=os.readlink(path); data=b""; actual={"type":"symlink",**common,"target":target}
+            target=os.readlink(name,dir_fd=parent); data=b""; actual={"type":"symlink",**common,"target":target}
         else: self._need(False,"CATALOG_TYPE_UNSUPPORTED")
         for name,value in row.items():
             if name in actual: self._need(actual[name]==value,"BASELINE_DRIFT")
-        now=os.lstat(path)
+        fresh,fresh_name=self._open_parent(path)
+        try:
+            self._need((os.fstat(fresh).st_dev,os.fstat(fresh).st_ino)==
+                       (os.fstat(parent).st_dev,os.fstat(parent).st_ino),"BASELINE_DRIFT")
+            now=os.stat(fresh_name,dir_fd=fresh,follow_symlinks=False)
+        finally:os.close(fresh)
         self._need((now.st_dev,now.st_ino,now.st_mode,now.st_uid,now.st_gid)==
                    (st.st_dev,st.st_ino,st.st_mode,st.st_uid,st.st_gid),"BASELINE_DRIFT")
         return actual,data
@@ -804,43 +861,96 @@ class NativeBackend:
         v=os.statvfs(self.config["repo"]); free=v.f_bavail*v.f_frsize
         self._need(free>_RESERVE+upper,"CAPACITY_INSUFFICIENT")
         catalog=self.contracts.guard._capture(baseline)["private_catalog"]
-        self._custody(tx,catalog)
-        path=self._txdir(tx["id"])/"backup.tar.gz"; manifest=[]
-        with open(path,"xb") as raw:
-            with gzip.GzipFile(fileobj=raw,mode="wb",mtime=0) as gz, tarfile.open(fileobj=gz,mode="w|") as tar:
-                for number,key in enumerate(sorted(catalog)):
-                    row=catalog[key]; actual,data=self._read_catalog_entry(self._catalog_path(key),row)
-                    manifest.append({"key":key,"row":row})
-                    if actual is None: continue
-                    info=tarfile.TarInfo(f"objects/{number}"); info.mode=actual["mode"]; info.uid=actual["uid"]; info.gid=actual["gid"]; info.mtime=0
-                    if actual["type"]=="file": info.size=len(data); tar.addfile(info,io.BytesIO(data))
-                    elif actual["type"]=="directory": info.type=tarfile.DIRTYPE; tar.addfile(info)
-                    else: info.type=tarfile.SYMTYPE; info.linkname=actual["target"]; tar.addfile(info)
-                    self._need(raw.tell()<=upper,"BACKUP_BOUND_EXCEEDED")
-                payload=_canon({"schema":"friday-native-backup/v1","baseline":tx["baselineSubject"],"entries":manifest})
-                info=tarfile.TarInfo("MANIFEST.json"); info.size=len(payload); info.mode=0o600; info.mtime=0; tar.addfile(info,io.BytesIO(payload))
-            raw.flush(); os.fsync(raw.fileno())
-        _fsync_dir(path.parent)
-        self._need(path.stat().st_size<=upper,"BACKUP_BOUND_EXCEEDED")
-        seen={}; expanded=0
+        def health():
+            lease.check(False)
+            permit=getattr(self,"_active_permit",None)
+            deadline=getattr(permit,"expires_monotonic",None)
+            if deadline is not None:self._need(time.monotonic()<deadline,"PERMIT_EXPIRED")
+        need=self._need
+        class Sink:
+            def __init__(inner,raw):inner.raw=raw;inner.count=0;inner.name=raw.name
+            def write(inner,data):
+                health();need(inner.count+len(data)<=upper,"BACKUP_BOUND_EXCEEDED")
+                _write_all(inner.raw.fileno(),data);inner.count+=len(data);return len(data)
+            def flush(inner):inner.raw.flush()
+            def tell(inner):return inner.count
+        class Original:
+            def __init__(inner,fd,row):
+                inner.fd=os.dup(fd);inner.row=row;inner.left=row["bytes"];inner.hash=hashlib.sha256()
+                os.lseek(inner.fd,0,os.SEEK_SET);inner.first=os.fstat(inner.fd)
+            def read(inner,size):
+                health();need(type(size) is int and size>=0,"BACKUP_READBACK_FAILED")
+                data=os.read(inner.fd,min(size,inner.left));inner.left-=len(data);inner.hash.update(data);return data
+            def finish(inner):
+                last=os.fstat(inner.fd)
+                sig=lambda st:(st.st_dev,st.st_ino,st.st_mode,st.st_uid,st.st_gid,st.st_size,st.st_mtime_ns,st.st_ctime_ns)
+                need(inner.left==0 and not os.read(inner.fd,1) and
+                     inner.hash.hexdigest()==inner.row["sha256"] and sig(last)==sig(inner.first),"BASELINE_DRIFT")
+            def close(inner):os.close(inner.fd)
+        class Expanded:
+            def __init__(inner,stream):inner.stream=stream;inner.count=0
+            def read(inner,size):
+                health();need(type(size) is int and size>=0,"BACKUP_READBACK_FAILED")
+                data=inner.stream.read(min(size,upper-inner.count+1));inner.count+=len(data)
+                need(inner.count<=upper,"BACKUP_BOUND_EXCEEDED");return data
+        self._need(not hasattr(self,"_backup_health"),"BACKUP_REENTRANT")
+        self._backup_health=health
         try:
-            with gzip.open(path,"rb") as gz, tarfile.open(fileobj=gz,mode="r|") as tar:
-                for member in tar:
-                    self._need(member.name not in seen,"BACKUP_READBACK_FAILED")
-                    data=tar.extractfile(member).read() if member.isfile() else b""
-                    expanded += 512 + ((len(data)+511)//512)*512
-                    self._need(expanded<=upper,"BACKUP_BOUND_EXCEEDED"); seen[member.name]=(member,data)
-        except self.Refused: raise
-        except Exception as exc: raise self.Refused("BACKUP_READBACK_FAILED") from exc
-        self._need("MANIFEST.json" in seen and seen["MANIFEST.json"][1]==payload,"BACKUP_READBACK_FAILED")
-        for number,item in enumerate(manifest):
-            if item["row"].get("type")=="file":
-                self._need(_sha(seen[f"objects/{number}"][1])==item["row"]["sha256"],"BACKUP_READBACK_FAILED")
-        digest=hashlib.sha256()
-        with open(path,"rb",buffering=0) as stream:
-            for block in iter(lambda:stream.read(1024*1024),b""): digest.update(block)
-        return {"pathSha256":_sha(str(path).encode()),"sha256":digest.hexdigest(),
-                "contentSha256":_sha(payload),"bytes":path.stat().st_size,"entries":len(manifest),"readback":True}
+            self._custody(tx,catalog)
+            path=self._txdir(tx["id"])/"backup.tar.gz"; manifest=[]; wanted={}; expanded_size=0
+            with open(path,"xb",buffering=0) as raw:
+                os.fchmod(raw.fileno(),0o600)
+                with gzip.GzipFile(fileobj=Sink(raw),mode="wb",mtime=0) as gz, tarfile.open(fileobj=gz,mode="w|") as tar:
+                    def add(info,source=None):
+                        nonlocal expanded_size
+                        size=len(info.tobuf(tar.format,tar.encoding,tar.errors))+((info.size+511)//512)*512
+                        expanded_size+=size
+                        final=((expanded_size+1024+tarfile.RECORDSIZE-1)//tarfile.RECORDSIZE)*tarfile.RECORDSIZE
+                        need(final<=upper,"BACKUP_BOUND_EXCEEDED");tar.addfile(info,source)
+                    for number,key in enumerate(sorted(catalog)):
+                        health();row=catalog[key];actual,_=self._read_catalog_entry(self._catalog_path(key),row,collect=False)
+                        manifest.append({"key":key,"row":row})
+                        if actual is None:continue
+                        info=tarfile.TarInfo(f"objects/{number}");info.mode=actual["mode"];info.uid=actual["uid"];info.gid=actual["gid"];info.mtime=0
+                        wanted[info.name]=row
+                        if actual["type"]=="file":
+                            info.size=actual["bytes"];source=Original(self._original_fds[(tx["id"],key)],actual)
+                            try:add(info,source);source.finish()
+                            finally:source.close()
+                        elif actual["type"]=="directory":info.type=tarfile.DIRTYPE;add(info)
+                        else:info.type=tarfile.SYMTYPE;info.linkname=actual["target"];add(info)
+                    payload=_canon({"schema":"friday-native-backup/v1","baseline":tx["baselineSubject"],"entries":manifest})
+                    info=tarfile.TarInfo("MANIFEST.json");info.size=len(payload);info.mode=0o600;info.mtime=0
+                    add(info,io.BytesIO(payload));wanted[info.name]={"type":"file","bytes":len(payload),"sha256":_sha(payload),"mode":0o600,"uid":0,"gid":0}
+                raw.flush();os.fsync(raw.fileno())
+            _fsync_dir(path.parent);need(path.stat().st_size<=upper,"BACKUP_BOUND_EXCEEDED")
+            seen=set()
+            try:
+                with gzip.open(path,"rb") as gz:
+                    expanded=Expanded(gz)
+                    with tarfile.open(fileobj=expanded,mode="r|") as tar:
+                        for member in tar:
+                            need(member.name not in seen and member.name in wanted,"BACKUP_READBACK_FAILED")
+                            row=wanted[member.name];seen.add(member.name)
+                            need(member.mode==row["mode"] and member.uid==row["uid"] and member.gid==row["gid"],"BACKUP_READBACK_FAILED")
+                            if row["type"]=="file":
+                                need(member.isfile() and member.size==row["bytes"],"BACKUP_READBACK_FAILED")
+                                digest=hashlib.sha256();size=0;source=tar.extractfile(member)
+                                for block in iter(lambda:source.read(1024*1024),b""):
+                                    size+=len(block);need(size<=row["bytes"],"BACKUP_BOUND_EXCEEDED");digest.update(block)
+                                need(size==row["bytes"] and digest.hexdigest()==row["sha256"],"BACKUP_READBACK_FAILED")
+                            elif row["type"]=="directory":need(member.isdir(),"BACKUP_READBACK_FAILED")
+                            else:need(member.issym() and member.linkname==row["target"],"BACKUP_READBACK_FAILED")
+                    while expanded.read(65536):pass
+            except self.Refused:raise
+            except Exception as exc:raise self.Refused("BACKUP_READBACK_FAILED") from exc
+            need(seen==set(wanted),"BACKUP_READBACK_FAILED")
+            digest=hashlib.sha256()
+            with open(path,"rb",buffering=0) as stream:
+                for block in iter(lambda:stream.read(1024*1024),b""):health();digest.update(block)
+            return {"pathSha256":_sha(str(path).encode()),"sha256":digest.hexdigest(),
+                    "contentSha256":_sha(payload),"bytes":path.stat().st_size,"entries":len(manifest),"readback":True}
+        finally:del self._backup_health
 
     def predict(self, expected, phase, intent, outcome):
         self._need(outcome["transaction"]==intent["transaction"] and
@@ -938,7 +1048,9 @@ class NativeBackend:
         before_mode={"guard-acquire":"none","marker-publish":"guard","marker-release":"marker","guard-close":"guard"}.get(kind,"marker" if kind not in ("prepare-backup",) else "guard")
         permit=permits.get("recovery" if str(kind).startswith("restore") else "apply") if isinstance(permits,dict) else permits
         boundary.check(expected,phase,permit,lease,"before:"+kind,lease_mode=before_mode)
-        outcome=self.mutate(tx,intent,lease,boundary,expected)
+        self._active_permit=permit
+        try:outcome=self.mutate(tx,intent,lease,boundary,expected)
+        finally:self._active_permit=None
         projected,newphase=self.predict(expected,phase,intent,outcome)
         after_mode={"guard-acquire":"guard","marker-publish":"marker","marker-release":"guard","guard-close":"released"}.get(kind,before_mode)
         try: boundary.check(projected,newphase,permit,lease,"after:"+kind,lease_mode=after_mode)

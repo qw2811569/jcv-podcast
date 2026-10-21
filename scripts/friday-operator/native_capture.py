@@ -181,6 +181,23 @@ def _catalog_named_file(catalog, key, path, collector):
     catalog[key] = row
 
 
+def _catalog_named_parent(catalog, path, collector):
+    """Bind the external endpoint's parent, without inspecting siblings."""
+    parent=Path(path).parent
+    fd=collector._open_dir(parent)
+    try:
+        before=os.fstat(fd)
+        fresh=collector._open_dir(parent)
+        try:after=os.fstat(fresh)
+        finally:os.close(fresh)
+    finally:os.close(fd)
+    identity=lambda st:(st.st_dev,st.st_ino,stat.S_IMODE(st.st_mode),st.st_uid,st.st_gid)
+    _need(stat.S_ISDIR(before.st_mode) and identity(before)==identity(after),
+          "NAMED_PARENT_DRIFT",collector.Refused)
+    catalog["parent:"+str(parent)]={"type":"directory","dev":before.st_dev,"ino":before.st_ino,
+        "mode":stat.S_IMODE(before.st_mode),"uid":before.st_uid,"gid":before.st_gid}
+
+
 def _project_unit_properties(name, raw, props, refused):
     """Strictly project only documented mixed timer/service inapplicability."""
     row = {}
@@ -543,6 +560,12 @@ class _RealReader:
             rows=C.inventory(repo, exclude=(".git",)); catalog={"repo:"+k:v for k,v in rows.items()}
             _catalog_named_file(catalog, "config", self.c["configPath"], C)
             _catalog_named_file(catalog, "pins", self.c["pinFile"], C)
+            endpoints=[self.c["configPath"],self.c["pinFile"],self.c.get("producer",{}).get("path")]
+            if self.c.get("unitInstallDir"):
+                endpoints.append(str(Path(self.c["unitInstallDir"])/".parent-witness"))
+            for endpoint in endpoints:
+                if endpoint is not None and not Path(endpoint).parent.is_relative_to(repo):
+                    _catalog_named_parent(catalog,endpoint,C)
             for root in self.c.get("unitDirs",[]):
                 p=Path(root)
                 if p.exists() or p.is_symlink():
