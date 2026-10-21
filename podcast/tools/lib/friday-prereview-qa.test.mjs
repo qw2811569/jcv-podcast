@@ -5,8 +5,28 @@ import path from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { prepareFutureFridayCardFixture } from '../testlib/friday-future-authority-fixture.mjs'
 
+// Authority fixtures need a future wall clock, but renderer settling also needs
+// that clock to advance. A frozen Date makes a real Chromium timeout depend on
+// unrelated suite load (or never expire at all).
+const progressingDateSource = iso => `const NativeDate=Date;const epoch=NativeDate.parse(${JSON.stringify(iso)});const started=performance.now();globalThis.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[epoch+performance.now()-started]))}static now(){return epoch+performance.now()-started}}`
+function useProgressingFixtureClock(t, now) {
+  t.mock.timers.reset()
+  const NativeDate = Date
+  const epoch = now.getTime(), started = performance.now()
+  globalThis.Date = class extends NativeDate {
+    constructor(...args) { super(...(args.length ? args : [epoch + performance.now() - started])) }
+    static now() { return epoch + performance.now() - started }
+  }
+  Object.setPrototypeOf(now, globalThis.Date.prototype)
+  t.after(() => { globalThis.Date = NativeDate })
+}
+
 test('production renderer supplies native policy before any review; prereview inspection is repeatable and read-only', {timeout:240000}, async t => {
   const f = await prepareFutureFridayCardFixture(t, {q1:'issued'})
+  useProgressingFixtureClock(t, f.now)
+  const clockStarted = Date.now()
+  await new Promise(resolve => setTimeout(resolve, 40))
+  assert.ok(Date.now() - clockStarted >= 20, 'future fixture wall clock must advance while real renderer/font work settles')
   const { bindResearchCardOwner } = await import(pathToFileURL(path.join(f.root,'tools/lib/research-card-lane.mjs')).href)
   bindResearchCardOwner(f.root,f.episode)
   await f.prepareDraft()
@@ -28,8 +48,9 @@ test('production renderer supplies native policy before any review; prereview in
 for (const defect of ['missing-QA','wrong-number','OS-fallback-drift']) {
   test(`coordinator refuses ${defect} before either paid review`, {timeout:240000}, async t => {
     const f = await prepareFutureFridayCardFixture(t,{q1:'issued'})
+    useProgressingFixtureClock(t, f.now)
     const local = await import(pathToFileURL(path.join(f.root,'tools/run-podcast-card-job.mjs')).href)
-    f.write('synthetic-clock.mjs',"const D=Date;globalThis.Date=class extends D{constructor(...a){super(...(a.length?a:['2026-10-23T10:31:00Z']))}static now(){return new D('2026-10-23T10:31:00Z').getTime()}}")
+    f.write('synthetic-clock.mjs',progressingDateSource(f.now.toISOString()))
     const calls=[]
     const runner = async (file,args,options) => {
       const tool=path.basename(args[0] ?? '')

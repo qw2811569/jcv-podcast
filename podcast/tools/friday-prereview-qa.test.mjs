@@ -14,12 +14,21 @@ import {syncBuiltinESMExports} from 'node:module'
 import {prepareFutureFridayCardFixture} from './testlib/friday-future-authority-fixture.mjs'
 const hash=b=>crypto.createHash('sha256').update(b).digest('hex')
 import {carouselAudienceForScope} from './lib/audience-tone-contract.mjs'
+const progressingDateSource=iso=>`const NativeDate=Date;const epoch=NativeDate.parse(${JSON.stringify(iso)});const started=performance.now();globalThis.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[epoch+performance.now()-started]))}static now(){return epoch+performance.now()-started}}`
+function useProgressingFixtureClock(t,now){
+ t.mock.timers.reset()
+ const NativeDate=Date,epoch=now.getTime(),started=performance.now()
+ globalThis.Date=class extends NativeDate{constructor(...args){super(...(args.length?args:[epoch+performance.now()-started]))}static now(){return epoch+performance.now()-started}}
+ Object.setPrototypeOf(now,globalThis.Date.prototype)
+ t.after(()=>{globalThis.Date=NativeDate})
+}
 test('native production policy carousel full pipeline preserves original pair and rejects signed evidence drift', {timeout:240000},async t=>{
  const f=await prepareFutureFridayCardFixture(t,{q1:'issued'})
+ useProgressingFixtureClock(t,f.now)
  const local=await import(pathToFileURL(path.join(f.root,'tools/run-podcast-card-job.mjs')).href)
  const calls=[],cli=[],scope='下週族群風向',directory=`data/research-card-jobs/${f.episode}`
  const latest=()=>JSON.parse(fs.readFileSync(path.join(f.root,directory,'latest.json')))
- f.write('synthetic-clock.mjs',`const D=Date;globalThis.Date=class extends D{constructor(...a){super(...(a.length?a:['2026-10-23T10:31:00Z']))}static now(){return new D('2026-10-23T10:31:00Z').getTime()}}`)
+ f.write('synthetic-clock.mjs',progressingDateSource(f.now.toISOString()))
  const transaction=fs.readFileSync(path.join(f.root,'ep60/cowork/author-transaction.json'))
  const runner=async(file,args,options)=>{
   const tool=path.basename(args[0]??''),prompt=tool.startsWith('launch-')?fs.readFileSync(args.at(-1),'utf8'):''
@@ -44,7 +53,9 @@ test('native production policy carousel full pipeline preserves original pair an
   }
   cli.push({tool,args:args.slice(1)})
   const r=spawnSync(file,args,{cwd:options.cwd,env:{...options.env,NODE_OPTIONS:`${options.env?.NODE_OPTIONS??''} --import=${pathToFileURL(path.join(f.root,'synthetic-clock.mjs')).href}`.trim()},encoding:'utf8',timeout:110000})
-  fs.appendFileSync(options.log,(r.stdout??'')+(r.stderr??''));return {code:r.status??1,group_gone:true}
+  fs.appendFileSync(options.log,(r.stdout??'')+(r.stderr??''))
+  if(r.status!==0)t.diagnostic(JSON.stringify({failed_tool:tool,exit:r.status,stdout:r.stdout,stderr:r.stderr}))
+  return {code:r.status??1,group_gone:true}
  }
  const options={podcastDir:f.root,workspaceRoot:f.root,episodeArg:f.episode,role:'friday_carousel',now:f.now,clock:()=>f.now,runner,diskSpace:()=>({ok:true}),producerBusy:()=>false}
  try{
