@@ -2,7 +2,7 @@
 
 ## 結論：REJECT（本 commit 0836a17 的 O1 delta）
 
-方向（GetUnit → object path typed Get、root → nonzero owner sealed memfd child、不讀 root bus、manager epoch 比對）可保留；但本 commit 作為 source 不成立：consumer 在精確入口無法 import，原生 property 介面錯誤會讓每個 loaded unit 拒絕，unit-file discovery 實際失效，canonical 形狀與 immutable baseline／既有 helper 不一致。以下 R1–R12 修完後須重審，不是 ACCEPT_O1_SOURCE。
+方向（GetUnit → object path typed Get、root → nonzero owner sealed memfd child、不讀 root bus、manager epoch 比對）可保留；但本 commit 作為 source 不成立：consumer 在精確入口無法 import，原生 property 介面錯誤會讓每個 loaded unit 拒絕，unit-file discovery 實際失效，canonical 形狀與 immutable baseline／既有 helper 不一致。以下 R1–R13 修完（R13 可能只能以確切缺口收斂）後須重審，不是 ACCEPT_O1_SOURCE。
 
 本結論只涵蓋 O1 source；**不代表 whole B3/R2 native、CI、D1/D2/D3、Friday 合入或 staging/formal 任何簽字**。cloud 內沒有 owner systemd user manager，本報告任何測試結果都不是 native 證明。
 
@@ -115,6 +115,16 @@
 - service `Result` 由 Service 介面讀，不因 inactive 清空。✔
 - `Environment` 由 Service 介面 `as` 讀，consumer 逐項 `KEY=` 比對、要求 sha64 且唯一（`native_capture.py:563-567`）。✔ timer 回 `[]`，與舊 timer show 空值等價。
 - `configured` 含 `jcv-podcast@.service` template：GetUnit 必 NoSuchUnit → 走 R4 missing 形狀；舊 `systemctl show` 對 template 的輸出形狀須原件核。
+
+### R13 Critical — immutable baseline 含「讀取誘發載入」的列，非載入 reader 無法同義重現
+
+- 接點：舊 reader `native_capture.py`（cc910b8）`_units` 以 `systemctl show <name>` 讀每個 configured 名稱；新 reader `native_systemd.py:2015-2018` 對未在記憶體的名稱回 NoSuchUnit 形狀。
+- 因果：`systemctl show` 依 unit object path GetAll，manager 會先 load 該名稱。因此原 baseline 中下列列的 `loaded` 形狀可能是**讀取本身造成**，不是 manager 的自然狀態：
+  1. 沒有被 timer `Triggers=` 引用的 template instance，例如 deadline timer 缺席時的 `jcv-podcast@<deadline>.service`（fixture `test_native_typed_restore_canonical.py:302` 對每個 lane service 都給 `loaded/inactive/dead/static`）；
+  2. 有檔案但 disabled、inactive、無 `WantedBy` 依賴的 timer（fixture `:296-301` 偶數 index 才 enabled）；manager 可隨時 GC；
+  3. `jcv-podcast@.service` template 名稱本身。
+- 反例：新 observer 依 GC 時機讀到 `not-found` 或 `loaded`，兩次 sample 可能一致地都是 `not-found`，與 baseline 的 `loaded` 不等 → 每次 Capture 都 `APPROVED_BASELINE_DRIFT`（`native_adapter.py:350`），或 GC 時序不同造成 `CAPTURE_RACE`。
+- 判斷（source 可判，不是含糊待 owner）：在「immutable baseline 不變、不 normalize、不 reapprove」下，嚴格非載入 reader **不能**對上述列產生與 baseline 相等的值；以未 load 的狀態合成 loaded 屬性就是捏造。最小具體作法：root 在私有 UUID native 上逐列核對 baseline；凡只能靠 load 重現的列，O1 reader 回確切 refusal `BASELINE_READER_INDUCED_LOAD:<unit>`，保存為缺口。是否以非載入 reader 重新擷取並重新批准 baseline，是此輪範圍外的 owner 動作，本審不代選。被 timer `Triggers=` 引用的 service instance、enabled timer（`timers.target` 的 `Wants=` 會保住它們）不在此列，可以直接讀。
 
 ## synthetic 測試與真 native 缺口
 
