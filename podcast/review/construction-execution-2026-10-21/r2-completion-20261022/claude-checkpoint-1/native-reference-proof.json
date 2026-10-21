@@ -1,0 +1,55 @@
+{
+  "unit": "jcv-private-reference-63583d4a71a74b05a319eff2948e028f.timer",
+  "service": "jcv-private-reference-63583d4a71a74b05a319eff2948e028f.service",
+  "sourceSha256": "f6c647df42982733e4183216b44f780fe517a527cc80a2075ed8bf07ec3eeda4",
+  "success": false,
+  "operations": [],
+  "noGlobalReload": true,
+  "noForeignUnref": true,
+  "fullNativeSession": false,
+  "error": {
+    "type": "Refused",
+    "message": "REFERENCE_PROTOCOL"
+  },
+  "failureReadback": {
+    "NextElapseUSecRealtime": "",
+    "LastTriggerUSec": "",
+    "Result": "success",
+    "LoadState": "loaded",
+    "ActiveState": "inactive",
+    "SubState": "dead",
+    "FragmentPath": "/home/chenkuichen/.config/systemd/user/jcv-private-reference-63583d4a71a74b05a319eff2948e028f.timer",
+    "DropInPaths": "",
+    "UnitFileState": "disabled",
+    "InvocationID": "",
+    "MainPID": "",
+    "ControlGroup": ""
+  },
+  "cleanupTimer": {
+    "NextElapseUSecRealtime": "",
+    "LastTriggerUSec": "",
+    "Result": "success",
+    "LoadState": "not-found",
+    "ActiveState": "inactive",
+    "SubState": "dead",
+    "FragmentPath": "",
+    "DropInPaths": "",
+    "UnitFileState": "",
+    "InvocationID": "",
+    "MainPID": "",
+    "ControlGroup": ""
+  },
+  "cleanupService": {
+    "MainPID": "0",
+    "Result": "success",
+    "ControlGroup": "",
+    "LoadState": "not-found",
+    "ActiveState": "inactive",
+    "SubState": "dead",
+    "FragmentPath": "",
+    "DropInPaths": "",
+    "UnitFileState": "",
+    "InvocationID": ""
+  },
+  "cleanup": "exact UUID files absent; timer/service not-found inactive; holder processes reaped"
+}

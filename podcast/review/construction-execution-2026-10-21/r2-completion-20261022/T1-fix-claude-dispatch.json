@@ -1,0 +1,11 @@
+{
+  "at": "2026-10-21T17:45:16.453257+00:00",
+  "sessionId": "session_014ssXXWA8Muu1wDgc3uyMPS",
+  "base": "0bd04633795efddc17c91c5797e2ff1ad27f27ea",
+  "branch": "claude/p3-b3-r2-t1-fix-uz7ct5",
+  "promptSha256": "2aa01f8d61fcc8d1c0d99f5de78c32423715b9a0cb630e6f6829fec41f8cb380",
+  "exit": 0,
+  "nativeReply": "{\"ok\":true,\"session_id\":\"session_014ssXXWA8Muu1wDgc3uyMPS\",\"url\":\"https://claude.ai/code/session_014ssXXWA8Muu1wDgc3uyMPS?from=cli&m=0\"}\n",
+  "transport": "official claude -p message --cloud existing-session; no local inference",
+  "correctionBudget": "T1 one targeted correction"
+}

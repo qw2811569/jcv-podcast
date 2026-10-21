@@ -1,0 +1,19 @@
+{
+  "at": "2026-10-21T17:13:49.437305+00:00",
+  "before": {
+    "path": "/home/chenkuichen/.local/bin/claude",
+    "realpath": "/home/chenkuichen/.local/share/claude/versions/2.1.301",
+    "version": "2.1.301 (Claude Code)"
+  },
+  "command": [
+    "claude",
+    "update"
+  ],
+  "exit": 0,
+  "after": {
+    "path": "/home/chenkuichen/.local/bin/claude",
+    "realpath": "/home/chenkuichen/.local/share/claude/versions/2.1.306",
+    "version": "2.1.306 (Claude Code)"
+  },
+  "log": "claude-cli-update.log"
+}

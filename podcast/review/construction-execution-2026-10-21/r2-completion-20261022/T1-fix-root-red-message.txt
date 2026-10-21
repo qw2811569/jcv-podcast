@@ -1,0 +1,78 @@
+Same T1 correction progress/evidence update, NOT another retry. Root now has actual consumer/backend RED for T1 D1: let real NativeBackend.intent durably append guard-acquire then tamper only its returned beforeSubject (leave same action/kind/sequence). NativeSession.execute sends RefUnit(recording-preflight.timer) BEFORE predict finally rejects OUTCOME_BINDING_INVALID. zeroManagerMutation=false, source a5f9f63e(adapter)/6e687309(transaction), WIP0bd. Thus root check_intent must authenticate sealed digest/transaction/beforeSubject before mutation; API-only cursor test missed this. Existing after-file-CAS foreign injection on0bd also remains RED with LoadUnit+RefUnit after drift, durable first file outcome/rootHeldReplay=true/zeroIO16. Your original correction brief already requires fixing both; this adds concrete actual-consumer receipts, no scope expansion.
+Pi native-facts review delivered ACCEPT_NATIVE_FACTS_WITH_LIMITS (not whole/source). Supports A1/A2 normal path; explicitly rejects LoadUnit-as-getter. For GC: old reload UnitRemoved must be invalidated; same-bus drain is not a magic in-flight barrier and mutable stage label alone cannot prove causality. Own single successful Unref + exact window event + two actual NoSuchUnit + same epoch supports only the declared limited observation, not no-ABA or unique signal cause. Do not fake full canonical12/source28 equality.
+Please push a WIP progress checkpoint on claude/p3-b3-r2-t1-fix-uz7ct5 while continuing this ONE correction so root can see actual source progress in GitHub; do not stop early at a progress report. If the Cloud service/branch/auth is genuinely blocking, put the native error/status on the already reachable original review branch instead of silently leaving no readback. Never change the base requirement or other ownership.
+Actual consumer RED:
+{
+  "tier": "PRIVATE_REAL_FS_SYNTHETIC_MANAGER_ACTUAL_SESSION_BACKEND",
+  "formal": false,
+  "scope": "tampered returned sealed INTENT beforeSubject must stop before first mutation",
+  "source": {
+    "native_adapter.py": "a5f9f63e97fec155be8954b7ffa1935e4784061429bee110faeb1f7170118b33",
+    "native_transaction.py": "6e687309fb757e2c249623354c5e23d724baa60b712ad3cd039e9adb7e803e15"
+  },
+  "injected": true,
+  "originalSubject": "794d62a9b34b154849ae793668fb807e7dd792458481a4e1716dd548b4c983ee",
+  "callsBeforeInjection": 0,
+  "result": {
+    "status": "HELD_REQUIRES_OWNER",
+    "transaction": "4a56dd633246a15e51f3f2ec0bb95fb974089af9817ca3cc2912f852dbe3a921"
+  },
+  "managerCallsAfterTamper": [
+    [
+      "RefUnit",
+      "jcv-podcast-recording-preflight.timer"
+    ]
+  ],
+  "zeroManagerMutation": false,
+  "productionExceptions": [
+    [
+      "native_transaction.py",
+      430,
+      "_need",
+      "OUTCOME_BINDING_INVALID"
+    ],
+    [
+      "native_transaction.py",
+      2248,
+      "predict",
+      "OUTCOME_BINDING_INVALID"
+    ],
+    [
+      "native_transaction.py",
+      2501,
+      "step",
+      "OUTCOME_BINDING_INVALID"
+    ],
+    [
+      "native_adapter.py",
+      387,
+      "execute",
+      "OUTCOME_BINDING_INVALID"
+    ],
+    [
+      "native_transaction.py",
+      430,
+      "_need",
+      "WAL_AMBIGUOUS_INTENT"
+    ],
+    [
+      "native_transaction.py",
+      3009,
+      "_verified_history",
+      "WAL_AMBIGUOUS_INTENT"
+    ],
+    [
+      "native_adapter.py",
+      324,
+      "_restore_history",
+      "WAL_AMBIGUOUS_INTENT"
+    ],
+    [
+      "native_adapter.py",
+      368,
+      "_recover",
+      "WAL_AMBIGUOUS_INTENT"
+    ]
+  ],
+  "sourceStable": true
+}

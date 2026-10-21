@@ -1,0 +1,201 @@
+# 2026-10-21 P3 施工執行與接續
+
+<!-- R2-COMPLETION-20261022-BEGIN -->
+**10/22 Git 分岔已閉合；本輪 R2 已收件封存，whole B3／R2 仍 REJECT。** 原 ahead2／behind36 已 merge／push [`0fc991e`](https://github.com/qw2811569/jcv-podcast/commit/0fc991e5bb5d517f790adc12b54345b51a86b205)，本機／遠端 ahead0／behind0。原22份 dirty 檔與原收據的 bytes／inode／mode／owner exact，canonical ledger、原 RED 與 EP64 13資產保持。[Git收據](r2-completion-20261022/git-sync/remote-final-readback.json)、[最後保全](r2-completion-20261022/final-preservation.json)。main HEAD 已依本人指示同步，不能再稱與舊 d10ae 完全未變。
+
+Claude CLI **2.1.301→2.1.306** 已由官方 updater 更新，並真建立 [Anthropic Cloud session](https://claude.ai/code/session_014ssXXWA8Muu1wDgc3uyMPS)；API回讀 `anthropic_cloud`／worker idle，結果由該服務自己 commit／push 回收，沒有本機推論。[更新原件](r2-completion-20261022/claude-cli-update.json)、[建立收據](r2-completion-20261022/claude-cloud-native-created.json)、[最後服務狀態](r2-completion-20261022/claude-cloud-t1-final-delivery-status.json)。本次一包施工加唯一一次 Claude 修正已用完；最後候選 [`eaea2bf`](https://github.com/qw2811569/jcv-podcast/commit/eaea2bf11ab4a7b8a22407b2893d100b4cb7fdfc)／tree `c918f167f43ae58482372d7a714d7004db6acd0f` 為未接受 WIP，未合 main／M2、未開新 PR／專用 CI、未部署。[源碼 seal](r2-completion-20261022/T1-final-source-seal.json)、[Claude交付](r2-completion-20261022/claude-T1-correction-report.md)。
+
+原 file-CAS foreign-runtime 反例與返回 INTENT.beforeSubject 竄改反例已真轉綠：前一筆 file outcome durable、root HELD前綴獨立重播、zero-I/O18、foreign bytes／inode原樣，後續 manager calls=[]；INTENT竄改也在第一個Ref前拒絕。[file反例](r2-completion-20261022/T1-final-unit-boundary.json)、[INTENT反例](r2-completion-20261022/T1-checkpoint-2-intent-tamper.json)。單Ref／單Unref、原bus／FD／epoch／當前props及fresh restore leg已具體實作；私有sealed helper正例也有原件，均不代full native。
+
+**Pi final REVISE，root已同版實證兩個剩餘缺陷。** B1：root只核action，沒獨立核有效referenceSpec；action仍批准recording-preflight，spec改postclose後先送RefUnit(postclose)，predictor事後才拒。B2：最後ListJobs跨過deadline後，Unref前沒再驗期限，deadline2.0仍在3.0送Unref並接受。反例腳本exit0表示bug成功重現，非產品PASS。[Pi原件](r2-completion-20261022/pi-T1-final/pi-review.md)、[root實證](r2-completion-20261022/T1-final-pi-counterexamples.json)、[可重跑程式](r2-completion-20261022/T1-final-pi-counterexamples.py)。沒有重派下一輪或放寬檢查。[本輪處分](r2-completion-20261022/ROOT-FINAL-STATUS.md)。
+
+最後同版六套回歸已完成：adapter25／transaction31／capture29／canonical restore22／typed restore22／native元件110，全部exit0、0 skip，source-before/after exact。各套有重疊，不加成unique或完整native；現有測試未覆蓋上列B1／B2，故候選仍REJECT。[本輪原始收據](r2-completion-20261022/T1-final-receipt.json)。5172的typed7曾6過1失敗（備份時 `LEASE_KERNEL_LOCK_IDENTITY`）；同source單正例97.679秒通、events=[]，沒有放寬guard，原因未重現，原件保留。[前輪收據](r2-completion-20261022/T1-checkpoint-2-receipt.json)、[診斷](r2-completion-20261022/checkpoint-2-lock-diagnostic.json)。
+
+完整native另有真gate：C1拒絕會擋受控N file-only CAS完成而尚未Ref的after-Boundary；原12欄不適用欄位等值、loaded Environment／allLoadedPins與真批准baseline均未證。SOURCE28、Capture／Permit、原baseline／FD custody／activation裁示及已錄保護保持；因候選REJECT，不重pin native/runtime manifest。[Pi原生事實窄審](r2-completion-20261022/pi-native-facts/pi-review.md)。shared-context最新revision80 PASS；只操作開發機私有UUID，未啟停VM／未操作正式writer。後續依原有界工單保存明確blocker，不以其它綠燈簽whole B3／R2。
+<!-- R2-COMPLETION-20261022-END -->
+
+<!-- R2-CONTINUATION-20261022-BEGIN -->
+**10/22 00:36 本輪已封存；全 repo 尚未完工，whole B3／R2 仍 REJECT。** 隔離來源已 commit／推送 [`cc910b8`](https://github.com/qw2811569/jcv-podcast/commit/cc910b80a7b55c195db146f79aa8072fa6e39031)，tree `21abaec86e64f0a3f2858358a1806ac49f6da45c`；這是 WIP，未合 M2、未送新專用 CI、未部署。[來源 seal](r2-internal-20261021/source-seal-final.json)、[主責驗收](r2-internal-20261021/root-acceptance-final.json)。
+
+本次只保留兩項實作：root 在 HELD 返回前先獨立驗證 sealed-intent 的已完成前綴，空 HELD 只准原 Capture／phase identity、空 DONE 仍拒；timer 同時改 enabled／active 在任何原生呼叫前拒絕。新增的是實際呼叫 consumer／backend 的行為測試。[root 審查與取捨](r2-internal-20261021/root-narrow-review.md)、[本次 Pi 原件窄審 ACCEPT_NARROW](r2-internal-20261021/pi-final/pi-review.md)。root/Pi 同 OpenAI，不冒 Claude 跨 family 簽字。
+
+同版 adapter **24**、transaction **31**、canonical restore **22**、typed restore **7**、本機 native 元件 **103**、原型 **79** 全過、**0 skip**；各層重疊不加為 unique 或 native 到端。原 full execute→commit→fresh restore、原 inode／ABSENT／activation 與零 I/O predictor 回歸保持，source-before/after exact；pure36 closure 與 runtime507 pins exact、SOURCE／28 及 nativeAllowed:false/formal:false 原樣。[原始回歸收據](r2-internal-20261021/narrow-regression-tests.json)、[兩套核心收據](r2-internal-20261021/narrow-direct-tests.json)、[closure](r2-internal-20261021/narrow-closure.json)。Pi 封包已含同版 typed7／canonical22／component103，但原型79在凍結後完成，補在 root 收據、不改 Pi 原文。
+
+**核心 R2 仍真 RED：** 同注入點已 durable 第一個 file outcome，rootReplayedHeldPrefix=true、16 次 zero-I/O prediction；foreign runtime 變動後仍呼叫 LoadUnit／RefUnit，nextManagerMutationStopped=false、exit1。[本版反例](r2-internal-20261021/narrow-unit-boundary.json)、[退出收據](r2-internal-20261021/narrow-unit-boundary-run.json)。三條真 Cloud 的完整 prompt／diff 均回收；整份設計／observer／整合稿未接受為完成品。原生私有 timer/service 對照另抓出 MainPID 型別與 zero timestamp 錯誤，source 還有 owner bus／discovery 缺口；未接受的 observer 與 unresolved-history 改動已還原，只留上述兩項窄差分。[派工原件](r2-internal-20261021/dispatch.json)、[主責處分](r2-internal-20261021/root-final-disposition.json)。
+
+依原 R2 工單／Z0 有界施工與「native 設計退件不再自動包 wrapper」，本輪保留具體缺口封存。[剩餘封閉工單](r2-internal-20261021/R2-remaining-work-order.md)：真正完整非載入 owner Capture、原 bus FD／sender／manager epoch custody、file／單 Ref、undo／單 Unref及 guard 各 reference 的獨立 durable barrier／projector，仍須真正完成；其後才接 Friday `0c6bde3`、必要跨 family、同樹 M2 兩 workflow CI、P2 same-source native及 D1/D2。10/23 D3 自然觸發仍待當日，沒有升格。
+
+最後 shared-context revision79 PASS；CI VM／staging 原生均 **TERMINATED**，14 個本次私有 UUID 物件均 unloaded／檔案缺席。main HEAD／tracked patch、整份 canonical ledger、EP64 13 資產及原 RED exact；正式 writer 未操作、EP65 原停止收據保留。[VM 讀回](r2-internal-20261021/native-vm-final-readback.json)、[私有資源收尾](r2-internal-20261021/native-private-cleanup-final.json)、[保全](r2-internal-20261021/final-preservation.json)。以下 `RESUME-LATEST` 為前輪封存歷史。
+<!-- R2-CONTINUATION-20261022-END -->
+
+<!-- RESUME-LATEST-BEGIN -->
+**10/21 23:34 本輪來源已封存；全 repo 尚未完工。** 本人裁示 `B3-RESTORE-ACTIVATION-20261021` 已落實，原 baseline／完整 Capture／foreign CAS／原 FD 與 inode custody 保留。隔離候選已 commit 並推送 [`23d1902`](https://github.com/qw2811569/jcv-podcast/commit/23d19029c50363378806bc8837f42f76043d6a9b)，tree `dff81d5486a9e60426d23bce10d6bea46fc153bc`；這是 WIP，**whole B3 仍 REJECT，未合 M2、未送 M2 CI、未部署**。[來源 seal](resume-20261021/source-seal-final.json)、[主責驗收](resume-20261021/root-acceptance-final.json)。
+
+同版 [canonical22](resume-20261021/git-wal-canonical-final-cd9b.json) 與 [typed7](resume-20261021/typed-canonical-final-cd9b.json) 全過、0 skip；後者含原 `execute→commit→fresh restore`、zero-I/O predictor tripwire、真 capacity 變化，以及六個拒絕案例。六核心入口分別 26／26／30／22／33／103 案通過，source-before/after 一致；不加成 unique 或 native 全流程。manager／issuer 仍明示 SYNTHETIC，真 Git／FS／FD／flock／WAL 與原 Guard／Boundary 分層記錄。source36 closure 與 runtime507 pins 實際 exact；原 SOURCE／28 sources 保持。
+
+[root 複審](resume-20261021/typed-restore-root-review.md) 與 [本次真 Pi 原件審查](resume-20261021/pi-typed-restore-final/pi-review.md) 均接受 R1 frozen-prefix／witness／純重播、既有 freeBytes semantic binding 與指定 activation/custody/CAS 的窄範圍。Pi receipt 已 apply；Pi 封包凍結時只含本版1個 full-positive，**最終同版7案在封包凍結後完成，補充於 root 收據，不回改 Pi 原文**。root/Pi 同 OpenAI，不冒 Claude 跨 family 簽字。
+
+**剩餘重大缺口 R2 已實測重現：** new unit file CAS 後注入 unrelated runtime 變更，`LoadUnit`／`RefUnit` 仍先執行，最後才在 `after:unit` 回 HELD；foreign bytes 保留。[當版真 RED](resume-20261021/typed-unit-boundary-current-red.json)、[exit1／log](resume-20261021/typed-unit-boundary-current-run.json)。原施工清單 B3 與 Z0 規定新 native 設計退件保留明確缺口、不自動包 wrapper；因此本輪在此封存，不以其它綠燈簽 whole B3。[下一個封閉工單](resume-20261021/R2-next-work-order.md) 明列逐 internal primitive 的完整 barrier／durable outcome、原件重播與拒絕案例。
+
+錄完後續作的 **13 條真 Codex Cloud task**、prompt／完整 diff 原件均保留於 [派工收據](resume-20261021/dispatch.json)；本機 subagents 與 Cloud 分別記錄。最新 GCP read-only 查詢成功，CI VM／staging 均 **TERMINATED**；[原生讀回](resume-20261021/native-vm-final-readback.json)。M1 已綠來源與 EP65 `RECORDED_PROTECTED` 保持；canonical ledger 與 EP64 13 個資產 hash exact，[保全收據](resume-20261021/final-preservation.json)。
+
+後續完成線仍是 R2 受審設計／實作 → B3 真 native／必要跨 family → 只取差分合最新 Friday `0c6bde3` → 同一棵 M2 的兩 workflow 專用 CI → P2 same-source native／D1／D2；10/23 的 D3 自然觸發與真通知留當日。這些未驗項沒有升格。
+<!-- RESUME-LATEST-END -->
+
+
+**20:18 續作：本人已裁示採逐筆受證的新 activation 回退契約。** [原話與方案 SHA](resume-20261021/owner-decision-b3-restore.json) 已存；完整 Capture／foreign CAS／Permit保留，僅以原 baseline＋已驗 undo history 推導新 activation 目標。真 root→nonzero sealed helper 已在私有 dev timer Stop／Start，source SHA／兩個 child PID/start／matching jobs 與12-property projector 全符；測試 timer/service 最後均 not-found/inactive。[實際收據](resume-20261021/private-sealed-systemd-probe.json)。這使用純36檔封包 fixture bootstrap，不能代 installed BOOTSTRAP custody／NativeSession／D1。
+
+新候選 `92223cd` 封存 WAL／inode custody 基礎與activation元件，90個相關component cases通過，原SOURCE/28與36 closure純驗PASS；完整undo仍未通。FF另隔離 `c9b925d`：7個私有Git／canonical Capture案例以兩種權限各過，但 [Pi抓到完整mode與raw-index flags歸因缺口](resume-20261021/pi-ff/pi-review.md)，故未合M2。[Cloud派工](resume-20261021/dispatch.json)本次共11條，最後兩條各做一次精確修正；root同步完成streaming備份與bounds反證。**工程仍進行中，未部署，原各層gate不升格。**
+
+
+**錄完 EP65 後續作（2026-10-21 19:13 +0800，進行中）：** 本人已確認錄完，依既有停止檔契約在正式原入口建立 EP65 `recording-completed.json`，原生既有 status CLI 讀回 **RECORDED_PROTECTED**；僅保護停止，音訊尚未 binding、未宣稱發布、未補造先前 A/B 驗收。[正式收據](resume-20261021/formal-recording-stop-result.json)。本人重新登入後，GCP 原生查詢恢復、wake controller 自然執行 success，CI VM 仍 TERMINATED；沒有再次重啟／改 controller。
+
+本次新開的六條 Codex Cloud task 已 ready／完整 diff 回收，修正 trust hook 型別檢查、第一個 Git 前的 index witness、真 systemd signal／property、owned lease 全觀察投影；候選隔離 `268dd88`／tree `afdd423`，root 六套 **121/121、0 skip**、36 closure 純驗 PASS，原 SOURCE／28檔保持。這些是元件證據，**B3 engine 仍未通，未合 M2／未部署**。[當版狀態](resume-20261021/status.json)、[七條 Cloud 派工與 diff](resume-20261021/dispatch.json)、[元件測試](resume-20261021/r2-native-local-tests.json)。第七條 Cloud 正處理完整 FF 投影；Pi 正審定點 r2 與回退契約。
+
+root 私有 transient timer 真 sd-bus 實驗取得 Stop／Start 的 matching JobNew/JobRemoved/done，原功能狀態恢復而 InvocationID 改變；測試 timer/service 均已 not-found/inactive。現行最後完整 original-baseline 相等要求因此不能簽 RESTORED。保留反例，不刪欄位或吸收 fresh baseline；具體替代設計待 Pi 審核。[原生實驗](resume-20261021/private-timer-lifecycle-probe.json)、[待審方案](resume-20261021/pi-components-r2/packet/restore-contract-proposal.md)。此為開發機私有 timer，不代 D1 或正式驗收。
+
+
+**2026-10-21 執行方式補正：** 本人原本要求使用「雲端對話」作為子代理，由主責派工、主責與 Pi 審核。先前跑的是本機 launcher 子程序與 Pi，沒有履行雲端對話要求；本報告保留此缺失，不能以分線或本機 worktree 代稱 Cloud。原話逐字與本次實際派工狀態見 [Cloud 平行派工紀錄](cloud-parallel-dispatch.md)。本人已指示「繼續，把事情做完」，以下舊輪次的停止／交接紀錄屬歷史，不自行取消這次續作授權。
+
+**續作更新（2026-10-21 15:17 +0800）：** 本輪 **17 條真 Codex Cloud 工作全部 ready**，原生 task ID／網址／完整 diff 已回收，沒有以本機子程序冒稱 Cloud。M1 `4a382a4`／tree `43c488e` 的專用 CI success，4916 筆完整來源同版，只剩白名單歷史容量 skip。Friday `0c6bde3`／tree `29b356f` 的完整 47-entry **806/806、0 skip、exit0**；最後 raw pin／ordinary fixture 差分 Pi ACCEPT。B3 最後候選 `619d7b2` 經 root 私有真 Git/FS 探針 **3 項失敗**，仍 REJECT／隔離，**Pi 全源碼審查同樣 REJECT**，未合 M2／未部署；元件 unit 綠燈不代完整交易。
+
+**EP65 圖卡位置（15:05 清單／15:13 原圖 SHA 最新唯讀讀回）：** `jcv-dev` 的 `podcast/ep65/每週對帳單/` 目前只有 10/20 日期的一張 JPG。已取回原圖：[開啟 EP65 每週對帳單](EP65-cards/EP65-每週對帳單-2026-10-20.jpg)。**整套未齊、ZIP 尚無**；正式 registry 為 EP65，開發 checkout 仍為 EP64。這次 authenticated read-only terminal 已閉合、exit0，未改正式內容：[最新清單](EP65-cards/formal-1510.json)、[原生 transport](EP65-cards/formal-1510-transport.json)、[最新正式原圖 SHA](EP65-cards/formal-card-sha.json)、[本機與正式原圖初次比對](EP65-cards/original-readback.json)。既有 Drive 連線可讀，三個相關資料夾返回子項沒有 EP65，不把音訊夾填作「製作資料包」。
+
+## 續作當版證據
+
+- **M1 專用 CI**：[run39542194849](https://github.com/qw2811569/jcv-podcast/actions/runs/39542194849)，job119032228052，runner94；checkout `f1d48fe` 與候選 tree `43c488e` 完全相同，4916 個 path/mode/type/blob 零差異。完整必要 steps success、loaded50min、pre-push admission、PID0/空 cgroup/credentialsRemoved/scratchEmpty、ephemeral runner 移除已證。[完整分層驗收](C1-M1-r3/ci/acceptance.json)、[唯一允許 skip](C1-M1-r3/ci/skip-audit-final.json)。**P3 CI 已驗；C1 完整仍缺 P2 同版原生鏈。**
+- **CI unit failed 原因**：native journal 在 job Succeeded 後記錄 `.credentials` 位於 read-only filesystem，Runner.Listener exit2，systemd failed。這是 runner 收尾問題；清理已讀回，不稱機器健康，也未修改 P1 controller/unit。[原生日誌](C1-M1-r3/ci/native-console-redacted.log)。
+- **Friday 新來源**：`0c6bde3fdb5c4b50abdf977b5ee0b64a518dfe37`／tree `29b356fd87c027cdf76ea60dd97fbb3855fd5260`。完整 47-entry Friday **806/806、0 skip、exit0**，2026-10-21 06:00:30Z–06:29:28Z；保留原 806/803/3 FAIL 紀錄。修正一般入口 fixture 的 shell/tick/notify 期望，以及 package raw pin；未改正式 timeout。實際 Playwright Chromium151.0.7922.34，使用預設 user cache；CI 的相同 browser 版本仍由原 workflow 安裝到 dependency-local cache，兩者 cache 位置不混稱相同環境。[完整終局 log](cloud/Friday-full-default-browser-r2.log)、[來源及退出收據](cloud/Friday-full-default-browser-r2-receipt.json)、[471 pins 實際 verifier](Friday-font-review/runtime-pins-after.json)。字型／fixture clock 差分 [Pi ACCEPT](Friday-font-review/pi-review.md)；最後窄 delta 已 Pi ACCEPT；完整 M2 CI 尚未送，與本機全套結果分開。
+- **B3 source engineering 仍 REJECT**：隔離 `619d7b242e0b2e42dab66eeaa794426fe87ff9ca`／tree `216572154279b49df3b9916d6e43bca8060cd50f`，六 native modules＋原28檔＋兩份manifest共36closure實際純驗 PASS；原 `SOURCE.json`/28 bytes、`nativeAllowed:false` 保留。trust22／collector17／transaction19／systemd20／root orchestration20 各自單元測試及原型79通過、0 skip；**完整交易仍未通**。root 私有真 Git/FS 探針：① canonical source 只有 manifestRef，`_ff` 卻在 HEAD 已 advance 後索引不存在的 manifest，KeyError；② `_timer` 把三欄 timerState 傳給要求12欄 unitProperties 的 helper，BAD_BEFORE；③ 另一唯讀FD保留原 inode 時，restore 回 bytes 卻換 inode，無法維持完整 catalog。原 r1 偶然 inode 重用結果與 r2 強化探針都保留。[3項實敗](B3-final-review/root-probes.json)、[實際探針](B3-final-review/root-probes.py)、[closure witness](B3-final-review/root-source-closure.json)。[Pi 本版 source 審核 REJECT](B3-final-review/pi-review.md)，列6 critical／5 important，核實三個 root 探針；不以 fixture/單元數冒 engineering Done；B3 未合 M2，也未為它補發 native ready 宣稱。
+- **最後 source 複核與保全**：Friday 最後兩項差分 [Pi ACCEPT](Friday-final-delta-review/pi-review.md)，471 筆 expected/actual raw SHA 與型別已另補 [逐檔 witness](Friday-final-delta-review/runtime-per-file-witness.json)；Pi 原文對未提供逐檔資料的界線原樣保留，不回改審查原文。本輪17個 [Cloud 原生終局](cloud/native-current-summary.json) 已讀回。main tracked patch、整份 canonical ledger、EP64原12PNG+ZIP全部 exact；staging原生仍 **TERMINATED**。[當次保全讀回](continuation-preservation-current.json)。
+- **P2 新查證**：PR5 仍 `48110ae`，唯一 success run 仍是舊 merge tree `addc598`，沒有新同 tree 交付。[最新原生查詢](E0/p2-current-ci-20261021.json)。正式 shared-context 以正確 owner root 執行已 PASS revision79；開發與正式 SHA 相同。原 exporter 模板67會由既有 operator 動態 repin，未製造另一個修復或重跑 CI。
+
+**本輪仍未完成的項目：** B3 必須補成能通過完整 canonical Capture 的 apply／逐步 owned projection／精確 resume／commit 及獨立 CAS restore；Pi 已指出具體程式位置，不能只補 manifest key 或 props 就簽完成。M2 same-tree 完整 CI、P2 同版原生交付、D1 staging／D2 formal 與真人／10/23 自然證據仍分層待驗。這份報告不宣稱「把事情做完」已達成；本輪沒有因單元綠燈而進部署，也沒有捏造 Claude／真人證據。
+
+以下是續作前的歷史報告，保留原失敗、輪次與停止收據；其中「最後」「不第三輪」只描述前輪，不能覆蓋上方本人續作下的當版來源與實跑結果。
+
+本輪已修正隔離 Chromium 的 CI 路徑與 Friday 普通入口漏走通知的問題，完成兩批來源合版及有限差分複核。**全 repo 工程尚未完工，也未簽手機可用、正式部署、當集可錄或發布。** 原生 B3 設計退件、P2 同版原生交付及真人／日期證據分別等待，不互相代簽。
+
+依據：[本人指定施工清單](../../../docs/superpowers/plans/2026-10-20-p3-completion.md)、本對話「開始作業」、本人回覆 GCP 已登入與 Claude 額度用盡／沿用既有 Drive 連線。完整機讀狀態見 [execution-status.json](execution-status.json)。本文是執行報告；issue 權威仍為 [原 bug-ledger.json](../bug-ledger.json)。
+
+## 交付版本與證據
+
+| 範圍 | 最後來源 | 可簽範圍 |
+| --- | --- | --- |
+| M1 EP65 | `c8a4065a9acba85b0050dbe9b3899676d01c13f4`／tree `e8ccd8ff628b0dd5f5e3149003130861ed48fd90` | PR25 產品來源保持，新增 CI／可攜歷史測試資料與 browser-cache 修復；當版完整 CI 另列 |
+| M2 Friday 整合 | `59a09c661ab1e73d57a37801ae4f432f3f924e49`／tree `1f4ce954ed3161def9f58813cb5584c9ec8ee2d5` | SOURCE PREPARATION ONLY；含 PR27、PR26、相同 M1 修復及一個測試副本依賴補正，471 個 runtime pins exact；B3 未合入 |
+| B3 隔離退件 | `d41a548efff968d9bd6a3546450e6284009578dc` | REJECT；不合入、不部署，不將拒絕骨架稱為完成 native 邊界 |
+| EP64 | 原 12 PNG＋ZIP | 13 個 hash 全同；development DONE、`formal:false`、R6 STOP 保留 |
+
+M1：[Draft PR28](https://github.com/qw2811569/jcv-podcast/pull/28)、[最後 seal／artifact SHA](C1-M1-r2/seal.json)、[逐檔 Git tree](C1-M1-r2/candidate-tree.json)。artifact 是來源封包，不含主機設定、憑證或 native 授權。第一版失敗來源與封包另保留於 [原 seal](C1-M1/seal.json)，未覆寫。
+
+[artifact 自身的來源讀回](C1-M1-r2/artifact-tree-proof.json) 已核 4909 個 path、Git execute mode、link target 與 blob bytes 全同；`git archive` 產出的 0664／0775 不是 native 安裝 ownership／permission 驗收。
+
+M2：[最後來源／scripts／pins 收據](C1-M2/source-summary.json)。67 個 `test:ci` entries、46 個完整 Friday entries；M1 所有 scripts 保留，fast workflow 是已審 M1 的完整 prefix。原 synthetic `SOURCE.json` 及 28 份檔案 exact、`nativeAllowed:false`。package-lock 沒有依賴變動。
+
+## 當版 CI
+
+<!-- CI-RESULT-BEGIN -->
+最後 [run39480315808](https://github.com/qw2811569/jcv-podcast/actions/runs/39480315808)／job **118826851491**／runner **93 jcv-ci-1-p3** 全部必要 steps **success**。實際 checkout merge `5a850d82dee85f54aa24067405234d75a1980d7b`，tree `e8ccd8ff628b0dd5f5e3149003130861ed48fd90`；4909 個 path／mode／type／blob 與候選完全相同。原生 loaded 50min、19:26:49Z cleanup 的 MainPID0／空 cgroup／credentialsRemoved／scratchEmpty 及 runner93 已移除均讀回，free94274097152bytes。[完整驗收分層收據](C1-M1-r2/ci/acceptance.json)、[所有 suite／skip 原件](C1-M1-r2/ci/suite-results.json)、[原始完整 log](C1-M1-r2/ci/full-log.stdout)。
+
+**GitHub job 成功；C1 清單完整驗收仍未簽。** CI 共 3 個 skip：白名單的 `EP65_FLOW_REAL_EP63_ROOT` 歷史容量 1 例，另有兩個既有 `LOCAL_SOURCE_REPLAY_ONLY`（exporter 真 EP63 原件、operator 真 P2 redactor／event replay）。後兩例不在清單明示白名單，不能由主責自行豁免；本機已各補驗真原件 **1/1、0 skip**，但不倒改 CI skip 為已跑。[同 P3 來源、本機回放收據](C1-M1-r2/ci/local-source-replays.json)。P2 native／same-source 仍另待原 owner，沒有以 fake network replay 代簽。
+
+另須如實保留 native service **ActiveState=failed**；MainPID0／空 cgroup 及清理已證，不等於服務健康。CI 環境 owner 待由受控原生通道讀 Result／ExecMainStatus／journal 解釋終局；本輪未 reset 或改其 unit。故 A1 是實際接單、job 與清理鏈已取證，仍留服務狀態追查，而非所有 CI 基礎設施完工。
+<!-- CI-RESULT-END -->
+
+第一次 run [39475692608](https://github.com/qw2811569/jcv-podcast/actions/runs/39475692608) 確定失敗：core 1550/1550、workspace group 192/192；另一組 2060 中 2028 PASS／32 FAIL、0 SKIP。隔離 HOME 找不到剛裝的 user-cache Chromium，後續步驟全部 skipped；不是逾時，也不是完整綠燈。[原完整 log](C1-M1/ci/run-39475692608.log)、[判讀](C1-M1/ci/first-attempt-assessment.json)。
+
+唯一修復固定 `PLAYWRIGHT_BROWSERS_PATH='0'`：workflow 安裝與 isolated child 一致使用 npm 相依套件的 `.local-browsers`，仍拒外層任意瀏覽器路徑／provider／route／啟動環境。沒有放寬 timeout、business gate、兩組 selection 或 cleanup。舊設定 fresh HOME 真啟動失敗，新設定真 Chromium 開頁讀字成功；[對照收據](C1-M1/ci/browser-cache-native-local.json)。修復差分 root／Pi ACCEPT，未借用舊結果簽新 tree。
+
+第一次 job 的原生讀回：OS user `jcvp3ci`、正確 `jcv-ci-1` host、loaded `RuntimeMaxUSec=3000000000`、fragment `/etc/systemd/system/jcv-p3-ci-runner.service`、無 drop-in。18:48:26Z cleanup：MainPID 0、ControlGroup 空、credentialsRemoved／scratchEmpty true，GitHub ephemeral runner 已移除。[原生收據](C1-M1/ci/native-after-39475692608.json)。這是 P3 service／cgroup 與固定清理通道的證據，不冒整機所有 Worker 的程序掃描。
+
+**投遞流程偏差保留：** 第二次先寫 admission 的相對路徑錯指候選工作樹，Python 失敗而後續 push 已執行。紀錄於 push 後補寫，不能冒稱預先完成；以 push 前成功原生查詢的 19:04:00.535Z 為較保守起點，截止固定 19:14:00.535Z，比實際 new run 19:04:32Z 再早約 31 秒。沒有延長截止、取消工作或再次投遞。[admission 原件](C1-M1-r2/ci/admission.json)。本輪只容許這一個修復後完整 CI；若再失敗，保留確切失敗與 owner，不自動第三輪。
+
+## 本機與原件驗證
+
+下列 scopes 有重疊，不能相加稱為 unique 或產品到端總數。
+
+| 驗證 | 結果 | 界線／原件 |
+| --- | --- | --- |
+| A2 指定及補充入口 | 188 PASS／0 FAIL／1 歷史條件 SKIP | [A2 原報告](A2/report.md)；零產品程式變更；不是手機、真人 A/B 或真 Notion 寫讀 |
+| M1 最後 CI core | 1551/1551、0 SKIP | 最後 c8a4065 的 GitHub job 實跑；不是首輪來源結果 |
+| M1 最後 CI isolated | 192/192＋2061/2061、0 SKIP | [完整 CI log](C1-M1-r2/ci/full-log.stdout)；兩組不加總成 unique |
+| M1 cache 修復 contracts | 233/233、0 SKIP | [log](C1-M1/ci/browser-cache-contract-final.log)；新增反例 RED 保留 |
+| M1 cache 修復實際 browser | 4/4、0 SKIP | [log](C1-M1/ci/browser-cache-browser-suite.log)；非手機登入驗收 |
+| M2 最後合版接點及隔離契約 | 302/302、0 SKIP | [log](C1-M2/final-cache-union.log)；保 ordinary shell／tick／lock／通知及去重；卡片結果與 transport 明示 synthetic |
+| 原 synthetic operator | 71＋5＋3 案全 PASS | [log](C1-M2/synthetic-operator.log)；真 Git／FS／flock，systemctl／metadata／proc 等 synthetic；合入 cache 時該 28 source bytes 未變 |
+| Friday 完整 46 入口 | 790 中 789 PASS／1 FAIL、0 SKIP | [B1 原報告](B1/report.md)；rendered text 在 2 秒內未 settle，單案續驗 PASS 不等於整套全綠；未放寬正式門檻 |
+| M2 core | 1563/1563、0 SKIP | [core log](C1-M2/core-final.log)；`3b01088` 合版來源，後續只改不在 core 的 fixture test，產品與 core 依賴未變 |
+| M2 Bug45 | 首輪 1115 中 1079 PASS／36 FAIL、0 SKIP；補正後 **1115/1115、0 SKIP、exit 0** | [原失敗](C1-M2/bug45-final.log)、[新完整 log](C1-M2/bug45-repaired-full.log)、[同 source 本機收據](C1-M2/local-tests-receipt.json)；不代完整 Friday 或 M2 CI |
+| 全 Python 本機 | 225/225 | 歷史測試需本機原 bytes，128 個臨時輸入在最後 isolated 前已 exact SHA 清除；[清除收據](C1-M1-local-input-cleanup.json)，不是 CI artifact 的隱藏輸入 |
+
+清單的 skip 白名單僅有 `EP65_FLOW_REAL_EP63_ROOT` 未設定的既有真 EP63 容量案例；最後 CI 另外兩例已逐名列出並維持 C1 未驗收，不把原程式會 skip 視為清單自動允許；真 headroom 仍待原生主機。name-filter 選取的 busy 回歸未冒稱整檔零 skip。CI 前一步失敗造成後續 skipped 一律不稱必要 suite 已跑。
+
+歷史 EP62 fixture 由 retained originals 固定 bytes／manifest SHA、分開 pre-R066／registered／warning snapshots；壓縮 raw byte stream 與每 blob hash／length 驗證。無 live fallback，沒有重造簽字或主張原件內容本輪重新通過編輯審查。舊來源沒有改動的簽字沿原件，新增差分才交有限複核。
+
+Bug45 首輪 36 個失敗同指 `compute-verdicts.test.mjs` 的私有副本少拷既有 `research-mainline-statuses.mjs`，不是評分缺陷。單一補正只將它加入 fixture 清單與既有「刪除依賴必須失敗」迴圈；完整該檔 38/38、0 SKIP，production／threshold／gate／suite membership／471 pins 全未改。[窄修復 Pi ACCEPT](C1-M2-fixture-review/pi-review.md)。先前原始失敗與 focused RED 保留；若這次完整 Bug45 仍失敗，不自動第三輪修碼。
+
+修復後完整 Bug45 已在 `59a09c6`／tree `1f4ce95` 實跑 1115/1115、0 SKIP，484.3 秒、exit 0；沒有第三輪修碼。這個結果不消除先前完整 Friday 的獨立 1 例失敗，也不補 native B3 或 M2 CI。
+
+## 各包收口與明確下一步
+
+| Task | 本輪結果 | 下一步與 owner |
+| --- | --- | --- |
+| S0 | 73 ID 覆蓋、64 個唯一主責、9 個歷史已驗保留；19 個 source drift 不自動升格 | 主責／Pi 由最後 canonical 投影審 coverage、狀態與證據；原第一次 Pi 全 ledger 審逾時，不捏造 ACCEPT |
+| A1 | GCP／自然 controller／新 runner／完整 job／同 tree／loaded50／清理已讀回 | CI 環境 owner 原生核 unit failed 的 Result／ExecMainStatus／journal；不由 P3 重設 |
+| A2 | 原 PR25 writer capacity／busy 續行 source 保留，指定工程通過 | root／producer 等真包＋proof＋正式 Skill，再首次合法配置；不 null-init 後改設定 |
+| B1 | payload binding 與普通通知路徑差分 ACCEPT；最後接點通過 | 完整 Friday 失敗原證保持；必要的新跨模型／M2 完整 CI 與 native 不代簽；#72 無合法 producer 反例時仍 conditional |
+| B2 | 保全等待交接完成，13 資產 exact | 原 binding／ASR owner：先取得合法新 scope 與正式卡收據，才 append adaptation、驗原五處聽校、同頁 Notion 全文讀回；R6 STOP 不重開 |
+| B3 | **REJECT／native 工程未完成** | root／native 設計 owner：補定 trusted issuer／Permit、完整 Capture、checked lease、逐 phase barrier 與交易自身 CAS restore，再提具體新設計範圍；依原停止點不自動加 wrapper 或重派模型 |
+| E0 | P1／P2 僅唯讀查證；既有 Drive、兩個 Notion DB 可讀 | P1 原 owner 尚無預警／capacity ACK；不妨礙當次 CI。P2 原 owner 交同版 full CI＋native supervisor／proxy／HTTP/auth／shutdown／guardian／Notion 鏈 |
+| C1-M1 | source／artifact 固定、差分 ACCEPT、GitHub job success／same-tree／cleanup 已證 | 2 個額外 CI skip 與 P2 required 鏈未過清單驗收；不自增白名單、不第三輪自動修補 |
+| C1-M2 | 來源準備完成，保 M1／Friday／operator，拒絕 B3 未合入 | native B3 未通不簽 M2 完整；未送 M2 兩 workflow 冒充 native ready |
+| D1 | 未啟動 staging，未執行測試機部署 | same artifact full CI＋P2 原生交接到齊，確認 P3 窗口才測；只碰 P3，完成後關機讀 TERMINATED |
+| D2 | 正式零部署／timer mutation | D1、容量、完整 backup／restore 與同版授權前不進正式；不搬 token、不刪鎖、不停別人 writer |
+| D3 | 未造 EP65 A/B、真人選稿、已錄／已讀／發布；10/23 自然證據未到日期 | 節目 owner／本人交真稿與選定；10/23 21／22 自然 timer／transport 原件到時再驗，不能提早簽 |
+| Z0 | 分層收據與精簡接續交付 | 只更新原 ledger，不把來源／本機／CI／native／產品各層混成已驗證；本輪交接不是全 repo 完工 |
+
+P2 的既有 CI run39123239843／job117662980240 是 merge checkout `addc598…`，不同於 PR5 head `48110ae…`，兩樹 22 個 paths 有差異，包含 server／routes／workflow；不能憑舊綠燈替 head 簽 same-source。[逐檔差異](E0/p2-head-vs-ci-merge.json)。P3 沒有修改外部 checkout，也未透過工具向 owner 發新訊息或代稱 ACK。
+
+私人設定沿用：Drive connector 已實讀既有音訊 folder；「製作資料包」目的地與原主機 provider OAuth 尚未取得相同用途的讀回，不能用音訊 folder 代填。候選 Notion DB 與正式 DB 已原生查 metadata、未 archived，未寫頁。沒有要求重連或提供 token；Claude 額度不足未派 Claude，也未捏造 B app 原文／簽字。[Drive 原件](drive-readback.json)、[Notion 原件](E0/notion-databases-readback.json)。
+
+## 審查、裁切與 minor 處理
+
+[Pi 最後增量審查](root-final-delta-review/pi-review.md) 分別 ACCEPT M1 source 與 M2 source preparation，沒有新 critical／important source defect；是同模型角色複核，不能稱 Claude 獨立跨模型。原 [B1 payload 審查](B1/pi-review.md)、[M1 初審](C1-M1-review/pi-review.md)、[fixture 增量審](C1-M1-review-r2/pi-review.md) 保留，未變來源沒有重新付費送審。
+
+本輪裁切沿批准施工清單：每窄包一輪施工／審查加最多一次定點修正，整合最多兩輪；B3 退件立即保留缺口，不再疊 wrapper。M2 將實測單套 38.9min 的 Friday 與 Bug45 拆成具名無條件 job、保完整 M1 fast，使用清單容許的實測拆 job；沒有縮 suite、加 skip 或放寬正式 timeout。若判錯，結果停在候選失敗並交確切 owner，沒有藉由部署去驗假設。
+
+共用入口沒有 native loaded 欄位時，採 P3 job 固定唯讀 `systemctl show`，不修改 P1 controller，不拿開發機同名 unit 代簽。若 CI 權限不足則 job 拒絕，沒有改 unit 或 native 權限。命名 S0/A1 等 task 使用原計畫精確 sections 作 brief，沒有用不支援此命名的泛用 extractor 改寫 scope。worktrees 分別隔離，root 唯一合 package／workflow／manifest／共用 delivery 差分，保 main dirty。
+
+- Final minor（deferred）：EP65 workflow 文字 checker 沒有逐項解析每個繼承 command／YAML 位置；目前實際 union 已核對，未漏必要步驟。僅未來強化，不為本輪加功能。
+- Final minor（deferred）：payload checkpoint 可增加原 transport receipt 缺失／漂移的額外 regression；現有 production 已檢查，不是已發現缺陷。
+- Final minor（deferred）：歷史 fixture manifest 可再加欄位／path／duplicate shape guard；目前固定 manifest SHA 與每 blob SHA／length 保護。
+- Final minor（deferred）：registered exact materialization 與 warning destination collision 可增加專屬反例；目前 loader 拒 conflict，實際歷史回歸已跑。
+- Final minor M2-M1（resolved）：中途 semantic receipt 是 66 test entries／舊 M1；機械帶入完整已審 cache delta 後，最後 source-summary 已改以最後 commit、67 entries、471 pins 與 exact M1 workflow／cache files 證明，不冒中途收據為 final。
+- 原 selection 自測入口疑慮（resolved）：`test-isolated-runtime.test.mjs` 是固定 extras 且實際執行，沒有漏該 suite。
+- Final minor Z0-E0（resolved）：E0 較早摘要未包含後續 DB metadata／P2 22-path 差異；已在 [E0/status.json](E0/status.json) 追加最新 readback 與證據連結，未新增外部操作或驗收。
+- Final minor M2-fixture（deferred）：既有測試名稱仍寫 transport／threshold，實際反例已驗四個依賴；僅命名落差，沒有為此再改 source 或重跑整套。
+
+[Z0 Pi 複核](Z0/pi-review.md) ACCEPT 的範圍是 coverage／狀態保全與有界停止交接；未補簽原 S0 逾時，也沒有預簽其後 CI／Bug45 結果。最後原始讀回仍由主責逐項記錄。
+
+## 最後 readback 與保全界線
+
+physical root／repo／host 與 shared revision79 已核，`shared-context.py check` PASS；該頁仍是環境事實權威。main HEAD、原 dirty、EP64 資產與原結構化總帳先留 baseline，工程改動只在兩批候選 worktree；本 repo 正式內容／runtime state、原已錄／發布事實不因施工補寫。
+
+未使用「建立 repo」「check 成功」「timer active」「transport accepted」宣稱產品可用、已讀或正式切換。等待真正的 source／native／真人／日期時不重新啟動已終局模型。接續只處理上述缺件與同版驗收；若要變更已停止的 native 設計範圍，先形成具體可審設計，不再自動加層。
+
+最後僅接續清單中未完成的 scope：root/C1 與 P2 原 owner 交付可攜、exact-pinned 的兩個外部回放原件或同來源 CI 證據，遵守原清單驗收界線；CI 環境 owner 查 unit failed；native 設計 owner 重定 B3 真授權／交易邊界。整合兩輪已用，不再自動加新 fixture／改白名單／重送第三個 job。staging 最後原生讀回 [TERMINATED](staging-final-readonly.json)；[本機保全讀回](protection-readback.json)、[精簡交接](handoff.md)。
+
+最後主責 fresh-read：[73 ID／64 primary／9 整列與所有狀態／source pins／原 main dirty／EP64 資產／兩分支 pins／模型終局收據](ledger-final-readback.json) 均通過；[PR28 head／draft／標題與說明原生讀回](PR28-final-readback.json) 同版本。這些保全與記帳 PASS 不將 C1、B3、手機或部署缺件改為已驗。
+
+
+## 本人改優先 EP65 錄音：人工稿已交付
+
+本人本輪確認「賣掉奇鋐、英業達，買了南亞」及三個理由後，施工先讓位錄音準備。已完成[EP65完整稿](../ep65-recording-2026-10-21/ep65/draft.md)、[純文字錄音稿](../ep65-recording-2026-10-21/ep65/EP65-口播稿.txt)、[查證與現有圖卡](../ep65-recording-2026-10-21/completion-report.md)。本輪另開兩個真Cloud研究任務，Pi研究／全文／最後差分審核，主責修正Cloud漏高點及跨月量能口徑，lint/focus通過。人工內容審核不冒充自動recording-ready；既有Claude角色與今日完整projection門仍BLOCKED。沒有寫正式機、Notion、已錄或發布事實，工程未完成範圍維持原狀。
+
+
+## 2026-10-21 EP65 圖卡與持倉更正交付
+
+已重畫 EP65 每週對帳單，英業達改「已下車」，固定九檔及全部報酬保持原值；主 repo 持倉 ledger append 奇鋐／英業達已下車、南亞持倉，以10/21為確認現況日，實際成交日未知。補齊10/20同口播族群榜與獨立10/21盤後補充榜。原 verifier、兩日完整 sector-board／return-basis、audience brief、兩組製程收據通過，兩組原圖／240縮圖已由root與獨立worker實開。當輪Pi ACCEPT_CARD_DATA，沒有冒充其看過JPG。當版圖片及完整SHA見[EP65交付報告](../ep65-recording-2026-10-21/completion-report.md)與[manifest](../ep65-recording-2026-10-21/delivery-manifest.json)。
+
+本節僅為人工稿與圖卡補交結果；沒有寫正式機內容、同步Notion或發布，施工工程與整集自動gate維持原待驗範圍。

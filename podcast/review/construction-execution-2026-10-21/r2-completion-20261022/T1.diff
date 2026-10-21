@@ -1,0 +1,444 @@
+diff --git a/podcast/review/construction-cloud-2026-10-22/T1-report.md b/podcast/review/construction-cloud-2026-10-22/T1-report.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..f51e3866f0f561940cf4ff83bf67358388b8676e
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/T1-report.md
+@@ -0,0 +1,73 @@
++# T1 Cloud implementation report — P3 B3 R2 primitive closure
++
++Date: 2026-10-21 UTC.  Worker environment: Cloud UID 0, branch observed as `work`.
++
++## Source binding
++
++- Dispatch source HEAD before this package: `20693dc53b05d133947a71045e8103b8f04deb6b` (`docs(podcast): close R2 primitive dispatch and recovery branches`).
++- The requested branch name `p3/b3-r2-completion-20261022` was not the checked-out branch; no checkout, rebase, reset, external checkout, lock, manifest, SOURCE28, trust, entry, or production-state change was made.
++- Read before implementation: Claude R2 protocol v2 and v1, Pi design v1, O1 root status, Pi R2 v2 review, and root R2 v2.1 addendum.
++
++## Implemented bounded delta
++
++This package implements only the independently valid D1 apply-path root-before-mutation closure; it does **not** claim the complete R2 package or native acceptance.
++
++1. `_Boundary` now owns a deep-frozen closed action table, starting sequence, cursor, and at most one pending sealed INTENT.
++2. `check_intent` requires exact sequence, kind, and full action equality before preflight, the full before Boundary, or mutation. A second call while an INTENT is pending is rejected, so an unknown INTENT-only cut cannot be adopted/retried.
++3. The transaction backend invokes this narrow existing-boundary hook immediately after durably creating the sealed INTENT and before mutable-manager preflight or mutation.
++4. The cursor advances only when root replay has authenticated the matching outcome. Completion requires no pending INTENT and the exact end of the frozen table.
++5. Apply constructs its complete table independently (`guard-acquire` through `guard-close`), passes it into the Boundary, proves each outcome during replay, and requires the terminal cursor before final validation.
++6. A behavioral test exercises accepted rows, foreign-unit rejection, duplicate/pending rejection, premature completion rejection, and outcome-only advancement.
++
++Changed paths:
++
++- `scripts/friday-operator/native_adapter.py`
++- `scripts/friday-operator/native_transaction.py`
++- `scripts/friday-operator/test_native_adapter.py`
++- `podcast/review/construction-cloud-2026-10-22/T1-report.md`
++
++## RED / GREEN evidence
++
++The original D1 counterexample was structural: `NativeBackend.step()` created an INTENT and proceeded directly through preflight/Boundary/mutation; root only compared backend actions before the session and authenticated the outcome later in `_replay`. A backend-selected changed action after initial comparison therefore had no root-owned per-INTENT mutation barrier.
++
++GREEN: the new focused test drives the actual `_Boundary` cursor API and rejects a foreign unit before any outcome can be accepted. Production `NativeBackend.step()` calls the same hook before every preflight and mutation. Adapter suite count increased from 24 to 25 and remains green.
++
++## Commands and exact results
++
++- `python3 -I -B scripts/friday-operator/test_native_adapter.py` — exit 0; 25 tests, 0 failures, 0 errors, 0 skips.
++- `python3 -I -B scripts/friday-operator/test_native_transaction.py` — exit 0; 31 tests, 0 failures, 0 errors, 0 skips.
++- `git diff --check` — exit 0.
++- `python3 -I -B scripts/friday-operator/test_native_restore_canonical.py` — exit 1; 22 failures, all at fixture setup with `Private canonical fixture requires a real nonzero owner`; 0 skips.
++- `python3 -I -B scripts/friday-operator/test_native_typed_restore_canonical.py` — exit 1; 7 failures, all at fixture setup with the same nonzero-owner refusal; 0 skips.
++- Earlier environment probe: `python3 -I -B scripts/friday-operator/test_native_unit_reference.py` — exit 1; 9 run, 2 failures and 1 error. Native test refused UID 0; two pure tests also derive `OWNER` as UID 0 and fail `BAD_OWNER`, so this invocation is not usable native evidence.
++
++Exact approved native owner invocation remains:
++
++```sh
++setpriv --reuid=<approved-nonzero-uid> --regid=<approved-nonzero-gid> --clear-groups \
++  python3 -I -B scripts/friday-operator/test_native_restore_canonical.py
++setpriv --reuid=<approved-nonzero-uid> --regid=<approved-nonzero-gid> --clear-groups \
++  python3 -I -B scripts/friday-operator/test_native_typed_restore_canonical.py
++```
++
++The approved UID/GID and private user-systemd bus are not provisioned here, so values were not guessed and no mock receipt was substituted.
++
++## Remaining gates / counterexamples
++
++Whole R2 remains **REJECT / incomplete**. In particular:
++
++- Guard Ref/Unref loops are still compound within `guard-acquire`/`guard-close`.
++- Unit file CAS still bundles legacy `LoadUnit`/reference behavior; restore still has `RetireUnit` machinery.
++- Fresh restore does not yet use a root-derived full restore action table before each mutation. Consequently this delta closes D1 only for apply; backend `undo_actions` selection remains an exact positive counterexample to complete D1/D2/D3 closure.
++- Holder witness does not yet bind all v2 fields (original bus FD/socket dev+ino, sender, manager epoch/UID, current sealed properties, leg/transaction/sequence/intent/permit/cause), and check/release lifecycle is not complete.
++- Cached FragmentPath while file ABSENT, held reload-to-not-found transition, UnitRemoved match, and two nonloading NoSuchUnit observations are not implemented or native-validated.
++- Apply COMMITTED → NEW backend/session → RESTORED with R2 holder lifecycle was not achieved.
++- Required per-file/ref/undo/close negative cutpoint matrix and the foreign-runtime-after-file-CAS zero-subsequent-manager-call case are not complete.
++- A1/A2 manager GC/reload facts are unproven. The Cloud UID0 environment cannot supply the required nonzero owner/private user systemd manager.
++- Strict allLoadedPins/source baseline applicability remains unchanged and unproven; no rows were invented and coverage was not weakened.
++
++No claim is made for M2 integration, CI readiness, nativeAllowed/formal, deployment, publishing, or production use.
++
++## Rollback
++
++Revert the package commit produced for this report. It is source-only and has no deployment or production-state side effect. Do not delete transaction locks or alter external checkouts as rollback.
+diff --git a/scripts/friday-operator/native_adapter.py b/scripts/friday-operator/native_adapter.py
+index 42525002709df7425154bab3971c3157af03f75b..cd3288e2144910e4dab93e4b0646d1d981041dd8 100644
+--- a/scripts/friday-operator/native_adapter.py
++++ b/scripts/friday-operator/native_adapter.py
+@@ -129,51 +129,79 @@ def validate_plan(plan, release, config):
+     for changed in plan.changed_paths:
+         for dirty in (*s['dirty']['entries'], *s['protected']):
+             need(changed != dirty and not changed.startswith(dirty+'/') and
+                  not dirty.startswith(changed+'/'), 'DIRTY_OR_PROTECTED_OVERLAP')
+     need(set(s['services']) == set(_operator.LANES) and
+          set(s['timers']) in (set(_operator.OLD_LANES),set(_operator.LANES)),
+          'BASELINE_LANE_SCOPE')
+     for timer in s['timers'].values():
+         need(type(timer) is dict and set(timer) == {'enabled','active','lastTrigger'} and
+              type(timer['enabled']) is bool and type(timer['active']) is bool and
+              type(timer['lastTrigger']) is str, 'TIMER_STATE_UNSUPPORTED')
+     expected_pins = {'manifest':s['source']['manifest'],'config':s['config']}
+     need(s['pins']['disk'] == expected_pins and set(s['pins']['loaded']) == set(_operator.LANES)
+          and all(p == expected_pins for p in s['pins']['loaded'].values()), 'BASELINE_PINS_INVALID')
+     need(all(s['source'][k] is True for k in
+              ('liveCommittedExact','closureExact','observedIndexLiveExact')), 'BASELINE_SOURCE_INVALID')
+     need(s['lease'] is None, 'EXISTING_LEASE')
+     marker = str(Path(config['markerPath']).relative_to(config['repo']))
+     need(base['private_catalog'].get('repo:'+marker,{}).get('type','ABSENT') == 'ABSENT',
+          'PRODUCTION_MARKER_BUSY')
+     need(s['freeBytes'] > _operator.RESERVE + plan.backup_upper_bytes, 'CAPACITY_INSUFFICIENT')
+     _operator._idle(s)
+     return d
+ 
+ class _Boundary:
+-    def __init__(self,session): self.session=session
++    def __init__(self,session,actions=None,sequence=0):
++        self.session=session
++        self._actions=None if actions is None else tuple(copy.deepcopy(tuple(actions)))
++        self._cursor=0
++        self._sequence=sequence
++        self._pending=None
++    def check_intent(self,intent):
++        """Root-owned, mutation-before check of the sealed dispatch row.
++
++        The backend is allowed to construct and durably append the INTENT, but
++        it cannot cross the observation/mutation boundary until this check has
++        matched the independently frozen table.  An INTENT-only interruption
++        deliberately leaves ``_pending`` set and is never adopted or retried.
++        """
++        need(self._actions is not None and self._pending is None and
++             self._cursor < len(self._actions),'CLOSED_ACTION_SEQUENCE_INVALID')
++        expected=self._actions[self._cursor]
++        need(type(intent) is dict and intent.get('sequence')==self._sequence+1 and
++             intent.get('kind')==(expected if type(expected) is str else expected.get('kind')) and
++             _freeze(intent.get('action'))==_freeze(expected),
++             'CLOSED_ACTION_SEQUENCE_INVALID')
++        self._pending=(intent['sequence'],intent.get('intentSha256'))
++    def prove_outcome(self,outcome):
++        need(self._pending==(outcome.get('sequence'),outcome.get('intentSha256')),
++             'CLOSED_ACTION_SEQUENCE_INVALID')
++        self._sequence=outcome['sequence']; self._cursor+=1; self._pending=None
++    def complete(self):
++        need(self._actions is not None and self._pending is None and
++             self._cursor==len(self._actions),'CLOSED_ACTION_SEQUENCE_INVALID')
+     def check(self,expected,phase,permit,lease,stage,*,lease_mode):
+         self.session._check_frozen(permit)
+         document = _complete(expected)
+         _phase_matches(document, phase, self.session.release['id'])
+         if lease_mode in ('guard','marker'):
+             need(document['snapshot']['lease'] is not None and
+                  document['snapshot']['lease']['state'] == lease_mode, 'LEASE_PHASE_MISMATCH')
+             need(lease.check(lease_mode == 'marker') is True, 'LEASE_CHECK_NOT_PROVEN')
+         elif lease_mode in ('none','released'):
+             need(document['snapshot']['lease'] is None and
+                  (lease is None or lease.fd is None and lease.marker_fd is None),
+                  'LEASE_NOT_RELEASED')
+             need(not os.path.lexists(self.session.config['markerPath']), 'PRODUCTION_MARKER_BUSY')
+         else:
+             raise Refused('LEASE_MODE_INVALID')
+         actual=self.session.collector.observe(phase)
+         actual_document = _complete(actual)
+         need(_guard._semantic(actual_document)==_guard._semantic(document),'FULL_CAPTURE_DRIFT')
+         # The canonical idle function remains untouched.  Feed it a private
+         # view with only the independently proven, exact owned rows removed;
+         # the complete documents above retain and compare every observation.
+         idle=copy.deepcopy(actual_document['snapshot'])
+         if lease_mode in ('guard','marker'):
+             delta=getattr(lease,'guard_delta',None)
+             need(type(delta) is dict and
+@@ -201,76 +229,77 @@ class NativeSession:
+         self.gate,self.collector,self.backend=gate,collector,backend; self.operation,self.monotonic=operation,monotonic
+         self._plan_frozen=_freeze(_plan_dict(plan)); self._request_frozen=_freeze(request); self._release_frozen=_freeze(dict(release))
+         self._config_frozen = _freeze(dict(config))
+         self._issued = {}
+     def _check_frozen(self,permit):
+         need(_freeze(_plan_dict(self.plan))==self._plan_frozen and _freeze(self.request)==self._request_frozen and _freeze(dict(self.release))==self._release_frozen and _freeze(dict(self.config))==self._config_frozen,'SESSION_BINDING_MUTATED')
+         need(isinstance(permit, Permit) and id(permit) in self._issued and
+              _freeze(permit.bindings) == self._request_frozen and
+              type(permit.expires_monotonic) in (int,float) and
+              math.isfinite(permit.expires_monotonic) and
+              permit.expires_monotonic == self._issued[id(permit)], 'RELEASE_PERMIT_INVALID')
+         now = self.monotonic()
+         need(type(now) in (int,float) and not isinstance(now,bool) and math.isfinite(now) and
+              now < permit.expires_monotonic, 'PERMIT_EXPIRED')
+         self.gate.revalidate(permit,self.request)
+     def authorize(self):
+         permit=self.gate.authorize(copy.deepcopy(self.request))
+         need(isinstance(permit,Permit) and _freeze(permit.bindings)==self._request_frozen and type(permit.expires_monotonic) in (int,float) and not isinstance(permit.expires_monotonic,bool) and math.isfinite(permit.expires_monotonic),'RELEASE_PERMIT_INVALID')
+         self._issued[id(permit)] = permit.expires_monotonic
+         self._check_frozen(permit); return permit
+     def capture_full(self,phase=None):
+         phase=self.collector.initial_phase() if phase is None else copy.deepcopy(phase); cap=self.collector.observe(phase); doc=capture_document(cap)
+         _complete(cap); _phase_matches(doc,phase,self.release['id'])
+         return cap,phase
+     def inspect(self): return self.collector.inspect()
+-    def _replay(self,tx,before,phase,result):
++    def _replay(self,tx,before,phase,result,boundary=None):
+         need(type(result) is dict and set(result) == {'expected','phase','outcomes','status'} and
+              result['status'] in ('DONE','HELD_REQUIRES_OWNER') and
+              type(result['outcomes']) is list and
+              (bool(result['outcomes']) or result['status']=='HELD_REQUIRES_OWNER'),
+              'STEP_RESULT_INVALID')
+         expected,projected,last=before,phase,phase['sequence']
+         for outcome in result['outcomes']:
+             need(type(outcome) is dict and set(outcome) == {'schema','transaction','sequence',
+                  'intentSha256','kind','beforeSubject','effects','proof','status'} and
+                  outcome['schema'] == 'friday-native-outcome/v1' and outcome['status'] == 'DONE',
+                  'OUTCOME_SCHEMA_INVALID')
+             need(type(outcome['sequence']) is int and outcome['sequence']==last+1,
+                  'OUTCOME_SEQUENCE_INVALID')
+             need(outcome['transaction'] == tx['id'] and
+                  outcome['beforeSubject'] == projected['expectedCaptureSubject'],
+                  'OUTCOME_BINDING_INVALID')
+             intent=self.backend.read_intent(tx,outcome['sequence'],outcome['intentSha256'])
+             need(type(intent) is dict and intent.get('schema') == 'friday-native-intent/v1' and
+                  intent.get('transaction') == tx['id'] and intent.get('sequence') == outcome['sequence'] and
+                  intent.get('kind') == outcome['kind'] and intent.get('beforeSubject') == outcome['beforeSubject'] and
+                  intent.get('intentSha256') == outcome['intentSha256'] and
+                  _guard._digest({k:v for k,v in intent.items() if k != 'intentSha256'}) == outcome['intentSha256'],
+                  'SEALED_INTENT_BINDING_INVALID')
+             expected,projected=self.backend.predict(expected,projected,intent,outcome); last+=1
+             _complete(expected); _phase_matches(capture_document(expected),projected,self.release['id'])
++            if boundary is not None: boundary.prove_outcome(outcome)
+         need(result['expected'] is not None and result['phase'] is not None and
+              _freeze(capture_document(expected))==_freeze(capture_document(result['expected'])) and
+              _freeze(projected)==_freeze(result['phase']),'STEP_REPLAY_MISMATCH')
+         return expected,projected
+ 
+     def _final(self, expected, phase):
+         doc = _complete(expected); _phase_matches(doc,phase,self.release['id']); s=doc['snapshot']
+         source=self.release['source']; pins={'manifest':source['manifestRef']['sha256'],
+                                              'config':self.plan.target_config}
+         need(s['repo']['head'] == self.plan.target and s['source']['manifest'] == pins['manifest']
+              and s['source']['pins'] == source['pins'] and s['source']['exports'] == source['exports']
+              and all(s['source'][k] is True for k in
+                  ('liveCommittedExact','closureExact','observedIndexLiveExact')), 'FINAL_SOURCE_INVALID')
+         need(s['config'] == self.plan.target_config and s['pins']['disk'] == pins and
+              set(s['pins']['loaded']) == set(_operator.LANES) and
+              all(v == pins for v in s['pins']['loaded'].values()), 'FINAL_PINS_INVALID')
+         for name in _operator.INSTALL_UNITS:
+             key='unit:'+str(Path(self.config['unitInstallDir'])/name)
+             need(s['units'].get(key,{}).get('sha256') == self.plan.unit_shas[name], 'FINAL_UNIT_INVALID')
+         need(set(s['timers']) == set(_operator.LANES) and
+              all(s['timers'][lane] == self.plan.before['timers'][lane]
+                  for lane in _operator.OLD_LANES) and
+              s['timers'][_operator.DEADLINE]['enabled'] is self.plan.deadline_enabled and
+              s['timers'][_operator.DEADLINE]['active'] is self.plan.deadline_active,
+              'FINAL_TIMER_STATE_INVALID')
+@@ -325,61 +354,62 @@ class NativeSession:
+         return {'status':'RESTORED','transaction':transaction}
+ 
+     def _recover(self, transaction, lease):
+         """Acquire separate restoration authority; an apply Permit cannot restore."""
+         try:
+             modules=_modules(); trust=modules['native_trust']
+             request=trust.derive_request(self.plan, plan_file_sha256=self.release['planFileSha256'],
+                 release=self.release, operation='restore', transaction=transaction,
+                 contracts=_contracts())
+             session=NativeSession(config=self.config,release=self.release,plan=self.plan,
+                 request=request,gate=self.gate,collector=self.collector,backend=self.backend,
+                 operation='restore',monotonic=self.monotonic)
+             session._restore_binding(transaction)
+             permit=session.authorize()
+             history=session._restore_history(transaction)
+             result=self.backend.recover({'id':transaction},permit,lease,boundary=_Boundary(session))
+             return session._finish_restore(transaction,history,result,permit,lease)
+         except Exception:
+             return self._held(transaction)
+     def execute(self):
+         need(self.operation=='apply','SESSION_OPERATION_MISMATCH'); validate_plan(self.plan,self.release,self.config); permit=self.authorize()
+         normal = closed_actions(self.plan)
+         need(_freeze(list(self.backend.actions(self.plan))) == _freeze(list(normal)),
+              'CLOSED_ACTION_SEQUENCE_INVALID')
+         baseline,phase=self.capture_full(); need(_guard._semantic(capture_document(baseline))==_guard._semantic(capture_document(self.release['baseline'])),'APPROVED_BASELINE_DRIFT')
+-        boundary=_Boundary(self); tx=None; lease=None
++        actions=('guard-acquire','prepare-backup','marker-publish')+normal+('commit-seal','marker-release','guard-close')
++        boundary=_Boundary(self,actions,phase['sequence']); tx=None; lease=None
+         try:
+             boundary.check(baseline,phase,permit,None,'begin',lease_mode='none')
+             tx=self.backend.begin(self.plan,baseline,{'apply':permit},boundary=boundary); owner=self.config['owner']
+             lease=self.backend.checked_lease(tx,self.plan,owner['uid'],owner['gid'],_guard._digest(self.release['source'])); expected=baseline
+-            actions=('guard-acquire','prepare-backup','marker-publish')+normal+('commit-seal','marker-release','guard-close')
+             for action in actions:
+                 self._check_frozen(permit); before,old=expected,phase
+                 result=self.backend.step(tx,expected,phase,action,{'apply':permit},lease,boundary)
+-                expected,phase=self._replay(tx,before,old,result)
++                expected,phase=self._replay(tx,before,old,result,boundary)
+                 if result['status'] != 'DONE': return self._held(tx['id'])
++            boundary.complete()
+             boundary.check(expected,phase,permit,lease,'final',lease_mode='released')
+             self._final(expected,phase)
+             self.backend.close_originals()
+             return {'status':'COMMITTED','transaction':tx['id']}
+         except Exception:
+             transaction=tx['id'] if tx else self.backend.pending_transaction()
+             if transaction is None: raise
+             return self._recover(transaction,lease)
+     def restore(self,transaction):
+         self._restore_binding(transaction); permit=self.authorize(); owner=self.config['owner']
+         history=self._restore_history(transaction)
+         lease=self.backend.restore_lease(transaction,owner['uid'],owner['gid'],_guard._digest(self.release['source']))
+         result=self.backend.restore_owned(transaction,permit,lease,boundary=_Boundary(self))
+         return self._finish_restore(transaction,history,result,permit,lease)
+ 
+ def _contracts():
+     modules=globals().get('_PINNED_NATIVE_MODULES',{})
+     return SimpleNamespace(Plan=Plan,Permit=Permit,Capture=Capture,Refused=Refused,guard=_guard,
+         collector=_collector,operator=_operator,native_systemd=modules.get('native_systemd'))
+ def host_session(release_id,plan_bytes,operation='apply',transaction=None):
+     modules=_modules(); contracts=_contracts(); trust=modules['native_trust']; cm=modules['native_capture']; tm=modules['native_transaction']
+     config=trust.load_host_config(contracts=contracts)
+     if operation=='restore':
+         loaded=tm.NativeBackend.load_transaction(config,contracts,transaction)
+         need(loaded['releaseId'] == release_id, 'RESTORE_RELEASE_BINDING')
+diff --git a/scripts/friday-operator/native_transaction.py b/scripts/friday-operator/native_transaction.py
+index 467b69fc2e7ed455a792b2a8ce55b6bcd44e671e..59e724302d48515dbdcea48e05077ace909f8fda 100644
+--- a/scripts/friday-operator/native_transaction.py
++++ b/scripts/friday-operator/native_transaction.py
+@@ -2447,50 +2447,55 @@ class NativeBackend:
+             self._need(proof["rawIndex"]["afterSha256"]==proof["rawIndex"]["after"]["sha256"],
+                        "OUTCOME_PROOF_INVALID")
+             dirty,runtime,aliases=self._ff_metadata(expected,projection,proof["catalogAfter"],proof["rawIndex"]["afterSha256"])
+             self._need(patches[("snapshot","dirty")]["after"]==dirty and
+                        patches[("snapshot","runtime")]["after"]==runtime and
+                        patches[("private_observations","aliases")]["after"]==aliases,
+                        "OUTCOME_PROOF_INVALID")
+         receipt=doc["receipt"]
+         if "entries" in receipt: receipt["entries"]=len(doc["private_catalog"])
+         if "contractGaps" in receipt: receipt["contractGaps"]=_copy(doc["contract_gaps"])
+         if "snapshotSha256" in receipt: receipt["snapshotSha256"]=self.contracts.guard._digest(doc["snapshot"])
+         if "catalogSha256" in receipt:
+             receipt["catalogSha256"]=self.contracts.guard._digest(
+                 {"catalog":doc["private_catalog"],**doc["private_observations"]})
+         # Canonical Capture classes are reused, never manufactured.
+         for name in ("snapshot","private_catalog","private_observations","contract_gaps","receipt"):
+             setattr(out,name,doc[name])
+         newphase=self._phase(out,phase,doc["snapshot"].get("lease"),intent["sequence"])
+         return out,newphase
+ 
+     def step(self, tx, expected, phase, action, permits, lease, boundary):
+         kind=action if isinstance(action,str) else action.get("kind")
+         if kind=="marker-publish":
+             self._need((self._txdir(tx["id"])/"backup-proof.json").is_file(),"BACKUP_NOT_VERIFIED")
+         intent=self.intent(tx,expected,phase,action); kind=intent["kind"]
++        # The root freezes the closed table.  Validate the durable sealed
++        # INTENT before any preflight that may observe mutable manager state,
++        # before the full Boundary sample, and above all before mutation.
++        check_intent=getattr(boundary,"check_intent",None)
++        if check_intent is not None: check_intent(intent)
+         if kind=="marker-publish":
+             # Read-only classification precedes the fresh authority barrier;
+             # it must not consume permit lifetime between that check and write.
+             self._need(self._marker_git_preflight(expected)==intent["authority"]["desired"]["markerGit"],
+                        "MARKER_GIT_CLASS_DRIFT")
+         if kind=="timer":
+             self._need(self._timer_spec(expected,intent["action"])==intent["authority"]["desired"]["timerSpec"],"TIMER_PREFLIGHT_DRIFT")
+         if kind=="unit":
+             self._need(self._unit_spec(expected,intent["action"])==intent["authority"]["desired"]["unitSpec"],"UNIT_PREFLIGHT_DRIFT")
+         if kind=="reload":
+             self._need(self._reload_spec(expected)==intent["authority"]["desired"]["reloadSpec"],"RELOAD_PREFLIGHT_DRIFT")
+         if kind in _RESTORE_KINDS and kind!="restore-step":
+             self._need(self._restore_spec(tx["id"],expected,intent["action"])==intent["authority"]["desired"]["restoreSpec"],
+                        "RESTORE_PREFLIGHT_DRIFT")
+         if kind=="ff":
+             self._need(self._ff_preflight(expected,intent["action"]["target"])==intent["authority"]["desired"]["ffProjection"],"FF_PREFLIGHT_DRIFT")
+         before_mode={"guard-acquire":"none","marker-publish":"guard","marker-release":"marker","guard-close":"guard"}.get(
+             kind,"guard" if kind=="prepare-backup" or kind in _RESTORE_KINDS else "marker")
+         permit=(permits.get("recovery") if isinstance(permits,dict) and "recovery" in permits
+                 else permits.get("apply") if isinstance(permits,dict) else permits)
+         boundary.check(expected,phase,permit,lease,"before:"+kind,lease_mode=before_mode)
+         self._active_permit=permit
+         try:outcome=self.mutate(tx,intent,lease,boundary,expected)
+         finally:self._active_permit=None
+         projected,newphase=self.predict(expected,phase,intent,outcome)
+diff --git a/scripts/friday-operator/test_native_adapter.py b/scripts/friday-operator/test_native_adapter.py
+index d0c18c89a8af623f86b946ba4b5786490a07d381..395b9d7d428097982b5b5be2d63dd81f5901381a 100644
+--- a/scripts/friday-operator/test_native_adapter.py
++++ b/scripts/friday-operator/test_native_adapter.py
+@@ -116,50 +116,70 @@ class NativeTests(unittest.TestCase):
+             gate=Gate(),collector=object(),backend=backend)
+         result={"expected":cap,"phase":{**phase,"sequence":1},"status":"DONE","outcomes":[
+             {"schema":"friday-native-outcome/v1","transaction":"a"*64,"sequence":1,
+              "intentSha256":intent['intentSha256'],"kind":"fixture","beforeSubject":phase['expectedCaptureSubject'],
+              "effects":[],"proof":{},"status":"DONE"}]}
+         self.assertEqual(session._replay({'id':'a'*64},cap,phase,result)[1]["sequence"],1)
+         result["outcomes"][0]["sequence"]=2
+         with self.assertRaisesRegex(n.Refused,"OUTCOME_SEQUENCE_INVALID"):
+             session._replay({'id':'a'*64},cap,phase,result)
+ 
+     def test_empty_held_prefix_is_identity_and_empty_done_is_rejected(self):
+         cap=complete_capture(); phase=n._phase(n.capture_document(cap),'R',0)
+         session=n.NativeSession(config={},release={'id':'R'},plan=self.plan(),request={},
+             gate=object(),collector=object(),backend=object())
+         result={'expected':cap,'phase':phase,'outcomes':[],'status':'HELD_REQUIRES_OWNER'}
+         self.assertEqual(session._replay({'id':'a'*64},cap,phase,result),(cap,phase))
+         with self.assertRaisesRegex(n.Refused,'STEP_RESULT_INVALID'):
+             session._replay({'id':'a'*64},cap,phase,{**result,'status':'DONE'})
+         changed=copy.deepcopy(cap); changed.snapshot['protected']['foreign']='f'*64
+         changed.receipt['snapshotSha256']=n._guard._digest(changed.snapshot)
+         with self.assertRaisesRegex(n.Refused,'STEP_REPLAY_MISMATCH'):
+             session._replay({'id':'a'*64},cap,phase,{**result,'expected':changed})
+         with self.assertRaisesRegex(n.Refused,'STEP_REPLAY_MISMATCH'):
+             session._replay({'id':'a'*64},cap,phase,{**result,'expected':None,'phase':None})
+ 
++    def test_root_closed_cursor_rejects_before_mutation_and_advances_only_on_outcome(self):
++        session=n.NativeSession(config={},release={'id':'R'},plan=self.plan(),request={},
++            gate=object(),collector=object(),backend=object())
++        boundary=n._Boundary(session,('guard-acquire',{'kind':'unit','name':'approved.timer'}),7)
++        first={'sequence':8,'intentSha256':'1'*64,'kind':'guard-acquire','action':'guard-acquire'}
++        boundary.check_intent(first)
++        with self.assertRaisesRegex(n.Refused,'CLOSED_ACTION_SEQUENCE_INVALID'):
++            boundary.check_intent(first) # pending INTENT is ambiguous, never adopted
++        boundary.prove_outcome({'sequence':8,'intentSha256':'1'*64})
++        foreign={'sequence':9,'intentSha256':'2'*64,'kind':'unit',
++                 'action':{'kind':'unit','name':'foreign.timer'}}
++        with self.assertRaisesRegex(n.Refused,'CLOSED_ACTION_SEQUENCE_INVALID'):
++            boundary.check_intent(foreign)
++        approved={**foreign,'action':{'kind':'unit','name':'approved.timer'}}
++        boundary.check_intent(approved)
++        with self.assertRaisesRegex(n.Refused,'CLOSED_ACTION_SEQUENCE_INVALID'):
++            boundary.complete()
++        boundary.prove_outcome({'sequence':9,'intentSha256':'2'*64})
++        boundary.complete()
++
+     def test_held_prefix_is_verified_before_restore_returns_held(self):
+         cap=complete_capture(); phase=n._phase(n.capture_document(cap),'R',0)
+         intent={'schema':'friday-native-intent/v1','transaction':'a'*64,'sequence':1,
+                 'kind':'fixture','action':'fixture','beforeSubject':phase['expectedCaptureSubject']}
+         intent['intentSha256']=n._guard._digest(intent)
+         class Backend:
+             calls=0
+             def read_intent(self,tx,seq,digest): return copy.deepcopy(intent)
+             def predict(self,expected,old,approved,outcome):
+                 self.calls+=1; return expected,{**old,'sequence':approved['sequence']}
+         backend=Backend()
+         session=n.NativeSession(config={},release={'id':'R'},plan=self.plan(),request={},
+             gate=object(),collector=object(),backend=backend)
+         outcome={'schema':'friday-native-outcome/v1','transaction':'a'*64,'sequence':1,
+             'intentSha256':intent['intentSha256'],'kind':'fixture','beforeSubject':phase['expectedCaptureSubject'],
+             'effects':[],'proof':{},'status':'DONE'}
+         result={'expected':cap,'phase':{**phase,'sequence':1},'outcomes':[outcome],
+                 'status':'HELD_REQUIRES_OWNER'}
+         self.assertEqual(session._finish_restore('a'*64,{'expected':cap,'phase':phase},
+             result,object(),object()),{'status':'HELD_REQUIRES_OWNER','transaction':'a'*64})
+         self.assertEqual(backend.calls,1)
+         bad=copy.deepcopy(result); bad['outcomes'][0]['intentSha256']='0'*64
+         with self.assertRaisesRegex(n.Refused,'SEALED_INTENT_BINDING_INVALID'):
+             session._finish_restore('a'*64,{'expected':cap,'phase':phase},bad,object(),object())
+         self.assertEqual(backend.calls,1)

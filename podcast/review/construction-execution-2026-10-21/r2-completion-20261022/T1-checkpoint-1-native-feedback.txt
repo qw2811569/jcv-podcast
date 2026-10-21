@@ -1,0 +1,148 @@
+Same T1 correction root native update (no new package/round): checkpoint9277 observer11 and reference PureTests14 pass. Old NativePrivateTests loaded-inactive path failed before Ref with child SYSTEMD_STATE_MISMATCH (root REFERENCE_PROTOCOL; captured child stdout diagnostically). Its initial systemctl show loads an inactive unit with NO persistent holder, so GC before the sealed helper is a likely legitimate precondition refusal. Do NOT fix it with load-on-read. Bootstrap the loaded-path fixture with a truthful persistent private holder or active timer, and preserve actual preload evidence/cleanup.
+Crucially, root then ran the EXACT unchanged sealed helper f6c647df... on real approved owner with the intended MISSING branch: create private file-only state, GetUnit NoSuch, one run_unit_reference(policy=file_state) loads+holds, holder.check current props, sealed StartUnit -> check current active InvocationID -> sealed StopUnit -> check current stopped props -> unlink only own files -> check cached props -> ONE holder.close(gc=True) with exact post-reply manager-cookie UnitRemoved + two NoSuch. Real parent/child/source/control/bus FD provenance passed; both UUIDs unloaded/files absent/source exact. No Reload in this particular positive (normal held-reload A1/A2 direct-method probe already sent). This is a COMPONENT proof, not installed Bootstrap/fullCapture/NativeSession. Pending foreign-job root RED still applies to same helper; fix it within ongoing correction.
+Keep full-native reader limits explicit: strict C1 NoSuch+known fragment refusal also intersects the controlled N AFTER file-only CAS but BEFORE the separate Ref (catalog now has N file yet manager absent). Do not silently fabricate rows, permit generic LoadUnit or weaken coverage to hide this. If your final NativeCapture cannot truthfully represent this approved N intermediate state without immutable contract change, report this precise additional full-native gap; synthetic engine/helper success cannot substitute. Complete independently valid primitive/canonical engine as required.
+Exact native limited receipt summary:
+{
+  "tier": "PRIVATE_UUID_SEALED_REFERENCE_COMPONENT_NOT_NATIVESESSION",
+  "sourceSha256": "f6c647df42982733e4183216b44f780fe517a527cc80a2075ed8bf07ec3eeda4",
+  "unit": "jcv-private-load-7d1cca89a8c84624b4056aec99eae007.timer",
+  "service": "jcv-private-load-7d1cca89a8c84624b4056aec99eae007.service",
+  "beforeRefGetUnit": {
+    "exit": 1,
+    "stdout": "",
+    "stderr": "Call failed: Unit jcv-private-load-7d1cca89a8c84624b4056aec99eae007.timer not loaded.\n"
+  },
+  "success": true,
+  "cleanup": {
+    "jcv-private-load-7d1cca89a8c84624b4056aec99eae007.timer": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Call failed: Unit jcv-private-load-7d1cca89a8c84624b4056aec99eae007.timer not loaded.\n"
+    },
+    "jcv-private-load-7d1cca89a8c84624b4056aec99eae007.service": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Call failed: Unit jcv-private-load-7d1cca89a8c84624b4056aec99eae007.service not loaded.\n"
+    }
+  },
+  "filesAbsent": true,
+  "sourceStable": true,
+  "acquire": {
+    "before": {
+      "ActiveState": "inactive",
+      "ControlGroup": "",
+      "DropInPaths": "",
+      "FragmentPath": "",
+      "InvocationID": "",
+      "LastTriggerUSec": "",
+      "LoadState": "not-found",
+      "MainPID": "",
+      "NextElapseUSecRealtime": "",
+      "Result": "success",
+      "SubState": "dead",
+      "UnitFileState": ""
+    },
+    "branch": "missing",
+    "bus": {
+      "dev": 10,
+      "fd": 4,
+      "ino": 148675382
+    },
+    "calls": [
+      {
+        "method": "RefUnit",
+        "unit": "jcv-private-load-7d1cca89a8c84624b4056aec99eae007.timer"
+      }
+    ],
+    "foreignJobs": [],
+    "gid": 1002,
+    "groups": [],
+    "managerEpoch": ":1.6312",
+    "managerUid": 1001,
+    "objectPath": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2d7d1cca89a8c84624b4056aec99eae007_2etimer",
+    "operation": "RefUnit",
+    "pid": 3685946,
+    "properties": {
+      "ActiveState": "inactive",
+      "ControlGroup": "",
+      "DropInPaths": "",
+      "FragmentPath": "/home/chenkuichen/.config/systemd/user/jcv-private-load-7d1cca89a8c84624b4056aec99eae007.timer",
+      "InvocationID": "",
+      "LastTriggerUSec": "",
+      "LoadState": "loaded",
+      "MainPID": "",
+      "NextElapseUSecRealtime": "",
+      "Result": "success",
+      "SubState": "dead",
+      "UnitFileState": "disabled"
+    },
+    "refs": [
+      ":1.19901"
+    ],
+    "schema": "friday-native-unit-reference/v2",
+    "sender": ":1.19901",
+    "sequence": 0,
+    "sourceSha256": "f6c647df42982733e4183216b44f780fe517a527cc80a2075ed8bf07ec3eeda4",
+    "startTicks": 82427350,
+    "status": "HELD",
+    "uid": 1001,
+    "unit": "jcv-private-load-7d1cca89a8c84624b4056aec99eae007.timer"
+  },
+  "release": {
+    "after": null,
+    "calls": [
+      {
+        "method": "UnrefUnit",
+        "unit": "jcv-private-load-7d1cca89a8c84624b4056aec99eae007.timer"
+      }
+    ],
+    "connectionClosed": true,
+    "expected": {
+      "ActiveState": "inactive",
+      "ControlGroup": "",
+      "DropInPaths": "",
+      "FragmentPath": "/home/chenkuichen/.config/systemd/user/jcv-private-load-7d1cca89a8c84624b4056aec99eae007.timer",
+      "InvocationID": "df63a6a71dfe49c2be9a91a970a78eda",
+      "LastTriggerUSec": "",
+      "LoadState": "loaded",
+      "MainPID": "",
+      "NextElapseUSecRealtime": "",
+      "Result": "success",
+      "SubState": "dead",
+      "UnitFileState": "disabled"
+    },
+    "gc": true,
+    "gid": 1002,
+    "groups": [],
+    "managerEpoch": ":1.6312",
+    "noSuchUnit": 2,
+    "objectPath": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2d7d1cca89a8c84624b4056aec99eae007_2etimer",
+    "operation": "UnrefUnit",
+    "pid": 3685946,
+    "refsAfter": null,
+    "removed": {
+      "cookie": 90511,
+      "headerPath": "/org/freedesktop/systemd1",
+      "name": "jcv-private-load-7d1cca89a8c84624b4056aec99eae007.timer",
+      "objectPath": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2d7d1cca89a8c84624b4056aec99eae007_2etimer",
+      "sender": ":1.6312"
+    },
+    "schema": "friday-native-unit-reference-release/v2",
+    "sender": ":1.19901",
+    "sequence": 5,
+    "sourceSha256": "f6c647df42982733e4183216b44f780fe517a527cc80a2075ed8bf07ec3eeda4",
+    "startTicks": 82427350,
+    "status": "RELEASED",
+    "uid": 1001,
+    "unit": "jcv-private-load-7d1cca89a8c84624b4056aec99eae007.timer"
+  },
+  "intermediateSchemas": [
+    "friday-native-unit-reference-check/v2",
+    "friday-native-systemd-job/v1",
+    "friday-native-unit-reference-check/v2",
+    "friday-native-systemd-job/v1",
+    "friday-native-unit-reference-check/v2",
+    "friday-native-unit-reference-check/v2"
+  ]
+}
+rawReceiptSha256=5cce9f5dadd3e787e18123321a735e8d8bf84393e23af45cb62b727f868e16ec

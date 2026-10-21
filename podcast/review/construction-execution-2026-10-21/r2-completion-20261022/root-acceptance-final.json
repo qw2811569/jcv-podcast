@@ -1,0 +1,86 @@
+{
+  "at": "2026-10-21T19:04:16.948330+00:00",
+  "status": "REJECT_WIP_PRESERVED",
+  "sourceHead": "eaea2bf11ab4a7b8a22407b2893d100b4cb7fdfc",
+  "sourceTree": "c918f167f43ae58482372d7a714d7004db6acd0f",
+  "sourceProduction": {
+    "scripts/friday-operator/native_adapter.py": "86afbf6cea22f164e4f6426bd993068c2d2d7f6f1f31c7a91df8267934ecadde",
+    "scripts/friday-operator/native_transaction.py": "46392bc6018f1dc9889e72bac943d9d65cacda6ea73f75798bb827a84d9352c2",
+    "scripts/friday-operator/native_capture.py": "03c019699145cfb58bcc3e810a9ae681e168f902c5cae537f5910f19afba11f4",
+    "scripts/friday-operator/native_systemd.py": "f7f0649d694667d2cc8d74a32521c698286b855cf534e212666c34a630d3c75e"
+  },
+  "mainHead": "0fc991e5bb5d517f790adc12b54345b51a86b205",
+  "gitGraphClosed": true,
+  "ownerClearGroupsRegression": {
+    "results": [
+      {
+        "file": "test_native_adapter.py",
+        "exit": 0,
+        "ran": 25,
+        "skip": 0,
+        "logSha256": "5c98c00b624015f4bc5f650c3802f4da649bf22b280bfa6b33b8321b04fe7484"
+      },
+      {
+        "file": "test_native_transaction.py",
+        "exit": 0,
+        "ran": 31,
+        "skip": 0,
+        "logSha256": "0c6b1d744af58075cca6404b92fd8fb0baa47cc3ef7939f1d0e2c6b4c695daa0"
+      },
+      {
+        "file": "test_native_capture.py",
+        "exit": 0,
+        "ran": 29,
+        "skip": 0,
+        "logSha256": "d0ac86edbc4525ddd68b735f536c539ff70570c788cf013655e563edb9ea4a81"
+      },
+      {
+        "file": "test_native_restore_canonical.py",
+        "exit": 0,
+        "ran": 22,
+        "skip": 0,
+        "logSha256": "522a76dbbafa9373e9518c5512cf6de792f4d92b53d29493b1854cebb50e673c"
+      },
+      {
+        "file": "test_native_typed_restore_canonical.py",
+        "exit": 0,
+        "ran": 22,
+        "skip": 0,
+        "logSha256": "03cdd2b7d19fcfd0264bbe6239c5129715996628c9e22be420055dbaefbc6743"
+      },
+      {
+        "file": "test_native_ci.py",
+        "exit": 0,
+        "ran": 110,
+        "skip": 0,
+        "logSha256": "4f22d8f4ac8c2f62eb6d0337d620d97f77b956a5b38f9c7b5ae9c75794022d83"
+      }
+    ],
+    "sourceStable": true,
+    "boundary": "Overlapping component and synthetic integration suites; no full native acceptance."
+  },
+  "piVerdict": "REVISE",
+  "piReportSha256": "3ac6801f758c449dc7477921a4dc544fcff5499758efcb0eaba113e9f950d196",
+  "rootReproducedDefects": [
+    "B1_EFFECTIVE_REFERENCE_SPEC_NOT_ROOT_AUTHORIZED_BEFORE_REF",
+    "B2_LAST_JOBS_READ_CAN_EXCEED_UNREF_DEADLINE"
+  ],
+  "rootCounterexamplesSha256": "6a3c48a0d27f3a3a81fccea848f2d834c8c9044e251ef37216a187202fcb2754",
+  "counterexampleExit0Means": "defects reproduced, not product PASS",
+  "source28Exact": true,
+  "sourceAndNativeAndRuntimeManifestsUnchanged": true,
+  "nativeAllowed": false,
+  "formal": false,
+  "original23AndProtectedExact": true,
+  "newPR": false,
+  "newDedicatedCI": false,
+  "deployed": false,
+  "mainOrM2Integration": false,
+  "oneImplementationAndOneCorrectionExhausted": true,
+  "nextRequiredEvidence": [
+    "B1 side-effect-before authorization and consumer counterexample",
+    "B2 immediate pre-Unref deadline and expiry counterexample",
+    "separate full-native C1/PROPS12/loaded pins/approved baseline gates"
+  ],
+  "closureBoundary": "Bounded dispatch sealed; whole B3/R2 and repository remain incomplete."
+}

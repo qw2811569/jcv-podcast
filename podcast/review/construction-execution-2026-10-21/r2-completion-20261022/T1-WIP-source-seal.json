@@ -1,0 +1,20 @@
+{
+  "at": "2026-10-21T17:44:17.529889+00:00",
+  "head": "0bd04633795efddc17c91c5797e2ff1ad27f27ea",
+  "status": "REJECT_WIP_PRESERVED_NOT_ACCEPTED",
+  "sourceBase": "20693dc53b05d133947a71045e8103b8f04deb6b",
+  "diffSha256": "f1b9eb1c76c11c10d1c620b238eaf8335c7c91be2430e4407b98e23512ad88f9",
+  "paths": [
+    "scripts/friday-operator/native_adapter.py",
+    "scripts/friday-operator/native_transaction.py",
+    "scripts/friday-operator/test_native_adapter.py",
+    "podcast/review/construction-cloud-2026-10-22/T1-report.md",
+    "podcast/review/construction-cloud-2026-10-22/T1-root-review.md",
+    "podcast/review/construction-cloud-2026-10-22/T1-root-first-receipt.json",
+    "podcast/review/construction-cloud-2026-10-22/T1-root-first-test_native_restore_canonical.py.log",
+    "podcast/review/construction-cloud-2026-10-22/claude-O1-correction-review.md",
+    "podcast/review/construction-cloud-2026-10-22/coverage-getunit-dev-native.json"
+  ],
+  "mainOrM2Merged": false,
+  "newCiDispatched": false
+}

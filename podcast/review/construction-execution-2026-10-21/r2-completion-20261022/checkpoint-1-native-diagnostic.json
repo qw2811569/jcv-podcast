@@ -1,0 +1,14 @@
+{
+  "tier": "DIAGNOSTIC_ONLY_STDIO_CAPTURE_SOURCE_BYTES_UNCHANGED",
+  "passed": false,
+  "diagnostics": [
+    {
+      "pid": 3673037,
+      "exit": 70,
+      "stdout": "{\"error\":\"SYSTEMD_STATE_MISMATCH\"}",
+      "stderr": ""
+    }
+  ],
+  "testOutput": "test_reference_survives_start_stop_and_releases_only_owned_connection (native_reference_diagnostic_fixture.NativePrivateTests.test_reference_survives_start_stop_and_releases_only_owned_connection) ... ERROR\n\n======================================================================\nERROR: test_reference_survives_start_stop_and_releases_only_owned_connection (native_reference_diagnostic_fixture.NativePrivateTests.test_reference_survives_start_stop_and_releases_only_owned_connection)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-completion-20261022/claude-checkpoint-1/test_native_unit_reference.py\", line 253, in test_reference_survives_start_stop_and_releases_only_owned_connection\n    holder=m.run_unit_reference(owner,OWNER.pw_dir,unit,initial,deadline_monotonic=time.monotonic()+8,timeout_sec=5)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-completion-20261022/claude-checkpoint-1/native_systemd.py\", line 2219, in run_unit_reference\n    proof=_reference_receive(parent,min(timeout_sec+2,_remaining(deadline_monotonic)))\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-completion-20261022/claude-checkpoint-1/native_systemd.py\", line 1875, in _reference_receive\n    if not raw or flags & socket.MSG_TRUNC: _fail('REFERENCE_PROTOCOL')\n                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-completion-20261022/claude-checkpoint-1/native_systemd.py\", line 48, in _fail\n    raise Refused(code)\nreference_candidate.Refused: REFERENCE_PROTOCOL\n\n----------------------------------------------------------------------\nRan 1 test in 0.400s\n\nFAILED (errors=1)\n",
+  "sourceSha256": "f6c647df42982733e4183216b44f780fe517a527cc80a2075ed8bf07ec3eeda4"
+}

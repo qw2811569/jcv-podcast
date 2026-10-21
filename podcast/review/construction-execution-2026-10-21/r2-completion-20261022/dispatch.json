@@ -1,0 +1,35 @@
+{
+  "tasks": [
+    {
+      "name": "O1",
+      "branch": "p3/b3-r2-internal-20261022",
+      "submittedAt": "2026-10-21T17:08:04.806231+00:00",
+      "promptSha256": "7b7fd6f8c4a6e40020ffa31905e1ccddc209f71842bc20631ce9e1e94750d25e",
+      "exit": 0,
+      "taskId": "task_e_6ad8f172ae388323a99e85c079bc316f",
+      "modelPolicy": "Cloud environment configured model; no unverified model override",
+      "nativeStatus": "ready",
+      "diffSha256": "756fd74af0e34bb2fd3186014ed3bd47bafbbf9f20f17b926ba600984c9c7798",
+      "wholeAccepted": false,
+      "rootReview": "REVISE: isolated import and actual owner native property interface failures"
+    },
+    {
+      "name": "O1-fix",
+      "branch": "p3/b3-r2-completion-20261022",
+      "submittedAt": "2026-10-21T17:19:17.887595+00:00",
+      "promptSha256": "1ab4d3d3f6550c04e1a9bf243b8f3fe4e807d462345e205c8c58f5582665d458",
+      "exit": 0,
+      "taskId": "task_e_6ad8f413c5c88323a94196b42336ba8f",
+      "modelPolicy": "Cloud environment configured model; no unverified model override"
+    },
+    {
+      "name": "T1",
+      "branch": "p3/b3-r2-completion-20261022",
+      "submittedAt": "2026-10-21T17:38:32.778797+00:00",
+      "promptSha256": "fc33dc03756cbcfb82e9b7b7c6d6872d7d656bf568b6e5fd3707de3e2d87f9f9",
+      "exit": 0,
+      "taskId": "task_e_6ad8f89480248323a890ecc7e518d8e0",
+      "modelPolicy": "Cloud environment configured model; no unverified model override"
+    }
+  ]
+}

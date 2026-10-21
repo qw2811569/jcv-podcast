@@ -1,0 +1,120 @@
+{
+  "at": "2026-10-21T18:30:21.055378+00:00",
+  "tier": "local-owner-clear-groups; native iff specific test actually invokes native helper",
+  "sourceBefore": {
+    "scripts/friday-operator/native_entry.py": "0ac17a541b0a540ac5d9bbf766b9a3b1b46fc3e885ea9be9bd2cc317aeb5cf00",
+    "scripts/friday-operator/native_transaction.py": "46392bc6018f1dc9889e72bac943d9d65cacda6ea73f75798bb827a84d9352c2",
+    "scripts/friday-operator/native_systemd.py": "f7f0649d694667d2cc8d74a32521c698286b855cf534e212666c34a630d3c75e",
+    "scripts/friday-operator/native_capture.py": "5b4d612832b3979037e679ff9d41132bc503e3984de664dd819b8c3abea857e2",
+    "scripts/friday-operator/native_trust.py": "2bf1dedf6bf28460fe56bfc46f6f4b2d256e5b4b475880c68622bb5a4ca4fd0f",
+    "scripts/friday-operator/native_adapter.py": "86afbf6cea22f164e4f6426bd993068c2d2d7f6f1f31c7a91df8267934ecadde"
+  },
+  "sourceAfter": {
+    "scripts/friday-operator/native_entry.py": "0ac17a541b0a540ac5d9bbf766b9a3b1b46fc3e885ea9be9bd2cc317aeb5cf00",
+    "scripts/friday-operator/native_transaction.py": "46392bc6018f1dc9889e72bac943d9d65cacda6ea73f75798bb827a84d9352c2",
+    "scripts/friday-operator/native_systemd.py": "f7f0649d694667d2cc8d74a32521c698286b855cf534e212666c34a630d3c75e",
+    "scripts/friday-operator/native_capture.py": "5b4d612832b3979037e679ff9d41132bc503e3984de664dd819b8c3abea857e2",
+    "scripts/friday-operator/native_trust.py": "2bf1dedf6bf28460fe56bfc46f6f4b2d256e5b4b475880c68622bb5a4ca4fd0f",
+    "scripts/friday-operator/native_adapter.py": "86afbf6cea22f164e4f6426bd993068c2d2d7f6f1f31c7a91df8267934ecadde"
+  },
+  "results": [
+    {
+      "file": "test_native_adapter.py",
+      "command": [
+        "sudo",
+        "-n",
+        "setpriv",
+        "--reuid=1001",
+        "--regid=1002",
+        "--clear-groups",
+        "/usr/bin/env",
+        "PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_adapter.py"
+      ],
+      "startedAt": "2026-10-21T18:24:38.167196+00:00",
+      "seconds": 0.479,
+      "exit": 0,
+      "ran": 25,
+      "skip": 0,
+      "log": "T1-checkpoint-2-test_native_adapter.py.log",
+      "logSha256": "b3a98a436b73899a0128019be1151695feb87ac69ea181348f4889c96dc7d33b"
+    },
+    {
+      "file": "test_native_transaction.py",
+      "command": [
+        "sudo",
+        "-n",
+        "setpriv",
+        "--reuid=1001",
+        "--regid=1002",
+        "--clear-groups",
+        "/usr/bin/env",
+        "PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_transaction.py"
+      ],
+      "startedAt": "2026-10-21T18:24:38.646150+00:00",
+      "seconds": 3.498,
+      "exit": 0,
+      "ran": 31,
+      "skip": 0,
+      "log": "T1-checkpoint-2-test_native_transaction.py.log",
+      "logSha256": "977b4e2185b8e5d0aaf47ba424c4385a0e2302a894418da9a24b6ee2d7c2b919"
+    },
+    {
+      "file": "test_native_restore_canonical.py",
+      "command": [
+        "sudo",
+        "-n",
+        "setpriv",
+        "--reuid=1001",
+        "--regid=1002",
+        "--clear-groups",
+        "/usr/bin/env",
+        "PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_restore_canonical.py"
+      ],
+      "startedAt": "2026-10-21T18:24:42.144015+00:00",
+      "seconds": 66.347,
+      "exit": 0,
+      "ran": 22,
+      "skip": 0,
+      "log": "T1-checkpoint-2-test_native_restore_canonical.py.log",
+      "logSha256": "4aab27863d3325a2b4f355656b5f0f59d1eb2eeb758a55e0cd1ed6c15e2b96bb"
+    },
+    {
+      "file": "test_native_typed_restore_canonical.py",
+      "command": [
+        "sudo",
+        "-n",
+        "setpriv",
+        "--reuid=1001",
+        "--regid=1002",
+        "--clear-groups",
+        "/usr/bin/env",
+        "PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_typed_restore_canonical.py"
+      ],
+      "startedAt": "2026-10-21T18:25:48.491520+00:00",
+      "seconds": 272.564,
+      "exit": 1,
+      "ran": 7,
+      "skip": 0,
+      "log": "T1-checkpoint-2-test_native_typed_restore_canonical.py.log",
+      "logSha256": "2f246269ac94a138580e151c85444bf81a2fb7a4add20e1ac79874ba48162afa"
+    }
+  ],
+  "sourceStable": true,
+  "allPass": false
+}

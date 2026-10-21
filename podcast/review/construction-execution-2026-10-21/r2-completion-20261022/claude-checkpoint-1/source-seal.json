@@ -1,0 +1,27 @@
+{
+  "at": "2026-10-21T18:07:41.923552+00:00",
+  "head": "9277a12ae7ea8f4c0943717175f047aadf9073ce",
+  "tier": "WIP_CHECKPOINT_NOT_FINAL",
+  "rows": [
+    {
+      "path": "native_systemd.py",
+      "sha256": "f6c647df42982733e4183216b44f780fe517a527cc80a2075ed8bf07ec3eeda4",
+      "bytes": 146786,
+      "astParse": true
+    },
+    {
+      "path": "test_native_unit_reference.py",
+      "sha256": "609df5d09aa14d47ee1abd15b05ed10f88ad1a0b82f6bccaa60adea821e4801e",
+      "bytes": 21853,
+      "astParse": true
+    },
+    {
+      "path": "test_native_owner_observer.py",
+      "sha256": "1b20a8236a29b4423df7dcbadd414a956754bde42629f833bcc2275468462532",
+      "bytes": 8419,
+      "astParse": true
+    }
+  ],
+  "diffSha256": "90955d87df3526d4bd0aeeedce535c46fc4c414344da38e6304a57bbc72ee33d",
+  "candidateWorktreeModified": false
+}

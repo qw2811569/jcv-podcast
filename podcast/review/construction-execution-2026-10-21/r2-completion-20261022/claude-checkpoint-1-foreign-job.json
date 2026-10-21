@@ -1,0 +1,43 @@
+{
+  "scope": "checkpoint9277 helper current foreign pending same-unit job before release",
+  "tier": "ACTUAL_HELPER_FUNCTIONS_SYNTHETIC_MANAGER",
+  "sourceSha256": "f6c647df42982733e4183216b44f780fe517a527cc80a2075ed8bf07ec3eeda4",
+  "foreignJob": [
+    [
+      41,
+      "jcv-private-reference-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.timer",
+      "start",
+      "waiting",
+      "/org/freedesktop/systemd1/job/41",
+      "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dreference_2daaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa_2etimer"
+    ]
+  ],
+  "formal": false,
+  "release": [
+    null,
+    0,
+    {
+      "LoadState": "loaded",
+      "ActiveState": "inactive",
+      "SubState": "dead",
+      "UnitFileState": "disabled",
+      "MainPID": "",
+      "ControlGroup": "",
+      "FragmentPath": "/SYNTHETIC/friday-native-reference-tests/.config/systemd/user/jcv-private-reference-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.timer",
+      "DropInPaths": "",
+      "InvocationID": "",
+      "Result": "success",
+      "LastTriggerUSec": "",
+      "NextElapseUSecRealtime": ""
+    },
+    []
+  ],
+  "accepted": true,
+  "unrefCalls": [
+    [
+      "UnrefUnit",
+      "jcv-private-reference-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.timer"
+    ]
+  ],
+  "zeroUnrefBeforeRefusal": false
+}

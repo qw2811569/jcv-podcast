@@ -1,0 +1,9 @@
+{
+  "status": "REVISE_CONFIRMED_ROOT_ACTUAL_COUNTEREXAMPLES",
+  "piReportSha256": "3ac6801f758c449dc7477921a4dc544fcff5499758efcb0eaba113e9f950d196",
+  "piReceipt": "/home/chenkuichen/app/test/.tmp/pi-tasks/p3-r2-T1-final-source-review-20261022/20261021T184436Z-a26a8d/receipt.json",
+  "rootCounterexamplesSha256": "6a3c48a0d27f3a3a81fccea848f2d834c8c9044e251ef37216a187202fcb2754",
+  "scriptExit0Meaning": "Both remaining defects were reproduced; NOT product PASS",
+  "pinsAccepted": false,
+  "wholeB3Accepted": false
+}

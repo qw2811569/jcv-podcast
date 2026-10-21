@@ -1,0 +1,28 @@
+test_absolute_unit_file_discovery_and_conflicts (__main__.OwnerObserverTests.test_absolute_unit_file_discovery_and_conflicts) ... ok
+test_actual_getters_share_nonloading_typed_observer (__main__.OwnerObserverTests.test_actual_getters_share_nonloading_typed_observer) ... ok
+test_child_proof_validator_rejects_malformed_without_keyerror (__main__.OwnerObserverTests.test_child_proof_validator_rejects_malformed_without_keyerror) ... ok
+test_environment_is_returned_only_from_loaded_service_object (__main__.OwnerObserverTests.test_environment_is_returned_only_from_loaded_service_object) ... ok
+test_exact_typed_object_path_reads_and_nonloading_absence (__main__.OwnerObserverTests.test_exact_typed_object_path_reads_and_nonloading_absence) ... ok
+test_malformed_discovery_and_object_path_refuse (__main__.OwnerObserverTests.test_malformed_discovery_and_object_path_refuse) ... ok
+test_manager_epoch_change_refuses (__main__.OwnerObserverTests.test_manager_epoch_change_refuses) ... ok
+test_timestamps_zero_infinity_and_finite (__main__.OwnerObserverTests.test_timestamps_zero_infinity_and_finite) ... FAIL
+test_wrong_native_type_refuses (__main__.OwnerObserverTests.test_wrong_native_type_refuses) ... ok
+
+======================================================================
+FAIL: test_timestamps_zero_infinity_and_finite (__main__.OwnerObserverTests.test_timestamps_zero_infinity_and_finite)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_owner_observer.py", line 93, in test_timestamps_zero_infinity_and_finite
+    self.assertEqual(systemd._timestamp(1792540800*1000000),
+AssertionError: 'Wed 2026-10-21 08:00:00 CST' != 'Wed 2026-10-21 00:00:00 UTC'
+- Wed 2026-10-21 08:00:00 CST
+?                 ^        --
++ Wed 2026-10-21 00:00:00 UTC
+?                 ^       ++
+
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.003s
+
+FAILED (failures=1)
+SYNTHETIC_BUS_ONLY tests=9 failures=1 errors=0 skipped=0

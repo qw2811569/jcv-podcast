@@ -1,0 +1,26 @@
+{
+  "at": "2026-10-21T18:11:54.104093+00:00",
+  "tier": "PRIVATE_UUID_NATIVE_SEALED_REFERENCE_COMPONENT_NOT_INSTALLED_BOOTSTRAP_OR_NATIVESESSION",
+  "argv": [
+    "sudo",
+    "-n",
+    "setpriv",
+    "--reuid=1001",
+    "--regid=1002",
+    "--clear-groups",
+    "/usr/bin/sudo",
+    "-n",
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-completion-20261022/claude-checkpoint-1/test_native_unit_reference.py",
+    "NativePrivateTests"
+  ],
+  "sourceHead": "9277a12ae7ea8f4c0943717175f047aadf9073ce",
+  "sourceSha256": "f6c647df42982733e4183216b44f780fe517a527cc80a2075ed8bf07ec3eeda4",
+  "sourceStable": true,
+  "exit": 1,
+  "ran": 1,
+  "logSha256": "cd8c21c0ccfd44b84a69c7a1aa53055ba18f0c34372d8ba391236bf5dce660fe",
+  "proof": "claude-checkpoint-1/native-reference-proof.json"
+}

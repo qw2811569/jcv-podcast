@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "taskId": "p3-r2-protocol-20261022",
+  "workspace": "/home/chenkuichen/app/jcv-podcast",
+  "base": {
+    "gitHead": "d10ae993cc5d0bd75b2fbf02f229225c90e129db"
+  },
+  "readFiles": [
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-completion-20261022/pi-design/packet/R2-protocol.md",
+      "sha256": "910684e1f4332fca274c6ba4011e728fc65507f0e376e0c5a29bd9487ae1ef88"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-completion-20261022/pi-design/packet/native_adapter.py",
+      "sha256": "55c90e89abe30c79562b7da25419c50f0e0b3a760e3b079964e18cbf71a2b145"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-completion-20261022/pi-design/packet/native_capture.py",
+      "sha256": "cd84a057833be605c2bb91a9ef692d5a360035dd5790185f0841c338a0f2fe05"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-completion-20261022/pi-design/packet/native_systemd.py",
+      "sha256": "6753dd690e22e6655ebc67d8d6ef083c864f8cf10fe2f9027e23eb79bba8a0c7"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-completion-20261022/pi-design/packet/native_transaction.py",
+      "sha256": "60f471e80c6953feaf2178c1a9b45c1422c9f902783b5989b073494d6bba75cf"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-completion-20261022/pi-design/packet/original-work-order.md",
+      "sha256": "3609664305dbabaef54edf82edbb2e73f8e38a05925c2f348e1e0c20dff0ffd4"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-completion-20261022/pi-design/packet/owner-decision.json",
+      "sha256": "bb34258f2b39f362bb38c3512ba29ae33c128f2b638461831fd173e38a241b4f"
+    }
+  ],
+  "writeFiles": [
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-completion-20261022/pi-design/pi-review.md",
+      "baseSha256": null
+    }
+  ],
+  "deliverables": [
+    "podcast/review/construction-execution-2026-10-21/r2-completion-20261022/pi-design/pi-review.md"
+  ],
+  "timeoutSec": 300,
+  "maxFileBytes": 262144
+}

@@ -1,0 +1,36 @@
+test_01_guard_marker_release_close_and_replay (__main__.Tests.test_01_guard_marker_release_close_and_replay) ... ok
+test_02_existing_marker_is_never_cleaned (__main__.Tests.test_02_existing_marker_is_never_cleaned) ... ok
+test_03_original_flock_loss_refuses_without_reacquire (__main__.Tests.test_03_original_flock_loss_refuses_without_reacquire) ... ok
+test_04_replaced_producer_inode_refuses (__main__.Tests.test_04_replaced_producer_inode_refuses) ... ok
+test_04b_changed_original_producer_source_refuses (__main__.Tests.test_04b_changed_original_producer_source_refuses) ... ok
+test_05_busy_flock_is_bidirectional (__main__.Tests.test_05_busy_flock_is_bidirectional) ... ok
+test_06_sealed_intent_missing_hash_order_refuse (__main__.Tests.test_06_sealed_intent_missing_hash_order_refuse) ... ok
+test_07_wider_and_wrong_before_patch_refuse (__main__.Tests.test_07_wider_and_wrong_before_patch_refuse) ... ok
+test_08_wal_tamper_and_partial_intent_hold (__main__.Tests.test_08_wal_tamper_and_partial_intent_hold) ... ok
+test_09_standalone_restore_never_deletes_marker (__main__.Tests.test_09_standalone_restore_never_deletes_marker) ... ok
+test_10_node_observes_native_marker_busy (__main__.Tests.test_10_node_observes_native_marker_busy) ... ok
+test_11_node_marker_blocks_native_and_is_preserved (__main__.Tests.test_11_node_marker_blocks_native_and_is_preserved) ... ok
+test_12_real_archive_contains_bytes_metadata_index_link_and_empty_dir (__main__.Tests.test_12_real_archive_contains_bytes_metadata_index_link_and_empty_dir) ... ok
+test_13_no_marker_before_verified_backup_and_drift_rejected (__main__.Tests.test_13_no_marker_before_verified_backup_and_drift_rejected) ... ok
+test_14_load_returns_exact_envelope_expected_and_phase (__main__.Tests.test_14_load_returns_exact_envelope_expected_and_phase) ... ok
+test_15_truncated_archive_is_not_a_valid_readback (__main__.Tests.test_15_truncated_archive_is_not_a_valid_readback) ... ok
+test_16_actions_are_derived_not_descriptor_controlled (__main__.Tests.test_16_actions_are_derived_not_descriptor_controlled) ... ok
+test_17_exact_action_rejects_extra_caller_key (__main__.Tests.test_17_exact_action_rejects_extra_caller_key) ... ok
+test_18_backup_corruption_blocks_marker_publication (__main__.Tests.test_18_backup_corruption_blocks_marker_publication) ... ok
+test_19_begin_collision_never_resumes_unverified_wal (__main__.Tests.test_19_begin_collision_never_resumes_unverified_wal) ... ok
+test_20_intent_seals_exact_effect_scope_and_before_values (__main__.Tests.test_20_intent_seals_exact_effect_scope_and_before_values) ... ok
+test_21_forged_guard_proof_is_rejected (__main__.Tests.test_21_forged_guard_proof_is_rejected) ... ok
+test_22_private_catalog_colon_key_is_atomic (__main__.Tests.test_22_private_catalog_colon_key_is_atomic) ... ok
+test_23_timer_helper_receives_full_unit_properties (__main__.Tests.test_23_timer_helper_receives_full_unit_properties) ... ok
+test_25_ignored_marker_refuses_before_publishing_or_sealing_intent (__main__.Tests.test_25_ignored_marker_refuses_before_publishing_or_sealing_intent) ... ok
+test_26_prepare_retains_original_regular_and_symlink_inodes (__main__.Tests.test_26_prepare_retains_original_regular_and_symlink_inodes) ... ok
+test_27_begin_is_registered_before_transaction_contents (__main__.Tests.test_27_begin_is_registered_before_transaction_contents) ... ok
+test_28_mutable_checkpoint_is_not_authority (__main__.Tests.test_28_mutable_checkpoint_is_not_authority) ... ok
+test_29_broken_symlink_marker_blocks_fresh_restore_lease (__main__.Tests.test_29_broken_symlink_marker_blocks_fresh_restore_lease) ... ok
+test_30_file_apply_commit_fresh_restore_reinstates_original_inode (__main__.Tests.test_30_file_apply_commit_fresh_restore_reinstates_original_inode) ... ok
+test_combined_timer_change_refuses_before_either_manager_call (__main__.Tests.test_combined_timer_change_refuses_before_either_manager_call) ... ok
+
+----------------------------------------------------------------------
+Ran 31 tests in 14.109s
+
+OK

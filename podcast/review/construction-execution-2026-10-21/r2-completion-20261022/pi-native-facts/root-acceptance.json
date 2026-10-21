@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-21T17:58:58.284115+00:00",
+  "status": "ACCEPT_NATIVE_FACTS_WITH_LIMITS",
+  "piReport": "pi-native-facts/pi-review.md",
+  "piReportSha256": "1c00469b73a4919129293560fac18b4a1a808d7266bf31431cdf77f1c901a8c7",
+  "piReceipt": "/home/chenkuichen/app/test/.tmp/pi-tasks/p3-r2-native-facts-review-20261022/20261021T174950Z-27d59d/receipt.json",
+  "packetOnlyCheck": "PASS PACKET_ONLY_LIMITED_CHECK_OK",
+  "wholeR2Accepted": false,
+  "wholeB3Accepted": false,
+  "LLoadUnitGetterAccepted": false,
+  "nativeSessionAccepted": false
+}

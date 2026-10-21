@@ -1,0 +1,33 @@
+{
+  "at": "2026-10-21T17:07:23.684826+00:00",
+  "mainHead": "d10ae993cc5d0bd75b2fbf02f229225c90e129db",
+  "mainPatchSha256": "ddf38a2e7c58131778f81989a99d6f298c1d5f75fbb1ce07a27f103a35b6d1c3",
+  "protected": {
+    "podcast/review/bug-ledger.json": "e8a6029db796c5a04ba7c3e5a3137f9ff6549e784fc80d12f10c144bf3998a99",
+    "podcast/review/construction-execution-2026-10-21/r2-internal-20261021/narrow-unit-boundary.json": "9ad03f0c9e1310a2af1d72b6937bdfa7250a64ef2b60ed5cd0162c2e581c37c1",
+    "podcast/review/construction-execution-2026-10-21/r2-internal-20261021/narrow-unit-boundary-run.json": "a9baab466234b815112dff6835b32031d2bc616c7e78e902f0d7f822081f3dfa"
+  },
+  "ep64Assets": {
+    "podcast/ep64/\u4e0a\u9031\u5927\u5c0f\u4e8b\u958b\u734e/EP64-\u4e0a\u9031\u5927\u5c0f\u4e8b\u958b\u734e-02-review-1.png": "83eb7fccda2094e8aa3f8386d3d0ee4a3a2c1d4f810e122dfe2cf663821f19b2",
+    "podcast/ep64/\u4e0a\u9031\u5927\u5c0f\u4e8b\u958b\u734e/EP64-\u4e0a\u9031\u5927\u5c0f\u4e8b\u958b\u734e-04-review-3.png": "f270eeb4e7d9c0209f27cf9f21736a3d5f8bfb2dc56ff36a625567396723f178",
+    "podcast/ep64/\u4e0a\u9031\u5927\u5c0f\u4e8b\u958b\u734e/EP64-\u4e0a\u9031\u5927\u5c0f\u4e8b\u958b\u734e-03-review-2.png": "337abf71f65724fb683636531abafe4d7a42bac5f8403e8e8228ffb70c60dd0b",
+    "podcast/ep64/\u4e0a\u9031\u5927\u5c0f\u4e8b\u958b\u734e/EP64-\u4e0a\u9031\u5927\u5c0f\u4e8b\u958b\u734e-01-cover.png": "00efbb99c899ae8ced7f2ba44a676f541476a52e476929e20f48b8cb0c0b85ac",
+    "podcast/ep64/\u6bcf\u9031\u53f0\u80a1\u5927\u5c0f\u4e8b/EP64-\u6bcf\u9031\u53f0\u80a1\u5927\u5c0f\u4e8b-01-cover.png": "27c59ad7e5d0fb10da202434e98271059085fd0afe9c3580513dbdb708aa5785",
+    "podcast/ep64/\u6bcf\u9031\u53f0\u80a1\u5927\u5c0f\u4e8b/EP64-\u6bcf\u9031\u53f0\u80a1\u5927\u5c0f\u4e8b-02-preview-1.png": "6fb876300fd0ad2b252ae4d03d0614dd9238915e0dc946e76fc0d7380d367184",
+    "podcast/ep64/\u6bcf\u9031\u53f0\u80a1\u5927\u5c0f\u4e8b/EP64-\u6bcf\u9031\u53f0\u80a1\u5927\u5c0f\u4e8b-04-preview-3.png": "be7ae29a46b8d6295e093ff2b8ada56c1afcd3849ea5b796ad6ff36690a48119",
+    "podcast/ep64/\u6bcf\u9031\u53f0\u80a1\u5927\u5c0f\u4e8b/EP64-\u6bcf\u9031\u53f0\u80a1\u5927\u5c0f\u4e8b-03-preview-2.png": "cd72fd1ecba6ca1d3135b06da3f02bcf8cf6ea6e6385c142755ddbfaf13e4b34",
+    "podcast/ep64/\u4e0b\u9031\u8ab0\u5148\u8868\u614b/EP64-\u8ab0\u5148\u8868\u614b-01-\u5c01\u9762.png": "05de9275be5c02308ef1e4f787e0a764f71230778cc9f446e072b783548fff6f",
+    "podcast/ep64/\u4e0b\u9031\u8ab0\u5148\u8868\u614b/EP64-\u8ab0\u5148\u8868\u614b-03-\u7c4c\u78bc\u77e9\u9663.png": "fc2280e41bbf4a40a3fc76249a465a99a51c5457abb5a88d1f06d5e992974ad1",
+    "podcast/ep64/\u4e0b\u9031\u8ab0\u5148\u8868\u614b/EP64-\u8ab0\u5148\u8868\u614b-02-\u4e0a\u9031\u958b\u734e.png": "8920fdb6be89e87cec299feb71d87a0ae355c0b497bdd315b64db84dd6e9fd1c",
+    "podcast/ep64/\u4e0b\u9031\u8ab0\u5148\u8868\u614b/EP64-\u8ab0\u5148\u8868\u614b-04-\u6392\u884c.png": "fce50020f72842afd35b51143f2f34810e57faf8c2870a5973781c6df320b0ff",
+    "podcast/review/ep64-dev-cards-2026-10-18/EP64-\u898f\u683c\u91cd\u505aPNG.zip": "44ab952ed4271d61f0d3daede36f7f8424a97b483e9dd3144b291c2df2c4c73b"
+  },
+  "base": "cc910b80a7b55c195db146f79aa8072fa6e39031",
+  "worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022",
+  "sharedRevision": 79,
+  "graph": {
+    "project": "jcv-podcast-temp-review",
+    "generation": "2026-10-07T03:37:38Z",
+    "nativePaths": "missing; using exact candidate source and grep fallback"
+  }
+}

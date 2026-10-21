@@ -1,0 +1,19 @@
+test_check_reads_current_sealed_properties_and_own_ref_only (__main__.PureTests.test_check_reads_current_sealed_properties_and_own_ref_only) ... ok
+test_control_protocol_exact_order_and_no_authority_expansion (__main__.PureTests.test_control_protocol_exact_order_and_no_authority_expansion) ... ok
+test_deadline_home_owner_and_exact_schema_refuse (__main__.PureTests.test_deadline_home_owner_and_exact_schema_refuse) ... ok
+test_gc_release_invalidates_prior_removed_and_requires_later_exact_signal (__main__.PureTests.test_gc_release_invalidates_prior_removed_and_requires_later_exact_signal) ... ok
+test_loaded_ref_reads_on_same_bus_and_binds_sender_epoch_refs (__main__.PureTests.test_loaded_ref_reads_on_same_bus_and_binds_sender_epoch_refs) ... ok
+test_lost_control_descriptor_fails_closed_without_control_request (__main__.PureTests.test_lost_control_descriptor_fails_closed_without_control_request) ... ok
+test_missing_branch_is_only_exact_missing_load_unit_with_file_only_state (__main__.PureTests.test_missing_branch_is_only_exact_missing_load_unit_with_file_only_state) ... ok
+test_missing_ref_itself_loads_and_holds_without_loadunit (__main__.PureTests.test_missing_ref_itself_loads_and_holds_without_loadunit) ... ok
+test_missing_ref_refuses_when_manager_already_holds_or_files_drift (__main__.PureTests.test_missing_ref_refuses_when_manager_already_holds_or_files_drift) ... ok
+test_non_gc_release_keeps_unit_and_drops_only_own_ref (__main__.PureTests.test_non_gc_release_keeps_unit_and_drops_only_own_ref) ... ok
+test_only_fixed_lanes_or_private_uuid_allowed (__main__.PureTests.test_only_fixed_lanes_or_private_uuid_allowed) ... ok
+test_ref_conflict_drift_and_expiry_no_success (__main__.PureTests.test_ref_conflict_drift_and_expiry_no_success) ... ok
+test_seqpacket_framing_and_truncation (__main__.PureTests.test_seqpacket_framing_and_truncation) ... ok
+test_unprivileged_cannot_spawn (__main__.PureTests.test_unprivileged_cannot_spawn) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.064s
+
+OK

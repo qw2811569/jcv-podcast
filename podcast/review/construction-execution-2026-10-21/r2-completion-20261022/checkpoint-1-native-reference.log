@@ -1,0 +1,23 @@
+test_reference_survives_start_stop_and_releases_only_owned_connection (__main__.NativePrivateTests.test_reference_survives_start_stop_and_releases_only_owned_connection) ... ERROR
+
+======================================================================
+ERROR: test_reference_survives_start_stop_and_releases_only_owned_connection (__main__.NativePrivateTests.test_reference_survives_start_stop_and_releases_only_owned_connection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-completion-20261022/claude-checkpoint-1/test_native_unit_reference.py", line 253, in test_reference_survives_start_stop_and_releases_only_owned_connection
+    holder=m.run_unit_reference(owner,OWNER.pw_dir,unit,initial,deadline_monotonic=time.monotonic()+8,timeout_sec=5)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-completion-20261022/claude-checkpoint-1/native_systemd.py", line 2219, in run_unit_reference
+    proof=_reference_receive(parent,min(timeout_sec+2,_remaining(deadline_monotonic)))
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-completion-20261022/claude-checkpoint-1/native_systemd.py", line 1875, in _reference_receive
+    if not raw or flags & socket.MSG_TRUNC: _fail('REFERENCE_PROTOCOL')
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-completion-20261022/claude-checkpoint-1/native_systemd.py", line 48, in _fail
+    raise Refused(code)
+reference_candidate.Refused: REFERENCE_PROTOCOL
+
+----------------------------------------------------------------------
+Ran 1 test in 0.367s
+
+FAILED (errors=1)

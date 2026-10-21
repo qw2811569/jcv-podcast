@@ -1,0 +1,92 @@
+{
+  "at": "2026-10-21T17:55:55.642273+00:00",
+  "scope": "readonly GetUnit of this-round private UUID names only",
+  "rows": [
+    {
+      "unit": "jcv-podcast-observer-2cbe171ec4e24cabb16b0c4f125c5f4d.service",
+      "exit": 1,
+      "stderr": "Call failed: Unit jcv-podcast-observer-2cbe171ec4e24cabb16b0c4f125c5f4d.service not loaded.\n",
+      "unloaded": true,
+      "installedPathAbsent": true
+    },
+    {
+      "unit": "jcv-podcast-observer-2cbe171ec4e24cabb16b0c4f125c5f4d.timer",
+      "exit": 1,
+      "stderr": "Call failed: Unit jcv-podcast-observer-2cbe171ec4e24cabb16b0c4f125c5f4d.timer not loaded.\n",
+      "unloaded": true,
+      "installedPathAbsent": true
+    },
+    {
+      "unit": "jcv-podcast-observer-53985bb7799a487a9870f8057b2e2a28.timer",
+      "exit": 1,
+      "stderr": "Call failed: Unit jcv-podcast-observer-53985bb7799a487a9870f8057b2e2a28.timer not loaded.\n",
+      "unloaded": true,
+      "installedPathAbsent": true
+    },
+    {
+      "unit": "jcv-podcast-observer-879e5ba763164fb88569e6516ee5c103.timer",
+      "exit": 1,
+      "stderr": "Call failed: Unit jcv-podcast-observer-879e5ba763164fb88569e6516ee5c103.timer not loaded.\n",
+      "unloaded": true,
+      "installedPathAbsent": true
+    },
+    {
+      "unit": "jcv-podcast-observer-928d6110c18441d280e8b109daa99ac9.service",
+      "exit": 1,
+      "stderr": "Call failed: Unit jcv-podcast-observer-928d6110c18441d280e8b109daa99ac9.service not loaded.\n",
+      "unloaded": true,
+      "installedPathAbsent": true
+    },
+    {
+      "unit": "jcv-podcast-observer-928d6110c18441d280e8b109daa99ac9.timer",
+      "exit": 1,
+      "stderr": "Call failed: Unit jcv-podcast-observer-928d6110c18441d280e8b109daa99ac9.timer not loaded.\n",
+      "unloaded": true,
+      "installedPathAbsent": true
+    },
+    {
+      "unit": "jcv-podcast-r2-native-7b857bbf1626473291d5e68fb0713207.service",
+      "exit": 1,
+      "stderr": "Call failed: Unit jcv-podcast-r2-native-7b857bbf1626473291d5e68fb0713207.service not loaded.\n",
+      "unloaded": true,
+      "installedPathAbsent": true
+    },
+    {
+      "unit": "jcv-podcast-r2-native-a9a559875ef24fae81d3b3025339b59b.service",
+      "exit": 1,
+      "stderr": "Call failed: Unit jcv-podcast-r2-native-a9a559875ef24fae81d3b3025339b59b.service not loaded.\n",
+      "unloaded": true,
+      "installedPathAbsent": true
+    },
+    {
+      "unit": "jcv-podcast-r2-native-a9a559875ef24fae81d3b3025339b59b.timer",
+      "exit": 1,
+      "stderr": "Call failed: Unit jcv-podcast-r2-native-a9a559875ef24fae81d3b3025339b59b.timer not loaded.\n",
+      "unloaded": true,
+      "installedPathAbsent": true
+    },
+    {
+      "unit": "jcv-podcast-r2-native-dd00198fbb974138bec7376bfccc6f3d.service",
+      "exit": 1,
+      "stderr": "Call failed: Unit jcv-podcast-r2-native-dd00198fbb974138bec7376bfccc6f3d.service not loaded.\n",
+      "unloaded": true,
+      "installedPathAbsent": true
+    },
+    {
+      "unit": "jcv-podcast-r2-native-dd00198fbb974138bec7376bfccc6f3d.timer",
+      "exit": 1,
+      "stderr": "Call failed: Unit jcv-podcast-r2-native-dd00198fbb974138bec7376bfccc6f3d.timer not loaded.\n",
+      "unloaded": true,
+      "installedPathAbsent": true
+    },
+    {
+      "unit": "jcv-podcast-r2-native-e45ccdb316c14708847991db50ce4039.service",
+      "exit": 1,
+      "stderr": "Call failed: Unit jcv-podcast-r2-native-e45ccdb316c14708847991db50ce4039.service not loaded.\n",
+      "unloaded": true,
+      "installedPathAbsent": true
+    }
+  ],
+  "allUnloaded": true,
+  "allInstalledPathsAbsent": true
+}

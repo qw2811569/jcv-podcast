@@ -1,0 +1,81 @@
+{
+  "at": "2026-10-21T17:47:30.975451+00:00",
+  "tier": "PRIVATE_DEVELOPMENT_UUID_NATIVE_METHOD_EXPERIMENT",
+  "formal": false,
+  "nativeSessionAcceptance": false,
+  "sourceSha256": "d3594cbd41e3cd557c72080ec3a9398f6316cfd0042c8e194da46b97a7911acc",
+  "unit": "jcv-podcast-r2-native-dd00198fbb974138bec7376bfccc6f3d.timer",
+  "service": "jcv-podcast-r2-native-dd00198fbb974138bec7376bfccc6f3d.service",
+  "missingService": "jcv-podcast-r2-native-7b857bbf1626473291d5e68fb0713207.service",
+  "calls": [],
+  "events": [],
+  "snapshots": {},
+  "systemdVersion": "systemd 255 (255.4-1ubuntu8.18)",
+  "managerEpoch": ":1.6312",
+  "uniqueSender": ":1.19834",
+  "originalBus": {
+    "fd": 3,
+    "dev": 10,
+    "ino": 148442108
+  },
+  "originalMissingService": {
+    "argv": [
+      "/usr/bin/systemctl",
+      "--user",
+      "show",
+      "jcv-podcast-r2-native-7b857bbf1626473291d5e68fb0713207.service",
+      "-p",
+      "LoadState",
+      "-p",
+      "ActiveState",
+      "-p",
+      "SubState",
+      "-p",
+      "UnitFileState",
+      "-p",
+      "MainPID",
+      "-p",
+      "ControlGroup",
+      "-p",
+      "FragmentPath",
+      "-p",
+      "DropInPaths",
+      "-p",
+      "InvocationID",
+      "-p",
+      "Result",
+      "-p",
+      "LastTriggerUSec",
+      "-p",
+      "NextElapseUSecRealtime"
+    ],
+    "exit": 0,
+    "stdout": "MainPID=0\nResult=success\nControlGroup=\nLoadState=not-found\nActiveState=inactive\nSubState=dead\nFragmentPath=\nDropInPaths=\nUnitFileState=\nInvocationID=\n",
+    "stderr": "",
+    "properties": {
+      "MainPID": "0",
+      "Result": "success",
+      "ControlGroup": "",
+      "LoadState": "not-found",
+      "ActiveState": "inactive",
+      "SubState": "dead",
+      "FragmentPath": "",
+      "DropInPaths": "",
+      "UnitFileState": "",
+      "InvocationID": ""
+    }
+  },
+  "success": false,
+  "error": {
+    "type": "PermissionError",
+    "reason": "[Errno 13] Permission denied: '/root/.config/systemd/user/jcv-podcast-r2-native-dd00198fbb974138bec7376bfccc6f3d.service'",
+    "stage": "create-private-files"
+  },
+  "cleanupBeforeClose": {
+    "jcv-podcast-r2-native-dd00198fbb974138bec7376bfccc6f3d.timer": null,
+    "jcv-podcast-r2-native-dd00198fbb974138bec7376bfccc6f3d.service": null,
+    "jcv-podcast-r2-native-7b857bbf1626473291d5e68fb0713207.service": null
+  },
+  "filesAbsent": true,
+  "sourceStable": true
+}

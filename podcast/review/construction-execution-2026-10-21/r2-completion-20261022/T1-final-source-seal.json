@@ -1,0 +1,175 @@
+{
+  "at": "2026-10-21T18:54:24.202550+00:00",
+  "head": "eaea2bf11ab4a7b8a22407b2893d100b4cb7fdfc",
+  "tree": "c918f167f43ae58482372d7a714d7004db6acd0f",
+  "production": {
+    "scripts/friday-operator/native_adapter.py": "86afbf6cea22f164e4f6426bd993068c2d2d7f6f1f31c7a91df8267934ecadde",
+    "scripts/friday-operator/native_transaction.py": "46392bc6018f1dc9889e72bac943d9d65cacda6ea73f75798bb827a84d9352c2",
+    "scripts/friday-operator/native_capture.py": "03c019699145cfb58bcc3e810a9ae681e168f902c5cae537f5910f19afba11f4",
+    "scripts/friday-operator/native_systemd.py": "f7f0649d694667d2cc8d74a32521c698286b855cf534e212666c34a630d3c75e"
+  },
+  "source28": [
+    {
+      "path": "scripts/friday-operator/source/cards-r7-owner-deploy/lease.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r13-operator/friday_operator.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r13-operator/offline_preservation.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r14-collector/native_collector.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r14-collector/test_collector.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r15-bridge/capture_guard.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r15-runtime/runtime.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r16-git/git_trust.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r17-phase/adapter.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r17-phase/journal.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r17-phase/native_collector.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r17-phase/test_transaction.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r17-phase-r3/adapter.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r17-git-r2/routes.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r17-lease/coordinator.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r17-lease/lease_owned.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r18-paths/journal.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r18-paths/fixture_fixed.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r18-caller/support.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r18-composed/caller.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r18-composed/journal_delta.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r18-composed/world.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r18-composed/test_binding.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r18-composed/test_transaction.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r18-gates/release_gate.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r18-gates/test_current_anchors.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r18-gates/test_fixture_delta.py",
+      "pinnedExact": true,
+      "baseExact": true
+    },
+    {
+      "path": "scripts/friday-operator/source/friday-r18-gates/test_release_gate_original.py",
+      "pinnedExact": true,
+      "baseExact": true
+    }
+  ],
+  "source28Exact": true,
+  "nativeAllowed": false,
+  "formal": false,
+  "nativeAndRuntimeManifestsRepinned": false,
+  "changedPaths": [
+    "podcast/review/construction-cloud-2026-10-22/T1-correction-report.md",
+    "scripts/friday-operator/native_adapter.py",
+    "scripts/friday-operator/native_capture.py",
+    "scripts/friday-operator/native_systemd.py",
+    "scripts/friday-operator/native_transaction.py",
+    "scripts/friday-operator/test_native_adapter.py",
+    "scripts/friday-operator/test_native_capture.py",
+    "scripts/friday-operator/test_native_ff_canonical.py",
+    "scripts/friday-operator/test_native_git_ff.py",
+    "scripts/friday-operator/test_native_owner_observer.py",
+    "scripts/friday-operator/test_native_reload_backend.py",
+    "scripts/friday-operator/test_native_restore_canonical.py",
+    "scripts/friday-operator/test_native_transaction.py",
+    "scripts/friday-operator/test_native_typed_restore_canonical.py",
+    "scripts/friday-operator/test_native_unit_reference.py"
+  ],
+  "sourceDisposition": "REJECT_WIP_PRESERVED; Pi B1/B2 reproduced by actual caller/helper; no new implementation round"
+}

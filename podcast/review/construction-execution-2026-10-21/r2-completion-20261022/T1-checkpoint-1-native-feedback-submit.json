@@ -1,0 +1,7 @@
+{
+  "at": "2026-10-21T18:17:05.292301+00:00",
+  "messageSha256": "91a19462c0c3a06b327072bae1939de7032dab7e725bbe6e234ee1b87cfa86e3",
+  "exit": 0,
+  "stdout": "{\"ok\":true,\"session_id\":\"session_014ssXXWA8Muu1wDgc3uyMPS\",\"url\":\"https://claude.ai/code/session_014ssXXWA8Muu1wDgc3uyMPS?from=cli&m=0\"}\n",
+  "stderr": ""
+}
