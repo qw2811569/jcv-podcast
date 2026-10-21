@@ -558,7 +558,13 @@ class _RealReader:
                   all(type(v) is str for v in row.values()),"SYSTEMD_READ_GAP",self.contracts.Refused)
             props[name]=row
             for p in ([row["FragmentPath"]] if row["FragmentPath"] else []) + shlex.split(row["DropInPaths"]):
-                _need("unit:"+p in catalog, "UNIT_FRAGMENT_UNOBSERVED", self.contracts.Refused)
+                if "unit:"+p not in catalog:
+                    # A held unit keeps a cached FragmentPath after its file
+                    # was removed: present that actual leaf as named ABSENT.
+                    # Any existing file outside the inventoried unit dirs
+                    # still refuses.
+                    _need(_row(p, C) == {"type":"ABSENT"}, "UNIT_FRAGMENT_UNOBSERVED", self.contracts.Refused)
+                    catalog["unit:"+p] = {"type":"ABSENT"}
             if row["LoadState"] != "not-found":
                 _need(row["LoadState"] == "loaded", "UNIT_LOAD_UNSUPPORTED", self.contracts.Refused)
                 env=witness["environment"].get(name);pins={}
@@ -572,7 +578,8 @@ class _RealReader:
             if t["LoadState"] != "not-found": timers[lane]={"enabled":t["UnitFileState"]=="enabled", "active":t["ActiveState"]=="active", "lastTrigger":t["LastTriggerUSec"]}
             services[lane]={"active":s["ActiveState"] not in ("inactive","failed"), "pid":int(s["MainPID"] or 0), "cgroupPids":[], "invocation":s["InvocationID"], "properties":s}
         lanepins={lane:loaded["jcv-podcast@"+lane+".service"] for lane in C.LANES if "jcv-podcast@"+lane+".service" in loaded}
-        return props,lanepins,timers,services
+        _need(type(witness.get("owner")) is str and witness["owner"].startswith(":"), "SYSTEMD_READ_GAP", self.contracts.Refused)
+        return props,lanepins,timers,services,witness["owner"]
 
     def read(self, phase, baseline):
         C=self.contracts.collector; repo=self.repo; gaps=[]
@@ -636,10 +643,10 @@ class _RealReader:
                    "ignoredCollisions":ignored,
                    "aliases":{k[5:]:v for k,v in catalog.items() if k.startswith("repo:") and v.get("type")=="symlink"},
                    "stagedDeltaSha":hashlib.sha256(staged).hexdigest(),"unstagedDeltaSha":hashlib.sha256(unstaged).hexdigest()}
-            try: props,loaded,timers,services=self._units(catalog)
+            try: props,loaded,timers,services,epoch=self._units(catalog)
             except refused as exc:
                 if str(exc)!="SYSTEMD_READ_GAP": raise
-                props={}; loaded={}; timers={}; services={}; local_gaps.append("SYSTEMD_UNAVAILABLE")
+                props={}; loaded={}; timers={}; services={}; epoch=None; local_gaps.append("SYSTEMD_UNAVAILABLE")
             configraw=self._read(self.c["configPath"]); pinraw=self._read(self.c["pinFile"]).decode()
             protected={}
             for path,want in self.c["protected"].items():
@@ -691,9 +698,11 @@ class _RealReader:
                 _need(identity_start==identity_end==self.c["identity"],"WRONG_HOST",self.contracts.Refused)
             self._check_index_witness()
             del self._index_witness
+            # The manager epoch (unique bus name) is compared across both
+            # complete samples but stays OUT of the canonical Capture schema.
             return (catalog,dirty,head,origin,props,loaded,timers,services,shared,
                     identity_end or identity_start,before,after,local_gaps,configraw,pinraw,
-                    protected,runtime,source,lease,filesystem,descendant)
+                    protected,runtime,source,lease,filesystem,descendant,epoch)
 
         first=sample(); self._root(); self._root(); second=sample(); self._root()
         # Available blocks are a capacity reading, not object identity.  Host
@@ -707,7 +716,7 @@ class _RealReader:
         second[19] = (*second[19][:2], min(first[19][2], second[19][2]))
         (catalog,dirty,head,origin,props,loaded,timers,services,shared,identity,
          audit_before,audit_after,sample_gaps,configraw,pinraw,protected,runtime,
-         source,lease,filesystem,descendant)=second
+         source,lease,filesystem,descendant,_epoch)=second
         gaps.extend(sample_gaps)
         processes,kernel,cgroups=audit_after
         disk={}

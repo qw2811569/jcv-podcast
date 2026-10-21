@@ -453,7 +453,7 @@ class TypedCanonicalRestoreTests(base.CanonicalRestoreTests):
         finally:
             sys.settrace(previous)
 
-    def apply_full(self):
+    def _apply_full_base(self):
         result = self.run_traced(self.apply_session.execute)
         self.tx = {'id':result['transaction']}
         self.assertEqual(result['status'], 'COMMITTED',
@@ -678,6 +678,251 @@ class TypedCanonicalRestoreTests(base.CanonicalRestoreTests):
         self.assertEqual(self.product_state(), before)
         self.assertEqual(self.synthetic.calls, calls)
         self.assertTrue(self.lease.check(True))
+
+    # ---- R2 single-primitive consumer matrix (actual NativeSession/Backend) ----
+
+    def wal_rows(self):
+        return [json.loads(row) for row in (self.backend._txdir(self.tx['id'])/'wal.jsonl').read_bytes().splitlines()]
+
+    def execute_with(self, before_step=None, wrap_intent=None):
+        """Run the real execute; ``before_step(action)`` runs just before the
+        backend step for that root row (an attack/cutpoint seam)."""
+        original_step, original_intent = self.backend.step, self.backend.intent
+        def step(tx, expected, phase, action, permits, lease, boundary):
+            if before_step is not None: before_step(action)
+            return original_step(tx, expected, phase, action, permits, lease, boundary)
+        self.backend.step = step
+        if wrap_intent is not None:
+            self.backend.intent = lambda tx, expected, phase, action: wrap_intent(original_intent, tx, expected, phase, action)
+        try:
+            result = self.run_traced(self.apply_session.execute)
+        finally:
+            self.backend.step, self.backend.intent = original_step, original_intent
+        self.tx = {'id':result['transaction']}
+        return result
+
+    def manager_calls(self, start=0):
+        return [c for c in self.synthetic.calls[start:] if c[0] in
+                ('RefUnit','UnrefUnit','StartUnit','StopUnit','Reload','LoadUnit','RetireUnit',
+                 'EnableUnitFiles','DisableUnitFiles') or c[0].startswith('FORBIDDEN-')]
+
+    def test_tampered_returned_sealed_intent_stops_before_first_ref(self):
+        # Root RED on 0bd0463: a tampered returned beforeSubject let RefUnit run.
+        def wrap(original, tx, expected, phase, action):
+            intent = original(tx, expected, phase, action)
+            if intent['kind'] == 'guard-reference-acquire':
+                intent = copy.deepcopy(intent); intent['beforeSubject'] = 'f'*64
+            return intent
+        result = self.execute_with(wrap_intent=wrap)
+        self.assertEqual(result['status'], 'HELD_REQUIRES_OWNER')
+        self.assertEqual(self.manager_calls(), [])
+        rows = self.wal_rows()
+        ref = [r for r in rows if (r.get('intent') or {}).get('kind') == 'guard-reference-acquire']
+        self.assertEqual([(r['state'], r['after']) for r in ref], [('INTENT', None)])
+        self.assertTrue(any('CLOSED_ACTION_SEQUENCE_INVALID' == e[3] for e in self.production_exceptions))
+
+    def test_backend_substituted_apply_unit_never_reaches_mutation(self):
+        # A backend whose OWN table later admits a foreign unit seals that
+        # INTENT durably; only the root row stops it before the RefUnit.
+        foreign = timer_name(n._operator.OLD_LANES[-1])
+        legit = self.backend.apply_table
+        calls = []
+        def apply_table(plan):
+            calls.append(True)
+            table = list(legit(plan))
+            if len(calls) > 1:   # first call is root's pre-begin equality check
+                table = [{**row, 'unit':foreign} if type(row) is dict and row['kind'] == 'guard-reference-acquire'
+                         else row for row in table]
+            return tuple(table)
+        self.patch_attr(self.backend, 'apply_table', apply_table)
+        def wrap(original, tx, expected, phase, action):
+            if type(action) is dict and action.get('kind') == 'guard-reference-acquire':
+                action = {**action, 'unit':foreign}
+            return original(tx, expected, phase, action)
+        result = self.execute_with(wrap_intent=wrap)
+        self.assertEqual(result['status'], 'HELD_REQUIRES_OWNER')
+        self.assertEqual(self.manager_calls(), [])
+        sealed = [r['intent'] for r in self.wal_rows() if r['state'] == 'INTENT' and
+                  r['intent']['kind'] == 'guard-reference-acquire']
+        self.assertEqual([i['action']['unit'] for i in sealed], [foreign])
+        self.assertTrue(any(e[3] == 'CLOSED_ACTION_SEQUENCE_INVALID' for e in self.production_exceptions))
+
+    def test_restore_backend_table_attacks_refuse_with_zero_mutation(self):
+        self.apply_full()
+        before, manager = self.product_state(), copy.deepcopy(self.manager)
+        def attacks(table):
+            rows = list(table)
+            first = next(i for i,row in enumerate(rows) if type(row) is dict and row['kind'] == 'restore-reference-acquire')
+            yield 'insert', rows[:first]+[{'kind':'restore-timer','stage':'resume','lane':self.old_active,
+                                           'causes':rows[first]['causes']}]+rows[first:]
+            yield 'reorder', rows[:first]+[rows[first+1], rows[first]]+rows[first+2:]
+            yield 'duplicate', rows[:1]+rows[:1]+rows[1:]
+            yield 'foreign-unit', rows[:first]+[{**rows[first], 'unit':timer_name(n._operator.OLD_LANES[-1])}]+rows[first+1:]
+            yield 'foreign-cause', rows[:first]+[{**rows[first], 'causes':rows[first]['causes'][:1]}]+rows[first+1:]
+        for name, attack in attacks(n.closed_restore_table(self.history)):
+            with self.subTest(attack=name):
+                calls = len(self.synthetic.calls)
+                session = self.fresh_restore()
+                self.patch_attr(self.backend, 'undo_actions', lambda ref, attack=attack: tuple(copy.deepcopy(attack)))
+                with self.assertRaises(n.Refused):
+                    session.restore(self.tx['id'])
+                self.assertEqual(self.manager_calls(calls), [])
+                self.assertEqual(self.product_state(), before)
+                self.assertEqual(self.manager, manager)
+                lease = self.backend._leases.get(self.tx['id'])
+                if lease is not None and lease.fd is not None:
+                    os.close(lease.fd); lease.fd = None
+                break_restore = [r for r in self.wal_rows() if r['state'] in ('RESTORING','RESTORED')]
+                self.assertEqual([r['after']['kind'] for r in break_restore if r.get('after')],
+                                 ['guard-acquire']*len([r for r in break_restore if r.get('after')]))
+                # Each attempt leaves only its own durable INTENT; clear it so
+                # the next variant starts from the same COMMITTED history.
+                path = self.backend._txdir(self.tx['id'])/'wal.jsonl'
+                path.write_bytes(b''.join(n._freeze(r)+b'\n' for r in self.history_rows))
+
+    def apply_full(self):
+        history = self._apply_full_base()
+        self.history_rows = self.wal_rows()
+        return history
+
+    def test_original_after_file_cas_foreign_injection_holds_without_ref(self):
+        foreign = self.repo/'podcast/data/foreign.json'
+        replayed = []
+        original_unit, original_replay = self.backend._unit, self.apply_session._replay
+        def unit(expected, action, spec, tx):
+            result = original_unit(expected, action, spec, tx)
+            if spec['creates']:
+                foreign.write_bytes(b'foreign runtime write right after the file-only CAS\n')
+                self.injected = (len(self.synthetic.calls), self.identity(foreign))
+            return result
+        def replay(tx, before, phase, result):
+            replayed.append([o['kind'] for o in result['outcomes']])
+            return original_replay(tx, before, phase, result)
+        self.patch_attr(self.backend, '_unit', unit)
+        self.patch_attr(self.apply_session, '_replay', replay)
+        result = self.execute_with()
+        self.assertEqual(result['status'], 'HELD_REQUIRES_OWNER')
+        calls, identity = self.injected
+        self.assertEqual(self.manager_calls(calls), [])          # zero Load/Ref/Unref after drift
+        self.assertEqual(self.identity(foreign), identity)      # foreign bytes AND inode kept
+        held = [r for r in self.wal_rows() if r['state'] == 'HELD_REQUIRES_OWNER']
+        self.assertEqual(len(held), 1)
+        self.assertEqual((held[0]['after']['kind'], held[0]['after']['proof']['creates']), ('unit', True))
+        self.assertTrue(Path(self.units/self.new_unit).is_file())  # first file outcome is durable
+        self.assertEqual(replayed[-1], ['unit'])                # root replayed the HELD prefix
+        self.assertEqual(self.manager['properties'][self.new_unit], systemd._MISSING_TIMER)
+
+    def cutpoint(self, kind, attack, *, expect_calls):
+        def before_step(action):
+            if (action if type(action) is str else action.get('kind')) == kind and not getattr(self, 'cut', False):
+                self.cut = True; self.cut_calls = len(self.synthetic.calls); attack(action)
+        result = self.execute_with(before_step)
+        self.assertEqual(result['status'], 'HELD_REQUIRES_OWNER')
+        self.assertTrue(self.cut)
+        self.assertEqual(self.manager_calls(self.cut_calls), expect_calls)
+        return result
+
+    def test_drift_before_guard_ref_acquire_has_zero_ref(self):
+        unit = timer_name(self.old_active)
+        def drift(_action):
+            self.manager['properties'][unit]['LastTriggerUSec'] = 'foreign-trigger'; self.synthetic.sync()
+        self.cutpoint('guard-reference-acquire', drift, expect_calls=[])
+        self.assertEqual(self.manager['properties'][unit]['LastTriggerUSec'], 'foreign-trigger')
+
+    def test_expiry_at_guard_ref_boundary_has_zero_ref(self):
+        def expire(_action):
+            self.observer.after_read = lambda phase: setattr(self, 'clock_value', self.clock_value+1000)
+        self.cutpoint('guard-reference-acquire', expire, expect_calls=[])
+
+    def test_replaced_guard_inode_before_unit_ref_has_zero_ref(self):
+        def replace(_action):
+            fresh = self.root/'replacement-producer'; fresh.write_bytes(b''); fresh.replace(self.producer)
+        self.cutpoint('unit-reference-acquire', replace, expect_calls=[])
+        self.assertEqual(self.manager['properties'][self.new_unit], systemd._MISSING_TIMER)
+
+    def test_changed_invocation_before_unit_release_has_zero_unref(self):
+        def change(_action):
+            self.manager['properties'][self.new_unit]['InvocationID'] = 'e'*32; self.synthetic.sync()
+        self.cutpoint('unit-reference-release', change, expect_calls=[])
+        self.assertTrue(any(h.live and h.unit == self.new_unit for h in self.synthetic.holders))
+
+    def test_changed_result_before_guard_release_has_zero_unref(self):
+        unit = timer_name(self.old_active)
+        def change(_action):
+            self.manager['properties'][unit]['Result'] = 'foreign-result'; self.synthetic.sync()
+        self.cutpoint('guard-reference-release', change, expect_calls=[])
+
+    def test_lost_holder_before_guard_release_has_zero_unref_and_no_reacquire(self):
+        unit = timer_name(self.old_active)
+        def lose(_action):
+            self.backend._unit_references[self.tx_id()][unit].live = False
+        self.tx_id = lambda: next(iter(self.backend._unit_references))
+        self.cutpoint('guard-reference-release', lose, expect_calls=[])
+
+    def test_unknown_partial_own_unref_is_never_resent(self):
+        def partial(_action):
+            holder = next(h for h in self.synthetic.holders if h.unit == self.new_unit and h.live)
+            close = holder.close
+            def lost_receipt(**kwargs):
+                close(**kwargs)
+                raise systemd.Refused('REFERENCE_HELD')
+            holder.close = lost_receipt
+        self.cutpoint('unit-reference-release', partial, expect_calls=[('UnrefUnit', self.new_unit)])
+        rows = self.wal_rows()
+        release = [r for r in rows if (r.get('intent') or {}).get('kind') == 'unit-reference-release']
+        self.assertEqual([r['state'] for r in release], ['INTENT'])
+        # The unknown partial stays an unadopted INTENT: recovery refuses the
+        # ambiguous history and writes nothing, so no Unref is ever resent.
+        self.assertEqual(rows[-1]['intent']['kind'], 'unit-reference-release')
+        # (Its missing native witness is itself refused first; either way the
+        # recovery cannot authenticate the history and stays HELD.)
+        self.assertTrue(any(e[2] == '_verified_history' and e[3] in ('WAL_AMBIGUOUS_INTENT','NATIVE_WITNESS_MISSING')
+                            for e in self.production_exceptions), self.production_exceptions)
+
+    def failure_after(self, kind):
+        """Inject a non-WAL failure right after ``kind`` was proven."""
+        seen = []
+        def before_step(action):
+            if seen:
+                self.cut_calls = len(self.synthetic.calls)
+                raise n.Refused('INJECTED_AFTER_PROVEN_RELEASE')
+            if (action if type(action) is str else action.get('kind')) == kind: seen.append(action)
+        result = self.execute_with(before_step)
+        self.assertEqual(result['status'], 'HELD_REQUIRES_OWNER')
+        self.assertEqual(self.manager_calls(self.cut_calls), [])
+        self.assertTrue(any(e[3] == 'RESTORE_RELEASED_HOLDER_REQUIRES_OWNER' for e in self.production_exceptions))
+
+    def test_failure_after_unit_release_holds_without_reacquire(self):
+        self.failure_after('unit-reference-release')
+
+    def test_failure_after_guard_release_holds_without_reacquire(self):
+        self.failure_after('guard-reference-release')
+
+    def test_missing_or_tampered_reference_witness_refuses_fresh_restore(self):
+        self.apply_full()
+        row = next(r for r in self.history['outcomes'] if r['kind'] == 'guard-reference-acquire')
+        path = self.backend._txdir(self.tx['id'])/('native-witness-'+str(row['sequence'])+'.json')
+        raw = path.read_bytes()
+        document = json.loads(raw); document['proof']['reference']['sender'] = ':1.666'
+        path.write_bytes(n._freeze(document))
+        self.assert_restore_refused_without_product_change('NATIVE_WITNESS_MISMATCH|REFERENCE_')
+        path.write_bytes(raw); path.unlink()
+        self.assert_restore_refused_without_product_change('NATIVE_WITNESS_MISSING')
+
+    def test_lost_fresh_restore_holder_is_never_reacquired(self):
+        self.apply_full()
+        session = self.fresh_restore()
+        original_step = self.backend.step
+        def step(tx, expected, phase, action, permits, lease, boundary):
+            if type(action) is dict and action['kind'] == 'restore-reference-release' and action['role'] == 'unit':
+                self.backend._unit_references[tx['id']][action['unit']].live = False
+                self.cut_calls = len(self.synthetic.calls)
+            return original_step(tx, expected, phase, action, permits, lease, boundary)
+        self.patch_attr(self.backend, 'step', step)
+        with self.assertRaises(n.Refused):
+            session.restore(self.tx['id'])
+        self.assertEqual(self.manager_calls(self.cut_calls), [])
+        self.assertEqual([c for c in self.synthetic.calls if c == ('RefUnit', self.new_unit)], [('RefUnit', self.new_unit)]*2)
 
 
 def load_tests(loader, tests, pattern):

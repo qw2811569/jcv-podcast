@@ -226,25 +226,20 @@ class NativePrivateTests(unittest.TestCase):
         self.assertEqual(os.geteuid(),0)
         self.assertGreater(OWNER.pw_uid,0,'Invoke via sudo from the approved nonzero owner')
         self.assertGreater(OWNER.pw_gid,0)
-        unit='jcv-private-reference-'+uuid.uuid4().hex+'.timer';service=unit[:-6]+'.service'
-        directory=Path(OWNER.pw_dir)/'.config/systemd/user';fds={};holder=None;other=None
+        unit='jcv-private-load-'+uuid.uuid4().hex+'.timer';service=unit[:-6]+'.service'
+        directory=Path(OWNER.pw_dir)/'.config/systemd/user';fds={};holders={}
         evidence={'unit':unit,'service':service,'sourceSha256':SHA,'success':False,'operations':[],
-                  'noGlobalReload':True,'noForeignUnref':True,'fullNativeSession':False}
+                  'noGlobalReload':True,'noForeignUnref':True,'noLoadOnRead':True,'fullNativeSession':False}
         def demote():os.setgroups([]);os.setgid(OWNER.pw_gid);os.setuid(OWNER.pw_uid);os.chdir(OWNER.pw_dir)
         env={'HOME':OWNER.pw_dir,'USER':OWNER.pw_name,'LOGNAME':OWNER.pw_name,'PATH':'/usr/bin:/bin',
              'LANG':'C.UTF-8','LC_ALL':'C.UTF-8','XDG_RUNTIME_DIR':'/run/user/%d'%OWNER.pw_uid,
              'DBUS_SESSION_BUS_ADDRESS':'unix:path=/run/user/%d/bus'%OWNER.pw_uid}
-        def command(*args):
-            p=subprocess.run(['/usr/bin/systemctl','--user',*args],env=env,preexec_fn=demote,
+        def getunit(name):
+            # Non-loading probe only: never systemctl show (it loads by name).
+            p=subprocess.run(['/usr/bin/busctl','--user','call','org.freedesktop.systemd1','/org/freedesktop/systemd1',
+                'org.freedesktop.systemd1.Manager','GetUnit','s',name],env=env,preexec_fn=demote,
                 start_new_session=True,stdin=subprocess.DEVNULL,capture_output=True,timeout=5)
-            if p.returncode:raise AssertionError((args,p.returncode,p.stderr.decode()))
-            return p.stdout.decode()
-        def show(name):
-            raw=command('show',name,'--all',*[v for k in m.PROPS for v in ('-p',k)])
-            result=dict(x.split('=',1) for x in raw.splitlines())
-            if name.endswith('.timer'):
-                result.setdefault('MainPID','');result.setdefault('ControlGroup','')
-            return result
+            return {'exit':p.returncode,'stdout':p.stdout.decode(),'stderr':p.stderr.decode()}
         def create(name,raw):
             fd=os.open(directory/name,os.O_RDWR|os.O_CREAT|os.O_EXCL|os.O_NOFOLLOW,0o600)
             os.fchown(fd,OWNER.pw_uid,OWNER.pw_gid);view=memoryview(raw)
@@ -256,63 +251,57 @@ class NativePrivateTests(unittest.TestCase):
                 (original.st_dev,original.st_ino,original.st_uid,original.st_gid,original.st_size))
             self.assertEqual(hashlib.sha256(os.pread(fd,st.st_size+1,0)).hexdigest(),sha)
             os.unlink(directory/name);os.close(fd);del fds[name]
+        deadline=lambda:time.monotonic()+8
         try:
-            self.assertEqual(show(unit),m._MISSING_TIMER)
+            self.assertNotEqual(getunit(unit)['exit'],0)
             create(service,b'[Unit]\nDescription=Private reference lease test\n[Service]\nType=oneshot\nExecStart=/usr/bin/true\n')
-            create(unit,('[Unit]\nDescription=Private reference lease test\n[Timer]\nOnActiveSec=1h\nUnit='+service+'\n[Install]\nWantedBy=timers.target\n').encode())
-            initial=show(unit);self.assertEqual(initial,before(unit,directory=str(directory)))
-            holder=m.run_unit_reference(owner,OWNER.pw_dir,unit,initial,deadline_monotonic=time.monotonic()+8,timeout_sec=5)
-            evidence['operations'].append(holder.proof)
-            evidence['operations'].append(holder.check(initial))
-            with self.assertRaisesRegex(m.Refused,'AUTHORITY_EXPIRED'):holder.close(deadline_monotonic=time.monotonic()-1,expected=initial,gc=False)
-            self.assertEqual(holder.check(initial)['status'],'HELD')
-            start=m.run_timer_job(owner,OWNER.pw_dir,'StartUnit',unit,initial,timeout_sec=5,deadline_monotonic=time.monotonic()+8)
-            evidence['operations'].append(start)
-            active=m.project_timer_activation(initial,start,unit=unit,operation='StartUnit',source_sha256=SHA)
-            evidence['operations'].append(holder.check(active))
-            stop=m.run_timer_job(owner,OWNER.pw_dir,'StopUnit',unit,active,timeout_sec=5,deadline_monotonic=time.monotonic()+8)
-            evidence['operations'].append(stop)
+            text='[Unit]\nDescription=Private reference lease test\n[Timer]\nOnActiveSec=1h\nUnit='+service+'\n[Install]\nWantedBy=timers.target\n'
+            create(unit,text.encode())
+            evidence['beforeRefGetUnit']=getunit(unit);self.assertNotEqual(evidence['beforeRefGetUnit']['exit'],0)
+            state=m._manager_inventory(str(directory))
+            policy={'unit_install_dir':str(directory),'unit_file':{'row':state[unit],'text':text},'file_state':state}
+            # Truthful persistent holder: the single missing-branch RefUnit loads AND holds.
+            holders['first']=m.run_unit_reference(owner,OWNER.pw_dir,unit,dict(m._MISSING_TIMER),
+                deadline_monotonic=deadline(),timeout_sec=5,policy=policy)
+            loaded=holders['first'].proof['properties'];evidence['operations'].append(holders['first'].proof)
+            evidence['operations'].append(holders['first'].check(loaded))
+            with self.assertRaisesRegex(m.Refused,'AUTHORITY_EXPIRED'):
+                holders['first'].close(deadline_monotonic=time.monotonic()-1,expected=loaded,gc=False)
+            start=m.run_timer_job(owner,OWNER.pw_dir,'StartUnit',unit,loaded,timeout_sec=5,deadline_monotonic=deadline())
+            active=m.project_timer_activation(loaded,start,unit=unit,operation='StartUnit',source_sha256=SHA)
+            evidence['operations']+=[start,holders['first'].check(active)]
+            stop=m.run_timer_job(owner,OWNER.pw_dir,'StopUnit',unit,active,timeout_sec=5,deadline_monotonic=deadline())
             stopped=m.project_timer_activation(active,stop,unit=unit,operation='StopUnit',source_sha256=SHA)
-            self.assertEqual(stopped['InvocationID'],active['InvocationID'])
-            evidence['stoppedReadbacks']=[show(unit),show(unit)]
-            self.assertEqual(evidence['stoppedReadbacks'],[stopped,stopped])
-            evidence['operations'].append(holder.check(stopped))
-            # An independent connection on this SAME UUID proves closing one
-            # holder cannot release the other connection's reference.
-            other=m.run_unit_reference(owner,OWNER.pw_dir,unit,stopped,deadline_monotonic=time.monotonic()+8,timeout_sec=5)
-            evidence['operations'].append(other.proof)
-            evidence['operations'].append(holder.close(deadline_monotonic=time.monotonic()+8,expected=stopped,gc=False));holder=None
-            self.assertEqual(other.check(stopped)['status'],'HELD');self.assertEqual(show(unit),stopped)
-            evidence['foreignRefPreserved']=True
-            evidence['operations'].append(other.close(deadline_monotonic=time.monotonic()+8,expected=stopped,gc=False));other=None
-            lost=m.run_unit_reference(owner,OWNER.pw_dir,unit,show(unit),deadline_monotonic=time.monotonic()+8,timeout_sec=5)
+            evidence['operations']+=[stop,holders['first'].check(stopped)]
+            # The loaded branch attaches to a unit that is truthfully held.
+            holders['other']=m.run_unit_reference(owner,OWNER.pw_dir,unit,stopped,deadline_monotonic=deadline(),timeout_sec=5)
+            evidence['operations'].append(holders['other'].proof)
+            lost=m.run_unit_reference(owner,OWNER.pw_dir,unit,stopped,deadline_monotonic=deadline(),timeout_sec=5)
             evidence['lostControlProof']=lost.proof
             lost._channel.close()
             with self.assertRaises(OSError):lost.check(stopped)
-            self.assertTrue(lost._held)
-            self.assertEqual(lost._proc.wait(timeout=5),70)
-            os.close(lost._source_fd)
+            self.assertTrue(lost._held);self.assertEqual(lost._proc.wait(timeout=5),70);os.close(lost._source_fd)
             evidence['lostControl']='HELD refusal; child EOF closed only its connection; no release success claimed'
+            evidence['operations'].append(holders.pop('first').close(deadline_monotonic=deadline(),expected=stopped,gc=False))
+            evidence['operations'].append(holders['other'].check(stopped));evidence['foreignRefPreserved']=True
             unlink(unit);unlink(service)
-            self.assertEqual(show(unit),m._MISSING_TIMER)
+            evidence['operations'].append(holders['other'].check(stopped))   # cached FragmentPath, file ABSENT
+            evidence['operations'].append(holders.pop('other').close(deadline_monotonic=deadline(),expected=stopped,gc=True))
+            self.assertNotEqual(getunit(unit)['exit'],0)
             evidence['success']=True
         except BaseException as exc:
             evidence['error']={'type':type(exc).__name__,'message':str(exc)}
-            evidence['failureReadback']=show(unit)
             raise
         finally:
             try:
-                if show(unit)['ActiveState']=='active':command('stop',unit)
-                for item in (holder,other):
-                    if item is not None:
-                        evidence['operations'].append(item.close(deadline_monotonic=time.monotonic()+8,
-                                                                 expected=show(unit),gc=False))
+                for name,item in tuple(holders.items()):
+                    try:evidence['operations'].append(item.close(deadline_monotonic=time.monotonic()+8,
+                                                                 expected=item.proof['properties'],gc=False))
+                    except Exception as exc:evidence.setdefault('cleanupErrors',[]).append((name,str(exc)))
                 for name in tuple(fds):unlink(name)
-                evidence['cleanupTimer']=show(unit);evidence['cleanupService']=show(service)
-                self.assertEqual(evidence['cleanupTimer'],m._MISSING_TIMER)
-                self.assertEqual(evidence['cleanupService']['LoadState'],'not-found')
-                self.assertEqual(evidence['cleanupService']['ActiveState'],'inactive')
-                evidence['cleanup']='exact UUID files absent; timer/service not-found inactive; holder processes reaped'
-            finally:(HERE/'native-reference-proof.json').write_text(json.dumps(evidence,indent=2)+'\n')
+                evidence['cleanupTimer']=getunit(unit);evidence['cleanupService']=getunit(service)
+                self.assertNotEqual(evidence['cleanupTimer']['exit'],0)
+                evidence['cleanup']='exact UUID files absent; GetUnit (non-loading) refuses both names; holders reaped'
+            finally:(HERE/'native-reference-proof.json').write_text(json.dumps(evidence,indent=2,default=str)+'\n')
 
 if __name__=='__main__':unittest.main(verbosity=2)

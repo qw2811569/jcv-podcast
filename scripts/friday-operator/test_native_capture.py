@@ -283,12 +283,47 @@ class NativeCaptureTests(unittest.TestCase):
         config={"repo":"/fixture","owner":{"name":"owner","uid":1001,"gid":1001},
                 "home":"/home/owner"}
         reader=capture_mod._RealReader(config,injected,{})
-        props,pins,timers,services=reader._units({})
+        props,pins,timers,services,_epoch=reader._units({})
         self.assertEqual(len(calls),1)
         self.assertIn("jcv-podcast@recording-preflight.service",calls[0][2])
         self.assertEqual(props["jcv-podcast-lane-health.timer"],missing)
         self.assertEqual((pins,timers),({},{}))
         self.assertFalse(services["recording-preflight"]["active"])
+
+    def test_real_reader_presents_cached_fragment_of_held_unit_as_named_absent(self):
+        with tempfile.TemporaryDirectory(dir="/tmp") as td:
+            gone=str(Path(td)/"jcv-podcast-friday-cards-deadline.timer")
+            held={key:"" for key in collector.PROPS}
+            held.update(LoadState="loaded",ActiveState="inactive",SubState="dead",UnitFileState="enabled",
+                        FragmentPath=gone,Result="success")
+            missing={key:"" for key in collector.PROPS}
+            missing.update(LoadState="not-found",ActiveState="inactive",SubState="dead",MainPID="0",Result="success")
+            def observe(owner,home,names):
+                units={name:dict(missing) for name in names}
+                units["jcv-podcast-friday-cards-deadline.timer"]=dict(held)
+                return {"schema":"friday-native-owner-observer/v1","owner":":1.7","units":units,
+                        "environment":{"jcv-podcast-friday-cards-deadline.timer":[]},
+                        "discovered":list(names),"calls":"read-only"}
+            injected=types.SimpleNamespace(Capture=collector.Capture,Refused=collector.Refused,collector=collector,
+                guard=guard,native_systemd=types.SimpleNamespace(observe_owner_units=observe))
+            reader=capture_mod._RealReader({"repo":"/fixture","owner":{"name":"o","uid":1001,"gid":1001},
+                                            "home":"/home/o"},injected,{})
+            catalog={}
+            props,_,timers,_,epoch=reader._units(catalog)
+            self.assertEqual(catalog,{"unit:"+gone:{"type":"ABSENT"}})
+            self.assertEqual(epoch,":1.7")
+            Path(gone).write_text("[Timer]\n")
+            with self.assertRaisesRegex(collector.Refused,"UNIT_FRAGMENT_UNOBSERVED"):
+                reader._units({})
+
+    def test_real_reader_propagates_truthful_unit_not_loaded_refusal(self):
+        def observe(owner,home,names): raise native_systemd.Refused("UNIT_NOT_LOADED")
+        injected=types.SimpleNamespace(Capture=collector.Capture,Refused=collector.Refused,collector=collector,
+            guard=guard,native_systemd=types.SimpleNamespace(observe_owner_units=observe))
+        reader=capture_mod._RealReader({"repo":"/fixture","owner":{"name":"o","uid":1001,"gid":1001},
+                                        "home":"/home/o"},injected,{})
+        with self.assertRaisesRegex(collector.Refused,"^UNIT_NOT_LOADED$"):
+            reader._units({})
 
     def test_named_parent_only_reads_directory_identity_and_refuses_symlinks(self):
         with tempfile.TemporaryDirectory(dir="/tmp") as td:
@@ -455,8 +490,12 @@ class NativeCaptureTests(unittest.TestCase):
             reader._metadata=lambda: metadata.append(True) or cfg["identity"]
             pins={"manifest":H64,"config":"c"*64}
             timers={x:{"enabled":True,"active":False,"lastTrigger":"n/a"} for x in LANES}
-            reader._units=lambda catalog: ({"fixture":{"ControlGroup":""}},
-                {x:dict(pins) for x in LANES},timers,{x:{"active":False} for x in LANES})
+            epochs=[]
+            def units(catalog):
+                epochs.append(":1.9")
+                return ({"fixture":{"ControlGroup":""}},{x:dict(pins) for x in LANES},timers,
+                        {x:{"active":False} for x in LANES},epochs[-1])
+            reader._units=units
             reader._shared_peer=lambda: ({"check":"PASS",**cfg["shared"]},[])
             reader._audit=lambda props: audits.append(copy.deepcopy(props)) or ([],[],{})
             def phase_for(head):
@@ -493,6 +532,15 @@ class NativeCaptureTests(unittest.TestCase):
             got2=reader.read(phase_for(second_head),{})
             self.assertEqual((got2["snapshot"]["source"]["pins"],len(audits)),(2,4))
             self.assertNotEqual(got["snapshot"]["source"],got2["snapshot"]["source"])
+            # A user-manager restart between the two complete samples changes
+            # its unique bus name even if every property happens to match.
+            calls=iter((":1.9",":1.42"))
+            def restarted(catalog):
+                return ({"fixture":{"ControlGroup":""}},{x:dict(pins) for x in LANES},timers,
+                        {x:{"active":False} for x in LANES},next(calls))
+            reader._units=restarted
+            with self.assertRaisesRegex(contracts.Refused,"^CAPTURE_RACE$"):
+                reader.read(phase_for(second_head),{})
 
     def test_audit_gap_is_public_and_clears_both_coverage_claims(self):
         reader=object.__new__(capture_mod._RealReader)
