@@ -5,8 +5,11 @@ from dataclasses import FrozenInstanceError
 import hashlib
 import importlib.util
 import json
+import io
+import os
 from pathlib import Path
 import sys
+import tarfile
 import tempfile
 import types
 import unittest
@@ -114,6 +117,17 @@ class PureBindingTests(unittest.TestCase):
         self.assertEqual(request["planFileSha256"], "a" * 64)
         self.assertEqual(request["plan"]["reviewed_plan_sha"], "4" * 64)
 
+    def test_cli_whole_envelope_normalizes_only_the_plan(self):
+        pdata = trust._plan_data(self.plan, contracts)
+        raw = json.dumps({"release": "SYNTHETIC-R1", "plan": pdata},
+                         sort_keys=True, separators=(",", ":")).encode()
+        self.assertEqual(trust._plan_envelope(raw, "SYNTHETIC-R1", contracts), pdata)
+        self.assertNotEqual(hashlib.sha256(raw).hexdigest(), guard._digest(pdata))
+        for changed in ({"release": "OTHER", "plan": pdata}, pdata,
+                        {"release": "SYNTHETIC-R1", "plan": {**pdata, "extra": True}}):
+            with self.subTest(changed=changed), self.assertRaises(operator.Refused):
+                trust._plan_envelope(json.dumps(changed).encode(), "SYNTHETIC-R1", contracts)
+
     def test_duplicate_nonfinite_and_bool_json_refusal(self):
         for raw, code in [(b'{"x":1,"x":2}', "DUPLICATE_JSON_KEY"),
                           (b'{"x":NaN}', "NONFINITE_JSON")]:
@@ -182,15 +196,65 @@ class CustodyTests(unittest.TestCase):
                                  "sha256": hashlib.sha256(b"").hexdigest()}, Path("/root/vault"), contracts)
 
     def test_root_owned_no_follow_reader_detects_witness_drift(self):
-        with tempfile.TemporaryDirectory(dir="/root") as directory:
+        # This suite is deliberately runnable by a developer UID.  Such a UID
+        # exercises the real refusal branch rather than pretending to be root.
+        parent = HERE if os.geteuid() == 0 else None
+        with tempfile.TemporaryDirectory(dir=parent) as directory:
             path = Path(directory) / "evidence"
             path.write_bytes(b"one")
             path.chmod(0o600)
+            if os.geteuid() != 0:
+                with self.assertRaisesRegex(operator.Refused, "CUSTODY_WRITABLE_OR_NOT_ROOT"):
+                    trust._read_regular(path, contracts)
+                return
             raw, first = trust._read_regular(path, contracts)
             self.assertEqual(raw, b"one")
             path.write_bytes(b"two")
             _, second = trust._read_regular(path, contracts)
             self.assertNotEqual(first, second)
+
+    def test_streamed_complete_git_archive_and_tampering(self):
+        contents = {"a.txt": b"alpha", "bin/run": b"#!/bin/sh\n", "link": b"a.txt"}
+        rows = {}
+        for name, raw in contents.items():
+            mode = "120000" if name == "link" else ("100755" if name == "bin/run" else "100644")
+            rows[name] = {"path": name, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest(),
+                          "mode": mode, "type": "blob",
+                          "blob": hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()}
+        def archive_bytes(changed=False):
+            output = io.BytesIO()
+            with tarfile.open(fileobj=output, mode="w:gz") as archive:
+                for name, raw in contents.items():
+                    info = tarfile.TarInfo(name)
+                    if name == "link":
+                        info.type, info.linkname, info.mode = tarfile.SYMTYPE, "a.txt", 0o777
+                        archive.addfile(info)
+                    else:
+                        body = b"TAMPER" if changed and name == "a.txt" else raw
+                        info.size, info.mode = len(body), (0o755 if name == "bin/run" else 0o644)
+                        archive.addfile(info, io.BytesIO(body))
+            return output.getvalue()
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "source.tar.gz"
+            original_open = trust._open_regular
+            def private_open(p, _contracts, *, expected=None, maximum=None):
+                stream = open(p, "rb")
+                st = os.fstat(stream.fileno())
+                return stream, (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns,
+                                st.st_mode, st.st_uid, st.st_gid)
+            trust._open_regular = private_open
+            try:
+                for changed in (False, True):
+                    raw = archive_bytes(changed)
+                    path.write_bytes(raw)
+                    ref = {"path": str(path), "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+                    if changed:
+                        with self.assertRaisesRegex(operator.Refused, "ARTIFACT_(CONTENT_MISMATCH|MEMBER_SIZE)"):
+                            trust._verify_artifact(ref, Path(directory), rows, contracts, {})
+                    else:
+                        trust._verify_artifact(ref, Path(directory), rows, contracts, {})
+            finally:
+                trust._open_regular = original_open
 
 
 if __name__ == "__main__":

@@ -9,6 +9,7 @@ from pathlib import Path
 import tempfile
 import types
 import unittest
+from unittest import mock
 import sys
 
 HERE = Path(__file__).resolve().parent
@@ -191,6 +192,32 @@ class NativeCaptureTests(unittest.TestCase):
             self.assertEqual(rows["file"]["uid"], root.stat().st_uid)
             self.assertEqual(rows["link"]["target"], "file")
             self.assertEqual(rows["empty"]["type"], "directory")
+
+    def test_row_does_not_lie_that_permission_failure_is_absent(self):
+        fake = types.SimpleNamespace(inventory=mock.Mock(side_effect=PermissionError()))
+        with self.assertRaises(PermissionError):
+            capture_mod._row("/private", fake)
+
+    def test_git_preflight_accepts_executable_sample_but_rejects_real_hook(self):
+        with tempfile.TemporaryDirectory(dir="/tmp") as td:
+            repo=Path(td); (repo/".git/hooks").mkdir(parents=True)
+            (repo/".git/config").write_text("[core]\n\trepositoryformatversion = 0\n")
+            sample=repo/".git/hooks/pre-commit.sample"; sample.write_text("#!/bin/sh\n"); sample.chmod(0o755)
+            cfg={"repo":str(repo),"home":td,"owner":{"name":"n","uid":1,"gid":1}}
+            reader=capture_mod._RealReader(cfg,contracts,{})
+            reader._git_preflight()
+            hook=repo/".git/hooks/pre-commit"; hook.write_text("#!/bin/sh\n"); hook.chmod(0o755)
+            with self.assertRaisesRegex(collector.Refused,"GIT_HOOKS_ACTIVE"):
+                reader._git_preflight()
+
+    def test_git_preflight_rejects_filter_before_helper_execution(self):
+        with tempfile.TemporaryDirectory(dir="/tmp") as td:
+            repo=Path(td); (repo/".git/hooks").mkdir(parents=True)
+            (repo/".git/config").write_text('[filter "bad"]\n\tclean = /tmp/helper\n')
+            cfg={"repo":str(repo),"home":td,"owner":{"name":"n","uid":1,"gid":1}}
+            reader=capture_mod._RealReader(cfg,contracts,{})
+            with self.assertRaisesRegex(collector.Refused,"GIT_HELPER_CONFIGURED"):
+                reader._git_preflight()
 
 
 if __name__ == "__main__":

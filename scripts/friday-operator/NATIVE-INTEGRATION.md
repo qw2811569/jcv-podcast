@@ -168,3 +168,16 @@ Declared transition field scope: guard-acquire updates lease plus exact own kern
 `load_host_config(*, contracts)` receives root's identical contracts explicitly so failures can use canonical Refused without importing adapter. All public constructor/method exceptions remain static, no private raw values.
 
 Dispatch decision: Pi r3 explicitly states the sealed-intent accessor is the sole remaining shared-interface blocker and this minimum fix closes it. Root applied precisely that accessor above; no schema/policy rewrite or extra factory. Original Pi verdict remains REJECT-before-this-fix, not relabelled as unconditional ACCEPT. Root accepts the specified mechanical resolution for code dispatch; final implemented modules and root integration still undergo source/test review.
+
+
+## 11. Fixed native systemd job helper import closure
+
+Root adds one actual implementation import, native_systemd.py (not an external factory), pinned with all native sources and loaded from the SAME bootstrap-verified bytes. API:
+
+`run_timer_job(owner, home, operation, unit, before, *, timeout_sec=30) -> JSON proof`
+
+operation is StartUnit or StopUnit; unit is a bounded timer name, root closed-action validator further restricts it to the eleven approved lane timers. owner is exact nonzero uid/gid/name config; home physical. Parent drops to that actual account with minimal environment/groups and launches only the same sealed verified helper bytes, no caller code/runner. On the SAME sd-bus connection: subscribe/register JobNew/JobRemoved before call, invoke Manager.StartUnit/StopUnit with mode fail, match returned job object/id/unit and successful JobRemoved result, reject another same-unit job, bound wait, collect two identical exact unit property readbacks while draining messages. Return exact keys schema,operation,unit,jobPath,jobId,result,properties,pid,startTicks,sourceSha256,foreignJobs; result done only with own matching job and no foreign same-unit jobs. Actual properties use canonical collector.PROPS string values; before is exact previous properties. No whole fresh Capture is returned/adopted. It never stops a service.
+
+Implementation may use stdlib ctypes libsystemd (root-owned distro library) in the nonzero child; no new pip/system dependency or sudo. Manager/JobRemoved source policy follows official systemd API: https://www.freedesktop.org/software/systemd/man/257/org.freedesktop.systemd1.html . Missing bus/library/timeout emits static failure, never fake done. Tests use explicit synthetic bus callbacks for causal ordering/failure and actual nonzero child when possible; root separately verifies native private timer then D1, does not claim mocks prove systemd.
+
+`source.exports` is the exact full Git blob/link row count of the sealed source artifact (source.rows). Runtime pin count remains source.pins and current snapshot.sourceDigest hashes the path->SHA256 map of the CURRENT runtime-manifest files, verified against live/index/HEAD. Full artifact and current runtime closure are distinct.

@@ -13,18 +13,18 @@
     },
     {
       "path": "native_trust.py",
-      "bytes": 33428,
-      "sha256": "88fd9a0d52512991e8db94654be175e6ddf49577c49572b52f2e2df9e5decae0"
+      "bytes": 43536,
+      "sha256": "6ca4fe20cbaa1bda3eacfbfc5870dd5f813802f7a9004b11111cd171151f531b"
     },
     {
       "path": "native_capture.py",
-      "bytes": 16898,
-      "sha256": "32532357639ad0225cdceda3d5136275961213720e980fcb463a812850536c92"
+      "bytes": 32398,
+      "sha256": "2ad3c74743ee67241557aecf1e613fea2d354600fffa3b8647d997a89141278d"
     },
     {
       "path": "native_transaction.py",
-      "bytes": 19325,
-      "sha256": "30eaa9887b97d76f70bafd218333cf0f25a7dc5b79337f8329cc1c6469ce3e6f"
+      "bytes": 25814,
+      "sha256": "608e5a9f23d9eca08aae38c7e722141e23b1cdeb02b708ee0a817a6892238ed2"
     }
   ],
   "sourceManifest": "SOURCE.json",

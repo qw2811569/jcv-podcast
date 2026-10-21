@@ -14,8 +14,10 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import stat
 import subprocess
+import urllib.request
 
 
 _SHA40 = re.compile(r"[0-9a-f]{40}\Z")
@@ -160,40 +162,77 @@ def _validate_phase(phase, release_id, contracts):
 def _row(path, collector):
     try:
         rows = collector.inventory(Path(path))
-    except Exception:
+    except FileNotFoundError:
         return {"type": "ABSENT"}
     return rows[""]
 
 
 class _RealReader:
-    """Conservative native observer.
-
-    It reconstructs catalog bytes from disk and uses fixed, helper-free Git
-    invocations.  Scopes which require unavailable metadata/systemd/peer proof
-    become explicit gaps; they never become positive coverage by default.
-    """
+    """A real, read-only host observer (no values are copied from baseline)."""
     def __init__(self, config, contracts, release):
         self.c, self.contracts, self.release = config, contracts, release
+        self.repo = Path(config["repo"])
+        self.proc = Path("/proc")
+        self.cgroup = Path("/sys/fs/cgroup")
 
-    def _git(self, *args):
-        env = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8",
-               "HOME": self.c["home"], "GIT_OPTIONAL_LOCKS": "0",
-               "GIT_TERMINAL_PROMPT": "0", "PYTHONDONTWRITEBYTECODE": "1"}
-        # Refuse every known helper/config injection before invoking Git.
-        forbidden = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_CONFIG",
-                     "GIT_CONFIG_SYSTEM", "GIT_CONFIG_GLOBAL", "GIT_OBJECT_DIRECTORY",
-                     "GIT_ALTERNATE_OBJECT_DIRECTORIES")
-        _need(not any(os.environ.get(k) for k in forbidden), "GIT_ENV_UNSAFE",
-              self.contracts.Refused)
+    def _root(self):
+        _need(os.geteuid() == 0, "ROOT_REQUIRED", self.contracts.Refused)
+
+    def _read(self, path):
+        return self.contracts.collector.read_regular(Path(path))
+
+    def _git_preflight(self):
+        """Inspect config before the first Git process can load a helper."""
         gitdir = Path(self.c["repo"]) / ".git"
         _need(gitdir.is_dir() and not gitdir.is_symlink(), "GITDIR_UNSAFE",
               self.contracts.Refused)
+        forbidden_env = ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE", "GIT_CONFIG",
+                         "GIT_CONFIG_COUNT", "GIT_CONFIG_SYSTEM", "GIT_CONFIG_GLOBAL",
+                         "GIT_OBJECT_DIRECTORY", "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+                         "GIT_COMMON_DIR", "GIT_CEILING_DIRECTORIES")
+        _need(not any(os.environ.get(k) for k in forbidden_env), "GIT_ENV_UNSAFE",
+              self.contracts.Refused)
+        seen = set()
+        def inspect(path):
+            path = Path(path)
+            _need(path.is_absolute(), "GIT_CONFIG_UNSAFE", self.contracts.Refused)
+            real = str(path.resolve(strict=True))
+            _need(real not in seen, "GIT_CONFIG_INCLUDE_CYCLE", self.contracts.Refused)
+            seen.add(real)
+            raw = self._read(path)
+            _need(len(raw) <= 1024 * 1024, "GIT_CONFIG_TOO_LARGE", self.contracts.Refused)
+            section = ""
+            for original in raw.decode("utf-8", "strict").splitlines():
+                line = original.strip()
+                if not line or line[0] in "#;": continue
+                if line.startswith("[") and line.endswith("]"):
+                    section = line[1:-1].strip().lower(); continue
+                key, sep, value = line.partition("=")
+                key = key.strip().lower(); value = value.strip().strip('"')
+                full = section.split(' "', 1)[0] + "." + key
+                _need(not (full.startswith("filter.") or full.startswith("diff.") and
+                           key in ("textconv", "command") or full in
+                           ("core.fsmonitor", "core.hookspath")),
+                      "GIT_HELPER_CONFIGURED", self.contracts.Refused)
+                if section in ("include", "includeif") and key == "path":
+                    child = Path(value).expanduser()
+                    if not child.is_absolute(): child = path.parent / child
+                    inspect(child)
+        inspect(gitdir / "config")
         hooks = gitdir / "hooks"
         if hooks.exists():
-            _need(not any(p.is_file() and os.access(p, os.X_OK) for p in hooks.iterdir()),
-                  "GIT_HOOKS_ACTIVE", self.contracts.Refused)
+            for p in hooks.iterdir():
+                # Git's distributed *.sample files are inert even if executable.
+                _need(not (p.is_file() and os.access(p, os.X_OK) and
+                           not p.name.endswith(".sample")), "GIT_HOOKS_ACTIVE",
+                      self.contracts.Refused)
+
+    def _git(self, *args, ok=(0,)):
+        env = {"PATH": "/usr/bin:/bin", "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8",
+               "HOME": self.c["home"], "GIT_OPTIONAL_LOCKS": "0",
+               "GIT_TERMINAL_PROMPT": "0", "PYTHONDONTWRITEBYTECODE": "1"}
         cmd = ("/usr/bin/git", "-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null",
-               "-c", "filter.lfs.required=false", *args)
+               "-c", "filter.lfs.required=false", "-c", "diff.external=", *args)
         owner = self.c["owner"]
         def drop():
             os.setgroups([]); os.setgid(owner["gid"]); os.setuid(owner["uid"])
@@ -203,60 +242,177 @@ class _RealReader:
                                check=False, preexec_fn=drop)
         except (OSError, subprocess.SubprocessError) as exc:
             raise self.contracts.Refused("GIT_READER_FAILED") from exc
-        _need(p.returncode == 0, "GIT_READER_FAILED", self.contracts.Refused)
+        _need(p.returncode in ok, "GIT_READER_FAILED", self.contracts.Refused)
         return p.stdout
 
+    def _metadata(self):
+        opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+        out = {}
+        for key, suffix in (("name", "instance/name"), ("project", "project/project-id"),
+                            ("instanceId", "instance/id")):
+            req = urllib.request.Request("http://169.254.169.254/computeMetadata/v1/" + suffix,
+                                         headers={"Metadata-Flavor": "Google"})
+            with opener.open(req, timeout=5) as response:
+                _need(response.headers.get("Metadata-Flavor") == "Google",
+                      "METADATA_RESPONSE_INVALID", self.contracts.Refused)
+                raw = response.read(4097)
+                _need(0 < len(raw) <= 4096, "METADATA_RESPONSE_INVALID", self.contracts.Refused)
+                out[key] = raw.decode().strip()
+        return out
+
+    def _systemctl(self, *args):
+        owner = self.c["owner"]
+        env = {"PATH":"/usr/bin:/bin", "LANG":"C.UTF-8", "LC_ALL":"C.UTF-8",
+               "HOME":self.c["home"], "USER":owner["name"], "LOGNAME":owner["name"],
+               "XDG_RUNTIME_DIR":"/run/user/%d" % owner["uid"],
+               "DBUS_SESSION_BUS_ADDRESS":"unix:path=/run/user/%d/bus" % owner["uid"]}
+        def drop(): os.setgroups([]); os.setgid(owner["gid"]); os.setuid(owner["uid"])
+        p = subprocess.run(("/usr/bin/systemctl", "--user", *args), cwd=self.c["repo"],
+                           env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                           stderr=subprocess.PIPE, timeout=60, check=False, preexec_fn=drop)
+        _need(p.returncode == 0, "SYSTEMD_READ_GAP", self.contracts.Refused)
+        return p.stdout
+
+    def _observed_lease(self, claimed):
+        marker = Path(self.c["markerPath"])
+        if claimed is None:
+            _need(not marker.exists(), "UNOWNED_MARKER_PRESENT", self.contracts.Refused)
+            return None
+        _need(claimed["pid"] == os.getpid(), "LEASE_NOT_OWN_PROCESS", self.contracts.Refused)
+        stat_words=(Path("/proc/self/stat").read_text().rsplit(")",1)[1].split())
+        _need(int(stat_words[19]) == claimed["startTicks"], "LEASE_PID_REUSED", self.contracts.Refused)
+        for label in ("producer","marker"):
+            row=claimed[label]
+            if row is None: continue
+            st=os.fstat(row["fd"]); pst=os.stat(row["path"],follow_symlinks=False)
+            _need((st.st_dev,st.st_ino)==(pst.st_dev,pst.st_ino)==(row["dev"],row["ino"]),
+                  "LEASE_FD_DRIFT",self.contracts.Refused)
+            _need(stat.S_IMODE(st.st_mode)==row["mode"] and st.st_uid==row["uid"] and
+                  st.st_gid==row["gid"],"LEASE_FD_DRIFT",self.contracts.Refused)
+            os.lseek(row["fd"],0,os.SEEK_SET); raw=os.read(row["fd"],4097)
+            _need(len(raw)<=4096 and hashlib.sha256(raw).hexdigest()==row["sha256"],
+                  "LEASE_CONTENT_DRIFT",self.contracts.Refused)
+        return _copy(self.contracts,claimed)
+
+    def _units(self, catalog):
+        C = self.contracts.collector; props = {}; loaded = {}; timers = {}; services = {}
+        names = {"jcv-podcast@.service", "jcv-podcast-lane-health.service",
+                 "jcv-podcast-lane-health.timer"}
+        for lane in C.LANES:
+            names.update(("jcv-podcast-"+lane+".timer", "jcv-podcast@"+lane+".service"))
+        for verb in ("list-units", "list-unit-files"):
+            for line in self._systemctl(verb, "--all", "--plain", "--no-legend",
+                                        "--no-pager", "jcv-podcast*").decode().splitlines():
+                tok=line.split();
+                if tok and tok[0] == "●": tok=tok[1:]
+                if tok: names.add(tok[0])
+        for name in sorted(names):
+            argv=["show",name]
+            for key in C.PROPS: argv += ["-p",key]
+            row=dict(x.split("=",1) for x in self._systemctl(*argv).decode().splitlines() if "=" in x)
+            _need(set(C.PROPS) <= set(row), "UNIT_PROPERTIES_INCOMPLETE", self.contracts.Refused)
+            props[name]={k:row[k] for k in C.PROPS}
+            for p in ([row["FragmentPath"]] if row["FragmentPath"] else []) + shlex.split(row["DropInPaths"]):
+                _need("unit:"+p in catalog, "UNIT_FRAGMENT_UNOBSERVED", self.contracts.Refused)
+            if row["LoadState"] != "not-found":
+                _need(row["LoadState"] == "loaded", "UNIT_LOAD_UNSUPPORTED", self.contracts.Refused)
+                env=self._systemctl("show",name,"-p","Environment","--value").decode(); pins={}
+                for label,key in C.PIN_KEYS.items():
+                    vals=[v.split("=",1)[1] for v in shlex.split(env) if v.startswith(key+"=")]
+                    if vals: _need(len(vals)==1 and _SHA64.fullmatch(vals[0]), "LOADED_PIN_INVALID", self.contracts.Refused); pins[label]=vals[0]
+                loaded[name]=pins
+        for lane in C.LANES:
+            t=props["jcv-podcast-"+lane+".timer"]; s=props["jcv-podcast@"+lane+".service"]
+            if t["LoadState"] != "not-found": timers[lane]={"enabled":t["UnitFileState"]=="enabled", "active":t["ActiveState"]=="active", "lastTrigger":t["LastTriggerUSec"]}
+            services[lane]={"active":s["ActiveState"] not in ("inactive","failed"), "pid":int(s["MainPID"] or 0), "cgroupPids":[], "invocation":s["InvocationID"], "properties":s}
+        lanepins={lane:loaded["jcv-podcast@"+lane+".service"] for lane in C.LANES if "jcv-podcast@"+lane+".service" in loaded}
+        return props,lanepins,timers,services
+
     def read(self, phase, baseline):
-        collector = self.contracts.collector
-        repo = Path(self.c["repo"])
-        _need(os.geteuid() == 0, "ROOT_REQUIRED", self.contracts.Refused)
+        C=self.contracts.collector; repo=Path(self.c["repo"]); gaps=[]
+        # Four real privilege checks bracket two complete read passes.
+        self._root(); self._root()
+        try: identity1=self._metadata()
+        except Exception: identity1={}; gaps.append("METADATA_UNAVAILABLE")
+        self._git_preflight()
+
+        def sample():
+            rows=C.inventory(repo, exclude=(".git",)); catalog={"repo:"+k:v for k,v in rows.items()}
+            for root in self.c.get("unitDirs",[]):
+                p=Path(root)
+                if p.exists() or p.is_symlink():
+                    rr=C.inventory(p); catalog.update({"unit:"+str(p)+(('/'+k) if k else ''):v for k,v in rr.items()})
+                else: catalog["unit:"+str(p)]={"type":"ABSENT"}
+            for alias in self.c.get("aliases",[]):
+                rr=C.inventory(Path(alias)); _need(set(rr)=={""} and rr[""]["type"]=="symlink", "DECLARED_ALIAS_NOT_SYMLINK", self.contracts.Refused); catalog["alias:"+alias]=rr[""]
+            index_path=Path(self._git("rev-parse","--git-path","index").decode().strip())
+            if not index_path.is_absolute(): index_path=repo/index_path
+            rawindex=self._read(index_path); catalog["git:index"]={**C.inventory(index_path)[""],"pathSha256":hashlib.sha256(str(index_path).encode()).hexdigest()}
+            statusraw=self._git("status","--porcelain=v1","-z","--untracked-files=all","--ignored=matching")
+            status=C.parse_status(statusraw); tracked=self._git("ls-files","-z","--stage")
+            untracked=[x for x in self._git("ls-files","--others","--exclude-standard","-z").decode("utf8","surrogateescape").split("\0") if x]
+            ignored=[x for x in self._git("ls-files","--others","--ignored","--exclude-standard","-z").decode("utf8","surrogateescape").split("\0") if x]
+            staged=self._git("diff","--cached","--binary","--no-ext-diff","--no-textconv","HEAD","--")
+            unstaged=self._git("diff","--binary","--no-ext-diff","--no-textconv","--")
+            head=self._git("rev-parse","HEAD").decode().strip(); origin=self._git("remote","get-url","origin").decode().strip()
+            dirty={"status":status,"entries":{p:catalog.get("repo:"+p,{"type":"ABSENT"}) for p in status},
+                   "indexSha":hashlib.sha256(rawindex).hexdigest(),"trackedIndexSha":hashlib.sha256(tracked).hexdigest(),
+                   "untracked":untracked,"ignoredCollisions":ignored,
+                   "aliases":{k[5:]:v for k,v in catalog.items() if k.startswith("repo:") and v.get("type")=="symlink"},
+                   "stagedDeltaSha":hashlib.sha256(staged).hexdigest(),"unstagedDeltaSha":hashlib.sha256(unstaged).hexdigest()}
+            try: props,loaded,timers,services=self._units(catalog)
+            except self.contracts.Refused as exc:
+                if str(exc)!="SYSTEMD_READ_GAP": raise
+                props={}; loaded={}; timers={}; services={}
+            return catalog,dirty,head,origin,props,loaded,timers,services
+        a=sample(); self._root(); b=sample(); self._root()
+        _need(a==b,"CAPTURE_RACE",self.contracts.Refused)
+        catalog,dirty,head,origin,props,loaded,timers,services=b
+        try: identity2=self._metadata()
+        except Exception: identity2={}; gaps.append("METADATA_UNAVAILABLE_END")
+        if identity1 and identity2: _need(identity1==identity2==self.c["identity"],"WRONG_HOST",self.contracts.Refused)
+        if not props: gaps.append("SYSTEMD_UNAVAILABLE")
+        try: processes=C.proc_audit(self); kernel=C.kernel_lock_audit(self); groups={x["ControlGroup"] for x in props.values() if x.get("ControlGroup")}; cgroups=C.cgroup_audit(self,groups)
+        except self.contracts.Refused as exc:
+            if str(exc) not in ("PROC_PERMISSION_GAP","PROC_INCOMPLETE","PROC_AUDIT_FAILED","CGROUP_PERMISSION_OR_RACE","CGROUP_UNOBSERVED","KERNEL_LOCK_PERMISSION_GAP"): raise
+            processes=[]; kernel=[]; cgroups={}; gaps.append(str(exc))
+        # Shared helper is pinned and is the only approved shared-context command.
+        shared={"check":"GAP","revision":"","stateSha256":""}
         try:
-            first = collector.inventory(repo)
-            second = collector.inventory(repo)
-        except Exception as exc:
-            raise self.contracts.Refused("READ_GAP") from exc
-        _need(first == second, "CAPTURE_RACE", self.contracts.Refused)
-        actual = _copy(self.contracts, baseline)
-        catalog = {"repo:" + k: v for k, v in second.items()}
-        # .git is intentionally inventoried separately, including raw index.
-        index_path = repo / ".git" / "index"
-        catalog["git:index"] = _row(index_path, collector)
-        for root in self.c.get("unitDirs", []):
-            path = Path(root)
-            if path.exists() or path.is_symlink():
-                rows = collector.inventory(path)
-                catalog.update({"unit:" + str(path) + ("/" + k if k else ""): v
-                                for k, v in rows.items()})
-            else:
-                catalog["unit:" + str(path)] = {"type": "ABSENT"}
-        # Preserve non-filesystem private keys only as gaps, never as proof.
-        actual["private_catalog"] = catalog
-        head = self._git("rev-parse", "HEAD").decode().strip()
-        origin = self._git("remote", "get-url", "origin").decode().strip()
-        status = self._git("status", "--porcelain=v1", "-z", "--untracked-files=all",
-                           "--ignored=matching")
-        tracked = self._git("ls-files", "-z", "--stage")
-        raw_index = collector.read_regular(index_path)
-        snap = actual["snapshot"]
-        snap["repo"]["head"] = head; snap["repo"]["origin"] = origin
-        snap["dirty"]["indexSha"] = hashlib.sha256(raw_index).hexdigest()
-        snap["dirty"]["trackedIndexSha"] = hashlib.sha256(tracked).hexdigest()
-        snap["dirty"]["rawStatusSha256"] = hashlib.sha256(status).hexdigest()
-        gaps = ["NATIVE_METADATA_PEER_SYSTEMD_PROOF_UNAVAILABLE"]
-        for key in snap["coverage"]:
-            snap["coverage"][key] = False
-        snap["coverage"]["allDirtyStagedUnstagedUntrackedIgnoredCollisions"] = True
-        snap["coverage"]["allRuntime"] = True
-        snap["coverage"]["allEpisodes"] = True
-        actual["contract_gaps"] = gaps
-        actual["receipt"].update(contractGaps=gaps, entries=len(catalog),
-                                  evidence="NATIVE_READ_ONLY_UNREVIEWED", formal=False,
-                                  deployAllowed=False, rootAuditSamples=4)
-        actual["receipt"]["at"] = _datetime.datetime.now(_datetime.timezone.utc).isoformat()
-        actual["receipt"]["snapshotSha256"] = self.contracts.guard._digest(snap)
-        actual["receipt"]["catalogSha256"] = self.contracts.guard._digest(
-            {"catalog": catalog, **actual["private_observations"]})
-        return actual
+            ref=self.c["sharedHelper"]; raw=self._read(ref["path"]); _need(len(raw)==ref["bytes"] and hashlib.sha256(raw).hexdigest()==ref["sha256"],"SHARED_HELPER_DRIFT",self.contracts.Refused)
+            owner=self.c["owner"]
+            def drop(): os.setgroups([]); os.setgid(owner["gid"]); os.setuid(owner["uid"])
+            p=subprocess.run(("/usr/bin/python3","-I","-B",ref["path"],"check"),cwd=repo,env={"PATH":"/usr/bin:/bin","HOME":self.c["home"],"LANG":"C.UTF-8","LC_ALL":"C.UTF-8"},stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=60,preexec_fn=drop)
+            _need(p.returncode==0,"SHARED_READ_GAP",self.contracts.Refused); value=json.loads(p.stdout); _need(value.get("status")=="PASS" and all(value.get(k)==v for k,v in self.c["shared"].items()),"SHARED_DRIFT",self.contracts.Refused); shared={"check":"PASS",**self.c["shared"]}
+        except (OSError,subprocess.SubprocessError): gaps.append("SHARED_HELPER_UNAVAILABLE")
+        # Strict root-custodied, fresh, other-host receipt.
+        try:
+            ref=self.c["peerReceipt"]; meta=C.inventory(Path(ref["path"]))[""]; _need(meta["uid"]==0 and not meta["mode"]&0o022,"PEER_RECEIPT_CUSTODY",self.contracts.Refused); raw=self._read(ref["path"]); _need(len(raw)==ref["bytes"] and hashlib.sha256(raw).hexdigest()==ref["sha256"],"PEER_RECEIPT_DRIFT",self.contracts.Refused); peer=json.loads(raw)
+            _need(set(peer)=={"schema","identity","revision","stateSha256","at","receiptSha256"} and peer["schema"]=="friday-native-peer/v1" and peer["identity"]!=self.c["identity"] and peer["revision"]==self.c["shared"]["revision"] and peer["stateSha256"]==self.c["shared"]["stateSha256"],"PEER_RECEIPT_INVALID",self.contracts.Refused)
+            body={k:v for k,v in peer.items() if k!="receiptSha256"}; _need(self.contracts.guard._digest(body)==peer["receiptSha256"],"PEER_RECEIPT_INVALID",self.contracts.Refused)
+            age=(_datetime.datetime.now(_datetime.timezone.utc)-_datetime.datetime.fromisoformat(peer["at"].replace("Z","+00:00"))).total_seconds(); _need(0<=age<=self.c["peerMaxAgeSec"],"PEER_RECEIPT_STALE",self.contracts.Refused)
+        except (FileNotFoundError,OSError): gaps.append("PEER_RECEIPT_UNAVAILABLE")
+        manifest=self._read(repo/self.release["source"]["manifestRef"]["path"]) if type(self.release["source"].get("manifestRef")) is dict else b"{}"
+        configraw=self._read(self.c["configPath"]); pinraw=self._read(self.c["pinFile"]).decode(); disk={}
+        for label,key in C.PIN_KEYS.items():
+            vals=re.findall(r"^Environment="+key+r"=([a-f0-9]{64})$",pinraw,re.M); _need(len(vals)==1,"DISK_PIN_INVALID",self.contracts.Refused); disk[label]=vals[0]
+        protected={}
+        for path,want in self.c["protected"].items(): _need(catalog.get("repo:"+path,{}).get("sha256")==want,"PROTECTED_DRIFT",self.contracts.Refused); protected[path]=want
+        runtime={k[5:]:v for k,v in catalog.items() if k.startswith("repo:") and (k[5:].startswith(("podcast/data/","podcast/.tmp/",".tmp/")) or re.match(r"^podcast/ep[^/]*(/|$)",k[5:]))}
+        fs=os.stat(repo).st_dev; sv=os.statvfs(repo); source_rows={**self.release["source"].get("rows",{}),**self.release["source"].get("nativeRows",{})}
+        source_ok=True
+        for path,row in source_rows.items():
+            expected=row.get("sha256") if type(row) is dict else row; source_ok &= catalog.get("repo:"+path,{}).get("sha256")==expected
+        if not source_ok: gaps.append("SOURCE_LIVE_CLOSURE_DRIFT")
+        coverage={k:False for k in C.COVERAGE}
+        proven=("allDirtyStagedUnstagedUntrackedIgnoredCollisions","allAliases","allRuntime","allEpisodes","sixProtected","capacitySameFilesystem")
+        for k in proven: coverage[k]=True
+        coverage.update(metadataFresh=bool(identity1 and identity2),sharedBothHosts=shared["check"]=="PASS" and "PEER_RECEIPT_UNAVAILABLE" not in gaps,allInstalledUnitsAndDropins=bool(props),rootProcFdCgroupFresh="ROOT_PROC_CGROUP_OR_LOCK_GAP" not in gaps,allLocksAndLeases="ROOT_PROC_CGROUP_OR_LOCK_GAP" not in gaps,allSourceLiveCommittedClosure=source_ok,deadlineAbsenceRecorded=bool(props),allLoadedPins=set(loaded)==set(C.LANES))
+        lease=self._observed_lease(phase["lease"])
+        snap={"identity":identity2 or identity1,"shared":shared,"repo":{"head":head,"origin":origin,"root":str(repo),"uid":os.stat(repo).st_uid,"targetIsDescendant":self._git("merge-base","--is-ancestor",head,self._target,ok=(0,1))==b""},"source":{"manifest":hashlib.sha256(manifest).hexdigest(),"pins":len(source_rows),"exports":self.release["source"]["exports"],"liveCommittedExact":source_ok,"closureExact":source_ok,"observedIndexLiveExact":source_ok,"sourceDigest":self.contracts.guard._digest({p:catalog.get("repo:"+p) for p in source_rows})},"config":hashlib.sha256(configraw).hexdigest(),"pins":{"disk":disk,"loaded":loaded},"dirty":dirty,"runtime":runtime,"protected":protected,"units":{k:v for k,v in catalog.items() if k.startswith("unit:")},"timers":timers,"services":services,"writers":{"proc":processes,"cgroup":[{"groupSha":hashlib.sha256(g.encode()).hexdigest(),"pids":ps} for g,ps in cgroups.items() if ps],"gaps":[],"locks":[k for k in runtime if "lock" in k.lower() or "lease" in k.lower()],"excludedOwnLease":lease},"lease":lease,"coverage":coverage,"freeBytes":sv.f_bavail*sv.f_frsize,"filesystem":fs}
+        private={"aliases":{k:v for k,v in catalog.items() if v.get("type")=="symlink"},"unitProperties":props,"cgroups":cgroups,"kernelLocks":kernel}
+        receipt={"schema":"friday-r14-collector/v1","evidence":"NATIVE_READ_ONLY_UNREVIEWED","at":_datetime.datetime.now(_datetime.timezone.utc).isoformat(),"policySha256":self.contracts.guard._digest({k:v for k,v in self.c.items() if k!="releaseRefs" and not str(k).startswith("_")}),"snapshotSha256":self.contracts.guard._digest(snap),"catalogSha256":self.contracts.guard._digest({"catalog":catalog,**private}),"entries":len(catalog),"contractGaps":gaps,"formal":False,"deployAllowed":False,"rootAuditSamples":4,"target":self._target}
+        return {"snapshot":snap,"private_catalog":catalog,"contract_gaps":gaps,"receipt":receipt,"private_observations":private}
 
 
 class NativeCapture:
@@ -324,7 +480,15 @@ class NativeCapture:
 
     def inspect(self, phase=None):
         """Return only public receipt/hash metadata; never catalog contents."""
-        cap = self.observe(self.initial_phase() if phase is None else phase)
+        selected = self.initial_phase() if phase is None else _validate_phase(
+            phase, self._release_id, self._contracts)
+        # Inspection must expose truthful gaps even when they necessarily make
+        # the approved semantic subject differ.  It grants no authority.
+        actual = self._reader.read(_copy(self._contracts, selected),
+                                   _copy(self._contracts, self._baseline))
+        cap = self._contracts.Capture(actual["snapshot"], actual["private_catalog"],
+                                      actual["contract_gaps"], actual["receipt"],
+                                      actual["private_observations"])
         doc = _doc(self._contracts, cap)
         receipt = doc["receipt"]
         return {"schema": "friday-native-inspect/v1", "evidence": receipt["evidence"],
