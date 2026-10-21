@@ -5,6 +5,10 @@ import base64, datetime as dt, hashlib, importlib.util, json, pathlib, tempfile,
 P=pathlib.Path(__file__).parent
 spec=importlib.util.spec_from_file_location('ep65_export',P/'ep65-data-export.py')
 m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+
+def load_ep63_fixture():
+ spec=importlib.util.spec_from_file_location('ep63_inventory_fixture',P/'fixtures/ep63-inventory/fixture.py')
+ fixture=importlib.util.module_from_spec(spec);spec.loader.exec_module(fixture);return fixture
 class ExportTests(unittest.TestCase):
  def setUp(self):
   self.tmp=tempfile.TemporaryDirectory();self.root=pathlib.Path(self.tmp.name)
@@ -84,6 +88,21 @@ class ExportTests(unittest.TestCase):
   q='ep65/cowork/method-snapshots/manifest.json';x=json.loads((self.root/q).read_text());x['brief_sha256']=self.receipt('ep65/cowork/brief.research.json','b')['sha256'];self.put(q,x)
   with self.assertRaisesRegex(ValueError,'FUTURE'):self.collect()
 class A2RegressionTests(ExportTests):
+ def test_ep63_fixture_missing_or_drifted_fails_before_materialization(self):
+  import shutil
+  fixture=load_ep63_fixture();original=P/'fixtures/ep63-inventory'
+  for name in ['source-pins.json','bytes.tar.gz']:
+   for change in ['missing','drift']:
+    with self.subTest(name=name,change=change):
+     private=self.root/(name+'-'+change);shutil.copytree(original,private)
+     path=private/name
+     if change=='missing':path.unlink()
+     else:
+      content=bytearray(path.read_bytes());content[0]^=1;path.write_bytes(content)
+     target=private/'replay'
+     with self.assertRaisesRegex(ValueError,'EP63_FIXTURE_(MISSING|MANIFEST_DRIFT|BUNDLE_DRIFT)'):
+      fixture.materialize(target,fixture_dir=private)
+     self.assertFalse(target.exists())
  def test_bound_tmp_and_pdf_only(self):
   b=b'fixture';p='.tmp/post-close/latest.json';self.put(p,b)
   row=self.receipt(p,'post_close_witness')
@@ -127,8 +146,8 @@ class A2RegressionTests(ExportTests):
   dates,_=m.provenance(b'{"investor_conferences":[{"end_date":"2026-11-02"}]}',self.now,source_path='ep65/editorial-intake.late-start.json')
   self.assertEqual(dates['investor_conferences[0].end_date'],'2026-11-02(Mon)')
  def test_ep63_readonly_real_inventory_and_negatives(self):
-  root=P.parent.parent;ep='ep63';source=root/ep/'cowork/method-snapshots/manifest.json'
-  if not source.is_file():self.skipTest('LOCAL_SOURCE_REPLAY_ONLY: real EP63 files are outside a clean CI checkout')
+  fixture=load_ep63_fixture()
+  root=fixture.materialize(self.root/'readonly-ep63');ep='ep63';source=root/ep/'cowork/method-snapshots/manifest.json'
   snap=json.loads(source.read_bytes())
   mapping={r['source_path']:r['snapshot_path'] for r in snap['inputs']};paths={}
   for phase in ['research','writing']:
