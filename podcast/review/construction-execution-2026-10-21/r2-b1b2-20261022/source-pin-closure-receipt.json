@@ -1,0 +1,57 @@
+{
+  "at": "2026-10-22T04:04:01.889887+00:00",
+  "status": "PASS_LOCAL_PINNED_SOURCE_CLOSURE",
+  "sourceReviewCommit": "47e4369ac67beabaaf9a0428b02ca5349926562b",
+  "sourceReviewReportSha256": "1af3996bca444839b7be5098af211d83f65aeb58163145a25ad10950f6efa098",
+  "production": {
+    "native_adapter.py": "8cd7f308eabb3c90ee7f0e45ea223ed5afebced700ec17ffc5f394bc3176386c",
+    "native_systemd.py": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+    "native_capture.py": "907a9d540575e16c2a0d7eaced62087233380392d0e094f75e1fdb36ad200e65",
+    "native_transaction.py": "2f8e0840cbf76ab83572e64ac9582af488acb8a16db7552e1f4c22e01cd3592e",
+    "native_entry.py": "0ac17a541b0a540ac5d9bbf766b9a3b1b46fc3e885ea9be9bd2cc317aeb5cf00",
+    "native_trust.py": "2bf1dedf6bf28460fe56bfc46f6f4b2d256e5b4b475880c68622bb5a4ca4fd0f"
+  },
+  "before": {
+    "scripts/friday-operator/NATIVE-SOURCE.json": "0ddb6792dba253be6a1f93e8b917c1369cdc95e8d7566db20750f31e7cc64dec",
+    "deploy/vm-runtime-manifest.json": "bc3c01cc3d2e4ab306f9a914206d3980b964722004049c5e73df3f7a94f6000c"
+  },
+  "after": {
+    "scripts/friday-operator/NATIVE-SOURCE.json": "9c2a0772947d6d559aaab677252a6b19b3a8ddca52234d1473af1d768caeaf4b",
+    "deploy/vm-runtime-manifest.json": "7f9da1f433de518f6a98240a1d51ad3ef9ee0a0c5d25453ca3f1432d61a883a1"
+  },
+  "changedRows": [
+    {
+      "path": "scripts/friday-operator/NATIVE-SOURCE.json",
+      "old": "0ddb6792dba253be6a1f93e8b917c1369cdc95e8d7566db20750f31e7cc64dec",
+      "new": "9c2a0772947d6d559aaab677252a6b19b3a8ddca52234d1473af1d768caeaf4b"
+    },
+    {
+      "path": "scripts/friday-operator/native_adapter.py",
+      "old": "55c90e89abe30c79562b7da25419c50f0e0b3a760e3b079964e18cbf71a2b145",
+      "new": "8cd7f308eabb3c90ee7f0e45ea223ed5afebced700ec17ffc5f394bc3176386c"
+    },
+    {
+      "path": "scripts/friday-operator/native_capture.py",
+      "old": "cd84a057833be605c2bb91a9ef692d5a360035dd5790185f0841c338a0f2fe05",
+      "new": "907a9d540575e16c2a0d7eaced62087233380392d0e094f75e1fdb36ad200e65"
+    },
+    {
+      "path": "scripts/friday-operator/native_systemd.py",
+      "old": "6753dd690e22e6655ebc67d8d6ef083c864f8cf10fe2f9027e23eb79bba8a0c7",
+      "new": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5"
+    },
+    {
+      "path": "scripts/friday-operator/native_transaction.py",
+      "old": "60f471e80c6953feaf2178c1a9b45c1422c9f902783b5989b073494d6bba75cf",
+      "new": "2f8e0840cbf76ab83572e64ac9582af488acb8a16db7552e1f4c22e01cd3592e"
+    }
+  ],
+  "nativeBundleFiles": 36,
+  "originalSourceFiles": 28,
+  "originalSourceSha256": "6e78ef808967fe42da09103ed62b2f7b7bfbc86ec1f545231380517afdc0efae",
+  "nativeAllowed": false,
+  "formal": false,
+  "runtimePins": 507,
+  "runtimeMismatches": [],
+  "boundary": "isolated WIP data pins and pure closure only; frozen Cloud matrix still pending, no installed bootstrap/native/CI/M2/deploy acceptance"
+}

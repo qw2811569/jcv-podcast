@@ -1,0 +1,6 @@
+test_real_closed_memfd_load_and_retire_uuid_without_start_or_reload (__main__.NativePrivateTests.test_real_closed_memfd_load_and_retire_uuid_without_start_or_reload) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.442s
+
+OK

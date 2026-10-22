@@ -1,7 +1,7 @@
 {
-  "at": "2026-10-22T03:56:07.631864+00:00",
+  "at": "2026-10-22T04:05:59.229251+00:00",
   "workContinues": true,
-  "rootWip": "be9aac0e9ed1d6f3d3d0497dc725ca92e7cc6a08 (source merge; review and final matrix pending)",
+  "rootWip": "47e4369 with reviewed pin delta pending commit",
   "cloudCheckpoint": "4c2679b",
   "actualRootPassed": [
     "same B1 wrong-unit zero Ref",
@@ -16,13 +16,13 @@
   ],
   "currentlyRunning": {
     "claudeCloud": "same real session, final matrix frozen4c2679b source; do not change bytes during tests",
-    "root": "source/evidence integration and next native acceptance preparation",
+    "root": "same-source6 original foreign-runtime boundary probe, then source/evidence integration",
     "pi": "exact observer-wire and legacy helper correction review"
   },
   "pendingRequiredOwnerAnswer": null,
   "piC1ReportApplied": true,
   "E1BeforeActuallyRed": true,
-  "sourceAndRuntimePinsRepinned": false,
+  "sourceAndRuntimePinsRepinned": true,
   "wholeNativeAccepted": false,
   "newPRorCIorDeploy": false,
   "ownerDecision": "B3-MANAGER-ABSENCE-20261022 approved; concrete C1 repair now authorized",
@@ -54,5 +54,11 @@
   "rootQ2": "PASS original4+chain1,0skip107.096s,sourceStable; no AttributeError",
   "rootObserver": "PASS21/0skip b05e sourceStable",
   "nativeReferenceFinalComponent": "PASS1 actual root-owner b05e privateUUID, files absent and GetUnit refuses both names; fullNativeSession false",
-  "PiC1WireQ2": "Running exact085->4c correction; source-only review; final full Cloud matrix pending"
+  "PiC1WireQ2": "Delivered/applied ACCEPT_NARROW_C1_WIRE_Q2, root old5 PASS",
+  "sourcePinScope": "Isolated WIP only; source6 cross-family accepted47e4369,36bundle/507pins verified; no installed bootstrap",
+  "independentClaudeReview": "ACCEPT_NARROW_R2_SOURCE, freshCloud0129..., separate Anthropic author, raw report47e4369, actual lastServedModel claude-opus-5-5 metadata readback",
+  "rootNativeLoad": "PASS actual b05e private UUID LoadUnit/RetireUnit, no global reload/start, cleanup absent",
+  "rootNativeRetireActivation": "RED beforeStart at reference; diagnostic trueGetUnitNoSuch after standalone load helper, stale testbefore; test-only fix dispatched after frozen matrix",
+  "rootLatestTransaction": "PASS31/0skip3.765s same six source b05e; Node present",
+  "source28Regression": "Log complete71+5+3 allOK; original28exact; standalone Python exit not separately captured by shell; no wholeCI claim"
 }

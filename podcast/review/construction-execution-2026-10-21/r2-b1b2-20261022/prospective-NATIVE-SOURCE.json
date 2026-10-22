@@ -1,0 +1,39 @@
+{
+  "schema": "friday-native-source/v1",
+  "files": [
+    {
+      "path": "native_adapter.py",
+      "bytes": 49571,
+      "sha256": "8cd7f308eabb3c90ee7f0e45ea223ed5afebced700ec17ffc5f394bc3176386c"
+    },
+    {
+      "path": "native_capture.py",
+      "bytes": 50712,
+      "sha256": "907a9d540575e16c2a0d7eaced62087233380392d0e094f75e1fdb36ad200e65"
+    },
+    {
+      "path": "native_entry.py",
+      "bytes": 10367,
+      "sha256": "0ac17a541b0a540ac5d9bbf766b9a3b1b46fc3e885ea9be9bd2cc317aeb5cf00"
+    },
+    {
+      "path": "native_systemd.py",
+      "bytes": 150174,
+      "sha256": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5"
+    },
+    {
+      "path": "native_transaction.py",
+      "bytes": 214342,
+      "sha256": "2f8e0840cbf76ab83572e64ac9582af488acb8a16db7552e1f4c22e01cd3592e"
+    },
+    {
+      "path": "native_trust.py",
+      "bytes": 57297,
+      "sha256": "2bf1dedf6bf28460fe56bfc46f6f4b2d256e5b4b475880c68622bb5a4ca4fd0f"
+    }
+  ],
+  "sourceManifest": "SOURCE.json",
+  "sourceManifestSha256": "6e78ef808967fe42da09103ed62b2f7b7bfbc86ec1f545231380517afdc0efae",
+  "sourceFiles": 28,
+  "sourceRowsSha256": "d7a3c58152ffbe5b642ec0a638387d669739f326cc0fe2647cf26600cfa2555d"
+}

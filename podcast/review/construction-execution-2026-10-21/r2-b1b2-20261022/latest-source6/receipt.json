@@ -1,0 +1,50 @@
+{
+  "at": "2026-10-22T04:08:02.842021+00:00",
+  "command": [
+    "sudo",
+    "-n",
+    "setpriv",
+    "--reuid=1001",
+    "--regid=1002",
+    "--clear-groups",
+    "/usr/bin/env",
+    "PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/usr/bin:/bin",
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/latest-source6/foreign-runtime-probe.py"
+  ],
+  "exit": 0,
+  "seconds": 9.91,
+  "sourceBefore": {
+    "native_entry.py": "0ac17a541b0a540ac5d9bbf766b9a3b1b46fc3e885ea9be9bd2cc317aeb5cf00",
+    "native_transaction.py": "2f8e0840cbf76ab83572e64ac9582af488acb8a16db7552e1f4c22e01cd3592e",
+    "native_systemd.py": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+    "native_capture.py": "907a9d540575e16c2a0d7eaced62087233380392d0e094f75e1fdb36ad200e65",
+    "native_trust.py": "2bf1dedf6bf28460fe56bfc46f6f4b2d256e5b4b475880c68622bb5a4ca4fd0f",
+    "native_adapter.py": "8cd7f308eabb3c90ee7f0e45ea223ed5afebced700ec17ffc5f394bc3176386c"
+  },
+  "sourceAfter": {
+    "native_entry.py": "0ac17a541b0a540ac5d9bbf766b9a3b1b46fc3e885ea9be9bd2cc317aeb5cf00",
+    "native_transaction.py": "2f8e0840cbf76ab83572e64ac9582af488acb8a16db7552e1f4c22e01cd3592e",
+    "native_systemd.py": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+    "native_capture.py": "907a9d540575e16c2a0d7eaced62087233380392d0e094f75e1fdb36ad200e65",
+    "native_trust.py": "2bf1dedf6bf28460fe56bfc46f6f4b2d256e5b4b475880c68622bb5a4ca4fd0f",
+    "native_adapter.py": "8cd7f308eabb3c90ee7f0e45ea223ed5afebced700ec17ffc5f394bc3176386c"
+  },
+  "tier": "actual private Git/FS/WAL same original injection, synthetic manager; not full native",
+  "sourceStable": true,
+  "nextManagerMutationStopped": true,
+  "foreignBytesPreserved": true,
+  "foreignIdentityPreserved": true,
+  "rootReplayedHeldPrefix": true,
+  "zeroIOPredictions": 18,
+  "durableFirstFileOutcomes": [
+    {
+      "sequence": 9,
+      "kind": "unit",
+      "intentSha256": "14392bd53ce4578ebc1278c9c9fdcba468cf77fda005e2d64318ca22b22a7132"
+    }
+  ],
+  "resultSha256": "08a28998dc4d5024bcb638319211c6307ffa13adb0416f55f8520ce9b8f79ddc"
+}

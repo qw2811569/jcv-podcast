@@ -1,0 +1,182 @@
+{
+  "origin": "PRIVATE_REAL_FS_SYNTHETIC_MANAGER",
+  "formal": false,
+  "expected": "no LoadUnit or RefUnit after unrelated protected/runtime drift",
+  "sourceSha256": "2f8e0840cbf76ab83572e64ac9582af488acb8a16db7552e1f4c22e01cd3592e",
+  "rootReplays": [
+    {
+      "status": "DONE",
+      "outcomeKinds": [
+        "guard-acquire"
+      ],
+      "success": true
+    },
+    {
+      "status": "DONE",
+      "outcomeKinds": [
+        "guard-reference-acquire"
+      ],
+      "success": true
+    },
+    {
+      "status": "DONE",
+      "outcomeKinds": [
+        "prepare-backup"
+      ],
+      "success": true
+    },
+    {
+      "status": "DONE",
+      "outcomeKinds": [
+        "marker-publish"
+      ],
+      "success": true
+    },
+    {
+      "status": "DONE",
+      "outcomeKinds": [
+        "timer"
+      ],
+      "success": true
+    },
+    {
+      "status": "DONE",
+      "outcomeKinds": [
+        "ff"
+      ],
+      "success": true
+    },
+    {
+      "status": "DONE",
+      "outcomeKinds": [
+        "config"
+      ],
+      "success": true
+    },
+    {
+      "status": "DONE",
+      "outcomeKinds": [
+        "pins"
+      ],
+      "success": true
+    },
+    {
+      "status": "HELD_REQUIRES_OWNER",
+      "outcomeKinds": [
+        "unit"
+      ],
+      "success": true
+    }
+  ],
+  "zeroIOPredictions": 18,
+  "injectedAfterExactFileCas": true,
+  "foreignInjectedIdentity": {
+    "st_dev": 2049,
+    "st_ino": 275877,
+    "st_mode": 33188,
+    "st_uid": 1001,
+    "st_gid": 1002,
+    "st_size": 49
+  },
+  "callsBeforeInjection": 2,
+  "result": {
+    "status": "HELD_REQUIRES_OWNER",
+    "transaction": "7c2d01715419fd36aca24eaff32e642759dd6427ae4a346fdc3e6f9b0dd6ba15"
+  },
+  "foreignBytesPreserved": true,
+  "foreignFinalIdentity": {
+    "st_dev": 2049,
+    "st_ino": 275877,
+    "st_mode": 33188,
+    "st_uid": 1001,
+    "st_gid": 1002,
+    "st_size": 49
+  },
+  "foreignIdentityPreserved": true,
+  "managerCallsAfterForeignDrift": [],
+  "nextManagerMutationStopped": true,
+  "durableFirstFileOutcomes": [
+    {
+      "sequence": 9,
+      "kind": "unit",
+      "intentSha256": "14392bd53ce4578ebc1278c9c9fdcba468cf77fda005e2d64318ca22b22a7132"
+    }
+  ],
+  "rootReplayedHeldPrefix": true,
+  "productionExceptions": [
+    [
+      "native_adapter.py",
+      9,
+      "need",
+      "FULL_CAPTURE_DRIFT"
+    ],
+    [
+      "native_adapter.py",
+      491,
+      "check",
+      "FULL_CAPTURE_DRIFT"
+    ],
+    [
+      "native_transaction.py",
+      2698,
+      "step",
+      "FULL_CAPTURE_DRIFT"
+    ]
+  ],
+  "boundaryDifferences": [
+    [
+      "/private_catalog/repo:podcast/data/foreign.json/bytes",
+      14,
+      49
+    ],
+    [
+      "/private_catalog/repo:podcast/data/foreign.json/sha256",
+      "e1e8315dcdc2e93fd74b3083d7ea3d848fe019aad66975243cb180c1d38b5f7f",
+      "3c74bd8a73b0a24ff9ceb6311176fdb7810f264b860e448edd0619b81b5db3ad"
+    ],
+    [
+      "/receipt/catalogSha256",
+      "179d44b22c21827f5c80d0cac417c3d363009a57bc6495ff21e34d8a04e70bc4",
+      "c257990bc158fb18d8fed50acc974e9db80658b4eeb68d5c88f2d11fec76992c"
+    ],
+    [
+      "/snapshot/dirty/entries/podcast/data/foreign.json",
+      null,
+      {
+        "bytes": 49,
+        "dev": 2049,
+        "gid": 1002,
+        "ino": 275877,
+        "mode": 420,
+        "sha256": "3c74bd8a73b0a24ff9ceb6311176fdb7810f264b860e448edd0619b81b5db3ad",
+        "type": "file",
+        "uid": 1001
+      }
+    ],
+    [
+      "/snapshot/dirty/status/podcast/data/foreign.json",
+      null,
+      " M"
+    ],
+    [
+      "/snapshot/dirty/unstagedDeltaSha",
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "5c1c88a1c875d7473d189fb2701938dcf048b1c9f55e538ed7075ca6e46a15c3"
+    ],
+    [
+      "/snapshot/runtime/podcast/data/foreign.json/bytes",
+      14,
+      49
+    ],
+    [
+      "/snapshot/runtime/podcast/data/foreign.json/sha256",
+      "e1e8315dcdc2e93fd74b3083d7ea3d848fe019aad66975243cb180c1d38b5f7f",
+      "3c74bd8a73b0a24ff9ceb6311176fdb7810f264b860e448edd0619b81b5db3ad"
+    ],
+    [
+      "stage",
+      "after:unit"
+    ]
+  ],
+  "sourceStable": true
+}

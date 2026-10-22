@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-22T04:02:50.825020+00:00",
+  "sessionId": "session_0129dDTbMcNRnM9sQ94UCmUj",
+  "status": "active",
+  "workerStatus": "idle",
+  "environmentKind": "anthropic_cloud",
+  "lastEventAt": "2026-10-22T04:02:45.684030Z",
+  "requiresActionCount": 0,
+  "currentBranches": {
+    "": "claude/p3-b3-r2-native-source-0tu08o"
+  },
+  "taskSummary": null,
+  "rateLimitStatus": "allowed",
+  "noLocalInference": true
+}

@@ -1,0 +1,9 @@
+{
+  "at": "2026-10-22T03:59:00.105948+00:00",
+  "status": "ACCEPT_NARROW_C1_WIRE_Q2",
+  "reviewSha256": "b0af8b8d68e628c65d51dee5dbc2eaa5ec94dfdd6c87eff80a7670719415e832",
+  "receiptPath": "/home/chenkuichen/app/test/.tmp/pi-tasks/p3-r2-C1-wire-Q2-source-review-20261022/20261022T035355Z-77884a/receipt.json",
+  "rootReviewedFullReport": true,
+  "rootOriginalFiveActuallyPassed": "r3-helper-collision-after.json PASS5/0skip107.096s, exact b05e source",
+  "scope": "exact085->4c wire/helper correction only; prior source/reviews retained; no full-native/CI/deploy acceptance"
+}

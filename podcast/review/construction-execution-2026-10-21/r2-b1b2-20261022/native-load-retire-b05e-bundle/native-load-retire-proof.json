@@ -1,0 +1,1469 @@
+{
+  "unit": "jcv-private-load-5ab71e7f17d444cea5d79ec41aefb13c.timer",
+  "sourceSha256": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+  "operations": [
+    {
+      "unit": "jcv-private-load-5ab71e7f17d444cea5d79ec41aefb13c.timer",
+      "objectPath": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2d5ab71e7f17d444cea5d79ec41aefb13c_2etimer",
+      "result": "done",
+      "properties": {
+        "LoadState": "loaded",
+        "ActiveState": "inactive",
+        "SubState": "dead",
+        "UnitFileState": "disabled",
+        "MainPID": "",
+        "ControlGroup": "",
+        "FragmentPath": "/home/chenkuichen/.config/systemd/user/jcv-private-load-5ab71e7f17d444cea5d79ec41aefb13c.timer",
+        "DropInPaths": "",
+        "InvocationID": "",
+        "Result": "success",
+        "LastTriggerUSec": "",
+        "NextElapseUSecRealtime": ""
+      },
+      "calls": [
+        {
+          "method": "LoadUnit",
+          "unit": "jcv-private-load-5ab71e7f17d444cea5d79ec41aefb13c.timer",
+          "path": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2d5ab71e7f17d444cea5d79ec41aefb13c_2etimer"
+        },
+        {
+          "method": "RefUnit",
+          "unit": "jcv-private-load-5ab71e7f17d444cea5d79ec41aefb13c.timer",
+          "path": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2d5ab71e7f17d444cea5d79ec41aefb13c_2etimer"
+        },
+        {
+          "method": "UnrefUnit",
+          "unit": "jcv-private-load-5ab71e7f17d444cea5d79ec41aefb13c.timer",
+          "path": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2d5ab71e7f17d444cea5d79ec41aefb13c_2etimer"
+        }
+      ],
+      "signals": [
+        {
+          "stage": "load",
+          "member": "UnitNew",
+          "unit": "jcv-private-load-5ab71e7f17d444cea5d79ec41aefb13c.timer",
+          "path": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2d5ab71e7f17d444cea5d79ec41aefb13c_2etimer",
+          "interface": ""
+        },
+        {
+          "stage": "ref",
+          "member": "UnitRemoved",
+          "unit": "jcv-private-load-5ab71e7f17d444cea5d79ec41aefb13c.timer",
+          "path": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2d5ab71e7f17d444cea5d79ec41aefb13c_2etimer",
+          "interface": ""
+        },
+        {
+          "stage": "ref",
+          "member": "UnitNew",
+          "unit": "jcv-private-load-5ab71e7f17d444cea5d79ec41aefb13c.timer",
+          "path": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2d5ab71e7f17d444cea5d79ec41aefb13c_2etimer",
+          "interface": ""
+        },
+        {
+          "stage": "unref",
+          "member": "UnitRemoved",
+          "unit": "jcv-private-load-5ab71e7f17d444cea5d79ec41aefb13c.timer",
+          "path": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2d5ab71e7f17d444cea5d79ec41aefb13c_2etimer",
+          "interface": ""
+        }
+      ],
+      "foreignJobs": [],
+      "fileState": {
+        "": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8189042,
+          "mode": 509,
+          "type": "directory",
+          "uid": 1001
+        },
+        "bug-ledger-summary.service": {
+          "bytes": 441,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8217312,
+          "mode": 420,
+          "sha256": "3cf8ec6f271e202ecdccba31f85bd4a8b7b7031e793e70670edabece14674d68",
+          "type": "file",
+          "uid": 1001
+        },
+        "bug-ledger-summary.timer": {
+          "bytes": 237,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8217313,
+          "mode": 420,
+          "sha256": "da79891e83f8d9ee5073509eec97a06c3d5f81153fa6971149ffe50ffc3c0f97",
+          "type": "file",
+          "uid": 1001
+        },
+        "default.target.wants": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8200832,
+          "mode": 493,
+          "type": "directory",
+          "uid": 1001
+        },
+        "default.target.wants/jcv-agent-bridge.service": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8200833,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/jcv-agent-bridge.service",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "imap-early-report-20261013.service": {
+          "bytes": 193,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8149797,
+          "mode": 436,
+          "sha256": "0d21b1345e9f7743e59a6f6ee57204cf93854df574eaaac896023cfded66f84c",
+          "type": "file",
+          "uid": 1001
+        },
+        "imap-early-report-20261013.timer": {
+          "bytes": 165,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196274,
+          "mode": 436,
+          "sha256": "fd247b7b79fb7c7a0a70b2a6ee8eeff48a2a8729e54efc665b8de91b8306bbe3",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-agent-bridge.service": {
+          "bytes": 918,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8198175,
+          "mode": 420,
+          "sha256": "db977624204836bee82d56b782b80fe9cabdd4d7661fc42390202d96cc7ef7b9",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-capacity-retry.service": {
+          "bytes": 178,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196599,
+          "mode": 436,
+          "sha256": "582369e2058537a03455df14b714ea0517fe20bc21cf4aa2e42b47f72f0845db",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-capacity-retry.timer": {
+          "bytes": 139,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196600,
+          "mode": 436,
+          "sha256": "0b14c07707b9a81579c0cb3b824e02bb71baee1a6c4f13d784ca4faed8cc76fa",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-ci-wake.service": {
+          "bytes": 351,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196540,
+          "mode": 436,
+          "sha256": "25ec0a64ec1d1effc479a452fa42ff25ec538b5cde8dd067e3d91aaf026d236b",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-ci-wake.timer": {
+          "bytes": 187,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196541,
+          "mode": 420,
+          "sha256": "1d36ea75cd94cd516878a1e9198231c5000fbd3a0ec9a006a508117239fcb6de",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-cold-move.service": {
+          "bytes": 312,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8186739,
+          "mode": 436,
+          "sha256": "b02cb2e9ad3b07d9f873500cfb7f1736c618017efc23d5bc367a07f8abc36603",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-cold-move.service.d": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8696880,
+          "mode": 509,
+          "type": "directory",
+          "uid": 1001
+        },
+        "jcv-cold-move.service.d/space-and-status.conf": {
+          "bytes": 166,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8696881,
+          "mode": 436,
+          "sha256": "d65552b6b637c991c930fc159d3e7e5d8989297b5b9a32011025167dd61a9c05",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-cold-move.timer": {
+          "bytes": 138,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8186743,
+          "mode": 436,
+          "sha256": "fa7cbca54a32cb97b42d92d4f1bf55300d719b90627934863c5da138a03fa2d9",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-dev-cache-clean.service": {
+          "bytes": 303,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8152441,
+          "mode": 436,
+          "sha256": "f5cfca8b12bd7bd51e1755728091faa1449de3e145867cafd3456ad1be4a188e",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-dev-cache-clean.timer": {
+          "bytes": 179,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8152442,
+          "mode": 436,
+          "sha256": "1294cfe8b1efc23ac2433a2591eb89448e751cc42e09a5c1db655b64cbe45a66",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-gcloud-reauth.service": {
+          "bytes": 195,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8132387,
+          "mode": 436,
+          "sha256": "5fb3e2c143a85e0f83d48edf01fb1e20409468ecc9db6dd13a3c9aa1685638ca",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-gcloud-reauth.timer": {
+          "bytes": 144,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8132388,
+          "mode": 436,
+          "sha256": "487f820436b1d5737c562c8b743dc416728de5f81123b3d534a2a635f9b21faa",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-gcp-spend.service": {
+          "bytes": 183,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196448,
+          "mode": 436,
+          "sha256": "d1d7928468c54a6c11a794dd97d84e1aef0256724808f8a4a5cd864fbf3923e2",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-gcp-spend.timer": {
+          "bytes": 169,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196484,
+          "mode": 436,
+          "sha256": "5ca6336868b1b798dda84af1c8da95c24d606e17d171eb6a85051a127b2052a2",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-imap-monitor.service": {
+          "bytes": 807,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196293,
+          "mode": 436,
+          "sha256": "3a9b203f247f6819076fb6d9dd7de5ffabe2dcb96bea7a6178bb1ab902535359",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-imap-monitor.timer": {
+          "bytes": 278,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196294,
+          "mode": 436,
+          "sha256": "d259ac8c6f107b57a40d992021733ea6b7062dd20b87cce62ecf0c94d6f2263d",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-imap-watchdog.service": {
+          "bytes": 459,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8198172,
+          "mode": 436,
+          "sha256": "2dc6ee624346eb9cc781317a21e66dcd152e4b60a693851602a623c1a644e45c",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-imap-watchdog.timer": {
+          "bytes": 217,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8198173,
+          "mode": 436,
+          "sha256": "0e08e951397071be4e52d90f6d73e4b31965b82ac1952e122aed4efbdfb68340",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-imap.service": {
+          "bytes": 550,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8198169,
+          "mode": 436,
+          "sha256": "72456e7e69d6cf828dcef11bb2f89936410df54acab2d536cf35f730832dbe33",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-imap.timer": {
+          "bytes": 369,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8198171,
+          "mode": 436,
+          "sha256": "cdf671397d13acf6e40c782b41f8cc35f9a81dbf40a03242d1a7e2ea91c706ef",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today-author.timer": {
+          "bytes": 375,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8189047,
+          "mode": 436,
+          "sha256": "a695a08334af128ab87d5ffc457ee55020cf5da32d91ff14f21a38ea3841a864",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today-biaotai-preview.timer": {
+          "bytes": 439,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8198324,
+          "mode": 436,
+          "sha256": "2701a83171984ba9abd55daafee0f3438ce7f70248f87ac89c7d5232a9756f3a",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today-cards.timer": {
+          "bytes": 204,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8197541,
+          "mode": 436,
+          "sha256": "8f3cd14f67f2dd22ecdb305866356cc7ac3f0f3a22f7003552700d6ac3415095",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today-expire.service": {
+          "bytes": 481,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8189044,
+          "mode": 436,
+          "sha256": "9ac1a399b368882588dac60960e0299382ee3e03b49486830c2d1ba6a7196230",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today-expire.timer": {
+          "bytes": 191,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8132414,
+          "mode": 436,
+          "sha256": "8977e09b76d29b805d1216e2b0f16358538df10af54e67154cba4dd78ab0114f",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today-mainline-preflight.timer": {
+          "bytes": 314,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8198325,
+          "mode": 436,
+          "sha256": "dce004fa6361b7ef3004d8885ccc5bbcd48f1a44f007fa6481204e42dba1b0fb",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today-postclose.timer": {
+          "bytes": 721,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8189046,
+          "mode": 436,
+          "sha256": "893c18201b87b867a9d0aabe2d0b19edbf7f60b7451ab04ffd8c4500bd7388b0",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today-recording-deadline.timer": {
+          "bytes": 361,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8189050,
+          "mode": 436,
+          "sha256": "3474bc3e5c2a5d7c3223f0d62811e03d2ca1c00d67050b9f0faa31b58fe78a2e",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today-recording-preflight.timer": {
+          "bytes": 447,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8189048,
+          "mode": 436,
+          "sha256": "0107663ebebef5dd48e254b961e3fa2519965116d2b9f00956ab8dff24fd9c98",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today-recording-refresh.timer": {
+          "bytes": 275,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8189049,
+          "mode": 436,
+          "sha256": "2a45ddfad9874c502a2ea998321bbc8b667616309fa52dd1215d875d7259b9c2",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today-release.timer": {
+          "bytes": 208,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8198326,
+          "mode": 436,
+          "sha256": "edea5668cec873ad3024aadaa005896b1964c5007da1727ffc64cfd04bc6f9cc",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today@.service": {
+          "bytes": 817,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8189043,
+          "mode": 436,
+          "sha256": "900865e5148b1cc69618688d265a1c38a0699011967f64ecee90ddde7be80cfd",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today@.service.d": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8189051,
+          "mode": 509,
+          "type": "directory",
+          "uid": 1001
+        },
+        "jcv-podcast-today@.service.d/runtime-pin.conf": {
+          "bytes": 114,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8182880,
+          "mode": 436,
+          "sha256": "66f23e3f4d268b33c302041d4039f4d3eded3a54ea0c07b14f9713f355706f28",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-private-load-5ab71e7f17d444cea5d79ec41aefb13c.service": {
+          "bytes": 102,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8152709,
+          "mode": 384,
+          "sha256": "10d14eb8944dc83382a6b47592548ef559b84aa915941ed4a7f25dda5a278eaf",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-private-load-5ab71e7f17d444cea5d79ec41aefb13c.timer": {
+          "bytes": 174,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8152710,
+          "mode": 384,
+          "sha256": "ae381303ae8459d03c0352f49a30dc0da8a8519327474fcc757db582b75060b4",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-shared-context-autosync.service": {
+          "bytes": 307,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8158410,
+          "mode": 436,
+          "sha256": "1f513ee4d568002d94217faffa27c206b55f51616c1dbd1573aaabc24620574e",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-shared-context-autosync.service.d": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8158412,
+          "mode": 509,
+          "type": "directory",
+          "uid": 1001
+        },
+        "jcv-shared-context-autosync.timer": {
+          "bytes": 207,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8158411,
+          "mode": 436,
+          "sha256": "f2a15923bfbfa50f3ced829a07ccbf47c7f67ca02942b147fb39974861780a1a",
+          "type": "file",
+          "uid": 1001
+        },
+        "p4-deploy-v33-20261015.service": {
+          "bytes": 197,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8150335,
+          "mode": 436,
+          "sha256": "9d1eb6e6b6035024169927d3d2f630e84a3c9d1ab220e6f295f723553c5eb8fa",
+          "type": "file",
+          "uid": 1001
+        },
+        "p4-deploy-v33-20261015.timer": {
+          "bytes": 165,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8150336,
+          "mode": 436,
+          "sha256": "7aa4638538915876d7e872a6bd413145b6ce0e9e3dacddf7f6521860caf390ce",
+          "type": "file",
+          "uid": 1001
+        },
+        "p4-earnings-batch1-20261019.service": {
+          "bytes": 212,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8186745,
+          "mode": 436,
+          "sha256": "5e4f0e8ef70a86738d5be39a092c2c215712574b073fefc8de5899f9f0784009",
+          "type": "file",
+          "uid": 1001
+        },
+        "p4-earnings-batch1-20261019.timer": {
+          "bytes": 168,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8186748,
+          "mode": 436,
+          "sha256": "16c307311e92f2d4289fa94fad284077cf3fc9bccd0ea1da42ebe1bfaf81d176",
+          "type": "file",
+          "uid": 1001
+        },
+        "p4-imap-daily-backup.service": {
+          "bytes": 276,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8151978,
+          "mode": 436,
+          "sha256": "6515f00aa5d28eff960270e03dcd7e6a4f0a4ce102abea440c1edfc8731c1289",
+          "type": "file",
+          "uid": 1001
+        },
+        "p4-imap-daily-backup.timer": {
+          "bytes": 199,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8151979,
+          "mode": 436,
+          "sha256": "36832aa6fbd9d9d2e54ad4071a8c3a0038cf94d5c9a84cfe364fddd3d2ff0dab",
+          "type": "file",
+          "uid": 1001
+        },
+        "p4-v34-staging-20261016.service": {
+          "bytes": 206,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8150618,
+          "mode": 436,
+          "sha256": "6eddddcac67ac8334d87218bc2b3e362e961eaff750921b57c3367a5cd80135a",
+          "type": "file",
+          "uid": 1001
+        },
+        "p4-v34-staging-20261016.timer": {
+          "bytes": 174,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8150619,
+          "mode": 436,
+          "sha256": "0ce1791f1516102f6726031632fcafb848d351ea16870460985847fc376d5a84",
+          "type": "file",
+          "uid": 1001
+        },
+        "timers.target.wants": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8189054,
+          "mode": 493,
+          "type": "directory",
+          "uid": 1001
+        },
+        "timers.target.wants/bug-ledger-summary.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8217314,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/bug-ledger-summary.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/imap-early-report-20261013.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196284,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/imap-early-report-20261013.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/jcv-capacity-retry.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196601,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/jcv-capacity-retry.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/jcv-ci-wake.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8186558,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/jcv-ci-wake.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/jcv-cold-move.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8186744,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/jcv-cold-move.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/jcv-dev-cache-clean.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8152443,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/jcv-dev-cache-clean.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/jcv-gcloud-reauth.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8132389,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/jcv-gcloud-reauth.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/jcv-gcp-spend.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196486,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/jcv-gcp-spend.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/jcv-imap-monitor.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196295,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/jcv-imap-monitor.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/jcv-shared-context-autosync.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8158418,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/jcv-shared-context-autosync.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/p4-deploy-v33-20261015.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8150337,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/p4-deploy-v33-20261015.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/p4-earnings-batch1-20261019.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8186749,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/p4-earnings-batch1-20261019.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/p4-imap-daily-backup.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8151980,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/p4-imap-daily-backup.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/p4-v34-staging-20261016.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8150634,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/p4-v34-staging-20261016.timer",
+          "type": "symlink",
+          "uid": 1001
+        }
+      },
+      "schema": "friday-native-unit-load/v1",
+      "operation": "LoadUnit",
+      "pid": 2041395,
+      "startTicks": 85931594,
+      "sourceSha256": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5"
+    },
+    {
+      "unit": "jcv-private-load-5ab71e7f17d444cea5d79ec41aefb13c.timer",
+      "objectPath": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2d5ab71e7f17d444cea5d79ec41aefb13c_2etimer",
+      "result": "done",
+      "properties": {
+        "LoadState": "not-found",
+        "ActiveState": "inactive",
+        "SubState": "dead",
+        "UnitFileState": "",
+        "MainPID": "",
+        "ControlGroup": "",
+        "FragmentPath": "",
+        "DropInPaths": "",
+        "InvocationID": "",
+        "Result": "success",
+        "LastTriggerUSec": "",
+        "NextElapseUSecRealtime": ""
+      },
+      "calls": [
+        {
+          "method": "LoadUnit",
+          "unit": "jcv-private-load-5ab71e7f17d444cea5d79ec41aefb13c.timer",
+          "path": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2d5ab71e7f17d444cea5d79ec41aefb13c_2etimer"
+        }
+      ],
+      "signals": [
+        {
+          "stage": "load",
+          "member": "UnitNew",
+          "unit": "jcv-private-load-5ab71e7f17d444cea5d79ec41aefb13c.timer",
+          "path": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2d5ab71e7f17d444cea5d79ec41aefb13c_2etimer",
+          "interface": ""
+        },
+        {
+          "stage": "load",
+          "member": "UnitRemoved",
+          "unit": "jcv-private-load-5ab71e7f17d444cea5d79ec41aefb13c.timer",
+          "path": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2d5ab71e7f17d444cea5d79ec41aefb13c_2etimer",
+          "interface": ""
+        }
+      ],
+      "foreignJobs": [],
+      "fileState": {
+        "": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8189042,
+          "mode": 509,
+          "type": "directory",
+          "uid": 1001
+        },
+        "bug-ledger-summary.service": {
+          "bytes": 441,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8217312,
+          "mode": 420,
+          "sha256": "3cf8ec6f271e202ecdccba31f85bd4a8b7b7031e793e70670edabece14674d68",
+          "type": "file",
+          "uid": 1001
+        },
+        "bug-ledger-summary.timer": {
+          "bytes": 237,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8217313,
+          "mode": 420,
+          "sha256": "da79891e83f8d9ee5073509eec97a06c3d5f81153fa6971149ffe50ffc3c0f97",
+          "type": "file",
+          "uid": 1001
+        },
+        "default.target.wants": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8200832,
+          "mode": 493,
+          "type": "directory",
+          "uid": 1001
+        },
+        "default.target.wants/jcv-agent-bridge.service": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8200833,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/jcv-agent-bridge.service",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "imap-early-report-20261013.service": {
+          "bytes": 193,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8149797,
+          "mode": 436,
+          "sha256": "0d21b1345e9f7743e59a6f6ee57204cf93854df574eaaac896023cfded66f84c",
+          "type": "file",
+          "uid": 1001
+        },
+        "imap-early-report-20261013.timer": {
+          "bytes": 165,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196274,
+          "mode": 436,
+          "sha256": "fd247b7b79fb7c7a0a70b2a6ee8eeff48a2a8729e54efc665b8de91b8306bbe3",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-agent-bridge.service": {
+          "bytes": 918,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8198175,
+          "mode": 420,
+          "sha256": "db977624204836bee82d56b782b80fe9cabdd4d7661fc42390202d96cc7ef7b9",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-capacity-retry.service": {
+          "bytes": 178,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196599,
+          "mode": 436,
+          "sha256": "582369e2058537a03455df14b714ea0517fe20bc21cf4aa2e42b47f72f0845db",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-capacity-retry.timer": {
+          "bytes": 139,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196600,
+          "mode": 436,
+          "sha256": "0b14c07707b9a81579c0cb3b824e02bb71baee1a6c4f13d784ca4faed8cc76fa",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-ci-wake.service": {
+          "bytes": 351,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196540,
+          "mode": 436,
+          "sha256": "25ec0a64ec1d1effc479a452fa42ff25ec538b5cde8dd067e3d91aaf026d236b",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-ci-wake.timer": {
+          "bytes": 187,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196541,
+          "mode": 420,
+          "sha256": "1d36ea75cd94cd516878a1e9198231c5000fbd3a0ec9a006a508117239fcb6de",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-cold-move.service": {
+          "bytes": 312,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8186739,
+          "mode": 436,
+          "sha256": "b02cb2e9ad3b07d9f873500cfb7f1736c618017efc23d5bc367a07f8abc36603",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-cold-move.service.d": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8696880,
+          "mode": 509,
+          "type": "directory",
+          "uid": 1001
+        },
+        "jcv-cold-move.service.d/space-and-status.conf": {
+          "bytes": 166,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8696881,
+          "mode": 436,
+          "sha256": "d65552b6b637c991c930fc159d3e7e5d8989297b5b9a32011025167dd61a9c05",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-cold-move.timer": {
+          "bytes": 138,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8186743,
+          "mode": 436,
+          "sha256": "fa7cbca54a32cb97b42d92d4f1bf55300d719b90627934863c5da138a03fa2d9",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-dev-cache-clean.service": {
+          "bytes": 303,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8152441,
+          "mode": 436,
+          "sha256": "f5cfca8b12bd7bd51e1755728091faa1449de3e145867cafd3456ad1be4a188e",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-dev-cache-clean.timer": {
+          "bytes": 179,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8152442,
+          "mode": 436,
+          "sha256": "1294cfe8b1efc23ac2433a2591eb89448e751cc42e09a5c1db655b64cbe45a66",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-gcloud-reauth.service": {
+          "bytes": 195,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8132387,
+          "mode": 436,
+          "sha256": "5fb3e2c143a85e0f83d48edf01fb1e20409468ecc9db6dd13a3c9aa1685638ca",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-gcloud-reauth.timer": {
+          "bytes": 144,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8132388,
+          "mode": 436,
+          "sha256": "487f820436b1d5737c562c8b743dc416728de5f81123b3d534a2a635f9b21faa",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-gcp-spend.service": {
+          "bytes": 183,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196448,
+          "mode": 436,
+          "sha256": "d1d7928468c54a6c11a794dd97d84e1aef0256724808f8a4a5cd864fbf3923e2",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-gcp-spend.timer": {
+          "bytes": 169,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196484,
+          "mode": 436,
+          "sha256": "5ca6336868b1b798dda84af1c8da95c24d606e17d171eb6a85051a127b2052a2",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-imap-monitor.service": {
+          "bytes": 807,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196293,
+          "mode": 436,
+          "sha256": "3a9b203f247f6819076fb6d9dd7de5ffabe2dcb96bea7a6178bb1ab902535359",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-imap-monitor.timer": {
+          "bytes": 278,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196294,
+          "mode": 436,
+          "sha256": "d259ac8c6f107b57a40d992021733ea6b7062dd20b87cce62ecf0c94d6f2263d",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-imap-watchdog.service": {
+          "bytes": 459,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8198172,
+          "mode": 436,
+          "sha256": "2dc6ee624346eb9cc781317a21e66dcd152e4b60a693851602a623c1a644e45c",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-imap-watchdog.timer": {
+          "bytes": 217,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8198173,
+          "mode": 436,
+          "sha256": "0e08e951397071be4e52d90f6d73e4b31965b82ac1952e122aed4efbdfb68340",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-imap.service": {
+          "bytes": 550,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8198169,
+          "mode": 436,
+          "sha256": "72456e7e69d6cf828dcef11bb2f89936410df54acab2d536cf35f730832dbe33",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-imap.timer": {
+          "bytes": 369,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8198171,
+          "mode": 436,
+          "sha256": "cdf671397d13acf6e40c782b41f8cc35f9a81dbf40a03242d1a7e2ea91c706ef",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today-author.timer": {
+          "bytes": 375,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8189047,
+          "mode": 436,
+          "sha256": "a695a08334af128ab87d5ffc457ee55020cf5da32d91ff14f21a38ea3841a864",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today-biaotai-preview.timer": {
+          "bytes": 439,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8198324,
+          "mode": 436,
+          "sha256": "2701a83171984ba9abd55daafee0f3438ce7f70248f87ac89c7d5232a9756f3a",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today-cards.timer": {
+          "bytes": 204,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8197541,
+          "mode": 436,
+          "sha256": "8f3cd14f67f2dd22ecdb305866356cc7ac3f0f3a22f7003552700d6ac3415095",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today-expire.service": {
+          "bytes": 481,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8189044,
+          "mode": 436,
+          "sha256": "9ac1a399b368882588dac60960e0299382ee3e03b49486830c2d1ba6a7196230",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today-expire.timer": {
+          "bytes": 191,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8132414,
+          "mode": 436,
+          "sha256": "8977e09b76d29b805d1216e2b0f16358538df10af54e67154cba4dd78ab0114f",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today-mainline-preflight.timer": {
+          "bytes": 314,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8198325,
+          "mode": 436,
+          "sha256": "dce004fa6361b7ef3004d8885ccc5bbcd48f1a44f007fa6481204e42dba1b0fb",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today-postclose.timer": {
+          "bytes": 721,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8189046,
+          "mode": 436,
+          "sha256": "893c18201b87b867a9d0aabe2d0b19edbf7f60b7451ab04ffd8c4500bd7388b0",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today-recording-deadline.timer": {
+          "bytes": 361,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8189050,
+          "mode": 436,
+          "sha256": "3474bc3e5c2a5d7c3223f0d62811e03d2ca1c00d67050b9f0faa31b58fe78a2e",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today-recording-preflight.timer": {
+          "bytes": 447,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8189048,
+          "mode": 436,
+          "sha256": "0107663ebebef5dd48e254b961e3fa2519965116d2b9f00956ab8dff24fd9c98",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today-recording-refresh.timer": {
+          "bytes": 275,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8189049,
+          "mode": 436,
+          "sha256": "2a45ddfad9874c502a2ea998321bbc8b667616309fa52dd1215d875d7259b9c2",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today-release.timer": {
+          "bytes": 208,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8198326,
+          "mode": 436,
+          "sha256": "edea5668cec873ad3024aadaa005896b1964c5007da1727ffc64cfd04bc6f9cc",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today@.service": {
+          "bytes": 817,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8189043,
+          "mode": 436,
+          "sha256": "900865e5148b1cc69618688d265a1c38a0699011967f64ecee90ddde7be80cfd",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-podcast-today@.service.d": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8189051,
+          "mode": 509,
+          "type": "directory",
+          "uid": 1001
+        },
+        "jcv-podcast-today@.service.d/runtime-pin.conf": {
+          "bytes": 114,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8182880,
+          "mode": 436,
+          "sha256": "66f23e3f4d268b33c302041d4039f4d3eded3a54ea0c07b14f9713f355706f28",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-private-load-5ab71e7f17d444cea5d79ec41aefb13c.service": {
+          "bytes": 102,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8152709,
+          "mode": 384,
+          "sha256": "10d14eb8944dc83382a6b47592548ef559b84aa915941ed4a7f25dda5a278eaf",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-shared-context-autosync.service": {
+          "bytes": 307,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8158410,
+          "mode": 436,
+          "sha256": "1f513ee4d568002d94217faffa27c206b55f51616c1dbd1573aaabc24620574e",
+          "type": "file",
+          "uid": 1001
+        },
+        "jcv-shared-context-autosync.service.d": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8158412,
+          "mode": 509,
+          "type": "directory",
+          "uid": 1001
+        },
+        "jcv-shared-context-autosync.timer": {
+          "bytes": 207,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8158411,
+          "mode": 436,
+          "sha256": "f2a15923bfbfa50f3ced829a07ccbf47c7f67ca02942b147fb39974861780a1a",
+          "type": "file",
+          "uid": 1001
+        },
+        "p4-deploy-v33-20261015.service": {
+          "bytes": 197,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8150335,
+          "mode": 436,
+          "sha256": "9d1eb6e6b6035024169927d3d2f630e84a3c9d1ab220e6f295f723553c5eb8fa",
+          "type": "file",
+          "uid": 1001
+        },
+        "p4-deploy-v33-20261015.timer": {
+          "bytes": 165,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8150336,
+          "mode": 436,
+          "sha256": "7aa4638538915876d7e872a6bd413145b6ce0e9e3dacddf7f6521860caf390ce",
+          "type": "file",
+          "uid": 1001
+        },
+        "p4-earnings-batch1-20261019.service": {
+          "bytes": 212,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8186745,
+          "mode": 436,
+          "sha256": "5e4f0e8ef70a86738d5be39a092c2c215712574b073fefc8de5899f9f0784009",
+          "type": "file",
+          "uid": 1001
+        },
+        "p4-earnings-batch1-20261019.timer": {
+          "bytes": 168,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8186748,
+          "mode": 436,
+          "sha256": "16c307311e92f2d4289fa94fad284077cf3fc9bccd0ea1da42ebe1bfaf81d176",
+          "type": "file",
+          "uid": 1001
+        },
+        "p4-imap-daily-backup.service": {
+          "bytes": 276,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8151978,
+          "mode": 436,
+          "sha256": "6515f00aa5d28eff960270e03dcd7e6a4f0a4ce102abea440c1edfc8731c1289",
+          "type": "file",
+          "uid": 1001
+        },
+        "p4-imap-daily-backup.timer": {
+          "bytes": 199,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8151979,
+          "mode": 436,
+          "sha256": "36832aa6fbd9d9d2e54ad4071a8c3a0038cf94d5c9a84cfe364fddd3d2ff0dab",
+          "type": "file",
+          "uid": 1001
+        },
+        "p4-v34-staging-20261016.service": {
+          "bytes": 206,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8150618,
+          "mode": 436,
+          "sha256": "6eddddcac67ac8334d87218bc2b3e362e961eaff750921b57c3367a5cd80135a",
+          "type": "file",
+          "uid": 1001
+        },
+        "p4-v34-staging-20261016.timer": {
+          "bytes": 174,
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8150619,
+          "mode": 436,
+          "sha256": "0ce1791f1516102f6726031632fcafb848d351ea16870460985847fc376d5a84",
+          "type": "file",
+          "uid": 1001
+        },
+        "timers.target.wants": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8189054,
+          "mode": 493,
+          "type": "directory",
+          "uid": 1001
+        },
+        "timers.target.wants/bug-ledger-summary.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8217314,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/bug-ledger-summary.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/imap-early-report-20261013.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196284,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/imap-early-report-20261013.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/jcv-capacity-retry.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196601,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/jcv-capacity-retry.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/jcv-ci-wake.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8186558,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/jcv-ci-wake.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/jcv-cold-move.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8186744,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/jcv-cold-move.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/jcv-dev-cache-clean.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8152443,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/jcv-dev-cache-clean.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/jcv-gcloud-reauth.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8132389,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/jcv-gcloud-reauth.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/jcv-gcp-spend.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196486,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/jcv-gcp-spend.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/jcv-imap-monitor.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8196295,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/jcv-imap-monitor.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/jcv-shared-context-autosync.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8158418,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/jcv-shared-context-autosync.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/p4-deploy-v33-20261015.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8150337,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/p4-deploy-v33-20261015.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/p4-earnings-batch1-20261019.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8186749,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/p4-earnings-batch1-20261019.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/p4-imap-daily-backup.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8151980,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/p4-imap-daily-backup.timer",
+          "type": "symlink",
+          "uid": 1001
+        },
+        "timers.target.wants/p4-v34-staging-20261016.timer": {
+          "dev": 2049,
+          "gid": 1002,
+          "ino": 8150634,
+          "mode": 511,
+          "target": "/home/chenkuichen/.config/systemd/user/p4-v34-staging-20261016.timer",
+          "type": "symlink",
+          "uid": 1001
+        }
+      },
+      "schema": "friday-native-unit-load/v1",
+      "operation": "RetireUnit",
+      "pid": 2041396,
+      "startTicks": 85931621,
+      "sourceSha256": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5"
+    }
+  ],
+  "globalReload": false,
+  "start": false,
+  "cleanup": "only exact UUID files removed; no global Reload or StartUnit"
+}
