@@ -1,0 +1,28 @@
+{
+  "at": "2026-10-22T05:02:47.186539+00:00",
+  "tier": "REAL_WORKFLOW_PARSER_SOURCE_ONLY_SYNTHETIC_CONTRACTS",
+  "before": {
+    "accepted": true
+  },
+  "proposedBeforePolicyUpdate": {
+    "accepted": false,
+    "code": "CI_WORKFLOW_TIMEOUT"
+  },
+  "sourceSha256": "4cb30a5d677853e386020b321b70d15e476469ee8c95b66772924d410897b818",
+  "newPortableSuites": [
+    "owned_lease",
+    "owner_observer",
+    "backup_streaming",
+    "ff_canonical",
+    "git_ff",
+    "git_undo",
+    "marker_git",
+    "restore_canonical",
+    "typed_restore_canonical"
+  ],
+  "originalTyped72Seconds": 1104.674,
+  "reason": "full typed boundary plus actual R2 regression and lock observer suites need explicit required CI membership; keep all four jobs and complete same-tree acceptance; native tests remain separate",
+  "workflowShaBefore": "a2eef8d7e0ee1c9396c1cf63538fe55f441f0abc4130b65a031875f5d0790b84",
+  "workflowShaProposed": "7a05278b00619b947a10dff8bf0b2601873629e419a0156f640899549589b023",
+  "wholeNative": false
+}

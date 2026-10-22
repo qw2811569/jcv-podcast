@@ -1,5 +1,5 @@
 {
-  "at": "2026-10-22T04:59:25.552828+00:00",
+  "at": "2026-10-22T05:06:06.061494+00:00",
   "workContinues": true,
   "rootWip": "0308531d595980d6957e4208d35da2479eb28fb1",
   "cloudCheckpoint": "446acef646f6ae94df8fc1aeb5a2bbcbf64fc684",
@@ -17,7 +17,7 @@
   "currentlyRunning": {
     "claudeCloud": "same author correcting real local-schema regression and completing F1-F4",
     "independentClaudeCloud": "exact066→446 source review, session0129...",
-    "pi": "exact066→446 source review, task p3-first-baseline-cloud-source-review-20261022",
+    "pi": "F1review delivered/appliedREVISE; root confirmedprobes, correctionawaiting",
     "root": "independent consumer verification, evidence integration; staging stopped and ephemeral SSH key removed"
   },
   "pendingRequiredOwnerAnswer": null,
@@ -88,5 +88,7 @@
     "allPass": true,
     "sourceStable": true
   },
-  "rootF1ConfirmedRegression": "Original legal local schema accepted by066 but refused by446 actual _verify_reviews; same author narrow correction dispatched"
+  "rootF1ConfirmedRegression": "Original legal local schema accepted by066 but refused by446 actual _verify_reviews; same author narrow correction dispatched",
+  "rootF1Pi": "REVISE5011a6b delivered/applied; actual root R2/R3/R4 reproduced stable6; original local schema regression also confirmed",
+  "F4": "Workflow-only f8c8eba pushed; nine required portable commands/50min; author aligns native_trust before final matrix"
 }

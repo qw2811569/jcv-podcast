@@ -4,6 +4,8 @@
 **10/22 開發機已清除約6.33GB可重建快取／閒置checkout，並啟用每六小時自動清理。** 清理後系統碟約29GiB（88%）；12:19自然掃描時資料碟約15.9GiB，容量告警仍在，逐筆搬移空間保護及真實失敗回報保持。[清理報告](dev-storage-20261022/report.md)、[原生收據](dev-storage-20261022/receipt.json)。稿件、工單與驗收原件保留；原施工照常持續。
 
 <!-- R2-B1B2-RESUME-20261022-BEGIN -->
+13:05 [Pi F1–F3 exact source 複審](r2-b1b2-20261022/pi-F1-source/review.md)為 REVISE；root已真跑新增 consumer 反例：來源 Git symlink／live regular 型態不符卻 COMPLETE、外來 writer 卻 COMPLETE、sealed sidecar 漏 input witness，六 source 前後相同。[反例原件](r2-b1b2-20261022/F1-Pi-candidate-counterexamples-before.json)、[修正工單](r2-b1b2-20261022/F1-Pi-correction-work-order.md)。這是候選採集缺陷，不冒 Permit／apply 已被繞過。另 [F4 CI 工單](r2-b1b2-20261022/F4-CI-membership-work-order.md)補齊九套必要 portable 入口；workflow-only `f8c8eba` 已推，對應 trust 固定政策待作者接線，未開專用 CI。獨立 Claude 複審與修正持續。
+
 13:00 F1–F3 checkpoint `446acef` 已取入隔離 WIP：root 獨立跑 capture40／trust37／adapter28，全部 PASS、0skip，六個 production source 前後相同；[測試原件](r2-b1b2-20261022/F1-checkpoint-root-receipt.json)。root 另用原、新真正 `_verify_reviews` consumer 重現舊版合法 local schema 被新版誤當 Cloud 而拒絕，[同點原件](r2-b1b2-20261022/local-launch-schema-probe.json)已交原作者窄修。Pi 與另一個 Claude Cloud session 正獨立審 exact066→446；新四檔 source 尚未接受／重pin，完整最終矩陣仍待最後版本凍結，工程持續中。
 
 測試機第二次改走既有允許的開發機直連，唯讀 SSH 成功：`jcv-podcast@friday-cards-deadline.service` 真 GetUnit 回「尚未載入」，三個路徑都無 N timer 檔；[唯讀窗口原件](r2-b1b2-20261022/staging-m1-direct-window-receipt.json)。因此尚無 loaded Environment pins，仍是原生驗收缺項，未用盤上 pins 或 Load／Ref getter 取代。已實際關機讀回 [TERMINATED](r2-b1b2-20261022/staging-m1-direct-final-terminated.json)，並用 metadata fingerprint CAS [只移除本窗口公鑰](r2-b1b2-20261022/staging-m1-direct-key-cleanup.json)，其他 metadata／SSH entries 保全、臨時私鑰目錄消失。沒有部署或 native apply，首次 IAP 路徑失敗原件保留。
