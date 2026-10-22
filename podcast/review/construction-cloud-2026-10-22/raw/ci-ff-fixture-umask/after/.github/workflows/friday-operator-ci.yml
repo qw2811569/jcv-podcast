@@ -213,9 +213,7 @@ jobs:
           umask 0022
           python3 -I -B scripts/friday-operator/test_native_git_undo.py
       - name: Native marker and Git race contracts
-        run: |
-          umask 0022
-          python3 -I -B scripts/friday-operator/test_native_marker_git.py
+        run: python3 -I -B scripts/friday-operator/test_native_marker_git.py
       - name: Native canonical restore contracts
         run: |
           umask 0022
