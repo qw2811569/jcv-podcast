@@ -1,0 +1,48 @@
+✔ 2026-10-23 cards runtime retains the ordinary tick entry without a second card timer (19.20043ms)
+✔ 2026-10-30 cards runtime retains the ordinary tick entry without a second card timer (9.015809ms)
+✔ 2026-10-16 cards runtime retains the ordinary tick entry without a second card timer (8.46234ms)
+✔ 2026-10-21 cards runtime retains the ordinary tick entry without a second card timer (7.84628ms)
+✔ 2026-10-23 cards runtime retains the ordinary tick entry without a second card timer (7.768651ms)
+✔ future Friday retains ordinary production tick on non-air day 2026-10-22T16:00:00+08:00 (7.50562ms)
+✔ future Friday retains ordinary production tick on non-air day 2026-10-24T00:30:00+08:00 (11.073726ms)
+✔ future Friday retains ordinary production tick on non-air day 2026-10-25T10:00:00+08:00 (9.063506ms)
+✔ future Friday retains ordinary production tick on non-air day 2026-10-26T10:00:00+08:00 (8.965797ms)
+✔ future Friday retains ordinary production tick on non-air day 2026-10-27T10:00:00+08:00 (6.892364ms)
+✔ deadline is a separately pinned lane and wrong writer cannot execute it (52.747259ms)
+✔ native production policy carousel full pipeline preserves original pair and rejects signed evidence drift (85410.820196ms)
+ℹ {"status":"CARDS_VERIFIED","calls":["production","claude","codex"],"cli":[{"tool":"check-cowork-brief.mjs","args":["--episode","ep60","--phase","research","--check"]},{"tool":"check-cowork-staged.mjs","args":["--episode","ep60","--phase","research","--check"]},{"tool":"check-card-source-alignment.mjs","args":["ep60","--record","--research-role","friday_carousel"]},{"tool":"prepare-friday-release.mjs","args":["ep60","--promote","--accepted","data/research-card-jobs/ep60/draft-acceptance-1.json"]},{"tool":"friday-mechanical-release.mjs","args":["ep60","--root","/tmp/cowork-brief-fri-jz4BXG/docs/self-media/podcast","--audit"]},{"tool":"friday-mechanical-release.mjs","args":["ep60","--root","/tmp/cowork-brief-fri-jz4BXG/docs/self-media/podcast","--materialize"]},{"tool":"check-card-source-alignment.mjs","args":["ep60","--record","--scope-extend","--refresh-scope","下週族群風向","--reason","friday-single-draft-v2 deterministic promotion","--mechanical-carousel","--research-role","friday_carousel"]},{"tool":"friday-mechanical-release.mjs","args":["ep60","--root","/tmp/cowork-brief-fri-jz4BXG/docs/self-media/podcast","--complete"]}],"steps":[{"label":"research-input-check","code":0,"error":null,"duration_ms":275},{"label":"research-output-check","code":0,"error":null,"duration_ms":281},{"label":"claude-card-production","code":0,"error":null,"duration_ms":4526},{"label":"friday-draft-source-baseline","code":0,"error":null,"duration_ms":1856},{"label":"claude-card-review","code":0,"error":null,"duration_ms":18},{"label":"codex-card-review","code":0,"error":null,"duration_ms":17},{"label":"friday-release-prepare","code":0,"error":null,"duration_ms":3526},{"label":"friday-release-audit","code":0,"error":null,"duration_ms":7491},{"label":"friday-release-materialize","code":0,"error":null,"duration_ms":1860},{"label":"friday-release-source-transition","code":0,"error":null,"duration_ms":7231},{"label":"friday-release-complete","code":0,"error":null,"duration_ms":18931}]}
+✔ 永不 resolve 的 font ready 仍在原 readiness budget 內拒絕 (111.450998ms)
+✔ font 在 budget 內由 loading 轉為 loaded，且已有三次穩定 frame 採樣才接受 (53.911003ms)
+✔ 缺少 FontFaceSet 沿用 optional 語意，但未知 status fail closed (155.897704ms)
+✔ 凍結 wall clock 不會拖死 monotonic readiness deadline (103.73786ms)
+▶ async pending、Worker、popup、tracker 與不穩定 frame topology 都保守拒絕
+  ✔ async pending: timeouts (103.205371ms)
+  ✔ async pending: intervals (104.366459ms)
+  ✔ async pending: animationFrames (102.770911ms)
+  ✔ async pending: idleCallbacks (104.063337ms)
+  ✔ async pending: postTasks (103.120693ms)
+  ✔ async pending: cssAnimations (103.171255ms)
+  ✔ Worker (1.485945ms)
+  ✔ popup (1.57982ms)
+  ✔ missing tracker (2.297422ms)
+  ✔ frame topology (104.697885ms)
+✔ async pending、Worker、popup、tracker 與不穩定 frame topology 都保守拒絕 (734.509041ms)
+✔ fixture clock shares one advancing epoch across child processes (137.46328ms)
+✔ production renderer supplies native policy before any review; prereview inspection is repeatable and read-only (18764.627458ms)
+✔ coordinator refuses missing-QA before either paid review (4898.538805ms)
+ℹ {"defect":"missing-QA","status":"REVIEW_REQUIRED","reason":"carousel_single_draft_blocked","input_errors":["ENOENT: no such file or directory, lstat '/tmp/cowork-brief-fri-Jfhu93/docs/self-media/podcast/ep60/card-qa.config.json'"],"steps":[{"label":"research-input-check","code":0,"error":null,"duration_ms":289},{"label":"research-output-check","code":0,"error":null,"duration_ms":296},{"label":"claude-card-production","code":0,"error":null,"duration_ms":3005}],"calls":["production"]}
+✔ coordinator refuses wrong-number before either paid review (4793.538951ms)
+ℹ {"defect":"wrong-number","status":"REVIEW_REQUIRED","reason":"carousel_single_draft_blocked","input_errors":["FRIDAY_PREREVIEW_QA: rendered original drift: ep60/下週族群風向/EP60-下週族群風向.html"],"steps":[{"label":"research-input-check","code":0,"error":null,"duration_ms":287},{"label":"research-output-check","code":0,"error":null,"duration_ms":288},{"label":"claude-card-production","code":0,"error":null,"duration_ms":2924}],"calls":["production"]}
+   ❌ 字型完整性不符：platformFonts expected 0000000000000000000000000000000000000000000000000000000000000000 actual 832d0fd20c2a1fb4e877626bcdb1bc373d397f9a08c378df71200bd8a7e7bbcb
+
+FAIL: 1 項視覺 QA 不合格
+✔ coordinator refuses OS-fallback-drift before either paid review (8954.306024ms)
+ℹ {"defect":"OS-fallback-drift","status":"REVIEW_REQUIRED","reason":"carousel_single_draft_blocked","input_errors":["FRIDAY_PREREVIEW_QA: check-card-qa.mjs exit=1: === 卡面視覺 QA（EP60）===\n\n卡 HTML 1 份｜角色 scopes（未涵蓋 HTML 會 FAIL）\n\nep60/下週族群風向/EP60-下週族群風向.html\n   scope friday_carousel\n   卡 4 張｜尺寸 1080x1080｜星期戳 15 個\n   ❌ 字型完整性不符：platformFonts expected 0000000000000000000000000000000000000000000000000000000000000000 actual 832d0fd20c2a1fb4e877626bcdb1bc373d397f9a08c378df71200bd8a7e7bbcb\n\nFAIL: 1 項視覺 QA 不合格\n"],"steps":[{"label":"research-input-check","code":0,"error":null,"duration_ms":291},{"label":"research-output-check","code":0,"error":null,"duration_ms":301},{"label":"claude-card-production","code":0,"error":null,"duration_ms":2938}],"calls":["production"]}
+ℹ tests 32
+ℹ suites 0
+ℹ pass 32
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 126462.861232

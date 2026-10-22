@@ -1,0 +1,44 @@
+{
+  "at": "2026-10-22T05:54:57.752230+00:00",
+  "tier": "REAL_ROOT_PROC_FD_COMPONENT_SYNTHETIC_SINGLE_PID_ENUMERATOR_SEPARATE_WHOLE_HOST_READS",
+  "euid": 0,
+  "readerTypeUnchanged": "_RealReader",
+  "originalCollectorUnchangedSha256": "2763e6785bdf6b8efa5721f8e1fd5bc414d64a8b70a7b3ced07bdd9f553bd3c2",
+  "captureSha256": "5a18ef90254811e11cd73c63c9bbb657e2f2314af52b136b4ec0a816b0ddf6fa",
+  "originalRealSelfFDEnumeration": {
+    "accepted": false,
+    "errorType": "Refused",
+    "code": "FD_RACE"
+  },
+  "prototypeRealSelfFDIdle": {
+    "accepted": true,
+    "rows": []
+  },
+  "prototypeActualOwnWritableFD": {
+    "accepted": true,
+    "rows": [
+      {
+        "pid": 2248629,
+        "startTicks": "86624722",
+        "laneProcess": false,
+        "writePathShas": [
+          "c2972e4ca5c4fd70e91f391b6f957db593e4f4ecc01d0db73c6065f74417c1e4"
+        ],
+        "cgroupSha": "dbf07a5149c220cafd47e97182aab70bb68e7041a0deabb4fe44173d647db0f7"
+      }
+    ]
+  },
+  "wholeHostOriginal": {
+    "accepted": false,
+    "errorType": "Refused",
+    "code": "FD_RACE"
+  },
+  "wholeHostPrototype": {
+    "accepted": false,
+    "errorType": "Refused",
+    "code": "FD_RACE"
+  },
+  "productionFilesEdited": false,
+  "sourceClosureOrNativeSessionAccepted": false,
+  "scope": "prototype enumeration lifetime only; no PID/FD exclusion, no collector type change, no swallowed race; private temporary file only"
+}

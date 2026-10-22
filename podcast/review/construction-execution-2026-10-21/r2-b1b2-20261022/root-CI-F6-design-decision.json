@@ -1,0 +1,18 @@
+{
+  "at": "2026-10-22T06:07:28.964668+00:00",
+  "decisions": [
+    "CI_WORKFLOW_ACCEPT source delta only",
+    "PROC_DESIGN_ACCEPT no implementation or full native claim"
+  ],
+  "piReportSha256": "dd70cd9a4af3fc410e8ecfc8bc7ea8861a39c01497ef36e8bf15cfde69e4f059",
+  "piReceipt": "/home/chenkuichen/app/test/.tmp/pi-tasks/p3-ci-budget-and-proc-enumeration-review-20261022/20261022T055922Z-4433a2/receipt.json",
+  "sourceAcceptedF1F4": "9c7621d96a6ffa2263df0410c59fa2b55c937bd2",
+  "FridayFocus": {
+    "pass": 32,
+    "skip": 0
+  },
+  "F5": "Cloud checkpoint retrieved; not reviewed/merged yet",
+  "F6": "root euid0 self-only real FD original rejects/prototype accepts; whole host both reject; Cloud implementation pending",
+  "staging": "TERMINATED; no current window",
+  "portfolioDashboard": "Other repo owner handles; no P1 archival/upload/deletion"
+}

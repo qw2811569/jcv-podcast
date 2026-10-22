@@ -4,6 +4,9 @@
 **10/22 開發機已清除約6.33GB可重建快取／閒置checkout，並啟用每六小時自動清理。** 清理後系統碟約29GiB（88%）；12:19自然掃描時資料碟約15.9GiB，容量告警仍在，逐筆搬移空間保護及真實失敗回報保持。[清理報告](dev-storage-20261022/report.md)、[原生收據](dev-storage-20261022/receipt.json)。稿件、工單與驗收原件保留；原施工照常持續。
 
 <!-- R2-B1B2-RESUME-20261022-BEGIN -->
+
+14:07 已將最新 Friday 與既有 M1 portable fixtures 合入隔離施工分支，六 native source 保持，runtime507／閉包36逐筆 exact；[Friday 集中測試32 PASS、0skip](r2-b1b2-20261022/Friday-integrated-focused.json)。[Pi 接受 CI loaded50 workflow差分與 F6 proc 列舉設計](r2-b1b2-20261022/pi-CI-budget-proc-design/review.md)，這兩項仍是 source／design 接受。Claude Cloud 已交 F5 source checkpoint `5e0b93f` 待實碼審查，F6 最小修正接續中；完整同版 CI、loaded50 與 staging native 尚未通過。持倉看板歸另一 repo owner，本線未上傳／刪除其證據。
+
 13:37 F1–F4 `9c7621d` 已獲 root、[Pi](r2-b1b2-20261022/pi-F1-corrections/review.md)與[獨立 Claude](../construction-cloud-2026-10-22/independent-F1-correction-review.md)共同窄接受；四項反例與 Q1/Q2 已關閉。root只重pin已接受六 source，36檔純閉包與runtime507逐筆exact，[pin原件](r2-b1b2-20261022/F1-F4-pins-receipt.json)；尚非已安裝bootstrap／完整CI／native。另採用 [Pi已接受的封閉 staging service fixture 設計](r2-b1b2-20261022/pi-staging-service-reference-design/review.md)，[F5工單](r2-b1b2-20261022/F5-staging-service-prep-work-order.md)已由同Claude Cloud實作中，保留N缺席、candidate純getter、零服務執行與原gate，不預裝N替換驗收目標。F5差分與最後凍結矩陣仍待完成。
 
 13:20 作者 `9c7621d` 修正已取回；root 同點反例全轉綠：型態不符改為 GAPPED／source三bool=false，外來 writer 改為 REFUSED／BLOCKED，input witness 保留，且 sidecar current tree 真來自當下 HEAD，與未來 target tree 分開。[同點原件](r2-b1b2-20261022/F1-Pi-candidate-counterexamples-after.json)。新 capture47／adapter32／trust42 全 PASS、0skip、六 source 前後相同；[本機原件](r2-b1b2-20261022/F1-R2-R4-root-receipt.json)。Pi 與獨立 Claude 正審 exact446→9c 差分，尚未重pin或宣稱完整原生接受。
