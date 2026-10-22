@@ -1,0 +1,182 @@
+{
+  "runRefs": [
+    {
+      "path": "/var/lib/jcv-podcast-ci-proof/ee1f967-cc555b8f484847338a75e874940e1450/vault/run-0.json",
+      "bytes": 13288,
+      "sha256": "54afa62518981849abc7753109e33da2a621bda38b75a16fd654459a9acb58cb"
+    },
+    {
+      "path": "/var/lib/jcv-podcast-ci-proof/ee1f967-cc555b8f484847338a75e874940e1450/vault/run-1.json",
+      "bytes": 13302,
+      "sha256": "c59440445c0b15afa831edaca73cf269b653cf5788ab1db112e73804096697b0"
+    }
+  ],
+  "jobRefs": [
+    {
+      "path": "/var/lib/jcv-podcast-ci-proof/ee1f967-cc555b8f484847338a75e874940e1450/vault/job-0/job.json",
+      "bytes": 4450,
+      "sha256": "5a0e5e3a54374ab5ec602faa7347aa8367151ce6795bfd9cdbc16826d576f110"
+    },
+    {
+      "path": "/var/lib/jcv-podcast-ci-proof/ee1f967-cc555b8f484847338a75e874940e1450/vault/job-1/job.json",
+      "bytes": 3117,
+      "sha256": "46805fee067dd0ff678664c8de43b52f717a701be2d497f74607a8c4b32fe1a1"
+    },
+    {
+      "path": "/var/lib/jcv-podcast-ci-proof/ee1f967-cc555b8f484847338a75e874940e1450/vault/job-2/job.json",
+      "bytes": 3125,
+      "sha256": "5fd2819d64d257e4fb5c0347695d092be918d1c8c52dabd877a9a9336ce08875"
+    },
+    {
+      "path": "/var/lib/jcv-podcast-ci-proof/ee1f967-cc555b8f484847338a75e874940e1450/vault/job-3/job.json",
+      "bytes": 5511,
+      "sha256": "273864d4fe2a43487c5d3e4ddc8d0bec5bee1a63033772534f6c4c6d3633af6d"
+    }
+  ],
+  "checkoutRefs": [
+    {
+      "path": "/var/lib/jcv-podcast-ci-proof/ee1f967-cc555b8f484847338a75e874940e1450/vault/job-0/checkout.json",
+      "bytes": 353,
+      "sha256": "5b344af71e6d1d97a171d946bb7421e91524556f0167d2976c8a38a81697a879"
+    },
+    {
+      "path": "/var/lib/jcv-podcast-ci-proof/ee1f967-cc555b8f484847338a75e874940e1450/vault/job-1/checkout.json",
+      "bytes": 353,
+      "sha256": "3320bd6b6f52165fcf35941b262a48c9221163b41c27313ba16ed4c3d363e710"
+    },
+    {
+      "path": "/var/lib/jcv-podcast-ci-proof/ee1f967-cc555b8f484847338a75e874940e1450/vault/job-2/checkout.json",
+      "bytes": 353,
+      "sha256": "2e5247f311b7280ef68a3f7f38642f4b9ebdd07af7bfac37bb6fc52c257c155b"
+    },
+    {
+      "path": "/var/lib/jcv-podcast-ci-proof/ee1f967-cc555b8f484847338a75e874940e1450/vault/job-3/checkout.json",
+      "bytes": 353,
+      "sha256": "03fc6949bfb15da623a60c3353de6c3d2e9927aee5b388491d4e33249b48f959"
+    }
+  ],
+  "treeRefs": [
+    {
+      "path": "/var/lib/jcv-podcast-ci-proof/ee1f967-cc555b8f484847338a75e874940e1450/vault/job-0/tree.json",
+      "bytes": 2461695,
+      "sha256": "edd3b57076fb26c367d33818e7279aa53a24506380f19dab204d403cf73d925c"
+    },
+    {
+      "path": "/var/lib/jcv-podcast-ci-proof/ee1f967-cc555b8f484847338a75e874940e1450/vault/job-1/tree.json",
+      "bytes": 2461695,
+      "sha256": "b2724193e1b50b2152b0b0c20818a5999908fe62c24b586f106182b87fce981e"
+    },
+    {
+      "path": "/var/lib/jcv-podcast-ci-proof/ee1f967-cc555b8f484847338a75e874940e1450/vault/job-2/tree.json",
+      "bytes": 2461695,
+      "sha256": "4b43105a8084662ebdb76a50dee8688215421f0fb13361d86b2bc660fb9918e4"
+    },
+    {
+      "path": "/var/lib/jcv-podcast-ci-proof/ee1f967-cc555b8f484847338a75e874940e1450/vault/job-3/tree.json",
+      "bytes": 2461695,
+      "sha256": "a2c89dcba39f7262019b978e152706ed5fab97894a989a032b8ee21d056c32a2"
+    }
+  ],
+  "logRefs": [
+    {
+      "path": "/var/lib/jcv-podcast-ci-proof/ee1f967-cc555b8f484847338a75e874940e1450/vault/job-0/job.log",
+      "bytes": 2942339,
+      "sha256": "55e3bcd0d1c7bf4be783fb198ccea87fc1a80c530d3568d39dd829c88fd15085"
+    },
+    {
+      "path": "/var/lib/jcv-podcast-ci-proof/ee1f967-cc555b8f484847338a75e874940e1450/vault/job-1/job.log",
+      "bytes": 2649306,
+      "sha256": "d9a5401abf5501d63e373dd1dd0e4d96adb3710e8a272de45e54a68a9eb8b87b"
+    },
+    {
+      "path": "/var/lib/jcv-podcast-ci-proof/ee1f967-cc555b8f484847338a75e874940e1450/vault/job-2/job.log",
+      "bytes": 2524882,
+      "sha256": "94472f3e149c2dd9e94ffd19c2a2562580fff61dccd43a9779701d872038fc12"
+    },
+    {
+      "path": "/var/lib/jcv-podcast-ci-proof/ee1f967-cc555b8f484847338a75e874940e1450/vault/job-3/job.log",
+      "bytes": 2495449,
+      "sha256": "67f4680556f52792c688a7e7ae96b6e6f79ab49580e5d6e329605f3de145a4a1"
+    }
+  ],
+  "workflowRefs": [
+    {
+      "path": "/var/lib/jcv-podcast-ci-proof/ee1f967-cc555b8f484847338a75e874940e1450/vault/podcast-ci.yml",
+      "bytes": 7438,
+      "sha256": "84715d8820138209b8cd72fb9ae2ee20f9fe2e0eab845b44b9a6760338e44465"
+    },
+    {
+      "path": "/var/lib/jcv-podcast-ci-proof/ee1f967-cc555b8f484847338a75e874940e1450/vault/friday-operator-ci.yml",
+      "bytes": 13218,
+      "sha256": "311807dcbbf0ad55daa74a284cea81da1d6ce466ca105f501177057706098c94"
+    }
+  ],
+  "requiredJobs": [
+    "bug45",
+    "fast",
+    "friday-cards",
+    "friday-operator"
+  ],
+  "requiredCommands": [
+    "npm run -s test:bug45",
+    "npm run -s test:ci",
+    "npm run -s test:friday-cards",
+    "python3 -I -B scripts/friday-operator/run-checks.py",
+    "python3 -I -B scripts/friday-operator/test_native_adapter.py",
+    "python3 -I -B scripts/friday-operator/test_native_backup_streaming.py",
+    "python3 -I -B scripts/friday-operator/test_native_capture.py",
+    "python3 -I -B scripts/friday-operator/test_native_ci.py",
+    "python3 -I -B scripts/friday-operator/test_native_ff_canonical.py",
+    "python3 -I -B scripts/friday-operator/test_native_git_ff.py",
+    "python3 -I -B scripts/friday-operator/test_native_git_undo.py",
+    "python3 -I -B scripts/friday-operator/test_native_marker_git.py",
+    "python3 -I -B scripts/friday-operator/test_native_owned_lease.py",
+    "python3 -I -B scripts/friday-operator/test_native_owner_observer.py",
+    "python3 -I -B scripts/friday-operator/test_native_restore_canonical.py",
+    "python3 -I -B scripts/friday-operator/test_native_systemd.py",
+    "python3 -I -B scripts/friday-operator/test_native_transaction.py",
+    "python3 -I -B scripts/friday-operator/test_native_trust.py",
+    "python3 -I -B scripts/friday-operator/test_native_typed_restore_canonical.py"
+  ],
+  "pythonCounts": [
+    38,
+    5,
+    35,
+    13,
+    6,
+    12,
+    20,
+    16,
+    12,
+    37,
+    11,
+    11,
+    6,
+    27,
+    7,
+    37,
+    2,
+    1,
+    171,
+    16,
+    71,
+    5,
+    3,
+    56,
+    56,
+    31,
+    32,
+    33,
+    184,
+    7,
+    21,
+    2,
+    3,
+    9,
+    3,
+    5,
+    22,
+    72
+  ],
+  "allowedSkipCase": "真EP63唯讀143來源/73176335bytes與工具樹可digest，原件SHA前後相同"
+}

@@ -1,0 +1,340 @@
+{
+  "head": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+  "tree": "0240d39c147d5af62b3932a96d60eb41e0b1a966",
+  "files": [
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/NATIVE-SOURCE.json",
+      "destination": "native/NATIVE-SOURCE.json",
+      "bytes": 1219,
+      "sha256": "ee939c3eedc04567c5d401aa973e2b3418e9b1ab858eca36e4ab266585ffddd1"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/SOURCE.json",
+      "destination": "native/SOURCE.json",
+      "bytes": 4961,
+      "sha256": "6e78ef808967fe42da09103ed62b2f7b7bfbc86ec1f545231380517afdc0efae"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py",
+      "destination": "native/native_adapter.py",
+      "bytes": 51904,
+      "sha256": "ce844b95c67a3dd2840115038edfd137d35847930c52b43393dee63c370374e6"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_capture.py",
+      "destination": "native/native_capture.py",
+      "bytes": 64992,
+      "sha256": "f6916b61ea18279d1247f5624cc1c0325f46f49eb92439cc9ac703994535f47d"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_entry.py",
+      "destination": "native/native_entry.py",
+      "bytes": 11997,
+      "sha256": "001ab9274bd9900d328248c604b2411f8762edae93888b2f7d5790aad593369a"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_systemd.py",
+      "destination": "native/native_systemd.py",
+      "bytes": 259259,
+      "sha256": "20e345f351c9377eb5d4cfdbbfcf18de4963292d6fe09c96d9f988431fc21c89"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_transaction.py",
+      "destination": "native/native_transaction.py",
+      "bytes": 216076,
+      "sha256": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_trust.py",
+      "destination": "native/native_trust.py",
+      "bytes": 82155,
+      "sha256": "daaf57be80b595b293b4875fbdc55dc84367304935a948fc94c9aadc0daea6c9"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/cards-r7-owner-deploy/lease.py",
+      "destination": "native/source/cards-r7-owner-deploy/lease.py",
+      "bytes": 2129,
+      "sha256": "8dd198b2bfadf6c94ad664a6fc8d2e111bd6dcbcfb57f1577c191439bfa8da84"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r13-operator/friday_operator.py",
+      "destination": "native/source/friday-r13-operator/friday_operator.py",
+      "bytes": 20245,
+      "sha256": "3d8e255fb4208b291e483470adfbc83812a17a91a2ab2d00e90bdfdcd8251402"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r13-operator/offline_preservation.py",
+      "destination": "native/source/friday-r13-operator/offline_preservation.py",
+      "bytes": 10026,
+      "sha256": "90e169955a36cb58f1ee7f57db5c6597219de2ed77b3978daa6c0d0278445b29"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r14-collector/native_collector.py",
+      "destination": "native/source/friday-r14-collector/native_collector.py",
+      "bytes": 31177,
+      "sha256": "2763e6785bdf6b8efa5721f8e1fd5bc414d64a8b70a7b3ced07bdd9f553bd3c2"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r14-collector/test_collector.py",
+      "destination": "native/source/friday-r14-collector/test_collector.py",
+      "bytes": 15304,
+      "sha256": "38ccc822c6d3f48e98add2dad6a655500931c12740a4b3895cd696ef11f32ae2"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r15-bridge/capture_guard.py",
+      "destination": "native/source/friday-r15-bridge/capture_guard.py",
+      "bytes": 9784,
+      "sha256": "03a2d8b21e04ab05f1ec6aa425a6b41ce8f9d562f1d747e5df955133760bb800"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r15-runtime/runtime.py",
+      "destination": "native/source/friday-r15-runtime/runtime.py",
+      "bytes": 16192,
+      "sha256": "750dd861686674418d039fb070ac693fbaa6a6d7930e440087ee9421339fc4cc"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r16-git/git_trust.py",
+      "destination": "native/source/friday-r16-git/git_trust.py",
+      "bytes": 5424,
+      "sha256": "88e660c69ddf313b670818fb1324b4f2076bbac264cd4b82c60e9ec68b4af820"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r17-git-r2/routes.py",
+      "destination": "native/source/friday-r17-git-r2/routes.py",
+      "bytes": 5230,
+      "sha256": "491420c675570aa034d9eb6d9251dc12baa7eba0777777f8ab397dceb0170b3f"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r17-lease/coordinator.py",
+      "destination": "native/source/friday-r17-lease/coordinator.py",
+      "bytes": 8116,
+      "sha256": "f752b31f1fa5b4f62adc236a5053c9ff25b33d5fd70d4fd008cb60d56bd15df1"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r17-lease/lease_owned.py",
+      "destination": "native/source/friday-r17-lease/lease_owned.py",
+      "bytes": 7234,
+      "sha256": "63627696e8df78b9fb7097af6dd488bc6767e0c0f605620896b1fbb4359faeb2"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r17-phase-r3/adapter.py",
+      "destination": "native/source/friday-r17-phase-r3/adapter.py",
+      "bytes": 32017,
+      "sha256": "a979cdbfec960990c18e12c5ed054634b9e5aa6a6f8ffe9f23048d920b80646f"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r17-phase/adapter.py",
+      "destination": "native/source/friday-r17-phase/adapter.py",
+      "bytes": 29238,
+      "sha256": "48f841b09cdf28f72fc4ebc9c93779cf14ea15ef2b6d1f489daff67cb75db538"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r17-phase/journal.py",
+      "destination": "native/source/friday-r17-phase/journal.py",
+      "bytes": 16462,
+      "sha256": "ad49c14725bd47c7303234f9cd355b656623603089d7b7915fed45f92b7caceb"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r17-phase/native_collector.py",
+      "destination": "native/source/friday-r17-phase/native_collector.py",
+      "bytes": 32452,
+      "sha256": "7f2033de7ed83e44d8e2a28c9a26503ffa65c1c8c258e5c2b65aab9163645e95"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r17-phase/test_transaction.py",
+      "destination": "native/source/friday-r17-phase/test_transaction.py",
+      "bytes": 16708,
+      "sha256": "7c6a399ab4cf8595919e5358a0c1c4fde421a9ba5e2741c323e1324cbee5a019"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r18-caller/support.py",
+      "destination": "native/source/friday-r18-caller/support.py",
+      "bytes": 2608,
+      "sha256": "8f98d104a5b6a961ec2b9dd11e3f21610a3058c971fb35426c95bcac627a3651"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r18-composed/caller.py",
+      "destination": "native/source/friday-r18-composed/caller.py",
+      "bytes": 9352,
+      "sha256": "025842d91bf97d5988c2d30aca145e66717cb8051885298419cdb323939abf3f"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r18-composed/journal_delta.py",
+      "destination": "native/source/friday-r18-composed/journal_delta.py",
+      "bytes": 1191,
+      "sha256": "5f97945a85ceeee24f868f795f49ceac4cb1cdf27250d3a86ba9302ed698d064"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r18-composed/test_binding.py",
+      "destination": "native/source/friday-r18-composed/test_binding.py",
+      "bytes": 2437,
+      "sha256": "e6c3bea7ddf8673d9be385e3bf1c263d1ab3b5b37341ec85a194fdce1bf91882"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r18-composed/test_transaction.py",
+      "destination": "native/source/friday-r18-composed/test_transaction.py",
+      "bytes": 5177,
+      "sha256": "bbca11e8b66e709c42fa4f517ee71d77fbd54f01e954fbda3f0f51166aeb78a8"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r18-composed/world.py",
+      "destination": "native/source/friday-r18-composed/world.py",
+      "bytes": 878,
+      "sha256": "0a7592c91151591f7caa69a94a1d30fa3c0db8e0fef2b6d84aa532c6c1969068"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r18-gates/release_gate.py",
+      "destination": "native/source/friday-r18-gates/release_gate.py",
+      "bytes": 22324,
+      "sha256": "38e2d62d2fafc3e663fd428249431b68ac2198036cf836a6dec0a3183b930eb6"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r18-gates/test_current_anchors.py",
+      "destination": "native/source/friday-r18-gates/test_current_anchors.py",
+      "bytes": 2967,
+      "sha256": "bac5e83740ce8b8197c677808f2d06e8cef119cc05ac1e2bf31f7ef966748826"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r18-gates/test_fixture_delta.py",
+      "destination": "native/source/friday-r18-gates/test_fixture_delta.py",
+      "bytes": 3653,
+      "sha256": "2efead8190b07071296d3af6cd7cf0314385e558d0b57dfbd9f7b2933883494a"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r18-gates/test_release_gate_original.py",
+      "destination": "native/source/friday-r18-gates/test_release_gate_original.py",
+      "bytes": 20373,
+      "sha256": "0f94ee598d5cfe6fb75deb09365144c6573df4b29a6f0c0a30909d48793a2158"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r18-paths/fixture_fixed.py",
+      "destination": "native/source/friday-r18-paths/fixture_fixed.py",
+      "bytes": 13762,
+      "sha256": "3b7a56180517611ffc2463479d3cf5248da4952a578ba14c23b827b5d2198e9b"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/source/friday-r18-paths/journal.py",
+      "destination": "native/source/friday-r18-paths/journal.py",
+      "bytes": 16855,
+      "sha256": "b240d6afd3a370b80ffce84ecb9265d8238faaeb7d94f9a16510b0aa0013231a"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-sixth-ee1f967/119916335684/20261022T164942.523962Z/job.json",
+      "destination": "vault/job-0/job.json",
+      "bytes": 4450,
+      "sha256": "5a0e5e3a54374ab5ec602faa7347aa8367151ce6795bfd9cdbc16826d576f110"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-sixth-ee1f967/119916335684/20261022T164942.523962Z/checkout.json",
+      "destination": "vault/job-0/checkout.json",
+      "bytes": 353,
+      "sha256": "5b344af71e6d1d97a171d946bb7421e91524556f0167d2976c8a38a81697a879"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-sixth-ee1f967/119916335684/20261022T164942.523962Z/tree.json",
+      "destination": "vault/job-0/tree.json",
+      "bytes": 2461695,
+      "sha256": "edd3b57076fb26c367d33818e7279aa53a24506380f19dab204d403cf73d925c"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-sixth-ee1f967/119916335684/20261022T164942.523962Z/job.log",
+      "destination": "vault/job-0/job.log",
+      "bytes": 2942339,
+      "sha256": "55e3bcd0d1c7bf4be783fb198ccea87fc1a80c530d3568d39dd829c88fd15085"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-sixth-ee1f967/119916334984/20261022T161807.825691Z/job.json",
+      "destination": "vault/job-1/job.json",
+      "bytes": 3117,
+      "sha256": "46805fee067dd0ff678664c8de43b52f717a701be2d497f74607a8c4b32fe1a1"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-sixth-ee1f967/119916334984/20261022T161807.825691Z/checkout.json",
+      "destination": "vault/job-1/checkout.json",
+      "bytes": 353,
+      "sha256": "3320bd6b6f52165fcf35941b262a48c9221163b41c27313ba16ed4c3d363e710"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-sixth-ee1f967/119916334984/20261022T161807.825691Z/tree.json",
+      "destination": "vault/job-1/tree.json",
+      "bytes": 2461695,
+      "sha256": "b2724193e1b50b2152b0b0c20818a5999908fe62c24b586f106182b87fce981e"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-sixth-ee1f967/119916334984/20261022T161807.825691Z/job.log",
+      "destination": "vault/job-1/job.log",
+      "bytes": 2649306,
+      "sha256": "d9a5401abf5501d63e373dd1dd0e4d96adb3710e8a272de45e54a68a9eb8b87b"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-sixth-ee1f967/119916335388/20261022T163849.510845Z/job.json",
+      "destination": "vault/job-2/job.json",
+      "bytes": 3125,
+      "sha256": "5fd2819d64d257e4fb5c0347695d092be918d1c8c52dabd877a9a9336ce08875"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-sixth-ee1f967/119916335388/20261022T163849.510845Z/checkout.json",
+      "destination": "vault/job-2/checkout.json",
+      "bytes": 353,
+      "sha256": "2e5247f311b7280ef68a3f7f38642f4b9ebdd07af7bfac37bb6fc52c257c155b"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-sixth-ee1f967/119916335388/20261022T163849.510845Z/tree.json",
+      "destination": "vault/job-2/tree.json",
+      "bytes": 2461695,
+      "sha256": "4b43105a8084662ebdb76a50dee8688215421f0fb13361d86b2bc660fb9918e4"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-sixth-ee1f967/119916335388/20261022T163849.510845Z/job.log",
+      "destination": "vault/job-2/job.log",
+      "bytes": 2524882,
+      "sha256": "94472f3e149c2dd9e94ffd19c2a2562580fff61dccd43a9779701d872038fc12"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-sixth-ee1f967/119916335004/20261022T155938.811485Z/job.json",
+      "destination": "vault/job-3/job.json",
+      "bytes": 5511,
+      "sha256": "273864d4fe2a43487c5d3e4ddc8d0bec5bee1a63033772534f6c4c6d3633af6d"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-sixth-ee1f967/119916335004/20261022T155938.811485Z/checkout.json",
+      "destination": "vault/job-3/checkout.json",
+      "bytes": 353,
+      "sha256": "03fc6949bfb15da623a60c3353de6c3d2e9927aee5b388491d4e33249b48f959"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-sixth-ee1f967/119916335004/20261022T155938.811485Z/tree.json",
+      "destination": "vault/job-3/tree.json",
+      "bytes": 2461695,
+      "sha256": "a2c89dcba39f7262019b978e152706ed5fab97894a989a032b8ee21d056c32a2"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-sixth-ee1f967/119916335004/20261022T155938.811485Z/job.log",
+      "destination": "vault/job-3/job.log",
+      "bytes": 2495449,
+      "sha256": "67f4680556f52792c688a7e7ae96b6e6f79ab49580e5d6e329605f3de145a4a1"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/.github/workflows/podcast-ci.yml",
+      "destination": "vault/podcast-ci.yml",
+      "bytes": 7438,
+      "sha256": "84715d8820138209b8cd72fb9ae2ee20f9fe2e0eab845b44b9a6760338e44465"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/.github/workflows/friday-operator-ci.yml",
+      "destination": "vault/friday-operator-ci.yml",
+      "bytes": 13218,
+      "sha256": "311807dcbbf0ad55daa74a284cea81da1d6ce466ca105f501177057706098c94"
+    },
+    {
+      "source": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/source-export-ee1f967dab3a/tree-rows.json",
+      "destination": "vault/source.json",
+      "bytes": 2461453,
+      "sha256": "31aaacfa7419ff9c058aa19e76ed9b84db57e4c757f7907f738868981bcfd1b6"
+    }
+  ],
+  "runs": [
+    "{\"id\":39805166224,\"name\":\"podcast-ci\",\"node_id\":\"WFR_kwLOU--gxs8AAAAJRJKikA\",\"head_branch\":\"p3/b3-r2-completion-20261022\",\"head_sha\":\"ee1f967dab3a0c369d6616fac52178a30d437eaf\",\"path\":\".github/workflows/podcast-ci.yml\",\"display_title\":\"修正 P3 Friday 原生邊界與 CI 驗證流程\",\"run_number\":111,\"event\":\"pull_request\",\"status\":\"completed\",\"conclusion\":\"success\",\"workflow_id\":383044682,\"check_suite_id\":107882538262,\"check_suite_node_id\":\"CS_kwDOU--gxs8AAAAZHkzlFg\",\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39805166224\",\"html_url\":\"https://github.com/qw2811569/jcv-podcast/actions/runs/39805166224\",\"pull_requests\":[{\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/pulls/29\",\"id\":4964922097,\"number\":29,\"head\":{\"ref\":\"p3/b3-r2-completion-20261022\",\"sha\":\"ee1f967dab3a0c369d6616fac52178a30d437eaf\",\"repo\":{\"id\":1408213190,\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast\",\"name\":\"jcv-podcast\"}},\"base\":{\"ref\":\"migration/podcast-standalone-20261007\",\"sha\":\"0fc991e5bb5d517f790adc12b54345b51a86b205\",\"repo\":{\"id\":1408213190,\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast\",\"name\":\"jcv-podcast\"}}}],\"created_at\":\"2026-10-22T15:28:32Z\",\"updated_at\":\"2026-10-22T16:49:29Z\",\"actor\":{\"login\":\"qw2811569\",\"id\":46075776,\"node_id\":\"MDQ6VXNlcjQ2MDc1Nzc2\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/46075776?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/qw2811569\",\"html_url\":\"https://github.com/qw2811569\",\"followers_url\":\"https://api.github.com/users/qw2811569/followers\",\"following_url\":\"https://api.github.com/users/qw2811569/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/qw2811569/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/qw2811569/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/qw2811569/subscriptions\",\"organizations_url\":\"https://api.github.com/users/qw2811569/orgs\",\"repos_url\":\"https://api.github.com/users/qw2811569/repos\",\"events_url\":\"https://api.github.com/users/qw2811569/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/qw2811569/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"run_attempt\":1,\"referenced_workflows\":[],\"run_started_at\":\"2026-10-22T15:28:32Z\",\"triggering_actor\":{\"login\":\"qw2811569\",\"id\":46075776,\"node_id\":\"MDQ6VXNlcjQ2MDc1Nzc2\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/46075776?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/qw2811569\",\"html_url\":\"https://github.com/qw2811569\",\"followers_url\":\"https://api.github.com/users/qw2811569/followers\",\"following_url\":\"https://api.github.com/users/qw2811569/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/qw2811569/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/qw2811569/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/qw2811569/subscriptions\",\"organizations_url\":\"https://api.github.com/users/qw2811569/orgs\",\"repos_url\":\"https://api.github.com/users/qw2811569/repos\",\"events_url\":\"https://api.github.com/users/qw2811569/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/qw2811569/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"jobs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39805166224/jobs\",\"logs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39805166224/logs\",\"check_suite_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/check-suites/107882538262\",\"artifacts_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39805166224/artifacts\",\"cancel_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39805166224/cancel\",\"rerun_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39805166224/rerun\",\"previous_attempt_url\":null,\"workflow_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/workflows/383044682\",\"head_commit\":{\"id\":\"ee1f967dab3a0c369d6616fac52178a30d437eaf\",\"tree_id\":\"0240d39c147d5af62b3932a96d60eb41e0b1a966\",\"message\":\"Fix folded CI step names without changing the frozen workflows\\n\\nParse the existing folded run value exactly, keep complete API name and order checks, and reject unsupported tabs. Preserve the original 51 cases and add five regression cases; repin only native_trust and its native source manifest.\\n\\nValidation: Root private Node24/Python3.12 full56 passed; actual root-owned CI5 data replay accepts the corrected parser while old a8 refuses. Pi and independent Claude accepted exact daaf57be/08c2e9c. New complete same-tree CI remains required; no native/staging/formal acceptance.\",\"timestamp\":\"2026-10-22T15:27:48Z\",\"author\":{\"name\":\"qw2811569\",\"email\":\"qw2811569@gmail.com\"},\"committer\":{\"name\":\"qw2811569\",\"email\":\"qw2811569@gmail.com\"}},\"repository\":{\"id\":1408213190,\"node_id\":\"R_kgDOU--gxg\",\"name\":\"jcv-podcast\",\"full_name\":\"qw2811569/jcv-podcast\",\"private\":true,\"owner\":{\"login\":\"qw2811569\",\"id\":46075776,\"node_id\":\"MDQ6VXNlcjQ2MDc1Nzc2\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/46075776?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/qw2811569\",\"html_url\":\"https://github.com/qw2811569\",\"followers_url\":\"https://api.github.com/users/qw2811569/followers\",\"following_url\":\"https://api.github.com/users/qw2811569/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/qw2811569/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/qw2811569/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/qw2811569/subscriptions\",\"organizations_url\":\"https://api.github.com/users/qw2811569/orgs\",\"repos_url\":\"https://api.github.com/users/qw2811569/repos\",\"events_url\":\"https://api.github.com/users/qw2811569/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/qw2811569/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"html_url\":\"https://github.com/qw2811569/jcv-podcast\",\"description\":null,\"fork\":false,\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast\",\"forks_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/forks\",\"keys_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/keys{/key_id}\",\"collaborators_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/collaborators{/collaborator}\",\"teams_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/teams\",\"hooks_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/hooks\",\"issue_events_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues/events{/number}\",\"events_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/events\",\"assignees_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/assignees{/user}\",\"branches_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/branches{/branch}\",\"tags_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/tags\",\"blobs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/blobs{/sha}\",\"git_tags_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/tags{/sha}\",\"git_refs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/refs{/sha}\",\"trees_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/trees{/sha}\",\"statuses_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/statuses/{sha}\",\"languages_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/languages\",\"stargazers_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/stargazers\",\"contributors_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/contributors\",\"subscribers_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/subscribers\",\"subscription_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/subscription\",\"commits_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/commits{/sha}\",\"git_commits_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/commits{/sha}\",\"comments_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/comments{/number}\",\"issue_comment_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues/comments{/number}\",\"contents_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/contents/{+path}\",\"compare_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/compare/{base}...{head}\",\"merges_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/merges\",\"archive_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/{archive_format}{/ref}\",\"downloads_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/downloads\",\"issues_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues{/number}\",\"pulls_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/pulls{/number}\",\"milestones_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/milestones{/number}\",\"notifications_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/notifications{?since,all,participating}\",\"labels_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/labels{/name}\",\"releases_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/releases{/id}\",\"deployments_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/deployments\"},\"head_repository\":{\"id\":1408213190,\"node_id\":\"R_kgDOU--gxg\",\"name\":\"jcv-podcast\",\"full_name\":\"qw2811569/jcv-podcast\",\"private\":true,\"owner\":{\"login\":\"qw2811569\",\"id\":46075776,\"node_id\":\"MDQ6VXNlcjQ2MDc1Nzc2\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/46075776?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/qw2811569\",\"html_url\":\"https://github.com/qw2811569\",\"followers_url\":\"https://api.github.com/users/qw2811569/followers\",\"following_url\":\"https://api.github.com/users/qw2811569/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/qw2811569/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/qw2811569/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/qw2811569/subscriptions\",\"organizations_url\":\"https://api.github.com/users/qw2811569/orgs\",\"repos_url\":\"https://api.github.com/users/qw2811569/repos\",\"events_url\":\"https://api.github.com/users/qw2811569/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/qw2811569/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"html_url\":\"https://github.com/qw2811569/jcv-podcast\",\"description\":null,\"fork\":false,\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast\",\"forks_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/forks\",\"keys_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/keys{/key_id}\",\"collaborators_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/collaborators{/collaborator}\",\"teams_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/teams\",\"hooks_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/hooks\",\"issue_events_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues/events{/number}\",\"events_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/events\",\"assignees_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/assignees{/user}\",\"branches_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/branches{/branch}\",\"tags_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/tags\",\"blobs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/blobs{/sha}\",\"git_tags_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/tags{/sha}\",\"git_refs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/refs{/sha}\",\"trees_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/trees{/sha}\",\"statuses_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/statuses/{sha}\",\"languages_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/languages\",\"stargazers_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/stargazers\",\"contributors_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/contributors\",\"subscribers_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/subscribers\",\"subscription_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/subscription\",\"commits_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/commits{/sha}\",\"git_commits_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/commits{/sha}\",\"comments_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/comments{/number}\",\"issue_comment_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues/comments{/number}\",\"contents_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/contents/{+path}\",\"compare_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/compare/{base}...{head}\",\"merges_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/merges\",\"archive_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/{archive_format}{/ref}\",\"downloads_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/downloads\",\"issues_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues{/number}\",\"pulls_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/pulls{/number}\",\"milestones_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/milestones{/number}\",\"notifications_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/notifications{?since,all,participating}\",\"labels_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/labels{/name}\",\"releases_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/releases{/id}\",\"deployments_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/deployments\"}}",
+    "{\"id\":39805166319,\"name\":\"friday-operator-ci\",\"node_id\":\"WFR_kwLOU--gxs8AAAAJRJKi7w\",\"head_branch\":\"p3/b3-r2-completion-20261022\",\"head_sha\":\"ee1f967dab3a0c369d6616fac52178a30d437eaf\",\"path\":\".github/workflows/friday-operator-ci.yml\",\"display_title\":\"修正 P3 Friday 原生邊界與 CI 驗證流程\",\"run_number\":8,\"event\":\"pull_request\",\"status\":\"completed\",\"conclusion\":\"success\",\"workflow_id\":388633346,\"check_suite_id\":107882538427,\"check_suite_node_id\":\"CS_kwDOU--gxs8AAAAZHkzluw\",\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39805166319\",\"html_url\":\"https://github.com/qw2811569/jcv-podcast/actions/runs/39805166319\",\"pull_requests\":[{\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/pulls/29\",\"id\":4964922097,\"number\":29,\"head\":{\"ref\":\"p3/b3-r2-completion-20261022\",\"sha\":\"ee1f967dab3a0c369d6616fac52178a30d437eaf\",\"repo\":{\"id\":1408213190,\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast\",\"name\":\"jcv-podcast\"}},\"base\":{\"ref\":\"migration/podcast-standalone-20261007\",\"sha\":\"0fc991e5bb5d517f790adc12b54345b51a86b205\",\"repo\":{\"id\":1408213190,\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast\",\"name\":\"jcv-podcast\"}}}],\"created_at\":\"2026-10-22T15:28:32Z\",\"updated_at\":\"2026-10-22T15:59:04Z\",\"actor\":{\"login\":\"qw2811569\",\"id\":46075776,\"node_id\":\"MDQ6VXNlcjQ2MDc1Nzc2\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/46075776?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/qw2811569\",\"html_url\":\"https://github.com/qw2811569\",\"followers_url\":\"https://api.github.com/users/qw2811569/followers\",\"following_url\":\"https://api.github.com/users/qw2811569/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/qw2811569/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/qw2811569/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/qw2811569/subscriptions\",\"organizations_url\":\"https://api.github.com/users/qw2811569/orgs\",\"repos_url\":\"https://api.github.com/users/qw2811569/repos\",\"events_url\":\"https://api.github.com/users/qw2811569/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/qw2811569/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"run_attempt\":1,\"referenced_workflows\":[],\"run_started_at\":\"2026-10-22T15:28:32Z\",\"triggering_actor\":{\"login\":\"qw2811569\",\"id\":46075776,\"node_id\":\"MDQ6VXNlcjQ2MDc1Nzc2\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/46075776?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/qw2811569\",\"html_url\":\"https://github.com/qw2811569\",\"followers_url\":\"https://api.github.com/users/qw2811569/followers\",\"following_url\":\"https://api.github.com/users/qw2811569/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/qw2811569/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/qw2811569/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/qw2811569/subscriptions\",\"organizations_url\":\"https://api.github.com/users/qw2811569/orgs\",\"repos_url\":\"https://api.github.com/users/qw2811569/repos\",\"events_url\":\"https://api.github.com/users/qw2811569/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/qw2811569/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"jobs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39805166319/jobs\",\"logs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39805166319/logs\",\"check_suite_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/check-suites/107882538427\",\"artifacts_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39805166319/artifacts\",\"cancel_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39805166319/cancel\",\"rerun_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39805166319/rerun\",\"previous_attempt_url\":null,\"workflow_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/workflows/388633346\",\"head_commit\":{\"id\":\"ee1f967dab3a0c369d6616fac52178a30d437eaf\",\"tree_id\":\"0240d39c147d5af62b3932a96d60eb41e0b1a966\",\"message\":\"Fix folded CI step names without changing the frozen workflows\\n\\nParse the existing folded run value exactly, keep complete API name and order checks, and reject unsupported tabs. Preserve the original 51 cases and add five regression cases; repin only native_trust and its native source manifest.\\n\\nValidation: Root private Node24/Python3.12 full56 passed; actual root-owned CI5 data replay accepts the corrected parser while old a8 refuses. Pi and independent Claude accepted exact daaf57be/08c2e9c. New complete same-tree CI remains required; no native/staging/formal acceptance.\",\"timestamp\":\"2026-10-22T15:27:48Z\",\"author\":{\"name\":\"qw2811569\",\"email\":\"qw2811569@gmail.com\"},\"committer\":{\"name\":\"qw2811569\",\"email\":\"qw2811569@gmail.com\"}},\"repository\":{\"id\":1408213190,\"node_id\":\"R_kgDOU--gxg\",\"name\":\"jcv-podcast\",\"full_name\":\"qw2811569/jcv-podcast\",\"private\":true,\"owner\":{\"login\":\"qw2811569\",\"id\":46075776,\"node_id\":\"MDQ6VXNlcjQ2MDc1Nzc2\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/46075776?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/qw2811569\",\"html_url\":\"https://github.com/qw2811569\",\"followers_url\":\"https://api.github.com/users/qw2811569/followers\",\"following_url\":\"https://api.github.com/users/qw2811569/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/qw2811569/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/qw2811569/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/qw2811569/subscriptions\",\"organizations_url\":\"https://api.github.com/users/qw2811569/orgs\",\"repos_url\":\"https://api.github.com/users/qw2811569/repos\",\"events_url\":\"https://api.github.com/users/qw2811569/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/qw2811569/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"html_url\":\"https://github.com/qw2811569/jcv-podcast\",\"description\":null,\"fork\":false,\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast\",\"forks_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/forks\",\"keys_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/keys{/key_id}\",\"collaborators_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/collaborators{/collaborator}\",\"teams_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/teams\",\"hooks_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/hooks\",\"issue_events_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues/events{/number}\",\"events_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/events\",\"assignees_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/assignees{/user}\",\"branches_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/branches{/branch}\",\"tags_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/tags\",\"blobs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/blobs{/sha}\",\"git_tags_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/tags{/sha}\",\"git_refs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/refs{/sha}\",\"trees_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/trees{/sha}\",\"statuses_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/statuses/{sha}\",\"languages_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/languages\",\"stargazers_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/stargazers\",\"contributors_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/contributors\",\"subscribers_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/subscribers\",\"subscription_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/subscription\",\"commits_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/commits{/sha}\",\"git_commits_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/commits{/sha}\",\"comments_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/comments{/number}\",\"issue_comment_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues/comments{/number}\",\"contents_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/contents/{+path}\",\"compare_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/compare/{base}...{head}\",\"merges_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/merges\",\"archive_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/{archive_format}{/ref}\",\"downloads_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/downloads\",\"issues_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues{/number}\",\"pulls_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/pulls{/number}\",\"milestones_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/milestones{/number}\",\"notifications_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/notifications{?since,all,participating}\",\"labels_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/labels{/name}\",\"releases_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/releases{/id}\",\"deployments_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/deployments\"},\"head_repository\":{\"id\":1408213190,\"node_id\":\"R_kgDOU--gxg\",\"name\":\"jcv-podcast\",\"full_name\":\"qw2811569/jcv-podcast\",\"private\":true,\"owner\":{\"login\":\"qw2811569\",\"id\":46075776,\"node_id\":\"MDQ6VXNlcjQ2MDc1Nzc2\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/46075776?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/qw2811569\",\"html_url\":\"https://github.com/qw2811569\",\"followers_url\":\"https://api.github.com/users/qw2811569/followers\",\"following_url\":\"https://api.github.com/users/qw2811569/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/qw2811569/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/qw2811569/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/qw2811569/subscriptions\",\"organizations_url\":\"https://api.github.com/users/qw2811569/orgs\",\"repos_url\":\"https://api.github.com/users/qw2811569/repos\",\"events_url\":\"https://api.github.com/users/qw2811569/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/qw2811569/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"html_url\":\"https://github.com/qw2811569/jcv-podcast\",\"description\":null,\"fork\":false,\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast\",\"forks_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/forks\",\"keys_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/keys{/key_id}\",\"collaborators_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/collaborators{/collaborator}\",\"teams_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/teams\",\"hooks_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/hooks\",\"issue_events_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues/events{/number}\",\"events_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/events\",\"assignees_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/assignees{/user}\",\"branches_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/branches{/branch}\",\"tags_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/tags\",\"blobs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/blobs{/sha}\",\"git_tags_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/tags{/sha}\",\"git_refs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/refs{/sha}\",\"trees_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/trees{/sha}\",\"statuses_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/statuses/{sha}\",\"languages_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/languages\",\"stargazers_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/stargazers\",\"contributors_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/contributors\",\"subscribers_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/subscribers\",\"subscription_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/subscription\",\"commits_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/commits{/sha}\",\"git_commits_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/commits{/sha}\",\"comments_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/comments{/number}\",\"issue_comment_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues/comments{/number}\",\"contents_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/contents/{+path}\",\"compare_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/compare/{base}...{head}\",\"merges_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/merges\",\"archive_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/{archive_format}{/ref}\",\"downloads_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/downloads\",\"issues_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues{/number}\",\"pulls_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/pulls{/number}\",\"milestones_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/milestones{/number}\",\"notifications_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/notifications{?since,all,participating}\",\"labels_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/labels{/name}\",\"releases_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/releases{/id}\",\"deployments_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/deployments\"}}"
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "at": "2026-10-22T16:51:47.755056+00:00",
+  "status": "PASS_FOUR_SAME_TREE_CI_NATIVE_CONSUMER_AND_CLEANUP",
+  "head": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+  "tree": "0240d39c147d5af62b3932a96d60eb41e0b1a966",
+  "jobs": [
+    {
+      "id": 119916335684,
+      "name": "fast",
+      "runnerId": 118,
+      "checkoutHead": "26a67a46063766576d7c9188263c12e58fb5c12f",
+      "rawLogSha256": "55e3bcd0d1c7bf4be783fb198ccea87fc1a80c530d3568d39dd829c88fd15085"
+    },
+    {
+      "id": 119916334984,
+      "name": "friday-cards",
+      "runnerId": 116,
+      "checkoutHead": "26a67a46063766576d7c9188263c12e58fb5c12f",
+      "rawLogSha256": "d9a5401abf5501d63e373dd1dd0e4d96adb3710e8a272de45e54a68a9eb8b87b"
+    },
+    {
+      "id": 119916335388,
+      "name": "bug45",
+      "runnerId": 117,
+      "checkoutHead": "26a67a46063766576d7c9188263c12e58fb5c12f",
+      "rawLogSha256": "94472f3e149c2dd9e94ffd19c2a2562580fff61dccd43a9779701d872038fc12"
+    },
+    {
+      "id": 119916335004,
+      "name": "friday-operator",
+      "runnerId": 115,
+      "checkoutHead": "26a67a46063766576d7c9188263c12e58fb5c12f",
+      "rawLogSha256": "67f4680556f52792c688a7e7ae96b6e6f79ab49580e5d6e329605f3de145a4a1"
+    }
+  ],
+  "sourceRowsPerJob": 7721,
+  "sourceBytesPerJob": 841294266,
+  "ciConsumerRef": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-sixth-native-consumer/root-receipt.json",
+  "ciRef": {
+    "path": "/var/lib/jcv-podcast-ci-proof/ee1f967-cc555b8f484847338a75e874940e1450/vault/ci.json",
+    "bytes": 6454,
+    "sha256": "f554983f96fbbec2acfe48e41d62a0c54ef80ed023db70d744f4c84864f0f022"
+  },
+  "allowedSkipCase": "真EP63唯讀143來源/73176335bytes與工具樹可digest，原件SHA前後相同",
+  "nativeCleanup": {
+    "at": "2026-10-22(Thu) 16:49:34 UTC",
+    "event": "cleanup-after",
+    "mainPid": "0",
+    "credentialsRemoved": true,
+    "scratchEmpty": true
+  },
+  "nativeP3MainPID": "0",
+  "nativeP3ActiveState": "failed",
+  "registryArgv": [
+    "gh",
+    "api",
+    "repos/qw2811569/jcv-podcast/actions/runners?per_page=100"
+  ],
+  "allFourEphemeralRunnerIdsAbsent": [
+    115,
+    116,
+    117,
+    118
+  ],
+  "registryP3Remaining": [],
+  "runnerApiSha256": "3f0ea89dee64544046623ff19c82d9443bdc098ade1db35a4c9be094b13cfd47",
+  "freeBytes": 94238572544,
+  "scope": "same fixed source complete CI and P3 cleanup only",
+  "nativeApplyOrStagingOrFormalAccepted": false
+}
