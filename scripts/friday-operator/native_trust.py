@@ -779,9 +779,41 @@ def _workflow_jobs(raw, contracts):
             run = re.search(r"(?m)^\s+-?\s*run:\s*(?:>-|\|)?\s*(.*)$", chunk)
             _need(uses is not None or run is not None, contracts, "CI_WORKFLOW_STEP_DIALECT")
             value = uses.group(1) if uses else run.group(1).strip()
+            # Block indicators of the fixed dialect: only literal `|` and folded `>-`,
+            # each alone on the key line; any other header is refused, never guessed.
+            header = re.search(r"(?m)^( +(?:- +)?)run:[ \t]*([>|].*)$", chunk)
+            if uses is None and header is not None:
+                _need(header.group(2) in ("|", ">-"), contracts, "CI_WORKFLOW_STEP_DIALECT")
+                if header.group(2) == ">-":
+                    value = _folded_plain(chunk[header.end() + 1:], len(header.group(1)), contracts)
             steps.append((explicit.group(1).strip() if explicit else "Run " + value, chunk))
         result[name] = {"body": body, "steps": steps}
     return result
+
+
+def _folded_plain(rest, key_column, contracts):
+    """Value of a `>-` block in the fixed dialect (YAML 1.2.2 8.1.3, strip chomping): every
+    content line at one equal indentation deeper than the key, no tab, no trailing space, no
+    blank line between content lines, no more-indented line.  Each line break between two
+    content lines folds to exactly one space; line content (inner spaces included) is kept;
+    a leading or inner blank line would change the value, so it refuses (trailing ones are stripped).
+    The block ends at the first non-blank line not deeper than the key; anything else refuses."""
+    lines, indent, blank = [], None, False
+    for line in rest.split("\n"):
+        if not line.strip(" "):
+            _need("\t" not in line, contracts, "CI_WORKFLOW_FOLDED_DIALECT")
+            blank = True   # a blank line may only follow the last content line
+            continue
+        column = len(line) - len(line.lstrip(" "))
+        if column <= key_column:
+            break
+        if indent is None:
+            indent = column
+        _need(column == indent and not blank and "\t" not in line and line == line.rstrip(" \t"),
+              contracts, "CI_WORKFLOW_FOLDED_DIALECT")
+        lines.append(line[indent:])
+    _need(bool(lines), contracts, "CI_WORKFLOW_FOLDED_DIALECT")
+    return " ".join(lines)
 
 
 def _log_lines(log, job, contracts):

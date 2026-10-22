@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-22T15:12:50.324908+00:00",
+  "status": "CONFIRMED_PI_B1_CURRENT_CANDIDATE_ACCEPTS_INTERNAL_TAB",
+  "sourceSha256": "724235d8696298998bd5bbb76dd0dfe4bdf9814f30b3ec7ff59e31fe06c06cf5",
+  "cases": {
+    "first line internal tab": {
+      "result": "ACCEPTED",
+      "value": "a\tb c"
+    },
+    "continuation internal tab": {
+      "result": "ACCEPTED",
+      "value": "a b\tc"
+    }
+  },
+  "sourceEdited": false,
+  "scope": "unprivileged actual existing parser;source-only negative not native gate"
+}

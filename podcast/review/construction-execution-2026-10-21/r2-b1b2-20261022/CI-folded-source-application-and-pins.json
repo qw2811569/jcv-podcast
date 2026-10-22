@@ -1,0 +1,34 @@
+{
+  "at": "2026-10-22T15:25:33.821332+00:00",
+  "status": "PASS_EXACT_REVIEWED_FOLDED_SOURCE_AND_PIN_APPLICATION",
+  "before": {
+    "scripts/friday-operator/native_trust.py": "a8ab76059ee7192b85d708d0e00b6ba70c31a2587eecdc8f9187474964e74b4d",
+    "scripts/friday-operator/test_native_trust.py": "2acf7986e87103acc6c9b2432ea9cb4adf1182a940c3ca6e43c6a00777b58339",
+    "scripts/friday-operator/NATIVE-SOURCE.json": "0a551f8394be80c85f606c287dba80b18659acafae21a082a52f71329263f636",
+    "deploy/vm-runtime-manifest.json": "e6cb50116385c2c43796d4e367f1b90392e0fdb171b1fff6b8b4c6292370cd72"
+  },
+  "after": {
+    "scripts/friday-operator/native_trust.py": "daaf57be80b595b293b4875fbdc55dc84367304935a948fc94c9aadc0daea6c9",
+    "scripts/friday-operator/test_native_trust.py": "08c2e9c02eb85e68f43d438f2abe6f1363374175a0829ffb698c5c08ef5fcd52",
+    "scripts/friday-operator/NATIVE-SOURCE.json": "ee939c3eedc04567c5d401aa973e2b3418e9b1ab858eca36e4ab266585ffddd1",
+    "deploy/vm-runtime-manifest.json": "964d7661b321c8135606c6eb90076756461e59030bb6ad497c89437a703c4b69"
+  },
+  "changedRuntimeRows": [
+    {
+      "path": "scripts/friday-operator/NATIVE-SOURCE.json",
+      "before": "0a551f8394be80c85f606c287dba80b18659acafae21a082a52f71329263f636",
+      "after": "ee939c3eedc04567c5d401aa973e2b3418e9b1ab858eca36e4ab266585ffddd1"
+    },
+    {
+      "path": "scripts/friday-operator/native_trust.py",
+      "before": "a8ab76059ee7192b85d708d0e00b6ba70c31a2587eecdc8f9187474964e74b4d",
+      "after": "daaf57be80b595b293b4875fbdc55dc84367304935a948fc94c9aadc0daea6c9"
+    }
+  ],
+  "bundleFiles": 36,
+  "runtimeRows": 507,
+  "source28Unchanged": true,
+  "nativeAccepted": false,
+  "formal": false,
+  "scope": "exact two-file source delta plus two derived manifests; fresh same-tree CI required"
+}

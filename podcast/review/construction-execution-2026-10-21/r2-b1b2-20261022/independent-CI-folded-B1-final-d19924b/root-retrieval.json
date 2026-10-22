@@ -1,0 +1,9 @@
+{
+  "at": "2026-10-22T15:25:00.249193+00:00",
+  "commit": "d19924bdbe001253c9c07044fa0d67c329695f2c",
+  "reportPath": "podcast/review/construction-cloud-2026-10-22/independent-CI-folded-B1-final-review.md",
+  "reportSha256": "3a7eae5b827e46b8ad644b16ee805b78c8630f828f3f7b737e46f272c96abada",
+  "diffSha256": "b797a3340998fbf6134b78b55d2f86aa7f5696f0f73e6140196c1523135abcc7",
+  "scope": "source-only final delta review;not operator release",
+  "nativeAccepted": false
+}

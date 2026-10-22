@@ -1887,7 +1887,7 @@
     },
     {
       "path": "scripts/friday-operator/NATIVE-SOURCE.json",
-      "sha256": "0a551f8394be80c85f606c287dba80b18659acafae21a082a52f71329263f636"
+      "sha256": "ee939c3eedc04567c5d401aa973e2b3418e9b1ab858eca36e4ab266585ffddd1"
     },
     {
       "path": "scripts/friday-operator/SOURCE.json",
@@ -1915,7 +1915,7 @@
     },
     {
       "path": "scripts/friday-operator/native_trust.py",
-      "sha256": "a8ab76059ee7192b85d708d0e00b6ba70c31a2587eecdc8f9187474964e74b4d"
+      "sha256": "daaf57be80b595b293b4875fbdc55dc84367304935a948fc94c9aadc0daea6c9"
     },
     {
       "path": "scripts/friday-operator/source/cards-r7-owner-deploy/lease.py",

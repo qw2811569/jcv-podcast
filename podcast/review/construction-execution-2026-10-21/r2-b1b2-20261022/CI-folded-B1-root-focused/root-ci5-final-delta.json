@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-22T15:22:51.837960+00:00",
+  "status": "PASS_ACTUAL_ROOT_CI5_DATA_FINAL_SOURCE_DELTA",
+  "candidateRootFile": "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/source-delta-final-ebf233509983484487602caa2159a00b/native_trust.py",
+  "trustSha256": "daaf57be80b595b293b4875fbdc55dc84367304935a948fc94c9aadc0daea6c9",
+  "ciInputSha256": "608648732360d70fbd0dd9a9c40ebe2831b2922e9b7b7e0a215dcf69c135d014",
+  "rootCiConsumer": "ACCEPTED_BY_VERIFY_CI",
+  "sourceHeadOfJobs": "3a2a6d1c639bd6391ec899e252723ac186682dae",
+  "scope": "actual Root-custodied CI5 input through final source delta;not new same-tree CI6/native/Stage/formal",
+  "sourceApplied": false,
+  "nativeAccepted": false
+}

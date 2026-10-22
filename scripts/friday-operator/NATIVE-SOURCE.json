@@ -28,8 +28,8 @@
     },
     {
       "path": "native_trust.py",
-      "bytes": 80272,
-      "sha256": "a8ab76059ee7192b85d708d0e00b6ba70c31a2587eecdc8f9187474964e74b4d"
+      "bytes": 82155,
+      "sha256": "daaf57be80b595b293b4875fbdc55dc84367304935a948fc94c9aadc0daea6c9"
     }
   ],
   "sourceManifest": "SOURCE.json",
