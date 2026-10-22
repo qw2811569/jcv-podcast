@@ -2848,7 +2848,7 @@ def _prep_verify(bus, conn, expected):
 # handed to the sealed child (its single reader) with a four-seal RO map over
 # the same SEQPACKET.  The map is data only: never opened, executed or used to
 # add watches or select authority.  Limits: map <= 1 MiB, watches <= 512.
-_ERRORS.update({'PREP_WATCH_GAP'})
+_ERRORS.update({'PREP_WATCH_GAP', 'PREP_SINK_GAP'})
 _PREP_WATCH_SCHEMA = 'friday-native-staging-service-prep-watch/v1'
 _PREP_WATCH_MAP_SCHEMA = 'friday-native-staging-service-prep-watch-map/v1'
 _PREP_WATCH_LIMIT = 512
@@ -2881,17 +2881,36 @@ def _prep_inotify_read(fd):
 
 
 def _prep_inotify_events(raw):
+    """Decode one raw batch -> (events, parse gap).  Every COMPLETE record
+    before an undecodable tail (short header, length past the end, bad name)
+    is returned in order; the tail itself is only an explicit gap marker
+    (offset, bytes), never guessed into an event."""
     import struct
     out = []; i = 0
     while i < len(raw):
-        if len(raw) - i < 16: _fail('PREP_WATCH_GAP')
+        start = i
+        if len(raw) - i < 16: return out, _prep_gap_marker('parse', offset=start, tailBytes=len(raw) - start)
         wd, mask, cookie, size = struct.unpack_from('iIII', raw, i); i += 16
-        if size > len(raw) - i: _fail('PREP_WATCH_GAP')
+        if size > len(raw) - i: return out, _prep_gap_marker('parse', offset=start, tailBytes=len(raw) - start)
         try: name = raw[i:i + size].split(b'\0', 1)[0].decode('utf-8', 'strict')
-        except UnicodeError: _fail('PREP_WATCH_GAP')
+        except UnicodeError: return out, _prep_gap_marker('parse', offset=start, tailBytes=len(raw) - start)
         i += size
         out.append({'signal': 'inotify', 'wd': wd, 'mask': mask, 'cookie': cookie, 'name': name})
-    return out
+    return out, None
+
+
+def _prep_gap_marker(kind, **detail):
+    """An explicit watch SOURCE gap in the ledger (parse / overflow / unmount /
+    ignored / unknown-wd / limit): the ledger is not a complete drain."""
+    return {'signal': 'inotify-gap', 'gap': kind, **detail}
+
+
+def _prep_watch_gap(event, index):
+    if event['wd'] == -1 or event['mask'] & _IN_Q_OVERFLOW: return 'overflow'
+    if event['mask'] & _IN_UNMOUNT: return 'unmount'
+    if event['mask'] & _IN_IGNORED: return 'ignored'
+    if event['wd'] not in index: return 'unknown-wd'
+    return None
 
 
 def _prep_inotify_fdinfo(fd):
@@ -2926,26 +2945,36 @@ def _prep_watch_relevant(event, index):
     """Gap bits and unknown wds refuse; an inode watch counts every event; a
     namespace watch counts events on itself or naming a fixed next component
     (whole-directory bindings use ['*'])."""
-    if event['wd'] == -1 or event['mask'] & _PREP_GAP_BITS: _fail('PREP_WATCH_GAP')
-    watch = index.get(event['wd'])
-    if watch is None: _fail('PREP_WATCH_GAP')
+    if _prep_watch_gap(event, index) is not None: _fail('PREP_WATCH_GAP')
+    watch = index[event['wd']]
     return any(b['role'] != 'namespace' or b['names'] == ['*'] or not event['name'] or event['name'] in b['names']
                for b in watch['bindings'])
 
 
 def _prep_watch_drain(fd, index, add):
-    """Bounded complete drain to EAGAIN by the single reader.  Every received
-    event enters the ledger (``add``) before it is judged; any relevant one
-    refuses; nothing received is dropped or used to reset a baseline."""
-    relevant = False; count = 0
-    while True:
+    """Bounded complete drain to EAGAIN by the single reader.  Every decoded
+    event enters the ledger (``add``) in order before it is judged; any
+    relevant one refuses; nothing received is dropped or used to reset a
+    baseline.  A source gap (overflow / unmount / ignored / unknown wd / a
+    parse tail / the event limit) still accounts every decoded event of that
+    batch, adds an explicit gap marker right after its cause, stops reading
+    and refuses PREP_WATCH_GAP -- never a claimed complete drain."""
+    relevant = False; count = 0; gapped = False
+    while not gapped:
         raw = _prep_inotify_read(fd)
         if not raw: break
-        for event in _prep_inotify_events(raw):
-            count += 1
-            if count > _PREP_WATCH_EVENTS_LIMIT: _fail('PREP_WATCH_GAP')
-            add(event)
-            if _prep_watch_relevant(event, index): relevant = True
+        events, parse = _prep_inotify_events(raw)
+        for position, event in enumerate(events):
+            if count >= _PREP_WATCH_EVENTS_LIMIT:
+                add(_prep_gap_marker('limit', unaccountedEvents=len(events) - position,
+                                     tailBytes=0 if parse is None else parse['tailBytes']))
+                gapped = True; parse = None; break
+            count += 1; add(event)
+            kind = _prep_watch_gap(event, index)
+            if kind is not None: add(_prep_gap_marker(kind, wd=event['wd'], mask=event['mask'])); gapped = True
+            elif _prep_watch_relevant(event, index): relevant = True
+        if parse is not None: add(parse); gapped = True
+    if gapped: _fail('PREP_WATCH_GAP')
     if relevant: _fail('SYSTEMD_FILES_CHANGED')
 
 
@@ -4077,18 +4106,49 @@ class StagingDeadlineFixture:
 
     def _keep_held(self, status, reason):
         """The record carries the complete ledger received so far (exactly
-        once, via the durable cursor)."""
+        once, via the durable cursor).  A failed append is an EXPLICIT sink
+        gap: the true state and the connection stay, the received prefix
+        stays pending in the ledger (never dropped), and the raised refusal
+        chains the sink error and names the original reason."""
         self._state = 'HELD_REQUIRES_OWNER' if status == 'HELD_REQUIRES_OWNER' else status
         if self not in _PREP_HELD: _PREP_HELD.append(self)
         stage = 'HELD' if status == 'HELD_REQUIRES_OWNER' else 'LOST'
         try: self._record(stage, status, reason=self._reason(reason))
-        except Exception: pass   # the journal failure itself is visible as a missing record
+        except Exception as sink: self._sink_failed(stage, reason, sink)
+
+    def _sink_failed(self, stage, reason, sink, code=None):
+        self._sink_gap = {'stage': stage, 'state': self._state, 'reason': self._reason(reason),
+                          'sinkError': str(sink) if isinstance(sink, Refused) else type(sink).__name__,
+                          'durableEvents': self._durable, 'pendingReceivedEvents': len(self._ledger) - self._durable}
+        error = Refused(code or ('PREP_UNKNOWN_PARTIAL' if self._state == 'UNKNOWN_PARTIAL' else 'PREP_SINK_GAP'))
+        error.fixture = self; error.reason = self._reason(reason); error.sinkGap = dict(self._sink_gap)
+        raise error from sink
+
+    @property
+    def sink_gap(self):
+        """The last explicit journal sink gap (None when every record landed)."""
+        return None if self._sink_gap is None else dict(self._sink_gap)
 
     def _refuse(self, reason):
         """Pre-Ref only: the child made reads/subscriptions, never a RefUnit."""
         try: self._record('REFUSED', 'REFUSED', reason=self._reason(reason))
-        except Exception: pass
+        except Exception as sink:
+            self._teardown(reap=True); self._state = 'REFUSED'
+            self._sink_failed('REFUSED', reason, sink)
         self._teardown(reap=True); self._state = 'REFUSED'
+
+    def _watch_probe(self):
+        """Pi §3.1: before the only Ref, one bounded feasibility arm of the
+        SAME fixed close watch set (same ctx/host/verified provenance):
+        armed, drained, kernel-fdinfo verified, sealed within bounds -- then
+        every probe FD is closed.  Never kept as a holding-time watch; the
+        close arms its own real watch."""
+        probe = _prep_arm_watch(self._ctx, self._host)
+        try:
+            _prep_watch_drain(probe.fd, probe.watches, lambda _event: None)
+            _prep_watch_verify(probe.fd, list(probe.watches.values()))
+            probe.seal(self._journal.prep_id, 0)
+        finally: probe.close()
 
     def _teardown(self, reap):
         spawn = self._spawn
@@ -4120,6 +4180,7 @@ class StagingDeadlineFixture:
                             'idle': self._host['idle'], 'metadata': dict(self._ctx['metadata'])}
             self._record('INTENT', 'INTENT')
             witness, _seen, idle = self._recheck(acquire=True)
+            self._watch_probe()   # a close watch that cannot be armed refuses here, Ref=0
             self._identity()
             self._record('REF_ATTEMPTED', 'REF_ATTEMPTED', calls=[{'method': 'RefUnit', 'unit': _PREP_SERVICE}],
                          policy=witness)
@@ -4330,7 +4391,8 @@ class StagingDeadlineFixture:
         except Exception as exc:
             # The Unref was sent and GC observed, but RELEASED is not durable:
             # never left as HELD, never re-sent.
-            self._keep_held('UNKNOWN_PARTIAL', str(exc)); self._teardown(reap=False)
+            try: self._keep_held('UNKNOWN_PARTIAL', str(exc))
+            finally: self._teardown(reap=False)
             error = Refused('PREP_UNKNOWN_PARTIAL'); error.fixture = self; raise error
         self._teardown(reap=False); self._state = 'RELEASED'
         return _copy_json({'status': 'RELEASED', 'record': receipt, 'observed': observed})
@@ -4352,7 +4414,7 @@ def prepare_staging_deadline_fixture(capture_policy):
     with open('/proc/self/stat', 'rb') as stream: ticks = _start_ticks(stream.read())
     fixture.__dict__.update(_ctx=ctx, _capture_policy=capture_policy, _host=host, _journal=journal,
         _deadline=deadline, _spawn=None, _conn=None, _before=None, _observed=None, _sequence=1, _state='NEW',
-        _ledger=[], _durable=0,
+        _ledger=[], _durable=0, _sink_gap=None,
         _held_rows=dict(host['held']), _parent={'pid': os.getpid(), 'startTicks': ticks, 'uid': os.getuid()},
         _payload={'schema': _PREP_PAYLOAD_SCHEMA, 'prepId': journal.prep_id, 'owner': dict(host['owner']),
                   'home': ctx['policy']['home'], 'unit': _PREP_SERVICE, 'template': host['paths']['template'],
