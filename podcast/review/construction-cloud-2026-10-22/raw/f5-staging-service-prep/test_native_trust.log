@@ -43,6 +43,6 @@ test_valid_private_fixture_request_binds_every_plan_field (__main__.PureBindingT
 test_wrong_units_refuses (__main__.PureBindingTests.test_wrong_units_refuses) ... ok
 
 ----------------------------------------------------------------------
-Ran 43 tests in 0.287s
+Ran 43 tests in 0.257s
 
 OK

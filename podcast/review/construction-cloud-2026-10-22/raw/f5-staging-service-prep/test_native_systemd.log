@@ -33,6 +33,6 @@ test_wrong_requested_state_refuses (__main__.ProtocolTests.test_wrong_requested_
 test_wrong_unit_for_returned_job_refuses (__main__.ProtocolTests.test_wrong_unit_for_returned_job_refuses) ... ok
 
 ----------------------------------------------------------------------
-Ran 33 tests in 0.034s
+Ran 33 tests in 0.033s
 
 OK
