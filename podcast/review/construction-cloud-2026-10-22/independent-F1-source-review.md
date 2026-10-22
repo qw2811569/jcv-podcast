@@ -56,7 +56,7 @@ if "schema" in launch:
 - 446 為 `REVIEW_LAUNCHER_INVALID`；
 - 沒有 schema 的對照組，兩版都接受。
 
-**現有測試為什麼沒抓到：** `review_fixture` 和 `CloudReviewEvidenceTests` 的 codex launcher 都沒有 schema（`:529-532`、Cloud fixture 約 `:55`）。
+**現有測試為什麼沒抓到：** `review_fixture` 和 `CloudReviewEvidenceTests` 的 codex launcher 都沒有 schema（`test_native_trust.py:529-533`、Cloud fixture `:796-798`）。
 
 **影響與第一個副作用：** `verify_release` → `_verify_reviews` 在建立 gate、Permit、backend 之前就拒絕，所以沒有任何 mutation。這是 fail-closed，但結果是所有使用原件 launcher 的 release 都無法通過，等於設計要保留的 local 分支實際上失效。
 
