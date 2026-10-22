@@ -660,6 +660,42 @@ class StagingServicePrepPureTests(unittest.TestCase):
                     self.assertEqual((value['kind'],value['error'],value['unrefSent'],reads[0]),('ERROR',code,False,6))
                     self.assertEqual(refs_sent(bus,'UnrefUnit'),[]);self.assertTrue(child.thread.is_alive())
             finally:child.finish()
+    def test_received_service_invalidation_before_unref_refuses(self):
+        # Pi F5-C2: a PropertiesChanged/UnitRemoved already received in the
+        # last pre-Unref read is drift even if no later typed read happens.
+        def changed(bus):
+            bus.env.append('X=1');bus.queue('load','PropertiesChanged',m._PREP_SERVICE,m._load_object_path(m._PREP_SERVICE),'org.freedesktop.systemd1.Service')
+        def removed(bus):bus.queue('load','UnitRemoved',m._PREP_SERVICE,m._load_object_path(m._PREP_SERVICE),'')
+        for label,arrange in (('PropertiesChanged',changed),('UnitRemoved',removed)):
+            bus=PrepBus();child,_b,_r=held_to_ready(self,bus);reads=[0];original=bus.jobs
+            def jobs(bus=bus,arrange=arrange):
+                reads[0]+=1
+                if reads[0]==6:arrange(bus)
+                return original()
+            try:
+                bus.jobs=jobs;self.assertEqual(child.close(2)['kind'],'FENCE');value=child.final()
+                with self.subTest(label):
+                    self.assertEqual((value['kind'],value['error'],value['unrefSent']),('ERROR','SYSTEMD_PROPERTIES_CHANGED',False))
+                    self.assertIn(label,[e['signal'] for e in value['events']])
+                    self.assertEqual(refs_sent(bus,'UnrefUnit'),[]);self.assertTrue(child.thread.is_alive())
+            finally:child.finish()
+    def test_acquire_holding_and_own_gc_service_signals_stay_legal(self):
+        bus=PrepBus();original_ref=bus.reference;original_unref=bus.unref
+        def reference(unit,acquire):   # the RefUnit's own load signals
+            original_ref(unit,acquire);bus.queue('load','UnitNew',unit,m._load_object_path(m._PREP_SERVICE),'');bus.queue('load','PropertiesChanged',unit,m._load_object_path(m._PREP_SERVICE),'org.freedesktop.systemd1.Unit')
+        def unref(unit):   # the own GC signals after the Unref
+            cookie=original_unref(unit);bus.queue('load','PropertiesChanged',unit,m._load_object_path(m._PREP_SERVICE),'org.freedesktop.systemd1.Unit');bus.queue('load','UnitRemoved',unit,m._load_object_path(m._PREP_SERVICE),'');return cookie
+        bus.reference=reference;bus.unref=unref
+        child,_b,ready=held_to_ready(self,bus)
+        try:
+            self.assertEqual([e['signal'] for e in ready['events']],['UnitNew','PropertiesChanged'])
+            bus.queue('load','PropertiesChanged',m._PREP_SERVICE,m._load_object_path(m._PREP_SERVICE),'org.freedesktop.systemd1.Unit')   # holding history
+            child.send({'op':'check','sequence':2});value=child.final()
+            self.assertEqual((value['kind'],[e['signal'] for e in value['events']]),('CHECK',['PropertiesChanged']))
+            self.assertEqual(child.close(3)['kind'],'FENCE');sent=child.recv();released=child.final()
+            self.assertEqual((sent['kind'],released['kind']),('UNREF_SENT','RELEASED'))
+            self.assertEqual([e['signal'] for e in released['events']],['PropertiesChanged','UnitRemoved'])
+        finally:child.finish()
     def test_legal_n_activation_is_recorded_and_close_after_restore_releases(self):
         # Pi R5 / Claude S3: B3 apply's N Start/Stop jobs and reload while held
         # are history, not a poison; close requires N absent again.
@@ -1217,6 +1253,60 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
         with mock.patch.object(m.os,'readlink',side_effect=PermissionError('SYNTHETIC')), \
                 self.assertRaisesRegex(Exception,'^PROC_PERMISSION_GAP$'):self.prepare()   # audit gap is not idle
         self.assertEqual((self.spawned,list((self.vault/'staging-service-prep').iterdir())),([],[]))
+    def durable_jobs(self):
+        return [e['job'] for r in self.journal() for e in r[2]['events'] if 'job' in e]
+    def queue_history(self,count=300,first=40):
+        path='/org/freedesktop/systemd1/job/%d'
+        self.bus.queue('job','JobNew',31,path%31,m._PREP_TIMER,None);self.bus.queue('job','JobRemoved',31,path%31,m._PREP_TIMER,'done')
+        for i in range(count-2):self.bus.queue('job','JobNew',first+i,path%(first+i),'other-%d.service'%i,None)
+        return [31,31]+list(range(first,first+count-2))
+    def jobs_hook(self,at,action):
+        reads=[0];original=self.bus.jobs
+        def jobs():
+            reads[0]+=1
+            if reads[0]==at:action()
+            return original()
+        self.bus.jobs=jobs;return reads
+    def test_c2_received_property_change_in_last_read_is_unref_zero(self):
+        # Root C2 same point: 6th close-window jobs changes Environment and a
+        # real PropertiesChanged callback is queued.
+        fixture=self.prepare()
+        def drift():
+            self.bus.env.append('X=1')
+            self.bus.queue('load','PropertiesChanged',m._PREP_SERVICE,m._load_object_path(m._PREP_SERVICE),'org.freedesktop.systemd1.Service')
+        reads=self.jobs_hook(6,drift)
+        with self.assertRaisesRegex(m.Refused,'^SYSTEMD_PROPERTIES_CHANGED$'):fixture.close()
+        self.assertEqual((reads[0],fixture.state,self.stages()[-1],refs_sent(self.bus,'UnrefUnit')),(6,'HELD_REQUIRES_OWNER','HELD',[]))
+        self.assertNotIn('RELEASED',self.stages());self.assertTrue(self.children[-1].thread.is_alive())
+    def test_c3_refused_close_makes_the_whole_ledger_durable_exactly_once(self):
+        # Root C3 same point: 300 history events + foreign Ref refuses close.
+        fixture=self.prepare();expected=self.queue_history();self.bus.foreign.append(':1.5')
+        with self.assertRaisesRegex(m.Refused,'^REFERENCE_NOT_OWNED$'):fixture.close()
+        self.assertEqual((self.durable_jobs(),self.stages()[-1],refs_sent(self.bus,'UnrefUnit')),(expected,'HELD',[]))
+    def test_c3_fence_host_refusal_keeps_the_whole_ledger(self):
+        fixture=self.prepare();expected=self.queue_history()
+        self.jobs_hook(1,lambda:(self.root/'host-config.json').write_bytes(b'{"SYNTHETIC":false}\n'))
+        with self.assertRaisesRegex(m.Refused,'^SYSTEMD_FILES_CHANGED$'):fixture.close()
+        self.assertEqual((self.durable_jobs(),self.stages()[-1],refs_sent(self.bus,'UnrefUnit')),(expected,'HELD',[]))
+    def test_c3_chunked_error_after_the_unref_command_is_consumed_whole(self):
+        fixture=self.prepare();expected=self.queue_history();path='/org/freedesktop/systemd1/job/%d'
+        def late():
+            for i in range(150):self.bus.queue('job','JobNew',1000+i,path%(1000+i),'late-%d.service'%i,None)
+        self.jobs_hook(6,late)
+        with self.assertRaisesRegex(m.Refused,'^SYSTEMD_JOB_CONFLICT$'):fixture.close()
+        self.assertEqual((self.durable_jobs(),fixture.state,refs_sent(self.bus,'UnrefUnit')),
+                         (expected+list(range(1000,1150)),'HELD_REQUIRES_OWNER',[]))
+    def test_c1_host_drift_after_the_fence_reply_is_unref_zero(self):
+        # Root C1 same point -- KNOWN RED until the C1 design is accepted and
+        # implemented (never wrapped as expectedFailure/skip): the 6th
+        # close-window jobs (after the FENCE answer, the last pre-Unref
+        # ListJobs) really changes host-config bytes; required: Unref=0.
+        # Current source sends the Unref and only then reports UNKNOWN_PARTIAL.
+        fixture=self.prepare()
+        self.jobs_hook(6,lambda:(self.root/'host-config.json').write_bytes(b'{"SYNTHETIC":false}\n'))
+        try:fixture.close()
+        except m.Refused:pass
+        self.assertEqual(refs_sent(self.bus,'UnrefUnit'),[])
     def test_held_n_history_and_a_long_ledger_are_journaled_completely(self):
         fixture=self.prepare();path='/org/freedesktop/systemd1/job/%d'
         self.bus.timer_loaded=True

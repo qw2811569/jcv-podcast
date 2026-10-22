@@ -1,0 +1,271 @@
+diff --git a/scripts/friday-operator/native_systemd.py b/scripts/friday-operator/native_systemd.py
+index 0608943..21aab3b 100644
+--- a/scripts/friday-operator/native_systemd.py
++++ b/scripts/friday-operator/native_systemd.py
+@@ -2782,7 +2782,11 @@ class _PrepWatch:
+     never dropped; a job naming the SERVICE (it would execute) fails closed
+     and stays failed (the bus keeps the callback error)."""
+     def __init__(self):
+-        self.events = []; self.strict = True; self.cursor = 0
++        # strict: jobs/manager refuse (acquisition and close window).
++        # closing: the pre-Unref strict window -- an already received service
++        # invalidation (PropertiesChanged/UnitNew/UnitRemoved) refuses too.
++        # gc: after the own Unref, the own GC signals are expected history.
++        self.events = []; self.strict = True; self.closing = False; self.gc = False; self.cursor = 0
+     def _add(self, event):
+         if len(self.events) >= 4096: _fail('SYSTEMD_JOB_CONFLICT')
+         self.events.append(event)
+@@ -2795,6 +2799,7 @@ class _PrepWatch:
+         if self.strict: _fail('SYSTEMD_MANAGER_CONFLICT')
+     def load(self, member, name, path, interface):
+         self._add({'signal': member, 'unit': name, 'path': path, 'interface': interface})
++        if self.closing and not self.gc: _fail('SYSTEMD_PROPERTIES_CHANGED')
+     def take(self):
+         """Every event not yet sent (the caller chunks it); none is left behind."""
+         new = self.events[self.cursor:]; self.cursor = len(self.events)
+@@ -2832,7 +2837,7 @@ def _prep_verify(bus, conn, expected):
+     return {'properties': row, 'environment': env, 'refs': refs}
+ 
+ 
+-def _prep_release(bus, conn, expected, deadline, timeout, state, notify):
++def _prep_release(bus, conn, expected, deadline, timeout, state, notify, watch=None):
+     """Full expected/Environment/Refs/jobs check, drain, then re-check the
+     FROZEN deadline/epoch/Refs immediately before the single own UnrefUnit.
+     Only an exact UnitRemoved sent by the same manager epoch AFTER the Unref
+@@ -2854,6 +2859,7 @@ def _prep_release(bus, conn, expected, deadline, timeout, state, notify):
+     if getattr(bus, 'callback_error', None) is not None: raise bus.callback_error
+     bus.removed.clear()
+     _deadline_check(deadline)
++    if watch is not None: watch.gc = True   # from here on: the own Unref and its GC
+     state['unref'] = True
+     cookie = bus.unref(_PREP_SERVICE)
+     notify(cookie)
+@@ -2958,7 +2964,7 @@ def _prep_child_protocol(bus, channel, payload, identity, source_fd):
+             if value['op'] == 'close':
+                 # Record the queued holding-period history, then the strict
+                 # close window: from here any job/manager signal refuses.
+-                bus.drain(); watch.strict = True
++                bus.drain(); watch.strict = True; watch.closing = True
+             observed = _prep_verify(bus, conn, expected)
+             if value['op'] == 'close':
+                 for _ in range(2):   # the legal N activation was restored away
+@@ -2984,7 +2990,7 @@ def _prep_child_protocol(bus, channel, payload, identity, source_fd):
+                 _fail('PREP_HELD' if go == {'op': 'abort', 'sequence': sequence} else 'REFERENCE_PROTOCOL')
+             removed, gone, _cookie = _prep_release(
+                 bus, conn, expected, deadline, payload['timeout'], state,
+-                lambda cookie: send('UNREF_SENT', sequence, cookie=cookie, calls=unref_call, **conn))
++                lambda cookie: send('UNREF_SENT', sequence, cookie=cookie, calls=unref_call, **conn), watch)
+         except (Refused, OSError) as exc:
+             refuse(sequence, exc)
+             if state['unref']: return 70    # never a second Unref, never a re-Ref
+@@ -3631,16 +3637,18 @@ class StagingDeadlineFixture:
+     def _reason(reason):
+         return reason if type(reason) is str and _PREP_REASON.fullmatch(reason) else 'REFERENCE_PROTOCOL'
+ 
+-    def _keep_held(self, status, reason):
++    def _keep_held(self, status, reason, events=()):
++        """``events``: the complete ledger already received for this step
++        (every EVENTS chunk plus the final reply), made durable exactly once."""
+         self._state = 'HELD_REQUIRES_OWNER' if status == 'HELD_REQUIRES_OWNER' else status
+         if self not in _PREP_HELD: _PREP_HELD.append(self)
+         stage = 'HELD' if status == 'HELD_REQUIRES_OWNER' else 'LOST'
+-        try: self._record(stage, status, reason=self._reason(reason))
++        try: self._record(stage, status, reason=self._reason(reason), events=list(events))
+         except Exception: pass   # the journal failure itself is visible as a missing record
+ 
+-    def _refuse(self, reason):
++    def _refuse(self, reason, events=()):
+         """Pre-Ref only: the child made reads/subscriptions, never a RefUnit."""
+-        try: self._record('REFUSED', 'REFUSED', reason=self._reason(reason))
++        try: self._record('REFUSED', 'REFUSED', reason=self._reason(reason), events=list(events))
+         except Exception: pass
+         self._teardown(reap=True); self._state = 'REFUSED'
+ 
+@@ -3687,7 +3695,7 @@ class StagingDeadlineFixture:
+             self._keep_held('LOST' if spawn['proc'].poll() is not None else 'UNKNOWN_PARTIAL', str(exc))
+             exc.fixture = self; raise
+         if message['kind'] == 'ERROR' and message['refSent'] is False and message['sequence'] == 1:
+-            self._refuse(message['error']); _fail(message['error'])
++            self._refuse(message['error'], message['events']); _fail(message['error'])
+         try:
+             observed = message.get('observed')
+             if (message['kind'] != 'READY' or message['sequence'] != 1 or
+@@ -3706,7 +3714,8 @@ class StagingDeadlineFixture:
+         except Exception as exc:
+             # The ref command was sent: the exception carries the same opaque
+             # local handle (never a JSON authority) with its true stage.
+-            self._keep_held('HELD_REQUIRES_OWNER' if spawn['proc'].poll() is None else 'LOST', str(exc))
++            self._keep_held('HELD_REQUIRES_OWNER' if spawn['proc'].poll() is None else 'LOST', str(exc),
++                            message.get('events') or [])
+             exc.fixture = self; raise
+         self._observed = observed; self._sequence = 2; self._state = 'HELD'
+ 
+@@ -3783,30 +3792,34 @@ class StagingDeadlineFixture:
+                 witness, _seen, _idle = self._recheck(acquire=False)
+                 self._identity(); _deadline_check(self._deadline)
+             except Exception as exc:
++                history = list(fence_events)
+                 try: _reference_send(self._spawn['channel'], {'op': 'abort', 'sequence': sequence})
+                 except Exception: pass
+-                try: self._final(self._payload['timeout'] + 2, sequence)
++                try: history += self._final(self._payload['timeout'] + 2, sequence).get('events') or []
+                 except Exception: pass
+-                self._keep_held('HELD_REQUIRES_OWNER' if self._spawn['proc'].poll() is None else 'LOST', str(exc))
++                self._keep_held('HELD_REQUIRES_OWNER' if self._spawn['proc'].poll() is None else 'LOST', str(exc),
++                                history)
+                 exc.fixture = self; raise
+             try:
+                 _reference_send(self._spawn['channel'], {'op': 'unref', 'sequence': sequence})
+-                message = self._receive(self._payload['timeout'] + 2)
++                # UNREF_SENT, or a chunked pre-Unref ERROR: consume it whole.
++                message = self._final(self._payload['timeout'] + 2, sequence)
+             except Exception as exc:
+-                self._keep_held('UNKNOWN_PARTIAL', str(exc)); _fail('PREP_UNKNOWN_PARTIAL')
++                self._keep_held('UNKNOWN_PARTIAL', str(exc), fence_events); _fail('PREP_UNKNOWN_PARTIAL')
+         if message['sequence'] != sequence:
+             self._keep_held('UNKNOWN_PARTIAL', 'REFERENCE_PROTOCOL'); _fail('PREP_UNKNOWN_PARTIAL')
+         if message['kind'] == 'ERROR':
++            history = fence_events + message['events']
+             if message['unrefSent'] or message['refSent'] is not True:
+-                self._keep_held('UNKNOWN_PARTIAL', message['error']); _fail('PREP_UNKNOWN_PARTIAL')
+-            self._keep_held('HELD_REQUIRES_OWNER', message['error']); _fail(message['error'])
++                self._keep_held('UNKNOWN_PARTIAL', message['error'], history); _fail('PREP_UNKNOWN_PARTIAL')
++            self._keep_held('HELD_REQUIRES_OWNER', message['error'], history); _fail(message['error'])
+         if message['kind'] != 'UNREF_SENT' or message['calls'] != unref or type(message['cookie']) is not int:
+             self._keep_held('UNKNOWN_PARTIAL', 'REFERENCE_PROTOCOL'); _fail('PREP_UNKNOWN_PARTIAL')
+-        cookie = message['cookie']
++        cookie = message['cookie']; late = []
+         try:
+             self._record('UNREF_SENT', 'UNREF_SENT', calls=unref, observed={'unrefReplyCookie': cookie},
+                          events=fence_events)
+-            message = self._final(self._payload['timeout'] + 2, sequence)
++            message = self._final(self._payload['timeout'] + 2, sequence); late = message.get('events') or []
+             exact = {'sender': self._conn['managerEpoch'], 'headerPath': _MANAGER_PATH, 'name': _PREP_SERVICE,
+                      'objectPath': self._conn['objectPath']}
+             removed = message.get('removed')
+@@ -3821,7 +3834,7 @@ class StagingDeadlineFixture:
+             code = self._spawn['proc'].wait(timeout=self._payload['timeout'])
+             if code != 0: _fail('REFERENCE_HELD')
+         except Exception as exc:
+-            self._keep_held('UNKNOWN_PARTIAL', str(exc))
++            self._keep_held('UNKNOWN_PARTIAL', str(exc), late)
+             error = Refused('PREP_UNKNOWN_PARTIAL'); error.fixture = self; raise error
+         observed = {'removed': removed, 'noSuchUnit': 2, 'unrefReplyCookie': cookie, 'reaped': 0}
+         try:
+@@ -3829,7 +3842,7 @@ class StagingDeadlineFixture:
+         except Exception as exc:
+             # The Unref was sent and GC observed, but RELEASED is not durable:
+             # never left as HELD, never re-sent.
+-            self._keep_held('UNKNOWN_PARTIAL', str(exc)); self._teardown(reap=False)
++            self._keep_held('UNKNOWN_PARTIAL', str(exc), message['events']); self._teardown(reap=False)
+             error = Refused('PREP_UNKNOWN_PARTIAL'); error.fixture = self; raise error
+         self._teardown(reap=False); self._state = 'RELEASED'
+         return _copy_json({'status': 'RELEASED', 'record': receipt, 'observed': observed})
+diff --git a/scripts/friday-operator/test_native_unit_reference.py b/scripts/friday-operator/test_native_unit_reference.py
+index d66c9ea..778d178 100644
+--- a/scripts/friday-operator/test_native_unit_reference.py
++++ b/scripts/friday-operator/test_native_unit_reference.py
+@@ -660,6 +660,42 @@ class StagingServicePrepPureTests(unittest.TestCase):
+                     self.assertEqual((value['kind'],value['error'],value['unrefSent'],reads[0]),('ERROR',code,False,6))
+                     self.assertEqual(refs_sent(bus,'UnrefUnit'),[]);self.assertTrue(child.thread.is_alive())
+             finally:child.finish()
++    def test_received_service_invalidation_before_unref_refuses(self):
++        # Pi F5-C2: a PropertiesChanged/UnitRemoved already received in the
++        # last pre-Unref read is drift even if no later typed read happens.
++        def changed(bus):
++            bus.env.append('X=1');bus.queue('load','PropertiesChanged',m._PREP_SERVICE,m._load_object_path(m._PREP_SERVICE),'org.freedesktop.systemd1.Service')
++        def removed(bus):bus.queue('load','UnitRemoved',m._PREP_SERVICE,m._load_object_path(m._PREP_SERVICE),'')
++        for label,arrange in (('PropertiesChanged',changed),('UnitRemoved',removed)):
++            bus=PrepBus();child,_b,_r=held_to_ready(self,bus);reads=[0];original=bus.jobs
++            def jobs(bus=bus,arrange=arrange):
++                reads[0]+=1
++                if reads[0]==6:arrange(bus)
++                return original()
++            try:
++                bus.jobs=jobs;self.assertEqual(child.close(2)['kind'],'FENCE');value=child.final()
++                with self.subTest(label):
++                    self.assertEqual((value['kind'],value['error'],value['unrefSent']),('ERROR','SYSTEMD_PROPERTIES_CHANGED',False))
++                    self.assertIn(label,[e['signal'] for e in value['events']])
++                    self.assertEqual(refs_sent(bus,'UnrefUnit'),[]);self.assertTrue(child.thread.is_alive())
++            finally:child.finish()
++    def test_acquire_holding_and_own_gc_service_signals_stay_legal(self):
++        bus=PrepBus();original_ref=bus.reference;original_unref=bus.unref
++        def reference(unit,acquire):   # the RefUnit's own load signals
++            original_ref(unit,acquire);bus.queue('load','UnitNew',unit,m._load_object_path(m._PREP_SERVICE),'');bus.queue('load','PropertiesChanged',unit,m._load_object_path(m._PREP_SERVICE),'org.freedesktop.systemd1.Unit')
++        def unref(unit):   # the own GC signals after the Unref
++            cookie=original_unref(unit);bus.queue('load','PropertiesChanged',unit,m._load_object_path(m._PREP_SERVICE),'org.freedesktop.systemd1.Unit');bus.queue('load','UnitRemoved',unit,m._load_object_path(m._PREP_SERVICE),'');return cookie
++        bus.reference=reference;bus.unref=unref
++        child,_b,ready=held_to_ready(self,bus)
++        try:
++            self.assertEqual([e['signal'] for e in ready['events']],['UnitNew','PropertiesChanged'])
++            bus.queue('load','PropertiesChanged',m._PREP_SERVICE,m._load_object_path(m._PREP_SERVICE),'org.freedesktop.systemd1.Unit')   # holding history
++            child.send({'op':'check','sequence':2});value=child.final()
++            self.assertEqual((value['kind'],[e['signal'] for e in value['events']]),('CHECK',['PropertiesChanged']))
++            self.assertEqual(child.close(3)['kind'],'FENCE');sent=child.recv();released=child.final()
++            self.assertEqual((sent['kind'],released['kind']),('UNREF_SENT','RELEASED'))
++            self.assertEqual([e['signal'] for e in released['events']],['PropertiesChanged','UnitRemoved'])
++        finally:child.finish()
+     def test_legal_n_activation_is_recorded_and_close_after_restore_releases(self):
+         # Pi R5 / Claude S3: B3 apply's N Start/Stop jobs and reload while held
+         # are history, not a poison; close requires N absent again.
+@@ -1217,6 +1253,60 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
+         with mock.patch.object(m.os,'readlink',side_effect=PermissionError('SYNTHETIC')), \
+                 self.assertRaisesRegex(Exception,'^PROC_PERMISSION_GAP$'):self.prepare()   # audit gap is not idle
+         self.assertEqual((self.spawned,list((self.vault/'staging-service-prep').iterdir())),([],[]))
++    def durable_jobs(self):
++        return [e['job'] for r in self.journal() for e in r[2]['events'] if 'job' in e]
++    def queue_history(self,count=300,first=40):
++        path='/org/freedesktop/systemd1/job/%d'
++        self.bus.queue('job','JobNew',31,path%31,m._PREP_TIMER,None);self.bus.queue('job','JobRemoved',31,path%31,m._PREP_TIMER,'done')
++        for i in range(count-2):self.bus.queue('job','JobNew',first+i,path%(first+i),'other-%d.service'%i,None)
++        return [31,31]+list(range(first,first+count-2))
++    def jobs_hook(self,at,action):
++        reads=[0];original=self.bus.jobs
++        def jobs():
++            reads[0]+=1
++            if reads[0]==at:action()
++            return original()
++        self.bus.jobs=jobs;return reads
++    def test_c2_received_property_change_in_last_read_is_unref_zero(self):
++        # Root C2 same point: 6th close-window jobs changes Environment and a
++        # real PropertiesChanged callback is queued.
++        fixture=self.prepare()
++        def drift():
++            self.bus.env.append('X=1')
++            self.bus.queue('load','PropertiesChanged',m._PREP_SERVICE,m._load_object_path(m._PREP_SERVICE),'org.freedesktop.systemd1.Service')
++        reads=self.jobs_hook(6,drift)
++        with self.assertRaisesRegex(m.Refused,'^SYSTEMD_PROPERTIES_CHANGED$'):fixture.close()
++        self.assertEqual((reads[0],fixture.state,self.stages()[-1],refs_sent(self.bus,'UnrefUnit')),(6,'HELD_REQUIRES_OWNER','HELD',[]))
++        self.assertNotIn('RELEASED',self.stages());self.assertTrue(self.children[-1].thread.is_alive())
++    def test_c3_refused_close_makes_the_whole_ledger_durable_exactly_once(self):
++        # Root C3 same point: 300 history events + foreign Ref refuses close.
++        fixture=self.prepare();expected=self.queue_history();self.bus.foreign.append(':1.5')
++        with self.assertRaisesRegex(m.Refused,'^REFERENCE_NOT_OWNED$'):fixture.close()
++        self.assertEqual((self.durable_jobs(),self.stages()[-1],refs_sent(self.bus,'UnrefUnit')),(expected,'HELD',[]))
++    def test_c3_fence_host_refusal_keeps_the_whole_ledger(self):
++        fixture=self.prepare();expected=self.queue_history()
++        self.jobs_hook(1,lambda:(self.root/'host-config.json').write_bytes(b'{"SYNTHETIC":false}\n'))
++        with self.assertRaisesRegex(m.Refused,'^SYSTEMD_FILES_CHANGED$'):fixture.close()
++        self.assertEqual((self.durable_jobs(),self.stages()[-1],refs_sent(self.bus,'UnrefUnit')),(expected,'HELD',[]))
++    def test_c3_chunked_error_after_the_unref_command_is_consumed_whole(self):
++        fixture=self.prepare();expected=self.queue_history();path='/org/freedesktop/systemd1/job/%d'
++        def late():
++            for i in range(150):self.bus.queue('job','JobNew',1000+i,path%(1000+i),'late-%d.service'%i,None)
++        self.jobs_hook(6,late)
++        with self.assertRaisesRegex(m.Refused,'^SYSTEMD_JOB_CONFLICT$'):fixture.close()
++        self.assertEqual((self.durable_jobs(),fixture.state,refs_sent(self.bus,'UnrefUnit')),
++                         (expected+list(range(1000,1150)),'HELD_REQUIRES_OWNER',[]))
++    @unittest.expectedFailure
++    def test_c1_host_drift_after_the_fence_reply_is_unref_zero(self):
++        # Root C1 same point (OPEN, design pending Root/Pi review): the 6th
++        # close-window jobs (after the FENCE answer, the last pre-Unref
++        # ListJobs) really changes host-config bytes; required: Unref=0.
++        # Current source sends the Unref and only then reports UNKNOWN_PARTIAL.
++        fixture=self.prepare()
++        self.jobs_hook(6,lambda:(self.root/'host-config.json').write_bytes(b'{"SYNTHETIC":false}\n'))
++        try:fixture.close()
++        except m.Refused:pass
++        self.assertEqual(refs_sent(self.bus,'UnrefUnit'),[])
+     def test_held_n_history_and_a_long_ledger_are_journaled_completely(self):
+         fixture=self.prepare();path='/org/freedesktop/systemd1/job/%d'
+         self.bus.timer_loaded=True
