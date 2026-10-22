@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "taskId": "p3-F5-staging-service-source-review-20261022",
+  "workspace": "/home/chenkuichen/app/jcv-podcast",
+  "base": {
+    "gitHead": "0fc991e5bb5d517f790adc12b54345b51a86b205"
+  },
+  "readFiles": [
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-source/packet/C1-C4-adopted.md",
+      "sha256": "610c6cab407a4a2652c0469b494263685b211de0ef8044eb0bac54a90902ce7e"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-source/packet/F5-author-report.md",
+      "sha256": "614a1a94b736fe2f460dc291624d5249ba015a2f28ec99ea54bc4f51cd9e7678"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-source/packet/Pi-approved-design.md",
+      "sha256": "8cc8d0b219cbf78cacfbc51c195379eaf62e286984610bc8913742290f3213f2"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-source/packet/exact-F5-diff.patch",
+      "sha256": "6a5738fe3eb19e913a2738ee40129e86a1501d792824572b4a0ba24d0a4f5e46"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-source/packet/friday_operator.py",
+      "sha256": "3d8e255fb4208b291e483470adfbc83812a17a91a2ab2d00e90bdfdcd8251402"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-source/packet/independent-approved-design.md",
+      "sha256": "d9d0ca80b0ebef3c12454e496633153171b007b26de09995d9976a1766300f82"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-source/packet/native_entry.py",
+      "sha256": "001ab9274bd9900d328248c604b2411f8762edae93888b2f7d5790aad593369a"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-source/packet/native_systemd.py",
+      "sha256": "168da4e6af40d820c6ad1cb8c37ac21fa3f9c63d59a0953f8197f220a5ac481e"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-source/packet/native_trust.py",
+      "sha256": "272a6975004a23cf328ecf83fc1ec4f0131770b0293d3281be6081797932c729"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-source/packet/test_native_trust.py",
+      "sha256": "f17e1d20c3e19aa0d1198ba3e428fe52cc89074f1181e70ca9bd862d7cf7ea87"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-source/packet/test_native_unit_reference.py",
+      "sha256": "842943debd118a2e76c26a628541a059dfea0261c0d8f6c9ddba517c92494fd9"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-source/packet/work-order.md",
+      "sha256": "6818e6609e2d906cd56e3099ccb18f9390af3cff406a2c743b463134e92074d9"
+    }
+  ],
+  "writeFiles": [
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-source/review.md",
+      "baseSha256": null
+    }
+  ],
+  "deliverables": [
+    "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-source/review.md"
+  ],
+  "timeoutSec": 900,
+  "maxFileBytes": 524288
+}

@@ -101,6 +101,12 @@ jobs:
         working-directory: podcast/tests
       - name: P3 CI admission guards
         run: python3 -m unittest discover -s scripts/ci -p 'test_*.py'
+      - name: Actual checkout and complete source tree
+        env:
+          P3_CHECK_RUN_ID: ${{ job.check_run_id }}
+          P3_SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 -I -B scripts/ci/p3-checkout-witness.py
+
 
   friday-cards:
     runs-on: ${{ vars.CI_HOSTED_AVAILABLE == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
@@ -125,6 +131,12 @@ jobs:
       - run: npm run install:browsers
       - name: All Friday card contracts
         run: npm run -s test:friday-cards
+      - name: Actual checkout and complete source tree
+        env:
+          P3_CHECK_RUN_ID: ${{ job.check_run_id }}
+          P3_SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 -I -B scripts/ci/p3-checkout-witness.py
+
 
   bug45:
     runs-on: ${{ vars.CI_HOSTED_AVAILABLE == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
@@ -149,3 +161,8 @@ jobs:
       - run: npm run install:browsers
       - name: Checkpoint and author recovery contracts
         run: npm run -s test:bug45
+      - name: Actual checkout and complete source tree
+        env:
+          P3_CHECK_RUN_ID: ${{ job.check_run_id }}
+          P3_SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 -I -B scripts/ci/p3-checkout-witness.py

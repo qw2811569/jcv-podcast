@@ -141,3 +141,8 @@ jobs:
         run: python3 -I -B scripts/friday-operator/test_native_restore_canonical.py
       - name: Native full typed restore and primitive boundary contracts
         run: python3 -I -B scripts/friday-operator/test_native_typed_restore_canonical.py
+      - name: Actual checkout and complete source tree
+        env:
+          P3_CHECK_RUN_ID: ${{ job.check_run_id }}
+          P3_SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: python3 -I -B scripts/ci/p3-checkout-witness.py

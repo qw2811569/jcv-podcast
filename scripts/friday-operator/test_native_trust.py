@@ -393,6 +393,50 @@ class CompleteValidatorTests(unittest.TestCase):
         self.memory.clear()
         self.verify_ci(self.ci_fixture(prefixed=False, allowed_skip=False))
 
+    def g1_merge_ci_fixture(self):
+        ci = self.ci_fixture(prefixed=True, allowed_skip=False)
+        merge_head = "4" * 40
+        for key in ("checkoutRefs", "treeRefs"):
+            for index, ref in enumerate(ci[key]):
+                doc = json.loads(self.memory[ref["path"]])
+                doc.update(head=merge_head, sourceHead=self.head, parents=["0" * 40, self.head])
+                ci[key][index] = self.ref("g1-" + key + str(index), doc)
+        for index, ref in enumerate(ci["logRefs"]):
+            ci["logRefs"][index] = self.ref("g1-log" + str(index),
+                                           self.memory[ref["path"]] + (merge_head + "\n").encode())
+        return ci
+
+    def test_g1_real_checkout_head_may_be_a_bound_pr_merge(self):
+        self.verify_ci(self.g1_merge_ci_fixture())
+
+    def test_g1_unrelated_merge_or_mismatched_checkout_evidence_refuses(self):
+        cases = [
+            ("checkoutRefs", "parents", ["0" * 40, "9" * 40]),
+            ("checkoutRefs", "parents", [{}, self.head]),
+            ("checkoutRefs", "parents", [self.head, self.head]),
+            ("checkoutRefs", "sourceHead", "9" * 40),
+            ("treeRefs", "head", "9" * 40),
+            ("treeRefs", "tree", "9" * 40),
+            ("treeRefs", "parents", ["9" * 40, self.head]),
+            ("treeRefs", "sourceHead", "9" * 40),
+        ]
+        for key, field, bad in cases:
+            self.memory.clear()
+            ci = self.g1_merge_ci_fixture()
+            ref = ci[key][0]
+            doc = json.loads(self.memory[ref["path"]])
+            doc[field] = bad
+            ci[key][0] = self.ref("g1-bad", doc)
+            with self.subTest(key=key, field=field, bad=bad), self.assertRaises(operator.Refused):
+                self.verify_ci(ci)
+        self.memory.clear()
+        ci = self.g1_merge_ci_fixture()
+        ref = ci["logRefs"][0]
+        ci["logRefs"][0] = self.ref("g1-missing-merge-log",
+                                    self.memory[ref["path"]].replace(("4" * 40).encode(), b""))
+        with self.assertRaisesRegex(operator.Refused, "^CI_CHECKOUT_LOG_BINDING$"):
+            self.verify_ci(ci)
+
     def test_native_and_manifest_rows_are_exactly_bound_to_artifact_rows(self):
         native_path = "scripts/friday-operator/native_trust.py"
         manifest_path = "deploy/vm-runtime-manifest.json"

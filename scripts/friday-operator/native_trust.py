@@ -48,7 +48,7 @@ REQUIRED_COMMANDS = {"npm run -s test:ci", "npm run -s test:friday-cards",
 ALLOWED_SKIP = "真EP63唯讀143來源/73176335bytes與工具樹可digest，原件SHA前後相同"
 ALLOWED_SKIP_GUARD = "!process.env.EP65_FLOW_REAL_EP63_ROOT"
 SOURCE_MANIFEST_SHA256 = "6e78ef808967fe42da09103ed62b2f7b7bfbc86ec1f545231380517afdc0efae"
-M1_FAST_SHA256 = "be1b6a0b50b3d92fcb145db598d2cb4aef7016351f560df3f58f4b286d7f18a0"
+M1_FAST_SHA256 = "a4f3bc885688cf55c1fd851cd833aabb84a57de6c1845bae1ebb6b9abc06de99"
 SKIP_GUARD_ROW = ("podcast/tools/ep65-flow.test.mjs",
                   "148e924fee0fc15ad9b65d442a45c2933d41eeb70f3432911e28298336764f83")
 P3_ORIGIN = "https://github.com/qw2811569/jcv-podcast.git"
@@ -871,18 +871,28 @@ def _verify_ci(ci, vault, contracts, observed, source):
     normalized = {}
     for job, checkout, tree, log in zip(jobs, checkouts, trees, logs):
         run = run_by_id.get(job.get("run_id"))
-        identity = (job.get("id"), job.get("run_id"), job.get("run_attempt"), job.get("head_sha"))
+        identity = (job.get("id"), job.get("run_id"), job.get("run_attempt"))
+        checkout_head = checkout.get("head")
+        parents = checkout.get("parents")
+        direct = checkout_head == source["head"]
+        merge = (type(checkout_head) is str and SHA40.fullmatch(checkout_head) is not None and
+                 type(parents) is list and len(parents) == 2 and
+                 all(type(p) is str and SHA40.fullmatch(p) is not None for p in parents) and
+                 len(set(parents)) == 2 and
+                 source["head"] in parents and tree.get("parents") == parents and
+                 checkout.get("sourceHead") == tree.get("sourceHead") == source["head"])
         _need(run is not None and run.get("head_sha") == source["head"] and
+              job.get("head_sha") == source["head"] and (direct or merge) and
               run.get("run_attempt") == job.get("run_attempt") and
-              identity == (checkout.get("job_id"), checkout.get("run_id"), checkout.get("attempt"),
-                           checkout.get("head")) and checkout.get("head") == source["head"] and
+              identity == (checkout.get("job_id"), checkout.get("run_id"), checkout.get("attempt")) and
               checkout.get("tree") == source["tree"] and
-              identity == (tree.get("job_id"), tree.get("run_id"), tree.get("attempt"), tree.get("head")) and
-              tree.get("tree") == source["tree"], contracts, "CI_RUN_JOB_CHECKOUT_BINDING")
+              identity == (tree.get("job_id"), tree.get("run_id"), tree.get("attempt")) and
+              tree.get("head") == checkout_head and tree.get("tree") == source["tree"],
+              contracts, "CI_RUN_JOB_CHECKOUT_BINDING")
         actual_rows = _rows(tree.get("rows"), contracts)
         _need({(p, r["mode"], r["type"], r["blob"]) for p, r in actual_rows.items()} == expected_rows,
               contracts, "CI_CHECKOUT_FULL_TREE_MISMATCH")
-        _need(source["head"] in log and source["tree"] in log and str(job["id"]) in log,
+        _need(source["head"] in log and checkout_head in log and source["tree"] in log and str(job["id"]) in log,
               contracts, "CI_CHECKOUT_LOG_BINDING")
         api_names = [s.get("name") for s in job["steps"] if type(s) is dict]
         expected_names = [name for name, _ in parsed[job["name"]]["steps"]]
