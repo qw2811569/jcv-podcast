@@ -53,4 +53,36 @@ for i, f in enumerate(fmts):
     out[f"hostFormat{i}PolicyStable"] = trust._digest(trust._policy(new, c), c) == trust._digest(trust._policy(host, c), c) and [g for g in fmts if g(host) == raw][0] is f
 cb = r["cloud_brief"]({"path": "/v/s.json", "sha256": "9"*64}, ident)
 out["cloudBriefNamesAll"] = all(x in cb for x in ("9"*64, *ident)) and "\n" in cb and not cb.startswith("/")
+
+# --- 35c fix negatives (SYNTHETIC) ---
+import ast
+ci_a = {k: ["SYNTHETIC-a"] for k in sorted(trust.CI_KEYS)}
+ci_b = copy.deepcopy(ci_a); ci_b["logRefs"] = ["SYNTHETIC-b"]
+rows = [{"path": "SYNTHETIC", "bytes": 0}]
+src = {"head": "1"*40, "tree": "6"*40, "rows": rows, "nativeRows": rows}
+subj = {"ci": ci_a, "planDigest": digest, "planFileRef": {"sha256": "a"*64}, "reviewedPlanRef": {"x": 1},
+        "baselineRef": {"y": 1}, "baselineSemanticSha256": "b"*64, "targetConfigRef": {"z": 1}, "unitRefs": {},
+        "source": {"head": "1"*40, "tree": "6"*40}, "sourceRowsSha256": r["rows_sha"](rows),
+        "nativeRowsSha256": r["rows_sha"](rows), "hostConfigSha256": "c"*64}
+desc = {"ci": copy.deepcopy(ci_a), "planDigest": digest, "planFileSha256": "a"*64, "reviewedPlanRef": {"x": 1},
+        "baselineRef": {"y": 1}, "baselineSemanticSha256": "b"*64, "targetConfigRef": {"z": 1}, "unitRefs": {},
+        "source": src, "hostConfigSha256": "c"*64}
+out["subjectBindingEqualCiPasses"] = r["subject_binding"](subj, desc) is True
+try:
+    r["subject_binding"](subj, dict(desc, ci=ci_b)); out["subjectCiNeDescriptorCi"] = "NOT_REFUSED"
+except r["RecipeRefused"] as e:
+    out["subjectCiNeDescriptorCi"] = str(e)
+tree = ast.parse(open(RECIPE).read())
+funcs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef)}
+path = ["data_only_unindexed_preflight", "subject_binding", "read_ref", "rows_sha", "need", "sha", "canonical"]
+used = set()
+for name in path:
+    for node in ast.walk(funcs[name]):
+        if isinstance(node, ast.Name): used.add(node.id)
+        if isinstance(node, ast.Attribute): used.add(node.attr)
+        if isinstance(node, ast.Constant) and isinstance(node.value, str): pass
+forbidden = {"_Custodied", "_private", "Permit", "host_session", "authorize", "TrustedGate", "derive_request",
+             "verify_release", "load_host_config", "NativeBackend", "NativeSession", "execute"}
+out["preflightForbiddenNamesUsed"] = sorted(used & forbidden)
+out["recipeHasNoCustodiedAnywhere"] = "_Custodied" not in {getattr(n, "attr", getattr(n, "id", None)) for n in ast.walk(tree)}
 print(json.dumps(out, indent=1, sort_keys=True))

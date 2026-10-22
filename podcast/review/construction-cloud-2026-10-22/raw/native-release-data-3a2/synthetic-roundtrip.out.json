@@ -12,8 +12,12 @@
  "label": "SYNTHETIC pure-data roundtrip; not native/CI/staging acceptance",
  "planDataRoundtrip": true,
  "planDigestEqualsGuardDigest": true,
+ "preflightForbiddenNamesUsed": [],
+ "recipeHasNoCustodiedAnywhere": true,
  "reviewedPlanExcludesOwnSha": true,
  "reviewsKeysEqual": true,
+ "subjectBindingEqualCiPasses": true,
+ "subjectCiNeDescriptorCi": "SUBJECT_CI_NOT_DESCRIPTOR_CI",
  "verdictParsed": true,
  "verdictRefusals": {
   "extraKey": "VERDICT_UNBOUND",

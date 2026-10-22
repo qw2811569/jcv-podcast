@@ -9,13 +9,16 @@ RecipeRefused / contracts.Refused and the caller stops.  Approval is the caller'
 ``approved_capture_sha256``; no verdict, ACCEPT or runAllowed is ever produced here -- review
 verdicts are only transcribed from the reviewers' own raw bytes.
 
-Root TTY use (as root, after reviewing this file's sha256):
+Root TTY use (as root).  Privileged load ONLY from a Root-owned, non-writable copy whose
+sha256 Root has compared with the reviewed delivery -- never from the writable repo checkout:
     import runpy
     entry   = runpy.run_path(<root-installed native_entry.py>)
     modules = entry['verified_modules']()
-    recipe  = runpy.run_path(<root-custody copy of this file>)
+    recipe  = runpy.run_path(<Root-owned sha-checked copy of this file>)
     ctx     = recipe['context'](modules)
     ... steps in the order of native-release-data-3a2.md; afterwards only entry['main']([...]).
+The data-only preflight below is NEVER native acceptance; the full verify_release runs only in
+entry['main'](['inspect', ...]) after the real append and the F5 check.
 """
 import copy
 import hashlib
@@ -85,8 +88,9 @@ def context(modules):
 
 
 def require_window(fixture):
-    """Read-only look at the held F5 fixture's frozen 3600 s deadline
-    (native_systemd.py:2615, :4426-4431); never renews or touches it."""
+    """Reads ONLY the frozen 3600 s deadline value of the fixture Root's TTY holds
+    (native_systemd.py:2615, :4426-4431).  The holder stays opaque: no method call, no
+    renewal, no holder change; holding, check() and close() belong to the real Root TTY."""
     left = fixture._deadline - time.monotonic()
     need(left >= MIN_WINDOW_SEC, "F5_WINDOW_UNDER_300S")
     return left
@@ -274,18 +278,34 @@ def write_envelope(ctx, *, release_id, plan, envelope_path):
 # ---- G5 subject and the two real reviews ------------------------------------------------
 
 REVIEW_FORMAT = ("Review every Ref of this subject from its real bytes (baseline, reviewed plan, envelope, "
-                 "target config, three units, source artifact/manifest/SOURCE28). End your report with ONE "
+                 "target config, three units, source artifact/manifest/SOURCE28, and every CI original in "
+                 "subject.ci: run/job API JSON, checkout and tree witnesses, job logs, both workflow files); "
+                 "re-derive the 7704 source rows / 34 nativeRows from the artifact bytes and compare with "
+                 "sourceRowsSha256/nativeRowsSha256. Summaries are not evidence. End your report with ONE "
                  "final line that is a JSON object with exactly the keys provider, status, runAllowed, scope, "
                  "round, target, tree, planDigest. status is ACCEPT or REVISE; runAllowed is true or false; "
                  "scope is operator-release only if that is the scope you accept; copy round, target, tree "
                  "and planDigest from this subject. Your verdict is yours; nothing is pre-filled.")
 
 
-def build_subject(ctx, *, round_id, round_id_source, source, plan, envelope_ref, baseline, subject_path):
+def rows_sha(rows):
+    return sha(canonical(rows))
+
+
+def build_subject(ctx, *, round_id, round_id_source, source, plan, envelope_ref, baseline, ci, ci_source,
+                  subject_path):
     """Consumer needs round + (target, tree, planDigest) (native_trust.py:1026-1033); the rest
-    are the real Refs under review.  No verdict field."""
+    are the real Refs under review.  ``ci`` is Root's exact CI_KEYS dict of real originals; every
+    one of its Refs is read and checked by _verify_ci (native_trust.py:916-1015) before it is
+    copied verbatim into the subject, so both reviewers see the very ci the descriptor must carry.
+    Source rows are not inlined: they are a pure function of the artifact Ref (re-derivable by the
+    reviewers) and are bound by sha.  No verdict field."""
+    trust, contracts = ctx["trust"], ctx["contracts"]
     noted(round_id, round_id_source, "ROUND_SOURCE_REQUIRED")
+    noted(ci, ci_source, "CI_SOURCE_REQUIRED")
     need(type(round_id) is str and round_id and round_id.strip() == round_id, "ROUND_REQUIRED")
+    need(type(ci) is dict and set(ci) == trust.CI_KEYS, "CI_EXACT_DICT_REQUIRED")
+    trust._verify_ci(ci, ctx["vault"], contracts, {}, source)
     subject = {"round": round_id, "target": source["head"], "tree": source["tree"],
                "planDigest": plan["planDigest"], "scope": "operator-release", "origin": "NATIVE",
                "planFileRef": dict(envelope_ref), "reviewedPlanRef": plan["reviewedPlanRef"],
@@ -293,6 +313,8 @@ def build_subject(ctx, *, round_id, round_id_source, source, plan, envelope_ref,
                "targetConfigRef": plan["targetConfigRef"], "unitRefs": plan["unitRefs"],
                "source": {k: source[k] for k in ("head", "tree", "artifactRef", "manifestRef", "pins", "exports",
                                                  "sourceManifestRef")},
+               "sourceRowsSha256": rows_sha(source["rows"]), "nativeRowsSha256": rows_sha(source["nativeRows"]),
+               "ci": copy.deepcopy(ci),
                "hostConfigSha256": ctx["hostPrivate"]["policySha256"], "reviewFormat": REVIEW_FORMAT}
     ref = vault_write(ctx, subject_path, canonical(subject))
     return {"subjectRef": ref, "identity": (round_id, source["head"], source["tree"], plan["planDigest"])}
@@ -388,16 +410,37 @@ def build_reviews(ctx, *, subject_ref, reports, launchers, app_delta_refs, ident
 
 # ---- G5 descriptor + preflight; G6 append-only index ------------------------------------
 
+def subject_binding(subject, doc):
+    """Pure: the reviewed subject and the descriptor must carry the SAME ci (exact dict
+    equality), plan/baseline/source bindings -- no swap after review."""
+    need(type(subject) is dict and type(doc) is dict, "SUBJECT_BINDING_INPUT")
+    need(subject.get("ci") == doc.get("ci"), "SUBJECT_CI_NOT_DESCRIPTOR_CI")
+    need(subject.get("planDigest") == doc.get("planDigest") and
+         subject.get("planFileRef", {}).get("sha256") == doc.get("planFileSha256") and
+         subject.get("reviewedPlanRef") == doc.get("reviewedPlanRef") and
+         subject.get("baselineRef") == doc.get("baselineRef") and
+         subject.get("baselineSemanticSha256") == doc.get("baselineSemanticSha256") and
+         subject.get("targetConfigRef") == doc.get("targetConfigRef") and subject.get("unitRefs") == doc.get("unitRefs")
+         and type(doc.get("source")) is dict and
+         subject.get("source") == {k: doc["source"].get(k) for k in subject.get("source", {})} and
+         subject.get("sourceRowsSha256") == rows_sha(doc["source"].get("rows")) and
+         subject.get("nativeRowsSha256") == rows_sha(doc["source"].get("nativeRows")) and
+         subject.get("hostConfigSha256") == doc.get("hostConfigSha256"), "SUBJECT_NOT_DESCRIPTOR")
+    return True
+
+
 def build_descriptor(ctx, *, release_id, not_before_utc, not_after_utc, permit_ttl_sec, window_source,
                      envelope_ref, plan, baseline, source, ci, reviews, recovery_allowed, recovery_not_after_utc,
                      recovery_source, descriptor_path):
-    """ci: Root's collected CI dict (CI_KEYS, native_trust.py:33), checked here by _verify_ci
-    (:916) only -- this recipe does not build or reinterpret CI evidence."""
+    """ci: Root's exact CI dict, which must equal the copy inside the reviewed subject
+    (subject_binding); re-checked by _verify_ci (native_trust.py:916).  This recipe never
+    builds, summarises or reinterprets CI evidence."""
     trust, contracts = ctx["trust"], ctx["contracts"]
     noted(not_after_utc, window_source, "WINDOW_SOURCE_REQUIRED")
     noted(recovery_allowed, recovery_source, "RECOVERY_SOURCE_REQUIRED")
     need(type(permit_ttl_sec) is int and 0 < permit_ttl_sec <= 3600 and type(recovery_allowed) is bool,
          "DESCRIPTOR_SCALARS")
+    need(type(reviews) is dict and type(reviews.get("subjectRef")) is dict, "REVIEWS_SUBJECT_REQUIRED")
     trust._verify_ci(ci, ctx["vault"], contracts, {}, source)
     doc = {"schema": "friday-native-release/v1", "id": release_id, "scope": "staging",
            "notBeforeUtc": not_before_utc, "notAfterUtc": not_after_utc, "permitTtlSec": permit_ttl_sec,
@@ -409,25 +452,72 @@ def build_descriptor(ctx, *, release_id, not_before_utc, not_after_utc, permit_t
            "recovery": {"allowed": recovery_allowed, "notAfterUtc": recovery_not_after_utc,
                         "scope": "only-owned-cas"}}
     need(set(doc) == trust.RELEASE_KEYS, "DESCRIPTOR_KEYS")       # native_trust.py:30
+    subject_binding(trust._doc_ref(reviews["subjectRef"], ctx["vault"], contracts, {}), doc)
     return vault_write(ctx, descriptor_path, canonical(doc))
 
 
-def preflight(ctx, *, release_id, descriptor_ref, envelope_ref):
-    """The same consumers before the irreversible append: verify_release on an in-memory
-    index view (host raw unchanged, so its raw/witness binding holds) and validate_plan.
-    Read-only; no Permit, gate, backend or WAL."""
-    trust, contracts, adapter = ctx["trust"], ctx["contracts"], ctx["adapter"]
-    doc, private = trust._host_document(contracts)
-    need(private == ctx["hostPrivate"] and release_id not in doc["releaseRefs"], "HOST_INDEX_CHANGED_OR_TAKEN")
-    view = trust._Custodied(copy.deepcopy(doc))
-    view["releaseRefs"] = dict(doc["releaseRefs"], **{release_id: dict(descriptor_ref)})
-    view._private = copy.deepcopy(private)
-    envelope = read_ref(ctx, envelope_ref)
-    release = trust.verify_release(view, release_id, envelope, contracts=contracts)       # :1240-1305
-    plan_doc = json.loads(envelope)["plan"]
-    plan = contracts.Plan(**dict(plan_doc, changed_paths=tuple(plan_doc["changed_paths"])))
-    adapter.validate_plan(plan, release, view)                                           # adapter :199-262
-    return {"planFileSha256": sha(envelope), "planDigest": release["planDigest"]}
+# Checks that only the original entry can make, after the real append + F5 check.
+PENDING_ORIGINAL_ENTRY = (
+    "release id present in the installed host releaseRefs index (native_trust.py:1243-1244)",
+    "host raw/witness re-read bound to load_host_config custody receiver (:1247-1249)",
+    "verify_release as a whole, incl. its single shared observed-Ref map and frozen result (:1240-1305)",
+    "derive_request / TrustedGate / Permit / WAL and every live state read of host_session (adapter :746-759)",
+    "live staging state at inspect time (the data preflight sees only the stored baseline)",
+)
+
+
+def data_only_unindexed_preflight(ctx, *, release_id, descriptor_ref, envelope_ref):
+    """DATA_ONLY_UNINDEXED_PREFLIGHT -- plain-dict data check of the stored files before the
+    irreversible append.  It uses only the existing pure schema/SHA/Ref/date/source/CI/reviews/
+    capture checks and validate_plan on plain dicts; it builds no trusted receiver (no
+    _Custodied, no _private), and calls no verify_release, load_host_config, host_session, gate,
+    authorize, derive_request, Permit or WAL.  Its result is NEVER native acceptance; the
+    PENDING_ORIGINAL_ENTRY items are verified only by entry['main'](['inspect', ...])."""
+    trust, contracts, adapter, vault = ctx["trust"], ctx["contracts"], ctx["adapter"], ctx["vault"]
+    guard = contracts.guard
+    host, private = trust._host_document(contracts)               # plain read; same parser as :235-293
+    need(private["policySha256"] == ctx["hostPrivate"]["policySha256"] and release_id not in host["releaseRefs"],
+         "HOST_POLICY_CHANGED_OR_ID_TAKEN")
+    observed = {}
+    doc = trust._doc_ref(descriptor_ref, vault, contracts, observed)
+    need(set(doc) == trust.RELEASE_KEYS and doc["schema"] == "friday-native-release/v1" and
+         doc["id"] == release_id and doc["scope"] == "staging", "RELEASE_SCHEMA")
+    now = time.time()
+    need(trust._utc(doc["notBeforeUtc"], contracts) <= now < trust._utc(doc["notAfterUtc"], contracts),
+         "RELEASE_EXPIRED_OR_NOT_YET_VALID")
+    need(type(doc["permitTtlSec"]) is int and 0 < doc["permitTtlSec"] <= 3600, "PERMIT_TTL_INVALID")
+    need(doc["hostConfigSha256"] == private["policySha256"], "HOST_POLICY_MISMATCH")
+    envelope = read_ref(ctx, envelope_ref, observed)
+    need(doc["planFileSha256"] == sha(envelope), "PLAN_FILE_SHA_MISMATCH")
+    plan_data = trust._plan_envelope(envelope, release_id, contracts)
+    need(trust._digest(plan_data, contracts) == doc["planDigest"], "PLAN_DIGEST_MISMATCH")
+    need(sha(read_ref(ctx, doc["reviewedPlanRef"], observed)) == plan_data["reviewed_plan_sha"],
+         "REVIEWED_PLAN_MISMATCH")
+    need(not trust._in_candidates(trust._validate_ref(doc["baselineRef"], vault, contracts), vault),
+         "BASELINE_CANDIDATE_NOT_APPROVED")
+    baseline = trust._doc_ref(doc["baselineRef"], vault, contracts, observed)
+    guard._validate(guard._capture(contracts.Capture(**baseline)))
+    need(not baseline["contract_gaps"] and sha(guard._semantic(baseline).encode()) == doc["baselineSemanticSha256"]
+         and plan_data["before"] == baseline["snapshot"], "BASELINE_BINDING_MISMATCH")
+    source = trust._verify_source(doc["source"], host, vault, contracts, observed)
+    need(plan_data["target"] == source["head"], "PLAN_SOURCE_TARGET_MISMATCH")
+    need(type(doc["unitRefs"]) is dict and set(doc["unitRefs"]) == trust.UNITS, "UNIT_REFS_INVALID")
+    need(sha(read_ref(ctx, doc["targetConfigRef"], observed)) == plan_data["target_config"],
+         "TARGET_CONFIG_BINDING_MISMATCH")
+    for name, ref in doc["unitRefs"].items():
+        need(sha(read_ref(ctx, ref, observed)) == plan_data["unit_shas"].get(name), "UNIT_BINDING_MISMATCH")
+    trust._verify_ci(doc["ci"], vault, contracts, observed, source)
+    trust._verify_reviews(doc["reviews"], vault, contracts, observed, source, doc["planDigest"])
+    subject_binding(trust._doc_ref(doc["reviews"]["subjectRef"], vault, contracts, observed), doc)
+    recovery = doc["recovery"]
+    need(type(recovery) is dict and set(recovery) == trust.RECOVERY_KEYS and type(recovery["allowed"]) is bool
+         and recovery["scope"] == "only-owned-cas" and trust._utc(recovery["notAfterUtc"], contracts) >= now,
+         "RECOVERY_POLICY_INVALID")
+    plan = contracts.Plan(**dict(plan_data, changed_paths=tuple(plan_data["changed_paths"])))
+    adapter.validate_plan(plan, dict(doc, baseline=baseline), dict(host))   # plain dicts; adapter :199-262
+    return {"status": "DATA_ONLY_UNINDEXED_PREFLIGHT", "nativeAccepted": False,
+            "planFileSha256": sha(envelope), "planDigest": doc["planDigest"],
+            "pendingOriginalEntry": list(PENDING_ORIGINAL_ENTRY)}
 
 
 # Serialisations the existing host file may already use; the append keeps whichever one the
