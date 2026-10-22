@@ -21,7 +21,7 @@ test_timestamps_zero_infinity_and_finite (__main__.OwnerObserverTests.test_times
 test_wrong_native_type_refuses (__main__.OwnerObserverTests.test_wrong_native_type_refuses) ... ok
 
 ----------------------------------------------------------------------
-Ran 21 tests in 0.020s
+Ran 21 tests in 0.017s
 
 OK
 SYNTHETIC_BUS_ONLY tests=21 failures=0 errors=0 skipped=0
