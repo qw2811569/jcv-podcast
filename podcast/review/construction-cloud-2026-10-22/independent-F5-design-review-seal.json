@@ -1,0 +1,29 @@
+{
+  "schema": "independent-design-review-seal/v1",
+  "verdict": "ACCEPT_DESIGN",
+  "designCommit": "a30d3f54331cecbf854509d38ce82eaebd3d6701",
+  "piDesignSha256": "8cc8d0b219cbf78cacfbc51c195379eaf62e286984610bc8913742290f3213f2",
+  "sourceFloor": "9c7621d96a6ffa2263df0410c59fa2b55c937bd2",
+  "reviewer": {
+    "family": "anthropic",
+    "session": "session_0129dDTbMcNRnM9sQ94UCmUj",
+    "sessionContextModel": "claude-opus-5-5"
+  },
+  "requiredClarifications": [
+    "C1 carrier fixed python3 -I -B REPL, absolute artifact path, same injected module set, SIGHUP=LOST, no lifetime-extending carrier",
+    "C2 index-advance vs last accepted state with INDEX_ADVANCE journal; no plan/Permit; other drift HELD",
+    "C3 fixture timers far-future OnCalendar+Persistent=false only; staging-only baseline; native GC of N with held service is validation obligation",
+    "C4 CI before prep within 3600s; _validate_ref rejects staging-service-prep namespace"
+  ],
+  "frozenGatesViolated": [],
+  "ownerReapprovalNeeded": false,
+  "evidence": "static design review; no code/native/VM",
+  "notAccepted": [
+    "existing code",
+    "native positive",
+    "Permit/release",
+    "formal",
+    "deploy"
+  ],
+  "reportSha256": "d9d0ca80b0ebef3c12454e496633153171b007b26de09995d9976a1766300f82"
+}
