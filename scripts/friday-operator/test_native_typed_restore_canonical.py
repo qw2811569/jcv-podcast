@@ -12,12 +12,13 @@ import copy
 import importlib.util
 import json
 import os
+import shlex
 from pathlib import Path
 import stat
 import subprocess
 import sys
 import time
-from types import MappingProxyType
+from types import MappingProxyType, SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -73,6 +74,92 @@ class FullUnitPrivateCapture(base.IndependentPrivateCapture):
 
     def initial_phase(self):
         return n._phase(n.capture_document(self.read()), self.release['id'], 0)
+
+
+class SyntheticOwnerBus:
+    """SYNTHETIC owner manager bus over the fixture manager (GetUnit has an
+    object only for a loaded or referenced unit); ListUnitFiles is the REAL
+    unit directory.  Only the protocol _canonical_observation consumes."""
+    def __init__(self, case):
+        self.case, self.calls = case, []
+    def _present(self):
+        refs = self.case.synthetic.refs
+        return {name for name,props in self.case.manager['properties'].items()
+                if props['LoadState'] == 'loaded' or refs.get(name)}
+    def manager_owner(self):
+        return self.case.synthetic.epoch
+    def list_units(self):
+        return [(name, systemd._load_object_path(name)) for name in sorted(self._present())]
+    def list_unit_files(self):
+        directory = Path(self.case.config['unitInstallDir']); wants = directory/'timers.target.wants'
+        return [(str(directory/entry.name), 'enabled' if (wants/entry.name).is_symlink() else
+                 'static' if '@' in entry.name else 'disabled')
+                for entry in sorted(directory.iterdir(), key=lambda e: e.name)
+                if entry.name.startswith('jcv-podcast') and not entry.is_dir() and
+                entry.name not in self.case.hidden_unit_files]
+    def get_unit(self, name):
+        self.calls.append(('GetUnit', name))
+        return systemd._load_object_path(name) if name in self._present() else None
+    def get_property(self, path, interface, prop, signature):
+        name = next(x for x in self._present() if systemd._load_object_path(x) == path)
+        self.calls.append(('Get', name, prop))
+        if prop == 'Environment':
+            pins = self.case.manager['loaded'].get(name[len('jcv-podcast@'):-len('.service')], {})
+            return [systemd._PIN_KEYS[key]+'='+value for key,value in sorted(pins.items())]
+        value = self.case.manager['properties'][name][prop]
+        if signature == 's': return value
+        if signature == 'u': return int(value or '0')
+        if signature == 'as': return shlex.split(value)
+        if signature == 'ay': return bytes.fromhex(value)
+        if value: raise AssertionError('SYNTHETIC bus cannot reverse finite timestamp '+prop)
+        return 0
+
+
+class ObserverChainCapture(FullUnitPrivateCapture):
+    """Unit rows come through the REAL owner observer, parent validator and
+    _RealReader._units (allowance, witness, cached-fragment projector) with
+    the root-approved phase and the approved baseline; only the bus is fake."""
+    def observe(self, phase):
+        self.reading_phase = copy.deepcopy(phase)
+        try:
+            return super().observe(phase)
+        finally:
+            self.reading_phase = None
+
+    def read(self):
+        value = super().read()
+        case = self.case; doc = n.capture_document(value)
+        catalog, observed, snapshot = doc['private_catalog'], doc['private_observations'], doc['snapshot']
+        bus = SyntheticOwnerBus(case); source = digest(systemd._source_bytes())
+        c1 = hasattr(capture._RealReader, '_absence_allowance')   # False only for the pre-C1 RED run
+        def observe_owner_units(owner, home, names, absent=None):
+            proof = (systemd._canonical_observation(bus, names, absent) if c1 else
+                     systemd._canonical_observation(bus, names))
+            proof.update(pid=2, startTicks=3, sourceSha256=source, uid=owner['uid'], gid=owner['gid'], groups=[])
+            proof = (systemd._validate_observer_proof(proof, names, owner, source, 2, 3, absent) if c1 else
+                     systemd._validate_observer_proof(proof, names, owner, source, 2, 3))
+            case.chain_observations.append({'phase':getattr(self, 'reading_phase', None),
+                'absence':copy.deepcopy(proof.get('absence')), 'calls':len(case.synthetic.calls),
+                'row':copy.deepcopy(proof['units'].get(case.new_unit))})
+            return proof
+        injected = SimpleNamespace(Capture=contracts.Capture, Refused=contracts.Refused,
+            collector=contracts.collector, guard=contracts.guard,
+            native_systemd=SimpleNamespace(observe_owner_units=observe_owner_units,
+                                           _missing_observation=systemd._missing_observation))
+        reader = capture._RealReader(self.config, injected, self.release)
+        baseline = self.release.get('baseline')
+        props, loaded, timers, services, _epoch = (
+            reader._units(catalog, getattr(self, 'reading_phase', None), baseline) if c1 else reader._units(catalog))
+        observed['unitProperties'] = props
+        snapshot.update(timers=timers, services=services)
+        snapshot['pins']['loaded'] = loaded
+        snapshot['units'] = {key:row for key,row in catalog.items() if key.startswith('unit:')}
+        observed['aliases'] = {key:row for key,row in catalog.items() if row.get('type')=='symlink'}
+        doc['receipt'].update(snapshotSha256=contracts.guard._digest(snapshot),
+            catalogSha256=contracts.guard._digest({'catalog':catalog, **observed}), entries=len(catalog))
+        value = n.Capture(**doc)
+        n._complete(value)
+        return value
 
 
 class SyntheticVerifyBackend(transaction.NativeBackend):
@@ -313,7 +400,10 @@ class SyntheticTypedManager:
 
 
 class TypedCanonicalRestoreTests(base.CanonicalRestoreTests):
+    capture_class = FullUnitPrivateCapture
+
     def setUp(self):
+        self.chain_observations, self.hidden_unit_files = [], set()
         self.assertEqual(os.getgroups(), [],
             'Real FF requires the documented owner invocation with setpriv --clear-groups')
         super().setUp()
@@ -380,7 +470,8 @@ class TypedCanonicalRestoreTests(base.CanonicalRestoreTests):
                             ('run_unit_file_change',self.synthetic.files), ('run_manager_reload',self.synthetic.reload),
                             ('run_unit_load',self.synthetic.load)]:
             self.patch_attr(systemd, name, method)
-        self.observer = FullUnitPrivateCapture(self.config, self.release, self.manager)
+        self.observer = self.capture_class(self.config, self.release, self.manager)
+        self.observer.case = self
         self.baseline = self.observer.read()
         self.plan = n.Plan(before=copy.deepcopy(self.baseline.snapshot), target=self.release['source']['head'],
             package_sha='1'*64, operator_sha='2'*64, reviewed_plan_sha='3'*64,
@@ -1135,10 +1226,244 @@ class TypedCanonicalRestoreTests(base.CanonicalRestoreTests):
         self.assertNotIn(('StopUnit', wrong), self.synthetic.calls)
 
 
+    # ---- R3 correction (Pi R3-1/R3-2/Q1): wrapper decision, sealed effects, true enable policy ----
+
+    def assert_no_outcome_for_last(self, kind, lane):
+        rows = self.wal_rows()
+        sealed = [r['intent'] for r in rows if r['state'] == 'INTENT' and r['intent']['kind'] == kind and
+                  r['intent']['action'].get('lane') == lane]
+        self.assertTrue(sealed, 'tampered row was never durably sealed')
+        sha = sealed[-1]['intentSha256']
+        self.assertEqual([r['state'] for r in rows if (r.get('intent') or {}).get('intentSha256') == sha and
+                          r.get('after') is not None], [])
+
+    def tamper_backend(self, name, match, mutate):
+        backend = self.backend; original = getattr(backend, name); state = {}
+        def derive(*args):
+            value = original(*args)
+            if match(*args):
+                state.setdefault('calls', len(self.synthetic.calls))
+                value = copy.deepcopy(value); mutate(value)
+            return value
+        self.patch_attr(backend, name, derive)
+        return state
+
+    def r3_fresh_restore(self, name, match, mutate):
+        self.apply_full()
+        session = self.fresh_restore()
+        state = self.tamper_backend(name, match, mutate)
+        with self.assertRaises(n.Refused):
+            self.run_traced(lambda: session.restore(self.tx['id']))
+        self.assert_authority_refused(state, 'TIMER_AUTHORITY_INVALID')
+        self.assert_no_outcome_for_last('restore-timer', n._operator.DEADLINE)
+        self.assertTrue((self.wants/self.new_unit).is_symlink())
+
+    def r3_apply(self, name, match, mutate, kind='timer', lane=None, **kwargs):
+        state = self.tamper_backend(name, match, mutate) if name else kwargs['state']
+        result = self.execute_with(**{k:v for k,v in kwargs.items() if k != 'state'})
+        self.assertEqual(result['status'], 'HELD_REQUIRES_OWNER')
+        self.assert_authority_refused(state, 'TIMER_AUTHORITY_INVALID')
+        self.assert_no_outcome_for_last(kind, lane or self.old_active)
+        return state
+
+    def test_r3_apply_wrong_sealed_before_image_refused_before_job(self):
+        # The backend seals effects whose before-image comes from a different
+        # (consistently used) expected Capture; the action/spec stay legal.
+        unit = timer_name(self.old_active); state = {}
+        def wrap(original, tx, expected, phase, action):
+            if (type(action) is dict and action.get('kind') == 'timer' and action['lane'] == self.old_active and
+                    action['active'] is False and 'calls' not in state):
+                state['calls'] = len(self.synthetic.calls)
+                doc = n.capture_document(expected)
+                doc['private_observations']['unitProperties'][unit]['LastTriggerUSec'] = 'sealed-other-before'
+                expected = n.Capture(**doc)
+            return original(tx, expected, phase, action)
+        self.r3_apply(None, None, None, state=state, wrap_intent=wrap)
+        self.assertNotIn(('StopUnit', unit), self.synthetic.calls)
+
+
+def _deadline_restore(ref, expected, action):
+    return action['kind'] == 'restore-timer' and action['lane'] == n._operator.DEADLINE
+
+
+def _deadline_quiesce(expected, action, *spec):
+    return action['lane'] == n._operator.DEADLINE and action['active'] is False
+
+
+_PROPS_SCOPE = ('private_observations', 'unitProperties')
+_SCOPE_CHANGES = {
+    'missing_unit_properties':lambda scope: [x for x in scope if tuple(x) != _PROPS_SCOPE],
+    'extra_item':lambda scope: list(scope)+[('snapshot', 'config')],
+    'duplicate_item':lambda scope: list(scope)+[list(scope)[0]],
+}
+
+
+def _r3_apply_scope(change):
+    def test(self):
+        self.r3_apply('_timer_scope',
+            lambda expected, action, spec: action['lane'] == self.old_active and action['active'] is False,
+            lambda scope: scope.__setitem__(slice(None), change(scope)))
+        self.assertNotIn(('StopUnit', timer_name(self.old_active)), self.synthetic.calls)
+    return test
+
+
+def _r3_restore_scope(change):
+    # _restore_scope is used only for restore rows (the apply-history replay
+    # uses _timer_scope), so this alters exactly the sealed restore effects.
+    def test(self):
+        self.r3_fresh_restore('_restore_scope',
+            lambda expected, action, spec, ref=None: _deadline_restore(ref, expected, action),
+            lambda scope: scope.__setitem__(slice(None), change(scope)))
+    return test
+
+
+def _extra_disable(self, spec):
+    # A well-formed DisableUnitFiles policy for the deadline's real fragment.
+    unit = spec['timerSpec']['unit']; state = contracts.collector.inventory(self.units)
+    spec['timerSpec'].update(fileOperation='DisableUnitFiles', files={'unit_install_dir':str(self.units),
+        'unit_file':{'row':state[unit], 'text':(self.units/unit).read_text()}, 'file_state':state})
+
+
+_RESTORE_WRAPPER = {
+    'wrong_decision':lambda self, spec: spec.update(decision='B3-SOMETHING-ELSE'),          # Pi R3-1
+    'wrong_timer_action':lambda self, spec: spec['timerAction'].update(enabled=not spec['timerAction']['enabled']),
+    'timer_spec_noop':lambda self, spec: spec['timerSpec'].update(noop=True, sourceSha256=None),
+    'timer_spec_extra_file_operation':_extra_disable,
+}
+
+
+def _r3_restore_wrapper(mutate):
+    def test(self):
+        self.r3_fresh_restore('_restore_spec', _deadline_restore, lambda spec: mutate(self, spec))
+    return test
+
+
+def _r3_restore_source(self):
+    self.r3_fresh_restore('_timer_spec', _deadline_quiesce, lambda spec: spec.update(sourceSha256='f'*64))
+
+
+def _files(key, value):
+    def mutate(spec):
+        spec['files'][key] = value(spec) if callable(value) else value
+    return mutate
+
+
+_ENABLE_POLICY = {
+    'file_operation_removed':lambda spec: spec.update(fileOperation=None, files=None),
+    'file_operation_flipped':lambda spec: spec.update(fileOperation='DisableUnitFiles'),
+    'directory':_files('unit_install_dir', '/nonexistent-elsewhere'),
+    'catalog_row':lambda spec: spec['files']['unit_file']['row'].update(ino=1),
+    'text':lambda spec: spec['files']['unit_file'].update(text=spec['files']['unit_file']['text']+'#'),
+    'file_state':lambda spec: spec['files']['file_state'].pop('unrelated-sentinel'),
+}
+
+
+def _r3_enable_policy(mutate):
+    # Pi Q1: the deadline row that really needs EnableUnitFiles reaches root's
+    # enable branch; every policy component is bound before the file change.
+    def test(self):
+        def change(spec):
+            self.assertEqual(spec['fileOperation'], 'EnableUnitFiles')
+            mutate(spec)
+        self.r3_apply('_timer_spec', _deadline_quiesce, change, lane=n._operator.DEADLINE)
+        self.assertFalse(os.path.lexists(self.wants/self.new_unit))
+        self.assertNotIn(('EnableUnitFiles', self.new_unit), self.synthetic.calls)
+    return test
+
+
+for _label, _change in _SCOPE_CHANGES.items():
+    setattr(TypedCanonicalRestoreTests, 'test_r3_apply_scope_'+_label+'_refused_before_job', _r3_apply_scope(_change))
+    setattr(TypedCanonicalRestoreTests, 'test_r3_fresh_restore_scope_'+_label+'_refused_before_job', _r3_restore_scope(_change))
+for _label, _mutate in _RESTORE_WRAPPER.items():
+    setattr(TypedCanonicalRestoreTests, 'test_r3_fresh_restore_'+_label+'_refused_before_job', _r3_restore_wrapper(_mutate))
+TypedCanonicalRestoreTests.test_r3_fresh_restore_timer_spec_wrong_source_refused_before_job = _r3_restore_source
+for _label, _mutate in _ENABLE_POLICY.items():
+    setattr(TypedCanonicalRestoreTests, 'test_r3_true_enable_'+_label+'_refused_before_file_change', _r3_enable_policy(_mutate))
+
+class ObserverChainTypedTests(TypedCanonicalRestoreTests):
+    """C1 consumer: the same typed fixture with every unit observation
+    through the real observer -> validator -> Reader chain (SYNTHETIC bus).
+    Owner decision B3-MANAGER-ABSENCE-20261022."""
+    capture_class = ObserverChainCapture
+    # Inherited covering cases re-run on the chain (not the whole matrix).
+    INHERITED = ('test_full_typed_apply_fresh_restore_keeps_original_inodes_and_derived_activation',
+                 'test_same_process_recovery_with_open_holders_restores_and_releases_own',
+                 'test_original_after_file_cas_foreign_injection_holds_without_ref',
+                 'test_b1_unit_acquire_wrong_after_refused_before_ref',
+                 'test_b1_fresh_restore_unit_release_without_gc_refused_before_unref',
+                 'test_r3_resume_wrong_unit_refused_before_start')
+
+    def n_absences(self):
+        return [o for o in self.chain_observations if o['absence']]
+
+    def test_c1_file_only_after_boundary_passes_on_real_observer_before_single_ref(self):
+        history = self.apply_full()
+        refs = [i for i,c in enumerate(self.synthetic.calls) if c == ('RefUnit', self.new_unit)]
+        self.assertEqual(len(refs), 1)
+        absences = self.n_absences()
+        self.assertTrue(absences, 'the approved file-only cut was never observed')
+        for seen in absences:
+            self.assertEqual(set(seen['absence']), {self.new_unit})
+            self.assertEqual(seen['absence'][self.new_unit]['getUnit'], 'NoSuchUnit')
+            self.assertEqual(seen['absence'][self.new_unit]['fragmentPath'], str(self.units/self.new_unit))
+            self.assertEqual(seen['row'], systemd._MISSING_TIMER)
+            self.assertIn('unit:'+str(self.units/self.new_unit), seen['phase']['unitBytes'])
+        # The cut is observed (after-Boundary of the file CAS and before-Boundary
+        # of the Ref) strictly before the single RefUnit; never after it in apply.
+        self.assertTrue(all(seen['calls'] <= refs[0] for seen in absences))
+        kinds = [row['kind'] for row in history['outcomes']]
+        self.assertEqual(kinds[kinds.index('unit')+1], 'unit-reference-acquire')
+        self.assertEqual(self.manager['properties'][self.new_unit]['LoadState'], 'loaded')
+
+    def c1_held_before_ref(self, attack):
+        def unit(expected, action, spec, tx):
+            result = original(expected, action, spec, tx)
+            if spec['creates']:
+                self.cut_calls = len(self.synthetic.calls); attack()
+            return result
+        original = self.backend._unit
+        self.patch_attr(self.backend, '_unit', unit)
+        result = self.execute_with()
+        self.assertEqual(result['status'], 'HELD_REQUIRES_OWNER')
+        self.assertEqual(self.manager_calls(self.cut_calls), [])
+        self.assertNotIn(('RefUnit', self.new_unit), self.synthetic.calls)
+        self.assertEqual(self.manager['properties'][self.new_unit], systemd._MISSING_TIMER)
+        return result
+
+    def test_c1_foreign_drift_of_n_bytes_never_grants_absence(self):
+        path = self.units/self.new_unit
+        self.c1_held_before_ref(lambda: path.write_bytes(path.read_bytes()+b'# foreign\n'))
+        self.assertEqual(self.n_absences(), [])
+        self.assertTrue(any(e[3] == 'UNIT_NOT_LOADED' for e in self.production_exceptions), self.production_exceptions)
+
+    def test_c1_missing_nosuchunit_witness_refuses(self):
+        self.c1_held_before_ref(lambda: self.hidden_unit_files.add(self.new_unit))
+        self.assertEqual(self.n_absences(), [])
+        self.assertTrue(any(e[3] == 'UNIT_NOT_LOADED' for e in self.production_exceptions), self.production_exceptions)
+
+    def test_c1_unexpected_known_fragment_still_refuses(self):
+        other = self.units/'jcv-podcast-lane-health.timer'
+        self.c1_held_before_ref(lambda: other.write_text(timer_text('lane-health', 'foreign known fragment')))
+        self.assertTrue(any(e[3] == 'UNIT_NOT_LOADED' for e in self.production_exceptions), self.production_exceptions)
+        self.assertTrue(other.is_file())
+
+    def test_c1_baseline_and_loaded_rows_are_actual_typed_reads(self):
+        doc = n.capture_document(self.baseline); props = doc['private_observations']['unitProperties']
+        self.assertEqual(props[self.new_unit], systemd._MISSING_TIMER)
+        for lane in n._operator.OLD_LANES:
+            self.assertEqual(props[timer_name(lane)], self.manager['properties'][timer_name(lane)])
+            self.assertEqual(props[service_name(lane)], self.manager['properties'][service_name(lane)])
+        self.assertEqual(doc['snapshot']['pins']['loaded'], self.manager['loaded'])
+        self.assertEqual(self.n_absences(), [])          # no allowance without a root phase
+
+
 def load_tests(loader, tests, pattern):
     # Subclass reuse must not silently rerun the base's separately owned suite.
-    return unittest.TestSuite(TypedCanonicalRestoreTests(name) for name in
+    suite = unittest.TestSuite(TypedCanonicalRestoreTests(name) for name in
         sorted(name for name in TypedCanonicalRestoreTests.__dict__ if name.startswith('test_')))
+    suite.addTests(ObserverChainTypedTests(name) for name in ObserverChainTypedTests.INHERITED +
+        tuple(sorted(name for name in ObserverChainTypedTests.__dict__ if name.startswith('test_'))))
+    return suite
 
 
 if __name__ == '__main__':

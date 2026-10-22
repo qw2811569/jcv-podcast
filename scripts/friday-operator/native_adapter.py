@@ -106,6 +106,8 @@ def closed_apply_table(plan):
     return tuple(copy.deepcopy(rows))
 
 def _cause(outcome): return {'sequence':outcome['sequence'],'intentSha256':outcome['intentSha256']}
+# Owner activation-restore decision; fixed root authority for every restore-timer.
+_RESTORE_ACTIVATION_DECISION='B3-RESTORE-ACTIVATION-20261021'
 _ACQUIRE_KINDS=('guard-reference-acquire','unit-reference-acquire','restore-reference-acquire')
 _REFERENCE_KINDS=_ACQUIRE_KINDS+('unit-reference-release','guard-reference-release','restore-reference-release')
 
@@ -316,12 +318,17 @@ class _Boundary:
             else:
                 restore=desired.get('restoreSpec')
                 need(type(restore) is dict and set(restore)=={'decision','causes','timerAction','timerSpec'} and
+                     restore['decision']==_RESTORE_ACTIVATION_DECISION and
                      _freeze(restore['causes'])==_freeze(expected.get('causes')),'TIMER_AUTHORITY_INVALID')
                 spec=restore['timerSpec']
             action,authority=self._timer_authority(expected,spec)
             need(type(spec) is dict and _freeze(spec)==_freeze(authority) and
                  (kind=='timer' or (_freeze(restore['timerAction'])==_freeze(action) and
                                     not authority['noop'] and authority['fileOperation'] is None)),
+                 'TIMER_AUTHORITY_INVALID')
+            # The sealed effects are the mutation scope and before-images the
+            # predictor later holds the outcome to; bind them before the job.
+            need(_freeze((intent.get('authority') or {}).get('effects'))==_freeze(self._timer_effects(authority)),
                  'TIMER_AUTHORITY_INVALID')
         self._pending=(intent['sequence'],intent['intentSha256'])
     def _timer_authority(self,action,sealed):
@@ -358,6 +365,22 @@ class _Boundary:
                 helper._unit_file_policy(props,unit=unit,operation=operation,**files)
                 spec.update(fileOperation=operation,files=files)
         return action,spec
+    def _timer_effects(self,spec):
+        """Root's fixed timer scope with each before-image from its frozen
+        expected Capture: timers; unitProperties unless noop; and for a link
+        change units, the lane's fixed wants link and aliases."""
+        doc=capture_document(self._expected); pairs=[('snapshot','timers')]
+        if not spec['noop']: pairs.append(('private_observations','unitProperties'))
+        if spec['fileOperation'] is not None:
+            link=Path(spec['files']['unit_install_dir'])/'timers.target.wants'/spec['unit']
+            need(not link.is_relative_to(self.session.config['repo']),'TIMER_AUTHORITY_INVALID')
+            pairs+=[('snapshot','units'),('private_catalog','unit:'+str(link)),('private_observations','aliases')]
+        def before(field,path):
+            if field=='private_catalog': return copy.deepcopy(doc['private_catalog'].get(path,{'type':'ABSENT'}))
+            value=doc[field]
+            for part in (x for x in path.split('/') if x): value=value[part]
+            return copy.deepcopy(value)
+        return [{'field':field,'path':path,'before':before(field,path)} for field,path in pairs]
     def _reference_authority(self,action,sealed):
         """Root's independent effective binding for one reference row.
 

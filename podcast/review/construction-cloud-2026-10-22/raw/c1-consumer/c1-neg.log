@@ -1,0 +1,9 @@
+test_c1_foreign_drift_of_n_bytes_never_grants_absence (t.ObserverChainTypedTests.test_c1_foreign_drift_of_n_bytes_never_grants_absence) ... ok
+test_c1_missing_nosuchunit_witness_refuses (t.ObserverChainTypedTests.test_c1_missing_nosuchunit_witness_refuses) ... ok
+test_c1_unexpected_known_fragment_still_refuses (t.ObserverChainTypedTests.test_c1_unexpected_known_fragment_still_refuses) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 18.881s
+
+OK
+exit=0
