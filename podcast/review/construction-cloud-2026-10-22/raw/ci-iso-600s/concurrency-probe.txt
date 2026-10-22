@@ -1,0 +1,5 @@
+# Node v22.22.0, three files each sleeping 3 s: node --test a b c
+cpus=0,1 (availableParallelism=2) wall=9.26 s  -> concurrency 1 (serial)
+cpus=0   wall=9.27 s
+cpus=0-3 wall=3.14 s  -> concurrency 3
+# file order: node --test z.test.mjs m.test.mjs -> ok 1 - m, ok 2 - z (runner sorts files)
