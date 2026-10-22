@@ -1,0 +1,12 @@
+test_full_typed_apply_fresh_restore_keeps_original_inodes_and_derived_activation (t.ObserverChainTypedTests.test_full_typed_apply_fresh_restore_keeps_original_inodes_and_derived_activation) ... ok
+test_same_process_recovery_with_open_holders_restores_and_releases_own (t.ObserverChainTypedTests.test_same_process_recovery_with_open_holders_restores_and_releases_own) ... ok
+test_original_after_file_cas_foreign_injection_holds_without_ref (t.ObserverChainTypedTests.test_original_after_file_cas_foreign_injection_holds_without_ref) ... ok
+test_b1_unit_acquire_wrong_after_refused_before_ref (t.ObserverChainTypedTests.test_b1_unit_acquire_wrong_after_refused_before_ref) ... ok
+test_b1_fresh_restore_unit_release_without_gc_refused_before_unref (t.ObserverChainTypedTests.test_b1_fresh_restore_unit_release_without_gc_refused_before_unref) ... ok
+test_r3_resume_wrong_unit_refused_before_start (t.ObserverChainTypedTests.test_r3_resume_wrong_unit_refused_before_start) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 156.219s
+
+OK
+exit=0

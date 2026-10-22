@@ -1,0 +1,137 @@
+FFFFE
+======================================================================
+ERROR: test_r3_fresh_restore_timer_wrong_unit_refused_before_job (t.TypedCanonicalRestoreTests.test_r3_fresh_restore_timer_wrong_unit_refused_before_job)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/srv/p3/r3red/fo/test_native_typed_restore_canonical.py", line 1133, in test_r3_fresh_restore_timer_wrong_unit_refused_before_job
+    self.run_traced(lambda: session.restore(self.tx['id']))
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/p3/r3red/fo/test_native_typed_restore_canonical.py", line 452, in run_traced
+    return callback()
+  File "/srv/p3/r3red/fo/test_native_typed_restore_canonical.py", line 1133, in <lambda>
+    self.run_traced(lambda: session.restore(self.tx['id']))
+                            ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^
+  File "/srv/p3/r3red/fo/native_adapter.py", line 640, in restore
+    result=self.backend.restore_owned(transaction,permit,lease,boundary=boundary)
+  File "/srv/p3/r3red/fo/native_transaction.py", line 2800, in restore_owned
+    result=self.step(tx,expected,phase,action,{"recovery":permit},lease,boundary)
+  File "/srv/p3/r3red/fo/native_transaction.py", line 2694, in step
+    try:outcome=self.mutate(tx,intent,lease,boundary,expected)
+                ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/p3/r3red/fo/native_transaction.py", line 786, in mutate
+    effects,proof=self._restore_native(tx,intent,baseline)
+                  ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/srv/p3/r3red/fo/native_transaction.py", line 2920, in _restore_native
+    if kind=="restore-timer":return self._timer(expected,spec["timerAction"],spec["timerSpec"])
+                                    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/p3/r3red/fo/native_transaction.py", line 2186, in _timer
+    proof["activation"]=helper.run_timer_job(self.config["owner"],self.config["home"],
+                        ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        "StartUnit" if action["active"] else "StopUnit",spec["unit"],props,deadline_monotonic=deadline)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/p3/r3red/fo/test_native_typed_restore_canonical.py", line 226, in timer
+    projected = systemd.project_timer_activation(before, proof, unit=unit,
+        operation=operation, source_sha256=subject['sourceSha256'])
+  File "/srv/p3/r3red/fo/native_systemd.py", line 169, in project_timer_activation
+    _fail("SYSTEMD_STATE_MISMATCH")
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/p3/r3red/fo/native_systemd.py", line 48, in _fail
+    raise Refused(code)
+canonical_restore_systemd.Refused: SYSTEMD_STATE_MISMATCH
+
+======================================================================
+FAIL: test_r3_resume_wrong_unit_refused_before_start (t.TypedCanonicalRestoreTests.test_r3_resume_wrong_unit_refused_before_start)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/srv/p3/r3red/fo/test_native_typed_restore_canonical.py", line 1105, in test_r3_resume_wrong_unit_refused_before_start
+    self.r3_apply(self.old_active, True, lambda spec, _e: spec.update(unit=wrong))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/p3/r3red/fo/test_native_typed_restore_canonical.py", line 1097, in r3_apply
+    self.assert_authority_refused(state, 'TIMER_AUTHORITY_INVALID')
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/p3/r3red/fo/test_native_typed_restore_canonical.py", line 945, in assert_authority_refused
+    self.assertEqual(self.manager_calls(state['calls']), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [('StartUnit', 'jcv-podcast-postclose.timer')] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+('StartUnit', 'jcv-podcast-postclose.timer')
+
+- [('StartUnit', 'jcv-podcast-postclose.timer')]
++ []
+
+======================================================================
+FAIL: test_r3_resume_noop_swallowing_start_refused (t.TypedCanonicalRestoreTests.test_r3_resume_noop_swallowing_start_refused)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/srv/p3/r3red/fo/test_native_typed_restore_canonical.py", line 1109, in test_r3_resume_noop_swallowing_start_refused
+    self.r3_apply(self.old_active, True, lambda spec, _e: spec.update(
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        noop=True, sourceSha256=None, fileOperation=None, files=None))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/p3/r3red/fo/test_native_typed_restore_canonical.py", line 1097, in r3_apply
+    self.assert_authority_refused(state, 'TIMER_AUTHORITY_INVALID')
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/p3/r3red/fo/test_native_typed_restore_canonical.py", line 945, in assert_authority_refused
+    self.assertEqual(self.manager_calls(state['calls']), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [('StartUnit', 'jcv-podcast-friday-cards-d[314 chars]er')] != []
+
+First list contains 7 additional elements.
+First extra element 0:
+('StartUnit', 'jcv-podcast-friday-cards-deadline.timer')
+
++ []
+- [('StartUnit', 'jcv-podcast-friday-cards-deadline.timer'),
+-  ('UnrefUnit', 'jcv-podcast-friday-cards-deadline.timer'),
+-  ('UnrefUnit', 'jcv-podcast-recording-preflight.timer'),
+-  ('RefUnit', 'jcv-podcast-friday-cards-deadline.timer'),
+-  ('StopUnit', 'jcv-podcast-friday-cards-deadline.timer'),
+-  ('Reload', None),
+-  ('UnrefUnit', 'jcv-podcast-friday-cards-deadline.timer')]
+
+======================================================================
+FAIL: test_r3_quiesce_wrong_source_refused_before_stop (t.TypedCanonicalRestoreTests.test_r3_quiesce_wrong_source_refused_before_stop)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/srv/p3/r3red/fo/test_native_typed_restore_canonical.py", line 1113, in test_r3_quiesce_wrong_source_refused_before_stop
+    self.r3_apply(self.old_active, False, lambda spec, _e: spec.update(sourceSha256='f'*64))
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/p3/r3red/fo/test_native_typed_restore_canonical.py", line 1097, in r3_apply
+    self.assert_authority_refused(state, 'TIMER_AUTHORITY_INVALID')
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/p3/r3red/fo/test_native_typed_restore_canonical.py", line 945, in assert_authority_refused
+    self.assertEqual(self.manager_calls(state['calls']), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [('StopUnit', 'jcv-podcast-recording-preflight.timer')] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+('StopUnit', 'jcv-podcast-recording-preflight.timer')
+
+- [('StopUnit', 'jcv-podcast-recording-preflight.timer')]
++ []
+
+======================================================================
+FAIL: test_r3_quiesce_extra_file_operation_refused_before_any_call (t.TypedCanonicalRestoreTests.test_r3_quiesce_extra_file_operation_refused_before_any_call)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/srv/p3/r3red/fo/test_native_typed_restore_canonical.py", line 1124, in test_r3_quiesce_extra_file_operation_refused_before_any_call
+    self.r3_apply(self.old_active, False, mutate)
+    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/p3/r3red/fo/test_native_typed_restore_canonical.py", line 1097, in r3_apply
+    self.assert_authority_refused(state, 'TIMER_AUTHORITY_INVALID')
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/p3/r3red/fo/test_native_typed_restore_canonical.py", line 946, in assert_authority_refused
+    self.assertTrue(any(e[0] == 'native_adapter.py' and e[3] == code
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                        for e in self.production_exceptions), self.production_exceptions)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: False is not true : [('native_transaction.py', 2216, '_load_native_witnesses', 'NATIVE_WITNESS_MISSING'), ('native_transaction.py', 3130, '_verified_history', 'NATIVE_WITNESS_MISSING'), ('native_adapter.py', 542, '_restore_history', 'NATIVE_WITNESS_MISSING'), ('native_adapter.py', 599, '_recover', 'NATIVE_WITNESS_MISSING')]
+
+----------------------------------------------------------------------
+Ran 5 tests in 71.028s
+
+FAILED (failures=4, errors=1)
+exit=1

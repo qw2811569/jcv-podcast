@@ -146,17 +146,63 @@ loaded Environment 缺席仍是 coverage 不足，不從 disk pins 補。
   - `test_c1_reader_requires_the_actual_nosuchunit_witness`
   - `test_c1_reader_keeps_loaded_n_row_and_refuses_witness_beside_it`
 
-## 5. 下一步（同分支，未完成前不宣稱完成）
+## 5. 端對端 consumer（`test_native_typed_restore_canonical.py`，SYNTHETIC bus）
 
-- **consumer 測試。** typed fixture 的 unit 觀察改走真鏈：synthetic owner bus → `_canonical_observation` → `_validate_observer_proof` → `_RealReader._units(catalog, phase, baseline)` → Capture／phase → root Boundary。要證：
-  - file-only after-Boundary 正常通過後才有單一 Ref；
-  - wrong unit／missing witness／foreign drift／unexpected known fragment 不會放行；
-  - loaded typed row 原樣；
-  - held stub 與 cached FragmentPath／ABSENT／GC 路徑維持。
-- **RED。** 同鏈在 C1 之前的 source 上，於 N 的 after-file Boundary 以 `UNIT_NOT_LOADED` 停住。
-- **保留驗證：** B1/B2／R3 授權與期限反例、fresh/same restore、inode／activation／zero-I/O。
-- **最後**做一次完整整合 matrix。
+**接線。**
+- `SyntheticOwnerBus`：一個 synthetic owner bus。
+  - 只有 loaded 或被 Ref 的 unit 才有 GetUnit object；
+  - typed `Properties.Get` 由 fixture manager 的 typed 值反推，有限 timestamp 不可反推時直接 fail；
+  - ListUnitFiles 讀**真實** unit dir。
+- `ObserverChainCapture` 在 typed fixture 的每次 observe 都走：
+  1. 真 `_canonical_observation`；
+  2. 真 `_validate_observer_proof`；
+  3. 真 `_RealReader._units(catalog, root phase, approved baseline)`（allowance、witness、cached-fragment projector）；
+  4. Capture／phase；
+  5. root Boundary／WAL／NativeSession。
 
-## 6. 結果
+  只有 bus 是假的。這不是 native bus 或 native manager 的 positive。
+- 新 class `ObserverChainTypedTests` 由 `load_tests` 載入。它跑 6 個繼承的 covering 案例加 5 個 C1 案例，不重跑整個 typed matrix。
 
-（consumer 測試與最終整合 matrix 完成後補上。）
+**指令。**
+```
+cd /tmp && setpriv --reuid=1001 --regid=1002 --clear-groups env -i PATH=/usr/bin:/bin HOME=/home/p3owner LANG=C.UTF-8 \
+  /usr/bin/python3 -I -B /srv/p3/one2.py scripts/friday-operator/test_native_typed_restore_canonical.py ObserverChainTypedTests <names…>
+```
+`one2.py` 只做 `unittest.TestSuite(cls(name) for name in argv)`，verbosity 2。raw log 在 `raw/c1-consumer/`。
+
+| 選測（raw log） | 名稱 | 結果 |
+|---|---|---|
+| `c1-chain1.log` | `test_c1_baseline_and_loaded_rows_are_actual_typed_reads`、`test_c1_file_only_after_boundary_passes_on_real_observer_before_single_ref` | Ran 2，OK，exit 0 |
+| `c1-neg.log` | `test_c1_foreign_drift_of_n_bytes_never_grants_absence`、`test_c1_missing_nosuchunit_witness_refuses`、`test_c1_unexpected_known_fragment_still_refuses` | Ran 3，OK，exit 0 |
+| `c1-inh.log` | 繼承：full apply→fresh restore（原 inode／activation／zero-I/O）、same-process restore、原 after-file-CAS foreign injection（零 Ref／root HELD prefix replay）、B1 N after、B1 fresh restore release 不帶 gc、R3 resume 錯 unit | Ran 6，OK，exit 0 |
+| `c1-red.log`（pre-C1 的 `native_systemd.py`／`native_capture.py`，取自 8ce254d） | 正例 file-only cut、full apply→restore | Ran 2，FAILED (failures=2)，exit 1 |
+
+**RED 的內容。**
+- `native_systemd.py::_canonical_observation` 對 N 的 after-file Boundary 回 `UNIT_NOT_LOADED`；
+- 經 `native_adapter.py::check` 與 `native_transaction.py::step` 收成 HELD；
+- 沒有 RefUnit。
+
+這正是原 C1 缺口。
+
+**正例證據**（`test_c1_file_only_after_boundary_passes_on_real_observer_before_single_ref`）：
+- 每個帶 absence witness 的 observation 都同時滿足：
+  - witness 只含 N，為 `NoSuchUnit`＋exact fragment；
+  - row 為 `_MISSING_TIMER`；
+  - 該 observation 的 root phase 核准 `unit:<path>`；
+  - 都發生在唯一一次 `RefUnit(N)` 之前。
+- outcome 序是 `unit` 之後緊接 `unit-reference-acquire`；Ref 之後 N 是 loaded。
+
+## 6. C1 中間版完整 matrix（R3 修正前的 source；不是最終）
+
+在 C1 source 凍結時跑了一次完整 matrix。之後依 Pi/root 指示要再改 R3，所以它是**中間 source 的結果**，保留但不當最終。
+
+- **source。** production 為 adapter `5e79aa53…`、transaction `2f8e0840…`、systemd `fe93e74f…`、capture `907a9d54…`。全部 native／test 檔案的 SHA 見 `raw/c1-intermediate-matrix/source-and-test-sha256.txt`。跑前跑後一致（SOURCE_STABLE）。
+- **執行。** 20 個 suite 同時以 `/srv/p3/run.sh <dir> <file>` 跑，raw log 在 `raw/c1-intermediate-matrix/`。0 skip。
+- **結果：**
+  - adapter 25、backup_streaming 2、capture 33、ci 112、ff_canonical 3、git_ff 9、git_undo 3、manager 55、marker_git 5、owned_lease 2、owner_observer 19、reload_backend 17、restore_canonical 22、systemd 33、trust 26 皆 OK；
+  - **typed_restore_canonical 54 OK**（844.580s），為原 38、R3 v1 的 5、chain 的 11；
+  - 環境失敗僅有 retire_activation、unit_load、unit_reference 的 NativePrivate 各 1（需真 root→owner＋user manager），以及 transaction `test_10` 缺 Node。
+
+## 7. 最終
+
+R3 修正（Pi R3-1／R3-2／Q1）另作 commit，見 `R3-timer-report.md`。之後只跑**一次**最終整合 matrix，結果記在該報告與本檔。
