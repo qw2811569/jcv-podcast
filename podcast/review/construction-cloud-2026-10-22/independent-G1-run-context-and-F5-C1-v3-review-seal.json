@@ -1,0 +1,120 @@
+{
+  "schema": "independent-review-seal/v1",
+  "g1RunContext": {
+    "verdict": "G1_SOURCE_ACCEPT",
+    "range": "d3957b1..638f2a8f8b13ba4a77708085c560e0d58cd150ef",
+    "native_trust.py": "c4f41f5724b5bda3ff9c5ffcf48c0c06312b73ab433d09afad784a4fb9d89aed",
+    "priorAcceptedTrust": "16ea179c0accd34d0b27fe8ddd230f57e4df328098f637116709c6ed38dd04bf",
+    "rootRawSha256": "ad2555c5045b2c948f62e1211e3b726e4a5af7ad9e3072142233c3af1ace8e99",
+    "rootRan": 51,
+    "probe": {
+      "sha256": "2202474c0753a79caf6429f62e206665a34ccc668651bceeb37e0525aef4a39d",
+      "source": "import importlib.util, sys, json, pathlib\nd = pathlib.Path(sys.argv[1]) / 'scripts/friday-operator'; sys.path.insert(0, str(d))\nspec = importlib.util.spec_from_file_location('tnt', d / 'test_native_trust.py')\nt = importlib.util.module_from_spec(spec); sys.modules['tnt'] = t; spec.loader.exec_module(t)\nC = t.CompleteValidatorTests; out = []\nfor target, key, bad in (('run', 'run_attempt', True), ('run', 'id', 1.0), ('run', 'run_attempt', 1.0),\n                         ('job', 'run_attempt', True), ('job', 'run_id', True)):\n    case = C(); case.setUp(); ci = case.g1_merge_ci_fixture()\n    refs = ci['runRefs'] if target == 'run' else ci['jobRefs']\n    for i, ref in enumerate(refs):\n        doc = json.loads(case.memory[ref['path']])\n        if target == 'run' and key == 'id':  # keep jobs consistent: change the run they point at\n            continue_ok = True\n        doc[key] = bad; refs[i] = case.ref('p-%s-%d' % (target, i), doc)\n    try: case.verify_ci(ci); r = 'ACCEPT'\n    except t.operator.Refused as e: r = str(e)\n    out.append([target, key, repr(bad), r])\nprint(json.dumps(out))\n",
+      "output": [
+        [
+          "run",
+          "run_attempt",
+          "True",
+          "CI_RUN_CONTEXT"
+        ],
+        [
+          "run",
+          "id",
+          "1.0",
+          "CI_RUN_CONTEXT"
+        ],
+        [
+          "run",
+          "run_attempt",
+          "1.0",
+          "CI_RUN_CONTEXT"
+        ],
+        [
+          "job",
+          "run_attempt",
+          "True",
+          "CI_JOB_NOT_SUCCESSFUL"
+        ],
+        [
+          "job",
+          "run_id",
+          "True",
+          "CI_RUN_JOB_CHECKOUT_BINDING"
+        ]
+      ]
+    }
+  },
+  "f5C1v3": {
+    "verdict": "ACCEPT_DESIGN",
+    "rootDecisionSha256": "4a3a4231e238fb893275ac8228d6b8d722966f43908cbfeaf27f38fbdc6ee7c4",
+    "authorV2Sha256": "39885101639465559005e5ad9a4cab4c4d914dc8be790c78f99e4ab9bba7eea4",
+    "authorV2Commit": "8163cb3",
+    "implementationPrecision": [
+      "P1 per-inode mask union / IN_MASK_ADD verified via fdinfo",
+      "P2 fdinfo sdev kernel dev_t decode (>>20, &0xfffff)",
+      "P3 name-filtered ancestry to / plus missing-layer nearest ancestor",
+      "P4 single reader, MSG_CMSG_CLOEXEC, close all received fds, map is data only"
+    ],
+    "declaredBound": "foreign Ref added after final tail Refs query (no change feed); GC proof prevents false RELEASED",
+    "supersedes": "my f565328 c6->c8 ordering",
+    "probes": {
+      "c1_ancestry_probe.py": {
+        "sha256": "8b301e663f55cf769542cf13ee249836e5e90469305ed9938fbf048220cf9eec",
+        "source": "import ctypes, ctypes.util, os, struct, json, tempfile\nfrom pathlib import Path\nlib = ctypes.CDLL(ctypes.util.find_library('c'), use_errno=True)\nlib.inotify_init1.argtypes = [ctypes.c_int]; lib.inotify_add_watch.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_uint32]\nFILE = 0x2 | 0x4 | 0x8 | 0x400 | 0x800                 # MODIFY ATTRIB CLOSE_WRITE DELETE_SELF MOVE_SELF\nDIR = 0x40 | 0x80 | 0x100 | 0x200 | 0x4 | 0x400 | 0x800   # MOVED_FROM MOVED_TO CREATE DELETE ATTRIB DELETE_SELF MOVE_SELF\ndef drain(fd):\n    out = []\n    while True:\n        try: buf = os.read(fd, 65536)\n        except BlockingIOError: return out\n        i = 0\n        while i < len(buf):\n            wd, mask, cookie, n = struct.unpack_from('iIII', buf, i); name = buf[i+16:i+16+n].rstrip(b'\\0').decode()\n            out.append((wd, mask, name)); i += 16 + n\ndef scenario(chain, hardlink=False):\n    with tempfile.TemporaryDirectory(dir=os.environ.get('PROBE_DIR')) as d:\n        root = Path(d); unit = root/'ancestor/systemd/user'; unit.mkdir(parents=True)\n        f = unit/'template.service'; f.write_text('original')\n        fd = lib.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC); wds = {}\n        try:\n            wds[lib.inotify_add_watch(fd, os.fsencode(f), FILE)] = ('file', None)\n            wds[lib.inotify_add_watch(fd, os.fsencode(unit), DIR | 0x01000000)] = ('dir', None)\n            if chain:   # ancestry: each ancestor watched for its fixed next component only\n                for anc, nxt in ((root/'ancestor/systemd', 'user'), (root/'ancestor', 'systemd'), (root, 'ancestor')):\n                    wds[lib.inotify_add_watch(fd, os.fsencode(anc), DIR | 0x01000000)] = ('anc', nxt)\n            if hardlink:\n                os.link(f, root/'alias'); open(root/'alias', 'a').write('X')   # write via another directory's name\n            else:\n                os.rename(root/'ancestor', root/'ancestor-old'); new = root/'ancestor/systemd/user'\n                new.mkdir(parents=True); (new/'template.service').write_text('different')\n            ev = drain(fd)\n            relevant = [e for e in ev if wds.get(e[0], ('?',))[0] != 'anc' or e[2] == wds[e[0]][1]]\n            return {'events': len(ev), 'relevantEvents': len(relevant)}\n        finally: os.close(fd)\nprint(json.dumps({'renameAncestor_fileAndDirOnly': scenario(False),\n                  'renameAncestor_withNameFilteredAncestry': scenario(True),\n                  'hardlinkAliasWrite_inodeWatch': scenario(False, hardlink=True)}))\n",
+        "output": {
+          "renameAncestor_fileAndDirOnly": {
+            "events": 0,
+            "relevantEvents": 0
+          },
+          "renameAncestor_withNameFilteredAncestry": {
+            "events": 4,
+            "relevantEvents": 2
+          },
+          "hardlinkAliasWrite_inodeWatch": {
+            "events": 3,
+            "relevantEvents": 3
+          }
+        }
+      },
+      "c1_fdinfo_probe.py": {
+        "sha256": "7b4a0091d0b9270d58c5120eae9eee6ade289718d39a8611e6eb47227ab11225",
+        "source": "import ctypes, ctypes.util, os, json, tempfile, re\nlib = ctypes.CDLL(ctypes.util.find_library('c'), use_errno=True)\nlib.inotify_init1.argtypes = [ctypes.c_int]; lib.inotify_add_watch.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_uint32]\nwith tempfile.TemporaryDirectory(dir=os.environ.get('PROBE_DIR')) as d:\n    p = os.path.join(d, 'f'); open(p, 'w').write('x'); st = os.stat(p)\n    fd = lib.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)\n    w1 = lib.inotify_add_watch(fd, p.encode(), 0x2)            # MODIFY\n    w2 = lib.inotify_add_watch(fd, p.encode(), 0x4)            # ATTRIB, no IN_MASK_ADD\n    m_replace = re.findall(r'mask:([0-9a-f]+)', open('/proc/self/fdinfo/%d' % fd).read())\n    w3 = lib.inotify_add_watch(fd, p.encode(), 0x2 | 0x20000000)  # MODIFY | IN_MASK_ADD\n    info = open('/proc/self/fdinfo/%d' % fd).read()\n    sdev = int(re.search(r'sdev:([0-9a-f]+)', info).group(1), 16); ino = int(re.search(r' ino:([0-9a-f]+)', info).group(1), 16)\n    os.close(fd)\n    print(json.dumps({'sameWd': w1 == w2 == w3, 'maskAfterSecondAddWithoutMaskAdd': m_replace,\n                      'maskAfterMaskAdd': re.findall(r'mask:([0-9a-f]+)', info),\n                      'inoMatches': ino == st.st_ino,\n                      'sdevRawHex': hex(sdev), 'stDevHex': hex(st.st_dev),\n                      'kernelDecode': [sdev >> 20, sdev & 0xfffff], 'userspaceDecode': [os.major(st.st_dev), os.minor(st.st_dev)]}))\n",
+        "output": {
+          "sameWd": true,
+          "maskAfterSecondAddWithoutMaskAdd": [
+            "4",
+            "0"
+          ],
+          "maskAfterMaskAdd": [
+            "6",
+            "0"
+          ],
+          "inoMatches": true,
+          "sdevRawHex": "0xfe00000",
+          "stDevHex": "0xfe00",
+          "kernelDecode": [
+            254,
+            0
+          ],
+          "userspaceDecode": [
+            254,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "reviewer": {
+    "family": "anthropic",
+    "session": "session_0129dDTbMcNRnM9sQ94UCmUj",
+    "sessionContextModel": "claude-opus-5-5"
+  },
+  "pending": [
+    "C1 implementation + source review",
+    "real CI",
+    "final matrix",
+    "pins",
+    "VM/native"
+  ],
+  "reportSha256": "62c7a6a24854a3c5868bbcf96d69272fe3c6bc197b431d5e0c257896eaa3dcc3"
+}
