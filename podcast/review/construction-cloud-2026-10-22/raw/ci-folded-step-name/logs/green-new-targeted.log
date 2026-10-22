@@ -1,0 +1,22 @@
+Umask:	0022
+Uid:	1001	1001	1001	1001
+Gid:	1002	1002	1002	1002
+Groups:	 
+CapInh:	0000000000000000
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+CapAmb:	0000000000000000
+NoNewPrivs:	1
+Python 3.13.16
+v22.22.0
+test_folding_keeps_line_content_and_inner_spaces (__main__.FoldedRunStepNameTests.test_folding_keeps_line_content_and_inner_spaces) ... ok
+test_original_m1_fragment_folds_to_real_api_title (__main__.FoldedRunStepNameTests.test_original_m1_fragment_folds_to_real_api_title) ... ok
+test_real_workflow_fast_steps_equal_real_api_steps (__main__.FoldedRunStepNameTests.test_real_workflow_fast_steps_equal_real_api_steps) ... ok
+test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) ... ok
+test_ci_real_fast_api_folded_step_name_exact_and_ordered (__main__.CompleteValidatorTests.test_ci_real_fast_api_folded_step_name_exact_and_ordered) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.051s
+
+OK

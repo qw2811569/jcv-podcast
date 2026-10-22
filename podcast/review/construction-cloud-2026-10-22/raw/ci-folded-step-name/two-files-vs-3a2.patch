@@ -1,0 +1,160 @@
+--- before/native_trust.py	2026-10-22 14:51:00.824506220 +0000
++++ after/native_trust.py	2026-10-22 14:51:14.122770614 +0000
+@@ -779,11 +779,43 @@
+             run = re.search(r"(?m)^\s+-?\s*run:\s*(?:>-|\|)?\s*(.*)$", chunk)
+             _need(uses is not None or run is not None, contracts, "CI_WORKFLOW_STEP_DIALECT")
+             value = uses.group(1) if uses else run.group(1).strip()
++            # Block indicators of the fixed dialect: only literal `|` and folded `>-`,
++            # each alone on the key line; any other header is refused, never guessed.
++            header = re.search(r"(?m)^( +(?:- +)?)run:[ \t]*([>|].*)$", chunk)
++            if uses is None and header is not None:
++                _need(header.group(2) in ("|", ">-"), contracts, "CI_WORKFLOW_STEP_DIALECT")
++                if header.group(2) == ">-":
++                    value = _folded_plain(chunk[header.end() + 1:], len(header.group(1)), contracts)
+             steps.append((explicit.group(1).strip() if explicit else "Run " + value, chunk))
+         result[name] = {"body": body, "steps": steps}
+     return result
+ 
+ 
++def _folded_plain(rest, key_column, contracts):
++    """Value of a `>-` block in the fixed dialect (YAML 1.2.2 8.1.3, strip chomping): every
++    content line at one equal indentation deeper than the key, no tab, no trailing space, no
++    blank line between content lines, no more-indented line.  Each line break between two
++    content lines folds to exactly one space; line content (inner spaces included) is kept;
++    a leading or inner blank line would change the value, so it refuses (trailing ones are stripped).
++    The block ends at the first non-blank line not deeper than the key; anything else refuses."""
++    lines, indent, blank = [], None, False
++    for line in rest.split("\n"):
++        if not line.strip(" "):
++            _need("\t" not in line, contracts, "CI_WORKFLOW_FOLDED_DIALECT")
++            blank = True   # a blank line may only follow the last content line
++            continue
++        column = len(line) - len(line.lstrip(" "))
++        if column <= key_column:
++            break
++        if indent is None:
++            indent = column
++        _need(column == indent and not blank and line[column] != "\t" and line == line.rstrip(" \t"),
++              contracts, "CI_WORKFLOW_FOLDED_DIALECT")
++        lines.append(line[indent:])
++    _need(bool(lines), contracts, "CI_WORKFLOW_FOLDED_DIALECT")
++    return " ".join(lines)
++
++
+ def _log_lines(log, job, contracts):
+     """Strip authentic gh `job<TAB>step<TAB>timestamp` prefixes, rejecting impostors."""
+     names = {s.get("name") for s in job["steps"] if type(s) is dict and type(s.get("name")) is str}
+--- before/test_native_trust.py	2026-10-22 14:51:00.824572099 +0000
++++ after/test_native_trust.py	2026-10-22 14:52:25.834938784 +0000
+@@ -694,6 +694,32 @@
+                 self.memory.clear(); ci = self.ci_fixture(); mutate(ci)
+                 with self.assertRaises(operator.Refused): self.verify_ci(ci)
+ 
++    def test_ci_real_fast_api_folded_step_name_exact_and_ordered(self):
++        def with_fast_steps(names):
++            self.memory.clear(); ci = self.ci_fixture()
++            ref = ci["jobRefs"][0]; job = json.loads(self.memory[ref["path"]])
++            self.assertEqual(job["name"], "fast")
++            job["steps"] = [{"name": n, "status": "completed", "conclusion": "success"} for n in names]
++            self.memory[ref["path"]] = json.dumps(job, sort_keys=True).encode()
++            return ci
++        self.verify_ci(with_fast_steps(REAL_FAST_API_STEPS))
++        at = REAL_FAST_API_STEPS.index(REAL_FAST_FOLDED_TITLE)
++        swapped = list(REAL_FAST_API_STEPS); swapped[at], swapped[at + 1] = swapped[at + 1], swapped[at]
++        variants = {
++            "old first physical line": [n if n != REAL_FAST_FOLDED_TITLE else "Run python3 -m unittest"
++                                        for n in REAL_FAST_API_STEPS],
++            "token deleted": [n.replace(" test_fetch_us_market", "") for n in REAL_FAST_API_STEPS],
++            "token changed": [n.replace("test_scan_biaotai_returns", "test_scan_biaotai_return")
++                              for n in REAL_FAST_API_STEPS],
++            "order swapped": swapped,
++            "folded step omitted": [n for n in REAL_FAST_API_STEPS if n != REAL_FAST_FOLDED_TITLE],
++        }
++        for label, names in variants.items():
++            with self.subTest(label=label):
++                self.assertNotEqual(names, REAL_FAST_API_STEPS)
++                with self.assertRaisesRegex(operator.Refused, "^CI_JOB_STEP_SOURCE_MISMATCH$"):
++                    self.verify_ci(with_fast_steps(names))
++
+     def _mutate_json(self, ref, key, value):
+         doc = json.loads(self.memory[ref["path"]]); doc[key] = value
+         self.memory[ref["path"]] = json.dumps(doc, sort_keys=True).encode()
+@@ -1304,5 +1330,78 @@
+         self.assertNotIn("planDigest", brief); self.assertNotIn("operator-release", brief)
+ 
+ 
++# Real GitHub API title of the unnamed M1 `run: >-` step (job 119848942179, CI5) and the
++# job's complete API step list, as literals -- never generated by the parser under test.
++REAL_FAST_FOLDED_TITLE = ("Run python3 -m unittest test_backtest_biaotai_q34 test_biaotai_issued_shares_mutation "
++                          "test_biaotai_official_fetcher_transport test_biaotai_flow_cache "
++                          "test_biaotai_policy_ledger test_fetch_us_market test_pre_spike_chip_study "
++                          "test_public_release_context test_q2_provenance_parity test_scan_biaotai_quadrants "
++                          "test_scan_biaotai_returns")
++REAL_FAST_API_STEPS = [
++    "Set up job", "Run actions/checkout@v4", "Run actions/setup-node@v4", "Run actions/setup-python@v5",
++    "Read effective native P3 runner budget", "Run npm ci --ignore-scripts --no-audit --no-fund",
++    "Install Chromium for the real browser regressions", "Run npm run -s test:ci", "Isolated Podcast runtime",
++    "Browser regressions", "Historical phone sandbox upgrade safety", "EP65 exporter and importer contracts",
++    REAL_FAST_FOLDED_TITLE, "P3 CI admission guards", "Actual checkout and complete source tree",
++    "Post Run actions/setup-python@v5", "Post Run actions/setup-node@v4", "Post Run actions/checkout@v4",
++    "Complete job"]
++# The original M1 fragment, byte-for-byte, followed by the next original step.
++M1_FOLDED_FRAGMENT = (
++    "      - run: >-\n"
++    "          python3 -m unittest\n"
++    "          test_backtest_biaotai_q34 test_biaotai_issued_shares_mutation\n"
++    "          test_biaotai_official_fetcher_transport test_biaotai_flow_cache test_biaotai_policy_ledger\n"
++    "          test_fetch_us_market test_pre_spike_chip_study\n"
++    "          test_public_release_context test_q2_provenance_parity\n"
++    "          test_scan_biaotai_quadrants test_scan_biaotai_returns\n"
++    "        working-directory: podcast/tests\n"
++    "      - name: P3 CI admission guards\n"
++    "        run: python3 -m unittest discover -s scripts/ci -p 'test_*.py'\n")
++
++
++class FoldedRunStepNameTests(unittest.TestCase):
++    """The fixed dialect's unnamed `run: >-` step; exact names only, unsupported shapes refuse."""
++
++    @staticmethod
++    def names(steps):
++        raw = ("jobs:\n  demo:\n    steps:\n" + steps).encode()
++        return [name for name, _ in trust._workflow_jobs(raw, contracts)["demo"]["steps"]]
++
++    def test_original_m1_fragment_folds_to_real_api_title(self):
++        self.assertIn(M1_FOLDED_FRAGMENT.encode(),
++                      (HERE.parent.parent / ".github/workflows/podcast-ci.yml").read_bytes())
++        self.assertEqual(self.names(M1_FOLDED_FRAGMENT), [REAL_FAST_FOLDED_TITLE, "P3 CI admission guards"])
++
++    def test_real_workflow_fast_steps_equal_real_api_steps(self):
++        raw = (HERE.parent.parent / ".github/workflows/podcast-ci.yml").read_bytes()
++        names = [name for name, _ in trust._workflow_jobs(raw, contracts)["fast"]["steps"]]
++        self.assertEqual(names, [n for n in REAL_FAST_API_STEPS
++                                 if n not in ("Set up job", "Complete job") and not n.startswith("Post ")])
++
++    def test_folding_keeps_line_content_and_inner_spaces(self):
++        self.assertEqual(self.names("      - run: >-\n          echo  a\n          b  #c\n\n"),
++                         ["Run echo  a b  #c"])
++
++    def test_unsupported_folded_shapes_refuse(self):
++        cases = {
++            "more indented line": "      - run: >-\n          a\n            b\n",
++            "shallower continuation": "      - run: >-\n          a\n         b\n",
++            "inner blank line": "      - run: >-\n          a\n\n          b\n",
++            "leading blank line": "      - run: >-\n\n          a\n",
++            "tab led content": "      - run: >-\n          a\n          \tb\n",
++            "trailing space": "      - run: >-\n          a \n          b\n",
++            "empty block": "      - run: >-\n        working-directory: x\n",
++            "keep folded": "      - run: >\n          a\n",
++            "keep chomping": "      - run: >+\n          a\n",
++            "strip literal": "      - run: |-\n          a\n",
++            "indent indicator": "      - run: >2-\n          a\n",
++            "header comment": "      - run: >- # note\n          a\n",
++        }
++        for label, steps in cases.items():
++            with self.subTest(label=label), self.assertRaisesRegex(
++                    operator.Refused, "^CI_WORKFLOW_(?:FOLDED|STEP)_DIALECT$"):
++                self.names(steps)
++
++
+ if __name__ == "__main__":
+     unittest.main(verbosity=2)

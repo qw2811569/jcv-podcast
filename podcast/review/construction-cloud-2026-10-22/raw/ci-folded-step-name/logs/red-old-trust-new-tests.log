@@ -1,0 +1,245 @@
+Umask:	0022
+Uid:	1001	1001	1001	1001
+Gid:	1002	1002	1002	1002
+Groups:	 
+CapInh:	0000000000000000
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+CapAmb:	0000000000000000
+NoNewPrivs:	1
+Python 3.13.16
+v22.22.0
+test_folding_keeps_line_content_and_inner_spaces (__main__.FoldedRunStepNameTests.test_folding_keeps_line_content_and_inner_spaces) ... FAIL
+test_original_m1_fragment_folds_to_real_api_title (__main__.FoldedRunStepNameTests.test_original_m1_fragment_folds_to_real_api_title) ... FAIL
+test_real_workflow_fast_steps_equal_real_api_steps (__main__.FoldedRunStepNameTests.test_real_workflow_fast_steps_equal_real_api_steps) ... FAIL
+test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) ... 
+  test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='more indented line') ... FAIL
+  test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='shallower continuation') ... FAIL
+  test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='inner blank line') ... FAIL
+  test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='leading blank line') ... FAIL
+  test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='tab led content') ... FAIL
+  test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='trailing space') ... FAIL
+  test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='empty block') ... FAIL
+  test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='keep folded') ... FAIL
+  test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='keep chomping') ... FAIL
+  test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='strip literal') ... FAIL
+  test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='indent indicator') ... FAIL
+  test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='header comment') ... FAIL
+test_ci_real_fast_api_folded_step_name_exact_and_ordered (__main__.CompleteValidatorTests.test_ci_real_fast_api_folded_step_name_exact_and_ordered) ... ERROR
+
+======================================================================
+ERROR: test_ci_real_fast_api_folded_step_name_exact_and_ordered (__main__.CompleteValidatorTests.test_ci_real_fast_api_folded_step_name_exact_and_ordered)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r4w/run-old-trust/scripts/friday-operator/test_native_trust.py", line 705, in test_ci_real_fast_api_folded_step_name_exact_and_ordered
+    self.verify_ci(with_fast_steps(REAL_FAST_API_STEPS))
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r4w/run-old-trust/scripts/friday-operator/test_native_trust.py", line 414, in verify_ci
+    return trust._verify_ci(ci, Path("/SYNTHETIC"), contracts, {}, self.source)
+           ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r4w/run-old-trust/scripts/friday-operator/native_trust.py", line 988, in _verify_ci
+    _need(cursor < len(api_names), contracts, "CI_JOB_STEP_SOURCE_MISMATCH")
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/r4w/run-old-trust/scripts/friday-operator/native_trust.py", line 72, in _need
+    _refused(contracts, code)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/tmp/r4w/run-old-trust/scripts/friday-operator/native_trust.py", line 67, in _refused
+    raise contracts.Refused(code)
+synthetic_operator_contract.Refused: CI_JOB_STEP_SOURCE_MISMATCH
+
+======================================================================
+FAIL: test_folding_keeps_line_content_and_inner_spaces (__main__.FoldedRunStepNameTests.test_folding_keeps_line_content_and_inner_spaces)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r4w/run-old-trust/scripts/friday-operator/test_native_trust.py", line 1382, in test_folding_keeps_line_content_and_inner_spaces
+    self.assertEqual(self.names("      - run: >-\n          echo  a\n          b  #c\n\n"),
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                     ["Run echo  a b  #c"])
+                     ^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['Run echo  a'] != ['Run echo  a b  #c']
+
+First differing element 0:
+'Run echo  a'
+'Run echo  a b  #c'
+
+- ['Run echo  a']
++ ['Run echo  a b  #c']
+?              ++++++
+
+
+======================================================================
+FAIL: test_original_m1_fragment_folds_to_real_api_title (__main__.FoldedRunStepNameTests.test_original_m1_fragment_folds_to_real_api_title)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r4w/run-old-trust/scripts/friday-operator/test_native_trust.py", line 1373, in test_original_m1_fragment_folds_to_real_api_title
+    self.assertEqual(self.names(M1_FOLDED_FRAGMENT), [REAL_FAST_FOLDED_TITLE, "P3 CI admission guards"])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['Run[15 chars]ttest', 'P3 CI admission guards'] != ['Run[15 chars]ttest test_backtest_biaotai_q34 test_biaotai_i[290 chars]rds']
+
+First differing element 0:
+'Run [14 chars]ttest'
+'Run [14 chars]ttest test_backtest_biaotai_q34 test_biaotai_i[263 chars]urns'
+
+- ['Run python3 -m unittest', 'P3 CI admission guards']
++ ['Run python3 -m unittest test_backtest_biaotai_q34 '
++  'test_biaotai_issued_shares_mutation test_biaotai_official_fetcher_transport '
++  'test_biaotai_flow_cache test_biaotai_policy_ledger test_fetch_us_market '
++  'test_pre_spike_chip_study test_public_release_context '
++  'test_q2_provenance_parity test_scan_biaotai_quadrants '
++  'test_scan_biaotai_returns',
++  'P3 CI admission guards']
+
+======================================================================
+FAIL: test_real_workflow_fast_steps_equal_real_api_steps (__main__.FoldedRunStepNameTests.test_real_workflow_fast_steps_equal_real_api_steps)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r4w/run-old-trust/scripts/friday-operator/test_native_trust.py", line 1378, in test_real_workflow_fast_steps_equal_real_api_steps
+    self.assertEqual(names, [n for n in REAL_FAST_API_STEPS
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                             if n not in ("Set up job", "Complete job") and not n.startswith("Post ")])
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: ['Run[409 chars]ttest', 'P3 CI admission guards', 'Actual chec[26 chars]ree'] != ['Run[409 chars]ttest test_backtest_biaotai_q34 test_biaotai_i[334 chars]ree']
+
+First differing element 11:
+'Run [14 chars]ttest'
+'Run [14 chars]ttest test_backtest_biaotai_q34 test_biaotai_i[263 chars]urns'
+
+Diff is 901 characters long. Set self.maxDiff to None to see it.
+
+======================================================================
+FAIL: test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='more indented line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r4w/run-old-trust/scripts/friday-operator/test_native_trust.py", line 1401, in test_unsupported_folded_shapes_refuse
+    with self.subTest(label=label), self.assertRaisesRegex(
+                                    ~~~~~~~~~~~~~~~~~~~~~~^
+            operator.Refused, "^CI_WORKFLOW_(?:FOLDED|STEP)_DIALECT$"):
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='shallower continuation')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r4w/run-old-trust/scripts/friday-operator/test_native_trust.py", line 1401, in test_unsupported_folded_shapes_refuse
+    with self.subTest(label=label), self.assertRaisesRegex(
+                                    ~~~~~~~~~~~~~~~~~~~~~~^
+            operator.Refused, "^CI_WORKFLOW_(?:FOLDED|STEP)_DIALECT$"):
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='inner blank line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r4w/run-old-trust/scripts/friday-operator/test_native_trust.py", line 1401, in test_unsupported_folded_shapes_refuse
+    with self.subTest(label=label), self.assertRaisesRegex(
+                                    ~~~~~~~~~~~~~~~~~~~~~~^
+            operator.Refused, "^CI_WORKFLOW_(?:FOLDED|STEP)_DIALECT$"):
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='leading blank line')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r4w/run-old-trust/scripts/friday-operator/test_native_trust.py", line 1401, in test_unsupported_folded_shapes_refuse
+    with self.subTest(label=label), self.assertRaisesRegex(
+                                    ~~~~~~~~~~~~~~~~~~~~~~^
+            operator.Refused, "^CI_WORKFLOW_(?:FOLDED|STEP)_DIALECT$"):
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='tab led content')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r4w/run-old-trust/scripts/friday-operator/test_native_trust.py", line 1401, in test_unsupported_folded_shapes_refuse
+    with self.subTest(label=label), self.assertRaisesRegex(
+                                    ~~~~~~~~~~~~~~~~~~~~~~^
+            operator.Refused, "^CI_WORKFLOW_(?:FOLDED|STEP)_DIALECT$"):
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='trailing space')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r4w/run-old-trust/scripts/friday-operator/test_native_trust.py", line 1401, in test_unsupported_folded_shapes_refuse
+    with self.subTest(label=label), self.assertRaisesRegex(
+                                    ~~~~~~~~~~~~~~~~~~~~~~^
+            operator.Refused, "^CI_WORKFLOW_(?:FOLDED|STEP)_DIALECT$"):
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='empty block')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r4w/run-old-trust/scripts/friday-operator/test_native_trust.py", line 1401, in test_unsupported_folded_shapes_refuse
+    with self.subTest(label=label), self.assertRaisesRegex(
+                                    ~~~~~~~~~~~~~~~~~~~~~~^
+            operator.Refused, "^CI_WORKFLOW_(?:FOLDED|STEP)_DIALECT$"):
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='keep folded')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r4w/run-old-trust/scripts/friday-operator/test_native_trust.py", line 1401, in test_unsupported_folded_shapes_refuse
+    with self.subTest(label=label), self.assertRaisesRegex(
+                                    ~~~~~~~~~~~~~~~~~~~~~~^
+            operator.Refused, "^CI_WORKFLOW_(?:FOLDED|STEP)_DIALECT$"):
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='keep chomping')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r4w/run-old-trust/scripts/friday-operator/test_native_trust.py", line 1401, in test_unsupported_folded_shapes_refuse
+    with self.subTest(label=label), self.assertRaisesRegex(
+                                    ~~~~~~~~~~~~~~~~~~~~~~^
+            operator.Refused, "^CI_WORKFLOW_(?:FOLDED|STEP)_DIALECT$"):
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='strip literal')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r4w/run-old-trust/scripts/friday-operator/test_native_trust.py", line 1401, in test_unsupported_folded_shapes_refuse
+    with self.subTest(label=label), self.assertRaisesRegex(
+                                    ~~~~~~~~~~~~~~~~~~~~~~^
+            operator.Refused, "^CI_WORKFLOW_(?:FOLDED|STEP)_DIALECT$"):
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='indent indicator')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r4w/run-old-trust/scripts/friday-operator/test_native_trust.py", line 1401, in test_unsupported_folded_shapes_refuse
+    with self.subTest(label=label), self.assertRaisesRegex(
+                                    ~~~~~~~~~~~~~~~~~~~~~~^
+            operator.Refused, "^CI_WORKFLOW_(?:FOLDED|STEP)_DIALECT$"):
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Refused not raised
+
+======================================================================
+FAIL: test_unsupported_folded_shapes_refuse (__main__.FoldedRunStepNameTests.test_unsupported_folded_shapes_refuse) (label='header comment')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/r4w/run-old-trust/scripts/friday-operator/test_native_trust.py", line 1401, in test_unsupported_folded_shapes_refuse
+    with self.subTest(label=label), self.assertRaisesRegex(
+                                    ~~~~~~~~~~~~~~~~~~~~~~^
+            operator.Refused, "^CI_WORKFLOW_(?:FOLDED|STEP)_DIALECT$"):
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Refused not raised
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.020s
+
+FAILED (failures=15, errors=1)
