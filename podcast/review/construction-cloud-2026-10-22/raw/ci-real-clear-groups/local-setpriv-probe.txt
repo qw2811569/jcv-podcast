@@ -1,0 +1,9 @@
+# Cloud container, uid 0, util-linux 2.39.3 setpriv, Linux 6.18.44; NOT the CI host and NOT under systemd PID1 (PID1=process_api).
+# root before:      Uid 0 0 0 0; Groups: (empty); CapPrm/CapEff/CapBnd 000001fffeffffff; CapInh/CapAmb 0; NoNewPrivs 0
+# --init-groups (what User= does via initgroups): test user 1001:1002 member of adm(4) -> Groups: 4 1002
+# minimal candidate flags (--reuid --regid --clear-groups --no-new-privs):
+#   Uid 1001x4 Gid 1002x4 Groups: (empty) CapInh 0 CapPrm 0 CapEff 0 CapAmb 0 CapBnd 000001fffeffffff NoNewPrivs 1 ; python getgroups() == []
+# recommended (+ --inh-caps=-all --ambient-caps=-all --bounding-set=-all):
+#   Uid/Gid dropped, Groups empty, CapInh/Prm/Eff/Bnd/Amb all 0000000000000000, NoNewPrivs 1 (also verified for a --system account 996:995)
+# failure modes: unknown user -> "failed to parse reuid", exit 1, target never exec'd; non-root caller -> setresuid EPERM, exit 127
+# systemd-analyze verify (systemd 255) of the recommended unit minus After/Requires/Slice -> rc 0
