@@ -1,0 +1,51 @@
+{
+  "schema": "independent-source-review-seal/v1",
+  "verdict": "ACCEPT_NARROW_R2_SOURCE",
+  "specCompliance": "ACCEPT_NARROW_R2_SOURCE",
+  "taskQuality": "ACCEPT_NARROW_R2_SOURCE",
+  "head": "285f7fcff723b7996dee89c916def60944ae5278",
+  "base": "eaea2bf11ab4a7b8a22407b2893d100b4cb7fdfc",
+  "reviewer": {
+    "family": "anthropic",
+    "session": "session_0129dDTbMcNRnM9sQ94UCmUj",
+    "environmentKind": "anthropic_cloud",
+    "sessionContextModel": "claude-opus-5-5",
+    "lastServedModel": "claude-opus-5-5"
+  },
+  "production": {
+    "native_adapter.py": "8cd7f308eabb3c90ee7f0e45ea223ed5afebced700ec17ffc5f394bc3176386c",
+    "native_systemd.py": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+    "native_capture.py": "907a9d540575e16c2a0d7eaced62087233380392d0e094f75e1fdb36ad200e65",
+    "native_transaction.py": "2f8e0840cbf76ab83572e64ac9582af488acb8a16db7552e1f4c22e01cd3592e",
+    "native_entry.py": "0ac17a541b0a540ac5d9bbf766b9a3b1b46fc3e885ea9be9bd2cc317aeb5cf00",
+    "native_trust.py": "2bf1dedf6bf28460fe56bfc46f6f4b2d256e5b4b475880c68622bb5a4ca4fd0f"
+  },
+  "productionShaVerifiedBy": "sha256sum in detached worktree of head",
+  "blockingFindings": [],
+  "nonBlocking": [
+    "N1 stale docstrings (_missing_observation, _absence_allowance)",
+    "N2 resume-lane check relies on root table row equality"
+  ],
+  "evidence": "static source review only; no tests/native/CI run by reviewer",
+  "pending": [
+    "final frozen 4c matrix"
+  ],
+  "notAccepted": [
+    "native acceptance",
+    "PROPS12",
+    "loadedEnvironment/allLoadedPins",
+    "approved baseline",
+    "full-native",
+    "staging",
+    "formal",
+    "repin",
+    "CI",
+    "deploy"
+  ],
+  "sourceFlags": {
+    "nativeAllowed": false,
+    "formal": false,
+    "changed": false
+  },
+  "reportSha256": "1af3996bca444839b7be5098af211d83f65aeb58163145a25ad10950f6efa098"
+}
