@@ -1,0 +1,7 @@
+argv: setpriv --reuid=1001 --regid=1002 --clear-groups env -i PATH=/opt/node22/bin:/usr/bin:/bin HOME=/home/p3owner LANG=C.UTF-8 /usr/bin/python3 -I -B /srv/p3/final-e35de7d/scripts/friday-operator/test_native_owned_lease.py
+cwd: /tmp
+start: 2026-10-22T09:11:54.307651750Z
+testSha256: 36b940e15ecb2ec9edc3865106ca58cf8c3a214f2f840a636c9bf542e01f2dd5
+end: 2026-10-22T09:11:58.188991601Z
+exit: 0
+logSha256: c660d84a687a6fa1e30502af2dc3365002d6dda8d4fe7a25ed7fd9b37178fd53

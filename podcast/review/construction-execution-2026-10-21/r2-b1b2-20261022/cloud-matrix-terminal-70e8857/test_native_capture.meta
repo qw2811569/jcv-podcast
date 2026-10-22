@@ -1,0 +1,7 @@
+argv: setpriv --reuid=1001 --regid=1002 --clear-groups env -i PATH=/opt/node22/bin:/usr/bin:/bin HOME=/home/p3owner LANG=C.UTF-8 /usr/bin/python3 -I -B /srv/p3/final-e35de7d/scripts/friday-operator/test_native_capture.py
+cwd: /tmp
+start: 2026-10-22T09:11:54.258136807Z
+testSha256: 8cdb43deeb1a8afa56f98841fe604b063972f4dc5972a7b64c86c7129a6b8dfa
+end: 2026-10-22T09:12:10.626211462Z
+exit: 0
+logSha256: d7b60c7eafff2a2568f5e4c8285249b3b0c2af85d362e82a1cf1bccbe9d31bc1

@@ -1,0 +1,14 @@
+path: /opt/node22/bin/node
+realpath: /opt/node22/bin/node
+sha256: 1f3d442a8d6faa2a9e11fd39f7c1344a590f61d2394dec1f4034a7930592f933
+-rwxr-xr-x 1 root root 123405064 Oct 20 14:26 /opt/node22/bin/node
+f: /opt/node22/bin/node
+drwxr-xr-x root root /
+drwxr-xr-x root root opt
+drwxr-xr-x root root node22
+drwxr-xr-x root root bin
+-rwxr-xr-x root root node
+version(root): v22.22.0
+version(1001:1002 clear-groups env -i PATH=/opt/node22/bin:/usr/bin:/bin): v22.22.0 exit=0
+resolved node under that PATH: /opt/node22/bin/node
+/usr/bin/node present: no

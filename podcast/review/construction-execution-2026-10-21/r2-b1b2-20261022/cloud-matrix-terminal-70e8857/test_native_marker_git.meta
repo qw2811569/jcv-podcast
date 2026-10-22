@@ -1,0 +1,7 @@
+argv: setpriv --reuid=1001 --regid=1002 --clear-groups env -i PATH=/opt/node22/bin:/usr/bin:/bin HOME=/home/p3owner LANG=C.UTF-8 /usr/bin/python3 -I -B /srv/p3/final-e35de7d/scripts/friday-operator/test_native_marker_git.py
+cwd: /tmp
+start: 2026-10-22T09:11:54.240106425Z
+testSha256: 68b3b3b00eed2e7285657eab595025b4fec02e1e7f9d1d058cafe4679a0bb974
+end: 2026-10-22T09:11:57.909075286Z
+exit: 0
+logSha256: 0f69207c0649737c9ddacf247398af4a9c104f40b821a2195a213e4390b8170a

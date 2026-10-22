@@ -1,0 +1,19 @@
+{
+ "at": "2026-10-22T09:36:32Z",
+ "suite": "typed_restore_canonical",
+ "originalBatch": true,
+ "rerun": false,
+ "pid": 421,
+ "uid": 1001,
+ "gid": 1002,
+ "state": "R (running)",
+ "elapsedSeconds": 1484,
+ "cpuTicks": {"utime": 110360, "stime": 4376},
+ "rssKiB": 73356,
+ "openFds": 141,
+ "start": "2026-10-22T09:11:54.267957109Z",
+ "testSha256": "b17bf0a8466b71d9ddbc7328dcce56f0afec24bac34ba0c92d5d49e0859e80a4",
+ "progress": "68 of 72 '.' written (default verbosity; no F/E/s so far); log 68 bytes",
+ "currentCase": "not named by unittest at default verbosity; open FDs show a fixture with units/timers.target.wants/* and repo/podcast/.tmp/post-close/producer.lock (a typed restore case working on unit-tree custody)",
+ "note": "parallel 20-suite load; prior round typed took 1104.674s"
+}

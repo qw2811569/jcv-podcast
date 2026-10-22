@@ -73,7 +73,7 @@ jobs:
           dropins = prop('Unit', 'DropInPaths', 'as')
           active = prop('Unit', 'ActiveState', 's')
           main_pid = prop('Service', 'MainPID', 'u')
-          cgroup = prop('Unit', 'ControlGroup', 's')
+          cgroup = prop('Service', 'ControlGroup', 's')
           self_groups = [line.split(':', 2)[2] for line in pathlib.Path('/proc/self/cgroup').read_text().splitlines()
                          if line.startswith('0::')]
           print(json.dumps({'schema': 'p3-runner-budget-readback/v1', 'unit': unit,
