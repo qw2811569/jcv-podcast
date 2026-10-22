@@ -132,6 +132,43 @@ class OwnerObserverTests(unittest.TestCase):
         self.assertTrue(all(not any(call[0] in {"LoadUnit","StartUnit","StopUnit","RefUnit"}
                                     for call in bus.calls) for bus in made))
 
+    def stub_bus(self):
+        # A RefUnit-held timer without a fragment: GetUnit has an object whose
+        # typed properties read LoadState=not-found.
+        bus=FakeBus();stub="jcv-podcast-held.timer"
+        bus.loaded.append((stub,"/org/freedesktop/systemd1/unit/jcv_2dpodcast_2dheld_2etimer"))
+        real=bus.get_property
+        def get(path,interface,prop,signature):
+            value=real(path,interface,prop,signature)
+            if path.endswith("held_2etimer"):
+                value={"LoadState":"not-found","UnitFileState":"","FragmentPath":""}.get(prop,value)
+            return value
+        bus.get_property=get
+        return bus,stub
+
+    def validate(self,proof,names):
+        owner={"uid":1001,"gid":1002}
+        full=dict(proof,pid=2,startTicks=3,sourceSha256="a"*64,uid=1001,gid=1002,groups=[])
+        return systemd._validate_observer_proof(full,names,owner,"a"*64,2,3)
+
+    def test_held_not_found_stub_passes_full_observation_and_validator(self):
+        bus,stub=self.stub_bus();proof=systemd._canonical_observation(bus,[stub])
+        self.assertEqual(proof["units"][stub]["LoadState"],"not-found")
+        self.assertEqual(proof["units"][stub]["InvocationID"],"11"*16)
+        self.assertNotIn(stub,proof["environment"])
+        self.assertIs(self.validate(proof,[stub])["units"][stub],proof["units"][stub])
+        # Loaded service pins are unchanged by the stub fix.
+        self.assertEqual(proof["environment"]["jcv-podcast@alpha.service"],
+                         ["PODCAST_VM_MANIFEST_SHA256="+"a"*64,"PODCAST_VM_CONFIG_SHA256="+"b"*64])
+        self.assertEqual(proof["environment"]["jcv-podcast-transient.timer"],[])
+        self.assertEqual([c for c in bus.calls if c[0] in {"LoadUnit","RefUnit","UnrefUnit","StartUnit","StopUnit"}],[])
+
+    def test_forged_not_found_row_with_environment_is_still_refused(self):
+        bus,stub=self.stub_bus();proof=systemd._canonical_observation(bus,[stub])
+        proof["environment"][stub]=[]
+        with self.assertRaisesRegex(systemd.Refused,"CHILD_FAILURE"):
+            self.validate(proof,[stub])
+
     def test_child_proof_validator_rejects_malformed_without_keyerror(self):
         with self.assertRaisesRegex(systemd.Refused,"CHILD_FAILURE"):
             systemd._validate_observer_proof({"schema":"bad"},[],{"uid":1,"gid":1},"a"*64,2,3)
