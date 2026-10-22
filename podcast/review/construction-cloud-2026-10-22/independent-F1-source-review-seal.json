@@ -25,7 +25,10 @@
     "native_transaction.py": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e"
   },
   "blocking": [
-    "R1 native_trust._verify_reviews:964 routes SOURCE28-legal local launcher schema friday-operator-launcher/v1 into Cloud branch -> REVIEW_LAUNCHER_INVALID"
+    "R1 native_trust._verify_reviews:964 routes SOURCE28-legal local launcher schema friday-operator-launcher/v1 into Cloud branch -> REVIEW_LAUNCHER_INVALID",
+    "R2 native_capture._source_facts:466-473 pin type unchecked (Git 120000 vs live regular) and manifest-own mode unchecked -> candidate exact bools true/COMPLETE",
+    "R3 native_capture.collect_candidate:965 COMPLETE ignores observed writers/services (busy not refused)",
+    "R4 sidecar drops input/policy/bootstrap witness and current tree (native_capture:1053-1060, native_adapter:735-738)"
   ],
   "qualityGaps": [
     "Q1 parent-swap re-walk untested",
@@ -47,5 +50,11 @@
     "formal": false,
     "changed": false
   },
-  "reportSha256": "a7a7b78d35b049a0b14443df16bc266dcc142182de9d7dd0048797727645b656"
+  "reportSha256": "44d54179c8d79451d0c1efbd79533ba579fe80478835722b4261ecc0f47b67b4",
+  "addendum": {
+    "evidenceCommit": "e8a3d635586ec4f587ff5d72dc1380052398a73b",
+    "piReportSha256": "5011a6b28325b4cb8e3b9cd8205311114aebee3c8738063f101c7625d8b1b887",
+    "rootProbe": "exit0 0.683s reproduced (root-run, synthetic host edges)",
+    "reviewerMethod": "static re-trace against 446 source"
+  }
 }

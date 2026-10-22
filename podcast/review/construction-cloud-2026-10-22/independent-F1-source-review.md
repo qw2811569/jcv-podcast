@@ -4,10 +4,10 @@
 
 | 項目 | 判定 | 一句話理由 |
 |---|---|---|
-| Spec compliance | **REVISE** | root 已確認的 R1 屬實：`_verify_reviews` 用 `"schema" in launch` 分流，原件真實的 local launcher（schema 為 `friday-operator-launcher/v1`）被送進 Cloud 分支後拒絕。設計要求「local 原 branch 完全保留」，這一點被違反。其餘候選採集、sink、receiver 隔離、Cloud 分支我逐項追過，沒有找到第二個阻擋缺陷。 |
+| Spec compliance | **REVISE** | root 已確認的 R1 屬實：`_verify_reviews` 用 `"schema" in launch` 分流，原件真實的 local launcher（schema 為 `friday-operator-launcher/v1`）被送進 Cloud 分支後拒絕。設計要求「local 原 branch 完全保留」，這一點被違反。**更正：** 我初版寫「沒有找到第二個阻擋缺陷」是錯的。Pi 報告與 root 在同一份 446 上實跑的反例證實另有 R2、R3、R4 三個候選採集缺陷；我已逐一對照 446 原碼確認（§7 addendum）。 |
 | Task quality | **REVISE** | local review fixture 沒有 schema，所以 R1 沒被測到。另有兩個測試缺口（Q1 parent-swap 沒測；Q2 entry→adapter→trust→capture 沒有一條真 composition 測試），以及三項 Cloud 證據的殘留 gate（§4）。 |
 
-**我只建議修 R1 與 Q1、Q2。** 其他實作在本 checkpoint 範圍內可沿用。R1 修好、測試補齊之後，可以只對修正差分再做一次窄審，不必整包重來。
+**需要修的是 R1–R4，並補 Q1、Q2 測試**（R2–R4 見 §7）。其餘部分在本 checkpoint 範圍內可沿用。修正完成後，對修正差分做一次窄審即可，不必整包重來。
 
 **範圍：** base `066f92a94ce612acd79ced5db23e404276804f0d` → head `446acef646f6ae94df8fc1aeb5a2bbcbf64fc684`，取自 `origin/claude/p3-r2-c1-absence-uz7ct5`。**不是 HEAD~1。** 作者分支現在已前進到 `7b8207b`，那不在本審範圍。
 
@@ -82,14 +82,15 @@ if "schema" in launch:
 
 **F3 capture：**
 - `read_candidate` 和正常 `read` 共用 `_read_samples`，所以兩次完整 sample、四次 audit、metadata 首尾、index witness、manager epoch、freeBytes 取保守最小值都保留。
-- 候選的差異只有三處，都符合設計：
-  - `_units(…, None, None)` 不給 N allowance；
-  - `_candidate_source` 用 strict manifest，並要求 manifest 本身在 HEAD、index、live 三處一致，三個 bool 只由內在事實算出；
-  - `_unowned_candidate_lease` 用 `lexists`，連 dangling symlink 也拒絕。
+- 候選的差異有三處：
+  - `_units(…, None, None)` 不給 N allowance，符合設計；
+  - `_candidate_source` 用 strict manifest，並要求 manifest 本身的 hash 在 HEAD、index、live 三處一致。**更正：** 三個 bool 雖然只由內在事實算出，但 pin 比對沒有檢查 Git／live 的檔案型別，manifest 自身的 mode 也沒比，見 §7 R2；
+  - `_unowned_candidate_lease` 用 `lexists`，連 dangling symlink 也拒絕，符合設計。
+- **更正：** 「COMPLETE」的判定忽略了 writers 與 services，見 §7 R3。
 - 正常 `_current_source` 仍用原本的 expected comparator（測試 `test_candidate_strict_manifest_and_normal_phase_comparator_unchanged` 有涵蓋）。
 - 輸出仍是原本五欄的 canonical Capture；拒絕時只寫 sidecar，不捏造五欄。
 - sink 的寫法：`O_EXCL|O_NOFOLLOW`、0600、nlink=1、相同 dev、bounded 迴圈寫入、fsync 檔案與父目錄、用同一 FD 和另一個 no-follow FD 各讀回一次、最後重新走一次目錄比對 identity。
-- sidecar 固定為 UNREVIEWED、`approved:false`。stdout 只有 hash、opaque ID、static gaps。
+- sidecar 固定為 UNREVIEWED、`approved:false`。stdout 只有 hash、opaque ID、static gaps。**更正：** sidecar 少了設計要求的 witness 與 current tree，見 §7 R4。
 
 ## 4. 非阻擋：測試缺口與殘留 gate（不是缺陷）
 
@@ -122,8 +123,88 @@ if "schema" in launch:
 
 ## 6. 結論
 
-**REVISE**（Spec 與 Quality 都是）。阻擋項目只有 R1；必要的補強是 Q1、Q2。
-- 候選採集與 sink 的設計大致忠實；
+**REVISE**（Spec 與 Quality 都是）。阻擋項目是 R1，以及 §7 的 R2、R3、R4；必要的測試補強是 Q1、Q2。
+- 候選採集的分類與 provenance 有 R2–R4 三處缺陷；sink 的 I/O custody 本身忠實；
 - Cloud 分支在既有可見格式上是 fail-closed，殘留 gate 由 root custody 承擔。
 
 本審不授權 release plan、native Permit、staging、formal、CI 或部署。SOURCE28、Capture、Permit、原 approved baseline、FD/inode、activation、coverage 在本差分中都未被改動。
+
+## 7. Addendum（更正）：R2、R3、R4 在 446 上成立
+
+### 7.1 依據與方法
+
+- **依據：** `origin/p3/b3-r2-completion-20261022` 的 `e8a3d635586ec4f587ff5d72dc1380052398a73b`，目錄 `podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/`：
+  - `pi-F1-source/review.md`（全文）；
+  - `F1-Pi-candidate-counterexamples.py`、`-before.json`、`-before.log`；
+  - `F1-Pi-correction-work-order.md`。
+- **root 實跑（轉述，不是我跑的）：** owner 1001／1002、clear-groups，在 exact 446 上 `exit 0`、0.683s，代表「反例成立」，不是產品 PASS。六個 source SHA 前後一致；log 印出兩行，分別說明 R2/R4 與 R3 重現。Git、FS、canonical Capture、collect 與 seal 是真 consumer；host 與 audit 邊界是 SYNTHETIC，**不是 native 證據**。
+- **我做的：** 只拿這些反例對照 446 原碼重新追一次，沒有擴大審查範圍，也沒有自己跑測試。
+- **更正：** 初版 §2 與 §6 說「只有 R1 阻擋」、§3 說 F3 那三處「都符合設計」，這些說法不成立，已在上文標註更正。
+
+### 7.2 R2：被 pin 的 source 檔型別不同，三個 exact bool 仍為 true
+
+**位置：** `native_capture.py:466-473`（`_source_facts` 的 pin 迴圈）與 `:480-482`（manifest 自身的檢查）。
+
+**比對內容：** pin 迴圈只比下列項目：
+- live 的 `type=="file"`；
+- live 的 sha256、HEAD row 的 sha256；
+- index tuple；
+- 可執行位元與 `row["mode"]=="100755"` 是否一致。
+
+**缺口：** `_git_rows`（`:406-420`）允許 `120000`，而 symlink blob 的 sha256 就是連結目標字串的 hash。當 HEAD／index 是 symlink（目標字串為 `one\n`）、live 是 0644 的一般檔且內容也是 `one\n` 時：
+- hash 相等；
+- `120000=="100755"` 為 False，live 不可執行也是 False，兩者「相等」；
+- strict 的 bytes 檢查也是 4 等於 4。
+
+所以三個 bool 都是 true、沒有 `SOURCE_LIVE_CLOSURE_DRIFT`，`collect_candidate:965` 判為 COMPLETE。manifest 自身（`:480-482`）只比 hash 與 index，不比 live mode，因此對 manifest `chmod +x` 不會改變 exact。
+
+**為何正常路徑沒受影響、這次卻成為缺陷：** 這段比對邏輯在 066 就有（`066:native_capture.py:454`），正常 phase 路徑也共用它。但正常路徑之後還會把整份 catalog 與 approved baseline 做語意比較，型別不同會變成 `FULL_CAPTURE_DRIFT`，所以舊路徑不會因此被誤判。候選路徑沒有 baseline，這三個 bool 就是唯一的 source 宣稱，因此在 F3 構成缺陷。
+
+**第一個副作用：** `seal_candidate` 以 O_EXCL 建立私有的 `.capture.json` 與 sidecar，標記為 COMPLETE。沒有 product 或 approved 檔案被寫入，也沒有 Permit。
+
+**最小修法（同 root 工單）：**
+- 被 pin 的 Git mode 限定為 `100644`／`100755`，並要求 live 是一般檔、mode 一致；
+- manifest 自身也要比 live type 與 mode；
+- 因為這段邏輯共用，修正會同時收緊正常路徑，須補正常 phase 的回歸測試，以及 type swap、chmod 的 consumer 負例。
+
+### 7.3 R3：穩定的 foreign writer 被判為 COMPLETE
+
+**位置：** `collect_candidate`（`native_capture.py:965-967`）的 `complete` 只看 `contract_gaps`、`coverage` 與 source bool；`_read_samples` 的 coverage（`:823-826`）以「audit 有成功」作為 `rootProcFdCgroupFresh`／`allLocksAndLeases`，並不代表「沒有 writer」。
+
+**缺口：** 四次 audit 都穩定回傳同一筆 foreign proc 時：
+- 不會產生 gap；
+- `snapshot.writers.proc` 如實保留這筆資料；
+- 但 `complete` 不讀 writers 或 services，結果仍是 COMPLETE，stdout 為 `CANDIDATE_UNREVIEWED`／exit 0。
+
+設計 §2.4 第 3 點要求 busy 不能被忽略、不能成為可批准的完整 baseline，這點被違反。
+
+**影響界線：** 正常 apply 在 `validate_plan` 會呼叫原 `_operator._idle`，所以這**不是** Permit 或 apply 的 bypass。這是候選分類與拒絕契約的缺陷。
+
+**最小修法：** 對候選以原 `_idle` 的語意做唯讀檢查，不排除任何 lease；忙碌時給 static refusal 並回 BLOCKED，不刪除 foreign rows，也不改 Capture schema。測試要涵蓋穩定 proc、私有 flock、cgroup、active service，以 mutation=0 作為斷言；audit spy 必須明確標示為 synthetic。
+
+### 7.4 R4：sealed sidecar 遺失已取得的 witness 與 current tree
+
+**位置：**
+- `native_capture.py:1060`：sidecar `input` 只有 path、rawSha256、bytes、target，**丟掉了** `first_baseline_input` 回傳的 `witness`；
+- `:1053-1056`：`current` 有 head、indexSha、trackedIndexSha、source（含 manifest），但**沒有**從實拍 current HEAD 推出的 tree；
+- `native_adapter.py:735-738`：provenance 只有 policy 的 path、rawSha、policySha 與 closure digest，沒有 `policy._private["witness"]`，也沒有 bootstrap／artifact 的 witness。bootstrap witness 只存在 `native_entry.verified_modules` 的私有 `witnesses`（`native_entry.py:168,174-179`），沒有傳到下游。
+
+設計 §2.3 與 §3 要求 sidecar 同時綁定 input、policy、bootstrap 的 hash **和** witness，以及 current HEAD／tree／index／manifest。
+
+**影響界線：** 現有的 recheck 在採集當下有效，問題是交付之後 provenance 不完整，無法事後確認這次讀到的是哪個 inode。這不是自動批准，也沒有寫入任何 approved 檔案。
+
+**最小修法（同 root 工單）：**
+- 把既有的 witness 以 JSON list 原值寫進私有 sidecar；
+- bootstrap 的 provenance 只能從同一個已驗 closure 唯讀注入，不能由 caller 或 envelope 提供；
+- current tree 由實拍 current HEAD 推出，並在兩次 sample 之間比較，不可拿 prospective `target.tree` 代替；
+- Capture 的五欄不動。
+
+### 7.5 沒有改變的結論
+
+- R1、Q1、Q2、G1–G3 維持初版判斷。Q1、Q2 由 root 交給作者作為定點測試。
+- 我沒有發現新的 Cloud 證據 bypass；Pi 的追蹤結論與我一致。
+- 我不重複寫 root 工單已涵蓋的程式碼。
+- 修正後需要做 delta 窄審，final matrix 等 bytes 凍結後再跑。
+- loaded Environment 與 native baseline 仍是真實 gate。staging 已 TERMINATED、window key 已移除。
+
+本 addendum 不授權 release、Permit、staging、formal、CI 或部署。
