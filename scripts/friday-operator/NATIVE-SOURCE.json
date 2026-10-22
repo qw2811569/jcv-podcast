@@ -23,8 +23,8 @@
     },
     {
       "path": "native_transaction.py",
-      "bytes": 214342,
-      "sha256": "2f8e0840cbf76ab83572e64ac9582af488acb8a16db7552e1f4c22e01cd3592e"
+      "bytes": 216076,
+      "sha256": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e"
     },
     {
       "path": "native_trust.py",

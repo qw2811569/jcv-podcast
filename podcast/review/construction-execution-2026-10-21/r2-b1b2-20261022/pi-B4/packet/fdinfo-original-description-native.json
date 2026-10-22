@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-22T04:18:05.494627+00:00",
+  "tier": "real private FD/OFD kernel observation; no product path or apply",
+  "uid": 1001,
+  "pid": 2102689,
+  "fdDev": 2049,
+  "fdIno": 275864,
+  "sameInodeIndependentOpen": true,
+  "retainedFdInfo": "pos:\t0\nflags:\t02100002\nmnt_id:\t27\nino:\t275864\nlock:\t1: FLOCK  ADVISORY  WRITE 2102689 08:01:275864 0 EOF\n",
+  "duplicatedOriginalDescriptionInfo": "pos:\t0\nflags:\t02100002\nmnt_id:\t27\nino:\t275864\nlock:\t1: FLOCK  ADVISORY  WRITE 2102689 08:01:275864 0 EOF\n",
+  "independentOpenSameInodeInfo": "pos:\t0\nflags:\t02100002\nmnt_id:\t27\nino:\t275864\n",
+  "afterExplicitOwnUnlockInfo": "pos:\t0\nflags:\t02100002\nmnt_id:\t27\nino:\t275864\n",
+  "originalHasLock": true,
+  "dupHasLock": true,
+  "independentHasLock": false,
+  "afterUnlockHasLock": false
+}

@@ -1,0 +1,103 @@
+{
+  "at": "2026-10-22T04:31:46.428856+00:00",
+  "tier": "actual private owner FD/Git/FS/archive, synthetic approval fixtures; root excludes local churn deliberately, Cloud real stress separate",
+  "sourceBefore": {
+    "native_entry.py": "0ac17a541b0a540ac5d9bbf766b9a3b1b46fc3e885ea9be9bd2cc317aeb5cf00",
+    "native_transaction.py": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e",
+    "native_systemd.py": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+    "native_capture.py": "907a9d540575e16c2a0d7eaced62087233380392d0e094f75e1fdb36ad200e65",
+    "native_trust.py": "2bf1dedf6bf28460fe56bfc46f6f4b2d256e5b4b475880c68622bb5a4ca4fd0f",
+    "native_adapter.py": "8cd7f308eabb3c90ee7f0e45ea223ed5afebced700ec17ffc5f394bc3176386c"
+  },
+  "sourceAfter": {
+    "native_entry.py": "0ac17a541b0a540ac5d9bbf766b9a3b1b46fc3e885ea9be9bd2cc317aeb5cf00",
+    "native_transaction.py": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e",
+    "native_systemd.py": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+    "native_capture.py": "907a9d540575e16c2a0d7eaced62087233380392d0e094f75e1fdb36ad200e65",
+    "native_trust.py": "2bf1dedf6bf28460fe56bfc46f6f4b2d256e5b4b475880c68622bb5a4ca4fd0f",
+    "native_adapter.py": "8cd7f308eabb3c90ee7f0e45ea223ed5afebced700ec17ffc5f394bc3176386c"
+  },
+  "rows": [
+    {
+      "command": [
+        "sudo",
+        "-n",
+        "setpriv",
+        "--reuid=1001",
+        "--regid=1002",
+        "--clear-groups",
+        "/usr/bin/env",
+        "PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/usr/bin:/bin",
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_owned_lease.py",
+        "CanonicalOwnedLeaseTests",
+        "OriginalFdKernelLockTests.test_dup_of_original_description_preserves_the_same_witness",
+        "OriginalFdKernelLockTests.test_unlock_through_shared_description_refuses_before_product_effects",
+        "OriginalFdKernelLockTests.test_independent_reopen_of_same_inode_never_adopts_the_lock",
+        "OriginalFdKernelLockTests.test_synthetic_fdinfo_rows_refuse_with_static_codes",
+        "-v"
+      ],
+      "exit": 0,
+      "seconds": 0.424,
+      "ran": [
+        "6"
+      ],
+      "skip": [],
+      "log": "B4-root-owned_lease.log",
+      "logSha256": "737a6ff71f1895ae3b13641bc403e713f6129e18f62e7ab0200b370f6e69dbf5"
+    },
+    {
+      "command": [
+        "sudo",
+        "-n",
+        "setpriv",
+        "--reuid=1001",
+        "--regid=1002",
+        "--clear-groups",
+        "/usr/bin/env",
+        "PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/usr/bin:/bin",
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_transaction.py",
+        "-v"
+      ],
+      "exit": 0,
+      "seconds": 2.936,
+      "ran": [
+        "31"
+      ],
+      "skip": [],
+      "log": "B4-root-transaction.log",
+      "logSha256": "6811d85f275ee17ddc6388ca4e3b51375b834215bc485fc9f665d06f10894216"
+    },
+    {
+      "command": [
+        "sudo",
+        "-n",
+        "setpriv",
+        "--reuid=1001",
+        "--regid=1002",
+        "--clear-groups",
+        "/usr/bin/env",
+        "PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/usr/bin:/bin",
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_backup_streaming.py",
+        "-v"
+      ],
+      "exit": 0,
+      "seconds": 9.898,
+      "ran": [
+        "2"
+      ],
+      "skip": [],
+      "log": "B4-root-backup_streaming.log",
+      "logSha256": "835c11be33e6667be112ece1fa93fbad895624c93d10eb1df8dae23360720ca7"
+    }
+  ],
+  "sourceStable": true
+}

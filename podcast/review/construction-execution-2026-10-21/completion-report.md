@@ -1,9 +1,13 @@
 # 2026-10-21 P3 施工執行與接續
 
 <!-- DEV-STORAGE-20261022 -->
-**10/22 開發機已清除約6.33GB可重建快取／閒置checkout，並啟用每六小時自動清理。** 清理後系統碟約29GiB（88%）；資料碟約17.1GiB（92%，另有並行清理），已加逐筆搬移空間保護及真實失敗回報。[清理報告](dev-storage-20261022/report.md)、[原生收據](dev-storage-20261022/receipt.json)。稿件、工單與驗收原件保留；原施工照常持續。
+**10/22 開發機已清除約6.33GB可重建快取／閒置checkout，並啟用每六小時自動清理。** 清理後系統碟約29GiB（88%）；12:19自然掃描時資料碟約15.9GiB，容量告警仍在，逐筆搬移空間保護及真實失敗回報保持。[清理報告](dev-storage-20261022/report.md)、[原生收據](dev-storage-20261022/receipt.json)。稿件、工單與驗收原件保留；原施工照常持續。
 
 <!-- R2-B1B2-RESUME-20261022-BEGIN -->
+12:45 B4 `066f92a` 已由root、[Pi](r2-b1b2-20261022/pi-B4/review.md)及[獨立Claude](../construction-cloud-2026-10-22/independent-B4-review.md)窄接受：transaction原FD fdinfo核對 `9c4e919e…`、retirement fixture兩檔測試；root owned6／transaction31／backup2全通、sourceStable，dev未重跑12proc壓測。[本機原件](r2-b1b2-20261022/B4-root-receipt.json)、[重新pin與36／507閉包](r2-b1b2-20261022/B4-pins-receipt.json)。F1–F4首次基準候選與真Cloud release proof正依[Pi已接受設計](r2-b1b2-20261022/pi-first-baseline-design/design-review.md)由同Cloud實作，不以source-only接受冒release-plan批准。
+
+測試機M1唯讀窗口因SSH banner逾時，未取得manager／loaded-pins觀察；關機等待曾超時而讀到STOPPING的原件保留，後續已真讀回[TERMINATED](r2-b1b2-20261022/staging-m1-final-terminated.json)。[本次唯一臨時SSH公鑰已用fingerprint CAS移除](r2-b1b2-20261022/staging-m1-key-cleanup.json)，其他SSH entries與metadata保持；未部署或跑原生apply。首次採集工程繼續，native M1／D1仍待環境可讀與真正完整Capture，不推論正式baseline無效。
+
 **施工持續中：程式修正已獲 root、Pi 與獨立 Claude 雲端窄接受；最終同版測試與原生驗收仍待完成。** 程式現在會在送錯目標或超過期限前擋住操作，正常更新與回復正例也通過。以下前輪「封存」記錄保留，並非整體停工。原 B1／B2 在舊 source 同注入點重跑仍真 RED，並未撤回既有反例或放寬驗收。[本次工單](r2-b1b2-20261022/work-order.md)、[修正前原件](r2-b1b2-20261022/before-counterexamples.json)。
 
 12:04 獨立 [Claude 雲端審查](../construction-cloud-2026-10-22/independent-C1-R3-review.md)已真 commit／push `47e4369`，spec／quality 均 `ACCEPT_NARROW_R2_SOURCE`，六 production SHA exact、無阻擋 finding；[Pi 最小差分複審](r2-b1b2-20261022/pi-C1-wire-Q2/review.md)也已 `ACCEPT_NARROW_C1_WIRE_Q2`。主責只在隔離 WIP 重pin已接受版本，36檔 native閉包及runtime507逐行SHA通過，SOURCE28／nativeAllowed:false／formal:false 原樣；[pin原件](r2-b1b2-20261022/source-pin-closure-receipt.json)。不是已安裝bootstrap、CI、M2或部署。另真NativePrivate退役測試發現fixture在LoadUnit helper結束後仍假定物件loaded；真GetUnit已NoSuchUnit，production正確拒絕。原失敗保留，[同點診斷](r2-b1b2-20261022/retire-activation-diagnostic.json)及[只修fixture工單](r2-b1b2-20261022/native-retire-fixture-work-order.md)已交同一Cloud，待目前凍結矩陣完成才修改，不放寬產品gate。

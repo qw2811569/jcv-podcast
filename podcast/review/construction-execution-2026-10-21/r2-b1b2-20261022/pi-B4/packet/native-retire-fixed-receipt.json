@@ -1,0 +1,67 @@
+{
+  "at": "2026-10-22T04:20:05.284445+00:00",
+  "tier": "actual original root-owner private UUID activation/GC/retire test after fixture correction; no full NativeSession",
+  "source": {
+    "test_native_unit_load.py": "c613691bd2eb1be11f8073f7a6a08e40a120490c4e51841f820b0647d91a225a",
+    "native_systemd.py": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+    "test_native_retire_activation.py": "c7eae2a55f7e5fbfb1c0736d2452a7d2baac5c62b51feb2e35a432cda93ace99"
+  },
+  "sourceStable": true,
+  "rows": [
+    {
+      "command": [
+        "sudo",
+        "-n",
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/native-retire-fixed-b05e-bundle/test_native_retire_activation.py",
+        "NativePrivateTests",
+        "-v"
+      ],
+      "exit": 0,
+      "seconds": 1.034,
+      "log": "native-retire-fixed-native.log",
+      "sha256": "c60270d3857149d04bfc1dfd96b8a8084fa521a1849d81c18b32c8228c46fa07"
+    },
+    {
+      "command": [
+        "sudo",
+        "-n",
+        "setpriv",
+        "--reuid=1001",
+        "--regid=1002",
+        "--clear-groups",
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/native-retire-fixed-b05e-bundle/test_native_retire_activation.py",
+        "RetireActivationTests",
+        "-v"
+      ],
+      "exit": 0,
+      "seconds": 0.26,
+      "log": "native-retire-fixed-pure.log",
+      "sha256": "f416c47aa1ba065204a438ad4534e2fff541706e0e5fde9fd0ec068ec8a34712"
+    }
+  ],
+  "success": true,
+  "cleanupErrors": [],
+  "cleanup": {
+    "jcv-private-load-b11b08889ada4a949f49201d5fa9bc05.timer": {
+      "fileAbsent": true,
+      "GetUnitExit": 1,
+      "stdout": "",
+      "stderr": "Call failed: Unit jcv-private-load-b11b08889ada4a949f49201d5fa9bc05.timer not loaded.\n"
+    },
+    "jcv-private-load-b11b08889ada4a949f49201d5fa9bc05.service": {
+      "fileAbsent": true,
+      "GetUnitExit": 1,
+      "stdout": "",
+      "stderr": "Call failed: Unit jcv-private-load-b11b08889ada4a949f49201d5fa9bc05.service not loaded.\n"
+    }
+  },
+  "originalChildPidsStillAlive": [],
+  "proofSha256": "15926daf124639f158e19b78aa3f2d0f419a5d72184bf11ee6348cea0d908c59",
+  "fullNativeSession": false
+}

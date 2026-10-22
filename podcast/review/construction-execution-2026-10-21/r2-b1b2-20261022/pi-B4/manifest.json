@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "taskId": "p3-b4-original-fd-retire-fixture-review-20261022",
+  "workspace": "/home/chenkuichen/app/jcv-podcast",
+  "base": {
+    "gitHead": "0fc991e5bb5d517f790adc12b54345b51a86b205"
+  },
+  "readFiles": [
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-B4/packet/B4-kernel-lock-report.md",
+      "sha256": "741a2807bd2b128c10cb13e1f409e41bd2c0b972caf80b40751b5ae1ab45ebb6"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-B4/packet/B4-original-fd-work-order.md",
+      "sha256": "4310eb75293ddad5c00184b667eb30328fd38e4960a1dc021544e34449b75dda"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-B4/packet/B4-root-receipt.json",
+      "sha256": "ac500d3ab8be019d0383eac2573dc676b66cb4b908ada8cd9b383089f07f02c8"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-B4/packet/b4-new-green.log",
+      "sha256": "df31b97d89dbb7519512cbf14e4b1337efa08cba3f81e754cc8a6c6da48f483d"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-B4/packet/b4-true-before-red.log",
+      "sha256": "7d1a912bb93a8b3f36edbd642ab3eaa122b95605eee5d82d999f9ce32032cbfc"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-B4/packet/exact-diff.patch",
+      "sha256": "d09ef15a97ca4caacb6d4d710ed3f918b98fe6d2429f93f97218dfaa49c01fb9"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-B4/packet/fdinfo-original-description-native.json",
+      "sha256": "4761e905b36c6f47552897c2505bb15e2897267130b76b2655f1c8fa3156597a"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-B4/packet/native-retire-fixed-receipt.json",
+      "sha256": "79b94c8454440ee5af7052e1a8f5f556e6870e9e19087aad22e1dd4091b4f889"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-B4/packet/native_systemd.py",
+      "sha256": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-B4/packet/native_transaction.py",
+      "sha256": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-B4/packet/retire-activation-fixture-report.md",
+      "sha256": "ca243c7f790aa81b665190e9e3b0e19546363ddd7df660f05aad331f6604c6dd"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-B4/packet/test_native_owned_lease.py",
+      "sha256": "36b940e15ecb2ec9edc3865106ca58cf8c3a214f2f840a636c9bf542e01f2dd5"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-B4/packet/test_native_retire_activation.py",
+      "sha256": "c7eae2a55f7e5fbfb1c0736d2452a7d2baac5c62b51feb2e35a432cda93ace99"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-B4/packet/test_native_unit_load.py",
+      "sha256": "c613691bd2eb1be11f8073f7a6a08e40a120490c4e51841f820b0647d91a225a"
+    }
+  ],
+  "writeFiles": [
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-B4/review.md",
+      "baseSha256": null
+    }
+  ],
+  "deliverables": [
+    "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-B4/review.md"
+  ],
+  "timeoutSec": 600,
+  "maxFileBytes": 524288
+}

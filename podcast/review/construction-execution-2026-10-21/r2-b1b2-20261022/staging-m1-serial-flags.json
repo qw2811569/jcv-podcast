@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-22T04:38:10.863065+00:00",
+  "tier": "read-only serial diagnostic flags; no private log contents exported",
+  "exit": 1,
+  "contentsBytes": 0,
+  "contentsSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "linuxBootMarkersInReturnedBuffer": 0,
+  "lastReturnedBootFlags": {
+    "sshServiceStarted": false,
+    "sshServiceFailure": false,
+    "multiUserReached": false,
+    "cloudInitFinished": false
+  },
+  "inferenceLimit": "Flags may include retained older serial output; no SSH manager observation or full host acceptance"
+}

@@ -1,8 +1,8 @@
 {
-  "at": "2026-10-22T04:26:01.779948+00:00",
+  "at": "2026-10-22T04:46:26.421964+00:00",
   "workContinues": true,
-  "rootWip": "47e4369 with reviewed pin delta pending commit",
-  "cloudCheckpoint": "4c2679b",
+  "rootWip": "51fa54997a0da590699082972ca1d216a2cb0375",
+  "cloudCheckpoint": "066f92a94ce612acd79ced5db23e404276804f0d",
   "actualRootPassed": [
     "same B1 wrong-unit zero Ref",
     "B2 gc false/true expire before Unref zero calls",
@@ -15,9 +15,9 @@
     "beforeSubject tamper zero manager calls"
   ],
   "currentlyRunning": {
-    "claudeCloud": "sameauthor B4 exact original FD witness correction after fixture checkpoint8eb; first-baseline/Cloudproof workorder next",
-    "root": "review/source/evidence dispatch, stagingliveAPI read onlyTERMINATED, noVMstarted",
-    "pi": "firstbaseline design delivered/appliedACCEPT_DESIGN"
+    "claudeCloud": "F1-F4 implementation, realanthropicCloudsession014...",
+    "root": "source and evidence integration, next privatecandidate review; noactiveVMwindow/tests",
+    "pi": "B4 review delivered/appliedACCEPT_NARROW"
   },
   "pendingRequiredOwnerAnswer": null,
   "piC1ReportApplied": true,
@@ -63,7 +63,9 @@
   "source28Regression": "Log complete71+5+3 allOK; original28exact; standalone Python exit not separately captured by shell; no wholeCI claim",
   "cloudFinalMatrix": "b7d1194 raw: typed72PASS0skip1104.674s; backup_streaming1 real ERROR under concurrency,4 Cloud envfail retained; source6 stable4c",
   "rootRetireFixed": "8ebcd28 fixtureOnly; actual native1+pure13 PASS b05e; all childspids gone/exactUUIDfiles absent/GetUnitnegative",
-  "firstBaselineDesign": "Pi ACCEPT_DESIGN bc90980f... applied; source implementation next, no native acceptance",
+  "firstBaselineDesign": "Pi ACCEPT_DESIGN bc90980f exact; realCloud authorF1-F4 implementing; firstsmallcheckpointrequested",
   "storageNaturalTimer": "Actual first natural trigger12:19:46 finished12:19:50; noeligible cache/activeNPMkept; capacityalert2/data15.9GiB; next18:19:58",
-  "rootLatestOriginalForeignProbe": "PASS actual same injection final6sha,9.910s,seq9durable/rootprefix/zeroIO18,foreignbytesinodeexact,nextManagerMutationStopped true"
+  "rootLatestOriginalForeignProbe": "PASS actual same injection final6sha,9.910s,seq9durable/rootprefix/zeroIO18,foreignbytesinodeexact,nextManagerMutationStopped true",
+  "B4": "Root/Pi954590/independentCloudb2ccec all ACCEPT_NARROW,9c4e transaction; rootselected6+31+2 PASS sourceStable; pins36/507updated",
+  "stagingM1": "Actual boundedwindow read failedSSH banner; noM1service observation. StartAPI0; stopwaiting timedoutSTOPPING, later nativeTERMINATED04:34:44; exactephemeralkeyCASremoved04:35,otherkeys preserved"
 }
