@@ -263,6 +263,59 @@ cd /tmp && setpriv --reuid=1001 --regid=1002 --clear-groups env -i PATH=/usr/bin
 - **chain 繼承例**（`q2-chain.log`）：`ObserverChainTypedTests test_r3_resume_wrong_unit_refused_before_start`，Ran 1，OK，exit 0。
 - **同 source 的其他 suite：** capture 33、systemd 33、manager 55，全部 OK。
 
-## 8. 最終整合 matrix
+## 8. 最終整合 matrix（4c2679b，凍結 source）
 
-本修正 commit 後的 bytes 凍結，同一 source 只跑一次完整 matrix，結果補於下。
+### 8.1 Source 與執行
+
+- **HEAD** `4c2679bf4c293beb28d955190b6c3f3f8bd0e48d`，tree `c1533ae0ce9924663040dd922b9b3bfcf1ddb7e4`。
+- **source6：**
+  - adapter `8cd7f308eabb3c90ee7f0e45ea223ed5afebced700ec17ffc5f394bc3176386c`
+  - transaction `2f8e0840cbf76ab83572e64ac9582af488acb8a16db7552e1f4c22e01cd3592e`
+  - systemd `b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5`
+  - capture `907a9d540575e16c2a0d7eaced62087233380392d0e094f75e1fdb36ad200e65`
+  - entry `0ac17a54…`（未改）
+  - trust `2bf1dedf…`（未改）
+
+  全部 native 與 test 檔的 SHA 見 `raw/matrix-4c2679b/source-and-test-sha256.txt`。
+- **執行。** 20 個 suite 同時以 `/srv/p3/run.sh <dir> <file>` 跑，即 owner uid1001／gid1002、`--clear-groups`、`env -i`、`python3 -I -B`。跑前後 SOURCE_STABLE。raw log 在 `raw/matrix-4c2679b/`，總表為 `summary.txt`。所有 suite 都是 0 skip。
+
+### 8.2 結果
+
+| suite | exit | ran | 結果 |
+|---|---|---|---|
+| adapter | 0 | 25 | OK |
+| backup_streaming | 1 | 2 | **1 ERROR `LEASE_KERNEL_LOCK_IDENTITY`**（見 §8.3） |
+| capture | 0 | 33 | OK |
+| ci | 0 | 112 | OK |
+| ff_canonical | 0 | 3 | OK |
+| git_ff | 0 | 9 | OK |
+| git_undo | 0 | 3 | OK |
+| manager | 0 | 55 | OK |
+| marker_git | 0 | 5 | OK |
+| owned_lease | 0 | 2 | OK |
+| owner_observer | 0 | 21 | OK |
+| reload_backend | 0 | 17 | OK |
+| restore_canonical | 0 | 22 | OK |
+| systemd | 0 | 33 | OK |
+| trust | 0 | 26 | OK |
+| **typed_restore_canonical** | 0 | **72** | **OK**（1104.674s） |
+| retire_activation | 1 | 14 | NativePrivate 1 FAIL（環境：需真 root→owner＋user manager） |
+| transaction | 1 | 31 | `test_10` 缺 Node（環境） |
+| unit_load | 1 | 11 | NativePrivate 1 FAIL（環境） |
+| unit_reference | 1 | 18 | NativePrivate 1 FAIL（環境） |
+
+### 8.3 backup_streaming 的 `LEASE_KERNEL_LOCK_IDENTITY`（既有 production 行為，fail-closed）
+
+此錯誤只在 20 個 suite 並行時出現。之前三次並行 matrix 都 OK。
+
+**證據**（raw 在 `raw/lock-race/`）：
+- **單獨重跑同一 source：** 3/3 OK（`alone-run1..3.log`）。
+- **另以 `churn.py` 製造負載：** 12 個程序持有並反覆 flock，使 `/proc/locks` 由 49 B 增至約 37 KB。再跑 6 次，**1/6 重現**同一 `LEASE_KERNEL_LOCK_IDENTITY`（`churn-run1..6.log`）。
+
+**判斷（推論，未對 kernel 做進一步驗證）。**
+- `native_transaction.py::_OwnedLease._kernel_lock` 以 `Path('/proc/locks').read_text()` 讀取，然後要求本 pid＋inode 的列恰好 1 列。
+- `/proc/locks` 是 seq_file。檔案超過一次讀取的 chunk 時，會分多次 `read()`；其他程序在兩次讀取之間增刪 lock，可能讓本程序那一列被跳過或重複，結果就是拒絕。
+- 這段程式不在本分支任何差分內：transaction 自 base 起即為 `2f8e0840…`。它的行為是拒絕（HELD），不會放行，所以不是安全缺口。但在多程序 lock 頻繁的主機上會造成可用性上的誤拒。
+- 依指示 source6 本步凍結，我**沒有修改**。建議另開小工單：以單一 syscall 讀足 `/proc/locks`，或同一快照重讀兩次一致才採用。要不要修、怎麼修，由 root／owner 決定。
+
+**本矩陣不宣稱：** native C1 正例、PROPS12、loaded Environment、approved baseline、GC foreign ABA、M2、CI、deploy、repin。`nativeAllowed`／formal 仍為 false。
