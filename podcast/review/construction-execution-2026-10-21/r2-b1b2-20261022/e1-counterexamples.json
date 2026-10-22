@@ -1,0 +1,94 @@
+{
+  "sourceHead": "c24930c78e355c84d5fddee9f6426f087e17e095",
+  "tier": "ACTUAL_SESSION_BACKEND_AND_HELPER_SYNTHETIC_MANAGER",
+  "formal": false,
+  "source": {
+    "native_adapter.py": "8cddcc2880636f34a8527df7ce2ff1e58459be8b0c5e2e11bdfd50388e1f50fa",
+    "native_transaction.py": "2f8e0840cbf76ab83572e64ac9582af488acb8a16db7552e1f4c22e01cd3592e",
+    "native_systemd.py": "67f72bcf009f0b7ce89289fa78c1c072e324fc700f48a97d03a06690ab02e5a2",
+    "native_capture.py": "03c019699145cfb58bcc3e810a9ae681e168f902c5cae537f5910f19afba11f4"
+  },
+  "B1": {
+    "approvedUnit": "jcv-podcast-recording-preflight.timer",
+    "wrongUnit": "jcv-podcast-postclose.timer",
+    "injected": true,
+    "callsBeforeTamper": 0,
+    "result": {
+      "status": "HELD_REQUIRES_OWNER",
+      "transaction": "343b827389556f90766a1e858c11ce36eed755e45e3e0e17188124dbd21f3561"
+    },
+    "calls": [],
+    "wrongUnitRefSent": false,
+    "productionExceptions": [
+      [
+        "native_adapter.py",
+        9,
+        "need",
+        "REFERENCE_AUTHORITY_INVALID"
+      ],
+      [
+        "native_adapter.py",
+        309,
+        "check_intent",
+        "REFERENCE_AUTHORITY_INVALID"
+      ],
+      [
+        "native_transaction.py",
+        2665,
+        "step",
+        "REFERENCE_AUTHORITY_INVALID"
+      ],
+      [
+        "native_adapter.py",
+        622,
+        "execute",
+        "REFERENCE_AUTHORITY_INVALID"
+      ],
+      [
+        "native_transaction.py",
+        2216,
+        "_load_native_witnesses",
+        "NATIVE_WITNESS_MISSING"
+      ],
+      [
+        "native_transaction.py",
+        3130,
+        "_verified_history",
+        "NATIVE_WITNESS_MISSING"
+      ],
+      [
+        "native_adapter.py",
+        542,
+        "_restore_history",
+        "NATIVE_WITNESS_MISSING"
+      ],
+      [
+        "native_adapter.py",
+        599,
+        "_recover",
+        "NATIVE_WITNESS_MISSING"
+      ]
+    ],
+    "pass": true
+  },
+  "B2": [
+    {
+      "gc": false,
+      "deadline": 2.0,
+      "jobsReads": 3,
+      "unrefSentAt": [],
+      "refusal": "AUTHORITY_EXPIRED",
+      "pass": true
+    },
+    {
+      "gc": true,
+      "deadline": 2.0,
+      "jobsReads": 3,
+      "unrefSentAt": [],
+      "refusal": "AUTHORITY_EXPIRED",
+      "pass": true
+    }
+  ],
+  "sourceStable": true,
+  "allPass": true
+}

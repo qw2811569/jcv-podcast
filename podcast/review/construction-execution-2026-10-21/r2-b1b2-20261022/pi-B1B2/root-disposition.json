@@ -1,0 +1,18 @@
+{
+  "verdict": "ACCEPT_NARROW_B1_B2_SOURCE_WITH_FINAL_INTEGRATED_MATRIX_PENDING",
+  "piReportSha256": "f79a44c146161f62d560ecb590e87f4ee85a5d9c340fd8c96ad011910ba6b305",
+  "piReceipt": "/home/chenkuichen/app/test/.tmp/pi-tasks/p3-r2-B1B2-source-review-20261022/20261022T024120Z-c6bc8c/receipt.json",
+  "rootOriginalTyped22": {
+    "exit": 0,
+    "ran": 22,
+    "skip": 0,
+    "sourceStable": true,
+    "seconds": 823.862
+  },
+  "rootNew38Matrix": "pending final integrated source; no fabricated root 38 PASS",
+  "R3ActualWrongTimerStart": true,
+  "C1OwnerApproved": "B3-MANAGER-ABSENCE-20261022",
+  "E1AndC1AndR3NotAccepted": true,
+  "pinsRepinned": false,
+  "wholeB3Accepted": false
+}

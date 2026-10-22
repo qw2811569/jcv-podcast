@@ -7,6 +7,10 @@
 checkpoint `778dc54` 已取入隔離 WIP 並推送 `d06109f`。root 同點 B1 錯目標反例及 B2 GC／non-GC 期限反例全轉綠：第一個錯誤 Ref／Unref 前拒絕；原 foreign-runtime 仍 durable file outcome seq9、root HELD prefix replay／zeroIO18、foreign bytes/inode exact、後續 manager calls=[]。adapter25／transaction31／reference pure17通過；原 full apply→COMMITTED→fresh restore→RESTORED 單正例80.220秒通、原斷言保持。這是 checkpoint 窄驗證，不代 final consumer 矩陣或 Pi source 接受。[同點反例](r2-b1b2-20261022/checkpoint-1-counterexamples.json)、[原保護](r2-b1b2-20261022/T1-final-unit-boundary.json)、[完整正例](r2-b1b2-20261022/checkpoint-full-positive.json)。
 
 Pi 已回收 [C1可行性審核](r2-b1b2-20261022/pi-C1-assessment/C1-assessment.md)：本人已採用「設定已寫好、尚未載入」的中間狀態表示，裁示 `B3-MANAGER-ABSENCE-20261022`，[原話與邊界](r2-b1b2-20261022/owner-decision-manager-absence.json)已保存；[具體 C1 工單](r2-b1b2-20261022/C1-work-order.md)已交同一 Claude 雲端，先保存 B1/B2／E1 結果後分支實作，每步檢查與通過才往下的規則保留。另個 not-found stub 被誤列 Environment 而 CHILD_FAILURE 的 source bug，root 已真重現並獨立交 Claude 窄修；不是新 schema 或政策需求。[E1 工單](r2-b1b2-20261022/E1-work-order.md)、[原反例](r2-b1b2-20261022/observer-stub-before.json)。其餘工程／測試仍持續；正式 baseline 尚未觀察，不能宣稱無效。
+
+B1/B2 exact `b480fa1` 已獲 [Pi spec compliance／task quality 窄接受](r2-b1b2-20261022/pi-B1B2/review.md)；root 原 typed22 最終 exit0／0skip，823.862秒，六個 production before/after exact。[原始收據](r2-b1b2-20261022/checkpoint-typed-receipt.json)。Cloud 新增16案後的38案為作者已跑結果；root 最後整合版完整矩陣仍待跑，不把舊22冒成新38。E1 `e036bf9` 已回收並由 root 在原 observer→parent consumer 注入點轉綠、owner observer13全通；原 B1/B2 同點也保持零錯誤 Ref／Unref。[E1原反例轉綠](r2-b1b2-20261022/observer-stub-after.json)、[13案](r2-b1b2-20261022/E1-receipt.json)、[B1/B2回歸](r2-b1b2-20261022/e1-counterexamples.json)。E1另待最後Pi差分接受。
+
+root 沿實際 timer consumer 另重現 R3：action批准 recording-preflight resume，backend timerSpec一致改postclose後，真consumer先送StartUnit(postclose)，到after-Boundary才 FULL_CAPTURE_DRIFT。[原RED](r2-b1b2-20261022/timer-authority-before.json)、[精確R3工單](r2-b1b2-20261022/R3-timer-work-order.md)已交同Cloud修正；這是原有程式缺口，非B1差分引入，不以B1窄接受掩蓋。C1已批准的觀察修正同時接續；沒有自行停工／改gate／重pin或部署。
 <!-- R2-B1B2-RESUME-20261022-END -->
 
 <!-- R2-COMPLETION-20261022-BEGIN -->
