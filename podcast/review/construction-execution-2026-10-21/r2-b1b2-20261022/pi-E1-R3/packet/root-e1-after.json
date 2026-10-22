@@ -1,0 +1,24 @@
+{
+  "tier": "SYNTHETIC_OBSERVER_TO_ACTUAL_PARENT_PROOF_CONSUMER",
+  "formal": false,
+  "sourceSha256": "67f72bcf009f0b7ce89289fa78c1c072e324fc700f48a97d03a06690ab02e5a2",
+  "unit": "jcv-podcast-transient.timer",
+  "row": {
+    "LoadState": "not-found",
+    "ActiveState": "inactive",
+    "SubState": "dead",
+    "UnitFileState": "",
+    "MainPID": "",
+    "ControlGroup": "",
+    "FragmentPath": "",
+    "DropInPaths": "",
+    "InvocationID": "",
+    "Result": "success",
+    "LastTriggerUSec": "",
+    "NextElapseUSecRealtime": ""
+  },
+  "environment": {},
+  "refusal": null,
+  "managerMutations": [],
+  "pass": true
+}

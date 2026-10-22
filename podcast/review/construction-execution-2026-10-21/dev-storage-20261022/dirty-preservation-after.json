@@ -1,0 +1,491 @@
+{
+  "at": "2026-10-22T03:23:10.161279+00:00",
+  "mainHead": "0fc991e5bb5d517f790adc12b54345b51a86b205",
+  "dirtyAndReceipt": {
+    "AGENTS.md": {
+      "exact": true,
+      "expected": {
+        "sha256": "be9c77cc8127d6c36028f7600aab23c67a047a1ce12fd4b0560a2ba1f5d354f9",
+        "dev": 2049,
+        "ino": 8185228,
+        "mode": 436,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 1941
+      },
+      "actual": {
+        "sha256": "be9c77cc8127d6c36028f7600aab23c67a047a1ce12fd4b0560a2ba1f5d354f9",
+        "dev": 2049,
+        "ino": 8185228,
+        "mode": 436,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 1941
+      }
+    },
+    "CLAUDE.md": {
+      "exact": true,
+      "expected": {
+        "sha256": "be9c77cc8127d6c36028f7600aab23c67a047a1ce12fd4b0560a2ba1f5d354f9",
+        "dev": 2049,
+        "ino": 8185229,
+        "mode": 436,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 1941
+      },
+      "actual": {
+        "sha256": "be9c77cc8127d6c36028f7600aab23c67a047a1ce12fd4b0560a2ba1f5d354f9",
+        "dev": 2049,
+        "ino": 8185229,
+        "mode": 436,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 1941
+      }
+    },
+    "README.md": {
+      "exact": true,
+      "expected": {
+        "sha256": "94b6d4f1aac5afb4fded0fdd0028cc957821eb74efa20be60d7326b15e2c91c8",
+        "dev": 2049,
+        "ino": 8185267,
+        "mode": 436,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 3670
+      },
+      "actual": {
+        "sha256": "94b6d4f1aac5afb4fded0fdd0028cc957821eb74efa20be60d7326b15e2c91c8",
+        "dev": 2049,
+        "ino": 8185267,
+        "mode": 436,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 3670
+      }
+    },
+    "deploy/vm-runtime-manifest.json": {
+      "exact": true,
+      "expected": {
+        "sha256": "32541cf80b93b632ec1253f55a86e00751649438173813d3afcb8b5b5993aae8",
+        "dev": 2049,
+        "ino": 8182876,
+        "mode": 436,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 55533
+      },
+      "actual": {
+        "sha256": "32541cf80b93b632ec1253f55a86e00751649438173813d3afcb8b5b5993aae8",
+        "dev": 2049,
+        "ino": 8182876,
+        "mode": 436,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 55533
+      }
+    },
+    "podcast/data/industry-map-series-state.json": {
+      "exact": true,
+      "expected": {
+        "sha256": "7a2ab8deccacf75658142b35459e392685569d9aa2aa91d933a164945981f4d9",
+        "dev": 2049,
+        "ino": 8150342,
+        "mode": 384,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 14879
+      },
+      "actual": {
+        "sha256": "7a2ab8deccacf75658142b35459e392685569d9aa2aa91d933a164945981f4d9",
+        "dev": 2049,
+        "ino": 8150342,
+        "mode": 384,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 14879
+      }
+    },
+    "podcast/data/shared-research/latest.json": {
+      "exact": true,
+      "expected": {
+        "sha256": "8f72e4827a2859c8ab0e2255588c5668eb9299a7553f568e54009c0bac5e9f65",
+        "dev": 2049,
+        "ino": 8150021,
+        "mode": 384,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 143323
+      },
+      "actual": {
+        "sha256": "8f72e4827a2859c8ab0e2255588c5668eb9299a7553f568e54009c0bac5e9f65",
+        "dev": 2049,
+        "ino": 8150021,
+        "mode": 384,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 143323
+      }
+    },
+    "podcast/data/shared-research/publish-receipt.json": {
+      "exact": true,
+      "expected": {
+        "sha256": "24346345a3dc990238425149de24625103caca70d9b95987d27bd5204b3f2272",
+        "dev": 2049,
+        "ino": 8150022,
+        "mode": 384,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 314
+      },
+      "actual": {
+        "sha256": "24346345a3dc990238425149de24625103caca70d9b95987d27bd5204b3f2272",
+        "dev": 2049,
+        "ino": 8150022,
+        "mode": 384,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 314
+      }
+    },
+    "podcast/data/strategy-evaluation/a3-a2-issuance-cache.json": {
+      "exact": true,
+      "expected": {
+        "sha256": "e31ea3287f1613aceb5e346c91d7c3b2fd124b9254db1559ba7b006be2b966ef",
+        "dev": 2049,
+        "ino": 8150010,
+        "mode": 384,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 10684
+      },
+      "actual": {
+        "sha256": "e31ea3287f1613aceb5e346c91d7c3b2fd124b9254db1559ba7b006be2b966ef",
+        "dev": 2049,
+        "ino": 8150010,
+        "mode": 384,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 10684
+      }
+    },
+    "podcast/data/strategy-evaluation/issuance-cache.json": {
+      "exact": true,
+      "expected": {
+        "sha256": "95fac3d39d3f71bf5d667fd0eefca0712b7c3d781212341edac7f7b46373dd95",
+        "dev": 2049,
+        "ino": 8150008,
+        "mode": 384,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 1421
+      },
+      "actual": {
+        "sha256": "95fac3d39d3f71bf5d667fd0eefca0712b7c3d781212341edac7f7b46373dd95",
+        "dev": 2049,
+        "ino": 8150008,
+        "mode": 384,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 1421
+      }
+    },
+    "podcast/data/strategy-evaluation/strategy-evaluation-report.json": {
+      "exact": true,
+      "expected": {
+        "sha256": "125bddd9783961e35cd72993aa4d7542e6c9222192aa1d522d48cfb26c7e3b62",
+        "dev": 2049,
+        "ino": 8150002,
+        "mode": 384,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 1137
+      },
+      "actual": {
+        "sha256": "125bddd9783961e35cd72993aa4d7542e6c9222192aa1d522d48cfb26c7e3b62",
+        "dev": 2049,
+        "ino": 8150002,
+        "mode": 384,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 1137
+      }
+    },
+    "podcast/editorial-method.md": {
+      "exact": true,
+      "expected": {
+        "sha256": "beb33efd0d059063728616b56c44dabdc62629678291f3ef0a5a9e8f143f6c68",
+        "dev": 2049,
+        "ino": 8179446,
+        "mode": 436,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 32926
+      },
+      "actual": {
+        "sha256": "beb33efd0d059063728616b56c44dabdc62629678291f3ef0a5a9e8f143f6c68",
+        "dev": 2049,
+        "ino": 8179446,
+        "mode": 436,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 32926
+      }
+    },
+    "podcast/ep-planning-checklist.md": {
+      "exact": true,
+      "expected": {
+        "sha256": "9c0508e3479a8e389154f281eeb331deb223219ed839f7e005379490c6a52001",
+        "dev": 2049,
+        "ino": 8132396,
+        "mode": 420,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 83199
+      },
+      "actual": {
+        "sha256": "9c0508e3479a8e389154f281eeb331deb223219ed839f7e005379490c6a52001",
+        "dev": 2049,
+        "ino": 8132396,
+        "mode": 420,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 83199
+      }
+    },
+    "podcast/episode-registry.json": {
+      "exact": true,
+      "expected": {
+        "sha256": "33d91141d65bbcd0a39cd512e49c9b79b433dd2634fd3a9d87fa5cab1e42008e",
+        "dev": 2049,
+        "ino": 8150651,
+        "mode": 384,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 7593
+      },
+      "actual": {
+        "sha256": "33d91141d65bbcd0a39cd512e49c9b79b433dd2634fd3a9d87fa5cab1e42008e",
+        "dev": 2049,
+        "ino": 8150651,
+        "mode": 384,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 7593
+      }
+    },
+    "podcast/holdings-disclosure-ledger.json": {
+      "exact": true,
+      "expected": {
+        "sha256": "7f400b63377f83c405b52addae00f428faa9626357e3af85bc465e5868edf193",
+        "dev": 2049,
+        "ino": 8182239,
+        "mode": 420,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 10650
+      },
+      "actual": {
+        "sha256": "7f400b63377f83c405b52addae00f428faa9626357e3af85bc465e5868edf193",
+        "dev": 2049,
+        "ino": 8182239,
+        "mode": 420,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 10650
+      }
+    },
+    "podcast/review/imap-ep63-wiring-2026-10-13/p4-answers-20261013.md": {
+      "exact": true,
+      "expected": {
+        "sha256": "090cbcd86df32ea80e1daaef5187dfda157d85347c9d659ec3f02ef3a70ce987",
+        "dev": 2049,
+        "ino": 8434484,
+        "mode": 436,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 1936
+      },
+      "actual": {
+        "sha256": "090cbcd86df32ea80e1daaef5187dfda157d85347c9d659ec3f02ef3a70ce987",
+        "dev": 2049,
+        "ino": 8434484,
+        "mode": 436,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 1936
+      }
+    },
+    "podcast/tools/asr-fixes.json": {
+      "exact": true,
+      "expected": {
+        "sha256": "6347945ab4cd4124f6137ead0abbfdbe38977809d18a04699f0e5d67f390e57e",
+        "dev": 2049,
+        "ino": 8182446,
+        "mode": 420,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 80752
+      },
+      "actual": {
+        "sha256": "6347945ab4cd4124f6137ead0abbfdbe38977809d18a04699f0e5d67f390e57e",
+        "dev": 2049,
+        "ino": 8182446,
+        "mode": 420,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 80752
+      }
+    },
+    "podcast/tools/gen-sector-card.mjs": {
+      "exact": true,
+      "expected": {
+        "sha256": "17ef4737c99681262c87b0b5275616e569cdac47e38555465eaa3383d0627ce1",
+        "dev": 2049,
+        "ino": 8150262,
+        "mode": 420,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 60870
+      },
+      "actual": {
+        "sha256": "17ef4737c99681262c87b0b5275616e569cdac47e38555465eaa3383d0627ce1",
+        "dev": 2049,
+        "ino": 8150262,
+        "mode": 420,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 60870
+      }
+    },
+    "podcast/tools/run-podcast-delivery-job.mjs": {
+      "exact": true,
+      "expected": {
+        "sha256": "08eaa577edae2133495a4e0157c88f4fc3ffc3ffddcd80aca00a88c6e5abf855",
+        "dev": 2049,
+        "ino": 8182879,
+        "mode": 420,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 87229
+      },
+      "actual": {
+        "sha256": "08eaa577edae2133495a4e0157c88f4fc3ffc3ffddcd80aca00a88c6e5abf855",
+        "dev": 2049,
+        "ino": 8182879,
+        "mode": 420,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 87229
+      }
+    },
+    "podcast/wednesday-artifact.md": {
+      "exact": true,
+      "expected": {
+        "sha256": "87fceff3dc898c71b425446a7d39057a8a681f304209d294d27451dfabd47870",
+        "dev": 2049,
+        "ino": 8182964,
+        "mode": 384,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 24467
+      },
+      "actual": {
+        "sha256": "87fceff3dc898c71b425446a7d39057a8a681f304209d294d27451dfabd47870",
+        "dev": 2049,
+        "ino": 8182964,
+        "mode": 384,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 24467
+      }
+    },
+    "podcast/\u6bcf\u9031\u5c0d\u5e33\u55ae.html": {
+      "exact": true,
+      "expected": {
+        "sha256": "562bbb45dfcbfa113593b08f84e6c46861a910878d02e1324a8b9f88751c1859",
+        "dev": 2049,
+        "ino": 8150076,
+        "mode": 436,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 1052
+      },
+      "actual": {
+        "sha256": "562bbb45dfcbfa113593b08f84e6c46861a910878d02e1324a8b9f88751c1859",
+        "dev": 2049,
+        "ino": 8150076,
+        "mode": 436,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 1052
+      }
+    },
+    "podcast/\u7522\u696d\u5730\u5716/assets/industry-data.generated.js": {
+      "exact": true,
+      "expected": {
+        "sha256": "7dcd4b89d5ef38ecda188821ae64052168abc4510e4b45d3c680eac3ad1015f8",
+        "dev": 2049,
+        "ino": 8183040,
+        "mode": 436,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 219208
+      },
+      "actual": {
+        "sha256": "7dcd4b89d5ef38ecda188821ae64052168abc4510e4b45d3c680eac3ad1015f8",
+        "dev": 2049,
+        "ino": 8183040,
+        "mode": 436,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 219208
+      }
+    },
+    "podcast/\u7522\u696d\u5730\u5716/sources/source-packet.generated.md": {
+      "exact": true,
+      "expected": {
+        "sha256": "06e882a748b47c5d3c6c5773d33f904e4ee219ec2606cabdf799c18e68317a83",
+        "dev": 2049,
+        "ino": 8183567,
+        "mode": 436,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 23846
+      },
+      "actual": {
+        "sha256": "06e882a748b47c5d3c6c5773d33f904e4ee219ec2606cabdf799c18e68317a83",
+        "dev": 2049,
+        "ino": 8183567,
+        "mode": 436,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 23846
+      }
+    },
+    "podcast/review/formal-cutover-2026-10-15/bugfix-operator-decision.md": {
+      "exact": true,
+      "expected": {
+        "sha256": "1a175aa2719caad9b0658507eff9b91d17ee2bda3a9aec91175d7cbdf51d7a90",
+        "dev": 2049,
+        "ino": 8922952,
+        "mode": 436,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 2052
+      },
+      "actual": {
+        "sha256": "1a175aa2719caad9b0658507eff9b91d17ee2bda3a9aec91175d7cbdf51d7a90",
+        "dev": 2049,
+        "ino": 8922952,
+        "mode": 436,
+        "uid": 1001,
+        "gid": 1002,
+        "bytes": 2052
+      }
+    }
+  },
+  "protected": {},
+  "allOriginal23Exact": true
+}

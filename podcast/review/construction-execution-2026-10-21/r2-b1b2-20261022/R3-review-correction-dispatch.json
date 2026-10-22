@@ -1,0 +1,9 @@
+{
+  "startedAt": "2026-10-22T03:19:09.725537+00:00",
+  "at": "2026-10-22T03:19:12.141389+00:00",
+  "session": "session_014ssXXWA8Muu1wDgc3uyMPS",
+  "exit": 0,
+  "briefSha256": "dfad743173f03893e340dd1302ec6b2d114c8a6e8f44bfc73d727c3604753efe",
+  "nativeReply": "{\"ok\":true,\"session_id\":\"session_014ssXXWA8Muu1wDgc3uyMPS\",\"url\":\"https://claude.ai/code/session_014ssXXWA8Muu1wDgc3uyMPS?from=cli&m=0\"}\n",
+  "noLocalInference": true
+}

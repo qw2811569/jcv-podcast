@@ -1,5 +1,8 @@
 # 2026-10-21 P3 施工執行與接續
 
+<!-- DEV-STORAGE-20261022 -->
+**10/22 開發機已清除約5.59GB可重建快取，並啟用每六小時自動清理。** 系統碟剩約29GiB（89%）；資料碟仍約14.5GiB（93%），已加逐筆搬移空間保護及真實失敗回報。[清理報告](dev-storage-20261022/report.md)、[原生收據](dev-storage-20261022/receipt.json)。稿件、工單與驗收原件保留；原施工照常持續。
+
 <!-- R2-B1B2-RESUME-20261022-BEGIN -->
 **施工持續中：兩個已重現的操作檢查缺陷已在 checkpoint 修正，完整測試與 Pi 審查仍在進行。** 程式現在會在送錯目標或超過期限前擋住操作，正常更新與回復正例也通過。以下前輪「封存」記錄保留，並非整體停工。原 B1／B2 在同 consumer／helper 注入點重跑仍真 RED，並未撤回既有反例或放寬驗收。[本次工單](r2-b1b2-20261022/work-order.md)、[修正前原件](r2-b1b2-20261022/before-counterexamples.json)。
 
@@ -10,7 +13,7 @@ Pi 已回收 [C1可行性審核](r2-b1b2-20261022/pi-C1-assessment/C1-assessment
 
 B1/B2 exact `b480fa1` 已獲 [Pi spec compliance／task quality 窄接受](r2-b1b2-20261022/pi-B1B2/review.md)；root 原 typed22 最終 exit0／0skip，823.862秒，六個 production before/after exact。[原始收據](r2-b1b2-20261022/checkpoint-typed-receipt.json)。Cloud 新增16案後的38案為作者已跑結果；root 最後整合版完整矩陣仍待跑，不把舊22冒成新38。E1 `e036bf9` 已回收並由 root 在原 observer→parent consumer 注入點轉綠、owner observer13全通；原 B1/B2 同點也保持零錯誤 Ref／Unref。[E1原反例轉綠](r2-b1b2-20261022/observer-stub-after.json)、[13案](r2-b1b2-20261022/E1-receipt.json)、[B1/B2回歸](r2-b1b2-20261022/e1-counterexamples.json)。E1另待最後Pi差分接受。
 
-root 沿實際 timer consumer 另重現 R3：action批准 recording-preflight resume，backend timerSpec一致改postclose後，真consumer先送StartUnit(postclose)，到after-Boundary才 FULL_CAPTURE_DRIFT。[原RED](r2-b1b2-20261022/timer-authority-before.json)、[精確R3工單](r2-b1b2-20261022/R3-timer-work-order.md)已交同Cloud修正；這是原有程式缺口，非B1差分引入，不以B1窄接受掩蓋。C1已批准的觀察修正同時接續；沒有自行停工／改gate／重pin或部署。
+root 原R3錯timer目標反例已在 `8ce254d` 同source轉綠：`TIMER_AUTHORITY_INVALID`、wrongStartSent=false、注入點後calls=[]。[原RED](r2-b1b2-20261022/timer-authority-before.json)、[同點GREEN](r2-b1b2-20261022/timer-authority-after-r3.json)。但 [Pi exact E1／R3審查](r2-b1b2-20261022/pi-E1-R3/review.md)仍判R3 REVISE：restore decision與sealed effects scope／before仍可能在job後才拒絕；E1則窄接受。這些是靜態finding，新增反例尚待實跑；[具體修正工單](r2-b1b2-20261022/R3-review-correction-work-order.md)已由同一Cloud原生CLI接收。C1已批准觀察修正的 `f7a0059` 已取入隔離WIP，root capture／observer接點正在驗；Cloud補到端consumer。沒有自行停工、放寬gate、重pin或部署。
 <!-- R2-B1B2-RESUME-20261022-END -->
 
 <!-- R2-COMPLETION-20261022-BEGIN -->

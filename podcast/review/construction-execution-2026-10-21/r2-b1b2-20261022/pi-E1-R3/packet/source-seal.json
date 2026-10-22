@@ -1,0 +1,15 @@
+{
+  "base": "b480fa121b74085b205faa0987b692544f6e4dba",
+  "head": "8ce254d011de5fd7cd886f9f505f75f3c504fc3f",
+  "tree": "80d0f37a09bef8dcc6dca012751ba2b680310bda",
+  "sourceHashes": {
+    "native_adapter.py": "5e79aa5387b9b7d53079d0e70305366136d5945efff4618fe8dc5201a72bb605",
+    "native_transaction.py": "2f8e0840cbf76ab83572e64ac9582af488acb8a16db7552e1f4c22e01cd3592e",
+    "native_systemd.py": "67f72bcf009f0b7ce89289fa78c1c072e324fc700f48a97d03a06690ab02e5a2"
+  },
+  "source28AndManifestsUnchanged": true,
+  "rootFinalIntegratedMatrix": "pending C1 final source; no root full43 PASS claimed",
+  "C1ImplementationIncluded": false,
+  "nativeAllowed": false,
+  "formal": false
+}

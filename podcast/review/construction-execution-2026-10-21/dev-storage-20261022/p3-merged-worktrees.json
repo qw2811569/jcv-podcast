@@ -1,0 +1,58 @@
+[
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast-formal",
+    "head": "624412f0d9081872f85e6a1642f440b71e3998ef",
+    "branch": "refs/heads/formal-vm-runtime",
+    "trackedDirty": false,
+    "untrackedCount": 0,
+    "ignoredCount": 0,
+    "gitReturns": [
+      0,
+      0
+    ]
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bug45-20261018",
+    "merged": true,
+    "trackedDirty": true
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bugfix-accepted",
+    "head": "32b393f4a6894af2ea81f4f174fcc44468941e2e",
+    "branch": "refs/heads/fix/p3-bugfix-accepted-20261016",
+    "trackedDirty": false,
+    "untrackedCount": 281,
+    "ignoredCount": 2385,
+    "gitReturns": [
+      0,
+      0
+    ]
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bugfix-batch",
+    "merged": true,
+    "trackedDirty": true
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bugfix-deploy-candidate",
+    "merged": true,
+    "trackedDirty": true
+  },
+  {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/ep64-card-rescue",
+    "head": "8975c2ec121b624331303b0f1fd7dcd2ec23dd00",
+    "branch": "refs/heads/fix/ep64-card-rescue-20261016",
+    "trackedDirty": false,
+    "untrackedCount": 281,
+    "ignoredCount": 2373,
+    "gitReturns": [
+      0,
+      0
+    ]
+  },
+  {
+    "path": "/home/chenkuichen/app/test.worktrees/podcast-review-contract",
+    "merged": true,
+    "trackedDirty": true
+  }
+]

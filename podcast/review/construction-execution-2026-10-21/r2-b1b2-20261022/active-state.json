@@ -1,7 +1,7 @@
 {
-  "at": "2026-10-22T02:34:31.782959+00:00",
+  "at": "2026-10-22T03:25:36.342080+00:00",
   "workContinues": true,
-  "rootWip": "8d80e5f",
+  "rootWip": "8ea5bf7a7c1da7c6631704d39ad6461936501b35; C1 checkpoint merged",
   "cloudCheckpoint": "778dc54dcd1ab1caa25a98269819c8a117b77d3d",
   "actualRootPassed": [
     "same B1 wrong-unit zero Ref",
@@ -15,7 +15,8 @@
     "beforeSubject tamper zero manager calls"
   ],
   "currentlyRunning": {
-    "claudeCloud": "C1 branch active after E1 delivered; R3 concrete wrong timer target task queued; no local inference"
+    "claudeCloud": "C1 f7a0059 checkpoint integrated; C1 end-to-end consumer + R3 Pi correction sent natively in same Cloud session",
+    "root": "C1 checkpoint capture/observer contact suite"
   },
   "pendingRequiredOwnerAnswer": null,
   "piC1ReportApplied": true,
@@ -28,5 +29,19 @@
   "PiB1B2ReviewSession": 16925,
   "rootOriginalTyped22": "PASS22/0skip823.862s, original checkpoint six production SHA exact",
   "E1Root": "PASS observer parent consumer, observer13, B1/B2 samepoint",
-  "R3": "ACTUAL_RED before-side-effect target binding; sourceStable; dispatched"
+  "R3": "Root same-point GREEN: TIMER_AUTHORITY_INVALID, wrongStartSent=false, calls=[], sourceStable",
+  "cloudFinalB1E1": "e036bf93134170dc8446d8de3d85246154706797",
+  "rootActiveTestSessions": [],
+  "rootPiB1B2": "ACCEPT_NARROW_B1_B2 source; final integrated full matrix pending",
+  "rootE1": "same stub observation-parent consumer GREEN; owner_observer13 PASS0skip; original B1/B2 GC+nonGC remain GREEN",
+  "R3ActualCounterexample": "timer-authority-before.json; wrongStartSent=true; SAME actual caller and synthetic manager; no native systemd mutation",
+  "storageMaintenance": "Completed allowlisted cache cleanup5,590,024,192allocated bytes; timer6h enabled,8testsPASS,root29GiB/data14.5GiB; low data capacity remains explicit alert, cold move refused75",
+  "PiE1R3": "Delivered, applied; E1 ACCEPT_NARROW, R3 REVISE decision/effects scope/before. Actual new counterexamples still pending.",
+  "rootC1Checkpoint": {
+    "capture": 33,
+    "ownerObserver": 19,
+    "skip": 0,
+    "allPass": true,
+    "sourceStable": true
+  }
 }

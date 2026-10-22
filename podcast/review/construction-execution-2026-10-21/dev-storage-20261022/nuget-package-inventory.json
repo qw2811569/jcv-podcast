@@ -1,0 +1,2144 @@
+[
+  {
+    "path": "/home/chenkuichen/.nuget/packages/azure.storage.blobs/12.29.2",
+    "bytes": 16572416,
+    "files": 16,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/azure.storage.blobs/12.30.0",
+    "bytes": 16875520,
+    "files": 16,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.security.cryptography.algorithms/4.3.0",
+    "bytes": 1302528,
+    "files": 35,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.host.osx-x64/8.0.31",
+    "bytes": 17547264,
+    "files": 17,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.host.osx-x64/8.0.30",
+    "bytes": 17547264,
+    "files": 17,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.aspnetcore.app.runtime.win-arm64/8.0.31",
+    "bytes": 43888640,
+    "files": 153,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.aspnetcore.app.runtime.win-arm64/8.0.30",
+    "bytes": 43888640,
+    "files": 153,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.text.encoding.extensions/4.0.11-rc2-24027",
+    "bytes": 3809280,
+    "files": 62,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.text.encoding.extensions/4.3.0",
+    "bytes": 3809280,
+    "files": 62,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.memory.data/10.0.3",
+    "bytes": 585728,
+    "files": 23,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.memory.data/10.0.9",
+    "bytes": 585728,
+    "files": 23,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.globalization.extensions/4.3.0",
+    "bytes": 561152,
+    "files": 35,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.appcontext/4.1.0-rc2-24027",
+    "bytes": 339968,
+    "files": 44,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.testplatform.objectmodel/17.14.1",
+    "bytes": 4972544,
+    "files": 93,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.security.cryptography.encoding/4.3.0",
+    "bytes": 593920,
+    "files": 35,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.native.system.io.compression/4.1.0-rc2-24027",
+    "bytes": 61440,
+    "files": 7,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/xunit.assert/2.7.1",
+    "bytes": 1085440,
+    "files": 11,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.reflection.primitives/4.3.0",
+    "bytes": 2355200,
+    "files": 51,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.reflection.primitives/4.0.1-rc2-24027",
+    "bytes": 2355200,
+    "files": 51,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.threading.tasks.extensions/4.0.0-rc2-24027",
+    "bytes": 176128,
+    "files": 11,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.threading.tasks.extensions/4.5.4",
+    "bytes": 311296,
+    "files": 31,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.net.sockets/4.1.0-rc2-24027",
+    "bytes": 835584,
+    "files": 32,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.devtunnels.connections/1.3.60",
+    "bytes": 716800,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.devtunnels.connections/1.3.51",
+    "bytes": 716800,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.identity.client/4.84.2",
+    "bytes": 15826944,
+    "files": 19,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.identity.client/4.83.1",
+    "bytes": 22843392,
+    "files": 19,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.platforms/5.0.0",
+    "bytes": 188416,
+    "files": 12,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.platforms/1.1.1",
+    "bytes": 102400,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.platforms/1.0.1-rc2-24027",
+    "bytes": 73728,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.platforms/1.1.0",
+    "bytes": 73728,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.xml.xdocument/4.0.11-rc2-24027",
+    "bytes": 6066176,
+    "files": 64,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.text.json/10.0.3",
+    "bytes": 10534912,
+    "files": 66,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.text.json/10.0.9",
+    "bytes": 10510336,
+    "files": 66,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.any.system.threading.timer/4.3.0",
+    "bytes": 135168,
+    "files": 20,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/xunit.core/2.7.1",
+    "bytes": 102400,
+    "files": 11,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.bcl.cryptography/10.0.12",
+    "bytes": 4538368,
+    "files": 25,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.bcl.cryptography/10.0.11",
+    "bytes": 4538368,
+    "files": 25,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.any.system.resources.resourcemanager/4.3.0",
+    "bytes": 135168,
+    "files": 21,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.native.system.security.cryptography.apple/4.3.0",
+    "bytes": 61440,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.diagnostics.tracing/4.3.0",
+    "bytes": 4325376,
+    "files": 84,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.diagnostics.tracing/4.1.0-rc2-24027",
+    "bytes": 4288512,
+    "files": 84,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.security.cryptography.x509certificates/4.3.0",
+    "bytes": 5079040,
+    "files": 50,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.serviceprocess.servicecontroller/10.0.3",
+    "bytes": 1224704,
+    "files": 29,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.serviceprocess.servicecontroller/10.0.9",
+    "bytes": 1220608,
+    "files": 29,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.security.cryptography.protecteddata/10.0.11",
+    "bytes": 569344,
+    "files": 29,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.unix.microsoft.win32.primitives/4.3.0",
+    "bytes": 102400,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.text.encodings.web/10.0.3",
+    "bytes": 1982464,
+    "files": 31,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.text.encodings.web/10.0.9",
+    "bytes": 1978368,
+    "files": 31,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.runtime.native/1.0.2-rc2-24027",
+    "bytes": 61440,
+    "files": 7,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.host.osx-arm64/8.0.31",
+    "bytes": 16408576,
+    "files": 17,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.host.osx-arm64/8.0.30",
+    "bytes": 16408576,
+    "files": 17,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.runtime.win-arm64/8.0.31",
+    "bytes": 144146432,
+    "files": 200,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.runtime.win-arm64/8.0.30",
+    "bytes": 143659008,
+    "files": 200,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.threading.channels/10.0.10",
+    "bytes": 1056768,
+    "files": 25,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.win.system.runtime.extensions/4.3.0",
+    "bytes": 401408,
+    "files": 12,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.io.hashing/10.0.3",
+    "bytes": 811008,
+    "files": 23,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.io.hashing/10.0.9",
+    "bytes": 811008,
+    "files": 23,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/castle.core/5.2.1",
+    "bytes": 4214784,
+    "files": 18,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/castle.core/5.1.1",
+    "bytes": 4157440,
+    "files": 18,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/apache.arrow/22.1.0",
+    "bytes": 2211840,
+    "files": 11,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.host.linux-arm64/8.0.31",
+    "bytes": 16429056,
+    "files": 17,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.host.linux-arm64/8.0.30",
+    "bytes": 16429056,
+    "files": 17,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.text.encoding.codepages/10.0.12",
+    "bytes": 10526720,
+    "files": 35,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.text.encoding.codepages/10.0.11",
+    "bytes": 10526720,
+    "files": 35,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.xml.readerwriter/4.0.11-rc2-24027",
+    "bytes": 12431360,
+    "files": 64,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.objectmodel/4.0.12-rc2-24027",
+    "bytes": 2777088,
+    "files": 64,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/azure.storage.common/12.28.0",
+    "bytes": 1826816,
+    "files": 14,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/azure.storage.common/12.29.0",
+    "bytes": 1830912,
+    "files": 14,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.host.linux-arm/8.0.31",
+    "bytes": 11431936,
+    "files": 17,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.host.linux-arm/8.0.30",
+    "bytes": 11431936,
+    "files": 17,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.unix.system.runtime.extensions/4.3.0",
+    "bytes": 176128,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.native.system.net.http/4.3.0",
+    "bytes": 61440,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.any.system.runtime.interopservices/4.3.0",
+    "bytes": 225280,
+    "files": 21,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.osx.10.10-x64.runtime.native.system.security.cryptography.openssl/4.3.0",
+    "bytes": 147456,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.osx.10.10-x64.runtime.native.system.security.cryptography.openssl/4.3.2",
+    "bytes": 147456,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.runtime/1.0.2-rc2-24027",
+    "bytes": 61440,
+    "files": 7,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/newtonsoft.json.bson/1.0.2",
+    "bytes": 745472,
+    "files": 15,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.any.system.collections/4.3.0",
+    "bytes": 360448,
+    "files": 21,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/moq/4.21.0",
+    "bytes": 1978368,
+    "files": 11,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/moq/4.20.72",
+    "bytes": 1929216,
+    "files": 11,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.console/4.0.0-rc2-24027",
+    "bytes": 614400,
+    "files": 32,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.opensuse.42.1-x64.runtime.native.system.security.cryptography.openssl/4.3.0",
+    "bytes": 167936,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.opensuse.42.1-x64.runtime.native.system.security.cryptography.openssl/4.3.2",
+    "bytes": 167936,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.unix.system.net.sockets/4.3.0",
+    "bytes": 368640,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.text.encoding/4.0.11-rc2-24027",
+    "bytes": 3633152,
+    "files": 62,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.text.encoding/4.3.0",
+    "bytes": 3633152,
+    "files": 62,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.extensions.options/10.0.3",
+    "bytes": 2379776,
+    "files": 40,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.extensions.options/10.0.9",
+    "bytes": 2355200,
+    "files": 40,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.reflection.extensions/4.0.1-rc2-24027",
+    "bytes": 1134592,
+    "files": 51,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.runtime.coreclr/1.0.2-rc2-24027",
+    "bytes": 65536,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.any.system.runtime.handles/4.3.0",
+    "bytes": 98304,
+    "files": 17,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.io.filesystem.primitives/4.3.0",
+    "bytes": 368640,
+    "files": 33,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.io.filesystem.primitives/4.0.1-rc2-24027",
+    "bytes": 368640,
+    "files": 33,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.io.filesystem.accesscontrol/5.0.0",
+    "bytes": 1720320,
+    "files": 38,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.any.system.io/4.3.0",
+    "bytes": 172032,
+    "files": 21,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.runtime.osx-arm64/8.0.31",
+    "bytes": 127270912,
+    "files": 196,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.runtime.osx-arm64/8.0.30",
+    "bytes": 127270912,
+    "files": 196,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.security.cryptography.primitives/4.3.0",
+    "bytes": 249856,
+    "files": 23,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.net.primitives/4.0.11-rc2-24027",
+    "bytes": 6004736,
+    "files": 73,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.net.primitives/4.3.0",
+    "bytes": 6004736,
+    "files": 73,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.formats.asn1/10.0.12",
+    "bytes": 2289664,
+    "files": 23,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.formats.asn1/10.0.11",
+    "bytes": 2289664,
+    "files": 23,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.rhel.7-x64.runtime.native.system.security.cryptography.openssl/4.3.0",
+    "bytes": 167936,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.rhel.7-x64.runtime.native.system.security.cryptography.openssl/4.3.2",
+    "bytes": 167936,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.win.microsoft.win32.primitives/4.3.0",
+    "bytes": 106496,
+    "files": 10,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/azure.core/1.60.0",
+    "bytes": 10907648,
+    "files": 24,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/azure.core/1.55.0",
+    "bytes": 10690560,
+    "files": 24,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.resources.resourcemanager/4.3.0",
+    "bytes": 413696,
+    "files": 51,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.resources.resourcemanager/4.0.1-rc2-24027",
+    "bytes": 413696,
+    "files": 51,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.visualstudio.validation/17.13.22",
+    "bytes": 1257472,
+    "files": 39,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.runtime.interopservices/4.3.0",
+    "bytes": 23928832,
+    "files": 87,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.runtime.interopservices/4.1.0-rc2-24027",
+    "bytes": 23748608,
+    "files": 84,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.runtime.handles/4.3.0",
+    "bytes": 290816,
+    "files": 32,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.runtime.handles/4.0.1-rc2-24027",
+    "bytes": 290816,
+    "files": 32,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.clientmodel/1.11.0",
+    "bytes": 3248128,
+    "files": 22,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.clientmodel/1.14.0",
+    "bytes": 3440640,
+    "files": 22,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.unix.system.private.uri/4.3.0",
+    "bytes": 245760,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.aspnet.webapi.client/6.0.0",
+    "bytes": 1556480,
+    "files": 13,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.text.regularexpressions/4.3.1",
+    "bytes": 4763648,
+    "files": 78,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.win.system.console/4.3.1",
+    "bytes": 274432,
+    "files": 11,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.linq/4.3.0",
+    "bytes": 6479872,
+    "files": 66,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.linq/4.1.0-rc2-24027",
+    "bytes": 6471680,
+    "files": 66,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.diagnostics.debug/4.0.11-rc2-24027",
+    "bytes": 1310720,
+    "files": 62,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.diagnostics.debug/4.3.0",
+    "bytes": 1310720,
+    "files": 62,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.devtunnels.contracts/1.3.60",
+    "bytes": 557056,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.devtunnels.contracts/1.3.51",
+    "bytes": 557056,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.identitymodel.abstractions/8.14.0",
+    "bytes": 413696,
+    "files": 18,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/xunit.extensibility.core/2.7.1",
+    "bytes": 946176,
+    "files": 14,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/xunit.analyzers/1.12.0",
+    "bytes": 2801664,
+    "files": 17,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.any.system.text.encoding/4.3.0",
+    "bytes": 135168,
+    "files": 20,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.extensions.dependencyinjection.abstractions/10.0.3",
+    "bytes": 2052096,
+    "files": 25,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.extensions.dependencyinjection.abstractions/10.0.9",
+    "bytes": 2052096,
+    "files": 25,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.diagnostics.diagnosticsource/10.0.3",
+    "bytes": 2703360,
+    "files": 22,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.diagnostics.diagnosticsource/10.0.9",
+    "bytes": 2699264,
+    "files": 22,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.diagnostics.diagnosticsource/4.3.0",
+    "bytes": 434176,
+    "files": 15,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.runtime.linux-x64/8.0.31",
+    "bytes": 123912192,
+    "files": 196,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.runtime.linux-x64/8.0.30",
+    "bytes": 123916288,
+    "files": 196,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.globalization/4.0.11-rc2-24027",
+    "bytes": 6688768,
+    "files": 62,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.globalization/4.3.0",
+    "bytes": 6688768,
+    "files": 62,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.host.win-x64/8.0.31",
+    "bytes": 18116608,
+    "files": 22,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.host.win-x64/8.0.30",
+    "bytes": 18067456,
+    "files": 22,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.runtime.linux-arm64/8.0.31",
+    "bytes": 128929792,
+    "files": 196,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.runtime.linux-arm64/8.0.30",
+    "bytes": 128929792,
+    "files": 196,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.threading/4.0.11-rc2-24027",
+    "bytes": 7221248,
+    "files": 65,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.threading/4.3.0",
+    "bytes": 7221248,
+    "files": 65,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.win.system.io.filesystem/4.3.0",
+    "bytes": 487424,
+    "files": 14,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.any.system.globalization.calendars/4.3.0",
+    "bytes": 135168,
+    "files": 18,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.aspnetcore.app.runtime.osx-x64/8.0.31",
+    "bytes": 37756928,
+    "files": 151,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.aspnetcore.app.runtime.osx-x64/8.0.30",
+    "bytes": 37756928,
+    "files": 151,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.collections/4.0.11-rc2-24027",
+    "bytes": 10498048,
+    "files": 62,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.collections/4.3.0",
+    "bytes": 10498048,
+    "files": 62,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.extensions.primitives/10.0.3",
+    "bytes": 1056768,
+    "files": 23,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.extensions.primitives/8.0.0",
+    "bytes": 1040384,
+    "files": 24,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.extensions.primitives/10.0.9",
+    "bytes": 1048576,
+    "files": 23,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.fedora.23-x64.runtime.native.system.security.cryptography.openssl/4.3.0",
+    "bytes": 163840,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.fedora.23-x64.runtime.native.system.security.cryptography.openssl/4.3.2",
+    "bytes": 163840,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.win.system.diagnostics.debug/4.3.0",
+    "bytes": 208896,
+    "files": 15,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.io.compression.zipfile/4.0.1-rc2-24027",
+    "bytes": 675840,
+    "files": 33,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.any.system.globalization/4.3.0",
+    "bytes": 135168,
+    "files": 21,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.security.cryptography.csp/4.3.0",
+    "bytes": 364544,
+    "files": 26,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.security.accesscontrol/5.0.0",
+    "bytes": 5005312,
+    "files": 41,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/xunit/2.7.1",
+    "bytes": 86016,
+    "files": 7,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.aspnetcore.webutilities/8.0.25",
+    "bytes": 409600,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.devtunnels.management/1.3.60",
+    "bytes": 610304,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.devtunnels.management/1.3.51",
+    "bytes": 589824,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.unix.system.net.primitives/4.3.0",
+    "bytes": 479232,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/newtonsoft.json/13.0.3",
+    "bytes": 12976128,
+    "files": 24,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.net.test.sdk/17.14.1",
+    "bytes": 155648,
+    "files": 26,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.globalization.calendars/4.3.0",
+    "bytes": 2314240,
+    "files": 32,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.globalization.calendars/4.0.1-rc2-24027",
+    "bytes": 2314240,
+    "files": 32,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.memory/4.5.5",
+    "bytes": 749568,
+    "files": 17,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.win32.registry/5.0.0",
+    "bytes": 2076672,
+    "files": 38,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.testplatform.testhost/17.14.1",
+    "bytes": 10256384,
+    "files": 64,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.host.win-x86/8.0.31",
+    "bytes": 15740928,
+    "files": 22,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.host.win-x86/8.0.30",
+    "bytes": 15745024,
+    "files": 22,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.buffers/4.3.0",
+    "bytes": 118784,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.buffers/4.0.0-rc2-24027",
+    "bytes": 118784,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.net.http/4.3.4",
+    "bytes": 2060288,
+    "files": 36,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.win32.primitives/4.3.0",
+    "bytes": 221184,
+    "files": 32,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.win32.primitives/4.0.1-rc2-24027",
+    "bytes": 221184,
+    "files": 32,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.native.system.security.cryptography.openssl/4.3.0",
+    "bytes": 61440,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.native.system.security.cryptography.openssl/4.3.2",
+    "bytes": 61440,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.any.system.runtime/4.3.0",
+    "bytes": 180224,
+    "files": 21,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.codecoverage/17.14.1",
+    "bytes": 36691968,
+    "files": 60,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.win.system.net.sockets/4.3.0",
+    "bytes": 663552,
+    "files": 11,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.security.cryptography.cng/5.0.0",
+    "bytes": 5124096,
+    "files": 75,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.runtime.linux-arm/8.0.31",
+    "bytes": 116334592,
+    "files": 196,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.runtime.linux-arm/8.0.30",
+    "bytes": 116334592,
+    "files": 196,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.io.filesystem/4.3.0",
+    "bytes": 3571712,
+    "files": 32,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.io.filesystem/4.0.1-rc2-24027",
+    "bytes": 3571712,
+    "files": 32,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.aspnetcore.app.runtime.linux-arm64/8.0.31",
+    "bytes": 40345600,
+    "files": 151,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.aspnetcore.app.runtime.linux-arm64/8.0.30",
+    "bytes": 40341504,
+    "files": 151,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.unix.system.diagnostics.debug/4.3.0",
+    "bytes": 122880,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.win.system.net.primitives/4.3.0",
+    "bytes": 888832,
+    "files": 11,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.net.http.headers/8.0.25",
+    "bytes": 409600,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.opensuse.13.2-x64.runtime.native.system.security.cryptography.openssl/4.3.0",
+    "bytes": 167936,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.opensuse.13.2-x64.runtime.native.system.security.cryptography.openssl/4.3.2",
+    "bytes": 167936,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.any.system.reflection.primitives/4.3.0",
+    "bytes": 135168,
+    "files": 21,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.ubuntu.16.04-x64.runtime.native.system.security.cryptography.openssl/4.3.0",
+    "bytes": 163840,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.ubuntu.16.04-x64.runtime.native.system.security.cryptography.openssl/4.3.2",
+    "bytes": 163840,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.ubuntu.14.04-x64.runtime.native.system.security.cryptography.openssl/4.3.0",
+    "bytes": 163840,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.ubuntu.14.04-x64.runtime.native.system.security.cryptography.openssl/4.3.2",
+    "bytes": 163840,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.threading.timer/4.0.1-rc2-24027",
+    "bytes": 339968,
+    "files": 49,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.runtime.osx-x64/8.0.31",
+    "bytes": 122093568,
+    "files": 196,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.runtime.osx-x64/8.0.30",
+    "bytes": 122093568,
+    "files": 196,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.aspnetcore.app.runtime.linux-x64/8.0.31",
+    "bytes": 37826560,
+    "files": 151,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.aspnetcore.app.runtime.linux-x64/8.0.30",
+    "bytes": 37822464,
+    "files": 151,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.runtime.numerics/4.3.0",
+    "bytes": 2490368,
+    "files": 51,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.runtime.numerics/4.0.1-rc2-24027",
+    "bytes": 2490368,
+    "files": 51,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.io.compression/4.1.0-rc2-24027",
+    "bytes": 2187264,
+    "files": 64,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.bcl.asyncinterfaces/10.0.3",
+    "bytes": 389120,
+    "files": 17,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.bcl.asyncinterfaces/10.0.9",
+    "bytes": 389120,
+    "files": 17,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.any.system.reflection/4.3.0",
+    "bytes": 135168,
+    "files": 21,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.security.claims/4.3.0",
+    "bytes": 933888,
+    "files": 33,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.security.principal/4.3.0",
+    "bytes": 335872,
+    "files": 53,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.threading.overlapped/4.3.0",
+    "bytes": 593920,
+    "files": 24,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.aspnetcore.app.runtime.win-x64/8.0.31",
+    "bytes": 41111552,
+    "files": 153,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.aspnetcore.app.runtime.win-x64/8.0.30",
+    "bytes": 41111552,
+    "files": 153,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.any.system.threading.tasks/4.3.0",
+    "bytes": 147456,
+    "files": 21,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.windows.apisets/1.0.1-rc2-24027",
+    "bytes": 65536,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.security.cryptography.pkcs/10.0.12",
+    "bytes": 5287936,
+    "files": 30,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.security.cryptography.pkcs/10.0.11",
+    "bytes": 5287936,
+    "files": 30,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.unix.system.console/4.3.1",
+    "bytes": 200704,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/yamldotnet.signed/5.3.0",
+    "bytes": 2187264,
+    "files": 13,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.aspnetcore.app.runtime.win-x86/8.0.31",
+    "bytes": 38064128,
+    "files": 153,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.aspnetcore.app.runtime.win-x86/8.0.30",
+    "bytes": 38064128,
+    "files": 153,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.host.win-arm64/8.0.31",
+    "bytes": 17719296,
+    "files": 22,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.host.win-arm64/8.0.30",
+    "bytes": 17756160,
+    "files": 22,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.reflection.typeextensions/4.7.0",
+    "bytes": 958464,
+    "files": 67,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.reflection/4.3.0",
+    "bytes": 5373952,
+    "files": 75,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.reflection/4.1.0-rc2-24027",
+    "bytes": 5373952,
+    "files": 75,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.threading.tasks/4.0.11-rc2-24027",
+    "bytes": 13565952,
+    "files": 62,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.threading.tasks/4.3.0",
+    "bytes": 13565952,
+    "files": 62,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.devtunnels.ssh.tcp/3.12.42",
+    "bytes": 495616,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.devtunnels.ssh.tcp/3.12.40",
+    "bytes": 495616,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.threading.threadpool/4.3.0",
+    "bytes": 385024,
+    "files": 34,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/xunit.extensibility.execution/2.7.1",
+    "bytes": 1470464,
+    "files": 11,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.debian.8-x64.runtime.native.system.security.cryptography.openssl/4.3.0",
+    "bytes": 167936,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.debian.8-x64.runtime.native.system.security.cryptography.openssl/4.3.2",
+    "bytes": 167936,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.any.system.reflection.extensions/4.3.0",
+    "bytes": 139264,
+    "files": 21,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.net.nameresolution/4.3.0",
+    "bytes": 610304,
+    "files": 36,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.io/4.3.0",
+    "bytes": 9150464,
+    "files": 75,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.io/4.1.0-rc2-24027",
+    "bytes": 9150464,
+    "files": 75,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.collections.concurrent/4.3.0",
+    "bytes": 5058560,
+    "files": 62,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.collections.concurrent/4.0.12-rc2-24027",
+    "bytes": 5058560,
+    "files": 62,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.runtime.interopservices.runtimeinformation/4.0.0-rc2-24027",
+    "bytes": 98304,
+    "files": 20,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.any.system.diagnostics.tools/4.3.0",
+    "bytes": 135168,
+    "files": 21,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.runtime.win-x64/8.0.31",
+    "bytes": 129380352,
+    "files": 196,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.runtime.win-x64/8.0.30",
+    "bytes": 129130496,
+    "files": 196,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.extensions.configuration.abstractions/10.0.3",
+    "bytes": 573440,
+    "files": 23,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.extensions.configuration.abstractions/10.0.9",
+    "bytes": 565248,
+    "files": 23,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.targets/1.0.1-rc2-24027",
+    "bytes": 73728,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.targets/1.1.0",
+    "bytes": 77824,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.targets/1.1.3",
+    "bytes": 102400,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.extensions.fileproviders.abstractions/10.0.3",
+    "bytes": 487424,
+    "files": 23,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.extensions.fileproviders.abstractions/10.0.9",
+    "bytes": 483328,
+    "files": 23,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.runtime.win-x86/8.0.31",
+    "bytes": 120954880,
+    "files": 196,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.netcore.app.runtime.win-x86/8.0.30",
+    "bytes": 120762368,
+    "files": 196,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.io.pipelines/10.0.3",
+    "bytes": 1048576,
+    "files": 23,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.io.pipelines/8.0.0",
+    "bytes": 1019904,
+    "files": 23,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.io.pipelines/10.0.9",
+    "bytes": 1048576,
+    "files": 23,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.extensions.diagnostics.abstractions/10.0.3",
+    "bytes": 655360,
+    "files": 22,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.extensions.diagnostics.abstractions/10.0.9",
+    "bytes": 651264,
+    "files": 22,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.valuetuple/4.5.0",
+    "bytes": 917504,
+    "files": 38,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.aspnetcore.app.runtime.osx-arm64/8.0.31",
+    "bytes": 40288256,
+    "files": 151,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.aspnetcore.app.runtime.osx-arm64/8.0.30",
+    "bytes": 40288256,
+    "files": 151,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.fedora.24-x64.runtime.native.system.security.cryptography.openssl/4.3.0",
+    "bytes": 163840,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.fedora.24-x64.runtime.native.system.security.cryptography.openssl/4.3.2",
+    "bytes": 163840,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.security.cryptography.openssl/4.3.0",
+    "bytes": 225280,
+    "files": 10,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.osx.10.10-x64.runtime.native.system.security.cryptography.apple/4.3.0",
+    "bytes": 77824,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.extensions.logging.abstractions/10.0.3",
+    "bytes": 3026944,
+    "files": 66,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.extensions.logging.abstractions/10.0.9",
+    "bytes": 2990080,
+    "files": 66,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.runtime.extensions/4.3.0",
+    "bytes": 14692352,
+    "files": 75,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.runtime.extensions/4.1.0-rc2-24027",
+    "bytes": 14692352,
+    "files": 75,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.devtunnels.ssh/3.12.42",
+    "bytes": 1454080,
+    "files": 10,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.devtunnels.ssh/3.12.40",
+    "bytes": 1445888,
+    "files": 10,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/netstandard.library/1.5.0-rc2-24027",
+    "bytes": 69632,
+    "files": 7,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/xunit.runner.visualstudio/4.0.0",
+    "bytes": 5033984,
+    "files": 15,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.identity.client.extensions.msal/4.84.2",
+    "bytes": 393216,
+    "files": 10,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.identity.client.extensions.msal/4.83.1",
+    "bytes": 397312,
+    "files": 10,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.diagnostics.eventlog/10.0.3",
+    "bytes": 4931584,
+    "files": 32,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.diagnostics.eventlog/10.0.9",
+    "bytes": 4927488,
+    "files": 32,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.diagnostics.eventlog/6.0.0",
+    "bytes": 2641920,
+    "files": 25,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.diagnostics.tools/4.0.1-rc2-24027",
+    "bytes": 249856,
+    "files": 51,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.private.uri/4.3.0",
+    "bytes": 61440,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.private.uri/4.3.2",
+    "bytes": 77824,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.extensions.hosting.abstractions/10.0.3",
+    "bytes": 1089536,
+    "files": 25,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.extensions.hosting.abstractions/10.0.9",
+    "bytes": 1081344,
+    "files": 25,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.aspnetcore.app.runtime.linux-arm/8.0.31",
+    "bytes": 39297024,
+    "files": 151,
+    "daysSinceLastUseOrChange": 15.51,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/microsoft.aspnetcore.app.runtime.linux-arm/8.0.30",
+    "bytes": 39297024,
+    "files": 151,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.collections.immutable/8.0.0",
+    "bytes": 4837376,
+    "files": 24,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.ubuntu.16.10-x64.runtime.native.system.security.cryptography.openssl/4.3.0",
+    "bytes": 167936,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.ubuntu.16.10-x64.runtime.native.system.security.cryptography.openssl/4.3.2",
+    "bytes": 167936,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.runtime.interopservices.pinvoke/4.0.0-rc2-24027",
+    "bytes": 286720,
+    "files": 20,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.runtime/4.3.0",
+    "bytes": 88227840,
+    "files": 86,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.runtime/4.1.0-rc2-24027",
+    "bytes": 88227840,
+    "files": 86,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.runtime/4.3.1",
+    "bytes": 88244224,
+    "files": 86,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.any.system.text.encoding.extensions/4.3.0",
+    "bytes": 135168,
+    "files": 20,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.unix.system.io.filesystem/4.3.0",
+    "bytes": 204800,
+    "files": 9,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.security.principal.windows/5.0.0",
+    "bytes": 2981888,
+    "files": 49,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.security.principal.windows/4.3.0",
+    "bytes": 1265664,
+    "files": 23,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.native.system/4.3.0",
+    "bytes": 61440,
+    "files": 8,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/system.reflection.metadata/8.0.0",
+    "bytes": 7143424,
+    "files": 24,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/xunit.abstractions/2.0.3",
+    "bytes": 344064,
+    "files": 11,
+    "daysSinceLastUseOrChange": 15.55,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/runtime.any.system.diagnostics.tracing/4.3.0",
+    "bytes": 159744,
+    "files": 21,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  },
+  {
+    "path": "/home/chenkuichen/.nuget/packages/minimatch/2.0.0",
+    "bytes": 77824,
+    "files": 7,
+    "daysSinceLastUseOrChange": 15.56,
+    "marker": true
+  }
+]

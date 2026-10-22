@@ -1,0 +1,16 @@
+test_copy_failure_cannot_be_hidden_by_zero_exit (__main__.Boundary.test_copy_failure_cannot_be_hidden_by_zero_exit) ... FAIL copy old-fixture
+ok
+test_each_cold_copy_keeps_the_reserved_space (__main__.Boundary.test_each_cold_copy_keeps_the_reserved_space) ... {"status": "REFUSED_INSUFFICIENT_COPY_HEADROOM", "source": "/home/chenkuichen/app/test/.tmp/old-fixture", "requiredBytes": 11827937280, "availableBytes": 26843545600, "reserveBytes": 21474836480}
+ok
+test_low_destination_space_prevents_cold_mover_start (__main__.Boundary.test_low_destination_space_prevents_cold_mover_start) ... {"status": "REFUSED_LOW_DESTINATION_SPACE", "availableBytes": 10737418240, "reserveBytes": 21474836480}
+ok
+test_only_expired_cache_deleted_and_dry_run_retains (__main__.Boundary.test_only_expired_cache_deleted_and_dry_run_retains) ... ok
+test_open_file_prevents_cache_cleanup (__main__.Boundary.test_open_file_prevents_cache_cleanup) ... ok
+test_package_is_retained_as_a_whole_if_one_file_is_recent (__main__.Boundary.test_package_is_retained_as_a_whole_if_one_file_is_recent) ... ok
+test_symlink_and_hardlink_do_not_delete_project_file (__main__.Boundary.test_symlink_and_hardlink_do_not_delete_project_file) ... ok
+test_symlink_cache_root_is_refused (__main__.Boundary.test_symlink_cache_root_is_refused) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.218s
+
+OK

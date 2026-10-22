@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-22T03:09:30.845010+00:00",
+  "host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+  "filesystems": {
+    "/": {
+      "totalBytes": 258906374144,
+      "freeBytes": 24388624384,
+      "availableBytes": 24371847168
+    },
+    "/mnt/data": {
+      "totalBytes": 210241560576,
+      "freeBytes": 15583346688,
+      "availableBytes": 15566569472
+    }
+  }
+}

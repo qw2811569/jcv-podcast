@@ -1,0 +1,48 @@
+{
+  "at": "2026-10-22T02:52:13.104674+00:00",
+  "tier": "local-owner-clear-groups; native iff specific test actually invokes native helper",
+  "sourceBefore": {
+    "scripts/friday-operator/native_entry.py": "0ac17a541b0a540ac5d9bbf766b9a3b1b46fc3e885ea9be9bd2cc317aeb5cf00",
+    "scripts/friday-operator/native_transaction.py": "2f8e0840cbf76ab83572e64ac9582af488acb8a16db7552e1f4c22e01cd3592e",
+    "scripts/friday-operator/native_systemd.py": "67f72bcf009f0b7ce89289fa78c1c072e324fc700f48a97d03a06690ab02e5a2",
+    "scripts/friday-operator/native_capture.py": "03c019699145cfb58bcc3e810a9ae681e168f902c5cae537f5910f19afba11f4",
+    "scripts/friday-operator/native_trust.py": "2bf1dedf6bf28460fe56bfc46f6f4b2d256e5b4b475880c68622bb5a4ca4fd0f",
+    "scripts/friday-operator/native_adapter.py": "8cddcc2880636f34a8527df7ce2ff1e58459be8b0c5e2e11bdfd50388e1f50fa"
+  },
+  "sourceAfter": {
+    "scripts/friday-operator/native_entry.py": "0ac17a541b0a540ac5d9bbf766b9a3b1b46fc3e885ea9be9bd2cc317aeb5cf00",
+    "scripts/friday-operator/native_transaction.py": "2f8e0840cbf76ab83572e64ac9582af488acb8a16db7552e1f4c22e01cd3592e",
+    "scripts/friday-operator/native_systemd.py": "67f72bcf009f0b7ce89289fa78c1c072e324fc700f48a97d03a06690ab02e5a2",
+    "scripts/friday-operator/native_capture.py": "03c019699145cfb58bcc3e810a9ae681e168f902c5cae537f5910f19afba11f4",
+    "scripts/friday-operator/native_trust.py": "2bf1dedf6bf28460fe56bfc46f6f4b2d256e5b4b475880c68622bb5a4ca4fd0f",
+    "scripts/friday-operator/native_adapter.py": "8cddcc2880636f34a8527df7ce2ff1e58459be8b0c5e2e11bdfd50388e1f50fa"
+  },
+  "results": [
+    {
+      "file": "test_native_owner_observer.py",
+      "command": [
+        "sudo",
+        "-n",
+        "setpriv",
+        "--reuid=1001",
+        "--regid=1002",
+        "--clear-groups",
+        "/usr/bin/env",
+        "PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_owner_observer.py"
+      ],
+      "startedAt": "2026-10-22T02:52:12.836833+00:00",
+      "seconds": 0.268,
+      "exit": 0,
+      "ran": 13,
+      "skip": 0,
+      "log": "E1-test_native_owner_observer.py.log",
+      "logSha256": "42a727de8aba34602bfb48ddab1ad5abbf25656497e0536f73baef075bc50c0d"
+    }
+  ],
+  "sourceStable": true,
+  "allPass": true
+}
