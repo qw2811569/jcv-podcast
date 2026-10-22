@@ -1,0 +1,145 @@
+{
+ "inputSha256": {
+  "ci-reproduction-input.json": "608648732360d70fbd0dd9a9c40ebe2831b2922e9b7b7e0a215dcf69c135d014",
+  "run-0.json": "cb6567f75328e53400dd5c65b8a00131c2f10b56c595cab66851b7706a68c107",
+  "run-1.json": "c96c7ea4260cc08fe7d9d6499142e7f73426f5add9eb19929530eb0ff5499d2d",
+  "source.json": "2d98bc2c8e145c2260e744092fab54ae41a833ca2abb9a03f5a565febbb70c75"
+ },
+ "label": "SOURCE-DELTA / CI5 same-data regression replay; jobs ran on 3a2; not CI6/native/Gate",
+ "sourceBytes": 841223243,
+ "sourceJsonEqualsLocalGit3a2": true,
+ "sourceRows": 7704,
+ "staged": [
+  {
+   "bytes": 12800,
+   "from": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fifth-native-consumer/input/run-0.json",
+   "path": "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/vault/run-0.json",
+   "sha256": "cb6567f75328e53400dd5c65b8a00131c2f10b56c595cab66851b7706a68c107"
+  },
+  {
+   "bytes": 12814,
+   "from": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fifth-native-consumer/input/run-1.json",
+   "path": "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/vault/run-1.json",
+   "sha256": "c96c7ea4260cc08fe7d9d6499142e7f73426f5add9eb19929530eb0ff5499d2d"
+  },
+  {
+   "bytes": 4450,
+   "from": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fifth-3a2a6d1/119848942179/20261022T144216.097375Z/job.json",
+   "path": "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/vault/job-0/job.json",
+   "sha256": "5f8009885f148e9554b42a567987c800b6d5b2576e01b8c2257358858085afe4"
+  },
+  {
+   "bytes": 3117,
+   "from": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fifth-3a2a6d1/119848941633/20261022T140955.103082Z/job.json",
+   "path": "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/vault/job-1/job.json",
+   "sha256": "83360b4c00f9ea06ecc8d39e784ff82ea602b74ba8dc86ee4b7a66f1d8cdbf99"
+  },
+  {
+   "bytes": 3125,
+   "from": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fifth-3a2a6d1/119848941978/20261022T141934.527651Z/job.json",
+   "path": "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/vault/job-2/job.json",
+   "sha256": "a0df296f799c99bf03cce0eb04bcc8cf277538b7647e2be00b99ab1284a6514a"
+  },
+  {
+   "bytes": 5511,
+   "from": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fifth-3a2a6d1/119848940988/20261022T134957.114146Z/job.json",
+   "path": "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/vault/job-3/job.json",
+   "sha256": "db3dda13a14a986dc90ca5bb810174ca67ec7683a14940000db33dafd8f705ce"
+  },
+  {
+   "bytes": 353,
+   "from": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fifth-3a2a6d1/119848942179/20261022T144216.097375Z/checkout.json",
+   "path": "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/vault/job-0/checkout.json",
+   "sha256": "1f9f1dcb717d5beb42326fe4e72b7c42a4698005bb6330d64a3ac568c12cace3"
+  },
+  {
+   "bytes": 353,
+   "from": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fifth-3a2a6d1/119848941633/20261022T140955.103082Z/checkout.json",
+   "path": "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/vault/job-1/checkout.json",
+   "sha256": "629a827c9f266a9d32529db3c3b53694bdfe644d60e9e3033969ad4f24f1d5b8"
+  },
+  {
+   "bytes": 353,
+   "from": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fifth-3a2a6d1/119848941978/20261022T141934.527651Z/checkout.json",
+   "path": "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/vault/job-2/checkout.json",
+   "sha256": "e876aa2cc6e5ed3913fcb10adfb41242c85505d900b367dcaced51875cc15e9a"
+  },
+  {
+   "bytes": 353,
+   "from": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fifth-3a2a6d1/119848940988/20261022T134957.114146Z/checkout.json",
+   "path": "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/vault/job-3/checkout.json",
+   "sha256": "c01ced85689d9300dedcd76498cc9db315f1f961255c04aa146b29273e7c6ea9"
+  },
+  {
+   "bytes": 2455746,
+   "from": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fifth-3a2a6d1/119848942179/20261022T144216.097375Z/tree.json",
+   "path": "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/vault/job-0/tree.json",
+   "sha256": "3e24299d65d88084388daff8993340c439da6c0491d84a1677e5e0d9436cbd4b"
+  },
+  {
+   "bytes": 2455746,
+   "from": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fifth-3a2a6d1/119848941633/20261022T140955.103082Z/tree.json",
+   "path": "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/vault/job-1/tree.json",
+   "sha256": "bbfc0a9111ab3a8900814f4247878370716454ca9c9803d749267602f7785e44"
+  },
+  {
+   "bytes": 2455746,
+   "from": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fifth-3a2a6d1/119848941978/20261022T141934.527651Z/tree.json",
+   "path": "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/vault/job-2/tree.json",
+   "sha256": "4af5f4d15de979f72be19051946d8ee38e6b03528208a0f696dab4c3f8e0ca56"
+  },
+  {
+   "bytes": 2455746,
+   "from": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fifth-3a2a6d1/119848940988/20261022T134957.114146Z/tree.json",
+   "path": "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/vault/job-3/tree.json",
+   "sha256": "70e6aaac205fe47871d87a468172e6c22f9e56cc3d455e622d3069162256cad0"
+  },
+  {
+   "bytes": 2936838,
+   "from": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fifth-3a2a6d1/119848942179/20261022T144216.097375Z/job.log",
+   "path": "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/vault/job-0/job.log",
+   "sha256": "b44b47795a3cacbcbc9ceaff59e8113ac1179d227d083eba6918aa9621be80df"
+  },
+  {
+   "bytes": 2644179,
+   "from": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fifth-3a2a6d1/119848941633/20261022T140955.103082Z/job.log",
+   "path": "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/vault/job-1/job.log",
+   "sha256": "614c19465bcd551ae2a8cbc7616e5c311979e9fe7da8ed8c62a588f32ab6cab8"
+  },
+  {
+   "bytes": 2519225,
+   "from": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fifth-3a2a6d1/119848941978/20261022T141934.527651Z/job.log",
+   "path": "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/vault/job-2/job.log",
+   "sha256": "68bfd80b06d1435f03130263959d43e3b9c9d04a8c746e1b756050dec8a235da"
+  },
+  {
+   "bytes": 2488884,
+   "from": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-fifth-3a2a6d1/119848940988/20261022T134957.114146Z/job.log",
+   "path": "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/vault/job-3/job.log",
+   "sha256": "84de1ff3bfdd7a6897d69a47814b3d9772f2b4761b4a0fda5069d5d5cd8ee03c"
+  },
+  {
+   "bytes": 7438,
+   "from": "frozen 3a2 git",
+   "path": "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/vault/podcast-ci.yml",
+   "sha256": "84715d8820138209b8cd72fb9ae2ee20f9fe2e0eab845b44b9a6760338e44465"
+  },
+  {
+   "bytes": 13218,
+   "from": "frozen 3a2 git",
+   "path": "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/vault/friday-operator-ci.yml",
+   "sha256": "311807dcbbf0ad55daa74a284cea81da1d6ce466ca105f501177057706098c94"
+  }
+ ],
+ "stagedRefsAllByteExact": 20,
+ "trustSha256": {
+  "after_candidate": "724235d8696298998bd5bbb76dd0dfe4bdf9814f30b3ec7ff59e31fe06c06cf5",
+  "before_a8ab7605": "a8ab76059ee7192b85d708d0e00b6ba70c31a2587eecdc8f9187474964e74b4d"
+ },
+ "uid": 0,
+ "vault": "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/vault",
+ "verifyCi": {
+  "after_candidate": "ACCEPTED_BY_VERIFY_CI",
+  "before_a8ab7605": "REFUSED:CI_JOB_STEP_SOURCE_MISMATCH"
+ }
+}

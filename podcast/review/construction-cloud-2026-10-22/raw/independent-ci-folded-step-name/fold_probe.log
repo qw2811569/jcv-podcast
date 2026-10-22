@@ -1,0 +1,6 @@
+random valid-dialect folded fragments: agree 3000 refused 0
+podcast-ci.yml fast names == PyYAML(first line for literal) True
+podcast-ci.yml friday-cards names == PyYAML(first line for literal) True
+podcast-ci.yml bug45 names == PyYAML(first line for literal) True
+friday-operator-ci.yml friday-operator names == PyYAML(first line for literal) True
+M1 fast body sha a4f3bc885688cf55c1fd851cd833aabb84a57de6c1845bae1ebb6b9abc06de99 == constant True
