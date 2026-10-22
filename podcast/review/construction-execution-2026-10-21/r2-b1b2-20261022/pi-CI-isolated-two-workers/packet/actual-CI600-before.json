@@ -1,0 +1,58 @@
+{
+  "at": "2026-10-22T09:57:39.100325+00:00",
+  "status": "FIRST_ROUND_TERMINAL_REJECTED",
+  "sourceHead": "e35de7d6c688a95e5a614f61f996de4351c81c03",
+  "jobs": [
+    {
+      "id": 119739075550,
+      "name": "fast",
+      "run_id": 39753342262,
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "runner_id": 95,
+      "runner_name": "jcv-ci-1-p3",
+      "started_at": "2026-10-22T09:12:21Z",
+      "completed_at": "2026-10-22T09:27:38Z"
+    },
+    {
+      "id": 119739075877,
+      "name": "bug45",
+      "run_id": 39753342262,
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "runner_id": 97,
+      "runner_name": "jcv-ci-1-p3",
+      "started_at": "2026-10-22T09:30:03Z",
+      "completed_at": "2026-10-22T09:35:47Z"
+    },
+    {
+      "id": 119739075952,
+      "name": "friday-cards",
+      "run_id": 39753342262,
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "success",
+      "runner_id": 98,
+      "runner_name": "jcv-ci-1-p3",
+      "started_at": "2026-10-22T09:36:37Z",
+      "completed_at": "2026-10-22T09:54:29Z"
+    },
+    {
+      "id": 119739075426,
+      "name": "friday-operator",
+      "run_id": 39753342333,
+      "run_attempt": 1,
+      "status": "completed",
+      "conclusion": "failure",
+      "runner_id": 96,
+      "runner_name": "jcv-ci-1-p3",
+      "started_at": "2026-10-22T09:28:19Z",
+      "completed_at": "2026-10-22T09:29:03Z"
+    }
+  ],
+  "sourceBranchMayNowAdvance": true,
+  "wholeCIAccepted": false,
+  "stagingStarted": false
+}

@@ -1,0 +1,7 @@
+{
+  "at": "2026-10-22T10:19:12.100224+00:00",
+  "actualNotOkCountBefore": 34,
+  "actualNotOkCountAfter": 34,
+  "sameFailureNames": true,
+  "scope": "Cloud root/Node22/noChromium environment-failure comparison;not CI green"
+}

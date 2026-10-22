@@ -238,7 +238,8 @@ test('原 core 順序保留、五項去重；兩次 child 各自嚴格環境隔�
       if (tempRoot) assert.equal(thisRoot, tempRoot)
       tempRoot = thisRoot
       assert.equal(file, process.execPath)
-      assert.deepEqual(argv, ['--test', ...expected.filter(file => expectedWith.includes(file) === withWorkspace)])
+      // Literal, not a shared constant: both groups must really ask for two workers.
+      assert.deepEqual(argv, ['--test', '--test-concurrency=2', ...expected.filter(file => expectedWith.includes(file) === withWorkspace)])
       assert.equal(options.cwd, f.repoRoot)
       assert.equal(options.stdio, 'inherit', '兩組原 fail output 必須保留')
       assert.equal(options.shell, false)

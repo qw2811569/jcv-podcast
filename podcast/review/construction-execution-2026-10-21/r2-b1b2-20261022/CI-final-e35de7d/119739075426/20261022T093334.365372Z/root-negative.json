@@ -1,0 +1,23 @@
+{
+  "at": "2026-10-22T09:33:36.407351+00:00",
+  "status": "ACTUAL_CI_JOB_FAILED",
+  "jobId": 119739075426,
+  "runId": 39753342333,
+  "name": "friday-operator",
+  "conclusion": "failure",
+  "head": "e35de7d6c688a95e5a614f61f996de4351c81c03",
+  "runnerId": 96,
+  "runnerName": "jcv-ci-1-p3",
+  "failedSteps": [
+    {
+      "name": "Native P3 runner loaded budget and source",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 5,
+      "started_at": "2026-10-22T09:28:58Z",
+      "completed_at": "2026-10-22T09:28:58Z"
+    }
+  ],
+  "rawLogSha256": "ca16a65b3f4e264bfbdf7e8868a789d59b156a0957699eac8afcc71d75c7e435",
+  "scope": "preserved actual negative; no checkout witness or CI acceptance inferred"
+}

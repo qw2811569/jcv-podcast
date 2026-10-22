@@ -1,0 +1,12 @@
+# tests 192
+# pass 191
+# fail 1
+# cancelled 0
+# skipped 0
+# duration_ms 27557.17779
+# tests 2083
+# pass 2050
+# fail 33
+# cancelled 0
+# skipped 0
+# duration_ms 636196.078381

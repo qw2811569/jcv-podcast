@@ -1,0 +1,50 @@
+{
+  "at": "2026-10-22T10:17:22.497625+00:00",
+  "scope": "controlled local Node24 wire-regression mutants; selected case, not fullCI/suite counts",
+  "sourceRestored": true,
+  "sourceSha256": "1257b53a4a3f6acf531cf90f067e87733454286647514ae22845bd5c2e573452",
+  "rows": [
+    {
+      "name": "drop-flag",
+      "command": [
+        "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+        "--test",
+        "--test-name-pattern=\u539f core \u9806\u5e8f\u4fdd\u7559",
+        "podcast/tools/test-isolated-runtime.test.mjs"
+      ],
+      "sourceSha256": "27796a00670fd472bbebe650b8d7409123afc5fdf1072054511b27902d08ad55",
+      "exit": 1,
+      "logSha256": "aeb362ca506704e667060ee279843f75312b8dfb98fa1450b9b108f367be894b",
+      "metrics": [
+        "\u2716 \u539f core \u9806\u5e8f\u4fdd\u7559\u3001\u4e94\u9805\u53bb\u91cd\uff1b\u5169\u6b21 child \u5404\u81ea\u56b4\u683c\u74b0\u5883\u9694\u96e2 (35.822406ms)",
+        "\u2139 tests 1",
+        "\u2139 pass 0",
+        "\u2139 fail 1",
+        "\u2139 skipped 0",
+        "\u2716 failing tests:",
+        "\u2716 \u539f core \u9806\u5e8f\u4fdd\u7559\u3001\u4e94\u9805\u53bb\u91cd\uff1b\u5169\u6b21 child \u5404\u81ea\u56b4\u683c\u74b0\u5883\u9694\u96e2 (35.822406ms)"
+      ]
+    },
+    {
+      "name": "one-worker",
+      "command": [
+        "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+        "--test",
+        "--test-name-pattern=\u539f core \u9806\u5e8f\u4fdd\u7559",
+        "podcast/tools/test-isolated-runtime.test.mjs"
+      ],
+      "sourceSha256": "4538eecd99dafe05015831c45a74e87bfa42cafc662434045986d02f2d268af3",
+      "exit": 1,
+      "logSha256": "5cf0ac5996acd7ce8a97e43dee4b1a3cfcf67dda0122cf74c69484580e74116a",
+      "metrics": [
+        "\u2716 \u539f core \u9806\u5e8f\u4fdd\u7559\u3001\u4e94\u9805\u53bb\u91cd\uff1b\u5169\u6b21 child \u5404\u81ea\u56b4\u683c\u74b0\u5883\u9694\u96e2 (37.489799ms)",
+        "\u2139 tests 1",
+        "\u2139 pass 0",
+        "\u2139 fail 1",
+        "\u2139 skipped 0",
+        "\u2716 failing tests:",
+        "\u2716 \u539f core \u9806\u5e8f\u4fdd\u7559\u3001\u4e94\u9805\u53bb\u91cd\uff1b\u5169\u6b21 child \u5404\u81ea\u56b4\u683c\u74b0\u5883\u9694\u96e2 (37.489799ms)"
+      ]
+    }
+  ]
+}

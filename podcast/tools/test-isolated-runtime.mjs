@@ -235,7 +235,9 @@ export function runIsolatedRuntime({
         break
       }
       try {
-        const result = runner(process.execPath, ['--test', ...group.selection], {
+        // The P3 runner exposes two CPUs (AllowedCPUs=6-7), where Node's default
+        // (availableParallelism - 1) runs every file serially past the budget.
+        const result = runner(process.execPath, ['--test', '--test-concurrency=2', ...group.selection], {
           cwd: repoRoot, env: isolatedEnvironment({ home, workspace, envFile, guardBin, withWorkspace: group.withWorkspace, env }),
           stdio: 'inherit', shell: false, detached: true,
           timeout: remaining, killSignal: 'SIGKILL',

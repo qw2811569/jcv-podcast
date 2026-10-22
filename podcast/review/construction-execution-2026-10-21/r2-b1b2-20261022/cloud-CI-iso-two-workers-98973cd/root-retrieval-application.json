@@ -1,0 +1,74 @@
+{
+  "cloudCommit": "98973cdf748f1aa269003e78ad90ddc9d817c0ce",
+  "files": [
+    {
+      "sourcePath": "podcast/review/construction-cloud-2026-10-22/CI-isolated-two-workers-fix-report.md",
+      "bytes": 4621,
+      "sha256": "cfc8cb8e08695d86901b5ef36e872a7beb79106de1476282dfbe14305a517324"
+    },
+    {
+      "sourcePath": "podcast/review/construction-cloud-2026-10-22/raw/ci-iso-two-workers/SHA256SUMS",
+      "bytes": 1024,
+      "sha256": "b4fc4c0fb605cb1296a5003d478f7632283bc607742e8a9a9e3637fc32249ea4"
+    },
+    {
+      "sourcePath": "podcast/review/construction-cloud-2026-10-22/raw/ci-iso-two-workers/after/podcast/tools/test-isolated-runtime.mjs",
+      "bytes": 13271,
+      "sha256": "1257b53a4a3f6acf531cf90f067e87733454286647514ae22845bd5c2e573452"
+    },
+    {
+      "sourcePath": "podcast/review/construction-cloud-2026-10-22/raw/ci-iso-two-workers/after/podcast/tools/test-isolated-runtime.test.mjs",
+      "bytes": 39919,
+      "sha256": "439230854519bc755279a39affd084cab91d783466ae668f4e656f72fba01dea"
+    },
+    {
+      "sourcePath": "podcast/review/construction-cloud-2026-10-22/raw/ci-iso-two-workers/entry-run-env-failures.txt",
+      "bytes": 2937,
+      "sha256": "97aaa9b0fd141931c8da67f0f9ba8bcdcb2d4222b34020342faef7292fe1d733"
+    },
+    {
+      "sourcePath": "podcast/review/construction-cloud-2026-10-22/raw/ci-iso-two-workers/entry-run-metrics.txt",
+      "bytes": 192,
+      "sha256": "094e5e9fd61c4ebc0d3ba371069099a358d76200db5a53e8a75c8f57df2b9f0a"
+    },
+    {
+      "sourcePath": "podcast/review/construction-cloud-2026-10-22/raw/ci-iso-two-workers/entry-run.log.gz",
+      "bytes": 118637,
+      "sha256": "f4cbb0a0d9b0891099a451a372d24bcfaf5304b703643fe91b8431dd16f45d51"
+    },
+    {
+      "sourcePath": "podcast/review/construction-cloud-2026-10-22/raw/ci-iso-two-workers/entry-run.meta",
+      "bytes": 128,
+      "sha256": "67e609791369342b31c2ff7e6288f6d1fb0893b4589c636d3ccbc909239a0461"
+    },
+    {
+      "sourcePath": "podcast/review/construction-cloud-2026-10-22/raw/ci-iso-two-workers/entry-run.sh",
+      "bytes": 590,
+      "sha256": "a4e24811c968ac07b940485d99baec2860af91ebb10557b43c8f89d199aaf9d2"
+    },
+    {
+      "sourcePath": "podcast/review/construction-cloud-2026-10-22/raw/ci-iso-two-workers/selection-files.sha",
+      "bytes": 7449,
+      "sha256": "b2d68fff1a5e72ef2bf90297fda9b7827a13f70d4b105f515096f26107fea677"
+    },
+    {
+      "sourcePath": "podcast/review/construction-cloud-2026-10-22/raw/ci-iso-two-workers/source-after-run.sha",
+      "bytes": 296,
+      "sha256": "1296dd9f6ad4e806294ed07ec393a765c24c97340f856e896cf09bbc1edbc79a"
+    },
+    {
+      "sourcePath": "podcast/review/construction-cloud-2026-10-22/raw/ci-iso-two-workers/source-before-run.sha",
+      "bytes": 296,
+      "sha256": "1296dd9f6ad4e806294ed07ec393a765c24c97340f856e896cf09bbc1edbc79a"
+    },
+    {
+      "sourcePath": "podcast/review/construction-cloud-2026-10-22/raw/ci-iso-two-workers/two-file-vs-e35.patch",
+      "bytes": 1889,
+      "sha256": "e6dd7c438f1ac109cd0a95dc1c6b1dc8f36c0cdc08408efd7546641d9454a428"
+    }
+  ],
+  "rawEntryLogSha256": "8308f63d0bdb13d3dc7c24d8aefc870fd9c617a116c006e49bc311cb451065b1",
+  "source6Tests20AndPinsUnchanged": true,
+  "appliedLocalOnly": true,
+  "fullCIAccepted": false
+}

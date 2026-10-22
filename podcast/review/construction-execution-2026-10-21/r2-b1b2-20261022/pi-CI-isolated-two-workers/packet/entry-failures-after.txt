@@ -1,0 +1,34 @@
+not ok 186 - 盤點單檔不可讀不擋 v1 雙簽；之後恢復可讀也不能藉拒簽取得 r2 資格
+not ok 556 - freeze preserves decay status and checker blocks a pure q1 profile
+not ok 559 - 發卡端 baseline：合法契約通過
+not ok 560 - formal 契約不因同集殘留成對 public-issuance 研究檔而改 lane
+not ok 561 - forecast gate：public issuance optional-if-present，card-data 必須 exact bind
+not ok 562 - forecast gate：契約 lane 與 issuance lane 不一致即 BLOCK
+not ok 563 - forecast gate：契約綁到舊 issuance hash 即 BLOCK
+not ok 564 - forecast gate：public issuance/finalization 只出現一份即 BLOCK
+not ok 565 - 發卡端擋下 runner 解析不了的門檻字串
+not ok 566 - 發卡端擋下 -3..+3 這種 runner 拒收的方言
+not ok 567 - 發卡端擋下缺 verdict_if_fired 的 invalidation
+not ok 568 - 發卡端擋下缺 value 的 invalidation 原子
+not ok 569 - 發卡端也驗 evaluation_order 內容，不是只驗有沒有這個欄位
+not ok 570 - 發卡端擋下 evaluation_order 少一步
+not ok 571 - agent 起草的失效線沒有主持人簽核 → BLOCK
+not ok 572 - 沒寫 authored_by → BLOCK（契約要記得住這條線是誰定的）
+not ok 573 - agent 起草 ＋ 完整簽核 → 通過
+not ok 574 - 簽核缺 reviewed_text → BLOCK（措辭改了要看得出來）
+not ok 575 - 簽核後改 atom 的 value → BLOCK（簽核要綁住當下的內容）
+not ok 576 - 簽核日期是未來日 → BLOCK
+not ok 1120 - custom readers cannot write into the repository, including dryrun episodes
+not ok 1144 - EP998 週五休市：CLI 實跑產出四張 1080 PNG、HTML、240 縮圖與收據，輸入與 canonical 不動
+not ok 1145 - EP1000 週一休市、八檔、混合時計：重跑同一份 card-data 得到相同 HTML，既有 review 不被清掉
+not ok 1146 - QA 未過：既有草稿成品 byte 不動、canonical 不出現，失敗現場留在 review dir
+not ok 1150 - 離線渲染：五支 vendor 字型真的載入，Noto 700／900 使用同一 variable face，沒有遠端請求
+not ok 1151 - 瀏覽器故障注入擋下且不動既有成品：低色數但非單一主色
+not ok 1152 - 瀏覽器故障注入擋下且不動既有成品：截圖是空白底色
+not ok 1153 - 瀏覽器故障注入擋下且不動既有成品：卡片沒貼齊截圖框
+not ok 1154 - 瀏覽器故障注入擋下且不動既有成品：字型 CSS 缺失
+not ok 1155 - 瀏覽器故障注入擋下且不動既有成品：卡③少畫一列
+not ok 1156 - 瀏覽器故障注入擋下且不動既有成品：渲染期間 card-data 被改寫
+not ok 1157 - 瀏覽器故障注入擋下且不動既有成品：渲染期間最新研究 revision 出現
+not ok 1158 - 瀏覽器故障注入擋下且不動既有成品：渲染期間 canonical 出現
+not ok 1159 - 渲染中途集資料夾只有輸入：暫存放系統 tmp，中斷也不會留下第二份卡面給 check-card-qa 掃到
