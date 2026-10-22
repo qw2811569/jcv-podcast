@@ -1,0 +1,23 @@
+{
+  "observedAt": "2026-10-22 08:10:07 UTC",
+  "tier": "READONLY_GITHUB_CONNECTOR_PR_METADATA_PROJECTION",
+  "pullRequest": {
+    "url": "https://github.com/qw2811569/jcv-agent-bridge/pull/5",
+    "number": 5,
+    "state": "open",
+    "merged": false,
+    "mergeable": true,
+    "draft": true,
+    "title": "feat(podcast): integrate EP65 phone candidate intake and editing",
+    "base": "migration/standalone-20261007",
+    "base_sha": "481038952608979ef171e4ab70bbb174fc578794",
+    "head": "ep65/phone-r7-default-20261018",
+    "head_sha": "48110ae0e441e1f9e9148e658ce94f13885f709f",
+    "merge_commit_sha": "addc598888bb814b384499b1e07579dbfb4dc760",
+    "updated_at": "2026-10-18T12:03:09Z"
+  },
+  "sameHeadAs0519": true,
+  "externalRepoModified": false,
+  "nativeAcceptanceClaimed": false,
+  "note": "Still draft; installed supervisor/proxy, phone and Notion end-to-end remain separate pending evidence."
+}
