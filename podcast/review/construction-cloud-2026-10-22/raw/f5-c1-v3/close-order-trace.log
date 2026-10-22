@@ -1,0 +1,51 @@
+000 api | close
+001 journal | CLOSE_INTENT | events=0
+002 parent->child | close
+003 bus | drain
+004 bus | drain
+005 bus | jobs
+006 bus | drain
+007 bus | manager_owner
+008 bus | get_unit | jcv-podcast@friday-cards-deadline.service
+009 bus | Properties.Get | Environment
+010 bus | Properties.Get | Refs
+011 bus | jobs
+012 bus | drain
+013 bus | manager_owner
+014 bus | get_unit | jcv-podcast-friday-cards-deadline.timer
+015 bus | get_unit | jcv-podcast-friday-cards-deadline.timer
+016 bus | drain
+017 bus | jobs
+018 child->parent | FENCE
+019 parent | host round (fresh metadata, bootstrap, policy frozen, FDs/inventory, idle audit)
+020 parent | watch armed: 24 watches
+021 parent->child | watch (SCM_RIGHTS: queue + sealed RO map)
+022 child->parent | WATCH_READY
+023 parent->child | unref
+024 bus | jobs
+025 bus | drain
+026 bus | manager_owner
+027 bus | Properties.Get | Refs
+028 bus | drain
+029 child->parent | TAIL
+030 parent | host round (fresh metadata, bootstrap, policy frozen, FDs/inventory, idle audit)
+031 journal | CLOSE_INTENT | events=0
+032 parent->child | commit
+033 bus | drain
+034 bus | unref | jcv-podcast@friday-cards-deadline.service
+035 child->parent | UNREF_SENT
+036 bus | drain
+037 bus | jobs
+038 bus | get_unit | jcv-podcast@friday-cards-deadline.service
+039 bus | drain
+040 bus | jobs
+041 bus | get_unit | jcv-podcast@friday-cards-deadline.service
+042 bus | drain
+043 bus | jobs
+044 bus | drain
+045 bus | manager_owner
+046 child->parent | RELEASED
+047 journal | UNREF_SENT | events=0
+048 journal | RELEASED | events=0
+049 api | close -> | RELEASED
+{"lastBusMethodBeforeUnref": 27, "lastHostRound": 30, "commit": 32, "unref": 34, "unrefCount": 1, "order_ok": true}
