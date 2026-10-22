@@ -1,0 +1,22 @@
+--- after/native_trust.py	2026-10-22 14:54:44.639070573 +0000
++++ correction-after/native_trust.py	2026-10-22 15:13:09.717690923 +0000
+@@ -809,7 +809,7 @@
+             break
+         if indent is None:
+             indent = column
+-        _need(column == indent and not blank and line[column] != "\t" and line == line.rstrip(" \t"),
++        _need(column == indent and not blank and "\t" not in line and line == line.rstrip(" \t"),
+               contracts, "CI_WORKFLOW_FOLDED_DIALECT")
+         lines.append(line[indent:])
+     _need(bool(lines), contracts, "CI_WORKFLOW_FOLDED_DIALECT")
+--- after/test_native_trust.py	2026-10-22 14:54:44.639256339 +0000
++++ correction-after/test_native_trust.py	2026-10-22 15:13:09.719370598 +0000
+@@ -1389,6 +1389,8 @@
+             "inner blank line": "      - run: >-\n          a\n\n          b\n",
+             "leading blank line": "      - run: >-\n\n          a\n",
+             "tab led content": "      - run: >-\n          a\n          \tb\n",
++            "inner tab first content line": "      - run: >-\n          a\tb\n          c\n",
++            "inner tab continuation line": "      - run: >-\n          a\n          b\tc\n",
+             "trailing space": "      - run: >-\n          a \n          b\n",
+             "empty block": "      - run: >-\n        working-directory: x\n",
+             "keep folded": "      - run: >\n          a\n",

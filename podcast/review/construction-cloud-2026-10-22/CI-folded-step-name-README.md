@@ -18,7 +18,8 @@
   1. `run:` 的 block header 只接受單獨成行的 `|` 與 `>-`。其他寫法（`>`、`>+`、`|-`、`>2-`、header 後接註解）一律以 `CI_WORKFLOW_STEP_DIALECT` 拒絕。
   2. 新增 `_folded_plain`，依 YAML 1.2.2 §8.1.3 的 folded 加 strip chomping 解讀，但只支援既有固定 dialect：
      - 所有內容行必須在同一縮排，而且比 key 深；
-     - 內容行的開頭（緊接在縮排之後）或結尾出現 tab 就拒絕；行尾空白、行首或內部空行、更深縮排的行也拒絕。內容**中間**的 tab 原樣保留，不做任何 whitespace 正規化；
+     - 以下是 cb3 版（trust `724235d8`）的行為：內容行的開頭（緊接在縮排之後）或結尾出現 tab 就拒絕；行尾空白、行首或內部空行、更深縮排的行也拒絕。內容**中間**的 tab 原樣保留，不做任何 whitespace 正規化。
+       - **這點已由 Pi B1 判為 blocker，並在 §5 修正為：內容行任何位置有 tab 都拒絕。**
      - 以下兩點是文案澄清，source 沒有改：
        - 縮排位置不深於 key 的行，即使只含 tab，也視為 block 結束。後續的 step 名稱 exact 比對會因此失配而拒收，屬 fail-closed，但 parser 本身不會先拒絕。
        - 空白行分支裡的 tab 檢查實際上走不到。
@@ -96,3 +97,32 @@
 - **pin 會失效：** `native_trust.py` 以 `a8ab7605…` 被 pin 在 `scripts/friday-operator/NATIVE-SOURCE.json` 與 `deploy/vm-runtime-manifest.json`（runtime507）中，所以 candidate 一套用，這兩個 pin 就**必然失效**。依工單，我**沒有** repin，由 Root 審後做 exact repin。
 - `test_native_trust.py` 不在任何 pin 中。SOURCE28 的 original 不含這兩檔。
 - 所有 raw 的 SHA 列在 `raw/ci-folded-step-name/SHA256SUMS`。
+
+## 5. Pi B1 定點修正（本包唯一一次 source correction）
+
+- **blocker：** 依 Pi 報告 `c62e07e6…`，cb3 的 `_folded_plain` 會接受內容**中間**的 tab，例如 `a\tb c` 與 `a b\tc`。Root 已在原 724 候選上實跑重現。
+- **修正：** 內容行的收錄條件從 `line[column] != "\t"` 改為 `"\t" not in line`，只改這一處，其餘邏輯不變。內部 spaces、`#` 與命令值仍原樣保留，不做 normalization。
+  - 這是本輪窄 dialect 的明確拒收，**不代表** YAML 標準禁止內容中的 tab。
+- **測試：** 在 `test_unsupported_folded_shapes_refuse` 補兩個 subtest，「inner tab first content line」與「inner tab continuation line」，兩者都要求 `CI_WORKFLOW_FOLDED_DIALECT`。
+  - 方法數仍是 56（51 + 5）；原有方法的 body 與 assertion 不變。
+- **新 bytes**（`raw/ci-folded-step-name/correction-after/`；cb3 的 `before/`、`after/` 與舊 logs 都沒有覆寫）：
+
+  | 檔案 | cb3 | correction |
+  |---|---|---|
+  | `native_trust.py` | `724235d8…` | **`daaf57be80b595b293b4875fbdc55dc84367304935a948fc94c9aadc0daea6c9`** |
+  | `test_native_trust.py` | `d71158c6…` | **`08c2e9c02eb85e68f43d438f2abe6f1363374175a0829ffb698c5c08ef5fcd52`** |
+
+  - cb3 到 correction 的精確 diff 在 `cb3-to-correction.patch`：trust 改 1 行，test 新增 2 行。
+- **實跑：**
+  - 在新建的私有目錄（`mktemp -d /tmp/p3-folded-B1-XXXXXX`，實際路徑記在 `correction-logs/workdir.txt`）裡，用 frozen 3a2 加 correction 兩檔。
+  - 以 1001:1002 執行，groups 清空，caps 全 0，NNP 1；Python 3.13.16，Node v22.22.0。
+  - 結果都在 `correction-logs/`，使用新檔名，沒有覆寫舊檔：
+
+  | run | 結果 |
+  |---|---|
+  | 兩個反例，直接呼叫 `_folded_plain` | 都是 `REFUSED CI_WORKFLOW_FOLDED_DIALECT`；positive 仍是 `'echo  a b  #c'`；exit 0 |
+  | targeted 5 | exit 0，5 OK |
+  | 完整 `test_native_trust.py` | exit 0，**56 OK**，0 skip |
+
+- **沒有重放 CI5：** frozen 3a2 的兩個 workflow 都不含 tab（`grep -c $'\t'` 都是 0），所以這次修正不會影響真 CI5 的解析結果。cb3 的重放結果保留原樣。整體仍只是 source delta，不是新 source 同一棵樹的 CI。
+- **不變項：** workflow、M1 `a4f3bc88…`、19 個 commands、Native 其餘 5 檔、其餘 19 個 tests、SOURCE28、45 加 50、pins 都沒動。之後由 Root 做 exact apply、repin、freeze，再跑完整 CI6。
