@@ -924,6 +924,158 @@ class TypedCanonicalRestoreTests(base.CanonicalRestoreTests):
         self.assertEqual(self.manager_calls(self.cut_calls), [])
         self.assertEqual([c for c in self.synthetic.calls if c == ('RefUnit', self.new_unit)], [('RefUnit', self.new_unit)]*2)
 
+    # ---- Pi B1: legal action + sealed digest, backend-consistent WRONG authority ----
+
+    def tamper_spec(self, kind, mutate, role=None):
+        """Make the backend's OWN spec derivation consistently wrong for one
+        row (both the sealed INTENT and its preflight agree), so only root's
+        independent binding can stop it before the manager call."""
+        backend = self.backend; original = backend._reference_spec; state = {}
+        def derive(ref, expected, action):
+            spec = original(ref, expected, action)
+            if action['kind'] == kind and (role is None or action.get('role') == role):
+                state.setdefault('calls', len(self.synthetic.calls))
+                spec = copy.deepcopy(spec); mutate(spec, expected)
+            return spec
+        self.patch_attr(backend, '_reference_spec', derive)
+        return state
+
+    def assert_authority_refused(self, state):
+        self.assertIn('calls', state, 'tampered row was never reached')
+        self.assertEqual(self.manager_calls(state['calls']), [])
+        self.assertTrue(any(e[0] == 'native_adapter.py' and e[3] == 'REFERENCE_AUTHORITY_INVALID'
+                            for e in self.production_exceptions), self.production_exceptions)
+
+    def props_of(self, expected, unit):
+        return copy.deepcopy(n.capture_document(expected)['private_observations']['unitProperties'][unit])
+
+    def b1_apply(self, kind, mutate):
+        state = self.tamper_spec(kind, mutate)
+        result = self.execute_with()
+        self.assertEqual(result['status'], 'HELD_REQUIRES_OWNER')
+        self.assert_authority_refused(state)
+        return state
+
+    def test_b1_guard_acquire_wrong_target_refused_before_ref(self):
+        # Pi B1 exact counterexample: was RefUnit(postclose) before REFERENCE_SPEC_INVALID.
+        wrong = timer_name(next(l for l in n._operator.OLD_LANES if l != self.old_active))
+        def mutate(spec, expected):
+            spec['unit'] = wrong; spec['before'] = spec['after'] = self.props_of(expected, wrong)
+        self.b1_apply('guard-reference-acquire', mutate)
+        self.assertNotIn(('RefUnit', wrong), self.synthetic.calls)
+
+    def test_b1_guard_acquire_wrong_leg_refused_before_ref(self):
+        self.b1_apply('guard-reference-acquire', lambda spec, _e: spec.update(leg='restore-guard'))
+
+    def test_b1_guard_acquire_missing_cause_refused_before_ref(self):
+        self.b1_apply('guard-reference-acquire', lambda spec, _e: spec.update(causes=[]))
+
+    def test_b1_guard_acquire_foreign_cause_refused_before_ref(self):
+        self.b1_apply('guard-reference-acquire',
+                      lambda spec, _e: spec.update(causes=[{'sequence':1,'intentSha256':'0'*64}]))
+
+    def test_b1_guard_acquire_wrong_source_binding_refused_before_ref(self):
+        self.b1_apply('guard-reference-acquire', lambda spec, _e: spec.update(sourceSha256='f'*64))
+
+    def test_b1_unit_acquire_wrong_after_refused_before_ref(self):
+        def mutate(spec, _expected):
+            spec['after'] = {**spec['after'], 'UnitFileState':'enabled'}
+        self.b1_apply('unit-reference-acquire', mutate)
+        self.assertEqual(self.manager['properties'][self.new_unit], systemd._MISSING_TIMER)
+
+    def test_b1_unit_release_operation_flipped_to_ref_refused(self):
+        def mutate(spec, _expected):
+            spec['acquire'] = None; spec['causes'] = []
+        self.b1_apply('unit-reference-release', mutate)
+        self.assertEqual([c for c in self.synthetic.calls if c == ('RefUnit', self.new_unit)], [('RefUnit', self.new_unit)])
+
+    def test_b1_unit_release_wrong_pairing_refused_before_unref(self):
+        def mutate(spec, _expected):
+            guard = next(x for x in self.backend._reference_prefixes[self.tx_now()][0]
+                         if json.loads(x)['kind'] == 'guard-acquire')
+            other = json.loads(guard)
+            spec['acquire'] = {'sequence':other['sequence'], 'intentSha256':other['intentSha256']}
+            spec['causes'] = [spec['acquire']]
+        self.tx_now = lambda: next(iter(self.backend._unit_references))
+        self.b1_apply('unit-reference-release', mutate)
+
+    def test_b1_unit_release_wrong_gc_refused_before_unref(self):
+        def mutate(spec, _expected):
+            spec['gc'] = True; spec['after'] = copy.deepcopy(systemd._MISSING_TIMER)
+        self.b1_apply('unit-reference-release', mutate)
+
+    def test_b1_guard_release_wrong_target_refused_before_unref(self):
+        def mutate(spec, expected):
+            spec['unit'] = self.new_unit; spec['before'] = spec['after'] = self.props_of(expected, self.new_unit)
+        self.b1_apply('guard-reference-release', mutate)
+
+    def b1_fresh_restore(self, kind, mutate, role=None):
+        self.apply_full()
+        session = self.fresh_restore()
+        before = self.product_state()
+        state = self.tamper_spec(kind, mutate, role)
+        with self.assertRaises(n.Refused):
+            self.run_traced(lambda: session.restore(self.tx['id']))
+        self.assert_authority_refused(state)
+        return state
+
+    def test_b1_fresh_restore_acquire_wrong_target_refused_before_ref(self):
+        wrong = timer_name(n._operator.OLD_LANES[-1])
+        def mutate(spec, expected):
+            spec['unit'] = wrong; spec['before'] = spec['after'] = self.props_of(expected, wrong)
+        self.b1_fresh_restore('restore-reference-acquire', mutate, 'guard')
+        self.assertNotIn(('RefUnit', wrong), self.synthetic.calls)
+
+    def test_b1_fresh_restore_unit_release_without_gc_refused_before_unref(self):
+        def mutate(spec, expected):
+            spec['gc'] = False; spec['after'] = copy.deepcopy(spec['before'])
+        self.b1_fresh_restore('restore-reference-release', mutate, 'unit')
+
+    def test_b1_fresh_restore_release_wrong_pairing_refused_before_unref(self):
+        def mutate(spec, _expected):
+            # Pair the fresh-leg release with the APPLY guard acquire of the same
+            # unit (a real, authenticated outcome) instead of this leg's acquire.
+            apply = next(r for r in self.history['outcomes'] if r['kind'] == 'guard-reference-acquire'
+                         and r['proof']['unit'] == spec['unit'])
+            spec['acquire'] = {'sequence':apply['sequence'], 'intentSha256':apply['intentSha256']}
+        self.b1_fresh_restore('restore-reference-release', mutate, 'guard')
+
+    def test_b1_fresh_restore_acquire_wrong_leg_refused_before_ref(self):
+        # Restore spec causes are copied from the sealed action by intent/step,
+        # so the backend-reachable cause/leg tamper is the spec's own leg.
+        self.b1_fresh_restore('restore-reference-acquire', lambda spec, _e: spec.update(leg='apply-unit'), 'unit')
+
+    def interrupt_before(self, kind):
+        def before_step(action):
+            if (action if type(action) is str else action.get('kind')) == kind:
+                raise n.Refused('INJECTED_BEFORE_'+kind.upper())
+        return before_step
+
+    def test_same_process_recovery_with_open_holders_restores_and_releases_own(self):
+        # Positive: apply interrupted after every Ref, before commit; the SAME
+        # process releases its original holders (no new acquisition).
+        calls = len(self.synthetic.calls)
+        result = self.execute_with(self.interrupt_before('commit-seal'))
+        self.assertEqual(result['status'], 'RESTORED',
+                         json.dumps({'exceptions':self.production_exceptions}, default=str))
+        refs = [c for c in self.synthetic.calls[calls:] if c[0] in ('RefUnit','UnrefUnit')]
+        self.assertEqual(refs, [('RefUnit', timer_name(self.old_active)), ('RefUnit', self.new_unit),
+                                ('UnrefUnit', self.new_unit), ('UnrefUnit', timer_name(self.old_active))])
+        self.assertEqual(self.manager['properties'][self.new_unit], systemd._MISSING_TIMER)
+        self.assert_original_rows()
+
+    def test_b1_same_process_release_wrong_pairing_refused_before_unref(self):
+        original_recover = self.apply_session._recover
+        def recover(transaction, lease):
+            self.tamper_state = self.tamper_spec('restore-reference-release',
+                lambda spec, _e: spec.update(acquire={'sequence':1, 'intentSha256':'0'*64}), 'guard')
+            return original_recover(transaction, lease)
+        self.patch_attr(self.apply_session, '_recover', recover)
+        result = self.execute_with(self.interrupt_before('commit-seal'))
+        self.assertEqual(result['status'], 'HELD_REQUIRES_OWNER')
+        self.assert_authority_refused(self.tamper_state)
+        self.assertNotIn(('UnrefUnit', timer_name(self.old_active)), self.synthetic.calls)
+
 
 def load_tests(loader, tests, pattern):
     # Subclass reuse must not silently rerun the base's separately owned suite.
