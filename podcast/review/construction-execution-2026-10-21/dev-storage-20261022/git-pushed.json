@@ -1,0 +1,7 @@
+{
+  "at": "2026-10-22T03:27:30.044268+00:00",
+  "localHead": "678255667183078bdba8c0e49583a33e38c6939e",
+  "remote": "678255667183078bdba8c0e49583a33e38c6939e\trefs/heads/p3/b3-r2-completion-20261022",
+  "equal": true,
+  "scope": "feature WIP/evidence push only; no main merge or PR/CI/deploy"
+}

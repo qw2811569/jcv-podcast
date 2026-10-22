@@ -1,5 +1,5 @@
 {
-  "at": "2026-10-22T03:21:33.250798+00:00",
+  "at": "2026-10-22T03:31:11.750500+00:00",
   "scope": "development host only; explicit rebuildable cache allowlist",
   "before": {
     "at": "2026-10-22T03:09:30.845010+00:00",
@@ -19,17 +19,17 @@
   },
   "after": {
     "/": {
-      "availableBytes": 30431510528,
+      "availableBytes": 31161004032,
       "totalBytes": 258906374144
     },
     "/mnt/data": {
-      "availableBytes": 15566569472,
+      "availableBytes": 18413854720,
       "totalBytes": 210241560576
     }
   },
   "contemporaneousAvailableDeltaBytes": {
-    "/": 6059663360,
-    "/mnt/data": 0
+    "/": 6789156864,
+    "/mnt/data": 2847285248
   },
   "cacheAllocatedBytesUnlinked": 5590024192,
   "aptCleanExit": 0,
@@ -104,5 +104,32 @@
     "dev-cache-policy.json": "0d049b70bbda3e29461917865c6d83f733af1d4779e1064bd7235650c745118f",
     "DEV_STORAGE.md": "7f2816f4dbf77baa8d866a23308e35ef828663651e61178f0e18631e95054ab9",
     "tools/dev-cache-clean.py": "c0672ea6931e0de0d17d0f321a9f1867f1b9aeedb3b366b88af1b28069e4a3b7"
-  }
+  },
+  "worktreeCleanup": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/bug-ledger-cap-r34",
+    "head": "31eb7c9516fe72aa6e62fae4171cdff2eb0bfe95",
+    "branch": "refs/heads/fix/p3-ledger-writer-cap-r34-20261018",
+    "gitFileAgeDays": 3.59,
+    "trackedClean": true,
+    "untrackedCount": 0,
+    "ignoredCount": 0,
+    "activeReferences": 0,
+    "allocatedBytesBefore": 736649216,
+    "availableBeforeBytes": 30424018944,
+    "restoreArgv": [
+      "git",
+      "-C",
+      "/home/chenkuichen/app/jcv-podcast",
+      "worktree",
+      "add",
+      "/home/chenkuichen/app/jcv-podcast.worktrees/bug-ledger-cap-r34",
+      "fix/p3-ledger-writer-cap-r34-20261018"
+    ],
+    "at": "2026-10-22T03:29:38.893992+00:00",
+    "removeExit": 0,
+    "removedPathAbsent": true,
+    "branchRetainedExact": true,
+    "availableAfterBytes": 31161319424
+  },
+  "cacheAndSavedCheckoutBytesReclaimed": 6326673408
 }

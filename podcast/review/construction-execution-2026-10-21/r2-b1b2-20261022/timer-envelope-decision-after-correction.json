@@ -1,0 +1,55 @@
+{
+  "tier": "ACTUAL_SESSION_BACKEND_GIT_FS_WAL_SYNTHETIC_MANAGER",
+  "formal": false,
+  "mode": "decision",
+  "injected": true,
+  "tamperCount": 1,
+  "sourceHead": "a1638471ed7213af1063948c20ef89fa0caf740f",
+  "source": {
+    "native_entry.py": "0ac17a541b0a540ac5d9bbf766b9a3b1b46fc3e885ea9be9bd2cc317aeb5cf00",
+    "native_transaction.py": "2f8e0840cbf76ab83572e64ac9582af488acb8a16db7552e1f4c22e01cd3592e",
+    "native_systemd.py": "fe93e74f15d07ae7467bf533c22153542a1a96095ab4a5ee10904e749d1cb3bd",
+    "native_capture.py": "907a9d540575e16c2a0d7eaced62087233380392d0e094f75e1fdb36ad200e65",
+    "native_trust.py": "2bf1dedf6bf28460fe56bfc46f6f4b2d256e5b4b475880c68622bb5a4ca4fd0f",
+    "native_adapter.py": "8cd7f308eabb3c90ee7f0e45ea223ed5afebced700ec17ffc5f394bc3176386c"
+  },
+  "callsBeforeTamper": 11,
+  "raised": "TIMER_AUTHORITY_INVALID",
+  "callsAfterTamper": [],
+  "productionExceptions": [
+    [
+      "native_adapter.py",
+      9,
+      "need",
+      "TIMER_AUTHORITY_INVALID"
+    ],
+    [
+      "native_adapter.py",
+      320,
+      "check_intent",
+      "TIMER_AUTHORITY_INVALID"
+    ],
+    [
+      "native_transaction.py",
+      2665,
+      "step",
+      "TIMER_AUTHORITY_INVALID"
+    ],
+    [
+      "native_transaction.py",
+      2800,
+      "restore_owned",
+      "TIMER_AUTHORITY_INVALID"
+    ],
+    [
+      "native_adapter.py",
+      712,
+      "restore",
+      "TIMER_AUTHORITY_INVALID"
+    ]
+  ],
+  "sourceStable": true,
+  "rootRejectedBeforeEffect": true,
+  "bugObserved": false,
+  "pass": true
+}
