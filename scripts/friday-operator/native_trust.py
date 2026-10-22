@@ -58,6 +58,9 @@ P3_ORIGIN = "https://github.com/qw2811569/jcv-podcast.git"
 CANDIDATE_DIR = "candidates"
 FIRST_BASELINE_INPUT = "first-baseline-input.json"
 _CANDIDATE_OWNER = 0     # root custody; only SYNTHETIC tests rebind it
+# Staging service prep journal (design 8cc8d0b2…, F5): root-only private
+# records that no normal release Ref consumer may read as evidence.
+PREP_DIR = "staging-service-prep"
 
 
 def _refused(contracts, code):
@@ -373,10 +376,11 @@ def _validate_ref(ref, vault, contracts):
     path = _absolute(ref["path"], contracts)
     if vault is not None:
         try:
-            path.relative_to(vault)
+            relative = path.relative_to(vault)
         except ValueError:
             _refused(contracts, "REF_OUTSIDE_VAULT")
         _need(path != vault, contracts, "REF_OUTSIDE_VAULT")
+        _need(relative.parts[0] != PREP_DIR, contracts, "REF_PREP_NAMESPACE")
     return path
 
 

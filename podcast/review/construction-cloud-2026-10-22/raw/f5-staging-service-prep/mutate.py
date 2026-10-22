@@ -1,0 +1,20 @@
+import shutil,subprocess,sys,os
+src='/home/user/jcv-podcast/scripts/friday-operator'; out=sys.argv[1]
+M=[('baseline-unmutated','native_systemd.py','\ndef _main():\n','\ndef _main():\n',['test_native_trust.py','test_native_unit_reference.py StagingServicePrepPureTests','test_native_unit_reference.py StagingServicePrepCustodyTests']),
+   ('trust-no-prep-ns','native_trust.py','        _need(relative.parts[0] != PREP_DIR, contracts, "REF_PREP_NAMESPACE")\n','',['test_native_trust.py','test_native_unit_reference.py StagingServicePrepCustodyTests']),
+   ('close-refusal-not-held','native_systemd.py',"            if type(value) is dict and value.get('op') == 'close': held = True\n",'',['test_native_unit_reference.py StagingServicePrepPureTests']),
+   ('jobs-target-only','native_systemd.py',"    if rows: _fail('SYSTEMD_JOB_CONFLICT')\n    return []\n","    return []\n",['test_native_unit_reference.py StagingServicePrepPureTests','test_native_unit_reference.py StagingServicePrepCustodyTests']),
+   ('no-discriminator','native_systemd.py','            if type(p) is dict and p.get("schema") == _PREP_PAYLOAD_SCHEMA:','            if False:',['test_native_unit_reference.py StagingServicePrepPureTests']),
+   ('refs-own-once-only','native_systemd.py',"    if refs != [conn['sender']]: _fail('REFERENCE_NOT_OWNED')\n","    if refs.count(conn['sender']) != 1: _fail('REFERENCE_NOT_OWNED')\n",['test_native_unit_reference.py StagingServicePrepPureTests','test_native_unit_reference.py StagingServicePrepCustodyTests']),
+   ('policy-raw-drift-ok','native_systemd.py',"    if type(new) is not dict or any(new.get(k) != v for k, v in old.items()) or not set(new) - set(old):","    if type(new) is not dict or any(new.get(k) != v for k, v in old.items()):",['test_native_unit_reference.py StagingServicePrepCustodyTests']),
+   ('gc-any-removed','native_systemd.py',"        later = [e for e in bus.removed if e['cookie'] > cookie]\n        if any(any(e.get(k) != v for k, v in exact.items()) for e in later): _fail('REFERENCE_GC_UNOBSERVED')\n        if later: removed","        later = list(bus.removed)\n        if later: removed",['test_native_unit_reference.py StagingServicePrepPureTests']),
+   ('inventory-ignores-shadow','native_systemd.py',"        elif not (parent in unit_dirs and row['type'] == 'directory' and name.endswith(('.wants', '.requires', '.upholds'))):\n            _fail('PREP_FILES_UNSUPPORTED')\n","",['test_native_unit_reference.py StagingServicePrepCustodyTests'])]
+for name,f,a,b,suites in M:
+    d=os.path.join(out,name); shutil.rmtree(d,ignore_errors=True); shutil.copytree(src,d,ignore=shutil.ignore_patterns('*.pyc','__pycache__'))
+    p=os.path.join(d,f); s=open(p).read(); assert s.count(a)==1,(name,a); open(p,'w').write(s.replace(a,b))
+    subprocess.run(['chmod','-R','a+rX',out])
+    for suite in suites:
+        args=suite.split()
+        r=subprocess.run(['setpriv','--reuid=1001','--regid=1002','--clear-groups','env','-i','PATH=/usr/bin:/bin','HOME=/home/p3owner','LANG=C.UTF-8','/usr/bin/python3','-I','-B',os.path.join(d,args[0]),*args[1:]],cwd='/tmp',capture_output=True,text=True,timeout=600)
+        tail=[l for l in r.stderr.splitlines() if l.startswith(('Ran','OK','FAILED'))]
+        print(name,'|',suite,'| exit',r.returncode,'|',' '.join(tail))
