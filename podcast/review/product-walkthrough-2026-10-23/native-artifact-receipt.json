@@ -1,14 +1,20 @@
 {
   "schema": "jcv-native-artifact-receipt/v1",
   "status": "NOT_PUBLISHED",
-  "detail": "WAITING_NATIVE_PERMISSION",
-  "reason": "Root 指示先 commit 可審來源，Root 讀完後再走原生發布；本次未呼叫 Artifact publish。",
-  "artifact": {"id": null, "url": null, "version": null, "privacy": null, "readbackSha256": null},
+  "detail": "WAITING_NATIVE_PUBLISH_AFTER_FINAL_FIX",
+  "reason": "定點修正後的最終 HTML 已 commit；接著以 Artifact publish 發布並讀回。",
+  "artifact": {
+    "id": null,
+    "url": null,
+    "version": null,
+    "privacy": null,
+    "readbackSha256": null
+  },
   "intendedPublish": {
     "tool": "Artifact (action publish)",
     "sourcePath": "podcast/review/product-walkthrough-2026-10-23/product-walkthrough.html",
-    "sourceSha256": "28e11ac819c2ed48baf16f99929f25002bacf33beb15526300df86ca29b3c77c",
-    "sourceBytes": 45538,
+    "sourceSha256": "65105c2f9968302251041a5b4b6ce8d94787376ef36a3701b4b5b17f0a4b1044",
+    "sourceBytes": 45582,
     "privacy": "private（預設，不改分享設定）",
     "capabilities": "none（無 connectors、downloads、runtime 能力）",
     "newArtifact": true
@@ -23,7 +29,17 @@
       "privacy": "private",
       "decision": "內容是 9/30 的靜態流程說明圖，不是成品導覽，不沿用其 ID，也未修改"
     },
-    "publish": "未呼叫"
+    "publish": "第一次（source 28e11ac8）停在原生權限請求；最終版即將呼叫"
   },
-  "pinnedSource": {"head": "ee1f967dab3a0c369d6616fac52178a30d437eaf", "tree": "0240d39c147d5af62b3932a96d60eb41e0b1a966", "modified": false}
+  "pinnedSource": {
+    "head": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+    "tree": "0240d39c147d5af62b3932a96d60eb41e0b1a966",
+    "modified": false
+  },
+  "firstPublishAttempt": {
+    "sourceSha256": "28e11ac819c2ed48baf16f99929f25002bacf33beb15526300df86ca29b3c77c",
+    "result": "原生權限請求（requires_action）未完成，沒有產生 artifact",
+    "evidence": "Root 保存原 requires_action；本 session 在 worker 重啟後沒有該次呼叫的 tool result，因此未產生也不猜 ID／URL",
+    "note": "先前 receipt 寫『未呼叫 publish』不精確：第一次 publish 曾提出原生權限請求但未完成"
+  }
 }

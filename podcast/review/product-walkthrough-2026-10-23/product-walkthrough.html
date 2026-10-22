@@ -26,6 +26,7 @@
   --amber:#e0a35e; --amber-soft:#3a2b19; --red:#ec8a80; --red-soft:#3d2220; --blue:#8db4e2; --blue-soft:#1d2a3a;
   --demo:#b9a0ea; --demo-soft:#2b2440; --shadow:0 10px 30px rgba(0,0,0,.35); color-scheme:dark}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;margin:0}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer}
@@ -216,7 +217,7 @@ dialog .body{padding:14px 16px;display:grid;gap:8px}
       <div class="cards12" id="cards12" style="margin-top:10px"></div>
     </div>
     <div class="history" aria-label="歷史紀錄">
-      <span>EP65（10/21）　已錄・受保護　<span class="small">尚未發布、音檔尚未綁定</span></span>
+      <span>EP65（10/21）　已錄・受保護　<span class="small">發布與音檔綁定另依原件確認</span></span>
       <span class="pill lock">不能重做</span>
     </div>
   </section>
@@ -280,8 +281,8 @@ dialog .body{padding:14px 16px;display:grid;gap:8px}
       <ul class="plainlist">
         <li>這頁的稿件、圖卡、時間都是示範資料；按鈕只改這頁的狀態。</li>
         <li>正式版的手機畫面（三份原文收件、兩稿比較、修改、本人確認、圖卡預覽）已有工程版本，<strong>真手機到端還沒驗收</strong>。</li>
-        <li>正式部署、週五自然排程與真 Telegram 提醒，都還在施工與驗收中，這頁沒有接上。</li>
-        <li>EP65 已錄是真事實，所以只放在歷史角落，不能從這裡重做；發布與音檔綁定都還沒完成。</li>
+        <li>正式部署（native apply）、手機驗收、週五自然排程與真 Telegram 提醒，都還要各自驗收，這頁沒有接上。</li>
+        <li>EP65 已錄是真事實，所以只放在歷史角落，不能從這裡重做；發布與音檔綁定另依原件確認。</li>
       </ul>
     </div>
     <div class="row"><button class="btn" id="tour-start-2" type="button">開始導覽</button><button class="btn plain" id="reset-2" type="button">全部重設</button></div>
@@ -484,7 +485,7 @@ function openCard(i){
 function friState(){
   const sc=FRI_SCEN[S.fri.scen], t=S.fri.time;
   const missing=FRI_GROUPS.filter(g=>sc.done[g.k]<g.total);
-  if(sc.notDue)return{kind:"none",msg:"今天不是週五：不檢查、不提醒（NOT_DUE）。"};
+  if(sc.notDue)return{kind:"none",msg:"今天不是週五，不提醒。"};
   if(t==="2030")return{kind:"none",msg:"還沒到 21:00，系統只顯示進度，不提醒。"};
   if(!missing.length)return{kind:"ok",msg:"三組都已齊，不會發任何提醒。"};
   if(t==="2100")return{kind:"warn",msg:`21:00 缺件預警：${missing.map(g=>"「"+g.name+"」").join("、")}還沒完成。還有一小時可以補。`};

@@ -9,7 +9,7 @@
 - 這個 Cloud session **有** `Artifact` 工具，而且已實際呼叫過 list、quickstart 和 read。
   - list 共 49 筆，沒有同名的「成品導覽」。
   - 同類名稱只有一份「韭菜之聲｜週三週五 Podcast 製作流程圖」（`https://claude.ai/artifact/PaXFXZa1gVENN8WeiCzkGg`，version `1790785243-fe95`，private）。讀過原件後判斷，它是 9/30 的靜態流程說明，不是成品導覽，所以**不沿用它的 ID，也沒有修改它**。
-- 依 Root 指示，先 commit 可審的來源，**這次沒有呼叫 publish**。所以目前沒有 artifact ID、URL、version 或 readback；`native-artifact-receipt.json` 這幾欄都是 `null`。
+- **更正：** 先前寫「沒有呼叫 publish」不精確。第一次 publish（source `28e11ac8…`）曾提出原生權限請求（requires_action），但沒有完成，沒有產生 artifact。原 requires_action 由 Root 保存；本 session 在 worker 重啟後沒有那次呼叫的 tool result，所以不猜 ID 或 URL。
 - **預定發布：** 用 `Artifact` publish 這份 `product-walkthrough.html`（sha 見下表），建立新的 private artifact，不宣告任何 capabilities（沒有 connectors、downloads 或 runtime）。發布後再讀回核對內容 SHA，補完 receipt。
 
 ## 交付檔
@@ -47,3 +47,29 @@
 1. 用原生 `Artifact` 發布並讀回，補完 receipt 的 ID、URL、version、privacy 與 readback SHA。等 Root 讀完來源後安排。
 2. 在原生 Artifact viewer、本人手機上實際點過。
 3. 頁面內容全部是示範：沒有市場數字、本人交易、真 A/B 採用、錄音、發布、通知或 Notion 事實，也沒有動 EP64 的 13 份資產。正式能力的出處是 P3 計畫 A2、B1、D1、D3 與 P2 PR5（head `48110ae0…`）；P2 真手機到端仍待驗。
+
+## 定點修正（Root 審 d7523fa3 後）
+
+1. **分頁同時可見的 bug：已實證並修正。**
+   - 原 HTML（`28e11ac8…`）單獨開啟時，`.view{display:grid}` 蓋過瀏覽器對 `hidden` 的隱藏：5 個分頁的 computed display 都是 grid、isVisible 都是 true，畫面上同時看得到 5 個面板。
+   - 套上 Artifact 發布時的 skeleton（它自帶 `[hidden]{display:none!important}`）後，只有 1 個可見。
+   - 證據見 `raw/final-browser-check/before-visibility.log`。原本的測試只核了 hidden 屬性，沒有核「真的看不到」。
+   - 修正方式：頁面自己加上 `[hidden]{display:none!important}`。
+2. **文字修正：**
+   - EP65 改為「已錄・受保護；發布與音檔綁定另依原件確認」，不再寫成已查證的「尚未發布、尚未綁定」。
+   - 「今天是週四」的提醒改成白話「今天不是週五，不提醒。」，不再露出 NOT_DUE。
+   - 「怎麼用」頁與 `how-to-use.md` 的部署現況，改為：同版 CI6 的四個 job、未改動的 native CI consumer 與清場檢查都已通過（原件 `85725953…`）；native apply、手機與 formal 仍待各自驗收。
+3. **最終檢查**（`raw/final-browser-check/`，Cloud 容器本機 Chromium；不是原生 viewer，也不是手機驗收）：
+   - **測試對象：** 最終 HTML `65105c2f…` 單獨開啟，以及包上 skeleton 的版本 `86675d8e…`，在 390 淺色與 1280 深色下各測一次。
+   - **分頁切換**（`final-visibility.log`，exit 0）：每次切換 5 個分頁，都**恰好 1 個**面板可見、另外 4 個 isVisible=false；手機上換行後的分頁按鈕都在可見範圍內、可以點；沒有水平溢出。共 20 個檢查點，全部 PASS。
+   - **互動回歸**（`final-interaction.log`，exit 0）：沿用原 `run.js`，對最終 HTML 重跑一次。以下全部符合，也沒有溢出：
+     - 缺素材；
+     - A／B 比較與修改；
+     - 採用與重複採用防護；
+     - 錄前檢查；
+     - 錄完保護；
+     - 圖卡篩選與預覽；
+     - 週五五種情境；
+     - 導覽 9 步；
+     - 重設。
+   - 唯一的載入錯誤是刻意擋掉的 Google 字型請求。截圖是 `final-*.png`；舊的 `local-browser-check/` 原樣保留。
