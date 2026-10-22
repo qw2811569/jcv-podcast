@@ -1,0 +1,9 @@
+Traceback (most recent call last):
+  File "<string>", line 51, in <module>
+  File "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/native/native_trust.py", line 988, in _verify_ci
+    _need(cursor < len(api_names), contracts, "CI_JOB_STEP_SOURCE_MISMATCH")
+  File "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/native/native_trust.py", line 72, in _need
+    _refused(contracts, code)
+  File "/var/lib/jcv-podcast-ci-proof/3a2a6d1-a0b2a3e19952433995f0561341b0ae4d/native/native_trust.py", line 67, in _refused
+    raise contracts.Refused(code)
+_b3_native_operator.Refused: CI_JOB_STEP_SOURCE_MISMATCH
