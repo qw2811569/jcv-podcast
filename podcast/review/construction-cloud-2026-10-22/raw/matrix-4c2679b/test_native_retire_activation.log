@@ -1,0 +1,29 @@
+test_real_uuid_load_start_stop_cas_unlink_and_retire_exact_missing (__main__.NativePrivateTests.test_real_uuid_load_start_stop_cas_unlink_and_retire_exact_missing) ... FAIL
+test_closed_pair_and_nested_property_shapes_refuse_extra_or_missing_keys (__main__.RetireActivationTests.test_closed_pair_and_nested_property_shapes_refuse_extra_or_missing_keys) ... ok
+test_current_before_must_equal_the_entire_derived_stop_row (__main__.RetireActivationTests.test_current_before_must_equal_the_entire_derived_stop_row) ... ok
+test_fixed_real_deadline_service_mapping_and_private_default (__main__.RetireActivationTests.test_fixed_real_deadline_service_mapping_and_private_default) ... ok
+test_full_start_stop_pair_retires_enabled_and_disabled_to_exact_missing (__main__.RetireActivationTests.test_full_start_stop_pair_retires_enabled_and_disabled_to_exact_missing) ... ok
+test_only_retire_can_carry_activation_and_files_must_already_be_absent (__main__.RetireActivationTests.test_only_retire_can_carry_activation_and_files_must_already_be_absent) ... ok
+test_original_job_envelope_scope_causality_and_full_properties_remain_required (__main__.RetireActivationTests.test_original_job_envelope_scope_causality_and_full_properties_remain_required) ... ok
+test_pair_sources_must_match_but_wal_must_prove_the_historical_source (__main__.RetireActivationTests.test_pair_sources_must_match_but_wal_must_prove_the_historical_source) ... ok
+test_payload_exact_closed_shape_and_expired_authority_refuse_before_child (__main__.RetireActivationTests.test_payload_exact_closed_shape_and_expired_authority_refuse_before_child) ... ok
+test_proof_binds_exact_activation_hash_and_default_envelope_stays_closed (__main__.RetireActivationTests.test_proof_binds_exact_activation_hash_and_default_envelope_stays_closed) ... ok
+test_retire_proof_cannot_adopt_foreign_missing_properties_or_lose_cause (__main__.RetireActivationTests.test_retire_proof_cannot_adopt_foreign_missing_properties_or_lose_cause) ... ok
+test_start_before_is_only_missing_plus_the_three_fixed_loaded_fields (__main__.RetireActivationTests.test_start_before_is_only_missing_plus_the_three_fixed_loaded_fields) ... ok
+test_synthetic_retained_object_foreign_job_and_expiry_never_reload_or_unref (__main__.RetireActivationTests.test_synthetic_retained_object_foreign_job_and_expiry_never_reload_or_unref) ... ok
+test_synthetic_retire_protocol_calls_only_load_and_binds_pair_hash (__main__.RetireActivationTests.test_synthetic_retire_protocol_calls_only_load_and_binds_pair_hash) ... ok
+
+======================================================================
+FAIL: test_real_uuid_load_start_stop_cas_unlink_and_retire_exact_missing (__main__.NativePrivateTests.test_real_uuid_load_start_stop_cas_unlink_and_retire_exact_missing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/jcv-podcast/scripts/friday-operator/test_native_retire_activation.py", line 211, in test_real_uuid_load_start_stop_cas_unlink_and_retire_exact_missing
+    self.assertEqual(os.getuid(),0,'Native proof requires real root -> real approved owner')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1001 != 0 : Native proof requires real root -> real approved owner
+
+----------------------------------------------------------------------
+Ran 14 tests in 0.043s
+
+FAILED (failures=1)
+exit=1
