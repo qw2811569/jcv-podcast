@@ -359,10 +359,12 @@ class PrepBus(Bus):
         self.env=list(expected['environment'] if env is None else env);self.foreign=[];self.timer_loaded=False
         self.callback_error=None;self.queued=[]
     def subscribe_load(self,unit,sink):self.events.append(('load-match',unit));self.load_sink=sink
+    def subscribe_owner(self,sink):self.events.append('owner-match');self.owner_sink=sink
     # Like the real sd-bus adapter: a sink refusal is stored as callback_error
     # and raised by every later drain/process (it is never cleared).
     def deliver(self,kind,*args):
-        sink={'job':lambda:self.sink,'manager':lambda:self.manager,'load':lambda:self.load_sink}[kind]()
+        sink={'job':lambda:self.sink,'manager':lambda:self.manager,'load':lambda:self.load_sink,
+              'owner':lambda:self.owner_sink}[kind]()
         try:sink(*args)
         except m.Refused as exc:self.callback_error=exc
     def queue(self,kind,*args):self.queued.append((kind,args))   # dispatched at the next drain/process
@@ -388,14 +390,19 @@ class PrepChild:
     def __init__(self,bus,payload=None,start=True):
         self.bus=bus;self.payload=payload or prep_payload()
         self.parent,self.child=socket.socketpair(socket.AF_UNIX,socket.SOCK_SEQPACKET)
-        self.source=os.memfd_create('prep-test');os.write(self.source,SOURCE)
+        import fcntl   # the source memfd carries the real four seals, like the sealed spawn
+        self.source=os.memfd_create('prep-test',os.MFD_CLOEXEC|os.MFD_ALLOW_SEALING);os.write(self.source,SOURCE)
+        fcntl.fcntl(self.source,fcntl.F_ADD_SEALS,fcntl.F_SEAL_WRITE|fcntl.F_SEAL_GROW|fcntl.F_SEAL_SHRINK|fcntl.F_SEAL_SEAL)
         self.identity={'pid':4242,'startTicks':7,'sourceSha256':SHA,'unit':m._PREP_SERVICE,'uid':owner['uid'],
                        'gid':owner['gid'],'groups':[],'prepId':self.payload['prepId']}
-        self.code=[];self.dead=False
+        self.code=[];self.dead=False;self.host_watch=None
+        import tempfile;self.watch_dir=tempfile.mkdtemp(prefix='prep-watch-')
         self.thread=threading.Thread(target=self._run,daemon=True)
         if start:self.thread.start()
     def _run(self):
-        try:self.code.append(m._prep_child_protocol(self.bus,self.child,self.payload,self.identity,self.source))
+        # SYNTHETIC parent check: a thread child has no real parent process.
+        try:self.code.append(m._prep_child_protocol(self.bus,self.child,self.payload,self.identity,self.source,
+                                                     lambda:not self.dead))
         finally:self.child.close()   # SYNTHETIC process exit closes the child's descriptors
     def recv(self,timeout=3):return m._reference_receive(self.parent,timeout)
     def final(self,timeout=3):
@@ -407,16 +414,42 @@ class PrepChild:
                 if 'events' in value:value['events']=chunks+value['events']
                 value['chunks']=messages;return value
             chunks+=value['events'];messages+=1
-    def close(self,sequence,go='unref'):
-        """close -> FENCE -> the parent's exact unref (or abort) command."""
-        self.send({'op':'close','sequence':sequence});fence=self.final()
-        if fence['kind']=='FENCE' and go:self.send({'op':go,'sequence':sequence})
-        return fence
+    def close(self,sequence,abort=None,commit=True,watch_dirs=None,packet=None,fds=None):
+        """Drive the v3 close handshake as the parent would: close -> FENCE ->
+        a REAL watch (inotify queue + sealed RO map over SCM_RIGHTS) ->
+        WATCH_READY -> unref -> TAIL -> commit.  Returns the first ERROR, or
+        TAIL after the commit was sent.  ``abort`` names the stage that
+        answers abort instead; ``packet``/``fds`` override the handoff (faults)."""
+        self.messages={};self.send({'op':'close','sequence':sequence});value=self.final()
+        self.messages[value['kind']]=value
+        if value['kind']!='FENCE':return value
+        if abort=='fence':self.send({'op':'abort','sequence':sequence});return self.final()
+        import tempfile
+        self.host_watch=m._PrepHostWatch()
+        for path in watch_dirs or [self.watch_dir]:
+            self.host_watch.ancestry(path);self.host_watch.add(self.host_watch.directory(path),'namespace',path,['*'])
+        sealed=self.host_watch.seal(self.payload['prepId'],sequence)
+        if packet is not None or fds is not None:
+            import array
+            raw=m._prep_encode(packet if packet is not None else sealed)
+            self.parent.sendmsg([raw],[(socket.SOL_SOCKET,socket.SCM_RIGHTS,array.array('i',fds if fds is not None else
+                                                                                       [self.host_watch.fd,self.host_watch.map_fd]))])
+        else:self.host_watch.send(self.parent,sealed)
+        value=self.final();self.messages[value['kind']]=value
+        if value['kind']!='WATCH_READY':return value
+        if abort=='ready':self.send({'op':'abort','sequence':sequence});return self.final()
+        self.send({'op':'unref','sequence':sequence});value=self.final();self.messages[value['kind']]=value
+        if value['kind']!='TAIL':return value
+        if abort=='tail':self.send({'op':'abort','sequence':sequence});return self.final()
+        if commit:self.send({'op':'commit','sequence':sequence})
+        return value
     def send(self,value):m._reference_send(self.parent,value)
     def finish(self,timeout=3):
         try:self.parent.shutdown(socket.SHUT_RDWR)
         except OSError:pass
         self.thread.join(timeout)
+        if self.host_watch is not None:self.host_watch.close()
+        __import__('shutil').rmtree(self.watch_dir,ignore_errors=True)
         for close in (self.parent.close,self.child.close,lambda:os.close(self.source)):
             try:close()
             except OSError:pass
@@ -538,9 +571,12 @@ class StagingServicePrepPureTests(unittest.TestCase):
                 self.assertEqual((value['kind'],value['sequence'],value['observed']),('CHECK',sequence,ready['observed']))
             self.assertEqual(refs_sent(bus,'reference'),[('reference',m._PREP_SERVICE,True)])
             self.assertEqual(refs_sent(bus,'UnrefUnit'),[])
-            fence=child.close(4);self.assertEqual((fence['kind'],fence['observed']),('FENCE',ready['observed']))
-            self.assertEqual(refs_sent(bus,'UnrefUnit'),[])   # nothing before the parent's fence answer
-            sent=child.recv();released=child.final()
+            tail=child.close(4,commit=False)
+            self.assertEqual((child.messages['FENCE']['observed'],tail['kind'],tail['observed']),
+                             (ready['observed'],'TAIL',{'jobs':[],'managerEpoch':':1.9','refs':[':1.77']}))
+            self.assertEqual(child.messages['WATCH_READY']['watchMapSha256'],child.host_watch.map_sha)
+            self.assertEqual(refs_sent(bus,'UnrefUnit'),[])   # nothing before the commit
+            child.send({'op':'commit','sequence':4});sent=child.recv();released=child.final()
             self.assertEqual((sent['kind'],released['kind'],released['noSuchUnit'],released['connectionClosed']),
                              ('UNREF_SENT','RELEASED',2,True))
             self.assertGreater(released['removed']['cookie'],sent['cookie'])
@@ -652,12 +688,12 @@ class StagingServicePrepPureTests(unittest.TestCase):
             bus=PrepBus();child,_b,_r=held_to_ready(self,bus);reads=[0];original=bus.jobs
             def jobs(bus=bus,arrange=arrange):
                 reads[0]+=1
-                if reads[0]==6:arrange(bus)   # during the last pre-Unref ListJobs
+                if reads[0]==4:arrange(bus)   # during the tail ListJobs (the last pre-Unref jobs read)
                 return original()
             try:
-                bus.jobs=jobs;self.assertEqual(child.close(2)['kind'],'FENCE');value=child.final()
+                bus.jobs=jobs;value=child.close(2)
                 with self.subTest(label):
-                    self.assertEqual((value['kind'],value['error'],value['unrefSent'],reads[0]),('ERROR',code,False,6))
+                    self.assertEqual((value['kind'],value['error'],value['unrefSent'],reads[0]),('ERROR',code,False,4))
                     self.assertEqual(refs_sent(bus,'UnrefUnit'),[]);self.assertTrue(child.thread.is_alive())
             finally:child.finish()
     def test_received_service_invalidation_before_unref_refuses(self):
@@ -670,10 +706,10 @@ class StagingServicePrepPureTests(unittest.TestCase):
             bus=PrepBus();child,_b,_r=held_to_ready(self,bus);reads=[0];original=bus.jobs
             def jobs(bus=bus,arrange=arrange):
                 reads[0]+=1
-                if reads[0]==6:arrange(bus)
+                if reads[0]==4:arrange(bus)   # the tail ListJobs
                 return original()
             try:
-                bus.jobs=jobs;self.assertEqual(child.close(2)['kind'],'FENCE');value=child.final()
+                bus.jobs=jobs;value=child.close(2)
                 with self.subTest(label):
                     self.assertEqual((value['kind'],value['error'],value['unrefSent']),('ERROR','SYSTEMD_PROPERTIES_CHANGED',False))
                     self.assertIn(label,[e['signal'] for e in value['events']])
@@ -692,10 +728,143 @@ class StagingServicePrepPureTests(unittest.TestCase):
             bus.queue('load','PropertiesChanged',m._PREP_SERVICE,m._load_object_path(m._PREP_SERVICE),'org.freedesktop.systemd1.Unit')   # holding history
             child.send({'op':'check','sequence':2});value=child.final()
             self.assertEqual((value['kind'],[e['signal'] for e in value['events']]),('CHECK',['PropertiesChanged']))
-            self.assertEqual(child.close(3)['kind'],'FENCE');sent=child.recv();released=child.final()
+            self.assertEqual(child.close(3)['kind'],'TAIL');sent=child.recv();released=child.final()
             self.assertEqual((sent['kind'],released['kind']),('UNREF_SENT','RELEASED'))
             self.assertEqual([e['signal'] for e in released['events']],['PropertiesChanged','UnitRemoved'])
         finally:child.finish()
+    def test_c1_scm_rights_and_map_faults_refuse_and_close_received_fds(self):
+        import array
+        def fresh():
+            bus=PrepBus();child,_b,_r=held_to_ready(self,bus);return bus,child
+        cases=[]
+        bus,child=fresh();child.send({'op':'close','sequence':2});self.assertEqual(child.final()['kind'],'FENCE');child.finish()
+        def run(label,build):
+            bus,child=fresh()
+            try:
+                child.send({'op':'close','sequence':2});self.assertEqual(child.final()['kind'],'FENCE')
+                hw=m._PrepHostWatch();child.host_watch=hw
+                hw.ancestry(child.watch_dir);hw.add(hw.directory(child.watch_dir),'namespace',child.watch_dir,['*'])
+                packet=hw.seal(child.payload['prepId'],2);extra=[]
+                fds,packet=build(hw,packet,extra)
+                before=len(os.listdir('/proc/self/fd'))
+                raw=m._prep_encode(packet)
+                child.parent.sendmsg([raw],[(socket.SOL_SOCKET,socket.SCM_RIGHTS,array.array('i',fds))])
+                value=child.final()
+                with self.subTest(label):
+                    self.assertEqual((value['kind'],value.get('error'),value.get('unrefSent')),('ERROR','PREP_WATCH_GAP',False))
+                    self.assertEqual(refs_sent(bus,'UnrefUnit'),[]);self.assertTrue(child.thread.is_alive())
+                    self.assertEqual(len(os.listdir('/proc/self/fd')),before)   # every received FD closed by the child
+                for fd in extra:os.close(fd)
+            finally:child.finish()
+        def pipe(extra):
+            r,w=os.pipe();extra+=[r,w];return r
+        def unsealed(hw,extra):
+            fd=os.memfd_create('rw');os.write(fd,os.pread(hw.map_fd,hw.map_bytes,0));extra.append(fd);return fd
+        def other_map(hw,packet,extra):
+            other=m._PrepHostWatch();d=__import__('tempfile').mkdtemp();other.add(other.directory(d),'namespace',d,['*'])
+            p2=other.seal(packet['prepId'],2);extra.append(os.dup(other.map_fd));other.close()
+            return [hw.fd,extra[-1]],p2
+        for label,build in (('one fd',lambda hw,p,e:([hw.fd],p)),
+                            ('three fds',lambda hw,p,e:([hw.fd,hw.map_fd,pipe(e)],p)),
+                            ('pipe is not a queue',lambda hw,p,e:([pipe(e),hw.map_fd],p)),
+                            ('map not sealed/RO',lambda hw,p,e:([hw.fd,unsealed(hw,e)],p)),
+                            ('map hash',lambda hw,p,e:([hw.fd,hw.map_fd],{**p,'mapSha256':'0'*64})),
+                            ('map bytes',lambda hw,p,e:([hw.fd,hw.map_fd],{**p,'mapBytes':p['mapBytes']+1})),
+                            ('kernel watch set differs from map',other_map),
+                            ('CTRUNC',lambda hw,p,e:([hw.fd,hw.map_fd]+[hw.fd]*20,p)),
+                            ('wrong sequence',lambda hw,p,e:([hw.fd,hw.map_fd],{**p,'sequence':3}))):
+            run(label,build)
+    def test_c1_kernel_fdinfo_membership_is_checked_against_the_map(self):
+        # A forged map keeps every wd of the live queue but alters one field:
+        # only the kernel fdinfo comparison (sdev major/minor, ino, mask, wd
+        # set) can refuse it.
+        import array,fcntl,tempfile
+        def forged(hw,change):
+            doc=json.loads(os.pread(hw.map_fd,hw.map_bytes+1,0));change(doc['watches'])
+            raw=m._prep_encode(doc);rw=os.memfd_create('forged',os.MFD_CLOEXEC|os.MFD_ALLOW_SEALING);os.write(rw,raw)
+            fcntl.fcntl(rw,fcntl.F_ADD_SEALS,fcntl.F_SEAL_WRITE|fcntl.F_SEAL_GROW|fcntl.F_SEAL_SHRINK|fcntl.F_SEAL_SEAL)
+            ro=os.open('/proc/self/fd/%d'%rw,os.O_RDONLY|os.O_CLOEXEC);os.close(rw)
+            return ro,{'schema':m._PREP_WATCH_SCHEMA,'op':'watch','prepId':doc['prepId'],'sequence':doc['sequence'],
+                       'mapBytes':len(raw),'mapSha256':hashlib.sha256(raw).hexdigest()}
+        def extra(ws):ws.append({**ws[-1],'wd':ws[-1]['wd']+50})
+        for label,change in (('inode',lambda ws:ws[0].update(ino=ws[0]['ino']+1)),
+                             ('device',lambda ws:ws[0].update(dev=os.makedev(os.major(ws[0]['dev'])+1,os.minor(ws[0]['dev'])))),
+                             ('mask',lambda ws:ws[0].update(mask=ws[0]['mask']^m._IN_ATTRIB)),
+                             ('missing wd',lambda ws:ws.pop()),('extra wd',extra)):
+            bus=PrepBus();child,_b,_r=held_to_ready(self,bus)
+            try:
+                child.send({'op':'close','sequence':2});self.assertEqual(child.final()['kind'],'FENCE')
+                d=tempfile.mkdtemp();hw=m._PrepHostWatch();child.host_watch=hw
+                hw.add(hw.directory(d),'namespace',d,['*']);f=os.path.join(d,'x');open(f,'w').write('x')
+                while m._prep_inotify_read(hw.fd):pass   # the parent's own pre-handoff drain
+                hw.add(hw.open_file(f),'held-file',f,[]);hw.seal(child.payload['prepId'],2)
+                ro,packet=forged(hw,change)
+                child.parent.sendmsg([m._prep_encode(packet)],[(socket.SOL_SOCKET,socket.SCM_RIGHTS,array.array('i',[hw.fd,ro]))])
+                os.close(ro);value=child.final()
+                with self.subTest(label):
+                    self.assertEqual((value['kind'],value.get('error'),value.get('unrefSent')),('ERROR','PREP_WATCH_GAP',False))
+                    self.assertEqual(refs_sent(bus,'UnrefUnit'),[])
+            finally:child.finish()
+    def test_c1_name_owner_changed_in_the_close_window_refuses(self):
+        bus=PrepBus();child,_b,_r=held_to_ready(self,bus);reads=[0];original=bus.jobs
+        bus.queue('owner','org.freedesktop.systemd1',':1.9',':1.9')   # holding: recorded only
+        def jobs():
+            reads[0]+=1
+            if reads[0]==4:bus.queue('owner','org.freedesktop.systemd1',':1.9',':1.10')
+            return original()
+        try:
+            child.send({'op':'check','sequence':2});self.assertEqual(child.final()['kind'],'CHECK')
+            bus.jobs=jobs;value=child.close(3)
+            self.assertEqual((value['error'],value['unrefSent'],reads[0]),('SYSTEMD_OWNER_CHANGED',False,4))
+            self.assertEqual(refs_sent(bus,'UnrefUnit'),[])
+        finally:child.finish()
+    def test_c1_abort_at_every_handshake_stage_is_unref_zero(self):
+        for stage in ('fence','ready','tail'):
+            bus=PrepBus();child,_b,_r=held_to_ready(self,bus)
+            try:
+                value=child.close(2,abort=stage)
+                with self.subTest(stage):
+                    self.assertEqual((value['kind'],value['error'],value['unrefSent']),('ERROR','PREP_HELD',False))
+                    self.assertEqual(refs_sent(bus,'UnrefUnit'),[]);self.assertTrue(child.thread.is_alive())
+            finally:child.finish()
+    def test_c1_root_ancestor_counterexample_needs_the_full_ancestry(self):
+        # Real kernel: Root's counterexample -- watching only the file inode and
+        # its immediate directory sees NOTHING when an unwatched ancestor is
+        # renamed and a new subtree is put at the old path; the fixed ancestry
+        # chain (next-component filter) sees it.
+        import tempfile,shutil
+        base=tempfile.mkdtemp();leaf=os.path.join(base,'a/b/c');os.makedirs(leaf);f=os.path.join(leaf,'unit')
+        open(f,'w').write('x')
+        try:
+            narrow=m._PrepHostWatch();ffd=os.open(f,os.O_RDONLY);dfd=os.open(leaf,os.O_RDONLY|os.O_DIRECTORY)
+            narrow.owned+=[ffd,dfd];narrow.add(ffd,'held-file',f,[]);narrow.add(dfd,'namespace',leaf,['unit'])
+            full=m._PrepHostWatch();full.ancestry(f);full.add(full.open_file(f),'held-file',f,[])
+            os.rename(os.path.join(base,'a/b'),os.path.join(base,'a/b-old'));os.makedirs(leaf);open(f,'w').write('x')
+            seen=[];self.assertEqual(m._prep_inotify_read(narrow.fd),b'')   # Root's 0 events
+            with self.assertRaisesRegex(m.Refused,'^SYSTEMD_FILES_CHANGED$'):m._prep_watch_drain(full.fd,full.watches,seen.append)
+            self.assertTrue(any(e['name']=='b' for e in seen))
+            with self.assertRaisesRegex(m.Refused,'^SYSTEMD_FILES_CHANGED$'):full.fresh()
+        finally:
+            narrow.close();full.close();shutil.rmtree(base,ignore_errors=True)
+    def test_c1_watch_map_is_canonical_bounded_and_masks_are_merged(self):
+        import tempfile
+        d=tempfile.mkdtemp();f=os.path.join(d,'x');open(f,'w').write('x')
+        hw=m._PrepHostWatch()
+        try:
+            dfd=hw.directory(d);hw.add(dfd,'namespace',d,['x']);hw.add(dfd,'namespace',d,['*'])   # same wd, two bindings
+            hw.add(hw.open_file(f),'held-file',f,[])
+            self.assertEqual(len(hw.watches),2)
+            wd=[w for w in hw.watches.values() if w['ino']==os.stat(d).st_ino][0]
+            self.assertEqual(len(wd['bindings']),2);self.assertEqual(wd['mask'],m._PREP_DIR_MASK)
+            packet=hw.seal('prep-'+'c'*32,2);raw=os.pread(hw.map_fd,hw.map_bytes+1,0)
+            self.assertEqual(m._prep_encode(json.loads(raw)),raw)
+            m._prep_watch_verify(hw.fd,json.loads(raw)['watches'])   # kernel fdinfo: sdev major/minor, merged mask
+            with mock.patch.object(m,'_PREP_WATCH_LIMIT',1),self.assertRaisesRegex(m.Refused,'^PREP_WATCH_GAP$'):
+                h2=m._PrepHostWatch()
+                try:h2.add(h2.directory(d),'namespace',d,['*']);h2.add(h2.open_file(f),'held-file',f,[])
+                finally:h2.close()
+            with mock.patch.object(m,'_PREP_WATCH_MAP_LIMIT',8),self.assertRaisesRegex(m.Refused,'^PREP_WATCH_GAP$'):hw.seal('prep-'+'c'*32,2)
+        finally:hw.close()
     def test_legal_n_activation_is_recorded_and_close_after_restore_releases(self):
         # Pi R5 / Claude S3: B3 apply's N Start/Stop jobs and reload while held
         # are history, not a poison; close requires N absent again.
@@ -708,21 +877,21 @@ class StagingServicePrepPureTests(unittest.TestCase):
             child.send({'op':'check','sequence':2});value=child.final()
             self.assertEqual(value['kind'],'CHECK')
             self.assertEqual([e['signal'] for e in value['events']],['JobNew','JobRemoved','Reloading','Reloading'])
-            self.assertEqual(child.close(3,go=None)['error'],'SYSTEMD_STATE_MISMATCH')   # N still loaded: Unref=0
+            self.assertEqual(child.close(3)['error'],'SYSTEMD_STATE_MISMATCH')   # N still loaded: Unref=0
             self.assertEqual(refs_sent(bus,'UnrefUnit'),[])
         finally:child.finish()
         bus=PrepBus();child,_b,ready=held_to_ready(self,bus)
         try:
             bus.timer_loaded=True;bus.queue('job','JobNew',22,path%22,m._PREP_TIMER,None)
             bus.queue('job','JobRemoved',22,path%22,m._PREP_TIMER,'done');bus.timer_loaded=False   # restored away
-            self.assertEqual(child.close(2)['kind'],'FENCE');sent=child.recv();released=child.final()
+            self.assertEqual(child.close(2)['kind'],'TAIL');sent=child.recv();released=child.final()
             self.assertEqual((sent['kind'],released['kind']),('UNREF_SENT','RELEASED'))
         finally:child.finish()
         bus=PrepBus();child,_b,ready=held_to_ready(self,bus)
         try:   # the service itself got a job: it would execute -> sticky refusal
             bus.queue('job','JobNew',23,path%23,m._PREP_SERVICE,None)
             child.send({'op':'check','sequence':2});self.assertEqual(child.final()['error'],'SYSTEMD_JOB_CONFLICT')
-            self.assertEqual(child.close(3,go=None)['error'],'SYSTEMD_JOB_CONFLICT')
+            self.assertEqual(child.close(3)['error'],'SYSTEMD_JOB_CONFLICT')
             self.assertEqual(refs_sent(bus,'UnrefUnit'),[])
         finally:child.finish()
     def test_event_ledger_beyond_one_message_is_sent_completely(self):
@@ -736,8 +905,9 @@ class StagingServicePrepPureTests(unittest.TestCase):
     def test_fence_abort_keeps_the_connection_held_with_zero_unref(self):
         bus=PrepBus();child,_b,_r=held_to_ready(self,bus)
         try:
-            self.assertEqual(child.close(2,go='abort')['kind'],'FENCE');value=child.final()
-            self.assertEqual((value['kind'],value['error'],value['unrefSent']),('ERROR','PREP_HELD',False))
+            for stage,sequence in (('fence',2),):
+                value=child.close(sequence,abort=stage)
+                self.assertEqual((value['kind'],value['error'],value['unrefSent']),('ERROR','PREP_HELD',False))
             child.send({'op':'close','sequence':3});self.assertEqual(child.final()['error'],'PREP_HELD')
             self.assertEqual(refs_sent(bus,'UnrefUnit'),[]);self.assertTrue(child.thread.is_alive())
         finally:child.finish()
@@ -747,12 +917,12 @@ class StagingServicePrepPureTests(unittest.TestCase):
         original=bus.jobs
         def jobs():
             reads[0]+=1
-            if reads[0]==6:offset[0]=1e6   # the jobs read immediately before UnrefUnit
+            if reads[0]==4:offset[0]=1e6   # the tail ListJobs: the last pre-Unref jobs read
             return original()
         try:
             with mock.patch.object(m.time,'monotonic',lambda:real()+offset[0]):
-                bus.jobs=jobs;self.assertEqual(child.close(2)['kind'],'FENCE');value=child.final()
-            self.assertEqual((value['error'],value['unrefSent'],reads[0]),('AUTHORITY_EXPIRED',False,6))
+                bus.jobs=jobs;value=child.close(2)
+            self.assertEqual((value['error'],value['unrefSent'],reads[0]),('AUTHORITY_EXPIRED',False,4))
             self.assertEqual(refs_sent(bus,'UnrefUnit'),[]);self.assertTrue(child.thread.is_alive())
         finally:child.finish()
     def test_gc_proof_requires_a_later_exact_removed_and_never_resends(self):
@@ -772,7 +942,7 @@ class StagingServicePrepPureTests(unittest.TestCase):
         for label,arrange in (('stale only',no_signal),('foreign sender',foreign),('still loaded',still_there)):
             bus=PrepBus();child,_b,_r=held_to_ready(self,bus,prep_payload(timeout=0.2))
             try:
-                arrange(bus);self.assertEqual(child.close(2)['kind'],'FENCE');sent=child.recv();value=child.final()
+                arrange(bus);self.assertEqual(child.close(2)['kind'],'TAIL');sent=child.recv();value=child.final()
                 with self.subTest(label):
                     self.assertEqual(sent['kind'],'UNREF_SENT')
                     self.assertEqual((value['kind'],value['error'],value['unrefSent']),('ERROR','REFERENCE_GC_UNOBSERVED',True))
@@ -874,11 +1044,18 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
             'producer':{'path':str(repo/'podcast/.tmp/post-close/producer.lock'),'bytes':0,'sha256':hashlib.sha256(b'').hexdigest()},
             'markerPath':str(repo/'podcast/data/.production-tick.lock'),'protected':{'p%d'%i:str(i)*64 for i in range(6)},
             'aliases':[],'vaultRoot':str(vault),'releaseRefs':{}}
+        # The host policy is a REAL file (the close watch binds its inode); the
+        # SYNTHETIC reader replaces only root custody and returns trust's real
+        # witness format for it.
+        (root/'etc/jcv-podcast').mkdir(parents=True)
+        patch=mock.patch.object(trust,'HOST_CONFIG_PATH',str(root/'etc/jcv-podcast/friday-host.json'));patch.start();self.addCleanup(patch.stop)
         self.files={};self.write_host()
         def reader(path,_contracts,*,expected=None):
             raw=self.files[str(path)]
             if expected is not None and (len(raw)!=expected['bytes'] or hashlib.sha256(raw).hexdigest()!=expected['sha256']):
                 raise operator.Refused('REF_DRIFT')
+            if str(path)==trust.HOST_CONFIG_PATH:
+                st=os.stat(path);return raw,(st.st_dev,st.st_ino,st.st_size,st.st_mtime_ns,st.st_mode,st.st_uid,st.st_gid)
             return raw,('SYNTHETIC',hashlib.sha256(raw).hexdigest())
         account=pwd.struct_passwd((OWNER.pw_name,'x',OWNER.pw_uid,OWNER.pw_gid,'',str(home),'/bin/sh'))
         real_getpwnam=pwd.getpwnam
@@ -892,8 +1069,14 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
         real_init=capture._RealReader.__init__
         def reader_init(reader,*args,**kwargs):
             real_init(reader,*args,**kwargs);reader.proc=capture._StreamingProcPath(pids)
-        provenance={'bootstrap':{'path':'/SYNTHETIC/bootstrap.json','rawSha256':'f'*64,'witness':(1,2)},
-                    'artifactRoot':'/SYNTHETIC/artifact','files':{'native_systemd.py':{'sha256':SHA,'witness':(3,4)}}}
+        # Real bootstrap + closure files (the close watch binds them); the
+        # witness is native_entry._signature of the actual inode.
+        boot=root/'etc/jcv-podcast/friday-bootstrap.json';boot.write_bytes(b'{"SYNTHETIC":"bootstrap"}\n')
+        art=root/'opt/jcv-podcast/friday-operator/a1';art.mkdir(parents=True);(art/'native_systemd.py').write_bytes(SOURCE)
+        sig=lambda path:(lambda st:(st.st_dev,st.st_ino,st.st_mode,st.st_uid,st.st_gid,st.st_size,st.st_mtime_ns,st.st_ctime_ns))(os.stat(path))
+        self.boot,self.art=boot,art
+        provenance={'bootstrap':{'path':str(boot),'rawSha256':hashlib.sha256(boot.read_bytes()).hexdigest(),'witness':sig(boot)},
+                    'artifactRoot':str(art),'files':{'native_systemd.py':{'sha256':SHA,'witness':sig(art/'native_systemd.py')}}}
         for item in (mock.patch.object(trust,'_read_regular',reader),mock.patch.object(trust,'_secure_parents',lambda *a,**k:None),
                      mock.patch.object(trust,'_CANDIDATE_OWNER',os.getuid()),
                      mock.patch.object(m.pwd,'getpwnam',lambda name:account if name==OWNER.pw_name else real_getpwnam(name)),
@@ -919,7 +1102,9 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
         path=self.repo/'podcast/.tmp/post-close/producer.lock';path.parent.mkdir(parents=True);path.write_bytes(b'')
         fd=os.open(str(path),os.O_RDONLY);fcntl.flock(fd,fcntl.LOCK_EX);self.hold(fd)
     def write_host(self,**changes):
-        self.files[self.trust.HOST_CONFIG_PATH]=json.dumps({**self.doc,**changes},sort_keys=True).encode()
+        self.put_host(json.dumps({**self.doc,**changes},sort_keys=True).encode())
+    def put_host(self,raw):
+        self.files[self.trust.HOST_CONFIG_PATH]=raw;Path(self.trust.HOST_CONFIG_PATH).write_bytes(raw)
     # --- SYNTHETIC process boundary -------------------------------------------------
     def spawn(self,payload,_owner,_home):
         self.spawned.append(payload)
@@ -966,7 +1151,9 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
         self.assertEqual((first['status'],second['observed']),('HELD',{**prep_expected(str(self.template),str(self.pin),self.man,self.cfg),'refs':[':1.77']}))
         result=fixture.close();self.assertEqual((result['status'],fixture.state),('RELEASED','RELEASED'))
         rows=self.journal()
-        self.assertEqual([r[2]['stage'] for r in rows],['INTENT','REF_ATTEMPTED','READY','CHECK','CHECK','CLOSE_INTENT','UNREF_SENT','RELEASED'])
+        # v3: the second CLOSE_INTENT makes every handshake event durable BEFORE the commit.
+        self.assertEqual([r[2]['stage'] for r in rows],['INTENT','REF_ATTEMPTED','READY','CHECK','CHECK','CLOSE_INTENT','CLOSE_INTENT','UNREF_SENT','RELEASED'])
+        self.assertEqual(rows[6][2]['policyWitness']['frozen']['rawSha256'],hashlib.sha256(self.files[self.trust.HOST_CONFIG_PATH]).hexdigest())
         prior=None
         for index,(name,raw,record) in enumerate(rows):
             self.assertEqual((record['sequence'],record['priorRecordSha256'],record['formal'],record['deployAllowed']),(index,prior,False,False))
@@ -1118,10 +1305,13 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
             with self.subTest(label),self.assertRaisesRegex(Exception,'^'+code+'$'):fixture.check()
         self.write_host(releaseRefs={'R1':r1},peerMaxAgeSec=61)
         with self.assertRaisesRegex(m.Refused,'^PREP_POLICY_DRIFT$'):fixture.check()
-        self.files[self.trust.HOST_CONFIG_PATH]=json.dumps({**self.doc,'releaseRefs':{'R1':r1}},sort_keys=True,indent=1).encode()
+        self.put_host(json.dumps({**self.doc,'releaseRefs':{'R1':r1}},sort_keys=True,indent=1).encode())
         with self.assertRaisesRegex(m.Refused,'^PREP_POLICY_DRIFT$'):fixture.check()   # raw drift, no index advance
         self.assertEqual(fixture.state,'HELD');self.assertEqual(refs_sent(self.bus,'UnrefUnit'),[])
-        self.write_host(releaseRefs={'R1':r1});self.assertEqual(fixture.close()['status'],'RELEASED')
+        # Same bytes rewritten: the accepted witness (inode/mtime) drifted -> close refuses, Unref=0.
+        self.write_host(releaseRefs={'R1':r1})
+        with self.assertRaisesRegex(m.Refused,'^PREP_POLICY_DRIFT$'):fixture.close()
+        self.assertEqual((fixture.state,refs_sent(self.bus,'UnrefUnit')),('HELD',[]))
     def test_real_repo_template_and_runtime_manifest_bytes_prepare(self):
         # The EXISTING template (with %i and CPUQuota=100%) and the real runtime
         # manifest (>64 KiB) through the real custody/parser path.
@@ -1183,12 +1373,14 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
                     self.assertEqual((fixture.state,self.stages()[-2:]),('HELD_REQUIRES_OWNER',['CLOSE_INTENT','HELD']))
                     self.assertEqual(refs_sent(self.bus,'UnrefUnit'),[]);self.assertTrue(self.children[-1].thread.is_alive())
                 finally:self.stop_children()
-    def fail_stage(self,stage,how):
+    def fail_stage(self,stage,how,nth=1):
         """SYNTHETIC fault at one journal phase through the REAL append path:
         a zero-byte write or a failing fsync while that record is written."""
-        original=m._PrepJournal.append
+        original=m._PrepJournal.append;seen=[0]
         def append(journal,record):
             if record['stage']!=stage:return original(journal,record)
+            seen[0]+=1
+            if seen[0]!=nth:return original(journal,record)
             patch=(mock.patch.object(m.os,'write',return_value=0) if how=='write' else
                    mock.patch.object(m.os,'fsync',side_effect=OSError('SYNTHETIC')))
             with patch:return original(journal,record)
@@ -1274,9 +1466,9 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
         def drift():
             self.bus.env.append('X=1')
             self.bus.queue('load','PropertiesChanged',m._PREP_SERVICE,m._load_object_path(m._PREP_SERVICE),'org.freedesktop.systemd1.Service')
-        reads=self.jobs_hook(6,drift)
+        reads=self.jobs_hook(4,drift)   # the tail ListJobs (the last pre-Unref jobs read)
         with self.assertRaisesRegex(m.Refused,'^SYSTEMD_PROPERTIES_CHANGED$'):fixture.close()
-        self.assertEqual((reads[0],fixture.state,self.stages()[-1],refs_sent(self.bus,'UnrefUnit')),(6,'HELD_REQUIRES_OWNER','HELD',[]))
+        self.assertEqual((reads[0],fixture.state,self.stages()[-1],refs_sent(self.bus,'UnrefUnit')),(4,'HELD_REQUIRES_OWNER','HELD',[]))
         self.assertNotIn('RELEASED',self.stages());self.assertTrue(self.children[-1].thread.is_alive())
     def test_c3_refused_close_makes_the_whole_ledger_durable_exactly_once(self):
         # Root C3 same point: 300 history events + foreign Ref refuses close.
@@ -1292,21 +1484,181 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
         fixture=self.prepare();expected=self.queue_history();path='/org/freedesktop/systemd1/job/%d'
         def late():
             for i in range(150):self.bus.queue('job','JobNew',1000+i,path%(1000+i),'late-%d.service'%i,None)
-        self.jobs_hook(6,late)
+        reads=self.jobs_hook(4,late);self.addCleanup(lambda:self.assertGreaterEqual(reads[0],4))
         with self.assertRaisesRegex(m.Refused,'^SYSTEMD_JOB_CONFLICT$'):fixture.close()
         self.assertEqual((self.durable_jobs(),fixture.state,refs_sent(self.bus,'UnrefUnit')),
                          (expected+list(range(1000,1150)),'HELD_REQUIRES_OWNER',[]))
     def test_c1_host_drift_after_the_fence_reply_is_unref_zero(self):
-        # Root C1 same point -- KNOWN RED until the C1 design is accepted and
-        # implemented (never wrapped as expectedFailure/skip): the 6th
-        # close-window jobs (after the FENCE answer, the last pre-Unref
-        # ListJobs) really changes host-config bytes; required: Unref=0.
-        # Current source sends the Unref and only then reports UNKNOWN_PARTIAL.
+        # Root C1 same point at its SEMANTIC position: the last pre-Unref
+        # ListJobs (formerly the 6th close-window jobs read; in the v3 order the
+        # tail ListJobs after WATCH_READY/unref) really changes host-config
+        # bytes.  Required: Unref=0, the hook really fired, connection held.
         fixture=self.prepare()
-        self.jobs_hook(6,lambda:(self.root/'host-config.json').write_bytes(b'{"SYNTHETIC":false}\n'))
-        try:fixture.close()
-        except m.Refused:pass
-        self.assertEqual(refs_sent(self.bus,'UnrefUnit'),[])
+        reads=self.jobs_hook(4,lambda:(self.root/'host-config.json').write_bytes(b'{"SYNTHETIC":false}\n'))
+        with self.assertRaisesRegex(m.Refused,'^(SYSTEMD_FILES_CHANGED|PREP_WATCH_GAP)$') as caught:fixture.close()
+        self.assertEqual((reads[0],refs_sent(self.bus,'UnrefUnit'),fixture.state,self.stages()[-1]),
+                         (4,[],'HELD_REQUIRES_OWNER','HELD'))
+        self.assertIs(caught.exception.fixture,fixture);self.assertTrue(self.children[-1].thread.is_alive())
+    # ---- F5-C1 v3 acceptance (Pi ACCEPT_DESIGN 7feb1860…) -------------------------
+    def tail_hook(self,point,action):
+        """SYNTHETIC timing hook at a SEMANTIC position of the real protocol:
+        'jobs' (tail ListJobs), 'epoch' (tail GetNameOwner), 'refs' (tail Refs),
+        'final-drain' (the child's non-blocking drain AFTER the commit)."""
+        bus=self.bus;state={'jobs':0,'tail':False,'drains':0,'fired':False}
+        jobs,owner_,prop,drain=bus.jobs,bus.manager_owner,bus.get_property,bus.drain
+        def fire(at):
+            if state['tail'] and not state['fired'] and point==at:state['fired']=True;action()
+        def j():
+            state['jobs']+=1
+            if state['jobs']==4:state['tail']=True;fire('jobs')
+            return jobs()
+        def o():fire('epoch');return owner_()
+        def g(path,interface,name,signature):
+            if name=='Refs':fire('refs')
+            return prop(path,interface,name,signature)
+        def d():
+            if state['tail']:
+                state['drains']+=1
+                if state['drains']==3:fire('final-drain')
+            return drain()
+        bus.jobs,bus.manager_owner,bus.get_property,bus.drain=j,o,g,d
+        return state
+    @staticmethod
+    def inotify_fds():
+        count=0
+        for fd in os.listdir('/proc/self/fd'):
+            try:count+=os.readlink('/proc/self/fd/'+fd)=='anon_inode:inotify'
+            except OSError:pass
+        return count
+    def drifts(self):
+        cfg=self.root/'host-config.json';path=self.repo/'deploy/vm-runtime-manifest.json'
+        def swap_home():
+            os.rename(self.root/'home',self.root/'home-old');__import__('shutil').copytree(self.root/'home-old',self.root/'home',symlinks=True)
+        def alias():
+            with open(self.vault/'cfg-alias','ab') as stream:stream.write(b' ')
+        return {'config bytes':lambda:cfg.write_bytes(b'{"SYNTHETIC":false}\n'),
+                'template bytes':lambda:self.template.write_text(TEMPLATE_TEXT+'# x\n'),
+                'pin inode':lambda:(self.root.joinpath('p2').write_text(pin_text(self.man,self.cfg)),os.replace(self.root/'p2',self.pin)),
+                'manifest bytes':lambda:path.write_bytes(path.read_bytes()+b' '),
+                'policy bytes':lambda:self.put_host(self.files[self.trust.HOST_CONFIG_PATH]+b' '),
+                'bootstrap bytes':lambda:self.boot.write_bytes(b'{"SYNTHETIC":"changed"}\n'),
+                'closure member bytes':lambda:(self.art/'native_systemd.py').write_bytes(SOURCE+b'#'),
+                'metadata':lambda:self.metadata.append({**m._PREP_IDENTITY,'instanceId':'7'}),
+                'alias write through a hardlink':alias,
+                'ancestor swap':swap_home,
+                'missing layer created':lambda:(self.root/'run-units').mkdir(),
+                'drop-in added':lambda:(self.units/'jcv-podcast@.service.d/x.conf').write_text('[Service]\n'),
+                'dependency dir added':lambda:(self.units/'timers.target.wants').mkdir(),
+                'strict new hardlink':lambda:os.link(self.pin,self.vault/'pin-new-link')}
+    def assert_unref_zero(self,fixture,state,label):
+        self.assertTrue(state['fired'],label)
+        self.assertEqual((refs_sent(self.bus,'UnrefUnit'),fixture.state,self.stages()[-1]),([],'HELD_REQUIRES_OWNER','HELD'),label)
+        self.assertTrue(self.children[-1].thread.is_alive(),label);self.assertEqual(self.inotify_fds(),0,label)
+    def test_c1_every_tail_point_refuses_persistent_drift_with_unref_zero(self):
+        # Every persistent FS/metadata/bootstrap/policy/alias/namespace drift at
+        # each semantic tail read is refused before the one Unref (by the child's
+        # live queue and/or the last Root host round).
+        for point in ('jobs','epoch','refs'):
+            for label in self.drifts():
+                with self.subTest(point=point,drift=label):
+                    self.setUp()
+                    os.link(self.root/'host-config.json',self.vault/'cfg-alias')   # a holding-time alias (legal)
+                    fixture=self.prepare();state=self.tail_hook(point,self.drifts()[label])
+                    with self.assertRaises(Exception) as caught:fixture.close()
+                    self.assertIs(getattr(caught.exception,'fixture',None),fixture)
+                    self.assert_unref_zero(fixture,state,label);self.stop_children()
+    def test_c1_after_commit_the_child_queue_still_refuses_notified_drift(self):
+        # After the commit there is no Root round: the child's last non-blocking
+        # queue read must catch every notified FS drift (Unref=0).
+        for label,drift in self.drifts().items():
+            if label=='metadata':continue   # no change feed: see the boundary test
+            with self.subTest(drift=label):
+                self.setUp();os.link(self.root/'host-config.json',self.vault/'cfg-alias')
+                fixture=self.prepare();state=self.tail_hook('final-drain',self.drifts()[label])
+                with self.assertRaisesRegex(m.Refused,'^(SYSTEMD_FILES_CHANGED|PREP_WATCH_GAP)$'):fixture.close()
+                self.assert_unref_zero(fixture,state,label);self.stop_children()
+    def test_c1_stated_boundary_metadata_after_the_last_round_has_no_feed(self):
+        # Honest boundary (Root v3 §5): a metadata change after the last fresh
+        # sample has no change feed; it is NOT claimed as covered.
+        fixture=self.prepare();state=self.tail_hook('final-drain',lambda:self.metadata.append({**m._PREP_IDENTITY,'name':'x'}))
+        self.assertEqual(fixture.close()['status'],'RELEASED');self.assertTrue(state['fired'])
+    def test_c1_unrelated_sibling_activity_does_not_poison_the_close(self):
+        fixture=self.prepare()
+        state=self.tail_hook('jobs',lambda:((self.root/'zz-unrelated').write_text('x'),(self.repo/'unrelated.txt').write_text('x')))
+        self.assertEqual(fixture.close()['status'],'RELEASED');self.assertTrue(state['fired']);self.assertEqual(self.inotify_fds(),0)
+    def test_c1_index_is_frozen_after_the_close_starts(self):
+        def release(rid):
+            base_raw=b'{"SYNTHETIC":"baseline"}';base=str(self.vault/'baselines/b.json');self.files[base]=base_raw
+            body={k:None for k in self.trust.RELEASE_KEYS}
+            body.update(schema='friday-native-release/v1',id=rid,scope='staging',
+                        baselineRef={'path':base,'bytes':len(base_raw),'sha256':hashlib.sha256(base_raw).hexdigest()})
+            raw=json.dumps(body).encode();path=str(self.vault/(rid+'.json'));self.files[path]=raw
+            return {'path':path,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
+        fixture=self.prepare();r1=release('R1');self.write_host(releaseRefs={'R1':r1})
+        self.assertEqual(fixture.close()['status'],'RELEASED')   # a legal advance is admitted at the close start, durable first
+        stages=self.stages();self.assertLess(stages.index('INDEX_ADVANCE'),stages.index('CLOSE_INTENT'))
+        self.setUp();fixture=self.prepare();r1=release('R1')
+        state=self.tail_hook('jobs',lambda:self.write_host(releaseRefs={'R1':r1}))   # even a legal advance, inside the frozen window
+        with self.assertRaises(Exception):fixture.close()
+        self.assert_unref_zero(fixture,state,'frozen advance')
+    def test_c1_real_ignored_and_injected_queue_gaps_refuse(self):
+        import struct
+        fixture=self.prepare();state=self.tail_hook('jobs',lambda:self.etc.rmdir())   # real DELETE_SELF + IGNORED
+        with self.assertRaisesRegex(Exception,'^(SYSTEMD_FILES_CHANGED|PREP_WATCH_GAP)$'):fixture.close()
+        self.assert_unref_zero(fixture,state,'ignored');self.stop_children()
+        for label,raw in (('overflow',struct.pack('iIII',-1,0x4000,0,0)),('unknown wd',struct.pack('iIII',9999,0x2,0,0)),
+                          ('unmount',struct.pack('iIII',1,0x2000,0,0)),('truncated',b'\x01\x00\x00')):
+            with self.subTest(label):
+                self.setUp();fixture=self.prepare();inject=[];real=m._prep_inotify_read
+                def read(fd,inject=inject,real=real):return inject.pop() if inject else real(fd)
+                state=self.tail_hook('final-drain',lambda raw=raw,inject=inject:inject.append(raw))
+                with mock.patch.object(m,'_prep_inotify_read',read),self.assertRaisesRegex(m.Refused,'^PREP_WATCH_GAP$'):
+                    fixture.close()   # SYNTHETIC queue content, real child drain path
+                self.assert_unref_zero(fixture,state,label);self.stop_children()
+    def test_c1_chunk_disconnect_and_precommit_sink_failure_keep_true_state(self):
+        expected=None
+        fixture=self.prepare();expected=self.queue_history()
+        child=self.children[-1];original=child.child.send;sent=[0]
+        class Cut:   # SYNTHETIC: the child's socket breaks after its first EVENTS chunk
+            def __init__(self,sock):self.sock=sock
+            def __getattr__(self,name):return getattr(self.sock,name)
+            def send(self,raw):
+                if b'"kind":"EVENTS"' in raw:
+                    sent[0]+=1
+                    if sent[0]==2:self.sock.shutdown(socket.SHUT_RDWR);raise OSError('SYNTHETIC cut')
+                return self.sock.send(raw)
+        self.bus.foreign.append(':1.5')   # the close refuses; its ledger is chunked
+        child.child=Cut(child.child)
+        # the protocol already holds the original socket object: patch the module send instead
+        real_send=m._reference_send
+        def send(channel,value):
+            if value.get('kind')=='EVENTS':
+                sent[0]+=1
+                if sent[0]==2:channel.shutdown(socket.SHUT_RDWR);raise OSError('SYNTHETIC cut')
+            return real_send(channel,value)
+        with mock.patch.object(m,'_reference_send',send),self.assertRaises(Exception):fixture.close()
+        child.thread.join(3)
+        self.assertEqual((fixture.state,refs_sent(self.bus,'UnrefUnit')),('LOST',[]))
+        self.assertEqual(self.durable_jobs(),expected[:128])   # the received prefix is durable, nothing invented
+        self.setUp();fixture=self.prepare()
+        with self.fail_stage('CLOSE_INTENT','fsync',nth=2),self.assertRaises(Exception):fixture.close()
+        self.assertEqual((refs_sent(self.bus,'UnrefUnit'),fixture.state),([],'HELD_REQUIRES_OWNER'))   # no commit after a sink failure
+    def test_c1_death_in_the_tail_wait_and_loss_after_commit(self):
+        fixture=self.prepare();state=self.tail_hook('refs',lambda:setattr(self.children[-1],'dead',True))
+        with self.assertRaises(Exception):fixture.close()
+        self.assertEqual((fixture.state,refs_sent(self.bus,'UnrefUnit')),('LOST',[]));self.stop_children()
+        self.setUp();fixture=self.prepare();original=self.bus.unref;child=self.children[-1]
+        def unref(unit):   # SYNTHETIC: the Unref was sent, then the control connection is lost
+            cookie=original(unit);child.child.shutdown(socket.SHUT_RDWR);raise OSError('SYNTHETIC lost')
+        self.bus.unref=unref
+        with self.assertRaisesRegex(m.Refused,'^PREP_UNKNOWN_PARTIAL$'):fixture.close()
+        self.assertEqual((fixture.state,refs_sent(self.bus,'UnrefUnit')),('UNKNOWN_PARTIAL',[('UnrefUnit',m._PREP_SERVICE)]))
+        with self.assertRaisesRegex(m.Refused,'^PREP_UNKNOWN_PARTIAL$'):fixture.close()   # never re-sent
+        self.assertEqual(len(refs_sent(self.bus,'UnrefUnit')),1)
+    def test_c1_close_releases_all_close_only_fds(self):
+        before=self.fds();fixture=self.prepare();self.assertEqual(fixture.close()['status'],'RELEASED')
+        self.children[-1].thread.join(3)
+        self.assertEqual((self.fds(),self.inotify_fds()),(before,0))
     def test_held_n_history_and_a_long_ledger_are_journaled_completely(self):
         fixture=self.prepare();path='/org/freedesktop/systemd1/job/%d'
         self.bus.timer_loaded=True

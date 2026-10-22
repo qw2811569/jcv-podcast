@@ -1,0 +1,373 @@
+test_acquire_holding_and_own_gc_service_signals_stay_legal (__main__.StagingServicePrepPureTests.test_acquire_holding_and_own_gc_service_signals_stay_legal) ... ok
+test_c1_abort_at_every_handshake_stage_is_unref_zero (__main__.StagingServicePrepPureTests.test_c1_abort_at_every_handshake_stage_is_unref_zero) ... ok
+test_c1_kernel_fdinfo_membership_is_checked_against_the_map (__main__.StagingServicePrepPureTests.test_c1_kernel_fdinfo_membership_is_checked_against_the_map) ... /home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:798: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpmlbgxv3l/x' mode='w' encoding='UTF-8'>
+  hw.add(hw.directory(d),'namespace',d,['*']);f=os.path.join(d,'x');open(f,'w').write('x')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:798: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpenx_7a2m/x' mode='w' encoding='UTF-8'>
+  hw.add(hw.directory(d),'namespace',d,['*']);f=os.path.join(d,'x');open(f,'w').write('x')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:798: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpb_1g9joc/x' mode='w' encoding='UTF-8'>
+  hw.add(hw.directory(d),'namespace',d,['*']);f=os.path.join(d,'x');open(f,'w').write('x')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:798: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp_0s1n8x6/x' mode='w' encoding='UTF-8'>
+  hw.add(hw.directory(d),'namespace',d,['*']);f=os.path.join(d,'x');open(f,'w').write('x')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:798: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpwoyz8mr1/x' mode='w' encoding='UTF-8'>
+  hw.add(hw.directory(d),'namespace',d,['*']);f=os.path.join(d,'x');open(f,'w').write('x')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_c1_name_owner_changed_in_the_close_window_refuses (__main__.StagingServicePrepPureTests.test_c1_name_owner_changed_in_the_close_window_refuses) ... ok
+test_c1_root_ancestor_counterexample_needs_the_full_ancestry (__main__.StagingServicePrepPureTests.test_c1_root_ancestor_counterexample_needs_the_full_ancestry) ... /home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:837: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp1fj2d3mv/a/b/c/unit' mode='w' encoding='UTF-8'>
+  open(f,'w').write('x')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:842: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp1fj2d3mv/a/b/c/unit' mode='w' encoding='UTF-8'>
+  os.rename(os.path.join(base,'a/b'),os.path.join(base,'a/b-old'));os.makedirs(leaf);open(f,'w').write('x')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_c1_scm_rights_and_map_faults_refuse_and_close_received_fds (__main__.StagingServicePrepPureTests.test_c1_scm_rights_and_map_faults_refuse_and_close_received_fds) ... ok
+test_c1_watch_map_is_canonical_bounded_and_masks_are_merged (__main__.StagingServicePrepPureTests.test_c1_watch_map_is_canonical_bounded_and_masks_are_merged) ... /home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:851: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmppm3azw_8/x' mode='w' encoding='UTF-8'>
+  d=tempfile.mkdtemp();f=os.path.join(d,'x');open(f,'w').write('x')
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_check_is_read_only_and_refuses_a_foreign_ref_or_drift (__main__.StagingServicePrepPureTests.test_check_is_read_only_and_refuses_a_foreign_ref_or_drift) ... ok
+test_child_lifecycle_one_ref_two_reads_check_and_one_gc_unref (__main__.StagingServicePrepPureTests.test_child_lifecycle_one_ref_two_reads_check_and_one_gc_unref) ... ok
+test_child_post_ref_mismatch_holds_without_any_unref (__main__.StagingServicePrepPureTests.test_child_post_ref_mismatch_holds_without_any_unref) ... ok
+test_child_pre_ref_refusals_send_no_ref (__main__.StagingServicePrepPureTests.test_child_pre_ref_refusals_send_no_ref) ... ok
+test_close_drift_refuses_before_unref_and_keeps_the_connection (__main__.StagingServicePrepPureTests.test_close_drift_refuses_before_unref_and_keeps_the_connection) ... ok
+test_closed_template_and_pin_parser (__main__.StagingServicePrepPureTests.test_closed_template_and_pin_parser) ... ok
+test_complete_list_jobs_must_be_empty (__main__.StagingServicePrepPureTests.test_complete_list_jobs_must_be_empty) ... ok
+test_deadline_crossed_in_the_last_pre_unref_read_refuses_the_unref (__main__.StagingServicePrepPureTests.test_deadline_crossed_in_the_last_pre_unref_read_refuses_the_unref) ... ok
+test_dropin_search_names_cover_instance_template_dash_and_type (__main__.StagingServicePrepPureTests.test_dropin_search_names_cover_instance_template_dash_and_type) ... ok
+test_event_ledger_beyond_one_message_is_sent_completely (__main__.StagingServicePrepPureTests.test_event_ledger_beyond_one_message_is_sent_completely) ... ok
+test_existing_repo_template_parses_and_specifiers_stay_closed (__main__.StagingServicePrepPureTests.test_existing_repo_template_parses_and_specifiers_stay_closed) ... ok
+test_fence_abort_keeps_the_connection_held_with_zero_unref (__main__.StagingServicePrepPureTests.test_fence_abort_keeps_the_connection_held_with_zero_unref) ... ok
+test_fixture_is_not_constructible_copyable_or_serialisable (__main__.StagingServicePrepPureTests.test_fixture_is_not_constructible_copyable_or_serialisable) ... ok
+test_gc_proof_requires_a_later_exact_removed_and_never_resends (__main__.StagingServicePrepPureTests.test_gc_proof_requires_a_later_exact_removed_and_never_resends) ... ok
+test_legal_n_activation_is_recorded_and_close_after_restore_releases (__main__.StagingServicePrepPureTests.test_legal_n_activation_is_recorded_and_close_after_restore_releases) ... ok
+test_no_cli_candidate_or_timer_path_reaches_prep (__main__.StagingServicePrepPureTests.test_no_cli_candidate_or_timer_path_reaches_prep) ... ok
+test_payload_is_exact_and_selected_only_by_its_discriminator (__main__.StagingServicePrepPureTests.test_payload_is_exact_and_selected_only_by_its_discriminator) ... ok
+test_received_service_invalidation_before_unref_refuses (__main__.StagingServicePrepPureTests.test_received_service_invalidation_before_unref_refuses) ... ok
+test_record_schema_is_closed (__main__.StagingServicePrepPureTests.test_record_schema_is_closed) ... ok
+test_sealed_reference_child_dispatch_uses_exact_discriminator (__main__.StagingServicePrepPureTests.test_sealed_reference_child_dispatch_uses_exact_discriminator) ... ok
+test_signal_already_received_in_the_last_pre_unref_read_refuses_the_unref (__main__.StagingServicePrepPureTests.test_signal_already_received_in_the_last_pre_unref_read_refuses_the_unref) ... ok
+test_watch_is_strict_until_ready_then_records_and_fails_on_target (__main__.StagingServicePrepPureTests.test_watch_is_strict_until_ready_then_records_and_fails_on_target) ... ok
+test_c1_after_commit_the_child_queue_still_refuses_notified_drift (__main__.StagingServicePrepCustodyTests.test_c1_after_commit_the_child_queue_still_refuses_notified_drift) ... /home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1577: ResourceWarning: unclosed <socket.socket fd=12, family=1, type=5, proto=0>
+  fixture=self.prepare();state=self.tail_hook('final-drain',self.drifts()[label])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1577: ResourceWarning: unclosed <socket.socket fd=23, family=1, type=5, proto=0>
+  fixture=self.prepare();state=self.tail_hook('final-drain',self.drifts()[label])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1577: ResourceWarning: unclosed <socket.socket fd=33, family=1, type=5, proto=0>
+  fixture=self.prepare();state=self.tail_hook('final-drain',self.drifts()[label])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1577: ResourceWarning: unclosed <socket.socket fd=43, family=1, type=5, proto=0>
+  fixture=self.prepare();state=self.tail_hook('final-drain',self.drifts()[label])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1577: ResourceWarning: unclosed <socket.socket fd=53, family=1, type=5, proto=0>
+  fixture=self.prepare();state=self.tail_hook('final-drain',self.drifts()[label])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1577: ResourceWarning: unclosed <socket.socket fd=63, family=1, type=5, proto=0>
+  fixture=self.prepare();state=self.tail_hook('final-drain',self.drifts()[label])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1577: ResourceWarning: unclosed <socket.socket fd=73, family=1, type=5, proto=0>
+  fixture=self.prepare();state=self.tail_hook('final-drain',self.drifts()[label])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1577: ResourceWarning: unclosed <socket.socket fd=83, family=1, type=5, proto=0>
+  fixture=self.prepare();state=self.tail_hook('final-drain',self.drifts()[label])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1577: ResourceWarning: unclosed <socket.socket fd=93, family=1, type=5, proto=0>
+  fixture=self.prepare();state=self.tail_hook('final-drain',self.drifts()[label])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1577: ResourceWarning: unclosed <socket.socket fd=103, family=1, type=5, proto=0>
+  fixture=self.prepare();state=self.tail_hook('final-drain',self.drifts()[label])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1577: ResourceWarning: unclosed <socket.socket fd=113, family=1, type=5, proto=0>
+  fixture=self.prepare();state=self.tail_hook('final-drain',self.drifts()[label])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1577: ResourceWarning: unclosed <socket.socket fd=123, family=1, type=5, proto=0>
+  fixture=self.prepare();state=self.tail_hook('final-drain',self.drifts()[label])
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_c1_chunk_disconnect_and_precommit_sink_failure_keep_true_state (__main__.StagingServicePrepCustodyTests.test_c1_chunk_disconnect_and_precommit_sink_failure_keep_true_state) ... ok
+test_c1_close_releases_all_close_only_fds (__main__.StagingServicePrepCustodyTests.test_c1_close_releases_all_close_only_fds) ... /home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1146: ResourceWarning: unclosed <socket.socket fd=133, family=1, type=5, proto=0>
+  __import__('gc').collect()   # earlier subtests' garbage is not this call's leak
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1146: ResourceWarning: unclosed <socket.socket fd=143, family=1, type=5, proto=0>
+  __import__('gc').collect()   # earlier subtests' garbage is not this call's leak
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1146: ResourceWarning: unclosed <socket.socket fd=154, family=1, type=5, proto=0>
+  __import__('gc').collect()   # earlier subtests' garbage is not this call's leak
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_c1_death_in_the_tail_wait_and_loss_after_commit (__main__.StagingServicePrepCustodyTests.test_c1_death_in_the_tail_wait_and_loss_after_commit) ... /home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1650: ResourceWarning: unclosed <socket.socket fd=162, family=1, type=5, proto=0>
+  self.setUp();fixture=self.prepare();original=self.bus.unref;child=self.children[-1]
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_c1_every_tail_point_refuses_persistent_drift_with_unref_zero (__main__.StagingServicePrepCustodyTests.test_c1_every_tail_point_refuses_persistent_drift_with_unref_zero) ... /home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=183, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=194, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=204, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=214, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=224, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=234, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=244, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=254, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=264, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=274, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=284, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=294, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=304, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=314, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=324, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=334, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=344, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=354, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=364, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=374, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=384, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=394, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=404, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=414, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=424, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=434, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=444, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=454, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=464, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=474, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=484, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=494, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=504, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=514, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=524, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=534, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=544, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=554, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=564, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=574, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1567: ResourceWarning: unclosed <socket.socket fd=584, family=1, type=5, proto=0>
+  with self.assertRaises(Exception) as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_c1_host_drift_after_the_fence_reply_is_unref_zero (__main__.StagingServicePrepCustodyTests.test_c1_host_drift_after_the_fence_reply_is_unref_zero) ... ok
+test_c1_index_is_frozen_after_the_close_starts (__main__.StagingServicePrepCustodyTests.test_c1_index_is_frozen_after_the_close_starts) ... ok
+test_c1_real_ignored_and_injected_queue_gaps_refuse (__main__.StagingServicePrepCustodyTests.test_c1_real_ignored_and_injected_queue_gaps_refuse) ... /home/user/jcv-podcast/scripts/friday-operator/native_systemd.py:64: ResourceWarning: unclosed <socket.socket fd=173, family=1, type=5, proto=0>
+  out[key] = value
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1612: ResourceWarning: unclosed <socket.socket fd=626, family=1, type=5, proto=0>
+  self.setUp();fixture=self.prepare();inject=[];real=m._prep_inotify_read
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1612: ResourceWarning: unclosed <socket.socket fd=637, family=1, type=5, proto=0>
+  self.setUp();fixture=self.prepare();inject=[];real=m._prep_inotify_read
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1612: ResourceWarning: unclosed <socket.socket fd=646, family=1, type=5, proto=0>
+  self.setUp();fixture=self.prepare();inject=[];real=m._prep_inotify_read
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1612: ResourceWarning: unclosed <socket.socket fd=656, family=1, type=5, proto=0>
+  self.setUp();fixture=self.prepare();inject=[];real=m._prep_inotify_read
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_c1_stated_boundary_metadata_after_the_last_round_has_no_feed (__main__.StagingServicePrepCustodyTests.test_c1_stated_boundary_metadata_after_the_last_round_has_no_feed) ... ok
+test_c1_unrelated_sibling_activity_does_not_poison_the_close (__main__.StagingServicePrepCustodyTests.test_c1_unrelated_sibling_activity_does_not_poison_the_close) ... ok
+test_c2_received_property_change_in_last_read_is_unref_zero (__main__.StagingServicePrepCustodyTests.test_c2_received_property_change_in_last_read_is_unref_zero) ... ok
+test_c3_chunked_error_after_the_unref_command_is_consumed_whole (__main__.StagingServicePrepCustodyTests.test_c3_chunked_error_after_the_unref_command_is_consumed_whole) ... ok
+test_c3_fence_host_refusal_keeps_the_whole_ledger (__main__.StagingServicePrepCustodyTests.test_c3_fence_host_refusal_keeps_the_whole_ledger) ... ok
+test_c3_refused_close_makes_the_whole_ledger_durable_exactly_once (__main__.StagingServicePrepCustodyTests.test_c3_refused_close_makes_the_whole_ledger_durable_exactly_once) ... ok
+/usr/lib/python3.13/unittest/suite.py:107: ResourceWarning: unclosed <socket.socket fd=709, family=1, type=5, proto=0>
+  for index, test in enumerate(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_child_death_is_recorded_lost (__main__.StagingServicePrepCustodyTests.test_child_death_is_recorded_lost) ... ok
+/usr/lib/python3.13/unittest/suite.py:107: ResourceWarning: unclosed <socket.socket fd=719, family=1, type=5, proto=0>
+  for index, test in enumerate(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_close_drift_keeps_the_connection_held_with_zero_unref (__main__.StagingServicePrepCustodyTests.test_close_drift_keeps_the_connection_held_with_zero_unref) ... ok
+/usr/lib/python3.13/unittest/suite.py:107: ResourceWarning: unclosed <socket.socket fd=729, family=1, type=5, proto=0>
+  for index, test in enumerate(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_close_fence_refuses_observable_host_drift_before_the_unref (__main__.StagingServicePrepCustodyTests.test_close_fence_refuses_observable_host_drift_before_the_unref) ... /home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1371: ResourceWarning: unclosed <socket.socket fd=739, family=1, type=5, proto=0>
+  with self.assertRaisesRegex(Exception,'^'+code+'$') as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1371: ResourceWarning: unclosed <socket.socket fd=750, family=1, type=5, proto=0>
+  with self.assertRaisesRegex(Exception,'^'+code+'$') as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_file_inventory_and_idle_refusals_before_any_child (__main__.StagingServicePrepCustodyTests.test_file_inventory_and_idle_refusals_before_any_child) ... /home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1146: ResourceWarning: unclosed <socket.socket fd=594, family=1, type=5, proto=0>
+  __import__('gc').collect()   # earlier subtests' garbage is not this call's leak
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1146: ResourceWarning: unclosed <socket.socket fd=604, family=1, type=5, proto=0>
+  __import__('gc').collect()   # earlier subtests' garbage is not this call's leak
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1146: ResourceWarning: unclosed <socket.socket fd=615, family=1, type=5, proto=0>
+  __import__('gc').collect()   # earlier subtests' garbage is not this call's leak
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1146: ResourceWarning: unclosed <socket.socket fd=666, family=1, type=5, proto=0>
+  __import__('gc').collect()   # earlier subtests' garbage is not this call's leak
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1146: ResourceWarning: unclosed <socket.socket fd=676, family=1, type=5, proto=0>
+  __import__('gc').collect()   # earlier subtests' garbage is not this call's leak
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1146: ResourceWarning: unclosed <socket.socket fd=687, family=1, type=5, proto=0>
+  __import__('gc').collect()   # earlier subtests' garbage is not this call's leak
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1146: ResourceWarning: unclosed <socket.socket fd=698, family=1, type=5, proto=0>
+  __import__('gc').collect()   # earlier subtests' garbage is not this call's leak
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1146: ResourceWarning: unclosed <socket.socket fd=760, family=1, type=5, proto=0>
+  __import__('gc').collect()   # earlier subtests' garbage is not this call's leak
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_frozen_deadline_expiry_refuses_check_and_close_without_unref (__main__.StagingServicePrepCustodyTests.test_frozen_deadline_expiry_refuses_check_and_close_without_unref) ... ok
+/usr/lib/python3.13/unittest/suite.py:107: ResourceWarning: unclosed <socket.socket fd=761, family=1, type=5, proto=0>
+  for index, test in enumerate(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_held_n_history_and_a_long_ledger_are_journaled_completely (__main__.StagingServicePrepCustodyTests.test_held_n_history_and_a_long_ledger_are_journaled_completely) ... ok
+test_holding_policy_accepts_only_append_only_staging_release_index (__main__.StagingServicePrepCustodyTests.test_holding_policy_accepts_only_append_only_staging_release_index) ... ok
+/usr/lib/python3.13/unittest/suite.py:107: ResourceWarning: unclosed <socket.socket fd=772, family=1, type=5, proto=0>
+  for index, test in enumerate(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_host_after_fence_at_ready_never_seals_a_false_ready (__main__.StagingServicePrepCustodyTests.test_host_after_fence_at_ready_never_seals_a_false_ready) ... /home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1353: ResourceWarning: unclosed <socket.socket fd=782, family=1, type=5, proto=0>
+  fixture=caught.exception.fixture
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1353: ResourceWarning: unclosed <socket.socket fd=793, family=1, type=5, proto=0>
+  fixture=caught.exception.fixture
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1353: ResourceWarning: unclosed <socket.socket fd=803, family=1, type=5, proto=0>
+  fixture=caught.exception.fixture
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_journal_phase_faults_record_the_true_state (__main__.StagingServicePrepCustodyTests.test_journal_phase_faults_record_the_true_state) ... /home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1407: ResourceWarning: unclosed <socket.socket fd=823, family=1, type=5, proto=0>
+  self.setUp();fixture=self.prepare()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1391: ResourceWarning: unclosed <socket.socket fd=844, family=1, type=5, proto=0>
+  self.setUp();fixture=self.prepare()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1392: ResourceWarning: unclosed <socket.socket fd=834, family=1, type=5, proto=0>
+  with self.fail_stage('RELEASED',how),self.assertRaisesRegex(m.Refused,'^PREP_UNKNOWN_PARTIAL$') as caught:fixture.close()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/lib/python3.13/pathlib/_local.py:277: ResourceWarning: unclosed <socket.socket fd=853, family=1, type=5, proto=0>
+  @property
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_journal_sink_custody (__main__.StagingServicePrepCustodyTests.test_journal_sink_custody) ... ok
+test_lane_process_runtime_lock_and_audit_gap_refuse_before_any_child (__main__.StagingServicePrepCustodyTests.test_lane_process_runtime_lock_and_audit_gap_refuse_before_any_child) ... ok
+test_legal_backup_hardlink_keeps_custody_but_real_drift_refuses (__main__.StagingServicePrepCustodyTests.test_legal_backup_hardlink_keeps_custody_but_real_drift_refuses) ... /home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1429: ResourceWarning: unclosed <socket.socket fd=885, family=1, type=5, proto=0>
+  self.setUp();fixture=self.prepare();drift()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1429: ResourceWarning: unclosed <socket.socket fd=896, family=1, type=5, proto=0>
+  self.setUp();fixture=self.prepare();drift()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+/usr/lib/python3.13/unittest/suite.py:107: ResourceWarning: unclosed <socket.socket fd=906, family=1, type=5, proto=0>
+  for index, test in enumerate(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_manager_and_pre_ref_recheck_refusals_reap_without_ref (__main__.StagingServicePrepCustodyTests.test_manager_and_pre_ref_recheck_refusals_reap_without_ref) ... /home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1146: ResourceWarning: unclosed <socket.socket fd=813, family=1, type=5, proto=0>
+  __import__('gc').collect()   # earlier subtests' garbage is not this call's leak
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1146: ResourceWarning: unclosed <socket.socket fd=875, family=1, type=5, proto=0>
+  __import__('gc').collect()   # earlier subtests' garbage is not this call's leak
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1146: ResourceWarning: unclosed <socket.socket fd=864, family=1, type=5, proto=0>
+  __import__('gc').collect()   # earlier subtests' garbage is not this call's leak
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_manifest_bound_truncation_and_drift_refuse (__main__.StagingServicePrepCustodyTests.test_manifest_bound_truncation_and_drift_refuse) ... /home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py:1335: ResourceWarning: unclosed <socket.socket fd=912, family=1, type=5, proto=0>
+  self.setUp();fixture=self.prepare();path=self.repo/'deploy/vm-runtime-manifest.json';change()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+/usr/lib/python3.13/unittest/suite.py:107: ResourceWarning: unclosed <socket.socket fd=923, family=1, type=5, proto=0>
+  for index, test in enumerate(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_post_ref_mismatch_is_held_and_never_unreffed (__main__.StagingServicePrepCustodyTests.test_post_ref_mismatch_is_held_and_never_unreffed) ... ok
+/usr/lib/python3.13/unittest/suite.py:107: ResourceWarning: unclosed <socket.socket fd=932, family=1, type=5, proto=0>
+  for index, test in enumerate(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_prepare_check_close_with_append_only_hash_chained_journal (__main__.StagingServicePrepCustodyTests.test_prepare_check_close_with_append_only_hash_chained_journal) ... ok
+test_real_repo_template_and_runtime_manifest_bytes_prepare (__main__.StagingServicePrepCustodyTests.test_real_repo_template_and_runtime_manifest_bytes_prepare) ... ok
+test_receiver_closure_root_and_identity_refusals_spawn_nothing (__main__.StagingServicePrepCustodyTests.test_receiver_closure_root_and_identity_refusals_spawn_nothing) ... ok
+test_unknown_gc_outcome_is_partial_and_never_resent (__main__.StagingServicePrepCustodyTests.test_unknown_gc_outcome_is_partial_and_never_resent) ... ok
+/usr/lib/python3.13/unittest/suite.py:84: ResourceWarning: unclosed <socket.socket fd=942, family=1, type=5, proto=0>
+  return self.run(*args, **kwds)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+
+----------------------------------------------------------------------
+Ran 62 tests in 24.119s
+
+OK

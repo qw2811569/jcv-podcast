@@ -2647,6 +2647,8 @@ _PREP_MESSAGES = {'BEFORE': {'before', *_PREP_CONN},
                   'READY': {'observed', 'calls', 'events', *_PREP_CONN},
                   'CHECK': {'observed', 'events', *_PREP_CONN},
                   'FENCE': {'observed', 'events', *_PREP_CONN},
+                  'WATCH_READY': {'watchMapSha256', 'events', *_PREP_CONN},
+                  'TAIL': {'observed', 'events', *_PREP_CONN},
                   'EVENTS': {'events', *_PREP_CONN},
                   'UNREF_SENT': {'cookie', 'calls', *_PREP_CONN},
                   'RELEASED': {'removed', 'noSuchUnit', 'jobs', 'calls', 'events', 'connectionClosed', *_PREP_CONN},
@@ -2797,6 +2799,9 @@ class _PrepWatch:
     def manager(self, member, value):
         self._add({'signal': member, 'value': value})
         if self.strict: _fail('SYSTEMD_MANAGER_CONFLICT')
+    def owner(self, name, old, new):
+        self._add({'signal': 'NameOwnerChanged', 'name': name, 'old': old, 'new': new})
+        if self.closing and not self.gc: _fail('SYSTEMD_OWNER_CHANGED')
     def load(self, member, name, path, interface):
         self._add({'signal': member, 'unit': name, 'path': path, 'interface': interface})
         if self.closing and not self.gc: _fail('SYSTEMD_PROPERTIES_CHANGED')
@@ -2837,32 +2842,395 @@ def _prep_verify(bus, conn, expected):
     return {'properties': row, 'environment': env, 'refs': refs}
 
 
-def _prep_release(bus, conn, expected, deadline, timeout, state, notify, watch=None):
-    """Full expected/Environment/Refs/jobs check, drain, then re-check the
-    FROZEN deadline/epoch/Refs immediately before the single own UnrefUnit.
-    Only an exact UnitRemoved sent by the same manager epoch AFTER the Unref
-    reply (higher serial) counts, then two NoSuchUnit reads with zero jobs."""
-    _deadline_check(deadline)
-    _prep_verify(bus, conn, expected)
-    bus.drain()
-    _deadline_check(deadline)
-    if bus.manager_owner() != conn['managerEpoch']: _fail('SYSTEMD_OWNER_CHANGED')
-    if _unit_refs(bus, conn['objectPath']) != [conn['sender']]: _fail('REFERENCE_NOT_OWNED')
-    _prep_zero_jobs(bus.jobs())
-    # Signals the synchronous reads above already dispatched (a short-lived
-    # job, a reload) must be seen BEFORE the mutation: drain, surface any
-    # stored callback refusal, and re-read epoch/Refs once more.
-    bus.drain()
-    if bus.manager_owner() != conn['managerEpoch']: _fail('SYSTEMD_OWNER_CHANGED')
-    if _unit_refs(bus, conn['objectPath']) != [conn['sender']]: _fail('REFERENCE_NOT_OWNED')
+# ---- F5-C1 v3 close watch (Pi ACCEPT_DESIGN 7feb1860…, Root v3, Pi §2-5) ----
+# One parent-armed inotify queue over FIXED sources derived from the original
+# holds, the last durable accepted policy and the verified bootstrap closure;
+# handed to the sealed child (its single reader) with a four-seal RO map over
+# the same SEQPACKET.  The map is data only: never opened, executed or used to
+# add watches or select authority.  Limits: map <= 1 MiB, watches <= 512.
+_ERRORS.update({'PREP_WATCH_GAP'})
+_PREP_WATCH_SCHEMA = 'friday-native-staging-service-prep-watch/v1'
+_PREP_WATCH_MAP_SCHEMA = 'friday-native-staging-service-prep-watch-map/v1'
+_PREP_WATCH_LIMIT = 512
+_PREP_WATCH_MAP_LIMIT = 1048576
+_PREP_WATCH_EVENTS_LIMIT = 4096
+_IN_MODIFY, _IN_ATTRIB, _IN_CLOSE_WRITE = 0x2, 0x4, 0x8
+_IN_MOVED_FROM, _IN_MOVED_TO, _IN_CREATE, _IN_DELETE = 0x40, 0x80, 0x100, 0x200
+_IN_DELETE_SELF, _IN_MOVE_SELF, _IN_UNMOUNT, _IN_Q_OVERFLOW, _IN_IGNORED = 0x400, 0x800, 0x2000, 0x4000, 0x8000
+_IN_ONLYDIR, _IN_MASK_ADD = 0x1000000, 0x20000000
+_PREP_FILE_MASK = _IN_MODIFY | _IN_ATTRIB | _IN_CLOSE_WRITE | _IN_DELETE_SELF | _IN_MOVE_SELF
+_PREP_DIR_MASK = (_IN_CREATE | _IN_DELETE | _IN_MOVED_FROM | _IN_MOVED_TO | _IN_ATTRIB |
+                  _IN_DELETE_SELF | _IN_MOVE_SELF)
+_PREP_GAP_BITS = _IN_UNMOUNT | _IN_Q_OVERFLOW | _IN_IGNORED
+_PREP_FILE_ROLES = frozenset(('held-file', 'policy-file', 'bootstrap-file', 'closure-file'))
+_PREP_ROLES = _PREP_FILE_ROLES | {'namespace'}
+
+
+def _prep_libc():
+    lib = ctypes.CDLL(None, use_errno=True)
+    lib.inotify_init1.argtypes = [ctypes.c_int]; lib.inotify_init1.restype = ctypes.c_int
+    lib.inotify_add_watch.argtypes = [ctypes.c_int, ctypes.c_char_p, ctypes.c_uint32]
+    lib.inotify_add_watch.restype = ctypes.c_int
+    return lib
+
+
+def _prep_inotify_read(fd):
+    """One non-blocking read; b'' is EAGAIN (the queue is empty)."""
+    try: return os.read(fd, 65536)
+    except BlockingIOError: return b''
+
+
+def _prep_inotify_events(raw):
+    import struct
+    out = []; i = 0
+    while i < len(raw):
+        if len(raw) - i < 16: _fail('PREP_WATCH_GAP')
+        wd, mask, cookie, size = struct.unpack_from('iIII', raw, i); i += 16
+        if size > len(raw) - i: _fail('PREP_WATCH_GAP')
+        try: name = raw[i:i + size].split(b'\0', 1)[0].decode('utf-8', 'strict')
+        except UnicodeError: _fail('PREP_WATCH_GAP')
+        i += size
+        out.append({'signal': 'inotify', 'wd': wd, 'mask': mask, 'cookie': cookie, 'name': name})
+    return out
+
+
+def _prep_inotify_fdinfo(fd):
+    """Kernel fdinfo of an inotify queue: wd, ino, kernel-encoded sdev, mask (hex)."""
+    rows = {}
+    try:
+        with open('/proc/self/fdinfo/%d' % fd) as stream: text = stream.read(1048576)
+        for line in text.splitlines():
+            if not line.startswith('inotify '): continue
+            fields = dict(part.split(':', 1) for part in line.split()[1:] if ':' in part)
+            wd = int(fields['wd'], 16)
+            if wd in rows: _fail('PREP_WATCH_GAP')
+            rows[wd] = {'ino': int(fields['ino'], 16), 'sdev': int(fields['sdev'], 16), 'mask': int(fields['mask'], 16)}
+    except (OSError, KeyError, ValueError): _fail('PREP_WATCH_GAP')
+    return rows
+
+
+def _prep_watch_verify(fd, watches):
+    """The kernel's watch set equals the sealed map exactly: wd set, inode,
+    device (kernel sdev = major<<20|minor, compared by major/minor) and the
+    persistent event mask (operation flags such as ONLYDIR are not kept)."""
+    rows = _prep_inotify_fdinfo(fd)
+    if set(rows) != {w['wd'] for w in watches}: _fail('PREP_WATCH_GAP')
+    for w in watches:
+        row = rows[w['wd']]
+        if (row['ino'] != w['ino'] or row['mask'] != w['mask'] or
+                (row['sdev'] >> 20, row['sdev'] & 0xfffff) != (os.major(w['dev']), os.minor(w['dev']))):
+            _fail('PREP_WATCH_GAP')
+
+
+def _prep_watch_relevant(event, index):
+    """Gap bits and unknown wds refuse; an inode watch counts every event; a
+    namespace watch counts events on itself or naming a fixed next component
+    (whole-directory bindings use ['*'])."""
+    if event['wd'] == -1 or event['mask'] & _PREP_GAP_BITS: _fail('PREP_WATCH_GAP')
+    watch = index.get(event['wd'])
+    if watch is None: _fail('PREP_WATCH_GAP')
+    return any(b['role'] != 'namespace' or b['names'] == ['*'] or not event['name'] or event['name'] in b['names']
+               for b in watch['bindings'])
+
+
+def _prep_watch_drain(fd, index, add):
+    """Bounded complete drain to EAGAIN by the single reader.  Every received
+    event enters the ledger (``add``) before it is judged; any relevant one
+    refuses; nothing received is dropped or used to reset a baseline."""
+    relevant = False; count = 0
+    while True:
+        raw = _prep_inotify_read(fd)
+        if not raw: break
+        for event in _prep_inotify_events(raw):
+            count += 1
+            if count > _PREP_WATCH_EVENTS_LIMIT: _fail('PREP_WATCH_GAP')
+            add(event)
+            if _prep_watch_relevant(event, index): relevant = True
+    if relevant: _fail('SYSTEMD_FILES_CHANGED')
+
+
+def _prep_entry_witness(st):
+    """native_entry._signature: the full bootstrap/closure custody witness
+    (ctime included -- no prep-private relaxation for these files)."""
+    return [st.st_dev, st.st_ino, st.st_mode, st.st_uid, st.st_gid, st.st_size, st.st_mtime_ns, st.st_ctime_ns]
+
+
+def _prep_fd_sha(fd, limit):
+    st = os.fstat(fd)
+    if not stat.S_ISREG(st.st_mode) or st.st_size > limit: _fail('PREP_FILES_UNSUPPORTED')
+    digest = hashlib.sha256(); offset = 0
+    while True:
+        part = os.pread(fd, 1048576, offset)
+        if not part: break
+        digest.update(part); offset += len(part)
+        if offset > limit: _fail('PREP_FILES_UNSUPPORTED')
+    if offset != st.st_size: _fail('SYSTEMD_FILES_CHANGED')
+    return digest.hexdigest()
+
+
+class _PrepHostWatch:
+    """Parent-held close watch: the inotify queue, the RO no-follow CLOEXEC
+    data FDs it was armed through (kept until the close ends) and the sealed
+    RO map.  Before the handoff the parent is the only reader; after it, the
+    child.  The parent keeps a non-reading duplicate of the queue."""
+    def __init__(self):
+        self.lib = _prep_libc(); fd = self.lib.inotify_init1(os.O_NONBLOCK | os.O_CLOEXEC)
+        if fd < 0: _fail('PREP_WATCH_GAP')
+        self.fd = fd; self.watches = {}; self.owned = []; self.dirs = {}; self.files = {}
+        self.map_fd = None; self.map_sha = None; self.map_bytes = None
+
+    def add(self, fd, role, path, names):
+        if role not in _PREP_ROLES: _fail('PREP_WATCH_GAP')
+        st = os.fstat(fd); directory = stat.S_ISDIR(st.st_mode)
+        if (role == 'namespace') != directory or (not directory and not stat.S_ISREG(st.st_mode)): _fail('PREP_WATCH_GAP')
+        mask = _PREP_DIR_MASK if directory else _PREP_FILE_MASK
+        wd = self.lib.inotify_add_watch(self.fd, ('/proc/self/fd/%d' % fd).encode(),
+                                        mask | _IN_MASK_ADD | (_IN_ONLYDIR if directory else 0))
+        if wd <= 0: _fail('PREP_WATCH_GAP')
+        watch = self.watches.setdefault(wd, {'wd': wd, 'dev': st.st_dev, 'ino': st.st_ino, 'mask': 0, 'bindings': []})
+        if (watch['dev'], watch['ino']) != (st.st_dev, st.st_ino): _fail('PREP_WATCH_GAP')
+        watch['mask'] |= mask
+        binding = {'role': role, 'path': path, 'names': sorted(set(names))}
+        if binding not in watch['bindings']: watch['bindings'].append(binding)
+        if len(self.watches) > _PREP_WATCH_LIMIT: _fail('PREP_WATCH_GAP')
+
+    def directory(self, path):
+        """No-follow open of one directory through its held parent; kept."""
+        if path in self.dirs: return self.dirs[path]
+        try:
+            if path == '/': fd = os.open('/', os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+            else:
+                fd = os.open(os.path.basename(path), os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                             dir_fd=self.directory(os.path.dirname(path)))
+        except OSError: _fail('PREP_FILES_UNSUPPORTED')
+        self.dirs[path] = fd; self.owned.append(fd); return fd
+
+    def open_file(self, path):
+        if path in self.files: return self.files[path]
+        try:
+            fd = os.open(os.path.basename(path), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC,
+                         dir_fd=self.directory(os.path.dirname(path)))
+        except OSError: _fail('PREP_FILES_UNSUPPORTED')
+        self.files[path] = fd; self.owned.append(fd); return fd
+
+    def ancestry(self, path):
+        """Namespace watches on every existing ancestor of ``path``, filtered
+        by the fixed next component; a missing component ends the walk at the
+        nearest existing ancestor (the missing suffix stays a fixed name)."""
+        path = _absolute(path); parts = [p for p in path.split('/') if p]; current = '/'
+        for part in parts:
+            fd = self.directory(current); self.add(fd, 'namespace', current, [part])
+            try: st = os.stat(part, dir_fd=fd, follow_symlinks=False)
+            except FileNotFoundError: return False
+            except OSError: _fail('PREP_FILES_UNSUPPORTED')
+            if stat.S_ISLNK(st.st_mode): _fail('PREP_FILES_UNSUPPORTED')
+            if not stat.S_ISDIR(st.st_mode): return True
+            current = (current.rstrip('/') + '/' + part)
+        return True
+
+    def fresh(self):
+        """Every held directory/file FD still IS the fresh no-follow path."""
+        try:
+            for path, fd in self.dirs.items():
+                fresh = _open_manager_dir(path) if path != '/' else os.open('/', os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+                try:
+                    a, b = os.fstat(fd), os.fstat(fresh)
+                    if (a.st_dev, a.st_ino) != (b.st_dev, b.st_ino): _fail('SYSTEMD_FILES_CHANGED')
+                finally: os.close(fresh)
+            for path, fd in self.files.items():
+                st = os.stat(os.path.basename(path), dir_fd=self.dirs[os.path.dirname(path)], follow_symlinks=False)
+                held = os.fstat(fd)
+                if (st.st_dev, st.st_ino) != (held.st_dev, held.st_ino): _fail('SYSTEMD_FILES_CHANGED')
+        except OSError: _fail('SYSTEMD_FILES_CHANGED')
+
+    def seal(self, prep_id, sequence):
+        """The canonical watch map in a four-seal memfd, reopened O_RDONLY."""
+        import fcntl
+        watches = [{'wd': w['wd'], 'dev': w['dev'], 'ino': w['ino'], 'mask': w['mask'],
+                    'bindings': sorted(w['bindings'], key=lambda b: (b['role'], b['path'], b['names']))}
+                   for _wd, w in sorted(self.watches.items())]
+        raw = _prep_encode({'schema': _PREP_WATCH_MAP_SCHEMA, 'prepId': prep_id, 'sequence': sequence, 'watches': watches})
+        if len(raw) > _PREP_WATCH_MAP_LIMIT: _fail('PREP_WATCH_GAP')
+        rw = os.memfd_create('jcv-prep-watch-map', os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)
+        try:
+            view = memoryview(raw)
+            while view: view = view[os.write(rw, view):]
+            seals = fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_SEAL
+            fcntl.fcntl(rw, fcntl.F_ADD_SEALS, seals)
+            ro = os.open('/proc/self/fd/%d' % rw, os.O_RDONLY | os.O_CLOEXEC)
+        finally: os.close(rw)
+        self.map_fd = ro
+        if (fcntl.fcntl(ro, fcntl.F_GETFL) & os.O_ACCMODE != os.O_RDONLY or
+                fcntl.fcntl(ro, fcntl.F_GET_SEALS) & seals != seals or os.pread(ro, len(raw) + 1, 0) != raw):
+            _fail('PREP_WATCH_GAP')
+        self.map_sha = hashlib.sha256(raw).hexdigest(); self.map_bytes = len(raw)
+        return {'schema': _PREP_WATCH_SCHEMA, 'op': 'watch', 'prepId': prep_id, 'sequence': sequence,
+                'mapBytes': self.map_bytes, 'mapSha256': self.map_sha}
+
+    def send(self, channel, packet):
+        """Exactly two SCM_RIGHTS FDs on the original control socket: the
+        live queue, then the sealed RO map."""
+        import socket, array
+        raw = _prep_encode(packet)
+        if channel.sendmsg([raw], [(socket.SOL_SOCKET, socket.SCM_RIGHTS, array.array('i', [self.fd, self.map_fd]))]) != len(raw):
+            _fail('REFERENCE_PROTOCOL')
+
+    def close(self):
+        for fd in [self.fd, self.map_fd, *self.owned]:
+            if fd is None: continue
+            try: os.close(fd)
+            except OSError: pass
+        self.fd = self.map_fd = None; self.owned = []; self.dirs = {}; self.files = {}
+
+
+def _prep_arm_watch(ctx, host):
+    """Arm the FIXED close watch set (Pi §2): the four held files through
+    their original FDs, the policy inode bound to the last durable accepted
+    ``ctx['seen']``, the bootstrap and EVERY verified closure member, the full
+    namespace ancestry of all of them, every unit search layer (missing ones
+    through their nearest existing ancestor) and every inventoried drop-in /
+    dependency directory.  Then re-verify FDs, fresh paths and inventory; the
+    caller drains once (parent = only reader before the handoff)."""
+    from pathlib import Path
+    trust = ctx['trust']; seen = ctx['seen']; boot = ctx['provenance']; watch = _PrepHostWatch()
+    try:
+        for item in host['held'].values():
+            watch.ancestry(item['path']); watch.add(item['fd'], 'held-file', item['path'], [])
+        policy = trust.HOST_CONFIG_PATH; watch.ancestry(policy); fd = watch.open_file(policy); st = os.fstat(fd)
+        if (_prep_fd_sha(fd, trust.MAX_DOCUMENT) != seen['rawSha256'] or
+                [st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_mode, st.st_uid, st.st_gid] != list(seen['witness'])):
+            _fail('PREP_POLICY_DRIFT')
+        watch.add(fd, 'policy-file', policy, [])
+        rows = [('bootstrap-file', boot['bootstrap']['path'], boot['bootstrap']['rawSha256'], boot['bootstrap']['witness'])]
+        rows += [('closure-file', str(Path(boot['artifactRoot']) / name), row['sha256'], row['witness'])
+                 for name, row in sorted(boot['files'].items())]
+        for role, path, sha, witness in rows:
+            watch.ancestry(path); fd = watch.open_file(path)
+            if _prep_fd_sha(fd, trust.MAX_DOCUMENT) != sha or _prep_entry_witness(os.fstat(fd)) != list(witness):
+                _fail('PREP_NOT_VERIFIED')
+            watch.add(fd, role, path, [])
+        for directory in host['unitDirs']:
+            if watch.ancestry(directory): watch.add(watch.directory(directory), 'namespace', directory, ['*'])
+        for path, row in sorted(host['inventory'].items()):
+            if row['type'] == 'directory' and path not in host['unitDirs']:
+                watch.ancestry(path); watch.add(watch.directory(path), 'namespace', path, ['*'])
+        for item in host['held'].values(): _prep_held_check(item)
+        if _prep_inventory(host['unitDirs']) != host['inventory']: _fail('SYSTEMD_FILES_CHANGED')
+        watch.fresh()
+        return watch
+    except BaseException:
+        watch.close(); raise
+
+
+def _prep_receive_fds(channel, timeout):
+    """recvmsg with MSG_CMSG_CLOEXEC; every received ancillary FD is
+    registered first and closed again on ANY refusal (TRUNC/CTRUNC, a foreign
+    cmsg, bad JSON)."""
+    import socket, array
+    channel.settimeout(timeout); fds = []
+    try: raw, ancdata, flags, _ = channel.recvmsg(_REFERENCE_LIMIT, socket.CMSG_SPACE(16 * 4), socket.MSG_CMSG_CLOEXEC)
+    except (OSError, TimeoutError): _fail('REFERENCE_HELD')
+    try:
+        for level, kind, data in ancdata:
+            if level == socket.SOL_SOCKET and kind == socket.SCM_RIGHTS:
+                numbers = array.array('i'); numbers.frombytes(data[:len(data) - len(data) % numbers.itemsize])
+                fds.extend(numbers)
+        if (not raw or flags & (socket.MSG_TRUNC | socket.MSG_CTRUNC) or
+                any((level, kind) != (socket.SOL_SOCKET, socket.SCM_RIGHTS) for level, kind, _d in ancdata)):
+            _fail('PREP_WATCH_GAP')
+        value = _strict_load(raw)
+        if type(value) is not dict: _fail('REFERENCE_PROTOCOL')
+        return value, fds
+    except BaseException:
+        for fd in fds:
+            try: os.close(fd)
+            except OSError: pass
+        raise
+
+
+def _prep_expect(channel, timeout, op, sequence):
+    value, fds = _prep_receive_fds(channel, timeout)
+    if fds:
+        for fd in fds: os.close(fd)
+        _fail('PREP_WATCH_GAP')
+    if value == {'op': op, 'sequence': sequence}: return
+    _fail('PREP_HELD' if value == {'op': 'abort', 'sequence': sequence} else 'REFERENCE_PROTOCOL')
+
+
+def _prep_accept_watch(value, fds, prep_id, sequence):
+    """Child side: the exact watch packet with exactly two FDs -- a NONBLOCK
+    CLOEXEC inotify queue and a four-seal O_RDONLY memfd map whose bytes,
+    hash and canonical schema match, and whose watch set equals the kernel's
+    fdinfo of that queue.  Returns (queue, map fd, wd index)."""
+    import fcntl
+    keys = {'schema', 'op', 'prepId', 'sequence', 'mapBytes', 'mapSha256'}
+    if (type(value) is not dict or set(value) != keys or value['schema'] != _PREP_WATCH_SCHEMA or value['op'] != 'watch' or
+            value['prepId'] != prep_id or value['sequence'] != sequence or type(value['mapBytes']) is not int or
+            not 0 < value['mapBytes'] <= _PREP_WATCH_MAP_LIMIT or type(value['mapSha256']) is not str or
+            not _SHA256.fullmatch(value['mapSha256']) or len(fds) != 2):
+        _fail('PREP_WATCH_GAP')
+    queue, mapfd = fds
+    seals = fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_SEAL
+    try:
+        if (os.readlink('/proc/self/fd/%d' % queue) != 'anon_inode:inotify' or
+                not fcntl.fcntl(queue, fcntl.F_GETFL) & os.O_NONBLOCK or not fcntl.fcntl(queue, fcntl.F_GETFD) & fcntl.FD_CLOEXEC or
+                not os.readlink('/proc/self/fd/%d' % mapfd).startswith('/memfd:') or
+                fcntl.fcntl(mapfd, fcntl.F_GETFL) & os.O_ACCMODE != os.O_RDONLY or
+                not fcntl.fcntl(mapfd, fcntl.F_GETFD) & fcntl.FD_CLOEXEC or
+                fcntl.fcntl(mapfd, fcntl.F_GET_SEALS) & seals != seals or os.fstat(mapfd).st_size != value['mapBytes']):
+            _fail('PREP_WATCH_GAP')
+        raw = os.pread(mapfd, value['mapBytes'] + 1, 0)
+    except OSError: _fail('PREP_WATCH_GAP')
+    if len(raw) != value['mapBytes'] or hashlib.sha256(raw).hexdigest() != value['mapSha256']: _fail('PREP_WATCH_GAP')
+    doc = _strict_load(raw)
+    if (type(doc) is not dict or set(doc) != {'schema', 'prepId', 'sequence', 'watches'} or
+            doc['schema'] != _PREP_WATCH_MAP_SCHEMA or doc['prepId'] != prep_id or doc['sequence'] != sequence or
+            type(doc['watches']) is not list or not 0 < len(doc['watches']) <= _PREP_WATCH_LIMIT or _prep_encode(doc) != raw):
+        _fail('PREP_WATCH_GAP')
+    index = {}
+    for w in doc['watches']:
+        ints = ('wd', 'dev', 'ino', 'mask')
+        if (type(w) is not dict or set(w) != {*ints, 'bindings'} or any(type(w[k]) is not int for k in ints) or
+                w['wd'] <= 0 or w['dev'] < 0 or w['ino'] <= 0 or w['mask'] & ~0xfff or not w['mask'] or
+                w['wd'] in index or type(w['bindings']) is not list or not w['bindings']):
+            _fail('PREP_WATCH_GAP')
+        for b in w['bindings']:
+            if (type(b) is not dict or set(b) != {'role', 'path', 'names'} or b['role'] not in _PREP_ROLES or
+                    type(b['path']) is not str or type(b['names']) is not list or
+                    any(type(n) is not str for n in b['names']) or b['names'] != sorted(set(b['names'])) or
+                    (b['role'] != 'namespace' and b['names']) or (b['role'] == 'namespace' and not b['names'])):
+                _fail('PREP_WATCH_GAP')
+        index[w['wd']] = w
+    if [w['wd'] for w in doc['watches']] != sorted(index): _fail('PREP_WATCH_GAP')
+    _prep_watch_verify(queue, doc['watches'])
+    return queue, mapfd, index
+
+
+def _prep_final_local(channel, source_fd, source_sha, parent_alive, bus, queue, index, watch, deadline):
+    """After commit: fixed NON-BLOCKING checks only -- no method call, HTTP or
+    parent round trip.  Source seals/bytes, parent, control (no EOF/HUP or
+    packet), bus drain + stored callback refusal (epoch/property/job), the
+    watch queue completely to EAGAIN, watch membership, control again, the
+    frozen deadline."""
+    import fcntl, select
+    seals = fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_SEAL
+    if (fcntl.fcntl(source_fd, fcntl.F_GET_SEALS) & seals != seals or
+            hashlib.sha256(os.pread(source_fd, os.fstat(source_fd).st_size + 1, 0)).hexdigest() != source_sha or
+            not parent_alive()):
+        _fail('REFERENCE_IDENTITY')
+    poller = select.poll(); poller.register(channel.fileno(), select.POLLIN | select.POLLHUP | select.POLLERR)
+    if poller.poll(0): _fail('REFERENCE_PROTOCOL')
     bus.drain()
     if getattr(bus, 'callback_error', None) is not None: raise bus.callback_error
-    bus.removed.clear()
+    _prep_watch_drain(queue, index, watch._add)
+    _prep_watch_verify(queue, list(index.values()))
+    if poller.poll(0): _fail('REFERENCE_PROTOCOL')
     _deadline_check(deadline)
-    if watch is not None: watch.gc = True   # from here on: the own Unref and its GC
-    state['unref'] = True
-    cookie = bus.unref(_PREP_SERVICE)
-    notify(cookie)
+
+
+def _prep_gc(bus, conn, cookie, timeout):
+    """Unchanged GC proof: an exact UnitRemoved of the same epoch AFTER the
+    Unref reply serial, then two non-loading NoSuchUnit reads, zero jobs."""
     limit = time.monotonic() + timeout
     exact = {'sender': conn['managerEpoch'], 'headerPath': _MANAGER_PATH, 'name': _PREP_SERVICE,
              'objectPath': conn['objectPath']}
@@ -2879,16 +3247,41 @@ def _prep_release(bus, conn, expected, deadline, timeout, state, notify, watch=N
         gone += 1
     bus.drain(); _prep_zero_jobs(bus.jobs()); bus.drain()
     if bus.manager_owner() != conn['managerEpoch']: _fail('SYSTEMD_OWNER_CHANGED')
-    return removed, gone, cookie
+    return removed, gone
 
 
-def _prep_child_protocol(bus, channel, payload, identity, source_fd):
+class _PrepBus(_ReferenceBus):
+    """The holder connection plus one fixed NameOwnerChanged match for the
+    manager name (sender/header/arg0 checked); the timer bus is unchanged."""
+    def subscribe_owner(self, sink):
+        def callback(message, _userdata, _error):
+            try:
+                name = ctypes.c_char_p(); old = ctypes.c_char_p(); new = ctypes.c_char_p()
+                if self.lib.sd_bus_message_read(message, b"sss", ctypes.byref(name), ctypes.byref(old), ctypes.byref(new)) <= 0:
+                    _fail("SYSTEMD_PROTOCOL_ERROR")
+                if (self.lib.sd_bus_message_get_sender(message) != b"org.freedesktop.DBus" or
+                        self.lib.sd_bus_message_get_path(message) != b"/org/freedesktop/DBus" or
+                        name.value != b"org.freedesktop.systemd1"):
+                    _fail("SYSTEMD_PROTOCOL_ERROR")
+                sink(name.value.decode('ascii'), (old.value or b'').decode('ascii'), (new.value or b'').decode('ascii'))
+            except Refused as exc: self.callback_error = exc; return -74
+            except Exception: self.callback_error = Refused("SYSTEMD_PROTOCOL_ERROR"); return -74
+            return 0
+        cb = self._handler_type(callback); self.callbacks.append(cb); slot = ctypes.c_void_p()
+        rule = ("type='signal',sender='org.freedesktop.DBus',path='/org/freedesktop/DBus',"
+                "interface='org.freedesktop.DBus',member='NameOwnerChanged',arg0='org.freedesktop.systemd1'").encode()
+        if self.lib.sd_bus_add_match(self.bus, ctypes.byref(slot), rule, cb, None) < 0: _fail("SYSTEMD_BUS_UNAVAILABLE")
+        self.slots.append(slot)
+
+
+def _prep_child_protocol(bus, channel, payload, identity, source_fd, parent_alive=None):
     """Sealed prep child body on ONE owner connection; returns the exit code.
 
     Reads and subscriptions only until the parent's exact ``ref`` command;
     then exactly one RefUnit.  A refusal after the RefUnit never closes the
     bus: the connection stays held until close() or process death."""
     expected = payload['expected']; deadline = payload['deadline']; service = _PREP_SERVICE
+    if parent_alive is None: parent_alive = lambda: os.getppid() == payload['parentPid']
     watch = _PrepWatch(); state = {'ref': False, 'unref': False}; ref_call = [{'method': 'RefUnit', 'unit': service}]
     link = {}
     def send(kind, sequence, **values):
@@ -2909,7 +3302,7 @@ def _prep_child_protocol(bus, channel, payload, identity, source_fd):
     phase = 0
     try:
         bus.subscribe(watch.job); bus.subscribe_manager(watch.manager); bus.subscribe_removed(service)
-        bus.subscribe_load(service, watch.load); bus.manager_subscribe(); bus.drain()
+        bus.subscribe_load(service, watch.load); bus.subscribe_owner(watch.owner); bus.manager_subscribe(); bus.drain()
         epoch = bus.manager_owner()
         if type(epoch) is not str or not epoch.startswith(':') or bus.manager_uid(epoch) != payload['owner']['uid']:
             _fail('REFERENCE_IDENTITY')
@@ -2952,8 +3345,11 @@ def _prep_child_protocol(bus, channel, payload, identity, source_fd):
         held = True
     sequence = 2
     while True:
-        try: value = _reference_receive(channel, None)
+        try: value, stray = _prep_receive_fds(channel, None)
         except Refused: return 70   # parent EOF/death: only this own connection ends with the process
+        if stray:
+            for fd in stray: os.close(fd)
+            value = None   # an unexpected ancillary FD is a protocol refusal
         try:
             if (type(value) is not dict or set(value) != {'op', 'sequence'} or value['op'] not in ('check', 'close') or
                     type(value['sequence']) is not int or value['sequence'] != sequence):
@@ -2979,22 +3375,41 @@ def _prep_child_protocol(bus, channel, payload, identity, source_fd):
         if value['op'] == 'check':
             send('CHECK', sequence, observed=observed, events=events(sequence), **conn)
             sequence += 1; continue
-        unref_call = [{'method': 'UnrefUnit', 'unit': service}]
+        unref_call = [{'method': 'UnrefUnit', 'unit': service}]; received = []
+        wait = lambda: max(0.001, min(payload['timeout'] + 2, deadline - time.monotonic()))
         try:
-            # Host fence inside the sealed protocol: the parent re-verifies
-            # FS/metadata/source/policy AFTER this final child boundary and
-            # answers with the exact unref command, else Unref=0.
             send('FENCE', sequence, observed=observed, events=events(sequence), **conn)
-            go = _reference_receive(channel, payload['timeout'] + 2)
-            if go != {'op': 'unref', 'sequence': sequence}:
-                _fail('PREP_HELD' if go == {'op': 'abort', 'sequence': sequence} else 'REFERENCE_PROTOCOL')
-            removed, gone, _cookie = _prep_release(
-                bus, conn, expected, deadline, payload['timeout'], state,
-                lambda cookie: send('UNREF_SENT', sequence, cookie=cookie, calls=unref_call, **conn), watch)
+            # Watch handoff: exactly the live queue + the sealed RO map.
+            packet, received = _prep_receive_fds(channel, wait())
+            if packet == {'op': 'abort', 'sequence': sequence} and not received: _fail('PREP_HELD')
+            queue, _mapfd, index = _prep_accept_watch(packet, received, payload['prepId'], sequence)
+            _prep_watch_drain(queue, index, watch._add)
+            send('WATCH_READY', sequence, watchMapSha256=packet['mapSha256'], events=events(sequence), **conn)
+            _prep_expect(channel, wait(), 'unref', sequence)
+            # The genuine bus tail (the last method calls of this close).
+            _prep_zero_jobs(bus.jobs()); bus.drain()
+            if bus.manager_owner() != conn['managerEpoch']: _fail('SYSTEMD_OWNER_CHANGED')
+            refs = _unit_refs(bus, conn['objectPath'])
+            if refs != [conn['sender']]: _fail('REFERENCE_NOT_OWNED')
+            bus.drain()
+            if getattr(bus, 'callback_error', None) is not None: raise bus.callback_error
+            _deadline_check(deadline); os.fstat(source_fd)
+            send('TAIL', sequence, observed={'jobs': [], 'managerEpoch': conn['managerEpoch'], 'refs': refs},
+                 events=events(sequence), **conn)
+            _prep_expect(channel, wait(), 'commit', sequence)
+            _prep_final_local(channel, source_fd, identity['sourceSha256'], parent_alive, bus, queue, index, watch, deadline)
+            bus.removed.clear(); watch.gc = True; state['unref'] = True
+            cookie = bus.unref(service)
+            send('UNREF_SENT', sequence, cookie=cookie, calls=unref_call, **conn)
+            removed, gone = _prep_gc(bus, conn, cookie, payload['timeout'])
         except (Refused, OSError) as exc:
+            for fd in received:
+                try: os.close(fd)
+                except OSError: pass
             refuse(sequence, exc)
             if state['unref']: return 70    # never a second Unref, never a re-Ref
             held = True; sequence += 1; continue    # Unref=0: the connection stays physically held
+        for fd in received: os.close(fd)
         bus.close()
         send('RELEASED', sequence, removed=removed, noSuchUnit=gone, jobs=[], calls=unref_call,
              events=events(sequence), connectionClosed=True, **conn)
@@ -3018,12 +3433,13 @@ def _prep_child(payload, source_sha, source_fd):
     with open('/proc/self/stat', 'rb') as stream: ticks = _start_ticks(stream.read())
     identity = {'pid': os.getpid(), 'startTicks': ticks, 'sourceSha256': source_sha, 'unit': _PREP_SERVICE,
                 'uid': owner['uid'], 'gid': owner['gid'], 'groups': [], 'prepId': payload['prepId']}
-    try: bus = _ReferenceBus(payload['timeout'])
+    try: bus = _PrepBus(payload['timeout'])
     except Refused as exc:
         _reference_send(channel, {'schema': _PREP_CHILD_SCHEMA, 'kind': 'ERROR', 'sequence': 0, **identity,
                                   'error': str(exc), 'refSent': False, 'unrefSent': False, 'events': []})
         return 70
-    return _prep_child_protocol(bus, channel, payload, identity, source_fd)
+    return _prep_child_protocol(bus, channel, payload, identity, source_fd,
+                                lambda: os.getppid() == payload['parentPid'])
 
 
 def _prep_metadata():
@@ -3387,7 +3803,7 @@ def _prep_context(capture_policy):
                  'files': {name: {'sha256': row['sha256'], 'witness': list(row['witness'])}
                            for name, row in sorted(boot['files'].items())}}
     return {'trust': trust, 'contracts': contracts, 'recheck': recheck, 'policy': policy,
-            'capture': modules['native_capture'],
+            'capture': modules['native_capture'], 'provenance': boot,
             'private': {'path': private['path'], 'rawSha256': private['rawSha256'],
                         'witness': list(private['witness']), 'policySha256': private['policySha256']},
             'seen': {'rawSha256': private['rawSha256'], 'witness': list(private['witness']),
@@ -3513,9 +3929,12 @@ class StagingDeadlineFixture:
     @property
     def prep_id(self): return self._journal.prep_id
 
-    def _record(self, stage, status, *, reason=None, observed=None, events=(), calls=(), refs=None, jobs=None,
-                policy=None):
-        spawn = self._spawn; conn = self._conn or {}
+    def _record(self, stage, status, *, reason=None, observed=None, calls=(), refs=None, jobs=None, policy=None):
+        """Append one record carrying every received event not yet durable
+        (the operation ledger is filled as chunks ARRIVE); the durable cursor
+        advances only after the append succeeded, so a sink failure leaves the
+        events pending (an explicit sink gap), never silently dropped."""
+        spawn = self._spawn; conn = self._conn or {}; pending = list(self._ledger[self._durable:])
         child = None if spawn is None else {'pid': spawn['proc'].pid, 'startTicks': spawn['ticks'],
                                             'uid': self._host['owner']['uid'], 'gid': self._host['owner']['gid'],
                                             'groups': [], 'argv': ['/usr/bin/python3', '-I', '-B',
@@ -3541,9 +3960,11 @@ class StagingDeadlineFixture:
                   'inventoryWitness': {'unitDirs': self._host['inventory'],
                                        'held': {k: {'row': v['row'], 'dirRow': v['dirRow'], 'path': v['path']}
                                                 for k, v in self._held_rows.items()}},
-                  'jobs': [] if jobs is None else jobs, 'events': list(events), 'calls': list(calls), 'refs': refs,
+                  'jobs': [] if jobs is None else jobs, 'events': pending, 'calls': list(calls), 'refs': refs,
                   'status': status, 'reason': reason, 'formal': False, 'deployAllowed': False}
-        return self._journal.append(_copy_json(record))
+        receipt = self._journal.append(_copy_json(record))
+        self._durable += len(pending)
+        return receipt
 
     def _identity(self):
         import fcntl
@@ -3601,8 +4022,23 @@ class StagingDeadlineFixture:
         _deadline_check(self._deadline)
         return witness, seen, idle
 
+    def _control_eof(self):
+        """The child closed its control end (it ended): a peek returns EOF."""
+        import socket
+        try: return self._spawn['channel'].recv(1, socket.MSG_PEEK | socket.MSG_DONTWAIT) == b''
+        except (BlockingIOError, InterruptedError): return False
+        except OSError: return True
+
+    def _lost(self, exc):
+        """True LOST: the child died or its control connection ended -- never
+        claimed as a physically held connection."""
+        return self._spawn['proc'].poll() is not None or str(exc) == 'PREP_LOST'
+
     def _receive(self, timeout):
-        value = _reference_receive(self._spawn['channel'], max(0.001, timeout))
+        try: value = _reference_receive(self._spawn['channel'], max(0.001, timeout))
+        except Refused:
+            if self._control_eof(): _fail('PREP_LOST')
+            raise
         spawn = self._spawn; owner = self._host['owner']
         kind = value.get('kind')
         keys = _PREP_MESSAGES.get(kind) if type(kind) is str else None
@@ -3620,35 +4056,37 @@ class StagingDeadlineFixture:
         return value
 
     def _final(self, timeout, sequence):
-        """One reply of ``sequence`` with its COMPLETE event ledger: leading
-        EVENTS chunks are collected (bounded) and joined, nothing dropped."""
-        collected = []
+        """One reply of ``sequence``.  Every EVENTS chunk and the reply's own
+        events enter the operation ledger AS THEY ARRIVE, so a later receive or
+        parse failure never drops an already received prefix."""
+        start = len(self._ledger)
         for _ in range(64):
             value = self._receive(timeout)
-            if value['sequence'] != sequence or type(value.get('events', [])) is not list: _fail('REFERENCE_PROTOCOL')
+            if (value['sequence'] != sequence or type(value.get('events', [])) is not list or
+                    any(type(e) is not dict for e in value.get('events', []))):
+                _fail('REFERENCE_PROTOCOL')
+            self._ledger.extend(value.get('events', []))
             if value['kind'] != 'EVENTS':
-                if 'events' in value: value['events'] = collected + value['events']
-                elif collected: _fail('REFERENCE_PROTOCOL')
+                if 'events' in value: value['events'] = self._ledger[start:]
                 return value
-            collected += value['events']
         _fail('REFERENCE_PROTOCOL')
 
     @staticmethod
     def _reason(reason):
         return reason if type(reason) is str and _PREP_REASON.fullmatch(reason) else 'REFERENCE_PROTOCOL'
 
-    def _keep_held(self, status, reason, events=()):
-        """``events``: the complete ledger already received for this step
-        (every EVENTS chunk plus the final reply), made durable exactly once."""
+    def _keep_held(self, status, reason):
+        """The record carries the complete ledger received so far (exactly
+        once, via the durable cursor)."""
         self._state = 'HELD_REQUIRES_OWNER' if status == 'HELD_REQUIRES_OWNER' else status
         if self not in _PREP_HELD: _PREP_HELD.append(self)
         stage = 'HELD' if status == 'HELD_REQUIRES_OWNER' else 'LOST'
-        try: self._record(stage, status, reason=self._reason(reason), events=list(events))
+        try: self._record(stage, status, reason=self._reason(reason))
         except Exception: pass   # the journal failure itself is visible as a missing record
 
-    def _refuse(self, reason, events=()):
+    def _refuse(self, reason):
         """Pre-Ref only: the child made reads/subscriptions, never a RefUnit."""
-        try: self._record('REFUSED', 'REFUSED', reason=self._reason(reason), events=list(events))
+        try: self._record('REFUSED', 'REFUSED', reason=self._reason(reason))
         except Exception: pass
         self._teardown(reap=True); self._state = 'REFUSED'
 
@@ -3695,7 +4133,7 @@ class StagingDeadlineFixture:
             self._keep_held('LOST' if spawn['proc'].poll() is not None else 'UNKNOWN_PARTIAL', str(exc))
             exc.fixture = self; raise
         if message['kind'] == 'ERROR' and message['refSent'] is False and message['sequence'] == 1:
-            self._refuse(message['error'], message['events']); _fail(message['error'])
+            self._refuse(message['error']); _fail(message['error'])
         try:
             observed = message.get('observed')
             if (message['kind'] != 'READY' or message['sequence'] != 1 or
@@ -3709,13 +4147,12 @@ class StagingDeadlineFixture:
             # during the Ref or the two reads never seals a false READY.
             self._recheck(acquire=True)
             self._identity()
-            self._record('READY', 'HELD', observed=observed, events=message['events'], refs=observed['refs'],
+            self._record('READY', 'HELD', observed=observed, refs=observed['refs'],
                          calls=message['calls'])
         except Exception as exc:
             # The ref command was sent: the exception carries the same opaque
             # local handle (never a JSON authority) with its true stage.
-            self._keep_held('HELD_REQUIRES_OWNER' if spawn['proc'].poll() is None else 'LOST', str(exc),
-                            message.get('events') or [])
+            self._keep_held('HELD_REQUIRES_OWNER' if spawn['proc'].poll() is None else 'LOST', str(exc))
             exc.fixture = self; raise
         self._observed = observed; self._sequence = 2; self._state = 'HELD'
 
@@ -3740,90 +4177,140 @@ class StagingDeadlineFixture:
             _reference_send(self._spawn['channel'], {'op': 'check', 'sequence': sequence})
             message = self._final(self._payload['timeout'] + 2, sequence)
         except Exception as exc:
-            self._keep_held('LOST' if self._spawn['proc'].poll() is not None else 'HELD_REQUIRES_OWNER', str(exc)); raise
+            self._keep_held('LOST' if self._lost(exc) else 'HELD_REQUIRES_OWNER', str(exc)); raise
         self._sequence += 1
         if message['sequence'] != sequence: self._keep_held('HELD_REQUIRES_OWNER', 'REFERENCE_PROTOCOL'); _fail('REFERENCE_PROTOCOL')
         if message['kind'] == 'ERROR':
-            self._record('CHECK', 'HELD', reason=message['error'], events=message['events'], policy=witness)
+            self._record('CHECK', 'HELD', reason=message['error'], policy=witness)
             _fail(message['error'])
         observed = message.get('observed')
         if message['kind'] != 'CHECK' or observed != self._observed or type(message['events']) is not list:
             self._keep_held('HELD_REQUIRES_OWNER', 'REFERENCE_PROTOCOL'); _fail('REFERENCE_PROTOCOL')
         self._identity()
-        receipt = self._record('CHECK', 'HELD', observed=observed, events=message['events'], refs=observed['refs'],
+        receipt = self._record('CHECK', 'HELD', observed=observed, refs=observed['refs'],
                                policy=witness)
         return _copy_json({'status': 'HELD', 'record': receipt, 'observed': observed, 'events': message['events'],
                            'idle': idle, 'policyAdvance': witness.get('added', [])})
 
+    def _recheck_frozen(self):
+        """A close-window host round: NO index admission -- the policy must
+        equal the last durable accepted ``ctx['seen']`` raw/witness exactly;
+        full bootstrap/closure recheck, REAL fresh metadata, held FD bytes /
+        fresh namespace / inventory, the original idle audit, frozen deadline."""
+        from pathlib import Path
+        _deadline_check(self._deadline)
+        self._ctx['recheck']()
+        trust, seen = self._ctx['trust'], self._ctx['seen']
+        raw, witness = trust._read_regular(Path(trust.HOST_CONFIG_PATH), self._ctx['contracts'])
+        if hashlib.sha256(raw).hexdigest() != seen['rawSha256'] or list(witness) != list(seen['witness']):
+            _fail('PREP_POLICY_DRIFT')
+        metadata = _prep_metadata()
+        if metadata != _PREP_IDENTITY: _fail('PREP_IDENTITY')
+        self._ctx['metadata'] = metadata
+        _prep_host_check(self._host, self._ctx)
+        _deadline_check(self._deadline)
+        return {'acquired': dict(self._ctx['private']),
+                'frozen': {'rawSha256': seen['rawSha256'], 'witness': list(seen['witness'])}, 'added': []}
+
+    def _child_refused(self, message):
+        """A child ERROR inside close: Unref provably not sent -> HELD with the
+        connection kept; sent or unknowable -> UNKNOWN_PARTIAL (never re-sent)."""
+        if message['unrefSent'] or message['refSent'] is not True:
+            self._keep_held('UNKNOWN_PARTIAL', message['error'])
+            error = Refused('PREP_UNKNOWN_PARTIAL')
+        else:
+            self._keep_held('HELD_REQUIRES_OWNER', message['error']); error = Refused(message['error'])
+        error.fixture = self; raise error
+
     def close(self):
-        """Fixed gc=True; at most one own UnrefUnit, in the child, after its
-        own full re-check.  Drift refuses with Unref=0 and the connection
-        physically held; an Unref of unknown outcome is UNKNOWN_PARTIAL and is
-        never re-sent; RELEASED only after the exact later UnitRemoved, two
-        NoSuchUnit reads, jobs/FS/epoch checks -- and only then the reap."""
+        """Fixed gc=True; at most one own UnrefUnit (C1 v3 order).
+
+        child final boundary -> FENCE -> Root full host fence, watch armed and
+        handed over (queue + sealed map, SCM_RIGHTS) -> WATCH_READY -> unref
+        (enter the tail) -> child bus tail (jobs/epoch/Refs/drain/deadline) ->
+        TAIL -> Root's last full host round incl. REAL fresh metadata ->
+        received events durable -> the one commit -> child non-blocking
+        checks (callback/control/queue to EAGAIN/deadline) -> one own Unref ->
+        GC proof.  No method call, HTTP or Root round trip after the last
+        host round.  Observed drift refuses with Unref=0 and the connection
+        held; an Unref of unknown outcome is UNKNOWN_PARTIAL, never re-sent."""
         self._require_held()
         unref = [{'method': 'UnrefUnit', 'unit': _PREP_SERVICE}]
         try:
             self._identity()
-            witness, seen, _idle = self._recheck(acquire=False)
+            witness, _seen, _idle = self._recheck(acquire=False)   # the last index admission
             self._record('CLOSE_INTENT', 'HELD', calls=unref, policy=witness)
             _deadline_check(self._deadline)
         except Exception as exc:
             if self._spawn['proc'].poll() is not None: self._keep_held('LOST', str(exc))
             raise
-        sequence = self._sequence
+        sequence = self._sequence; channel = self._spawn['channel']
         try:
-            _reference_send(self._spawn['channel'], {'op': 'close', 'sequence': sequence})
+            _reference_send(channel, {'op': 'close', 'sequence': sequence})
         except Exception as exc:
             self._keep_held('LOST' if self._spawn['proc'].poll() is not None else 'UNKNOWN_PARTIAL', str(exc)); raise
         self._sequence += 1
-        try: message = self._final(self._payload['timeout'] + 2, sequence)
-        except Exception as exc:
-            self._keep_held('HELD_REQUIRES_OWNER' if self._spawn['proc'].poll() is None else 'LOST', str(exc))
-            exc.fixture = self; raise
-        fence_events = []
-        if message['kind'] == 'FENCE':
-            # The child finished its final boundary and waits: re-verify the
-            # host (held FDs/inventory, metadata, bootstrap, policy, idle,
-            # frozen deadline) and only then allow the one Unref.
-            fence_events = message['events']
-            try:
-                if message['observed'] != self._observed: _fail('SYSTEMD_PROPERTIES_CHANGED')
-                witness, _seen, _idle = self._recheck(acquire=False)
-                self._identity(); _deadline_check(self._deadline)
-            except Exception as exc:
-                history = list(fence_events)
-                try: _reference_send(self._spawn['channel'], {'op': 'abort', 'sequence': sequence})
-                except Exception: pass
-                try: history += self._final(self._payload['timeout'] + 2, sequence).get('events') or []
-                except Exception: pass
-                self._keep_held('HELD_REQUIRES_OWNER' if self._spawn['proc'].poll() is None else 'LOST', str(exc),
-                                history)
-                exc.fixture = self; raise
-            try:
-                _reference_send(self._spawn['channel'], {'op': 'unref', 'sequence': sequence})
-                # UNREF_SENT, or a chunked pre-Unref ERROR: consume it whole.
-                message = self._final(self._payload['timeout'] + 2, sequence)
-            except Exception as exc:
-                self._keep_held('UNKNOWN_PARTIAL', str(exc), fence_events); _fail('PREP_UNKNOWN_PARTIAL')
-        if message['sequence'] != sequence:
-            self._keep_held('UNKNOWN_PARTIAL', 'REFERENCE_PROTOCOL'); _fail('PREP_UNKNOWN_PARTIAL')
-        if message['kind'] == 'ERROR':
-            history = fence_events + message['events']
-            if message['unrefSent'] or message['refSent'] is not True:
-                self._keep_held('UNKNOWN_PARTIAL', message['error'], history); _fail('PREP_UNKNOWN_PARTIAL')
-            self._keep_held('HELD_REQUIRES_OWNER', message['error'], history); _fail(message['error'])
-        if message['kind'] != 'UNREF_SENT' or message['calls'] != unref or type(message['cookie']) is not int:
-            self._keep_held('UNKNOWN_PARTIAL', 'REFERENCE_PROTOCOL'); _fail('PREP_UNKNOWN_PARTIAL')
-        cookie = message['cookie']; late = []
+        timeout = self._payload['timeout'] + 2; waiting = False; host_watch = None
         try:
-            self._record('UNREF_SENT', 'UNREF_SENT', calls=unref, observed={'unrefReplyCookie': cookie},
-                         events=fence_events)
-            message = self._final(self._payload['timeout'] + 2, sequence); late = message.get('events') or []
+            message = self._final(timeout, sequence)
+            if message['kind'] == 'ERROR': self._child_refused(message)
+            if message['kind'] != 'FENCE': _fail('REFERENCE_PROTOCOL')
+            waiting = True
+            if message['observed'] != self._observed: _fail('SYSTEMD_PROPERTIES_CHANGED')
+            frozen = self._recheck_frozen(); self._identity()
+            host_watch = _prep_arm_watch(self._ctx, self._host)
+            # The parent is the only reader BEFORE the handoff; never after.
+            _prep_watch_drain(host_watch.fd, host_watch.watches, self._ledger.append)
+            host_watch.send(channel, host_watch.seal(self._journal.prep_id, sequence))
+            message = self._final(timeout, sequence)
+            if message['kind'] == 'ERROR': waiting = False; self._child_refused(message)
+            if message['kind'] != 'WATCH_READY' or message['watchMapSha256'] != host_watch.map_sha:
+                _fail('PREP_WATCH_GAP')
+            _reference_send(channel, {'op': 'unref', 'sequence': sequence})
+            message = self._final(timeout, sequence)
+            if message['kind'] == 'ERROR': waiting = False; self._child_refused(message)
+            if (message['kind'] != 'TAIL' or message['observed'] !=
+                    {'jobs': [], 'managerEpoch': self._conn['managerEpoch'], 'refs': [self._conn['sender']]}):
+                _fail('REFERENCE_PROTOCOL')
+            frozen = self._recheck_frozen(); self._identity()   # the LAST host round
+            frozen['watch'] = {'mapSha256': host_watch.map_sha, 'mapBytes': host_watch.map_bytes,
+                               'watches': len(host_watch.watches)}
+            self._record('CLOSE_INTENT', 'HELD', calls=unref, policy=frozen)   # every received event durable
+            _deadline_check(self._deadline)
+        except Exception as exc:
+            if getattr(exc, 'fixture', None) is self:
+                if host_watch is not None: host_watch.close()
+                raise
+            if waiting:
+                try: _reference_send(channel, {'op': 'abort', 'sequence': sequence})
+                except Exception: pass
+                else:
+                    try: self._final(timeout, sequence)   # the child's refusal + its ledger
+                    except Exception: pass
+            if host_watch is not None: host_watch.close()
+            self._keep_held('LOST' if self._lost(exc) else 'HELD_REQUIRES_OWNER', str(exc))
+            exc.fixture = self; raise
+        try: _reference_send(channel, {'op': 'commit', 'sequence': sequence})
+        except Exception as exc:
+            host_watch.close(); self._keep_held('UNKNOWN_PARTIAL', str(exc))
+            error = Refused('PREP_UNKNOWN_PARTIAL'); error.fixture = self; raise error
+        try: message = self._final(timeout, sequence)
+        except Exception as exc:
+            host_watch.close(); self._keep_held('UNKNOWN_PARTIAL', str(exc))
+            error = Refused('PREP_UNKNOWN_PARTIAL'); error.fixture = self; raise error
+        if message['kind'] == 'ERROR':
+            host_watch.close(); self._child_refused(message)
+        if message['kind'] != 'UNREF_SENT' or message['calls'] != unref or type(message['cookie']) is not int:
+            host_watch.close(); self._keep_held('UNKNOWN_PARTIAL', 'REFERENCE_PROTOCOL')
+            error = Refused('PREP_UNKNOWN_PARTIAL'); error.fixture = self; raise error
+        cookie = message['cookie']
+        try:
+            self._record('UNREF_SENT', 'UNREF_SENT', calls=unref, observed={'unrefReplyCookie': cookie})
+            message = self._final(timeout, sequence)
             exact = {'sender': self._conn['managerEpoch'], 'headerPath': _MANAGER_PATH, 'name': _PREP_SERVICE,
                      'objectPath': self._conn['objectPath']}
             removed = message.get('removed')
-            if (message['kind'] != 'RELEASED' or message['sequence'] != sequence or message['calls'] != unref or
+            if (message['kind'] != 'RELEASED' or message['calls'] != unref or
                     message['noSuchUnit'] != 2 or message['jobs'] != [] or message['connectionClosed'] is not True or
                     type(removed) is not dict or set(removed) != set(exact) | {'cookie'} or
                     any(removed[k] != v for k, v in exact.items()) or type(removed['cookie']) is not int or
@@ -3834,15 +4321,16 @@ class StagingDeadlineFixture:
             code = self._spawn['proc'].wait(timeout=self._payload['timeout'])
             if code != 0: _fail('REFERENCE_HELD')
         except Exception as exc:
-            self._keep_held('UNKNOWN_PARTIAL', str(exc), late)
+            host_watch.close(); self._keep_held('UNKNOWN_PARTIAL', str(exc))
             error = Refused('PREP_UNKNOWN_PARTIAL'); error.fixture = self; raise error
+        host_watch.close()
         observed = {'removed': removed, 'noSuchUnit': 2, 'unrefReplyCookie': cookie, 'reaped': 0}
         try:
-            receipt = self._record('RELEASED', 'RELEASED', calls=unref, observed=observed, events=message['events'])
+            receipt = self._record('RELEASED', 'RELEASED', calls=unref, observed=observed)
         except Exception as exc:
             # The Unref was sent and GC observed, but RELEASED is not durable:
             # never left as HELD, never re-sent.
-            self._keep_held('UNKNOWN_PARTIAL', str(exc), message['events']); self._teardown(reap=False)
+            self._keep_held('UNKNOWN_PARTIAL', str(exc)); self._teardown(reap=False)
             error = Refused('PREP_UNKNOWN_PARTIAL'); error.fixture = self; raise error
         self._teardown(reap=False); self._state = 'RELEASED'
         return _copy_json({'status': 'RELEASED', 'record': receipt, 'observed': observed})
@@ -3864,6 +4352,7 @@ def prepare_staging_deadline_fixture(capture_policy):
     with open('/proc/self/stat', 'rb') as stream: ticks = _start_ticks(stream.read())
     fixture.__dict__.update(_ctx=ctx, _capture_policy=capture_policy, _host=host, _journal=journal,
         _deadline=deadline, _spawn=None, _conn=None, _before=None, _observed=None, _sequence=1, _state='NEW',
+        _ledger=[], _durable=0,
         _held_rows=dict(host['held']), _parent={'pid': os.getpid(), 'startTicks': ticks, 'uid': os.getuid()},
         _payload={'schema': _PREP_PAYLOAD_SCHEMA, 'prepId': journal.prep_id, 'owner': dict(host['owner']),
                   'home': ctx['policy']['home'], 'unit': _PREP_SERVICE, 'template': host['paths']['template'],
