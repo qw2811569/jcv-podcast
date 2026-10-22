@@ -308,7 +308,56 @@ class _Boundary:
             spec=((intent.get('authority') or {}).get('desired') or {}).get('referenceSpec')
             need(type(spec) is dict and
                  _freeze(spec)==_freeze(self._reference_authority(expected,spec)),'REFERENCE_AUTHORITY_INVALID')
+        elif kind in ('timer','restore-timer'):
+            # The sealed timerSpec selects the actual unit, no-op, source and
+            # file operation the backend sends; bind it to root's own row.
+            desired=(intent.get('authority') or {}).get('desired') or {}
+            if kind=='timer': spec=desired.get('timerSpec')
+            else:
+                restore=desired.get('restoreSpec')
+                need(type(restore) is dict and set(restore)=={'decision','causes','timerAction','timerSpec'} and
+                     _freeze(restore['causes'])==_freeze(expected.get('causes')),'TIMER_AUTHORITY_INVALID')
+                spec=restore['timerSpec']
+            action,authority=self._timer_authority(expected,spec)
+            need(type(spec) is dict and _freeze(spec)==_freeze(authority) and
+                 (kind=='timer' or (_freeze(restore['timerAction'])==_freeze(action) and
+                                    not authority['noop'] and authority['fileOperation'] is None)),
+                 'TIMER_AUTHORITY_INVALID')
         self._pending=(intent['sequence'],intent['intentSha256'])
+    def _timer_authority(self,action,sealed):
+        """Root's effective timer binding: the lane's fixed unit, the no-op or
+        single operation the frozen Capture requires, the pinned helper source
+        and, for a link change, the catalogued fragment (sealed text only after
+        its bytes match the catalog row).  Never the backend's derivation."""
+        helper=_contracts().native_systemd; doc=capture_document(self._expected); lane=action.get('lane')
+        need(lane in _operator.LANES,'TIMER_AUTHORITY_INVALID')
+        before=doc['snapshot']['timers'].get(lane); need(type(before) is dict,'TIMER_AUTHORITY_INVALID')
+        if action['kind']=='restore-timer':
+            need(action.get('stage') in ('quiesce','resume'),'TIMER_AUTHORITY_INVALID')
+            action={'kind':'timer','lane':lane,'enabled':before['enabled'],'active':action['stage']=='resume'}
+        unit='jcv-podcast-'+lane+'.timer'
+        spec={'unit':unit,'noop':True,'sourceSha256':None,'fileOperation':None,'files':None}
+        enable,activate=before['enabled']!=action['enabled'],before['active']!=action['active']
+        if enable or activate:
+            props=doc['private_observations']['unitProperties'].get(unit)
+            need(helper is not None and not (enable and activate) and type(props) is dict,'TIMER_AUTHORITY_INVALID')
+            spec.update(noop=False,sourceSha256=_sha(helper._source_bytes()))
+        if enable:
+            directory=Path(self.session.config['unitInstallDir']); prefix='unit:'+str(directory); path=directory/unit
+            state={k[len(prefix)+1:] if k!=prefix else '':copy.deepcopy(v) for k,v in doc['private_catalog'].items()
+                   if k==prefix or k.startswith(prefix+'/')}
+            row=state.get(unit); link=state.get('timers.target.wants/'+unit)
+            need(type(row) is dict and row.get('type')=='file','TIMER_AUTHORITY_INVALID')
+            physical=type(link) is dict and link.get('type')=='symlink' and link.get('target')==str(path)
+            if physical!=action['enabled']:
+                text=(((sealed.get('files') if type(sealed) is dict else None) or {}).get('unit_file') or {}).get('text')
+                need(type(text) is str and _sha(text.encode('utf-8'))==row.get('sha256') and
+                     len(text.encode('utf-8'))==row.get('bytes'),'TIMER_AUTHORITY_INVALID')
+                operation='EnableUnitFiles' if action['enabled'] else 'DisableUnitFiles'
+                files={'unit_install_dir':str(directory),'unit_file':{'row':copy.deepcopy(row),'text':text},'file_state':state}
+                helper._unit_file_policy(props,unit=unit,operation=operation,**files)
+                spec.update(fileOperation=operation,files=files)
+        return action,spec
     def _reference_authority(self,action,sealed):
         """Root's independent effective binding for one reference row.
 
