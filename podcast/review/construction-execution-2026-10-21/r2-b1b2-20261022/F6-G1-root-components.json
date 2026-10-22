@@ -1,0 +1,79 @@
+{
+  "at": "2026-10-22T06:26:26.239273+00:00",
+  "scope": "new F6 proc iterator plus G1 integration; F5 remains under correction; not full matrix/native",
+  "sourceBefore": {
+    "native_entry.py": "001ab9274bd9900d328248c604b2411f8762edae93888b2f7d5790aad593369a",
+    "native_adapter.py": "ce844b95c67a3dd2840115038edfd137d35847930c52b43393dee63c370374e6",
+    "native_capture.py": "f6916b61ea18279d1247f5624cc1c0325f46f49eb92439cc9ac703994535f47d",
+    "native_trust.py": "12fd195fb89376f42a9dedeb78525edd08e82e665c95699d1ce463dbb3006d68",
+    "native_transaction.py": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e",
+    "native_systemd.py": "dc470272f012447c3f54674ca565712adfbc684fb3399935d333b297c02a266e"
+  },
+  "sourceAfter": {
+    "native_entry.py": "001ab9274bd9900d328248c604b2411f8762edae93888b2f7d5790aad593369a",
+    "native_adapter.py": "ce844b95c67a3dd2840115038edfd137d35847930c52b43393dee63c370374e6",
+    "native_capture.py": "f6916b61ea18279d1247f5624cc1c0325f46f49eb92439cc9ac703994535f47d",
+    "native_trust.py": "12fd195fb89376f42a9dedeb78525edd08e82e665c95699d1ce463dbb3006d68",
+    "native_transaction.py": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e",
+    "native_systemd.py": "dc470272f012447c3f54674ca565712adfbc684fb3399935d333b297c02a266e"
+  },
+  "sourceStable": true,
+  "runs": [
+    {
+      "command": [
+        "sudo",
+        "-n",
+        "setpriv",
+        "--reuid=1001",
+        "--regid=1002",
+        "--clear-groups",
+        "--reset-env",
+        "/usr/bin/env",
+        "PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/usr/bin:/bin",
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "scripts/friday-operator/test_native_capture.py"
+      ],
+      "exit": 0,
+      "seconds": 7.236,
+      "raw": "F6-G1-root-test_native_capture.py.log",
+      "sha256": "c1ef160e8b67594e3b9e870e9242cf68172c60a8c1e43fb2ec31eb86a13a2481",
+      "tail": [
+        "----------------------------------------------------------------------",
+        "Ran 56 tests in 6.848s",
+        "",
+        "OK",
+        "SYNTHETIC_ONLY tests=56 failures=0 errors=0 skipped=0"
+      ]
+    },
+    {
+      "command": [
+        "sudo",
+        "-n",
+        "setpriv",
+        "--reuid=1001",
+        "--regid=1002",
+        "--clear-groups",
+        "--reset-env",
+        "/usr/bin/env",
+        "PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/usr/bin:/bin",
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "scripts/friday-operator/test_native_ci.py"
+      ],
+      "exit": 0,
+      "seconds": 8.096,
+      "raw": "F6-G1-root-test_native_ci.py.log",
+      "sha256": "c78983dc6e26462c9fd39567ab0170b2546eb93059aaafa38e7def736f7d2525",
+      "tail": [
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 139 tests in 7.169s",
+        "",
+        "OK"
+      ]
+    }
+  ]
+}

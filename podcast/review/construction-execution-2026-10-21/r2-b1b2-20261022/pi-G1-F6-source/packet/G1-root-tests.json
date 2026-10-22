@@ -1,0 +1,81 @@
+{
+  "at": "2026-10-22T06:23:21.460184+00:00",
+  "scope": "G1 source components, synthetic CI envelopes, real tiny Git/FS fixture; no workflow/native acceptance",
+  "sourceBefore": {
+    "scripts/ci/p3-checkout-witness.py": "49b67a310ef321b6981af346f36cce7864c2017a4ffde7634d2cf75cfa18c09c",
+    "scripts/ci/test_p3_checkout_witness.py": "0f6ed97376bd66c66c363a345403aecaed17d1a9dd016495a5fe04af04267718",
+    "scripts/friday-operator/native_trust.py": "12fd195fb89376f42a9dedeb78525edd08e82e665c95699d1ce463dbb3006d68",
+    "scripts/friday-operator/test_native_trust.py": "88afd035c89e1c34000e35520bd5ac596016a786ad3911ae4f921310f9650393",
+    ".github/workflows/podcast-ci.yml": "84715d8820138209b8cd72fb9ae2ee20f9fe2e0eab845b44b9a6760338e44465",
+    ".github/workflows/friday-operator-ci.yml": "b2bd3482dd4619ca07c2b23c03fea0acf5b62a2b5a12a0ddbfdcc146271b6e69"
+  },
+  "sourceAfter": {
+    "scripts/ci/p3-checkout-witness.py": "49b67a310ef321b6981af346f36cce7864c2017a4ffde7634d2cf75cfa18c09c",
+    "scripts/ci/test_p3_checkout_witness.py": "0f6ed97376bd66c66c363a345403aecaed17d1a9dd016495a5fe04af04267718",
+    "scripts/friday-operator/native_trust.py": "12fd195fb89376f42a9dedeb78525edd08e82e665c95699d1ce463dbb3006d68",
+    "scripts/friday-operator/test_native_trust.py": "88afd035c89e1c34000e35520bd5ac596016a786ad3911ae4f921310f9650393",
+    ".github/workflows/podcast-ci.yml": "84715d8820138209b8cd72fb9ae2ee20f9fe2e0eab845b44b9a6760338e44465",
+    ".github/workflows/friday-operator-ci.yml": "b2bd3482dd4619ca07c2b23c03fea0acf5b62a2b5a12a0ddbfdcc146271b6e69"
+  },
+  "sourceStable": true,
+  "runs": [
+    {
+      "command": [
+        "sudo",
+        "-n",
+        "setpriv",
+        "--reuid=1001",
+        "--regid=1002",
+        "--clear-groups",
+        "--reset-env",
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "-m",
+        "unittest",
+        "discover",
+        "-s",
+        "scripts/ci",
+        "-p",
+        "test_p3_checkout_witness.py"
+      ],
+      "exit": 0,
+      "seconds": 0.466,
+      "raw": "G1-root-checkout.log",
+      "sha256": "a3c952533d10a8cef32fd1d5486def2ea07ae4354a769b6c9064869ba71a2811",
+      "tail": [
+        ".....",
+        "----------------------------------------------------------------------",
+        "Ran 5 tests in 0.303s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "command": [
+        "sudo",
+        "-n",
+        "setpriv",
+        "--reuid=1001",
+        "--regid=1002",
+        "--clear-groups",
+        "--reset-env",
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "scripts/friday-operator/test_native_trust.py"
+      ],
+      "exit": 0,
+      "seconds": 0.667,
+      "raw": "G1-root-trust.log",
+      "sha256": "7cce3e843a5af03846c0987f2bfe165d7f842765a8f21fc9dd6bf4a02f5a1ec3",
+      "tail": [
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 45 tests in 0.396s",
+        "",
+        "OK"
+      ]
+    }
+  ]
+}

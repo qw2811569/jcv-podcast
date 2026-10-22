@@ -1,0 +1,71 @@
+{
+  "at": "2026-10-22T06:24:12.121690+00:00",
+  "euid": 1001,
+  "tier": "REAL_FS_AND_ORIGINAL_CONSUMERS_WITH_SYNTHETIC_CUSTODY_BUS",
+  "sourceBefore": {
+    "native_entry.py": "001ab9274bd9900d328248c604b2411f8762edae93888b2f7d5790aad593369a",
+    "native_adapter.py": "ce844b95c67a3dd2840115038edfd137d35847930c52b43393dee63c370374e6",
+    "native_capture.py": "5a18ef90254811e11cd73c63c9bbb657e2f2314af52b136b4ec0a816b0ddf6fa",
+    "native_trust.py": "12fd195fb89376f42a9dedeb78525edd08e82e665c95699d1ce463dbb3006d68",
+    "native_transaction.py": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e",
+    "native_systemd.py": "168da4e6af40d820c6ad1cb8c37ac21fa3f9c63d59a0953f8197f220a5ac481e"
+  },
+  "sourceAfter": {
+    "native_entry.py": "001ab9274bd9900d328248c604b2411f8762edae93888b2f7d5790aad593369a",
+    "native_adapter.py": "ce844b95c67a3dd2840115038edfd137d35847930c52b43393dee63c370374e6",
+    "native_capture.py": "5a18ef90254811e11cd73c63c9bbb657e2f2314af52b136b4ec0a816b0ddf6fa",
+    "native_trust.py": "12fd195fb89376f42a9dedeb78525edd08e82e665c95699d1ce463dbb3006d68",
+    "native_transaction.py": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e",
+    "native_systemd.py": "168da4e6af40d820c6ad1cb8c37ac21fa3f9c63d59a0953f8197f220a5ac481e"
+  },
+  "sourceStable": true,
+  "results": [
+    {
+      "case": "real_same_inode_backup_link_ctime",
+      "states": [
+        {
+          "phase": "before",
+          "accepted": true
+        },
+        {
+          "phase": "hardlink",
+          "accepted": false,
+          "error": "SYSTEMD_FILES_CHANGED"
+        },
+        {
+          "phase": "unlink",
+          "accepted": false,
+          "error": "SYSTEMD_FILES_CHANGED"
+        }
+      ]
+    },
+    {
+      "case": "prep_artifact_namespace_before_reader",
+      "accepted": true,
+      "path": "/root/vault/staging-service-prep/artifact.tar"
+    },
+    {
+      "case": "post_ref_file_drift",
+      "acceptedReady": true,
+      "state": "HELD",
+      "refCount": 1
+    },
+    {
+      "case": "last_jobs_already_observed_conflict",
+      "error": "PREP_UNKNOWN_PARTIAL",
+      "state": "UNKNOWN_PARTIAL",
+      "conflictObserved": true,
+      "jobsReads": 5,
+      "unrefCount": 1
+    },
+    {
+      "case": "released_sink_failure",
+      "error": "PREP_JOURNAL",
+      "state": "HELD",
+      "childExit": 0,
+      "unrefCount": 1
+    }
+  ],
+  "actualManagerCalls": 0,
+  "nativeAccepted": false
+}

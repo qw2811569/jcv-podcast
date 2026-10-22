@@ -817,6 +817,102 @@ def _command_runs(lines, command):
     return runs
 
 
+CI_WITNESS_STEP = "Actual checkout and complete source tree"
+CI_WITNESS_COMMAND = "python3 -I -B scripts/ci/p3-checkout-witness.py"
+CI_WITNESS_KEYS = {"schema", "repository", "job", "run_id", "attempt", "check_run_id",
+                   "sourceHead", "checkoutHead", "parents", "tree"}
+
+
+def _ci_checkout_witness(log, job, checkout, tree, source, contracts):
+    """Consume the actual witness step, not tokens copied into projections.
+
+    gh logs carry a native job/step prefix. The API's plain job log carries
+    the fixed Run group followed by output, ending at the next Run or post
+    cleanup. Both observed transports must contain one whole ordered witness.
+    """
+    names = [s.get("name") for s in job["steps"]]
+    _need(names.count(CI_WITNESS_STEP) == 1, contracts, "CI_WITNESS_STEP_BINDING")
+    lines = []
+    for raw in log.splitlines():
+        parts = raw.split("\t", 3)
+        tagged = len(parts) == 4 and re.fullmatch(r"\d{4}-\d\d-\d\dT[^\t]+", parts[2]) is not None
+        if tagged:
+            _need(parts[0] == job["name"] and parts[1] in names, contracts, "CI_LOG_PREFIX_BINDING")
+        text = parts[3] if tagged else raw
+        text = re.sub(r"^\d{4}-\d\d-\d\dT\S+\s+", "", text.lstrip("\ufeff"))
+        text = re.sub(r"\x1b\[[0-9;]*m", "", text)
+        lines.append((text, parts[1] if tagged else None))
+    prefixed = any(step is not None for _text, step in lines)
+    starts = [i for i, (text, step) in enumerate(lines)
+              if text in ("Run " + CI_WITNESS_COMMAND, "##[group]Run " + CI_WITNESS_COMMAND)
+              and (not prefixed or step == CI_WITNESS_STEP)]
+    _need(len(starts) == 1, contracts, "CI_WITNESS_COMMAND_BINDING")
+    start, end = starts[0], len(lines)
+    for i in range(start + 1, len(lines)):
+        text, step = lines[i]
+        if ((prefixed and step is not None and step != CI_WITNESS_STEP) or
+                text.startswith(("##[group]Run ", "Run ")) or text in ("Post job cleanup.", "Cleaning up orphan processes")):
+            end = i
+            break
+    items = []
+    for i, (text, step) in enumerate(lines):
+        row = text.startswith("P3_TREE_ROW")
+        schema = re.search(r'"schema"\s*:\s*"p3-ci-(?:checkout|tree-seal)/', text)
+        if not row and schema is None:
+            continue
+        _need(start < i < end and (not prefixed or step == CI_WITNESS_STEP),
+              contracts, "CI_WITNESS_STEP_BINDING")
+        _need(len(items) < 20002, contracts, "CI_WITNESS_BOUND")
+        if row:
+            _need(text.startswith("P3_TREE_ROW "), contracts, "CI_WITNESS_SCHEMA")
+            items.append(("row", _strict_json(text[len("P3_TREE_ROW "):].encode(), contracts)))
+        else:
+            doc = _strict_json(text.encode(), contracts)
+            _need(type(doc) is dict and doc.get("schema") in ("p3-ci-checkout/v1", "p3-ci-tree-seal/v1"),
+                  contracts, "CI_WITNESS_SCHEMA")
+            items.append(("header" if doc["schema"] == "p3-ci-checkout/v1" else "seal", doc))
+    _need(len(items) >= 3 and items[0][0] == "header" and items[-1][0] == "seal" and
+          all(kind == "row" for kind, _doc in items[1:-1]), contracts, "CI_WITNESS_INCOMPLETE")
+    header, seal = items[0][1], items[-1][1]
+    _need(set(header) == CI_WITNESS_KEYS and set(seal) == CI_WITNESS_KEYS | {"entries", "bytes", "rowsSha256"},
+          contracts, "CI_WITNESS_SCHEMA")
+    _need(all(type(job.get(k)) is int and job[k] > 0 for k in ("id", "run_id", "run_attempt")) and
+          all(type(doc.get(k)) is int and doc[k] > 0 for doc in (checkout, tree)
+              for k in ("job_id", "run_id", "attempt")), contracts, "CI_WITNESS_CONTEXT")
+    _need(all(type(header[k]) is int and header[k] > 0 for k in ("run_id", "attempt", "check_run_id")) and
+          header["repository"] == "qw2811569/jcv-podcast" and header["job"] == job["name"] and
+          header["run_id"] == job["run_id"] and header["attempt"] == job["run_attempt"] and
+          job.get("check_run_url") == "https://api.github.com/repos/qw2811569/jcv-podcast/check-runs/" + str(header["check_run_id"]),
+          contracts, "CI_WITNESS_CONTEXT")
+    parents = header["parents"]
+    _need(type(parents) is list and len(parents) <= 2 and
+          all(type(p) is str and SHA40.fullmatch(p) is not None for p in parents) and
+          len(set(parents)) == len(parents) and
+          all(type(header[k]) is str and SHA40.fullmatch(header[k]) is not None
+              for k in ("sourceHead", "checkoutHead", "tree")) and header["checkoutHead"] not in parents and
+          header["sourceHead"] == source["head"] and header["tree"] == source["tree"] and
+          (header["checkoutHead"] == source["head"] or len(parents) == 2 and source["head"] in parents),
+          contracts, "CI_WITNESS_SOURCE")
+    for doc in (checkout, tree):
+        _need(doc.get("head") == header["checkoutHead"] and doc.get("sourceHead") == header["sourceHead"] and
+              doc.get("parents") == parents and doc.get("tree") == header["tree"],
+              contracts, "CI_WITNESS_PROJECTION")
+    _need(all(seal[k] == v for k, v in header.items() if k != "schema") and
+          all(type(seal[k]) is int for k in ("run_id", "attempt", "check_run_id")) and
+          all(type(seal[k]) is int and seal[k] >= 0 for k in ("entries", "bytes")) and
+          type(seal["rowsSha256"]) is str and SHA64.fullmatch(seal["rowsSha256"]) is not None,
+          contracts, "CI_WITNESS_SEAL")
+    rows = [doc for _kind, doc in items[1:-1]]
+    actual = _rows(rows, contracts)
+    expected = _rows(source["rows"], contracts)
+    _need(actual == expected == _rows(tree.get("rows"), contracts), contracts, "CI_CHECKOUT_FULL_TREE_MISMATCH")
+    total = sum(row["bytes"] for row in rows)
+    digest = hashlib.sha256(json.dumps(rows, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    _need(len(rows) == seal["entries"] <= 20000 and total == seal["bytes"] <= MAX_ARTIFACT and
+          all(row["bytes"] <= MAX_DOCUMENT for row in rows) and digest == seal["rowsSha256"],
+          contracts, "CI_WITNESS_SEAL")
+
+
 def _verify_ci(ci, vault, contracts, observed, source):
     _need(type(ci) is dict and set(ci) == CI_KEYS, contracts, "CI_SCHEMA")
     for key in ("runRefs", "jobRefs", "checkoutRefs", "treeRefs", "logRefs", "workflowRefs"):
@@ -868,33 +964,19 @@ def _verify_ci(ci, vault, contracts, observed, source):
     _need("continue-on-error: true" not in workflow_text and
           not re.search(r"(?m)^\s*if:\s*(?:false|\$\{\{\s*false\s*\}\})\s*$", workflow_text),
           contracts, "CI_WORKFLOW_BYPASS")
-    expected_rows = {(p, r["mode"], r["type"], r["blob"]) for p, r in source_rows.items()}
     normalized = {}
     for job, checkout, tree, log in zip(jobs, checkouts, trees, logs):
         run = run_by_id.get(job.get("run_id"))
         identity = (job.get("id"), job.get("run_id"), job.get("run_attempt"))
-        checkout_head = checkout.get("head")
-        parents = checkout.get("parents")
-        direct = checkout_head == source["head"]
-        merge = (type(checkout_head) is str and SHA40.fullmatch(checkout_head) is not None and
-                 type(parents) is list and len(parents) == 2 and
-                 all(type(p) is str and SHA40.fullmatch(p) is not None for p in parents) and
-                 len(set(parents)) == 2 and
-                 source["head"] in parents and tree.get("parents") == parents and
-                 checkout.get("sourceHead") == tree.get("sourceHead") == source["head"])
         _need(run is not None and run.get("head_sha") == source["head"] and
-              job.get("head_sha") == source["head"] and (direct or merge) and
+              job.get("head_sha") == source["head"] and
               run.get("run_attempt") == job.get("run_attempt") and
               identity == (checkout.get("job_id"), checkout.get("run_id"), checkout.get("attempt")) and
               checkout.get("tree") == source["tree"] and
               identity == (tree.get("job_id"), tree.get("run_id"), tree.get("attempt")) and
-              tree.get("head") == checkout_head and tree.get("tree") == source["tree"],
+              tree.get("head") == checkout.get("head") and tree.get("tree") == source["tree"],
               contracts, "CI_RUN_JOB_CHECKOUT_BINDING")
-        actual_rows = _rows(tree.get("rows"), contracts)
-        _need({(p, r["mode"], r["type"], r["blob"]) for p, r in actual_rows.items()} == expected_rows,
-              contracts, "CI_CHECKOUT_FULL_TREE_MISMATCH")
-        _need(source["head"] in log and checkout_head in log and source["tree"] in log and str(job["id"]) in log,
-              contracts, "CI_CHECKOUT_LOG_BINDING")
+        _ci_checkout_witness(log, job, checkout, tree, source, contracts)
         api_names = [s.get("name") for s in job["steps"] if type(s) is dict]
         expected_names = [name for name, _ in parsed[job["name"]]["steps"]]
         cursor = 0

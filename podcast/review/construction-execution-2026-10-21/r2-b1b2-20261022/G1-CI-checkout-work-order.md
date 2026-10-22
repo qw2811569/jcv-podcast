@@ -6,11 +6,11 @@ Root ownership：兩份 workflow、`scripts/ci/p3-checkout-witness.py`／其測�
 
 本次保留 Actions 預設 PR merge checkout、全部原 jobs／命令／tests／timeouts／negative gates。只在四 job 最後追加同一個唯讀 witness step：原生 `${{ job.check_run_id }}`、source event head、run/attempt/job name；actual Git HEAD、commit parents、tree；逐 tracked path/mode/type/blob/bytes/SHA256。檔案以 no-follow FD 實讀，blob SHA1 與原 Git blob 必同、execution bit/type 必符，保留 bounds 與前後 witness，所有 rows 及 seal 留原 job log。無 token、API、fetch、sudo、VM/controller 變更或測試包裝器。
 
-GitHub 官方 context 文件： https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#job-context 。該欄是 **check run ID**，不能先假設等於 workflow job ID。已唯讀取舊 P3 fast job 119032228052，其 API `check_run_url` 尾碼確實相同；未來本版每個 job 仍由 Root 用實際 API 對映。若兩種 ID 不同，保留真 witness 與現有 gate 拒絕，不把 ID 改寫成另一個數字。
+GitHub 官方 context 文件： https://docs.github.com/en/actions/reference/workflows-and-actions/contexts#job-context 。該欄是 **check run ID**，不能先假設等於 workflow job ID。已唯讀取舊 P3 fast job 119032228052，其 API `check_run_url` 尾碼確實相同；未來本版每個 job 仍由 Root 用實際 API 對映。修正後 verifier 直接將真 check_run_id 對應 API check_run_url，與 workflow job_id 分開驗證；兩種數字不同也能合法通過，不改寫任何觀察值。
 
 原 M1 fast body 整段為新 step 的 exact prefix（原 SHA be1b6a0b50b3d92fcb145db598d2cb4aef7016351f560df3f58f4b286d7f18a0），新完整 body 仍由精確 SHA 固定，沒有刪減任何原檢查。`G1-CI-checkout-workflow-preparation.json` 保存 before/new 與 prefix equality。
 
-CI envelope 的 `head` 忠實表示 actual checkout commit，API run/job 的 `head_sha` 仍必綁 source。direct checkout 原合法格式保留；PR merge 必有同一對真 parents（source 在其中）、明列 sourceHead、checkout/tree Ref 的 actual head/tree 全同，完整逐 row 與 approved source tree 全同，raw log 要有 source head／actual checkout head／tree／job ID。不是只用 parent 關係取代 tree equality。
+CI envelope 的 `head` 忠實表示 actual checkout commit，API run/job 的 `head_sha` 仍必綁 source。修正後嚴格解析唯一原生 witness step 的完整 header／逐row／seal，所有context、projections、每列六欄、count/total/digest都要與原log及API一致；截斷、重複、跨step/job/attempt、bool當int均拒。direct checkout 原合法格式保留；PR merge 必有同一對真 parents（source 在其中）、明列 sourceHead、checkout/tree Ref 的 actual head/tree 全同，完整逐 row 與 approved source tree 全同，raw log 要有 source head／actual checkout head／tree／job ID。不是只用 parent 關係取代 tree equality。
 
 驗證：五項真私有 Git/FS fixtures（regular/executable/symlink、real no-ff merge、錯身份/source、bytes/type/mode drift、bounds）及45項 trust contracts 全 PASS、0skip，六檔 source 前後不變；`G1-root-tests.json`／raw logs。此處的 CI envelopes 明標 SYNTHETIC，不代真 workflow。
 

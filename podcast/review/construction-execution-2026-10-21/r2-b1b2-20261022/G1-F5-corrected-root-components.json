@@ -1,0 +1,79 @@
+{
+  "at": "2026-10-22T06:43:25.510969+00:00",
+  "scope": "G1 raw witness consumer and corrected F5 portable composition; not final matrix/native",
+  "sourceBefore": {
+    "native_entry.py": "001ab9274bd9900d328248c604b2411f8762edae93888b2f7d5790aad593369a",
+    "native_adapter.py": "ce844b95c67a3dd2840115038edfd137d35847930c52b43393dee63c370374e6",
+    "native_capture.py": "f6916b61ea18279d1247f5624cc1c0325f46f49eb92439cc9ac703994535f47d",
+    "native_trust.py": "16ea179c0accd34d0b27fe8ddd230f57e4df328098f637116709c6ed38dd04bf",
+    "native_transaction.py": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e",
+    "native_systemd.py": "63cab7184111ac6ed0749de96b22e9e94360a6fdbe4f7274c48dc209c2368ce2"
+  },
+  "sourceAfter": {
+    "native_entry.py": "001ab9274bd9900d328248c604b2411f8762edae93888b2f7d5790aad593369a",
+    "native_adapter.py": "ce844b95c67a3dd2840115038edfd137d35847930c52b43393dee63c370374e6",
+    "native_capture.py": "f6916b61ea18279d1247f5624cc1c0325f46f49eb92439cc9ac703994535f47d",
+    "native_trust.py": "16ea179c0accd34d0b27fe8ddd230f57e4df328098f637116709c6ed38dd04bf",
+    "native_transaction.py": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e",
+    "native_systemd.py": "63cab7184111ac6ed0749de96b22e9e94360a6fdbe4f7274c48dc209c2368ce2"
+  },
+  "sourceStable": true,
+  "runs": [
+    {
+      "command": [
+        "sudo",
+        "-n",
+        "setpriv",
+        "--reuid=1001",
+        "--regid=1002",
+        "--clear-groups",
+        "--reset-env",
+        "/usr/bin/env",
+        "PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/usr/bin:/bin",
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "scripts/friday-operator/test_native_trust.py"
+      ],
+      "exit": 0,
+      "seconds": 0.918,
+      "raw": "G1-corrected-root-trust.log",
+      "sha256": "689603d39b2be156f009aaf9a2aeb0ec000a6ef07c4003b948e4a56ba4a09a0c",
+      "tail": [
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 49 tests in 0.622s",
+        "",
+        "OK"
+      ]
+    },
+    {
+      "command": [
+        "sudo",
+        "-n",
+        "setpriv",
+        "--reuid=1001",
+        "--regid=1002",
+        "--clear-groups",
+        "--reset-env",
+        "/usr/bin/env",
+        "PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/usr/bin:/bin",
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "scripts/friday-operator/test_native_ci.py"
+      ],
+      "exit": 0,
+      "seconds": 12.308,
+      "raw": "F5-corrected-root-portable.log",
+      "sha256": "42efa9e69af75f36afa6550d45880bcfc691c70e4f5fff869ac770a3e6e43aef",
+      "tail": [
+        "",
+        "----------------------------------------------------------------------",
+        "Ran 152 tests in 11.498s",
+        "",
+        "OK"
+      ]
+    }
+  ]
+}

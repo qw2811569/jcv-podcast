@@ -1,0 +1,424 @@
+diff --git a/.github/workflows/friday-operator-ci.yml b/.github/workflows/friday-operator-ci.yml
+index 7413368..aadc20e 100644
+--- a/.github/workflows/friday-operator-ci.yml
++++ b/.github/workflows/friday-operator-ci.yml
+@@ -141,3 +141,8 @@ jobs:
+         run: python3 -I -B scripts/friday-operator/test_native_restore_canonical.py
+       - name: Native full typed restore and primitive boundary contracts
+         run: python3 -I -B scripts/friday-operator/test_native_typed_restore_canonical.py
++      - name: Actual checkout and complete source tree
++        env:
++          P3_CHECK_RUN_ID: ${{ job.check_run_id }}
++          P3_SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
++        run: python3 -I -B scripts/ci/p3-checkout-witness.py
+diff --git a/.github/workflows/podcast-ci.yml b/.github/workflows/podcast-ci.yml
+index cc30682..1293781 100644
+--- a/.github/workflows/podcast-ci.yml
++++ b/.github/workflows/podcast-ci.yml
+@@ -101,6 +101,12 @@ jobs:
+         working-directory: podcast/tests
+       - name: P3 CI admission guards
+         run: python3 -m unittest discover -s scripts/ci -p 'test_*.py'
++      - name: Actual checkout and complete source tree
++        env:
++          P3_CHECK_RUN_ID: ${{ job.check_run_id }}
++          P3_SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
++        run: python3 -I -B scripts/ci/p3-checkout-witness.py
++
+ 
+   friday-cards:
+     runs-on: ${{ vars.CI_HOSTED_AVAILABLE == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
+@@ -125,6 +131,12 @@ jobs:
+       - run: npm run install:browsers
+       - name: All Friday card contracts
+         run: npm run -s test:friday-cards
++      - name: Actual checkout and complete source tree
++        env:
++          P3_CHECK_RUN_ID: ${{ job.check_run_id }}
++          P3_SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
++        run: python3 -I -B scripts/ci/p3-checkout-witness.py
++
+ 
+   bug45:
+     runs-on: ${{ vars.CI_HOSTED_AVAILABLE == 'true' && 'ubuntu-latest' || fromJSON('["self-hosted","jcv-ci-1","jcv-podcast"]') }}
+@@ -149,3 +161,8 @@ jobs:
+       - run: npm run install:browsers
+       - name: Checkpoint and author recovery contracts
+         run: npm run -s test:bug45
++      - name: Actual checkout and complete source tree
++        env:
++          P3_CHECK_RUN_ID: ${{ job.check_run_id }}
++          P3_SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
++        run: python3 -I -B scripts/ci/p3-checkout-witness.py
+diff --git a/scripts/ci/p3-checkout-witness.py b/scripts/ci/p3-checkout-witness.py
+new file mode 100644
+index 0000000..8ffc2d6
+--- /dev/null
++++ b/scripts/ci/p3-checkout-witness.py
+@@ -0,0 +1,156 @@
++"""Read the actual CI checkout and bind every tracked row to this job.
++
++This emits public Git metadata and hashes only. It does not fetch, change the
++checkout, invoke tests, or issue release authority.
++"""
++import hashlib
++import json
++import os
++from pathlib import Path
++import re
++import stat
++import subprocess
++
++SHA40 = re.compile(r'[0-9a-f]{40}\Z')
++MAX_FILE = 64 * 1024 * 1024
++MAX_TOTAL = 1024 * 1024 * 1024
++MAX_ROWS = 20000
++
++
++def need(ok, reason):
++    if not ok:
++        raise ValueError(reason)
++
++
++def git(repo, *args):
++    env = {'PATH': '/usr/bin:/bin', 'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8',
++           'GIT_CONFIG_NOSYSTEM': '1', 'GIT_CONFIG_GLOBAL': '/dev/null',
++           'GIT_OPTIONAL_LOCKS': '0', 'GIT_TERMINAL_PROMPT': '0'}
++    return subprocess.run(['/usr/bin/git', *args], cwd=repo, env=env,
++                          capture_output=True, check=True, timeout=30).stdout
++
++
++def signature(row):
++    return (row.st_dev, row.st_ino, row.st_mode, row.st_uid, row.st_gid,
++            row.st_size, row.st_mtime_ns, row.st_ctime_ns)
++
++
++def parent_fd(root_fd, parts):
++    fd = os.dup(root_fd)
++    try:
++        for part in parts:
++            fresh = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=fd)
++            os.close(fd)
++            fd = fresh
++        return fd
++    except BaseException:
++        os.close(fd)
++        raise
++
++
++def read_row(root_fd, path, mode, blob):
++    parts = path.split('/')
++    need(all(p not in ('', '.', '..', '.git') for p in parts), 'CHECKOUT_PATH')
++    parent = parent_fd(root_fd, parts[:-1])
++    fd = None
++    try:
++        before = os.stat(parts[-1], dir_fd=parent, follow_symlinks=False)
++        need(before.st_size <= MAX_FILE, 'CHECKOUT_FILE_BOUND')
++        sha256 = hashlib.sha256()
++        sha1 = hashlib.sha1(b'blob ' + str(before.st_size).encode() + b'\0')
++        if mode == '120000':
++            need(stat.S_ISLNK(before.st_mode), 'CHECKOUT_FILE_TYPE')
++            raw = os.fsencode(os.readlink(parts[-1], dir_fd=parent))
++            sha256.update(raw)
++            sha1.update(raw)
++            size = len(raw)
++        else:
++            need(mode in ('100644', '100755') and stat.S_ISREG(before.st_mode), 'CHECKOUT_FILE_TYPE')
++            need(bool(before.st_mode & 0o111) == (mode == '100755'), 'CHECKOUT_EXEC_MODE')
++            fd = os.open(parts[-1], os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=parent)
++            need(signature(os.fstat(fd)) == signature(before), 'CHECKOUT_FILE_DRIFT')
++            size = 0
++            while True:
++                raw = os.read(fd, min(1024 * 1024, MAX_FILE + 1 - size))
++                if not raw:
++                    break
++                size += len(raw)
++                need(size <= MAX_FILE, 'CHECKOUT_FILE_BOUND')
++                sha256.update(raw)
++                sha1.update(raw)
++            need(signature(os.fstat(fd)) == signature(before), 'CHECKOUT_FILE_DRIFT')
++        need(size == before.st_size and sha1.hexdigest() == blob, 'CHECKOUT_BLOB_DRIFT')
++        fresh = parent_fd(root_fd, parts[:-1])
++        try:
++            need((os.fstat(fresh).st_dev, os.fstat(fresh).st_ino) ==
++                 (os.fstat(parent).st_dev, os.fstat(parent).st_ino), 'CHECKOUT_PARENT_DRIFT')
++            need(signature(os.stat(parts[-1], dir_fd=fresh, follow_symlinks=False)) ==
++                 signature(before), 'CHECKOUT_FILE_DRIFT')
++        finally:
++            os.close(fresh)
++        return {'path': path, 'mode': mode, 'type': 'blob', 'blob': blob,
++                'bytes': size, 'sha256': sha256.hexdigest()}
++    finally:
++        if fd is not None:
++            os.close(fd)
++        os.close(parent)
++
++
++def collect(repo, env):
++    repo = Path(repo)
++    need(repo.is_absolute() and repo.resolve() == repo, 'CHECKOUT_PHYSICAL_REPO')
++    need(env.get('GITHUB_REPOSITORY') == 'qw2811569/jcv-podcast', 'CHECKOUT_REPOSITORY')
++    job = env.get('GITHUB_JOB')
++    need(job in ('fast', 'friday-cards', 'bug45', 'friday-operator'), 'CHECKOUT_JOB')
++    numbers = {}
++    for source, target in [('GITHUB_RUN_ID', 'run_id'), ('GITHUB_RUN_ATTEMPT', 'attempt'),
++                           ('P3_CHECK_RUN_ID', 'check_run_id')]:
++        value = env.get(source, '')
++        need(re.fullmatch(r'[1-9][0-9]{0,19}', value) is not None, 'CHECKOUT_JOB_IDENTITY')
++        numbers[target] = int(value)
++    source = env.get('P3_SOURCE_HEAD', '')
++    need(SHA40.fullmatch(source) is not None, 'CHECKOUT_SOURCE_HEAD')
++    top = git(repo, 'rev-parse', '--show-toplevel').decode().strip()
++    need(top == str(repo), 'CHECKOUT_REPO_ROOT')
++    head = git(repo, 'rev-parse', 'HEAD').decode().strip()
++    tree = git(repo, 'rev-parse', 'HEAD^{tree}').decode().strip()
++    header = git(repo, 'cat-file', 'commit', 'HEAD').split(b'\n\n', 1)[0].splitlines()
++    parents = [line[7:].decode('ascii') for line in header if line.startswith(b'parent ')]
++    need(SHA40.fullmatch(head) is not None and SHA40.fullmatch(tree) is not None and
++         all(SHA40.fullmatch(p) is not None for p in parents), 'CHECKOUT_GIT_IDENTITY')
++    need(head == source or len(parents) == 2 and source in parents, 'CHECKOUT_SOURCE_RELATION')
++    raw_tree = git(repo, 'ls-tree', '-r', '-z', '--full-tree', 'HEAD')
++    entries = raw_tree.split(b'\0')
++    need(entries[-1] == b'' and 0 < len(entries) - 1 <= MAX_ROWS, 'CHECKOUT_TREE_BOUND')
++    root_fd = os.open(repo, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
++    rows = []
++    total = 0
++    try:
++        for entry in entries[:-1]:
++            meta, raw_path = entry.split(b'\t', 1)
++            mode, kind, blob = meta.decode('ascii').split()
++            need(kind == 'blob' and SHA40.fullmatch(blob) is not None, 'CHECKOUT_TREE_TYPE')
++            row = read_row(root_fd, raw_path.decode('utf-8', 'strict'), mode, blob)
++            total += row['bytes']
++            need(total <= MAX_TOTAL, 'CHECKOUT_TOTAL_BOUND')
++            rows.append(row)
++    finally:
++        os.close(root_fd)
++    need(git(repo, 'rev-parse', 'HEAD').decode().strip() == head and
++         git(repo, 'ls-tree', '-r', '-z', '--full-tree', 'HEAD') == raw_tree, 'CHECKOUT_GIT_DRIFT')
++    identity = {'repository': env['GITHUB_REPOSITORY'], 'job': job, **numbers,
++                'sourceHead': source, 'checkoutHead': head, 'parents': parents, 'tree': tree}
++    seal = hashlib.sha256(json.dumps(rows, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
++    return identity, rows, {'entries': len(rows), 'bytes': total, 'rowsSha256': seal}
++
++
++def main():
++    identity, rows, seal = collect(Path.cwd(), os.environ)
++    print(json.dumps({'schema': 'p3-ci-checkout/v1', **identity}, sort_keys=True))
++    for row in rows:
++        print('P3_TREE_ROW ' + json.dumps(row, sort_keys=True, separators=(',', ':')))
++    print(json.dumps({'schema': 'p3-ci-tree-seal/v1', **identity, **seal}, sort_keys=True))
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/scripts/ci/test_p3_checkout_witness.py b/scripts/ci/test_p3_checkout_witness.py
+new file mode 100644
+index 0000000..f32faa6
+--- /dev/null
++++ b/scripts/ci/test_p3_checkout_witness.py
+@@ -0,0 +1,101 @@
++import importlib.util
++import os
++from pathlib import Path
++import subprocess
++import tempfile
++import unittest
++
++spec = importlib.util.spec_from_file_location('p3_checkout_witness', Path(__file__).with_name('p3-checkout-witness.py'))
++witness = importlib.util.module_from_spec(spec)
++spec.loader.exec_module(witness)
++
++
++class CheckoutWitnessTests(unittest.TestCase):
++    def setUp(self):
++        self.tmp = tempfile.TemporaryDirectory()
++        self.addCleanup(self.tmp.cleanup)
++        self.repo = Path(self.tmp.name)
++        self.git('init', '-q')
++        self.git('config', 'user.name', 'P3 fixture')
++        self.git('config', 'user.email', 'fixture@example.invalid')
++        (self.repo/'normal.txt').write_text('original\n')
++        (self.repo/'執行.sh').write_text('#!/bin/sh\nexit 0\n')
++        (self.repo/'執行.sh').chmod(0o755)
++        os.symlink('normal.txt', self.repo/'link')
++        self.git('add', '.')
++        self.git('commit', '-qm', 'fixture')
++        self.head = self.git('rev-parse', 'HEAD').strip()
++        self.env = {'GITHUB_REPOSITORY': 'qw2811569/jcv-podcast', 'GITHUB_JOB': 'fast',
++                    'GITHUB_RUN_ID': '123', 'GITHUB_RUN_ATTEMPT': '1',
++                    'P3_CHECK_RUN_ID': '456', 'P3_SOURCE_HEAD': self.head}
++
++    def git(self, *args):
++        return subprocess.run(['/usr/bin/git', *args], cwd=self.repo, check=True,
++                              capture_output=True, text=True).stdout
++
++    def collect(self):
++        return witness.collect(self.repo, self.env)
++
++    def test_real_checkout_rows_include_file_exec_and_link(self):
++        identity, rows, seal = self.collect()
++        self.assertEqual(identity['checkoutHead'], self.head)
++        self.assertEqual(identity['sourceHead'], self.head)
++        self.assertEqual({r['mode'] for r in rows}, {'100644', '100755', '120000'})
++        self.assertEqual((seal['entries'], identity['check_run_id']), (3, 456))
++        self.assertEqual(next(r for r in rows if r['path'] == 'link')['bytes'], len('normal.txt'))
++
++    def test_real_merge_retains_source_parent_and_actual_checkout_identity(self):
++        self.git('checkout', '-qb', 'candidate')
++        (self.repo/'candidate.txt').write_text('candidate\n')
++        self.git('add', '.')
++        self.git('commit', '-qm', 'candidate')
++        source = self.git('rev-parse', 'HEAD').strip()
++        self.git('checkout', '--detach', self.head)
++        self.git('merge', '--no-ff', '-m', 'merge fixture', source)
++        self.env['P3_SOURCE_HEAD'] = source
++        identity, _rows, _seal = self.collect()
++        self.assertNotEqual(identity['checkoutHead'], source)
++        self.assertEqual(len(identity['parents']), 2)
++        self.assertIn(source, identity['parents'])
++
++    def test_wrong_source_or_job_identity_refuses(self):
++        for key, value in [('P3_SOURCE_HEAD', '0'*40), ('P3_CHECK_RUN_ID', ''),
++                           ('GITHUB_RUN_ATTEMPT', '0'), ('GITHUB_JOB', 'other'),
++                           ('GITHUB_REPOSITORY', 'other/repo')]:
++            before = dict(self.env)
++            self.env[key] = value
++            with self.subTest(key=key), self.assertRaises(ValueError):
++                self.collect()
++            self.env = before
++
++    def test_real_content_type_and_exec_drift_refuse(self):
++        path = self.repo/'normal.txt'
++        path.write_text('changed!\n')
++        with self.assertRaisesRegex(ValueError, 'CHECKOUT_BLOB_DRIFT'):
++            self.collect()
++        path.write_text('original\n')
++        path.chmod(0o755)
++        with self.assertRaisesRegex(ValueError, 'CHECKOUT_EXEC_MODE'):
++            self.collect()
++        path.chmod(0o644)
++        path.unlink()
++        os.symlink('/etc/hostname', path)
++        with self.assertRaisesRegex(ValueError, 'CHECKOUT_FILE_TYPE'):
++            self.collect()
++
++    def test_file_and_total_bounds_refuse(self):
++        original_file, original_total = witness.MAX_FILE, witness.MAX_TOTAL
++        try:
++            witness.MAX_FILE = 1
++            with self.assertRaisesRegex(ValueError, 'CHECKOUT_FILE_BOUND'):
++                self.collect()
++            witness.MAX_FILE = original_file
++            witness.MAX_TOTAL = 1
++            with self.assertRaisesRegex(ValueError, 'CHECKOUT_TOTAL_BOUND'):
++                self.collect()
++        finally:
++            witness.MAX_FILE, witness.MAX_TOTAL = original_file, original_total
++
++
++if __name__ == '__main__':
++    unittest.main()
+diff --git a/scripts/friday-operator/native_trust.py b/scripts/friday-operator/native_trust.py
+index 4e29362..cc17dc5 100644
+--- a/scripts/friday-operator/native_trust.py
++++ b/scripts/friday-operator/native_trust.py
+@@ -48,7 +48,7 @@ REQUIRED_COMMANDS = {"npm run -s test:ci", "npm run -s test:friday-cards",
+ ALLOWED_SKIP = "真EP63唯讀143來源/73176335bytes與工具樹可digest，原件SHA前後相同"
+ ALLOWED_SKIP_GUARD = "!process.env.EP65_FLOW_REAL_EP63_ROOT"
+ SOURCE_MANIFEST_SHA256 = "6e78ef808967fe42da09103ed62b2f7b7bfbc86ec1f545231380517afdc0efae"
+-M1_FAST_SHA256 = "be1b6a0b50b3d92fcb145db598d2cb4aef7016351f560df3f58f4b286d7f18a0"
++M1_FAST_SHA256 = "a4f3bc885688cf55c1fd851cd833aabb84a57de6c1845bae1ebb6b9abc06de99"
+ SKIP_GUARD_ROW = ("podcast/tools/ep65-flow.test.mjs",
+                   "148e924fee0fc15ad9b65d442a45c2933d41eeb70f3432911e28298336764f83")
+ P3_ORIGIN = "https://github.com/qw2811569/jcv-podcast.git"
+@@ -871,18 +871,28 @@ def _verify_ci(ci, vault, contracts, observed, source):
+     normalized = {}
+     for job, checkout, tree, log in zip(jobs, checkouts, trees, logs):
+         run = run_by_id.get(job.get("run_id"))
+-        identity = (job.get("id"), job.get("run_id"), job.get("run_attempt"), job.get("head_sha"))
++        identity = (job.get("id"), job.get("run_id"), job.get("run_attempt"))
++        checkout_head = checkout.get("head")
++        parents = checkout.get("parents")
++        direct = checkout_head == source["head"]
++        merge = (type(checkout_head) is str and SHA40.fullmatch(checkout_head) is not None and
++                 type(parents) is list and len(parents) == 2 and
++                 all(type(p) is str and SHA40.fullmatch(p) is not None for p in parents) and
++                 len(set(parents)) == 2 and
++                 source["head"] in parents and tree.get("parents") == parents and
++                 checkout.get("sourceHead") == tree.get("sourceHead") == source["head"])
+         _need(run is not None and run.get("head_sha") == source["head"] and
++              job.get("head_sha") == source["head"] and (direct or merge) and
+               run.get("run_attempt") == job.get("run_attempt") and
+-              identity == (checkout.get("job_id"), checkout.get("run_id"), checkout.get("attempt"),
+-                           checkout.get("head")) and checkout.get("head") == source["head"] and
++              identity == (checkout.get("job_id"), checkout.get("run_id"), checkout.get("attempt")) and
+               checkout.get("tree") == source["tree"] and
+-              identity == (tree.get("job_id"), tree.get("run_id"), tree.get("attempt"), tree.get("head")) and
+-              tree.get("tree") == source["tree"], contracts, "CI_RUN_JOB_CHECKOUT_BINDING")
++              identity == (tree.get("job_id"), tree.get("run_id"), tree.get("attempt")) and
++              tree.get("head") == checkout_head and tree.get("tree") == source["tree"],
++              contracts, "CI_RUN_JOB_CHECKOUT_BINDING")
+         actual_rows = _rows(tree.get("rows"), contracts)
+         _need({(p, r["mode"], r["type"], r["blob"]) for p, r in actual_rows.items()} == expected_rows,
+               contracts, "CI_CHECKOUT_FULL_TREE_MISMATCH")
+-        _need(source["head"] in log and source["tree"] in log and str(job["id"]) in log,
++        _need(source["head"] in log and checkout_head in log and source["tree"] in log and str(job["id"]) in log,
+               contracts, "CI_CHECKOUT_LOG_BINDING")
+         api_names = [s.get("name") for s in job["steps"] if type(s) is dict]
+         expected_names = [name for name, _ in parsed[job["name"]]["steps"]]
+diff --git a/scripts/friday-operator/test_native_trust.py b/scripts/friday-operator/test_native_trust.py
+index 9bc17a4..5c18135 100644
+--- a/scripts/friday-operator/test_native_trust.py
++++ b/scripts/friday-operator/test_native_trust.py
+@@ -393,6 +393,50 @@ class CompleteValidatorTests(unittest.TestCase):
+         self.memory.clear()
+         self.verify_ci(self.ci_fixture(prefixed=False, allowed_skip=False))
+ 
++    def g1_merge_ci_fixture(self):
++        ci = self.ci_fixture(prefixed=True, allowed_skip=False)
++        merge_head = "4" * 40
++        for key in ("checkoutRefs", "treeRefs"):
++            for index, ref in enumerate(ci[key]):
++                doc = json.loads(self.memory[ref["path"]])
++                doc.update(head=merge_head, sourceHead=self.head, parents=["0" * 40, self.head])
++                ci[key][index] = self.ref("g1-" + key + str(index), doc)
++        for index, ref in enumerate(ci["logRefs"]):
++            ci["logRefs"][index] = self.ref("g1-log" + str(index),
++                                           self.memory[ref["path"]] + (merge_head + "\n").encode())
++        return ci
++
++    def test_g1_real_checkout_head_may_be_a_bound_pr_merge(self):
++        self.verify_ci(self.g1_merge_ci_fixture())
++
++    def test_g1_unrelated_merge_or_mismatched_checkout_evidence_refuses(self):
++        cases = [
++            ("checkoutRefs", "parents", ["0" * 40, "9" * 40]),
++            ("checkoutRefs", "parents", [{}, self.head]),
++            ("checkoutRefs", "parents", [self.head, self.head]),
++            ("checkoutRefs", "sourceHead", "9" * 40),
++            ("treeRefs", "head", "9" * 40),
++            ("treeRefs", "tree", "9" * 40),
++            ("treeRefs", "parents", ["9" * 40, self.head]),
++            ("treeRefs", "sourceHead", "9" * 40),
++        ]
++        for key, field, bad in cases:
++            self.memory.clear()
++            ci = self.g1_merge_ci_fixture()
++            ref = ci[key][0]
++            doc = json.loads(self.memory[ref["path"]])
++            doc[field] = bad
++            ci[key][0] = self.ref("g1-bad", doc)
++            with self.subTest(key=key, field=field, bad=bad), self.assertRaises(operator.Refused):
++                self.verify_ci(ci)
++        self.memory.clear()
++        ci = self.g1_merge_ci_fixture()
++        ref = ci["logRefs"][0]
++        ci["logRefs"][0] = self.ref("g1-missing-merge-log",
++                                    self.memory[ref["path"]].replace(("4" * 40).encode(), b""))
++        with self.assertRaisesRegex(operator.Refused, "^CI_CHECKOUT_LOG_BINDING$"):
++            self.verify_ci(ci)
++
+     def test_native_and_manifest_rows_are_exactly_bound_to_artifact_rows(self):
+         native_path = "scripts/friday-operator/native_trust.py"
+         manifest_path = "deploy/vm-runtime-manifest.json"

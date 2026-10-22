@@ -345,6 +345,19 @@ class CompleteValidatorTests(unittest.TestCase):
     def tearDown(self):
         trust._read_ref = self.old_read
 
+    def checkout_log_lines(self, job, checkout, tree):
+        header = {"schema": "p3-ci-checkout/v1", "repository": "qw2811569/jcv-podcast",
+                  "job": job["name"], "run_id": job["run_id"], "attempt": job["run_attempt"],
+                  "check_run_id": int(job["check_run_url"].rsplit("/", 1)[1]),
+                  "sourceHead": checkout["sourceHead"], "checkoutHead": checkout["head"],
+                  "parents": checkout["parents"], "tree": checkout["tree"]}
+        rows = tree["rows"]
+        seal = {**header, "schema": "p3-ci-tree-seal/v1", "entries": len(rows),
+                "bytes": sum(row["bytes"] for row in rows),
+                "rowsSha256": hashlib.sha256(json.dumps(rows, sort_keys=True, separators=(",", ":")).encode()).hexdigest()}
+        return ["##[group]Run " + trust.CI_WITNESS_COMMAND, trust.CI_WITNESS_COMMAND, "##[endgroup]",
+                json.dumps(header), *["P3_TREE_ROW " + json.dumps(row) for row in rows], json.dumps(seal)]
+
     def ci_fixture(self, *, prefixed=True, allowed_skip=True):
         parsed = {}
         for raw in self.workflows:
@@ -364,12 +377,13 @@ class CompleteValidatorTests(unittest.TestCase):
             steps += [{"name": "Complete job", "status": "completed", "conclusion": "success"}]
             job = {"id": number, "run_id": run_ids[name], "run_attempt": 1, "head_sha": self.head,
                    "name": name, "status": "completed", "conclusion": "success",
+                   "check_run_url": "https://api.github.com/repos/qw2811569/jcv-podcast/check-runs/" + str(number + 2000),
                    "runner_name": "jcv-ci-1-p3", "runner_id": 7, "steps": steps}
             jobs.append(job)
             checkouts.append({"job_id": number, "run_id": run_ids[name], "attempt": 1,
-                              "head": self.head, "tree": self.tree})
+                              "head": self.head, "tree": self.tree, "sourceHead": self.head, "parents": []})
             trees.append({"job_id": number, "run_id": run_ids[name], "attempt": 1,
-                          "head": self.head, "tree": self.tree, "rows": self.rows})
+                          "head": self.head, "tree": self.tree, "sourceHead": self.head, "parents": [], "rows": self.rows})
             lines = [self.head, self.tree, str(number)]
             for command in commands[name]:
                 lines += ["##[group]Run " + command, command]
@@ -380,6 +394,7 @@ class CompleteValidatorTests(unittest.TestCase):
                     lines += [trust.ALLOWED_SKIP + " # SKIP"]
             if name == "friday-operator":
                 lines += ["Ran 3 tests in 0.010s", "OK", "Ran 4 tests in 0.020s", "OK"]
+            lines += self.checkout_log_lines(job, checkouts[-1], trees[-1])
             if prefixed:
                 step = step_names[-1]
                 lines = [name + "\t" + step + "\t2026-10-21T01:02:03.000Z\t" + x for x in lines]
@@ -412,8 +427,15 @@ class CompleteValidatorTests(unittest.TestCase):
                 doc.update(head=merge_head, sourceHead=self.head, parents=["0" * 40, self.head])
                 ci[key][index] = self.ref("g1-" + key + str(index), doc)
         for index, ref in enumerate(ci["logRefs"]):
-            ci["logRefs"][index] = self.ref("g1-log" + str(index),
-                                           self.memory[ref["path"]] + (merge_head + "\n").encode())
+            job = json.loads(self.memory[ci["jobRefs"][index]["path"]])
+            checkout = json.loads(self.memory[ci["checkoutRefs"][index]["path"]])
+            tree = json.loads(self.memory[ci["treeRefs"][index]["path"]])
+            lines = [line.split("\t", 3)[-1] for line in self.memory[ref["path"]].decode().splitlines()]
+            at = lines.index("##[group]Run " + trust.CI_WITNESS_COMMAND)
+            lines = lines[:at] + self.checkout_log_lines(job, checkout, tree)
+            raw = "\n".join(job["name"] + "\t" + trust.CI_WITNESS_STEP +
+                             "\t2026-10-21T01:02:03.000Z\t" + line for line in lines) + "\n"
+            ci["logRefs"][index] = self.ref("g1-log" + str(index), raw.encode())
         return ci
 
     def test_g1_real_checkout_head_may_be_a_bound_pr_merge(self):
@@ -444,8 +466,96 @@ class CompleteValidatorTests(unittest.TestCase):
         ref = ci["logRefs"][0]
         ci["logRefs"][0] = self.ref("g1-missing-merge-log",
                                     self.memory[ref["path"]].replace(("4" * 40).encode(), b""))
-        with self.assertRaisesRegex(operator.Refused, "^CI_CHECKOUT_LOG_BINDING$"):
+        with self.assertRaisesRegex(operator.Refused, "^CI_WITNESS_SOURCE$"):
             self.verify_ci(ci)
+
+    def test_g1_raw_witness_is_required_complete_and_bound_to_its_native_step(self):
+        def transform(raw, label):
+            lines = raw.decode().splitlines()
+            header = next(i for i, line in enumerate(lines) if '"schema": "p3-ci-checkout/v1"' in line)
+            seal = next(i for i, line in enumerate(lines) if '"schema": "p3-ci-tree-seal/v1"' in line)
+            row = next(i for i, line in enumerate(lines) if 'P3_TREE_ROW ' in line)
+            if label == "missing all records":
+                lines = lines[:header] + lines[seal + 1:]
+            elif label == "missing command group":
+                lines = [line for line in lines if "##[group]Run " + trust.CI_WITNESS_COMMAND not in line]
+            elif label in ("duplicate header", "duplicate seal", "duplicate row"):
+                at = {"duplicate header": header, "duplicate seal": seal, "duplicate row": row}[label]
+                lines.insert(at, lines[at])
+            elif label == "missing row":
+                del lines[row]
+            elif label == "extra row":
+                parts = lines[row].split("\t", 3)
+                doc = json.loads(parts[-1][len("P3_TREE_ROW "):]); doc["path"] = "extra.txt"
+                lines.insert(row, "\t".join(parts[:-1] + ["P3_TREE_ROW " + json.dumps(doc)]))
+            elif label == "missing seal":
+                del lines[seal]
+            elif label == "row order changed":
+                lines[row], lines[row + 1] = lines[row + 1], lines[row]
+            elif label == "wrong step":
+                lines[header] = lines[header].replace("\t" + trust.CI_WITNESS_STEP + "\t", "\tSet up job\t")
+            else:
+                at, field, value = {
+                    "wrong repository": (header, "repository", "other/repo"),
+                    "wrong job": (header, "job", "bug45"),
+                    "wrong run": (header, "run_id", 999),
+                    "wrong attempt": (header, "attempt", 2),
+                    "boolean attempt": (header, "attempt", True),
+                    "wrong check run": (header, "check_run_id", 999),
+                    "wrong count": (seal, "entries", 999),
+                    "wrong total": (seal, "bytes", 1),
+                    "wrong seal": (seal, "rowsSha256", "0" * 64),
+                    "boolean seal attempt": (seal, "attempt", True),
+                }[label]
+                parts = lines[at].split("\t", 3)
+                doc = json.loads(parts[-1]); doc[field] = value
+                lines[at] = "\t".join(parts[:-1] + [json.dumps(doc)])
+            return ("\n".join(lines) + "\n").encode()
+        labels = ("missing all records", "missing command group", "duplicate header", "duplicate seal",
+                  "duplicate row", "missing row", "extra row", "missing seal", "row order changed", "wrong step", "wrong repository", "wrong job",
+                  "wrong run", "wrong attempt", "boolean attempt", "wrong check run", "wrong count", "wrong total", "wrong seal",
+                  "boolean seal attempt")
+        for label in labels:
+            self.memory.clear(); ci = self.g1_merge_ci_fixture(); ref = ci["logRefs"][0]
+            ci["logRefs"][0] = self.ref("g1-bad-raw", transform(self.memory[ref["path"]], label))
+            with self.subTest(label=label), self.assertRaises(operator.Refused):
+                self.verify_ci(ci)
+
+    def test_g1_read_bytes_and_hash_and_api_check_run_mapping_are_exact(self):
+        for field, value in (("bytes", 1), ("sha256", "0" * 64)):
+            self.memory.clear(); ci = self.g1_merge_ci_fixture(); ref = ci["treeRefs"][0]
+            doc = json.loads(self.memory[ref["path"]]); doc["rows"][0][field] = value
+            ci["treeRefs"][0] = self.ref("g1-bad-row", doc)
+            with self.subTest(field=field), self.assertRaisesRegex(operator.Refused, "^CI_CHECKOUT_FULL_TREE_MISMATCH$"):
+                self.verify_ci(ci)
+        self.memory.clear(); ci = self.g1_merge_ci_fixture(); ref = ci["jobRefs"][0]
+        doc = json.loads(self.memory[ref["path"]]); doc["check_run_url"] = "https://api.github.com/repos/other/repo/check-runs/2101"
+        ci["jobRefs"][0] = self.ref("g1-wrong-check-api", doc)
+        with self.assertRaisesRegex(operator.Refused, "^CI_WITNESS_CONTEXT$"):
+            self.verify_ci(ci)
+
+    def test_g1_plain_api_log_cannot_move_records_into_post_cleanup(self):
+        ci = self.ci_fixture(prefixed=False, allowed_skip=False)
+        ref = ci["logRefs"][0]; raw = self.memory[ref["path"]]
+        raw = raw.replace(b'{"schema": "p3-ci-checkout/v1"', b'Post job cleanup.\n{"schema": "p3-ci-checkout/v1"', 1)
+        ci["logRefs"][0] = self.ref("g1-post-cleanup", raw)
+        with self.assertRaisesRegex(operator.Refused, "^CI_WITNESS_STEP_BINDING$"):
+            self.verify_ci(ci)
+
+    def test_g1_logs_cannot_be_spliced_between_jobs(self):
+        for prefixed in (False, True):
+            self.memory.clear(); ci = self.ci_fixture(prefixed=prefixed, allowed_skip=False)
+            ci["logRefs"][0], ci["logRefs"][1] = ci["logRefs"][1], ci["logRefs"][0]
+            with self.subTest(prefixed=prefixed), self.assertRaises(operator.Refused):
+                self.verify_ci(ci)
+
+    def test_g1_observed_api_timestamp_and_bom_dialect_is_supported(self):
+        ci = self.ci_fixture(prefixed=False, allowed_skip=False)
+        for index, ref in enumerate(ci["logRefs"]):
+            lines = self.memory[ref["path"]].decode().splitlines() + ["Post job cleanup.", "Cleaning up orphan processes"]
+            raw = "\ufeff" + "\n".join("2026-10-21T04:30:00.7632015Z " + line for line in lines) + "\n"
+            ci["logRefs"][index] = self.ref("g1-api-timestamp" + str(index), raw.encode())
+        self.verify_ci(ci)
 
     def test_native_and_manifest_rows_are_exactly_bound_to_artifact_rows(self):
         native_path = "scripts/friday-operator/native_trust.py"
