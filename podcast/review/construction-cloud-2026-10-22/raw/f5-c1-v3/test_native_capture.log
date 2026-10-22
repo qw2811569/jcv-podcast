@@ -58,7 +58,7 @@ test_reader_proc_is_the_fixed_streaming_receiver (__main__.RealReaderProcLifetim
 test_real_foreign_child_with_a_writable_repo_fd_is_observed (__main__.RealReaderProcLifetimeTests.test_real_foreign_child_with_a_writable_repo_fd_is_observed) ... ok
 
 ----------------------------------------------------------------------
-Ran 56 tests in 5.750s
+Ran 56 tests in 5.705s
 
 OK
 SYNTHETIC_ONLY tests=56 failures=0 errors=0 skipped=0

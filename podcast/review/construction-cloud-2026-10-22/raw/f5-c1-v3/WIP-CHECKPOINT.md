@@ -2,7 +2,7 @@
 
 - **依據**：Pi v3 ACCEPT_DESIGN（`7feb1860…`）＋獨立 Claude ACCEPT_DESIGN P1–P4（`62c7a6a2…`）。
 - **Base**：`8163cb3`，其中 `native_systemd.py` 為 `9de4ced5…`。
-- **狀態**：WIP。這是給 Root、Pi、獨立 Claude 同步看實碼與原反例的 checkpoint，**不是**宣稱 source 已可接受。報告與最終 mutation 結果仍欠。
+- **狀態**：WIP，已由同目錄外的 `F5-C1-v3-implementation-report.md` 取代。這是給 Root、Pi、獨立 Claude 同步看實碼與原反例的 checkpoint，**不是**宣稱 source 已可接受。報告與最終 mutation 結果仍欠。
 - **沒動的範圍**：G1、pins、CI、VM、MEMBERS、capture、trust，以及 Root 的 `c685c1a` hunk。沒跑長 matrix。
 - **測試標記**：沒有任何 skip 或 expectedFailure。
 
@@ -12,7 +12,7 @@
 |---|---|
 | `native_systemd.py` | `536c8b1e898cf24a52a82f67d8a4c3d45219691f15f4b972bfaa439b50c549ab` |
 | `test_native_unit_reference.py` | `1721e4e2fe8adf6c5c2cb32cbc810a88469b5616bbb14718600c98ff682c9fe7` |
-| `f5-c1-v3-wip-vs-8163cb3.patch` | `d8c204469dd25494a4e97b05e7f7ffb3d3fd6818998a4b853a77b6e3a292f590`（1571 行） |
+| `f5-c1-v3-wip-vs-8163cb3.patch`（已移除，由 `f5-c1-v3-vs-8163cb3.patch` 取代）| `d8c204469dd25494a4e97b05e7f7ffb3d3fd6818998a4b853a77b6e3a292f590`（1571 行） |
 
 ## 目前真實狀態
 

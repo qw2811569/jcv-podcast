@@ -859,6 +859,16 @@ class StagingServicePrepPureTests(unittest.TestCase):
             packet=hw.seal('prep-'+'c'*32,2);raw=os.pread(hw.map_fd,hw.map_bytes+1,0)
             self.assertEqual(m._prep_encode(json.loads(raw)),raw)
             m._prep_watch_verify(hw.fd,json.loads(raw)['watches'])   # kernel fdinfo: sdev major/minor, merged mask
+            # P1: two different masks on ONE inode -- the kernel (fdinfo) keeps the union (IN_MASK_ADD)
+            h3=m._PrepHostWatch()
+            try:
+                first,second=m._PREP_DIR_MASK&~m._IN_ATTRIB,m._IN_ATTRIB
+                with mock.patch.object(m,'_PREP_DIR_MASK',first):h3.add(h3.directory(d),'namespace',d,['x'])
+                with mock.patch.object(m,'_PREP_DIR_MASK',second):h3.add(h3.directory(d),'namespace',d,['*'])
+                (row,)=m._prep_inotify_fdinfo(h3.fd).values()
+                self.assertEqual((row['mask'],[w['mask'] for w in h3.watches.values()]),(first|second,[first|second]))
+                m._prep_watch_verify(h3.fd,list(h3.watches.values()))
+            finally:h3.close()
             with mock.patch.object(m,'_PREP_WATCH_LIMIT',1),self.assertRaisesRegex(m.Refused,'^PREP_WATCH_GAP$'):
                 h2=m._PrepHostWatch()
                 try:h2.add(h2.directory(d),'namespace',d,['*']);h2.add(h2.open_file(f),'held-file',f,[])
@@ -1655,6 +1665,22 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
         self.assertEqual((fixture.state,refs_sent(self.bus,'UnrefUnit')),('UNKNOWN_PARTIAL',[('UnrefUnit',m._PREP_SERVICE)]))
         with self.assertRaisesRegex(m.Refused,'^PREP_UNKNOWN_PARTIAL$'):fixture.close()   # never re-sent
         self.assertEqual(len(refs_sent(self.bus,'UnrefUnit')),1)
+    def test_c1_control_eof_with_a_live_process_is_lost_not_held(self):
+        # The child's control end ends while its process is still reported
+        # alive: the close is LOST (connection gone), never a false "held".
+        fixture=self.prepare();child=self.children[-1]
+        fixture._spawn['proc'].poll=lambda:None   # SYNTHETIC: the process still lives
+        state=self.tail_hook('refs',lambda:child.child.shutdown(socket.SHUT_RDWR))
+        with self.assertRaises(Exception):fixture.close()
+        self.assertTrue(state['fired'])
+        self.assertEqual((fixture.state,refs_sent(self.bus,'UnrefUnit'),self.stages()[-1]),('LOST',[],'LOST'))
+    def test_c1_last_host_round_refuses_a_policy_drift_the_watch_cannot_see(self):
+        # SYNTHETIC reader-level drift with NO FS event (e.g. a stated bind-mount
+        # boundary): only the frozen policy check in the last host round sees it.
+        fixture=self.prepare();path=self.trust.HOST_CONFIG_PATH
+        state=self.tail_hook('refs',lambda:self.files.__setitem__(path,self.files[path]+b' '))
+        with self.assertRaisesRegex(m.Refused,'^PREP_POLICY_DRIFT$'):fixture.close()
+        self.assert_unref_zero(fixture,state,'reader-only policy drift')
     def test_c1_close_releases_all_close_only_fds(self):
         before=self.fds();fixture=self.prepare();self.assertEqual(fixture.close()['status'],'RELEASED')
         self.children[-1].thread.join(3)

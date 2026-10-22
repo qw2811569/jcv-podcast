@@ -1,0 +1,13 @@
+baseline-unmutated | exit 0 | Ran 64 tests in 25.670s OK
+no-last-host-round | exit 1 | Ran 64 tests in 22.228s FAILED (failures=5, errors=1)
+no-child-final-queue-drain | exit 1 | Ran 64 tests in 20.659s FAILED (failures=26)
+no-ancestry | exit 1 | Ran 64 tests in 20.408s FAILED (failures=69, errors=10)
+no-fdinfo-verify | exit 1 | Ran 64 tests in 22.671s FAILED (failures=5)
+sdev-raw-compare | exit 1 | Ran 64 tests in 22.240s FAILED (failures=80, errors=12)
+no-mask-add | exit 1 | Ran 64 tests in 23.040s FAILED (failures=1)
+received-fds-not-closed | exit 1 | Ran 64 tests in 25.646s FAILED (failures=61)
+no-commit-gate | exit 1 | Ran 64 tests in 24.095s FAILED (failures=11, errors=21)
+tail-refs-dropped | exit 1 | Ran 64 tests in 21.821s FAILED (failures=17, errors=1)
+ledger-prefix-dropped | exit 1 | Ran 64 tests in 23.989s FAILED (failures=5)
+eof-not-lost | exit 1 | Ran 64 tests in 24.504s FAILED (failures=1)
+policy-not-frozen | exit 1 | Ran 64 tests in 24.077s FAILED (failures=1)
