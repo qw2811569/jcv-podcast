@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """Private real FD proof against the production canonical phase schema."""
 import contextlib
+import fcntl
 import hashlib
 import importlib.util
 import os
 from pathlib import Path
 import pwd
+import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = Path(__file__).resolve().parent
 
@@ -81,6 +84,125 @@ class CanonicalOwnedLeaseTests(unittest.TestCase):
             self.assertEqual(row, actual)
             self.assertEqual(row['bytes'], len(f'{os.getpid()}\n'.encode()))
             self.assertNotIn('bytes', backend._lease_value(lease,'marker')['marker'])
+
+class OriginalFdKernelLockTests(unittest.TestCase):
+    """B4: the lease's kernel-lock witness is the ORIGINAL FD's own fdinfo row.
+    Real private producer file and real flock; only the *_synthetic_* cases
+    replace the fdinfo bytes, and say so."""
+
+    private_lease = CanonicalOwnedLeaseTests.private_lease
+
+    def expected_row(self, lease):
+        st = os.stat(lease.path)
+        return {'type':'FLOCK', 'scope':'ADVISORY', 'access':'WRITE', 'pid':os.getpid(),
+                'inodeKey':'%02x:%02x:%d' % (os.major(st.st_dev), os.minor(st.st_dev), st.st_ino),
+                'start':'0', 'end':'EOF'}
+
+    def assert_refused(self, backend, code, call):
+        with self.assertRaises(backend.Refused) as caught:
+            call()
+        self.assertEqual(str(caught.exception), code)
+
+    def test_original_fd_witness_stays_valid_under_unrelated_lock_churn(self):
+        churn = ('import fcntl,os,sys,tempfile,time\n'
+                 'd=tempfile.mkdtemp(prefix="b4-churn-");fds=[]\n'
+                 'for i in range(60):\n'
+                 '    fd=os.open(os.path.join(d,str(i)),os.O_CREAT|os.O_RDWR);fcntl.flock(fd,fcntl.LOCK_EX);fds.append(fd)\n'
+                 'print("ready",flush=True);end=time.time()+float(sys.argv[1])\n'
+                 'while time.time()<end:\n'
+                 '    for fd in fds[:20]:fcntl.flock(fd,fcntl.LOCK_UN);fcntl.flock(fd,fcntl.LOCK_EX)\n')
+        with self.private_lease() as (backend, lease, cap, release, contracts):
+            lease.acquire_guard()
+            procs = [subprocess.Popen([sys.executable, '-I', '-c', churn, '4'], stdout=subprocess.PIPE)
+                     for _ in range(12)]
+            try:
+                for proc in procs: self.assertEqual(proc.stdout.readline(), b'ready\n')
+                self.assertGreater(len(Path('/proc/locks').read_bytes()), 16384)   # multi-chunk global list
+                for _ in range(300):
+                    lease.check(False)
+                    self.assertEqual(lease._kernel_lock(), self.expected_row(lease))
+            finally:
+                for proc in procs: proc.kill(); proc.wait(); proc.stdout.close()
+
+    def test_dup_of_original_description_preserves_the_same_witness(self):
+        with self.private_lease() as (backend, lease, cap, release, contracts):
+            lease.acquire_guard(); row = lease._kernel_lock()
+            duplicate = os.dup(lease.fd)
+            try:
+                self.assertEqual(lease._kernel_lock(), row)
+                lease.check(False)
+            finally:
+                os.close(duplicate)
+            self.assertEqual(lease._kernel_lock(), row)
+            lease.check(False)
+
+    def test_unlock_through_shared_description_refuses_before_product_effects(self):
+        with self.private_lease() as (backend, lease, cap, release, contracts):
+            lease.acquire_guard()
+            duplicate = os.dup(lease.fd)
+            try:
+                fcntl.flock(duplicate, fcntl.LOCK_UN)      # actual loss of the original description's lock
+            finally:
+                os.close(duplicate)
+            self.assert_refused(backend, 'LEASE_KERNEL_LOCK_IDENTITY', lease._kernel_lock)
+            self.assert_refused(backend, 'LEASE_ORIGINAL_FD_LOST', lambda: lease.check(False))
+            self.assert_refused(backend, 'LEASE_KERNEL_LOCK_IDENTITY',
+                                lambda: backend._owned_guard_effects(cap, lease, True))
+            self.assertIsNone(lease.guard_delta)
+            # Even closing re-checks the original description and refuses; the
+            # fixture then only drops its own descriptor (no reacquire).
+            self.assert_refused(backend, 'LEASE_ORIGINAL_FD_LOST', lease.close_guard)
+            os.close(lease.fd); lease.fd = None
+
+    def test_independent_reopen_of_same_inode_never_adopts_the_lock(self):
+        with self.private_lease() as (backend, lease, cap, release, contracts):
+            lease.acquire_guard()
+            original = lease.fd
+            other = os.open(lease.path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+            try:
+                self.assertEqual((os.fstat(other).st_dev, os.fstat(other).st_ino),
+                                 (lease.producer['dev'], lease.producer['ino']))
+                self.assertEqual(transaction._fdinfo_lock_rows(transaction._read_fdinfo(other).decode()), [])
+                lease.fd = other                           # replacement FD as would-be authority
+                self.assert_refused(backend, 'LEASE_KERNEL_LOCK_IDENTITY', lease._kernel_lock)
+                self.assert_refused(backend, 'LEASE_ORIGINAL_FD_LOST', lambda: lease.check(False))
+            finally:
+                lease.fd = original; os.close(other)
+            self.assertEqual(lease._kernel_lock(), self.expected_row(lease))
+
+    def test_synthetic_fdinfo_rows_refuse_with_static_codes(self):
+        with self.private_lease() as (backend, lease, cap, release, contracts):
+            lease.acquire_guard(); real = transaction._read_fdinfo(lease.fd).decode()
+            good = next(x for x in real.split('\n') if x.startswith('lock:'))
+            head = '\n'.join(x for x in real.split('\n') if not x.startswith('lock:'))
+            w = good[5:].split(); st = os.fstat(lease.fd)
+            def line(**change):
+                v = dict(zip(('id','type','scope','access','pid','key','start','end'), w)); v.update(change)
+                return 'lock:\t%(id)s %(type)s  %(scope)s  %(access)s %(pid)s %(key)s %(start)s %(end)s' % v
+            other_dev = '%02x:%02x:%d' % (os.major(st.st_dev) + 1, os.minor(st.st_dev), st.st_ino)
+            cases = {
+                'missing':('', 'LEASE_KERNEL_LOCK_IDENTITY'),
+                'duplicate':(good + '\n' + line(id='2:'), 'LEASE_KERNEL_LOCK_IDENTITY'),
+                'wrong device':(line(key=other_dev), 'LEASE_KERNEL_LOCK_IDENTITY'),
+                'wrong inode':(line(key=w[5].rsplit(':',1)[0]+':'+str(st.st_ino+1)), 'LEASE_KERNEL_LOCK_IDENTITY'),
+                'wrong pid':(line(pid=str(os.getpid()+1)), 'LEASE_KERNEL_LOCK_IDENTITY'),
+                'posix type':(line(type='POSIX'), 'LEASE_KERNEL_LOCK_IDENTITY'),
+                'read access':(line(access='READ'), 'LEASE_KERNEL_LOCK_IDENTITY'),
+                'range':(line(end='100'), 'LEASE_KERNEL_LOCK_IDENTITY'),
+                'blocked waiter':(good + '\n' + 'lock:\t1: -> FLOCK  ADVISORY  WRITE 9 ' + w[5] + ' 0 EOF',
+                                  'LEASE_KERNEL_LOCK_MALFORMED'),
+                'extra word':(good + ' extra', 'LEASE_KERNEL_LOCK_MALFORMED'),
+                'non-numeric pid':(line(pid='x1'), 'LEASE_KERNEL_LOCK_MALFORMED'),
+                'bad inode key':(line(key='fe-00-1'), 'LEASE_KERNEL_LOCK_MALFORMED'),
+                'oversize':(good + '\n' + 'x'*transaction._FDINFO_LIMIT, 'LEASE_KERNEL_LOCK_MALFORMED'),
+            }
+            self.assertEqual(transaction._fdinfo_lock_rows(head + '\n' + good), [self.expected_row(lease)])
+            for label, (rows, code) in cases.items():
+                with self.subTest(label):
+                    text = (head + '\n' + rows).encode()
+                    with mock.patch.object(transaction, '_read_fdinfo', return_value=text):
+                        self.assert_refused(backend, code, lease._kernel_lock)
+            self.assertEqual(lease._kernel_lock(), self.expected_row(lease))
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
