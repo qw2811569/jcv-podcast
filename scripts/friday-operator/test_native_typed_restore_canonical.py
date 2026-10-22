@@ -1226,6 +1226,160 @@ class TypedCanonicalRestoreTests(base.CanonicalRestoreTests):
         self.assertNotIn(('StopUnit', wrong), self.synthetic.calls)
 
 
+    # ---- R3 correction (Pi R3-1/R3-2/Q1): wrapper decision, sealed effects, true enable policy ----
+
+    def assert_no_outcome_for_last(self, kind, lane):
+        rows = self.wal_rows()
+        sealed = [r['intent'] for r in rows if r['state'] == 'INTENT' and r['intent']['kind'] == kind and
+                  r['intent']['action'].get('lane') == lane]
+        self.assertTrue(sealed, 'tampered row was never durably sealed')
+        sha = sealed[-1]['intentSha256']
+        self.assertEqual([r['state'] for r in rows if (r.get('intent') or {}).get('intentSha256') == sha and
+                          r.get('after') is not None], [])
+
+    def tamper_backend(self, name, match, mutate):
+        backend = self.backend; original = getattr(backend, name); state = {}
+        def derive(*args):
+            value = original(*args)
+            if match(*args):
+                state.setdefault('calls', len(self.synthetic.calls))
+                value = copy.deepcopy(value); mutate(value)
+            return value
+        self.patch_attr(backend, name, derive)
+        return state
+
+    def r3_fresh_restore(self, name, match, mutate):
+        self.apply_full()
+        session = self.fresh_restore()
+        state = self.tamper_backend(name, match, mutate)
+        with self.assertRaises(n.Refused):
+            self.run_traced(lambda: session.restore(self.tx['id']))
+        self.assert_authority_refused(state, 'TIMER_AUTHORITY_INVALID')
+        self.assert_no_outcome_for_last('restore-timer', n._operator.DEADLINE)
+        self.assertTrue((self.wants/self.new_unit).is_symlink())
+
+    def r3_apply(self, name, match, mutate, kind='timer', lane=None, **kwargs):
+        state = self.tamper_backend(name, match, mutate) if name else kwargs['state']
+        result = self.execute_with(**{k:v for k,v in kwargs.items() if k != 'state'})
+        self.assertEqual(result['status'], 'HELD_REQUIRES_OWNER')
+        self.assert_authority_refused(state, 'TIMER_AUTHORITY_INVALID')
+        self.assert_no_outcome_for_last(kind, lane or self.old_active)
+        return state
+
+    def test_r3_apply_wrong_sealed_before_image_refused_before_job(self):
+        # The backend seals effects whose before-image comes from a different
+        # (consistently used) expected Capture; the action/spec stay legal.
+        unit = timer_name(self.old_active); state = {}
+        def wrap(original, tx, expected, phase, action):
+            if (type(action) is dict and action.get('kind') == 'timer' and action['lane'] == self.old_active and
+                    action['active'] is False and 'calls' not in state):
+                state['calls'] = len(self.synthetic.calls)
+                doc = n.capture_document(expected)
+                doc['private_observations']['unitProperties'][unit]['LastTriggerUSec'] = 'sealed-other-before'
+                expected = n.Capture(**doc)
+            return original(tx, expected, phase, action)
+        self.r3_apply(None, None, None, state=state, wrap_intent=wrap)
+        self.assertNotIn(('StopUnit', unit), self.synthetic.calls)
+
+
+def _deadline_restore(ref, expected, action):
+    return action['kind'] == 'restore-timer' and action['lane'] == n._operator.DEADLINE
+
+
+def _deadline_quiesce(expected, action, *spec):
+    return action['lane'] == n._operator.DEADLINE and action['active'] is False
+
+
+_PROPS_SCOPE = ('private_observations', 'unitProperties')
+_SCOPE_CHANGES = {
+    'missing_unit_properties':lambda scope: [x for x in scope if tuple(x) != _PROPS_SCOPE],
+    'extra_item':lambda scope: list(scope)+[('snapshot', 'config')],
+    'duplicate_item':lambda scope: list(scope)+[list(scope)[0]],
+}
+
+
+def _r3_apply_scope(change):
+    def test(self):
+        self.r3_apply('_timer_scope',
+            lambda expected, action, spec: action['lane'] == self.old_active and action['active'] is False,
+            lambda scope: scope.__setitem__(slice(None), change(scope)))
+        self.assertNotIn(('StopUnit', timer_name(self.old_active)), self.synthetic.calls)
+    return test
+
+
+def _r3_restore_scope(change):
+    # _restore_scope is used only for restore rows (the apply-history replay
+    # uses _timer_scope), so this alters exactly the sealed restore effects.
+    def test(self):
+        self.r3_fresh_restore('_restore_scope',
+            lambda expected, action, spec, ref=None: _deadline_restore(ref, expected, action),
+            lambda scope: scope.__setitem__(slice(None), change(scope)))
+    return test
+
+
+def _extra_disable(self, spec):
+    # A well-formed DisableUnitFiles policy for the deadline's real fragment.
+    unit = spec['timerSpec']['unit']; state = contracts.collector.inventory(self.units)
+    spec['timerSpec'].update(fileOperation='DisableUnitFiles', files={'unit_install_dir':str(self.units),
+        'unit_file':{'row':state[unit], 'text':(self.units/unit).read_text()}, 'file_state':state})
+
+
+_RESTORE_WRAPPER = {
+    'wrong_decision':lambda self, spec: spec.update(decision='B3-SOMETHING-ELSE'),          # Pi R3-1
+    'wrong_timer_action':lambda self, spec: spec['timerAction'].update(enabled=not spec['timerAction']['enabled']),
+    'timer_spec_noop':lambda self, spec: spec['timerSpec'].update(noop=True, sourceSha256=None),
+    'timer_spec_extra_file_operation':_extra_disable,
+}
+
+
+def _r3_restore_wrapper(mutate):
+    def test(self):
+        self.r3_fresh_restore('_restore_spec', _deadline_restore, lambda spec: mutate(self, spec))
+    return test
+
+
+def _r3_restore_source(self):
+    self.r3_fresh_restore('_timer_spec', _deadline_quiesce, lambda spec: spec.update(sourceSha256='f'*64))
+
+
+def _files(key, value):
+    def mutate(spec):
+        spec['files'][key] = value(spec) if callable(value) else value
+    return mutate
+
+
+_ENABLE_POLICY = {
+    'file_operation_removed':lambda spec: spec.update(fileOperation=None, files=None),
+    'file_operation_flipped':lambda spec: spec.update(fileOperation='DisableUnitFiles'),
+    'directory':_files('unit_install_dir', '/nonexistent-elsewhere'),
+    'catalog_row':lambda spec: spec['files']['unit_file']['row'].update(ino=1),
+    'text':lambda spec: spec['files']['unit_file'].update(text=spec['files']['unit_file']['text']+'#'),
+    'file_state':lambda spec: spec['files']['file_state'].pop('unrelated-sentinel'),
+}
+
+
+def _r3_enable_policy(mutate):
+    # Pi Q1: the deadline row that really needs EnableUnitFiles reaches root's
+    # enable branch; every policy component is bound before the file change.
+    def test(self):
+        def change(spec):
+            self.assertEqual(spec['fileOperation'], 'EnableUnitFiles')
+            mutate(spec)
+        self.r3_apply('_timer_spec', _deadline_quiesce, change, lane=n._operator.DEADLINE)
+        self.assertFalse(os.path.lexists(self.wants/self.new_unit))
+        self.assertNotIn(('EnableUnitFiles', self.new_unit), self.synthetic.calls)
+    return test
+
+
+for _label, _change in _SCOPE_CHANGES.items():
+    setattr(TypedCanonicalRestoreTests, 'test_r3_apply_scope_'+_label+'_refused_before_job', _r3_apply_scope(_change))
+    setattr(TypedCanonicalRestoreTests, 'test_r3_fresh_restore_scope_'+_label+'_refused_before_job', _r3_restore_scope(_change))
+for _label, _mutate in _RESTORE_WRAPPER.items():
+    setattr(TypedCanonicalRestoreTests, 'test_r3_fresh_restore_'+_label+'_refused_before_job', _r3_restore_wrapper(_mutate))
+TypedCanonicalRestoreTests.test_r3_fresh_restore_timer_spec_wrong_source_refused_before_job = _r3_restore_source
+for _label, _mutate in _ENABLE_POLICY.items():
+    setattr(TypedCanonicalRestoreTests, 'test_r3_true_enable_'+_label+'_refused_before_file_change', _r3_enable_policy(_mutate))
+
 class ObserverChainTypedTests(TypedCanonicalRestoreTests):
     """C1 consumer: the same typed fixture with every unit observation
     through the real observer -> validator -> Reader chain (SYNTHETIC bus).

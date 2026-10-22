@@ -1,0 +1,78 @@
+test_r3_fresh_restore_scope_missing_unit_properties_refused_before_job (t.TypedCanonicalRestoreTests.test_r3_fresh_restore_scope_missing_unit_properties_refused_before_job) ... FAIL
+test_r3_fresh_restore_scope_extra_item_refused_before_job (t.TypedCanonicalRestoreTests.test_r3_fresh_restore_scope_extra_item_refused_before_job) ... FAIL
+test_r3_fresh_restore_scope_duplicate_item_refused_before_job (t.TypedCanonicalRestoreTests.test_r3_fresh_restore_scope_duplicate_item_refused_before_job) ... FAIL
+test_r3_fresh_restore_timer_spec_extra_file_operation_refused_before_job (t.TypedCanonicalRestoreTests.test_r3_fresh_restore_timer_spec_extra_file_operation_refused_before_job) ... ok
+
+======================================================================
+FAIL: test_r3_fresh_restore_scope_missing_unit_properties_refused_before_job (t.TypedCanonicalRestoreTests.test_r3_fresh_restore_scope_missing_unit_properties_refused_before_job)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/srv/p3/dev-red/fo/test_native_typed_restore_canonical.py", line 1314, in test
+    self.r3_fresh_restore('_restore_scope',
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+        lambda expected, action, spec, ref=None: _deadline_restore(ref, expected, action),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        lambda scope: scope.__setitem__(slice(None), change(scope)))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/p3/dev-red/fo/test_native_typed_restore_canonical.py", line 1257, in r3_fresh_restore
+    self.assert_authority_refused(state, 'TIMER_AUTHORITY_INVALID')
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/p3/dev-red/fo/test_native_typed_restore_canonical.py", line 1036, in assert_authority_refused
+    self.assertEqual(self.manager_calls(state['calls']), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [('StopUnit', 'jcv-podcast-friday-cards-deadline.timer')] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+('StopUnit', 'jcv-podcast-friday-cards-deadline.timer')
+
+- [('StopUnit', 'jcv-podcast-friday-cards-deadline.timer')]
++ []
+
+======================================================================
+FAIL: test_r3_fresh_restore_scope_extra_item_refused_before_job (t.TypedCanonicalRestoreTests.test_r3_fresh_restore_scope_extra_item_refused_before_job)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/srv/p3/dev-red/fo/test_native_typed_restore_canonical.py", line 1314, in test
+    self.r3_fresh_restore('_restore_scope',
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+        lambda expected, action, spec, ref=None: _deadline_restore(ref, expected, action),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        lambda scope: scope.__setitem__(slice(None), change(scope)))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/p3/dev-red/fo/test_native_typed_restore_canonical.py", line 1257, in r3_fresh_restore
+    self.assert_authority_refused(state, 'TIMER_AUTHORITY_INVALID')
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/p3/dev-red/fo/test_native_typed_restore_canonical.py", line 1036, in assert_authority_refused
+    self.assertEqual(self.manager_calls(state['calls']), [])
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: Lists differ: [('StopUnit', 'jcv-podcast-friday-cards-deadline.timer')] != []
+
+First list contains 1 additional elements.
+First extra element 0:
+('StopUnit', 'jcv-podcast-friday-cards-deadline.timer')
+
+- [('StopUnit', 'jcv-podcast-friday-cards-deadline.timer')]
++ []
+
+======================================================================
+FAIL: test_r3_fresh_restore_scope_duplicate_item_refused_before_job (t.TypedCanonicalRestoreTests.test_r3_fresh_restore_scope_duplicate_item_refused_before_job)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/srv/p3/dev-red/fo/test_native_typed_restore_canonical.py", line 1314, in test
+    self.r3_fresh_restore('_restore_scope',
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+        lambda expected, action, spec, ref=None: _deadline_restore(ref, expected, action),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+        lambda scope: scope.__setitem__(slice(None), change(scope)))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/srv/p3/dev-red/fo/test_native_typed_restore_canonical.py", line 1255, in r3_fresh_restore
+    with self.assertRaises(n.Refused):
+         ~~~~~~~~~~~~~~~~~^^^^^^^^^^^
+AssertionError: Refused not raised
+
+----------------------------------------------------------------------
+Ran 4 tests in 102.278s
+
+FAILED (failures=3)
+exit=1

@@ -1,0 +1,10 @@
+test_r3_fresh_restore_scope_missing_unit_properties_refused_before_job (t.TypedCanonicalRestoreTests.test_r3_fresh_restore_scope_missing_unit_properties_refused_before_job) ... ok
+test_r3_fresh_restore_scope_extra_item_refused_before_job (t.TypedCanonicalRestoreTests.test_r3_fresh_restore_scope_extra_item_refused_before_job) ... ok
+test_r3_fresh_restore_scope_duplicate_item_refused_before_job (t.TypedCanonicalRestoreTests.test_r3_fresh_restore_scope_duplicate_item_refused_before_job) ... ok
+test_r3_fresh_restore_timer_spec_extra_file_operation_refused_before_job (t.TypedCanonicalRestoreTests.test_r3_fresh_restore_timer_spec_extra_file_operation_refused_before_job) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 93.846s
+
+OK
+exit=0
