@@ -15,7 +15,7 @@ MEMBERS = (
     ("test_native_manager.py", None),
     ("test_native_reload_backend.py", ("ReloadBackendTests",)),
     ("test_native_unit_load.py", ("ProjectorTests",)),
-    ("test_native_unit_reference.py", ("PureTests",)),
+    ("test_native_unit_reference.py", ("PureTests", "StagingServicePrepPureTests", "StagingServicePrepCustodyTests")),
     ("test_native_retire_activation.py", ("RetireActivationTests",)),
 )
 
