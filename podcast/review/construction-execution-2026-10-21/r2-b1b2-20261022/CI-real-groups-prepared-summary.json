@@ -1,0 +1,56 @@
+{
+  "at": "2026-10-22T11:54:18.255540+00:00",
+  "status": "READONLY_PREPARED_NOT_APPLIED",
+  "preparedRef": {
+    "path": "/var/lib/jcv-podcast-ci-maintenance/20261022T115418Z-e2db973c/prepared.json",
+    "bytes": 306031,
+    "sha256": "851d8a73b33ffe4b412f3fbed92b1b85eee2e5ed93db78ba28aa9e4a487306c1"
+  },
+  "operatorSha256": "44bd8be35f3ff5559beb68d0db2b814e8aaa73ea67bd1750dad14796bced69f2",
+  "oldUnitSha256": "c9feaf5b998c3b7832021782591cc458b8e14e0db8c688477118786e5e07de47",
+  "newUnitSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e",
+  "beforeMetadataSha256": {
+    "block-project-ssh-keys": "dfe88090c5ed7ac2f32571f0fc822fda4d8cd281fc7138c7cd6db656f6e2d081",
+    "ci-control-update": "70ecfe7e01db7631ba261261f103ba5ae2c9d7291d44aeab29555b371088a19b",
+    "ci-payload": "a2c01bb2671941706b66e3948e494f9365586667aa4dc37547c148a549bee2f7",
+    "ci-payload-sha": "f408d22b46a0b7d9d3e69b07b29da8f182235a9dbc3990c65a8236846bb5661f",
+    "enable-oslogin": "4e523a5ae5b4636c75901b79fafbd3912e41dc7987414e688b09d4b436ff22b3",
+    "p2-parallel-bundle": "caf0234dba2a55ce927d85d5c522e540968633517707ffdc58c935953d2cc700",
+    "p3-parallel-bundle": "82214ed11331f4affae73b03492bf711154192e524799e5819b7c7f4a970d0bd",
+    "p4-ci-bundle": "836c657c2fd761816e7e3278fe489b88931c105e66efee7d200b20d574b8082f",
+    "p4-parallel-bundle": "ee651999b440964f2dd1381b366ab8bf5d2d4698bdc0a56d802b16ca86c6ae9c",
+    "serial-port-enable": "dfe88090c5ed7ac2f32571f0fc822fda4d8cd281fc7138c7cd6db656f6e2d081",
+    "ssh-keys": "622624e9bcc63115d7f59941386fa83ea37c00c839cbf97e0eded9274e6ac3bc",
+    "startup-script": "29f099da2865c569179eb8cf0c1e81d3fab336a8de975b021fe120ee2cb18ee0"
+  },
+  "afterMetadataSha256": {
+    "block-project-ssh-keys": "dfe88090c5ed7ac2f32571f0fc822fda4d8cd281fc7138c7cd6db656f6e2d081",
+    "ci-control-update": "70ecfe7e01db7631ba261261f103ba5ae2c9d7291d44aeab29555b371088a19b",
+    "ci-payload": "a2c01bb2671941706b66e3948e494f9365586667aa4dc37547c148a549bee2f7",
+    "ci-payload-sha": "f408d22b46a0b7d9d3e69b07b29da8f182235a9dbc3990c65a8236846bb5661f",
+    "enable-oslogin": "4e523a5ae5b4636c75901b79fafbd3912e41dc7987414e688b09d4b436ff22b3",
+    "p2-parallel-bundle": "caf0234dba2a55ce927d85d5c522e540968633517707ffdc58c935953d2cc700",
+    "p3-parallel-bundle": "99a63c11adb36bee6fc4cbbc2756c56772b09303e642a21313a344f155c97809",
+    "p4-ci-bundle": "836c657c2fd761816e7e3278fe489b88931c105e66efee7d200b20d574b8082f",
+    "p4-parallel-bundle": "ee651999b440964f2dd1381b366ab8bf5d2d4698bdc0a56d802b16ca86c6ae9c",
+    "serial-port-enable": "dfe88090c5ed7ac2f32571f0fc822fda4d8cd281fc7138c7cd6db656f6e2d081",
+    "ssh-keys": "622624e9bcc63115d7f59941386fa83ea37c00c839cbf97e0eded9274e6ac3bc",
+    "startup-script": "624f36d6f1e7d3373c5057fd4e4fa9886cbefd11805fbef68bd3e35574c81b22"
+  },
+  "ownedKeys": [
+    "p3-parallel-bundle",
+    "startup-script"
+  ],
+  "externalReadHelperSha256": {
+    "/home/chenkuichen/app/jcv-podcast/podcast/review/formal-cutover-2026-10-15/ci-per-repo-evidence/witness.py": "d9c74f7c940af92fb13074d9f85f5049bd50fae8d4891a3dd5d31ef007893823",
+    "/home/chenkuichen/.local/share/jcv-ci-control/wake.py": "7c3c45fc30c92466c8e824f6735bbada57621188aa124a1bb8d1041d5c8207ec",
+    "/home/chenkuichen/.local/share/jcv-ci-control/per-repo-20261017-g1/p3-wake.py": "a7add3d632396e9edfa25eae0f5a1e6288c15201f2afc55a7b3b5f564b681101",
+    "/home/chenkuichen/.local/share/jcv-ci-control/per-repo-20261017-g1/p3-guest.py": "6ecf1c62e0d97b78d1e8cf5aa72eddd6c2ce98b34f8fcc06d2ff41cc2837f7fb",
+    "/home/chenkuichen/.local/share/jcv-ci-control/per-repo-20261017-g1/p3-register.sh": "e0b6451b1975b4d754764ff18c161e035a91f5ffe5bf82b30b2c5d36e67b734f"
+  },
+  "activity": {
+    "idle": null,
+    "scope": "not observed during API-only prepare; apply requires fresh locked all-lane proof"
+  },
+  "cloudMutation": false
+}

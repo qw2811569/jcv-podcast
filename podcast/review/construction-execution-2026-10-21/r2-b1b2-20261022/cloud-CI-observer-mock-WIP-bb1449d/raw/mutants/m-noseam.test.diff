@@ -1,0 +1,10 @@
+--- /srv/obs/after/scripts/friday-operator/test_native_owner_observer.py	2026-10-22 11:24:56.177937233 +0000
++++ /srv/obs/m-noseam/scripts/friday-operator/test_native_owner_observer.py	2026-10-22 11:24:56.263678266 +0000
+@@ -264,7 +264,6 @@
+             with mock.patch.object(systemd.sys,"argv",["/proc/self/fd/%d"%fd,"--sealed-observer-child",sha]), \
+                  mock.patch.object(systemd.sys,"stdin",stdin),mock.patch.object(systemd.sys,"stdout",out), \
+                  mock.patch.object(systemd,"_ObserverBus",side_effect=factory), \
+-                 mock.patch.object(systemd.os,"getgroups",return_value=list(groups)), \
+                  mock.patch.dict(os.environ,env,clear=True):
+                 code=systemd._main()
+         finally:os.close(fd)

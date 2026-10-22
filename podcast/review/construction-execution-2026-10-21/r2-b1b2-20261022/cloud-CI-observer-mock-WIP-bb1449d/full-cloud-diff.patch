@@ -1,0 +1,2256 @@
+diff --git a/podcast/review/construction-cloud-2026-10-22/CI-observer-groups-fixture-report.md b/podcast/review/construction-cloud-2026-10-22/CI-observer-groups-fixture-report.md
+new file mode 100644
+index 0000000..ce2732b
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/CI-observer-groups-fixture-report.md
+@@ -0,0 +1,73 @@
++# CI operator 第 14 步：owner observer 測試的 group fixture 修正
++
++- **作者：** Anthropic Claude Code cloud session `session_0129dDTbMcNRnM9sQ94UCmUj`。
++- **before：** frozen `19d9da8610152a845991db1d6875d6239f261cb4`（tree `387bc90c…`，已核實）的 `scripts/friday-operator/test_native_owner_observer.py`，以 `git archive` 放在私有目錄。
++- **只改這一個測試檔。** exact bytes 放在 `raw/ci-observer-groups/{before,after}/…`，另附 `test-vs-19d.patch`。
++  - **沒有**改 production；Native6、SOURCE28、`NATIVE-SOURCE.json`、workflow 與 pins 都 byte 相同（`tree-diff.txt` 只有這一行）；
++  - 沒有碰 Root 分支、CI、VM、runner 或 systemd。
++- **回滾：** 換回 19d 原本的 bytes 即可。
++
++## 1. 因果
++
++1. `dispatch()`（19d `:247`）先斷言**測試行程自己**的 `os.getgroups()==[]`，才呼叫真的 `_main`。
++2. CI 使用者 jcvp3ci（995:986）以一般 python 執行，帶有 supplementary primary group，而且沒有權限清空。
++3. 所以 dispatch 的 5 個 case（正例 1 個，加上惡意 payload 4 個 subtest）在前置斷言就失敗，這是 fixture 的前提不成立，並不是 production 有問題。
++4. production 的守門本身都是正確的，**沒有放寬**：
++   - `_observer_child`（`native_systemd.py:2546`）在 groups 非空時拒為 `PRIVILEGE_FAILURE`；
++   - root 版的 `observe_owner_units` 以真的 `os.setgroups([])` 降權（`:2579`）。
++
++## 2. 修正（只動 fixture；patch +18／−5）
++
++| 檔案 | sha256 | blob |
++|---|---|---|
++| 19d 原件 | `df33666792729a6cd262bcc36e02f3ba33a21fc31c192798fe4614d7f19efb41` | `234a2e5` |
++| after | `53680e149c7346e5cc159e0ce061afc5ec8e1b51c0681314dae701c52c92a733` | `f01cfc0` |
++
++1. **`dispatch(payload, bus, groups=())`：** 在原有的 context 中，多加一個 `mock.patch.object(systemd.os,"getgroups",return_value=list(groups))`，也就是 child 讀到的 supplementary group 清單成為明示的 unit 輸入，預設為空。
++   - docstring 標明 `SYNTHETIC_BUS_AND_GROUP_FACTS`，並寫明不宣稱 kernel 的 groups 已被清空。
++   - 這個 patch 只在 dispatch 的 `with` 範圍內有效。在這條路徑上，`os.getgroups` 只會被 `_observer_child` 讀取；`_validate` 與 `_absent_allowance` 都不讀它。
++2. **拿掉前置斷言中的 `os.getgroups()==[]`**，因為它已改成明示的 unit 輸入。其餘實體前提都保留：真 uid 非 0、`realpath(home)==home`、home 屬於自己。
++3. **新增 `test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus`：** 透過同一個 `_main`，以 `[pw_gid]`、`[0]`、`[pw_gid,4242]` 三組 groups 呼叫，每組都必須得到 `(70, {"error":"PRIVILEGE_FAILURE"}, [])`，也就是沒有建立任何 bus。
++4. **結尾摘要行**的標籤從 `SYNTHETIC_BUS_ONLY` 改為 `SYNTHETIC_BUS_AND_GROUP_FACTS`。我查過 19d，沒有任何 parser 讀取這個字串（`git grep`）。
++
++**保留為真的部分：** memfd 與 source SHA、stdin、真的 `_main`、observer 的 schema gate、`_main` 中 strict 的 `_validate`（account／home）與 `BAD_HOME` 檢查、`_observer_child` 的 uid／gid／env 檢查、`_canonical_observation`、parent validator、真 uid／gid、pwd 與實體 home。原本的正例（empty 或 approved allowance）以及四個惡意 wire 的 case 都沒有改。
++
++## 3. 實證（本 cloud 容器，`raw/ci-observer-groups/cases/*`）
++
++**帳號：** 兩個只存在於容器內的測試帳號，各自有實體 home：
++
++| 帳號 | uid:gid | home |
++|---|---|---|
++| `ciu` | 1001:1002 | `/srv/obs/home1001` |
++| `ci995` | 995:986（同 CI 的數值） | `/srv/obs/home995` |
++
++- 兩個 home 都是 0700，屬於該 uid。我沒有使用 65534，因為 nobody 的 home 是 `/nonexistent`，不符合實體 home 的前提，所以改用與 CI 相同的 995:986。
++- **執行方式：** `setpriv --reuid --regid` 搭配 `--groups=<gid>`（模擬 CI 帶 supplementary 的情況）或 `--clear-groups`，再執行 `--reset-env /usr/bin/env HOME=<home> PATH=/usr/bin:/bin /usr/bin/python3 -I -B scripts/friday-operator/test_native_owner_observer.py`。Python 版本為 3.13。
++- 每個 case 的 argv、identity、stdout、stderr、結果與 hash 都在 raw 中。
++
++| case | identity（實際） | 結果 |
++|---|---|---|
++| before 1001，inherit | uid 1001，gid 1002，groups [1002] | **21 個中 5 failures**，與 CI 相同 |
++| before 1001，clear | groups [] | 21 OK |
++| before 995，inherit | uid 995，gid 986，groups [986] | **21 個中 5 failures** |
++| after 1001，inherit／clear | — | **22 OK**／22 OK，0 skip |
++| after 995，inherit／clear | — | **22 OK**／22 OK，0 skip |
++
++**mutation**（只在私有副本中，以 1001 inherit 執行，diff 檔在 `mutants/`）：
++
++| mutant | 結果 |
++|---|---|
++| production 拿掉 `_observer_child` 的 `or os.getgroups()` | 新的 groups 負例 **3 個 subtest 全 FAIL** |
++| production schema gate 接受 legacy 四鍵 payload 與多餘的鍵 | legacy four-key 與 extra key 兩個 subtest **FAIL** |
++| production 的 `BAD_HOME` 檢查改為一律失敗（證明 strict 的 account／home 驗證確實在 dispatch 路徑上） | **6 FAIL** |
++| 測試拿掉 groups seam | 正例 **FAIL**（等同 before 的情況） |
++
++**不變的項目：**
++- 測試前後 `/etc/passwd` 與 `/etc/group` 的 hash 相同。測試帳號是在量測開始之前建立的，量測期間沒有改任何帳號、權限、service 或設定。
++- Native6（systemd `20e345f3`、trust `a8ab7605` 等）、`SOURCE.json`（`6e78ef80…`）與 `NATIVE-SOURCE.json`（`0a551f83…`）前後 byte 相同。
++
++## 4. 需宣告的變更與未完成
++
++- **這個檔的測試數由 21 變為 22，sha256 也改變。** 它在 19d 中只以指令字串出現（workflow `:129`、`native_trust.py:45`、`test_native_trust.py:724,770`），沒有內容 pin。CI 是否以測試數做 count 綁定，由 Root 在整合時確認。
++- 其他 19 個 suite 的範圍不變；我沒有重跑 20 個 suite，也沒有重跑 Node。
++- 下一輪完整 CI 由 Root 在目前 4 個 job 結束後安排。這份修正**不代表** native 或 CI 已經通過。
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/SHA256SUMS b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/SHA256SUMS
+new file mode 100644
+index 0000000..d5b08dc
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/SHA256SUMS
+@@ -0,0 +1,80 @@
++53680e149c7346e5cc159e0ce061afc5ec8e1b51c0681314dae701c52c92a733  ./after/scripts/friday-operator/test_native_owner_observer.py
++df33666792729a6cd262bcc36e02f3ba33a21fc31c192798fe4614d7f19efb41  ./before/scripts/friday-operator/test_native_owner_observer.py
++086e112b0e59d1cf20c98a96dfebbc9aedc52f553489115c6db31ee51e266161  ./cases/after-1001-clear/argv.txt
++15e0e340cb9bd3ca4baa51a31d4a6726a63447d548a25eee5a7241eec6fc0aa8  ./cases/after-1001-clear/identity.txt
++6e285ae2086789f17f28b46fbcc1515fe62ea1dca86c3b6942153532e1db2793  ./cases/after-1001-clear/result.txt
++28b3fb174f82d84e8fed221be33a1d851ccc07f3b421e15a2dc84662968266d2  ./cases/after-1001-clear/source.sha
++5a4cd8a5b8ca2c07652dd918d2ea7ea327ed3aa84a49ebc7443668886636bf58  ./cases/after-1001-clear/stderr.log
++64bb1806d804c771f6e35fbf6fe62bbd722d752cbbfdf66c5d36d9bfe9f1da4a  ./cases/after-1001-clear/stdout.log
++6c4064e92cdea68b958e5405aebc5b8fe49c64c33eb3288af795ae7578951e9c  ./cases/after-1001-inherit/argv.txt
++792a60fb01d1f8d6623f1e547d5398748c185c670bd16de3cb69bebd2d4b2c91  ./cases/after-1001-inherit/identity.txt
++51425f62b2db24ead46393af0b51ac047b75c81edaef550de86505cb91f0c4fe  ./cases/after-1001-inherit/result.txt
++28b3fb174f82d84e8fed221be33a1d851ccc07f3b421e15a2dc84662968266d2  ./cases/after-1001-inherit/source.sha
++522105d233c62483abc44bba980213022871b59fc16d8680c0001980397a383d  ./cases/after-1001-inherit/stderr.log
++64bb1806d804c771f6e35fbf6fe62bbd722d752cbbfdf66c5d36d9bfe9f1da4a  ./cases/after-1001-inherit/stdout.log
++f06a76774bf66d32ed067922069b87cd61e45458066e258070d0cec4f2a8ff2f  ./cases/after-995-clear/argv.txt
++0bd93993a689d9abdf1de39e5d7d03ef62493689d8652c54d1e424a9e6073dcf  ./cases/after-995-clear/identity.txt
++a104557fedb466a27a638442be12f3fd6dbb793891feca79b3ffc48f3a4ca3c6  ./cases/after-995-clear/result.txt
++28b3fb174f82d84e8fed221be33a1d851ccc07f3b421e15a2dc84662968266d2  ./cases/after-995-clear/source.sha
++594c80cc4b4ebc83e88f05364453f388536c1aa7a294c5a6dd5c14787829e9f4  ./cases/after-995-clear/stderr.log
++64bb1806d804c771f6e35fbf6fe62bbd722d752cbbfdf66c5d36d9bfe9f1da4a  ./cases/after-995-clear/stdout.log
++cd1b58d8215732c7add475bc5085172c5af367baf66645d0896726b62640e224  ./cases/after-995-inherit/argv.txt
++d4168722f19a3146346a07ce7ace0c393214a5fb1244cf66e0216ca0ab1eedde  ./cases/after-995-inherit/identity.txt
++3e5f63f233834e391e4810a062a8b0616111594249a05eed25836bb1c7e3cb0e  ./cases/after-995-inherit/result.txt
++28b3fb174f82d84e8fed221be33a1d851ccc07f3b421e15a2dc84662968266d2  ./cases/after-995-inherit/source.sha
++400dfc9abf0a634ae28a1f60691f37ec89c36d1a1087e6d128a4e36c53fcc162  ./cases/after-995-inherit/stderr.log
++64bb1806d804c771f6e35fbf6fe62bbd722d752cbbfdf66c5d36d9bfe9f1da4a  ./cases/after-995-inherit/stdout.log
++086e112b0e59d1cf20c98a96dfebbc9aedc52f553489115c6db31ee51e266161  ./cases/before-1001-clear/argv.txt
++15e0e340cb9bd3ca4baa51a31d4a6726a63447d548a25eee5a7241eec6fc0aa8  ./cases/before-1001-clear/identity.txt
++be7de74404c4caa0e1f2bd10c66a4e6b08d957bbc05af6d4de921ba8e636b56a  ./cases/before-1001-clear/result.txt
++1b90d42e822775904183a5984a85c8c19ed0417b3dee1c67b9c1bc2e008b1cdd  ./cases/before-1001-clear/source.sha
++493191d60f53c78a5562fe793b9938d5c7cf860bd91d5a674f7773d2d1a6916d  ./cases/before-1001-clear/stderr.log
++80af9d23b9e20b88d181ce7842d857158ab5051683c8a9eef00eb69c2ff7aadb  ./cases/before-1001-clear/stdout.log
++6c4064e92cdea68b958e5405aebc5b8fe49c64c33eb3288af795ae7578951e9c  ./cases/before-1001-inherit/argv.txt
++792a60fb01d1f8d6623f1e547d5398748c185c670bd16de3cb69bebd2d4b2c91  ./cases/before-1001-inherit/identity.txt
++8f1d78c4f9cf486f213145e586d99cfaaa59b79f67e4954f59a8c807bf0ac35b  ./cases/before-1001-inherit/result.txt
++1b90d42e822775904183a5984a85c8c19ed0417b3dee1c67b9c1bc2e008b1cdd  ./cases/before-1001-inherit/source.sha
++199c841859ae863e2cb4a9f931b1825aba7af176c0cceb775341fac60a4d47d9  ./cases/before-1001-inherit/stderr.log
++21eb2af4f9e4b7d9c6938302bfdef88329f6fbe728d03e168099fe29d99ce1b3  ./cases/before-1001-inherit/stdout.log
++cd1b58d8215732c7add475bc5085172c5af367baf66645d0896726b62640e224  ./cases/before-995-inherit/argv.txt
++d4168722f19a3146346a07ce7ace0c393214a5fb1244cf66e0216ca0ab1eedde  ./cases/before-995-inherit/identity.txt
++b240038e49aa9d24f88adb60b3dd9bba763680d858b22aacbee3a18dfa4ce0c0  ./cases/before-995-inherit/result.txt
++1b90d42e822775904183a5984a85c8c19ed0417b3dee1c67b9c1bc2e008b1cdd  ./cases/before-995-inherit/source.sha
++e85e39f228c38b2fe65467dbc0b2070730011e9d6755a9659df4d4a73879b2ca  ./cases/before-995-inherit/stderr.log
++21eb2af4f9e4b7d9c6938302bfdef88329f6fbe728d03e168099fe29d99ce1b3  ./cases/before-995-inherit/stdout.log
++6c4064e92cdea68b958e5405aebc5b8fe49c64c33eb3288af795ae7578951e9c  ./cases/m-legacy4-1001-inherit/argv.txt
++792a60fb01d1f8d6623f1e547d5398748c185c670bd16de3cb69bebd2d4b2c91  ./cases/m-legacy4-1001-inherit/identity.txt
++4f0500010f8c8206f61c866a7627442bdb40573bb91acdbe6d10f5908ff9c04f  ./cases/m-legacy4-1001-inherit/result.txt
++c30412a663a2c5100c09c9bcb4581095939be44060584d93d18cc977c9106bd6  ./cases/m-legacy4-1001-inherit/source.sha
++93f6f6c2b9416746768411605440c464b17fb87ed7e801783ba06bbdfb12688f  ./cases/m-legacy4-1001-inherit/stderr.log
++90430f6f0b84f72fbbe106921923080954d7df4f5c40036d7baa915beb8fb62e  ./cases/m-legacy4-1001-inherit/stdout.log
++6c4064e92cdea68b958e5405aebc5b8fe49c64c33eb3288af795ae7578951e9c  ./cases/m-nogroupguard-1001-inherit/argv.txt
++792a60fb01d1f8d6623f1e547d5398748c185c670bd16de3cb69bebd2d4b2c91  ./cases/m-nogroupguard-1001-inherit/identity.txt
++12e305b9a6108e272aa9309de52138e5c6d4fc69ce57f406d6caa16ce4ab2bb0  ./cases/m-nogroupguard-1001-inherit/result.txt
++1e7e8204d8ede2833e0ebd8ace461141577d171ca5f9f6dc106c5e37a108fef5  ./cases/m-nogroupguard-1001-inherit/source.sha
++e1041a64c4fcd1b2fcf3751d76e68db2a98b67d99846322e472e744d07e959c1  ./cases/m-nogroupguard-1001-inherit/stderr.log
++385de7ddd143e72328cc6855a90b07251f3f299ab2911cf33a4f4527634362f1  ./cases/m-nogroupguard-1001-inherit/stdout.log
++6c4064e92cdea68b958e5405aebc5b8fe49c64c33eb3288af795ae7578951e9c  ./cases/m-noseam-1001-inherit/argv.txt
++792a60fb01d1f8d6623f1e547d5398748c185c670bd16de3cb69bebd2d4b2c91  ./cases/m-noseam-1001-inherit/identity.txt
++448289f8848309f69379c0fa5540747ce344d15aa4bbd3464bdba142348944a2  ./cases/m-noseam-1001-inherit/result.txt
++790c0e02f080d15eb74257e83c2752990c3791647382966ee5b7dcee931a1fc1  ./cases/m-noseam-1001-inherit/source.sha
++fbc786eaede15c09e999a09ca0c1718193abee348ecc097bc62c0e2dc18dfab4  ./cases/m-noseam-1001-inherit/stderr.log
++fec9d71e9897f85ba97b50124f94dbb0cf5b5d616f70419fb9de2fc1bf6f2c7e  ./cases/m-noseam-1001-inherit/stdout.log
++6c4064e92cdea68b958e5405aebc5b8fe49c64c33eb3288af795ae7578951e9c  ./cases/m-validate-1001-inherit/argv.txt
++792a60fb01d1f8d6623f1e547d5398748c185c670bd16de3cb69bebd2d4b2c91  ./cases/m-validate-1001-inherit/identity.txt
++c7f71cf1362d4d2f56ab795fb9fe753a6fbe43b8583bd84991086ee4d1979e43  ./cases/m-validate-1001-inherit/result.txt
++1b2dd6b99d38d5c3df4d55004c42e5ca6e53479efe377606ade29d70be6ba427  ./cases/m-validate-1001-inherit/source.sha
++de4c757778ed47e973dabdb25bd2e591debf829e5f3e46090d1de8462063bdd7  ./cases/m-validate-1001-inherit/stderr.log
++b34b54601496643decc64511f2e3a3fffb1361790cca212d2ea4e5b21fb51b24  ./cases/m-validate-1001-inherit/stdout.log
++f92cbc31ad02bee6665b330d90452e2214a9461b006be6c1d7ceae6bfc909b40  ./identity-files-after.sha
++f92cbc31ad02bee6665b330d90452e2214a9461b006be6c1d7ceae6bfc909b40  ./identity-files-before.sha
++00d650add4b1290c0237d161774f1d797785455600f1225d9c93e7927045a279  ./mutants/m-legacy4.native_systemd.diff
++bf9d03a654db487470dc22580ce8206cddc3c684661775ba4c9f89a3a4839031  ./mutants/m-nogroupguard.native_systemd.diff
++efdd6f46a1d1855885fccd959cc9e96dbade44d9dd14fe3acf1df006382f964a  ./mutants/m-noseam.test.diff
++ecf5ddf0e4054d71c1b1fb43257b860944aebc051037ff09a24949ed6f85a6f5  ./mutants/m-validate.native_systemd.diff
++93c12a9071d95f0a10cb07589202b81488882e237ca8d1af1dfebcb574c2cd99  ./run.sh
++2fb549fcf83e3fb29828470ccb0803bbf37f67c1ad352a54fc8d77a75ded9af2  ./test-accounts.txt
++8fa99cd80e1c969be93a667ad8a44c2c5a02488d66d6666c9eaf50710885cd42  ./test-vs-19d.patch
++9967b59d6d25c0980d12394f0e723029dcf9cd2077430089c530330afad78022  ./tree-after.sha
++b4acdf678451e57e774d7005daa9450aa7c15dcaff5ca0504a443e355724d023  ./tree-before.sha
++1b3788146a9431cc9ea33977e052ddae23feda47ac850e498e0a5e8b72be6f63  ./tree-diff.txt
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/after/scripts/friday-operator/test_native_owner_observer.py b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/after/scripts/friday-operator/test_native_owner_observer.py
+new file mode 100644
+index 0000000..f01cfc0
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/after/scripts/friday-operator/test_native_owner_observer.py
+@@ -0,0 +1,318 @@
++"""Focused synthetic-bus tests for the non-loading owner observer."""
++import copy
++import importlib.util
++import os
++from pathlib import Path
++import sys
++import time
++import types
++import unittest
++from unittest import mock
++
++HERE=Path(__file__).resolve().parent
++spec=importlib.util.spec_from_file_location("native_systemd_observer_test",HERE/"native_systemd.py")
++systemd=importlib.util.module_from_spec(spec);sys.modules[spec.name]=systemd;spec.loader.exec_module(systemd)
++
++
++class FakeBus:
++    def __init__(self):
++        self.calls=[];self.owners=[":1.9",":1.9"]
++        self.loaded=[("jcv-podcast@alpha.service","/org/freedesktop/systemd1/unit/jcv_2dpodcast_40alpha_2eservice"),
++                     ("jcv-podcast-transient.timer","/org/freedesktop/systemd1/unit/jcv_2dpodcast_2dtransient_2etimer"),
++                     ("jcv-podcast-known.timer","/org/freedesktop/systemd1/unit/jcv_2dpodcast_2dknown_2etimer")]
++        self.files=[("/home/test/.config/systemd/user/jcv-podcast-known.timer","enabled"),
++                    ("/usr/lib/systemd/user/unrelated.timer","disabled")]
++    def manager_owner(self):self.calls.append(("owner",));return self.owners.pop(0)
++    def list_units(self):self.calls.append(("ListUnits",));return self.loaded
++    def list_unit_files(self):self.calls.append(("ListUnitFiles",));return self.files
++    def get_unit(self,name):
++        self.calls.append(("GetUnit",name))
++        return dict(self.loaded).get(name)
++    def get_property(self,path,interface,prop,signature):
++        self.calls.append(("Get",path,interface,prop,signature))
++        values={"LoadState":"loaded","ActiveState":"inactive","SubState":"dead",
++                "UnitFileState":"enabled","ControlGroup":"","FragmentPath":"",
++                "DropInPaths":[],"InvocationID":bytes.fromhex("11"*16),
++                "MainPID":321,"Result":"success","LastTriggerUSec":0,
++                "NextElapseUSecRealtime":0,
++                "Environment":["PODCAST_VM_MANIFEST_SHA256="+"a"*64,
++                               "PODCAST_VM_CONFIG_SHA256="+"b"*64]}
++        return values[prop]
++    def close(self):self.calls.append(("close",))
++
++
++class OwnerObserverTests(unittest.TestCase):
++    def test_exact_typed_object_path_reads_and_nonloading_absence(self):
++        bus=FakeBus();proof=systemd._canonical_observation(bus,["jcv-podcast-absent.service"])
++        service=proof["units"]["jcv-podcast@alpha.service"]
++        timer=proof["units"]["jcv-podcast-transient.timer"]
++        self.assertEqual(service["MainPID"],"321")
++        self.assertEqual(service["Result"],"success")
++        self.assertEqual(service["LastTriggerUSec"],"")
++        self.assertEqual((timer["LastTriggerUSec"],timer["NextElapseUSecRealtime"]),("",""))
++        self.assertEqual(proof["units"]["jcv-podcast-absent.service"],
++                         systemd._missing_observation("jcv-podcast-absent.service"))
++        self.assertIn("jcv-podcast-transient.timer",proof["discovered"])
++        main=[c for c in bus.calls if len(c)>4 and c[3]=="MainPID"]
++        self.assertEqual(main,[('Get','/org/freedesktop/systemd1/unit/jcv_2dpodcast_40alpha_2eservice',
++                                'org.freedesktop.systemd1.Service','MainPID','u')])
++        self.assertFalse(any(c[0] in {"LoadUnit","RefUnit","UnrefUnit","StartUnit","StopUnit"} for c in bus.calls))
++
++    def test_environment_is_returned_only_from_loaded_service_object(self):
++        proof=systemd._canonical_observation(FakeBus(),[])
++        self.assertEqual(proof["environment"]["jcv-podcast@alpha.service"][0],
++                         "PODCAST_VM_MANIFEST_SHA256="+"a"*64)
++        self.assertEqual(proof["environment"]["jcv-podcast-transient.timer"],[])
++
++    def test_manager_epoch_change_refuses(self):
++        bus=FakeBus();bus.owners=[":1.9",":1.10"]
++        with self.assertRaisesRegex(systemd.Refused,"SYSTEMD_OWNER_CHANGED"):
++            systemd._canonical_observation(bus,[])
++
++    def test_wrong_native_type_refuses(self):
++        bus=FakeBus();real=bus.get_property
++        def wrong(path,interface,prop,signature):
++            return "321" if prop=="MainPID" else real(path,interface,prop,signature)
++        bus.get_property=wrong
++        with self.assertRaisesRegex(systemd.Refused,"SYSTEMD_OBSERVER_INVALID"):
++            systemd._canonical_observation(bus,[])
++
++    def test_malformed_discovery_and_object_path_refuse(self):
++        bus=FakeBus();bus.loaded=[("jcv-podcast-bad.socket","/bad")]
++        with self.assertRaisesRegex(systemd.Refused,"SYSTEMD_OBSERVER_INVALID"):
++            systemd._canonical_observation(bus,[])
++
++    def test_absolute_unit_file_discovery_and_conflicts(self):
++        bus=FakeBus();proof=systemd._canonical_observation(bus,[])
++        self.assertIn("jcv-podcast-known.timer",proof["discovered"])
++        bus=FakeBus();bus.files=[("jcv-podcast-known.timer","enabled")]
++        with self.assertRaisesRegex(systemd.Refused,"SYSTEMD_OBSERVER_INVALID"):
++            systemd._canonical_observation(bus,[])
++        bus=FakeBus();bus.files += [("/other/jcv-podcast-known.timer","disabled")]
++        with self.assertRaisesRegex(systemd.Refused,"SYSTEMD_OBSERVER_INVALID"):
++            systemd._canonical_observation(bus,[])
++
++    def test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found(self):
++        bus=FakeBus();bus.loaded=[x for x in bus.loaded if x[0]!="jcv-podcast-known.timer"]
++        with self.assertRaisesRegex(systemd.Refused,"^UNIT_NOT_LOADED$"):
++            systemd._canonical_observation(bus,[])
++        self.assertFalse(any(c[0] in {"LoadUnit","RefUnit"} for c in bus.calls))
++        # A template name is never loadable; its absence is not a load gap.
++        bus=FakeBus();bus.files.append(("/home/test/.config/systemd/user/jcv-podcast@.service","static"))
++        proof=systemd._canonical_observation(bus,["jcv-podcast@.service"])
++        self.assertEqual(proof["units"]["jcv-podcast@.service"]["LoadState"],"not-found")
++
++    def test_single_target_helper_read_has_no_discovery(self):
++        bus=FakeBus();row=systemd._show("jcv-podcast@alpha.service",1,bus)
++        self.assertEqual(row["MainPID"],"321")
++        self.assertFalse(any(c[0] in ("ListUnits","ListUnitFiles") for c in bus.calls))
++        self.assertEqual([c for c in bus.calls if c[0]=="GetUnit"],[("GetUnit","jcv-podcast@alpha.service")])
++
++    def test_timestamps_zero_infinity_and_finite(self):
++        self.assertEqual(systemd._timestamp(0),"")
++        self.assertEqual(systemd._timestamp((1<<64)-1),"")
++        for zone, expected in (("UTC", "Wed 2026-10-21 00:00:00 UTC"),
++                               ("Asia/Taipei", "Wed 2026-10-21 08:00:00 CST")):
++            try:
++                with mock.patch.dict(os.environ, {"TZ": zone}):
++                    time.tzset()
++                    self.assertEqual(systemd._timestamp(1792540800*1000000), expected)
++            finally:
++                time.tzset()
++
++    def test_actual_getters_share_nonloading_typed_observer(self):
++        made=[]
++        def factory(_timeout):
++            bus=FakeBus();made.append(bus);return bus
++        with mock.patch.object(systemd,"_ObserverBus",side_effect=factory):
++            row=systemd._show("jcv-podcast@alpha.service",1)
++            pins=systemd._environment("jcv-podcast@alpha.service",1)
++            missing=systemd._unit_load_show("jcv-podcast-absent.timer",1)
++        self.assertEqual(row["MainPID"],"321")
++        self.assertEqual(pins,{"manifest":"a"*64,"config":"b"*64})
++        self.assertEqual(missing,systemd._MISSING_TIMER)
++        self.assertTrue(all(not any(call[0] in {"LoadUnit","StartUnit","StopUnit","RefUnit"}
++                                    for call in bus.calls) for bus in made))
++
++    def stub_bus(self):
++        # A RefUnit-held timer without a fragment: GetUnit has an object whose
++        # typed properties read LoadState=not-found.
++        bus=FakeBus();stub="jcv-podcast-held.timer"
++        bus.loaded.append((stub,"/org/freedesktop/systemd1/unit/jcv_2dpodcast_2dheld_2etimer"))
++        real=bus.get_property
++        def get(path,interface,prop,signature):
++            value=real(path,interface,prop,signature)
++            if path.endswith("held_2etimer"):
++                value={"LoadState":"not-found","UnitFileState":"","FragmentPath":""}.get(prop,value)
++            return value
++        bus.get_property=get
++        return bus,stub
++
++    def validate(self,proof,names,absent=None):
++        owner={"uid":1001,"gid":1002}
++        full=dict(proof,pid=2,startTicks=3,sourceSha256="a"*64,uid=1001,gid=1002,groups=[])
++        return systemd._validate_observer_proof(full,names,owner,"a"*64,2,3,absent)
++
++    def test_held_not_found_stub_passes_full_observation_and_validator(self):
++        bus,stub=self.stub_bus();proof=systemd._canonical_observation(bus,[stub])
++        self.assertEqual(proof["units"][stub]["LoadState"],"not-found")
++        self.assertEqual(proof["units"][stub]["InvocationID"],"11"*16)
++        self.assertNotIn(stub,proof["environment"])
++        self.assertIs(self.validate(proof,[stub])["units"][stub],proof["units"][stub])
++        # Loaded service pins are unchanged by the stub fix.
++        self.assertEqual(proof["environment"]["jcv-podcast@alpha.service"],
++                         ["PODCAST_VM_MANIFEST_SHA256="+"a"*64,"PODCAST_VM_CONFIG_SHA256="+"b"*64])
++        self.assertEqual(proof["environment"]["jcv-podcast-transient.timer"],[])
++        self.assertEqual([c for c in bus.calls if c[0] in {"LoadUnit","RefUnit","UnrefUnit","StartUnit","StopUnit"}],[])
++
++    def test_forged_not_found_row_with_environment_is_still_refused(self):
++        bus,stub=self.stub_bus();proof=systemd._canonical_observation(bus,[stub])
++        proof["environment"][stub]=[]
++        with self.assertRaisesRegex(systemd.Refused,"CHILD_FAILURE"):
++            self.validate(proof,[stub])
++
++    # ---- C1: owner decision B3-MANAGER-ABSENCE-20261022 (synthetic bus) ----
++    N="jcv-podcast-friday-cards-deadline.timer"
++    NPATH="/home/test/.config/systemd/user/jcv-podcast-friday-cards-deadline.timer"
++
++    def absence_bus(self):
++        # Approved N fragment written by its file-only CAS; no manager object.
++        bus=FakeBus();bus.files.append((self.NPATH,"disabled"));return bus
++
++    def test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness(self):
++        bus=self.absence_bus();proof=systemd._canonical_observation(bus,[self.N],{self.N:self.NPATH})
++        self.assertEqual(proof["units"][self.N],systemd._missing_observation(self.N))
++        self.assertEqual(proof["units"][self.N],systemd._MISSING_TIMER)
++        self.assertEqual(proof["absence"],{self.N:{"getUnit":"NoSuchUnit","fragmentPath":self.NPATH,
++                                                     "unitFileState":"disabled"}})
++        self.assertNotIn(self.N,proof["environment"])
++        # No Properties.Get was attempted for N: the row is not a native reading.
++        self.assertEqual([c for c in bus.calls if c[0]=="Get" and "deadline" in c[1]],[])
++        self.assertEqual([c for c in bus.calls if c[0]=="GetUnit" and c[1]==self.N],[("GetUnit",self.N)])
++        self.assertIs(self.validate(proof,[self.N],{self.N:self.NPATH})["absence"],proof["absence"])
++        self.assertEqual(proof["environment"]["jcv-podcast@alpha.service"],
++                         ["PODCAST_VM_MANIFEST_SHA256="+"a"*64,"PODCAST_VM_CONFIG_SHA256="+"b"*64])
++        self.assertEqual([c for c in bus.calls if c[0] in {"LoadUnit","RefUnit","UnrefUnit","StartUnit","StopUnit"}],[])
++
++    def test_c1_without_allowance_or_with_wrong_path_still_refuses(self):
++        for absent in (None,{},{self.N:"/other/jcv-podcast-friday-cards-deadline.timer"}):
++            with self.assertRaisesRegex(systemd.Refused,"^UNIT_NOT_LOADED$"):
++                systemd._canonical_observation(self.absence_bus(),[self.N],absent)
++
++    def test_c1_allowance_does_not_admit_another_unexpected_known_fragment(self):
++        bus=self.absence_bus();bus.loaded=[x for x in bus.loaded if x[0]!="jcv-podcast-known.timer"]
++        with self.assertRaisesRegex(systemd.Refused,"^UNIT_NOT_LOADED$"):
++            systemd._canonical_observation(bus,[self.N],{self.N:self.NPATH})
++
++    def test_c1_malformed_allowance_refuses(self):
++        N,P=self.N,self.NPATH;K="jcv-podcast-known.timer"
++        for configured,absent in (([],{N:P}),                                   # name not configured
++                                  ([N],{N:"relative/"+N}),([N],{N:"/x/other.timer"}),
++                                  ([N,"jcv-podcast@.service"],{"jcv-podcast@.service":"/x/jcv-podcast@.service"}),
++                                  ([N,K],{N:P,K:"/x/"+K}),([N],[N])):          # more than one / not a map
++            with self.assertRaisesRegex(systemd.Refused,"SYSTEMD_OBSERVER_INVALID"):
++                systemd._canonical_observation(self.absence_bus(),configured,absent)
++
++    def test_c1_loaded_or_held_n_keeps_its_actual_typed_row(self):
++        bus=self.absence_bus()
++        bus.loaded.append((self.N,"/org/freedesktop/systemd1/unit/jcv_2dpodcast_2dfriday_2dcards_2ddeadline_2etimer"))
++        proof=systemd._canonical_observation(bus,[self.N],{self.N:self.NPATH})
++        self.assertEqual(proof["units"][self.N]["LoadState"],"loaded")
++        self.assertEqual(proof["units"][self.N]["InvocationID"],"11"*16)
++        self.assertEqual(proof["absence"],{})
++        self.assertEqual(proof["environment"][self.N],[])
++
++    def test_c1_validator_refuses_forged_absence_witness(self):
++        proof=systemd._canonical_observation(self.absence_bus(),[self.N],{self.N:self.NPATH})
++        with self.assertRaisesRegex(systemd.Refused,"CHILD_FAILURE"):
++            self.validate(proof,[self.N])                                   # no allowance
++        for forge in (lambda p:p["absence"][self.N].update(fragmentPath="/x/"+self.N),
++                      lambda p:p["absence"][self.N].update(getUnit="Loaded"),
++                      lambda p:p["absence"][self.N].update(unitFileState=""),
++                      lambda p:p["environment"].update({self.N:[]}),
++                      lambda p:p["units"][self.N].update(LoadState="loaded"),
++                      lambda p:p["absence"].update({"jcv-podcast-known.timer":dict(p["absence"][self.N])})):
++            forged=copy.deepcopy(proof);forge(forged)
++            with self.assertRaisesRegex(systemd.Refused,"CHILD_FAILURE"):
++                self.validate(forged,[self.N],{self.N:self.NPATH})
++
++    # ---- C1-1: the REAL sealed-child dispatch (_main --sealed-observer-child) ----
++    def dispatch(self, payload, bus, groups=()):
++        """Run the real child entry in-process: memfd source + SHA check, stdin
++        payload, the _main observer schema gate (incl. the strict account/home
++        validation), _observer_child's uid/gid/groups/environment check and the
++        parent validator.  SYNTHETIC_BUS_AND_GROUP_FACTS: _ObserverBus and the
++        child's supplementary group list (``groups``, default empty) are explicit
++        unit inputs; uid/gid, pwd and the physical home stay the real process
++        facts.  Nothing is spawned or loaded; kernel groups are not cleared."""
++        import io, json, pwd
++        account=pwd.getpwuid(os.getuid())
++        self.assertTrue(account.pw_uid and os.path.realpath(account.pw_dir)==account.pw_dir and
++                        os.stat(account.pw_dir).st_uid==account.pw_uid,
++                        "dispatch needs a non-root owner with its own physical home")
++        owner={"name":account.pw_name,"uid":account.pw_uid,"gid":account.pw_gid}
++        payload=dict(payload,owner=owner,home=account.pw_dir)
++        source=systemd._source_bytes();sha=systemd.hashlib.sha256(source).hexdigest()
++        env={"HOME":account.pw_dir,"USER":owner["name"],"LOGNAME":owner["name"],"PATH":"/usr/bin:/bin",
++             "LANG":"C.UTF-8","LC_ALL":"C.UTF-8","XDG_RUNTIME_DIR":"/run/user/%d"%owner["uid"],
++             "DBUS_SESSION_BUS_ADDRESS":"unix:path=/run/user/%d/bus"%owner["uid"]}
++        made=[];fd=os.memfd_create("observer-dispatch-test")
++        try:
++            os.write(fd,source);out=io.StringIO()
++            stdin=types.SimpleNamespace(buffer=io.BytesIO(json.dumps(payload).encode()))
++            def factory(timeout):made.append(timeout);return bus
++            with mock.patch.object(systemd.sys,"argv",["/proc/self/fd/%d"%fd,"--sealed-observer-child",sha]), \
++                 mock.patch.object(systemd.sys,"stdin",stdin),mock.patch.object(systemd.sys,"stdout",out), \
++                 mock.patch.object(systemd,"_ObserverBus",side_effect=factory), \
++                 mock.patch.object(systemd.os,"getgroups",return_value=list(groups)), \
++                 mock.patch.dict(os.environ,env,clear=True):
++                code=systemd._main()
++        finally:os.close(fd)
++        data=json.loads(out.getvalue())
++        if code==0:
++            with open("/proc/self/stat","rb") as stream:ticks=systemd._start_ticks(stream.read())
++            data=systemd._validate_observer_proof(data,payload["names"],owner,sha,os.getpid(),ticks,payload["absent"])
++        return code,data,made
++
++    def test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance(self):
++        code,proof,made=self.dispatch({"names":[],"absent":{},"timeout":5},FakeBus())
++        self.assertEqual((code,len(made)),(0,1),proof)
++        self.assertEqual(proof["absence"],{})
++        bus=self.absence_bus()
++        code,proof,made=self.dispatch({"names":[self.N],"absent":{self.N:self.NPATH},"timeout":5},bus)
++        self.assertEqual((code,len(made)),(0,1),proof)
++        self.assertEqual(proof["absence"],{self.N:{"getUnit":"NoSuchUnit","fragmentPath":self.NPATH,"unitFileState":"disabled"}})
++        self.assertEqual(proof["units"][self.N],systemd._MISSING_TIMER)
++        self.assertEqual([c for c in bus.calls if c[0] in {"LoadUnit","RefUnit","UnrefUnit","StartUnit","StopUnit"}],[])
++
++    def test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus(self):
++        for label,payload,reason in (
++                ("legacy four-key payload",{"names":[],"timeout":5},"BAD_INPUT"),
++                ("extra key",{"names":[],"absent":{},"timeout":5,"extra":1},"BAD_INPUT"),
++                ("malformed allowance",{"names":[self.N],"absent":{self.N:"relative"},"timeout":5},"SYSTEMD_OBSERVER_INVALID"),
++                ("allowance outside names",{"names":[],"absent":{self.N:self.NPATH},"timeout":5},"SYSTEMD_OBSERVER_INVALID")):
++            with self.subTest(label):
++                code,data,made=self.dispatch(payload,self.absence_bus())
++                self.assertEqual((code,data,made),(70,{"error":reason},[]))
++
++    def test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus(self):
++        # SYNTHETIC group facts through the same real _main: any supplementary
++        # group is PRIVILEGE_FAILURE before the bus is created.
++        account=__import__("pwd").getpwuid(os.getuid())
++        for groups in ([account.pw_gid],[0],[account.pw_gid,4242]):
++            with self.subTest(groups=groups):
++                code,data,made=self.dispatch({"names":[],"absent":{},"timeout":5},FakeBus(),groups)
++                self.assertEqual((code,data,made),(70,{"error":"PRIVILEGE_FAILURE"},[]))
++
++    def test_child_proof_validator_rejects_malformed_without_keyerror(self):
++        with self.assertRaisesRegex(systemd.Refused,"CHILD_FAILURE"):
++            systemd._validate_observer_proof({"schema":"bad"},[],{"uid":1,"gid":1},"a"*64,2,3)
++        bus=FakeBus();bus.loaded[0]=(bus.loaded[0][0],"/tmp/not-systemd")
++        with self.assertRaisesRegex(systemd.Refused,"SYSTEMD_OBSERVER_INVALID"):
++            systemd._canonical_observation(bus,[])
++
++
++if __name__=="__main__":
++    result=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(OwnerObserverTests))
++    print("SYNTHETIC_BUS_AND_GROUP_FACTS tests=%d failures=%d errors=%d skipped=%d"%(result.testsRun,len(result.failures),len(result.errors),len(result.skipped)))
++    raise SystemExit(not result.wasSuccessful())
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/before/scripts/friday-operator/test_native_owner_observer.py b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/before/scripts/friday-operator/test_native_owner_observer.py
+new file mode 100644
+index 0000000..234a2e5
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/before/scripts/friday-operator/test_native_owner_observer.py
+@@ -0,0 +1,305 @@
++"""Focused synthetic-bus tests for the non-loading owner observer."""
++import copy
++import importlib.util
++import os
++from pathlib import Path
++import sys
++import time
++import types
++import unittest
++from unittest import mock
++
++HERE=Path(__file__).resolve().parent
++spec=importlib.util.spec_from_file_location("native_systemd_observer_test",HERE/"native_systemd.py")
++systemd=importlib.util.module_from_spec(spec);sys.modules[spec.name]=systemd;spec.loader.exec_module(systemd)
++
++
++class FakeBus:
++    def __init__(self):
++        self.calls=[];self.owners=[":1.9",":1.9"]
++        self.loaded=[("jcv-podcast@alpha.service","/org/freedesktop/systemd1/unit/jcv_2dpodcast_40alpha_2eservice"),
++                     ("jcv-podcast-transient.timer","/org/freedesktop/systemd1/unit/jcv_2dpodcast_2dtransient_2etimer"),
++                     ("jcv-podcast-known.timer","/org/freedesktop/systemd1/unit/jcv_2dpodcast_2dknown_2etimer")]
++        self.files=[("/home/test/.config/systemd/user/jcv-podcast-known.timer","enabled"),
++                    ("/usr/lib/systemd/user/unrelated.timer","disabled")]
++    def manager_owner(self):self.calls.append(("owner",));return self.owners.pop(0)
++    def list_units(self):self.calls.append(("ListUnits",));return self.loaded
++    def list_unit_files(self):self.calls.append(("ListUnitFiles",));return self.files
++    def get_unit(self,name):
++        self.calls.append(("GetUnit",name))
++        return dict(self.loaded).get(name)
++    def get_property(self,path,interface,prop,signature):
++        self.calls.append(("Get",path,interface,prop,signature))
++        values={"LoadState":"loaded","ActiveState":"inactive","SubState":"dead",
++                "UnitFileState":"enabled","ControlGroup":"","FragmentPath":"",
++                "DropInPaths":[],"InvocationID":bytes.fromhex("11"*16),
++                "MainPID":321,"Result":"success","LastTriggerUSec":0,
++                "NextElapseUSecRealtime":0,
++                "Environment":["PODCAST_VM_MANIFEST_SHA256="+"a"*64,
++                               "PODCAST_VM_CONFIG_SHA256="+"b"*64]}
++        return values[prop]
++    def close(self):self.calls.append(("close",))
++
++
++class OwnerObserverTests(unittest.TestCase):
++    def test_exact_typed_object_path_reads_and_nonloading_absence(self):
++        bus=FakeBus();proof=systemd._canonical_observation(bus,["jcv-podcast-absent.service"])
++        service=proof["units"]["jcv-podcast@alpha.service"]
++        timer=proof["units"]["jcv-podcast-transient.timer"]
++        self.assertEqual(service["MainPID"],"321")
++        self.assertEqual(service["Result"],"success")
++        self.assertEqual(service["LastTriggerUSec"],"")
++        self.assertEqual((timer["LastTriggerUSec"],timer["NextElapseUSecRealtime"]),("",""))
++        self.assertEqual(proof["units"]["jcv-podcast-absent.service"],
++                         systemd._missing_observation("jcv-podcast-absent.service"))
++        self.assertIn("jcv-podcast-transient.timer",proof["discovered"])
++        main=[c for c in bus.calls if len(c)>4 and c[3]=="MainPID"]
++        self.assertEqual(main,[('Get','/org/freedesktop/systemd1/unit/jcv_2dpodcast_40alpha_2eservice',
++                                'org.freedesktop.systemd1.Service','MainPID','u')])
++        self.assertFalse(any(c[0] in {"LoadUnit","RefUnit","UnrefUnit","StartUnit","StopUnit"} for c in bus.calls))
++
++    def test_environment_is_returned_only_from_loaded_service_object(self):
++        proof=systemd._canonical_observation(FakeBus(),[])
++        self.assertEqual(proof["environment"]["jcv-podcast@alpha.service"][0],
++                         "PODCAST_VM_MANIFEST_SHA256="+"a"*64)
++        self.assertEqual(proof["environment"]["jcv-podcast-transient.timer"],[])
++
++    def test_manager_epoch_change_refuses(self):
++        bus=FakeBus();bus.owners=[":1.9",":1.10"]
++        with self.assertRaisesRegex(systemd.Refused,"SYSTEMD_OWNER_CHANGED"):
++            systemd._canonical_observation(bus,[])
++
++    def test_wrong_native_type_refuses(self):
++        bus=FakeBus();real=bus.get_property
++        def wrong(path,interface,prop,signature):
++            return "321" if prop=="MainPID" else real(path,interface,prop,signature)
++        bus.get_property=wrong
++        with self.assertRaisesRegex(systemd.Refused,"SYSTEMD_OBSERVER_INVALID"):
++            systemd._canonical_observation(bus,[])
++
++    def test_malformed_discovery_and_object_path_refuse(self):
++        bus=FakeBus();bus.loaded=[("jcv-podcast-bad.socket","/bad")]
++        with self.assertRaisesRegex(systemd.Refused,"SYSTEMD_OBSERVER_INVALID"):
++            systemd._canonical_observation(bus,[])
++
++    def test_absolute_unit_file_discovery_and_conflicts(self):
++        bus=FakeBus();proof=systemd._canonical_observation(bus,[])
++        self.assertIn("jcv-podcast-known.timer",proof["discovered"])
++        bus=FakeBus();bus.files=[("jcv-podcast-known.timer","enabled")]
++        with self.assertRaisesRegex(systemd.Refused,"SYSTEMD_OBSERVER_INVALID"):
++            systemd._canonical_observation(bus,[])
++        bus=FakeBus();bus.files += [("/other/jcv-podcast-known.timer","disabled")]
++        with self.assertRaisesRegex(systemd.Refused,"SYSTEMD_OBSERVER_INVALID"):
++            systemd._canonical_observation(bus,[])
++
++    def test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found(self):
++        bus=FakeBus();bus.loaded=[x for x in bus.loaded if x[0]!="jcv-podcast-known.timer"]
++        with self.assertRaisesRegex(systemd.Refused,"^UNIT_NOT_LOADED$"):
++            systemd._canonical_observation(bus,[])
++        self.assertFalse(any(c[0] in {"LoadUnit","RefUnit"} for c in bus.calls))
++        # A template name is never loadable; its absence is not a load gap.
++        bus=FakeBus();bus.files.append(("/home/test/.config/systemd/user/jcv-podcast@.service","static"))
++        proof=systemd._canonical_observation(bus,["jcv-podcast@.service"])
++        self.assertEqual(proof["units"]["jcv-podcast@.service"]["LoadState"],"not-found")
++
++    def test_single_target_helper_read_has_no_discovery(self):
++        bus=FakeBus();row=systemd._show("jcv-podcast@alpha.service",1,bus)
++        self.assertEqual(row["MainPID"],"321")
++        self.assertFalse(any(c[0] in ("ListUnits","ListUnitFiles") for c in bus.calls))
++        self.assertEqual([c for c in bus.calls if c[0]=="GetUnit"],[("GetUnit","jcv-podcast@alpha.service")])
++
++    def test_timestamps_zero_infinity_and_finite(self):
++        self.assertEqual(systemd._timestamp(0),"")
++        self.assertEqual(systemd._timestamp((1<<64)-1),"")
++        for zone, expected in (("UTC", "Wed 2026-10-21 00:00:00 UTC"),
++                               ("Asia/Taipei", "Wed 2026-10-21 08:00:00 CST")):
++            try:
++                with mock.patch.dict(os.environ, {"TZ": zone}):
++                    time.tzset()
++                    self.assertEqual(systemd._timestamp(1792540800*1000000), expected)
++            finally:
++                time.tzset()
++
++    def test_actual_getters_share_nonloading_typed_observer(self):
++        made=[]
++        def factory(_timeout):
++            bus=FakeBus();made.append(bus);return bus
++        with mock.patch.object(systemd,"_ObserverBus",side_effect=factory):
++            row=systemd._show("jcv-podcast@alpha.service",1)
++            pins=systemd._environment("jcv-podcast@alpha.service",1)
++            missing=systemd._unit_load_show("jcv-podcast-absent.timer",1)
++        self.assertEqual(row["MainPID"],"321")
++        self.assertEqual(pins,{"manifest":"a"*64,"config":"b"*64})
++        self.assertEqual(missing,systemd._MISSING_TIMER)
++        self.assertTrue(all(not any(call[0] in {"LoadUnit","StartUnit","StopUnit","RefUnit"}
++                                    for call in bus.calls) for bus in made))
++
++    def stub_bus(self):
++        # A RefUnit-held timer without a fragment: GetUnit has an object whose
++        # typed properties read LoadState=not-found.
++        bus=FakeBus();stub="jcv-podcast-held.timer"
++        bus.loaded.append((stub,"/org/freedesktop/systemd1/unit/jcv_2dpodcast_2dheld_2etimer"))
++        real=bus.get_property
++        def get(path,interface,prop,signature):
++            value=real(path,interface,prop,signature)
++            if path.endswith("held_2etimer"):
++                value={"LoadState":"not-found","UnitFileState":"","FragmentPath":""}.get(prop,value)
++            return value
++        bus.get_property=get
++        return bus,stub
++
++    def validate(self,proof,names,absent=None):
++        owner={"uid":1001,"gid":1002}
++        full=dict(proof,pid=2,startTicks=3,sourceSha256="a"*64,uid=1001,gid=1002,groups=[])
++        return systemd._validate_observer_proof(full,names,owner,"a"*64,2,3,absent)
++
++    def test_held_not_found_stub_passes_full_observation_and_validator(self):
++        bus,stub=self.stub_bus();proof=systemd._canonical_observation(bus,[stub])
++        self.assertEqual(proof["units"][stub]["LoadState"],"not-found")
++        self.assertEqual(proof["units"][stub]["InvocationID"],"11"*16)
++        self.assertNotIn(stub,proof["environment"])
++        self.assertIs(self.validate(proof,[stub])["units"][stub],proof["units"][stub])
++        # Loaded service pins are unchanged by the stub fix.
++        self.assertEqual(proof["environment"]["jcv-podcast@alpha.service"],
++                         ["PODCAST_VM_MANIFEST_SHA256="+"a"*64,"PODCAST_VM_CONFIG_SHA256="+"b"*64])
++        self.assertEqual(proof["environment"]["jcv-podcast-transient.timer"],[])
++        self.assertEqual([c for c in bus.calls if c[0] in {"LoadUnit","RefUnit","UnrefUnit","StartUnit","StopUnit"}],[])
++
++    def test_forged_not_found_row_with_environment_is_still_refused(self):
++        bus,stub=self.stub_bus();proof=systemd._canonical_observation(bus,[stub])
++        proof["environment"][stub]=[]
++        with self.assertRaisesRegex(systemd.Refused,"CHILD_FAILURE"):
++            self.validate(proof,[stub])
++
++    # ---- C1: owner decision B3-MANAGER-ABSENCE-20261022 (synthetic bus) ----
++    N="jcv-podcast-friday-cards-deadline.timer"
++    NPATH="/home/test/.config/systemd/user/jcv-podcast-friday-cards-deadline.timer"
++
++    def absence_bus(self):
++        # Approved N fragment written by its file-only CAS; no manager object.
++        bus=FakeBus();bus.files.append((self.NPATH,"disabled"));return bus
++
++    def test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness(self):
++        bus=self.absence_bus();proof=systemd._canonical_observation(bus,[self.N],{self.N:self.NPATH})
++        self.assertEqual(proof["units"][self.N],systemd._missing_observation(self.N))
++        self.assertEqual(proof["units"][self.N],systemd._MISSING_TIMER)
++        self.assertEqual(proof["absence"],{self.N:{"getUnit":"NoSuchUnit","fragmentPath":self.NPATH,
++                                                     "unitFileState":"disabled"}})
++        self.assertNotIn(self.N,proof["environment"])
++        # No Properties.Get was attempted for N: the row is not a native reading.
++        self.assertEqual([c for c in bus.calls if c[0]=="Get" and "deadline" in c[1]],[])
++        self.assertEqual([c for c in bus.calls if c[0]=="GetUnit" and c[1]==self.N],[("GetUnit",self.N)])
++        self.assertIs(self.validate(proof,[self.N],{self.N:self.NPATH})["absence"],proof["absence"])
++        self.assertEqual(proof["environment"]["jcv-podcast@alpha.service"],
++                         ["PODCAST_VM_MANIFEST_SHA256="+"a"*64,"PODCAST_VM_CONFIG_SHA256="+"b"*64])
++        self.assertEqual([c for c in bus.calls if c[0] in {"LoadUnit","RefUnit","UnrefUnit","StartUnit","StopUnit"}],[])
++
++    def test_c1_without_allowance_or_with_wrong_path_still_refuses(self):
++        for absent in (None,{},{self.N:"/other/jcv-podcast-friday-cards-deadline.timer"}):
++            with self.assertRaisesRegex(systemd.Refused,"^UNIT_NOT_LOADED$"):
++                systemd._canonical_observation(self.absence_bus(),[self.N],absent)
++
++    def test_c1_allowance_does_not_admit_another_unexpected_known_fragment(self):
++        bus=self.absence_bus();bus.loaded=[x for x in bus.loaded if x[0]!="jcv-podcast-known.timer"]
++        with self.assertRaisesRegex(systemd.Refused,"^UNIT_NOT_LOADED$"):
++            systemd._canonical_observation(bus,[self.N],{self.N:self.NPATH})
++
++    def test_c1_malformed_allowance_refuses(self):
++        N,P=self.N,self.NPATH;K="jcv-podcast-known.timer"
++        for configured,absent in (([],{N:P}),                                   # name not configured
++                                  ([N],{N:"relative/"+N}),([N],{N:"/x/other.timer"}),
++                                  ([N,"jcv-podcast@.service"],{"jcv-podcast@.service":"/x/jcv-podcast@.service"}),
++                                  ([N,K],{N:P,K:"/x/"+K}),([N],[N])):          # more than one / not a map
++            with self.assertRaisesRegex(systemd.Refused,"SYSTEMD_OBSERVER_INVALID"):
++                systemd._canonical_observation(self.absence_bus(),configured,absent)
++
++    def test_c1_loaded_or_held_n_keeps_its_actual_typed_row(self):
++        bus=self.absence_bus()
++        bus.loaded.append((self.N,"/org/freedesktop/systemd1/unit/jcv_2dpodcast_2dfriday_2dcards_2ddeadline_2etimer"))
++        proof=systemd._canonical_observation(bus,[self.N],{self.N:self.NPATH})
++        self.assertEqual(proof["units"][self.N]["LoadState"],"loaded")
++        self.assertEqual(proof["units"][self.N]["InvocationID"],"11"*16)
++        self.assertEqual(proof["absence"],{})
++        self.assertEqual(proof["environment"][self.N],[])
++
++    def test_c1_validator_refuses_forged_absence_witness(self):
++        proof=systemd._canonical_observation(self.absence_bus(),[self.N],{self.N:self.NPATH})
++        with self.assertRaisesRegex(systemd.Refused,"CHILD_FAILURE"):
++            self.validate(proof,[self.N])                                   # no allowance
++        for forge in (lambda p:p["absence"][self.N].update(fragmentPath="/x/"+self.N),
++                      lambda p:p["absence"][self.N].update(getUnit="Loaded"),
++                      lambda p:p["absence"][self.N].update(unitFileState=""),
++                      lambda p:p["environment"].update({self.N:[]}),
++                      lambda p:p["units"][self.N].update(LoadState="loaded"),
++                      lambda p:p["absence"].update({"jcv-podcast-known.timer":dict(p["absence"][self.N])})):
++            forged=copy.deepcopy(proof);forge(forged)
++            with self.assertRaisesRegex(systemd.Refused,"CHILD_FAILURE"):
++                self.validate(forged,[self.N],{self.N:self.NPATH})
++
++    # ---- C1-1: the REAL sealed-child dispatch (_main --sealed-observer-child) ----
++    def dispatch(self, payload, bus):
++        """Run the real child entry in-process: memfd source + SHA check, stdin
++        payload, the _main observer schema gate, _observer_child's uid/gid/
++        groups/environment check and the parent validator.  Only _ObserverBus
++        is replaced (SYNTHETIC bus); nothing is spawned or loaded."""
++        import io, json, pwd
++        account=pwd.getpwuid(os.getuid())
++        self.assertTrue(account.pw_uid and os.getgroups()==[] and os.path.realpath(account.pw_dir)==account.pw_dir and
++                        os.stat(account.pw_dir).st_uid==account.pw_uid,
++                        "dispatch needs the documented non-root owner invocation (setpriv --clear-groups)")
++        owner={"name":account.pw_name,"uid":account.pw_uid,"gid":account.pw_gid}
++        payload=dict(payload,owner=owner,home=account.pw_dir)
++        source=systemd._source_bytes();sha=systemd.hashlib.sha256(source).hexdigest()
++        env={"HOME":account.pw_dir,"USER":owner["name"],"LOGNAME":owner["name"],"PATH":"/usr/bin:/bin",
++             "LANG":"C.UTF-8","LC_ALL":"C.UTF-8","XDG_RUNTIME_DIR":"/run/user/%d"%owner["uid"],
++             "DBUS_SESSION_BUS_ADDRESS":"unix:path=/run/user/%d/bus"%owner["uid"]}
++        made=[];fd=os.memfd_create("observer-dispatch-test")
++        try:
++            os.write(fd,source);out=io.StringIO()
++            stdin=types.SimpleNamespace(buffer=io.BytesIO(json.dumps(payload).encode()))
++            def factory(timeout):made.append(timeout);return bus
++            with mock.patch.object(systemd.sys,"argv",["/proc/self/fd/%d"%fd,"--sealed-observer-child",sha]), \
++                 mock.patch.object(systemd.sys,"stdin",stdin),mock.patch.object(systemd.sys,"stdout",out), \
++                 mock.patch.object(systemd,"_ObserverBus",side_effect=factory), \
++                 mock.patch.dict(os.environ,env,clear=True):
++                code=systemd._main()
++        finally:os.close(fd)
++        data=json.loads(out.getvalue())
++        if code==0:
++            with open("/proc/self/stat","rb") as stream:ticks=systemd._start_ticks(stream.read())
++            data=systemd._validate_observer_proof(data,payload["names"],owner,sha,os.getpid(),ticks,payload["absent"])
++        return code,data,made
++
++    def test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance(self):
++        code,proof,made=self.dispatch({"names":[],"absent":{},"timeout":5},FakeBus())
++        self.assertEqual((code,len(made)),(0,1),proof)
++        self.assertEqual(proof["absence"],{})
++        bus=self.absence_bus()
++        code,proof,made=self.dispatch({"names":[self.N],"absent":{self.N:self.NPATH},"timeout":5},bus)
++        self.assertEqual((code,len(made)),(0,1),proof)
++        self.assertEqual(proof["absence"],{self.N:{"getUnit":"NoSuchUnit","fragmentPath":self.NPATH,"unitFileState":"disabled"}})
++        self.assertEqual(proof["units"][self.N],systemd._MISSING_TIMER)
++        self.assertEqual([c for c in bus.calls if c[0] in {"LoadUnit","RefUnit","UnrefUnit","StartUnit","StopUnit"}],[])
++
++    def test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus(self):
++        for label,payload,reason in (
++                ("legacy four-key payload",{"names":[],"timeout":5},"BAD_INPUT"),
++                ("extra key",{"names":[],"absent":{},"timeout":5,"extra":1},"BAD_INPUT"),
++                ("malformed allowance",{"names":[self.N],"absent":{self.N:"relative"},"timeout":5},"SYSTEMD_OBSERVER_INVALID"),
++                ("allowance outside names",{"names":[],"absent":{self.N:self.NPATH},"timeout":5},"SYSTEMD_OBSERVER_INVALID")):
++            with self.subTest(label):
++                code,data,made=self.dispatch(payload,self.absence_bus())
++                self.assertEqual((code,data,made),(70,{"error":reason},[]))
++
++    def test_child_proof_validator_rejects_malformed_without_keyerror(self):
++        with self.assertRaisesRegex(systemd.Refused,"CHILD_FAILURE"):
++            systemd._validate_observer_proof({"schema":"bad"},[],{"uid":1,"gid":1},"a"*64,2,3)
++        bus=FakeBus();bus.loaded[0]=(bus.loaded[0][0],"/tmp/not-systemd")
++        with self.assertRaisesRegex(systemd.Refused,"SYSTEMD_OBSERVER_INVALID"):
++            systemd._canonical_observation(bus,[])
++
++
++if __name__=="__main__":
++    result=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(OwnerObserverTests))
++    print("SYNTHETIC_BUS_ONLY tests=%d failures=%d errors=%d skipped=%d"%(result.testsRun,len(result.failures),len(result.errors),len(result.skipped)))
++    raise SystemExit(not result.wasSuccessful())
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/argv.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/argv.txt
+new file mode 100644
+index 0000000..ffcf56b
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/argv.txt
+@@ -0,0 +1 @@
++setpriv --reuid=1001 --regid=1002 --clear-groups --reset-env /usr/bin/env HOME=/srv/obs/home1001 PATH=/usr/bin:/bin /usr/bin/python3 -I -B scripts/friday-operator/test_native_owner_observer.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/identity.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/identity.txt
+new file mode 100644
+index 0000000..6ca7eb2
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/identity.txt
+@@ -0,0 +1 @@
++uid 1001 euid 1001 gid 1002 groups [] pw_dir /srv/obs/home1001 real /srv/obs/home1001 home_uid 1001
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/result.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/result.txt
+new file mode 100644
+index 0000000..e3da29c
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/result.txt
+@@ -0,0 +1 @@
++exit=0 elapsed=.210830317
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/source.sha b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/source.sha
+new file mode 100644
+index 0000000..fae1f57
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/source.sha
+@@ -0,0 +1,2 @@
++53680e149c7346e5cc159e0ce061afc5ec8e1b51c0681314dae701c52c92a733  /srv/obs/after/scripts/friday-operator/test_native_owner_observer.py
++20e345f351c9377eb5d4cfdbbfcf18de4963292d6fe09c96d9f988431fc21c89  /srv/obs/after/scripts/friday-operator/native_systemd.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/stderr.log
+new file mode 100644
+index 0000000..6d38ea1
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/stderr.log
+@@ -0,0 +1,27 @@
++test_absolute_unit_file_discovery_and_conflicts (__main__.OwnerObserverTests.test_absolute_unit_file_discovery_and_conflicts) ... ok
++test_actual_getters_share_nonloading_typed_observer (__main__.OwnerObserverTests.test_actual_getters_share_nonloading_typed_observer) ... ok
++test_c1_allowance_does_not_admit_another_unexpected_known_fragment (__main__.OwnerObserverTests.test_c1_allowance_does_not_admit_another_unexpected_known_fragment) ... ok
++test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness (__main__.OwnerObserverTests.test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness) ... ok
++test_c1_loaded_or_held_n_keeps_its_actual_typed_row (__main__.OwnerObserverTests.test_c1_loaded_or_held_n_keeps_its_actual_typed_row) ... ok
++test_c1_malformed_allowance_refuses (__main__.OwnerObserverTests.test_c1_malformed_allowance_refuses) ... ok
++test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance (__main__.OwnerObserverTests.test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance) ... ok
++test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) ... ok
++test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus) ... ok
++test_c1_validator_refuses_forged_absence_witness (__main__.OwnerObserverTests.test_c1_validator_refuses_forged_absence_witness) ... ok
++test_c1_without_allowance_or_with_wrong_path_still_refuses (__main__.OwnerObserverTests.test_c1_without_allowance_or_with_wrong_path_still_refuses) ... ok
++test_child_proof_validator_rejects_malformed_without_keyerror (__main__.OwnerObserverTests.test_child_proof_validator_rejects_malformed_without_keyerror) ... ok
++test_environment_is_returned_only_from_loaded_service_object (__main__.OwnerObserverTests.test_environment_is_returned_only_from_loaded_service_object) ... ok
++test_exact_typed_object_path_reads_and_nonloading_absence (__main__.OwnerObserverTests.test_exact_typed_object_path_reads_and_nonloading_absence) ... ok
++test_forged_not_found_row_with_environment_is_still_refused (__main__.OwnerObserverTests.test_forged_not_found_row_with_environment_is_still_refused) ... ok
++test_held_not_found_stub_passes_full_observation_and_validator (__main__.OwnerObserverTests.test_held_not_found_stub_passes_full_observation_and_validator) ... ok
++test_malformed_discovery_and_object_path_refuse (__main__.OwnerObserverTests.test_malformed_discovery_and_object_path_refuse) ... ok
++test_manager_epoch_change_refuses (__main__.OwnerObserverTests.test_manager_epoch_change_refuses) ... ok
++test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found (__main__.OwnerObserverTests.test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found) ... ok
++test_single_target_helper_read_has_no_discovery (__main__.OwnerObserverTests.test_single_target_helper_read_has_no_discovery) ... ok
++test_timestamps_zero_infinity_and_finite (__main__.OwnerObserverTests.test_timestamps_zero_infinity_and_finite) ... ok
++test_wrong_native_type_refuses (__main__.OwnerObserverTests.test_wrong_native_type_refuses) ... ok
++
++----------------------------------------------------------------------
++Ran 22 tests in 0.017s
++
++OK
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/stdout.log
+new file mode 100644
+index 0000000..b7b1c5c
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/stdout.log
+@@ -0,0 +1 @@
++SYNTHETIC_BUS_AND_GROUP_FACTS tests=22 failures=0 errors=0 skipped=0
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/argv.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/argv.txt
+new file mode 100644
+index 0000000..3200d1d
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/argv.txt
+@@ -0,0 +1 @@
++setpriv --reuid=1001 --regid=1002 --groups=1002 --reset-env /usr/bin/env HOME=/srv/obs/home1001 PATH=/usr/bin:/bin /usr/bin/python3 -I -B scripts/friday-operator/test_native_owner_observer.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/identity.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/identity.txt
+new file mode 100644
+index 0000000..5cefec1
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/identity.txt
+@@ -0,0 +1 @@
++uid 1001 euid 1001 gid 1002 groups [1002] pw_dir /srv/obs/home1001 real /srv/obs/home1001 home_uid 1001
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/result.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/result.txt
+new file mode 100644
+index 0000000..32e7ce0
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/result.txt
+@@ -0,0 +1 @@
++exit=0 elapsed=.310050299
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/source.sha b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/source.sha
+new file mode 100644
+index 0000000..fae1f57
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/source.sha
+@@ -0,0 +1,2 @@
++53680e149c7346e5cc159e0ce061afc5ec8e1b51c0681314dae701c52c92a733  /srv/obs/after/scripts/friday-operator/test_native_owner_observer.py
++20e345f351c9377eb5d4cfdbbfcf18de4963292d6fe09c96d9f988431fc21c89  /srv/obs/after/scripts/friday-operator/native_systemd.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/stderr.log
+new file mode 100644
+index 0000000..1ca65b6
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/stderr.log
+@@ -0,0 +1,27 @@
++test_absolute_unit_file_discovery_and_conflicts (__main__.OwnerObserverTests.test_absolute_unit_file_discovery_and_conflicts) ... ok
++test_actual_getters_share_nonloading_typed_observer (__main__.OwnerObserverTests.test_actual_getters_share_nonloading_typed_observer) ... ok
++test_c1_allowance_does_not_admit_another_unexpected_known_fragment (__main__.OwnerObserverTests.test_c1_allowance_does_not_admit_another_unexpected_known_fragment) ... ok
++test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness (__main__.OwnerObserverTests.test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness) ... ok
++test_c1_loaded_or_held_n_keeps_its_actual_typed_row (__main__.OwnerObserverTests.test_c1_loaded_or_held_n_keeps_its_actual_typed_row) ... ok
++test_c1_malformed_allowance_refuses (__main__.OwnerObserverTests.test_c1_malformed_allowance_refuses) ... ok
++test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance (__main__.OwnerObserverTests.test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance) ... ok
++test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) ... ok
++test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus) ... ok
++test_c1_validator_refuses_forged_absence_witness (__main__.OwnerObserverTests.test_c1_validator_refuses_forged_absence_witness) ... ok
++test_c1_without_allowance_or_with_wrong_path_still_refuses (__main__.OwnerObserverTests.test_c1_without_allowance_or_with_wrong_path_still_refuses) ... ok
++test_child_proof_validator_rejects_malformed_without_keyerror (__main__.OwnerObserverTests.test_child_proof_validator_rejects_malformed_without_keyerror) ... ok
++test_environment_is_returned_only_from_loaded_service_object (__main__.OwnerObserverTests.test_environment_is_returned_only_from_loaded_service_object) ... ok
++test_exact_typed_object_path_reads_and_nonloading_absence (__main__.OwnerObserverTests.test_exact_typed_object_path_reads_and_nonloading_absence) ... ok
++test_forged_not_found_row_with_environment_is_still_refused (__main__.OwnerObserverTests.test_forged_not_found_row_with_environment_is_still_refused) ... ok
++test_held_not_found_stub_passes_full_observation_and_validator (__main__.OwnerObserverTests.test_held_not_found_stub_passes_full_observation_and_validator) ... ok
++test_malformed_discovery_and_object_path_refuse (__main__.OwnerObserverTests.test_malformed_discovery_and_object_path_refuse) ... ok
++test_manager_epoch_change_refuses (__main__.OwnerObserverTests.test_manager_epoch_change_refuses) ... ok
++test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found (__main__.OwnerObserverTests.test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found) ... ok
++test_single_target_helper_read_has_no_discovery (__main__.OwnerObserverTests.test_single_target_helper_read_has_no_discovery) ... ok
++test_timestamps_zero_infinity_and_finite (__main__.OwnerObserverTests.test_timestamps_zero_infinity_and_finite) ... ok
++test_wrong_native_type_refuses (__main__.OwnerObserverTests.test_wrong_native_type_refuses) ... ok
++
++----------------------------------------------------------------------
++Ran 22 tests in 0.046s
++
++OK
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/stdout.log
+new file mode 100644
+index 0000000..b7b1c5c
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/stdout.log
+@@ -0,0 +1 @@
++SYNTHETIC_BUS_AND_GROUP_FACTS tests=22 failures=0 errors=0 skipped=0
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/argv.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/argv.txt
+new file mode 100644
+index 0000000..b7f6996
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/argv.txt
+@@ -0,0 +1 @@
++setpriv --reuid=995 --regid=986 --clear-groups --reset-env /usr/bin/env HOME=/srv/obs/home995 PATH=/usr/bin:/bin /usr/bin/python3 -I -B scripts/friday-operator/test_native_owner_observer.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/identity.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/identity.txt
+new file mode 100644
+index 0000000..c40d7e1
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/identity.txt
+@@ -0,0 +1 @@
++uid 995 euid 995 gid 986 groups [] pw_dir /srv/obs/home995 real /srv/obs/home995 home_uid 995
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/result.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/result.txt
+new file mode 100644
+index 0000000..0e72591
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/result.txt
+@@ -0,0 +1 @@
++exit=0 elapsed=.204802459
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/source.sha b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/source.sha
+new file mode 100644
+index 0000000..fae1f57
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/source.sha
+@@ -0,0 +1,2 @@
++53680e149c7346e5cc159e0ce061afc5ec8e1b51c0681314dae701c52c92a733  /srv/obs/after/scripts/friday-operator/test_native_owner_observer.py
++20e345f351c9377eb5d4cfdbbfcf18de4963292d6fe09c96d9f988431fc21c89  /srv/obs/after/scripts/friday-operator/native_systemd.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/stderr.log
+new file mode 100644
+index 0000000..86c88e6
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/stderr.log
+@@ -0,0 +1,27 @@
++test_absolute_unit_file_discovery_and_conflicts (__main__.OwnerObserverTests.test_absolute_unit_file_discovery_and_conflicts) ... ok
++test_actual_getters_share_nonloading_typed_observer (__main__.OwnerObserverTests.test_actual_getters_share_nonloading_typed_observer) ... ok
++test_c1_allowance_does_not_admit_another_unexpected_known_fragment (__main__.OwnerObserverTests.test_c1_allowance_does_not_admit_another_unexpected_known_fragment) ... ok
++test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness (__main__.OwnerObserverTests.test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness) ... ok
++test_c1_loaded_or_held_n_keeps_its_actual_typed_row (__main__.OwnerObserverTests.test_c1_loaded_or_held_n_keeps_its_actual_typed_row) ... ok
++test_c1_malformed_allowance_refuses (__main__.OwnerObserverTests.test_c1_malformed_allowance_refuses) ... ok
++test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance (__main__.OwnerObserverTests.test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance) ... ok
++test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) ... ok
++test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus) ... ok
++test_c1_validator_refuses_forged_absence_witness (__main__.OwnerObserverTests.test_c1_validator_refuses_forged_absence_witness) ... ok
++test_c1_without_allowance_or_with_wrong_path_still_refuses (__main__.OwnerObserverTests.test_c1_without_allowance_or_with_wrong_path_still_refuses) ... ok
++test_child_proof_validator_rejects_malformed_without_keyerror (__main__.OwnerObserverTests.test_child_proof_validator_rejects_malformed_without_keyerror) ... ok
++test_environment_is_returned_only_from_loaded_service_object (__main__.OwnerObserverTests.test_environment_is_returned_only_from_loaded_service_object) ... ok
++test_exact_typed_object_path_reads_and_nonloading_absence (__main__.OwnerObserverTests.test_exact_typed_object_path_reads_and_nonloading_absence) ... ok
++test_forged_not_found_row_with_environment_is_still_refused (__main__.OwnerObserverTests.test_forged_not_found_row_with_environment_is_still_refused) ... ok
++test_held_not_found_stub_passes_full_observation_and_validator (__main__.OwnerObserverTests.test_held_not_found_stub_passes_full_observation_and_validator) ... ok
++test_malformed_discovery_and_object_path_refuse (__main__.OwnerObserverTests.test_malformed_discovery_and_object_path_refuse) ... ok
++test_manager_epoch_change_refuses (__main__.OwnerObserverTests.test_manager_epoch_change_refuses) ... ok
++test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found (__main__.OwnerObserverTests.test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found) ... ok
++test_single_target_helper_read_has_no_discovery (__main__.OwnerObserverTests.test_single_target_helper_read_has_no_discovery) ... ok
++test_timestamps_zero_infinity_and_finite (__main__.OwnerObserverTests.test_timestamps_zero_infinity_and_finite) ... ok
++test_wrong_native_type_refuses (__main__.OwnerObserverTests.test_wrong_native_type_refuses) ... ok
++
++----------------------------------------------------------------------
++Ran 22 tests in 0.018s
++
++OK
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/stdout.log
+new file mode 100644
+index 0000000..b7b1c5c
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/stdout.log
+@@ -0,0 +1 @@
++SYNTHETIC_BUS_AND_GROUP_FACTS tests=22 failures=0 errors=0 skipped=0
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/argv.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/argv.txt
+new file mode 100644
+index 0000000..347f1a7
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/argv.txt
+@@ -0,0 +1 @@
++setpriv --reuid=995 --regid=986 --groups=986 --reset-env /usr/bin/env HOME=/srv/obs/home995 PATH=/usr/bin:/bin /usr/bin/python3 -I -B scripts/friday-operator/test_native_owner_observer.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/identity.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/identity.txt
+new file mode 100644
+index 0000000..9e1b0e5
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/identity.txt
+@@ -0,0 +1 @@
++uid 995 euid 995 gid 986 groups [986] pw_dir /srv/obs/home995 real /srv/obs/home995 home_uid 995
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/result.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/result.txt
+new file mode 100644
+index 0000000..c4fdc79
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/result.txt
+@@ -0,0 +1 @@
++exit=0 elapsed=.280781447
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/source.sha b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/source.sha
+new file mode 100644
+index 0000000..fae1f57
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/source.sha
+@@ -0,0 +1,2 @@
++53680e149c7346e5cc159e0ce061afc5ec8e1b51c0681314dae701c52c92a733  /srv/obs/after/scripts/friday-operator/test_native_owner_observer.py
++20e345f351c9377eb5d4cfdbbfcf18de4963292d6fe09c96d9f988431fc21c89  /srv/obs/after/scripts/friday-operator/native_systemd.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/stderr.log
+new file mode 100644
+index 0000000..9ffd08c
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/stderr.log
+@@ -0,0 +1,27 @@
++test_absolute_unit_file_discovery_and_conflicts (__main__.OwnerObserverTests.test_absolute_unit_file_discovery_and_conflicts) ... ok
++test_actual_getters_share_nonloading_typed_observer (__main__.OwnerObserverTests.test_actual_getters_share_nonloading_typed_observer) ... ok
++test_c1_allowance_does_not_admit_another_unexpected_known_fragment (__main__.OwnerObserverTests.test_c1_allowance_does_not_admit_another_unexpected_known_fragment) ... ok
++test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness (__main__.OwnerObserverTests.test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness) ... ok
++test_c1_loaded_or_held_n_keeps_its_actual_typed_row (__main__.OwnerObserverTests.test_c1_loaded_or_held_n_keeps_its_actual_typed_row) ... ok
++test_c1_malformed_allowance_refuses (__main__.OwnerObserverTests.test_c1_malformed_allowance_refuses) ... ok
++test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance (__main__.OwnerObserverTests.test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance) ... ok
++test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) ... ok
++test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus) ... ok
++test_c1_validator_refuses_forged_absence_witness (__main__.OwnerObserverTests.test_c1_validator_refuses_forged_absence_witness) ... ok
++test_c1_without_allowance_or_with_wrong_path_still_refuses (__main__.OwnerObserverTests.test_c1_without_allowance_or_with_wrong_path_still_refuses) ... ok
++test_child_proof_validator_rejects_malformed_without_keyerror (__main__.OwnerObserverTests.test_child_proof_validator_rejects_malformed_without_keyerror) ... ok
++test_environment_is_returned_only_from_loaded_service_object (__main__.OwnerObserverTests.test_environment_is_returned_only_from_loaded_service_object) ... ok
++test_exact_typed_object_path_reads_and_nonloading_absence (__main__.OwnerObserverTests.test_exact_typed_object_path_reads_and_nonloading_absence) ... ok
++test_forged_not_found_row_with_environment_is_still_refused (__main__.OwnerObserverTests.test_forged_not_found_row_with_environment_is_still_refused) ... ok
++test_held_not_found_stub_passes_full_observation_and_validator (__main__.OwnerObserverTests.test_held_not_found_stub_passes_full_observation_and_validator) ... ok
++test_malformed_discovery_and_object_path_refuse (__main__.OwnerObserverTests.test_malformed_discovery_and_object_path_refuse) ... ok
++test_manager_epoch_change_refuses (__main__.OwnerObserverTests.test_manager_epoch_change_refuses) ... ok
++test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found (__main__.OwnerObserverTests.test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found) ... ok
++test_single_target_helper_read_has_no_discovery (__main__.OwnerObserverTests.test_single_target_helper_read_has_no_discovery) ... ok
++test_timestamps_zero_infinity_and_finite (__main__.OwnerObserverTests.test_timestamps_zero_infinity_and_finite) ... ok
++test_wrong_native_type_refuses (__main__.OwnerObserverTests.test_wrong_native_type_refuses) ... ok
++
++----------------------------------------------------------------------
++Ran 22 tests in 0.027s
++
++OK
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/stdout.log
+new file mode 100644
+index 0000000..b7b1c5c
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/stdout.log
+@@ -0,0 +1 @@
++SYNTHETIC_BUS_AND_GROUP_FACTS tests=22 failures=0 errors=0 skipped=0
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/argv.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/argv.txt
+new file mode 100644
+index 0000000..ffcf56b
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/argv.txt
+@@ -0,0 +1 @@
++setpriv --reuid=1001 --regid=1002 --clear-groups --reset-env /usr/bin/env HOME=/srv/obs/home1001 PATH=/usr/bin:/bin /usr/bin/python3 -I -B scripts/friday-operator/test_native_owner_observer.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/identity.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/identity.txt
+new file mode 100644
+index 0000000..6ca7eb2
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/identity.txt
+@@ -0,0 +1 @@
++uid 1001 euid 1001 gid 1002 groups [] pw_dir /srv/obs/home1001 real /srv/obs/home1001 home_uid 1001
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/result.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/result.txt
+new file mode 100644
+index 0000000..1d94b6c
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/result.txt
+@@ -0,0 +1 @@
++exit=0 elapsed=.272658533
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/source.sha b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/source.sha
+new file mode 100644
+index 0000000..24e0806
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/source.sha
+@@ -0,0 +1,2 @@
++df33666792729a6cd262bcc36e02f3ba33a21fc31c192798fe4614d7f19efb41  /srv/obs/before/scripts/friday-operator/test_native_owner_observer.py
++20e345f351c9377eb5d4cfdbbfcf18de4963292d6fe09c96d9f988431fc21c89  /srv/obs/before/scripts/friday-operator/native_systemd.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/stderr.log
+new file mode 100644
+index 0000000..29d3d08
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/stderr.log
+@@ -0,0 +1,26 @@
++test_absolute_unit_file_discovery_and_conflicts (__main__.OwnerObserverTests.test_absolute_unit_file_discovery_and_conflicts) ... ok
++test_actual_getters_share_nonloading_typed_observer (__main__.OwnerObserverTests.test_actual_getters_share_nonloading_typed_observer) ... ok
++test_c1_allowance_does_not_admit_another_unexpected_known_fragment (__main__.OwnerObserverTests.test_c1_allowance_does_not_admit_another_unexpected_known_fragment) ... ok
++test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness (__main__.OwnerObserverTests.test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness) ... ok
++test_c1_loaded_or_held_n_keeps_its_actual_typed_row (__main__.OwnerObserverTests.test_c1_loaded_or_held_n_keeps_its_actual_typed_row) ... ok
++test_c1_malformed_allowance_refuses (__main__.OwnerObserverTests.test_c1_malformed_allowance_refuses) ... ok
++test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance (__main__.OwnerObserverTests.test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance) ... ok
++test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) ... ok
++test_c1_validator_refuses_forged_absence_witness (__main__.OwnerObserverTests.test_c1_validator_refuses_forged_absence_witness) ... ok
++test_c1_without_allowance_or_with_wrong_path_still_refuses (__main__.OwnerObserverTests.test_c1_without_allowance_or_with_wrong_path_still_refuses) ... ok
++test_child_proof_validator_rejects_malformed_without_keyerror (__main__.OwnerObserverTests.test_child_proof_validator_rejects_malformed_without_keyerror) ... ok
++test_environment_is_returned_only_from_loaded_service_object (__main__.OwnerObserverTests.test_environment_is_returned_only_from_loaded_service_object) ... ok
++test_exact_typed_object_path_reads_and_nonloading_absence (__main__.OwnerObserverTests.test_exact_typed_object_path_reads_and_nonloading_absence) ... ok
++test_forged_not_found_row_with_environment_is_still_refused (__main__.OwnerObserverTests.test_forged_not_found_row_with_environment_is_still_refused) ... ok
++test_held_not_found_stub_passes_full_observation_and_validator (__main__.OwnerObserverTests.test_held_not_found_stub_passes_full_observation_and_validator) ... ok
++test_malformed_discovery_and_object_path_refuse (__main__.OwnerObserverTests.test_malformed_discovery_and_object_path_refuse) ... ok
++test_manager_epoch_change_refuses (__main__.OwnerObserverTests.test_manager_epoch_change_refuses) ... ok
++test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found (__main__.OwnerObserverTests.test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found) ... ok
++test_single_target_helper_read_has_no_discovery (__main__.OwnerObserverTests.test_single_target_helper_read_has_no_discovery) ... ok
++test_timestamps_zero_infinity_and_finite (__main__.OwnerObserverTests.test_timestamps_zero_infinity_and_finite) ... ok
++test_wrong_native_type_refuses (__main__.OwnerObserverTests.test_wrong_native_type_refuses) ... ok
++
++----------------------------------------------------------------------
++Ran 21 tests in 0.017s
++
++OK
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/stdout.log
+new file mode 100644
+index 0000000..929ab5f
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/stdout.log
+@@ -0,0 +1 @@
++SYNTHETIC_BUS_ONLY tests=21 failures=0 errors=0 skipped=0
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/argv.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/argv.txt
+new file mode 100644
+index 0000000..3200d1d
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/argv.txt
+@@ -0,0 +1 @@
++setpriv --reuid=1001 --regid=1002 --groups=1002 --reset-env /usr/bin/env HOME=/srv/obs/home1001 PATH=/usr/bin:/bin /usr/bin/python3 -I -B scripts/friday-operator/test_native_owner_observer.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/identity.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/identity.txt
+new file mode 100644
+index 0000000..5cefec1
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/identity.txt
+@@ -0,0 +1 @@
++uid 1001 euid 1001 gid 1002 groups [1002] pw_dir /srv/obs/home1001 real /srv/obs/home1001 home_uid 1001
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/result.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/result.txt
+new file mode 100644
+index 0000000..a7b1d2a
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/result.txt
+@@ -0,0 +1 @@
++exit=1 elapsed=.607613037
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/source.sha b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/source.sha
+new file mode 100644
+index 0000000..24e0806
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/source.sha
+@@ -0,0 +1,2 @@
++df33666792729a6cd262bcc36e02f3ba33a21fc31c192798fe4614d7f19efb41  /srv/obs/before/scripts/friday-operator/test_native_owner_observer.py
++20e345f351c9377eb5d4cfdbbfcf18de4963292d6fe09c96d9f988431fc21c89  /srv/obs/before/scripts/friday-operator/native_systemd.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/stderr.log
+new file mode 100644
+index 0000000..4e3add8
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/stderr.log
+@@ -0,0 +1,110 @@
++test_absolute_unit_file_discovery_and_conflicts (__main__.OwnerObserverTests.test_absolute_unit_file_discovery_and_conflicts) ... ok
++test_actual_getters_share_nonloading_typed_observer (__main__.OwnerObserverTests.test_actual_getters_share_nonloading_typed_observer) ... ok
++test_c1_allowance_does_not_admit_another_unexpected_known_fragment (__main__.OwnerObserverTests.test_c1_allowance_does_not_admit_another_unexpected_known_fragment) ... ok
++test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness (__main__.OwnerObserverTests.test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness) ... ok
++test_c1_loaded_or_held_n_keeps_its_actual_typed_row (__main__.OwnerObserverTests.test_c1_loaded_or_held_n_keeps_its_actual_typed_row) ... ok
++test_c1_malformed_allowance_refuses (__main__.OwnerObserverTests.test_c1_malformed_allowance_refuses) ... ok
++test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance (__main__.OwnerObserverTests.test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance) ... FAIL
++test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) ... 
++  test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [legacy four-key payload] ... FAIL
++  test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [extra key] ... FAIL
++  test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [malformed allowance] ... FAIL
++  test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [allowance outside names] ... FAIL
++test_c1_validator_refuses_forged_absence_witness (__main__.OwnerObserverTests.test_c1_validator_refuses_forged_absence_witness) ... ok
++test_c1_without_allowance_or_with_wrong_path_still_refuses (__main__.OwnerObserverTests.test_c1_without_allowance_or_with_wrong_path_still_refuses) ... ok
++test_child_proof_validator_rejects_malformed_without_keyerror (__main__.OwnerObserverTests.test_child_proof_validator_rejects_malformed_without_keyerror) ... ok
++test_environment_is_returned_only_from_loaded_service_object (__main__.OwnerObserverTests.test_environment_is_returned_only_from_loaded_service_object) ... ok
++test_exact_typed_object_path_reads_and_nonloading_absence (__main__.OwnerObserverTests.test_exact_typed_object_path_reads_and_nonloading_absence) ... ok
++test_forged_not_found_row_with_environment_is_still_refused (__main__.OwnerObserverTests.test_forged_not_found_row_with_environment_is_still_refused) ... ok
++test_held_not_found_stub_passes_full_observation_and_validator (__main__.OwnerObserverTests.test_held_not_found_stub_passes_full_observation_and_validator) ... ok
++test_malformed_discovery_and_object_path_refuse (__main__.OwnerObserverTests.test_malformed_discovery_and_object_path_refuse) ... ok
++test_manager_epoch_change_refuses (__main__.OwnerObserverTests.test_manager_epoch_change_refuses) ... ok
++test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found (__main__.OwnerObserverTests.test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found) ... ok
++test_single_target_helper_read_has_no_discovery (__main__.OwnerObserverTests.test_single_target_helper_read_has_no_discovery) ... ok
++test_timestamps_zero_infinity_and_finite (__main__.OwnerObserverTests.test_timestamps_zero_infinity_and_finite) ... ok
++test_wrong_native_type_refuses (__main__.OwnerObserverTests.test_wrong_native_type_refuses) ... ok
++
++======================================================================
++FAIL: test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance (__main__.OwnerObserverTests.test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance)
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/srv/obs/before/scripts/friday-operator/test_native_owner_observer.py", line 274, in test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance
++    code,proof,made=self.dispatch({"names":[],"absent":{},"timeout":5},FakeBus())
++                    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "/srv/obs/before/scripts/friday-operator/test_native_owner_observer.py", line 247, in dispatch
++    self.assertTrue(account.pw_uid and os.getgroups()==[] and os.path.realpath(account.pw_dir)==account.pw_dir and
++    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++                    os.stat(account.pw_dir).st_uid==account.pw_uid,
++                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++                    "dispatch needs the documented non-root owner invocation (setpriv --clear-groups)")
++                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: False is not true : dispatch needs the documented non-root owner invocation (setpriv --clear-groups)
++
++======================================================================
++FAIL: test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [legacy four-key payload]
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/srv/obs/before/scripts/friday-operator/test_native_owner_observer.py", line 291, in test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus
++    code,data,made=self.dispatch(payload,self.absence_bus())
++                   ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "/srv/obs/before/scripts/friday-operator/test_native_owner_observer.py", line 247, in dispatch
++    self.assertTrue(account.pw_uid and os.getgroups()==[] and os.path.realpath(account.pw_dir)==account.pw_dir and
++    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++                    os.stat(account.pw_dir).st_uid==account.pw_uid,
++                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++                    "dispatch needs the documented non-root owner invocation (setpriv --clear-groups)")
++                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: False is not true : dispatch needs the documented non-root owner invocation (setpriv --clear-groups)
++
++======================================================================
++FAIL: test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [extra key]
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/srv/obs/before/scripts/friday-operator/test_native_owner_observer.py", line 291, in test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus
++    code,data,made=self.dispatch(payload,self.absence_bus())
++                   ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "/srv/obs/before/scripts/friday-operator/test_native_owner_observer.py", line 247, in dispatch
++    self.assertTrue(account.pw_uid and os.getgroups()==[] and os.path.realpath(account.pw_dir)==account.pw_dir and
++    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++                    os.stat(account.pw_dir).st_uid==account.pw_uid,
++                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++                    "dispatch needs the documented non-root owner invocation (setpriv --clear-groups)")
++                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: False is not true : dispatch needs the documented non-root owner invocation (setpriv --clear-groups)
++
++======================================================================
++FAIL: test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [malformed allowance]
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/srv/obs/before/scripts/friday-operator/test_native_owner_observer.py", line 291, in test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus
++    code,data,made=self.dispatch(payload,self.absence_bus())
++                   ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "/srv/obs/before/scripts/friday-operator/test_native_owner_observer.py", line 247, in dispatch
++    self.assertTrue(account.pw_uid and os.getgroups()==[] and os.path.realpath(account.pw_dir)==account.pw_dir and
++    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++                    os.stat(account.pw_dir).st_uid==account.pw_uid,
++                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++                    "dispatch needs the documented non-root owner invocation (setpriv --clear-groups)")
++                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: False is not true : dispatch needs the documented non-root owner invocation (setpriv --clear-groups)
++
++======================================================================
++FAIL: test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [allowance outside names]
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/srv/obs/before/scripts/friday-operator/test_native_owner_observer.py", line 291, in test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus
++    code,data,made=self.dispatch(payload,self.absence_bus())
++                   ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "/srv/obs/before/scripts/friday-operator/test_native_owner_observer.py", line 247, in dispatch
++    self.assertTrue(account.pw_uid and os.getgroups()==[] and os.path.realpath(account.pw_dir)==account.pw_dir and
++    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++                    os.stat(account.pw_dir).st_uid==account.pw_uid,
++                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++                    "dispatch needs the documented non-root owner invocation (setpriv --clear-groups)")
++                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: False is not true : dispatch needs the documented non-root owner invocation (setpriv --clear-groups)
++
++----------------------------------------------------------------------
++Ran 21 tests in 0.016s
++
++FAILED (failures=5)
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/stdout.log
+new file mode 100644
+index 0000000..24d1ad9
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/stdout.log
+@@ -0,0 +1 @@
++SYNTHETIC_BUS_ONLY tests=21 failures=5 errors=0 skipped=0
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/argv.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/argv.txt
+new file mode 100644
+index 0000000..347f1a7
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/argv.txt
+@@ -0,0 +1 @@
++setpriv --reuid=995 --regid=986 --groups=986 --reset-env /usr/bin/env HOME=/srv/obs/home995 PATH=/usr/bin:/bin /usr/bin/python3 -I -B scripts/friday-operator/test_native_owner_observer.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/identity.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/identity.txt
+new file mode 100644
+index 0000000..9e1b0e5
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/identity.txt
+@@ -0,0 +1 @@
++uid 995 euid 995 gid 986 groups [986] pw_dir /srv/obs/home995 real /srv/obs/home995 home_uid 995
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/result.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/result.txt
+new file mode 100644
+index 0000000..60d254d
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/result.txt
+@@ -0,0 +1 @@
++exit=1 elapsed=.324508889
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/source.sha b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/source.sha
+new file mode 100644
+index 0000000..24e0806
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/source.sha
+@@ -0,0 +1,2 @@
++df33666792729a6cd262bcc36e02f3ba33a21fc31c192798fe4614d7f19efb41  /srv/obs/before/scripts/friday-operator/test_native_owner_observer.py
++20e345f351c9377eb5d4cfdbbfcf18de4963292d6fe09c96d9f988431fc21c89  /srv/obs/before/scripts/friday-operator/native_systemd.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/stderr.log
+new file mode 100644
+index 0000000..3264c8e
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/stderr.log
+@@ -0,0 +1,110 @@
++test_absolute_unit_file_discovery_and_conflicts (__main__.OwnerObserverTests.test_absolute_unit_file_discovery_and_conflicts) ... ok
++test_actual_getters_share_nonloading_typed_observer (__main__.OwnerObserverTests.test_actual_getters_share_nonloading_typed_observer) ... ok
++test_c1_allowance_does_not_admit_another_unexpected_known_fragment (__main__.OwnerObserverTests.test_c1_allowance_does_not_admit_another_unexpected_known_fragment) ... ok
++test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness (__main__.OwnerObserverTests.test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness) ... ok
++test_c1_loaded_or_held_n_keeps_its_actual_typed_row (__main__.OwnerObserverTests.test_c1_loaded_or_held_n_keeps_its_actual_typed_row) ... ok
++test_c1_malformed_allowance_refuses (__main__.OwnerObserverTests.test_c1_malformed_allowance_refuses) ... ok
++test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance (__main__.OwnerObserverTests.test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance) ... FAIL
++test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) ... 
++  test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [legacy four-key payload] ... FAIL
++  test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [extra key] ... FAIL
++  test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [malformed allowance] ... FAIL
++  test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [allowance outside names] ... FAIL
++test_c1_validator_refuses_forged_absence_witness (__main__.OwnerObserverTests.test_c1_validator_refuses_forged_absence_witness) ... ok
++test_c1_without_allowance_or_with_wrong_path_still_refuses (__main__.OwnerObserverTests.test_c1_without_allowance_or_with_wrong_path_still_refuses) ... ok
++test_child_proof_validator_rejects_malformed_without_keyerror (__main__.OwnerObserverTests.test_child_proof_validator_rejects_malformed_without_keyerror) ... ok
++test_environment_is_returned_only_from_loaded_service_object (__main__.OwnerObserverTests.test_environment_is_returned_only_from_loaded_service_object) ... ok
++test_exact_typed_object_path_reads_and_nonloading_absence (__main__.OwnerObserverTests.test_exact_typed_object_path_reads_and_nonloading_absence) ... ok
++test_forged_not_found_row_with_environment_is_still_refused (__main__.OwnerObserverTests.test_forged_not_found_row_with_environment_is_still_refused) ... ok
++test_held_not_found_stub_passes_full_observation_and_validator (__main__.OwnerObserverTests.test_held_not_found_stub_passes_full_observation_and_validator) ... ok
++test_malformed_discovery_and_object_path_refuse (__main__.OwnerObserverTests.test_malformed_discovery_and_object_path_refuse) ... ok
++test_manager_epoch_change_refuses (__main__.OwnerObserverTests.test_manager_epoch_change_refuses) ... ok
++test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found (__main__.OwnerObserverTests.test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found) ... ok
++test_single_target_helper_read_has_no_discovery (__main__.OwnerObserverTests.test_single_target_helper_read_has_no_discovery) ... ok
++test_timestamps_zero_infinity_and_finite (__main__.OwnerObserverTests.test_timestamps_zero_infinity_and_finite) ... ok
++test_wrong_native_type_refuses (__main__.OwnerObserverTests.test_wrong_native_type_refuses) ... ok
++
++======================================================================
++FAIL: test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance (__main__.OwnerObserverTests.test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance)
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/srv/obs/before/scripts/friday-operator/test_native_owner_observer.py", line 274, in test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance
++    code,proof,made=self.dispatch({"names":[],"absent":{},"timeout":5},FakeBus())
++                    ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "/srv/obs/before/scripts/friday-operator/test_native_owner_observer.py", line 247, in dispatch
++    self.assertTrue(account.pw_uid and os.getgroups()==[] and os.path.realpath(account.pw_dir)==account.pw_dir and
++    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++                    os.stat(account.pw_dir).st_uid==account.pw_uid,
++                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++                    "dispatch needs the documented non-root owner invocation (setpriv --clear-groups)")
++                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: False is not true : dispatch needs the documented non-root owner invocation (setpriv --clear-groups)
++
++======================================================================
++FAIL: test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [legacy four-key payload]
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/srv/obs/before/scripts/friday-operator/test_native_owner_observer.py", line 291, in test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus
++    code,data,made=self.dispatch(payload,self.absence_bus())
++                   ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "/srv/obs/before/scripts/friday-operator/test_native_owner_observer.py", line 247, in dispatch
++    self.assertTrue(account.pw_uid and os.getgroups()==[] and os.path.realpath(account.pw_dir)==account.pw_dir and
++    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++                    os.stat(account.pw_dir).st_uid==account.pw_uid,
++                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++                    "dispatch needs the documented non-root owner invocation (setpriv --clear-groups)")
++                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: False is not true : dispatch needs the documented non-root owner invocation (setpriv --clear-groups)
++
++======================================================================
++FAIL: test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [extra key]
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/srv/obs/before/scripts/friday-operator/test_native_owner_observer.py", line 291, in test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus
++    code,data,made=self.dispatch(payload,self.absence_bus())
++                   ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "/srv/obs/before/scripts/friday-operator/test_native_owner_observer.py", line 247, in dispatch
++    self.assertTrue(account.pw_uid and os.getgroups()==[] and os.path.realpath(account.pw_dir)==account.pw_dir and
++    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++                    os.stat(account.pw_dir).st_uid==account.pw_uid,
++                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++                    "dispatch needs the documented non-root owner invocation (setpriv --clear-groups)")
++                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: False is not true : dispatch needs the documented non-root owner invocation (setpriv --clear-groups)
++
++======================================================================
++FAIL: test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [malformed allowance]
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/srv/obs/before/scripts/friday-operator/test_native_owner_observer.py", line 291, in test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus
++    code,data,made=self.dispatch(payload,self.absence_bus())
++                   ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "/srv/obs/before/scripts/friday-operator/test_native_owner_observer.py", line 247, in dispatch
++    self.assertTrue(account.pw_uid and os.getgroups()==[] and os.path.realpath(account.pw_dir)==account.pw_dir and
++    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++                    os.stat(account.pw_dir).st_uid==account.pw_uid,
++                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++                    "dispatch needs the documented non-root owner invocation (setpriv --clear-groups)")
++                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: False is not true : dispatch needs the documented non-root owner invocation (setpriv --clear-groups)
++
++======================================================================
++FAIL: test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [allowance outside names]
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/srv/obs/before/scripts/friday-operator/test_native_owner_observer.py", line 291, in test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus
++    code,data,made=self.dispatch(payload,self.absence_bus())
++                   ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "/srv/obs/before/scripts/friday-operator/test_native_owner_observer.py", line 247, in dispatch
++    self.assertTrue(account.pw_uid and os.getgroups()==[] and os.path.realpath(account.pw_dir)==account.pw_dir and
++    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++                    os.stat(account.pw_dir).st_uid==account.pw_uid,
++                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++                    "dispatch needs the documented non-root owner invocation (setpriv --clear-groups)")
++                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: False is not true : dispatch needs the documented non-root owner invocation (setpriv --clear-groups)
++
++----------------------------------------------------------------------
++Ran 21 tests in 0.009s
++
++FAILED (failures=5)
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/stdout.log
+new file mode 100644
+index 0000000..24d1ad9
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/stdout.log
+@@ -0,0 +1 @@
++SYNTHETIC_BUS_ONLY tests=21 failures=5 errors=0 skipped=0
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/argv.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/argv.txt
+new file mode 100644
+index 0000000..3200d1d
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/argv.txt
+@@ -0,0 +1 @@
++setpriv --reuid=1001 --regid=1002 --groups=1002 --reset-env /usr/bin/env HOME=/srv/obs/home1001 PATH=/usr/bin:/bin /usr/bin/python3 -I -B scripts/friday-operator/test_native_owner_observer.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/identity.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/identity.txt
+new file mode 100644
+index 0000000..5cefec1
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/identity.txt
+@@ -0,0 +1 @@
++uid 1001 euid 1001 gid 1002 groups [1002] pw_dir /srv/obs/home1001 real /srv/obs/home1001 home_uid 1001
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/result.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/result.txt
+new file mode 100644
+index 0000000..2081a5a
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/result.txt
+@@ -0,0 +1 @@
++exit=1 elapsed=.229712256
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/source.sha b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/source.sha
+new file mode 100644
+index 0000000..35984b6
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/source.sha
+@@ -0,0 +1,2 @@
++53680e149c7346e5cc159e0ce061afc5ec8e1b51c0681314dae701c52c92a733  /srv/obs/m-legacy4/scripts/friday-operator/test_native_owner_observer.py
++8b46e4cd771e85af52f468431e25a06cbbde254032aaa3e222a1618af508608d  /srv/obs/m-legacy4/scripts/friday-operator/native_systemd.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/stderr.log
+new file mode 100644
+index 0000000..6221800
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/stderr.log
+@@ -0,0 +1,61 @@
++test_absolute_unit_file_discovery_and_conflicts (__main__.OwnerObserverTests.test_absolute_unit_file_discovery_and_conflicts) ... ok
++test_actual_getters_share_nonloading_typed_observer (__main__.OwnerObserverTests.test_actual_getters_share_nonloading_typed_observer) ... ok
++test_c1_allowance_does_not_admit_another_unexpected_known_fragment (__main__.OwnerObserverTests.test_c1_allowance_does_not_admit_another_unexpected_known_fragment) ... ok
++test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness (__main__.OwnerObserverTests.test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness) ... ok
++test_c1_loaded_or_held_n_keeps_its_actual_typed_row (__main__.OwnerObserverTests.test_c1_loaded_or_held_n_keeps_its_actual_typed_row) ... ok
++test_c1_malformed_allowance_refuses (__main__.OwnerObserverTests.test_c1_malformed_allowance_refuses) ... ok
++test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance (__main__.OwnerObserverTests.test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance) ... ok
++test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) ... 
++  test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [legacy four-key payload] ... FAIL
++  test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [extra key] ... FAIL
++test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus) ... ok
++test_c1_validator_refuses_forged_absence_witness (__main__.OwnerObserverTests.test_c1_validator_refuses_forged_absence_witness) ... ok
++test_c1_without_allowance_or_with_wrong_path_still_refuses (__main__.OwnerObserverTests.test_c1_without_allowance_or_with_wrong_path_still_refuses) ... ok
++test_child_proof_validator_rejects_malformed_without_keyerror (__main__.OwnerObserverTests.test_child_proof_validator_rejects_malformed_without_keyerror) ... ok
++test_environment_is_returned_only_from_loaded_service_object (__main__.OwnerObserverTests.test_environment_is_returned_only_from_loaded_service_object) ... ok
++test_exact_typed_object_path_reads_and_nonloading_absence (__main__.OwnerObserverTests.test_exact_typed_object_path_reads_and_nonloading_absence) ... ok
++test_forged_not_found_row_with_environment_is_still_refused (__main__.OwnerObserverTests.test_forged_not_found_row_with_environment_is_still_refused) ... ok
++test_held_not_found_stub_passes_full_observation_and_validator (__main__.OwnerObserverTests.test_held_not_found_stub_passes_full_observation_and_validator) ... ok
++test_malformed_discovery_and_object_path_refuse (__main__.OwnerObserverTests.test_malformed_discovery_and_object_path_refuse) ... ok
++test_manager_epoch_change_refuses (__main__.OwnerObserverTests.test_manager_epoch_change_refuses) ... ok
++test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found (__main__.OwnerObserverTests.test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found) ... ok
++test_single_target_helper_read_has_no_discovery (__main__.OwnerObserverTests.test_single_target_helper_read_has_no_discovery) ... ok
++test_timestamps_zero_infinity_and_finite (__main__.OwnerObserverTests.test_timestamps_zero_infinity_and_finite) ... ok
++test_wrong_native_type_refuses (__main__.OwnerObserverTests.test_wrong_native_type_refuses) ... ok
++
++======================================================================
++FAIL: test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [legacy four-key payload]
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/srv/obs/m-legacy4/scripts/friday-operator/test_native_owner_observer.py", line 296, in test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus
++    self.assertEqual((code,data,made),(70,{"error":reason},[]))
++    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: Tuples differ: (70, {'error': 'UNIT_NOT_LOADED'}, [5]) != (70, {'error': 'BAD_INPUT'}, [])
++
++First differing element 1:
++{'error': 'UNIT_NOT_LOADED'}
++{'error': 'BAD_INPUT'}
++
++- (70, {'error': 'UNIT_NOT_LOADED'}, [5])
+++ (70, {'error': 'BAD_INPUT'}, [])
++
++======================================================================
++FAIL: test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [extra key]
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/srv/obs/m-legacy4/scripts/friday-operator/test_native_owner_observer.py", line 296, in test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus
++    self.assertEqual((code,data,made),(70,{"error":reason},[]))
++    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: Tuples differ: (70, {'error': 'UNIT_NOT_LOADED'}, [5]) != (70, {'error': 'BAD_INPUT'}, [])
++
++First differing element 1:
++{'error': 'UNIT_NOT_LOADED'}
++{'error': 'BAD_INPUT'}
++
++- (70, {'error': 'UNIT_NOT_LOADED'}, [5])
+++ (70, {'error': 'BAD_INPUT'}, [])
++
++----------------------------------------------------------------------
++Ran 22 tests in 0.018s
++
++FAILED (failures=2)
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/stdout.log
+new file mode 100644
+index 0000000..bd693b1
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/stdout.log
+@@ -0,0 +1 @@
++SYNTHETIC_BUS_AND_GROUP_FACTS tests=22 failures=2 errors=0 skipped=0
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/argv.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/argv.txt
+new file mode 100644
+index 0000000..3200d1d
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/argv.txt
+@@ -0,0 +1 @@
++setpriv --reuid=1001 --regid=1002 --groups=1002 --reset-env /usr/bin/env HOME=/srv/obs/home1001 PATH=/usr/bin:/bin /usr/bin/python3 -I -B scripts/friday-operator/test_native_owner_observer.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/identity.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/identity.txt
+new file mode 100644
+index 0000000..5cefec1
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/identity.txt
+@@ -0,0 +1 @@
++uid 1001 euid 1001 gid 1002 groups [1002] pw_dir /srv/obs/home1001 real /srv/obs/home1001 home_uid 1001
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/result.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/result.txt
+new file mode 100644
+index 0000000..d0613b9
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/result.txt
+@@ -0,0 +1 @@
++exit=1 elapsed=.247461932
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/source.sha b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/source.sha
+new file mode 100644
+index 0000000..d414bf4
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/source.sha
+@@ -0,0 +1,2 @@
++53680e149c7346e5cc159e0ce061afc5ec8e1b51c0681314dae701c52c92a733  /srv/obs/m-nogroupguard/scripts/friday-operator/test_native_owner_observer.py
++810a56d0baf77b5702c0626feba0213b18b53a18b7c946c718eb51c9896ed107  /srv/obs/m-nogroupguard/scripts/friday-operator/native_systemd.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/stderr.log
+new file mode 100644
+index 0000000..39665fa
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/stderr.log
+@@ -0,0 +1,75 @@
++test_absolute_unit_file_discovery_and_conflicts (__main__.OwnerObserverTests.test_absolute_unit_file_discovery_and_conflicts) ... ok
++test_actual_getters_share_nonloading_typed_observer (__main__.OwnerObserverTests.test_actual_getters_share_nonloading_typed_observer) ... ok
++test_c1_allowance_does_not_admit_another_unexpected_known_fragment (__main__.OwnerObserverTests.test_c1_allowance_does_not_admit_another_unexpected_known_fragment) ... ok
++test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness (__main__.OwnerObserverTests.test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness) ... ok
++test_c1_loaded_or_held_n_keeps_its_actual_typed_row (__main__.OwnerObserverTests.test_c1_loaded_or_held_n_keeps_its_actual_typed_row) ... ok
++test_c1_malformed_allowance_refuses (__main__.OwnerObserverTests.test_c1_malformed_allowance_refuses) ... ok
++test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance (__main__.OwnerObserverTests.test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance) ... ok
++test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) ... ok
++test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus) ... 
++  test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus) (groups=[1002]) ... FAIL
++  test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus) (groups=[0]) ... FAIL
++  test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus) (groups=[1002, 4242]) ... FAIL
++test_c1_validator_refuses_forged_absence_witness (__main__.OwnerObserverTests.test_c1_validator_refuses_forged_absence_witness) ... ok
++test_c1_without_allowance_or_with_wrong_path_still_refuses (__main__.OwnerObserverTests.test_c1_without_allowance_or_with_wrong_path_still_refuses) ... ok
++test_child_proof_validator_rejects_malformed_without_keyerror (__main__.OwnerObserverTests.test_child_proof_validator_rejects_malformed_without_keyerror) ... ok
++test_environment_is_returned_only_from_loaded_service_object (__main__.OwnerObserverTests.test_environment_is_returned_only_from_loaded_service_object) ... ok
++test_exact_typed_object_path_reads_and_nonloading_absence (__main__.OwnerObserverTests.test_exact_typed_object_path_reads_and_nonloading_absence) ... ok
++test_forged_not_found_row_with_environment_is_still_refused (__main__.OwnerObserverTests.test_forged_not_found_row_with_environment_is_still_refused) ... ok
++test_held_not_found_stub_passes_full_observation_and_validator (__main__.OwnerObserverTests.test_held_not_found_stub_passes_full_observation_and_validator) ... ok
++test_malformed_discovery_and_object_path_refuse (__main__.OwnerObserverTests.test_malformed_discovery_and_object_path_refuse) ... ok
++test_manager_epoch_change_refuses (__main__.OwnerObserverTests.test_manager_epoch_change_refuses) ... ok
++test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found (__main__.OwnerObserverTests.test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found) ... ok
++test_single_target_helper_read_has_no_discovery (__main__.OwnerObserverTests.test_single_target_helper_read_has_no_discovery) ... ok
++test_timestamps_zero_infinity_and_finite (__main__.OwnerObserverTests.test_timestamps_zero_infinity_and_finite) ... ok
++test_wrong_native_type_refuses (__main__.OwnerObserverTests.test_wrong_native_type_refuses) ... ok
++
++======================================================================
++FAIL: test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus) (groups=[1002])
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/srv/obs/m-nogroupguard/scripts/friday-operator/test_native_owner_observer.py", line 305, in test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus
++    self.assertEqual((code,data,made),(70,{"error":"PRIVILEGE_FAILURE"},[]))
++    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: Tuples differ: (0, {'schema': 'friday-native-owner-observ[1625 chars] [5]) != (70, {'error': 'PRIVILEGE_FAILURE'}, [])
++
++First differing element 0:
++0
++70
++
++Diff is 3380 characters long. Set self.maxDiff to None to see it.
++
++======================================================================
++FAIL: test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus) (groups=[0])
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/srv/obs/m-nogroupguard/scripts/friday-operator/test_native_owner_observer.py", line 305, in test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus
++    self.assertEqual((code,data,made),(70,{"error":"PRIVILEGE_FAILURE"},[]))
++    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: Tuples differ: (0, {'schema': 'friday-native-owner-observ[1625 chars] [5]) != (70, {'error': 'PRIVILEGE_FAILURE'}, [])
++
++First differing element 0:
++0
++70
++
++Diff is 3380 characters long. Set self.maxDiff to None to see it.
++
++======================================================================
++FAIL: test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus) (groups=[1002, 4242])
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/srv/obs/m-nogroupguard/scripts/friday-operator/test_native_owner_observer.py", line 305, in test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus
++    self.assertEqual((code,data,made),(70,{"error":"PRIVILEGE_FAILURE"},[]))
++    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: Tuples differ: (0, {'schema': 'friday-native-owner-observ[1625 chars] [5]) != (70, {'error': 'PRIVILEGE_FAILURE'}, [])
++
++First differing element 0:
++0
++70
++
++Diff is 3380 characters long. Set self.maxDiff to None to see it.
++
++----------------------------------------------------------------------
++Ran 22 tests in 0.022s
++
++FAILED (failures=3)
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/stdout.log
+new file mode 100644
+index 0000000..a64548b
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/stdout.log
+@@ -0,0 +1 @@
++SYNTHETIC_BUS_AND_GROUP_FACTS tests=22 failures=3 errors=0 skipped=0
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/argv.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/argv.txt
+new file mode 100644
+index 0000000..3200d1d
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/argv.txt
+@@ -0,0 +1 @@
++setpriv --reuid=1001 --regid=1002 --groups=1002 --reset-env /usr/bin/env HOME=/srv/obs/home1001 PATH=/usr/bin:/bin /usr/bin/python3 -I -B scripts/friday-operator/test_native_owner_observer.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/identity.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/identity.txt
+new file mode 100644
+index 0000000..5cefec1
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/identity.txt
+@@ -0,0 +1 @@
++uid 1001 euid 1001 gid 1002 groups [1002] pw_dir /srv/obs/home1001 real /srv/obs/home1001 home_uid 1001
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/result.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/result.txt
+new file mode 100644
+index 0000000..e0415fc
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/result.txt
+@@ -0,0 +1 @@
++exit=1 elapsed=.229739283
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/source.sha b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/source.sha
+new file mode 100644
+index 0000000..5741c9a
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/source.sha
+@@ -0,0 +1,2 @@
++7f267625ae33a1e9afdd88092fed5754b2b48458ed1ce0de3cc5077177506e1f  /srv/obs/m-noseam/scripts/friday-operator/test_native_owner_observer.py
++20e345f351c9377eb5d4cfdbbfcf18de4963292d6fe09c96d9f988431fc21c89  /srv/obs/m-noseam/scripts/friday-operator/native_systemd.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/stderr.log
+new file mode 100644
+index 0000000..412f17c
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/stderr.log
+@@ -0,0 +1,47 @@
++test_absolute_unit_file_discovery_and_conflicts (__main__.OwnerObserverTests.test_absolute_unit_file_discovery_and_conflicts) ... ok
++test_actual_getters_share_nonloading_typed_observer (__main__.OwnerObserverTests.test_actual_getters_share_nonloading_typed_observer) ... ok
++test_c1_allowance_does_not_admit_another_unexpected_known_fragment (__main__.OwnerObserverTests.test_c1_allowance_does_not_admit_another_unexpected_known_fragment) ... ok
++test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness (__main__.OwnerObserverTests.test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness) ... ok
++test_c1_loaded_or_held_n_keeps_its_actual_typed_row (__main__.OwnerObserverTests.test_c1_loaded_or_held_n_keeps_its_actual_typed_row) ... ok
++test_c1_malformed_allowance_refuses (__main__.OwnerObserverTests.test_c1_malformed_allowance_refuses) ... ok
++test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance (__main__.OwnerObserverTests.test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance) ... FAIL
++test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) ... ok
++test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus) ... ok
++test_c1_validator_refuses_forged_absence_witness (__main__.OwnerObserverTests.test_c1_validator_refuses_forged_absence_witness) ... ok
++test_c1_without_allowance_or_with_wrong_path_still_refuses (__main__.OwnerObserverTests.test_c1_without_allowance_or_with_wrong_path_still_refuses) ... ok
++test_child_proof_validator_rejects_malformed_without_keyerror (__main__.OwnerObserverTests.test_child_proof_validator_rejects_malformed_without_keyerror) ... ok
++test_environment_is_returned_only_from_loaded_service_object (__main__.OwnerObserverTests.test_environment_is_returned_only_from_loaded_service_object) ... ok
++test_exact_typed_object_path_reads_and_nonloading_absence (__main__.OwnerObserverTests.test_exact_typed_object_path_reads_and_nonloading_absence) ... ok
++test_forged_not_found_row_with_environment_is_still_refused (__main__.OwnerObserverTests.test_forged_not_found_row_with_environment_is_still_refused) ... ok
++test_held_not_found_stub_passes_full_observation_and_validator (__main__.OwnerObserverTests.test_held_not_found_stub_passes_full_observation_and_validator) ... ok
++test_malformed_discovery_and_object_path_refuse (__main__.OwnerObserverTests.test_malformed_discovery_and_object_path_refuse) ... ok
++test_manager_epoch_change_refuses (__main__.OwnerObserverTests.test_manager_epoch_change_refuses) ... ok
++test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found (__main__.OwnerObserverTests.test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found) ... ok
++test_single_target_helper_read_has_no_discovery (__main__.OwnerObserverTests.test_single_target_helper_read_has_no_discovery) ... ok
++test_timestamps_zero_infinity_and_finite (__main__.OwnerObserverTests.test_timestamps_zero_infinity_and_finite) ... ok
++test_wrong_native_type_refuses (__main__.OwnerObserverTests.test_wrong_native_type_refuses) ... ok
++
++======================================================================
++FAIL: test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance (__main__.OwnerObserverTests.test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance)
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/srv/obs/m-noseam/scripts/friday-operator/test_native_owner_observer.py", line 278, in test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance
++    self.assertEqual((code,len(made)),(0,1),proof)
++    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: Tuples differ: (70, 0) != (0, 1)
++
++First differing element 0:
++70
++0
++
++- (70, 0)
++?  -   ^
++
+++ (0, 1)
++?     ^
++ : {'error': 'PRIVILEGE_FAILURE'}
++
++----------------------------------------------------------------------
++Ran 22 tests in 0.019s
++
++FAILED (failures=1)
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/stdout.log
+new file mode 100644
+index 0000000..cf0c6b6
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/stdout.log
+@@ -0,0 +1 @@
++SYNTHETIC_BUS_AND_GROUP_FACTS tests=22 failures=1 errors=0 skipped=0
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/argv.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/argv.txt
+new file mode 100644
+index 0000000..3200d1d
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/argv.txt
+@@ -0,0 +1 @@
++setpriv --reuid=1001 --regid=1002 --groups=1002 --reset-env /usr/bin/env HOME=/srv/obs/home1001 PATH=/usr/bin:/bin /usr/bin/python3 -I -B scripts/friday-operator/test_native_owner_observer.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/identity.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/identity.txt
+new file mode 100644
+index 0000000..5cefec1
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/identity.txt
+@@ -0,0 +1 @@
++uid 1001 euid 1001 gid 1002 groups [1002] pw_dir /srv/obs/home1001 real /srv/obs/home1001 home_uid 1001
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/result.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/result.txt
+new file mode 100644
+index 0000000..31c4192
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/result.txt
+@@ -0,0 +1 @@
++exit=1 elapsed=.189204725
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/source.sha b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/source.sha
+new file mode 100644
+index 0000000..97b4d2c
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/source.sha
+@@ -0,0 +1,2 @@
++53680e149c7346e5cc159e0ce061afc5ec8e1b51c0681314dae701c52c92a733  /srv/obs/m-validate/scripts/friday-operator/test_native_owner_observer.py
++d24bc0c80a01291559bd7d7bf5dda894b0cb07f17e3badcd4025896abe4220f4  /srv/obs/m-validate/scripts/friday-operator/native_systemd.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/stderr.log
+new file mode 100644
+index 0000000..e37f667
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/stderr.log
+@@ -0,0 +1,132 @@
++test_absolute_unit_file_discovery_and_conflicts (__main__.OwnerObserverTests.test_absolute_unit_file_discovery_and_conflicts) ... ok
++test_actual_getters_share_nonloading_typed_observer (__main__.OwnerObserverTests.test_actual_getters_share_nonloading_typed_observer) ... ok
++test_c1_allowance_does_not_admit_another_unexpected_known_fragment (__main__.OwnerObserverTests.test_c1_allowance_does_not_admit_another_unexpected_known_fragment) ... ok
++test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness (__main__.OwnerObserverTests.test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness) ... ok
++test_c1_loaded_or_held_n_keeps_its_actual_typed_row (__main__.OwnerObserverTests.test_c1_loaded_or_held_n_keeps_its_actual_typed_row) ... ok
++test_c1_malformed_allowance_refuses (__main__.OwnerObserverTests.test_c1_malformed_allowance_refuses) ... ok
++test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance (__main__.OwnerObserverTests.test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance) ... FAIL
++test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) ... 
++  test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [malformed allowance] ... FAIL
++  test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [allowance outside names] ... FAIL
++test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus) ... 
++  test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus) (groups=[1002]) ... FAIL
++  test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus) (groups=[0]) ... FAIL
++  test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus) (groups=[1002, 4242]) ... FAIL
++test_c1_validator_refuses_forged_absence_witness (__main__.OwnerObserverTests.test_c1_validator_refuses_forged_absence_witness) ... ok
++test_c1_without_allowance_or_with_wrong_path_still_refuses (__main__.OwnerObserverTests.test_c1_without_allowance_or_with_wrong_path_still_refuses) ... ok
++test_child_proof_validator_rejects_malformed_without_keyerror (__main__.OwnerObserverTests.test_child_proof_validator_rejects_malformed_without_keyerror) ... ok
++test_environment_is_returned_only_from_loaded_service_object (__main__.OwnerObserverTests.test_environment_is_returned_only_from_loaded_service_object) ... ok
++test_exact_typed_object_path_reads_and_nonloading_absence (__main__.OwnerObserverTests.test_exact_typed_object_path_reads_and_nonloading_absence) ... ok
++test_forged_not_found_row_with_environment_is_still_refused (__main__.OwnerObserverTests.test_forged_not_found_row_with_environment_is_still_refused) ... ok
++test_held_not_found_stub_passes_full_observation_and_validator (__main__.OwnerObserverTests.test_held_not_found_stub_passes_full_observation_and_validator) ... ok
++test_malformed_discovery_and_object_path_refuse (__main__.OwnerObserverTests.test_malformed_discovery_and_object_path_refuse) ... ok
++test_manager_epoch_change_refuses (__main__.OwnerObserverTests.test_manager_epoch_change_refuses) ... ok
++test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found (__main__.OwnerObserverTests.test_nosuchunit_with_on_disk_fragment_is_not_fabricated_as_not_found) ... ok
++test_single_target_helper_read_has_no_discovery (__main__.OwnerObserverTests.test_single_target_helper_read_has_no_discovery) ... ok
++test_timestamps_zero_infinity_and_finite (__main__.OwnerObserverTests.test_timestamps_zero_infinity_and_finite) ... ok
++test_wrong_native_type_refuses (__main__.OwnerObserverTests.test_wrong_native_type_refuses) ... ok
++
++======================================================================
++FAIL: test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance (__main__.OwnerObserverTests.test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance)
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/srv/obs/m-validate/scripts/friday-operator/test_native_owner_observer.py", line 279, in test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance
++    self.assertEqual((code,len(made)),(0,1),proof)
++    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: Tuples differ: (70, 0) != (0, 1)
++
++First differing element 0:
++70
++0
++
++- (70, 0)
++?  -   ^
++
+++ (0, 1)
++?     ^
++ : {'error': 'BAD_HOME'}
++
++======================================================================
++FAIL: test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [malformed allowance]
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/srv/obs/m-validate/scripts/friday-operator/test_native_owner_observer.py", line 296, in test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus
++    self.assertEqual((code,data,made),(70,{"error":reason},[]))
++    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: Tuples differ: (70, {'error': 'BAD_HOME'}, []) != (70, {'error': 'SYSTEMD_OBSERVER_INVALID'}, [])
++
++First differing element 1:
++{'error': 'BAD_HOME'}
++{'error': 'SYSTEMD_OBSERVER_INVALID'}
++
++- (70, {'error': 'BAD_HOME'}, [])
+++ (70, {'error': 'SYSTEMD_OBSERVER_INVALID'}, [])
++
++======================================================================
++FAIL: test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus) [allowance outside names]
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/srv/obs/m-validate/scripts/friday-operator/test_native_owner_observer.py", line 296, in test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus
++    self.assertEqual((code,data,made),(70,{"error":reason},[]))
++    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: Tuples differ: (70, {'error': 'BAD_HOME'}, []) != (70, {'error': 'SYSTEMD_OBSERVER_INVALID'}, [])
++
++First differing element 1:
++{'error': 'BAD_HOME'}
++{'error': 'SYSTEMD_OBSERVER_INVALID'}
++
++- (70, {'error': 'BAD_HOME'}, [])
+++ (70, {'error': 'SYSTEMD_OBSERVER_INVALID'}, [])
++
++======================================================================
++FAIL: test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus) (groups=[1002])
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/srv/obs/m-validate/scripts/friday-operator/test_native_owner_observer.py", line 305, in test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus
++    self.assertEqual((code,data,made),(70,{"error":"PRIVILEGE_FAILURE"},[]))
++    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: Tuples differ: (70, {'error': 'BAD_HOME'}, []) != (70, {'error': 'PRIVILEGE_FAILURE'}, [])
++
++First differing element 1:
++{'error': 'BAD_HOME'}
++{'error': 'PRIVILEGE_FAILURE'}
++
++- (70, {'error': 'BAD_HOME'}, [])
+++ (70, {'error': 'PRIVILEGE_FAILURE'}, [])
++
++======================================================================
++FAIL: test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus) (groups=[0])
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/srv/obs/m-validate/scripts/friday-operator/test_native_owner_observer.py", line 305, in test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus
++    self.assertEqual((code,data,made),(70,{"error":"PRIVILEGE_FAILURE"},[]))
++    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: Tuples differ: (70, {'error': 'BAD_HOME'}, []) != (70, {'error': 'PRIVILEGE_FAILURE'}, [])
++
++First differing element 1:
++{'error': 'BAD_HOME'}
++{'error': 'PRIVILEGE_FAILURE'}
++
++- (70, {'error': 'BAD_HOME'}, [])
+++ (70, {'error': 'PRIVILEGE_FAILURE'}, [])
++
++======================================================================
++FAIL: test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus (__main__.OwnerObserverTests.test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus) (groups=[1002, 4242])
++----------------------------------------------------------------------
++Traceback (most recent call last):
++  File "/srv/obs/m-validate/scripts/friday-operator/test_native_owner_observer.py", line 305, in test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus
++    self.assertEqual((code,data,made),(70,{"error":"PRIVILEGE_FAILURE"},[]))
++    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++AssertionError: Tuples differ: (70, {'error': 'BAD_HOME'}, []) != (70, {'error': 'PRIVILEGE_FAILURE'}, [])
++
++First differing element 1:
++{'error': 'BAD_HOME'}
++{'error': 'PRIVILEGE_FAILURE'}
++
++- (70, {'error': 'BAD_HOME'}, [])
+++ (70, {'error': 'PRIVILEGE_FAILURE'}, [])
++
++----------------------------------------------------------------------
++Ran 22 tests in 0.017s
++
++FAILED (failures=6)
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/stdout.log
+new file mode 100644
+index 0000000..1054269
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/stdout.log
+@@ -0,0 +1 @@
++SYNTHETIC_BUS_AND_GROUP_FACTS tests=22 failures=6 errors=0 skipped=0
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/identity-files-after.sha b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/identity-files-after.sha
+new file mode 100644
+index 0000000..002f1a1
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/identity-files-after.sha
+@@ -0,0 +1,2 @@
++3973ec16e536800fd22c402084afb404ba2b2085c949666f59d78127990b8bd6  /etc/passwd
++9f2a96ae8dcb9097fd62215eb5f8c9cba42e4a79d92c5e5a2b11a4700fdddaf3  /etc/group
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/identity-files-before.sha b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/identity-files-before.sha
+new file mode 100644
+index 0000000..002f1a1
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/identity-files-before.sha
+@@ -0,0 +1,2 @@
++3973ec16e536800fd22c402084afb404ba2b2085c949666f59d78127990b8bd6  /etc/passwd
++9f2a96ae8dcb9097fd62215eb5f8c9cba42e4a79d92c5e5a2b11a4700fdddaf3  /etc/group
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/mutants/m-legacy4.native_systemd.diff b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/mutants/m-legacy4.native_systemd.diff
+new file mode 100644
+index 0000000..b012edc
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/mutants/m-legacy4.native_systemd.diff
+@@ -0,0 +1,12 @@
++--- /srv/obs/after/scripts/friday-operator/native_systemd.py	2026-10-22 11:14:22.000000000 +0000
+++++ /srv/obs/m-legacy4/scripts/friday-operator/native_systemd.py	2026-10-22 11:24:19.839127149 +0000
++@@ -4480,7 +4480,8 @@
++             _reference_payload(p)
++             return _reference_child(p, sys.argv[2], source_fd)
++         if observer:
++-            if type(p) is not dict or set(p)!={"owner","home","names","absent","timeout"}:_fail("BAD_INPUT")
+++            if type(p) is not dict or not {"owner","home","names","timeout"}<=set(p):_fail("BAD_INPUT")
+++            p.setdefault("absent",{})
++             dummy={k:"" for k in PROPS};_validate(p["owner"],p["home"],"StartUnit","observer.timer",dummy,p["timeout"])
++             if p["home"]!=pwd.getpwnam(p["owner"]["name"]).pw_dir:_fail("BAD_HOME")
++             if type(p["names"]) is not list or any(type(n) is not str or not _MANAGED_UNIT.fullmatch(n) for n in p["names"]):_fail("BAD_INPUT")
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/mutants/m-nogroupguard.native_systemd.diff b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/mutants/m-nogroupguard.native_systemd.diff
+new file mode 100644
+index 0000000..e4d7467
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/mutants/m-nogroupguard.native_systemd.diff
+@@ -0,0 +1,11 @@
++--- /srv/obs/after/scripts/friday-operator/native_systemd.py	2026-10-22 11:14:22.000000000 +0000
+++++ /srv/obs/m-nogroupguard/scripts/friday-operator/native_systemd.py	2026-10-22 11:24:19.837360078 +0000
++@@ -2543,7 +2543,7 @@
++     expected={"HOME":payload["home"],"USER":owner["name"],"LOGNAME":owner["name"],"PATH":"/usr/bin:/bin",
++               "LANG":"C.UTF-8","LC_ALL":"C.UTF-8","XDG_RUNTIME_DIR":"/run/user/%d"%owner["uid"],
++               "DBUS_SESSION_BUS_ADDRESS":"unix:path=/run/user/%d/bus"%owner["uid"]}
++-    if (os.getuid(),os.geteuid(),os.getgid(),os.getegid())!=(owner["uid"],owner["uid"],owner["gid"],owner["gid"]) or os.getgroups() or dict(os.environ)!=expected:
+++    if (os.getuid(),os.geteuid(),os.getgid(),os.getegid())!=(owner["uid"],owner["uid"],owner["gid"],owner["gid"]) or dict(os.environ)!=expected:
++         _fail("PRIVILEGE_FAILURE")
++     bus=_ObserverBus(payload["timeout"])
++     try:proof=_canonical_observation(bus,payload["names"],payload["absent"])
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/mutants/m-noseam.test.diff b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/mutants/m-noseam.test.diff
+new file mode 100644
+index 0000000..57e0997
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/mutants/m-noseam.test.diff
+@@ -0,0 +1,10 @@
++--- /srv/obs/after/scripts/friday-operator/test_native_owner_observer.py	2026-10-22 11:24:56.177937233 +0000
+++++ /srv/obs/m-noseam/scripts/friday-operator/test_native_owner_observer.py	2026-10-22 11:24:56.263678266 +0000
++@@ -264,7 +264,6 @@
++             with mock.patch.object(systemd.sys,"argv",["/proc/self/fd/%d"%fd,"--sealed-observer-child",sha]), \
++                  mock.patch.object(systemd.sys,"stdin",stdin),mock.patch.object(systemd.sys,"stdout",out), \
++                  mock.patch.object(systemd,"_ObserverBus",side_effect=factory), \
++-                 mock.patch.object(systemd.os,"getgroups",return_value=list(groups)), \
++                  mock.patch.dict(os.environ,env,clear=True):
++                 code=systemd._main()
++         finally:os.close(fd)
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/mutants/m-validate.native_systemd.diff b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/mutants/m-validate.native_systemd.diff
+new file mode 100644
+index 0000000..49690ce
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/mutants/m-validate.native_systemd.diff
+@@ -0,0 +1,11 @@
++--- /srv/obs/after/scripts/friday-operator/native_systemd.py	2026-10-22 11:14:22.000000000 +0000
+++++ /srv/obs/m-validate/scripts/friday-operator/native_systemd.py	2026-10-22 11:24:31.622315687 +0000
++@@ -4482,7 +4482,7 @@
++         if observer:
++             if type(p) is not dict or set(p)!={"owner","home","names","absent","timeout"}:_fail("BAD_INPUT")
++             dummy={k:"" for k in PROPS};_validate(p["owner"],p["home"],"StartUnit","observer.timer",dummy,p["timeout"])
++-            if p["home"]!=pwd.getpwnam(p["owner"]["name"]).pw_dir:_fail("BAD_HOME")
+++            _fail("BAD_HOME")
++             if type(p["names"]) is not list or any(type(n) is not str or not _MANAGED_UNIT.fullmatch(n) for n in p["names"]):_fail("BAD_INPUT")
++             _absent_allowance(p["absent"],p["names"])
++             data=_observer_child(p,sys.argv[2])
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/run.sh b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/run.sh
+new file mode 100755
+index 0000000..eaa1606
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/run.sh
+@@ -0,0 +1,12 @@
++#!/bin/bash
++# run.sh <label> <tree> <uid> <gid> <groups-mode: inherit|clear>
++L=$1; T=/srv/obs/$2; U=$3; G=$4; M=$5; O=/srv/obs/out/$L; mkdir -p $O
++H=$(getent passwd $U | cut -d: -f6)
++if [ $M = clear ]; then GR=--clear-groups; else GR=--groups=$G; fi
++ARGV="setpriv --reuid=$U --regid=$G $GR --reset-env /usr/bin/env HOME=$H PATH=/usr/bin:/bin /usr/bin/python3 -I -B scripts/friday-operator/test_native_owner_observer.py"
++echo "$ARGV" > $O/argv.txt
++(cd $T && setpriv --reuid=$U --regid=$G $GR --reset-env /usr/bin/env HOME=$H PATH=/usr/bin:/bin /usr/bin/python3 -I -B -c 'import os,pwd;a=pwd.getpwuid(os.getuid());print("uid",os.getuid(),"euid",os.geteuid(),"gid",os.getgid(),"groups",os.getgroups(),"pw_dir",a.pw_dir,"real",os.path.realpath(a.pw_dir),"home_uid",os.stat(a.pw_dir).st_uid)') > $O/identity.txt
++s=$(date +%s.%N); (cd $T && $ARGV > $O/stdout.log 2> $O/stderr.log); rc=$?; e=$(date +%s.%N)
++echo "exit=$rc elapsed=$(echo "$e-$s"|bc)" > $O/result.txt
++sha256sum $T/scripts/friday-operator/test_native_owner_observer.py $T/scripts/friday-operator/native_systemd.py > $O/source.sha
++echo "$L: $(cat $O/result.txt) | $(tail -1 $O/stdout.log) | $(grep -E '^(Ran|OK|FAILED)' $O/stderr.log | tr '\n' ' ')"
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/test-accounts.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/test-accounts.txt
+new file mode 100644
+index 0000000..2c4c515
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/test-accounts.txt
+@@ -0,0 +1,2 @@
++ciu:x:1001:1002::/srv/obs/home1001:/bin/sh
++ci995:x:995:986::/srv/obs/home995:/bin/sh
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/test-vs-19d.patch b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/test-vs-19d.patch
+new file mode 100644
+index 0000000..0a65b30
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/test-vs-19d.patch
+@@ -0,0 +1,61 @@
++diff --git a/scripts/friday-operator/test_native_owner_observer.py b/scripts/friday-operator/test_native_owner_observer.py
++index 234a2e5..f01cfc0 100644
++--- a/scripts/friday-operator/test_native_owner_observer.py
+++++ b/scripts/friday-operator/test_native_owner_observer.py
++@@ -237,16 +237,19 @@ class OwnerObserverTests(unittest.TestCase):
++                 self.validate(forged,[self.N],{self.N:self.NPATH})
++ 
++     # ---- C1-1: the REAL sealed-child dispatch (_main --sealed-observer-child) ----
++-    def dispatch(self, payload, bus):
+++    def dispatch(self, payload, bus, groups=()):
++         """Run the real child entry in-process: memfd source + SHA check, stdin
++-        payload, the _main observer schema gate, _observer_child's uid/gid/
++-        groups/environment check and the parent validator.  Only _ObserverBus
++-        is replaced (SYNTHETIC bus); nothing is spawned or loaded."""
+++        payload, the _main observer schema gate (incl. the strict account/home
+++        validation), _observer_child's uid/gid/groups/environment check and the
+++        parent validator.  SYNTHETIC_BUS_AND_GROUP_FACTS: _ObserverBus and the
+++        child's supplementary group list (``groups``, default empty) are explicit
+++        unit inputs; uid/gid, pwd and the physical home stay the real process
+++        facts.  Nothing is spawned or loaded; kernel groups are not cleared."""
++         import io, json, pwd
++         account=pwd.getpwuid(os.getuid())
++-        self.assertTrue(account.pw_uid and os.getgroups()==[] and os.path.realpath(account.pw_dir)==account.pw_dir and
+++        self.assertTrue(account.pw_uid and os.path.realpath(account.pw_dir)==account.pw_dir and
++                         os.stat(account.pw_dir).st_uid==account.pw_uid,
++-                        "dispatch needs the documented non-root owner invocation (setpriv --clear-groups)")
+++                        "dispatch needs a non-root owner with its own physical home")
++         owner={"name":account.pw_name,"uid":account.pw_uid,"gid":account.pw_gid}
++         payload=dict(payload,owner=owner,home=account.pw_dir)
++         source=systemd._source_bytes();sha=systemd.hashlib.sha256(source).hexdigest()
++@@ -261,6 +264,7 @@ class OwnerObserverTests(unittest.TestCase):
++             with mock.patch.object(systemd.sys,"argv",["/proc/self/fd/%d"%fd,"--sealed-observer-child",sha]), \
++                  mock.patch.object(systemd.sys,"stdin",stdin),mock.patch.object(systemd.sys,"stdout",out), \
++                  mock.patch.object(systemd,"_ObserverBus",side_effect=factory), \
+++                 mock.patch.object(systemd.os,"getgroups",return_value=list(groups)), \
++                  mock.patch.dict(os.environ,env,clear=True):
++                 code=systemd._main()
++         finally:os.close(fd)
++@@ -291,6 +295,15 @@ class OwnerObserverTests(unittest.TestCase):
++                 code,data,made=self.dispatch(payload,self.absence_bus())
++                 self.assertEqual((code,data,made),(70,{"error":reason},[]))
++ 
+++    def test_c1_sealed_dispatch_refuses_supplementary_groups_before_any_bus(self):
+++        # SYNTHETIC group facts through the same real _main: any supplementary
+++        # group is PRIVILEGE_FAILURE before the bus is created.
+++        account=__import__("pwd").getpwuid(os.getuid())
+++        for groups in ([account.pw_gid],[0],[account.pw_gid,4242]):
+++            with self.subTest(groups=groups):
+++                code,data,made=self.dispatch({"names":[],"absent":{},"timeout":5},FakeBus(),groups)
+++                self.assertEqual((code,data,made),(70,{"error":"PRIVILEGE_FAILURE"},[]))
+++
++     def test_child_proof_validator_rejects_malformed_without_keyerror(self):
++         with self.assertRaisesRegex(systemd.Refused,"CHILD_FAILURE"):
++             systemd._validate_observer_proof({"schema":"bad"},[],{"uid":1,"gid":1},"a"*64,2,3)
++@@ -301,5 +314,5 @@ class OwnerObserverTests(unittest.TestCase):
++ 
++ if __name__=="__main__":
++     result=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(OwnerObserverTests))
++-    print("SYNTHETIC_BUS_ONLY tests=%d failures=%d errors=%d skipped=%d"%(result.testsRun,len(result.failures),len(result.errors),len(result.skipped)))
+++    print("SYNTHETIC_BUS_AND_GROUP_FACTS tests=%d failures=%d errors=%d skipped=%d"%(result.testsRun,len(result.failures),len(result.errors),len(result.skipped)))
++     raise SystemExit(not result.wasSuccessful())
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/tree-after.sha b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/tree-after.sha
+new file mode 100644
+index 0000000..e89a4ea
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/tree-after.sha
+@@ -0,0 +1,63 @@
++482e63fe3a0d2679ac463b0dc5b3344839982c610ae70407b65977cd8f34a14a  scripts/friday-operator/.gitattributes
++efa781186182c63a8f0948a3a345e641ea7be07b317e7922872e385ef2ddb3f2  scripts/friday-operator/.gitignore
++a65b83901e223d92577a294040893c09fe0282f3e8bb873060a77c72f18833e1  scripts/friday-operator/NATIVE-INTEGRATION.md
++796cbfcbfdf48c2fc0261d358e7e9f5b9ff051595bda0f90eb9af3643cc2a66c  scripts/friday-operator/NATIVE-PHASE-VECTORS.json
++0a551f8394be80c85f606c287dba80b18659acafae21a082a52f71329263f636  scripts/friday-operator/NATIVE-SOURCE.json
++e62a6b3d13ad1f540b5f2097179b41b94369264b9f10984596b7ebc2036d8db9  scripts/friday-operator/NATIVE-VALIDATION.md
++118da92dcf0528e1eea9824b27e103aa00b8bfbdd323bb1bd0381a5318751512  scripts/friday-operator/README.md
++6e78ef808967fe42da09103ed62b2f7b7bfbc86ec1f545231380517afdc0efae  scripts/friday-operator/SOURCE.json
++ce844b95c67a3dd2840115038edfd137d35847930c52b43393dee63c370374e6  scripts/friday-operator/native_adapter.py
++f6916b61ea18279d1247f5624cc1c0325f46f49eb92439cc9ac703994535f47d  scripts/friday-operator/native_capture.py
++001ab9274bd9900d328248c604b2411f8762edae93888b2f7d5790aad593369a  scripts/friday-operator/native_entry.py
++20e345f351c9377eb5d4cfdbbfcf18de4963292d6fe09c96d9f988431fc21c89  scripts/friday-operator/native_systemd.py
++9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e  scripts/friday-operator/native_transaction.py
++a8ab76059ee7192b85d708d0e00b6ba70c31a2587eecdc8f9187474964e74b4d  scripts/friday-operator/native_trust.py
++4b41572ed27104b9956a5c9d3d607126b1de9a4bf8e803a02450685260f2e7b6  scripts/friday-operator/run-checks.py
++8dd198b2bfadf6c94ad664a6fc8d2e111bd6dcbcfb57f1577c191439bfa8da84  scripts/friday-operator/source/cards-r7-owner-deploy/lease.py
++3d8e255fb4208b291e483470adfbc83812a17a91a2ab2d00e90bdfdcd8251402  scripts/friday-operator/source/friday-r13-operator/friday_operator.py
++90e169955a36cb58f1ee7f57db5c6597219de2ed77b3978daa6c0d0278445b29  scripts/friday-operator/source/friday-r13-operator/offline_preservation.py
++2763e6785bdf6b8efa5721f8e1fd5bc414d64a8b70a7b3ced07bdd9f553bd3c2  scripts/friday-operator/source/friday-r14-collector/native_collector.py
++38ccc822c6d3f48e98add2dad6a655500931c12740a4b3895cd696ef11f32ae2  scripts/friday-operator/source/friday-r14-collector/test_collector.py
++03a2d8b21e04ab05f1ec6aa425a6b41ce8f9d562f1d747e5df955133760bb800  scripts/friday-operator/source/friday-r15-bridge/capture_guard.py
++750dd861686674418d039fb070ac693fbaa6a6d7930e440087ee9421339fc4cc  scripts/friday-operator/source/friday-r15-runtime/runtime.py
++88e660c69ddf313b670818fb1324b4f2076bbac264cd4b82c60e9ec68b4af820  scripts/friday-operator/source/friday-r16-git/git_trust.py
++491420c675570aa034d9eb6d9251dc12baa7eba0777777f8ab397dceb0170b3f  scripts/friday-operator/source/friday-r17-git-r2/routes.py
++f752b31f1fa5b4f62adc236a5053c9ff25b33d5fd70d4fd008cb60d56bd15df1  scripts/friday-operator/source/friday-r17-lease/coordinator.py
++63627696e8df78b9fb7097af6dd488bc6767e0c0f605620896b1fbb4359faeb2  scripts/friday-operator/source/friday-r17-lease/lease_owned.py
++a979cdbfec960990c18e12c5ed054634b9e5aa6a6f8ffe9f23048d920b80646f  scripts/friday-operator/source/friday-r17-phase-r3/adapter.py
++48f841b09cdf28f72fc4ebc9c93779cf14ea15ef2b6d1f489daff67cb75db538  scripts/friday-operator/source/friday-r17-phase/adapter.py
++ad49c14725bd47c7303234f9cd355b656623603089d7b7915fed45f92b7caceb  scripts/friday-operator/source/friday-r17-phase/journal.py
++7f2033de7ed83e44d8e2a28c9a26503ffa65c1c8c258e5c2b65aab9163645e95  scripts/friday-operator/source/friday-r17-phase/native_collector.py
++7c6a399ab4cf8595919e5358a0c1c4fde421a9ba5e2741c323e1324cbee5a019  scripts/friday-operator/source/friday-r17-phase/test_transaction.py
++8f98d104a5b6a961ec2b9dd11e3f21610a3058c971fb35426c95bcac627a3651  scripts/friday-operator/source/friday-r18-caller/support.py
++025842d91bf97d5988c2d30aca145e66717cb8051885298419cdb323939abf3f  scripts/friday-operator/source/friday-r18-composed/caller.py
++5f97945a85ceeee24f868f795f49ceac4cb1cdf27250d3a86ba9302ed698d064  scripts/friday-operator/source/friday-r18-composed/journal_delta.py
++e6c3bea7ddf8673d9be385e3bf1c263d1ab3b5b37341ec85a194fdce1bf91882  scripts/friday-operator/source/friday-r18-composed/test_binding.py
++bbca11e8b66e709c42fa4f517ee71d77fbd54f01e954fbda3f0f51166aeb78a8  scripts/friday-operator/source/friday-r18-composed/test_transaction.py
++0a7592c91151591f7caa69a94a1d30fa3c0db8e0fef2b6d84aa532c6c1969068  scripts/friday-operator/source/friday-r18-composed/world.py
++38e2d62d2fafc3e663fd428249431b68ac2198036cf836a6dec0a3183b930eb6  scripts/friday-operator/source/friday-r18-gates/release_gate.py
++bac5e83740ce8b8197c677808f2d06e8cef119cc05ac1e2bf31f7ef966748826  scripts/friday-operator/source/friday-r18-gates/test_current_anchors.py
++2efead8190b07071296d3af6cd7cf0314385e558d0b57dfbd9f7b2933883494a  scripts/friday-operator/source/friday-r18-gates/test_fixture_delta.py
++0f94ee598d5cfe6fb75deb09365144c6573df4b29a6f0c0a30909d48793a2158  scripts/friday-operator/source/friday-r18-gates/test_release_gate_original.py
++3b7a56180517611ffc2463479d3cf5248da4952a578ba14c23b827b5d2198e9b  scripts/friday-operator/source/friday-r18-paths/fixture_fixed.py
++b240d6afd3a370b80ffce84ecb9265d8238faaeb7d94f9a16510b0aa0013231a  scripts/friday-operator/source/friday-r18-paths/journal.py
++590dc1aace7962aa8f6161c829134fad4e005b77f3cf5b91b4a1208c937abe92  scripts/friday-operator/test_native_adapter.py
++3c3c004e2837307f08b1a106f4c621270458700257fbfaad7610c0193db7d55f  scripts/friday-operator/test_native_backup_streaming.py
++8cdb43deeb1a8afa56f98841fe604b063972f4dc5972a7b64c86c7129a6b8dfa  scripts/friday-operator/test_native_capture.py
++5aba61fe30ae6d7de748d425f9b32fe610ff2f9f2dd19b3538ff739515a85782  scripts/friday-operator/test_native_ci.py
++bb1ee401e6eab6d88c30baa810a1f768435fb30709898a47ba0eea21e41ae630  scripts/friday-operator/test_native_ff_canonical.py
++b22cae443cc64e8c710fb171bd1f52017265c735920964c7a421d68afdfc3446  scripts/friday-operator/test_native_git_ff.py
++efac951d4ea8f04fe20b05e63e2a677691212eb027191f2a1dcff45c61168c19  scripts/friday-operator/test_native_git_undo.py
++40f1d6892868962d866920b49b99e75a0eb33eab0c13b693b9dbbb44b78776b5  scripts/friday-operator/test_native_manager.py
++68b3b3b00eed2e7285657eab595025b4fec02e1e7f9d1d058cafe4679a0bb974  scripts/friday-operator/test_native_marker_git.py
++36b940e15ecb2ec9edc3865106ca58cf8c3a214f2f840a636c9bf542e01f2dd5  scripts/friday-operator/test_native_owned_lease.py
++53680e149c7346e5cc159e0ce061afc5ec8e1b51c0681314dae701c52c92a733  scripts/friday-operator/test_native_owner_observer.py
++dab370c8a8ba84ac905bb51c5620c9883def2693d57f06c6d27c65f98772d325  scripts/friday-operator/test_native_reload_backend.py
++45e6d3734b7ca798045a6d4365e7a5a43f0f0a8a1c2709f6a4509c626c4491c7  scripts/friday-operator/test_native_restore_canonical.py
++c7eae2a55f7e5fbfb1c0736d2452a7d2baac5c62b51feb2e35a432cda93ace99  scripts/friday-operator/test_native_retire_activation.py
++509c890c4812f3452438a55f64b4edde845c43942fa28e22cf3cdad409bd6a56  scripts/friday-operator/test_native_systemd.py
++409bf8e7435b23691e6552d35d7376c69120fc3631f1c92fcd30d9b8c82c61b1  scripts/friday-operator/test_native_transaction.py
++f33f5bd33e3210079286116ce05dab5ab5fdfa3be260f649c36f5b9f2b17ec8e  scripts/friday-operator/test_native_trust.py
++b17bf0a8466b71d9ddbc7328dcce56f0afec24bac34ba0c92d5d49e0859e80a4  scripts/friday-operator/test_native_typed_restore_canonical.py
++c613691bd2eb1be11f8073f7a6a08e40a120490c4e51841f820b0647d91a225a  scripts/friday-operator/test_native_unit_load.py
++a56d072334bf27cf66e6a5a5df9580d48c5d09d2c3a208efb9634fabb5cb18ed  scripts/friday-operator/test_native_unit_reference.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/tree-before.sha b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/tree-before.sha
+new file mode 100644
+index 0000000..bf336e7
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/tree-before.sha
+@@ -0,0 +1,63 @@
++482e63fe3a0d2679ac463b0dc5b3344839982c610ae70407b65977cd8f34a14a  scripts/friday-operator/.gitattributes
++efa781186182c63a8f0948a3a345e641ea7be07b317e7922872e385ef2ddb3f2  scripts/friday-operator/.gitignore
++a65b83901e223d92577a294040893c09fe0282f3e8bb873060a77c72f18833e1  scripts/friday-operator/NATIVE-INTEGRATION.md
++796cbfcbfdf48c2fc0261d358e7e9f5b9ff051595bda0f90eb9af3643cc2a66c  scripts/friday-operator/NATIVE-PHASE-VECTORS.json
++0a551f8394be80c85f606c287dba80b18659acafae21a082a52f71329263f636  scripts/friday-operator/NATIVE-SOURCE.json
++e62a6b3d13ad1f540b5f2097179b41b94369264b9f10984596b7ebc2036d8db9  scripts/friday-operator/NATIVE-VALIDATION.md
++118da92dcf0528e1eea9824b27e103aa00b8bfbdd323bb1bd0381a5318751512  scripts/friday-operator/README.md
++6e78ef808967fe42da09103ed62b2f7b7bfbc86ec1f545231380517afdc0efae  scripts/friday-operator/SOURCE.json
++ce844b95c67a3dd2840115038edfd137d35847930c52b43393dee63c370374e6  scripts/friday-operator/native_adapter.py
++f6916b61ea18279d1247f5624cc1c0325f46f49eb92439cc9ac703994535f47d  scripts/friday-operator/native_capture.py
++001ab9274bd9900d328248c604b2411f8762edae93888b2f7d5790aad593369a  scripts/friday-operator/native_entry.py
++20e345f351c9377eb5d4cfdbbfcf18de4963292d6fe09c96d9f988431fc21c89  scripts/friday-operator/native_systemd.py
++9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e  scripts/friday-operator/native_transaction.py
++a8ab76059ee7192b85d708d0e00b6ba70c31a2587eecdc8f9187474964e74b4d  scripts/friday-operator/native_trust.py
++4b41572ed27104b9956a5c9d3d607126b1de9a4bf8e803a02450685260f2e7b6  scripts/friday-operator/run-checks.py
++8dd198b2bfadf6c94ad664a6fc8d2e111bd6dcbcfb57f1577c191439bfa8da84  scripts/friday-operator/source/cards-r7-owner-deploy/lease.py
++3d8e255fb4208b291e483470adfbc83812a17a91a2ab2d00e90bdfdcd8251402  scripts/friday-operator/source/friday-r13-operator/friday_operator.py
++90e169955a36cb58f1ee7f57db5c6597219de2ed77b3978daa6c0d0278445b29  scripts/friday-operator/source/friday-r13-operator/offline_preservation.py
++2763e6785bdf6b8efa5721f8e1fd5bc414d64a8b70a7b3ced07bdd9f553bd3c2  scripts/friday-operator/source/friday-r14-collector/native_collector.py
++38ccc822c6d3f48e98add2dad6a655500931c12740a4b3895cd696ef11f32ae2  scripts/friday-operator/source/friday-r14-collector/test_collector.py
++03a2d8b21e04ab05f1ec6aa425a6b41ce8f9d562f1d747e5df955133760bb800  scripts/friday-operator/source/friday-r15-bridge/capture_guard.py
++750dd861686674418d039fb070ac693fbaa6a6d7930e440087ee9421339fc4cc  scripts/friday-operator/source/friday-r15-runtime/runtime.py
++88e660c69ddf313b670818fb1324b4f2076bbac264cd4b82c60e9ec68b4af820  scripts/friday-operator/source/friday-r16-git/git_trust.py
++491420c675570aa034d9eb6d9251dc12baa7eba0777777f8ab397dceb0170b3f  scripts/friday-operator/source/friday-r17-git-r2/routes.py
++f752b31f1fa5b4f62adc236a5053c9ff25b33d5fd70d4fd008cb60d56bd15df1  scripts/friday-operator/source/friday-r17-lease/coordinator.py
++63627696e8df78b9fb7097af6dd488bc6767e0c0f605620896b1fbb4359faeb2  scripts/friday-operator/source/friday-r17-lease/lease_owned.py
++a979cdbfec960990c18e12c5ed054634b9e5aa6a6f8ffe9f23048d920b80646f  scripts/friday-operator/source/friday-r17-phase-r3/adapter.py
++48f841b09cdf28f72fc4ebc9c93779cf14ea15ef2b6d1f489daff67cb75db538  scripts/friday-operator/source/friday-r17-phase/adapter.py
++ad49c14725bd47c7303234f9cd355b656623603089d7b7915fed45f92b7caceb  scripts/friday-operator/source/friday-r17-phase/journal.py
++7f2033de7ed83e44d8e2a28c9a26503ffa65c1c8c258e5c2b65aab9163645e95  scripts/friday-operator/source/friday-r17-phase/native_collector.py
++7c6a399ab4cf8595919e5358a0c1c4fde421a9ba5e2741c323e1324cbee5a019  scripts/friday-operator/source/friday-r17-phase/test_transaction.py
++8f98d104a5b6a961ec2b9dd11e3f21610a3058c971fb35426c95bcac627a3651  scripts/friday-operator/source/friday-r18-caller/support.py
++025842d91bf97d5988c2d30aca145e66717cb8051885298419cdb323939abf3f  scripts/friday-operator/source/friday-r18-composed/caller.py
++5f97945a85ceeee24f868f795f49ceac4cb1cdf27250d3a86ba9302ed698d064  scripts/friday-operator/source/friday-r18-composed/journal_delta.py
++e6c3bea7ddf8673d9be385e3bf1c263d1ab3b5b37341ec85a194fdce1bf91882  scripts/friday-operator/source/friday-r18-composed/test_binding.py
++bbca11e8b66e709c42fa4f517ee71d77fbd54f01e954fbda3f0f51166aeb78a8  scripts/friday-operator/source/friday-r18-composed/test_transaction.py
++0a7592c91151591f7caa69a94a1d30fa3c0db8e0fef2b6d84aa532c6c1969068  scripts/friday-operator/source/friday-r18-composed/world.py
++38e2d62d2fafc3e663fd428249431b68ac2198036cf836a6dec0a3183b930eb6  scripts/friday-operator/source/friday-r18-gates/release_gate.py
++bac5e83740ce8b8197c677808f2d06e8cef119cc05ac1e2bf31f7ef966748826  scripts/friday-operator/source/friday-r18-gates/test_current_anchors.py
++2efead8190b07071296d3af6cd7cf0314385e558d0b57dfbd9f7b2933883494a  scripts/friday-operator/source/friday-r18-gates/test_fixture_delta.py
++0f94ee598d5cfe6fb75deb09365144c6573df4b29a6f0c0a30909d48793a2158  scripts/friday-operator/source/friday-r18-gates/test_release_gate_original.py
++3b7a56180517611ffc2463479d3cf5248da4952a578ba14c23b827b5d2198e9b  scripts/friday-operator/source/friday-r18-paths/fixture_fixed.py
++b240d6afd3a370b80ffce84ecb9265d8238faaeb7d94f9a16510b0aa0013231a  scripts/friday-operator/source/friday-r18-paths/journal.py
++590dc1aace7962aa8f6161c829134fad4e005b77f3cf5b91b4a1208c937abe92  scripts/friday-operator/test_native_adapter.py
++3c3c004e2837307f08b1a106f4c621270458700257fbfaad7610c0193db7d55f  scripts/friday-operator/test_native_backup_streaming.py
++8cdb43deeb1a8afa56f98841fe604b063972f4dc5972a7b64c86c7129a6b8dfa  scripts/friday-operator/test_native_capture.py
++5aba61fe30ae6d7de748d425f9b32fe610ff2f9f2dd19b3538ff739515a85782  scripts/friday-operator/test_native_ci.py
++bb1ee401e6eab6d88c30baa810a1f768435fb30709898a47ba0eea21e41ae630  scripts/friday-operator/test_native_ff_canonical.py
++b22cae443cc64e8c710fb171bd1f52017265c735920964c7a421d68afdfc3446  scripts/friday-operator/test_native_git_ff.py
++efac951d4ea8f04fe20b05e63e2a677691212eb027191f2a1dcff45c61168c19  scripts/friday-operator/test_native_git_undo.py
++40f1d6892868962d866920b49b99e75a0eb33eab0c13b693b9dbbb44b78776b5  scripts/friday-operator/test_native_manager.py
++68b3b3b00eed2e7285657eab595025b4fec02e1e7f9d1d058cafe4679a0bb974  scripts/friday-operator/test_native_marker_git.py
++36b940e15ecb2ec9edc3865106ca58cf8c3a214f2f840a636c9bf542e01f2dd5  scripts/friday-operator/test_native_owned_lease.py
++df33666792729a6cd262bcc36e02f3ba33a21fc31c192798fe4614d7f19efb41  scripts/friday-operator/test_native_owner_observer.py
++dab370c8a8ba84ac905bb51c5620c9883def2693d57f06c6d27c65f98772d325  scripts/friday-operator/test_native_reload_backend.py
++45e6d3734b7ca798045a6d4365e7a5a43f0f0a8a1c2709f6a4509c626c4491c7  scripts/friday-operator/test_native_restore_canonical.py
++c7eae2a55f7e5fbfb1c0736d2452a7d2baac5c62b51feb2e35a432cda93ace99  scripts/friday-operator/test_native_retire_activation.py
++509c890c4812f3452438a55f64b4edde845c43942fa28e22cf3cdad409bd6a56  scripts/friday-operator/test_native_systemd.py
++409bf8e7435b23691e6552d35d7376c69120fc3631f1c92fcd30d9b8c82c61b1  scripts/friday-operator/test_native_transaction.py
++f33f5bd33e3210079286116ce05dab5ab5fdfa3be260f649c36f5b9f2b17ec8e  scripts/friday-operator/test_native_trust.py
++b17bf0a8466b71d9ddbc7328dcce56f0afec24bac34ba0c92d5d49e0859e80a4  scripts/friday-operator/test_native_typed_restore_canonical.py
++c613691bd2eb1be11f8073f7a6a08e40a120490c4e51841f820b0647d91a225a  scripts/friday-operator/test_native_unit_load.py
++a56d072334bf27cf66e6a5a5df9580d48c5d09d2c3a208efb9634fabb5cb18ed  scripts/friday-operator/test_native_unit_reference.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/tree-diff.txt b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/tree-diff.txt
+new file mode 100644
+index 0000000..5ed23cb
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/tree-diff.txt
+@@ -0,0 +1,4 @@
++54c54
++< df33666792729a6cd262bcc36e02f3ba33a21fc31c192798fe4614d7f19efb41  scripts/friday-operator/test_native_owner_observer.py
++---
++> 53680e149c7346e5cc159e0ce061afc5ec8e1b51c0681314dae701c52c92a733  scripts/friday-operator/test_native_owner_observer.py

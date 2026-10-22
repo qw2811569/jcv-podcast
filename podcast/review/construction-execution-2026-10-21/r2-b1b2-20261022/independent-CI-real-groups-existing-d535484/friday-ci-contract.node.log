@@ -1,0 +1,28 @@
+TAP version 13
+# Subtest: M2 retains separate required full Friday and Bug45 jobs within the measured runner budget
+ok 1 - M2 retains separate required full Friday and Bug45 jobs within the measured runner budget
+  ---
+  duration_ms: 5.146606
+  type: 'test'
+  ...
+# Subtest: omitting or conditionally bypassing either Friday suite is rejected
+ok 2 - omitting or conditionally bypassing either Friday suite is rejected
+  ---
+  duration_ms: 2.512074
+  type: 'test'
+  ...
+# Subtest: synthetic operator CI preserves its original entry and both event source triggers
+ok 3 - synthetic operator CI preserves its original entry and both event source triggers
+  ---
+  duration_ms: 0.434132
+  type: 'test'
+  ...
+1..3
+# tests 3
+# suites 0
+# pass 3
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 103.319417

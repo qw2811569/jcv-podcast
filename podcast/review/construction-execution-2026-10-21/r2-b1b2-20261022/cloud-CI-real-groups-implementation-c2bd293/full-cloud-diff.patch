@@ -1,0 +1,1809 @@
+diff --git a/podcast/review/construction-cloud-2026-10-22/CI-real-clear-groups-implementation-report.md b/podcast/review/construction-cloud-2026-10-22/CI-real-clear-groups-implementation-report.md
+new file mode 100644
+index 0000000..a0dcfe6
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/CI-real-clear-groups-implementation-report.md
+@@ -0,0 +1,96 @@
++# P3 runner 真正清空 groups：source 實作（三個檔，相對 19d）
++
++- **作者：** Anthropic Claude Code cloud session `session_0129dDTbMcNRnM9sQ94UCmUj`。
++- **依據：** 設計 `16008189` 已由 Pi（`f9d5df38…`）與另一個獨立 Cloud（`dcad8f4`）判 ACCEPT_DESIGN_NARROW_P3_REAL_GROUPS。
++- **before：** frozen `19d9da8610152a845991db1d6875d6239f261cb4`，以 `git archive` 放在私有目錄。
++- **交付方式：** 三個檔的 exact bytes 放在 `raw/ci-real-clear-groups-implementation/{before,after}/…`，另附 `three-files-vs-19d.patch`（137 行）。
++  - **沒有**覆寫本分支工作樹的 source；
++  - 沒有碰 Root 分支、CI host、metadata、VM、P1／P2；
++  - Native6、原 20 tests、28／36／507、M1 fast body、19 commands、45／50 min 都沒改；
++  - 也沒有採用 observer fixture。
++- **回滾：** 換回 19d 這三個檔的 bytes。host 端則把 unit 換回 `c9feaf5b…`、執行 daemon-reload 並讀回（由 Root 負責）。
++
++## 1. Exact bytes 與分區
++
++| 檔案 | 19d（before） | after |
++|---|---|---|
++| `scripts/ci/jcv-p3-ci-runner.service` | `c9feaf5b998c3b7832021782591cc458b8e14e0db8c688477118786e5e07de47` | **`f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e`**（只改 ExecStart 一行，與設計的 rootorder 檔逐 byte 相同） |
++| `.github/workflows/friday-operator-ci.yml` | `d75325d73c2a37bc00626e7fd26c1cb40802e80e409615e640c84cbeb6c385dd` | `813bbd90be5cf48c9df08f4bdb2562d3ffe4a1ddf969fdc3822d7418ecec1618`（只改 operator budget 步驟的 heredoc） |
++| `scripts/ci/test_p3_ci.py` | `103e4d6911a15517ac70e0cbf65f5896ce98a8932249c41c829eda95b8b07a21` | `3bce63ca478e67dc2fdcd3cae0c63dd52713077cdcf6df8d12e9a276ee8224cb`（只擴充既有的 security guard） |
++
++- 在私有 archive 中執行 `diff -rq before after`，結果**只有這三個檔**不同。
++- Native6、`podcast-ci.yml`（M1 所在，`84715d88…`）與其他所有檔案都 byte 相同。
++
++## 2. 改動
++
++1. **unit：**
++   - 新的一行是 `ExecStart=!/usr/bin/setpriv --reuid=jcvp3ci --regid=jcvp3ci --clear-groups --inh-caps=-all --ambient-caps=-all --bounding-set=-all --no-new-privs -- /opt/jcv-p3-ci/runner/bin/Runner.Listener run --once`。
++   - User／Group 以及所有沙箱與資源設定不變。沒有 `+` 前綴，沒有 wrapper，也沒有設定 ambient capability。
++2. **workflow operator 步驟 "Native P3 runner loaded budget and source"：** 在既有 witness 之後、同一個 Python heredoc 內，新增以下 fail-fast 檢查（都在任何長 suite 之前執行）：
++   - **帳號：** `pwd.getpwnam('jcvp3ci')` 的 uid 與 gid 都不是 0。
++   - **兩個 process 的身分：** 分別解析 `/proc/self/status` 與 `/proc/<MainPID>/status`，取出 Uid／Gid 的四欄（real、effective、saved、fs）、Groups、CapInh／Prm／Eff／Bnd／Amb（各必須是 16 位 hex）與 NoNewPrivs。任一欄缺漏、重複或格式不符，都 fail closed。
++   - **兩者都必須滿足：** Uid 四欄等於 pwd 的 uid，Gid 四欄等於 pwd 的 gid，Groups 為空，五組 cap 全為 0，NoNewPrivs 為 1。
++   - **本 process：** `os.getuid/geteuid/getgid/getegid` 等於 pwd 的值，`os.getgroups()==[]`。
++   - **daemon-reload：** `Unit.NeedDaemonReload`（型別 `b`）必須是 false。
++   - **實際執行的 ExecStart：** 讀 `Service.ExecStartEx`，型別必須是 `a(sasasttttuii)`（依 v255 `dbus-execute.c:1177-1206` 與 `org.freedesktop.systemd1.xml:2753`）。必須恰好一筆，且有 10 個欄位：
++     - path 為 `/usr/bin/setpriv`；
++     - argv **完全等於**固定清單，包含 argv0 與所有旗標；
++     - flags **恰為** `['no-setuid']`（v255 `exec-util.c:470-475` 的字串表；沒有 `privileged`、`ambient` 或 `ignore-failure`）；
++     - 時間戳記與 pid／code／status 都是 int；
++     - pid 等於 MainPID，exit realtime 為 0（命令仍在執行中）。
++   - **fragment 與 checkout 一致：** fragment 的 sha（既有的 no-follow、root-owned、無 race 的讀法）必須等於 checkout 下 `scripts/ci/jcv-p3-ci-runner.service` 的 sha。
++   - **版本：** `/usr/bin/systemctl --version` 與 `/usr/bin/setpriv --version` 只取第一行（最多 200 字元），並以 regex 驗證格式；不寫死版本號。
++   - **setpriv 的信任鏈：** `/usr`、`/usr/bin`、`/usr/bin/setpriv` 都以 no-follow 開啟，必須屬於 uid 0 且不可被 group 或 other 寫入。setpriv 必須是 regular file，並記錄它的 sha256。
++   - **witness：** 以上事實都印在新的 `p3-runner-identity-witness/v1` 行，與既有 witness 的 MainPID／cgroup 相鄰；只含公開的身分與 cap 資訊，不印 env，也不印 secret。印完之後才逐項 assert。
++   - 既有的 GetUnit（non-loading）、typed 的 RuntimeMax == 3000000000、Service.ControlGroup 與 self cgroup、active、root-owned fragment 加 drop-ins 的讀取，**都原樣保留**。
++3. **`test_p3_ci.py` 的 `test_peer_mounts_and_shared_resource_ceiling`**（既有的 security guard，測試數仍是 9）：
++   - 以 section 感知的方式解析**有效行**：註解行（`#`／`;`）忽略，遇到續行 `\` 就拒絕。
++   - `[Service]` 中的 ExecStart 必須**恰好一筆**，且等於字面值的固定 argv；任何其他 section 都不可出現 ExecStart。User 與 Group 都必須恰好是 `jcvp3ci`。
++   - 同一個測試內含 10 個 drift subtest：只有註解、重複、`+` 前綴、沒有前綴、拿掉 `--clear-groups`、拿掉 inh／ambient／bounding 任一、拿掉 NNP、User=root。每一個都必須讓 contract 失敗。
++   - 期望值寫成字面值，沒有與 producer 共用可變常數。
++
++## 3. 實跑（本 cloud 容器；**不是** CI host）
++
++| 項目 | 結果 |
++|---|---|
++| `test_p3_ci.py`（before／after） | 9 OK／**9 OK** |
++| `test_native_trust.py`，以 nonroot 1001:1002 加 `--clear-groups`，Node v22.22.0 在 PATH 上 | before **51 OK**／after **51 OK** |
++| native_trust 的 `_workflow_jobs` 解析 operator workflow | before 與 after 都是 21 個步驟，步驟名稱的 hash 相同（`29a9e972…`）；19 個 REQUIRED_COMMANDS 中本 workflow 含 16 個（其餘 3 個在 `podcast-ci.yml`），前後相同 |
++
++**unit mutant**（對外部的 unit 檔改動後跑 `test_p3_ci.py`，`unit-mutants.log`）：19d 原 unit、只有註解、重複、`+` 前綴、拿掉 `--clear-groups`、拿掉 inh、拿掉 ambient、拿掉 bounding、拿掉 NNP、續行、ExecStart 出現在 `[Unit]`。**11 個全部 FAILED**（9 個中 1 failure）。還原後 sha 回到 `f604009b…`，9 OK。
++
++**budget 步驟的 consumer 模擬**（`budget-step-sim/`）：
++- 我從 after workflow **原樣抽出** heredoc 的 Python（132 行），只把 `/usr/bin/busctl` 的回覆換成 v255 形狀的 SYNTHETIC 資料。
++- `/proc`、pwd、`os.*`、`systemctl --version`、`setpriv --version` 與 `/usr/bin/setpriv` 的檔案都是**真的**。
++- 容器內的 `jcvp3ci` 帳號是 996:995（容器分配的數值，**不是** CI 的值）。MainPID 是一個真的 `setpriv … sleep` process；job process 也真的經過 setpriv。
++
++| case | 結果 | 失敗位置 |
++|---|---|---|
++| positive（job 與 MainPID 都用採用版旗標） | **PASS**。實際 witness：self 與 main 的 uid、gid 四欄都等於 996／995，groups []，五組 cap 全為 `0`×16，NNP 1；`systemd 255 (255.4-1ubuntu8.18)`；`setpriv from util-linux 2.39.3`；`/usr/bin/setpriv` 0755 uid 0，sha `62ec0120…` | — |
++| job 用 `--init-groups` | FAIL | 第 119 行 groups |
++| MainPID 用 `--init-groups` | FAIL | 第 119 行 |
++| job 缺 caps 旗標（bounding 仍是全集） | FAIL | 第 120 行 caps |
++| MainPID 缺 caps 旗標 | FAIL | 第 120 行 |
++| flags 為 `privileged` | FAIL | 第 131 行 |
++| flags 加上 `ignore-failure` | FAIL | 第 131 行 |
++| argv 缺 `--clear-groups` | FAIL | 第 131 行 |
++| argv0 不同 | FAIL | 第 131 行 |
++| path 不同 | FAIL | 第 131 行 |
++| 只有 9 個欄位 | FAIL | 第 130 行 |
++| 兩筆命令 | FAIL | 第 128 行 |
++| pid 與 MainPID 不符 | FAIL | 第 132 行 |
++| 命令已結束 | FAIL | 第 132 行 |
++| NeedDaemonReload=true | FAIL | 第 123 行 |
++| checkout 的 unit 與 fragment 不同 | FAIL | 第 124 行 |
++
++15 個負例全部 fail closed，而且都停在預期的那一行 assert（stderr 在 `cases/*/`）。
++
++**primary source 的 sha：** v255 的 `dbus-execute.c`、`exec-util.c`、`dbus-service.c`、`org.freedesktop.systemd1.xml`（`primary-sources.sha256`）。
++
++## 4. 界線與待辦
++
++- **這是 source 與 consumer 的驗證，不是 CI 證明。** CI host 上真實的 busctl 輸出形狀、jcvp3ci 的 uid／gid、MainPID 的 `/proc` 可見性（`ProtectProc=invisible`，同一 uid 應該可見），都要等 Root 安排的實際 job 才能證明。
++- Root 的本地 systemd 255 元件證明由 Root 持有，**我沒有讀過**它的原件。
++- 這組改動會改變 operator workflow 的 SHA（`d75325d7…` 變成 `813bbd90…`）與 unit 的 SHA。CI host 的 metadata 指紋 CAS 與 C9 回滾，由 Root 在 idle 窗口另外準備與審查。
++- 原 20 個 tests 一個 byte 都沒改。既有的 typed／source matrix 可以 byte 重用，但不能取代新樹的完整 CI。
++- Pi 與獨立 review 之後，才可以套用到 source。
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/SHA256SUMS b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/SHA256SUMS
+new file mode 100644
+index 0000000..116994e
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/SHA256SUMS
+@@ -0,0 +1,64 @@
++813bbd90be5cf48c9df08f4bdb2562d3ffe4a1ddf969fdc3822d7418ecec1618  ./after/.github/workflows/friday-operator-ci.yml
++f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e  ./after/scripts/ci/jcv-p3-ci-runner.service
++3bce63ca478e67dc2fdcd3cae0c63dd52713077cdcf6df8d12e9a276ee8224cb  ./after/scripts/ci/test_p3_ci.py
++d75325d73c2a37bc00626e7fd26c1cb40802e80e409615e640c84cbeb6c385dd  ./before/.github/workflows/friday-operator-ci.yml
++c9feaf5b998c3b7832021782591cc458b8e14e0db8c688477118786e5e07de47  ./before/scripts/ci/jcv-p3-ci-runner.service
++103e4d6911a15517ac70e0cbf65f5896ce98a8932249c41c829eda95b8b07a21  ./before/scripts/ci/test_p3_ci.py
++7cf0624b290de092a32a686f61a4cdf442708b0534710ea6e6e06d6406dee302  ./budget-step-sim/budget_step.py
++9a116ffe3871ccfa4f25b9731ca72f71e745d4cdf1af3526aa4f8c8711caf7dc  ./budget-step-sim/case.sh
++37ec0d43639dce4ab159d14f4327cecfa67b6360e849dc332f732917204e40bf  ./budget-step-sim/cases/argv-no-clear-groups/case.json
++a0ecceb4049d3b202baae121459f194eaf19461a4426f6aaf076aadd441dee95  ./budget-step-sim/cases/argv-no-clear-groups/stderr.log
++a01b03d3415c7157c21864f5dd010f215e2ea2a41debcab57bbfddfbe9e5ffab  ./budget-step-sim/cases/argv-no-clear-groups/stdout.log
++526c2e4b9f036ebdaf10ceb8f57bacce7f5531bed7121f19268e082720e43f30  ./budget-step-sim/cases/argv0-other/case.json
++a0ecceb4049d3b202baae121459f194eaf19461a4426f6aaf076aadd441dee95  ./budget-step-sim/cases/argv0-other/stderr.log
++3f63d668e0a7d30779e29c34d007da7afde420b45ace215c4da550ad2124b30c  ./budget-step-sim/cases/argv0-other/stdout.log
++a2423abb2aa4aecf8ad2a419cdebaebe54e68c7a4fefc655a763434ce2c3aff4  ./budget-step-sim/cases/checkout-drift/case.json
++498103863b15db232efaaf97378dedfe92f3157592d7b76b550569e09715aac1  ./budget-step-sim/cases/checkout-drift/stderr.log
++aa804591968c58aa0cbdfbf2e8fde04342f2a7fd8072dd1a8e0d16340ab61fd2  ./budget-step-sim/cases/checkout-drift/stdout.log
++d0c979cc818b59a8db2033e10117846d5e50f62f03e0a2912873186d0cb616f5  ./budget-step-sim/cases/exited/case.json
++0920eb7a69ee193ffebed7db4ced0577becfeae17ce9918a6a32a40e26d6eb81  ./budget-step-sim/cases/exited/stderr.log
++794d4dc637a9045e70933fe484f416eed75404547f88ff9f7768fc4023f8c497  ./budget-step-sim/cases/exited/stdout.log
++159f621eca0380834b75ecafaae7a114f0ae4919afcb06321f2dc72cd3988d19  ./budget-step-sim/cases/flags-ignore/case.json
++a0ecceb4049d3b202baae121459f194eaf19461a4426f6aaf076aadd441dee95  ./budget-step-sim/cases/flags-ignore/stderr.log
++c156877085d8c2ddd36b985ca0bc9afd2931b189dea9e4c705272000aa4d896c  ./budget-step-sim/cases/flags-ignore/stdout.log
++af050c7c1e39f96b21501a3041840231a1bc3c97d9f380dd2e3c909b7d25319f  ./budget-step-sim/cases/flags-privileged/case.json
++a0ecceb4049d3b202baae121459f194eaf19461a4426f6aaf076aadd441dee95  ./budget-step-sim/cases/flags-privileged/stderr.log
++b3c120cc92e3d5a34f1c329da02897a89992a54ca3734c577a012418df87305d  ./budget-step-sim/cases/flags-privileged/stdout.log
++f174aa2d4fa29b940093ea9ee4db4b8c85201037bb07fda0cb739aa1c2c2ac28  ./budget-step-sim/cases/job-initgroups/case.json
++7df03471ff28f029aa16f24608e40ce6ce58ecccd8ca24efafab61c030aaa01b  ./budget-step-sim/cases/job-initgroups/stderr.log
++aebc690046578b6a5b4ca088b4828413787d4e6b125dd1fdf950193f49931a13  ./budget-step-sim/cases/job-initgroups/stdout.log
++0d64a6a65ba81965826e5a35deb528aeeb5bcb9f81f25b69c7f32f91b729ff3d  ./budget-step-sim/cases/job-minimal-bounding/case.json
++96340adae60b2b486abaecbdaffeac606a992be7fb188af7aa490ea706e78607  ./budget-step-sim/cases/job-minimal-bounding/stderr.log
++c623749864878a99a5083f4d26beb084ee59f373f09cd2e00538fe4f2fe4516e  ./budget-step-sim/cases/job-minimal-bounding/stdout.log
++5a5941e4ec40e9a2a9d208d317c4d44801b1e13bb2d889504adb9c7769071009  ./budget-step-sim/cases/main-initgroups/case.json
++7df03471ff28f029aa16f24608e40ce6ce58ecccd8ca24efafab61c030aaa01b  ./budget-step-sim/cases/main-initgroups/stderr.log
++b3b14abd11933dabc0a3bb607cc00ef393028b8e9651d7b2aaab0f3e5b151e69  ./budget-step-sim/cases/main-initgroups/stdout.log
++d0987b3af496bb29e521ee556e21a0303815501fbd5da9ffbdf508aaa81ae71d  ./budget-step-sim/cases/main-minimal-bounding/case.json
++96340adae60b2b486abaecbdaffeac606a992be7fb188af7aa490ea706e78607  ./budget-step-sim/cases/main-minimal-bounding/stderr.log
++d878f9c1e4b71be552e003273b4493a02a7aaa5781a7a027c069a758e8a69472  ./budget-step-sim/cases/main-minimal-bounding/stdout.log
++34465178497aeb26c43401c43412376e7bcd5ad0995a0458a1e16f1097d0946d  ./budget-step-sim/cases/malformed-9-fields/case.json
++831b63293f0233d78e4b11a49e8ca01e890eb67bab3900fdc88ca97e9188ffbf  ./budget-step-sim/cases/malformed-9-fields/stderr.log
++4b7973ac5217ea32c2d0f1ffff670a3cb9f534a52d9f9c0caf0b200b7ccf8c0e  ./budget-step-sim/cases/malformed-9-fields/stdout.log
++967c49ea9084642cae27f47c8229a1d9494653bfe82727adab3b0b30973443dd  ./budget-step-sim/cases/need-reload/case.json
++c6f62a20ea58c8136b1711a543ce67852acae4b0cf8cbf55413c21b98b841531  ./budget-step-sim/cases/need-reload/stderr.log
++8be7ef1b20e4d97dedf8a56512cb01fcf21e53b148e350beb11aaf27e09cb4e2  ./budget-step-sim/cases/need-reload/stdout.log
++cea3d0b439c1928dc473337b0bc92a003974a64aa6fb31fdc203aeea0f67c157  ./budget-step-sim/cases/path-other/case.json
++a0ecceb4049d3b202baae121459f194eaf19461a4426f6aaf076aadd441dee95  ./budget-step-sim/cases/path-other/stderr.log
++6c849e8debbf4508761e0797635eacd5e3e446bf52e5ec3a94f83e624e9f330a  ./budget-step-sim/cases/path-other/stdout.log
++c1f992daeace3044fae687c919ea49c5fd404b5d26f0f6b67ffee1bf0cf64bb9  ./budget-step-sim/cases/pid-mismatch/case.json
++0920eb7a69ee193ffebed7db4ced0577becfeae17ce9918a6a32a40e26d6eb81  ./budget-step-sim/cases/pid-mismatch/stderr.log
++a0f41f3d7990b43a96da4cfe16a0a0903441a88cdbec9d4d96cb161223e0ba0c  ./budget-step-sim/cases/pid-mismatch/stdout.log
++3ec7fc199603b00aafb57c818cf0ee7997a7bdf6e415aa563e857ab57730e8ea  ./budget-step-sim/cases/positive/case.json
++e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./budget-step-sim/cases/positive/stderr.log
++069643d723d70dfff5734a5b79be6bc4b9791a6a481e6feadfa5ad79375cb25c  ./budget-step-sim/cases/positive/stdout.log
++a97f77123a055cd074c1556095d4a9ce4644565a101ad3534086435b85f59960  ./budget-step-sim/cases/two-commands/case.json
++94fbbbcda95386234cd4f74174d1db2ebbc53f9b46eef27897d531be0f88e594  ./budget-step-sim/cases/two-commands/stderr.log
++97733a17b818f63dc3e17f456bb3930d4406bceb15be80f689310c5a208bb2ad  ./budget-step-sim/cases/two-commands/stdout.log
++f2d572fba616ff00aca637357fa9c27d1152df4413858b43ccf1e714d5b07153  ./budget-step-sim/wrapper.py
++f910d93a50f2a3d86dbddd00ff076c64be285715f221d09de862ea5b0dc93222  ./primary-sources.sha256
++18df6aa4a85fd8c085f7af311370d83daa41c6cedc5d96c9dc91e324cde34096  ./test_p3_ci-after.log
++42713051419399c04d049f517e26bbd46cfd7550db03ded98bb81e37cacc9eb4  ./test_p3_ci-before.log
++4e3eef1b499b0921d132d91641b4718e1ee8e479b037f37d4bfb9421878577c6  ./three-files-vs-19d.patch
++fff44fbc140e41f64ee26bf411a0238a6989d9846fdef0324278386613794321  ./trust-after.log
++df8b1a7f6c0d7b2474c715d68d113f256ce716aed4463e273f3c69271fce023d  ./trust-before.log
++93124da395fc62399fc48d86d61fb9e2fce0c49d1b0f11cfac6ef13e5e40133f  ./unit-mutants.log
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/after/.github/workflows/friday-operator-ci.yml b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/after/.github/workflows/friday-operator-ci.yml
+new file mode 100644
+index 0000000..35bd7db
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/after/.github/workflows/friday-operator-ci.yml
+@@ -0,0 +1,219 @@
++name: friday-operator-ci
++
++on:
++  push:
++    branches: [main, migration/podcast-standalone-20261007]
++    paths:
++      - 'scripts/friday-operator/**'
++      - 'podcast/tools/**'
++      - 'podcast/tests/**'
++      - 'scripts/ci/**'
++      - 'deploy/**'
++      - 'package.json'
++      - 'package-lock.json'
++      - '.github/workflows/podcast-ci.yml'
++      - '.github/workflows/friday-operator-ci.yml'
++  pull_request:
++    paths:
++      - 'scripts/friday-operator/**'
++      - 'podcast/tools/**'
++      - 'podcast/tests/**'
++      - 'scripts/ci/**'
++      - 'deploy/**'
++      - 'package.json'
++      - 'package-lock.json'
++      - '.github/workflows/podcast-ci.yml'
++      - '.github/workflows/friday-operator-ci.yml'
++  workflow_dispatch:
++
++permissions:
++  contents: read
++
++jobs:
++  friday-operator:
++    runs-on: [self-hosted, jcv-ci-1, jcv-podcast]
++    timeout-minutes: 45
++    steps:
++      - uses: actions/checkout@v4
++        with:
++          fetch-depth: 1
++          persist-credentials: false
++      - uses: actions/setup-node@v4
++        with:
++          node-version: '24.13.1'
++      - uses: actions/setup-python@v5
++        with:
++          python-version: '3.12'
++      - name: Native P3 runner loaded budget and source
++        run: |
++          python3 -I -B - <<'PY'
++          import hashlib, json, os, pathlib, pwd, socket, stat, subprocess
++          assert os.getuid() > 0 and os.getgid() > 0
++          assert pwd.getpwuid(os.getuid()).pw_name == 'jcvp3ci'
++          def bus(*args):
++              result = subprocess.run(['/usr/bin/busctl', '--address=unix:path=/run/dbus/system_bus_socket', '--json=short', *args],
++                                      capture_output=True, text=True, timeout=10)
++              if result.returncode:
++                  print(json.dumps({'status': 'NATIVE_READ_FAILED', 'argv': result.args,
++                                    'exit': result.returncode, 'stderr': result.stderr[:1000]}))
++                  raise SystemExit(result.returncode)
++              return json.loads(result.stdout)
++          unit = 'jcv-p3-ci-runner.service'
++          found = bus('call', 'org.freedesktop.systemd1', '/org/freedesktop/systemd1',
++                      'org.freedesktop.systemd1.Manager', 'GetUnit', 's', unit)
++          assert found['type'] == 'o' and len(found['data']) == 1
++          object_path = found['data'][0]
++          def prop(interface, name, signature):
++              value = bus('get-property', 'org.freedesktop.systemd1', object_path,
++                          'org.freedesktop.systemd1.' + interface, name)
++              assert value['type'] == signature
++              return value['data']
++          runtime = prop('Service', 'RuntimeMaxUSec', 't')
++          fragment = prop('Unit', 'FragmentPath', 's')
++          dropins = prop('Unit', 'DropInPaths', 'as')
++          active = prop('Unit', 'ActiveState', 's')
++          main_pid = prop('Service', 'MainPID', 'u')
++          cgroup = prop('Service', 'ControlGroup', 's')
++          self_groups = [line.split(':', 2)[2] for line in pathlib.Path('/proc/self/cgroup').read_text().splitlines()
++                         if line.startswith('0::')]
++          print(json.dumps({'schema': 'p3-runner-budget-readback/v1', 'unit': unit,
++                            'RuntimeMaxUSec': runtime, 'FragmentPath': fragment, 'DropInPaths': dropins,
++                            'ActiveState': active, 'MainPID': main_pid, 'ControlGroup': cgroup,
++                            'selfCgroups': self_groups}))
++          assert type(runtime) is int and runtime == 50 * 60 * 1000000
++          assert type(fragment) is str and fragment and type(dropins) is list
++          assert active == 'active' and type(main_pid) is int and main_pid > 0
++          assert type(cgroup) is str and cgroup.startswith('/') and len(self_groups) == 1
++          assert self_groups[0] == cgroup or self_groups[0].startswith(cgroup + '/')
++          rows = []
++          for name in [fragment, *dropins]:
++              path = pathlib.Path(name)
++              assert path.is_absolute() and str(path) == os.path.normpath(name)
++              fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
++              try:
++                  before = os.fstat(fd)
++                  assert stat.S_ISREG(before.st_mode) and before.st_uid == 0 and not before.st_mode & 0o022
++                  raw = os.read(fd, 1048577)
++                  assert len(raw) == before.st_size <= 1048576
++                  signature = lambda row: (row.st_dev, row.st_ino, row.st_mode, row.st_uid, row.st_gid,
++                                           row.st_size, row.st_mtime_ns, row.st_ctime_ns)
++                  assert signature(before) == signature(os.fstat(fd)) == signature(path.lstat())
++                  rows.append({'path': name, 'sha256': hashlib.sha256(raw).hexdigest(),
++                               'mode': stat.S_IMODE(before.st_mode), 'uid': before.st_uid,
++                               'dev': before.st_dev, 'ino': before.st_ino})
++              finally:
++                  os.close(fd)
++          print(json.dumps({'schema': 'p3-runner-budget-witness/v1', 'hostname': socket.getfqdn(),
++                            'uid': os.getuid(), 'gid': os.getgid(), 'unit': unit,
++                            'RuntimeMaxUSec': runtime, 'FragmentPath': fragment,
++                            'DropInPaths': dropins, 'ActiveState': active, 'MainPID': main_pid,
++                            'ControlGroup': cgroup, 'selfCgroup': self_groups[0], 'files': rows}))
++          # Real credential drop (unit ExecStart=!/usr/bin/setpriv ...): fail fast before any suite.
++          import re
++          account = pwd.getpwnam('jcvp3ci')
++          uid, gid = account.pw_uid, account.pw_gid
++          assert type(uid) is int and type(gid) is int and uid > 0 and gid > 0
++          def proc_status(pid):
++              rows = {}
++              for line in pathlib.Path('/proc/%s/status' % pid).read_text().splitlines():
++                  key, sep, value = line.partition(':')
++                  if sep and key in ('Uid', 'Gid', 'Groups', 'CapInh', 'CapPrm', 'CapEff', 'CapBnd', 'CapAmb', 'NoNewPrivs'):
++                      assert key not in rows
++                      rows[key] = value.split()
++              assert set(rows) == {'Uid', 'Gid', 'Groups', 'CapInh', 'CapPrm', 'CapEff', 'CapBnd', 'CapAmb', 'NoNewPrivs'}
++              assert all(re.fullmatch(r'[0-9]+', x) for k in ('Uid', 'Gid', 'Groups') for x in rows[k])
++              assert len(rows['Uid']) == 4 and len(rows['Gid']) == 4 and rows['NoNewPrivs'] in (['0'], ['1'])
++              caps = {k: rows[k][0] for k in ('CapInh', 'CapPrm', 'CapEff', 'CapBnd', 'CapAmb')
++                      if len(rows[k]) == 1 and re.fullmatch(r'[0-9a-f]{16}', rows[k][0])}
++              assert len(caps) == 5
++              return {'uid': [int(x) for x in rows['Uid']], 'gid': [int(x) for x in rows['Gid']],
++                      'groups': [int(x) for x in rows['Groups']], 'caps': caps, 'noNewPrivs': int(rows['NoNewPrivs'][0])}
++          own = proc_status('self')
++          main = proc_status(main_pid)
++          real = {'uid': os.getuid(), 'euid': os.geteuid(), 'gid': os.getgid(), 'egid': os.getegid(), 'groups': os.getgroups()}
++          need_reload = prop('Unit', 'NeedDaemonReload', 'b')
++          exec_start = prop('Service', 'ExecStartEx', 'a(sasasttttuii)')
++          def first_line(argv):
++              result = subprocess.run(argv, capture_output=True, text=True, timeout=10, env={'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'})
++              assert result.returncode == 0
++              return (result.stdout.splitlines() or [''])[0][:200]
++          systemd_version = first_line(['/usr/bin/systemctl', '--version'])
++          setpriv_version = first_line(['/usr/bin/setpriv', '--version'])
++          assert re.fullmatch(r'systemd [0-9]+ \([^()]+\)', systemd_version)
++          assert re.fullmatch(r'setpriv from util-linux [0-9]+\.[0-9]+(\.[0-9]+)?', setpriv_version)
++          trusted = []
++          for name in ('/usr', '/usr/bin', '/usr/bin/setpriv'):
++              fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
++              try:
++                  row = os.fstat(fd)
++                  assert row.st_uid == 0 and not row.st_mode & 0o022
++                  assert stat.S_ISDIR(row.st_mode) if name != '/usr/bin/setpriv' else stat.S_ISREG(row.st_mode)
++                  digest = hashlib.sha256(os.read(fd, 16777217)).hexdigest() if stat.S_ISREG(row.st_mode) else None
++                  assert digest is None or row.st_size <= 16777216
++                  trusted.append({'path': name, 'mode': stat.S_IMODE(row.st_mode), 'uid': row.st_uid, 'sha256': digest})
++              finally:
++                  os.close(fd)
++          fd = os.open('scripts/ci/jcv-p3-ci-runner.service', os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
++          try:
++              assert stat.S_ISREG(os.fstat(fd).st_mode)
++              checked_out = hashlib.sha256(os.read(fd, 1048577)).hexdigest()
++          finally:
++              os.close(fd)
++          print(json.dumps({'schema': 'p3-runner-identity-witness/v1', 'account': {'uid': uid, 'gid': gid},
++                            'self': own, 'mainPid': main_pid, 'main': main, 'process': real,
++                            'NeedDaemonReload': need_reload, 'ExecStartEx': exec_start,
++                            'systemd': systemd_version, 'setpriv': setpriv_version, 'trusted': trusted,
++                            'fragmentSha256': rows[0]['sha256'], 'checkedOutUnitSha256': checked_out}))
++          for facts in (own, main):
++              assert facts['uid'] == [uid] * 4 and facts['gid'] == [gid] * 4 and facts['groups'] == []
++              assert facts['caps'] == {k: '0' * 16 for k in ('CapInh', 'CapPrm', 'CapEff', 'CapBnd', 'CapAmb')}
++              assert facts['noNewPrivs'] == 1
++          assert real == {'uid': uid, 'euid': uid, 'gid': gid, 'egid': gid, 'groups': []}
++          assert need_reload is False
++          assert rows[0]['path'] == fragment and rows[0]['sha256'] == checked_out
++          setpriv_argv = ['/usr/bin/setpriv', '--reuid=jcvp3ci', '--regid=jcvp3ci', '--clear-groups', '--inh-caps=-all',
++                          '--ambient-caps=-all', '--bounding-set=-all', '--no-new-privs', '--',
++                          '/opt/jcv-p3-ci/runner/bin/Runner.Listener', 'run', '--once']
++          assert type(exec_start) is list and len(exec_start) == 1
++          command = exec_start[0]
++          assert type(command) is list and len(command) == 10
++          assert command[0] == '/usr/bin/setpriv' and command[1] == setpriv_argv and command[2] == ['no-setuid']
++          assert all(type(x) is int for x in command[3:]) and command[7] == main_pid and command[5] == 0
++          PY
++      - name: Pinned source and complete synthetic transactions
++        run: python3 -I -B scripts/friday-operator/run-checks.py
++      - name: Native trust contracts
++        run: python3 -I -B scripts/friday-operator/test_native_trust.py
++      - name: Native complete Capture contracts
++        run: python3 -I -B scripts/friday-operator/test_native_capture.py
++      - name: Native WAL and filesystem transactions
++        run: python3 -I -B scripts/friday-operator/test_native_transaction.py
++      - name: Native fixed entry and adapter contracts
++        run: python3 -I -B scripts/friday-operator/test_native_adapter.py
++      - name: Native timer protocol contracts
++        run: python3 -I -B scripts/friday-operator/test_native_systemd.py
++      - name: Native manager and restore protocol counterexamples
++        run: python3 -I -B scripts/friday-operator/test_native_ci.py
++      - name: Native original FD lock and churn contracts
++        run: python3 -I -B scripts/friday-operator/test_native_owned_lease.py
++      - name: Native sealed owner observer contracts
++        run: python3 -I -B scripts/friday-operator/test_native_owner_observer.py
++      - name: Native bounded backup streaming contracts
++        run: python3 -I -B scripts/friday-operator/test_native_backup_streaming.py
++      - name: Native canonical fast-forward contracts
++        run: python3 -I -B scripts/friday-operator/test_native_ff_canonical.py
++      - name: Native Git metadata fast-forward contracts
++        run: python3 -I -B scripts/friday-operator/test_native_git_ff.py
++      - name: Native owned Git metadata undo contracts
++        run: python3 -I -B scripts/friday-operator/test_native_git_undo.py
++      - name: Native marker and Git race contracts
++        run: python3 -I -B scripts/friday-operator/test_native_marker_git.py
++      - name: Native canonical restore contracts
++        run: python3 -I -B scripts/friday-operator/test_native_restore_canonical.py
++      - name: Native full typed restore and primitive boundary contracts
++        run: python3 -I -B scripts/friday-operator/test_native_typed_restore_canonical.py
++      - name: Actual checkout and complete source tree
++        env:
++          P3_CHECK_RUN_ID: ${{ job.check_run_id }}
++          P3_SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
++        run: python3 -I -B scripts/ci/p3-checkout-witness.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/after/scripts/ci/jcv-p3-ci-runner.service b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/after/scripts/ci/jcv-p3-ci-runner.service
+new file mode 100644
+index 0000000..2e62d33
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/after/scripts/ci/jcv-p3-ci-runner.service
+@@ -0,0 +1,45 @@
++[Unit]
++Description=P3 one-job ephemeral runner (jcv-podcast only)
++After=network-online.target jcv-ci-network.service jcv-p3-ci-network.service
++Requires=jcv-ci-network.service jcv-p3-ci-network.service
++[Service]
++User=jcvp3ci
++Group=jcvp3ci
++WorkingDirectory=/opt/jcv-p3-ci/runner
++ExecStart=!/usr/bin/setpriv --reuid=jcvp3ci --regid=jcvp3ci --clear-groups --inh-caps=-all --ambient-caps=-all --bounding-set=-all --no-new-privs -- /opt/jcv-p3-ci/runner/bin/Runner.Listener run --once
++Environment=HOME=/srv/jcv-p3-ci/job/home
++Environment=PATH=/usr/local/bin:/usr/bin:/bin
++Environment=RUNNER_TOOL_CACHE=/srv/jcv-p3-ci/job/toolcache
++Environment=AGENT_TOOLSDIRECTORY=/srv/jcv-p3-ci/job/toolcache
++Environment=TMPDIR=/srv/jcv-p3-ci/job/tmp
++Environment=TMP=/srv/jcv-p3-ci/job/tmp
++Environment=TEMP=/srv/jcv-p3-ci/job/tmp
++Environment=PLAYWRIGHT_BROWSERS_PATH=/srv/jcv-p3-ci/job/browsers
++Environment=CI=true
++Environment=TZ=Asia/Taipei
++UnsetEnvironment=GIT_ALTERNATE_OBJECT_DIRECTORIES GITHUB_TOKEN GH_TOKEN GOOGLE_APPLICATION_CREDENTIALS
++KillMode=control-group
++TimeoutStopSec=30
++RuntimeMaxSec=50min
++SendSIGKILL=yes
++MemoryAccounting=yes
++MemoryHigh=2G
++MemoryMax=4G
++AllowedCPUs=6-7
++Slice=jcvextras.slice
++CPUWeight=10
++TasksMax=4096
++NoNewPrivileges=yes
++ProtectSystem=strict
++ProtectHome=yes
++PrivateTmp=yes
++PrivateDevices=yes
++PrivateIPC=yes
++TemporaryFileSystem=/dev/shm:rw,nosuid,nodev,noexec,size=256M,mode=1777
++ProtectProc=invisible
++ProcSubset=all
++ProtectKernelTunables=yes
++RestrictAddressFamilies=AF_UNIX AF_INET
++InaccessiblePaths=-/srv/jcv-ci -/var/lib/jcv-ci -/opt/jcv-ci -/srv/jcv-p2-ci -/var/lib/jcv-p2-ci -/opt/jcv-p2-ci -/srv/jcv-p4-ci -/var/lib/jcv-p4-ci -/opt/jcv-p4-ci /run/user /dev/mqueue
++ReadWritePaths=/srv/jcv-p3-ci/job
++UMask=0077
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/after/scripts/ci/test_p3_ci.py b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/after/scripts/ci/test_p3_ci.py
+new file mode 100644
+index 0000000..66f74d8
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/after/scripts/ci/test_p3_ci.py
+@@ -0,0 +1,107 @@
++import importlib.util,pathlib,types,unittest,tempfile
++from unittest.mock import patch
++BASE=pathlib.Path(__file__).resolve().parent
++spec=importlib.util.spec_from_file_location('lane_wake',BASE/'p3-wake.py')
++lane=importlib.util.module_from_spec(spec);spec.loader.exec_module(lane)
++
++class Admission(unittest.TestCase):
++ def test_exact_repo_labels(self):
++  own=['self-hosted','jcv-ci-1','jcv-podcast']
++  self.assertTrue(lane.matches({'status':'queued','labels':own}))
++  for labels in [own+['jcv-dev'],['self-hosted','jcv-dev'],['self-hosted','jcv-ci-1'],['ubuntu-latest']]:
++   self.assertFalse(lane.matches({'status':'queued','labels':labels}))
++  self.assertFalse(lane.matches({'status':'in_progress','labels':own}))
++ def test_queued_child_of_in_progress_workflow_is_detected(self):
++  def run(args):
++   if '/jobs?' in args[-1]:return {'jobs':[{'id':8,'status':'queued','labels':['self-hosted','jcv-ci-1','jcv-podcast']}]}
++   return {'workflow_runs':[] if 'status=queued' in args[-1] else [{'id':7,'head_sha':'abc','event':'pull_request'}]}
++  found=lane.demand(run)
++  self.assertEqual(found[0]['repo'],lane.REPO);self.assertEqual(found[0]['jobId'],8)
++ def test_pending_workflow_with_queued_job_is_detected(self):
++  def run(args):
++   if '/jobs?' in args[-1]:return {'jobs':[{'id':9,'status':'queued','labels':['self-hosted','jcv-ci-1','jcv-podcast']}]}
++   return {'workflow_runs':[{'id':8,'head_sha':'pending','event':'pull_request'}] if 'status=pending' in args[-1] else []}
++  self.assertEqual(lane.demand(run)[0]['jobId'],9)
++ def test_parallel_admission_uses_only_own_repo_and_token_stays_in_memory(self):
++  calls=[];logs=[];probe='ONLY_IN_MEMORY_FIXTURE';serials=[]
++  def run(args):
++   calls.append(args)
++   return {'token':probe} if args[-1].endswith('registration-token') else {'runners':[]}
++  wake=types.SimpleNamespace(run=run,log=logs.append,serial=serials.append)
++  with tempfile.TemporaryDirectory() as root,patch.object(lane,'BASE',pathlib.Path(root)),patch.object(lane,'serial',side_effect=[{'active':False},{'active':True}]) as native:
++   lane.admit(wake,[{'jobId':8}],1)
++   self.assertEqual(native.call_args.args[-1],probe)
++  self.assertTrue(all('repos/'+lane.REPO+'/' in args[-1] for args in calls))
++  self.assertNotIn(probe,str(logs)+str(calls));self.assertEqual(serials,['witness-warm'])
++ def test_active_own_worker_is_never_replaced(self):
++  wake=types.SimpleNamespace(run=lambda _:self.fail('active runner must not mint'),log=lambda _:None)
++  with tempfile.TemporaryDirectory() as root,patch.object(lane,'BASE',pathlib.Path(root)),patch.object(lane,'serial',return_value={'active':True}):lane.admit(wake,[1],1)
++ def test_lane_failure_never_sets_global_hold_or_blocks_caller(self):
++  wake=types.SimpleNamespace(run=lambda _:self.fail('fingerprint failed before mint'),log=lambda _:None)
++  with tempfile.TemporaryDirectory() as root,patch.object(lane,'BASE',pathlib.Path(root)),patch.object(lane,'serial',side_effect=RuntimeError('fingerprint mismatch')):
++   self.assertIsNone(lane.admit(wake,[1],1))
++   self.assertTrue((pathlib.Path(root)/'p3-hold.json').exists())
++   self.assertFalse((pathlib.Path(root)/'wake-stop.json').exists())
++ def test_runner_hard_deadline_covers_workflow_and_cleanup(self):
++  import re
++  workflows=[(BASE.parent.parent/'.github/workflows'/name).read_text()
++             for name in ('podcast-ci.yml','friday-operator-ci.yml')]
++  workflow_minutes=max(int(minutes) for workflow in workflows
++                       for minutes in re.findall(r'^    timeout-minutes: (\d+)$',workflow,re.M))
++  unit=(BASE/'jcv-p3-ci-runner.service').read_text()
++  runtime_minutes=int(re.search(r'^RuntimeMaxSec=(\d+)min$',unit,re.M).group(1))
++  self.assertGreaterEqual(runtime_minutes,workflow_minutes+5,'runner must allow the full GitHub deadline and cleanup')
++  self.assertLessEqual(runtime_minutes,60,'ephemeral runner still has a bounded hard lifetime')
++ def test_peer_mounts_and_shared_resource_ceiling(self):
++  unit=(BASE/'jcv-p3-ci-runner.service').read_text()
++  # Real credential drop: systemd's User= initgroups() always leaves the
++  # primary group as a supplementary group; only this fixed setpriv argv,
++  # started under the '!' prefix inside the full sandbox, clears it.
++  expected=('!/usr/bin/setpriv --reuid=jcvp3ci --regid=jcvp3ci --clear-groups --inh-caps=-all '
++            '--ambient-caps=-all --bounding-set=-all --no-new-privs -- /opt/jcv-p3-ci/runner/bin/Runner.Listener run --once')
++  def effective(text):
++   rows={};section=None
++   for raw in text.splitlines():
++    line=raw.strip()
++    if not line or line[0] in '#;':continue
++    self.assertFalse(line.endswith('\\'),'no continuation lines')
++    if line.startswith('[') and line.endswith(']'):section=line;continue
++    key,sep,value=line.partition('=')
++    if sep:rows.setdefault((section,key.strip()),[]).append(value)
++   return rows
++  def contract(text):
++   rows=effective(text)
++   self.assertEqual(rows.get(('[Service]','ExecStart')),[expected])
++   self.assertEqual([k for k in rows if k[1]=='ExecStart'],[('[Service]','ExecStart')])
++   self.assertEqual((rows.get(('[Service]','User')),rows.get(('[Service]','Group'))),(['jcvp3ci'],['jcvp3ci']))
++  contract(unit)
++  line='ExecStart='+expected
++  for label,mutant in (('comment only',unit.replace(line,'#'+line+'\nExecStart=/opt/jcv-p3-ci/runner/bin/Runner.Listener run --once')),
++                       ('duplicate',unit.replace(line,line+'\n'+line)),
++                       ('plus prefix',unit.replace('=!/usr','=+/usr')),('no prefix',unit.replace('=!/usr','=/usr')),
++                       ('keep groups',unit.replace(' --clear-groups','')),('inh caps',unit.replace(' --inh-caps=-all','')),
++                       ('ambient caps',unit.replace(' --ambient-caps=-all','')),('bounding set',unit.replace(' --bounding-set=-all','')),
++                       ('new privs',unit.replace(' --no-new-privs','')),('other user',unit.replace('User=jcvp3ci','User=root'))):
++   with self.subTest(label):
++    self.assertNotEqual(mutant,unit)
++    with self.assertRaises(AssertionError):contract(mutant)
++  self.assertIn('ProtectProc=invisible',unit);self.assertIn('ProtectKernelTunables=yes',unit);self.assertIn('ProcSubset=all',unit)
++  self.assertIn('Slice=jcvextras.slice',unit);self.assertIn('AllowedCPUs=6-7',unit)
++  self.assertIn('MemoryMax=4G',unit);self.assertIn('KillMode=control-group',unit)
++  for peer in ['p2','p3','p4']:
++   if peer!='p3':self.assertIn('-/srv/jcv-'+peer+'-ci',unit)
++ def test_guest_rejects_active_invalid_and_low_water_before_config(self):
++  spec=importlib.util.spec_from_file_location('guest',BASE/'p3-guest.py');guest=importlib.util.module_from_spec(spec)
++  with patch('pwd.getpwnam',return_value=types.SimpleNamespace(pw_uid=1234,pw_gid=1234)):spec.loader.exec_module(guest)
++  with patch.object(guest,'active',return_value=True),patch.object(guest,'clean') as clean:
++   with self.assertRaisesRegex(RuntimeError,'already active'):guest.register('NATIVEFIXTUREONLY')
++   clean.assert_not_called()
++  with patch.object(guest,'active',return_value=False),patch.object(guest,'clean') as clean:
++   for token in [None,'', 'line\nINJECTION','a'*256]:
++    with self.assertRaisesRegex(RuntimeError,'invalid registration'):guest.register(token)
++   clean.assert_not_called()
++  with patch.object(guest,'active',return_value=False),patch.object(guest,'clean'),patch.object(guest,'snapshot',return_value={'freeBytes':20*1024**3}),patch.object(guest,'call') as config:
++   with self.assertRaisesRegex(RuntimeError,'low-water'):guest.register('NATIVEFIXTUREONLY')
++   config.assert_not_called()
++
++if __name__=='__main__':unittest.main()
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/before/.github/workflows/friday-operator-ci.yml b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/before/.github/workflows/friday-operator-ci.yml
+new file mode 100644
+index 0000000..40fa93b
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/before/.github/workflows/friday-operator-ci.yml
+@@ -0,0 +1,148 @@
++name: friday-operator-ci
++
++on:
++  push:
++    branches: [main, migration/podcast-standalone-20261007]
++    paths:
++      - 'scripts/friday-operator/**'
++      - 'podcast/tools/**'
++      - 'podcast/tests/**'
++      - 'scripts/ci/**'
++      - 'deploy/**'
++      - 'package.json'
++      - 'package-lock.json'
++      - '.github/workflows/podcast-ci.yml'
++      - '.github/workflows/friday-operator-ci.yml'
++  pull_request:
++    paths:
++      - 'scripts/friday-operator/**'
++      - 'podcast/tools/**'
++      - 'podcast/tests/**'
++      - 'scripts/ci/**'
++      - 'deploy/**'
++      - 'package.json'
++      - 'package-lock.json'
++      - '.github/workflows/podcast-ci.yml'
++      - '.github/workflows/friday-operator-ci.yml'
++  workflow_dispatch:
++
++permissions:
++  contents: read
++
++jobs:
++  friday-operator:
++    runs-on: [self-hosted, jcv-ci-1, jcv-podcast]
++    timeout-minutes: 45
++    steps:
++      - uses: actions/checkout@v4
++        with:
++          fetch-depth: 1
++          persist-credentials: false
++      - uses: actions/setup-node@v4
++        with:
++          node-version: '24.13.1'
++      - uses: actions/setup-python@v5
++        with:
++          python-version: '3.12'
++      - name: Native P3 runner loaded budget and source
++        run: |
++          python3 -I -B - <<'PY'
++          import hashlib, json, os, pathlib, pwd, socket, stat, subprocess
++          assert os.getuid() > 0 and os.getgid() > 0
++          assert pwd.getpwuid(os.getuid()).pw_name == 'jcvp3ci'
++          def bus(*args):
++              result = subprocess.run(['/usr/bin/busctl', '--address=unix:path=/run/dbus/system_bus_socket', '--json=short', *args],
++                                      capture_output=True, text=True, timeout=10)
++              if result.returncode:
++                  print(json.dumps({'status': 'NATIVE_READ_FAILED', 'argv': result.args,
++                                    'exit': result.returncode, 'stderr': result.stderr[:1000]}))
++                  raise SystemExit(result.returncode)
++              return json.loads(result.stdout)
++          unit = 'jcv-p3-ci-runner.service'
++          found = bus('call', 'org.freedesktop.systemd1', '/org/freedesktop/systemd1',
++                      'org.freedesktop.systemd1.Manager', 'GetUnit', 's', unit)
++          assert found['type'] == 'o' and len(found['data']) == 1
++          object_path = found['data'][0]
++          def prop(interface, name, signature):
++              value = bus('get-property', 'org.freedesktop.systemd1', object_path,
++                          'org.freedesktop.systemd1.' + interface, name)
++              assert value['type'] == signature
++              return value['data']
++          runtime = prop('Service', 'RuntimeMaxUSec', 't')
++          fragment = prop('Unit', 'FragmentPath', 's')
++          dropins = prop('Unit', 'DropInPaths', 'as')
++          active = prop('Unit', 'ActiveState', 's')
++          main_pid = prop('Service', 'MainPID', 'u')
++          cgroup = prop('Service', 'ControlGroup', 's')
++          self_groups = [line.split(':', 2)[2] for line in pathlib.Path('/proc/self/cgroup').read_text().splitlines()
++                         if line.startswith('0::')]
++          print(json.dumps({'schema': 'p3-runner-budget-readback/v1', 'unit': unit,
++                            'RuntimeMaxUSec': runtime, 'FragmentPath': fragment, 'DropInPaths': dropins,
++                            'ActiveState': active, 'MainPID': main_pid, 'ControlGroup': cgroup,
++                            'selfCgroups': self_groups}))
++          assert type(runtime) is int and runtime == 50 * 60 * 1000000
++          assert type(fragment) is str and fragment and type(dropins) is list
++          assert active == 'active' and type(main_pid) is int and main_pid > 0
++          assert type(cgroup) is str and cgroup.startswith('/') and len(self_groups) == 1
++          assert self_groups[0] == cgroup or self_groups[0].startswith(cgroup + '/')
++          rows = []
++          for name in [fragment, *dropins]:
++              path = pathlib.Path(name)
++              assert path.is_absolute() and str(path) == os.path.normpath(name)
++              fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
++              try:
++                  before = os.fstat(fd)
++                  assert stat.S_ISREG(before.st_mode) and before.st_uid == 0 and not before.st_mode & 0o022
++                  raw = os.read(fd, 1048577)
++                  assert len(raw) == before.st_size <= 1048576
++                  signature = lambda row: (row.st_dev, row.st_ino, row.st_mode, row.st_uid, row.st_gid,
++                                           row.st_size, row.st_mtime_ns, row.st_ctime_ns)
++                  assert signature(before) == signature(os.fstat(fd)) == signature(path.lstat())
++                  rows.append({'path': name, 'sha256': hashlib.sha256(raw).hexdigest(),
++                               'mode': stat.S_IMODE(before.st_mode), 'uid': before.st_uid,
++                               'dev': before.st_dev, 'ino': before.st_ino})
++              finally:
++                  os.close(fd)
++          print(json.dumps({'schema': 'p3-runner-budget-witness/v1', 'hostname': socket.getfqdn(),
++                            'uid': os.getuid(), 'gid': os.getgid(), 'unit': unit,
++                            'RuntimeMaxUSec': runtime, 'FragmentPath': fragment,
++                            'DropInPaths': dropins, 'ActiveState': active, 'MainPID': main_pid,
++                            'ControlGroup': cgroup, 'selfCgroup': self_groups[0], 'files': rows}))
++          PY
++      - name: Pinned source and complete synthetic transactions
++        run: python3 -I -B scripts/friday-operator/run-checks.py
++      - name: Native trust contracts
++        run: python3 -I -B scripts/friday-operator/test_native_trust.py
++      - name: Native complete Capture contracts
++        run: python3 -I -B scripts/friday-operator/test_native_capture.py
++      - name: Native WAL and filesystem transactions
++        run: python3 -I -B scripts/friday-operator/test_native_transaction.py
++      - name: Native fixed entry and adapter contracts
++        run: python3 -I -B scripts/friday-operator/test_native_adapter.py
++      - name: Native timer protocol contracts
++        run: python3 -I -B scripts/friday-operator/test_native_systemd.py
++      - name: Native manager and restore protocol counterexamples
++        run: python3 -I -B scripts/friday-operator/test_native_ci.py
++      - name: Native original FD lock and churn contracts
++        run: python3 -I -B scripts/friday-operator/test_native_owned_lease.py
++      - name: Native sealed owner observer contracts
++        run: python3 -I -B scripts/friday-operator/test_native_owner_observer.py
++      - name: Native bounded backup streaming contracts
++        run: python3 -I -B scripts/friday-operator/test_native_backup_streaming.py
++      - name: Native canonical fast-forward contracts
++        run: python3 -I -B scripts/friday-operator/test_native_ff_canonical.py
++      - name: Native Git metadata fast-forward contracts
++        run: python3 -I -B scripts/friday-operator/test_native_git_ff.py
++      - name: Native owned Git metadata undo contracts
++        run: python3 -I -B scripts/friday-operator/test_native_git_undo.py
++      - name: Native marker and Git race contracts
++        run: python3 -I -B scripts/friday-operator/test_native_marker_git.py
++      - name: Native canonical restore contracts
++        run: python3 -I -B scripts/friday-operator/test_native_restore_canonical.py
++      - name: Native full typed restore and primitive boundary contracts
++        run: python3 -I -B scripts/friday-operator/test_native_typed_restore_canonical.py
++      - name: Actual checkout and complete source tree
++        env:
++          P3_CHECK_RUN_ID: ${{ job.check_run_id }}
++          P3_SOURCE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
++        run: python3 -I -B scripts/ci/p3-checkout-witness.py
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/before/scripts/ci/jcv-p3-ci-runner.service b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/before/scripts/ci/jcv-p3-ci-runner.service
+new file mode 100644
+index 0000000..0fe2f8f
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/before/scripts/ci/jcv-p3-ci-runner.service
+@@ -0,0 +1,45 @@
++[Unit]
++Description=P3 one-job ephemeral runner (jcv-podcast only)
++After=network-online.target jcv-ci-network.service jcv-p3-ci-network.service
++Requires=jcv-ci-network.service jcv-p3-ci-network.service
++[Service]
++User=jcvp3ci
++Group=jcvp3ci
++WorkingDirectory=/opt/jcv-p3-ci/runner
++ExecStart=/opt/jcv-p3-ci/runner/bin/Runner.Listener run --once
++Environment=HOME=/srv/jcv-p3-ci/job/home
++Environment=PATH=/usr/local/bin:/usr/bin:/bin
++Environment=RUNNER_TOOL_CACHE=/srv/jcv-p3-ci/job/toolcache
++Environment=AGENT_TOOLSDIRECTORY=/srv/jcv-p3-ci/job/toolcache
++Environment=TMPDIR=/srv/jcv-p3-ci/job/tmp
++Environment=TMP=/srv/jcv-p3-ci/job/tmp
++Environment=TEMP=/srv/jcv-p3-ci/job/tmp
++Environment=PLAYWRIGHT_BROWSERS_PATH=/srv/jcv-p3-ci/job/browsers
++Environment=CI=true
++Environment=TZ=Asia/Taipei
++UnsetEnvironment=GIT_ALTERNATE_OBJECT_DIRECTORIES GITHUB_TOKEN GH_TOKEN GOOGLE_APPLICATION_CREDENTIALS
++KillMode=control-group
++TimeoutStopSec=30
++RuntimeMaxSec=50min
++SendSIGKILL=yes
++MemoryAccounting=yes
++MemoryHigh=2G
++MemoryMax=4G
++AllowedCPUs=6-7
++Slice=jcvextras.slice
++CPUWeight=10
++TasksMax=4096
++NoNewPrivileges=yes
++ProtectSystem=strict
++ProtectHome=yes
++PrivateTmp=yes
++PrivateDevices=yes
++PrivateIPC=yes
++TemporaryFileSystem=/dev/shm:rw,nosuid,nodev,noexec,size=256M,mode=1777
++ProtectProc=invisible
++ProcSubset=all
++ProtectKernelTunables=yes
++RestrictAddressFamilies=AF_UNIX AF_INET
++InaccessiblePaths=-/srv/jcv-ci -/var/lib/jcv-ci -/opt/jcv-ci -/srv/jcv-p2-ci -/var/lib/jcv-p2-ci -/opt/jcv-p2-ci -/srv/jcv-p4-ci -/var/lib/jcv-p4-ci -/opt/jcv-p4-ci /run/user /dev/mqueue
++ReadWritePaths=/srv/jcv-p3-ci/job
++UMask=0077
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/before/scripts/ci/test_p3_ci.py b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/before/scripts/ci/test_p3_ci.py
+new file mode 100644
+index 0000000..26012e1
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/before/scripts/ci/test_p3_ci.py
+@@ -0,0 +1,76 @@
++import importlib.util,pathlib,types,unittest,tempfile
++from unittest.mock import patch
++BASE=pathlib.Path(__file__).resolve().parent
++spec=importlib.util.spec_from_file_location('lane_wake',BASE/'p3-wake.py')
++lane=importlib.util.module_from_spec(spec);spec.loader.exec_module(lane)
++
++class Admission(unittest.TestCase):
++ def test_exact_repo_labels(self):
++  own=['self-hosted','jcv-ci-1','jcv-podcast']
++  self.assertTrue(lane.matches({'status':'queued','labels':own}))
++  for labels in [own+['jcv-dev'],['self-hosted','jcv-dev'],['self-hosted','jcv-ci-1'],['ubuntu-latest']]:
++   self.assertFalse(lane.matches({'status':'queued','labels':labels}))
++  self.assertFalse(lane.matches({'status':'in_progress','labels':own}))
++ def test_queued_child_of_in_progress_workflow_is_detected(self):
++  def run(args):
++   if '/jobs?' in args[-1]:return {'jobs':[{'id':8,'status':'queued','labels':['self-hosted','jcv-ci-1','jcv-podcast']}]}
++   return {'workflow_runs':[] if 'status=queued' in args[-1] else [{'id':7,'head_sha':'abc','event':'pull_request'}]}
++  found=lane.demand(run)
++  self.assertEqual(found[0]['repo'],lane.REPO);self.assertEqual(found[0]['jobId'],8)
++ def test_pending_workflow_with_queued_job_is_detected(self):
++  def run(args):
++   if '/jobs?' in args[-1]:return {'jobs':[{'id':9,'status':'queued','labels':['self-hosted','jcv-ci-1','jcv-podcast']}]}
++   return {'workflow_runs':[{'id':8,'head_sha':'pending','event':'pull_request'}] if 'status=pending' in args[-1] else []}
++  self.assertEqual(lane.demand(run)[0]['jobId'],9)
++ def test_parallel_admission_uses_only_own_repo_and_token_stays_in_memory(self):
++  calls=[];logs=[];probe='ONLY_IN_MEMORY_FIXTURE';serials=[]
++  def run(args):
++   calls.append(args)
++   return {'token':probe} if args[-1].endswith('registration-token') else {'runners':[]}
++  wake=types.SimpleNamespace(run=run,log=logs.append,serial=serials.append)
++  with tempfile.TemporaryDirectory() as root,patch.object(lane,'BASE',pathlib.Path(root)),patch.object(lane,'serial',side_effect=[{'active':False},{'active':True}]) as native:
++   lane.admit(wake,[{'jobId':8}],1)
++   self.assertEqual(native.call_args.args[-1],probe)
++  self.assertTrue(all('repos/'+lane.REPO+'/' in args[-1] for args in calls))
++  self.assertNotIn(probe,str(logs)+str(calls));self.assertEqual(serials,['witness-warm'])
++ def test_active_own_worker_is_never_replaced(self):
++  wake=types.SimpleNamespace(run=lambda _:self.fail('active runner must not mint'),log=lambda _:None)
++  with tempfile.TemporaryDirectory() as root,patch.object(lane,'BASE',pathlib.Path(root)),patch.object(lane,'serial',return_value={'active':True}):lane.admit(wake,[1],1)
++ def test_lane_failure_never_sets_global_hold_or_blocks_caller(self):
++  wake=types.SimpleNamespace(run=lambda _:self.fail('fingerprint failed before mint'),log=lambda _:None)
++  with tempfile.TemporaryDirectory() as root,patch.object(lane,'BASE',pathlib.Path(root)),patch.object(lane,'serial',side_effect=RuntimeError('fingerprint mismatch')):
++   self.assertIsNone(lane.admit(wake,[1],1))
++   self.assertTrue((pathlib.Path(root)/'p3-hold.json').exists())
++   self.assertFalse((pathlib.Path(root)/'wake-stop.json').exists())
++ def test_runner_hard_deadline_covers_workflow_and_cleanup(self):
++  import re
++  workflows=[(BASE.parent.parent/'.github/workflows'/name).read_text()
++             for name in ('podcast-ci.yml','friday-operator-ci.yml')]
++  workflow_minutes=max(int(minutes) for workflow in workflows
++                       for minutes in re.findall(r'^    timeout-minutes: (\d+)$',workflow,re.M))
++  unit=(BASE/'jcv-p3-ci-runner.service').read_text()
++  runtime_minutes=int(re.search(r'^RuntimeMaxSec=(\d+)min$',unit,re.M).group(1))
++  self.assertGreaterEqual(runtime_minutes,workflow_minutes+5,'runner must allow the full GitHub deadline and cleanup')
++  self.assertLessEqual(runtime_minutes,60,'ephemeral runner still has a bounded hard lifetime')
++ def test_peer_mounts_and_shared_resource_ceiling(self):
++  unit=(BASE/'jcv-p3-ci-runner.service').read_text()
++  self.assertIn('ProtectProc=invisible',unit);self.assertIn('ProtectKernelTunables=yes',unit);self.assertIn('ProcSubset=all',unit)
++  self.assertIn('Slice=jcvextras.slice',unit);self.assertIn('AllowedCPUs=6-7',unit)
++  self.assertIn('MemoryMax=4G',unit);self.assertIn('KillMode=control-group',unit)
++  for peer in ['p2','p3','p4']:
++   if peer!='p3':self.assertIn('-/srv/jcv-'+peer+'-ci',unit)
++ def test_guest_rejects_active_invalid_and_low_water_before_config(self):
++  spec=importlib.util.spec_from_file_location('guest',BASE/'p3-guest.py');guest=importlib.util.module_from_spec(spec)
++  with patch('pwd.getpwnam',return_value=types.SimpleNamespace(pw_uid=1234,pw_gid=1234)):spec.loader.exec_module(guest)
++  with patch.object(guest,'active',return_value=True),patch.object(guest,'clean') as clean:
++   with self.assertRaisesRegex(RuntimeError,'already active'):guest.register('NATIVEFIXTUREONLY')
++   clean.assert_not_called()
++  with patch.object(guest,'active',return_value=False),patch.object(guest,'clean') as clean:
++   for token in [None,'', 'line\nINJECTION','a'*256]:
++    with self.assertRaisesRegex(RuntimeError,'invalid registration'):guest.register(token)
++   clean.assert_not_called()
++  with patch.object(guest,'active',return_value=False),patch.object(guest,'clean'),patch.object(guest,'snapshot',return_value={'freeBytes':20*1024**3}),patch.object(guest,'call') as config:
++   with self.assertRaisesRegex(RuntimeError,'low-water'):guest.register('NATIVEFIXTUREONLY')
++   config.assert_not_called()
++
++if __name__=='__main__':unittest.main()
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/budget_step.py b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/budget_step.py
+new file mode 100644
+index 0000000..38d0718
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/budget_step.py
+@@ -0,0 +1,132 @@
++import hashlib, json, os, pathlib, pwd, socket, stat, subprocess
++assert os.getuid() > 0 and os.getgid() > 0
++assert pwd.getpwuid(os.getuid()).pw_name == 'jcvp3ci'
++def bus(*args):
++    result = subprocess.run(['/usr/bin/busctl', '--address=unix:path=/run/dbus/system_bus_socket', '--json=short', *args],
++                            capture_output=True, text=True, timeout=10)
++    if result.returncode:
++        print(json.dumps({'status': 'NATIVE_READ_FAILED', 'argv': result.args,
++                          'exit': result.returncode, 'stderr': result.stderr[:1000]}))
++        raise SystemExit(result.returncode)
++    return json.loads(result.stdout)
++unit = 'jcv-p3-ci-runner.service'
++found = bus('call', 'org.freedesktop.systemd1', '/org/freedesktop/systemd1',
++            'org.freedesktop.systemd1.Manager', 'GetUnit', 's', unit)
++assert found['type'] == 'o' and len(found['data']) == 1
++object_path = found['data'][0]
++def prop(interface, name, signature):
++    value = bus('get-property', 'org.freedesktop.systemd1', object_path,
++                'org.freedesktop.systemd1.' + interface, name)
++    assert value['type'] == signature
++    return value['data']
++runtime = prop('Service', 'RuntimeMaxUSec', 't')
++fragment = prop('Unit', 'FragmentPath', 's')
++dropins = prop('Unit', 'DropInPaths', 'as')
++active = prop('Unit', 'ActiveState', 's')
++main_pid = prop('Service', 'MainPID', 'u')
++cgroup = prop('Service', 'ControlGroup', 's')
++self_groups = [line.split(':', 2)[2] for line in pathlib.Path('/proc/self/cgroup').read_text().splitlines()
++               if line.startswith('0::')]
++print(json.dumps({'schema': 'p3-runner-budget-readback/v1', 'unit': unit,
++                  'RuntimeMaxUSec': runtime, 'FragmentPath': fragment, 'DropInPaths': dropins,
++                  'ActiveState': active, 'MainPID': main_pid, 'ControlGroup': cgroup,
++                  'selfCgroups': self_groups}))
++assert type(runtime) is int and runtime == 50 * 60 * 1000000
++assert type(fragment) is str and fragment and type(dropins) is list
++assert active == 'active' and type(main_pid) is int and main_pid > 0
++assert type(cgroup) is str and cgroup.startswith('/') and len(self_groups) == 1
++assert self_groups[0] == cgroup or self_groups[0].startswith(cgroup + '/')
++rows = []
++for name in [fragment, *dropins]:
++    path = pathlib.Path(name)
++    assert path.is_absolute() and str(path) == os.path.normpath(name)
++    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
++    try:
++        before = os.fstat(fd)
++        assert stat.S_ISREG(before.st_mode) and before.st_uid == 0 and not before.st_mode & 0o022
++        raw = os.read(fd, 1048577)
++        assert len(raw) == before.st_size <= 1048576
++        signature = lambda row: (row.st_dev, row.st_ino, row.st_mode, row.st_uid, row.st_gid,
++                                 row.st_size, row.st_mtime_ns, row.st_ctime_ns)
++        assert signature(before) == signature(os.fstat(fd)) == signature(path.lstat())
++        rows.append({'path': name, 'sha256': hashlib.sha256(raw).hexdigest(),
++                     'mode': stat.S_IMODE(before.st_mode), 'uid': before.st_uid,
++                     'dev': before.st_dev, 'ino': before.st_ino})
++    finally:
++        os.close(fd)
++print(json.dumps({'schema': 'p3-runner-budget-witness/v1', 'hostname': socket.getfqdn(),
++                  'uid': os.getuid(), 'gid': os.getgid(), 'unit': unit,
++                  'RuntimeMaxUSec': runtime, 'FragmentPath': fragment,
++                  'DropInPaths': dropins, 'ActiveState': active, 'MainPID': main_pid,
++                  'ControlGroup': cgroup, 'selfCgroup': self_groups[0], 'files': rows}))
++# Real credential drop (unit ExecStart=!/usr/bin/setpriv ...): fail fast before any suite.
++import re
++account = pwd.getpwnam('jcvp3ci')
++uid, gid = account.pw_uid, account.pw_gid
++assert type(uid) is int and type(gid) is int and uid > 0 and gid > 0
++def proc_status(pid):
++    rows = {}
++    for line in pathlib.Path('/proc/%s/status' % pid).read_text().splitlines():
++        key, sep, value = line.partition(':')
++        if sep and key in ('Uid', 'Gid', 'Groups', 'CapInh', 'CapPrm', 'CapEff', 'CapBnd', 'CapAmb', 'NoNewPrivs'):
++            assert key not in rows
++            rows[key] = value.split()
++    assert set(rows) == {'Uid', 'Gid', 'Groups', 'CapInh', 'CapPrm', 'CapEff', 'CapBnd', 'CapAmb', 'NoNewPrivs'}
++    assert all(re.fullmatch(r'[0-9]+', x) for k in ('Uid', 'Gid', 'Groups') for x in rows[k])
++    assert len(rows['Uid']) == 4 and len(rows['Gid']) == 4 and rows['NoNewPrivs'] in (['0'], ['1'])
++    caps = {k: rows[k][0] for k in ('CapInh', 'CapPrm', 'CapEff', 'CapBnd', 'CapAmb')
++            if len(rows[k]) == 1 and re.fullmatch(r'[0-9a-f]{16}', rows[k][0])}
++    assert len(caps) == 5
++    return {'uid': [int(x) for x in rows['Uid']], 'gid': [int(x) for x in rows['Gid']],
++            'groups': [int(x) for x in rows['Groups']], 'caps': caps, 'noNewPrivs': int(rows['NoNewPrivs'][0])}
++own = proc_status('self')
++main = proc_status(main_pid)
++real = {'uid': os.getuid(), 'euid': os.geteuid(), 'gid': os.getgid(), 'egid': os.getegid(), 'groups': os.getgroups()}
++need_reload = prop('Unit', 'NeedDaemonReload', 'b')
++exec_start = prop('Service', 'ExecStartEx', 'a(sasasttttuii)')
++def first_line(argv):
++    result = subprocess.run(argv, capture_output=True, text=True, timeout=10, env={'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'})
++    assert result.returncode == 0
++    return (result.stdout.splitlines() or [''])[0][:200]
++systemd_version = first_line(['/usr/bin/systemctl', '--version'])
++setpriv_version = first_line(['/usr/bin/setpriv', '--version'])
++assert re.fullmatch(r'systemd [0-9]+ \([^()]+\)', systemd_version)
++assert re.fullmatch(r'setpriv from util-linux [0-9]+\.[0-9]+(\.[0-9]+)?', setpriv_version)
++trusted = []
++for name in ('/usr', '/usr/bin', '/usr/bin/setpriv'):
++    fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
++    try:
++        row = os.fstat(fd)
++        assert row.st_uid == 0 and not row.st_mode & 0o022
++        assert stat.S_ISDIR(row.st_mode) if name != '/usr/bin/setpriv' else stat.S_ISREG(row.st_mode)
++        digest = hashlib.sha256(os.read(fd, 16777217)).hexdigest() if stat.S_ISREG(row.st_mode) else None
++        assert digest is None or row.st_size <= 16777216
++        trusted.append({'path': name, 'mode': stat.S_IMODE(row.st_mode), 'uid': row.st_uid, 'sha256': digest})
++    finally:
++        os.close(fd)
++fd = os.open('scripts/ci/jcv-p3-ci-runner.service', os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
++try:
++    assert stat.S_ISREG(os.fstat(fd).st_mode)
++    checked_out = hashlib.sha256(os.read(fd, 1048577)).hexdigest()
++finally:
++    os.close(fd)
++print(json.dumps({'schema': 'p3-runner-identity-witness/v1', 'account': {'uid': uid, 'gid': gid},
++                  'self': own, 'mainPid': main_pid, 'main': main, 'process': real,
++                  'NeedDaemonReload': need_reload, 'ExecStartEx': exec_start,
++                  'systemd': systemd_version, 'setpriv': setpriv_version, 'trusted': trusted,
++                  'fragmentSha256': rows[0]['sha256'], 'checkedOutUnitSha256': checked_out}))
++for facts in (own, main):
++    assert facts['uid'] == [uid] * 4 and facts['gid'] == [gid] * 4 and facts['groups'] == []
++    assert facts['caps'] == {k: '0' * 16 for k in ('CapInh', 'CapPrm', 'CapEff', 'CapBnd', 'CapAmb')}
++    assert facts['noNewPrivs'] == 1
++assert real == {'uid': uid, 'euid': uid, 'gid': gid, 'egid': gid, 'groups': []}
++assert need_reload is False
++assert rows[0]['path'] == fragment and rows[0]['sha256'] == checked_out
++setpriv_argv = ['/usr/bin/setpriv', '--reuid=jcvp3ci', '--regid=jcvp3ci', '--clear-groups', '--inh-caps=-all',
++                '--ambient-caps=-all', '--bounding-set=-all', '--no-new-privs', '--',
++                '/opt/jcv-p3-ci/runner/bin/Runner.Listener', 'run', '--once']
++assert type(exec_start) is list and len(exec_start) == 1
++command = exec_start[0]
++assert type(command) is list and len(command) == 10
++assert command[0] == '/usr/bin/setpriv' and command[1] == setpriv_argv and command[2] == ['no-setuid']
++assert all(type(x) is int for x in command[3:]) and command[7] == main_pid and command[5] == 0
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/case.sh b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/case.sh
+new file mode 100755
+index 0000000..c3c043d
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/case.sh
+@@ -0,0 +1,17 @@
++#!/bin/bash
++# case.sh <label> <job-setpriv-mode> <main-setpriv-mode> <python-mutation-of-case-json> [checkout-mutation]
++L=$1; JM=$2; MM=$3; MUT=$4; CO=$5; H=/tmp/impl/sim; O=$H/out/$L; mkdir -p $O
++FULL="--reuid=jcvp3ci --regid=jcvp3ci --clear-groups --inh-caps=-all --ambient-caps=-all --bounding-set=-all --no-new-privs"
++mode(){ case $1 in full) echo "$FULL";; initgroups) echo "--reuid=jcvp3ci --regid=jcvp3ci --init-groups --no-new-privs";; minimal) echo "--reuid=jcvp3ci --regid=jcvp3ci --clear-groups --no-new-privs";; esac; }
++setpriv $(mode $MM) -- sleep 120 & MP=$!; sleep 0.3
++rm -rf $H/tree && mkdir -p $H/tree/scripts/ci && cp /tmp/impl/after/scripts/ci/jcv-p3-ci-runner.service $H/tree/scripts/ci/ && chmod -R a+rX $H/tree
++[ -n "$CO" ] && echo "# drift" >> $H/tree/scripts/ci/jcv-p3-ci-runner.service
++ARGV='["/usr/bin/setpriv","--reuid=jcvp3ci","--regid=jcvp3ci","--clear-groups","--inh-caps=-all","--ambient-caps=-all","--bounding-set=-all","--no-new-privs","--","/opt/jcv-p3-ci/runner/bin/Runner.Listener","run","--once"]'
++CASE=$(python3 -c "
++import json;c={'fragment':'$H/frag/jcv-p3-ci-runner.service','mainPid':$MP,'execStartEx':[['/usr/bin/setpriv',json.loads('$ARGV'),['no-setuid'],1,2,0,0,$MP,0,0]]}
++$MUT
++print(json.dumps(c))")
++echo "$CASE" > $O/case.json
++(cd $H/tree && SIM_CASE="$CASE" setpriv $(mode $JM) -- /usr/bin/python3 -I -B $H/wrapper.py /tmp/impl/budget_step.py > $O/stdout.log 2> $O/stderr.log); rc=$?
++kill $MP 2>/dev/null; wait $MP 2>/dev/null
++echo "$L exit=$rc $(grep -c BUDGET_STEP_PASSED $O/stdout.log) $(tail -1 $O/stderr.log | cut -c1-110)"
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv-no-clear-groups/case.json b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv-no-clear-groups/case.json
+new file mode 100644
+index 0000000..b23e288
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv-no-clear-groups/case.json
+@@ -0,0 +1 @@
++{"fragment": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "mainPid": 433, "execStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 433, 0, 0]]}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv-no-clear-groups/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv-no-clear-groups/stderr.log
+new file mode 100644
+index 0000000..6c9ff1f
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv-no-clear-groups/stderr.log
+@@ -0,0 +1,6 @@
++Traceback (most recent call last):
++  File "/tmp/impl/sim/wrapper.py", line 19, in <module>
++    exec(compile(code, 'budget_step', 'exec'), {'__name__': '__main__'})
++    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "budget_step", line 131, in <module>
++AssertionError
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv-no-clear-groups/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv-no-clear-groups/stdout.log
+new file mode 100644
+index 0000000..504f55b
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv-no-clear-groups/stdout.log
+@@ -0,0 +1,3 @@
++{"schema": "p3-runner-budget-readback/v1", "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 433, "ControlGroup": "/", "selfCgroups": ["/"]}
++{"schema": "p3-runner-budget-witness/v1", "hostname": "localhost", "uid": 996, "gid": 995, "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 433, "ControlGroup": "/", "selfCgroup": "/", "files": [{"path": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "mode": 420, "uid": 0, "dev": 65024, "ino": 811790}]}
++{"schema": "p3-runner-identity-witness/v1", "account": {"uid": 996, "gid": 995}, "self": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "mainPid": 433, "main": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "process": {"uid": 996, "euid": 996, "gid": 995, "egid": 995, "groups": []}, "NeedDaemonReload": false, "ExecStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 433, 0, 0]], "systemd": "systemd 255 (255.4-1ubuntu8.18)", "setpriv": "setpriv from util-linux 2.39.3", "trusted": [{"path": "/usr", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin/setpriv", "mode": 493, "uid": 0, "sha256": "62ec0120791f3afcfb689fed52384ec2b0accc6e118a6b9a1d6fcfa7450aaf37"}], "fragmentSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "checkedOutUnitSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv0-other/case.json b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv0-other/case.json
+new file mode 100644
+index 0000000..92cb8db
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv0-other/case.json
+@@ -0,0 +1 @@
++{"fragment": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "mainPid": 452, "execStartEx": [["/usr/bin/setpriv", ["setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 452, 0, 0]]}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv0-other/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv0-other/stderr.log
+new file mode 100644
+index 0000000..6c9ff1f
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv0-other/stderr.log
+@@ -0,0 +1,6 @@
++Traceback (most recent call last):
++  File "/tmp/impl/sim/wrapper.py", line 19, in <module>
++    exec(compile(code, 'budget_step', 'exec'), {'__name__': '__main__'})
++    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "budget_step", line 131, in <module>
++AssertionError
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv0-other/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv0-other/stdout.log
+new file mode 100644
+index 0000000..06442b2
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv0-other/stdout.log
+@@ -0,0 +1,3 @@
++{"schema": "p3-runner-budget-readback/v1", "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 452, "ControlGroup": "/", "selfCgroups": ["/"]}
++{"schema": "p3-runner-budget-witness/v1", "hostname": "localhost", "uid": 996, "gid": 995, "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 452, "ControlGroup": "/", "selfCgroup": "/", "files": [{"path": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "mode": 420, "uid": 0, "dev": 65024, "ino": 811790}]}
++{"schema": "p3-runner-identity-witness/v1", "account": {"uid": 996, "gid": 995}, "self": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "mainPid": 452, "main": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "process": {"uid": 996, "euid": 996, "gid": 995, "egid": 995, "groups": []}, "NeedDaemonReload": false, "ExecStartEx": [["/usr/bin/setpriv", ["setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 452, 0, 0]], "systemd": "systemd 255 (255.4-1ubuntu8.18)", "setpriv": "setpriv from util-linux 2.39.3", "trusted": [{"path": "/usr", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin/setpriv", "mode": 493, "uid": 0, "sha256": "62ec0120791f3afcfb689fed52384ec2b0accc6e118a6b9a1d6fcfa7450aaf37"}], "fragmentSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "checkedOutUnitSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/checkout-drift/case.json b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/checkout-drift/case.json
+new file mode 100644
+index 0000000..0e8887d
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/checkout-drift/case.json
+@@ -0,0 +1 @@
++{"fragment": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "mainPid": 585, "execStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 585, 0, 0]]}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/checkout-drift/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/checkout-drift/stderr.log
+new file mode 100644
+index 0000000..0ee57e6
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/checkout-drift/stderr.log
+@@ -0,0 +1,6 @@
++Traceback (most recent call last):
++  File "/tmp/impl/sim/wrapper.py", line 19, in <module>
++    exec(compile(code, 'budget_step', 'exec'), {'__name__': '__main__'})
++    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "budget_step", line 124, in <module>
++AssertionError
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/checkout-drift/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/checkout-drift/stdout.log
+new file mode 100644
+index 0000000..368f536
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/checkout-drift/stdout.log
+@@ -0,0 +1,3 @@
++{"schema": "p3-runner-budget-readback/v1", "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 585, "ControlGroup": "/", "selfCgroups": ["/"]}
++{"schema": "p3-runner-budget-witness/v1", "hostname": "localhost", "uid": 996, "gid": 995, "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 585, "ControlGroup": "/", "selfCgroup": "/", "files": [{"path": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "mode": 420, "uid": 0, "dev": 65024, "ino": 811790}]}
++{"schema": "p3-runner-identity-witness/v1", "account": {"uid": 996, "gid": 995}, "self": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "mainPid": 585, "main": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "process": {"uid": 996, "euid": 996, "gid": 995, "egid": 995, "groups": []}, "NeedDaemonReload": false, "ExecStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 585, 0, 0]], "systemd": "systemd 255 (255.4-1ubuntu8.18)", "setpriv": "setpriv from util-linux 2.39.3", "trusted": [{"path": "/usr", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin/setpriv", "mode": 493, "uid": 0, "sha256": "62ec0120791f3afcfb689fed52384ec2b0accc6e118a6b9a1d6fcfa7450aaf37"}], "fragmentSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "checkedOutUnitSha256": "f8552e72dbb6c0c5209d01fbc1db9f757d5d18ba4e47e07b05ae9d74c2b29773"}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/exited/case.json b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/exited/case.json
+new file mode 100644
+index 0000000..0838905
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/exited/case.json
+@@ -0,0 +1 @@
++{"fragment": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "mainPid": 547, "execStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 5, 0, 547, 0, 0]]}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/exited/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/exited/stderr.log
+new file mode 100644
+index 0000000..047ef7c
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/exited/stderr.log
+@@ -0,0 +1,6 @@
++Traceback (most recent call last):
++  File "/tmp/impl/sim/wrapper.py", line 19, in <module>
++    exec(compile(code, 'budget_step', 'exec'), {'__name__': '__main__'})
++    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "budget_step", line 132, in <module>
++AssertionError
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/exited/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/exited/stdout.log
+new file mode 100644
+index 0000000..8de3d2b
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/exited/stdout.log
+@@ -0,0 +1,3 @@
++{"schema": "p3-runner-budget-readback/v1", "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 547, "ControlGroup": "/", "selfCgroups": ["/"]}
++{"schema": "p3-runner-budget-witness/v1", "hostname": "localhost", "uid": 996, "gid": 995, "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 547, "ControlGroup": "/", "selfCgroup": "/", "files": [{"path": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "mode": 420, "uid": 0, "dev": 65024, "ino": 811790}]}
++{"schema": "p3-runner-identity-witness/v1", "account": {"uid": 996, "gid": 995}, "self": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "mainPid": 547, "main": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "process": {"uid": 996, "euid": 996, "gid": 995, "egid": 995, "groups": []}, "NeedDaemonReload": false, "ExecStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 5, 0, 547, 0, 0]], "systemd": "systemd 255 (255.4-1ubuntu8.18)", "setpriv": "setpriv from util-linux 2.39.3", "trusted": [{"path": "/usr", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin/setpriv", "mode": 493, "uid": 0, "sha256": "62ec0120791f3afcfb689fed52384ec2b0accc6e118a6b9a1d6fcfa7450aaf37"}], "fragmentSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "checkedOutUnitSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-ignore/case.json b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-ignore/case.json
+new file mode 100644
+index 0000000..c20d266
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-ignore/case.json
+@@ -0,0 +1 @@
++{"fragment": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "mainPid": 414, "execStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid", "ignore-failure"], 1, 2, 0, 0, 414, 0, 0]]}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-ignore/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-ignore/stderr.log
+new file mode 100644
+index 0000000..6c9ff1f
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-ignore/stderr.log
+@@ -0,0 +1,6 @@
++Traceback (most recent call last):
++  File "/tmp/impl/sim/wrapper.py", line 19, in <module>
++    exec(compile(code, 'budget_step', 'exec'), {'__name__': '__main__'})
++    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "budget_step", line 131, in <module>
++AssertionError
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-ignore/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-ignore/stdout.log
+new file mode 100644
+index 0000000..af21edb
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-ignore/stdout.log
+@@ -0,0 +1,3 @@
++{"schema": "p3-runner-budget-readback/v1", "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 414, "ControlGroup": "/", "selfCgroups": ["/"]}
++{"schema": "p3-runner-budget-witness/v1", "hostname": "localhost", "uid": 996, "gid": 995, "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 414, "ControlGroup": "/", "selfCgroup": "/", "files": [{"path": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "mode": 420, "uid": 0, "dev": 65024, "ino": 811790}]}
++{"schema": "p3-runner-identity-witness/v1", "account": {"uid": 996, "gid": 995}, "self": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "mainPid": 414, "main": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "process": {"uid": 996, "euid": 996, "gid": 995, "egid": 995, "groups": []}, "NeedDaemonReload": false, "ExecStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid", "ignore-failure"], 1, 2, 0, 0, 414, 0, 0]], "systemd": "systemd 255 (255.4-1ubuntu8.18)", "setpriv": "setpriv from util-linux 2.39.3", "trusted": [{"path": "/usr", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin/setpriv", "mode": 493, "uid": 0, "sha256": "62ec0120791f3afcfb689fed52384ec2b0accc6e118a6b9a1d6fcfa7450aaf37"}], "fragmentSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "checkedOutUnitSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-privileged/case.json b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-privileged/case.json
+new file mode 100644
+index 0000000..6cf8c94
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-privileged/case.json
+@@ -0,0 +1 @@
++{"fragment": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "mainPid": 395, "execStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["privileged"], 1, 2, 0, 0, 395, 0, 0]]}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-privileged/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-privileged/stderr.log
+new file mode 100644
+index 0000000..6c9ff1f
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-privileged/stderr.log
+@@ -0,0 +1,6 @@
++Traceback (most recent call last):
++  File "/tmp/impl/sim/wrapper.py", line 19, in <module>
++    exec(compile(code, 'budget_step', 'exec'), {'__name__': '__main__'})
++    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "budget_step", line 131, in <module>
++AssertionError
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-privileged/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-privileged/stdout.log
+new file mode 100644
+index 0000000..ec469ef
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-privileged/stdout.log
+@@ -0,0 +1,3 @@
++{"schema": "p3-runner-budget-readback/v1", "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 395, "ControlGroup": "/", "selfCgroups": ["/"]}
++{"schema": "p3-runner-budget-witness/v1", "hostname": "localhost", "uid": 996, "gid": 995, "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 395, "ControlGroup": "/", "selfCgroup": "/", "files": [{"path": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "mode": 420, "uid": 0, "dev": 65024, "ino": 811790}]}
++{"schema": "p3-runner-identity-witness/v1", "account": {"uid": 996, "gid": 995}, "self": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "mainPid": 395, "main": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "process": {"uid": 996, "euid": 996, "gid": 995, "egid": 995, "groups": []}, "NeedDaemonReload": false, "ExecStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["privileged"], 1, 2, 0, 0, 395, 0, 0]], "systemd": "systemd 255 (255.4-1ubuntu8.18)", "setpriv": "setpriv from util-linux 2.39.3", "trusted": [{"path": "/usr", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin/setpriv", "mode": 493, "uid": 0, "sha256": "62ec0120791f3afcfb689fed52384ec2b0accc6e118a6b9a1d6fcfa7450aaf37"}], "fragmentSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "checkedOutUnitSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-initgroups/case.json b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-initgroups/case.json
+new file mode 100644
+index 0000000..dd303a3
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-initgroups/case.json
+@@ -0,0 +1 @@
++{"fragment": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "mainPid": 319, "execStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 319, 0, 0]]}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-initgroups/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-initgroups/stderr.log
+new file mode 100644
+index 0000000..a923bba
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-initgroups/stderr.log
+@@ -0,0 +1,6 @@
++Traceback (most recent call last):
++  File "/tmp/impl/sim/wrapper.py", line 19, in <module>
++    exec(compile(code, 'budget_step', 'exec'), {'__name__': '__main__'})
++    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "budget_step", line 119, in <module>
++AssertionError
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-initgroups/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-initgroups/stdout.log
+new file mode 100644
+index 0000000..d3ee29f
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-initgroups/stdout.log
+@@ -0,0 +1,3 @@
++{"schema": "p3-runner-budget-readback/v1", "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 319, "ControlGroup": "/", "selfCgroups": ["/"]}
++{"schema": "p3-runner-budget-witness/v1", "hostname": "localhost", "uid": 996, "gid": 995, "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 319, "ControlGroup": "/", "selfCgroup": "/", "files": [{"path": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "mode": 420, "uid": 0, "dev": 65024, "ino": 811790}]}
++{"schema": "p3-runner-identity-witness/v1", "account": {"uid": 996, "gid": 995}, "self": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [995], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "000001fffeffffff", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "mainPid": 319, "main": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "process": {"uid": 996, "euid": 996, "gid": 995, "egid": 995, "groups": [995]}, "NeedDaemonReload": false, "ExecStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 319, 0, 0]], "systemd": "systemd 255 (255.4-1ubuntu8.18)", "setpriv": "setpriv from util-linux 2.39.3", "trusted": [{"path": "/usr", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin/setpriv", "mode": 493, "uid": 0, "sha256": "62ec0120791f3afcfb689fed52384ec2b0accc6e118a6b9a1d6fcfa7450aaf37"}], "fragmentSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "checkedOutUnitSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-minimal-bounding/case.json b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-minimal-bounding/case.json
+new file mode 100644
+index 0000000..23da632
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-minimal-bounding/case.json
+@@ -0,0 +1 @@
++{"fragment": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "mainPid": 357, "execStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 357, 0, 0]]}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-minimal-bounding/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-minimal-bounding/stderr.log
+new file mode 100644
+index 0000000..781834a
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-minimal-bounding/stderr.log
+@@ -0,0 +1,6 @@
++Traceback (most recent call last):
++  File "/tmp/impl/sim/wrapper.py", line 19, in <module>
++    exec(compile(code, 'budget_step', 'exec'), {'__name__': '__main__'})
++    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "budget_step", line 120, in <module>
++AssertionError
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-minimal-bounding/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-minimal-bounding/stdout.log
+new file mode 100644
+index 0000000..67e2e25
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-minimal-bounding/stdout.log
+@@ -0,0 +1,3 @@
++{"schema": "p3-runner-budget-readback/v1", "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 357, "ControlGroup": "/", "selfCgroups": ["/"]}
++{"schema": "p3-runner-budget-witness/v1", "hostname": "localhost", "uid": 996, "gid": 995, "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 357, "ControlGroup": "/", "selfCgroup": "/", "files": [{"path": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "mode": 420, "uid": 0, "dev": 65024, "ino": 811790}]}
++{"schema": "p3-runner-identity-witness/v1", "account": {"uid": 996, "gid": 995}, "self": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "000001fffeffffff", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "mainPid": 357, "main": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "process": {"uid": 996, "euid": 996, "gid": 995, "egid": 995, "groups": []}, "NeedDaemonReload": false, "ExecStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 357, 0, 0]], "systemd": "systemd 255 (255.4-1ubuntu8.18)", "setpriv": "setpriv from util-linux 2.39.3", "trusted": [{"path": "/usr", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin/setpriv", "mode": 493, "uid": 0, "sha256": "62ec0120791f3afcfb689fed52384ec2b0accc6e118a6b9a1d6fcfa7450aaf37"}], "fragmentSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "checkedOutUnitSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-initgroups/case.json b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-initgroups/case.json
+new file mode 100644
+index 0000000..1e86d02
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-initgroups/case.json
+@@ -0,0 +1 @@
++{"fragment": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "mainPid": 338, "execStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 338, 0, 0]]}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-initgroups/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-initgroups/stderr.log
+new file mode 100644
+index 0000000..a923bba
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-initgroups/stderr.log
+@@ -0,0 +1,6 @@
++Traceback (most recent call last):
++  File "/tmp/impl/sim/wrapper.py", line 19, in <module>
++    exec(compile(code, 'budget_step', 'exec'), {'__name__': '__main__'})
++    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "budget_step", line 119, in <module>
++AssertionError
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-initgroups/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-initgroups/stdout.log
+new file mode 100644
+index 0000000..0eb7362
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-initgroups/stdout.log
+@@ -0,0 +1,3 @@
++{"schema": "p3-runner-budget-readback/v1", "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 338, "ControlGroup": "/", "selfCgroups": ["/"]}
++{"schema": "p3-runner-budget-witness/v1", "hostname": "localhost", "uid": 996, "gid": 995, "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 338, "ControlGroup": "/", "selfCgroup": "/", "files": [{"path": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "mode": 420, "uid": 0, "dev": 65024, "ino": 811790}]}
++{"schema": "p3-runner-identity-witness/v1", "account": {"uid": 996, "gid": 995}, "self": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "mainPid": 338, "main": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [995], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "000001fffeffffff", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "process": {"uid": 996, "euid": 996, "gid": 995, "egid": 995, "groups": []}, "NeedDaemonReload": false, "ExecStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 338, 0, 0]], "systemd": "systemd 255 (255.4-1ubuntu8.18)", "setpriv": "setpriv from util-linux 2.39.3", "trusted": [{"path": "/usr", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin/setpriv", "mode": 493, "uid": 0, "sha256": "62ec0120791f3afcfb689fed52384ec2b0accc6e118a6b9a1d6fcfa7450aaf37"}], "fragmentSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "checkedOutUnitSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-minimal-bounding/case.json b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-minimal-bounding/case.json
+new file mode 100644
+index 0000000..a2ad4da
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-minimal-bounding/case.json
+@@ -0,0 +1 @@
++{"fragment": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "mainPid": 376, "execStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 376, 0, 0]]}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-minimal-bounding/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-minimal-bounding/stderr.log
+new file mode 100644
+index 0000000..781834a
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-minimal-bounding/stderr.log
+@@ -0,0 +1,6 @@
++Traceback (most recent call last):
++  File "/tmp/impl/sim/wrapper.py", line 19, in <module>
++    exec(compile(code, 'budget_step', 'exec'), {'__name__': '__main__'})
++    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "budget_step", line 120, in <module>
++AssertionError
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-minimal-bounding/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-minimal-bounding/stdout.log
+new file mode 100644
+index 0000000..43a41c1
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-minimal-bounding/stdout.log
+@@ -0,0 +1,3 @@
++{"schema": "p3-runner-budget-readback/v1", "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 376, "ControlGroup": "/", "selfCgroups": ["/"]}
++{"schema": "p3-runner-budget-witness/v1", "hostname": "localhost", "uid": 996, "gid": 995, "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 376, "ControlGroup": "/", "selfCgroup": "/", "files": [{"path": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "mode": 420, "uid": 0, "dev": 65024, "ino": 811790}]}
++{"schema": "p3-runner-identity-witness/v1", "account": {"uid": 996, "gid": 995}, "self": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "mainPid": 376, "main": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "000001fffeffffff", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "process": {"uid": 996, "euid": 996, "gid": 995, "egid": 995, "groups": []}, "NeedDaemonReload": false, "ExecStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 376, 0, 0]], "systemd": "systemd 255 (255.4-1ubuntu8.18)", "setpriv": "setpriv from util-linux 2.39.3", "trusted": [{"path": "/usr", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin/setpriv", "mode": 493, "uid": 0, "sha256": "62ec0120791f3afcfb689fed52384ec2b0accc6e118a6b9a1d6fcfa7450aaf37"}], "fragmentSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "checkedOutUnitSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/malformed-9-fields/case.json b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/malformed-9-fields/case.json
+new file mode 100644
+index 0000000..681bf77
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/malformed-9-fields/case.json
+@@ -0,0 +1 @@
++{"fragment": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "mainPid": 490, "execStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 490, 0]]}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/malformed-9-fields/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/malformed-9-fields/stderr.log
+new file mode 100644
+index 0000000..20c7064
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/malformed-9-fields/stderr.log
+@@ -0,0 +1,6 @@
++Traceback (most recent call last):
++  File "/tmp/impl/sim/wrapper.py", line 19, in <module>
++    exec(compile(code, 'budget_step', 'exec'), {'__name__': '__main__'})
++    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "budget_step", line 130, in <module>
++AssertionError
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/malformed-9-fields/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/malformed-9-fields/stdout.log
+new file mode 100644
+index 0000000..04945e9
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/malformed-9-fields/stdout.log
+@@ -0,0 +1,3 @@
++{"schema": "p3-runner-budget-readback/v1", "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 490, "ControlGroup": "/", "selfCgroups": ["/"]}
++{"schema": "p3-runner-budget-witness/v1", "hostname": "localhost", "uid": 996, "gid": 995, "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 490, "ControlGroup": "/", "selfCgroup": "/", "files": [{"path": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "mode": 420, "uid": 0, "dev": 65024, "ino": 811790}]}
++{"schema": "p3-runner-identity-witness/v1", "account": {"uid": 996, "gid": 995}, "self": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "mainPid": 490, "main": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "process": {"uid": 996, "euid": 996, "gid": 995, "egid": 995, "groups": []}, "NeedDaemonReload": false, "ExecStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 490, 0]], "systemd": "systemd 255 (255.4-1ubuntu8.18)", "setpriv": "setpriv from util-linux 2.39.3", "trusted": [{"path": "/usr", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin/setpriv", "mode": 493, "uid": 0, "sha256": "62ec0120791f3afcfb689fed52384ec2b0accc6e118a6b9a1d6fcfa7450aaf37"}], "fragmentSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "checkedOutUnitSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/need-reload/case.json b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/need-reload/case.json
+new file mode 100644
+index 0000000..5d8cd8c
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/need-reload/case.json
+@@ -0,0 +1 @@
++{"fragment": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "mainPid": 566, "execStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 566, 0, 0]], "needReload": true}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/need-reload/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/need-reload/stderr.log
+new file mode 100644
+index 0000000..83047c8
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/need-reload/stderr.log
+@@ -0,0 +1,6 @@
++Traceback (most recent call last):
++  File "/tmp/impl/sim/wrapper.py", line 19, in <module>
++    exec(compile(code, 'budget_step', 'exec'), {'__name__': '__main__'})
++    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "budget_step", line 123, in <module>
++AssertionError
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/need-reload/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/need-reload/stdout.log
+new file mode 100644
+index 0000000..c34a356
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/need-reload/stdout.log
+@@ -0,0 +1,3 @@
++{"schema": "p3-runner-budget-readback/v1", "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 566, "ControlGroup": "/", "selfCgroups": ["/"]}
++{"schema": "p3-runner-budget-witness/v1", "hostname": "localhost", "uid": 996, "gid": 995, "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 566, "ControlGroup": "/", "selfCgroup": "/", "files": [{"path": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "mode": 420, "uid": 0, "dev": 65024, "ino": 811790}]}
++{"schema": "p3-runner-identity-witness/v1", "account": {"uid": 996, "gid": 995}, "self": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "mainPid": 566, "main": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "process": {"uid": 996, "euid": 996, "gid": 995, "egid": 995, "groups": []}, "NeedDaemonReload": true, "ExecStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 566, 0, 0]], "systemd": "systemd 255 (255.4-1ubuntu8.18)", "setpriv": "setpriv from util-linux 2.39.3", "trusted": [{"path": "/usr", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin/setpriv", "mode": 493, "uid": 0, "sha256": "62ec0120791f3afcfb689fed52384ec2b0accc6e118a6b9a1d6fcfa7450aaf37"}], "fragmentSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "checkedOutUnitSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/path-other/case.json b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/path-other/case.json
+new file mode 100644
+index 0000000..0497416
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/path-other/case.json
+@@ -0,0 +1 @@
++{"fragment": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "mainPid": 471, "execStartEx": [["/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 471, 0, 0]]}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/path-other/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/path-other/stderr.log
+new file mode 100644
+index 0000000..6c9ff1f
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/path-other/stderr.log
+@@ -0,0 +1,6 @@
++Traceback (most recent call last):
++  File "/tmp/impl/sim/wrapper.py", line 19, in <module>
++    exec(compile(code, 'budget_step', 'exec'), {'__name__': '__main__'})
++    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "budget_step", line 131, in <module>
++AssertionError
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/path-other/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/path-other/stdout.log
+new file mode 100644
+index 0000000..9a29011
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/path-other/stdout.log
+@@ -0,0 +1,3 @@
++{"schema": "p3-runner-budget-readback/v1", "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 471, "ControlGroup": "/", "selfCgroups": ["/"]}
++{"schema": "p3-runner-budget-witness/v1", "hostname": "localhost", "uid": 996, "gid": 995, "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 471, "ControlGroup": "/", "selfCgroup": "/", "files": [{"path": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "mode": 420, "uid": 0, "dev": 65024, "ino": 811790}]}
++{"schema": "p3-runner-identity-witness/v1", "account": {"uid": 996, "gid": 995}, "self": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "mainPid": 471, "main": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "process": {"uid": 996, "euid": 996, "gid": 995, "egid": 995, "groups": []}, "NeedDaemonReload": false, "ExecStartEx": [["/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 471, 0, 0]], "systemd": "systemd 255 (255.4-1ubuntu8.18)", "setpriv": "setpriv from util-linux 2.39.3", "trusted": [{"path": "/usr", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin/setpriv", "mode": 493, "uid": 0, "sha256": "62ec0120791f3afcfb689fed52384ec2b0accc6e118a6b9a1d6fcfa7450aaf37"}], "fragmentSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "checkedOutUnitSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/pid-mismatch/case.json b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/pid-mismatch/case.json
+new file mode 100644
+index 0000000..d42ca37
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/pid-mismatch/case.json
+@@ -0,0 +1 @@
++{"fragment": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "mainPid": 528, "execStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 1, 0, 0]]}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/pid-mismatch/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/pid-mismatch/stderr.log
+new file mode 100644
+index 0000000..047ef7c
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/pid-mismatch/stderr.log
+@@ -0,0 +1,6 @@
++Traceback (most recent call last):
++  File "/tmp/impl/sim/wrapper.py", line 19, in <module>
++    exec(compile(code, 'budget_step', 'exec'), {'__name__': '__main__'})
++    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "budget_step", line 132, in <module>
++AssertionError
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/pid-mismatch/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/pid-mismatch/stdout.log
+new file mode 100644
+index 0000000..2e33333
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/pid-mismatch/stdout.log
+@@ -0,0 +1,3 @@
++{"schema": "p3-runner-budget-readback/v1", "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 528, "ControlGroup": "/", "selfCgroups": ["/"]}
++{"schema": "p3-runner-budget-witness/v1", "hostname": "localhost", "uid": 996, "gid": 995, "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 528, "ControlGroup": "/", "selfCgroup": "/", "files": [{"path": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "mode": 420, "uid": 0, "dev": 65024, "ino": 811790}]}
++{"schema": "p3-runner-identity-witness/v1", "account": {"uid": 996, "gid": 995}, "self": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "mainPid": 528, "main": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "process": {"uid": 996, "euid": 996, "gid": 995, "egid": 995, "groups": []}, "NeedDaemonReload": false, "ExecStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 1, 0, 0]], "systemd": "systemd 255 (255.4-1ubuntu8.18)", "setpriv": "setpriv from util-linux 2.39.3", "trusted": [{"path": "/usr", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin/setpriv", "mode": 493, "uid": 0, "sha256": "62ec0120791f3afcfb689fed52384ec2b0accc6e118a6b9a1d6fcfa7450aaf37"}], "fragmentSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "checkedOutUnitSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/positive/case.json b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/positive/case.json
+new file mode 100644
+index 0000000..0bd6753
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/positive/case.json
+@@ -0,0 +1 @@
++{"fragment": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "mainPid": 291, "execStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 291, 0, 0]]}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/positive/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/positive/stderr.log
+new file mode 100644
+index 0000000..e69de29
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/positive/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/positive/stdout.log
+new file mode 100644
+index 0000000..9d4871f
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/positive/stdout.log
+@@ -0,0 +1,4 @@
++{"schema": "p3-runner-budget-readback/v1", "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 291, "ControlGroup": "/", "selfCgroups": ["/"]}
++{"schema": "p3-runner-budget-witness/v1", "hostname": "localhost", "uid": 996, "gid": 995, "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 291, "ControlGroup": "/", "selfCgroup": "/", "files": [{"path": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "mode": 420, "uid": 0, "dev": 65024, "ino": 811790}]}
++{"schema": "p3-runner-identity-witness/v1", "account": {"uid": 996, "gid": 995}, "self": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "mainPid": 291, "main": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "process": {"uid": 996, "euid": 996, "gid": 995, "egid": 995, "groups": []}, "NeedDaemonReload": false, "ExecStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 291, 0, 0]], "systemd": "systemd 255 (255.4-1ubuntu8.18)", "setpriv": "setpriv from util-linux 2.39.3", "trusted": [{"path": "/usr", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin/setpriv", "mode": 493, "uid": 0, "sha256": "62ec0120791f3afcfb689fed52384ec2b0accc6e118a6b9a1d6fcfa7450aaf37"}], "fragmentSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "checkedOutUnitSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"}
++BUDGET_STEP_PASSED
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/two-commands/case.json b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/two-commands/case.json
+new file mode 100644
+index 0000000..08d301a
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/two-commands/case.json
+@@ -0,0 +1 @@
++{"fragment": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "mainPid": 509, "execStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 509, 0, 0], ["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 509, 0, 0]]}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/two-commands/stderr.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/two-commands/stderr.log
+new file mode 100644
+index 0000000..7c75420
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/two-commands/stderr.log
+@@ -0,0 +1,6 @@
++Traceback (most recent call last):
++  File "/tmp/impl/sim/wrapper.py", line 19, in <module>
++    exec(compile(code, 'budget_step', 'exec'), {'__name__': '__main__'})
++    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
++  File "budget_step", line 128, in <module>
++AssertionError
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/two-commands/stdout.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/two-commands/stdout.log
+new file mode 100644
+index 0000000..977b3eb
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/two-commands/stdout.log
+@@ -0,0 +1,3 @@
++{"schema": "p3-runner-budget-readback/v1", "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 509, "ControlGroup": "/", "selfCgroups": ["/"]}
++{"schema": "p3-runner-budget-witness/v1", "hostname": "localhost", "uid": 996, "gid": 995, "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 509, "ControlGroup": "/", "selfCgroup": "/", "files": [{"path": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "mode": 420, "uid": 0, "dev": 65024, "ino": 811790}]}
++{"schema": "p3-runner-identity-witness/v1", "account": {"uid": 996, "gid": 995}, "self": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "mainPid": 509, "main": {"uid": [996, 996, 996, 996], "gid": [995, 995, 995, 995], "groups": [], "caps": {"CapInh": "0000000000000000", "CapPrm": "0000000000000000", "CapEff": "0000000000000000", "CapBnd": "0000000000000000", "CapAmb": "0000000000000000"}, "noNewPrivs": 1}, "process": {"uid": 996, "euid": 996, "gid": 995, "egid": 995, "groups": []}, "NeedDaemonReload": false, "ExecStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 509, 0, 0], ["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["no-setuid"], 1, 2, 0, 0, 509, 0, 0]], "systemd": "systemd 255 (255.4-1ubuntu8.18)", "setpriv": "setpriv from util-linux 2.39.3", "trusted": [{"path": "/usr", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin", "mode": 493, "uid": 0, "sha256": null}, {"path": "/usr/bin/setpriv", "mode": 493, "uid": 0, "sha256": "62ec0120791f3afcfb689fed52384ec2b0accc6e118a6b9a1d6fcfa7450aaf37"}], "fragmentSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e", "checkedOutUnitSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"}
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/wrapper.py b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/wrapper.py
+new file mode 100644
+index 0000000..4788692
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/wrapper.py
+@@ -0,0 +1,20 @@
++# SYNTHETIC busctl replies (v255 shapes) around the REAL extracted budget-step code; real /proc, pwd, setpriv, systemctl.
++import json, os, subprocess, sys
++code = open(sys.argv[1]).read(); case = json.loads(os.environ['SIM_CASE'])
++real_run = subprocess.run
++OBJ = '/org/freedesktop/systemd1/unit/jcv_2dp3_2dci_2drunner_2eservice'
++cg = [l.split(':', 2)[2] for l in open('/proc/self/cgroup').read().splitlines() if l.startswith('0::')][0]
++props = {'RuntimeMaxUSec': ('t', 3000000000), 'FragmentPath': ('s', case['fragment']), 'DropInPaths': ('as', []),
++         'ActiveState': ('s', 'active'), 'MainPID': ('u', case['mainPid']), 'ControlGroup': ('s', cg),
++         'NeedDaemonReload': ('b', case.get('needReload', False)),
++         'ExecStartEx': ('a(sasasttttuii)', case['execStartEx'])}
++def run(argv, *a, **k):
++    if argv and argv[0] == '/usr/bin/busctl':
++        if 'GetUnit' in argv: out = {'type': 'o', 'data': [OBJ]}
++        else:
++            t, v = props[argv[-1]]; out = {'type': t, 'data': v}
++        return subprocess.CompletedProcess(argv, 0, json.dumps(out), '')
++    return real_run(argv, *a, **k)
++subprocess.run = run
++exec(compile(code, 'budget_step', 'exec'), {'__name__': '__main__'})
++print('BUDGET_STEP_PASSED')
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/primary-sources.sha256 b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/primary-sources.sha256
+new file mode 100644
+index 0000000..d0c9e05
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/primary-sources.sha256
+@@ -0,0 +1,4 @@
++d5822f669bdff78f54b1ab54ad48525745aacfee570c5a00212f2f0062f19a35  dbus-execute.c
++e7bb5361eeb54bbd7c2750d8589f5899d1476507309e99a22ca42867cb6ce9d9  exec-util.c
++c7321ec75a70d43c4f8ef847e6e3c80bac6bd5a1b2bd585894512dd4ea924ec9  dbus-service.c
++6a35cbc5759245a78d4bd61c6ea16b2409b2614a4a55e4bad9b6efda49179972  org.freedesktop.systemd1.xml
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/test_p3_ci-after.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/test_p3_ci-after.log
+new file mode 100644
+index 0000000..ebd0ca2
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/test_p3_ci-after.log
+@@ -0,0 +1,14 @@
++test_active_own_worker_is_never_replaced (__main__.Admission.test_active_own_worker_is_never_replaced) ... ok
++test_exact_repo_labels (__main__.Admission.test_exact_repo_labels) ... ok
++test_guest_rejects_active_invalid_and_low_water_before_config (__main__.Admission.test_guest_rejects_active_invalid_and_low_water_before_config) ... ok
++test_lane_failure_never_sets_global_hold_or_blocks_caller (__main__.Admission.test_lane_failure_never_sets_global_hold_or_blocks_caller) ... ok
++test_parallel_admission_uses_only_own_repo_and_token_stays_in_memory (__main__.Admission.test_parallel_admission_uses_only_own_repo_and_token_stays_in_memory) ... ok
++test_peer_mounts_and_shared_resource_ceiling (__main__.Admission.test_peer_mounts_and_shared_resource_ceiling) ... ok
++test_pending_workflow_with_queued_job_is_detected (__main__.Admission.test_pending_workflow_with_queued_job_is_detected) ... ok
++test_queued_child_of_in_progress_workflow_is_detected (__main__.Admission.test_queued_child_of_in_progress_workflow_is_detected) ... ok
++test_runner_hard_deadline_covers_workflow_and_cleanup (__main__.Admission.test_runner_hard_deadline_covers_workflow_and_cleanup) ... ok
++
++----------------------------------------------------------------------
++Ran 9 tests in 0.024s
++
++OK
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/test_p3_ci-before.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/test_p3_ci-before.log
+new file mode 100644
+index 0000000..c577ff2
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/test_p3_ci-before.log
+@@ -0,0 +1,14 @@
++test_active_own_worker_is_never_replaced (__main__.Admission.test_active_own_worker_is_never_replaced) ... ok
++test_exact_repo_labels (__main__.Admission.test_exact_repo_labels) ... ok
++test_guest_rejects_active_invalid_and_low_water_before_config (__main__.Admission.test_guest_rejects_active_invalid_and_low_water_before_config) ... ok
++test_lane_failure_never_sets_global_hold_or_blocks_caller (__main__.Admission.test_lane_failure_never_sets_global_hold_or_blocks_caller) ... ok
++test_parallel_admission_uses_only_own_repo_and_token_stays_in_memory (__main__.Admission.test_parallel_admission_uses_only_own_repo_and_token_stays_in_memory) ... ok
++test_peer_mounts_and_shared_resource_ceiling (__main__.Admission.test_peer_mounts_and_shared_resource_ceiling) ... ok
++test_pending_workflow_with_queued_job_is_detected (__main__.Admission.test_pending_workflow_with_queued_job_is_detected) ... ok
++test_queued_child_of_in_progress_workflow_is_detected (__main__.Admission.test_queued_child_of_in_progress_workflow_is_detected) ... ok
++test_runner_hard_deadline_covers_workflow_and_cleanup (__main__.Admission.test_runner_hard_deadline_covers_workflow_and_cleanup) ... ok
++
++----------------------------------------------------------------------
++Ran 9 tests in 0.022s
++
++OK
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/three-files-vs-19d.patch b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/three-files-vs-19d.patch
+new file mode 100644
+index 0000000..111440b
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/three-files-vs-19d.patch
+@@ -0,0 +1,137 @@
++diff --git a/.github/workflows/friday-operator-ci.yml b/.github/workflows/friday-operator-ci.yml
++index 40fa93b..35bd7db 100644
++--- a/.github/workflows/friday-operator-ci.yml
+++++ b/.github/workflows/friday-operator-ci.yml
++@@ -108,6 +108,77 @@ jobs:
++                             'RuntimeMaxUSec': runtime, 'FragmentPath': fragment,
++                             'DropInPaths': dropins, 'ActiveState': active, 'MainPID': main_pid,
++                             'ControlGroup': cgroup, 'selfCgroup': self_groups[0], 'files': rows}))
+++          # Real credential drop (unit ExecStart=!/usr/bin/setpriv ...): fail fast before any suite.
+++          import re
+++          account = pwd.getpwnam('jcvp3ci')
+++          uid, gid = account.pw_uid, account.pw_gid
+++          assert type(uid) is int and type(gid) is int and uid > 0 and gid > 0
+++          def proc_status(pid):
+++              rows = {}
+++              for line in pathlib.Path('/proc/%s/status' % pid).read_text().splitlines():
+++                  key, sep, value = line.partition(':')
+++                  if sep and key in ('Uid', 'Gid', 'Groups', 'CapInh', 'CapPrm', 'CapEff', 'CapBnd', 'CapAmb', 'NoNewPrivs'):
+++                      assert key not in rows
+++                      rows[key] = value.split()
+++              assert set(rows) == {'Uid', 'Gid', 'Groups', 'CapInh', 'CapPrm', 'CapEff', 'CapBnd', 'CapAmb', 'NoNewPrivs'}
+++              assert all(re.fullmatch(r'[0-9]+', x) for k in ('Uid', 'Gid', 'Groups') for x in rows[k])
+++              assert len(rows['Uid']) == 4 and len(rows['Gid']) == 4 and rows['NoNewPrivs'] in (['0'], ['1'])
+++              caps = {k: rows[k][0] for k in ('CapInh', 'CapPrm', 'CapEff', 'CapBnd', 'CapAmb')
+++                      if len(rows[k]) == 1 and re.fullmatch(r'[0-9a-f]{16}', rows[k][0])}
+++              assert len(caps) == 5
+++              return {'uid': [int(x) for x in rows['Uid']], 'gid': [int(x) for x in rows['Gid']],
+++                      'groups': [int(x) for x in rows['Groups']], 'caps': caps, 'noNewPrivs': int(rows['NoNewPrivs'][0])}
+++          own = proc_status('self')
+++          main = proc_status(main_pid)
+++          real = {'uid': os.getuid(), 'euid': os.geteuid(), 'gid': os.getgid(), 'egid': os.getegid(), 'groups': os.getgroups()}
+++          need_reload = prop('Unit', 'NeedDaemonReload', 'b')
+++          exec_start = prop('Service', 'ExecStartEx', 'a(sasasttttuii)')
+++          def first_line(argv):
+++              result = subprocess.run(argv, capture_output=True, text=True, timeout=10, env={'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'})
+++              assert result.returncode == 0
+++              return (result.stdout.splitlines() or [''])[0][:200]
+++          systemd_version = first_line(['/usr/bin/systemctl', '--version'])
+++          setpriv_version = first_line(['/usr/bin/setpriv', '--version'])
+++          assert re.fullmatch(r'systemd [0-9]+ \([^()]+\)', systemd_version)
+++          assert re.fullmatch(r'setpriv from util-linux [0-9]+\.[0-9]+(\.[0-9]+)?', setpriv_version)
+++          trusted = []
+++          for name in ('/usr', '/usr/bin', '/usr/bin/setpriv'):
+++              fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+++              try:
+++                  row = os.fstat(fd)
+++                  assert row.st_uid == 0 and not row.st_mode & 0o022
+++                  assert stat.S_ISDIR(row.st_mode) if name != '/usr/bin/setpriv' else stat.S_ISREG(row.st_mode)
+++                  digest = hashlib.sha256(os.read(fd, 16777217)).hexdigest() if stat.S_ISREG(row.st_mode) else None
+++                  assert digest is None or row.st_size <= 16777216
+++                  trusted.append({'path': name, 'mode': stat.S_IMODE(row.st_mode), 'uid': row.st_uid, 'sha256': digest})
+++              finally:
+++                  os.close(fd)
+++          fd = os.open('scripts/ci/jcv-p3-ci-runner.service', os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+++          try:
+++              assert stat.S_ISREG(os.fstat(fd).st_mode)
+++              checked_out = hashlib.sha256(os.read(fd, 1048577)).hexdigest()
+++          finally:
+++              os.close(fd)
+++          print(json.dumps({'schema': 'p3-runner-identity-witness/v1', 'account': {'uid': uid, 'gid': gid},
+++                            'self': own, 'mainPid': main_pid, 'main': main, 'process': real,
+++                            'NeedDaemonReload': need_reload, 'ExecStartEx': exec_start,
+++                            'systemd': systemd_version, 'setpriv': setpriv_version, 'trusted': trusted,
+++                            'fragmentSha256': rows[0]['sha256'], 'checkedOutUnitSha256': checked_out}))
+++          for facts in (own, main):
+++              assert facts['uid'] == [uid] * 4 and facts['gid'] == [gid] * 4 and facts['groups'] == []
+++              assert facts['caps'] == {k: '0' * 16 for k in ('CapInh', 'CapPrm', 'CapEff', 'CapBnd', 'CapAmb')}
+++              assert facts['noNewPrivs'] == 1
+++          assert real == {'uid': uid, 'euid': uid, 'gid': gid, 'egid': gid, 'groups': []}
+++          assert need_reload is False
+++          assert rows[0]['path'] == fragment and rows[0]['sha256'] == checked_out
+++          setpriv_argv = ['/usr/bin/setpriv', '--reuid=jcvp3ci', '--regid=jcvp3ci', '--clear-groups', '--inh-caps=-all',
+++                          '--ambient-caps=-all', '--bounding-set=-all', '--no-new-privs', '--',
+++                          '/opt/jcv-p3-ci/runner/bin/Runner.Listener', 'run', '--once']
+++          assert type(exec_start) is list and len(exec_start) == 1
+++          command = exec_start[0]
+++          assert type(command) is list and len(command) == 10
+++          assert command[0] == '/usr/bin/setpriv' and command[1] == setpriv_argv and command[2] == ['no-setuid']
+++          assert all(type(x) is int for x in command[3:]) and command[7] == main_pid and command[5] == 0
++           PY
++       - name: Pinned source and complete synthetic transactions
++         run: python3 -I -B scripts/friday-operator/run-checks.py
++diff --git a/scripts/ci/jcv-p3-ci-runner.service b/scripts/ci/jcv-p3-ci-runner.service
++index 0fe2f8f..2e62d33 100644
++--- a/scripts/ci/jcv-p3-ci-runner.service
+++++ b/scripts/ci/jcv-p3-ci-runner.service
++@@ -6,7 +6,7 @@ Requires=jcv-ci-network.service jcv-p3-ci-network.service
++ User=jcvp3ci
++ Group=jcvp3ci
++ WorkingDirectory=/opt/jcv-p3-ci/runner
++-ExecStart=/opt/jcv-p3-ci/runner/bin/Runner.Listener run --once
+++ExecStart=!/usr/bin/setpriv --reuid=jcvp3ci --regid=jcvp3ci --clear-groups --inh-caps=-all --ambient-caps=-all --bounding-set=-all --no-new-privs -- /opt/jcv-p3-ci/runner/bin/Runner.Listener run --once
++ Environment=HOME=/srv/jcv-p3-ci/job/home
++ Environment=PATH=/usr/local/bin:/usr/bin:/bin
++ Environment=RUNNER_TOOL_CACHE=/srv/jcv-p3-ci/job/toolcache
++diff --git a/scripts/ci/test_p3_ci.py b/scripts/ci/test_p3_ci.py
++index 26012e1..66f74d8 100644
++--- a/scripts/ci/test_p3_ci.py
+++++ b/scripts/ci/test_p3_ci.py
++@@ -54,6 +54,37 @@ class Admission(unittest.TestCase):
++   self.assertLessEqual(runtime_minutes,60,'ephemeral runner still has a bounded hard lifetime')
++  def test_peer_mounts_and_shared_resource_ceiling(self):
++   unit=(BASE/'jcv-p3-ci-runner.service').read_text()
+++  # Real credential drop: systemd's User= initgroups() always leaves the
+++  # primary group as a supplementary group; only this fixed setpriv argv,
+++  # started under the '!' prefix inside the full sandbox, clears it.
+++  expected=('!/usr/bin/setpriv --reuid=jcvp3ci --regid=jcvp3ci --clear-groups --inh-caps=-all '
+++            '--ambient-caps=-all --bounding-set=-all --no-new-privs -- /opt/jcv-p3-ci/runner/bin/Runner.Listener run --once')
+++  def effective(text):
+++   rows={};section=None
+++   for raw in text.splitlines():
+++    line=raw.strip()
+++    if not line or line[0] in '#;':continue
+++    self.assertFalse(line.endswith('\\'),'no continuation lines')
+++    if line.startswith('[') and line.endswith(']'):section=line;continue
+++    key,sep,value=line.partition('=')
+++    if sep:rows.setdefault((section,key.strip()),[]).append(value)
+++   return rows
+++  def contract(text):
+++   rows=effective(text)
+++   self.assertEqual(rows.get(('[Service]','ExecStart')),[expected])
+++   self.assertEqual([k for k in rows if k[1]=='ExecStart'],[('[Service]','ExecStart')])
+++   self.assertEqual((rows.get(('[Service]','User')),rows.get(('[Service]','Group'))),(['jcvp3ci'],['jcvp3ci']))
+++  contract(unit)
+++  line='ExecStart='+expected
+++  for label,mutant in (('comment only',unit.replace(line,'#'+line+'\nExecStart=/opt/jcv-p3-ci/runner/bin/Runner.Listener run --once')),
+++                       ('duplicate',unit.replace(line,line+'\n'+line)),
+++                       ('plus prefix',unit.replace('=!/usr','=+/usr')),('no prefix',unit.replace('=!/usr','=/usr')),
+++                       ('keep groups',unit.replace(' --clear-groups','')),('inh caps',unit.replace(' --inh-caps=-all','')),
+++                       ('ambient caps',unit.replace(' --ambient-caps=-all','')),('bounding set',unit.replace(' --bounding-set=-all','')),
+++                       ('new privs',unit.replace(' --no-new-privs','')),('other user',unit.replace('User=jcvp3ci','User=root'))):
+++   with self.subTest(label):
+++    self.assertNotEqual(mutant,unit)
+++    with self.assertRaises(AssertionError):contract(mutant)
++   self.assertIn('ProtectProc=invisible',unit);self.assertIn('ProtectKernelTunables=yes',unit);self.assertIn('ProcSubset=all',unit)
++   self.assertIn('Slice=jcvextras.slice',unit);self.assertIn('AllowedCPUs=6-7',unit)
++   self.assertIn('MemoryMax=4G',unit);self.assertIn('KillMode=control-group',unit)
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/trust-after.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/trust-after.log
+new file mode 100644
+index 0000000..20dc1e8
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/trust-after.log
+@@ -0,0 +1,56 @@
++test_candidate_namespace_custody_scope_and_ref_isolation (__main__.CaptureOnlyReceiverTests.test_candidate_namespace_custody_scope_and_ref_isolation) ... ok
++test_capture_policy_recheck_detects_host_index_drift (__main__.CaptureOnlyReceiverTests.test_capture_policy_recheck_detects_host_index_drift) ... ok
++test_capture_receiver_is_refused_by_every_release_consumer (__main__.CaptureOnlyReceiverTests.test_capture_receiver_is_refused_by_every_release_consumer) ... ok
++test_empty_index_only_for_the_distinct_capture_receiver (__main__.CaptureOnlyReceiverTests.test_empty_index_only_for_the_distinct_capture_receiver) ... ok
++test_first_baseline_input_is_fixed_strict_and_bound_to_real_local_git_objects (__main__.CaptureOnlyReceiverTests.test_first_baseline_input_is_fixed_strict_and_bound_to_real_local_git_objects) ... ok
++test_verify_release_refuses_a_candidate_namespace_baseline_before_reading_it (__main__.CaptureOnlyReceiverTests.test_verify_release_refuses_a_candidate_namespace_baseline_before_reading_it) ... ok
++test_actual_source_only_review_specimens_are_rejected_as_release_proof (__main__.CloudReviewEvidenceTests.test_actual_source_only_review_specimens_are_rejected_as_release_proof) ... ok
++test_cloud_branch_is_claude_only (__main__.CloudReviewEvidenceTests.test_cloud_branch_is_claude_only) ... ok
++test_cloud_refs_index_must_be_complete_and_distinct (__main__.CloudReviewEvidenceTests.test_cloud_refs_index_must_be_complete_and_distinct) ... ok
++test_every_cloud_field_counterexample_refuses (__main__.CloudReviewEvidenceTests.test_every_cloud_field_counterexample_refuses) ... ok
++test_synthetic_typed_cloud_positive_reads_every_cloud_ref (__main__.CloudReviewEvidenceTests.test_synthetic_typed_cloud_positive_reads_every_cloud_ref) ... ok
++test_adjacent_distinct_command_runs_are_not_a_header_echo_pair (__main__.CompleteValidatorTests.test_adjacent_distinct_command_runs_are_not_a_header_echo_pair) ... ok
++test_ci_adversarial_metrics_commands_steps_and_bindings (__main__.CompleteValidatorTests.test_ci_adversarial_metrics_commands_steps_and_bindings) ... ok
++test_complete_ci_positive_gh_and_api_logs (__main__.CompleteValidatorTests.test_complete_ci_positive_gh_and_api_logs) ... ok
++test_complete_reviews_positive_and_swaps_refuse (__main__.CompleteValidatorTests.test_complete_reviews_positive_and_swaps_refuse) ... ok
++test_f4_missing_new_suite_in_log_required_list_or_workflow_refuses (__main__.CompleteValidatorTests.test_f4_missing_new_suite_in_log_required_list_or_workflow_refuses) ... ok
++test_f4_policy_requires_all_fifteen_native_commands_and_operator_timeout_45 (__main__.CompleteValidatorTests.test_f4_policy_requires_all_fifteen_native_commands_and_operator_timeout_45) ... ok
++test_f4_timeouts_and_bypass_on_new_steps_refuse (__main__.CompleteValidatorTests.test_f4_timeouts_and_bypass_on_new_steps_refuse) ... ok
++test_g1_api_run_context_requires_positive_exact_integers (__main__.CompleteValidatorTests.test_g1_api_run_context_requires_positive_exact_integers) ... ok
++test_g1_logs_cannot_be_spliced_between_jobs (__main__.CompleteValidatorTests.test_g1_logs_cannot_be_spliced_between_jobs) ... ok
++test_g1_observed_api_timestamp_and_bom_dialect_is_supported (__main__.CompleteValidatorTests.test_g1_observed_api_timestamp_and_bom_dialect_is_supported) ... ok
++test_g1_plain_api_log_cannot_move_records_into_post_cleanup (__main__.CompleteValidatorTests.test_g1_plain_api_log_cannot_move_records_into_post_cleanup) ... ok
++test_g1_raw_witness_is_required_complete_and_bound_to_its_native_step (__main__.CompleteValidatorTests.test_g1_raw_witness_is_required_complete_and_bound_to_its_native_step) ... ok
++test_g1_read_bytes_and_hash_and_api_check_run_mapping_are_exact (__main__.CompleteValidatorTests.test_g1_read_bytes_and_hash_and_api_check_run_mapping_are_exact) ... ok
++test_g1_real_checkout_head_may_be_a_bound_pr_merge (__main__.CompleteValidatorTests.test_g1_real_checkout_head_may_be_a_bound_pr_merge) ... ok
++test_g1_unrelated_merge_or_mismatched_checkout_evidence_refuses (__main__.CompleteValidatorTests.test_g1_unrelated_merge_or_mismatched_checkout_evidence_refuses) ... ok
++test_malicious_git_configuration_refuses_before_git_runs (__main__.CompleteValidatorTests.test_malicious_git_configuration_refuses_before_git_runs) ... ok
++test_native_and_manifest_rows_are_exactly_bound_to_artifact_rows (__main__.CompleteValidatorTests.test_native_and_manifest_rows_are_exactly_bound_to_artifact_rows) ... ok
++test_original_legal_local_launcher_schema_stays_valid (__main__.CompleteValidatorTests.test_original_legal_local_launcher_schema_stays_valid) ... ok
++test_symlink_hook_refuses_before_git_runs (__main__.CompleteValidatorTests.test_symlink_hook_refuses_before_git_runs) ... ok
++test_timestamped_raw_api_with_real_unittest_blank_lines (__main__.CompleteValidatorTests.test_timestamped_raw_api_with_real_unittest_blank_lines) ... ok
++test_unknown_schema_and_local_cloud_kind_confusion_refuse (__main__.CompleteValidatorTests.test_unknown_schema_and_local_cloud_kind_confusion_refuse) ... ok
++test_workflow_step_conditional_and_unknown_shell_refuse (__main__.CompleteValidatorTests.test_workflow_step_conditional_and_unknown_shell_refuse) ... ok
++test_physical_owner_paths_reject_symlink_endpoint_and_parent (__main__.CustodyTests.test_physical_owner_paths_reject_symlink_endpoint_and_parent) ... ok
++test_prep_namespace_refs_are_refused_by_every_vault_ref_consumer (__main__.CustodyTests.test_prep_namespace_refs_are_refused_by_every_vault_ref_consumer) ... ok
++test_ref_alias_and_replacement_are_rejected (__main__.CustodyTests.test_ref_alias_and_replacement_are_rejected) ... ok
++test_root_owned_no_follow_reader_detects_witness_drift (__main__.CustodyTests.test_root_owned_no_follow_reader_detects_witness_drift) ... ok
++test_streamed_complete_git_archive_and_tampering (__main__.CustodyTests.test_streamed_complete_git_archive_and_tampering) ... ok
++test_apply_permit_cannot_be_borrowed_for_restore (__main__.GateTests.test_apply_permit_cannot_be_borrowed_for_restore) ... ok
++test_canonical_permit_and_no_ttl_reissue (__main__.GateTests.test_canonical_permit_and_no_ttl_reissue) ... ok
++test_expired_monotonic_refuses (__main__.GateTests.test_expired_monotonic_refuses) ... ok
++test_mutated_request_and_permit_binding_refuse (__main__.GateTests.test_mutated_request_and_permit_binding_refuse) ... ok
++test_bool_is_not_backup_integer (__main__.PureBindingTests.test_bool_is_not_backup_integer) ... ok
++test_cli_whole_envelope_normalizes_only_the_plan (__main__.PureBindingTests.test_cli_whole_envelope_normalizes_only_the_plan) ... ok
++test_duplicate_and_unsafe_changed_paths_refuse (__main__.PureBindingTests.test_duplicate_and_unsafe_changed_paths_refuse) ... ok
++test_duplicate_nonfinite_and_bool_json_refusal (__main__.PureBindingTests.test_duplicate_nonfinite_and_bool_json_refusal) ... ok
++test_each_plan_field_drift_refuses (__main__.PureBindingTests.test_each_plan_field_drift_refuses) ... ok
++test_raw_plan_sha_is_distinct_from_reviewed_plan_sha (__main__.PureBindingTests.test_raw_plan_sha_is_distinct_from_reviewed_plan_sha) ... ok
++test_restore_transaction_and_apply_separation (__main__.PureBindingTests.test_restore_transaction_and_apply_separation) ... ok
++test_valid_private_fixture_request_binds_every_plan_field (__main__.PureBindingTests.test_valid_private_fixture_request_binds_every_plan_field) ... ok
++test_wrong_units_refuses (__main__.PureBindingTests.test_wrong_units_refuses) ... ok
++
++----------------------------------------------------------------------
++Ran 51 tests in 0.572s
++
++OK
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/trust-before.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/trust-before.log
+new file mode 100644
+index 0000000..b8a1a43
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/trust-before.log
+@@ -0,0 +1,56 @@
++test_candidate_namespace_custody_scope_and_ref_isolation (__main__.CaptureOnlyReceiverTests.test_candidate_namespace_custody_scope_and_ref_isolation) ... ok
++test_capture_policy_recheck_detects_host_index_drift (__main__.CaptureOnlyReceiverTests.test_capture_policy_recheck_detects_host_index_drift) ... ok
++test_capture_receiver_is_refused_by_every_release_consumer (__main__.CaptureOnlyReceiverTests.test_capture_receiver_is_refused_by_every_release_consumer) ... ok
++test_empty_index_only_for_the_distinct_capture_receiver (__main__.CaptureOnlyReceiverTests.test_empty_index_only_for_the_distinct_capture_receiver) ... ok
++test_first_baseline_input_is_fixed_strict_and_bound_to_real_local_git_objects (__main__.CaptureOnlyReceiverTests.test_first_baseline_input_is_fixed_strict_and_bound_to_real_local_git_objects) ... ok
++test_verify_release_refuses_a_candidate_namespace_baseline_before_reading_it (__main__.CaptureOnlyReceiverTests.test_verify_release_refuses_a_candidate_namespace_baseline_before_reading_it) ... ok
++test_actual_source_only_review_specimens_are_rejected_as_release_proof (__main__.CloudReviewEvidenceTests.test_actual_source_only_review_specimens_are_rejected_as_release_proof) ... ok
++test_cloud_branch_is_claude_only (__main__.CloudReviewEvidenceTests.test_cloud_branch_is_claude_only) ... ok
++test_cloud_refs_index_must_be_complete_and_distinct (__main__.CloudReviewEvidenceTests.test_cloud_refs_index_must_be_complete_and_distinct) ... ok
++test_every_cloud_field_counterexample_refuses (__main__.CloudReviewEvidenceTests.test_every_cloud_field_counterexample_refuses) ... ok
++test_synthetic_typed_cloud_positive_reads_every_cloud_ref (__main__.CloudReviewEvidenceTests.test_synthetic_typed_cloud_positive_reads_every_cloud_ref) ... ok
++test_adjacent_distinct_command_runs_are_not_a_header_echo_pair (__main__.CompleteValidatorTests.test_adjacent_distinct_command_runs_are_not_a_header_echo_pair) ... ok
++test_ci_adversarial_metrics_commands_steps_and_bindings (__main__.CompleteValidatorTests.test_ci_adversarial_metrics_commands_steps_and_bindings) ... ok
++test_complete_ci_positive_gh_and_api_logs (__main__.CompleteValidatorTests.test_complete_ci_positive_gh_and_api_logs) ... ok
++test_complete_reviews_positive_and_swaps_refuse (__main__.CompleteValidatorTests.test_complete_reviews_positive_and_swaps_refuse) ... ok
++test_f4_missing_new_suite_in_log_required_list_or_workflow_refuses (__main__.CompleteValidatorTests.test_f4_missing_new_suite_in_log_required_list_or_workflow_refuses) ... ok
++test_f4_policy_requires_all_fifteen_native_commands_and_operator_timeout_45 (__main__.CompleteValidatorTests.test_f4_policy_requires_all_fifteen_native_commands_and_operator_timeout_45) ... ok
++test_f4_timeouts_and_bypass_on_new_steps_refuse (__main__.CompleteValidatorTests.test_f4_timeouts_and_bypass_on_new_steps_refuse) ... ok
++test_g1_api_run_context_requires_positive_exact_integers (__main__.CompleteValidatorTests.test_g1_api_run_context_requires_positive_exact_integers) ... ok
++test_g1_logs_cannot_be_spliced_between_jobs (__main__.CompleteValidatorTests.test_g1_logs_cannot_be_spliced_between_jobs) ... ok
++test_g1_observed_api_timestamp_and_bom_dialect_is_supported (__main__.CompleteValidatorTests.test_g1_observed_api_timestamp_and_bom_dialect_is_supported) ... ok
++test_g1_plain_api_log_cannot_move_records_into_post_cleanup (__main__.CompleteValidatorTests.test_g1_plain_api_log_cannot_move_records_into_post_cleanup) ... ok
++test_g1_raw_witness_is_required_complete_and_bound_to_its_native_step (__main__.CompleteValidatorTests.test_g1_raw_witness_is_required_complete_and_bound_to_its_native_step) ... ok
++test_g1_read_bytes_and_hash_and_api_check_run_mapping_are_exact (__main__.CompleteValidatorTests.test_g1_read_bytes_and_hash_and_api_check_run_mapping_are_exact) ... ok
++test_g1_real_checkout_head_may_be_a_bound_pr_merge (__main__.CompleteValidatorTests.test_g1_real_checkout_head_may_be_a_bound_pr_merge) ... ok
++test_g1_unrelated_merge_or_mismatched_checkout_evidence_refuses (__main__.CompleteValidatorTests.test_g1_unrelated_merge_or_mismatched_checkout_evidence_refuses) ... ok
++test_malicious_git_configuration_refuses_before_git_runs (__main__.CompleteValidatorTests.test_malicious_git_configuration_refuses_before_git_runs) ... ok
++test_native_and_manifest_rows_are_exactly_bound_to_artifact_rows (__main__.CompleteValidatorTests.test_native_and_manifest_rows_are_exactly_bound_to_artifact_rows) ... ok
++test_original_legal_local_launcher_schema_stays_valid (__main__.CompleteValidatorTests.test_original_legal_local_launcher_schema_stays_valid) ... ok
++test_symlink_hook_refuses_before_git_runs (__main__.CompleteValidatorTests.test_symlink_hook_refuses_before_git_runs) ... ok
++test_timestamped_raw_api_with_real_unittest_blank_lines (__main__.CompleteValidatorTests.test_timestamped_raw_api_with_real_unittest_blank_lines) ... ok
++test_unknown_schema_and_local_cloud_kind_confusion_refuse (__main__.CompleteValidatorTests.test_unknown_schema_and_local_cloud_kind_confusion_refuse) ... ok
++test_workflow_step_conditional_and_unknown_shell_refuse (__main__.CompleteValidatorTests.test_workflow_step_conditional_and_unknown_shell_refuse) ... ok
++test_physical_owner_paths_reject_symlink_endpoint_and_parent (__main__.CustodyTests.test_physical_owner_paths_reject_symlink_endpoint_and_parent) ... ok
++test_prep_namespace_refs_are_refused_by_every_vault_ref_consumer (__main__.CustodyTests.test_prep_namespace_refs_are_refused_by_every_vault_ref_consumer) ... ok
++test_ref_alias_and_replacement_are_rejected (__main__.CustodyTests.test_ref_alias_and_replacement_are_rejected) ... ok
++test_root_owned_no_follow_reader_detects_witness_drift (__main__.CustodyTests.test_root_owned_no_follow_reader_detects_witness_drift) ... ok
++test_streamed_complete_git_archive_and_tampering (__main__.CustodyTests.test_streamed_complete_git_archive_and_tampering) ... ok
++test_apply_permit_cannot_be_borrowed_for_restore (__main__.GateTests.test_apply_permit_cannot_be_borrowed_for_restore) ... ok
++test_canonical_permit_and_no_ttl_reissue (__main__.GateTests.test_canonical_permit_and_no_ttl_reissue) ... ok
++test_expired_monotonic_refuses (__main__.GateTests.test_expired_monotonic_refuses) ... ok
++test_mutated_request_and_permit_binding_refuse (__main__.GateTests.test_mutated_request_and_permit_binding_refuse) ... ok
++test_bool_is_not_backup_integer (__main__.PureBindingTests.test_bool_is_not_backup_integer) ... ok
++test_cli_whole_envelope_normalizes_only_the_plan (__main__.PureBindingTests.test_cli_whole_envelope_normalizes_only_the_plan) ... ok
++test_duplicate_and_unsafe_changed_paths_refuse (__main__.PureBindingTests.test_duplicate_and_unsafe_changed_paths_refuse) ... ok
++test_duplicate_nonfinite_and_bool_json_refusal (__main__.PureBindingTests.test_duplicate_nonfinite_and_bool_json_refusal) ... ok
++test_each_plan_field_drift_refuses (__main__.PureBindingTests.test_each_plan_field_drift_refuses) ... ok
++test_raw_plan_sha_is_distinct_from_reviewed_plan_sha (__main__.PureBindingTests.test_raw_plan_sha_is_distinct_from_reviewed_plan_sha) ... ok
++test_restore_transaction_and_apply_separation (__main__.PureBindingTests.test_restore_transaction_and_apply_separation) ... ok
++test_valid_private_fixture_request_binds_every_plan_field (__main__.PureBindingTests.test_valid_private_fixture_request_binds_every_plan_field) ... ok
++test_wrong_units_refuses (__main__.PureBindingTests.test_wrong_units_refuses) ... ok
++
++----------------------------------------------------------------------
++Ran 51 tests in 0.475s
++
++OK
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/unit-mutants.log b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/unit-mutants.log
+new file mode 100644
+index 0000000..f7949a2
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/unit-mutants.log
+@@ -0,0 +1,11 @@
++original-19d-unit exit 1 ['Ran 9 tests in 0.011s', 'FAILED (failures=1)']
++comment-only exit 1 ['Ran 9 tests in 0.014s', 'FAILED (failures=1)']
++duplicate exit 1 ['Ran 9 tests in 0.020s', 'FAILED (failures=1)']
++plus-prefix exit 1 ['Ran 9 tests in 0.015s', 'FAILED (failures=1)']
++no-clear-groups exit 1 ['Ran 9 tests in 0.015s', 'FAILED (failures=1)']
++no-inh-caps exit 1 ['Ran 9 tests in 0.015s', 'FAILED (failures=1)']
++no-ambient-caps exit 1 ['Ran 9 tests in 0.011s', 'FAILED (failures=1)']
++no-bounding-set exit 1 ['Ran 9 tests in 0.010s', 'FAILED (failures=1)']
++no-nnp exit 1 ['Ran 9 tests in 0.012s', 'FAILED (failures=1)']
++continuation exit 1 ['Ran 9 tests in 0.011s', 'FAILED (failures=1)']
++execstart-in-unit-section exit 1 ['Ran 9 tests in 0.010s', 'FAILED (failures=1)']

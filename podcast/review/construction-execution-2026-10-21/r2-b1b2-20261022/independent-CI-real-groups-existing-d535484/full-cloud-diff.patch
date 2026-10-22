@@ -1,0 +1,564 @@
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/PROVENANCE.md b/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/PROVENANCE.md
+new file mode 100644
+index 0000000..64a205e
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/PROVENANCE.md
+@@ -0,0 +1,31 @@
++# 既有 raw 回收：獨立審 79be2a1（P3 real groups source c2bd293 與 operator）
++
++**性質**：只是把當時已留存的檔案原樣複製過來。**沒有重跑**任何測試，也沒有重建任何輸出。79be2a1 報告的內容不變。
++
++**共同條件**：
++- 樹：`git archive 19d9da8`，只換入 c2bd293 的 3 個 after 檔（unit `f604009b…`、workflow `813bbd90…`、`test_p3_ci.py` `3bce63ca…`）。
++- 位置：`/tmp/claude-0/rgi/tree`（root 執行），以及其副本 `/srv/p3/rv-rgi`（chown 1001:1002，給 nonroot 執行用）。
++
++**stdout 與 stderr 是合併的**：每個 log 都以 `> log 2>&1` 產生，所以沒有分開的 stdout 或 stderr 檔。
++
++## 各檔來源
++
++| 檔案 | 實際 argv 與身分 | 結果 |
++|---|---|---|
++| `test_p3_ci.log` | cwd 為 tree；`python3 -I -B scripts/ci/test_p3_ci.py`；身分 root（uid 0，Cloud 容器） | exit 0，Ran 9 OK（預設 verbosity，只有點與摘要） |
++| `test_native_trust.first-attempt-EACCES.log` | `setpriv --reuid=1001 --regid=1002 --clear-groups env -i PATH=/opt/node22/bin:/usr/bin:/bin HOME=/home/p3owner LANG=C.UTF-8 /usr/bin/python3 -I -B /tmp/claude-0/rgi/tree/scripts/friday-operator/test_native_trust.py`（cwd /tmp） | exit 2，Permission denied：`/tmp/claude-0` 是 0700。這是負例，保留原樣 |
++| `test_native_trust.log` | 同上，但路徑改為 `/srv/p3/rv-rgi/scripts/friday-operator/test_native_trust.py` | exit 0，Ran 51 OK |
++| `test_native_ci.log` | 同上，執行 `/srv/p3/rv-rgi/scripts/friday-operator/test_native_ci.py` | exit 0，Ran 184 OK |
++| `friday-ci-contract.node.log` | cwd 為 tree；`/opt/node22/bin/node --test podcast/tools/friday-ci-contract.test.mjs`；Node v22.22.0；身分 root | exit 0，pass 3，fail 0 |
++| `budget_step_extracted.py` | 從 after workflow 抽出的 heredoc（`compile()` 用的輸入） | compile 的成功輸出當時只印在終端（`heredoc compiles, lines 132`），**沒有留存檔案** |
++| `offline8-runner.py`、`offline8-SYNTHETIC-prepared-summary.json` | offline 8 的 runner 與 SYNTHETIC 輸入；指令為 `python3 -I -B run_offline.py`（cwd `/tmp/claude-0/op`，身分 root） | 見下方 missing 說明 |
++
++**node 與 setpriv 的版本**：Node v22.22.0（`/opt/node22/bin/node`），setpriv 來自 util-linux 2.39.3，python 為 `/usr/bin/python3`。
++
++## Missing（如實說明，不重建）
++
++- **offline 8 的完整 stdout 與 stderr**：當時以 `2>&1 | tail -16` 直接輸出到終端，**沒有存檔**。終端顯示 Ran 8 tests、OK，packet 的 delta key 為 `['p3-parallel-bundle','startup-script']`，`startup` 中 OLD 計數為 0（SYNTHETIC）。這只是轉述，不是 raw。
++- **operator 與 safety tests 重建檔的 sha**：當時以 sha256sum 驗證，得到 `44bd8be3…` 與 `bf6895a0…`，與 brief 相同。這兩個檔是 brief 的內容，本目錄**不收錄**。
++- **作者 16 個 sim case**：是直接以 Git 讀取 c2bd293 的 raw，沒有本地輸出。
++
++`SHA256SUMS` 涵蓋本目錄所有檔案，不含它自己。
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/SHA256SUMS b/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/SHA256SUMS
+new file mode 100644
+index 0000000..33e14a7
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/SHA256SUMS
+@@ -0,0 +1,9 @@
++974343fbe9d14537682958655082f8e0120a8b3397c44f79d6cee27b6961e2f0  PROVENANCE.md
++439de7ec1cd33d57780eda029f75030949d18fd54bb9d104054253e514c47e84  budget_step_extracted.py
++45d1f0530137d677fb259682d28863e897c6978255d8b5b86a30f36c748a1268  friday-ci-contract.node.log
++f46daabad91309c5d1fcc4b03036a3a82a3d08108dfc393b9d959423313c81bc  offline8-SYNTHETIC-prepared-summary.json
++6b620867eef860f0e6e736bee96c24c779570b8c3d5b88eabe17b9c09a94a32d  offline8-runner.py
++a63867679199e0df42fdc2d41814e2fd969cb75fd36badd16ffe7233f3ccafb0  test_native_ci.log
++c7948a29df5bf06e2126a593c8690202c91dbc92a8bac72fea47ff62219840fe  test_native_trust.first-attempt-EACCES.log
++b34ce7fdce71c2b201afe8d5d8dafff7e1fecc356eef420e210ce43f8bcb8192  test_native_trust.log
++b1e2df9be5b3e954c2d2d25efcf39cb02fe4e10735e67c33a5bb9488485289d7  test_p3_ci.log
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/budget_step_extracted.py b/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/budget_step_extracted.py
+new file mode 100644
+index 0000000..56934fb
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/budget_step_extracted.py
+@@ -0,0 +1,132 @@
++import hashlib, json, os, pathlib, pwd, socket, stat, subprocess
++assert os.getuid() > 0 and os.getgid() > 0
++assert pwd.getpwuid(os.getuid()).pw_name == 'jcvp3ci'
++def bus(*args):
++    result = subprocess.run(['/usr/bin/busctl', '--address=unix:path=/run/dbus/system_bus_socket', '--json=short', *args],
++                            capture_output=True, text=True, timeout=10)
++    if result.returncode:
++        print(json.dumps({'status': 'NATIVE_READ_FAILED', 'argv': result.args,
++                          'exit': result.returncode, 'stderr': result.stderr[:1000]}))
++        raise SystemExit(result.returncode)
++    return json.loads(result.stdout)
++unit = 'jcv-p3-ci-runner.service'
++found = bus('call', 'org.freedesktop.systemd1', '/org/freedesktop/systemd1',
++            'org.freedesktop.systemd1.Manager', 'GetUnit', 's', unit)
++assert found['type'] == 'o' and len(found['data']) == 1
++object_path = found['data'][0]
++def prop(interface, name, signature):
++    value = bus('get-property', 'org.freedesktop.systemd1', object_path,
++                'org.freedesktop.systemd1.' + interface, name)
++    assert value['type'] == signature
++    return value['data']
++runtime = prop('Service', 'RuntimeMaxUSec', 't')
++fragment = prop('Unit', 'FragmentPath', 's')
++dropins = prop('Unit', 'DropInPaths', 'as')
++active = prop('Unit', 'ActiveState', 's')
++main_pid = prop('Service', 'MainPID', 'u')
++cgroup = prop('Service', 'ControlGroup', 's')
++self_groups = [line.split(':', 2)[2] for line in pathlib.Path('/proc/self/cgroup').read_text().splitlines()
++               if line.startswith('0::')]
++print(json.dumps({'schema': 'p3-runner-budget-readback/v1', 'unit': unit,
++                  'RuntimeMaxUSec': runtime, 'FragmentPath': fragment, 'DropInPaths': dropins,
++                  'ActiveState': active, 'MainPID': main_pid, 'ControlGroup': cgroup,
++                  'selfCgroups': self_groups}))
++assert type(runtime) is int and runtime == 50 * 60 * 1000000
++assert type(fragment) is str and fragment and type(dropins) is list
++assert active == 'active' and type(main_pid) is int and main_pid > 0
++assert type(cgroup) is str and cgroup.startswith('/') and len(self_groups) == 1
++assert self_groups[0] == cgroup or self_groups[0].startswith(cgroup + '/')
++rows = []
++for name in [fragment, *dropins]:
++    path = pathlib.Path(name)
++    assert path.is_absolute() and str(path) == os.path.normpath(name)
++    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
++    try:
++        before = os.fstat(fd)
++        assert stat.S_ISREG(before.st_mode) and before.st_uid == 0 and not before.st_mode & 0o022
++        raw = os.read(fd, 1048577)
++        assert len(raw) == before.st_size <= 1048576
++        signature = lambda row: (row.st_dev, row.st_ino, row.st_mode, row.st_uid, row.st_gid,
++                                 row.st_size, row.st_mtime_ns, row.st_ctime_ns)
++        assert signature(before) == signature(os.fstat(fd)) == signature(path.lstat())
++        rows.append({'path': name, 'sha256': hashlib.sha256(raw).hexdigest(),
++                     'mode': stat.S_IMODE(before.st_mode), 'uid': before.st_uid,
++                     'dev': before.st_dev, 'ino': before.st_ino})
++    finally:
++        os.close(fd)
++print(json.dumps({'schema': 'p3-runner-budget-witness/v1', 'hostname': socket.getfqdn(),
++                  'uid': os.getuid(), 'gid': os.getgid(), 'unit': unit,
++                  'RuntimeMaxUSec': runtime, 'FragmentPath': fragment,
++                  'DropInPaths': dropins, 'ActiveState': active, 'MainPID': main_pid,
++                  'ControlGroup': cgroup, 'selfCgroup': self_groups[0], 'files': rows}))
++# Real credential drop (unit ExecStart=!/usr/bin/setpriv ...): fail fast before any suite.
++import re
++account = pwd.getpwnam('jcvp3ci')
++uid, gid = account.pw_uid, account.pw_gid
++assert type(uid) is int and type(gid) is int and uid > 0 and gid > 0
++def proc_status(pid):
++    rows = {}
++    for line in pathlib.Path('/proc/%s/status' % pid).read_text().splitlines():
++        key, sep, value = line.partition(':')
++        if sep and key in ('Uid', 'Gid', 'Groups', 'CapInh', 'CapPrm', 'CapEff', 'CapBnd', 'CapAmb', 'NoNewPrivs'):
++            assert key not in rows
++            rows[key] = value.split()
++    assert set(rows) == {'Uid', 'Gid', 'Groups', 'CapInh', 'CapPrm', 'CapEff', 'CapBnd', 'CapAmb', 'NoNewPrivs'}
++    assert all(re.fullmatch(r'[0-9]+', x) for k in ('Uid', 'Gid', 'Groups') for x in rows[k])
++    assert len(rows['Uid']) == 4 and len(rows['Gid']) == 4 and rows['NoNewPrivs'] in (['0'], ['1'])
++    caps = {k: rows[k][0] for k in ('CapInh', 'CapPrm', 'CapEff', 'CapBnd', 'CapAmb')
++            if len(rows[k]) == 1 and re.fullmatch(r'[0-9a-f]{16}', rows[k][0])}
++    assert len(caps) == 5
++    return {'uid': [int(x) for x in rows['Uid']], 'gid': [int(x) for x in rows['Gid']],
++            'groups': [int(x) for x in rows['Groups']], 'caps': caps, 'noNewPrivs': int(rows['NoNewPrivs'][0])}
++own = proc_status('self')
++main = proc_status(main_pid)
++real = {'uid': os.getuid(), 'euid': os.geteuid(), 'gid': os.getgid(), 'egid': os.getegid(), 'groups': os.getgroups()}
++need_reload = prop('Unit', 'NeedDaemonReload', 'b')
++exec_start = prop('Service', 'ExecStartEx', 'a(sasasttttuii)')
++def first_line(argv):
++    result = subprocess.run(argv, capture_output=True, text=True, timeout=10, env={'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'})
++    assert result.returncode == 0
++    return (result.stdout.splitlines() or [''])[0][:200]
++systemd_version = first_line(['/usr/bin/systemctl', '--version'])
++setpriv_version = first_line(['/usr/bin/setpriv', '--version'])
++assert re.fullmatch(r'systemd [0-9]+ \([^()]+\)', systemd_version)
++assert re.fullmatch(r'setpriv from util-linux [0-9]+\.[0-9]+(\.[0-9]+)?', setpriv_version)
++trusted = []
++for name in ('/usr', '/usr/bin', '/usr/bin/setpriv'):
++    fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
++    try:
++        row = os.fstat(fd)
++        assert row.st_uid == 0 and not row.st_mode & 0o022
++        assert stat.S_ISDIR(row.st_mode) if name != '/usr/bin/setpriv' else stat.S_ISREG(row.st_mode)
++        digest = hashlib.sha256(os.read(fd, 16777217)).hexdigest() if stat.S_ISREG(row.st_mode) else None
++        assert digest is None or row.st_size <= 16777216
++        trusted.append({'path': name, 'mode': stat.S_IMODE(row.st_mode), 'uid': row.st_uid, 'sha256': digest})
++    finally:
++        os.close(fd)
++fd = os.open('scripts/ci/jcv-p3-ci-runner.service', os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
++try:
++    assert stat.S_ISREG(os.fstat(fd).st_mode)
++    checked_out = hashlib.sha256(os.read(fd, 1048577)).hexdigest()
++finally:
++    os.close(fd)
++print(json.dumps({'schema': 'p3-runner-identity-witness/v1', 'account': {'uid': uid, 'gid': gid},
++                  'self': own, 'mainPid': main_pid, 'main': main, 'process': real,
++                  'NeedDaemonReload': need_reload, 'ExecStartEx': exec_start,
++                  'systemd': systemd_version, 'setpriv': setpriv_version, 'trusted': trusted,
++                  'fragmentSha256': rows[0]['sha256'], 'checkedOutUnitSha256': checked_out}))
++for facts in (own, main):
++    assert facts['uid'] == [uid] * 4 and facts['gid'] == [gid] * 4 and facts['groups'] == []
++    assert facts['caps'] == {k: '0' * 16 for k in ('CapInh', 'CapPrm', 'CapEff', 'CapBnd', 'CapAmb')}
++    assert facts['noNewPrivs'] == 1
++assert real == {'uid': uid, 'euid': uid, 'gid': gid, 'egid': gid, 'groups': []}
++assert need_reload is False
++assert rows[0]['path'] == fragment and rows[0]['sha256'] == checked_out
++setpriv_argv = ['/usr/bin/setpriv', '--reuid=jcvp3ci', '--regid=jcvp3ci', '--clear-groups', '--inh-caps=-all',
++                '--ambient-caps=-all', '--bounding-set=-all', '--no-new-privs', '--',
++                '/opt/jcv-p3-ci/runner/bin/Runner.Listener', 'run', '--once']
++assert type(exec_start) is list and len(exec_start) == 1
++command = exec_start[0]
++assert type(command) is list and len(command) == 10
++assert command[0] == '/usr/bin/setpriv' and command[1] == setpriv_argv and command[2] == ['no-setuid']
++assert all(type(x) is int for x in command[3:]) and command[7] == main_pid and command[5] == 0
+\ No newline at end of file
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/friday-ci-contract.node.log b/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/friday-ci-contract.node.log
+new file mode 100644
+index 0000000..d07fa57
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/friday-ci-contract.node.log
+@@ -0,0 +1,28 @@
++TAP version 13
++# Subtest: M2 retains separate required full Friday and Bug45 jobs within the measured runner budget
++ok 1 - M2 retains separate required full Friday and Bug45 jobs within the measured runner budget
++  ---
++  duration_ms: 5.146606
++  type: 'test'
++  ...
++# Subtest: omitting or conditionally bypassing either Friday suite is rejected
++ok 2 - omitting or conditionally bypassing either Friday suite is rejected
++  ---
++  duration_ms: 2.512074
++  type: 'test'
++  ...
++# Subtest: synthetic operator CI preserves its original entry and both event source triggers
++ok 3 - synthetic operator CI preserves its original entry and both event source triggers
++  ---
++  duration_ms: 0.434132
++  type: 'test'
++  ...
++1..3
++# tests 3
++# suites 0
++# pass 3
++# fail 0
++# cancelled 0
++# skipped 0
++# todo 0
++# duration_ms 103.319417
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/offline8-SYNTHETIC-prepared-summary.json b/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/offline8-SYNTHETIC-prepared-summary.json
+new file mode 100644
+index 0000000..b98b4f9
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/offline8-SYNTHETIC-prepared-summary.json
+@@ -0,0 +1 @@
++{"preparedRef": {"path": "/SYNTHETIC/prepared.json", "sha256": "b2fd41dacf138025de26bdc4b1b92fac0c8c754ae4df3ed6371cb733a6802ed3"}}
+\ No newline at end of file
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/offline8-runner.py b/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/offline8-runner.py
+new file mode 100644
+index 0000000..387ec11
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/offline8-runner.py
+@@ -0,0 +1,26 @@
++"""Reviewer-local offline runner: SYNTHETIC before metadata (the private prepared file is not available in Cloud)."""
++import base64,hashlib,json,sys,unittest
++from pathlib import Path
++from unittest import mock
++B=Path(__file__).resolve().parent
++unit=open('/tmp/claude-0/rgi/19d-jcv-p3-ci-runner.service','rb').read()
++assert hashlib.sha256(unit).hexdigest()=='c9feaf5b998c3b7832021782591cc458b8e14e0db8c688477118786e5e07de47'
++members={n:base64.b64encode(('SYNTHETIC '+n+'\n').encode()).decode() for n in
++ ('p3-guest.py','p3-register.sh','p3-install.sh','p3-network.sh','jcv-p3-ci-network.service','jcv-p3-ci-control.service','jcvextras.slice')}
++members['jcv-p3-ci-runner.service']=base64.b64encode(unit).decode()
++bundle=json.dumps(members,sort_keys=True)
++before={'p3-parallel-bundle':bundle,'p2-parallel-bundle':'SYNTHETIC-p2','ssh-keys':'SYNTHETIC-keys',
++ 'startup-script':'#!/bin/bash\n# SYNTHETIC\nP3_BUNDLE_SHA=%s\n'%hashlib.sha256(bundle.encode()).hexdigest()}
++raw=json.dumps({'before':before}).encode()
++(B/'CI-real-groups-prepared-summary.json').write_text(json.dumps({'preparedRef':{'path':'/SYNTHETIC/prepared.json','sha256':hashlib.sha256(raw).hexdigest()}}))
++sys.path.insert(0,str(B))
++import importlib.util
++spec=importlib.util.spec_from_file_location('safety',B/'CI-real-groups-metadata-safety-tests.py');t=importlib.util.module_from_spec(spec);spec.loader.exec_module(t)
++with mock.patch.object(t.op,'root_read',return_value=raw):
++    t.MetadataSafety.setUpClass()
++t.MetadataSafety.setUpClass=classmethod(lambda cls:None)
++r=unittest.TextTestRunner(verbosity=2).run(unittest.defaultTestLoader.loadTestsFromTestCase(t.MetadataSafety))
++op=t.op;after=op.packet(before,t.MetadataSafety.candidate)
++print('SYNTHETIC packet delta keys',sorted(k for k in before if before[k]!=after[k]))
++print('startup contains OLD unit sha (no guard either way):',before['startup-script'].count(op.OLD))
++sys.exit(0 if r.wasSuccessful() else 1)
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/test_native_ci.log b/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/test_native_ci.log
+new file mode 100644
+index 0000000..7c0b1c3
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/test_native_ci.log
+@@ -0,0 +1,213 @@
++test_deadline_must_be_finite_number_and_expired_authority_refuses (friday_ci_test_native_manager.DeadlineAndSealedParentTests.test_deadline_must_be_finite_number_and_expired_authority_refuses) ... ok
++test_manager_expiration_during_preflight_never_calls_mutation (friday_ci_test_native_manager.DeadlineAndSealedParentTests.test_manager_expiration_during_preflight_never_calls_mutation) ... ok
++test_parent_rejects_spoofed_child_identity_and_kills_failed_process_group (friday_ci_test_native_manager.DeadlineAndSealedParentTests.test_parent_rejects_spoofed_child_identity_and_kills_failed_process_group) ... ok
++test_parent_timeout_kills_its_process_group (friday_ci_test_native_manager.DeadlineAndSealedParentTests.test_parent_timeout_kills_its_process_group) ... ok
++test_sealed_parent_binds_source_real_proc_ticks_minimal_environment (friday_ci_test_native_manager.DeadlineAndSealedParentTests.test_sealed_parent_binds_source_real_proc_ticks_minimal_environment) ... ok
++test_timer_checks_deadline_after_subscription_before_native_call (friday_ci_test_native_manager.DeadlineAndSealedParentTests.test_timer_checks_deadline_after_subscription_before_native_call) ... ok
++test_before_drift_refuses_without_mutation (friday_ci_test_native_manager.ManagerProtocolTests.test_before_drift_refuses_without_mutation) ... ok
++test_foreign_manager_events_refuse (friday_ci_test_native_manager.ManagerProtocolTests.test_foreign_manager_events_refuse) ... ok
++test_foreign_same_unit_job_after_call_refuses_without_cleanup (friday_ci_test_native_manager.ManagerProtocolTests.test_foreign_same_unit_job_after_call_refuses_without_cleanup) ... ok
++test_no_completion_has_bounded_timeout (friday_ci_test_native_manager.ManagerProtocolTests.test_no_completion_has_bounded_timeout) ... ok
++test_post_property_or_metadata_instability_refuses (friday_ci_test_native_manager.ManagerProtocolTests.test_post_property_or_metadata_instability_refuses) ... ok
++test_preexisting_job_or_reload_signal_refuses_before_mutation (friday_ci_test_native_manager.ManagerProtocolTests.test_preexisting_job_or_reload_signal_refuses_before_mutation) ... ok
++test_reload_inventory_drift_is_not_adopted_during_preflight_or_after_call (friday_ci_test_native_manager.ManagerProtocolTests.test_reload_inventory_drift_is_not_adopted_during_preflight_or_after_call) ... ok
++test_reload_pairs_can_arrive_during_call_or_later (friday_ci_test_native_manager.ManagerProtocolTests.test_reload_pairs_can_arrive_during_call_or_later) ... ok
++test_reload_protocol_binds_complete_inventory_and_refreshes_only_after_reload (friday_ci_test_native_manager.ManagerProtocolTests.test_reload_protocol_binds_complete_inventory_and_refreshes_only_after_reload) ... ok
++test_unit_subscription_precedes_single_fixed_call (friday_ci_test_native_manager.ManagerProtocolTests.test_unit_subscription_precedes_single_fixed_call) ... ok
++test_disk_only_new_dropin_refuses_before_reload_validation_command (friday_ci_test_native_manager.NativeFilesystemAndWireTests.test_disk_only_new_dropin_refuses_before_reload_validation_command) ... ok
++test_environment_requires_one_native_value_for_each_pin (friday_ci_test_native_manager.NativeFilesystemAndWireTests.test_environment_requires_one_native_value_for_each_pin) ... ok
++test_invalid_reload_policy_is_rejected_before_process_spawn (friday_ci_test_native_manager.NativeFilesystemAndWireTests.test_invalid_reload_policy_is_rejected_before_process_spawn) ... ok
++test_private_file_descriptor_reads_exact_bytes_and_full_identity (friday_ci_test_native_manager.NativeFilesystemAndWireTests.test_private_file_descriptor_reads_exact_bytes_and_full_identity) ... ok
++test_private_parent_symlink_is_never_followed (friday_ci_test_native_manager.NativeFilesystemAndWireTests.test_private_parent_symlink_is_never_followed) ... ok
++test_real_private_inventory_is_fd_relative_and_preserves_symlink_rows (friday_ci_test_native_manager.NativeFilesystemAndWireTests.test_real_private_inventory_is_fd_relative_and_preserves_symlink_rows) ... ok
++test_unit_validation_uses_fixed_readonly_analyzer_without_generators (friday_ci_test_native_manager.NativeFilesystemAndWireTests.test_unit_validation_uses_fixed_readonly_analyzer_without_generators) ... ok
++test_wire_calls_use_singleton_array_runtime_false_force_false (friday_ci_test_native_manager.NativeFilesystemAndWireTests.test_wire_calls_use_singleton_array_runtime_false_force_false) ... ok
++test_wire_native_changes_and_job_arrays_decode_exact_structures (friday_ci_test_native_manager.NativeFilesystemAndWireTests.test_wire_native_changes_and_job_arrays_decode_exact_structures) ... ok
++test_wire_reload_and_unit_file_signal_signatures_are_fixed (friday_ci_test_native_manager.NativeFilesystemAndWireTests.test_wire_reload_and_unit_file_signal_signatures_are_fixed) ... ok
++test_active_missing_new_or_scheduled_unit_refuses_before_reload (friday_ci_test_native_manager.ReloadProjectorTests.test_active_missing_new_or_scheduled_unit_refuses_before_reload) ... ok
++test_every_unexplained_property_change_refuses (friday_ci_test_native_manager.ReloadProjectorTests.test_every_unexplained_property_change_refuses) ... ok
++test_legacy_reload_without_disk_inventory_cannot_adopt_install_refresh (friday_ci_test_native_manager.ReloadProjectorTests.test_legacy_reload_without_disk_inventory_cannot_adopt_install_refresh) ... ok
++test_nonempty_stopped_activation_and_last_trigger_are_preserved (friday_ci_test_native_manager.ReloadProjectorTests.test_nonempty_stopped_activation_and_last_trigger_are_preserved) ... ok
++test_only_pins_are_derived_from_approved_bytes_properties_are_preserved (friday_ci_test_native_manager.ReloadProjectorTests.test_only_pins_are_derived_from_approved_bytes_properties_are_preserved) ... ok
++test_pure_reload_has_no_io_and_cannot_alias_before_or_pins (friday_ci_test_native_manager.ReloadProjectorTests.test_pure_reload_has_no_io_and_cannot_alias_before_or_pins) ... ok
++test_reload_cannot_add_unknown_timer_target_or_load_unapproved_fragment (friday_ci_test_native_manager.ReloadProjectorTests.test_reload_cannot_add_unknown_timer_target_or_load_unapproved_fragment) ... ok
++test_reload_disk_inventory_is_required_in_proof_and_stays_exact (friday_ci_test_native_manager.ReloadProjectorTests.test_reload_disk_inventory_is_required_in_proof_and_stays_exact) ... ok
++test_reload_disk_projector_does_not_adopt_unrelated_property_changes (friday_ci_test_native_manager.ReloadProjectorTests.test_reload_disk_projector_does_not_adopt_unrelated_property_changes) ... ok
++test_reload_disk_snapshot_keeps_approved_group_modes (friday_ci_test_native_manager.ReloadProjectorTests.test_reload_disk_snapshot_keeps_approved_group_modes) ... ok
++test_reload_refreshes_cached_install_state_from_approved_full_disk_image (friday_ci_test_native_manager.ReloadProjectorTests.test_reload_refreshes_cached_install_state_from_approved_full_disk_image) ... ok
++test_signal_order_duplicates_nonbooleans_and_job_failure_refuse (friday_ci_test_native_manager.ReloadProjectorTests.test_signal_order_duplicates_nonbooleans_and_job_failure_refuse) ... ok
++test_unknown_directives_persistence_and_pin_overrides_refuse_before_reload (friday_ci_test_native_manager.ReloadProjectorTests.test_unknown_directives_persistence_and_pin_overrides_refuse_before_reload) ... ok
++test_unsupported_reload_disk_alias_or_missing_reference_refuses_before_call (friday_ci_test_native_manager.ReloadProjectorTests.test_unsupported_reload_disk_alias_or_missing_reference_refuses_before_call) ... ok
++test_wrong_pins_metadata_or_extra_source_refuses (friday_ci_test_native_manager.ReloadProjectorTests.test_wrong_pins_metadata_or_extra_source_refuses) ... ok
++test_all_twelve_cached_properties_including_install_state_cannot_change (friday_ci_test_native_manager.UnitFilesProjectorTests.test_all_twelve_cached_properties_including_install_state_cannot_change) ... ok
++test_approved_owner_group_modes_remain_exact_and_world_write_refuses (friday_ci_test_native_manager.UnitFilesProjectorTests.test_approved_owner_group_modes_remain_exact_and_world_write_refuses) ... ok
++test_current_install_dropin_cannot_hide_behind_old_loaded_properties (friday_ci_test_native_manager.UnitFilesProjectorTests.test_current_install_dropin_cannot_hide_behind_old_loaded_properties) ... ok
++test_disk_api_accepts_stale_cache_but_requires_physical_link_transition (friday_ci_test_native_manager.UnitFilesProjectorTests.test_disk_api_accepts_stale_cache_but_requires_physical_link_transition) ... ok
++test_empty_parent_new_parent_and_unknown_link_chains_refuse_early (friday_ci_test_native_manager.UnitFilesProjectorTests.test_empty_parent_new_parent_and_unknown_link_chains_refuse_early) ... ok
++test_enable_and_disable_are_exact_single_symlink_transitions (friday_ci_test_native_manager.UnitFilesProjectorTests.test_enable_and_disable_are_exact_single_symlink_transitions) ... ok
++test_envelope_identity_and_extra_keys_refuse (friday_ci_test_native_manager.UnitFilesProjectorTests.test_envelope_identity_and_extra_keys_refuse) ... ok
++test_foreign_added_deleted_or_changed_inventory_rows_refuse (friday_ci_test_native_manager.UnitFilesProjectorTests.test_foreign_added_deleted_or_changed_inventory_rows_refuse) ... ok
++test_native_cached_disabled_after_successful_enable_is_not_a_failure (friday_ci_test_native_manager.UnitFilesProjectorTests.test_native_cached_disabled_after_successful_enable_is_not_a_failure) ... ok
++test_native_changes_must_be_single_exact_path_and_target (friday_ci_test_native_manager.UnitFilesProjectorTests.test_native_changes_must_be_single_exact_path_and_target) ... ok
++test_new_link_metadata_must_have_owned_unique_identity (friday_ci_test_native_manager.UnitFilesProjectorTests.test_new_link_metadata_must_have_owned_unique_identity) ... ok
++test_pure_projector_has_no_io_and_returns_independent_copy (friday_ci_test_native_manager.UnitFilesProjectorTests.test_pure_projector_has_no_io_and_returns_independent_copy) ... ok
++test_unbound_or_unreceipted_filesystem_delta_refuses (friday_ci_test_native_manager.UnitFilesProjectorTests.test_unbound_or_unreceipted_filesystem_delta_refuses) ... ok
++test_unsupported_install_alias_or_also_refuses_before_any_bus_call (friday_ci_test_native_manager.UnitFilesProjectorTests.test_unsupported_install_alias_or_also_refuses_before_any_bus_call) ... ok
++test_complete_disk_inventory_mismatch_is_rejected_by_real_pure_validator (friday_ci_test_native_reload_backend.ReloadBackendTests.test_complete_disk_inventory_mismatch_is_rejected_by_real_pure_validator) ... ok
++test_expiration_after_second_spec_is_checked_by_fresh_boundary (friday_ci_test_native_reload_backend.ReloadBackendTests.test_expiration_after_second_spec_is_checked_by_fresh_boundary) ... ok
++test_expired_actual_permit_never_calls_manager (friday_ci_test_native_reload_backend.ReloadBackendTests.test_expired_actual_permit_never_calls_manager) ... ok
++test_forged_full_scope_or_selected_subset_refuses (friday_ci_test_native_reload_backend.ReloadBackendTests.test_forged_full_scope_or_selected_subset_refuses) ... ok
++test_forged_source_pid_or_properties_do_not_match_independent_witness (friday_ci_test_native_reload_backend.ReloadBackendTests.test_forged_source_pid_or_properties_do_not_match_independent_witness) ... ok
++test_frozen_helper_source_and_catalog_refs_cannot_be_freshly_substituted (friday_ci_test_native_reload_backend.ReloadBackendTests.test_frozen_helper_source_and_catalog_refs_cannot_be_freshly_substituted) ... ok
++test_independent_witness_loader_replays_immutable_intent_with_fresh_backend (friday_ci_test_native_reload_backend.ReloadBackendTests.test_independent_witness_loader_replays_immutable_intent_with_fresh_backend) ... ok
++test_invalid_missing_timer_or_missing_service_refuses_before_manager (friday_ci_test_native_reload_backend.ReloadBackendTests.test_invalid_missing_timer_or_missing_service_refuses_before_manager) ... ok
++test_mappingproxy_bundle_supports_spec_step_pure_projection_and_fresh_history (friday_ci_test_native_reload_backend.ReloadBackendTests.test_mappingproxy_bundle_supports_spec_step_pure_projection_and_fresh_history) ... ok
++test_missing_timer_with_present_disk_fragment_refuses_before_reload (friday_ci_test_native_reload_backend.ReloadBackendTests.test_missing_timer_with_present_disk_fragment_refuses_before_reload) ... ok
++test_only_exact_dict_or_mappingproxy_and_exact_bytes_are_source_authority (friday_ci_test_native_reload_backend.ReloadBackendTests.test_only_exact_dict_or_mappingproxy_and_exact_bytes_are_source_authority) ... ok
++test_post_boundary_observes_complete_foreign_capture_and_returns_held (friday_ci_test_native_reload_backend.ReloadBackendTests.test_post_boundary_observes_complete_foreign_capture_and_returns_held) ... ok
++test_private_fd_spec_declares_all_lanes_source_refs_and_complete_inventory (friday_ci_test_native_reload_backend.ReloadBackendTests.test_private_fd_spec_declares_all_lanes_source_refs_and_complete_inventory) ... ok
++test_returned_bad_source_zero_pid_foreign_job_or_last_trigger_refuses (friday_ci_test_native_reload_backend.ReloadBackendTests.test_returned_bad_source_zero_pid_foreign_job_or_last_trigger_refuses) ... ok
++test_second_read_only_spec_precedes_fresh_boundary_and_rejects_drift (friday_ci_test_native_reload_backend.ReloadBackendTests.test_second_read_only_spec_precedes_fresh_boundary_and_rejects_drift) ... ok
++test_step_seals_full_scope_and_persistent_witness_before_pure_replay (friday_ci_test_native_reload_backend.ReloadBackendTests.test_step_seals_full_scope_and_persistent_witness_before_pure_replay) ... ok
++test_typed_missing_timer_is_only_allowed_derived_exclusion (friday_ci_test_native_reload_backend.ReloadBackendTests.test_typed_missing_timer_is_only_allowed_derived_exclusion) ... ok
++test_deadline_file_drift_or_foreign_job_cannot_mutate_through_protocol (friday_ci_test_native_unit_load.ProjectorTests.test_deadline_file_drift_or_foreign_job_cannot_mutate_through_protocol) ... ok
++test_disabled_and_fixed_link_enabled_project_only_three_fields (friday_ci_test_native_unit_load.ProjectorTests.test_disabled_and_fixed_link_enabled_project_only_three_fields) ... ok
++test_file_state_cannot_choose_alternate_link_target_or_unowned_name (friday_ci_test_native_unit_load.ProjectorTests.test_file_state_cannot_choose_alternate_link_target_or_unowned_name) ... ok
++test_foreign_scope_pid_source_operation_or_missing_causal_event_refuses (friday_ci_test_native_unit_load.ProjectorTests.test_foreign_scope_pid_source_operation_or_missing_causal_event_refuses) ... ok
++test_foreign_signal_path_and_incomplete_reference_sequence_refuse (friday_ci_test_native_unit_load.ProjectorTests.test_foreign_signal_path_and_incomplete_reference_sequence_refuse) ... ok
++test_observation_cannot_adopt_invocation_trigger_schedule_or_start (friday_ci_test_native_unit_load.ProjectorTests.test_observation_cannot_adopt_invocation_trigger_schedule_or_start) ... ok
++test_protocol_balances_exact_owned_ref_without_any_start (friday_ci_test_native_unit_load.ProjectorTests.test_protocol_balances_exact_owned_ref_without_any_start) ... ok
++test_protocol_foreign_readback_is_rejected_and_own_connection_closed (friday_ci_test_native_unit_load.ProjectorTests.test_protocol_foreign_readback_is_rejected_and_own_connection_closed) ... ok
++test_retire_projects_original_complete_missing_shape (friday_ci_test_native_unit_load.ProjectorTests.test_retire_projects_original_complete_missing_shape) ... ok
++test_retire_requires_owned_new_file_and_link_already_absent (friday_ci_test_native_unit_load.ProjectorTests.test_retire_requires_owned_new_file_and_link_already_absent) ... ok
++test_check_reads_current_sealed_properties_and_own_ref_only (friday_ci_test_native_unit_reference.PureTests.test_check_reads_current_sealed_properties_and_own_ref_only) ... ok
++test_control_protocol_exact_order_and_no_authority_expansion (friday_ci_test_native_unit_reference.PureTests.test_control_protocol_exact_order_and_no_authority_expansion) ... ok
++test_deadline_crossed_during_last_jobs_read_refuses_before_unref (friday_ci_test_native_unit_reference.PureTests.test_deadline_crossed_during_last_jobs_read_refuses_before_unref) ... ok
++test_deadline_home_owner_and_exact_schema_refuse (friday_ci_test_native_unit_reference.PureTests.test_deadline_home_owner_and_exact_schema_refuse) ... ok
++test_deadline_not_crossed_still_sends_single_unref (friday_ci_test_native_unit_reference.PureTests.test_deadline_not_crossed_still_sends_single_unref) ... ok
++test_gc_release_invalidates_prior_removed_and_requires_later_exact_signal (friday_ci_test_native_unit_reference.PureTests.test_gc_release_invalidates_prior_removed_and_requires_later_exact_signal) ... ok
++test_loaded_ref_reads_on_same_bus_and_binds_sender_epoch_refs (friday_ci_test_native_unit_reference.PureTests.test_loaded_ref_reads_on_same_bus_and_binds_sender_epoch_refs) ... ok
++test_lost_control_descriptor_fails_closed_without_control_request (friday_ci_test_native_unit_reference.PureTests.test_lost_control_descriptor_fails_closed_without_control_request) ... ok
++test_missing_branch_is_only_exact_missing_load_unit_with_file_only_state (friday_ci_test_native_unit_reference.PureTests.test_missing_branch_is_only_exact_missing_load_unit_with_file_only_state) ... ok
++test_missing_ref_itself_loads_and_holds_without_loadunit (friday_ci_test_native_unit_reference.PureTests.test_missing_ref_itself_loads_and_holds_without_loadunit) ... ok
++test_missing_ref_refuses_when_manager_already_holds_or_files_drift (friday_ci_test_native_unit_reference.PureTests.test_missing_ref_refuses_when_manager_already_holds_or_files_drift) ... ok
++test_non_gc_release_keeps_unit_and_drops_only_own_ref (friday_ci_test_native_unit_reference.PureTests.test_non_gc_release_keeps_unit_and_drops_only_own_ref) ... ok
++test_only_fixed_lanes_or_private_uuid_allowed (friday_ci_test_native_unit_reference.PureTests.test_only_fixed_lanes_or_private_uuid_allowed) ... ok
++test_pending_same_unit_job_refuses_check_and_release_before_unref (friday_ci_test_native_unit_reference.PureTests.test_pending_same_unit_job_refuses_check_and_release_before_unref) ... ok
++test_ref_conflict_drift_and_expiry_no_success (friday_ci_test_native_unit_reference.PureTests.test_ref_conflict_drift_and_expiry_no_success) ... ok
++test_seqpacket_framing_and_truncation (friday_ci_test_native_unit_reference.PureTests.test_seqpacket_framing_and_truncation) ... ok
++test_unprivileged_cannot_spawn (friday_ci_test_native_unit_reference.PureTests.test_unprivileged_cannot_spawn) ... ok
++test_acquire_holding_and_own_gc_service_signals_stay_legal (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_acquire_holding_and_own_gc_service_signals_stay_legal) ... ok
++test_c1_abort_at_every_handshake_stage_is_unref_zero (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_c1_abort_at_every_handshake_stage_is_unref_zero) ... ok
++test_c1_kernel_fdinfo_membership_is_checked_against_the_map (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_c1_kernel_fdinfo_membership_is_checked_against_the_map) ... /srv/p3/rv-rgi/scripts/friday-operator/test_native_unit_reference.py:798: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpype9j_d6/x' mode='w' encoding='UTF-8'>
++  hw.add(hw.directory(d),'namespace',d,['*']);f=os.path.join(d,'x');open(f,'w').write('x')
++ResourceWarning: Enable tracemalloc to get the object allocation traceback
++/srv/p3/rv-rgi/scripts/friday-operator/test_native_unit_reference.py:798: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp95oetvai/x' mode='w' encoding='UTF-8'>
++  hw.add(hw.directory(d),'namespace',d,['*']);f=os.path.join(d,'x');open(f,'w').write('x')
++ResourceWarning: Enable tracemalloc to get the object allocation traceback
++/srv/p3/rv-rgi/scripts/friday-operator/test_native_unit_reference.py:798: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpk_c_450c/x' mode='w' encoding='UTF-8'>
++  hw.add(hw.directory(d),'namespace',d,['*']);f=os.path.join(d,'x');open(f,'w').write('x')
++ResourceWarning: Enable tracemalloc to get the object allocation traceback
++/srv/p3/rv-rgi/scripts/friday-operator/test_native_unit_reference.py:798: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmprrvx5hc5/x' mode='w' encoding='UTF-8'>
++  hw.add(hw.directory(d),'namespace',d,['*']);f=os.path.join(d,'x');open(f,'w').write('x')
++ResourceWarning: Enable tracemalloc to get the object allocation traceback
++/srv/p3/rv-rgi/scripts/friday-operator/test_native_unit_reference.py:798: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmp5xz2isos/x' mode='w' encoding='UTF-8'>
++  hw.add(hw.directory(d),'namespace',d,['*']);f=os.path.join(d,'x');open(f,'w').write('x')
++ResourceWarning: Enable tracemalloc to get the object allocation traceback
++ok
++test_c1_name_owner_changed_in_the_close_window_refuses (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_c1_name_owner_changed_in_the_close_window_refuses) ... ok
++test_c1_root_ancestor_counterexample_needs_the_full_ancestry (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_c1_root_ancestor_counterexample_needs_the_full_ancestry) ... /srv/p3/rv-rgi/scripts/friday-operator/test_native_unit_reference.py:916: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmprzsb7syn/a/b/c/unit' mode='w' encoding='UTF-8'>
++  open(f,'w').write('x')
++ResourceWarning: Enable tracemalloc to get the object allocation traceback
++/srv/p3/rv-rgi/scripts/friday-operator/test_native_unit_reference.py:921: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmprzsb7syn/a/b/c/unit' mode='w' encoding='UTF-8'>
++  os.rename(os.path.join(base,'a/b'),os.path.join(base,'a/b-old'));os.makedirs(leaf);open(f,'w').write('x')
++ResourceWarning: Enable tracemalloc to get the object allocation traceback
++ok
++test_c1_scm_rights_and_map_faults_refuse_and_close_received_fds (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_c1_scm_rights_and_map_faults_refuse_and_close_received_fds) ... ok
++test_c1_watch_gaps_are_named_by_the_real_child_ledger_at_capacity (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_c1_watch_gaps_are_named_by_the_real_child_ledger_at_capacity) ... ok
++test_c1_watch_map_is_canonical_bounded_and_masks_are_merged (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_c1_watch_map_is_canonical_bounded_and_masks_are_merged) ... /srv/p3/rv-rgi/scripts/friday-operator/test_native_unit_reference.py:930: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/tmpn_ear3vr/x' mode='w' encoding='UTF-8'>
++  d=tempfile.mkdtemp();f=os.path.join(d,'x');open(f,'w').write('x')
++ResourceWarning: Enable tracemalloc to get the object allocation traceback
++ok
++test_c1_watch_source_gaps_keep_every_decoded_event_in_order (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_c1_watch_source_gaps_keep_every_decoded_event_in_order) ... ok
++test_check_is_read_only_and_refuses_a_foreign_ref_or_drift (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_check_is_read_only_and_refuses_a_foreign_ref_or_drift) ... ok
++test_child_lifecycle_one_ref_two_reads_check_and_one_gc_unref (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_child_lifecycle_one_ref_two_reads_check_and_one_gc_unref) ... ok
++test_child_post_ref_mismatch_holds_without_any_unref (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_child_post_ref_mismatch_holds_without_any_unref) ... ok
++test_child_pre_ref_refusals_send_no_ref (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_child_pre_ref_refusals_send_no_ref) ... ok
++test_close_drift_refuses_before_unref_and_keeps_the_connection (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_close_drift_refuses_before_unref_and_keeps_the_connection) ... ok
++test_closed_template_and_pin_parser (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_closed_template_and_pin_parser) ... ok
++test_complete_list_jobs_must_be_empty (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_complete_list_jobs_must_be_empty) ... ok
++test_deadline_crossed_in_the_last_pre_unref_read_refuses_the_unref (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_deadline_crossed_in_the_last_pre_unref_read_refuses_the_unref) ... ok
++test_dropin_search_names_cover_instance_template_dash_and_type (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_dropin_search_names_cover_instance_template_dash_and_type) ... ok
++test_event_ledger_beyond_one_message_is_sent_completely (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_event_ledger_beyond_one_message_is_sent_completely) ... ok
++test_existing_repo_template_parses_and_specifiers_stay_closed (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_existing_repo_template_parses_and_specifiers_stay_closed) ... ok
++test_fence_abort_keeps_the_connection_held_with_zero_unref (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_fence_abort_keeps_the_connection_held_with_zero_unref) ... ok
++test_fixture_is_not_constructible_copyable_or_serialisable (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_fixture_is_not_constructible_copyable_or_serialisable) ... ok
++test_gc_proof_requires_a_later_exact_removed_and_never_resends (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_gc_proof_requires_a_later_exact_removed_and_never_resends) ... ok
++test_legal_n_activation_is_recorded_and_close_after_restore_releases (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_legal_n_activation_is_recorded_and_close_after_restore_releases) ... ok
++test_no_cli_candidate_or_timer_path_reaches_prep (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_no_cli_candidate_or_timer_path_reaches_prep) ... ok
++test_payload_is_exact_and_selected_only_by_its_discriminator (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_payload_is_exact_and_selected_only_by_its_discriminator) ... ok
++test_received_service_invalidation_before_unref_refuses (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_received_service_invalidation_before_unref_refuses) ... ok
++test_record_schema_is_closed (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_record_schema_is_closed) ... ok
++test_sealed_reference_child_dispatch_uses_exact_discriminator (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_sealed_reference_child_dispatch_uses_exact_discriminator) ... ok
++test_signal_already_received_in_the_last_pre_unref_read_refuses_the_unref (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_signal_already_received_in_the_last_pre_unref_read_refuses_the_unref) ... ok
++test_watch_is_strict_until_ready_then_records_and_fails_on_target (friday_ci_test_native_unit_reference.StagingServicePrepPureTests.test_watch_is_strict_until_ready_then_records_and_fails_on_target) ... ok
++test_c1_after_commit_the_child_queue_still_refuses_notified_drift (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_c1_after_commit_the_child_queue_still_refuses_notified_drift) ... ok
++test_c1_child_ledger_capacity_boundary_keeps_history_and_names_the_gap (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_c1_child_ledger_capacity_boundary_keeps_history_and_names_the_gap) ... ok
++test_c1_chunk_disconnect_and_precommit_sink_failure_keep_true_state (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_c1_chunk_disconnect_and_precommit_sink_failure_keep_true_state) ... ok
++test_c1_close_releases_all_close_only_fds (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_c1_close_releases_all_close_only_fds) ... ok
++test_c1_control_eof_with_a_live_process_is_lost_not_held (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_c1_control_eof_with_a_live_process_is_lost_not_held) ... ok
++test_c1_death_in_the_tail_wait_and_loss_after_commit (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_c1_death_in_the_tail_wait_and_loss_after_commit) ... ok
++test_c1_every_tail_point_refuses_persistent_drift_with_unref_zero (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_c1_every_tail_point_refuses_persistent_drift_with_unref_zero) ... ok
++test_c1_host_drift_after_the_fence_reply_is_unref_zero (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_c1_host_drift_after_the_fence_reply_is_unref_zero) ... ok
++test_c1_index_is_frozen_after_the_close_starts (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_c1_index_is_frozen_after_the_close_starts) ... ok
++test_c1_last_host_round_refuses_a_policy_drift_the_watch_cannot_see (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_c1_last_host_round_refuses_a_policy_drift_the_watch_cannot_see) ... ok
++test_c1_post_unref_sink_failures_stay_unknown_partial_and_explicit (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_c1_post_unref_sink_failures_stay_unknown_partial_and_explicit) ... ok
++test_c1_precommit_second_close_intent_and_fallback_held_both_fail (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_c1_precommit_second_close_intent_and_fallback_held_both_fail) ... ok
++test_c1_real_ignored_and_injected_queue_gaps_refuse (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_c1_real_ignored_and_injected_queue_gaps_refuse) ... ok
++test_c1_refused_close_sink_failure_is_explicit_and_keeps_the_pending_prefix (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_c1_refused_close_sink_failure_is_explicit_and_keeps_the_pending_prefix) ... ok
++test_c1_stated_boundary_metadata_after_the_last_round_has_no_feed (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_c1_stated_boundary_metadata_after_the_last_round_has_no_feed) ... ok
++test_c1_unrelated_sibling_activity_does_not_poison_the_close (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_c1_unrelated_sibling_activity_does_not_poison_the_close) ... ok
++test_c1_watch_feasibility_probe_runs_before_the_only_ref (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_c1_watch_feasibility_probe_runs_before_the_only_ref) ... ok
++test_c1_watch_gap_prefix_is_durable_once_on_parent_and_child_paths (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_c1_watch_gap_prefix_is_durable_once_on_parent_and_child_paths) ... ok
++test_c2_received_property_change_in_last_read_is_unref_zero (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_c2_received_property_change_in_last_read_is_unref_zero) ... ok
++test_c3_chunked_error_after_the_unref_command_is_consumed_whole (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_c3_chunked_error_after_the_unref_command_is_consumed_whole) ... ok
++test_c3_fence_host_refusal_keeps_the_whole_ledger (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_c3_fence_host_refusal_keeps_the_whole_ledger) ... ok
++test_c3_refused_close_makes_the_whole_ledger_durable_exactly_once (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_c3_refused_close_makes_the_whole_ledger_durable_exactly_once) ... ok
++test_child_death_is_recorded_lost (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_child_death_is_recorded_lost) ... ok
++test_close_drift_keeps_the_connection_held_with_zero_unref (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_close_drift_keeps_the_connection_held_with_zero_unref) ... ok
++test_close_fence_refuses_observable_host_drift_before_the_unref (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_close_fence_refuses_observable_host_drift_before_the_unref) ... ok
++test_file_inventory_and_idle_refusals_before_any_child (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_file_inventory_and_idle_refusals_before_any_child) ... ok
++test_frozen_deadline_expiry_refuses_check_and_close_without_unref (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_frozen_deadline_expiry_refuses_check_and_close_without_unref) ... ok
++test_held_n_history_and_a_long_ledger_are_journaled_completely (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_held_n_history_and_a_long_ledger_are_journaled_completely) ... ok
++test_holding_policy_accepts_only_append_only_staging_release_index (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_holding_policy_accepts_only_append_only_staging_release_index) ... ok
++test_host_after_fence_at_ready_never_seals_a_false_ready (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_host_after_fence_at_ready_never_seals_a_false_ready) ... ok
++test_journal_phase_faults_record_the_true_state (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_journal_phase_faults_record_the_true_state) ... ok
++test_journal_sink_custody (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_journal_sink_custody) ... ok
++test_lane_process_runtime_lock_and_audit_gap_refuse_before_any_child (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_lane_process_runtime_lock_and_audit_gap_refuse_before_any_child) ... ok
++test_legal_backup_hardlink_keeps_custody_but_real_drift_refuses (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_legal_backup_hardlink_keeps_custody_but_real_drift_refuses) ... ok
++test_manager_and_pre_ref_recheck_refusals_reap_without_ref (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_manager_and_pre_ref_recheck_refusals_reap_without_ref) ... ok
++test_manifest_bound_truncation_and_drift_refuse (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_manifest_bound_truncation_and_drift_refuse) ... ok
++test_post_ref_mismatch_is_held_and_never_unreffed (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_post_ref_mismatch_is_held_and_never_unreffed) ... ok
++test_prepare_check_close_with_append_only_hash_chained_journal (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_prepare_check_close_with_append_only_hash_chained_journal) ... ok
++test_real_repo_template_and_runtime_manifest_bytes_prepare (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_real_repo_template_and_runtime_manifest_bytes_prepare) ... ok
++test_receiver_closure_root_and_identity_refusals_spawn_nothing (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_receiver_closure_root_and_identity_refusals_spawn_nothing) ... ok
++test_unknown_gc_outcome_is_partial_and_never_resent (friday_ci_test_native_unit_reference.StagingServicePrepCustodyTests.test_unknown_gc_outcome_is_partial_and_never_resent) ... ok
++test_closed_pair_and_nested_property_shapes_refuse_extra_or_missing_keys (friday_ci_test_native_retire_activation.RetireActivationTests.test_closed_pair_and_nested_property_shapes_refuse_extra_or_missing_keys) ... ok
++test_current_before_must_equal_the_entire_derived_stop_row (friday_ci_test_native_retire_activation.RetireActivationTests.test_current_before_must_equal_the_entire_derived_stop_row) ... ok
++test_fixed_real_deadline_service_mapping_and_private_default (friday_ci_test_native_retire_activation.RetireActivationTests.test_fixed_real_deadline_service_mapping_and_private_default) ... ok
++test_full_start_stop_pair_retires_enabled_and_disabled_to_exact_missing (friday_ci_test_native_retire_activation.RetireActivationTests.test_full_start_stop_pair_retires_enabled_and_disabled_to_exact_missing) ... ok
++test_only_retire_can_carry_activation_and_files_must_already_be_absent (friday_ci_test_native_retire_activation.RetireActivationTests.test_only_retire_can_carry_activation_and_files_must_already_be_absent) ... ok
++test_original_job_envelope_scope_causality_and_full_properties_remain_required (friday_ci_test_native_retire_activation.RetireActivationTests.test_original_job_envelope_scope_causality_and_full_properties_remain_required) ... ok
++test_pair_sources_must_match_but_wal_must_prove_the_historical_source (friday_ci_test_native_retire_activation.RetireActivationTests.test_pair_sources_must_match_but_wal_must_prove_the_historical_source) ... ok
++test_payload_exact_closed_shape_and_expired_authority_refuse_before_child (friday_ci_test_native_retire_activation.RetireActivationTests.test_payload_exact_closed_shape_and_expired_authority_refuse_before_child) ... ok
++test_proof_binds_exact_activation_hash_and_default_envelope_stays_closed (friday_ci_test_native_retire_activation.RetireActivationTests.test_proof_binds_exact_activation_hash_and_default_envelope_stays_closed) ... ok
++test_retire_proof_cannot_adopt_foreign_missing_properties_or_lose_cause (friday_ci_test_native_retire_activation.RetireActivationTests.test_retire_proof_cannot_adopt_foreign_missing_properties_or_lose_cause) ... ok
++test_start_before_is_only_missing_plus_the_three_fixed_loaded_fields (friday_ci_test_native_retire_activation.RetireActivationTests.test_start_before_is_only_missing_plus_the_three_fixed_loaded_fields) ... ok
++test_synthetic_retained_object_foreign_job_and_expiry_never_reload_or_unref (friday_ci_test_native_retire_activation.RetireActivationTests.test_synthetic_retained_object_foreign_job_and_expiry_never_reload_or_unref) ... ok
++test_synthetic_retire_protocol_calls_only_load_and_binds_pair_hash (friday_ci_test_native_retire_activation.RetireActivationTests.test_synthetic_retire_protocol_calls_only_load_and_binds_pair_hash) ... ok
++
++----------------------------------------------------------------------
++Ran 184 tests in 15.038s
++
++OK
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/test_native_trust.first-attempt-EACCES.log b/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/test_native_trust.first-attempt-EACCES.log
+new file mode 100644
+index 0000000..5f49230
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/test_native_trust.first-attempt-EACCES.log
+@@ -0,0 +1 @@
++/usr/bin/python3: can't open file '/tmp/claude-0/rgi/tree/scripts/friday-operator/test_native_trust.py': [Errno 13] Permission denied
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/test_native_trust.log b/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/test_native_trust.log
+new file mode 100644
+index 0000000..8b9b807
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/test_native_trust.log
+@@ -0,0 +1,56 @@
++test_candidate_namespace_custody_scope_and_ref_isolation (__main__.CaptureOnlyReceiverTests.test_candidate_namespace_custody_scope_and_ref_isolation) ... ok
++test_capture_policy_recheck_detects_host_index_drift (__main__.CaptureOnlyReceiverTests.test_capture_policy_recheck_detects_host_index_drift) ... ok
++test_capture_receiver_is_refused_by_every_release_consumer (__main__.CaptureOnlyReceiverTests.test_capture_receiver_is_refused_by_every_release_consumer) ... ok
++test_empty_index_only_for_the_distinct_capture_receiver (__main__.CaptureOnlyReceiverTests.test_empty_index_only_for_the_distinct_capture_receiver) ... ok
++test_first_baseline_input_is_fixed_strict_and_bound_to_real_local_git_objects (__main__.CaptureOnlyReceiverTests.test_first_baseline_input_is_fixed_strict_and_bound_to_real_local_git_objects) ... ok
++test_verify_release_refuses_a_candidate_namespace_baseline_before_reading_it (__main__.CaptureOnlyReceiverTests.test_verify_release_refuses_a_candidate_namespace_baseline_before_reading_it) ... ok
++test_actual_source_only_review_specimens_are_rejected_as_release_proof (__main__.CloudReviewEvidenceTests.test_actual_source_only_review_specimens_are_rejected_as_release_proof) ... ok
++test_cloud_branch_is_claude_only (__main__.CloudReviewEvidenceTests.test_cloud_branch_is_claude_only) ... ok
++test_cloud_refs_index_must_be_complete_and_distinct (__main__.CloudReviewEvidenceTests.test_cloud_refs_index_must_be_complete_and_distinct) ... ok
++test_every_cloud_field_counterexample_refuses (__main__.CloudReviewEvidenceTests.test_every_cloud_field_counterexample_refuses) ... ok
++test_synthetic_typed_cloud_positive_reads_every_cloud_ref (__main__.CloudReviewEvidenceTests.test_synthetic_typed_cloud_positive_reads_every_cloud_ref) ... ok
++test_adjacent_distinct_command_runs_are_not_a_header_echo_pair (__main__.CompleteValidatorTests.test_adjacent_distinct_command_runs_are_not_a_header_echo_pair) ... ok
++test_ci_adversarial_metrics_commands_steps_and_bindings (__main__.CompleteValidatorTests.test_ci_adversarial_metrics_commands_steps_and_bindings) ... ok
++test_complete_ci_positive_gh_and_api_logs (__main__.CompleteValidatorTests.test_complete_ci_positive_gh_and_api_logs) ... ok
++test_complete_reviews_positive_and_swaps_refuse (__main__.CompleteValidatorTests.test_complete_reviews_positive_and_swaps_refuse) ... ok
++test_f4_missing_new_suite_in_log_required_list_or_workflow_refuses (__main__.CompleteValidatorTests.test_f4_missing_new_suite_in_log_required_list_or_workflow_refuses) ... ok
++test_f4_policy_requires_all_fifteen_native_commands_and_operator_timeout_45 (__main__.CompleteValidatorTests.test_f4_policy_requires_all_fifteen_native_commands_and_operator_timeout_45) ... ok
++test_f4_timeouts_and_bypass_on_new_steps_refuse (__main__.CompleteValidatorTests.test_f4_timeouts_and_bypass_on_new_steps_refuse) ... ok
++test_g1_api_run_context_requires_positive_exact_integers (__main__.CompleteValidatorTests.test_g1_api_run_context_requires_positive_exact_integers) ... ok
++test_g1_logs_cannot_be_spliced_between_jobs (__main__.CompleteValidatorTests.test_g1_logs_cannot_be_spliced_between_jobs) ... ok
++test_g1_observed_api_timestamp_and_bom_dialect_is_supported (__main__.CompleteValidatorTests.test_g1_observed_api_timestamp_and_bom_dialect_is_supported) ... ok
++test_g1_plain_api_log_cannot_move_records_into_post_cleanup (__main__.CompleteValidatorTests.test_g1_plain_api_log_cannot_move_records_into_post_cleanup) ... ok
++test_g1_raw_witness_is_required_complete_and_bound_to_its_native_step (__main__.CompleteValidatorTests.test_g1_raw_witness_is_required_complete_and_bound_to_its_native_step) ... ok
++test_g1_read_bytes_and_hash_and_api_check_run_mapping_are_exact (__main__.CompleteValidatorTests.test_g1_read_bytes_and_hash_and_api_check_run_mapping_are_exact) ... ok
++test_g1_real_checkout_head_may_be_a_bound_pr_merge (__main__.CompleteValidatorTests.test_g1_real_checkout_head_may_be_a_bound_pr_merge) ... ok
++test_g1_unrelated_merge_or_mismatched_checkout_evidence_refuses (__main__.CompleteValidatorTests.test_g1_unrelated_merge_or_mismatched_checkout_evidence_refuses) ... ok
++test_malicious_git_configuration_refuses_before_git_runs (__main__.CompleteValidatorTests.test_malicious_git_configuration_refuses_before_git_runs) ... ok
++test_native_and_manifest_rows_are_exactly_bound_to_artifact_rows (__main__.CompleteValidatorTests.test_native_and_manifest_rows_are_exactly_bound_to_artifact_rows) ... ok
++test_original_legal_local_launcher_schema_stays_valid (__main__.CompleteValidatorTests.test_original_legal_local_launcher_schema_stays_valid) ... ok
++test_symlink_hook_refuses_before_git_runs (__main__.CompleteValidatorTests.test_symlink_hook_refuses_before_git_runs) ... ok
++test_timestamped_raw_api_with_real_unittest_blank_lines (__main__.CompleteValidatorTests.test_timestamped_raw_api_with_real_unittest_blank_lines) ... ok
++test_unknown_schema_and_local_cloud_kind_confusion_refuse (__main__.CompleteValidatorTests.test_unknown_schema_and_local_cloud_kind_confusion_refuse) ... ok
++test_workflow_step_conditional_and_unknown_shell_refuse (__main__.CompleteValidatorTests.test_workflow_step_conditional_and_unknown_shell_refuse) ... ok
++test_physical_owner_paths_reject_symlink_endpoint_and_parent (__main__.CustodyTests.test_physical_owner_paths_reject_symlink_endpoint_and_parent) ... ok
++test_prep_namespace_refs_are_refused_by_every_vault_ref_consumer (__main__.CustodyTests.test_prep_namespace_refs_are_refused_by_every_vault_ref_consumer) ... ok
++test_ref_alias_and_replacement_are_rejected (__main__.CustodyTests.test_ref_alias_and_replacement_are_rejected) ... ok
++test_root_owned_no_follow_reader_detects_witness_drift (__main__.CustodyTests.test_root_owned_no_follow_reader_detects_witness_drift) ... ok
++test_streamed_complete_git_archive_and_tampering (__main__.CustodyTests.test_streamed_complete_git_archive_and_tampering) ... ok
++test_apply_permit_cannot_be_borrowed_for_restore (__main__.GateTests.test_apply_permit_cannot_be_borrowed_for_restore) ... ok
++test_canonical_permit_and_no_ttl_reissue (__main__.GateTests.test_canonical_permit_and_no_ttl_reissue) ... ok
++test_expired_monotonic_refuses (__main__.GateTests.test_expired_monotonic_refuses) ... ok
++test_mutated_request_and_permit_binding_refuse (__main__.GateTests.test_mutated_request_and_permit_binding_refuse) ... ok
++test_bool_is_not_backup_integer (__main__.PureBindingTests.test_bool_is_not_backup_integer) ... ok
++test_cli_whole_envelope_normalizes_only_the_plan (__main__.PureBindingTests.test_cli_whole_envelope_normalizes_only_the_plan) ... ok
++test_duplicate_and_unsafe_changed_paths_refuse (__main__.PureBindingTests.test_duplicate_and_unsafe_changed_paths_refuse) ... ok
++test_duplicate_nonfinite_and_bool_json_refusal (__main__.PureBindingTests.test_duplicate_nonfinite_and_bool_json_refusal) ... ok
++test_each_plan_field_drift_refuses (__main__.PureBindingTests.test_each_plan_field_drift_refuses) ... ok
++test_raw_plan_sha_is_distinct_from_reviewed_plan_sha (__main__.PureBindingTests.test_raw_plan_sha_is_distinct_from_reviewed_plan_sha) ... ok
++test_restore_transaction_and_apply_separation (__main__.PureBindingTests.test_restore_transaction_and_apply_separation) ... ok
++test_valid_private_fixture_request_binds_every_plan_field (__main__.PureBindingTests.test_valid_private_fixture_request_binds_every_plan_field) ... ok
++test_wrong_units_refuses (__main__.PureBindingTests.test_wrong_units_refuses) ... ok
++
++----------------------------------------------------------------------
++Ran 51 tests in 0.576s
++
++OK
+diff --git a/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/test_p3_ci.log b/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/test_p3_ci.log
+new file mode 100644
+index 0000000..d32c158
+--- /dev/null
++++ b/podcast/review/construction-cloud-2026-10-22/raw/independent-ci-real-groups-existing/test_p3_ci.log
+@@ -0,0 +1,5 @@
++.........
++----------------------------------------------------------------------
++Ran 9 tests in 0.019s
++
++OK

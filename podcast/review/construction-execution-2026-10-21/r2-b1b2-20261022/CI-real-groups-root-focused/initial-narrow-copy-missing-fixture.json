@@ -1,0 +1,41 @@
+{
+  "at": "2026-10-22T11:54:39.418926+00:00",
+  "sourceCandidate": "c2bd2935abf1a2e40db8ab6b2f8f00d151348a03",
+  "baseline": "19d9da8610152a845991db1d6875d6239f261cb4",
+  "privateCopy": "/home/chenkuichen/app/jcv-podcast/.tmp/ci-groups-root-source-20261022",
+  "sourceFiles": [
+    {
+      "path": "scripts/ci/jcv-p3-ci-runner.service",
+      "beforeSha256": "c9feaf5b998c3b7832021782591cc458b8e14e0db8c688477118786e5e07de47",
+      "afterSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"
+    },
+    {
+      "path": ".github/workflows/friday-operator-ci.yml",
+      "beforeSha256": "d75325d73c2a37bc00626e7fd26c1cb40802e80e409615e640c84cbeb6c385dd",
+      "afterSha256": "813bbd90be5cf48c9df08f4bdb2562d3ffe4a1ddf969fdc3822d7418ecec1618"
+    },
+    {
+      "path": "scripts/ci/test_p3_ci.py",
+      "beforeSha256": "103e4d6911a15517ac70e0cbf65f5896ce98a8932249c41c829eda95b8b07a21",
+      "afterSha256": "3bce63ca478e67dc2fdcd3cae0c63dd52713077cdcf6df8d12e9a276ee8224cb"
+    }
+  ],
+  "results": [
+    {
+      "name": "ci-guards",
+      "exit": 0,
+      "elapsedSec": 0.166,
+      "sha256": "56cd1dabf2417c43dce898bbf849e15635422c776333fc11c1df1711b834f02a",
+      "tail": "ission.test_parallel_admission_uses_only_own_repo_and_token_stays_in_memory) ... ok\ntest_peer_mounts_and_shared_resource_ceiling (__main__.Admission.test_peer_mounts_and_shared_resource_ceiling) ... ok\ntest_pending_workflow_with_queued_job_is_detected (__main__.Admission.test_pending_workflow_with_queued_job_is_detected) ... ok\ntest_queued_child_of_in_progress_workflow_is_detected (__main__.Admission.test_queued_child_of_in_progress_workflow_is_detected) ... ok\ntest_runner_hard_deadline_covers_workflow_and_cleanup (__main__.Admission.test_runner_hard_deadline_covers_workflow_and_cleanup) ... ok\n\n----------------------------------------------------------------------\nRan 9 tests in 0.020s\n\nOK\n"
+    },
+    {
+      "name": "trust",
+      "exit": 1,
+      "elapsedSec": 1.03,
+      "sha256": "32a94ac10e07c8f8e9b05c762e356df1ec79ffb43594745adf2525fca37fcf8b",
+      "tail": "^^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/pathlib.py\", line 1021, in read_bytes\n    with self.open(mode='rb') as f:\n         ^^^^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.12/pathlib.py\", line 1015, in open\n    return io.open(self, mode, buffering, encoding, errors, newline)\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nFileNotFoundError: [Errno 2] No such file or directory: '/home/chenkuichen/app/jcv-podcast/.tmp/ci-groups-root-source-20261022/podcast/review/construction-cloud-2026-10-22/raw/f-cloud-specimens/claude-independent-review-created.json'\n\n----------------------------------------------------------------------\nRan 51 tests in 0.756s\n\nFAILED (errors=1)\n"
+    }
+  ],
+  "WTChanged": false,
+  "nativeCIOrCloudAcceptance": false
+}

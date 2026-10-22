@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/tmp/impl/sim/wrapper.py", line 19, in <module>
+    exec(compile(code, 'budget_step', 'exec'), {'__name__': '__main__'})
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "budget_step", line 120, in <module>
+AssertionError

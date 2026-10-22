@@ -1,0 +1,14 @@
+test_active_own_worker_is_never_replaced (__main__.Admission.test_active_own_worker_is_never_replaced) ... ok
+test_exact_repo_labels (__main__.Admission.test_exact_repo_labels) ... ok
+test_guest_rejects_active_invalid_and_low_water_before_config (__main__.Admission.test_guest_rejects_active_invalid_and_low_water_before_config) ... ok
+test_lane_failure_never_sets_global_hold_or_blocks_caller (__main__.Admission.test_lane_failure_never_sets_global_hold_or_blocks_caller) ... ok
+test_parallel_admission_uses_only_own_repo_and_token_stays_in_memory (__main__.Admission.test_parallel_admission_uses_only_own_repo_and_token_stays_in_memory) ... ok
+test_peer_mounts_and_shared_resource_ceiling (__main__.Admission.test_peer_mounts_and_shared_resource_ceiling) ... ok
+test_pending_workflow_with_queued_job_is_detected (__main__.Admission.test_pending_workflow_with_queued_job_is_detected) ... ok
+test_queued_child_of_in_progress_workflow_is_detected (__main__.Admission.test_queued_child_of_in_progress_workflow_is_detected) ... ok
+test_runner_hard_deadline_covers_workflow_and_cleanup (__main__.Admission.test_runner_hard_deadline_covers_workflow_and_cleanup) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.022s
+
+OK

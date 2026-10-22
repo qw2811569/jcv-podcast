@@ -6,7 +6,7 @@ Requires=jcv-ci-network.service jcv-p3-ci-network.service
 User=jcvp3ci
 Group=jcvp3ci
 WorkingDirectory=/opt/jcv-p3-ci/runner
-ExecStart=/opt/jcv-p3-ci/runner/bin/Runner.Listener run --once
+ExecStart=!/usr/bin/setpriv --reuid=jcvp3ci --regid=jcvp3ci --clear-groups --inh-caps=-all --ambient-caps=-all --bounding-set=-all --no-new-privs -- /opt/jcv-p3-ci/runner/bin/Runner.Listener run --once
 Environment=HOME=/srv/jcv-p3-ci/job/home
 Environment=PATH=/usr/local/bin:/usr/bin:/bin
 Environment=RUNNER_TOOL_CACHE=/srv/jcv-p3-ci/job/toolcache

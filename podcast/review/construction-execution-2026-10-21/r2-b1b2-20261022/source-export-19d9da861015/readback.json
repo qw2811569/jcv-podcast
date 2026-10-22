@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-22T11:18:58.144538+00:00",
+  "status": "PASS_FULL_SOURCE_ARCHIVE_READBACK",
+  "head": "19d9da8610152a845991db1d6875d6239f261cb4",
+  "tree": "387bc90c27a5a81f92f28c570de33af8bbca8c07",
+  "files": 7106,
+  "archiveSha256": "29eec034c7ff6192e1a29e38a211c991fe8c0636546254d75a65c4c0c0a9a778",
+  "seconds": 9.109,
+  "typeModeBlobBytesSHAAllExact": true,
+  "fileWitnessStable": true,
+  "modeContract": "Git type and executable bit, as original native_trust._verify_artifact; not full Unix permissions",
+  "scope": "prepared transport source readback; not native installation/CI acceptance"
+}

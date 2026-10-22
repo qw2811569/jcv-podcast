@@ -1,0 +1,406 @@
+{
+  "at": "2026-10-22T11:52:59.865563+00:00",
+  "head": "c2bd2935abf1a2e40db8ab6b2f8f00d151348a03",
+  "parent": "16008189b6997ac708b0a38f5fa3f229e28bc625",
+  "files": [
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/CI-real-clear-groups-implementation-report.md",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/report.md",
+      "bytes": 9262,
+      "sha256": "eb4efa300f08acb6714130a71352be4516f104b270de45724ad375aeb406080d"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/SHA256SUMS",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/SHA256SUMS",
+      "bytes": 7094,
+      "sha256": "51de5eadd4bc913e74e5287a717d9e6d581475e2648ea5be003692a597eb929c"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/after/.github/workflows/friday-operator-ci.yml",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/after/.github/workflows/friday-operator-ci.yml",
+      "bytes": 13053,
+      "sha256": "813bbd90be5cf48c9df08f4bdb2562d3ffe4a1ddf969fdc3822d7418ecec1618"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/after/scripts/ci/jcv-p3-ci-runner.service",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/after/scripts/ci/jcv-p3-ci-runner.service",
+      "bytes": 1726,
+      "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/after/scripts/ci/test_p3_ci.py",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/after/scripts/ci/test_p3_ci.py",
+      "bytes": 7569,
+      "sha256": "3bce63ca478e67dc2fdcd3cae0c63dd52713077cdcf6df8d12e9a276ee8224cb"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/before/.github/workflows/friday-operator-ci.yml",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/before/.github/workflows/friday-operator-ci.yml",
+      "bytes": 7833,
+      "sha256": "d75325d73c2a37bc00626e7fd26c1cb40802e80e409615e640c84cbeb6c385dd"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/before/scripts/ci/jcv-p3-ci-runner.service",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/before/scripts/ci/jcv-p3-ci-runner.service",
+      "bytes": 1587,
+      "sha256": "c9feaf5b998c3b7832021782591cc458b8e14e0db8c688477118786e5e07de47"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/before/scripts/ci/test_p3_ci.py",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/before/scripts/ci/test_p3_ci.py",
+      "bytes": 5524,
+      "sha256": "103e4d6911a15517ac70e0cbf65f5896ce98a8932249c41c829eda95b8b07a21"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/budget_step.py",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/budget_step.py",
+      "bytes": 8115,
+      "sha256": "7cf0624b290de092a32a686f61a4cdf442708b0534710ea6e6e06d6406dee302"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/case.sh",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/case.sh",
+      "bytes": 1577,
+      "sha256": "9a116ffe3871ccfa4f25b9731ca72f71e745d4cdf1af3526aa4f8c8711caf7dc"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv-no-clear-groups/case.json",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/argv-no-clear-groups/case.json",
+      "bytes": 364,
+      "sha256": "37ec0d43639dce4ab159d14f4327cecfa67b6360e849dc332f732917204e40bf"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv-no-clear-groups/stderr.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/argv-no-clear-groups/stderr.log",
+      "bytes": 296,
+      "sha256": "a0ecceb4049d3b202baae121459f194eaf19461a4426f6aaf076aadd441dee95"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv-no-clear-groups/stdout.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/argv-no-clear-groups/stdout.log",
+      "bytes": 2331,
+      "sha256": "a01b03d3415c7157c21864f5dd010f215e2ea2a41debcab57bbfddfbe9e5ffab"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv0-other/case.json",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/argv0-other/case.json",
+      "bytes": 373,
+      "sha256": "526c2e4b9f036ebdaf10ceb8f57bacce7f5531bed7121f19268e082720e43f30"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv0-other/stderr.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/argv0-other/stderr.log",
+      "bytes": 296,
+      "sha256": "a0ecceb4049d3b202baae121459f194eaf19461a4426f6aaf076aadd441dee95"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/argv0-other/stdout.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/argv0-other/stdout.log",
+      "bytes": 2340,
+      "sha256": "3f63d668e0a7d30779e29c34d007da7afde420b45ace215c4da550ad2124b30c"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/checkout-drift/case.json",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/checkout-drift/case.json",
+      "bytes": 382,
+      "sha256": "a2423abb2aa4aecf8ad2a419cdebaebe54e68c7a4fefc655a763434ce2c3aff4"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/checkout-drift/stderr.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/checkout-drift/stderr.log",
+      "bytes": 296,
+      "sha256": "498103863b15db232efaaf97378dedfe92f3157592d7b76b550569e09715aac1"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/checkout-drift/stdout.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/checkout-drift/stdout.log",
+      "bytes": 2349,
+      "sha256": "aa804591968c58aa0cbdfbf2e8fde04342f2a7fd8072dd1a8e0d16340ab61fd2"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/exited/case.json",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/exited/case.json",
+      "bytes": 382,
+      "sha256": "d0c979cc818b59a8db2033e10117846d5e50f62f03e0a2912873186d0cb616f5"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/exited/stderr.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/exited/stderr.log",
+      "bytes": 296,
+      "sha256": "0920eb7a69ee193ffebed7db4ced0577becfeae17ce9918a6a32a40e26d6eb81"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/exited/stdout.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/exited/stdout.log",
+      "bytes": 2349,
+      "sha256": "794d4dc637a9045e70933fe484f416eed75404547f88ff9f7768fc4023f8c497"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-ignore/case.json",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/flags-ignore/case.json",
+      "bytes": 400,
+      "sha256": "159f621eca0380834b75ecafaae7a114f0ae4919afcb06321f2dc72cd3988d19"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-ignore/stderr.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/flags-ignore/stderr.log",
+      "bytes": 296,
+      "sha256": "a0ecceb4049d3b202baae121459f194eaf19461a4426f6aaf076aadd441dee95"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-ignore/stdout.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/flags-ignore/stdout.log",
+      "bytes": 2367,
+      "sha256": "c156877085d8c2ddd36b985ca0bc9afd2931b189dea9e4c705272000aa4d896c"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-privileged/case.json",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/flags-privileged/case.json",
+      "bytes": 383,
+      "sha256": "af050c7c1e39f96b21501a3041840231a1bc3c97d9f380dd2e3c909b7d25319f"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-privileged/stderr.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/flags-privileged/stderr.log",
+      "bytes": 296,
+      "sha256": "a0ecceb4049d3b202baae121459f194eaf19461a4426f6aaf076aadd441dee95"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/flags-privileged/stdout.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/flags-privileged/stdout.log",
+      "bytes": 2350,
+      "sha256": "b3c120cc92e3d5a34f1c329da02897a89992a54ca3734c577a012418df87305d"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-initgroups/case.json",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/job-initgroups/case.json",
+      "bytes": 382,
+      "sha256": "f174aa2d4fa29b940093ea9ee4db4b8c85201037bb07fda0cb739aa1c2c2ac28"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-initgroups/stderr.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/job-initgroups/stderr.log",
+      "bytes": 296,
+      "sha256": "7df03471ff28f029aa16f24608e40ce6ce58ecccd8ca24efafab61c030aaa01b"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-initgroups/stdout.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/job-initgroups/stdout.log",
+      "bytes": 2355,
+      "sha256": "aebc690046578b6a5b4ca088b4828413787d4e6b125dd1fdf950193f49931a13"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-minimal-bounding/case.json",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/job-minimal-bounding/case.json",
+      "bytes": 382,
+      "sha256": "0d64a6a65ba81965826e5a35deb528aeeb5bcb9f81f25b69c7f32f91b729ff3d"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-minimal-bounding/stderr.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/job-minimal-bounding/stderr.log",
+      "bytes": 296,
+      "sha256": "96340adae60b2b486abaecbdaffeac606a992be7fb188af7aa490ea706e78607"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/job-minimal-bounding/stdout.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/job-minimal-bounding/stdout.log",
+      "bytes": 2349,
+      "sha256": "c623749864878a99a5083f4d26beb084ee59f373f09cd2e00538fe4f2fe4516e"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-initgroups/case.json",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/main-initgroups/case.json",
+      "bytes": 382,
+      "sha256": "5a5941e4ec40e9a2a9d208d317c4d44801b1e13bb2d889504adb9c7769071009"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-initgroups/stderr.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/main-initgroups/stderr.log",
+      "bytes": 296,
+      "sha256": "7df03471ff28f029aa16f24608e40ce6ce58ecccd8ca24efafab61c030aaa01b"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-initgroups/stdout.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/main-initgroups/stdout.log",
+      "bytes": 2352,
+      "sha256": "b3b14abd11933dabc0a3bb607cc00ef393028b8e9651d7b2aaab0f3e5b151e69"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-minimal-bounding/case.json",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/main-minimal-bounding/case.json",
+      "bytes": 382,
+      "sha256": "d0987b3af496bb29e521ee556e21a0303815501fbd5da9ffbdf508aaa81ae71d"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-minimal-bounding/stderr.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/main-minimal-bounding/stderr.log",
+      "bytes": 296,
+      "sha256": "96340adae60b2b486abaecbdaffeac606a992be7fb188af7aa490ea706e78607"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/main-minimal-bounding/stdout.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/main-minimal-bounding/stdout.log",
+      "bytes": 2349,
+      "sha256": "d878f9c1e4b71be552e003273b4493a02a7aaa5781a7a027c069a758e8a69472"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/malformed-9-fields/case.json",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/malformed-9-fields/case.json",
+      "bytes": 379,
+      "sha256": "34465178497aeb26c43401c43412376e7bcd5ad0995a0458a1e16f1097d0946d"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/malformed-9-fields/stderr.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/malformed-9-fields/stderr.log",
+      "bytes": 296,
+      "sha256": "831b63293f0233d78e4b11a49e8ca01e890eb67bab3900fdc88ca97e9188ffbf"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/malformed-9-fields/stdout.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/malformed-9-fields/stdout.log",
+      "bytes": 2346,
+      "sha256": "4b7973ac5217ea32c2d0f1ffff670a3cb9f534a52d9f9c0caf0b200b7ccf8c0e"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/need-reload/case.json",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/need-reload/case.json",
+      "bytes": 402,
+      "sha256": "967c49ea9084642cae27f47c8229a1d9494653bfe82727adab3b0b30973443dd"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/need-reload/stderr.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/need-reload/stderr.log",
+      "bytes": 296,
+      "sha256": "c6f62a20ea58c8136b1711a543ce67852acae4b0cf8cbf55413c21b98b841531"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/need-reload/stdout.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/need-reload/stdout.log",
+      "bytes": 2348,
+      "sha256": "8be7ef1b20e4d97dedf8a56512cb01fcf21e53b148e350beb11aaf27e09cb4e2"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/path-other/case.json",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/path-other/case.json",
+      "bytes": 378,
+      "sha256": "cea3d0b439c1928dc473337b0bc92a003974a64aa6fb31fdc203aeea0f67c157"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/path-other/stderr.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/path-other/stderr.log",
+      "bytes": 296,
+      "sha256": "a0ecceb4049d3b202baae121459f194eaf19461a4426f6aaf076aadd441dee95"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/path-other/stdout.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/path-other/stdout.log",
+      "bytes": 2345,
+      "sha256": "6c849e8debbf4508761e0797635eacd5e3e446bf52e5ec3a94f83e624e9f330a"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/pid-mismatch/case.json",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/pid-mismatch/case.json",
+      "bytes": 380,
+      "sha256": "c1f992daeace3044fae687c919ea49c5fd404b5d26f0f6b67ffee1bf0cf64bb9"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/pid-mismatch/stderr.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/pid-mismatch/stderr.log",
+      "bytes": 296,
+      "sha256": "0920eb7a69ee193ffebed7db4ced0577becfeae17ce9918a6a32a40e26d6eb81"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/pid-mismatch/stdout.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/pid-mismatch/stdout.log",
+      "bytes": 2347,
+      "sha256": "a0f41f3d7990b43a96da4cfe16a0a0903441a88cdbec9d4d96cb161223e0ba0c"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/positive/case.json",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/positive/case.json",
+      "bytes": 382,
+      "sha256": "3ec7fc199603b00aafb57c818cf0ee7997a7bdf6e415aa563e857ab57730e8ea"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/positive/stderr.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/positive/stderr.log",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/positive/stdout.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/positive/stdout.log",
+      "bytes": 2368,
+      "sha256": "069643d723d70dfff5734a5b79be6bc4b9791a6a481e6feadfa5ad79375cb25c"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/two-commands/case.json",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/two-commands/case.json",
+      "bytes": 671,
+      "sha256": "a97f77123a055cd074c1556095d4a9ce4644565a101ad3534086435b85f59960"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/two-commands/stderr.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/two-commands/stderr.log",
+      "bytes": 296,
+      "sha256": "94fbbbcda95386234cd4f74174d1db2ebbc53f9b46eef27897d531be0f88e594"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/cases/two-commands/stdout.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/cases/two-commands/stdout.log",
+      "bytes": 2638,
+      "sha256": "97733a17b818f63dc3e17f456bb3930d4406bceb15be80f689310c5a208bb2ad"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/budget-step-sim/wrapper.py",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/budget-step-sim/wrapper.py",
+      "bytes": 1225,
+      "sha256": "f2d572fba616ff00aca637357fa9c27d1152df4413858b43ccf1e714d5b07153"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/primary-sources.sha256",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/primary-sources.sha256",
+      "bytes": 335,
+      "sha256": "f910d93a50f2a3d86dbddd00ff076c64be285715f221d09de862ea5b0dc93222"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/test_p3_ci-after.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/test_p3_ci-after.log",
+      "bytes": 1262,
+      "sha256": "18df6aa4a85fd8c085f7af311370d83daa41c6cedc5d96c9dc91e324cde34096"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/test_p3_ci-before.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/test_p3_ci-before.log",
+      "bytes": 1262,
+      "sha256": "42713051419399c04d049f517e26bbd46cfd7550db03ded98bb81e37cacc9eb4"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/three-files-vs-19d.patch",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/three-files-vs-19d.patch",
+      "bytes": 9520,
+      "sha256": "4e3eef1b499b0921d132d91641b4718e1ee8e479b037f37d4bfb9421878577c6"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/trust-after.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/trust-after.log",
+      "bytes": 7520,
+      "sha256": "fff44fbc140e41f64ee26bf411a0238a6989d9846fdef0324278386613794321"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/trust-before.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/trust-before.log",
+      "bytes": 7520,
+      "sha256": "df8b1a7f6c0d7b2474c715d68d113f256ce716aed4463e273f3c69271fce023d"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-real-clear-groups-implementation/unit-mutants.log",
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/cloud-CI-real-groups-implementation-c2bd293/raw/unit-mutants.log",
+      "bytes": 775,
+      "sha256": "93124da395fc62399fc48d86d61fb9e2fce0c49d1b0f11cfac6ef13e5e40133f"
+    }
+  ],
+  "fullDiffSha256": "efeac9713558a258ecc79adb8c35abdd99bdc2cb342554230caf238313024e70",
+  "rawChecksumsVerified": true,
+  "adopted": false
+}

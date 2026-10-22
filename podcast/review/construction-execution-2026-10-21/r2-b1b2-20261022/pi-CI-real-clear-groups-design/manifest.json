@@ -1,0 +1,85 @@
+{
+  "version": 1,
+  "taskId": "p3-CI-real-clear-groups-design-review-20261022",
+  "workspace": "/home/chenkuichen/app/jcv-podcast",
+  "base": {
+    "gitHead": "0fc991e5bb5d517f790adc12b54345b51a86b205"
+  },
+  "readFiles": [
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-real-clear-groups-design/packet/actual-third-negative.json",
+      "sha256": "7949b39050dc028d868db52cb4ebf7f5a3127ab0c55ccb926623b778f8a24cc8"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-real-clear-groups-design/packet/after-runner.service",
+      "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-real-clear-groups-design/packet/before-runner.service",
+      "sha256": "c9feaf5b998c3b7832021782591cc458b8e14e0db8c688477118786e5e07de47"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-real-clear-groups-design/packet/design.md",
+      "sha256": "847f5dfcdf93dcd6286fe46315a3affba67b62cb21aea548dd915e2ad8d5b60d"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-real-clear-groups-design/packet/exact.patch",
+      "sha256": "bf5ba64eabd1b5235ef78fb8bbb61b5bd2f392bc012924e1b0aac55c9153d6a1"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-real-clear-groups-design/packet/native-transaction.py",
+      "sha256": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-real-clear-groups-design/packet/observer-original.py",
+      "sha256": "df33666792729a6cd262bcc36e02f3ba33a21fc31c192798fe4614d7f19efb41"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-real-clear-groups-design/packet/operator-workflow-before.yml",
+      "sha256": "d75325d73c2a37bc00626e7fd26c1cb40802e80e409615e640c84cbeb6c385dd"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-real-clear-groups-design/packet/p3-ci-guards-before.py",
+      "sha256": "103e4d6911a15517ac70e0cbf65f5896ce98a8932249c41c829eda95b8b07a21"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-real-clear-groups-design/packet/p3-install.sh",
+      "sha256": "13ecc49013c95cef08551c573e20824f7e53e489cb98d4f3eb699ebc25dd1fa3"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-real-clear-groups-design/packet/root-component-audit.json",
+      "sha256": "e8d84c5ae5c503b5e6f26f58c119afb3a414b10c9ef23f17938e01af86c9ed2c"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-real-clear-groups-design/packet/root-component-raw.json",
+      "sha256": "789641526ab4fb13d62180874ff567f7bf6a83b9bf2e0b5bd3a73e7bb1ecbf69"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-real-clear-groups-design/packet/root-observer-negative.json",
+      "sha256": "f8999a28d2cc40d5d58d6e952aa68b93efc5b83cb287d09fd9d7b1f6115ec6b5"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-real-clear-groups-design/packet/root-observer-negative.log",
+      "sha256": "f89cf3f4b5ea71a4fc986eb649d36bfc4116dbbd52caa09ae9acdc86cbd7f376"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-real-clear-groups-design/packet/root-operating-boundary.md",
+      "sha256": "f6648b76062ec816c2684df9705ea644a778c5219e50b770734624ea71459299"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-real-clear-groups-design/packet/typed-original.py",
+      "sha256": "b17bf0a8466b71d9ddbc7328dcce56f0afec24bac34ba0c92d5d49e0859e80a4"
+    }
+  ],
+  "writeFiles": [
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-real-clear-groups-design/review.md",
+      "baseSha256": null
+    }
+  ],
+  "deliverables": [
+    "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-real-clear-groups-design/review.md"
+  ],
+  "timeoutSec": 600,
+  "maxFileBytes": 524288
+}

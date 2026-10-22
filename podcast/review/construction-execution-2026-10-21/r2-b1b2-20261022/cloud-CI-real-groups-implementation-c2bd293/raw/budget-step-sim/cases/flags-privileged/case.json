@@ -1,0 +1,1 @@
+{"fragment": "/tmp/impl/sim/frag/jcv-p3-ci-runner.service", "mainPid": 395, "execStartEx": [["/usr/bin/setpriv", ["/usr/bin/setpriv", "--reuid=jcvp3ci", "--regid=jcvp3ci", "--clear-groups", "--inh-caps=-all", "--ambient-caps=-all", "--bounding-set=-all", "--no-new-privs", "--", "/opt/jcv-p3-ci/runner/bin/Runner.Listener", "run", "--once"], ["privileged"], 1, 2, 0, 0, 395, 0, 0]]}

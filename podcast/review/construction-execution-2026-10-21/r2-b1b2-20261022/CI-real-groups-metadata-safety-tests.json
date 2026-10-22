@@ -1,0 +1,11 @@
+{
+  "at": "2026-10-22T11:54:15.379921+00:00",
+  "exit": 0,
+  "elapsedSec": 0.383,
+  "tests": 8,
+  "rawSha256": "c9170c7da164b325b7f4f0ca2689fd784c54b86848f2ee319f75e0eaa62e5b9f",
+  "operatorSha256": "44bd8be35f3ff5559beb68d0db2b814e8aaa73ea67bd1750dad14796bced69f2",
+  "cloudCallsMocked": true,
+  "realCloudMutation": false,
+  "scope": "offline refusal, preservation, rollback, exact two-key packet and server-fingerprint wire"
+}

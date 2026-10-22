@@ -54,6 +54,37 @@ class Admission(unittest.TestCase):
   self.assertLessEqual(runtime_minutes,60,'ephemeral runner still has a bounded hard lifetime')
  def test_peer_mounts_and_shared_resource_ceiling(self):
   unit=(BASE/'jcv-p3-ci-runner.service').read_text()
+  # Real credential drop: systemd's User= initgroups() always leaves the
+  # primary group as a supplementary group; only this fixed setpriv argv,
+  # started under the '!' prefix inside the full sandbox, clears it.
+  expected=('!/usr/bin/setpriv --reuid=jcvp3ci --regid=jcvp3ci --clear-groups --inh-caps=-all '
+            '--ambient-caps=-all --bounding-set=-all --no-new-privs -- /opt/jcv-p3-ci/runner/bin/Runner.Listener run --once')
+  def effective(text):
+   rows={};section=None
+   for raw in text.splitlines():
+    line=raw.strip()
+    if not line or line[0] in '#;':continue
+    self.assertFalse(line.endswith('\\'),'no continuation lines')
+    if line.startswith('[') and line.endswith(']'):section=line;continue
+    key,sep,value=line.partition('=')
+    if sep:rows.setdefault((section,key.strip()),[]).append(value)
+   return rows
+  def contract(text):
+   rows=effective(text)
+   self.assertEqual(rows.get(('[Service]','ExecStart')),[expected])
+   self.assertEqual([k for k in rows if k[1]=='ExecStart'],[('[Service]','ExecStart')])
+   self.assertEqual((rows.get(('[Service]','User')),rows.get(('[Service]','Group'))),(['jcvp3ci'],['jcvp3ci']))
+  contract(unit)
+  line='ExecStart='+expected
+  for label,mutant in (('comment only',unit.replace(line,'#'+line+'\nExecStart=/opt/jcv-p3-ci/runner/bin/Runner.Listener run --once')),
+                       ('duplicate',unit.replace(line,line+'\n'+line)),
+                       ('plus prefix',unit.replace('=!/usr','=+/usr')),('no prefix',unit.replace('=!/usr','=/usr')),
+                       ('keep groups',unit.replace(' --clear-groups','')),('inh caps',unit.replace(' --inh-caps=-all','')),
+                       ('ambient caps',unit.replace(' --ambient-caps=-all','')),('bounding set',unit.replace(' --bounding-set=-all','')),
+                       ('new privs',unit.replace(' --no-new-privs','')),('other user',unit.replace('User=jcvp3ci','User=root'))):
+   with self.subTest(label):
+    self.assertNotEqual(mutant,unit)
+    with self.assertRaises(AssertionError):contract(mutant)
   self.assertIn('ProtectProc=invisible',unit);self.assertIn('ProtectKernelTunables=yes',unit);self.assertIn('ProcSubset=all',unit)
   self.assertIn('Slice=jcvextras.slice',unit);self.assertIn('AllowedCPUs=6-7',unit)
   self.assertIn('MemoryMax=4G',unit);self.assertIn('KillMode=control-group',unit)

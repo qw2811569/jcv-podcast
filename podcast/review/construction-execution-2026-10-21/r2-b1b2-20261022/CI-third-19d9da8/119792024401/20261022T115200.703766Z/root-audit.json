@@ -1,0 +1,39 @@
+{
+  "at": "2026-10-22T11:52:06.315670+00:00",
+  "status": "PASS_ACTUAL_JOB_CHECKOUT_TREE_CONSUMER",
+  "jobId": 119792024401,
+  "runId": 39769155820,
+  "attempt": 1,
+  "name": "friday-cards",
+  "head": "19d9da8610152a845991db1d6875d6239f261cb4",
+  "tree": "387bc90c27a5a81f92f28c570de33af8bbca8c07",
+  "checkoutHead": "09dc4c7c8e4c6ecc6d3e2464773e84583db7ecf5",
+  "runnerId": 105,
+  "runnerName": "jcv-ci-1-p3",
+  "rows": 7106,
+  "bytes": 802900723,
+  "rawLogSha256": "38d834ce66b65be92e7c2106381aef40962b844347bad447398f5082faf91150",
+  "files": {
+    "checkout.json": {
+      "bytes": 353,
+      "sha256": "4eae8846d73794262a473b661c92ffd93d1369311f60870355504f5f7bbbe220"
+    },
+    "job.json": {
+      "bytes": 3117,
+      "sha256": "bf850059179663142c305bd2edf216cab0c8e741e8dd57f66fc3127aca9adb9b"
+    },
+    "job.log": {
+      "bytes": 2433483,
+      "sha256": "38d834ce66b65be92e7c2106381aef40962b844347bad447398f5082faf91150"
+    },
+    "run.json": {
+      "bytes": 12801,
+      "sha256": "f6d84d17f3459a7978924cebf13f52030685d6887c947c4c8ac3ca037c28e2c0"
+    },
+    "tree.json": {
+      "bytes": 2235090,
+      "sha256": "369755338fd6c28995578a7e8722446a865470484a4ff92e322c88fd2d31ebd8"
+    }
+  },
+  "scope": "one actual CI job and accepted G1 raw-log consumer; whole four-job CI and native release pending"
+}

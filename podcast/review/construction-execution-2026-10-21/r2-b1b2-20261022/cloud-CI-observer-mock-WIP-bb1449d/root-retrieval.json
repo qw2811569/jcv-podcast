@@ -1,0 +1,422 @@
+{
+  "at": "2026-10-22T11:57:37.062189+00:00",
+  "head": "bb1449d27c8cb681686f2ceae062cd4d537a13f3",
+  "parent": "e45d84dc83f0a679c9ab62ff4d7ff0f89f1f61e2",
+  "files": [
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/CI-observer-groups-fixture-report.md",
+      "bytes": 6139,
+      "sha256": "628f45b306d693c6a993658dc14c03179f0d800efa12a2fcdcf2af6e2c043ddd"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/SHA256SUMS",
+      "bytes": 8313,
+      "sha256": "38a0dc5d415bf5a89dccd854fa5f2e56af148dee296b63aac1540279a786be63"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/after/scripts/friday-operator/test_native_owner_observer.py",
+      "bytes": 19875,
+      "sha256": "53680e149c7346e5cc159e0ce061afc5ec8e1b51c0681314dae701c52c92a733"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/before/scripts/friday-operator/test_native_owner_observer.py",
+      "bytes": 18970,
+      "sha256": "df33666792729a6cd262bcc36e02f3ba33a21fc31c192798fe4614d7f19efb41"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/argv.txt",
+      "bytes": 193,
+      "sha256": "086e112b0e59d1cf20c98a96dfebbc9aedc52f553489115c6db31ee51e266161"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/identity.txt",
+      "bytes": 100,
+      "sha256": "15e0e340cb9bd3ca4baa51a31d4a6726a63447d548a25eee5a7241eec6fc0aa8"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/result.txt",
+      "bytes": 26,
+      "sha256": "6e285ae2086789f17f28b46fbcc1515fe62ea1dca86c3b6942153532e1db2793"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/source.sha",
+      "bytes": 258,
+      "sha256": "28b3fb174f82d84e8fed221be33a1d851ccc07f3b421e15a2dc84662968266d2"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/stderr.log",
+      "bytes": 3345,
+      "sha256": "5a4cd8a5b8ca2c07652dd918d2ea7ea327ed3aa84a49ebc7443668886636bf58"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-clear/stdout.log",
+      "bytes": 69,
+      "sha256": "64bb1806d804c771f6e35fbf6fe62bbd722d752cbbfdf66c5d36d9bfe9f1da4a"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/argv.txt",
+      "bytes": 192,
+      "sha256": "6c4064e92cdea68b958e5405aebc5b8fe49c64c33eb3288af795ae7578951e9c"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/identity.txt",
+      "bytes": 104,
+      "sha256": "792a60fb01d1f8d6623f1e547d5398748c185c670bd16de3cb69bebd2d4b2c91"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/result.txt",
+      "bytes": 26,
+      "sha256": "51425f62b2db24ead46393af0b51ac047b75c81edaef550de86505cb91f0c4fe"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/source.sha",
+      "bytes": 258,
+      "sha256": "28b3fb174f82d84e8fed221be33a1d851ccc07f3b421e15a2dc84662968266d2"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/stderr.log",
+      "bytes": 3345,
+      "sha256": "522105d233c62483abc44bba980213022871b59fc16d8680c0001980397a383d"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-1001-inherit/stdout.log",
+      "bytes": 69,
+      "sha256": "64bb1806d804c771f6e35fbf6fe62bbd722d752cbbfdf66c5d36d9bfe9f1da4a"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/argv.txt",
+      "bytes": 190,
+      "sha256": "f06a76774bf66d32ed067922069b87cd61e45458066e258070d0cec4f2a8ff2f"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/identity.txt",
+      "bytes": 94,
+      "sha256": "0bd93993a689d9abdf1de39e5d7d03ef62493689d8652c54d1e424a9e6073dcf"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/result.txt",
+      "bytes": 26,
+      "sha256": "a104557fedb466a27a638442be12f3fd6dbb793891feca79b3ffc48f3a4ca3c6"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/source.sha",
+      "bytes": 258,
+      "sha256": "28b3fb174f82d84e8fed221be33a1d851ccc07f3b421e15a2dc84662968266d2"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/stderr.log",
+      "bytes": 3345,
+      "sha256": "594c80cc4b4ebc83e88f05364453f388536c1aa7a294c5a6dd5c14787829e9f4"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-clear/stdout.log",
+      "bytes": 69,
+      "sha256": "64bb1806d804c771f6e35fbf6fe62bbd722d752cbbfdf66c5d36d9bfe9f1da4a"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/argv.txt",
+      "bytes": 188,
+      "sha256": "cd1b58d8215732c7add475bc5085172c5af367baf66645d0896726b62640e224"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/identity.txt",
+      "bytes": 97,
+      "sha256": "d4168722f19a3146346a07ce7ace0c393214a5fb1244cf66e0216ca0ab1eedde"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/result.txt",
+      "bytes": 26,
+      "sha256": "3e5f63f233834e391e4810a062a8b0616111594249a05eed25836bb1c7e3cb0e"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/source.sha",
+      "bytes": 258,
+      "sha256": "28b3fb174f82d84e8fed221be33a1d851ccc07f3b421e15a2dc84662968266d2"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/stderr.log",
+      "bytes": 3345,
+      "sha256": "400dfc9abf0a634ae28a1f60691f37ec89c36d1a1087e6d128a4e36c53fcc162"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/after-995-inherit/stdout.log",
+      "bytes": 69,
+      "sha256": "64bb1806d804c771f6e35fbf6fe62bbd722d752cbbfdf66c5d36d9bfe9f1da4a"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/argv.txt",
+      "bytes": 193,
+      "sha256": "086e112b0e59d1cf20c98a96dfebbc9aedc52f553489115c6db31ee51e266161"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/identity.txt",
+      "bytes": 100,
+      "sha256": "15e0e340cb9bd3ca4baa51a31d4a6726a63447d548a25eee5a7241eec6fc0aa8"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/result.txt",
+      "bytes": 26,
+      "sha256": "be7de74404c4caa0e1f2bd10c66a4e6b08d957bbc05af6d4de921ba8e636b56a"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/source.sha",
+      "bytes": 260,
+      "sha256": "1b90d42e822775904183a5984a85c8c19ed0417b3dee1c67b9c1bc2e008b1cdd"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/stderr.log",
+      "bytes": 3172,
+      "sha256": "493191d60f53c78a5562fe793b9938d5c7cf860bd91d5a674f7773d2d1a6916d"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-clear/stdout.log",
+      "bytes": 58,
+      "sha256": "80af9d23b9e20b88d181ce7842d857158ab5051683c8a9eef00eb69c2ff7aadb"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/argv.txt",
+      "bytes": 192,
+      "sha256": "6c4064e92cdea68b958e5405aebc5b8fe49c64c33eb3288af795ae7578951e9c"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/identity.txt",
+      "bytes": 104,
+      "sha256": "792a60fb01d1f8d6623f1e547d5398748c185c670bd16de3cb69bebd2d4b2c91"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/result.txt",
+      "bytes": 26,
+      "sha256": "8f1d78c4f9cf486f213145e586d99cfaaa59b79f67e4954f59a8c807bf0ac35b"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/source.sha",
+      "bytes": 260,
+      "sha256": "1b90d42e822775904183a5984a85c8c19ed0417b3dee1c67b9c1bc2e008b1cdd"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/stderr.log",
+      "bytes": 11199,
+      "sha256": "199c841859ae863e2cb4a9f931b1825aba7af176c0cceb775341fac60a4d47d9"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-1001-inherit/stdout.log",
+      "bytes": 58,
+      "sha256": "21eb2af4f9e4b7d9c6938302bfdef88329f6fbe728d03e168099fe29d99ce1b3"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/argv.txt",
+      "bytes": 188,
+      "sha256": "cd1b58d8215732c7add475bc5085172c5af367baf66645d0896726b62640e224"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/identity.txt",
+      "bytes": 97,
+      "sha256": "d4168722f19a3146346a07ce7ace0c393214a5fb1244cf66e0216ca0ab1eedde"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/result.txt",
+      "bytes": 26,
+      "sha256": "b240038e49aa9d24f88adb60b3dd9bba763680d858b22aacbee3a18dfa4ce0c0"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/source.sha",
+      "bytes": 260,
+      "sha256": "1b90d42e822775904183a5984a85c8c19ed0417b3dee1c67b9c1bc2e008b1cdd"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/stderr.log",
+      "bytes": 11199,
+      "sha256": "e85e39f228c38b2fe65467dbc0b2070730011e9d6755a9659df4d4a73879b2ca"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/before-995-inherit/stdout.log",
+      "bytes": 58,
+      "sha256": "21eb2af4f9e4b7d9c6938302bfdef88329f6fbe728d03e168099fe29d99ce1b3"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/argv.txt",
+      "bytes": 192,
+      "sha256": "6c4064e92cdea68b958e5405aebc5b8fe49c64c33eb3288af795ae7578951e9c"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/identity.txt",
+      "bytes": 104,
+      "sha256": "792a60fb01d1f8d6623f1e547d5398748c185c670bd16de3cb69bebd2d4b2c91"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/result.txt",
+      "bytes": 26,
+      "sha256": "4f0500010f8c8206f61c866a7627442bdb40573bb91acdbe6d10f5908ff9c04f"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/source.sha",
+      "bytes": 266,
+      "sha256": "c30412a663a2c5100c09c9bcb4581095939be44060584d93d18cc977c9106bd6"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/stderr.log",
+      "bytes": 5574,
+      "sha256": "93f6f6c2b9416746768411605440c464b17fb87ed7e801783ba06bbdfb12688f"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-legacy4-1001-inherit/stdout.log",
+      "bytes": 69,
+      "sha256": "90430f6f0b84f72fbbe106921923080954d7df4f5c40036d7baa915beb8fb62e"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/argv.txt",
+      "bytes": 192,
+      "sha256": "6c4064e92cdea68b958e5405aebc5b8fe49c64c33eb3288af795ae7578951e9c"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/identity.txt",
+      "bytes": 104,
+      "sha256": "792a60fb01d1f8d6623f1e547d5398748c185c670bd16de3cb69bebd2d4b2c91"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/result.txt",
+      "bytes": 26,
+      "sha256": "12e305b9a6108e272aa9309de52138e5c6d4fc69ce57f406d6caa16ce4ab2bb0"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/source.sha",
+      "bytes": 276,
+      "sha256": "1e7e8204d8ede2833e0ebd8ace461141577d171ca5f9f6dc106c5e37a108fef5"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/stderr.log",
+      "bytes": 6717,
+      "sha256": "e1041a64c4fcd1b2fcf3751d76e68db2a98b67d99846322e472e744d07e959c1"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-nogroupguard-1001-inherit/stdout.log",
+      "bytes": 69,
+      "sha256": "385de7ddd143e72328cc6855a90b07251f3f299ab2911cf33a4f4527634362f1"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/argv.txt",
+      "bytes": 192,
+      "sha256": "6c4064e92cdea68b958e5405aebc5b8fe49c64c33eb3288af795ae7578951e9c"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/identity.txt",
+      "bytes": 104,
+      "sha256": "792a60fb01d1f8d6623f1e547d5398748c185c670bd16de3cb69bebd2d4b2c91"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/result.txt",
+      "bytes": 26,
+      "sha256": "448289f8848309f69379c0fa5540747ce344d15aa4bbd3464bdba142348944a2"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/source.sha",
+      "bytes": 264,
+      "sha256": "790c0e02f080d15eb74257e83c2752990c3791647382966ee5b7dcee931a1fc1"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/stderr.log",
+      "bytes": 4151,
+      "sha256": "fbc786eaede15c09e999a09ca0c1718193abee348ecc097bc62c0e2dc18dfab4"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-noseam-1001-inherit/stdout.log",
+      "bytes": 69,
+      "sha256": "fec9d71e9897f85ba97b50124f94dbb0cf5b5d616f70419fb9de2fc1bf6f2c7e"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/argv.txt",
+      "bytes": 192,
+      "sha256": "6c4064e92cdea68b958e5405aebc5b8fe49c64c33eb3288af795ae7578951e9c"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/identity.txt",
+      "bytes": 104,
+      "sha256": "792a60fb01d1f8d6623f1e547d5398748c185c670bd16de3cb69bebd2d4b2c91"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/result.txt",
+      "bytes": 26,
+      "sha256": "c7f71cf1362d4d2f56ab795fb9fe753a6fbe43b8583bd84991086ee4d1979e43"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/source.sha",
+      "bytes": 268,
+      "sha256": "1b2dd6b99d38d5c3df4d55004c42e5ca6e53479efe377606ade29d70be6ba427"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/stderr.log",
+      "bytes": 9858,
+      "sha256": "de4c757778ed47e973dabdb25bd2e591debf829e5f3e46090d1de8462063bdd7"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/cases/m-validate-1001-inherit/stdout.log",
+      "bytes": 69,
+      "sha256": "b34b54601496643decc64511f2e3a3fffb1361790cca212d2ea4e5b21fb51b24"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/identity-files-after.sha",
+      "bytes": 155,
+      "sha256": "f92cbc31ad02bee6665b330d90452e2214a9461b006be6c1d7ceae6bfc909b40"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/identity-files-before.sha",
+      "bytes": 155,
+      "sha256": "f92cbc31ad02bee6665b330d90452e2214a9461b006be6c1d7ceae6bfc909b40"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/mutants/m-legacy4.native_systemd.diff",
+      "bytes": 946,
+      "sha256": "00d650add4b1290c0237d161774f1d797785455600f1225d9c93e7927045a279"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/mutants/m-nogroupguard.native_systemd.diff",
+      "bytes": 981,
+      "sha256": "bf9d03a654db487470dc22580ce8206cddc3c684661775ba4c9f89a3a4839031"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/mutants/m-noseam.test.diff",
+      "bytes": 766,
+      "sha256": "efdd6f46a1d1855885fccd959cc9e96dbade44d9dd14fe3acf1df006382f964a"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/mutants/m-validate.native_systemd.diff",
+      "bytes": 839,
+      "sha256": "ecf5ddf0e4054d71c1b1fb43257b860944aebc051037ff09a24949ed6f85a6f5"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/run.sh",
+      "bytes": 1206,
+      "sha256": "93c12a9071d95f0a10cb07589202b81488882e237ca8d1af1dfebcb574c2cd99"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/test-accounts.txt",
+      "bytes": 85,
+      "sha256": "2fb549fcf83e3fb29828470ccb0803bbf37f67c1ad352a54fc8d77a75ded9af2"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/test-vs-19d.patch",
+      "bytes": 4400,
+      "sha256": "8fa99cd80e1c969be93a667ad8a44c2c5a02488d66d6666c9eaf50710885cd42"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/tree-after.sha",
+      "bytes": 7624,
+      "sha256": "9967b59d6d25c0980d12394f0e723029dcf9cd2077430089c530330afad78022"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/tree-before.sha",
+      "bytes": 7624,
+      "sha256": "b4acdf678451e57e774d7005daa9450aa7c15dcaff5ca0504a443e355724d023"
+    },
+    {
+      "gitPath": "podcast/review/construction-cloud-2026-10-22/raw/ci-observer-groups/tree-diff.txt",
+      "bytes": 254,
+      "sha256": "1b3788146a9431cc9ea33977e052ddae23feda47ac850e498e0a5e8b72be6f63"
+    }
+  ],
+  "fullDiffSha256": "87e172e3d6a59aa1f1dcd7de8347ce6de85671b659325e63c09bb65db2343c4c",
+  "checksumsVerified": true,
+  "disposition": "NOT_ADOPTED_SUPERSEDED_BY_REAL_RUNNER_CREDENTIAL_DROP",
+  "reason": "observer-only mock does not establish real groups=[] required independently by typed restore and sealed FF child; original 20 test bytes retained",
+  "appliedToRootWT": false
+}

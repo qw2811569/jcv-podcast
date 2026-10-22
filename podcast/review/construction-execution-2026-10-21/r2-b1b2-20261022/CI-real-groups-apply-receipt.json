@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-22T12:09:48.668593+00:00",
+  "status": "P3_METADATA_EXACT_WAITING_NATURAL_BOOT",
+  "preparedSha256": "851d8a73b33ffe4b412f3fbed92b1b85eee2e5ed93db78ba28aa9e4a487306c1",
+  "operatorSha256": "44bd8be35f3ff5559beb68d0db2b814e8aaa73ea67bd1750dad14796bced69f2",
+  "sourceUnitSha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e",
+  "ownedKeys": [
+    "p3-parallel-bundle",
+    "startup-script"
+  ],
+  "allOtherMetadataAndP3MembersExact": true,
+  "VMStatus": "TERMINATED",
+  "installedOrLoadedOrGroupsProven": false,
+  "fullCIAccepted": false,
+  "productionOrStagingTouched": false,
+  "credentialsPersistedOrTransferred": false
+}
