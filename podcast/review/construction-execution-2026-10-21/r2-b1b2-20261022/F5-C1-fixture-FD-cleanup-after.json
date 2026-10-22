@@ -1,0 +1,30 @@
+{
+  "at": "2026-10-22T08:29:28.483921+00:00",
+  "scope": "test-owned synthetic children and handles only; production unchanged",
+  "rlimitNofile": [
+    1048576,
+    1048576
+  ],
+  "rows": [
+    {
+      "round": 0,
+      "before": 4,
+      "afterSyntheticCleanup": 4
+    },
+    {
+      "round": 1,
+      "before": 4,
+      "afterSyntheticCleanup": 4
+    },
+    {
+      "round": 2,
+      "before": 4,
+      "afterSyntheticCleanup": 4
+    },
+    {
+      "round": 3,
+      "before": 4,
+      "afterSyntheticCleanup": 4
+    }
+  ]
+}
