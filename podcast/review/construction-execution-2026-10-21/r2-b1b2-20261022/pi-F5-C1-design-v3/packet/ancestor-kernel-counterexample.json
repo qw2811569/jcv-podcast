@@ -1,0 +1,9 @@
+{
+  "at": "2026-10-22T07:13:59.121278+00:00",
+  "tier": "REAL_LINUX_INOTIFY_PRIVATE_TEMP_ONLY",
+  "watched": "file inode and immediate unit directory",
+  "operation": "rename unwatched ancestor and install new subtree at original path",
+  "eventsObservedBytes": 0,
+  "freshPathBytesDiffer": true,
+  "nativeAccepted": false
+}

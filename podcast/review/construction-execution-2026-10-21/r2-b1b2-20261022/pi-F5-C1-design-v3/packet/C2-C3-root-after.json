@@ -1,0 +1,60 @@
+{
+  "at": "2026-10-22T07:12:42.705421+00:00",
+  "tier": "ORIGINAL_PREP_PROTOCOL_WITH_SYNTHETIC_MANAGER_AND_HOST_AUTHORITY",
+  "sourceBefore": "9de4ced5d0e0d2c23e3f1b06680b5a73abe9b885314b68dfda7e808cd70f24ee",
+  "sourceAfter": "9de4ced5d0e0d2c23e3f1b06680b5a73abe9b885314b68dfda7e808cd70f24ee",
+  "sourceStable": true,
+  "actualManagerCalls": 0,
+  "nativeAccepted": false,
+  "results": [
+    {
+      "case": "C1_host_drift_after_fence",
+      "state": "UNKNOWN_PARTIAL",
+      "error": "PREP_UNKNOWN_PARTIAL",
+      "closeStatus": null,
+      "jobsReads": 9,
+      "unrefCount": 1,
+      "durableHistoryJobs": 0,
+      "stages": [
+        "INTENT",
+        "REF_ATTEMPTED",
+        "READY",
+        "CLOSE_INTENT",
+        "UNREF_SENT",
+        "LOST"
+      ]
+    },
+    {
+      "case": "C2_property_invalidation_after_last_sample",
+      "state": "HELD_REQUIRES_OWNER",
+      "error": "SYSTEMD_PROPERTIES_CHANGED",
+      "closeStatus": null,
+      "jobsReads": 6,
+      "unrefCount": 0,
+      "durableHistoryJobs": 0,
+      "stages": [
+        "INTENT",
+        "REF_ATTEMPTED",
+        "READY",
+        "CLOSE_INTENT",
+        "HELD"
+      ]
+    },
+    {
+      "case": "C3_refused_close_loses_300_received_events",
+      "state": "HELD_REQUIRES_OWNER",
+      "error": "REFERENCE_NOT_OWNED",
+      "closeStatus": null,
+      "jobsReads": 0,
+      "unrefCount": 0,
+      "durableHistoryJobs": 300,
+      "stages": [
+        "INTENT",
+        "REF_ATTEMPTED",
+        "READY",
+        "CLOSE_INTENT",
+        "HELD"
+      ]
+    }
+  ]
+}

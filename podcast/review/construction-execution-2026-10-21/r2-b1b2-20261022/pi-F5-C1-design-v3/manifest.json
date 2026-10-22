@@ -1,0 +1,53 @@
+{
+  "version": 1,
+  "taskId": "p3-F5-C1-design-v3-review-20261022",
+  "workspace": "/home/chenkuichen/app/jcv-podcast",
+  "base": {
+    "gitHead": "0fc991e5bb5d517f790adc12b54345b51a86b205"
+  },
+  "readFiles": [
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-design-v3/packet/C2-C3-root-after.json",
+      "sha256": "ce0ad574f87a7879bf10ed50c1a63109132099c2060884d3a84fbd1aea1a94bf"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-design-v3/packet/ancestor-kernel-counterexample.json",
+      "sha256": "de854cfb0b7e99306fe385d04dcec4c9736fe408022acf0e2e9e6764e6129260"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-design-v3/packet/ancestor-kernel-probe.py",
+      "sha256": "497ca88c85863ceef334372573c43dd6beec2143d46a12f3fd13aca0bf4cdd54"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-design-v3/packet/author-design-v2.md",
+      "sha256": "39885101639465559005e5ad9a4cab4c4d914dc8be790c78f99e4ab9bba7eea4"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-design-v3/packet/native_entry.py",
+      "sha256": "001ab9274bd9900d328248c604b2411f8762edae93888b2f7d5790aad593369a"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-design-v3/packet/native_systemd.py",
+      "sha256": "9de4ced5d0e0d2c23e3f1b06680b5a73abe9b885314b68dfda7e808cd70f24ee"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-design-v3/packet/previous-Pi-design-review.md",
+      "sha256": "fff82946138728768a54a15cba78a707d84209482a3aca550cb34ec2bdaa63ec"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-design-v3/packet/root-design-v3.md",
+      "sha256": "4a3a4231e238fb893275ac8228d6b8d722966f43908cbfeaf27f38fbdc6ee7c4"
+    }
+  ],
+  "writeFiles": [
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-design-v3/review.md",
+      "baseSha256": null
+    }
+  ],
+  "deliverables": [
+    "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-design-v3/review.md"
+  ],
+  "timeoutSec": 900,
+  "maxFileBytes": 524288
+}

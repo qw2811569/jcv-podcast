@@ -1,0 +1,9 @@
+{
+  "at": "2026-10-22T07:09:33.467895+00:00",
+  "tier": "REAL_CI_CONSUMER_SYNTHETIC_ENVELOPE",
+  "trustSha256": "16ea179c0accd34d0b27fe8ddd230f57e4df328098f637116709c6ed38dd04bf",
+  "result": {
+    "accepted": true
+  },
+  "nativeAccepted": false
+}
