@@ -1,8 +1,8 @@
 {
-  "at": "2026-10-22T03:44:32.457584+00:00",
+  "at": "2026-10-22T03:56:07.631864+00:00",
   "workContinues": true,
-  "rootWip": "a1638471ed7213af1063948c20ef89fa0caf740f; C1 consumer + R3 correction merged for verification, not yet pushed",
-  "cloudCheckpoint": "778dc54dcd1ab1caa25a98269819c8a117b77d3d",
+  "rootWip": "be9aac0e9ed1d6f3d3d0497dc725ca92e7cc6a08 (source merge; review and final matrix pending)",
+  "cloudCheckpoint": "4c2679b",
   "actualRootPassed": [
     "same B1 wrong-unit zero Ref",
     "B2 gc false/true expire before Unref zero calls",
@@ -15,8 +15,9 @@
     "beforeSubject tamper zero manager calls"
   ],
   "currentlyRunning": {
-    "claudeCloud": "Same real session active; C1 sealed observer main schema and Q2 duplicate helper correction, final matrix on frozen source required",
-    "root": "P3 recovery/evidence and source review; P1 archival canceled by user and assigned elsewhere"
+    "claudeCloud": "same real session, final matrix frozen4c2679b source; do not change bytes during tests",
+    "root": "source/evidence integration and next native acceptance preparation",
+    "pi": "exact observer-wire and legacy helper correction review"
   },
   "pendingRequiredOwnerAnswer": null,
   "piC1ReportApplied": true,
@@ -36,7 +37,7 @@
   "rootE1": "same stub observation-parent consumer GREEN; owner_observer13 PASS0skip; original B1/B2 GC+nonGC remain GREEN",
   "R3ActualCounterexample": "timer-authority-before.json; wrongStartSent=true; SAME actual caller and synthetic manager; no native systemd mutation",
   "storageMaintenance": "Complete:6,326,673,408bytes cache+fully-saved inactive checkout removed,8testsPASS0skip,6h timerenabled/active,Linger=yes. Root30GiB; data14.5GiB remains capacityalert2/coldmove75. All23original rows and16protected hashes/13assets exact.",
-  "PiE1R3": "Delivered, applied; E1 ACCEPT_NARROW, R3 REVISE decision/effects scope/before. Actual new counterexamples still pending.",
+  "PiE1R3": "Original E1 narrow ACCEPT and R3 findings corrected in085, accepted narrowly in subsequent Pi; original REVISE retained",
   "rootC1Checkpoint": {
     "capture": 33,
     "ownerObserver": 19,
@@ -48,5 +49,10 @@
   "rootC1Selected": "3 PASS0skip89.726s; actual same-process observer-parent-reader-root, synthetic bus; no sealed child proof",
   "nativeReferenceComponent": "PASS1 actual root->chenkuichen owner on userbus, sourcefe93 exact; allUUID files absent/GetUnit negative/holders reaped. Not full NativeSession.",
   "PiC1R3Final": "Delivered/applied REVISE; R3 production narrowly ACCEPT, C1 true sealed-child BAD_INPUT and legacy test helper collision actual root RED; minimal Cloud correction dispatched",
-  "portfolioArchive": "User says do not handle P1; no upload or evidence removal performed"
+  "portfolioArchive": "User says do not handle P1; no upload or evidence removal performed",
+  "rootC1Wire": "Actual sealed subprocess b05e: BAD_INPUT removed, reaches observer and refuses UNIT_NOT_LOADED; only wire proof, no full Capture",
+  "rootQ2": "PASS original4+chain1,0skip107.096s,sourceStable; no AttributeError",
+  "rootObserver": "PASS21/0skip b05e sourceStable",
+  "nativeReferenceFinalComponent": "PASS1 actual root-owner b05e privateUUID, files absent and GetUnit refuses both names; fullNativeSession false",
+  "PiC1WireQ2": "Running exact085->4c correction; source-only review; final full Cloud matrix pending"
 }

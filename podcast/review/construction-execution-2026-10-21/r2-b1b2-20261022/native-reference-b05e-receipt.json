@@ -1,0 +1,37 @@
+{
+  "tier": "actual root->owner UUID reference component; no full NativeSession",
+  "at": "2026-10-22T03:54:58.354080+00:00",
+  "command": [
+    "sudo",
+    "-n",
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/native-reference-b05e-bundle/test_native_unit_reference.py",
+    "NativePrivateTests",
+    "-v"
+  ],
+  "exit": 0,
+  "seconds": 1.134,
+  "source": {
+    "native_systemd.py": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+    "test_native_unit_reference.py": "cb047346c59e56945cbc9f31d27a87154ae83ad4802348667ad2b2d949fe9851"
+  },
+  "sourceStable": true,
+  "success": true,
+  "filesAbsent": true,
+  "cleanupGetUnit": {
+    "jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Call failed: Unit jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer not loaded.\n"
+    },
+    "jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.service": {
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Call failed: Unit jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.service not loaded.\n"
+    }
+  },
+  "logSha256": "31beadcee637132c6a668f460673820dccc2546abc3882716484483a28d7dfa1",
+  "fullNativeSession": false
+}

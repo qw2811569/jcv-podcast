@@ -1,0 +1,533 @@
+{
+  "unit": "jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer",
+  "service": "jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.service",
+  "sourceSha256": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+  "success": true,
+  "operations": [
+    {
+      "before": {
+        "ActiveState": "inactive",
+        "ControlGroup": "",
+        "DropInPaths": "",
+        "FragmentPath": "",
+        "InvocationID": "",
+        "LastTriggerUSec": "",
+        "LoadState": "not-found",
+        "MainPID": "",
+        "NextElapseUSecRealtime": "",
+        "Result": "success",
+        "SubState": "dead",
+        "UnitFileState": ""
+      },
+      "branch": "missing",
+      "bus": {
+        "dev": 10,
+        "fd": 3,
+        "ino": 153529008
+      },
+      "calls": [
+        {
+          "method": "RefUnit",
+          "unit": "jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer"
+        }
+      ],
+      "foreignJobs": [],
+      "gid": 1002,
+      "groups": [],
+      "managerEpoch": ":1.6312",
+      "managerUid": 1001,
+      "objectPath": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2dffa79b1088c0461a8cdc7ecd442117ad_2etimer",
+      "operation": "RefUnit",
+      "pid": 2031514,
+      "properties": {
+        "ActiveState": "inactive",
+        "ControlGroup": "",
+        "DropInPaths": "",
+        "FragmentPath": "/home/chenkuichen/.config/systemd/user/jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer",
+        "InvocationID": "",
+        "LastTriggerUSec": "",
+        "LoadState": "loaded",
+        "MainPID": "",
+        "NextElapseUSecRealtime": "",
+        "Result": "success",
+        "SubState": "dead",
+        "UnitFileState": "disabled"
+      },
+      "refs": [
+        ":1.20522"
+      ],
+      "schema": "friday-native-unit-reference/v2",
+      "sender": ":1.20522",
+      "sequence": 0,
+      "sourceSha256": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+      "startTicks": 85904731,
+      "status": "HELD",
+      "uid": 1001,
+      "unit": "jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer"
+    },
+    {
+      "gid": 1002,
+      "groups": [],
+      "managerEpoch": ":1.6312",
+      "objectPath": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2dffa79b1088c0461a8cdc7ecd442117ad_2etimer",
+      "pid": 2031514,
+      "properties": {
+        "ActiveState": "inactive",
+        "ControlGroup": "",
+        "DropInPaths": "",
+        "FragmentPath": "/home/chenkuichen/.config/systemd/user/jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer",
+        "InvocationID": "",
+        "LastTriggerUSec": "",
+        "LoadState": "loaded",
+        "MainPID": "",
+        "NextElapseUSecRealtime": "",
+        "Result": "success",
+        "SubState": "dead",
+        "UnitFileState": "disabled"
+      },
+      "refs": [
+        ":1.20522"
+      ],
+      "schema": "friday-native-unit-reference-check/v2",
+      "sender": ":1.20522",
+      "sequence": 1,
+      "sourceSha256": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+      "startTicks": 85904731,
+      "status": "HELD",
+      "uid": 1001,
+      "unit": "jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer"
+    },
+    {
+      "schema": "friday-native-systemd-job/v1",
+      "operation": "StartUnit",
+      "unit": "jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer",
+      "jobPath": "/org/freedesktop/systemd1/job/799132",
+      "jobId": 799132,
+      "result": "done",
+      "properties": {
+        "LoadState": "loaded",
+        "ActiveState": "active",
+        "SubState": "waiting",
+        "UnitFileState": "disabled",
+        "MainPID": "",
+        "ControlGroup": "",
+        "FragmentPath": "/home/chenkuichen/.config/systemd/user/jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer",
+        "DropInPaths": "",
+        "InvocationID": "e8c91c3fcc884a6485bf8200321fcbf5",
+        "Result": "success",
+        "LastTriggerUSec": "",
+        "NextElapseUSecRealtime": ""
+      },
+      "pid": 2031537,
+      "startTicks": 85904746,
+      "sourceSha256": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+      "foreignJobs": []
+    },
+    {
+      "gid": 1002,
+      "groups": [],
+      "managerEpoch": ":1.6312",
+      "objectPath": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2dffa79b1088c0461a8cdc7ecd442117ad_2etimer",
+      "pid": 2031514,
+      "properties": {
+        "ActiveState": "active",
+        "ControlGroup": "",
+        "DropInPaths": "",
+        "FragmentPath": "/home/chenkuichen/.config/systemd/user/jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer",
+        "InvocationID": "e8c91c3fcc884a6485bf8200321fcbf5",
+        "LastTriggerUSec": "",
+        "LoadState": "loaded",
+        "MainPID": "",
+        "NextElapseUSecRealtime": "",
+        "Result": "success",
+        "SubState": "waiting",
+        "UnitFileState": "disabled"
+      },
+      "refs": [
+        ":1.20522"
+      ],
+      "schema": "friday-native-unit-reference-check/v2",
+      "sender": ":1.20522",
+      "sequence": 2,
+      "sourceSha256": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+      "startTicks": 85904731,
+      "status": "HELD",
+      "uid": 1001,
+      "unit": "jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer"
+    },
+    {
+      "schema": "friday-native-systemd-job/v1",
+      "operation": "StopUnit",
+      "unit": "jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer",
+      "jobPath": "/org/freedesktop/systemd1/job/799134",
+      "jobId": 799134,
+      "result": "done",
+      "properties": {
+        "LoadState": "loaded",
+        "ActiveState": "inactive",
+        "SubState": "dead",
+        "UnitFileState": "disabled",
+        "MainPID": "",
+        "ControlGroup": "",
+        "FragmentPath": "/home/chenkuichen/.config/systemd/user/jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer",
+        "DropInPaths": "",
+        "InvocationID": "e8c91c3fcc884a6485bf8200321fcbf5",
+        "Result": "success",
+        "LastTriggerUSec": "",
+        "NextElapseUSecRealtime": ""
+      },
+      "pid": 2031538,
+      "startTicks": 85904761,
+      "sourceSha256": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+      "foreignJobs": []
+    },
+    {
+      "gid": 1002,
+      "groups": [],
+      "managerEpoch": ":1.6312",
+      "objectPath": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2dffa79b1088c0461a8cdc7ecd442117ad_2etimer",
+      "pid": 2031514,
+      "properties": {
+        "ActiveState": "inactive",
+        "ControlGroup": "",
+        "DropInPaths": "",
+        "FragmentPath": "/home/chenkuichen/.config/systemd/user/jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer",
+        "InvocationID": "e8c91c3fcc884a6485bf8200321fcbf5",
+        "LastTriggerUSec": "",
+        "LoadState": "loaded",
+        "MainPID": "",
+        "NextElapseUSecRealtime": "",
+        "Result": "success",
+        "SubState": "dead",
+        "UnitFileState": "disabled"
+      },
+      "refs": [
+        ":1.20522"
+      ],
+      "schema": "friday-native-unit-reference-check/v2",
+      "sender": ":1.20522",
+      "sequence": 3,
+      "sourceSha256": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+      "startTicks": 85904731,
+      "status": "HELD",
+      "uid": 1001,
+      "unit": "jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer"
+    },
+    {
+      "before": {
+        "ActiveState": "inactive",
+        "ControlGroup": "",
+        "DropInPaths": "",
+        "FragmentPath": "/home/chenkuichen/.config/systemd/user/jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer",
+        "InvocationID": "e8c91c3fcc884a6485bf8200321fcbf5",
+        "LastTriggerUSec": "",
+        "LoadState": "loaded",
+        "MainPID": "",
+        "NextElapseUSecRealtime": "",
+        "Result": "success",
+        "SubState": "dead",
+        "UnitFileState": "disabled"
+      },
+      "branch": "loaded",
+      "bus": {
+        "dev": 10,
+        "fd": 3,
+        "ino": 153523848
+      },
+      "calls": [
+        {
+          "method": "RefUnit",
+          "unit": "jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer"
+        }
+      ],
+      "foreignJobs": [],
+      "gid": 1002,
+      "groups": [],
+      "managerEpoch": ":1.6312",
+      "managerUid": 1001,
+      "objectPath": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2dffa79b1088c0461a8cdc7ecd442117ad_2etimer",
+      "operation": "RefUnit",
+      "pid": 2031539,
+      "properties": {
+        "ActiveState": "inactive",
+        "ControlGroup": "",
+        "DropInPaths": "",
+        "FragmentPath": "/home/chenkuichen/.config/systemd/user/jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer",
+        "InvocationID": "e8c91c3fcc884a6485bf8200321fcbf5",
+        "LastTriggerUSec": "",
+        "LoadState": "loaded",
+        "MainPID": "",
+        "NextElapseUSecRealtime": "",
+        "Result": "success",
+        "SubState": "dead",
+        "UnitFileState": "disabled"
+      },
+      "refs": [
+        ":1.20525",
+        ":1.20522"
+      ],
+      "schema": "friday-native-unit-reference/v2",
+      "sender": ":1.20525",
+      "sequence": 0,
+      "sourceSha256": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+      "startTicks": 85904775,
+      "status": "HELD",
+      "uid": 1001,
+      "unit": "jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer"
+    },
+    {
+      "after": {
+        "ActiveState": "inactive",
+        "ControlGroup": "",
+        "DropInPaths": "",
+        "FragmentPath": "/home/chenkuichen/.config/systemd/user/jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer",
+        "InvocationID": "e8c91c3fcc884a6485bf8200321fcbf5",
+        "LastTriggerUSec": "",
+        "LoadState": "loaded",
+        "MainPID": "",
+        "NextElapseUSecRealtime": "",
+        "Result": "success",
+        "SubState": "dead",
+        "UnitFileState": "disabled"
+      },
+      "calls": [
+        {
+          "method": "UnrefUnit",
+          "unit": "jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer"
+        }
+      ],
+      "connectionClosed": true,
+      "expected": {
+        "ActiveState": "inactive",
+        "ControlGroup": "",
+        "DropInPaths": "",
+        "FragmentPath": "/home/chenkuichen/.config/systemd/user/jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer",
+        "InvocationID": "e8c91c3fcc884a6485bf8200321fcbf5",
+        "LastTriggerUSec": "",
+        "LoadState": "loaded",
+        "MainPID": "",
+        "NextElapseUSecRealtime": "",
+        "Result": "success",
+        "SubState": "dead",
+        "UnitFileState": "disabled"
+      },
+      "gc": false,
+      "gid": 1002,
+      "groups": [],
+      "managerEpoch": ":1.6312",
+      "noSuchUnit": 0,
+      "objectPath": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2dffa79b1088c0461a8cdc7ecd442117ad_2etimer",
+      "operation": "UnrefUnit",
+      "pid": 2031514,
+      "refsAfter": [
+        ":1.20525"
+      ],
+      "removed": null,
+      "schema": "friday-native-unit-reference-release/v2",
+      "sender": ":1.20522",
+      "sequence": 4,
+      "sourceSha256": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+      "startTicks": 85904731,
+      "status": "RELEASED",
+      "uid": 1001,
+      "unit": "jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer"
+    },
+    {
+      "gid": 1002,
+      "groups": [],
+      "managerEpoch": ":1.6312",
+      "objectPath": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2dffa79b1088c0461a8cdc7ecd442117ad_2etimer",
+      "pid": 2031539,
+      "properties": {
+        "ActiveState": "inactive",
+        "ControlGroup": "",
+        "DropInPaths": "",
+        "FragmentPath": "/home/chenkuichen/.config/systemd/user/jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer",
+        "InvocationID": "e8c91c3fcc884a6485bf8200321fcbf5",
+        "LastTriggerUSec": "",
+        "LoadState": "loaded",
+        "MainPID": "",
+        "NextElapseUSecRealtime": "",
+        "Result": "success",
+        "SubState": "dead",
+        "UnitFileState": "disabled"
+      },
+      "refs": [
+        ":1.20525"
+      ],
+      "schema": "friday-native-unit-reference-check/v2",
+      "sender": ":1.20525",
+      "sequence": 1,
+      "sourceSha256": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+      "startTicks": 85904775,
+      "status": "HELD",
+      "uid": 1001,
+      "unit": "jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer"
+    },
+    {
+      "gid": 1002,
+      "groups": [],
+      "managerEpoch": ":1.6312",
+      "objectPath": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2dffa79b1088c0461a8cdc7ecd442117ad_2etimer",
+      "pid": 2031539,
+      "properties": {
+        "ActiveState": "inactive",
+        "ControlGroup": "",
+        "DropInPaths": "",
+        "FragmentPath": "/home/chenkuichen/.config/systemd/user/jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer",
+        "InvocationID": "e8c91c3fcc884a6485bf8200321fcbf5",
+        "LastTriggerUSec": "",
+        "LoadState": "loaded",
+        "MainPID": "",
+        "NextElapseUSecRealtime": "",
+        "Result": "success",
+        "SubState": "dead",
+        "UnitFileState": "disabled"
+      },
+      "refs": [
+        ":1.20525"
+      ],
+      "schema": "friday-native-unit-reference-check/v2",
+      "sender": ":1.20525",
+      "sequence": 2,
+      "sourceSha256": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+      "startTicks": 85904775,
+      "status": "HELD",
+      "uid": 1001,
+      "unit": "jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer"
+    },
+    {
+      "after": null,
+      "calls": [
+        {
+          "method": "UnrefUnit",
+          "unit": "jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer"
+        }
+      ],
+      "connectionClosed": true,
+      "expected": {
+        "ActiveState": "inactive",
+        "ControlGroup": "",
+        "DropInPaths": "",
+        "FragmentPath": "/home/chenkuichen/.config/systemd/user/jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer",
+        "InvocationID": "e8c91c3fcc884a6485bf8200321fcbf5",
+        "LastTriggerUSec": "",
+        "LoadState": "loaded",
+        "MainPID": "",
+        "NextElapseUSecRealtime": "",
+        "Result": "success",
+        "SubState": "dead",
+        "UnitFileState": "disabled"
+      },
+      "gc": true,
+      "gid": 1002,
+      "groups": [],
+      "managerEpoch": ":1.6312",
+      "noSuchUnit": 2,
+      "objectPath": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2dffa79b1088c0461a8cdc7ecd442117ad_2etimer",
+      "operation": "UnrefUnit",
+      "pid": 2031539,
+      "refsAfter": null,
+      "removed": {
+        "cookie": 95767,
+        "headerPath": "/org/freedesktop/systemd1",
+        "name": "jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer",
+        "objectPath": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2dffa79b1088c0461a8cdc7ecd442117ad_2etimer",
+        "sender": ":1.6312"
+      },
+      "schema": "friday-native-unit-reference-release/v2",
+      "sender": ":1.20525",
+      "sequence": 3,
+      "sourceSha256": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+      "startTicks": 85904775,
+      "status": "RELEASED",
+      "uid": 1001,
+      "unit": "jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer"
+    }
+  ],
+  "noGlobalReload": true,
+  "noForeignUnref": true,
+  "noLoadOnRead": true,
+  "fullNativeSession": false,
+  "beforeRefGetUnit": {
+    "exit": 1,
+    "stdout": "",
+    "stderr": "Call failed: Unit jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer not loaded.\n"
+  },
+  "lostControlProof": {
+    "before": {
+      "ActiveState": "inactive",
+      "ControlGroup": "",
+      "DropInPaths": "",
+      "FragmentPath": "/home/chenkuichen/.config/systemd/user/jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer",
+      "InvocationID": "e8c91c3fcc884a6485bf8200321fcbf5",
+      "LastTriggerUSec": "",
+      "LoadState": "loaded",
+      "MainPID": "",
+      "NextElapseUSecRealtime": "",
+      "Result": "success",
+      "SubState": "dead",
+      "UnitFileState": "disabled"
+    },
+    "branch": "loaded",
+    "bus": {
+      "dev": 10,
+      "fd": 3,
+      "ino": 153529015
+    },
+    "calls": [
+      {
+        "method": "RefUnit",
+        "unit": "jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer"
+      }
+    ],
+    "foreignJobs": [],
+    "gid": 1002,
+    "groups": [],
+    "managerEpoch": ":1.6312",
+    "managerUid": 1001,
+    "objectPath": "/org/freedesktop/systemd1/unit/jcv_2dprivate_2dload_2dffa79b1088c0461a8cdc7ecd442117ad_2etimer",
+    "operation": "RefUnit",
+    "pid": 2031540,
+    "properties": {
+      "ActiveState": "inactive",
+      "ControlGroup": "",
+      "DropInPaths": "",
+      "FragmentPath": "/home/chenkuichen/.config/systemd/user/jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer",
+      "InvocationID": "e8c91c3fcc884a6485bf8200321fcbf5",
+      "LastTriggerUSec": "",
+      "LoadState": "loaded",
+      "MainPID": "",
+      "NextElapseUSecRealtime": "",
+      "Result": "success",
+      "SubState": "dead",
+      "UnitFileState": "disabled"
+    },
+    "refs": [
+      ":1.20526",
+      ":1.20525",
+      ":1.20522"
+    ],
+    "schema": "friday-native-unit-reference/v2",
+    "sender": ":1.20526",
+    "sequence": 0,
+    "sourceSha256": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+    "startTicks": 85904789,
+    "status": "HELD",
+    "uid": 1001,
+    "unit": "jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer"
+  },
+  "lostControl": "HELD refusal; child EOF closed only its connection; no release success claimed",
+  "foreignRefPreserved": true,
+  "cleanupTimer": {
+    "exit": 1,
+    "stdout": "",
+    "stderr": "Call failed: Unit jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.timer not loaded.\n"
+  },
+  "cleanupService": {
+    "exit": 1,
+    "stdout": "",
+    "stderr": "Call failed: Unit jcv-private-load-ffa79b1088c0461a8cdc7ecd442117ad.service not loaded.\n"
+  },
+  "cleanup": "exact UUID files absent; GetUnit (non-loading) refuses both names; holders reaped"
+}

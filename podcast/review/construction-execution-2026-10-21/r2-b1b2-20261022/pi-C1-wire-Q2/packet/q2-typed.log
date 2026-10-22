@@ -1,0 +1,13 @@
+test_r3_resume_wrong_unit_refused_before_start (t.TypedCanonicalRestoreTests.test_r3_resume_wrong_unit_refused_before_start) ... ok
+test_r3_resume_noop_swallowing_start_refused (t.TypedCanonicalRestoreTests.test_r3_resume_noop_swallowing_start_refused) ... ok
+test_r3_quiesce_wrong_source_refused_before_stop (t.TypedCanonicalRestoreTests.test_r3_quiesce_wrong_source_refused_before_stop) ... ok
+test_r3_quiesce_extra_file_operation_refused_before_any_call (t.TypedCanonicalRestoreTests.test_r3_quiesce_extra_file_operation_refused_before_any_call) ... ok
+test_r3_apply_scope_missing_unit_properties_refused_before_job (t.TypedCanonicalRestoreTests.test_r3_apply_scope_missing_unit_properties_refused_before_job) ... ok
+test_r3_true_enable_text_refused_before_file_change (t.TypedCanonicalRestoreTests.test_r3_true_enable_text_refused_before_file_change) ... ok
+test_r3_apply_wrong_sealed_before_image_refused_before_job (t.TypedCanonicalRestoreTests.test_r3_apply_wrong_sealed_before_image_refused_before_job) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 42.469s
+
+OK
+exit=0

@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-22T03:53:55.510268+00:00",
+  "base": "08507c51770543cd631634bdfb972e76c8dc8a98",
+  "cloudHead": "4c2679bf4c293beb28d955190b6c3f3f8bd0e48d",
+  "rootWip": "be9aac0e9ed1d6f3d3d0497dc725ca92e7cc6a08",
+  "production": {
+    "native_entry.py": "0ac17a541b0a540ac5d9bbf766b9a3b1b46fc3e885ea9be9bd2cc317aeb5cf00",
+    "native_transaction.py": "2f8e0840cbf76ab83572e64ac9582af488acb8a16db7552e1f4c22e01cd3592e",
+    "native_systemd.py": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+    "native_capture.py": "907a9d540575e16c2a0d7eaced62087233380392d0e094f75e1fdb36ad200e65",
+    "native_trust.py": "2bf1dedf6bf28460fe56bfc46f6f4b2d256e5b4b475880c68622bb5a4ca4fd0f",
+    "native_adapter.py": "8cd7f308eabb3c90ee7f0e45ea223ed5afebced700ec17ffc5f394bc3176386c"
+  },
+  "source28ManifestSha256": "6e78ef808967fe42da09103ed62b2f7b7bfbc86ec1f545231380517afdc0efae",
+  "scope": "only _main observer payload gate and legacy R3 helper collision correction; no new policy/schema, no repin/deploy"
+}

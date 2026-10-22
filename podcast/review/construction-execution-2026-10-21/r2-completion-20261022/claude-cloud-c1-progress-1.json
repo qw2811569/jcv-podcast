@@ -1,0 +1,23 @@
+{
+  "at": "2026-10-22T02:43:20.966300+00:00",
+  "tier": "READONLY_API_METADATA_FROM_OFFICIAL_CLI_2.1.306_y$_ROUTE",
+  "cliId": "session_014ssXXWA8Muu1wDgc3uyMPS",
+  "noLocalInference": true,
+  "credentialsPersistedOrTransferredBetweenHosts": false,
+  "http": 200,
+  "id": "cse_014ssXXWA8Muu1wDgc3uyMPS",
+  "status": "active",
+  "workerStatus": "running",
+  "environmentKind": "anthropic_cloud",
+  "lastEventAt": "2026-10-22T02:43:11.657644Z",
+  "requiresActionCount": 0,
+  "rateLimitStatus": "allowed",
+  "currentBranches": {
+    "": "claude/p3-r2-b1b2-uz7ct5"
+  },
+  "taskSummary": "E1 green on fix; full matrix running, reading C1 seam",
+  "contextUsage": {
+    "max_tokens": 1000000,
+    "used_tokens": 735269
+  }
+}
