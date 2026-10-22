@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-22T04:58:29.512399+00:00",
+  "sourceCommit": "446acef646f6ae94df8fc1aeb5a2bbcbf64fc684",
+  "base": "066f92a94ce612acd79ced5db23e404276804f0d",
+  "rootWorktreeHead": "0308531d595980d6957e4208d35da2479eb28fb1",
+  "graph": "stale index missing native files; exact-source fallback",
+  "missingPacketInputs": [
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_bootstrap.py"
+  ],
+  "pins": "intentionally stale pending source reviews/root repin",
+  "wholeNative": false
+}

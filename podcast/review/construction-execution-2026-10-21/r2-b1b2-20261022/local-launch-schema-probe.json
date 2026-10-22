@@ -1,0 +1,68 @@
+{
+  "at": "2026-10-22T04:57:07.763154+00:00",
+  "tier": "SYNTHETIC_DOCUMENTS_REAL_VERIFY_REVIEWS_CONSUMER",
+  "beforeSourceSha256": "2bf1dedf6bf28460fe56bfc46f6f4b2d256e5b4b475880c68622bb5a4ca4fd0f",
+  "afterSourceSha256": "4cb30a5d677853e386020b321b70d15e476469ee8c95b66772924d410897b818",
+  "legacySchema": "friday-operator-launcher/v1",
+  "sourceOnly": true,
+  "nativeReleaseAuthority": false,
+  "rows": [
+    {
+      "source": "before-066f92a",
+      "legacySchemaProviders": [],
+      "accepted": true
+    },
+    {
+      "source": "after-446acef",
+      "legacySchemaProviders": [],
+      "accepted": true
+    },
+    {
+      "source": "before-066f92a",
+      "legacySchemaProviders": [
+        "codex"
+      ],
+      "accepted": true
+    },
+    {
+      "source": "after-446acef",
+      "legacySchemaProviders": [
+        "codex"
+      ],
+      "accepted": false,
+      "code": "REVIEW_LAUNCHER_INVALID"
+    },
+    {
+      "source": "before-066f92a",
+      "legacySchemaProviders": [
+        "claude"
+      ],
+      "accepted": true
+    },
+    {
+      "source": "after-446acef",
+      "legacySchemaProviders": [
+        "claude"
+      ],
+      "accepted": false,
+      "code": "REVIEW_LAUNCHER_INVALID"
+    },
+    {
+      "source": "before-066f92a",
+      "legacySchemaProviders": [
+        "codex",
+        "claude"
+      ],
+      "accepted": true
+    },
+    {
+      "source": "after-446acef",
+      "legacySchemaProviders": [
+        "codex",
+        "claude"
+      ],
+      "accepted": false,
+      "code": "REVIEW_LAUNCHER_INVALID"
+    }
+  ]
+}

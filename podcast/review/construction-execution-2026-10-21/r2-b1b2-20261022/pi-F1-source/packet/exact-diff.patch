@@ -1,0 +1,1462 @@
+diff --git a/scripts/friday-operator/NATIVE-INTEGRATION.md b/scripts/friday-operator/NATIVE-INTEGRATION.md
+index c866a5e..db980e7 100644
+--- a/scripts/friday-operator/NATIVE-INTEGRATION.md
++++ b/scripts/friday-operator/NATIVE-INTEGRATION.md
+@@ -200,3 +200,14 @@ Internal interfaces for bounded workers (not a new public approval schema):
+ - `native_systemd.project_timer_activation(before, proof, *, unit, operation, source_sha256) -> exact 12-property dict` is a PURE verifier/projector of the fixed existing helper proof, usable for apply and undo. Validate exact helper schema/keys/operation/unit/source/job path+id/done/no foreign jobs/PID+start and all canonical string properties. Start/Stop may change only their explicit state/activation/schedule fields; preserve FragmentPath/DropInPaths/UnitFileState/LoadState/inapplicable fields and LastTriggerUSec, otherwise HELD. Start requires a proved new nonempty activation identity; Stop preserves the current activation identity. Unknown/failing/foreign results refuse, never generic whole-property adoption. Root final target reconstructs only this returned typed transition from sealed matching undo history; it does not accept the helper's observations as caller authority.
+ 
+ Implementation remains isolated and must show real private FS/Git/FD/CAS with canonical validation and explicit synthetic host approvals before source acceptance. Full NativeSession host readback remains a separate D1 requirement. Root/Pi source review, actual independent cross-family review where required, one final same-tree full CI and D1/D2 precede formal use.
++
++## 13. First-baseline candidate inspect and Claude Cloud review evidence (Pi design `bc90980f…`, root ACCEPT_DESIGN)
++
++This appends a new, explicitly listed contract; §6's public-only inspect boundary still holds and no normal envelope is widened.
++
++- **Exact inspect-only envelope.** `native_entry.py inspect --plan <envelope> --plan-sha256 <sha> --release __FIRST_BASELINE_CANDIDATE__` with the envelope exactly `{"release":"__FIRST_BASELINE_CANDIDATE__","candidate":"friday-native-first-baseline/v1"}`. Any other key/value, a mismatched `--release`, the candidate key on a real release ID, or `apply`/`restore` refuses `CANDIDATE_ENVELOPE_SCHEMA` before the verified closure loads (so before any policy, Permit, backend or WAL). The reserved ID fails `SAFE_ID`, can never be registered, and `host_session` refuses it (`CANDIDATE_NOT_A_RELEASE`). Order: raw SHA → strict envelope → verified bootstrap closure → `native_adapter.first_baseline_candidate`.
++- **Capture-only receiver.** `native_trust.load_capture_host_policy` shares the strict host read with `load_host_config` but returns `_CapturePolicy` (not `_Custodied`): `releaseRefs` may be `{}` only there; every entry still validates; no ref may point into `vaultRoot/candidates` (also for the normal loader); the pre-installed `candidates` dir must be physical, root-owned 0700, on the vault filesystem and disjoint from every product scope (no mkdir). `verify_release`, `derive_request` and `TrustedGate` refuse it by type; `verify_release` refuses a `baselineRef` inside `candidates` before reading it. Raw host index, witness and stable policy hash are rechecked before the sink.
++- **Fixed prospective target.** Root installs `vaultRoot/first-baseline-input.json` = `{schema:"friday-native-first-baseline-input/v1", target:{head,tree}}` (SHA40). It is read under custody and verified against existing local Git objects through the existing pure preflight + fixed non-zero-owner `rev-parse`/`ls-tree`; no fetch, no caller path. It is not source/plan/release approval; `receipt.target` is this head and a later `release.source.head` must equal it or recapture.
++- **Reader.** `_RealReader.read_candidate(target)` uses the same `_read_samples` core as `read(phase, baseline)` (two whole samples, four audits, metadata start/end, index witness, manager epoch, conservative freeBytes, full catalog). Differences only: intrinsic source facts (`_source_facts(strict=True)`: strict manifest JSON, declared bytes, manifest itself committed/staged/live), no expected-phase comparator, no lease (any `lexists` marker incl. a dangling symlink refuses), and no N absence allowance. The normal comparator and normal lease check are unchanged.
++- **Private sink.** `collect_candidate` maps through the one canonical `Capture` (original five fields, guard `_validate`); unrepresentable states are static refusals with no fabricated Capture. `seal_candidate` writes only `vaultRoot/candidates/fb-<32 hex>.capture.json` and `.sidecar.json`: exclusive `O_CREAT|O_EXCL|O_NOFOLLOW` 0600 create, root owner, nlink 1, same device, bounded full write, fsync file and parent, same-FD and independent no-follow readback, and a parent-identity recheck. Failures leave the partial file unsealed (never overwritten or auto-deleted). The sidecar (UNREVIEWED, `approved:false`, result COMPLETE/GAPPED/REFUSED, semantic SHA, current HEAD/index/source, input and policy hashes, closure hash) is a provenance contract, not a sixth Capture field. Stdout carries only the opaque ID, hashes and static status/gaps. Nothing here updates `releaseRefs`, an approved file or an active baseline; approval remains the independent root publication of byte-identical bytes after real review.
++- **Claude Cloud review evidence.** A launcher document with `schema:"friday-native-cloud-review-launch/v1"` (claude/anthropic only; the local four-argv `--local` branch is byte-for-byte unchanged and has no discriminator). `cloudRefs` = `creationRef, messageRef, sessionRef, environmentRef, reviewBindingRef`: a LOCAL custody index of root's own receipts, normalised only in the formats actually observed from official CLI 2.1.306 (root whitelisted projections, not unmodified API bodies). Creation: PTY `--cloud` with the brief CONTENTS (SHA-bound), never `--print`. The brief must name the release subject SHA, planDigest, round, target and tree, so a source-only review can never be reused. Message: the `--print` ack of the same session. Session: the actual `lastServedModel` (`claude-…`), not the requested alias. Environment: `anthropic_cloud`, same session. Completion is not inferred from creation/message acks or an idle worker: a root `friday-native-cloud-review-binding/v1` record must bind the delivered report's Git blob id (equal to the raw report), report commit and branch (one of the session's `currentBranches`), base≠target, the full-diff Ref, subject/plan/round and the pair's report/rawRef, and must exclude the author sessions. Receipts are ordered in time and all refs are reread by `TrustedGate._fresh`. The actual specimens of the source-only independent review are rejected as release proof.
+diff --git a/scripts/friday-operator/native_adapter.py b/scripts/friday-operator/native_adapter.py
+index abc80c6..b8b027c 100644
+--- a/scripts/friday-operator/native_adapter.py
++++ b/scripts/friday-operator/native_adapter.py
+@@ -716,7 +716,29 @@ def _contracts():
+     modules=globals().get('_PINNED_NATIVE_MODULES',{})
+     return SimpleNamespace(Plan=Plan,Permit=Permit,Capture=Capture,Refused=Refused,guard=_guard,
+         collector=_collector,operator=_operator,native_systemd=modules.get('native_systemd'))
++# First-baseline candidate (design bc90980f…, F1): the exact reserved inspect
++# envelope.  The ID cannot match SAFE_ID, so it can never be a release.
++FIRST_BASELINE_RELEASE='__FIRST_BASELINE_CANDIDATE__'
++FIRST_BASELINE_ENVELOPE={'release':FIRST_BASELINE_RELEASE,'candidate':'friday-native-first-baseline/v1'}
++def first_baseline_candidate(envelope_bytes):
++    """Closed, read-only, UNREVIEWED acquisition.  Builds no gate, backend,
++    Permit, WAL, NativeCapture or session; writes only the private sink."""
++    need(type(envelope_bytes) is bytes and json.loads(envelope_bytes)==FIRST_BASELINE_ENVELOPE,'CANDIDATE_ENVELOPE_SCHEMA')
++    modules=_modules(); contracts=_contracts(); trust=modules['native_trust']; cm=modules['native_capture']
++    policy=trust.load_capture_host_policy(contracts=contracts)
++    target=trust.first_baseline_input(policy,contracts=contracts)
++    collected=cm.collect_candidate(dict(policy),contracts,target)
++    _modules()  # verified bootstrap closure unchanged across the acquisition
++    trust.recheck_capture_policy(policy,contracts=contracts)
++    trust.recheck_first_baseline_input(policy,target,contracts=contracts)
++    bundle=globals().get('_VERIFIED_BUNDLE') or {}
++    provenance={'envelopeSha256':_sha(envelope_bytes),
++                'policy':{'path':policy._private['path'],'rawSha256':policy._private['rawSha256'],
++                          'policySha256':policy._private['policySha256']},
++                'closureSha256':_guard._digest({name:_sha(raw) for name,raw in sorted(bundle.items())})}
++    return cm.seal_candidate(dict(policy),contracts,target,collected,provenance)
+ def host_session(release_id,plan_bytes,operation='apply',transaction=None):
++    need(release_id!=FIRST_BASELINE_RELEASE,'CANDIDATE_NOT_A_RELEASE')
+     modules=_modules(); contracts=_contracts(); trust=modules['native_trust']; cm=modules['native_capture']; tm=modules['native_transaction']
+     config=trust.load_host_config(contracts=contracts)
+     if operation=='restore':
+diff --git a/scripts/friday-operator/native_capture.py b/scripts/friday-operator/native_capture.py
+index 11948f8..9a084c5 100644
+--- a/scripts/friday-operator/native_capture.py
++++ b/scripts/friday-operator/native_capture.py
+@@ -419,10 +419,26 @@ class _RealReader:
+                           "sha256": hashlib.sha256(data).hexdigest()}
+         return rows
+ 
+-    def _current_source(self, catalog, head, phase):
++    def _source_facts(self, catalog, head, *, strict=False):
++        """Intrinsic current-source facts from the live inventory, the HEAD
++        tree and the stage-0 index only (no expected phase).  ``strict`` (the
++        candidate) also refuses duplicate/non-finite manifest JSON and requires
++        the manifest itself to be committed at HEAD, staged and live alike."""
+         manifest_path = "deploy/vm-runtime-manifest.json"
+         raw = self._read(self.repo / manifest_path)
+-        try: document = json.loads(raw)
++        try:
++            if strict:
++                def unique(pairs):
++                    value = {}
++                    for key, item in pairs:
++                        _need(key not in value, "RUNTIME_MANIFEST_DUPLICATE", self.contracts.Refused)
++                        value[key] = item
++                    return value
++                def nonfinite(_value):
++                    raise self.contracts.Refused("RUNTIME_MANIFEST_INVALID")
++                document = json.loads(raw, object_pairs_hook=unique, parse_constant=nonfinite)
++            else:
++                document = json.loads(raw)
+         except (UnicodeError, json.JSONDecodeError) as exc:
+             raise self.contracts.Refused("RUNTIME_MANIFEST_INVALID") from exc
+         files = document.get("files") if type(document) is dict else None
+@@ -436,6 +452,9 @@ class _RealReader:
+                   "RUNTIME_MANIFEST_INVALID", self.contracts.Refused)
+             _need(item["path"] not in pins, "RUNTIME_MANIFEST_DUPLICATE",
+                   self.contracts.Refused)
++            if strict and "bytes" in item:
++                _need(type(item["bytes"]) is int and not isinstance(item["bytes"], bool) and item["bytes"] >= 0,
++                      "RUNTIME_MANIFEST_INVALID", self.contracts.Refused)
+             pins[item["path"]] = item["sha256"]
+         tree = self._git_rows(head)
+         index = {}
+@@ -452,7 +471,19 @@ class _RealReader:
+                       index.get(path) == (row["mode"], row["blob"]) and
+                       type(live.get("mode")) is int and
+                       bool(live["mode"] & 0o111) == (row["mode"] == "100755"))
++            if strict:
++                declared = next(x for x in files if x["path"] == path)
++                exact &= "bytes" not in declared or (row is not None and row["bytes"] == declared["bytes"] and
++                                                     live.get("bytes") == declared["bytes"])
+         manifest_sha = hashlib.sha256(raw).hexdigest()
++        if strict:
++            own, own_live = tree.get(manifest_path), catalog.get("repo:" + manifest_path, {})
++            exact &= (own is not None and own["sha256"] == manifest_sha and own_live.get("sha256") == manifest_sha
++                      and index.get(manifest_path) == (own["mode"], own["blob"]))
++        return manifest_sha, pins, tree, bool(exact)
++
++    def _current_source(self, catalog, head, phase):
++        manifest_sha, pins, tree, exact = self._source_facts(catalog, head)
+         source_digest = self.contracts.guard._digest(pins)
+         wanted = phase["source"]["summary"]
+         exact &= (phase["source"]["head"] == head and wanted["manifest"] == manifest_sha and
+@@ -463,6 +494,15 @@ class _RealReader:
+                    "observedIndexLiveExact": bool(exact), "sourceDigest": source_digest}
+         return summary, tree
+ 
++    def _candidate_source(self, catalog, head):
++        """Candidate: the same summary shape from intrinsic facts only; the
++        three bools are never supplied, a drift makes them false (+ gap)."""
++        manifest_sha, pins, tree, exact = self._source_facts(catalog, head, strict=True)
++        summary = {"manifest": manifest_sha, "pins": len(pins), "exports": len(tree),
++                   "liveCommittedExact": exact, "closureExact": exact,
++                   "observedIndexLiveExact": exact, "sourceDigest": self.contracts.guard._digest(pins)}
++        return summary, tree
++
+     def _shared_peer(self):
+         """Read the pinned shared checker and the fresh peer receipt once."""
+         gaps=[]; shared={"check":"GAP","revision":"","stateSha256":""}
+@@ -522,6 +562,15 @@ class _RealReader:
+             _need(not marker.exists(), "UNOWNED_MARKER_PRESENT", self.contracts.Refused)
+             return None
+         _need(claimed["pid"] == os.getpid(), "LEASE_NOT_OWN_PROCESS", self.contracts.Refused)
++        return self._claimed_lease(claimed)
++
++    def _unowned_candidate_lease(self):
++        """Candidate holds no lease and can exclude none: any marker entry at
++        all, including a dangling symlink, refuses."""
++        _need(not os.path.lexists(self.c["markerPath"]), "UNOWNED_MARKER_PRESENT", self.contracts.Refused)
++        return None
++
++    def _claimed_lease(self, claimed):
+         stat_words=(Path("/proc/self/stat").read_text().rsplit(")",1)[1].split())
+         _need(int(stat_words[19]) == claimed["startTicks"], "LEASE_PID_REUSED", self.contracts.Refused)
+         for label in ("producer","marker"):
+@@ -612,6 +661,16 @@ class _RealReader:
+         return props,lanepins,timers,services,witness["owner"]
+ 
+     def read(self, phase, baseline):
++        return self._read_samples(phase, baseline, self._target)
++
++    def read_candidate(self, target):
++        """Two complete whole samples without phase, baseline, lease or N
++        allowance; ``target`` is only the root-installed prospective head."""
++        _need(type(target) is str and _SHA40.fullmatch(target) is not None, "CANDIDATE_TARGET_INVALID",
++              self.contracts.Refused)
++        return self._read_samples(None, None, target)
++
++    def _read_samples(self, phase, baseline, target):
+         C=self.contracts.collector; repo=self.repo; gaps=[]
+         self._root(); self._git_preflight()
+         refused=tuple(dict.fromkeys((self.contracts.Refused, getattr(C,"Refused",self.contracts.Refused))))
+@@ -685,8 +744,9 @@ class _RealReader:
+             runtime={k[5:]:v for k,v in catalog.items() if k.startswith("repo:") and
+                      (k[5:].startswith(("podcast/data/","podcast/.tmp/",".tmp/")) or
+                       re.match(r"^podcast/ep[^/]*(/|$)",k[5:]))}
+-            source,_current_rows=self._current_source(catalog,head,phase)
+-            descendant=self._git_result("merge-base","--is-ancestor",head,self._target,
++            source,_current_rows=(self._current_source(catalog,head,phase) if phase is not None else
++                                  self._candidate_source(catalog,head))
++            descendant=self._git_result("merge-base","--is-ancestor",head,target,
+                                         ok=(0,1)).returncode==0
+             # Preserve the pre-first-Git index as the sample and check it once
+             # more at the end; per-query checks above prevent absorbing a
+@@ -716,7 +776,7 @@ class _RealReader:
+                 _need(row.get("type")=="directory","GIT_LAYOUT_UNSUPPORTED",self.contracts.Refused)
+                 catalog[key]=row
+             dirty["indexSha"]=hashlib.sha256(rawindex).hexdigest()
+-            lease=self._observed_lease(phase["lease"])
++            lease=self._observed_lease(phase["lease"]) if phase is not None else self._unowned_candidate_lease()
+             repo_stat=os.stat(repo); sv=os.statvfs(repo)
+             filesystem=(repo_stat.st_uid,repo_stat.st_dev,sv.f_bavail*sv.f_frsize)
+             shared,sg=self._shared_peer(); local_gaps += sg
+@@ -780,7 +840,7 @@ class _RealReader:
+                  "policySha256":self.contracts.guard._digest({k:v for k,v in self.c.items() if k!="releaseRefs" and not str(k).startswith("_")}),
+                  "snapshotSha256":self.contracts.guard._digest(snap),"catalogSha256":self.contracts.guard._digest({"catalog":catalog,**private}),
+                  "entries":len(catalog),"contractGaps":gaps,"formal":False,"deployAllowed":False,
+-                 "rootAuditSamples":4,"target":self._target}
++                 "rootAuditSamples":4,"target":target}
+         return {"snapshot":snap,"private_catalog":catalog,"contract_gaps":gaps,
+                 "receipt":receipt,"private_observations":private}
+ 
+@@ -868,3 +928,150 @@ class NativeCapture:
+                 "contractGaps": _copy(self._contracts, doc["contract_gaps"]),
+                 "formal": False, "deployAllowed": False}
+ 
++
++
++# ---- First-baseline candidate (design bc90980f…, F3) --------------------------
++# A private, UNREVIEWED, read-only acquisition.  It never builds a phase,
++# NativeCapture, gate, backend or Permit, never approves and never points any
++# release, approved file or active baseline at its output.
++CANDIDATE_DIR = "candidates"
++CANDIDATE_LIMIT = 64 * 1024 * 1024
++_SINK_OWNER = 0          # root custody; only SYNTHETIC tests rebind it
++_CANDIDATE_RESULTS = ("COMPLETE", "GAPPED", "REFUSED")
++
++
++def _canonical_bytes(value):
++    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
++                      allow_nan=False).encode()
++
++
++def collect_candidate(config, contracts, target):
++    """Both complete whole samples, no phase/baseline, mapped through the one
++    canonical Capture class.  Unrepresentable states are static refusals."""
++    _need(type(config) is dict and type(target) is dict and type(target.get("target")) is dict,
++          "CANDIDATE_INPUT_INVALID", contracts.Refused)
++    reader = _RealReader(_copy(contracts, config), contracts, {})
++    try:
++        actual = reader.read_candidate(target["target"]["head"])
++        cap = contracts.Capture(actual["snapshot"], actual["private_catalog"], actual["contract_gaps"],
++                                actual["receipt"], actual["private_observations"])
++        document = _doc(contracts, cap)
++    except contracts.Refused as exc:
++        reason = str(exc) if re.fullmatch(r"[A-Z][A-Z0-9_]{2,119}", str(exc)) else "CANDIDATE_REFUSED"
++        return {"result": "REFUSED", "reason": reason, "document": None}
++    except Exception:
++        return {"result": "REFUSED", "reason": "CAPTURE_READ_FAILED", "document": None}
++    snap = document["snapshot"]
++    complete = (not document["contract_gaps"] and all(snap["coverage"].values()) and
++                all(snap["source"][k] for k in ("liveCommittedExact", "closureExact", "observedIndexLiveExact")))
++    return {"result": "COMPLETE" if complete else "GAPPED", "reason": None, "document": document}
++
++
++def _sink_dir(vault_root, contracts):
++    """No-follow walk to the pre-installed root-owned 0700 candidates dir."""
++    refused = contracts.Refused
++    path = Path(vault_root)
++    _need(path.is_absolute() and str(path) == os.path.normpath(str(path)), "CANDIDATE_SINK_CUSTODY", refused)
++    fd = os.open("/", os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
++    try:
++        for part in (*path.parts[1:], CANDIDATE_DIR):
++            try:
++                nxt = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=fd)
++            except OSError as exc:
++                raise refused("CANDIDATE_SINK_CUSTODY") from exc
++            if part == CANDIDATE_DIR: vault_dev = os.fstat(fd).st_dev
++            os.close(fd); fd = nxt
++        st = os.fstat(fd)
++        _need(stat.S_ISDIR(st.st_mode) and st.st_uid == _SINK_OWNER and stat.S_IMODE(st.st_mode) == 0o700 and
++              st.st_dev == vault_dev, "CANDIDATE_SINK_CUSTODY", refused)
++        return fd, (st.st_dev, st.st_ino)
++    except BaseException:
++        os.close(fd); raise
++
++
++def _exclusive_write(dirfd, identity, name, raw, contracts):
++    """Exclusive 0600 create, bounded full write, fsync file and parent, then
++    readback through the same FD and an independent no-follow open."""
++    refused = contracts.Refused
++    _need(len(raw) <= CANDIDATE_LIMIT, "CANDIDATE_OVERSIZE", refused)
++    try:
++        fd = os.open(name, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600,
++                     dir_fd=dirfd)
++    except FileExistsError as exc:
++        raise refused("CANDIDATE_SINK_COLLISION") from exc
++    except OSError as exc:
++        raise refused("CANDIDATE_SINK_WRITE_FAILED") from exc
++    try:
++        os.fchmod(fd, 0o600); st = os.fstat(fd)
++        _need(stat.S_ISREG(st.st_mode) and st.st_uid == _SINK_OWNER and stat.S_IMODE(st.st_mode) == 0o600 and
++              st.st_nlink == 1 and st.st_dev == identity[0], "CANDIDATE_SINK_CUSTODY", refused)
++        try:
++            offset = 0
++            while offset < len(raw):
++                written = os.write(fd, raw[offset:offset + 1024 * 1024])
++                _need(written > 0, "CANDIDATE_SINK_WRITE_FAILED", refused)
++                offset += written
++            os.fsync(fd); os.fsync(dirfd)
++        except OSError as exc:
++            raise refused("CANDIDATE_SINK_WRITE_FAILED") from exc
++        _need(os.pread(fd, len(raw) + 1, 0) == raw, "CANDIDATE_SINK_READBACK", refused)
++        try:
++            other = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=dirfd)
++        except OSError as exc:
++            raise refused("CANDIDATE_SINK_READBACK") from exc
++        try:
++            ost = os.fstat(other)
++            _need((ost.st_dev, ost.st_ino, ost.st_size, ost.st_nlink, ost.st_uid) ==
++                  (st.st_dev, st.st_ino, len(raw), 1, _SINK_OWNER) and
++                  os.pread(other, len(raw) + 1, 0) == raw, "CANDIDATE_SINK_READBACK", refused)
++        finally:
++            os.close(other)
++    finally:
++        os.close(fd)
++    return {"name": name, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
++
++
++def seal_candidate(config, contracts, target, collected, provenance):
++    """Write the private candidate (exact original five-field Capture) and its
++    acquisition sidecar only into vaultRoot/candidates.  The sidecar is a
++    provenance contract, NOT a sixth Capture field.  Public output carries
++    hashes, the opaque ID and static status only."""
++    refused = contracts.Refused
++    _need(type(collected) is dict and collected.get("result") in _CANDIDATE_RESULTS, "CANDIDATE_INPUT_INVALID",
++          refused)
++    document = collected["document"]
++    _need((document is None) == (collected["result"] == "REFUSED"), "CANDIDATE_INPUT_INVALID", refused)
++    dirfd, identity = _sink_dir(config["vaultRoot"], contracts)
++    try:
++        candidate = "fb-" + os.urandom(16).hex()
++        capture_row = semantic = current = None
++        if document is not None:
++            capture_row = _exclusive_write(dirfd, identity, candidate + ".capture.json",
++                                           _canonical_bytes(document), contracts)
++            semantic = hashlib.sha256(contracts.guard._semantic(document).encode()).hexdigest()
++            snap = document["snapshot"]
++            current = {"head": snap["repo"]["head"], "indexSha": snap["dirty"]["indexSha"],
++                       "trackedIndexSha": snap["dirty"]["trackedIndexSha"], "source": _copy(contracts, snap["source"]),
++                       "receiptTarget": document["receipt"]["target"], "contractGaps": list(document["contract_gaps"])}
++        sidecar = {"schema": "friday-native-first-baseline-candidate/v1", "candidate": candidate,
++                   "review": "UNREVIEWED", "approved": False, "formal": False, "deployAllowed": False,
++                   "result": collected["result"], "reason": collected["reason"], "capture": capture_row,
++                   "semanticSha256": semantic, "current": current,
++                   "input": {"path": target["path"], "rawSha256": target["rawSha256"], "bytes": target["bytes"],
++                             "target": _copy(contracts, target["target"])},
++                   "provenance": _copy(contracts, provenance)}
++        side_row = _exclusive_write(dirfd, identity, candidate + ".sidecar.json", _canonical_bytes(sidecar),
++                                    contracts)
++        # The namespace must still be the same directory (no parent swap).
++        again, again_identity = _sink_dir(config["vaultRoot"], contracts)
++        os.close(again)
++        _need(again_identity == identity, "CANDIDATE_SINK_CUSTODY", refused)
++    finally:
++        os.close(dirfd)
++    return {"status": "BLOCKED" if collected["result"] == "REFUSED" else "CANDIDATE_UNREVIEWED",
++            "reason": collected["reason"], "candidate": candidate, "result": collected["result"],
++            "review": "UNREVIEWED", "semanticSha256": semantic,
++            "captureSha256": None if capture_row is None else capture_row["sha256"],
++            "sidecarSha256": side_row["sha256"],
++            "contractGaps": [] if document is None else list(document["contract_gaps"]),
++            "formal": False, "deployAllowed": False}
+diff --git a/scripts/friday-operator/native_entry.py b/scripts/friday-operator/native_entry.py
+index 737d3c8..04b3b31 100644
+--- a/scripts/friday-operator/native_entry.py
++++ b/scripts/friday-operator/native_entry.py
+@@ -18,6 +18,8 @@ LIMIT = 64 * 1024 * 1024
+ NATIVE_FILES = frozenset(("native_entry.py", "native_adapter.py", "native_trust.py",
+                           "native_capture.py", "native_transaction.py", "native_systemd.py"))
+ SOURCE_SHA256 = "6e78ef808967fe42da09103ed62b2f7b7bfbc86ec1f545231380517afdc0efae"
++CANDIDATE_RELEASE = "__FIRST_BASELINE_CANDIDATE__"
++CANDIDATE_SCHEMA = "friday-native-first-baseline/v1"
+ 
+ 
+ class EntryRefused(RuntimeError):
+@@ -209,6 +211,17 @@ def main(argv=None):
+         raw, _ = read_regular(Path(args.plan))
+         need(sha(raw) == args.plan_sha256, "PLAN_SHA256_MISMATCH")
+         document = strict_json(raw)
++        if args.release == CANDIDATE_RELEASE or (type(document) is dict and "candidate" in document):
++            # Inspect-only exact envelope; refused before any module, policy,
++            # Permit, backend or WAL for apply/restore or any other shape.
++            need(args.action == "inspect" and args.release == CANDIDATE_RELEASE and
++                 type(document) is dict and set(document) == {"release", "candidate"} and
++                 document["release"] == CANDIDATE_RELEASE and document["candidate"] == CANDIDATE_SCHEMA,
++                 "CANDIDATE_ENVELOPE_SCHEMA")
++            modules = verified_modules()
++            result = modules["native_adapter"].first_baseline_candidate(raw)
++            print(json.dumps(result, sort_keys=True))
++            return 0 if result.get("status") != "BLOCKED" else 3
+         fields = {"release", "transaction"} if args.action == "restore" else {"release", "plan"}
+         need(type(document) is dict and set(document) == fields and
+              type(document["release"]) is str and document["release"] == args.release,
+diff --git a/scripts/friday-operator/native_trust.py b/scripts/friday-operator/native_trust.py
+index 66e13e0..2bf878a 100644
+--- a/scripts/friday-operator/native_trust.py
++++ b/scripts/friday-operator/native_trust.py
+@@ -48,6 +48,12 @@ M1_FAST_SHA256 = "be1b6a0b50b3d92fcb145db598d2cb4aef7016351f560df3f58f4b286d7f18
+ SKIP_GUARD_ROW = ("podcast/tools/ep65-flow.test.mjs",
+                   "148e924fee0fc15ad9b65d442a45c2933d41eeb70f3432911e28298336764f83")
+ P3_ORIGIN = "https://github.com/qw2811569/jcv-podcast.git"
++# First-baseline candidate acquisition (design bc90980f…): a fixed vault
++# namespace that no approved Ref may ever point into, and one root-installed
++# prospective-target input leaf.  Neither is release or plan approval.
++CANDIDATE_DIR = "candidates"
++FIRST_BASELINE_INPUT = "first-baseline-input.json"
++_CANDIDATE_OWNER = 0     # root custody; only SYNTHETIC tests rebind it
+ 
+ 
+ def _refused(contracts, code):
+@@ -210,8 +216,18 @@ def _policy(config, contracts):
+     return value
+ 
+ 
+-def load_host_config(*, contracts):
+-    """Read the sole host policy path through root-owned, no-follow custody."""
++class _CapturePolicy(dict):
++    """Capture-only host policy receiver.  Deliberately NOT ``_Custodied``:
++    verify_release, derive_request and TrustedGate refuse it by type."""
++    def __deepcopy__(self, memo):
++        result = type(self)(copy.deepcopy(dict(self), memo))
++        result._private = copy.deepcopy(self._private, memo)
++        return result
++
++
++def _host_document(contracts):
++    """Shared strict host-policy read; releaseRefs must be a dict whose
++    entries are each valid, but emptiness is decided by the receiver."""
+     raw, witness = _read_regular(Path(HOST_CONFIG_PATH), contracts)
+     doc = _strict_json(raw, contracts)
+     _need(type(doc) is dict and set(doc) == HOST_KEYS and doc["schema"] == "friday-native-host/v1",
+@@ -240,10 +256,11 @@ def load_host_config(*, contracts):
+     _need(type(doc["protected"]) is dict and len(doc["protected"]) == 6 and
+           all(_safe_rel(k, contracts) and SHA64.fullmatch(v or "") for k, v in doc["protected"].items()),
+           contracts, "HOST_PROTECTED_INVALID")
+-    _need(type(doc["releaseRefs"]) is dict and doc["releaseRefs"], contracts, "HOST_RELEASE_REFS_INVALID")
++    _need(type(doc["releaseRefs"]) is dict, contracts, "HOST_RELEASE_REFS_INVALID")
+     for rid, ref in doc["releaseRefs"].items():
+         _need(SAFE_ID.fullmatch(rid or "") is not None, contracts, "RELEASE_ID_INVALID")
+-        _validate_ref(ref, Path(doc["vaultRoot"]), contracts)
++        _need(not _in_candidates(_validate_ref(ref, Path(doc["vaultRoot"]), contracts), doc["vaultRoot"]),
++              contracts, "RELEASE_REF_CANDIDATE_NAMESPACE")
+     for name in ("sharedHelper", "peerReceipt"):
+         _validate_ref(doc[name], None, contracts)
+     _need(type(doc["producer"]) is dict and set(doc["producer"]) == REF_KEYS,
+@@ -264,12 +281,87 @@ def load_host_config(*, contracts):
+     _need(all(vault != p and vault not in p.parents and p not in vault.parents for p in scopes),
+           contracts, "VAULT_SCOPE_OVERLAP")
+     _need(os.stat(vault).st_dev == os.stat(doc["repo"]).st_dev, contracts, "VAULT_FILESYSTEM_MISMATCH")
++    private = {"path": HOST_CONFIG_PATH, "rawSha256": hashlib.sha256(raw).hexdigest(),
++               "witness": witness, "policySha256": _digest(_policy(doc, contracts), contracts)}
++    return doc, private
++
++
++def load_host_config(*, contracts):
++    """Read the sole host policy path through root-owned, no-follow custody."""
++    doc, private = _host_document(contracts)
++    _need(doc["releaseRefs"], contracts, "HOST_RELEASE_REFS_INVALID")
+     result = _Custodied(copy.deepcopy(doc))
+-    result._private = {"path": HOST_CONFIG_PATH, "rawSha256": hashlib.sha256(raw).hexdigest(),
+-                       "witness": witness, "policySha256": _digest(_policy(doc, contracts), contracts)}
++    result._private = private
++    return copy.deepcopy(result)
++
++
++def load_capture_host_policy(*, contracts):
++    """The same strict host policy for the fixed first-baseline candidate
++    inspect only; an empty releaseRefs index is allowed here and nowhere
++    else.  The capture-only vault namespace must already be installed by
++    root (no mkdir), physical, root-owned 0700 and on the vault filesystem,
++    and may not overlap any product scope."""
++    doc, private = _host_document(contracts)
++    vault = Path(doc["vaultRoot"]); candidates = vault / CANDIDATE_DIR
++    try:
++        cst = os.lstat(candidates)
++    except OSError:
++        _refused(contracts, "CANDIDATE_SINK_NOT_PROVISIONED")
++    _need(stat.S_ISDIR(cst.st_mode) and not stat.S_ISLNK(cst.st_mode) and cst.st_uid == _CANDIDATE_OWNER and
++          stat.S_IMODE(cst.st_mode) == 0o700 and cst.st_dev == os.lstat(vault).st_dev,
++          contracts, "CANDIDATE_SINK_CUSTODY")
++    scopes = [Path(doc["repo"]), Path(doc["home"]), Path(doc["unitInstallDir"]), Path(doc["pinFile"]),
++              Path(doc["configPath"]), Path(doc["markerPath"]), *map(Path, doc["unitDirs"]),
++              *map(Path, doc["aliases"])]
++    _need(all(candidates != p and candidates not in p.parents and p not in candidates.parents
++              for p in scopes), contracts, "CANDIDATE_SCOPE_OVERLAP")
++    result = _CapturePolicy(copy.deepcopy(doc))
++    result._private = private
+     return copy.deepcopy(result)
+ 
+ 
++def recheck_capture_policy(policy, *, contracts):
++    """Re-read the raw host index and stable policy before the private sink."""
++    _need(type(policy) is _CapturePolicy and hasattr(policy, "_private"), contracts,
++          "CAPTURE_POLICY_RECEIVER_REQUIRED")
++    raw, witness = _read_regular(Path(policy._private["path"]), contracts)
++    _need(hashlib.sha256(raw).hexdigest() == policy._private["rawSha256"] and
++          witness == policy._private["witness"] and
++          _digest(_policy(dict(policy), contracts), contracts) == policy._private["policySha256"],
++          contracts, "HOST_CONFIG_DRIFT")
++
++
++def _in_candidates(path, vault):
++    candidates = Path(vault) / CANDIDATE_DIR
++    return path == candidates or candidates in Path(path).parents
++
++
++def first_baseline_input(policy, *, contracts):
++    """Read the root-installed prospective target (never caller-supplied) and
++    prove it is an existing local commit whose tree is exactly the stated one.
++    It authorises nothing: no source, plan or release approval."""
++    _need(type(policy) is _CapturePolicy and hasattr(policy, "_private"), contracts,
++          "CAPTURE_POLICY_RECEIVER_REQUIRED")
++    path = Path(policy["vaultRoot"]) / FIRST_BASELINE_INPUT
++    raw, witness = _read_regular(path, contracts)
++    doc = _strict_json(raw, contracts)
++    _need(type(doc) is dict and set(doc) == {"schema", "target"} and
++          doc["schema"] == "friday-native-first-baseline-input/v1" and type(doc["target"]) is dict and
++          set(doc["target"]) == {"head", "tree"} and
++          all(type(v) is str and SHA40.fullmatch(v) for v in doc["target"].values()),
++          contracts, "FIRST_BASELINE_INPUT_SCHEMA")
++    _verify_git_target(Path(policy["repo"]), policy["owner"], doc["target"], policy["home"], contracts)
++    return {"path": str(path), "rawSha256": hashlib.sha256(raw).hexdigest(), "bytes": len(raw),
++            "witness": list(witness), "target": dict(doc["target"])}
++
++
++def recheck_first_baseline_input(policy, value, *, contracts):
++    _need(type(policy) is _CapturePolicy, contracts, "CAPTURE_POLICY_RECEIVER_REQUIRED")
++    raw, witness = _read_regular(Path(policy["vaultRoot"]) / FIRST_BASELINE_INPUT, contracts)
++    _need(hashlib.sha256(raw).hexdigest() == value["rawSha256"] and list(witness) == value["witness"],
++          contracts, "FIRST_BASELINE_INPUT_DRIFT")
++
++
+ def _validate_ref(ref, vault, contracts):
+     _need(type(ref) is dict and set(ref) == REF_KEYS and type(ref["bytes"]) is int and
+           ref["bytes"] >= 0 and ref["bytes"] <= MAX_DOCUMENT and
+@@ -869,6 +961,12 @@ def _verify_reviews(reviews, vault, contracts, observed, source, plan_digest):
+               report.get("rawRef") == raw_ref and hashlib.sha256(raw).hexdigest() == raw_ref["sha256"],
+               contracts, "REVIEW_PROVIDER_INVALID")
+         found[provider] = report
++        if "schema" in launch:
++            # Only the closed Cloud evidence version, only for claude/anthropic.
++            _need(launch.get("schema") == CLOUD_LAUNCH_SCHEMA and provider == "claude", contracts,
++                  "REVIEW_LAUNCHER_INVALID")
++            _verify_cloud_launch(launch, pair, reviews, round_id, identity, vault, contracts, observed)
++            continue
+         argv = launch.get("argv")
+         exact_prefix = ["bash", "/home/chenkuichen/app/jcv-agent-bridge/scripts/launch-" + provider + ".sh", "--local"]
+         _need(provider in expected and launch.get("model_family") == expected[provider] and
+@@ -882,6 +980,155 @@ def _verify_reviews(reviews, vault, contracts, observed, source, plan_digest):
+     _need(set(found) == set(expected), contracts, "REVIEW_FAMILIES_MISSING")
+ 
+ 
++# ---- Claude Cloud review evidence (design bc90980f… §4) ----------------------
++# Only formats actually observed from the official CLI 2.1.306 route are
++# normalised; cloudRefs is a LOCAL root-custody index (the official service
++# does not return these names).  Saved JSON are root whitelisted projections,
++# not unmodified API bodies.  Unknown versions/formats fail closed.
++CLOUD_LAUNCH_SCHEMA = "friday-native-cloud-review-launch/v1"
++CLOUD_BINDING_SCHEMA = "friday-native-cloud-review-binding/v1"
++CLOUD_LAUNCH_KEYS = {"schema", "provider", "model_family", "exit", "round", "target", "tree", "planDigest",
++                     "report", "rawRef", "argv", "cloudRefs"}
++CLOUD_REF_KEYS = {"creationRef", "messageRef", "sessionRef", "environmentRef", "reviewBindingRef"}
++CLOUD_CLI_VERSIONS = {"2.1.306"}
++CLOUD_ENVIRONMENT_KIND = "anthropic_cloud"
++CLOUD_STATUS_TIER = "READONLY_API_METADATA_FROM_OFFICIAL_CLI_2.1.306_y$_ROUTE"
++CLOUD_CREATE_MODE = "official --cloud PTY create, redacted output, fresh independent review"
++_SESSION = re.compile(r"session_([A-Za-z0-9]{8,64})\Z")
++_SERVED_CLAUDE = re.compile(r"claude-[a-z0-9]+(?:-[a-z0-9]+){1,6}\Z")
++_CREATION_KEYS = {"at", "sessionId", "url", "cliVersion", "sourceHead", "briefSha256", "mode", "nativeCreated",
++                  "exit", "terminalSession", "modelRequested", "noLocalInference", "sourceAcceptance"}
++_MESSAGE_KEYS = {"at", "exit", "briefSha256", "nativeResponse", "noLocalInference"}
++_MODEL_KEYS = {"at", "sessionId", "workerStatus", "environmentKind", "sessionContextModel", "lastServedModel",
++               "noLocalInference"}
++_PROGRESS_KEYS = {"at", "sessionId", "status", "workerStatus", "environmentKind", "lastEventAt",
++                  "requiresActionCount", "currentBranches", "taskSummary", "rateLimitStatus", "noLocalInference"}
++_STATUS_KEYS = {"at", "tier", "cliId", "noLocalInference", "credentialsPersistedOrTransferredBetweenHosts", "http",
++                "id", "status", "workerStatus", "environmentKind", "lastEventAt", "requiresActionCount",
++                "rateLimitStatus", "currentBranches", "taskSummary", "contextUsage"}
++_BINDING_KEYS = {"schema", "sessionId", "round", "target", "tree", "planDigest", "subjectSha256", "base",
++                 "fullDiffRef", "reportBranch", "reportCommit", "reportPath", "reportBlob", "report", "rawRef",
++                 "authorSessions", "at"}
++
++
++def _at(value, contracts, code):
++    _need(type(value) is str and value, contracts, code)
++    try:
++        parsed = _datetime.datetime.fromisoformat(value.replace("Z", "+00:00"))
++    except ValueError:
++        _refused(contracts, code)
++    _need(parsed.tzinfo is not None, contracts, code)
++    return parsed.timestamp()
++
++
++def _cloud_session(value, contracts, code):
++    _need(type(value) is str and _SESSION.fullmatch(value) is not None, contracts, code)
++    return value
++
++
++def _environment(doc, session, contracts):
++    """Either observed readback projection; both must name the same session."""
++    if set(doc) == _STATUS_KEYS:
++        _need(doc["tier"] == CLOUD_STATUS_TIER and doc["http"] == 200 and doc["cliId"] == session and
++              type(doc["id"]) is str and doc["id"].startswith("cse_") and
++              doc["id"].split("_", 1)[1] == session.split("_", 1)[1] and
++              doc["credentialsPersistedOrTransferredBetweenHosts"] is False, contracts,
++              "CLOUD_ENVIRONMENT_INVALID")
++    else:
++        _need(set(doc) == _PROGRESS_KEYS and doc["sessionId"] == session, contracts,
++              "CLOUD_ENVIRONMENT_FORMAT_UNMAPPED")
++    _need(doc["environmentKind"] == CLOUD_ENVIRONMENT_KIND and doc["noLocalInference"] is True and
++          type(doc["currentBranches"]) is dict and
++          all(type(v) is str for v in doc["currentBranches"].values()), contracts, "CLOUD_ENVIRONMENT_INVALID")
++    return doc
++
++
++def _verify_cloud_launch(launch, pair, reviews, round_id, identity, vault, contracts, observed):
++    """Cross-family Claude review run in Anthropic Cloud, proven only by root
++    custody of the actual receipts plus a root binding of the DELIVERED report.
++    A creation or message acknowledgement, or an idle worker, is not completion."""
++    _need(set(launch) == CLOUD_LAUNCH_KEYS and launch["provider"] == "claude" and
++          launch["model_family"] == "anthropic" and type(launch["exit"]) is int and
++          not isinstance(launch["exit"], bool) and launch["exit"] == 0 and launch["round"] == round_id and
++          (launch["target"], launch["tree"], launch["planDigest"]) == identity and
++          launch["report"] == pair["report"] and launch["rawRef"] == pair["rawRef"],
++          contracts, "CLOUD_LAUNCH_SCHEMA")
++    refs = launch["cloudRefs"]
++    _need(type(refs) is dict and set(refs) == CLOUD_REF_KEYS and
++          len({json.dumps(r, sort_keys=True) for r in refs.values()}) == len(CLOUD_REF_KEYS),
++          contracts, "CLOUD_REFS_SCHEMA")
++    docs = {name: _doc_ref(ref, vault, contracts, observed) for name, ref in sorted(refs.items())}
++    creation, message, model = docs["creationRef"], docs["messageRef"], docs["sessionRef"]
++    binding = docs["reviewBindingRef"]
++    _need(set(binding) == _BINDING_KEYS and binding["schema"] == CLOUD_BINDING_SCHEMA and
++          type(binding["subjectSha256"]) is str and SHA64.fullmatch(binding["subjectSha256"]) is not None,
++          contracts, "CLOUD_BINDING_SCHEMA")
++    # Creation: official `--cloud <brief CONTENTS>` in a root-captured PTY.
++    _need(set(creation) == _CREATION_KEYS, contracts, "CLOUD_CREATION_FORMAT_UNMAPPED")
++    _need(creation["cliVersion"] in CLOUD_CLI_VERSIONS, contracts, "CLOUD_CLI_VERSION_UNMAPPED")
++    session = _cloud_session(creation["sessionId"], contracts, "CLOUD_CREATION_INVALID")
++    _need(creation["url"] == "https://claude.ai/code/" + session and creation["nativeCreated"] is True and
++          type(creation["exit"]) is int and not isinstance(creation["exit"], bool) and creation["exit"] == 0 and
++          creation["mode"] == CLOUD_CREATE_MODE and creation["noLocalInference"] is True and
++          type(creation["terminalSession"]) is int and not isinstance(creation["terminalSession"], bool) and
++          creation["terminalSession"] > 0 and type(creation["modelRequested"]) is str and
++          SHA64.fullmatch(creation["briefSha256"] or "") is not None and
++          SHA40.fullmatch(creation["sourceHead"] or "") is not None, contracts, "CLOUD_CREATION_INVALID")
++    argv = launch["argv"]
++    _need(type(argv) is list and all(type(x) is str and x for x in argv) and argv[:1] == ["claude"] and
++          argv.count("--cloud") == 1 and "--print" not in argv and "-p" not in argv and
++          argv.index("--cloud") == len(argv) - 2 and argv[1:-2] == ["--model", creation["modelRequested"]],
++          contracts, "CLOUD_ARGV_INVALID")
++    brief = argv[-1]
++    _need(hashlib.sha256(brief.encode("utf-8")).hexdigest() == creation["briefSha256"] and
++          "\n" in brief and not brief.startswith("/"), contracts, "CLOUD_BRIEF_NOT_CONTENT")
++    # The review brief itself must name this exact release subject; a
++    # source-only review brief can never be reused as release review.
++    _need(binding["subjectSha256"] in brief and identity[2] in brief and round_id in brief and
++          identity[0] in brief and identity[1] in brief, contracts, "CLOUD_BRIEF_SUBJECT_UNBOUND")
++    _need(creation["sourceHead"] == identity[0], contracts, "CLOUD_SUBJECT_MISMATCH")
++    # Message: `--print` only messages the existing session; never creation.
++    _need(set(message) == _MESSAGE_KEYS and type(message["nativeResponse"]) is dict and
++          set(message["nativeResponse"]) == {"ok", "session_id", "url"}, contracts,
++          "CLOUD_MESSAGE_FORMAT_UNMAPPED")
++    _need(message["nativeResponse"]["ok"] is True and message["nativeResponse"]["session_id"] == session and
++          message["nativeResponse"]["url"].startswith("https://claude.ai/code/" + session + "?") and
++          type(message["exit"]) is int and not isinstance(message["exit"], bool) and message["exit"] == 0 and
++          message["noLocalInference"] is True and SHA64.fullmatch(message["briefSha256"] or "") is not None,
++          contracts, "CLOUD_MESSAGE_INVALID")
++    # Actual served model (not the requested alias) of the same session.
++    _need(set(model) == _MODEL_KEYS, contracts, "CLOUD_SESSION_FORMAT_UNMAPPED")
++    _need(model["sessionId"] == session and type(model["lastServedModel"]) is str and
++          _SERVED_CLAUDE.fullmatch(model["lastServedModel"]) is not None and
++          model["environmentKind"] == CLOUD_ENVIRONMENT_KIND and model["noLocalInference"] is True,
++          contracts, "CLOUD_SERVED_MODEL_INVALID")
++    environment = _environment(docs["environmentRef"], session, contracts)
++    created = _at(creation["at"], contracts, "CLOUD_RECEIPT_TIME_INVALID")
++    _need(all(_at(doc["at"], contracts, "CLOUD_RECEIPT_TIME_INVALID") >= created
++              for doc in (message, model, environment, binding)) and
++          _at(binding["at"], contracts, "CLOUD_RECEIPT_TIME_INVALID") >=
++          max(_at(doc["at"], contracts, "CLOUD_RECEIPT_TIME_INVALID") for doc in (message, model, environment)),
++          contracts, "CLOUD_RECEIPT_ORDER")
++    # Completion: root binding of the report actually delivered by that
++    # session to Git, to this subject/plan/round and the reviewed full diff.
++    subject_raw = _read_ref(reviews["subjectRef"], vault, contracts, observed)
++    raw = _read_ref(pair["rawRef"], vault, contracts, observed)
++    _need(binding["sessionId"] == session and binding["round"] == round_id and
++          (binding["target"], binding["tree"], binding["planDigest"]) == identity and
++          binding["subjectSha256"] == hashlib.sha256(subject_raw).hexdigest() and
++          SHA40.fullmatch(binding["base"] or "") is not None and binding["base"] != identity[0] and
++          SHA40.fullmatch(binding["reportCommit"] or "") is not None and
++          binding["report"] == pair["report"] and binding["rawRef"] == pair["rawRef"] and
++          type(binding["reportBranch"]) is str and binding["reportBranch"] in environment["currentBranches"].values()
++          and binding["reportPath"] == _safe_rel(binding["reportPath"], contracts) and
++          binding["reportBlob"] == hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(),
++          contracts, "CLOUD_BINDING_MISMATCH")
++    _read_ref(binding["fullDiffRef"], vault, contracts, observed)
++    authors = binding["authorSessions"]
++    _need(type(authors) is list and authors and all(_SESSION.fullmatch(x or "") for x in authors) and
++          session not in authors, contracts, "CLOUD_AUTHOR_SELF_REVIEW")
++
++
+ def verify_release(config, release_id, plan_bytes, *, contracts):
+     """Verify and freeze a release descriptor and every referenced witness."""
+     _need(type(config) is _Custodied and hasattr(config, "_private"), contracts, "HOST_CONFIG_RECEIVER_REQUIRED")
+@@ -913,6 +1160,8 @@ def verify_release(config, release_id, plan_bytes, *, contracts):
+     reviewed_raw = _read_ref(doc["reviewedPlanRef"], vault, contracts, observed)
+     _need(hashlib.sha256(reviewed_raw).hexdigest() == plan_data["reviewed_plan_sha"], contracts,
+           "REVIEWED_PLAN_MISMATCH")
++    _need(not _in_candidates(_validate_ref(doc["baselineRef"], vault, contracts), vault), contracts,
++          "BASELINE_CANDIDATE_NOT_APPROVED")
+     baseline = _doc_ref(doc["baselineRef"], vault, contracts, observed)
+     try:
+         capture = contracts.Capture(**baseline)
+diff --git a/scripts/friday-operator/test_native_adapter.py b/scripts/friday-operator/test_native_adapter.py
+index 8bca10e..cc16957 100644
+--- a/scripts/friday-operator/test_native_adapter.py
++++ b/scripts/friday-operator/test_native_adapter.py
+@@ -7,6 +7,7 @@ import pathlib
+ import subprocess
+ import sys
+ import tempfile
++import types
+ import unittest
+ from contextlib import redirect_stdout, redirect_stderr
+ from io import StringIO
+@@ -522,4 +523,85 @@ class EntryTests(unittest.TestCase):
+             self.assertNotIn(str(root), output.getvalue())
+ 
+ 
++class FirstBaselineCandidateTests(unittest.TestCase):
++    """F1 (design bc90980f…): inspect-only exact candidate envelope.  The
++    modules below are SYNTHETIC spies; the entry and adapter code are real."""
++    ENVELOPE = {"release": "__FIRST_BASELINE_CANDIDATE__", "candidate": "friday-native-first-baseline/v1"}
++
++    def run_entry(self, action, document, release="__FIRST_BASELINE_CANDIDATE__", result=None):
++        with tempfile.TemporaryDirectory(prefix="native-candidate-") as td:
++            plan = pathlib.Path(td) / "envelope.json"
++            plan.write_bytes(json.dumps(document).encode())
++            adapter = mock.Mock()
++            adapter.first_baseline_candidate.return_value = result or {"status": "CANDIDATE_UNREVIEWED"}
++            output = StringIO()
++            with mock.patch.object(e, "verified_modules", return_value={"native_adapter": adapter}) as loader, \
++                 redirect_stdout(output):
++                code = e.main([action, "--plan", str(plan), "--plan-sha256", e.sha(plan.read_bytes()),
++                               "--release", release])
++            return code, json.loads(output.getvalue()), loader, adapter, plan.read_bytes()
++
++    def test_exact_inspect_envelope_reaches_only_the_closed_candidate_method(self):
++        code, out, loader, adapter, raw = self.run_entry("inspect", self.ENVELOPE)
++        self.assertEqual((code, out["status"]), (0, "CANDIDATE_UNREVIEWED"))
++        loader.assert_called_once_with()
++        adapter.first_baseline_candidate.assert_called_once_with(raw)
++        adapter.host_session.assert_not_called()
++        code, out, *_ = self.run_entry("inspect", self.ENVELOPE, result={"status": "BLOCKED", "reason": "X"})
++        self.assertEqual(code, 3)
++
++    def test_apply_restore_and_every_other_shape_refuse_before_any_module(self):
++        cases = {
++            "apply": ("apply", self.ENVELOPE, "__FIRST_BASELINE_CANDIDATE__"),
++            "restore": ("restore", self.ENVELOPE, "__FIRST_BASELINE_CANDIDATE__"),
++            "extra key": ("inspect", {**self.ENVELOPE, "phase": {}}, "__FIRST_BASELINE_CANDIDATE__"),
++            "caller sink": ("inspect", {**self.ENVELOPE, "sink": "/tmp/x"}, "__FIRST_BASELINE_CANDIDATE__"),
++            "wrong schema": ("inspect", {**self.ENVELOPE, "candidate": "friday-native-first-baseline/v2"},
++                             "__FIRST_BASELINE_CANDIDATE__"),
++            "flag mismatch": ("inspect", self.ENVELOPE, "R1"),
++            "normal envelope on reserved id": ("inspect", {"release": "__FIRST_BASELINE_CANDIDATE__", "plan": {}},
++                                               "__FIRST_BASELINE_CANDIDATE__"),
++            "candidate key on real release": ("inspect", {"release": "R1", "candidate": "friday-native-first-baseline/v1"},
++                                              "R1"),
++        }
++        for label, (action, document, release) in cases.items():
++            with self.subTest(label):
++                code, out, loader, adapter, _ = self.run_entry(action, document, release)
++                self.assertEqual((code, out["status"], out["reason"]), (3, "BLOCKED", "CANDIDATE_ENVELOPE_SCHEMA"))
++                loader.assert_not_called(); adapter.assert_not_called()
++                self.assertEqual((out["formal"], out["deployAllowed"]), (False, False))
++
++    def test_adapter_composes_capture_only_path_and_never_a_release_session(self):
++        calls = []
++        def forbidden(name):
++            def call(*_a, **_k): raise AssertionError("FORBIDDEN " + name)
++            return call
++        policy = type("CapturePolicy", (dict,), {})({"vaultRoot": "/v"})
++        policy._private = {"path": "/etc/h", "rawSha256": "1" * 64, "policySha256": "2" * 64}
++        trust = types.SimpleNamespace(
++            load_capture_host_policy=lambda contracts: calls.append("policy") or policy,
++            first_baseline_input=lambda p, contracts: calls.append("input") or {"target": {"head": "a" * 40}},
++            recheck_capture_policy=lambda p, contracts: calls.append("recheck-policy"),
++            recheck_first_baseline_input=lambda p, v, contracts: calls.append("recheck-input"),
++            load_host_config=forbidden("load_host_config"), verify_release=forbidden("verify_release"),
++            derive_request=forbidden("derive_request"), TrustedGate=forbidden("TrustedGate"))
++        capture = types.SimpleNamespace(
++            collect_candidate=lambda c, contracts, t: calls.append("collect") or {"result": "GAPPED"},
++            seal_candidate=lambda c, contracts, t, col, prov: calls.append(("seal", sorted(prov))) or {"status": "CANDIDATE_UNREVIEWED"},
++            NativeCapture=forbidden("NativeCapture"))
++        transaction = types.SimpleNamespace(NativeBackend=forbidden("NativeBackend"))
++        modules = {"native_trust": trust, "native_capture": capture, "native_transaction": transaction,
++                   "native_systemd": types.SimpleNamespace()}
++        with mock.patch.object(n, "_PINNED_NATIVE_MODULES", modules, create=True), \
++             mock.patch.object(n, "_BOOTSTRAP_RECHECK", lambda: calls.append("bootstrap"), create=True):
++            result = n.first_baseline_candidate(json.dumps(self.ENVELOPE).encode())
++            with self.assertRaisesRegex(n.Refused, "CANDIDATE_ENVELOPE_SCHEMA"):
++                n.first_baseline_candidate(json.dumps({**self.ENVELOPE, "x": 1}).encode())
++            with self.assertRaisesRegex(n.Refused, "CANDIDATE_NOT_A_RELEASE"):
++                n.host_session("__FIRST_BASELINE_CANDIDATE__", b"{}", "inspect")
++        self.assertEqual(result, {"status": "CANDIDATE_UNREVIEWED"})
++        self.assertEqual(calls, ["bootstrap", "policy", "input", "collect", "bootstrap", "recheck-policy",
++                                 "recheck-input", ("seal", ["closureSha256", "envelopeSha256", "policy"])])
++
++
+ if __name__ == "__main__": unittest.main(verbosity=2)
+diff --git a/scripts/friday-operator/test_native_capture.py b/scripts/friday-operator/test_native_capture.py
+index 0146477..51b17c1 100644
+--- a/scripts/friday-operator/test_native_capture.py
++++ b/scripts/friday-operator/test_native_capture.py
+@@ -2,6 +2,8 @@
+ from __future__ import annotations
+ 
+ import copy
++import stat
++import contextlib
+ import hashlib
+ import importlib.util
+ import json
+@@ -614,6 +616,206 @@ class NativeCaptureTests(unittest.TestCase):
+             with self.assertRaisesRegex(contracts.Refused,"^CAPTURE_RACE$"):
+                 reader.read(phase_for(second_head),{})
+ 
++    # ---- F3 first-baseline candidate (design bc90980f…) ------------------
++    # Real private files, Git objects, index, catalog, two whole samples and
++    # private sink; the host edges (root check, metadata, manager units, peer,
++    # audit) are SYNTHETIC spies, never native evidence.
++    @contextlib.contextmanager
++    def candidate_host(self):
++        with tempfile.TemporaryDirectory(dir="/tmp") as td:
++            root = Path(td); repo = root/"repo"; repo.mkdir()
++            def git(*args):
++                return subprocess.check_output(("git","-c","user.name=t","-c","user.email=t@example.invalid",
++                    "-c","safe.directory="+str(repo),*args),cwd=repo).decode().strip()
++            git("init","-q"); git("remote","add","origin","fixture")
++            (repo/"deploy").mkdir(); (repo/"podcast/data").mkdir(parents=True)
++            protected = {}
++            for index in range(6):
++                name = "protected-%d" % index; raw = ("p%d" % index).encode(); (repo/name).write_bytes(raw)
++                protected[name] = hashlib.sha256(raw).hexdigest()
++            (repo/"runtime.py").write_bytes(b"one\n")
++            (repo/"podcast/data/persistent.lock").write_text("UNHELD\n")
++            external = root/"private-external"; external.mkdir()
++            (external/"host.json").write_text("{}\n")
++            (external/"pins.env").write_text("Environment=PODCAST_VM_MANIFEST_SHA256="+H64+"\n"
++                                             "Environment=PODCAST_VM_CONFIG_SHA256="+"c"*64+"\n")
++            units = root/"units"; units.mkdir(); (units/"jcv-podcast-postclose.timer").write_text("[Timer]\n")
++            manifest = repo/"deploy/vm-runtime-manifest.json"
++            manifest.write_text(json.dumps({"schema":"podcast-vm-runtime/v1","files":[{"path":"runtime.py",
++                "bytes":4,"sha256":hashlib.sha256(b"one\n").hexdigest()}]},sort_keys=True)+"\n")
++            git("add","."); git("commit","-qm","one"); head = git("rev-parse","HEAD")
++            vault = root/"vault"; vault.mkdir(mode=0o700); (vault/"candidates").mkdir(mode=0o700)
++            approved = vault/"approved-baseline.json"; approved.write_bytes(b'{"approved":"original"}\n')
++            import pwd
++            account = pwd.getpwuid(os.getuid())
++            cfg = {"repo":str(repo),"home":td,"owner":{"name":account.pw_name,"uid":account.pw_uid,
++                   "gid":account.pw_gid},"identity":{"name":"vm","project":"p","instanceId":"1"},
++                   "unitDirs":[str(units)],"aliases":[],"configPath":str(external/"host.json"),
++                   "pinFile":str(external/"pins.env"),"markerPath":str(repo/"podcast/data/.production-tick.lock"),
++                   "protected":protected,"shared":{"revision":"r","stateSha256":H64},"vaultRoot":str(vault),
++                   "releaseRefs":{}}
++            spy = types.SimpleNamespace(roots=[], metadata=[], audits=[], units=[], epochs=iter(()))
++            pins = {"manifest":H64,"config":"c"*64}
++            props = {"jcv-podcast-postclose.timer":{k:"" for k in collector.PROPS}}
++            def units_spy(reader, catalog, phase=None, baseline=None):
++                spy.units.append((phase, baseline))
++                return (copy.deepcopy(props),{x:dict(pins) for x in LANES},
++                        {x:{"enabled":True,"active":False,"lastTrigger":"n/a"} for x in LANES},
++                        {x:{"active":False,"pid":0,"cgroupPids":[],"invocation":"","properties":{}} for x in LANES},
++                        next(spy.epochs, ":1.9"))
++            R = capture_mod._RealReader
++            patches = [mock.patch.object(R,"_root",lambda reader: spy.roots.append(True)),
++                       mock.patch.object(R,"_metadata",lambda reader: spy.metadata.append(True) or cfg["identity"]),
++                       mock.patch.object(R,"_units",units_spy),
++                       mock.patch.object(R,"_shared_peer",lambda reader: ({"check":"PASS",**cfg["shared"]},[])),
++                       mock.patch.object(R,"_audit",lambda reader, p: spy.audits.append(True) or ([],[],{})),
++                       mock.patch.object(R,"_ambient_git_configs",lambda reader: ()),
++                       mock.patch.object(capture_mod,"_SINK_OWNER",os.geteuid())]   # SYNTHETIC owner
++            with contextlib.ExitStack() as stack:          # a failed start never leaks a patch
++                for item in patches: stack.enter_context(item)
++                target = {"path":str(vault/"first-baseline-input.json"),"rawSha256":"9"*64,"bytes":9,
++                          "witness":[1],"target":{"head":head,"tree":git("rev-parse","HEAD^{tree}")}}
++                yield types.SimpleNamespace(root=root, repo=repo, git=git, cfg=cfg, head=head, target=target,
++                                            vault=vault, approved=approved, manifest=manifest, spy=spy)
++
++    def product_state(self, host):
++        index = host.repo/".git/index"; st = index.stat()
++        return (host.git("rev-parse","HEAD"), index.read_bytes(), st.st_ino,
++                {p.name:p.read_bytes() for p in Path(host.cfg["configPath"]).parent.iterdir()},
++                host.approved.read_bytes(), host.approved.stat().st_ino)
++
++    def test_candidate_reads_two_whole_samples_without_phase_baseline_or_allowance(self):
++        with self.candidate_host() as host:
++            got = capture_mod._RealReader(host.cfg, contracts, {}).read_candidate(host.head)
++            self.assertEqual((len(host.spy.roots), len(host.spy.metadata), len(host.spy.audits)), (4, 4, 4))
++            self.assertEqual(host.spy.units, [(None, None), (None, None)])        # no N allowance input
++            self.assertEqual(got["receipt"]["target"], host.head)
++            self.assertEqual(got["receipt"]["evidence"], "NATIVE_READ_ONLY_UNREVIEWED")
++            self.assertIs(got["receipt"]["formal"], False)
++            source = got["snapshot"]["source"]
++            self.assertTrue(all(source[k] for k in ("liveCommittedExact","closureExact","observedIndexLiveExact")))
++            self.assertEqual((source["pins"], source["exports"]), (1, len(host.git("ls-files").split())))
++            self.assertIsNone(got["snapshot"]["lease"])
++            self.assertNotIn("SOURCE_LIVE_CLOSURE_DRIFT", got["contract_gaps"])
++
++    def test_candidate_source_facts_are_intrinsic_and_drift_turns_them_false(self):
++        drifts = {
++            "live bytes": lambda h: (h.repo/"runtime.py").write_bytes(b"two\n"),
++            "executable bit": lambda h: (h.repo/"runtime.py").chmod(0o755),
++            "declared bytes": lambda h: h.manifest.write_text(h.manifest.read_text().replace('"bytes": 4','"bytes": 5')),
++            "staged but uncommitted manifest": lambda h: (h.manifest.write_text(h.manifest.read_text()+" "),
++                                                          h.git("add","deploy/vm-runtime-manifest.json")),
++        }
++        for label, drift in drifts.items():
++            with self.subTest(label), self.candidate_host() as host:
++                drift(host)
++                got = capture_mod._RealReader(host.cfg, contracts, {}).read_candidate(host.head)
++                source = got["snapshot"]["source"]
++                self.assertEqual({source[k] for k in ("liveCommittedExact","closureExact","observedIndexLiveExact")},
++                                 {False})
++                self.assertIn("SOURCE_LIVE_CLOSURE_DRIFT", got["contract_gaps"])
++
++    def test_candidate_strict_manifest_and_normal_phase_comparator_unchanged(self):
++        with self.candidate_host() as host:
++            raw = host.manifest.read_text()
++            host.manifest.write_text(raw.replace('{"files"', '{"files": [], "files"', 1))
++            with self.assertRaisesRegex(contracts.Refused, "^RUNTIME_MANIFEST_DUPLICATE$"):
++                capture_mod._RealReader(host.cfg, contracts, {}).read_candidate(host.head)
++            host.manifest.write_text(raw)
++            reader = capture_mod._RealReader(host.cfg, contracts, {"source":{"head":host.head}})
++            rows = reader._git_rows(host.head); mapping = {"runtime.py":hashlib.sha256(b"one\n").hexdigest()}
++            summary = {"manifest":hashlib.sha256(raw.encode()).hexdigest(),"pins":1,"exports":len(rows),
++                       "liveCommittedExact":True,"closureExact":True,"observedIndexLiveExact":True,
++                       "sourceDigest":guard._digest(mapping)}
++            good = reader.read({"source":{"head":host.head,"summary":summary},"lease":None},{})
++            self.assertTrue(good["snapshot"]["source"]["closureExact"])
++            # The normal path still requires the expected phase comparator.
++            wrong = reader.read({"source":{"head":host.head,"summary":{**summary,"exports":999}},"lease":None},{})
++            self.assertFalse(good["snapshot"]["source"] == wrong["snapshot"]["source"])
++            self.assertFalse(wrong["snapshot"]["source"]["closureExact"])
++            self.assertEqual(wrong["receipt"]["target"], host.head)
++
++    def test_candidate_marker_busy_and_race_refuse(self):
++        with self.candidate_host() as host:
++            marker = Path(host.cfg["markerPath"])
++            os.symlink(str(host.root/"missing-target"), marker)               # dangling symlink
++            with self.assertRaisesRegex(contracts.Refused, "^UNOWNED_MARKER_PRESENT$"):
++                capture_mod._RealReader(host.cfg, contracts, {}).read_candidate(host.head)
++            marker.unlink()
++            host.spy.epochs = iter((":1.9", ":1.42"))                         # manager restarted mid-capture
++            with self.assertRaisesRegex(contracts.Refused, "^CAPTURE_RACE$"):
++                capture_mod._RealReader(host.cfg, contracts, {}).read_candidate(host.head)
++            with self.assertRaisesRegex(contracts.Refused, "^CANDIDATE_TARGET_INVALID$"):
++                capture_mod._RealReader(host.cfg, contracts, {}).read_candidate("HEAD")
++
++    def test_candidate_collect_and_seal_writes_only_the_private_unreviewed_sink(self):
++        with self.candidate_host() as host:
++            before = self.product_state(host)
++            collected = capture_mod.collect_candidate(dict(host.cfg), contracts, host.target)
++            self.assertIn(collected["result"], ("COMPLETE", "GAPPED"))
++            public = capture_mod.seal_candidate(dict(host.cfg), contracts, host.target, collected,
++                                                {"closureSha256":"1"*64})
++            self.assertEqual(self.product_state(host), before)
++            files = sorted(p.name for p in (host.vault/"candidates").iterdir())
++            self.assertEqual(files, [public["candidate"]+".capture.json", public["candidate"]+".sidecar.json"])
++            raw = (host.vault/"candidates"/files[0]).read_bytes()
++            document = json.loads(raw)
++            self.assertEqual(set(document), {"snapshot","private_catalog","contract_gaps","receipt","private_observations"})
++            self.assertEqual(document, collected["document"])
++            cap = collector.Capture(**document); guard._validate(guard._capture(cap))
++            self.assertEqual(public["captureSha256"], hashlib.sha256(raw).hexdigest())
++            sidecar = json.loads((host.vault/"candidates"/files[1]).read_bytes())
++            self.assertEqual((sidecar["review"], sidecar["approved"], sidecar["formal"], sidecar["deployAllowed"]),
++                             ("UNREVIEWED", False, False, False))
++            self.assertEqual(sidecar["semanticSha256"], hashlib.sha256(guard._semantic(document).encode()).hexdigest())
++            self.assertEqual(sidecar["input"]["target"], host.target["target"])
++            self.assertEqual(public["review"], "UNREVIEWED")
++            self.assertNotIn("private_catalog", json.dumps(public)); self.assertNotIn(str(host.repo), json.dumps(public))
++            for row in (host.vault/"candidates").iterdir():
++                st = row.lstat(); self.assertEqual((stat.S_IMODE(st.st_mode), st.st_nlink), (0o600, 1))
++
++    def test_candidate_refusal_is_sealed_as_sidecar_only_without_a_fabricated_capture(self):
++        with self.candidate_host() as host:
++            os.symlink(str(host.root/"missing"), host.cfg["markerPath"])
++            collected = capture_mod.collect_candidate(dict(host.cfg), contracts, host.target)
++            self.assertEqual(collected, {"result":"REFUSED","reason":"UNOWNED_MARKER_PRESENT","document":None})
++            public = capture_mod.seal_candidate(dict(host.cfg), contracts, host.target, collected, {})
++            self.assertEqual((public["status"], public["captureSha256"]), ("BLOCKED", None))
++            self.assertEqual(sorted(p.name for p in (host.vault/"candidates").iterdir()),
++                             [public["candidate"]+".sidecar.json"])
++
++    def test_candidate_sink_custody_collision_and_io_failures_refuse(self):
++        def sealed(host):
++            collected = capture_mod.collect_candidate(dict(host.cfg), contracts, host.target)
++            return lambda: capture_mod.seal_candidate(dict(host.cfg), contracts, host.target, collected, {})
++        fixed = bytes.fromhex("00"*16); name = "fb-" + "00"*16 + ".capture.json"
++        cases = {
++            "symlinked namespace": (lambda h: ((h.vault/"candidates").rmdir(), (h.root/"elsewhere").mkdir(mode=0o700),
++                                    os.symlink(str(h.root/"elsewhere"), h.vault/"candidates")), "CANDIDATE_SINK_CUSTODY"),
++            "group-readable namespace": (lambda h: (h.vault/"candidates").chmod(0o750), "CANDIDATE_SINK_CUSTODY"),
++            "not root-owned": (lambda h: mock.patch.object(capture_mod, "_SINK_OWNER", 0).start(), "CANDIDATE_SINK_CUSTODY"),
++            "collision": (lambda h: (h.vault/"candidates"/name).write_bytes(b"x"), "CANDIDATE_SINK_COLLISION"),
++            "dangling symlink at name": (lambda h: os.symlink(str(h.root/"nowhere"), h.vault/"candidates"/name),
++                                         "CANDIDATE_SINK_COLLISION"),
++            "oversize": (lambda h: mock.patch.object(capture_mod, "CANDIDATE_LIMIT", 16).start(), "CANDIDATE_OVERSIZE"),
++            "fsync failure": (lambda h: mock.patch.object(capture_mod.os, "fsync", side_effect=OSError(5, "EIO")).start(),
++                              "CANDIDATE_SINK_WRITE_FAILED"),
++            "readback mismatch": (lambda h: mock.patch.object(capture_mod.os, "pread", return_value=b"x").start(),
++                                  "CANDIDATE_SINK_READBACK"),
++        }
++        for label, (arrange, code) in cases.items():
++            with self.subTest(label), self.candidate_host() as host, \
++                 mock.patch.object(capture_mod.os, "urandom", return_value=fixed):
++                run = sealed(host); before = self.product_state(host)
++                try:
++                    arrange(host)
++                    with self.assertRaisesRegex(contracts.Refused, "^" + code + "$"):
++                        run()
++                finally:
++                    mock.patch.stopall()
++                self.assertEqual(self.product_state(host), before)
++                self.assertFalse(os.path.lexists(host.vault/"candidates"/("fb-" + "00"*16 + ".sidecar.json")))
++
+     def test_audit_gap_is_public_and_clears_both_coverage_claims(self):
+         reader=object.__new__(capture_mod._RealReader)
+         # The mapping itself is intentionally tested without pretending that a
+diff --git a/scripts/friday-operator/test_native_trust.py b/scripts/friday-operator/test_native_trust.py
+index 0ff9c8e..f803040 100644
+--- a/scripts/friday-operator/test_native_trust.py
++++ b/scripts/friday-operator/test_native_trust.py
+@@ -7,6 +7,7 @@ import importlib.util
+ import json
+ import io
+ import os
++import subprocess
+ from pathlib import Path
+ import sys
+ import tarfile
+@@ -553,5 +554,434 @@ class CompleteValidatorTests(unittest.TestCase):
+                     trust._verify_reviews(changed, Path("/SYNTHETIC"), contracts, {}, self.source, digest)
+ 
+ 
++def _sha(raw):
++    return hashlib.sha256(raw if type(raw) is bytes else raw.encode()).hexdigest()
++
++
++class CaptureOnlyReceiverTests(unittest.TestCase):
++    """F2 (design bc90980f…).  SYNTHETIC custody: root ownership of the host
++    file and vault parents is replaced by the fixture's own UID; every other
++    schema, scope and receiver rule is the real code."""
++
++    def setUp(self):
++        self.directory = tempfile.TemporaryDirectory(); self.addCleanup(self.directory.cleanup)
++        root = Path(self.directory.name); self.root = root
++        repo, home, vault = root / "repo", root / "home", root / "vault"
++        repo.mkdir(); home.mkdir(); vault.mkdir(mode=0o700); (vault / "candidates").mkdir(mode=0o700)
++        account = __import__("pwd").getpwuid(os.getuid())
++        self.doc = {"schema": "friday-native-host/v1", "repo": str(repo), "home": str(home),
++            "owner": {"name": account.pw_name, "uid": account.pw_uid, "gid": account.pw_gid},
++            "identity": {"name": "vm", "project": "p", "instanceId": "1"}, "origin": trust.P3_ORIGIN,
++            "shared": {"revision": 1, "stateSha256": "a" * 64},
++            "sharedHelper": {"path": "/opt/shared", "bytes": 1, "sha256": "b" * 64},
++            "peerReceipt": {"path": "/var/peer", "bytes": 1, "sha256": "c" * 64}, "peerMaxAgeSec": 60,
++            "unitDirs": [str(root / "units")], "unitInstallDir": str(root / "units"),
++            "pinFile": str(root / "pins.conf"), "configPath": str(root / "host.json"),
++            "producer": {"path": str(repo / "podcast/.tmp/post-close/producer.lock"), "bytes": 0,
++                         "sha256": _sha(b"")},
++            "markerPath": str(repo / "podcast/data/.production-tick.lock"),
++            "protected": {"p%d" % i: str(i) * 64 for i in range(6)}, "aliases": [], "vaultRoot": str(vault),
++            "releaseRefs": {}}
++        self.files = {}
++        self.write_host()
++        def reader(path, _contracts, *, expected=None):
++            raw = self.files[str(path)]
++            return raw, ("SYNTHETIC", _sha(raw))
++        for item in (mock.patch.object(trust, "_read_regular", reader),
++                     mock.patch.object(trust, "_secure_parents", lambda *a, **k: None),
++                     mock.patch.object(trust, "_CANDIDATE_OWNER", os.getuid())):
++            item.start(); self.addCleanup(item.stop)
++
++    def write_host(self, **changes):
++        self.files[trust.HOST_CONFIG_PATH] = json.dumps({**self.doc, **changes}, sort_keys=True).encode()
++
++    def test_empty_index_only_for_the_distinct_capture_receiver(self):
++        policy = trust.load_capture_host_policy(contracts=contracts)
++        self.assertIs(type(policy), trust._CapturePolicy)
++        self.assertNotIsInstance(policy, trust._Custodied)
++        self.assertEqual(policy._private["policySha256"], guard._digest(trust._policy(self.doc, contracts)))
++        with self.assertRaisesRegex(operator.Refused, "^HOST_RELEASE_REFS_INVALID$"):
++            trust.load_host_config(contracts=contracts)
++
++    def test_capture_receiver_is_refused_by_every_release_consumer(self):
++        policy = trust.load_capture_host_policy(contracts=contracts)
++        plan = plan_data()
++        cases = (("verify_release", lambda: trust.verify_release(policy, "SYNTHETIC-R1", b"{}", contracts=contracts),
++                  "HOST_CONFIG_RECEIVER_REQUIRED"),
++                 ("verify_release reserved id", lambda: trust.verify_release(policy, "__FIRST_BASELINE_CANDIDATE__",
++                  b"{}", contracts=contracts), "HOST_CONFIG_RECEIVER_REQUIRED"),
++                 ("derive_request", lambda: trust.derive_request(plan, plan_file_sha256="a" * 64, release=policy,
++                  contracts=contracts), "VERIFIED_RELEASE_REQUIRED"),
++                 ("TrustedGate", lambda: trust.TrustedGate(policy, contracts, policy), "TRUST_RECEIVER_REQUIRED"),
++                 ("TrustedGate with real release", lambda: trust.TrustedGate(policy, contracts, release_for(plan)),
++                  "TRUST_RECEIVER_REQUIRED"))
++        for label, call, code in cases:
++            with self.subTest(label), self.assertRaisesRegex(operator.Refused, "^" + code + "$"):
++                call()
++        self.assertIsNone(trust.SAFE_ID.fullmatch("__FIRST_BASELINE_CANDIDATE__"))
++        custodied = trust._Custodied(dict(policy)); custodied._private = dict(policy._private)
++        for call in (lambda: trust.recheck_capture_policy(custodied, contracts=contracts),
++                     lambda: trust.first_baseline_input(custodied, contracts=contracts)):
++            with self.assertRaisesRegex(operator.Refused, "^CAPTURE_POLICY_RECEIVER_REQUIRED$"):
++                call()
++
++    def test_candidate_namespace_custody_scope_and_ref_isolation(self):
++        vault = lambda: Path(self.doc["vaultRoot"]); candidates = lambda: vault() / "candidates"
++        ref = lambda path: {"path": str(path), "bytes": 1, "sha256": "d" * 64}
++        for label, arrange, code in (
++                ("missing", lambda: candidates().rmdir(), "CANDIDATE_SINK_NOT_PROVISIONED"),
++                ("symlink", lambda: (candidates().rmdir(), (self.root / "x").mkdir(mode=0o700),
++                                     os.symlink(str(self.root / "x"), candidates())), "CANDIDATE_SINK_CUSTODY"),
++                ("mode", lambda: candidates().chmod(0o750), "CANDIDATE_SINK_CUSTODY"),
++                ("not root", lambda: mock.patch.object(trust, "_CANDIDATE_OWNER", 0).start(), "CANDIDATE_SINK_CUSTODY"),
++                ("unit dir overlap", lambda: self.write_host(unitDirs=[str(candidates() / "u")]),
++                 "CANDIDATE_SCOPE_OVERLAP"),
++                ("release ref into candidates", lambda: self.write_host(releaseRefs={"R1": ref(candidates() / "r.json")}),
++                 "RELEASE_REF_CANDIDATE_NAMESPACE")):
++            with self.subTest(label):
++                self.setUp()
++                arrange()
++                try:
++                    with self.assertRaisesRegex(operator.Refused, "^" + code + "$"):
++                        trust.load_capture_host_policy(contracts=contracts)
++                finally:
++                    mock.patch.stopall()
++        self.setUp(); self.write_host(releaseRefs={"R1": ref(vault() / "candidates/r.json")})
++        with self.assertRaisesRegex(operator.Refused, "^RELEASE_REF_CANDIDATE_NAMESPACE$"):
++            trust.load_host_config(contracts=contracts)
++
++    def test_verify_release_refuses_a_candidate_namespace_baseline_before_reading_it(self):
++        vault = Path(self.doc["vaultRoot"]); plan = plan_data()
++        pdata = trust._plan_data(plan, contracts)
++        envelope = json.dumps({"release": "R1", "plan": {**pdata, "changed_paths": list(pdata["changed_paths"])}},
++                              sort_keys=True).encode()
++        reviewed = b"reviewed plan bytes"
++        pdata2 = dict(pdata, reviewed_plan_sha=_sha(reviewed))
++        envelope = json.dumps({"release": "R1", "plan": {**pdata2, "changed_paths": list(pdata2["changed_paths"])}},
++                              sort_keys=True).encode()
++        memory = {}
++        def put(name, raw):
++            path = str(vault / name); memory[path] = raw
++            return {"path": path, "bytes": len(raw), "sha256": _sha(raw)}
++        doc = {key: None for key in trust.RELEASE_KEYS}
++        doc.update(schema="friday-native-release/v1", id="R1", scope="staging", notBeforeUtc="2000-01-01T00:00:00Z",
++                   notAfterUtc="2999-01-01T00:00:00Z", permitTtlSec=30, planFileSha256=_sha(envelope),
++                   planDigest=guard._digest(pdata2), reviewedPlanRef=put("reviewed.json", reviewed),
++                   baselineRef={"path": str(vault / "candidates/fb-x.capture.json"), "bytes": 2, "sha256": "e" * 64})
++        doc["hostConfigSha256"] = guard._digest(trust._policy({**self.doc, "releaseRefs": {}}, contracts))
++        release_ref = put("release.json", json.dumps(doc, sort_keys=True).encode())
++        self.write_host(releaseRefs={"R1": release_ref})
++        config = trust.load_host_config(contracts=contracts)
++        reads = []
++        def read_ref(ref, _vault, _contracts, observed):
++            reads.append(ref["path"]); return memory[ref["path"]]
++        with mock.patch.object(trust, "_read_ref", read_ref), \
++             self.assertRaisesRegex(operator.Refused, "^BASELINE_CANDIDATE_NOT_APPROVED$"):
++            trust.verify_release(config, "R1", envelope, contracts=contracts)
++        self.assertNotIn(doc["baselineRef"]["path"], reads)
++
++    def git_repo(self):
++        repo = Path(self.doc["repo"])
++        run = lambda *a: subprocess.check_output(("git", "-c", "user.name=t", "-c", "user.email=t@e.invalid", *a),
++                                                 cwd=repo).decode().strip()
++        run("init", "-q"); (repo / "f").write_text("x\n"); run("add", "f"); run("commit", "-qm", "one")
++        return run("rev-parse", "HEAD"), run("rev-parse", "HEAD^{tree}")
++
++    def test_first_baseline_input_is_fixed_strict_and_bound_to_real_local_git_objects(self):
++        head, tree = self.git_repo()
++        path = str(Path(self.doc["vaultRoot"]) / trust.FIRST_BASELINE_INPUT)
++        put = lambda value: self.files.__setitem__(path, value if type(value) is bytes else
++                                                   json.dumps(value).encode())
++        policy = trust.load_capture_host_policy(contracts=contracts)
++        good = {"schema": "friday-native-first-baseline-input/v1", "target": {"head": head, "tree": tree}}
++        # SYNTHETIC: only the pure preflight is stubbed (this container's
++        # /etc/gitconfig carries an lfs filter it correctly refuses); the
++        # fixed rev-parse/ls-tree run for real against the private repo.
++        with mock.patch.object(trust, "_pure_git_preflight", lambda *a: None):
++            put(good); value = trust.first_baseline_input(policy, contracts=contracts)
++            self.assertEqual((value["path"], value["target"]), (path, good["target"]))
++            trust.recheck_first_baseline_input(policy, value, contracts=contracts)
++            put(json.dumps(good) + " ")
++            with self.assertRaisesRegex(operator.Refused, "^FIRST_BASELINE_INPUT_DRIFT$"):
++                trust.recheck_first_baseline_input(policy, value, contracts=contracts)
++            for label, bad, code in (
++                    ("extra key", {**good, "phase": {}}, "FIRST_BASELINE_INPUT_SCHEMA"),
++                    ("schema", {**good, "schema": "v2"}, "FIRST_BASELINE_INPUT_SCHEMA"),
++                    ("short head", {**good, "target": {"head": head[:12], "tree": tree}}, "FIRST_BASELINE_INPUT_SCHEMA"),
++                    ("bool head", {**good, "target": {"head": True, "tree": tree}}, "FIRST_BASELINE_INPUT_SCHEMA"),
++                    ("caller bools", {**good, "target": {**good["target"], "closureExact": True}},
++                     "FIRST_BASELINE_INPUT_SCHEMA"),
++                    ("duplicate key", ('{"schema":"friday-native-first-baseline-input/v1","target":{"head":"%s",'
++                                       '"head":"%s","tree":"%s"}}' % (head, head, tree)).encode(), "DUPLICATE_JSON_KEY"),
++                    ("wrong tree", {**good, "target": {"head": head, "tree": "f" * 40}}, "GIT_TARGET_TREE_MISMATCH"),
++                    ("absent object", {**good, "target": {"head": "e" * 40, "tree": tree}}, "GIT_TARGET_TREE_MISMATCH")):
++                with self.subTest(label):
++                    put(bad)
++                    with self.assertRaisesRegex(operator.Refused, "^" + code + "$"):
++                        trust.first_baseline_input(policy, contracts=contracts)
++
++    def test_capture_policy_recheck_detects_host_index_drift(self):
++        policy = trust.load_capture_host_policy(contracts=contracts)
++        trust.recheck_capture_policy(policy, contracts=contracts)
++        self.write_host(peerMaxAgeSec=61)
++        with self.assertRaisesRegex(operator.Refused, "^HOST_CONFIG_DRIFT$"):
++            trust.recheck_capture_policy(policy, contracts=contracts)
++
++
++SPECIMENS = HERE.parent.parent / "podcast/review/construction-cloud-2026-10-22/raw/f-cloud-specimens"
++SPECIMEN_SHA256 = {
++    "claude-independent-review-created.json": "0761ac15232b4795047ec40104cd73500ced72d2539977b2145097e004053b80",
++    "claude-independent-review-model-readback.json": "1e709e00b9fd7f7943ae265024065bb2dbd4100c621a0db07bd782b08c77bb29",
++    "claude-independent-review-progress.json": "1e779b5fd106d60943aaf2e5d5322b2629492b7a469b87a25ce9cbf6d6ada668",
++    "claude-independent-review-work-order.md": "148a1ad26db805974659d21e164127311074866af90dc222edc4e3651e1220f1",
++    "native-acceptance-sequencing-dispatch.json": "b1f587b9471b628fb4dd48a6dcb5b7474a63a5f1625f6d0d06556679d0e48d70",
++    "claude-cloud-running.json": "85a7a09ddee0b5c0fa93a4fe412b9b6eb09fb0d0cd799c46d57676eb006581fd",
++}
++
++
++class CloudReviewEvidenceTests(unittest.TestCase):
++    """F2b.  Positives here are SYNTHETIC typed receipts in the exact formats
++    root actually observed (CLI 2.1.306); they are not native Cloud proof.
++    The real source-only review specimens must be rejected as release proof."""
++    head, tree = CompleteValidatorTests.head, CompleteValidatorTests.tree
++    ref, row = CompleteValidatorTests.ref, staticmethod(CompleteValidatorTests.row)
++    setUp, tearDown = CompleteValidatorTests.setUp, CompleteValidatorTests.tearDown
++    SESSION = "session_01SYNTHETICREVIEWxx"
++
++    def docs_for(self, subject_sha, digest, round_id, report, raw_ref):
++        brief = ("SYNTHETIC release review brief\nsubjectSha256 %s\nplanDigest %s\nround %s\ntarget %s tree %s\n"
++                 % (subject_sha, digest, round_id, self.head, self.tree))
++        session = self.SESSION
++        raw = self.memory[raw_ref["path"]]
++        return {
++            "argv": ["claude", "--model", "opus", "--cloud", brief],
++            "creation": {"at": "2026-10-22T05:00:00.000000+00:00", "sessionId": session,
++                         "url": "https://claude.ai/code/" + session, "cliVersion": "2.1.306",
++                         "sourceHead": self.head, "briefSha256": _sha(brief), "mode": trust.CLOUD_CREATE_MODE,
++                         "nativeCreated": True, "exit": 0, "terminalSession": 4242, "modelRequested": "opus",
++                         "noLocalInference": True, "sourceAcceptance": False},
++            "message": {"at": "2026-10-22T05:01:00.000000+00:00", "exit": 0, "briefSha256": "7" * 64,
++                        "nativeResponse": {"ok": True, "session_id": session,
++                                           "url": "https://claude.ai/code/" + session + "?from=cli&m=0"},
++                        "noLocalInference": True},
++            "session": {"at": "2026-10-22T05:02:00.000000+00:00", "sessionId": session, "workerStatus": "idle",
++                        "environmentKind": "anthropic_cloud", "sessionContextModel": None,
++                        "lastServedModel": "claude-opus-5-5", "noLocalInference": True},
++            "environment": {"at": "2026-10-22T05:02:30.000000+00:00", "sessionId": session, "status": "active",
++                            "workerStatus": "idle", "environmentKind": "anthropic_cloud",
++                            "lastEventAt": "2026-10-22T05:02:29.000000Z", "requiresActionCount": 0,
++                            "currentBranches": {"": "claude/synthetic-review"}, "taskSummary": None,
++                            "rateLimitStatus": "allowed", "noLocalInference": True},
++            "binding": {"schema": trust.CLOUD_BINDING_SCHEMA, "sessionId": session, "round": round_id,
++                        "target": self.head, "tree": self.tree, "planDigest": digest, "subjectSha256": subject_sha,
++                        "base": "5" * 40, "fullDiffRef": self.ref("full.diff", b"SYNTHETIC full diff"),
++                        "reportBranch": "claude/synthetic-review", "reportCommit": "6" * 40,
++                        "reportPath": "podcast/review/synthetic-release-review.md",
++                        "reportBlob": hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest(),
++                        "report": report, "rawRef": raw_ref, "authorSessions": ["session_014ssXXWA8Muu1wDgc3uyMPS"],
++                        "at": "2026-10-22T05:03:00.000000+00:00"},
++            "launch": {}}
++
++    def reviews(self, mutate=None, raw_docs=None):
++        digest, round_id = "4" * 64, "SYNTHETIC-ROUND"
++        common = {"target": self.head, "tree": self.tree, "planDigest": digest, "round": round_id,
++                  "scope": "operator-release", "origin": "NATIVE"}
++        subject = self.ref("subject", common); subject_sha = _sha(self.memory[subject["path"]])
++        pairs, reports, launchers, raws = [], [], [], []
++        for provider, family in (("codex", "openai"), ("claude", "anthropic")):
++            raw = self.ref(provider + ".raw", (provider + " SYNTHETIC review").encode())
++            report = self.ref(provider + ".report", {**common, "provider": provider, "model_family": family,
++                                                      "status": "ACCEPT", "runAllowed": True, "rawRef": raw})
++            if provider == "codex":
++                launcher = self.ref("codex.launcher", {**common, "provider": provider, "model_family": family,
++                    "exit": 0, "report": report, "rawRef": raw, "argv": ["bash",
++                    "/home/chenkuichen/app/jcv-agent-bridge/scripts/launch-codex.sh", "--local", subject["path"]]})
++            else:
++                docs = self.docs_for(subject_sha, digest, round_id, report, raw)
++                if mutate: mutate(docs, {"codex": pairs[0]})
++                names = {"creationRef": "creation", "messageRef": "message", "sessionRef": "session",
++                         "environmentRef": "environment", "reviewBindingRef": "binding"}
++                cloud = {key: self.ref("cloud." + name, (raw_docs or {}).get(name, docs[name]))
++                         for key, name in names.items()}
++                body = {"schema": trust.CLOUD_LAUNCH_SCHEMA, "provider": "claude", "model_family": "anthropic",
++                        "exit": 0, "round": round_id, "target": self.head, "tree": self.tree, "planDigest": digest,
++                        "report": report, "rawRef": raw, "argv": docs["argv"], "cloudRefs": cloud}
++                body.update(docs["launch"])
++                for key in [k for k, v in docs["launch"].items() if v is KeyError]: body.pop(key)
++                launcher = self.ref("claude.launcher", body)
++            pairs.append({"provider": provider, "report": report, "launcher": launcher, "rawRef": raw})
++            reports.append(report); launchers.append(launcher); raws.append(raw)
++        aggregate = self.ref("aggregate", {**common, "status": "ACCEPT", "runAllowed": True, "reviews": pairs})
++        return {"subjectRef": subject, "aggregateRef": aggregate, "reportRefs": reports, "launcherRefs": launchers,
++                "rawReportRefs": raws, "appDeltaRefs": []}, digest
++
++    def verify(self, reviews, digest):
++        source = {"head": self.head, "tree": self.tree}
++        observed = {}
++        trust._verify_reviews(reviews, Path("/SYNTHETIC"), contracts, observed, source, digest)
++        return observed
++
++    def test_synthetic_typed_cloud_positive_reads_every_cloud_ref(self):
++        reviews, digest = self.reviews()
++        observed = self.verify(reviews, digest)
++        for name in ("creation", "message", "session", "environment", "binding", "full.diff"):
++            self.assertIn("/SYNTHETIC/cloud." + name if name != "full.diff" else "/SYNTHETIC/full.diff", observed)
++        # The other observed readback projection (status route) is also mapped.
++        def status_route(docs, _pairs):
++            docs["environment"] = {"at": "2026-10-22T05:02:30.000000+00:00",
++                "tier": trust.CLOUD_STATUS_TIER, "cliId": self.SESSION, "noLocalInference": True,
++                "credentialsPersistedOrTransferredBetweenHosts": False, "http": 200,
++                "id": "cse_" + self.SESSION.split("_", 1)[1], "status": "active", "workerStatus": "idle",
++                "environmentKind": "anthropic_cloud", "lastEventAt": "2026-10-22T05:02:29.000000Z",
++                "requiresActionCount": 0, "rateLimitStatus": "allowed",
++                "currentBranches": {"": "claude/synthetic-review"}, "taskSummary": None,
++                "contextUsage": {"max_tokens": 1, "used_tokens": 1}}
++        self.memory.clear(); reviews, digest = self.reviews(status_route); self.verify(reviews, digest)
++
++    def test_every_cloud_field_counterexample_refuses(self):
++        def brief_without(field):
++            def mutate(docs, _p):
++                brief = docs["argv"][-1].replace(docs["binding"][field] if field in docs["binding"] else field, "?")
++                docs["argv"][-1] = brief; docs["creation"]["briefSha256"] = _sha(brief)
++            return mutate
++        def setitem(name, key, value):
++            return lambda docs, _p: docs[name].__setitem__(key, value)
++        cases = [
++            ("cli version unmapped", setitem("creation", "cliVersion", "2.1.307"), "CLOUD_CLI_VERSION_UNMAPPED"),
++            ("creation extra field", setitem("creation", "remoteExit", 0), "CLOUD_CREATION_FORMAT_UNMAPPED"),
++            ("not created", setitem("creation", "nativeCreated", False), "CLOUD_CREATION_INVALID"),
++            ("creation exit 1", setitem("creation", "exit", 1), "CLOUD_CREATION_INVALID"),
++            ("creation exit bool", setitem("creation", "exit", False), "CLOUD_CREATION_INVALID"),
++            ("no PTY witness", setitem("creation", "terminalSession", 0), "CLOUD_CREATION_INVALID"),
++            ("wrong url", setitem("creation", "url", "https://claude.ai/code/session_other0000"),
++             "CLOUD_CREATION_INVALID"),
++            ("local mode string", setitem("creation", "mode", "local"), "CLOUD_CREATION_INVALID"),
++            ("print creation", lambda d, _p: d["argv"].insert(1, "--print"), "CLOUD_ARGV_INVALID"),
++            ("local argv in cloud kind", lambda d, _p: d.__setitem__("argv", ["bash",
++             "/home/chenkuichen/app/jcv-agent-bridge/scripts/launch-claude.sh", "--local", "/SYNTHETIC/subject"]),
++             "CLOUD_ARGV_INVALID"),
++            ("model flag mismatch", lambda d, _p: d["argv"].__setitem__(2, "sonnet"), "CLOUD_ARGV_INVALID"),
++            ("brief path not content", lambda d, _p: (d["argv"].__setitem__(-1, "/tmp/brief.md"),
++             d["creation"].__setitem__("briefSha256", _sha("/tmp/brief.md"))), "CLOUD_BRIEF_NOT_CONTENT"),
++            ("brief sha mismatch", setitem("creation", "briefSha256", "8" * 64), "CLOUD_BRIEF_NOT_CONTENT"),
++            ("brief omits planDigest", brief_without("planDigest"), "CLOUD_BRIEF_SUBJECT_UNBOUND"),
++            ("brief omits subject", brief_without("subjectSha256"), "CLOUD_BRIEF_SUBJECT_UNBOUND"),
++            ("brief omits round", brief_without("round"), "CLOUD_BRIEF_SUBJECT_UNBOUND"),
++            ("creation source head", setitem("creation", "sourceHead", "9" * 40), "CLOUD_SUBJECT_MISMATCH"),
++            ("message extra field", setitem("message", "historyApi", True), "CLOUD_MESSAGE_FORMAT_UNMAPPED"),
++            ("message not ok", lambda d, _p: d["message"]["nativeResponse"].__setitem__("ok", False),
++             "CLOUD_MESSAGE_INVALID"),
++            ("message other session", lambda d, _p: d["message"]["nativeResponse"].__setitem__(
++             "session_id", "session_014ssXXWA8Muu1wDgc3uyMPS"), "CLOUD_MESSAGE_INVALID"),
++            ("message exit 1", setitem("message", "exit", 1), "CLOUD_MESSAGE_INVALID"),
++            ("model format", lambda d, _p: d["session"].pop("sessionContextModel"), "CLOUD_SESSION_FORMAT_UNMAPPED"),
++            ("served model unknown", setitem("session", "lastServedModel", None), "CLOUD_SERVED_MODEL_INVALID"),
++            ("requested alias only", setitem("session", "lastServedModel", "opus"), "CLOUD_SERVED_MODEL_INVALID"),
++            ("other family", setitem("session", "lastServedModel", "gpt-5-codex"), "CLOUD_SERVED_MODEL_INVALID"),
++            ("model other session", setitem("session", "sessionId", "session_014ssXXWA8Muu1wDgc3uyMPS"),
++             "CLOUD_SERVED_MODEL_INVALID"),
++            ("model local environment", setitem("session", "environmentKind", "local"), "CLOUD_SERVED_MODEL_INVALID"),
++            ("environment kind", setitem("environment", "environmentKind", "bridge"), "CLOUD_ENVIRONMENT_INVALID"),
++            ("environment other session", setitem("environment", "sessionId", "session_014ssXXWA8Muu1wDgc3uyMPS"),
++             "CLOUD_ENVIRONMENT_FORMAT_UNMAPPED"),
++            ("environment unknown format", setitem("environment", "remoteExit", 0), "CLOUD_ENVIRONMENT_FORMAT_UNMAPPED"),
++            ("message before creation", setitem("message", "at", "2026-10-22T04:59:00+00:00"), "CLOUD_RECEIPT_ORDER"),
++            ("binding before readback", setitem("binding", "at", "2026-10-22T05:02:10+00:00"), "CLOUD_RECEIPT_ORDER"),
++            ("naive timestamp", setitem("session", "at", "2026-10-22T05:02:00"), "CLOUD_RECEIPT_TIME_INVALID"),
++            ("binding schema", setitem("binding", "schema", "v0"), "CLOUD_BINDING_SCHEMA"),
++            ("binding extra", setitem("binding", "workerIdleMeansDone", True), "CLOUD_BINDING_SCHEMA"),
++            ("binding session", setitem("binding", "sessionId", "session_014ssXXWA8Muu1wDgc3uyMPS"),
++             "CLOUD_BINDING_MISMATCH"),
++            ("binding round", setitem("binding", "round", "OTHER"), "CLOUD_BINDING_MISMATCH"),
++            ("binding target", setitem("binding", "target", "9" * 40), "CLOUD_BINDING_MISMATCH"),
++            ("binding tree", setitem("binding", "tree", "9" * 40), "CLOUD_BINDING_MISMATCH"),
++            ("binding plan", setitem("binding", "planDigest", "9" * 64), "CLOUD_BINDING_MISMATCH"),
++            ("binding base equals target", setitem("binding", "base", "1" * 40), "CLOUD_BINDING_MISMATCH"),
++            ("delivered blob is not the raw report", setitem("binding", "reportBlob", "0" * 40),
++             "CLOUD_BINDING_MISMATCH"),
++            ("branch not the session's", setitem("binding", "reportBranch", "main"), "CLOUD_BINDING_MISMATCH"),
++            ("report swapped to codex", lambda d, p: d["binding"].__setitem__("report", p["codex"]["report"]),
++             "CLOUD_BINDING_MISMATCH"),
++            ("unsafe report path", setitem("binding", "reportPath", "../x"), "UNSAFE_RELATIVE_PATH"),
++            ("author self review", setitem("binding", "authorSessions", [CloudReviewEvidenceTests.SESSION]),
++             "CLOUD_AUTHOR_SELF_REVIEW"),
++            ("no author list", setitem("binding", "authorSessions", []), "CLOUD_AUTHOR_SELF_REVIEW"),
++            ("launch exit", setitem("launch", "exit", 1), "CLOUD_LAUNCH_SCHEMA"),
++            ("launch round", setitem("launch", "round", "OTHER"), "CLOUD_LAUNCH_SCHEMA"),
++            ("launch extra", setitem("launch", "remoteJobExit", 0), "CLOUD_LAUNCH_SCHEMA"),
++            ("unknown cloud schema", setitem("launch", "schema", "friday-native-cloud-review-launch/v2"),
++             "REVIEW_LAUNCHER_INVALID"),
++            ("cloud keys without discriminator", setitem("launch", "schema", KeyError), "REVIEW_LAUNCHER_INVALID"),
++        ]
++        for label, mutate, code in cases:
++            with self.subTest(label):
++                self.memory.clear(); reviews, digest = self.reviews(mutate)
++                with self.assertRaisesRegex(operator.Refused, "^" + code + "$"):
++                    self.verify(reviews, digest)
++
++    def test_cloud_refs_index_must_be_complete_and_distinct(self):
++        for label, change in (("missing binding", lambda c: c.pop("reviewBindingRef")),
++                              ("duplicated receipt", lambda c: c.__setitem__("messageRef", c["creationRef"]))):
++            with self.subTest(label):
++                self.memory.clear(); reviews, digest = self.reviews()
++                ref = reviews["launcherRefs"][1]; body = json.loads(self.memory[ref["path"]])
++                change(body["cloudRefs"]); raw = json.dumps(body, sort_keys=True).encode()
++                self.memory[ref["path"]] = raw; ref.update(bytes=len(raw), sha256=_sha(raw))
++                aggregate = json.loads(self.memory[reviews["aggregateRef"]["path"]])
++                aggregate["reviews"][1]["launcher"] = ref
++                araw = json.dumps(aggregate, sort_keys=True).encode()
++                self.memory[reviews["aggregateRef"]["path"]] = araw
++                reviews["aggregateRef"].update(bytes=len(araw), sha256=_sha(araw))
++                with self.assertRaisesRegex(operator.Refused, "^CLOUD_REFS_SCHEMA$"):
++                    self.verify(reviews, digest)
++
++    def test_cloud_branch_is_claude_only(self):
++        self.memory.clear(); reviews, digest = self.reviews()
++        ref = reviews["launcherRefs"][0]; body = json.loads(self.memory[ref["path"]])
++        body["schema"] = trust.CLOUD_LAUNCH_SCHEMA; raw = json.dumps(body, sort_keys=True).encode()
++        self.memory[ref["path"]] = raw; ref.update(bytes=len(raw), sha256=_sha(raw))
++        aggregate = json.loads(self.memory[reviews["aggregateRef"]["path"]]); aggregate["reviews"][0]["launcher"] = ref
++        araw = json.dumps(aggregate, sort_keys=True).encode()
++        self.memory[reviews["aggregateRef"]["path"]] = araw; reviews["aggregateRef"].update(bytes=len(araw), sha256=_sha(araw))
++        with self.assertRaisesRegex(operator.Refused, "^REVIEW_LAUNCHER_INVALID$"):
++            self.verify(reviews, digest)
++
++    def test_actual_source_only_review_specimens_are_rejected_as_release_proof(self):
++        raw = {}
++        for name, digest in SPECIMEN_SHA256.items():
++            raw[name] = (SPECIMENS / name).read_bytes()
++            self.assertEqual(_sha(raw[name]), digest, name)                    # byte-exact root evidence
++        brief = raw["claude-independent-review-work-order.md"].decode("utf-8")
++        actual = {"creation": raw["claude-independent-review-created.json"],
++                  "session": raw["claude-independent-review-model-readback.json"],
++                  "environment": raw["claude-independent-review-progress.json"],
++                  "message": raw["native-acceptance-sequencing-dispatch.json"]}
++        created = json.loads(actual["creation"])
++        def real_argv(docs, _pairs):
++            docs["argv"] = ["claude", "--model", "opus", "--cloud", brief]       # claude-independent-review-tty.py
++            docs["binding"]["sessionId"] = created["sessionId"]
++        # Every real receipt individually normalises; the actual brief was a
++        # SOURCE-ONLY review that never named this release subject or plan.
++        reviews, digest = self.reviews(real_argv, raw_docs=actual)
++        self.assertEqual(_sha(brief), created["briefSha256"])
++        with self.assertRaisesRegex(operator.Refused, "^CLOUD_BRIEF_SUBJECT_UNBOUND$"):
++            self.verify(reviews, digest)
++        # Each actual receipt format individually maps to its normaliser ...
++        session = created["sessionId"]
++        model = json.loads(actual["session"]); message = json.loads(actual["message"])
++        self.assertEqual(set(created), trust._CREATION_KEYS); self.assertEqual(set(model), trust._MODEL_KEYS)
++        self.assertEqual(set(message), trust._MESSAGE_KEYS)
++        self.assertEqual((model["sessionId"], message["nativeResponse"]["session_id"]), (session, session))
++        self.assertIsNotNone(trust._SERVED_CLAUDE.fullmatch(model["lastServedModel"]))
++        trust._environment(json.loads(actual["environment"]), session, contracts)
++        running = json.loads(raw["claude-cloud-running.json"])                  # status-route projection
++        trust._environment(running, running["cliId"], contracts)
++        # ... but the status-route readback is the AUTHOR implementer session,
++        # never evidence for the created reviewer session.
++        with self.assertRaisesRegex(operator.Refused, "^CLOUD_ENVIRONMENT_INVALID$"):
++            trust._environment(running, session, contracts)
++        self.assertNotIn("planDigest", brief); self.assertNotIn("operator-release", brief)
++
++
+ if __name__ == "__main__":
+     unittest.main(verbosity=2)

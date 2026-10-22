@@ -4,6 +4,10 @@
 **10/22 開發機已清除約6.33GB可重建快取／閒置checkout，並啟用每六小時自動清理。** 清理後系統碟約29GiB（88%）；12:19自然掃描時資料碟約15.9GiB，容量告警仍在，逐筆搬移空間保護及真實失敗回報保持。[清理報告](dev-storage-20261022/report.md)、[原生收據](dev-storage-20261022/receipt.json)。稿件、工單與驗收原件保留；原施工照常持續。
 
 <!-- R2-B1B2-RESUME-20261022-BEGIN -->
+13:00 F1–F3 checkpoint `446acef` 已取入隔離 WIP：root 獨立跑 capture40／trust37／adapter28，全部 PASS、0skip，六個 production source 前後相同；[測試原件](r2-b1b2-20261022/F1-checkpoint-root-receipt.json)。root 另用原、新真正 `_verify_reviews` consumer 重現舊版合法 local schema 被新版誤當 Cloud 而拒絕，[同點原件](r2-b1b2-20261022/local-launch-schema-probe.json)已交原作者窄修。Pi 與另一個 Claude Cloud session 正獨立審 exact066→446；新四檔 source 尚未接受／重pin，完整最終矩陣仍待最後版本凍結，工程持續中。
+
+測試機第二次改走既有允許的開發機直連，唯讀 SSH 成功：`jcv-podcast@friday-cards-deadline.service` 真 GetUnit 回「尚未載入」，三個路徑都無 N timer 檔；[唯讀窗口原件](r2-b1b2-20261022/staging-m1-direct-window-receipt.json)。因此尚無 loaded Environment pins，仍是原生驗收缺項，未用盤上 pins 或 Load／Ref getter 取代。已實際關機讀回 [TERMINATED](r2-b1b2-20261022/staging-m1-direct-final-terminated.json)，並用 metadata fingerprint CAS [只移除本窗口公鑰](r2-b1b2-20261022/staging-m1-direct-key-cleanup.json)，其他 metadata／SSH entries 保全、臨時私鑰目錄消失。沒有部署或 native apply，首次 IAP 路徑失敗原件保留。
+
 12:45 B4 `066f92a` 已由root、[Pi](r2-b1b2-20261022/pi-B4/review.md)及[獨立Claude](../construction-cloud-2026-10-22/independent-B4-review.md)窄接受：transaction原FD fdinfo核對 `9c4e919e…`、retirement fixture兩檔測試；root owned6／transaction31／backup2全通、sourceStable，dev未重跑12proc壓測。[本機原件](r2-b1b2-20261022/B4-root-receipt.json)、[重新pin與36／507閉包](r2-b1b2-20261022/B4-pins-receipt.json)。F1–F4首次基準候選與真Cloud release proof正依[Pi已接受設計](r2-b1b2-20261022/pi-first-baseline-design/design-review.md)由同Cloud實作，不以source-only接受冒release-plan批准。
 
 測試機M1唯讀窗口因SSH banner逾時，未取得manager／loaded-pins觀察；關機等待曾超時而讀到STOPPING的原件保留，後續已真讀回[TERMINATED](r2-b1b2-20261022/staging-m1-final-terminated.json)。[本次唯一臨時SSH公鑰已用fingerprint CAS移除](r2-b1b2-20261022/staging-m1-key-cleanup.json)，其他SSH entries與metadata保持；未部署或跑原生apply。首次採集工程繼續，native M1／D1仍待環境可讀與真正完整Capture，不推論正式baseline無效。
