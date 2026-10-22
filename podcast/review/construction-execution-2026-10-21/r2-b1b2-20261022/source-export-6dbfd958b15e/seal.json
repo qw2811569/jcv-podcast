@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-22T12:15:15.314281+00:00",
+  "head": "6dbfd958b15e9caa116cb55dcdbc94f8466c13f2",
+  "tree": "d335096b9ef9245b5066b49448a28c6843c3de61",
+  "rows": 7413,
+  "uncompressedBytes": 821238692,
+  "rowsSha256": "69ebe72a75622a58bb6f4ed31de8daa095ae237d076bdc7187117577ad37ad42",
+  "archive": {
+    "path": "/home/chenkuichen/app/jcv-podcast/.tmp/p3-native-staging-6dbfd958b15e/source.tar.gz",
+    "bytes": 286077986,
+    "sha256": "c76e12442f107eda741123449f4a6417e92669ce740edc42bb762aa84741485b"
+  },
+  "seconds": 35.107,
+  "scope": "actual frozen Git source export/archive; not a CI witness or native installation",
+  "frozenBranchWritten": false
+}

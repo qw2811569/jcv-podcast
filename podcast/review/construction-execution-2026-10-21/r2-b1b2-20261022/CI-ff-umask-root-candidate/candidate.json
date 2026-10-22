@@ -1,0 +1,22 @@
+{
+  "at": "2026-10-22T13:03:04.553759+00:00",
+  "base": "6dbfd958b15e9caa116cb55dcdbc94f8466c13f2",
+  "privateTree": "/home/chenkuichen/app/jcv-podcast/.tmp/ci-ff-umask-format-root-20261022",
+  "sourceFiles": [
+    {
+      "path": ".github/workflows/friday-operator-ci.yml",
+      "beforeSha256": "813bbd90be5cf48c9df08f4bdb2562d3ffe4a1ddf969fdc3822d7418ecec1618",
+      "afterSha256": "311807dcbbf0ad55daa74a284cea81da1d6ce466ca105f501177057706098c94"
+    },
+    {
+      "path": "scripts/friday-operator/test_native_trust.py",
+      "beforeSha256": "f33f5bd33e3210079286116ce05dab5ab5fdfa3be260f649c36f5b9f2b17ec8e",
+      "afterSha256": "2acf7986e87103acc6c9b2432ea9cb4adf1182a940c3ca6e43c6a00777b58339"
+    }
+  ],
+  "scope": "five workflow blocks and exact two F4 format expectations only; no functional assertion removed",
+  "native6Source28Closure36Runtime507OrServiceChanged": false,
+  "originalNativeTests": "19 byte exact; only NativeTrust F4 workflow format aligned, 51 cases retained",
+  "WTChanged": false,
+  "accepted": false
+}

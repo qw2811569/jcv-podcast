@@ -1,0 +1,69 @@
+diff --git a/.github/workflows/friday-operator-ci.yml b/.github/workflows/friday-operator-ci.yml
+index 35bd7db..22e1444 100644
+--- a/.github/workflows/friday-operator-ci.yml
++++ b/.github/workflows/friday-operator-ci.yml
+@@ -201,17 +201,27 @@ jobs:
+       - name: Native bounded backup streaming contracts
+         run: python3 -I -B scripts/friday-operator/test_native_backup_streaming.py
+       - name: Native canonical fast-forward contracts
+-        run: python3 -I -B scripts/friday-operator/test_native_ff_canonical.py
++        run: |
++          umask 0022
++          python3 -I -B scripts/friday-operator/test_native_ff_canonical.py
+       - name: Native Git metadata fast-forward contracts
+-        run: python3 -I -B scripts/friday-operator/test_native_git_ff.py
++        run: |
++          umask 0022
++          python3 -I -B scripts/friday-operator/test_native_git_ff.py
+       - name: Native owned Git metadata undo contracts
+-        run: python3 -I -B scripts/friday-operator/test_native_git_undo.py
++        run: |
++          umask 0022
++          python3 -I -B scripts/friday-operator/test_native_git_undo.py
+       - name: Native marker and Git race contracts
+         run: python3 -I -B scripts/friday-operator/test_native_marker_git.py
+       - name: Native canonical restore contracts
+-        run: python3 -I -B scripts/friday-operator/test_native_restore_canonical.py
++        run: |
++          umask 0022
++          python3 -I -B scripts/friday-operator/test_native_restore_canonical.py
+       - name: Native full typed restore and primitive boundary contracts
+-        run: python3 -I -B scripts/friday-operator/test_native_typed_restore_canonical.py
++        run: |
++          umask 0022
++          python3 -I -B scripts/friday-operator/test_native_typed_restore_canonical.py
+       - name: Actual checkout and complete source tree
+         env:
+           P3_CHECK_RUN_ID: ${{ job.check_run_id }}
+diff --git a/scripts/friday-operator/test_native_trust.py b/scripts/friday-operator/test_native_trust.py
+index 9ac9637..4b309af 100644
+--- a/scripts/friday-operator/test_native_trust.py
++++ b/scripts/friday-operator/test_native_trust.py
+@@ -715,8 +715,15 @@ class CompleteValidatorTests(unittest.TestCase):
+                          {"python3 -I -B scripts/friday-operator/test_native_%s.py" % n for n in NATIVE_CI_SUITES})
+         raw = self.workflows[1]
+         self.assertIn(b"timeout-minutes: 45", raw)          # five minutes remain in the 50-minute runner
++        # Suites whose private Git fixtures need a 0644 index under the runner's
++        # UMask=0077 run as an exact block: umask 0022, then the original command.
++        umask_blocks = ("ff_canonical", "git_ff", "git_undo", "restore_canonical", "typed_restore_canonical")
+         for name in NATIVE_CI_SUITES[6:]:
+-            self.assertIn(("run: python3 -I -B scripts/friday-operator/test_native_%s.py" % name).encode(), raw)
++            if name in umask_blocks:
++                self.assertIn(("run: |\n          umask 0022\n"
++                               "          python3 -I -B scripts/friday-operator/test_native_%s.py\n" % name).encode(), raw)
++            else:
++                self.assertIn(("run: python3 -I -B scripts/friday-operator/test_native_%s.py" % name).encode(), raw)
+         self.verify_ci(self.ci_fixture())
+ 
+     def test_f4_missing_new_suite_in_log_required_list_or_workflow_refuses(self):
+@@ -743,7 +750,9 @@ class CompleteValidatorTests(unittest.TestCase):
+                     self.verify_ci(ci)
+         original = self.workflows[1]
+         step = (b"      - name: Native full typed restore and primitive boundary contracts\n"
+-                b"        run: python3 -I -B scripts/friday-operator/test_native_typed_restore_canonical.py\n")
++                b"        run: |\n"
++                b"          umask 0022\n"
++                b"          python3 -I -B scripts/friday-operator/test_native_typed_restore_canonical.py\n")
+         self.assertIn(step, original)
+         try:
+             self.use_operator_workflow(original.replace(step, b""))

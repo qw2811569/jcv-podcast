@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-22T12:30:30.099713+00:00",
+  "id": "3948745368206475401",
+  "name": "jcv-staging",
+  "status": "TERMINATED",
+  "machineType": "https://www.googleapis.com/compute/v1/projects/jcv-code-dev-20261005/zones/asia-east1-b/machineTypes/e2-standard-4",
+  "zone": "https://www.googleapis.com/compute/v1/projects/jcv-code-dev-20261005/zones/asia-east1-b",
+  "metadataFingerprint": "IaGaKbkKdG0=",
+  "lastStartTimestamp": "2026-10-21T21:49:16.933-07:00",
+  "lastStopTimestamp": "2026-10-21T21:50:54.854-07:00",
+  "operation": "readonly describe; no staging mutation"
+}

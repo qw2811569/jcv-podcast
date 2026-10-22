@@ -1,0 +1,40 @@
+diff --git a/.github/workflows/friday-operator-ci.yml b/.github/workflows/friday-operator-ci.yml
+index 35bd7db..de048e5 100644
+--- a/.github/workflows/friday-operator-ci.yml
++++ b/.github/workflows/friday-operator-ci.yml
+@@ -201,17 +201,29 @@ jobs:
+       - name: Native bounded backup streaming contracts
+         run: python3 -I -B scripts/friday-operator/test_native_backup_streaming.py
+       - name: Native canonical fast-forward contracts
+-        run: python3 -I -B scripts/friday-operator/test_native_ff_canonical.py
++        run: |
++          umask 0022
++          python3 -I -B scripts/friday-operator/test_native_ff_canonical.py
+       - name: Native Git metadata fast-forward contracts
+-        run: python3 -I -B scripts/friday-operator/test_native_git_ff.py
++        run: |
++          umask 0022
++          python3 -I -B scripts/friday-operator/test_native_git_ff.py
+       - name: Native owned Git metadata undo contracts
+-        run: python3 -I -B scripts/friday-operator/test_native_git_undo.py
++        run: |
++          umask 0022
++          python3 -I -B scripts/friday-operator/test_native_git_undo.py
+       - name: Native marker and Git race contracts
+-        run: python3 -I -B scripts/friday-operator/test_native_marker_git.py
++        run: |
++          umask 0022
++          python3 -I -B scripts/friday-operator/test_native_marker_git.py
+       - name: Native canonical restore contracts
+-        run: python3 -I -B scripts/friday-operator/test_native_restore_canonical.py
++        run: |
++          umask 0022
++          python3 -I -B scripts/friday-operator/test_native_restore_canonical.py
+       - name: Native full typed restore and primitive boundary contracts
+-        run: python3 -I -B scripts/friday-operator/test_native_typed_restore_canonical.py
++        run: |
++          umask 0022
++          python3 -I -B scripts/friday-operator/test_native_typed_restore_canonical.py
+       - name: Actual checkout and complete source tree
+         env:
+           P3_CHECK_RUN_ID: ${{ job.check_run_id }}

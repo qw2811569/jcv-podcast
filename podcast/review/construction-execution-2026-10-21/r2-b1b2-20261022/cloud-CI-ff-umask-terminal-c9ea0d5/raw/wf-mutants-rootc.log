@@ -1,0 +1,6 @@
+ff block dropped to one-line | exit 1 ['Ran 51 tests in 0.487s', 'FAILED (failures=1)']
+restore block dropped to one-line | exit 1 ['Ran 51 tests in 0.468s', 'FAILED (failures=1)']
+typed block dropped to one-line | exit 1 ['Ran 51 tests in 0.486s', 'FAILED (failures=2)']
+marker_git turned into block | exit 1 ['Ran 51 tests in 0.518s', 'FAILED (failures=1)']
+git_ff umask 0002 | exit 1 ['Ran 51 tests in 0.510s', 'FAILED (failures=1)']
+ff command suffix appended | exit 0 ['Ran 51 tests in 0.632s', 'OK']

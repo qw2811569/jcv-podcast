@@ -1,0 +1,321 @@
+{
+  "at": "2026-10-22T12:58:08.040937+00:00",
+  "head": "78913846a791debd43665072bea7a4a8bd2ef14c",
+  "files": [
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/CI-ff-fixture-umask-report.md",
+      "bytes": 5708,
+      "sha256": "317b3eefe427dfe7cfc4b3f768d6a079399235fc488edebce64531e1b1544eb5"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/SHA256SUMS",
+      "bytes": 6127,
+      "sha256": "a95cb8b8a6d823e1094fb69c28be5fc958bb12fe844bfdc09ba5fb0b4fafd71f"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/after/.github/workflows/friday-operator-ci.yml",
+      "bytes": 13251,
+      "sha256": "99654723007c9d4b25d2e25ef90ed46fd49850bb1f82a494d749d7639f242dbf"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/before/.github/workflows/friday-operator-ci.yml",
+      "bytes": 13053,
+      "sha256": "813bbd90be5cf48c9df08f4bdb2562d3ffe4a1ddf969fdc3822d7418ecec1618"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/bodies/ff_canonical.block.sh",
+      "bytes": 77,
+      "sha256": "bee790fe47b1c8ad6cadc13b6c726a074b4410eabf5ec6d5323090762cdcf2c8"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/bodies/ff_canonical.orig.sh",
+      "bytes": 66,
+      "sha256": "20b433ced1f37bafb4944e031ffd16fdad78dbb64fed0f53459affbcf347b73f"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/bodies/git_ff.block.sh",
+      "bytes": 71,
+      "sha256": "40e0ae1bd49085ddadc5b29cb67533512d80d2b2dde28cf757df3ab14b090ade"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/bodies/git_ff.orig.sh",
+      "bytes": 60,
+      "sha256": "68c969109af882448b7d00a931062778ed35c5a632a48fdcba3724a91f13ce60"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/bodies/git_undo.block.sh",
+      "bytes": 73,
+      "sha256": "27ead38579a6b235ae2bc1baac13b3674dc84542121b10e3d1706b0939324557"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/bodies/git_undo.orig.sh",
+      "bytes": 62,
+      "sha256": "fa7bc52a542cb8f48d6c1d951a684a4cba3d0b6a1aeaeecbe6eecb80f97b83f3"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/bodies/marker_git.block.sh",
+      "bytes": 75,
+      "sha256": "9303e10366465438161cf8c63663babf5d7a54dd564dbf88e137e964ab9a8e41"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/bodies/marker_git.orig.sh",
+      "bytes": 64,
+      "sha256": "ccd3c81c46854c480dc5b5065eb8e99b9a0250ef5009244c75eef51930086568"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/bodies/restore_canonical.block.sh",
+      "bytes": 82,
+      "sha256": "2fb2dc85a248248717c08a52389734fd8296c8df094f86853f063dae4765092e"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/bodies/restore_canonical.orig.sh",
+      "bytes": 71,
+      "sha256": "ecd8a4e48a024c69b9fd132b3c85f38671d9e08fce0e1684cbdbbd7682eabd18"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/bodies/typed_restore_canonical.block.sh",
+      "bytes": 88,
+      "sha256": "dc28a85812a4b5e26b90c1db496e0305753b088477ce49b8bdcdf1705d68ea32"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/bodies/typed_restore_canonical.orig.sh",
+      "bytes": 77,
+      "sha256": "277e6a347078eaf4f5d91131720eab35f86852e85db0811c66a09b2206ac53d1"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/guard-after.log",
+      "bytes": 107,
+      "sha256": "203e8d11dc9529763cb172c4d4acdffe3b67db7d123ed6f2223ef9c377a8923b"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/guard-before.log",
+      "bytes": 107,
+      "sha256": "ca76ae23d74a4f8311220fb98bf9133410292fe2127b0b3238e002043c23db77"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suite.sh",
+      "bytes": 981,
+      "sha256": "bc3660449c6eb986b348240e0bcab3373062242df39573a6a04650f8ac7ef802"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/ff-0077-block/argv.txt",
+      "bytes": 251,
+      "sha256": "912c8385766f796066e253ba326b93374e18b9e5ecc35e5251f6517588288681"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/ff-0077-block/body.sh",
+      "bytes": 77,
+      "sha256": "bee790fe47b1c8ad6cadc13b6c726a074b4410eabf5ec6d5323090762cdcf2c8"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/ff-0077-block/combined.log",
+      "bytes": 776,
+      "sha256": "09a907f318a8c5d9484f0f33e937f97c11dd475c826d43d5594fb14aa4ed28be"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/ff-0077-block/result.txt",
+      "bytes": 27,
+      "sha256": "b5863909cab0917c0310734df33e7a54be7f4e3f52bf2e1250e6ce0bf536110a"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/ff-0077-orig/argv.txt",
+      "bytes": 251,
+      "sha256": "912c8385766f796066e253ba326b93374e18b9e5ecc35e5251f6517588288681"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/ff-0077-orig/body.sh",
+      "bytes": 66,
+      "sha256": "20b433ced1f37bafb4944e031ffd16fdad78dbb64fed0f53459affbcf347b73f"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/ff-0077-orig/combined.log",
+      "bytes": 3672,
+      "sha256": "9fa269ddca0c4b974ea3ddc478b0dcd7b2f75f74bae5e2fcd3b1e6a4e5238246"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/ff-0077-orig/result.txt",
+      "bytes": 26,
+      "sha256": "31dab3b0d5c0b87d0a895a1e12243d2f5940cba30df33cf0cf07dd91df6e0ea1"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/git_ff-0077-block/argv.txt",
+      "bytes": 251,
+      "sha256": "912c8385766f796066e253ba326b93374e18b9e5ecc35e5251f6517588288681"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/git_ff-0077-block/body.sh",
+      "bytes": 71,
+      "sha256": "40e0ae1bd49085ddadc5b29cb67533512d80d2b2dde28cf757df3ab14b090ade"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/git_ff-0077-block/combined.log",
+      "bytes": 1732,
+      "sha256": "26ab7ad10e463d73857a8a859b798f1a47d6f6c53bbb6980a23261ce76734906"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/git_ff-0077-block/result.txt",
+      "bytes": 27,
+      "sha256": "8461ef2c31240fb37df05a70ef6a6233e0c85c74c5eb8b7f38e25948ab3a6c18"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/git_ff-0077-orig/argv.txt",
+      "bytes": 251,
+      "sha256": "912c8385766f796066e253ba326b93374e18b9e5ecc35e5251f6517588288681"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/git_ff-0077-orig/body.sh",
+      "bytes": 60,
+      "sha256": "68c969109af882448b7d00a931062778ed35c5a632a48fdcba3724a91f13ce60"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/git_ff-0077-orig/combined.log",
+      "bytes": 12387,
+      "sha256": "ebdf980dc5eef777b63cb81324d5c57274fb01d16a0af47a5f8c0551e4469f8e"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/git_ff-0077-orig/result.txt",
+      "bytes": 27,
+      "sha256": "bb6c98ff9a99fffcd97fde953e59207ac9a3b7f57f994e99f7f4fad345bcddd6"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/git_undo-0077-block/argv.txt",
+      "bytes": 251,
+      "sha256": "912c8385766f796066e253ba326b93374e18b9e5ecc35e5251f6517588288681"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/git_undo-0077-block/body.sh",
+      "bytes": 73,
+      "sha256": "27ead38579a6b235ae2bc1baac13b3674dc84542121b10e3d1706b0939324557"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/git_undo-0077-block/combined.log",
+      "bytes": 800,
+      "sha256": "3e221cca1ca4034d6e4a08d9f428bd94f321ac5881341a8e33469cf45886154a"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/git_undo-0077-block/result.txt",
+      "bytes": 27,
+      "sha256": "438e1b9bf8f2fcfa7bc043ebbb0de1bf88922e1bf8b8edbddca74eceb15170c0"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/git_undo-0077-orig/argv.txt",
+      "bytes": 251,
+      "sha256": "912c8385766f796066e253ba326b93374e18b9e5ecc35e5251f6517588288681"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/git_undo-0077-orig/body.sh",
+      "bytes": 62,
+      "sha256": "fa7bc52a542cb8f48d6c1d951a684a4cba3d0b6a1aeaeecbe6eecb80f97b83f3"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/git_undo-0077-orig/combined.log",
+      "bytes": 5102,
+      "sha256": "661eac82e9c70c6c8b8c7e6cf8426061fd1314a31f26d93b9afb35018a1f94a5"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/git_undo-0077-orig/result.txt",
+      "bytes": 26,
+      "sha256": "bb691d0ae039eabdab0eef5d55bec7f35a4cfd37611f99279261e7a3509154ea"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/marker_git-0077-block/argv.txt",
+      "bytes": 251,
+      "sha256": "912c8385766f796066e253ba326b93374e18b9e5ecc35e5251f6517588288681"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/marker_git-0077-block/body.sh",
+      "bytes": 75,
+      "sha256": "9303e10366465438161cf8c63663babf5d7a54dd564dbf88e137e964ab9a8e41"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/marker_git-0077-block/combined.log",
+      "bytes": 1051,
+      "sha256": "c49b575c230f7ba9c00b1dd6132491eb356e2ed519a2928a941d068e4420e9db"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/marker_git-0077-block/result.txt",
+      "bytes": 26,
+      "sha256": "9f2636f8ea6d5a1f08563bfde68d28090c45045a19ea08cc428f48ddadac2dbf"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/marker_git-0077-orig/argv.txt",
+      "bytes": 251,
+      "sha256": "912c8385766f796066e253ba326b93374e18b9e5ecc35e5251f6517588288681"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/marker_git-0077-orig/body.sh",
+      "bytes": 64,
+      "sha256": "ccd3c81c46854c480dc5b5065eb8e99b9a0250ef5009244c75eef51930086568"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/marker_git-0077-orig/combined.log",
+      "bytes": 1051,
+      "sha256": "e044bb7230c3cad10fb6662bb7ceb27806526543acdd470c9d284672a6b0ce85"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/marker_git-0077-orig/result.txt",
+      "bytes": 26,
+      "sha256": "99f39f4f1a20b781c619a06084f33ec9b760e893c673d5a6a1273cc87d3a1134"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/restore_canonical-0077-block/argv.txt",
+      "bytes": 251,
+      "sha256": "912c8385766f796066e253ba326b93374e18b9e5ecc35e5251f6517588288681"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/restore_canonical-0077-block/body.sh",
+      "bytes": 82,
+      "sha256": "2fb2dc85a248248717c08a52389734fd8296c8df094f86853f063dae4765092e"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/restore_canonical-0077-block/combined.log",
+      "bytes": 4102,
+      "sha256": "0ef064c2029824085615a49ad525af4eddf5d79fc3f5a1c172601d2e8a68dfaf"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/restore_canonical-0077-block/result.txt",
+      "bytes": 28,
+      "sha256": "8ab9c9bef603ef536044d9ed5c31aed8f8576b90ebeac058eb8cc4f0626b7046"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/restore_canonical-0077-orig/argv.txt",
+      "bytes": 251,
+      "sha256": "912c8385766f796066e253ba326b93374e18b9e5ecc35e5251f6517588288681"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/restore_canonical-0077-orig/body.sh",
+      "bytes": 71,
+      "sha256": "ecd8a4e48a024c69b9fd132b3c85f38671d9e08fce0e1684cbdbbd7682eabd18"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/restore_canonical-0077-orig/combined.log",
+      "bytes": 13910,
+      "sha256": "858048f13c7ebd735f291e228a00b6d72e548da9753e46c4019e63b168336ba8"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/suites/restore_canonical-0077-orig/result.txt",
+      "bytes": 28,
+      "sha256": "fe5def184e69b7f322166bcf72d44249d9357a460d6064836da8167d5467c9da"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/trust-after.log",
+      "bytes": 36129,
+      "sha256": "f0ba12ed2f80d1fcff1f2e86796c43da4068bf209f6fc5c24f7ede2b65656916"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/trust-before.log",
+      "bytes": 7520,
+      "sha256": "45c269473b4cc4ae768f2742014edce276fd4aa37dd3687b35cc3414e19db135"
+    },
+    {
+      "path": "podcast/review/construction-cloud-2026-10-22/raw/ci-ff-fixture-umask/workflow-six-blocks-vs-6db.patch",
+      "bytes": 2035,
+      "sha256": "2acc60417bb6323f4f02619bf102e4af7390bef05989bfc9e26be8dfef24d802"
+    }
+  ],
+  "checksumsVerified": true,
+  "fullDiffSha256": "e9c5e3c20b9af6578e5af325d53467b95af74c47f1c862083dbcd064774f80f4",
+  "disposition": "NOT_ACCEPTED_SIX_BLOCKS_CAUSE_ORIGINAL_LITERAL_TEST_FAIL2",
+  "typed72": "still running original process, not claimed complete",
+  "scopeAmendment": "CI-ff-fixture-umask-scope-amendment.md"
+}

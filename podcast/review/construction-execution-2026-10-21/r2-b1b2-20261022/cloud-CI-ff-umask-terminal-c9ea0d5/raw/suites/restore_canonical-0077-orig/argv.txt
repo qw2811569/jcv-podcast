@@ -1,0 +1,1 @@
+setpriv --reuid=1001 --regid=1002 --clear-groups --inh-caps=-all --ambient-caps=-all --bounding-set=-all --no-new-privs --reset-env /usr/bin/env HOME=/srv/um-home PATH=/opt/node22/bin:/usr/bin:/bin /bin/bash -c 'umask 0077; exec /bin/bash -e body.sh'

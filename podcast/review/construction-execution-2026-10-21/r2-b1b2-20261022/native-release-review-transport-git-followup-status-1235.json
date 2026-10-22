@@ -1,0 +1,14 @@
+{
+  "at": "2026-10-22T12:35:33.844100+00:00",
+  "worker_status": "idle",
+  "updated_at": "2026-10-22T12:32:54.657210Z",
+  "postTurnSummary": {
+    "description": "",
+    "is_noteworthy": false,
+    "needs_action": "",
+    "recent_action": "native-release-review-transport-6dbfd95.md pushed to claude/p3-b3-r2-native-source-0tu08o at 9f6e422 (sha256 b52f5597…); working tree clean",
+    "status_category": "completed",
+    "status_detail": "review doc pushed to branch at 9f6e422; tree clean",
+    "title": ""
+  }
+}

@@ -1,7 +1,7 @@
 {
-  "at": "2026-10-22T12:13:39.273236+00:00",
+  "at": "2026-10-22T13:18:59.959105+00:00",
   "workContinues": true,
-  "rootWip": "19d9da8610152a845991db1d6875d6239f261cb4",
+  "rootWip": "6dbfd958b15e9caa116cb55dcdbc94f8466c13f2",
   "cloudCheckpoint": "f164c489a433d9b25af13a3e35a897fc889bbd4b",
   "actualRootPassed": [
     "same B1 wrong-unit zero Ref",
@@ -15,10 +15,10 @@
     "beforeSubject tamper zero manager calls"
   ],
   "currentlyRunning": {
-    "claudeCloud": "Author c2bd293 source exact3 delivered and accepted; original20 tests unchanged",
-    "independentClaudeCloud": "79be2a1 two exact ACCEPTs; existing raw d535484 recovered, offline8 raw missing honestly retained",
-    "pi": "Implementation exact dual verdict d9ea4f26 delivered, FULLread, applied",
-    "root": "Metadata exact CAS/readback completed at12:09:48UTC with CI TERMINATED; exact3 applied, commit/push fourth fixed tree next"
+    "claudeCloud": "c9ea0d5 raw terminal recovered80SHA; originaltyped72PASS1115.938s inunchanged27PYoldtree;bodyexactnewtarget",
+    "independentClaudeCloud": "f84c8aa ACCEPT exactRoot311807/2acf;existing9427raw21SHArecovered",
+    "pi": "06002d55 ACCEPT exactRoottwofiles FULLread/applied",
+    "root": "Exact2applied after4terminal;ownedreceipts/currentledger import andcommit/push frozen5thtree next"
   },
   "pendingRequiredOwnerAnswer": null,
   "piC1ReportApplied": true,
@@ -28,7 +28,7 @@
   "newPRorCIorDeploy": {
     "draftPR": 29,
     "url": "https://github.com/qw2811569/jcv-podcast/pull/29",
-    "CI": "THIRD_ROUND_TERMINAL_REJECTED_3SUCCESS_1FAIL;FOURTH_SOURCE_PREPARING",
+    "CI": "FOURTH_TERMINAL_REJECTED3SUCCESS1FAIL;FIFTH_COMMIT_PREPARING",
     "deployment": false
   },
   "ownerDecision": "B3-MANAGER-ABSENCE-20261022 approved; concrete C1 repair now authorized",
@@ -136,7 +136,7 @@
     "allSource6Tests20AndPinsExact": true,
     "counterScope": "invocations overlap CI aggregates; not unique/native counts"
   },
-  "finalFrozenTree": null,
+  "finalFrozenTree": "d335096b9ef9245b5066b49448a28c6843c3de61",
   "sourceArchive": "Third19d 281387655bytes/SHA29eec034c7ff6192e1a29e38a211c991fe8c0636546254d75a65c4c0c0a9a778;7106rows fullreadback/gitmode exact;notinstalled",
   "sourceBranchRemainsFrozen": false,
   "ciActualFailures": {
@@ -232,14 +232,113 @@
     "observerMockFixtureBb144": "UNACCEPTED_WIP_NOT_ADOPTED",
     "reason": "real sealed FF also independentlyrequireskernelgroups[], preserveallproductionguards",
     "sourceDelivery": "c2bd2935abf1a2e40db8ab6b2f8f00d151348a03",
-    "CIHostUnitInstalledLoadedProven": false,
+    "CIHostUnitInstalledLoadedProven": true,
     "exactOperatorSha256": "44bd8be35f3ff5559beb68d0db2b814e8aaa73ea67bd1750dad14796bced69f2",
     "exactPreparedSha256": "851d8a73b33ffe4b412f3fbed92b1b85eee2e5ed93db78ba28aa9e4a487306c1",
     "hostReceipt": "CI-real-groups-apply-receipt.json",
     "CIHostFinalStatus": "TERMINATED",
-    "fourthFullCIAccepted": false
+    "fourthFullCIAccepted": false,
+    "actualIdentity": {
+      "uid": 995,
+      "gid": 986,
+      "groups": [],
+      "fiveCapsAllZero": true,
+      "NoNewPrivs": 1,
+      "unitSHA": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e"
+    }
   },
-  "rootWipRole": "last fully terminal CI head; base of pending fourth-round source commit",
-  "fourthFreezePending": true,
-  "previousFrozenTree": "387bc90c27a5a81f92f28c570de33af8bbca8c07"
+  "rootWipRole": "current frozen fourth-round source",
+  "fourthFreezePending": false,
+  "previousFrozenTree": "387bc90c27a5a81f92f28c570de33af8bbca8c07",
+  "fourthCI": {
+    "at": "2026-10-22T12:28:06.255511+00:00",
+    "head": "6dbfd958b15e9caa116cb55dcdbc94f8466c13f2",
+    "tree": "d335096b9ef9245b5066b49448a28c6843c3de61",
+    "githubMergeCommit": "f49b25738a6159497a4966a6fa93ff7d4a271a30",
+    "mergeTreeMatchesFrozenSource": true,
+    "runs": [
+      {
+        "id": 39776747044,
+        "name": "podcast-ci",
+        "status": "queued",
+        "attempt": 1
+      },
+      {
+        "id": 39776747153,
+        "name": "friday-operator-ci",
+        "status": "queued",
+        "attempt": 1
+      }
+    ],
+    "jobs": [
+      {
+        "id": 119817517254,
+        "name": "friday-cards",
+        "status": "in_progress",
+        "conclusion": null,
+        "runnerId": 107
+      },
+      {
+        "id": 119817517525,
+        "name": "bug45",
+        "status": "queued",
+        "conclusion": null,
+        "runnerId": 0
+      },
+      {
+        "id": 119817517658,
+        "name": "fast",
+        "status": "queued",
+        "conclusion": null,
+        "runnerId": 0
+      },
+      {
+        "id": 119817517576,
+        "name": "friday-operator",
+        "status": "queued",
+        "conclusion": null,
+        "runnerId": 0
+      }
+    ],
+    "nativeAPIRefs": {
+      "39776747044-run.json": {
+        "bytes": 12784,
+        "sha256": "417e12723d5c8bc2e33735b995b6cc7ae7cdea07516a1545aa25c613d406e44f"
+      },
+      "39776747153-run.json": {
+        "bytes": 12798,
+        "sha256": "e38ca9bce96e96259ed59655909dc174072764d99b8349402b4abc177f11333d"
+      },
+      "39776747044-jobs.json": {
+        "bytes": 4501,
+        "sha256": "8934327684a74be51f85d95703dfec1eb19caf4b47a8e02b0b94dc28b901bd2b"
+      },
+      "39776747153-jobs.json": {
+        "bytes": 907,
+        "sha256": "a61e252ec7008f8251d05063ddf5ae57992ae6e1d73a7315babbaea29dffd716"
+      }
+    },
+    "sourceArchiveReadback": "source-export-6dbfd958b15e/readback.json",
+    "branchMustRemainFrozen": true,
+    "fullCIAccepted": false,
+    "installedLoadedGroupsProven": false,
+    "operatorNegative": "CI-fourth-6dbfd95/119817517576/20261022T124524.161260Z/root-negative.json",
+    "operatorIdentityProof": "CI-fourth-6dbfd95/119817517576/20261022T124524.161260Z/root-real-identity-component.json",
+    "status": "TERMINAL_REJECTED",
+    "allFourTerminal": true
+  },
+  "CIFFFixtureMask": {
+    "nativeServiceUMask": "0077 preserved",
+    "fixtureIndexModeBefore": "0600",
+    "nativeAllowedModes": [
+      "0644",
+      "0664"
+    ],
+    "rootActualBeforeAfter": "CI-ff-mode-root-reproduction.json",
+    "sourceOrOriginalTestsChanged": false,
+    "candidate": "workflow6suite-only umask0022;notapplied"
+  },
+  "fifthSourceAcceptance": "CI-five-umask-F4-root-acceptance.json",
+  "originalTestsStatus": "19bytes exact; one NativeTrust file only2F4format methodsaligned,all51 functional/negative cases retained",
+  "fifthFreezePending": true
 }

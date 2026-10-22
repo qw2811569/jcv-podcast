@@ -716,7 +716,11 @@ class CompleteValidatorTests(unittest.TestCase):
         raw = self.workflows[1]
         self.assertIn(b"timeout-minutes: 45", raw)          # five minutes remain in the 50-minute runner
         for name in NATIVE_CI_SUITES[6:]:
-            self.assertIn(("run: python3 -I -B scripts/friday-operator/test_native_%s.py" % name).encode(), raw)
+            command = "python3 -I -B scripts/friday-operator/test_native_%s.py" % name
+            declaration = ("run: |\n          umask 0022\n          " + command
+                           if name in ("ff_canonical", "git_ff", "git_undo", "restore_canonical",
+                                       "typed_restore_canonical") else "run: " + command)
+            self.assertIn(declaration.encode(), raw)
         self.verify_ci(self.ci_fixture())
 
     def test_f4_missing_new_suite_in_log_required_list_or_workflow_refuses(self):
@@ -743,7 +747,9 @@ class CompleteValidatorTests(unittest.TestCase):
                     self.verify_ci(ci)
         original = self.workflows[1]
         step = (b"      - name: Native full typed restore and primitive boundary contracts\n"
-                b"        run: python3 -I -B scripts/friday-operator/test_native_typed_restore_canonical.py\n")
+                b"        run: |\n"
+                b"          umask 0022\n"
+                b"          python3 -I -B scripts/friday-operator/test_native_typed_restore_canonical.py\n")
         self.assertIn(step, original)
         try:
             self.use_operator_workflow(original.replace(step, b""))

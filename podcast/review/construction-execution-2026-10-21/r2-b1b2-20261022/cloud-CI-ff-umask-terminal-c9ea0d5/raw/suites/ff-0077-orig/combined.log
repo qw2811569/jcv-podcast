@@ -1,0 +1,57 @@
+Umask:	0077
+Uid:	1001	1001	1001	1001
+Gid:	1002	1002	1002	1002
+Groups:	 
+CapInh:	0000000000000000
+CapPrm:	0000000000000000
+CapEff:	0000000000000000
+CapBnd:	0000000000000000
+CapAmb:	0000000000000000
+NoNewPrivs:	1
+v22.22.0
+test_predictor_cannot_adopt_foreign_dirty_state (__main__.CanonicalFF.test_predictor_cannot_adopt_foreign_dirty_state) ... ERROR
+test_same_bytes_foreign_index_inode_refuses_before_sealing (__main__.CanonicalFF.test_same_bytes_foreign_index_inode_refuses_before_sealing) ... ok
+test_sealed_ff_replay_matches_independent_complete_canonical_private_capture (__main__.CanonicalFF.test_sealed_ff_replay_matches_independent_complete_canonical_private_capture) ... ERROR
+
+======================================================================
+ERROR: test_predictor_cannot_adopt_foreign_dirty_state (__main__.CanonicalFF.test_predictor_cannot_adopt_foreign_dirty_state)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/um/after/scripts/friday-operator/test_native_ff_canonical.py", line 155, in test_predictor_cannot_adopt_foreign_dirty_state
+    intent=self.backend.intent(self.fixture.tx,self.cap,self.phase,{'kind':'ff','target':self.fixture.target})
+  File "/tmp/um/after/scripts/friday-operator/native_transaction.py", line 736, in intent
+    ff_projection=self._ff_preflight(expected,action["target"])
+  File "/tmp/um/after/scripts/friday-operator/native_transaction.py", line 1257, in _ff_preflight
+    try: return self._ff_projection(expected,target)
+                ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/tmp/um/after/scripts/friday-operator/native_transaction.py", line 1346, in _ff_projection
+    self._need(index_mode in (0o644,0o664),"FF_MODE_POLICY_UNSUPPORTED")
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/um/after/scripts/friday-operator/native_transaction.py", line 476, in _need
+    if not condition: raise self.Refused(code)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^
+_b3_native_operator.Refused: FF_MODE_POLICY_UNSUPPORTED
+
+======================================================================
+ERROR: test_sealed_ff_replay_matches_independent_complete_canonical_private_capture (__main__.CanonicalFF.test_sealed_ff_replay_matches_independent_complete_canonical_private_capture)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/um/after/scripts/friday-operator/test_native_ff_canonical.py", line 131, in test_sealed_ff_replay_matches_independent_complete_canonical_private_capture
+    intent=self.backend.intent(self.fixture.tx,self.cap,self.phase,{'kind':'ff','target':self.fixture.target})
+  File "/tmp/um/after/scripts/friday-operator/native_transaction.py", line 736, in intent
+    ff_projection=self._ff_preflight(expected,action["target"])
+  File "/tmp/um/after/scripts/friday-operator/native_transaction.py", line 1257, in _ff_preflight
+    try: return self._ff_projection(expected,target)
+                ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/tmp/um/after/scripts/friday-operator/native_transaction.py", line 1346, in _ff_projection
+    self._need(index_mode in (0o644,0o664),"FF_MODE_POLICY_UNSUPPORTED")
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/um/after/scripts/friday-operator/native_transaction.py", line 476, in _need
+    if not condition: raise self.Refused(code)
+                      ^^^^^^^^^^^^^^^^^^^^^^^^
+_b3_native_operator.Refused: FF_MODE_POLICY_UNSUPPORTED
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.396s
+
+FAILED (errors=2)
