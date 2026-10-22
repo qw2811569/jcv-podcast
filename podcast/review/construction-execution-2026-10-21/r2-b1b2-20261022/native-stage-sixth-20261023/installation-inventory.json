@@ -1,0 +1,227 @@
+{
+  "at": "2026-10-22T16:59:04.322122+00:00",
+  "scope": "read-only directory and unit installation inventory; no file or manager mutations",
+  "directories": {
+    "/home/chenkuichen": [
+      {
+        "name": ".bash_logout",
+        "dir": false,
+        "symlink": false,
+        "target": null
+      },
+      {
+        "name": ".bashrc",
+        "dir": false,
+        "symlink": false,
+        "target": null
+      },
+      {
+        "name": ".cache",
+        "dir": true,
+        "symlink": false,
+        "target": null
+      },
+      {
+        "name": ".config",
+        "dir": true,
+        "symlink": false,
+        "target": null
+      },
+      {
+        "name": ".local",
+        "dir": true,
+        "symlink": false,
+        "target": null
+      },
+      {
+        "name": ".npm",
+        "dir": true,
+        "symlink": false,
+        "target": null
+      },
+      {
+        "name": ".profile",
+        "dir": false,
+        "symlink": false,
+        "target": null
+      },
+      {
+        "name": ".ssh",
+        "dir": true,
+        "symlink": false,
+        "target": null
+      },
+      {
+        "name": "Downloads",
+        "dir": true,
+        "symlink": false,
+        "target": null
+      },
+      {
+        "name": "app",
+        "dir": true,
+        "symlink": false,
+        "target": null
+      },
+      {
+        "name": "apply-staging.py",
+        "dir": false,
+        "symlink": false,
+        "target": null
+      },
+      {
+        "name": "bundle.json",
+        "dir": false,
+        "symlink": false,
+        "target": null
+      },
+      {
+        "name": "p3-phone-boot-profile-20261018",
+        "dir": true,
+        "symlink": false,
+        "target": null
+      },
+      {
+        "name": "p3-phone-feedback-profile-r69-20261018",
+        "dir": true,
+        "symlink": false,
+        "target": null
+      },
+      {
+        "name": "p3-phone-restart-profile-r60-20261017",
+        "dir": true,
+        "symlink": false,
+        "target": null
+      },
+      {
+        "name": "web-entry-incoming-20261017-aa13fbd583de",
+        "dir": true,
+        "symlink": false,
+        "target": null
+      },
+      {
+        "name": "web-feedback-incoming-r3-ca0c30d2ff80",
+        "dir": true,
+        "symlink": false,
+        "target": null
+      }
+    ],
+    "/home/chenkuichen/app": [
+      {
+        "name": "test",
+        "dir": true,
+        "symlink": false,
+        "target": null
+      }
+    ],
+    "/home/chenkuichen/.local/share/jcv-staging": null,
+    "/srv": [
+      {
+        "name": "jcv-imap-staging",
+        "dir": true,
+        "symlink": false,
+        "target": null
+      },
+      {
+        "name": "jcv-podcast-web-sandbox",
+        "dir": true,
+        "symlink": false,
+        "target": null
+      }
+    ],
+    "/opt": [
+      {
+        "name": "jcv-agent-bridge-test",
+        "dir": true,
+        "symlink": false,
+        "target": null
+      },
+      {
+        "name": "jcv-ci",
+        "dir": true,
+        "symlink": false,
+        "target": null
+      },
+      {
+        "name": "jcv-imap-staging",
+        "dir": true,
+        "symlink": false,
+        "target": null
+      },
+      {
+        "name": "jcv-podcast-web-sandbox",
+        "dir": true,
+        "symlink": false,
+        "target": null
+      }
+    ],
+    "/srv/jcv-staging": null,
+    "/var/lib/jcv-staging": null
+  },
+  "systemUnits": [
+    {
+      "path": "/etc/systemd/system/jcv-agent-bridge-test.service",
+      "properties": [
+        "Description=P2 Agent Bridge isolated test environment",
+        "User=bridge-test",
+        "Group=bridge-test",
+        "WorkingDirectory=/opt/jcv-agent-bridge-test/current"
+      ]
+    },
+    {
+      "path": "/etc/systemd/system/jcv-ci-egress.service",
+      "properties": [
+        "Description=Public HTTPS egress for isolated development tasks"
+      ]
+    },
+    {
+      "path": "/etc/systemd/system/jcv-ci-egress.socket",
+      "properties": [
+        "Description=Development task HTTPS egress socket"
+      ]
+    },
+    {
+      "path": "/etc/systemd/system/jcv-ci-release-watch.service",
+      "properties": [
+        "Description=Observe pinned runner release; a new release blocks new CI admission",
+        "User=root"
+      ]
+    },
+    {
+      "path": "/etc/systemd/system/jcv-ci-release-watch.timer",
+      "properties": [
+        "Description=Hourly runner release observation"
+      ]
+    },
+    {
+      "path": "/etc/systemd/system/jcv-imap-staging.service",
+      "properties": [
+        "Description=IMAP staging historical cache replay (no external network)",
+        "User=jcv-imap-staging",
+        "Group=www-data"
+      ]
+    },
+    {
+      "path": "/etc/systemd/system/jcv-imap-staging.timer",
+      "properties": [
+        "Description=IMAP staging replay timer (disabled by default, manual testing)"
+      ]
+    },
+    {
+      "path": "/etc/systemd/system/jcv-podcast-web-sandbox.service",
+      "properties": [
+        "Description=Podcast phone sandbox (staging only; manually started)",
+        "User=podcast-web-sandbox",
+        "Group=podcast-web-sandbox",
+        "WorkingDirectory=/opt/jcv-podcast-web-sandbox/releases/feedback-f81bd65f49ab51a81256",
+        "EnvironmentFile=/srv/jcv-podcast-web-sandbox/config/sandbox.env"
+      ]
+    }
+  ],
+  "ownerBusExists": true,
+  "loginState": {
+    "exit": 0,
+    "stdout": "State=active\nLinger=no\n",
+    "stderr": ""
+  }
+}

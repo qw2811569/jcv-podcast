@@ -1,0 +1,32 @@
+{
+  "at": "2026-10-22T17:12:40.713313+00:00",
+  "head": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+  "source": {
+    "native_entry.py": {
+      "sha256": "001ab9274bd9900d328248c604b2411f8762edae93888b2f7d5790aad593369a",
+      "exact": true
+    },
+    "native_adapter.py": {
+      "sha256": "ce844b95c67a3dd2840115038edfd137d35847930c52b43393dee63c370374e6",
+      "exact": true
+    },
+    "native_capture.py": {
+      "sha256": "f6916b61ea18279d1247f5624cc1c0325f46f49eb92439cc9ac703994535f47d",
+      "exact": true
+    },
+    "native_trust.py": {
+      "sha256": "daaf57be80b595b293b4875fbdc55dc84367304935a948fc94c9aadc0daea6c9",
+      "exact": true
+    },
+    "native_transaction.py": {
+      "sha256": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e",
+      "exact": true
+    },
+    "native_systemd.py": {
+      "sha256": "20e345f351c9377eb5d4cfdbbfcf18de4963292d6fe09c96d9f988431fc21c89",
+      "exact": true
+    }
+  },
+  "allExact": true,
+  "scope": "unchanged source after CI6, Cloud demo and Stage read-only preflight"
+}

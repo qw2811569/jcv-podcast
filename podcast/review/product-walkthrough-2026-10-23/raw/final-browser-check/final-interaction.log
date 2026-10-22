@@ -1,0 +1,89 @@
+phone390-light home scrollWidth=390 clientWidth=390 NO_OVERFLOW
+phone390-light click phone view -> toast="手機檢視（寬 390px）"
+phone390-light click entry 準備節目 -> toast="手機檢視（寬 390px）"
+phone390-light click scenario 缺素材 -> toast="已切換示範情境"
+phone390-light click see scenario -> toast="已切換示範情境"
+phone390-light missing-notice visible=true next-disabled=true
+phone390-light click fix missing -> toast="素材已補上（示範），可以繼續"
+phone390-light click to two drafts -> toast="素材已補上（示範），可以繼續"
+phone390-light click to compare -> toast="素材已補上（示範），可以繼續"
+phone390-light diff-marks=4
+phone390-light compare scrollWidth=390 clientWidth=390 NO_OVERFLOW
+phone390-light click to edit -> toast="素材已補上（示範），可以繼續"
+phone390-light click edit A -> toast="素材已補上（示範），可以繼續"
+phone390-light click save A -> toast="A 稿已保存為 v2，修改機會用完"
+phone390-light A-edit-disabled-after-save=true quota-text=true
+phone390-light click to adopt -> toast="A 稿已保存為 v2，修改機會用完"
+phone390-light click pick A -> toast="A 稿已保存為 v2，修改機會用完"
+phone390-light click confirm adopt A -> toast="已採用 A 稿（示範）"
+phone390-light click adopt again (dup) -> toast="A 稿已經採用過了，這次不會重複採用"
+phone390-light pick-buttons-disabled=true
+phone390-light click to checks -> toast="A 稿已經採用過了，這次不會重複採用"
+phone390-light checks-pass=true toast="錄前檢查全部通過（示範）"
+phone390-light click go after -> toast="錄前檢查全部通過（示範）"
+phone390-light click simulate recorded -> toast="已記錄錄完（示範），稿件已鎖住"
+phone390-light click try edit locked -> toast="已錄・受保護：稿件不能直接修改"
+phone390-light click filter 待補 -> toast="已錄・受保護：稿件不能直接修改"
+phone390-light filtered-cards=1
+phone390-light click filter all -> toast="已錄・受保護：稿件不能直接修改"
+phone390-light dialog-open=true title="每週對帳單・持倉變動"
+phone390-light dialog-after-esc=false
+phone390-light history-ep65-clickable=0
+phone390-light click tab 週五 -> toast="已錄・受保護：稿件不能直接修改"
+phone390-light friday all@2100: 三組都已齊，不會發任何提醒。
+phone390-light friday one@2030: 還沒到 21:00，系統只顯示進度，不提醒。
+phone390-light friday one@2100: 21:00 缺件預警：「大小事後來呢」還沒完成。還有一小時可以補。
+phone390-light friday two@2200: 22:00 最終缺件：「每週台股大小事」、「大小事後來呢」未完成。22 點後不再開新的製作，只回報實際缺件。
+phone390-light friday thu@2200: 今天不是週五，不提醒。
+phone390-light friday scrollWidth=390 clientWidth=390 NO_OVERFLOW
+phone390-light keyboard ArrowRight -> tab-how
+phone390-light click tour start -> toast="已切換情境：今天是週四"
+phone390-light tour-closed=true toast="導覽完成"
+phone390-light click reset -> toast="已全部重設為示範起點"
+phone390-light after-reset view=home recorded-reset=true
+phone390-light end scrollWidth=390 clientWidth=390 NO_OVERFLOW
+phone390-light errors=["Failed to load resource: net::ERR_FAILED"]
+desktop1280-dark home scrollWidth=1280 clientWidth=1280 NO_OVERFLOW
+desktop1280-dark click entry 準備節目 -> toast=""
+desktop1280-dark click scenario 缺素材 -> toast="已切換示範情境"
+desktop1280-dark click see scenario -> toast="已切換示範情境"
+desktop1280-dark missing-notice visible=true next-disabled=true
+desktop1280-dark click fix missing -> toast="素材已補上（示範），可以繼續"
+desktop1280-dark click to two drafts -> toast="素材已補上（示範），可以繼續"
+desktop1280-dark click to compare -> toast="素材已補上（示範），可以繼續"
+desktop1280-dark diff-marks=4
+desktop1280-dark compare scrollWidth=1280 clientWidth=1280 NO_OVERFLOW
+desktop1280-dark click to edit -> toast="素材已補上（示範），可以繼續"
+desktop1280-dark click edit A -> toast="素材已補上（示範），可以繼續"
+desktop1280-dark click save A -> toast="A 稿已保存為 v2，修改機會用完"
+desktop1280-dark A-edit-disabled-after-save=true quota-text=true
+desktop1280-dark click to adopt -> toast="A 稿已保存為 v2，修改機會用完"
+desktop1280-dark click pick A -> toast="A 稿已保存為 v2，修改機會用完"
+desktop1280-dark click confirm adopt A -> toast="已採用 A 稿（示範）"
+desktop1280-dark click adopt again (dup) -> toast="A 稿已經採用過了，這次不會重複採用"
+desktop1280-dark pick-buttons-disabled=true
+desktop1280-dark click to checks -> toast="A 稿已經採用過了，這次不會重複採用"
+desktop1280-dark checks-pass=true toast="錄前檢查全部通過（示範）"
+desktop1280-dark click go after -> toast="錄前檢查全部通過（示範）"
+desktop1280-dark click simulate recorded -> toast="已記錄錄完（示範），稿件已鎖住"
+desktop1280-dark click try edit locked -> toast="已錄・受保護：稿件不能直接修改"
+desktop1280-dark click filter 待補 -> toast="已錄・受保護：稿件不能直接修改"
+desktop1280-dark filtered-cards=1
+desktop1280-dark click filter all -> toast="已錄・受保護：稿件不能直接修改"
+desktop1280-dark dialog-open=true title="每週對帳單・持倉變動"
+desktop1280-dark dialog-after-esc=false
+desktop1280-dark history-ep65-clickable=0
+desktop1280-dark click tab 週五 -> toast="已錄・受保護：稿件不能直接修改"
+desktop1280-dark friday all@2100: 三組都已齊，不會發任何提醒。
+desktop1280-dark friday one@2030: 還沒到 21:00，系統只顯示進度，不提醒。
+desktop1280-dark friday one@2100: 21:00 缺件預警：「大小事後來呢」還沒完成。還有一小時可以補。
+desktop1280-dark friday two@2200: 22:00 最終缺件：「每週台股大小事」、「大小事後來呢」未完成。22 點後不再開新的製作，只回報實際缺件。
+desktop1280-dark friday thu@2200: 今天不是週五，不提醒。
+desktop1280-dark friday scrollWidth=1280 clientWidth=1280 NO_OVERFLOW
+desktop1280-dark keyboard ArrowRight -> tab-how
+desktop1280-dark click tour start -> toast="已切換情境：今天是週四"
+desktop1280-dark tour-closed=true toast="導覽完成"
+desktop1280-dark click reset -> toast="已全部重設為示範起點"
+desktop1280-dark after-reset view=home recorded-reset=true
+desktop1280-dark end scrollWidth=1280 clientWidth=1280 NO_OVERFLOW
+desktop1280-dark errors=["Failed to load resource: net::ERR_FAILED"]

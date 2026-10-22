@@ -1,0 +1,56 @@
+{
+  "at": "2026-10-22T17:12:40.713313+00:00",
+  "status": "ACCEPT_DEMO_SOURCE_NATIVE_PUBLICATION_PENDING",
+  "cloudSession": "session_0129dDTbMcNRnM9sQ94UCmUj",
+  "cloudCommit": "b522eaba7ee2ce4fe7d3bfd6d69c0202feb8c2ad",
+  "scopePaths": "podcast/review/product-walkthrough-2026-10-23/ only",
+  "html": {
+    "bytes": 45582,
+    "sha256": "65105c2f9968302251041a5b4b6ce8d94787376ef36a3701b4b5b17f0a4b1044",
+    "matchesCurrentNativePublishSourcePin": true
+  },
+  "rootRead": "all605 original HTML lines plus exact final diff; how-to/delivery/receipts and raw tests; both final phone and original screenshots visually inspected",
+  "verification": {
+    "executedBy": "Claude Cloud container Chromium; no development inference/test run",
+    "finalVisiblePanelChecks": 20,
+    "viewports": [
+      "390x844 light",
+      "1280x900 dark"
+    ],
+    "rawAndWrappedHTML": true,
+    "interactionExit": 0,
+    "visibilityExit": 0,
+    "sourceHTMLSha256": "65105c2f9968302251041a5b4b6ce8d94787376ef36a3701b4b5b17f0a4b1044",
+    "nativeArtifactViewer": false,
+    "realOwnerPhone": false
+  },
+  "fixed": "standalone HTML originally displayed5 panels because .view displaygrid overrode hidden; native-like skeleton already hid4; final own hidden CSS fixes both; final same-source interaction regression passed",
+  "displayedEP65Facts": "RECORDED_PROTECTED; publication and audio binding left to real receipts",
+  "knownDocumentationCaveat": "delivery.md initial hash table describes d752 initial checkpoint; final section, native-artifact-receipt and this root receipt bind current65105; no delivery table substituted for actual bytes",
+  "nativePublication": {
+    "status": "WAITING_NATIVE_PERMISSION",
+    "observedAt": "2026-10-22T17:07:33.610954+00:00",
+    "requestId": "44077054-4220-4f3e-99ce-1289d83807e8",
+    "toolUseId": "toolu_01T7HDASFwy2rwhdMDm3iFNJ",
+    "sourcePin": {
+      "kind": "file",
+      "minted": "f09204fb-5a72-496d-949b-2cbaa982d63c",
+      "path": "/home/user/jcv-podcast/podcast/review/product-walkthrough-2026-10-23/product-walkthrough.html",
+      "redirected": false,
+      "sha256": "65105c2f9968302251041a5b4b6ce8d94787376ef36a3701b4b5b17f0a4b1044",
+      "type": false
+    },
+    "artifactId": null,
+    "url": null,
+    "version": null,
+    "readbackAccepted": false,
+    "privateIntended": true,
+    "capabilities": "none"
+  },
+  "sourceOrNativeOrPhoneOrFormalAcceptance": {
+    "frozenP3SourceChanged": false,
+    "native": false,
+    "phone": false,
+    "formal": false
+  }
+}

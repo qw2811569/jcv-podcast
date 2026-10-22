@@ -1,0 +1,100 @@
+{
+  "at": "2026-10-22T17:09:19.837514+00:00",
+  "oldCommit": "d7523fa38456579a91d41b73dc2ba16dfccfd254",
+  "newCommit": "b522eaba7ee2ce4fe7d3bfd6d69c0202feb8c2ad",
+  "files": [
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/delivery.md",
+      "bytes": 6541,
+      "sha256": "93859c3ef5886e3e280daa41133827ec472068765ac7c679911e9068ecd72bbe",
+      "gitBlob": "e498af75f330e745f6d3c552108281e8ba030eee"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/how-to-use.md",
+      "bytes": 3483,
+      "sha256": "a0556f9ee1db3123942896a58a5bf76c45aeb02ffca1d1b7c0e7a7d2d61f2bf8",
+      "gitBlob": "62940c459c8b2a4e7b9fd3bdbb5882528d9d7413"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/native-artifact-receipt.json",
+      "bytes": 2070,
+      "sha256": "8417f2d23e7d412a7e1cb05c995a9242cea61499ea6518280683ca1c8acf0adf",
+      "gitBlob": "214e1aada4aa0e03f8110cdc600f6de5cd7ed0e6"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/product-walkthrough.html",
+      "bytes": 45582,
+      "sha256": "65105c2f9968302251041a5b4b6ce8d94787376ef36a3701b4b5b17f0a4b1044",
+      "gitBlob": "ba3885b1df3c2df5265ea604978d9f90403193e6"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/raw/final-browser-check/before-visibility.exit",
+      "bytes": 7,
+      "sha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061",
+      "gitBlob": "9200c2a7b292d47e4d2ba23a1c10b8bb334331c9"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/raw/final-browser-check/before-visibility.log",
+      "bytes": 2778,
+      "sha256": "9bb8c253810942d24f137ec31f85ed126a79e59124c8f603711dee6adadeb59e",
+      "gitBlob": "b8b306b992d6ccbbaa92de70c168c349548c254d"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/raw/final-browser-check/final-desktop1280-dark.png",
+      "bytes": 133949,
+      "sha256": "11757dabf38e5547135f74fe318472912fed1c8eaa7a1432aaa1a8fcb847dd57",
+      "gitBlob": "c8aef6666ab143172bddca034378a56723408e11"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/raw/final-browser-check/final-interaction.exit",
+      "bytes": 7,
+      "sha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061",
+      "gitBlob": "9200c2a7b292d47e4d2ba23a1c10b8bb334331c9"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/raw/final-browser-check/final-interaction.log",
+      "bytes": 6752,
+      "sha256": "fe17c6636157c98c249009eec1f2951272c0c3d80903b33cde35a7f5a7476404",
+      "gitBlob": "75b3e8abe42f43e81140b9248ed40025dee4ac3b"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/raw/final-browser-check/final-phone390-light.png",
+      "bytes": 85884,
+      "sha256": "30cc5609c569d3fc7b486fee454b9c29e4d53dd8045a602169be3e1bdf335235",
+      "gitBlob": "bbcd8455f1303df7bc029aeca3b180435e4eca57"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/raw/final-browser-check/final-visibility.exit",
+      "bytes": 7,
+      "sha256": "19eaf43821a7660ec323a87c8457bf74823beb296c39f5e01aa8a683aa50f061",
+      "gitBlob": "9200c2a7b292d47e4d2ba23a1c10b8bb334331c9"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/raw/final-browser-check/final-visibility.log",
+      "bytes": 3248,
+      "sha256": "f6e19da090e716e0b8cc5c2a51189fc8a858648f7c757052baccbce2dcb14171",
+      "gitBlob": "b7fd97c803f1ed77ecbf658a5056f94b57689373"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/raw/final-browser-check/tested-pages.sha256",
+      "bytes": 326,
+      "sha256": "353a11881e0744d130286b0b0cc136e2e4e997b72f96bd764a17f82105c7038a",
+      "gitBlob": "7752c516f2472df998919a0ff59f99210a32d36b"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/raw/final-browser-check/vis.js",
+      "bytes": 1213,
+      "sha256": "dc113931228bf72076877c43f0aef1985779f4eb8966d6446891380616082900",
+      "gitBlob": "addba87cff3b9de0d6e3651d6b0d24d5653b0b7c"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/raw/final-browser-check/vis2.js",
+      "bytes": 1845,
+      "sha256": "8f12d9a476cdc30e66d103ac852a4ae6c56ec4fc5386e0e81dc29d62645235bb",
+      "gitBlob": "9d7b91e2631651b23887207d4f3e0c1ce0ed8a7c"
+    }
+  ],
+  "sourceHTMLSha256": "65105c2f9968302251041a5b4b6ce8d94787376ef36a3701b4b5b17f0a4b1044",
+  "sourceScopeExact": true,
+  "nativePublicationAccepted": false
+}

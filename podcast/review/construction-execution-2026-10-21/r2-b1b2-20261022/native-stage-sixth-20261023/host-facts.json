@@ -1,0 +1,71 @@
+{
+  "at": "2026-10-22T16:56:35.994788+00:00",
+  "identity": {
+    "instanceId": "3948745368206475401",
+    "name": "jcv-staging",
+    "project": "jcv-code-dev-20261005"
+  },
+  "owner": {
+    "name": "chenkuichen",
+    "uid": 1001,
+    "gid": 1002,
+    "home": "/home/chenkuichen"
+  },
+  "repo": {
+    "path": "/home/chenkuichen/app/jcv-podcast",
+    "exists": false
+  },
+  "git": {
+    "path": "/home/chenkuichen/app/jcv-podcast/.git",
+    "exists": false
+  },
+  "managerMutationsRequested": false,
+  "productFilesChanged": false,
+  "rootAccess": {
+    "argv": [
+      "sudo",
+      "-n",
+      "id",
+      "-u"
+    ],
+    "exit": 0,
+    "stdout": "0\n",
+    "stderr": ""
+  },
+  "sharedHelper": {
+    "path": "/home/chenkuichen/.config/jcv-development/shared-context.py",
+    "exists": true,
+    "mode": "0o755",
+    "uid": 1001,
+    "gid": 1002,
+    "dev": 2049,
+    "ino": 2951437,
+    "bytes": 26714,
+    "type": "file",
+    "sha256": "d7c7e472196d75ed80234e614226ab60adeeca7bc48e0d5f552d364f82d17d53"
+  },
+  "sharedCheck": {
+    "argv": [
+      "python3",
+      "/home/chenkuichen/.config/jcv-development/shared-context.py",
+      "check"
+    ],
+    "exit": 0,
+    "stdout": "{\"status\": \"PASS\", \"revision\": 69, \"stateSha256\": \"0dbd1f8e02ac5075c93a2d86a79303ac842143fedbfcec5b0dcbbd60b915fe39\", \"root\": \"/home/chenkuichen/.config/jcv-development\", \"verifiedAt\": \"2026-10-15T17:02:13.931312+00:00\"}\n",
+    "stderr": ""
+  },
+  "unitDir": {
+    "path": "/home/chenkuichen/.config/systemd/user",
+    "exists": false
+  },
+  "P3UnitFiles": [],
+  "bootstrap": {
+    "path": "/etc/jcv-podcast/friday-bootstrap.json",
+    "exists": false
+  },
+  "hostPolicy": {
+    "path": "/etc/jcv-podcast/friday-host.json",
+    "exists": false
+  },
+  "freeBytes": 75105603584
+}

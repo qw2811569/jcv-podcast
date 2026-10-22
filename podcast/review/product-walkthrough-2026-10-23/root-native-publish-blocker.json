@@ -1,0 +1,25 @@
+{
+  "capturedAt": "2026-10-22T17:14:48.934805+00:00",
+  "status": "WAITING_CLAUDE_NATIVE_ARTIFACT_UI_CONFIRMATION",
+  "cloudSession": "session_0129dDTbMcNRnM9sQ94UCmUj",
+  "sourceCommit": "b522eaba7ee2ce4fe7d3bfd6d69c0202feb8c2ad",
+  "sourceSha256": "65105c2f9968302251041a5b4b6ce8d94787376ef36a3701b4b5b17f0a4b1044",
+  "nativePendingRef": "root-native-publish-pending-final.json",
+  "cliAttach": {
+    "exit": 1,
+    "error": "Attaching to an existing cloud session is not enabled for your account."
+  },
+  "browserDoctor": {
+    "version": "1.8.3",
+    "node": "24.13.1",
+    "daemon": "running on port19825",
+    "extension": "not connected",
+    "connectivity": "FAIL Browser Bridge extension not connected",
+    "commandExit": 0,
+    "interpretation": "exit0 does not imply browser connectivity"
+  },
+  "requiredUserAction": "Open the existing Claude Cloud page and Allow this exact private Artifact publish",
+  "scope": "technical UI action for already-authorized publication; no new broad permission requested",
+  "nativeArtifactPublished": false,
+  "artifactUrl": null
+}

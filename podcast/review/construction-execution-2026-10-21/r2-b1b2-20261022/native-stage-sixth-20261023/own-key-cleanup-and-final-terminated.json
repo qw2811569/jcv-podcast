@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-22T17:09:08.362388+00:00",
+  "status": "PASS_TERMINATED_AND_OWN_KEY_REMOVED",
+  "instanceId": "3948745368206475401",
+  "nativeStatus": "TERMINATED",
+  "fingerprint": "SHA256:34lyLFMzMXr4hOGbgKW3a7ViKuIGuhGnxaBtbQzfSPg",
+  "removedOwnPublicKeyLines": 4,
+  "allOtherSSHLinesExactToBeforeWindow": true,
+  "allOtherMetadataExactToBeforeWindow": true,
+  "metadataBeforeFingerprint": "Uf7z-51MGA4=",
+  "metadataAfterFingerprint": "IaGaKbkKdG0=",
+  "allOtherMetadataSha256": "7f3dab0f57c68db9ccc771a9915508d83f6179df9168df3621e6dcfd977c8fb1",
+  "localPrivateKeyDirectoryRemoved": true,
+  "initialCleanupAssertion": "Expected one SDK entry but observed four expiry variants of the same owned key; first attempt refused before mutation; diagnostic retained",
+  "nativeApplyAttempted": false,
+  "nativeOrStagingOrFormalAccepted": false
+}

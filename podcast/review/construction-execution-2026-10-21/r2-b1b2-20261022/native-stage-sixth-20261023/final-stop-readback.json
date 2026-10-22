@@ -1,0 +1,30 @@
+{
+  "at": "2026-10-22T17:04:58.480805+00:00",
+  "endedAt": "2026-10-22T17:05:57.612184+00:00",
+  "operation": {
+    "exit": 0,
+    "argv": [
+      "gcloud",
+      "compute",
+      "instances",
+      "stop",
+      "jcv-staging",
+      "--account=joyce.lee@cctech-support.com",
+      "--project=jcv-code-dev-20261005",
+      "--zone=asia-east1-b",
+      "--quiet",
+      "--format=json"
+    ]
+  },
+  "native": {
+    "name": "jcv-staging",
+    "id": "3948745368206475401",
+    "status": "TERMINATED",
+    "lastStopTimestamp": "2026-10-22T10:05:52.061-07:00",
+    "metadataFingerprint": "Uf7z-51MGA4="
+  },
+  "scope": "final-stop of this authorized on-demand P3 preflight window",
+  "productCodeOrUnitsChanged": false,
+  "nativeApplyAttempted": false,
+  "requiresOwnTemporaryKeyCleanup": true
+}

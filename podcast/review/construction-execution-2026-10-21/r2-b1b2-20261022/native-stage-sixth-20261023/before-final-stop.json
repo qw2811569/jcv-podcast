@@ -1,0 +1,36 @@
+{
+  "at": "2026-10-22T17:02:27.883529+00:00",
+  "scope": "nonloading GetUnit and properties only; no manager mutations",
+  "units": {
+    "jcv-agent-bridge-test.service": {
+      "getUnitExit": 0,
+      "getUnitStdout": "{\"type\":\"o\",\"data\":[\"/org/freedesktop/systemd1/unit/jcv_2dagent_2dbridge_2dtest_2eservice\"]}\n",
+      "getUnitStderr": "",
+      "ActiveState": {
+        "exit": 0,
+        "stdout": "{\"type\":\"s\",\"data\":\"active\"}\n",
+        "stderr": ""
+      },
+      "SubState": {
+        "exit": 0,
+        "stdout": "{\"type\":\"s\",\"data\":\"running\"}\n",
+        "stderr": ""
+      },
+      "MainPID": {
+        "exit": 0,
+        "stdout": "{\"type\":\"u\",\"data\":664}\n",
+        "stderr": ""
+      }
+    },
+    "jcv-imap-staging.service": {
+      "getUnitExit": 1,
+      "getUnitStdout": "",
+      "getUnitStderr": "Call failed: Unit jcv-imap-staging.service not loaded.\n"
+    },
+    "jcv-podcast-web-sandbox.service": {
+      "getUnitExit": 1,
+      "getUnitStdout": "",
+      "getUnitStderr": "Call failed: Unit jcv-podcast-web-sandbox.service not loaded.\n"
+    }
+  }
+}

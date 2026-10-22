@@ -1,0 +1,606 @@
+<title>韭菜之聲工作台｜成品導覽</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap">
+<style>
+/* Layout: one narrow "phone column" app shell; desktop widens into a two-column workbench. */
+:root{
+  --bg:#f3f5f0; --surface:#ffffff; --sunk:#e8ece4; --ink:#1b2620; --muted:#5b6a60; --line:#d3dacf;
+  --leek:#2f6b45; --leek-soft:#e1efe4; --leek-ink:#ffffff;
+  --amber:#a8611a; --amber-soft:#fbeedd; --red:#a8322a; --red-soft:#f9e3e0; --blue:#2e5a8a; --blue-soft:#e3ecf7;
+  --demo:#6c4fa3; --demo-soft:#eee8f8;
+  --shadow:0 10px 30px rgba(27,38,32,.08);
+  --f-display:"Noto Serif TC","Songti TC",serif;
+  --f-body:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  --f-mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  --r:14px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#131915; --surface:#1b231e; --sunk:#232d27; --ink:#e7ede8; --muted:#a3b2a8; --line:#33413a;
+  --leek:#6fb98a; --leek-soft:#1f3527; --leek-ink:#0f1a13;
+  --amber:#e0a35e; --amber-soft:#3a2b19; --red:#ec8a80; --red-soft:#3d2220; --blue:#8db4e2; --blue-soft:#1d2a3a;
+  --demo:#b9a0ea; --demo-soft:#2b2440; --shadow:0 10px 30px rgba(0,0,0,.35); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#131915; --surface:#1b231e; --sunk:#232d27; --ink:#e7ede8; --muted:#a3b2a8; --line:#33413a;
+  --leek:#6fb98a; --leek-soft:#1f3527; --leek-ink:#0f1a13;
+  --amber:#e0a35e; --amber-soft:#3a2b19; --red:#ec8a80; --red-soft:#3d2220; --blue:#8db4e2; --blue-soft:#1d2a3a;
+  --demo:#b9a0ea; --demo-soft:#2b2440; --shadow:0 10px 30px rgba(0,0,0,.35); color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.shell{max-width:1080px;margin:0 auto;padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+body.phone .shell{max-width:390px}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--demo-soft)}
+.demo-bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--demo-soft);color:var(--demo);border-bottom:1px solid var(--line)}
+.demo-bar .in{max-width:1080px;margin:0 auto;padding-block:8px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;font-size:.86rem}
+body.phone .demo-bar .in{max-width:390px}
+.demo-bar strong{letter-spacing:.04em}
+.bar-actions{display:flex;gap:6px;flex-wrap:wrap}
+.chipbtn{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 12px;font-size:.84rem}
+.chipbtn[aria-pressed="true"]{background:var(--demo);border-color:var(--demo);color:var(--surface)}
+header.top{padding-block:22px 6px}
+.eyebrow{font-size:.78rem;letter-spacing:.14em;color:var(--leek);font-weight:700;margin:0}
+h1{font-family:var(--f-display);font-weight:900;font-size:clamp(1.7rem,5vw,2.5rem);line-height:1.2;margin:.2em 0 .25em;text-wrap:balance}
+h2{font-family:var(--f-display);font-size:1.35rem;margin:0 0 .3em;text-wrap:balance}
+h3{font-size:1.02rem;margin:0 0 .25em}
+p{margin:0 0 .6em}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+nav.tabs{display:flex;flex-wrap:wrap;gap:6px;padding-block:10px}
+nav.tabs button{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:8px 14px;font-weight:500}
+nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+section.view{display:grid;gap:16px;padding-top:8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.raised{box-shadow:var(--shadow)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+body.phone .grid3,body.phone .grid2{grid-template-columns:1fr}
+@media (max-width:720px){.grid3,.grid2{grid-template-columns:1fr}}
+.entry{display:grid;gap:6px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:18px;box-shadow:var(--shadow);transition:transform .15s}
+.entry:hover{transform:translateY(-2px)}
+.entry .k{font-size:.78rem;color:var(--leek);font-weight:700;letter-spacing:.1em}
+.entry .t{font-family:var(--f-display);font-size:1.3rem;font-weight:900}
+.entry .go{color:var(--leek);font-weight:700;font-size:.9rem}
+.pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700;white-space:nowrap}
+.pill.ok{background:var(--leek-soft);color:var(--leek)}
+.pill.warn{background:var(--amber-soft);color:var(--amber)}
+.pill.bad{background:var(--red-soft);color:var(--red)}
+.pill.info{background:var(--blue-soft);color:var(--blue)}
+.pill.demo{background:var(--demo-soft);color:var(--demo)}
+.pill.lock{background:var(--sunk);color:var(--muted)}
+.btn{border:1px solid var(--leek);background:var(--leek);color:var(--leek-ink);border-radius:10px;padding:9px 16px;font-weight:700}
+.btn.ghost{background:transparent;color:var(--leek)}
+.btn.plain{border-color:var(--line);background:var(--surface);color:var(--ink);font-weight:500}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.between{justify-content:space-between}
+.steps{display:flex;gap:4px;overflow-x:auto;padding-bottom:2px}
+.steps button{flex:1 0 auto;border:0;background:var(--sunk);border-radius:8px;padding:6px 10px;font-size:.8rem;color:var(--muted)}
+.steps button.done{background:var(--leek-soft);color:var(--leek)}
+.steps button[aria-current="step"]{background:var(--ink);color:var(--bg)}
+.list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.list li{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--surface)}
+.list li>div{min-width:0}
+.draft{display:grid;gap:10px;min-width:0}
+.draft.chosen{outline:3px solid var(--leek)}
+.seg{border-top:1px dashed var(--line);padding-top:8px}
+.seg .lbl{font-size:.75rem;color:var(--muted);font-weight:700;letter-spacing:.08em}
+.seg p{margin:.2em 0 0}
+mark.diff{background:var(--amber-soft);color:var(--ink);border-radius:3px;padding:0 2px}
+textarea{width:100%;min-height:84px;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg);resize:vertical}
+input[type=text]{width:100%;border:1px solid var(--line);border-radius:8px;padding:8px;background:var(--bg)}
+.notice{border-radius:10px;padding:10px 12px;font-size:.9rem}
+.notice.warn{background:var(--amber-soft);color:var(--ink);border:1px solid var(--amber)}
+.notice.bad{background:var(--red-soft);color:var(--ink);border:1px solid var(--red)}
+.notice.ok{background:var(--leek-soft);color:var(--ink);border:1px solid var(--leek)}
+.notice.info{background:var(--blue-soft);color:var(--ink);border:1px solid var(--blue)}
+.cards12{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+body.phone .cards12{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (max-width:720px){.cards12{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.thumb{display:grid;gap:6px;text-align:left;border:1px solid var(--line);background:var(--surface);border-radius:12px;padding:8px}
+.thumb .art{aspect-ratio:4/5;max-width:100%;border-radius:8px;background:var(--sunk);display:grid;place-items:center;padding:8px;text-align:center;font-family:var(--f-display);font-weight:900;font-size:.95rem;line-height:1.3;position:relative;overflow:hidden}
+.thumb .art::after{content:"示範";position:absolute;right:6px;top:6px;font:700 .65rem var(--f-body);color:var(--demo);background:var(--demo-soft);border-radius:999px;padding:1px 7px}
+.thumb .name{font-size:.82rem;font-weight:700}
+.prog{height:10px;border-radius:999px;background:var(--sunk);overflow:hidden}
+.prog>i{display:block;height:100%;background:var(--leek);border-radius:999px;transition:width .3s}
+.prog.warn>i{background:var(--amber)}
+.timeline{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+body.phone .timeline{grid-template-columns:1fr}
+@media (max-width:720px){.timeline{grid-template-columns:1fr}}
+.slot{border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--surface)}
+.slot.active{border-color:var(--ink);box-shadow:var(--shadow)}
+.history{display:flex;gap:10px;align-items:center;justify-content:space-between;border:1px dashed var(--line);border-radius:10px;padding:10px 12px;color:var(--muted);font-size:.88rem}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+body.phone .two-col{grid-template-columns:1fr}
+@media (max-width:720px){.two-col{grid-template-columns:1fr}}
+.you{border-left:4px solid var(--leek)}
+.sys{border-left:4px solid var(--blue)}
+ul.plainlist{margin:.3em 0 0;padding-left:1.2em}
+ul.plainlist li+li{margin-top:4px}
+.tour{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--ink);color:var(--bg);padding-block:12px calc(12px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.tour .in{max-width:760px;margin:0 auto;display:grid;gap:8px}
+.tour .btn{border-color:var(--bg)}
+.tour .btn.plain{background:transparent;color:var(--bg);border-color:var(--bg)}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:30;background:var(--ink);color:var(--bg);border-radius:999px;padding:8px 16px;font-size:.9rem;max-width:calc(100% - 32px);text-align:center}
+dialog{border:0;border-radius:16px;padding:0;max-width:min(420px,calc(100vw - 32px));width:100%;background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+dialog::backdrop{background:rgba(0,0,0,.45)}
+dialog .big{aspect-ratio:4/5;max-width:100%;display:grid;place-items:center;text-align:center;padding:24px;font-family:var(--f-display);font-weight:900;font-size:1.4rem;line-height:1.35;background:var(--sunk);border-radius:16px 16px 0 0;position:relative}
+dialog .big small{display:block;font:500 .85rem var(--f-body);color:var(--muted);margin-top:10px}
+dialog .body{padding:14px 16px;display:grid;gap:8px}
+.kbd{font-family:var(--f-mono);font-size:.8rem;background:var(--sunk);border-radius:5px;padding:0 5px}
+.sep{height:1px;background:var(--line);margin:4px 0}
+</style>
+
+<div class="demo-bar" role="region" aria-label="展示狀態">
+  <div class="in">
+    <span><strong>展示版・尚未連正式資料</strong>　按鈕只改這頁的示範狀態</span>
+    <span class="bar-actions">
+      <button class="chipbtn" id="vw-phone" aria-pressed="false" type="button">手機檢視</button>
+      <button class="chipbtn" id="vw-desk" aria-pressed="true" type="button">桌機檢視</button>
+      <button class="chipbtn" id="reset-all" type="button">全部重設</button>
+    </span>
+  </div>
+</div>
+
+<div class="shell">
+  <header class="top">
+    <p class="eyebrow">韭菜之聲・每週三、週五</p>
+    <h1>韭菜之聲工作台｜成品導覽</h1>
+    <p class="muted">這是施工完成後你會用到的畫面示範。稿件、圖卡、時間都是示範資料，不是當集真內容。</p>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="主要頁面">
+    <button role="tab" id="tab-home" aria-controls="v-home" aria-selected="true" data-view="home" type="button">今天做什麼</button>
+    <button role="tab" id="tab-prep" aria-controls="v-prep" aria-selected="false" data-view="prep" type="button">準備節目</button>
+    <button role="tab" id="tab-after" aria-controls="v-after" aria-selected="false" data-view="after" type="button">錄完收尾</button>
+    <button role="tab" id="tab-fri" aria-controls="v-fri" aria-selected="false" data-view="fri" type="button">週五進度</button>
+    <button role="tab" id="tab-how" aria-controls="v-how" aria-selected="false" data-view="how" type="button">怎麼用</button>
+  </nav>
+
+  <!-- HOME -->
+  <section class="view" id="v-home" role="tabpanel" aria-labelledby="tab-home">
+    <div class="grid3">
+      <button class="entry" data-go="prep" type="button">
+        <span class="k">錄音前</span><span class="t">準備節目</span>
+        <span class="muted small">素材收齊後，看兩份稿、改一次、選一份。</span>
+        <span class="go">進入 →</span>
+      </button>
+      <button class="entry" data-go="after" type="button">
+        <span class="k">錄音後</span><span class="t">錄完收尾</span>
+        <span class="muted small">按「錄完」鎖住稿件，接著看 12 張圖卡。</span>
+        <span class="go">進入 →</span>
+      </button>
+      <button class="entry" data-go="fri" type="button">
+        <span class="k">週五晚上</span><span class="t">看週五進度</span>
+        <span class="muted small">三組圖卡做到哪、缺什麼、幾點會提醒。</span>
+        <span class="go">進入 →</span>
+      </button>
+    </div>
+    <div class="card">
+      <div class="row between"><h2>今天的狀態（示範）</h2><span class="pill demo">示範集 EP-DEMO</span></div>
+      <ul class="list" id="home-status"></ul>
+    </div>
+    <div class="card">
+      <h3>第一次用？</h3>
+      <p class="muted small">跟著導覽走一遍，大約一分鐘。每一步都會帶你到對應的畫面。</p>
+      <div class="row"><button class="btn" id="tour-start" type="button">開始導覽</button><button class="btn plain" data-go="how" type="button">先看「我要決定什麼」</button></div>
+    </div>
+    <div class="history" aria-label="歷史紀錄">
+      <span>EP65（10/21）　已錄・受保護</span>
+      <span class="pill lock">不能重做</span>
+    </div>
+  </section>
+
+  <!-- PREP -->
+  <section class="view" id="v-prep" role="tabpanel" aria-labelledby="tab-prep" hidden>
+    <div class="card">
+      <div class="row between"><h2>準備節目</h2><span class="pill demo">示範集 EP-DEMO</span></div>
+      <div class="steps" id="prep-steps" aria-label="準備步驟"></div>
+    </div>
+    <div id="prep-body" class="view" style="padding-top:0"></div>
+  </section>
+
+  <!-- AFTER -->
+  <section class="view" id="v-after" role="tabpanel" aria-labelledby="tab-after" hidden>
+    <div class="card">
+      <div class="row between"><h2>錄完收尾</h2><span class="pill demo">示範集 EP-DEMO</span></div>
+      <div id="after-script"></div>
+    </div>
+    <div class="card">
+      <div class="row between"><h2>12 張圖卡</h2><span class="muted small" id="card-count"></span></div>
+      <p class="muted small">點任一張看大圖。綠色可交付、黃色待審、紅色待補。</p>
+      <div class="row" id="card-filters" role="group" aria-label="圖卡分類"></div>
+      <div class="cards12" id="cards12" style="margin-top:10px"></div>
+    </div>
+    <div class="history" aria-label="歷史紀錄">
+      <span>EP65（10/21）　已錄・受保護　<span class="small">發布與音檔綁定另依原件確認</span></span>
+      <span class="pill lock">不能重做</span>
+    </div>
+  </section>
+
+  <!-- FRIDAY -->
+  <section class="view" id="v-fri" role="tabpanel" aria-labelledby="tab-fri" hidden>
+    <div class="card">
+      <div class="row between"><h2>週五進度</h2><span class="pill demo">示範集 EP66・非當集真卡</span></div>
+      <p class="muted small">切換下面的情境，看系統在不同時間會不會提醒你。這頁不會真的傳訊息。</p>
+      <div class="grid2">
+        <div>
+          <h3>情境</h3>
+          <div class="row" id="fri-scen" role="group" aria-label="缺件情境"></div>
+        </div>
+        <div>
+          <h3>時間</h3>
+          <div class="row" id="fri-time" role="group" aria-label="時間"></div>
+        </div>
+      </div>
+    </div>
+    <div class="card"><div id="fri-groups" style="display:grid;gap:12px"></div></div>
+    <div class="card">
+      <h3>什麼時候會提醒</h3>
+      <div class="timeline" id="fri-timeline"></div>
+      <div id="fri-alert" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <!-- HOW -->
+  <section class="view" id="v-how" role="tabpanel" aria-labelledby="tab-how" hidden>
+    <div class="two-col">
+      <div class="card you">
+        <h2>你只需要決定</h2>
+        <ul class="plainlist">
+          <li>兩份稿要用哪一份，按兩下確認。</li>
+          <li>每份稿要不要改，改哪一段、標題怎麼寫（每份只有一次修改機會）。</li>
+          <li>錄完之後按「錄完」。</li>
+          <li>圖卡看過後，決定要不要交付；要不要發布，也是你一集一集決定。</li>
+          <li>真的需要你回答的問題，系統會用一句短問句問你。</li>
+        </ul>
+      </div>
+      <div class="card sys">
+        <h2>系統自動做</h2>
+        <ul class="plainlist">
+          <li>收齊素材，缺什麼直接列出來。</li>
+          <li>用同一包素材產兩份稿，並排給你比。</li>
+          <li>保存每個版本，擋掉重複採用。</li>
+          <li>採用後跑錄前檢查，把同一版全文放進 Notion 再讀回比對。</li>
+          <li>錄完後鎖住稿件；週五 21 點、22 點檢查圖卡缺件並提醒。</li>
+        </ul>
+      </div>
+    </div>
+    <div class="card">
+      <h2>遇到狀況時長怎樣</h2>
+      <p class="muted small">點一個情境，到「準備節目」看實際畫面。看完按「回到正常」。</p>
+      <div class="row" id="how-scen"></div>
+      <div id="how-scen-note" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <h2>展示版和正式版差在哪</h2>
+      <ul class="plainlist">
+        <li>這頁的稿件、圖卡、時間都是示範資料；按鈕只改這頁的狀態。</li>
+        <li>正式版的手機畫面（三份原文收件、兩稿比較、修改、本人確認、圖卡預覽）已有工程版本，<strong>真手機到端還沒驗收</strong>。</li>
+        <li>正式部署（native apply）、手機驗收、週五自然排程與真 Telegram 提醒，都還要各自驗收，這頁沒有接上。</li>
+        <li>EP65 已錄是真事實，所以只放在歷史角落，不能從這裡重做；發布與音檔綁定另依原件確認。</li>
+      </ul>
+    </div>
+    <div class="row"><button class="btn" id="tour-start-2" type="button">開始導覽</button><button class="btn plain" id="reset-2" type="button">全部重設</button></div>
+  </section>
+</div>
+
+<dialog id="card-dlg" aria-labelledby="dlg-title">
+  <div class="big" id="dlg-art"></div>
+  <div class="body">
+    <div class="row between"><strong id="dlg-title"></strong><span id="dlg-pill"></span></div>
+    <p class="small muted" id="dlg-note"></p>
+    <div class="row"><button class="btn plain" id="dlg-close" type="button">關閉</button></div>
+  </div>
+</dialog>
+
+<div class="tour" id="tour" hidden role="dialog" aria-label="導覽">
+  <div class="in">
+    <div class="row between"><strong id="tour-step"></strong><span class="small" id="tour-count"></span></div>
+    <div id="tour-text" class="small"></div>
+    <div class="row"><button class="btn plain" id="tour-back" type="button">上一步</button><button class="btn" id="tour-next" type="button">下一步</button><button class="btn plain" id="tour-end" type="button">結束</button></div>
+  </div>
+</div>
+<div class="toast" id="toast" hidden role="status" aria-live="polite"></div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- demo data (all clearly fictional) ---------- */
+const SOURCES=[
+  {id:"s1",name:"研究筆記（示範）",from:"Claude app 原文 1"},
+  {id:"s2",name:"本週交易確認（示範）",from:"Claude app 原文 2"},
+  {id:"s3",name:"上集主張清單（示範）",from:"Claude app 原文 3"}];
+const BASE={
+  A:{title:"示範標題 A：這週的錢，先停在哪裡？",segs:[
+    "【第一段・大盤】示範文字：這週盤面的重點是資金在兩個族群之間換手，我先講結論，再講為什麼。",
+    "【第二段・主題】示範文字：用一條產業鏈說明誰先受惠、同業誰比較好，以及什麼情況我會改判。",
+    "【第三段・持倉】示範文字：本週持倉動作只講你確認過的交易；沒有動作就一句帶過。"]},
+  B:{title:"示範標題 B：換手的一週，誰站得住？",segs:[
+    "【第一段・大盤】示範文字：這週盤面的重點是資金換手，先看哪個族群撐住了，再談數字。",
+    "【第二段・主題】示範文字：同一條產業鏈，這版先從同業比較切入，最後才講改判條件。",
+    "【第三段・持倉】示範文字：本週持倉動作只講你確認過的交易；沒有動作就一句帶過。"]}};
+const CARDGROUPS=[{k:"recon",name:"每週對帳單"},{k:"rank",name:"本週族群榜"}];
+const CARDS=[
+  ["recon","封面"],["recon","上週主張回顧"],["recon","命中與失準"],["recon","持倉變動"],["recon","下一步觀察"],["recon","結語"],
+  ["rank","封面"],["rank","強勢族群"],["rank","弱勢族群"],["rank","代表股（示範）"],["rank","資金換手"],["rank","本週一句話"]];
+const CARD_STATUS_INIT=["ok","ok","ok","review","ok","ok","ok","ok","review","missing","ok","review"];
+const FRI_GROUPS=[{k:"g1",name:"下週族群表態",total:4},{k:"g2",name:"每週台股大小事",total:4},{k:"g3",name:"大小事後來呢",total:4}];
+const FRI_SCEN={
+  all:{label:"三組都齊",done:{g1:4,g2:4,g3:4}},
+  one:{label:"缺一組",done:{g1:4,g2:4,g3:1}},
+  two:{label:"缺兩組",done:{g1:4,g2:2,g3:0}},
+  thu:{label:"今天是週四",done:{g1:1,g2:0,g3:0},notDue:true}};
+const TIMES=[{k:"2030",label:"20:30"},{k:"2100",label:"21:00"},{k:"2200",label:"22:00"}];
+const PREP_STEPS=["素材收齊","兩份稿","比較差異","修改與標題","確認採用","錄前檢查"];
+
+/* ---------- state ---------- */
+function fresh(){return{view:"home",device:"desk",scen:"normal",
+  prep:{step:0,drafts:JSON.parse(JSON.stringify(BASE)),edits:{A:0,B:0},versions:{A:["v1 原稿"],B:["v1 原稿"]},
+        editing:null,showDiff:true,reached:0,pick:null,confirm:false,adopted:null,checks:0},
+  recorded:false,cardStatus:CARD_STATUS_INIT.slice(),cardFilter:"all",
+  fri:{scen:"one",time:"2100"},tour:null};}
+let S=fresh();
+
+/* ---------- helpers ---------- */
+let toastTimer=null;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.hidden=true,2600);}
+function pill(kind,text){return `<span class="pill ${kind}">${esc(text)}</span>`;}
+function go(view){S.view=view;renderTabs();window.scrollTo({top:0,behavior:"smooth"});}
+
+/* ---------- tabs / device ---------- */
+function renderTabs(){
+  $$("nav.tabs button").forEach(b=>{const on=b.dataset.view===S.view;b.setAttribute("aria-selected",on);b.tabIndex=on?0:-1;});
+  ["home","prep","after","fri","how"].forEach(v=>$("#v-"+v).hidden=v!==S.view);
+  if(S.view==="home")renderHome(); if(S.view==="prep")renderPrep(); if(S.view==="after")renderAfter();
+  if(S.view==="fri")renderFri(); if(S.view==="how")renderHow();
+}
+function renderDevice(){
+  document.body.classList.toggle("phone",S.device==="phone");
+  $("#vw-phone").setAttribute("aria-pressed",S.device==="phone");$("#vw-desk").setAttribute("aria-pressed",S.device==="desk");
+}
+
+/* ---------- home ---------- */
+function renderHome(){
+  const p=S.prep, adopted=p.adopted?`已採用 ${p.adopted} 稿`:"等你選稿";
+  const ready=p.checks>=4?"錄前檢查通過（示範）":"尚未檢查";
+  const missing=S.cardStatus.filter(x=>x!=="ok").length;
+  $("#home-status").innerHTML=[
+    ["稿件",adopted,p.adopted?"ok":"warn"],
+    ["錄前檢查",ready,p.checks>=4?"ok":"info"],
+    ["錄音",S.recorded?"已錄（示範）・稿件受保護":"尚未錄",S.recorded?"ok":"info"],
+    ["圖卡",missing?`還有 ${missing} 張待處理`:"12 張都可交付",missing?"warn":"ok"]
+  ].map(([a,b,k])=>`<li><div><strong>${a}</strong><div class="small muted">${esc(b)}</div></div>${pill(k,k==="ok"?"完成":k==="warn"?"待處理":"待進行")}</li>`).join("");
+}
+
+/* ---------- prep ---------- */
+function scenNotice(){
+  if(S.scen==="missing")return `<div class="notice warn"><strong>還缺一份素材：</strong>「本週交易確認」還沒收到。補上之後會自動往下走，你不用重新開始。<div class="row" style="margin-top:6px"><button class="btn plain" data-act="fix-missing" type="button">模擬：補上素材</button></div></div>`;
+  if(S.scen==="login")return `<div class="notice bad"><strong>需要重新登入。</strong>登入已過期，為了安全請重新登入；你剛才的修改已保存，不會遺失。<div class="row" style="margin-top:6px"><button class="btn plain" data-act="fix-login" type="button">模擬：重新登入</button></div></div>`;
+  if(S.scen==="busy")return `<div class="notice info"><strong>系統忙碌中，稍後再試。</strong>另一個工作正在使用同一集的資料，等它結束就能繼續。不會重複送出。<div class="row" style="margin-top:6px"><button class="btn plain" data-act="fix-busy" type="button">模擬：稍後再試</button></div></div>`;
+  return "";
+}
+function blocked(){return S.scen!=="normal";}
+function renderPrep(){
+  const p=S.prep;
+  $("#prep-steps").innerHTML=PREP_STEPS.map((n,i)=>`<button type="button" data-step="${i}" class="${i<p.step?"done":""}" ${i===p.step?'aria-current="step"':""}>${i+1}. ${n}</button>`).join("");
+  let h=scenNotice();
+  if(p.step===0){
+    h+=`<div class="card"><h3>素材收齊</h3><p class="muted small">三份原文從 Claude app 收進來；收齊才會產稿。</p><ul class="list">${SOURCES.map(s=>{
+      const miss=S.scen==="missing"&&s.id==="s2";
+      return `<li><div><strong>${s.name}</strong><div class="small muted">${s.from}</div></div>${miss?pill("bad","未收到"):pill("ok","已收")}</li>`;}).join("")}</ul>
+      <div class="row" style="margin-top:10px"><button class="btn" data-act="next" type="button" ${blocked()?"disabled":""}>用這包素材產兩份稿</button></div></div>`;
+  }
+  if(p.step===1||p.step===2){
+    const diff=p.step===2&&p.showDiff;
+    h+=`<div class="card"><div class="row between"><h3>${p.step===1?"同一包素材，兩份稿":"並排比較"}</h3>${p.step===2?`<button class="btn plain" data-act="toggle-diff" type="button">${p.showDiff?"隱藏差異標示":"標示差異"}</button>`:""}</div>
+      <p class="muted small">${p.step===1?"兩份稿用的是同一包素材，差別在寫法和段落順序。":"黃色是兩份稿不同的地方。"}</p>
+      <div class="grid2">${["A","B"].map(k=>draftHTML(k,diff,false)).join("")}</div>
+      <div class="row" style="margin-top:10px"><button class="btn plain" data-act="back" type="button">上一步</button><button class="btn" data-act="next" type="button" ${blocked()?"disabled":""}>${p.step===1?"並排比較":"去修改"}</button></div></div>`;
+  }
+  if(p.step===3){
+    h+=`<div class="card"><h3>逐段修改與標題</h3><p class="muted small">每份稿只有一次修改機會：標題和段落一起改完再保存。保存後會留下新版本。</p>
+      <div class="grid2">${["A","B"].map(k=>draftHTML(k,false,true)).join("")}</div>
+      <div class="row" style="margin-top:10px"><button class="btn plain" data-act="back" type="button">上一步</button><button class="btn" data-act="next" type="button" ${blocked()||p.editing?"disabled":""}>去選稿</button></div></div>`;
+  }
+  if(p.step===4){
+    const locked=!!p.adopted;
+    h+=`<div class="card"><h3>確認採用</h3><p class="muted small">先選一份，再按「確認採用」。採用後另一份會停用，重複按也不會再採用一次。</p>
+      <div class="grid2">${["A","B"].map(k=>`<div class="card draft ${p.pick===k?"chosen":""}"><div class="row between"><strong>${k} 稿</strong>${p.adopted===k?pill("ok","已採用"):p.adopted?pill("lock","未採用"):""}</div>
+        <div class="small">${esc(p.drafts[k].title)}</div><div class="small muted">目前版本：${esc(p.versions[k][p.versions[k].length-1])}</div>
+        <button class="btn ${p.pick===k?"":"plain"}" data-act="pick" data-k="${k}" type="button" ${locked||blocked()?"disabled":""}>${p.pick===k?"已選這份":"選這份"}</button></div>`).join("")}</div>
+      ${p.pick&&!locked?`<div class="notice info" style="margin-top:10px">你選了 <strong>${p.pick} 稿</strong>。確認後就會用這份去做錄前檢查。<div class="row" style="margin-top:6px"><button class="btn" data-act="adopt" type="button" ${blocked()?"disabled":""}>確認採用 ${p.pick} 稿</button><button class="btn plain" data-act="unpick" type="button">再想想</button></div></div>`:""}
+      ${locked?`<div class="notice ok" style="margin-top:10px">已採用 <strong>${p.adopted} 稿</strong>（示範）。<div class="row" style="margin-top:6px"><button class="btn plain" data-act="adopt-again" type="button">再按一次確認（測試重複）</button></div></div>`:""}
+      <div class="row" style="margin-top:10px"><button class="btn plain" data-act="back" type="button" ${locked?"disabled":""}>上一步</button><button class="btn" data-act="next" type="button" ${locked&&!blocked()?"":"disabled"}>去錄前檢查</button></div></div>`;
+  }
+  if(p.step===5){
+    const items=["固定單元都寫進正文","持倉只用你確認的交易","來源與日期對得上","Notion 已放入同一版全文並讀回一致"];
+    h+=`<div class="card"><h3>錄前檢查與 Notion 讀回</h3><p class="muted small">示範：檢查項目一項一項通過。正式版會讀回 Notion 全文和這一版逐字比對。</p>
+      <ul class="list">${items.map((t,i)=>`<li><div>${t}</div>${i<p.checks?pill("ok","通過"):pill("lock","等待中")}</li>`).join("")}</ul>
+      ${p.checks>=4?`<div class="notice ok" style="margin-top:10px"><strong>可以錄了（示範）。</strong>錄完回到「錄完收尾」按一下「錄完」。<div class="row" style="margin-top:6px"><button class="btn" data-go="after" type="button">去錄完收尾</button></div></div>`
+        :`<div class="row" style="margin-top:10px"><button class="btn" data-act="run-checks" type="button" ${blocked()?"disabled":""}>執行錄前檢查（示範）</button></div>`}</div>`;
+  }
+  $("#prep-body").innerHTML=h;
+}
+function draftHTML(k,diff,editable){
+  const p=S.prep,d=p.drafts[k],other=p.drafts[k==="A"?"B":"A"];
+  const used=p.edits[k]>=1, editing=p.editing===k, lockedRec=S.recorded;
+  let body;
+  if(editable&&editing){
+    body=`<label class="small" for="ed-title-${k}">標題</label><input type="text" id="ed-title-${k}" value="${esc(d.title)}">
+      ${d.segs.map((s,i)=>`<label class="small" for="ed-seg-${k}-${i}">第 ${i+1} 段</label><textarea id="ed-seg-${k}-${i}">${esc(s)}</textarea>`).join("")}
+      <div class="row"><button class="btn" data-act="save" data-k="${k}" type="button" ${blocked()?"disabled":""}>保存為新版本</button><button class="btn plain" data-act="cancel" type="button">取消</button></div>`;
+  }else{
+    body=`<div class="small"><strong>${esc(d.title)}</strong></div>`+d.segs.map((s,i)=>{
+      const same=s===other.segs[i];
+      return `<div class="seg"><div class="lbl">第 ${i+1} 段</div><p class="small">${diff&&!same?`<mark class="diff">${esc(s)}</mark>`:esc(s)}</p></div>`;}).join("");
+    if(editable)body+=`<div class="row">${used?pill("lock","修改機會已用完"):pill("info","剩 1 次修改")}<button class="btn plain" data-act="edit" data-k="${k}" type="button" ${used||lockedRec||p.adopted||p.editing?"disabled":""}>修改這份</button></div>`;
+  }
+  return `<div class="card draft"><div class="row between"><strong>${k} 稿</strong><span class="small muted">${esc(p.versions[k][p.versions[k].length-1])}</span></div>${body}</div>`;
+}
+
+/* ---------- after ---------- */
+function renderAfter(){
+  const p=S.prep;
+  let h;
+  if(!S.recorded){
+    h=`<p class="muted small">錄完之後按下面的按鈕。按下後，採用的稿件就鎖住，不會再被改動。</p>
+      ${p.adopted?"":`<div class="notice info">示範提醒：還沒採用稿件。正式版要先採用並通過錄前檢查才會出現「錄完」。這裡仍可直接示範。</div>`}
+      <div class="row" style="margin-top:8px"><button class="btn" data-act="record" type="button">模擬：我錄完了</button></div>`;
+  }else{
+    h=`<div class="notice ok"><strong>已錄（示範）・稿件受保護。</strong>採用的稿件現在是唯讀；要改內容只能另開更正流程。</div>
+      <div class="row" style="margin-top:8px"><button class="btn plain" data-act="try-edit-locked" type="button">試著修改稿件</button>${pill("lock","唯讀")}</div>
+      <p class="small muted" style="margin-top:8px">「已錄」不代表已發布：音檔綁定、逐字稿與發布都另外確認。</p>`;
+  }
+  $("#after-script").innerHTML=h;
+  const f=S.cardFilter;
+  $("#card-filters").innerHTML=[{k:"all",name:"全部"},...CARDGROUPS,{k:"ok",name:"可交付"},{k:"review",name:"待審"},{k:"missing",name:"待補"}]
+    .map(g=>`<button class="chipbtn" data-filter="${g.k}" aria-pressed="${f===g.k}" type="button">${g.name}</button>`).join("");
+  const shown=CARDS.map((c,i)=>({i,g:c[0],name:c[1],st:S.cardStatus[i]})).filter(c=>f==="all"||c.g===f||c.st===f);
+  $("#cards12").innerHTML=shown.map(c=>{
+    const g=CARDGROUPS.find(x=>x.k===c.g).name;
+    return `<button class="thumb" data-card="${c.i}" type="button" aria-label="${g} ${c.name}，${stText(c.st)}"><span class="art">${c.st==="missing"?"（尚未產出）":esc(g)+"<br>"+esc(c.name)}</span><span class="name">${esc(c.name)}</span>${stPill(c.st)}</button>`;}).join("")||`<p class="muted small">這個分類目前沒有圖卡。</p>`;
+  const n=S.cardStatus.reduce((a,s)=>(a[s]=(a[s]||0)+1,a),{});
+  $("#card-count").textContent=`可交付 ${n.ok||0}・待審 ${n.review||0}・待補 ${n.missing||0}`;
+}
+function stText(s){return s==="ok"?"可交付":s==="review"?"待審":"待補";}
+function stPill(s){return pill(s==="ok"?"ok":s==="review"?"warn":"bad",stText(s));}
+function openCard(i){
+  const c=CARDS[i],st=S.cardStatus[i],g=CARDGROUPS.find(x=>x.k===c[0]).name;
+  $("#dlg-art").innerHTML=st==="missing"?`（尚未產出）<small>這張還缺資料，補齊後才會出圖</small>`:`${esc(g)}<br>${esc(c[1])}<small>示範圖卡・非當集真卡</small>`;
+  $("#dlg-title").textContent=`${g}・${c[1]}`;
+  $("#dlg-pill").innerHTML=stPill(st);
+  $("#dlg-note").textContent=st==="ok"?"可交付：內容與來源已核對（示範）。":st==="review"?"待審：已出圖，等核對卡面數字與來源。":"待補：資料還沒到齊，系統不會用猜的數字補上。";
+  const d=$("#card-dlg"); if(d.showModal){d.showModal();}else{d.setAttribute("open","");}
+  $("#dlg-close").focus();
+}
+
+/* ---------- friday ---------- */
+function friState(){
+  const sc=FRI_SCEN[S.fri.scen], t=S.fri.time;
+  const missing=FRI_GROUPS.filter(g=>sc.done[g.k]<g.total);
+  if(sc.notDue)return{kind:"none",msg:"今天不是週五，不提醒。"};
+  if(t==="2030")return{kind:"none",msg:"還沒到 21:00，系統只顯示進度，不提醒。"};
+  if(!missing.length)return{kind:"ok",msg:"三組都已齊，不會發任何提醒。"};
+  if(t==="2100")return{kind:"warn",msg:`21:00 缺件預警：${missing.map(g=>"「"+g.name+"」").join("、")}還沒完成。還有一小時可以補。`};
+  return{kind:"bad",msg:`22:00 最終缺件：${missing.map(g=>"「"+g.name+"」").join("、")}未完成。22 點後不再開新的製作，只回報實際缺件。`};
+}
+function renderFri(){
+  $("#fri-scen").innerHTML=Object.entries(FRI_SCEN).map(([k,v])=>`<button class="chipbtn" data-fscen="${k}" aria-pressed="${S.fri.scen===k}" type="button">${v.label}</button>`).join("");
+  $("#fri-time").innerHTML=TIMES.map(t=>`<button class="chipbtn" data-ftime="${t.k}" aria-pressed="${S.fri.time===t.k}" type="button">${t.label}</button>`).join("");
+  const sc=FRI_SCEN[S.fri.scen];
+  $("#fri-groups").innerHTML=FRI_GROUPS.map(g=>{const d=sc.done[g.k],ok=d>=g.total;
+    return `<div><div class="row between"><strong>${g.name}</strong>${ok?pill("ok","已齊"):pill("warn",`缺 ${g.total-d} 張`)}</div>
+      <div class="prog ${ok?"":"warn"}" role="progressbar" aria-label="${g.name}" aria-valuemin="0" aria-valuemax="${g.total}" aria-valuenow="${d}"><i style="width:${d/g.total*100}%"></i></div>
+      <div class="small muted">${d}／${g.total} 張（示範數量）</div></div>`;}).join("");
+  $("#fri-timeline").innerHTML=[
+    ["20:30","只看進度","不提醒"],["21:00","缺件預警","有缺件才提醒；已齊或非週五不提醒"],["22:00","最終缺件","回報實際缺件；之後不開新製作"]]
+    .map(([t,a,b],i)=>`<div class="slot ${TIMES[i].k===S.fri.time?"active":""}"><strong>${t}</strong><div>${a}</div><div class="small muted">${b}</div></div>`).join("");
+  const st=friState();
+  $("#fri-alert").innerHTML=`<div class="notice ${st.kind==="none"?"info":st.kind}">${esc(st.msg)}</div>
+    <p class="small muted" style="margin-top:8px">示範：這頁不會真的發 Telegram。正式版的「傳送成功」只代表訊息送出，不代表你已讀。</p>`;
+}
+
+/* ---------- how ---------- */
+function renderHow(){
+  const opts=[["normal","正常"],["missing","缺素材"],["login","需要重新登入"],["busy","忙碌稍後再試"]];
+  $("#how-scen").innerHTML=opts.map(([k,n])=>`<button class="chipbtn" data-scen="${k}" aria-pressed="${S.scen===k}" type="button">${n}</button>`).join("");
+  $("#how-scen-note").innerHTML=S.scen==="normal"?`<p class="small muted">目前是正常情況。</p>`:
+    `<div class="notice info">已切換到「${opts.find(o=>o[0]===S.scen)[1]}」情境。<div class="row" style="margin-top:6px"><button class="btn" data-act="see-scen" type="button">去看畫面</button><button class="btn plain" data-scen="normal" type="button">回到正常</button></div></div>`;
+}
+
+/* ---------- tour ---------- */
+const TOUR=[
+  {view:"home",title:"今天做什麼",text:"首頁只有三個入口：準備節目、錄完收尾、看週五進度。不知道要做什麼時，先看「今天的狀態」。"},
+  {view:"prep",step:0,title:"素材收齊",text:"三份原文從 Claude app 收進來。缺一份就會直接列出來，補上就繼續。"},
+  {view:"prep",step:2,title:"兩份稿並排比",text:"同一包素材的 A、B 兩份稿。黃色是不一樣的地方。"},
+  {view:"prep",step:3,title:"改一次",text:"每份稿有一次修改機會：標題和段落一起改，保存後留下新版本。"},
+  {view:"prep",step:4,title:"選一份、確認",text:"先選，再按確認。採用後不會被重複採用。"},
+  {view:"prep",step:5,title:"錄前檢查",text:"系統檢查固定單元、交易、來源，並把同一版全文放進 Notion 再讀回比對。"},
+  {view:"after",title:"錄完收尾",text:"錄完按一下，稿件就鎖住。下面是 12 張圖卡，可以分類、點開看。"},
+  {view:"fri",title:"週五進度",text:"三組圖卡的進度。切換時間看看：21 點有缺件會預警，22 點回報最終缺件。"},
+  {view:"how",title:"你只需要決定",text:"左邊是你要決定的事，右邊是系統會自己做的事。導覽結束。"}];
+function renderTour(){
+  const el=$("#tour");
+  if(S.tour===null){el.hidden=true;document.body.style.paddingBottom="";return;}
+  const t=TOUR[S.tour];
+  el.hidden=false;document.body.style.paddingBottom="170px";
+  $("#tour-step").textContent=t.title;$("#tour-count").textContent=`${S.tour+1}／${TOUR.length}`;
+  $("#tour-text").textContent=t.text;
+  $("#tour-back").disabled=S.tour===0;$("#tour-next").textContent=S.tour===TOUR.length-1?"完成":"下一步";
+}
+function tourGo(i){
+  S.tour=i;const t=TOUR[i];
+  if(t.step!==undefined){S.scen="normal";S.prep.step=S.prep.adopted&&t.step<4?S.prep.step:t.step;S.prep.reached=Math.max(S.prep.reached,S.prep.step);S.prep.editing=null;}
+  go(t.view);renderTour();$("#tour-next").focus();
+}
+
+/* ---------- events ---------- */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b)return;
+  if(b.dataset.view){go(b.dataset.view);return;}
+  if(b.dataset.go){go(b.dataset.go);return;}
+  if(b.dataset.step!==undefined){
+    const i=+b.dataset.step,p=S.prep;
+    if(p.adopted&&i<4){toast("已採用，前面的步驟不能再改（示範）");return;}
+    if(i>p.reached){toast("請照順序一步一步來");return;}
+    p.step=i;p.editing=null;renderPrep();return;}
+  if(b.dataset.filter){S.cardFilter=b.dataset.filter;renderAfter();return;}
+  if(b.dataset.card!==undefined){openCard(+b.dataset.card);return;}
+  if(b.dataset.fscen){S.fri.scen=b.dataset.fscen;renderFri();toast("已切換情境："+FRI_SCEN[S.fri.scen].label);return;}
+  if(b.dataset.ftime){S.fri.time=b.dataset.ftime;renderFri();return;}
+  if(b.dataset.scen){S.scen=b.dataset.scen;renderHow();toast(S.scen==="normal"?"已回到正常情況":"已切換示範情境");return;}
+  const a=b.dataset.act, p=S.prep; if(!a)return;
+  switch(a){
+    case "next": if(blocked()){toast("先處理上面的狀況");break;} p.step=Math.min(5,p.step+1);p.reached=Math.max(p.reached,p.step);p.editing=null;renderPrep();break;
+    case "back": p.step=Math.max(0,p.step-1);p.editing=null;renderPrep();break;
+    case "toggle-diff": p.showDiff=!p.showDiff;renderPrep();break;
+    case "edit": if(S.recorded){toast("已錄，稿件受保護");break;} p.editing=b.dataset.k;renderPrep();
+      setTimeout(()=>{const f=$("#ed-title-"+b.dataset.k);f&&f.focus();},0);break;
+    case "cancel": p.editing=null;renderPrep();toast("已取消，沒有用掉修改機會");break;
+    case "save":{const k=b.dataset.k,d=p.drafts[k];
+      d.title=$("#ed-title-"+k).value.trim()||d.title;
+      d.segs=d.segs.map((s,i)=>$("#ed-seg-"+k+"-"+i).value.trim()||s);
+      p.edits[k]=1;p.versions[k].push("v2 你改過的版本");p.editing=null;renderPrep();toast(`${k} 稿已保存為 v2，修改機會用完`);break;}
+    case "pick": p.pick=b.dataset.k;renderPrep();break;
+    case "unpick": p.pick=null;renderPrep();break;
+    case "adopt": if(p.adopted){toast("已採用過，不會重複採用");break;} p.adopted=p.pick;renderPrep();toast(`已採用 ${p.adopted} 稿（示範）`);break;
+    case "adopt-again": toast(`${p.adopted} 稿已經採用過了，這次不會重複採用`);break;
+    case "run-checks": runChecks();break;
+    case "fix-missing": case "fix-login": case "fix-busy":
+      S.scen="normal";renderPrep();toast(a==="fix-missing"?"素材已補上（示範），可以繼續":a==="fix-login"?"已重新登入（示範），修改都還在":"系統空出來了（示範），可以繼續");break;
+    case "record": S.recorded=true;renderAfter();toast("已記錄錄完（示範），稿件已鎖住");break;
+    case "try-edit-locked": toast("已錄・受保護：稿件不能直接修改");break;
+    case "see-scen": if(!S.prep.adopted)S.prep.step=S.scen==="missing"?0:Math.max(1,S.prep.step);S.prep.reached=Math.max(S.prep.reached,S.prep.step);go("prep");break;
+  }
+});
+let checkTimer=null;
+function runChecks(){
+  const p=S.prep;clearInterval(checkTimer);p.checks=0;renderPrep();
+  checkTimer=setInterval(()=>{p.checks++;if(S.view==="prep")renderPrep();if(p.checks>=4){clearInterval(checkTimer);toast("錄前檢查全部通過（示範）");}},450);
+}
+$("#vw-phone").addEventListener("click",()=>{S.device="phone";renderDevice();toast("手機檢視（寬 390px）");});
+$("#vw-desk").addEventListener("click",()=>{S.device="desk";renderDevice();toast("桌機檢視");});
+function resetAll(){clearInterval(checkTimer);const d=S.device;S=fresh();S.device=d;renderDevice();renderTabs();renderTour();
+  const dl=$("#card-dlg");if(dl.open)dl.close();toast("已全部重設為示範起點");}
+$("#reset-all").addEventListener("click",resetAll);$("#reset-2").addEventListener("click",resetAll);
+$("#tour-start").addEventListener("click",()=>tourGo(0));$("#tour-start-2").addEventListener("click",()=>tourGo(0));
+$("#tour-next").addEventListener("click",()=>{if(S.tour>=TOUR.length-1){S.tour=null;renderTour();toast("導覽完成");}else tourGo(S.tour+1);});
+$("#tour-back").addEventListener("click",()=>{if(S.tour>0)tourGo(S.tour-1);});
+$("#tour-end").addEventListener("click",()=>{S.tour=null;renderTour();toast("已結束導覽");});
+$("#dlg-close").addEventListener("click",()=>{const d=$("#card-dlg");d.close?d.close():d.removeAttribute("open");});
+$("#card-dlg").addEventListener("click",e=>{if(e.target.id==="card-dlg")e.target.close();});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape"&&S.tour!==null){S.tour=null;renderTour();}
+  const tab=e.target.closest&&e.target.closest('nav.tabs [role="tab"]');
+  if(tab&&(e.key==="ArrowRight"||e.key==="ArrowLeft")){const t=$$('nav.tabs [role="tab"]');let i=t.indexOf(tab)+(e.key==="ArrowRight"?1:-1);i=(i+t.length)%t.length;go(t[i].dataset.view);t[i].focus();}
+});
+renderDevice();renderTabs();renderTour();
+})();
+</script>

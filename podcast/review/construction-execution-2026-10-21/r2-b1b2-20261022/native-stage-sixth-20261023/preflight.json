@@ -1,0 +1,14 @@
+{
+  "at": "2026-10-22T16:54:57.839339+00:00",
+  "status": "PASS_BEFORE_STAGE_START",
+  "sharedRevision": 82,
+  "stateSha256": "47fa3d8a8e2f52b1cd57e70579e357cd91f8b58931f29075fd2c5a9db623c024",
+  "devSourceIP": "34.81.197.227",
+  "source32Whitelisted": true,
+  "stageId": "3948745368206475401",
+  "stageStatus": "TERMINATED",
+  "metadataFingerprint": "IaGaKbkKdG0=",
+  "CIaccepted": true,
+  "VMStarted": false,
+  "scope": "existing authorized P3 native staging gate only; no formal or P4 changes"
+}

@@ -1,0 +1,35 @@
+{
+  "at": "2026-10-22T17:12:40.713313+00:00",
+  "status": "STAGE_PREFLIGHT_COMPLETE_NATIVE_INSTALL_INPUTS_PENDING",
+  "CIaccepted": true,
+  "head": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+  "tree": "0240d39c147d5af62b3932a96d60eb41e0b1a966",
+  "hostFacts": "host-facts.json",
+  "installationInventory": "installation-inventory.json",
+  "observedMissing": [
+    "P3 owner repo /home/chenkuichen/app/jcv-podcast and its .git directory",
+    "P3 owner user-unit directory",
+    "Root native bootstrap",
+    "Root native host policy"
+  ],
+  "existingP3": "old system-level phone sandbox release feedback-f81bd65f49ab51a81256",
+  "sharedContextSync": {
+    "fromRevision": 69,
+    "toRevision": 82,
+    "stateSha256": "47fa3d8a8e2f52b1cd57e70579e357cd91f8b58931f29075fd2c5a9db623c024",
+    "applyAndCLICheck": "PASS",
+    "credentialsTransferred": false
+  },
+  "nativeEntryInvoked": false,
+  "fixtureCreated": false,
+  "candidateBaselineCreated": false,
+  "nativeApplyAttempted": false,
+  "productCodeConfigOrUnitsChanged": false,
+  "p4ProductOperationsRequested": false,
+  "finalStatus": "TERMINATED",
+  "ownTemporaryPublicKeyVariantsRemoved": 4,
+  "allOriginalSSHLinesAndOtherMetadataExact": true,
+  "localPrivateKeyDirectoryRemoved": true,
+  "handoff": "native-install-handoff.md",
+  "nativeOrPhoneOrFormalAccepted": false
+}
