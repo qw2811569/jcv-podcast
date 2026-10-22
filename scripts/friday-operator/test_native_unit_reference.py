@@ -1296,9 +1296,9 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
         with self.assertRaisesRegex(m.Refused,'^SYSTEMD_JOB_CONFLICT$'):fixture.close()
         self.assertEqual((self.durable_jobs(),fixture.state,refs_sent(self.bus,'UnrefUnit')),
                          (expected+list(range(1000,1150)),'HELD_REQUIRES_OWNER',[]))
-    @unittest.expectedFailure
     def test_c1_host_drift_after_the_fence_reply_is_unref_zero(self):
-        # Root C1 same point (OPEN, design pending Root/Pi review): the 6th
+        # Root C1 same point -- KNOWN RED until the C1 design is accepted and
+        # implemented (never wrapped as expectedFailure/skip): the 6th
         # close-window jobs (after the FENCE answer, the last pre-Unref
         # ListJobs) really changes host-config bytes; required: Unref=0.
         # Current source sends the Unref and only then reports UNKNOWN_PARTIAL.
