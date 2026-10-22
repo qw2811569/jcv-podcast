@@ -2623,6 +2623,14 @@ _PREP_ALLOWED = {'Unit': {'Description'},
                  'Service': {'Type', 'WorkingDirectory', 'ExecStartPre', 'ExecStart', 'ExecStopPost', 'Environment',
                              'UMask', 'TimeoutStartSec', 'TimeoutStopSec', 'KillMode', 'MemoryHigh', 'CPUQuota',
                              'TasksMax', 'Nice', 'StandardOutput', 'StandardError'}}
+# Closed v1 specifier rule for the EXISTING template bytes: only the instance
+# specifier %i, and only in the directives the template actually uses it in;
+# CPUQuota's literal percent (not specifier-expanded) only as N%.  Every other
+# '%' (another or ambiguous specifier, %%, a trailing '%') and any '%' in
+# Environment stays unsupported.
+_PREP_SPECIFIER_KEYS = frozenset(('Description', 'ExecStartPre', 'ExecStart', 'ExecStopPost',
+                                  'StandardOutput', 'StandardError'))
+_PREP_CPU_QUOTA = re.compile(r'[1-9][0-9]{0,4}%\Z')
 _PREP_STATUS = {'INTENT': 'INTENT', 'REF_ATTEMPTED': 'REF_ATTEMPTED', 'REFUSED': 'REFUSED', 'READY': 'HELD',
                 'CHECK': 'HELD', 'INDEX_ADVANCE': 'HELD', 'CLOSE_INTENT': 'HELD', 'UNREF_SENT': 'UNREF_SENT',
                 'RELEASED': 'RELEASED',
@@ -2695,7 +2703,12 @@ def _prep_expected(template_text, pin_text, template, pin, digests):
     environment = []; names = set()
     for section, pairs in sections.items():
         for key, value in pairs:
-            if key not in _PREP_ALLOWED[section] or not value or '%' in value: _fail('PREP_FILES_UNSUPPORTED')
+            if key not in _PREP_ALLOWED[section] or not value: _fail('PREP_FILES_UNSUPPORTED')
+            if key == 'CPUQuota':
+                if '%' in value and not _PREP_CPU_QUOTA.fullmatch(value): _fail('PREP_FILES_UNSUPPORTED')
+            elif '%' in value and (key not in _PREP_SPECIFIER_KEYS or
+                                   re.search(r'%(?!i)', value) or value.count('%') != value.count('%i')):
+                _fail('PREP_FILES_UNSUPPORTED')
             if key == 'Environment':
                 match = _PREP_ENV.fullmatch(value)
                 if match is None or match.group(1) in names or match.group(1) in _PIN_KEYS.values():
@@ -2999,14 +3012,14 @@ def _prep_dir_row(st):
             'dev': st.st_dev, 'ino': st.st_ino}
 
 
-def _prep_read(fd, st):
-    if not stat.S_ISREG(st.st_mode) or st.st_size > 65536: _fail('PREP_FILES_UNSUPPORTED')
-    raw = os.pread(fd, 65537, 0)
+def _prep_read(fd, st, limit=65536):
+    if not stat.S_ISREG(st.st_mode) or st.st_size > limit: _fail('PREP_FILES_UNSUPPORTED')
+    raw = os.pread(fd, limit + 1, 0)
     if len(raw) != st.st_size or _stat_signature(os.fstat(fd)) != _stat_signature(st): _fail('SYSTEMD_FILES_CHANGED')
     return raw
 
 
-def _prep_hold(path, owners):
+def _prep_hold(path, owners, limit=65536):
     """No-follow O_RDONLY descriptors on one known file AND its parent
     directory, held until cleanup (never writable: not an audit writer)."""
     try:
@@ -3019,8 +3032,8 @@ def _prep_hold(path, owners):
     try:
         st = os.fstat(fd)
         if st.st_uid not in owners or st.st_mode & 0o022: _fail('PREP_FILES_UNSUPPORTED')
-        raw = _prep_read(fd, st)
-        return {'path': path, 'fd': fd, 'dirFd': parent, 'raw': raw, 'signature': _stat_signature(st),
+        raw = _prep_read(fd, st, limit)
+        return {'path': path, 'fd': fd, 'dirFd': parent, 'raw': raw, 'signature': _stat_signature(st), 'limit': limit,
                 'row': _prep_file_row(st, raw), 'dirRow': _prep_dir_row(os.fstat(parent))}
     except BaseException:
         os.close(fd); os.close(parent); raise
@@ -3031,7 +3044,7 @@ def _prep_held_check(item):
     same file and parent inode (pathname hashing alone is not custody)."""
     try:
         if (_stat_signature(os.fstat(item['fd'])) != item['signature'] or
-                os.pread(item['fd'], 65537, 0) != item['raw'] or
+                os.pread(item['fd'], item['limit'] + 1, 0) != item['raw'] or
                 _prep_dir_row(os.fstat(item['dirFd'])) != item['dirRow']):
             _fail('SYSTEMD_FILES_CHANGED')
         fresh = _open_manager_dir(os.path.dirname(item['path']))
@@ -3143,9 +3156,12 @@ def _prep_host(ctx):
     unit_dirs = [_absolute(d) for d in policy['unitDirs']]
     held = {}
     try:
-        for key, owners in (('template', {owner['uid']}), ('pin', {owner['uid']}), ('config', {0, owner['uid']}),
-                            ('manifest', {owner['uid']})):
-            held[key] = _prep_hold(paths[key], owners)
+        # Unit files keep the unit-file bound; config and the runtime manifest
+        # use the existing trusted-document bound of the same closure's trust.
+        document = ctx['trust'].MAX_DOCUMENT
+        for key, owners, limit in (('template', {owner['uid']}, 65536), ('pin', {owner['uid']}, 65536),
+                                   ('config', {0, owner['uid']}, document), ('manifest', {owner['uid']}, document)):
+            held[key] = _prep_hold(paths[key], owners, limit)
         digests = {'manifest': held['manifest']['row']['sha256'], 'config': held['config']['row']['sha256']}
         try: texts = {k: held[k]['raw'].decode('utf-8', 'strict') for k in ('template', 'pin')}
         except UnicodeError: _fail('PREP_FILES_UNSUPPORTED')
@@ -3336,15 +3352,19 @@ def _prep_policy_holding(ctx):
             _fail('PREP_POLICY_DRIFT')
         raw, _witness = trust._read_regular(path, contracts, expected=ref)
         body = trust._strict_json(raw, contracts)
-        if (type(body) is not dict or body.get('schema') != 'friday-native-release/v1' or body.get('id') != rid or
-                body.get('scope') != 'staging' or type(body.get('baselineRef')) is not dict or
+        # Closed descriptor shape of the same closure (RELEASE_KEYS) plus
+        # schema/id/scope.  The index advance verifies no plan/CI/reviews/time
+        # window and grants no Permit; the normal gate re-verifies everything.
+        if (type(body) is not dict or set(body) != trust.RELEASE_KEYS or body['schema'] != 'friday-native-release/v1' or
+                body['id'] != rid or body['scope'] != 'staging' or type(body['baselineRef']) is not dict or
                 set(body['baselineRef']) != trust.REF_KEYS):
             _fail('PREP_POLICY_DRIFT')
-        # The index advance verifies no plan/CI/reviews/time window and grants
-        # no Permit; it only refuses a baseline inside a private namespace.
+        # baselineRef: original three fields, inside the vault, root custody
+        # with matching bytes/sha, never in candidates/ or staging-service-prep/.
         baseline = trust._validate_ref(body['baselineRef'], vault, contracts)
         if trust._in_candidates(baseline, vault) or baseline.relative_to(vault).parts[0] == _PREP_DIR:
             _fail('PREP_POLICY_DRIFT')
+        trust._read_regular(baseline, contracts, expected=body['baselineRef'])
     again, again_private = trust._host_document(contracts)
     if (again_private['rawSha256'], list(again_private['witness'])) != (current['rawSha256'], current['witness']) or again != doc:
         _fail('PREP_POLICY_DRIFT')

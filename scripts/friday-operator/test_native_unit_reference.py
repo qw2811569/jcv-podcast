@@ -460,6 +460,25 @@ class StagingServicePrepPureTests(unittest.TestCase):
                           ('extra',pin_text()+'Environment=A=1\n'),('section',pin_text().replace('[Service]','[Unit]'))):
             with self.subTest(label),self.assertRaisesRegex(m.Refused,'^PREP_FILES_UNSUPPORTED$'):
                 m._prep_expected(TEMPLATE_TEXT,pin,PREP_TEMPLATE,PREP_PIN,{'manifest':MAN,'config':CFG})
+    def test_existing_repo_template_parses_and_specifiers_stay_closed(self):
+        real=(HERE.parent.parent/'deploy/systemd-user-formal/jcv-podcast@.service').read_text()
+        got=m._prep_expected(real,pin_text(),PREP_TEMPLATE,PREP_PIN,{'manifest':MAN,'config':CFG})
+        self.assertEqual(got['environment'],['PODCAST_NOTIFY_ISOLATE_SECONDARY=1','TZ=Asia/Taipei','PODCAST_DISABLE_DESKTOP_ALERT=1',
+            'PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.local/bin:/usr/local/bin:/usr/bin:/bin',
+            'PODCAST_VM_MANIFEST_SHA256='+MAN,'PODCAST_VM_CONFIG_SHA256='+CFG])
+        bad={'other specifier':real.replace('--lane %i','--lane %n'),'instance unescaped':real.replace('--begin %i','--begin %I'),
+             'home specifier':real.replace('lane %i','lane %h'),'escaped percent':real.replace('lane %i','lane %%'),
+             'trailing percent':real.replace('production-vm %i','production-vm %'),
+             'specifier in WorkingDirectory':real.replace('/podcast\n','/podcast/%i\n',1),
+             'specifier in UMask':real.replace('UMask=0077','UMask=%i'),'specifier in Environment':real.replace('TZ=Asia/Taipei','TZ=%i'),
+             'quota specifier':real.replace('CPUQuota=100%','CPUQuota=%i'),'quota double':real.replace('CPUQuota=100%','CPUQuota=100%%'),
+             'quota suffix':real.replace('CPUQuota=100%','CPUQuota=100%i'),'EnvironmentFile':real+'EnvironmentFile=/etc/x\n',
+             'reset':real+'Environment=\n','duplicate':real+'Environment=TZ=UTC\n','dependency':real.replace('[Service]','After=x.service\n[Service]'),
+             'unknown':real+'Restart=always\n'}
+        for label,text in bad.items():
+            self.assertNotEqual(text,real,label)
+            with self.subTest(label),self.assertRaisesRegex(m.Refused,'^PREP_FILES_UNSUPPORTED$'):
+                m._prep_expected(text,pin_text(),PREP_TEMPLATE,PREP_PIN,{'manifest':MAN,'config':CFG})
     def test_dropin_search_names_cover_instance_template_dash_and_type(self):
         self.assertEqual(m._prep_dropin_names(),{'service.d','jcv-podcast@friday-cards-deadline.service.d',
             'jcv-podcast@.service.d','jcv-.service.d','jcv-podcast@friday-.service.d','jcv-podcast@friday-cards-.service.d'})
@@ -921,9 +940,16 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
         self.assertEqual(refs_sent(self.bus,'reference'),[('reference',m._PREP_SERVICE,True)])
     def test_holding_policy_accepts_only_append_only_staging_release_index(self):
         fixture=self.prepare()
-        def release(rid,scope='staging',where=None,baseline=None):
-            baseline=baseline or {'path':str(self.vault/'baselines/b.json'),'bytes':2,'sha256':'e'*64}
-            raw=json.dumps({'schema':'friday-native-release/v1','id':rid,'scope':scope,'baselineRef':baseline}).encode()
+        base_raw=b'{"SYNTHETIC":"baseline"}';base_path=str(self.vault/'baselines/b.json');self.files[base_path]=base_raw
+        good_base={'path':base_path,'bytes':len(base_raw),'sha256':hashlib.sha256(base_raw).hexdigest()}
+        def release(rid,scope='staging',where=None,baseline=None,drop=(),extra=None):
+            # A structurally complete descriptor: every RELEASE_KEYS key present
+            # (values other than schema/id/scope/baselineRef are not verified here).
+            body={k:None for k in self.trust.RELEASE_KEYS}
+            body.update(schema='friday-native-release/v1',id=rid,scope=scope,baselineRef=baseline or dict(good_base))
+            for key in drop:body.pop(key)
+            body.update(extra or {})
+            raw=json.dumps(body).encode()
             path=str(where or self.vault/(rid+'.json'));self.files[path]=raw
             return {'path':path,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
         r1=release('R1');self.write_host(releaseRefs={'R1':r1})
@@ -940,7 +966,15 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
                                 ('bytes drift',{'R1':r1,'R5':{**release('R5'),'bytes':1}},'REF_DRIFT'),
                                 ('baseline in candidates',{'R1':r1,'R6':release('R6',baseline={'path':str(self.vault/'candidates/b.json'),'bytes':2,'sha256':'e'*64})},'PREP_POLICY_DRIFT'),
                                 ('baseline in prep namespace',{'R1':r1,'R7':release('R7',baseline={'path':str(self.vault/'staging-service-prep/b.json'),'bytes':2,'sha256':'e'*64})},'REF_PREP_NAMESPACE'),
-                                ('no baseline',{'R1':r1,'R8':release('R8',baseline={'path':str(self.vault/'b.json')})},'PREP_POLICY_DRIFT')):
+                                ('malformed baseline',{'R1':r1,'R8':release('R8',baseline={'path':str(self.vault/'b.json')})},'PREP_POLICY_DRIFT'),
+                                ('NOBASE',{'R1':r1,'R9':release('R9',drop=('baselineRef',))},'PREP_POLICY_DRIFT'),
+                                ('CANDIDATEBASE',{'R1':r1,'R10':release('R10',baseline={'path':str(self.vault/'candidates/unapproved.json'),'bytes':2,'sha256':'e'*64})},'PREP_POLICY_DRIFT'),
+                                ('missing key',{'R1':r1,'R11':release('R11',drop=('planDigest',))},'PREP_POLICY_DRIFT'),
+                                ('extra key',{'R1':r1,'R12':release('R12',extra={'approved':True})},'PREP_POLICY_DRIFT'),
+                                ('wrong id',{'R1':r1,'R13':release('R14')},'PREP_POLICY_DRIFT'),
+                                ('baseline outside vault',{'R1':r1,'R15':release('R15',baseline={**good_base,'path':'/tmp/b.json'})},'REF_OUTSIDE_VAULT'),
+                                ('baseline bytes drift',{'R1':r1,'R16':release('R16',baseline={**good_base,'sha256':'0'*64})},'REF_DRIFT'),
+                                ('baseline not schema',{'R1':r1,'R17':release('R17',baseline=[base_path])},'PREP_POLICY_DRIFT')):
             self.write_host(releaseRefs=refs)
             with self.subTest(label),self.assertRaisesRegex(Exception,'^'+code+'$'):fixture.check()
         self.write_host(releaseRefs={'R1':r1},peerMaxAgeSec=61)
@@ -949,6 +983,31 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
         with self.assertRaisesRegex(m.Refused,'^PREP_POLICY_DRIFT$'):fixture.check()   # raw drift, no index advance
         self.assertEqual(fixture.state,'HELD');self.assertEqual(refs_sent(self.bus,'UnrefUnit'),[])
         self.write_host(releaseRefs={'R1':r1});self.assertEqual(fixture.close()['status'],'RELEASED')
+    def test_real_repo_template_and_runtime_manifest_bytes_prepare(self):
+        # The EXISTING template (with %i and CPUQuota=100%) and the real runtime
+        # manifest (>64 KiB) through the real custody/parser path.
+        repo_root=HERE.parent.parent
+        self.template.write_bytes((repo_root/'deploy/systemd-user-formal/jcv-podcast@.service').read_bytes())
+        manifest=(repo_root/'deploy/vm-runtime-manifest.json').read_bytes();self.assertGreater(len(manifest),65536)
+        (self.repo/'deploy/vm-runtime-manifest.json').write_bytes(manifest)
+        man=hashlib.sha256(manifest).hexdigest();self.pin.write_text(pin_text(man,self.cfg))
+        expected=m._prep_expected(self.template.read_text(),pin_text(man,self.cfg),str(self.template),str(self.pin),{'manifest':man,'config':self.cfg})
+        self.bus=PrepBus(expected)
+        fixture=self.prepare();self.assertEqual(fixture.state,'HELD')
+        self.assertEqual(self.journal()[0][2]['inventoryWitness']['held']['manifest']['row']['bytes'],len(manifest))
+        self.assertEqual(fixture.close()['status'],'RELEASED')
+    def test_manifest_bound_truncation_and_drift_refuse(self):
+        with mock.patch.object(self.trust,'MAX_DOCUMENT',8),self.assertRaisesRegex(m.Refused,'^PREP_FILES_UNSUPPORTED$'):
+            self.prepare()   # SYNTHETIC bound below the real size: over-bound refuses
+        self.assertEqual(self.spawned,[])
+        path=self.repo/'deploy/vm-runtime-manifest.json'
+        for label,change in (('truncation',lambda:os.truncate(path,3)),('drift',lambda:path.write_bytes(path.read_bytes()[:-2]+b'X\n'))):
+            with self.subTest(label):
+                self.setUp();fixture=self.prepare();path=self.repo/'deploy/vm-runtime-manifest.json';change()
+                with self.assertRaisesRegex(m.Refused,'^SYSTEMD_FILES_CHANGED$'):fixture.check()
+                with self.assertRaisesRegex(m.Refused,'^SYSTEMD_FILES_CHANGED$'):fixture.close()
+                self.assertEqual((fixture.state,refs_sent(self.bus,'UnrefUnit')),('HELD',[]))
+                self.stop_children()
     def test_frozen_deadline_expiry_refuses_check_and_close_without_unref(self):
         fixture=self.prepare();real=time.monotonic
         with mock.patch.object(m.time,'monotonic',lambda:real()+m._PREP_WINDOW+5):
