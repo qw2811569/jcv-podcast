@@ -23,6 +23,10 @@ R3原錯目標及Pi追加的兩個檢查缺口都已在 `08507c5`／root WIP `a1
 
 Claude 修正 `4c2679b` 已取入 root WIP `be9aac0`：sealed child 嚴格收五鍵並在建 bus 前驗 `absent`；新測試 helper 改名，保留原四案及 chain 繼承案。root 真 sealed subprocess 已由 `BAD_INPUT` 前進至實際 observer 的 `UNIT_NOT_LOADED`，只證入口接通，不冒完整 Capture 通過；[真入口收據](r2-b1b2-20261022/observer-wire-after.json)。owner observer21／0skip、原R3四案＋chain一案全通（107.096秒），六 production source 前後 exact；[舊案回歸](r2-b1b2-20261022/r3-helper-collision-after.json)。同 helper `b05ef68c…` 真私有 UUID Ref／Unref 元件也通過，精確檔案清理與非載入 GetUnit 讀回均確認；[元件原件](r2-b1b2-20261022/native-reference-b05e-receipt.json)。舊 `08507c5` 完整矩陣72案中的5個 ERROR 原件保留；新的凍結版矩陣與 [Pi 最小差分複審](r2-b1b2-20261022/pi-C1-wire-Q2/brief.md)持續中。尚未重pin、開新CI或部署。
 
+12:20 Claude凍結4c2679b的20-suite矩陣已收：typed72／0skip／1104.674秒通過，原5個helper ERROR消失；完整矩陣仍有backup_streaming的1個真 `LEASE_KERNEL_LOCK_IDENTITY`，以及4個Cloud環境失敗，原件全保留，[矩陣與lock-race原件](../construction-cloud-2026-10-22/C1-absence-report.md)。原始FD的核對已另交[B4窄工單](r2-b1b2-20261022/B4-original-fd-work-order.md)，不把單套重跑綠覆蓋原並行失敗。退役fixture修正8ebcd28已由root在同b05e真userbus驗：native1＋pure13全通、原child均reaped、UUID檔案與GetUnit皆已消失；[真回收收據](r2-b1b2-20261022/native-retire-fixed-receipt.json)，只屬元件、非fullNativeSession。原23份dirty/收據與16protected hashes/EP64共13資產保全；[再核原件](dev-storage-20261022/preservation-after-reviewed-pins.json)。
+
+本機自動清理已在12:19:46第一次自然觸發並完成，保留active npm cache、無新增過期可刪項目；資料碟低20GiB仍如實告警exit2，下一次18:19:58；[自然觸發原件](dev-storage-20261022/first-natural-timer-readback.json)。首次完整baseline採集與真Cloud release proof的接線缺口正交Pi設計審核，維持UNREVIEWED候選先採、同subject真審後才批准；未拿目前source-only審查冒充release-plan批准。
+
 <!-- R2-B1B2-RESUME-20261022-END -->
 
 <!-- R2-COMPLETION-20261022-BEGIN -->

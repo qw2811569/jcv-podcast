@@ -1,0 +1,6 @@
+test_real_uuid_load_start_stop_cas_unlink_and_retire_exact_missing (__main__.NativePrivateTests.test_real_uuid_load_start_stop_cas_unlink_and_retire_exact_missing) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.805s
+
+OK

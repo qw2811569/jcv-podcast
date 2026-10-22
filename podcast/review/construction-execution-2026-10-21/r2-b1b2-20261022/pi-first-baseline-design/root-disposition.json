@@ -1,0 +1,8 @@
+{
+  "at": "2026-10-22T04:26:01.780520+00:00",
+  "status": "ACCEPT_DESIGN",
+  "reviewSha256": "bc90980f7a42447ce072c97a998fba4d706bfa4eb76ce25e99866a8380f2e459",
+  "scope": "inspect-only unreviewed private candidate and real Cloud evidence; code/CI/native/approval pending",
+  "authorization": "existing P3 implementation and explicit owner Cloud choice; no repeated human permission for routine implementation",
+  "rootReviewedWholeReport": true
+}

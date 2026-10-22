@@ -1,0 +1,45 @@
+{
+  "at": "2026-10-22T04:20:13.143030+00:00",
+  "tier": "native automatic calendar timer readback; no manual service start this check",
+  "systemctl": {
+    "command": [
+      "systemctl",
+      "--user",
+      "show",
+      "jcv-dev-cache-clean.timer",
+      "jcv-dev-cache-clean.service",
+      "-p",
+      "Id",
+      "-p",
+      "LastTriggerUSec",
+      "-p",
+      "NextElapseUSecRealtime",
+      "-p",
+      "ActiveState",
+      "-p",
+      "Result",
+      "-p",
+      "ExecMainStatus",
+      "-p",
+      "ExecMainStartTimestamp",
+      "-p",
+      "ExecMainExitTimestamp"
+    ],
+    "exit": 0,
+    "stdout": "NextElapseUSecRealtime=Thu 2026-10-22 18:19:58 CST\nLastTriggerUSec=Thu 2026-10-22 12:19:46 CST\nResult=success\nId=jcv-dev-cache-clean.timer\nActiveState=active\n\nResult=exit-code\nExecMainStartTimestamp=Thu 2026-10-22 12:19:46 CST\nExecMainExitTimestamp=Thu 2026-10-22 12:19:50 CST\nExecMainStatus=2\nId=jcv-dev-cache-clean.service\nActiveState=failed\n",
+    "stderr": ""
+  },
+  "journal": "Starting jcv-dev-cache-clean.service - Expire development download caches and report low disk space...\nchenkuichen : PWD=/home/chenkuichen ; USER=root ; COMMAND=/usr/bin/python3 -I -B /home/chenkuichen/.config/jcv-development/tools/dev-cache-clean.py --scan-open-files\npam_unix(sudo:session): session opened for user root(uid=0) by chenkuichen(uid=1001)\npam_unix(sudo:session): session closed for user root\n{\"at\": \"2026-10-22T04:19:46.939269+00:00\", \"mode\": \"apply\", \"before\": {\"/\": {\"availableBytes\": 30817058816, \"totalBytes\": 258906374144}, \"/mnt/data\": {\"availableBytes\": 17101881344, \"totalBytes\": 210241560576}}, \"caches\": [{\"root\": \"/home/chenkuichen/.local/share/NuGet/http-cache\", \"days\": 1, \"eligibleFiles\": 0, \"eligibleAllocatedBytes\": 0, \"removedFiles\": 0, \"unlinkedAllocatedBytes\": 0, \"skippedActive\": 0}, {\"root\": \"/home/chenkuichen/.vscode-server/data/CachedExtensionVSIXs\", \"days\": 1, \"eligibleFiles\": 0, \"eligibleAllocatedBytes\": 0, \"removedFiles\": 0, \"unlinkedAllocatedBytes\": 0, \"skippedActive\": 0}, {\"root\": \"/home/chenkuichen/.cache/pip\", \"days\": 7, \"eligibleFiles\": 0, \"eligibleAllocatedBytes\": 0, \"removedFiles\": 0, \"unlinkedAllocatedBytes\": 0, \"skippedActive\": 0}, {\"root\": \"/home/chenkuichen/.cache/gh\", \"days\": 2, \"eligibleFiles\": 0, \"eligibleAllocatedBytes\": 0, \"removedFiles\": 0, \"unlinkedAllocatedBytes\": 0, \"skippedActive\": 0}, {\"root\": \"/home/chenkuichen/.npm/_cacache\", \"days\": 7, \"eligibleFiles\": 0, \"eligibleAllocatedBytes\": 0, \"removedFiles\": 0, \"unlinkedAllocatedBytes\": 0, \"skippedActive\": 0}, {\"root\": \"/home/chenkuichen/.npm/_logs\", \"days\": 7, \"eligibleFiles\": 0, \"eligibleAllocatedBytes\": 0, \"removedFiles\": 0, \"unlinkedAllocatedBytes\": 0, \"skippedActive\": 1}, {\"root\": \"/tmp/node-compile-cache\", \"days\": 7, \"eligibleFiles\": 0, \"eligibleAllocatedBytes\": 0, \"removedFiles\": 0, \"unlinkedAllocatedBytes\": 0, \"skippedActive\": 0}, {\"root\": \"/home/chenkuichen/.claude/debug\", \"days\": 14, \"eligibleFiles\": 0, \"eligibleAllocatedBytes\": 0, \"removedFiles\": 0, \"unlinkedAllocatedBytes\": 0, \"skippedActive\": 0}], \"packageCaches\": [{\"root\": \"/home/chenkuichen/.nuget/packages\", \"days\": 14, \"eligiblePackages\": 0, \"removedPackages\": 0, \"unlinkedAllocatedBytes\": 0}], \"after\": {\"/\": {\"availableBytes\": 30816993280, \"totalBytes\": 258906374144}, \"/mnt/data\": {\"availableBytes\": 17102123008, \"totalBytes\": 210241560576}}, \"availableDeltaBytes\": {\"/\": -65536, \"/mnt/data\": 241664}, \"capacityAlerts\": [\"/mnt/data\"]}\njcv-dev-cache-clean.service: Main process exited, code=exited, status=2/INVALIDARGUMENT\njcv-dev-cache-clean.service: Failed with result 'exit-code'.\nFailed to start jcv-dev-cache-clean.service - Expire development download caches and report low disk space.\n",
+  "journalExit": 0,
+  "dataDiskArchiveOwnedElsewhere": true,
+  "filesystems": {
+    "/": {
+      "availableBytes": 30813016064,
+      "totalBytes": 258906374144
+    },
+    "/mnt/data": {
+      "availableBytes": 17102274560,
+      "totalBytes": 210241560576
+    }
+  }
+}
