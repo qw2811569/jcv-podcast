@@ -1,0 +1,45 @@
+{
+  "at": "2026-10-22T07:13:39.036021+00:00",
+  "scope": "only G1 API numeric context final correction; no actualCI/native",
+  "command": [
+    "sudo",
+    "-n",
+    "setpriv",
+    "--reuid=1001",
+    "--regid=1002",
+    "--clear-groups",
+    "--reset-env",
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "scripts/friday-operator/test_native_trust.py"
+  ],
+  "exit": 0,
+  "seconds": 0.971,
+  "raw": "G1-run-context-20261022T071338Z.log",
+  "rawSha256": "ad2555c5045b2c948f62e1211e3b726e4a5af7ad9e3072142233c3af1ace8e99",
+  "sourceBefore": {
+    "native_entry.py": "001ab9274bd9900d328248c604b2411f8762edae93888b2f7d5790aad593369a",
+    "native_adapter.py": "ce844b95c67a3dd2840115038edfd137d35847930c52b43393dee63c370374e6",
+    "native_capture.py": "f6916b61ea18279d1247f5624cc1c0325f46f49eb92439cc9ac703994535f47d",
+    "native_trust.py": "c4f41f5724b5bda3ff9c5ffcf48c0c06312b73ab433d09afad784a4fb9d89aed",
+    "native_transaction.py": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e",
+    "native_systemd.py": "9de4ced5d0e0d2c23e3f1b06680b5a73abe9b885314b68dfda7e808cd70f24ee"
+  },
+  "sourceAfter": {
+    "native_entry.py": "001ab9274bd9900d328248c604b2411f8762edae93888b2f7d5790aad593369a",
+    "native_adapter.py": "ce844b95c67a3dd2840115038edfd137d35847930c52b43393dee63c370374e6",
+    "native_capture.py": "f6916b61ea18279d1247f5624cc1c0325f46f49eb92439cc9ac703994535f47d",
+    "native_trust.py": "c4f41f5724b5bda3ff9c5ffcf48c0c06312b73ab433d09afad784a4fb9d89aed",
+    "native_transaction.py": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e",
+    "native_systemd.py": "9de4ced5d0e0d2c23e3f1b06680b5a73abe9b885314b68dfda7e808cd70f24ee"
+  },
+  "sourceStable": true,
+  "tail": [
+    "",
+    "----------------------------------------------------------------------",
+    "Ran 51 tests in 0.679s",
+    "",
+    "OK"
+  ]
+}

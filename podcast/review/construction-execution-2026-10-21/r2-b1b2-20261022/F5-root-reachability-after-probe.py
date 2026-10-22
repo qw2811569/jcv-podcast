@@ -69,7 +69,7 @@ finally:
 after = digest()
 receipt = {'at': datetime.datetime.now(datetime.timezone.utc).isoformat(), 'euid': os.geteuid(),
            'tier': 'SOURCE_COMPONENT_REAL_TEMPLATE_MANIFEST_AND_SYNTHETIC_POLICY_BUS',
-           'subject': '5e0b93f6ca98b266c6a1c33b759ca1b85131a89e', 'sourceBefore': before,
+           'originalSubject': '5e0b93f6ca98b266c6a1c33b759ca1b85131a89e', 'sourceBefore': before,
            'sourceAfter': after, 'sourceStable': before == after, 'results': rows,
            'actualManagerCalls': 0, 'nativeAccepted': False, 'deployed': False}
 output.write_text(json.dumps(receipt, ensure_ascii=False, indent=2)+'\n')

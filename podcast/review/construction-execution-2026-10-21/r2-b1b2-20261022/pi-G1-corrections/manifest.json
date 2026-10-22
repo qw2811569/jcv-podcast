@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "taskId": "p3-G1-corrections-source-review-20261022",
+  "workspace": "/home/chenkuichen/app/jcv-podcast",
+  "base": {
+    "gitHead": "0fc991e5bb5d517f790adc12b54345b51a86b205"
+  },
+  "readFiles": [
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-G1-corrections/packet/G1-CI-checkout-work-order.md",
+      "sha256": "a1f11a084cb47a02d4a9026d3bd8763b01e84b852be93c8ec960c9b427a0c16a"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-G1-corrections/packet/G1-Pi-counterexamples-after.json",
+      "sha256": "29f7843766355bcc78fdcb3050a3584479a84e26daeac42cea3a8406d2be1e55"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-G1-corrections/packet/G1-Pi-counterexamples-before.json",
+      "sha256": "a7113c92f02f803c1dd2163bcf2885b531e88bb29032350e2164113e6fff0f93"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-G1-corrections/packet/G1-correction-report.md",
+      "sha256": "d88944b1ad6503ddd02363fb55be4d08d6fbfbcb2a7953aa1c6c155248e35206"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-G1-corrections/packet/G1-final-root-receipt.json",
+      "sha256": "fc15493ea05e07a08b2b1ecda8d07a23c27ae860d077ce33847ab11e1d4fca3f"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-G1-corrections/packet/G1-intermediate-receipt-correction.json",
+      "sha256": "648c7a74870fa61623c531a859b6a4de9477b61af1e68381cbf2424764a3bd7f"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-G1-corrections/packet/exact-G1-correction-diff.patch",
+      "sha256": "2d3322a32f6aa2ddf91ec5d5fa7288639504ba3562141e49d83b6aede81e20b7"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-G1-corrections/packet/final-trust-raw.log",
+      "sha256": "fc53a1cb182100bce950f097534a605a4c17a1598ad5ac101c8d4c48db07d74a"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-G1-corrections/packet/friday-operator-ci.yml",
+      "sha256": "b2bd3482dd4619ca07c2b23c03fea0acf5b62a2b5a12a0ddbfdcc146271b6e69"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-G1-corrections/packet/native_trust.py",
+      "sha256": "16ea179c0accd34d0b27fe8ddd230f57e4df328098f637116709c6ed38dd04bf"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-G1-corrections/packet/original-Pi-review.md",
+      "sha256": "43acc3442e2e93ef18c023b7ab893361f3dce476297d5139ff87b95511fba4ce"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-G1-corrections/packet/p3-checkout-witness.py",
+      "sha256": "49b67a310ef321b6981af346f36cce7864c2017a4ffde7634d2cf75cfa18c09c"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-G1-corrections/packet/podcast-ci.yml",
+      "sha256": "84715d8820138209b8cd72fb9ae2ee20f9fe2e0eab845b44b9a6760338e44465"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-G1-corrections/packet/test_native_trust.py",
+      "sha256": "c86f19311774f93f37ceee5dc3d19de2f27508700745c45a141b934d49ede7f3"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-G1-corrections/packet/test_p3_checkout_witness.py",
+      "sha256": "0f6ed97376bd66c66c363a345403aecaed17d1a9dd016495a5fe04af04267718"
+    }
+  ],
+  "writeFiles": [
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-G1-corrections/review.md",
+      "baseSha256": null
+    }
+  ],
+  "deliverables": [
+    "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-G1-corrections/review.md"
+  ],
+  "timeoutSec": 900,
+  "maxFileBytes": 524288
+}

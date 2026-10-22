@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-22T06:35:37.862940+00:00",
+  "tier": "REAL_VERIFY_CI_CONSUMER_SYNTHETIC_ENVELOPES",
+  "nativeAccepted": false,
+  "trustSha256": "db4988ca979654a635e500318439e13632242d3a99d6545e3548c9866470a539",
+  "results": [
+    {
+      "case": "missing_new_witness",
+      "accepted": true
+    },
+    {
+      "case": "wrong_read_bytes_sha256",
+      "accepted": true
+    }
+  ]
+}

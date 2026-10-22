@@ -557,6 +557,15 @@ class CompleteValidatorTests(unittest.TestCase):
             ci["logRefs"][index] = self.ref("g1-api-timestamp" + str(index), raw.encode())
         self.verify_ci(ci)
 
+    def test_g1_api_run_context_requires_positive_exact_integers(self):
+        for key, bad in (("id", True), ("id", 0), ("id", "10"), ("id", []),
+                         ("run_attempt", True), ("run_attempt", 0), ("run_attempt", "1")):
+            self.memory.clear(); ci = self.g1_merge_ci_fixture(); ref = ci["runRefs"][0]
+            doc = json.loads(self.memory[ref["path"]]); doc[key] = bad
+            ci["runRefs"][0] = self.ref("g1-api-run-invalid", doc)
+            with self.subTest(key=key, bad=bad), self.assertRaisesRegex(operator.Refused, "^CI_RUN_CONTEXT$"):
+                self.verify_ci(ci)
+
     def test_native_and_manifest_rows_are_exactly_bound_to_artifact_rows(self):
         native_path = "scripts/friday-operator/native_trust.py"
         manifest_path = "deploy/vm-runtime-manifest.json"

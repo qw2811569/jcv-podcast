@@ -942,6 +942,8 @@ def _verify_ci(ci, vault, contracts, observed, source):
           contracts, "CI_RUN_NOT_SUCCESSFUL")
     _need(len(runs) == 2 and len(workflows) == 2 and len(checkouts) == len(trees) == len(logs) == 4,
           contracts, "CI_EVIDENCE_CARDINALITY")
+    _need(all(type(run.get(key)) is int and run[key] > 0 for run in runs
+              for key in ("id", "run_attempt")), contracts, "CI_RUN_CONTEXT")
     run_by_id = {r.get("id"): r for r in runs}
     _need(len(run_by_id) == 2, contracts, "CI_RUN_DUPLICATE")
     source_rows = _rows(source["rows"], contracts)
