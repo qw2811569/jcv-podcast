@@ -1735,7 +1735,26 @@ class NativeBackend:
             # garbage collection; every other release keeps the unit loaded.
             spec["gc"]=kind=="restore-reference-release" and role=="unit"
             if spec["gc"]:spec["after"]=_copy(self.contracts.native_systemd._MISSING_TIMER)
+        if not kind.startswith("restore-"):
+            frozen=self._reference_prefixes.get(ref)
+            self._need(frozen is not None,"REFERENCE_HISTORY_NOT_LOADED")
+            spec["causes"]=self._apply_reference_causes(spec,[_strict_json(x) for x in frozen[0]])
         return spec
+
+    def _apply_reference_causes(self,spec,prior):
+        """Explicit apply ancestry: G->guard-acquire, N->its file-only CAS,
+        release->its own acquire (all from the frozen prefix only)."""
+        kind=spec["kind"]
+        if kind=="guard-reference-acquire":
+            found=[x for x in prior if x["kind"]=="guard-acquire"]
+            self._need(len(found)==1,"REFERENCE_CAUSE_INVALID");return [self._cause(found[0])]
+        if kind=="unit-reference-acquire":
+            path=str(Path(self.config["unitInstallDir"])/spec["unit"])
+            self._need(bool(prior) and prior[-1]["kind"]=="unit" and prior[-1]["proof"].get("creates") is True and
+                       prior[-1]["proof"].get("file",{}).get("path")==path,"REFERENCE_CAUSE_INVALID")
+            return [self._cause(prior[-1])]
+        self._need(spec["acquire"] is not None,"REFERENCE_CAUSE_INVALID")
+        return [_copy(spec["acquire"])]
 
     def _reference_scope(self,expected,spec,ref):
         if spec["kind"]=="unit-reference-acquire" or spec["gc"]:
@@ -2517,6 +2536,10 @@ class NativeBackend:
                        spec["before"]==props.get(unit) and type(helper_proof) is dict and
                        spec["sourceSha256"]==helper_proof.get("sourceSha256"),"REFERENCE_SPEC_INVALID")
             opened=self._reference_open_history(ref,intent["sequence"],intent["intentSha256"])
+            if not spec["kind"].startswith("restore-"):
+                outcomes,prefixes=self._reference_prefixes[ref]
+                prior=[_strict_json(x) for x in outcomes[:prefixes[(intent["sequence"],intent["intentSha256"])]]]
+                self._need(spec.get("causes")==self._apply_reference_causes(spec,prior),"REFERENCE_CAUSE_INVALID")
             if spec["acquire"] is None:
                 self._need(unit not in opened,"REFERENCE_REUSED")
                 if spec["kind"]=="unit-reference-acquire":

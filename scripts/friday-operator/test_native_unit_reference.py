@@ -205,6 +205,28 @@ class PureTests(unittest.TestCase):
                 m._reference_release(bus,ready(),UNIT,{'deadline':time.monotonic()+3,'gc':gc,'expected':before()},1)
             self.assertFalse(any(e[0]=='UnrefUnit' for e in bus.events if type(e) is tuple))
             self.assertTrue(bus.reference_audit)
+    def test_deadline_crossed_during_last_jobs_read_refuses_before_unref(self):
+        # Pi B2: the final pre-Unref drain/ListJobs may outlast the deadline.
+        for gc in (False,True):
+            bus=Bus();bus.refs=[':1.77'];bus.gc_signal=gc;clock=[1.0];reads=[0]
+            def jobs(bus=bus):
+                reads[0]+=1
+                if reads[0]==3:clock[0]=3.0   # third read is release's last pre-Unref ListJobs
+                return copy.deepcopy(bus.job_rows)
+            bus.jobs=jobs
+            with self.subTest(gc=gc),mock.patch.object(m.time,'monotonic',side_effect=lambda:clock[0]):
+                m._reference_verify(bus,ready(),UNIT,before())
+                with self.assertRaisesRegex(m.Refused,'^AUTHORITY_EXPIRED$'):
+                    m._reference_release(bus,ready(),UNIT,{'deadline':2.0,'gc':gc,'expected':before()},1)
+            self.assertEqual(reads[0],3)
+            self.assertFalse(any(type(e) is tuple and e[0]=='UnrefUnit' for e in bus.events))
+            self.assertEqual(bus.refs,[':1.77'])
+    def test_deadline_not_crossed_still_sends_single_unref(self):
+        for gc in (False,True):
+            bus=Bus();bus.refs=[':1.77'];bus.gc_signal=gc
+            with self.subTest(gc=gc),mock.patch.object(m.time,'monotonic',return_value=1.0):
+                m._reference_release(bus,ready(),UNIT,{'deadline':2.0,'gc':gc,'expected':before()},1)
+            self.assertEqual([e for e in bus.events if type(e) is tuple and e[0]=='UnrefUnit'],[('UnrefUnit',UNIT)])
     def test_non_gc_release_keeps_unit_and_drops_only_own_ref(self):
         bus=Bus();bus.refs=[':1.5',':1.77'];bus.gc_signal=False
         removed,gone,after,refs=m._reference_release(bus,ready(),UNIT,
