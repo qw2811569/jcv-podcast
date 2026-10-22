@@ -15,8 +15,8 @@ function fixture(t, airDate, slotType = 'fri', extraLanes = []) {
   fs.mkdirSync(path.join(repo, 'deploy'))
   const marker = path.join(repo, 'executed')
   const sources = {
-    'podcast-card-trigger.sh': `#!/bin/bash\nprintf legacy > '${marker}'\n`,
-    'run-friday-cards-job.mjs': `import fs from 'node:fs'; fs.writeFileSync(${JSON.stringify(marker)}, 'friday');`,
+    'podcast-card-trigger.sh': `#!/bin/bash\nprintf ordinary > '${marker}'\n`,
+    'run-friday-cards-job.mjs': `import fs from 'node:fs'; fs.writeFileSync(${JSON.stringify(marker)}, 'bypassed-ordinary-entry');`,
     'friday-cards-deadline.mjs': `import fs from 'node:fs'; fs.writeFileSync(${JSON.stringify(marker)}, 'deadline');`,
   }
   for (const [name, bytes] of Object.entries(sources)) fs.writeFileSync(path.join(podcastDir, 'tools', name), bytes)
@@ -28,24 +28,24 @@ function fixture(t, airDate, slotType = 'fri', extraLanes = []) {
   return { repo, podcastDir, marker, env: { PODCAST_VM_MANIFEST_SHA256: hash(manifestBytes), PODCAST_VM_CONFIG_SHA256: hash(configBytes) } }
 }
 
-for (const [date, slot, wanted] of [
-  ['2026-10-23', 'fri', 'friday'],
-  ['2026-10-30', 'fri', 'friday'],
-  ['2026-10-16', 'fri', 'legacy'],
-  ['2026-10-21', 'wed', 'legacy'],
-  ['2026-10-23', 'wed', 'legacy'],
-]) test(`${date} cards runtime executes the correct real producer without a second card timer`, async t => {
+for (const [date, slot] of [
+  ['2026-10-23', 'fri'],
+  ['2026-10-30', 'fri'],
+  ['2026-10-16', 'fri'],
+  ['2026-10-21', 'wed'],
+  ['2026-10-23', 'wed'],
+]) test(`${date} cards runtime retains the ordinary tick entry without a second card timer`, async t => {
   const f = fixture(t, date, slot)
   const result = await runTemporaryLane({ ...f, lane: 'cards', now: new Date(`${date}T15:40:00+08:00`), hostname: 'jcv-dev', expectedMode: 'production-vm' })
   assert.equal(result.exit_code, 0)
-  assert.equal(fs.readFileSync(f.marker, 'utf8'), wanted)
+  assert.equal(fs.readFileSync(f.marker, 'utf8'), 'ordinary', 'the ordinary entry owns the tick, lock and completion notification')
 })
 
 for(const at of ['2026-10-22T16:00:00+08:00','2026-10-24T00:30:00+08:00','2026-10-25T10:00:00+08:00','2026-10-26T10:00:00+08:00','2026-10-27T10:00:00+08:00'])test(`future Friday retains ordinary production tick on non-air day ${at}`,async t=>{
   const f=fixture(t,'2026-10-23')
   const result=await runTemporaryLane({...f,lane:'cards',now:new Date(at),hostname:'jcv-dev',expectedMode:'production-vm'})
   assert.equal(result.exit_code,0)
-  assert.equal(fs.readFileSync(f.marker,'utf8'),'legacy','ordinary runCardJob owns future scopes while the original tick retains debt audit and notifications')
+  assert.equal(fs.readFileSync(f.marker,'utf8'),'ordinary','ordinary runCardJob owns future scopes while the original tick retains debt audit and notifications')
 })
 
 test('deadline is a separately pinned lane and wrong writer cannot execute it', async t => {

@@ -379,52 +379,58 @@ export async function installForecastRoleAsyncTracker(page) {
 export async function waitForForecastRoleReady(page, options = {}) {
   const idleMs = Number(options.idleMs ?? 120)
   const timeoutMs = Number(options.timeoutMs ?? 2_000)
-  const startedAt = Date.now()
+  const startedAt = performance.now()
   const frameIds = new WeakMap()
   let nextFrameId = 1
   let priorFrameKey = ''
   let stablePolls = 0
   let lastStates = []
   try {
-    while (Date.now() - startedAt < timeoutMs) {
-    const activeContextAudit = activeContextAuditByPage.get(page)
-    const extraPages = page.context().pages().filter((candidate) => candidate !== page)
-    if (!activeContextAudit || activeContextAudit.unexpectedPages > 0 || extraPages.length > 0) {
-      await Promise.all(extraPages.map((candidate) => candidate.close().catch(() => {})))
-      throw new Error('card async state 禁止 popup／額外 Page context')
-    }
-    const frames = page.frames()
-    const frameKey = frames.map((frame) => {
-      if (!frameIds.has(frame)) frameIds.set(frame, nextFrameId++)
-      return frameIds.get(frame)
-    }).sort((a, b) => a - b).join(',')
-    stablePolls = frameKey === priorFrameKey ? stablePolls + 1 : 0
-    priorFrameKey = frameKey
-    try {
-      lastStates = await Promise.all(frames.map((frame) => frame.evaluate(async () => {
-        await document.fonts?.ready
-        const audit = window.__forecastRoleFreezeAudit
-        if (!audit?.snapshot) throw new Error('forecast-role async tracker 未在 navigation 前安裝')
-        return audit.snapshot()
-      })))
-    } catch (error) {
-      if (/detached|Execution context was destroyed|Cannot find context/u.test(String(error?.message))) {
-        await new Promise((resolve) => setTimeout(resolve, 25))
-        continue
+    while (performance.now() - startedAt < timeoutMs) {
+      const activeContextAudit = activeContextAuditByPage.get(page)
+      const extraPages = page.context().pages().filter((candidate) => candidate !== page)
+      if (!activeContextAudit || activeContextAudit.unexpectedPages > 0 || extraPages.length > 0) {
+        await Promise.all(extraPages.map((candidate) => candidate.close().catch(() => {})))
+        throw new Error('card async state 禁止 popup／額外 Page context')
       }
-      throw error
-    }
-    if (lastStates.some((state) => state.workerAttempts > 0)) {
-      throw new Error(`card async state 禁止 Worker／SharedWorker：${JSON.stringify(lastStates)}`)
-    }
-    const idle = lastStates.every((state) => state.timeouts === 0
-      && state.intervals === 0
-      && state.animationFrames === 0
-      && state.idleCallbacks === 0
-      && state.postTasks === 0
-      && state.cssAnimations === 0
-      && state.msSinceMutation >= idleMs)
-    if (idle && stablePolls >= 2) return lastStates
+      const frames = page.frames()
+      const frameKey = frames.map((frame) => {
+        if (!frameIds.has(frame)) frameIds.set(frame, nextFrameId++)
+        return frameIds.get(frame)
+      }).sort((a, b) => a - b).join(',')
+      stablePolls = frameKey === priorFrameKey ? stablePolls + 1 : 0
+      priorFrameKey = frameKey
+      let observations
+      try {
+        observations = await Promise.all(frames.map((frame) => frame.evaluate(() => {
+          const audit = window.__forecastRoleFreezeAudit
+          if (!audit?.snapshot) throw new Error('forecast-role async tracker 未在 navigation 前安裝')
+          const fonts = document.fonts
+          return {
+            fontsLoaded: !fonts || fonts.status === 'loaded',
+            state: audit.snapshot(),
+          }
+        })))
+      } catch (error) {
+        if (/detached|Execution context was destroyed|Cannot find context/u.test(String(error?.message))) {
+          await new Promise((resolve) => setTimeout(resolve, 25))
+          continue
+        }
+        throw error
+      }
+      lastStates = observations.map(({ state }) => state)
+      if (lastStates.some((state) => state.workerAttempts > 0)) {
+        throw new Error(`card async state 禁止 Worker／SharedWorker：${JSON.stringify(lastStates)}`)
+      }
+      const idle = observations.every(({ fontsLoaded, state }) => fontsLoaded
+        && state.timeouts === 0
+        && state.intervals === 0
+        && state.animationFrames === 0
+        && state.idleCallbacks === 0
+        && state.postTasks === 0
+        && state.cssAnimations === 0
+        && state.msSinceMutation >= idleMs)
+      if (idle && stablePolls >= 2) return lastStates
       await new Promise((resolve) => setTimeout(resolve, 25))
     }
     throw new Error(`card async state 未在 ${timeoutMs}ms 內收斂：${JSON.stringify(lastStates)}`)
