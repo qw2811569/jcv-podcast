@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-22T05:08:07.776394+00:00",
+  "sessionId": "session_014ssXXWA8Muu1wDgc3uyMPS",
+  "status": "active",
+  "workerStatus": "running",
+  "environmentKind": "anthropic_cloud",
+  "lastEventAt": "2026-10-22T05:07:06.707744Z",
+  "requiresActionCount": 0,
+  "currentBranches": {
+    "": "claude/p3-r2-c1-absence-uz7ct5"
+  },
+  "taskSummary": "R1+F4 pushed; reading Pi's R2-R4 report and probe",
+  "rateLimitStatus": "allowed",
+  "noLocalInference": true
+}

@@ -4,6 +4,10 @@
 **10/22 開發機已清除約6.33GB可重建快取／閒置checkout，並啟用每六小時自動清理。** 清理後系統碟約29GiB（88%）；12:19自然掃描時資料碟約15.9GiB，容量告警仍在，逐筆搬移空間保護及真實失敗回報保持。[清理報告](dev-storage-20261022/report.md)、[原生收據](dev-storage-20261022/receipt.json)。稿件、工單與驗收原件保留；原施工照常持續。
 
 <!-- R2-B1B2-RESUME-20261022-BEGIN -->
+13:20 作者 `9c7621d` 修正已取回；root 同點反例全轉綠：型態不符改為 GAPPED／source三bool=false，外來 writer 改為 REFUSED／BLOCKED，input witness 保留，且 sidecar current tree 真來自當下 HEAD，與未來 target tree 分開。[同點原件](r2-b1b2-20261022/F1-Pi-candidate-counterexamples-after.json)。新 capture47／adapter32／trust42 全 PASS、0skip、六 source 前後相同；[本機原件](r2-b1b2-20261022/F1-R2-R4-root-receipt.json)。Pi 與獨立 Claude 正審 exact446→9c 差分，尚未重pin或宣稱完整原生接受。
+
+原 `446acef` 完整矩陣已封存：typed72 PASS／1314.061秒、backup2 PASS，四項 Cloud 環境失敗原件保留，不冒修正後版本全綠。測試機載入缺口的 [既有 helper 設計審](r2-b1b2-20261022/pi-loaded-pin-setup-design/review.md)為 REVISE，root 已以真正 payload consumer 證明 private timer 不能指向真 Friday service，[零 manager 呼叫原件](r2-b1b2-20261022/loaded-pin-private-timer-protocol-probe.json)。不預裝 N 換掉原測試目標；另一個封閉 staging service-reference 前置設計仍在審、未採用／實作。另唯讀核 [CI VM RUNNING](r2-b1b2-20261022/CI-VM-readonly-before-final-source.json)與 [P2 PR5 仍 draft／同 head](r2-b1b2-20261022/E0-P2-current-PR-readonly.json)，不代 native runner50、P2 supervisor／手機到端或部署驗收。
+
 13:05 [Pi F1–F3 exact source 複審](r2-b1b2-20261022/pi-F1-source/review.md)為 REVISE；root已真跑新增 consumer 反例：來源 Git symlink／live regular 型態不符卻 COMPLETE、外來 writer 卻 COMPLETE、sealed sidecar 漏 input witness，六 source 前後相同。[反例原件](r2-b1b2-20261022/F1-Pi-candidate-counterexamples-before.json)、[修正工單](r2-b1b2-20261022/F1-Pi-correction-work-order.md)。這是候選採集缺陷，不冒 Permit／apply 已被繞過。另 [F4 CI 工單](r2-b1b2-20261022/F4-CI-membership-work-order.md)補齊九套必要 portable 入口；workflow-only `f8c8eba` 已推，對應 trust 固定政策待作者接線，未開專用 CI。獨立 Claude 複審與修正持續。
 
 13:00 F1–F3 checkpoint `446acef` 已取入隔離 WIP：root 獨立跑 capture40／trust37／adapter28，全部 PASS、0skip，六個 production source 前後相同；[測試原件](r2-b1b2-20261022/F1-checkpoint-root-receipt.json)。root 另用原、新真正 `_verify_reviews` consumer 重現舊版合法 local schema 被新版誤當 Cloud 而拒絕，[同點原件](r2-b1b2-20261022/local-launch-schema-probe.json)已交原作者窄修。Pi 與另一個 Claude Cloud session 正獨立審 exact066→446；新四檔 source 尚未接受／重pin，完整最終矩陣仍待最後版本凍結，工程持續中。

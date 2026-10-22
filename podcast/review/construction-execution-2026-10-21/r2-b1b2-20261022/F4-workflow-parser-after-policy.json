@@ -1,0 +1,51 @@
+{
+  "at": "2026-10-22T05:09:41.514145+00:00",
+  "tier": "REAL_WORKFLOW_PARSER_SOURCE_ONLY_SYNTHETIC_CONTRACTS",
+  "currentSourceSha256": "262ca60cd7c28ebd8dafa8e86575d84fa7a870d02e12987c4e11b7ea39a557ef",
+  "oldOperator20": {
+    "accepted": false,
+    "code": "CI_WORKFLOW_TIMEOUT"
+  },
+  "requiredOperator50": {
+    "accepted": true
+  },
+  "requiredCommands": [
+    "npm run -s test:bug45",
+    "npm run -s test:ci",
+    "npm run -s test:friday-cards",
+    "python3 -I -B scripts/friday-operator/run-checks.py",
+    "python3 -I -B scripts/friday-operator/test_native_adapter.py",
+    "python3 -I -B scripts/friday-operator/test_native_backup_streaming.py",
+    "python3 -I -B scripts/friday-operator/test_native_capture.py",
+    "python3 -I -B scripts/friday-operator/test_native_ci.py",
+    "python3 -I -B scripts/friday-operator/test_native_ff_canonical.py",
+    "python3 -I -B scripts/friday-operator/test_native_git_ff.py",
+    "python3 -I -B scripts/friday-operator/test_native_git_undo.py",
+    "python3 -I -B scripts/friday-operator/test_native_marker_git.py",
+    "python3 -I -B scripts/friday-operator/test_native_owned_lease.py",
+    "python3 -I -B scripts/friday-operator/test_native_owner_observer.py",
+    "python3 -I -B scripts/friday-operator/test_native_restore_canonical.py",
+    "python3 -I -B scripts/friday-operator/test_native_systemd.py",
+    "python3 -I -B scripts/friday-operator/test_native_transaction.py",
+    "python3 -I -B scripts/friday-operator/test_native_trust.py",
+    "python3 -I -B scripts/friday-operator/test_native_typed_restore_canonical.py"
+  ],
+  "wrongOperatorTimeouts": {
+    "20": {
+      "accepted": false,
+      "code": "CI_WORKFLOW_TIMEOUT"
+    },
+    "45": {
+      "accepted": false,
+      "code": "CI_WORKFLOW_TIMEOUT"
+    },
+    "49": {
+      "accepted": false,
+      "code": "CI_WORKFLOW_TIMEOUT"
+    },
+    "51": {
+      "accepted": false,
+      "code": "CI_WORKFLOW_TIMEOUT"
+    }
+  }
+}

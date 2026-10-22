@@ -1,0 +1,96 @@
+{
+  "at": "2026-10-22T05:16:06.425024+00:00",
+  "tier": "local-owner-clear-groups; native iff specific test actually invokes native helper",
+  "sourceBefore": {
+    "scripts/friday-operator/native_entry.py": "001ab9274bd9900d328248c604b2411f8762edae93888b2f7d5790aad593369a",
+    "scripts/friday-operator/native_transaction.py": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e",
+    "scripts/friday-operator/native_systemd.py": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+    "scripts/friday-operator/native_capture.py": "5a18ef90254811e11cd73c63c9bbb657e2f2314af52b136b4ec0a816b0ddf6fa",
+    "scripts/friday-operator/native_trust.py": "262ca60cd7c28ebd8dafa8e86575d84fa7a870d02e12987c4e11b7ea39a557ef",
+    "scripts/friday-operator/native_adapter.py": "ce844b95c67a3dd2840115038edfd137d35847930c52b43393dee63c370374e6"
+  },
+  "sourceAfter": {
+    "scripts/friday-operator/native_entry.py": "001ab9274bd9900d328248c604b2411f8762edae93888b2f7d5790aad593369a",
+    "scripts/friday-operator/native_transaction.py": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e",
+    "scripts/friday-operator/native_systemd.py": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+    "scripts/friday-operator/native_capture.py": "5a18ef90254811e11cd73c63c9bbb657e2f2314af52b136b4ec0a816b0ddf6fa",
+    "scripts/friday-operator/native_trust.py": "262ca60cd7c28ebd8dafa8e86575d84fa7a870d02e12987c4e11b7ea39a557ef",
+    "scripts/friday-operator/native_adapter.py": "ce844b95c67a3dd2840115038edfd137d35847930c52b43393dee63c370374e6"
+  },
+  "results": [
+    {
+      "file": "test_native_capture.py",
+      "command": [
+        "sudo",
+        "-n",
+        "setpriv",
+        "--reuid=1001",
+        "--regid=1002",
+        "--clear-groups",
+        "/usr/bin/env",
+        "PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_capture.py"
+      ],
+      "startedAt": "2026-10-22T05:15:58.204941+00:00",
+      "seconds": 6.488,
+      "exit": 0,
+      "ran": 47,
+      "skip": 0,
+      "log": "F1-R2-R4-root-test_native_capture.py.log",
+      "logSha256": "d0ae0d2c6c311742db6bd7bec1c1ddc6095610396c4b1625d913f8d96af91c50"
+    },
+    {
+      "file": "test_native_adapter.py",
+      "command": [
+        "sudo",
+        "-n",
+        "setpriv",
+        "--reuid=1001",
+        "--regid=1002",
+        "--clear-groups",
+        "/usr/bin/env",
+        "PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_adapter.py"
+      ],
+      "startedAt": "2026-10-22T05:16:04.692866+00:00",
+      "seconds": 1.163,
+      "exit": 0,
+      "ran": 32,
+      "skip": 0,
+      "log": "F1-R2-R4-root-test_native_adapter.py.log",
+      "logSha256": "30b8503bf990c168894f853ba2bfac643179e7316badb43e1f5c5a00ed37df0a"
+    },
+    {
+      "file": "test_native_trust.py",
+      "command": [
+        "sudo",
+        "-n",
+        "setpriv",
+        "--reuid=1001",
+        "--regid=1002",
+        "--clear-groups",
+        "/usr/bin/env",
+        "PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin",
+        "/usr/bin/python3",
+        "-I",
+        "-B",
+        "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/test_native_trust.py"
+      ],
+      "startedAt": "2026-10-22T05:16:05.855778+00:00",
+      "seconds": 0.569,
+      "exit": 0,
+      "ran": 42,
+      "skip": 0,
+      "log": "F1-R2-R4-root-test_native_trust.py.log",
+      "logSha256": "1c03c3ae801f8afd0be44a2dfd7af37e0d318398fa020448e0f7f30b19434935"
+    }
+  ],
+  "sourceStable": true,
+  "allPass": true
+}

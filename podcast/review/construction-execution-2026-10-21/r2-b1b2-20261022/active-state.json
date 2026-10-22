@@ -1,8 +1,8 @@
 {
-  "at": "2026-10-22T05:06:06.061494+00:00",
+  "at": "2026-10-22T05:20:25.307595+00:00",
   "workContinues": true,
-  "rootWip": "0308531d595980d6957e4208d35da2479eb28fb1",
-  "cloudCheckpoint": "446acef646f6ae94df8fc1aeb5a2bbcbf64fc684",
+  "rootWip": "34444029d477580843cfa071e5cd8bac0644bd35",
+  "cloudCheckpoint": "9c7621d96a6ffa2263df0410c59fa2b55c937bd2",
   "actualRootPassed": [
     "same B1 wrong-unit zero Ref",
     "B2 gc false/true expire before Unref zero calls",
@@ -15,10 +15,10 @@
     "beforeSubject tamper zero manager calls"
   ],
   "currentlyRunning": {
-    "claudeCloud": "same author correcting real local-schema regression and completing F1-F4",
-    "independentClaudeCloud": "exact066→446 source review, session0129...",
-    "pi": "F1review delivered/appliedREVISE; root confirmedprobes, correctionawaiting",
-    "root": "independent consumer verification, evidence integration; staging stopped and ephemeral SSH key removed"
+    "claudeCloud": "Sourcecheckpoint delivered9c; await delta findings/rootfinalfreeze before22minmatrix",
+    "independentClaudeCloud": "exact446→9c source+F4correction review",
+    "pi": "F1correctionreview andseparateclosedstagingserviceprepdesign",
+    "root": "Independentcounterexamples GREEN; preparepins/same-treeCI aftersourceaccepted; noactiveVMwindow"
   },
   "pendingRequiredOwnerAnswer": null,
   "piC1ReportApplied": true,
@@ -90,5 +90,16 @@
   },
   "rootF1ConfirmedRegression": "Original legal local schema accepted by066 but refused by446 actual _verify_reviews; same author narrow correction dispatched",
   "rootF1Pi": "REVISE5011a6b delivered/applied; actual root R2/R3/R4 reproduced stable6; original local schema regression also confirmed",
-  "F4": "Workflow-only f8c8eba pushed; nine required portable commands/50min; author aligns native_trust before final matrix"
+  "F4": "Workflow-only f8c8eba pushed; nine required portable commands/50min; author aligns native_trust before final matrix",
+  "rootF1After": {
+    "capture": 47,
+    "adapter": 32,
+    "trust": 42,
+    "skip": 0,
+    "allPass": true,
+    "sourceStable": true,
+    "counterexamples": "Original source type nowGAPPED/3false; writer REFUSED/BLOCKED; inputwitness preserved; actualcurrenttree vsfuturetarget distinct"
+  },
+  "nativeSetup": "ExistingprivateUUID→realservice payload trueSYSTEMD_LOAD_UNSUPPORTED/0managercalls. Do notpreinstallN/replaceB3goal. Newclosedstagingserviceprepdesign underreview, notadopted/sourceimplemented.",
+  "E0P2": "FreshGitHubconnectorPR5 stilldraft/open48110ae head/addc598 merge; bodyexplicitnative supervisor/proxy/phone/Notionpending; noexternalrepoedits/messages"
 }

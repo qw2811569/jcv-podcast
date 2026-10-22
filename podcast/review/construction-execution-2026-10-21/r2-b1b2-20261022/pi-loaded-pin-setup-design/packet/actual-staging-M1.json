@@ -1,0 +1,27 @@
+{
+  "at": "2026-10-22T04:50:01.769634+00:00",
+  "tier": "STAGING_READONLY_NONLOADING_M1",
+  "hostname": "jcv-staging.asia-east1-b.c.jcv-code-dev-20261005.internal",
+  "loginUid": 1001,
+  "managerMutationRequested": false,
+  "instanceId": "3948745368206475401",
+  "instanceName": "jcv-staging",
+  "project": "jcv-code-dev-20261005",
+  "owner": {
+    "name": "chenkuichen",
+    "uid": 1001,
+    "gid": 1002
+  },
+  "GetUnit": {
+    "name": "jcv-podcast@friday-cards-deadline.service",
+    "exit": 1,
+    "stdout": "",
+    "stderr": "Call failed: Unit jcv-podcast@friday-cards-deadline.service not loaded.\n"
+  },
+  "NFragmentLexists": {
+    "/home/chenkuichen/.config/systemd/user/jcv-podcast-friday-cards-deadline.timer": false,
+    "/etc/systemd/user/jcv-podcast-friday-cards-deadline.timer": false,
+    "/usr/lib/systemd/user/jcv-podcast-friday-cards-deadline.timer": false
+  },
+  "systemdVersion": "systemd 255 (255.4-1ubuntu8.18)"
+}
