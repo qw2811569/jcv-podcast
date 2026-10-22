@@ -1,0 +1,23 @@
+SOURCE_STABLE
+test_native_adapter.log | Ran 28 tests in 0.360s | OK | exit=0 | 
+test_native_backup_streaming.log | Ran 2 tests in 9.280s | OK | exit=0 | 
+test_native_capture.log | Ran 40 tests in 6.786s | OK | exit=0 | 
+test_native_ci.log | Ran 112 tests in 5.508s | OK | exit=0 | 
+test_native_ff_canonical.log | Ran 3 tests in 1.845s | OK | exit=0 | 
+test_native_git_ff.log | Ran 9 tests in 3.784s | OK | exit=0 | 
+test_native_git_undo.log | Ran 3 tests in 2.001s | OK | exit=0 | 
+test_native_manager.log | Ran 55 tests in 0.231s | OK | exit=0 | 
+test_native_marker_git.log | Ran 5 tests in 0.513s | OK | exit=0 | 
+test_native_owned_lease.log | Ran 7 tests in 0.803s | OK | exit=0 | 
+test_native_owner_observer.log | Ran 21 tests in 0.091s | OK | exit=0 | 
+test_native_reload_backend.log | Ran 17 tests in 4.724s | OK | exit=0 | 
+test_native_restore_canonical.log | Ran 22 tests in 43.117s | OK | exit=0 | 
+test_native_retire_activation.log | Ran 14 tests in 0.059s | FAILED (failures=1) | exit=1 | FAIL: test_real_uuid_load_start_stop_cas_unlink_and_retire_exact_missing (__main__.NativePrivateTests.test_rea;
+test_native_systemd.log | Ran 33 tests in 0.043s | OK | exit=0 | 
+test_native_transaction.log | Ran 31 tests in 4.064s | FAILED (errors=1) | exit=1 | ERROR: test_10_node_observes_native_marker_busy (__main__.Tests.test_10_node_observes_native_marker_busy);
+test_native_trust.log | Ran 37 tests in 1.017s | OK | exit=0 | 
+test_native_typed_restore_canonical.log | Ran 72 tests in 1314.061s | OK | exit=0 | 
+test_native_unit_load.log | Ran 11 tests in 0.021s | FAILED (failures=1) | exit=1 | FAIL: test_real_closed_memfd_load_and_retire_uuid_without_start_or_reload (__main__.NativePrivateTests.test_re;
+test_native_unit_reference.log | Ran 18 tests in 0.119s | FAILED (failures=1) | exit=1 | FAIL: test_reference_survives_start_stop_and_releases_only_owned_connection (__main__.NativePrivateTests.test_;
+
+[exited with code 0]

@@ -1,0 +1,26 @@
+test_real_closed_memfd_load_and_retire_uuid_without_start_or_reload (__main__.NativePrivateTests.test_real_closed_memfd_load_and_retire_uuid_without_start_or_reload) ... FAIL
+test_deadline_file_drift_or_foreign_job_cannot_mutate_through_protocol (__main__.ProjectorTests.test_deadline_file_drift_or_foreign_job_cannot_mutate_through_protocol) ... ok
+test_disabled_and_fixed_link_enabled_project_only_three_fields (__main__.ProjectorTests.test_disabled_and_fixed_link_enabled_project_only_three_fields) ... ok
+test_file_state_cannot_choose_alternate_link_target_or_unowned_name (__main__.ProjectorTests.test_file_state_cannot_choose_alternate_link_target_or_unowned_name) ... ok
+test_foreign_scope_pid_source_operation_or_missing_causal_event_refuses (__main__.ProjectorTests.test_foreign_scope_pid_source_operation_or_missing_causal_event_refuses) ... ok
+test_foreign_signal_path_and_incomplete_reference_sequence_refuse (__main__.ProjectorTests.test_foreign_signal_path_and_incomplete_reference_sequence_refuse) ... ok
+test_observation_cannot_adopt_invocation_trigger_schedule_or_start (__main__.ProjectorTests.test_observation_cannot_adopt_invocation_trigger_schedule_or_start) ... ok
+test_protocol_balances_exact_owned_ref_without_any_start (__main__.ProjectorTests.test_protocol_balances_exact_owned_ref_without_any_start) ... ok
+test_protocol_foreign_readback_is_rejected_and_own_connection_closed (__main__.ProjectorTests.test_protocol_foreign_readback_is_rejected_and_own_connection_closed) ... ok
+test_retire_projects_original_complete_missing_shape (__main__.ProjectorTests.test_retire_projects_original_complete_missing_shape) ... ok
+test_retire_requires_owned_new_file_and_link_already_absent (__main__.ProjectorTests.test_retire_requires_owned_new_file_and_link_already_absent) ... ok
+
+======================================================================
+FAIL: test_real_closed_memfd_load_and_retire_uuid_without_start_or_reload (__main__.NativePrivateTests.test_real_closed_memfd_load_and_retire_uuid_without_start_or_reload)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_load.py", line 154, in test_real_closed_memfd_load_and_retire_uuid_without_start_or_reload
+    self.assertEqual(os.geteuid(),0,'Native evidence requires root to drop to a real approved owner')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1001 != 0 : Native evidence requires root to drop to a real approved owner
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.021s
+
+FAILED (failures=1)
+exit=1

@@ -274,6 +274,10 @@ class CustodyTests(unittest.TestCase):
                 trust._open_regular = original_open
 
 
+# The SOURCE28 release_gate legal local launcher schema (literal, not the policy constant).
+LEGAL_LOCAL_SCHEMA = "friday-operator-launcher/v1"
+
+
 class CompleteValidatorTests(unittest.TestCase):
     """Complete in-memory private corpus; none of these documents is a receipt."""
     head, tree = "1" * 40, "2" * 40
@@ -537,6 +541,48 @@ class CompleteValidatorTests(unittest.TestCase):
                                              "reviews": pairs})
         return {"subjectRef": subject, "aggregateRef": aggregate, "reportRefs": report_refs,
                 "launcherRefs": launcher_refs, "rawReportRefs": raw_refs, "appDeltaRefs": []}, digest
+
+    def rewrite_launchers(self, reviews, change):
+        aggregate = json.loads(self.memory[reviews["aggregateRef"]["path"]])
+        for index, ref in enumerate(reviews["launcherRefs"]):
+            body = json.loads(self.memory[ref["path"]])
+            if change(index, body) is False: continue
+            raw = json.dumps(body, sort_keys=True).encode()
+            self.memory[ref["path"]] = raw; ref.update(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+            aggregate["reviews"][index]["launcher"] = dict(ref)
+        araw = json.dumps(aggregate, sort_keys=True).encode()
+        self.memory[reviews["aggregateRef"]["path"]] = araw
+        reviews["aggregateRef"].update(bytes=len(araw), sha256=hashlib.sha256(araw).hexdigest())
+
+    def test_original_legal_local_launcher_schema_stays_valid(self):
+        # Root RED on 446acef: `"schema" in launch` routed the SOURCE28 legal
+        # local schema into the Cloud branch.  Old 2bf1dedf accepted it.
+        for label, which in (("codex", {0}), ("claude", {1}), ("both", {0, 1}), ("schema-less control", set())):
+            with self.subTest(label):
+                self.memory.clear(); reviews, digest = self.review_fixture()
+                self.rewrite_launchers(reviews, lambda i, body: body.__setitem__("schema", LEGAL_LOCAL_SCHEMA)
+                                       if i in which else False)
+                trust._verify_reviews(reviews, Path("/SYNTHETIC"), contracts, {}, self.source, digest)
+
+    def test_unknown_schema_and_local_cloud_kind_confusion_refuse(self):
+        cases = (("unknown local version", lambda body: body.__setitem__("schema", "friday-operator-launcher/v2")),
+                 ("unknown arbitrary", lambda body: body.__setitem__("schema", "")),
+                 ("local schema carrying cloud receipts", lambda body: body.update(
+                     schema=LEGAL_LOCAL_SCHEMA, cloudRefs={})),
+                 ("schema-less carrying cloud receipts", lambda body: body.__setitem__("cloudRefs", {})))
+        for label, change in cases:
+            for index in (0, 1):
+                with self.subTest(label, provider=index):
+                    self.memory.clear(); reviews, digest = self.review_fixture()
+                    self.rewrite_launchers(reviews, lambda i, body: change(body) if i == index else False)
+                    with self.assertRaisesRegex(operator.Refused, "^REVIEW_LAUNCHER_INVALID$"):
+                        trust._verify_reviews(reviews, Path("/SYNTHETIC"), contracts, {}, self.source, digest)
+        # A malformed Cloud document is never accepted through the local branch.
+        self.memory.clear(); reviews, digest = self.review_fixture()
+        self.rewrite_launchers(reviews, lambda i, body: body.__setitem__("schema", trust.CLOUD_LAUNCH_SCHEMA)
+                               if i == 1 else False)
+        with self.assertRaisesRegex(operator.Refused, "^CLOUD_LAUNCH_SCHEMA$"):
+            trust._verify_reviews(reviews, Path("/SYNTHETIC"), contracts, {}, self.source, digest)
 
     def test_complete_reviews_positive_and_swaps_refuse(self):
         reviews, digest = self.review_fixture()

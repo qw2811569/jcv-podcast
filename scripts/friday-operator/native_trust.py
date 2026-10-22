@@ -961,12 +961,16 @@ def _verify_reviews(reviews, vault, contracts, observed, source, plan_digest):
               report.get("rawRef") == raw_ref and hashlib.sha256(raw).hexdigest() == raw_ref["sha256"],
               contracts, "REVIEW_PROVIDER_INVALID")
         found[provider] = report
-        if "schema" in launch:
+        if launch.get("schema") == CLOUD_LAUNCH_SCHEMA:
             # Only the closed Cloud evidence version, only for claude/anthropic.
-            _need(launch.get("schema") == CLOUD_LAUNCH_SCHEMA and provider == "claude", contracts,
-                  "REVIEW_LAUNCHER_INVALID")
+            _need(provider == "claude", contracts, "REVIEW_LAUNCHER_INVALID")
             _verify_cloud_launch(launch, pair, reviews, round_id, identity, vault, contracts, observed)
             continue
+        # Local branch: the original shape, schema absent or exactly the
+        # original SOURCE28 local launcher schema; any other schema, or Cloud
+        # receipts on a local-kind document, is kind confusion.
+        _need(launch.get("schema", LOCAL_LAUNCH_SCHEMA) == LOCAL_LAUNCH_SCHEMA and "cloudRefs" not in launch,
+              contracts, "REVIEW_LAUNCHER_INVALID")
         argv = launch.get("argv")
         exact_prefix = ["bash", "/home/chenkuichen/app/jcv-agent-bridge/scripts/launch-" + provider + ".sh", "--local"]
         _need(provider in expected and launch.get("model_family") == expected[provider] and
@@ -986,6 +990,7 @@ def _verify_reviews(reviews, vault, contracts, observed, source, plan_digest):
 # does not return these names).  Saved JSON are root whitelisted projections,
 # not unmodified API bodies.  Unknown versions/formats fail closed.
 CLOUD_LAUNCH_SCHEMA = "friday-native-cloud-review-launch/v1"
+LOCAL_LAUNCH_SCHEMA = "friday-operator-launcher/v1"      # SOURCE28 release_gate legal local launcher
 CLOUD_BINDING_SCHEMA = "friday-native-cloud-review-binding/v1"
 CLOUD_LAUNCH_KEYS = {"schema", "provider", "model_family", "exit", "round", "target", "tree", "planDigest",
                      "report", "rawRef", "argv", "cloudRefs"}
