@@ -181,11 +181,21 @@ def verified_modules():
     recheck()
     modules = {}
     bundle = MappingProxyType(dict(raws))
+    # Read-only acquisition provenance of THIS verified closure (raw hashes and
+    # custody witnesses); never selectable by the caller or the envelope.
+    provenance = MappingProxyType({
+        "bootstrap": MappingProxyType({"path": str(BOOTSTRAP), "rawSha256": sha(bootstrap_raw),
+                                       "witness": tuple(bootstrap_witness)}),
+        "artifactRoot": str(root),
+        "files": MappingProxyType({name: MappingProxyType({"sha256": sha(raws[name]),
+                                                           "witness": tuple(witnesses[name])})
+                                   for name in sorted(raws)})})
     for name in ("native_systemd", "native_adapter", "native_trust", "native_capture", "native_transaction"):
         module = ModuleType("_jcv_verified_" + name)
         module.__file__ = str(root / (name + ".py"))
         module.__dict__.update(_VERIFIED_BUNDLE=bundle,
                                _BOOTSTRAP_RECHECK=recheck,
+                               _BOOTSTRAP_PROVENANCE=provenance,
                                _PINNED_NATIVE_MODULES=modules)
         sys.modules[module.__name__] = module
         exec(compile(bundle[name + ".py"], module.__file__, "exec"), module.__dict__)

@@ -150,11 +150,80 @@
 
 **GREEN（commit 446acef 的 bytes）：** adapter 28、capture 40、trust 37，全部 OK，exit 0。
 
-## 4. 完整 matrix（凍結 source，一次）
+## 4. 446acef 的完整 matrix（修正前 source，保留）
 
-（結果見下節，跑完後補上。）
+- **結果：** typed 72 OK（1314.061s）；backup_streaming 2 OK；其餘可攜 suite 全 OK；仍只有 4 個環境失敗（NativePrivate×3、`test_10` 缺 Node）；SOURCE_STABLE，0 skip。
+- **位置：** raw log 在 `raw/f-first-baseline/matrix-446acef/`（含 `summary.txt` 與 `source-and-test-sha256.txt`）。
+- **定位：** 這是修正前 source 的結果，**不是**最終 matrix。
 
-## 5. 不能在本容器驗的與後續
+## 5. 審查後的修正（各自獨立 commit）
+
+| commit | 內容 | 驗證 |
+|---|---|---|
+| `0e100e1` | **R1**：只有 exact Cloud schema 進 Cloud 分支；無 schema 或 SOURCE28 合法的 `friday-operator-launcher/v1` 留在原 local 分支；其他 schema、local-kind 文件帶 `cloudRefs` 一律拒絕 | 446 policy 上：codex／claude／both 加合法 schema 都 `REVIEW_LAUNCHER_INVALID`；修正後 schemaless／codex／claude／both 全接受；kind confusion 與 malformed Cloud 不會走 local |
+| `dfb7cab` | root `f8c8ebab…` workflow，只 cherry-pick（timeout 50＋9 個步驟），我未改 workflow | — |
+| `9cc0490` | **F4**：`REQUIRED_COMMANDS` 為原 6 個加 owned_lease、owner_observer、backup_streaming、ff_canonical、git_ff、git_undo、marker_git、restore_canonical、typed_restore_canonical；friday-operator 的 timeout 恰為 50，其他 job 仍恰為 45 | 446 policy 對新 workflow：`CI_WORKFLOW_TIMEOUT`。修正後真 `_verify_ci`／`_workflow_jobs` 正例；以下負例都拒絕：缺 typed／observer／lease 的 log、缺 required command、python counts、workflow 缺步驟、20／49／45、其他 job 50、新步驟加 `continue-on-error`／`if` |
+| 本 checkpoint | **R2／R3／R4＋Q1／Q2**（見下） | 見下 |
+
+**R2 — 被 manifest pin 的 source 型別漂移（只改候選 strict 路徑）**
+- pin 必須是 Git `100644`／`100755`，live 為 regular file 且 x 位一致；Git symlink（120000）即使 link bytes 等於 live regular file 的內容，也不算 exact。
+- manifest 本身的 live type／mode 也要與 Git entry 一致。
+- 正常 phase comparator 不變。
+- 測試：
+  - `test_r2_pinned_git_symlink_vs_live_regular_is_source_type_drift`：Pi／root 的原反例，經真 collect＋seal，結果 GAPPED，三 bool 皆 false，帶 gap；
+  - `test_r2_manifest_own_live_type_and_mode_are_bound`：manifest 被 chmod +x 時為 GAPPED。
+
+**R3 — 忙碌狀態不得成為 COMPLETE**
+- canonical 化之後，對候選 snapshot 唯讀執行原 `_operator._idle`。沒有 own lease，所以 `excludedOwnLease` 為 None，也不排除任何 lease。
+- 忙碌時為 static REFUSED（`WRITER_OR_AUDIT_GAP`／`WAIT_FOR_NATURAL_IDLE`），`document=None`，沿用既有路徑；stdout 為 BLOCKED。不放寬 Capture，不過濾 foreign rows。
+- `_idle` 拋出的是 operator 自己的 `Refused`，因此明確捕捉該類別；沒有 operator 時 fail closed（`CANDIDATE_IDLE_CHECK_UNAVAILABLE`）。
+- 測試：
+  - 穩定的 foreign proc（audit spy，四次 audit 都成功）、foreign cgroup member、active service（manager spy，只讀）：各自 REFUSED，seal 後只有 sidecar，product 不變；
+  - `test_r3_real_private_flock_on_a_runtime_file_refuses`：真 kernel flock，用真 `kernel_lock_audit`；proc／cgroup 仍是 spy。
+
+**R4 — sealed provenance**
+- sidecar 的 `input.witness` 是實際取得的 witness。
+- adapter provenance 帶 policy witness，以及 `bootstrap{path, rawSha256, witness, artifactRoot, files{sha256, witness}}`。後者由 `native_entry.verified_modules` 從**同一個**已驗 closure 以唯讀 `MappingProxyType` 注入（`_BOOTSTRAP_PROVENANCE`），caller 或 envelope 都不能選。缺少或不完整時，在讀任何 policy 之前就 `BOOTSTRAP_PROVENANCE_REQUIRED`。
+- `current.tree` 在每個 sample 內由實際 HEAD 以 `rev-parse` 取得，兩個 sample 會比對；不是 prospective tree。
+- Capture 仍只有原五欄。
+- 測試：
+  - `test_r4_sealed_sidecar_keeps_witnesses_and_actual_current_tree`：prospective 為另一棵 tree，sidecar 存的是 current tree；
+  - `test_r4_current_tree_is_compared_across_both_samples`：兩 sample 的 tree 不同時 `CAPTURE_RACE`；
+  - `test_verified_closure_injects_read_only_bootstrap_provenance`：明示的 trusted-closure fixture，驗 stub 模組實際收到的唯讀 mapping。
+
+**Q1 — 寫入期間 namespace 被換掉**
+- `test_q1_namespace_replaced_between_first_write_and_final_walk_is_not_sealed`：第一次寫入後 rename 並重建 `candidates`，結果 `CANDIDATE_SINK_CUSTODY`；live namespace 裡沒有任何東西；approved baseline 的 bytes 與 inode 不變。
+
+**Q2 — 端對端組合**
+- `FirstBaselineEndToEndTests`（3 例）：真 adapter → 真 trust 的 `load_capture_host_policy`／`first_baseline_input` → 真 capture 的 `collect_candidate`／`seal_candidate`。私有真 Git／FS，canonical contracts。
+- SYNTHETIC 的部分明示如下：root custody（真 bytes 加真 fstat witness，但 owner 換成 fixture UID）、bootstrap closure fixture、metadata／peer／audit、manager bus、container 的 Git preflight。
+- composition 方法本身沒有 mock；verify_release／TrustedGate／derive_request／NativeCapture／NativeBackend 一旦被呼叫即 fail。
+- 斷言：
+  - input witness 與 policy witness 等於實際檔案的 stat；
+  - closure hash 正確；current head 與 tree 正確；UNREVIEWED；
+  - approved baseline 與 index 的 bytes＋inode 不變；
+  - 同 bytes 換 inode 的 input → `FIRST_BASELINE_INPUT_DRIFT`；採集期間 host policy drift → `HOST_CONFIG_DRIFT`；兩者都發生在 sink 之前，沒有落盤。
+
+**RED（`9cc0490` 的 entry／adapter／capture，只換回這三檔）**
+- capture：Ran 47，FAILED (failures=5, errors=1)：
+  - R2 兩例為 exact／COMPLETE；
+  - R3 兩例被 seal 成 `CANDIDATE_UNREVIEWED`；
+  - R4 tree race 沒被偵測，witness 缺失。
+- adapter：Ran 32，FAILED (failures=1, errors=2)：沒有 provenance 注入，也沒有 witness。
+- trust：42 OK（不受影響）。
+- Q1 與兩個 sink 前 drift 例在舊碼已正確；它們是保護既有行為的回歸測試，不算新修。
+- **Pi 原 probe 重跑**（`raw/.../pi-probe/`）：舊 bytes `exit=0`（反例重現）；新 bytes 在第一個 R2 斷言即失敗（三 bool 為 false），`exit=1`。
+
+**本 checkpoint 的 source SHA256：**
+- entry `001ab927…`、adapter `ce844b95…`、capture `5a18ef90…`、trust `262ca60c…`；
+- transaction `9c4e919e…` 與 systemd `b05ef68c…` 不變；
+- tests 的 SHA 見 `raw/f-first-baseline/r2-r4-q1-q2/source-sha256.txt`。
+
+**本 checkpoint 的 targeted 結果：** adapter 32、capture 47、trust 42、ci 112、owned_lease 7、systemd 33、owner_observer 21 皆 OK；transaction 31 中 1 個為 Node 環境失敗。全部 0 skip。
+
+**完整 matrix：** 依 root 指示，等所有審查 findings 收齊、source 凍結後只跑一次。
+
+## 6. 不能在本容器驗的與後續
 
 - **真 root custody 與真 host。** 真 vault／host file 的 root 擁有權在測試裡以 SYNTHETIC UID 替代。真 root 安裝 policy、input、vault 後的 inspect 由 root 實跑。
 - **Git preflight。** 本容器的 `/etc/gitconfig` 帶 lfs filter，會被 pure preflight（正確地）拒絕，所以 input 正例只 stub 了這一步；rev-parse／ls-tree 是真的。

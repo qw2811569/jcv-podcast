@@ -472,14 +472,20 @@ class _RealReader:
                       type(live.get("mode")) is int and
                       bool(live["mode"] & 0o111) == (row["mode"] == "100755"))
             if strict:
+                # Pinned runtime source is regular only: a Git symlink (120000)
+                # whose link bytes equal a live regular file is type drift.
+                exact &= row is not None and row["mode"] in ("100644", "100755")
                 declared = next(x for x in files if x["path"] == path)
                 exact &= "bytes" not in declared or (row is not None and row["bytes"] == declared["bytes"] and
                                                      live.get("bytes") == declared["bytes"])
         manifest_sha = hashlib.sha256(raw).hexdigest()
         if strict:
             own, own_live = tree.get(manifest_path), catalog.get("repo:" + manifest_path, {})
-            exact &= (own is not None and own["sha256"] == manifest_sha and own_live.get("sha256") == manifest_sha
-                      and index.get(manifest_path) == (own["mode"], own["blob"]))
+            exact &= (own is not None and own["mode"] in ("100644", "100755") and own["sha256"] == manifest_sha and
+                      own_live.get("type") == "file" and own_live.get("sha256") == manifest_sha and
+                      type(own_live.get("mode")) is int and
+                      bool(own_live["mode"] & 0o111) == (own["mode"] == "100755") and
+                      index.get(manifest_path) == (own["mode"], own["blob"]))
         return manifest_sha, pins, tree, bool(exact)
 
     def _current_source(self, catalog, head, phase):
@@ -748,6 +754,10 @@ class _RealReader:
                                   self._candidate_source(catalog,head))
             descendant=self._git_result("merge-base","--is-ancestor",head,target,
                                         ok=(0,1)).returncode==0
+            # Candidate only: the actual current tree of the observed HEAD
+            # (never the prospective target tree), compared across samples.
+            current_tree=(self._git("rev-parse",head+"^{tree}").decode("ascii").strip()
+                          if phase is None else None)
             # Preserve the pre-first-Git index as the sample and check it once
             # more at the end; per-query checks above prevent absorbing a
             # one-time bytes or inode replacement in either complete pass.
@@ -792,7 +802,7 @@ class _RealReader:
             # complete samples but stays OUT of the canonical Capture schema.
             return (catalog,dirty,head,origin,props,loaded,timers,services,shared,
                     identity_end or identity_start,before,after,local_gaps,configraw,pinraw,
-                    protected,runtime,source,lease,filesystem,descendant,epoch)
+                    protected,runtime,source,lease,filesystem,descendant,epoch,current_tree)
 
         first=sample(); self._root(); self._root(); second=sample(); self._root()
         # Available blocks are a capacity reading, not object identity.  Host
@@ -806,7 +816,8 @@ class _RealReader:
         second[19] = (*second[19][:2], min(first[19][2], second[19][2]))
         (catalog,dirty,head,origin,props,loaded,timers,services,shared,identity,
          audit_before,audit_after,sample_gaps,configraw,pinraw,protected,runtime,
-         source,lease,filesystem,descendant,_epoch)=second
+         source,lease,filesystem,descendant,_epoch,current_tree)=second
+        self.candidate_current_tree=current_tree
         gaps.extend(sample_gaps)
         processes,kernel,cgroups=audit_after
         disk={}
@@ -962,9 +973,23 @@ def collect_candidate(config, contracts, target):
     except Exception:
         return {"result": "REFUSED", "reason": "CAPTURE_READ_FAILED", "document": None}
     snap = document["snapshot"]
+    # A stable foreign writer, lock, cgroup member, active service or audit
+    # gap is observed truthfully but is busy: never a completable baseline.
+    operator = getattr(contracts, "operator", None); idle = getattr(operator, "_idle", None)
+    if not callable(idle):
+        return {"result": "REFUSED", "reason": "CANDIDATE_IDLE_CHECK_UNAVAILABLE", "document": None}
+    try:
+        idle(_copy(contracts, snap))
+    except tuple(dict.fromkeys((contracts.Refused, getattr(operator, "Refused", contracts.Refused)))) as exc:
+        reason = str(exc) if re.fullmatch(r"[A-Z][A-Z0-9_]{2,119}", str(exc)) else "CANDIDATE_BUSY"
+        return {"result": "REFUSED", "reason": reason, "document": None}
+    current_tree = reader.candidate_current_tree
+    _need(type(current_tree) is str and _SHA40.fullmatch(current_tree) is not None, "CANDIDATE_CURRENT_TREE",
+          contracts.Refused)
     complete = (not document["contract_gaps"] and all(snap["coverage"].values()) and
                 all(snap["source"][k] for k in ("liveCommittedExact", "closureExact", "observedIndexLiveExact")))
-    return {"result": "COMPLETE" if complete else "GAPPED", "reason": None, "document": document}
+    return {"result": "COMPLETE" if complete else "GAPPED", "reason": None, "document": document,
+            "currentTree": current_tree}
 
 
 def _sink_dir(vault_root, contracts):
@@ -1050,7 +1075,8 @@ def seal_candidate(config, contracts, target, collected, provenance):
                                            _canonical_bytes(document), contracts)
             semantic = hashlib.sha256(contracts.guard._semantic(document).encode()).hexdigest()
             snap = document["snapshot"]
-            current = {"head": snap["repo"]["head"], "indexSha": snap["dirty"]["indexSha"],
+            current = {"head": snap["repo"]["head"], "tree": collected["currentTree"],
+                       "indexSha": snap["dirty"]["indexSha"],
                        "trackedIndexSha": snap["dirty"]["trackedIndexSha"], "source": _copy(contracts, snap["source"]),
                        "receiptTarget": document["receipt"]["target"], "contractGaps": list(document["contract_gaps"])}
         sidecar = {"schema": "friday-native-first-baseline-candidate/v1", "candidate": candidate,
@@ -1058,7 +1084,7 @@ def seal_candidate(config, contracts, target, collected, provenance):
                    "result": collected["result"], "reason": collected["reason"], "capture": capture_row,
                    "semanticSha256": semantic, "current": current,
                    "input": {"path": target["path"], "rawSha256": target["rawSha256"], "bytes": target["bytes"],
-                             "target": _copy(contracts, target["target"])},
+                             "witness": list(target["witness"]), "target": _copy(contracts, target["target"])},
                    "provenance": _copy(contracts, provenance)}
         side_row = _exclusive_write(dirfd, identity, candidate + ".sidecar.json", _canonical_bytes(sidecar),
                                     contracts)
