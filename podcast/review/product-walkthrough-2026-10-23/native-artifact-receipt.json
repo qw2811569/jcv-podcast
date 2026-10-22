@@ -1,0 +1,29 @@
+{
+  "schema": "jcv-native-artifact-receipt/v1",
+  "status": "NOT_PUBLISHED",
+  "detail": "WAITING_NATIVE_PERMISSION",
+  "reason": "Root 指示先 commit 可審來源，Root 讀完後再走原生發布；本次未呼叫 Artifact publish。",
+  "artifact": {"id": null, "url": null, "version": null, "privacy": null, "readbackSha256": null},
+  "intendedPublish": {
+    "tool": "Artifact (action publish)",
+    "sourcePath": "podcast/review/product-walkthrough-2026-10-23/product-walkthrough.html",
+    "sourceSha256": "28e11ac819c2ed48baf16f99929f25002bacf33beb15526300df86ca29b3c77c",
+    "sourceBytes": 45538,
+    "privacy": "private（預設，不改分享設定）",
+    "capabilities": "none（無 connectors、downloads、runtime 能力）",
+    "newArtifact": true
+  },
+  "toolAvailabilityInThisCloudSession": {
+    "Artifact": "可用；本 session 已實際呼叫 list、quickstart、read",
+    "list": "成功，49 筆，無同名「成品導覽」artifact",
+    "read": {
+      "url": "https://claude.ai/artifact/PaXFXZa1gVENN8WeiCzkGg",
+      "title": "韭菜之聲｜週三週五 Podcast 製作流程圖",
+      "version": "1790785243-fe95",
+      "privacy": "private",
+      "decision": "內容是 9/30 的靜態流程說明圖，不是成品導覽，不沿用其 ID，也未修改"
+    },
+    "publish": "未呼叫"
+  },
+  "pinnedSource": {"head": "ee1f967dab3a0c369d6616fac52178a30d437eaf", "tree": "0240d39c147d5af62b3932a96d60eb41e0b1a966", "modified": false}
+}
