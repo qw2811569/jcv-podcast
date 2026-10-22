@@ -715,15 +715,12 @@ class CompleteValidatorTests(unittest.TestCase):
                          {"python3 -I -B scripts/friday-operator/test_native_%s.py" % n for n in NATIVE_CI_SUITES})
         raw = self.workflows[1]
         self.assertIn(b"timeout-minutes: 45", raw)          # five minutes remain in the 50-minute runner
-        # Suites whose private Git fixtures need a 0644 index under the runner's
-        # UMask=0077 run as an exact block: umask 0022, then the original command.
-        umask_blocks = ("ff_canonical", "git_ff", "git_undo", "restore_canonical", "typed_restore_canonical")
         for name in NATIVE_CI_SUITES[6:]:
-            if name in umask_blocks:
-                self.assertIn(("run: |\n          umask 0022\n"
-                               "          python3 -I -B scripts/friday-operator/test_native_%s.py\n" % name).encode(), raw)
-            else:
-                self.assertIn(("run: python3 -I -B scripts/friday-operator/test_native_%s.py" % name).encode(), raw)
+            command = "python3 -I -B scripts/friday-operator/test_native_%s.py" % name
+            declaration = ("run: |\n          umask 0022\n          " + command
+                           if name in ("ff_canonical", "git_ff", "git_undo", "restore_canonical",
+                                       "typed_restore_canonical") else "run: " + command)
+            self.assertIn(declaration.encode(), raw)
         self.verify_ci(self.ci_fixture())
 
     def test_f4_missing_new_suite_in_log_required_list_or_workflow_refuses(self):
