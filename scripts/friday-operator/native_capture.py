@@ -419,10 +419,26 @@ class _RealReader:
                           "sha256": hashlib.sha256(data).hexdigest()}
         return rows
 
-    def _current_source(self, catalog, head, phase):
+    def _source_facts(self, catalog, head, *, strict=False):
+        """Intrinsic current-source facts from the live inventory, the HEAD
+        tree and the stage-0 index only (no expected phase).  ``strict`` (the
+        candidate) also refuses duplicate/non-finite manifest JSON and requires
+        the manifest itself to be committed at HEAD, staged and live alike."""
         manifest_path = "deploy/vm-runtime-manifest.json"
         raw = self._read(self.repo / manifest_path)
-        try: document = json.loads(raw)
+        try:
+            if strict:
+                def unique(pairs):
+                    value = {}
+                    for key, item in pairs:
+                        _need(key not in value, "RUNTIME_MANIFEST_DUPLICATE", self.contracts.Refused)
+                        value[key] = item
+                    return value
+                def nonfinite(_value):
+                    raise self.contracts.Refused("RUNTIME_MANIFEST_INVALID")
+                document = json.loads(raw, object_pairs_hook=unique, parse_constant=nonfinite)
+            else:
+                document = json.loads(raw)
         except (UnicodeError, json.JSONDecodeError) as exc:
             raise self.contracts.Refused("RUNTIME_MANIFEST_INVALID") from exc
         files = document.get("files") if type(document) is dict else None
@@ -436,6 +452,9 @@ class _RealReader:
                   "RUNTIME_MANIFEST_INVALID", self.contracts.Refused)
             _need(item["path"] not in pins, "RUNTIME_MANIFEST_DUPLICATE",
                   self.contracts.Refused)
+            if strict and "bytes" in item:
+                _need(type(item["bytes"]) is int and not isinstance(item["bytes"], bool) and item["bytes"] >= 0,
+                      "RUNTIME_MANIFEST_INVALID", self.contracts.Refused)
             pins[item["path"]] = item["sha256"]
         tree = self._git_rows(head)
         index = {}
@@ -452,7 +471,19 @@ class _RealReader:
                       index.get(path) == (row["mode"], row["blob"]) and
                       type(live.get("mode")) is int and
                       bool(live["mode"] & 0o111) == (row["mode"] == "100755"))
+            if strict:
+                declared = next(x for x in files if x["path"] == path)
+                exact &= "bytes" not in declared or (row is not None and row["bytes"] == declared["bytes"] and
+                                                     live.get("bytes") == declared["bytes"])
         manifest_sha = hashlib.sha256(raw).hexdigest()
+        if strict:
+            own, own_live = tree.get(manifest_path), catalog.get("repo:" + manifest_path, {})
+            exact &= (own is not None and own["sha256"] == manifest_sha and own_live.get("sha256") == manifest_sha
+                      and index.get(manifest_path) == (own["mode"], own["blob"]))
+        return manifest_sha, pins, tree, bool(exact)
+
+    def _current_source(self, catalog, head, phase):
+        manifest_sha, pins, tree, exact = self._source_facts(catalog, head)
         source_digest = self.contracts.guard._digest(pins)
         wanted = phase["source"]["summary"]
         exact &= (phase["source"]["head"] == head and wanted["manifest"] == manifest_sha and
@@ -461,6 +492,15 @@ class _RealReader:
         summary = {"manifest": manifest_sha, "pins": len(pins), "exports": len(tree),
                    "liveCommittedExact": bool(exact), "closureExact": bool(exact),
                    "observedIndexLiveExact": bool(exact), "sourceDigest": source_digest}
+        return summary, tree
+
+    def _candidate_source(self, catalog, head):
+        """Candidate: the same summary shape from intrinsic facts only; the
+        three bools are never supplied, a drift makes them false (+ gap)."""
+        manifest_sha, pins, tree, exact = self._source_facts(catalog, head, strict=True)
+        summary = {"manifest": manifest_sha, "pins": len(pins), "exports": len(tree),
+                   "liveCommittedExact": exact, "closureExact": exact,
+                   "observedIndexLiveExact": exact, "sourceDigest": self.contracts.guard._digest(pins)}
         return summary, tree
 
     def _shared_peer(self):
@@ -522,6 +562,15 @@ class _RealReader:
             _need(not marker.exists(), "UNOWNED_MARKER_PRESENT", self.contracts.Refused)
             return None
         _need(claimed["pid"] == os.getpid(), "LEASE_NOT_OWN_PROCESS", self.contracts.Refused)
+        return self._claimed_lease(claimed)
+
+    def _unowned_candidate_lease(self):
+        """Candidate holds no lease and can exclude none: any marker entry at
+        all, including a dangling symlink, refuses."""
+        _need(not os.path.lexists(self.c["markerPath"]), "UNOWNED_MARKER_PRESENT", self.contracts.Refused)
+        return None
+
+    def _claimed_lease(self, claimed):
         stat_words=(Path("/proc/self/stat").read_text().rsplit(")",1)[1].split())
         _need(int(stat_words[19]) == claimed["startTicks"], "LEASE_PID_REUSED", self.contracts.Refused)
         for label in ("producer","marker"):
@@ -612,6 +661,16 @@ class _RealReader:
         return props,lanepins,timers,services,witness["owner"]
 
     def read(self, phase, baseline):
+        return self._read_samples(phase, baseline, self._target)
+
+    def read_candidate(self, target):
+        """Two complete whole samples without phase, baseline, lease or N
+        allowance; ``target`` is only the root-installed prospective head."""
+        _need(type(target) is str and _SHA40.fullmatch(target) is not None, "CANDIDATE_TARGET_INVALID",
+              self.contracts.Refused)
+        return self._read_samples(None, None, target)
+
+    def _read_samples(self, phase, baseline, target):
         C=self.contracts.collector; repo=self.repo; gaps=[]
         self._root(); self._git_preflight()
         refused=tuple(dict.fromkeys((self.contracts.Refused, getattr(C,"Refused",self.contracts.Refused))))
@@ -685,8 +744,9 @@ class _RealReader:
             runtime={k[5:]:v for k,v in catalog.items() if k.startswith("repo:") and
                      (k[5:].startswith(("podcast/data/","podcast/.tmp/",".tmp/")) or
                       re.match(r"^podcast/ep[^/]*(/|$)",k[5:]))}
-            source,_current_rows=self._current_source(catalog,head,phase)
-            descendant=self._git_result("merge-base","--is-ancestor",head,self._target,
+            source,_current_rows=(self._current_source(catalog,head,phase) if phase is not None else
+                                  self._candidate_source(catalog,head))
+            descendant=self._git_result("merge-base","--is-ancestor",head,target,
                                         ok=(0,1)).returncode==0
             # Preserve the pre-first-Git index as the sample and check it once
             # more at the end; per-query checks above prevent absorbing a
@@ -716,7 +776,7 @@ class _RealReader:
                 _need(row.get("type")=="directory","GIT_LAYOUT_UNSUPPORTED",self.contracts.Refused)
                 catalog[key]=row
             dirty["indexSha"]=hashlib.sha256(rawindex).hexdigest()
-            lease=self._observed_lease(phase["lease"])
+            lease=self._observed_lease(phase["lease"]) if phase is not None else self._unowned_candidate_lease()
             repo_stat=os.stat(repo); sv=os.statvfs(repo)
             filesystem=(repo_stat.st_uid,repo_stat.st_dev,sv.f_bavail*sv.f_frsize)
             shared,sg=self._shared_peer(); local_gaps += sg
@@ -780,7 +840,7 @@ class _RealReader:
                  "policySha256":self.contracts.guard._digest({k:v for k,v in self.c.items() if k!="releaseRefs" and not str(k).startswith("_")}),
                  "snapshotSha256":self.contracts.guard._digest(snap),"catalogSha256":self.contracts.guard._digest({"catalog":catalog,**private}),
                  "entries":len(catalog),"contractGaps":gaps,"formal":False,"deployAllowed":False,
-                 "rootAuditSamples":4,"target":self._target}
+                 "rootAuditSamples":4,"target":target}
         return {"snapshot":snap,"private_catalog":catalog,"contract_gaps":gaps,
                 "receipt":receipt,"private_observations":private}
 
@@ -868,3 +928,150 @@ class NativeCapture:
                 "contractGaps": _copy(self._contracts, doc["contract_gaps"]),
                 "formal": False, "deployAllowed": False}
 
+
+
+# ---- First-baseline candidate (design bc90980f…, F3) --------------------------
+# A private, UNREVIEWED, read-only acquisition.  It never builds a phase,
+# NativeCapture, gate, backend or Permit, never approves and never points any
+# release, approved file or active baseline at its output.
+CANDIDATE_DIR = "candidates"
+CANDIDATE_LIMIT = 64 * 1024 * 1024
+_SINK_OWNER = 0          # root custody; only SYNTHETIC tests rebind it
+_CANDIDATE_RESULTS = ("COMPLETE", "GAPPED", "REFUSED")
+
+
+def _canonical_bytes(value):
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True,
+                      allow_nan=False).encode()
+
+
+def collect_candidate(config, contracts, target):
+    """Both complete whole samples, no phase/baseline, mapped through the one
+    canonical Capture class.  Unrepresentable states are static refusals."""
+    _need(type(config) is dict and type(target) is dict and type(target.get("target")) is dict,
+          "CANDIDATE_INPUT_INVALID", contracts.Refused)
+    reader = _RealReader(_copy(contracts, config), contracts, {})
+    try:
+        actual = reader.read_candidate(target["target"]["head"])
+        cap = contracts.Capture(actual["snapshot"], actual["private_catalog"], actual["contract_gaps"],
+                                actual["receipt"], actual["private_observations"])
+        document = _doc(contracts, cap)
+    except contracts.Refused as exc:
+        reason = str(exc) if re.fullmatch(r"[A-Z][A-Z0-9_]{2,119}", str(exc)) else "CANDIDATE_REFUSED"
+        return {"result": "REFUSED", "reason": reason, "document": None}
+    except Exception:
+        return {"result": "REFUSED", "reason": "CAPTURE_READ_FAILED", "document": None}
+    snap = document["snapshot"]
+    complete = (not document["contract_gaps"] and all(snap["coverage"].values()) and
+                all(snap["source"][k] for k in ("liveCommittedExact", "closureExact", "observedIndexLiveExact")))
+    return {"result": "COMPLETE" if complete else "GAPPED", "reason": None, "document": document}
+
+
+def _sink_dir(vault_root, contracts):
+    """No-follow walk to the pre-installed root-owned 0700 candidates dir."""
+    refused = contracts.Refused
+    path = Path(vault_root)
+    _need(path.is_absolute() and str(path) == os.path.normpath(str(path)), "CANDIDATE_SINK_CUSTODY", refused)
+    fd = os.open("/", os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    try:
+        for part in (*path.parts[1:], CANDIDATE_DIR):
+            try:
+                nxt = os.open(part, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=fd)
+            except OSError as exc:
+                raise refused("CANDIDATE_SINK_CUSTODY") from exc
+            if part == CANDIDATE_DIR: vault_dev = os.fstat(fd).st_dev
+            os.close(fd); fd = nxt
+        st = os.fstat(fd)
+        _need(stat.S_ISDIR(st.st_mode) and st.st_uid == _SINK_OWNER and stat.S_IMODE(st.st_mode) == 0o700 and
+              st.st_dev == vault_dev, "CANDIDATE_SINK_CUSTODY", refused)
+        return fd, (st.st_dev, st.st_ino)
+    except BaseException:
+        os.close(fd); raise
+
+
+def _exclusive_write(dirfd, identity, name, raw, contracts):
+    """Exclusive 0600 create, bounded full write, fsync file and parent, then
+    readback through the same FD and an independent no-follow open."""
+    refused = contracts.Refused
+    _need(len(raw) <= CANDIDATE_LIMIT, "CANDIDATE_OVERSIZE", refused)
+    try:
+        fd = os.open(name, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600,
+                     dir_fd=dirfd)
+    except FileExistsError as exc:
+        raise refused("CANDIDATE_SINK_COLLISION") from exc
+    except OSError as exc:
+        raise refused("CANDIDATE_SINK_WRITE_FAILED") from exc
+    try:
+        os.fchmod(fd, 0o600); st = os.fstat(fd)
+        _need(stat.S_ISREG(st.st_mode) and st.st_uid == _SINK_OWNER and stat.S_IMODE(st.st_mode) == 0o600 and
+              st.st_nlink == 1 and st.st_dev == identity[0], "CANDIDATE_SINK_CUSTODY", refused)
+        try:
+            offset = 0
+            while offset < len(raw):
+                written = os.write(fd, raw[offset:offset + 1024 * 1024])
+                _need(written > 0, "CANDIDATE_SINK_WRITE_FAILED", refused)
+                offset += written
+            os.fsync(fd); os.fsync(dirfd)
+        except OSError as exc:
+            raise refused("CANDIDATE_SINK_WRITE_FAILED") from exc
+        _need(os.pread(fd, len(raw) + 1, 0) == raw, "CANDIDATE_SINK_READBACK", refused)
+        try:
+            other = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=dirfd)
+        except OSError as exc:
+            raise refused("CANDIDATE_SINK_READBACK") from exc
+        try:
+            ost = os.fstat(other)
+            _need((ost.st_dev, ost.st_ino, ost.st_size, ost.st_nlink, ost.st_uid) ==
+                  (st.st_dev, st.st_ino, len(raw), 1, _SINK_OWNER) and
+                  os.pread(other, len(raw) + 1, 0) == raw, "CANDIDATE_SINK_READBACK", refused)
+        finally:
+            os.close(other)
+    finally:
+        os.close(fd)
+    return {"name": name, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
+
+
+def seal_candidate(config, contracts, target, collected, provenance):
+    """Write the private candidate (exact original five-field Capture) and its
+    acquisition sidecar only into vaultRoot/candidates.  The sidecar is a
+    provenance contract, NOT a sixth Capture field.  Public output carries
+    hashes, the opaque ID and static status only."""
+    refused = contracts.Refused
+    _need(type(collected) is dict and collected.get("result") in _CANDIDATE_RESULTS, "CANDIDATE_INPUT_INVALID",
+          refused)
+    document = collected["document"]
+    _need((document is None) == (collected["result"] == "REFUSED"), "CANDIDATE_INPUT_INVALID", refused)
+    dirfd, identity = _sink_dir(config["vaultRoot"], contracts)
+    try:
+        candidate = "fb-" + os.urandom(16).hex()
+        capture_row = semantic = current = None
+        if document is not None:
+            capture_row = _exclusive_write(dirfd, identity, candidate + ".capture.json",
+                                           _canonical_bytes(document), contracts)
+            semantic = hashlib.sha256(contracts.guard._semantic(document).encode()).hexdigest()
+            snap = document["snapshot"]
+            current = {"head": snap["repo"]["head"], "indexSha": snap["dirty"]["indexSha"],
+                       "trackedIndexSha": snap["dirty"]["trackedIndexSha"], "source": _copy(contracts, snap["source"]),
+                       "receiptTarget": document["receipt"]["target"], "contractGaps": list(document["contract_gaps"])}
+        sidecar = {"schema": "friday-native-first-baseline-candidate/v1", "candidate": candidate,
+                   "review": "UNREVIEWED", "approved": False, "formal": False, "deployAllowed": False,
+                   "result": collected["result"], "reason": collected["reason"], "capture": capture_row,
+                   "semanticSha256": semantic, "current": current,
+                   "input": {"path": target["path"], "rawSha256": target["rawSha256"], "bytes": target["bytes"],
+                             "target": _copy(contracts, target["target"])},
+                   "provenance": _copy(contracts, provenance)}
+        side_row = _exclusive_write(dirfd, identity, candidate + ".sidecar.json", _canonical_bytes(sidecar),
+                                    contracts)
+        # The namespace must still be the same directory (no parent swap).
+        again, again_identity = _sink_dir(config["vaultRoot"], contracts)
+        os.close(again)
+        _need(again_identity == identity, "CANDIDATE_SINK_CUSTODY", refused)
+    finally:
+        os.close(dirfd)
+    return {"status": "BLOCKED" if collected["result"] == "REFUSED" else "CANDIDATE_UNREVIEWED",
+            "reason": collected["reason"], "candidate": candidate, "result": collected["result"],
+            "review": "UNREVIEWED", "semanticSha256": semantic,
+            "captureSha256": None if capture_row is None else capture_row["sha256"],
+            "sidecarSha256": side_row["sha256"],
+            "contractGaps": [] if document is None else list(document["contract_gaps"]),
+            "formal": False, "deployAllowed": False}
