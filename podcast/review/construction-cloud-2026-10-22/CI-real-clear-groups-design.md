@@ -22,15 +22,17 @@
  Group=jcvp3ci
  WorkingDirectory=/opt/jcv-p3-ci/runner
 -ExecStart=/opt/jcv-p3-ci/runner/bin/Runner.Listener run --once
-+ExecStart=!/usr/bin/setpriv --reuid=jcvp3ci --regid=jcvp3ci --clear-groups --no-new-privs --inh-caps=-all --ambient-caps=-all --bounding-set=-all -- /opt/jcv-p3-ci/runner/bin/Runner.Listener run --once
++ExecStart=!/usr/bin/setpriv --reuid=jcvp3ci --regid=jcvp3ci --clear-groups --inh-caps=-all --ambient-caps=-all --bounding-set=-all --no-new-privs -- /opt/jcv-p3-ci/runner/bin/Runner.Listener run --once
 ```
 
-| 版本 | sha256 |
-|---|---|
-| 建議版 | `d75c4b4dd2767a2536e0f2fdd72457d5b049299a11ba8ec4bc2d7c3a5c9fe0c6` |
-| Root 給的最小形式（不含三個 caps 旗標） | `f5f6ce3b3db02d66d603721ec051407d05cd54ec669f7c21c06778c4e1678d18` |
+| 版本 | sha256 | 備註 |
+|---|---|---|
+| **採用版**（Root 指定的旗標順序） | **`f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e`** | patch：`runner-unit-rootorder-vs-19d.patch` |
+| 我前一版的旗標順序 | `d75c4b4d…` | 保留作歷史 |
+| 不含三個 caps 旗標的最小形式 | `f5f6ce3b…` | 不採用，理由見 §7 |
 
-兩份檔案都在 `raw/ci-real-clear-groups/`。
+- 旗標在命令列上的先後**不影響**語意。setpriv 依原始碼中固定的順序套用（§3 第 2 點），所以三個版本的差別只在 bytes。
+- 所有版本的檔案都在 `raw/ci-real-clear-groups/`。
 
 **建議加上 `--inh-caps=-all --ambient-caps=-all --bounding-set=-all` 的理由：**
 - `setpriv` 為了在 `setresuid` 之後還能改 gid 與 groups，會**主動**設定 `PR_SET_KEEPCAPS` 並重新提升 capabilities（`setpriv.c` 的 main：`prctl(PR_SET_KEEPCAPS,1)`，`setresuid` 之後 "reactivate capabilities"）。
@@ -117,9 +119,32 @@
 
 把 `/etc/systemd/system/jcv-p3-ci-runner.service` 換回 `c9feaf5b…` 的 bytes（19d 原件），執行 `systemctl daemon-reload`，再讀回 FragmentPath 的 sha 與 `NeedDaemonReload=no`。source 端回滾就是把 19d 的這一行改回原樣。
 
-## 7. 界線
+## 7. Root 的本地 systemd 255 元件實證（Root 觀察，非我所跑）
 
-- 我沒有在真 systemd PID 1 上啟動過這個 unit。本地只驗了 setpriv 的語意與 unit 的語法，systemd 部分依 v255 原始碼與 man page 推論。
-- 在 root 私有 UUID 環境或 CI host 上的實際驗證，由 Root 在 review 之後安排。
+Root 在開發機的 systemd 255 上，以私有 UUID unit 做了元件驗證，沒有動 CI、metadata 或 source。以下依 Root 提供的投影摘錄（原始收據為 `CI-real-groups-private-component.json`，sha256 `789641526ab4fb13d62180874ff567f7bf6a83b9bf2e0b5bd3a73e7bb1ecbf69`，由 Root 保存，我沒有讀過原件）：
+
+| 項目 | before（一般 `User=`） | after（`!` + setpriv，採用版旗標） |
+|---|---|---|
+| uid／gid | 1001／1002 | 1001／1002（兩個 case 相同） |
+| groups | `[4,20,24,25,29,30,44,46,105,111,1000,1001,1002]`（13 個） | `[]` |
+| CapInh | `0000000000200100`（bit 8 CAP_SETPCAP、bit 21 CAP_SYS_ADMIN） | 0 |
+| CapPrm／Eff／Bnd／Amb | — | 全為 0 |
+| NoNewPrivs | — | 1 |
+| `Cpus_allowed_list` | — | 6-7 |
+| 沙箱 | — | 外部寫入 errno 30（唯讀檔案系統，ProtectSystem）；home stat errno 13（ProtectHome）；可寫入私有 /tmp |
+| cgroup | — | 自己的 `system.slice/…-after.service` |
+
+- 兩個 UUID unit 都已停止，檔案已移除。
+- Root 這兩個私有 unit 的 sha（`2d0c3f54…`／`bcf78562…`）是**元件測試用的 unit**，不是 §2 的 CI runner unit（`f604009b…`）。兩者不可混為同一個檔。
+- **對本設計的意義：** before 的 CapInh 不是 0，證實了「systemd 交下來的 inheritable 不一定是 0」。所以 `--inh-caps=-all` 等三個明示旗標是必要的，不能只依賴 execve 的隱含規則。最小形式因此不採用。
+- Root 的初版 harness 曾錯把「after 才應成立的 CapInh=0」也拿來要求 before，原始 raw 保留不改；稽核後只對 after 套用全零的要求。這屬於 harness 範圍的更正，不影響上表。
+- **仍然不是 CI 證明：** 這是開發機 kernel 與 systemd 的元件驗證。CI host 上的 installed／loaded 證明，以及四個 job 在 native 環境的 `groups=[]` 與 caps 全零，都仍待 §5 的窗口。
+
+## 8. 界線
+
+- 我自己沒有在真 systemd PID 1 上啟動過這個 unit。我只在本地驗了 setpriv 的語意與 unit 的語法，systemd 部分依 v255 原始碼與 man page 推論。
+- Root 已在開發機 systemd 255 上完成私有 UUID 元件驗證（§7）。CI host 上的實際安裝與 loaded 證明仍未完成。
+- 原 20 個 tests 與真實 FF 的檢查（`native_transaction.py:171`、`test_native_typed_restore_canonical.py:407`）全部保留原 bytes；本設計只改環境，不改任何 test 或 guard。
+- observer 的 mock fixture（`bb1449d`）維持未被接受的 WIP，不再編修。
 - 若 host 的 systemd 或 setpriv 版本不支援（`!` 或名稱解析），結果會是 unit 啟動失敗（fail-closed）。替代做法是改用 `--reuid=<uid> --regid=<gid>` 數字，但必須先 fresh 觀察實際值，不能預設。
 - 這是 CI 環境的前置修正，**不是**放寬原測試或 production guard 的許可。
