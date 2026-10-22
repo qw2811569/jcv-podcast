@@ -1,0 +1,11 @@
+runs(block)= 1 runs(oneline header+echo)= 1 runs(umask && python)= 0
+prefixed False real block positive -> PASS
+prefixed False python echo missing -> CI_COMMAND_LOG_MISSING
+prefixed False "|| true" echo -> CI_COMMAND_LOG_MISSING
+prefixed False oneline && form -> CI_COMMAND_LOG_MISSING
+prefixed False duplicate block -> CI_COMMAND_LOG_MISSING
+prefixed True real block positive -> PASS
+prefixed True python echo missing -> CI_COMMAND_LOG_MISSING
+prefixed True "|| true" echo -> CI_COMMAND_LOG_MISSING
+prefixed True oneline && form -> CI_COMMAND_LOG_MISSING
+prefixed True duplicate block -> CI_COMMAND_LOG_MISSING
