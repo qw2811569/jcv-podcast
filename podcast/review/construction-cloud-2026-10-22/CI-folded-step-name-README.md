@@ -18,7 +18,10 @@
   1. `run:` 的 block header 只接受單獨成行的 `|` 與 `>-`。其他寫法（`>`、`>+`、`|-`、`>2-`、header 後接註解）一律以 `CI_WORKFLOW_STEP_DIALECT` 拒絕。
   2. 新增 `_folded_plain`，依 YAML 1.2.2 §8.1.3 的 folded 加 strip chomping 解讀，但只支援既有固定 dialect：
      - 所有內容行必須在同一縮排，而且比 key 深；
-     - 不可有 tab、行尾空白、行首或內部空行、更深縮排的行；
+     - 內容行的開頭（緊接在縮排之後）或結尾出現 tab 就拒絕；行尾空白、行首或內部空行、更深縮排的行也拒絕。內容**中間**的 tab 原樣保留，不做任何 whitespace 正規化；
+     - 以下兩點是文案澄清，source 沒有改：
+       - 縮排位置不深於 key 的行，即使只含 tab，也視為 block 結束。後續的 step 名稱 exact 比對會因此失配而拒收，屬 fail-closed，但 parser 本身不會先拒絕。
+       - 空白行分支裡的 tab 檢查實際上走不到。
      - 兩行內容之間的換行折成**恰好一個 space**；內容本身（含內部多個 space）原樣保留；
      - 遇到第一個不比 key 深的非空行就結束，不會吞掉 `working-directory` 或下一個 step；
      - 不符合以上任一條就以 `CI_WORKFLOW_FOLDED_DIALECT` 拒絕。
@@ -47,6 +50,9 @@
 | 完整 `test_native_trust.py` 對 candidate | exit 0，**56 OK**（51 + 5），0 skip | `logs/green-new-full-suite.log` |
 
 - 完整 suite 第一次跑時，因為容器沒有 uid 1001 的帳號、run tree 也缺 specimen 檔，出現 7 個環境 error。補齊後重跑上表這一次，**沒有改任何檔**。
+- **原 raw 未保留，無法追回：** 那次失敗的完整 log 寫在同一個檔名 `logs/green-new-full-suite.log`，被上表的重跑覆寫；當時的私有工作目錄 `/tmp/r4w` 也在交付後刪除。同一輪最早的 RED 與 targeted GREEN 也是一樣，被同檔名重跑覆寫。
+  - 目前只剩 session 中看到的片段：結尾為 `Ran 56 tests` 與 `FAILED (errors=7)`；7 個 error 中，6 個是 `CaptureOnlyReceiverTests` 在 setUp 的 `KeyError: 'getpwuid(): uid not found: 1001'`，1 個是 `CloudReviewEvidenceTests` 的 `FileNotFoundError …/raw/f-cloud-specimens/claude-independent-review-created.json`。
+  - 這只是先前的敘述，**不是 raw**。環境同上（Python 3.13.16、Node v22.22.0），時間是 2026-10-22，在 cb3df80 commit 之前。
 - 沒有跑 typed72 或其他長 suite。
 
 ## 3. CI5 同資料的 `_verify_ci` 前後重放（source delta proof）
@@ -77,7 +83,10 @@
 **界線：**
 - 四個 job 是在 3a2 上跑的，這份重放只證明 consumer 的差異。它**不是**新 source 同一棵樹的 CI，不是 CI6，也不是 native、Gate 或 staging 的接受。
 - 新 source 仍需要 Root 做 exact manifest／runtime repin、freeze，再跑完整 CI6。
-- 我先前另有一次 in-memory 的初步重放（兩個 replay 欄位填 null，所以停在 `CI_PYTHON_COUNTS`），沒有作為證據交付。
+- 我先前另有一次 in-memory 的初步重放：monkeypatch `_read_ref`，並把 `pythonCounts` 與 `allowedSkipCase` 兩個欄位填 null。
+  - **原 raw 未保留，無法追回：** script 和輸出都只在當時已刪除的 `/tmp/r4w` 裡，輸出也只印到 stdout，沒有存檔。
+  - 先前敘述的結果：before 的 fast step 序列 false、其餘 3 個 job true；after 4 個 job 全為 true；兩者的 `_verify_ci` 都停在 `CI_PYTHON_COUNTS`，因為那兩個欄位填的是 null。
+  - 時間同為 2026-10-22，在拿到 Root 的 f7517109 input 之前。它**不是證據**，正式的重放以本節上方的結果為準。
 
 ## 4. 不變項（`hashes-before-3a2.txt` 對 `hashes-after.txt`，28 行）
 
