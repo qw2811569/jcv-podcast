@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-22T15:45:38.670205+00:00",
+  "status": "ACTUAL_SAME_P3_PID_CPU_PROGRESS",
+  "before": "2026-10-22T15:35:55.063415+00:00",
+  "after": "2026-10-22T15:45:27.184153+00:00",
+  "pid": "890002",
+  "cpuSecondsDelta": 547.683726,
+  "memoryCurrent": 2042777600,
+  "allowedCPUs": "6-7",
+  "memoryMax": 4294967296,
+  "scope": "native process liveness only;not test success or CI acceptance"
+}

@@ -1,0 +1,46 @@
+{
+  "at": "2026-10-22T15:31:18.400538+00:00",
+  "head": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+  "runs": [
+    39805166319,
+    39805166224
+  ],
+  "jobs": [
+    {
+      "id": 119916335004,
+      "name": "friday-operator",
+      "status": "in_progress",
+      "conclusion": null,
+      "runner_id": 115,
+      "started_at": "2026-10-22T15:30:46Z"
+    },
+    {
+      "id": 119916334984,
+      "name": "friday-cards",
+      "status": "queued",
+      "conclusion": null,
+      "runner_id": 0,
+      "started_at": "2026-10-22T15:28:32Z"
+    },
+    {
+      "id": 119916335388,
+      "name": "bug45",
+      "status": "queued",
+      "conclusion": null,
+      "runner_id": 0,
+      "started_at": "2026-10-22T15:28:32Z"
+    },
+    {
+      "id": 119916335684,
+      "name": "fast",
+      "status": "queued",
+      "conclusion": null,
+      "runner_id": 0,
+      "started_at": "2026-10-22T15:28:32Z"
+    }
+  ],
+  "dispatchAt": "2026-10-22T15:28:32+00:00",
+  "admissionDeadline": "2026-10-22T15:38:32+00:00",
+  "scope": "first exact GitHub API dispatch snapshot;not CI completion",
+  "nativeAccepted": false
+}

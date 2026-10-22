@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-22T15:31:19.012214+00:00",
+  "head": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+  "tree": "0240d39c147d5af62b3932a96d60eb41e0b1a966",
+  "files": 36,
+  "archive": {
+    "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/staging-frozen-artifact-ee1f967/p3-ee1f967dab3a.tar.gz",
+    "bytes": 265197,
+    "sha256": "649bc08b5bc96c96f1f1e1418c9bc1400a7ede1902c4ddd68bb07f8881730a41"
+  },
+  "bootstrapSha256": "5f805aef8320f4917ae368aadd0e971d722d63d5feb43eec334539aa441568ea",
+  "all36MemberReadbacksExact": true,
+  "installed": false,
+  "scope": "new frozen Native36 static transport only;not native or staging acceptance"
+}

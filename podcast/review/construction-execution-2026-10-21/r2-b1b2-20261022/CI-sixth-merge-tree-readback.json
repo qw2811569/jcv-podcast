@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-22T15:36:57.128178+00:00",
+  "head": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+  "tree": "0240d39c147d5af62b3932a96d60eb41e0b1a966",
+  "actualPRMerge": "26a67a46063766576d7c9188263c12e58fb5c12f",
+  "parents": [
+    "0fc991e5bb5d517f790adc12b54345b51a86b205",
+    "ee1f967dab3a0c369d6616fac52178a30d437eaf"
+  ],
+  "sameTree": true,
+  "scope": "native Git PR merge objects;not CI checkout log or native acceptance"
+}

@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-22T15:37:17.411236+00:00",
+  "status": "PASS_ACTUAL_ADMISSION",
+  "head": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+  "dispatchAt": "2026-10-22T15:28:32+00:00",
+  "deadline": "2026-10-22T15:38:32+00:00",
+  "actualJob": 119916335004,
+  "actualRunner": 115,
+  "startedAt": "2026-10-22T15:30:46Z",
+  "nativeResourceReceipt": "CI-P3-sixth-in-progress-1538.json",
+  "scope": "same P3 job admission and real resource readback only;not full CI/native acceptance"
+}
