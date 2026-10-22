@@ -203,6 +203,66 @@ cd /tmp && setpriv --reuid=1001 --regid=1002 --clear-groups env -i PATH=/usr/bin
   - **typed_restore_canonical 54 OK**（844.580s），為原 38、R3 v1 的 5、chain 的 11；
   - 環境失敗僅有 retire_activation、unit_load、unit_reference 的 NativePrivate 各 1（需真 root→owner＋user manager），以及 transaction `test_10` 缺 Node。
 
-## 7. 最終
+## 7. 08507c5 的 matrix（保留）與 Pi C1-1／Q2 修正
 
-R3 修正（Pi R3-1／R3-2／Q1）另作 commit，見 `R3-timer-report.md`。之後只跑**一次**最終整合 matrix，結果記在該報告與本檔。
+### 7.1 08507c5 bytes 的完整 matrix（原樣保留，不是最終）
+
+- **source。** HEAD `08507c51770543cd631634bdfb972e76c8dc8a98`，production 為 adapter `8cd7f308…`、systemd `fe93e74f…`、capture `907a9d54…`、transaction `2f8e0840…`。跑前後 SOURCE_STABLE。raw log 在 `raw/matrix-08507c5/`。
+- **結果：**
+  - typed **Ran 72，FAILED (errors=5)**；
+  - 其餘 suite 結果與 §6 相同；
+  - 四個環境失敗不變。
+- **5 個 ERROR：**
+  - `TypedCanonicalRestoreTests` 的 `test_r3_resume_wrong_unit_refused_before_start`、`test_r3_resume_noop_swallowing_start_refused`、`test_r3_quiesce_wrong_source_refused_before_stop`、`test_r3_quiesce_extra_file_operation_refused_before_any_call`；
+  - `ObserverChainTypedTests.test_r3_resume_wrong_unit_refused_before_start`。
+- **原因。** 都是 `AttributeError: 'SyntheticVerifyBackend' object has no attribute 'recording-preflight'`，正是 Pi Q2：新 helper 與舊 `r3_apply` 同名，覆蓋了舊 helper，測試在 consumer 之前就失敗。
+
+### 7.2 Pi C1-1／P1：sealed observer child 入口 schema 與 parent payload 不一致
+
+- **缺陷。** parent `observe_owner_units` 送五鍵 payload（多了 `absent`），但 sealed child 的 `_main` observer 分支仍只准四鍵，所有真呼叫都會在 `_observer_child` 之前 `BAD_INPUT`。
+- **為何先前沒抓到。** 先前的 C1 綠燈（owner_observer 直接呼叫、capture 注入、`ObserverChainCapture` 同程序 closure）都繞過了真 dispatch。
+- **修正**（`native_systemd.py::_main` 的 observer 分支）：
+  - 鍵集合改為恰好 `{owner, home, names, absent, timeout}`；
+  - 在 names 驗證之後，以同一個 `_absent_allowance(p["absent"], p["names"])` 驗 allowance；
+  - 其他 account/home／timeout／source SHA／pid/ticks／demotion／parent proof gate 不變；
+  - 不容許任意額外鍵。
+- **SHA。** `native_systemd.py` `fe93e74f…` → `b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5`。
+- **新 dispatch regression**（`test_native_owner_observer.py`，SYNTHETIC bus）：
+  - **跑法。** in-process 執行真 `_main`：
+    1. memfd 放真 source，argv 為 `/proc/self/fd/N --sealed-observer-child <sha>`，`_main` 照常 pread 並核 SHA；
+    2. stdin 送 payload；
+    3. `_main` 的 schema gate；
+    4. `_observer_child` 的 uid/gid／groups／environment 檢查（環境為 owner 的固定 env）；
+    5. 輸出交 parent `_validate_observer_proof`，帶真 pid／startTicks。
+
+    只有 `_ObserverBus` 被換成 synthetic bus。不 spawn，不連 user bus。它不是真 `observe_owner_units`；真入口由 root 在核定環境跑。
+  - `test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance`：`{}` 與合法 `{N:path}` 兩種都 exit 0，到達 observer（bus 建立 1 次）；後者得 witness 與 `_MISSING_TIMER`；mutation calls 為 `[]`。
+  - `test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus`：下列各情況都得到 exit 70＋錯誤碼，bus 建立 0 次：
+    - legacy 四鍵 → `BAD_INPUT`；
+    - 多一鍵 → `BAD_INPUT`；
+    - malformed allowance → `SYSTEMD_OBSERVER_INVALID`；
+    - allowance 不在 names 內 → `SYSTEMD_OBSERVER_INVALID`。
+- **RED（fe93）／GREEN（b05e）。** raw log 在 `raw/c1-fix/`。
+  - RED（`dispatch-red-systemd-fe93.log`）：Ran 21，FAILED (failures=3, errors=1)。
+    - 合法 payload 得 exit 70，bus 0 次，即 `BAD_INPUT`；
+    - legacy 四鍵過了 gate，卻在 `_observer_child` `KeyError: 'absent'`；
+    - 兩個 allowance 例得到 `BAD_INPUT`，而不是 allowance 驗證。
+  - GREEN（`dispatch-green-systemd-b05e.log`）：`Ran 21 … OK`，`SYNTHETIC_BUS_ONLY tests=21 failures=0 errors=0 skipped=0`。
+
+### 7.3 Pi Q2／P2：`r3_apply` 同名覆蓋
+
+- **修正。** 恢復舊 `r3_apply(lane, active, mutate)`；新 generic seam helper 改名為 `r3_apply_backend`，只更新新增 scope／before-image／enable 案的三個呼叫點。沒有刪任何測試。
+- **選測**（`raw/c1-fix/q2-typed.log`）：`/srv/p3/one2.py … TypedCanonicalRestoreTests` 跑以下 7 例，全部 ok，`Ran 7 … OK`，exit 0：
+  - `test_r3_resume_wrong_unit_refused_before_start`
+  - `test_r3_resume_noop_swallowing_start_refused`
+  - `test_r3_quiesce_wrong_source_refused_before_stop`
+  - `test_r3_quiesce_extra_file_operation_refused_before_any_call`
+  - `test_r3_apply_scope_missing_unit_properties_refused_before_job`
+  - `test_r3_true_enable_text_refused_before_file_change`
+  - `test_r3_apply_wrong_sealed_before_image_refused_before_job`
+- **chain 繼承例**（`q2-chain.log`）：`ObserverChainTypedTests test_r3_resume_wrong_unit_refused_before_start`，Ran 1，OK，exit 0。
+- **同 source 的其他 suite：** capture 33、systemd 33、manager 55，全部 OK。
+
+## 8. 最終整合 matrix
+
+本修正 commit 後的 bytes 凍結，同一 source 只跑一次完整 matrix，結果補於下。

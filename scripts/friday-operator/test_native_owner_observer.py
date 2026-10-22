@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 import sys
 import time
+import types
 import unittest
 from unittest import mock
 
@@ -234,6 +235,61 @@ class OwnerObserverTests(unittest.TestCase):
             forged=copy.deepcopy(proof);forge(forged)
             with self.assertRaisesRegex(systemd.Refused,"CHILD_FAILURE"):
                 self.validate(forged,[self.N],{self.N:self.NPATH})
+
+    # ---- C1-1: the REAL sealed-child dispatch (_main --sealed-observer-child) ----
+    def dispatch(self, payload, bus):
+        """Run the real child entry in-process: memfd source + SHA check, stdin
+        payload, the _main observer schema gate, _observer_child's uid/gid/
+        groups/environment check and the parent validator.  Only _ObserverBus
+        is replaced (SYNTHETIC bus); nothing is spawned or loaded."""
+        import io, json, pwd
+        account=pwd.getpwuid(os.getuid())
+        self.assertTrue(account.pw_uid and os.getgroups()==[] and os.path.realpath(account.pw_dir)==account.pw_dir and
+                        os.stat(account.pw_dir).st_uid==account.pw_uid,
+                        "dispatch needs the documented non-root owner invocation (setpriv --clear-groups)")
+        owner={"name":account.pw_name,"uid":account.pw_uid,"gid":account.pw_gid}
+        payload=dict(payload,owner=owner,home=account.pw_dir)
+        source=systemd._source_bytes();sha=systemd.hashlib.sha256(source).hexdigest()
+        env={"HOME":account.pw_dir,"USER":owner["name"],"LOGNAME":owner["name"],"PATH":"/usr/bin:/bin",
+             "LANG":"C.UTF-8","LC_ALL":"C.UTF-8","XDG_RUNTIME_DIR":"/run/user/%d"%owner["uid"],
+             "DBUS_SESSION_BUS_ADDRESS":"unix:path=/run/user/%d/bus"%owner["uid"]}
+        made=[];fd=os.memfd_create("observer-dispatch-test")
+        try:
+            os.write(fd,source);out=io.StringIO()
+            stdin=types.SimpleNamespace(buffer=io.BytesIO(json.dumps(payload).encode()))
+            def factory(timeout):made.append(timeout);return bus
+            with mock.patch.object(systemd.sys,"argv",["/proc/self/fd/%d"%fd,"--sealed-observer-child",sha]), \
+                 mock.patch.object(systemd.sys,"stdin",stdin),mock.patch.object(systemd.sys,"stdout",out), \
+                 mock.patch.object(systemd,"_ObserverBus",side_effect=factory), \
+                 mock.patch.dict(os.environ,env,clear=True):
+                code=systemd._main()
+        finally:os.close(fd)
+        data=json.loads(out.getvalue())
+        if code==0:
+            with open("/proc/self/stat","rb") as stream:ticks=systemd._start_ticks(stream.read())
+            data=systemd._validate_observer_proof(data,payload["names"],owner,sha,os.getpid(),ticks,payload["absent"])
+        return code,data,made
+
+    def test_c1_sealed_dispatch_reaches_observer_with_empty_or_approved_allowance(self):
+        code,proof,made=self.dispatch({"names":[],"absent":{},"timeout":5},FakeBus())
+        self.assertEqual((code,len(made)),(0,1),proof)
+        self.assertEqual(proof["absence"],{})
+        bus=self.absence_bus()
+        code,proof,made=self.dispatch({"names":[self.N],"absent":{self.N:self.NPATH},"timeout":5},bus)
+        self.assertEqual((code,len(made)),(0,1),proof)
+        self.assertEqual(proof["absence"],{self.N:{"getUnit":"NoSuchUnit","fragmentPath":self.NPATH,"unitFileState":"disabled"}})
+        self.assertEqual(proof["units"][self.N],systemd._MISSING_TIMER)
+        self.assertEqual([c for c in bus.calls if c[0] in {"LoadUnit","RefUnit","UnrefUnit","StartUnit","StopUnit"}],[])
+
+    def test_c1_sealed_dispatch_refuses_malformed_payload_before_any_bus(self):
+        for label,payload,reason in (
+                ("legacy four-key payload",{"names":[],"timeout":5},"BAD_INPUT"),
+                ("extra key",{"names":[],"absent":{},"timeout":5,"extra":1},"BAD_INPUT"),
+                ("malformed allowance",{"names":[self.N],"absent":{self.N:"relative"},"timeout":5},"SYSTEMD_OBSERVER_INVALID"),
+                ("allowance outside names",{"names":[],"absent":{self.N:self.NPATH},"timeout":5},"SYSTEMD_OBSERVER_INVALID")):
+            with self.subTest(label):
+                code,data,made=self.dispatch(payload,self.absence_bus())
+                self.assertEqual((code,data,made),(70,{"error":reason},[]))
 
     def test_child_proof_validator_rejects_malformed_without_keyerror(self):
         with self.assertRaisesRegex(systemd.Refused,"CHILD_FAILURE"):

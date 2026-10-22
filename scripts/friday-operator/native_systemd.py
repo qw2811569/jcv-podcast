@@ -2624,10 +2624,11 @@ def _main():
             _reference_payload(p)
             return _reference_child(p, sys.argv[2], source_fd)
         if observer:
-            if type(p) is not dict or set(p)!={"owner","home","names","timeout"}:_fail("BAD_INPUT")
+            if type(p) is not dict or set(p)!={"owner","home","names","absent","timeout"}:_fail("BAD_INPUT")
             dummy={k:"" for k in PROPS};_validate(p["owner"],p["home"],"StartUnit","observer.timer",dummy,p["timeout"])
             if p["home"]!=pwd.getpwnam(p["owner"]["name"]).pw_dir:_fail("BAD_HOME")
             if type(p["names"]) is not list or any(type(n) is not str or not _MANAGED_UNIT.fullmatch(n) for n in p["names"]):_fail("BAD_INPUT")
+            _absent_allowance(p["absent"],p["names"])
             data=_observer_child(p,sys.argv[2])
         elif load:
             _validate_load_payload(p)

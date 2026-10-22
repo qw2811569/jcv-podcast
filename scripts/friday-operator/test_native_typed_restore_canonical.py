@@ -1258,7 +1258,7 @@ class TypedCanonicalRestoreTests(base.CanonicalRestoreTests):
         self.assert_no_outcome_for_last('restore-timer', n._operator.DEADLINE)
         self.assertTrue((self.wants/self.new_unit).is_symlink())
 
-    def r3_apply(self, name, match, mutate, kind='timer', lane=None, **kwargs):
+    def r3_apply_backend(self, name, match, mutate, kind='timer', lane=None, **kwargs):
         state = self.tamper_backend(name, match, mutate) if name else kwargs['state']
         result = self.execute_with(**{k:v for k,v in kwargs.items() if k != 'state'})
         self.assertEqual(result['status'], 'HELD_REQUIRES_OWNER')
@@ -1278,7 +1278,7 @@ class TypedCanonicalRestoreTests(base.CanonicalRestoreTests):
                 doc['private_observations']['unitProperties'][unit]['LastTriggerUSec'] = 'sealed-other-before'
                 expected = n.Capture(**doc)
             return original(tx, expected, phase, action)
-        self.r3_apply(None, None, None, state=state, wrap_intent=wrap)
+        self.r3_apply_backend(None, None, None, state=state, wrap_intent=wrap)
         self.assertNotIn(('StopUnit', unit), self.synthetic.calls)
 
 
@@ -1300,7 +1300,7 @@ _SCOPE_CHANGES = {
 
 def _r3_apply_scope(change):
     def test(self):
-        self.r3_apply('_timer_scope',
+        self.r3_apply_backend('_timer_scope',
             lambda expected, action, spec: action['lane'] == self.old_active and action['active'] is False,
             lambda scope: scope.__setitem__(slice(None), change(scope)))
         self.assertNotIn(('StopUnit', timer_name(self.old_active)), self.synthetic.calls)
@@ -1365,7 +1365,7 @@ def _r3_enable_policy(mutate):
         def change(spec):
             self.assertEqual(spec['fileOperation'], 'EnableUnitFiles')
             mutate(spec)
-        self.r3_apply('_timer_spec', _deadline_quiesce, change, lane=n._operator.DEADLINE)
+        self.r3_apply_backend('_timer_spec', _deadline_quiesce, change, lane=n._operator.DEADLINE)
         self.assertFalse(os.path.lexists(self.wants/self.new_unit))
         self.assertNotIn(('EnableUnitFiles', self.new_unit), self.synthetic.calls)
     return test
