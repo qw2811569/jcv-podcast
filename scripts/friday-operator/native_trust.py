@@ -40,7 +40,11 @@ REQUIRED_COMMANDS = {"npm run -s test:ci", "npm run -s test:friday-cards",
                      "npm run -s test:bug45",
                      "python3 -I -B scripts/friday-operator/run-checks.py",
                      *{"python3 -I -B scripts/friday-operator/test_native_" + name + ".py"
-                       for name in ("trust", "capture", "transaction", "adapter", "systemd", "ci")}}
+                       for name in ("trust", "capture", "transaction", "adapter", "systemd", "ci",
+                                    # A4/C1 complete portable native boundary suites (root workflow f8c8ebab…).
+                                    "owned_lease", "owner_observer", "backup_streaming", "ff_canonical",
+                                    "git_ff", "git_undo", "marker_git", "restore_canonical",
+                                    "typed_restore_canonical")}}
 ALLOWED_SKIP = "真EP63唯讀143來源/73176335bytes與工具樹可digest，原件SHA前後相同"
 ALLOWED_SKIP_GUARD = "!process.env.EP65_FLOW_REAL_EP63_ROOT"
 SOURCE_MANIFEST_SHA256 = "6e78ef808967fe42da09103ed62b2f7b7bfbc86ec1f545231380517afdc0efae"
@@ -749,7 +753,7 @@ def _workflow_jobs(raw, contracts):
         body = text[start:end]
         _need(not re.search(r"(?m)^\s{4}(?:if|continue-on-error):", body), contracts,
               "CI_WORKFLOW_BYPASS")
-        timeout = "20" if name == "friday-operator" else "45"
+        timeout = "50" if name == "friday-operator" else "45"
         _need(name not in REQUIRED_JOBS or
               re.search(r"(?m)^    timeout-minutes:\s*" + timeout + r"\s*$", body) is not None,
               contracts, "CI_WORKFLOW_TIMEOUT")
