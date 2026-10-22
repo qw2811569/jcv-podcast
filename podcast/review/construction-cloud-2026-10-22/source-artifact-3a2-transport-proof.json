@@ -1,0 +1,123 @@
+{
+ "archive": {
+  "argv": [
+   "git",
+   "archive",
+   "--format=tar.gz",
+   "--output=/tmp/claude-0/transport-3a2-1792678685/source.tar.gz",
+   "3a2a6d1c639bd6391ec899e252723ac186682dae"
+  ],
+  "cwd": "/home/user/jcv-podcast",
+  "end": "2026-10-22T14:19:00.020668+00:00",
+  "exit": 0,
+  "start": "2026-10-22T14:18:16.773724+00:00",
+  "stderr": ""
+ },
+ "at": "2026-10-22T14:19:01.014297+00:00",
+ "expectedFromRoot": {
+  "bytes": 291032456,
+  "sha256": "451f6a8c2a02e479250692c142c2de8bf7adbb163c306240f041b54d68cf1b2e"
+ },
+ "fetch": {
+  "argv": [
+   "git",
+   "-C",
+   "/home/user/jcv-podcast",
+   "fetch",
+   "--no-auto-maintenance",
+   "origin",
+   "p3/b3-r2-completion-20261022"
+  ],
+  "exit": 0,
+  "stderr": "From https://github.com/qw2811569/jcv-podcast\n * branch            p3/b3-r2-completion-20261022 -> FETCH_HEAD\n   6dbfd95..3a2a6d1  p3/b3-r2-completion-20261022 -> origin/p3/b3-r2-completion-20261022",
+  "stdout": ""
+ },
+ "identityExact": true,
+ "readback": {
+  "bytes": 291032456,
+  "fdStatAfter": {
+   "st_ctime_ns": 1792678740005876797,
+   "st_dev": 65024,
+   "st_gid": 0,
+   "st_ino": 1344273,
+   "st_mode": 33188,
+   "st_mtime_ns": 1792678740005876797,
+   "st_nlink": 1,
+   "st_size": 291032456,
+   "st_uid": 0
+  },
+  "fdStatBefore": {
+   "st_ctime_ns": 1792678740005876797,
+   "st_dev": 65024,
+   "st_gid": 0,
+   "st_ino": 1344273,
+   "st_mode": 33188,
+   "st_mtime_ns": 1792678740005876797,
+   "st_nlink": 1,
+   "st_size": 291032456,
+   "st_uid": 0
+  },
+  "pathLstat": {
+   "st_ctime_ns": 1792678740005876797,
+   "st_dev": 65024,
+   "st_gid": 0,
+   "st_ino": 1344273,
+   "st_mode": 33188,
+   "st_mtime_ns": 1792678740005876797,
+   "st_nlink": 1,
+   "st_size": 291032456,
+   "st_uid": 0
+  },
+  "sha256": "451f6a8c2a02e479250692c142c2de8bf7adbb163c306240f041b54d68cf1b2e",
+  "stable": true
+ },
+ "result": "EXACT_BYTE_TRANSPORT_RECONSTRUCTION_PASS",
+ "revParse": {
+  "commit": {
+   "argv": [
+    "git",
+    "-C",
+    "/home/user/jcv-podcast",
+    "rev-parse",
+    "3a2a6d1c639bd6391ec899e252723ac186682dae^{commit}"
+   ],
+   "exit": 0,
+   "stderr": "",
+   "stdout": "3a2a6d1c639bd6391ec899e252723ac186682dae"
+  },
+  "head": {
+   "argv": [
+    "git",
+    "-C",
+    "/home/user/jcv-podcast",
+    "rev-parse",
+    "refs/remotes/origin/p3/b3-r2-completion-20261022"
+   ],
+   "exit": 0,
+   "stderr": "",
+   "stdout": "3a2a6d1c639bd6391ec899e252723ac186682dae"
+  },
+  "tree": {
+   "argv": [
+    "git",
+    "-C",
+    "/home/user/jcv-podcast",
+    "rev-parse",
+    "3a2a6d1c639bd6391ec899e252723ac186682dae^{tree}"
+   ],
+   "exit": 0,
+   "stderr": "",
+   "stdout": "d7cf2a89b70c1419715e426f63f2346d97f3ada5"
+  }
+ },
+ "reviewerSession": "session_014ssXXWA8Muu1wDgc3uyMPS",
+ "schema": "p3-source-artifact-transport-proof/v1",
+ "scope": "exact-byte transport reconstruction only; NOT CLI/native/CI/Permit/baseline/release acceptance",
+ "versions": {
+  "git": "git version 2.43.0",
+  "gzip": "gzip 1.12",
+  "kernel": "6.18.44-fc-v140",
+  "python": "3.13.16",
+  "zlib": "1.3"
+ }
+}
