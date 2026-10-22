@@ -1,0 +1,4 @@
+total 12
+drwx------ 2 ciu cig 4096 1792665255 .
+drwxr-xr-x 3 ciu cig 4096 1792665255 ..
+-rw-r--r-- 1 ciu cig    9 1792665255 sentinel
