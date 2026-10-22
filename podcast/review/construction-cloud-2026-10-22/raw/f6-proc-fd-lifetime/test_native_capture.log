@@ -49,13 +49,16 @@ test_real_reader_units_uses_injected_verified_observer (__main__.NativeCaptureTe
 test_row_does_not_lie_that_permission_failure_is_absent (__main__.NativeCaptureTests.test_row_does_not_lie_that_permission_failure_is_absent) ... ok
 test_early_stop_and_exceptions_leave_no_listing_fd (__main__.RealReaderProcLifetimeTests.test_early_stop_and_exceptions_leave_no_listing_fd) ... ok
 test_foreign_fd_vanishing_while_the_pid_lives_is_still_fd_race (__main__.RealReaderProcLifetimeTests.test_foreign_fd_vanishing_while_the_pid_lives_is_still_fd_race) ... ok
+test_observable_pid_reuse_is_still_pid_reused (__main__.RealReaderProcLifetimeTests.test_observable_pid_reuse_is_still_pid_reused) ... ok
 test_original_path_self_scan_is_fd_race_and_streaming_idle_is_stable (__main__.RealReaderProcLifetimeTests.test_original_path_self_scan_is_fd_race_and_streaming_idle_is_stable) ... ok
 test_own_read_only_repo_fd_is_not_a_writer_and_own_writable_fd_is (__main__.RealReaderProcLifetimeTests.test_own_read_only_repo_fd_is_not_a_writer_and_own_writable_fd_is) ... ok
+test_owned_lease_holder_keeps_its_own_writer_and_lock_rows (__main__.RealReaderProcLifetimeTests.test_owned_lease_holder_keeps_its_own_writer_and_lock_rows) ... ok
+test_pid_exit_during_fd_iteration_stops_early_without_fd_leak (__main__.RealReaderProcLifetimeTests.test_pid_exit_during_fd_iteration_stops_early_without_fd_leak) ... ok
 test_reader_proc_is_the_fixed_streaming_receiver (__main__.RealReaderProcLifetimeTests.test_reader_proc_is_the_fixed_streaming_receiver) ... ok
 test_real_foreign_child_with_a_writable_repo_fd_is_observed (__main__.RealReaderProcLifetimeTests.test_real_foreign_child_with_a_writable_repo_fd_is_observed) ... ok
 
 ----------------------------------------------------------------------
-Ran 53 tests in 6.013s
+Ran 56 tests in 5.640s
 
 OK
-SYNTHETIC_ONLY tests=53 failures=0 errors=0 skipped=0
+SYNTHETIC_ONLY tests=56 failures=0 errors=0 skipped=0

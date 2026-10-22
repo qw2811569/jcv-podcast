@@ -31,10 +31,10 @@ index 764d7c3..1df152c 100644
  
      def _root(self):
 diff --git a/scripts/friday-operator/test_native_capture.py b/scripts/friday-operator/test_native_capture.py
-index bed80ba..1b22a68 100644
+index bed80ba..b556006 100644
 --- a/scripts/friday-operator/test_native_capture.py
 +++ b/scripts/friday-operator/test_native_capture.py
-@@ -949,8 +949,137 @@ class NativeCaptureTests(unittest.TestCase):
+@@ -949,8 +949,182 @@ class NativeCaptureTests(unittest.TestCase):
          self.assertIn("PROC_PERMISSION_GAP",gaps)
  
  
@@ -149,6 +149,51 @@ index bed80ba..1b22a68 100644
 +        self.assertEqual((fired, child.poll()), ([True], None))
 +        self.assertEqual(self.fds(), before)
 +        child.stdin.close(); child.wait(5)
++
++    def test_owned_lease_holder_keeps_its_own_writer_and_lock_rows(self):
++        # The phase/owned-lease path: the lease holder's OWN writable producer
++        # FD and flock stay observed (no self-skip), as Guard/Boundary expect.
++        import fcntl
++        lock = self.repo / "podcast/.tmp/post-close/producer.lock"; lock.parent.mkdir(parents=True); lock.write_bytes(b"")
++        fd = os.open(str(lock), os.O_RDWR); self.addCleanup(os.close, fd); fcntl.flock(fd, fcntl.LOCK_EX)
++        self.enumerate_pid(os.getpid())
++        processes, kernel, _cgroups = self.reader()._audit({})
++        self.assertEqual([(r["pid"], r["writePathShas"]) for r in processes],
++                         [(os.getpid(), [hashlib.sha256(str(lock).encode()).hexdigest()])])
++        ino = ":%d" % os.fstat(fd).st_ino
++        self.assertTrue(any(row["pid"] == os.getpid() and row["inodeKey"].endswith(ino) for row in kernel))
++
++    def test_observable_pid_reuse_is_still_pid_reused(self):
++        child = self.child("import sys\nprint('ready',flush=True)\nsys.stdin.read()\n")
++        name = str(child.pid); self.enumerate_pid(child.pid); link = self.pids / name
++        class Reused(capture_mod._StreamingProcPath):
++            """SYNTHETIC enumeration: after the child's fd listing is consumed,
++            the same PID name resolves to another real process (this one), so
++            the original end-stat startTicks differs from the start-stat."""
++            def iterdir(self):
++                yield from super().iterdir()
++                if self.name == "fd" and self.parent.name == name:
++                    link.unlink(); os.symlink("/proc/%d" % os.getpid(), link)
++        before = self.fds()
++        with self.assertRaisesRegex(collector.Refused, "^PID_REUSED$"):
++            collector.proc_audit(self.reader(Reused))
++        self.assertEqual(self.fds(), before)
++        child.stdin.close(); child.wait(5)
++
++    def test_pid_exit_during_fd_iteration_stops_early_without_fd_leak(self):
++        child = self.child("import sys\nprint('ready',flush=True)\nsys.stdin.readline()\n")
++        pid = str(child.pid); self.enumerate_pid(child.pid); fired = []
++        class Exiting(capture_mod._StreamingProcPath):
++            """SYNTHETIC timing hook: the child really exits after its first fd
++            entry; the original loop takes its own early-stop/skip path."""
++            def iterdir(self):
++                for index, item in enumerate(super().iterdir()):
++                    yield item
++                    if not fired and self.name == "fd" and self.parent.name == pid and index == 0:
++                        fired.append(True); child.stdin.write("exit\n"); child.stdin.flush(); child.wait(5)
++        before = self.fds()
++        self.assertEqual(collector.proc_audit(self.reader(Exiting)), [])
++        self.assertEqual((fired, child.returncode, self.fds()), ([True], 0, before))
 +
 +    def test_early_stop_and_exceptions_leave_no_listing_fd(self):
 +        before = self.fds(); path = capture_mod._StreamingProcPath("/proc/self/fd")

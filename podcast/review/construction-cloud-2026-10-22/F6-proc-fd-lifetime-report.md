@@ -84,3 +84,39 @@ Exact diff：`raw/f6-proc-fd-lifetime/f6-exact-diff.patch`，SHA256 `326334f7544
 - 重新 pin `native_capture.py`（以及 F5 的 `native_systemd.py`、`native_trust.py`），並做三方差分審。
 - CI 的 capture count 從 47 改為 53；MEMBERS 加入 F5 的兩個新類別。
 - 這個原型不是 installed bootstrap，也不是 NativeSession proof，不能取代真 staging。
+
+## 6. 第二輪：對照 Pi `pi-CI-budget-proc-design/review.md`
+
+**依據**：Pi 的報告 `dd70cd9a4af3fc410e8ecfc8bc7ea8861a39c01497ef36e8bf15cfde69e4f059`（root 分支 `f82eb2b`），結論是 PROC_DESIGN_ACCEPT。這只代表設計被接受，不代表 implementation 或 native 已被接受。
+
+**Production 檔案沒改**：`native_capture.py` 仍是 `f6916b61…`。新 Path 沒有先把 fd iterator 轉成 list 或排序，沒有 selfskip、沒有偽裝 NativeBackend，SOURCE28 也沒動。
+
+**本輪補上的測試**（逐項對應 Pi 的必加清單）：
+
+| 測試 | 驗什麼 |
+|---|---|
+| `test_observable_pid_reuse_is_still_pid_reused` | 真的子程序讀完 fd 後，同一個 PID 名稱改指向另一個真程序（本程序），讓 start 與 end 的 startTicks 不同。原 collector 回 `PID_REUSED`，FD 數不變。改指向是 SYNTHETIC 列舉，stat 都是真讀。 |
+| `test_pid_exit_during_fd_iteration_stops_early_without_fd_leak` | 真的子程序在第一個 fd entry 之後真的退出。原 loop 走自己的 early-stop（`break`）與 skip 路徑，結果是 `[]`，**suspended generator 及時關閉**，FD 數不變。 |
+| `test_owned_lease_holder_keeps_its_own_writer_and_lock_rows` | 本程序以 O_RDWR 開啟 producer lock 並 flock，模擬 owned lease。`reader._audit` 保留自己的 writer row（pid 與 lock path 的 sha）和自己的 kernel FLOCK row，沒有被 self-skip 掉，原 Guard／Boundary 預期的 row 還在。 |
+
+既有的 exception 與 early-stop 測試保留：for-loop 中 break、`next` 後 `del`、loop body 拋例外、`PROC_PERMISSION_GAP` 中止、`FD_RACE` 中止。每一種結束方式之後都量測 FD 數；這是實際量到的及時釋放，不是靠假設 with 會無條件清理。
+
+**計數**：capture 從 53 變成 **56**（`RealReaderProcLifetimeTests` 共 9 個）。
+
+**結果**（log 在 `raw/f6-proc-fd-lifetime/`）：
+
+| 測試 | 結果 |
+|---|---|
+| capture | 連跑 3 次，每次 56 OK，0 skip（`test_native_capture-run1..3.log`） |
+| adapter | 32 OK |
+| trust | 43 OK |
+| unit_reference | 44 OK，2 FAIL（同前：既有環境失敗與 staging-only fail closed） |
+
+`test_native_capture.py`：`8cdb43deeb1a8afa56f98841fe604b063972f4dc5972a7b64c86c7129a6b8dfa`。
+
+完整 F6 diff（以 5e0b93f 為基準）：`raw/f6-proc-fd-lifetime/f6-exact-diff.patch`，`b04350d9fe002e8ed70c935fb3457fd4dc4fb83c96a738be87fb841c3b8f1e1e`，219 行。
+
+**沒有跑**：
+- Pi 驗收清單中的 `test_native_typed_restore_canonical.py`（typed72）與 `run-checks.py`，屬最終 frozen matrix，要等 root 給整合後的 exact commit 再一次跑完。
+- 任何 VM、CI 或部署操作。
+- 沒有合併 root 的 manifest 或 pins，也沒有自行改 pin。
