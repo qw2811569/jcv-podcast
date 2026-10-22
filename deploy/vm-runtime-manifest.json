@@ -1887,7 +1887,7 @@
     },
     {
       "path": "scripts/friday-operator/NATIVE-SOURCE.json",
-      "sha256": "ea5f36285f1adb21db15790d1e39ec2f046bdc5daceddc18e28509983628e19e"
+      "sha256": "0a551f8394be80c85f606c287dba80b18659acafae21a082a52f71329263f636"
     },
     {
       "path": "scripts/friday-operator/SOURCE.json",
@@ -1899,7 +1899,7 @@
     },
     {
       "path": "scripts/friday-operator/native_capture.py",
-      "sha256": "5a18ef90254811e11cd73c63c9bbb657e2f2314af52b136b4ec0a816b0ddf6fa"
+      "sha256": "f6916b61ea18279d1247f5624cc1c0325f46f49eb92439cc9ac703994535f47d"
     },
     {
       "path": "scripts/friday-operator/native_entry.py",
@@ -1907,7 +1907,7 @@
     },
     {
       "path": "scripts/friday-operator/native_systemd.py",
-      "sha256": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5"
+      "sha256": "20e345f351c9377eb5d4cfdbbfcf18de4963292d6fe09c96d9f988431fc21c89"
     },
     {
       "path": "scripts/friday-operator/native_transaction.py",
@@ -1915,7 +1915,7 @@
     },
     {
       "path": "scripts/friday-operator/native_trust.py",
-      "sha256": "262ca60cd7c28ebd8dafa8e86575d84fa7a870d02e12987c4e11b7ea39a557ef"
+      "sha256": "a8ab76059ee7192b85d708d0e00b6ba70c31a2587eecdc8f9187474964e74b4d"
     },
     {
       "path": "scripts/friday-operator/source/cards-r7-owner-deploy/lease.py",

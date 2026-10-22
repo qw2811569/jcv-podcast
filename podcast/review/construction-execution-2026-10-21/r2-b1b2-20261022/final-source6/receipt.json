@@ -1,0 +1,52 @@
+{
+  "at": "2026-10-22T09:06:15.799241+00:00",
+  "command": [
+    "sudo",
+    "-n",
+    "setpriv",
+    "--reuid=1001",
+    "--regid=1002",
+    "--clear-groups",
+    "--reset-env",
+    "/usr/bin/env",
+    "PATH=/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/usr/bin:/bin",
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chenkuichen/app/jcv-podcast/podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/final-source6/foreign-runtime-probe.py"
+  ],
+  "exit": 0,
+  "seconds": 10.4,
+  "sourceBefore": {
+    "native_entry.py": "001ab9274bd9900d328248c604b2411f8762edae93888b2f7d5790aad593369a",
+    "native_adapter.py": "ce844b95c67a3dd2840115038edfd137d35847930c52b43393dee63c370374e6",
+    "native_capture.py": "f6916b61ea18279d1247f5624cc1c0325f46f49eb92439cc9ac703994535f47d",
+    "native_trust.py": "a8ab76059ee7192b85d708d0e00b6ba70c31a2587eecdc8f9187474964e74b4d",
+    "native_transaction.py": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e",
+    "native_systemd.py": "20e345f351c9377eb5d4cfdbbfcf18de4963292d6fe09c96d9f988431fc21c89"
+  },
+  "sourceAfter": {
+    "native_entry.py": "001ab9274bd9900d328248c604b2411f8762edae93888b2f7d5790aad593369a",
+    "native_adapter.py": "ce844b95c67a3dd2840115038edfd137d35847930c52b43393dee63c370374e6",
+    "native_capture.py": "f6916b61ea18279d1247f5624cc1c0325f46f49eb92439cc9ac703994535f47d",
+    "native_trust.py": "a8ab76059ee7192b85d708d0e00b6ba70c31a2587eecdc8f9187474964e74b4d",
+    "native_transaction.py": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e",
+    "native_systemd.py": "20e345f351c9377eb5d4cfdbbfcf18de4963292d6fe09c96d9f988431fc21c89"
+  },
+  "sourceStable": true,
+  "nextManagerMutationStopped": true,
+  "managerCallsAfterForeignDrift": [],
+  "foreignBytesPreserved": true,
+  "foreignIdentityPreserved": true,
+  "rootReplayedHeldPrefix": true,
+  "zeroIOPredictions": 18,
+  "durableFirstFileOutcomes": [
+    {
+      "sequence": 9,
+      "kind": "unit",
+      "intentSha256": "e52b5c63e0bb56bfe3d19d18b3a47a72d3f14077786449de23136d57be67b7f0"
+    }
+  ],
+  "tier": "same original private real Git/FS/WAL injection; synthetic manager, not native",
+  "rawSha256": "917d7fd66818187e13204dabb3f71454f901ad07c30c2057907a6c38fbcf47a2"
+}
