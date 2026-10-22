@@ -2,7 +2,7 @@
   "schema_version": "pre-spike-chip-study/v1",
   "runner": {
     "path": "tools/analyze-pre-spike-chips.py",
-    "sha256": "90646c9ad74e9d18f95d59be4cbea5677a3ab97cd9793a6ff792f3bd67ed6625",
+    "sha256": "c6d6e9b12501b95c8fddd5d304f468c1493801b145e6b147d633b0a9fe0f66c0",
     "arguments": {
       "fetch_finmind": true,
       "refresh_finmind": false,
@@ -11,7 +11,7 @@
       "max_workers": 4
     }
   },
-  "generated_at_utc": "2026-08-30T02:37:05+00:00",
+  "generated_at_utc": "2026-10-22T16:35:36+00:00",
   "as_of": "2026-08-30(Sun)",
   "question": "排行榜飆股前一週籌碼是否有可重現共通點，簡化條件是否提高次週漲超過 10% 的命中率？",
   "outcome_thresholds_pct": [

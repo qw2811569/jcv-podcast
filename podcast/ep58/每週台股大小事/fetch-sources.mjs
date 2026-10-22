@@ -2,6 +2,7 @@
 // sha256、取得時間、HTTP 狀態與比對字串寫進 sources/receipts.json。
 // 比對字串沒全中＝fetch_failed，不得當已驗證據；BLS 會被機器人政策擋，照實記失敗、不繞過。
 // 用法：node ep58/每週台股大小事/fetch-sources.mjs（cwd = podcast/）
+import { researchFetch, ResearchFinMindBlockedError } from '../../tools/lib/finmind-research-guard.mjs'
 import fs from 'node:fs'
 import crypto from 'node:crypto'
 import path from 'node:path'
@@ -66,7 +67,7 @@ async function plainFetch(src) {
     const rows = []
     let status = 200
     for (const id of src.finmind) {
-      const r = await fetch(`${src.url}&data_id=${id}`, { headers: token ? { Authorization: `Bearer ${token}` } : {}, signal: AbortSignal.timeout(40_000) })
+      const r = await researchFetch(`${src.url}&data_id=${id}`, { headers: token ? { Authorization: `Bearer ${token}` } : {}, signal: AbortSignal.timeout(40_000) })
       status = r.status === 200 ? status : r.status
       const j = await r.json()
       rows.push({ data_id: id, status: r.status, msg: j.msg, data: j.data ?? [] })
@@ -103,6 +104,7 @@ try {
       const ok = got.status === 200 && needles.every((n) => n.found)
       rec = { source_id: src.id, url: src.url, final_url: got.finalUrl, method: src.browser ? 'playwright-rendered-dom' : (src.finmind ? 'finmind-api' : 'https-get'), retrieved_at, http_status: got.status, file, bytes: got.bytes.length, sha256: sha(got.bytes), needles, retrieval_status: ok ? 'fetched' : 'fetch_failed', note: ok ? null : `HTTP ${got.status}；比對字串未全中：${needles.filter((n) => !n.found).map((n) => n.text).join('／') || '（全中但狀態非 200）'}` }
     } catch (error) {
+      if (error instanceof ResearchFinMindBlockedError) throw error
       rec = { source_id: src.id, url: src.url, method: src.browser ? 'playwright-rendered-dom' : 'https-get', retrieved_at, http_status: null, file: null, bytes: 0, sha256: null, needles: src.needles.map((n) => ({ text: n, found: false })), retrieval_status: 'fetch_failed', note: `抓取例外：${error.message}` }
     }
     receipts.push(rec)
