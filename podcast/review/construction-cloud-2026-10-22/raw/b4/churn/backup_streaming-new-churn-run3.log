@@ -1,0 +1,7 @@
+test_constant_memory_archive_and_streamed_complete_readback (__main__.StreamingBackupTests.test_constant_memory_archive_and_streamed_complete_readback) ... ok
+test_expanded_bound_refuses_without_exceeding_disk_budget_or_marker (__main__.StreamingBackupTests.test_expanded_bound_refuses_without_exceeding_disk_budget_or_marker) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 19.375s
+
+OK

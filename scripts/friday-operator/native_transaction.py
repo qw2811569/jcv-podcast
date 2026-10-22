@@ -242,6 +242,40 @@ def _ff_sealed_child(payload, source_sha):
         "argv":argv,"stdoutSha256":_sha(cp.stdout),"stderrSha256":_sha(cp.stderr),"exit":0}
 
 
+_FDINFO_LIMIT = 65536
+
+
+def _read_fdinfo(fd):
+    """Bounded read of this process's fdinfo for one retained descriptor."""
+    handle = os.open(f"/proc/self/fdinfo/{fd}", os.O_RDONLY | os.O_CLOEXEC)
+    try:
+        raw = b""
+        while len(raw) <= _FDINFO_LIMIT:
+            part = os.read(handle, _FDINFO_LIMIT + 1 - len(raw))
+            if not part: return raw
+            raw += part
+        return raw
+    finally:
+        os.close(handle)
+
+
+def _fdinfo_lock_rows(text):
+    """Pure parse of the ``lock:`` lines of one fdinfo text into the canonical
+    kernel-lock row shape.  A blocked waiter (``->``) or any other shape is
+    malformed (ValueError), never skipped."""
+    rows = []
+    for line in text.split("\n"):
+        if not line.startswith("lock:"): continue
+        words = line[5:].split()
+        if (len(words) != 8 or not re.fullmatch(r"[0-9]+:", words[0]) or
+                not re.fullmatch(r"[0-9]+", words[4]) or
+                not re.fullmatch(r"[0-9a-f]+:[0-9a-f]+:[0-9]+", words[5])):
+            raise ValueError("fdinfo lock row")
+        rows.append({"type":words[1], "scope":words[2], "access":words[3], "pid":int(words[4]),
+                     "inodeKey":words[5], "start":words[6], "end":words[7]})
+    return rows
+
+
 class _Lease:
     def __init__(self, backend, txid, token, uid, gid, source):
         self.backend, self.txid = backend, txid
@@ -305,22 +339,27 @@ class _Lease:
         return any(x.startswith("lock:") and "FLOCK" in x and "WRITE" in x for x in lines)
 
     def _kernel_lock(self):
-        """Return the collector's exact row for this FD's lock, not a guess."""
-        st = os.fstat(self.fd); suffix = f":{st.st_ino}"
-        rows=[]
-        try: lines=Path("/proc/locks").read_text().splitlines()
-        except OSError as exc: raise self.backend.Refused("LEASE_LOCK_AUDIT_UNAVAILABLE") from exc
-        for line in lines:
-            words=line.split()
-            if len(words) >= 8 and words[1] == "->": words.pop(1)
-            if (len(words) >= 8 and words[1] == "FLOCK" and words[2] == "ADVISORY"
-                    and words[3] == "WRITE" and int(words[4]) == os.getpid()
-                    and words[5].endswith(suffix)):
-                rows.append({"type":words[1],"scope":words[2],"access":words[3],
-                             "pid":int(words[4]),"inodeKey":words[5],
-                             "start":words[6],"end":words[7]})
-        if len(rows) != 1: self._refuse("LEASE_KERNEL_LOCK_IDENTITY")
-        return rows[0]
+        """The collector-shaped row of the lock held by the ORIGINAL retained
+        FD's open description, from that FD's own fdinfo (locks are listed per
+        open description, so a dup shares it and an independent open of the
+        same inode has none).  Exactly one FLOCK ADVISORY WRITE row for the
+        frozen owner pid, this device major:minor and inode, range 0..EOF."""
+        if self.fd is None or self.producer is None or self.process_identity is None:
+            self._refuse("LEASE_ORIGINAL_FD_LOST")
+        st = os.fstat(self.fd)
+        if (st.st_dev, st.st_ino) != (self.producer["dev"], self.producer["ino"]):
+            self._refuse("LEASE_ORIGINAL_FD_LOST")
+        try: raw = _read_fdinfo(self.fd)
+        except OSError as exc: raise self.backend.Refused("LEASE_FDINFO_UNAVAILABLE") from exc
+        try:
+            if len(raw) > _FDINFO_LIMIT: raise ValueError("fdinfo bound")
+            rows = _fdinfo_lock_rows(raw.decode("ascii"))
+        except (UnicodeError, ValueError) as exc: raise self.backend.Refused("LEASE_KERNEL_LOCK_MALFORMED") from exc
+        wanted = {"type":"FLOCK", "scope":"ADVISORY", "access":"WRITE", "pid":self.process_identity[0],
+                  "inodeKey":"%02x:%02x:%d" % (os.major(st.st_dev), os.minor(st.st_dev), st.st_ino),
+                  "start":"0", "end":"EOF"}
+        if rows != [wanted]: self._refuse("LEASE_KERNEL_LOCK_IDENTITY")
+        return dict(wanted)
 
     def _process_row(self):
         """Exact canonical proc row caused by the retained O_RDWR marker FD."""
