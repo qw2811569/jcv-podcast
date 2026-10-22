@@ -837,6 +837,53 @@ class StagingServicePrepPureTests(unittest.TestCase):
              self.assertRaisesRegex(m.Refused,'^SYSTEMD_FILES_CHANGED$'):
             m._prep_watch_drain(-1,{1:{'wd':1,'bindings':[{'role':'namespace','path':'/d','names':['y']}]}},received.append)
         self.assertEqual(received,[got(71),got(73)])
+    def test_c1_watch_gaps_are_named_by_the_real_child_ledger_at_capacity(self):
+        # Pi R1 (70eaf241): the REAL child _PrepWatch, not an unbounded list --
+        # the lifetime ordinary capacity is shared with history, and a gap
+        # marker uses its own bounded reserve, so a full ledger still names
+        # its gap; events past the capacity are only counted.
+        import struct
+        rec=lambda cookie,wd=1,mask=m._IN_MODIFY:struct.pack('iIII',wd,mask,cookie,0)
+        index={1:{'wd':1,'bindings':[{'role':'held-file','path':'/diagnostic','names':[]}]}}
+        ino=lambda cookie,wd=1,mask=m._IN_MODIFY:{'signal':'inotify','wd':wd,'mask':mask,'cookie':cookie,'name':''}
+        def drain(watch,batches):
+            reads=list(batches)
+            with mock.patch.object(m,'_prep_inotify_read',lambda fd:reads.pop(0) if reads else b''),\
+                 self.assertRaisesRegex(m.Refused,'^PREP_WATCH_GAP$'):
+                m._prep_watch_drain(-1,index,watch._add,watch._gap,watch.room)
+            return reads
+        def history(n):
+            w=m._PrepWatch();w.strict=False
+            for i in range(1,n+1):w.job('JobNew',i,'/org/freedesktop/systemd1/job/%d'%i,'other-%d.service'%i)
+            return w
+        # Pi's reproduction: empty ledger, 4096 records then one more
+        w=history(0);left=drain(w,[b''.join(rec(i) for i in range(4096)),rec(4096)])
+        self.assertEqual((w.events[-1],len(w.events),w.room(),left),
+                         ({'signal':'inotify-gap','gap':'limit','unaccountedEvents':1,'tailBytes':0},4097,0,[]))   # drain limit and room end together
+        self.assertEqual(w.events[:4096],[ino(i) for i in range(4096)])
+        tail=b'\x01\x00\x00'
+        cases={'parse at the last slot':(4095,[rec(71)+tail],[ino(71),{'signal':'inotify-gap','gap':'parse','offset':16,'tailBytes':3}]),
+               'history full':(4096,[rec(71)+tail],[{'signal':'inotify-gap','gap':'capacity','unaccountedEvents':1,'tailBytes':3}]),
+               'unknown wd then capacity':(4094,[rec(71)+rec(72,wd=9)+rec(73)],
+                   [ino(71),ino(72,wd=9),{'signal':'inotify-gap','gap':'unknown-wd','wd':9,'mask':m._IN_MODIFY},
+                    {'signal':'inotify-gap','gap':'capacity','unaccountedEvents':1,'tailBytes':0}]),
+               'overflow then capacity':(4094,[rec(71)+rec(0,wd=-1,mask=m._IN_Q_OVERFLOW)+rec(73)],
+                   [ino(71),ino(0,wd=-1,mask=m._IN_Q_OVERFLOW),{'signal':'inotify-gap','gap':'overflow','wd':-1,'mask':m._IN_Q_OVERFLOW},
+                    {'signal':'inotify-gap','gap':'capacity','unaccountedEvents':1,'tailBytes':0}]),
+               'two gap causes, one marker':(4090,[rec(71,wd=9)+rec(72,wd=8)+rec(73)+tail],
+                   [ino(71,wd=9),{'signal':'inotify-gap','gap':'unknown-wd','wd':9,'mask':m._IN_MODIFY},ino(72,wd=8),ino(73),
+                    {'signal':'inotify-gap','gap':'parse','offset':48,'tailBytes':3}])}
+        for label,(n,batches,expected) in cases.items():
+            with self.subTest(label):
+                w=history(n);cursor=w.take();left=drain(w,batches+[rec(99)])
+                self.assertEqual((len(cursor),w.events[n:],left),(n,expected,[rec(99)]))   # history kept, nothing read after the gap
+                self.assertLessEqual((w.ordinary,w.gaps),(m._PREP_LEDGER_LIMIT,m._PREP_GAP_RESERVE))
+                self.assertEqual(w.take(),expected)   # the not-yet-sent suffix, exactly once
+        w=history(m._PREP_LEDGER_LIMIT)   # the ordinary gate is unchanged for bus signals
+        with self.assertRaisesRegex(m.Refused,'^SYSTEMD_JOB_CONFLICT$'):w.job('JobNew',9999,'/org/freedesktop/systemd1/job/9999','x.service')
+        for _ in range(m._PREP_GAP_RESERVE):w._gap({'signal':'inotify-gap','gap':'parse'})
+        with self.assertRaisesRegex(m.Refused,'^PREP_WATCH_GAP$'):w._gap({'signal':'inotify-gap','gap':'parse'})   # bounded
+        self.assertEqual(len(w.events),m._PREP_LEDGER_LIMIT+m._PREP_GAP_RESERVE)
     def test_c1_name_owner_changed_in_the_close_window_refuses(self):
         bus=PrepBus();child,_b,_r=held_to_ready(self,bus);reads=[0];original=bus.jobs
         bus.queue('owner','org.freedesktop.systemd1',':1.9',':1.9')   # holding: recorded only
@@ -1826,6 +1873,46 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
         self.assertEqual(len(refs_sent(self.bus,'UnrefUnit')),1)
         with self.assertRaisesRegex(m.Refused,'^PREP_UNKNOWN_PARTIAL$'):fixture.close()   # never re-sent
         self.assertEqual((len(refs_sent(self.bus,'UnrefUnit')),self.inotify_fds()),(1,0))
+    def test_c1_child_ledger_capacity_boundary_keeps_history_and_names_the_gap(self):
+        # Pi R1 through the real child consumer: holding history near the
+        # lifetime capacity, then at the child's post-commit drain a batch that
+        # fills EXACTLY the live remaining room (read from the child's own
+        # ledger) followed by the gap.  History and prefix durable once, the
+        # gap named, Unref=0, child alive, close-only FDs closed.
+        import struct
+        rec=lambda cookie,wd=1,mask=m._IN_MODIFY:struct.pack('iIII',wd,mask,cookie,0)
+        for label in ('parse','unknown wd','overflow','pure capacity'):
+            with self.subTest(label):
+                self.setUp();watches=[];Real=m._PrepWatch
+                class Captured(Real):
+                    def __init__(inner):super().__init__();watches.append(inner)
+                with mock.patch.object(m,'_PrepWatch',Captured):fixture=self.prepare()
+                expected=self.queue_history(count=4088);inject=[];real=m._prep_inotify_read;sizes=[]
+                def fill():
+                    room=watches[-1].room();sizes.append(room);fill_=b''.join(rec(1000+i) for i in range(room-2))
+                    inject.append({'parse':fill_+rec(71)+rec(72)+b'\x01\x00\x00',
+                                   'unknown wd':fill_+rec(71)+rec(72,wd=999)+rec(73),   # no live wd
+                                   'overflow':fill_+rec(71)+rec(0,wd=-1,mask=m._IN_Q_OVERFLOW)+rec(73),
+                                   'pure capacity':fill_+rec(71)+rec(72)+rec(73)+rec(74)}[label])
+                def read(fd):return inject.pop() if inject else real(fd)
+                state=self.tail_hook('final-drain',fill)
+                with mock.patch.object(m,'_prep_inotify_read',read),self.assertRaisesRegex(m.Refused,'^PREP_WATCH_GAP$'):
+                    fixture.close()
+                self.assert_unref_zero(fixture,state,label)
+                self.assertTrue(2<=sizes[0]<=8,sizes)
+                events=[e for r in self.journal() for e in r[2]['events']]
+                self.assertEqual([e['job'] for e in events if 'job' in e],expected)   # history durable exactly once
+                ours=[e for e in events if e.get('signal')=='inotify-gap' or (e.get('signal')=='inotify' and (e['cookie'] in (71,72,73,74) or e['wd']==-1))]
+                gap=lambda kind,**d:{'signal':'inotify-gap','gap':kind,**d}
+                ino=lambda cookie,wd=1,mask=m._IN_MODIFY:{'signal':'inotify','wd':wd,'mask':mask,'cookie':cookie,'name':''}
+                self.assertEqual(ours,{'parse':[ino(71),ino(72),gap('parse',offset=16*sizes[0],tailBytes=3)],
+                                       'unknown wd':[ino(71),ino(72,wd=999),gap('unknown-wd',wd=999,mask=m._IN_MODIFY),
+                                                     gap('capacity',unaccountedEvents=1,tailBytes=0)],
+                                       'overflow':[ino(71),ino(0,wd=-1,mask=m._IN_Q_OVERFLOW),gap('overflow',wd=-1,mask=m._IN_Q_OVERFLOW),
+                                                   gap('capacity',unaccountedEvents=1,tailBytes=0)],
+                                       'pure capacity':[ino(71),ino(72),gap('capacity',unaccountedEvents=2,tailBytes=0)]}[label])
+                self.assertEqual(len([e for e in events if e.get('signal')=='inotify' and 1000<=e['cookie']<1000+sizes[0]]),sizes[0]-2)
+                self.stop_children()
     def test_c1_close_releases_all_close_only_fds(self):
         before=self.fds();fixture=self.prepare();self.assertEqual(fixture.close()['status'],'RELEASED')
         self.children[-1].thread.join(3)
