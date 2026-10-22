@@ -940,10 +940,10 @@ class TypedCanonicalRestoreTests(base.CanonicalRestoreTests):
         self.patch_attr(backend, '_reference_spec', derive)
         return state
 
-    def assert_authority_refused(self, state):
+    def assert_authority_refused(self, state, code='REFERENCE_AUTHORITY_INVALID'):
         self.assertIn('calls', state, 'tampered row was never reached')
         self.assertEqual(self.manager_calls(state['calls']), [])
-        self.assertTrue(any(e[0] == 'native_adapter.py' and e[3] == 'REFERENCE_AUTHORITY_INVALID'
+        self.assertTrue(any(e[0] == 'native_adapter.py' and e[3] == code
                             for e in self.production_exceptions), self.production_exceptions)
 
     def props_of(self, expected, unit):
@@ -1075,6 +1075,64 @@ class TypedCanonicalRestoreTests(base.CanonicalRestoreTests):
         self.assertEqual(result['status'], 'HELD_REQUIRES_OWNER')
         self.assert_authority_refused(self.tamper_state)
         self.assertNotIn(('UnrefUnit', timer_name(self.old_active)), self.synthetic.calls)
+
+
+    # ---- R3: legal timer action + sealed digest, backend-consistent WRONG timerSpec ----
+
+    def tamper_timer(self, lane, active, mutate):
+        backend = self.backend; original = backend._timer_spec; state = {}
+        def derive(expected, action):
+            spec = original(expected, action)
+            if action['lane'] == lane and action['active'] is active:
+                state.setdefault('calls', len(self.synthetic.calls))
+                spec = copy.deepcopy(spec); mutate(spec, expected)
+            return spec
+        self.patch_attr(backend, '_timer_spec', derive)
+        return state
+
+    def r3_apply(self, lane, active, mutate):
+        state = self.tamper_timer(lane, active, mutate)
+        result = self.execute_with()
+        self.assertEqual(result['status'], 'HELD_REQUIRES_OWNER')
+        self.assert_authority_refused(state, 'TIMER_AUTHORITY_INVALID')
+        return state
+
+    def test_r3_resume_wrong_unit_refused_before_start(self):
+        # Root's exact counterexample: approved recording-preflight resume,
+        # backend spec consistently names the inactive postclose timer.
+        wrong = timer_name('postclose')
+        self.assertFalse(self.manager['timers'].get('postclose', {}).get('active', False))
+        self.r3_apply(self.old_active, True, lambda spec, _e: spec.update(unit=wrong))
+        self.assertNotIn(('StartUnit', wrong), self.synthetic.calls)
+
+    def test_r3_resume_noop_swallowing_start_refused(self):
+        self.r3_apply(self.old_active, True, lambda spec, _e: spec.update(
+            noop=True, sourceSha256=None, fileOperation=None, files=None))
+
+    def test_r3_quiesce_wrong_source_refused_before_stop(self):
+        self.r3_apply(self.old_active, False, lambda spec, _e: spec.update(sourceSha256='f'*64))
+
+    def test_r3_quiesce_extra_file_operation_refused_before_any_call(self):
+        unit = timer_name(self.old_active)
+        def mutate(spec, expected):
+            prefix = 'unit:'+str(self.units)
+            state = {k[len(prefix)+1:] if k != prefix else '':copy.deepcopy(v)
+                     for k,v in n.capture_document(expected)['private_catalog'].items()
+                     if k == prefix or k.startswith(prefix+'/')}
+            spec.update(fileOperation='DisableUnitFiles', files={'unit_install_dir':str(self.units),
+                'unit_file':{'row':state[unit], 'text':(self.units/unit).read_text()}, 'file_state':state})
+        self.r3_apply(self.old_active, False, mutate)
+        self.assertTrue((self.wants/unit).is_symlink())
+
+    def test_r3_fresh_restore_timer_wrong_unit_refused_before_job(self):
+        self.apply_full()
+        session = self.fresh_restore()
+        wrong = timer_name('postclose')
+        state = self.tamper_timer(n._operator.DEADLINE, False, lambda spec, _e: spec.update(unit=wrong))
+        with self.assertRaises(n.Refused):
+            self.run_traced(lambda: session.restore(self.tx['id']))
+        self.assert_authority_refused(state, 'TIMER_AUTHORITY_INVALID')
+        self.assertNotIn(('StopUnit', wrong), self.synthetic.calls)
 
 
 def load_tests(loader, tests, pattern):
