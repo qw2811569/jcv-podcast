@@ -223,6 +223,16 @@ class CustodyTests(unittest.TestCase):
             with mock.patch.object(trust, "_read_regular", side_effect=AssertionError("read")), \
                     self.assertRaisesRegex(operator.Refused, "^REF_PREP_NAMESPACE$"):
                 trust._read_ref(ref, vault, contracts, {})
+        # Pi R7: the separate source artifact validator refuses it too, before
+        # the reader opens anything.
+        artifact = {"path": "/root/vault/staging-service-prep/x", "bytes": 1, "sha256": "a" * 64}
+        with self.assertRaisesRegex(operator.Refused, "^REF_PREP_NAMESPACE$"):
+            trust._validate_artifact_ref(artifact, vault, contracts)
+        with mock.patch.object(trust, "_open_regular", side_effect=AssertionError("opened")), \
+                self.assertRaisesRegex(operator.Refused, "^REF_PREP_NAMESPACE$"):
+            trust._verify_artifact(artifact, vault, {}, contracts, {})
+        self.assertEqual(str(trust._validate_artifact_ref({**artifact, "path": "/root/vault/artifacts/x"}, vault, contracts)),
+                         "/root/vault/artifacts/x")
         # Only the first vault segment is the namespace; vault None is unchanged.
         for path in ("/root/vault/staging-service-prep-x/r.json", "/root/vault/a/staging-service-prep/r.json"):
             self.assertEqual(str(trust._validate_ref({"path": path, "bytes": 0, "sha256": empty}, vault, contracts)), path)

@@ -390,10 +390,11 @@ def _validate_artifact_ref(ref, vault, contracts):
           SHA64.fullmatch(ref["sha256"] or ""), contracts, "ARTIFACT_REF_SCHEMA")
     path = _absolute(ref["path"], contracts)
     try:
-        path.relative_to(vault)
+        relative = path.relative_to(vault)
     except ValueError:
         _refused(contracts, "REF_OUTSIDE_VAULT")
     _need(path != vault, contracts, "REF_OUTSIDE_VAULT")
+    _need(relative.parts[0] != PREP_DIR, contracts, "REF_PREP_NAMESPACE")
     return path
 
 

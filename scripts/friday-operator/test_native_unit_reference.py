@@ -357,7 +357,20 @@ class PrepBus(Bus):
         expected=expected or prep_expected()
         super().__init__(m._PREP_SERVICE,props=expected['properties'],loaded=False,after=expected['properties'])
         self.env=list(expected['environment'] if env is None else env);self.foreign=[];self.timer_loaded=False
+        self.callback_error=None;self.queued=[]
     def subscribe_load(self,unit,sink):self.events.append(('load-match',unit));self.load_sink=sink
+    # Like the real sd-bus adapter: a sink refusal is stored as callback_error
+    # and raised by every later drain/process (it is never cleared).
+    def deliver(self,kind,*args):
+        sink={'job':lambda:self.sink,'manager':lambda:self.manager,'load':lambda:self.load_sink}[kind]()
+        try:sink(*args)
+        except m.Refused as exc:self.callback_error=exc
+    def queue(self,kind,*args):self.queued.append((kind,args))   # dispatched at the next drain/process
+    def drain(self):
+        while self.queued:
+            kind,args=self.queued.pop(0);self.deliver(kind,*args)
+        if self.callback_error is not None:raise self.callback_error
+    def process(self,_seconds):self.drain()
     def close(self):self.events.append('close')
     def get_unit(self,name):
         self.events.append(('GetUnit',name))
@@ -385,6 +398,20 @@ class PrepChild:
         try:self.code.append(m._prep_child_protocol(self.bus,self.child,self.payload,self.identity,self.source))
         finally:self.child.close()   # SYNTHETIC process exit closes the child's descriptors
     def recv(self,timeout=3):return m._reference_receive(self.parent,timeout)
+    def final(self,timeout=3):
+        """A reply with its complete ledger: leading EVENTS chunks joined."""
+        chunks=[];messages=0
+        while True:
+            value=self.recv(timeout)
+            if value['kind']!='EVENTS':
+                if 'events' in value:value['events']=chunks+value['events']
+                value['chunks']=messages;return value
+            chunks+=value['events'];messages+=1
+    def close(self,sequence,go='unref'):
+        """close -> FENCE -> the parent's exact unref (or abort) command."""
+        self.send({'op':'close','sequence':sequence});fence=self.final()
+        if fence['kind']=='FENCE' and go:self.send({'op':go,'sequence':sequence})
+        return fence
     def send(self,value):m._reference_send(self.parent,value)
     def finish(self,timeout=3):
         try:self.parent.shutdown(socket.SHUT_RDWR)
@@ -492,9 +519,11 @@ class StagingServicePrepPureTests(unittest.TestCase):
         with self.assertRaisesRegex(m.Refused,'JOB_CONFLICT'):w.job('JobNew',3,'/org/freedesktop/systemd1/job/3','other.service')
         with self.assertRaisesRegex(m.Refused,'MANAGER_CONFLICT'):w.manager('Reloading',True)
         w.strict=False;w.job('JobNew',4,'/org/freedesktop/systemd1/job/4','other.service');w.manager('Reloading',True)
-        self.assertEqual([e['signal'] for e in w.events],['JobNew','Reloading','JobNew','Reloading'])
-        for unit in (m._PREP_SERVICE,m._PREP_TIMER):
-            with self.assertRaisesRegex(m.Refused,'JOB_CONFLICT'):w.job('JobNew',5,'/org/freedesktop/systemd1/job/5',unit)
+        w.job('JobNew',6,'/org/freedesktop/systemd1/job/6',m._PREP_TIMER)   # legal B3 N activation: recorded
+        w.job('JobRemoved',6,'/org/freedesktop/systemd1/job/6',m._PREP_TIMER,'done')
+        self.assertEqual([e['signal'] for e in w.events],['JobNew','Reloading','JobNew','Reloading','JobNew','JobRemoved'])
+        with self.assertRaisesRegex(m.Refused,'JOB_CONFLICT'):w.job('JobNew',5,'/org/freedesktop/systemd1/job/5',m._PREP_SERVICE)
+        self.assertEqual((len(w.take()),w.take()),(7,[]))   # the whole ledger, once
     def test_child_lifecycle_one_ref_two_reads_check_and_one_gc_unref(self):
         bus=PrepBus();child,before,ready=held_to_ready(self,bus)
         try:
@@ -509,7 +538,9 @@ class StagingServicePrepPureTests(unittest.TestCase):
                 self.assertEqual((value['kind'],value['sequence'],value['observed']),('CHECK',sequence,ready['observed']))
             self.assertEqual(refs_sent(bus,'reference'),[('reference',m._PREP_SERVICE,True)])
             self.assertEqual(refs_sent(bus,'UnrefUnit'),[])
-            child.send({'op':'close','sequence':4});sent=child.recv();released=child.recv()
+            fence=child.close(4);self.assertEqual((fence['kind'],fence['observed']),('FENCE',ready['observed']))
+            self.assertEqual(refs_sent(bus,'UnrefUnit'),[])   # nothing before the parent's fence answer
+            sent=child.recv();released=child.final()
             self.assertEqual((sent['kind'],released['kind'],released['noSuchUnit'],released['connectionClosed']),
                              ('UNREF_SENT','RELEASED',2,True))
             self.assertGreater(released['removed']['cookie'],sent['cookie'])
@@ -609,18 +640,83 @@ class StagingServicePrepPureTests(unittest.TestCase):
                 self.assertEqual((value['kind'],value['observed']),('CHECK',ready['observed']))
             self.assertEqual((refs_sent(bus,'reference'),refs_sent(bus,'UnrefUnit')),([('reference',m._PREP_SERVICE,True)],[]))
         finally:child.finish()
+    def test_signal_already_received_in_the_last_pre_unref_read_refuses_the_unref(self):
+        # Pi R4: the final ListJobs returns [] but has dispatched a conflicting
+        # job signal (stored callback refusal); an epoch/Refs drift seen in the
+        # same final reads also refuses.  Unref=0, connection kept.
+        def job(bus):bus.queue('job','JobNew',8,'/org/freedesktop/systemd1/job/8','other.service',None)
+        def epoch(bus):bus.manager_owner=lambda:':1.10'
+        def refs(bus):bus.foreign.append(':1.5')
+        for label,arrange,code in (('completed short-lived job',job,'SYSTEMD_JOB_CONFLICT'),
+                                   ('epoch',epoch,'SYSTEMD_OWNER_CHANGED'),('foreign ref',refs,'REFERENCE_NOT_OWNED')):
+            bus=PrepBus();child,_b,_r=held_to_ready(self,bus);reads=[0];original=bus.jobs
+            def jobs(bus=bus,arrange=arrange):
+                reads[0]+=1
+                if reads[0]==6:arrange(bus)   # during the last pre-Unref ListJobs
+                return original()
+            try:
+                bus.jobs=jobs;self.assertEqual(child.close(2)['kind'],'FENCE');value=child.final()
+                with self.subTest(label):
+                    self.assertEqual((value['kind'],value['error'],value['unrefSent'],reads[0]),('ERROR',code,False,6))
+                    self.assertEqual(refs_sent(bus,'UnrefUnit'),[]);self.assertTrue(child.thread.is_alive())
+            finally:child.finish()
+    def test_legal_n_activation_is_recorded_and_close_after_restore_releases(self):
+        # Pi R5 / Claude S3: B3 apply's N Start/Stop jobs and reload while held
+        # are history, not a poison; close requires N absent again.
+        bus=PrepBus();child,_b,ready=held_to_ready(self,bus);path='/org/freedesktop/systemd1/job/%d'
+        try:
+            bus.timer_loaded=True
+            for i,args in enumerate((('JobNew',21,path%21,m._PREP_TIMER,None),('JobRemoved',21,path%21,m._PREP_TIMER,'done'))):
+                bus.queue('job',*args)
+            bus.queue('manager','Reloading',True);bus.queue('manager','Reloading',False)
+            child.send({'op':'check','sequence':2});value=child.final()
+            self.assertEqual(value['kind'],'CHECK')
+            self.assertEqual([e['signal'] for e in value['events']],['JobNew','JobRemoved','Reloading','Reloading'])
+            self.assertEqual(child.close(3,go=None)['error'],'SYSTEMD_STATE_MISMATCH')   # N still loaded: Unref=0
+            self.assertEqual(refs_sent(bus,'UnrefUnit'),[])
+        finally:child.finish()
+        bus=PrepBus();child,_b,ready=held_to_ready(self,bus)
+        try:
+            bus.timer_loaded=True;bus.queue('job','JobNew',22,path%22,m._PREP_TIMER,None)
+            bus.queue('job','JobRemoved',22,path%22,m._PREP_TIMER,'done');bus.timer_loaded=False   # restored away
+            self.assertEqual(child.close(2)['kind'],'FENCE');sent=child.recv();released=child.final()
+            self.assertEqual((sent['kind'],released['kind']),('UNREF_SENT','RELEASED'))
+        finally:child.finish()
+        bus=PrepBus();child,_b,ready=held_to_ready(self,bus)
+        try:   # the service itself got a job: it would execute -> sticky refusal
+            bus.queue('job','JobNew',23,path%23,m._PREP_SERVICE,None)
+            child.send({'op':'check','sequence':2});self.assertEqual(child.final()['error'],'SYSTEMD_JOB_CONFLICT')
+            self.assertEqual(child.close(3,go=None)['error'],'SYSTEMD_JOB_CONFLICT')
+            self.assertEqual(refs_sent(bus,'UnrefUnit'),[])
+        finally:child.finish()
+    def test_event_ledger_beyond_one_message_is_sent_completely(self):
+        bus=PrepBus();child,_b,_r=held_to_ready(self,bus);path='/org/freedesktop/systemd1/job/%d'
+        try:
+            for i in range(300):bus.queue('job','JobNew',100+i,path%(100+i),'other-%d.service'%i,None)
+            child.send({'op':'check','sequence':2});value=child.final()
+            self.assertEqual((value['kind'],len(value['events']),value['chunks']),('CHECK',300,2))
+            self.assertEqual([e['job'] for e in value['events']],list(range(100,400)))
+        finally:child.finish()
+    def test_fence_abort_keeps_the_connection_held_with_zero_unref(self):
+        bus=PrepBus();child,_b,_r=held_to_ready(self,bus)
+        try:
+            self.assertEqual(child.close(2,go='abort')['kind'],'FENCE');value=child.final()
+            self.assertEqual((value['kind'],value['error'],value['unrefSent']),('ERROR','PREP_HELD',False))
+            child.send({'op':'close','sequence':3});self.assertEqual(child.final()['error'],'PREP_HELD')
+            self.assertEqual(refs_sent(bus,'UnrefUnit'),[]);self.assertTrue(child.thread.is_alive())
+        finally:child.finish()
     def test_deadline_crossed_in_the_last_pre_unref_read_refuses_the_unref(self):
         real=time.monotonic;offset=[0.0];reads=[0];bus=PrepBus()
         child,_before,_ready=held_to_ready(self,bus)
         original=bus.jobs
         def jobs():
             reads[0]+=1
-            if reads[0]==5:offset[0]=1e6   # the jobs read immediately before UnrefUnit
+            if reads[0]==6:offset[0]=1e6   # the jobs read immediately before UnrefUnit
             return original()
         try:
             with mock.patch.object(m.time,'monotonic',lambda:real()+offset[0]):
-                bus.jobs=jobs;child.send({'op':'close','sequence':2});value=child.recv()
-            self.assertEqual((value['error'],value['unrefSent'],reads[0]),('AUTHORITY_EXPIRED',False,5))
+                bus.jobs=jobs;self.assertEqual(child.close(2)['kind'],'FENCE');value=child.final()
+            self.assertEqual((value['error'],value['unrefSent'],reads[0]),('AUTHORITY_EXPIRED',False,6))
             self.assertEqual(refs_sent(bus,'UnrefUnit'),[]);self.assertTrue(child.thread.is_alive())
         finally:child.finish()
     def test_gc_proof_requires_a_later_exact_removed_and_never_resends(self):
@@ -640,7 +736,7 @@ class StagingServicePrepPureTests(unittest.TestCase):
         for label,arrange in (('stale only',no_signal),('foreign sender',foreign),('still loaded',still_there)):
             bus=PrepBus();child,_b,_r=held_to_ready(self,bus,prep_payload(timeout=0.2))
             try:
-                arrange(bus);child.send({'op':'close','sequence':2});sent=child.recv();value=child.recv()
+                arrange(bus);self.assertEqual(child.close(2)['kind'],'FENCE');sent=child.recv();value=child.final()
                 with self.subTest(label):
                     self.assertEqual(sent['kind'],'UNREF_SENT')
                     self.assertEqual((value['kind'],value['error'],value['unrefSent']),('ERROR','REFERENCE_GC_UNOBSERVED',True))
@@ -770,12 +866,16 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
                      mock.patch.object(m,'_prep_spawn',self.spawn),mock.patch.object(m,'_prep_reap',self.reap),
                      mock.patch.object(m.StagingDeadlineFixture,'_identity',self.identity),
                      mock.patch.object(m,'_PINNED_NATIVE_MODULES',modules,create=True),
-                     mock.patch.object(m,'_BOOTSTRAP_RECHECK',lambda:self.recheck.append(1),create=True),
+                     mock.patch.object(m,'_BOOTSTRAP_RECHECK',self.bootstrap_recheck,create=True),
                      mock.patch.object(m,'_BOOTSTRAP_PROVENANCE',provenance,create=True),
                      mock.patch.object(capture._RealReader,'__init__',reader_init)):
             item.start();self.addCleanup(item.stop)
         self.policy=trust.load_capture_host_policy(contracts=contracts)
         self.addCleanup(self.stop_children)
+    def bootstrap_recheck(self):
+        # SYNTHETIC closure recheck; ``bootstrap_drift`` models custody drift.
+        if getattr(self,'bootstrap_drift',False):m._fail('PREP_NOT_VERIFIED')
+        self.recheck.append(1)
     def hold(self,fd):
         self.addCleanup(os.close,fd);return fd
     def flock_producer(self):
@@ -821,7 +921,9 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
         return rows
     def stages(self):return [r[2]['stage'] for r in self.journal()]
     @staticmethod
-    def fds():return len(os.listdir('/proc/self/fd'))
+    def fds():
+        __import__('gc').collect()   # earlier subtests' garbage is not this call's leak
+        return len(os.listdir('/proc/self/fd'))
     def test_prepare_check_close_with_append_only_hash_chained_journal(self):
         fixture=self.prepare();self.assertEqual(fixture.state,'HELD')
         first=fixture.check();second=fixture.check()
@@ -916,8 +1018,9 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
     def test_post_ref_mismatch_is_held_and_never_unreffed(self):
         self.bus.env=self.bus.env[:-1]
         with self.assertRaisesRegex(m.Refused,'^SYSTEMD_PROPERTIES_CHANGED$') as caught:self.prepare()
-        held=m._PREP_HELD[-1];self.assertEqual(held.state,'HELD_REQUIRES_OWNER')
-        self.assertIs(caught.exception.fixture,held)   # C4: the same opaque local handle
+        held=caught.exception.fixture   # C4/S4: the handle without reading any private global
+        self.assertIs(type(held),m.StagingDeadlineFixture);self.assertEqual(held.state,'HELD_REQUIRES_OWNER')
+        self.assertTrue(held.prep_id.startswith('prep-'))
         self.assertEqual(self.stages(),['INTENT','REF_ATTEMPTED','HELD'])
         self.assertTrue(self.children[-1].thread.is_alive());self.assertEqual(refs_sent(self.bus,'UnrefUnit'),[])
         for call in (held.check,held.close):
@@ -1008,6 +1111,121 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
                 with self.assertRaisesRegex(m.Refused,'^SYSTEMD_FILES_CHANGED$'):fixture.close()
                 self.assertEqual((fixture.state,refs_sent(self.bus,'UnrefUnit')),('HELD',[]))
                 self.stop_children()
+    def test_host_after_fence_at_ready_never_seals_a_false_ready(self):
+        # Pi R3 A: drift during the Ref / typed reads (persisting) refuses READY.
+        for label,drift,code in (('config bytes',lambda:(self.root/'host-config.json').write_bytes(b'{"SYNTHETIC":false}\n'),'SYSTEMD_FILES_CHANGED'),
+                                 ('template bytes',lambda:self.template.write_text(TEMPLATE_TEXT+'# x\n'),'SYSTEMD_FILES_CHANGED'),
+                                 ('metadata',lambda:self.metadata.append({**m._PREP_IDENTITY,'instanceId':'0'}),'PREP_IDENTITY'),
+                                 ('bootstrap',lambda:setattr(self,'bootstrap_drift',True),'PREP_NOT_VERIFIED')):
+            with self.subTest(label):
+                self.setUp();original=self.bus.reference
+                def reference(unit,acquire,original=original,drift=drift):
+                    original(unit,acquire);drift()
+                self.bus.reference=reference
+                try:
+                    with self.assertRaisesRegex(Exception,'^'+code+'$') as caught:self.prepare()
+                    fixture=caught.exception.fixture
+                    self.assertEqual((fixture.state,self.stages()),('HELD_REQUIRES_OWNER',['INTENT','REF_ATTEMPTED','HELD']))
+                    self.assertEqual(refs_sent(self.bus,'UnrefUnit'),[])
+                finally:mock.patch.stopall();self.stop_children()
+    def test_close_fence_refuses_observable_host_drift_before_the_unref(self):
+        # Pi R3 B: drift during the child's final synchronous reads is seen at
+        # the fence inside the sealed protocol, before any Unref.
+        for label,drift,code in (('config bytes',lambda:(self.root/'host-config.json').write_bytes(b'{"SYNTHETIC":false}\n'),'SYSTEMD_FILES_CHANGED'),
+                                 ('pin replaced',lambda:(self.pin.unlink(),self.pin.write_text(pin_text(self.man,self.cfg))),'SYSTEMD_FILES_CHANGED'),
+                                 ('metadata',lambda:self.metadata.append({**m._PREP_IDENTITY,'name':'other'}),'PREP_IDENTITY')):
+            with self.subTest(label):
+                self.setUp();fixture=self.prepare();reads=[0];original=self.bus.jobs
+                def jobs(original=original,drift=drift):
+                    reads[0]+=1
+                    if reads[0]==1:drift()   # the child's close-window ListJobs, after CLOSE_INTENT
+                    return original()
+                self.bus.jobs=jobs
+                try:
+                    with self.assertRaisesRegex(Exception,'^'+code+'$') as caught:fixture.close()
+                    self.assertIs(caught.exception.fixture,fixture)
+                    self.assertEqual((fixture.state,self.stages()[-2:]),('HELD_REQUIRES_OWNER',['CLOSE_INTENT','HELD']))
+                    self.assertEqual(refs_sent(self.bus,'UnrefUnit'),[]);self.assertTrue(self.children[-1].thread.is_alive())
+                finally:self.stop_children()
+    def fail_stage(self,stage,how):
+        """SYNTHETIC fault at one journal phase through the REAL append path:
+        a zero-byte write or a failing fsync while that record is written."""
+        original=m._PrepJournal.append
+        def append(journal,record):
+            if record['stage']!=stage:return original(journal,record)
+            patch=(mock.patch.object(m.os,'write',return_value=0) if how=='write' else
+                   mock.patch.object(m.os,'fsync',side_effect=OSError('SYNTHETIC')))
+            with patch:return original(journal,record)
+        return mock.patch.object(m._PrepJournal,'append',append)
+    def test_journal_phase_faults_record_the_true_state(self):
+        for how in ('write','fsync'):
+            with self.subTest(stage='RELEASED',how=how):   # Pi R8: never left HELD after the Unref
+                self.setUp();fixture=self.prepare()
+                with self.fail_stage('RELEASED',how),self.assertRaisesRegex(m.Refused,'^PREP_UNKNOWN_PARTIAL$') as caught:fixture.close()
+                self.assertIs(caught.exception.fixture,fixture);self.assertEqual(fixture.state,'UNKNOWN_PARTIAL')
+                with self.assertRaisesRegex(m.Refused,'^PREP_UNKNOWN_PARTIAL$'):fixture.close()
+                self.assertEqual(refs_sent(self.bus,'UnrefUnit'),[('UnrefUnit',m._PREP_SERVICE)]);self.stop_children()
+            with self.subTest(stage='UNREF_SENT',how=how):
+                self.setUp();fixture=self.prepare()
+                with self.fail_stage('UNREF_SENT',how),self.assertRaisesRegex(m.Refused,'^PREP_UNKNOWN_PARTIAL$'):fixture.close()
+                self.assertEqual(fixture.state,'UNKNOWN_PARTIAL')
+                self.assertEqual(refs_sent(self.bus,'UnrefUnit'),[('UnrefUnit',m._PREP_SERVICE)]);self.stop_children()
+            with self.subTest(stage='READY',how=how):
+                self.setUp()
+                with self.fail_stage('READY',how),self.assertRaisesRegex(m.Refused,'^PREP_JOURNAL$') as caught:self.prepare()
+                self.assertEqual(caught.exception.fixture.state,'HELD_REQUIRES_OWNER')
+                self.assertEqual(refs_sent(self.bus,'UnrefUnit'),[]);self.stop_children()
+            with self.subTest(stage='CHECK',how=how):
+                self.setUp();fixture=self.prepare()
+                with self.fail_stage('CHECK',how),self.assertRaisesRegex(m.Refused,'^PREP_JOURNAL$'):fixture.check()
+                self.assertEqual((fixture.state,refs_sent(self.bus,'UnrefUnit')),('HELD',[]))
+                self.assertEqual(fixture.close()['status'],'RELEASED');self.stop_children()
+            with self.subTest(stage='CLOSE_INTENT',how=how):
+                self.setUp();fixture=self.prepare()
+                with self.fail_stage('CLOSE_INTENT',how),self.assertRaisesRegex(m.Refused,'^PREP_JOURNAL$'):fixture.close()
+                self.assertEqual((fixture.state,refs_sent(self.bus,'UnrefUnit')),('HELD',[]));self.stop_children()
+    def test_legal_backup_hardlink_keeps_custody_but_real_drift_refuses(self):
+        # Claude S2: a B3 backup hardlink of the same inode changes ctime/nlink
+        # irreversibly; identity, bytes, mtime and the fresh path still bind.
+        fixture=self.prepare();cfg=self.root/'host-config.json'
+        for path,name in ((self.pin,'pin-backup'),(cfg,'config-backup'),(self.repo/'deploy/vm-runtime-manifest.json','manifest-backup')):
+            os.link(path,self.vault/name)
+        self.assertEqual(fixture.check()['status'],'HELD')
+        for name in ('pin-backup','config-backup','manifest-backup'):os.unlink(self.vault/name)
+        self.assertEqual(fixture.close()['status'],'RELEASED')
+        for label,drift in (('mtime',lambda:os.utime(self.pin,ns=(1,1))),
+                            ('inode replaced, same bytes',lambda:(self.root.joinpath('p2').write_text(pin_text(self.man,self.cfg)),
+                                                                os.replace(self.root/'p2',self.pin))),
+                            ('bytes',lambda:(self.root/'host-config.json').write_bytes(b'{"SYNTHETIC":0}\n'))):
+            with self.subTest(label):
+                self.setUp();fixture=self.prepare();drift()
+                with self.assertRaisesRegex(m.Refused,'^SYSTEMD_FILES_CHANGED$'):fixture.check()
+                self.stop_children()
+    def test_lane_process_runtime_lock_and_audit_gap_refuse_before_any_child(self):
+        # Pi R2: the original collector audits, not a looser scanner.
+        import fcntl
+        child=subprocess.Popen([__import__('sys').executable,'-I','-B','-c','import sys;sys.stdin.read()',
+                                str(self.repo/'podcast/tools/lane.mjs')],stdin=subprocess.PIPE)
+        self.addCleanup(lambda:(child.stdin.close(),child.wait(5)))
+        os.symlink('/proc/%d'%child.pid,self.root/'proc'/str(child.pid))
+        with self.assertRaisesRegex(m.Refused,'^PREP_BUSY$'):self.prepare()   # argv podcast/tools: lane process
+        os.unlink(self.root/'proc'/str(child.pid))
+        runtime=self.repo/'podcast/data/state.json';runtime.parent.mkdir(parents=True);runtime.write_text('{}')
+        fd=os.open(str(runtime),os.O_RDONLY);self.addCleanup(os.close,fd);fcntl.flock(fd,fcntl.LOCK_SH)
+        with self.assertRaisesRegex(m.Refused,'^PREP_BUSY$'):self.prepare()   # kernel lock on a runtime file
+        fcntl.flock(fd,fcntl.LOCK_UN)
+        with mock.patch.object(m.os,'readlink',side_effect=PermissionError('SYNTHETIC')), \
+                self.assertRaisesRegex(Exception,'^PROC_PERMISSION_GAP$'):self.prepare()   # audit gap is not idle
+        self.assertEqual((self.spawned,list((self.vault/'staging-service-prep').iterdir())),([],[]))
+    def test_held_n_history_and_a_long_ledger_are_journaled_completely(self):
+        fixture=self.prepare();path='/org/freedesktop/systemd1/job/%d'
+        self.bus.timer_loaded=True
+        self.bus.queue('job','JobNew',31,path%31,m._PREP_TIMER,None);self.bus.queue('job','JobRemoved',31,path%31,m._PREP_TIMER,'done')
+        for i in range(298):self.bus.queue('job','JobNew',40+i,path%(40+i),'other-%d.service'%i,None)
+        got=fixture.check();self.assertEqual(len(got['events']),300)
+        self.assertEqual(len(self.journal()[-1][2]['events']),300)
+        self.bus.timer_loaded=False   # the original restore removed N again
+        self.assertEqual(fixture.close()['status'],'RELEASED')
     def test_frozen_deadline_expiry_refuses_check_and_close_without_unref(self):
         fixture=self.prepare();real=time.monotonic
         with mock.patch.object(m.time,'monotonic',lambda:real()+m._PREP_WINDOW+5):
