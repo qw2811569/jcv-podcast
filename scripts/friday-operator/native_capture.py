@@ -537,7 +537,28 @@ class _RealReader:
                   "LEASE_CONTENT_DRIFT",self.contracts.Refused)
         return _copy(self.contracts,claimed)
 
-    def _units(self, catalog):
+    def _absence_allowance(self, catalog, phase, baseline):
+        """Owner decision B3-MANAGER-ABSENCE-20261022: the one controlled cut
+        where the approved new N fragment is on disk and the manager has no
+        object yet (after its file-only CAS, before its own RefUnit; or after
+        its GC release, before the fragment is retired).  Allowed only when
+        the immutable baseline has N as the canonical missing row with no
+        fragment, the root-approved phase names exactly these unit bytes, the
+        release ref approves them and the actual inventory shows them."""
+        C = self.contracts.collector; helper = self.contracts.native_systemd
+        install = self.c.get("unitInstallDir")
+        if phase is None or baseline is None or not install: return {}
+        name = "jcv-podcast-"+C.DEADLINE+".timer"; path = str(Path(install)/name); key = "unit:"+path
+        approved = phase["unitBytes"].get(key); ref = (self.release.get("unitRefs") or {}).get(name)
+        if (baseline["private_observations"]["unitProperties"].get(name) != helper._missing_observation(name) or
+                baseline["private_catalog"].get(key, {"type":"ABSENT"}) != {"type":"ABSENT"} or
+                type(approved) is not dict or approved.get("type") != "file" or type(ref) is not dict or
+                approved.get("sha256") != ref.get("sha256") or approved.get("bytes") != ref.get("bytes") or
+                catalog.get(key) != approved):
+            return {}
+        return {name: path}
+
+    def _units(self, catalog, phase=None, baseline=None):
         C = self.contracts.collector; props = {}; loaded = {}; timers = {}; services = {}
         names = {"jcv-podcast@.service", "jcv-podcast-lane-health.service",
                  "jcv-podcast-lane-health.timer"}
@@ -546,13 +567,22 @@ class _RealReader:
         helper = getattr(self.contracts, "native_systemd", None)
         _need(helper is not None and callable(getattr(helper, "observe_owner_units", None)),
               "SYSTEMD_READ_GAP", self.contracts.Refused)
-        try: witness=helper.observe_owner_units(self.c["owner"],self.c["home"],sorted(names))
+        absent=self._absence_allowance(catalog,phase,baseline)
+        try: witness=helper.observe_owner_units(self.c["owner"],self.c["home"],sorted(names),absent=absent)
         except Exception as exc:
             if isinstance(exc,self.contracts.Refused):raise
             raise self.contracts.Refused(str(exc)) from exc
         _need(type(witness) is dict and witness.get("schema")=="friday-native-owner-observer/v1" and
-              type(witness.get("units")) is dict and type(witness.get("environment")) is dict,
+              type(witness.get("units")) is dict and type(witness.get("environment")) is dict and
+              type(witness.get("absence")) is dict and set(witness["absence"]).issubset(absent),
               "SYSTEMD_READ_GAP",self.contracts.Refused)
+        for name,path in absent.items():
+            # The canonical missing row stands for manager absence only with
+            # the actual NoSuchUnit witness of that exact listed fragment.
+            row=witness["units"].get(name); seen=witness["absence"].get(name)
+            _need(seen is None if row!=helper._missing_observation(name) else
+                  (type(seen) is dict and seen.get("getUnit")=="NoSuchUnit" and seen.get("fragmentPath")==path and
+                   name not in witness["environment"]),"UNIT_NOT_LOADED",self.contracts.Refused)
         for name,row in witness["units"].items():
             _need(type(name) is str and type(row) is dict and set(row)==set(C.PROPS) and
                   all(type(v) is str for v in row.values()),"SYSTEMD_READ_GAP",self.contracts.Refused)
@@ -643,7 +673,7 @@ class _RealReader:
                    "ignoredCollisions":ignored,
                    "aliases":{k[5:]:v for k,v in catalog.items() if k.startswith("repo:") and v.get("type")=="symlink"},
                    "stagedDeltaSha":hashlib.sha256(staged).hexdigest(),"unstagedDeltaSha":hashlib.sha256(unstaged).hexdigest()}
-            try: props,loaded,timers,services,epoch=self._units(catalog)
+            try: props,loaded,timers,services,epoch=self._units(catalog,phase,baseline)
             except refused as exc:
                 if str(exc)!="SYSTEMD_READ_GAP": raise
                 props={}; loaded={}; timers={}; services={}; epoch=None; local_gaps.append("SYSTEMD_UNAVAILABLE")

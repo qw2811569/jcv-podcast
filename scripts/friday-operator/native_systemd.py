@@ -2349,16 +2349,36 @@ def _unit_refs(bus, path):
     return refs
 
 
-def _canonical_observation(bus, configured):
+def _absent_allowance(absent, configured):
+    """Validate the reader's narrow manager-absence allowance: at most one
+    configured, non-template timer name mapped to its exact install path."""
+    absent = {} if absent is None else absent
+    if (type(absent) is not dict or len(absent) > 1 or
+            any(type(n) is not str or n not in configured or not n.endswith(".timer") or
+                _TEMPLATE_UNIT.fullmatch(n) or type(p) is not str or not p.startswith("/") or
+                p != os.path.normpath(p) or os.path.basename(p) != n or
+                any(ord(c) < 32 or ord(c) == 127 for c in p) for n, p in absent.items())):
+        _fail("SYSTEMD_OBSERVER_INVALID")
+    return dict(absent)
+
+
+def _canonical_observation(bus, configured, absent=None):
     """Observe an owner manager without causing a unit to be loaded.
 
     ``bus`` deliberately exposes only ListUnits, ListUnitFiles, GetUnit and
     Properties.Get.  Keeping this protocol independent from ctypes makes the
     refusal rules directly testable without weakening the real implementation.
+
+    ``absent`` (owner decision B3-MANAGER-ABSENCE-20261022) names the one unit
+    whose exact on-disk fragment may be listed while GetUnit answers
+    NoSuchUnit.  Its row is then the canonical missing row (manager object
+    absence), never a Properties.Get reading, and the raw NoSuchUnit plus the
+    listed fragment are returned separately as the ``absence`` witness.
     """
     if (type(configured) is not list or len(configured) > 256 or len(set(configured)) != len(configured) or
             any(type(n) is not str or not _MANAGED_UNIT.fullmatch(n) for n in configured)):
         _fail("SYSTEMD_OBSERVER_INVALID")
+    absent = _absent_allowance(absent, configured)
     owner = bus.manager_owner()
     if type(owner) is not str or not owner.startswith(":"):
         _fail("SYSTEMD_OBSERVER_INVALID")
@@ -2390,7 +2410,7 @@ def _canonical_observation(bus, configured):
                 _fail("SYSTEMD_OBSERVER_INVALID")
             file_records[name] = (file_path, state)
             discovered.add(name)
-    rows = {}; environments = {}
+    rows = {}; environments = {}; absence = {}
     for name in sorted(discovered):
         path, row, env = _typed_unit_row(bus, name)
         if path is None:
@@ -2399,7 +2419,9 @@ def _canonical_observation(bus, configured):
             # When a fragment for this exact (non-template) name is on disk,
             # the truthful answer is a refusal rather than a fabricated row.
             if name in file_records and not _TEMPLATE_UNIT.fullmatch(name):
-                _fail("UNIT_NOT_LOADED")
+                if absent.get(name) != file_records[name][0]: _fail("UNIT_NOT_LOADED")
+                absence[name] = {"getUnit": "NoSuchUnit", "fragmentPath": file_records[name][0],
+                                 "unitFileState": file_records[name][1]}
             rows[name] = _missing_observation(name)
             continue
         if name in loaded_paths and loaded_paths[name] != path:
@@ -2410,12 +2432,12 @@ def _canonical_observation(bus, configured):
         if row["LoadState"] == "loaded": environments[name] = env
     if bus.manager_owner() != owner: _fail("SYSTEMD_OWNER_CHANGED")
     return {"schema": "friday-native-owner-observer/v1", "owner": owner,
-            "units": rows, "environment": environments,
+            "units": rows, "environment": environments, "absence": absence,
             "discovered": sorted(discovered), "calls": "read-only"}
 
 
-def _validate_observer_proof(proof, names, owner, source_sha, pid, start_ticks):
-    keys={"schema","owner","units","environment","discovered","calls",
+def _validate_observer_proof(proof, names, owner, source_sha, pid, start_ticks, absent=None):
+    keys={"schema","owner","units","environment","absence","discovered","calls",
           "pid","startTicks","sourceSha256","uid","gid","groups"}
     if (type(proof) is not dict or set(proof) != keys or
             proof["schema"] != "friday-native-owner-observer/v1" or
@@ -2440,6 +2462,16 @@ def _validate_observer_proof(proof, names, owner, source_sha, pid, start_ticks):
         if (proof["units"][name]["LoadState"] != "loaded" or type(values) is not list or
                 any(type(value) is not str or any(ord(c)<32 or ord(c)==127 for c in value)
                     for value in values) or (name.endswith(".timer") and values)):
+            _fail("CHILD_FAILURE")
+    absent=_absent_allowance(absent,list(names))
+    if type(proof["absence"]) is not dict or not set(proof["absence"]).issubset(absent):
+        _fail("CHILD_FAILURE")
+    for name,witness in proof["absence"].items():
+        if (witness != {"getUnit":"NoSuchUnit","fragmentPath":absent[name],
+                        "unitFileState":witness.get("unitFileState")} or
+                type(witness["unitFileState"]) is not str or not witness["unitFileState"] or
+                any(ord(c)<32 or ord(c)==127 for c in witness["unitFileState"]) or
+                proof["units"][name] != _missing_observation(name) or name in proof["environment"]):
             _fail("CHILD_FAILURE")
     return proof
 
@@ -2514,14 +2546,14 @@ def _observer_child(payload, source_sha):
     if (os.getuid(),os.geteuid(),os.getgid(),os.getegid())!=(owner["uid"],owner["uid"],owner["gid"],owner["gid"]) or os.getgroups() or dict(os.environ)!=expected:
         _fail("PRIVILEGE_FAILURE")
     bus=_ObserverBus(payload["timeout"])
-    try:proof=_canonical_observation(bus,payload["names"])
+    try:proof=_canonical_observation(bus,payload["names"],payload["absent"])
     finally:bus.close()
     with open("/proc/self/stat","rb") as stream:ticks=_start_ticks(stream.read())
     proof.update(pid=os.getpid(),startTicks=ticks,sourceSha256=source_sha,uid=owner["uid"],gid=owner["gid"],groups=[])
     return proof
 
 
-def observe_owner_units(owner, home, names, *, timeout_sec=30):
+def observe_owner_units(owner, home, names, *, absent=None, timeout_sec=30):
     """Run the fixed read-only observer as the configured non-root owner."""
     if os.getuid()!=0 or os.geteuid()!=0:_fail("PRIVILEGE_FAILURE")
     if type(timeout_sec) not in (int,float) or isinstance(timeout_sec,bool) or not .05<=timeout_sec<=120:_fail("BAD_TIMEOUT")
@@ -2529,7 +2561,8 @@ def observe_owner_units(owner, home, names, *, timeout_sec=30):
     dummy={k:"" for k in PROPS};_validate(owner,home,"StartUnit","observer.timer",dummy,timeout_sec)
     if home!=pwd.getpwnam(owner["name"]).pw_dir:_fail("BAD_HOME")
     if type(names) is not list or any(type(n) is not str or not _MANAGED_UNIT.fullmatch(n) for n in names):_fail("BAD_INPUT")
-    source=_source_bytes();sha=hashlib.sha256(source).hexdigest();payload={"owner":owner,"home":home,"names":names,"timeout":timeout_sec}
+    absent=_absent_allowance(absent,names)
+    source=_source_bytes();sha=hashlib.sha256(source).hexdigest();payload={"owner":owner,"home":home,"names":names,"absent":absent,"timeout":timeout_sec}
     raw=json.dumps(payload,separators=(",",":"),ensure_ascii=True,allow_nan=False).encode()
     if len(raw)>_MAX_INPUT:_fail("BAD_INPUT")
     import fcntl
@@ -2556,7 +2589,7 @@ def observe_owner_units(owner, home, names, *, timeout_sec=30):
             except Exception:error=None
             _fail(error if error in _ERRORS else "CHILD_FAILURE")
         proof=_strict_load(out)
-        return _validate_observer_proof(proof,names,owner,sha,proc.pid,ticks)
+        return _validate_observer_proof(proof,names,owner,sha,proc.pid,ticks,absent)
     finally:
         if proc is not None and proc.poll() is None:_kill_manager_group(proc)
         os.close(fd)

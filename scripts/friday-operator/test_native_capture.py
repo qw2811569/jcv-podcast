@@ -272,11 +272,11 @@ class NativeCaptureTests(unittest.TestCase):
         calls=[]
         missing={key:"" for key in collector.PROPS}
         missing.update(LoadState="not-found",ActiveState="inactive",SubState="dead",Result="success")
-        def observe(owner,home,names):
+        def observe(owner,home,names,absent=None):
             calls.append((owner,home,names))
             return {"schema":"friday-native-owner-observer/v1","owner":":1.7",
                     "units":{name:dict(missing) for name in names},
-                    "environment":{},"discovered":list(names),"calls":"read-only"}
+                    "environment":{},"absence":{},"discovered":list(names),"calls":"read-only"}
         frozen_helper=types.SimpleNamespace(observe_owner_units=observe)
         injected=types.SimpleNamespace(Capture=collector.Capture,Refused=collector.Refused,
             collector=collector,guard=guard,native_systemd=frozen_helper)
@@ -298,11 +298,11 @@ class NativeCaptureTests(unittest.TestCase):
                         FragmentPath=gone,Result="success")
             missing={key:"" for key in collector.PROPS}
             missing.update(LoadState="not-found",ActiveState="inactive",SubState="dead",MainPID="0",Result="success")
-            def observe(owner,home,names):
+            def observe(owner,home,names,absent=None):
                 units={name:dict(missing) for name in names}
                 units["jcv-podcast-friday-cards-deadline.timer"]=dict(held)
                 return {"schema":"friday-native-owner-observer/v1","owner":":1.7","units":units,
-                        "environment":{"jcv-podcast-friday-cards-deadline.timer":[]},
+                        "environment":{"jcv-podcast-friday-cards-deadline.timer":[]},"absence":{},
                         "discovered":list(names),"calls":"read-only"}
             injected=types.SimpleNamespace(Capture=collector.Capture,Refused=collector.Refused,collector=collector,
                 guard=guard,native_systemd=types.SimpleNamespace(observe_owner_units=observe))
@@ -317,13 +317,85 @@ class NativeCaptureTests(unittest.TestCase):
                 reader._units({})
 
     def test_real_reader_propagates_truthful_unit_not_loaded_refusal(self):
-        def observe(owner,home,names): raise native_systemd.Refused("UNIT_NOT_LOADED")
+        def observe(owner,home,names,absent=None): raise native_systemd.Refused("UNIT_NOT_LOADED")
         injected=types.SimpleNamespace(Capture=collector.Capture,Refused=collector.Refused,collector=collector,
             guard=guard,native_systemd=types.SimpleNamespace(observe_owner_units=observe))
         reader=capture_mod._RealReader({"repo":"/fixture","owner":{"name":"o","uid":1001,"gid":1001},
                                         "home":"/home/o"},injected,{})
         with self.assertRaisesRegex(collector.Refused,"^UNIT_NOT_LOADED$"):
             reader._units({})
+
+    # ---- C1: owner decision B3-MANAGER-ABSENCE-20261022 at the Reader ----
+    C1_N="jcv-podcast-friday-cards-deadline.timer"
+
+    def c1_reader(self, witness=None, loaded=False):
+        """Reader over a SYNTHETIC observer; the allowance logic is real."""
+        install="/fixture/units"; path=install+"/"+self.C1_N; key="unit:"+path
+        row={"type":"file","mode":0o644,"uid":1001,"gid":1001,"bytes":7,"sha256":"d"*64,"dev":1,"ino":9}
+        missing=native_systemd._missing_observation(self.C1_N); calls=[]
+        def observe(owner,home,names,absent=None):
+            calls.append(absent)
+            units={name:dict(native_systemd._missing_observation(name)) for name in names}
+            env={}
+            if loaded:
+                units[self.C1_N]=dict(missing,LoadState="loaded",UnitFileState="disabled",FragmentPath=path)
+                env[self.C1_N]=[]
+            absence=({self.C1_N:{"getUnit":"NoSuchUnit","fragmentPath":path,"unitFileState":"disabled"}}
+                     if witness is None and absent and not loaded else (witness or {}))
+            return {"schema":"friday-native-owner-observer/v1","owner":":1.7","units":units,
+                    "environment":env,"absence":absence,"discovered":list(names),"calls":"read-only"}
+        injected=types.SimpleNamespace(Capture=collector.Capture,Refused=collector.Refused,collector=collector,
+            guard=guard,native_systemd=types.SimpleNamespace(observe_owner_units=observe,
+                _missing_observation=native_systemd._missing_observation))
+        release={"unitRefs":{self.C1_N:{"path":"/approved/"+self.C1_N,"bytes":7,"sha256":"d"*64}}}
+        reader=capture_mod._RealReader({"repo":"/fixture","owner":{"name":"o","uid":1001,"gid":1001},
+                                        "home":"/home/o","unitInstallDir":install},injected,release)
+        baseline={"private_observations":{"unitProperties":{self.C1_N:dict(missing)}},"private_catalog":{}}
+        phase={"unitBytes":{key:dict(row)}}
+        return reader,{key:dict(row)},phase,baseline,calls,path,key
+
+    def test_c1_reader_allows_only_the_approved_file_only_cut(self):
+        reader,catalog,phase,baseline,calls,path,key=self.c1_reader()
+        props,_,timers,_,_=reader._units(catalog,phase,baseline)
+        self.assertEqual(calls,[{self.C1_N:path}])
+        self.assertEqual(props[self.C1_N],native_systemd._MISSING_TIMER)
+        self.assertNotIn(collector.DEADLINE,timers)
+        self.assertEqual(catalog,{key:phase["unitBytes"][key]})   # inventory unchanged
+
+    def test_c1_reader_grants_no_allowance_outside_the_approved_cut(self):
+        cases={
+            "no phase":lambda r,c,p,b,k:(None,b),
+            "baseline not the original missing row":lambda r,c,p,b,k:(p,{**b,"private_observations":{"unitProperties":{self.C1_N:dict(native_systemd._missing_observation(self.C1_N),LoadState="loaded")}}}),
+            "baseline already had the fragment":lambda r,c,p,b,k:(p,{**b,"private_catalog":{k:dict(c[k])}}),
+            "phase does not approve the file":lambda r,c,p,b,k:({"unitBytes":{}},b),
+            "foreign drift of actual bytes":lambda r,c,p,b,k:(c[k].update(sha256="e"*64) or p,b),
+            "release ref differs":lambda r,c,p,b,k:(r.release["unitRefs"][self.C1_N].update(sha256="f"*64) or p,b),
+        }
+        for label,mutate in cases.items():
+            with self.subTest(label):
+                reader,catalog,phase,baseline,calls,path,key=self.c1_reader(witness={})
+                phase,baseline=mutate(reader,catalog,phase,baseline,key)
+                reader._units(catalog,phase,baseline)
+                self.assertEqual(calls,[{}])
+
+    def test_c1_reader_requires_the_actual_nosuchunit_witness(self):
+        for label,witness,reason in (("missing witness",{},"^UNIT_NOT_LOADED$"),
+                ("wrong fragment",{self.C1_N:{"getUnit":"NoSuchUnit","fragmentPath":"/x/"+self.C1_N,"unitFileState":"disabled"}},"^UNIT_NOT_LOADED$"),
+                ("witness for another unit",{"jcv-podcast-postclose.timer":{"getUnit":"NoSuchUnit","fragmentPath":"/x","unitFileState":"x"}},"^SYSTEMD_READ_GAP$")):
+            with self.subTest(label):
+                reader,catalog,phase,baseline,_,_,_=self.c1_reader(witness=witness)
+                with self.assertRaisesRegex(collector.Refused,reason):
+                    reader._units(catalog,phase,baseline)
+
+    def test_c1_reader_keeps_loaded_n_row_and_refuses_witness_beside_it(self):
+        reader,catalog,phase,baseline,_,path,_=self.c1_reader(loaded=True)
+        props,_,timers,_,_=reader._units(catalog,phase,baseline)
+        self.assertEqual((props[self.C1_N]["LoadState"],props[self.C1_N]["FragmentPath"]),("loaded",path))
+        self.assertIn(collector.DEADLINE,timers)
+        reader,catalog,phase,baseline,_,path,_=self.c1_reader(loaded=True,
+            witness={self.C1_N:{"getUnit":"NoSuchUnit","fragmentPath":path,"unitFileState":"disabled"}})
+        with self.assertRaisesRegex(collector.Refused,"^UNIT_NOT_LOADED$"):
+            reader._units(catalog,phase,baseline)
 
     def test_named_parent_only_reads_directory_identity_and_refuses_symlinks(self):
         with tempfile.TemporaryDirectory(dir="/tmp") as td:
@@ -491,7 +563,7 @@ class NativeCaptureTests(unittest.TestCase):
             pins={"manifest":H64,"config":"c"*64}
             timers={x:{"enabled":True,"active":False,"lastTrigger":"n/a"} for x in LANES}
             epochs=[]
-            def units(catalog):
+            def units(catalog,phase=None,baseline=None):
                 epochs.append(":1.9")
                 return ({"fixture":{"ControlGroup":""}},{x:dict(pins) for x in LANES},timers,
                         {x:{"active":False} for x in LANES},epochs[-1])
@@ -535,7 +607,7 @@ class NativeCaptureTests(unittest.TestCase):
             # A user-manager restart between the two complete samples changes
             # its unique bus name even if every property happens to match.
             calls=iter((":1.9",":1.42"))
-            def restarted(catalog):
+            def restarted(catalog,phase=None,baseline=None):
                 return ({"fixture":{"ControlGroup":""}},{x:dict(pins) for x in LANES},timers,
                         {x:{"active":False} for x in LANES},next(calls))
             reader._units=restarted

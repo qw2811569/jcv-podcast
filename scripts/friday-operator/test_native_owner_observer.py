@@ -1,4 +1,5 @@
 """Focused synthetic-bus tests for the non-loading owner observer."""
+import copy
 import importlib.util
 import os
 from pathlib import Path
@@ -146,10 +147,10 @@ class OwnerObserverTests(unittest.TestCase):
         bus.get_property=get
         return bus,stub
 
-    def validate(self,proof,names):
+    def validate(self,proof,names,absent=None):
         owner={"uid":1001,"gid":1002}
         full=dict(proof,pid=2,startTicks=3,sourceSha256="a"*64,uid=1001,gid=1002,groups=[])
-        return systemd._validate_observer_proof(full,names,owner,"a"*64,2,3)
+        return systemd._validate_observer_proof(full,names,owner,"a"*64,2,3,absent)
 
     def test_held_not_found_stub_passes_full_observation_and_validator(self):
         bus,stub=self.stub_bus();proof=systemd._canonical_observation(bus,[stub])
@@ -168,6 +169,71 @@ class OwnerObserverTests(unittest.TestCase):
         proof["environment"][stub]=[]
         with self.assertRaisesRegex(systemd.Refused,"CHILD_FAILURE"):
             self.validate(proof,[stub])
+
+    # ---- C1: owner decision B3-MANAGER-ABSENCE-20261022 (synthetic bus) ----
+    N="jcv-podcast-friday-cards-deadline.timer"
+    NPATH="/home/test/.config/systemd/user/jcv-podcast-friday-cards-deadline.timer"
+
+    def absence_bus(self):
+        # Approved N fragment written by its file-only CAS; no manager object.
+        bus=FakeBus();bus.files.append((self.NPATH,"disabled"));return bus
+
+    def test_c1_allowed_absence_is_canonical_missing_row_with_separate_witness(self):
+        bus=self.absence_bus();proof=systemd._canonical_observation(bus,[self.N],{self.N:self.NPATH})
+        self.assertEqual(proof["units"][self.N],systemd._missing_observation(self.N))
+        self.assertEqual(proof["units"][self.N],systemd._MISSING_TIMER)
+        self.assertEqual(proof["absence"],{self.N:{"getUnit":"NoSuchUnit","fragmentPath":self.NPATH,
+                                                     "unitFileState":"disabled"}})
+        self.assertNotIn(self.N,proof["environment"])
+        # No Properties.Get was attempted for N: the row is not a native reading.
+        self.assertEqual([c for c in bus.calls if c[0]=="Get" and "deadline" in c[1]],[])
+        self.assertEqual([c for c in bus.calls if c[0]=="GetUnit" and c[1]==self.N],[("GetUnit",self.N)])
+        self.assertIs(self.validate(proof,[self.N],{self.N:self.NPATH})["absence"],proof["absence"])
+        self.assertEqual(proof["environment"]["jcv-podcast@alpha.service"],
+                         ["PODCAST_VM_MANIFEST_SHA256="+"a"*64,"PODCAST_VM_CONFIG_SHA256="+"b"*64])
+        self.assertEqual([c for c in bus.calls if c[0] in {"LoadUnit","RefUnit","UnrefUnit","StartUnit","StopUnit"}],[])
+
+    def test_c1_without_allowance_or_with_wrong_path_still_refuses(self):
+        for absent in (None,{},{self.N:"/other/jcv-podcast-friday-cards-deadline.timer"}):
+            with self.assertRaisesRegex(systemd.Refused,"^UNIT_NOT_LOADED$"):
+                systemd._canonical_observation(self.absence_bus(),[self.N],absent)
+
+    def test_c1_allowance_does_not_admit_another_unexpected_known_fragment(self):
+        bus=self.absence_bus();bus.loaded=[x for x in bus.loaded if x[0]!="jcv-podcast-known.timer"]
+        with self.assertRaisesRegex(systemd.Refused,"^UNIT_NOT_LOADED$"):
+            systemd._canonical_observation(bus,[self.N],{self.N:self.NPATH})
+
+    def test_c1_malformed_allowance_refuses(self):
+        N,P=self.N,self.NPATH;K="jcv-podcast-known.timer"
+        for configured,absent in (([],{N:P}),                                   # name not configured
+                                  ([N],{N:"relative/"+N}),([N],{N:"/x/other.timer"}),
+                                  ([N,"jcv-podcast@.service"],{"jcv-podcast@.service":"/x/jcv-podcast@.service"}),
+                                  ([N,K],{N:P,K:"/x/"+K}),([N],[N])):          # more than one / not a map
+            with self.assertRaisesRegex(systemd.Refused,"SYSTEMD_OBSERVER_INVALID"):
+                systemd._canonical_observation(self.absence_bus(),configured,absent)
+
+    def test_c1_loaded_or_held_n_keeps_its_actual_typed_row(self):
+        bus=self.absence_bus()
+        bus.loaded.append((self.N,"/org/freedesktop/systemd1/unit/jcv_2dpodcast_2dfriday_2dcards_2ddeadline_2etimer"))
+        proof=systemd._canonical_observation(bus,[self.N],{self.N:self.NPATH})
+        self.assertEqual(proof["units"][self.N]["LoadState"],"loaded")
+        self.assertEqual(proof["units"][self.N]["InvocationID"],"11"*16)
+        self.assertEqual(proof["absence"],{})
+        self.assertEqual(proof["environment"][self.N],[])
+
+    def test_c1_validator_refuses_forged_absence_witness(self):
+        proof=systemd._canonical_observation(self.absence_bus(),[self.N],{self.N:self.NPATH})
+        with self.assertRaisesRegex(systemd.Refused,"CHILD_FAILURE"):
+            self.validate(proof,[self.N])                                   # no allowance
+        for forge in (lambda p:p["absence"][self.N].update(fragmentPath="/x/"+self.N),
+                      lambda p:p["absence"][self.N].update(getUnit="Loaded"),
+                      lambda p:p["absence"][self.N].update(unitFileState=""),
+                      lambda p:p["environment"].update({self.N:[]}),
+                      lambda p:p["units"][self.N].update(LoadState="loaded"),
+                      lambda p:p["absence"].update({"jcv-podcast-known.timer":dict(p["absence"][self.N])})):
+            forged=copy.deepcopy(proof);forge(forged)
+            with self.assertRaisesRegex(systemd.Refused,"CHILD_FAILURE"):
+                self.validate(forged,[self.N],{self.N:self.NPATH})
 
     def test_child_proof_validator_rejects_malformed_without_keyerror(self):
         with self.assertRaisesRegex(systemd.Refused,"CHILD_FAILURE"):
