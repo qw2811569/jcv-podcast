@@ -1,0 +1,9 @@
+test_ff_restore_relinks_every_original_git_inode_and_preserves_foreign_files (__main__.GitUndo.test_ff_restore_relinks_every_original_git_inode_and_preserves_foreign_files) ... ok
+test_foreign_same_byte_head_before_child_is_not_overwritten_by_cow (__main__.GitUndo.test_foreign_same_byte_head_before_child_is_not_overwritten_by_cow) ... ok
+test_same_byte_foreign_ref_inode_is_held_without_mutation (__main__.GitUndo.test_same_byte_foreign_ref_inode_is_held_without_mutation) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 2.001s
+
+OK
+exit=0

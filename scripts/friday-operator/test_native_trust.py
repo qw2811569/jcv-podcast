@@ -274,6 +274,15 @@ class CustodyTests(unittest.TestCase):
                 trust._open_regular = original_open
 
 
+# The SOURCE28 release_gate legal local launcher schema (literal, not the policy constant).
+LEGAL_LOCAL_SCHEMA = "friday-operator-launcher/v1"
+# Explicit (not derived from the policy under test): the original six plus the
+# nine A4/C1 portable suites of root workflow f8c8ebab2e4238fb83a380bcd0d5438e67aa43b6.
+NATIVE_CI_SUITES = ("trust", "capture", "transaction", "adapter", "systemd", "ci",
+                    "owned_lease", "owner_observer", "backup_streaming", "ff_canonical", "git_ff",
+                    "git_undo", "marker_git", "restore_canonical", "typed_restore_canonical")
+
+
 class CompleteValidatorTests(unittest.TestCase):
     """Complete in-memory private corpus; none of these documents is a receipt."""
     head, tree = "1" * 40, "2" * 40
@@ -320,7 +329,7 @@ class CompleteValidatorTests(unittest.TestCase):
                     "bug45": ["npm run -s test:bug45"],
                     "friday-operator": ["python3 -I -B scripts/friday-operator/run-checks.py"] + [
                         "python3 -I -B scripts/friday-operator/test_native_" + n + ".py"
-                        for n in ("trust", "capture", "transaction", "adapter", "systemd", "ci")]}
+                        for n in NATIVE_CI_SUITES]}
         for number, name in enumerate(("fast", "friday-cards", "bug45", "friday-operator"), 101):
             step_names = [x[0] for x in parsed[name]["steps"]]
             steps = [{"name": "Set up job", "status": "completed", "conclusion": "success"}]
@@ -506,6 +515,75 @@ class CompleteValidatorTests(unittest.TestCase):
     def _append_log(self, ref, text):
         self.memory[ref["path"]] += text.encode()
 
+    def use_operator_workflow(self, raw):
+        self.workflows[1] = raw
+        self.rows[1] = self.row(".github/workflows/friday-operator-ci.yml", raw)
+        self.source["rows"] = self.rows
+
+    def test_f4_policy_requires_all_fifteen_native_commands_and_operator_timeout_50(self):
+        self.assertEqual({c for c in trust.REQUIRED_COMMANDS if "/test_native_" in c},
+                         {"python3 -I -B scripts/friday-operator/test_native_%s.py" % n for n in NATIVE_CI_SUITES})
+        raw = self.workflows[1]
+        self.assertIn(b"timeout-minutes: 50", raw)          # the cherry-picked root workflow itself
+        for name in NATIVE_CI_SUITES[6:]:
+            self.assertIn(("run: python3 -I -B scripts/friday-operator/test_native_%s.py" % name).encode(), raw)
+        self.verify_ci(self.ci_fixture())
+
+    def test_f4_missing_new_suite_in_log_required_list_or_workflow_refuses(self):
+        typed = "python3 -I -B scripts/friday-operator/test_native_typed_restore_canonical.py"
+        observer = "python3 -I -B scripts/friday-operator/test_native_owner_observer.py"
+        lease = "python3 -I -B scripts/friday-operator/test_native_owned_lease.py"
+        def drop_log(command):
+            def mutate(ci):
+                ref = ci["logRefs"][3]
+                self.memory[ref["path"]] = b"\n".join(line for line in self.memory[ref["path"]].split(b"\n")
+                                                     if not line.endswith(command.encode()))
+            return mutate
+        def drop_required(command):
+            return lambda ci: ci.__setitem__("requiredCommands", sorted(set(ci["requiredCommands"]) - {command}))
+        for label, mutate, code in (("typed log", drop_log(typed), "CI_COMMAND_LOG_MISSING"),
+                                    ("observer log", drop_log(observer), "CI_COMMAND_LOG_MISSING"),
+                                    ("original-FD lease log", drop_log(lease), "CI_COMMAND_LOG_MISSING"),
+                                    ("typed required", drop_required(typed), "CI_REQUIRED_COMMANDS"),
+                                    ("python counts", lambda ci: ci.__setitem__("pythonCounts", [3]),
+                                     "CI_PYTHON_METRICS")):
+            with self.subTest(label):
+                self.memory.clear(); ci = self.ci_fixture(); mutate(ci)
+                with self.assertRaisesRegex(operator.Refused, "^" + code + "$"):
+                    self.verify_ci(ci)
+        original = self.workflows[1]
+        step = (b"      - name: Native full typed restore and primitive boundary contracts\n"
+                b"        run: python3 -I -B scripts/friday-operator/test_native_typed_restore_canonical.py\n")
+        self.assertIn(step, original)
+        try:
+            self.use_operator_workflow(original.replace(step, b""))
+            self.memory.clear()
+            with self.assertRaisesRegex(operator.Refused, "^CI_WORKFLOW_COMMAND_MISSING$"):
+                self.verify_ci(self.ci_fixture())
+        finally:
+            self.use_operator_workflow(original)
+
+    def test_f4_timeouts_and_bypass_on_new_steps_refuse(self):
+        original = self.workflows[1]
+        podcast = self.workflows[0]
+        variants = {
+            "operator 20 (pre-A4 workflow)": (1, original.replace(b"timeout-minutes: 50", b"timeout-minutes: 20")),
+            "operator 49": (1, original.replace(b"timeout-minutes: 50", b"timeout-minutes: 49")),
+            "operator 45": (1, original.replace(b"timeout-minutes: 50", b"timeout-minutes: 45")),
+            "other job 50": (0, podcast.replace(b"timeout-minutes: 45", b"timeout-minutes: 50", 1)),
+        }
+        for label, (index, raw) in variants.items():
+            with self.subTest(label):
+                self.assertNotEqual(raw, self.workflows[index])
+                with self.assertRaisesRegex(operator.Refused, "^CI_WORKFLOW_TIMEOUT$"):
+                    trust._workflow_jobs(raw, contracts)
+        step = b"        run: python3 -I -B scripts/friday-operator/test_native_owner_observer.py\n"
+        for label, extra in (("continue-on-error", b"        continue-on-error: true\n"),
+                             ("step condition", b"        if: false\n")):
+            with self.subTest(label), self.assertRaisesRegex(operator.Refused, "^CI_WORKFLOW_BYPASS$"):
+                trust._workflow_jobs(original.replace(step, step + extra), contracts)
+        trust._workflow_jobs(original, contracts)
+
     def test_workflow_step_conditional_and_unknown_shell_refuse(self):
         raw = self.workflows[1]
         changed_cases = {"conditional": raw.replace(b"      - name: Pinned source",
@@ -537,6 +615,48 @@ class CompleteValidatorTests(unittest.TestCase):
                                              "reviews": pairs})
         return {"subjectRef": subject, "aggregateRef": aggregate, "reportRefs": report_refs,
                 "launcherRefs": launcher_refs, "rawReportRefs": raw_refs, "appDeltaRefs": []}, digest
+
+    def rewrite_launchers(self, reviews, change):
+        aggregate = json.loads(self.memory[reviews["aggregateRef"]["path"]])
+        for index, ref in enumerate(reviews["launcherRefs"]):
+            body = json.loads(self.memory[ref["path"]])
+            if change(index, body) is False: continue
+            raw = json.dumps(body, sort_keys=True).encode()
+            self.memory[ref["path"]] = raw; ref.update(bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+            aggregate["reviews"][index]["launcher"] = dict(ref)
+        araw = json.dumps(aggregate, sort_keys=True).encode()
+        self.memory[reviews["aggregateRef"]["path"]] = araw
+        reviews["aggregateRef"].update(bytes=len(araw), sha256=hashlib.sha256(araw).hexdigest())
+
+    def test_original_legal_local_launcher_schema_stays_valid(self):
+        # Root RED on 446acef: `"schema" in launch` routed the SOURCE28 legal
+        # local schema into the Cloud branch.  Old 2bf1dedf accepted it.
+        for label, which in (("codex", {0}), ("claude", {1}), ("both", {0, 1}), ("schema-less control", set())):
+            with self.subTest(label):
+                self.memory.clear(); reviews, digest = self.review_fixture()
+                self.rewrite_launchers(reviews, lambda i, body: body.__setitem__("schema", LEGAL_LOCAL_SCHEMA)
+                                       if i in which else False)
+                trust._verify_reviews(reviews, Path("/SYNTHETIC"), contracts, {}, self.source, digest)
+
+    def test_unknown_schema_and_local_cloud_kind_confusion_refuse(self):
+        cases = (("unknown local version", lambda body: body.__setitem__("schema", "friday-operator-launcher/v2")),
+                 ("unknown arbitrary", lambda body: body.__setitem__("schema", "")),
+                 ("local schema carrying cloud receipts", lambda body: body.update(
+                     schema=LEGAL_LOCAL_SCHEMA, cloudRefs={})),
+                 ("schema-less carrying cloud receipts", lambda body: body.__setitem__("cloudRefs", {})))
+        for label, change in cases:
+            for index in (0, 1):
+                with self.subTest(label, provider=index):
+                    self.memory.clear(); reviews, digest = self.review_fixture()
+                    self.rewrite_launchers(reviews, lambda i, body: change(body) if i == index else False)
+                    with self.assertRaisesRegex(operator.Refused, "^REVIEW_LAUNCHER_INVALID$"):
+                        trust._verify_reviews(reviews, Path("/SYNTHETIC"), contracts, {}, self.source, digest)
+        # A malformed Cloud document is never accepted through the local branch.
+        self.memory.clear(); reviews, digest = self.review_fixture()
+        self.rewrite_launchers(reviews, lambda i, body: body.__setitem__("schema", trust.CLOUD_LAUNCH_SCHEMA)
+                               if i == 1 else False)
+        with self.assertRaisesRegex(operator.Refused, "^CLOUD_LAUNCH_SCHEMA$"):
+            trust._verify_reviews(reviews, Path("/SYNTHETIC"), contracts, {}, self.source, digest)
 
     def test_complete_reviews_positive_and_swaps_refuse(self):
         reviews, digest = self.review_fixture()

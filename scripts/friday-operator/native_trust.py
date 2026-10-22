@@ -40,7 +40,11 @@ REQUIRED_COMMANDS = {"npm run -s test:ci", "npm run -s test:friday-cards",
                      "npm run -s test:bug45",
                      "python3 -I -B scripts/friday-operator/run-checks.py",
                      *{"python3 -I -B scripts/friday-operator/test_native_" + name + ".py"
-                       for name in ("trust", "capture", "transaction", "adapter", "systemd", "ci")}}
+                       for name in ("trust", "capture", "transaction", "adapter", "systemd", "ci",
+                                    # A4/C1 complete portable native boundary suites (root workflow f8c8ebab…).
+                                    "owned_lease", "owner_observer", "backup_streaming", "ff_canonical",
+                                    "git_ff", "git_undo", "marker_git", "restore_canonical",
+                                    "typed_restore_canonical")}}
 ALLOWED_SKIP = "真EP63唯讀143來源/73176335bytes與工具樹可digest，原件SHA前後相同"
 ALLOWED_SKIP_GUARD = "!process.env.EP65_FLOW_REAL_EP63_ROOT"
 SOURCE_MANIFEST_SHA256 = "6e78ef808967fe42da09103ed62b2f7b7bfbc86ec1f545231380517afdc0efae"
@@ -749,7 +753,7 @@ def _workflow_jobs(raw, contracts):
         body = text[start:end]
         _need(not re.search(r"(?m)^\s{4}(?:if|continue-on-error):", body), contracts,
               "CI_WORKFLOW_BYPASS")
-        timeout = "20" if name == "friday-operator" else "45"
+        timeout = "50" if name == "friday-operator" else "45"
         _need(name not in REQUIRED_JOBS or
               re.search(r"(?m)^    timeout-minutes:\s*" + timeout + r"\s*$", body) is not None,
               contracts, "CI_WORKFLOW_TIMEOUT")
@@ -961,12 +965,16 @@ def _verify_reviews(reviews, vault, contracts, observed, source, plan_digest):
               report.get("rawRef") == raw_ref and hashlib.sha256(raw).hexdigest() == raw_ref["sha256"],
               contracts, "REVIEW_PROVIDER_INVALID")
         found[provider] = report
-        if "schema" in launch:
+        if launch.get("schema") == CLOUD_LAUNCH_SCHEMA:
             # Only the closed Cloud evidence version, only for claude/anthropic.
-            _need(launch.get("schema") == CLOUD_LAUNCH_SCHEMA and provider == "claude", contracts,
-                  "REVIEW_LAUNCHER_INVALID")
+            _need(provider == "claude", contracts, "REVIEW_LAUNCHER_INVALID")
             _verify_cloud_launch(launch, pair, reviews, round_id, identity, vault, contracts, observed)
             continue
+        # Local branch: the original shape, schema absent or exactly the
+        # original SOURCE28 local launcher schema; any other schema, or Cloud
+        # receipts on a local-kind document, is kind confusion.
+        _need(launch.get("schema", LOCAL_LAUNCH_SCHEMA) == LOCAL_LAUNCH_SCHEMA and "cloudRefs" not in launch,
+              contracts, "REVIEW_LAUNCHER_INVALID")
         argv = launch.get("argv")
         exact_prefix = ["bash", "/home/chenkuichen/app/jcv-agent-bridge/scripts/launch-" + provider + ".sh", "--local"]
         _need(provider in expected and launch.get("model_family") == expected[provider] and
@@ -986,6 +994,7 @@ def _verify_reviews(reviews, vault, contracts, observed, source, plan_digest):
 # does not return these names).  Saved JSON are root whitelisted projections,
 # not unmodified API bodies.  Unknown versions/formats fail closed.
 CLOUD_LAUNCH_SCHEMA = "friday-native-cloud-review-launch/v1"
+LOCAL_LAUNCH_SCHEMA = "friday-operator-launcher/v1"      # SOURCE28 release_gate legal local launcher
 CLOUD_BINDING_SCHEMA = "friday-native-cloud-review-binding/v1"
 CLOUD_LAUNCH_KEYS = {"schema", "provider", "model_family", "exit", "round", "target", "tree", "planDigest",
                      "report", "rawRef", "argv", "cloudRefs"}
