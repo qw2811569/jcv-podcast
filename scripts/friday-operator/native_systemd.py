@@ -2789,9 +2789,18 @@ class _PrepWatch:
         # invalidation (PropertiesChanged/UnitNew/UnitRemoved) refuses too.
         # gc: after the own Unref, the own GC signals are expected history.
         self.events = []; self.strict = True; self.closing = False; self.gc = False; self.cursor = 0
+        self.ordinary = 0; self.gaps = 0
     def _add(self, event):
-        if len(self.events) >= 4096: _fail('SYSTEMD_JOB_CONFLICT')
-        self.events.append(event)
+        if self.ordinary >= _PREP_LEDGER_LIMIT: _fail('SYSTEMD_JOB_CONFLICT')
+        self.events.append(event); self.ordinary += 1
+    def room(self):
+        """Ordinary lifetime capacity left (history included; never reset)."""
+        return _PREP_LEDGER_LIMIT - self.ordinary
+    def _gap(self, marker):
+        """A watch source-gap marker uses its own bounded reserve, never the
+        ordinary capacity (a full ledger can still name its gap)."""
+        if self.gaps >= _PREP_GAP_RESERVE: _fail('PREP_WATCH_GAP')
+        self.events.append(marker); self.gaps += 1
     def job(self, member, job_id, path, unit, result=None):
         _ManagerState((), 'reference').job(member, job_id, path, unit, result)
         self._add({'signal': member, 'job': job_id, 'unit': unit, 'result': result})
@@ -2854,6 +2863,10 @@ _PREP_WATCH_MAP_SCHEMA = 'friday-native-staging-service-prep-watch-map/v1'
 _PREP_WATCH_LIMIT = 512
 _PREP_WATCH_MAP_LIMIT = 1048576
 _PREP_WATCH_EVENTS_LIMIT = 4096
+# Child signal ledger: ordinary lifetime capacity + a separate bounded reserve
+# for watch source-gap markers (a drain emits at most two: its first cause and
+# a capacity/parse tail -- and a gapped drain always ends the close).
+_PREP_LEDGER_LIMIT, _PREP_GAP_RESERVE = 4096, 2
 _IN_MODIFY, _IN_ATTRIB, _IN_CLOSE_WRITE = 0x2, 0x4, 0x8
 _IN_MOVED_FROM, _IN_MOVED_TO, _IN_CREATE, _IN_DELETE = 0x40, 0x80, 0x100, 0x200
 _IN_DELETE_SELF, _IN_MOVE_SELF, _IN_UNMOUNT, _IN_Q_OVERFLOW, _IN_IGNORED = 0x400, 0x800, 0x2000, 0x4000, 0x8000
@@ -2951,29 +2964,35 @@ def _prep_watch_relevant(event, index):
                for b in watch['bindings'])
 
 
-def _prep_watch_drain(fd, index, add):
+def _prep_watch_drain(fd, index, add, gap=None, room=None):
     """Bounded complete drain to EAGAIN by the single reader.  Every decoded
     event enters the ledger (``add``) in order before it is judged; any
     relevant one refuses; nothing received is dropped or used to reset a
     baseline.  A source gap (overflow / unmount / ignored / unknown wd / a
-    parse tail / the event limit) still accounts every decoded event of that
-    batch, adds an explicit gap marker right after its cause, stops reading
-    and refuses PREP_WATCH_GAP -- never a claimed complete drain."""
+    parse tail / the drain limit / the consumer's actual remaining ``room``)
+    still accounts every decoded event of that batch it has room for, adds an
+    explicit marker (``gap``: at most two per drain -- the first cause and a
+    capacity/parse tail) and stops reading: PREP_WATCH_GAP, never a claimed
+    complete drain.  Events past the capacity are only counted."""
+    gap = add if gap is None else gap
     relevant = False; count = 0; gapped = False
     while not gapped:
         raw = _prep_inotify_read(fd)
         if not raw: break
         events, parse = _prep_inotify_events(raw)
         for position, event in enumerate(events):
-            if count >= _PREP_WATCH_EVENTS_LIMIT:
-                add(_prep_gap_marker('limit', unaccountedEvents=len(events) - position,
+            full = 'limit' if count >= _PREP_WATCH_EVENTS_LIMIT else 'capacity' if room is not None and room() <= 0 else None
+            if full is not None:
+                gap(_prep_gap_marker(full, unaccountedEvents=len(events) - position,
                                      tailBytes=0 if parse is None else parse['tailBytes']))
                 gapped = True; parse = None; break
             count += 1; add(event)
             kind = _prep_watch_gap(event, index)
-            if kind is not None: add(_prep_gap_marker(kind, wd=event['wd'], mask=event['mask'])); gapped = True
+            if kind is not None:
+                if not gapped: gap(_prep_gap_marker(kind, wd=event['wd'], mask=event['mask']))
+                gapped = True
             elif _prep_watch_relevant(event, index): relevant = True
-        if parse is not None: add(parse); gapped = True
+        if parse is not None: gap(parse); gapped = True
     if gapped: _fail('PREP_WATCH_GAP')
     if relevant: _fail('SYSTEMD_FILES_CHANGED')
 
@@ -3251,7 +3270,7 @@ def _prep_final_local(channel, source_fd, source_sha, parent_alive, bus, queue, 
     if poller.poll(0): _fail('REFERENCE_PROTOCOL')
     bus.drain()
     if getattr(bus, 'callback_error', None) is not None: raise bus.callback_error
-    _prep_watch_drain(queue, index, watch._add)
+    _prep_watch_drain(queue, index, watch._add, watch._gap, watch.room)
     _prep_watch_verify(queue, list(index.values()))
     if poller.poll(0): _fail('REFERENCE_PROTOCOL')
     _deadline_check(deadline)
@@ -3412,7 +3431,7 @@ def _prep_child_protocol(bus, channel, payload, identity, source_fd, parent_aliv
             packet, received = _prep_receive_fds(channel, wait())
             if packet == {'op': 'abort', 'sequence': sequence} and not received: _fail('PREP_HELD')
             queue, _mapfd, index = _prep_accept_watch(packet, received, payload['prepId'], sequence)
-            _prep_watch_drain(queue, index, watch._add)
+            _prep_watch_drain(queue, index, watch._add, watch._gap, watch.room)
             send('WATCH_READY', sequence, watchMapSha256=packet['mapSha256'], events=events(sequence), **conn)
             _prep_expect(channel, wait(), 'unref', sequence)
             # The genuine bus tail (the last method calls of this close).
