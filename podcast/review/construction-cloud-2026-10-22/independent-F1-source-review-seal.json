@@ -1,0 +1,51 @@
+{
+  "schema": "independent-source-review-seal/v1",
+  "verdict": "REVISE",
+  "specCompliance": "REVISE",
+  "taskQuality": "REVISE",
+  "base": "066f92a94ce612acd79ced5db23e404276804f0d",
+  "head": "446acef646f6ae94df8fc1aeb5a2bbcbf64fc684",
+  "branch": "claude/p3-r2-c1-absence-uz7ct5",
+  "design": {
+    "commit": "8840b9c824943b93923a1a7001532c08ea45999b",
+    "designReviewSha256": "bc90980f7a42447ce072c97a998fba4d706bfa4eb76ce25e99866a8380f2e459"
+  },
+  "reviewer": {
+    "family": "anthropic",
+    "session": "session_0129dDTbMcNRnM9sQ94UCmUj",
+    "sessionContextModel": "claude-opus-5-5",
+    "lastServedModel": "claude-opus-5-5"
+  },
+  "production": {
+    "native_adapter.py": "4c749c6548cacd7d68563aeb3f341a54a9edf0a49464c8eb2546f5ff4b2dc611",
+    "native_capture.py": "2492a4f14894e0c133e7b955589a353bb5e3d7c61188fa18a5ec8bb2e7c21912",
+    "native_entry.py": "cc5ba3c37d6508d425a4ac4263e8da842224d1493df3f7407145105e84d926c9",
+    "native_trust.py": "4cb30a5d677853e386020b321b70d15e476469ee8c95b66772924d410897b818",
+    "native_systemd.py": "b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5",
+    "native_transaction.py": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e"
+  },
+  "blocking": [
+    "R1 native_trust._verify_reviews:964 routes SOURCE28-legal local launcher schema friday-operator-launcher/v1 into Cloud branch -> REVIEW_LAUNCHER_INVALID"
+  ],
+  "qualityGaps": [
+    "Q1 parent-swap re-walk untested",
+    "Q2 no real entry->adapter->trust->capture composition test"
+  ],
+  "residualGates": [
+    "G1 fullDiff/reportCommit semantic binding is root custody",
+    "G2 messageRef ack only; session/model readback not required after report delivery",
+    "G3 argv not independently witnessed by creation receipt"
+  ],
+  "evidence": "static review; no tests/native run by reviewer",
+  "pending": [
+    "final frozen matrix",
+    "repin",
+    "native/staging"
+  ],
+  "sourceFlags": {
+    "nativeAllowed": false,
+    "formal": false,
+    "changed": false
+  },
+  "reportSha256": "a7a7b78d35b049a0b14443df16bc266dcc142182de9d7dd0048797727645b656"
+}
