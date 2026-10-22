@@ -2782,7 +2782,11 @@ class _PrepWatch:
     never dropped; a job naming the SERVICE (it would execute) fails closed
     and stays failed (the bus keeps the callback error)."""
     def __init__(self):
-        self.events = []; self.strict = True; self.cursor = 0
+        # strict: jobs/manager refuse (acquisition and close window).
+        # closing: the pre-Unref strict window -- an already received service
+        # invalidation (PropertiesChanged/UnitNew/UnitRemoved) refuses too.
+        # gc: after the own Unref, the own GC signals are expected history.
+        self.events = []; self.strict = True; self.closing = False; self.gc = False; self.cursor = 0
     def _add(self, event):
         if len(self.events) >= 4096: _fail('SYSTEMD_JOB_CONFLICT')
         self.events.append(event)
@@ -2795,6 +2799,7 @@ class _PrepWatch:
         if self.strict: _fail('SYSTEMD_MANAGER_CONFLICT')
     def load(self, member, name, path, interface):
         self._add({'signal': member, 'unit': name, 'path': path, 'interface': interface})
+        if self.closing and not self.gc: _fail('SYSTEMD_PROPERTIES_CHANGED')
     def take(self):
         """Every event not yet sent (the caller chunks it); none is left behind."""
         new = self.events[self.cursor:]; self.cursor = len(self.events)
@@ -2832,7 +2837,7 @@ def _prep_verify(bus, conn, expected):
     return {'properties': row, 'environment': env, 'refs': refs}
 
 
-def _prep_release(bus, conn, expected, deadline, timeout, state, notify):
+def _prep_release(bus, conn, expected, deadline, timeout, state, notify, watch=None):
     """Full expected/Environment/Refs/jobs check, drain, then re-check the
     FROZEN deadline/epoch/Refs immediately before the single own UnrefUnit.
     Only an exact UnitRemoved sent by the same manager epoch AFTER the Unref
@@ -2854,6 +2859,7 @@ def _prep_release(bus, conn, expected, deadline, timeout, state, notify):
     if getattr(bus, 'callback_error', None) is not None: raise bus.callback_error
     bus.removed.clear()
     _deadline_check(deadline)
+    if watch is not None: watch.gc = True   # from here on: the own Unref and its GC
     state['unref'] = True
     cookie = bus.unref(_PREP_SERVICE)
     notify(cookie)
@@ -2958,7 +2964,7 @@ def _prep_child_protocol(bus, channel, payload, identity, source_fd):
             if value['op'] == 'close':
                 # Record the queued holding-period history, then the strict
                 # close window: from here any job/manager signal refuses.
-                bus.drain(); watch.strict = True
+                bus.drain(); watch.strict = True; watch.closing = True
             observed = _prep_verify(bus, conn, expected)
             if value['op'] == 'close':
                 for _ in range(2):   # the legal N activation was restored away
@@ -2984,7 +2990,7 @@ def _prep_child_protocol(bus, channel, payload, identity, source_fd):
                 _fail('PREP_HELD' if go == {'op': 'abort', 'sequence': sequence} else 'REFERENCE_PROTOCOL')
             removed, gone, _cookie = _prep_release(
                 bus, conn, expected, deadline, payload['timeout'], state,
-                lambda cookie: send('UNREF_SENT', sequence, cookie=cookie, calls=unref_call, **conn))
+                lambda cookie: send('UNREF_SENT', sequence, cookie=cookie, calls=unref_call, **conn), watch)
         except (Refused, OSError) as exc:
             refuse(sequence, exc)
             if state['unref']: return 70    # never a second Unref, never a re-Ref
@@ -3631,16 +3637,18 @@ class StagingDeadlineFixture:
     def _reason(reason):
         return reason if type(reason) is str and _PREP_REASON.fullmatch(reason) else 'REFERENCE_PROTOCOL'
 
-    def _keep_held(self, status, reason):
+    def _keep_held(self, status, reason, events=()):
+        """``events``: the complete ledger already received for this step
+        (every EVENTS chunk plus the final reply), made durable exactly once."""
         self._state = 'HELD_REQUIRES_OWNER' if status == 'HELD_REQUIRES_OWNER' else status
         if self not in _PREP_HELD: _PREP_HELD.append(self)
         stage = 'HELD' if status == 'HELD_REQUIRES_OWNER' else 'LOST'
-        try: self._record(stage, status, reason=self._reason(reason))
+        try: self._record(stage, status, reason=self._reason(reason), events=list(events))
         except Exception: pass   # the journal failure itself is visible as a missing record
 
-    def _refuse(self, reason):
+    def _refuse(self, reason, events=()):
         """Pre-Ref only: the child made reads/subscriptions, never a RefUnit."""
-        try: self._record('REFUSED', 'REFUSED', reason=self._reason(reason))
+        try: self._record('REFUSED', 'REFUSED', reason=self._reason(reason), events=list(events))
         except Exception: pass
         self._teardown(reap=True); self._state = 'REFUSED'
 
@@ -3687,7 +3695,7 @@ class StagingDeadlineFixture:
             self._keep_held('LOST' if spawn['proc'].poll() is not None else 'UNKNOWN_PARTIAL', str(exc))
             exc.fixture = self; raise
         if message['kind'] == 'ERROR' and message['refSent'] is False and message['sequence'] == 1:
-            self._refuse(message['error']); _fail(message['error'])
+            self._refuse(message['error'], message['events']); _fail(message['error'])
         try:
             observed = message.get('observed')
             if (message['kind'] != 'READY' or message['sequence'] != 1 or
@@ -3706,7 +3714,8 @@ class StagingDeadlineFixture:
         except Exception as exc:
             # The ref command was sent: the exception carries the same opaque
             # local handle (never a JSON authority) with its true stage.
-            self._keep_held('HELD_REQUIRES_OWNER' if spawn['proc'].poll() is None else 'LOST', str(exc))
+            self._keep_held('HELD_REQUIRES_OWNER' if spawn['proc'].poll() is None else 'LOST', str(exc),
+                            message.get('events') or [])
             exc.fixture = self; raise
         self._observed = observed; self._sequence = 2; self._state = 'HELD'
 
@@ -3783,30 +3792,34 @@ class StagingDeadlineFixture:
                 witness, _seen, _idle = self._recheck(acquire=False)
                 self._identity(); _deadline_check(self._deadline)
             except Exception as exc:
+                history = list(fence_events)
                 try: _reference_send(self._spawn['channel'], {'op': 'abort', 'sequence': sequence})
                 except Exception: pass
-                try: self._final(self._payload['timeout'] + 2, sequence)
+                try: history += self._final(self._payload['timeout'] + 2, sequence).get('events') or []
                 except Exception: pass
-                self._keep_held('HELD_REQUIRES_OWNER' if self._spawn['proc'].poll() is None else 'LOST', str(exc))
+                self._keep_held('HELD_REQUIRES_OWNER' if self._spawn['proc'].poll() is None else 'LOST', str(exc),
+                                history)
                 exc.fixture = self; raise
             try:
                 _reference_send(self._spawn['channel'], {'op': 'unref', 'sequence': sequence})
-                message = self._receive(self._payload['timeout'] + 2)
+                # UNREF_SENT, or a chunked pre-Unref ERROR: consume it whole.
+                message = self._final(self._payload['timeout'] + 2, sequence)
             except Exception as exc:
-                self._keep_held('UNKNOWN_PARTIAL', str(exc)); _fail('PREP_UNKNOWN_PARTIAL')
+                self._keep_held('UNKNOWN_PARTIAL', str(exc), fence_events); _fail('PREP_UNKNOWN_PARTIAL')
         if message['sequence'] != sequence:
             self._keep_held('UNKNOWN_PARTIAL', 'REFERENCE_PROTOCOL'); _fail('PREP_UNKNOWN_PARTIAL')
         if message['kind'] == 'ERROR':
+            history = fence_events + message['events']
             if message['unrefSent'] or message['refSent'] is not True:
-                self._keep_held('UNKNOWN_PARTIAL', message['error']); _fail('PREP_UNKNOWN_PARTIAL')
-            self._keep_held('HELD_REQUIRES_OWNER', message['error']); _fail(message['error'])
+                self._keep_held('UNKNOWN_PARTIAL', message['error'], history); _fail('PREP_UNKNOWN_PARTIAL')
+            self._keep_held('HELD_REQUIRES_OWNER', message['error'], history); _fail(message['error'])
         if message['kind'] != 'UNREF_SENT' or message['calls'] != unref or type(message['cookie']) is not int:
             self._keep_held('UNKNOWN_PARTIAL', 'REFERENCE_PROTOCOL'); _fail('PREP_UNKNOWN_PARTIAL')
-        cookie = message['cookie']
+        cookie = message['cookie']; late = []
         try:
             self._record('UNREF_SENT', 'UNREF_SENT', calls=unref, observed={'unrefReplyCookie': cookie},
                          events=fence_events)
-            message = self._final(self._payload['timeout'] + 2, sequence)
+            message = self._final(self._payload['timeout'] + 2, sequence); late = message.get('events') or []
             exact = {'sender': self._conn['managerEpoch'], 'headerPath': _MANAGER_PATH, 'name': _PREP_SERVICE,
                      'objectPath': self._conn['objectPath']}
             removed = message.get('removed')
@@ -3821,7 +3834,7 @@ class StagingDeadlineFixture:
             code = self._spawn['proc'].wait(timeout=self._payload['timeout'])
             if code != 0: _fail('REFERENCE_HELD')
         except Exception as exc:
-            self._keep_held('UNKNOWN_PARTIAL', str(exc))
+            self._keep_held('UNKNOWN_PARTIAL', str(exc), late)
             error = Refused('PREP_UNKNOWN_PARTIAL'); error.fixture = self; raise error
         observed = {'removed': removed, 'noSuchUnit': 2, 'unrefReplyCookie': cookie, 'reaped': 0}
         try:
@@ -3829,7 +3842,7 @@ class StagingDeadlineFixture:
         except Exception as exc:
             # The Unref was sent and GC observed, but RELEASED is not durable:
             # never left as HELD, never re-sent.
-            self._keep_held('UNKNOWN_PARTIAL', str(exc)); self._teardown(reap=False)
+            self._keep_held('UNKNOWN_PARTIAL', str(exc), message['events']); self._teardown(reap=False)
             error = Refused('PREP_UNKNOWN_PARTIAL'); error.fixture = self; raise error
         self._teardown(reap=False); self._state = 'RELEASED'
         return _copy_json({'status': 'RELEASED', 'record': receipt, 'observed': observed})
