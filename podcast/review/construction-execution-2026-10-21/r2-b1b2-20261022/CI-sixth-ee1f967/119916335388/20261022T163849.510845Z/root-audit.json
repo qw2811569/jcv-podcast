@@ -1,0 +1,39 @@
+{
+  "at": "2026-10-22T16:38:55.657818+00:00",
+  "status": "PASS_ACTUAL_JOB_CHECKOUT_TREE_CONSUMER",
+  "jobId": 119916335388,
+  "runId": 39805166224,
+  "attempt": 1,
+  "name": "bug45",
+  "head": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+  "tree": "0240d39c147d5af62b3932a96d60eb41e0b1a966",
+  "checkoutHead": "26a67a46063766576d7c9188263c12e58fb5c12f",
+  "runnerId": 117,
+  "runnerName": "jcv-ci-1-p3",
+  "rows": 7721,
+  "bytes": 841294266,
+  "rawLogSha256": "94472f3e149c2dd9e94ffd19c2a2562580fff61dccd43a9779701d872038fc12",
+  "files": {
+    "checkout.json": {
+      "bytes": 353,
+      "sha256": "2e5247f311b7280ef68a3f7f38642f4b9ebdd07af7bfac37bb6fc52c257c155b"
+    },
+    "job.json": {
+      "bytes": 3125,
+      "sha256": "5fd2819d64d257e4fb5c0347695d092be918d1c8c52dabd877a9a9336ce08875"
+    },
+    "job.log": {
+      "bytes": 2524882,
+      "sha256": "94472f3e149c2dd9e94ffd19c2a2562580fff61dccd43a9779701d872038fc12"
+    },
+    "run.json": {
+      "bytes": 13285,
+      "sha256": "293ba8c464850a5586741791afcf3b19b9d9fa7a8cfc6771a0f50ef2549558b7"
+    },
+    "tree.json": {
+      "bytes": 2461695,
+      "sha256": "4b43105a8084662ebdb76a50dee8688215421f0fb13361d86b2bc660fb9918e4"
+    }
+  },
+  "scope": "one actual CI job and accepted G1 raw-log consumer; whole four-job CI and native release pending"
+}
