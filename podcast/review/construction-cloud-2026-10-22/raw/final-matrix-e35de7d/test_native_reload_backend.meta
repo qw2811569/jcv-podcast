@@ -1,0 +1,7 @@
+argv: setpriv --reuid=1001 --regid=1002 --clear-groups env -i PATH=/opt/node22/bin:/usr/bin:/bin HOME=/home/p3owner LANG=C.UTF-8 /usr/bin/python3 -I -B /srv/p3/final-e35de7d/scripts/friday-operator/test_native_reload_backend.py
+cwd: /tmp
+start: 2026-10-22T09:11:54.275114963Z
+testSha256: dab370c8a8ba84ac905bb51c5620c9883def2693d57f06c6d27c65f98772d325
+end: 2026-10-22T09:12:05.173950985Z
+exit: 0
+logSha256: 8d9359a2e012fcaeb568fde6013b82d1544418de405a142f41e0e4a123e9b094
