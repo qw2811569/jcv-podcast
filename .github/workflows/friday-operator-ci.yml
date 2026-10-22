@@ -32,7 +32,7 @@ permissions:
 jobs:
   friday-operator:
     runs-on: [self-hosted, jcv-ci-1, jcv-podcast]
-    timeout-minutes: 50
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
         with:

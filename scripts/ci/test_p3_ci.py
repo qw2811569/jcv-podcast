@@ -44,8 +44,10 @@ class Admission(unittest.TestCase):
    self.assertFalse((pathlib.Path(root)/'wake-stop.json').exists())
  def test_runner_hard_deadline_covers_workflow_and_cleanup(self):
   import re
-  workflow=(BASE.parent.parent/'.github/workflows/podcast-ci.yml').read_text()
-  workflow_minutes=int(re.search(r'^    timeout-minutes: (\d+)$',workflow,re.M).group(1))
+  workflows=[(BASE.parent.parent/'.github/workflows'/name).read_text()
+             for name in ('podcast-ci.yml','friday-operator-ci.yml')]
+  workflow_minutes=max(int(minutes) for workflow in workflows
+                       for minutes in re.findall(r'^    timeout-minutes: (\d+)$',workflow,re.M))
   unit=(BASE/'jcv-p3-ci-runner.service').read_text()
   runtime_minutes=int(re.search(r'^RuntimeMaxSec=(\d+)min$',unit,re.M).group(1))
   self.assertGreaterEqual(runtime_minutes,workflow_minutes+5,'runner must allow the full GitHub deadline and cleanup')

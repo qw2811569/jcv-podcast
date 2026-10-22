@@ -758,7 +758,7 @@ def _workflow_jobs(raw, contracts):
         body = text[start:end]
         _need(not re.search(r"(?m)^\s{4}(?:if|continue-on-error):", body), contracts,
               "CI_WORKFLOW_BYPASS")
-        timeout = "50" if name == "friday-operator" else "45"
+        timeout = "45"  # The loaded 50-minute runner retains five minutes for cleanup.
         _need(name not in REQUIRED_JOBS or
               re.search(r"(?m)^    timeout-minutes:\s*" + timeout + r"\s*$", body) is not None,
               contracts, "CI_WORKFLOW_TIMEOUT")

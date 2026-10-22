@@ -710,11 +710,11 @@ class CompleteValidatorTests(unittest.TestCase):
         self.rows[1] = self.row(".github/workflows/friday-operator-ci.yml", raw)
         self.source["rows"] = self.rows
 
-    def test_f4_policy_requires_all_fifteen_native_commands_and_operator_timeout_50(self):
+    def test_f4_policy_requires_all_fifteen_native_commands_and_operator_timeout_45(self):
         self.assertEqual({c for c in trust.REQUIRED_COMMANDS if "/test_native_" in c},
                          {"python3 -I -B scripts/friday-operator/test_native_%s.py" % n for n in NATIVE_CI_SUITES})
         raw = self.workflows[1]
-        self.assertIn(b"timeout-minutes: 50", raw)          # the cherry-picked root workflow itself
+        self.assertIn(b"timeout-minutes: 45", raw)          # five minutes remain in the 50-minute runner
         for name in NATIVE_CI_SUITES[6:]:
             self.assertIn(("run: python3 -I -B scripts/friday-operator/test_native_%s.py" % name).encode(), raw)
         self.verify_ci(self.ci_fixture())
@@ -757,9 +757,9 @@ class CompleteValidatorTests(unittest.TestCase):
         original = self.workflows[1]
         podcast = self.workflows[0]
         variants = {
-            "operator 20 (pre-A4 workflow)": (1, original.replace(b"timeout-minutes: 50", b"timeout-minutes: 20")),
-            "operator 49": (1, original.replace(b"timeout-minutes: 50", b"timeout-minutes: 49")),
-            "operator 45": (1, original.replace(b"timeout-minutes: 50", b"timeout-minutes: 45")),
+            "operator 20 (pre-A4 workflow)": (1, original.replace(b"timeout-minutes: 45", b"timeout-minutes: 20")),
+            "operator 49": (1, original.replace(b"timeout-minutes: 45", b"timeout-minutes: 49")),
+            "operator 50 (no cleanup reserve)": (1, original.replace(b"timeout-minutes: 45", b"timeout-minutes: 50")),
             "other job 50": (0, podcast.replace(b"timeout-minutes: 45", b"timeout-minutes: 50", 1)),
         }
         for label, (index, raw) in variants.items():
