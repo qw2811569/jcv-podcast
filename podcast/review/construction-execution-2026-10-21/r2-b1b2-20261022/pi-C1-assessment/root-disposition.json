@@ -1,0 +1,22 @@
+{
+  "status": "SOURCE_ASSESSMENT_ACCEPTED_AS_LIMITED_FINDINGS",
+  "reportSha256": "1d91ef64b22a013c0eb9a0a2ad93e0eaf2e6e1544bc682612803b1762a8c6acb",
+  "rootVerifiedSource": [
+    {
+      "path": "native_systemd._canonical_observation",
+      "finding": "NoSuchUnit plus known non-template fragment currently refuses UNIT_NOT_LOADED"
+    },
+    {
+      "path": "native_systemd._validate_observer_proof",
+      "finding": "not-found row environment key causes CHILD_FAILURE"
+    }
+  ],
+  "independentStubBugActuallyReproduced": true,
+  "stubEvidence": "../observer-stub-before.json",
+  "ownerSemanticQuestionPending": true,
+  "formalBaselineNotObserved": true,
+  "devBootstrapAndHostConfigAbsent": true,
+  "formalBaselineValidityNotInferred": true,
+  "B1B2WorkContinues": true,
+  "fullNativeAccepted": false
+}

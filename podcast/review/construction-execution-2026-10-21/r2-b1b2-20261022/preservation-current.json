@@ -1,0 +1,29 @@
+{
+  "original23Exact": {
+    "AGENTS.md": true,
+    "CLAUDE.md": true,
+    "README.md": true,
+    "deploy/vm-runtime-manifest.json": true,
+    "podcast/data/industry-map-series-state.json": true,
+    "podcast/data/shared-research/latest.json": true,
+    "podcast/data/shared-research/publish-receipt.json": true,
+    "podcast/data/strategy-evaluation/a3-a2-issuance-cache.json": true,
+    "podcast/data/strategy-evaluation/issuance-cache.json": true,
+    "podcast/data/strategy-evaluation/strategy-evaluation-report.json": true,
+    "podcast/editorial-method.md": true,
+    "podcast/ep-planning-checklist.md": true,
+    "podcast/episode-registry.json": true,
+    "podcast/holdings-disclosure-ledger.json": true,
+    "podcast/review/imap-ep63-wiring-2026-10-13/p4-answers-20261013.md": true,
+    "podcast/tools/asr-fixes.json": true,
+    "podcast/tools/gen-sector-card.mjs": true,
+    "podcast/tools/run-podcast-delivery-job.mjs": true,
+    "podcast/wednesday-artifact.md": true,
+    "podcast/\u6bcf\u9031\u5c0d\u5e33\u55ae.html": true,
+    "podcast/\u7522\u696d\u5730\u5716/assets/industry-data.generated.js": true,
+    "podcast/\u7522\u696d\u5730\u5716/sources/source-packet.generated.md": true,
+    "podcast/review/formal-cutover-2026-10-15/bugfix-operator-decision.md": true
+  },
+  "allExact": true,
+  "mainHead": "0fc991e5bb5d517f790adc12b54345b51a86b205"
+}

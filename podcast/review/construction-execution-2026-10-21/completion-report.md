@@ -4,6 +4,9 @@
 **10/22 本人要求繼續完成，整體施工已恢復；以下前輪「封存」僅記錄當包退件，不是整體停工。** 主責先前把單包輪次限制當整體停止條件，已更正。原 B1／B2 在同 consumer／helper 注入點重跑仍真 RED，並未撤回既有反例或放寬驗收。[本次工單](r2-b1b2-20261022/work-order.md)、[修正前原件](r2-b1b2-20261022/before-counterexamples.json)。
 
 同一 Claude 真雲端 session 已接受續作，API 實際 `running`／`anthropic_cloud`，工作分支 `claude/p3-r2-b1b2-uz7ct5`；負責補 root 對有效 referenceSpec 的副作用前授權與 Unref 緊前期限檢查。root 做同注入點驗證，Pi 審 exact diff；另平行查明 full-native C1／PROPS12／loaded pins 的最小可行路徑。[派工原件](r2-b1b2-20261022/claude-dispatch.json)、[執行狀態](r2-b1b2-20261022/claude-cloud-running.json)。SOURCE28／Capture／Permit／原baseline／FD／activation裁示保持；目前尚未驗收新修正、未合 main/M2／未部署，持續推進原有完成線。
+checkpoint `778dc54` 已取入隔離 WIP 並推送 `d06109f`。root 同點 B1 錯目標反例及 B2 GC／non-GC 期限反例全轉綠：第一個錯誤 Ref／Unref 前拒絕；原 foreign-runtime 仍 durable file outcome seq9、root HELD prefix replay／zeroIO18、foreign bytes/inode exact、後續 manager calls=[]。adapter25／transaction31／reference pure17通過；原 full apply→COMMITTED→fresh restore→RESTORED 單正例80.220秒通、原斷言保持。這是 checkpoint 窄驗證，不代 final consumer 矩陣或 Pi source 接受。[同點反例](r2-b1b2-20261022/checkpoint-1-counterexamples.json)、[原保護](r2-b1b2-20261022/T1-final-unit-boundary.json)、[完整正例](r2-b1b2-20261022/checkpoint-full-positive.json)。
+
+Pi 已回收 [C1可行性審核](r2-b1b2-20261022/pi-C1-assessment/C1-assessment.md)：file-only 後 GetUnit NoSuchUnit 的缺席標記語意已向本人提出單一裁示，尚未收到回答，沒有當成默許。另個 not-found stub 被誤列 Environment 而 CHILD_FAILURE 的 source bug，root 已真重現並獨立交 Claude 窄修；不是新 schema 或政策需求。[E1 工單](r2-b1b2-20261022/E1-work-order.md)、[原反例](r2-b1b2-20261022/observer-stub-before.json)。其餘工程／測試仍持續；正式 baseline 尚未觀察，不能宣稱無效。
 <!-- R2-B1B2-RESUME-20261022-END -->
 
 <!-- R2-COMPLETION-20261022-BEGIN -->
