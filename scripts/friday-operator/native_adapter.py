@@ -106,6 +106,8 @@ def closed_apply_table(plan):
     return tuple(copy.deepcopy(rows))
 
 def _cause(outcome): return {'sequence':outcome['sequence'],'intentSha256':outcome['intentSha256']}
+_ACQUIRE_KINDS=('guard-reference-acquire','unit-reference-acquire','restore-reference-acquire')
+_REFERENCE_KINDS=_ACQUIRE_KINDS+('unit-reference-release','guard-reference-release','restore-reference-release')
 
 def closed_restore_table(history, proven=()):
     """Root-derived complete restore table from authenticated immutable history.
@@ -266,8 +268,10 @@ class _Boundary:
     exact root row AND the durable sealed INTENT; ``accept`` authenticates the
     single outcome before the cursor (and so the next mutation) can advance.
     """
-    def __init__(self,session,rows=None,expected=None,phase=None,transaction=None):
+    def __init__(self,session,rows=None,expected=None,phase=None,transaction=None,history=None):
         self.session=session
+        # Authenticated immutable apply history (restore legs only).
+        self._history=copy.deepcopy(history['outcomes']) if history is not None else None
         self._rows=(rows if callable(rows) or rows is None else
                     (lambda _proven,frozen=tuple(copy.deepcopy(tuple(rows))):frozen))
         self._expected,self._phase=expected,copy.deepcopy(phase)
@@ -297,7 +301,90 @@ class _Boundary:
         # The object handed to root must be the durably sealed one itself.
         sealed=self.session.backend.read_intent({'id':self._transaction},intent['sequence'],intent['intentSha256'])
         need(_freeze(sealed)==_freeze(intent),'SEALED_INTENT_BINDING_INVALID')
+        if kind in _REFERENCE_KINDS:
+            # The sealed referenceSpec is what actually selects target, Ref vs
+            # Unref, leg, pairing and GC.  Root re-derives it on its own and
+            # refuses before the first manager call unless it matches exactly.
+            spec=((intent.get('authority') or {}).get('desired') or {}).get('referenceSpec')
+            need(type(spec) is dict and
+                 _freeze(spec)==_freeze(self._reference_authority(expected,spec)),'REFERENCE_AUTHORITY_INVALID')
         self._pending=(intent['sequence'],intent['intentSha256'])
+    def _reference_authority(self,action,sealed):
+        """Root's independent effective binding for one reference row.
+
+        Inputs are only root state: the frozen expected Capture, the outcomes
+        root itself accepted in this leg, the authenticated apply history (for
+        restore), the approved release unit refs and the pinned helper's pure
+        policy.  The backend's own spec derivation is never consulted; the
+        sealed text is used only after its bytes match the approved digest.
+        """
+        helper=_contracts().native_systemd
+        need(helper is not None,'REFERENCE_AUTHORITY_INVALID')
+        kind=action['kind']; unit=action.get('unit'); restore=kind.startswith('restore-')
+        doc=capture_document(self._expected); props=doc['private_observations']['unitProperties']
+        new_unit='jcv-podcast-'+_operator.DEADLINE+'.timer'
+        role=action.get('role') if restore else ('unit' if kind.startswith('unit-') else 'guard')
+        need(type(unit) is str and type(props.get(unit)) is dict and role in ('guard','unit') and
+             (role!='unit' or unit==new_unit) and (restore or self._history is None),'REFERENCE_AUTHORITY_INVALID')
+        ledger=list(self._history or [])+list(self._proven); opened={}
+        for x in ledger:
+            if x['kind'] in _ACQUIRE_KINDS:
+                need(x['proof'].get('unit') not in opened,'REFERENCE_AUTHORITY_INVALID')
+                opened[x['proof']['unit']]=x
+            elif x['kind'] in _REFERENCE_KINDS:
+                u=x['proof'].get('unit')
+                need(u in opened and x['proof'].get('acquire')==_cause(opened[u]),'REFERENCE_AUTHORITY_INVALID')
+                del opened[u]
+        spec={'kind':kind,'unit':unit,'leg':('restore-' if restore else 'apply-')+role,
+              'before':copy.deepcopy(props[unit]),'after':copy.deepcopy(props[unit]),'policy':None,'gc':False,
+              'acquire':None,'sourceSha256':_sha(helper._source_bytes())}
+        if kind in _ACQUIRE_KINDS:
+            need(unit not in opened,'REFERENCE_AUTHORITY_INVALID')
+            if kind=='guard-reference-acquire':
+                found=[x for x in self._proven if x['kind']=='guard-acquire']
+                need(len(found)==1,'REFERENCE_AUTHORITY_INVALID'); spec['causes']=[_cause(found[0])]
+            elif kind=='unit-reference-acquire':
+                need(props[unit]==helper._MISSING_TIMER and _operator.DEADLINE not in doc['snapshot']['timers'],
+                     'REFERENCE_AUTHORITY_INVALID')
+                directory=Path(self.session.config['unitInstallDir']); path=str(directory/unit)
+                last=self._proven[-1] if self._proven else {}
+                need(last.get('kind')=='unit' and last['proof'].get('creates') is True and
+                     last['proof'].get('file',{}).get('path')==path,'REFERENCE_AUTHORITY_INVALID')
+                row=doc['private_catalog'].get('unit:'+path); ref=self.session.release['unitRefs'][unit]
+                text=((sealed.get('policy') or {}).get('unit_file') or {}).get('text')
+                need(type(row) is dict and row.get('type')=='file' and row.get('sha256')==ref['sha256'] and
+                     row.get('bytes')==ref['bytes'] and type(text) is str and
+                     _sha(text.encode('utf-8'))==ref['sha256'] and len(text.encode('utf-8'))==ref['bytes'],
+                     'REFERENCE_AUTHORITY_INVALID')
+                prefix='unit:'+str(directory)
+                files={k[len(prefix)+1:] if k!=prefix else '':copy.deepcopy(v) for k,v in doc['private_catalog'].items()
+                       if (k==prefix or k.startswith(prefix+'/')) and v.get('type')!='ABSENT'}
+                policy={'unit_install_dir':str(directory),'unit_file':{'row':copy.deepcopy(row),'text':text},'file_state':files}
+                spec.update(policy=policy,after=helper._unit_load_policy(props[unit],unit=unit,operation='LoadUnit',**policy),
+                            causes=[_cause(last)])
+        else:
+            need(unit in opened,'REFERENCE_AUTHORITY_INVALID')
+            acquire=opened[unit]; leg=acquire['proof'].get('leg')
+            need(leg in ('apply-'+role,'restore-'+role) and (restore or leg=='apply-'+role),'REFERENCE_AUTHORITY_INVALID')
+            spec['acquire']=_cause(acquire)
+            spec['gc']=restore and role=='unit'
+            if spec['gc']: spec['after']=copy.deepcopy(helper._MISSING_TIMER)
+            if not restore: spec['causes']=[_cause(acquire)]
+            else:
+                # A fresh-leg release names its own restore acquire first; a
+                # same-process release pairs the still-open apply acquire.
+                legs=action.get('leg')
+                need(type(legs) is list and (legs[:1]==[_cause(acquire)] if leg.startswith('restore-')
+                     else _cause(acquire) in action.get('causes',[])),'REFERENCE_AUTHORITY_INVALID')
+        if restore:
+            if kind=='restore-reference-acquire':
+                # Fresh holder only after the prior apply holder's proven release.
+                released=[x for x in (self._history or []) if x['kind'] in ('guard-reference-release','unit-reference-release')
+                          and x['proof'].get('unit')==unit]
+                need(len(released)==1 and _cause(released[0]) in action.get('causes',[]) and action.get('leg')==[],
+                     'REFERENCE_AUTHORITY_INVALID')
+            spec['causes']=copy.deepcopy(action.get('causes'))
+        return spec
     def accept(self,tx,result):
         need(type(tx) is dict and tx.get('id')==self._transaction and self._pending is not None and
              type(result) is dict and type(result.get('outcomes')) is list and len(result['outcomes'])==1,
@@ -470,7 +557,7 @@ class NativeSession:
 
     def _restore_boundary(self, transaction, history):
         return _Boundary(self,lambda proven:closed_restore_table(history,proven),
-                         history['expected'],history['phase'],transaction)
+                         history['expected'],history['phase'],transaction,history)
 
     def _finish_restore(self, transaction, history, result, permit, lease, boundary=None):
         if (result.get('status') == 'HELD_REQUIRES_OWNER' and not result.get('outcomes') and

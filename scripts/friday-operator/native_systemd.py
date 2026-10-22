@@ -2011,6 +2011,9 @@ def _reference_release(bus, ready, unit, value, timeout):
     bus.drain();jobs.check_jobs(bus.jobs());bus.drain()
     if value['gc']:
         bus.removed.clear()
+    # The synchronous manager reads above can outlast the authority: re-check
+    # immediately before the single own Unref (mirrors the acquire path).
+    _deadline_check(value['deadline'])
     cookie=bus.unref(unit)
     removed=None;gone=0;after=None;refs_after=None
     if value['gc']:
