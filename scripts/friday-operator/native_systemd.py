@@ -2404,7 +2404,10 @@ def _canonical_observation(bus, configured):
             continue
         if name in loaded_paths and loaded_paths[name] != path:
             _fail("SYSTEMD_OBSERVER_INVALID")
-        rows[name] = row; environments[name] = env
+        rows[name] = row
+        # A held not-found stub keeps its typed row; only an actually-read
+        # loaded object contributes Environment (the validator's contract).
+        if row["LoadState"] == "loaded": environments[name] = env
     if bus.manager_owner() != owner: _fail("SYSTEMD_OWNER_CHANGED")
     return {"schema": "friday-native-owner-observer/v1", "owner": owner,
             "units": rows, "environment": environments,

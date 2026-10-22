@@ -188,6 +188,37 @@ cd /tmp && setpriv --reuid=1001 --regid=1002 --clear-groups env -i PATH=/usr/bin
 - **`test_native_transaction.test_10_node_observes_native_marker_busy`**：容器沒有 Node（`FileNotFoundError: 'node'`），未安裝。
 - **真 manager 行為**：全 native C1、PROPS12 等值、loaded Environment pins、approved baseline、真 GC 因果與 no-ABA，都只在 synthetic manager 上覆蓋，仍是後續獨立 gate。
 
-## 6. E1（獨立 commit，結果見下節）
+## 6. E1：held not-found stub 的 observer consumer 修正（獨立 commit）
 
-見本檔 §7。它在 B1／B2 commit 之後，另以一個小 commit 加入。
+B1/B2 報告 commit 為 `b480fa121b74085b205faa0987b692544f6e4dba`（tree `071c9692d213b3c1d24978ad0ff60a05d3be6a67`）；Root/Pi 對該 SHA 回覆 ACCEPT_NARROW_B1_B2。E1 為其後另一個 commit。
+
+**缺陷。** 一個被 RefUnit 持有、但沒有 fragment 的 timer，GetUnit 仍有 object，typed Properties.Get 讀到 `LoadState=not-found`。舊 `_canonical_observation` 對每個實讀 row 都放入 `environment[name]=[]`。parent `_validate_observer_proof` 只接受 loaded row 的 environment，所以完整 observation 一律被拒為 `CHILD_FAILURE`。
+
+**修正**（只改 `native_systemd.py::_canonical_observation`）：
+- 只有實讀且 `LoadState == "loaded"` 的 row 才放入 environment；
+- not-found stub 保留原本實讀的 typed properties；
+- 不補造 loaded pins，不放寬 parent validator，不改 coverage；
+- known-fragment＋NoSuchUnit 的 `UNIT_NOT_LOADED` 拒絕不變；
+- 不碰 NoSuchUnit／canonical sentinel 語意（當時待 owner 裁示）。
+
+原始反例 `observer-stub-before.json` 不在本 repo 這個 checkout，由 root 保存；本 commit 不刪不改任何證據檔。
+
+**新增 consumer 測試**（`test_native_owner_observer.py`，synthetic bus）：
+- `test_held_not_found_stub_passes_full_observation_and_validator`：
+  - held not-found timer stub 走完整 `_canonical_observation`，再進 `_validate_observer_proof` 通過；
+  - stub 保留實讀 InvocationID 等 typed 欄位，且不在 environment；
+  - loaded service 的 Environment pins 原樣不變，loaded timer 仍是 `[]`；
+  - manager mutation calls（Load/Ref/Unref/Start/Stop）= `[]`。
+- `test_forged_not_found_row_with_environment_is_still_refused`：not-found row 被偽造出 environment 時，validator 仍 `CHILD_FAILURE`。
+
+**RED → GREEN。**
+- 在 b480fa1 的 `native_systemd.py` 上跑新測試檔：`FAILED (failures=1)`，stub 出現在 environment。
+- E1 source：`Ran 13 tests … OK`，`SYNTHETIC_BUS_ONLY tests=13 failures=0 errors=0 skipped=0`，exit 0。
+- E1 source SHA256：
+  - `native_systemd.py` `67f72bcf009f0b7ce89289fa78c1c072e324fc700f48a97d03a06690ab02e5a2`；`test_native_owner_observer.py` `296dbe2af1e538e5cd774d2962d8a9d9693ab60846e0a9f6e9fcddef8c5252e1`
+  - `native_adapter.py`、`native_transaction.py` 與 B1/B2 相同。
+
+**E1 source 上的完整 matrix。** 同 §4 指令，同時跑全部 20 個 suite，跑前後 `native_systemd.py` SHA 一致（SOURCE_STABLE）。
+- 結果與 §4 相同，唯一差異是 owner_observer 由 11 個變為 13 個 OK。
+- typed 38 OK（595.944s）。
+- 仍只有 §5 的四個環境失敗（NativePrivate ×3、Node ×1），0 skip。
