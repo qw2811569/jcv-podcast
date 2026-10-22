@@ -1,0 +1,6 @@
+Traceback (most recent call last):
+  File "/srv/p3/piprobe/F1-Pi-candidate-counterexamples.py", line 20, in <module>
+    assert all(source[k] for k in ('liveCommittedExact','closureExact','observedIndexLiveExact')), source
+           ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: {'closureExact': False, 'exports': 9, 'liveCommittedExact': False, 'manifest': 'a0c4c2f2665fdb9ddf4d69c185c3c45a6a1292986661ac12d4aeb95143ba7d3c', 'observedIndexLiveExact': False, 'pins': 1, 'sourceDigest': '7088fb1e081a5e467543512520d79a6a065c15a98a36151b499d410c6147132a'}
+exit=1

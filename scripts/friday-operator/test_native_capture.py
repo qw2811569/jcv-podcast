@@ -32,8 +32,9 @@ capture_mod = load("native_capture_under_test", HERE / "native_capture.py")
 collector = load("capture_collector_contract", HERE / "source/friday-r14-collector/native_collector.py")
 guard = load("capture_guard_contract", HERE / "source/friday-r15-bridge/capture_guard.py")
 native_systemd = load("capture_native_systemd_contract", HERE / "native_systemd.py")
+operator = load("capture_operator_contract", HERE / "source/friday-r13-operator/friday_operator.py")
 contracts = types.SimpleNamespace(Capture=collector.Capture, Refused=collector.Refused,
-                                  collector=collector, guard=guard,
+                                  collector=collector, guard=guard, operator=operator,
                                   native_systemd=native_systemd)
 
 H40 = "a" * 40
@@ -815,6 +816,127 @@ class NativeCaptureTests(unittest.TestCase):
                     mock.patch.stopall()
                 self.assertEqual(self.product_state(host), before)
                 self.assertFalse(os.path.lexists(host.vault/"candidates"/("fb-" + "00"*16 + ".sidecar.json")))
+
+    # ---- Pi F1 REVISE (review 5011a6b2…): R2 type drift, R3 busy, R4 provenance ----
+    def test_r2_pinned_git_symlink_vs_live_regular_is_source_type_drift(self):
+        # Pi/root exact counterexample: HEAD/index pin is a 120000 symlink whose
+        # link bytes equal the live regular file's bytes.
+        with self.candidate_host() as host:
+            runtime = host.repo/"runtime.py"
+            runtime.unlink(); runtime.symlink_to("one\n")
+            host.git("add", "runtime.py"); host.git("commit", "-qm", "symlink source")
+            target = copy.deepcopy(host.target)
+            target["target"] = {"head": host.git("rev-parse", "HEAD"), "tree": host.git("rev-parse", "HEAD^{tree}")}
+            runtime.unlink(); runtime.write_bytes(b"one\n"); runtime.chmod(0o644)
+            got = capture_mod.collect_candidate(dict(host.cfg), contracts, target)
+            source = got["document"]["snapshot"]["source"]
+            self.assertEqual({source[k] for k in ("liveCommittedExact","closureExact","observedIndexLiveExact")}, {False})
+            self.assertIn("SOURCE_LIVE_CLOSURE_DRIFT", got["document"]["contract_gaps"])
+            self.assertEqual(got["result"], "GAPPED")
+            public = capture_mod.seal_candidate(dict(host.cfg), contracts, target, got, {})
+            side = json.loads((host.vault/"candidates"/(public["candidate"]+".sidecar.json")).read_bytes())
+            self.assertEqual(side["result"], "GAPPED")
+
+    def test_r2_manifest_own_live_type_and_mode_are_bound(self):
+        with self.candidate_host() as host:
+            host.manifest.chmod(0o755)
+            got = capture_mod.collect_candidate(dict(host.cfg), contracts, host.target)
+            self.assertFalse(got["document"]["snapshot"]["source"]["closureExact"])
+            self.assertEqual(got["result"], "GAPPED")
+
+    def busy(self, host, **patches):
+        before = self.product_state(host)
+        R = capture_mod._RealReader
+        with contextlib.ExitStack() as stack:
+            for name, value in patches.items(): stack.enter_context(mock.patch.object(R, name, value))
+            got = capture_mod.collect_candidate(dict(host.cfg), contracts, host.target)
+        public = capture_mod.seal_candidate(dict(host.cfg), contracts, host.target, got, {})
+        self.assertEqual(self.product_state(host), before)
+        self.assertEqual((public["status"], public["captureSha256"]), ("BLOCKED", None))
+        self.assertEqual(sorted(p.name for p in (host.vault/"candidates").iterdir()),
+                         [public["candidate"]+".sidecar.json"])
+        return got
+
+    def test_r3_stable_foreign_writer_cgroup_and_active_service_refuse(self):
+        proc = {"pid":7331,"startTicks":"1","laneProcess":False,"writePathShas":["d"*64],"cgroupSha":"e"*64}
+        with self.candidate_host() as host:            # SYNTHETIC audit spy: four stable successful audits
+            got = self.busy(host, _audit=lambda reader, props: ([dict(proc)], [], {}))
+            self.assertEqual((got["result"], got["reason"]), ("REFUSED", "WRITER_OR_AUDIT_GAP"))
+        with self.candidate_host() as host:
+            got = self.busy(host, _audit=lambda reader, props: ([], [], {"/user.slice/foreign": [7331]}))
+            self.assertEqual(got["reason"], "WRITER_OR_AUDIT_GAP")
+        with self.candidate_host() as host:
+            real_units = capture_mod._RealReader._units
+            def active(reader, catalog, phase=None, baseline=None):
+                props, loaded, timers, services, epoch = real_units(reader, catalog, phase, baseline)
+                services["postclose"] = {**services["postclose"], "active": True, "pid": 4242}
+                return props, loaded, timers, services, epoch
+            got = self.busy(host, _units=active)
+            self.assertEqual(got["reason"], "WAIT_FOR_NATURAL_IDLE")
+            self.assertEqual(host.spy.units, [(None, None), (None, None)])  # read-only observer only
+
+    def test_r3_real_private_flock_on_a_runtime_file_refuses(self):
+        import fcntl
+        with self.candidate_host() as host:
+            lock = host.repo/"podcast/data/persistent.lock"
+            fd = os.open(lock, os.O_RDONLY)
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX)              # REAL kernel lock; proc/cgroup stay a spy
+                got = self.busy(host, _audit=lambda reader, props: ([], contracts.collector.kernel_lock_audit(reader), {}))
+            finally:
+                os.close(fd)
+            self.assertEqual((got["result"], got["reason"]), ("REFUSED", "WRITER_OR_AUDIT_GAP"))
+
+    def test_r4_sealed_sidecar_keeps_witnesses_and_actual_current_tree(self):
+        with self.candidate_host() as host:
+            host.git("checkout", "-q", "--orphan", "prospect"); (host.repo/"prospect-only").write_text("p\n")
+            host.git("add", "prospect-only"); host.git("commit", "-qm", "prospect")
+            prospect = {"head": host.git("rev-parse", "HEAD"), "tree": host.git("rev-parse", "HEAD^{tree}")}
+            host.git("checkout", "-q", "-f", "master"); host.git("clean", "-qfdx", "-e", "podcast/data")
+            target = {**copy.deepcopy(host.target), "witness": [64769, 1234567, 61, 1, 0o100600, 0, 0],
+                      "target": prospect}
+            got = capture_mod.collect_candidate(dict(host.cfg), contracts, target)
+            provenance = {"policy": {"witness": [1, 2, 3]}, "bootstrap": {"witness": [4, 5]}}
+            public = capture_mod.seal_candidate(dict(host.cfg), contracts, target, got, provenance)
+            side = json.loads((host.vault/"candidates"/(public["candidate"]+".sidecar.json")).read_bytes())
+            self.assertEqual(side["input"]["witness"], target["witness"])
+            self.assertEqual(side["provenance"], provenance)
+            self.assertEqual(side["current"]["head"], host.head)
+            self.assertEqual(side["current"]["tree"], host.git("rev-parse", host.head + "^{tree}"))
+            self.assertNotEqual(side["current"]["tree"], prospect["tree"])     # never the prospective tree
+            self.assertEqual(side["current"]["receiptTarget"], prospect["head"])
+            document = json.loads((host.vault/"candidates"/(public["candidate"]+".capture.json")).read_bytes())
+            self.assertEqual(set(document), {"snapshot","private_catalog","contract_gaps","receipt","private_observations"})
+
+    def test_r4_current_tree_is_compared_across_both_samples(self):
+        with self.candidate_host() as host:
+            real_git = capture_mod._RealReader._git; seen = []
+            def git(reader, *args, ok=(0,)):
+                out = real_git(reader, *args, ok=ok)
+                if args[:1] == ("rev-parse",) and args[1].endswith("^{tree}"):
+                    seen.append(True)
+                    if len(seen) == 2: return b"f" * 40 + b"\n"
+                return out
+            with mock.patch.object(capture_mod._RealReader, "_git", git), \
+                 self.assertRaisesRegex(contracts.Refused, "^CAPTURE_RACE$"):
+                capture_mod._RealReader(host.cfg, contracts, {}).read_candidate(host.head)
+
+    def test_q1_namespace_replaced_between_first_write_and_final_walk_is_not_sealed(self):
+        with self.candidate_host() as host:
+            collected = capture_mod.collect_candidate(dict(host.cfg), contracts, host.target)
+            before = self.product_state(host); real_write = capture_mod._exclusive_write; writes = []
+            def write(dirfd, identity, name, raw, c):
+                row = real_write(dirfd, identity, name, raw, c); writes.append(name)
+                if len(writes) == 1:                       # swap the namespace after the capture lands
+                    os.rename(host.vault/"candidates", host.vault/"candidates.moved")
+                    (host.vault/"candidates").mkdir(mode=0o700)
+                return row
+            with mock.patch.object(capture_mod, "_exclusive_write", write), \
+                 self.assertRaisesRegex(contracts.Refused, "^CANDIDATE_SINK_CUSTODY$"):
+                capture_mod.seal_candidate(dict(host.cfg), contracts, host.target, collected, {})
+            self.assertEqual(len(writes), 2)
+            self.assertEqual(list((host.vault/"candidates").iterdir()), [])      # nothing in the live namespace
+            self.assertEqual(self.product_state(host), before)                   # approved baseline intact
 
     def test_audit_gap_is_public_and_clears_both_coverage_claims(self):
         reader=object.__new__(capture_mod._RealReader)

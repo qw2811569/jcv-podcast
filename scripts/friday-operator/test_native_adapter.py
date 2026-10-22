@@ -506,6 +506,35 @@ class EntryTests(unittest.TestCase):
             loader.assert_not_called()
             self.assertEqual(json.loads(output.getvalue())["reason"], "REQUEST_ENVELOPE_SCHEMA")
 
+    def test_verified_closure_injects_read_only_bootstrap_provenance(self):
+        """R4: explicit trusted-closure fixture (root custody replaced); the
+        stub modules only capture what verified_modules gives them."""
+        raws = self.fixture_bundle()
+        for name in e.NATIVE_FILES:
+            raws[name] = b"CAPTURED = _BOOTSTRAP_PROVENANCE\n"
+        manifest = json.loads(raws["NATIVE-SOURCE.json"])
+        manifest["files"] = [{"path": name, "bytes": len(raws[name]), "sha256": e.sha(raws[name])}
+                             for name in sorted(e.NATIVE_FILES)]
+        raws["NATIVE-SOURCE.json"] = json.dumps(manifest).encode()
+        root = e.ARTIFACTS / "fixture"
+        bootstrap = json.dumps({"schema": "friday-native-bootstrap/v1", "artifactRoot": str(root),
+            "files": [{"path": k, "bytes": len(v), "sha256": e.sha(v)} for k, v in sorted(raws.items())]}).encode()
+        files = {str(root / k): v for k, v in raws.items()}; files[str(e.BOOTSTRAP)] = bootstrap
+        witness = {path: (1, index, 0o100644, 0, 0, len(raw), 5, 6) for index, (path, raw) in enumerate(sorted(files.items()))}
+        reader = lambda path, *, trusted=False: (files[str(path)], witness[str(path)])
+        with mock.patch.object(e, "read_regular", reader), \
+             mock.patch.dict(e.__dict__, {"__file__": str(root / "native_entry.py")}):
+            modules = e.verified_modules()
+        captured = modules["native_adapter"].CAPTURED
+        self.assertTrue(all(modules[name].CAPTURED is captured for name in modules))
+        self.assertEqual(dict(captured["bootstrap"]), {"path": str(e.BOOTSTRAP), "rawSha256": e.sha(bootstrap),
+                                                        "witness": witness[str(e.BOOTSTRAP)]})
+        self.assertEqual(captured["artifactRoot"], str(root))
+        self.assertEqual({k: dict(v) for k, v in captured["files"].items()},
+                         {k: {"sha256": e.sha(v), "witness": witness[str(root / k)]} for k, v in raws.items()})
+        with self.assertRaises(TypeError):
+            captured["bootstrap"] = {}                    # read-only to every module
+
     def test_missing_provision_is_public_refusal_without_private_dump(self):
         with tempfile.TemporaryDirectory(prefix="native-missing-") as td:
             root = pathlib.Path(td)
@@ -577,7 +606,13 @@ class FirstBaselineCandidateTests(unittest.TestCase):
             def call(*_a, **_k): raise AssertionError("FORBIDDEN " + name)
             return call
         policy = type("CapturePolicy", (dict,), {})({"vaultRoot": "/v"})
-        policy._private = {"path": "/etc/h", "rawSha256": "1" * 64, "policySha256": "2" * 64}
+        policy._private = {"path": "/etc/h", "rawSha256": "1" * 64, "policySha256": "2" * 64,
+                           "witness": (7, 8, 9, 10, 0o100600, 0, 0)}
+        bundle = {"native_entry.py": b"e", "SOURCE.json": b"s"}
+        boot = {"bootstrap": {"path": "/etc/jcv-podcast/friday-bootstrap.json", "rawSha256": "3" * 64,
+                              "witness": (1, 2, 3, 4, 5, 6, 7, 8)}, "artifactRoot": "/opt/jcv-podcast/friday-operator/a",
+                "files": {name: {"sha256": "4" * 64, "witness": (11, 12)} for name in bundle}}
+        sealed = {}
         trust = types.SimpleNamespace(
             load_capture_host_policy=lambda contracts: calls.append("policy") or policy,
             first_baseline_input=lambda p, contracts: calls.append("input") or {"target": {"head": "a" * 40}},
@@ -587,21 +622,202 @@ class FirstBaselineCandidateTests(unittest.TestCase):
             derive_request=forbidden("derive_request"), TrustedGate=forbidden("TrustedGate"))
         capture = types.SimpleNamespace(
             collect_candidate=lambda c, contracts, t: calls.append("collect") or {"result": "GAPPED"},
-            seal_candidate=lambda c, contracts, t, col, prov: calls.append(("seal", sorted(prov))) or {"status": "CANDIDATE_UNREVIEWED"},
+            seal_candidate=lambda c, contracts, t, col, prov: calls.append(("seal", sorted(prov))) or
+                sealed.update(prov) or {"status": "CANDIDATE_UNREVIEWED"},
             NativeCapture=forbidden("NativeCapture"))
         transaction = types.SimpleNamespace(NativeBackend=forbidden("NativeBackend"))
         modules = {"native_trust": trust, "native_capture": capture, "native_transaction": transaction,
                    "native_systemd": types.SimpleNamespace()}
         with mock.patch.object(n, "_PINNED_NATIVE_MODULES", modules, create=True), \
-             mock.patch.object(n, "_BOOTSTRAP_RECHECK", lambda: calls.append("bootstrap"), create=True):
-            result = n.first_baseline_candidate(json.dumps(self.ENVELOPE).encode())
+             mock.patch.object(n, "_BOOTSTRAP_RECHECK", lambda: calls.append("bootstrap"), create=True), \
+             mock.patch.object(n, "_VERIFIED_BUNDLE", bundle, create=True):
+            with mock.patch.object(n, "_BOOTSTRAP_PROVENANCE", None, create=True), \
+                 self.assertRaisesRegex(n.Refused, "^BOOTSTRAP_PROVENANCE_REQUIRED$"):
+                n.first_baseline_candidate(json.dumps(self.ENVELOPE).encode())
+            self.assertEqual(calls, ["bootstrap"]); calls.clear()   # refused before any policy read
+            with mock.patch.object(n, "_BOOTSTRAP_PROVENANCE", {**boot, "files": {}}, create=True), \
+                 self.assertRaisesRegex(n.Refused, "^BOOTSTRAP_PROVENANCE_REQUIRED$"):
+                n.first_baseline_candidate(json.dumps(self.ENVELOPE).encode())
+            calls.clear()
+            with mock.patch.object(n, "_BOOTSTRAP_PROVENANCE", boot, create=True):
+                result = n.first_baseline_candidate(json.dumps(self.ENVELOPE).encode())
             with self.assertRaisesRegex(n.Refused, "CANDIDATE_ENVELOPE_SCHEMA"):
                 n.first_baseline_candidate(json.dumps({**self.ENVELOPE, "x": 1}).encode())
             with self.assertRaisesRegex(n.Refused, "CANDIDATE_NOT_A_RELEASE"):
                 n.host_session("__FIRST_BASELINE_CANDIDATE__", b"{}", "inspect")
         self.assertEqual(result, {"status": "CANDIDATE_UNREVIEWED"})
         self.assertEqual(calls, ["bootstrap", "policy", "input", "collect", "bootstrap", "recheck-policy",
-                                 "recheck-input", ("seal", ["closureSha256", "envelopeSha256", "policy"])])
+                                 "recheck-input", ("seal", ["bootstrap", "closureSha256", "envelopeSha256", "policy"])])
+        # R4: the acquired custody witnesses reach the sealed provenance as-is.
+        self.assertEqual(sealed["policy"]["witness"], list(policy._private["witness"]))
+        self.assertEqual(sealed["bootstrap"]["witness"], list(boot["bootstrap"]["witness"]))
+        self.assertEqual({k: v["witness"] for k, v in sealed["bootstrap"]["files"].items()},
+                         {k: [11, 12] for k in bundle})
+        self.assertEqual(sealed["bootstrap"]["artifactRoot"], boot["artifactRoot"])
+
+
+class FirstBaselineEndToEndTests(unittest.TestCase):
+    """Q2: real adapter -> trust.load_capture_host_policy -> first_baseline_input
+    -> capture.collect_candidate -> seal_candidate on a private real Git/FS
+    fixture with the canonical contracts.  SYNTHETIC edges, declared: root file
+    custody (fixture UID), the verified bootstrap closure fixture, host metadata/
+    peer/audit and the manager bus.  The composition methods are NOT mocked."""
+
+    def setUp(self):
+        import pwd, stat as stat_mod
+        self.stat = stat_mod
+        self.tmp = tempfile.TemporaryDirectory(dir="/tmp"); self.addCleanup(self.tmp.cleanup)
+        root = pathlib.Path(self.tmp.name); self.root = root
+        repo = root / "repo"; repo.mkdir(); home = root / "home"; home.mkdir()
+        def git(*args):
+            return subprocess.check_output(("git", "-c", "user.name=t", "-c", "user.email=t@e.invalid", *args),
+                                           cwd=repo).decode().strip()
+        git("init", "-q"); git("remote", "add", "origin", "fixture")
+        (repo / "deploy").mkdir(); (repo / "podcast/data").mkdir(parents=True)
+        protected = {}
+        for i in range(6):
+            raw = ("p%d" % i).encode(); (repo / ("protected-%d" % i)).write_bytes(raw)
+            protected["protected-%d" % i] = hashlib.sha256(raw).hexdigest()
+        (repo / "runtime.py").write_bytes(b"one\n"); (repo / "podcast/data/state.json").write_text("{}\n")
+        (repo / "deploy/vm-runtime-manifest.json").write_text(json.dumps({"files": [{"path": "runtime.py",
+            "sha256": hashlib.sha256(b"one\n").hexdigest()}]}) + "\n")
+        git("add", "."); git("commit", "-qm", "one")
+        self.head, self.tree, self.git = git("rev-parse", "HEAD"), git("rev-parse", "HEAD^{tree}"), git
+        units = root / "units"; units.mkdir(); (units / "jcv-podcast-postclose.timer").write_text("[Timer]\n")
+        external = root / "external"; external.mkdir()
+        (external / "config.json").write_text("{}\n")
+        (external / "pins.conf").write_text("Environment=PODCAST_VM_MANIFEST_SHA256=" + "b" * 64 + "\n"
+                                            "Environment=PODCAST_VM_CONFIG_SHA256=" + "c" * 64 + "\n")
+        vault = root / "vault"; vault.mkdir(mode=0o700); (vault / "candidates").mkdir(mode=0o700)
+        self.approved = vault / "approved-baseline.json"; self.approved.write_bytes(b'{"approved":true}\n')
+        account = pwd.getpwuid(os.getuid())
+        self.trust, self.capture = load("native_trust"), load("native_capture")
+        T = self.trust
+        self.host = root / "friday-host.json"
+        doc = {"schema": "friday-native-host/v1", "repo": str(repo), "home": str(home),
+               "owner": {"name": account.pw_name, "uid": account.pw_uid, "gid": account.pw_gid},
+               "identity": {"name": "vm", "project": "p", "instanceId": "1"}, "origin": T.P3_ORIGIN,
+               "shared": {"revision": 1, "stateSha256": "a" * 64},
+               "sharedHelper": {"path": "/opt/shared", "bytes": 1, "sha256": "b" * 64},
+               "peerReceipt": {"path": "/var/peer", "bytes": 1, "sha256": "c" * 64}, "peerMaxAgeSec": 60,
+               "unitDirs": [str(units)], "unitInstallDir": str(units), "pinFile": str(external / "pins.conf"),
+               "configPath": str(external / "config.json"),
+               "producer": {"path": str(repo / "podcast/.tmp/post-close/producer.lock"), "bytes": 0,
+                            "sha256": hashlib.sha256(b"").hexdigest()},
+               "markerPath": str(repo / "podcast/data/.production-tick.lock"), "protected": protected,
+               "aliases": [], "vaultRoot": str(vault), "releaseRefs": {}}
+        self.host.write_text(json.dumps(doc, sort_keys=True))
+        self.input = vault / T.FIRST_BASELINE_INPUT
+        self.input.write_text(json.dumps({"schema": "friday-native-first-baseline-input/v1",
+                                          "target": {"head": self.head, "tree": self.tree}}))
+        self.vault, self.repo, self.reads = vault, repo, []
+        def read_regular(path, _contracts, *, expected=None):     # SYNTHETIC custody: real bytes + real fstat
+            fd = os.open(str(path), os.O_RDONLY | os.O_NOFOLLOW)
+            with os.fdopen(fd, "rb") as stream:
+                raw = stream.read(); st = os.fstat(stream.fileno())
+            self.reads.append(str(path))
+            return raw, (st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_mode, st.st_uid, st.st_gid)
+        props = {"jcv-podcast-postclose.timer": {k: "" for k in n._collector.PROPS}}
+        lanes = n._collector.LANES; self.forbidden = []
+        def units_spy(reader, catalog, phase=None, baseline=None):     # SYNTHETIC non-loading manager reads
+            return (copy.deepcopy(props), {x: {"manifest": "b" * 64, "config": "c" * 64} for x in lanes},
+                    {x: {"enabled": True, "active": False, "lastTrigger": "n/a"} for x in lanes},
+                    {x: {"active": False, "pid": 0, "cgroupPids": [], "invocation": "", "properties": {}}
+                     for x in lanes}, ":1.9")
+        def forbid(name):
+            def call(*_a, **_k): self.forbidden.append(name); raise AssertionError("FORBIDDEN " + name)
+            return call
+        R = self.capture._RealReader
+        self.bundle = {"native_entry.py": b"entry", "SOURCE.json": b"source"}
+        self.boot = {"bootstrap": {"path": "/etc/jcv-podcast/friday-bootstrap.json", "rawSha256": "3" * 64,
+                                   "witness": (1, 2, 3, 4, 5, 6, 7, 8)},
+                     "artifactRoot": "/opt/jcv-podcast/friday-operator/fixture",
+                     "files": {k: {"sha256": hashlib.sha256(v).hexdigest(), "witness": (9, 10)}
+                               for k, v in self.bundle.items()}}
+        transaction = types.SimpleNamespace(NativeBackend=forbid("NativeBackend"))
+        modules = {"native_trust": T, "native_capture": self.capture, "native_transaction": transaction,
+                   "native_systemd": types.SimpleNamespace()}
+        for item in (mock.patch.object(T, "HOST_CONFIG_PATH", str(self.host)),
+                     mock.patch.object(T, "_read_regular", read_regular),
+                     mock.patch.object(T, "_secure_parents", lambda *a, **k: None),
+                     mock.patch.object(T, "_CANDIDATE_OWNER", os.getuid()),
+                     mock.patch.object(T, "_pure_git_preflight", lambda *a: None),   # container /etc/gitconfig lfs
+                     mock.patch.object(T, "verify_release", forbid("verify_release")),
+                     mock.patch.object(T, "TrustedGate", forbid("TrustedGate")),
+                     mock.patch.object(T, "derive_request", forbid("derive_request")),
+                     mock.patch.object(self.capture, "NativeCapture", forbid("NativeCapture")),
+                     mock.patch.object(self.capture, "_SINK_OWNER", os.getuid()),
+                     mock.patch.object(R, "_root", lambda reader: None),
+                     mock.patch.object(R, "_metadata", lambda reader: dict(doc["identity"])),
+                     mock.patch.object(R, "_units", units_spy),
+                     mock.patch.object(R, "_shared_peer", lambda reader: ({"check": "PASS", **doc["shared"]}, [])),
+                     mock.patch.object(R, "_audit", lambda reader, p: ([], [], {})),
+                     mock.patch.object(R, "_ambient_git_configs", lambda reader: ()),
+                     mock.patch.object(n, "_PINNED_NATIVE_MODULES", modules, create=True),
+                     mock.patch.object(n, "_BOOTSTRAP_RECHECK", lambda: None, create=True),
+                     mock.patch.object(n, "_VERIFIED_BUNDLE", self.bundle, create=True),
+                     mock.patch.object(n, "_BOOTSTRAP_PROVENANCE", self.boot, create=True)):
+            item.start(); self.addCleanup(item.stop)
+
+    def witness(self, path):
+        st = os.stat(path)
+        return [st.st_dev, st.st_ino, st.st_size, st.st_mtime_ns, st.st_mode, st.st_uid, st.st_gid]
+
+    def run_candidate(self):
+        return n.first_baseline_candidate(json.dumps(FirstBaselineCandidateTests.ENVELOPE).encode())
+
+    def test_composition_flows_policy_input_capture_and_witnesses_end_to_end(self):
+        approved = (self.approved.read_bytes(), self.approved.stat().st_ino)
+        index = ((self.repo / ".git/index").read_bytes(), (self.repo / ".git/index").stat().st_ino)
+        public = self.run_candidate()
+        self.assertEqual(self.forbidden, [])
+        self.assertEqual((public["status"], public["review"], public["formal"], public["deployAllowed"]),
+                         ("CANDIDATE_UNREVIEWED", "UNREVIEWED", False, False))
+        side = json.loads((self.vault / "candidates" / (public["candidate"] + ".sidecar.json")).read_bytes())
+        capture = json.loads((self.vault / "candidates" / (public["candidate"] + ".capture.json")).read_bytes())
+        self.assertEqual(set(capture), set(n._guard.CAPTURE_KEYS))
+        n.capture_document(capture)                                     # canonical guard accepts it
+        self.assertEqual(capture["receipt"]["evidence"], "NATIVE_READ_ONLY_UNREVIEWED")
+        self.assertEqual(capture["receipt"]["target"], self.head)
+        # R4: the actually acquired witnesses flow unchanged into the sealed sidecar.
+        self.assertEqual(side["input"]["witness"], self.witness(self.input))
+        self.assertEqual(side["provenance"]["policy"]["witness"], self.witness(self.host))
+        self.assertEqual(side["provenance"]["policy"]["rawSha256"], hashlib.sha256(self.host.read_bytes()).hexdigest())
+        self.assertEqual(side["provenance"]["bootstrap"]["witness"], list(self.boot["bootstrap"]["witness"]))
+        self.assertEqual(side["provenance"]["closureSha256"],
+                         n._guard._digest({k: hashlib.sha256(v).hexdigest() for k, v in sorted(self.bundle.items())}))
+        self.assertEqual((side["current"]["head"], side["current"]["tree"]), (self.head, self.tree))
+        self.assertEqual((side["review"], side["approved"]), ("UNREVIEWED", False))
+        self.assertEqual(public["sidecarSha256"],
+            hashlib.sha256((self.vault / "candidates" / (public["candidate"] + ".sidecar.json")).read_bytes()).hexdigest())
+        self.assertNotIn(str(self.repo), json.dumps(public))
+        self.assertEqual((self.approved.read_bytes(), self.approved.stat().st_ino), approved)
+        self.assertEqual(((self.repo / ".git/index").read_bytes(), (self.repo / ".git/index").stat().st_ino), index)
+        self.assertIn(str(self.input), self.reads)
+        self.assertGreaterEqual(self.reads.count(str(self.host)), 2)    # load + recheck before the sink
+
+    def test_input_inode_substitution_with_identical_bytes_is_refused_before_the_sink(self):
+        real_collect = self.capture.collect_candidate
+        def collect(config, contracts, target):
+            result = real_collect(config, contracts, target)
+            raw = self.input.read_bytes(); replacement = self.input.with_name("replacement")
+            replacement.write_bytes(raw); os.replace(replacement, self.input)     # same bytes, new inode
+            return result
+        with mock.patch.object(self.capture, "collect_candidate", collect), \
+             self.assertRaisesRegex(n.Refused, "^FIRST_BASELINE_INPUT_DRIFT$"):
+            self.run_candidate()
+        self.assertEqual(list((self.vault / "candidates").iterdir()), [])
+
+    def test_host_policy_drift_during_acquisition_is_refused_before_the_sink(self):
+        real_collect = self.capture.collect_candidate
+        def collect(config, contracts, target):
+            result = real_collect(config, contracts, target)
+            self.host.write_text(self.host.read_text() + " ")
+            return result
+        with mock.patch.object(self.capture, "collect_candidate", collect), \
+             self.assertRaisesRegex(n.Refused, "^HOST_CONFIG_DRIFT$"):
+            self.run_candidate()
+        self.assertEqual(list((self.vault / "candidates").iterdir()), [])
 
 
 if __name__ == "__main__": unittest.main(verbosity=2)

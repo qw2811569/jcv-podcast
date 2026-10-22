@@ -725,16 +725,22 @@ def first_baseline_candidate(envelope_bytes):
     Permit, WAL, NativeCapture or session; writes only the private sink."""
     need(type(envelope_bytes) is bytes and json.loads(envelope_bytes)==FIRST_BASELINE_ENVELOPE,'CANDIDATE_ENVELOPE_SCHEMA')
     modules=_modules(); contracts=_contracts(); trust=modules['native_trust']; cm=modules['native_capture']
+    bundle=globals().get('_VERIFIED_BUNDLE') or {}; boot=globals().get('_BOOTSTRAP_PROVENANCE')
+    need(boot is not None and set(boot)=={'bootstrap','artifactRoot','files'} and
+         set(boot['files'])==set(bundle),'BOOTSTRAP_PROVENANCE_REQUIRED')
     policy=trust.load_capture_host_policy(contracts=contracts)
     target=trust.first_baseline_input(policy,contracts=contracts)
     collected=cm.collect_candidate(dict(policy),contracts,target)
     _modules()  # verified bootstrap closure unchanged across the acquisition
     trust.recheck_capture_policy(policy,contracts=contracts)
     trust.recheck_first_baseline_input(policy,target,contracts=contracts)
-    bundle=globals().get('_VERIFIED_BUNDLE') or {}
     provenance={'envelopeSha256':_sha(envelope_bytes),
                 'policy':{'path':policy._private['path'],'rawSha256':policy._private['rawSha256'],
-                          'policySha256':policy._private['policySha256']},
+                          'witness':list(policy._private['witness']),'policySha256':policy._private['policySha256']},
+                'bootstrap':{'path':boot['bootstrap']['path'],'rawSha256':boot['bootstrap']['rawSha256'],
+                             'witness':list(boot['bootstrap']['witness']),'artifactRoot':boot['artifactRoot'],
+                             'files':{name:{'sha256':row['sha256'],'witness':list(row['witness'])}
+                                      for name,row in sorted(boot['files'].items())}},
                 'closureSha256':_guard._digest({name:_sha(raw) for name,raw in sorted(bundle.items())})}
     return cm.seal_candidate(dict(policy),contracts,target,collected,provenance)
 def host_session(release_id,plan_bytes,operation='apply',transaction=None):
