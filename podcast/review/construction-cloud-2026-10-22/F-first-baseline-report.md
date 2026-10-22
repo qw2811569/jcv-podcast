@@ -229,3 +229,52 @@
 - **Git preflight。** 本容器的 `/etc/gitconfig` 帶 lfs filter，會被 pure preflight（正確地）拒絕，所以 input 正例只 stub 了這一步；rev-parse／ls-tree 是真的。
 - **未觀察，不推論為壞：** Cloud 真 release 正例、loaded Environment、PROPS12、真 approved baseline、staging。
 - **後續：** root/Pi 與獨立 Claude 審本差分 → root repin → 同 tree CI。
+
+## 7. 446acef → 9c7621d 審查交接（source-only）
+
+**範圍**（`git diff 446acef 9c7621d -- scripts .github`：8 檔，+549／−22）：
+- production 只有 `native_entry.py`（+10）、`native_adapter.py`（+10／−）、`native_capture.py`（+40）、`native_trust.py`（+19）；
+- workflow 為 root 的 `f8c8ebab…` cherry-pick（`dfb7cab`），我沒有自行修改；
+- 其餘是三個測試檔；
+- `native_transaction.py`（B4 `9c4e919e…`）與 `native_systemd.py`（`b05ef68c…`）不變；
+- SOURCE28、Capture、Permit、coverage、approved baseline、FD/inode、activation 不變。
+
+**Commit 對應：**
+- R1：`0e100e1`
+- workflow：`dfb7cab`
+- F4：`9cc0490`
+- R2／R3／R4＋Q1／Q2：`9c7621d`
+
+每一項的 RED（舊 bytes）與 GREEN raw log 都在 `raw/f-first-baseline/{r1-schema,f4-ci-policy,r2-r4-q1-q2}/`。Pi 原 probe 的新舊結果在 `r2-r4-q1-q2/pi-probe/{red,green}.log`。
+
+**最終 source SHA256（9c7621d）：**
+
+| 檔案 | SHA256 |
+|---|---|
+| `native_entry.py` | `001ab9274bd9900d328248c604b2411f8762edae93888b2f7d5790aad593369a` |
+| `native_adapter.py` | `ce844b95c67a3dd2840115038edfd137d35847930c52b43393dee63c370374e6` |
+| `native_capture.py` | `5a18ef90254811e11cd73c63c9bbb657e2f2314af52b136b4ec0a816b0ddf6fa` |
+| `native_trust.py` | `262ca60cd7c28ebd8dafa8e86575d84fa7a870d02e12987c4e11b7ea39a557ef` |
+| `native_transaction.py` | `9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e` |
+| `native_systemd.py` | `b05ef68c8f9cfe48dbba8aa57443e3faa562d5ecefed0654c55c29e11ef3d9a5` |
+| `test_native_adapter.py` | `590dc1aace7962aa8f6161c829134fad4e005b77f3cf5b91b4a1208c937abe92` |
+| `test_native_capture.py` | `ae18f585c15f3c6effcb4375ab2335679a4ce09af27de347d514cfb6236ac75f` |
+| `test_native_trust.py` | `3868319fab3840ca8a960c48df8582f9c2227a9fd8ee071a24eb04e38b8b3178` |
+
+**Targeted 證據：**
+- 本 Cloud：adapter 32、capture 47、trust 42、ci 112、owned_lease 7、systemd 33、owner_observer 21 全 OK；transaction 31 中 1 個為 Node 環境失敗；全部 0 skip。
+- root 回報：已以 owner1001 獨立重跑 R2／R3／R4 同輸入 consumer，全 GREEN；capture 47、adapter 32、trust 42 全 PASS 0 skip；R1 legacy 全接受，F4 parser 接受 50、拒絕舊值。
+
+**刻意不做（等 root）：**
+- **完整 22 分鐘 matrix：** 等 root 宣告最終 source freeze 後才跑一次。446acef 的完整 matrix 原樣保留，不覆寫。
+- **staging-only service Ref 準備：** 未授權，沒有任何相關程式碼；等 root／Pi 的 exact scope。
+- **Cloud 證明：** 不做推測性改寫。
+
+**仍開著的真 gate（不是本包 bug）：**
+- M1 service 實際 not-loaded，N fragment 不存在；
+- loaded Environment pins、PROPS12、真 approved baseline、真 Cloud release review binding、同 tree CI、D1／D2；
+- repin。
+
+`nativeAllowed`／formal 仍為 false。
+
+**待 root 裁示的觀察：** 正常路徑的 `_observed_lease(None)` 使用 `marker.exists()`，dangling symlink 會被當成不存在（候選路徑用的是 `lexists`）。我未修改。

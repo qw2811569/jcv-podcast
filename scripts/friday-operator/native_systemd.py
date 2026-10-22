@@ -2595,6 +2595,1126 @@ def observe_owner_units(owner, home, names, *, absent=None, timeout_sec=30):
         os.close(fd)
 
 
+# Staging deadline service prep (Pi ACCEPT_DESIGN 8cc8d0b2…, F5).  One fixed
+# root LIBRARY fixture -- no CLI action, flag, driver, wrapper or factory -- that
+# takes exactly one own RefUnit on the fixed staging service and holds it in the
+# existing sealed reference child until one own GC UnrefUnit.  The timer
+# reference contract above (_reference_payload, allowlists, before, missing
+# branch) is unchanged; the new sealed payload is reachable only through its
+# exact schema discriminator inside --sealed-reference-child.
+_ERRORS.update({'PREP_NOT_VERIFIED', 'PREP_RECEIVER_REQUIRED', 'PREP_IDENTITY', 'PREP_METADATA',
+                'PREP_POLICY_DRIFT', 'PREP_BUSY', 'PREP_FILES_UNSUPPORTED', 'PREP_JOURNAL',
+                'PREP_HELD', 'PREP_LOST', 'PREP_UNKNOWN_PARTIAL', 'PREP_CLOSED'})
+_PREP_PAYLOAD_SCHEMA = 'friday-native-staging-service-prep-payload/v1'
+_PREP_CHILD_SCHEMA = 'friday-native-staging-service-prep-child/v1'
+_PREP_SCHEMA = 'friday-native-staging-service-prep/v1'
+_PREP_IDENTITY = {'name': 'jcv-staging', 'project': 'jcv-code-dev-20261005', 'instanceId': '3948745368206475401'}
+_PREP_SERVICE = 'jcv-podcast@friday-cards-deadline.service'
+_PREP_TEMPLATE = 'jcv-podcast@.service'
+_PREP_TIMER = 'jcv-podcast-friday-cards-deadline.timer'
+_PREP_WINDOW = 3600
+_PREP_DIR = 'staging-service-prep'
+_PREP_NAMESPACE_OWNER = 0     # root custody; only SYNTHETIC tests rebind it
+_PREP_MANIFEST = 'deploy/vm-runtime-manifest.json'
+_PREP_ID = re.compile(r'prep-[0-9a-f]{32}\Z')
+_PREP_REASON = re.compile(r'[A-Z][A-Z0-9_]{0,63}\Z')
+_PREP_ENV = re.compile(r'([A-Za-z_][A-Za-z0-9_]*)=([^\s"\'\\%$;`]*)\Z')
+_PREP_ALLOWED = {'Unit': {'Description'},
+                 'Service': {'Type', 'WorkingDirectory', 'ExecStartPre', 'ExecStart', 'ExecStopPost', 'Environment',
+                             'UMask', 'TimeoutStartSec', 'TimeoutStopSec', 'KillMode', 'MemoryHigh', 'CPUQuota',
+                             'TasksMax', 'Nice', 'StandardOutput', 'StandardError'}}
+_PREP_STATUS = {'INTENT': 'INTENT', 'REF_ATTEMPTED': 'REF_ATTEMPTED', 'REFUSED': 'REFUSED', 'READY': 'HELD',
+                'CHECK': 'HELD', 'CLOSE_INTENT': 'HELD', 'UNREF_SENT': 'UNREF_SENT', 'RELEASED': 'RELEASED',
+                'HELD': 'HELD_REQUIRES_OWNER', 'LOST': ('LOST', 'UNKNOWN_PARTIAL')}
+_PREP_RECORD_KEYS = frozenset((
+    'schema', 'prepId', 'stage', 'sequence', 'priorRecordSha256', 'identity', 'owner', 'bootstrapWitness',
+    'closureSha256', 'policyWitness', 'deadlineMonotonic', 'parentIdentity', 'childIdentity', 'sourceMemfd',
+    'controlIdentity', 'managerEpoch', 'managerUid', 'sender', 'bus', 'unit', 'objectPath', 'before',
+    'expected', 'observed', 'inventoryWitness', 'jobs', 'events', 'calls', 'refs', 'status', 'reason',
+    'formal', 'deployAllowed'))
+_PREP_CHILD_IDENTITY = ('pid', 'startTicks', 'sourceSha256', 'unit', 'uid', 'gid', 'groups', 'prepId')
+_PREP_CONN = ('managerEpoch', 'managerUid', 'sender', 'bus', 'objectPath')
+_PREP_MESSAGES = {'BEFORE': {'before', *_PREP_CONN},
+                  'READY': {'observed', 'calls', 'events', *_PREP_CONN},
+                  'CHECK': {'observed', 'events', *_PREP_CONN},
+                  'UNREF_SENT': {'cookie', 'calls', *_PREP_CONN},
+                  'RELEASED': {'removed', 'noSuchUnit', 'jobs', 'calls', 'events', 'connectionClosed', *_PREP_CONN},
+                  'ERROR': {'error', 'refSent', 'unrefSent', 'events'}}
+# Process-lifetime references to fixtures whose connection must stay
+# physically held after a refusal (HELD_REQUIRES_OWNER); never released here.
+_PREP_HELD = []
+
+
+def _prep_dropin_names():
+    """Every drop-in directory name systemd searches for the fixed instance:
+    instance and template ``.d``, each dash-truncated prefix, ``service.d``."""
+    names = {'service.d'}
+    for name in (_PREP_SERVICE, _PREP_TEMPLATE):
+        names.add(name + '.d'); stem = name[:-len('.service')]
+        names.update(stem[:i + 1] + '.service.d' for i, c in enumerate(stem) if c == '-')
+    return frozenset(names)
+
+
+def _prep_pin(directory, pin):
+    pin = _absolute(pin); parent, _, leaf = pin.rpartition('/')
+    if (parent.rpartition('/')[0] != directory or parent.rpartition('/')[2] not in _prep_dropin_names() or
+            not leaf.endswith('.conf') or len(leaf) <= 5):
+        _fail('PREP_FILES_UNSUPPORTED')
+    return pin
+
+
+def _prep_paths(policy):
+    """The fixed prep file set, derived only from the verified host policy."""
+    home = _absolute(policy['home']); directory = _absolute(policy['unitInstallDir'])
+    if directory != home + '/.config/systemd/user' or directory not in policy['unitDirs']:
+        _fail('PREP_FILES_UNSUPPORTED')
+    return {'directory': directory, 'template': directory + '/' + _PREP_TEMPLATE,
+            'pin': _prep_pin(directory, policy['pinFile']), 'config': _absolute(policy['configPath']),
+            'manifest': _absolute(policy['repo']) + '/' + _PREP_MANIFEST}
+
+
+def _prep_expected_properties(template, pin):
+    """The service-applicable twelve fields after the one RefUnit (v1)."""
+    return {'LoadState': 'loaded', 'ActiveState': 'inactive', 'SubState': 'dead', 'UnitFileState': 'static',
+            'MainPID': '0', 'ControlGroup': '', 'FragmentPath': template, 'DropInPaths': shlex.quote(pin),
+            'InvocationID': '', 'Result': 'success', 'LastTriggerUSec': '', 'NextElapseUSecRealtime': ''}
+
+
+def _prep_expected(template_text, pin_text, template, pin, digests):
+    """Closed v1 parse of the approved template and pin bytes.
+
+    The result is the EXPECTED projection only; it never stands in for an
+    observed manager value.  EnvironmentFile, specifiers, reset/override,
+    quoting, [Install] or any unmodelled directive is unsupported."""
+    if (type(digests) is not dict or set(digests) != set(_PIN_KEYS) or
+            any(type(v) is not str or not _SHA256.fullmatch(v) for v in digests.values())):
+        _fail('PREP_FILES_UNSUPPORTED')
+    sections = _unit_sections(template_text, 'PREP_FILES_UNSUPPORTED')
+    if set(sections) != {'Unit', 'Service'}: _fail('PREP_FILES_UNSUPPORTED')
+    environment = []; names = set()
+    for section, pairs in sections.items():
+        for key, value in pairs:
+            if key not in _PREP_ALLOWED[section] or not value or '%' in value: _fail('PREP_FILES_UNSUPPORTED')
+            if key == 'Environment':
+                match = _PREP_ENV.fullmatch(value)
+                if match is None or match.group(1) in names or match.group(1) in _PIN_KEYS.values():
+                    _fail('PREP_FILES_UNSUPPORTED')
+                names.add(match.group(1)); environment.append(value)
+    if [(k, v) for k, v in sections['Service'] if k == 'Type'] != [('Type', 'oneshot')]:
+        _fail('PREP_FILES_UNSUPPORTED')
+    desired = [('Environment', _PIN_KEYS[k] + '=' + digests[k]) for k in _PIN_KEYS]
+    pins = _unit_sections(pin_text, 'PREP_FILES_UNSUPPORTED')
+    if set(pins) != {'Service'} or pins['Service'] != desired: _fail('PREP_FILES_UNSUPPORTED')
+    return {'properties': _prep_expected_properties(template, pin),
+            'environment': environment + [value for _key, value in desired]}
+
+
+def _prep_expected_shape(expected, template, pin):
+    if (type(expected) is not dict or set(expected) != {'properties', 'environment'} or
+            expected['properties'] != _prep_expected_properties(template, pin) or
+            type(expected['environment']) is not list or not 2 <= len(expected['environment']) <= 128):
+        _fail('BAD_INPUT')
+    names = []
+    for value in expected['environment']:
+        match = _PREP_ENV.fullmatch(value) if type(value) is str else None
+        if match is None: _fail('BAD_INPUT')
+        names.append(match.group(1))
+    if (len(set(names)) != len(names) or names[-2:] != list(_PIN_KEYS.values()) or
+            any(not _SHA256.fullmatch(v.split('=', 1)[1]) for v in expected['environment'][-2:])):
+        _fail('BAD_INPUT')
+
+
+def _prep_deadline(deadline):
+    if type(deadline) not in (int, float): _fail('BAD_TIMEOUT')
+    _deadline_check(deadline)
+    if deadline - time.monotonic() > _PREP_WINDOW + 1: _fail('BAD_TIMEOUT')
+
+
+def _prep_payload(payload):
+    """Exact sealed prep payload (selected by its schema discriminator only)."""
+    keys = {'schema', 'prepId', 'owner', 'home', 'unit', 'template', 'pinFile', 'expected', 'deadline',
+            'timeout', 'controlFd', 'parentPid'}
+    if type(payload) is not dict or set(payload) != keys or payload['schema'] != _PREP_PAYLOAD_SCHEMA:
+        _fail('BAD_INPUT')
+    p = payload
+    _validate(p['owner'], p['home'], 'StartUnit', _PREP_TIMER, {k: '' for k in PROPS}, p['timeout'])
+    if p['home'] != pwd.getpwnam(p['owner']['name']).pw_dir: _fail('BAD_HOME')
+    if p['unit'] != _PREP_SERVICE: _fail('BAD_UNIT')
+    if type(p['prepId']) is not str or not _PREP_ID.fullmatch(p['prepId']): _fail('BAD_INPUT')
+    directory = p['home'] + '/.config/systemd/user'
+    if p['template'] != directory + '/' + _PREP_TEMPLATE: _fail('BAD_INPUT')
+    if _prep_pin(directory, p['pinFile']) != p['pinFile']: _fail('BAD_INPUT')
+    _prep_expected_shape(p['expected'], p['template'], p['pinFile'])
+    if (type(p['controlFd']) is not int or p['controlFd'] < 3 or
+            type(p['parentPid']) is not int or p['parentPid'] <= 0): _fail('BAD_INPUT')
+    _prep_deadline(p['deadline'])
+    return p['expected']
+
+
+def _prep_zero_jobs(rows):
+    """The prep window requires the COMPLETE ListJobs to be empty: any job of
+    any unit refuses (not the target-only foreignJobs=[] of _ManagerState)."""
+    _ManagerState((), 'reference').check_jobs(rows)
+    if rows: _fail('SYSTEMD_JOB_CONFLICT')
+    return []
+
+
+class _PrepWatch:
+    """Signal ledger installed before the RefUnit.  Until READY any job or
+    manager signal refuses.  While held (a later legal B3 reload included)
+    events are recorded, never dropped; a job naming the service or N fails
+    closed and stays failed (the bus keeps the callback error)."""
+    def __init__(self):
+        self.events = []; self.strict = True; self.cursor = 0
+    def _add(self, event):
+        if len(self.events) >= 4096: _fail('SYSTEMD_JOB_CONFLICT')
+        self.events.append(event)
+    def job(self, member, job_id, path, unit, result=None):
+        _ManagerState((), 'reference').job(member, job_id, path, unit, result)
+        self._add({'signal': member, 'job': job_id, 'unit': unit, 'result': result})
+        if self.strict or unit in (_PREP_SERVICE, _PREP_TIMER): _fail('SYSTEMD_JOB_CONFLICT')
+    def manager(self, member, value):
+        self._add({'signal': member, 'value': value})
+        if self.strict: _fail('SYSTEMD_MANAGER_CONFLICT')
+    def load(self, member, name, path, interface):
+        self._add({'signal': member, 'unit': name, 'path': path, 'interface': interface})
+    def take(self):
+        new = self.events[self.cursor:self.cursor + 128]; self.cursor += len(new)
+        return _copy_json(new)
+
+
+def _prep_absent(bus):
+    """Manager absence on the holder connection: two exact non-loading
+    NoSuchUnit reads of the service and of N, the complete ListJobs empty
+    around them.  No Properties are read for an absent object."""
+    absent = {'service': [], 'timer': [], 'jobs': []}
+    for _ in range(2):
+        bus.drain(); absent['jobs'].append(_prep_zero_jobs(bus.jobs()))
+        for key, name in (('service', _PREP_SERVICE), ('timer', _PREP_TIMER)):
+            if bus.get_unit(name) is not None: _fail('SYSTEMD_STATE_MISMATCH')
+            absent[key].append('NoSuchUnit')
+    bus.drain(); absent['jobs'].append(_prep_zero_jobs(bus.jobs())); bus.drain()
+    return {'managerAbsent': absent}
+
+
+def _prep_verify(bus, conn, expected):
+    """Read-only holder proof on the ORIGINAL connection; never Ref/Unref."""
+    bus.drain(); _prep_zero_jobs(bus.jobs()); bus.drain()
+    if bus.manager_owner() != conn['managerEpoch']: _fail('SYSTEMD_OWNER_CHANGED')
+    if bus.unique_name() != conn['sender'] or bus.bus_fd() != conn['bus']['fd']: _fail('REFERENCE_IDENTITY')
+    st = os.fstat(conn['bus']['fd'])
+    if (st.st_dev, st.st_ino) != (conn['bus']['dev'], conn['bus']['ino']): _fail('REFERENCE_IDENTITY')
+    found, row, env = _typed_unit_row(bus, _PREP_SERVICE)
+    if found != conn['objectPath'] or row != expected['properties'] or env != expected['environment']:
+        _fail('SYSTEMD_PROPERTIES_CHANGED')
+    refs = _unit_refs(bus, found)
+    if refs != [conn['sender']]: _fail('REFERENCE_NOT_OWNED')
+    _prep_zero_jobs(bus.jobs()); bus.drain()
+    if bus.manager_owner() != conn['managerEpoch']: _fail('SYSTEMD_OWNER_CHANGED')
+    return {'properties': row, 'environment': env, 'refs': refs}
+
+
+def _prep_release(bus, conn, expected, deadline, timeout, state, notify):
+    """Full expected/Environment/Refs/jobs check, drain, then re-check the
+    FROZEN deadline/epoch/Refs immediately before the single own UnrefUnit.
+    Only an exact UnitRemoved sent by the same manager epoch AFTER the Unref
+    reply (higher serial) counts, then two NoSuchUnit reads with zero jobs."""
+    _deadline_check(deadline)
+    _prep_verify(bus, conn, expected)
+    bus.drain()
+    _deadline_check(deadline)
+    if bus.manager_owner() != conn['managerEpoch']: _fail('SYSTEMD_OWNER_CHANGED')
+    if _unit_refs(bus, conn['objectPath']) != [conn['sender']]: _fail('REFERENCE_NOT_OWNED')
+    _prep_zero_jobs(bus.jobs())
+    bus.removed.clear()
+    _deadline_check(deadline)
+    state['unref'] = True
+    cookie = bus.unref(_PREP_SERVICE)
+    notify(cookie)
+    limit = time.monotonic() + timeout
+    exact = {'sender': conn['managerEpoch'], 'headerPath': _MANAGER_PATH, 'name': _PREP_SERVICE,
+             'objectPath': conn['objectPath']}
+    while True:
+        later = [e for e in bus.removed if e['cookie'] > cookie]
+        if any(any(e.get(k) != v for k, v in exact.items()) for e in later): _fail('REFERENCE_GC_UNOBSERVED')
+        if later: removed = dict(later[0]); break
+        if time.monotonic() >= limit: _fail('REFERENCE_GC_UNOBSERVED')
+        bus.process(limit - time.monotonic())
+    gone = 0
+    for _ in range(2):
+        bus.drain(); _prep_zero_jobs(bus.jobs())
+        if bus.get_unit(_PREP_SERVICE) is not None: _fail('REFERENCE_GC_UNOBSERVED')
+        gone += 1
+    bus.drain(); _prep_zero_jobs(bus.jobs()); bus.drain()
+    if bus.manager_owner() != conn['managerEpoch']: _fail('SYSTEMD_OWNER_CHANGED')
+    return removed, gone, cookie
+
+
+def _prep_child_protocol(bus, channel, payload, identity, source_fd):
+    """Sealed prep child body on ONE owner connection; returns the exit code.
+
+    Reads and subscriptions only until the parent's exact ``ref`` command;
+    then exactly one RefUnit.  A refusal after the RefUnit never closes the
+    bus: the connection stays held until close() or process death."""
+    expected = payload['expected']; deadline = payload['deadline']; service = _PREP_SERVICE
+    watch = _PrepWatch(); state = {'ref': False, 'unref': False}; ref_call = [{'method': 'RefUnit', 'unit': service}]
+    def send(kind, sequence, **values):
+        _reference_send(channel, {'schema': _PREP_CHILD_SCHEMA, 'kind': kind, 'sequence': sequence,
+                                  **identity, **values})
+    def refuse(sequence, exc):
+        code = str(exc) if isinstance(exc, Refused) else 'REFERENCE_PROTOCOL'
+        try: send('ERROR', sequence, error=code, refSent=state['ref'], unrefSent=state['unref'], events=watch.take())
+        except (Refused, OSError): return False
+        return True
+    phase = 0
+    try:
+        bus.subscribe(watch.job); bus.subscribe_manager(watch.manager); bus.subscribe_removed(service)
+        bus.subscribe_load(service, watch.load); bus.manager_subscribe(); bus.drain()
+        epoch = bus.manager_owner()
+        if type(epoch) is not str or not epoch.startswith(':') or bus.manager_uid(epoch) != payload['owner']['uid']:
+            _fail('REFERENCE_IDENTITY')
+        sender = bus.unique_name(); fd = bus.bus_fd(); st = os.fstat(fd)
+        conn = {'managerEpoch': epoch, 'managerUid': payload['owner']['uid'], 'sender': sender,
+                'bus': {'fd': fd, 'dev': st.st_dev, 'ino': st.st_ino}, 'objectPath': _load_object_path(service)}
+        before = _prep_absent(bus)
+        if bus.manager_owner() != epoch or watch.events: _fail('SYSTEMD_STATE_MISMATCH')
+        send('BEFORE', 0, before=before, **conn); phase = 1
+        value = _reference_receive(channel, max(0.001, min(payload['timeout'] + 2, deadline - time.monotonic())))
+        if value != {'op': 'ref', 'sequence': 1}: _fail('REFERENCE_PROTOCOL')
+        os.fstat(source_fd)
+        _deadline_check(deadline)
+        _prep_absent(bus)
+        if bus.manager_owner() != epoch or bus.unique_name() != sender or watch.events:
+            _fail('SYSTEMD_STATE_MISMATCH')
+        _deadline_check(deadline)
+        state['ref'] = True
+        bus.reference(service, True)
+        reads = []
+        for _ in range(2):
+            found, row, env = _typed_unit_row(bus, service)
+            bus.drain(); _prep_zero_jobs(bus.jobs()); bus.drain()
+            reads.append([found, row, env])
+        want = [conn['objectPath'], expected['properties'], expected['environment']]
+        if reads != [want, want]: _fail('SYSTEMD_PROPERTIES_CHANGED')
+        refs = _unit_refs(bus, conn['objectPath'])
+        if refs != [sender]: _fail('REFERENCE_NOT_OWNED')
+        if bus.manager_owner() != epoch: _fail('SYSTEMD_OWNER_CHANGED')
+        if any(e['signal'] not in ('UnitNew', 'PropertiesChanged') for e in watch.events):
+            _fail('SYSTEMD_STATE_MISMATCH')
+        watch.strict = False
+        send('READY', 1, observed={'properties': row, 'environment': env, 'refs': refs},
+             calls=ref_call, events=watch.take(), **conn)
+        held = False
+    except (Refused, OSError) as exc:
+        if not refuse(phase, exc) or not state['ref']:
+            return 70
+        held = True
+    sequence = 2
+    while True:
+        try: value = _reference_receive(channel, None)
+        except Refused: return 70   # parent EOF/death: only this own connection ends with the process
+        try:
+            if (type(value) is not dict or set(value) != {'op', 'sequence'} or value['op'] not in ('check', 'close') or
+                    type(value['sequence']) is not int or value['sequence'] != sequence):
+                _fail('REFERENCE_PROTOCOL')
+            if held: _fail('PREP_HELD')
+            os.fstat(source_fd)
+            _deadline_check(deadline)
+            observed = _prep_verify(bus, conn, expected)
+        except (Refused, OSError) as exc:
+            if not refuse(sequence, exc): return 70
+            # A refused close sent Unref=0; the connection stays held and no
+            # later command may release it.  A refused check stays read-only.
+            if type(value) is dict and value.get('op') == 'close': held = True
+            sequence += 1; continue
+        if value['op'] == 'check':
+            send('CHECK', sequence, observed=observed, events=watch.take(), **conn)
+            sequence += 1; continue
+        unref_call = [{'method': 'UnrefUnit', 'unit': service}]
+        try:
+            removed, gone, _cookie = _prep_release(
+                bus, conn, expected, deadline, payload['timeout'], state,
+                lambda cookie: send('UNREF_SENT', sequence, cookie=cookie, calls=unref_call, **conn))
+        except (Refused, OSError) as exc:
+            refuse(sequence, exc)
+            if state['unref']: return 70    # never a second Unref, never a re-Ref
+            held = True; sequence += 1; continue    # Unref=0: the connection stays physically held
+        bus.close()
+        send('RELEASED', sequence, removed=removed, noSuchUnit=gone, jobs=[], calls=unref_call,
+             events=watch.take(), connectionClosed=True, **conn)
+        return 0
+
+
+def _prep_child(payload, source_sha, source_fd):
+    import socket, struct
+    owner = payload['owner']
+    environment = {'HOME': payload['home'], 'USER': owner['name'], 'LOGNAME': owner['name'], 'PATH': '/usr/bin:/bin',
+                   'LANG': 'C.UTF-8', 'LC_ALL': 'C.UTF-8', 'XDG_RUNTIME_DIR': '/run/user/%d' % owner['uid'],
+                   'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/%d/bus' % owner['uid']}
+    if ((os.getuid(), os.geteuid(), os.getgid(), os.getegid()) != (owner['uid'], owner['uid'], owner['gid'], owner['gid'])
+            or os.getgroups() or dict(os.environ) != environment):
+        _fail('PRIVILEGE_FAILURE')
+    _prep_payload(payload)
+    channel = socket.socket(fileno=payload['controlFd'])
+    if channel.family != socket.AF_UNIX or channel.type != socket.SOCK_SEQPACKET: _fail('REFERENCE_PROTOCOL')
+    peer = struct.unpack('3i', channel.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12))
+    if peer != (payload['parentPid'], 0, 0) or os.getppid() != payload['parentPid']: _fail('REFERENCE_IDENTITY')
+    with open('/proc/self/stat', 'rb') as stream: ticks = _start_ticks(stream.read())
+    identity = {'pid': os.getpid(), 'startTicks': ticks, 'sourceSha256': source_sha, 'unit': _PREP_SERVICE,
+                'uid': owner['uid'], 'gid': owner['gid'], 'groups': [], 'prepId': payload['prepId']}
+    try: bus = _ReferenceBus(payload['timeout'])
+    except Refused as exc:
+        _reference_send(channel, {'schema': _PREP_CHILD_SCHEMA, 'kind': 'ERROR', 'sequence': 0, **identity,
+                                  'error': str(exc), 'refSent': False, 'unrefSent': False, 'events': []})
+        return 70
+    return _prep_child_protocol(bus, channel, payload, identity, source_fd)
+
+
+def _prep_metadata():
+    """Fresh GCE identity: fixed link-local address, no proxy, Google
+    response header, bounded reads.  Any failure refuses."""
+    import http.client
+    out = {}
+    for key, suffix in (('name', 'instance/name'), ('project', 'project/project-id'), ('instanceId', 'instance/id')):
+        connection = http.client.HTTPConnection('169.254.169.254', 80, timeout=5)
+        try:
+            connection.request('GET', '/computeMetadata/v1/' + suffix, headers={'Metadata-Flavor': 'Google'})
+            response = connection.getresponse(); raw = response.read(4097)
+            if response.status != 200 or response.getheader('Metadata-Flavor') != 'Google' or not 0 < len(raw) <= 4096:
+                _fail('PREP_METADATA')
+            out[key] = raw.decode('ascii').strip()
+        except (OSError, http.client.HTTPException, UnicodeError): _fail('PREP_METADATA')
+        finally: connection.close()
+    return out
+
+
+def _prep_file_row(st, raw):
+    return {'type': 'file', 'mode': stat.S_IMODE(st.st_mode), 'uid': st.st_uid, 'gid': st.st_gid,
+            'dev': st.st_dev, 'ino': st.st_ino, 'bytes': len(raw), 'sha256': hashlib.sha256(raw).hexdigest()}
+
+
+def _prep_dir_row(st):
+    return {'type': 'directory', 'mode': stat.S_IMODE(st.st_mode), 'uid': st.st_uid, 'gid': st.st_gid,
+            'dev': st.st_dev, 'ino': st.st_ino}
+
+
+def _prep_read(fd, st):
+    if not stat.S_ISREG(st.st_mode) or st.st_size > 65536: _fail('PREP_FILES_UNSUPPORTED')
+    raw = os.pread(fd, 65537, 0)
+    if len(raw) != st.st_size or _stat_signature(os.fstat(fd)) != _stat_signature(st): _fail('SYSTEMD_FILES_CHANGED')
+    return raw
+
+
+def _prep_hold(path, owners):
+    """No-follow O_RDONLY descriptors on one known file AND its parent
+    directory, held until cleanup (never writable: not an audit writer)."""
+    try:
+        parent = _open_manager_dir(os.path.dirname(path))
+    except OSError: _fail('PREP_FILES_UNSUPPORTED')
+    try:
+        fd = os.open(os.path.basename(path), os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=parent)
+    except OSError:
+        os.close(parent); _fail('PREP_FILES_UNSUPPORTED')
+    try:
+        st = os.fstat(fd)
+        if st.st_uid not in owners or st.st_mode & 0o022: _fail('PREP_FILES_UNSUPPORTED')
+        raw = _prep_read(fd, st)
+        return {'path': path, 'fd': fd, 'dirFd': parent, 'raw': raw, 'signature': _stat_signature(st),
+                'row': _prep_file_row(st, raw), 'dirRow': _prep_dir_row(os.fstat(parent))}
+    except BaseException:
+        os.close(fd); os.close(parent); raise
+
+
+def _prep_held_check(item):
+    """Same FD bytes/signature, and a fresh no-follow pathname resolves to the
+    same file and parent inode (pathname hashing alone is not custody)."""
+    try:
+        if (_stat_signature(os.fstat(item['fd'])) != item['signature'] or
+                os.pread(item['fd'], 65537, 0) != item['raw'] or
+                _prep_dir_row(os.fstat(item['dirFd'])) != item['dirRow']):
+            _fail('SYSTEMD_FILES_CHANGED')
+        fresh = _open_manager_dir(os.path.dirname(item['path']))
+        try:
+            st = os.stat(os.path.basename(item['path']), dir_fd=fresh, follow_symlinks=False)
+            if (_stat_signature(st) != item['signature'] or
+                    _prep_dir_row(os.fstat(fresh)) != item['dirRow']):
+                _fail('SYSTEMD_FILES_CHANGED')
+        finally: os.close(fresh)
+    except OSError: _fail('SYSTEMD_FILES_CHANGED')
+
+
+def _prep_entry_row(parent, name):
+    st = os.stat(name, dir_fd=parent, follow_symlinks=False)
+    if stat.S_ISLNK(st.st_mode):
+        return {'type': 'symlink', 'mode': stat.S_IMODE(st.st_mode), 'uid': st.st_uid, 'gid': st.st_gid,
+                'dev': st.st_dev, 'ino': st.st_ino, 'target': os.readlink(name, dir_fd=parent)}, st
+    if stat.S_ISDIR(st.st_mode): return _prep_dir_row(st), st
+    if not stat.S_ISREG(st.st_mode): _fail('PREP_FILES_UNSUPPORTED')
+    fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC, dir_fd=parent)
+    try: return _prep_file_row(st, _prep_read(fd, st)), st
+    finally: os.close(fd)
+
+
+def _prep_inventory(unit_dirs):
+    """Bounded no-follow inventory of every unit search layer for the names
+    that can shadow, extend or alias the fixed instance, and for N: fragments,
+    every drop-in directory (with its full contents) and every
+    .wants/.requires/.upholds link naming them."""
+    names = {_PREP_SERVICE, _PREP_TEMPLATE, _PREP_TIMER, _PREP_TIMER + '.d', _PREP_SERVICE + '.d'} | _prep_dropin_names()
+    links = {_PREP_SERVICE, _PREP_TEMPLATE, _PREP_TIMER}
+    rows = {}
+    for directory in unit_dirs:
+        directory = _absolute(directory)
+        try: fd = _open_manager_dir(directory)
+        except FileNotFoundError: rows[directory] = {'type': 'ABSENT'}; continue
+        except OSError: _fail('PREP_FILES_UNSUPPORTED')
+        try:
+            rows[directory] = _prep_dir_row(os.fstat(fd)); entries = os.listdir(fd)
+            if len(entries) > 8192: _fail('PREP_FILES_UNSUPPORTED')
+            for name in sorted(entries):
+                st = os.stat(name, dir_fd=fd, follow_symlinks=False)
+                wants = stat.S_ISDIR(st.st_mode) and name.endswith(('.wants', '.requires', '.upholds'))
+                if name not in names and not wants: continue
+                rows[directory + '/' + name], st = _prep_entry_row(fd, name)
+                if not stat.S_ISDIR(st.st_mode): continue
+                sub = os.open(name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=fd)
+                try:
+                    children = os.listdir(sub)
+                    if len(children) > 1024: _fail('PREP_FILES_UNSUPPORTED')
+                    for child in sorted(children):
+                        if wants and child not in links: continue
+                        rows[directory + '/' + name + '/' + child] = _prep_entry_row(sub, child)[0]
+                finally: os.close(sub)
+        except OSError: _fail('SYSTEMD_FILES_CHANGED')
+        finally: os.close(fd)
+    return rows
+
+
+def _prep_inventory_policy(rows, unit_dirs, paths, held):
+    """v1 only: the fragment is the install-dir template, the only drop-in
+    in any layer is the approved pin file, no instance override, alias, link,
+    shadow or N file anywhere in the search domain."""
+    pin_dir = os.path.dirname(paths['pin'])
+    for path, row in rows.items():
+        parent, _, name = path.rpartition('/')
+        if path in unit_dirs:
+            if row['type'] not in ('ABSENT', 'directory') or (path == paths['directory'] and row['type'] != 'directory'):
+                _fail('PREP_FILES_UNSUPPORTED')
+        elif path == paths['template']:
+            if row != held['template']['row']: _fail('SYSTEMD_FILES_CHANGED')
+        elif path == pin_dir:
+            if row != held['pin']['dirRow']: _fail('SYSTEMD_FILES_CHANGED')
+        elif path == paths['pin']:
+            if row != held['pin']['row']: _fail('SYSTEMD_FILES_CHANGED')
+        elif not (parent in unit_dirs and row['type'] == 'directory' and name.endswith(('.wants', '.requires', '.upholds'))):
+            _fail('PREP_FILES_UNSUPPORTED')
+    if paths['template'] not in rows or paths['pin'] not in rows: _fail('PREP_FILES_UNSUPPORTED')
+
+
+def _prep_idle(policy):
+    """Faithful P3 idle observation; the prep holds no lease and excludes no
+    writer: any marker entry, jcv-podcast cgroup process or producer flock
+    is busy."""
+    if os.path.lexists(policy['markerPath']): _fail('PREP_BUSY')
+    members = []
+    for name in os.listdir('/proc'):
+        if not name.isdigit(): continue
+        try:
+            with open('/proc/%s/cgroup' % name, 'rb') as stream: raw = stream.read(65536)
+        except OSError: continue
+        if b'jcv-podcast' in raw: members.append(int(name))
+    if members: _fail('PREP_BUSY')
+    with open('/proc/locks', 'rb') as stream: locks = stream.read(1048577)
+    producer = policy['producer']['path']
+    if os.path.lexists(producer):
+        ino = os.lstat(producer).st_ino
+        if any(len(f) > 5 and f[5].rsplit(b':', 1)[-1] == str(ino).encode()
+               for f in (line.split() for line in locks.splitlines())):
+            _fail('PREP_BUSY')
+    return {'marker': 'ABSENT', 'jcvPodcastCgroupProcesses': [], 'producerLocked': False,
+            'procLocksSha256': hashlib.sha256(locks).hexdigest()}
+
+
+def _prep_host(policy):
+    """Owner, held custody FDs, search inventory and the closed expected
+    projection.  Pure FS reads; no manager call."""
+    owner = policy['owner']
+    try: account = pwd.getpwnam(owner['name'])
+    except (KeyError, OSError): _fail('BAD_OWNER')
+    if (account.pw_uid, account.pw_gid) != (owner['uid'], owner['gid']) or owner['uid'] <= 0 or account.pw_dir != policy['home']:
+        _fail('BAD_OWNER')
+    paths = _prep_paths(policy)
+    unit_dirs = [_absolute(d) for d in policy['unitDirs']]
+    held = {}
+    try:
+        for key, owners in (('template', {owner['uid']}), ('pin', {owner['uid']}), ('config', {0, owner['uid']}),
+                            ('manifest', {owner['uid']})):
+            held[key] = _prep_hold(paths[key], owners)
+        digests = {'manifest': held['manifest']['row']['sha256'], 'config': held['config']['row']['sha256']}
+        try: texts = {k: held[k]['raw'].decode('utf-8', 'strict') for k in ('template', 'pin')}
+        except UnicodeError: _fail('PREP_FILES_UNSUPPORTED')
+        expected = _prep_expected(texts['template'], texts['pin'], paths['template'], paths['pin'], digests)
+        inventory = _prep_inventory(unit_dirs)
+        _prep_inventory_policy(inventory, unit_dirs, paths, held)
+        idle = _prep_idle(policy)
+    except BaseException:
+        _prep_release_host({'held': held}); raise
+    return {'owner': dict(owner), 'paths': paths, 'unitDirs': unit_dirs, 'held': held, 'expected': expected,
+            'inventory': inventory, 'idle': idle}
+
+
+def _prep_release_host(host):
+    for item in host['held'].values():
+        for key in ('fd', 'dirFd'):
+            try: os.close(item[key])
+            except OSError: pass
+    host['held'] = {}
+
+
+def _prep_host_check(host, policy):
+    for item in host['held'].values(): _prep_held_check(item)
+    inventory = _prep_inventory(host['unitDirs'])
+    if inventory != host['inventory']: _fail('SYSTEMD_FILES_CHANGED')
+    _prep_inventory_policy(inventory, host['unitDirs'], host['paths'], host['held'])
+    return _prep_idle(policy)
+
+
+def _prep_encode(value):
+    return json.dumps(value, sort_keys=True, separators=(',', ':'), ensure_ascii=True, allow_nan=False).encode()
+
+
+def _prep_record_check(record):
+    """Strict friday-native-staging-service-prep/v1 record; unknown key,
+    stage, status or version refuses.  before/expected/observed stay apart."""
+    if type(record) is not dict or set(record) != _PREP_RECORD_KEYS or record['schema'] != _PREP_SCHEMA:
+        _fail('PREP_JOURNAL')
+    stage, status = record['stage'], record['status']
+    allowed = _PREP_STATUS.get(stage) if type(stage) is str else None
+    if (allowed is None or status not in (allowed if type(allowed) is tuple else (allowed,)) or
+            record['formal'] is not False or record['deployAllowed'] is not False or
+            record['unit'] != _PREP_SERVICE or type(record['prepId']) is not str or not _PREP_ID.fullmatch(record['prepId']) or
+            type(record['sequence']) is not int or record['sequence'] < 0 or
+            (record['sequence'] == 0) != (record['priorRecordSha256'] is None) or
+            (record['priorRecordSha256'] is not None and not _SHA256.fullmatch(record['priorRecordSha256'])) or
+            type(record['expected']) is not dict or set(record['expected']) != {'properties', 'environment'} or
+            (record['reason'] is not None and (type(record['reason']) is not str or not _PREP_REASON.fullmatch(record['reason']))) or
+            (stage in ('READY', 'CHECK') and record['reason'] is None and
+             (type(record['observed']) is not dict or set(record['observed']) != {'properties', 'environment', 'refs'} or
+              record['observed']['properties'] != record['expected']['properties'] or
+              record['observed']['environment'] != record['expected']['environment'])) or
+            (stage in ('INTENT', 'REF_ATTEMPTED', 'CLOSE_INTENT') and record['observed'] is not None) or
+            (stage != 'REFUSED' and record['before'] is None and stage != 'LOST') or
+            (record['before'] is not None and set(record['before']) != {'manager', 'files', 'idle', 'metadata'})):
+        _fail('PREP_JOURNAL')
+    _prep_encode(record)
+    return record
+
+
+class _PrepJournal:
+    """Private append-only prep records under vaultRoot/staging-service-prep/:
+    root pre-installed 0700, same filesystem, outside product scopes.  Each
+    record is an exclusive 0600 no-follow create, bounded full write,
+    file+directory fsync, same-FD and independent no-follow readback."""
+    def __init__(self, policy):
+        vault = _absolute(policy['vaultRoot']); self.path = vault + '/' + _PREP_DIR
+        scopes = [policy['repo'], policy['home'], policy['unitInstallDir'], policy['pinFile'], policy['configPath'],
+                  policy['markerPath'], *policy['unitDirs'], *policy['aliases']]
+        if any(self.path == s or s.startswith(self.path + '/') or self.path.startswith(s.rstrip('/') + '/') for s in scopes):
+            _fail('PREP_JOURNAL')
+        try:
+            self.dirfd = _open_manager_dir(self.path); vst = os.lstat(vault)
+        except OSError: _fail('PREP_JOURNAL')
+        st = os.fstat(self.dirfd)
+        if (not stat.S_ISDIR(st.st_mode) or st.st_uid != _PREP_NAMESPACE_OWNER or stat.S_IMODE(st.st_mode) != 0o700 or
+                st.st_dev != vst.st_dev):
+            os.close(self.dirfd); _fail('PREP_JOURNAL')
+        self.identity = (st.st_dev, st.st_ino)
+        self.prep_id = 'prep-' + os.urandom(16).hex(); self.sequence = 0; self.prior = None; self.names = []
+
+    def append(self, record):
+        record = dict(record, sequence=self.sequence, priorRecordSha256=self.prior, prepId=self.prep_id)
+        raw = _prep_encode(_prep_record_check(record)) + b'\n'
+        if len(raw) > 1048576: _fail('PREP_JOURNAL')
+        name = '%s.%04d.%s.json' % (self.prep_id, self.sequence, record['stage'])
+        fd = None
+        try:
+            fresh = _open_manager_dir(self.path)
+            try:
+                st = os.fstat(fresh)
+                if (st.st_dev, st.st_ino) != self.identity or (os.fstat(self.dirfd).st_dev, os.fstat(self.dirfd).st_ino) != self.identity:
+                    _fail('PREP_JOURNAL')
+            finally: os.close(fresh)
+            fd = os.open(name, os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC, 0o600, dir_fd=self.dirfd)
+            st = os.fstat(fd)
+            if stat.S_IMODE(st.st_mode) != 0o600 or st.st_uid != _PREP_NAMESPACE_OWNER or st.st_nlink != 1:
+                _fail('PREP_JOURNAL')
+            view = memoryview(raw)
+            while view:
+                written = os.write(fd, view)
+                if written <= 0: _fail('PREP_JOURNAL')
+                view = view[written:]
+            os.fsync(fd); os.fsync(self.dirfd)
+            if os.pread(fd, len(raw) + 1, 0) != raw: _fail('PREP_JOURNAL')
+            again = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=self.dirfd)
+            try:
+                other = os.fstat(again)
+                if (os.pread(again, len(raw) + 1, 0) != raw or (other.st_dev, other.st_ino) != (st.st_dev, st.st_ino) or
+                        other.st_nlink != 1):
+                    _fail('PREP_JOURNAL')
+            finally: os.close(again)
+        except OSError: _fail('PREP_JOURNAL')
+        finally:
+            if fd is not None: os.close(fd)
+        self.prior = hashlib.sha256(raw).hexdigest(); self.sequence += 1; self.names.append(name)
+        return {'name': name, 'sequence': record['sequence'], 'sha256': self.prior}
+
+    def close(self):
+        if self.dirfd is not None: os.close(self.dirfd); self.dirfd = None
+
+
+def _prep_context(capture_policy):
+    """Root + injected verified closure + the REAL trust._CapturePolicy from
+    that same closure + exact policy + fresh staging identity."""
+    if os.getuid() != 0 or os.geteuid() != 0: _fail('PRIVILEGE_FAILURE')
+    modules = globals().get('_PINNED_NATIVE_MODULES'); recheck = globals().get('_BOOTSTRAP_RECHECK')
+    bundle = globals().get('_VERIFIED_BUNDLE'); boot = globals().get('_BOOTSTRAP_PROVENANCE')
+    if (type(modules) is not dict or not callable(recheck) or bundle is None or boot is None or
+            any(name not in modules for name in ('native_systemd', 'native_trust', 'native_adapter')) or
+            getattr(modules['native_systemd'], '__dict__', None) is not globals() or
+            set(boot) != {'bootstrap', 'artifactRoot', 'files'} or set(boot['files']) != set(bundle) or
+            type(bundle.get('native_systemd.py')) is not bytes):
+        _fail('PREP_NOT_VERIFIED')
+    recheck()
+    trust = modules['native_trust']; contracts = modules['native_adapter']._contracts()
+    private = getattr(capture_policy, '_private', None)
+    if (type(capture_policy) is not trust._CapturePolicy or type(private) is not dict or
+            set(private) != {'path', 'rawSha256', 'witness', 'policySha256'} or private['path'] != trust.HOST_CONFIG_PATH):
+        _fail('PREP_RECEIVER_REQUIRED')
+    trust.recheck_capture_policy(capture_policy, contracts=contracts)
+    policy = _copy_json(dict(capture_policy))
+    if policy['identity'] != _PREP_IDENTITY: _fail('PREP_IDENTITY')
+    metadata = _prep_metadata()
+    if metadata != _PREP_IDENTITY: _fail('PREP_IDENTITY')
+    bootstrap = {'path': boot['bootstrap']['path'], 'rawSha256': boot['bootstrap']['rawSha256'],
+                 'witness': list(boot['bootstrap']['witness']), 'artifactRoot': boot['artifactRoot'],
+                 'files': {name: {'sha256': row['sha256'], 'witness': list(row['witness'])}
+                           for name, row in sorted(boot['files'].items())}}
+    return {'trust': trust, 'contracts': contracts, 'recheck': recheck, 'policy': policy,
+            'private': {'path': private['path'], 'rawSha256': private['rawSha256'],
+                        'witness': list(private['witness']), 'policySha256': private['policySha256']},
+            'seen': {'rawSha256': private['rawSha256'], 'witness': list(private['witness']),
+                     'releaseRefs': _copy_json(policy['releaseRefs'])},
+            'metadata': metadata, 'bootstrap': bootstrap,
+            'closure': contracts.guard._digest({name: hashlib.sha256(raw).hexdigest() for name, raw in sorted(bundle.items())})}
+
+
+def _prep_policy_holding(ctx):
+    """Holding-time policy recheck through the existing trust readers.
+
+    The only accepted host-file change is an append-only releaseRefs advance:
+    every earlier entry kept exactly, each new id SAFE_ID with the 3-field
+    Ref shape, root custody with matching bytes/sha, a scope:staging release
+    descriptor, outside the candidate and prep namespaces; the stable policy
+    stays exact.  The advance is read back and returned for a durable record."""
+    from pathlib import Path
+    trust, contracts = ctx['trust'], ctx['contracts']
+    doc, private = trust._host_document(contracts)
+    stable = lambda value: {k: v for k, v in value.items() if k != 'releaseRefs'}
+    if private['policySha256'] != ctx['private']['policySha256'] or stable(doc) != stable(ctx['policy']):
+        _fail('PREP_POLICY_DRIFT')
+    seen = ctx['seen']; current = {'rawSha256': private['rawSha256'], 'witness': list(private['witness'])}
+    if current == {'rawSha256': seen['rawSha256'], 'witness': seen['witness']}:
+        return {'acquired': dict(ctx['private']), 'current': current, 'added': []}, None
+    old, new = seen['releaseRefs'], doc['releaseRefs']
+    if type(new) is not dict or any(new.get(k) != v for k, v in old.items()) or not set(new) - set(old):
+        _fail('PREP_POLICY_DRIFT')
+    vault = Path(doc['vaultRoot']); added = sorted(set(new) - set(old))
+    for rid in added:
+        ref = new[rid]
+        if trust.SAFE_ID.fullmatch(rid) is None or type(ref) is not dict or set(ref) != trust.REF_KEYS:
+            _fail('PREP_POLICY_DRIFT')
+        path = trust._validate_ref(ref, vault, contracts)
+        if trust._in_candidates(path, vault) or path.relative_to(vault).parts[0] == _PREP_DIR:
+            _fail('PREP_POLICY_DRIFT')
+        raw, _witness = trust._read_regular(path, contracts, expected=ref)
+        body = trust._strict_json(raw, contracts)
+        if (type(body) is not dict or body.get('schema') != 'friday-native-release/v1' or body.get('id') != rid or
+                body.get('scope') != 'staging'):
+            _fail('PREP_POLICY_DRIFT')
+    again, again_private = trust._host_document(contracts)
+    if (again_private['rawSha256'], list(again_private['witness'])) != (current['rawSha256'], current['witness']) or again != doc:
+        _fail('PREP_POLICY_DRIFT')
+    advance = {'acquired': dict(ctx['private']), 'current': current, 'added': added,
+               'addedRefs': {rid: dict(new[rid]) for rid in added}}
+    return advance, {**current, 'releaseRefs': _copy_json(new)}
+
+
+def _prep_spawn(payload, owner, home):
+    """The existing sealed reference child (memfd, four seals, SEQPACKET,
+    demoted owner, new session); no new executable or argv."""
+    import socket, fcntl
+    source = _source_bytes(); sha = hashlib.sha256(source).hexdigest()
+    fd = os.memfd_create('jcv-native-reference', os.MFD_CLOEXEC | os.MFD_ALLOW_SEALING)
+    parent = child = proc = None
+    try:
+        offset = 0
+        while offset < len(source):
+            written = os.write(fd, source[offset:])
+            if written <= 0: _fail('CHILD_FAILURE')
+            offset += written
+        seals = fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_SEAL
+        fcntl.fcntl(fd, fcntl.F_ADD_SEALS, seals)
+        if fcntl.fcntl(fd, fcntl.F_GET_SEALS) & seals != seals: _fail('CHILD_FAILURE')
+        parent, child = socket.socketpair(socket.AF_UNIX, socket.SOCK_SEQPACKET | socket.SOCK_CLOEXEC)
+        payload = dict(payload, controlFd=child.fileno()); child_number = child.fileno()
+        raw = json.dumps(payload, separators=(',', ':'), ensure_ascii=True, allow_nan=False).encode()
+        if len(raw) > _REFERENCE_LIMIT: _fail('BAD_INPUT')
+        def demote(): os.setgroups([]); os.setgid(owner['gid']); os.setuid(owner['uid']); os.chdir(home)
+        env = {'HOME': home, 'USER': owner['name'], 'LOGNAME': owner['name'], 'PATH': '/usr/bin:/bin', 'LANG': 'C.UTF-8',
+               'LC_ALL': 'C.UTF-8', 'XDG_RUNTIME_DIR': '/run/user/%d' % owner['uid'],
+               'DBUS_SESSION_BUS_ADDRESS': 'unix:path=/run/user/%d/bus' % owner['uid']}
+        proc = subprocess.Popen(['/usr/bin/python3', '-I', '-B', '/proc/self/fd/%d' % fd, '--sealed-reference-child', sha],
+            stdin=subprocess.PIPE, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, env=env,
+            pass_fds=(fd, child_number), preexec_fn=demote, start_new_session=True)
+        child.close(); child = None
+        with open('/proc/%d/stat' % proc.pid, 'rb') as stream: ticks = _start_ticks(stream.read())
+        control = os.stat('/proc/%d/fd/%d' % (proc.pid, child_number))
+        proc.stdin.write(raw); proc.stdin.close()
+        identity = lambda number: (os.fstat(number).st_dev, os.fstat(number).st_ino, os.fstat(number).st_mode)
+        return {'proc': proc, 'channel': parent, 'sourceFd': fd, 'childFd': child_number, 'sha256': sha,
+                'bytes': len(source), 'ticks': ticks, 'controlIdentity': identity(parent.fileno()),
+                'sourceIdentity': identity(fd), 'childControl': (control.st_dev, control.st_ino)}
+    except BaseException:
+        if proc is not None: _kill_manager_group(proc)
+        if parent is not None: parent.close()
+        if child is not None: child.close()
+        os.close(fd)
+        raise
+
+
+def _prep_reap(proc):
+    """Only for a child that provably sent no RefUnit (pre-Ref refusal)."""
+    _kill_manager_group(proc)
+
+
+class StagingDeadlineFixture:
+    """Root library holder of the ONE staging service prep reference.
+
+    Constructed only by prepare_staging_deadline_fixture(); it cannot be
+    copied, pickled or rebuilt from JSON into authority.  check() is a
+    read-only proof (no Ref/Unref, no renewal); close() is the single own
+    GC UnrefUnit.  States: HELD, HELD_REQUIRES_OWNER, UNKNOWN_PARTIAL, LOST,
+    REFUSED, RELEASED -- a state name never claims a physical reference."""
+    def __init__(self, *_args, **_kwargs): raise TypeError('PREP_NOT_CONSTRUCTIBLE')
+    def __reduce_ex__(self, _protocol): raise TypeError('PREP_NOT_SERIALISABLE')
+    def __copy__(self): raise TypeError('PREP_NOT_SERIALISABLE')
+    def __deepcopy__(self, _memo): raise TypeError('PREP_NOT_SERIALISABLE')
+
+    @property
+    def state(self): return self._state
+    @property
+    def prep_id(self): return self._journal.prep_id
+
+    def _record(self, stage, status, *, reason=None, observed=None, events=(), calls=(), refs=None, jobs=None,
+                policy=None):
+        spawn = self._spawn; conn = self._conn or {}
+        child = None if spawn is None else {'pid': spawn['proc'].pid, 'startTicks': spawn['ticks'],
+                                            'uid': self._host['owner']['uid'], 'gid': self._host['owner']['gid'],
+                                            'groups': [], 'argv': ['/usr/bin/python3', '-I', '-B',
+                                            '/proc/self/fd/%d' % spawn['sourceFd'], '--sealed-reference-child', spawn['sha256']]}
+        record = {'schema': _PREP_SCHEMA, 'prepId': self._journal.prep_id, 'stage': stage, 'sequence': 0,
+                  'priorRecordSha256': None,
+                  'identity': {'policy': dict(self._ctx['policy']['identity']), 'metadata': dict(self._ctx['metadata'])},
+                  'owner': dict(self._host['owner']), 'bootstrapWitness': self._ctx['bootstrap'],
+                  'closureSha256': self._ctx['closure'],
+                  'policyWitness': policy if policy is not None else {'acquired': dict(self._ctx['private'])},
+                  'deadlineMonotonic': self._deadline, 'parentIdentity': self._parent,
+                  'childIdentity': child,
+                  'sourceMemfd': None if spawn is None else {'sha256': spawn['sha256'], 'bytes': spawn['bytes'],
+                                                             'seals': ['WRITE', 'GROW', 'SHRINK', 'SEAL'],
+                                                             'dev': spawn['sourceIdentity'][0], 'ino': spawn['sourceIdentity'][1]},
+                  'controlIdentity': None if spawn is None else {'parent': list(spawn['controlIdentity']),
+                                                                 'childFd': spawn['childFd'],
+                                                                 'child': list(spawn['childControl'])},
+                  'managerEpoch': conn.get('managerEpoch'), 'managerUid': conn.get('managerUid'),
+                  'sender': conn.get('sender'), 'bus': conn.get('bus'), 'unit': _PREP_SERVICE,
+                  'objectPath': conn.get('objectPath'), 'before': self._before, 'expected': self._host['expected'],
+                  'observed': observed,
+                  'inventoryWitness': {'unitDirs': self._host['inventory'],
+                                       'held': {k: {'row': v['row'], 'dirRow': v['dirRow'], 'path': v['path']}
+                                                for k, v in self._held_rows.items()}},
+                  'jobs': [] if jobs is None else jobs, 'events': list(events), 'calls': list(calls), 'refs': refs,
+                  'status': status, 'reason': reason, 'formal': False, 'deployAllowed': False}
+        return self._journal.append(_copy_json(record))
+
+    def _identity(self):
+        import fcntl
+        spawn = self._spawn; proc = spawn['proc']; owner = self._host['owner']
+        if proc.poll() is not None or self._fd_identity(spawn['channel'].fileno()) != spawn['controlIdentity'] \
+                or self._fd_identity(spawn['sourceFd']) != spawn['sourceIdentity']:
+            _fail('REFERENCE_IDENTITY')
+        pid = proc.pid
+        try:
+            with open('/proc/%d/stat' % pid, 'rb') as stream: ticks = _start_ticks(stream.read())
+            with open('/proc/%d/status' % pid) as stream: fields = dict(line.split(':', 1) for line in stream if ':' in line)
+            with open('/proc/%d/cmdline' % pid, 'rb') as stream: cmd = stream.read().split(b'\0')[:-1]
+            child = os.stat('/proc/%d/fd/%d' % (pid, spawn['childFd']))
+            source = os.stat('/proc/%d/fd/%d' % (pid, spawn['sourceFd']))
+            bus = os.stat('/proc/%d/fd/%d' % (pid, self._conn['bus']['fd'])) if self._conn else None
+        except (OSError, ValueError, KeyError): _fail('REFERENCE_IDENTITY')
+        argv = [b'/usr/bin/python3', b'-I', b'-B', ('/proc/self/fd/%d' % spawn['sourceFd']).encode(),
+                b'--sealed-reference-child', spawn['sha256'].encode()]
+        if (ticks != spawn['ticks'] or [int(x) for x in fields['Uid'].split()] != [owner['uid']] * 4 or
+                [int(x) for x in fields['Gid'].split()] != [owner['gid']] * 4 or fields['Groups'].split() or
+                cmd != argv or os.getsid(pid) != pid or [child.st_dev, child.st_ino] != list(spawn['childControl']) or
+                (source.st_dev, source.st_ino, source.st_mode) != spawn['sourceIdentity'] or
+                (bus is not None and (bus.st_dev, bus.st_ino) != (self._conn['bus']['dev'], self._conn['bus']['ino']))):
+            _fail('REFERENCE_IDENTITY')
+        seals = fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK | fcntl.F_SEAL_SEAL
+        if fcntl.fcntl(spawn['sourceFd'], fcntl.F_GET_SEALS) & seals != seals: _fail('REFERENCE_IDENTITY')
+        st = os.fstat(spawn['sourceFd'])
+        if hashlib.sha256(os.pread(spawn['sourceFd'], st.st_size + 1, 0)).hexdigest() != spawn['sha256']:
+            _fail('REFERENCE_IDENTITY')
+
+    @staticmethod
+    def _fd_identity(fd):
+        st = os.fstat(fd); return (st.st_dev, st.st_ino, st.st_mode)
+
+    def _recheck(self, acquire):
+        """Root/custody recheck: same bootstrap closure, same policy (exact at
+        acquisition; append-only releaseRefs advance while held), fresh
+        staging identity, held FDs + search inventory, idle, frozen deadline."""
+        _deadline_check(self._deadline)
+        self._ctx['recheck']()
+        if acquire:
+            self._ctx['trust'].recheck_capture_policy(self._capture_policy, contracts=self._ctx['contracts'])
+            witness, seen = {'acquired': dict(self._ctx['private'])}, None
+        else:
+            witness, seen = _prep_policy_holding(self._ctx)
+        metadata = _prep_metadata()
+        if metadata != _PREP_IDENTITY: _fail('PREP_IDENTITY')
+        self._ctx['metadata'] = metadata
+        idle = _prep_host_check(self._host, self._ctx['policy'])
+        _deadline_check(self._deadline)
+        return witness, seen, idle
+
+    def _receive(self, timeout):
+        value = _reference_receive(self._spawn['channel'], max(0.001, timeout))
+        spawn = self._spawn; owner = self._host['owner']
+        kind = value.get('kind')
+        keys = _PREP_MESSAGES.get(kind) if type(kind) is str else None
+        wanted = {'pid': spawn['proc'].pid, 'startTicks': spawn['ticks'], 'sourceSha256': spawn['sha256'],
+                  'unit': _PREP_SERVICE, 'uid': owner['uid'], 'gid': owner['gid'], 'groups': [],
+                  'prepId': self._journal.prep_id}
+        if (keys is None or set(value) != {'schema', 'kind', 'sequence', *_PREP_CHILD_IDENTITY, *keys} or
+                value['schema'] != _PREP_CHILD_SCHEMA or any(value[k] != v for k, v in wanted.items()) or
+                type(value['sequence']) is not int or
+                (self._conn is not None and kind != 'ERROR' and any(value[k] != self._conn[k] for k in _PREP_CONN))):
+            _fail('REFERENCE_PROTOCOL')
+        if kind == 'ERROR' and (value['error'] not in _ERRORS or type(value['refSent']) is not bool or
+                                type(value['unrefSent']) is not bool):
+            _fail('REFERENCE_PROTOCOL')
+        return value
+
+    @staticmethod
+    def _reason(reason):
+        return reason if type(reason) is str and _PREP_REASON.fullmatch(reason) else 'REFERENCE_PROTOCOL'
+
+    def _keep_held(self, status, reason):
+        self._state = 'HELD_REQUIRES_OWNER' if status == 'HELD_REQUIRES_OWNER' else status
+        if self not in _PREP_HELD: _PREP_HELD.append(self)
+        stage = 'HELD' if status == 'HELD_REQUIRES_OWNER' else 'LOST'
+        try: self._record(stage, status, reason=self._reason(reason))
+        except Exception: pass   # the journal failure itself is visible as a missing record
+
+    def _refuse(self, reason):
+        """Pre-Ref only: the child made reads/subscriptions, never a RefUnit."""
+        try: self._record('REFUSED', 'REFUSED', reason=self._reason(reason))
+        except Exception: pass
+        self._teardown(reap=True); self._state = 'REFUSED'
+
+    def _teardown(self, reap):
+        spawn = self._spawn
+        if spawn is not None:
+            if reap and spawn['proc'].poll() is None: _prep_reap(spawn['proc'])
+            spawn['channel'].close(); os.close(spawn['sourceFd'])
+        _prep_release_host(self._host); self._journal.close()
+
+    def _acquire(self):
+        p = self._payload
+        try:
+            spawn = _prep_spawn(p, self._host['owner'], self._ctx['policy']['home'])
+        except Exception as exc:
+            self._refuse(str(exc)); raise
+        self._spawn = spawn
+        try:
+            message = self._receive(min(p['timeout'] + 2, self._deadline - time.monotonic()))
+            if message['kind'] != 'BEFORE' or message['sequence'] != 0: _fail(message.get('error') or 'REFERENCE_PROTOCOL')
+            if (message['managerUid'] != self._host['owner']['uid'] or message['objectPath'] != _load_object_path(_PREP_SERVICE) or
+                    message['before'] != {'managerAbsent': {'service': ['NoSuchUnit'] * 2, 'timer': ['NoSuchUnit'] * 2,
+                                                            'jobs': [[], [], []]}} or
+                    type(message['bus']) is not dict or set(message['bus']) != {'fd', 'dev', 'ino'} or
+                    type(message['sender']) is not str or not message['sender'].startswith(':') or
+                    type(message['managerEpoch']) is not str or not message['managerEpoch'].startswith(':')):
+                _fail('REFERENCE_PROTOCOL')
+            self._conn = {k: _copy_json(message[k]) for k in _PREP_CONN}
+            self._identity()
+            self._before = {'manager': message['before'], 'files': self._host['inventory'],
+                            'idle': self._host['idle'], 'metadata': dict(self._ctx['metadata'])}
+            self._record('INTENT', 'INTENT')
+            witness, _seen, idle = self._recheck(acquire=True)
+            self._identity()
+            self._record('REF_ATTEMPTED', 'REF_ATTEMPTED', calls=[{'method': 'RefUnit', 'unit': _PREP_SERVICE}],
+                         policy=witness)
+            _deadline_check(self._deadline)
+            _reference_send(self._spawn['channel'], {'op': 'ref', 'sequence': 1})
+        except Exception as exc:
+            self._refuse(str(exc)); raise
+        try:
+            message = self._receive(min(p['timeout'] + 2, self._deadline - time.monotonic()))
+        except Exception as exc:
+            self._keep_held('LOST' if spawn['proc'].poll() is not None else 'UNKNOWN_PARTIAL', str(exc)); raise
+        if message['kind'] == 'ERROR' and message['refSent'] is False and message['sequence'] == 1:
+            self._refuse(message['error']); _fail(message['error'])
+        try:
+            observed = message.get('observed')
+            if (message['kind'] != 'READY' or message['sequence'] != 1 or
+                    message['calls'] != [{'method': 'RefUnit', 'unit': _PREP_SERVICE}] or type(observed) is not dict or
+                    set(observed) != {'properties', 'environment', 'refs'} or
+                    observed['properties'] != self._host['expected']['properties'] or
+                    observed['environment'] != self._host['expected']['environment'] or
+                    observed['refs'] != [self._conn['sender']] or type(message['events']) is not list):
+                _fail(message.get('error') or 'REFERENCE_PROTOCOL')
+            self._identity()
+            self._record('READY', 'HELD', observed=observed, events=message['events'], refs=observed['refs'],
+                         calls=message['calls'])
+        except Exception as exc:
+            self._keep_held('HELD_REQUIRES_OWNER' if spawn['proc'].poll() is None else 'LOST', str(exc)); raise
+        self._observed = observed; self._sequence = 2; self._state = 'HELD'
+
+    def _require_held(self):
+        if self._state != 'HELD':
+            _fail('PREP_CLOSED' if self._state in ('RELEASED', 'REFUSED') else
+                  'PREP_HELD' if self._state == 'HELD_REQUIRES_OWNER' else
+                  'PREP_UNKNOWN_PARTIAL' if self._state == 'UNKNOWN_PARTIAL' else 'PREP_LOST')
+
+    def check(self):
+        """Read-only proof against the frozen acquisition expectation; never
+        Ref/Unref, never renews the deadline, never reopens after expiry."""
+        self._require_held()
+        try:
+            self._identity()
+            witness, seen, idle = self._recheck(acquire=False)
+        except Exception as exc:
+            if self._spawn['proc'].poll() is not None: self._keep_held('LOST', str(exc))
+            raise
+        sequence = self._sequence
+        try:
+            _reference_send(self._spawn['channel'], {'op': 'check', 'sequence': sequence})
+            message = self._receive(self._payload['timeout'] + 2)
+        except Exception as exc:
+            self._keep_held('LOST' if self._spawn['proc'].poll() is not None else 'HELD_REQUIRES_OWNER', str(exc)); raise
+        self._sequence += 1
+        if message['sequence'] != sequence: self._keep_held('HELD_REQUIRES_OWNER', 'REFERENCE_PROTOCOL'); _fail('REFERENCE_PROTOCOL')
+        if message['kind'] == 'ERROR':
+            self._record('CHECK', 'HELD', reason=message['error'], events=message['events'], policy=witness)
+            _fail(message['error'])
+        observed = message.get('observed')
+        if message['kind'] != 'CHECK' or observed != self._observed or type(message['events']) is not list:
+            self._keep_held('HELD_REQUIRES_OWNER', 'REFERENCE_PROTOCOL'); _fail('REFERENCE_PROTOCOL')
+        self._identity()
+        receipt = self._record('CHECK', 'HELD', observed=observed, events=message['events'], refs=observed['refs'],
+                               policy=witness)
+        if seen is not None: self._ctx['seen'] = seen
+        return _copy_json({'status': 'HELD', 'record': receipt, 'observed': observed, 'events': message['events'],
+                           'idle': idle, 'policyAdvance': witness.get('added', [])})
+
+    def close(self):
+        """Fixed gc=True; at most one own UnrefUnit, in the child, after its
+        own full re-check.  Drift refuses with Unref=0 and the connection
+        physically held; an Unref of unknown outcome is UNKNOWN_PARTIAL and is
+        never re-sent; RELEASED only after the exact later UnitRemoved, two
+        NoSuchUnit reads, jobs/FS/epoch checks -- and only then the reap."""
+        self._require_held()
+        unref = [{'method': 'UnrefUnit', 'unit': _PREP_SERVICE}]
+        try:
+            self._identity()
+            witness, seen, _idle = self._recheck(acquire=False)
+            self._record('CLOSE_INTENT', 'HELD', calls=unref, policy=witness)
+            if seen is not None: self._ctx['seen'] = seen
+            _deadline_check(self._deadline)
+        except Exception as exc:
+            if self._spawn['proc'].poll() is not None: self._keep_held('LOST', str(exc))
+            raise
+        sequence = self._sequence
+        try:
+            _reference_send(self._spawn['channel'], {'op': 'close', 'sequence': sequence})
+        except Exception as exc:
+            self._keep_held('LOST' if self._spawn['proc'].poll() is not None else 'UNKNOWN_PARTIAL', str(exc)); raise
+        self._sequence += 1
+        try: message = self._receive(self._payload['timeout'] + 2)
+        except Exception as exc:
+            self._keep_held('UNKNOWN_PARTIAL', str(exc)); _fail('PREP_UNKNOWN_PARTIAL')
+        if message['sequence'] != sequence:
+            self._keep_held('UNKNOWN_PARTIAL', 'REFERENCE_PROTOCOL'); _fail('PREP_UNKNOWN_PARTIAL')
+        if message['kind'] == 'ERROR':
+            if message['unrefSent'] or message['refSent'] is not True:
+                self._keep_held('UNKNOWN_PARTIAL', message['error']); _fail('PREP_UNKNOWN_PARTIAL')
+            self._keep_held('HELD_REQUIRES_OWNER', message['error']); _fail(message['error'])
+        if message['kind'] != 'UNREF_SENT' or message['calls'] != unref or type(message['cookie']) is not int:
+            self._keep_held('UNKNOWN_PARTIAL', 'REFERENCE_PROTOCOL'); _fail('PREP_UNKNOWN_PARTIAL')
+        cookie = message['cookie']
+        try:
+            self._record('UNREF_SENT', 'UNREF_SENT', calls=unref, observed={'unrefReplyCookie': cookie})
+            message = self._receive(self._payload['timeout'] + 2)
+            exact = {'sender': self._conn['managerEpoch'], 'headerPath': _MANAGER_PATH, 'name': _PREP_SERVICE,
+                     'objectPath': self._conn['objectPath']}
+            removed = message.get('removed')
+            if (message['kind'] != 'RELEASED' or message['sequence'] != sequence or message['calls'] != unref or
+                    message['noSuchUnit'] != 2 or message['jobs'] != [] or message['connectionClosed'] is not True or
+                    type(removed) is not dict or set(removed) != set(exact) | {'cookie'} or
+                    any(removed[k] != v for k, v in exact.items()) or type(removed['cookie']) is not int or
+                    removed['cookie'] <= cookie):
+                _fail(message.get('error') or 'REFERENCE_GC_UNOBSERVED')
+            _prep_host_check(self._host, self._ctx['policy'])
+            self._ctx['recheck']()
+            code = self._spawn['proc'].wait(timeout=self._payload['timeout'])
+            if code != 0: _fail('REFERENCE_HELD')
+        except Exception as exc:
+            self._keep_held('UNKNOWN_PARTIAL', str(exc)); _fail('PREP_UNKNOWN_PARTIAL')
+        observed = {'removed': removed, 'noSuchUnit': 2, 'unrefReplyCookie': cookie, 'reaped': 0}
+        receipt = self._record('RELEASED', 'RELEASED', calls=unref, observed=observed, events=message['events'])
+        self._teardown(reap=False); self._state = 'RELEASED'
+        return _copy_json({'status': 'RELEASED', 'record': receipt, 'observed': observed})
+
+
+def prepare_staging_deadline_fixture(capture_policy):
+    """Prepare the fixed staging deadline service fixture (library only).
+
+    ``capture_policy`` must be the real trust._CapturePolicy of the same
+    injected verified closure; nothing else is accepted -- no unit, VM, bus,
+    expected, pins, command, path, callback or deadline override.  The one
+    3600 s monotonic deadline is frozen here and never extended."""
+    ctx = _prep_context(capture_policy)
+    deadline = time.monotonic() + _PREP_WINDOW
+    host = _prep_host(ctx['policy'])
+    try: journal = _PrepJournal(ctx['policy'])
+    except BaseException: _prep_release_host(host); raise
+    fixture = object.__new__(StagingDeadlineFixture)
+    with open('/proc/self/stat', 'rb') as stream: ticks = _start_ticks(stream.read())
+    fixture.__dict__.update(_ctx=ctx, _capture_policy=capture_policy, _host=host, _journal=journal,
+        _deadline=deadline, _spawn=None, _conn=None, _before=None, _observed=None, _sequence=1, _state='NEW',
+        _held_rows=dict(host['held']), _parent={'pid': os.getpid(), 'startTicks': ticks, 'uid': os.getuid()},
+        _payload={'schema': _PREP_PAYLOAD_SCHEMA, 'prepId': journal.prep_id, 'owner': dict(host['owner']),
+                  'home': ctx['policy']['home'], 'unit': _PREP_SERVICE, 'template': host['paths']['template'],
+                  'pinFile': host['paths']['pin'], 'expected': _copy_json(host['expected']), 'deadline': deadline,
+                  'timeout': 30, 'controlFd': 3, 'parentPid': os.getpid()})
+    try: _prep_payload(fixture._payload)
+    except BaseException: _prep_release_host(host); journal.close(); raise
+    fixture._acquire()
+    return fixture
+
+
 def _main():
     if len(sys.argv) != 3 or sys.argv[1] not in ("--sealed-child", "--sealed-manager-child", "--sealed-load-child", "--sealed-reference-child", "--sealed-observer-child") or not re.fullmatch(r"[0-9a-f]{64}", sys.argv[2]):
         return 64
@@ -2621,6 +3741,12 @@ def _main():
         if len(raw) > limit: _fail("BAD_INPUT")
         p = _strict_load(raw)
         if reference:
+            # Exact version discriminator: only the closed prep payload schema
+            # selects the prep branch; a payload without it keeps the original
+            # timer validator (which refuses any extra key, schema included).
+            if type(p) is dict and p.get("schema") == _PREP_PAYLOAD_SCHEMA:
+                _prep_payload(p)
+                return _prep_child(p, sys.argv[2], source_fd)
             _reference_payload(p)
             return _reference_child(p, sys.argv[2], source_fd)
         if observer:

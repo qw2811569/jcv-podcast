@@ -212,6 +212,23 @@ class CustodyTests(unittest.TestCase):
             trust._validate_ref({"path": "/root/out", "bytes": 0,
                                  "sha256": hashlib.sha256(b"").hexdigest()}, Path("/root/vault"), contracts)
 
+    def test_prep_namespace_refs_are_refused_by_every_vault_ref_consumer(self):
+        # F5 (design 8cc8d0b2…): staging-service-prep records are never
+        # release evidence; refused before any read.
+        vault = Path("/root/vault"); empty = hashlib.sha256(b"").hexdigest()
+        for path in ("/root/vault/staging-service-prep/x.json", "/root/vault/staging-service-prep/a/b.json"):
+            ref = {"path": path, "bytes": 0, "sha256": empty}
+            with self.subTest(path), self.assertRaisesRegex(operator.Refused, "^REF_PREP_NAMESPACE$"):
+                trust._validate_ref(ref, vault, contracts)
+            with mock.patch.object(trust, "_read_regular", side_effect=AssertionError("read")), \
+                    self.assertRaisesRegex(operator.Refused, "^REF_PREP_NAMESPACE$"):
+                trust._read_ref(ref, vault, contracts, {})
+        # Only the first vault segment is the namespace; vault None is unchanged.
+        for path in ("/root/vault/staging-service-prep-x/r.json", "/root/vault/a/staging-service-prep/r.json"):
+            self.assertEqual(str(trust._validate_ref({"path": path, "bytes": 0, "sha256": empty}, vault, contracts)), path)
+        self.assertEqual(str(trust._validate_ref({"path": "/root/vault/staging-service-prep/x", "bytes": 0,
+                                                  "sha256": empty}, None, contracts)), "/root/vault/staging-service-prep/x")
+
     def test_root_owned_no_follow_reader_detects_witness_drift(self):
         # This suite is deliberately runnable by a developer UID.  Such a UID
         # exercises the real refusal branch rather than pretending to be root.
@@ -769,6 +786,11 @@ class CaptureOnlyReceiverTests(unittest.TestCase):
         self.setUp(); self.write_host(releaseRefs={"R1": ref(vault() / "candidates/r.json")})
         with self.assertRaisesRegex(operator.Refused, "^RELEASE_REF_CANDIDATE_NAMESPACE$"):
             trust.load_host_config(contracts=contracts)
+        # F5: a release Ref into the staging-service-prep namespace refuses both receivers.
+        self.setUp(); self.write_host(releaseRefs={"R1": ref(vault() / "staging-service-prep/r.json")})
+        for load in (trust.load_capture_host_policy, trust.load_host_config):
+            with self.subTest(load.__name__), self.assertRaisesRegex(operator.Refused, "^REF_PREP_NAMESPACE$"):
+                load(contracts=contracts)
 
     def test_verify_release_refuses_a_candidate_namespace_baseline_before_reading_it(self):
         vault = Path(self.doc["vaultRoot"]); plan = plan_data()

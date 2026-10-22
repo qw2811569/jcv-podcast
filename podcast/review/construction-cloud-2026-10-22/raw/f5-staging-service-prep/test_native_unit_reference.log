@@ -1,0 +1,84 @@
+test_reference_survives_start_stop_and_releases_only_owned_connection (__main__.NativePrivateTests.test_reference_survives_start_stop_and_releases_only_owned_connection) ... FAIL
+test_check_reads_current_sealed_properties_and_own_ref_only (__main__.PureTests.test_check_reads_current_sealed_properties_and_own_ref_only) ... ok
+test_control_protocol_exact_order_and_no_authority_expansion (__main__.PureTests.test_control_protocol_exact_order_and_no_authority_expansion) ... ok
+test_deadline_crossed_during_last_jobs_read_refuses_before_unref (__main__.PureTests.test_deadline_crossed_during_last_jobs_read_refuses_before_unref) ... ok
+test_deadline_home_owner_and_exact_schema_refuse (__main__.PureTests.test_deadline_home_owner_and_exact_schema_refuse) ... ok
+test_deadline_not_crossed_still_sends_single_unref (__main__.PureTests.test_deadline_not_crossed_still_sends_single_unref) ... ok
+test_gc_release_invalidates_prior_removed_and_requires_later_exact_signal (__main__.PureTests.test_gc_release_invalidates_prior_removed_and_requires_later_exact_signal) ... ok
+test_loaded_ref_reads_on_same_bus_and_binds_sender_epoch_refs (__main__.PureTests.test_loaded_ref_reads_on_same_bus_and_binds_sender_epoch_refs) ... ok
+test_lost_control_descriptor_fails_closed_without_control_request (__main__.PureTests.test_lost_control_descriptor_fails_closed_without_control_request) ... ok
+test_missing_branch_is_only_exact_missing_load_unit_with_file_only_state (__main__.PureTests.test_missing_branch_is_only_exact_missing_load_unit_with_file_only_state) ... ok
+test_missing_ref_itself_loads_and_holds_without_loadunit (__main__.PureTests.test_missing_ref_itself_loads_and_holds_without_loadunit) ... ok
+test_missing_ref_refuses_when_manager_already_holds_or_files_drift (__main__.PureTests.test_missing_ref_refuses_when_manager_already_holds_or_files_drift) ... ok
+test_non_gc_release_keeps_unit_and_drops_only_own_ref (__main__.PureTests.test_non_gc_release_keeps_unit_and_drops_only_own_ref) ... ok
+test_only_fixed_lanes_or_private_uuid_allowed (__main__.PureTests.test_only_fixed_lanes_or_private_uuid_allowed) ... ok
+test_pending_same_unit_job_refuses_check_and_release_before_unref (__main__.PureTests.test_pending_same_unit_job_refuses_check_and_release_before_unref) ... ok
+test_ref_conflict_drift_and_expiry_no_success (__main__.PureTests.test_ref_conflict_drift_and_expiry_no_success) ... ok
+test_seqpacket_framing_and_truncation (__main__.PureTests.test_seqpacket_framing_and_truncation) ... ok
+test_unprivileged_cannot_spawn (__main__.PureTests.test_unprivileged_cannot_spawn) ... ok
+test_child_death_is_recorded_lost (__main__.StagingServicePrepCustodyTests.test_child_death_is_recorded_lost) ... ok
+/usr/lib/python3.13/unittest/suite.py:107: ResourceWarning: unclosed <socket.socket fd=12, family=1, type=5, proto=0>
+  for index, test in enumerate(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_close_drift_keeps_the_connection_held_with_zero_unref (__main__.StagingServicePrepCustodyTests.test_close_drift_keeps_the_connection_held_with_zero_unref) ... ok
+/usr/lib/python3.13/unittest/suite.py:107: ResourceWarning: unclosed <socket.socket fd=22, family=1, type=5, proto=0>
+  for index, test in enumerate(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_file_inventory_and_idle_refusals_before_any_child (__main__.StagingServicePrepCustodyTests.test_file_inventory_and_idle_refusals_before_any_child) ... ok
+test_frozen_deadline_expiry_refuses_check_and_close_without_unref (__main__.StagingServicePrepCustodyTests.test_frozen_deadline_expiry_refuses_check_and_close_without_unref) ... ok
+/usr/lib/python3.13/unittest/suite.py:107: ResourceWarning: unclosed <socket.socket fd=32, family=1, type=5, proto=0>
+  for index, test in enumerate(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_holding_policy_accepts_only_append_only_staging_release_index (__main__.StagingServicePrepCustodyTests.test_holding_policy_accepts_only_append_only_staging_release_index) ... ok
+test_journal_sink_custody (__main__.StagingServicePrepCustodyTests.test_journal_sink_custody) ... ok
+test_manager_and_pre_ref_recheck_refusals_reap_without_ref (__main__.StagingServicePrepCustodyTests.test_manager_and_pre_ref_recheck_refusals_reap_without_ref) ... ok
+test_post_ref_mismatch_is_held_and_never_unreffed (__main__.StagingServicePrepCustodyTests.test_post_ref_mismatch_is_held_and_never_unreffed) ... ok
+/usr/lib/python3.13/unittest/suite.py:107: ResourceWarning: unclosed <socket.socket fd=42, family=1, type=5, proto=0>
+  for index, test in enumerate(self):
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_prepare_check_close_with_append_only_hash_chained_journal (__main__.StagingServicePrepCustodyTests.test_prepare_check_close_with_append_only_hash_chained_journal) ... ok
+test_receiver_closure_root_and_identity_refusals_spawn_nothing (__main__.StagingServicePrepCustodyTests.test_receiver_closure_root_and_identity_refusals_spawn_nothing) ... ok
+test_unknown_gc_outcome_is_partial_and_never_resent (__main__.StagingServicePrepCustodyTests.test_unknown_gc_outcome_is_partial_and_never_resent) ... ok
+/usr/lib/python3.13/unittest/suite.py:84: ResourceWarning: unclosed <socket.socket fd=52, family=1, type=5, proto=0>
+  return self.run(*args, **kwds)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+test_staging_service_prep_ref_check_close (__main__.StagingServicePrepNativeTests.test_staging_service_prep_ref_check_close) ... FAIL
+test_check_is_read_only_and_refuses_a_foreign_ref_or_drift (__main__.StagingServicePrepPureTests.test_check_is_read_only_and_refuses_a_foreign_ref_or_drift) ... ok
+test_child_lifecycle_one_ref_two_reads_check_and_one_gc_unref (__main__.StagingServicePrepPureTests.test_child_lifecycle_one_ref_two_reads_check_and_one_gc_unref) ... ok
+test_child_post_ref_mismatch_holds_without_any_unref (__main__.StagingServicePrepPureTests.test_child_post_ref_mismatch_holds_without_any_unref) ... ok
+test_child_pre_ref_refusals_send_no_ref (__main__.StagingServicePrepPureTests.test_child_pre_ref_refusals_send_no_ref) ... ok
+test_close_drift_refuses_before_unref_and_keeps_the_connection (__main__.StagingServicePrepPureTests.test_close_drift_refuses_before_unref_and_keeps_the_connection) ... ok
+test_closed_template_and_pin_parser (__main__.StagingServicePrepPureTests.test_closed_template_and_pin_parser) ... ok
+test_complete_list_jobs_must_be_empty (__main__.StagingServicePrepPureTests.test_complete_list_jobs_must_be_empty) ... ok
+test_deadline_crossed_in_the_last_pre_unref_read_refuses_the_unref (__main__.StagingServicePrepPureTests.test_deadline_crossed_in_the_last_pre_unref_read_refuses_the_unref) ... ok
+test_dropin_search_names_cover_instance_template_dash_and_type (__main__.StagingServicePrepPureTests.test_dropin_search_names_cover_instance_template_dash_and_type) ... ok
+test_fixture_is_not_constructible_copyable_or_serialisable (__main__.StagingServicePrepPureTests.test_fixture_is_not_constructible_copyable_or_serialisable) ... ok
+test_gc_proof_requires_a_later_exact_removed_and_never_resends (__main__.StagingServicePrepPureTests.test_gc_proof_requires_a_later_exact_removed_and_never_resends) ... ok
+test_no_cli_candidate_or_timer_path_reaches_prep (__main__.StagingServicePrepPureTests.test_no_cli_candidate_or_timer_path_reaches_prep) ... ok
+test_payload_is_exact_and_selected_only_by_its_discriminator (__main__.StagingServicePrepPureTests.test_payload_is_exact_and_selected_only_by_its_discriminator) ... ok
+test_record_schema_is_closed (__main__.StagingServicePrepPureTests.test_record_schema_is_closed) ... ok
+test_sealed_reference_child_dispatch_uses_exact_discriminator (__main__.StagingServicePrepPureTests.test_sealed_reference_child_dispatch_uses_exact_discriminator) ... ok
+test_watch_is_strict_until_ready_then_records_and_fails_on_target (__main__.StagingServicePrepPureTests.test_watch_is_strict_until_ready_then_records_and_fails_on_target) ... ok
+
+======================================================================
+FAIL: test_reference_survives_start_stop_and_releases_only_owned_connection (__main__.NativePrivateTests.test_reference_survives_start_stop_and_releases_only_owned_connection)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py", line 252, in test_reference_survives_start_stop_and_releases_only_owned_connection
+    self.assertEqual(os.geteuid(),0)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^
+AssertionError: 1001 != 0
+
+======================================================================
+FAIL: test_staging_service_prep_ref_check_close (__main__.StagingServicePrepNativeTests.test_staging_service_prep_ref_check_close)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py", line 967, in test_staging_service_prep_ref_check_close
+    self.assertEqual(os.geteuid(),0,'staging root only, via the installed bootstrap')
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 1001 != 0 : staging root only, via the installed bootstrap
+
+----------------------------------------------------------------------
+Ran 46 tests in 1.456s
+
+FAILED (failures=2)
