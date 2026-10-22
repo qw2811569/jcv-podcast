@@ -1,0 +1,61 @@
+{
+  "version": 1,
+  "taskId": "p3-CI-cleanup-reserve-review-20261022",
+  "workspace": "/home/chenkuichen/app/jcv-podcast",
+  "base": {
+    "gitHead": "0fc991e5bb5d517f790adc12b54345b51a86b205"
+  },
+  "readFiles": [
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-cleanup-reserve/packet/CI-cleanup-reserve-test_native_trust-20261022T074008Z.log",
+      "sha256": "cf90d84b00399b3874068cf29a43392fe026d416fd386ed8db81a0d57532b36b"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-cleanup-reserve/packet/CI-cleanup-reserve-test_p3_ci-20261022T074008Z.log",
+      "sha256": "f1d3cbb20f163ae5e2fff4defbe5e5555b64befbe115d13f5522afb4216ccf1a"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-cleanup-reserve/packet/after.json",
+      "sha256": "c7e39f23a0c7deedee1e150650980b2749b11464d6f71e86ba0edf73dfbb0c58"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-cleanup-reserve/packet/before.json",
+      "sha256": "94a8ea593bc66fe11e077b157164794bf8da3715322fb01b42fc7a760726791d"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-cleanup-reserve/packet/exact-budget-diff.patch",
+      "sha256": "d5b1919b6cd6d5e560f4501c39a7244efc2f65bafb47f53b14962b7f9fccca5c"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-cleanup-reserve/packet/friday-operator-ci.yml",
+      "sha256": "8693a3492c60e6921733c6f297465497fc7c0a8fc7cbd8e42ed3b06bf7ff8a29"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-cleanup-reserve/packet/jcv-p3-ci-runner.service",
+      "sha256": "c9feaf5b998c3b7832021782591cc458b8e14e0db8c688477118786e5e07de47"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-cleanup-reserve/packet/native_trust.py",
+      "sha256": "a8ab76059ee7192b85d708d0e00b6ba70c31a2587eecdc8f9187474964e74b4d"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-cleanup-reserve/packet/test_native_trust.py",
+      "sha256": "f33f5bd33e3210079286116ce05dab5ab5fdfa3be260f649c36f5b9f2b17ec8e"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-cleanup-reserve/packet/test_p3_ci.py",
+      "sha256": "103e4d6911a15517ac70e0cbf65f5896ce98a8932249c41c829eda95b8b07a21"
+    }
+  ],
+  "writeFiles": [
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-cleanup-reserve/review.md",
+      "baseSha256": null
+    }
+  ],
+  "deliverables": [
+    "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-cleanup-reserve/review.md"
+  ],
+  "timeoutSec": 600,
+  "maxFileBytes": 524288
+}

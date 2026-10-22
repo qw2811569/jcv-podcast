@@ -1,0 +1,35 @@
+{
+  "at": "2026-10-22T07:52:52.931170+00:00",
+  "sourceBefore": "536c8b1e898cf24a52a82f67d8a4c3d45219691f15f4b972bfaa439b50c549ab",
+  "sourceAfter": "536c8b1e898cf24a52a82f67d8a4c3d45219691f15f4b972bfaa439b50c549ab",
+  "sourceStable": true,
+  "scope": "actual prep protocol; synthetic host/bus and kernel/journal faults",
+  "actualManagerCalls": 0,
+  "nativeAccepted": false,
+  "results": [
+    {
+      "case": "watch_unavailable_before_prepare",
+      "prepareError": null,
+      "armAttemptsBeforeRefReturned": 0,
+      "refCount": 1,
+      "unrefCount": 0,
+      "closeError": "PREP_WATCH_GAP",
+      "state": "HELD_REQUIRES_OWNER"
+    },
+    {
+      "case": "journal_failure_during_refused_close",
+      "errorReturned": "REFERENCE_NOT_OWNED",
+      "sinkFailures": 1,
+      "pendingReceivedEvents": 300,
+      "state": "HELD_REQUIRES_OWNER",
+      "unrefCount": 0,
+      "childAlive": true,
+      "durableStages": [
+        "INTENT",
+        "REF_ATTEMPTED",
+        "READY",
+        "CLOSE_INTENT"
+      ]
+    }
+  ]
+}
