@@ -260,14 +260,18 @@ class NativePrivateTests(unittest.TestCase):
             create(service,b'[Unit]\nDescription=Private UUID activation retirement proof\n[Service]\nType=oneshot\nExecStart=/usr/bin/true\n')
             raw=('[Unit]\nDescription=Private UUID activation retirement proof\n[Timer]\nOnActiveSec=1h\nUnit='+service+'\n[Install]\nWantedBy=timers.target\n').encode()
             ref,ro=create(unit,raw);files=m._manager_inventory(native_directory)
-            load=m.run_unit_load(owner,OWNER.pw_dir,'LoadUnit',unit,dict(m._MISSING_TIMER),unit_install_dir=native_directory,
-                unit_file=ref,file_state=files,timeout_sec=5,deadline_monotonic=time.monotonic()+8)
-            record['operations'].append(load)
-            initial=m.project_unit_load(dict(m._MISSING_TIMER),load,unit=unit,operation='LoadUnit',source_sha256=SHA,
-                unit_install_dir=native_directory,unit_file=ref,file_state=files)
-            self.assertEqual(initial,t.loaded(unit,directory=native_directory))
-            holder=m.run_unit_reference(owner,OWNER.pw_dir,unit,initial,deadline_monotonic=time.monotonic()+8,timeout_sec=5)
+            # A standalone LoadUnit does not keep the object alive: its own
+            # temporary reference is released and the inactive unit may be
+            # GC'd (that path is test_native_unit_load's NativePrivate case).
+            # The existing missing-unit primitive's single RefUnit itself loads
+            # and HOLDS the unit for the activation pair below.
+            holder=m.run_unit_reference(owner,OWNER.pw_dir,unit,dict(m._MISSING_TIMER),deadline_monotonic=time.monotonic()+8,
+                timeout_sec=5,policy={'unit_install_dir':native_directory,'unit_file':ref,'file_state':files})
             record['operations'].append(holder.proof)
+            initial=holder.proof['properties']
+            self.assertEqual(initial,t.loaded(unit,directory=native_directory))
+            self.assertEqual((holder.proof['branch'],holder.proof['calls'],holder.proof['sourceSha256'],holder.proof['before']),
+                             ('missing',[{'method':'RefUnit','unit':unit}],SHA,m._MISSING_TIMER))
             record['startAttempted']=True
             start=m.run_timer_job(owner,OWNER.pw_dir,'StartUnit',unit,initial,timeout_sec=5,deadline_monotonic=time.monotonic()+8)
             record['operations'].append(start)
@@ -279,7 +283,9 @@ class NativePrivateTests(unittest.TestCase):
             record['retireActivation']=copy.deepcopy(activation)
             unlink(unit);missing_files=m._manager_inventory(native_directory)
             self.assertEqual(os.pread(ro,len(raw),0),raw)
-            record['operations'].append(holder.close(deadline_monotonic=time.monotonic()+8));holder=None
+            # Own holder only; with the fragment unlinked and the timer stopped the
+            # release must prove this unit's GC (removed + two NoSuchUnit).
+            record['operations'].append(holder.close(deadline_monotonic=time.monotonic()+8,expected=stopped,gc=True));holder=None
             retire=m.run_unit_load(owner,OWNER.pw_dir,'RetireUnit',unit,stopped,unit_install_dir=native_directory,
                 unit_file=ref,file_state=missing_files,retire_activation=activation,timeout_sec=5,
                 deadline_monotonic=time.monotonic()+8)
@@ -302,7 +308,10 @@ class NativePrivateTests(unittest.TestCase):
                 # a manager or releases another connection's reference.
                 record['cleanupStop']=command('stop',unit)
                 if holder is not None:
-                    record['operations'].append(holder.close(deadline_monotonic=time.monotonic()+8));holder=None
+                    try:record['operations'].append(holder.close(deadline_monotonic=time.monotonic()+8,
+                                                                 expected=holder.proof['properties'],gc=False))
+                    except Exception as exc:record.setdefault('cleanupErrors',[]).append(str(exc))
+                    holder=None
                 for name in tuple(owned):unlink(name)
                 self.assertFalse(os.path.lexists(directory/unit));self.assertFalse(os.path.lexists(directory/service))
                 record['cleanupTimer']=observe('cleanup-timer',unit)
