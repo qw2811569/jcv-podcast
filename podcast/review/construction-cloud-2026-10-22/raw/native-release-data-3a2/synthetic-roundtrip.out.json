@@ -1,0 +1,24 @@
+{
+ "cloudBriefNamesAll": true,
+ "cloudLaunchKeysEqual": true,
+ "coverageCount": 14,
+ "coverageSetsEqual": true,
+ "descriptorKeysEqualRELEASE_KEYS": true,
+ "envelopeRoundtrip": true,
+ "hostFormat0PolicyStable": true,
+ "hostFormat1PolicyStable": true,
+ "hostFormat2PolicyStable": true,
+ "hostFormat3PolicyStable": true,
+ "label": "SYNTHETIC pure-data roundtrip; not native/CI/staging acceptance",
+ "planDataRoundtrip": true,
+ "planDigestEqualsGuardDigest": true,
+ "reviewedPlanExcludesOwnSha": true,
+ "reviewsKeysEqual": true,
+ "verdictParsed": true,
+ "verdictRefusals": {
+  "extraKey": "VERDICT_UNBOUND",
+  "noVerdict": "VERDICT_MISSING",
+  "wrongDigest": "VERDICT_UNBOUND",
+  "wrongProvider": "VERDICT_UNBOUND"
+ }
+}
