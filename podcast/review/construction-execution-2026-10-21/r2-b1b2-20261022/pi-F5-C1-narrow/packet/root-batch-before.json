@@ -1,0 +1,74 @@
+{
+  "at": "2026-10-22T07:57:00.217060+00:00",
+  "sourceSha256": "536c8b1e898cf24a52a82f67d8a4c3d45219691f15f4b972bfaa439b50c549ab",
+  "scope": "actual _prep_watch_drain with controlled raw input; synthetic fault seam, no kernel/manager acceptance",
+  "actualManagerCalls": 0,
+  "results": [
+    {
+      "case": "valid_only",
+      "rawBytes": 16,
+      "rawSha256": "f25644bcb0432885134c721f4d79b11d490f360a574bdcc84de240559d3a00ed",
+      "error": "SYSTEMD_FILES_CHANGED",
+      "receivedEvents": [
+        {
+          "signal": "inotify",
+          "wd": 1,
+          "mask": 2,
+          "cookie": 71,
+          "name": ""
+        }
+      ]
+    },
+    {
+      "case": "valid_then_malformed_tail",
+      "rawBytes": 19,
+      "rawSha256": "740b16d62e7d36ccfe041e1b5da7660c61c3dabf696b715d139f3e281687e498",
+      "error": "PREP_WATCH_GAP",
+      "receivedEvents": []
+    },
+    {
+      "case": "valid_unknown_valid",
+      "rawBytes": 48,
+      "rawSha256": "f1e63675bb4019b732c919559af4b9f2ab8828ef64f5b6b1ec7939d06527629d",
+      "error": "PREP_WATCH_GAP",
+      "receivedEvents": [
+        {
+          "signal": "inotify",
+          "wd": 1,
+          "mask": 2,
+          "cookie": 71,
+          "name": ""
+        },
+        {
+          "signal": "inotify",
+          "wd": 9,
+          "mask": 2,
+          "cookie": 72,
+          "name": ""
+        }
+      ]
+    },
+    {
+      "case": "valid_overflow_valid",
+      "rawBytes": 48,
+      "rawSha256": "7aedb27b801135408947f6a0fe7d380ac8af332a24891d69734fb6fc637969dc",
+      "error": "PREP_WATCH_GAP",
+      "receivedEvents": [
+        {
+          "signal": "inotify",
+          "wd": 1,
+          "mask": 2,
+          "cookie": 71,
+          "name": ""
+        },
+        {
+          "signal": "inotify",
+          "wd": -1,
+          "mask": 16384,
+          "cookie": 72,
+          "name": ""
+        }
+      ]
+    }
+  ]
+}

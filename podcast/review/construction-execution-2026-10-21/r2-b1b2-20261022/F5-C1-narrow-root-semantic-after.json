@@ -1,0 +1,479 @@
+{
+  "at": "2026-10-22T08:22:06.493151+00:00",
+  "sourceBefore": "70eaf2413a682a059e0494da73c41759451162f50ce7332dc56c35a82c7fd690",
+  "sourceAfter": "70eaf2413a682a059e0494da73c41759451162f50ce7332dc56c35a82c7fd690",
+  "sourceStable": true,
+  "tier": "REAL_PRIVATE_INOTIFY_SCM_RIGHTS_WITH_SYNTHETIC_HOST_BUS_AUTHORITY",
+  "fixtureUmask": "0022",
+  "actualManagerCalls": 0,
+  "nativeAccepted": false,
+  "results": [
+    {
+      "point": "legacy_jobs_6_config",
+      "watch_ready": true,
+      "injected": true,
+      "jobs": 7,
+      "unrefs_at_injection": 1,
+      "state": "UNKNOWN_PARTIAL",
+      "error": "PREP_UNKNOWN_PARTIAL",
+      "status": null,
+      "unrefCount": 1,
+      "childAlive": false,
+      "stages": [
+        "INTENT",
+        "REF_ATTEMPTED",
+        "READY",
+        "CLOSE_INTENT",
+        "CLOSE_INTENT",
+        "UNREF_SENT",
+        "LOST"
+      ],
+      "trace": [
+        {
+          "event": "close",
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 1,
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 2,
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 3,
+          "unrefs": 0
+        },
+        {
+          "event": "FENCE",
+          "unrefs": 0
+        },
+        {
+          "event": "WATCH_READY",
+          "unrefs": 0
+        },
+        {
+          "event": "unref",
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 4,
+          "unrefs": 0
+        },
+        {
+          "event": "TAIL",
+          "unrefs": 0
+        },
+        {
+          "event": "commit",
+          "unrefs": 0
+        },
+        {
+          "event": "UNREF_SENT",
+          "unrefs": 1
+        },
+        {
+          "event": "ListJobs",
+          "number": 5,
+          "unrefs": 1
+        },
+        {
+          "event": "ListJobs",
+          "number": 6,
+          "unrefs": 1
+        },
+        {
+          "event": "INJECT",
+          "point": "legacy_jobs_6_config",
+          "unrefs": 1
+        },
+        {
+          "event": "ListJobs",
+          "number": 7,
+          "unrefs": 1
+        },
+        {
+          "event": "RELEASED",
+          "unrefs": 1
+        }
+      ]
+    },
+    {
+      "point": "tail_jobs_config",
+      "watch_ready": true,
+      "injected": true,
+      "jobs": 4,
+      "unrefs_at_injection": 0,
+      "state": "HELD_REQUIRES_OWNER",
+      "error": "SYSTEMD_FILES_CHANGED",
+      "status": null,
+      "unrefCount": 0,
+      "childAlive": true,
+      "stages": [
+        "INTENT",
+        "REF_ATTEMPTED",
+        "READY",
+        "CLOSE_INTENT",
+        "HELD"
+      ],
+      "trace": [
+        {
+          "event": "close",
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 1,
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 2,
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 3,
+          "unrefs": 0
+        },
+        {
+          "event": "FENCE",
+          "unrefs": 0
+        },
+        {
+          "event": "WATCH_READY",
+          "unrefs": 0
+        },
+        {
+          "event": "unref",
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 4,
+          "unrefs": 0
+        },
+        {
+          "event": "INJECT",
+          "point": "tail_jobs_config",
+          "unrefs": 0
+        },
+        {
+          "event": "TAIL",
+          "unrefs": 0
+        },
+        {
+          "event": "abort",
+          "unrefs": 0
+        },
+        {
+          "event": "ERROR",
+          "unrefs": 0
+        }
+      ]
+    },
+    {
+      "point": "tail_refs_config",
+      "watch_ready": true,
+      "injected": true,
+      "jobs": 4,
+      "unrefs_at_injection": 0,
+      "state": "HELD_REQUIRES_OWNER",
+      "error": "SYSTEMD_FILES_CHANGED",
+      "status": null,
+      "unrefCount": 0,
+      "childAlive": true,
+      "stages": [
+        "INTENT",
+        "REF_ATTEMPTED",
+        "READY",
+        "CLOSE_INTENT",
+        "HELD"
+      ],
+      "trace": [
+        {
+          "event": "close",
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 1,
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 2,
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 3,
+          "unrefs": 0
+        },
+        {
+          "event": "FENCE",
+          "unrefs": 0
+        },
+        {
+          "event": "WATCH_READY",
+          "unrefs": 0
+        },
+        {
+          "event": "unref",
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 4,
+          "unrefs": 0
+        },
+        {
+          "event": "INJECT",
+          "point": "tail_refs_config",
+          "unrefs": 0
+        },
+        {
+          "event": "TAIL",
+          "unrefs": 0
+        },
+        {
+          "event": "abort",
+          "unrefs": 0
+        },
+        {
+          "event": "ERROR",
+          "unrefs": 0
+        }
+      ]
+    },
+    {
+      "point": "TAIL_config",
+      "watch_ready": true,
+      "injected": true,
+      "jobs": 4,
+      "unrefs_at_injection": 0,
+      "state": "HELD_REQUIRES_OWNER",
+      "error": "SYSTEMD_FILES_CHANGED",
+      "status": null,
+      "unrefCount": 0,
+      "childAlive": true,
+      "stages": [
+        "INTENT",
+        "REF_ATTEMPTED",
+        "READY",
+        "CLOSE_INTENT",
+        "HELD"
+      ],
+      "trace": [
+        {
+          "event": "close",
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 1,
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 2,
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 3,
+          "unrefs": 0
+        },
+        {
+          "event": "FENCE",
+          "unrefs": 0
+        },
+        {
+          "event": "WATCH_READY",
+          "unrefs": 0
+        },
+        {
+          "event": "unref",
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 4,
+          "unrefs": 0
+        },
+        {
+          "event": "TAIL",
+          "unrefs": 0
+        },
+        {
+          "event": "INJECT",
+          "point": "TAIL_config",
+          "unrefs": 0
+        },
+        {
+          "event": "abort",
+          "unrefs": 0
+        },
+        {
+          "event": "ERROR",
+          "unrefs": 0
+        }
+      ]
+    },
+    {
+      "point": "commit_config",
+      "watch_ready": true,
+      "injected": true,
+      "jobs": 4,
+      "unrefs_at_injection": 0,
+      "state": "HELD_REQUIRES_OWNER",
+      "error": "SYSTEMD_FILES_CHANGED",
+      "status": null,
+      "unrefCount": 0,
+      "childAlive": true,
+      "stages": [
+        "INTENT",
+        "REF_ATTEMPTED",
+        "READY",
+        "CLOSE_INTENT",
+        "CLOSE_INTENT",
+        "HELD"
+      ],
+      "trace": [
+        {
+          "event": "close",
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 1,
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 2,
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 3,
+          "unrefs": 0
+        },
+        {
+          "event": "FENCE",
+          "unrefs": 0
+        },
+        {
+          "event": "WATCH_READY",
+          "unrefs": 0
+        },
+        {
+          "event": "unref",
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 4,
+          "unrefs": 0
+        },
+        {
+          "event": "TAIL",
+          "unrefs": 0
+        },
+        {
+          "event": "commit",
+          "unrefs": 0
+        },
+        {
+          "event": "INJECT",
+          "point": "commit_config",
+          "unrefs": 0
+        },
+        {
+          "event": "ERROR",
+          "unrefs": 0
+        }
+      ]
+    },
+    {
+      "point": "commit_property",
+      "watch_ready": true,
+      "injected": true,
+      "jobs": 4,
+      "unrefs_at_injection": 0,
+      "state": "HELD_REQUIRES_OWNER",
+      "error": "SYSTEMD_PROPERTIES_CHANGED",
+      "status": null,
+      "unrefCount": 0,
+      "childAlive": true,
+      "stages": [
+        "INTENT",
+        "REF_ATTEMPTED",
+        "READY",
+        "CLOSE_INTENT",
+        "CLOSE_INTENT",
+        "HELD"
+      ],
+      "trace": [
+        {
+          "event": "close",
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 1,
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 2,
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 3,
+          "unrefs": 0
+        },
+        {
+          "event": "FENCE",
+          "unrefs": 0
+        },
+        {
+          "event": "WATCH_READY",
+          "unrefs": 0
+        },
+        {
+          "event": "unref",
+          "unrefs": 0
+        },
+        {
+          "event": "ListJobs",
+          "number": 4,
+          "unrefs": 0
+        },
+        {
+          "event": "TAIL",
+          "unrefs": 0
+        },
+        {
+          "event": "commit",
+          "unrefs": 0
+        },
+        {
+          "event": "INJECT",
+          "point": "commit_property",
+          "unrefs": 0
+        },
+        {
+          "event": "ERROR",
+          "unrefs": 0
+        }
+      ]
+    }
+  ]
+}

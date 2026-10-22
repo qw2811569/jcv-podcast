@@ -1,0 +1,77 @@
+{
+  "version": 1,
+  "taskId": "p3-F5-C1-narrow-review-20261022",
+  "workspace": "/home/chenkuichen/app/jcv-podcast",
+  "base": {
+    "gitHead": "0fc991e5bb5d517f790adc12b54345b51a86b205"
+  },
+  "readFiles": [
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-narrow/packet/accepted-root-v3.md",
+      "sha256": "4a3a4231e238fb893275ac8228d6b8d722966f43908cbfeaf27f38fbdc6ee7c4"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-narrow/packet/author-after.json",
+      "sha256": "5b1d852cac77e083a301f6f9cda0fd5b677a0541bca16daad329d0e583d04b60"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-narrow/packet/author-report.md",
+      "sha256": "5eb0483453e4b9ec928efa9dc573b806637e3904fba054167b6782463f5e48e6"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-narrow/packet/exact-narrow-diff.patch",
+      "sha256": "3a1d843ee119417f156d62379b03c2073f2e277cdfda217aa2c0cff367ec0196"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-narrow/packet/mutation.log",
+      "sha256": "80b0c14c0dc12ff6970b91b20cd59f1ad9ecddf9125bf0861591c1fae2fc99d8"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-narrow/packet/native_systemd.py",
+      "sha256": "70eaf2413a682a059e0494da73c41759451162f50ce7332dc56c35a82c7fd690"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-narrow/packet/previous-Pi-source-review.md",
+      "sha256": "d8925b7defec68791c51ed54c52ddd72d57eb4584c5e4c180d460e9e6c048622"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-narrow/packet/previous-independent-source-review.md",
+      "sha256": "dd123fcc1c4790d6961619b86efacc5dae76555e384111792106a982df0a05fd"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-narrow/packet/root-batch-after.json",
+      "sha256": "8dcb076dca5a6b9cd2233a73c54244dd8ccc137aa6b4d2f65bff8955d47de751"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-narrow/packet/root-batch-before.json",
+      "sha256": "c40fe0bca203ad6813f01962ec2b3d4498aeaa00613c5152cea3576b1d7d99e2"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-narrow/packet/root-gap-after.json",
+      "sha256": "04449f9ccd284a722257051177a72fc43201a8e65ebfa17f1a7bd42ae0d94068"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-narrow/packet/root-semantic-after.json",
+      "sha256": "28cccbcb8ab4142904502fd80c81769e4cf21d00df5c9606c9d1849a119981e6"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-narrow/packet/stability-3x.log",
+      "sha256": "4c0952302180c5c3a6017e429cc22d5ffaf118065accd7266d2664485467d9a3"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-narrow/packet/test_native_unit_reference.py",
+      "sha256": "1a7f68c237d10bfa8c61d07de64fa44840b355700ac6f60a33466ecc594d4e81"
+    }
+  ],
+  "writeFiles": [
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-narrow/review.md",
+      "baseSha256": null
+    }
+  ],
+  "deliverables": [
+    "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-F5-C1-narrow/review.md"
+  ],
+  "timeoutSec": 900,
+  "maxFileBytes": 524288
+}
