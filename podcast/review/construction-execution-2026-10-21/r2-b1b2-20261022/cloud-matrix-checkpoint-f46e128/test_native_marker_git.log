@@ -1,0 +1,10 @@
+test_foreign_raw_index_replacement_refuses_before_git (__main__.MarkerGitTests.test_foreign_raw_index_replacement_refuses_before_git) ... ok
+test_gitignore_marker_refuses_before_intent_or_publish (__main__.MarkerGitTests.test_gitignore_marker_refuses_before_intent_or_publish) ... ok
+test_info_exclude_and_ignored_parent_are_also_refused (__main__.MarkerGitTests.test_info_exclude_and_ignored_parent_are_also_refused) ... ok
+test_normal_marker_is_untracked_and_queries_keep_original_index (__main__.MarkerGitTests.test_normal_marker_is_untracked_and_queries_keep_original_index) ... ok
+test_tracked_absent_marker_is_refused_without_recreation (__main__.MarkerGitTests.test_tracked_absent_marker_is_refused_without_recreation) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 1.413s
+
+OK

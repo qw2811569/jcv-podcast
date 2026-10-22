@@ -1,0 +1,63 @@
+{
+  "at": "2026-10-22T11:12:14.852267+00:00",
+  "head": "a20f9a95e7e1d66dcd24375c3ca2fbd2078208b5",
+  "tree": "1dafd73a4fcbec5cb471a7ad87b5bfbf6be6e88c",
+  "status": "TERMINAL_REJECTED",
+  "allFourTerminal": true,
+  "jobs": [
+    {
+      "id": 119770521160,
+      "name": "fast",
+      "run_id": 39762701434,
+      "run_attempt": 1,
+      "head_sha": "a20f9a95e7e1d66dcd24375c3ca2fbd2078208b5",
+      "runner_id": 100,
+      "runner_name": "jcv-ci-1-p3",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-22T10:26:38Z",
+      "completed_at": "2026-10-22T10:45:21Z"
+    },
+    {
+      "id": 119770521694,
+      "name": "friday-cards",
+      "run_id": 39762701434,
+      "run_attempt": 1,
+      "head_sha": "a20f9a95e7e1d66dcd24375c3ca2fbd2078208b5",
+      "runner_id": 101,
+      "runner_name": "jcv-ci-1-p3",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-22T10:47:04Z",
+      "completed_at": "2026-10-22T11:04:27Z"
+    },
+    {
+      "id": 119770521840,
+      "name": "bug45",
+      "run_id": 39762701434,
+      "run_attempt": 1,
+      "head_sha": "a20f9a95e7e1d66dcd24375c3ca2fbd2078208b5",
+      "runner_id": 102,
+      "runner_name": "jcv-ci-1-p3",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-22T11:05:49Z",
+      "completed_at": "2026-10-22T11:11:31Z"
+    },
+    {
+      "id": 119770520984,
+      "name": "friday-operator",
+      "run_id": 39762701380,
+      "run_attempt": 1,
+      "head_sha": "a20f9a95e7e1d66dcd24375c3ca2fbd2078208b5",
+      "runner_id": 99,
+      "runner_name": "jcv-ci-1-p3",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-10-22T10:24:57Z",
+      "completed_at": "2026-10-22T10:25:44Z"
+    }
+  ],
+  "sourceBranchMayNowAdvance": true,
+  "reason": "operator synthetic TMPDIR failure preserved; other3positive do not replace next same-tree fullCI"
+}

@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-22T09:22:29.645682+00:00",
+  "status": "PASS_FROZEN_FULL_SOURCE_ARCHIVE_READBACK",
+  "head": "e35de7d6c688a95e5a614f61f996de4351c81c03",
+  "tree": "8eafbc1653dcaf44d37eb096f9fc6fb57409367f",
+  "exactFiles": 6645,
+  "archiveSha256": "501831239e1b6077648c4fc762a76b5e9dedf89800bb76d68069201ded034961",
+  "seconds": 7.69,
+  "typeModeBlobBytesSha256AllExact": true,
+  "fileWitnessStable": true,
+  "scope": "local prepared source artifact readback; not root vault custody/CI/native acceptance"
+}

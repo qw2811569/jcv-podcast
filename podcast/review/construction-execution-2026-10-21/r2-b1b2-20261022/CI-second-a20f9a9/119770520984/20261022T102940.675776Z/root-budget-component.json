@@ -1,0 +1,48 @@
+{
+  "at": "2026-10-22T10:31:57.804948+00:00",
+  "status": "PASS_NATIVE_LOADED50_AND_SOURCE_COMPONENT_ONLY",
+  "jobId": 119770520984,
+  "runId": 39762701380,
+  "runnerId": 99,
+  "head": "a20f9a95e7e1d66dcd24375c3ca2fbd2078208b5",
+  "jobConclusion": "failure",
+  "readback": {
+    "schema": "p3-runner-budget-readback/v1",
+    "unit": "jcv-p3-ci-runner.service",
+    "RuntimeMaxUSec": 3000000000,
+    "FragmentPath": "/etc/systemd/system/jcv-p3-ci-runner.service",
+    "DropInPaths": [],
+    "ActiveState": "active",
+    "MainPID": 28096,
+    "ControlGroup": "/jcvextras.slice/jcv-p3-ci-runner.service",
+    "selfCgroups": [
+      "/jcvextras.slice/jcv-p3-ci-runner.service"
+    ]
+  },
+  "witness": {
+    "schema": "p3-runner-budget-witness/v1",
+    "hostname": "jcv-ci-1.asia-east1-b.c.jcv-code-dev-20261005.internal",
+    "uid": 995,
+    "gid": 986,
+    "unit": "jcv-p3-ci-runner.service",
+    "RuntimeMaxUSec": 3000000000,
+    "FragmentPath": "/etc/systemd/system/jcv-p3-ci-runner.service",
+    "DropInPaths": [],
+    "ActiveState": "active",
+    "MainPID": 28096,
+    "ControlGroup": "/jcvextras.slice/jcv-p3-ci-runner.service",
+    "selfCgroup": "/jcvextras.slice/jcv-p3-ci-runner.service",
+    "files": [
+      {
+        "path": "/etc/systemd/system/jcv-p3-ci-runner.service",
+        "sha256": "c9feaf5b998c3b7832021782591cc458b8e14e0db8c688477118786e5e07de47",
+        "mode": 420,
+        "uid": 0,
+        "dev": 2049,
+        "ino": 4491
+      }
+    ]
+  },
+  "rawLogSha256": "5cda354ebd49f2530b76ffcf8924d0f93fe7bdaed97de3a389e7ef6726850c46",
+  "boundary": "Budget step only; whole job failed synthetic fixture setup, no CI/native release acceptance"
+}

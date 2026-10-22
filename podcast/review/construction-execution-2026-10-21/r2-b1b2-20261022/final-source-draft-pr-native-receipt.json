@@ -1,0 +1,48 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Action completed."
+    }
+  ],
+  "structuredContent": {
+    "url": "https://github.com/qw2811569/jcv-podcast/pull/29",
+    "number": 29,
+    "state": "open",
+    "merged": false,
+    "mergeable": false,
+    "draft": true,
+    "body": "外來 runtime 在 unit-file CAS 後改變時，現在會先留下 durable outcome，再在下一個 manager mutation 前停止；wrong-unit reference、過期 Unref 與 restore scope 也都在操作前拒絕。保留原完整 Capture、Permit、baseline 與 SOURCE28 契約。\n\n整合已審 Friday/M1 修正，加入純讀取的 first-baseline candidate 與 staging 專用 service holder。holder 的關閉使用有限的 host/watch/child fence，事件前綴與 source gap 會完整留存。新增 CI 原始 checkout/tree witness，對映真正的 run/job/check-run；四個 job 保留原必要命令，45 分鐘測試窗配 runner 50 分鐘與實際 loaded budget 讀回。\n\n本 PR 的來源固定為 `e35de7d6c688a95e5a614f61f996de4351c81c03`，tree `8eafbc1653dcaf44d37eb096f9fc6fb57409367f`；CI 期間不再提交至此分支。\n\n驗證：\n- Root 整合 portable 184 PASS、0 skip；六個 source 與測試雜湊前後一致。\n- 原 file-CAS 外來修改反例：後續 manager calls=[]，durable seq9、zero-I/O18、外來 bytes/inode 保留。\n- 同 source 的三個真 root→owner 私有 UUID manager 元件通過；獨立於完整 NativeSession。\n- 36 檔 native 閉包與 507 runtime pins 逐筆相符；最後容量差分獲 Pi 與獨立 Claude Cloud ACCEPT_NARROW_C1_SOURCE。\n\n完整 20-suite Cloud 矩陣與本 PR 四個專用 CI jobs 接續驗證。真正 staging candidate/apply/restore/close 尚待同版 CI；formal 與真人/自然排程證據仍分層待驗。此 PR 維持 draft，不以元件測試代完整 native 接受。",
+    "title": "fix(podcast): close Friday native mutation boundaries and bind CI checkout evidence",
+    "base": "migration/podcast-standalone-20261007",
+    "base_sha": "0fc991e5bb5d517f790adc12b54345b51a86b205",
+    "head": "p3/b3-r2-completion-20261022",
+    "head_sha": "e35de7d6c688a95e5a614f61f996de4351c81c03",
+    "head_repo_id": 1408213190,
+    "head_repo_full_name": "qw2811569/jcv-podcast",
+    "merge_commit_sha": null,
+    "user": {
+      "login": "qw2811569",
+      "name": "qw2811569",
+      "email": null,
+      "avatar_url": "https://avatars.githubusercontent.com/u/46075776?v=4",
+      "id": 46075776
+    },
+    "requested_reviewers": null,
+    "requested_team_reviewers": null,
+    "diff": null,
+    "comments": null,
+    "created_at": "2026-10-22T09:10:15Z",
+    "updated_at": "2026-10-22T09:10:15Z",
+    "closed_at": null,
+    "merged_at": null,
+    "commits": 241,
+    "changed_files": 2054,
+    "additions": 405996,
+    "deletions": 667,
+    "display_url": "https://github.com/qw2811569/jcv-podcast/pull/29",
+    "display_title": "fix(podcast): close Friday native mutation boundaries and bind CI checkout evidence"
+  },
+  "isError": false
+}
+

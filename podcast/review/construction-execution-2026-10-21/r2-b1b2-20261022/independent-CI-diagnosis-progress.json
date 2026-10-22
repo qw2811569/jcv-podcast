@@ -1,0 +1,16 @@
+{
+  "at": "2026-10-22T09:47:21.445003+00:00",
+  "sessionId": "session_0129dDTbMcNRnM9sQ94UCmUj",
+  "workerStatus": "running",
+  "environmentKind": "anthropic_cloud",
+  "lastEventAt": "2026-10-22T09:46:59.997964Z",
+  "lastServedModel": "claude-opus-5-5",
+  "requiresActionCount": 0,
+  "rateLimitStatus": "allowed",
+  "contextUsage": {
+    "after_boundary": "f4dac848-0226-4128-9b1b-98bd57e5eaf8",
+    "max_tokens": 1000000,
+    "used_tokens": 384826
+  },
+  "noLocalInference": true
+}

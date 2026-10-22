@@ -1,0 +1,7 @@
+argv: setpriv --reuid=1001 --regid=1002 --clear-groups env -i PATH=/opt/node22/bin:/usr/bin:/bin HOME=/home/p3owner LANG=C.UTF-8 /usr/bin/python3 -I -B /srv/p3/final-e35de7d/scripts/friday-operator/test_native_owner_observer.py
+cwd: /tmp
+start: 2026-10-22T09:11:54.271383303Z
+testSha256: df33666792729a6cd262bcc36e02f3ba33a21fc31c192798fe4614d7f19efb41
+end: 2026-10-22T09:11:56.784804816Z
+exit: 0
+logSha256: 28593f31848e9f9cf970c9f71fceeddb950b953c18ff0481706d45279d3740e3

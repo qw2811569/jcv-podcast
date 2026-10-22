@@ -1,0 +1,26 @@
+{
+  "at": "2026-10-22T10:44:22.851195+00:00",
+  "uid": 1001,
+  "gid": 1002,
+  "argv": [
+    "/usr/bin/python3",
+    "-I",
+    "-B",
+    "/home/chenkuichen/app/jcv-podcast/.tmp/ci-synthetic-after-r1agbe4k/scripts/friday-operator/run-checks.py"
+  ],
+  "inheritedTMPDIR": "/home/chenkuichen/app/jcv-podcast/.tmp/ci-synthetic-after-r1agbe4k/job-tmp",
+  "exit": 0,
+  "seconds": 171.656,
+  "pythonCounts": [
+    71,
+    5,
+    3
+  ],
+  "skip": 0,
+  "inheritedTempSentinelUntouched": true,
+  "source28Exact": true,
+  "native6Stable": true,
+  "sourceAfterSha256": "4b41572ed27104b9956a5c9d3d607126b1de9a4bf8e803a02450685260f2e7b6",
+  "rawLogSha256": "3088da0c285b97ad52dc166ee48c3cb91982d5e1161edf8500922669f7bba1ba",
+  "scope": "actual local owner whole synthetic command; private candidate only, not same-tree CI or native release"
+}

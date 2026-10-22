@@ -1,0 +1,154 @@
+{
+  "at": "2026-10-22T09:09:22.037721+00:00",
+  "operation": "deployed wake.lanes[p3].serial(wake, status)",
+  "controllerFiles": {
+    "p3-wake.py": "a7add3d632396e9edfa25eae0f5a1e6288c15201f2afc55a7b3b5f564b681101",
+    "p3-guest.py": "6ecf1c62e0d97b78d1e8cf5aa72eddd6c2ce98b34f8fcc06d2ff41cc2837f7fb",
+    "p3-register.sh": "e0b6451b1975b4d754764ff18c161e035a91f5ffe5bf82b30b2c5d36e67b734f"
+  },
+  "scope": "existing status only; no register/audit/worker stop/VM or metadata change",
+  "credentialsPersistedOrTransferredBetweenHosts": false,
+  "native": {
+    "ok": true,
+    "at": "2026-10-22(Thu) 09:09:22 UTC",
+    "active": false,
+    "freeBytes": 92252962816,
+    "controlSha256": "6ecf1c62e0d97b78d1e8cf5aa72eddd6c2ce98b34f8fcc06d2ff41cc2837f7fb",
+    "runnerVersion": "2.338.0",
+    "runnerCommit": "197ca027b90de199464dee3bb9ff198a1db60967",
+    "registerWrapperSha256": "e0b6451b1975b4d754764ff18c161e035a91f5ffe5bf82b30b2c5d36e67b734f",
+    "resources": {
+      "jcv-ci-runner.service": {
+        "MainPID": "3854682",
+        "ControlGroup": "/system.slice/jcv-ci-runner.service",
+        "MemoryCurrent": "4750159872",
+        "MemoryPeak": "5098065920",
+        "CPUUsageNSec": "2864378072000",
+        "EffectiveCPUs": "0-5",
+        "CPUWeight": "[not set]",
+        "CPUQuotaPerSecUSec": "infinity",
+        "AllowedCPUs": "0-5",
+        "MemoryMax": "25769803776",
+        "ActiveState": "active"
+      },
+      "jcv-p2-ci-runner.service": {
+        "MainPID": "0",
+        "ControlGroup": "",
+        "MemoryCurrent": "[not set]",
+        "MemoryPeak": "[not set]",
+        "CPUUsageNSec": "[not set]",
+        "EffectiveCPUs": "",
+        "CPUWeight": "10",
+        "CPUQuotaPerSecUSec": "infinity",
+        "AllowedCPUs": "6-7",
+        "MemoryMax": "4294967296",
+        "ActiveState": "inactive"
+      },
+      "jcv-p3-ci-runner.service": {
+        "MainPID": "0",
+        "ControlGroup": "",
+        "MemoryCurrent": "[not set]",
+        "MemoryPeak": "[not set]",
+        "CPUUsageNSec": "[not set]",
+        "EffectiveCPUs": "",
+        "CPUWeight": "10",
+        "CPUQuotaPerSecUSec": "infinity",
+        "AllowedCPUs": "6-7",
+        "MemoryMax": "4294967296",
+        "ActiveState": "inactive"
+      },
+      "jcv-p4-ci-runner.service": {
+        "MainPID": "0",
+        "ControlGroup": "",
+        "MemoryCurrent": "[not set]",
+        "MemoryPeak": "2149523456",
+        "CPUUsageNSec": "184394194000",
+        "EffectiveCPUs": "",
+        "CPUWeight": "10",
+        "CPUQuotaPerSecUSec": "infinity",
+        "AllowedCPUs": "6-7",
+        "MemoryMax": "4294967296",
+        "ActiveState": "failed"
+      },
+      "jcvextras.slice": {
+        "ControlGroup": "/jcvextras.slice",
+        "MemoryCurrent": "203472896",
+        "MemoryPeak": "2349547520",
+        "CPUUsageNSec": "3080283879000",
+        "EffectiveCPUs": "6-7",
+        "CPUWeight": "10",
+        "CPUQuotaPerSecUSec": "2s",
+        "AllowedCPUs": "6-7",
+        "MemoryMax": "6442450944",
+        "ActiveState": "active"
+      },
+      "meminfo": {
+        "MemTotal": "32858352 kB",
+        "MemAvailable": "29059176 kB",
+        "SwapTotal": "0 kB",
+        "SwapFree": "0 kB"
+      },
+      "cpuTicks": "cpu  8347644 1269 1878862 31178301 181937 0 67877 0 0 0"
+    },
+    "recentReceipts": [
+      {
+        "at": "2026-10-21(Wed) 04:30:10 UTC",
+        "event": "cleanup-after",
+        "mainPid": "0",
+        "credentialsRemoved": true,
+        "scratchEmpty": true
+      },
+      {
+        "at": "2026-10-21(Wed) 17:36:43 UTC",
+        "event": "cleanup-after",
+        "mainPid": "0",
+        "credentialsRemoved": true,
+        "scratchEmpty": true
+      },
+      {
+        "at": "2026-10-21(Wed) 17:36:46 UTC",
+        "event": "cleanup-after",
+        "mainPid": "0",
+        "credentialsRemoved": true,
+        "scratchEmpty": true
+      },
+      {
+        "at": "2026-10-21(Wed) 17:36:47 UTC",
+        "event": "cleanup-after",
+        "mainPid": "0",
+        "credentialsRemoved": true,
+        "scratchEmpty": true
+      },
+      {
+        "at": "2026-10-21(Wed) 18:37:24 UTC",
+        "event": "cleanup-after",
+        "mainPid": "0",
+        "credentialsRemoved": true,
+        "scratchEmpty": true
+      },
+      {
+        "at": "2026-10-21(Wed) 18:37:26 UTC",
+        "event": "cleanup-after",
+        "mainPid": "0",
+        "credentialsRemoved": true,
+        "scratchEmpty": true
+      },
+      {
+        "at": "2026-10-21(Wed) 18:37:27 UTC",
+        "event": "cleanup-after",
+        "mainPid": "0",
+        "credentialsRemoved": true,
+        "scratchEmpty": true
+      },
+      {
+        "at": "2026-10-22(Thu) 06:05:49 UTC",
+        "event": "cleanup-after",
+        "mainPid": "0",
+        "credentialsRemoved": true,
+        "scratchEmpty": true
+      }
+    ]
+  },
+  "status": "PASS_READONLY_P3_STATUS",
+  "endedAt": "2026-10-22T09:09:22.905584+00:00"
+}

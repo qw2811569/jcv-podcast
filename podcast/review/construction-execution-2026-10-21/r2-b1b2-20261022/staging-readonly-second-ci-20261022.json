@@ -1,0 +1,30 @@
+{
+  "id": "3948745368206475401",
+  "name": "jcv-staging",
+  "status": "TERMINATED",
+  "machineType": "https://www.googleapis.com/compute/v1/projects/jcv-code-dev-20261005/zones/asia-east1-b/machineTypes/e2-standard-4",
+  "lastStartTimestamp": "2026-10-21T21:49:16.933-07:00",
+  "lastStopTimestamp": "2026-10-21T21:50:54.854-07:00",
+  "metadataFingerprint": "IaGaKbkKdG0=",
+  "disks": [
+    {
+      "source": "https://www.googleapis.com/compute/v1/projects/jcv-code-dev-20261005/zones/asia-east1-b/disks/jcv-staging",
+      "diskSizeGb": "150",
+      "boot": true,
+      "autoDelete": true
+    }
+  ],
+  "network": [
+    {
+      "internal": "10.43.0.2",
+      "external": [
+        "35.206.209.228"
+      ]
+    }
+  ],
+  "at": "2026-10-22T10:35:11.195820+00:00",
+  "account": "joyce.lee@cctech-support.com",
+  "project": "jcv-code-dev-20261005",
+  "zone": "asia-east1-b",
+  "operation": "native describe only; no start or SSH"
+}

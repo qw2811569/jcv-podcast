@@ -1,0 +1,19 @@
+{
+  "at": "2026-10-22T10:48:11.124915+00:00",
+  "verdict": "ACCEPT_NARROW_CI_SYNTHETIC_TEMP_SOURCE",
+  "author": "e45d84dc83f0a679c9ab62ff4d7ff0f89f1f61e2",
+  "beforeSha256": "e31fd755542ac12a0bbbbbc25a154143293e39bdacd37ebd7245eeaa30a0f3ca",
+  "afterSha256": "4b41572ed27104b9956a5c9d3d607126b1de9a4bf8e803a02450685260f2e7b6",
+  "rootActualBefore": "binding3errors same externalTMPDIR/UID1001:GID1002",
+  "rootActualAfter": "79PASS0skip171.656s;external sentinel untouched;SOURCE28/native6exact",
+  "piReportSha256": "9742229676339b4342d99028483ecfb1a8a65149570b27c0776986648b6d3ac2",
+  "independentCommit": "1e058c53d7dbb8bf7360d743b548b75c4a146db7",
+  "independentReportSha256": "108d1441ef23e1bae8ce815d37a09620a0e85cf98752e0e3dd399f6f55313fad",
+  "independentFullDiffSha256": "ff8980105d814dfb58b7158bef095bcdc06f9226f3179e96df59be42a7a49d1c",
+  "rootReviewedFullReports": true,
+  "appliedToFrozenSource": false,
+  "frozenHead": "a20f9a95e7e1d66dcd24375c3ca2fbd2078208b5",
+  "source6Exact": true,
+  "next": "wait for all second4jobs terminal, applyexact1file, freeze/pushthirdcompleteCI",
+  "scope": "source correction only; no same-treeCI/native/release acceptance; legacyfalseflagsunchanged"
+}

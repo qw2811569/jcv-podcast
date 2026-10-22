@@ -1,0 +1,7 @@
+argv: setpriv --reuid=1001 --regid=1002 --clear-groups env -i PATH=/opt/node22/bin:/usr/bin:/bin HOME=/home/p3owner LANG=C.UTF-8 /usr/bin/python3 -I -B /srv/p3/final-e35de7d/scripts/friday-operator/test_native_git_undo.py
+cwd: /tmp
+start: 2026-10-22T09:11:54.247116769Z
+testSha256: efac951d4ea8f04fe20b05e63e2a677691212eb027191f2a1dcff45c61168c19
+end: 2026-10-22T09:12:00.632389995Z
+exit: 0
+logSha256: 3f69adf2de2603d0d2238ec17cc9aa3628cb8217f7f1c65f2fa96a8c915795f4

@@ -1,0 +1,7 @@
+argv: setpriv --reuid=1001 --regid=1002 --clear-groups env -i PATH=/opt/node22/bin:/usr/bin:/bin HOME=/home/p3owner LANG=C.UTF-8 /usr/bin/python3 -I -B /srv/p3/final-e35de7d/scripts/friday-operator/test_native_manager.py
+cwd: /tmp
+start: 2026-10-22T09:11:54.241690305Z
+testSha256: 40f1d6892868962d866920b49b99e75a0eb33eab0c13b693b9dbbb44b78776b5
+end: 2026-10-22T09:11:57.978975823Z
+exit: 0
+logSha256: cbddee6adf2dfd270ddc61476c0349adffad327b9aa7efa8125104865b2694ca

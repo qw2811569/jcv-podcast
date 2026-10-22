@@ -1,0 +1,9 @@
+{
+  "at": "2026-10-22T10:44:24.737683+00:00",
+  "base": "98973cdf748f1aa269003e78ad90ddc9d817c0ce",
+  "commit": "e45d84dc83f0a679c9ab62ff4d7ff0f89f1f61e2",
+  "bytes": 992246,
+  "sha256": "a5ef8cdef499f43026d72e12ba997a86ee79924712e4ceaac0ddcd97ae7227f1",
+  "completeDiffRecovered": true,
+  "codeDeliveryScope": "only after/run-checks.py is proposed source, root frozen branch unchanged"
+}

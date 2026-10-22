@@ -82,6 +82,9 @@ def main():
     if len(sys.argv)!=1:raise RuntimeError('NO_EXTRA_ARGUMENTS')
     verify_sources()
     env={k:v for k,v in os.environ.items() if not k.startswith(('GIT_','PYTHON'))}
+    # Child-only: the original SYNTHETIC owner fixtures accept only a private
+    # parent under physical /tmp; the runner's own TMPDIR stays untouched.
+    env.update(TMPDIR='/tmp',TMP='/tmp',TEMP='/tmp')
     for name,directory,files in SUITES:
         print('SYNTHETIC_SUITE',name,flush=True)
         cp=subprocess.run([sys.executable,'-I','-B','-c',CHILD,str(SOURCE),directory,*files],

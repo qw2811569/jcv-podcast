@@ -1,7 +1,7 @@
 {
-  "at": "2026-10-22T09:08:34.628907+00:00",
+  "at": "2026-10-22T11:13:05.971916+00:00",
   "workContinues": true,
-  "rootWip": "223bb847c015069786df14cc12f54e7a230de81d",
+  "rootWip": "a20f9a95e7e1d66dcd24375c3ca2fbd2078208b5",
   "cloudCheckpoint": "f164c489a433d9b25af13a3e35a897fc889bbd4b",
   "actualRootPassed": [
     "same B1 wrong-unit zero Ref",
@@ -15,17 +15,22 @@
     "beforeSubject tamper zero manager calls"
   ],
   "currentlyRunning": {
-    "claudeCloud": "Idle after accepted source; final frozen commit pending dispatch for unique full matrix",
-    "independentClaudeCloud": "Delivered7205e6f ACCEPT_NARROW_C1_SOURCE, AnthropicCloud/Opus5.5 metadata checked",
-    "pi": "Delivered/applied b1cde9e0 ACCEPT_NARROW_C1_SOURCE",
-    "root": "Final pins/proofs sealed; prepare frozen tree, draftPR and dedicatedCI"
+    "claudeCloud": "Independent1e058c5 ACCEPT; existing raw7c4eee5 fully recovered and10SHAchecked",
+    "independentClaudeCloud": "Author e45d84d delivered; source fix narrowly accepted Root/Pi/independent",
+    "pi": "Delivered97422296 ACCEPT, fullread/applied",
+    "root": "Exact1file4b41572 applied aftersecond4terminal; prepare thirdfreeze/fullCI"
   },
   "pendingRequiredOwnerAnswer": null,
   "piC1ReportApplied": true,
   "E1BeforeActuallyRed": true,
   "sourceAndRuntimePinsRepinned": true,
   "wholeNativeAccepted": false,
-  "newPRorCIorDeploy": false,
+  "newPRorCIorDeploy": {
+    "draftPR": 29,
+    "url": "https://github.com/qw2811569/jcv-podcast/pull/29",
+    "CI": "SECOND_ROUND_ACTIVE;operator setup failed;others continue",
+    "deployment": false
+  },
   "ownerDecision": "B3-MANAGER-ABSENCE-20261022 approved; concrete C1 repair now authorized",
   "cloudB1SourceReport": "b480fa121b74085b205faa0987b692544f6e4dba; production unchanged from checkpoint778",
   "PiB1B2ReviewSession": 16925,
@@ -120,5 +125,84 @@
   "rootFinalPortable": "184PASS0skip28.682s source6/teststable",
   "rootFinalForeignProbe": "PASS final6 same file-CAS injection;seq9durable/zeroIO18/foreignbytesinodeexact/managercallsAfter=[]",
   "rootFinalPrivateComponents": "PASS3 actualroot-owner privateUUID on20e345f3;notNativeSession",
-  "finalMatrix": "NOT_STARTED; final frozen Root commit will be supplied"
+  "finalMatrix": {
+    "terminalCommit": "70e88577e384cee21450d95a752c59c4ef4adc65",
+    "source": "e35de7d6c688a95e5a614f61f996de4351c81c03",
+    "complete": true,
+    "suites": 20,
+    "allPassedSuites": 17,
+    "cloudNativeFailures": 4,
+    "typed72": "PASS1502.555s",
+    "allSource6Tests20AndPinsExact": true,
+    "counterScope": "invocations overlap CI aggregates; not unique/native counts"
+  },
+  "finalFrozenTree": "1dafd73a4fcbec5cb471a7ad87b5bfbf6be6e88c",
+  "sourceArchive": "a20 prepared 275915907bytes/SHAe7f58c5e7f09728ca8daf35ee458ca8b11266dcd3abcd16cfce5b01fa7c4275b;6841Gitrows fullreadback;notinstalled",
+  "sourceBranchRemainsFrozen": true,
+  "ciActualFailures": {
+    "fast": {
+      "job": 119739075550,
+      "runner": 95,
+      "exit": 124,
+      "step": "Isolated Podcast runtime",
+      "seconds": 600,
+      "rawSha256": "53308e10e666f89437de4555bf921da01e1dc0b53579f7d08d9449a5b8167ce6"
+    },
+    "friday-operator": {
+      "job": 119739075426,
+      "runner": 96,
+      "cause": "ControlGroup queried on Unit instead of Service",
+      "rawSha256": "ca16a65b3f4e264bfbdf7e8868a789d59b156a0957699eac8afcc71d75c7e435"
+    }
+  },
+  "CIJobBug45": {
+    "id": 119739075877,
+    "runner": 97,
+    "conclusion": "success",
+    "rawLogSha256": "647c79cf68e8bc45582a60494b2c88934cc3142b93fa4f1f87647128646f27a2",
+    "actualCheckoutRows": 6645,
+    "actualSourceTreeMatches": true
+  },
+  "firstCIRoundTerminal": true,
+  "CFixReviewBranch": "p3/ci-cgroup-correction-20261022",
+  "CFix": "Applied,51+9PASS,Root/Pi75422114/Claude9250496narrowACCEPT;published9d17onreviewbranch",
+  "runtimeDiagnosis": "940e293:avP2=>default1worker;63files~636s serial/~383s explicit2;Node22Cloud33envfail same;actualDevNode24tinyprobe confirms1=>2",
+  "runtimeFix": "98973cd+RootNode24unit229/mutants;Pi ef41/independent78c2 narrowACCEPT;inline2workers preserved600s;mergeda20",
+  "secondCI": {
+    "head": "a20f9a95e7e1d66dcd24375c3ca2fbd2078208b5",
+    "tree": "1dafd73a4fcbec5cb471a7ad87b5bfbf6be6e88c",
+    "podcastRun": 39762701434,
+    "operatorRun": 39762701380,
+    "status": "TERMINAL_REJECTED_3SUCCESS_1SYNTHETIC_TMPDIR_FAILURE",
+    "jobs": {
+      "fast": 119770521160,
+      "friday-cards": 119770521694,
+      "bug45": 119770521840,
+      "friday-operator": 119770520984
+    },
+    "acceptance": false,
+    "operatorNegative": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-second-a20f9a9/119770520984/20261022T102940.675776Z/root-negative.json",
+    "loaded50Component": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/CI-second-a20f9a9/119770520984/20261022T102940.675776Z/root-budget-component.json",
+    "fastCompleteG1Audit": "CI-second-a20f9a9/119770521160/20261022T104551.427644Z/root-audit.json",
+    "fastHistoricalSkip": "Exactly accepted EP63 case1, source guard148e924f exact; runtime192+2083zeroSkip",
+    "fastNativeCleanup": "CI-P3-second-friday-running-1049.json:10:45:25 credentialsRemoved/scratchEmpty true"
+  },
+  "syntheticTempFix": {
+    "authorCommit": "e45d84dc83f0a679c9ab62ff4d7ff0f89f1f61e2",
+    "sourceAfterSha256": "4b41572ed27104b9956a5c9d3d607126b1de9a4bf8e803a02450685260f2e7b6",
+    "mainAndFrozenSourceChanged": true,
+    "rootBefore3ErrorsReproduced": true,
+    "piPending": false,
+    "independentPending": false,
+    "root79Pass": true,
+    "rootSeconds": 171.656,
+    "rootSource28Exact": true,
+    "piVerdict": "ACCEPT_NARROW_CI_SYNTHETIC_TEMP",
+    "piReportSha256": "9742229676339b4342d99028483ecfb1a8a65149570b27c0776986648b6d3ac2",
+    "independentVerdict": "ACCEPT_NARROW_CI_SYNTHETIC_TEMP",
+    "rootVerdict": "ACCEPT_NARROW_CI_SYNTHETIC_TEMP_SOURCE",
+    "acceptedToApplyAfterSecondRoundTerminal": true,
+    "appliedAfterSecondRoundTerminal": true
+  },
+  "secondCIRoundTerminal": true
 }

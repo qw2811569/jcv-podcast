@@ -1,0 +1,135 @@
+{
+  "at": "2026-10-22T09:25:05.094680+00:00",
+  "jobId": 119739075550,
+  "runner": "jcv-ci-1-p3",
+  "runnerId": 95,
+  "status": "in_progress",
+  "steps": [
+    {
+      "name": "Set up job",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-22T09:12:23Z",
+      "completed_at": "2026-10-22T09:12:26Z"
+    },
+    {
+      "name": "Run actions/checkout@v4",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-22T09:12:26Z",
+      "completed_at": "2026-10-22T09:12:43Z"
+    },
+    {
+      "name": "Run actions/setup-node@v4",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-22T09:12:43Z",
+      "completed_at": "2026-10-22T09:12:56Z"
+    },
+    {
+      "name": "Run actions/setup-python@v5",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-22T09:12:56Z",
+      "completed_at": "2026-10-22T09:13:08Z"
+    },
+    {
+      "name": "Read effective native P3 runner budget",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-22T09:13:08Z",
+      "completed_at": "2026-10-22T09:13:08Z"
+    },
+    {
+      "name": "Run npm ci --ignore-scripts --no-audit --no-fund",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-22T09:13:08Z",
+      "completed_at": "2026-10-22T09:13:09Z"
+    },
+    {
+      "name": "Install Chromium for the real browser regressions",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-22T09:13:09Z",
+      "completed_at": "2026-10-22T09:13:34Z"
+    },
+    {
+      "name": "Run npm run -s test:ci",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-22T09:13:34Z",
+      "completed_at": "2026-10-22T09:17:31Z"
+    },
+    {
+      "name": "Isolated Podcast runtime",
+      "status": "in_progress",
+      "conclusion": null,
+      "started_at": "2026-10-22T09:17:31Z",
+      "completed_at": null
+    },
+    {
+      "name": "Browser regressions",
+      "status": "pending",
+      "conclusion": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Historical phone sandbox upgrade safety",
+      "status": "pending",
+      "conclusion": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "EP65 exporter and importer contracts",
+      "status": "pending",
+      "conclusion": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Run python3 -m unittest test_backtest_biaotai_q34 test_biaotai_issued_shares_mutation test_biaotai_official_fetcher_transport test_biaotai_flow_cache test_biaotai_policy_ledger test_fetch_us_market test_pre_spike_chip_study test_public_release_context test_q2_provenance_parity test_scan_biaotai_quadrants test_scan_biaotai_returns",
+      "status": "pending",
+      "conclusion": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "P3 CI admission guards",
+      "status": "pending",
+      "conclusion": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Actual checkout and complete source tree",
+      "status": "pending",
+      "conclusion": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Post Run actions/setup-python@v5",
+      "status": "pending",
+      "conclusion": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Post Run actions/setup-node@v4",
+      "status": "pending",
+      "conclusion": null,
+      "started_at": null,
+      "completed_at": null
+    },
+    {
+      "name": "Post Run actions/checkout@v4",
+      "status": "pending",
+      "conclusion": null,
+      "started_at": null,
+      "completed_at": null
+    }
+  ]
+}

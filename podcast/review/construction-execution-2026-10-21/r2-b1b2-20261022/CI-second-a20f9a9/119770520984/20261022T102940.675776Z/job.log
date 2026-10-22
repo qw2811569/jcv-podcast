@@ -1,0 +1,505 @@
+﻿2026-10-22T10:24:59.0331790Z Current runner version: '2.338.0'
+2026-10-22T10:24:59.0338960Z Runner name: 'jcv-ci-1-p3'
+2026-10-22T10:24:59.0339874Z Runner group name: 'Default'
+2026-10-22T10:24:59.0340962Z Machine name: 'jcv-ci-1'
+2026-10-22T10:24:59.0343979Z ##[group]GITHUB_TOKEN Permissions
+2026-10-22T10:24:59.0346555Z Contents: read
+2026-10-22T10:24:59.0347353Z Metadata: read
+2026-10-22T10:24:59.0347970Z ##[endgroup]
+2026-10-22T10:24:59.0350470Z Secret source: Actions
+2026-10-22T10:24:59.0351628Z Cache mode: write
+2026-10-22T10:24:59.0352358Z Prepare workflow directory
+2026-10-22T10:24:59.0767855Z Prepare all required actions
+2026-10-22T10:24:59.0816333Z Getting action download info
+2026-10-22T10:24:59.7641450Z Download action repository 'actions/checkout@v4' (SHA:11d5960a326750d5838078e36cf38b85af677262)
+2026-10-22T10:25:00.4322645Z Download action repository 'actions/setup-node@v4' (SHA:49933ea5288caeca8642d1e84afbd3f7d6820020)
+2026-10-22T10:25:01.1480994Z Download action repository 'actions/setup-python@v5' (SHA:a26af69be951a213d495a4c3e4e4022e16d87065)
+2026-10-22T10:25:01.9215788Z Complete job name: friday-operator
+2026-10-22T10:25:02.0025726Z ##[group]Run actions/checkout@v4
+2026-10-22T10:25:02.0026773Z with:
+2026-10-22T10:25:02.0027177Z   fetch-depth: 1
+2026-10-22T10:25:02.0027572Z   persist-credentials: false
+2026-10-22T10:25:02.0028133Z   repository: qw2811569/jcv-podcast
+2026-10-22T10:25:02.0031368Z   token: ***
+2026-10-22T10:25:02.0031966Z   ssh-strict: true
+2026-10-22T10:25:02.0032359Z   ssh-user: git
+2026-10-22T10:25:02.0032711Z   clean: true
+2026-10-22T10:25:02.0033193Z   sparse-checkout-cone-mode: true
+2026-10-22T10:25:02.0033646Z   fetch-tags: false
+2026-10-22T10:25:02.0034191Z   show-progress: true
+2026-10-22T10:25:02.0034581Z   lfs: false
+2026-10-22T10:25:02.0034932Z   submodules: false
+2026-10-22T10:25:02.0035386Z   set-safe-directory: true
+2026-10-22T10:25:02.0035826Z   allow-unsafe-pr-checkout: false
+2026-10-22T10:25:02.0036717Z ##[endgroup]
+2026-10-22T10:25:02.1146865Z Syncing repository: qw2811569/jcv-podcast
+2026-10-22T10:25:02.1148948Z ##[group]Getting Git version info
+2026-10-22T10:25:02.1149862Z Working directory is '/srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast'
+2026-10-22T10:25:02.1150790Z [command]/usr/bin/git version
+2026-10-22T10:25:02.1151334Z git version 2.43.0
+2026-10-22T10:25:02.1152994Z ##[endgroup]
+2026-10-22T10:25:02.1169833Z Temporarily overriding HOME='/srv/jcv-p3-ci/job/work/_temp/775b03b3-2eac-42d0-b4ad-56820ef03afe' before making global git config changes
+2026-10-22T10:25:02.1172256Z Adding repository directory to the temporary git global config as a safe directory
+2026-10-22T10:25:02.1175074Z [command]/usr/bin/git config --global --add safe.directory /srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast
+2026-10-22T10:25:02.1217358Z Deleting the contents of '/srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast'
+2026-10-22T10:25:02.1230493Z ##[group]Initializing the repository
+2026-10-22T10:25:02.1231384Z [command]/usr/bin/git init /srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast
+2026-10-22T10:25:02.1267345Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-10-22T10:25:02.1268616Z hint: is subject to change. To configure the initial branch name to use in all
+2026-10-22T10:25:02.1269830Z hint: of your new repositories, which will suppress this warning, call:
+2026-10-22T10:25:02.1270657Z hint: 
+2026-10-22T10:25:02.1271627Z hint: 	git config --global init.defaultBranch <name>
+2026-10-22T10:25:02.1272367Z hint: 
+2026-10-22T10:25:02.1273256Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-10-22T10:25:02.1274127Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-10-22T10:25:02.1274953Z hint: 
+2026-10-22T10:25:02.1275661Z hint: 	git branch -m <name>
+2026-10-22T10:25:02.1298824Z Initialized empty Git repository in /srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast/.git/
+2026-10-22T10:25:02.1302178Z [command]/usr/bin/git remote add origin https://github.com/qw2811569/jcv-podcast
+2026-10-22T10:25:02.1327818Z ##[endgroup]
+2026-10-22T10:25:02.1329299Z ##[group]Disabling automatic garbage collection
+2026-10-22T10:25:02.1335366Z [command]/usr/bin/git config --local gc.auto 0
+2026-10-22T10:25:02.1367394Z ##[endgroup]
+2026-10-22T10:25:02.1368341Z ##[group]Setting up auth
+2026-10-22T10:25:02.1375725Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-10-22T10:25:02.1406749Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-10-22T10:25:02.1699983Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-10-22T10:25:02.1740859Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-10-22T10:25:02.1981971Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-10-22T10:25:02.2739538Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-10-22T10:25:02.2742743Z [command]/usr/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-10-22T10:25:02.2745908Z ##[endgroup]
+2026-10-22T10:25:02.2746746Z ##[group]Fetching the repository
+2026-10-22T10:25:02.2748191Z [command]/usr/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin +7d60efb7f08db16c862adca7b05708eb8052028f:refs/remotes/pull/29/merge
+2026-10-22T10:25:14.5817932Z From https://github.com/qw2811569/jcv-podcast
+2026-10-22T10:25:14.5819364Z  * [new ref]         7d60efb7f08db16c862adca7b05708eb8052028f -> pull/29/merge
+2026-10-22T10:25:14.5852272Z ##[endgroup]
+2026-10-22T10:25:14.5852949Z ##[group]Determining the checkout info
+2026-10-22T10:25:14.5853647Z ##[endgroup]
+2026-10-22T10:25:14.5854264Z [command]/usr/bin/git sparse-checkout disable
+2026-10-22T10:25:14.5900062Z [command]/usr/bin/git config --local --unset-all extensions.worktreeConfig
+2026-10-22T10:25:14.5952319Z ##[group]Checking out the ref
+2026-10-22T10:25:14.5961477Z [command]/usr/bin/git checkout --progress --force refs/remotes/pull/29/merge
+2026-10-22T10:25:15.6463218Z Updating files:  24% (1666/6841)
+2026-10-22T10:25:15.7745835Z Updating files:  25% (1711/6841)
+2026-10-22T10:25:15.8507963Z Updating files:  26% (1779/6841)
+2026-10-22T10:25:15.9788883Z Updating files:  27% (1848/6841)
+2026-10-22T10:25:16.0029622Z Updating files:  28% (1916/6841)
+2026-10-22T10:25:16.1954966Z Updating files:  29% (1984/6841)
+2026-10-22T10:25:16.2690188Z Updating files:  30% (2053/6841)
+2026-10-22T10:25:16.4043945Z Updating files:  31% (2121/6841)
+2026-10-22T10:25:16.4078541Z Updating files:  32% (2190/6841)
+2026-10-22T10:25:16.5595301Z Updating files:  33% (2258/6841)
+2026-10-22T10:25:16.6045838Z Updating files:  34% (2326/6841)
+2026-10-22T10:25:16.6426053Z Updating files:  34% (2356/6841)
+2026-10-22T10:25:16.6719187Z Updating files:  35% (2395/6841)
+2026-10-22T10:25:16.7331648Z Updating files:  36% (2463/6841)
+2026-10-22T10:25:16.7747686Z Updating files:  37% (2532/6841)
+2026-10-22T10:25:16.8668625Z Updating files:  38% (2600/6841)
+2026-10-22T10:25:16.8764651Z Updating files:  39% (2668/6841)
+2026-10-22T10:25:16.8874907Z Updating files:  40% (2737/6841)
+2026-10-22T10:25:16.8936066Z Updating files:  41% (2805/6841)
+2026-10-22T10:25:16.9131368Z Updating files:  42% (2874/6841)
+2026-10-22T10:25:16.9189183Z Updating files:  43% (2942/6841)
+2026-10-22T10:25:16.9242195Z Updating files:  44% (3011/6841)
+2026-10-22T10:25:16.9270808Z Updating files:  45% (3079/6841)
+2026-10-22T10:25:16.9325192Z Updating files:  46% (3147/6841)
+2026-10-22T10:25:16.9354348Z Updating files:  47% (3216/6841)
+2026-10-22T10:25:16.9394517Z Updating files:  48% (3284/6841)
+2026-10-22T10:25:16.9645719Z Updating files:  49% (3353/6841)
+2026-10-22T10:25:16.9675515Z Updating files:  50% (3421/6841)
+2026-10-22T10:25:16.9726250Z Updating files:  51% (3489/6841)
+2026-10-22T10:25:16.9751552Z Updating files:  52% (3558/6841)
+2026-10-22T10:25:16.9782358Z Updating files:  53% (3626/6841)
+2026-10-22T10:25:16.9821413Z Updating files:  54% (3695/6841)
+2026-10-22T10:25:16.9854443Z Updating files:  55% (3763/6841)
+2026-10-22T10:25:16.9906904Z Updating files:  56% (3831/6841)
+2026-10-22T10:25:16.9963160Z Updating files:  57% (3900/6841)
+2026-10-22T10:25:17.0017447Z Updating files:  58% (3968/6841)
+2026-10-22T10:25:17.0059472Z Updating files:  59% (4037/6841)
+2026-10-22T10:25:17.0116585Z Updating files:  60% (4105/6841)
+2026-10-22T10:25:17.0169348Z Updating files:  61% (4174/6841)
+2026-10-22T10:25:17.0216988Z Updating files:  62% (4242/6841)
+2026-10-22T10:25:17.0283042Z Updating files:  63% (4310/6841)
+2026-10-22T10:25:17.0329492Z Updating files:  64% (4379/6841)
+2026-10-22T10:25:17.0335635Z Updating files:  65% (4447/6841)
+2026-10-22T10:25:17.0369639Z Updating files:  66% (4516/6841)
+2026-10-22T10:25:17.0428223Z Updating files:  67% (4584/6841)
+2026-10-22T10:25:17.0499494Z Updating files:  68% (4652/6841)
+2026-10-22T10:25:17.0556906Z Updating files:  69% (4721/6841)
+2026-10-22T10:25:17.0617254Z Updating files:  70% (4789/6841)
+2026-10-22T10:25:17.0682301Z Updating files:  71% (4858/6841)
+2026-10-22T10:25:17.0732145Z Updating files:  72% (4926/6841)
+2026-10-22T10:25:17.0820775Z Updating files:  73% (4994/6841)
+2026-10-22T10:25:17.0861912Z Updating files:  74% (5063/6841)
+2026-10-22T10:25:17.1104028Z Updating files:  75% (5131/6841)
+2026-10-22T10:25:17.1331995Z Updating files:  76% (5200/6841)
+2026-10-22T10:25:17.1476483Z Updating files:  77% (5268/6841)
+2026-10-22T10:25:17.1545293Z Updating files:  78% (5336/6841)
+2026-10-22T10:25:17.1914826Z Updating files:  79% (5405/6841)
+2026-10-22T10:25:17.2090560Z Updating files:  80% (5473/6841)
+2026-10-22T10:25:17.2159045Z Updating files:  81% (5542/6841)
+2026-10-22T10:25:17.2221587Z Updating files:  82% (5610/6841)
+2026-10-22T10:25:17.2277480Z Updating files:  83% (5679/6841)
+2026-10-22T10:25:17.2332180Z Updating files:  84% (5747/6841)
+2026-10-22T10:25:17.2383220Z Updating files:  85% (5815/6841)
+2026-10-22T10:25:17.2451612Z Updating files:  86% (5884/6841)
+2026-10-22T10:25:17.2520275Z Updating files:  87% (5952/6841)
+2026-10-22T10:25:17.2627052Z Updating files:  88% (6021/6841)
+2026-10-22T10:25:17.4133212Z Updating files:  89% (6089/6841)
+2026-10-22T10:25:17.4877224Z Updating files:  90% (6157/6841)
+2026-10-22T10:25:17.6112656Z Updating files:  91% (6226/6841)
+2026-10-22T10:25:17.6355776Z Updating files:  91% (6273/6841)
+2026-10-22T10:25:18.0114667Z Updating files:  92% (6294/6841)
+2026-10-22T10:25:18.0692285Z Updating files:  93% (6363/6841)
+2026-10-22T10:25:18.1372038Z Updating files:  94% (6431/6841)
+2026-10-22T10:25:18.1585589Z Updating files:  95% (6499/6841)
+2026-10-22T10:25:18.1613654Z Updating files:  96% (6568/6841)
+2026-10-22T10:25:18.1759905Z Updating files:  97% (6636/6841)
+2026-10-22T10:25:18.2350796Z Updating files:  98% (6705/6841)
+2026-10-22T10:25:18.2553865Z Updating files:  99% (6773/6841)
+2026-10-22T10:25:18.2555747Z Updating files: 100% (6841/6841)
+2026-10-22T10:25:18.2556711Z Updating files: 100% (6841/6841), done.
+2026-10-22T10:25:18.2721311Z Note: switching to 'refs/remotes/pull/29/merge'.
+2026-10-22T10:25:18.2722730Z 
+2026-10-22T10:25:18.2723330Z You are in 'detached HEAD' state. You can look around, make experimental
+2026-10-22T10:25:18.2724408Z changes and commit them, and you can discard any commits you make in this
+2026-10-22T10:25:18.2725475Z state without impacting any branches by switching back to a branch.
+2026-10-22T10:25:18.2726164Z 
+2026-10-22T10:25:18.2726847Z If you want to create a new branch to retain commits you create, you may
+2026-10-22T10:25:18.2727843Z do so (now or later) by using -c with the switch command. Example:
+2026-10-22T10:25:18.2728487Z 
+2026-10-22T10:25:18.2729005Z   git switch -c <new-branch-name>
+2026-10-22T10:25:18.2729487Z 
+2026-10-22T10:25:18.2729865Z Or undo this operation with:
+2026-10-22T10:25:18.2730317Z 
+2026-10-22T10:25:18.2730633Z   git switch -
+2026-10-22T10:25:18.2731295Z 
+2026-10-22T10:25:18.2731853Z Turn off this advice by setting config variable advice.detachedHead to false
+2026-10-22T10:25:18.2732602Z 
+2026-10-22T10:25:18.2733409Z HEAD is now at 7d60efb Merge a20f9a95e7e1d66dcd24375c3ca2fbd2078208b5 into 0fc991e5bb5d517f790adc12b54345b51a86b205
+2026-10-22T10:25:18.2973854Z ##[endgroup]
+2026-10-22T10:25:18.3045177Z [command]/usr/bin/git log -1 --format=%H
+2026-10-22T10:25:18.3070714Z 7d60efb7f08db16c862adca7b05708eb8052028f
+2026-10-22T10:25:18.3088854Z ##[group]Removing auth
+2026-10-22T10:25:18.3089653Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-10-22T10:25:18.3122833Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-10-22T10:25:18.3401412Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-10-22T10:25:18.3433367Z http.https://github.com/.extraheader
+2026-10-22T10:25:18.3448516Z [command]/usr/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-10-22T10:25:18.3660308Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-10-22T10:25:18.3911755Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-10-22T10:25:18.3946724Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-10-22T10:25:18.4211318Z ##[endgroup]
+2026-10-22T10:25:18.4622694Z ##[group]Run actions/setup-node@v4
+2026-10-22T10:25:18.4622998Z with:
+2026-10-22T10:25:18.4623200Z   node-version: 24.13.1
+2026-10-22T10:25:18.4623428Z   always-auth: false
+2026-10-22T10:25:18.4623642Z   check-latest: false
+2026-10-22T10:25:18.4626192Z   token: ***
+2026-10-22T10:25:18.4626492Z ##[endgroup]
+2026-10-22T10:25:18.6341702Z Attempting to download 24.13.1...
+2026-10-22T10:25:18.6377749Z (node:28418) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-10-22T10:25:18.6379142Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-10-22T10:25:19.8527529Z Acquiring 24.13.1 - x64 from https://github.com/actions/node-versions/releases/download/24.13.1-21889660756/node-24.13.1-linux-x64.tar.gz
+2026-10-22T10:25:20.8254684Z Extracting ...
+2026-10-22T10:25:20.8380702Z [command]/usr/bin/tar xz --strip 1 --warning=no-unknown-keyword --overwrite -C /srv/jcv-p3-ci/job/work/_temp/4b0a8fd7-bdb4-464d-968c-b29adf3ab8dc -f /srv/jcv-p3-ci/job/work/_temp/f13ebcd4-7f7d-4767-b128-eb6ea980a99f
+2026-10-22T10:25:22.0357897Z Adding to the cache ...
+2026-10-22T10:25:25.4617460Z ##[group]Environment details
+2026-10-22T10:25:25.5820241Z node: v24.13.1
+2026-10-22T10:25:25.5820714Z npm: 11.8.0
+2026-10-22T10:25:25.5839846Z yarn: 
+2026-10-22T10:25:25.5840800Z ##[endgroup]
+2026-10-22T10:25:25.6054506Z ##[group]Run actions/setup-python@v5
+2026-10-22T10:25:25.6054808Z with:
+2026-10-22T10:25:25.6055045Z   python-version: 3.12
+2026-10-22T10:25:25.6055275Z   check-latest: false
+2026-10-22T10:25:25.6057741Z   token: ***
+2026-10-22T10:25:25.6057957Z   update-environment: true
+2026-10-22T10:25:25.6058204Z   allow-prereleases: false
+2026-10-22T10:25:25.6058437Z   freethreaded: false
+2026-10-22T10:25:25.6058649Z ##[endgroup]
+2026-10-22T10:25:25.7631506Z ##[group]Installed versions
+2026-10-22T10:25:25.7649091Z Version 3.12 was not found in the local cache
+2026-10-22T10:25:25.7790281Z (node:28460) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-10-22T10:25:25.7792350Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-10-22T10:25:26.8538623Z Version 3.12 is available for downloading
+2026-10-22T10:25:26.8539814Z Download from "https://github.com/actions/python-versions/releases/download/3.12.15-36805895057/python-3.12.15-linux-24.04-x64.tar.gz"
+2026-10-22T10:25:28.7319409Z Extract downloaded archive
+2026-10-22T10:25:28.7503399Z [command]/usr/bin/tar xz --warning=no-unknown-keyword --overwrite -C /srv/jcv-p3-ci/job/work/_temp/3f4c54df-21f0-4803-9b91-b5480ed3c3a0 -f /srv/jcv-p3-ci/job/work/_temp/047e5da7-d6f2-4098-99ea-30a724726261
+2026-10-22T10:25:30.7106834Z Execute installation script
+2026-10-22T10:25:30.7260089Z Check if Python hostedtoolcache folder exist...
+2026-10-22T10:25:30.7260952Z Creating Python hostedtoolcache folder...
+2026-10-22T10:25:30.7276917Z Create Python 3.12.15 folder
+2026-10-22T10:25:30.7291923Z Copy Python binaries to hostedtoolcache folder
+2026-10-22T10:25:32.8297709Z Create additional symlinks (Required for the UsePythonVersion Azure Pipelines task and the setup-python GitHub Action)
+2026-10-22T10:25:32.8347569Z Upgrading pip...
+2026-10-22T10:25:35.4706501Z Collecting pip
+2026-10-22T10:25:35.6582694Z Downloading pip-26.2.2-py3-none-any.whl.metadata (4.6 kB)
+2026-10-22T10:25:35.7177331Z Downloading pip-26.2.2-py3-none-any.whl (1.8 MB)
+2026-10-22T10:25:35.9946773Z ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.8/1.8 MB 10.9 MB/s eta 0:00:00
+2026-10-22T10:25:35.9947834Z 
+2026-10-22T10:25:36.0150696Z Installing collected packages: pip
+2026-10-22T10:25:36.0151743Z Attempting uninstall: pip
+2026-10-22T10:25:36.0172156Z Found existing installation: pip 25.0.1
+2026-10-22T10:25:36.0566852Z Uninstalling pip-25.0.1:
+2026-10-22T10:25:36.0626215Z Successfully uninstalled pip-25.0.1
+2026-10-22T10:25:36.9664201Z Successfully installed pip-26.2.2
+2026-10-22T10:25:37.0265716Z Create complete file
+2026-10-22T10:25:37.0400107Z Successfully set up CPython (3.12.15)
+2026-10-22T10:25:37.0400682Z ##[endgroup]
+2026-10-22T10:25:37.0627705Z ##[group]Run python3 -I -B - <<'PY'
+2026-10-22T10:25:37.0628142Z [36;1mpython3 -I -B - <<'PY'[0m
+2026-10-22T10:25:37.0628570Z [36;1mimport hashlib, json, os, pathlib, pwd, socket, stat, subprocess[0m
+2026-10-22T10:25:37.0629329Z [36;1massert os.getuid() > 0 and os.getgid() > 0[0m
+2026-10-22T10:25:37.0629738Z [36;1massert pwd.getpwuid(os.getuid()).pw_name == 'jcvp3ci'[0m
+2026-10-22T10:25:37.0630110Z [36;1mdef bus(*args):[0m
+2026-10-22T10:25:37.0630662Z [36;1m    result = subprocess.run(['/usr/bin/busctl', '--address=unix:path=/run/dbus/system_bus_socket', '--json=short', *args],[0m
+2026-10-22T10:25:37.0631347Z [36;1m                            capture_output=True, text=True, timeout=10)[0m
+2026-10-22T10:25:37.0631731Z [36;1m    if result.returncode:[0m
+2026-10-22T10:25:37.0632143Z [36;1m        print(json.dumps({'status': 'NATIVE_READ_FAILED', 'argv': result.args,[0m
+2026-10-22T10:25:37.0632734Z [36;1m                          'exit': result.returncode, 'stderr': result.stderr[:1000]}))[0m
+2026-10-22T10:25:37.0633185Z [36;1m        raise SystemExit(result.returncode)[0m
+2026-10-22T10:25:37.0633525Z [36;1m    return json.loads(result.stdout)[0m
+2026-10-22T10:25:37.0633856Z [36;1munit = 'jcv-p3-ci-runner.service'[0m
+2026-10-22T10:25:37.0634306Z [36;1mfound = bus('call', 'org.freedesktop.systemd1', '/org/freedesktop/systemd1',[0m
+2026-10-22T10:25:37.0634858Z [36;1m            'org.freedesktop.systemd1.Manager', 'GetUnit', 's', unit)[0m
+2026-10-22T10:25:37.0635336Z [36;1massert found['type'] == 'o' and len(found['data']) == 1[0m
+2026-10-22T10:25:37.0635711Z [36;1mobject_path = found['data'][0][0m
+2026-10-22T10:25:37.0636024Z [36;1mdef prop(interface, name, signature):[0m
+2026-10-22T10:25:37.0636517Z [36;1m    value = bus('get-property', 'org.freedesktop.systemd1', object_path,[0m
+2026-10-22T10:25:37.0637007Z [36;1m                'org.freedesktop.systemd1.' + interface, name)[0m
+2026-10-22T10:25:37.0637394Z [36;1m    assert value['type'] == signature[0m
+2026-10-22T10:25:37.0637695Z [36;1m    return value['data'][0m
+2026-10-22T10:25:37.0638010Z [36;1mruntime = prop('Service', 'RuntimeMaxUSec', 't')[0m
+2026-10-22T10:25:37.0638377Z [36;1mfragment = prop('Unit', 'FragmentPath', 's')[0m
+2026-10-22T10:25:37.0639058Z [36;1mdropins = prop('Unit', 'DropInPaths', 'as')[0m
+2026-10-22T10:25:37.0639398Z [36;1mactive = prop('Unit', 'ActiveState', 's')[0m
+2026-10-22T10:25:37.0639735Z [36;1mmain_pid = prop('Service', 'MainPID', 'u')[0m
+2026-10-22T10:25:37.0640076Z [36;1mcgroup = prop('Service', 'ControlGroup', 's')[0m
+2026-10-22T10:25:37.0640619Z [36;1mself_groups = [line.split(':', 2)[2] for line in pathlib.Path('/proc/self/cgroup').read_text().splitlines()[0m
+2026-10-22T10:25:37.0641154Z [36;1m               if line.startswith('0::')][0m
+2026-10-22T10:25:37.0641571Z [36;1mprint(json.dumps({'schema': 'p3-runner-budget-readback/v1', 'unit': unit,[0m
+2026-10-22T10:25:37.0642166Z [36;1m                  'RuntimeMaxUSec': runtime, 'FragmentPath': fragment, 'DropInPaths': dropins,[0m
+2026-10-22T10:25:37.0642748Z [36;1m                  'ActiveState': active, 'MainPID': main_pid, 'ControlGroup': cgroup,[0m
+2026-10-22T10:25:37.0643202Z [36;1m                  'selfCgroups': self_groups}))[0m
+2026-10-22T10:25:37.0643604Z [36;1massert type(runtime) is int and runtime == 50 * 60 * 1000000[0m
+2026-10-22T10:25:37.0644077Z [36;1massert type(fragment) is str and fragment and type(dropins) is list[0m
+2026-10-22T10:25:37.0644575Z [36;1massert active == 'active' and type(main_pid) is int and main_pid > 0[0m
+2026-10-22T10:25:37.0645117Z [36;1massert type(cgroup) is str and cgroup.startswith('/') and len(self_groups) == 1[0m
+2026-10-22T10:25:37.0645667Z [36;1massert self_groups[0] == cgroup or self_groups[0].startswith(cgroup + '/')[0m
+2026-10-22T10:25:37.0646064Z [36;1mrows = [][0m
+2026-10-22T10:25:37.0646342Z [36;1mfor name in [fragment, *dropins]:[0m
+2026-10-22T10:25:37.0646639Z [36;1m    path = pathlib.Path(name)[0m
+2026-10-22T10:25:37.0647206Z [36;1m    assert path.is_absolute() and str(path) == os.path.normpath(name)[0m
+2026-10-22T10:25:37.0647737Z [36;1m    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)[0m
+2026-10-22T10:25:37.0648134Z [36;1m    try:[0m
+2026-10-22T10:25:37.0648356Z [36;1m        before = os.fstat(fd)[0m
+2026-10-22T10:25:37.0648918Z [36;1m        assert stat.S_ISREG(before.st_mode) and before.st_uid == 0 and not before.st_mode & 0o022[0m
+2026-10-22T10:25:37.0649391Z [36;1m        raw = os.read(fd, 1048577)[0m
+2026-10-22T10:25:37.0649711Z [36;1m        assert len(raw) == before.st_size <= 1048576[0m
+2026-10-22T10:25:37.0650178Z [36;1m        signature = lambda row: (row.st_dev, row.st_ino, row.st_mode, row.st_uid, row.st_gid,[0m
+2026-10-22T10:25:37.0650689Z [36;1m                                 row.st_size, row.st_mtime_ns, row.st_ctime_ns)[0m
+2026-10-22T10:25:37.0651190Z [36;1m        assert signature(before) == signature(os.fstat(fd)) == signature(path.lstat())[0m
+2026-10-22T10:25:37.0651732Z [36;1m        rows.append({'path': name, 'sha256': hashlib.sha256(raw).hexdigest(),[0m
+2026-10-22T10:25:37.0652206Z [36;1m                     'mode': stat.S_IMODE(before.st_mode), 'uid': before.st_uid,[0m
+2026-10-22T10:25:37.0652628Z [36;1m                     'dev': before.st_dev, 'ino': before.st_ino})[0m
+2026-10-22T10:25:37.0652947Z [36;1m    finally:[0m
+2026-10-22T10:25:37.0653163Z [36;1m        os.close(fd)[0m
+2026-10-22T10:25:37.0653572Z [36;1mprint(json.dumps({'schema': 'p3-runner-budget-witness/v1', 'hostname': socket.getfqdn(),[0m
+2026-10-22T10:25:37.0654098Z [36;1m                  'uid': os.getuid(), 'gid': os.getgid(), 'unit': unit,[0m
+2026-10-22T10:25:37.0654522Z [36;1m                  'RuntimeMaxUSec': runtime, 'FragmentPath': fragment,[0m
+2026-10-22T10:25:37.0654995Z [36;1m                  'DropInPaths': dropins, 'ActiveState': active, 'MainPID': main_pid,[0m
+2026-10-22T10:25:37.0655524Z [36;1m                  'ControlGroup': cgroup, 'selfCgroup': self_groups[0], 'files': rows}))[0m
+2026-10-22T10:25:37.0655995Z [36;1mPY[0m
+2026-10-22T10:25:37.0672413Z shell: /usr/bin/bash -e {0}
+2026-10-22T10:25:37.0672674Z env:
+2026-10-22T10:25:37.0672968Z   pythonLocation: /srv/jcv-p3-ci/job/toolcache/Python/3.12.15/x64
+2026-10-22T10:25:37.0673679Z   PKG_CONFIG_PATH: /srv/jcv-p3-ci/job/toolcache/Python/3.12.15/x64/lib/pkgconfig
+2026-10-22T10:25:37.0674160Z   Python_ROOT_DIR: /srv/jcv-p3-ci/job/toolcache/Python/3.12.15/x64
+2026-10-22T10:25:37.0674590Z   Python2_ROOT_DIR: /srv/jcv-p3-ci/job/toolcache/Python/3.12.15/x64
+2026-10-22T10:25:37.0675009Z   Python3_ROOT_DIR: /srv/jcv-p3-ci/job/toolcache/Python/3.12.15/x64
+2026-10-22T10:25:37.0675456Z   LD_LIBRARY_PATH: /srv/jcv-p3-ci/job/toolcache/Python/3.12.15/x64/lib
+2026-10-22T10:25:37.0675806Z ##[endgroup]
+2026-10-22T10:25:37.1530153Z {"schema": "p3-runner-budget-readback/v1", "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/etc/systemd/system/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 28096, "ControlGroup": "/jcvextras.slice/jcv-p3-ci-runner.service", "selfCgroups": ["/jcvextras.slice/jcv-p3-ci-runner.service"]}
+2026-10-22T10:25:37.1538350Z {"schema": "p3-runner-budget-witness/v1", "hostname": "jcv-ci-1.asia-east1-b.c.jcv-code-dev-20261005.internal", "uid": 995, "gid": 986, "unit": "jcv-p3-ci-runner.service", "RuntimeMaxUSec": 3000000000, "FragmentPath": "/etc/systemd/system/jcv-p3-ci-runner.service", "DropInPaths": [], "ActiveState": "active", "MainPID": 28096, "ControlGroup": "/jcvextras.slice/jcv-p3-ci-runner.service", "selfCgroup": "/jcvextras.slice/jcv-p3-ci-runner.service", "files": [{"path": "/etc/systemd/system/jcv-p3-ci-runner.service", "sha256": "c9feaf5b998c3b7832021782591cc458b8e14e0db8c688477118786e5e07de47", "mode": 420, "uid": 0, "dev": 2049, "ino": 4491}]}
+2026-10-22T10:25:37.1642662Z ##[group]Run python3 -I -B scripts/friday-operator/run-checks.py
+2026-10-22T10:25:37.1643251Z [36;1mpython3 -I -B scripts/friday-operator/run-checks.py[0m
+2026-10-22T10:25:37.1656787Z shell: /usr/bin/bash -e {0}
+2026-10-22T10:25:37.1657077Z env:
+2026-10-22T10:25:37.1657422Z   pythonLocation: /srv/jcv-p3-ci/job/toolcache/Python/3.12.15/x64
+2026-10-22T10:25:37.1658034Z   PKG_CONFIG_PATH: /srv/jcv-p3-ci/job/toolcache/Python/3.12.15/x64/lib/pkgconfig
+2026-10-22T10:25:37.1658631Z   Python_ROOT_DIR: /srv/jcv-p3-ci/job/toolcache/Python/3.12.15/x64
+2026-10-22T10:25:37.1659334Z   Python2_ROOT_DIR: /srv/jcv-p3-ci/job/toolcache/Python/3.12.15/x64
+2026-10-22T10:25:37.1659866Z   Python3_ROOT_DIR: /srv/jcv-p3-ci/job/toolcache/Python/3.12.15/x64
+2026-10-22T10:25:37.1660390Z   LD_LIBRARY_PATH: /srv/jcv-p3-ci/job/toolcache/Python/3.12.15/x64/lib
+2026-10-22T10:25:37.1660817Z ##[endgroup]
+2026-10-22T10:25:37.2088020Z PINNED_SYNTHETIC_SOURCE_FILES 28
+2026-10-22T10:25:37.2089410Z SYNTHETIC_SUITE evidence
+2026-10-22T10:25:37.3185620Z test_current_identity_passes_only_identity_gate (test_current_anchors.CurrentAnchors.test_current_identity_passes_only_identity_gate) ... ok
+2026-10-22T10:25:37.3205693Z test_current_uses_existing_verify_route_before_missing_roots (test_current_anchors.CurrentAnchors.test_current_uses_existing_verify_route_before_missing_roots) ... ok
+2026-10-22T10:25:37.3208197Z test_missing_aggregate_stays_blocked_before_any_root_read (test_current_anchors.CurrentAnchors.test_missing_aggregate_stays_blocked_before_any_root_read) ... ok
+2026-10-22T10:25:37.3316757Z test_stale_or_mixed_identity_refused (test_current_anchors.CurrentAnchors.test_stale_or_mixed_identity_refused) ... ok
+2026-10-22T10:25:37.3474979Z test_changed_original_absolute_path_refused (test_fixture_delta.FixtureDelta.test_changed_original_absolute_path_refused) ... ok
+2026-10-22T10:25:37.3733788Z test_complete_composition_is_synthetic_and_never_deployable (test_fixture_delta.FixtureDelta.test_complete_composition_is_synthetic_and_never_deployable) ... ok
+2026-10-22T10:25:37.3881903Z test_fixture_cannot_sign_another_source (test_fixture_delta.FixtureDelta.test_fixture_cannot_sign_another_source) ... ok
+2026-10-22T10:25:37.4032232Z test_source_accept_cannot_become_release_permission (test_fixture_delta.FixtureDelta.test_source_accept_cannot_become_release_permission) ... ok
+2026-10-22T10:25:37.4087411Z test_absolute_path (test_release_gate_original.ReleaseGateTests.test_absolute_path) ... ok
+2026-10-22T10:25:37.4148154Z test_aggregate_round_old (test_release_gate_original.ReleaseGateTests.test_aggregate_round_old) ... ok
+2026-10-22T10:25:37.4207981Z test_aggregate_runAllowed_false (test_release_gate_original.ReleaseGateTests.test_aggregate_runAllowed_false) ... ok
+2026-10-22T10:25:37.4267542Z test_ambiguous_verdict (test_release_gate_original.ReleaseGateTests.test_ambiguous_verdict) ... ok
+2026-10-22T10:25:37.4387389Z test_app_ambiguous_current_decision (test_release_gate_original.ReleaseGateTests.test_app_ambiguous_current_decision) ... ok
+2026-10-22T10:25:37.4509798Z test_app_current_reject (test_release_gate_original.ReleaseGateTests.test_app_current_reject) ... ok
+2026-10-22T10:25:37.4648650Z test_app_delta_duplicate (test_release_gate_original.ReleaseGateTests.test_app_delta_duplicate) ... ok
+2026-10-22T10:25:37.4759900Z test_app_delta_missing (test_release_gate_original.ReleaseGateTests.test_app_delta_missing) ... ok
+2026-10-22T10:25:37.4821096Z test_app_draft_cannot_be_operator_accept (test_release_gate_original.ReleaseGateTests.test_app_draft_cannot_be_operator_accept) ... ok
+2026-10-22T10:25:37.4919865Z test_app_source_duplicate (test_release_gate_original.ReleaseGateTests.test_app_source_duplicate) ... ok
+2026-10-22T10:25:37.5004782Z test_app_source_missing (test_release_gate_original.ReleaseGateTests.test_app_source_missing) ... ok
+2026-10-22T10:25:37.5173685Z test_boolean_ci_id (test_release_gate_original.ReleaseGateTests.test_boolean_ci_id) ... ok
+2026-10-22T10:25:37.5230214Z test_boolean_launcher_exit_not_zero (test_release_gate_original.ReleaseGateTests.test_boolean_launcher_exit_not_zero) ... ok
+2026-10-22T10:25:37.5299527Z test_bytes_drift (test_release_gate_original.ReleaseGateTests.test_bytes_drift) ... ok
+2026-10-22T10:25:37.5341017Z test_changed_sources_omission_not_signed (test_release_gate_original.ReleaseGateTests.test_changed_sources_omission_not_signed) ... ok
+2026-10-22T10:25:37.5497874Z test_ci_different_head (test_release_gate_original.ReleaseGateTests.test_ci_different_head) ... ok
+2026-10-22T10:25:37.5674370Z test_ci_duplicate_metrics (test_release_gate_original.ReleaseGateTests.test_ci_duplicate_metrics) ... ok
+2026-10-22T10:25:37.5851115Z test_ci_failed_metrics_even_if_job_success (test_release_gate_original.ReleaseGateTests.test_ci_failed_metrics_even_if_job_success) ... ok
+2026-10-22T10:25:37.6009425Z test_ci_failure (test_release_gate_original.ReleaseGateTests.test_ci_failure) ... ok
+2026-10-22T10:25:37.6167214Z test_ci_incomplete_step (test_release_gate_original.ReleaseGateTests.test_ci_incomplete_step) ... ok
+2026-10-22T10:25:37.6335901Z test_ci_local_tree_independent (test_release_gate_original.ReleaseGateTests.test_ci_local_tree_independent) ... ok
+2026-10-22T10:25:37.6529070Z test_ci_missing_suite (test_release_gate_original.ReleaseGateTests.test_ci_missing_suite) ... ok
+2026-10-22T10:25:37.6693575Z test_ci_pending (test_release_gate_original.ReleaseGateTests.test_ci_pending) ... ok
+2026-10-22T10:25:37.6874950Z test_ci_python_failure (test_release_gate_original.ReleaseGateTests.test_ci_python_failure) ... ok
+2026-10-22T10:25:37.6940464Z test_current_reject_cannot_use_historical_accept (test_release_gate_original.ReleaseGateTests.test_current_reject_cannot_use_historical_accept) ... ok
+2026-10-22T10:25:37.7013936Z test_direct_model_command_refused (test_release_gate_original.ReleaseGateTests.test_direct_model_command_refused) ... ok
+2026-10-22T10:25:37.7072720Z test_duplicate_json_key (test_release_gate_original.ReleaseGateTests.test_duplicate_json_key) ... ok
+2026-10-22T10:25:37.7140802Z test_duplicate_provider (test_release_gate_original.ReleaseGateTests.test_duplicate_provider) ... ok
+2026-10-22T10:25:37.7300831Z test_duplicate_tree (test_release_gate_original.ReleaseGateTests.test_duplicate_tree) ... ok
+2026-10-22T10:25:37.7340687Z test_empty_expected (test_release_gate_original.ReleaseGateTests.test_empty_expected) ... ok
+2026-10-22T10:25:37.7596638Z test_exact_synthetic_pass_not_release_authority (test_release_gate_original.ReleaseGateTests.test_exact_synthetic_pass_not_release_authority) ... ok
+2026-10-22T10:25:37.7637722Z test_frozen_native_target_cannot_be_changed (test_release_gate_original.ReleaseGateTests.test_frozen_native_target_cannot_be_changed) ... ok
+2026-10-22T10:25:37.7698983Z test_integer_permission_not_true (test_release_gate_original.ReleaseGateTests.test_integer_permission_not_true) ... ok
+2026-10-22T10:25:37.7770175Z test_launcher_false_permission (test_release_gate_original.ReleaseGateTests.test_launcher_false_permission) ... ok
+2026-10-22T10:25:37.7841047Z test_launcher_old_round (test_release_gate_original.ReleaseGateTests.test_launcher_old_round) ... ok
+2026-10-22T10:25:37.7924939Z test_launcher_ref_substitution (test_release_gate_original.ReleaseGateTests.test_launcher_ref_substitution) ... ok
+2026-10-22T10:25:37.7989863Z test_manifest_mismatch (test_release_gate_original.ReleaseGateTests.test_manifest_mismatch) ... ok
+2026-10-22T10:25:37.8039766Z test_missing_current_signature (test_release_gate_original.ReleaseGateTests.test_missing_current_signature) ... ok
+2026-10-22T10:25:37.8073831Z test_missing_operator_signatures_inspector (test_release_gate_original.ReleaseGateTests.test_missing_operator_signatures_inspector) ... ok
+2026-10-22T10:25:37.8129559Z test_no_synthetic_as_real (test_release_gate_original.ReleaseGateTests.test_no_synthetic_as_real) ... ok
+2026-10-22T10:25:37.8173521Z test_non_exact_status (test_release_gate_original.ReleaseGateTests.test_non_exact_status) ... ok
+2026-10-22T10:25:37.8212604Z test_nonfinite_json (test_release_gate_original.ReleaseGateTests.test_nonfinite_json) ... ok
+2026-10-22T10:25:37.8281190Z test_nonzero_launcher (test_release_gate_original.ReleaseGateTests.test_nonzero_launcher) ... ok
+2026-10-22T10:25:37.8333965Z test_outside_namespace (test_release_gate_original.ReleaseGateTests.test_outside_namespace) ... ok
+2026-10-22T10:25:37.8390137Z test_parent_symlink (test_release_gate_original.ReleaseGateTests.test_parent_symlink) ... ok
+2026-10-22T10:25:37.8459418Z test_pending_launcher (test_release_gate_original.ReleaseGateTests.test_pending_launcher) ... ok
+2026-10-22T10:25:37.8512707Z test_private_path (test_release_gate_original.ReleaseGateTests.test_private_path) ... ok
+2026-10-22T10:25:37.8580124Z test_reviewer_current_reject (test_release_gate_original.ReleaseGateTests.test_reviewer_current_reject) ... ok
+2026-10-22T10:25:37.8646158Z test_reviewer_round_old (test_release_gate_original.ReleaseGateTests.test_reviewer_round_old) ... ok
+2026-10-22T10:25:37.8712826Z test_reviewer_runAllowed_false (test_release_gate_original.ReleaseGateTests.test_reviewer_runAllowed_false) ... ok
+2026-10-22T10:25:37.8780319Z test_same_model (test_release_gate_original.ReleaseGateTests.test_same_model) ... ok
+2026-10-22T10:25:37.8837834Z test_sha_drift (test_release_gate_original.ReleaseGateTests.test_sha_drift) ... ok
+2026-10-22T10:25:37.8968136Z test_signed_changed_path_omission_still_rejected (test_release_gate_original.ReleaseGateTests.test_signed_changed_path_omission_still_rejected) ... ok
+2026-10-22T10:25:37.9016859Z test_source_drift (test_release_gate_original.ReleaseGateTests.test_source_drift) ... ok
+2026-10-22T10:25:37.9061694Z test_source_set_duplicate (test_release_gate_original.ReleaseGateTests.test_source_set_duplicate) ... ok
+2026-10-22T10:25:37.9106559Z test_source_set_missing (test_release_gate_original.ReleaseGateTests.test_source_set_missing) ... ok
+2026-10-22T10:25:37.9164486Z test_subject_source_set_missing_one (test_release_gate_original.ReleaseGateTests.test_subject_source_set_missing_one) ... ok
+2026-10-22T10:25:37.9223876Z test_subject_substitution (test_release_gate_original.ReleaseGateTests.test_subject_substitution) ... ok
+2026-10-22T10:25:37.9286119Z test_symlink (test_release_gate_original.ReleaseGateTests.test_symlink) ... ok
+2026-10-22T10:25:37.9349294Z test_target_mismatch (test_release_gate_original.ReleaseGateTests.test_target_mismatch) ... ok
+2026-10-22T10:25:37.9513125Z test_tree_not_exact (test_release_gate_original.ReleaseGateTests.test_tree_not_exact) ... ok
+2026-10-22T10:25:37.9680956Z test_tree_truncated (test_release_gate_original.ReleaseGateTests.test_tree_truncated) ... ok
+2026-10-22T10:25:37.9877167Z test_tree_wrong_app_bytes (test_release_gate_original.ReleaseGateTests.test_tree_wrong_app_bytes) ... ok
+2026-10-22T10:25:37.9878240Z 
+2026-10-22T10:25:37.9879026Z ----------------------------------------------------------------------
+2026-10-22T10:25:37.9879846Z Ran 71 tests in 0.671s
+2026-10-22T10:25:37.9880236Z 
+2026-10-22T10:25:37.9880533Z OK
+2026-10-22T10:25:38.0059351Z PINNED_SYNTHETIC_SOURCE_FILES 28
+2026-10-22T10:25:38.0060239Z SYNTHETIC_SUITE binding
+2026-10-22T10:25:38.1032327Z DECLARED_SYNTHETIC_OWNER chenkuichen/1001; ACTUAL_OS_UID 995
+2026-10-22T10:25:38.3578475Z test_actual_caller_keeps_current_round (test_binding.BindingTests.test_actual_caller_keeps_current_round) ... ok
+2026-10-22T10:25:38.6448008Z test_binding_cannot_be_replaced_with_other_subject (test_binding.BindingTests.test_binding_cannot_be_replaced_with_other_subject) ... ERROR
+2026-10-22T10:25:38.9371362Z test_budget_supplier_swap_is_refused (test_binding.BindingTests.test_budget_supplier_swap_is_refused) ... ERROR
+2026-10-22T10:25:39.2158321Z test_callback_replacement_cannot_supply_an_accept (test_binding.BindingTests.test_callback_replacement_cannot_supply_an_accept) ... ERROR
+2026-10-22T10:25:39.2295580Z test_journal_accepts_current_round_and_refuses_old (test_binding.BindingTests.test_journal_accepts_current_round_and_refuses_old) ... ok
+2026-10-22T10:25:39.2297039Z 
+2026-10-22T10:25:39.2298254Z ======================================================================
+2026-10-22T10:25:39.2299901Z ERROR: test_binding_cannot_be_replaced_with_other_subject (test_binding.BindingTests.test_binding_cannot_be_replaced_with_other_subject)
+2026-10-22T10:25:39.2301236Z ----------------------------------------------------------------------
+2026-10-22T10:25:39.2301985Z Traceback (most recent call last):
+2026-10-22T10:25:39.2303543Z   File "/srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast/scripts/friday-operator/source/friday-r18-composed/test_binding.py", line 41, in test_binding_cannot_be_replaced_with_other_subject
+2026-10-22T10:25:39.2305065Z     w,c=built(self);c.release_check=lambda binding:True
+2026-10-22T10:25:39.2305692Z         ^^^^^^^^^^^
+2026-10-22T10:25:39.2306924Z   File "/srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast/scripts/friday-operator/source/friday-r18-composed/test_binding.py", line 16, in built
+2026-10-22T10:25:39.2308245Z     c=caller.Caller(w.backend,collector=w.f,journal=journal,lease=context,
+2026-10-22T10:25:39.2309084Z       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-22T10:25:39.2310128Z   File "/srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast/scripts/friday-operator/source/friday-r18-composed/caller.py", line 77, in __init__
+2026-10-22T10:25:39.2311185Z     route=_routes.GitRoutes(backend.p.root,old_head=backend.p.old_head,
+2026-10-22T10:25:39.2311853Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-22T10:25:39.2312863Z   File "/srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast/scripts/friday-operator/source/friday-r17-git-r2/routes.py", line 19, in __init__
+2026-10-22T10:25:39.2314074Z     self.trust=git_trust.RootOwnerRunner(repo,old_head=old_head,target=target,changed=changed,owner=owner)
+2026-10-22T10:25:39.2314957Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-22T10:25:39.2315625Z   File "<string>", line 14, in fixture_owner_runner
+2026-10-22T10:25:39.2316723Z   File "/srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast/scripts/friday-operator/source/friday-r15-runtime/runtime.py", line 31, in need
+2026-10-22T10:25:39.2317635Z     raise Refused(code)
+2026-10-22T10:25:39.2318209Z _friday_r16_pinned_runtime.Refused: SYNTHETIC_OWNER_SCOPE
+2026-10-22T10:25:39.2318616Z 
+2026-10-22T10:25:39.2319081Z ======================================================================
+2026-10-22T10:25:39.2319913Z ERROR: test_budget_supplier_swap_is_refused (test_binding.BindingTests.test_budget_supplier_swap_is_refused)
+2026-10-22T10:25:39.2321249Z ----------------------------------------------------------------------
+2026-10-22T10:25:39.2324749Z Traceback (most recent call last):
+2026-10-22T10:25:39.2325860Z   File "/srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast/scripts/friday-operator/source/friday-r18-composed/test_binding.py", line 47, in test_budget_supplier_swap_is_refused
+2026-10-22T10:25:39.2327007Z     w,c=built(self);w.journal.budgets=lambda *args:None
+2026-10-22T10:25:39.2327506Z         ^^^^^^^^^^^
+2026-10-22T10:25:39.2328384Z   File "/srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast/scripts/friday-operator/source/friday-r18-composed/test_binding.py", line 16, in built
+2026-10-22T10:25:39.2329571Z     c=caller.Caller(w.backend,collector=w.f,journal=journal,lease=context,
+2026-10-22T10:25:39.2330202Z       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-22T10:25:39.2331120Z   File "/srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast/scripts/friday-operator/source/friday-r18-composed/caller.py", line 77, in __init__
+2026-10-22T10:25:39.2332059Z     route=_routes.GitRoutes(backend.p.root,old_head=backend.p.old_head,
+2026-10-22T10:25:39.2332669Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-22T10:25:39.2333556Z   File "/srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast/scripts/friday-operator/source/friday-r17-git-r2/routes.py", line 19, in __init__
+2026-10-22T10:25:39.2334591Z     self.trust=git_trust.RootOwnerRunner(repo,old_head=old_head,target=target,changed=changed,owner=owner)
+2026-10-22T10:25:39.2335795Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-22T10:25:39.2336621Z   File "<string>", line 14, in fixture_owner_runner
+2026-10-22T10:25:39.2337526Z   File "/srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast/scripts/friday-operator/source/friday-r15-runtime/runtime.py", line 31, in need
+2026-10-22T10:25:39.2338306Z     raise Refused(code)
+2026-10-22T10:25:39.2338964Z _friday_r16_pinned_runtime.Refused: SYNTHETIC_OWNER_SCOPE
+2026-10-22T10:25:39.2339387Z 
+2026-10-22T10:25:39.2339747Z ======================================================================
+2026-10-22T10:25:39.2340701Z ERROR: test_callback_replacement_cannot_supply_an_accept (test_binding.BindingTests.test_callback_replacement_cannot_supply_an_accept)
+2026-10-22T10:25:39.2341609Z ----------------------------------------------------------------------
+2026-10-22T10:25:39.2342171Z Traceback (most recent call last):
+2026-10-22T10:25:39.2343269Z   File "/srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast/scripts/friday-operator/source/friday-r18-composed/test_binding.py", line 36, in test_callback_replacement_cannot_supply_an_accept
+2026-10-22T10:25:39.2344354Z     w,c=built(self,allowed=False);c.release_check=lambda binding:True
+2026-10-22T10:25:39.2344946Z         ^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-22T10:25:39.2345802Z   File "/srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast/scripts/friday-operator/source/friday-r18-composed/test_binding.py", line 16, in built
+2026-10-22T10:25:39.2346820Z     c=caller.Caller(w.backend,collector=w.f,journal=journal,lease=context,
+2026-10-22T10:25:39.2347437Z       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-22T10:25:39.2348347Z   File "/srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast/scripts/friday-operator/source/friday-r18-composed/caller.py", line 77, in __init__
+2026-10-22T10:25:39.2349401Z     route=_routes.GitRoutes(backend.p.root,old_head=backend.p.old_head,
+2026-10-22T10:25:39.2350026Z           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-22T10:25:39.2350918Z   File "/srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast/scripts/friday-operator/source/friday-r17-git-r2/routes.py", line 19, in __init__
+2026-10-22T10:25:39.2352086Z     self.trust=git_trust.RootOwnerRunner(repo,old_head=old_head,target=target,changed=changed,owner=owner)
+2026-10-22T10:25:39.2352947Z                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2026-10-22T10:25:39.2354024Z   File "<string>", line 14, in fixture_owner_runner
+2026-10-22T10:25:39.2354919Z   File "/srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast/scripts/friday-operator/source/friday-r15-runtime/runtime.py", line 31, in need
+2026-10-22T10:25:39.2355696Z     raise Refused(code)
+2026-10-22T10:25:39.2356225Z _friday_r16_pinned_runtime.Refused: SYNTHETIC_OWNER_SCOPE
+2026-10-22T10:25:39.2356729Z 
+2026-10-22T10:25:39.2357118Z ----------------------------------------------------------------------
+2026-10-22T10:25:39.2357643Z Ran 5 tests in 0.872s
+2026-10-22T10:25:39.2358079Z 
+2026-10-22T10:25:39.2358391Z FAILED (errors=3)
+2026-10-22T10:25:39.2656313Z ##[error]Process completed with exit code 1.
+2026-10-22T10:25:39.2877554Z Post job cleanup.
+2026-10-22T10:25:39.3945613Z [command]/usr/bin/git version
+2026-10-22T10:25:39.3989697Z git version 2.43.0
+2026-10-22T10:25:39.4020763Z Temporarily overriding HOME='/srv/jcv-p3-ci/job/work/_temp/8f41972e-165e-4b2f-befa-e0e970f6cdfd' before making global git config changes
+2026-10-22T10:25:39.4022771Z Adding repository directory to the temporary git global config as a safe directory
+2026-10-22T10:25:39.4024362Z [command]/usr/bin/git config --global --add safe.directory /srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast
+2026-10-22T10:25:39.4087824Z [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-10-22T10:25:39.4123602Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-10-22T10:25:39.4462301Z [command]/usr/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-10-22T10:25:39.4536655Z [command]/usr/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-10-22T10:25:39.4933134Z [command]/usr/bin/git config --local --name-only --get-regexp ^includeIf\.gitdir:
+2026-10-22T10:25:39.4976953Z [command]/usr/bin/git submodule foreach --recursive git config --local --show-origin --name-only --get-regexp remote.origin.url
+2026-10-22T10:25:39.5402277Z Cleaning up orphan processes
+2026-10-22T10:25:39.5529781Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@v4, actions/setup-node@v4, actions/setup-python@v5. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/

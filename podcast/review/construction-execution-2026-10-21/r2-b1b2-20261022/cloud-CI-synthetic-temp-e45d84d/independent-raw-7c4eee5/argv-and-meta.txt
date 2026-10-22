@@ -1,0 +1,9 @@
+# independent focused validation (reviewer session 014ss), raw recovery only; nothing re-run
+source: git archive a20f9a9 -> /srv/p3/rv-cist/{before,after}; after = before + run-checks.py 4b41572e only
+run-checks.py before sha256: e31fd755542ac12a0bbbbbc25a154143293e39bdacd37ebd7245eeaa30a0f3ca
+run-checks.py after  sha256: 4b41572ed27104b9956a5c9d3d607126b1de9a4bf8e803a02450685260f2e7b6
+cwd: /srv/p3/rv-cist/<before|after>
+argv: setpriv --reuid=1001 --regid=1002 --clear-groups env -i HOME=/home/p3owner PATH=/opt/node22/bin:/usr/bin:/bin LANG=C.UTF-8 TMPDIR=/srv/p3/rc-job/tmp TMP=/srv/p3/rc-job/tmp TEMP=/srv/p3/rc-job/tmp /usr/bin/python3 -I -B scripts/friday-operator/run-checks.py
+inherited TMPDIR: /srv/p3/rc-job/tmp (owner 1001:1002, mode 0700, one sentinel file)
+order: before then after, sequential; exit/elapsed in results.txt (wall clock via date +%s.%N)
+post-run checks: /tmp/SYNTHETIC-* absent; no new /tmp top-level entries owned by 1001

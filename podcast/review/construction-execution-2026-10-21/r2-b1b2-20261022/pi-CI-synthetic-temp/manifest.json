@@ -1,0 +1,105 @@
+{
+  "version": 1,
+  "taskId": "p3-CI-synthetic-temp-review-20261022",
+  "workspace": "/home/chenkuichen/app/jcv-podcast",
+  "base": {
+    "gitHead": "0fc991e5bb5d517f790adc12b54345b51a86b205"
+  },
+  "readFiles": [
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp/packet/SOURCE.json",
+      "sha256": "6e78ef808967fe42da09103ed62b2f7b7bfbc86ec1f545231380517afdc0efae"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp/packet/after-run-checks.py",
+      "sha256": "4b41572ed27104b9956a5c9d3d607126b1de9a4bf8e803a02450685260f2e7b6"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp/packet/author-after-parents.jsonl",
+      "sha256": "467ac51a95cd992c55c855142b242a54114d6182382ce4ec6f7a50ef1b7e3dd9"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp/packet/author-after.log",
+      "sha256": "2f48b2ae6707d49879dae861976c9a8bedee53b0f6fc849add990f407ef28ff2"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp/packet/author-before.log",
+      "sha256": "f3839ca4d83e7d745030262e49032e833d3241b21b43df5a96e615605dabcaa7"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp/packet/author-mutant.log",
+      "sha256": "19456827eaf9ab9eaf40fe53f1526cef556a8ae2b40f1539d902740c803378df"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp/packet/author-report.md",
+      "sha256": "f57590434634e5f50dd8417adbb65c6b04f6e68bf06c992dd6ae995c29f05967"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp/packet/author-source-after.txt",
+      "sha256": "066e4f251cdc90da74206ba40e63a01380e3cb8563b28b4ea5442146a6950053"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp/packet/before-run-checks.py",
+      "sha256": "e31fd755542ac12a0bbbbbc25a154143293e39bdacd37ebd7245eeaa30a0f3ca"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp/packet/exact.patch",
+      "sha256": "78c9c2d4cbb76f1b28f726d5985c8a195ee08a90e001a396c2f8f8b2b3eb4e31"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp/packet/guard-probe.json",
+      "sha256": "b5083fb310ffe986555080e5ab63b7b4500e21ff9c5100ca1d255f025c9c6374"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp/packet/guard-probe.py",
+      "sha256": "4d4100bb796cee8b3445f73e1fe102d3b32302d50f1dbc98bc6503e70138bbbf"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp/packet/original-binding.py",
+      "sha256": "e6c3bea7ddf8673d9be385e3bf1c263d1ab3b5b37341ec85a194fdce1bf91882"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp/packet/original-fixture.py",
+      "sha256": "3b7a56180517611ffc2463479d3cf5248da4952a578ba14c23b827b5d2198e9b"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp/packet/original-world.py",
+      "sha256": "0a7592c91151591f7caa69a94a1d30fa3c0db8e0fef2b6d84aa532c6c1969068"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp/packet/real-CI-budget.json",
+      "sha256": "40014458ac73171bd51d50aedb48d3057efd69d5ed2aa8435e427c30e9b82494"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp/packet/real-CI-negative.json",
+      "sha256": "7ab3453e20126f1d2bb8d2d224b6b4c074be207d33260f5a8a2a1470bf450feb"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp/packet/root-before.json",
+      "sha256": "ccfeeebd1905dcb82178abff1115ecaa8046e5ff7a30c26cf3c40e9aecea8a68"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp/packet/root-before.log",
+      "sha256": "0fcff3bc74df0d411921853e6247f5a15d8a510044fa6a085c3782bf0816bdad"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp/packet/root-retrieval.json",
+      "sha256": "c0c4a757fc50c7273202d7cf85d235460cd3431745ee604e5489beaf6b606f5e"
+    },
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp/packet/runner.service",
+      "sha256": "c9feaf5b998c3b7832021782591cc458b8e14e0db8c688477118786e5e07de47"
+    }
+  ],
+  "writeFiles": [
+    {
+      "path": "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp/review.md",
+      "baseSha256": null
+    }
+  ],
+  "deliverables": [
+    "podcast/review/construction-execution-2026-10-21/r2-b1b2-20261022/pi-CI-synthetic-temp/review.md"
+  ],
+  "timeoutSec": 600,
+  "maxFileBytes": 524288
+}

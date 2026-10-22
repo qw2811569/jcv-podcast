@@ -1,0 +1,12 @@
+{
+  "at": "2026-10-22T10:25:47.226824+00:00",
+  "status": "PASS_FULL_SOURCE_ARCHIVE_READBACK",
+  "head": "a20f9a95e7e1d66dcd24375c3ca2fbd2078208b5",
+  "tree": "1dafd73a4fcbec5cb471a7ad87b5bfbf6be6e88c",
+  "files": 6841,
+  "archiveSha256": "e7f58c5e7f09728ca8daf35ee458ca8b11266dcd3abcd16cfce5b01fa7c4275b",
+  "seconds": 7.815,
+  "typeModeBlobBytesSHAAllExact": true,
+  "fileWitnessStable": true,
+  "scope": "prepared transport source readback;not native installation/CI acceptance"
+}

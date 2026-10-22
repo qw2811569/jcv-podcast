@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-22T10:36:40.960611+00:00",
+  "session": "session_0129dDTbMcNRnM9sQ94UCmUj",
+  "operation": "official CLI exact metadata route readonly",
+  "noLocalInference": true,
+  "credentialsPersistedOrTransferred": false,
+  "http": 200,
+  "status": "active",
+  "workerStatus": "running",
+  "environmentKind": "anthropic_cloud",
+  "lastEventAt": "2026-10-22T10:35:22.457283Z",
+  "requiresActionCount": 0,
+  "rateLimitStatus": "allowed",
+  "taskSummary": "Running cd /tmp/rc && for c in before after; do echo \"== …"
+}

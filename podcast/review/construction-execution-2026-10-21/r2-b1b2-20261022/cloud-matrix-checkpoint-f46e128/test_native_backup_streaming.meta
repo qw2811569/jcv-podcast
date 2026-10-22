@@ -1,0 +1,7 @@
+argv: setpriv --reuid=1001 --regid=1002 --clear-groups env -i PATH=/opt/node22/bin:/usr/bin:/bin HOME=/home/p3owner LANG=C.UTF-8 /usr/bin/python3 -I -B /srv/p3/final-e35de7d/scripts/friday-operator/test_native_backup_streaming.py
+cwd: /tmp
+start: 2026-10-22T09:11:54.203199561Z
+testSha256: 3c3c004e2837307f08b1a106f4c621270458700257fbfaad7610c0193db7d55f
+end: 2026-10-22T09:12:09.532025325Z
+exit: 0
+logSha256: 8059cc84f24d6827a4e04736a8bd3a08e02a51379114ae63b75ba9ed3b81dbfe

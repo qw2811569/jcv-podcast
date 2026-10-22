@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-22T10:46:51.088867+00:00",
+  "operation": "deployed wake.lanes[p3].serial(wake, status)",
+  "controllerFiles": {
+    "p3-wake.py": "a7add3d632396e9edfa25eae0f5a1e6288c15201f2afc55a7b3b5f564b681101",
+    "p3-guest.py": "6ecf1c62e0d97b78d1e8cf5aa72eddd6c2ce98b34f8fcc06d2ff41cc2837f7fb",
+    "p3-register.sh": "e0b6451b1975b4d754764ff18c161e035a91f5ffe5bf82b30b2c5d36e67b734f"
+  },
+  "scope": "existing status only; no register/audit/worker stop/VM or metadata change",
+  "credentialsPersistedOrTransferredBetweenHosts": false,
+  "status": "WAITING_CONTROLLER_LOCK",
+  "endedAt": "2026-10-22T10:46:51.089341+00:00"
+}

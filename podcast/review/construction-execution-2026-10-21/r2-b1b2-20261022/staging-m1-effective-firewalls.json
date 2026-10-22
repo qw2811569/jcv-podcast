@@ -1,0 +1,80 @@
+{
+  "at": "2026-10-22T04:47:24.648418+00:00",
+  "tier": "stopped staging effective firewall read-only diagnostic",
+  "exit": 0,
+  "command": [
+    "gcloud",
+    "compute",
+    "instances",
+    "network-interfaces",
+    "get-effective-firewalls",
+    "jcv-staging",
+    "--network-interface=nic0",
+    "--project=jcv-code-dev-20261005",
+    "--zone=asia-east1-b",
+    "--format=json"
+  ],
+  "stderr": "",
+  "effective": {
+    "firewalls": [
+      {
+        "allowed": [
+          {
+            "IPProtocol": "tcp",
+            "ports": [
+              "22"
+            ]
+          }
+        ],
+        "creationTimestamp": "2026-10-07T23:55:24.339-07:00",
+        "description": "Shared integration staging; SSH from jcv-code-dev only; task 20261008",
+        "direction": "INGRESS",
+        "disabled": false,
+        "id": "5849822984338571443",
+        "kind": "compute#firewall",
+        "logConfig": {
+          "enable": false
+        },
+        "name": "jcv-staging-ssh",
+        "network": "https://www.googleapis.com/compute/v1/projects/jcv-code-dev-20261005/global/networks/jcv-staging-net",
+        "priority": 1000,
+        "selfLink": "https://www.googleapis.com/compute/v1/projects/jcv-code-dev-20261005/global/firewalls/jcv-staging-ssh",
+        "sourceRanges": [
+          "34.81.197.227/32"
+        ],
+        "targetTags": [
+          "jcv-staging"
+        ]
+      },
+      {
+        "allowed": [
+          {
+            "IPProtocol": "tcp",
+            "ports": [
+              "8443"
+            ]
+          }
+        ],
+        "creationTimestamp": "2026-10-09T11:13:08.537-07:00",
+        "description": "IMAP staging isolated authenticated TLS server",
+        "direction": "INGRESS",
+        "disabled": false,
+        "id": "4763677556780339291",
+        "kind": "compute#firewall",
+        "logConfig": {
+          "enable": false
+        },
+        "name": "jcv-staging-imap-https",
+        "network": "https://www.googleapis.com/compute/v1/projects/jcv-code-dev-20261005/global/networks/jcv-staging-net",
+        "priority": 1000,
+        "selfLink": "https://www.googleapis.com/compute/v1/projects/jcv-code-dev-20261005/global/firewalls/jcv-staging-imap-https",
+        "sourceRanges": [
+          "0.0.0.0/0"
+        ],
+        "targetTags": [
+          "jcv-staging"
+        ]
+      }
+    ]
+  }
+}

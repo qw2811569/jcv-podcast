@@ -1,0 +1,22 @@
+{
+  "at": "2026-10-22T07:29:39.292152+00:00",
+  "command": [
+    "gcloud",
+    "compute",
+    "instances",
+    "describe",
+    "jcv-staging",
+    "--account=joyce.lee@cctech-support.com",
+    "--project=jcv-code-dev-20261005",
+    "--zone=asia-east1-b",
+    "--format=json(name,id,status)"
+  ],
+  "exit": 0,
+  "body": {
+    "id": "3948745368206475401",
+    "name": "jcv-staging",
+    "status": "TERMINATED"
+  },
+  "stderr": "",
+  "scope": "readonly instance identity/state; no start or mutation"
+}
