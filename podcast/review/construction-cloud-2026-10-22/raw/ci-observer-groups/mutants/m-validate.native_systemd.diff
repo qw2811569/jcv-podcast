@@ -1,0 +1,11 @@
+--- /srv/obs/after/scripts/friday-operator/native_systemd.py	2026-10-22 11:14:22.000000000 +0000
++++ /srv/obs/m-validate/scripts/friday-operator/native_systemd.py	2026-10-22 11:24:31.622315687 +0000
+@@ -4482,7 +4482,7 @@
+         if observer:
+             if type(p) is not dict or set(p)!={"owner","home","names","absent","timeout"}:_fail("BAD_INPUT")
+             dummy={k:"" for k in PROPS};_validate(p["owner"],p["home"],"StartUnit","observer.timer",dummy,p["timeout"])
+-            if p["home"]!=pwd.getpwnam(p["owner"]["name"]).pw_dir:_fail("BAD_HOME")
++            _fail("BAD_HOME")
+             if type(p["names"]) is not list or any(type(n) is not str or not _MANAGED_UNIT.fullmatch(n) for n in p["names"]):_fail("BAD_INPUT")
+             _absent_allowance(p["absent"],p["names"])
+             data=_observer_child(p,sys.argv[2])

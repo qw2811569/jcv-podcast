@@ -1,0 +1,1 @@
+uid 995 euid 995 gid 986 groups [986] pw_dir /srv/obs/home995 real /srv/obs/home995 home_uid 995

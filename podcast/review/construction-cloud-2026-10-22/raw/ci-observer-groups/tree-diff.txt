@@ -1,0 +1,4 @@
+54c54
+< df33666792729a6cd262bcc36e02f3ba33a21fc31c192798fe4614d7f19efb41  scripts/friday-operator/test_native_owner_observer.py
+---
+> 53680e149c7346e5cc159e0ce061afc5ec8e1b51c0681314dae701c52c92a733  scripts/friday-operator/test_native_owner_observer.py
