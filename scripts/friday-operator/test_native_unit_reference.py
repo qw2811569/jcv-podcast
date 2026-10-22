@@ -805,6 +805,38 @@ class StagingServicePrepPureTests(unittest.TestCase):
                     self.assertEqual((value['kind'],value.get('error'),value.get('unrefSent')),('ERROR','PREP_WATCH_GAP',False))
                     self.assertEqual(refs_sent(bus,'UnrefUnit'),[])
             finally:child.finish()
+    def test_c1_watch_source_gaps_keep_every_decoded_event_in_order(self):
+        # Pi R1: a gap in one raw batch never drops the decoded prefix; the
+        # gap is an explicit marker after its cause; the tail is never guessed.
+        import struct
+        ev=lambda wd,mask,cookie,name=b'':struct.pack('iIII',wd,mask,cookie,len(name))+name
+        index={1:{'wd':1,'bindings':[{'role':'namespace','path':'/d','names':['x']}]}}
+        valid=ev(1,m._IN_MODIFY,71,b'y\0\0\0');later=ev(1,m._IN_MODIFY,73,b'y\0\0\0')
+        got=lambda cookie:{'signal':'inotify','wd':1,'mask':m._IN_MODIFY,'cookie':cookie,'name':'y'}
+        cases={'malformed tail':(valid+b'\x01\x00\x00',[got(71),{'signal':'inotify-gap','gap':'parse','offset':20,'tailBytes':3}]),
+               'length past end':(valid+struct.pack('iIII',1,2,72,99),[got(71),{'signal':'inotify-gap','gap':'parse','offset':20,'tailBytes':16}]),
+               'bad name':(valid+ev(1,2,72,b'\xff\0\0\0'),[got(71),{'signal':'inotify-gap','gap':'parse','offset':20,'tailBytes':20}]),
+               'unknown wd':(valid+ev(9,2,72)+later,[got(71),{'signal':'inotify','wd':9,'mask':2,'cookie':72,'name':''},
+                                                     {'signal':'inotify-gap','gap':'unknown-wd','wd':9,'mask':2},got(73)]),
+               'overflow':(valid+ev(-1,m._IN_Q_OVERFLOW,0)+later,[got(71),{'signal':'inotify','wd':-1,'mask':m._IN_Q_OVERFLOW,'cookie':0,'name':''},
+                                                                 {'signal':'inotify-gap','gap':'overflow','wd':-1,'mask':m._IN_Q_OVERFLOW},got(73)]),
+               'unmount':(valid+ev(1,m._IN_UNMOUNT,0),[got(71),{'signal':'inotify','wd':1,'mask':m._IN_UNMOUNT,'cookie':0,'name':''},
+                                                      {'signal':'inotify-gap','gap':'unmount','wd':1,'mask':m._IN_UNMOUNT}]),
+               'limit':(valid+later+valid,[got(71),got(73),{'signal':'inotify-gap','gap':'limit','unaccountedEvents':1,'tailBytes':0}])}
+        for label,(raw,expected) in cases.items():
+            with self.subTest(label):
+                batches=[raw];received=[]
+                read=lambda fd:batches.pop(0) if batches else self.fail('read after a gap')
+                limit=2 if label=='limit' else m._PREP_WATCH_EVENTS_LIMIT
+                with mock.patch.object(m,'_prep_inotify_read',read),mock.patch.object(m,'_PREP_WATCH_EVENTS_LIMIT',limit),\
+                     self.assertRaisesRegex(m.Refused,'^PREP_WATCH_GAP$'):
+                    m._prep_watch_drain(-1,index,received.append)
+                self.assertEqual(received,expected)
+        received=[]   # no gap: a relevant decoded event refuses as a change, all accounted
+        with mock.patch.object(m,'_prep_inotify_read',lambda fd,b=[valid+later]:b.pop() if b else b''),\
+             self.assertRaisesRegex(m.Refused,'^SYSTEMD_FILES_CHANGED$'):
+            m._prep_watch_drain(-1,{1:{'wd':1,'bindings':[{'role':'namespace','path':'/d','names':['y']}]}},received.append)
+        self.assertEqual(received,[got(71),got(73)])
     def test_c1_name_owner_changed_in_the_close_window_refuses(self):
         bus=PrepBus();child,_b,_r=held_to_ready(self,bus);reads=[0];original=bus.jobs
         bus.queue('owner','org.freedesktop.systemd1',':1.9',':1.9')   # holding: recorded only
@@ -1625,6 +1657,38 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
                 with mock.patch.object(m,'_prep_inotify_read',read),self.assertRaisesRegex(m.Refused,'^PREP_WATCH_GAP$'):
                     fixture.close()   # SYNTHETIC queue content, real child drain path
                 self.assert_unref_zero(fixture,state,label);self.stop_children()
+    def test_c1_watch_gap_prefix_is_durable_once_on_parent_and_child_paths(self):
+        # Pi R1 through the real consumers: the parent pre-handoff drain and
+        # the child's post-commit drain.  valid(cookie 71) + malformed tail.
+        import struct
+        raw=struct.pack('iIII',1,m._IN_MODIFY,71,0)+b'\x01\x00\x00'
+        for where in ('parent','child'):
+            with self.subTest(where):
+                self.setUp();fixture=self.prepare();inject=[];real=m._prep_inotify_read
+                def read(fd,inject=inject,real=real):return inject.pop() if inject else real(fd)
+                if where=='parent':inject.append(raw);state={'fired':True}
+                else:state=self.tail_hook('final-drain',lambda:inject.append(raw))
+                with mock.patch.object(m,'_prep_inotify_read',read),self.assertRaisesRegex(m.Refused,'^PREP_WATCH_GAP$'):
+                    fixture.close()
+                self.assert_unref_zero(fixture,state,where)
+                durable=[e for r in self.journal() for e in r[2]['events'] if e.get('signal') in ('inotify','inotify-gap')]
+                self.assertEqual(durable,[{'signal':'inotify','wd':1,'mask':m._IN_MODIFY,'cookie':71,'name':''},
+                                          {'signal':'inotify-gap','gap':'parse','offset':16,'tailBytes':3}])
+                self.stop_children()
+    def test_c1_precommit_second_close_intent_and_fallback_held_both_fail(self):
+        # Pi R2: the second CLOSE_INTENT AND the fallback HELD fail -> explicit
+        # sink gap, true HELD, no commit, Unref=0, cursor not advanced.
+        fixture=self.prepare();expected=self.queue_history();ops=[];real_send=m._reference_send
+        def send(channel,value):ops.append(value.get('op'));return real_send(channel,value)
+        with self.fail_stage('CLOSE_INTENT','fsync',nth=2),self.fail_stage('HELD','fsync'),mock.patch.object(m,'_reference_send',send),\
+             self.assertRaisesRegex(m.Refused,'^PREP_SINK_GAP$') as caught:fixture.close()
+        self.assertIn('unref',ops);self.assertNotIn('commit',ops)
+        gap=caught.exception.sinkGap;pending=fixture._ledger[fixture._durable:]
+        self.assertEqual((gap['stage'],gap['state'],gap['durableEvents'],fixture._durable),('HELD','HELD_REQUIRES_OWNER',fixture._durable,fixture._durable))
+        self.assertEqual(([e['job'] for e in pending if 'job' in e],gap['pendingReceivedEvents']),(expected,len(pending)))
+        self.assertIsNotNone(caught.exception.__cause__)
+        self.assertEqual((fixture.state,refs_sent(self.bus,'UnrefUnit')),('HELD_REQUIRES_OWNER',[]))
+        self.assertTrue(self.children[-1].thread.is_alive())
     def test_c1_chunk_disconnect_and_precommit_sink_failure_keep_true_state(self):
         expected=None
         fixture=self.prepare();expected=self.queue_history()
@@ -1681,6 +1745,62 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
         state=self.tail_hook('refs',lambda:self.files.__setitem__(path,self.files[path]+b' '))
         with self.assertRaisesRegex(m.Refused,'^PREP_POLICY_DRIFT$'):fixture.close()
         self.assert_unref_zero(fixture,state,'reader-only policy drift')
+    def test_c1_watch_feasibility_probe_runs_before_the_only_ref(self):
+        # Root gap 1 / Pi §3.1: a close watch that cannot be armed refuses at
+        # prepare with Ref=0; the normal probe closes all of its FDs and is not
+        # the close's watch (which is armed again, once, inside close).
+        def ref_events():return [e for e in self.bus.events if type(e) is tuple and e[0]=='reference']
+        for label,patch in (('arm',mock.patch.object(m,'_prep_arm_watch',side_effect=m.Refused('PREP_WATCH_GAP'))),
+                            ('watch limit',mock.patch.object(m,'_PREP_WATCH_LIMIT',1)),
+                            ('map limit',mock.patch.object(m,'_PREP_WATCH_MAP_LIMIT',8)),
+                            ('fdinfo',mock.patch.object(m,'_prep_inotify_fdinfo',return_value={}))):
+            with self.subTest(label):
+                self.setUp();before=self.fds()
+                with patch,self.assertRaisesRegex(m.Refused,'^PREP_WATCH_GAP$'):self.prepare()
+                self.assertEqual((ref_events(),refs_sent(self.bus,'UnrefUnit'),self.stages()[-1]),([],[],'REFUSED'))
+                self.assertEqual((self.inotify_fds(),self.fds()),(0,before))
+        self.setUp();real=m._prep_arm_watch;arms=[]
+        def arm(ctx,host):arms.append(len(ref_events()));return real(ctx,host)
+        with mock.patch.object(m,'_prep_arm_watch',arm):
+            fixture=self.prepare()
+            self.assertEqual((arms,len(ref_events()),self.inotify_fds()),([0],1,0))   # probed before the Ref, then closed
+            self.assertEqual(fixture.close()['status'],'RELEASED')
+        self.assertEqual((arms,len(ref_events()),len(refs_sent(self.bus,'UnrefUnit')),self.inotify_fds()),([0,1],1,1,0))
+    def test_c1_refused_close_sink_failure_is_explicit_and_keeps_the_pending_prefix(self):
+        # Root gap 2: 300 received jobs + foreign Ref refuses; the HELD append
+        # fails.  True HELD / Unref=0 / child alive, the received prefix stays
+        # pending (not dropped, not durable), the refusal names the sink gap
+        # and chains the sink error; no re-Ref, no Unref, no false RELEASED.
+        fixture=self.prepare();expected=self.queue_history();self.bus.foreign.append(':1.5')
+        for how in ('write','fsync'):
+            with self.subTest(how):
+                if how=='fsync':self.setUp();fixture=self.prepare();expected=self.queue_history();self.bus.foreign.append(':1.5')
+                with self.fail_stage('HELD',how),self.assertRaisesRegex(m.Refused,'^PREP_SINK_GAP$') as caught:fixture.close()
+                error=caught.exception;gap=error.sinkGap
+                self.assertIs(error.fixture,fixture);self.assertIsNotNone(error.__cause__)
+                self.assertEqual((error.reason,gap['reason'],gap['stage'],gap['state']),
+                                 ('REFERENCE_NOT_OWNED','REFERENCE_NOT_OWNED','HELD','HELD_REQUIRES_OWNER'))
+                pending=fixture._ledger[fixture._durable:]
+                self.assertEqual((gap['pendingReceivedEvents'],[e['job'] for e in pending if 'job' in e]),(len(pending),expected))
+                self.assertEqual(fixture.sink_gap,gap)
+                # the failed append may leave bytes (zero-length / un-fsynced) but is never counted durable
+                self.assertEqual((fixture.state,refs_sent(self.bus,'UnrefUnit'),fixture._durable),('HELD_REQUIRES_OWNER',[],gap['durableEvents']))
+                names=sorted(f.name for f in (self.vault/'staging-service-prep').iterdir())
+                self.assertFalse(any('RELEASED' in n or 'UNREF' in n for n in names),names)
+                self.assertTrue(self.children[-1].thread.is_alive())
+                self.assertEqual(len([e for e in self.bus.events if type(e) is tuple and e[0]=='reference']),1)
+                with self.assertRaisesRegex(m.Refused,'^PREP_HELD$'):fixture.close()   # never retried as a release
+                self.assertEqual(refs_sent(self.bus,'UnrefUnit'),[])
+                self.stop_children()
+    def test_c1_post_unref_sink_failures_stay_unknown_partial_and_explicit(self):
+        fixture=self.prepare()
+        with self.fail_stage('RELEASED','fsync'),self.fail_stage('LOST','fsync'),\
+             self.assertRaisesRegex(m.Refused,'^PREP_UNKNOWN_PARTIAL$') as caught:fixture.close()
+        gap=caught.exception.sinkGap
+        self.assertEqual((gap['stage'],gap['state'],fixture.state),('LOST','UNKNOWN_PARTIAL','UNKNOWN_PARTIAL'))
+        self.assertEqual(len(refs_sent(self.bus,'UnrefUnit')),1)
+        with self.assertRaisesRegex(m.Refused,'^PREP_UNKNOWN_PARTIAL$'):fixture.close()   # never re-sent
+        self.assertEqual((len(refs_sent(self.bus,'UnrefUnit')),self.inotify_fds()),(1,0))
     def test_c1_close_releases_all_close_only_fds(self):
         before=self.fds();fixture=self.prepare();self.assertEqual(fixture.close()['status'],'RELEASED')
         self.children[-1].thread.join(3)
