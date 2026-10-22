@@ -2624,7 +2624,8 @@ _PREP_ALLOWED = {'Unit': {'Description'},
                              'UMask', 'TimeoutStartSec', 'TimeoutStopSec', 'KillMode', 'MemoryHigh', 'CPUQuota',
                              'TasksMax', 'Nice', 'StandardOutput', 'StandardError'}}
 _PREP_STATUS = {'INTENT': 'INTENT', 'REF_ATTEMPTED': 'REF_ATTEMPTED', 'REFUSED': 'REFUSED', 'READY': 'HELD',
-                'CHECK': 'HELD', 'CLOSE_INTENT': 'HELD', 'UNREF_SENT': 'UNREF_SENT', 'RELEASED': 'RELEASED',
+                'CHECK': 'HELD', 'INDEX_ADVANCE': 'HELD', 'CLOSE_INTENT': 'HELD', 'UNREF_SENT': 'UNREF_SENT',
+                'RELEASED': 'RELEASED',
                 'HELD': 'HELD_REQUIRES_OWNER', 'LOST': ('LOST', 'UNKNOWN_PARTIAL')}
 _PREP_RECORD_KEYS = frozenset((
     'schema', 'prepId', 'stage', 'sequence', 'priorRecordSha256', 'identity', 'owner', 'bootstrapWitness',
@@ -3111,34 +3112,29 @@ def _prep_inventory_policy(rows, unit_dirs, paths, held):
     if paths['template'] not in rows or paths['pin'] not in rows: _fail('PREP_FILES_UNSUPPORTED')
 
 
-def _prep_idle(policy):
-    """Faithful P3 idle observation; the prep holds no lease and excludes no
-    writer: any marker entry, jcv-podcast cgroup process or producer flock
-    is busy."""
+def _prep_idle(policy, ctx):
+    """P3 idle through the SAME pinned receiver and the ORIGINAL collector
+    audits the candidate uses (native_capture._RealReader._audit: proc/fd,
+    kernel locks, cgroups) -- no own scanner, no PID/FD/self exclusion, no
+    lease exclusion, no swallowed audit gap.  Any marker entry, observed
+    writer/lane/jcv-podcast process, populated jcv-podcast cgroup or producer
+    flock is busy."""
     if os.path.lexists(policy['markerPath']): _fail('PREP_BUSY')
-    members = []
-    for name in os.listdir('/proc'):
-        if not name.isdigit(): continue
-        try:
-            with open('/proc/%s/cgroup' % name, 'rb') as stream: raw = stream.read(65536)
-        except OSError: continue
-        if b'jcv-podcast' in raw: members.append(int(name))
-    if members: _fail('PREP_BUSY')
-    with open('/proc/locks', 'rb') as stream: locks = stream.read(1048577)
+    reader = ctx['capture']._RealReader(_copy_json(policy), ctx['contracts'], {})
+    processes, kernel, cgroups = reader._audit({})
+    if processes or any(cgroups.values()): _fail('PREP_BUSY')
     producer = policy['producer']['path']
     if os.path.lexists(producer):
-        ino = os.lstat(producer).st_ino
-        if any(len(f) > 5 and f[5].rsplit(b':', 1)[-1] == str(ino).encode()
-               for f in (line.split() for line in locks.splitlines())):
-            _fail('PREP_BUSY')
-    return {'marker': 'ABSENT', 'jcvPodcastCgroupProcesses': [], 'producerLocked': False,
-            'procLocksSha256': hashlib.sha256(locks).hexdigest()}
+        ino = ':%d' % os.lstat(producer).st_ino
+        if any(row['inodeKey'].endswith(ino) for row in kernel): _fail('PREP_BUSY')
+    return {'marker': 'ABSENT', 'proc': [], 'cgroup': sorted(cgroups), 'producerLocked': False,
+            'kernelLocksSha256': hashlib.sha256(_prep_encode(kernel)).hexdigest()}
 
 
-def _prep_host(policy):
+def _prep_host(ctx):
     """Owner, held custody FDs, search inventory and the closed expected
     projection.  Pure FS reads; no manager call."""
-    owner = policy['owner']
+    policy = ctx['policy']; owner = policy['owner']
     try: account = pwd.getpwnam(owner['name'])
     except (KeyError, OSError): _fail('BAD_OWNER')
     if (account.pw_uid, account.pw_gid) != (owner['uid'], owner['gid']) or owner['uid'] <= 0 or account.pw_dir != policy['home']:
@@ -3156,7 +3152,7 @@ def _prep_host(policy):
         expected = _prep_expected(texts['template'], texts['pin'], paths['template'], paths['pin'], digests)
         inventory = _prep_inventory(unit_dirs)
         _prep_inventory_policy(inventory, unit_dirs, paths, held)
-        idle = _prep_idle(policy)
+        idle = _prep_idle(policy, ctx)
     except BaseException:
         _prep_release_host({'held': held}); raise
     return {'owner': dict(owner), 'paths': paths, 'unitDirs': unit_dirs, 'held': held, 'expected': expected,
@@ -3171,12 +3167,12 @@ def _prep_release_host(host):
     host['held'] = {}
 
 
-def _prep_host_check(host, policy):
+def _prep_host_check(host, ctx):
     for item in host['held'].values(): _prep_held_check(item)
     inventory = _prep_inventory(host['unitDirs'])
     if inventory != host['inventory']: _fail('SYSTEMD_FILES_CHANGED')
     _prep_inventory_policy(inventory, host['unitDirs'], host['paths'], host['held'])
-    return _prep_idle(policy)
+    return _prep_idle(ctx['policy'], ctx)
 
 
 def _prep_encode(value):
@@ -3202,7 +3198,8 @@ def _prep_record_check(record):
              (type(record['observed']) is not dict or set(record['observed']) != {'properties', 'environment', 'refs'} or
               record['observed']['properties'] != record['expected']['properties'] or
               record['observed']['environment'] != record['expected']['environment'])) or
-            (stage in ('INTENT', 'REF_ATTEMPTED', 'CLOSE_INTENT') and record['observed'] is not None) or
+            (stage in ('INTENT', 'REF_ATTEMPTED', 'CLOSE_INTENT', 'INDEX_ADVANCE') and record['observed'] is not None) or
+            (stage == 'INDEX_ADVANCE' and (type(record['policyWitness']) is not dict or not record['policyWitness'].get('added'))) or
             (stage != 'REFUSED' and record['before'] is None and stage != 'LOST') or
             (record['before'] is not None and set(record['before']) != {'manager', 'files', 'idle', 'metadata'})):
         _fail('PREP_JOURNAL')
@@ -3279,7 +3276,7 @@ def _prep_context(capture_policy):
     modules = globals().get('_PINNED_NATIVE_MODULES'); recheck = globals().get('_BOOTSTRAP_RECHECK')
     bundle = globals().get('_VERIFIED_BUNDLE'); boot = globals().get('_BOOTSTRAP_PROVENANCE')
     if (type(modules) is not dict or not callable(recheck) or bundle is None or boot is None or
-            any(name not in modules for name in ('native_systemd', 'native_trust', 'native_adapter')) or
+            any(name not in modules for name in ('native_systemd', 'native_trust', 'native_adapter', 'native_capture')) or
             getattr(modules['native_systemd'], '__dict__', None) is not globals() or
             set(boot) != {'bootstrap', 'artifactRoot', 'files'} or set(boot['files']) != set(bundle) or
             type(bundle.get('native_systemd.py')) is not bytes):
@@ -3300,6 +3297,7 @@ def _prep_context(capture_policy):
                  'files': {name: {'sha256': row['sha256'], 'witness': list(row['witness'])}
                            for name, row in sorted(boot['files'].items())}}
     return {'trust': trust, 'contracts': contracts, 'recheck': recheck, 'policy': policy,
+            'capture': modules['native_capture'],
             'private': {'path': private['path'], 'rawSha256': private['rawSha256'],
                         'witness': list(private['witness']), 'policySha256': private['policySha256']},
             'seen': {'rawSha256': private['rawSha256'], 'witness': list(private['witness']),
@@ -3339,7 +3337,13 @@ def _prep_policy_holding(ctx):
         raw, _witness = trust._read_regular(path, contracts, expected=ref)
         body = trust._strict_json(raw, contracts)
         if (type(body) is not dict or body.get('schema') != 'friday-native-release/v1' or body.get('id') != rid or
-                body.get('scope') != 'staging'):
+                body.get('scope') != 'staging' or type(body.get('baselineRef')) is not dict or
+                set(body['baselineRef']) != trust.REF_KEYS):
+            _fail('PREP_POLICY_DRIFT')
+        # The index advance verifies no plan/CI/reviews/time window and grants
+        # no Permit; it only refuses a baseline inside a private namespace.
+        baseline = trust._validate_ref(body['baselineRef'], vault, contracts)
+        if trust._in_candidates(baseline, vault) or baseline.relative_to(vault).parts[0] == _PREP_DIR:
             _fail('PREP_POLICY_DRIFT')
     again, again_private = trust._host_document(contracts)
     if (again_private['rawSha256'], list(again_private['witness'])) != (current['rawSha256'], current['witness']) or again != doc:
@@ -3491,10 +3495,15 @@ class StagingDeadlineFixture:
             witness, seen = {'acquired': dict(self._ctx['private'])}, None
         else:
             witness, seen = _prep_policy_holding(self._ctx)
+            if seen is not None:
+                # C2: the accepted index-only advance is durable BEFORE it
+                # becomes the next comparison base (raw/witness/seq/prior hash).
+                self._record('INDEX_ADVANCE', 'HELD', policy=witness)
+                self._ctx['seen'] = seen
         metadata = _prep_metadata()
         if metadata != _PREP_IDENTITY: _fail('PREP_IDENTITY')
         self._ctx['metadata'] = metadata
-        idle = _prep_host_check(self._host, self._ctx['policy'])
+        idle = _prep_host_check(self._host, self._ctx)
         _deadline_check(self._deadline)
         return witness, seen, idle
 
@@ -3573,7 +3582,8 @@ class StagingDeadlineFixture:
         try:
             message = self._receive(min(p['timeout'] + 2, self._deadline - time.monotonic()))
         except Exception as exc:
-            self._keep_held('LOST' if spawn['proc'].poll() is not None else 'UNKNOWN_PARTIAL', str(exc)); raise
+            self._keep_held('LOST' if spawn['proc'].poll() is not None else 'UNKNOWN_PARTIAL', str(exc))
+            exc.fixture = self; raise
         if message['kind'] == 'ERROR' and message['refSent'] is False and message['sequence'] == 1:
             self._refuse(message['error']); _fail(message['error'])
         try:
@@ -3589,7 +3599,10 @@ class StagingDeadlineFixture:
             self._record('READY', 'HELD', observed=observed, events=message['events'], refs=observed['refs'],
                          calls=message['calls'])
         except Exception as exc:
-            self._keep_held('HELD_REQUIRES_OWNER' if spawn['proc'].poll() is None else 'LOST', str(exc)); raise
+            # The ref command was sent: the exception carries the same opaque
+            # local handle (never a JSON authority) with its true stage.
+            self._keep_held('HELD_REQUIRES_OWNER' if spawn['proc'].poll() is None else 'LOST', str(exc))
+            exc.fixture = self; raise
         self._observed = observed; self._sequence = 2; self._state = 'HELD'
 
     def _require_held(self):
@@ -3625,7 +3638,6 @@ class StagingDeadlineFixture:
         self._identity()
         receipt = self._record('CHECK', 'HELD', observed=observed, events=message['events'], refs=observed['refs'],
                                policy=witness)
-        if seen is not None: self._ctx['seen'] = seen
         return _copy_json({'status': 'HELD', 'record': receipt, 'observed': observed, 'events': message['events'],
                            'idle': idle, 'policyAdvance': witness.get('added', [])})
 
@@ -3641,7 +3653,6 @@ class StagingDeadlineFixture:
             self._identity()
             witness, seen, _idle = self._recheck(acquire=False)
             self._record('CLOSE_INTENT', 'HELD', calls=unref, policy=witness)
-            if seen is not None: self._ctx['seen'] = seen
             _deadline_check(self._deadline)
         except Exception as exc:
             if self._spawn['proc'].poll() is not None: self._keep_held('LOST', str(exc))
@@ -3676,7 +3687,7 @@ class StagingDeadlineFixture:
                     any(removed[k] != v for k, v in exact.items()) or type(removed['cookie']) is not int or
                     removed['cookie'] <= cookie):
                 _fail(message.get('error') or 'REFERENCE_GC_UNOBSERVED')
-            _prep_host_check(self._host, self._ctx['policy'])
+            _prep_host_check(self._host, self._ctx)
             self._ctx['recheck']()
             code = self._spawn['proc'].wait(timeout=self._payload['timeout'])
             if code != 0: _fail('REFERENCE_HELD')
@@ -3697,7 +3708,7 @@ def prepare_staging_deadline_fixture(capture_policy):
     3600 s monotonic deadline is frozen here and never extended."""
     ctx = _prep_context(capture_policy)
     deadline = time.monotonic() + _PREP_WINDOW
-    host = _prep_host(ctx['policy'])
+    host = _prep_host(ctx)
     try: journal = _PrepJournal(ctx['policy'])
     except BaseException: _prep_release_host(host); raise
     fixture = object.__new__(StagingDeadlineFixture)

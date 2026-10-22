@@ -949,8 +949,137 @@ class NativeCaptureTests(unittest.TestCase):
         self.assertIn("PROC_PERMISSION_GAP",gaps)
 
 
+class RealReaderProcLifetimeTests(unittest.TestCase):
+    """F6: the reader's fixed /proc receiver against the ORIGINAL collector
+    proc_audit.  Per-PID stat/cmdline/cgroup/fd/fdinfo reads and every FD
+    syscall are real; only the PID-root enumeration is SYNTHETIC (a private
+    directory of symlinks to the real /proc/<PID>, so foreign host processes
+    are not enumerated)."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory(); self.addCleanup(self.tmp.cleanup)
+        self.root = Path(self.tmp.name); self.repo = self.root / "repo"; self.repo.mkdir()
+        (self.repo / "data.json").write_text("{}\n")
+        self.pids = self.root / "proc"; self.pids.mkdir()
+        os.symlink("/proc/locks", self.pids / "locks")
+        self.children = []
+        self.addCleanup(self.stop_children)
+
+    def stop_children(self):
+        for child in self.children:
+            if child.poll() is None: child.kill()
+            child.wait(5)
+            for stream in (child.stdin, child.stdout):
+                if stream: stream.close()
+
+    def reader(self, proc_type=None):
+        reader = capture_mod._RealReader({"repo": str(self.repo)}, contracts, {})
+        # SYNTHETIC PID-root enumeration only; the receiver type is the real one.
+        reader.proc = (proc_type or capture_mod._StreamingProcPath)(self.pids)
+        return reader
+
+    def enumerate_pid(self, pid):
+        os.symlink("/proc/%d" % pid, self.pids / str(pid))
+
+    @staticmethod
+    def fds():
+        return sorted(os.listdir("/proc/self/fd"), key=int)
+
+    def child(self, script):
+        proc = subprocess.Popen([sys.executable, "-I", "-B", "-c", script, str(self.repo / "data.json")],
+                                stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+        self.children.append(proc)
+        self.assertEqual(proc.stdout.readline().strip(), "ready")
+        return proc
+
+    def test_reader_proc_is_the_fixed_streaming_receiver(self):
+        reader = capture_mod._RealReader({"repo": str(self.repo)}, contracts, {})
+        self.assertIs(type(reader.proc), capture_mod._StreamingProcPath)
+        self.assertEqual(str(reader.proc), "/proc")
+        self.assertIs(type(reader.proc / "1" / "fd"), capture_mod._StreamingProcPath)
+        self.assertIsNot(type(reader), getattr(collector, "NativeBackend", None))   # no self-skip by type
+
+    def test_original_path_self_scan_is_fd_race_and_streaming_idle_is_stable(self):
+        self.enumerate_pid(os.getpid())
+        with self.assertRaisesRegex(collector.Refused, "^FD_RACE$"):
+            collector.proc_audit(self.reader(type(Path())))      # pre-F6 materialised listing
+        before = self.fds()
+        for _ in range(5):
+            self.assertEqual(collector.proc_audit(self.reader()), [])
+        self.assertEqual(self.fds(), before)
+
+    def test_own_read_only_repo_fd_is_not_a_writer_and_own_writable_fd_is(self):
+        self.enumerate_pid(os.getpid()); target = str(self.repo / "data.json")
+        fd = os.open(target, os.O_RDONLY)
+        try:
+            self.assertEqual(collector.proc_audit(self.reader()), [])
+        finally:
+            os.close(fd)
+        fd = os.open(target, os.O_RDWR)
+        try:
+            rows = collector.proc_audit(self.reader())
+            start = Path("/proc/self/stat").read_text().rsplit(")", 1)[1].split()[19]
+            self.assertEqual(rows, [{"pid": os.getpid(), "startTicks": start, "laneProcess": False,
+                                     "writePathShas": [hashlib.sha256(target.encode()).hexdigest()],
+                                     "cgroupSha": hashlib.sha256(Path("/proc/self/cgroup").read_bytes()).hexdigest()}])
+            # The full reader audit keeps the own root/writer row (no self-skip),
+            # with the original kernel-lock and cgroup observations alongside.
+            processes, kernel, cgroups = self.reader()._audit({})
+            self.assertEqual(processes, rows); self.assertIs(type(kernel), list); self.assertIs(type(cgroups), dict)
+        finally:
+            os.close(fd)
+        self.assertEqual(collector.proc_audit(self.reader()), [])
+
+    def test_real_foreign_child_with_a_writable_repo_fd_is_observed(self):
+        child = self.child("import os,sys\nfd=os.open(sys.argv[1],os.O_RDWR)\nprint('ready',flush=True)\nsys.stdin.read()\n")
+        self.enumerate_pid(os.getpid()); self.enumerate_pid(child.pid)
+        rows = collector.proc_audit(self.reader())
+        target = str(self.repo / "data.json")
+        self.assertEqual([(r["pid"], r["writePathShas"]) for r in rows],
+                         [(child.pid, [hashlib.sha256(target.encode()).hexdigest()])])
+        child.stdin.close(); child.wait(5)
+
+    def test_foreign_fd_vanishing_while_the_pid_lives_is_still_fd_race(self):
+        child = self.child("import os,sys\nfd=os.open(sys.argv[1],os.O_RDWR)\nos.dup2(fd,90)\nos.close(fd)\n"
+                           "print('ready',flush=True)\nsys.stdin.readline()\nos.close(90)\n"
+                           "print('closed',flush=True)\nsys.stdin.read()\n")
+        self.enumerate_pid(child.pid); pid = str(child.pid); fired = []
+        class Timed(capture_mod._StreamingProcPath):
+            """SYNTHETIC timing hook: after the first fd entry of the child is
+            consumed, the child really closes fd 90; the listing (already read
+            into the open directory stream) still names it."""
+            def iterdir(self):
+                for index, item in enumerate(super().iterdir()):
+                    yield item
+                    if not fired and self.name == "fd" and self.parent.name == pid and index == 0:
+                        fired.append(True); child.stdin.write("close\n"); child.stdin.flush()
+                        assert child.stdout.readline().strip() == "closed"
+        before = self.fds()
+        with self.assertRaisesRegex(collector.Refused, "^FD_RACE$"):
+            collector.proc_audit(self.reader(Timed))
+        self.assertEqual((fired, child.poll()), ([True], None))
+        self.assertEqual(self.fds(), before)
+        child.stdin.close(); child.wait(5)
+
+    def test_early_stop_and_exceptions_leave_no_listing_fd(self):
+        before = self.fds(); path = capture_mod._StreamingProcPath("/proc/self/fd")
+        for _ in path.iterdir():
+            break
+        iterator = path.iterdir(); next(iterator); del iterator
+        with self.assertRaises(ZeroDivisionError):
+            for _ in path.iterdir():
+                1 / 0
+        self.assertEqual(self.fds(), before)
+        self.enumerate_pid(os.getpid())
+        with mock.patch.object(capture_mod.os, "readlink", side_effect=PermissionError("SYNTHETIC")), \
+                self.assertRaisesRegex(collector.Refused, "^PROC_PERMISSION_GAP$"):
+            collector.proc_audit(self.reader())
+        self.assertEqual(self.fds(), before)
+
+
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(NativeCaptureTests)
+    suite.addTests(unittest.defaultTestLoader.loadTestsFromTestCase(RealReaderProcLifetimeTests))
     result = unittest.TextTestRunner(verbosity=2).run(suite)
     print("SYNTHETIC_ONLY tests=%d failures=%d errors=%d skipped=%d" %
           (result.testsRun, len(result.failures), len(result.errors), len(result.skipped)))

@@ -33,6 +33,6 @@ test_partial_coverage_and_false_phase_cannot_be_adopted (__main__.RootBindingTes
 test_restore_capacity_uses_existing_semantics_and_keeps_approved_plan_exact (__main__.RootBindingTests.test_restore_capacity_uses_existing_semantics_and_keeps_approved_plan_exact) ... ok
 
 ----------------------------------------------------------------------
-Ran 32 tests in 0.841s
+Ran 32 tests in 0.769s
 
 OK

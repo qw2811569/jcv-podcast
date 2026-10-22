@@ -231,13 +231,26 @@ def _project_unit_properties(name, raw, props, refused):
     return {key: row[key] for key in props}
 
 
+class _StreamingProcPath(type(Path())):
+    """The reader's fixed /proc receiver (F6).  pathlib's iterdir materialises
+    a listing and closes its own directory FD before returning, so a scan of
+    /proc/<this PID>/fd names a descriptor that no longer exists and the
+    original collector correctly reports FD_RACE.  Streaming keeps the listing
+    FD open until the original loop has read every entry; ``/`` keeps child
+    paths in this class.  Nothing is skipped, excluded or swallowed."""
+    def iterdir(self):
+        with os.scandir(self) as entries:
+            for entry in entries:
+                yield type(self)(entry.path)
+
+
 class _RealReader:
     """A real, read-only host observer (no values are copied from baseline)."""
     def __init__(self, config, contracts, release):
         self.c, self.contracts, self.release = config, contracts, release
         self.repo = Path(config["repo"])
         self._target = release.get("source", {}).get("head")
-        self.proc = Path("/proc")
+        self.proc = _StreamingProcPath("/proc")
         self.cgroup = Path("/sys/fs/cgroup")
 
     def _root(self):

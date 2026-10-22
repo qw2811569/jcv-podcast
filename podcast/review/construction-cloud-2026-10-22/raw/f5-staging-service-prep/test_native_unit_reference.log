@@ -73,12 +73,12 @@ AssertionError: 1001 != 0
 FAIL: test_staging_service_prep_ref_check_close (__main__.StagingServicePrepNativeTests.test_staging_service_prep_ref_check_close)
 ----------------------------------------------------------------------
 Traceback (most recent call last):
-  File "/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py", line 967, in test_staging_service_prep_ref_check_close
+  File "/home/user/jcv-podcast/scripts/friday-operator/test_native_unit_reference.py", line 992, in test_staging_service_prep_ref_check_close
     self.assertEqual(os.geteuid(),0,'staging root only, via the installed bootstrap')
     ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 AssertionError: 1001 != 0 : staging root only, via the installed bootstrap
 
 ----------------------------------------------------------------------
-Ran 46 tests in 1.456s
+Ran 46 tests in 1.567s
 
 FAILED (failures=2)

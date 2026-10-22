@@ -5,7 +5,9 @@
 - Base：`3daa37a`（tree `8ac5d4e…`）。branch：`claude/p3-r2-c1-absence-uz7ct5`。
 - **沒做的事**：沒跑最終約 22 分鐘的 matrix（要等 F1 差分複審、F5 source 複審和 root 的凍結指令）；446 那份完整 matrix 和所有 RED 原樣保留。沒有 repin，沒動 NATIVE-INTEGRATION／NATIVE-SOURCE／bootstrap／CI membership／workflow。沒有安裝，沒碰 VM 或 CI 操作。沒新增 executable／driver／wrapper／factory／CLI action／flag。沒預裝 N。Capture、Permit、coverage、SOURCE28、原 approved baseline、FD/inode、activation 都沒改。
 
-## 1. 變更範圍與 exact bytes
+> **第二 checkpoint 說明**：§1 的表格與 diff 是第一 checkpoint `5e0b93f` 的值。之後依 root 採用的 C1–C4 與 F6 修訂，完整說明與 current bytes 見 §7。§2 已同步改成現況，不保留過時的 idle 描述。
+
+## 1. 變更範圍與 exact bytes（第一 checkpoint `5e0b93f`）
 
 | 檔案 | before（3daa37a） | after |
 |---|---|---|
@@ -74,12 +76,11 @@
   - 所有 `.wants`／`.requires`／`.upholds` 裡指向 service、template 或 N 的 link。
 - 只接受兩樣東西：install dir 的 template，以及批准的 pinFile。shadow、額外 drop-in、instance override、N 的 file／drop-in／link，或是某層 unitDir 本身是 symlink，一律回 `PREP_FILES_UNSUPPORTED`。
 
-**Idle（`_prep_idle`）**
+**Idle（`_prep_idle`，F6 後的現況）**
 
-- marker 只要存在任何 entry（dangling symlink 也算），就是 `PREP_BUSY`。
-- 任何 `/proc/*/cgroup` 含 `jcv-podcast` 的程序，也是 busy。
-- producer lock 的 inode 若出現在 `/proc/locks`，也是 busy。
-- 不排除任何 writer、不給 holder exemption；候選採集時原四次 audit 照舊適用。
+- 走 candidate 同一個 pinned receiver：`modules['native_capture']._RealReader(...)._audit({})`，也就是原 collector 的 `proc_audit`、`kernel_lock_audit`、`cgroup_audit`，經 F6 修好的串流 `/proc` 路徑。
+- 只要觀察到 writer、lane 或 `jcv-podcast` 程序，或有已填入的 `jcv-podcast` cgroup，或 producer flock（用原 kernel-lock rows 比對 inode），或 marker 存在任何 entry，就是 `PREP_BUSY`。audit gap（例如 `FD_RACE`）照原碼拒絕。
+- 不排除任何 PID、FD、self 或 lease。第一 checkpoint 自寫的較鬆 cgroup scanner 已刪除。
 
 **Manager 缺席（child 在 Ref 前，`_prep_absent`）**
 
@@ -279,3 +280,57 @@
 ## 6. 下一步
 
 等 F1 差分複審、這份 F5 source 複審和 root 凍結指令都到齊，才一次跑最終同 tree matrix。446 那份 matrix 與所有 RED 原件已保留，沒覆寫。
+
+## 7. 第二 checkpoint：root 採用的 C1–C4 與 F6 對 prep 的修訂
+
+**依據**：root 已完整讀過獨立 Claude `a871f76` 的 F5 設計審（ACCEPT_DESIGN），並採用 C1–C4。另依 F6 指示：F5 的 audit 必須走同一條 canonical 路徑、同一個 pinned receiver。
+
+**Current bytes**：
+
+| 檔案 | SHA256 |
+|---|---|
+| `native_systemd.py` | `dc470272f012447c3f54674ca565712adfbc684fb3399935d333b297c02a266e` |
+| `native_trust.py` | `272a6975004a23cf328ecf83fc1ec4f0131770b0293d3281be6081797932c729`（不變） |
+| `native_capture.py` | `f6916b61…`（F6） |
+| `test_native_unit_reference.py` | `4cd0f77d593f1f1f0494ed347ff1f010a133b66b2b0e914f2ae3589f81f0c27c` |
+| `test_native_trust.py` | `f17e1d20…`（不變） |
+
+**Diff**：
+- 以 3daa37a 為基準的完整 F5 diff：`raw/f5-staging-service-prep/f5-exact-diff.patch`，`dd65848f31dff7be9c40a61365f627c450c887afdbefca3fdce4fea427f56bb4`，1923 行。
+- 只含 C1–C4 的增量：`f5-c1-c4-incremental-diff.patch`，`fbe81bece9f49e0ddfb68059fff6989e393de56807c2c9089a6f20e6d2a33bf6`，333 行。
+
+**修訂內容**：
+
+- **C1**：native selector 改用 `runpy.run_path(<固定 absolute、非 symlink 的 installed native_entry.py>)['verified_modules']()`，再用同一份 map 的 `_CapturePolicy` 呼叫 prep，不從 checkout 載入任何東西。
+  - 互動 TTY、cwd、transcript 與 history 由 root 操作端處理，本包沒加任何 supervisor 或維生機制。
+- **C2**：
+  - **Durable 先於基準**：持有期 recheck 接受 append-only 索引推進時，先寫入 durable `INDEX_ADVANCE`（status `HELD`，`policyWitness.added` 必填，observed 為 null），然後才把新 raw、witness 設為下次比較基準；接著才寫 `CHECK` 或 `CLOSE_INTENT`。check 因此只會追加 `INDEX_ADVANCE`／`CHECK`，沒有 Ref、Unref、續期或產品寫入。
+  - **新 release descriptor 規則**：必須有三欄的 `baselineRef`，通過 `_validate_ref`（prep namespace 回 `REF_PREP_NAMESPACE`），並且不在 candidates 或 prep 內，否則回 `PREP_POLICY_DRIFT`。
+  - **不做的事**：不驗 plan、CI、reviews、時間窗口，也不產生 Permit。
+  - acquisition 時的原始 raw 與 witness 永久保留在 `policyWitness.acquired`；candidate 的 `recheck_capture_policy` 仍然嚴格比對完整 raw。
+- **C3**：屬 root 的 fixture 與 timer 準備，不需改 code；N 保持 absent。
+- **C4**：
+  - **Prepare 失敗**：Ref 命令送出之後，prepare 拋出的例外會附上同一個不透明的本機 handle（`exc.fixture`），只能在同一程序內使用，不能 JSON 重建；同時保留真實 stage（`HELD`／`LOST`），沒有 finally 關 bus 或 kill。
+  - **期限**：到期後不會自動 Unref 或續期（已有測試）。
+  - **Namespace**：`_validate_ref` 對全域拒絕 vault 第一段為 `staging-service-prep` 的路徑；prep 的私有 reader 是分開的。
+- **F6 帶來的 idle 改動**：見 §2 Idle。custody 測試的 modules 加入真 `native_capture`；只把 PID 根目錄的列舉改成 SYNTHETIC（自己 PID 的 symlink），原 collector 的讀取都是真的。新增 busy 案例：自己持有的 O_RDWR repo FD、真的 producer flock。
+
+**增量結果**：
+
+| 測試 | 結果 |
+|---|---|
+| `StagingServicePrepPureTests` | 16 OK |
+| `StagingServicePrepCustodyTests` | 11 OK |
+| `test_native_unit_reference.py` 全檔 | 44 OK，2 FAIL（同 §4 說明：既有環境失敗與 staging-only fail closed），0 skip |
+| trust | 43 OK |
+| capture | 53 OK |
+| systemd | 33 OK |
+| ci | 112 OK |
+| owner_observer | 21 OK |
+| adapter | 32 OK |
+
+Trace 重新產生，結果不變：`firstFileWriteIndex 57`（INTENT）、`firstManagerMutationIndex 104`（唯一一次 RefUnit）、Unref 1 次。
+
+**Mutation**：共 18 種，全數被抓到。除第一輪的 11 種外，新增：`capture-reader-plain-path`、`capture-streaming-materialized`、`prep-idle-ignores-proc`、`prep-idle-ignores-flock`、`index-advance-not-durable`、`baseline-unchecked`、`no-held-handle`。
+
+**仍交 root**：§5 各項，加上新的 capture count（53）與 repin 範圍（`native_capture.py`）。

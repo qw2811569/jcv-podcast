@@ -680,9 +680,10 @@ def prep_contracts():
         collector=load('prep_collector_contract',HERE/'source/friday-r14-collector/native_collector.py')
         guard=load('prep_guard_contract',HERE/'source/friday-r15-bridge/capture_guard.py')
         trust=load('prep_native_trust_under_test',HERE/'native_trust.py')
+        capture=load('prep_native_capture_under_test',HERE/'native_capture.py')
         contracts=types.SimpleNamespace(Plan=operator.Plan,Permit=operator.Permit,Capture=collector.Capture,
                                         Refused=operator.Refused,guard=guard,collector=collector,operator=operator)
-        _CONTRACT.extend((trust,contracts,operator))
+        _CONTRACT.extend((trust,contracts,operator,capture))
     return _CONTRACT
 class FakeProc:
     """SYNTHETIC process handle for the thread-backed child."""
@@ -699,7 +700,8 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
     idle observation and private journal on a temp host.  SYNTHETIC: root
     uid, the owner account's home, metadata, spawn/identity and the bus."""
     def setUp(self):
-        trust,contracts,operator=prep_contracts();self.trust,self.contracts,self.operator=trust,contracts,operator
+        trust,contracts,operator,capture=prep_contracts()
+        self.trust,self.contracts,self.operator,self.capture=trust,contracts,operator,capture
         self.tmp=__import__('tempfile').TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
         root=Path(self.tmp.name);self.root=root
         home=root/'home';units=home/'.config/systemd/user';etc=root/'etc-units';repo=root/'repo';vault=root/'vault'
@@ -731,7 +733,14 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
         real_getpwnam=pwd.getpwnam
         self.metadata=[dict(m._PREP_IDENTITY)];self.spawned=[];self.children=[];self.recheck=[]
         self.bus=PrepBus(prep_expected(str(self.template),str(self.pin),self.man,self.cfg));self.child_timeout=1
-        modules={'native_systemd':m,'native_trust':trust,'native_adapter':types.SimpleNamespace(_contracts=lambda:contracts)}
+        modules={'native_systemd':m,'native_trust':trust,'native_capture':capture,
+                 'native_adapter':types.SimpleNamespace(_contracts=lambda:contracts)}
+        # SYNTHETIC PID-root enumeration only: the pinned _RealReader and the
+        # original collector proc/fd, kernel-lock and cgroup audits are real.
+        pids=root/'proc';pids.mkdir();os.symlink('/proc/%d'%os.getpid(),pids/str(os.getpid()));os.symlink('/proc/locks',pids/'locks')
+        real_init=capture._RealReader.__init__
+        def reader_init(reader,*args,**kwargs):
+            real_init(reader,*args,**kwargs);reader.proc=capture._StreamingProcPath(pids)
         provenance={'bootstrap':{'path':'/SYNTHETIC/bootstrap.json','rawSha256':'f'*64,'witness':(1,2)},
                     'artifactRoot':'/SYNTHETIC/artifact','files':{'native_systemd.py':{'sha256':SHA,'witness':(3,4)}}}
         for item in (mock.patch.object(trust,'_read_regular',reader),mock.patch.object(trust,'_secure_parents',lambda *a,**k:None),
@@ -743,10 +752,17 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
                      mock.patch.object(m.StagingDeadlineFixture,'_identity',self.identity),
                      mock.patch.object(m,'_PINNED_NATIVE_MODULES',modules,create=True),
                      mock.patch.object(m,'_BOOTSTRAP_RECHECK',lambda:self.recheck.append(1),create=True),
-                     mock.patch.object(m,'_BOOTSTRAP_PROVENANCE',provenance,create=True)):
+                     mock.patch.object(m,'_BOOTSTRAP_PROVENANCE',provenance,create=True),
+                     mock.patch.object(capture._RealReader,'__init__',reader_init)):
             item.start();self.addCleanup(item.stop)
         self.policy=trust.load_capture_host_policy(contracts=contracts)
         self.addCleanup(self.stop_children)
+    def hold(self,fd):
+        self.addCleanup(os.close,fd);return fd
+    def flock_producer(self):
+        import fcntl
+        path=self.repo/'podcast/.tmp/post-close/producer.lock';path.parent.mkdir(parents=True);path.write_bytes(b'')
+        fd=os.open(str(path),os.O_RDONLY);fcntl.flock(fd,fcntl.LOCK_EX);self.hold(fd)
     def write_host(self,**changes):
         self.files[self.trust.HOST_CONFIG_PATH]=json.dumps({**self.doc,**changes},sort_keys=True).encode()
     # --- SYNTHETIC process boundary -------------------------------------------------
@@ -849,6 +865,8 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
                ('template writable',lambda:self.template.chmod(0o664),'PREP_FILES_UNSUPPORTED'),
                ('unit dir symlink',lambda:(self.etc.rmdir(),os.symlink(str(self.units),self.etc)),'PREP_FILES_UNSUPPORTED'),
                ('marker',lambda:((self.repo/'podcast/data').mkdir(parents=True),os.symlink('/nonexistent',self.repo/'podcast/data/.production-tick.lock')),'PREP_BUSY'),
+               ('own writable repo FD',lambda:self.hold(os.open(str(self.repo/'deploy/vm-runtime-manifest.json'),os.O_RDWR)),'PREP_BUSY'),
+               ('producer flock',self.flock_producer,'PREP_BUSY'),
                ('journal missing',lambda:(self.vault/'staging-service-prep').rmdir(),'PREP_JOURNAL'),
                ('journal mode',lambda:(self.vault/'staging-service-prep').chmod(0o750),'PREP_JOURNAL'),
                ('journal owner',lambda:mock.patch.object(m,'_PREP_NAMESPACE_OWNER',0).start(),'PREP_JOURNAL'))
@@ -878,8 +896,9 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
                 finally:mock.patch.stopall()
     def test_post_ref_mismatch_is_held_and_never_unreffed(self):
         self.bus.env=self.bus.env[:-1]
-        with self.assertRaisesRegex(m.Refused,'^SYSTEMD_PROPERTIES_CHANGED$'):self.prepare()
+        with self.assertRaisesRegex(m.Refused,'^SYSTEMD_PROPERTIES_CHANGED$') as caught:self.prepare()
         held=m._PREP_HELD[-1];self.assertEqual(held.state,'HELD_REQUIRES_OWNER')
+        self.assertIs(caught.exception.fixture,held)   # C4: the same opaque local handle
         self.assertEqual(self.stages(),['INTENT','REF_ATTEMPTED','HELD'])
         self.assertTrue(self.children[-1].thread.is_alive());self.assertEqual(refs_sent(self.bus,'UnrefUnit'),[])
         for call in (held.check,held.close):
@@ -902,20 +921,26 @@ class StagingServicePrepCustodyTests(unittest.TestCase):
         self.assertEqual(refs_sent(self.bus,'reference'),[('reference',m._PREP_SERVICE,True)])
     def test_holding_policy_accepts_only_append_only_staging_release_index(self):
         fixture=self.prepare()
-        def release(rid,scope='staging',where=None):
-            raw=json.dumps({'schema':'friday-native-release/v1','id':rid,'scope':scope}).encode()
+        def release(rid,scope='staging',where=None,baseline=None):
+            baseline=baseline or {'path':str(self.vault/'baselines/b.json'),'bytes':2,'sha256':'e'*64}
+            raw=json.dumps({'schema':'friday-native-release/v1','id':rid,'scope':scope,'baselineRef':baseline}).encode()
             path=str(where or self.vault/(rid+'.json'));self.files[path]=raw
             return {'path':path,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}
         r1=release('R1');self.write_host(releaseRefs={'R1':r1})
         got=fixture.check();self.assertEqual(got['policyAdvance'],['R1'])
-        self.assertEqual(self.journal()[-1][2]['policyWitness']['added'],['R1'])
+        rows=self.journal()
+        self.assertEqual([r[2]['stage'] for r in rows[-2:]],['INDEX_ADVANCE','CHECK'])
+        self.assertEqual((rows[-2][2]['policyWitness']['added'],rows[-1][2]['policyWitness']['added']),(['R1'],['R1']))
         self.assertEqual(fixture.check()['policyAdvance'],[])
         for label,refs,code in (('deleted',{},'PREP_POLICY_DRIFT'),
                                 ('rebound',{'R1':{**r1,'sha256':'0'*64}},'PREP_POLICY_DRIFT'),
                                 ('production scope',{'R1':r1,'R2':release('R2','production')},'PREP_POLICY_DRIFT'),
                                 ('prep namespace',{'R1':r1,'R3':release('R3',where=self.vault/'staging-service-prep/r3.json')},'REF_PREP_NAMESPACE'),
                                 ('candidate namespace',{'R1':r1,'R4':release('R4',where=self.vault/'candidates/r4.json')},'RELEASE_REF_CANDIDATE_NAMESPACE'),
-                                ('bytes drift',{'R1':r1,'R5':{**release('R5'),'bytes':1}},'REF_DRIFT')):
+                                ('bytes drift',{'R1':r1,'R5':{**release('R5'),'bytes':1}},'REF_DRIFT'),
+                                ('baseline in candidates',{'R1':r1,'R6':release('R6',baseline={'path':str(self.vault/'candidates/b.json'),'bytes':2,'sha256':'e'*64})},'PREP_POLICY_DRIFT'),
+                                ('baseline in prep namespace',{'R1':r1,'R7':release('R7',baseline={'path':str(self.vault/'staging-service-prep/b.json'),'bytes':2,'sha256':'e'*64})},'REF_PREP_NAMESPACE'),
+                                ('no baseline',{'R1':r1,'R8':release('R8',baseline={'path':str(self.vault/'b.json')})},'PREP_POLICY_DRIFT')):
             self.write_host(releaseRefs=refs)
             with self.subTest(label),self.assertRaisesRegex(Exception,'^'+code+'$'):fixture.check()
         self.write_host(releaseRefs={'R1':r1},peerMaxAgeSec=61)
@@ -965,11 +990,13 @@ class StagingServicePrepNativeTests(unittest.TestCase):
     Anywhere else it fails closed.  Prints only a public summary."""
     def test_staging_service_prep_ref_check_close(self):
         self.assertEqual(os.geteuid(),0,'staging root only, via the installed bootstrap')
+        import runpy
         bootstrap=json.loads(Path('/etc/jcv-podcast/friday-bootstrap.json').read_bytes())
         entry_path=Path(bootstrap['artifactRoot'])/'native_entry.py'
-        entry=types.ModuleType('_jcv_installed_entry');entry.__file__=str(entry_path)
-        exec(compile(entry_path.read_bytes(),str(entry_path),'exec'),entry.__dict__)
-        modules=entry.verified_modules()
+        self.assertTrue(entry_path.is_absolute() and not entry_path.is_symlink())
+        # C1: run_path of the fixed installed entry -> the same verified_modules
+        # map -> that map's _CapturePolicy -> prep; nothing from this checkout.
+        modules=runpy.run_path(str(entry_path),run_name='_jcv_installed_entry')['verified_modules']()
         trust=modules['native_trust'];contracts=modules['native_adapter']._contracts()
         policy=trust.load_capture_host_policy(contracts=contracts)
         fixture=modules['native_systemd'].prepare_staging_deadline_fixture(policy)
