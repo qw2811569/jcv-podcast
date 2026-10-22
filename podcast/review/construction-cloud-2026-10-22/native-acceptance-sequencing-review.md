@@ -9,7 +9,7 @@ root 在隔離 WIP 已做的 36／507 repin，我**沒有看到**那個 commit�
 ## 0. 前提與界線
 
 - root 已指出：舊 NativePrivate activation-retire fixture 錯把「單獨 LoadUnit 後 inactive UUID 物件會留著」當前提。真 GetUnit 在 `run_unit_reference` 之前已經是 NoSuchUnit。production 正確地拒絕了過時的 loaded 前提。**這不是 production regression**，修的是 fixture，由實作 worker 在 final matrix 之後處理。
-- 原 `SOURCE.json` 的 `nativeAllowed:false`、`formal:false` 是原件的不變條件，不是 native 入口的總開關。`native_entry.validate_bundle` 反而**要求**這兩個值是 false（`native_entry.py:121-124`）。
+- 原 `SOURCE.json` 的 `nativeAllowed:false`、`formal:false` 是原件的不變條件，不是 native 入口的總開關。`native_entry.validate_bundle` 反而**要求**這兩個值是 false（`native_entry.py:126-129`）。
 - 以下不重複寬範圍 source review，也不宣稱 native、環境或模型驗收。
 
 ## 1. 第一個完整 baseline：現有程式**沒有**可用的取得路徑
@@ -112,10 +112,10 @@ dev 唯讀 GetUnit `jcv-podcast@friday-cards-deadline.service` 的結果是 "not
    - 兩個 family 的 reviews，綁定 `planDigest`；
    - release descriptor（`scope:'staging'`，keys 見 `native_trust.py:30`）；
    - host config 的 `releaseRefs`（`HOST_KEYS`，`native_trust.py:29`；vault 必須 0700、與 repo 同一個 filesystem，`:255-266`）；
-   - `/etc/jcv-podcast/friday-bootstrap.json`，以及 `/opt/jcv-podcast/friday-operator/<name>/` 下 root-owned 的 36 個檔（`native_entry.py:15-16, 169-178`）。
+   - `/etc/jcv-podcast/friday-bootstrap.json`，以及 `/opt/jcv-podcast/friday-operator/<name>/` 下 root-owned 的 36 個檔（`native_entry.py:15-16, 152-170`）。
 
    **review family 的解釋：** release_gate 要求 codex/openai 與 claude/anthropic 的 actual provider，加上 launcher 的 exit0／argv 證據（`NATIVE-INTEGRATION.md:46`）。Claude Cloud session 能不能滿足「既有 launcher」證據，需要 owner／root 解釋；`progress.md` 只記錄了 user steering 改用 Cloud，沒有寫到 release_gate 是否接受。
-5. **S5 D1 staging 實跑（必須以 root 身分、`-I -B` 執行）。** 先寫 envelope：apply／inspect 用 `{"release":<id>,"plan":{…}}`，restore 用 `{"release":<id>,"transaction":<txid>}`（`native_entry.py:210-214`）。
+5. **S5 D1 staging 實跑（必須以 root 身分、`-I -B` 執行）。** 先寫 envelope：apply／inspect 用 `{"release":<id>,"plan":{…}}`，restore 用 `{"release":<id>,"transaction":<txid>}`（`native_entry.py:212-214`）。
    - **inspect**：`python3 -I -B /opt/jcv-podcast/friday-operator/<name>/native_entry.py inspect --plan <envelope> --plan-sha256 <envelope 原始 bytes 的 sha256> --release <id>`。
    - **負例**（都必須 `status:BLOCKED`、exit 3，且沒有任何 mutation）：
      - 錯的 `--plan-sha256` → `PLAN_SHA256_MISMATCH`；
