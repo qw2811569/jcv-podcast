@@ -1,0 +1,137 @@
+diff --git a/.github/workflows/friday-operator-ci.yml b/.github/workflows/friday-operator-ci.yml
+index 40fa93b..35bd7db 100644
+--- a/.github/workflows/friday-operator-ci.yml
++++ b/.github/workflows/friday-operator-ci.yml
+@@ -108,6 +108,77 @@ jobs:
+                             'RuntimeMaxUSec': runtime, 'FragmentPath': fragment,
+                             'DropInPaths': dropins, 'ActiveState': active, 'MainPID': main_pid,
+                             'ControlGroup': cgroup, 'selfCgroup': self_groups[0], 'files': rows}))
++          # Real credential drop (unit ExecStart=!/usr/bin/setpriv ...): fail fast before any suite.
++          import re
++          account = pwd.getpwnam('jcvp3ci')
++          uid, gid = account.pw_uid, account.pw_gid
++          assert type(uid) is int and type(gid) is int and uid > 0 and gid > 0
++          def proc_status(pid):
++              rows = {}
++              for line in pathlib.Path('/proc/%s/status' % pid).read_text().splitlines():
++                  key, sep, value = line.partition(':')
++                  if sep and key in ('Uid', 'Gid', 'Groups', 'CapInh', 'CapPrm', 'CapEff', 'CapBnd', 'CapAmb', 'NoNewPrivs'):
++                      assert key not in rows
++                      rows[key] = value.split()
++              assert set(rows) == {'Uid', 'Gid', 'Groups', 'CapInh', 'CapPrm', 'CapEff', 'CapBnd', 'CapAmb', 'NoNewPrivs'}
++              assert all(re.fullmatch(r'[0-9]+', x) for k in ('Uid', 'Gid', 'Groups') for x in rows[k])
++              assert len(rows['Uid']) == 4 and len(rows['Gid']) == 4 and rows['NoNewPrivs'] in (['0'], ['1'])
++              caps = {k: rows[k][0] for k in ('CapInh', 'CapPrm', 'CapEff', 'CapBnd', 'CapAmb')
++                      if len(rows[k]) == 1 and re.fullmatch(r'[0-9a-f]{16}', rows[k][0])}
++              assert len(caps) == 5
++              return {'uid': [int(x) for x in rows['Uid']], 'gid': [int(x) for x in rows['Gid']],
++                      'groups': [int(x) for x in rows['Groups']], 'caps': caps, 'noNewPrivs': int(rows['NoNewPrivs'][0])}
++          own = proc_status('self')
++          main = proc_status(main_pid)
++          real = {'uid': os.getuid(), 'euid': os.geteuid(), 'gid': os.getgid(), 'egid': os.getegid(), 'groups': os.getgroups()}
++          need_reload = prop('Unit', 'NeedDaemonReload', 'b')
++          exec_start = prop('Service', 'ExecStartEx', 'a(sasasttttuii)')
++          def first_line(argv):
++              result = subprocess.run(argv, capture_output=True, text=True, timeout=10, env={'PATH': '/usr/bin:/bin', 'LC_ALL': 'C'})
++              assert result.returncode == 0
++              return (result.stdout.splitlines() or [''])[0][:200]
++          systemd_version = first_line(['/usr/bin/systemctl', '--version'])
++          setpriv_version = first_line(['/usr/bin/setpriv', '--version'])
++          assert re.fullmatch(r'systemd [0-9]+ \([^()]+\)', systemd_version)
++          assert re.fullmatch(r'setpriv from util-linux [0-9]+\.[0-9]+(\.[0-9]+)?', setpriv_version)
++          trusted = []
++          for name in ('/usr', '/usr/bin', '/usr/bin/setpriv'):
++              fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
++              try:
++                  row = os.fstat(fd)
++                  assert row.st_uid == 0 and not row.st_mode & 0o022
++                  assert stat.S_ISDIR(row.st_mode) if name != '/usr/bin/setpriv' else stat.S_ISREG(row.st_mode)
++                  digest = hashlib.sha256(os.read(fd, 16777217)).hexdigest() if stat.S_ISREG(row.st_mode) else None
++                  assert digest is None or row.st_size <= 16777216
++                  trusted.append({'path': name, 'mode': stat.S_IMODE(row.st_mode), 'uid': row.st_uid, 'sha256': digest})
++              finally:
++                  os.close(fd)
++          fd = os.open('scripts/ci/jcv-p3-ci-runner.service', os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
++          try:
++              assert stat.S_ISREG(os.fstat(fd).st_mode)
++              checked_out = hashlib.sha256(os.read(fd, 1048577)).hexdigest()
++          finally:
++              os.close(fd)
++          print(json.dumps({'schema': 'p3-runner-identity-witness/v1', 'account': {'uid': uid, 'gid': gid},
++                            'self': own, 'mainPid': main_pid, 'main': main, 'process': real,
++                            'NeedDaemonReload': need_reload, 'ExecStartEx': exec_start,
++                            'systemd': systemd_version, 'setpriv': setpriv_version, 'trusted': trusted,
++                            'fragmentSha256': rows[0]['sha256'], 'checkedOutUnitSha256': checked_out}))
++          for facts in (own, main):
++              assert facts['uid'] == [uid] * 4 and facts['gid'] == [gid] * 4 and facts['groups'] == []
++              assert facts['caps'] == {k: '0' * 16 for k in ('CapInh', 'CapPrm', 'CapEff', 'CapBnd', 'CapAmb')}
++              assert facts['noNewPrivs'] == 1
++          assert real == {'uid': uid, 'euid': uid, 'gid': gid, 'egid': gid, 'groups': []}
++          assert need_reload is False
++          assert rows[0]['path'] == fragment and rows[0]['sha256'] == checked_out
++          setpriv_argv = ['/usr/bin/setpriv', '--reuid=jcvp3ci', '--regid=jcvp3ci', '--clear-groups', '--inh-caps=-all',
++                          '--ambient-caps=-all', '--bounding-set=-all', '--no-new-privs', '--',
++                          '/opt/jcv-p3-ci/runner/bin/Runner.Listener', 'run', '--once']
++          assert type(exec_start) is list and len(exec_start) == 1
++          command = exec_start[0]
++          assert type(command) is list and len(command) == 10
++          assert command[0] == '/usr/bin/setpriv' and command[1] == setpriv_argv and command[2] == ['no-setuid']
++          assert all(type(x) is int for x in command[3:]) and command[7] == main_pid and command[5] == 0
+           PY
+       - name: Pinned source and complete synthetic transactions
+         run: python3 -I -B scripts/friday-operator/run-checks.py
+diff --git a/scripts/ci/jcv-p3-ci-runner.service b/scripts/ci/jcv-p3-ci-runner.service
+index 0fe2f8f..2e62d33 100644
+--- a/scripts/ci/jcv-p3-ci-runner.service
++++ b/scripts/ci/jcv-p3-ci-runner.service
+@@ -6,7 +6,7 @@ Requires=jcv-ci-network.service jcv-p3-ci-network.service
+ User=jcvp3ci
+ Group=jcvp3ci
+ WorkingDirectory=/opt/jcv-p3-ci/runner
+-ExecStart=/opt/jcv-p3-ci/runner/bin/Runner.Listener run --once
++ExecStart=!/usr/bin/setpriv --reuid=jcvp3ci --regid=jcvp3ci --clear-groups --inh-caps=-all --ambient-caps=-all --bounding-set=-all --no-new-privs -- /opt/jcv-p3-ci/runner/bin/Runner.Listener run --once
+ Environment=HOME=/srv/jcv-p3-ci/job/home
+ Environment=PATH=/usr/local/bin:/usr/bin:/bin
+ Environment=RUNNER_TOOL_CACHE=/srv/jcv-p3-ci/job/toolcache
+diff --git a/scripts/ci/test_p3_ci.py b/scripts/ci/test_p3_ci.py
+index 26012e1..66f74d8 100644
+--- a/scripts/ci/test_p3_ci.py
++++ b/scripts/ci/test_p3_ci.py
+@@ -54,6 +54,37 @@ class Admission(unittest.TestCase):
+   self.assertLessEqual(runtime_minutes,60,'ephemeral runner still has a bounded hard lifetime')
+  def test_peer_mounts_and_shared_resource_ceiling(self):
+   unit=(BASE/'jcv-p3-ci-runner.service').read_text()
++  # Real credential drop: systemd's User= initgroups() always leaves the
++  # primary group as a supplementary group; only this fixed setpriv argv,
++  # started under the '!' prefix inside the full sandbox, clears it.
++  expected=('!/usr/bin/setpriv --reuid=jcvp3ci --regid=jcvp3ci --clear-groups --inh-caps=-all '
++            '--ambient-caps=-all --bounding-set=-all --no-new-privs -- /opt/jcv-p3-ci/runner/bin/Runner.Listener run --once')
++  def effective(text):
++   rows={};section=None
++   for raw in text.splitlines():
++    line=raw.strip()
++    if not line or line[0] in '#;':continue
++    self.assertFalse(line.endswith('\\'),'no continuation lines')
++    if line.startswith('[') and line.endswith(']'):section=line;continue
++    key,sep,value=line.partition('=')
++    if sep:rows.setdefault((section,key.strip()),[]).append(value)
++   return rows
++  def contract(text):
++   rows=effective(text)
++   self.assertEqual(rows.get(('[Service]','ExecStart')),[expected])
++   self.assertEqual([k for k in rows if k[1]=='ExecStart'],[('[Service]','ExecStart')])
++   self.assertEqual((rows.get(('[Service]','User')),rows.get(('[Service]','Group'))),(['jcvp3ci'],['jcvp3ci']))
++  contract(unit)
++  line='ExecStart='+expected
++  for label,mutant in (('comment only',unit.replace(line,'#'+line+'\nExecStart=/opt/jcv-p3-ci/runner/bin/Runner.Listener run --once')),
++                       ('duplicate',unit.replace(line,line+'\n'+line)),
++                       ('plus prefix',unit.replace('=!/usr','=+/usr')),('no prefix',unit.replace('=!/usr','=/usr')),
++                       ('keep groups',unit.replace(' --clear-groups','')),('inh caps',unit.replace(' --inh-caps=-all','')),
++                       ('ambient caps',unit.replace(' --ambient-caps=-all','')),('bounding set',unit.replace(' --bounding-set=-all','')),
++                       ('new privs',unit.replace(' --no-new-privs','')),('other user',unit.replace('User=jcvp3ci','User=root'))):
++   with self.subTest(label):
++    self.assertNotEqual(mutant,unit)
++    with self.assertRaises(AssertionError):contract(mutant)
+   self.assertIn('ProtectProc=invisible',unit);self.assertIn('ProtectKernelTunables=yes',unit);self.assertIn('ProcSubset=all',unit)
+   self.assertIn('Slice=jcvextras.slice',unit);self.assertIn('AllowedCPUs=6-7',unit)
+   self.assertIn('MemoryMax=4G',unit);self.assertIn('KillMode=control-group',unit)
