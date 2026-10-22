@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import copy
+import stat
+import contextlib
 import hashlib
 import importlib.util
 import json
@@ -613,6 +615,206 @@ class NativeCaptureTests(unittest.TestCase):
             reader._units=restarted
             with self.assertRaisesRegex(contracts.Refused,"^CAPTURE_RACE$"):
                 reader.read(phase_for(second_head),{})
+
+    # ---- F3 first-baseline candidate (design bc90980f…) ------------------
+    # Real private files, Git objects, index, catalog, two whole samples and
+    # private sink; the host edges (root check, metadata, manager units, peer,
+    # audit) are SYNTHETIC spies, never native evidence.
+    @contextlib.contextmanager
+    def candidate_host(self):
+        with tempfile.TemporaryDirectory(dir="/tmp") as td:
+            root = Path(td); repo = root/"repo"; repo.mkdir()
+            def git(*args):
+                return subprocess.check_output(("git","-c","user.name=t","-c","user.email=t@example.invalid",
+                    "-c","safe.directory="+str(repo),*args),cwd=repo).decode().strip()
+            git("init","-q"); git("remote","add","origin","fixture")
+            (repo/"deploy").mkdir(); (repo/"podcast/data").mkdir(parents=True)
+            protected = {}
+            for index in range(6):
+                name = "protected-%d" % index; raw = ("p%d" % index).encode(); (repo/name).write_bytes(raw)
+                protected[name] = hashlib.sha256(raw).hexdigest()
+            (repo/"runtime.py").write_bytes(b"one\n")
+            (repo/"podcast/data/persistent.lock").write_text("UNHELD\n")
+            external = root/"private-external"; external.mkdir()
+            (external/"host.json").write_text("{}\n")
+            (external/"pins.env").write_text("Environment=PODCAST_VM_MANIFEST_SHA256="+H64+"\n"
+                                             "Environment=PODCAST_VM_CONFIG_SHA256="+"c"*64+"\n")
+            units = root/"units"; units.mkdir(); (units/"jcv-podcast-postclose.timer").write_text("[Timer]\n")
+            manifest = repo/"deploy/vm-runtime-manifest.json"
+            manifest.write_text(json.dumps({"schema":"podcast-vm-runtime/v1","files":[{"path":"runtime.py",
+                "bytes":4,"sha256":hashlib.sha256(b"one\n").hexdigest()}]},sort_keys=True)+"\n")
+            git("add","."); git("commit","-qm","one"); head = git("rev-parse","HEAD")
+            vault = root/"vault"; vault.mkdir(mode=0o700); (vault/"candidates").mkdir(mode=0o700)
+            approved = vault/"approved-baseline.json"; approved.write_bytes(b'{"approved":"original"}\n')
+            import pwd
+            account = pwd.getpwuid(os.getuid())
+            cfg = {"repo":str(repo),"home":td,"owner":{"name":account.pw_name,"uid":account.pw_uid,
+                   "gid":account.pw_gid},"identity":{"name":"vm","project":"p","instanceId":"1"},
+                   "unitDirs":[str(units)],"aliases":[],"configPath":str(external/"host.json"),
+                   "pinFile":str(external/"pins.env"),"markerPath":str(repo/"podcast/data/.production-tick.lock"),
+                   "protected":protected,"shared":{"revision":"r","stateSha256":H64},"vaultRoot":str(vault),
+                   "releaseRefs":{}}
+            spy = types.SimpleNamespace(roots=[], metadata=[], audits=[], units=[], epochs=iter(()))
+            pins = {"manifest":H64,"config":"c"*64}
+            props = {"jcv-podcast-postclose.timer":{k:"" for k in collector.PROPS}}
+            def units_spy(reader, catalog, phase=None, baseline=None):
+                spy.units.append((phase, baseline))
+                return (copy.deepcopy(props),{x:dict(pins) for x in LANES},
+                        {x:{"enabled":True,"active":False,"lastTrigger":"n/a"} for x in LANES},
+                        {x:{"active":False,"pid":0,"cgroupPids":[],"invocation":"","properties":{}} for x in LANES},
+                        next(spy.epochs, ":1.9"))
+            R = capture_mod._RealReader
+            patches = [mock.patch.object(R,"_root",lambda reader: spy.roots.append(True)),
+                       mock.patch.object(R,"_metadata",lambda reader: spy.metadata.append(True) or cfg["identity"]),
+                       mock.patch.object(R,"_units",units_spy),
+                       mock.patch.object(R,"_shared_peer",lambda reader: ({"check":"PASS",**cfg["shared"]},[])),
+                       mock.patch.object(R,"_audit",lambda reader, p: spy.audits.append(True) or ([],[],{})),
+                       mock.patch.object(R,"_ambient_git_configs",lambda reader: ()),
+                       mock.patch.object(capture_mod,"_SINK_OWNER",os.geteuid())]   # SYNTHETIC owner
+            with contextlib.ExitStack() as stack:          # a failed start never leaks a patch
+                for item in patches: stack.enter_context(item)
+                target = {"path":str(vault/"first-baseline-input.json"),"rawSha256":"9"*64,"bytes":9,
+                          "witness":[1],"target":{"head":head,"tree":git("rev-parse","HEAD^{tree}")}}
+                yield types.SimpleNamespace(root=root, repo=repo, git=git, cfg=cfg, head=head, target=target,
+                                            vault=vault, approved=approved, manifest=manifest, spy=spy)
+
+    def product_state(self, host):
+        index = host.repo/".git/index"; st = index.stat()
+        return (host.git("rev-parse","HEAD"), index.read_bytes(), st.st_ino,
+                {p.name:p.read_bytes() for p in Path(host.cfg["configPath"]).parent.iterdir()},
+                host.approved.read_bytes(), host.approved.stat().st_ino)
+
+    def test_candidate_reads_two_whole_samples_without_phase_baseline_or_allowance(self):
+        with self.candidate_host() as host:
+            got = capture_mod._RealReader(host.cfg, contracts, {}).read_candidate(host.head)
+            self.assertEqual((len(host.spy.roots), len(host.spy.metadata), len(host.spy.audits)), (4, 4, 4))
+            self.assertEqual(host.spy.units, [(None, None), (None, None)])        # no N allowance input
+            self.assertEqual(got["receipt"]["target"], host.head)
+            self.assertEqual(got["receipt"]["evidence"], "NATIVE_READ_ONLY_UNREVIEWED")
+            self.assertIs(got["receipt"]["formal"], False)
+            source = got["snapshot"]["source"]
+            self.assertTrue(all(source[k] for k in ("liveCommittedExact","closureExact","observedIndexLiveExact")))
+            self.assertEqual((source["pins"], source["exports"]), (1, len(host.git("ls-files").split())))
+            self.assertIsNone(got["snapshot"]["lease"])
+            self.assertNotIn("SOURCE_LIVE_CLOSURE_DRIFT", got["contract_gaps"])
+
+    def test_candidate_source_facts_are_intrinsic_and_drift_turns_them_false(self):
+        drifts = {
+            "live bytes": lambda h: (h.repo/"runtime.py").write_bytes(b"two\n"),
+            "executable bit": lambda h: (h.repo/"runtime.py").chmod(0o755),
+            "declared bytes": lambda h: h.manifest.write_text(h.manifest.read_text().replace('"bytes": 4','"bytes": 5')),
+            "staged but uncommitted manifest": lambda h: (h.manifest.write_text(h.manifest.read_text()+" "),
+                                                          h.git("add","deploy/vm-runtime-manifest.json")),
+        }
+        for label, drift in drifts.items():
+            with self.subTest(label), self.candidate_host() as host:
+                drift(host)
+                got = capture_mod._RealReader(host.cfg, contracts, {}).read_candidate(host.head)
+                source = got["snapshot"]["source"]
+                self.assertEqual({source[k] for k in ("liveCommittedExact","closureExact","observedIndexLiveExact")},
+                                 {False})
+                self.assertIn("SOURCE_LIVE_CLOSURE_DRIFT", got["contract_gaps"])
+
+    def test_candidate_strict_manifest_and_normal_phase_comparator_unchanged(self):
+        with self.candidate_host() as host:
+            raw = host.manifest.read_text()
+            host.manifest.write_text(raw.replace('{"files"', '{"files": [], "files"', 1))
+            with self.assertRaisesRegex(contracts.Refused, "^RUNTIME_MANIFEST_DUPLICATE$"):
+                capture_mod._RealReader(host.cfg, contracts, {}).read_candidate(host.head)
+            host.manifest.write_text(raw)
+            reader = capture_mod._RealReader(host.cfg, contracts, {"source":{"head":host.head}})
+            rows = reader._git_rows(host.head); mapping = {"runtime.py":hashlib.sha256(b"one\n").hexdigest()}
+            summary = {"manifest":hashlib.sha256(raw.encode()).hexdigest(),"pins":1,"exports":len(rows),
+                       "liveCommittedExact":True,"closureExact":True,"observedIndexLiveExact":True,
+                       "sourceDigest":guard._digest(mapping)}
+            good = reader.read({"source":{"head":host.head,"summary":summary},"lease":None},{})
+            self.assertTrue(good["snapshot"]["source"]["closureExact"])
+            # The normal path still requires the expected phase comparator.
+            wrong = reader.read({"source":{"head":host.head,"summary":{**summary,"exports":999}},"lease":None},{})
+            self.assertFalse(good["snapshot"]["source"] == wrong["snapshot"]["source"])
+            self.assertFalse(wrong["snapshot"]["source"]["closureExact"])
+            self.assertEqual(wrong["receipt"]["target"], host.head)
+
+    def test_candidate_marker_busy_and_race_refuse(self):
+        with self.candidate_host() as host:
+            marker = Path(host.cfg["markerPath"])
+            os.symlink(str(host.root/"missing-target"), marker)               # dangling symlink
+            with self.assertRaisesRegex(contracts.Refused, "^UNOWNED_MARKER_PRESENT$"):
+                capture_mod._RealReader(host.cfg, contracts, {}).read_candidate(host.head)
+            marker.unlink()
+            host.spy.epochs = iter((":1.9", ":1.42"))                         # manager restarted mid-capture
+            with self.assertRaisesRegex(contracts.Refused, "^CAPTURE_RACE$"):
+                capture_mod._RealReader(host.cfg, contracts, {}).read_candidate(host.head)
+            with self.assertRaisesRegex(contracts.Refused, "^CANDIDATE_TARGET_INVALID$"):
+                capture_mod._RealReader(host.cfg, contracts, {}).read_candidate("HEAD")
+
+    def test_candidate_collect_and_seal_writes_only_the_private_unreviewed_sink(self):
+        with self.candidate_host() as host:
+            before = self.product_state(host)
+            collected = capture_mod.collect_candidate(dict(host.cfg), contracts, host.target)
+            self.assertIn(collected["result"], ("COMPLETE", "GAPPED"))
+            public = capture_mod.seal_candidate(dict(host.cfg), contracts, host.target, collected,
+                                                {"closureSha256":"1"*64})
+            self.assertEqual(self.product_state(host), before)
+            files = sorted(p.name for p in (host.vault/"candidates").iterdir())
+            self.assertEqual(files, [public["candidate"]+".capture.json", public["candidate"]+".sidecar.json"])
+            raw = (host.vault/"candidates"/files[0]).read_bytes()
+            document = json.loads(raw)
+            self.assertEqual(set(document), {"snapshot","private_catalog","contract_gaps","receipt","private_observations"})
+            self.assertEqual(document, collected["document"])
+            cap = collector.Capture(**document); guard._validate(guard._capture(cap))
+            self.assertEqual(public["captureSha256"], hashlib.sha256(raw).hexdigest())
+            sidecar = json.loads((host.vault/"candidates"/files[1]).read_bytes())
+            self.assertEqual((sidecar["review"], sidecar["approved"], sidecar["formal"], sidecar["deployAllowed"]),
+                             ("UNREVIEWED", False, False, False))
+            self.assertEqual(sidecar["semanticSha256"], hashlib.sha256(guard._semantic(document).encode()).hexdigest())
+            self.assertEqual(sidecar["input"]["target"], host.target["target"])
+            self.assertEqual(public["review"], "UNREVIEWED")
+            self.assertNotIn("private_catalog", json.dumps(public)); self.assertNotIn(str(host.repo), json.dumps(public))
+            for row in (host.vault/"candidates").iterdir():
+                st = row.lstat(); self.assertEqual((stat.S_IMODE(st.st_mode), st.st_nlink), (0o600, 1))
+
+    def test_candidate_refusal_is_sealed_as_sidecar_only_without_a_fabricated_capture(self):
+        with self.candidate_host() as host:
+            os.symlink(str(host.root/"missing"), host.cfg["markerPath"])
+            collected = capture_mod.collect_candidate(dict(host.cfg), contracts, host.target)
+            self.assertEqual(collected, {"result":"REFUSED","reason":"UNOWNED_MARKER_PRESENT","document":None})
+            public = capture_mod.seal_candidate(dict(host.cfg), contracts, host.target, collected, {})
+            self.assertEqual((public["status"], public["captureSha256"]), ("BLOCKED", None))
+            self.assertEqual(sorted(p.name for p in (host.vault/"candidates").iterdir()),
+                             [public["candidate"]+".sidecar.json"])
+
+    def test_candidate_sink_custody_collision_and_io_failures_refuse(self):
+        def sealed(host):
+            collected = capture_mod.collect_candidate(dict(host.cfg), contracts, host.target)
+            return lambda: capture_mod.seal_candidate(dict(host.cfg), contracts, host.target, collected, {})
+        fixed = bytes.fromhex("00"*16); name = "fb-" + "00"*16 + ".capture.json"
+        cases = {
+            "symlinked namespace": (lambda h: ((h.vault/"candidates").rmdir(), (h.root/"elsewhere").mkdir(mode=0o700),
+                                    os.symlink(str(h.root/"elsewhere"), h.vault/"candidates")), "CANDIDATE_SINK_CUSTODY"),
+            "group-readable namespace": (lambda h: (h.vault/"candidates").chmod(0o750), "CANDIDATE_SINK_CUSTODY"),
+            "not root-owned": (lambda h: mock.patch.object(capture_mod, "_SINK_OWNER", 0).start(), "CANDIDATE_SINK_CUSTODY"),
+            "collision": (lambda h: (h.vault/"candidates"/name).write_bytes(b"x"), "CANDIDATE_SINK_COLLISION"),
+            "dangling symlink at name": (lambda h: os.symlink(str(h.root/"nowhere"), h.vault/"candidates"/name),
+                                         "CANDIDATE_SINK_COLLISION"),
+            "oversize": (lambda h: mock.patch.object(capture_mod, "CANDIDATE_LIMIT", 16).start(), "CANDIDATE_OVERSIZE"),
+            "fsync failure": (lambda h: mock.patch.object(capture_mod.os, "fsync", side_effect=OSError(5, "EIO")).start(),
+                              "CANDIDATE_SINK_WRITE_FAILED"),
+            "readback mismatch": (lambda h: mock.patch.object(capture_mod.os, "pread", return_value=b"x").start(),
+                                  "CANDIDATE_SINK_READBACK"),
+        }
+        for label, (arrange, code) in cases.items():
+            with self.subTest(label), self.candidate_host() as host, \
+                 mock.patch.object(capture_mod.os, "urandom", return_value=fixed):
+                run = sealed(host); before = self.product_state(host)
+                try:
+                    arrange(host)
+                    with self.assertRaisesRegex(contracts.Refused, "^" + code + "$"):
+                        run()
+                finally:
+                    mock.patch.stopall()
+                self.assertEqual(self.product_state(host), before)
+                self.assertFalse(os.path.lexists(host.vault/"candidates"/("fb-" + "00"*16 + ".sidecar.json")))
 
     def test_audit_gap_is_public_and_clears_both_coverage_claims(self):
         reader=object.__new__(capture_mod._RealReader)

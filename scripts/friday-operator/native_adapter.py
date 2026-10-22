@@ -716,7 +716,29 @@ def _contracts():
     modules=globals().get('_PINNED_NATIVE_MODULES',{})
     return SimpleNamespace(Plan=Plan,Permit=Permit,Capture=Capture,Refused=Refused,guard=_guard,
         collector=_collector,operator=_operator,native_systemd=modules.get('native_systemd'))
+# First-baseline candidate (design bc90980f…, F1): the exact reserved inspect
+# envelope.  The ID cannot match SAFE_ID, so it can never be a release.
+FIRST_BASELINE_RELEASE='__FIRST_BASELINE_CANDIDATE__'
+FIRST_BASELINE_ENVELOPE={'release':FIRST_BASELINE_RELEASE,'candidate':'friday-native-first-baseline/v1'}
+def first_baseline_candidate(envelope_bytes):
+    """Closed, read-only, UNREVIEWED acquisition.  Builds no gate, backend,
+    Permit, WAL, NativeCapture or session; writes only the private sink."""
+    need(type(envelope_bytes) is bytes and json.loads(envelope_bytes)==FIRST_BASELINE_ENVELOPE,'CANDIDATE_ENVELOPE_SCHEMA')
+    modules=_modules(); contracts=_contracts(); trust=modules['native_trust']; cm=modules['native_capture']
+    policy=trust.load_capture_host_policy(contracts=contracts)
+    target=trust.first_baseline_input(policy,contracts=contracts)
+    collected=cm.collect_candidate(dict(policy),contracts,target)
+    _modules()  # verified bootstrap closure unchanged across the acquisition
+    trust.recheck_capture_policy(policy,contracts=contracts)
+    trust.recheck_first_baseline_input(policy,target,contracts=contracts)
+    bundle=globals().get('_VERIFIED_BUNDLE') or {}
+    provenance={'envelopeSha256':_sha(envelope_bytes),
+                'policy':{'path':policy._private['path'],'rawSha256':policy._private['rawSha256'],
+                          'policySha256':policy._private['policySha256']},
+                'closureSha256':_guard._digest({name:_sha(raw) for name,raw in sorted(bundle.items())})}
+    return cm.seal_candidate(dict(policy),contracts,target,collected,provenance)
 def host_session(release_id,plan_bytes,operation='apply',transaction=None):
+    need(release_id!=FIRST_BASELINE_RELEASE,'CANDIDATE_NOT_A_RELEASE')
     modules=_modules(); contracts=_contracts(); trust=modules['native_trust']; cm=modules['native_capture']; tm=modules['native_transaction']
     config=trust.load_host_config(contracts=contracts)
     if operation=='restore':

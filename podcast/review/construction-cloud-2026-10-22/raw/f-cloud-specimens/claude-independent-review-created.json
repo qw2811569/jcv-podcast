@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-22T03:58:32.890177+00:00",
+  "sessionId": "session_0129dDTbMcNRnM9sQ94UCmUj",
+  "url": "https://claude.ai/code/session_0129dDTbMcNRnM9sQ94UCmUj",
+  "cliVersion": "2.1.306",
+  "sourceHead": "285f7fcff723b7996dee89c916def60944ae5278",
+  "briefSha256": "148a1ad26db805974659d21e164127311074866af90dc222edc4e3651e1220f1",
+  "mode": "official --cloud PTY create, redacted output, fresh independent review",
+  "nativeCreated": true,
+  "exit": 0,
+  "terminalSession": 18553,
+  "modelRequested": "opus",
+  "noLocalInference": true,
+  "sourceAcceptance": false
+}

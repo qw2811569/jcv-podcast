@@ -7,6 +7,7 @@ import pathlib
 import subprocess
 import sys
 import tempfile
+import types
 import unittest
 from contextlib import redirect_stdout, redirect_stderr
 from io import StringIO
@@ -520,6 +521,87 @@ class EntryTests(unittest.TestCase):
             self.assertEqual(record["reason"], "NATIVE_TRUST_WIRING_NOT_PROVISIONED")
             self.assertFalse(record["formal"])
             self.assertNotIn(str(root), output.getvalue())
+
+
+class FirstBaselineCandidateTests(unittest.TestCase):
+    """F1 (design bc90980f…): inspect-only exact candidate envelope.  The
+    modules below are SYNTHETIC spies; the entry and adapter code are real."""
+    ENVELOPE = {"release": "__FIRST_BASELINE_CANDIDATE__", "candidate": "friday-native-first-baseline/v1"}
+
+    def run_entry(self, action, document, release="__FIRST_BASELINE_CANDIDATE__", result=None):
+        with tempfile.TemporaryDirectory(prefix="native-candidate-") as td:
+            plan = pathlib.Path(td) / "envelope.json"
+            plan.write_bytes(json.dumps(document).encode())
+            adapter = mock.Mock()
+            adapter.first_baseline_candidate.return_value = result or {"status": "CANDIDATE_UNREVIEWED"}
+            output = StringIO()
+            with mock.patch.object(e, "verified_modules", return_value={"native_adapter": adapter}) as loader, \
+                 redirect_stdout(output):
+                code = e.main([action, "--plan", str(plan), "--plan-sha256", e.sha(plan.read_bytes()),
+                               "--release", release])
+            return code, json.loads(output.getvalue()), loader, adapter, plan.read_bytes()
+
+    def test_exact_inspect_envelope_reaches_only_the_closed_candidate_method(self):
+        code, out, loader, adapter, raw = self.run_entry("inspect", self.ENVELOPE)
+        self.assertEqual((code, out["status"]), (0, "CANDIDATE_UNREVIEWED"))
+        loader.assert_called_once_with()
+        adapter.first_baseline_candidate.assert_called_once_with(raw)
+        adapter.host_session.assert_not_called()
+        code, out, *_ = self.run_entry("inspect", self.ENVELOPE, result={"status": "BLOCKED", "reason": "X"})
+        self.assertEqual(code, 3)
+
+    def test_apply_restore_and_every_other_shape_refuse_before_any_module(self):
+        cases = {
+            "apply": ("apply", self.ENVELOPE, "__FIRST_BASELINE_CANDIDATE__"),
+            "restore": ("restore", self.ENVELOPE, "__FIRST_BASELINE_CANDIDATE__"),
+            "extra key": ("inspect", {**self.ENVELOPE, "phase": {}}, "__FIRST_BASELINE_CANDIDATE__"),
+            "caller sink": ("inspect", {**self.ENVELOPE, "sink": "/tmp/x"}, "__FIRST_BASELINE_CANDIDATE__"),
+            "wrong schema": ("inspect", {**self.ENVELOPE, "candidate": "friday-native-first-baseline/v2"},
+                             "__FIRST_BASELINE_CANDIDATE__"),
+            "flag mismatch": ("inspect", self.ENVELOPE, "R1"),
+            "normal envelope on reserved id": ("inspect", {"release": "__FIRST_BASELINE_CANDIDATE__", "plan": {}},
+                                               "__FIRST_BASELINE_CANDIDATE__"),
+            "candidate key on real release": ("inspect", {"release": "R1", "candidate": "friday-native-first-baseline/v1"},
+                                              "R1"),
+        }
+        for label, (action, document, release) in cases.items():
+            with self.subTest(label):
+                code, out, loader, adapter, _ = self.run_entry(action, document, release)
+                self.assertEqual((code, out["status"], out["reason"]), (3, "BLOCKED", "CANDIDATE_ENVELOPE_SCHEMA"))
+                loader.assert_not_called(); adapter.assert_not_called()
+                self.assertEqual((out["formal"], out["deployAllowed"]), (False, False))
+
+    def test_adapter_composes_capture_only_path_and_never_a_release_session(self):
+        calls = []
+        def forbidden(name):
+            def call(*_a, **_k): raise AssertionError("FORBIDDEN " + name)
+            return call
+        policy = type("CapturePolicy", (dict,), {})({"vaultRoot": "/v"})
+        policy._private = {"path": "/etc/h", "rawSha256": "1" * 64, "policySha256": "2" * 64}
+        trust = types.SimpleNamespace(
+            load_capture_host_policy=lambda contracts: calls.append("policy") or policy,
+            first_baseline_input=lambda p, contracts: calls.append("input") or {"target": {"head": "a" * 40}},
+            recheck_capture_policy=lambda p, contracts: calls.append("recheck-policy"),
+            recheck_first_baseline_input=lambda p, v, contracts: calls.append("recheck-input"),
+            load_host_config=forbidden("load_host_config"), verify_release=forbidden("verify_release"),
+            derive_request=forbidden("derive_request"), TrustedGate=forbidden("TrustedGate"))
+        capture = types.SimpleNamespace(
+            collect_candidate=lambda c, contracts, t: calls.append("collect") or {"result": "GAPPED"},
+            seal_candidate=lambda c, contracts, t, col, prov: calls.append(("seal", sorted(prov))) or {"status": "CANDIDATE_UNREVIEWED"},
+            NativeCapture=forbidden("NativeCapture"))
+        transaction = types.SimpleNamespace(NativeBackend=forbidden("NativeBackend"))
+        modules = {"native_trust": trust, "native_capture": capture, "native_transaction": transaction,
+                   "native_systemd": types.SimpleNamespace()}
+        with mock.patch.object(n, "_PINNED_NATIVE_MODULES", modules, create=True), \
+             mock.patch.object(n, "_BOOTSTRAP_RECHECK", lambda: calls.append("bootstrap"), create=True):
+            result = n.first_baseline_candidate(json.dumps(self.ENVELOPE).encode())
+            with self.assertRaisesRegex(n.Refused, "CANDIDATE_ENVELOPE_SCHEMA"):
+                n.first_baseline_candidate(json.dumps({**self.ENVELOPE, "x": 1}).encode())
+            with self.assertRaisesRegex(n.Refused, "CANDIDATE_NOT_A_RELEASE"):
+                n.host_session("__FIRST_BASELINE_CANDIDATE__", b"{}", "inspect")
+        self.assertEqual(result, {"status": "CANDIDATE_UNREVIEWED"})
+        self.assertEqual(calls, ["bootstrap", "policy", "input", "collect", "bootstrap", "recheck-policy",
+                                 "recheck-input", ("seal", ["closureSha256", "envelopeSha256", "policy"])])
 
 
 if __name__ == "__main__": unittest.main(verbosity=2)

@@ -18,6 +18,8 @@ LIMIT = 64 * 1024 * 1024
 NATIVE_FILES = frozenset(("native_entry.py", "native_adapter.py", "native_trust.py",
                           "native_capture.py", "native_transaction.py", "native_systemd.py"))
 SOURCE_SHA256 = "6e78ef808967fe42da09103ed62b2f7b7bfbc86ec1f545231380517afdc0efae"
+CANDIDATE_RELEASE = "__FIRST_BASELINE_CANDIDATE__"
+CANDIDATE_SCHEMA = "friday-native-first-baseline/v1"
 
 
 class EntryRefused(RuntimeError):
@@ -209,6 +211,17 @@ def main(argv=None):
         raw, _ = read_regular(Path(args.plan))
         need(sha(raw) == args.plan_sha256, "PLAN_SHA256_MISMATCH")
         document = strict_json(raw)
+        if args.release == CANDIDATE_RELEASE or (type(document) is dict and "candidate" in document):
+            # Inspect-only exact envelope; refused before any module, policy,
+            # Permit, backend or WAL for apply/restore or any other shape.
+            need(args.action == "inspect" and args.release == CANDIDATE_RELEASE and
+                 type(document) is dict and set(document) == {"release", "candidate"} and
+                 document["release"] == CANDIDATE_RELEASE and document["candidate"] == CANDIDATE_SCHEMA,
+                 "CANDIDATE_ENVELOPE_SCHEMA")
+            modules = verified_modules()
+            result = modules["native_adapter"].first_baseline_candidate(raw)
+            print(json.dumps(result, sort_keys=True))
+            return 0 if result.get("status") != "BLOCKED" else 3
         fields = {"release", "transaction"} if args.action == "restore" else {"release", "plan"}
         need(type(document) is dict and set(document) == fields and
              type(document["release"]) is str and document["release"] == args.release,
