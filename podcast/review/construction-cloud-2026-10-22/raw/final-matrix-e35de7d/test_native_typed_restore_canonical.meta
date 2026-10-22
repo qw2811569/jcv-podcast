@@ -2,3 +2,6 @@ argv: setpriv --reuid=1001 --regid=1002 --clear-groups env -i PATH=/opt/node22/b
 cwd: /tmp
 start: 2026-10-22T09:11:54.267957109Z
 testSha256: b17bf0a8466b71d9ddbc7328dcce56f0afec24bac34ba0c92d5d49e0859e80a4
+end: 2026-10-22T09:37:00.958502753Z
+exit: 0
+logSha256: 708a1498ae92f2d6aa9c6c93a3d4fd2bcc70f1c71a99e0d2f52ac373305a7805

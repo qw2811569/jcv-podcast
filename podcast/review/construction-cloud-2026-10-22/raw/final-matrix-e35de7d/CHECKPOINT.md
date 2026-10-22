@@ -1,4 +1,4 @@
-# Final matrix e35de7d：launch checkpoint（未完成，非最終報告）
+# Final matrix e35de7d：launch checkpoint（已由 `F-final-matrix-e35de7d-report.md` 與 `final-receipt.json` 取代）
 
 - **Freeze**：`e35de7d6c688a95e5a614f61f996de4351c81c03`，tree `8eafbc1653dcaf44d37eb096f9fc6fb57409367f`。以 `--no-auto-maintenance` fetch，再 `git archive` 到新的私有目錄 `/srv/p3/final-e35de7d`。沒有合併任何作者 HEAD。
 - **seal-before**：source6、20 個 tests、SOURCE28 `6e78ef80…`、NATIVE-SOURCE `0a551f83…`、runtime manifest `e6cb5011…` 全部與 Root freeze 相同；`nativeAllowed:false`、`formal:false`（`seal-before.json`）。
