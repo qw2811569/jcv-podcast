@@ -1,3 +1,5 @@
+import { beforeEach } from 'node:test'
+beforeEach(t => t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-10-19T04:00:00Z') }))
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
