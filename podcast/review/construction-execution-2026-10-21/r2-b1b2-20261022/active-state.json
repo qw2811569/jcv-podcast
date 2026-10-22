@@ -1,0 +1,30 @@
+{
+  "at": "2026-10-22T02:34:31.782959+00:00",
+  "workContinues": true,
+  "rootWip": "8d80e5f",
+  "cloudCheckpoint": "778dc54dcd1ab1caa25a98269819c8a117b77d3d",
+  "actualRootPassed": [
+    "same B1 wrong-unit zero Ref",
+    "B2 gc false/true expire before Unref zero calls",
+    "adapter25",
+    "transaction31",
+    "unit reference PureTests17",
+    "canonical restore22",
+    "full typed original positive1 (80.220s)",
+    "original file-CAS foreign injection durable seq9/root replay/zeroIO18/foreign inode exact/zero next manager",
+    "beforeSubject tamper zero manager calls"
+  ],
+  "currentlyRunning": {
+    "rootSession56755": "checkpoint typed22 complete suite, source frozen; do not merge production while running",
+    "claudeCloud": "new consumer matrix/full covering suites and E1 observer env bug fix; report not yet returned"
+  },
+  "pendingRequiredOwnerAnswer": null,
+  "piC1ReportApplied": true,
+  "E1BeforeActuallyRed": true,
+  "sourceAndRuntimePinsRepinned": false,
+  "wholeNativeAccepted": false,
+  "newPRorCIorDeploy": false,
+  "ownerDecision": "B3-MANAGER-ABSENCE-20261022 approved; concrete C1 repair now authorized",
+  "cloudB1SourceReport": "b480fa121b74085b205faa0987b692544f6e4dba; production unchanged from checkpoint778",
+  "PiB1B2ReviewSession": 16925
+}
