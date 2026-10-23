@@ -54,3 +54,11 @@ U33稿後調查：root與真Pi thread `cd0581bd-4490-4245-8ccc-90269ef67fe2`已�
 U36交付修正：本人明確說每週都發，root不再以正式存證卡人工口播；五檔已從TXT第31行起逐一回顧，1e13dd2d已push。舊內部草段／audit的禁止入稿描述是修正前歷史。formal scanner／命中率／公開卡面proof仍照原契約另記，沒有補造幾中幾。
 
 U33調查與原施工合併完成：保留真Claude獨立意見、原Pi實際對照及root決定；採納訊號不能被knownblocks略過，限縮日期提示與公開狀態，不新增owner-ID／receipt人工硬門。人工回顧與正式率的兩條完成線已改回原C14矩陣；runtime修復／正式驗收仍未完成。
+
+## 交接後接續（本次對話）
+
+共用環境revision84 check PASS；physical main／整合樹、host、origin HEAD34c799及Draft PR32 open／draft／未merge已重新讀回，EP66 TXT14155bytes／SHA643cd4d5保持。C08／C14既有dirty與未追蹤檔保全，不整樹stage／restore。
+
+C08剩餘修法先經真Pi只讀設計檢視（thread a76698e0-9344-4ff3-a63c-5c0036980ba8，DESIGN_REVISE；原報告保留），root已固定physical root選址、create-once provision、immutable revision context及競爭續接契約。本人對「只改helper／test兩檔，一次真Cloud實作＋一次Pi覆核，失敗不再自動補修」明確回答「核准這一次窄票」；工單見cloud/C08-B1-B3-bounded-work-order.md。原R1 REJECT／I1／I2計數不改，這是本人額外一次授權，尚未實作或接受；不是部署／帳號／canonical授權。
+
+C06真caller盤點證明previous_review_ref原reader依賴release-side本集forecast，原stub正例不代表自然錄前供料。沿U33/U36及原C06補從未接通的producer→handoff→builder/checker/context→共用fixed-unit／delivery issues，具體scope見cloud/C06-prior-debt-runtime-work-order.md。保留人工prior-debt及已交稿；缺actual／公開卡面／正式率仍各自待驗，不加人工硬門。兩張工單待各自真Cloud派送／獨立覆核，不以設計文件代source完成。

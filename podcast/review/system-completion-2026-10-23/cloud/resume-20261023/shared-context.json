@@ -1,0 +1,10 @@
+{
+  "argv": [
+    "python3",
+    "/home/chenkuichen/.config/jcv-development/shared-context.py",
+    "check"
+  ],
+  "exit": 0,
+  "stdout_sha256": "46ed9b9a4422ffaa61c8f2b13576ede1330713c6a5ed5a150623a99ad099ac83",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

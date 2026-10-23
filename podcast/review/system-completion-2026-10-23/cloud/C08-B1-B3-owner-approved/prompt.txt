@@ -1,0 +1,141 @@
+You are the sole real Claude Cloud implementer for one OWNER-APPROVED extra C08 B1/B3 ticket. This is source engineering, not an episode/model author call. User explicitly replied 「核准這一次窄票」 to one implementation + one independent Pi review, ZERO automatic corrections. Preserve original R1 REJECT and cap; do not open R1/R2/I3. Do not spawn subagents, models or reviewers. You are not alone in this repository; do not revert others.
+CONNECTED REPO qw2811569/jcv-podcast. Start your own NEW Claude cloud branch at EXACT existing commit d91390529862a7a1cafe893c1c977aa6738c46d0 from real origin branch claude/c08-u27-web-normal-r1-mqyysy. Initial cloud checkout may be p3 integration HEAD; it is not your source. Fetch the known ref if necessary, create your own branch at d913, verify full HEAD and all six pins below before modifying anything. If unavailable STOP named BASE_SOURCE_GAP; no alternate seed/platform/launcher.
+Ownership: ONLY podcast/tools/lib/podcast-web-session.mjs and podcast/tools/lib/podcast-web-session.test.mjs; other four files PINNED READONLY. Read AGENTS/INDEX and relevant source, but do not edit other source, actual runtime, production, existing evidence, CI/manifests/package or content. Missing host shared context in Cloud means fixture/source only, never invent env facts. No local provider/model as Cloud substitute; no network market/FinMind/ASR/Notion/VM/deploy. No npm install/fullCI.
+Write report.md/report.json, RED/GREEN test stdout/stderr/exit and any new independent finite matrix DRIVER (not a review, not old G2) ONLY under podcast/review/system-completion-2026-10-23/cloud/C08-B1-B3-owner-approved/native/; total new evidence<=196608 bytes, no archives or source copies. Report actual Node version, source before/after pins, actual commands/counts/skips/cancel/todo, source and spec gaps. Native Cloud may commit your changes on your OWN branch; no push to shared source branch, merge/deploy or acceptance claims. Controller will recover your native commit/full diff and independently review once. You have NO automatic fix round after return.
+The work order below is the sole task specification. Root decisions there resolve prior DESIGN_REVISE; do not pretend Pi already accepted these decisions. Legacy v1 migration is explicitly outside this ticket: preserve used old states/cap and return named dependency, prove new-version pristine functionality plus original attacks rather than blanket-disabling staging.
+
+EXACT SIX BEFORE PINS
+[
+  {
+    "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+    "bytes": 7886,
+    "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e",
+    "mutable": false
+  },
+  {
+    "path": "podcast/tools/lib/podcast-source-freeze.test.mjs",
+    "bytes": 16710,
+    "sha256": "781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4",
+    "mutable": false
+  },
+  {
+    "path": "podcast/tools/lib/podcast-web-session.mjs",
+    "bytes": 57060,
+    "sha256": "19491a6d1bd49cdb3af396eca8745d7199818194678aef426f81b3619aabd034",
+    "mutable": true
+  },
+  {
+    "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+    "bytes": 100788,
+    "sha256": "ab554d17c7e6dee0a15ec12008e86abfa5c05f16bf38e2af55d2c51df5ac7172",
+    "mutable": true
+  },
+  {
+    "path": "podcast/tools/run-podcast-author-job.mjs",
+    "bytes": 85115,
+    "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc",
+    "mutable": false
+  },
+  {
+    "path": "podcast/tools/run-podcast-author-job.test.mjs",
+    "bytes": 144391,
+    "sha256": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f",
+    "mutable": false
+  }
+]
+FULL WORK ORDER
+# C08 剩餘 B1／B3：待裁示的一次窄修
+
+狀態：`OWNER_APPROVED / NOT_DISPATCHED`。本人於本次接續對話明確回答「核准這一次窄票」，核准題目為「只改 web-session helper 與測試兩檔，固定額度位置、以原件重建自審；一次真 Cloud 實作＋一次 Pi 覆核，失敗不再自動補修」。原唯一 R1／I1／I2 已用完，REJECT 不改，不以新檔名重置輪次；這是本人新增的一次窄票。尚未派工、修碼、重跑 G1／G2或 final freeze。
+
+## 範圍與完成線
+
+一位真 Claude Cloud 實作者；僅兩檔：`podcast/tools/lib/podcast-web-session.mjs`、`podcast/tools/lib/podcast-web-session.test.mjs`。實作一次，Pi 對凍結版獨立覆核一次，**零自動補修**；失敗保存即止。root 不在本機代修。原四 readonly 檔、raw3／來源凍結／guard／nonce／交易／EP65、全部原 REJECT／streams／driver 保全。
+
+基底是原真 Cloud candidate `d91390529862a7a1cafe893c1c977aa6738c46d0`，不是 accepted source；controller 派送前須讀回真遠端 ref及六 pins。root 只採有原生 commit／完整 diff／當版獨立證據的 source。沒有第三個 provision CLI、服務、counter 或帳號平台。
+
+## root 對 Pi 設計意見的決定
+
+Pi 設計 thread：`a76698e0-9344-4ff3-a63c-5c0036980ba8`，報告 `C08-remaining-design-Pi/design-review.md`，原結論 DESIGN_REVISE 保留。採納其 context／race／provision 指正，下列契約取代提案的未定部分；這是 root 設計決定，不冒稱 Pi 已接受修訂後契約。
+
+### B1 固定選址及 provision
+
+1. `P=realpath(podcastDir)`，只接受直接的 `R/podcast`；`R=dirname(P)` 必須有同一 repo 的 `.git` regular worktree file或directory、Git top-level 精確等於 R、origin 身分正規化後精確為 `qw2811569/jcv-podcast`。fixture須建立同形狀的本地測試 repo，不設任意 stateBase／authority override。不能向上另找 repo或以 MODULE_REPO_ROOT選址。
+2. `A=dirname(R)/.jcv-podcast-state/web-normal-authorities/sha256(UTF-8(P))`，canonical絕對字串、完整digest。同一 P 永遠同 A；安裝目錄、subject、session、packet、output roots、批准文字或環境變數不參與。先算 A，再核 binding.authority_root；不相等在任何新 reservation前拒絕。
+3. 只提供獨立 controller provision export，不由 export/stage/readback/plan呼叫。provision不接受可選A；先核root/layout及安全祖先，再用不可覆寫的初始化標記／anchor發佈。已完成相同設定只重讀；衝突、非空未知目錄、partial initialization回具名錯誤。initialization未完成時所有consumer fail closed，不可自動刪檔／重置／重建。
+4. 初次 provision僅允許受控新 subject／root。既有binding指另一已用或未知authority時，回 `AUTHORITY_MIGRATION_REQUIRED`，不建空A、不跟隨舊指標。不做authority搬遷、實機provision或恢復；兩端原件都不動。此次read-only盤點：main與整合podcast root均無 binding檔，`/home/chenkuichen/app/.jcv-podcast-state/web-normal-authorities`不存在；這只證目前指定路徑缺件，**不據此宣稱全球從未使用**。正式設定仍須另核原生狀態。
+5. staging API的邊界是程式選址與受控provision，不是OS同帳號的任意檔案破壞防護。P搬遷、掛載別名及跨checkout合併額度不支援；不得當新零額度恢復方法。
+
+### B3 immutable revision context及唯一生成器
+
+1. 在新reservation前，於固定authority保存 content-addressed、write-once context；原reservation綁context digest。context至少含可驗packet core/manifest、packet_id、subject身分、歷史research exact bytes與receipt、當時merge base exact bytes或明確absence、當時兩份prior_adopted SHA/null、writing brief SHA。metadata均從真來源取得，不能從待驗derived反抄。
+2. 新reservation/context用可辨版本，舊v1已用記錄不自動改寫或遷移；缺可認證context時回 `LEGACY_REVISION_CONTEXT_UNAVAILABLE`，保留原cap／bytes，不再reserve。原v1失敗fixture及原G2仍唯讀保全；新測試須有**新版本同版pristine r0／r1正例**及相同原攻擊，不能用全面禁用充修復，也不能假造舊版歷史來源可驗。
+3. 共用deterministic builder以已驗raw3、context、最終勝者reservation為輸入，重用原 completeSelfReview及mergeReviewMarkdown，精確生成merged／envelope／receipt。逐byte比對作者四問、anchor、lessons、時間、blocking_findings及散文；只補原契約metadata。
+4. retry、r1、readback、plan及競爭後第二NOOP共用validateLineage。驗證在NOOP journal／LINEAGE_READ／承認cap／新reservation前完成；foreign merged或envelope+self-review及receipt重hash均拒絕，foreign bytes／舊額度不動。
+5. O_EXCL勝者決定後重新取其reservation/context生成derived；不能沿輸家observed_at、目前research／staged／review。SIGKILL-after-reservation精確續接、不另買；失敗不重寫receipt修白。
+
+## 最低驗收
+
+沿原B1/B2/B3/B4與guards；新driver／原始streams另存本票小目錄，不改92份舊原件。正負例必須走真exported consumer，無checker／runner注入。新fixture是LOCAL SYNTHETIC，不能稱帳號／native／formal。
+
+- B1：同P用盡r0/r1後換自述binding+anchor+authority，stage/readback/plan拒絕且無新reservation；另一合法provision subject正常r0。固定A同binding跨output、換ID／換packet不重置；partial／race／未知舊authority不得空建。
+- B2：r0/null、r1/exact-parent同bytes retry仍NOOP；錯parent／舊CAS不消耗、不改authority。
+- B3：新版本pristine r0/r1可跨process、跨output及重建current source後按歷史context讀回；d22/d24同型foreign變更+receipt重hash於四出口全部拒絕。context/raw3/source／merge-base／priorAdopted／packet tamper矩陣不得漏；reservation已贏者續接使用自己的時間及context。
+- B4：真selection→brief→freeze→writing prepare→promote→checker→packet/r0正例與原錯事件/錯日期/錯SHA反例保留；原四readonly pins不變。
+- source/test六檔前後pins、舊原件不變；direct suites原stdout/stderr/exit與實際skip/cancel/todo回報，不借舊148數字、拼綠或執行fullCI。
+
+Done限B1/B3新版source窄接受；原v1 REJECT與歷史context缺口明列。D1–D3、canonical切換、C14最終同樹CI／staging／手機／正式部署／自然交付均未因此解鎖。額外整合或部署不在本票，仍須原收斂／維護窗證據。
+
+PINNED EXISTING ISOLATED TEST DRIVER (copy exact to your NEW evidence path if not present; group fixture provisioning only; do not change tested imports/checkers or skip tests)
+// C08 evidence driver: runs ONLY the three owned direct tests through the existing
+// isolated-runtime routing instead of the full core selection. Same split as
+// runtimeGroups(): files in WITH_WORKSPACE_TESTS (the author test with its pinned
+// launcher fixture) get PODCAST_WORKSPACE_ROOT; every other file runs without the
+// workspace keys so each fixture owns its local .podcast-local.json.
+// No network/model/credentials; fake claude/codex/gemini CLIs deny.
+import fs from 'node:fs'
+import os from 'node:os'
+import path from 'node:path'
+import { spawnSync } from 'node:child_process'
+import {
+  DEFAULT_REPO_ROOT, WITH_WORKSPACE_TESTS, verifyLauncherFixture, isolatedEnvironment,
+} from '../../../../tools/test-isolated-runtime.mjs'
+
+const tests = process.argv.slice(2)
+if (!tests.length) throw Error('usage: run-author-isolated.mjs <test files...>')
+const fixture = verifyLauncherFixture(DEFAULT_REPO_ROOT)
+const tempRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'c08-author-isolated-'))
+let exitCode = 0
+try {
+  const home = path.join(tempRoot, 'home'), workspace = path.join(tempRoot, 'workspace')
+  const envFile = path.join(tempRoot, 'empty.env'), guardBin = path.join(tempRoot, 'guard-bin')
+  for (const dir of [home, workspace, guardBin]) fs.mkdirSync(dir, { mode: 0o700 })
+  fs.writeFileSync(envFile, '', { mode: 0o600, flag: 'wx' })
+  for (const cli of ['claude', 'codex', 'gemini']) {
+    fs.writeFileSync(path.join(guardBin, cli), '#!/bin/sh\nprintf "%s\\n" "ISOLATED_RUNTIME_CLI_DENIED" >&2\nexit 127\n', { mode: 0o555, flag: 'wx' })
+  }
+  for (const file of fixture.files) {
+    const destination = path.join(workspace, file.path)
+    fs.mkdirSync(path.dirname(destination), { recursive: true })
+    fs.writeFileSync(destination, file.bytes, { flag: 'wx', mode: file.path.endsWith('.sh') ? 0o555 : 0o444 })
+  }
+  fs.writeFileSync(path.join(workspace, 'source-pins.json'), fixture.manifestBytes, { flag: 'wx', mode: 0o444 })
+  const groups = [
+    { withWorkspace: true, selection: tests.filter(file => WITH_WORKSPACE_TESTS.includes(file)) },
+    { withWorkspace: false, selection: tests.filter(file => !WITH_WORKSPACE_TESTS.includes(file)) },
+  ]
+  for (const group of groups) {
+    if (!group.selection.length) continue
+    process.stdout.write(`# C08_GROUP withWorkspace=${group.withWorkspace} files=${group.selection.join(',')}\n`)
+    const result = spawnSync(process.execPath, ['--test', ...group.selection], {
+      cwd: DEFAULT_REPO_ROOT, env: isolatedEnvironment({ home, workspace, envFile, guardBin, withWorkspace: group.withWorkspace }), stdio: 'inherit',
+    })
+    const code = result.status ?? 1
+    process.stdout.write(`# C08_GROUP_EXIT withWorkspace=${group.withWorkspace} exit=${code}\n`)
+    if (code !== 0 && exitCode === 0) exitCode = code
+  }
+} finally { fs.rmSync(tempRoot, { recursive: true, force: true }) }
+process.exitCode = exitCode
+
+Original same-point attack intent: after r0/r1 on one physical podcast root, old resolveLineageAuthority allowed swapping binding+anchor to another root for a new r0. Original B3 d22 mutated merged prose then rehashed receipt; d24 changed envelope.self_review answers then rehashed receipt, raw3 unchanged. Both were acknowledged as NOOP/LINEAGE_READ/plan WAITING and allowed r1. Reproduce equivalent attacks on genuinely provisioned new-layout fixtures and all four exits; keep old evidence untouched. Include another valid subject positive, same bytes exact-parent NOOP, foreign preservation, races and SIGKILL-after-reservation.
+Return concise status, exact commit/branch, files changed and test evidence; complete full report files first.

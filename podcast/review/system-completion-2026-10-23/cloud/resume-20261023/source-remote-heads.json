@@ -1,0 +1,13 @@
+{
+  "argv": [
+    "git",
+    "ls-remote",
+    "--heads",
+    "origin",
+    "p3/system-completion-20261023",
+    "claude/c08-u27-web-normal-r1-mqyysy"
+  ],
+  "exit": 0,
+  "stdout_sha256": "ed1c8154afe20fa976443b1cbf559470b8a6abf22ef9ff8dc2c2716674dc3740",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}
