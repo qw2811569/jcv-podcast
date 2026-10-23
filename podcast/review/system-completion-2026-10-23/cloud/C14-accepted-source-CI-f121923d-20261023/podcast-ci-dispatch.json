@@ -1,0 +1,27 @@
+{
+  "schema": "native-gh-workflow-dispatch/v1",
+  "at": "2026-10-23T14:31:25.031996+00:00",
+  "argv": [
+    "/usr/bin/gh",
+    "workflow",
+    "run",
+    "podcast-ci.yml",
+    "--repo",
+    "qw2811569/jcv-podcast",
+    "--ref",
+    "p3/system-completion-20261023"
+  ],
+  "source_head": "f121923dbff2d12d067d3d3b47c8538159008307",
+  "frozen_ref": "p3/system-completion-20261023",
+  "native_exit": 0,
+  "stdout_bytes": 66,
+  "stdout_sha256": "e8e1a2b75f87443ccb96d9220c2da884bbb59fa47bc1cda886842861ecb6a756",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "actual_run_ids_in_native_output": [
+    "39970356054"
+  ],
+  "dispatches": 1,
+  "retry_allowed": false,
+  "success_inferred": false
+}

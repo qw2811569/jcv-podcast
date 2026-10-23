@@ -1,0 +1,121 @@
+{
+  "observedAt": "2026-10-23T15:09:21.880180+00:00",
+  "sourceH": "f121923dbff2d12d067d3d3b47c8538159008307",
+  "observations": [
+    {
+      "jobId": 120471084014,
+      "runId": 39970356054,
+      "runnerId": 150,
+      "runnerName": "jcv-ci-1-p3",
+      "status": "completed",
+      "conclusion": "failure",
+      "nativeBudgetStep": [
+        {
+          "name": "Read effective native P3 runner budget",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-10-23T14:47:54Z",
+          "completed_at": "2026-10-23T14:47:54Z"
+        }
+      ],
+      "records": [
+        {
+          "nativeLogLine": 270,
+          "nativeTimestamp": "2026-10-23T14:47:54.4085096Z",
+          "object": {
+            "schema": "p3-ci-unit-readback/v1",
+            "at": "2026-10-23T14:47:54.408102+00:00",
+            "status": "PASS",
+            "user": "jcvp3ci",
+            "host": "jcv-ci-1.asia-east1-b.c.jcv-code-dev-20261005.internal",
+            "command": [
+              "systemctl",
+              "show",
+              "jcv-p3-ci-runner.service",
+              "-p",
+              "RuntimeMaxUSec",
+              "-p",
+              "FragmentPath",
+              "-p",
+              "DropInPaths"
+            ],
+            "runtime_max_usec": 3000000000,
+            "fragment_path": "/etc/systemd/system/jcv-p3-ci-runner.service",
+            "drop_in_paths": ""
+          }
+        }
+      ],
+      "proofLimit": "Actual loaded budget observation only; job failed later and checkout/tree witness skipped. No full native/system acceptance."
+    },
+    {
+      "jobId": 120471105354,
+      "runId": 39970361264,
+      "runnerId": 151,
+      "runnerName": "jcv-ci-1-p3",
+      "status": "completed",
+      "conclusion": "failure",
+      "nativeBudgetStep": [
+        {
+          "name": "Native P3 runner loaded budget and source",
+          "status": "completed",
+          "conclusion": "success",
+          "number": 5,
+          "started_at": "2026-10-23T14:51:44Z",
+          "completed_at": "2026-10-23T14:51:44Z"
+        }
+      ],
+      "records": [
+        {
+          "nativeLogLine": 383,
+          "nativeTimestamp": "2026-10-23T14:51:44.8897359Z",
+          "object": {
+            "schema": "p3-runner-budget-readback/v1",
+            "unit": "jcv-p3-ci-runner.service",
+            "RuntimeMaxUSec": 3000000000,
+            "FragmentPath": "/etc/systemd/system/jcv-p3-ci-runner.service",
+            "DropInPaths": [],
+            "ActiveState": "active",
+            "MainPID": 1575518,
+            "ControlGroup": "/jcvextras.slice/jcv-p3-ci-runner.service",
+            "selfCgroups": [
+              "/jcvextras.slice/jcv-p3-ci-runner.service"
+            ]
+          }
+        },
+        {
+          "nativeLogLine": 384,
+          "nativeTimestamp": "2026-10-23T14:51:44.8902043Z",
+          "object": {
+            "schema": "p3-runner-budget-witness/v1",
+            "hostname": "jcv-ci-1.asia-east1-b.c.jcv-code-dev-20261005.internal",
+            "uid": 995,
+            "gid": 986,
+            "unit": "jcv-p3-ci-runner.service",
+            "RuntimeMaxUSec": 3000000000,
+            "FragmentPath": "/etc/systemd/system/jcv-p3-ci-runner.service",
+            "DropInPaths": [],
+            "ActiveState": "active",
+            "MainPID": 1575518,
+            "ControlGroup": "/jcvextras.slice/jcv-p3-ci-runner.service",
+            "selfCgroup": "/jcvextras.slice/jcv-p3-ci-runner.service",
+            "files": [
+              {
+                "path": "/etc/systemd/system/jcv-p3-ci-runner.service",
+                "sha256": "f604009b2473c477d8725f285dd3f05f40b163128b887577347f00c74d24a47e",
+                "mode": 420,
+                "uid": 0,
+                "dev": 2049,
+                "ino": 4484
+              }
+            ]
+          }
+        }
+      ],
+      "proofLimit": "Actual loaded budget observation only; job failed later and checkout/tree witness skipped. No full native/system acceptance."
+    }
+  ],
+  "newNativeActions": 0,
+  "sourceChanges": 0,
+  "formal": false
+}

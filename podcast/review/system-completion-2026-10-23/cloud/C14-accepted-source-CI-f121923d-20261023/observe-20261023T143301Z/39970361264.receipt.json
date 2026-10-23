@@ -1,0 +1,16 @@
+{
+  "at": "20261023T143301Z",
+  "argv": [
+    "gh",
+    "run",
+    "view",
+    "39970361264",
+    "--repo",
+    "qw2811569/jcv-podcast",
+    "--json",
+    "attempt,conclusion,createdAt,databaseId,event,headBranch,headSha,jobs,startedAt,status,updatedAt,url,workflowName"
+  ],
+  "exit": 0,
+  "stdout_bytes": 684,
+  "stdout_sha256": "4fe1f7416d0cd777be4dc3611295716afd003286c30cff977d408b086f507152"
+}

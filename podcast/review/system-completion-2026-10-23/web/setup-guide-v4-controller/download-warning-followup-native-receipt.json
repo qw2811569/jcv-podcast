@@ -1,0 +1,17 @@
+{
+  "startedAt": "2026-10-23T16:09:45.940153+00:00",
+  "endedAt": "2026-10-23T16:09:49.109060+00:00",
+  "argv": [
+    "/home/chenkuichen/.local/bin/claude",
+    "-p",
+    "--cloud",
+    "session_01F2FuA8tiJ6Ssfsa5Vph4yw",
+    "--output-format",
+    "json"
+  ],
+  "promptBytes": 1355,
+  "promptSha256": "9b4cd663b2222106f3f5cb09aa7a6e980c867d963446a31af44283d89915a3c6",
+  "exit": 0,
+  "newSession": false,
+  "localInference": false
+}

@@ -1,0 +1,23 @@
+{
+  "schema": "readonly-friday-CI-diagnosis-artifacts/v1",
+  "at": "2026-10-23T15:02:09.027575+00:00",
+  "cap_bytes": 65536,
+  "files": [
+    {
+      "path": "REPORT.md",
+      "bytes": 8126,
+      "sha256": "c5626ba775ebaf8722ea36ae54b071621aa1619865497e76cea57bc0645c6f74"
+    },
+    {
+      "path": "diagnosis.json",
+      "bytes": 33771,
+      "sha256": "013387e8ae47d7a8e8a3bc213cbd9ddf6ee7495cdd14a75c2ade658445a75dca"
+    },
+    {
+      "path": "frozen-source-pointers.json",
+      "bytes": 9335,
+      "sha256": "2765b9c7b955148e84b97f95f38230e11f7a85bbf116061a9adcada5d6e7fb0f"
+    }
+  ],
+  "manifest_excluded_from_own_hash": true
+}

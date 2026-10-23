@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "gh",
+    "api",
+    "repos/qw2811569/jcv-podcast/actions/jobs/120470049384"
+  ],
+  "startedAt": "2026-10-23T15:51:38.044609+00:00",
+  "completedAt": "2026-10-23T15:51:38.643941+00:00",
+  "nativeExit": 0,
+  "bytes": 881,
+  "sha256": "b13e73068b58ae330984c26a3f06011e5ea85d4f97f926d1e0a93ab6b956200c",
+  "stderrBytes": 0,
+  "stderr": ""
+}

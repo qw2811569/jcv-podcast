@@ -1,0 +1,1 @@
+{"total_count":1,"runners":[{"id":156,"name":"jcv-ci-1-p3","os":"Linux","status":"online","busy":true,"version":"2.338.0","labels":[{"id":0,"name":"self-hosted","type":"read-only"},{"id":0,"name":"Linux","type":"read-only"},{"id":0,"name":"X64","type":"read-only"},{"id":0,"name":"jcv-ci-1","type":"custom"},{"id":0,"name":"jcv-podcast","type":"custom"}]}]}

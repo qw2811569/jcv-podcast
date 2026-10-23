@@ -1,0 +1,647 @@
+{
+  "schema": "frozen-friday-native-CI-readonly-diagnosis/v1",
+  "at": "2026-10-23T14:59:54.163266+00:00",
+  "source_head": "f121923dbff2d12d067d3d3b47c8538159008307",
+  "source_policy": "Only immutable git show H:path; no working author bytes used.",
+  "original_job": {
+    "job_id": 120471084014,
+    "run_id": 39970356054,
+    "attempt": 1,
+    "runner_id": 150,
+    "runner_name": "jcv-ci-1-p3",
+    "name": "friday-cards",
+    "status": "completed",
+    "conclusion": "failure",
+    "started_at": "2026-10-23T14:47:07Z",
+    "completed_at": "2026-10-23T14:50:05Z",
+    "failed_steps": [
+      {
+        "name": "All Friday card contracts",
+        "status": "completed",
+        "conclusion": "failure",
+        "number": 8,
+        "started_at": "2026-10-23T14:48:21Z",
+        "completed_at": "2026-10-23T14:49:59Z"
+      }
+    ]
+  },
+  "original_artifacts": {
+    "podcast/review/system-completion-2026-10-23/cloud/C14-accepted-source-CI-f121923d-20261023/job-120471084014/job.log": {
+      "bytes": 231866,
+      "sha256": "91aee4ca9dfa652d6ff6ec81d1ea4b068472da0fa9059a28458a2b894bcf4a8a"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C14-accepted-source-CI-f121923d-20261023/job-120471084014/job.json": {
+      "bytes": 3118,
+      "sha256": "d61008ff58cb5c2c24ef316db93c3b7f9ef901276bbfa81061e159490afafe10"
+    },
+    "podcast/review/system-completion-2026-10-23/cloud/C14-accepted-source-CI-f121923d-20261023/job-120471084014/root-negative.json": {
+      "bytes": 975,
+      "sha256": "38a73f79daa05570be7ba9bba4091ba1bed0a75c838e8f335751bf0428b27edf"
+    }
+  },
+  "runtime": "Node.js v24.13.1",
+  "invocation": "npm run -s test:friday-cards",
+  "node_summary": {
+    "tests": {
+      "value": 788,
+      "log_line": 1143
+    },
+    "suites": {
+      "value": 0,
+      "log_line": 1144
+    },
+    "pass": {
+      "value": 733,
+      "log_line": 1145
+    },
+    "fail": {
+      "value": 55,
+      "log_line": 1146
+    },
+    "cancelled": {
+      "value": 0,
+      "log_line": 1147
+    },
+    "skipped": {
+      "value": 0,
+      "log_line": 1148
+    },
+    "todo": {
+      "value": 0,
+      "log_line": 1149
+    },
+    "duration_ms": {
+      "value": 97891.106502,
+      "log_line": 1150
+    }
+  },
+  "summary_caution": "788 is the single outer native Node count; the inner-regressions diagnostic 5 is not added. Repeated spec failing-tests renderings do not double the 55 failures.",
+  "failure_families": {
+    "postclose_closure_input": 54,
+    "isolated_preview_dependency": 1
+  },
+  "by_setup_caller": {
+    "sealedFutureResearch": 21,
+    "prepareFutureFridayCardFixture": 32,
+    "prepareGenerationFridayCardFixture": 1,
+    "null": 1
+  },
+  "by_test_file": {
+    "podcast/tools/friday-card-scope.test.mjs": 11,
+    "podcast/tools/friday-carousel-review-once.test.mjs": 12,
+    "podcast/tools/friday-companion-sealed-inputs.test.mjs": 1,
+    "podcast/tools/friday-companion-source-receipts.test.mjs": 2,
+    "podcast/tools/friday-future-authority-fixture.test.mjs": 2,
+    "podcast/tools/friday-generation-integration.test.mjs": 2,
+    "podcast/tools/friday-legacy-usage-accounting.test.mjs": 3,
+    "podcast/tools/friday-prereview-qa.test.mjs": 1,
+    "podcast/tools/friday-recovery-busy.test.mjs": 1,
+    "podcast/tools/friday-recovery-carousel.test.mjs": 4,
+    "podcast/tools/friday-recovery-launcher.test.mjs": 3,
+    "podcast/tools/friday-recovery-render.test.mjs": 2,
+    "podcast/tools/friday-shared-qa.test.mjs": 3,
+    "podcast/tools/lib/friday-cards-retry.test.mjs": 1,
+    "podcast/tools/lib/friday-prereview-overlay.test.mjs": 1,
+    "podcast/tools/lib/friday-prereview-qa.test.mjs": 4,
+    "podcast/tools/lib/friday-runtime-resources.test.mjs": 2
+  },
+  "failing_cases": [
+    {
+      "id": 1,
+      "log_line": 1154,
+      "source": "podcast/tools/friday-card-scope.test.mjs:102:1",
+      "name": "real sealed research dispatches a companion without carousel outputs while normal author keeps its guard",
+      "family": "postclose_closure_input",
+      "setup_caller": "sealedFutureResearch"
+    },
+    {
+      "id": 2,
+      "log_line": 1170,
+      "source": "podcast/tools/friday-card-scope.test.mjs:166:1",
+      "name": "legacy two content signatures remain pending controlled promotion; they never become fake approved formal cards",
+      "family": "postclose_closure_input",
+      "setup_caller": "sealedFutureResearch"
+    },
+    {
+      "id": 3,
+      "log_line": 1186,
+      "source": "podcast/tools/friday-card-scope.test.mjs:209:1",
+      "name": "model launch rechecks actual clock after inputs; crossing 22:00 does not purchase even the first call",
+      "family": "postclose_closure_input",
+      "setup_caller": "sealedFutureResearch"
+    },
+    {
+      "id": 4,
+      "log_line": 1202,
+      "source": "podcast/tools/friday-card-scope.test.mjs:223:1",
+      "name": "a live card child from another scope is not mistaken for a reclaimable dead parent lock",
+      "family": "postclose_closure_input",
+      "setup_caller": "sealedFutureResearch"
+    },
+    {
+      "id": 5,
+      "log_line": 1218,
+      "source": "podcast/tools/friday-card-scope.test.mjs:233:1",
+      "name": "a new namespace never resets a same-episode paid legacy/full card history",
+      "family": "postclose_closure_input",
+      "setup_caller": "sealedFutureResearch"
+    },
+    {
+      "id": 6,
+      "log_line": 1234,
+      "source": "podcast/tools/friday-card-scope.test.mjs:242:1",
+      "name": "future candidate protocol does not buy reviewers when draft production failed before a candidate was sealed",
+      "family": "postclose_closure_input",
+      "setup_caller": "sealedFutureResearch"
+    },
+    {
+      "id": 7,
+      "log_line": 1250,
+      "source": "podcast/tools/friday-card-scope.test.mjs:268:217",
+      "name": "sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates",
+      "family": "postclose_closure_input",
+      "setup_caller": "sealedFutureResearch"
+    },
+    {
+      "id": 8,
+      "log_line": 1266,
+      "source": "podcast/tools/friday-card-scope.test.mjs:268:217",
+      "name": "sealed research -> private final candidate -> exactly one review per provider -> weekly_event_review controlled promotion and real gates",
+      "family": "postclose_closure_input",
+      "setup_caller": "sealedFutureResearch"
+    },
+    {
+      "id": 9,
+      "log_line": 1282,
+      "source": "podcast/tools/friday-card-scope.test.mjs:268:217",
+      "name": "sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch rejects swapped reviewer identities",
+      "family": "postclose_closure_input",
+      "setup_caller": "sealedFutureResearch"
+    },
+    {
+      "id": 10,
+      "log_line": 1298,
+      "source": "podcast/tools/friday-card-scope.test.mjs:268:217",
+      "name": "sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch seals original claude REJECT pair",
+      "family": "postclose_closure_input",
+      "setup_caller": "sealedFutureResearch"
+    },
+    {
+      "id": 11,
+      "log_line": 1314,
+      "source": "podcast/tools/friday-card-scope.test.mjs:268:217",
+      "name": "sealed research -> private final candidate -> exactly one review per provider -> weekly_event_review seals original codex REJECT pair",
+      "family": "postclose_closure_input",
+      "setup_caller": "sealedFutureResearch"
+    },
+    {
+      "id": 12,
+      "log_line": 1330,
+      "source": "podcast/tools/friday-carousel-review-once.test.mjs:31:1",
+      "name": "real future authority terminal fixture is after 22:00: zero production/reviews and no owner binding",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 13,
+      "log_line": 1343,
+      "source": "podcast/tools/friday-carousel-review-once.test.mjs:43:1",
+      "name": "real sealed future sources include raw mirror/renderQA from absent to captured; no artificial authority",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 14,
+      "log_line": 1356,
+      "source": "podcast/tools/friday-carousel-review-once.test.mjs:80:42",
+      "name": "issued carousel full pipeline preserves original pair and rejects signed evidence drift",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 15,
+      "log_line": 1369,
+      "source": "podcast/tools/friday-carousel-review-once.test.mjs:80:42",
+      "name": "issued carousel full pipeline seals original REJECT pair",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 16,
+      "log_line": 1382,
+      "source": "podcast/tools/friday-carousel-review-once.test.mjs:183:136",
+      "name": "R4 future carousel admission fresh",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 17,
+      "log_line": 1395,
+      "source": "podcast/tools/friday-carousel-review-once.test.mjs:183:136",
+      "name": "R4 future carousel admission mode",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 18,
+      "log_line": 1408,
+      "source": "podcast/tools/friday-carousel-review-once.test.mjs:183:136",
+      "name": "R4 future carousel admission legacy",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 19,
+      "log_line": 1421,
+      "source": "podcast/tools/friday-carousel-review-once.test.mjs:183:136",
+      "name": "R4 future carousel admission legacy-mode",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 20,
+      "log_line": 1434,
+      "source": "podcast/tools/friday-carousel-review-once.test.mjs:183:136",
+      "name": "R4 future carousel admission missing-mode",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 21,
+      "log_line": 1447,
+      "source": "podcast/tools/friday-carousel-review-once.test.mjs:183:136",
+      "name": "R4 future carousel admission v2-other-history",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 22,
+      "log_line": 1460,
+      "source": "podcast/tools/friday-carousel-review-once.test.mjs:183:136",
+      "name": "R4 future carousel admission v2-orphan-review",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 23,
+      "log_line": 1473,
+      "source": "podcast/tools/friday-carousel-review-once.test.mjs:183:136",
+      "name": "R4 future carousel admission v2-attempt-no-receipt",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 24,
+      "log_line": 1486,
+      "source": "podcast/tools/friday-companion-sealed-inputs.test.mjs:8:1",
+      "name": "companion consumes exact sealed research inputs instead of replaying carousel production",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 25,
+      "log_line": 1499,
+      "source": "podcast/tools/friday-companion-source-receipts.test.mjs:8:97",
+      "name": "source snapshot binds a failed receipt without inventing raw bytes: weekly_taiwan_watch",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 26,
+      "log_line": 1512,
+      "source": "podcast/tools/friday-companion-source-receipts.test.mjs:8:97",
+      "name": "source snapshot binds a failed receipt without inventing raw bytes: weekly_event_review",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 27,
+      "log_line": 1525,
+      "source": "podcast/tools/friday-future-authority-fixture.test.mjs:19:1",
+      "name": "future Friday authority: true research seal, real Chrome and unchanged authority gates",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 28,
+      "log_line": 1538,
+      "source": "podcast/tools/friday-future-authority-fixture.test.mjs:124:1",
+      "name": "issued Friday authority: timely producer issuance and original checker/render/prepare",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 29,
+      "log_line": 1551,
+      "source": "podcast/tools/friday-generation-integration.test.mjs:33:1",
+      "name": "SYNTHETIC trusted original REJECT repairs one generation through actual runner and original gates",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 30,
+      "log_line": 1564,
+      "source": "podcast/tools/friday-generation-integration.test.mjs:155:1",
+      "name": "SYNTHETIC carousel original visible financial text REJECT repairs new capture and five gates",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareGenerationFridayCardFixture"
+    },
+    {
+      "id": 31,
+      "log_line": 1577,
+      "source": "podcast/tools/friday-legacy-usage-accounting.test.mjs:72:70",
+      "name": "legacy call accounting preserves settled metadata and refuses unknown calls: settled",
+      "family": "postclose_closure_input",
+      "setup_caller": "sealedFutureResearch"
+    },
+    {
+      "id": 32,
+      "log_line": 1592,
+      "source": "podcast/tools/friday-legacy-usage-accounting.test.mjs:72:70",
+      "name": "legacy call accounting preserves settled metadata and refuses unknown calls: live-child",
+      "family": "postclose_closure_input",
+      "setup_caller": "sealedFutureResearch"
+    },
+    {
+      "id": 33,
+      "log_line": 1608,
+      "source": "podcast/tools/friday-legacy-usage-accounting.test.mjs:72:70",
+      "name": "legacy call accounting preserves settled metadata and refuses unknown calls: missing-usage",
+      "family": "postclose_closure_input",
+      "setup_caller": "sealedFutureResearch"
+    },
+    {
+      "id": 34,
+      "log_line": 1624,
+      "source": "podcast/tools/friday-prereview-qa.test.mjs:26:1",
+      "name": "native production policy carousel full pipeline preserves original pair and rejects signed evidence drift",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 35,
+      "log_line": 1637,
+      "source": "podcast/tools/friday-recovery-busy.test.mjs:72:43",
+      "name": "REPRO producer busy at promotion: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates",
+      "family": "postclose_closure_input",
+      "setup_caller": "sealedFutureResearch"
+    },
+    {
+      "id": 36,
+      "log_line": 1652,
+      "source": "podcast/tools/friday-recovery-carousel.test.mjs:13:61",
+      "name": "R4 carousel recovery capture",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 37,
+      "log_line": 1665,
+      "source": "podcast/tools/friday-recovery-carousel.test.mjs:13:61",
+      "name": "R4 carousel recovery nonzero",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 38,
+      "log_line": 1678,
+      "source": "podcast/tools/friday-recovery-carousel.test.mjs:13:61",
+      "name": "R4 carousel recovery unknown",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 39,
+      "log_line": 1691,
+      "source": "podcast/tools/friday-recovery-carousel.test.mjs:13:61",
+      "name": "R4 carousel recovery live",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 40,
+      "log_line": 1704,
+      "source": "podcast/tools/friday-recovery-launcher.test.mjs:72:93",
+      "name": "R4 first reviewer nonzero: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates",
+      "family": "postclose_closure_input",
+      "setup_caller": "sealedFutureResearch"
+    },
+    {
+      "id": 41,
+      "log_line": 1719,
+      "source": "podcast/tools/friday-recovery-launcher.test.mjs:72:93",
+      "name": "R4 first reviewer unknown: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates",
+      "family": "postclose_closure_input",
+      "setup_caller": "sealedFutureResearch"
+    },
+    {
+      "id": 42,
+      "log_line": 1735,
+      "source": "podcast/tools/friday-recovery-launcher.test.mjs:72:93",
+      "name": "R4 first reviewer live: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates",
+      "family": "postclose_closure_input",
+      "setup_caller": "sealedFutureResearch"
+    },
+    {
+      "id": 43,
+      "log_line": 1751,
+      "source": "podcast/tools/friday-recovery-render.test.mjs:72:65",
+      "name": "R4 deterministic render resume: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates",
+      "family": "postclose_closure_input",
+      "setup_caller": "sealedFutureResearch"
+    },
+    {
+      "id": 44,
+      "log_line": 1766,
+      "source": "podcast/tools/friday-recovery-render.test.mjs:72:65",
+      "name": "R4 deterministic render resume: sealed research -> private final candidate -> exactly one review per provider -> weekly_event_review controlled promotion and real gates",
+      "family": "postclose_closure_input",
+      "setup_caller": "sealedFutureResearch"
+    },
+    {
+      "id": 45,
+      "log_line": 1782,
+      "source": "podcast/tools/friday-shared-qa.test.mjs:35:1",
+      "name": "peer companion QA scope write vs carousel",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 46,
+      "log_line": 1795,
+      "source": "podcast/tools/friday-shared-qa.test.mjs:35:1",
+      "name": "peer companion QA scope write vs carousel",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 47,
+      "log_line": 1808,
+      "source": "podcast/tools/friday-shared-qa.test.mjs:35:1",
+      "name": "peer companion QA scope write vs carousel",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 48,
+      "log_line": 1821,
+      "source": "podcast/tools/lib/friday-cards-retry.test.mjs:97:1",
+      "name": "R2 真preview CLI用retry policy：21:50缺料→22:00可重抓→完整不換generation；新時窗外不抓，舊date行為保留",
+      "family": "isolated_preview_dependency",
+      "setup_caller": null
+    },
+    {
+      "id": 49,
+      "log_line": 1863,
+      "source": "podcast/tools/lib/friday-prereview-overlay.test.mjs:11:1",
+      "name": "bounded prereview ignores unrelated nested audio aliases and large data; selected originals remain immutable",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 50,
+      "log_line": 1876,
+      "source": "podcast/tools/lib/friday-prereview-qa.test.mjs:42:1",
+      "name": "production renderer supplies native policy before any review; prereview inspection is repeatable and read-only",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 51,
+      "log_line": 1889,
+      "source": "podcast/tools/lib/friday-prereview-qa.test.mjs:67:3",
+      "name": "coordinator refuses missing-QA before either paid review",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 52,
+      "log_line": 1902,
+      "source": "podcast/tools/lib/friday-prereview-qa.test.mjs:67:3",
+      "name": "coordinator refuses wrong-number before either paid review",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 53,
+      "log_line": 1915,
+      "source": "podcast/tools/lib/friday-prereview-qa.test.mjs:67:3",
+      "name": "coordinator refuses OS-fallback-drift before either paid review",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    },
+    {
+      "id": 54,
+      "log_line": 1928,
+      "source": "podcast/tools/lib/friday-runtime-resources.test.mjs:72:43",
+      "name": "scanner history upsert preserves verified authority while sealed inputs and fixed resources stay bound: sealed research -> private final candidate -> exactly one review per provider -> weekly_taiwan_watch controlled promotion and real gates",
+      "family": "postclose_closure_input",
+      "setup_caller": "sealedFutureResearch"
+    },
+    {
+      "id": 55,
+      "log_line": 1943,
+      "source": "podcast/tools/lib/friday-runtime-resources.test.mjs:167:1",
+      "name": "fixed carousel capture/full reader tolerate scanner history upsert but reject sealed resource drift",
+      "family": "postclose_closure_input",
+      "setup_caller": "prepareFutureFridayCardFixture"
+    }
+  ],
+  "native_log_excerpts": [
+    {
+      "start": 172,
+      "end": 173,
+      "text": "172: 2026-10-23T14:47:31.1208046Z [command]/usr/bin/git log -1 --format=%H\n173: 2026-10-23T14:47:31.1238878Z f121923dbff2d12d067d3d3b47c8538159008307"
+    },
+    {
+      "start": 202,
+      "end": 202,
+      "text": "202: 2026-10-23T14:47:38.7285684Z node: v24.13.1"
+    },
+    {
+      "start": 340,
+      "end": 346,
+      "text": "340: 2026-10-23T14:48:21.0851923Z ##[group]Run npm run -s test:friday-cards\n341: 2026-10-23T14:48:21.0852333Z \u001b[36;1mnpm run -s test:friday-cards\u001b[0m\n342: 2026-10-23T14:48:21.0866145Z shell: /usr/bin/bash -e {0}\n343: 2026-10-23T14:48:21.0866403Z env:\n344: 2026-10-23T14:48:21.0866622Z   PLAYWRIGHT_BROWSERS_PATH: 0\n345: 2026-10-23T14:48:21.0866981Z   pythonLocation: /srv/jcv-p3-ci/job/toolcache/Python/3.12.15/x64\n346: 2026-10-23T14:48:21.0867506Z   PKG_CONFIG_PATH: /srv/jcv-p3-ci/job/toolcache/Python/3.12.15/x64/lib/pkgconfig"
+    },
+    {
+      "start": 362,
+      "end": 362,
+      "text": "362: 2026-10-23T14:48:25.6015343Z ✖ real sealed research dispatches a companion without carousel outputs while normal author keeps its guard (127.595568ms)"
+    },
+    {
+      "start": 1142,
+      "end": 1168,
+      "text": "1142: 2026-10-23T14:49:59.2027843Z ℹ inner regressions executed: tests 5, fail 0\n1143: 2026-10-23T14:49:59.2368540Z ℹ tests 788\n1144: 2026-10-23T14:49:59.2369185Z ℹ suites 0\n1145: 2026-10-23T14:49:59.2370035Z ℹ pass 733\n1146: 2026-10-23T14:49:59.2370481Z ℹ fail 55\n1147: 2026-10-23T14:49:59.2370909Z ℹ cancelled 0\n1148: 2026-10-23T14:49:59.2371349Z ℹ skipped 0\n1149: 2026-10-23T14:49:59.2371756Z ℹ todo 0\n1150: 2026-10-23T14:49:59.2372578Z ℹ duration_ms 97891.106502\n1151: 2026-10-23T14:49:59.2373027Z \n1152: 2026-10-23T14:49:59.2373348Z ✖ failing tests:\n1153: 2026-10-23T14:49:59.2373668Z \n1154: 2026-10-23T14:49:59.2374112Z test at podcast/tools/friday-card-scope.test.mjs:102:1\n1155: 2026-10-23T14:49:59.2375335Z ✖ real sealed research dispatches a companion without carousel outputs while normal author keeps its guard (127.595568ms)\n1156: 2026-10-23T14:49:59.2378246Z   Error [CoworkBriefError]: editorial_intake postclose validation BLOCK：休市日 current market pack 必須停在最後完整交易日，且不得含 air_date session；postclose.market_delta.after_as_of 必須是 2026-10-22；休市日 postclose.market_delta.before_as_of 必須是 2026-10-22；休市日 postclose.market_delta.new_sessions 必須為空；休市日 postclose.market_delta.rows 必須為空；休市日 postclose.required_rechecks 必須明示最後完整交易日與無當日行情\n1157: 2026-10-23T14:49:59.2380892Z       at fail (file:///srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast/podcast/tools/build-cowork-brief.mjs:107:9)\n1158: 2026-10-23T14:49:59.2382021Z       at resolveEditorialIntake (file:///srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast/podcast/tools/build-cowork-brief.mjs:938:7)\n1159: 2026-10-23T14:49:59.2383291Z       at buildCoworkBrief (file:///srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast/podcast/tools/build-cowork-brief.mjs:2180:7)\n1160: 2026-10-23T14:49:59.2384455Z       at sealedFutureResearch (file:///srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast/podcast/tools/friday-card-scope.test.mjs:80:14)\n1161: 2026-10-23T14:49:59.2385678Z       at TestContext.<anonymous> (file:///srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast/podcast/tools/friday-card-scope.test.mjs:103:16)\n1162: 2026-10-23T14:49:59.2386590Z       at Test.runInAsyncScope (node:async_hooks:214:14)\n1163: 2026-10-23T14:49:59.2387194Z       at Test.run (node:internal/test_runner/test:1103:25)\n1164: 2026-10-23T14:49:59.2387855Z       at Test.processPendingSubtests (node:internal/test_runner/test:785:18)\n1165: 2026-10-23T14:49:59.2388529Z       at Test.postRun (node:internal/test_runner/test:1232:19)\n1166: 2026-10-23T14:49:59.2389122Z       at Test.run (node:internal/test_runner/test:1160:12) {\n1167: 2026-10-23T14:49:59.2389891Z     code: 'COWORK_BRIEF_BLOCKED'\n1168: 2026-10-23T14:49:59.2390307Z   }"
+    },
+    {
+      "start": 1821,
+      "end": 1848,
+      "text": "1821: 2026-10-23T14:49:59.2968858Z test at podcast/tools/lib/friday-cards-retry.test.mjs:97:1\n1822: 2026-10-23T14:49:59.2969766Z ✖ R2 真preview CLI用retry policy：21:50缺料→22:00可重抓→完整不換generation；新時窗外不抓，舊date行為保留 (34.592356ms)\n1823: 2026-10-23T14:49:59.2970381Z   AssertionError [ERR_ASSERTION]: node:internal/modules/esm/resolve:275\n1824: 2026-10-23T14:49:59.2970807Z       throw new ERR_MODULE_NOT_FOUND(\n1825: 2026-10-23T14:49:59.2971078Z             ^\n1826: 2026-10-23T14:49:59.2971274Z   \n1827: 2026-10-23T14:49:59.2972234Z   Error [ERR_MODULE_NOT_FOUND]: Cannot find module '/srv/jcv-p3-ci/job/tmp/friday-preview-cli-kqIB8a/tools/lib/closure-witness.mjs' imported from /srv/jcv-p3-ci/job/tmp/friday-preview-cli-kqIB8a/tools/lib/market-closure.mjs\n1828: 2026-10-23T14:49:59.2973337Z       at finalizeResolution (node:internal/modules/esm/resolve:275:11)\n1829: 2026-10-23T14:49:59.2973829Z       at moduleResolve (node:internal/modules/esm/resolve:866:10)\n1830: 2026-10-23T14:49:59.2974297Z       at defaultResolve (node:internal/modules/esm/resolve:992:11)\n1831: 2026-10-23T14:49:59.2974802Z       at #cachedDefaultResolve (node:internal/modules/esm/loader:719:20)\n1832: 2026-10-23T14:49:59.2975380Z       at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:736:38)\n1833: 2026-10-23T14:49:59.2976186Z       at ModuleLoader.resolveSync (node:internal/modules/esm/loader:765:52)\n1834: 2026-10-23T14:49:59.2976671Z       at #resolve (node:internal/modules/esm/loader:701:17)\n1835: 2026-10-23T14:49:59.2977187Z       at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:621:35)\n1836: 2026-10-23T14:49:59.2977768Z       at ModuleJob.syncLink (node:internal/modules/esm/module_job:160:33)\n1837: 2026-10-23T14:49:59.2978268Z       at ModuleJob.link (node:internal/modules/esm/module_job:245:17) {\n1838: 2026-10-23T14:49:59.2978664Z     code: 'ERR_MODULE_NOT_FOUND',\n1839: 2026-10-23T14:49:59.2979177Z     url: 'file:///srv/jcv-p3-ci/job/tmp/friday-preview-cli-kqIB8a/tools/lib/closure-witness.mjs'\n1840: 2026-10-23T14:49:59.2979753Z   }\n1841: 2026-10-23T14:49:59.2979936Z   \n1842: 2026-10-23T14:49:59.2980125Z   Node.js v24.13.1\n1843: 2026-10-23T14:49:59.2980337Z   \n1844: 2026-10-23T14:49:59.2980507Z   \n1845: 2026-10-23T14:49:59.2980682Z   1 !== 0\n1846: 2026-10-23T14:49:59.2980862Z   \n1847: 2026-10-23T14:49:59.2981405Z       at result (file:///srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast/podcast/tools/lib/friday-cards-retry.test.mjs:125:12)\n1848: 2026-10-23T14:49:59.2982382Z       at TestContext.<anonymous> (file:///srv/jcv-p3-ci/job/work/jcv-podcast/jcv-podcast/podcast/tools/lib/friday-cards-retry.test.mjs:128:3)"
+    },
+    {
+      "start": 1955,
+      "end": 1955,
+      "text": "1955: 2026-10-23T14:49:59.3093285Z ##[error]Process completed with exit code 1."
+    }
+  ],
+  "classification": {
+    "postclose_54": "Direct counterexample is invalid synthetic postclose inputs after redating from normal 2026-10-02 to known closed 2026-10-23. All 54 stack traces fail during real brief construction before target card/review/render/recovery assertions. This is a test setup input contract regression, not a missing package/global runner setup failure.",
+    "dependency_1": "Isolated preview fixture explicitly copies market-closure.mjs but omits its literal closure-witness.mjs dependency (which itself requires research-mainline-strategy.mjs). First NOT_DUE assertion never executes successfully. These are existing full-source modules, not a missing canonical VM/Friday CODE helper.",
+    "production_semantic_regression_proven": false,
+    "production_full_correctness_proven": false,
+    "reason": "Formal buildPostcloseDelta and checker use the same confirmed closure rule. None of the 54 uses the formal postclose producer at the failing redated point. Native negative source contract remains real; no broad fixture-only whole-system acceptance.",
+    "calendar_gap": "Annual raw holiday schedule has no 1151023 emergency closure; the future/generation fixture preserves it and rebuilds scans only through the annual parser. Static confirmedDualMarketClosure includes the emergency closure. Do not falsify annual raw bytes or mute the actual temporary-closure checker to make synthetic fixtures green. Cross-calendar/product/live consistency is not proved by this static diagnosis.",
+    "skipped_actual_checkout_tree_witness_step": true,
+    "checkout_git_log_confirms_H": true
+  },
+  "not_started_work_order": {
+    "id": "PROPOSED_ONLY_FRIDAY_FIXTURE_INPUT_AND_IMPORT_CLOSURE",
+    "owner": "Friday test fixture maintainer; not dispatched",
+    "started": false,
+    "I3_started": false,
+    "files_owned": [
+      "podcast/tools/friday-card-scope.test.mjs",
+      "podcast/tools/testlib/friday-future-authority-fixture.mjs",
+      "podcast/tools/testlib/friday-generation-authority-fixture.mjs",
+      "podcast/tools/lib/friday-cards-retry.test.mjs"
+    ],
+    "production_or_calendar_changes": false,
+    "read_only_reference_paths": [
+      "podcast/tools/testlib/research-card-integration-fixture.mjs",
+      "podcast/tools/lib/editorial-intake.mjs",
+      "podcast/tools/check-editorial-intake.mjs",
+      "podcast/tools/lib/market-closure.mjs",
+      "podcast/tools/lib/closure-witness.mjs",
+      "podcast/tools/lib/research-mainline-strategy.mjs",
+      "podcast/tools/lib/friday-runtime-resources.mjs"
+    ],
+    "work": [
+      "Construct closed-air-date fixture input through the existing postclose contract: last market session 2026-10-22, matching preclose cutoff/completed sessions and source pack, zero new_sessions/rows, exact requiredClosureRecheck; repin receipts only after real content is rebuilt. Preserve independent normal-trading-day coverage and existing assertions.",
+      "Repair the isolated preview fixture copy boundary with the two actual literal dependencies closure-witness.mjs and research-mainline-strategy.mjs. Do not stub the closure helper, short-circuit imports, or change expected return codes."
+    ],
+    "proof_done": [
+      "Positive: all three fixture setup paths reach real buildCoworkBrief/checkEditorialIntake PASS with legal closed-day evidence, then reach the original target assertions; record case-level executed results, not a setup-only green.",
+      "Negative: fake 2026-10-23 market rows/as_of, stale preclose cutoff, absent closure recheck, and receipt content/SHA drift still fail at the real validator. Do not remove or weaken the check.",
+      "Dependency positive: actual isolated preview CLI executes all original NOT_DUE/busy/15:30/21:50/22:00/already-ready/22:01/legacy-date assertions with no upstream/model calls; canonical source bytes stay pinned.",
+      "After any future accepted source/test change, controller must assign a new immutable H and obtain required whole-tree evidence separately. This report neither authorizes another integration round nor dispatches/retries CI."
+    ],
+    "reject_if": [
+      "Production validator/calendar/closure policy weakened, fixture annual raw calendar falsified, any provider/model/upstream call, original target assertion skipped/rewritten only to green, or promotion of fixture success to M2/native/formal."
+    ]
+  },
+  "actions_performed": {
+    "tests": 0,
+    "models": 0,
+    "cloud_or_pi": 0,
+    "network": 0,
+    "git_mutations": 0,
+    "source_test_fixture_modifications": 0,
+    "ci_cancel_or_dispatch": 0
+  },
+  "limitations": [
+    "No production/live postclose producer execution.",
+    "No proof that downstream cases would all pass once setup is fixed.",
+    "The other jobs remain on their original run; no status query or cancellation was made.",
+    "No previous-commit semantic diff or product mutation performed."
+  ]
+}

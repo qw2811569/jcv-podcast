@@ -1,0 +1,35 @@
+{
+  "schema": "actual-CI-job-failure/v1",
+  "at": "2026-10-23T14:53:05.748283+00:00",
+  "source_head": "f121923dbff2d12d067d3d3b47c8538159008307",
+  "job_id": 120471084014,
+  "run_id": 39970356054,
+  "attempt": 1,
+  "runner_id": 150,
+  "runner_name": "jcv-ci-1-p3",
+  "name": "friday-cards",
+  "status": "completed",
+  "conclusion": "failure",
+  "started_at": "2026-10-23T14:47:07Z",
+  "completed_at": "2026-10-23T14:50:05Z",
+  "failed_steps": [
+    {
+      "name": "All Friday card contracts",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 8,
+      "started_at": "2026-10-23T14:48:21Z",
+      "completed_at": "2026-10-23T14:49:59Z"
+    }
+  ],
+  "log_argv": [
+    "gh",
+    "api",
+    "repos/qw2811569/jcv-podcast/actions/jobs/120471084014/logs"
+  ],
+  "native_log_exit": 0,
+  "raw_log_bytes": 231866,
+  "raw_log_sha256": "91aee4ca9dfa652d6ff6ec81d1ea4b068472da0fa9059a28458a2b894bcf4a8a",
+  "CI_acceptance": false,
+  "rerun_performed": false
+}

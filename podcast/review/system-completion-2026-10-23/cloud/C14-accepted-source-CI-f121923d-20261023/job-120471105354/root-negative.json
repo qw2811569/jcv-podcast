@@ -1,0 +1,65 @@
+{
+  "observedAt": "2026-10-23T15:02:12.665348+00:00",
+  "headSha": "f121923dbff2d12d067d3d3b47c8538159008307",
+  "runId": 39970361264,
+  "jobId": 120471105354,
+  "runAttempt": 1,
+  "name": "friday-operator",
+  "status": "completed",
+  "conclusion": "failure",
+  "runnerId": 151,
+  "runnerName": "jcv-ci-1-p3",
+  "checkRunUrl": "https://api.github.com/repos/qw2811569/jcv-podcast/check-runs/120471105354",
+  "failedSteps": [
+    {
+      "number": 7,
+      "name": "Native trust contracts",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-10-23T14:53:31Z",
+      "completed_at": "2026-10-23T14:53:32Z"
+    }
+  ],
+  "raw": {
+    "metadata": {
+      "command": [
+        "gh",
+        "api",
+        "repos/qw2811569/jcv-podcast/actions/jobs/120471105354"
+      ],
+      "startedAt": "2026-10-23T15:02:10.840545+00:00",
+      "completedAt": "2026-10-23T15:02:11.508519+00:00",
+      "exitCode": 0,
+      "bytes": 5512,
+      "sha256": "39b9ea27dfe85baca81c3d1e628fc01ae032d3e9a9bf64a1d3f70335249d1882",
+      "stderrBytes": 0
+    },
+    "log": {
+      "command": [
+        "gh",
+        "api",
+        "repos/qw2811569/jcv-podcast/actions/jobs/120471105354/logs"
+      ],
+      "startedAt": "2026-10-23T15:02:10.841000+00:00",
+      "completedAt": "2026-10-23T15:02:12.662866+00:00",
+      "exitCode": 0,
+      "bytes": 87081,
+      "sha256": "5bb561d9a0265027f94f0a2b2c0491c70adfa8c9ac0b45e47267e0882cd4cd26",
+      "stderrBytes": 0
+    }
+  },
+  "summaryTailEvidence": [
+    "2026-10-23T14:53:32.7511335Z AssertionError: \"^CI_WITNESS_STEP_BINDING$\" does not match \"CI_M1_FAST_DRIFT\"",
+    "2026-10-23T14:53:32.7520368Z AssertionError: \"^CI_CHECKOUT_FULL_TREE_MISMATCH$\" does not match \"CI_M1_FAST_DRIFT\"",
+    "2026-10-23T14:53:32.7531268Z AssertionError: \"^CI_CHECKOUT_FULL_TREE_MISMATCH$\" does not match \"CI_M1_FAST_DRIFT\"",
+    "2026-10-23T14:53:32.7552970Z AssertionError: \"^CI_WITNESS_CONTEXT$\" does not match \"CI_M1_FAST_DRIFT\"",
+    "2026-10-23T14:53:32.7561556Z AssertionError: \"^CI_WITNESS_SOURCE$\" does not match \"CI_M1_FAST_DRIFT\"",
+    "2026-10-23T14:53:32.7567701Z AssertionError: Lists differ: ['Run[303 chars]s', 'Claude writer skill contracts', 'Historic[473 chars]ree'] != ['Run[303 chars]s', 'Historical phone sandbox upgrade safety',[440 chars]ree']",
+    "2026-10-23T14:53:32.7573156Z Ran 56 tests in 0.470s",
+    "2026-10-23T14:53:32.7583314Z ##[error]Process completed with exit code 1."
+  ],
+  "reruns": 0,
+  "sourceChanges": 0,
+  "nativeAllowed": false,
+  "formal": false
+}

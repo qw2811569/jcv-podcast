@@ -1,0 +1,98 @@
+{
+  "observedAt": "2026-10-23T15:34:14.846322+00:00",
+  "runId": 39970058021,
+  "runAttempt": 1,
+  "jobId": 120470060095,
+  "sourceH": "f121923dbff2d12d067d3d3b47c8538159008307",
+  "name": "bug45",
+  "status": "completed",
+  "conclusion": "success",
+  "runnerId": 153,
+  "runnerName": "jcv-ci-1-p3",
+  "checkRunUrl": "https://api.github.com/repos/qw2811569/jcv-podcast/check-runs/120470060095",
+  "steps": [
+    {
+      "number": 8,
+      "name": "Checkpoint and author recovery contracts",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-23T15:26:20Z",
+      "completed_at": "2026-10-23T15:30:35Z"
+    },
+    {
+      "number": 9,
+      "name": "Actual checkout and complete source tree",
+      "status": "completed",
+      "conclusion": "success",
+      "started_at": "2026-10-23T15:30:35Z",
+      "completed_at": "2026-10-23T15:30:45Z"
+    }
+  ],
+  "raw": {
+    "metadata": {
+      "command": [
+        "gh",
+        "api",
+        "repos/qw2811569/jcv-podcast/actions/jobs/120470060095"
+      ],
+      "startedAt": "2026-10-23T15:34:10.466581+00:00",
+      "completedAt": "2026-10-23T15:34:11.090620+00:00",
+      "exitCode": 0,
+      "bytes": 3126,
+      "sha256": "f5d223be67e5a3ae6f16cfbe43ce7891a018d2de7dc1b9a67a948c436336fc3c",
+      "stderrBytes": 0
+    },
+    "log": {
+      "command": [
+        "gh",
+        "api",
+        "repos/qw2811569/jcv-podcast/actions/jobs/120470060095/logs"
+      ],
+      "startedAt": "2026-10-23T15:34:10.467095+00:00",
+      "completedAt": "2026-10-23T15:34:14.763646+00:00",
+      "exitCode": 0,
+      "bytes": 3576786,
+      "sha256": "95cf8f37a1e57e0443e8a1158813c39530d3e6f77ad33cfd56a11af5948f57a9",
+      "stderrBytes": 0
+    }
+  },
+  "nativeNodeMetrics": [
+    {
+      "line": 1544,
+      "text": "2026-10-23T15:30:35.6932419Z ℹ tests 1118"
+    },
+    {
+      "line": 1545,
+      "text": "2026-10-23T15:30:35.6938822Z ℹ suites 0"
+    },
+    {
+      "line": 1546,
+      "text": "2026-10-23T15:30:35.6939680Z ℹ pass 1118"
+    },
+    {
+      "line": 1547,
+      "text": "2026-10-23T15:30:35.6940242Z ℹ fail 0"
+    },
+    {
+      "line": 1548,
+      "text": "2026-10-23T15:30:35.6940646Z ℹ cancelled 0"
+    },
+    {
+      "line": 1549,
+      "text": "2026-10-23T15:30:35.6941067Z ℹ skipped 0"
+    },
+    {
+      "line": 1550,
+      "text": "2026-10-23T15:30:35.6941453Z ℹ todo 0"
+    },
+    {
+      "line": 1551,
+      "text": "2026-10-23T15:30:35.6941880Z ℹ duration_ms 254890.241293"
+    }
+  ],
+  "proofScope": "One supplemental automatically triggered PR job. Full raw log retained; full witness rows/seal not independently accepted by root and this job does not replace pending original manual jobs or make complete CI/native/formal acceptance.",
+  "rootFullWitnessAcceptance": false,
+  "originalManualMatrixReplacement": false,
+  "wholeCI": false,
+  "formal": false
+}

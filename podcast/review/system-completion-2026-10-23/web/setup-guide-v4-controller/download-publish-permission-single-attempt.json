@@ -1,0 +1,57 @@
+{
+  "at": "2026-10-23T16:13:17.440194+00:00",
+  "method": "POST",
+  "url": "https://api.anthropic.com/v1/code/sessions/cse_01F2FuA8tiJ6Ssfsa5Vph4yw/events",
+  "event": {
+    "uuid": "2d95d8c8-64a6-4ba9-90cf-154609b4aa6c",
+    "type": "control_response",
+    "response": {
+      "subtype": "success",
+      "request_id": "160327b3-b634-4a7e-bf86-b685d7c59a45",
+      "response": {
+        "behavior": "allow",
+        "updatedInput": {
+          "__artifactPlanConsentAsk": false,
+          "__artifactPublishSourcePin": {
+            "kind": "file",
+            "minted": "432db36a-e349-4b2d-8c1e-ed61c500f2e7",
+            "path": "/home/user/jcv-podcast/podcast/review/system-completion-2026-10-23/artifact/setup-guide-v4/setup-guide-v4.html",
+            "redirected": false,
+            "sha256": "34efbcce2249cec4baf6512fe7bbd78c71e573ce801b8b924c5626eebf32cacd",
+            "type": false
+          },
+          "__artifactPublishTarget": "https://claude.ai/artifact/JwKwfRgV3kDdDZZMWNjYeC",
+          "__artifactRoomJoinDisclosed": false,
+          "action": "publish",
+          "capabilities": {
+            "downloads": {}
+          },
+          "contract": "0.2.89",
+          "file_path": "/home/user/jcv-podcast/podcast/review/system-completion-2026-10-23/artifact/setup-guide-v4/setup-guide-v4.html",
+          "label": "V4.1 下載寫稿包走官方存檔",
+          "url": "https://claude.ai/artifact/JwKwfRgV3kDdDZZMWNjYeC"
+        },
+        "toolUseID": "toolu_013rFH14c572z92qTx9NvbgR"
+      }
+    }
+  },
+  "requestBytes": 1093,
+  "requestSha256": "8e9c53d155b6c262d8055a21c28886051930ff046b83ef8a263bae49148e8d5c",
+  "authorization": "User requested this native illustrated website; intentional writer ZIP download via official downloads capability; one exact existing Artifact update; existing privacy retained",
+  "protocolSource": {
+    "officialInstalledVersion": "2.1.309",
+    "functions": {
+      "AVo": 243347282,
+      "Lzt": 243334896,
+      "ru": 243344269,
+      "byn": 243320810
+    },
+    "construction": "AVo -> ru({uuid,...Lzt(requestId,response)}) -> byn -> POST {events:[{payload:event}]}"
+  },
+  "newSession": false,
+  "sourcePinPreserved": true,
+  "blanketPermissionRule": false,
+  "gateFlagsModified": false,
+  "credentialsPersistedOrTransferred": false,
+  "automaticRetries": 0
+}

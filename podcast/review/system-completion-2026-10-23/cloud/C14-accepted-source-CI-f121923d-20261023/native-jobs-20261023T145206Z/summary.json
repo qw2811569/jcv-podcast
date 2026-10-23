@@ -1,0 +1,50 @@
+{
+  "at": "20261023T145206Z",
+  "source_head": "f121923dbff2d12d067d3d3b47c8538159008307",
+  "jobs": [
+    {
+      "id": 120471084014,
+      "run": 39970356054,
+      "name": "friday-cards",
+      "status": "completed",
+      "conclusion": "failure",
+      "runner_id": 150,
+      "runner_name": "jcv-ci-1-p3",
+      "steps": 13,
+      "check_run_url": "https://api.github.com/repos/qw2811569/jcv-podcast/check-runs/120471084014"
+    },
+    {
+      "id": 120471084348,
+      "run": 39970356054,
+      "name": "bug45",
+      "status": "queued",
+      "conclusion": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "steps": 0,
+      "check_run_url": "https://api.github.com/repos/qw2811569/jcv-podcast/check-runs/120471084348"
+    },
+    {
+      "id": 120471084575,
+      "run": 39970356054,
+      "name": "fast",
+      "status": "queued",
+      "conclusion": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "steps": 0,
+      "check_run_url": "https://api.github.com/repos/qw2811569/jcv-podcast/check-runs/120471084575"
+    },
+    {
+      "id": 120471105354,
+      "run": 39970361264,
+      "name": "friday-operator",
+      "status": "in_progress",
+      "conclusion": null,
+      "runner_id": 151,
+      "runner_name": "jcv-ci-1-p3",
+      "steps": 25,
+      "check_run_url": "https://api.github.com/repos/qw2811569/jcv-podcast/check-runs/120471105354"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "at": "2026-10-23T16:23:01.509659+00:00",
+  "sourceH": "f121923dbff2d12d067d3d3b47c8538159008307",
+  "sourceT": "c98f4b6ef34b0a10e0a631ca814743128884f951",
+  "integrationIndexPath": "/home/chenkuichen/app/jcv-podcast/.git/worktrees/p3-system-completion-20261023/index",
+  "integrationIndexSha256": "99e43f23d2ad156e4706ff31ddafb381c9ba94a14b5088e52532c86521562c81",
+  "C06GitPins": 14,
+  "C08WorkingPins": 6,
+  "allProtectedPinsExact": true,
+  "EP66BothTreesExact": true,
+  "canonicalTXTCreated": false,
+  "mainHeadObservedOnly": "61be6aef29358dc57aba4f2d418f32c22cb59350",
+  "sourceCodeMutationsByThisClosure": 0
+}

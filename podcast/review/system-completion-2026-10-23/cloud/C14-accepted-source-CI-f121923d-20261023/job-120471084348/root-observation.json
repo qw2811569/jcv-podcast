@@ -1,0 +1,53 @@
+{
+  "schema": "remaining-CI-native-readback/v1",
+  "observedAt": "2026-10-23T15:39:29.893455+00:00",
+  "H": "f121923dbff2d12d067d3d3b47c8538159008307",
+  "T": "c98f4b6ef34b0a10e0a631ca814743128884f951",
+  "runId": 39970356054,
+  "jobId": 120471084348,
+  "runAttempt": 1,
+  "name": "bug45",
+  "status": "completed",
+  "conclusion": "success",
+  "runnerId": 154,
+  "runnerName": "jcv-ci-1-p3",
+  "startedAt": "2026-10-23T15:31:48Z",
+  "completedAt": "2026-10-23T15:38:24Z",
+  "identityOK": true,
+  "nativeMetadataExit": 0,
+  "nativeLogExit": 0,
+  "rawLogBytes": 3575991,
+  "rawLogSha256": "cdb54c0a88a5ef341d77fda2bfb60c9abe7e9df56d1db170abc339532457b693",
+  "metadataBytes": 3126,
+  "metadataSha256": "d50216eed05e4d3682547ff6de87eb5773ac1b022cb6b98bf500defbd16bb9c7",
+  "nodeSummaryGroups": [
+    {
+      "tests": 1118,
+      "first_log_line": 1532,
+      "suites": 0,
+      "pass": 1118,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0,
+      "duration_ms": 291933.378624
+    }
+  ],
+  "pythonSummaryLines": [],
+  "witnessStepObservation": [
+    {
+      "name": "Actual checkout and complete source tree",
+      "status": "completed",
+      "conclusion": "success",
+      "number": 9,
+      "started_at": "2026-10-23T15:38:05Z",
+      "completed_at": "2026-10-23T15:38:15Z"
+    }
+  ],
+  "witnessFullRowSealIndependentlyVerified": false,
+  "fullCIAcceptance": false,
+  "nativeAllowed": false,
+  "formal": false,
+  "I3": 0,
+  "rerunOrDispatch": false
+}

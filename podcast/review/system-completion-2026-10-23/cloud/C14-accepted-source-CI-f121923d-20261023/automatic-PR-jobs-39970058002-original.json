@@ -1,0 +1,26 @@
+{
+  "observedAt": "2026-10-23T15:13Z",
+  "scope": "Supplemental automatic PR run; root-dispatch and review budgets unchanged",
+  "originalConnectorEnvelope": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "jobs": [
+        {
+          "id": 120470049384,
+          "name": "friday-operator",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 39970058002,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    "isError": false
+  }
+}

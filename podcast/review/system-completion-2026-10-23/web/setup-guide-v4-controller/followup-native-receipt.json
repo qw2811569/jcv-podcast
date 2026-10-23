@@ -1,0 +1,29 @@
+{
+  "schema": "native-claude-existing-cloud-followup/v1",
+  "at": "2026-10-23T15:45:57.555288+00:00",
+  "endedAt": "2026-10-23T15:46:00.647037+00:00",
+  "argv": [
+    "/home/chenkuichen/.local/bin/claude",
+    "-p",
+    "--cloud",
+    "session_01F2FuA8tiJ6Ssfsa5Vph4yw",
+    "--output-format",
+    "json"
+  ],
+  "nativeExit": 0,
+  "stdinBytes": 6891,
+  "stdinSha256": "4251252d16c948a95f952791196158d422abea0c67ecbd10f94a4b4ace8a02fb",
+  "stdoutBytes": 137,
+  "stdoutSha256": "40d5b49e0c14956144b942972e5ee58d76fd4025e8ff116356457e2a38a34c62",
+  "stderrBytes": 0,
+  "stderrSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "sessionId": "session_01F2FuA8tiJ6Ssfsa5Vph4yw",
+  "newSession": false,
+  "localInference": false,
+  "officialEntryReference": "https://code.claude.com/docs/en/claude-code-on-the-web#send-follow-ups-from-the-cli",
+  "nativeResult": {
+    "ok": true,
+    "session_id": "session_01F2FuA8tiJ6Ssfsa5Vph4yw",
+    "url": "https://claude.ai/code/session_01F2FuA8tiJ6Ssfsa5Vph4yw?from=cli&m=0"
+  }
+}

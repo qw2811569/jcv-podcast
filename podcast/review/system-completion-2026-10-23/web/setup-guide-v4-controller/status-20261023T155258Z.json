@@ -1,0 +1,28 @@
+{
+  "at": "2026-10-23T15:52:58.051603+00:00",
+  "cliId": "session_01F2FuA8tiJ6Ssfsa5Vph4yw",
+  "infraId": "cse_01F2FuA8tiJ6Ssfsa5Vph4yw",
+  "http": 200,
+  "bodyBytes": 23637,
+  "bodySha256": "7bff05ec38506266f440921283c765a81b3fb41b47ff6bb690464ecb38698887",
+  "native": {
+    "id": "cse_01F2FuA8tiJ6Ssfsa5Vph4yw",
+    "title": "Podcast web session revision context",
+    "status": "active",
+    "worker_status": "running",
+    "environment_kind": "anthropic_cloud",
+    "last_event_at": "2026-10-23T15:52:50.630616Z",
+    "updated_at": "2026-10-23T15:52:55.401595Z"
+  },
+  "gitBranches": [
+    {
+      "field": "external_metadata.current_branches.",
+      "value": "claude/setup-guide-v4-cvehsm"
+    }
+  ],
+  "gitRevisions": [],
+  "requiresActionCount": 0,
+  "source": "Same official CLI GET route/headers and Wl/Nzt conversion as prior exact readback; no mutation",
+  "newCloudSession": false,
+  "credentialsPersistedOrTransferred": false
+}

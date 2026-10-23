@@ -1,0 +1,32 @@
+{
+  "at": "2026-10-23T16:20:40.844637+00:00",
+  "endedAt": "2026-10-23T16:20:42.647554+00:00",
+  "H": "f121923dbff2d12d067d3d3b47c8538159008307",
+  "runId": 39970058002,
+  "jobId": 120470049384,
+  "attempt": 1,
+  "status": "completed",
+  "conclusion": "failure",
+  "runnerId": 157,
+  "failedSteps": [
+    {
+      "name": "Native trust contracts",
+      "status": "completed",
+      "conclusion": "failure",
+      "number": 7,
+      "started_at": "2026-10-23T16:16:00Z",
+      "completed_at": "2026-10-23T16:16:01Z"
+    }
+  ],
+  "logArgv": [
+    "gh",
+    "api",
+    "repos/qw2811569/jcv-podcast/actions/jobs/120470049384/logs"
+  ],
+  "nativeLogExit": 0,
+  "logBytes": 88100,
+  "logSha256": "596417d5f814e784cddc0b24580107e0cb1a26c7a2480229af23885ae4faeabf",
+  "CI_M1_FAST_DRIFT_occurrences": 24,
+  "scope": "Supplemental automatic PR job; original manual matrix not replaced",
+  "sourceOrTestsChanged": false
+}

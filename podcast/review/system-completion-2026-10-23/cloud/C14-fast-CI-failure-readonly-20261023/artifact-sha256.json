@@ -1,0 +1,18 @@
+{
+  "schema": "readonly-PR-fast-CI-diagnosis-artifacts/v1",
+  "at": "2026-10-23T15:26:30.052408+00:00",
+  "files": [
+    {
+      "path": "REPORT.md",
+      "bytes": 8102,
+      "sha256": "878daee084d391791e69661c3be88d9ea2048a9828b9bd9d18c8c0cabf387389"
+    },
+    {
+      "path": "diagnosis.json",
+      "bytes": 59042,
+      "sha256": "ddeb9d60bb35983957fffc1cdaaf7d7413ba73b82c61bde1c354662d357b15c2"
+    }
+  ],
+  "manifest_excluded_from_own_hash": true,
+  "cap_bytes": 98304
+}

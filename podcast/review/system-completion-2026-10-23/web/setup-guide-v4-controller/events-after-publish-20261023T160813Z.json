@@ -1,0 +1,603 @@
+{
+  "at": "2026-10-23T16:08:13.673977+00:00",
+  "http": 200,
+  "bodyBytes": 132532,
+  "bodySha256": "ac1161d900ee92205ff4036bdcea2037fc4f0402fcc9c4af54bce3455b00432e",
+  "nextCursor": null,
+  "rows": [
+    {
+      "sequence": "355",
+      "type": "env_manager_log",
+      "subtype": null,
+      "contentTypes": [],
+      "keys": [
+        "data",
+        "type",
+        "uuid"
+      ]
+    },
+    {
+      "sequence": "356",
+      "type": "env_manager_log",
+      "subtype": null,
+      "contentTypes": [],
+      "keys": [
+        "data",
+        "type",
+        "uuid"
+      ]
+    },
+    {
+      "sequence": "357",
+      "type": "env_manager_log",
+      "subtype": null,
+      "contentTypes": [],
+      "keys": [
+        "data",
+        "type",
+        "uuid"
+      ]
+    },
+    {
+      "sequence": "358",
+      "type": "env_manager_log",
+      "subtype": null,
+      "contentTypes": [],
+      "keys": [
+        "data",
+        "type",
+        "uuid"
+      ]
+    },
+    {
+      "sequence": "359",
+      "type": "env_manager_log",
+      "subtype": null,
+      "contentTypes": [],
+      "keys": [
+        "data",
+        "type",
+        "uuid"
+      ]
+    },
+    {
+      "sequence": "360",
+      "type": "env_manager_log",
+      "subtype": null,
+      "contentTypes": [],
+      "keys": [
+        "data",
+        "type",
+        "uuid"
+      ]
+    },
+    {
+      "sequence": "361",
+      "type": "env_manager_log",
+      "subtype": null,
+      "contentTypes": [],
+      "keys": [
+        "data",
+        "type",
+        "uuid"
+      ]
+    },
+    {
+      "sequence": "362",
+      "type": "system",
+      "subtype": "turn_handoff_available",
+      "contentTypes": [],
+      "keys": [
+        "no_query_first",
+        "session_id",
+        "shared_message_id",
+        "staged_files",
+        "subtype",
+        "tools",
+        "type",
+        "uuid",
+        "v",
+        "worker_epoch"
+      ]
+    },
+    {
+      "sequence": "363",
+      "type": "active_goal",
+      "subtype": null,
+      "contentTypes": [],
+      "keys": [
+        "session_id",
+        "type",
+        "uuid",
+        "value"
+      ]
+    },
+    {
+      "sequence": "364",
+      "type": "autocompact_state",
+      "subtype": null,
+      "contentTypes": [],
+      "keys": [
+        "session_id",
+        "type",
+        "uuid",
+        "value"
+      ]
+    },
+    {
+      "sequence": "365",
+      "type": "control_cancel_request",
+      "subtype": null,
+      "contentTypes": [],
+      "keys": [
+        "request_id",
+        "type",
+        "uuid"
+      ]
+    },
+    {
+      "sequence": "366",
+      "type": "system",
+      "subtype": "session_metadata",
+      "contentTypes": [],
+      "keys": [
+        "metadata",
+        "session_id",
+        "subtype",
+        "type",
+        "uuid"
+      ]
+    },
+    {
+      "sequence": "367",
+      "type": "user",
+      "subtype": null,
+      "contentTypes": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_01DhkcdipZf1Z7buEgPX3Vc5"
+        }
+      ],
+      "keys": [
+        "message",
+        "parent_tool_use_id",
+        "session_id",
+        "timestamp",
+        "tool_result_meta",
+        "tool_use_result",
+        "type",
+        "uuid"
+      ]
+    },
+    {
+      "sequence": "368",
+      "type": "system",
+      "subtype": "init",
+      "contentTypes": [],
+      "keys": [
+        "additional_directories",
+        "agents",
+        "analytics_disabled",
+        "apiKeySource",
+        "capabilities",
+        "claude_code_version",
+        "cwd",
+        "fast_mode_disabled_reason",
+        "fast_mode_state",
+        "mcp_servers",
+        "messaging_socket_path",
+        "model",
+        "original_cwd",
+        "output_style",
+        "per_turn_effort_active",
+        "permissionMode",
+        "plugins",
+        "product_feedback_disabled",
+        "scratchpad_path",
+        "session_id",
+        "skills",
+        "slash_commands",
+        "startup_timing",
+        "subtype",
+        "terminal_slash_commands",
+        "tools",
+        "type",
+        "user_message_uuids",
+        "uuid",
+        "view_mode"
+      ]
+    },
+    {
+      "sequence": "369",
+      "type": "assistant",
+      "subtype": null,
+      "contentTypes": [
+        {
+          "type": "thinking"
+        }
+      ],
+      "keys": [
+        "message",
+        "parent_tool_use_id",
+        "request_id",
+        "resume_reason",
+        "session_id",
+        "thinking_display",
+        "thinking_duration_ms",
+        "timestamp",
+        "type",
+        "user_message_uuid",
+        "user_message_uuids",
+        "uuid"
+      ]
+    },
+    {
+      "sequence": "370",
+      "type": "assistant",
+      "subtype": null,
+      "contentTypes": [
+        {
+          "type": "text",
+          "text": "Published as Version 4 (`1792771650-6dad`). Next: reading back the page and its metadata from the same URL."
+        }
+      ],
+      "keys": [
+        "message",
+        "parent_tool_use_id",
+        "request_id",
+        "session_id",
+        "timestamp",
+        "type",
+        "uuid"
+      ]
+    },
+    {
+      "sequence": "371",
+      "type": "assistant",
+      "subtype": null,
+      "contentTypes": [
+        {
+          "type": "tool_use",
+          "name": "Artifact",
+          "id": "toolu_01Cv1ZjCehcpUV1E3UcBaoou"
+        }
+      ],
+      "keys": [
+        "message",
+        "parent_tool_use_id",
+        "request_id",
+        "session_id",
+        "timestamp",
+        "type",
+        "uuid",
+        "wire_tool_inputs"
+      ]
+    },
+    {
+      "sequence": "372",
+      "type": "user",
+      "subtype": null,
+      "contentTypes": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_01Cv1ZjCehcpUV1E3UcBaoou"
+        }
+      ],
+      "keys": [
+        "message",
+        "parent_tool_use_id",
+        "session_id",
+        "timestamp",
+        "tool_result_meta",
+        "tool_use_result",
+        "type",
+        "uuid"
+      ]
+    },
+    {
+      "sequence": "373",
+      "type": "assistant",
+      "subtype": null,
+      "contentTypes": [
+        {
+          "type": "tool_use",
+          "name": "Artifact",
+          "id": "toolu_014QydvtEBxoHu3oopyG891E"
+        }
+      ],
+      "keys": [
+        "message",
+        "parent_tool_use_id",
+        "request_id",
+        "session_id",
+        "timestamp",
+        "type",
+        "uuid",
+        "wire_tool_inputs"
+      ]
+    },
+    {
+      "sequence": "374",
+      "type": "rate_limit_event",
+      "subtype": null,
+      "contentTypes": [],
+      "keys": [
+        "rate_limit_info",
+        "session_id",
+        "type",
+        "uuid"
+      ]
+    },
+    {
+      "sequence": "375",
+      "type": "user",
+      "subtype": null,
+      "contentTypes": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_014QydvtEBxoHu3oopyG891E"
+        }
+      ],
+      "keys": [
+        "message",
+        "parent_tool_use_id",
+        "session_id",
+        "timestamp",
+        "tool_result_meta",
+        "tool_use_result",
+        "type",
+        "uuid"
+      ]
+    },
+    {
+      "sequence": "376",
+      "type": "user",
+      "subtype": null,
+      "contentTypes": [],
+      "keys": [
+        "isReplay",
+        "message",
+        "origin",
+        "parent_tool_use_id",
+        "session_id",
+        "timestamp",
+        "type",
+        "uuid"
+      ]
+    },
+    {
+      "sequence": "377",
+      "type": "assistant",
+      "subtype": null,
+      "contentTypes": [
+        {
+          "type": "thinking"
+        }
+      ],
+      "keys": [
+        "message",
+        "parent_tool_use_id",
+        "request_id",
+        "session_id",
+        "thinking_display",
+        "thinking_duration_ms",
+        "timestamp",
+        "type",
+        "uuid"
+      ]
+    },
+    {
+      "sequence": "378",
+      "type": "assistant",
+      "subtype": null,
+      "contentTypes": [
+        {
+          "type": "tool_use",
+          "name": "Bash",
+          "id": "toolu_01U4a3rYaGY1y3GRLbfMB85n"
+        }
+      ],
+      "keys": [
+        "message",
+        "parent_tool_use_id",
+        "request_id",
+        "session_id",
+        "timestamp",
+        "type",
+        "uuid",
+        "wire_ingest_context",
+        "wire_tool_inputs"
+      ]
+    },
+    {
+      "sequence": "379",
+      "type": "user",
+      "subtype": null,
+      "contentTypes": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_01U4a3rYaGY1y3GRLbfMB85n",
+          "is_error": false
+        }
+      ],
+      "keys": [
+        "message",
+        "parent_tool_use_id",
+        "session_id",
+        "timestamp",
+        "tool_result_meta",
+        "tool_use_result",
+        "type",
+        "uuid"
+      ]
+    },
+    {
+      "sequence": "380",
+      "type": "assistant",
+      "subtype": null,
+      "contentTypes": [
+        {
+          "type": "thinking"
+        }
+      ],
+      "keys": [
+        "message",
+        "parent_tool_use_id",
+        "request_id",
+        "session_id",
+        "thinking_display",
+        "thinking_duration_ms",
+        "timestamp",
+        "type",
+        "uuid"
+      ]
+    },
+    {
+      "sequence": "381",
+      "type": "assistant",
+      "subtype": null,
+      "contentTypes": [
+        {
+          "type": "text",
+          "text": "The read-back core bytes match the source exactly: 290374 B, `1005d37d…6ef8`. Now reading the URL itself for the ownership and privacy header."
+        }
+      ],
+      "keys": [
+        "message",
+        "parent_tool_use_id",
+        "request_id",
+        "session_id",
+        "timestamp",
+        "type",
+        "uuid"
+      ]
+    },
+    {
+      "sequence": "382",
+      "type": "assistant",
+      "subtype": null,
+      "contentTypes": [
+        {
+          "type": "tool_use",
+          "name": "Artifact",
+          "id": "toolu_01M6GskD3iS6RSnb8ThMYnWD"
+        }
+      ],
+      "keys": [
+        "message",
+        "parent_tool_use_id",
+        "request_id",
+        "session_id",
+        "timestamp",
+        "type",
+        "uuid",
+        "wire_tool_inputs"
+      ]
+    },
+    {
+      "sequence": "383",
+      "type": "user",
+      "subtype": null,
+      "contentTypes": [
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_01M6GskD3iS6RSnb8ThMYnWD"
+        }
+      ],
+      "keys": [
+        "message",
+        "parent_tool_use_id",
+        "session_id",
+        "timestamp",
+        "tool_result_meta",
+        "tool_use_result",
+        "type",
+        "uuid"
+      ]
+    },
+    {
+      "sequence": "384",
+      "type": "assistant",
+      "subtype": null,
+      "contentTypes": [
+        {
+          "type": "thinking"
+        }
+      ],
+      "keys": [
+        "message",
+        "parent_tool_use_id",
+        "request_id",
+        "session_id",
+        "thinking_display",
+        "thinking_duration_ms",
+        "timestamp",
+        "type",
+        "uuid"
+      ]
+    },
+    {
+      "sequence": "385",
+      "type": "assistant",
+      "subtype": null,
+      "contentTypes": [
+        {
+          "type": "thinking"
+        }
+      ],
+      "keys": [
+        "message",
+        "narration_block_indexes",
+        "parent_tool_use_id",
+        "request_id",
+        "session_id",
+        "thinking_display",
+        "thinking_duration_ms",
+        "timestamp",
+        "type",
+        "uuid"
+      ]
+    },
+    {
+      "sequence": "386",
+      "type": "assistant",
+      "subtype": null,
+      "contentTypes": [
+        {
+          "type": "tool_use",
+          "name": "Bash",
+          "id": "toolu_016AxqEECnpq3DioHpvN27Ze"
+        }
+      ],
+      "keys": [
+        "message",
+        "parent_tool_use_id",
+        "request_id",
+        "session_id",
+        "timestamp",
+        "type",
+        "uuid",
+        "wire_ingest_context",
+        "wire_tool_inputs"
+      ]
+    },
+    {
+      "sequence": "387",
+      "type": "system",
+      "subtype": "task_started",
+      "contentTypes": [],
+      "keys": [
+        "description",
+        "is_backgrounded",
+        "run_id",
+        "session_id",
+        "subtype",
+        "task_id",
+        "task_type",
+        "tool_use_id",
+        "type",
+        "uuid"
+      ]
+    }
+  ]
+}

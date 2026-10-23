@@ -1,0 +1,835 @@
+{
+  "browser": "chromium 141.0.7390.37",
+  "url_kind": "file:// (local, wrapped in publish skeleton)",
+  "viewports": {
+    "desktop-1280": {
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "mobile": false,
+      "console": [],
+      "pageErrors": [],
+      "requests": [
+        "https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.122.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.123.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.121.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9i1OCEK.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.121.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.118.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.29.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.123.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.122.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.112.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.109.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.79.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.120.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.116.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.119.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.113.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.117.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.115.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.110.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.120.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.119.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.94.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.111.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.118.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.116.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.29.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.107.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BtnAOSA.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.112.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.114.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.106.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.117.woff2"
+      ],
+      "checks": [
+        {
+          "label": "預設打開「第一次設定」",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "預設在開始畫面",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "上一步在開始畫面停用",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "開始: 無水平捲動",
+          "ok": true,
+          "detail": "1280/1280"
+        },
+        {
+          "label": "開始: 元素不超出畫面",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "開始: 可點目標 ≥44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "開始: 正文 ≥18px（圖說、進度標籤除外）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "下一步 → 畫面 1",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 1 標題",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 1 進度標示目前步驟",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 1 每張圖都標「操作示意圖」",
+          "ok": true,
+          "detail": "3 張"
+        },
+        {
+          "label": "畫面1: 無水平捲動",
+          "ok": true,
+          "detail": "1280/1280"
+        },
+        {
+          "label": "畫面1: 元素不超出畫面",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面1: 可點目標 ≥44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面1: 正文 ≥18px（圖說、進度標籤除外）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 1「找不到」可展開",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "下一步 → 畫面 2",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 2 標題",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 2 進度標示目前步驟",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 2 每張圖都標「操作示意圖」",
+          "ok": true,
+          "detail": "3 張"
+        },
+        {
+          "label": "畫面2: 無水平捲動",
+          "ok": true,
+          "detail": "1280/1280"
+        },
+        {
+          "label": "畫面2: 元素不超出畫面",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面2: 可點目標 ≥44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面2: 正文 ≥18px（圖說、進度標籤除外）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 2「找不到」可展開",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "下一步 → 畫面 3",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 3 標題",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 3 進度標示目前步驟",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 3 每張圖都標「操作示意圖」",
+          "ok": true,
+          "detail": "2 張"
+        },
+        {
+          "label": "畫面3: 無水平捲動",
+          "ok": true,
+          "detail": "1280/1280"
+        },
+        {
+          "label": "畫面3: 元素不超出畫面",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面3: 可點目標 ≥44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面3: 正文 ≥18px（圖說、進度標籤除外）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 3「找不到」可展開",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "下一步 → 畫面 4",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 4 標題",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面4: 無水平捲動",
+          "ok": true,
+          "detail": "1280/1280"
+        },
+        {
+          "label": "畫面4: 元素不超出畫面",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面4: 可點目標 ≥44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面4: 正文 ≥18px（圖說、進度標籤除外）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "上一步 → 畫面 3",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "上一步 → 畫面 2",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "上一步 → 畫面 1",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "上一步 → 畫面 0",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "點進度跳到第 3 步",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "點進度跳到第 2 步",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "三步各有官方直接入口連結",
+          "ok": true,
+          "detail": "[[\"1\",\"https://claude.ai/settings/capabilities\",\"_blank\"],[\"2\",\"https://claude.ai/customize/skills\",\"_blank\"],[\"3\",\"https://claude.ai/customize/connectors\",\"_blank\"]]"
+        },
+        {
+          "label": "下載檔名",
+          "ok": true,
+          "detail": "jcv-podcast-writer-0.4.2.zip"
+        },
+        {
+          "label": "下載大小 160116 B",
+          "ok": true,
+          "detail": "160116"
+        },
+        {
+          "label": "下載內容與原 ZIP 相同",
+          "ok": true,
+          "detail": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c"
+        },
+        {
+          "label": "下載後狀態文字",
+          "ok": true,
+          "detail": "已請瀏覽器下載 jcv-podcast-writer-0.4.2.zip（檔案完整）。到「下載」資料夾找它；如果沒出現，看下面的說明。"
+        },
+        {
+          "label": "勾選重新整理後保留",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "進度標示已勾",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "完成頁顯示勾了 3／3 且說明只是備忘",
+          "ok": true,
+          "detail": "你在這頁三步都勾了。勾選只是你的備忘，接下來要由我們確認。"
+        },
+        {
+          "label": "完成頁口令「三步做完了」",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "完成頁說明尚未接通",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "完成頁: 無水平捲動",
+          "ok": true,
+          "detail": "1280/1280"
+        },
+        {
+          "label": "完成頁: 元素不超出畫面",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "完成頁: 可點目標 ≥44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "完成頁: 正文 ≥18px（圖說、進度標籤除外）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "設定頁沒有工程用語",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "切到成品導覽",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "V3 分頁仍可切換",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "成品導覽無水平捲動",
+          "ok": true,
+          "detail": "1280/1280"
+        },
+        {
+          "label": "切回第一次設定",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "#tour 直接打開成品導覽",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "沒有 Google Fonts 以外的對外請求",
+          "ok": true,
+          "detail": "https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.122.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.123.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.121.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9i1OCEK.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.121.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.118.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.29.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.123.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.122.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.112.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.109.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.79.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.120.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.116.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.119.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.113.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.117.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.115.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.110.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.120.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.119.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.94.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.111.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.118.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.116.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.29.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.107.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BtnAOSA.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.112.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.114.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.106.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.117.woff2"
+        },
+        {
+          "label": "沒有頁面錯誤",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "screenshots": [
+        "desktop-1280-0-start.jpg",
+        "desktop-1280-1-screen.jpg",
+        "desktop-1280-1-viewport.jpg",
+        "desktop-1280-1-help-open.jpg",
+        "desktop-1280-2-screen.jpg",
+        "desktop-1280-2-help-open.jpg",
+        "desktop-1280-3-screen.jpg",
+        "desktop-1280-3-help-open.jpg",
+        "desktop-1280-4-screen.jpg",
+        "desktop-1280-2-after-download.jpg",
+        "desktop-1280-4-done-checked.jpg",
+        "desktop-1280-5-tour.jpg"
+      ],
+      "download": {
+        "filename": "jcv-podcast-writer-0.4.2.zip",
+        "bytes": 160116,
+        "sha256": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c"
+      },
+      "passed": 68,
+      "total": 68
+    },
+    "mobile-390": {
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "mobile": true,
+      "console": [],
+      "pageErrors": [],
+      "requests": [
+        "https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.122.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.123.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.121.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9i1OCEK.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.121.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.118.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.29.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.123.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.122.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.112.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.109.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.79.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.120.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.116.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.119.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.113.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.117.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.115.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.110.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.120.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.119.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.94.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.111.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.118.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.116.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.29.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.107.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BtnAOSA.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.112.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.114.woff2",
+        "https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.106.woff2",
+        "https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.117.woff2"
+      ],
+      "checks": [
+        {
+          "label": "預設打開「第一次設定」",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "預設在開始畫面",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "上一步在開始畫面停用",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "開始: 無水平捲動",
+          "ok": true,
+          "detail": "390/390"
+        },
+        {
+          "label": "開始: 元素不超出畫面",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "開始: 可點目標 ≥44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "開始: 正文 ≥18px（圖說、進度標籤除外）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "下一步 → 畫面 1",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 1 標題",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 1 進度標示目前步驟",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 1 每張圖都標「操作示意圖」",
+          "ok": true,
+          "detail": "3 張"
+        },
+        {
+          "label": "畫面1: 無水平捲動",
+          "ok": true,
+          "detail": "390/390"
+        },
+        {
+          "label": "畫面1: 元素不超出畫面",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面1: 可點目標 ≥44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面1: 正文 ≥18px（圖說、進度標籤除外）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 1「找不到」可展開",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "下一步 → 畫面 2",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 2 標題",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 2 進度標示目前步驟",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 2 每張圖都標「操作示意圖」",
+          "ok": true,
+          "detail": "3 張"
+        },
+        {
+          "label": "畫面2: 無水平捲動",
+          "ok": true,
+          "detail": "390/390"
+        },
+        {
+          "label": "畫面2: 元素不超出畫面",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面2: 可點目標 ≥44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面2: 正文 ≥18px（圖說、進度標籤除外）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 2「找不到」可展開",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "下一步 → 畫面 3",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 3 標題",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 3 進度標示目前步驟",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 3 每張圖都標「操作示意圖」",
+          "ok": true,
+          "detail": "2 張"
+        },
+        {
+          "label": "畫面3: 無水平捲動",
+          "ok": true,
+          "detail": "390/390"
+        },
+        {
+          "label": "畫面3: 元素不超出畫面",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面3: 可點目標 ≥44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面3: 正文 ≥18px（圖說、進度標籤除外）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 3「找不到」可展開",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "下一步 → 畫面 4",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面 4 標題",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面4: 無水平捲動",
+          "ok": true,
+          "detail": "390/390"
+        },
+        {
+          "label": "畫面4: 元素不超出畫面",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面4: 可點目標 ≥44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "畫面4: 正文 ≥18px（圖說、進度標籤除外）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "上一步 → 畫面 3",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "上一步 → 畫面 2",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "上一步 → 畫面 1",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "上一步 → 畫面 0",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "點進度跳到第 3 步",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "點進度跳到第 2 步",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "三步各有官方直接入口連結",
+          "ok": true,
+          "detail": "[[\"1\",\"https://claude.ai/settings/capabilities\",\"_blank\"],[\"2\",\"https://claude.ai/customize/skills\",\"_blank\"],[\"3\",\"https://claude.ai/customize/connectors\",\"_blank\"]]"
+        },
+        {
+          "label": "下載檔名",
+          "ok": true,
+          "detail": "jcv-podcast-writer-0.4.2.zip"
+        },
+        {
+          "label": "下載大小 160116 B",
+          "ok": true,
+          "detail": "160116"
+        },
+        {
+          "label": "下載內容與原 ZIP 相同",
+          "ok": true,
+          "detail": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c"
+        },
+        {
+          "label": "下載後狀態文字",
+          "ok": true,
+          "detail": "已請瀏覽器下載 jcv-podcast-writer-0.4.2.zip（檔案完整）。到「下載」資料夾找它；如果沒出現，看下面的說明。"
+        },
+        {
+          "label": "勾選重新整理後保留",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "進度標示已勾",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "完成頁顯示勾了 3／3 且說明只是備忘",
+          "ok": true,
+          "detail": "你在這頁三步都勾了。勾選只是你的備忘，接下來要由我們確認。"
+        },
+        {
+          "label": "完成頁口令「三步做完了」",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "完成頁說明尚未接通",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "完成頁: 無水平捲動",
+          "ok": true,
+          "detail": "390/390"
+        },
+        {
+          "label": "完成頁: 元素不超出畫面",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "完成頁: 可點目標 ≥44px",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "完成頁: 正文 ≥18px（圖說、進度標籤除外）",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "設定頁沒有工程用語",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "切到成品導覽",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "V3 分頁仍可切換",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "成品導覽無水平捲動",
+          "ok": true,
+          "detail": "390/390"
+        },
+        {
+          "label": "切回第一次設定",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "#tour 直接打開成品導覽",
+          "ok": true,
+          "detail": ""
+        },
+        {
+          "label": "沒有 Google Fonts 以外的對外請求",
+          "ok": true,
+          "detail": "https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Noto+Serif+TC:wght@700;900&display=swap https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.122.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.123.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.121.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9i1OCEK.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.121.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.118.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.29.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.123.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.122.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.112.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.109.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.79.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.120.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.116.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.119.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.113.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.117.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.115.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.110.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.120.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.119.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.94.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.111.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.118.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.116.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.29.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.107.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BtnAOSA.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.112.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.114.woff2 https://fonts.gstatic.com/s/notosanstc/v40/-nF7OG829Oofr2wohFbTp9iFOkMQAewlpbGXhhyYs0QF3kPVyLylzU95vTq1Ltj5xQez1g.106.woff2 https://fonts.gstatic.com/s/notoseriftc/v37/XLYgIZb5bJNDGYxLBibeHZ0BhnJsUnN3PrBufRbmGqUtcg4pzRPk5AEpzv6YzI9aTbOhf6M.117.woff2"
+        },
+        {
+          "label": "沒有頁面錯誤",
+          "ok": true,
+          "detail": ""
+        }
+      ],
+      "screenshots": [
+        "mobile-390-0-start.jpg",
+        "mobile-390-1-screen.jpg",
+        "mobile-390-1-viewport.jpg",
+        "mobile-390-1-help-open.jpg",
+        "mobile-390-2-screen.jpg",
+        "mobile-390-2-help-open.jpg",
+        "mobile-390-3-screen.jpg",
+        "mobile-390-3-help-open.jpg",
+        "mobile-390-4-screen.jpg",
+        "mobile-390-2-after-download.jpg",
+        "mobile-390-4-done-checked.jpg",
+        "mobile-390-5-tour.jpg"
+      ],
+      "download": {
+        "filename": "jcv-podcast-writer-0.4.2.zip",
+        "bytes": 160116,
+        "sha256": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c"
+      },
+      "passed": 68,
+      "total": 68
+    }
+  },
+  "simulated_host_download": {
+    "note": "stubbed window.claude.use(\"downloads\") — simulation, not the native viewer",
+    "saves": [
+      {
+        "filename": "jcv-podcast-writer-0.4.2.zip",
+        "size": 160116,
+        "hex": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c"
+      }
+    ],
+    "plainDownloads": 0,
+    "status": "你按了同意，檔案已交給你的瀏覽器存檔：jcv-podcast-writer-0.4.2.zip。到「下載」資料夾找它。",
+    "ok": true
+  },
+  "dark_screenshot": "mobile-390-dark-1-screen.jpg",
+  "all_passed": true
+}

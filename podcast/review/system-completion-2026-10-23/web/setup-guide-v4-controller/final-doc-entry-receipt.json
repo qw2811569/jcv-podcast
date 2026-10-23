@@ -1,0 +1,27 @@
+{
+  "at": "2026-10-23T16:21:30.172110+00:00",
+  "progress": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/progress.md",
+      "beforeBytes": 13348,
+      "beforeSha256": "fc10e97ff89a7ad97eb9edcd438f5471bbfe126b53228b8c8ef11f47f973b64c",
+      "afterBytes": 16024,
+      "afterSha256": "ecae3927d77f401cb580619b64f40bbf97389fabe42ccda413845919e89cdd85",
+      "appendOnly": true
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/progress.md",
+      "beforeBytes": 26868,
+      "beforeSha256": "5013f18043822e151309f901ec785bb09004f96e65e659d65ffd68752c19b086",
+      "afterBytes": 29544,
+      "afterSha256": "5ea22ec8ad412ecb1347c0e659a32650edf4e22eaef5b6a6ecf65b87baf82688",
+      "appendOnly": true
+    }
+  ],
+  "setupEntry": {
+    "bytes": 899,
+    "sha256": "02c029fee5843ed510eda7ae178641ba6b0aec43c6a9a2830321537d8e4ab5f6",
+    "sameMain": true
+  },
+  "sourceHCommittedOrMoved": false
+}

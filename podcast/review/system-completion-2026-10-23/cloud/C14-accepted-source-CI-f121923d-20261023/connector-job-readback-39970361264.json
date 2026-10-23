@@ -1,0 +1,27 @@
+{
+  "schema": "github-connector-native-job-readback/v1",
+  "run_id": 39970361264,
+  "scope": "Latest attempt first page; wrapper omits runner/check-run fields. Four required jobs remain queued; not executed/failed/succeeded.",
+  "native_result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "jobs": [
+        {
+          "id": 120471105354,
+          "name": "friday-operator",
+          "status": "queued",
+          "conclusion": null,
+          "run_id": 39970361264,
+          "logs_url": null,
+          "steps": null
+        }
+      ]
+    },
+    "isError": false
+  }
+}

@@ -1,0 +1,714 @@
+{
+  "observedAt": "2026-10-23T15:14:47.974770+00:00",
+  "headSha": "f121923dbff2d12d067d3d3b47c8538159008307",
+  "runId": 39970058021,
+  "jobId": 120470059543,
+  "runAttempt": 1,
+  "name": "fast",
+  "status": "completed",
+  "conclusion": "failure",
+  "runnerId": 148,
+  "runnerName": "jcv-ci-1-p3",
+  "checkRunUrl": "https://api.github.com/repos/qw2811569/jcv-podcast/check-runs/120470059543",
+  "failedSteps": [
+    {
+      "number": 8,
+      "name": "Run npm run -s test:ci",
+      "status": "completed",
+      "conclusion": "failure",
+      "started_at": "2026-10-23T14:37:32Z",
+      "completed_at": "2026-10-23T14:41:12Z"
+    }
+  ],
+  "raw": {
+    "metadata": {
+      "command": [
+        "gh",
+        "api",
+        "repos/qw2811569/jcv-podcast/actions/jobs/120470059543"
+      ],
+      "startedAt": "2026-10-23T15:14:45.281430+00:00",
+      "completedAt": "2026-10-23T15:14:45.999529+00:00",
+      "exitCode": 0,
+      "bytes": 4622,
+      "sha256": "8d946cc3dfbe22e85ddaf2baaf302c29cab31f86eea3539ea3fa7563ba623ef3",
+      "stderrBytes": 0
+    },
+    "log": {
+      "command": [
+        "gh",
+        "api",
+        "repos/qw2811569/jcv-podcast/actions/jobs/120470059543/logs"
+      ],
+      "startedAt": "2026-10-23T15:14:45.281917+00:00",
+      "completedAt": "2026-10-23T15:14:47.955679+00:00",
+      "exitCode": 0,
+      "bytes": 463405,
+      "sha256": "cc9d7b04414e5c47aad7a4847a906160737ba6aeaeb8dde9acd541f5f558c975",
+      "stderrBytes": 0
+    }
+  },
+  "proofScope": "Supplemental automatically triggered PR run; not a root re-dispatch or replacement for original manual four-job matrix. Actual merge checkout/tree not yet fully proven.",
+  "matchingLogLines": [
+    {
+      "line": 83,
+      "text": "2026-10-23T14:36:36.4986718Z ##[group]Checking out the ref"
+    },
+    {
+      "line": 185,
+      "text": "2026-10-23T14:36:41.0074122Z HEAD is now at b705e96 Merge f121923dbff2d12d067d3d3b47c8538159008307 into ee1f967dab3a0c369d6616fac52178a30d437eaf"
+    },
+    {
+      "line": 187,
+      "text": "2026-10-23T14:36:41.0386555Z [command]/usr/bin/git log -1 --format=%H"
+    },
+    {
+      "line": 381,
+      "text": "2026-10-23T14:37:35.9734833Z ▶ 竄改收據、原收據、審查原文、選股原件、archive 及截斷鏈均 fail closed"
+    },
+    {
+      "line": 388,
+      "text": "2026-10-23T14:37:35.9737400Z ✔ 竄改收據、原收據、審查原文、選股原件、archive 及截斷鏈均 fail closed (227.791978ms)"
+    },
+    {
+      "line": 407,
+      "text": "2026-10-23T14:37:52.7895784Z ✔ bare card drift 沒有錄後轉譯 receipt 時仍 fail closed (216.854209ms)"
+    },
+    {
+      "line": 410,
+      "text": "2026-10-23T14:37:52.7980778Z ▶ text correction 只放行具名 current text；audio、draft 與控制 artifact 再漂移都 fail closed"
+    },
+    {
+      "line": 418,
+      "text": "2026-10-23T14:37:52.8018630Z ✔ text correction 只放行具名 current text；audio、draft 與控制 artifact 再漂移都 fail closed (1765.466221ms)"
+    },
+    {
+      "line": 432,
+      "text": "2026-10-23T14:37:52.8089568Z ▶ revision chain 對 duplicate 無 revision、斷鏈、舊 entry 竄改、latest 漂移 fail closed"
+    },
+    {
+      "line": 448,
+      "text": "2026-10-23T14:37:52.8113695Z ✔ revision chain 對 duplicate 無 revision、斷鏈、舊 entry 竄改、latest 漂移 fail closed (4067.79157ms)"
+    },
+    {
+      "line": 464,
+      "text": "2026-10-23T14:37:52.8125981Z ▶ adaptation path escape、symlink、duplicate scope 全部 fail closed"
+    },
+    {
+      "line": 471,
+      "text": "2026-10-23T14:37:52.8210998Z ✔ adaptation path escape、symlink、duplicate scope 全部 fail closed (1028.047631ms)"
+    },
+    {
+      "line": 475,
+      "text": "2026-10-23T14:37:52.8214946Z ▶ recording card universe 收 .htm，adaptation scope 外新增卡仍 fail closed"
+    },
+    {
+      "line": 478,
+      "text": "2026-10-23T14:37:52.8216706Z ✔ recording card universe 收 .htm，adaptation scope 外新增卡仍 fail closed (410.541501ms)"
+    },
+    {
+      "line": 487,
+      "text": "2026-10-23T14:37:52.8222451Z ▶ 四份文字 symlink、stored anchor extra key、duplicate reviewer 都 fail closed"
+    },
+    {
+      "line": 491,
+      "text": "2026-10-23T14:37:52.8224815Z ✔ 四份文字 symlink、stored anchor extra key、duplicate reviewer 都 fail closed (637.11647ms)"
+    },
+    {
+      "line": 548,
+      "text": "2026-10-23T14:37:59.1156407Z ▶ handoff 對 text correction 的未列漂移、控制證據與 append-only anchors fail closed"
+    },
+    {
+      "line": 557,
+      "text": "2026-10-23T14:37:59.1162272Z ✔ handoff 對 text correction 的未列漂移、控制證據與 append-only anchors fail closed (599.165203ms)"
+    },
+    {
+      "line": 565,
+      "text": "2026-10-23T14:37:59.1289060Z ▶ handoff revision chain 對斷鏈、舊 receipt 竄改、latest card/canonical 漂移 fail closed"
+    },
+    {
+      "line": 572,
+      "text": "2026-10-23T14:37:59.1293679Z   ✔ 刪 r1 並把 r2 偽裝 root，root ledger 仍 fail closed (81.854952ms)"
+    },
+    {
+      "line": 573,
+      "text": "2026-10-23T14:37:59.1294546Z ✔ handoff revision chain 對斷鏈、舊 receipt 竄改、latest card/canonical 漂移 fail closed (555.144097ms)"
+    },
+    {
+      "line": 574,
+      "text": "2026-10-23T14:37:59.1295443Z ✔ handoff 的 recording adaptation review evidence 再漂移必須 fail closed (79.168952ms)"
+    },
+    {
+      "line": 575,
+      "text": "2026-10-23T14:37:59.1296270Z ✔ handoff 的 recording adaptation transcript 再漂移必須 fail closed (77.515962ms)"
+    },
+    {
+      "line": 576,
+      "text": "2026-10-23T14:37:59.1297114Z ✔ handoff 的 recording adaptation canonical card format 再漂移必須 fail closed (75.344253ms)"
+    },
+    {
+      "line": 577,
+      "text": "2026-10-23T14:37:59.1297959Z ✔ handoff 的 recording adaptation current card 再漂移必須 fail closed (75.370453ms)"
+    },
+    {
+      "line": 595,
+      "text": "2026-10-23T14:37:59.1310826Z ✔ recording adaptation duplicate scope 必須 fail closed，不能用兩筆互相掩護 (77.001633ms)"
+    },
+    {
+      "line": 639,
+      "text": "2026-10-23T14:38:12.1567806Z ✔ structured status mutation witness：blocked 必紅，僅改成 pass 後必綠 (332.145868ms)"
+    },
+    {
+      "line": 683,
+      "text": "2026-10-23T14:38:16.6213078Z ✔ W4：brief-only 可通過，但 staged gate 對缺檔 fail closed；完整 research headings 才 PASS (643.686688ms)"
+    },
+    {
+      "line": 874,
+      "text": "2026-10-23T14:38:21.5070810Z ▶ producer resume: changed freeze bytes, archive, predecessor, nonce and receipt still fail closed"
+    },
+    {
+      "line": 885,
+      "text": "2026-10-23T14:38:21.5079548Z ✔ producer resume: changed freeze bytes, archive, predecessor, nonce and receipt still fail closed (206.57515ms)"
+    },
+    {
+      "line": 1049,
+      "text": "2026-10-23T14:38:44.7921490Z ✔ wrong hash, issuer, one market, path escape and body contradiction fail closed before output (8.02054ms)"
+    },
+    {
+      "line": 1053,
+      "text": "2026-10-23T14:38:44.8935679Z ✔ input and output ancestor symlinks fail before mkdir, lock, temp, or append (4.34497ms)"
+    },
+    {
+      "line": 1094,
+      "text": "2026-10-23T14:38:48.0454854Z ✔ 缺少 FontFaceSet 沿用 optional 語意，但未知 status fail closed (152.936744ms)"
+    },
+    {
+      "line": 1118,
+      "text": "2026-10-23T14:38:49.1820457Z ✔ 結構矛盾 fail closed：未知時計／判定詞、重複代號、象限倒序、週次錯位、已升格、開獎窗尾端不是截止日 (2.5879ms)"
+    },
+    {
+      "line": 1322,
+      "text": "2026-10-23T14:39:01.2222250Z ✔ Friday governed mode, bad clock/workspace and budget fail closed without calls (15.431779ms)"
+    },
+    {
+      "line": 1405,
+      "text": "2026-10-23T14:39:02.9029648Z ✔ supporting event 不在 calendar 時 fail closed (5.156669ms)"
+    },
+    {
+      "line": 1541,
+      "text": "2026-10-23T14:39:22.5371172Z ✖ EP53 週三 raw-first negative：沒有盤前底就 fail closed，不憑空建 postclose delta (120.512928ms)"
+    },
+    {
+      "line": 1601,
+      "text": "2026-10-23T14:39:22.5640525Z ✖ T-1 lane negative：collect 紅時 fail closed，留 BLOCKED 收據但不寫 T 日 witness (117.953059ms)"
+    },
+    {
+      "line": 1603,
+      "text": "2026-10-23T14:39:22.5650882Z ✖ T-1 lane negative：checker 紅時一樣 fail closed，收據記下 check exit (118.879599ms)"
+    },
+    {
+      "line": 1804,
+      "text": "2026-10-23T14:39:26.5088385Z ✔ 支線週的 state 還留著 chain_ref 就 fail closed，不得借別條鏈的教材身分 (3.081259ms)"
+    },
+    {
+      "line": 1823,
+      "text": "2026-10-23T14:39:26.8614050Z ✔ five-character event headline is valid while four characters still fail before output (16.864449ms)"
+    },
+    {
+      "line": 1877,
+      "text": "2026-10-23T14:39:28.2906101Z ▶ 續跑時的漂移／惡意狀態 fail closed，不覆寫"
+    },
+    {
+      "line": 1884,
+      "text": "2026-10-23T14:39:28.2909787Z ✔ 續跑時的漂移／惡意狀態 fail closed，不覆寫 (84.449712ms)"
+    },
+    {
+      "line": 1901,
+      "text": "2026-10-23T14:39:28.4967198Z ✔ future target and traversal/symlink packet sources fail closed (10.859109ms)"
+    },
+    {
+      "line": 1908,
+      "text": "2026-10-23T14:39:28.7621700Z ▶ fetch 期間新增 consumed pin 或改 registry 都 fail closed，不覆寫"
+    },
+    {
+      "line": 1911,
+      "text": "2026-10-23T14:39:28.7623420Z ✔ fetch 期間新增 consumed pin 或改 registry 都 fail closed，不覆寫 (15.459529ms)"
+    },
+    {
+      "line": 1917,
+      "text": "2026-10-23T14:39:28.8675199Z ✔ cutoff, missing reason, non-Friday, skipped sequence and policy drift are rejected (3.297899ms)"
+    },
+    {
+      "line": 1986,
+      "text": "2026-10-23T14:40:42.5689761Z ✔ missing episode and malformed episode fail honestly (2.229779ms)"
+    },
+    {
+      "line": 2052,
+      "text": "2026-10-23T14:40:46.0965708Z ✔ child 非零原樣 fail closed，後續步驟不執行 (0.32642ms)"
+    },
+    {
+      "line": 2160,
+      "text": "2026-10-23T14:41:03.8678247Z ✔ release lock probe 使用 -k 保存同一鎖檔；非零碼 fail closed (0.57725ms)"
+    },
+    {
+      "line": 2225,
+      "text": "2026-10-23T14:41:04.4190890Z ✔ inbox 路徑防護：symlink inbox 目錄 INBOX_UNSAFE；symlink／子目錄／非 json 列 unexpected；staged 是 symlink 整支 fail closed；超大 envelope 不讀 (70.947214ms)"
+    },
+    {
+      "line": 2301,
+      "text": "2026-10-23T14:41:07.2538552Z ✔ claim 後中斷的 eventId 去重；壞帳本／未完成 JSON／時鐘倒退 fail closed (17.817538ms)"
+    },
+    {
+      "line": 2314,
+      "text": "2026-10-23T14:41:08.1508892Z ✔ external edits, unknown blocks, formatting, wrong parent and non-draft status fail closed (22.852668ms)"
+    },
+    {
+      "line": 2329,
+      "text": "2026-10-23T14:41:08.1618369Z ✔ R2 N2 typed status has priority, and conflicting lifecycle fields still fail closed (39.974396ms)"
+    },
+    {
+      "line": 2375,
+      "text": "2026-10-23T14:41:12.1157007Z ℹ tests 1879"
+    },
+    {
+      "line": 2377,
+      "text": "2026-10-23T14:41:12.1159076Z ℹ pass 1780"
+    },
+    {
+      "line": 2378,
+      "text": "2026-10-23T14:41:12.1159855Z ℹ fail 99"
+    },
+    {
+      "line": 2379,
+      "text": "2026-10-23T14:41:12.1160801Z ℹ cancelled 0"
+    },
+    {
+      "line": 2380,
+      "text": "2026-10-23T14:41:12.1161458Z ℹ skipped 0"
+    },
+    {
+      "line": 2381,
+      "text": "2026-10-23T14:41:12.1162344Z ℹ todo 0"
+    },
+    {
+      "line": 2382,
+      "text": "2026-10-23T14:41:12.1167280Z ℹ duration_ms 219107.400592"
+    },
+    {
+      "line": 2386,
+      "text": "2026-10-23T14:41:12.1168096Z test at podcast/tools/post-close-trigger.test.mjs:240:3"
+    },
+    {
+      "line": 2405,
+      "text": "2026-10-23T14:41:12.1176670Z test at podcast/tools/post-close-trigger.test.mjs:240:3"
+    },
+    {
+      "line": 2426,
+      "text": "2026-10-23T14:41:12.1185143Z test at podcast/tools/post-close-trigger.test.mjs:240:3"
+    },
+    {
+      "line": 2447,
+      "text": "2026-10-23T14:41:12.1192932Z test at podcast/tools/post-close-trigger.test.mjs:287:1"
+    },
+    {
+      "line": 2468,
+      "text": "2026-10-23T14:41:12.1200541Z test at podcast/tools/post-close-trigger.test.mjs:300:1"
+    },
+    {
+      "line": 2489,
+      "text": "2026-10-23T14:41:12.1208400Z test at podcast/tools/post-close-trigger.test.mjs:307:1"
+    },
+    {
+      "line": 2510,
+      "text": "2026-10-23T14:41:12.1216211Z test at podcast/tools/post-close-trigger.test.mjs:329:1"
+    },
+    {
+      "line": 2511,
+      "text": "2026-10-23T14:41:12.1216864Z ✖ EP53 週三 raw-first negative：沒有盤前底就 fail closed，不憑空建 postclose delta (120.512928ms)"
+    },
+    {
+      "line": 2533,
+      "text": "2026-10-23T14:41:12.1225002Z test at podcast/tools/post-close-trigger.test.mjs:339:1"
+    },
+    {
+      "line": 2554,
+      "text": "2026-10-23T14:41:12.1233176Z test at podcast/tools/post-close-trigger.test.mjs:367:3"
+    },
+    {
+      "line": 2577,
+      "text": "2026-10-23T14:41:12.1241765Z test at podcast/tools/post-close-trigger.test.mjs:367:3"
+    },
+    {
+      "line": 2600,
+      "text": "2026-10-23T14:41:12.1250531Z test at podcast/tools/post-close-trigger.test.mjs:387:1"
+    },
+    {
+      "line": 2621,
+      "text": "2026-10-23T14:41:12.1258305Z test at podcast/tools/post-close-trigger.test.mjs:410:1"
+    },
+    {
+      "line": 2662,
+      "text": "2026-10-23T14:41:12.1279758Z test at podcast/tools/post-close-trigger.test.mjs:439:1"
+    },
+    {
+      "line": 2683,
+      "text": "2026-10-23T14:41:12.1287466Z test at podcast/tools/post-close-trigger.test.mjs:465:1"
+    },
+    {
+      "line": 2704,
+      "text": "2026-10-23T14:41:12.1295277Z test at podcast/tools/post-close-trigger.test.mjs:504:1"
+    },
+    {
+      "line": 2725,
+      "text": "2026-10-23T14:41:12.1302773Z test at podcast/tools/post-close-trigger.test.mjs:525:1"
+    },
+    {
+      "line": 2746,
+      "text": "2026-10-23T14:41:12.1310648Z test at podcast/tools/post-close-trigger.test.mjs:540:1"
+    },
+    {
+      "line": 2767,
+      "text": "2026-10-23T14:41:12.1318273Z test at podcast/tools/post-close-trigger.test.mjs:553:1"
+    },
+    {
+      "line": 2788,
+      "text": "2026-10-23T14:41:12.1326236Z test at podcast/tools/post-close-trigger.test.mjs:577:1"
+    },
+    {
+      "line": 2809,
+      "text": "2026-10-23T14:41:12.1333996Z test at podcast/tools/post-close-trigger.test.mjs:609:3"
+    },
+    {
+      "line": 2830,
+      "text": "2026-10-23T14:41:12.1341880Z test at podcast/tools/post-close-trigger.test.mjs:609:3"
+    },
+    {
+      "line": 2851,
+      "text": "2026-10-23T14:41:12.1358683Z test at podcast/tools/post-close-trigger.test.mjs:638:1"
+    },
+    {
+      "line": 2872,
+      "text": "2026-10-23T14:41:12.1368037Z test at podcast/tools/post-close-trigger.test.mjs:660:5"
+    },
+    {
+      "line": 2893,
+      "text": "2026-10-23T14:41:12.1377911Z test at podcast/tools/post-close-trigger.test.mjs:660:5"
+    },
+    {
+      "line": 2914,
+      "text": "2026-10-23T14:41:12.1386130Z test at podcast/tools/post-close-trigger.test.mjs:660:5"
+    },
+    {
+      "line": 2935,
+      "text": "2026-10-23T14:41:12.1393858Z test at podcast/tools/post-close-trigger.test.mjs:660:5"
+    },
+    {
+      "line": 2956,
+      "text": "2026-10-23T14:41:12.1401410Z test at podcast/tools/post-close-trigger.test.mjs:679:3"
+    },
+    {
+      "line": 2995,
+      "text": "2026-10-23T14:41:12.1420324Z test at podcast/tools/post-close-trigger.test.mjs:679:3"
+    },
+    {
+      "line": 3034,
+      "text": "2026-10-23T14:41:12.1439280Z test at podcast/tools/post-close-trigger.test.mjs:690:1"
+    },
+    {
+      "line": 3055,
+      "text": "2026-10-23T14:41:12.1449609Z test at podcast/tools/post-close-trigger.test.mjs:704:1"
+    },
+    {
+      "line": 3076,
+      "text": "2026-10-23T14:41:12.1458991Z test at podcast/tools/post-close-trigger.test.mjs:715:1"
+    },
+    {
+      "line": 3097,
+      "text": "2026-10-23T14:41:12.1468622Z test at podcast/tools/post-close-trigger.test.mjs:729:1"
+    },
+    {
+      "line": 3120,
+      "text": "2026-10-23T14:41:12.1482697Z test at podcast/tools/post-close-trigger.test.mjs:746:3"
+    },
+    {
+      "line": 3141,
+      "text": "2026-10-23T14:41:12.1496320Z test at podcast/tools/post-close-trigger.test.mjs:746:3"
+    },
+    {
+      "line": 3162,
+      "text": "2026-10-23T14:41:12.1509662Z test at podcast/tools/post-close-trigger.test.mjs:746:3"
+    },
+    {
+      "line": 3183,
+      "text": "2026-10-23T14:41:12.1523079Z test at podcast/tools/post-close-trigger.test.mjs:794:1"
+    },
+    {
+      "line": 3204,
+      "text": "2026-10-23T14:41:12.1536096Z test at podcast/tools/post-close-trigger.test.mjs:815:1"
+    },
+    {
+      "line": 3227,
+      "text": "2026-10-23T14:41:12.1547682Z test at podcast/tools/post-close-trigger.test.mjs:838:1"
+    },
+    {
+      "line": 3248,
+      "text": "2026-10-23T14:41:12.1559632Z test at podcast/tools/post-close-trigger.test.mjs:873:1"
+    },
+    {
+      "line": 3269,
+      "text": "2026-10-23T14:41:12.1572446Z test at podcast/tools/post-close-trigger.test.mjs:887:1"
+    },
+    {
+      "line": 3290,
+      "text": "2026-10-23T14:41:12.1585065Z test at podcast/tools/post-close-trigger.test.mjs:899:1"
+    },
+    {
+      "line": 3311,
+      "text": "2026-10-23T14:41:12.1597594Z test at podcast/tools/post-close-trigger.test.mjs:917:1"
+    },
+    {
+      "line": 3332,
+      "text": "2026-10-23T14:41:12.1610905Z test at podcast/tools/post-close-trigger.test.mjs:935:1"
+    },
+    {
+      "line": 3353,
+      "text": "2026-10-23T14:41:12.1665109Z test at podcast/tools/post-close-trigger.test.mjs:963:1"
+    },
+    {
+      "line": 3374,
+      "text": "2026-10-23T14:41:12.1681865Z test at podcast/tools/post-close-trigger.test.mjs:985:1"
+    },
+    {
+      "line": 3395,
+      "text": "2026-10-23T14:41:12.1690054Z test at podcast/tools/post-close-trigger.test.mjs:1007:1"
+    },
+    {
+      "line": 3416,
+      "text": "2026-10-23T14:41:12.1697797Z test at podcast/tools/post-close-trigger.test.mjs:1028:1"
+    },
+    {
+      "line": 3437,
+      "text": "2026-10-23T14:41:12.1705683Z test at podcast/tools/post-close-trigger.test.mjs:1046:1"
+    },
+    {
+      "line": 3458,
+      "text": "2026-10-23T14:41:12.1711819Z test at podcast/tools/post-close-trigger.test.mjs:1070:3"
+    },
+    {
+      "line": 3479,
+      "text": "2026-10-23T14:41:12.1715401Z test at podcast/tools/post-close-trigger.test.mjs:1070:3"
+    },
+    {
+      "line": 3500,
+      "text": "2026-10-23T14:41:12.1729767Z test at podcast/tools/post-close-trigger.test.mjs:1070:3"
+    },
+    {
+      "line": 3521,
+      "text": "2026-10-23T14:41:12.1733667Z test at podcast/tools/post-close-trigger.test.mjs:1107:1"
+    },
+    {
+      "line": 3542,
+      "text": "2026-10-23T14:41:12.1737401Z test at podcast/tools/post-close-trigger.test.mjs:1130:1"
+    },
+    {
+      "line": 3563,
+      "text": "2026-10-23T14:41:12.1741270Z test at podcast/tools/post-close-trigger.test.mjs:1172:3"
+    },
+    {
+      "line": 3584,
+      "text": "2026-10-23T14:41:12.1744807Z test at podcast/tools/post-close-trigger.test.mjs:1195:3"
+    },
+    {
+      "line": 3605,
+      "text": "2026-10-23T14:41:12.1748268Z test at podcast/tools/post-close-trigger.test.mjs:1172:3"
+    },
+    {
+      "line": 3626,
+      "text": "2026-10-23T14:41:12.1752255Z test at podcast/tools/post-close-trigger.test.mjs:1195:3"
+    },
+    {
+      "line": 3647,
+      "text": "2026-10-23T14:41:12.1755742Z test at podcast/tools/post-close-trigger.test.mjs:1212:1"
+    },
+    {
+      "line": 3668,
+      "text": "2026-10-23T14:41:12.1759551Z test at podcast/tools/post-close-trigger.test.mjs:1224:1"
+    },
+    {
+      "line": 3689,
+      "text": "2026-10-23T14:41:12.1763229Z test at podcast/tools/post-close-trigger.test.mjs:1238:1"
+    },
+    {
+      "line": 3710,
+      "text": "2026-10-23T14:41:12.1766601Z test at podcast/tools/post-close-trigger.test.mjs:1256:1"
+    },
+    {
+      "line": 3731,
+      "text": "2026-10-23T14:41:12.1770259Z test at podcast/tools/post-close-trigger.test.mjs:1268:1"
+    },
+    {
+      "line": 3752,
+      "text": "2026-10-23T14:41:12.1773617Z test at podcast/tools/post-close-trigger.test.mjs:1278:1"
+    },
+    {
+      "line": 3773,
+      "text": "2026-10-23T14:41:12.1776988Z test at podcast/tools/post-close-trigger.test.mjs:1291:1"
+    },
+    {
+      "line": 3796,
+      "text": "2026-10-23T14:41:12.1781071Z test at podcast/tools/post-close-trigger.test.mjs:1303:1"
+    },
+    {
+      "line": 3819,
+      "text": "2026-10-23T14:41:12.1784761Z test at podcast/tools/post-close-trigger.test.mjs:1314:1"
+    },
+    {
+      "line": 3820,
+      "text": "2026-10-23T14:41:12.1785162Z ✖ T-1 lane negative：collect 紅時 fail closed，留 BLOCKED 收據但不寫 T 日 witness (117.953059ms)"
+    },
+    {
+      "line": 3840,
+      "text": "2026-10-23T14:41:12.1788341Z test at podcast/tools/post-close-trigger.test.mjs:1332:1"
+    },
+    {
+      "line": 3861,
+      "text": "2026-10-23T14:41:12.1792434Z test at podcast/tools/post-close-trigger.test.mjs:1347:1"
+    },
+    {
+      "line": 3862,
+      "text": "2026-10-23T14:41:12.1792829Z ✖ T-1 lane negative：checker 紅時一樣 fail closed，收據記下 check exit (118.879599ms)"
+    },
+    {
+      "line": 3882,
+      "text": "2026-10-23T14:41:12.1796123Z test at podcast/tools/post-close-trigger.test.mjs:1474:1"
+    },
+    {
+      "line": 3903,
+      "text": "2026-10-23T14:41:12.1800054Z test at podcast/tools/post-close-trigger.test.mjs:1552:1"
+    },
+    {
+      "line": 3924,
+      "text": "2026-10-23T14:41:12.1803713Z test at podcast/tools/post-close-trigger.test.mjs:1683:5"
+    },
+    {
+      "line": 3945,
+      "text": "2026-10-23T14:41:12.1807414Z test at podcast/tools/post-close-trigger.test.mjs:1683:5"
+    },
+    {
+      "line": 3966,
+      "text": "2026-10-23T14:41:12.1811214Z test at podcast/tools/post-close-trigger.test.mjs:1721:5"
+    },
+    {
+      "line": 3987,
+      "text": "2026-10-23T14:41:12.1814854Z test at podcast/tools/post-close-trigger.test.mjs:1721:5"
+    },
+    {
+      "line": 4008,
+      "text": "2026-10-23T14:41:12.1818529Z test at podcast/tools/post-close-trigger.test.mjs:1721:5"
+    },
+    {
+      "line": 4029,
+      "text": "2026-10-23T14:41:12.1822275Z test at podcast/tools/post-close-trigger.test.mjs:1736:7"
+    },
+    {
+      "line": 4070,
+      "text": "2026-10-23T14:41:12.1832584Z test at podcast/tools/post-close-trigger.test.mjs:1736:7"
+    },
+    {
+      "line": 4109,
+      "text": "2026-10-23T14:41:12.1842178Z test at podcast/tools/post-close-trigger.test.mjs:1736:7"
+    },
+    {
+      "line": 4150,
+      "text": "2026-10-23T14:41:12.1852325Z test at podcast/tools/post-close-trigger.test.mjs:1736:7"
+    },
+    {
+      "line": 4189,
+      "text": "2026-10-23T14:41:12.1861933Z test at podcast/tools/post-close-trigger.test.mjs:1757:3"
+    },
+    {
+      "line": 4210,
+      "text": "2026-10-23T14:41:12.1865538Z test at podcast/tools/post-close-trigger.test.mjs:1683:5"
+    },
+    {
+      "line": 4231,
+      "text": "2026-10-23T14:41:12.1869217Z test at podcast/tools/post-close-trigger.test.mjs:1683:5"
+    },
+    {
+      "line": 4252,
+      "text": "2026-10-23T14:41:12.1873225Z test at podcast/tools/post-close-trigger.test.mjs:1721:5"
+    },
+    {
+      "line": 4273,
+      "text": "2026-10-23T14:41:12.1876806Z test at podcast/tools/post-close-trigger.test.mjs:1721:5"
+    },
+    {
+      "line": 4294,
+      "text": "2026-10-23T14:41:12.1880633Z test at podcast/tools/post-close-trigger.test.mjs:1721:5"
+    },
+    {
+      "line": 4315,
+      "text": "2026-10-23T14:41:12.1884431Z test at podcast/tools/post-close-trigger.test.mjs:1736:7"
+    },
+    {
+      "line": 4356,
+      "text": "2026-10-23T14:41:12.1894703Z test at podcast/tools/post-close-trigger.test.mjs:1736:7"
+    },
+    {
+      "line": 4395,
+      "text": "2026-10-23T14:41:12.1904266Z test at podcast/tools/post-close-trigger.test.mjs:1736:7"
+    },
+    {
+      "line": 4436,
+      "text": "2026-10-23T14:41:12.1914622Z test at podcast/tools/post-close-trigger.test.mjs:1736:7"
+    },
+    {
+      "line": 4475,
+      "text": "2026-10-23T14:41:12.1924207Z test at podcast/tools/post-close-trigger.test.mjs:1757:3"
+    },
+    {
+      "line": 4496,
+      "text": "2026-10-23T14:41:12.1927791Z test at podcast/tools/post-close-trigger.test.mjs:1770:1"
+    },
+    {
+      "line": 4517,
+      "text": "2026-10-23T14:41:12.1931639Z test at podcast/tools/post-close-trigger.test.mjs:1790:1"
+    },
+    {
+      "line": 4538,
+      "text": "2026-10-23T14:41:12.1935309Z test at podcast/tools/post-close-trigger.test.mjs:1808:1"
+    },
+    {
+      "line": 4559,
+      "text": "2026-10-23T14:41:12.1938889Z test at podcast/tools/post-close-trigger.test.mjs:1831:1"
+    },
+    {
+      "line": 4577,
+      "text": "2026-10-23T14:41:12.1942330Z test at podcast/tools/post-close-trigger.test.mjs:1846:1"
+    },
+    {
+      "line": 4600,
+      "text": "2026-10-23T14:41:12.1946152Z test at podcast/tools/post-close-trigger.test.mjs:1856:1"
+    },
+    {
+      "line": 4618,
+      "text": "2026-10-23T14:41:12.1949244Z test at podcast/tools/post-close-trigger.test.mjs:1874:1"
+    },
+    {
+      "line": 4639,
+      "text": "2026-10-23T14:41:12.1953042Z test at podcast/tools/post-close-trigger.test.mjs:1883:1"
+    },
+    {
+      "line": 4685,
+      "text": "2026-10-23T14:41:12.1962778Z test at podcast/tools/post-close-trigger.test.mjs:1922:1"
+    },
+    {
+      "line": 4707,
+      "text": "2026-10-23T14:41:12.1976902Z ##[error]Process completed with exit code 1."
+    }
+  ],
+  "reruns": 0,
+  "sourceChanges": 0,
+  "nativeAllowed": false,
+  "formal": false
+}

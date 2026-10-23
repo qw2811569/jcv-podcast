@@ -1,0 +1,76 @@
+{
+  "schema": "c14-root-readonly-failure-diagnoses-adoption/v1",
+  "at": "2026-10-23T15:19:16.679631+00:00",
+  "decision": "ACCEPT_READONLY_FAILURE_DIAGNOSIS_ONLY",
+  "sourceH": "f121923dbff2d12d067d3d3b47c8538159008307",
+  "sourceT": "c98f4b6ef34b0a10e0a631ca814743128884f951",
+  "verifiedArtifacts": [
+    {
+      "folder": "podcast/review/system-completion-2026-10-23/cloud/C14-friday-CI-failure-readonly-20261023",
+      "jobId": 120471084014,
+      "rowsVerified": 3,
+      "rows": [
+        {
+          "path": "REPORT.md",
+          "bytes": 8126,
+          "sha256": "c5626ba775ebaf8722ea36ae54b071621aa1619865497e76cea57bc0645c6f74"
+        },
+        {
+          "path": "diagnosis.json",
+          "bytes": 33771,
+          "sha256": "013387e8ae47d7a8e8a3bc213cbd9ddf6ee7495cdd14a75c2ade658445a75dca"
+        },
+        {
+          "path": "frozen-source-pointers.json",
+          "bytes": 9335,
+          "sha256": "2765b9c7b955148e84b97f95f38230e11f7a85bbf116061a9adcada5d6e7fb0f"
+        }
+      ],
+      "totalBytesIncludingManifest": 51874,
+      "capBytes": 65536,
+      "manifestSha256": "2153317b7a9e576eba205f59401461ff2a1e0cc6e9c2b44f6bf93f69cfbd280b"
+    },
+    {
+      "folder": "podcast/review/system-completion-2026-10-23/cloud/C14-operator-CI-failure-readonly-20261023",
+      "jobId": 120471105354,
+      "rowsVerified": 2,
+      "rows": [
+        {
+          "path": "REPORT.md",
+          "bytes": 8169,
+          "sha256": "f4acf92eab672e82034076dbf4043f644a8fd3ac2af22626c2def71a0a52e264"
+        },
+        {
+          "path": "diagnosis.json",
+          "bytes": 32836,
+          "sha256": "c82f1aa6ba03d99301c09da96ea0eb0048e0babc78ae626ec3900668c322e008"
+        }
+      ],
+      "totalBytesIncludingManifest": 41487,
+      "capBytes": 65536,
+      "manifestSha256": "2be3ddf62aea416aaffe0e1481776713821d31780fea6bb69db8de91f4bbbc77"
+    }
+  ],
+  "fridayAdoption": {
+    "nativeResult": "788 tests = 733 pass / 55 fail; zero skipped/cancelled/todo",
+    "directCause": "54 setup inputs violate the frozen closure/postclose contract; 1 isolated preview fixture omits two actual import dependencies.",
+    "unproven": "The 54 blocked downstream targets and full producer/live correctness remain unproven.",
+    "nextWorkOrder": "Four test/fixture paths only; no production validator/calendar/assertion weakening; NOT_DISPATCHED."
+  },
+  "operatorAdoption": {
+    "nativeResult": "56 methods, 10 failure reports and 6 errors; 11 methods affected and 45 reported ok.",
+    "directCause": "15 blocks are preempted by the actual production CI_M1_FAST_DRIFT gate; 1 historical API literal differs by the new skill step.",
+    "staticCounterfactual": "Excluding only the two added skill-step lines in memory reproduces the original protected M1 SHA. This is a static explanation, not a tested or accepted patch.",
+    "unproven": "Masked trust positive/negative branches, 14 later native suites and full tree witness were not executed.",
+    "nextWorkOrder": "One-workflow placement compatibility candidate only; keep original M1/native trust/historical API literals/assertions, required skill check and complete job contracts; NOT_DISPATCHED."
+  },
+  "furtherSourceFixes": 0,
+  "testsRerun": 0,
+  "furtherReviews": 0,
+  "I3Opened": false,
+  "sourceBranchMoved": false,
+  "acceptedCompleteCI": false,
+  "newSourceArchiveCreated": false,
+  "nativeAllowed": false,
+  "formal": false
+}

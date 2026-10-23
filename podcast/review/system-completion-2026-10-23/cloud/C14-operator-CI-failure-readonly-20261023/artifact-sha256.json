@@ -1,0 +1,18 @@
+{
+  "schema": "readonly-operator-CI-diagnosis-artifacts/v1",
+  "at": "2026-10-23T15:11:06.104148+00:00",
+  "files": [
+    {
+      "path": "REPORT.md",
+      "bytes": 8169,
+      "sha256": "f4acf92eab672e82034076dbf4043f644a8fd3ac2af22626c2def71a0a52e264"
+    },
+    {
+      "path": "diagnosis.json",
+      "bytes": 32836,
+      "sha256": "c82f1aa6ba03d99301c09da96ea0eb0048e0babc78ae626ec3900668c322e008"
+    }
+  ],
+  "manifest_excluded_from_own_hash": true,
+  "cap_bytes": 65536
+}

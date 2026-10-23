@@ -1,0 +1,14 @@
+{
+  "at": "2026-10-23T16:13:52.169618+00:00",
+  "paths": [
+    "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/web/one-time-setup.md",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/web/one-time-setup.md"
+  ],
+  "beforeSha256": "d27386225a146404f9799cb3c8b0fa91cc0a4123ba09fa89ff527998e4dc04c9",
+  "afterBytes": 902,
+  "afterSha256": "360d857851eb6a5d59271b28e80ffbdd097792f34533f396696b2e2ca9f750ce",
+  "casAllBeforeWrite": true,
+  "runtimeSourceChanged": false,
+  "accountConfiguredClaimed": false,
+  "sourceBranchCommittedOrMoved": false
+}

@@ -1,0 +1,28 @@
+{
+  "metadata": {
+    "command": [
+      "gh",
+      "api",
+      "repos/qw2811569/jcv-podcast/actions/jobs/120470060095"
+    ],
+    "startedAt": "2026-10-23T15:34:10.466581+00:00",
+    "completedAt": "2026-10-23T15:34:11.090620+00:00",
+    "exitCode": 0,
+    "bytes": 3126,
+    "sha256": "f5d223be67e5a3ae6f16cfbe43ce7891a018d2de7dc1b9a67a948c436336fc3c",
+    "stderrBytes": 0
+  },
+  "log": {
+    "command": [
+      "gh",
+      "api",
+      "repos/qw2811569/jcv-podcast/actions/jobs/120470060095/logs"
+    ],
+    "startedAt": "2026-10-23T15:34:10.467095+00:00",
+    "completedAt": "2026-10-23T15:34:14.763646+00:00",
+    "exitCode": 0,
+    "bytes": 3576786,
+    "sha256": "95cf8f37a1e57e0443e8a1158813c39530d3e6f77ad33cfd56a11af5948f57a9",
+    "stderrBytes": 0
+  }
+}

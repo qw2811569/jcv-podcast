@@ -1,0 +1,15 @@
+{
+  "schema": "frozen-source-metadata-size-preflight/v1",
+  "at": "2026-10-23T14:45:12.620050+00:00",
+  "head": "f121923dbff2d12d067d3d3b47c8538159008307",
+  "entries": 10962,
+  "uncompressed_bytes_from_git_metadata": 885096233,
+  "largest_blob_bytes": 16851596,
+  "git_metadata_bytes": 1597764,
+  "git_metadata_sha256": "7633c96f9857d66c4e600dcf8b586b4342e856ca4bee573a94e8a7aba9b30e85",
+  "free_bytes_on_planned_archive_volume": 26942361600,
+  "bounds_pass": true,
+  "archive_created": false,
+  "full_blob_SHA256_readback_performed": false,
+  "CI_accepted": false
+}

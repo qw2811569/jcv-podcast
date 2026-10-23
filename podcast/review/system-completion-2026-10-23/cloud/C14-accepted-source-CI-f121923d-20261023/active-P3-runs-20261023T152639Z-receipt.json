@@ -1,0 +1,21 @@
+{
+  "at": "2026-10-23T15:26:40.057942+00:00",
+  "argv": [
+    "gh",
+    "run",
+    "list",
+    "--repo",
+    "qw2811569/jcv-podcast",
+    "--status",
+    "in_progress",
+    "--limit",
+    "10",
+    "--json",
+    "databaseId,workflowName,event,headSha,status,conclusion,attempt,createdAt,updatedAt,url"
+  ],
+  "nativeExit": 0,
+  "bytes": 328,
+  "sha256": "05133671ad7648c2ae51444bc57ad90810a7aae199a35a8e7029d93a4ab71b41",
+  "stderrBytes": 0,
+  "scope": "One bounded current in_progress list for this P3 repository; no content from other tasks or other repositories. No ownership inferred from runner busy alone."
+}

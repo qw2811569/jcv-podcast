@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-23T16:01:45.929824+00:00",
+  "argv": [
+    "git",
+    "ls-remote",
+    "--heads",
+    "origin",
+    "refs/heads/claude/setup-guide-v4-cvehsm"
+  ],
+  "nativeExit": 0,
+  "stdoutBytes": 0,
+  "stdoutSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "nativeRefLines": [],
+  "refSource": "Exact branch from current authenticated native Claude session metadata, not guessed."
+}
