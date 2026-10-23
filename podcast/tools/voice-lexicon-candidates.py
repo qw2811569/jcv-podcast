@@ -8,6 +8,9 @@ python3 tools/voice-lexicon-candidates.py ep54
 
 詞的母體沿用 voice-lexicon-attribution.py 的 GROUPS/FIXED；不是自由新詞挖掘。
 所有歸屬是文字比對候選，不推定拒唸動機；ASR、訪談、廣告與改稿會影響結果。
+稿源走 attribution 的 build_corpus(include_staged=True)：draft.md 優先；沒有 draft 時
+只收同集 writing brief 指定、稿首集號相符的 cowork/staged/broadcast-script.md，
+且標成「目前 staged，非錄音當時原稿已證」。binding 綁了別的原件或 SHA 漂移即排除。
 """
 import argparse
 import hashlib
@@ -40,6 +43,24 @@ def fingerprint(path, root):
                 sha256=hashlib.sha256(data).hexdigest())
 
 
+STAGED = 'cowork/staged/broadcast-script.md'
+
+
+def staged_reasons(epdir, e, text):
+    """staged 只在同集 writing brief 指名、稿首集號不指向別集時才算可比稿。"""
+    brief = epdir / 'cowork/brief.writing.json'
+    if not brief.is_file():
+        return ['staged 無同集 cowork/brief.writing.json 輸出契約，不視為合法可比稿']
+    b = json.loads(brief.read_text(encoding='utf-8'))
+    if b.get('episode') != f'ep{e}' or (b.get('output_contract') or {}).get('staged_path') != f'ep{e}/{STAGED}':
+        return ['staged 的 writing brief 未指向本集 staged_path，不同集稿不比對']
+    head = next((line for line in text.splitlines() if line.strip()), '')
+    m = re.search(r'EP\.?\s*(\d+)', head, re.I)
+    if m and int(m.group(1)) != e:
+        return [f'staged 稿首標 EP{m.group(1)}，與 ep{e} 不符']
+    return []
+
+
 def clean(text):
     # 排除檔頭、內部標記與短影音標題；不拼接 cue，以免跨句造詞。
     return '\n'.join(line for line in attr.han(text).splitlines()
@@ -65,7 +86,8 @@ def metrics(episode, draft, transcript):
 
 
 def collect(root, episode, extra_terms=()):
-    pairs, excluded = attr.build_corpus(str(root))
+    # 受驗選擇沿用 Cowork-owned build_corpus；本檔只加同集／binding 驗證，不改其規則。
+    pairs, excluded = attr.build_corpus(str(root), include_staged=True)
     pairs = [p for p in pairs if p['ep'] <= episode]
     excluded = [dict(episode=f'ep{e}', reason=why) for e, why in excluded if e <= episode]
     usable, sources, texts, timeline = [], [], {}, []
@@ -75,11 +97,16 @@ def collect(root, episode, extra_terms=()):
         spath, tpath = Path(p['script']), Path(p['transcript'])
         # strict 解碼：壞 bytes 不准被靜默消失。
         draft, transcript = spath.read_text(encoding='utf-8'), tpath.read_text(encoding='utf-8')
-        source = dict(episode=f'ep{e}', script=fingerprint(spath, root),
-                      transcript=fingerprint(tpath, root), baseline='current_draft_unverified_at_recording')
-        reasons = []
+        kind = p['script_kind']
+        staged = kind == STAGED
+        source = dict(episode=f'ep{e}', script_kind=kind, script=fingerprint(spath, root),
+                      transcript=fingerprint(tpath, root),
+                      baseline='current_staged_unverified_at_recording' if staged
+                      else 'current_draft_unverified_at_recording')
+        reasons = staged_reasons(epdir, e, draft) if staged else []
         for filename in ('speakers.json', 'published-audio-source.json', 'recording-binding.json',
-                         'recording-corrections.md'):
+                         'recording-corrections.md', 'cowork/brief.writing.json',
+                         'cowork/recording-completed.json'):
             f = epdir / filename
             if f.exists():
                 source[filename] = fingerprint(f, root)
@@ -90,16 +117,27 @@ def collect(root, episode, extra_terms=()):
         binding = epdir / 'recording-binding.json'
         if binding.exists():
             b = json.loads(binding.read_text(encoding='utf-8'))
-            target = next((x for x in b.get('targets', []) if x.get('rel') in
-                           ('draft.md', f'ep{e}/draft.md')), None)
-            if target and target.get('sha256') == source['script']['sha256']:
-                source['baseline'] = 'matches_recording_binding_draft'
-            elif target:
-                reasons.append('current draft 與錄音 binding 不同，禁止用錄後改稿判拒唸')
+            rels = {x.get('rel'): x for x in b.get('targets', [])}
+            mine = rels.get(kind) or rels.get(f'ep{e}/{kind}')
+            other = None if staged else (rels.get(STAGED) or rels.get(f'ep{e}/{STAGED}'))
+            if staged and not mine:
+                other = rels.get('draft.md') or rels.get(f'ep{e}/draft.md')
+            if mine and mine.get('sha256') == source['script']['sha256']:
+                source['baseline'] = 'matches_recording_binding_' + ('staged' if staged else 'draft')
+            elif mine:
+                reasons.append(f'current {kind} 與錄音 binding 不同，禁止用錄後改稿判拒唸')
+            elif other:
+                # 綁定的原件已缺：回 GAP，不拿另一份稿自動重綁。
+                reasons.append(f'錄音 binding 綁定 {other.get("rel")}，該原件不是本次選用稿；不自動重綁')
+            else:
+                source['binding_note'] = 'recording-binding 未綁任何稿，只能證明目前稿錄差異'
         if not svd.han(clean(draft)) or not svd.han(clean(transcript)):
             reasons.append('空白稿或空白實錄')
         source['limitations'] = ['ASR 未由本工具音聽複核；缺字不代表拒唸',
                                  '無 binding 的歷史稿只證明當前稿錄差異']
+        if staged and not source['baseline'].startswith('matches_'):
+            source['limitations'].append('稿源為目前 cowork/staged/broadcast-script.md；'
+                                         'staged 存在不證明是錄音當時原稿，候選需 Cowork 對原件審核')
         dh, sh = len(svd.han(clean(draft))), len(svd.han(clean(transcript)))
         source['transcript_to_script_han_ratio'] = round(sh / dh, 4) if dh else None
         if dh and sh < dh / 2:
@@ -113,11 +151,14 @@ def collect(root, episode, extra_terms=()):
             continue
         usable.append(p)
         texts[e] = (clean(draft), clean(transcript))
+        limited = staged and not source['baseline'].startswith('matches_')
         # 保留與既有 CLI 相同的 raw 數值供重現；清洗版才供跨集追蹤。
-        timeline.append(dict(status='CANDIDATE_ONLY', **metrics(e, draft, transcript),
+        timeline.append(dict(status='CANDIDATE_ONLY', script_kind=kind, source_limited=limited,
+            **metrics(e, draft, transcript),
             comparison_basis='cleaned_metrics; raw fields retained for legacy CLI reproduction',
             cleaned_metrics=metrics(e, clean(draft), clean(svd.body(transcript)))))
 
+    limited_eps = {r['episode'] for r in timeline if r.get('source_limited')}
     words = list(dict.fromkeys([w for ws in attr.GROUPS.values() for w in ws] + attr.FIXED + list(extra_terms)))
     candidates, filtered = [], []
     for word in words:
@@ -129,7 +170,8 @@ def collect(root, episode, extra_terms=()):
             if dn or sn:
                 def excerpt(t):
                     return next((line.strip() for line in t.splitlines() if word in line), None)
-                evidence.append(dict(episode=f'ep{e}', script_count=dn, transcript_count=sn,
+                evidence.append(dict(episode=f'ep{e}', source_limited=f'ep{e}' in limited_eps,
+                    script_count=dn, transcript_count=sn,
                     script_excerpt=excerpt(d), transcript_excerpt=excerpt(s)))
         d_eps = [x['episode'] for x in evidence if x['script_count']]
         s_eps = [x['episode'] for x in evidence if x['transcript_count'] and not x['script_count']]
@@ -153,12 +195,20 @@ def collect(root, episode, extra_terms=()):
         row = dict(word=word, kind=kind, script_episodes=d_eps, spontaneous_episodes=s_eps,
                    script_total=dn, transcript_total=sn, evidence=evidence)
         if kind:
-            candidates.append(dict(**row, approval='pending', auto_promote=False))
+            candidates.append(dict(**row, approval='pending', auto_promote=False,
+                                   source_limited=any(x['source_limited'] for x in evidence)))
         else:
             filtered.append(dict(**row, filtered_reasons=reasons))
     target_ok = any(p['ep'] == episode for p in usable)
+    target_why = next((x['reason'] for x in excluded if x['episode'] == f'ep{episode}'), None)
     return dict(schema='voice-lexicon-candidates/1', episode=f'ep{episode}',
                 status='CANDIDATES_READY' if target_ok else 'GAP',
+                gap_reason=None if target_ok else (target_why or '本集未進 eligible 母體'),
+                maintenance=dict(source_selection='voice-lexicon-attribution.build_corpus(include_staged=True)＋同集 brief／稿首集號／recording-binding 驗證',
+                    staged_source_limited_episodes=sorted(limited_eps, key=lambda x: int(x[2:])),
+                    candidate_status='CANDIDATE_ONLY', approval='pending_cowork_review',
+                    writes=['data/voice-lexicon-candidates/ep<N>.json'],
+                    not_written=['voice-lexicon-奎叔.md', '稿件', '逐字稿', 'gate／禁語']),
                 auto_promote=False, gate_changes=False,
                 policy=dict(refusal='script_distinct_episodes >= 3 AND transcript_total == 0',
                     own_word='script_total == 0 AND spontaneous_distinct_episodes >= 3',
