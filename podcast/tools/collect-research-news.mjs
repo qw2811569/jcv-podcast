@@ -29,6 +29,76 @@ const AGGREGATOR_LINK_HOSTS = new Set(['news.google.com'])
 // Whitelisting a host is a source-policy decision (we trust the publisher to run a real
 // newsroom), not a claim that any given headline/description is verified fact.
 const USE_POLICY_UNVERIFIED = 'whitelisted_source_media_claim_unverified'
+const MANIFEST_VERSION = 'research-news/v1'
+const URL_NORMALIZATION_POLICY = 'remove_fragment_and_explicit_tracking_params/v1'
+const EVENT_HINT_POLICY = 'heuristic_exact_normalized_title_same_publication_day/v1'
+const TRACKING_QUERY_KEYS = new Set(['fbclid', 'gclid'])
+
+// This is deliberately not a general URL "cleaner". Functional query parameters,
+// their values/order, and path casing remain part of article identity. No redirect is
+// followed and no additional request is made.
+function canonicalArticleUrl(rawLink) {
+  const parsed = new URL(rawLink)
+  parsed.hash = ''
+  for (const key of [...parsed.searchParams.keys()]) {
+    const lower = key.toLowerCase()
+    if (lower.startsWith('utm_') || TRACKING_QUERY_KEYS.has(lower)) parsed.searchParams.delete(key)
+  }
+  return parsed.toString()
+}
+
+function stableId(prefix, value) {
+  return `${prefix}_${crypto.createHash('sha256').update(value).digest('hex').slice(0, 16)}`
+}
+
+function normalizedEventTitle(title) {
+  return String(title || '').normalize('NFKC').toLocaleLowerCase('zh-TW').replace(/[\p{P}\p{S}\s]+/gu, '')
+}
+
+function organizeArticles(rawArticles) {
+  const byCanonical = new Map()
+  for (const article of rawArticles) {
+    const canonicalUrl = canonicalArticleUrl(article.link)
+    const variant = { ...article, canonical_url: canonicalUrl }
+    const group = byCanonical.get(canonicalUrl) || []
+    group.push(variant)
+    byCanonical.set(canonicalUrl, group)
+  }
+
+  const articles = [...byCanonical.entries()].map(([canonicalUrl, variants]) => ({
+    ...variants[0],
+    article_id: stableId('article', canonicalUrl),
+    canonical_url: canonicalUrl,
+    variants,
+  }))
+
+  const possibleEvents = new Map()
+  for (const article of articles) {
+    const titleKey = normalizedEventTitle(article.title)
+    // publication_date_label is already rendered in the editorial Asia/Taipei day;
+    // using the ISO UTC prefix would split same-evening local reports at midnight UTC.
+    const publicationDay = article.publication_date_label?.slice(0, 10)
+    if (!titleKey || !publicationDay) continue
+    const key = `${publicationDay}\n${titleKey}`
+    const group = possibleEvents.get(key) || []
+    group.push(article)
+    possibleEvents.set(key, group)
+  }
+  const eventHints = [...possibleEvents.entries()]
+    .filter(([, group]) => group.length > 1)
+    .map(([key, group]) => ({
+      event_hint_id: stableId('event_hint', key),
+      classification: 'possible_same_event',
+      method: 'heuristic_exact_normalized_title_same_publication_day',
+      article_ids: group.map((article) => article.article_id),
+      canonical_urls: group.map((article) => article.canonical_url),
+      sources: [...new Set(group.flatMap((article) => article.variants.map((variant) => variant.source)))],
+      evidence_independence: 'unknown_unverified',
+      requires_original_review: true,
+      caution: 'Heuristic hint only; RSS title/description are not full text and reposts are not independent evidence.',
+    }))
+  return { articles, eventHints }
+}
 
 function taipeiDayKey(date) {
   return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(date)
@@ -321,7 +391,10 @@ export async function collectResearchNews({
       JSON.stringify({
         episodeArg,
         asOfDate,
-    window_coverage_policy: 3,
+        window_coverage_policy: 3,
+        manifest_version: MANIFEST_VERSION,
+        url_normalization_policy: URL_NORMALIZATION_POLICY,
+        event_hint_policy: EVENT_HINT_POLICY,
         selectionContext,
         stockIds: normalizedStockIds,
         // publisher/kind matter, not just url: relabeling a source (e.g. flipping
@@ -354,6 +427,7 @@ export async function collectResearchNews({
       // the next call should get a bounded retry at the failed source(s), not a frozen stale
       // partial. Only a fully-complete prior fetch is eligible for cache reuse.
       prior.complete === true &&
+      prior.version === MANIFEST_VERSION &&
       prior.request_fingerprint === fingerprint &&
       Array.isArray(prior.source_receipts) &&
       prior.source_receipts.length > 0 &&
@@ -411,6 +485,7 @@ export async function collectResearchNews({
       const relatedStockIds = relatedStockIdsFor(text, normalizedStockIds)
       const base = {
         source: item.source || publisher,
+        publisher,
         title: item.title,
         description: item.description,
         publication_date_raw: rawPubDate,
@@ -468,17 +543,12 @@ export async function collectResearchNews({
     })
   }
 
-  const dedupedArticles = []
-  const seenLinks = new Set()
-  for (const article of articles) {
-    const key = article.link.trim()
-    if (seenLinks.has(key)) continue
-    seenLinks.add(key)
-    dedupedArticles.push(article)
-  }
+  const organized = organizeArticles(articles)
 
   const manifest = {
-    version: 'research-news/v1',
+    version: MANIFEST_VERSION,
+    url_normalization_policy: URL_NORMALIZATION_POLICY,
+    event_hint_policy: EVENT_HINT_POLICY,
     episode: episodeArg,
     as_of_date: asOfDate,
     as_of_date_label: dateLabel(new Date(`${asOfDate}T12:00:00+08:00`)),
@@ -489,7 +559,8 @@ export async function collectResearchNews({
     selection_context: selectionContext,
     stock_ids: normalizedStockIds,
     coverage,
-    articles: dedupedArticles,
+    articles: organized.articles,
+    event_hints: organized.eventHints,
     quarantine,
     source_receipts: receipts,
     gaps,
@@ -498,7 +569,7 @@ export async function collectResearchNews({
     // up with anything Cowork can actually use" — a fully-quarantined feed is complete:true
     // but must not be mistaken for a legitimate zero-news day.
     complete: coverage.every((c) => c.status !== 'failed'),
-    usable_article_count: dedupedArticles.length,
+    usable_article_count: organized.articles.length,
     has_data_quality_gap: coverage.some((c) => c.all_quarantined === true),
   }
   const manifestBytes = Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`)

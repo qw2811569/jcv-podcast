@@ -1,0 +1,81 @@
+diff --git a/podcast/tools/collect-research-news.mjs b/podcast/tools/collect-research-news.mjs
+--- a/podcast/tools/collect-research-news.mjs
++++ b/podcast/tools/collect-research-news.mjs
+@@ -29,8 +29,9 @@
+ // Whitelisting a host is a source-policy decision (we trust the publisher to run a real
+ // newsroom), not a claim that any given headline/description is verified fact.
+ const USE_POLICY_UNVERIFIED = 'whitelisted_source_media_claim_unverified'
+-const MANIFEST_VERSION = 'research-news/v2'
++const MANIFEST_VERSION = 'research-news/v1'
+ const URL_NORMALIZATION_POLICY = 'remove_fragment_and_explicit_tracking_params/v1'
++const EVENT_HINT_POLICY = 'heuristic_exact_normalized_title_same_publication_day/v1'
+ const TRACKING_QUERY_KEYS = new Set(['fbclid', 'gclid'])
+ 
+ // This is deliberately not a general URL "cleaner". Functional query parameters,
+@@ -393,6 +394,7 @@
+         window_coverage_policy: 3,
+         manifest_version: MANIFEST_VERSION,
+         url_normalization_policy: URL_NORMALIZATION_POLICY,
++        event_hint_policy: EVENT_HINT_POLICY,
+         selectionContext,
+         stockIds: normalizedStockIds,
+         // publisher/kind matter, not just url: relabeling a source (e.g. flipping
+@@ -546,6 +548,7 @@
+   const manifest = {
+     version: MANIFEST_VERSION,
+     url_normalization_policy: URL_NORMALIZATION_POLICY,
++    event_hint_policy: EVENT_HINT_POLICY,
+     episode: episodeArg,
+     as_of_date: asOfDate,
+     as_of_date_label: dateLabel(new Date(`${asOfDate}T12:00:00+08:00`)),
+diff --git a/podcast/tools/collect-research-news.test.mjs b/podcast/tools/collect-research-news.test.mjs
+--- a/podcast/tools/collect-research-news.test.mjs
++++ b/podcast/tools/collect-research-news.test.mjs
+@@ -5,6 +5,8 @@
+ import path from 'node:path'
+ import test from 'node:test'
+ import { collectResearchNews } from './collect-research-news.mjs'
++import { buildCoworkBrief } from './build-cowork-brief.mjs'
++import { researchFridayFixture } from './testlib/research-card-integration-fixture.mjs'
+ 
+ function mkroot(t) {
+   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cowork-news-test-'))
+@@ -163,7 +165,9 @@
+     fetchedAt: '2026-09-04T10:00:00.000Z',
+     fetchImpl: feedFetch({ 'feeds.feedburner.com': xmlA, 'money.udn.com': xmlB }),
+   })
+-  assert.equal(result.manifest.version, 'research-news/v2')
++  assert.equal(result.manifest.version, 'research-news/v1')
++  assert.equal(result.manifest.url_normalization_policy, 'remove_fragment_and_explicit_tracking_params/v1')
++  assert.equal(result.manifest.event_hint_policy, 'heuristic_exact_normalized_title_same_publication_day/v1')
+   assert.equal(result.manifest.articles.length, 1)
+   const article = result.manifest.articles[0]
+   assert.equal(article.canonical_url, canonical)
+@@ -213,6 +217,27 @@
+   assert.equal(result.manifest.event_hints.length, 0)
+ })
+ 
++test('news producer 的 additive 整理仍可由真 brief consumer 綁定原件，舊 envelope 漂移會拒絕', async (t) => {
++  const fixture = researchFridayFixture(t)
++  const xml = rssFeed([
++    { title: '晶片廠宣布新廠量產', link: 'https://a.example/news/100?utm_source=rss', description: '預計本季量產', pubDate: 'Fri, 02 Oct 2026 05:00:00 +0800' },
++  ])
++  const result = await collectResearchNews({
++    podcastRoot: fixture.root, episodeArg: fixture.episodeArg, asOfDate: '2026-10-02', fetchedAt: '2026-10-02T10:00:00.000Z',
++    fetchImpl: feedFetch({ 'feeds.feedburner.com': xml }),
++  })
++  const options = { podcastDir: fixture.root, episodeArg: fixture.episodeArg, phase: 'research', dailyAnalysis: fixture.daily }
++  const brief = buildCoworkBrief(options)
++  const bound = brief.required_inputs.find(ref => ref.role === 'research_news')
++  assert.equal(bound.path, result.manifestPath)
++  assert.equal(bound.sha256, crypto.createHash('sha256').update(fs.readFileSync(path.join(fixture.root, result.manifestPath))).digest('hex'))
++  for (const raw of result.manifest.source_receipts) assert.ok(brief.required_inputs.some(ref => ref.path === raw.path && ref.sha256 === raw.sha256))
++  assert.equal(result.manifest.version, 'research-news/v1')
++  const file = path.join(fixture.root, result.manifestPath)
++  fs.writeFileSync(file, JSON.stringify({ ...result.manifest, version: 'research-news/v2' }))
++  assert.throws(() => buildCoworkBrief(options), /research_news 必須是本集當期/u)
++})
++
+ test('未來日期與逾14天排除；日期解析失敗進 quarantine 不當現行事實', async (t) => {
+   const root = mkroot(t)
+   const xml = rssFeed([

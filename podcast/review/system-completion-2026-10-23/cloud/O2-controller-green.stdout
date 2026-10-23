@@ -1,0 +1,43 @@
+✔ future plus malformed-date mix still declares empty-window gap (122.437159ms)
+✔ 解析 CDATA／描述／連結，忠實保留來源；比對 stockIds 命中 (54.728385ms)
+✔ description 缺席時是 null，不是空字串或編造 (17.130158ms)
+✔ 不在 allowlist 的來源直接拒絕（不發任何請求）；預設固定來源正常通過 (11.252896ms)
+✔ 非 HTTPS 來源直接拒絕 (2.66823ms)
+✔ Google News 連結一律標 aggregator，不論設定的 kind (15.893983ms)
+✔ tracking／fragment 變體共用 canonical identity，但每個原鏈、矛盾版本與 raw receipt 都可追溯 (30.42082ms)
+✔ 不同 publisher 的同標題轉載只給 heuristic event hint，保留文章且不宣稱獨立雙證 (20.142619ms)
+✔ functional query、path 大小寫與同公司同日不同事件不被合併或提示 (11.259084ms)
+✔ news producer 的 additive 整理仍可由真 brief consumer 綁定原件，舊 envelope 漂移會拒絕 (602.690734ms)
+✔ 未來日期與逾14天排除；日期解析失敗進 quarantine 不當現行事實 (9.217073ms)
+✔ retro_collected 依實際抓取日 vs asOfDate 判定 (21.197269ms)
+✔ 歷史窗全被滾動 RSS 淘汰要標供料缺口，真空與部分有效分開 (22.872331ms)
+✔ 抓取失敗與合法零筆分開記錄；全部失敗不冒充完整 (5.440176ms)
+✔ 非 RSS 回應（HTML/亂碼）視為失敗，不當空結果 (5.178063ms)
+✔ 重試上限2次；超過大小上限視為失敗但不無限重試 (24.618407ms)
+✔ raw 檔案 sha256／bytes 與 receipt 完全相符 (7.161415ms)
+✔ 60 分鐘內同指紋重跑吃快取（保留原 retrieved_at）；raw 檔遭竄改強制重抓 (36.607715ms)
+✔ 超過 60 分鐘 TTL，即使指紋不變也強制重抓 (33.486108ms)
+✔ raw 輸出路徑撞到既有 symlink 直接拒絕，不覆寫 (2.527151ms)
+✔ 輸入格式錯誤直接拒絕，不猜測補正 (1.235016ms)
+✔ asOfDate 格式對但日曆上不存在（2026-02-30）直接拒絕 (1.127031ms)
+✔ fetchedAt 未傳時用真正 now，不誤判成格式錯誤 (5.620585ms)
+✔ 截斷的 RSS（缺結尾標籤）視為失敗，不當完整同缺筆 (5.138113ms)
+✔ 全部日期壞掉時仍是 complete:true，但標記 data quality gap，不冒充有新聞 (8.937504ms)
+✔ 合法零筆（來源正常回應但沒有任何項目）不誤標 data quality gap (6.483703ms)
+✔ 文章列印 publication_date_label（YYYY-MM-DD(星期)） (6.522978ms)
+✔ javascript: 連結與帶帳密的連結被排除，不標成 original_article (8.000082ms)
+✔ fingerprint 納入 publisher/kind：只改標籤也要讓快取失效 (12.611685ms)
+✔ 一源失敗的 partial manifest 在 60 分鐘內不吃快取，來源恢復要能重抓到 (14.174424ms)
+✔ 既有 manifest 的 retrieved_at 壞掉時不炸 RangeError，直接視為需要重抓 (8.380895ms)
+✔ brief 已綁定 research-news 後，晚到的 collector 不得覆寫 manifest (12.317717ms)
+✔ podcastRoot 本身是 symlink 時拒絕寫入 (2.147259ms)
+✔ manifest 路徑的 parent 被換成 symlink 時拒絕讀取，不當作不存在也不炸掉 (1.983517ms)
+✔ 第一次抓取後把 data/raw 換成 symlink（內容 byte-identical 的誘餌），快取不能只驗 leaf 就被騙過 (10.521592ms)
+ℹ tests 35
+ℹ suites 0
+ℹ pass 35
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1531.493231

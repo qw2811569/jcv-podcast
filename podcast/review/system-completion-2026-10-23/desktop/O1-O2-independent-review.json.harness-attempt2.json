@@ -1,0 +1,384 @@
+{
+  "schema": "o1-o2-independent-review/v1",
+  "at": "2026-10-23T05:05:52.751Z",
+  "reviewer": "/root/desktop_contract",
+  "execution": {
+    "argv": [
+      "node",
+      "/tmp/o1-o2-independent-review-20261023.mjs"
+    ],
+    "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+    "node": "v24.13.1",
+    "real_consumers": [
+      "runDeadline",
+      "buildCoworkBrief"
+    ],
+    "real_producer": "collectResearchNews",
+    "network_calls": 0,
+    "external_model_calls": 0,
+    "full_ci_run": false,
+    "formal": false,
+    "native_desktop": false,
+    "phone": false,
+    "temporary_fixture_roots": [
+      "/tmp/o1-independent-QPCMUg",
+      "/tmp/o1-independent-IMFexJ",
+      "/tmp/o1-independent-Yd6day"
+    ],
+    "probe_script": {
+      "path": "/tmp/o1-o2-independent-review-20261023.mjs",
+      "bytes": 17081,
+      "sha256": "53f6a311dd44f1f7747280966c453ebfa46123c4d6ebc173d4ac3a282b319722"
+    }
+  },
+  "harness_startup_notes": [
+    {
+      "attempt": 1,
+      "exit": 1,
+      "before_any_probe": true,
+      "error": "ENOENT: O2-controller-red.json does not exist; corrected evidence path to the actual sealed O2-controller-red.stderr. No product behavior was tested in that attempt."
+    }
+  ],
+  "verdicts": {
+    "O1": "ACCEPT_NARROW",
+    "O2": "REJECT"
+  },
+  "source_manifest": {
+    "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/integration-source-manifest.json",
+    "bytes": 4237,
+    "sha256": "6b2268429c8a600add69150c76dbe5414149d4b9b10b391ee839a637437318e5"
+  },
+  "reviewed_source_before": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/podcast-recording-deadline.mjs",
+      "bytes": 24443,
+      "sha256": "41b294b476cd675b5afcdf36e9ac6d782b63080438f100a91c03ea8dc5ccb460"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/podcast-recording-deadline.test.mjs",
+      "bytes": 44373,
+      "sha256": "bd9f02f5247d4d277aee647341542d75c181700307c19eeeb775a4bbfb074faa"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/collect-research-news.mjs",
+      "bytes": 25388,
+      "sha256": "968a36a66c25bb5eb8a1f25ed24d676f4a512b98740d18123aafcb92955f3636"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/collect-research-news.test.mjs",
+      "bytes": 34219,
+      "sha256": "a267e91f7336afcba38f8d51df9ec2e1504fb7381e0a9ed4688179f8cac88cfd"
+    }
+  ],
+  "reviewed_source_after": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/podcast-recording-deadline.mjs",
+      "bytes": 24443,
+      "sha256": "41b294b476cd675b5afcdf36e9ac6d782b63080438f100a91c03ea8dc5ccb460"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/podcast-recording-deadline.test.mjs",
+      "bytes": 44373,
+      "sha256": "bd9f02f5247d4d277aee647341542d75c181700307c19eeeb775a4bbfb074faa"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/collect-research-news.mjs",
+      "bytes": 25388,
+      "sha256": "968a36a66c25bb5eb8a1f25ed24d676f4a512b98740d18123aafcb92955f3636"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/collect-research-news.test.mjs",
+      "bytes": 34219,
+      "sha256": "a267e91f7336afcba38f8d51df9ec2e1504fb7381e0a9ed4688179f8cac88cfd"
+    }
+  ],
+  "C07_before": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.mjs",
+      "bytes": 11959,
+      "sha256": "cbb4a18a17fcf53da7e74c4c419b3722d3e2ad304cd1299dbfab6b42d61d08b3"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/lib/production-cost-evidence.mjs",
+      "bytes": 13144,
+      "sha256": "7b8138fbea69af0aa0bfbcbe9913d98f7d2a81f9c08b8992b90719c416671f2c"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.test.mjs",
+      "bytes": 16334,
+      "sha256": "0a05d243dc68bde43df95b20de0ac103f18ac46d3e6ec7d644a15b1c1d1cf17f"
+    }
+  ],
+  "C07_after": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.mjs",
+      "bytes": 11959,
+      "sha256": "cbb4a18a17fcf53da7e74c4c419b3722d3e2ad304cd1299dbfab6b42d61d08b3"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/lib/production-cost-evidence.mjs",
+      "bytes": 13144,
+      "sha256": "7b8138fbea69af0aa0bfbcbe9913d98f7d2a81f9c08b8992b90719c416671f2c"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.test.mjs",
+      "bytes": 16334,
+      "sha256": "0a05d243dc68bde43df95b20de0ac103f18ac46d3e6ec7d644a15b1c1d1cf17f"
+    }
+  ],
+  "C07_unchanged": true,
+  "original_RED_and_sealed_evidence_before": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O1-controller-red-with-workspace.stdout",
+      "bytes": 983,
+      "sha256": "5996b18ddea09b2bf1e54167aac1bea9552b88334aa0222a598301a25f901aad"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O1-controller-red-with-workspace.json",
+      "bytes": 644,
+      "sha256": "2b04b698c5c2189a2d69806eb6bd2a86fca0f1f10c8dfc84766642cd1da4cf30"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O2-controller-red.stdout",
+      "bytes": 1351,
+      "sha256": "f18d856563f63c508b1ddf00d314b92f3fca1fb2df994429481b248035acf924"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O2-controller-red.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O1-controller-final.stdout",
+      "bytes": 4346,
+      "sha256": "50e37a16288bae0f9fb3d6cd1487289c9da673c13e1c908cc01026f1ee7a6af7"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O2-controller-final.stdout",
+      "bytes": 3345,
+      "sha256": "561932ea36a6a7407b4d3cfdb7f33f3000c3104865a973a01cae1068104b7fcc"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/controller-final-receipts.json",
+      "bytes": 1386,
+      "sha256": "2210f673becf6516fed2a658d6bb5953d69c1987281596ad3009402466e29a0f"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O1-deadline-source-review.md",
+      "bytes": 2816,
+      "sha256": "53500a9cee602b099cc198cd34445f0bba52b7f5d111a582a7f7dd94f5fe6b74"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O2-news-source-review.md",
+      "bytes": 2674,
+      "sha256": "0d7e65c79ee5367e6f38c1280b86af4329d68ee73dc8b12e87b4124f888cb37b"
+    }
+  ],
+  "original_RED_and_sealed_evidence_after": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O1-controller-red-with-workspace.stdout",
+      "bytes": 983,
+      "sha256": "5996b18ddea09b2bf1e54167aac1bea9552b88334aa0222a598301a25f901aad"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O1-controller-red-with-workspace.json",
+      "bytes": 644,
+      "sha256": "2b04b698c5c2189a2d69806eb6bd2a86fca0f1f10c8dfc84766642cd1da4cf30"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O2-controller-red.stdout",
+      "bytes": 1351,
+      "sha256": "f18d856563f63c508b1ddf00d314b92f3fca1fb2df994429481b248035acf924"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O2-controller-red.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O1-controller-final.stdout",
+      "bytes": 4346,
+      "sha256": "50e37a16288bae0f9fb3d6cd1487289c9da673c13e1c908cc01026f1ee7a6af7"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O2-controller-final.stdout",
+      "bytes": 3345,
+      "sha256": "561932ea36a6a7407b4d3cfdb7f33f3000c3104865a973a01cae1068104b7fcc"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/controller-final-receipts.json",
+      "bytes": 1386,
+      "sha256": "2210f673becf6516fed2a658d6bb5953d69c1987281596ad3009402466e29a0f"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O1-deadline-source-review.md",
+      "bytes": 2816,
+      "sha256": "53500a9cee602b099cc198cd34445f0bba52b7f5d111a582a7f7dd94f5fe6b74"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O2-news-source-review.md",
+      "bytes": 2674,
+      "sha256": "0d7e65c79ee5367e6f38c1280b86af4329d68ee73dc8b12e87b4124f888cb37b"
+    }
+  ],
+  "original_RED_unchanged": true,
+  "graph": {
+    "project": "jcv-podcast-temp-review",
+    "generation": "2026-10-07T03:37:38Z",
+    "paths_status": "excluded",
+    "scope": "podcast/tools",
+    "source_fallback": true
+  },
+  "probes": [
+    {
+      "id": "O1-N1-MARKER_WITHOUT_AUDIO_OR_PREARM",
+      "outcome": "PASS",
+      "subcases": [
+        {
+          "kind": "malformed-owner-marker",
+          "fixture_episode": "ep66",
+          "registry_status": "published",
+          "result": {
+            "episode": "ep66",
+            "model_calls": 0,
+            "read_only": true,
+            "recordingReady": false,
+            "status": "RECORDED_PROTECTED",
+            "reason": "EXISTING_RECORDING_STOP_PRECEDENCE",
+            "recording_marker": "ep66/cowork/recording-completed.json"
+          },
+          "called_dependencies": [],
+          "audio_binding_present": false,
+          "prearm_present": false,
+          "prior_receipt_unchanged": true,
+          "owner_marker_unchanged": true
+        },
+        {
+          "kind": "dangling-owner-marker",
+          "fixture_episode": "ep66",
+          "registry_status": "published",
+          "result": {
+            "episode": "ep66",
+            "model_calls": 0,
+            "read_only": true,
+            "recordingReady": false,
+            "status": "RECORDED_PROTECTED",
+            "reason": "EXISTING_RECORDING_STOP_PRECEDENCE",
+            "recording_marker": "ep66/cowork/recording-completed.json"
+          },
+          "called_dependencies": [],
+          "audio_binding_present": false,
+          "prearm_present": false,
+          "prior_receipt_unchanged": true,
+          "owner_marker_unchanged": true
+        }
+      ],
+      "limit": "Generic recording-stop only; no EP66 comparison flow is claimed."
+    },
+    {
+      "id": "O1-N2-ORDINARY_LANE_AND_TWO_ATTEMPT_CAP",
+      "outcome": "PASS",
+      "normal_result": {
+        "status": "NORMAL_LANE_READY",
+        "episode": "ep66"
+      },
+      "fallback_ticks": [
+        {
+          "result": {
+            "episode": "ep66",
+            "model_exit": 1,
+            "biaotai_preview_rc": "FIXTURE_PREVIEW",
+            "missing_materials": [
+              "audience-and-tone.md",
+              "voice-profile-奎叔.md",
+              "ep-planning-checklist.md",
+              "ep66/cowork/brief.research.json",
+              "ep66/cowork/shared-research.json",
+              "ep66/editorial-intake-sources/postclose/market-pack.postclose.json",
+              "ep66/editorial-intake-sources/postclose/sector-board.postclose.json",
+              "ep66/holdings-source.md",
+              "ep66/verdicts.computed.json"
+            ],
+            "status": "FALLBACK_FAILED",
+            "draft": null,
+            "reason": "model exit 1"
+          },
+          "receipt": {
+            "attempts": 1,
+            "checked_at": "2026-10-23T10:15:00.000Z",
+            "status": "FALLBACK_FAILED",
+            "reason": "model exit 1",
+            "draft_sha256": null
+          }
+        },
+        {
+          "result": {
+            "episode": "ep66",
+            "model_exit": 1,
+            "biaotai_preview_rc": "FIXTURE_PREVIEW",
+            "missing_materials": [
+              "audience-and-tone.md",
+              "voice-profile-奎叔.md",
+              "ep-planning-checklist.md",
+              "ep66/cowork/brief.research.json",
+              "ep66/cowork/shared-research.json",
+              "ep66/editorial-intake-sources/postclose/market-pack.postclose.json",
+              "ep66/editorial-intake-sources/postclose/sector-board.postclose.json",
+              "ep66/holdings-source.md",
+              "ep66/verdicts.computed.json"
+            ],
+            "status": "FALLBACK_FAILED",
+            "draft": null,
+            "reason": "model exit 1"
+          },
+          "receipt": {
+            "attempts": 2,
+            "checked_at": "2026-10-23T10:15:00.000Z",
+            "status": "FALLBACK_FAILED",
+            "reason": "model exit 1",
+            "draft_sha256": null
+          }
+        },
+        {
+          "result": {
+            "status": "FALLBACK_ATTEMPTS_EXHAUSTED",
+            "episode": "ep66",
+            "attempts": 2,
+            "reason": "model exit 1"
+          },
+          "receipt": {
+            "attempts": 2,
+            "checked_at": "2026-10-23T10:15:00.000Z",
+            "status": "FALLBACK_FAILED",
+            "reason": "model exit 1",
+            "draft_sha256": null
+          }
+        }
+      ],
+      "calls": {
+        "model_spy": 2,
+        "acquire": 2,
+        "release": 2,
+        "preview": 2,
+        "inputs": 2
+      },
+      "external_model_calls": 0,
+      "dependency_note": "Real runDeadline and receipt writer; only readiness/guard/preview/input/model dependencies are local spies. Failure returns deliberately avoid any model or full checker invocation."
+    },
+    {
+      "id": "O2-N1-TRACKING_VARIANTS_AND_DISTINCT_COMPANY_EVENTS",
+      "outcome": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/docs/podcast/tracking-universe.md'）\n\n\n1 !== 0\n\n    at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/testlib/research-card-integration-fixture.mjs:97:10)\n    at researchFridayFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/testlib/research-card-integration-fixture.mjs:250:3)\n    at newsFixture (file:///tmp/o1-o2-independent-review-20261023.mjs:121:19)\n    at file:///tmp/o1-o2-independent-review-20261023.mjs:147:19\n    at probe (file:///tmp/o1-o2-independent-review-20261023.mjs:52:54)\n    at file:///tmp/o1-o2-independent-review-20261023.mjs:146:7"
+    },
+    {
+      "id": "O2-N2-HEURISTIC_NOT_INDEPENDENT_PROOF_AND_V1_RAW_BINDING",
+      "outcome": "FAIL",
+      "error": "AssertionError [ERR_ASSERTION]: TRACKING_UNIVERSE_SNAPSHOT_BLOCKED tracking universe canonical source 缺檔：/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/docs/podcast/tracking-universe.md（ENOENT: no such file or directory, lstat '/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/docs/podcast/tracking-universe.md'）\n\n\n1 !== 0\n\n    at writeTrackingSnapshot (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/testlib/research-card-integration-fixture.mjs:97:10)\n    at researchFridayFixture (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/testlib/research-card-integration-fixture.mjs:250:3)\n    at newsFixture (file:///tmp/o1-o2-independent-review-20261023.mjs:121:19)\n    at file:///tmp/o1-o2-independent-review-20261023.mjs:176:19\n    at probe (file:///tmp/o1-o2-independent-review-20261023.mjs:52:54)\n    at file:///tmp/o1-o2-independent-review-20261023.mjs:175:7"
+    }
+  ],
+  "explicit_limits": [
+    "EP65-only comparison inspector remains unchanged; no EP66 A/B comparison acceptance.",
+    "No native desktop, phone, formal, release, editorial quality or model-usage acceptance.",
+    "Two bounded adversarial probe groups per lane, not a replacement for the sealed 38/35 owned-suite receipts."
+  ]
+}

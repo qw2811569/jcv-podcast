@@ -59,6 +59,119 @@ const writeDraft = (dir, text) => {
   fs.writeFileSync(path.join(dir, 'ep60', 'fallback', 'fallback-draft.md'), text)
 }
 
+const comparisonFixture = (t, { damaged = false, recorded = false } = {}) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'recording-deadline-comparison-'))
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
+  fs.writeFileSync(path.join(dir, 'episode-registry.json'), JSON.stringify({ episodes: {
+    ep65: { episode: 65, air_date: '2026-10-21', slot_type: 'wed', status: 'in_production' },
+  } }))
+  fs.mkdirSync(path.join(dir, 'data/ep65-flow'), { recursive: true })
+  const intent = damaged ? { broken: true } : {
+    schema: 'ep65-comparison-intent/1', episode: 'ep65', air_date: '2026-10-21',
+    ownerReference: 'synthetic direct-test intent', writerHostname: os.hostname(), root: fs.realpathSync(dir),
+    purpose: 'HOLD_AUTOMATIC_DELIVERY_FOR_OWNER_COMPARISON',
+  }
+  fs.writeFileSync(path.join(dir, 'data/ep65-flow/prearm.json'), JSON.stringify(intent))
+  if (recorded) {
+    fs.mkdirSync(path.join(dir, 'ep65'), { recursive: true })
+    fs.writeFileSync(path.join(dir, 'ep65/recording-binding.json'), '{"synthetic":true}\n')
+  }
+  return dir
+}
+
+test('比較意圖由既有真 inspector 唯讀交接，不拿鎖、不補榜、不寫 fallback 或收據', async (t) => {
+  const dir = comparisonFixture(t)
+  const before = fs.readFileSync(path.join(dir, 'data/ep65-flow/prearm.json'))
+  const forbidden = () => { throw new Error('比較模式不得進 legacy side effect') }
+  const result = await runDeadline({ podcastDir: dir, now: new Date('2026-10-21T17:30:00+08:00'), deps: {
+    recordingReady: forbidden, biaotai: forbidden, checkInputs: forbidden, acquire: forbidden,
+    runModel: forbidden, checkDraft: forbidden, release: forbidden,
+  } })
+  assert.equal(result.status, 'WAITING_EP65_COMPARISON')
+  assert.equal(result.model_calls, 0)
+  assert.equal(result.read_only, true)
+  assert.deepEqual(fs.readFileSync(path.join(dir, 'data/ep65-flow/prearm.json')), before)
+  assert.equal(fs.existsSync(path.join(dir, 'ep65/fallback')), false)
+})
+
+test('壞比較意圖 fail closed；錄音 marker 優先於壞意圖，兩者皆不進第三稿', async (t) => {
+  for (const recorded of [false, true]) {
+    const dir = comparisonFixture(t, { damaged: true, recorded })
+    const forbidden = () => { throw new Error('不得進 legacy side effect') }
+    const result = await runDeadline({ podcastDir: dir, now: new Date('2026-10-21T17:30:00+08:00'), deps: {
+      recordingReady: forbidden, biaotai: forbidden, checkInputs: forbidden, acquire: forbidden, runModel: forbidden,
+    } })
+    assert.equal(result.status, recorded ? 'RECORDED_PROTECTED' : 'EP65_COMPARISON_INTENT_BLOCKED')
+    assert.equal(result.model_calls, 0)
+    assert.equal(fs.existsSync(path.join(dir, 'ep65/fallback')), false)
+  }
+})
+
+test('錄音 marker 存在但 prearm 缺席，真 deadline 仍零模型且保留已錄稿', async (t) => {
+  const dir = comparisonFixture(t, { recorded: true })
+  fs.unlinkSync(path.join(dir, 'data/ep65-flow/prearm.json'))
+  const binding = fs.readFileSync(path.join(dir, 'ep65/recording-binding.json'))
+  let modelCalls = 0
+  const { guard, deps: d } = deps(dir, { runModel: async () => {
+    modelCalls++
+    fs.writeFileSync(path.join(dir, 'ep65/fallback/fallback-draft.md'), good)
+    return { code: 0, group_gone: true }
+  } })
+  const result = await runDeadline({ podcastDir: dir, now: new Date('2026-10-21T17:30:00+08:00'), deps: d })
+  assert.equal(modelCalls, 0, '已錄 marker 不依賴比較意圖，不能啟動 fallback 模型')
+  assert.equal(result.status, 'RECORDED_PROTECTED')
+  assert.equal(guard.log.acquired, 0)
+  assert.deepEqual(fs.readFileSync(path.join(dir, 'ep65/recording-binding.json')), binding)
+  assert.equal(fs.existsSync(path.join(dir, 'ep65/fallback')), false)
+})
+
+test('已發布集本人錄完聲明獨立停止 deadline；壞檔與 dangling marker 也不重啟製稿', async (t) => {
+  for (const kind of ['owner-completed', 'malformed', 'dangling']) {
+    const dir = comparisonFixture(t)
+    fs.unlinkSync(path.join(dir, 'data/ep65-flow/prearm.json'))
+    const registryFile = path.join(dir, 'episode-registry.json')
+    const registry = JSON.parse(fs.readFileSync(registryFile, 'utf8'))
+    registry.episodes.ep65.status = 'published'
+    fs.writeFileSync(registryFile, JSON.stringify(registry))
+    const marker = path.join(dir, 'ep65/cowork/recording-completed.json')
+    fs.mkdirSync(path.dirname(marker), { recursive: true })
+    if (kind === 'dangling') fs.symlinkSync(path.join(dir, 'missing-stop-receipt.json'), marker)
+    else fs.writeFileSync(marker, kind === 'malformed' ? '{broken' : JSON.stringify({
+      schema_version: 'host-recording-completed/v1', episode: 'ep65', air_date: '2026-10-21',
+      source: 'direct-user-message', owner_words: '合成fixture：我錄完了', observed_at: '2026-10-21T17:00:00+08:00',
+    }))
+    let modelCalls = 0
+    const { guard, deps: d } = deps(dir, { runModel: async () => { modelCalls++; return { code: 0, group_gone: true } } })
+    const result = await runDeadline({ podcastDir: dir, now: new Date('2026-10-21T17:30:00+08:00'), deps: d })
+    assert.equal(result.status, 'RECORDED_PROTECTED', kind)
+    assert.equal(modelCalls, 0, kind)
+    assert.equal(guard.log.acquired, 0, kind)
+    assert.equal(fs.existsSync(path.join(dir, 'ep65/recording-binding.json')), false)
+    assert.equal(fs.existsSync(path.join(dir, 'ep65/fallback')), false, kind)
+    assert.equal(fs.lstatSync(marker).isSymbolicLink(), kind === 'dangling', '停止標記不被刪除或補造')
+  }
+})
+
+test('取得 guard 期間新增本人停止 marker，真 deadline 釋鎖且不啟模型', async (t) => {
+  const dir = comparisonFixture(t)
+  fs.unlinkSync(path.join(dir, 'data/ep65-flow/prearm.json'))
+  let modelCalls = 0
+  const { guard, deps: d } = deps(dir, { runModel: async () => { modelCalls++; return { code: 0, group_gone: true } } })
+  const acquire = d.acquire
+  d.acquire = () => {
+    const value = acquire()
+    fs.mkdirSync(path.join(dir, 'ep65/cowork'), { recursive: true })
+    fs.writeFileSync(path.join(dir, 'ep65/cowork/recording-completed.json'), '{broken-but-observed')
+    return value
+  }
+  const result = await runDeadline({ podcastDir: dir, now: new Date('2026-10-21T17:30:00+08:00'), deps: d })
+  assert.equal(result.status, 'RECORDED_PROTECTED')
+  assert.equal(modelCalls, 0)
+  assert.equal(guard.log.acquired, 1)
+  assert.equal(guard.log.released, 1)
+  assert.equal(fs.existsSync(path.join(dir, 'ep65/fallback')), false)
+})
+
 test('非錄音日 NOT_DUE；正常 lane 已可錄就不叫模型、不拿鎖', async (t) => {
   const dir = fixture(t)
   assert.equal((await runDeadline({ podcastDir: dir, now: new Date('2026-10-01T09:30:00Z') })).status, 'NOT_DUE')

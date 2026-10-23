@@ -5,6 +5,8 @@ import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
 import { collectResearchNews } from './collect-research-news.mjs'
+import { buildCoworkBrief } from './build-cowork-brief.mjs'
+import { researchFridayFixture } from './testlib/research-card-integration-fixture.mjs'
 
 function mkroot(t) {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'cowork-news-test-'))
@@ -149,11 +151,13 @@ test('Google News 連結一律標 aggregator，不論設定的 kind', async (t) 
   assert.equal(result.manifest.articles[0].link_kind, 'aggregator')
 })
 
-test('跨來源相同連結去重，只留一筆', async (t) => {
+test('tracking／fragment 變體共用 canonical identity，但每個原鏈、矛盾版本與 raw receipt 都可追溯', async (t) => {
   const root = mkroot(t)
-  const link = 'https://news.cnyes.com/news/id/999'
-  const xmlA = rssFeed([{ title: '重複新聞A', link, pubDate: 'Fri, 04 Sep 2026 05:00:00 +0800' }])
-  const xmlB = rssFeed([{ title: '重複新聞B', link, pubDate: 'Fri, 04 Sep 2026 06:00:00 +0800' }])
+  const canonical = 'https://news.cnyes.com/News/ID/999?article=42'
+  const linkA = `${canonical}&utm_source=rss#top`
+  const linkB = `${canonical}&fbclid=tracking#updated`
+  const xmlA = rssFeed([{ title: '公司上修展望', link: linkA.replaceAll('&', '&amp;'), description: '訂單增加', source: '來源甲', pubDate: 'Fri, 04 Sep 2026 05:00:00 +0800' }])
+  const xmlB = rssFeed([{ title: '公司下修展望', link: linkB.replaceAll('&', '&amp;'), description: '訂單減少', source: '來源乙', pubDate: 'Fri, 04 Sep 2026 06:00:00 +0800' }])
   const result = await collectResearchNews({
     podcastRoot: root,
     episodeArg: 'ep53',
@@ -161,7 +165,77 @@ test('跨來源相同連結去重，只留一筆', async (t) => {
     fetchedAt: '2026-09-04T10:00:00.000Z',
     fetchImpl: feedFetch({ 'feeds.feedburner.com': xmlA, 'money.udn.com': xmlB }),
   })
-  assert.equal(result.manifest.articles.filter((a) => a.link === link).length, 1)
+  assert.equal(result.manifest.version, 'research-news/v1')
+  assert.equal(result.manifest.url_normalization_policy, 'remove_fragment_and_explicit_tracking_params/v1')
+  assert.equal(result.manifest.event_hint_policy, 'heuristic_exact_normalized_title_same_publication_day/v1')
+  assert.equal(result.manifest.articles.length, 1)
+  const article = result.manifest.articles[0]
+  assert.equal(article.canonical_url, canonical)
+  assert.deepEqual(article.variants.map(v => v.link), [linkA, linkB])
+  assert.deepEqual(article.variants.map(v => v.source), ['來源甲', '來源乙'])
+  assert.deepEqual(article.variants.map(v => v.description), ['訂單增加', '訂單減少'])
+  assert.equal(new Set(article.variants.map(v => v.raw_ref.sha256)).size, 2)
+  for (const variant of article.variants) {
+    const raw = fs.readFileSync(path.join(root, variant.raw_ref.path))
+    assert.equal(crypto.createHash('sha256').update(raw).digest('hex'), variant.raw_ref.sha256)
+  }
+})
+
+test('不同 publisher 的同標題轉載只給 heuristic event hint，保留文章且不宣稱獨立雙證', async (t) => {
+  const xmlA = rssFeed([{ title: '晶片廠宣布新廠量產', link: 'https://a.example/news/100', description: '預計本季量產', source: '媒體甲', pubDate: 'Fri, 04 Sep 2026 05:00:00 +0800' }])
+  const xmlB = rssFeed([{ title: '晶片廠宣布新廠量產', link: 'https://b.example/story/200', description: '公司未提供確切時程', source: '媒體乙', pubDate: 'Fri, 04 Sep 2026 06:00:00 +0800' }])
+  const result = await collectResearchNews({
+    podcastRoot: mkroot(t), episodeArg: 'ep66', asOfDate: '2026-09-04', fetchedAt: '2026-09-04T10:00:00.000Z',
+    fetchImpl: feedFetch({ 'feeds.feedburner.com': xmlA, 'money.udn.com': xmlB }),
+  })
+  assert.equal(result.manifest.articles.length, 2)
+  assert.equal(result.manifest.event_hints.length, 1)
+  const hint = result.manifest.event_hints[0]
+  assert.equal(hint.classification, 'possible_same_event')
+  assert.equal(hint.method, 'heuristic_exact_normalized_title_same_publication_day')
+  assert.equal(hint.requires_original_review, true)
+  assert.equal(hint.evidence_independence, 'unknown_unverified')
+  assert.equal(hint.article_ids.length, 2)
+  assert.match(hint.caution, /not.*independent evidence/i)
+  assert.deepEqual(result.manifest.articles.map(a => a.description), ['預計本季量產', '公司未提供確切時程'])
+})
+
+test('functional query、path 大小寫與同公司同日不同事件不被合併或提示', async (t) => {
+  const xml = rssFeed([
+    { title: '甲公司取得訂單', link: 'https://example.com/News?id=100&utm_source=rss', pubDate: 'Fri, 04 Sep 2026 05:00:00 +0800' },
+    { title: '甲公司技術發表', link: 'https://example.com/news?id=200&gclid=x', pubDate: 'Fri, 04 Sep 2026 06:00:00 +0800' },
+  ])
+  const result = await collectResearchNews({
+    podcastRoot: mkroot(t), episodeArg: 'ep66', asOfDate: '2026-09-04', fetchedAt: '2026-09-04T10:00:00.000Z',
+    sources: [{ url: 'https://feeds.feedburner.com/rsscna/finance', publisher: '中央社', kind: 'original_article' }],
+    fetchImpl: feedFetch({ 'feeds.feedburner.com': xml }),
+  })
+  assert.deepEqual(result.manifest.articles.map(a => a.canonical_url), [
+    'https://example.com/News?id=100',
+    'https://example.com/news?id=200',
+  ])
+  assert.equal(result.manifest.event_hints.length, 0)
+})
+
+test('news producer 的 additive 整理仍可由真 brief consumer 綁定原件，舊 envelope 漂移會拒絕', async (t) => {
+  const fixture = researchFridayFixture(t)
+  const xml = rssFeed([
+    { title: '晶片廠宣布新廠量產', link: 'https://a.example/news/100?utm_source=rss', description: '預計本季量產', pubDate: 'Fri, 02 Oct 2026 05:00:00 +0800' },
+  ])
+  const result = await collectResearchNews({
+    podcastRoot: fixture.root, episodeArg: fixture.episodeArg, asOfDate: '2026-10-02', fetchedAt: '2026-10-02T10:00:00.000Z',
+    fetchImpl: feedFetch({ 'feeds.feedburner.com': xml }),
+  })
+  const options = { podcastDir: fixture.root, episodeArg: fixture.episodeArg, phase: 'research', dailyAnalysis: fixture.daily }
+  const brief = buildCoworkBrief(options)
+  const bound = brief.required_inputs.find(ref => ref.role === 'research_news')
+  assert.equal(bound.path, result.manifestPath)
+  assert.equal(bound.sha256, crypto.createHash('sha256').update(fs.readFileSync(path.join(fixture.root, result.manifestPath))).digest('hex'))
+  for (const raw of result.manifest.source_receipts) assert.ok(brief.required_inputs.some(ref => ref.path === raw.path && ref.sha256 === raw.sha256))
+  assert.equal(result.manifest.version, 'research-news/v1')
+  const file = path.join(fixture.root, result.manifestPath)
+  fs.writeFileSync(file, JSON.stringify({ ...result.manifest, version: 'research-news/v2' }))
+  assert.throws(() => buildCoworkBrief(options), /research_news 必須是本集當期/u)
 })
 
 test('未來日期與逾14天排除；日期解析失敗進 quarantine 不當現行事實', async (t) => {

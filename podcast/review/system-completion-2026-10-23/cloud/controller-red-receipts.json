@@ -1,0 +1,28 @@
+[
+  {
+    "name": "O1",
+    "argv": [
+      "node",
+      "--test",
+      "--test-name-pattern",
+      "錄音 marker 存在但 prearm 缺席",
+      "podcast/tools/podcast-recording-deadline.test.mjs"
+    ],
+    "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+    "head": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+    "exit": 1
+  },
+  {
+    "name": "O2",
+    "argv": [
+      "node",
+      "--test",
+      "--test-name-pattern",
+      "news producer 的 additive",
+      "podcast/tools/collect-research-news.test.mjs"
+    ],
+    "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+    "head": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+    "exit": 1
+  }
+]

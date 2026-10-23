@@ -1,0 +1,248 @@
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/O1-deadline-report.md b/podcast/review/system-completion-2026-10-23/cloud/O1-deadline-report.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..9e6b60bbd93ee1b76a92fbb7aee136cc131cd3a8
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/O1-deadline-report.md
+@@ -0,0 +1,30 @@
++# O1 deadline 比較模式收口（Cloud attempt 1）
++
++## 基線與範圍
++
++- 實際 checkout 基線：`ee1f967dab3a0c369d6616fac52178a30d437eaf`。
++- 僅修改工單所有權內的 deadline、其 direct test 與本報告；未操作 VM、GCP、部署、Notion、正式 writer 或正式 runtime。
++- Cloud checkout 內沒有另見 controller 所述的主機共用頁，因此沒有把共用頁 revision 84 冒充為 Cloud 端讀回證據。
++
++## 已完成的有界修補
++
++- `runDeadline` 在任何 legacy fallback side effect 前呼叫既有 `inspectEp65ComparisonIntent`。有比較意圖、壞意圖或已錄 marker 時，直接原樣回報既有 inspector 的唯讀結果，不拿 writer guard、不補榜、不寫 brief／draft／receipt、不叫模型，也不消耗或重置 A/B 的 revision、nonce、selection 或 proof。
++- 普通無比較意圖時 inspector 回 `null`，原有 legacy 備援路徑不變。
++- direct fixture 實際寫入合法／損壞 prearm 與錄音 marker，再執行真正 `runDeadline`；禁止 callback 會在任何 legacy side effect 發生時立即令測試失敗。既有 direct suite 35/35 通過。
++
++## EP66 泛化缺口（未冒稱完成）
++
++本 patch **沒有完成 EP66 比較模式驗收**。既有可信入口 `inspectEp65ComparisonIntent({ podcastDir, episode })` 明確只接受 `ep65`，並固定讀 `data/ep65-flow/prearm.json`、EP65 schema／日期、EP65 recording markers；`ep65-flow.mjs` 的 config、state、候選 manifest、sandbox、adoption allowlist、registry 與所有 public entrypoint 也廣泛固定 EP65。deadline 無法在本票所有權內安全地把它改成 EP66，更不能自行解析 state 另造一套可信判定。
++
++root 後續整合的最小所有權／API 提案：
++
++1. 所有權至少需要 `podcast/tools/ep65-candidate-consumer.mjs` 與 `podcast/tools/ep65-flow.mjs` 及它們的 direct tests；若保留檔名，可先新增 episode-neutral public inspector（例如 `inspectComparisonIntent({ podcastDir, episode })`），再讓舊 EP65 export 成相容 wrapper。
++2. inspector 必須由 registry／episode contract 驗 episode 與 air date，使用 episode-scoped flow directory、marker 與 allowlist，保留 realpath、hostname、purpose、ownerReference、symlink/path 與 marker-priority 驗證；不能只做字串替換。
++3. 唯讀結果應由既有 `snapshot({ root })` 或等價可信 flow API 提供目前缺件與下一入口：至少能區分缺 B、候選真 gate／互審未完成、等待本人 current-subject/nonce 確認、已選待既有 adoption，以及 state/config 損壞。deadline 只透傳，不自行選 A/B、簽 gate、產 nonce、採用或同步 Notion。
++4. 需要一個未錄新集（EP66 或其後）的真隔離 package／intent／state fixture，覆蓋 A/B 各版最多一次修訂、current subject SHA、nonce replay、雙 gate、selection、adoption proof 與錄音 marker；目前 owned suite 沒有此 fixture，所以也沒有等待互審／等待本人確認／同版合法續接的 EP66 內容證據。
++
++## 未覆蓋與明確限制
++
++- 沒有用已發布／已錄 EP65 重開正式流程；EP65 測試資料全在 OS temporary directory，錄音 marker 反例證明 stop precedence。
++- 未改 `friday-cards-policy.mjs` 或 `research-mainline-job.mjs`，因此 22:00 圖卡、23:00 模型新啟動及 23:59:59.999 主線截止規則仍保持原碼；本票沒有執行其他 lane 的 22:30 完整 integration，故不宣稱三組圖卡、CASH 或全系統驗收。
++- 本次只有一次實作，沒有啟動針對發現的第二次修正輪。
+diff --git a/podcast/tools/podcast-recording-deadline.mjs b/podcast/tools/podcast-recording-deadline.mjs
+index 3f4824d00edfaea85dba38093a0c1ebb3206b5bb..9bfac740bfefbd8d425f94ea2fabe3c130b4e0dd 100644
+--- a/podcast/tools/podcast-recording-deadline.mjs
++++ b/podcast/tools/podcast-recording-deadline.mjs
+@@ -1,47 +1,48 @@
+ #!/usr/bin/env node
+ import { resolveWorkspaceRoot } from './lib/workspace-roots.mjs'
+ // 錄音截止備援：週三／週五 17:30 與 18:15 跑。
+ //
+ // 為什麼：自動 lane 一卡住，狀態就寫「負責：Code」，但沒有任何程式會接手；EP57–EP60 每集都是
+ // 等到本人開罵，才由 Claude 手寫快速稿（EP60：15:04 原料齊，19:4x 才有稿）。
+ // 這支在截止點檢查「有沒有可錄稿」，沒有就直接叫一個 Claude 用現有原料寫備援稿，
+ // 寫完自己過固定單元檢查，再推手機；不碰正常 lane 的 state、不寫 Notion、不 commit。
+ import { spawnSync } from 'node:child_process'
+ import crypto from 'node:crypto'
+ import fs from 'node:fs'
+ import path from 'node:path'
+ import { fileURLToPath } from 'node:url'
+ 
+ import { acquireGuard, releaseGuard } from './cowork-session-guard.mjs'
+ import { loadEpisodeContract } from './lib/episode-contract.mjs'
+ import { notifyLaneResult } from './lib/production-notify.mjs'
+ import { runAuthorChild } from './run-podcast-author-job.mjs'
+ import { runBiaotaiPreview } from './podcast-biaotai-preview.mjs'
+ import { resolvePriorFriday } from './lib/previous-friday.mjs'
+ import { PREVIEW_COMPLETE_FILE, readCompletePreview } from './lib/biaotai-preview-complete.mjs'
+ import { acceptanceIdentity } from './lib/acceptance-identity.mjs'
++import { inspectEp65ComparisonIntent } from './ep65-candidate-consumer.mjs'
+ 
+ const PODCAST_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+ const WORKSPACE_ROOT = resolveWorkspaceRoot(PODCAST_DIR)
+ const readJson = (file) => { try { return JSON.parse(fs.readFileSync(file, 'utf8')) } catch { return null } }
+ const taipeiDate = (now) => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Taipei' }).format(now)
+ 
+ export function todaysEpisode(podcastDir, now) {
+   const registry = readJson(path.join(podcastDir, 'episode-registry.json'))
+   const today = taipeiDate(now)
+   const hit = Object.entries(registry?.episodes ?? {}).find(([, entry]) => entry?.air_date === today)
+   if (!hit || !['wed', 'fri'].includes(hit[1].slot_type)) return null
+   return { episodeArg: hit[0], slotType: hit[1].slot_type, airDate: today }
+ }
+ 
+ // 與 checker 同一個 resolver：同一天兩集時兩邊都沒有勝出者，原料不列前集、checker 報輸入問題（Codex R11 H1）。
+ function previousFriday(podcastDir, target) {
+   const registry = readJson(path.join(podcastDir, 'episode-registry.json'))
+   if (!registry?.episodes) return null
+   return resolvePriorFriday(registry.episodes, { airDate: target.airDate, episode: Number(target.episodeArg.slice(2)) }).prior?.episodeArg ?? null
+ }
+ 
+ // 只列實際存在的檔：缺件就讓主筆知道缺，不叫它憑空補。
+ export function materialList(podcastDir, target) {
+   const ep = target.episodeArg
+   const prior = target.slotType === 'fri' ? previousFriday(podcastDir, target) : null
+@@ -165,50 +166,55 @@ function recordingReady(podcastDir, episodeArg) {
+ 
+ const MAX_FALLBACK_ATTEMPTS = 2
+ const sha256File = (file) => crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
+ const CHECKER_FILES = ['tools/check-fixed-units.mjs', 'tools/lib/friday-fixed-units.mjs', 'tools/lib/wednesday-sector-board.mjs']
+ // 檢查程式實際讀的榜單 JSON（正式與錄前早版）：brief 只列 md，JSON 換了也要讓舊收據失效。早版的完成標記綁
+ // generation 與兩檔 SHA，換一組就換標記 bytes，所以列標記即可。
+ const checkerInputs = (target) => [`${target.episodeArg}/biaotai-scan.json`,
+   `${target.episodeArg}/biaotai-preview/${PREVIEW_COMPLETE_FILE}`,
+   `${target.episodeArg}/sector-board.json`]
+ 
+ // 成功收據綁「寫稿當下的原料與檢查程式」：原料更正（例如本人補持倉）或檢查程式改版後，舊收據不再有效。
+ export function fallbackInputDigest(podcastDir, target) {
+   const entries = [
+     ['contract_identity', target.contractIdentity ?? null],
+     ...materialList(podcastDir, target).map((m) => [m.rel, m.exists ? sha256File(path.join(podcastDir, m.rel)) : null]),
+     ...[...CHECKER_FILES, ...checkerInputs(target)].map((rel) => [rel, fs.existsSync(path.join(podcastDir, rel)) ? sha256File(path.join(podcastDir, rel)) : null]),
+   ]
+   return crypto.createHash('sha256').update(JSON.stringify(entries)).digest('hex')
+ }
+ 
+ export async function runDeadline({ podcastDir = PODCAST_DIR, now = new Date(), deps = {} } = {}) {
+   const target = todaysEpisode(podcastDir, now)
+   if (!target) return { status: 'NOT_DUE' }
+   // 開工釘住驗收契約；讀不了就留 null，之後每個 verdict 都會因身分不符被當檢查器問題，不會誤放行。
+   try { target.contractIdentity = acceptanceIdentity(loadEpisodeContract({ podcastDir, episodeArg: target.episodeArg })) } catch { target.contractIdentity = null }
++  // 比較意圖擁有自己的候選、雙 gate、修訂與本人選稿預算。deadline 只能讀既有入口的判定並交接；
++  // 即使意圖或 flow state 損壞，也不能降級成第三條 fallback 稿。這個既有 inspector 目前只支援 EP65；
++  // 其他集數在 consumer 泛化前仍維持原 legacy 行為，不能在這裡仿造另一份可信狀態。
++  const comparison = inspectEp65ComparisonIntent({ podcastDir, episode: target.episodeArg })
++  if (comparison) return comparison
+   const isReady = deps.recordingReady ?? recordingReady
+   if (isReady(podcastDir, target.episodeArg)) return { status: 'NORMAL_LANE_READY', episode: target.episodeArg }
+   const dir = path.join(podcastDir, target.episodeArg, 'fallback')
+   const draft = path.join(dir, 'fallback-draft.md')
+   const receiptFile = path.join(dir, 'receipt.json')
+   const prior = readJson(receiptFile)
+   // 已有稿件只在「同一份 bytes 有通過的驗收收據」時才算寫好；沒收據或失敗收據的舊稿不能二次放行。
+   // 收據只證明「當時」過。檢查程式間接讀的規則檔（episode-types、registry、helper）列舉不完——
+   // R4、R5、R6 三次都是補清單、三次都被穿過——所以捷徑一律當場重跑同一個正文 gate，現在不過就當失效、重寫。
+   // input_digest 仍保留：本人補持倉這類原料更正，正文 gate 不一定看得出來，但稿子必須重寫。
+   // FALLBACK_PENDING_VERIFY＝模型寫完稿時檢查器壞了：稿保留，這一 tick 只重驗，不重寫。
+   let staleIssues = null
+   if (fs.existsSync(draft) && fs.statSync(draft).size > 0 && ['FALLBACK_DRAFT_WRITTEN', 'FALLBACK_PENDING_VERIFY'].includes(prior?.status)
+       && prior.draft_sha256 === sha256File(draft) && prior.input_digest === fallbackInputDigest(podcastDir, target)) {
+     const recheck = (deps.checkDraft ?? checkDraft)(podcastDir, target, draft)
+     const verdict = verdictOf(recheck)
+     const rel = path.relative(podcastDir, draft)
+     if (verdict === 'CHECKER_ERROR') {
+       return { status: 'FALLBACK_CHECKER_ERROR', episode: target.episodeArg, draft: rel, check_issues: recheck.issues, checker: recheck.detail ?? null }
+     }
+     // 指紋相同不代表當初那份原料可判：寫稿時檢查器壞掉（只能回 CHECKER_ERROR）而原料其實也壞，收據就會綁著
+     // 壞原料存成待驗。只修好檢查器、原料不動時，指紋仍相同，這裡才會看到 INPUT_UNAVAILABLE——此時不能把
+     // 待驗稿判成不合格（Codex R9 N4 推翻了「此分支被指紋支配」的說法）。
+     if (verdict === 'INPUT_UNAVAILABLE') {
+       return { status: 'FALLBACK_INPUT_UNAVAILABLE', episode: target.episodeArg, draft: rel, check_issues: recheck.issues }
+diff --git a/podcast/tools/podcast-recording-deadline.test.mjs b/podcast/tools/podcast-recording-deadline.test.mjs
+index 60b8f414272eeafecf4560a88fae143099831763..d44c2fe7b6af1935824982736a4bc7aa4a172c37 100644
+--- a/podcast/tools/podcast-recording-deadline.test.mjs
++++ b/podcast/tools/podcast-recording-deadline.test.mjs
+@@ -37,50 +37,98 @@ function fixture(t) {
+ function guardStub() {
+   const log = { acquired: 0, released: 0, held: false }
+   return {
+     log,
+     acquire: () => {
+       if (log.held) throw new Error('BUSY：writer guard 已被持有')
+       log.held = true; log.acquired += 1
+       return { token: 'stub-token' }
+     },
+     release: () => { log.held = false; log.released += 1 },
+   }
+ }
+ 
+ const good = '# 稿\n' + '口播'.repeat(2000)
+ const deps = (dir, overrides) => {
+   const guard = guardStub()
+   return { guard, deps: { recordingReady: () => false, biaotai: () => null, checkDraft: () => ({ ok: true, issues: [] }),
+     checkInputs: () => ({ status: 'INPUTS_READY', ok: true, issues: [] }),
+     acquire: guard.acquire, release: guard.release, ...overrides } }
+ }
+ const writeDraft = (dir, text) => {
+   fs.mkdirSync(path.join(dir, 'ep60', 'fallback'), { recursive: true })
+   fs.writeFileSync(path.join(dir, 'ep60', 'fallback', 'fallback-draft.md'), text)
+ }
+ 
++const comparisonFixture = (t, { damaged = false, recorded = false } = {}) => {
++  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'recording-deadline-comparison-'))
++  t.after(() => fs.rmSync(dir, { recursive: true, force: true }))
++  fs.writeFileSync(path.join(dir, 'episode-registry.json'), JSON.stringify({ episodes: {
++    ep65: { episode: 65, air_date: '2026-10-21', slot_type: 'wed', status: 'in_production' },
++  } }))
++  fs.mkdirSync(path.join(dir, 'data/ep65-flow'), { recursive: true })
++  const intent = damaged ? { broken: true } : {
++    schema: 'ep65-comparison-intent/1', episode: 'ep65', air_date: '2026-10-21',
++    ownerReference: 'synthetic direct-test intent', writerHostname: os.hostname(), root: fs.realpathSync(dir),
++    purpose: 'HOLD_AUTOMATIC_DELIVERY_FOR_OWNER_COMPARISON',
++  }
++  fs.writeFileSync(path.join(dir, 'data/ep65-flow/prearm.json'), JSON.stringify(intent))
++  if (recorded) {
++    fs.mkdirSync(path.join(dir, 'ep65'), { recursive: true })
++    fs.writeFileSync(path.join(dir, 'ep65/recording-binding.json'), '{"synthetic":true}\n')
++  }
++  return dir
++}
++
++test('比較意圖由既有真 inspector 唯讀交接，不拿鎖、不補榜、不寫 fallback 或收據', async (t) => {
++  const dir = comparisonFixture(t)
++  const before = fs.readFileSync(path.join(dir, 'data/ep65-flow/prearm.json'))
++  const forbidden = () => { throw new Error('比較模式不得進 legacy side effect') }
++  const result = await runDeadline({ podcastDir: dir, now: new Date('2026-10-21T17:30:00+08:00'), deps: {
++    recordingReady: forbidden, biaotai: forbidden, checkInputs: forbidden, acquire: forbidden,
++    runModel: forbidden, checkDraft: forbidden, release: forbidden,
++  } })
++  assert.equal(result.status, 'WAITING_EP65_COMPARISON')
++  assert.equal(result.model_calls, 0)
++  assert.equal(result.read_only, true)
++  assert.deepEqual(fs.readFileSync(path.join(dir, 'data/ep65-flow/prearm.json')), before)
++  assert.equal(fs.existsSync(path.join(dir, 'ep65/fallback')), false)
++})
++
++test('壞比較意圖 fail closed；錄音 marker 優先於壞意圖，兩者皆不進第三稿', async (t) => {
++  for (const recorded of [false, true]) {
++    const dir = comparisonFixture(t, { damaged: true, recorded })
++    const forbidden = () => { throw new Error('不得進 legacy side effect') }
++    const result = await runDeadline({ podcastDir: dir, now: new Date('2026-10-21T17:30:00+08:00'), deps: {
++      recordingReady: forbidden, biaotai: forbidden, checkInputs: forbidden, acquire: forbidden, runModel: forbidden,
++    } })
++    assert.equal(result.status, recorded ? 'RECORDED_PROTECTED' : 'EP65_COMPARISON_INTENT_BLOCKED')
++    assert.equal(result.model_calls, 0)
++    assert.equal(fs.existsSync(path.join(dir, 'ep65/fallback')), false)
++  }
++})
++
+ test('非錄音日 NOT_DUE；正常 lane 已可錄就不叫模型、不拿鎖', async (t) => {
+   const dir = fixture(t)
+   assert.equal((await runDeadline({ podcastDir: dir, now: new Date('2026-10-01T09:30:00Z') })).status, 'NOT_DUE')
+   const { guard, deps: d } = deps(dir, { recordingReady: () => true, runModel: async () => { throw new Error('不該叫') } })
+   assert.equal((await runDeadline({ podcastDir: dir, now: fridayEvening, deps: d })).status, 'NORMAL_LANE_READY')
+   assert.equal(guard.log.acquired, 0)
+ })
+ 
+ test('寫好並驗收：第一次 WRITTEN 留收據；第二次自然進入只認收據相符的稿', async (t) => {
+   const dir = fixture(t)
+   let brief = null
+   const { guard, deps: d } = deps(dir, { runModel: async (file) => { brief = fs.readFileSync(file, 'utf8'); writeDraft(dir, good); return { code: 0, group_gone: true } } })
+   const first = await runDeadline({ podcastDir: dir, now: fridayEvening, deps: d })
+   assert.equal(first.status, 'FALLBACK_DRAFT_WRITTEN')
+   assert.equal(guard.log.released, 1, '用完要放回共用 guard')
+   assert.match(brief, /四類逐類交代/u)
+   assert.ok(brief.includes(`工作目錄：${dir}`), 'brief 指向注入的 podcastDir')
+   const second = await runDeadline({ podcastDir: dir, now: fridayEvening, deps: { ...d, runModel: async () => { throw new Error('不該重叫') } } })
+   assert.equal(second.status, 'FALLBACK_ALREADY_WRITTEN')
+   // 稿件被改過：收據 SHA 不符，不能再算寫好
+   fs.appendFileSync(path.join(dir, 'ep60', 'fallback', 'fallback-draft.md'), '偷改')
+   const third = await runDeadline({ podcastDir: dir, now: fridayEvening, deps: { ...d, runModel: async () => { writeDraft(dir, good); return { code: 0, group_gone: true } } } })
+   assert.equal(third.status, 'FALLBACK_DRAFT_WRITTEN')
+   assert.ok(fs.existsSync(path.join(dir, 'ep60', 'fallback', 'fallback-draft.rejected-1.md')), '沒對上收據的舊稿要移開，不覆蓋證據')
+ })

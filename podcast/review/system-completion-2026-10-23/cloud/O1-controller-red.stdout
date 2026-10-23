@@ -1,0 +1,24 @@
+file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/lib/workspace-roots.mjs:23
+  if (!value) throw Error('PODCAST_WORKSPACE_ROOT_UNSET')
+                    ^
+
+Error: PODCAST_WORKSPACE_ROOT_UNSET
+    at resolveWorkspaceRoot (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/lib/workspace-roots.mjs:23:21)
+    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/podcast-recording-deadline.mjs:26:24
+
+Node.js v24.13.1
+✖ podcast/tools/podcast-recording-deadline.test.mjs (294.015659ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 308.508197
+
+✖ failing tests:
+
+test at podcast/tools/podcast-recording-deadline.test.mjs:1:1
+✖ podcast/tools/podcast-recording-deadline.test.mjs (294.015659ms)
+  'test failed'

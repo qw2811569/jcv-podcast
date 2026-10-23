@@ -1,0 +1,28 @@
+✖ 錄音 marker 存在但 prearm 缺席，真 deadline 仍零模型且保留已錄稿 (44.336367ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 394.80389
+
+✖ failing tests:
+
+test at podcast/tools/podcast-recording-deadline.test.mjs:110:1
+✖ 錄音 marker 存在但 prearm 缺席，真 deadline 仍零模型且保留已錄稿 (44.336367ms)
+  AssertionError [ERR_ASSERTION]: 已錄 marker 不依賴比較意圖，不能啟動 fallback 模型
+  
+  1 !== 0
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/podcast-recording-deadline.test.mjs:121:10)
+      at async Test.run (node:internal/test_runner/test:1110:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 1,
+    expected: 0,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

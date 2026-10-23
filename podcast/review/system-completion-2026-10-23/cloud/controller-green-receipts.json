@@ -1,0 +1,34 @@
+[
+  {
+    "name": "O1",
+    "argv": [
+      "node",
+      "--test",
+      "podcast/tools/podcast-recording-deadline.test.mjs"
+    ],
+    "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+    "head": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+    "exit": 0,
+    "source_sha256": {
+      "podcast-recording-deadline.test.mjs": "974cd38a788d292396ef982d5bdac27929d0f0f96c3009a80e1443367ab291e6",
+      "podcast-recording-deadline.mjs": "41b294b476cd675b5afcdf36e9ac6d782b63080438f100a91c03ea8dc5ccb460"
+    },
+    "scope": "Owned direct suites; O2 includes actual producer to buildCoworkBrief and raw tamper/version rejection; not native/formal"
+  },
+  {
+    "name": "O2",
+    "argv": [
+      "node",
+      "--test",
+      "podcast/tools/collect-research-news.test.mjs"
+    ],
+    "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+    "head": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+    "exit": 0,
+    "source_sha256": {
+      "collect-research-news.test.mjs": "a267e91f7336afcba38f8d51df9ec2e1504fb7381e0a9ed4688179f8cac88cfd",
+      "collect-research-news.mjs": "968a36a66c25bb5eb8a1f25ed24d676f4a512b98740d18123aafcb92955f3636"
+    },
+    "scope": "Owned direct suites; O2 includes actual producer to buildCoworkBrief and raw tamper/version rejection; not native/formal"
+  }
+]

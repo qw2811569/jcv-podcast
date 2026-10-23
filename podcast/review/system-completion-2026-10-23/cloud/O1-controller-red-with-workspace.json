@@ -1,0 +1,16 @@
+{
+  "argv": [
+    "node",
+    "--test",
+    "--test-name-pattern",
+    "\u9304\u97f3 marker \u5b58\u5728\u4f46 prearm \u7f3a\u5e2d",
+    "podcast/tools/podcast-recording-deadline.test.mjs"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+  "environment": {
+    "PODCAST_WORKSPACE_ROOT": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+    "TMPDIR": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/test-tmp"
+  },
+  "exit": 1,
+  "boundary": "actual runDeadline; model callback spy; isolated marker/no prearm fixture; no external model"
+}

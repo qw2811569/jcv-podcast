@@ -1,0 +1,567 @@
+{
+  "schema": "o1-o2-independent-review/v1",
+  "at": "2026-10-23T05:06:08.671Z",
+  "reviewer": "/root/desktop_contract",
+  "execution": {
+    "argv": [
+      "node",
+      "/tmp/o1-o2-independent-review-20261023.mjs"
+    ],
+    "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+    "node": "v24.13.1",
+    "real_consumers": [
+      "runDeadline",
+      "buildCoworkBrief"
+    ],
+    "real_producer": "collectResearchNews",
+    "network_calls": 0,
+    "external_model_calls": 0,
+    "full_ci_run": false,
+    "formal": false,
+    "native_desktop": false,
+    "phone": false,
+    "temporary_fixture_roots": [
+      "/tmp/o1-independent-UErkQz",
+      "/tmp/o1-independent-xhaHGK",
+      "/tmp/o1-independent-8EPKQJ",
+      "/tmp/cowork-brief-fri-D31fq8/docs/self-media/podcast",
+      "/tmp/cowork-brief-fri-gSz2X8/docs/self-media/podcast"
+    ],
+    "probe_script": {
+      "path": "/tmp/o1-o2-independent-review-20261023.mjs",
+      "bytes": 17851,
+      "sha256": "711e0b753c14b6428e3bc3a6db552baa483757c1f0a7f2ccd31c3f3c4ee852b0"
+    },
+    "archived_probe_script": {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/O1-O2-independent-probes.mjs",
+      "bytes": 17851,
+      "sha256": "711e0b753c14b6428e3bc3a6db552baa483757c1f0a7f2ccd31c3f3c4ee852b0",
+      "identical_to_executed_tmp_script": true
+    },
+    "exit": 0,
+    "tool_chunk": "2734b3"
+  },
+  "harness_startup_notes": [
+    {
+      "attempt": 1,
+      "exit": 1,
+      "before_any_probe": true,
+      "error": "ENOENT: O2-controller-red.json does not exist; corrected evidence path to actual sealed O2-controller-red.stderr. No product behavior was tested."
+    },
+    {
+      "attempt": 2,
+      "exit": 1,
+      "evidence": {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/O1-O2-independent-review.json.harness-attempt2.json",
+        "bytes": 17375,
+        "sha256": "d690dc3989a87c031d384fbe1c95c9cfb6ce7af27e001ce32c1272352cf0c3ab"
+      },
+      "O1_probes_passed": true,
+      "O2_consumer_reached": false,
+      "error": "Harness PODCAST_WORKSPACE_ROOT overrode the fixture local workspace before O2 collection; removed the import-only override for fixture execution. The earlier computed O2 REJECT was a harness precondition failure and is superseded by the bounded actual-consumer results below."
+    }
+  ],
+  "verdicts": {
+    "O1": "ACCEPT_NARROW",
+    "O2": "ACCEPT_NARROW"
+  },
+  "source_manifest": {
+    "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/integration-source-manifest.json",
+    "bytes": 4237,
+    "sha256": "6b2268429c8a600add69150c76dbe5414149d4b9b10b391ee839a637437318e5"
+  },
+  "reviewed_source_before": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/podcast-recording-deadline.mjs",
+      "bytes": 24443,
+      "sha256": "41b294b476cd675b5afcdf36e9ac6d782b63080438f100a91c03ea8dc5ccb460"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/podcast-recording-deadline.test.mjs",
+      "bytes": 44373,
+      "sha256": "bd9f02f5247d4d277aee647341542d75c181700307c19eeeb775a4bbfb074faa"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/collect-research-news.mjs",
+      "bytes": 25388,
+      "sha256": "968a36a66c25bb5eb8a1f25ed24d676f4a512b98740d18123aafcb92955f3636"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/collect-research-news.test.mjs",
+      "bytes": 34219,
+      "sha256": "a267e91f7336afcba38f8d51df9ec2e1504fb7381e0a9ed4688179f8cac88cfd"
+    }
+  ],
+  "reviewed_source_after": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/podcast-recording-deadline.mjs",
+      "bytes": 24443,
+      "sha256": "41b294b476cd675b5afcdf36e9ac6d782b63080438f100a91c03ea8dc5ccb460"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/podcast-recording-deadline.test.mjs",
+      "bytes": 44373,
+      "sha256": "bd9f02f5247d4d277aee647341542d75c181700307c19eeeb775a4bbfb074faa"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/collect-research-news.mjs",
+      "bytes": 25388,
+      "sha256": "968a36a66c25bb5eb8a1f25ed24d676f4a512b98740d18123aafcb92955f3636"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/collect-research-news.test.mjs",
+      "bytes": 34219,
+      "sha256": "a267e91f7336afcba38f8d51df9ec2e1504fb7381e0a9ed4688179f8cac88cfd"
+    }
+  ],
+  "C07_before": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.mjs",
+      "bytes": 11959,
+      "sha256": "cbb4a18a17fcf53da7e74c4c419b3722d3e2ad304cd1299dbfab6b42d61d08b3"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/lib/production-cost-evidence.mjs",
+      "bytes": 13144,
+      "sha256": "7b8138fbea69af0aa0bfbcbe9913d98f7d2a81f9c08b8992b90719c416671f2c"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.test.mjs",
+      "bytes": 16334,
+      "sha256": "0a05d243dc68bde43df95b20de0ac103f18ac46d3e6ec7d644a15b1c1d1cf17f"
+    }
+  ],
+  "C07_after": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.mjs",
+      "bytes": 11959,
+      "sha256": "cbb4a18a17fcf53da7e74c4c419b3722d3e2ad304cd1299dbfab6b42d61d08b3"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/lib/production-cost-evidence.mjs",
+      "bytes": 13144,
+      "sha256": "7b8138fbea69af0aa0bfbcbe9913d98f7d2a81f9c08b8992b90719c416671f2c"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.test.mjs",
+      "bytes": 16334,
+      "sha256": "0a05d243dc68bde43df95b20de0ac103f18ac46d3e6ec7d644a15b1c1d1cf17f"
+    }
+  ],
+  "C07_unchanged": true,
+  "original_RED_and_sealed_evidence_before": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O1-controller-red-with-workspace.stdout",
+      "bytes": 983,
+      "sha256": "5996b18ddea09b2bf1e54167aac1bea9552b88334aa0222a598301a25f901aad"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O1-controller-red-with-workspace.json",
+      "bytes": 644,
+      "sha256": "2b04b698c5c2189a2d69806eb6bd2a86fca0f1f10c8dfc84766642cd1da4cf30"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O2-controller-red.stdout",
+      "bytes": 1351,
+      "sha256": "f18d856563f63c508b1ddf00d314b92f3fca1fb2df994429481b248035acf924"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O2-controller-red.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O1-controller-final.stdout",
+      "bytes": 4346,
+      "sha256": "50e37a16288bae0f9fb3d6cd1487289c9da673c13e1c908cc01026f1ee7a6af7"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O2-controller-final.stdout",
+      "bytes": 3345,
+      "sha256": "561932ea36a6a7407b4d3cfdb7f33f3000c3104865a973a01cae1068104b7fcc"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/controller-final-receipts.json",
+      "bytes": 1386,
+      "sha256": "2210f673becf6516fed2a658d6bb5953d69c1987281596ad3009402466e29a0f"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O1-deadline-source-review.md",
+      "bytes": 2816,
+      "sha256": "53500a9cee602b099cc198cd34445f0bba52b7f5d111a582a7f7dd94f5fe6b74"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O2-news-source-review.md",
+      "bytes": 2674,
+      "sha256": "0d7e65c79ee5367e6f38c1280b86af4329d68ee73dc8b12e87b4124f888cb37b"
+    }
+  ],
+  "original_RED_and_sealed_evidence_after": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O1-controller-red-with-workspace.stdout",
+      "bytes": 983,
+      "sha256": "5996b18ddea09b2bf1e54167aac1bea9552b88334aa0222a598301a25f901aad"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O1-controller-red-with-workspace.json",
+      "bytes": 644,
+      "sha256": "2b04b698c5c2189a2d69806eb6bd2a86fca0f1f10c8dfc84766642cd1da4cf30"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O2-controller-red.stdout",
+      "bytes": 1351,
+      "sha256": "f18d856563f63c508b1ddf00d314b92f3fca1fb2df994429481b248035acf924"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O2-controller-red.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O1-controller-final.stdout",
+      "bytes": 4346,
+      "sha256": "50e37a16288bae0f9fb3d6cd1487289c9da673c13e1c908cc01026f1ee7a6af7"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O2-controller-final.stdout",
+      "bytes": 3345,
+      "sha256": "561932ea36a6a7407b4d3cfdb7f33f3000c3104865a973a01cae1068104b7fcc"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/controller-final-receipts.json",
+      "bytes": 1386,
+      "sha256": "2210f673becf6516fed2a658d6bb5953d69c1987281596ad3009402466e29a0f"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O1-deadline-source-review.md",
+      "bytes": 2816,
+      "sha256": "53500a9cee602b099cc198cd34445f0bba52b7f5d111a582a7f7dd94f5fe6b74"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/O2-news-source-review.md",
+      "bytes": 2674,
+      "sha256": "0d7e65c79ee5367e6f38c1280b86af4329d68ee73dc8b12e87b4124f888cb37b"
+    }
+  ],
+  "original_RED_unchanged": true,
+  "graph": {
+    "project": "jcv-podcast-temp-review",
+    "generation": "2026-10-07T03:37:38Z",
+    "paths_status": "excluded",
+    "scope": "podcast/tools",
+    "source_fallback": true
+  },
+  "probes": [
+    {
+      "id": "O1-N1-MARKER_WITHOUT_AUDIO_OR_PREARM",
+      "outcome": "PASS",
+      "subcases": [
+        {
+          "kind": "malformed-owner-marker",
+          "fixture_episode": "ep66",
+          "registry_status": "published",
+          "result": {
+            "episode": "ep66",
+            "model_calls": 0,
+            "read_only": true,
+            "recordingReady": false,
+            "status": "RECORDED_PROTECTED",
+            "reason": "EXISTING_RECORDING_STOP_PRECEDENCE",
+            "recording_marker": "ep66/cowork/recording-completed.json"
+          },
+          "called_dependencies": [],
+          "audio_binding_present": false,
+          "prearm_present": false,
+          "prior_receipt_unchanged": true,
+          "owner_marker_unchanged": true
+        },
+        {
+          "kind": "dangling-owner-marker",
+          "fixture_episode": "ep66",
+          "registry_status": "published",
+          "result": {
+            "episode": "ep66",
+            "model_calls": 0,
+            "read_only": true,
+            "recordingReady": false,
+            "status": "RECORDED_PROTECTED",
+            "reason": "EXISTING_RECORDING_STOP_PRECEDENCE",
+            "recording_marker": "ep66/cowork/recording-completed.json"
+          },
+          "called_dependencies": [],
+          "audio_binding_present": false,
+          "prearm_present": false,
+          "prior_receipt_unchanged": true,
+          "owner_marker_unchanged": true
+        }
+      ],
+      "limit": "Generic recording-stop only; no EP66 comparison flow is claimed."
+    },
+    {
+      "id": "O1-N2-ORDINARY_LANE_AND_TWO_ATTEMPT_CAP",
+      "outcome": "PASS",
+      "normal_result": {
+        "status": "NORMAL_LANE_READY",
+        "episode": "ep66"
+      },
+      "fallback_ticks": [
+        {
+          "result": {
+            "episode": "ep66",
+            "model_exit": 1,
+            "biaotai_preview_rc": "FIXTURE_PREVIEW",
+            "missing_materials": [
+              "audience-and-tone.md",
+              "voice-profile-奎叔.md",
+              "ep-planning-checklist.md",
+              "ep66/cowork/brief.research.json",
+              "ep66/cowork/shared-research.json",
+              "ep66/editorial-intake-sources/postclose/market-pack.postclose.json",
+              "ep66/editorial-intake-sources/postclose/sector-board.postclose.json",
+              "ep66/holdings-source.md",
+              "ep66/verdicts.computed.json"
+            ],
+            "status": "FALLBACK_FAILED",
+            "draft": null,
+            "reason": "model exit 1"
+          },
+          "receipt": {
+            "attempts": 1,
+            "checked_at": "2026-10-23T10:15:00.000Z",
+            "status": "FALLBACK_FAILED",
+            "reason": "model exit 1",
+            "draft_sha256": null
+          }
+        },
+        {
+          "result": {
+            "episode": "ep66",
+            "model_exit": 1,
+            "biaotai_preview_rc": "FIXTURE_PREVIEW",
+            "missing_materials": [
+              "audience-and-tone.md",
+              "voice-profile-奎叔.md",
+              "ep-planning-checklist.md",
+              "ep66/cowork/brief.research.json",
+              "ep66/cowork/shared-research.json",
+              "ep66/editorial-intake-sources/postclose/market-pack.postclose.json",
+              "ep66/editorial-intake-sources/postclose/sector-board.postclose.json",
+              "ep66/holdings-source.md",
+              "ep66/verdicts.computed.json"
+            ],
+            "status": "FALLBACK_FAILED",
+            "draft": null,
+            "reason": "model exit 1"
+          },
+          "receipt": {
+            "attempts": 2,
+            "checked_at": "2026-10-23T10:15:00.000Z",
+            "status": "FALLBACK_FAILED",
+            "reason": "model exit 1",
+            "draft_sha256": null
+          }
+        },
+        {
+          "result": {
+            "status": "FALLBACK_ATTEMPTS_EXHAUSTED",
+            "episode": "ep66",
+            "attempts": 2,
+            "reason": "model exit 1"
+          },
+          "receipt": {
+            "attempts": 2,
+            "checked_at": "2026-10-23T10:15:00.000Z",
+            "status": "FALLBACK_FAILED",
+            "reason": "model exit 1",
+            "draft_sha256": null
+          }
+        }
+      ],
+      "calls": {
+        "model_spy": 2,
+        "acquire": 2,
+        "release": 2,
+        "preview": 2,
+        "inputs": 2
+      },
+      "external_model_calls": 0,
+      "dependency_note": "Real runDeadline and receipt writer; only readiness/guard/preview/input/model dependencies are local spies. Failure returns deliberately avoid any model or full checker invocation."
+    },
+    {
+      "id": "O2-N1-TRACKING_VARIANTS_AND_DISTINCT_COMPANY_EVENTS",
+      "outcome": "PASS",
+      "fixture_episode": "ep60",
+      "producer_version": "research-news/v1",
+      "requests": [
+        "https://feeds.feedburner.com/rsscna/finance",
+        "https://money.udn.com/rssfeed/news/1001/5591"
+      ],
+      "article_count": 2,
+      "retained_variants": [
+        {
+          "canonical_url": "https://example.com/News?id=100",
+          "variants": [
+            {
+              "source": "甲媒體",
+              "publisher": "中央社",
+              "title": "甲公司取得新訂單",
+              "description": "原文甲：訂單增加 & 仍待確認",
+              "publication_date_raw": "Fri, 02 Oct 2026 05:00:00 +0800",
+              "publication_date_iso": "2026-10-01T21:00:00.000Z",
+              "publication_date_label": "2026-10-02(Fri)",
+              "link": "https://example.com/News?id=100&utm_source=rss#lead",
+              "link_kind": "original_article",
+              "related_stock_ids": [],
+              "full_text_available": false,
+              "use_policy": "whitelisted_source_media_claim_unverified",
+              "raw_ref": {
+                "path": "data/raw/f6ba7cb84bdd9e04f9229fe62826e98cad0ff04cdba1a5b8f18a466ac7b7f49a.txt",
+                "sha256": "f6ba7cb84bdd9e04f9229fe62826e98cad0ff04cdba1a5b8f18a466ac7b7f49a",
+                "bytes": 612
+              },
+              "canonical_url": "https://example.com/News?id=100"
+            },
+            {
+              "source": "乙媒體",
+              "publisher": "經濟日報",
+              "title": "甲公司下修同筆訂單",
+              "description": "原文乙：訂單減少",
+              "publication_date_raw": "Fri, 02 Oct 2026 06:00:00 +0800",
+              "publication_date_iso": "2026-10-01T22:00:00.000Z",
+              "publication_date_label": "2026-10-02(Fri)",
+              "link": "https://example.com/News?id=100&fbclid=x#later",
+              "link_kind": "original_article",
+              "related_stock_ids": [],
+              "full_text_available": false,
+              "use_policy": "whitelisted_source_media_claim_unverified",
+              "raw_ref": {
+                "path": "data/raw/9a0ebb686372a18147b55ba481bb52d30e980cc45bd09c28040520a924802a80.txt",
+                "sha256": "9a0ebb686372a18147b55ba481bb52d30e980cc45bd09c28040520a924802a80",
+                "bytes": 344
+              },
+              "canonical_url": "https://example.com/News?id=100"
+            }
+          ]
+        },
+        {
+          "canonical_url": "https://example.com/news?id=200",
+          "variants": [
+            {
+              "source": "甲媒體",
+              "publisher": "中央社",
+              "title": "甲公司技術發表",
+              "description": "另一事件原文：尚未宣布營收",
+              "publication_date_raw": "Fri, 02 Oct 2026 07:00:00 +0800",
+              "publication_date_iso": "2026-10-01T23:00:00.000Z",
+              "publication_date_label": "2026-10-02(Fri)",
+              "link": "https://example.com/news?id=200&gclid=x",
+              "link_kind": "original_article",
+              "related_stock_ids": [],
+              "full_text_available": false,
+              "use_policy": "whitelisted_source_media_claim_unverified",
+              "raw_ref": {
+                "path": "data/raw/f6ba7cb84bdd9e04f9229fe62826e98cad0ff04cdba1a5b8f18a466ac7b7f49a.txt",
+                "sha256": "f6ba7cb84bdd9e04f9229fe62826e98cad0ff04cdba1a5b8f18a466ac7b7f49a",
+                "bytes": 612
+              },
+              "canonical_url": "https://example.com/news?id=200"
+            }
+          ]
+        }
+      ],
+      "event_hints": [],
+      "real_brief_bound_manifest": {
+        "role": "research_news",
+        "path": "ep60/editorial-intake-sources/research/research-news.json",
+        "sha256": "7764d496cf627a3e79bd0b9c542dc90bc96567c0140117e95ff5627f08e87baa",
+        "bytes": 7031,
+        "producer_lane": "none"
+      },
+      "raw_receipts": [
+        {
+          "path": "data/raw/f6ba7cb84bdd9e04f9229fe62826e98cad0ff04cdba1a5b8f18a466ac7b7f49a.txt",
+          "sha256": "f6ba7cb84bdd9e04f9229fe62826e98cad0ff04cdba1a5b8f18a466ac7b7f49a",
+          "bytes": 612,
+          "source_url": "https://feeds.feedburner.com/rsscna/finance",
+          "fetched_at": "2026-10-02T10:00:00.000Z"
+        },
+        {
+          "path": "data/raw/9a0ebb686372a18147b55ba481bb52d30e980cc45bd09c28040520a924802a80.txt",
+          "sha256": "9a0ebb686372a18147b55ba481bb52d30e980cc45bd09c28040520a924802a80",
+          "bytes": 344,
+          "source_url": "https://money.udn.com/rssfeed/news/1001/5591",
+          "fetched_at": "2026-10-02T10:00:00.000Z"
+        }
+      ],
+      "raw_bytes_equal_original_feed": true,
+      "distinct_events_retained": true
+    },
+    {
+      "id": "O2-N2-HEURISTIC_NOT_INDEPENDENT_PROOF_AND_V1_RAW_BINDING",
+      "outcome": "PASS",
+      "fixture_episode": "ep60",
+      "article_count": 2,
+      "hint": {
+        "event_hint_id": "event_hint_a0588cbeff7456ee",
+        "classification": "possible_same_event",
+        "method": "heuristic_exact_normalized_title_same_publication_day",
+        "article_ids": [
+          "article_8b2df97249082645",
+          "article_b8198bb8fecfe5e8"
+        ],
+        "canonical_urls": [
+          "https://a.example/100",
+          "https://b.example/200"
+        ],
+        "sources": [
+          "轉載甲",
+          "轉載乙"
+        ],
+        "evidence_independence": "unknown_unverified",
+        "requires_original_review": true,
+        "caution": "Heuristic hint only; RSS title/description are not full text and reposts are not independent evidence."
+      },
+      "preserved_local_publication_day": "2026-10-02",
+      "original_publication_dates": [
+        "Fri, 02 Oct 2026 00:10:00 +0800",
+        "Fri, 02 Oct 2026 23:30:00 +0800"
+      ],
+      "descriptions": [
+        "預計本季量產；轉引公司說法",
+        "公司未提供確切日期；轉引同一說法"
+      ],
+      "real_brief_bound_manifest": {
+        "role": "research_news",
+        "path": "ep60/editorial-intake-sources/research/research-news.json",
+        "sha256": "88fe87b93835ac4f80eff47feb96aac52ad13eb460569fd713c92eadb5146776",
+        "bytes": 6698,
+        "producer_lane": "none"
+      },
+      "raw_receipts": [
+        {
+          "path": "data/raw/576a0b1f7ecfc9f8afd38ec6d50613752c69af01984677f4a83d6b33f5a2e61b.txt",
+          "sha256": "576a0b1f7ecfc9f8afd38ec6d50613752c69af01984677f4a83d6b33f5a2e61b",
+          "bytes": 348,
+          "source_url": "https://feeds.feedburner.com/rsscna/finance",
+          "fetched_at": "2026-10-02T16:00:00.000Z"
+        },
+        {
+          "path": "data/raw/456a04a443e2f6e4f24fa0c69a614a390c90fb0e6267c92888dd7b2e8a8e469e.txt",
+          "sha256": "456a04a443e2f6e4f24fa0c69a614a390c90fb0e6267c92888dd7b2e8a8e469e",
+          "bytes": 339,
+          "source_url": "https://money.udn.com/rssfeed/news/1001/5591",
+          "fetched_at": "2026-10-02T16:00:00.000Z"
+        }
+      ],
+      "raw_tamper_error": "research_news raw SHA／bytes 漂移",
+      "version_drift_error": "research_news 必須是本集當期、含 coverage/gaps 的原料 manifest",
+      "restored_brief_valid": true,
+      "limitation": "Existing v1 consumer validates representative articles and all raw receipts. It does not semantically verify additive variants/event_hints or certify source independence."
+    }
+  ],
+  "explicit_limits": [
+    "EP65-only comparison inspector remains unchanged; no EP66 A/B comparison acceptance.",
+    "No native desktop, phone, formal, release, editorial quality or model-usage acceptance.",
+    "Two bounded adversarial probe groups per lane, not a replacement for the sealed 38/35 owned-suite receipts."
+  ]
+}
