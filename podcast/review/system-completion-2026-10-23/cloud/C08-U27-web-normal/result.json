@@ -1,0 +1,195 @@
+{
+  "schema": "p3-c08-cloud-owner-result/v1",
+  "ticket": "C08-U27-WEB-NORMAL-1",
+  "status": "IMPLEMENTED_REVIEWABLE_STAGING_PENDING_INDEPENDENT_PI",
+  "not_claimed": [
+    "ACCEPTED",
+    "ADOPTED",
+    "READY",
+    "native web connected",
+    "account installed",
+    "recording-ready",
+    "formal",
+    "canonical author switch"
+  ],
+  "repository": "qw2811569/jcv-podcast",
+  "branch": "claude/c08-web-normal-staging-6r1bfh",
+  "accepted_full_base": "4007ccae9346d9bab18d9ca03f5e3fd75c13f62d",
+  "branch_started_at_exact_base": true,
+  "code_commit": "b5b1b1baf6765c6a73f10865c57a90d8c7ac937a",
+  "evidence_commit": "the commit that adds this file (child of code_commit); see branch head",
+  "full_diff": {
+    "recover": "git diff 4007ccae9346d9bab18d9ca03f5e3fd75c13f62d b5b1b1baf6765c6a73f10865c57a90d8c7ac937a",
+    "patch": {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/C08-diff-from-base.patch",
+      "bytes": 141524,
+      "sha256": "7b1508e8a2de544e4c87460ceeeb8fa1f1b79e76aa86fae66d16898806fedbdf"
+    },
+    "stat": {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/C08-diff-from-base.stat",
+      "bytes": 448,
+      "sha256": "18918d134273665a030b7990f5969732864913fe54299ef5758a163ad76bb2c0"
+    },
+    "files": [
+      "podcast/tools/lib/podcast-web-session.mjs",
+      "podcast/tools/lib/podcast-source-freeze.mjs",
+      "podcast/tools/run-podcast-author-job.mjs",
+      "podcast/tools/lib/podcast-web-session.test.mjs",
+      "podcast/tools/lib/podcast-source-freeze.test.mjs",
+      "podcast/tools/run-podcast-author-job.test.mjs"
+    ],
+    "files_changed": 6,
+    "insertions": 2254,
+    "deletions": 49
+  },
+  "ownership_respected": {
+    "production": 3,
+    "direct_tests": 3,
+    "other_source_paths_changed": 0,
+    "changed_paths_only_owned": true
+  },
+  "source_pins": {
+    "all_31_manifest_entries_match_at_base": true,
+    "readonly_context_unchanged_at_code_commit": true,
+    "four_new_paths_absent_at_base": true,
+    "readback": {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/pin-readback.json",
+      "bytes": 27649,
+      "sha256": "f060d2a2be68d5bee1d9c4e97c3b1b6cc6750ce13741f4dbbe2b3331f44180ed"
+    }
+  },
+  "c05_preservation": {
+    "ensurePublicContext_block_sha256_base_and_code": "87a126069e860791091881d18c398c4647a4ee90825df9c9a245124f1d957783",
+    "readPublicReleaseContext_sha256_base_and_code": "6eec1ab99f4bdf562a015d1def588e46855da6e991804b98639df22520e2487f",
+    "asserted_by_test": "run-podcast-author-job.test.mjs: C08 共用 source-freeze 抽出後…"
+  },
+  "c03_pins_unchanged": true,
+  "tests": {
+    "planned_command": {
+      "argv": [
+        "node",
+        "--test",
+        "podcast/tools/lib/podcast-web-session.test.mjs",
+        "podcast/tools/lib/podcast-source-freeze.test.mjs",
+        "podcast/tools/run-podcast-author-job.test.mjs"
+      ],
+      "exit": 1,
+      "tests": 140,
+      "pass": 139,
+      "fail": 1,
+      "failing": [
+        "run-podcast-author-job.test.mjs:902 本機 Claude launcher 的 opt-in JSON 模式真的傳給 CLI，既有預設不變 — PODCAST_WORKSPACE_ROOT_UNSET (pinned local-launcher fixture needs explicit workspace; identical failure on base, see base-author-raw-summary.txt)"
+      ],
+      "stdout": {
+        "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/test-planned-command.stdout",
+        "bytes": 36308,
+        "sha256": "be4219922a8221fed5b4afd8753f112a8fcef8bf8749cf1c2980f09cdce35e92"
+      },
+      "stderr": {
+        "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/test-planned-command.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exit_file": {
+        "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/test-planned-command.exit",
+        "bytes": 2,
+        "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+      },
+      "verdict": "NOT_GREEN_AS_RAW_COMMAND"
+    },
+    "isolated_routing": {
+      "argv": [
+        "node",
+        "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/run-author-isolated.mjs",
+        "podcast/tools/lib/podcast-web-session.test.mjs",
+        "podcast/tools/lib/podcast-source-freeze.test.mjs",
+        "podcast/tools/run-podcast-author-job.test.mjs"
+      ],
+      "routing": "existing test-isolated-runtime.mjs exports (verifyLauncherFixture, isolatedEnvironment, WITH_WORKSPACE_TESTS) with the same two-group split as runtimeGroups(); only the three owned files, not the full core selection",
+      "exit": 0,
+      "groups": [
+        {
+          "withWorkspace": true,
+          "files": [
+            "podcast/tools/run-podcast-author-job.test.mjs"
+          ],
+          "tests": 123,
+          "pass": 123,
+          "fail": 0
+        },
+        {
+          "withWorkspace": false,
+          "files": [
+            "podcast/tools/lib/podcast-web-session.test.mjs",
+            "podcast/tools/lib/podcast-source-freeze.test.mjs"
+          ],
+          "tests": 17,
+          "pass": 17,
+          "fail": 0
+        }
+      ],
+      "driver": {
+        "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/run-author-isolated.mjs",
+        "bytes": 2881,
+        "sha256": "1406fd3275756867737f029f49af012002d9f0405348f1e4f3a15fe50b677394"
+      },
+      "stdout": {
+        "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/test-isolated-routing.stdout",
+        "bytes": 35930,
+        "sha256": "3ef0bcb490ffda8dcc727bcd321e36f512eaa0ef9f8fa9ce350eebac9e5d0ae0"
+      },
+      "stderr": {
+        "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/test-isolated-routing.stderr",
+        "bytes": 0,
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "exit_file": {
+        "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/test-isolated-routing.exit",
+        "bytes": 2,
+        "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+      }
+    },
+    "base_comparison": {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/base-author-raw-summary.txt",
+      "bytes": 552,
+      "sha256": "d1b5e7babd960b896831fa966ad9fcddc1f2bdeb759e0d16665817798dae43b4"
+    },
+    "mutation_checks_on_freeze_equivalence": [
+      "created_by changed → red",
+      "rollback unlink removed → red",
+      "existing-freeze drift turned into return false → red; helper restored to sha256 bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e"
+    ],
+    "not_run": [
+      "npm install",
+      "full CI / full isolated core selection",
+      "network / FinMind / live data",
+      "VM or remote operations",
+      "model or launcher calls"
+    ]
+  },
+  "runtime_dependencies": {
+    "D1": "WAITING_PRIVATE_DRIVE_IDENTITY",
+    "D2": "WAITING_WEB_SOURCE_READ",
+    "D3": "WAITING_RAW3_TRANSPORT",
+    "canonical_binding": "WAITING_CANONICAL_LINEAGE_BINDING"
+  },
+  "default_state": {
+    "enabled": false,
+    "imported_by_tick_inbox_author_handoff": false,
+    "live_inbox_drop": false,
+    "podcast_root_writes": 0,
+    "guard_acquired": false,
+    "model_or_provider_calls": false
+  },
+  "fixture_provenance": "LOCAL SYNTHETIC: upstream raw producer outputs copied verbatim from build-cowork-brief.test.mjs fixture builders; then genuine buildCoworkBrief/writeCoworkBrief, shared freezeResearchSources, freezeBoundMethods, checkCoworkBrief, checkCoworkStaged, inspectCoworkHandoff, checkStagedContent, mergeReviewMarkdown. Friday selection validation uses the same stubVerifier as existing brief tests.",
+  "named_limitations": [
+    "SOURCE_GAP_NONE_BLOCKING: no native/production source packet used; all positive paths are local synthetic EP58 Wed/Fri fixtures.",
+    "Friday event JSON semantic validation (inspectFridayEventDocuments) is not re-run by staging; it relies on the original promote/inbox path and verifies bytes plus writing-brief binding only.",
+    "IMAP (industry_map) branch of the freeze equivalence is covered by textual identity of the extracted code, not by an IMAP-bound fixture.",
+    "voice_revision candidates return GAP_VOICE_REVISION_UNSUPPORTED (staging never writes inside the podcast cowork/ tree).",
+    "Raw planned command is not green in a container without PODCAST_WORKSPACE_ROOT (pre-existing launcher fixture test); green only through the isolated routing.",
+    "Second-counter detection in planCanonicalCutover only sees the staging roots it is given; no canonical consumer exists in this ticket.",
+    "Envelope request_id is the reserving caller value and may be null; the envelope is a reviewable plan, never dropped into the live inbox."
+  ],
+  "next": "root: independent Pi review of exact code_commit diff (one review + at most one same-point correction); no I3/integration3"
+}
