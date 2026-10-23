@@ -1,0 +1,13 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "**REJECT**\n\n審核 HEAD：`67f95b2ab7f4fff30b12a3a1e7ad0ee08b64b76e`；基底：`f45927330d1322c8ed2171130e67f6b97c6d4584`。\n\n### 唯一阻擋\n`podcast/tools/build-desktop-writer-skill.py:241–252` 未禁止輸出到作者 outbox，只檢查**直接父目錄**是否已有四個指定檔名。空的 `outbox/r0/` 仍獲准寫入 ZIP，違反 builder 不可寫入作者 outbox 的界線。\n\n獨立負例以虛擬空 outbox 驗證：`check_output()` **錯誤接受**；未實際寫入。\n\n### 已核實\n- `podcast/skills/desktop-writer/references/source-manifest.json`：8 份 canonical 的 SHA／bytes 均吻合基底與目前原件；4 行裁示摘錄及 provenance 亦吻合。\n- 交付 ZIP：12 檔、**155079 bytes**，SHA256：\n  `0b7da908a037a88ea2b05ef9ce75a9f0733a5cb2f58f74555d62d6ed7f3778c1`\n- 獨立逐檔核對、CRC／時間戳／權限通過；一次真 `build()` 以匿名 memfd 承接寫入，重建 bytes 完全相同，未落盤。\n- 第二個負例：method drift 正確拒絕為 `CANONICAL_DRIFT:podcast/editorial-method.md`。\n- `SKILL.md`／`references/delivery-contract.md` 的兩句入口與三方分工保留 canonical 優先、CLI 正式主筆、桌面候選原件及本人決策界線。\n\n### 真正未完成\n`desktop-skill-result.md/json`、`native-capabilities-cloud.json` 有明示：**未安裝、桌面原生觸發／folder 未驗、packet producer／transport 未實作、舊 intake 不相容且缺程式端 SHA adapter**。Cloud 清單不作桌面安裝證據。\n\n未改碼、未安裝、未讀憑證、未跑 full CI；不認定 C08 完工。"
+    }
+  ],
+  "structuredContent": {
+    "threadId": "85097975-3309-46f1-902e-d11291bb655e",
+    "content": "**REJECT**\n\n審核 HEAD：`67f95b2ab7f4fff30b12a3a1e7ad0ee08b64b76e`；基底：`f45927330d1322c8ed2171130e67f6b97c6d4584`。\n\n### 唯一阻擋\n`podcast/tools/build-desktop-writer-skill.py:241–252` 未禁止輸出到作者 outbox，只檢查**直接父目錄**是否已有四個指定檔名。空的 `outbox/r0/` 仍獲准寫入 ZIP，違反 builder 不可寫入作者 outbox 的界線。\n\n獨立負例以虛擬空 outbox 驗證：`check_output()` **錯誤接受**；未實際寫入。\n\n### 已核實\n- `podcast/skills/desktop-writer/references/source-manifest.json`：8 份 canonical 的 SHA／bytes 均吻合基底與目前原件；4 行裁示摘錄及 provenance 亦吻合。\n- 交付 ZIP：12 檔、**155079 bytes**，SHA256：\n  `0b7da908a037a88ea2b05ef9ce75a9f0733a5cb2f58f74555d62d6ed7f3778c1`\n- 獨立逐檔核對、CRC／時間戳／權限通過；一次真 `build()` 以匿名 memfd 承接寫入，重建 bytes 完全相同，未落盤。\n- 第二個負例：method drift 正確拒絕為 `CANONICAL_DRIFT:podcast/editorial-method.md`。\n- `SKILL.md`／`references/delivery-contract.md` 的兩句入口與三方分工保留 canonical 優先、CLI 正式主筆、桌面候選原件及本人決策界線。\n\n### 真正未完成\n`desktop-skill-result.md/json`、`native-capabilities-cloud.json` 有明示：**未安裝、桌面原生觸發／folder 未驗、packet producer／transport 未實作、舊 intake 不相容且缺程式端 SHA adapter**。Cloud 清單不作桌面安裝證據。\n\n未改碼、未安裝、未讀憑證、未跑 full CI；不認定 C08 完工。"
+  },
+  "isError": false
+}

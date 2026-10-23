@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- U01–U25 保留原話；U25「講錯，是要錄ep66」更正 U24 的集數，EP65 原件及已發布事實保全。
+- U01–U26 保留原話；U25「講錯，是要錄ep66」更正 U24 的集數，EP65 原件及已發布事實保全。
 - U12「你這邊不用管持倉看板」優先於 U11；本計畫不操作其 repo 或約 50G 證據。
 - 固定工程基底 `ee1f967dab3a0c369d6616fac52178a30d437eaf`，整合後重新封版；既有四套綠燈不替新合版背書。
 - 本機協作代理、真 Cloud、Pi、元件測試、CI、桌面、手機、正式與自然觸發證據分開；不以假 B、空 diff、schema 或畫面展示代驗。
@@ -58,9 +58,9 @@
 ### C00 原話、範圍與證據總表（root＋Pi）
 
 - 檔案：本計畫、`requirements.json`／`.md`、本輪 progress 與驗收回執。
-- [x] 保存 25 筆原話與 EP66 更正，原 73 ID 全量 carry-forward，不改舊 ledger。
+- [x] 保存 26 筆原話與 EP66 更正，原 73 ID 全量 carry-forward，不改舊 ledger。
 - [ ] 每筆 Uxx 對到施工包、測試與完成證據；每個舊 ID 保留原 work order 與當前狀態。
-- 正例：全部 U01–U25 及 73 個原 ID 可追；反例：刪一筆、空 owner、無證據寫 done 必須拒絕。
+- 正例：全部 U01–U26 及 73 個原 ID 可追；反例：刪一筆、空 owner、無證據寫 done 必須拒絕。
 - 完成：Pi 獨立對照原文無遺漏；本機與真雲端派工數分開。
 
 ### C01 真雲端分工（Cloud controller＋root）

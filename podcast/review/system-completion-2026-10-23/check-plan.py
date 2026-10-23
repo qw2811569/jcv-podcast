@@ -11,8 +11,8 @@ def validate(data):
     work_orders = data['work_orders']
     by_requirement = {item['id']: item for item in requirements}
     by_work_order = {item['id']: item for item in work_orders}
-    assert len(requirements) == len(by_requirement) == 25, 'REQUIREMENT_COUNT'
-    assert set(by_requirement) == {f'U{n:02}' for n in range(1, 26)}, 'REQUIREMENT_MISSING'
+    assert len(requirements) == len(by_requirement) == 26, 'REQUIREMENT_COUNT'
+    assert set(by_requirement) == {f'U{n:02}' for n in range(1, 27)}, 'REQUIREMENT_MISSING'
     assert len(work_orders) == len(by_work_order) == 16, 'WORK_ORDER_COUNT'
     assert set(by_work_order) == {f'C{n:02}' for n in range(16)}, 'WORK_ORDER_MISSING'
     for item in requirements:
@@ -37,7 +37,7 @@ def validate(data):
     assert data['production_episode'] == 'ep66' and data['latest_episode_correction'] == 'U25', 'EP66_CORRECTION_LOST'
     assert by_requirement['U25']['quote'] == '講錯，是要錄ep66', 'EP66_QUOTE_CHANGED'
     assert 'C13' in by_requirement['U12']['work_orders'], 'OTHER_REPO_EXCLUSION_LOST'
-    return {'status': 'PLAN_COVERAGE_PASS', 'requirements': 25, 'work_orders': 16,
+    return {'status': 'PLAN_COVERAGE_PASS', 'requirements': 26, 'work_orders': 16,
             'legacy_entries': 73, 'product_accepted': False}
 
 

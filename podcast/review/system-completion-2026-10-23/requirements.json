@@ -311,6 +311,19 @@
       "status": "captured",
       "proof": [],
       "quote_sha256": "1a92f9ee4729e63a5711b5f0550fbf8c6e0086956e9459236951126bdf5f0f9f"
+    },
+    {
+      "id": "U26",
+      "quote": "10/21 之後沒有新交易",
+      "source": "本對話本人直接回答持倉更新提問；非選項推定",
+      "work_orders": [
+        "C15"
+      ],
+      "status": "captured",
+      "proof": [
+        "podcast/review/ep66-recording-2026-10-23/owner-confirmed-trades.md"
+      ],
+      "quote_sha256": "2253097502f67ab4710ca231b090bd019823cd91e07da4a1ec99300c578ec2ae"
     }
   ],
   "work_orders": [
@@ -517,7 +530,8 @@
       "title": "2026-10-23 EP66休市日錄音製作",
       "requirements": [
         "U24",
-        "U25"
+        "U25",
+        "U26"
       ],
       "status": "running",
       "proof": [],
