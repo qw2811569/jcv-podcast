@@ -10,6 +10,7 @@ import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { collectSupplementalSources } from './lib/research-news-sources.mjs'
 
 const TTL_MS = 60 * 60 * 1000 // bounded same-day reuse window; never serves a >60min-stale fetch as "current"
 const MAX_ATTEMPTS_PER_FEED = 2
@@ -374,6 +375,7 @@ export async function collectResearchNews({
   fetchedAt,
   fetchImpl = fetch,
   sources = DEFAULT_SOURCES,
+  supplemental = null,
 }) {
   if (!/^ep[1-9][0-9]*$/u.test(episodeArg) || !isValidCalendarDayKey(asOfDate)) throw new Error('INVALID_EPISODE_DATE')
   if (!Array.isArray(sources) || !sources.length) throw new Error('NO_NEWS_SOURCES')
@@ -400,6 +402,7 @@ export async function collectResearchNews({
         // publisher/kind matter, not just url: relabeling a source (e.g. flipping
         // original_article↔aggregator) must invalidate the cache, not silently reuse it.
         sources: sources.map((s) => ({ url: s.url, publisher: s.publisher || null, kind: s.kind || null })),
+        supplemental,
       })
     )
     .digest('hex')
@@ -544,6 +547,7 @@ export async function collectResearchNews({
   }
 
   const organized = organizeArticles(articles)
+  const supplementalResult = supplemental ? await collectSupplementalSources({ podcastRoot, asOfDate, stockIds, clock: () => now, ...supplemental }) : null
 
   const manifest = {
     version: MANIFEST_VERSION,
@@ -561,14 +565,18 @@ export async function collectResearchNews({
     coverage,
     articles: organized.articles,
     event_hints: organized.eventHints,
+    supplemental_sources: supplementalResult?.supplemental_sources ?? [],
+    event_candidates: supplementalResult?.event_candidates ?? [],
+    supplemental_quarantine: supplementalResult?.quarantine ?? [],
     quarantine,
     source_receipts: receipts,
-    gaps,
+    gaps: [...gaps, ...(supplementalResult?.gaps ?? [])],
     // complete tracks feed-fetch completion only (did every source respond and parse).
     // usable_article_count / has_data_quality_gap are the separate signal for "did we end
     // up with anything Cowork can actually use" — a fully-quarantined feed is complete:true
     // but must not be mistaken for a legitimate zero-news day.
-    complete: coverage.every((c) => c.status !== 'failed'),
+    complete: coverage.every((c) => c.status !== 'failed') && (supplementalResult?.complete ?? true),
+    supplemental_request_receipt: supplementalResult ? { mode: supplementalResult.mode, request_budget: supplementalResult.request_budget, upstream_requests: supplementalResult.upstream_requests, query_window: supplementalResult.query_window } : null,
     usable_article_count: organized.articles.length,
     has_data_quality_gap: coverage.some((c) => c.all_quarantined === true),
   }

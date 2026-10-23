@@ -1,0 +1,18 @@
+{
+  "at": "2026-10-23T05:49:05.788364+00:00",
+  "argv": [
+    "codex",
+    "cloud",
+    "status",
+    "task_e_6adaf47919e48323844db74ad777383c"
+  ],
+  "exit": 1,
+  "stdout_bytes": 83,
+  "stderr": "",
+  "stdout_path": "podcast/review/system-completion-2026-10-23/cloud/C03-R1-status-20261023T054905Z.stdout",
+  "stdout_sha256": "e77008bb485e3b3b315a78f60daad1241574561e590cd4ec6e21afa90d4000ac",
+  "stderr_path": "podcast/review/system-completion-2026-10-23/cloud/C03-R1-status-20261023T054905Z.stderr",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "native_status": "PENDING",
+  "stdout": "[PENDING] Apply bounded targeted fix for C03-R1\njcv-p3-review  •  3m ago\nno diff\n"
+}

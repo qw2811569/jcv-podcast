@@ -1,0 +1,28 @@
+{
+  "schema": "p3-c03-r1-root-source-acceptance/v1",
+  "at": "2026-10-23T06:09:13.895725+00:00",
+  "verdict": "ACCEPT_NARROW_PIN_ONLY_SOURCE_AND_CLI_INTEGRATION",
+  "source_task": "task_e_6adaf47919e48323844db74ad777383c",
+  "source_recovery": "C03-R1-recovery.json",
+  "negative_review_sha256": "a8ffa378e24edc1678c4d72d6fc31433609d40cde04516ea4dee3d18be195062",
+  "positive_review_sha256": "849aadedc7775125a410648ba60320bd82de7ae6cb833c1bec8b44d68d000264",
+  "same_original_raw_pins_and_eight_context_refs": true,
+  "source_unchanged": true,
+  "fixed": [
+    "raw semantic replay and original N1 tamper rejection",
+    "real paired config/SHA CLI into existing prepare",
+    "missing/invalid registry, clock, Wed/Fri, airdate and unsupported transport rejected before queries",
+    "required empty versus failed pins retain meaning",
+    "normal full financial/market bridge into brief and author context"
+  ],
+  "original_N2_negative_preserved": true,
+  "positive_boundary": "SYNTHETIC_TEST_ONLY_NOT_LIVE",
+  "live_source_expansion_accepted": false,
+  "governed_upstream_enabled": false,
+  "remaining": [
+    "raw-capable governed transport owned by P1/runtime",
+    "actual live article fetch and raw readback under approved non-recording-day budget",
+    "final same-tree CI and formal rollout"
+  ],
+  "formal": false
+}

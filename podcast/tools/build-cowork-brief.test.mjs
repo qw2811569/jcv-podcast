@@ -4286,3 +4286,22 @@ test('R2：Wed 經 registry 最近 Friday pin，晚到同集檔／registry 改�
   assert.throws(() => buildCoworkBrief(options), /SHA drift/u)
   assert.equal(checkCoworkBrief(options).ok, false)
 })
+
+test('C03 true collectResearchNews → buildCoworkBrief → author context binds supplemental raw', async t => {
+  const fixture = makeCodeFirstWedFixture(t)
+  const { collectResearchNews } = await import('./collect-research-news.mjs')
+  const pinPayload = Buffer.from(JSON.stringify({ dataset: 'TaiwanStockNews', code: '2330', start_date: '2026-08-27', end_date: '2026-09-09', retrieved_at: '2026-09-09T06:00:00Z', rows: [
+    { date: '2026-09-09', title: '同日一', description: '媒體主張', link: 'https://example.com/news?id=1', source: '測試媒體' },
+    { date: '2026-09-09', title: '同日二', description: '媒體主張', link: 'https://example.com/news?id=2', source: '測試媒體' },
+  ] }))
+  const digest = crypto.createHash('sha256').update(pinPayload).digest('hex')
+  const pinPath = `data/raw/${digest}.json`; fs.mkdirSync(path.join(fixture.root, 'data/raw'), { recursive: true }); fs.writeFileSync(path.join(fixture.root, pinPath), pinPayload)
+  const rss = '<rss><channel><item><title>RSS事件</title><link>https://example.com/rss</link><pubDate>Wed, 09 Sep 2026 05:00:00 GMT</pubDate><description>RSS claim</description></item></channel></rss>'
+  await collectResearchNews({ podcastRoot: fixture.root, episodeArg: fixture.episodeArg, asOfDate: '2026-09-09', stockIds: ['2330'], fetchedAt: '2026-09-09T07:00:00Z', sources: [{ url: 'https://feeds.feedburner.com/rsscna/finance', publisher: '中央社', kind: 'original_article' }], fetchImpl: async () => new Response(rss), supplemental: { mode: 'pin-only', requestBudget: 0, sourceRefs: [{ source_type: 'finmind_news_pin', code: '2330', path: pinPath, sha256: digest, bytes: pinPayload.length }] } })
+  const brief = buildCoworkBrief({ podcastDir: fixture.root, episodeArg: fixture.episodeArg, phase: 'research' })
+  writeCoworkBrief({ podcastDir: fixture.root, brief })
+  const context = authorContext(fixture.root, fixture.episodeArg, 'research')
+  assert.equal(context.supplemental_news_index.event_candidates.length, 2)
+  assert.equal(context.supplemental_news_index.request_receipt.upstream_requests, 0)
+  assert(brief.required_inputs.some(x => x.path === pinPath && x.sha256 === digest))
+})

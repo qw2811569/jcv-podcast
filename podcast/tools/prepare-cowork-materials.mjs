@@ -261,7 +261,7 @@ export function resolveMaterialDocuments({ podcastRoot = DEFAULT_ROOT, selection
   return [...byFile.values()].sort((a, b) => a.mops_filename.localeCompare(b.mops_filename))
 }
 
-export async function prepareCoworkMaterials({ podcastRoot = DEFAULT_ROOT, episodeArg, collect, collectDocuments, collectNews, fetchedAt = new Date().toISOString(), replay = false } = {}) {
+export async function prepareCoworkMaterials({ podcastRoot = DEFAULT_ROOT, episodeArg, collect, collectDocuments, collectNews, fetchedAt = new Date().toISOString(), replay = false, supplementalNews = null } = {}) {
   requireExplicitReplayMode(podcastRoot, replay)
   if (replay) assertIsolatedReplayRoot({ podcastDir: podcastRoot, episodeArg })
   // replay fixture 也要遵守同一條消費後不可覆寫規則；只有隔離 root 並由測試明示
@@ -305,6 +305,7 @@ export async function prepareCoworkMaterials({ podcastRoot = DEFAULT_ROOT, episo
     const newsProducer = collectNews ?? (await import('./collect-research-news.mjs')).collectResearchNews
     newsResult = await newsProducer({
       podcastRoot, episodeArg, asOfDate: selection.asOfDate, stockIds: selection.stockIds, fetchedAt,
+      supplemental: supplementalNews,
       selectionContext: {
         coverage: selection.coverage,
         external_peers: selection.externalPeers ?? [],
@@ -332,21 +333,54 @@ export function formatFinancialCoverageSummary(manifest) {
     + '；僅供研究交付，不代表所有候選財務已齊。'
 }
 
+export function loadSupplementalNewsConfig(podcastRoot, relativePath, expectedSha256) {
+  if (typeof relativePath !== 'string' || path.isAbsolute(relativePath) ||
+      relativePath.split(/[\\/]/u).some(part => !part || part === '..') || !/^[a-f0-9]{64}$/u.test(expectedSha256 ?? '')) {
+    throw Error('SUPPLEMENTAL_CONFIG_UNSAFE')
+  }
+  let current = path.resolve(podcastRoot)
+  for (const part of relativePath.split('/')) {
+    current = path.join(current, part)
+    const stat = fs.lstatSync(current)
+    if (stat.isSymbolicLink()) throw Error('SUPPLEMENTAL_CONFIG_SYMLINK')
+  }
+  const stat = fs.statSync(current)
+  if (!stat.isFile()) throw Error('SUPPLEMENTAL_CONFIG_NOT_REGULAR')
+  const bytes = fs.readFileSync(current)
+  if (crypto.createHash('sha256').update(bytes).digest('hex') !== expectedSha256) throw Error('SUPPLEMENTAL_CONFIG_SHA_MISMATCH')
+  let config
+  try { config = JSON.parse(bytes) } catch { throw Error('SUPPLEMENTAL_CONFIG_INVALID') }
+  const keys = Object.keys(config ?? {}).sort()
+  if (!config || typeof config !== 'object' || JSON.stringify(keys) !== JSON.stringify(['mode', 'requestBudget', 'sourceRefs', 'windowDays']) ||
+      !['pin-only', 'governed'].includes(config.mode) || !Array.isArray(config.sourceRefs) ||
+      !Number.isInteger(config.windowDays) || config.windowDays < 1 || !Number.isInteger(config.requestBudget) || config.requestBudget < 0) {
+    throw Error('SUPPLEMENTAL_CONFIG_INVALID')
+  }
+  return config
+}
+
 async function main() {
   let episodeArg
   let podcastRoot = DEFAULT_ROOT
   let replay = false
+  let supplementalConfigPath
+  let supplementalConfigSha256
   const args = process.argv.slice(2)
   for (let i = 0; i < args.length; i += 1) {
     if (args[i] === '--replay') { if (replay) throw Error('duplicate --replay'); replay = true; continue }
-    if (!['--episode', '--podcast-dir', '--write'].includes(args[i])) throw new Error(`未知參數 ${args[i]}`)
+    if (!['--episode', '--podcast-dir', '--write', '--supplemental-news-config', '--supplemental-news-config-sha256'].includes(args[i])) throw new Error(`未知參數 ${args[i]}`)
     if (args[i] === '--write') continue
     const value = args[++i]
     if (!value || value.startsWith('--')) throw new Error('參數缺值')
     if (args[i - 1] === '--episode') episodeArg = value
-    else podcastRoot = path.resolve(value)
+    else if (args[i - 1] === '--podcast-dir') podcastRoot = path.resolve(value)
+    else if (args[i - 1] === '--supplemental-news-config') supplementalConfigPath = value
+    else supplementalConfigSha256 = value
   }
-  const { selection, manifest, manifestPath, newsResult } = await prepareCoworkMaterials({ podcastRoot, episodeArg, replay })
+  if (Boolean(supplementalConfigPath) !== Boolean(supplementalConfigSha256)) throw Error('SUPPLEMENTAL_CONFIG_PATH_AND_SHA_REQUIRED')
+  const supplementalNews = supplementalConfigPath
+    ? loadSupplementalNewsConfig(podcastRoot, supplementalConfigPath, supplementalConfigSha256) : null
+  const { selection, manifest, manifestPath, newsResult } = await prepareCoworkMaterials({ podcastRoot, episodeArg, replay, supplementalNews })
   console.log(`COWORK_MATERIALS_COLLECTED ${episodeArg} candidates=${selection.stockIds.length} path=${manifestPath}`)
   console.log(formatFinancialCoverageSummary(manifest))
   if (selection.externalPeers?.length) {

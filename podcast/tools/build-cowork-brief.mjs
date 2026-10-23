@@ -19,6 +19,7 @@ import {
 import { checkEditorialIntake } from './check-editorial-intake.mjs'
 import { resolveMaterialCandidates } from './prepare-cowork-materials.mjs'
 import { DEFAULT_SOURCES as NEWS_SOURCES, parseRssItems } from './collect-research-news.mjs'
+import { validateSupplementalSources } from './lib/research-news-sources.mjs'
 import { verifyProductionReceipt } from './check-production-receipt.mjs'
 import { assertIsolatedReplayRoot, REPLAY_RECEIPT_FILE, requireExplicitReplayMode } from './check-replay-isolation.mjs'
 import {
@@ -1090,6 +1091,13 @@ function researchNewsReceipts(root, contract, receipts, makeReceipt) {
     const day = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(published))
     if (published > retrieved || day > news.as_of_date || Date.parse(news.as_of_date) - Date.parse(day) > 14 * 86400000 || article.full_text_available !== false ||
         article.use_policy !== 'whitelisted_source_media_claim_unverified') fail('research_news 新聞日期或證據層級不合法')
+  }
+  const supplementalRefs = validateSupplementalSources(root, news)
+  for (const source of supplementalRefs) {
+    const input = seen.get(source.path) ?? makeReceipt(`research_news_supplemental_${extra.length}`, source.path)
+    if (input.sha256 !== source.sha256 || input.bytes !== source.bytes) fail('research_news supplemental raw SHA／bytes 漂移')
+    if (!seen.has(input.path)) extra.push(input)
+    seen.set(input.path, input)
   }
   return extra
 }

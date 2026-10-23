@@ -1,0 +1,62 @@
+{
+  "schema": "p3-cloud-r1-recovery/v1",
+  "at": "2026-10-23T05:52:28.419926+00:00",
+  "package": "C03",
+  "base": "eb548e9305e87612b87a35d99bec6f0faa5903ea",
+  "diff_sha256": "17f2fc7463aa317a51dc2c0d4dbf9a01d8e5846eef897763714bdfdb10c70592",
+  "status": "APPLIED_FOR_INDEPENDENT_REVIEW_NOT_ACCEPTED",
+  "previous_candidate_exact": true,
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-result.json",
+      "bytes": 3186,
+      "sha256": "757963e399a03b622fda7a6ac48978e945a40fae1913fcfac4014b7bafd7854f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-result.md",
+      "bytes": 3141,
+      "sha256": "291180996e2fdcc008f6a9e47f1bd70b080b87ea7b689a0705a766546a5bd26d"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "bytes": 148281,
+      "sha256": "b96e2042b0ad7e1df0ef2226d9233b7bf8ca26119637b9efd450ac716c9f66aa"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.test.mjs",
+      "bytes": 244490,
+      "sha256": "85d7c82e5506976b0fd11ba7ec16532c9eb14e52c234d06bf709c9967db1ac91"
+    },
+    {
+      "path": "podcast/tools/collect-research-news.mjs",
+      "bytes": 26215,
+      "sha256": "275db2806ec69d9407d19f270599e4b70de7b22c57aaa5d026d4216c691d7a1b"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-author-context.mjs",
+      "bytes": 13309,
+      "sha256": "29d7e14a8b91cb381dc12f7b9a9a1011d3163ebc5591c99fab15e9468db1eda3"
+    },
+    {
+      "path": "podcast/tools/lib/research-news-sources.mjs",
+      "bytes": 10543,
+      "sha256": "7d459f989af4628be1c1f62ad9934583ad8476bf79a6b60909e2e93ee5a2b913"
+    },
+    {
+      "path": "podcast/tools/lib/research-news-sources.test.mjs",
+      "bytes": 6265,
+      "sha256": "1558dcd767c37f054ba76593c6bad34ca63be063693b5943fe0766e21a53fa38"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "bytes": 23418,
+      "sha256": "45349ff10cd31042a25257221fbe91a78b55d8ea533ba669b09b8102e4162b72"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.test.mjs",
+      "bytes": 21918,
+      "sha256": "f6556851883b2dae2e0a1605d79d38db571c519ecce9793934b9a325d6d998cd"
+    }
+  ],
+  "formal": false
+}

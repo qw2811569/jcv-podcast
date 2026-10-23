@@ -209,6 +209,16 @@ function safeSectorBoardIndex(root, inputs) {
   }
 }
 
+function supplementalNewsIndex(root, inputs) {
+  const input = inputs.find(item => item.role === 'research_news')
+  if (!input || input.consumable === false) return null
+  const news = readBoundFile(root, input)
+  return { manifest_path: input.path, complete: news.complete === true, request_receipt: news.supplemental_request_receipt ?? null,
+    sources: news.supplemental_sources ?? [], event_candidates: news.event_candidates ?? [], quarantine: news.supplemental_quarantine ?? [],
+    gaps: (news.gaps ?? []).filter(gap => gap?.source_type),
+    warning: '補充來源是可追原件的事件候選索引；FinMind 是媒體主張，PDF metadata 不是已讀原文或公司事件已確認。' }
+}
+
 // Only machine hashes and byte lengths are omitted from the model view. Every
 // semantic field, including future source_policy and consumable flags, stays.
 // The original brief remains the sole authority and must pass its checker.
@@ -234,6 +244,7 @@ export function authorContext(root, episode, phase, expectedBriefSha = null) {
     derived_from: { path: relative, sha256: actual, required_inputs_sha256: sha(JSON.stringify(inputs)) },
     contract: { ...brief, required_inputs: projected },
     document_index: documentIndex(root, inputs),
+    supplemental_news_index: supplementalNewsIndex(root, inputs),
     sector_board_index: phase === 'research' || brief.wednesday_market_projection?.status === 'READY' ? safeSectorBoardIndex(root, inputs) : null,
   }
   if (context.contract.required_inputs.length !== inputs.length) throw Error('AUTHOR_CONTEXT_SOURCE_COUNT_DRIFT')

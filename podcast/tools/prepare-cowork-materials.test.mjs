@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import os from 'node:os'
 import path from 'node:path'
 import test from 'node:test'
-import { prepareCoworkMaterials, resolveMaterialCandidates, resolveMaterialDocuments } from './prepare-cowork-materials.mjs'
+import { loadSupplementalNewsConfig, prepareCoworkMaterials, resolveMaterialCandidates, resolveMaterialDocuments } from './prepare-cowork-materials.mjs'
 import { seasonWeeks, writeSeason, roadmapMarkdown } from './testlib/industry-season-fixture.mjs'
 
 // 週三 fixture：課綱消費端跑的是完整課表檢查，所以這裡要備齊 25 週課表、roadmap、overview、
@@ -373,4 +373,17 @@ test('MOPS 新格式仍拒絕跨公司、路徑穿越與非允許副檔名', (t)
     const selection = resolveMaterialCandidates({ podcastRoot: root, episodeArg: 'ep52' })
     assert.throws(() => resolveMaterialDocuments({ podcastRoot: root, selection }), /MOPS 文件名與公司不符/u)
   }
+})
+
+test('supplemental config is root-contained, regular, non-symlink and SHA-bound', t => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'supplemental-config-'))
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }))
+  const bytes = Buffer.from(JSON.stringify({ mode: 'pin-only', requestBudget: 0, sourceRefs: [], windowDays: 14 }))
+  fs.writeFileSync(path.join(root, 'pins.json'), bytes)
+  const digest = crypto.createHash('sha256').update(bytes).digest('hex')
+  assert.deepEqual(loadSupplementalNewsConfig(root, 'pins.json', digest), JSON.parse(bytes))
+  assert.throws(() => loadSupplementalNewsConfig(root, 'pins.json', '0'.repeat(64)), /SHA_MISMATCH/u)
+  assert.throws(() => loadSupplementalNewsConfig(root, '../pins.json', digest), /UNSAFE/u)
+  fs.symlinkSync('pins.json', path.join(root, 'linked.json'))
+  assert.throws(() => loadSupplementalNewsConfig(root, 'linked.json', digest), /SYMLINK/u)
 })
