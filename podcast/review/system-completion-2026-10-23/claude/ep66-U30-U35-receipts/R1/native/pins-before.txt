@@ -1,0 +1,8 @@
+cwd=/home/user/jcv-podcast base=8cc62bc4b60d0e2c32ff44ff7253e8012f34ddf0 HEAD_before=8cc62bc4b60d0e2c32ff44ff7253e8012f34ddf0
+13649 069cf5a15da2c56ffbedec871a3f941d81441f610d80e8db2e93dabcb0994597 podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md
+13176 356557344c97d2d17de2d062a9ef2078711641e26dd8a5da891a2b027e99f314 podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt
+49221 97207bd983463f0b5b525ed23a43c6365f4898ac530347027628e4d4fb08b63e podcast/review/ep66-recording-2026-10-23/ep66/candidate-review.md
+5884 fccb54a30497af8f93ceb1db228e8e2528e198f399a6fe3b8d1764472638d9cc podcast/review/ep66-recording-2026-10-23/ep66/title-and-description.md
+5683 5e4c6cc512a9c093357b8af045f780f0a148a21ad19463aea2d641d3b36ecff6 podcast/review/ep66-recording-2026-10-23/ep66/recording-guide.md
+24428 e11db2bf41dd9bc95108c301704aeb20a660c30e6bdaf8148cd1bbd528f98d6c podcast/review/ep66-recording-2026-10-23/ep66/sources.json
+5317 346a1a59dfa14119c8d9751b198afe3b95876b4e590be4dbb2cc1856c6d1fdcb podcast/review/ep66-recording-2026-10-23/ep66/U30-prior-calls-internal-draft.md

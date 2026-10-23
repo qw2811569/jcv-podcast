@@ -310,3 +310,49 @@
 - U34 轉述未核：Berlin 影片 `v-NGxyPjcrE`／DSX 段 `R3x_MFzpUTQ` 字幕 200／0 bytes、get_transcript 400 FAILED_PRECONDITION；稱讚原話、only／dedicated 主詞、四個月口徑、一次七台機櫃未核，不代表本人聽錯。
 - root 回收與本人讀稿；U33 原因調查（root 另接）。
 - 第 7、9、10、11 節「仍未完」各項照留，本節不新增也不消除。狀態：`GTC_CONTENT_UPDATED_U30_SOURCE_GAP_PENDING_ROOT_REVIEW`。
+
+## 13. 本次新 U35 文案票唯一窄 R1（2026-10-23，exact base `8cc62bc4b60d0e2c32ff44ff7253e8012f34ddf0`）
+
+本節只追加；第 1–12 節 49,221 bytes 前綴逐 byte 保留（SHA `97207bd9…94597`）。這不是整稿、不開 I3、不 reset 任何 formal R0／R1／I2／attempt／usage／state，也不替 root 宣告採用。只有這一輪。
+
+### 13.1 root 全文審兩個理由（原文照錄要旨）
+
+- **A**：「明年初開始在全球交付，這是目標，現在還沒有量產出貨」——primary 只證 early 2027 是目標，不證當下全部未量產／未出貨；改成「目標＋實際交付待核」，不作否定實績。
+- **B**：「保固跟售後也要自己負責」——整合前移可能增加備料／庫存／良率／保固售後風險，但未揭合約分攤，不能無條件斷言全由某廠自己負責；保留條件風險，責任由合約／公司資料再核。
+
+### 13.2 修正位置與 exact 兩句 diff（其他字、段落、數字、條件原樣）
+
+- **A** MD 57／TXT 49：
+  - 前：「第二，輝達講的是明年初開始在全球交付，這是目標，現在還沒有量產出貨。」
+  - 後：「第二，輝達講的是明年初開始在全球交付，這是對外公開的目標；實際交貨跟不跟得上，還要再看。」
+  - 同段 prepared site、六個月→最快十四天、非空地全案、到場仍接電水網與驗收，逐字未動；不說已量產／已出貨，也不補另一個未知事實。
+- **B** MD 73／TXT 65：
+  - 前：「可是代價也一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後也要自己負責。」
+  - 後：「可是代價也可能一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後的責任也可能變多；這些到底誰扛哪一段，要看合約怎麼分，還有公司自己怎麼講。」
+  - 前句「如果這條路走得通……可能更值錢。」與後句「整櫃的單價高，營收先出來，毛利不一定跟著出來。」逐字保留。
+
+### 13.3 7 檔同類搜尋（對 8cc 7 份候選產品）
+
+- 搜「量產／出貨／交付／自己負責／售後／保固／攬在／備料／庫存／良率／2027」及英文 not yet／warranty／inventory／responsib 等：A／B 同類無條件斷言只在 MD 57／73、TXT 49／65 兩句，加上本檔第 289 行（§12.5 第 2 問）引用的 B 舊片語。
+- `recording-guide.md` 67「不要說成已量產」、`title-and-description.md` 21「未載明個別供應商、訂單或量產」、`sources.json` `early 2027 worldwide delivery target`／`does_not_establish`：皆正確的不外推，不是 A 的否定實績，也無 B 的責任斷言，**原樣不改**。title、U30 內部草段原樣。
+- **§12.5（第 286–299 行，第 2 問在第 289 行）是 8cc 舊版四問，已被本 R1 取代**：其第 2 問所引「保固跟售後也要自己負責」已不在現行稿，綁定的 MD `069cf5a1…`／TXT `35655734…` 也已不是 current。歷史內容保留不覆寫，僅以本節 13.5 為現行四問。
+
+### 13.4 本版 pins 與重產
+
+- `broadcast-script.md` 13,775 bytes，SHA `d3ab6503929234193c50a59be87dedbb021ad4164adf5bd9131267045fe98387`
+- `EP66-口播稿.txt` 13,302 bytes，SHA `f6a0a1589263c9972e4f05cb185288a14c1a965231b0db359d06963ad6741f67`：既有 formatter（`0e4dcab0…`，parser `3da67161…` 未變）從新 MD 重產，非手改；同 formatter 先對 8cc MD 重產得 8cc TXT 13,176B／`35655734…` byte 相同。
+- `title-and-description.md` 5,884 bytes `fccb54a3…cc` 未變；`sources.json` 24,428 bytes `e11db2bf…6c` 未變；`recording-guide.md` `5e4c6cc5…af`、`U30-prior-calls-internal-draft.md` `346a1a59…fe` 未變。
+- 機械檢查各一次（cwd `podcast/`，收據 `system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/`）：check-cowork-style MD＋TXT exit 0；lint-deliverable MD exit 0、TXT exit 0；check-humanizer MD＋TXT exit 0；check-script-repetition MD exit 0。本輪無失敗輪；title 未變不重跑。機械 PASS 不等於內容、錄音或正式通過。
+
+### 13.5 最後全稿通讀後的四問（實讀本版 TXT `f6a0a158…` 全文 101 行）
+
+1. **promise。** 第一段仍收在 TXT 27「那 AI 機房的電源，八月就有消息了，為什麼這週才值得拿出來講？」，TXT 55「所以這週值得講的，除了電壓的路線圖，還有整套東西怎麼交。」作答；結尾 TXT 97 兩件事未動。A 改後，TXT 49「這是對外公開的目標；實際交貨跟不跟得上，還要再看。」正好接 TXT 77「輝達說的明年初是平台的目標，要聽的是公司自己講哪個產品、什麼時候交、客戶驗收了沒有」，承諾從「現在沒出貨」的否定改成下禮拜要驗的待核項，前後一致。
+2. **sequence。** 800V 機制（TXT 45）→柏林交付方法（47）→數字兩個限制（49）→介面與時程不能畫等號（51）→名單（53）→競爭改看什麼（55）→兩家各在哪關（57–63）→生意與代價（65–69）→客戶（71）→股價（73）→三問（75–81）→升級條件（83）→排序（85–95）。B 改後，TXT 65「這些到底誰扛哪一段，要看合約怎麼分，還有公司自己怎麼講」成為 TXT 81「測試、安裝、保固的成本落在誰身上」這個法說問題的鋪墊；TXT 69「台達電整合的範圍大，驗收、庫存、售後的成本，也可能比較多攬在自己身上」也是條件句，兩處不再一斷言一條件。殘留觀察：TXT 65 一句內兩個「也可能」、TXT 69 再一個，口語可接受，未為此再改字。
+3. **listener。** 新名詞仍只有 DSX POD、GTC，先解釋再講細節；數字仍是「六個月」「十四天」「明年初」三個。A 句沒有內部查找工序字眼，聽眾聽到的是「目標」對「實際交貨」；B 句用「誰扛哪一段」「合約怎麼分」，第一次聽能懂責任要看分工，不必知道資料出處。
+4. **delivery。** 不自稱可錄。固定句逐字：TXT 1「大家好，歡迎收聽韭菜之聲，我是奎叔。」、TXT 99 持倉句、TXT 101「韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，下禮拜三見。」；日曆、排序、改判點、U29、標題未動。五檔不判命中／失準，不拿 PNG 當公開母體，內部草段未串入口播。
+
+### 13.6 本 R1 後仍未完（具名）
+
+- `U30_PUBLIC_MOTHER_UNVERIFIED`、`U30_Q2_Q3_TAIEX_TOTAL_RETURN_MISSING`、`U30_FORMAL_WINDOW_SETTLEMENT_MISSING` 照留。
+- §12.7 的 U34 轉述未核、U33 原因調查（root 另接）、第 7、9、10、11 節各項照留，本節不新增也不消除。
+- candidate 僅供 root 驗收：owner_adopted／recorded／published／formal／system_recording_ready 皆 false。root 回收後決定是否採用。

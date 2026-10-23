@@ -1,0 +1,47 @@
+{
+  "ok": true,
+  "audits": [
+    {
+      "schema_version": "cowork-style-audit/v1",
+      "file": "review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+      "profile": "script",
+      "scope": "mechanical-style-only",
+      "ok": true,
+      "metrics": {
+        "characters": 4556,
+        "em_dash_groups": 0,
+        "bold_spans": 0,
+        "bold_characters": 0,
+        "bold_spans_per_1000_chars": 0,
+        "phrase_occurrences": 0,
+        "phrases_per_1000_chars": 0,
+        "han_characters": 3981,
+        "voice_occurrences": 4,
+        "voice_per_10000_han_chars": 10,
+        "voice_density_severity": "review"
+      },
+      "findings": []
+    },
+    {
+      "schema_version": "cowork-style-audit/v1",
+      "file": "review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "profile": "metadata",
+      "scope": "mechanical-style-only",
+      "ok": true,
+      "metrics": {
+        "characters": 4440,
+        "em_dash_groups": 0,
+        "bold_spans": 0,
+        "bold_characters": 0,
+        "bold_spans_per_1000_chars": 0,
+        "phrase_occurrences": 0,
+        "phrases_per_1000_chars": 0,
+        "han_characters": 3891,
+        "voice_occurrences": 4,
+        "voice_per_10000_han_chars": 10.3,
+        "voice_density_severity": "review"
+      },
+      "findings": []
+    }
+  ]
+}
