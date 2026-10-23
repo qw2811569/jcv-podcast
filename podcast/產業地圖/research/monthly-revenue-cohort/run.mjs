@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
-import { researchFetch, ResearchFinMindBlockedError } from '../../../tools/lib/finmind-research-guard.mjs'
+import { researchFetchFor, ResearchFinMindBlockedError } from '../../../tools/lib/finmind-research-guard.mjs'
+const researchFetch = researchFetchFor(import.meta.url)
 import crypto from 'node:crypto'
 import fs from 'node:fs'
 import path from 'node:path'

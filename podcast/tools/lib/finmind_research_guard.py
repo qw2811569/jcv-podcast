@@ -1,6 +1,13 @@
 """B2 research-only FinMind transport; cache readers must run before this call."""
 import json
+import base64
+import hashlib
+import inspect
+import io
+import os
 import re
+import subprocess
+import uuid
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -10,6 +17,9 @@ from zoneinfo import ZoneInfo
 
 RECORDING_WEEKDAYS = ("Wed", "Fri")
 REGISTRY_FILE = Path(__file__).resolve().parents[2] / "episode-registry.json"
+GATE_CLI = Path(__file__).resolve().parents[1] / "finmind-research-gate.mjs"
+RUN_ID = str(uuid.uuid4())
+_attempts = {}
 
 
 class ResearchFinMindBlockedError(RuntimeError):
@@ -61,4 +71,30 @@ def research_urlopen(request, timeout=45):
     host = (urllib.parse.urlsplit(url).hostname or "").lower().rstrip(".")
     if host == "finmindtrade.com" or host.endswith(".finmindtrade.com"):
         assert_research_finmind_allowed()
+        source = Path(inspect.currentframe().f_back.f_code.co_filename).resolve()
+        root = Path(__file__).resolve().parents[3]
+        entry = "P3:" + str(source.relative_to(root))
+        retry = _attempts.get(url, 0)
+        _attempts[url] = retry + 1
+        body = request.data if isinstance(request, urllib.request.Request) else None
+        payload = {"url": url, "entry": entry, "sourceSha256": hashlib.sha256(source.read_bytes()).hexdigest(),
+                   "runId": RUN_ID, "attemptId": str(uuid.uuid4()), "retry": retry,
+                   "method": request.get_method() if isinstance(request, urllib.request.Request) else "GET", "timeoutMs": max(50, min(45000, int(timeout * 1000))),
+                   "headers": dict(request.header_items()) if isinstance(request, urllib.request.Request) else {},
+                   "bodyBase64": base64.b64encode(body).decode() if body is not None else None}
+        try:
+            # Parent never sends FinMind HTTP. Each call/retry invokes the same Node gate.
+            result = subprocess.run([os.environ.get("JCV_FINMIND_GATE_NODE", "node"), str(GATE_CLI), "send"],
+                                    input=json.dumps(payload), text=True, capture_output=True,
+                                    timeout=95, check=False)
+            output = json.loads(result.stdout)
+        except (OSError, ValueError, subprocess.TimeoutExpired) as error:
+            raise ResearchFinMindBlockedError("GATE_SUBPROCESS_UNTRUSTED") from error
+        if result.returncode or not output.get("ok"):
+            raise ResearchFinMindBlockedError("GATE_DENIED；請查共用 gate status")
+        status = output["status"]
+        response = urllib.response.addinfourl(io.BytesIO(base64.b64decode(output["bodyBase64"])), output["headers"], url, status)
+        if status >= 400:
+            raise urllib.error.HTTPError(url, status, "FinMind HTTP error", output["headers"], response)
+        return response
     return urllib.request.build_opener(_NoRedirect()).open(request, timeout=timeout)

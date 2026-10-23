@@ -2,7 +2,8 @@
 // sha256、取得時間、HTTP 狀態與比對字串寫進 sources/receipts.json。
 // 比對字串沒全中＝fetch_failed，不得當已驗證據；BLS 會被機器人政策擋，照實記失敗、不繞過。
 // 用法：node ep58/每週台股大小事/fetch-sources.mjs（cwd = podcast/）
-import { researchFetch, ResearchFinMindBlockedError } from '../../tools/lib/finmind-research-guard.mjs'
+import { researchFetchFor, ResearchFinMindBlockedError } from '../../tools/lib/finmind-research-guard.mjs'
+const researchFetch = researchFetchFor(import.meta.url)
 import fs from 'node:fs'
 import crypto from 'node:crypto'
 import path from 'node:path'

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // A bounded consistency check, not proof of a provider-issued data vintage.
-import { researchFetch } from '../../../tools/lib/finmind-research-guard.mjs'
+import { researchFetchFor } from '../../../tools/lib/finmind-research-guard.mjs'
+const researchFetch = researchFetchFor(import.meta.url)
 import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'

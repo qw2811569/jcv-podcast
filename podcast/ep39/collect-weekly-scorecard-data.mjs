@@ -5,7 +5,8 @@
 // - 發布報酬一律用除權息還原總報酬；raw 只留 debug
 // - 價格與除權息事件來自 FinMind，起終價另用 TWSE／TPEx 官方日行情抽核
 
-import { researchFetch } from '../tools/lib/finmind-research-guard.mjs'
+import { researchFetchFor } from '../tools/lib/finmind-research-guard.mjs'
+const researchFetch = researchFetchFor(import.meta.url)
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'

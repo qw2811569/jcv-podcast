@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Sparse adjusted-price evidence only. A price response never certifies a historical sector universe.
-import { researchFetch, ResearchFinMindBlockedError } from '../../../tools/lib/finmind-research-guard.mjs'
+import { researchFetchFor, ResearchFinMindBlockedError } from '../../../tools/lib/finmind-research-guard.mjs'
+const researchFetch = researchFetchFor(import.meta.url)
 import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
