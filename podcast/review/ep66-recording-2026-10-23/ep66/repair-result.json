@@ -1,8 +1,8 @@
 {
  "schema": "ep66-r1-repair-result/1",
  "episode": "ep66",
- "revision": "R1",
- "status": "MANUAL_CANDIDATE_PENDING_ROOT_FIX_VERIFICATION",
+ "revision": "R1+I2",
+ "status": "MANUAL_CANDIDATE_PENDING_ROOT_I2_VERIFICATION",
  "recording_ready": false,
  "self_pass_claimed": false,
  "generated_at_utc": "2026-10-23T06:06:38+00:00",
@@ -363,32 +363,32 @@
  },
  "deliverable_hashes": {
   "broadcast-script.md": {
-   "bytes": 10780,
-   "sha256": "7a8862cc7e01ed16c1045dd107694ea0edfaf5dfbfe1cfeb114e144e1490f153"
+   "bytes": 10678,
+   "sha256": "4831f963d979dedd0262b0f1fae8b1b7fc59d3c4f1c3fd5e1500745f905722e5"
   },
   "EP66-口播稿.txt": {
-   "bytes": 10307,
-   "sha256": "5f36e5ac81a49680219588d3a84a6654d3e978f64edf9b8f980384fedfc47c9a"
+   "bytes": 10205,
+   "sha256": "2a10bc9adaf27e1888e7fe8989b0bcad5a661a3634db8c040498d525609104e1"
   },
   "title-and-description.md": {
    "bytes": 5149,
    "sha256": "ad98df89e60194c0763b8f2140cd014dec63a70fa171c535d0f6eff17095c6bf"
   },
   "candidate-review.md": {
-   "bytes": 15939,
-   "sha256": "5758a7946d4bf77a6824ce1d840dcd4f70d8b977ba0494df51c8e0d26db5210b"
+   "bytes": 20939,
+   "sha256": "31ce95f7e1291da2140b5f5784ca0f92d5728f39eb080b601c431b3ffb4fd686"
   },
   "recording-guide.md": {
-   "bytes": 3282,
-   "sha256": "027664a890b82322517b4b82f48a275676465e99ab8e06fd467e7511c1c3d29a"
+   "bytes": 3415,
+   "sha256": "2559c52e6a4b4e4bf1b1c8926c373f4c2956c4d7b66394ba01c1d5e807be8ead"
   },
   "sources.json": {
    "bytes": 16340,
    "sha256": "c97e9382ecc4f8fe2d0f26d3490b93801b2dd3f2da2f638614b25ac0278e2b3d"
   },
   "author-result.json": {
-   "bytes": 7895,
-   "sha256": "2e973cfb4731bca99ae750734766694887acf4a077462d7862161c4a7cd9e0f8"
+   "bytes": 12863,
+   "sha256": "f21567f8d778cd5b6ae72e0e307acb3da25af984d95a88fba071537bb9abd26d"
   }
  },
  "still_missing": [
@@ -403,6 +403,50 @@
   "Q3 financial report statutory deadline after weekend (not officially confirmed)",
   "ex-dividend preview table",
   "check-recording-ready / audience tone / recording binding",
-  "root verification of this R1 fix"
- ]
+  "root verification of I2 small diff",
+  "title-and-description internal note 247/756 not verified against MI_INDEX primary (internal, not voiced; file not changed by this ticket)"
+ ],
+ "formal": false,
+ "i2": {
+  "generated_at_utc": "2026-10-23T06:39:18+00:00",
+  "base_commit": "2cfadc6a317d00493f99666c79e416f5e0b96164",
+  "r1_commit": "f0cb4e9fdb34b7678a8cfff66ef787624b1fe8ef",
+  "basis": [
+   "podcast/review/ep66-recording-2026-10-23/ep66-R1-root-targeted-verification.md",
+   "podcast/review/ep66-recording-2026-10-23/ep66-R1-root-targeted-verification.json",
+   "podcast/review/ep66-recording-2026-10-23/ep66-R1-native-recovery.json"
+  ],
+  "fixes": [
+   {
+    "root_item": "T21",
+    "md_line": 11,
+    "txt_line": 7,
+    "old": "禮拜四一天就跌了八百多點，上市跌的家數是漲的三倍。",
+    "new": "禮拜四一天就跌了八百多點。",
+    "kind": "delete_unverified_clause",
+    "basis": "MI_INDEX primary body not in packet; deleted, no refetch, no new source"
+   },
+   {
+    "root_item": "T17",
+    "md_line": 98,
+    "txt_line": 89,
+    "old": "下禮拜我用兩件事更新排序",
+    "new": "接下來我用兩件事更新排序",
+    "kind": "replace_time_word",
+    "basis": "Wistron Q3 release date not pinned; conditions unchanged"
+   },
+   {
+    "root_item": "T18",
+    "md_line": 102,
+    "txt_line": 91,
+    "old": "緯創接下來要對的，就是剛剛講的第三季營益率。",
+    "new": "(deleted)",
+    "kind": "delete_sentence",
+    "basis": "section 3 keeps action confirmation only"
+   }
+  ],
+  "diff_receipt": "integration-I2-result.json",
+  "r1_fix_history_note": "R1 fixes list above is unchanged history; R1 entries for md_line 98 and 102 were judged not closed by root (T17/T18) and are corrected here",
+  "root_verification": "root final small-diff verification of I2 still pending"
+ }
 }

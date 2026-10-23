@@ -1,0 +1,240 @@
+{
+ "schema": "ep66-integration-I2-result/1",
+ "episode": "ep66",
+ "revision": "R1+I2",
+ "status": "MANUAL_CANDIDATE_PENDING_ROOT_I2_VERIFICATION",
+ "recording_ready": false,
+ "formal": false,
+ "self_pass_claimed": false,
+ "generated_at_utc": "2026-10-23T06:39:18+00:00",
+ "base_commit": "2cfadc6a317d00493f99666c79e416f5e0b96164",
+ "branch": "claude/ep66-script-integration-89tr6i",
+ "r1_commit": "f0cb4e9fdb34b7678a8cfff66ef787624b1fe8ef",
+ "r1_inputs_verified": {
+  "source": "ep66-R1-native-recovery.json",
+  "all_8_files_bytes_sha_match_at_base": true
+ },
+ "independent_voice_review": "1/1 used; this is author self-production of root-specified minimal diff, not a new review",
+ "fixes": [
+  {
+   "root_item": "T21",
+   "md_line": 11,
+   "txt_line": 7,
+   "old": "禮拜四一天就跌了八百多點，上市跌的家數是漲的三倍。",
+   "new": "禮拜四一天就跌了八百多點。",
+   "kind": "delete_unverified_clause",
+   "basis": "MI_INDEX primary body not in packet; deleted, no refetch, no new source"
+  },
+  {
+   "root_item": "T17",
+   "md_line": 98,
+   "txt_line": 89,
+   "old": "下禮拜我用兩件事更新排序",
+   "new": "接下來我用兩件事更新排序",
+   "kind": "replace_time_word",
+   "basis": "Wistron Q3 release date not pinned; conditions unchanged"
+  },
+  {
+   "root_item": "T18",
+   "md_line": 102,
+   "txt_line": 91,
+   "old": "緯創接下來要對的，就是剛剛講的第三季營益率。",
+   "new": "(deleted)",
+   "kind": "delete_sentence",
+   "basis": "section 3 keeps action confirmation only"
+  }
+ ],
+ "diff": {
+  "broadcast-script.md": {
+   "r1_sha256": "7a8862cc7e01ed16c1045dd107694ea0edfaf5dfbfe1cfeb114e144e1490f153",
+   "r1_bytes": 10780,
+   "i2_sha256": "4831f963d979dedd0262b0f1fae8b1b7fc59d3c4f1c3fd5e1500745f905722e5",
+   "i2_bytes": 10678,
+   "line_count_unchanged": true,
+   "changed_lines": [
+    {
+     "line": 11,
+     "old": "外資在上市四天賣了三天，合計兩千三百多億。投信四天都在買，加起來六百多億，抵不掉。禮拜四一天就跌了八百多點，上市跌的家數是漲的三倍。",
+     "new": "外資在上市四天賣了三天，合計兩千三百多億。投信四天都在買，加起來六百多億，抵不掉。禮拜四一天就跌了八百多點。"
+    },
+    {
+     "line": 98,
+     "old": "所以回到開場那一題。大部分股票一起退的這一週，下禮拜我用兩件事更新排序：一是緯創第三季的營益率，二是台達電跟光寶，能把台上的東西講到多接近客戶的交貨日。",
+     "new": "所以回到開場那一題。大部分股票一起退的這一週，接下來我用兩件事更新排序：一是緯創第三季的營益率，二是台達電跟光寶，能把台上的東西講到多接近客戶的交貨日。"
+    },
+    {
+     "line": 102,
+     "old": "最後講持倉。上次調整是賣掉奇鋐、英業達，買進南亞，緯創留著。那之後到今天，我沒有再買賣。緯創接下來要對的，就是剛剛講的第三季營益率。",
+     "new": "最後講持倉。上次調整是賣掉奇鋐、英業達，買進南亞，緯創留著。那之後到今天，我沒有再買賣。"
+    }
+   ],
+   "unified_diff": "--- R1/broadcast-script.md\n+++ I2/broadcast-script.md\n@@ -11 +11 @@\n-外資在上市四天賣了三天，合計兩千三百多億。投信四天都在買，加起來六百多億，抵不掉。禮拜四一天就跌了八百多點，上市跌的家數是漲的三倍。\n+外資在上市四天賣了三天，合計兩千三百多億。投信四天都在買，加起來六百多億，抵不掉。禮拜四一天就跌了八百多點。\n@@ -98 +98 @@\n-所以回到開場那一題。大部分股票一起退的這一週，下禮拜我用兩件事更新排序：一是緯創第三季的營益率，二是台達電跟光寶，能把台上的東西講到多接近客戶的交貨日。\n+所以回到開場那一題。大部分股票一起退的這一週，接下來我用兩件事更新排序：一是緯創第三季的營益率，二是台達電跟光寶，能把台上的東西講到多接近客戶的交貨日。\n@@ -102 +102 @@\n-最後講持倉。上次調整是賣掉奇鋐、英業達，買進南亞，緯創留著。那之後到今天，我沒有再買賣。緯創接下來要對的，就是剛剛講的第三季營益率。\n+最後講持倉。上次調整是賣掉奇鋐、英業達，買進南亞，緯創留著。那之後到今天，我沒有再買賣。\n"
+  },
+  "EP66-口播稿.txt": {
+   "r1_sha256": "5f36e5ac81a49680219588d3a84a6654d3e978f64edf9b8f980384fedfc47c9a",
+   "r1_bytes": 10307,
+   "i2_sha256": "2a10bc9adaf27e1888e7fe8989b0bcad5a661a3634db8c040498d525609104e1",
+   "i2_bytes": 10205,
+   "line_count_unchanged": true,
+   "changed_lines": [
+    {
+     "line": 7,
+     "old": "外資在上市四天賣了三天，合計兩千三百多億。投信四天都在買，加起來六百多億，抵不掉。禮拜四一天就跌了八百多點，上市跌的家數是漲的三倍。",
+     "new": "外資在上市四天賣了三天，合計兩千三百多億。投信四天都在買，加起來六百多億，抵不掉。禮拜四一天就跌了八百多點。"
+    },
+    {
+     "line": 89,
+     "old": "所以回到開場那一題。大部分股票一起退的這一週，下禮拜我用兩件事更新排序：一是緯創第三季的營益率，二是台達電跟光寶，能把台上的東西講到多接近客戶的交貨日。",
+     "new": "所以回到開場那一題。大部分股票一起退的這一週，接下來我用兩件事更新排序：一是緯創第三季的營益率，二是台達電跟光寶，能把台上的東西講到多接近客戶的交貨日。"
+    },
+    {
+     "line": 91,
+     "old": "最後講持倉。上次調整是賣掉奇鋐、英業達，買進南亞，緯創留著。那之後到今天，我沒有再買賣。緯創接下來要對的，就是剛剛講的第三季營益率。",
+     "new": "最後講持倉。上次調整是賣掉奇鋐、英業達，買進南亞，緯創留著。那之後到今天，我沒有再買賣。"
+    }
+   ],
+   "unified_diff": "--- R1/EP66-口播稿.txt\n+++ I2/EP66-口播稿.txt\n@@ -7 +7 @@\n-外資在上市四天賣了三天，合計兩千三百多億。投信四天都在買，加起來六百多億，抵不掉。禮拜四一天就跌了八百多點，上市跌的家數是漲的三倍。\n+外資在上市四天賣了三天，合計兩千三百多億。投信四天都在買，加起來六百多億，抵不掉。禮拜四一天就跌了八百多點。\n@@ -89 +89 @@\n-所以回到開場那一題。大部分股票一起退的這一週，下禮拜我用兩件事更新排序：一是緯創第三季的營益率，二是台達電跟光寶，能把台上的東西講到多接近客戶的交貨日。\n+所以回到開場那一題。大部分股票一起退的這一週，接下來我用兩件事更新排序：一是緯創第三季的營益率，二是台達電跟光寶，能把台上的東西講到多接近客戶的交貨日。\n@@ -91 +91 @@\n-最後講持倉。上次調整是賣掉奇鋐、英業達，買進南亞，緯創留著。那之後到今天，我沒有再買賣。緯創接下來要對的，就是剛剛講的第三季營益率。\n+最後講持倉。上次調整是賣掉奇鋐、英業達，買進南亞，緯創留著。那之後到今天，我沒有再買賣。\n"
+  },
+  "replacements": [
+   {
+    "old": "禮拜四一天就跌了八百多點，上市跌的家數是漲的三倍。",
+    "new": "禮拜四一天就跌了八百多點。",
+    "kind": "delete_unverified_clause",
+    "count_each_file": 1
+   },
+   {
+    "old": "下禮拜我用兩件事更新排序",
+    "new": "接下來我用兩件事更新排序",
+    "kind": "replace_time_word",
+    "count_each_file": 1
+   },
+   {
+    "old": "那之後到今天，我沒有再買賣。緯創接下來要對的，就是剛剛講的第三季營益率。",
+    "new": "那之後到今天，我沒有再買賣。",
+    "kind": "delete_sentence",
+    "count_each_file": 1
+   }
+  ],
+  "applying_exactly_three_replacements_to_R1_reproduces_I2": true
+ },
+ "projection": {
+  "method": "author-result.json formatter.script_source (sha256 0e4dcab0…) + tools/lib/recording-draft-parser.mjs (sha256 3da67161…), unchanged",
+  "md_projection_eq_txt": true,
+  "r1_md_projection_eq_r1_txt": true
+ },
+ "checks": [
+  {
+   "cwd": "<repo>/podcast",
+   "cmd": [
+    "node",
+    "tools/check-cowork-style.mjs",
+    "review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+    "review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt"
+   ],
+   "exit": 0,
+   "stdout": "{\n  \"ok\": true,\n  \"audits\": [\n    {\n      \"schema_version\": \"cowork-style-audit/v1\",\n      \"file\": \"review/ep66-recording-2026-10-23/ep66/broadcast-script.md\",\n      \"profile\": \"script\",\n      \"scope\": \"mechanical-style-only\",\n      \"ok\": true,\n      \"metrics\": {\n        \"characters\": 3506,\n        \"em_dash_groups\": 0,\n        \"bold_spans\": 0,\n        \"bold_characters\": 0,\n        \"bold_spans_per_1000_chars\": 0,\n        \"phrase_occurrences\": 0,\n        \"phrases_per_1000_chars\": 0,\n        \"han_characters\": 3092,\n        \"voice_occurrences\": 2,\n        \"voice_per_10000_han_chars\": 6.5,\n        \"voice_density_severity\": \"review\"\n      },\n      \"findings\": []\n    },\n    {\n      \"schema_version\": \"cowork-style-audit/v1\",\n      \"file\": \"review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt\",\n      \"profile\": \"metadata\",\n      \"scope\": \"mechanical-style-only\",\n      \"ok\": true,\n      \"metrics\": {\n        \"characters\": 3390,\n        \"em_dash_groups\": 0,\n        \"bold_spans\": 0,\n        \"bold_characters\": 0,\n        \"bold_spans_per_1000_chars\": 0,\n        \"phrase_occurrences\": 0,\n        \"phrases_per_1000_chars\": 0,\n        \"han_characters\": 3002,\n        \"voice_occurrences\": 2,\n        \"voice_per_10000_han_chars\": 6.7,\n        \"voice_density_severity\": \"review\"\n      },\n      \"findings\": []\n    }\n  ]\n}\n",
+   "stderr": ""
+  },
+  {
+   "cwd": "<repo>/podcast",
+   "cmd": [
+    "node",
+    "tools/lint-deliverable.mjs",
+    "review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+    "review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt"
+   ],
+   "exit": 0,
+   "stdout": "PASS：0 項（profile=podcast·檔數 2·比喻表 76 詞）\n",
+   "stderr": ""
+  },
+  {
+   "cwd": "<repo>/podcast",
+   "cmd": [
+    "node",
+    "tools/check-humanizer.mjs",
+    "review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+    "review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt"
+   ],
+   "exit": 0,
+   "stdout": "PASS：0 項（掃 2 檔·翻案形 8·路標 6·黑話 25·抒情詞 11）\n",
+   "stderr": ""
+  },
+  {
+   "cwd": "<repo>/podcast",
+   "cmd": [
+    "node",
+    "tools/check-script-repetition.mjs",
+    "review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+    "review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt"
+   ],
+   "exit": 2,
+   "stdout": "",
+   "stderr": "用法：node tools/check-script-repetition.mjs <broadcast-script.md 或 draft.md>\n"
+  },
+  {
+   "cwd": "<repo>/podcast",
+   "cmd": [
+    "node",
+    "tools/check-script-repetition.mjs",
+    "review/ep66-recording-2026-10-23/ep66/broadcast-script.md"
+   ],
+   "exit": 0,
+   "stdout": "PASS review/ep66-recording-2026-10-23/ep66/broadcast-script.md repetition scan；語意取捨仍須依 editorial-method.md〈同集論點重複〉完成內容互審。\n",
+   "stderr": ""
+  }
+ ],
+ "checks_note": "check-script-repetition accepts one file: two-file call exit 2 (usage) kept as-is; then one MD call exit 0. Title unchanged so R1 stored title checks reused.",
+ "unchanged_bytes": {
+  "title-and-description.md": {
+   "bytes": 5149,
+   "sha256": "ad98df89e60194c0763b8f2140cd014dec63a70fa171c535d0f6eff17095c6bf"
+  },
+  "sources.json": {
+   "bytes": 16340,
+   "sha256": "c97e9382ecc4f8fe2d0f26d3490b93801b2dd3f2da2f638614b25ac0278e2b3d"
+  }
+ },
+ "files_after": {
+  "broadcast-script.md": {
+   "bytes": 10678,
+   "sha256": "4831f963d979dedd0262b0f1fae8b1b7fc59d3c4f1c3fd5e1500745f905722e5"
+  },
+  "EP66-口播稿.txt": {
+   "bytes": 10205,
+   "sha256": "2a10bc9adaf27e1888e7fe8989b0bcad5a661a3634db8c040498d525609104e1"
+  },
+  "candidate-review.md": {
+   "bytes": 20939,
+   "sha256": "31ce95f7e1291da2140b5f5784ca0f92d5728f39eb080b601c431b3ffb4fd686"
+  },
+  "recording-guide.md": {
+   "bytes": 3415,
+   "sha256": "2559c52e6a4b4e4bf1b1c8926c373f4c2956c4d7b66394ba01c1d5e807be8ead"
+  },
+  "author-result.json": {
+   "bytes": 12863,
+   "sha256": "f21567f8d778cd5b6ae72e0e307acb3da25af984d95a88fba071537bb9abd26d"
+  },
+  "repair-result.json": {
+   "bytes": 16206,
+   "sha256": "71b9baf94506fe0bbcef746825a201e305889a62a07bdfd27f7e072e82da8da8"
+  }
+ },
+ "not_run": [
+  "research",
+  "new model",
+  "other agents",
+  "ASR",
+  "network",
+  "FinMind",
+  "full tests",
+  "check-recording-ready",
+  "check-friday-fixed-units"
+ ],
+ "open": [
+  "root final small-diff verification of I2 still pending",
+  "title-and-description internal lint-ignore note '上市普通股漲 247／跌 756' remains unverified vs MI_INDEX primary (not voiced; not changed)",
+  "canonical market pack (provisional; not treated as manual content failure, no exemption for unverified numbers)",
+  "system/native/issuance, EP64 five public calls, EP65 actual, Notion, cards, formal recording gate"
+ ]
+}
