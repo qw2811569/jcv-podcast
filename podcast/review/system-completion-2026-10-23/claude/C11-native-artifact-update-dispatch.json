@@ -1,0 +1,14 @@
+{
+  "schema": "native-claude-cloud-dispatch/v1",
+  "session_id": "session_01GTwpuYsfbQSCd65kewjJuz",
+  "url": "https://claude.ai/code/session_01GTwpuYsfbQSCd65kewjJuz",
+  "native_cli_exit": 0,
+  "tty": true,
+  "source_base": "003eb2d2e892eee164976c32437ff970a8c8c389",
+  "work_order": "C11-native-artifact-update-work-order.md",
+  "scope": "Update existing private Artifact 914131ca-ff45-4016-b72f-3860f91c74c9 at original URL",
+  "status": "SUBMITTED_NOT_RECOVERED",
+  "native_publication_verified": false,
+  "native_viewer_verified": false,
+  "formal": false
+}

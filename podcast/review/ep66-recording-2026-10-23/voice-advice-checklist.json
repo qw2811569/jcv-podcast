@@ -1,0 +1,1987 @@
+{
+  "schema": "ep66-voice-advice-checklist/v1",
+  "prepared_at": "2026-10-23T13:27:22+08:00",
+  "status": "PREPARED_AWAITING_AUTHOR_DRAFT",
+  "root": "/home/chenkuichen/app/jcv-podcast",
+  "episode": "ep66",
+  "slot": "fri",
+  "air_date": "2026-10-23",
+  "source_primary_expected_bytes": 117088,
+  "source_primary_bytes_match": true,
+  "source_receipts": [
+    {
+      "path": "podcast/review/ep53-full-replay-20260910/review.md",
+      "bytes": 117088,
+      "sha256": "c8ec63426007193c00574045c83a1fd2bfb5b0ea30d1d55af3466fbe61ce3b13"
+    },
+    {
+      "path": "podcast/voice-lexicon-奎叔.md",
+      "bytes": 13744,
+      "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942"
+    },
+    {
+      "path": "podcast/decisions/owner-rulings.jsonl",
+      "bytes": 58598,
+      "sha256": "6fa389932d1f580c59d16cb07f09cc81f407c500844652c113de85402b4461c8"
+    },
+    {
+      "path": "podcast/pre-write-transcript-review.md",
+      "bytes": 6861,
+      "sha256": "7c5d38b36bdc923979cb8d0d23af7783a67ee3153f49d4ea876497a9046d7d9a"
+    },
+    {
+      "path": "podcast/voice-profile-奎叔.md",
+      "bytes": 30480,
+      "sha256": "907a360a06f78e849a50b4de036667577591cd53771fd3bf7a5165170ab7a660"
+    }
+  ],
+  "source_sections": [
+    {
+      "section": "13.10",
+      "start_line": 434,
+      "end_line": 480,
+      "normalized_lines_sha256": "614cffd9dbba35542d23a548940417e932b926505e97cc77bfaa186bf313ae3d"
+    },
+    {
+      "section": "13.11",
+      "start_line": 481,
+      "end_line": 536,
+      "normalized_lines_sha256": "fdcf36290c5a627d63d4e6dbeb62086dd3a49bf4547e039186e7c90a565a7cf8"
+    },
+    {
+      "section": "13.12",
+      "start_line": 537,
+      "end_line": 602,
+      "normalized_lines_sha256": "6c0a22e63af0153a5db01fa0f822808f6983b4826c7ba707b7719e7557271578"
+    },
+    {
+      "section": "13.13",
+      "start_line": 603,
+      "end_line": 746,
+      "normalized_lines_sha256": "30d052138d81f6f59dd4c3a5bc6c551e6432abf8b62c37f30fcc94f07c1c10b5"
+    },
+    {
+      "section": "13.14",
+      "start_line": 747,
+      "end_line": 769,
+      "normalized_lines_sha256": "189a31b5f1e1c22448ce3857d59744e5c7052b42cdd048eca42857a3d536b8f7"
+    },
+    {
+      "section": "13.15",
+      "start_line": 770,
+      "end_line": 844,
+      "normalized_lines_sha256": "14da310dea5040f3bf449d998f1f27c85e9deaf1a9984e6a8bc50cd00a8efa0a"
+    },
+    {
+      "section": "13.18",
+      "start_line": 923,
+      "end_line": 991,
+      "normalized_lines_sha256": "246fe874eebbcf9e376c55fe25a6ec0b68ec81b4c23f3a16677b9e161b6899ae"
+    },
+    {
+      "section": "13.20",
+      "start_line": 1054,
+      "end_line": 1090,
+      "normalized_lines_sha256": "9f88b06fbb2c60974afa2b602a52ca6e1a7f480715760da5d9a7d39833c9aa7d"
+    },
+    {
+      "section": "13.21",
+      "start_line": 1091,
+      "end_line": 1151,
+      "normalized_lines_sha256": "5776fd3a16a6c7cf6d14cae1731bf673a3601ffa6555aa756f82acfa5e780869"
+    },
+    {
+      "section": "13.24",
+      "start_line": 1236,
+      "end_line": 1274,
+      "normalized_lines_sha256": "ef0163b409952844cdbad3d0490e4b8b2db35502f31eeb97f013e171e634fd11"
+    },
+    {
+      "section": "13.26",
+      "start_line": 1295,
+      "end_line": 1378,
+      "normalized_lines_sha256": "23b7c242438b5f26d177fbd169a9341a073e3047fcfaf97634d90fdaac6d3260"
+    }
+  ],
+  "original_and_G_rule_count": 31,
+  "friday_scope_counts": {
+    "wednesday_only": 6,
+    "superseded": 3,
+    "friday_applicable_or_conditional": 22,
+    "not_a_required_technique_count": true
+  },
+  "rules": [
+    {
+      "id": "G01",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1 · EP46 的寫稿病灶",
+        "line": 634,
+        "topic": "自保旁白（十次以上）",
+        "quote": "**全刪，界線只寫進研究包**，正文一句都不留",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G1 · 每一集都要做（無條件）",
+        "line": 153,
+        "quote": "**正文零自保旁白。**「我不知道／查不到／公開資料答不出來／我手上沒有資料」這類研究自保旁白刪除，研究缺口寫進研究包。影響判斷的日期、數字口徑、確認狀態與失效條件，照常用正面事實交代。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "適用",
+      "minimum_verifiable_condition": "正文沒有研究自保旁白；日期、數字角色、確認狀態與失效條件仍以正面事實說明，不因刪自保而假造確定性。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G02",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1 · EP46 的寫稿病灶",
+        "line": 635,
+        "topic": "每段對仗收束句",
+        "quote": "**偶爾吐槽，不用每次都吐槽；不要把不知道的事情一直揭露**",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G1 · 每一集都要做（無條件）",
+        "line": 154,
+        "quote": "段落收束**偶爾吐槽就好，不用每段都來**；不要一直揭露不知道的事。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "適用",
+      "minimum_verifiable_condition": "收束不逐段疊對仗或吐槽；任何第一人稱情緒有本人答覆／可核實錄依據，無答覆不代編。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G03",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1 · EP46 的寫稿病灶",
+        "line": 636,
+        "topic": "主題句重複兩次",
+        "quote": "**可以，但第二次要換句話說**",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G2 · 條件成立才做",
+        "line": 173,
+        "quote": "主題句可以重複，但**第二次要換句話說**。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "有重複主題句時適用",
+      "minimum_verifiable_condition": "找出第一次及第二次原句；第二次有新增用途或換說法，不是換幾個同義詞重念同一判斷。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G04",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C1 · EP46 的寫稿病灶",
+        "line": 637,
+        "topic": "生活開場",
+        "quote": "見 #31（本項後被 #28、#31 取代）",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G5 已被取代",
+        "line": 198,
+        "quote": "- **#4、#28（開場）** 已由 **#31** 取代：不是「一律直接進主命題」，也不是「固定寫生活開場」，而是**開場一律寫固定招呼語「大家好，歡迎收聽韭菜之聲，我是奎叔。」再直接進本集主命題**；生活開場留給本人臨場決定，不代寫內容也不寫橋接句。回看最近一集實錄的第一項（生活開場或直接進盤）**只入當集 review 記錄，不可用來預測或決定本集開場**。完整條文以本檔 G1 #31 與 `pre-write-transcript-review.md` 第一步為準。",
+        "attribution": "濃縮更正說明"
+      },
+      "friday_applicability": "已取代",
+      "minimum_verifiable_condition": "不套舊生活開場規則，依G31；不由前集生活開場推測本集。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G05",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C2 · EP48 的活口吻",
+        "line": 643,
+        "topic": "開獎帶不帶自己部位",
+        "quote": "**只帶有戲的兩三檔**（判斷與部位相反、或當週真有動作的）",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G2 · 條件成立才做",
+        "line": 165,
+        "quote": "開獎**只帶有戲的兩三檔**自己的部位（判斷與部位相反、或當週真有動作），其餘只報結果。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "Friday開獎有真實部位關聯時適用",
+      "minimum_verifiable_condition": "只在有戲的舊主張／真部位交會處帶兩三檔；沒有交易也可有相關判斷，但不得補造部位或交易。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G06",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C2 · EP48 的活口吻",
+        "line": 644,
+        "topic": "認錯段落長度",
+        "quote": "**看錯得有多重**；錯得離譜就拆，小錯一句",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G2 · 條件成立才做",
+        "line": 166,
+        "quote": "認錯長度**看錯得有多重**：錯得離譜就拆解，小錯一句帶過。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "有需認錯的舊主張時適用",
+      "minimum_verifiable_condition": "以本期合法開獎原件判斷錯得多重；重錯拆因果，小錯一句，不另造儀式性檢討。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G07",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C2 · EP48 的活口吻",
+        "line": 645,
+        "topic": "在節目上承認方法有洞",
+        "quote": "**要，原樣保留**（不用逐一補下一步）",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G2 · 條件成立才做",
+        "line": 167,
+        "quote": "承認方法有洞**原樣保留**，不必每次補下一步。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "涉及既有方法漏洞時適用",
+      "minimum_verifiable_condition": "承認具體方法限制可保留；不為每處硬補無證據下一步，也不把源缺件改寫成方法錯誤。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G08",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C2 · EP48 的活口吻",
+        "line": 646,
+        "topic": "強判斷怎麼下",
+        "quote": "**先數據再下判斷**（成交值一週掉三分之一 → 才講賣方枯竭）",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G1 · 每一集都要做（無條件）",
+        "line": 155,
+        "quote": "**強判斷先給數據再下。** 數據 → 判斷；需要追蹤的主張再交代驗證條件，不把每句話固定寫成三段式。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "有強判斷時適用",
+      "minimum_verifiable_condition": "標出支撐判斷的當期數據／機制與來源；順序可讀，不能只有形容詞或每句硬湊三拍。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G09",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C3 · EP39／EP45 的原創方法",
+        "line": 652,
+        "topic": "八萬筆股票日回測（量比≥3×＋當沖率≥40%）",
+        "quote": "**當週有觸發才講**，不做常設欄位",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G2 · 條件成立才做",
+        "line": 168,
+        "quote": "八萬筆回測（量比≥3×＋當沖率≥40%）**當週有股票觸發才講**，不做常設欄位。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "有本週已驗觸發時適用",
+      "minimum_verifiable_condition": "只有本週真觸發且有完整來源才講回測框架；沒有觸發就不新增常設八萬筆教材。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G10",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C3 · EP39／EP45 的原創方法",
+        "line": 653,
+        "topic": "「跟自己比不是跟別人比」推到全部指標",
+        "quote": "**看情況，當集決定**（兩種都算好放研究包）",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G2 · 條件成立才做",
+        "line": 174,
+        "quote": "「跟自己比不是跟別人比」推到哪些指標，**當集決定**（兩種都算好放研究包）。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "有指標比較時當集決定",
+      "minimum_verifiable_condition": "同期間、同口徑判斷相對自己／同業哪種比較有用途；不為表格要求兩種都念。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G11",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C3 · EP39／EP45 的原創方法",
+        "line": 654,
+        "topic": "歸母淨利反推（EP45 三集瑞式）",
+        "quote": "**每次估值都做**——一定要給「這個價格在要求公司做到什麼」",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G1 · 每一集都要做（無條件）",
+        "line": 156,
+        "quote": "**講到估值一定做歸母淨利反推**：這個價格在要求公司做到什麼。反推須有可驗的價格／市值、估值倍數與期間假設；以股價換算總額時另核股數。歸母淨利金額不能直接跟毛利率百分比比較。缺少可用假設就縮題，不能補造數字或使用研究包已停用的估值尺。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "稿有估值主張才觸發",
+      "minimum_verifiable_condition": "若說貴便宜／倍數／價格要求，需有效價格或市值、期間、倍數假設與歸母淨利反推；股價換總額另核股數。無可用估值尺就縮題，不為Friday硬加估值段。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G12",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C3 · EP39／EP45 的原創方法",
+        "line": 655,
+        "topic": "先拆業外再比",
+        "quote": "**只在業外異常時講**，正常就直接用 EPS",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G2 · 條件成立才做",
+        "line": 169,
+        "quote": "**只在業外異常時**才先拆業外再比，正常直接用 EPS。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "業外異常時適用",
+      "minimum_verifiable_condition": "異常先拆業外與本業，再談EPS可比性；沒有異常不插制式業外課。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G13",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C4 · 素材與觀點缺口",
+        "line": 661,
+        "topic": "ADI 訊號沒接回台股",
+        "quote": "**接完，點名台廠**（電源管理／訊號鏈對應台廠＋各自最近一期營收）",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G2 · 條件成立才做",
+        "line": 172,
+        "quote": "海外訊號（如 ADI）**要接完，點名台廠**並附各自最近一期營收，不把功課丟回聽眾。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "海外訊號傳回台股時適用",
+      "minimum_verifiable_condition": "具名台廠、同層／供應關係、最新一期營收及期間有來源；不把海外訊號的財務效果直接算到台廠。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G14",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C4 · 素材與觀點缺口",
+        "line": 662,
+        "topic": "外資報告假設回頭對帳",
+        "quote": "**要開，但併進八檔開獎裡講**，不另開段落",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G2 · 條件成立才做",
+        "line": 170,
+        "quote": "外資報告假設回頭對帳，**併進開獎段講**，不另開段落。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "有相關外資報告舊假設時適用",
+      "minimum_verifiable_condition": "把原假設、當期結果與機制放回Friday開獎段；沒有該主張不另開外資報告單元。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G15",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C4 · 素材與觀點缺口",
+        "line": 663,
+        "topic": "年增率的基期提醒",
+        "quote": "**兩個都給**：去年／前年同月數字 ＋ 兩年平均年增",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G2 · 條件成立才做",
+        "line": 171,
+        "quote": "講年增率時**基期兩個都給**：去年／前年同月數字 ＋ 兩年平均年增。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "正文以年增率作判斷時適用",
+      "minimum_verifiable_condition": "去年與前年同月／同期間基期、兩年平均成長的算式口徑可核；四捨五入不改方向。缺基期不補造。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G16",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C4 · 素材與觀點缺口",
+        "line": 664,
+        "topic": "「我自己要怎麼做」",
+        "quote": "**一集兩到三句**，只在真有動作時講",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G1 · 每一集都要做（無條件）",
+        "line": 157,
+        "quote": "**「我自己要怎麼做」一集兩到三句**，只在真有動作時講，沒動作不硬寫。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "真有本人動作時才寫動作句",
+      "minimum_verifiable_condition": "本輪handoff已確認無新交易，第三段可簡短交代；不得為兩三句額度編買賣、承諾或未回覆的動機。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G17",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C5 · 環節與格式",
+        "line": 670,
+        "topic": "一字定調",
+        "quote": "**是週三《本週族群榜》的固定環節，要固定；週五不用**（週五講的內容不同）",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G3 · 週三專屬",
+        "line": 181,
+        "quote": "**《本週族群榜》固定要有一字定調**，門檻是**至少兩個維度有當期數據**（價格／買盤／題材）；不足就明講「這週沒有主軸」，那也是一種定調。**週五不套用。**",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "不適用：週三專屬",
+      "minimum_verifiable_condition": "Friday不為清單新增一字定調；不要求本人從候選字選字。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G18",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C5 · 環節與格式",
+        "line": 671,
+        "topic": "科普段長度",
+        "quote": "**不設上限，但不要翻來覆去**；「觀念＋一個當週實例」的作法採用",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G4 · 格式與邊界",
+        "line": 189,
+        "quote": "科普段**不設字數上限，但不准翻來覆去**；觀念講完接**一個當週實例**驗一次。這是科普展開方式，整稿仍先安排錄音時間預算；需要調整當集預算就明列處理，不機械裁掉必要解釋。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "機制／科普有助當集主張時適用",
+      "minimum_verifiable_condition": "一個必要觀念接一個本週可核實例，講完即推進公司／財務判斷；不另塞週三教材或固定三到五分鐘歷史段。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G19",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C5 · 環節與格式",
+        "line": 672,
+        "topic": "短影片切點要不要我先標",
+        "quote": "**不要，寫稿歸寫稿**",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G4 · 格式與邊界",
+        "line": 190,
+        "quote": "**不在稿上標短影片切點**，寫稿歸寫稿，切點是後製的事。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "適用",
+      "minimum_verifiable_condition": "公開主稿沒有🎬切點／後製短片標記；切點由後製另做。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G20",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C5 · 環節與格式",
+        "line": 673,
+        "topic": "數字寫法",
+        "quote": "**四捨五入到好唸的位數**，精確值放研究包",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G1 · 每一集都要做（無條件）",
+        "line": 158,
+        "quote": "**數字四捨五入到好唸的位數**（274 億→「約 270 億」或「270 多億」），保留單位與對象，精確值放研究包；取整不可改變門檻、排序或判斷。口播日期用自然中文，來源仍保留完整西元年月日與正確星期。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "有數字／日期時適用",
+      "minimum_verifiable_condition": "正文好唸且對象單位明確；精確值可回研究原件，取整不改門檻／排序；星期與市場有效日正確。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G21",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C5 · 環節與格式",
+        "line": 674,
+        "topic": "週三環節順序（市場→族群榜→法人矛盾→對帳單→科普→三家公司→估值條件→持倉）",
+        "quote": "**對，照這個寫**",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G3 · 週三專屬",
+        "line": 180,
+        "quote": "段落順序：市場 → 本週族群榜 → 法人矛盾 → 每週對帳單 → 產業科普 → 三家公司 → 估值與條件 → 持倉。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "不適用：週三專屬",
+      "minimum_verifiable_condition": "Friday維持市場劇本／舊主張開獎與下週預判／持倉三段；不依這條新增族群榜、三家公司等週三全套教材。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G22",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C5 · 環節與格式",
+        "line": 675,
+        "topic": "建你的詞庫",
+        "quote": "**要建，而且要提新詞給我挑，直接寫進稿子裡；我講的時候會做刪減**",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G4 · 格式與邊界",
+        "line": 191,
+        "quote": "**提新詞候選、自然寫進稿子**，讓本人錄音時自行取捨；不硬湊每集三詞。候選與用法留當集 `cowork/review.md`，由 Code 在下一輪綁定前維護 E 區，Cowork 不中途改已綁詞庫。錄後先記本集保留／跳過並成對核對；保留不自動升 B 區、跳過不自動列 C 區，歸屬仍依本檔定義與本人裁示。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "有具體新詞候選時適用",
+      "minimum_verifiable_condition": "可自然入稿並留候選用途，不硬湊每集三詞；採否不等於本人詞彙歸屬。依R045→R049錄後有actual再提窄diff，不中途改根詞庫。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G23",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C5 · 環節與格式",
+        "line": 676,
+        "topic": "聽眾反饋做固定環節",
+        "quote": "**不要，那是隨口提的**",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G4 · 格式與邊界",
+        "line": 192,
+        "quote": "**聽眾反饋不做固定環節**，講到相關處順帶即可。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "適用",
+      "minimum_verifiable_condition": "聽眾反饋只在內容相關時順帶；沒有本人提供反饋就不造回信、感受或固定互動環節。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G24",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C5 · 環節與格式",
+        "line": 677,
+        "topic": "一字定調候選",
+        "quote": "**給三個候選字，維度他自己想**",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G3 · 週三專屬",
+        "line": 182,
+        "quote": "一字定調**給三個候選字**＋各自理由讓本人挑，維度他自己想。候選與採用狀態留當集 review；口播只寫本人採用的定調及證據，候選清單不冒充已定稿。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "不適用：週三專屬",
+      "minimum_verifiable_condition": "不把三個一字候選塞進Friday正文或要求本人選字。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G25",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C6 · 規範衝突的裁定",
+        "line": 683,
+        "topic": "規範「不再硬造一字定調」vs 本人「要固定」",
+        "quote": "**兩個都對，差在有沒有證據**",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G3 · 週三專屬",
+        "line": 181,
+        "quote": "**《本週族群榜》固定要有一字定調**，門檻是**至少兩個維度有當期數據**（價格／買盤／題材）；不足就明講「這週沒有主軸」，那也是一種定調。**週五不套用。**",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "不適用：週三專屬",
+      "minimum_verifiable_condition": "一字定調的證據衝突不轉為Friday硬規格；一般當期數據誠實仍適用。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G26",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C6 · 規範衝突的裁定",
+        "line": 684,
+        "topic": "第一段 3 分鐘硬上限，v8 已超到約 4 分半",
+        "quote": "**法人矛盾那段留在第一段，超規就超規**",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G3 · 週三專屬",
+        "line": 183,
+        "quote": "法人矛盾那段**留在第一段**，第一段無三分鐘硬上限（規範已於 2026-09-12 修正）。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "不適用：週三專屬定位",
+      "minimum_verifiable_condition": "不硬搬週三法人矛盾單元到Friday；第一段仍依市場劇本需要安排，無三分鐘硬上限不等於無時間規劃。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G27",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C6 · 規範衝突的裁定",
+        "line": 685,
+        "topic": "要不要在稿上標「這句不能跳過」",
+        "quote": "**不要，我自己抓**",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G4 · 格式與邊界",
+        "line": 193,
+        "quote": "**不在稿上標 `MUST-SAY`**，本人自己抓重點。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "適用",
+      "minimum_verifiable_condition": "主稿沒有MUST-SAY／這句不能跳過等主持人指令標記。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G28",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C6 · 規範衝突的裁定",
+        "line": 686,
+        "topic": "OPENER 規格 vs 生活開場",
+        "quote": "先答「一律直接進主命題」，再由 #31 補充",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G5 已被取代",
+        "line": 198,
+        "quote": "- **#4、#28（開場）** 已由 **#31** 取代：不是「一律直接進主命題」，也不是「固定寫生活開場」，而是**開場一律寫固定招呼語「大家好，歡迎收聽韭菜之聲，我是奎叔。」再直接進本集主命題**；生活開場留給本人臨場決定，不代寫內容也不寫橋接句。回看最近一集實錄的第一項（生活開場或直接進盤）**只入當集 review 記錄，不可用來預測或決定本集開場**。完整條文以本檔 G1 #31 與 `pre-write-transcript-review.md` 第一步為準。",
+        "attribution": "濃縮更正說明"
+      },
+      "friday_applicability": "已取代",
+      "minimum_verifiable_condition": "依G31固定招呼語後進主命題，生活開場留本人臨場；不代寫過渡橋接。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G29",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C6 · 規範衝突的裁定",
+        "line": 687,
+        "topic": "一字定調的證據門檻",
+        "quote": "**兩個維度有數據就夠**（不必價格／買盤／題材三個都齊）",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G3 · 週三專屬",
+        "line": 181,
+        "quote": "**《本週族群榜》固定要有一字定調**，門檻是**至少兩個維度有當期數據**（價格／買盤／題材）；不足就明講「這週沒有主軸」，那也是一種定調。**週五不套用。**",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "不適用：週三專屬",
+      "minimum_verifiable_condition": "不為達兩維度門檻給Friday造一字主軸；有關價格／買盤／題材的正文主張仍各查當期證據。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G30",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C6 · 規範衝突的裁定",
+        "line": 688,
+        "topic": "3 分鐘硬上限這條規範",
+        "quote": "**請 Code 改成符合實際**，不要每集都在違規",
+        "attribution": "報告記錄的本人所選裁決；不是本輪音訊聽校"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G5 已被取代",
+        "line": 199,
+        "quote": "- **#30（第一段 3 分鐘硬上限）** 已由 Code 於 2026-09-12 修正為「依內容估時，無硬上限」，不再是限制。",
+        "attribution": "濃縮更正說明"
+      },
+      "friday_applicability": "已取代",
+      "minimum_verifiable_condition": "不把第一段三分鐘硬上限或45秒舊開場上限當現行門檻；篇幅按當集內容與整稿預算評估。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "G31",
+      "original": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C7",
+        "line": 692,
+        "topic": "寫稿前回看稿錄差額",
+        "quote": "「如果像你說最有人味，那我覺得都可以生活開場，但我要不要用，我會錄完轉成逐字稿時，你可以每次要寫稿時回看上一級，就知道我有沒有，或者我怎麼改變。進而進化。」",
+        "attribution": "報告轉引本人原話；本輪未重讀Notion或聽音訊"
+      },
+      "current": {
+        "path": "podcast/voice-lexicon-奎叔.md",
+        "section": "G1 · 每一集都要做（無條件）",
+        "line": 159,
+        "quote": "**寫稿前先回看最近一集已有逐字稿且有可比稿件的實錄**（`tools/script-vs-delivery.py --latest-before ep<N>`），核對本人怎麼使用開場，但**開場屬性不可用來預測本集**——2026-09-12 實測 EP51 生活／EP52 直接／EP53 直接／EP54 生活，交替且不可預測，照前集寫就會寫錯。稿子只寫固定招呼語「大家好，歡迎收聽韭菜之聲，我是奎叔。」再直接進本集主命題；生活開場留給本人臨場決定，不代寫內容也不寫橋接句。回看的其餘三項（跳過／自己加的／數字對不上）照常使用。見 `pre-write-transcript-review.md`。",
+        "attribution": "G區濃縮裁決與操作說明混合；不得整句當本人逐字原話"
+      },
+      "friday_applicability": "適用",
+      "minimum_verifiable_condition": "固定招呼語正確；有來源可靠的最近可比稿錄才回看並記實際集號／SHA／缺口。開場只記錄不預測；不能以EP65 draft或RSS description冒actual。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    }
+  ],
+  "historical_advice": [
+    {
+      "id": "H01",
+      "source": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.10 寫稿規則",
+        "line": 463,
+        "quote": "1. **格言一集最多一句，不疊排、不對仗。** 第 12 題他留了一句，第 9 題他把整組對仗換成原話。所以問題不是格言本身，是**疊兩句**跟**工整對仗**。",
+        "attribution": "歷史review原件中的診斷／建議／轉引；不是當前效果或本輪聽校"
+      },
+      "friday_applicability": "適用：修辭取捨",
+      "minimum_verifiable_condition": "人眼辨認格言／工整對仗，不逐段堆收束；同一修辭反覆出現需記具體句與用途，不能只說已去AI味。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "H02",
+      "source": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.10 寫稿規則",
+        "line": 464,
+        "quote": "2. **他說過的原話優先於改寫。** 「我完全站錯邊」「載板三雄只剩孤雄南電」「風雨來風雨去」都比稿子的漂亮句好用。**寫稿時若手上有實錄，先找他自己的講法，再考慮重寫。**",
+        "attribution": "歷史review原件中的診斷／建議／轉引；不是當前效果或本輪聽校"
+      },
+      "friday_applicability": "有可核實錄說法時適用",
+      "minimum_verifiable_condition": "優先本人已驗說法，但不得把review轉引／ASR未校字句當本輪已聽原話；沒有actual時不硬植入舊集情緒。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "H03",
+      "source": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.10 寫稿規則",
+        "line": 465,
+        "quote": "3. **比較三家時從風險最大的那一檔開始**，不從最確定的排到最不確定。",
+        "attribution": "歷史review原件中的診斷／建議／轉引；不是當前效果或本輪聽校"
+      },
+      "friday_applicability": "真比較三家時適用",
+      "minimum_verifiable_condition": "原則從最大風險及成本傳導切入；Friday不為此補第三家公司或跨層湊比較，改用其他順序須留內容理由。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "H04",
+      "source": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.10 寫稿規則",
+        "line": 466,
+        "quote": "4. **一個畫面就夠**，後面接他自己的反應，不要疊成語。",
+        "attribution": "歷史review原件中的診斷／建議／轉引；不是當前效果或本輪聽校"
+      },
+      "friday_applicability": "有比喻時適用",
+      "minimum_verifiable_condition": "一個畫面能解機制即可；本人自己的反應需來源或答覆，缺答覆不能代編第一人稱驚嚇／開心。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "H05",
+      "source": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.10 寫稿規則",
+        "line": 468,
+        "quote": "6. 對市場給結論，對自己的成績單給自嘲。",
+        "attribution": "歷史review原件中的診斷／建議／轉引；不是當前效果或本輪聽校"
+      },
+      "friday_applicability": "市場結論／舊主張評估時適用",
+      "minimum_verifiable_condition": "市場結論有數據；對自家成績可輕自嘲，長度服務資訊，不憑舊口吻樣本編本週懊悔或滿意。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "H06",
+      "source": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.11 觀點動作",
+        "line": 489,
+        "quote": "3. **給機制而不是給形容詞**：「過去三個月漲最多就是他們⋯⋯補漲上去的部位成本最高，也是最沒耐心那一區。一旦跳電，這一組先爆。」並回收自己 EP39 講過的補漲判斷。",
+        "attribution": "歷史review原件中的診斷／建議／轉引；不是當前效果或本輪聽校"
+      },
+      "friday_applicability": "適用：公司／財務傳導",
+      "minimum_verifiable_condition": "強段落說清哪一節機制與成本改變，接具名公司技術／驗證／訂單stage到交貨、收入與獲利；沒有證據的stage不升級。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "H07",
+      "source": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.11 本人選定",
+        "line": 502,
+        "quote": "| 14 | 怎麼處理「大家都說在等聯準會」這種流行解釋 | **先講它合理的那一半**，再用時差與跨市場跌幅說明它不是這一段的主因 |",
+        "attribution": "歷史review原件中的診斷／建議／轉引；不是當前效果或本輪聽校"
+      },
+      "friday_applicability": "需要反駁流行解釋時適用",
+      "minimum_verifiable_condition": "先精準呈現有來源的原說法，再用同期／時差／同層證據反駁；沒有可查的共識就不造稻草人。R044允許平實描述。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "H08",
+      "source": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.11 本人選定",
+        "line": 503,
+        "quote": "**每集都可以來一段**。",
+        "attribution": "歷史review原件中的診斷／建議／轉引；不是當前效果或本輪聽校"
+      },
+      "friday_applicability": "可採，不硬增Friday單元",
+      "minimum_verifiable_condition": "歷史／理論只有助本期主張才用，仍需當期驗證；不為填滿舊三到五分鐘建議硬塞週三課程。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "H09",
+      "source": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.11 ASR可靠性",
+        "line": 510,
+        "quote": "EP41 逐字稿裡有明顯的 ASR 錯數：「1760 年代英國勞工平均一週工作 11.5 小時」（與同段 1830 年 53.6 小時對照，前者應為五十幾小時）、「這波短缺可能會到 2013 年」（時序不合）、「創意跌了 49%」（同期同層其他個股在 16–21%）。**句法與用詞可用，數字一律不可從 ASR 取用**，這條規則本輪再次確認有效。",
+        "attribution": "歷史review原件中的診斷／建議／轉引；不是當前效果或本輪聽校"
+      },
+      "friday_applicability": "適用：來源誠實",
+      "minimum_verifiable_condition": "任何當期數字回正式研究來源，不由ASR抄價格／日期；引用的句法／用詞也保留來源與校對狀態。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "H10",
+      "source": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.12 個人反應與交易",
+        "line": 575,
+        "quote": "2. **持倉動作**：第三段錄音前先問「這週有沒有買賣」，他回什麼寫什麼，沒回就留空（本輪第 26 項）。",
+        "attribution": "歷史review原件中的診斷／建議／轉引；不是當前效果或本輪聽校"
+      },
+      "friday_applicability": "適用：不杜撰本人",
+      "minimum_verifiable_condition": "本輪無新交易已由root最新handoff確認，不重問；無本人感受答覆不能寫開心、不舒服、嚇到等私人反應。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "H11",
+      "source": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 D／13.20 B",
+        "line": 1071,
+        "quote": "**疏漏：31 項裁決仍不可達。** `build-cowork-brief.mjs:1148` 只有一句文字指路到 93KB 的 `review.md §13.13`，不是綁定。抽查 12 項，**11 項在九份綁定檔中完全找不到**（#11 歸母淨利反推、#5 開獎帶部位、#29 一字定調門檻、#13 點名台廠、#15 基期、#20 數字位數、#8 強判斷先給數據等）。",
+        "attribution": "歷史review原件中的診斷／建議／轉引；不是當前效果或本輪聽校"
+      },
+      "friday_applicability": "適用：來源可達性",
+      "minimum_verifiable_condition": "這張清單保留精確原件quote/SHA，不以舊review路標或已讀宣告代替稿中文字；稿到後同一清單逐句填證據。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "H12",
+      "source": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.14",
+        "line": 749,
+        "quote": "本輪重跑鎖定輸入完整性時，不符從 4 件變成 6 件，新增的兩件正是課表與估值表。**唯讀查核結果：Claude Code 指出的不對稱已經結構性解決。**",
+        "attribution": "歷史review原件中的診斷／建議／轉引；不是當前效果或本輪聽校"
+      },
+      "friday_applicability": "不作Friday新需求：歷史課表修正",
+      "minimum_verifiable_condition": "ABF缺估值的舊問題已在當時課表修正；不能因此要求EP66重講EP53教材或拿當年估值快照作本週估值。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "H13",
+      "source": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.15 B／13.18 A",
+        "line": 929,
+        "quote": "v1 詞庫直接數逐字稿頻次，把「逐字稿出現過」等同「他的口吻」。**逐字稿裡混著兩種東西：他自己要講的，跟稿子逼他唸的。** v1 沒有分開，整個 B4 語氣層是髒的。",
+        "attribution": "歷史review原件中的診斷／建議／轉引；不是當前效果或本輪聽校"
+      },
+      "friday_applicability": "適用：統計歸屬限制",
+      "minimum_verifiable_condition": "逐字稿出現不等於自發用詞；必須成對排除稿子逼唸、訪談、廣告、ASR與版本差。不能由本稿詞頻推效果。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "H14",
+      "source": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.21／13.24／13.26",
+        "line": 1242,
+        "quote": "先前目標「把稿子口吻密度拉到 90／萬」作廢——15 集實測 r = −0.12，稿子密度與實錄無關。",
+        "attribution": "歷史review原件中的診斷／建議／轉引；不是當前效果或本輪聽校"
+      },
+      "friday_applicability": "不作現況／成功KPI",
+      "minimum_verifiable_condition": "不採舊密度目標、舊176%／173段、舊排名或已更正覆蓋率作本集效果；算法更動不等於口吻改善，錄後再用同口徑actual檢驗。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "H15",
+      "source": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.13 C8",
+        "line": 700,
+        "quote": "> 「看戲別當佈局是週五的下週族群表態的其中一格」",
+        "attribution": "歷史review原件中的診斷／建議／轉引；不是當前效果或本輪聽校"
+      },
+      "friday_applicability": "Friday若用四象限專名才適用",
+      "minimum_verifiable_condition": "專名用於相符正式分類，不挪成通用比喻；本期分類／發行狀態認本期原件，不靠這段舊格名判市場。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    },
+    {
+      "id": "H16",
+      "source": {
+        "path": "podcast/review/ep53-full-replay-20260910/review.md",
+        "section": "13.20 A",
+        "line": 1065,
+        "quote": "| E 免責 | 本人裁示「口播不放、放節目描述」，並補正反例測試 ✅ |",
+        "attribution": "歷史review原件中的診斷／建議／轉引；不是當前效果或本輪聽校"
+      },
+      "friday_applicability": "適用：免責載體邊界",
+      "minimum_verifiable_condition": "正文不放免責，節目描述按既有規範處理；不把刪自保誤解為補下單指令。",
+      "test_status": "PREPARED_NOT_RUN",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_evidence": {
+        "status": "PENDING_POST_RECORDING_ACTUAL",
+        "path": null,
+        "sha256": null,
+        "quote": null,
+        "audio_effect_claim": false
+      }
+    }
+  ],
+  "policies": [
+    {
+      "id": "R043",
+      "source": {
+        "path": "podcast/decisions/owner-rulings.jsonl",
+        "line": 41,
+        "record_sha256": "46c4c476f283301c8f553ec6e30e390a0469c20cd74ab372457900c4b3ffaa00",
+        "record": {
+          "id": "R043",
+          "date": "2026-09-15",
+          "topic": "編輯品味範例：本人指名三段盤中速評，定義「有深度、有依據、有自己的見解」",
+          "owner_words_verbatim": true,
+          "owner_words": "我想再分享給你看盤中速評有幾句我很喜歡，有深度、依據跟自己的見解，當然破折號除外（隨附三段原文：①AI 放慢≠算力下修、②臺股不是強是全亞洲都不信、③同一則消息兩市場兩價格＝流動性與持股結構事件）",
+          "operationalized": "**歸屬先講清楚**：台股盤中速評是排程任務 `trig_01EcRadJVoNg3p656fvvhnqZ`（每交易日 10:30）產出的 AI 文字，**不是本人自己寫或講過的話**。本筆記錄的是本人的**編輯品味**（什麼叫有依據），不得據此在 `voice-lexicon-奎叔.md` B 區新增任何「他的詞」，也不得宣稱這是本人口吻樣本。影響論證組織方式，不影響用詞。\n\n**本人指名喜歡的四拍骨架（Cowork 轉寫，可被更正）**：\n① 先把市場／共識的說法完整講出來，講得比對方清楚，不弱化不稻草人；\n② 拿可被查證、可被反例打死的東西當武器（對方自己列的清單、同期橫向對照、實際檔數），不拿形容詞；\n③ 攻擊傳導鏈的**中間那一節**，不直接否定結論；\n④ 換主詞把同一件事重新描述一次（臺股強→亞洲不信；危險→損益表方向；事件性質→倉位性質），收在機制或財務方向，不收在形容詞。\n\n**另兩項**：(a) 認錯要當論證零件用，不是儀式——本人賭錯的那一天本身就是「同一則消息兩市場兩價格」的一半資料；沒有資訊量的錯一句帶過（承 G2 #6）。(b) 零自保但撐得住：不寫「僅供參考／這只是我的看法」，靠第②拍的可查證性頂住（承 G1 #1、production-guideline `NO-SELF-DEFENSE`）。\n\n**破折號**：本人明示「當然破折號除外」。原文的雙破折號依現行硬禁改寫為句號分句，句意與節奏不受影響（口播本來就會在該處停頓）；冒號不在禁用範圍。",
+          "evidence": "本人 2026-09-15 對話，三段原文由本人貼出並指名喜歡；盤中速評排程身分見 ep52/cowork/review.md:1219",
+          "status": "current",
+          "supersedes": null,
+          "superseded_by": null,
+          "recorded_by": "cowork",
+          "schema_version": "owner-ruling/1"
+        }
+      },
+      "derived_scope": "AI盤中速評僅是本人指名喜歡的編輯品味，非本人用詞／實錄，不能升詞庫B。可用對照與機制支持論證。",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_status": "PENDING_POST_RECORDING_ACTUAL",
+      "source_quote": {
+        "field": "owner_words",
+        "quote": "我想再分享給你看盤中速評有幾句我很喜歡，有深度、依據跟自己的見解，當然破折號除外（隨附三段原文：①AI 放慢≠算力下修、②臺股不是強是全亞洲都不信、③同一則消息兩市場兩價格＝流動性與持股結構事件）",
+        "not_automatically_owner_verbatim": false
+      }
+    },
+    {
+      "id": "R044",
+      "source": {
+        "path": "podcast/decisions/owner-rulings.jsonl",
+        "line": 42,
+        "record_sha256": "5110b482b9260e7797d76d9964584969470f12c4e9d017b48a8b55fdd258f7a6",
+        "record": {
+          "id": "R044",
+          "date": "2026-09-15",
+          "topic": "R043 四拍骨架的效力邊界更正：允許，不是要求",
+          "owner_words_verbatim": false,
+          "source_type": "cowork-correction",
+          "owner_words": "（無。本筆只更正 R043 的 operationalized，本人品味與三段範例本身未變）",
+          "operationalized": "R043 的 owner_words、三段範例、歸屬限制（AI 產出，不得進詞庫 B 區）與破折號處理全部沿用，本筆只補兩點：\n\n① **第四拍漏寫的守則**：R043 第④拍只寫到「收在機制或財務方向」，漏了界線。補上：**換主詞的那一句必須由第②拍的可查證證據撐住**（如「日韓也由黑翻紅」「當天 0 檔機櫃股跌超過 3%」）。當週沒有這種證據就不換主詞，平鋪直敘描述即可。硬湊翻轉句會退化成 §13.5D 的工整對仗，那正是本人已禁的 AI 味。\n\n② **整個四拍是允許，不是要求**：它描述本人喜歡的論證形狀，**不是每集必須滿足的檢查表**。當週證據支撐不起反共識讀法時，正確輸出是平實描述，不是製造一個反轉。承 `card-format-system.md` 的「佈局盤可能是空的，不准硬湊」與 G3 #17·25·29 的「不足就明講這週沒有主軸」——同一條紀律。writing check 不得把四拍列為必過項，Cowork 自審也不得為湊四拍補造對照或誇大證據。",
+          "evidence": "Cowork 2026-09-15 自查：對話中聲稱已寫入轉寫，實際 R043 operationalized 未含此界線",
+          "status": "current",
+          "supersedes": "R043",
+          "superseded_by": null,
+          "recorded_by": "cowork",
+          "schema_version": "owner-ruling/1"
+        }
+      },
+      "derived_scope": "source_type=cowork-correction；四拍允許不是要求。無可查反共識證據可平實描述；換主詞必由證據撐住。",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_status": "PENDING_POST_RECORDING_ACTUAL",
+      "source_quote": {
+        "field": "operationalized",
+        "quote": "**整個四拍是允許，不是要求**",
+        "not_automatically_owner_verbatim": true
+      }
+    },
+    {
+      "id": "R045",
+      "source": {
+        "path": "podcast/decisions/owner-rulings.jsonl",
+        "line": 43,
+        "record_sha256": "f6b3f69cc516d68f5cd36ddcd050e65c8c312cb2cb10dbcccb57569b714deb61",
+        "record": {
+          "id": "R045",
+          "date": "2026-10-01",
+          "topic": "根層口吻檔的維護責任（取代 R036）",
+          "owner_words_verbatim": false,
+          "owner_words": "同意建議：本機 Claude Code 主筆在錄完之後提出修改，Codex 核對歸屬與實錄。三支口吻工具的程式歸 Code 維護。",
+          "operationalized": "`voice-lexicon-奎叔.md` 與 `pre-write-transcript-review.md` 的內容，改由本機 Claude Code 主筆在每集錄完、有實錄之後提出窄 diff，Codex 核對詞彙歸屬、實錄與錄音 binding 後才落地；`tools/` 下三支口吻工具（script-vs-delivery.py／voice-edit-verify.py／voice-lexicon-attribution.py）的程式由 Code 維護。Cowork 不再是這些檔的維護者（2026-09-18 起 Cowork 只讀）。R039 的裁決記錄規則不變。",
+          "evidence": "review/feedback-loop-owner-decisions-2026-10-01.md 第 1 題",
+          "status": "current",
+          "supersedes": "R036",
+          "superseded_by": null,
+          "recorded_by": "claude-code",
+          "schema_version": "owner-ruling/1"
+        }
+      },
+      "derived_scope": "owner_words_verbatim=false，為本人選擇建議而非逐字引言；詞庫/prewrite由Claude Code錄後窄diff，Code核歸屬/actual；三工具程式歸Code。",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "WORKFLOW_BOUNDARY_ONLY",
+      "rationale": null,
+      "actual_status": "PENDING_POST_RECORDING_ACTUAL",
+      "source_quote": {
+        "field": "owner_words",
+        "quote": "同意建議：本機 Claude Code 主筆在錄完之後提出修改，Codex 核對歸屬與實錄。三支口吻工具的程式歸 Code 維護。",
+        "not_automatically_owner_verbatim": true
+      }
+    },
+    {
+      "id": "R049",
+      "source": {
+        "path": "podcast/decisions/owner-rulings.jsonl",
+        "line": 47,
+        "record_sha256": "64def483998e1c68491069b3e1ccb55926194de24575cccb7ba057d8e16c84ab",
+        "record": {
+          "id": "R049",
+          "date": "2026-10-01",
+          "topic": "R045 operationalized 限縮更正（Codex 反證）",
+          "owner_words_verbatim": false,
+          "source_type": "claude-correction",
+          "owner_words": "（無。本筆只限縮 R045 的 operationalized，不代記本人新話）",
+          "operationalized": "有具體口吻候選時，本機 Claude Code 在有該集實錄後提出窄 diff，Codex 核對歸屬與實錄；錄音 binding 可作既有證據核對，但不把「每集必提」或「binding 完成才可修」宣稱為本人裁示。三支口吻工具的程式歸 Code，其餘沿 R045。",
+          "evidence": ".tmp/podcast-feedback-loop/discussion.md Round 9（Codex 反證）；review/feedback-loop-owner-decisions-2026-10-01.md 第 1 題",
+          "status": "current",
+          "supersedes": "R045",
+          "superseded_by": null,
+          "recorded_by": "claude-code",
+          "schema_version": "owner-ruling/1"
+        }
+      },
+      "derived_scope": "source_type=claude-correction；限縮R045 operationalized，不把每集必提或binding完成才可修說成本人要求。",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "WORKFLOW_BOUNDARY_ONLY",
+      "rationale": null,
+      "actual_status": "PENDING_POST_RECORDING_ACTUAL",
+      "source_quote": {
+        "field": "operationalized",
+        "quote": "有具體口吻候選時，本機 Claude Code 在有該集實錄後提出窄 diff，Codex 核對歸屬與實錄；錄音 binding 可作既有證據核對，但不把「每集必提」或「binding 完成才可修」宣稱為本人裁示。",
+        "not_automatically_owner_verbatim": true
+      }
+    },
+    {
+      "id": "R069",
+      "source": {
+        "path": "podcast/decisions/owner-rulings.jsonl",
+        "line": 67,
+        "record_sha256": "fa92b4561d6f803e724ea3f123b2c82aed1f9d896091ced3be0d8abc4cae82bb",
+        "record": {
+          "id": "R069",
+          "date": "2026-10-23",
+          "topic": "口播與圖卡禁用錢變貴類英文直譯，依實際機制寫白話",
+          "owner_words_verbatim": true,
+          "owner_words": "還有不要一直說錢變貴了，這是英文的用法，我發現圖卡也會這樣描述",
+          "operationalized": "口播、圖卡、標題、敘述與短影音不使用「錢變貴了／資金變貴」類英文直譯。按來源明說公債殖利率上升、借款利息增加、公司融資成本提高，或說明股價與獲利、營收的關係；不把不同機制換成同一個模糊比喻，不將公債殖利率上升自動改寫為央行升息。voice-profile §8.5 為文字規範；Code 維護共用字串檢查及正負例，語意變體由整稿／圖卡互審判斷。新內容與後續受控修訂採用；既有錄音、已發布成品及當集已綁方法快照維持原件，不自動改字或重綁。依 R036，不代改 Cowork 維護的詞庫與工具。",
+          "scope": "公開口播、圖卡、標題敘述與短影音；後續生成及受控修訂",
+          "evidence": "本人 2026-10-23 本對話直接指示；本機查得 EP42-外面在算的帳-2026-07-30.html:100、103 有相同表述。",
+          "status": "current",
+          "supersedes": null,
+          "superseded_by": null,
+          "recorded_by": "codex",
+          "schema_version": "owner-ruling/1"
+        }
+      },
+      "derived_scope": "本人當期要求禁用錢變貴類英文直譯；逐句改為確切殖利率／借款利息／融資成本等機制，不補造央行升息。",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "PENDING_MANUSCRIPT",
+      "rationale": null,
+      "actual_status": "PENDING_POST_RECORDING_ACTUAL",
+      "source_quote": {
+        "field": "owner_words",
+        "quote": "還有不要一直說錢變貴了，這是英文的用法，我發現圖卡也會這樣描述",
+        "not_automatically_owner_verbatim": false
+      }
+    },
+    {
+      "id": "R070",
+      "source": {
+        "path": "podcast/decisions/owner-rulings.jsonl",
+        "line": 68,
+        "record_sha256": "f198ade077d886a2db11a7269a4f5f8394d6404788b541156df3de9550c16d93",
+        "record": {
+          "id": "R070",
+          "date": "2026-10-23",
+          "topic": "R069與本輪施工計畫的維護歸屬引用更正",
+          "owner_words_verbatim": false,
+          "source_type": "codex-correction",
+          "owner_words": null,
+          "operationalized": "R069 的台灣用語要求與本人原話維持。該行末尾引用 R036 為現行維護分工是 Codex 錯誤，應依已存在的 R045（取代 R036）：三支口吻工具程式由 Code 維護；voice-lexicon-奎叔.md 與 pre-write-transcript-review.md 的內容由 Claude Code 主筆在錄後有實錄時提窄 diff，Codex 核對歸屬、實錄與 recording binding 才落地。這是既有裁示引用更正，不是新增本人裁示；不回寫 R069 原行，不放寬 pending 候選、ASR 或正式驗收。",
+          "evidence": "decisions/owner-rulings.jsonl R045；review/feedback-loop-owner-decisions-2026-10-01.md 第1題；本輪root現讀原行後更正。",
+          "status": "current",
+          "supersedes": null,
+          "corrects": "R069-maintenance-reference-only",
+          "superseded_by": null,
+          "recorded_by": "codex",
+          "schema_version": "owner-ruling/1"
+        }
+      },
+      "derived_scope": "source_type=codex-correction，只更正R069的維護分工引用，非新增本人裁示；維護流程同時保留R049限縮。",
+      "manuscript_evidence": {
+        "path": null,
+        "sha256": null,
+        "line": null,
+        "quote": null
+      },
+      "disposition": "WORKFLOW_BOUNDARY_ONLY",
+      "rationale": null,
+      "actual_status": "PENDING_POST_RECORDING_ACTUAL",
+      "source_quote": {
+        "field": "operationalized",
+        "quote": "R069 的台灣用語要求與本人原話維持。",
+        "not_automatically_owner_verbatim": true
+      }
+    }
+  ],
+  "attribution_boundaries": [
+    "source quote means exact words in a file, not automatically owner verbatim",
+    "selected options are not owner spoken words",
+    "R043 AI examples are taste examples, not lexicon evidence",
+    "source_type correction/inference is not a new owner ruling",
+    "historical Notion/ASR quotes were not re-heard this turn"
+  ],
+  "superseded_or_historical_only": [
+    "13.13:696 copy previous opener and 45-second interpretation",
+    "G4/G28 opener rules superseded by G31",
+    "G30 first-segment three-minute hard cap superseded",
+    "13.15 unpaired lexical frequency and 176%-as-goal interpretation",
+    "13.20 density/gate historical success is not present-day audio effect",
+    "13.24/13.26 later-corrected population/coverage/statistics; no current ranking carried over",
+    "prewrite stale imperative to put kept words directly in B and skipped words in C is narrowed by G22/R045/R049 and paired provenance"
+  ],
+  "task_context": {
+    "author_source_head_from_parent": "08424695",
+    "author_draft_read": false,
+    "author_directory_entered": false,
+    "full_three_segment_author_in_parallel": true,
+    "holdings_confirmation": {
+      "source_type": "parent_task_handoff_not_owner_verbatim_quote",
+      "text": "持倉答覆已確定無新交易",
+      "confirmed_for_this_task": true,
+      "do_not_reask_or_invent_motive": true
+    },
+    "owner_feelings_response_received": false,
+    "prior_EP65_actual_in_this_task_inputs": false,
+    "draft_or_RSS_description_is_not_actual": true
+  },
+  "review_protocol": {
+    "maximum_independent_copy_refutations": 1,
+    "performed": 0,
+    "remaining": 1,
+    "on_author_delivery": [
+      "read only parent-designated current draft with SHA and line numbers",
+      "for each applicable row add exact manuscript quote/path/line, ADOPTED or NOT_ADOPTED or NOT_APPLICABLE and content-specific reason",
+      "audit all three paragraphs once; log only concrete counterexamples and necessary changes",
+      "keep audio/naturalness/owner response unverified until recorded actual exists"
+    ],
+    "post_recording_status": "PENDING_ACTUAL",
+    "generic_optimized_claim_allowed": false,
+    "manuscript_density_as_audio_effect_allowed": false,
+    "new_recording_gate_created": false
+  },
+  "scope": {
+    "owned_outputs_only": [
+      "podcast/review/ep66-recording-2026-10-23/voice-advice-checklist.md",
+      "podcast/review/ep66-recording-2026-10-23/voice-advice-checklist.json"
+    ],
+    "git_used": false,
+    "protected_source_modified": false,
+    "formal_episode_or_author_directory_modified": false,
+    "model_called": false,
+    "audio_download_or_transcription": false,
+    "formal": false
+  },
+  "shared_context": {
+    "status": "PASS",
+    "revision": 84,
+    "state_sha256": "a4c0e1ae6ab4498a5daa5a0eec080f766848939e27a0e9bfef0495cccec675d0"
+  },
+  "markdown_receipt": {
+    "path": "podcast/review/ep66-recording-2026-10-23/voice-advice-checklist.md",
+    "bytes": 29949,
+    "sha256": "d0ce934fe3c339f71c712fdab8a7b04b11525a318e472a049ebd56188d414349"
+  },
+  "validation": {
+    "primary_bytes_sha_verified": true,
+    "all_31_original_and_current_quotes_present": true,
+    "all_16_historical_quotes_nonempty_and_present": true,
+    "all_policy_quotes_match_named_record_field": true,
+    "all_5_source_hashes_still_match": true,
+    "manuscript_checks_performed": 0,
+    "actual_checks_performed": 0
+  }
+}

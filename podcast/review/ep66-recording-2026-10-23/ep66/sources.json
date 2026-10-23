@@ -1,0 +1,350 @@
+{
+ "schema": "ep66-manual-candidate-sources/1",
+ "episode": "ep66",
+ "computed_by": "build_receipts.py (sha256 of on-disk bytes)",
+ "repo_head": "084246953f12948cff387ddf87c154f6bad22ed2",
+ "research_and_packet_inputs": [
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/research-claude.md",
+   "bytes": 7234,
+   "sha256": "ae05858920efad0989882c1a218ed0f6b54c70664c955677cac5dbe6630e8733",
+   "role": "independent research (Claude)"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/research-codex.md",
+   "bytes": 10537,
+   "sha256": "b8a7090606ae594aab62b817b1dac9122236898b29579ad55dcd16247dfaae2a",
+   "role": "independent research (Codex)"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/research-codex-receipt.json",
+   "bytes": 21595,
+   "sha256": "3f0da0cd0c95af7c5ec15000bf36de14e42163e1c8ce5674cc3286b83f631ccf",
+   "role": "Codex numeric receipt"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/prior-debt.md",
+   "bytes": 5359,
+   "sha256": "ad45ab3477b5edae92cb2941f53f36b5366a2359dff10450d536096f55c462dd",
+   "role": "prior debt inventory"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/owner-update.md",
+   "bytes": 3235,
+   "sha256": "bedd977da850fc53e9688a642355a5ee7c5d9f87f91e8b7b9f95d5183dedbaf9",
+   "role": "root-verified items, official URLs"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/owner-confirmed-trades.md",
+   "bytes": 560,
+   "sha256": "fdc16bf5ec68fe6dfb15c1febab7273a0853066cb7b416d62d7afc7698c24047",
+   "role": "owner 10/23 quote: 10/21 之後沒有新交易"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/editorial-direction.md",
+   "bytes": 3232,
+   "sha256": "6fa700eb1e154cab00427dc117c4183ca0241859423a98a31b9972f9ae45da7e",
+   "role": "accepted editorial direction"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/editorial-thesis-candidate.md",
+   "bytes": 2256,
+   "sha256": "7be6f46a60212d2c5a5a4b12076cd72261d5803374ddd29cb28f4adc6005bb3a",
+   "role": "Claude thesis candidate (not adopted as upgrade)"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/pi-editorial.md",
+   "bytes": 4761,
+   "sha256": "104eb456dfa32774599ce4a43b16ae39cf2e8c8e7af37e70ef5b8fb2ffde4efd",
+   "role": "Pi ACCEPT_EDITORIAL_DIRECTION + official read levels"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/pi-editorial-native.json",
+   "bytes": 9790,
+   "sha256": "373e51427e33e482b3dea91fa072cc6704313a4452a4a43a0932db835a78bd46",
+   "role": "Pi native result"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/sources/packet-metrics.json",
+   "bytes": 11443,
+   "sha256": "c96a22c8af8eb8a10b4193e3e05816d24197ef7b2de855f3be46a28f8755750c",
+   "role": "Claude packet extraction"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/packet/source-manifest.json",
+   "bytes": 50073,
+   "sha256": "56a97617e0c1413f313b732e69386501bcfd430a9a8d90b2d0cf1e2cdb6f4ab8",
+   "role": "80-file packet manifest (not modified)"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/episode-registry.json",
+   "bytes": 8035,
+   "sha256": "b8d019b3214b32d8739e1607db63b7ab8ef3bb1c905b6c3055b8daf6b167078d",
+   "role": "registry incl. ep66 (packet copy)"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep66/editorial-intake-sources/preclose/sector-board.preclose.json",
+   "bytes": 1752560,
+   "sha256": "1f26827b04f69a4a406ccf694698a2fa48bfc2c920c0bfca62bec5026be0c6ed",
+   "role": "prices, breadth",
+   "window": "2026-10-16..2026-10-22"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep66/editorial-intake-sources/preclose/market-pack.provisional.json",
+   "bytes": 28405,
+   "sha256": "f58880f5bdb04bf40ab0f7af83f4030508bdca27aef26bc9269a8565450f8bdf",
+   "role": "index, institutional NTD (provisional, validation FAIL label)"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep66/editorial-intake-sources/preclose/mops-conferences-sii-202610.json",
+   "bytes": 62797,
+   "sha256": "66e69adb5b29943e33e6bee344c84aaf1a70d1ed62bcac13fe9c5dc3e69733bf",
+   "role": "MOPS conference list: 台達電 10/29 15:00, 光寶科 10/30 14:00",
+   "fetched_at": "2026-10-22T18:32:39+08:00"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep66/editorial-intake-sources/preclose/mops-conferences-otc-202610.json",
+   "bytes": 35826,
+   "sha256": "35b8d3e3c1fa4506e8ed525f45509700bcc26ee06ef385f954656b6351d4571b",
+   "role": "MOPS conference list: 穩懋 10/28 14:00",
+   "fetched_at": "2026-10-22T18:32:41+08:00"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep66/editorial-intake.preclose.json",
+   "bytes": 54243,
+   "sha256": "9cd4dd406aa415fcfc53cc33c1aff51d12574fbf5c9bda03b9a5a50b12b16606",
+   "role": "intake: 鴻海 10/20 附檔 231720260812M001.pdf"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/draft.md",
+   "bytes": 16472,
+   "sha256": "2f78bf2a84056c0a42b1c49cd5475abe232fa1e14af2c899c4097a2e9b9d690c",
+   "role": "EP64 formal script (callbacks)"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/title-and-description.md",
+   "bytes": 4363,
+   "sha256": "f4cbeff3a0097f4d8cc70a215101cdcd0bf61de9b9d8953315b13790ce29fba9",
+   "role": "EP64 public description"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/event-forward-register.json",
+   "bytes": 3297,
+   "sha256": "93d5b6297c5fe9005e72ae9b340addce826a805b53f43a54fa8155c25da844f5",
+   "role": "EP64 forward events"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/published-calls.json",
+   "bytes": 7827,
+   "sha256": "2f7645bbda1641902ffd15ece424798121ab5d0a1b4bcb43fcbc2906bd99b308",
+   "role": "five Q2-Q4 calls, published_at=null"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/frozen-calls.json",
+   "bytes": 4826,
+   "sha256": "b0c6a82aefd4f046bac2ed0bb302be99642ffd163845710fb4bda1f86c6314e4",
+   "role": "FROZEN — 尚未對外發布"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/research-mainline-shadow-issuance.json",
+   "bytes": 9475,
+   "sha256": "274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24",
+   "role": "EP64 mainline CASH"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/local-review/podcast/review/ep65-recording-2026-10-21/ep65/draft.md",
+   "bytes": 17587,
+   "sha256": "d648682691fb68c6347b127b247a1886263502eb502396d38fade907ffd09e59",
+   "role": "EP65 DRAFT (not actual)"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/local-review/podcast/review/ep65-recording-2026-10-21/ep65/EP65-口播稿.txt",
+   "bytes": 16836,
+   "sha256": "0fd094b4a4cbc4419b1c8f356cda35f01e49d8320d51fead13a0777991cafb06",
+   "role": "formatter reproduction target"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/local-review/podcast/review/ep65-recording-2026-10-21/ep65/owner-confirmed-trades.md",
+   "bytes": 1215,
+   "sha256": "bc45f30e7033aca61abf84c0a327b006116ab4c8852217baac078d9f9248a533",
+   "role": "owner 10/21 trades"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/packet/sources/local-review/podcast/holdings-disclosure-ledger.json",
+   "bytes": 10650,
+   "sha256": "7f400b63377f83c405b52addae00f428faa9626357e3af85bc465e5868edf193",
+   "role": "holdings ledger (no 台達電 entry)"
+  },
+  {
+   "path": "podcast/ep59/ep59-逐字稿.md",
+   "bytes": 22666,
+   "sha256": "9793b7bef04ebe34bd415ac52ab5902325d715d6594bf5fbbcd801d61825dc98",
+   "role": "latest paired actual transcript (script-vs-delivery)"
+  }
+ ],
+ "methods": [
+  {
+   "path": "podcast/cowork-workflow.md",
+   "bytes": 78534,
+   "sha256": "87acb2e541e4e410def0e62b802a319d56298a1df3a1c46bca32a5f93e467d04",
+   "role": "canonical method (current)"
+  },
+  {
+   "path": "podcast/editorial-method.md",
+   "bytes": 35950,
+   "sha256": "6b8f4f7f5a346d90d249682f3de02d93f41c1e85ec85199380ed03f534c9751d",
+   "role": "canonical method (current)"
+  },
+  {
+   "path": "podcast/EPISODE-PLAYBOOK.md",
+   "bytes": 77768,
+   "sha256": "eef594d0e394cbe02b4a48e049292526da37650bc7d08d3a637f00b26997bfd5",
+   "role": "canonical method (current)"
+  },
+  {
+   "path": "podcast/voice-profile-奎叔.md",
+   "bytes": 30480,
+   "sha256": "907a360a06f78e849a50b4de036667577591cd53771fd3bf7a5165170ab7a660",
+   "role": "canonical method (current)"
+  },
+  {
+   "path": "podcast/voice-lexicon-奎叔.md",
+   "bytes": 13744,
+   "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942",
+   "role": "canonical method (current)"
+  },
+  {
+   "path": "podcast/review/ep53-full-replay-20260910/review.md",
+   "bytes": 117088,
+   "sha256": "c8ec63426007193c00574045c83a1fd2bfb5b0ea30d1d55af3466fbe61ce3b13",
+   "role": "canonical method (current)"
+  },
+  {
+   "path": "podcast/decisions/owner-rulings.jsonl",
+   "bytes": 57583,
+   "sha256": "c176988bedb648ac8a5fcf135f3054587ecfaa3b6231d2019ccc807305b3319f",
+   "role": "canonical method (current)"
+  },
+  {
+   "path": "podcast/tools/episode-types.json",
+   "bytes": 5014,
+   "sha256": "5593041fe7ee9486e938a9c7f109029dab43cc5d57dab8cc1d2f90268f1ea150",
+   "role": "canonical method (current)"
+  },
+  {
+   "path": "AGENTS.md",
+   "bytes": 910,
+   "sha256": "1ad88e857c308e1eeb4d7fd692f2434e4a0cdf0e1fc86a6d0294fc572ff9574e",
+   "role": "repo entry"
+  },
+  {
+   "path": "CLAUDE.md",
+   "bytes": 910,
+   "sha256": "1ad88e857c308e1eeb4d7fd692f2434e4a0cdf0e1fc86a6d0294fc572ff9574e",
+   "role": "repo entry"
+  }
+ ],
+ "official_web_sources": [
+  {
+   "url": "https://blogs.nvidia.com/blog/800-vdc-power-architecture-ai-factory/",
+   "published": "2026-08-11",
+   "claims_used": [
+    "2026H2 hybrid power rack for existing facilities",
+    "2027 row power center",
+    "80+ partners in open spec"
+   ],
+   "read_by": [
+    "root (owner-update.md)",
+    "Pi HTTP 200 full text"
+   ],
+   "this_session": "NOT OPENED: curl CONNECT tunnel 403"
+  },
+  {
+   "url": "https://www.delta-americas.com/en-US/news/delta-highlights-collaboration-with-nvidia-in-advancing-energy-efficient-800-vdc-power-and-cooling-solutions-for-ai-data-centers-at-ocp-global-summit-2026",
+   "published": "2026-10-15",
+   "claims_used": [
+    "660kW power rack",
+    "DC/DC downstream",
+    "no PO/shipment/product revenue listed"
+   ],
+   "read_by": [
+    "root",
+    "Pi HTTP 200 full text",
+    "Codex S2 full text"
+   ],
+   "this_session": "NOT OPENED: curl 403"
+  },
+  {
+   "url": "https://investor.wolfspeed.com/news/news-details/2026/Wolfspeed-and-LITEON-Partner-to-Support-Hyperscale-AI-Data-Center-Deployments-with-800-VDC-Power-Solutions/default.aspx",
+   "published": "2026-08-06",
+   "claims_used": [
+    "SiC qualification on LITEON 800V sidecar and compute-rack PSU platforms"
+   ],
+   "read_by": [
+    "root",
+    "Pi via Jina of official URL (direct 403)",
+    "Codex S7 full text"
+   ],
+   "this_session": "NOT OPENED: curl 403"
+  },
+  {
+   "url": "https://www.supermicro.com/ko/pressreleases/supermicro-provides-first-quarter-fiscal-year-2027-preliminary-business-update",
+   "published": "2026-10-20 (US Eastern)",
+   "claims_used": [
+    "revenue US$18.5-19.5B vs 14.5-15.5B guide",
+    "GM 12-12.5% vs 10.4-10.8%",
+    "unaudited preliminary; results 11/3"
+   ],
+   "read_by": [
+    "root",
+    "Pi HTTP 200 full text"
+   ],
+   "this_session": "NOT OPENED: curl 403"
+  },
+  {
+   "url": "https://www.deltaww.com/en-US/investors/analyst-meeting",
+   "claims_used": [
+    "Q3 analyst meeting 10/29 15:00"
+   ],
+   "read_by": [
+    "root",
+    "Pi HTTP 200"
+   ],
+   "this_session": "NOT OPENED: curl 403; WebFetch ENOTFOUND",
+   "also_in_packet": "MOPS sii list"
+  },
+  {
+   "url": "https://www.liteon.com/zh-tw/html/event",
+   "claims_used": [],
+   "read_by": [
+    "root: 502 (index extract only)",
+    "Pi: SSL failure"
+   ],
+   "this_session": "NOT OPENED: curl 403; WebFetch ENOTFOUND",
+   "note": "10/30 14:00 used only via packet MOPS sii list; spoken script says 下午 only"
+  },
+  {
+   "url": "https://www.winfoundry.com/zh-TW/Invest/invest_quarter_reports?year=2026",
+   "claims_used": [
+    "Q3 report 10/28 14:00"
+   ],
+   "read_by": [
+    "Pi HTTP 200"
+   ],
+   "this_session": "NOT OPENED: curl 403",
+   "also_in_packet": "MOPS otc list"
+  },
+  {
+   "url": "https://openapi.twse.com.tw/v1/holidaySchedule/holidaySchedule",
+   "claims_used": [
+    "1151026 補假"
+   ],
+   "read_by": [
+    "Pi HTTP 200",
+    "research-claude (official calendar)"
+   ],
+   "this_session": "NOT OPENED"
+  }
+ ],
+ "network_this_session": "all official URLs blocked (proxy CONNECT 403; WebFetch DNS ENOTFOUND); no page read by this session"
+}

@@ -1,0 +1,239 @@
+{
+  "schema": "ep65-audio-native-cloud-dispatch/v1",
+  "prepared_at": "2026-10-23T13:35:13+08:00",
+  "status": "RECOVERED_MISSING_OFFICIAL_RSS_NETWORK",
+  "repo": "qw2811569/jcv-podcast",
+  "branch": "p3/system-completion-20261023",
+  "expected_head": "408fb90dcfcab136532770a2e7d0524be72ca36c",
+  "environment_id": "6ad1968ccfd48191988f35f28ba7b8a8",
+  "head_owner_confirmation": "parent confirmed408fb root native push exit0; Cloud isolated checkout may pin exact SHA even if branch advances",
+  "prior_observed_head": "e1de7dc2ded226d73e70e4aea85af819bfd2295f",
+  "native_entrypoint": "codex cloud exec --env ENV --branch BRANCH --attempts 1 EXACT_PROMPT",
+  "codex_version": "codex-cli 0.161.0",
+  "remote_readback": {
+    "argv": [
+      "git",
+      "ls-remote",
+      "--heads",
+      "origin",
+      "p3/system-completion-20261023"
+    ],
+    "exit": 0,
+    "stdout": "408fb90dcfcab136532770a2e7d0524be72ca36c\trefs/heads/p3/system-completion-20261023\n",
+    "stderr": ""
+  },
+  "source_pins": [
+    {
+      "path": "podcast/tools/transcribe.py",
+      "source_head": "408fb90dcfcab136532770a2e7d0524be72ca36c",
+      "bytes": 1810,
+      "sha256": "a00f245fb6a607b9fe41b3287f9c25deb84b75197e2b67988d3709c3d550cf05",
+      "local_same_bytes": true
+    },
+    {
+      "path": "podcast/vendor/transcription/transcribe.py",
+      "source_head": "408fb90dcfcab136532770a2e7d0524be72ca36c",
+      "bytes": 4594,
+      "sha256": "b1b2e83ebb5ff90fb48201922b8587a9a68560671cf30d5efa94bf448d4244c8",
+      "local_same_bytes": true
+    },
+    {
+      "path": "podcast/vendor/transcription/SOURCE.json",
+      "source_head": "408fb90dcfcab136532770a2e7d0524be72ca36c",
+      "bytes": 276,
+      "sha256": "17150c3952ae0c3176b08f7c9a2eff540e3113c93f2f16ba2db526107b86c07c",
+      "local_same_bytes": true
+    },
+    {
+      "path": "podcast/tools/kuishu-prompt.txt",
+      "source_head": "408fb90dcfcab136532770a2e7d0524be72ca36c",
+      "bytes": 342,
+      "sha256": "25d1ebcce9002f3a519b59db2651b1e6372bbe0fd6c7d788eceedda5817a40ad",
+      "local_same_bytes": true
+    },
+    {
+      "path": "podcast/tools/public-release-context.py",
+      "source_head": "408fb90dcfcab136532770a2e7d0524be72ca36c",
+      "bytes": 19815,
+      "sha256": "8fdf31cb76d3a9c21b05eb6240be2ef91be3f3d82e2e3610584e1229bd05f611",
+      "local_same_bytes": true
+    },
+    {
+      "path": "podcast/tools/lib/production-ops-rss.py",
+      "source_head": "408fb90dcfcab136532770a2e7d0524be72ca36c",
+      "bytes": 9583,
+      "sha256": "3defb001e9ff91f31efed600921926a8c2ad07f9609f2a62eed15cfb5217bd4c",
+      "local_same_bytes": true
+    }
+  ],
+  "work_order": {
+    "path": "podcast/review/ep66-recording-2026-10-23/ep65-audio-cloud-work-order.md",
+    "bytes": 6864,
+    "sha256": "5742e1a9b7776a7e299ad54c9215bb7cd227711db38b880ac085e10ff7b45282"
+  },
+  "rss_receipt": {
+    "path": "podcast/review/ep66-recording-2026-10-23/ep65-audio-cloud-rss-receipt.json",
+    "bytes": 700974,
+    "sha256": "b9e62e31b7c19cd0dd752baf6e3a17166ff58417af50ad8110648a139c745f18"
+  },
+  "selected_model": "small",
+  "maximum_asr_invocations": 1,
+  "local_audio_downloaded": false,
+  "local_model_installed": false,
+  "local_asr_run": false,
+  "paid_asr_api": false,
+  "formal": false,
+  "task_id": "task_e_6adaf22b728c8323806b9500631d9561",
+  "url": "https://chatgpt.com/codex/tasks/task_e_6adaf22b728c8323806b9500631d9561",
+  "readbacks": [
+    {
+      "at": "2026-10-23T13:36:43+08:00",
+      "status": {
+        "argv": [
+          "codex",
+          "cloud",
+          "status",
+          "task_e_6adaf22b728c8323806b9500631d9561"
+        ],
+        "exit": 1,
+        "stdout_path": "podcast/review/ep66-recording-2026-10-23/ep65-audio-cloud-status-20261023T053643Z.stdout",
+        "stderr_path": "podcast/review/ep66-recording-2026-10-23/ep65-audio-cloud-status-20261023T053643Z.stderr",
+        "stdout_bytes": 76,
+        "stderr_bytes": 0,
+        "stdout_sha256": "248deb792ee873d09e4da8563efe104c09b0d7ddcb6a6e6f4071075f40ba2ea9",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "native_status_stdout": "[PENDING] Perform ASR on EP65 audio file\njcv-p3-review  •  1m ago\nno diff",
+      "native_status_stderr": "",
+      "diff": {
+        "argv": [
+          "codex",
+          "cloud",
+          "diff",
+          "--attempt",
+          "1",
+          "task_e_6adaf22b728c8323806b9500631d9561"
+        ],
+        "exit": 1,
+        "stdout_path": "podcast/review/ep66-recording-2026-10-23/ep65-audio-cloud-diff-20261023T053643Z.stdout",
+        "stderr_path": "podcast/review/ep66-recording-2026-10-23/ep65-audio-cloud-diff-20261023T053643Z.stderr",
+        "stdout_bytes": 0,
+        "stderr_bytes": 100,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "4c305da399167f5713eae3e020b2f0d6732c31122515275bd62873e26948e9a7"
+      },
+      "diff_header_paths": [],
+      "diff_stderr": "Error: No diff available for task task_e_6adaf22b728c8323806b9500631d9561; it may still be running."
+    },
+    {
+      "at": "2026-10-23T13:37:55+08:00",
+      "status": {
+        "argv": [
+          "codex",
+          "cloud",
+          "status",
+          "task_e_6adaf22b728c8323806b9500631d9561"
+        ],
+        "exit": 1,
+        "stdout_path": "podcast/review/ep66-recording-2026-10-23/ep65-audio-cloud-status-20261023T053755Z.stdout",
+        "stderr_path": "podcast/review/ep66-recording-2026-10-23/ep65-audio-cloud-status-20261023T053755Z.stderr",
+        "stdout_bytes": 76,
+        "stderr_bytes": 0,
+        "stdout_sha256": "bb0dc43d02293182259af70253d7e66da930d7c3e72182be2acf34d62dc516c7",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "native_status_stdout": "[PENDING] Perform ASR on EP65 audio file\njcv-p3-review  •  2m ago\nno diff",
+      "native_status_stderr": ""
+    },
+    {
+      "at": "2026-10-23T13:38:59+08:00",
+      "status": {
+        "argv": [
+          "codex",
+          "cloud",
+          "status",
+          "task_e_6adaf22b728c8323806b9500631d9561"
+        ],
+        "exit": 0,
+        "stdout_path": "podcast/review/ep66-recording-2026-10-23/ep65-audio-cloud-status-20261023T053859Z.stdout",
+        "stderr_path": "podcast/review/ep66-recording-2026-10-23/ep65-audio-cloud-status-20261023T053859Z.stderr",
+        "stdout_bytes": 86,
+        "stderr_bytes": 0,
+        "stdout_sha256": "364d5156e01d1c2c2f3ea564457ce08ef26a1446b0520cf8f133c50d812667b0",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "native_status_stdout": "[READY] Perform ASR on EP65 audio file\njcv-p3-review  •  3m ago\n+358/-0 • 7 files",
+      "native_status_stderr": "",
+      "diff": {
+        "argv": [
+          "codex",
+          "cloud",
+          "diff",
+          "--attempt",
+          "1",
+          "task_e_6adaf22b728c8323806b9500631d9561"
+        ],
+        "exit": 0,
+        "stdout_path": "podcast/review/ep66-recording-2026-10-23/ep65-audio-cloud-diff-20261023T053859Z.stdout",
+        "stderr_path": "podcast/review/ep66-recording-2026-10-23/ep65-audio-cloud-diff-20261023T053859Z.stderr",
+        "stdout_bytes": 19133,
+        "stderr_bytes": 0,
+        "stdout_sha256": "78a86ebb86c20432efe0b0714aa2ebac12c44597d586ad1eaeabdad09471bfc9",
+        "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "diff_header_paths": [
+        "a/podcast/review/ep66-recording-2026-10-23/ep65-cloud-machine-asr/environment.log b/podcast/review/ep66-recording-2026-10-23/ep65-cloud-machine-asr/environment.log",
+        "a/podcast/review/ep66-recording-2026-10-23/ep65-cloud-machine-asr/package-availability.log b/podcast/review/ep66-recording-2026-10-23/ep65-cloud-machine-asr/package-availability.log",
+        "a/podcast/review/ep66-recording-2026-10-23/ep65-cloud-machine-asr/result.md b/podcast/review/ep66-recording-2026-10-23/ep65-cloud-machine-asr/result.md",
+        "a/podcast/review/ep66-recording-2026-10-23/ep65-cloud-machine-asr/rss-download.log b/podcast/review/ep66-recording-2026-10-23/ep65-cloud-machine-asr/rss-download.log",
+        "a/podcast/review/ep66-recording-2026-10-23/ep65-cloud-machine-asr/rss-headers.txt b/podcast/review/ep66-recording-2026-10-23/ep65-cloud-machine-asr/rss-headers.txt",
+        "a/podcast/review/ep66-recording-2026-10-23/ep65-cloud-machine-asr/source-receipt.json b/podcast/review/ep66-recording-2026-10-23/ep65-cloud-machine-asr/source-receipt.json",
+        "a/podcast/review/ep66-recording-2026-10-23/ep65-cloud-machine-asr/source-validation.log b/podcast/review/ep66-recording-2026-10-23/ep65-cloud-machine-asr/source-validation.log"
+      ],
+      "diff_stderr": ""
+    }
+  ],
+  "submission_started_at": "2026-10-23T13:35:35+08:00",
+  "submission": {
+    "argv": [
+      "codex",
+      "cloud",
+      "exec",
+      "--env",
+      "6ad1968ccfd48191988f35f28ba7b8a8",
+      "--branch",
+      "p3/system-completion-20261023",
+      "--attempts",
+      "1",
+      "<exact prompt in podcast/review/ep66-recording-2026-10-23/ep65-audio-cloud-work-order.md>"
+    ],
+    "started_at": "2026-10-23T13:35:35+08:00",
+    "finished_at": "2026-10-23T13:35:44+08:00",
+    "exit": 0,
+    "stdout_path": "podcast/review/ep66-recording-2026-10-23/ep65-audio-cloud-submit.stdout",
+    "stderr_path": "podcast/review/ep66-recording-2026-10-23/ep65-audio-cloud-submit.stderr",
+    "stdout_bytes": 72,
+    "stderr_bytes": 0,
+    "stdout_sha256": "73db170087d714c7fd7a5213a9071d7b92f16f4e8ce0f2bd27bf20203997c519",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "recovery": {
+    "at": "2026-10-23T13:43:18+08:00",
+    "verdict": "VERIFIED_MISSING_OFFICIAL_RSS_NETWORK",
+    "file_count": 7,
+    "total_bytes": 15919,
+    "native_git_blobs_match": true,
+    "cloud_evidence_hashes_match": true,
+    "receipt": {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep65-audio-cloud-recovery-receipt.json",
+      "bytes": 12780,
+      "sha256": "4ba5373dfe456620bf7711875ae13f1cdd835b36e2b4295420ab8c4137853108"
+    },
+    "summary": {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep65-audio-cloud-result.md",
+      "bytes": 2477,
+      "sha256": "0dc68ac5355e6c5cc7cd91d1952d034e9b5a850c42ece20b03b6bc47f9f2ef3d"
+    },
+    "actual_transcript_gap_remains": true
+  }
+}

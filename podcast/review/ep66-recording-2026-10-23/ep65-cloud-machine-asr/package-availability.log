@@ -1,0 +1,14 @@
+$ command -v ffprobe
+exit_code=1
+MISSING_FFPROBE
+$ python3 -c 'import importlib.util; ...'
+faster_whisper=False
+opencc=False
+av=False
+exit_code=0
+$ python3 --version
+Python 3.11.15
+$ python3 -m pip --version
+pip 26.1 from /root/.pyenv/versions/3.11.15/lib/python3.11/site-packages/pip (python 3.11)
+
+No package installation was attempted: the official RSS prerequisite had already failed because the HTTPS CONNECT tunnel returned 403. No audio had been verified or downloaded, so ffprobe and ASR stages were not entered.
