@@ -17,7 +17,7 @@
 - 固定工程基底 `ee1f967dab3a0c369d6616fac52178a30d437eaf`，整合後重新封版；既有四套綠燈不替新合版背書。
 - 本機協作代理、真 Cloud、Pi、元件測試、CI、桌面、手機、正式與自然觸發證據分開；不以假 B、空 diff、schema 或畫面展示代驗。
 - 本人採用、錄音與發布不能由模型代按；缺資料不補造交易、訂單、突破、成交日、費用或當日行情。
-- R036 的 Cowork 原件不由 Code 代改；Code 維護供料、profile、接線、候選與測試，Cowork 核可詞庫維護。
+- 維護歸屬依 R045（已取代 R036）：三支口吻工具由 Code 維護；詞庫及回看流程由 Claude Code 主筆在錄後有實錄時提出窄 diff，Codex 核對歸屬與 binding 後落地，不以自動候選直接改禁語。
 - 休市以實際公告及最後有效交易日處理；國定行事曆不足以判定颱風停市。
 - 不改原每稿一次修訂、兩臂當版 gate、subject／nonce、已錄保護、22:00 新圖卡截止及主線合法發行窗口來湊綠。
 - 每個小包一輪實作、一輪獨立反證、最多一輪定點修正；整合最多兩輪。仍紅就保留可重跑反例及具體依賴，其他獨立線繼續。
@@ -29,7 +29,7 @@
 2. 颱風臨時休市仍使用年度營業日：C02/C15 驗雙市場臨時公告、last-effective-day、取不到今日資料不得造零或永久快取。
 3. 桌面換 session、斷線或重送偷偷增加模型次數：C08/C12 驗同包恢復、冪等、原預算與舊 subject/nonce 失效。
 4. 新聞轉載被當獨立雙證、送樣被當訂單：C03/C04 驗不同事件不誤刪、來源血緣保留、具名原頁支持里程碑。
-5. 口吻統計被當本人喜好、缺音訊被當拒唸：C09 驗可比稿選擇、廣告/講者排除、ASR 限制及待 Cowork 核可。
+5. 口吻統計被當本人喜好、缺音訊被當拒唸：C09 驗可比稿選擇、廣告/講者排除、ASR 限制及依 R045 由主筆提案、Codex 核實錄。
 
 ## 完工交付與日常使用
 
@@ -125,9 +125,9 @@
 - 正例：真桌面 session 可完成讀包→研究/成稿→回收，主持人不用每集搬檔；反例：假 app 原件、舊 subject/nonce、未授權 folder、換包重置額度、默採另一稿皆退。
 - 完成：帳號與版本真能力讀回＋桌面原件與 server 回執；單有產品文件、CLI、mock 或示範 Artifact 均不足。
 
-### C09 口吻與文案技巧維護（Claude Cloud 接線＋Cowork 核可）
+### C09 口吻與文案技巧維護（Claude Cloud 接線＋錄後原件核對）
 
-- 修改 Code-owned `voice-lexicon-candidates.py`、`lib/post-transcript-voice.mjs` 與測試；Cowork-owned 五檔依 R036 另交修訂工單。
+- 修改 Code-owned `voice-lexicon-candidates.py`、`lib/post-transcript-voice.mjs` 與測試；三支既有工具亦依 R045 歸 Code。詞庫與 `pre-write-transcript-review.md` 的內容修訂仍須有當集實錄、主筆窄 diff 與 Codex 核對。
 - [ ] 修合法 staged 稿發現與來源標記；保留廣告/講者/ASR 限制、原 SHA/bytes、pending 與不自動入庫。
 - [ ] 錄後產候選→維護者看原件→下一輪綁新版→本集實際採用→後續實錄驗證，缺一段顯示具體待辦。
 - [ ] U22 原桌面建議逐項回收：綁 `review/ep53-full-replay-20260910/review.md` 的原校準報告、根詞庫 G 區、`decisions/owner-rulings.jsonl` R043/R044 的實際版本/SHA，留「原建議→本集原句→採用或不採理由→後續實錄驗證」實例；新回饋統計不能替代舊建議的處理證據。
