@@ -1,0 +1,163 @@
+{
+ "schema": "ep66-manual-candidate-author-result/1",
+ "episode": "ep66",
+ "status": "MANUAL_CANDIDATE",
+ "recording_ready": false,
+ "self_pass_claimed": false,
+ "generated_at_utc": "2026-10-23T05:36:04+00:00",
+ "deliverables": {
+  "broadcast-script.md": {
+   "bytes": 12943,
+   "sha256": "65b4590fe0e7ec85a3a64c1928ddbc6ebe3096f01032dd801e53bfe8a2d2f534"
+  },
+  "EP66-口播稿.txt": {
+   "bytes": 12473,
+   "sha256": "e8ddb6bd10297a59d81ed111c7edaa94a4a8408f26be135e05adc0b4048d51bc"
+  },
+  "title-and-description.md": {
+   "bytes": 4152,
+   "sha256": "b6ca981791cbcccaeb25e96e6593c6fda1059be117c2d338adac55c584c625db"
+  },
+  "candidate-review.md": {
+   "bytes": 20057,
+   "sha256": "f0d5ed4909136a247159fe592a5a4e6cda1869d365a97b5cbd2ba912fef0fe9e"
+  },
+  "recording-guide.md": {
+   "bytes": 3074,
+   "sha256": "2d42bc0f9fb4339b570de897f8d17dfd993850a56a9305dd6f29d08b81a08f1d"
+  },
+  "sources.json": {
+   "bytes": 12930,
+   "sha256": "ab31e59460153b13eeea94956f5ce293290f3559192bcf6d412dd528ba1f644c"
+  }
+ },
+ "formatter": {
+  "method": "podcast/tools/lib/recording-draft-parser.mjs visibleLines() (unchanged repo code); drop markdown heading lines; collapse blank runs; trimEnd lines",
+  "script_source": "import fs from 'node:fs'\nimport { visibleLines } from '/home/user/jcv-podcast/podcast/tools/lib/recording-draft-parser.mjs'\nconst src = fs.readFileSync(process.argv[2], 'utf8')\nconst kept = visibleLines(src).map(l => l.text).filter(t => !/^\\s*#{1,6}\\s/u.test(t))\nconst paras = []; let cur = []\nfor (const t of kept) { if (t.trim() === '') { if (cur.length) { paras.push(cur.join('\\n')); cur = [] } } else cur.push(t.trimEnd()) }\nif (cur.length) paras.push(cur.join('\\n'))\nprocess.stdout.write(paras.join('\\n\\n') + '\\n')\n",
+  "script_sha256": "0e4dcab08045b88885df628042d28541bcca898e6d410972783db64161970a9a",
+  "parser_sha256": "3da67161e1bb1bf84f361cb15e0efeeefa4cfaf0d1d571641c9f54b800295325",
+  "reproduces_EP65_txt_byte_identical": true,
+  "EP66_txt_matches_projection": true
+ },
+ "friday_sandbox": {
+  "why": "repo episode-registry.json stops at ep62 and has no ep64/ep66 dirs; checker run from a scratch copy with packet registry + packet ep64/published-calls.json + event-forward-register.json",
+  "tools_dir_byte_identical_to_repo": true
+ },
+ "checks": [
+  {
+   "cwd": "<repo>/podcast",
+   "cmd": [
+    "node",
+    "tools/check-cowork-style.mjs",
+    "review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+    "review/ep66-recording-2026-10-23/ep66/title-and-description.md"
+   ],
+   "exit": 0,
+   "stdout": "{\n  \"ok\": true,\n  \"audits\": [\n    {\n      \"schema_version\": \"cowork-style-audit/v1\",\n      \"file\": \"review/ep66-recording-2026-10-23/ep66/broadcast-script.md\",\n      \"profile\": \"script\",\n      \"scope\": \"mechanical-style-only\",\n      \"ok\": true,\n      \"metrics\": {\n        \"characters\": 4260,\n        \"em_dash_groups\": 0,\n        \"bold_spans\": 0,\n        \"bold_characters\": 0,\n        \"bold_spans_per_1000_chars\": 0,\n        \"phrase_occurrences\": 0,\n        \"phrases_per_1000_chars\": 0,\n        \"han_characters\": 3756,\n        \"voice_occurrences\": 1,\n        \"voice_per_10000_han_chars\": 2.7,\n        \"voice_density_severity\": \"review\"\n      },\n      \"findings\": []\n    },\n    {\n      \"schema_version\": \"cowork-style-audit/v1\",\n      \"file\": \"review/ep66-recording-2026-10-23/ep66/title-and-description.md\",\n      \"profile\": \"metadata\",\n      \"scope\": \"mechanical-style-only\",\n      \"ok\": true,\n      \"metrics\": {\n        \"characters\": 895,\n        \"em_dash_groups\": 0,\n        \"bold_spans\": 0,\n        \"bold_characters\": 0,\n        \"bold_spans_per_1000_chars\": 0,\n        \"phrase_occurrences\": 0,\n        \"phrases_per_1000_chars\": 0,\n        \"han_characters\": 498,\n        \"voice_occurrences\": 0,\n        \"voice_per_10000_han_chars\": 0,\n        \"voice_density_severity\": \"review\"\n      },\n      \"findings\": []\n    }\n  ]\n}\n",
+   "stderr": ""
+  },
+  {
+   "cwd": "<repo>/podcast",
+   "cmd": [
+    "node",
+    "tools/lint-deliverable.mjs",
+    "review/ep66-recording-2026-10-23/ep66/broadcast-script.md"
+   ],
+   "exit": 0,
+   "stdout": "PASS：0 項（profile=podcast·檔數 1·比喻表 38 詞）\n",
+   "stderr": ""
+  },
+  {
+   "cwd": "<repo>/podcast",
+   "cmd": [
+    "node",
+    "tools/lint-deliverable.mjs",
+    "review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt"
+   ],
+   "exit": 0,
+   "stdout": "PASS：0 項（profile=podcast·檔數 1·比喻表 38 詞）\n",
+   "stderr": ""
+  },
+  {
+   "cwd": "<repo>/podcast",
+   "cmd": [
+    "node",
+    "tools/lint-deliverable.mjs",
+    "review/ep66-recording-2026-10-23/ep66/title-and-description.md"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "review/ep66-recording-2026-10-23/ep66/title-and-description.md: [免責] 口播不放免責聲明；保留於 Podcast 節目描述（2026-09-12 本人裁示）\n\nFAIL：1 項（profile=podcast·比喻表 38 詞動態載入）\n"
+  },
+  {
+   "cwd": "<repo>/podcast",
+   "cmd": [
+    "node",
+    "tools/lint-deliverable.mjs",
+    "review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/title-and-description.md"
+   ],
+   "exit": 1,
+   "stdout": "",
+   "stderr": "review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/title-and-description.md: [免責] 口播不放免責聲明；保留於 Podcast 節目描述（2026-09-12 本人裁示）\n\nFAIL：1 項（profile=podcast·比喻表 38 詞動態載入）\n"
+  },
+  {
+   "cwd": "<repo>/podcast",
+   "cmd": [
+    "node",
+    "tools/check-humanizer.mjs",
+    "review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+    "review/ep66-recording-2026-10-23/ep66/title-and-description.md"
+   ],
+   "exit": 0,
+   "stdout": "PASS：0 項（掃 2 檔·翻案形 8·路標 6·黑話 25·抒情詞 11）\n",
+   "stderr": ""
+  },
+  {
+   "cwd": "<repo>/podcast",
+   "cmd": [
+    "node",
+    "tools/check-script-repetition.mjs",
+    "review/ep66-recording-2026-10-23/ep66/broadcast-script.md"
+   ],
+   "exit": 0,
+   "stdout": "PASS review/ep66-recording-2026-10-23/ep66/broadcast-script.md repetition scan；語意取捨仍須依 editorial-method.md〈同集論點重複〉完成內容互審。\n",
+   "stderr": ""
+  },
+  {
+   "cwd": "<scratchpad>/sbx/podcast",
+   "cmd": [
+    "node",
+    "tools/check-friday-fixed-units.mjs",
+    "ep66",
+    "--script",
+    "/home/user/jcv-podcast/podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md"
+   ],
+   "exit": 1,
+   "stdout": "  BLOCK: 「誰先表態」沒有可核對的掃描檔（ep<N>/biaotai-scan.json，或帶完成標記的 biaotai-preview/）；先跑 podcast-biaotai-preview\n  BLOCK: 第二段漏開獎：台表科、勤誠、弘塑、達發、至上（上週每一條 call 都要開，失準更要講）\nBLOCKED ep66 週五固定單元 {\"prior_friday\":\"ep64\",\"calendar_kinds\":[\"法說會\",\"營收／財報\",\"除權息\",\"國際大事\"],\"weekday_lines\":[],\"calls\":5}\n",
+   "stderr": ""
+  },
+  {
+   "cwd": "<repo>/podcast",
+   "cmd": [
+    "python3",
+    "tools/script-vs-delivery.py",
+    "--latest-before",
+    "ep66"
+   ],
+   "exit": 0,
+   "stdout": "=== EP59 稿 vs 實錄 ===\n比對集號 EP59（--latest-before 66）  稿源 ep59/cowork/staged/broadcast-script.md  實錄 ep59/ep59-逐字稿.md\n  ↑ 跳過 ep61：缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）\n  ↑ 跳過 ep60：缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）\n稿 3,446 字 / 實錄 5,604 字 → 實錄是稿的 163%\n\n--- 1) 開場（前 400 字）---\n  盤面詞 2 / 生活詞 6 → 生活開場\n  大家好歡迎收聽韭菜之聲我是奎叔這個連假真的放了辨識不清然後禮拜五也收盤然後休市啦然後禮拜一也休市所以嚴格講起來禮拜五到今天的盤面變化其實就只有禮拜二跟禮拜三這兩天的變化嘛然後川普川習會的動作大家都是新…\n\n--- 2) 稿上有、實錄比對不到（他跳過的候選，非拒唸判定）：29 段 ---\n  [0%] 可是研究換人，這四檔現股的新資金還不動。\n  [0%] 聯發科兩天跌了快百分之七。\n  [0%] 投信在上市這邊，兩天也是站在買方。\n  [0%] 外資總額是負的，我不拿這個負號，替整個電子業降級。\n  [0%] 條件沒有觸發，禮拜五再正式對帳。\n  [0%] 所以這禮拜族群榜，我給一個字：換。\n  [0%] 揭露一下，華邦電是我九月二十一號買進的股票。\n  [0%] 兩邊都是價格跟法人分裂，我都不升格。\n  [0%] 那權值被賣的這兩天，AI伺服器這條鏈上，研究的順位怎麼變？\n  [0%] 這是名單的追蹤報酬，跟我自己的成交成本分開算。\n  [0%] 這一期四家漲、四家跌、一家平。\n  [0%] 這個分開，跟兩家第二季的賺錢能力是同一個方向，等一下會講到。\n  [0%] 所以載板降一級，繼續追蹤，不撤回。\n  [0%] 那這禮拜的主題：聯茂讓位給緯創了嗎？\n  [0%] 我的答案是，四檔候選的研究順位換了，但這四檔現股的新資金還不動。\n  [0%] 只給十倍，要六百八十億，一點四倍。\n  [0%] 去年八月，緯創才一千七百多億。\n  [0%] 十五倍是科技新報轉述美銀報告的倍數。\n  [0%] 市場如果只肯給十倍，現價差不多已經把基準情況算完，緯創也就排不到第一。\n  [0%] 四個候選排下來，緯創第一、聯茂第二、光聖第三、載板第四。\n  …另 9 段（完整清單見 --all）\n\n--- 3) 實錄有、稿上沒有（他自己加的候選 — 最該學的）：58 段 ---\n  [0%] 然後川普、 川習會的動作大家都是新聞一直在播， 我其實這幾天的發文啊， 都稍微講解一下大盤的一些變化，\n  [0%] 然後我們看這兩天的那個， 台達電跟聯發科有個［辨識不清］所以我記得後臺其實有粉絲詢問說好像有，\n  [0%] 某個知名的頻道說， 台達電好像現在是走空的趨勢但是因為台達電是我的長期持股我不是這樣看啦，\n  [0%] 因為它還是在處於就是上次跌深了嘛，\n  [0%] 七、 八月， 然後現在終於進入到十月份就是臺股的一個大反彈的時間啦， 所以我是不會這麼不看好它，\n  [0%] 然後， 禮拜二就昨天我有去臺北去辦分享會嘛， 然後因為二十號說我講聯茂， 聯茂一直在做創新高，\n  [0%] 今天其實就蠻掙扎， 到底要不要講CCL， 但是CCL裡面我其實比較看好就只有聯茂， 就跟我看好南電一樣， 然後還有，\n  [0%] ODM裡\n…(truncated in receipt; rerun for full)",
+   "stderr": ""
+  }
+ ],
+ "not_run": {
+  "check-recording-ready.mjs": "requires podcast/ep66/ formal tree (draft.md, audience-brief.json, recording binding, editorial-thesis.md, market pack); none exist in repo and this ticket forbids creating them",
+  "check-audience-tone.mjs": "no ep66/audience-brief.json; brief creation is outside owned paths",
+  "check-script-focus.mjs": "needs per-episode script-focus contract; none exists for ep66",
+  "cowork-self-review JSON": "schema binds ep66/cowork/review.md and research/script/title triplet in formal tree; not created (outside owned paths); this receipt does not substitute it"
+ },
+ "known_blocks": [
+  "check-friday-fixed-units: 誰先表態 scan missing (no ep66 biaotai-scan.json) — input gap",
+  "check-friday-fixed-units: 第二段漏開獎 台表科、勤誠、弘塑、達發、至上 — intentional: published-calls.json has no public-release evidence; not voiced per owner/Pi boundary",
+  "lint-deliverable on title-and-description: [免責] — description keeps the disclaimer per 2026-09-12 ruling; EP64 published description trips the identical finding under current lint (see checks)"
+ ]
+}
