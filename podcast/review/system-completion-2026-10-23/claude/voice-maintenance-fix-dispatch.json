@@ -1,0 +1,14 @@
+{
+  "schema": "claude-native-cloud-dispatch/v1",
+  "package": "C09-targeted-correction",
+  "native_entry": "claude --cloud, real PTY",
+  "session_id": "session_01CrdvkhcUoMwxQNdmPfkdCY",
+  "url": "https://claude.ai/code/session_01CrdvkhcUoMwxQNdmPfkdCY",
+  "required_source_head": "303e597c72b380d7cb496824eb9a0e4fd6790b8d",
+  "work_order": "podcast/review/system-completion-2026-10-23/claude/voice-maintenance-fix-work-order.md",
+  "execution": "cloud",
+  "local_inference": false,
+  "targeted_correction_round": 1,
+  "original_result": "REJECT",
+  "formal": false
+}

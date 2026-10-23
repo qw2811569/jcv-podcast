@@ -1,0 +1,627 @@
+{
+  "schema_version": "ep66-independent-codex-research/v1",
+  "generated_at": "2026-10-23T12:56:39.588337+08:00",
+  "agent": "local collaboration Codex independent research line",
+  "Cloud_native_task": false,
+  "current_Claude_memo_read": false,
+  "models_dispatched": false,
+  "source_hashes": {
+    "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep66/editorial-intake-sources/preclose/market-pack.provisional.json": {
+      "bytes": 28405,
+      "sha256": "f58880f5bdb04bf40ab0f7af83f4030508bdca27aef26bc9269a8565450f8bdf"
+    },
+    "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep66/editorial-intake-sources/preclose/sector-board.preclose.json": {
+      "bytes": 1752560,
+      "sha256": "1f26827b04f69a4a406ccf694698a2fa48bfc2c920c0bfca62bec5026be0c6ed"
+    },
+    "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/research-mainline-shadow-issuance.json": {
+      "bytes": 9475,
+      "sha256": "274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24"
+    },
+    "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/published-calls.json": {
+      "bytes": 7827,
+      "sha256": "2f7645bbda1641902ffd15ece424798121ab5d0a1b4bcb43fcbc2906bd99b308"
+    },
+    "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/frozen-calls.json": {
+      "bytes": 4826,
+      "sha256": "b0c6a82aefd4f046bac2ed0bb302be99642ffd163845710fb4bda1f86c6314e4"
+    },
+    "podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/forecast-contracts.json": {
+      "bytes": 4781,
+      "sha256": "991f95fc0cc2d794fb07ca56a91a8f844e655ccc6bf1742c3293d8c3334dd847"
+    },
+    "podcast/review/ep66-recording-2026-10-23/packet/sources/local-review/podcast/review/ep65-recording-2026-10-21/ep65/draft.md": {
+      "bytes": 17587,
+      "sha256": "d648682691fb68c6347b127b247a1886263502eb502396d38fade907ffd09e59"
+    },
+    "podcast/review/ep66-recording-2026-10-23/packet/sources/local-review/podcast/review/ep65-recording-2026-10-21/ep65/owner-confirmed-trades.md": {
+      "bytes": 1215,
+      "sha256": "bc45f30e7033aca61abf84c0a327b006116ab4c8852217baac078d9f9248a533"
+    },
+    "podcast/editorial-method.md": {
+      "bytes": 32926,
+      "sha256": "beb33efd0d059063728616b56c44dabdc62629678291f3ef0a5a9e8f143f6c68"
+    },
+    "podcast/voice-profile-奎叔.md": {
+      "bytes": 30480,
+      "sha256": "907a360a06f78e849a50b4de036667577591cd53771fd3bf7a5165170ab7a660"
+    }
+  },
+  "calculations": {
+    "window": {
+      "kind": "multi_day",
+      "baseline_date": "2026-10-16",
+      "session_dates": [
+        "2026-10-19",
+        "2026-10-20",
+        "2026-10-21",
+        "2026-10-22"
+      ],
+      "as_of": "2026-10-22",
+      "fetched_at": "2026-10-22 18:32:26"
+    },
+    "scanned_rows": 1976,
+    "valid_return_n": 1922,
+    "up": 340,
+    "down": 1526,
+    "flat": 56,
+    "advancing_pct": 17.689906,
+    "median_return_pct": -1.945,
+    "four_day_foreign_net_100m_ntd": {
+      "twse": -2357.000461,
+      "tpex": -188.925698
+    },
+    "stocks": [
+      {
+        "code": "1303",
+        "name": "南亞",
+        "market": "twse",
+        "start_close": 307,
+        "end_close": 301,
+        "published_return_pct": -1.95,
+        "raw_return_recomputed_pct": -1.954397394,
+        "corporate_action_count": 0,
+        "rounding_difference_pp": -0.004397394
+      },
+      {
+        "code": "2301",
+        "name": "光寶科",
+        "market": "twse",
+        "start_close": 264.5,
+        "end_close": 255.5,
+        "published_return_pct": -3.4,
+        "raw_return_recomputed_pct": -3.402646503,
+        "corporate_action_count": 0,
+        "rounding_difference_pp": -0.002646503
+      },
+      {
+        "code": "2308",
+        "name": "台達電",
+        "market": "twse",
+        "start_close": 1635,
+        "end_close": 1560,
+        "published_return_pct": -4.59,
+        "raw_return_recomputed_pct": -4.587155963,
+        "corporate_action_count": 0,
+        "rounding_difference_pp": 0.002844037
+      },
+      {
+        "code": "2345",
+        "name": "智邦",
+        "market": "twse",
+        "start_close": 1980,
+        "end_close": 1775,
+        "published_return_pct": -10.35,
+        "raw_return_recomputed_pct": -10.353535354,
+        "corporate_action_count": 0,
+        "rounding_difference_pp": -0.003535354
+      },
+      {
+        "code": "2356",
+        "name": "英業達",
+        "market": "twse",
+        "start_close": 59,
+        "end_close": 60.5,
+        "published_return_pct": 2.54,
+        "raw_return_recomputed_pct": 2.542372881,
+        "corporate_action_count": 0,
+        "rounding_difference_pp": 0.002372881
+      },
+      {
+        "code": "3017",
+        "name": "奇鋐",
+        "market": "twse",
+        "start_close": 3315,
+        "end_close": 3145,
+        "published_return_pct": -5.13,
+        "raw_return_recomputed_pct": -5.128205128,
+        "corporate_action_count": 0,
+        "rounding_difference_pp": 0.001794872
+      },
+      {
+        "code": "3231",
+        "name": "緯創",
+        "market": "twse",
+        "start_close": 182.5,
+        "end_close": 190,
+        "published_return_pct": 4.11,
+        "raw_return_recomputed_pct": 4.109589041,
+        "corporate_action_count": 0,
+        "rounding_difference_pp": -0.000410959
+      },
+      {
+        "code": "6278",
+        "name": "台表科",
+        "market": "twse",
+        "start_close": 298.5,
+        "end_close": 290.5,
+        "published_return_pct": -2.68,
+        "raw_return_recomputed_pct": -2.680067002,
+        "corporate_action_count": 0,
+        "rounding_difference_pp": -6.7002e-05
+      },
+      {
+        "code": "6282",
+        "name": "康舒",
+        "market": "twse",
+        "start_close": 43.15,
+        "end_close": 41.7,
+        "published_return_pct": -3.36,
+        "raw_return_recomputed_pct": -3.3603708,
+        "corporate_action_count": 0,
+        "rounding_difference_pp": -0.0003708
+      },
+      {
+        "code": "6515",
+        "name": "穎崴",
+        "market": "twse",
+        "start_close": 5160,
+        "end_close": 4795,
+        "published_return_pct": -7.07,
+        "raw_return_recomputed_pct": -7.073643411,
+        "corporate_action_count": 0,
+        "rounding_difference_pp": -0.003643411
+      },
+      {
+        "code": "6526",
+        "name": "達發",
+        "market": "twse",
+        "start_close": 783,
+        "end_close": 778,
+        "published_return_pct": -0.64,
+        "raw_return_recomputed_pct": -0.638569604,
+        "corporate_action_count": 0,
+        "rounding_difference_pp": 0.001430396
+      },
+      {
+        "code": "7769",
+        "name": "鴻勁",
+        "market": "twse",
+        "start_close": 5285,
+        "end_close": 5275,
+        "published_return_pct": -0.19,
+        "raw_return_recomputed_pct": -0.189214759,
+        "corporate_action_count": 0,
+        "rounding_difference_pp": 0.000785241
+      },
+      {
+        "code": "8112",
+        "name": "至上",
+        "market": "twse",
+        "start_close": 84.1,
+        "end_close": 83.8,
+        "published_return_pct": -0.36,
+        "raw_return_recomputed_pct": -0.356718193,
+        "corporate_action_count": 0,
+        "rounding_difference_pp": 0.003281807
+      },
+      {
+        "code": "8210",
+        "name": "勤誠",
+        "market": "twse",
+        "start_close": 834,
+        "end_close": 764,
+        "published_return_pct": -8.39,
+        "raw_return_recomputed_pct": -8.393285372,
+        "corporate_action_count": 0,
+        "rounding_difference_pp": -0.003285372
+      },
+      {
+        "code": "3105",
+        "name": "穩懋",
+        "market": "tpex",
+        "start_close": 501,
+        "end_close": 486,
+        "published_return_pct": -2.99,
+        "raw_return_recomputed_pct": -2.994011976,
+        "corporate_action_count": 0,
+        "rounding_difference_pp": -0.004011976
+      },
+      {
+        "code": "3131",
+        "name": "弘塑",
+        "market": "tpex",
+        "start_close": 2190,
+        "end_close": 1985,
+        "published_return_pct": -9.36,
+        "raw_return_recomputed_pct": -9.360730594,
+        "corporate_action_count": 0,
+        "rounding_difference_pp": -0.000730594
+      },
+      {
+        "code": "5299",
+        "name": "杰力",
+        "market": "tpex",
+        "start_close": 94.3,
+        "end_close": 90.9,
+        "published_return_pct": -3.61,
+        "raw_return_recomputed_pct": -3.605514316,
+        "corporate_action_count": 0,
+        "rounding_difference_pp": 0.004485684
+      }
+    ],
+    "formal_rank_or_score": false
+  },
+  "formulae": {
+    "raw_return_pct": "(end_close/start_close-1)*100; compare only where corporate_actions is empty",
+    "advancing_share_pct": "positive published_return_pct / valid-return ordinary rows",
+    "foreign_net_100m_ntd": "sum(foreign_ex_dealer.net_ntd across4 sessions in each market)/1e8",
+    "ideal_current_example": "100000W/54V=1851.851852A;100000W/800V=125A; same-power ideal current only, not total-system efficiency or revenue"
+  },
+  "raw_witness_checks": {
+    "present": 33,
+    "requested_unique": 49,
+    "present_sha_all_match": true,
+    "files": [
+      {
+        "path": "data/raw/01ef00a1d0e770b509c6c91906fc713dc2b412160476991e6774874e4c38b4b5.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/0f8fb51789f9a0a4486cacadce72646bc35c75d779f32ae93a50eeffeb0a90ed.json",
+        "present": false,
+        "sha_match": null
+      },
+      {
+        "path": "data/raw/17c984f773a12d4352e15df15806b367ebccd4b2da5d08a9bdc9f84c900236d2.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/18d63094734e27b6e07b4a898e05d692cc88c9737b989efe2e175be7f66c66e0.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/1992ab2e2b98697b7f938370aff19ef8a9442455e3bd9676ffa1fb0d8a94a93a.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/2253a5fd2ae9ae8344cc925067d3d7aa86091c582ae0fa81abc5ca9e13bc3f97.json",
+        "present": false,
+        "sha_match": null
+      },
+      {
+        "path": "data/raw/2ee00f5ec4abe69117c00801c46ef2671bbe8e785d89459b6a349d772d8797cf.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/3bfd33dfd685376328ba162efbe3891bbfd1c6a828ff7604f77ab9c48733fd85.json",
+        "present": false,
+        "sha_match": null
+      },
+      {
+        "path": "data/raw/4532595b66253b8c2c802a5c6bf32a97da4b7a6145afa552e6ec40a1622ce5cb.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/50f64fd44f68ced9bb95b5598d572a72801ef98b93d32859339b9d6b89c1267e.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/616b396d7b3fcd0cafeea2952465433f2ccac7328f6cb45090f72a2c54c1070b.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/63be3290b8fb252c54bf3f986061130efd96c226df88175bc8c38776f8d03461.json",
+        "present": false,
+        "sha_match": null
+      },
+      {
+        "path": "data/raw/6c55a971702078974b68d455f345cf478ba3a9c45c42eab1cfb739f75128cbf1.json",
+        "present": false,
+        "sha_match": null
+      },
+      {
+        "path": "data/raw/6ff52330cf9587200b76d28da278b1b4c8a6cade30bcec2a16953a2cd31bff76.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/7344b15a44d5ca4dfcedb461ace3c1d51615f1a0d674c3794dc7538448691395.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/7d4111a584a7b62a6428397070d2ebc9b9c0172c21353a8cc852b89640b0f8a3.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/8173ab66e60aaf64053630b802b0be3b74ea9e19c339b3349bbfda2343c19c38.json",
+        "present": false,
+        "sha_match": null
+      },
+      {
+        "path": "data/raw/82572f697779f55c0d3d22b2749e2502cdc58a4c6c1da8bef4638d807b7a3d8c.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/842bf8ddaefe34156ee11aaa6ca5e530b4182c3a12337e1dd6382eca8385c825.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/850616a5fad7f4b95301f9d9bc1404de1e53ef0472e9ff4d55a9fb0d18387f8c.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/873d8c891baf2d633e67718f40733842d950ad442d6f488b2b0c9f9afcede989.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/8d2264fc700262b6a83a0047812f71a207b183e7551348e4324540659fa6ece6.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/960dfde4c2e915d9e23ce0250e99477cee565acc674e74ed615bcf6173595c6f.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/9912a7f1bb07fae9b5c98b9058ace978f860686ae5a82966ca60e3db70dd6a82.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/9e06742a1392778db235bf40a395e47319630adebec5a8a5411401f7cda5b175.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/9e4ffc871de975da7bdc7e847f80d5a7390af4d3ba01137f2e571a8e89245e36.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/a74d657b9bda664c5e50996f61de5466354e53ca8856d66ff0493242d123fdf1.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/a8d8c3af820b11fd6a4e58bece9f94a9a0eb22dcf428646dcb90636b94b7bbf0.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/a924e22c55013a5693698b49acb03ad4dc79998f8aa97bd936acd28e28684a68.json",
+        "present": false,
+        "sha_match": null
+      },
+      {
+        "path": "data/raw/a928d082dec71b4d015288ff642a386fc08b77df3bd6e4e21c526c2b78481134.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/b3501796fa58821d8f427d3f975cbcb03861c78e4ff89216960751f82d555ae1.json",
+        "present": false,
+        "sha_match": null
+      },
+      {
+        "path": "data/raw/b5d1d30d37816933318d6c60b9fa299d3ff32c774ef528261cedb8d47b723ef5.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/b6f0d47d9d14a7813d0fefed56fc98a3e73845bbea6e5b3fc07f471dea78c5b7.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/b836cb4525b2fc35bdf18f064946463ae1658f792da2a901c064fdc83d3e45e7.json",
+        "present": false,
+        "sha_match": null
+      },
+      {
+        "path": "data/raw/b9db99cf17c805086fb5f24680ceb3d048c94f479cca4f3f504e78efaa85b284.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/c2831086b73ffa523bd0ad9807b67c986eefe990a927444c7b0f9f4a29c56db7.json",
+        "present": false,
+        "sha_match": null
+      },
+      {
+        "path": "data/raw/c918d5acc5fa288ae1f9f0fceade82fc3fa09cf0d3c6e61c71c1edd18c50b257.json",
+        "present": false,
+        "sha_match": null
+      },
+      {
+        "path": "data/raw/cd34edebee81f323b7d4ee92119afc8f4ddb65d888db12f65b5f7b8a4fd91f89.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/d1617bd544bdb7a6a0894db7bf013d18eefd245991d4c6fa3df0e2130cc6027a.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/d1a836b532887b00e2e8f923ccab2e1b9d3ebeb9f9d0b7d0fff683ec1b93cd94.json",
+        "present": false,
+        "sha_match": null
+      },
+      {
+        "path": "data/raw/d764cec1a4415b1153d63a5bd85a08cd7c5d89332f65d8f5daa41bfff0e179e1.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/dcbdadf1f6d2ec8211a470ebb0d926b049eb4572c6bb32eeb855d29b19e06ab3.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/e1cc059deb6bf8b3fab1973df8909212747cca266cdec19dfaacc8f451815ada.json",
+        "present": false,
+        "sha_match": null
+      },
+      {
+        "path": "data/raw/e2e8cc38bc08fa7d005689b1e5275929f1ee3ee13997218c4d5ad6e1635ac7ea.json",
+        "present": false,
+        "sha_match": null
+      },
+      {
+        "path": "data/raw/e3126351dfbd46878c61462aee34daf53fc1d771e4e45ffe947863e560aa28e1.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/e8fc561c6bc717ab8f7d5af4f8c8f172e283eb1babd8d0df6b72dc18a614fb4a.json",
+        "present": false,
+        "sha_match": null
+      },
+      {
+        "path": "data/raw/e9b3a8427c71257037c44f6a9c0fb72ce5dcf85abe218ec44c4480356ffdf4ac.json",
+        "present": true,
+        "sha_match": true
+      },
+      {
+        "path": "data/raw/ea082c87602e5c7c4debb41719f56d60477d6fddcb8fa8cfeb481a9f22d7449c.json",
+        "present": false,
+        "sha_match": null
+      },
+      {
+        "path": "data/raw/f819b2abbc9522f9b57903433758db094c049abd4424fe0c9133ef12c7c9b246.json",
+        "present": true,
+        "sha_match": true
+      }
+    ]
+  },
+  "boundaries": {
+    "market_as_of": "2026-10-22",
+    "no_10_23_price": true,
+    "EP65_actual_transcript_missing": true,
+    "EP65_draft_only": true,
+    "new_trades_after_10_21_confirmed": false,
+    "formal_issuance_generated": false,
+    "formal_or_canonical_mutated": false
+  },
+  "primary_url_limit": 8,
+  "research_round": "one bounded topic/source pass: query discovery, selected-page read and same-URL transport fallback; no second topic iteration",
+  "outputs": [
+    "research-codex.md",
+    "prior-debt.md",
+    "research-codex-receipt.json"
+  ],
+  "primary_sources": [
+    {
+      "id": "S1",
+      "url": "https://blogs.nvidia.com/blog/800-vdc-power-architecture-ai-factory/",
+      "published_on": "2026-08-11",
+      "event_or_delivery_window": "2026H2 hybrid rack / 2027 expected row power center; planned, not actual delivery",
+      "read_status": "web full text read",
+      "evidence_lines": "10-27"
+    },
+    {
+      "id": "S2",
+      "url": "https://www.delta-americas.com/en-US/news/delta-highlights-collaboration-with-nvidia-in-advancing-energy-efficient-800-vdc-power-and-cooling-solutions-for-ai-data-centers-at-ocp-global-summit-2026",
+      "published_on": "2026-10-15",
+      "event_dates": [
+        "2026-10-12 technical session",
+        "2026-10-14 ecosystem ceremony"
+      ],
+      "read_status": "web full article relevant lines read",
+      "evidence_lines": "578-597",
+      "order_stage": "product/showcase; no quantified PO or product revenue"
+    },
+    {
+      "id": "S3",
+      "url": "https://www.liteon.com/en/news/press-center/content/liteon-ocp-2026",
+      "published_on": null,
+      "event_dates": [
+        "2026-10-12 to2026-10-15 OCP"
+      ],
+      "read_status": "indexed official text only; full page timeout and local SSL certificate verification failure",
+      "adoption": "supporting product-direction clue; no shipment or financial upgrade"
+    },
+    {
+      "id": "S4",
+      "url": "https://www.liteon.com/en/news/press-center/content/quarterly-first-eps-2026",
+      "published_on": null,
+      "financial_period": "2026Q1",
+      "read_status": "indexed official text only; full page timeout and local SSL certificate verification failure",
+      "adoption": "financial numbers not adopted for current-quarter comparison"
+    },
+    {
+      "id": "S5",
+      "url": "https://www.accton.com/engineering-the-102-4t-switch/",
+      "page_timestamp": "2026-03-09",
+      "read_status": "indexed official text only; full page402/local403",
+      "adoption": "candidate only, not new10/23 product/order fact"
+    },
+    {
+      "id": "S6",
+      "url": "https://www.accton.com/shareholder/",
+      "page_timestamp": "2026-07-08",
+      "read_status": "indexed official text only; full page402/local403",
+      "adoption": "annual plans only"
+    },
+    {
+      "id": "S7",
+      "url": "https://investor.wolfspeed.com/news/news-details/2026/Wolfspeed-and-LITEON-Partner-to-Support-Hyperscale-AI-Data-Center-Deployments-with-800-VDC-Power-Solutions/default.aspx",
+      "published_on": "2026-08-06",
+      "read_status": "web full text read",
+      "evidence_lines": "30-44",
+      "order_stage": "SiC technology qualification for LITEON800V sidecar and compute rack PSU; not quantified PO"
+    },
+    {
+      "id": "S8",
+      "url": "https://www.delta-americas.com/en-US/landing/Delta-at-OCP-Global-Summit-2026",
+      "published_on": null,
+      "event_period": "OCP2026",
+      "read_status": "web full text read",
+      "adoption": "product interfaces; differing CDU configurations not compared numerically"
+    }
+  ],
+  "checks": {
+    "selected_price_rounding_all_within_0_005pp": true,
+    "raw_witness_present_sha_all_match": true,
+    "source_URL_count_within8": true
+  },
+  "EP65_draft_literal_audit": {
+    "800v": 0,
+    "power rack": 0,
+    "102.4": 0,
+    "SiC": 0,
+    "qualification": 0
+  },
+  "EP65_draft_literal_audit_note": "Exact literal counts only; not proof of what actual audio said.",
+  "output_hashes": {
+    "research-codex.md": "b8a7090606ae594aab62b817b1dac9122236898b29579ad55dcd16247dfaae2a",
+    "prior-debt.md": "ad45ab3477b5edae92cb2941f53f36b5366a2359dff10450d536096f55c462dd"
+  },
+  "completed_at": "2026-10-23T12:59:24.044704+08:00"
+}

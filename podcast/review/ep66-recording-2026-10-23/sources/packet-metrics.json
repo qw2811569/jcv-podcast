@@ -1,0 +1,618 @@
+{
+ "manifest_sha256": "56a97617e0c1413f313b732e69386501bcfd430a9a8d90b2d0cf1e2cdb6f4ab8",
+ "packet_files_verified": {
+  "ok": 80,
+  "bad": [],
+  "total": 80
+ },
+ "market_pack": {
+  "window": [
+   "2026-10-16",
+   "2026-10-22"
+  ],
+  "validation": "FAIL",
+  "validation_errors": [
+   "provisional：盤中資料不得進 canonical"
+  ],
+  "markets": {
+   "twse": {
+    "baseline_close_2026-10-16": 47111.26,
+    "close_2026-10-22": 46041.43,
+    "window_return_pct": -2.27,
+    "foreign_net_ntd_100m_by_day": [
+     -767.4,
+     -795.4,
+     22.4,
+     -816.6
+    ],
+    "trust_net_ntd_100m_by_day": [
+     241.4,
+     187.6,
+     128.0,
+     88.7
+    ],
+    "foreign_net_sum_100m": -2357.0,
+    "trust_net_sum_100m": 645.7,
+    "daily_adv_dec": [
+     [
+      "2026-10-19",
+      163,
+      849
+     ],
+     [
+      "2026-10-20",
+      269,
+      701
+     ],
+     [
+      "2026-10-21",
+      600,
+      380
+     ],
+     [
+      "2026-10-22",
+      247,
+      756
+     ]
+    ]
+   },
+   "tpex": {
+    "baseline_close_2026-10-16": 400.26,
+    "close_2026-10-22": 381.69,
+    "window_return_pct": -4.64,
+    "foreign_net_ntd_100m_by_day": [
+     45.4,
+     -99.5,
+     -74.8,
+     -60.0
+    ],
+    "trust_net_ntd_100m_by_day": [
+     15.7,
+     2.9,
+     20.2,
+     -7.7
+    ],
+    "foreign_net_sum_100m": -188.9,
+    "trust_net_sum_100m": 31.1,
+    "daily_adv_dec": [
+     [
+      "2026-10-19",
+      161,
+      647
+     ],
+     [
+      "2026-10-20",
+      316,
+      451
+     ],
+     [
+      "2026-10-21",
+      520,
+      253
+     ],
+     [
+      "2026-10-22",
+      146,
+      657
+     ]
+    ]
+   }
+  }
+ },
+ "sector_board": {
+  "window": {
+   "kind": "multi_day",
+   "baseline_date": "2026-10-16",
+   "session_dates": [
+    "2026-10-19",
+    "2026-10-20",
+    "2026-10-21",
+    "2026-10-22"
+   ],
+   "as_of": "2026-10-22",
+   "fetched_at": "2026-10-22 18:32:26"
+  },
+  "validation_label": "PASS_FULL_MARKET (per intake receipt)",
+  "breadth_week": {
+   "twse": {
+    "n": 1072,
+    "adv": 175,
+    "dec": 868,
+    "adv_share_pct": 16.3,
+    "median_pct": -1.92
+   },
+   "tpex": {
+    "n": 850,
+    "adv": 165,
+    "dec": 658,
+    "adv_share_pct": 19.4,
+    "median_pct": -1.95
+   },
+   "all": {
+    "n": 1922,
+    "adv": 340,
+    "dec": 1526,
+    "adv_share_pct": 17.7,
+    "median_pct": -1.94
+   }
+  },
+  "stocks": {
+   "6278": {
+    "name": "台表科",
+    "market": "twse",
+    "start_close": 298.5,
+    "end_close": 290.5,
+    "published_return_pct": -2.68,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "8210": {
+    "name": "勤誠",
+    "market": "twse",
+    "start_close": 834,
+    "end_close": 764,
+    "published_return_pct": -8.39,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "3131": {
+    "name": "弘塑",
+    "market": "tpex",
+    "start_close": 2190,
+    "end_close": 1985,
+    "published_return_pct": -9.36,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "6526": {
+    "name": "達發",
+    "market": "twse",
+    "start_close": 783,
+    "end_close": 778,
+    "published_return_pct": -0.64,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "8112": {
+    "name": "至上",
+    "market": "twse",
+    "start_close": 84.1,
+    "end_close": 83.8,
+    "published_return_pct": -0.36,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "2330": {
+    "name": "台積電",
+    "market": "twse",
+    "start_close": 2420,
+    "end_close": 2385,
+    "published_return_pct": -1.45,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "2317": {
+    "name": "鴻海",
+    "market": "twse",
+    "start_close": 244,
+    "end_close": 245,
+    "published_return_pct": 0.41,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "2382": {
+    "name": "廣達",
+    "market": "twse",
+    "start_close": 322,
+    "end_close": 322,
+    "published_return_pct": 0,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "3231": {
+    "name": "緯創",
+    "market": "twse",
+    "start_close": 182.5,
+    "end_close": 190,
+    "published_return_pct": 4.11,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "6669": {
+    "name": "緯穎",
+    "market": "twse",
+    "start_close": 1845,
+    "end_close": 1840,
+    "published_return_pct": -0.27,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "2356": {
+    "name": "英業達",
+    "market": "twse",
+    "start_close": 59,
+    "end_close": 60.5,
+    "published_return_pct": 2.54,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "1303": {
+    "name": "南亞",
+    "market": "twse",
+    "start_close": 307,
+    "end_close": 301,
+    "published_return_pct": -1.95,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "3017": {
+    "name": "奇鋐",
+    "market": "twse",
+    "start_close": 3315,
+    "end_close": 3145,
+    "published_return_pct": -5.13,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "2308": {
+    "name": "台達電",
+    "market": "twse",
+    "start_close": 1635,
+    "end_close": 1560,
+    "published_return_pct": -4.59,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "2383": {
+    "name": "台光電",
+    "market": "twse",
+    "start_close": 5165,
+    "end_close": 5070,
+    "published_return_pct": -1.84,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "6274": {
+    "name": "台燿",
+    "market": "tpex",
+    "start_close": 1615,
+    "end_close": 1420,
+    "published_return_pct": -12.07,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "6213": {
+    "name": "聯茂",
+    "market": "twse",
+    "start_close": 774,
+    "end_close": 777,
+    "published_return_pct": 0.39,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "3037": {
+    "name": "欣興",
+    "market": "twse",
+    "start_close": 1090,
+    "end_close": 1085,
+    "published_return_pct": -0.46,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "8046": {
+    "name": "南電",
+    "market": "twse",
+    "start_close": 1355,
+    "end_close": 1265,
+    "published_return_pct": -6.64,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "3189": {
+    "name": "景碩",
+    "market": "twse",
+    "start_close": 1000,
+    "end_close": 986,
+    "published_return_pct": -1.4,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "1301": {
+    "name": "台塑",
+    "market": "twse",
+    "start_close": 82.1,
+    "end_close": 73.8,
+    "published_return_pct": -10.11,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "1326": {
+    "name": "台化",
+    "market": "twse",
+    "start_close": 78.7,
+    "end_close": 73,
+    "published_return_pct": -7.24,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "6505": {
+    "name": "台塑化",
+    "market": "twse",
+    "start_close": 122.5,
+    "end_close": 106.5,
+    "published_return_pct": -13.06,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "2408": {
+    "name": "南亞科",
+    "market": "twse",
+    "start_close": 447.5,
+    "end_close": 414,
+    "published_return_pct": -7.49,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "2344": {
+    "name": "華邦電",
+    "market": "twse",
+    "start_close": 161.5,
+    "end_close": 154.5,
+    "published_return_pct": -4.33,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "3105": {
+    "name": "穩懋",
+    "market": "tpex",
+    "start_close": 501,
+    "end_close": 486,
+    "published_return_pct": -2.99,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "2891": {
+    "name": "中信金",
+    "market": "twse",
+    "start_close": 73.6,
+    "end_close": 74.9,
+    "published_return_pct": 1.77,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "2886": {
+    "name": "兆豐金",
+    "market": "twse",
+    "start_close": 53.7,
+    "end_close": 55.2,
+    "published_return_pct": 2.79,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   },
+   "2454": {
+    "name": "聯發科",
+    "market": "twse",
+    "start_close": 4250,
+    "end_close": 4010,
+    "published_return_pct": -5.65,
+    "return_basis": "total_return",
+    "corporate_actions": []
+   }
+  }
+ },
+ "twse_t86_lots": {
+  "days": [
+   "2026-10-19",
+   "2026-10-20",
+   "2026-10-21",
+   "2026-10-22"
+  ],
+  "note": "shares//1000; T86 外陸資(不含外資自營商) and 投信",
+  "stocks": {
+   "2330": {
+    "foreign_lots": [
+     -9835,
+     -9365,
+     -6154,
+     -12695
+    ],
+    "trust_lots": [
+     3884,
+     1029,
+     1397,
+     1350
+    ],
+    "name": "台積電",
+    "foreign_sum": -38049,
+    "trust_sum": 7660
+   },
+   "3231": {
+    "foreign_lots": [
+     -2619,
+     32813,
+     19915,
+     4522
+    ],
+    "trust_lots": [
+     -4223,
+     8333,
+     1881,
+     -4775
+    ],
+    "name": "緯創",
+    "foreign_sum": 54631,
+    "trust_sum": 1216
+   },
+   "2317": {
+    "foreign_lots": [
+     -14885,
+     3853,
+     30172,
+     1739
+    ],
+    "trust_lots": [
+     817,
+     967,
+     397,
+     -256
+    ],
+    "name": "鴻海",
+    "foreign_sum": 20879,
+    "trust_sum": 1925
+   },
+   "2382": {
+    "foreign_lots": [
+     -4140,
+     3170,
+     4119,
+     406
+    ],
+    "trust_lots": [
+     454,
+     401,
+     1101,
+     363
+    ],
+    "name": "廣達",
+    "foreign_sum": 3555,
+    "trust_sum": 2319
+   },
+   "6669": {
+    "foreign_lots": [
+     896,
+     309,
+     -171,
+     1277
+    ],
+    "trust_lots": [
+     -1414,
+     -127,
+     -122,
+     -1066
+    ],
+    "name": "緯穎",
+    "foreign_sum": 2311,
+    "trust_sum": -2729
+   },
+   "2356": {
+    "foreign_lots": [
+     -83,
+     8067,
+     4219,
+     4110
+    ],
+    "trust_lots": [
+     -795,
+     -1214,
+     -1123,
+     -882
+    ],
+    "name": "英業達",
+    "foreign_sum": 16313,
+    "trust_sum": -4014
+   },
+   "1303": {
+    "foreign_lots": [
+     -8896,
+     -5125,
+     24165,
+     -20417
+    ],
+    "trust_lots": [
+     1920,
+     -1662,
+     185,
+     -475
+    ],
+    "name": "南亞",
+    "foreign_sum": -10273,
+    "trust_sum": -32
+   },
+   "2308": {
+    "foreign_lots": [
+     -835,
+     -3501,
+     -2536,
+     -3209
+    ],
+    "trust_lots": [
+     632,
+     603,
+     353,
+     76
+    ],
+    "name": "台達電",
+    "foreign_sum": -10081,
+    "trust_sum": 1664
+   },
+   "1301": {
+    "foreign_lots": [
+     -12010,
+     -12485,
+     5007,
+     -16066
+    ],
+    "trust_lots": [
+     0,
+     262,
+     0,
+     1
+    ],
+    "name": "台塑",
+    "foreign_sum": -35554,
+    "trust_sum": 263
+   },
+   "6505": {
+    "foreign_lots": [
+     -8387,
+     11723,
+     11787,
+     12635
+    ],
+    "trust_lots": [
+     -27,
+     -11131,
+     -311,
+     -8119
+    ],
+    "name": "台塑化",
+    "foreign_sum": 27758,
+    "trust_sum": -19588
+   },
+   "2891": {
+    "foreign_lots": [
+     66,
+     -8625,
+     12382,
+     8500
+    ],
+    "trust_lots": [
+     -1073,
+     -3512,
+     -1022,
+     -3268
+    ],
+    "name": "中信金",
+    "foreign_sum": 12323,
+    "trust_sum": -8875
+   },
+   "2886": {
+    "foreign_lots": [
+     1173,
+     -750,
+     4727,
+     7119
+    ],
+    "trust_lots": [
+     2286,
+     -1181,
+     -1496,
+     -1471
+    ],
+    "name": "兆豐金",
+    "foreign_sum": 12269,
+    "trust_sum": -1862
+   }
+  }
+ }
+}
