@@ -1,0 +1,88 @@
+{
+  "schema": "c08-b1b3-owner-approved-native-report/v1",
+  "ticket": "C08 B1/B3 owner-approved one-shot narrow ticket (「核准這一次窄票」)",
+  "status": "IMPLEMENTED_PENDING_INDEPENDENT_REVIEW",
+  "acceptance_claimed": false,
+  "original_R1_reject_preserved": true,
+  "R1_R2_I3_opened": false,
+  "subagents_or_models_spawned": false,
+  "implementer": "single real Claude Cloud session (native)",
+  "branch": "claude/c08-b1-b3-web-session-cvehsm",
+  "base": {
+    "commit": "d91390529862a7a1cafe893c1c977aa6738c46d0",
+    "source_ref": "origin/claude/c08-u27-web-normal-r1-mqyysy",
+    "source_ref_head_at_fetch": "d91390529862a7a1cafe893c1c977aa6738c46d0",
+    "verified_head_before_edit": "d91390529862a7a1cafe893c1c977aa6738c46d0",
+    "note": "Branch was reset from the initial cloud checkout (bb4c4a2, p3 integration HEAD) to d913 before any edit. Native commit sha is recovered by the controller; this report cannot contain its own commit hash."
+  },
+  "node": "v22.22.0",
+  "git": "2.43.0",
+  "pins": {
+    "before": [
+      { "path": "podcast/tools/lib/podcast-source-freeze.mjs", "bytes": 7886, "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e", "mutable": false, "match": true },
+      { "path": "podcast/tools/lib/podcast-source-freeze.test.mjs", "bytes": 16710, "sha256": "781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4", "mutable": false, "match": true },
+      { "path": "podcast/tools/lib/podcast-web-session.mjs", "bytes": 57060, "sha256": "19491a6d1bd49cdb3af396eca8745d7199818194678aef426f81b3619aabd034", "mutable": true, "match": true },
+      { "path": "podcast/tools/lib/podcast-web-session.test.mjs", "bytes": 100788, "sha256": "ab554d17c7e6dee0a15ec12008e86abfa5c05f16bf38e2af55d2c51df5ac7172", "mutable": true, "match": true },
+      { "path": "podcast/tools/run-podcast-author-job.mjs", "bytes": 85115, "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc", "mutable": false, "match": true },
+      { "path": "podcast/tools/run-podcast-author-job.test.mjs", "bytes": 144391, "sha256": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f", "mutable": false, "match": true }
+    ],
+    "after": [
+      { "path": "podcast/tools/lib/podcast-source-freeze.mjs", "bytes": 7886, "sha256": "bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e", "changed": false },
+      { "path": "podcast/tools/lib/podcast-source-freeze.test.mjs", "bytes": 16710, "sha256": "781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4", "changed": false },
+      { "path": "podcast/tools/lib/podcast-web-session.mjs", "bytes": 77489, "sha256": "f932840ce59e9d873d4e41b9934c05a50375aa13058cf580aa6402467b695a93", "changed": true, "numstat": "+349 -87" },
+      { "path": "podcast/tools/lib/podcast-web-session.test.mjs", "bytes": 139720, "sha256": "f08315fd61825a0e18daeded074f24fced18713c4fb999d09c5fef82d38c4e7f", "changed": true, "numstat": "+540 -25" },
+      { "path": "podcast/tools/run-podcast-author-job.mjs", "bytes": 85115, "sha256": "9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc", "changed": false },
+      { "path": "podcast/tools/run-podcast-author-job.test.mjs", "bytes": 144391, "sha256": "2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f", "changed": false }
+    ]
+  },
+  "files_changed": [
+    "podcast/tools/lib/podcast-web-session.mjs",
+    "podcast/tools/lib/podcast-web-session.test.mjs",
+    "podcast/review/system-completion-2026-10-23/cloud/C08-B1-B3-owner-approved/native/* (new evidence only)"
+  ],
+  "commands": [
+    { "id": "RED-attack-matrix-d913", "cwd": "repo root", "command": "node <EV>/c08-b1b3-attack-matrix.mjs --mode old --module <scratch git worktree of d913>/podcast/tools/lib/podcast-web-session.mjs", "exit": 1, "module_sha256": "19491a6d1bd49cdb3af396eca8745d7199818194678aef426f81b3619aabd034", "attacks": 3, "accepted": 3 },
+    { "id": "GREEN-attack-matrix", "cwd": "repo root", "command": "node <EV>/c08-b1b3-attack-matrix.mjs --mode new --module podcast/tools/lib/podcast-web-session.mjs", "exit": 0, "module_sha256": "f932840ce59e9d873d4e41b9934c05a50375aa13058cf580aa6402467b695a93", "attacks": 3, "accepted": 0 },
+    { "id": "RED-new-tests-on-d913-source", "cwd": "scratch git worktree of d913 with only the new test file copied in (restored afterwards)", "command": "node --test podcast/tools/lib/podcast-web-session.test.mjs", "exit": 1, "tests": 1, "pass": 0, "fail": 1, "cancelled": 0, "skipped": 0, "todo": 0, "note": "load failure: d913 module has no export provisionWebNormalAuthority; recorded as-is, not a behavioural RED — the behavioural RED is the attack matrix" },
+    { "id": "GREEN-direct-suites", "cwd": "repo root", "command": "node <EV>/run-author-isolated.mjs podcast/tools/lib/podcast-source-freeze.test.mjs podcast/tools/lib/podcast-web-session.test.mjs podcast/tools/run-podcast-author-job.test.mjs", "exit": 0,
+      "groups": [
+        { "withWorkspace": true, "files": ["podcast/tools/run-podcast-author-job.test.mjs"], "tests": 123, "pass": 123, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0, "exit": 0 },
+        { "withWorkspace": false, "files": ["podcast/tools/lib/podcast-source-freeze.test.mjs", "podcast/tools/lib/podcast-web-session.test.mjs"], "tests": 33, "pass": 33, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0, "exit": 0, "web_session_tests": 30, "source_freeze_tests": 3 }
+      ] }
+  ],
+  "not_run": ["npm install", "full CI", "network market/FinMind/ASR/Notion/VM/deploy", "any model/provider/launcher", "old G1/G2", "final freeze", "real host provision"],
+  "evidence_driver": {
+    "run-author-isolated.mjs": "copy of cloud/C08-U27-web-normal/run-author-isolated.mjs (sha256 1406fd32…7394, matches the pinned text in the dispatch); only change: import depth ../../../../tools → ../../../../../tools because this evidence dir is one level deeper",
+    "c08-b1b3-attack-matrix.mjs": "new independent finite matrix driver; not a review; not old G2"
+  },
+  "B1": {
+    "location": "P=realpath(podcastDir) must be direct R/podcast; R/.git regular file|dir; git rev-parse --show-toplevel (GIT_* env stripped) realpath == R; git config --local remote.origin.url normalised (github.com https/ssh/git/scp only) == qw2811569/jcv-podcast; A=dirname(R)/.jcv-podcast-state/web-normal-authorities/sha256(UTF-8(P))",
+    "consumer": "resolveLineageAuthority computes A first; binding absent+A absent → WAITING_WEB_NORMAL_AUTHORITY_BINDING; binding absent+A present → AUTHORITY_PARTIAL_INITIALIZATION; v1 binding or authority_root≠A → AUTHORITY_MIGRATION_REQUIRED; else exact-bytes binding/anchor (v2) or AUTHORITY_BINDING_INVALID",
+    "provision": "provisionWebNormalAuthority({podcastDir, approvedBy, approvedAt}) — controller only, never called by export/stage/readback/plan; refuses any other option (PROVISION_OPTION_REFUSED); order: layout → existing-binding check (MIGRATION_REQUIRED / CONFLICT / ALREADY_PROVISIONED readback) → no .git in any ancestor of dirname(R) → A absent or empty (else PARTIAL_INITIALIZATION / ROOT_NOT_EMPTY_UNKNOWN) → mkdir → O_EXCL anchor (else RACE_LOST) → O_EXCL binding (else CONFLICT)",
+    "refused_overrides_added": ["stateBase", "repoRoot"]
+  },
+  "B3": {
+    "context": "contexts/<sha256>.json (schema podcast-web-normal-revision-context/v2) + blobs/<sha256> exact bytes, written write-once before a NEW reservation; reservation/receipt v2 carry context_digest",
+    "context_fields": ["schema", "subject_id", "subject_key", "authority_binding_id", "packet_id", "core", "research {path,sha256,bytes} + blob", "merge_base {path,sha256,bytes}+blob | {path,absent:true}", "prior_adopted {broadcast-script.md,title-and-description.md: sha|null}", "writing_brief {path,sha256,bytes}"],
+    "builder": "buildRevisionDerived(raw3, context, reservation) reusing completeSelfReview + mergeReviewMarkdown; used by stage (draft, then again from the O_EXCL winner's reservation+context) and by validateLineage (byte-for-byte rebuild of merged/envelope/receipt)",
+    "legacy": "v1 subject/reservation (schema podcast-web-normal-staging/v1) → LEGACY_REVISION_CONTEXT_UNAVAILABLE at stage/readback/plan; plan reports original shared_cap; no write, no migration"
+  },
+  "named_dependencies_left": {
+    "AUTHORITY_MIGRATION_REQUIRED": "moving any used v1/other authority into the fixed A is outside this ticket; both ends left untouched",
+    "LEGACY_REVISION_CONTEXT_UNAVAILABLE": "v1 lineages have no authenticable historical context; cap/bytes preserved, no new reserve",
+    "real_host_provision": "not performed; formal VM/Mac settings still need their own native-state check",
+    "D1_D3_canonical_C14": "not unlocked by this ticket"
+  },
+  "gaps": [
+    "Same-OS-account adversary who deletes A and the binding together can re-provision a fresh zero budget; out of scope per work order B1.5 (programmatic selection boundary, not arbitrary file destruction).",
+    "A fully consistent forgery that rewrites context+blob+reservation+derived+receipt together (e.g. a different prior_adopted SHA everywhere) is self-consistent and not detectable without an external anchor; tested chain rewrites that break core↔packet_id, research/brief receipts, or derived rebuild are rejected.",
+    "Mount aliases / bind mounts give a different realpath P and therefore a different A; unsupported (B1.5). Symlink aliases resolve to the same P and A (tested).",
+    "Runtime needs a git binary; missing git → AUTHORITY_REPO_INVALID (fail closed).",
+    "Origin normalisation accepts only github.com https/ssh/git/scp forms; proxy or mirror URLs fail closed with AUTHORITY_REPO_IDENTITY_MISMATCH.",
+    "Orphan contexts from race losers stay in contexts/ (content-addressed, unreferenced, never trusted).",
+    "Resume of an incomplete reservation still runs preflight against the current podcast root brief/checker (brief SHA must equal the context's); if the current source moved, resume fails closed instead of completing — cap preserved, no rebuy.",
+    "RED for the new test file on d913 is a module-load failure (missing export), not per-test behaviour; behavioural RED is the attack matrix."
+  ],
+  "fixtures": "LOCAL SYNTHETIC only (local git init + origin config, no network, no commit). Not account/native/formal.",
+  "evidence_bytes_limit": 196608
+}

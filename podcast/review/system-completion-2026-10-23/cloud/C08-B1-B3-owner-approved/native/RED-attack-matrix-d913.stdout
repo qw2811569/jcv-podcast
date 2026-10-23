@@ -1,0 +1,54 @@
+{
+  "schema": "c08-b1b3-attack-matrix/v1",
+  "mode": "old",
+  "module": "/tmp/claude-0/-home-user-jcv-podcast/a3121060-00d8-553a-b444-956783c85375/scratchpad/d913/podcast/tools/lib/podcast-web-session.mjs",
+  "module_sha256": "19491a6d1bd49cdb3af396eca8745d7199818194678aef426f81b3619aabd034",
+  "node": "v22.22.0",
+  "fixtures": "LOCAL SYNTHETIC",
+  "rows": [
+    {
+      "attack": "B1-swap-binding-anchor-authority",
+      "r1_before": "CANDIDATE_STAGED_FOR_REVIEW",
+      "export": "PACKET_STAGED",
+      "new_r0": "CANDIDATE_STAGED_FOR_REVIEW",
+      "readback": "LINEAGE_READ",
+      "plan": "WAITING_CANONICAL_LINEAGE_BINDING",
+      "original_reservations": [
+        "r0.json",
+        "r1.json"
+      ],
+      "swapped_reservations": [
+        "r0.json"
+      ],
+      "accepted": true
+    },
+    {
+      "attack": "d22-merged-prose-receipt-rehash",
+      "raw3_unchanged": true,
+      "retry": "NOOP_SAME_INTENT",
+      "r1": "CANDIDATE_STAGED_FOR_REVIEW",
+      "readback": "LINEAGE_READ",
+      "plan": "WAITING_CANONICAL_LINEAGE_BINDING",
+      "reservations": [
+        "r0.json",
+        "r1.json"
+      ],
+      "accepted": true
+    },
+    {
+      "attack": "d24-envelope-self-review-receipt-rehash",
+      "raw3_unchanged": true,
+      "retry": "NOOP_SAME_INTENT",
+      "r1": "CANDIDATE_STAGED_FOR_REVIEW",
+      "readback": "LINEAGE_READ",
+      "plan": "WAITING_CANONICAL_LINEAGE_BINDING",
+      "reservations": [
+        "r0.json",
+        "r1.json"
+      ],
+      "accepted": true
+    }
+  ],
+  "attacks": 3,
+  "accepted": 3
+}

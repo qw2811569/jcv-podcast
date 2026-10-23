@@ -11,8 +11,10 @@
 //   - genuineEpisode('fri') 沿用原 stubVerifier 與無效兩事件 fixture，只作「stub／無效 pair 不得過」的負例；
 //     helper 現在只用預設真 checker，不接受注入。週五正例另由 genuineFridayCli 建：真 selection producer
 //     CLI → 真 research brief／checker → 真 writing prepare CLI（含原 promote）→ 真 checker。
-//   - R1：額度 authority 由測試在 podcast root 內放 LOCAL SYNTHETIC 受控 binding＋authority anchor
-//     （provisionAuthority）；這是 fixture 原件，不是 native binding，helper 本身從不建立它。
+//   - B1：額度 authority 只由 helper 的 controller 入口 provisionWebNormalAuthority 建立。測試先把 fixture 的
+//     docs/self-media 做成 LOCAL SYNTHETIC 本地 git repo（git init＋origin=qw2811569/jcv-podcast，無網路、無 commit），
+//     讓 podcast root 成為直接的 R/podcast；固定 A 落在 fixture workspace 內。這不是帳號／native／formal 環境。
+//   - B3：v1 legacy reservation 只以本地合成的 v1 形狀原件證明「不認證、不遷移、不再 reserve」，不宣稱歷史來源可驗。
 //   - 研究包與 raw3 文字是本地合成主筆輸出，只為走真 checker，不代表任何真集內容。
 import assert from 'node:assert/strict'
 import crypto from 'node:crypto'
@@ -35,7 +37,7 @@ import { freezeResearchSources, sourceFreezeRelative } from './podcast-source-fr
 import {
   CANONICAL_BINDING_WAITING, NATIVE_DEPENDENCIES, RAW3_FILES, WEB_NORMAL_ENABLED_BY_DEFAULT, WebSessionError,
   classifyNativeEvidence, exportWebNormalPacket, inspectWebNormalSource, normalSubject, planCanonicalCutover,
-  readNormalLineage, resolveStagingRoot, stageWebNormalRaw3,
+  provisionWebNormalAuthority, readNormalLineage, resolveFixedAuthorityRoot, resolveStagingRoot, stageWebNormalRaw3,
 } from './podcast-web-session.mjs'
 import { buildCoworkHandoffPlan } from '../run-cowork-handoff.mjs'
 
@@ -742,19 +744,33 @@ function stage(f, out, extra = {}) {
   }
 }
 
-// LOCAL SYNTHETIC 受控 authority：binding 放 podcast root 固定檔名、anchor 放隔離 authority root，兩者互綁。
-// binding_id 在測試內獨立計算（不 import helper 的算法當 expected）。重新 provision 等於 fixture 擁有者
-// 換一個 authority，只用於讓不同測試段彼此隔離；helper 本身沒有任何建立／改指 binding 的入口。
+// LOCAL SYNTHETIC repo layout：P=f.root 的父目錄 R 變成本地 git repo（origin 只寫設定，不連網）。
+const FIXTURE_ORIGIN = 'https://github.com/qw2811569/jcv-podcast.git'
+function git(cwd, args) {
+  const env = Object.fromEntries(Object.entries(process.env).filter(([key]) => !key.startsWith('GIT_')))
+  const child = spawnSync('git', ['-C', cwd, ...args], { encoding: 'utf8', env })
+  assert.equal(child.status, 0, `git ${args.join(' ')}: ${child.stderr}`)
+  return child.stdout.trim()
+}
+function repoLayout(f, { origin = FIXTURE_ORIGIN } = {}) {
+  const repo = path.dirname(f.root)
+  if (!fs.existsSync(path.join(repo, '.git'))) {
+    git(repo, ['init', '-q'])
+    git(repo, ['remote', 'add', 'origin', origin])
+  }
+  return repo
+}
+// 測試內獨立推算固定 A（不 import helper 的算法當 expected）。
+const expectedAuthority = root => path.join(path.dirname(path.dirname(root)), '.jcv-podcast-state', 'web-normal-authorities',
+  sha(Buffer.from(root, 'utf8')))
+// 經 helper 的 controller provision 入口建立；每個 P 只有一個 A，不能以重新 provision 換新額度。
 function provisionAuthority(t, f, { approvedBy = 'local-synthetic-fixture-owner', approvedAt = '2026-09-01T00:00:00Z' } = {}) {
-  const authority = stagingRoot(t, 'c08-authority-')
-  const bindingId = sha(Buffer.from(JSON.stringify({ schema: 'podcast-web-normal-authority-binding/v1', podcast_root: f.root,
-    authority_root: authority, approved_by: approvedBy, approved_at: approvedAt }), 'utf8'))
-  fs.writeFileSync(path.join(authority, 'authority.json'), `${JSON.stringify({ schema: 'podcast-web-normal-authority/v1', binding_id: bindingId, podcast_root: f.root, authority_root: authority }, null, 2)}\n`)
-  fs.writeFileSync(path.join(f.root, 'web-normal-authority-binding.json'), `${JSON.stringify({ schema: 'podcast-web-normal-authority-binding/v1',
-    binding_id: bindingId, podcast_root: f.root, authority_root: authority, approved_by: approvedBy, approved_at: approvedAt,
-    scope: 'LOCAL SYNTHETIC test fixture authority; not native', canonical_consumer_enabled: false }, null, 2)}\n`)
-  f.authority = authority
-  return authority
+  repoLayout(f)
+  const result = provisionWebNormalAuthority({ podcastDir: f.root, approvedBy, approvedAt })
+  assert.equal(result.status, 'AUTHORITY_PROVISIONED', JSON.stringify(result))
+  assert.equal(result.root, expectedAuthority(f.root))
+  f.authority = result.root
+  return result.root
 }
 
 const lineageDir = (authority, f) => path.join(authority, f.ep, 'normal-lineage', normalSubject({ episode: f.ep, airDate: f.entry.air_date, slotType: f.slot }).id)
@@ -989,8 +1005,9 @@ it('output root 隔離：相對、不存在、symlink、alias、與 podcast root
 })
 
 it('crash 注入：reservation／raw3／derived／receipt 邊界中斷後以同一原件精確續接，不重買額度；換內容與外來改動 fail closed', t => {
-  const f = genuineEpisode(t, 'wed')
+  // B1：同一 P 只有一個固定 A，每個中斷點各用一份 fixture（不能以重新 provision 換新額度）。
   for (const point of ['reserved', 'raw:title-and-description.md', 'derived', 'receipt']) {
+    const f = genuineEpisode(t, 'wed')
     const out = stagingRoot(t, `c08-crash-${point.replace(/\W/gu, '')}-`)
     const authority = provisionAuthority(t, f)
     const runner = stage(f, out)
@@ -1014,6 +1031,7 @@ it('crash 注入：reservation／raw3／derived／receipt 邊界中斷後以同�
     assert.deepEqual(reservationFiles(authority, f), ['r0.json'])
   }
   // 外來改動：已存 raw 被改、reservation 被改，都保留現場並拒絕。
+  const f = genuineEpisode(t, 'wed')
   const out = stagingRoot(t)
   const authority = provisionAuthority(t, f)
   const runner = stage(f, out)
@@ -1051,11 +1069,13 @@ it('競收：同一 reservation 只有一個贏家（in-process 插隊與兩個�
   assert.deepEqual(reservationFiles(firstAuthority, f), ['r0.json'])
 
   // 兩個真 process 各用不同 output root（各自 packet 副本）競收同一 authority：只能有一個 reservation。
-  const authority = provisionAuthority(t, f)
+  // 另一份 fixture（另一 P、另一固定 A），不在已用 authority 上重新 provision。
+  const g = genuineEpisode(t, 'wed')
+  const authority = provisionAuthority(t, g)
   const out2 = stagingRoot(t)
   const out3 = stagingRoot(t)
-  const run2 = stage(f, out2)
-  assert.equal(stage(f, out3).exportPacket().status, 'PACKET_STAGED')
+  const run2 = stage(g, out2)
+  assert.equal(stage(g, out3).exportPacket().status, 'PACKET_STAGED')
   const { packet_id: id2 } = run2.exportPacket()
   const scratch = stagingRoot(t, 'c08-race-driver-')
   const driver = path.join(scratch, 'driver.mjs')
@@ -1072,7 +1092,7 @@ process.stdout.write(JSON.stringify({ status: result.status, revision: result.re
   const go = path.join(scratch, 'go')
   const children = [a, b].map((raw3, index) => {
     const ready = path.join(scratch, `ready-${index}`)
-    const child = spawn(process.execPath, [driver, JSON.stringify({ podcastDir: f.root, outputRoot: index ? out3 : out2, packetId: id2, raw3, now: f.now.toISOString(), ready, go })], { stdio: ['ignore', 'pipe', 'pipe'] })
+    const child = spawn(process.execPath, [driver, JSON.stringify({ podcastDir: g.root, outputRoot: index ? out3 : out2, packetId: id2, raw3, now: g.now.toISOString(), ready, go })], { stdio: ['ignore', 'pipe', 'pipe'] })
     let stdout = '', stderr = ''
     child.stdout.on('data', chunk => { stdout += chunk }); child.stderr.on('data', chunk => { stderr += chunk })
     return { ready, done: new Promise(resolve => child.on('close', code => resolve({ code, stdout, stderr }))) }
@@ -1087,7 +1107,7 @@ process.stdout.write(JSON.stringify({ status: result.status, revision: result.re
   for (const result of results) assert.equal(result.code, 0, result.stderr)
   const statuses = results.map(result => JSON.parse(result.stdout).status).sort()
   assert.deepEqual(statuses, ['CANDIDATE_STAGED_FOR_REVIEW', 'RACE_LOST_PRESERVED'])
-  assert.deepEqual(reservationFiles(authority, f), ['r0.json'])
+  assert.deepEqual(reservationFiles(authority, g), ['r0.json'])
   for (const root of [out2, out3]) assert.equal(fs.existsSync(path.join(root, 'ep58/normal-lineage')), false)
   console.log(`C08_RACE_PASS ${JSON.stringify(statuses)}`)
 })
@@ -1154,6 +1174,8 @@ it('切換規劃：固定 authority 共同 0→1 上限、缺 binding 具名 WAI
   const f = genuineEpisode(t, 'wed')
   const out = stagingRoot(t)
   const lineageArgs = { podcastDir: f.root, episode: 'ep58', airDate: f.entry.air_date, slotType: 'wed' }
+  assert.equal(planCanonicalCutover({ stagingRoots: [out], ...lineageArgs }).status, 'AUTHORITY_REPO_INVALID', '非 R/podcast repo layout 不選址')
+  repoLayout(f)
   assert.equal(planCanonicalCutover({ stagingRoots: [out], ...lineageArgs }).status, 'WAITING_WEB_NORMAL_AUTHORITY_BINDING')
   provisionAuthority(t, f)
   assert.equal(planCanonicalCutover({ ...lineageArgs }).status, 'WAITING_CANDIDATE_LINEAGE')
@@ -1199,17 +1221,19 @@ it('D1–D3 native 依賴只回 WAITING：Artifact、GitHub sync、CLI fixture�
 it('R1-B1 無固定 binding：export／stage 在任何寫入前 WAITING；caller 另指 authority、不符 binding、overlap 全拒且零寫入', t => {
   const f = genuineEpisode(t, 'wed')
   const out = stagingRoot(t)
+  repoLayout(f)
   const before = treeHash(f.root)
   const run = stage(f, out)
   for (const result of [run.exportPacket(), run.submit('0'.repeat(64), authorRaw3(f))]) {
     assert.equal(result.status, 'WAITING_WEB_NORMAL_AUTHORITY_BINDING', JSON.stringify(result)); assert.equal(result.writes, 0)
   }
+  assert.equal(fs.existsSync(expectedAuthority(f.root)), false, 'consumer 不建 A')
   assert.equal(lineageOf(f).status, 'WAITING_WEB_NORMAL_AUTHORITY_BINDING')
   assert.deepEqual(fs.readdirSync(out), [])
   assert.deepEqual(treeHash(f.root), before, '缺 binding 不替 caller 建立 binding／anchor')
   // caller 自選 counter root（舊式 outputRoot 或明示 authorityRoot）一律拒收。
   const chosen = stagingRoot(t)
-  for (const more of [{ authorityRoot: chosen }, { stagingRoot: chosen }]) {
+  for (const more of [{ authorityRoot: chosen }, { stagingRoot: chosen }, { stateBase: chosen }, { repoRoot: chosen }]) {
     assert.equal(run.exportPacket(more).status, 'OVERRIDE_REFUSED'); assert.equal(run.submit('0'.repeat(64), authorRaw3(f), more).status, 'OVERRIDE_REFUSED')
   }
   const authority = provisionAuthority(t, f)
@@ -1219,7 +1243,9 @@ it('R1-B1 無固定 binding：export／stage 在任何寫入前 WAITING；caller
   const anchor = fs.readFileSync(anchorFile)
   const invalid = []
   const mutateBinding = change => { const v = JSON.parse(good); change(v); fs.writeFileSync(bindingFile, JSON.stringify(v)) }
-  mutateBinding(v => { v.authority_root = chosen }); invalid.push(run.exportPacket())                 // binding_id 不再相符
+  mutateBinding(v => { v.authority_root = chosen })                                                     // 指向固定 A 以外
+  const moved = run.exportPacket()
+  assert.equal(moved.status, 'AUTHORITY_MIGRATION_REQUIRED', JSON.stringify(moved)); assert.equal(moved.writes, 0)
   mutateBinding(v => { v.canonical_consumer_enabled = true }); invalid.push(run.exportPacket())
   mutateBinding(v => { v.podcast_root = '/elsewhere' }); invalid.push(run.exportPacket())
   fs.writeFileSync(bindingFile, good)
@@ -1338,8 +1364,6 @@ it('R1-B2 同 bytes 重送仍核 exact parent：r0/null、r1/exact-parent 換 ID
 })
 
 it('R1-B3 完成後 subject／reservation／raw／derived／receipt 任一漂移：retry、r1 前置、readback、plan 全 fail closed 且保全原 bytes；未改版仍 NOOP', t => {
-  const f = genuineEpisode(t, 'wed')
-  const r1raw = authorRaw3(f, { scriptSuffix: '\n修訂。' })
   const mutations = [
     ['pi-envelope-script', 'revisions/r0/derived/envelope.json', v => { v.files['broadcast-script.md'] = 'FOREIGN MUTATION' }],
     ['pi-receipt-reservation-sha', 'revisions/r0/receipt.json', v => { v.reservation_sha256 = '0'.repeat(64) }],
@@ -1355,6 +1379,9 @@ it('R1-B3 完成後 subject／reservation／raw／derived／receipt 任一漂移
   ]
   const rows = []
   for (const [name, relative, change] of mutations) {
+    // B1：每個 mutation 一份 fixture（一個 P、一個固定 A）。
+    const f = genuineEpisode(t, 'wed')
+    const r1raw = authorRaw3(f, { scriptSuffix: '\n修訂。' })
     const authority = provisionAuthority(t, f)
     const out = stagingRoot(t)
     const run = stage(f, out)
@@ -1638,4 +1665,492 @@ it('R1-B4 週五負例在 packet／reservation 前拒絕：缺件、staged≠can
   for (const index of [0, 1]) for (const file of [stagedPath(f, index), canonicalPath(f, index)]) writeJson(file, index ? other.forward : other.review)
   attempt('canonical-rebound-without-prepare', f)
   console.log(`C08_R1_B4_NEGATIVES ${JSON.stringify(rows)}`)
+})
+
+// ---- 本人核准窄票 C08 B1／B3：固定選址＋受控 provision；immutable revision context＋唯一生成器 ----
+//
+// 全部走真 exported consumer（export／stage／readback／plan）與 controller provision；不注入 checker／runner。
+// fixture 是 LOCAL SYNTHETIC 本地 repo layout，不是帳號／native／formal 環境。
+
+const lineageArgsOf = f => ({ podcastDir: f.root, episode: f.ep, airDate: f.entry.air_date, slotType: f.slot })
+const readbackStatus = f => { try { return lineageOf(f).status } catch (error) { return error.code } }
+const planStatus = f => planCanonicalCutover(lineageArgsOf(f)).status
+const ACCEPTING = ['NOOP_SAME_INTENT', 'CANDIDATE_STAGED_FOR_REVIEW', 'LINEAGE_READ', CANONICAL_BINDING_WAITING]
+// 攻擊者自述的 v2 binding＋anchor：指向另一個 authority root，binding_id 與 anchor 自洽（測試內獨立計算）。
+function forgeSelfDeclaredBinding(f, otherRoot) {
+  const repo = path.dirname(f.root)
+  const fields = { schema: 'podcast-web-normal-authority-binding/v2', podcast_root: f.root, repo_root: repo, repo_identity: 'qw2811569/jcv-podcast',
+    authority_root: otherRoot, approved_by: 'self-declared', approved_at: '2026-10-01T00:00:00Z' }
+  const bindingId = sha(Buffer.from(JSON.stringify(fields), 'utf8'))
+  fs.writeFileSync(path.join(otherRoot, 'authority.json'), `${JSON.stringify({ schema: 'podcast-web-normal-authority/v2', binding_id: bindingId, podcast_root: f.root, authority_root: otherRoot }, null, 2)}\n`)
+  fs.writeFileSync(path.join(f.root, 'web-normal-authority-binding.json'), `${JSON.stringify({ schema: fields.schema, binding_id: bindingId,
+    podcast_root: f.root, repo_root: repo, repo_identity: fields.repo_identity, authority_root: otherRoot, approved_by: fields.approved_by,
+    approved_at: fields.approved_at, scope: 'web normal staging budget authority; canonical consumer not enabled', canonical_consumer_enabled: false }, null, 2)}\n`)
+}
+
+it('B1 固定選址：A 只由 P 推出；非 R/podcast、無 .git、.git symlink、外層 repo、origin 不符都拒；override 不收', t => {
+  const f = genuineEpisode(t, 'wed', { stopAt: 'raw' })
+  const code = podcastDir => { try { resolveFixedAuthorityRoot({ podcastDir }); return 'OK' } catch (error) { return error.code } }
+  assert.equal(code(f.root), 'AUTHORITY_REPO_INVALID', 'R 尚無 .git')
+  const repo = path.dirname(f.root)
+  // 外層才有 .git（R 自己沒有）：不得向上另找 repo。
+  const outer = path.dirname(repo)
+  git(outer, ['init', '-q']); git(outer, ['remote', 'add', 'origin', FIXTURE_ORIGIN])
+  assert.equal(code(f.root), 'AUTHORITY_REPO_INVALID')
+  fs.rmSync(path.join(outer, '.git'), { recursive: true, force: true })
+  fs.symlinkSync(path.join(outer, 'nowhere'), path.join(repo, '.git'))
+  assert.equal(code(f.root), 'AUTHORITY_REPO_INVALID', '.git symlink')
+  fs.unlinkSync(path.join(repo, '.git'))
+  repoLayout(f, { origin: 'https://github.com/someone-else/jcv-podcast.git' })
+  assert.equal(code(f.root), 'AUTHORITY_REPO_IDENTITY_MISMATCH')
+  git(repo, ['remote', 'set-url', 'origin', 'https://example.com/qw2811569/jcv-podcast.git'])
+  assert.equal(code(f.root), 'AUTHORITY_REPO_IDENTITY_MISMATCH', '非 github.com host')
+  for (const url of ['git@github.com:qw2811569/jcv-podcast.git', 'ssh://git@github.com/qw2811569/jcv-podcast', 'https://github.com/qw2811569/jcv-podcast/']) {
+    git(repo, ['remote', 'set-url', 'origin', url])
+    assert.equal(code(f.root), 'OK', url)
+  }
+  const location = resolveFixedAuthorityRoot({ podcastDir: f.root })
+  assert.deepEqual(location, { podcast_root: f.root, repo_root: repo, repo_identity: 'qw2811569/jcv-podcast', authority_root: expectedAuthority(f.root) })
+  // 同一 P 不論以何種字面路徑（含 symlink 別名進入）都算出同一 A；環境變數不參與。
+  const alias = path.join(stagingRoot(t), 'alias-podcast')
+  fs.symlinkSync(f.root, alias)
+  assert.equal(resolveFixedAuthorityRoot({ podcastDir: alias }).authority_root, location.authority_root)
+  const saved = process.env.GIT_DIR
+  process.env.GIT_DIR = path.join(outer, 'spoof.git')
+  try { assert.equal(resolveFixedAuthorityRoot({ podcastDir: f.root }).authority_root, location.authority_root) }
+  finally { if (saved === undefined) delete process.env.GIT_DIR; else process.env.GIT_DIR = saved }
+  // 非直接 R/podcast：P 名稱不是 podcast。
+  const wrong = path.join(repo, 'notpodcast'); fs.mkdirSync(wrong)
+  assert.equal(code(wrong), 'AUTHORITY_LAYOUT_INVALID')
+  // provision 不接受任何可選 A／state base。
+  for (const key of ['authorityRoot', 'stateBase', 'stagingRoot', 'repoRoot']) {
+    const refused = provisionWebNormalAuthority({ podcastDir: f.root, approvedBy: 'x', approvedAt: '2026-09-01T00:00:00Z', [key]: stagingRoot(t) })
+    assert.equal(refused.status, 'PROVISION_OPTION_REFUSED', key); assert.equal(refused.writes, 0)
+  }
+  assert.equal(fs.existsSync(location.authority_root), false)
+  console.log(`C08_B1_LAYOUT_PASS ${JSON.stringify(location)}`)
+})
+
+it('B1 provision：一次發佈、同設定只重讀、衝突／partial／非空未知 A／既有他處 binding 都具名拒絕且不建空 A', t => {
+  const rows = []
+  // 正常 provision 與同設定重讀。
+  const f = genuineEpisode(t, 'wed')
+  const authority = provisionAuthority(t, f)
+  const snapshot = () => ({ a: treeHash(authority), binding: sha(fs.readFileSync(path.join(f.root, 'web-normal-authority-binding.json'))) })
+  const before = snapshot()
+  const again = provisionWebNormalAuthority({ podcastDir: f.root, approvedBy: 'local-synthetic-fixture-owner', approvedAt: '2026-09-01T00:00:00Z' })
+  assert.equal(again.status, 'AUTHORITY_ALREADY_PROVISIONED'); assert.equal(again.writes, 0); assert.equal(again.root, authority)
+  const conflict = provisionWebNormalAuthority({ podcastDir: f.root, approvedBy: 'someone-else', approvedAt: '2026-09-02T00:00:00Z' })
+  assert.equal(conflict.status, 'AUTHORITY_PROVISION_CONFLICT'); assert.equal(conflict.writes, 0)
+  assert.deepEqual(snapshot(), before)
+  rows.push({ name: 'idempotent', status: again.status }, { name: 'conflict', status: conflict.status })
+  // binding 被移走後重新 provision 不能重置：A 已有 anchor → partial，不覆寫、不刪。
+  const bindingFile = path.join(f.root, 'web-normal-authority-binding.json')
+  const bindingBytes = fs.readFileSync(bindingFile)
+  fs.renameSync(bindingFile, path.join(path.dirname(f.root), 'binding.moved'))
+  for (const status of [stage(f, stagingRoot(t)).exportPacket().status, readbackStatus(f), planStatus(f)]) assert.equal(status, 'AUTHORITY_PARTIAL_INITIALIZATION')
+  const reprovision = provisionWebNormalAuthority({ podcastDir: f.root, approvedBy: 'fresh', approvedAt: '2026-09-03T00:00:00Z' })
+  assert.equal(reprovision.status, 'AUTHORITY_PARTIAL_INITIALIZATION'); assert.equal(fs.existsSync(bindingFile), false)
+  assert.deepEqual(treeHash(authority), before.a)
+  fs.writeFileSync(bindingFile, bindingBytes)
+  rows.push({ name: 'binding-removed-reprovision', status: reprovision.status })
+  // partial：anchor 發佈後中斷（faults），consumer 與重跑 provision 都 fail closed。
+  const p = genuineEpisode(t, 'wed')
+  repoLayout(p)
+  assert.throws(() => provisionWebNormalAuthority({ podcastDir: p.root, approvedBy: 'x', approvedAt: '2026-09-01T00:00:00Z',
+    faults: at => { if (at === 'anchor') throw Error('CRASH_AFTER_ANCHOR') } }), /CRASH_AFTER_ANCHOR/u)
+  const partialA = expectedAuthority(p.root)
+  const partialTree = treeHash(partialA)
+  for (const status of [stage(p, stagingRoot(t)).exportPacket().status, stage(p, stagingRoot(t)).submit('0'.repeat(64), authorRaw3(p)).status, readbackStatus(p), planStatus(p)]) {
+    assert.equal(status, 'AUTHORITY_PARTIAL_INITIALIZATION')
+  }
+  assert.equal(provisionWebNormalAuthority({ podcastDir: p.root, approvedBy: 'x', approvedAt: '2026-09-01T00:00:00Z' }).status, 'AUTHORITY_PARTIAL_INITIALIZATION')
+  assert.deepEqual(treeHash(partialA), partialTree); assert.equal(fs.existsSync(path.join(p.root, 'web-normal-authority-binding.json')), false)
+  rows.push({ name: 'partial-after-anchor', status: 'AUTHORITY_PARTIAL_INITIALIZATION' })
+  // 非空未知 A。
+  const u = genuineEpisode(t, 'wed', { stopAt: 'raw' })
+  repoLayout(u)
+  fs.mkdirSync(expectedAuthority(u.root), { recursive: true }); fs.writeFileSync(path.join(expectedAuthority(u.root), 'unknown.txt'), 'old')
+  const unknown = provisionWebNormalAuthority({ podcastDir: u.root, approvedBy: 'x', approvedAt: '2026-09-01T00:00:00Z' })
+  assert.equal(unknown.status, 'AUTHORITY_ROOT_NOT_EMPTY_UNKNOWN'); assert.deepEqual(fs.readdirSync(expectedAuthority(u.root)), ['unknown.txt'])
+  rows.push({ name: 'unknown-nonempty', status: unknown.status })
+  // 既有 binding 指向已用／未知的另一 authority（v1 或 v2 自述）：MIGRATION_REQUIRED，不建空 A、不跟隨。
+  for (const legacy of [true, false]) {
+    const m = genuineEpisode(t, 'wed')
+    repoLayout(m)
+    const old = stagingRoot(t, 'c08-old-authority-')
+    if (legacy) {
+      fs.writeFileSync(path.join(m.root, 'web-normal-authority-binding.json'), `${JSON.stringify({ schema: 'podcast-web-normal-authority-binding/v1', binding_id: '0'.repeat(64),
+        podcast_root: m.root, authority_root: old, approved_by: 'legacy', approved_at: '2026-09-01T00:00:00Z', scope: 'legacy v1 shape', canonical_consumer_enabled: false }, null, 2)}\n`)
+      fs.writeFileSync(path.join(old, 'authority.json'), '{"schema":"podcast-web-normal-authority/v1"}\n')
+    } else forgeSelfDeclaredBinding(m, old)
+    const oldTree = treeHash(old)
+    const migration = provisionWebNormalAuthority({ podcastDir: m.root, approvedBy: 'x', approvedAt: '2026-09-01T00:00:00Z' })
+    assert.equal(migration.status, 'AUTHORITY_MIGRATION_REQUIRED'); assert.equal(migration.writes, 0)
+    for (const status of [stage(m, stagingRoot(t)).exportPacket().status, readbackStatus(m), planStatus(m)]) assert.equal(status, 'AUTHORITY_MIGRATION_REQUIRED')
+    assert.equal(fs.existsSync(expectedAuthority(m.root)), false, '不建空 A'); assert.equal(fs.existsSync(path.join(path.dirname(path.dirname(m.root)), '.jcv-podcast-state')), false)
+    assert.deepEqual(treeHash(old), oldTree, '舊 authority 原件不動')
+    rows.push({ name: legacy ? 'existing-v1-binding' : 'existing-other-v2-binding', status: migration.status })
+  }
+  console.log(`C08_B1_PROVISION_PASS ${JSON.stringify(rows)}`)
+})
+
+it('B1 provision 兩個真 process 競跑：恰一個 PROVISIONED，另一個具名不寫，結果可被 consumer 綁定', async t => {
+  const f = genuineEpisode(t, 'wed')
+  repoLayout(f)
+  const scratch = stagingRoot(t, 'c08-provision-race-')
+  const driver = path.join(scratch, 'provision.mjs')
+  fs.writeFileSync(driver, `import fs from 'node:fs'
+import { provisionWebNormalAuthority } from ${JSON.stringify(path.join(import.meta.dirname, 'podcast-web-session.mjs'))}
+const args = JSON.parse(process.argv[2])
+fs.writeFileSync(args.ready, '')
+while (!fs.existsSync(args.go)) {}
+const result = provisionWebNormalAuthority({ podcastDir: args.podcastDir, approvedBy: args.approvedBy, approvedAt: '2026-09-01T00:00:00Z' })
+process.stdout.write(JSON.stringify({ status: result.status, writes: result.writes }))
+`)
+  const go = path.join(scratch, 'go')
+  const children = ['owner-a', 'owner-b'].map((approvedBy, index) => {
+    const ready = path.join(scratch, `ready-${index}`)
+    const child = spawn(process.execPath, [driver, JSON.stringify({ podcastDir: f.root, approvedBy, ready, go })], { stdio: ['ignore', 'pipe', 'pipe'] })
+    let stdout = '', stderr = ''
+    child.stdout.on('data', chunk => { stdout += chunk }); child.stderr.on('data', chunk => { stderr += chunk })
+    return { ready, done: new Promise(resolve => child.on('close', code => resolve({ code, stdout, stderr }))) }
+  })
+  const deadline = Date.now() + 120_000
+  while (!children.every(child => fs.existsSync(child.ready))) { assert.ok(Date.now() < deadline); await new Promise(resolve => setTimeout(resolve, 20)) }
+  fs.writeFileSync(go, '')
+  const results = await Promise.all(children.map(child => child.done))
+  for (const result of results) assert.equal(result.code, 0, result.stderr)
+  const statuses = results.map(result => JSON.parse(result.stdout))
+  assert.equal(statuses.filter(item => item.status === 'AUTHORITY_PROVISIONED').length, 1, JSON.stringify(statuses))
+  const loser = statuses.find(item => item.status !== 'AUTHORITY_PROVISIONED')
+  assert.ok(['AUTHORITY_PROVISION_RACE_LOST', 'AUTHORITY_PARTIAL_INITIALIZATION', 'AUTHORITY_PROVISION_CONFLICT'].includes(loser.status), JSON.stringify(loser))
+  // 輸家不覆寫：最終 binding 與 anchor 互綁、consumer 可用；A 只有 anchor。
+  assert.deepEqual(fs.readdirSync(expectedAuthority(f.root)), ['authority.json'])
+  f.authority = expectedAuthority(f.root)
+  const out = stagingRoot(t)
+  const packet = stage(f, out).exportPacket()
+  assert.equal(packet.status, 'PACKET_STAGED', JSON.stringify(packet))
+  assert.equal(stage(f, out).submit(packet.packet_id, authorRaw3(f)).revision, 0)
+  console.log(`C08_B1_PROVISION_RACE_PASS ${JSON.stringify(statuses)}`)
+})
+
+it('B1 同點攻擊：同 P 用盡 r0／r1 後換自述 binding＋anchor＋authority，stage／readback／plan 全拒且無新 reservation；另一合法 subject 正常 r0', t => {
+  const f = genuineEpisode(t, 'wed')
+  const authority = provisionAuthority(t, f)
+  const a = stagingRoot(t), b = stagingRoot(t)
+  const runA = stage(f, a)
+  const { packet_id: id } = runA.exportPacket()
+  const r0 = runA.submit(id, authorRaw3(f), { requestId: 'b1-r0' })
+  const r1 = runA.submit(id, authorRaw3(f, { scriptSuffix: '\n唯一 r1。' }), { parentDigest: r0.raw3_digest, requestId: 'b1-r1' })
+  assert.deepEqual([r0.revision, r1.revision], [0, 1])
+  const bindingFile = path.join(f.root, 'web-normal-authority-binding.json')
+  const goodBinding = fs.readFileSync(bindingFile)
+  const usedTree = treeHash(authority)
+  const rows = []
+  // 原攻擊：binding＋anchor 一起換到另一個 root（自洽），想拿到新 r0。
+  const other = stagingRoot(t, 'c08-swapped-authority-')
+  forgeSelfDeclaredBinding(f, other)
+  const swapped = {
+    export: stage(f, b).exportPacket().status,
+    stage_new_r0: stage(f, b).submit(id, authorRaw3(f, { scriptSuffix: '\n換 authority 後新 r0。' }), { requestId: 'b1-swap' }).status,
+    readback: readbackStatus(f), plan: planStatus(f),
+  }
+  rows.push({ name: 'swap-binding-anchor-authority', ...swapped })
+  for (const status of Object.values(swapped)) assert.equal(status, 'AUTHORITY_MIGRATION_REQUIRED', JSON.stringify(swapped))
+  assert.deepEqual(fs.readdirSync(other), ['authority.json'], '另一 root 沒有 reservation')
+  // 變體：binding 改指固定 A 但換 binding_id（重新自述 approved_*）＋改寫 anchor：A 內既有 lineage 綁舊 binding_id → fail closed。
+  const fields = { schema: 'podcast-web-normal-authority-binding/v2', podcast_root: f.root, repo_root: path.dirname(f.root), repo_identity: 'qw2811569/jcv-podcast',
+    authority_root: authority, approved_by: 'self-declared', approved_at: '2026-10-01T00:00:00Z' }
+  const forgedId = sha(Buffer.from(JSON.stringify(fields), 'utf8'))
+  const anchorFile = path.join(authority, 'authority.json')
+  const goodAnchor = fs.readFileSync(anchorFile)
+  fs.writeFileSync(bindingFile, `${JSON.stringify({ schema: fields.schema, binding_id: forgedId, podcast_root: f.root, repo_root: fields.repo_root, repo_identity: fields.repo_identity,
+    authority_root: authority, approved_by: fields.approved_by, approved_at: fields.approved_at, scope: 'web normal staging budget authority; canonical consumer not enabled', canonical_consumer_enabled: false }, null, 2)}\n`)
+  fs.writeFileSync(anchorFile, `${JSON.stringify({ schema: 'podcast-web-normal-authority/v2', binding_id: forgedId, podcast_root: f.root, authority_root: authority }, null, 2)}\n`)
+  const rebound = {
+    stage_new_r0: stage(f, b).submit(id, authorRaw3(f, { scriptSuffix: '\n換 binding_id 後新 r0。' })).status,
+    readback: readbackStatus(f), plan: planStatus(f),
+  }
+  rows.push({ name: 'same-A-new-binding-id', ...rebound })
+  for (const status of Object.values(rebound)) assert.ok(!ACCEPTING.includes(status) && status !== 'WAITING_CANDIDATE_LINEAGE', JSON.stringify(rebound))
+  fs.writeFileSync(anchorFile, goodAnchor); fs.writeFileSync(bindingFile, goodBinding)
+  assert.deepEqual(treeHash(authority), usedTree, '已用 authority 原件不動')
+  assert.deepEqual(reservationFiles(authority, f), ['r0.json', 'r1.json'])
+  // 還原後：同一 cap 仍在，換 output／ID／packet 不重置。
+  assert.equal(stage(f, b).exportPacket().packet_id, id)
+  assert.equal(stage(f, b).submit(id, authorRaw3(f, { scriptSuffix: '\n還原後第三版。' }), { parentDigest: r1.raw3_digest }).status, 'REJECTED_REVISION_CAP')
+  assert.deepEqual(planCanonicalCutover(lineageArgsOf(f)).shared_cap, { max_revision: 1, reserved_through: 1, remaining_revisions: 0 })
+  // 另一合法 provision 的 subject（另一 P）：自己的固定 A，正常 r0。
+  const g = genuineEpisode(t, 'wed')
+  const otherAuthority = provisionAuthority(t, g)
+  assert.notEqual(otherAuthority, authority)
+  const gRun = stage(g, stagingRoot(t))
+  const g0 = gRun.submit(gRun.exportPacket().packet_id, authorRaw3(g))
+  assert.equal(g0.status, 'CANDIDATE_STAGED_FOR_REVIEW', JSON.stringify(g0)); assert.equal(g0.revision, 0); assert.equal(g0.authority_root, otherAuthority)
+  console.log(`C08_B1_SWAP_PASS ${JSON.stringify({ rows, other_subject_r0: g0.status })}`)
+})
+
+// 完成後 derived／context 攻擊：每例一份 fixture；r0（及需要時 r1）完成後施加，四出口全拒、原 bytes 保全。
+const B3_ATTACKS = {
+  // d22 同型：merged 散文被改後重算 receipt.merged_review_sha256。
+  'd22-merged-prose-receipt-rehash': ({ dir, rehash }) => {
+    const file = path.join(dir, 'revisions/r0/derived/review.merged.md')
+    const text = fs.readFileSync(file, 'utf8').replace('採用理由：本地 fixture。', '採用理由：外來改寫的散文。')
+    fs.writeFileSync(file, text); rehash('merged_review_sha256', file)
+  },
+  // d24 同型：envelope.self_review 四問答案被改後重算 receipt.envelope_sha256；raw3 不動。
+  'd24-envelope-self-review-receipt-rehash': ({ dir, rehash }) => {
+    const file = path.join(dir, 'revisions/r0/derived/envelope.json')
+    const envelope = JSON.parse(fs.readFileSync(file, 'utf8')); envelope.self_review.answers.promise.answer = '外來改寫的答案'
+    fs.writeFileSync(file, `${JSON.stringify(envelope, null, 2)}\n`); rehash('envelope_sha256', file)
+  },
+  'envelope-review-append-receipt-rehash': ({ dir, rehash }) => {
+    const file = path.join(dir, 'revisions/r0/derived/envelope.json')
+    const envelope = JSON.parse(fs.readFileSync(file, 'utf8')); envelope.review_append = `${envelope.review_append}\n外來補一句。`
+    fs.writeFileSync(file, `${JSON.stringify(envelope, null, 2)}\n`); rehash('envelope_sha256', file)
+  },
+  'envelope-prior-adopted-receipt-rehash': ({ dir, rehash }) => {
+    const file = path.join(dir, 'revisions/r0/derived/envelope.json')
+    const envelope = JSON.parse(fs.readFileSync(file, 'utf8')); envelope.prior_adopted['broadcast-script.md'] = 'a'.repeat(64)
+    fs.writeFileSync(file, `${JSON.stringify(envelope, null, 2)}\n`); rehash('envelope_sha256', file)
+  },
+  'merged-observed-at-receipt-rehash': ({ dir, rehash, reservation }) => {
+    const file = path.join(dir, 'revisions/r0/derived/review.merged.md')
+    fs.writeFileSync(file, fs.readFileSync(file, 'utf8').replace(reservation.observed_at, '2026-09-09T00:00:00.000Z')); rehash('merged_review_sha256', file)
+  },
+  'context-prior-adopted-in-place': ({ dir, reservation }) => {
+    const file = path.join(dir, 'contexts', `${reservation.context_digest}.json`)
+    const context = JSON.parse(fs.readFileSync(file, 'utf8')); context.prior_adopted['broadcast-script.md'] = 'b'.repeat(64)
+    fs.chmodSync(file, 0o600); fs.writeFileSync(file, `${JSON.stringify(context, null, 2)}\n`)
+  },
+  'context-missing': ({ dir, reservation }) => {
+    fs.renameSync(path.join(dir, 'contexts', `${reservation.context_digest}.json`), path.join(dir, '..', 'context.moved'))
+  },
+  'context-research-blob': ({ dir, context }) => {
+    const file = path.join(dir, 'blobs', context.research.sha256); fs.chmodSync(file, 0o600); fs.appendFileSync(file, '外來研究')
+  },
+  // 重 hash 整條：改 context 的 merge base 指到另一份 blob、重新命名、改 reservation.context_digest、重算 receipt。
+  'context-merge-base-rehashed-chain': ({ dir, context, rewriteChain }) => {
+    const fake = Buffer.from('# 外來 review 基底\n', 'utf8')
+    fs.writeFileSync(path.join(dir, 'blobs', sha(fake)), fake)
+    rewriteChain({ ...context, merge_base: { path: context.merge_base.path, sha256: sha(fake), bytes: fake.length } })
+  },
+  // packet core 被改（少一份 source）後整條重 hash：core 不再自證 packet_id。
+  'context-core-packet-rehashed-chain': ({ context, rewriteChain }) => {
+    rewriteChain({ ...context, core: { ...context.core, sources: context.core.sources.slice(1) } })
+  },
+  'context-writing-brief-rehashed-chain': ({ context, rewriteChain }) => {
+    rewriteChain({ ...context, writing_brief: { ...context.writing_brief, sha256: 'd'.repeat(64) } })
+  },
+  'context-research-receipt-rehashed-chain': ({ context, rewriteChain }) => {
+    rewriteChain({ ...context, research: { ...context.research, bytes: context.research.bytes + 1 } })
+  },
+  'raw3-script-mutated': ({ dir }) => {
+    const file = path.join(dir, 'revisions/r0/raw/broadcast-script.md'); fs.chmodSync(file, 0o600); fs.appendFileSync(file, '外來')
+  },
+  'reservation-context-digest-swapped': ({ dir, reservation }) => {
+    const file = path.join(dir, 'reservations/r0.json'); fs.chmodSync(file, 0o600)
+    fs.writeFileSync(file, `${JSON.stringify({ ...reservation, context_digest: 'e'.repeat(64) }, null, 2)}\n`)
+  },
+}
+
+function applyB3Attack(f, name) {
+  const dir = lineageDir(f.authority, f)
+  const reservation = JSON.parse(fs.readFileSync(path.join(dir, 'reservations/r0.json'), 'utf8'))
+  const context = JSON.parse(fs.readFileSync(path.join(dir, 'contexts', `${reservation.context_digest}.json`), 'utf8'))
+  const receiptFile = path.join(dir, 'revisions/r0/receipt.json')
+  const rewriteReceipt = change => {
+    const receipt = JSON.parse(fs.readFileSync(receiptFile, 'utf8')); change(receipt)
+    fs.chmodSync(receiptFile, 0o600); fs.writeFileSync(receiptFile, `${JSON.stringify(receipt, null, 2)}\n`)
+  }
+  const rehash = (key, file) => rewriteReceipt(receipt => { receipt[key] = sha(fs.readFileSync(file)) })
+  const rewriteChain = forged => {
+    const bytes = Buffer.from(`${JSON.stringify(forged, null, 2)}\n`, 'utf8')
+    fs.writeFileSync(path.join(dir, 'contexts', `${sha(bytes)}.json`), bytes)
+    const reservationFile = path.join(dir, 'reservations/r0.json')
+    const nextReservation = Buffer.from(`${JSON.stringify({ ...reservation, context_digest: sha(bytes) }, null, 2)}\n`, 'utf8')
+    fs.chmodSync(reservationFile, 0o600); fs.writeFileSync(reservationFile, nextReservation)
+    rewriteReceipt(receipt => { receipt.context_digest = sha(bytes); receipt.reservation_sha256 = sha(nextReservation) })
+  }
+  for (const sub of ['derived', 'raw']) for (const file of fs.readdirSync(path.join(dir, 'revisions/r0', sub))) fs.chmodSync(path.join(dir, 'revisions/r0', sub, file), 0o600)
+  B3_ATTACKS[name]({ dir, reservation, context, rehash, rewriteChain })
+}
+
+it('B3 同點攻擊矩陣：d22／d24 同型 foreign 變更＋receipt 重 hash 與 context／raw3／source／merge-base／priorAdopted／packet tamper，retry／r1／readback／plan 四出口全拒且保全', t => {
+  const rows = []
+  for (const name of Object.keys(B3_ATTACKS)) {
+    const f = genuineEpisode(t, 'wed')
+    const authority = provisionAuthority(t, f)
+    const run = stage(f, stagingRoot(t))
+    const { packet_id: id } = run.exportPacket()
+    const r0 = run.submit(id, authorRaw3(f), { requestId: `${name}-r0` })
+    assert.equal(r0.status, 'CANDIDATE_STAGED_FOR_REVIEW', JSON.stringify(r0))
+    // 攻擊前：同版 pristine 讀回與 NOOP 都通過（不是全面禁用）。
+    assert.equal(readbackStatus(f), 'LINEAGE_READ'); assert.equal(planStatus(f), CANONICAL_BINDING_WAITING)
+    assert.equal(run.submit(id, authorRaw3(f), { requestId: `${name}-clean` }).status, 'NOOP_SAME_INTENT')
+    applyB3Attack(f, name)
+    const preserved = treeHash(authority)
+    const exits = {
+      retry: run.submit(id, authorRaw3(f), { requestId: `${name}-retry` }),
+      r1: run.submit(id, authorRaw3(f, { scriptSuffix: '\n攻擊後 r1。' }), { parentDigest: r0.raw3_digest, requestId: `${name}-r1` }),
+    }
+    const row = { name, retry: exits.retry.status, r1: exits.r1.status, readback: readbackStatus(f), plan: planStatus(f) }
+    rows.push(row)
+    for (const status of [row.retry, row.r1, row.readback, row.plan]) assert.ok(!ACCEPTING.includes(status), `${name}: ${JSON.stringify(row)}`)
+    assert.equal(exits.retry.budget_consumed, false); assert.equal(exits.r1.budget_consumed, false)
+    assert.deepEqual(treeHash(authority), preserved, `${name}: foreign bytes／舊額度不動`)
+    assert.deepEqual(reservationFiles(authority, f), ['r0.json'])
+  }
+  console.log(`C08_B3_ATTACK_MATRIX ${JSON.stringify(rows)}`)
+})
+
+it('B3 新版 pristine r0／r1：跨 process、跨 output、重建 current source 後按歷史 context 讀回；derived 由 context 精確重建', t => {
+  const f = genuineEpisode(t, 'wed')
+  const authority = provisionAuthority(t, f)
+  const outs = [stagingRoot(t), stagingRoot(t)]
+  const packetId = stage(f, outs[0]).exportPacket().packet_id
+  assert.equal(stage(f, outs[1]).exportPacket().packet_id, packetId)
+  const scratch = stagingRoot(t, 'c08-b3-proc-')
+  const driver = path.join(scratch, 'stage.mjs')
+  fs.writeFileSync(driver, `import { stageWebNormalRaw3 } from ${JSON.stringify(path.join(import.meta.dirname, 'podcast-web-session.mjs'))}
+const args = JSON.parse(process.argv[2])
+const result = stageWebNormalRaw3({ ...args, enabled: true, now: new Date(args.now) })
+process.stdout.write(JSON.stringify({ status: result.status, revision: result.revision ?? null, raw3_digest: result.raw3_digest ?? null, context_digest: result.context_digest ?? null }))
+`)
+  const child = args => {
+    const result = spawnSync(process.execPath, [driver, JSON.stringify(args)], { encoding: 'utf8' })
+    assert.equal(result.status, 0, result.stderr)
+    return JSON.parse(result.stdout)
+  }
+  const r0raw = authorRaw3(f), r1raw = authorRaw3(f, { scriptSuffix: '\n新版 r1：補一句量能脈絡。' })
+  const r0 = child({ podcastDir: f.root, outputRoot: outs[0], packetId, raw3: r0raw, now: f.now.toISOString(), requestId: 'b3-proc-r0' })
+  assert.equal(r0.status, 'CANDIDATE_STAGED_FOR_REVIEW', JSON.stringify(r0))
+  const r1 = child({ podcastDir: f.root, outputRoot: outs[1], packetId, raw3: r1raw, parentDigest: r0.raw3_digest, now: new Date(f.now.getTime() + 600_000).toISOString(), requestId: 'b3-proc-r1' })
+  assert.equal(r1.status, 'CANDIDATE_STAGED_FOR_REVIEW', JSON.stringify(r1)); assert.equal(r1.revision, 1)
+  // 跨 output 同 bytes exact-parent 重送仍 NOOP（B2）。
+  assert.equal(child({ podcastDir: f.root, outputRoot: outs[0], packetId, raw3: r1raw, parentDigest: r0.raw3_digest, now: f.now.toISOString(), requestId: 'b3-proc-r1-again' }).status, 'NOOP_SAME_INTENT')
+  assert.equal(child({ podcastDir: f.root, outputRoot: outs[1], packetId, raw3: r0raw, now: f.now.toISOString(), requestId: 'b3-proc-r0-again' }).status, 'NOOP_SAME_INTENT')
+  const dir = lineageDir(authority, f)
+  const historicalResearch = fs.readFileSync(path.join(f.root, 'ep58/cowork/staged/research-pack.md'))
+  // 重建 current source：research／review.md／staged 稿都換掉，歷史 context 仍可驗、讀回仍是 LINEAGE_READ。
+  fs.writeFileSync(path.join(f.root, 'ep58/cowork/staged/research-pack.md'), `${historicalResearch}\n重建後的新研究。\n`)
+  fs.writeFileSync(path.join(f.root, 'ep58/cowork/review.md'), '# 重建後 review\n')
+  fs.writeFileSync(path.join(f.root, 'ep58/cowork/staged/broadcast-script.md'), '重建後 staged 稿\n')
+  const lineage = lineageOf(f)
+  assert.equal(lineage.status, 'LINEAGE_READ')
+  assert.deepEqual(lineage.reservations.map(item => item.revision), [0, 1])
+  assert.deepEqual(lineage.receipts.map(item => item.context_digest), lineage.reservations.map(item => item.context_digest))
+  assert.equal(planStatus(f), CANONICAL_BINDING_WAITING)
+  for (const reservation of lineage.reservations) {
+    const context = JSON.parse(fs.readFileSync(path.join(dir, 'contexts', `${reservation.context_digest}.json`), 'utf8'))
+    assert.equal(context.schema, 'podcast-web-normal-revision-context/v2')
+    assert.equal(context.packet_id, packetId); assert.equal(context.research.sha256, sha(historicalResearch))
+    assert.ok(fs.readFileSync(path.join(dir, 'blobs', context.research.sha256)).equals(historicalResearch), '歷史 research exact bytes')
+    assert.deepEqual(context.merge_base, { path: 'ep58/cowork/review.md', absent: true }, '當時 merge base 明確 absence')
+    assert.deepEqual(context.prior_adopted, { 'broadcast-script.md': null, 'title-and-description.md': null })
+    const envelope = JSON.parse(fs.readFileSync(path.join(dir, `revisions/r${reservation.revision}/derived/envelope.json`), 'utf8'))
+    assert.deepEqual(envelope.prior_adopted, context.prior_adopted); assert.equal(envelope.brief_sha256, context.writing_brief.sha256)
+    assert.equal(envelope.request_id, reservation.reserving_request_id)
+    const merged = fs.readFileSync(path.join(dir, `revisions/r${reservation.revision}/derived/review.merged.md`), 'utf8')
+    assert.ok(merged.includes(reservation.observed_at), '合併時間是 reservation 自己的 observed_at')
+    const validated = validateCoworkSelfReview({ reviewText: merged, episode: 'ep58', now: new Date(f.now.getTime() + 3_600_000), sources: {
+      research: historicalResearch.toString('utf8'), script: (reservation.revision ? r1raw : r0raw)['broadcast-script.md'], title: r0raw['title-and-description.md'] } })
+    assert.equal(validated.ok, true, validated.errors.join('\n'))
+  }
+  // 現行來源已重建：舊 packet 不能再用於新 revision，cap 仍是同一個。
+  assert.notEqual(stage(f, outs[0]).exportPacket().packet_id, packetId)
+  assert.deepEqual(reservationFiles(authority, f), ['r0.json', 'r1.json'])
+  console.log(`C08_B3_PRISTINE_PASS ${JSON.stringify({ r0, r1, contexts: lineage.reservations.map(item => item.context_digest) })}`)
+})
+
+it('B3 勝者續接：同 bytes 輸家以勝者 reservation 的時間／request／context 生成；SIGKILL-after-reservation 精確續接不另買', t => {
+  const f = genuineEpisode(t, 'wed')
+  const authority = provisionAuthority(t, f)
+  const run = stage(f, stagingRoot(t))
+  const { packet_id: id } = run.exportPacket()
+  const raw = authorRaw3(f)
+  const winnerNow = new Date(f.now.getTime() - 3_600_000)
+  const reviewFile = path.join(f.root, 'ep58/cowork/review.md')
+  let inner
+  // 輸家（outer）已擷取自己的 context；hook 內 review.md 換版，勝者（inner）以新 context reserve 後 crash。
+  const outer = run.submit(id, raw, { requestId: 'b3-loser', faults: at => {
+    if (at !== 'before-reserve' || inner) return
+    fs.writeFileSync(reviewFile, '# EP58 研究與寫稿協作紀錄\n\n勝者當時的 review 基底。\n')
+    try { run.submit(id, raw, { requestId: 'b3-winner', now: winnerNow, faults: point => { if (point === 'reserved') throw Error('WINNER_CRASH') } }) }
+    catch (error) { inner = error.message }
+  } })
+  assert.match(inner, /WINNER_CRASH/u)
+  assert.equal(outer.status, 'CANDIDATE_STAGED_FOR_REVIEW', JSON.stringify(outer)); assert.equal(outer.resumed, true); assert.equal(outer.budget_consumed, false)
+  const dir = lineageDir(authority, f)
+  const reservation = JSON.parse(fs.readFileSync(path.join(dir, 'reservations/r0.json'), 'utf8'))
+  assert.equal(reservation.reserving_request_id, 'b3-winner'); assert.equal(reservation.observed_at, winnerNow.toISOString())
+  const envelope = JSON.parse(fs.readFileSync(path.join(dir, 'revisions/r0/derived/envelope.json'), 'utf8'))
+  assert.equal(envelope.request_id, 'b3-winner', '不沿用輸家 request')
+  const merged = fs.readFileSync(path.join(dir, 'revisions/r0/derived/review.merged.md'), 'utf8')
+  assert.ok(merged.includes(winnerNow.toISOString()), '不沿用輸家 observed_at')
+  assert.ok(merged.includes('勝者當時的 review 基底。'), '用勝者 context 的 merge base，不是輸家擷取的版本')
+  assert.equal(outer.context_digest, reservation.context_digest)
+  assert.equal(fs.readdirSync(path.join(dir, 'contexts')).length, 2, '輸家 orphan context 保留、不被引用')
+  assert.equal(readbackStatus(f), 'LINEAGE_READ')
+  // 勝者完成後再送同 bytes：第二 NOOP 仍經同一驗證器。
+  assert.equal(run.submit(id, raw, { requestId: 'b3-after' }).status, 'NOOP_SAME_INTENT')
+
+  // SIGKILL-after-reservation：child 被殺於 reservation 後，另一 output 以不同 now 續接，仍用 child 的時間／context。
+  const g = genuineEpisode(t, 'wed')
+  const gAuthority = provisionAuthority(t, g)
+  const out = stagingRoot(t)
+  const { packet_id: gid } = stage(g, out).exportPacket()
+  const scratch = stagingRoot(t, 'c08-b3-kill-')
+  const driver = path.join(scratch, 'kill.mjs')
+  fs.writeFileSync(driver, `import { stageWebNormalRaw3 } from ${JSON.stringify(path.join(import.meta.dirname, 'podcast-web-session.mjs'))}
+const args = JSON.parse(process.argv[2])
+stageWebNormalRaw3({ ...args, enabled: true, now: new Date(args.now), faults: at => { if (at === 'reserved') process.kill(process.pid, 'SIGKILL') } })
+`)
+  const killedNow = new Date(g.now.getTime() - 1_800_000).toISOString()
+  const killed = spawnSync(process.execPath, [driver, JSON.stringify({ podcastDir: g.root, outputRoot: out, packetId: gid, raw3: authorRaw3(g), now: killedNow, requestId: 'b3-killed' })], { encoding: 'utf8' })
+  assert.equal(killed.signal, 'SIGKILL', killed.stderr)
+  const gDir = lineageDir(gAuthority, g)
+  const before = fs.readFileSync(path.join(gDir, 'reservations/r0.json'))
+  const resumer = stage(g, stagingRoot(t))
+  assert.equal(resumer.exportPacket().packet_id, gid)
+  assert.equal(resumer.submit(gid, authorRaw3(g, { scriptSuffix: '\n不能重買。' })).status, 'RESERVATION_INCOMPLETE_RESUME_REQUIRED')
+  const resumed = resumer.submit(gid, authorRaw3(g), { requestId: 'b3-resumer' })
+  assert.equal(resumed.status, 'CANDIDATE_STAGED_FOR_REVIEW'); assert.equal(resumed.resumed, true); assert.equal(resumed.budget_consumed, false)
+  assert.ok(fs.readFileSync(path.join(gDir, 'reservations/r0.json')).equals(before))
+  const gEnvelope = JSON.parse(fs.readFileSync(path.join(gDir, 'revisions/r0/derived/envelope.json'), 'utf8'))
+  assert.equal(gEnvelope.request_id, 'b3-killed')
+  assert.ok(fs.readFileSync(path.join(gDir, 'revisions/r0/derived/review.merged.md'), 'utf8').includes(killedNow))
+  assert.deepEqual(reservationFiles(gAuthority, g), ['r0.json'])
+  assert.equal(readbackStatus(g), 'LINEAGE_READ')
+  console.log(`C08_B3_WINNER_RESUME_PASS ${JSON.stringify({ outer: outer.status, inner, killed: killed.signal, resumed: resumed.status, request: gEnvelope.request_id })}`)
+})
+
+it('B3 legacy v1：無可認證 context 的 v1 reservation 回 LEGACY_REVISION_CONTEXT_UNAVAILABLE，保留原 cap／bytes，不再 reserve／NOOP／LINEAGE_READ', t => {
+  const f = genuineEpisode(t, 'wed')
+  const authority = provisionAuthority(t, f)
+  const run = stage(f, stagingRoot(t))
+  const { packet_id: id } = run.exportPacket()
+  // LOCAL SYNTHETIC v1 形狀原件（R1 前 schema，無 context_digest）；只證明「不認證、不遷移」，不宣稱可驗。
+  const subject = normalSubject({ episode: f.ep, airDate: f.entry.air_date, slotType: f.slot })
+  const dir = lineageDir(authority, f)
+  fs.mkdirSync(path.join(dir, 'reservations'), { recursive: true })
+  const raw = authorRaw3(f)
+  const meta = RAW3_FILES.map(name => ({ name, sha256: sha(Buffer.from(raw[name], 'utf8')), bytes: Buffer.byteLength(raw[name]) }))
+  const legacy = { schema: 'podcast-web-normal-staging/v1', subject_id: subject.id, subject_key: subject.key, authority_binding_id: '0'.repeat(64), revision: 0,
+    parent_digest: null, raw3_digest: sha(Buffer.from(JSON.stringify(meta.map(item => [item.name, item.sha256, item.bytes])), 'utf8')), raw3: meta,
+    packet_id: id, observed_at: f.now.toISOString(), reserving_request_id: 'legacy-v1' }
+  fs.writeFileSync(path.join(dir, 'reservations/r0.json'), `${JSON.stringify(legacy, null, 2)}\n`)
+  const before = treeHash(authority)
+  const statuses = {
+    same_bytes: run.submit(id, raw).status,
+    new_r1: run.submit(id, authorRaw3(f, { scriptSuffix: '\nr1' }), { parentDigest: legacy.raw3_digest }).status,
+    readback: readbackStatus(f),
+  }
+  const plan = planCanonicalCutover(lineageArgsOf(f))
+  for (const status of [...Object.values(statuses), plan.status]) assert.equal(status, 'LEGACY_REVISION_CONTEXT_UNAVAILABLE', JSON.stringify(statuses))
+  assert.deepEqual(plan.shared_cap, { max_revision: 1, reserved_through: 0, remaining_revisions: 1 }, '原 cap 照列，不重設')
+  assert.deepEqual(lineageOf(f).reservations.map(item => item.reserving_request_id), ['legacy-v1'])
+  assert.deepEqual(treeHash(authority), before, '不改寫、不遷移、不追加 journal')
+  console.log(`C08_B3_LEGACY_PASS ${JSON.stringify({ ...statuses, plan: plan.status, shared_cap: plan.shared_cap })}`)
 })
