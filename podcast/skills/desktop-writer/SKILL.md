@@ -47,7 +47,7 @@ description: 韭菜之聲 Podcast 在 Claude 桌面的日常入口。用戶說�
 口吻與用詞依 [voice-profile-奎叔.md](references/canonical/voice-profile-奎叔.md)、[voice-lexicon-奎叔.md](references/canonical/voice-lexicon-奎叔.md)，以及 [owner-rulings 摘錄](references/canonical/owner-rulings-excerpt.jsonl) 中的 R043（有深度、有依據、有自己見解的編輯品味；範例是 AI 產出，不是本人口吻樣本）與 R044（四拍骨架允許、不強制，換主詞要有可查證證據撐住）。
 
 - 「錢變貴了／資金變貴」類英文直譯不用在口播、圖卡、標題、敘述與短影音（R069、voice-profile §8.5）。依原始機制明說：公債殖利率上升、借款利息增加、公司融資成本提高，或估值與獲利、營收的關係；不把公債殖利率上升自動改寫成央行升息。
-- 詞庫與口吻檔的維護另有責任人（R045），你不改詞庫、不新增「他的詞」、不自訂字詞密度門檻。
+- 詞庫與口吻檔的維護另有責任人，依 R045（取代 R036）；R069 原行末尾引用 R036 的部分已由 R070 更正為依 R045，R070 是既有裁示的引用更正，不是新的本人裁示。你不改詞庫、不新增「他的詞」、不自訂字詞密度門檻。
 
 ## 自審與修訂
 

@@ -6,6 +6,8 @@ import os
 from pathlib import Path
 import shutil
 import stat
+import subprocess
+import sys
 import tempfile
 import unittest
 import zipfile
@@ -17,6 +19,8 @@ builder = importlib.util.module_from_spec(spec); spec.loader.exec_module(builder
 SKILL = REPO/builder.SKILL_DIR
 MANIFEST = json.loads((SKILL/'references/source-manifest.json').read_bytes())
 SKILL_ID = MANIFEST['skill_id']
+RULINGS = ['R043', 'R044', 'R045', 'R069', 'R070']
+CLI = P/'build-desktop-writer-skill.py'
 
 
 def sha(data):
@@ -82,7 +86,7 @@ class DesktopSkill(unittest.TestCase):
                 elif row['origin'] == 'authored':
                     self.assertEqual(raw, (SKILL/rel).read_bytes())
             excerpt = archive.read(SKILL_ID + '/references/canonical/owner-rulings-excerpt.jsonl').decode()
-            self.assertEqual([json.loads(line)['id'] for line in excerpt.splitlines()], ['R043', 'R044', 'R045', 'R069'])
+            self.assertEqual([json.loads(line)['id'] for line in excerpt.splitlines()], RULINGS)
             for line in excerpt.splitlines(keepends=True):
                 self.assertIn(line.encode(), (REPO/'podcast/decisions/owner-rulings.jsonl').read_bytes())
         again = self.out/'again'; again.mkdir()
@@ -123,7 +127,7 @@ class DesktopSkill(unittest.TestCase):
         contract = (SKILL/'references/delivery-contract.md').read_text(encoding='utf-8')
         for phrase in ('現在開始做Podcast', '錄完了該收尾', 'session packet', '待接線', 'BLOCKED',
                        'broadcast-script.md', 'title-and-description.md', 'candidate-review.md',
-                       'R043', 'R044', 'R069', '錢變貴', 'revision 0→1', 'CLAUDE_APP_DECLARED_NOT_INDEPENDENTLY_VERIFIED'):
+                       'R043', 'R044', 'R045', 'R069', 'R070', '錢變貴', 'revision 0→1', 'CLAUDE_APP_DECLARED_NOT_INDEPENDENTLY_VERIFIED'):
             self.assertIn(phrase, text + contract, phrase)
         for phrase in ('session-packet.json', 'outbox/', 'PROPOSED_PRODUCER_NOT_IMPLEMENTED', 'method_refs'):
             self.assertIn(phrase, contract, phrase)
@@ -245,6 +249,122 @@ class DesktopSkill(unittest.TestCase):
             (outbox/name).write_bytes(data)
         self.refuse('OUTPUT_IN_EXCHANGE_OUTBOX', output=outbox/'skill.zip')
         self.assertEqual({p.name: p.read_bytes() for p in outbox.iterdir()}, originals)
+
+
+def tree(path):
+    """Every directory and file byte under path, so a refused run can be shown to have written nothing."""
+    return {p.relative_to(path).as_posix(): (None if p.is_dir() else p.read_bytes()) for p in sorted(path.rglob('*'))}
+
+
+class DesktopSkillCli(unittest.TestCase):
+    """The real command line, as root runs it: exit status, stderr code and the filesystem afterwards."""
+
+    setUp = DesktopSkill.setUp
+
+    def cli(self, output, receipt=None, root=None):
+        args = [sys.executable, '-I', str(CLI), '--source-root', str(root or self.root), '--output', str(output)]
+        if receipt is not None:
+            args += ['--receipt', str(receipt)]
+        return subprocess.run(args, capture_output=True, text=True, timeout=120)
+
+    def refused(self, code, output, receipt=None):
+        run = self.cli(output, receipt)
+        self.assertEqual(run.returncode, 2, run.stdout + run.stderr)
+        self.assertTrue(run.stderr.startswith(code), run.stderr)
+        self.assertEqual(run.stdout, '')
+        return run
+
+    def exchange(self):
+        outbox = self.tmp/'exchange/outbox'; deep = outbox/'r0/drafts/nested'; deep.mkdir(parents=True)
+        (self.tmp/'exchange/inbox').mkdir()
+        return outbox, [outbox, outbox/'r0', outbox/'r0/drafts', deep]
+
+    def test_cli_zip_into_empty_outbox_root_revision_or_deeper_refuses_without_writing(self):
+        outbox, targets = self.exchange()
+        targets.append(self.tmp/'exchange/OUTBOX'); targets[-1].mkdir()
+        before = tree(self.tmp/'exchange')
+        for target in targets:
+            self.refused('OUTPUT_IN_EXCHANGE_OUTBOX', target/(SKILL_ID + '.zip'))
+            self.assertEqual(tree(self.tmp/'exchange'), before, target)
+        self.assertEqual(tree(self.out), {})
+
+    def test_cli_receipt_into_outbox_refuses_before_zip_is_written(self):
+        outbox, targets = self.exchange()
+        before = tree(self.tmp/'exchange')
+        for target in targets:
+            self.refused('OUTPUT_IN_EXCHANGE_OUTBOX', self.zip, receipt=target/'receipt.json')
+            self.assertFalse(os.path.lexists(self.zip), target)
+            self.assertEqual(tree(self.tmp/'exchange'), before, target)
+        self.assertEqual(tree(self.out), {})
+
+    def test_cli_outbox_ancestor_originals_untouched_and_old_refusals_hold(self):
+        outbox, _ = self.exchange()
+        revision = outbox/'r1'; (revision/'sub').mkdir(parents=True)
+        originals = {name: ('original ' + name + '\n').encode() for name in sorted(builder.ORIGINALS)}
+        for name, data in originals.items():
+            (revision/name).write_bytes(data)
+        # Originals under their fixed names mark an exchange area even when the folder is not called outbox.
+        renamed = self.tmp/'handoff/r0'; (renamed/'deep').mkdir(parents=True)
+        for name, data in originals.items():
+            (renamed/name).write_bytes(data)
+        before = {path: tree(path) for path in (self.tmp/'exchange', self.tmp/'handoff')}
+        for target in (revision/'skill.zip', revision/'sub/skill.zip', renamed/'skill.zip', renamed/'deep/skill.zip'):
+            self.refused('OUTPUT_IN_EXCHANGE_OUTBOX', target)
+            self.refused('OUTPUT_IN_EXCHANGE_OUTBOX', self.zip, receipt=target.with_suffix('.json'))
+            self.assertFalse(os.path.lexists(self.zip))
+        self.assertEqual({path: tree(path) for path in before}, before)
+        # A symlinked alias cannot smuggle the outbox past the name check.
+        alias = self.tmp/'alias'; os.symlink(outbox/'r0', alias)
+        self.refused('SYMLINK_FORBIDDEN', alias/'skill.zip')
+        self.refused('SYMLINK_FORBIDDEN', self.zip, receipt=alias/'receipt.json'); self.assertFalse(os.path.lexists(self.zip))
+        self.assertEqual({path: tree(path) for path in before}, before)
+        # Existing output, canonical source drift and method drift still refuse through the CLI.
+        self.zip.write_bytes(b'previous delivery')
+        self.refused('OUTPUT_EXISTS', self.zip); self.assertEqual(self.zip.read_bytes(), b'previous delivery')
+        self.zip.unlink()
+        for source in ('podcast/voice-lexicon-奎叔.md', 'podcast/editorial-method.md'):
+            target = self.root/source; original = target.read_bytes()
+            target.write_bytes(original + b'\n')
+            self.refused('CANONICAL_DRIFT:' + source, self.zip); self.assertFalse(os.path.lexists(self.zip))
+            target.write_bytes(original)
+        rulings = self.root/'podcast/decisions/owner-rulings.jsonl'; original = rulings.read_bytes()
+        rulings.write_bytes(original.replace(b'"corrects": "R069-maintenance-reference-only"', b'"corrects": "R036"'))
+        self.refused('EXTRACT_DRIFT:R070', self.zip); self.assertFalse(os.path.lexists(self.zip))
+        rulings.write_bytes(original)
+
+    def test_cli_normal_artifact_dir_builds_twice_same_bytes_against_canonical(self):
+        # Ordinary artifact folders, including one named like a revision, stay usable.
+        first, second = self.tmp/'artifacts/c08/r0', self.tmp/'artifacts/rebuild'
+        first.mkdir(parents=True); second.mkdir(parents=True)
+        runs = [self.cli(first/(SKILL_ID + '.zip'), first/'receipt.json'),
+                self.cli(second/(SKILL_ID + '.zip'), second/'receipt.json', root=REPO)]
+        for run, folder in zip(runs, (first, second)):
+            self.assertEqual(run.returncode, 0, run.stderr)
+            self.assertEqual(json.loads(run.stdout), json.loads((folder/'receipt.json').read_bytes()))
+        data = (first/(SKILL_ID + '.zip')).read_bytes()
+        self.assertEqual((second/(SKILL_ID + '.zip')).read_bytes(), data)
+        result = json.loads(runs[0].stdout)
+        self.assertEqual((result['zip_bytes'], result['zip_sha256'], result['skill_version']),
+                         (len(data), sha(data), MANIFEST['skill_version']))
+        rows = {row['path']: row for row in result['files']}
+        with zipfile.ZipFile(first/(SKILL_ID + '.zip')) as archive:
+            self.assertEqual(sorted(archive.namelist()), sorted(SKILL_ID + '/' + name for name in rows))
+            for entry in MANIFEST['canonical']:
+                raw = archive.read(SKILL_ID + '/' + entry['reference_path'])
+                source = (REPO/entry['source_repo_path']).read_bytes()
+                self.assertEqual(raw, source)
+                self.assertEqual((len(raw), sha(raw)), (entry['bytes'], entry['sha256']))
+                self.assertEqual((rows[entry['reference_path']]['bytes'], rows[entry['reference_path']]['sha256']),
+                                 (len(source), sha(source)))
+            excerpt = archive.read(SKILL_ID + '/references/canonical/owner-rulings-excerpt.jsonl')
+        real = {json.loads(line)['id']: line for line in (REPO/'podcast/decisions/owner-rulings.jsonl').read_bytes().splitlines(keepends=True) if line.strip()}
+        self.assertEqual(excerpt, b''.join(real[value] for value in RULINGS))
+        entry = MANIFEST['extracts'][0]
+        self.assertEqual(entry['ids'], RULINGS)
+        self.assertEqual((len(excerpt), sha(excerpt)), (entry['bytes'], entry['sha256']))
+        for value in RULINGS:
+            self.assertEqual(sha(real[value]), entry['line_sha256'][value], value)
+        self.assertEqual(json.loads(real['R070'])['corrects'], 'R069-maintenance-reference-only')
 
 
 if __name__ == '__main__':

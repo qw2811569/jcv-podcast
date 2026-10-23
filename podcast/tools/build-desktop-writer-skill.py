@@ -238,17 +238,26 @@ def inspect(data, skill_id, files):
             need(source.read(f'{skill_id}/{name}') == raw, 'SKILL_ZIP_READBACK_FAILURE:' + name)
 
 
+def outside_exchange_outbox(path):
+    # The builder is never told where the exchange lives, so the outbox is recognised from the path itself: no
+    # ancestor (lexical or resolved) may be named outbox, which also covers an empty outbox/ or outbox/r0/ and
+    # any deeper directory, and no ancestor may already hold a candidate original under its fixed name.
+    resolved = path.parent.resolve()
+    for ancestor in (*path.parents, resolved, *resolved.parents):
+        need(ancestor.name.casefold() != 'outbox', 'OUTPUT_IN_EXCHANGE_OUTBOX:' + str(ancestor))
+        need(not any(os.path.lexists(ancestor / name) for name in ORIGINALS), 'OUTPUT_IN_EXCHANGE_OUTBOX:' + str(ancestor))
+
+
 def check_output(path, suffix, skill, inputs):
     path = Path(path).absolute()
     need('..' not in path.parts and path.suffix == suffix, 'OUTPUT_PATH_INVALID')
-    need(not os.path.lexists(path), 'OUTPUT_EXISTS')
     parent = path.parent
     no_symlink_chain(parent)
+    outside_exchange_outbox(path)
+    need(not os.path.lexists(path), 'OUTPUT_EXISTS')
     need(parent.is_dir(), 'OUTPUT_PARENT_MISSING')
     need(not path.is_relative_to(skill), 'OUTPUT_INSIDE_SKILL_SOURCE')
     need(path not in inputs, 'OUTPUT_OVERWRITES_SOURCE')
-    # An exchange outbox already holding candidate originals is never a build destination.
-    need(not any((parent / name).exists() for name in ORIGINALS), 'OUTPUT_IN_EXCHANGE_OUTBOX')
     return path
 
 
