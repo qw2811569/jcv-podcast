@@ -1,0 +1,219 @@
+{
+  "schema": "c03-node24-target-result/v1",
+  "at": "2026-10-23T12:14:43.679013Z",
+  "status": "TARGET_RUNTIME_MATRIX_PASS_NARROW",
+  "matrix_runs": 1,
+  "runtime": {
+    "node": "v24.13.1",
+    "node_binary": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "platform": "linux/x64",
+    "physical_repo": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+    "branch": "p3/system-completion-20261023",
+    "base": "cfb7210d8f267a3bae36fba7ee050c1998826a33",
+    "head_before": "cfb7210d8f267a3bae36fba7ee050c1998826a33",
+    "head_after": "cfb7210d8f267a3bae36fba7ee050c1998826a33"
+  },
+  "runner_exit": 0,
+  "matrix_exit": 0,
+  "readonly_originals": {
+    "count": 9,
+    "before_after_bytes_identical": true,
+    "source_four": [
+      {
+        "path": "podcast/tools/lib/research-news-sources.mjs",
+        "bytes": 16361,
+        "sha256": "8a5ca116595054a8be3d76fc34dfdc3cef729b59fd4b8878e9768d11355a1d2d"
+      },
+      {
+        "path": "podcast/tools/collect-research-news.mjs",
+        "bytes": 28537,
+        "sha256": "877051c2aced3df0b34e18363bd7edb70ec995930a3b5307ea5d481556e6b0e4"
+      },
+      {
+        "path": "podcast/tools/lib/research-news-sources.test.mjs",
+        "bytes": 10544,
+        "sha256": "8442a690c12e9b9e016d85fba1055b7300b41009fcb96bd72f86337424b1faf5"
+      },
+      {
+        "path": "podcast/tools/collect-research-news.test.mjs",
+        "bytes": 36851,
+        "sha256": "a489e7ee252261cac98784be9491280452192a1c85db7793d1c8077b755f4e09"
+      }
+    ]
+  },
+  "probe_original_bytes_unchanged": true,
+  "summary": {
+    "cases": 12,
+    "pass": 12,
+    "reject_cases": 11
+  },
+  "source_expected_positive_cases": 2,
+  "source_expected_rejection_cases": 10,
+  "cases": [
+    {
+      "id": "legal_first_write_and_same_bytes_rerun",
+      "assertion_status": "PASS",
+      "requests": {
+        "rss": 4,
+        "provider": 2
+      },
+      "error": null,
+      "complete": false,
+      "required_gaps": [],
+      "watched_unchanged": false
+    },
+    {
+      "id": "podcast_root_is_symlink",
+      "assertion_status": "PASS",
+      "requests": {
+        "rss": 0,
+        "provider": 0
+      },
+      "error": "UNSAFE_OUTPUT_ROOT",
+      "complete": null,
+      "required_gaps": [],
+      "watched_unchanged": true
+    },
+    {
+      "id": "data_ancestor_is_symlink",
+      "assertion_status": "PASS",
+      "requests": {
+        "rss": 1,
+        "provider": 0
+      },
+      "error": "UNSAFE_OUTPUT_PARENT",
+      "complete": null,
+      "required_gaps": [],
+      "watched_unchanged": true
+    },
+    {
+      "id": "data_raw_ancestor_is_symlink",
+      "assertion_status": "PASS",
+      "requests": {
+        "rss": 1,
+        "provider": 0
+      },
+      "error": "UNSAFE_OUTPUT_PARENT",
+      "complete": null,
+      "required_gaps": [],
+      "watched_unchanged": true
+    },
+    {
+      "id": "raw_ancestor_is_regular_file",
+      "assertion_status": "PASS",
+      "requests": {
+        "rss": 1,
+        "provider": 0
+      },
+      "error": "UNSAFE_OUTPUT_PARENT",
+      "complete": null,
+      "required_gaps": [],
+      "watched_unchanged": true
+    },
+    {
+      "id": "existing_body_target_symlink",
+      "assertion_status": "PASS",
+      "requests": {
+        "rss": 1,
+        "provider": 1
+      },
+      "error": null,
+      "complete": false,
+      "required_gaps": [
+        "RAW_EVIDENCE_UNSAFE_RAW_EVIDENCE"
+      ],
+      "watched_unchanged": true
+    },
+    {
+      "id": "existing_body_target_dangling_symlink",
+      "assertion_status": "PASS",
+      "requests": {
+        "rss": 1,
+        "provider": 1
+      },
+      "error": null,
+      "complete": false,
+      "required_gaps": [
+        "RAW_EVIDENCE_RAW_EVIDENCE_DRIFT"
+      ],
+      "watched_unchanged": true
+    },
+    {
+      "id": "existing_body_target_foreign_bytes",
+      "assertion_status": "PASS",
+      "requests": {
+        "rss": 1,
+        "provider": 1
+      },
+      "error": null,
+      "complete": false,
+      "required_gaps": [
+        "RAW_EVIDENCE_RAW_EVIDENCE_DRIFT"
+      ],
+      "watched_unchanged": true
+    },
+    {
+      "id": "frozen_body_drift_no_refetch",
+      "assertion_status": "PASS",
+      "requests": {
+        "rss": 0,
+        "provider": 0
+      },
+      "error": "RESEARCH_NEWS_SUPPLEMENTAL_CACHE_DRIFT: SUPPLEMENTAL_RAW_DRIFT",
+      "complete": null,
+      "required_gaps": [],
+      "watched_unchanged": true
+    },
+    {
+      "id": "frozen_body_target_symlink_no_refetch",
+      "assertion_status": "PASS",
+      "requests": {
+        "rss": 0,
+        "provider": 0
+      },
+      "error": "RESEARCH_NEWS_SUPPLEMENTAL_CACHE_DRIFT: SUPPLEMENTAL_SYMLINK_REF",
+      "complete": null,
+      "required_gaps": [],
+      "watched_unchanged": true
+    },
+    {
+      "id": "frozen_raw_ancestor_symlink_no_refetch",
+      "assertion_status": "PASS",
+      "requests": {
+        "rss": 0,
+        "provider": 0
+      },
+      "error": "RESEARCH_NEWS_SUPPLEMENTAL_CACHE_DRIFT: SUPPLEMENTAL_SYMLINK_REF",
+      "complete": null,
+      "required_gaps": [],
+      "watched_unchanged": true
+    },
+    {
+      "id": "legacy_descriptor_only_pin_offline",
+      "assertion_status": "PASS",
+      "requests": {
+        "rss": 0,
+        "provider": 0
+      },
+      "error": null,
+      "complete": true,
+      "required_gaps": [],
+      "watched_unchanged": true
+    }
+  ],
+  "network": {
+    "seccomp_socket_probe": "EPERM",
+    "global_fetch_tripwire": 0
+  },
+  "evidence_boundary": "One original12-case path matrix under actual Node24.13.1/current integration HEAD; synthetic Responses and native local filesystem only. No external provider, credentials, VM, full CI, old G1/G2/43suites or source edits.",
+  "limits": [
+    "Legal RSS remains intentionally partial; raw writer NOOP only. First/second inode values are asserted in-process, not both separately persisted.",
+    "summary.reject_cases=11 includes legal partial;10 cases are expected source rejections.",
+    "reached_consumer/call_chain are driver declarations corroborated by imports/calls/errors/counts, not dynamic traces.",
+    "Frozen inventory is named paths plus directory/symlink entries, not exhaustive whole-tree audit.",
+    "Node24 local target evidence does not establish live upstream identity, production, formal, deployment or recording readiness; prior Pi evidence is not re-signed."
+  ],
+  "applied": false,
+  "accepted_by_parent": false,
+  "directory_cap_bytes": 131072
+}

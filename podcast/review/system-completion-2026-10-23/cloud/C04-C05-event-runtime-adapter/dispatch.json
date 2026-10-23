@@ -1,0 +1,22 @@
+{
+  "schema": "native-codex-cloud-dispatch/v1",
+  "ticket": "C04-C05-event-runtime-adapter",
+  "source_head": "8d95d274297ae1cd16a720796e67f03151aef07b",
+  "source_branch": "p3/event-runtime-adapter-base-20261023",
+  "environment_id": "6ad1968ccfd48191988f35f28ba7b8a8",
+  "prompt_sha256": "48bf7b31efac45e1d6a61c0ad102d32e757bb373514dbc63744663b641dbc52a",
+  "status": "SUBMITTED",
+  "at": "2026-10-23T12:22:52.065874+00:00",
+  "mutable_source_scope": [
+    "podcast/tools/build-cowork-brief.mjs",
+    "podcast/tools/check-cowork-brief.mjs",
+    "podcast/tools/lib/podcast-author-context.mjs",
+    "podcast/tools/build-cowork-brief.test.mjs",
+    "podcast/tools/check-cowork-brief.test.mjs",
+    "podcast/tools/lib/event-runtime-context.test.mjs"
+  ],
+  "acceptance": false,
+  "independent_combined_Pi_pending": true,
+  "submission_exit": 0,
+  "task_id": "task_e_6adb519fee3483239d13654c139d244c"
+}

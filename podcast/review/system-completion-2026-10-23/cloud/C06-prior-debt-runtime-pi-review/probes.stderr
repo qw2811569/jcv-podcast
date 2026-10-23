@@ -1,0 +1,42 @@
+FAIL canonical-empty AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+0 !== 5
+
+    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:80:10
+    at probe (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:62:24)
+    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:77:1
+FAIL canonical-disclosure Error: PRIOR_DEBT_BLOCKED published call population differs from frozen calls
+    at fail (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c06-prior-debt-review-20261023/podcast/tools/prepare-prior-debt.mjs:13:33)
+    at validateIdentity (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c06-prior-debt-review-20261023/podcast/tools/prepare-prior-debt.mjs:89:89)
+    at projection (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c06-prior-debt-review-20261023/podcast/tools/prepare-prior-debt.mjs:99:3)
+    at preparePriorDebt (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c06-prior-debt-review-20261023/podcast/tools/prepare-prior-debt.mjs:164:20)
+    at make (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:36:22)
+    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:85:16
+    at probe (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:62:24)
+    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:82:1
+FAIL deleted-call AssertionError [ERR_ASSERTION]: missing original EP64-8112 must not pass with zero issues
+    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:92:10
+    at probe (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:62:24)
+    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:87:1
+FAIL parent-wednesday AssertionError [ERR_ASSERTION]: Missing expected exception.
+    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:100:10
+    at probe (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:62:24)
+    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:98:1
+FAIL semantic-drift AssertionError [ERR_ASSERTION]: Missing expected exception.
+    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:104:10
+    at probe (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:62:24)
+    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:102:1
+FAIL missing-receipts AssertionError [ERR_ASSERTION]: Missing expected exception.
+    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:108:10
+    at probe (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:62:24)
+    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:106:1
+FAIL late-canonical Error: PRIOR_DEBT_BLOCKED existing generated content/source differs review/ep66-recording-2026-10-23/prior-debt.generated.md
+    at fail (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c06-prior-debt-review-20261023/podcast/tools/prepare-prior-debt.mjs:13:33)
+    at preparePriorDebt (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-c06-prior-debt-review-20261023/podcast/tools/prepare-prior-debt.mjs:172:31)
+    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:128:19
+    at probe (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:62:24)
+    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:126:1
+FAIL historical-opt-in AssertionError [ERR_ASSERTION]: no explicit production ref was supplied
+    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:135:10
+    at probe (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:62:24)
+    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-pi-review/probes.mjs:131:1

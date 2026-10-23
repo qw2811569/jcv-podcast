@@ -1,0 +1,26 @@
+{
+  "schema": "c03-unsafe-root-native-matrix/v1",
+  "base": "88941b309ff3161d41cd8e31b8104f0bc083a9fa",
+  "branch": "codex/c03-unsafe-root-acceptance-20261023",
+  "head_before_report_commit": "88941b309ff3161d41cd8e31b8104f0bc083a9fa",
+  "command": [
+    "/root/.nvm/versions/node/v22.22.2/bin/node",
+    "--permission",
+    "--allow-child-process",
+    "--allow-fs-read=/workspace/jcv-podcast",
+    "--allow-fs-read=/tmp/c03-unsafe-root-hi6ngszk",
+    "--allow-fs-write=/tmp/c03-unsafe-root-hi6ngszk",
+    "/workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C03-unsafe-root-acceptance/probe.mjs",
+    "/workspace/jcv-podcast",
+    "/tmp/c03-unsafe-root-hi6ngszk"
+  ],
+  "exit": 0,
+  "fixture_root": "/tmp/c03-unsafe-root-hi6ngszk",
+  "readonly_unchanged": true,
+  "readonly_files": 9,
+  "network_boundary": "child seccomp denies socket/connect/socketpair; global fetch tripwire; all supplied responses local synthetic",
+  "filesystem_boundary": "native local filesystem; Node writes limited to this process-owned temporary tree; fixed-argv /bin/ln helper only creates links whose link and target paths are lexically inside that tree",
+  "node22_actual": "v22.22.2",
+  "node24_actual_from_readonly_prior_evidence": "v24.13.1",
+  "node24_provenance": "C03-raw-transport-R1-pi-review.md; not rerun here"
+}

@@ -1,0 +1,13 @@
+# C06 唯一R1拒收後：未啟動缺口
+
+狀態：NOT_AUTHORIZED_NOT_DISPATCHED。原本票一實作／一Pi／唯一R1與原thread同點複驗已用完；不自動補source、不另開票或整合I3。這是供後續裁示的具體交接，不是本人已核准的新輪。
+
+唯一material RED是原B1未解：prepare-prior-debt.mjs producer會保存packet五筆＋CASH，並說明canonical formal人口0對historical5的合法版本差異；reader卻用不含差異gap的projectSelected重建，導致真reader拒自己producer。不能刪合法gap、忽略gaps exactcompare或改讀晚到ambient來源來湊綠。需要把差異所依frozen canonical＋historical身分／人口與原因納入可重算契約，producer／reader完整逐欄一致，formal人口仍不改。
+
+真反例與完整manifest原件：C06-prior-debt-runtime-R1-pi-review/b1-consumer.mjs、b1-result.json與b1.*；完整manifest50073bytes／SHA56a97617e0c1413f313b732e69386501bcfd430a9a8d90b2d0cf1e2cdb6f4ab8。packet-only producer→reader→context正例通過，加入合法空canonical後producer成功但reader exit1，不能把此正例拒絕當安全通過。disclosure相同落差目前只有source證據，未冒runtime實跑。
+
+原B2刪筆在真builder／context已早拒，原driver改捕捉位置後14/14及builder exit0是有效窄證，不能回退；原raw不覆寫。B3部分late-canonical writing同bytes及已綁漂移已驗；正常research handoff→producer→builder→write/checker→context→sourcefreeze→writing＋晚到actual的完整同版正例、B4舊brief明示ref相容與新caller實際自供料、B5真正常inspect漏名earlyreturn更新舊空issues且零模型／用量／round／adoption變動，仍須按原spec補足真consumer證據。作者390/390完整raw保留，不等於上述全鏈完成。
+
+若未來另有明示授權，source所有權仍按原C06 R1工單的六production及checker窄接口／既有tests，不碰C04／C08／C14、formal人口、已錄／交易／Notion或模型預算。先保留並重播上述唯一RED與既有正負例，失敗保存即止；root不預設額外implementation或review輪數。
+
+本輪rollback是拒絕採用候選；main與整合原執行source未套此producer，手工prior-debt／EP66人工稿及全部負證保留。C04後續只組裝event delta到原accepted baseline，不帶本票未接受bytes。

@@ -1,0 +1,95 @@
+{
+  "status": "APPLIED_TO_ISOLATED_REVIEW_ONLY_NOT_ACCEPTED",
+  "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c06-prior-debt-review-20261023",
+  "base": "bb4c4a2af25ed6fa352061a7b7375dab823acf2b",
+  "native_task": "task_e_6adb43c77434832394debeae5abcfdfa",
+  "native_full_diff_sha256": "3e78af7733b87e38a3bf31d2f3be7087c7b8853bd4aa80e2185a91a61f676784",
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime/focused.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime/focused.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime/focused.stdout",
+      "bytes": 1184,
+      "sha256": "4eb12bd05d2c2376052f162de21d082a3a2ae8940e76b86657e4ebf5214d2db1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime/matrix.md",
+      "bytes": 1251,
+      "sha256": "24181e30f15cbf728e06a872a19ce87eebad9e6111c475ef2efb54f789042373"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime/pins.json",
+      "bytes": 292,
+      "sha256": "96d2b35a534b41d595694946b28281159c631b29196aff0b7f8bf1e79ebe259b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime/red.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime/red.stderr",
+      "bytes": 66,
+      "sha256": "ecdc5f7b2dd5fbc3d7b8540b906b9047324ff9e60d5a1c4d1fab3bb4519b9d66"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime/red.stdout",
+      "bytes": 48,
+      "sha256": "de2d9a1406a3a62e55f0dddde9ef7b668a4ebe66183884549a986e8d3a5e1953"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "bytes": 155120,
+      "sha256": "fe33d027cfd8d758b3000f599a1151f7636cfbedd0273ae3bac5493442f6e426"
+    },
+    {
+      "path": "podcast/tools/lib/friday-fixed-units.mjs",
+      "bytes": 15854,
+      "sha256": "629f08bb17ebf149fbb4249b9a094cd6436d76cc57750a46e7db31c57224c1f3"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-author-context.mjs",
+      "bytes": 14918,
+      "sha256": "e7b97b90a8e60096691550f8781d8374ea6bbf517d31ddca75347f5949f028e6"
+    },
+    {
+      "path": "podcast/tools/lib/prior-debt-context.test.mjs",
+      "bytes": 3495,
+      "sha256": "bb3da1ccfe8eab1d0539ee1cee081f49bf7120975f0692b5c663542d02daeabc"
+    },
+    {
+      "path": "podcast/tools/prepare-prior-debt.mjs",
+      "bytes": 13003,
+      "sha256": "388247096f69aae62baa1f1469dcea17be0656e138c517b7cc0f96d585be1fdf"
+    },
+    {
+      "path": "podcast/tools/prepare-prior-debt.test.mjs",
+      "bytes": 3669,
+      "sha256": "75df81985136a10b4b287795d7037c4bdf350207db7d23916eb34c422e8c2132"
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.mjs",
+      "bytes": 23556,
+      "sha256": "1ccd58f6a68991b1fac0f0d769f1a8697a8e2dda0143302855ebd5a5348aaf6f"
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.test.mjs",
+      "bytes": 40132,
+      "sha256": "9a8263f909ff436ec9bd4ee97c8c3780361372d96a9ef2273924096015726a28"
+    },
+    {
+      "path": "podcast/tools/run-podcast-delivery-job.mjs",
+      "bytes": 83429,
+      "sha256": "b2431fc74c07d66c553644a44dbe0e8c3973cf9993ff8524761c98bffedc109c"
+    }
+  ],
+  "main_or_integration_source_modified": false
+}

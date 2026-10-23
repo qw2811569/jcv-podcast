@@ -1,0 +1,53 @@
+{
+  "node": "v24.13.1",
+  "fixtures": "LOCAL SYNTHETIC",
+  "rows": [
+    {
+      "case": "SIGKILL_pristine_cross_output_control",
+      "killed": "SIGKILL",
+      "writing_checker_ok": null,
+      "current_source": "SOURCE_READY",
+      "historical_packet": "abf5f2a4705b8c3a8cdb60ac597afd02e7185e72f4ea4f456731019a8d31613b",
+      "new_packet": null,
+      "historical_context": "be0e4713b6237af20b91a94ee1fdc39f00104e3f8c46ec2c1478ddb83110aca3",
+      "resume_old_packet": "CANDIDATE_STAGED_FOR_REVIEW",
+      "resume_old_errors": [],
+      "resume_new_packet": null,
+      "reservation_bytes_preserved": true,
+      "reservation_files": [
+        "r0.json"
+      ],
+      "authority_tree_preserved": false,
+      "readback_status": "LINEAGE_READ",
+      "completed": [
+        true,
+        false
+      ]
+    },
+    {
+      "case": "SIGKILL_then_valid_late_research_reprepare_and_review",
+      "killed": "SIGKILL",
+      "writing_checker_ok": true,
+      "current_source": "SOURCE_READY",
+      "historical_packet": "31c8f7911404315c10fa450c222f2956d390889077c8328509ba2e29457c31c6",
+      "new_packet": "5a357225a2036ffe051428a491e9e144c45c10558fe54f22c95bdbdb5b0e0119",
+      "historical_context": "65470d2f446e9c8f097114df9b9dd1733fccd261f83244153452fd447a7295ff",
+      "resume_old_packet": "STALE_PACKET",
+      "resume_old_errors": [
+        "packet 31c8f7911404315c10fa450c222f2956d390889077c8328509ba2e29457c31c6 不是現行來源版本 5a357225a2036ffe051428a491e9e144c45c10558fe54f22c95bdbdb5b0e0119"
+      ],
+      "resume_new_packet": "REJECTED_PACKET_MISMATCH",
+      "reservation_bytes_preserved": true,
+      "reservation_files": [
+        "r0.json"
+      ],
+      "authority_tree_preserved": true,
+      "readback_status": "LINEAGE_READ",
+      "completed": [
+        false,
+        false
+      ]
+    }
+  ],
+  "historical_resume_blocked": true
+}

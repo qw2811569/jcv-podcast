@@ -1,0 +1,144 @@
+{
+  "schema": "c08-pi-review-artifacts/v1",
+  "final": "REJECT",
+  "four_readonly_parent_pins_verified": true,
+  "files": [
+    {
+      "path": "attack.argv",
+      "bytes": 506,
+      "sha256": "db9dab0313a8832048ebca7a6ef705ee375365ce72311f1503814e2bf641deff"
+    },
+    {
+      "path": "attack.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "attack.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "attack.stdout",
+      "bytes": 1586,
+      "sha256": "1e6870cd92b50d050c038b5288184d8c587a6de1d8b99a94b36db7fd7c800b3e"
+    },
+    {
+      "path": "bootstrap-node-path.argv",
+      "bytes": 361,
+      "sha256": "b5e2990e2adda5a4ef1655db00dc548ac66875696377b120384c64b574069f50"
+    },
+    {
+      "path": "bootstrap-node-path.exit",
+      "bytes": 4,
+      "sha256": "743c7850cccfba5e53a9002663ec1ddd1079315a98bdbfdde10e6044f56abefe"
+    },
+    {
+      "path": "bootstrap-node-path.stderr",
+      "bytes": 52,
+      "sha256": "74fcaf92bf68790289d155fe525a9b28f6952c2d11117f92bb32a03c480a2fdd"
+    },
+    {
+      "path": "bootstrap-node-path.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "direct.argv",
+      "bytes": 470,
+      "sha256": "436f60983ea813779a1f6790e38208eb86812deb744ba10c7d81e21ab9275b73"
+    },
+    {
+      "path": "direct.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "direct.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "direct.stdout",
+      "bytes": 33639,
+      "sha256": "e88af9231b156ada2a5ff63b34899d0d3afb8514b04cdf9c425155755a539dc3"
+    },
+    {
+      "path": "historical-resume-harness-error-driver.sha256",
+      "bytes": 247,
+      "sha256": "9a1eb26080a4b5a905bef89e6146df610cf2ec23c1e8d92f4e197d6aa1ccbb0e"
+    },
+    {
+      "path": "historical-resume-harness-error.argv",
+      "bytes": 447,
+      "sha256": "a657a5c1ee2dd1948d90ebf64eb6c4ec3485c5c072e1701dbaa11bc4eb0c728b"
+    },
+    {
+      "path": "historical-resume-harness-error.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "historical-resume-harness-error.stderr",
+      "bytes": 1381,
+      "sha256": "762d9cbd24c372a61a5bd475eeb0cad326896a93616862bd14f610d1e66dba07"
+    },
+    {
+      "path": "historical-resume-harness-error.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "historical-resume.argv",
+      "bytes": 447,
+      "sha256": "a491887a6d70abefb9a62a9860d52a63020af9f5f39226148ab3006cf6a08bf5"
+    },
+    {
+      "path": "historical-resume.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "historical-resume.mjs",
+      "bytes": 6675,
+      "sha256": "64b5c3bd11f81a57aaa80565bfb7f643afd2353c4a2b3b3288b0bc8c02869aba"
+    },
+    {
+      "path": "historical-resume.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "historical-resume.stdout",
+      "bytes": 1867,
+      "sha256": "6c5fe02ecf5c500507449bb7cab7fe10405bfedbc066d0be69efa7ea73551095"
+    },
+    {
+      "path": "native-diff-verification.json",
+      "bytes": 239,
+      "sha256": "26ed8e9681a1e1fe397b3eb0295e61e95ded0df585104c0aaf591a9ee0e2daa9"
+    },
+    {
+      "path": "pins-after.json",
+      "bytes": 1984,
+      "sha256": "d75467eec7f9e2ac61dda061b49548056ff8c3b43a6faa6459c89d49a9901d4a"
+    },
+    {
+      "path": "pins-before.json",
+      "bytes": 1984,
+      "sha256": "d75467eec7f9e2ac61dda061b49548056ff8c3b43a6faa6459c89d49a9901d4a"
+    },
+    {
+      "path": "report.json",
+      "bytes": 3969,
+      "sha256": "4611b0a12538729dbb36baa90316ca4d1d7fbcae65680671e1a771fbea985c10"
+    },
+    {
+      "path": "report.md",
+      "bytes": 7898,
+      "sha256": "14b6b9b28316c65db0b2060d2bf9a9a5694a0354c28044d1d6993b2b301040e2"
+    }
+  ],
+  "bytes_excluding_manifest": 63764,
+  "limit_bytes": 196608
+}

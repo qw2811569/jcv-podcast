@@ -1,0 +1,22 @@
+(node:6156) SecurityWarning: The flag --allow-child-process must be used with extreme caution. It could invalidate the permission model.
+(Use `node --trace-warnings ...` to show where the warning was created)
+node:fs:1722
+  const stats = binding.lstat(
+                        ^
+
+Error: ENOTDIR: not a directory, lstat '/tmp/c03-unsafe-root-klz17tht/raw_ancestor_is_regular_file/data/raw/c1579789d15d44e0fcc54a13cefb32da7967200b4987d1c6b5106c3a8f5d2946.txt'
+    at Object.lstatSync (node:fs:1722:25)
+    at entry (file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C03-unsafe-root-acceptance/probe.mjs:52:21)
+    at file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C03-unsafe-root-acceptance/probe.mjs:63:60
+    at Array.map (<anonymous>)
+    at inventory (file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C03-unsafe-root-acceptance/probe.mjs:63:48)
+    at run (file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C03-unsafe-root-acceptance/probe.mjs:102:18)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C03-unsafe-root-acceptance/probe.mjs:140:1 {
+  errno: -20,
+  code: 'ENOTDIR',
+  syscall: 'lstat',
+  path: '/tmp/c03-unsafe-root-klz17tht/raw_ancestor_is_regular_file/data/raw/c1579789d15d44e0fcc54a13cefb32da7967200b4987d1c6b5106c3a8f5d2946.txt'
+}
+
+Node.js v22.22.2

@@ -1,0 +1,58 @@
+{
+  "schema": "c06-prior-debt-r1-root-decision/v1",
+  "decision": "REJECT",
+  "native_task": "task_e_6adb4bde8b3c83239f8f6aa1309c9dfa",
+  "native_diff_sha256": "73def0c96ea88383ba0b1614af402d1e618626f7ccf90169046ac66daa5ed77a",
+  "native_diff_bytes": 234130,
+  "controller_candidate_base": "fbbc71da1f279805af8006dd4d226eb851748411",
+  "pi_thread": "f1b7c9ec-ccff-4a62-9db9-221b0adce723",
+  "support": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-R1-pi-review/report.md",
+      "bytes": 9189,
+      "sha256": "4e2d25ff9f85eaef6add1d418f4dc4d58e52304ac62229fc5aa1a3d5394bf118"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-R1-pi-review/report.json",
+      "bytes": 6354,
+      "sha256": "dc1019fcd3ab10e9593e328d53d23a6e9eae132002309c42db8fa280bcbb329f"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-R1-pi-review/native-pi-envelope.json",
+      "bytes": 1430,
+      "sha256": "c934b38a997f6644024f588a8dfe8cf1f656ddc44183b1c89facf1bc923be6e7"
+    }
+  ],
+  "material_blockers": [
+    {
+      "id": "B1",
+      "behavior": "Canonical empty/disclosure preserves five packet calls plus CASH, but the lawful added version-gap cannot be replayed by shared bound reader and is rejected as semantic drift.",
+      "producer_only_is_not_consumer_acceptance": true
+    }
+  ],
+  "B2": "Original deletion/metadata/source counterexamples now narrowly rejected at true reader/builder; harness early exception is not product failure.",
+  "B3": "Partial bound-writing late-canonical probe passed; normal freeze and late-actual chain not completed.",
+  "B4": "Explicit-ref EP52 baseline passed; true normal research caller chain unverified.",
+  "B5": "Source-path change read; true durable early-return no-model negative unverified.",
+  "author_direct_raw": {
+    "tests": 390,
+    "pass": 390,
+    "fail": 0,
+    "skip": 0,
+    "cancel": 0,
+    "todo": 0,
+    "independent_rerun": false
+  },
+  "independent_original_probes": {
+    "pass": 14,
+    "fail": 0,
+    "proves_full_B1_B5": false
+  },
+  "independent_B1_consumer_exit": 1,
+  "further_automatic_fixes": 0,
+  "source_applied_to_integration": false,
+  "source_applied_to_main": false,
+  "source_accepted": false,
+  "formal": false,
+  "whole_system_complete": false
+}

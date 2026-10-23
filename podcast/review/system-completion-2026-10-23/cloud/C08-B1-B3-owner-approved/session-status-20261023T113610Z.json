@@ -1,0 +1,18 @@
+{
+  "schema": "claude-cloud-native-readonly-session/v1",
+  "at": "20261023T113610Z",
+  "session_id": "session_01F2FuA8tiJ6Ssfsa5Vph4yw",
+  "request_method": "GET",
+  "url": "https://api.anthropic.com/v1/code/sessions/session_01F2FuA8tiJ6Ssfsa5Vph4yw",
+  "route_source": "installed official Claude CLI2.1.309 EG/kx/Bzt functions",
+  "credential_host_entry": "/home/chenkuichen/.claude/.credentials.json:claudeAiOauth.accessToken",
+  "credentials_exported_or_transferred": false,
+  "local_inference": false,
+  "new_cloud_session": false,
+  "http": 200,
+  "data_keys": [
+    "response_shape"
+  ],
+  "current_branches": [],
+  "requires_action_count": 0
+}

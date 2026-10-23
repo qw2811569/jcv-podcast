@@ -1,0 +1,1 @@
+["/root/.nvm/versions/node/v22.22.2/bin/node", "--permission", "--allow-fs-read=/workspace/jcv-podcast", "--allow-fs-read=/tmp/c03-unsafe-root-beggkdd7", "--allow-fs-write=/tmp/c03-unsafe-root-beggkdd7", "/workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C03-unsafe-root-acceptance/probe.mjs", "/workspace/jcv-podcast", "/tmp/c03-unsafe-root-beggkdd7"]

@@ -1,0 +1,8 @@
+{
+  "ticket": "C03-unsafe-root-acceptance",
+  "head": "88941b309ff3161d41cd8e31b8104f0bc083a9fa",
+  "branch": "p3/system-completion-20261023",
+  "prompt_sha256": "5631408c3e2febb68ec481f334973b0376918bb0016de2bf91798b19a0fe3253",
+  "mutable_directory": "podcast/review/system-completion-2026-10-23/cloud/C03-unsafe-root-acceptance",
+  "source_mutations_allowed": false
+}

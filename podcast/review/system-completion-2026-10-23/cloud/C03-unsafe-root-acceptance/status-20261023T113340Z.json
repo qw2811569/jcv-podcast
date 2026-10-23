@@ -1,0 +1,8 @@
+{
+  "ticket": "C03-unsafe-root-acceptance",
+  "task_id": "task_e_6adb4594dec08323b9a861ce5fe6c4d8",
+  "at": "20261023T113340Z",
+  "exit": 1,
+  "stdout_sha256": "96796914b31e2164bcae1de9f01409f6ca69b1d212d834b76701cf026fde0edb",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+}

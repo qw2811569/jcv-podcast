@@ -1,0 +1,37 @@
+{
+  "schema": "c03-unsafe-matrix-root-decision/v1",
+  "decision": "ACCEPT_LOCAL_PATH_MATRIX_NARROW",
+  "native_task": "task_e_6adb4594dec08323b9a861ce5fe6c4d8",
+  "author_node": "v22.22.2",
+  "target_node": "v24.13.1",
+  "source_already_accepted_commit": "4487b6f3",
+  "new_source_changes": false,
+  "native_local_filesystem": true,
+  "fake_responses": true,
+  "live_upstream": false,
+  "formal": false,
+  "final_ci": false,
+  "cases": 12,
+  "positive_cases": 2,
+  "expected_unsafe_rejections": 10,
+  "support": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-unsafe-root-acceptance/root-evidence-audit.json",
+      "bytes": 9959,
+      "sha256": "984b14c0cedfdb54c7fc70d94f4c99924274d4a9ad016729c1bc98e82551e427"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-unsafe-root-node24-target/root-runtime-result.json",
+      "bytes": 6464,
+      "sha256": "9329b2097c65c3d5b2acbe9b2baf4b368ce1e2a6eb5ca4f1512d960de8491ece"
+    }
+  ],
+  "scope": "Closes the outstanding local unsafe-root/symlink matrix only; retains the original source acceptance and prior Pi without re-signing.",
+  "limits": [
+    "Legal RSS remains intentionally partial; raw writer NOOP only. First/second inode values are asserted in-process, not both separately persisted.",
+    "summary.reject_cases=11 includes legal partial;10 cases are expected source rejections.",
+    "reached_consumer/call_chain are driver declarations corroborated by imports/calls/errors/counts, not dynamic traces.",
+    "Frozen inventory is named paths plus directory/symlink entries, not exhaustive whole-tree audit.",
+    "Node24 local target evidence does not establish live upstream identity, production, formal, deployment or recording readiness; prior Pi evidence is not re-signed."
+  ]
+}

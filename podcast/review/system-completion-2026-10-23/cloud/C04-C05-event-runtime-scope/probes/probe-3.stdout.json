@@ -1,0 +1,134 @@
+{
+  "probe": "real authorContext over frozen ep60 research brief",
+  "news": {
+    "manifest_path": "ep60/editorial-intake-sources/research/research-news.json",
+    "complete": true,
+    "request_receipt": null,
+    "sources": [],
+    "event_candidates": [],
+    "quarantine": [],
+    "gaps": [],
+    "warning": "補充來源是可追原件的事件候選索引；FinMind 是媒體主張，PDF metadata 不是已讀原文或公司事件已確認。"
+  },
+  "research_news_inputs": [
+    {
+      "role": "research_news",
+      "path": "ep60/editorial-intake-sources/research/research-news.json",
+      "consumable": true
+    },
+    {
+      "role": "research_news_context_3",
+      "path": "ep60/research-mainline-candidate-universe-2026-10-02.json",
+      "consumable": true
+    },
+    {
+      "role": "research_news_source_1",
+      "path": "data/raw/6a695db486f1e744198bf4678fdc8929e2a9060eefe96872c603fd8621e57bf1.txt",
+      "consumable": true
+    },
+    {
+      "role": "research_news_source_2",
+      "path": "data/raw/d668e32a8c10f7d1aa110895c7db9ea440e564dd0b1fdeb2a0f5e5204e2accd8.txt",
+      "consumable": true
+    }
+  ],
+  "mops_roster_inputs": [
+    {
+      "role": "intake_mops_conferences_1",
+      "path": "ep60/editorial-intake-sources/preclose/mops-conferences-sii-202609.json",
+      "consumable": true
+    },
+    {
+      "role": "intake_mops_conferences_2",
+      "path": "ep60/editorial-intake-sources/preclose/mops-conferences-otc-202609.json",
+      "consumable": true
+    },
+    {
+      "role": "intake_mops_conferences_3",
+      "path": "ep60/editorial-intake-sources/preclose/mops-conferences-sii-202610.json",
+      "consumable": true
+    },
+    {
+      "role": "intake_mops_conferences_4",
+      "path": "ep60/editorial-intake-sources/preclose/mops-conferences-otc-202610.json",
+      "consumable": true
+    },
+    {
+      "role": "postclose_mops_conferences_1",
+      "path": "ep60/editorial-intake-sources/postclose/mops-conferences-sii-202609.json",
+      "consumable": true
+    },
+    {
+      "role": "postclose_mops_conferences_2",
+      "path": "ep60/editorial-intake-sources/postclose/mops-conferences-otc-202609.json",
+      "consumable": true
+    },
+    {
+      "role": "postclose_mops_conferences_3",
+      "path": "ep60/editorial-intake-sources/postclose/mops-conferences-sii-202610.json",
+      "consumable": true
+    },
+    {
+      "role": "postclose_mops_conferences_4",
+      "path": "ep60/editorial-intake-sources/postclose/mops-conferences-otc-202610.json",
+      "consumable": true
+    }
+  ],
+  "official_document_manifest": {
+    "manifest_path": "ep60/editorial-intake-sources/research/research-documents.json",
+    "complete": true,
+    "documents": [
+      {
+        "title": "台達電 MOPS 法說簡報 230820260730M001.pdf",
+        "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+        "pdf_path": "data/raw/ddc39e8e1387e56d0974ac22a7d2566d91266bd34f178c54c1fae9416dd0d04e.pdf",
+        "reading_status": "BOUND_SOURCE",
+        "warning": "原始 PDF 交本機 Claude Code 主筆解讀；程式僅下載並核對來源，未擷取文字或執行 OCR。下載日不代表當時已公開，禁止拿後補資料改寫原預測。"
+      },
+      {
+        "title": "京元電子 MOPS 法說簡報 244920260904M001.pdf",
+        "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+        "pdf_path": "data/raw/4f51a313844a444facbc09f236b345fe592af1cfd7b2bc0dda4fcf956409dde1.pdf",
+        "reading_status": "BOUND_SOURCE",
+        "warning": "原始 PDF 交本機 Claude Code 主筆解讀；程式僅下載並核對來源，未擷取文字或執行 OCR。下載日不代表當時已公開，禁止拿後補資料改寫原預測。"
+      },
+      {
+        "title": "大立光 MOPS 法說簡報 300820260709M001.pdf",
+        "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+        "pdf_path": "data/raw/e77580fbc8928367189538d8173d49f270142e76395cb942833b322628a1310d.pdf",
+        "reading_status": "BOUND_SOURCE",
+        "warning": "原始 PDF 交本機 Claude Code 主筆解讀；程式僅下載並核對來源，未擷取文字或執行 OCR。下載日不代表當時已公開，禁止拿後補資料改寫原預測。"
+      },
+      {
+        "title": "日月光投控 MOPS 法說簡報 371120260730M001.pdf",
+        "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+        "pdf_path": "data/raw/2cb26bc6f977c4fe48323ec1f1ea6aea2085ae2297f8566ba46ae88f1abfa524.pdf",
+        "reading_status": "BOUND_SOURCE",
+        "warning": "原始 PDF 交本機 Claude Code 主筆解讀；程式僅下載並核對來源，未擷取文字或執行 OCR。下載日不代表當時已公開，禁止拿後補資料改寫原預測。"
+      },
+      {
+        "title": "頎邦 MOPS 法說簡報 614720260908M001.pdf",
+        "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+        "pdf_path": "data/raw/cfa158bb43122f310378db2867b1c2b754e89873a8df1b289ef2c83027c23335.pdf",
+        "reading_status": "BOUND_SOURCE",
+        "warning": "原始 PDF 交本機 Claude Code 主筆解讀；程式僅下載並核對來源，未擷取文字或執行 OCR。下載日不代表當時已公開，禁止拿後補資料改寫原預測。"
+      },
+      {
+        "title": "力成 MOPS 法說簡報 623920260728M002.pdf",
+        "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+        "pdf_path": "data/raw/a3fecadec18d7b3657fbbc1c5b046761e7344fd3f44a1de12617394d1e29e4b7.pdf",
+        "reading_status": "BOUND_SOURCE",
+        "warning": "原始 PDF 交本機 Claude Code 主筆解讀；程式僅下載並核對來源，未擷取文字或執行 OCR。下載日不代表當時已公開，禁止拿後補資料改寫原預測。"
+      },
+      {
+        "title": "南茂 MOPS 法說簡報 815020260811M001.pdf",
+        "source_url": "https://mopsov.twse.com.tw/server-java/FileDownLoad",
+        "pdf_path": "data/raw/e4cbe1ba7e09528a47c2d9b728e5d48fb52fba4762154033d7e8fde6a9fa0487.pdf",
+        "reading_status": "BOUND_SOURCE",
+        "warning": "原始 PDF 交本機 Claude Code 主筆解讀；程式僅下載並核對來源，未擷取文字或執行 OCR。下載日不代表當時已公開，禁止拿後補資料改寫原預測。"
+      }
+    ],
+    "gaps": []
+  },
+  "boundary": "This is one frozen real episode. complete is copied from its news manifest and is not an assertion of unknown-event coverage."
+}

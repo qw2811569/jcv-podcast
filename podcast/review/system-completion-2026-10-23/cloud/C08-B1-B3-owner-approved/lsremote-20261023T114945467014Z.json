@@ -1,0 +1,17 @@
+{
+  "at": "2026-10-23T11:49:45.467014Z",
+  "command": [
+    "git",
+    "ls-remote",
+    "--heads",
+    "origin",
+    "refs/heads/claude/c08-b1-b3-web-session-cvehsm"
+  ],
+  "exit_code": 0,
+  "stdout_bytes": 88,
+  "stderr_bytes": 0,
+  "stdout_sha256": "9d50fec2397013538f209e6d8da08a596a1078880861f1c169c987e4e6a95313",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stdout": "podcast/review/system-completion-2026-10-23/cloud/C08-B1-B3-owner-approved/lsremote-20261023T114945467014Z.stdout",
+  "stderr": "podcast/review/system-completion-2026-10-23/cloud/C08-B1-B3-owner-approved/lsremote-20261023T114945467014Z.stderr"
+}

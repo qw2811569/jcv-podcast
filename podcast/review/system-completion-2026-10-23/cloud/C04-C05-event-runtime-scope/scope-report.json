@@ -1,0 +1,84 @@
+{
+  "schema": "c04-c05-event-runtime-scope-report/v1",
+  "status": "DESIGN_DEPENDENCY_CLEARED_RUNTIME_NOT_IMPLEMENTED",
+  "base": "88941b309ff3161d41cd8e31b8104f0bc083a9fa",
+  "branch": "codex/c04-c05-event-runtime-scope",
+  "graph": {
+    "generation": "2026-10-07T03:37:38Z",
+    "tools_scope": "excluded",
+    "mcp_available_in_this_worker": false,
+    "fallback": "fresh_rg_and_bounded_source_read",
+    "absence_claimed_from_graph": false
+  },
+  "findings": {
+    "caller_chain": [
+      "collect-editorial-intake -> immutable intake and MOPS roster receipts",
+      "run-cowork-handoff -> prepare-cowork-materials -> build-cowork-brief",
+      "build-cowork-brief required_inputs -> podcast-author-context -> run-podcast-author-job",
+      "prior event-forward-register -> fridayInputReadiness/check-friday-events"
+    ],
+    "cutoff_projection_exists": false,
+    "known_obligations_visible_but_temporally_unclassified": true,
+    "forward_schema_accepts_editorial_disposition": false,
+    "editorial_disposition_location": "existing research-pack.md and cowork/review.md, keyed by event_id with original-sentence reason",
+    "feed_complete_semantics": "configured fetch and parse only",
+    "unknown_event_coverage_claimed": false,
+    "ep60_actual_configuration": {
+      "rss": ["CNA finance", "UDN money"],
+      "supplemental_request_receipt": null,
+      "mops_roster_inputs": 8,
+      "bound_official_pdfs": 7
+    }
+  },
+  "probes": [
+    {
+      "id": 1,
+      "caller": "fridayInputReadiness",
+      "exit": 0,
+      "observation": "two EP60 events expired by 2026-10-23 are returned unchanged without disposition"
+    },
+    {
+      "id": 2,
+      "caller": "inspectFridayEventDocuments",
+      "exit": 0,
+      "observation": "baseline accepted; adding disposition to forward row is rejected by exact-key schema"
+    },
+    {
+      "id": 3,
+      "caller": "authorContext",
+      "exit": 0,
+      "observation": "EP60 news complete true coexists with no supplemental config; MOPS rosters and official PDFs are bound"
+    }
+  ],
+  "ticket": {
+    "owner": "C04/C05",
+    "mutable_paths": [
+      "podcast/tools/lib/event-runtime-scope.mjs",
+      "podcast/tools/event-runtime-scope.test.mjs",
+      "podcast/tools/prepare-cowork-materials.mjs",
+      "podcast/tools/prepare-cowork-materials.test.mjs"
+    ],
+    "durable_output": "podcast/ep<N>/cowork/event-runtime-scope.json",
+    "consumer": "research brief required_inputs -> authorContext.event_runtime_scope -> author prompt",
+    "c06_handoff": [
+      "build-cowork-brief.mjs: bind and validate exact output receipt; add bounded source/decision guardrail",
+      "lib/podcast-author-context.mjs: project full event/source semantics without inventing disposition",
+      "add narrow positive/negative tests in existing C06 test files"
+    ],
+    "machine_states": ["future", "due", "overdue_unresolved", "resolved"],
+    "ai_states_in_existing_artifacts": ["採用", "不採", "待查"],
+    "global_discovery": false,
+    "importance_ranking": false,
+    "mandatory_broadcast": false,
+    "new_curriculum": false
+  },
+  "claims_not_made": [
+    "runtime implemented",
+    "formal acceptance",
+    "recording ready",
+    "published",
+    "deployed",
+    "natural schedule passed",
+    "unknown events exhaustively covered"
+  ]
+}

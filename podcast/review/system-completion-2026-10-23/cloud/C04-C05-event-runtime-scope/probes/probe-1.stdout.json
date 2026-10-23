@@ -1,0 +1,26 @@
+{
+  "probe": "real fridayInputReadiness cutoff projection",
+  "cutoff": "2026-10-23",
+  "input_event_count": 2,
+  "returned_event_count": 2,
+  "input_issues": [],
+  "returned": [
+    {
+      "event_id": "ardentec-sigurd-kgi-conference-20261006",
+      "date": "2026-10-06",
+      "checkpoint": "2026-10-08",
+      "expired_by_cutoff": true,
+      "has_disposition": false,
+      "stance": "十月六日台星科和矽格一起在凱基講營運概況，我只看一件事：台星科有沒有講出新的、有數字的東西，例如新客戶認證完成、量產收入從哪一季開始、或產能利用率。只重述第二季，或只講已經報導過的擴產和光通訊封裝，我就維持這週的判斷，不把它當成測試層的進場理由；有新數字，而且十月八日收盤台星科相對矽格追上三個百分點以上，我才把它升回候選。"
+    },
+    {
+      "event_id": "largan-q3-results-20261008",
+      "date": "2026-10-08",
+      "checkpoint": "2026-10-12",
+      "expired_by_cutoff": true,
+      "has_disposition": false,
+      "stance": "大立光十月八日收盤後公布第三季，我拿第二季當尺：毛利率百分之四十九點四、營業利益率百分之三十七點七。董事長說可變光圈第三季才放量、良率好毛利會比較好，那第三季毛利率就該回到五成以上；回不到，而八月營收又已經年減一成六，我就認定新產品還沒變成獲利，不追。第三季毛利率站上五成、第四季展望沒有下修，我才把光學從觀察往上調，十月十二日收盤看市場怎麼回應。"
+    }
+  ],
+  "boundary": "The production helper was executed with producer-shaped inputs. expired_by_cutoff is probe annotation; the helper itself performs no cutoff projection."
+}

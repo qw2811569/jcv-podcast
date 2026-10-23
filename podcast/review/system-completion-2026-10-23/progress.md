@@ -9,7 +9,7 @@ GitHub：[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)，疊在
 | C00 | 35 原話／16 包／73 舊 ID 及 24 負例覆蓋，舊32原話與 R6–R8、原 ledger bytes 保留 | 逐項產品證據關帳 |
 | C01 | Claude 原生 updater 2.1.309；真 Codex／Claude task/session、完整 diff／commit 已回收多包 | 後續新包回收、獨立審查、合版 |
 | C02 | O1 窄接受；C02b-R1 原來源反例已擋；I1 immutable snapshot 原 RED→19 scoped PASS，Pi 同點 ACCEPT_NARROW，commit ec73290b | 全 consumer fresh pin、正式 authority 與自然排程驗收 |
-| C03 | O2 v1／C03-R1 原文語意重播、真 CLI、7 個 query 前守門及同 3 raw／8 refs 全鏈 synthetic 正例接受，commit a39a8dca；新 raw transport 唯一 R1 真 Cloud 回收，Pi Node24 真 query／collector→pin 兩組共 30 cases 關閉原三 RED，root 四 exact pins ACCEPT_NARROW，commit 4487b6f3 | 原初版 REJECT／作者 symlink permission gap 完整保留；今天零 live FinMind，完整 symlink／unsafe-root 矩陣、合法預算下真原文讀回、最終 CI／正式仍待 |
+| C03 | 原語意重播及 raw transport 四 exact pins 接受保留（a39a8dca／4487b6f3）；本次真Cloud 12路徑原件核對及同probe目標Node24唯一矩陣12/12，root ACCEPT_LOCAL_PATH_MATRIX_NARROW | 原初版REJECT／harness失敗保留；RSS正例刻意partial，只證raw writer NOOP。今天零live FinMind；真上游原文讀回、最終CI／正式仍待 |
 | C04 | EP66 兩份獨立 memo、官方技術／公司原頁、Pi 方向及最終正文主張核對；訂單階段不混淆 | 錄後實際採用與下一期新證據持續回收，不能由本集成稿代簽系統接線 |
 | C05 | 真 Cloud 唯一 R1 六檔回收；Pi 關閉 raw SHA／當週日期／空 refs 三反例，synthetic research83／writing84 inputs 真 build→freeze→check→context 通過，root exact pins 接受，commit4007ccae | 真 W08 採用未提供；EP64九refs仍缺exact原件／遠端POST401；不以synthetic或先前原件缺留推論正式不存在 |
 | C06 | 同窗capture1跨phase沿用，跨集inner body拒用／合法刷新與unavailable、舊history保留；真EP65已錄marker擋住capture/model，C05/C06唯一R1接受 | prior-debt canonical producer仍未接、EP65 actual缺；U29新增EP66用語修訂已真Cloud回收並接受供本人讀稿，最新6e25f884；未代採用或實錄 |
@@ -62,3 +62,18 @@ U33調查與原施工合併完成：保留真Claude獨立意見、原Pi實際對
 C08剩餘修法先經真Pi只讀設計檢視（thread a76698e0-9344-4ff3-a63c-5c0036980ba8，DESIGN_REVISE；原報告保留），root已固定physical root選址、create-once provision、immutable revision context及競爭續接契約。本人對「只改helper／test兩檔，一次真Cloud實作＋一次Pi覆核，失敗不再自動補修」明確回答「核准這一次窄票」；工單見cloud/C08-B1-B3-bounded-work-order.md。原R1 REJECT／I1／I2計數不改，這是本人額外一次授權，尚未實作或接受；不是部署／帳號／canonical授權。
 
 C06真caller盤點證明previous_review_ref原reader依賴release-side本集forecast，原stub正例不代表自然錄前供料。沿U33/U36及原C06補從未接通的producer→handoff→builder/checker/context→共用fixed-unit／delivery issues，具體scope見cloud/C06-prior-debt-runtime-work-order.md。保留人工prior-debt及已交稿；缺actual／公開卡面／正式率仍各自待驗，不加人工硬門。兩張工單待各自真Cloud派送／獨立覆核，不以設計文件代source完成。
+
+## 本次真 Cloud 回收與有界覆核（2026-10-23 續）
+
+本人允許多條Codex Cloud平行，但Claude只開一個；本次唯一Claude為session_01F2FuA8tiJ6Ssfsa5Vph4yw。帳號設定本人最新仍答「尚未完成／不確定」，記在web/owner-setup-status.json；D1–D3／私人exchange／canonical真往返不假完成。
+
+- **C08額外核准窄票已結案REJECT**：真Claude11e0117c（direct parent d9139052），完整diff206890bytes／SHA42338689；只兩owned source/test＋17native evidence，四readonly exact。唯一Pi thread52d1fe01-207c-4d96-b44d-65571a3e72a4：Node24 author123/123與helper33/33、原三攻擊全拒，但H1合法更新研究／writing brief後歷史r0無法續接，舊packet STALE_PACKET／新packet REJECTED_PACKET_MISMATCH。原件及root決定cloud/C08-B1-B3-owner-approved-root-decision.json；source未採用，零自動補修／第二覆核，原R1／I1／I2不重置，C14 final freeze仍未解鎖。
+- **C06錄前prior-debt初票REJECT，唯一R1複驗中**：初task_e_6adb43c77434832394debeae5abcfdfa完整69229bytes，Pi f1b7c9ec-ccff-4a62-9db9-221b0adce723核B1空canonical丟責任、B2四筆洗白、B3writing重選、B4新隱性門、B5早退未落durable。controller候選fbbc71da只為可重現修正base，不是native作者commit或接受。唯一R1 task_e_6adb4bde8b3c83239f8f6aa1309c9dfa真READY／full234130bytes、SHA73def0c9，25paths、176138B新作者原件，已隔離回收、同Pi只複驗原五點；尚未套整合／main或接受。初作者377只有自述，R1 390/390有raw待獨立核。
+- **C03完整本地路徑矩陣窄接受**：task_e_6adb4594dec08323b9a861ce5fe6c4d8真READY／full88360bytes；35artifacts hash／9readonly／12cases核對，原harness attempt1–6及限制保留。相同probe bytes在目標Node24.13.1只跑一次12/12，9readonly與四accepted source pins exact；root決定cloud/C03-unsafe-root-root-decision.json。兩positive、十unsafe拒絕；summary的11含legal partial，不冒完整collector成功，無live upstream／fullCI／formal新證據。
+- **C04/C05事件線**：純讀scope task_e_6adb4594a5388323bc25f78c77b14348已回3probes；core task_e_6adb4caefbe4832399df9da373c9c0ff真READY／full63449bytes、SHA88a5f463，四source/test＋四raw。已隔離，仍CORE_IMPLEMENTED_WAITING_CONSUMER_ADAPTER；接研究／writing同版與typed author context後才做本包第一次Pi覆核。不掃全季所有Friday、不新增AI必採用硬門，不拿source complete當全球研究完整。
+
+上述Cloud READY與raw回收各有native receipt；兩次observer status在命令後解析失敗已如實記native_exit:null，原stdout真READY保留，沒有重打status湊綠。全部新source尚未採用；原main／整合C08與C14 WIP、人工EP66 TXT不動，後續只整合已獨立接受的exact來源。
+
+C04/C05 consumer adapter已真派送task_e_6adb519fee3483239d13654c139d244c（唯一attempt），精確controller候選seed8d95d274297ae1cd16a720796e67f03151aef07b／ref p3/event-runtime-adapter-base-20261023；該seed保C06 R1與core exact bytes，兩者仍未採用，不是I3。所有權為builder／typed context兩semantic adapters及checker bound-receipt/null窄接口，三tests；原handoff／delivery／core／C08／C14唯讀。詳cloud/C04-C05-event-runtime-adapter-work-order.md。
+
+**C06唯一R1最終仍REJECT**（同Pi thread f1b7c9ec-ccff-4a62-9db9-221b0adce723）。B1 producer已保五筆＋CASH，但合法canonical/historical差異gap無法由reader重算，真consumer拒絕，b1-consumer exit1。B2原反例已早拒，原driver14/14與builder exit0是窄證；B3部分、B4/B5完整正常鏈因B1停止未驗。390/390是已核作者raw，不冒Pi全面驗通。root決定cloud/C06-prior-debt-runtime-R1-root-decision.json；未啟動缺口工單cloud/C06-prior-debt-R1-rejected-next-work-order.md。0 further自動修正，source不採。C04 adapter回收後會在原accepted baseline組裝僅event delta，不連帶採C06 rejected候選。

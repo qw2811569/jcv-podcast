@@ -1,0 +1,54 @@
+{
+  "status": "REJECT",
+  "spec_compliance": "REJECT",
+  "task_quality": "REJECT",
+  "candidate": "11e0117c149ac22b73984b2d023445261d4aca86",
+  "direct_parent": "d91390529862a7a1cafe893c1c977aa6738c46d0",
+  "native_session_from_package": "session_01F2FuA8tiJ6Ssfsa5Vph4yw",
+  "spec": "../C08-B1-B3-bounded-work-order.md",
+  "candidate_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c08-b1-b3-review-20261023",
+  "owner_node": "22.22.0",
+  "review_node": "24.13.1",
+  "fixtures": "LOCAL SYNTHETIC",
+  "full_native_diff_exact": true,
+  "full_native_diff_bytes": 206890,
+  "six_pins_exact_unchanged": true,
+  "candidate_head_and_clean_status_unchanged": true,
+  "evidence_aggregates_unchanged": true,
+  "cases": [
+    {"id": "direct-author", "tests": 123, "pass": 123, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0, "exit": 0},
+    {"id": "direct-freeze-web-session", "tests": 33, "pass": 33, "fail": 0, "cancelled": 0, "skipped": 0, "todo": 0, "exit": 0},
+    {"id": "original-B1-d22-d24-consumer-attacks", "attacks": 3, "accepted": 0, "exit": 0, "raw": "attack.stdout"},
+    {"id": "historical-SIGKILL-control", "result": "CANDIDATE_STAGED_FOR_REVIEW", "resumed": true, "budget_consumed": false, "reservation_unchanged": true},
+    {"id": "historical-SIGKILL-valid-late-source", "current_source": "SOURCE_READY", "writing_checker": true, "old_packet_result": "STALE_PACKET", "new_packet_result": "REJECTED_PACKET_MISMATCH", "readback": "LINEAGE_READ", "completed": [false, false], "reservation_files": ["r0.json"], "authority_tree_unchanged": true, "driver_exit": 1, "raw": "historical-resume.stdout"}
+  ],
+  "material_blockers": [
+    {
+      "id": "H1",
+      "area": "B3 historical reservation resume",
+      "file": "podcast/tools/lib/podcast-web-session.mjs",
+      "lines": [919, 933, 973, 994, 995],
+      "summary": "SIGKILL winner cannot resume its preserved historical raw3/context after legitimate current research and writing brief regeneration: old packet is stale, new packet mismatches the reservation.",
+      "impact": "Historical r0 remains incomplete although both old evidence and new current source are valid; cap stays consumed, no bytes are laundered or reset.",
+      "spec_basis": "B3.5 exact SIGKILL resume and explicit owner instruction to resume against winner reservation and historical context without late research/staged/review replacement.",
+      "minimum_completion": "Historical exact-intent resume must work from winner-bound context without reverting legitimate later current source, preserving guards and existing cap.",
+      "fixed": false
+    }
+  ],
+  "preserved_regressions": ["B1 fixed selection/provision/race/legacy/other subject", "B2 exact parent CAS", "B3 foreign rehash rejection and v2 pristine control", "B4 real selection brief freeze prepare promote checker", "guard", "recorded", "transaction", "default-off"],
+  "harness_failures_preserved": [
+    {"prefix": "bootstrap-node-path", "exit": 127, "behavioral_red": false, "cause": "/usr/bin/node absent"},
+    {"prefix": "historical-resume-harness-error", "exit": 1, "behavioral_red": false, "cause": "node -e argv[1] JSON conflicts with imported isMain realpath guard; only owned report driver corrected"}
+  ],
+  "legacy_dependencies": ["LEGACY_REVISION_CONTEXT_UNAVAILABLE", "AUTHORITY_MIGRATION_REQUIRED"],
+  "not_verified": ["Cloud identity independently online", "old source/G2 replay", "arbitrary same-account destruction", "complete consistent authority-tree forgery", "mount alias", "cross-checkout budget merging", "full CI", "D1-D3", "canonical", "C14", "staging", "mobile", "formal deployment", "natural delivery"],
+  "source_test_edits": 0,
+  "candidate_main_integration_git_mutations": 0,
+  "vm_network_credential_provider_calls": 0,
+  "automatic_fixes": 0,
+  "additional_review_or_model_calls": 0,
+  "second_review_opened": false,
+  "source_adopted": false,
+  "original_R1_reject_preserved": true,
+  "stopped_after_evidence_saved": true
+}

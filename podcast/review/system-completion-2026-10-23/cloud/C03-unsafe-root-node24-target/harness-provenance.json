@@ -1,0 +1,42 @@
+{
+  "schema": "c03-node24-target-harness/v1",
+  "at": "2026-10-23T12:12:44.811683Z",
+  "source_directory": "podcast/review/system-completion-2026-10-23/cloud/C03-unsafe-root-acceptance",
+  "original_run_sha256": "9b171011af41441dbac01d1111c10a803c4ac90564b556377c1d9abbffaa9c91",
+  "target_run_sha256": "b77a21b93d615b9c5d257fc8354f9f4fba08776d6429518975caf27d25b9dbe8",
+  "original_probe_sha256": "a862922ccc3d77c1f2b30313d0aba5515bba55a840ffff72e9a1577e969027fb",
+  "target_probe_sha256": "a862922ccc3d77c1f2b30313d0aba5515bba55a840ffff72e9a1577e969027fb",
+  "probe_bytes_identical": true,
+  "expected_head": "cfb7210d8f267a3bae36fba7ee050c1998826a33",
+  "expected_node": "v24.13.1",
+  "changes": [
+    {
+      "from": "BASE = \"88941b309ff3161d41cd8e31b8104f0bc083a9fa\"",
+      "to": "BASE = \"cfb7210d8f267a3bae36fba7ee050c1998826a33\""
+    },
+    {
+      "from": "before = [pin(path) for path in READONLY]",
+      "to": "actual_head_before = subprocess.check_output([\"git\", \"rev-parse\", \"HEAD\"], cwd=REPO, text=True).strip()\nif actual_head_before != BASE:\n    raise RuntimeError(\"TARGET_BASE_MISMATCH: \" + actual_head_before)\n\nbefore = [pin(path) for path in READONLY]"
+    },
+    {
+      "from": "node = shutil.which(\"node\")",
+      "to": "node = shutil.which(\"node\")\nif subprocess.check_output([node, \"--version\"], text=True).strip() != \"v24.13.1\":\n    raise RuntimeError(\"TARGET_NODE_VERSION_MISMATCH\")"
+    },
+    {
+      "from": "\"node22_actual\": subprocess.check_output([node, \"--version\"], text=True).strip(),",
+      "to": "\"node_target_actual\": subprocess.check_output([node, \"--version\"], text=True).strip(),"
+    },
+    {
+      "from": "\"node24_actual_from_readonly_prior_evidence\": \"v24.13.1\",",
+      "to": "\"node24_target_expected\": \"v24.13.1\","
+    },
+    {
+      "from": "\"node24_provenance\": \"C03-raw-transport-R1-pi-review.md; not rerun here\",",
+      "to": "\"node24_provenance\": \"actual target binary and this single current 12-path matrix\","
+    }
+  ],
+  "unchanged": "12 cases/asserts/counts/tripwires/seccomp/scoped filesystem/owned tmp/symlink helper/permission policy",
+  "matrix_runs_authorized": 1,
+  "source_mutations_allowed": false,
+  "directory_cap_bytes": 131072
+}

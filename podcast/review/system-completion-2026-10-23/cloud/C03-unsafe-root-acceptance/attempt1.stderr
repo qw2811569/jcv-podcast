@@ -1,0 +1,21 @@
+node:internal/modules/run_main:123
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+
+4 !== 6
+
+    at file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C03-unsafe-root-acceptance/probe.mjs:116:36
+    at run (file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C03-unsafe-root-acceptance/probe.mjs:97:3)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C03-unsafe-root-acceptance/probe.mjs:103:1 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: 4,
+  expected: 6,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v22.22.2

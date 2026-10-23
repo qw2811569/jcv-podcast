@@ -1,0 +1,117 @@
+{
+  "schema": "c06-r1-pi-evidence-inventory/v1",
+  "review_thread": "f1b7c9ec-ccff-4a62-9db9-221b0adce723",
+  "files": [
+    {
+      "path": "after-pins.json",
+      "bytes": 19130,
+      "sha256": "6e5118b5a6f7b290647ab6128b8c8dac6a5d154fa42d14969ea888b3c9e51662"
+    },
+    {
+      "path": "b1-consumer.mjs",
+      "bytes": 4961,
+      "sha256": "c13a4aaec7e1867e419f024b1f694359c8f672c494a2b47dc34a7e5f97dfcb59"
+    },
+    {
+      "path": "b1-original-source-manifest.json.gz",
+      "bytes": 10353,
+      "sha256": "300dbf6cbdff2a479fe037d581c7c1d4d319bb83f63f2648146b9ce91b75fbc6"
+    },
+    {
+      "path": "b1-result.json",
+      "bytes": 3771,
+      "sha256": "7c2200159189cdb5a37f0fde1b8b24cf1940742d58a3526a421b0e35b57dd2c1"
+    },
+    {
+      "path": "b1.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "b1.stderr",
+      "bytes": 817,
+      "sha256": "3080c19ba990b9516a986f4f1da4cd6509de1c149dc20cf7d437e103af0e99ad"
+    },
+    {
+      "path": "b1.stdout",
+      "bytes": 1149,
+      "sha256": "e09bf092136e6bb119906538dfde69a8412236862665cbd61f0658221a7a6a0c"
+    },
+    {
+      "path": "before-pins.json",
+      "bytes": 13530,
+      "sha256": "d70cd53573015cac9f5988844df14cf47bc0de0aa40ba0abcde13d370b27f04e"
+    },
+    {
+      "path": "builder-probe.mjs",
+      "bytes": 4601,
+      "sha256": "f9e3f717d277e1054ff2589207926b8c0637a2c922088848277b79802be9125b"
+    },
+    {
+      "path": "builder.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "builder.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "builder.stdout",
+      "bytes": 282,
+      "sha256": "263cb08e075f8867eb7708d87623d599a01f36657340e6e7ed370dedae59fa97"
+    },
+    {
+      "path": "commands.json",
+      "bytes": 1410,
+      "sha256": "0c0af688a0f1b5ad073a2fa51090fc9f2fb4bea49a649789b04deb57424e16a4"
+    },
+    {
+      "path": "fixture-seed.json",
+      "bytes": 46948,
+      "sha256": "5afbbb397df7fb230a043af7402a79c09ba76b77191afde10eae61397357dbf4"
+    },
+    {
+      "path": "probe-results.json",
+      "bytes": 3507,
+      "sha256": "c46ddc3e3cbc3a21d57ed9177748e05fe69e419ac6606a35bcf3591364246bf9"
+    },
+    {
+      "path": "probes.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "probes.mjs",
+      "bytes": 12006,
+      "sha256": "933db2dfce832280b2dc7fc09032f9d8f608adb671a0fd1eefd2acf8ea7cedaa"
+    },
+    {
+      "path": "probes.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "probes.stdout",
+      "bytes": 5935,
+      "sha256": "98e78ca344f9696b6883b6c0fe69058c9d8db8e0a04005e5c265c55b8127281c"
+    },
+    {
+      "path": "report.json",
+      "bytes": 6354,
+      "sha256": "dc1019fcd3ab10e9593e328d53d23a6e9eae132002309c42db8fa280bcbb329f"
+    },
+    {
+      "path": "report.md",
+      "bytes": 9189,
+      "sha256": "4e2d25ff9f85eaef6add1d418f4dc4d58e52304ac62229fc5aa1a3d5394bf118"
+    }
+  ],
+  "files_excluding_manifest_bytes": 143949,
+  "total_bytes_including_manifest": 147509,
+  "limit_bytes": 196608,
+  "verdict": "REJECT",
+  "stopped_after_material_red": true,
+  "note": "Inventory excludes own hash; source/raw locations and exact pins preserved in before/after. No further product probes after B1 RED."
+}

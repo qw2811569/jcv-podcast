@@ -1,0 +1,36 @@
+{
+  "at": "2026-10-23T11:45:39.045487Z",
+  "http": 200,
+  "cliId": "session_01F2FuA8tiJ6Ssfsa5Vph4yw",
+  "infraId": "cse_01F2FuA8tiJ6Ssfsa5Vph4yw",
+  "status": "active",
+  "workerStatus": "idle",
+  "environmentKind": "anthropic_cloud",
+  "lastEventAt": "2026-10-23T11:44:17.950302Z",
+  "requiresActionCount": 0,
+  "rateLimitStatus": "allowed",
+  "currentBranches": {
+    "": "claude/c08-b1-b3-web-session-cvehsm"
+  },
+  "contextUsage": {
+    "max_tokens": 1000000,
+    "used_tokens": 297990
+  },
+  "nativeIdConversionEvidence": {
+    "binary": "/home/chenkuichen/.local/share/claude/versions/2.1.309",
+    "function": "Wl / toInfraSessionId",
+    "functionByteOffset": 240925677,
+    "conversion": "if(!e.startsWith(\"session_\"))return e;return\"cse_\"+e.slice(8)",
+    "exportByteOffset": 266017897,
+    "export": "Wl as toInfraSessionId",
+    "getFunction": "EG",
+    "getFunctionByteOffset": 243341560,
+    "envelopeFunction": "Nzt",
+    "envelopeFunctionByteOffset": 243337388,
+    "envelope": "response_shape ?? session; flat allowed only if id matches exact infraId",
+    "headersFunction": "Bzt/kx",
+    "headersFunctionByteOffset": 243341261,
+    "requestCount": 1,
+    "identityMatched": true
+  }
+}

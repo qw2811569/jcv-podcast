@@ -1,0 +1,50 @@
+{
+  "schema": "c08-owner-approved-extra-root-decision/v1",
+  "decision": "REJECT",
+  "source_accepted": false,
+  "source_applied_to_main": false,
+  "source_applied_to_integration": false,
+  "native_session": "session_01F2FuA8tiJ6Ssfsa5Vph4yw",
+  "native_commit": "11e0117c149ac22b73984b2d023445261d4aca86",
+  "parent": "d91390529862a7a1cafe893c1c977aa6738c46d0",
+  "native_diff_bytes": 206890,
+  "native_diff_sha256": "4233868903d4c9242c63cb14edf303633ee45bedd8104ac9a79bb194c646acec",
+  "pi_thread": "52d1fe01-207c-4d96-b44d-65571a3e72a4",
+  "support": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-B1-B3-owner-approved-pi-review/report.md",
+      "bytes": 7898,
+      "sha256": "14b6b9b28316c65db0b2060d2bf9a9a5694a0354c28044d1d6993b2b301040e2"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-B1-B3-owner-approved-pi-review/report.json",
+      "bytes": 3969,
+      "sha256": "4611b0a12538729dbb36baa90316ca4d1d7fbcae65680671e1a771fbea985c10"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-B1-B3-owner-approved-pi-review/native-pi-envelope.json",
+      "bytes": 1154,
+      "sha256": "c5b3e936055c7b4c061f431c044cd20b3a3d20ef49cc5666f94d7c51c909e052"
+    }
+  ],
+  "material_blockers": [
+    {
+      "id": "H1",
+      "behavior": "SIGKILL-after-reservation then legitimate research/writing brief update: original packet STALE_PACKET, new packet REJECTED_PACKET_MISMATCH; historical revision cannot resume.",
+      "minimum_completion": "Resume the exact winner reservation with its bound historical context while current mutable research/brief advances, retaining guard, transaction, recording and cap checks.",
+      "evidence": "C08-B1-B3-owner-approved-pi-review/historical-resume.mjs"
+    }
+  ],
+  "verified_narrow": [
+    "Node24 isolated author123/123 and helpers33/33",
+    "Original three cap/derived attacks all rejected",
+    "Unchanged-source SIGKILL resume control succeeds"
+  ],
+  "further_automatic_implementation_rounds": 0,
+  "further_automatic_review_rounds": 0,
+  "original_R1_reject_preserved": true,
+  "I1_I2_not_reset": true,
+  "C14_final_freeze_unlocked": false,
+  "account_setup": "OWNER_NOT_DONE_OR_UNCERTAIN",
+  "formal": false
+}

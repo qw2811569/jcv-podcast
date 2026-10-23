@@ -1,0 +1,19 @@
+{
+  "at": "2026-10-23T11:49:45.467014Z",
+  "command": [
+    "git",
+    "fetch",
+    "--no-tags",
+    "--no-write-fetch-head",
+    "--recurse-submodules=no",
+    "origin",
+    "refs/heads/claude/c08-b1-b3-web-session-cvehsm:refs/remotes/origin/claude/c08-b1-b3-web-session-cvehsm"
+  ],
+  "exit_code": 0,
+  "stdout_bytes": 0,
+  "stderr_bytes": 593,
+  "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "stderr_sha256": "060738535557532ab2241d9c1f23b72b392bec059c35c78ce68cdcc37f625982",
+  "stdout": "podcast/review/system-completion-2026-10-23/cloud/C08-B1-B3-owner-approved/fetch-20261023T114945467014Z.stdout",
+  "stderr": "podcast/review/system-completion-2026-10-23/cloud/C08-B1-B3-owner-approved/fetch-20261023T114945467014Z.stderr"
+}

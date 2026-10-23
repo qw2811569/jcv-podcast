@@ -1,0 +1,19 @@
+{
+  "schema": "native-claude-cloud-dispatch/v1",
+  "ticket": "C08-B1-B3-owner-approved",
+  "status": "SUBMITTED",
+  "base": "d91390529862a7a1cafe893c1c977aa6738c46d0",
+  "base_ref": "claude/c08-u27-web-normal-r1-mqyysy",
+  "implementation_calls": 1,
+  "independent_reviews_allowed": 1,
+  "automatic_corrections_allowed": 0,
+  "owner_reply": "核准這一次窄票",
+  "prompt_sha256": "178babc4942202be8e30f6831f4d2a4aee8262f02b7b5fea2276d63d2fa90fac",
+  "at": "2026-10-23T11:23:44.373630+00:00",
+  "entrypoint": "existing native Claude Cloud --cloud; no local --print",
+  "formal": false,
+  "session_id": "session_01F2FuA8tiJ6Ssfsa5Vph4yw",
+  "url": "https://claude.ai/code/session_01F2FuA8tiJ6Ssfsa5Vph4yw",
+  "submission_exit": 0,
+  "accepted": false
+}

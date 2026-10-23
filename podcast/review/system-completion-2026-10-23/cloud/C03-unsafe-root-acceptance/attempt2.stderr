@@ -1,0 +1,16 @@
+node:fs:1879
+    throw new ERR_ACCESS_DENIED('fs.symlink API requires full fs.read and fs.write permissions.');
+          ^
+
+Error [ERR_ACCESS_DENIED]: fs.symlink API requires full fs.read and fs.write permissions.
+    at Object.symlinkSync (node:fs:1879:11)
+    at file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C03-unsafe-root-acceptance/probe.mjs:119:57
+    at run (file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C03-unsafe-root-acceptance/probe.mjs:90:25)
+    at file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C03-unsafe-root-acceptance/probe.mjs:118:7
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  code: 'ERR_ACCESS_DENIED',
+  permission: '',
+  resource: ''
+}
+
+Node.js v22.22.2

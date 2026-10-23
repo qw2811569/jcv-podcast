@@ -1,0 +1,24 @@
+{
+  "at": "2026-10-23T12:10:59.367817Z",
+  "task_id": "task_e_6adb4caefbe4832399df9da373c9c0ff",
+  "source_head": "cfb7210d8f267a3bae36fba7ee050c1998826a33",
+  "command": [
+    "codex",
+    "cloud",
+    "status",
+    "task_e_6adb4caefbe4832399df9da373c9c0ff"
+  ],
+  "native_status": "READY",
+  "native_exit_code": null,
+  "observer_exit_code": 1,
+  "observer_metadata_error": "post-command status regex failed with unbalanced parenthesis; raw stdout/stderr were already persisted; native exit code was not persisted before failure",
+  "recovery": "offline JSON completion from the sole original status stdout/stderr; no status retry",
+  "stdout": "podcast/review/system-completion-2026-10-23/cloud/C04-C05-event-runtime-core/observer-status-20261023T121027373219Z.stdout",
+  "stderr": "podcast/review/system-completion-2026-10-23/cloud/C04-C05-event-runtime-core/observer-status-20261023T121027373219Z.stderr",
+  "stdout_bytes": 93,
+  "stderr_bytes": 0,
+  "stdout_sha256": "548b13e7b69a7f37842ae590a59ba14390e49d388cfa619afe51403af28fc8ed",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "applied": false,
+  "accepted": false
+}

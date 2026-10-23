@@ -1,0 +1,2 @@
+BASELINE {"root":"/tmp/cowork-brief-fri-f4PbCQ/docs/self-media/podcast","forecastExists":false,"calls":5,"check":{"ok":true,"errors":[],"inputCount":26,"relativePath":"ep52/cowork/brief.research.json"}}
+DELETED_CALL_REBUILT {"check":{"ok":true,"errors":[],"inputCount":26,"relativePath":"ep52/cowork/brief.research.json"},"generated":{"role":"previous_review_context_generated","path":"review/ep52-recording-2026-09-04/prior-debt.generated.md","sha256":"b974e11dcefa857e26e40d1986e31b2e3e38c4c4fdd7103dfbc01fb167c513b8","bytes":4775,"producer_lane":"none"}}
