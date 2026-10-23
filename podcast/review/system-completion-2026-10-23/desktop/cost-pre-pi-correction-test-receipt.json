@@ -1,0 +1,89 @@
+{
+  "schema": "p3-C07-cost-test-receipt/v1",
+  "status": "PASS_LOCAL_CLI_RECEIPT_PROJECTION_NOT_NATIVE_USAGE",
+  "createdAt": "2026-10-23T12:55:26.978793+08:00",
+  "base": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+  "worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+  "observedHead": "f45927330d1322c8ed2171130e67f6b97c6d4584",
+  "sources": [
+    {
+      "path": "podcast/tools/report-podcast-production-cost.mjs",
+      "sha256": "cbb4a18a17fcf53da7e74c4c419b3722d3e2ad304cd1299dbfab6b42d61d08b3"
+    },
+    {
+      "path": "podcast/tools/lib/production-cost-evidence.mjs",
+      "sha256": "7b8138fbea69af0aa0bfbcbe9913d98f7d2a81f9c08b8992b90719c416671f2c"
+    },
+    {
+      "path": "podcast/tools/report-podcast-production-cost.test.mjs",
+      "sha256": "0a05d243dc68bde43df95b20de0ac103f18ac46d3e6ec7d644a15b1c1d1cf17f"
+    }
+  ],
+  "finalTest": {
+    "command": [
+      "node",
+      "--test",
+      "podcast/tools/report-podcast-production-cost.test.mjs",
+      "podcast/tools/research-card-boundary.test.mjs",
+      "podcast/tools/lib/research-card-full-import.test.mjs"
+    ],
+    "exitCode": 0,
+    "toolOutputChunk": "07e49c",
+    "console": "cost-tests-console.txt",
+    "consoleSource": "exact copy of actual exec_command output; not a second test run",
+    "consoleSha256": "dba17e0d4b031294f5d97f140fa81ffd978c3b9ec86d594854d0412ab56d1a7e",
+    "pass": 21,
+    "fail": 0,
+    "skip": 0,
+    "directCostCases": 11,
+    "directExistingBoundaryCases": 10
+  },
+  "cliReadback": [
+    {
+      "command": [
+        "node",
+        "podcast/tools/report-podcast-production-cost.mjs",
+        "ep65"
+      ],
+      "exitCode": 0,
+      "stdout": "cost-cli-ep65.json",
+      "stdoutSha256": "4b01e2d4956e9385069b3fb66c86eb9b8d4e20be26d75c8470ef4c0b9d10fd27",
+      "summary": {
+        "known_cost_usd": null,
+        "total_cost_usd": null,
+        "incomplete_usage_lanes": [
+          "author",
+          "delivery",
+          "cards",
+          "research_mainline",
+          "app_B"
+        ]
+      }
+    },
+    {
+      "command": [
+        "node",
+        "podcast/tools/report-podcast-production-cost.mjs",
+        "ep66"
+      ],
+      "exitCode": 0,
+      "stdout": "cost-cli-ep66.json",
+      "stdoutSha256": "31dbba342f02f4cf46edd974f59bde5c997df33a2470fb7c3c82ad3e837c9a4e",
+      "summary": {
+        "known_cost_usd": null,
+        "total_cost_usd": null,
+        "incomplete_usage_lanes": [
+          "author",
+          "delivery",
+          "cards",
+          "research_mainline"
+        ]
+      }
+    }
+  ],
+  "nativeUsageVerified": false,
+  "formalOperated": false,
+  "modelsCalled": false,
+  "marketApiCalled": false,
+  "gitAddOrCommit": false
+}

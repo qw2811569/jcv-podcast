@@ -1,0 +1,33 @@
+✔ import keeps the exact immutable originals and allows only additive shared evidence (31.543854ms)
+✔ import rejects changed pixels, archived originals and global QA relaxation (16.407803ms)
+✔ render audit extensions cannot rewrite their historical order or source SHA (12.919199ms)
+✔ remaining calls are additional costs, inherited attempts are not new model calls, gaps remain unknown (19.368876ms)
+✔ import attempts must equal the exact research receipt before full latest exists (11.505129ms)
+✔ reports known calls without calling missing historical usage zero (11.307834ms)
+✔ real CLI projects all available lanes with receipt hashes and separated time bases (84.529896ms)
+✔ real CLI missing B retains unknown usage and exact next evidence without inventing zero (72.528892ms)
+✔ real CLI preserves usable lanes when JSON, shape and numbers are partly damaged (72.216642ms)
+✔ partial rerun reads cumulative histories once, retains real repeated invocations and unknown prior work (138.005212ms)
+✔ Pi C07: real CLI preserves known costs but rejects middle and tail attempt gaps without deleting real calls (272.849873ms)
+✔ Pi C07: real CLI exempts only verified inherited attempt prefix and still detects a new scoped gap (138.005029ms)
+✔ Pi C07: real CLI groups B by episode subject and preserves conflicting revision submission observations (155.881909ms)
+✔ Pi C07: real CLI retains a valid four-second mainline attempt when scheduler runs has wrong shape (80.710192ms)
+✔ wrong episode and unsafe receipt references cannot enter known cost; CLI argument errors remain failures (196.810066ms)
+✔ receipt-only reporting rejects symlinks and keeps invalid app timing and absent mainline unknown (76.360003ms)
+✔ missing episode and malformed episode fail honestly (7.441046ms)
+✔ pre-telemetry attempts stay explicitly unmeasured (4.582177ms)
+✔ a migrated history containing only attempt two cannot erase attempt one (4.158581ms)
+✔ in-flight children and launch failures are not charged as completed calls (2.991377ms)
+✔ scope owner without latest remains an unknown cost lane (15.788421ms)
+✔ unverified inherited attempts cannot erase a cost history gap (2.618205ms)
+✔ unknown RUNNING legacy state cannot be reclassified as an unspent source wait (2.99026ms)
+✔ optional author research seal refuses old research event after writing phase (2.827958ms)
+✔ verified unspent legacy history is counted once and preserves its original attempt ceiling (8.026425ms)
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1469.998694

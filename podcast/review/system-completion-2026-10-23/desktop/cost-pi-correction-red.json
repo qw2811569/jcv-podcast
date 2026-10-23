@@ -1,0 +1,40 @@
+{
+  "at": "2026-10-23T05:10:03.904050+00:00",
+  "argv": [
+    "node",
+    "--test",
+    "--test-name-pattern=Pi C07",
+    "podcast/tools/report-podcast-production-cost.test.mjs"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+  "exit": 1,
+  "sources": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.mjs",
+      "bytes": 11959,
+      "sha256": "cbb4a18a17fcf53da7e74c4c419b3722d3e2ad304cd1299dbfab6b42d61d08b3"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/lib/production-cost-evidence.mjs",
+      "bytes": 13144,
+      "sha256": "7b8138fbea69af0aa0bfbcbe9913d98f7d2a81f9c08b8992b90719c416671f2c"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.test.mjs",
+      "bytes": 23434,
+      "sha256": "05af3a91be236d32b49f5c778dd779fa772750085358eb9b519ca3bd3e548575"
+    }
+  ],
+  "stdout": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/cost-pi-correction-red.stdout",
+    "bytes": 4307,
+    "sha256": "0583eeef9bdc3d196c1df38e4e5f45c922510f6babf6ba7e63df95564bbdbe29"
+  },
+  "stderr": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/cost-pi-correction-red.stderr",
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "models_called": false,
+  "formal": false
+}

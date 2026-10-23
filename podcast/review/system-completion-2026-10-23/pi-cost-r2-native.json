@@ -1,0 +1,13 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "## ACCEPT_NARROW\n\n僅接受指定 SHA 的 **C07 CLI 資料投影修正**；原版 REJECT 保留。\n\n- 三份程式／測試 SHA 與指定值一致；`cost-test-receipt.json` SHA 亦一致。\n- 獨立重跑原三例＋一個正向例，均 exit 0，fixture 前後 SHA 不變：\n  1. history **1、3／attempts=3**：`known_cost_usd=0.4`、`total_cost_usd=null`，明列缺 attempt 2。\n  2. 同 episode／subject：聚合成一組，保留兩份 observations，標記 `APP_SUBJECT_IDENTITY_CONFLICT`。\n  3. 壞 runs：仍保留合法 **1 attempt／4000 ms**，partial issue 不消失；未知成本、native calls、wall／等待時間仍為 `null`。\n  4. 正向：SHA 核實的 inherited prefix 正確豁免；同輪多呼叫與 repair 重用編號不被去重；不同 revision subject 各自保留，candidate 複本只增加 observation。\n\n**直接核實契約：**\n- attempt／繼承：`run-podcast-delivery-job.mjs:400–404,490–492,542`、`run-podcast-card-job.mjs:1770–1781`、`lib/research-card-full-import.mjs:50–59`。\n- app identity：`ep65-app-intake.py:242–251,321–330`、`ep65-app-receive.mjs:60–62,108–116`、目前 `ep65-flow.mjs:175–180,222–236`。\n- 主線持久 attempt：`lib/research-mainline-job.mjs:664–665,751–766`；`:811` 確認平行執行。\n\n**回執差異：** 目前 `ep65-flow.mjs` SHA 已不同於 receipt 所列版本；上述判斷依目前實檔，不沿用舊行號或 SHA 背書。\n\n未改碼、未重跑 suite／CI、未呼叫模型。此結論不升格為 native 計費、desktop 或 formal 驗收；25/25 僅為既有回執記載，不作完整覆蓋宣稱。"
+    }
+  ],
+  "structuredContent": {
+    "threadId": "013ef8fc-9a75-4940-a1fb-40e5fefc100b",
+    "content": "## ACCEPT_NARROW\n\n僅接受指定 SHA 的 **C07 CLI 資料投影修正**；原版 REJECT 保留。\n\n- 三份程式／測試 SHA 與指定值一致；`cost-test-receipt.json` SHA 亦一致。\n- 獨立重跑原三例＋一個正向例，均 exit 0，fixture 前後 SHA 不變：\n  1. history **1、3／attempts=3**：`known_cost_usd=0.4`、`total_cost_usd=null`，明列缺 attempt 2。\n  2. 同 episode／subject：聚合成一組，保留兩份 observations，標記 `APP_SUBJECT_IDENTITY_CONFLICT`。\n  3. 壞 runs：仍保留合法 **1 attempt／4000 ms**，partial issue 不消失；未知成本、native calls、wall／等待時間仍為 `null`。\n  4. 正向：SHA 核實的 inherited prefix 正確豁免；同輪多呼叫與 repair 重用編號不被去重；不同 revision subject 各自保留，candidate 複本只增加 observation。\n\n**直接核實契約：**\n- attempt／繼承：`run-podcast-delivery-job.mjs:400–404,490–492,542`、`run-podcast-card-job.mjs:1770–1781`、`lib/research-card-full-import.mjs:50–59`。\n- app identity：`ep65-app-intake.py:242–251,321–330`、`ep65-app-receive.mjs:60–62,108–116`、目前 `ep65-flow.mjs:175–180,222–236`。\n- 主線持久 attempt：`lib/research-mainline-job.mjs:664–665,751–766`；`:811` 確認平行執行。\n\n**回執差異：** 目前 `ep65-flow.mjs` SHA 已不同於 receipt 所列版本；上述判斷依目前實檔，不沿用舊行號或 SHA 背書。\n\n未改碼、未重跑 suite／CI、未呼叫模型。此結論不升格為 native 計費、desktop 或 formal 驗收；25/25 僅為既有回執記載，不作完整覆蓋宣稱。"
+  },
+  "isError": false
+}

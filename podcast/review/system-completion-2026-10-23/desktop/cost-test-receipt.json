@@ -1,0 +1,365 @@
+{
+  "schema": "p3-C07-cost-test-receipt/v2",
+  "status": "CORRECTED_LOCAL_CLI_PASS_PENDING_PI_REVIEW",
+  "createdAt": "2026-10-23T05:13:17.508848+00:00",
+  "base": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+  "worktree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+  "observedHead": "67f95b2ab7f4fff30b12a3a1e7ad0ee08b64b76e",
+  "correctionRoundsUsed": 1,
+  "sources": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.mjs",
+      "bytes": 13568,
+      "sha256": "006192dd9819b858e37c533ff7997de8c8829a5f4b34fc3a87c717408108e7df"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/lib/production-cost-evidence.mjs",
+      "bytes": 14193,
+      "sha256": "f8a490145c75068bb597464bec8658c79c403a9c92310227b5593a1d9c0c85c4"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.test.mjs",
+      "bytes": 23434,
+      "sha256": "05af3a91be236d32b49f5c778dd779fa772750085358eb9b519ca3bd3e548575"
+    }
+  ],
+  "piRejection": {
+    "threadId": "013ef8fc-9a75-4940-a1fb-40e5fefc100b",
+    "source": {
+      "path": "/home/chenkuichen/app/jcv-podcast/podcast/review/system-completion-2026-10-23/pi-cost-native.json",
+      "bytes": 2614,
+      "sha256": "13b8e298ef9f0bd56af3356ff4fec3e89c9fff8cd7edaf2a1e300ae57f05e1ab"
+    },
+    "preservedOriginal": {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/cost-pi-rejection.json",
+      "bytes": 2614,
+      "sha256": "13b8e298ef9f0bd56af3356ff4fec3e89c9fff8cd7edaf2a1e300ae57f05e1ab"
+    }
+  },
+  "priorRejectedImplementationReceipt": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/cost-pre-pi-correction-test-receipt.json",
+    "bytes": 2713,
+    "sha256": "82ae108ea12466479259806d923d95b90d614204518d7fe8ae65aa3558600abf"
+  },
+  "redTest": {
+    "at": "2026-10-23T05:10:03.904050+00:00",
+    "argv": [
+      "node",
+      "--test",
+      "--test-name-pattern=Pi C07",
+      "podcast/tools/report-podcast-production-cost.test.mjs"
+    ],
+    "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+    "exit": 1,
+    "sources": [
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.mjs",
+        "bytes": 11959,
+        "sha256": "cbb4a18a17fcf53da7e74c4c419b3722d3e2ad304cd1299dbfab6b42d61d08b3"
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/lib/production-cost-evidence.mjs",
+        "bytes": 13144,
+        "sha256": "7b8138fbea69af0aa0bfbcbe9913d98f7d2a81f9c08b8992b90719c416671f2c"
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.test.mjs",
+        "bytes": 23434,
+        "sha256": "05af3a91be236d32b49f5c778dd779fa772750085358eb9b519ca3bd3e548575"
+      }
+    ],
+    "stdout": {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/cost-pi-correction-red.stdout",
+      "bytes": 4307,
+      "sha256": "0583eeef9bdc3d196c1df38e4e5f45c922510f6babf6ba7e63df95564bbdbe29"
+    },
+    "stderr": {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/cost-pi-correction-red.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "models_called": false,
+    "formal": false,
+    "pass": 0,
+    "fail": 4,
+    "scope": "Four new Pi-specific CLI cases; inheritance metadata absence is distinguished in report"
+  },
+  "finalTest": {
+    "at": "2026-10-23T05:11:09.735187+00:00",
+    "argv": [
+      "node",
+      "--test",
+      "podcast/tools/report-podcast-production-cost.test.mjs",
+      "podcast/tools/research-card-boundary.test.mjs",
+      "podcast/tools/lib/research-card-full-import.test.mjs"
+    ],
+    "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+    "exit": 0,
+    "sources": [
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.mjs",
+        "bytes": 13568,
+        "sha256": "006192dd9819b858e37c533ff7997de8c8829a5f4b34fc3a87c717408108e7df"
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/lib/production-cost-evidence.mjs",
+        "bytes": 14193,
+        "sha256": "f8a490145c75068bb597464bec8658c79c403a9c92310227b5593a1d9c0c85c4"
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.test.mjs",
+        "bytes": 23434,
+        "sha256": "05af3a91be236d32b49f5c778dd779fa772750085358eb9b519ca3bd3e548575"
+      }
+    ],
+    "stdout": {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/cost-pi-correction-green.stdout",
+      "bytes": 2625,
+      "sha256": "f778f20d4c9d56766bbac8d45db3d68998afd336421fc610a43b574a4f8841c3"
+    },
+    "stderr": {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/cost-pi-correction-green.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "models_called": false,
+    "formal": false,
+    "toolOutputChunk": "2c8578",
+    "pass": 25,
+    "fail": 0,
+    "skip": 0,
+    "directCostCases": 15,
+    "directExistingBoundaryCases": 10,
+    "consoleSource": "actual subprocess stdout captured unchanged, not a second run"
+  },
+  "cliCounterexamples": {
+    "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/cost-pi-correction-cli-receipt.json",
+    "bytes": 28627,
+    "sha256": "2cf4b03b42141183e7e1a2b1be2f1f8725b147b9b11e20dba4cb1bbb749abc43"
+  },
+  "cliReadback": [
+    {
+      "command": [
+        "node",
+        "podcast/tools/report-podcast-production-cost.mjs",
+        "ep65"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/cost-cli-ep65.json",
+        "bytes": 16493,
+        "sha256": "452e2d261dcc61088fb98eb4fa32af90330e3b76fd9836f7a2bffbb60145ea77"
+      },
+      "summary": {
+        "known_cost_usd": null,
+        "total_cost_usd": null,
+        "incomplete_usage_lanes": [
+          "author",
+          "delivery",
+          "cards",
+          "research_mainline",
+          "app_B"
+        ]
+      }
+    },
+    {
+      "command": [
+        "node",
+        "podcast/tools/report-podcast-production-cost.mjs",
+        "ep66"
+      ],
+      "exitCode": 0,
+      "stdout": {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/desktop/cost-cli-ep66.json",
+        "bytes": 15237,
+        "sha256": "00336f9a2522e763d247a9cde249a285bbd246f99656a44f0ea519289ec73ba1"
+      },
+      "summary": {
+        "known_cost_usd": null,
+        "total_cost_usd": null,
+        "incomplete_usage_lanes": [
+          "author",
+          "delivery",
+          "cards",
+          "research_mainline"
+        ]
+      }
+    }
+  ],
+  "producerConsumerContracts": [
+    {
+      "source": {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/run-podcast-delivery-job.mjs",
+        "bytes": 82412,
+        "sha256": "e5d2ccda40de6ffd24335336f28bf8c48ea98950c98120163197ea70aa39a578"
+      },
+      "ranges": [
+        {
+          "start": 398,
+          "end": 405,
+          "meaning": "Code repair may reset budget attempts while keeping cumulative model usage history"
+        },
+        {
+          "start": 490,
+          "end": 493,
+          "meaning": "Each model reviewer appends a distinct history row for the round"
+        },
+        {
+          "start": 542,
+          "end": 545,
+          "meaning": "Round increments attempt once, not once per reviewer"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/run-podcast-author-job.mjs",
+        "bytes": 85357,
+        "sha256": "20356d2b5cabce5cc6108587c9e77a09a0aedec2c217f245577eef71390bd57f"
+      },
+      "ranges": [
+        {
+          "start": 706,
+          "end": 718,
+          "meaning": "Attempts increment across windows/resume while preserving cumulative history"
+        },
+        {
+          "start": 949,
+          "end": 958,
+          "meaning": "Persist actual launcher usage per phase"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/run-podcast-card-job.mjs",
+        "bytes": 279867,
+        "sha256": "24f123a58faa79aa12352abc65b8d6a6cf45dc6e98c825b3b185d71a6e033520"
+      },
+      "ranges": [
+        {
+          "start": 1766,
+          "end": 1782,
+          "meaning": "Exact imported/inherited attempt prefixes and source references"
+        },
+        {
+          "start": 2044,
+          "end": 2048,
+          "meaning": "Multiple distinct model steps retain attempt labels"
+        },
+        {
+          "start": 3126,
+          "end": 3130,
+          "meaning": "Not-started launch failure may restore previous attempt budget"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-app-intake.py",
+        "bytes": 21923,
+        "sha256": "c8f2b51a1f5aebd9f85fb4147b6b0d4932fe4a9f767333a4ba65f7401405814a"
+      },
+      "ranges": [
+        {
+          "start": 242,
+          "end": 251,
+          "meaning": "Subject identity includes episode/candidate/revision/package/skill/parent/files, separate submission SHA"
+        },
+        {
+          "start": 321,
+          "end": 331,
+          "meaning": "Frozen receive slot and revision lineage conflict checks"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-app-receive.mjs",
+        "bytes": 9339,
+        "sha256": "360d5b1b0e63e725f788e1ece881fa74a0c3e5d97eeea64f501c089382d9f00c"
+      },
+      "ranges": [
+        {
+          "start": 60,
+          "end": 61,
+          "meaning": "Same identity includes revision"
+        },
+        {
+          "start": 107,
+          "end": 116,
+          "meaning": "Read back intake subject, package, skill and source receipt"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/ep65-flow.mjs",
+        "bytes": 88623,
+        "sha256": "df24e6081ab7c96b20212c13f702d4dd4ec4161d962ae2e4221ef78e779a2afe"
+      },
+      "ranges": [
+        {
+          "start": 160,
+          "end": 165,
+          "meaning": "Candidate subject binds identity and consumer recomputes it"
+        },
+        {
+          "start": 210,
+          "end": 221,
+          "meaning": "Original submission SHA and revision parent checks"
+        }
+      ]
+    },
+    {
+      "source": {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/lib/research-mainline-job.mjs",
+        "bytes": 57195,
+        "sha256": "d587efd419e7a0114a6cee1b251ce08fc6f1b3c1d400deeab56a80575e49cdce"
+      },
+      "ranges": [
+        {
+          "start": 664,
+          "end": 665,
+          "meaning": "Runs are scheduler observations"
+        },
+        {
+          "start": 750,
+          "end": 767,
+          "meaning": "Attempt start is durable before model and finish is stored separately"
+        },
+        {
+          "start": 811,
+          "end": 811,
+          "meaning": "Memo stages run concurrently"
+        }
+      ]
+    }
+  ],
+  "graph": {
+    "project": "jcv-podcast-temp-review",
+    "generation": "2026-10-07T03:37:38Z",
+    "status": "tools excluded/not tracked; direct source fallback performed"
+  },
+  "nativeUsageVerified": false,
+  "formalOperated": false,
+  "modelsCalled": false,
+  "marketApiCalled": false,
+  "gitAddOrCommit": false,
+  "remainingGate": "Root submits exactly these source SHA to independent Pi review. Local test pass does not replace it.",
+  "diffCheck": {
+    "argv": [
+      "git",
+      "diff",
+      "--check",
+      "--",
+      "podcast/tools/report-podcast-production-cost.mjs",
+      "podcast/tools/lib/production-cost-evidence.mjs",
+      "podcast/tools/report-podcast-production-cost.test.mjs"
+    ],
+    "exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  "O1_O2_reports_unchanged_after_C07_correction": true
+}

@@ -1,0 +1,29 @@
+✔ import keeps the exact immutable originals and allows only additive shared evidence (30.752983ms)
+✔ import rejects changed pixels, archived originals and global QA relaxation (16.935522ms)
+✔ render audit extensions cannot rewrite their historical order or source SHA (12.649046ms)
+✔ remaining calls are additional costs, inherited attempts are not new model calls, gaps remain unknown (19.547756ms)
+✔ import attempts must equal the exact research receipt before full latest exists (14.25298ms)
+✔ reports known calls without calling missing historical usage zero (15.739881ms)
+✔ real CLI projects all available lanes with receipt hashes and separated time bases (87.933277ms)
+✔ real CLI missing B retains unknown usage and exact next evidence without inventing zero (77.97277ms)
+✔ real CLI preserves usable lanes when JSON, shape and numbers are partly damaged (78.583177ms)
+✔ partial rerun reads cumulative histories once, retains real repeated invocations and unknown prior work (149.865639ms)
+✔ wrong episode and unsafe receipt references cannot enter known cost; CLI argument errors remain failures (200.40653ms)
+✔ receipt-only reporting rejects symlinks and keeps invalid app timing and absent mainline unknown (72.434842ms)
+✔ missing episode and malformed episode fail honestly (3.456637ms)
+✔ pre-telemetry attempts stay explicitly unmeasured (1.902834ms)
+✔ a migrated history containing only attempt two cannot erase attempt one (2.449831ms)
+✔ in-flight children and launch failures are not charged as completed calls (1.955768ms)
+✔ scope owner without latest remains an unknown cost lane (19.745253ms)
+✔ unverified inherited attempts cannot erase a cost history gap (3.314355ms)
+✔ unknown RUNNING legacy state cannot be reclassified as an unspent source wait (4.761533ms)
+✔ optional author research seal refuses old research event after writing phase (3.889421ms)
+✔ verified unspent legacy history is counted once and preserves its original attempt ceiling (10.046951ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 830.410797

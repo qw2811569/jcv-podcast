@@ -1,0 +1,472 @@
+{
+  "schema_version": "podcast-production-cost/v1",
+  "coverage_version": 2,
+  "episode": "ep66",
+  "note": "已記錄的模型觀測時間總和不是 pipeline wall-time；provider 模型時間、parent attempt 時間、app 傳輸、等待各自列示。主線 state 與 app intake 未保存原生 usage，未知費用不記零；不把平行時間相加當交件時間。",
+  "lanes": {
+    "author": {
+      "applicable": true,
+      "status": "NO_RECEIPT",
+      "sources": [
+        {
+          "path": "data/author-jobs/ep66/latest.json",
+          "sha256": null,
+          "bytes": null,
+          "status": "MISSING"
+        }
+      ],
+      "issues": [],
+      "calls": [],
+      "attempt_coverage": {
+        "declared_attempts": 0,
+        "verified_inherited_attempts": 0,
+        "observed_attempt_numbers": [],
+        "missing_attempt_ranges": [],
+        "basis": "budget_attempt_presence_not_history_row_count_or_native_calls",
+        "evidence": {
+          "declared_attempts": {
+            "path": "data/author-jobs/ep66/latest.json",
+            "sha256": null,
+            "bytes": null,
+            "json_pointer": "/attempt"
+          },
+          "history": {
+            "path": "data/author-jobs/ep66/latest.json",
+            "sha256": null,
+            "bytes": null,
+            "json_pointer": "/model_usage_history"
+          },
+          "inherited_attempts": {
+            "path": "data/author-jobs/ep66/latest.json",
+            "sha256": null,
+            "bytes": null,
+            "json_pointer": "/inherited_attempts"
+          }
+        }
+      },
+      "legacy_unmeasured": false,
+      "in_flight_unmeasured": false,
+      "usage_complete": false,
+      "model_call_count_status": "PARTIAL_OR_UNKNOWN",
+      "timing": {
+        "latest_receipt_interval": {
+          "started_at": null,
+          "finished_at": null,
+          "duration_ms": null,
+          "evidence": {
+            "started_at": {
+              "path": "data/author-jobs/ep66/latest.json",
+              "sha256": null,
+              "bytes": null,
+              "json_pointer": "/started_at"
+            },
+            "finished_at": {
+              "path": "data/author-jobs/ep66/latest.json",
+              "sha256": null,
+              "bytes": null,
+              "json_pointer": "/finished_at"
+            }
+          }
+        },
+        "observed_at": null,
+        "observed_at_evidence": {
+          "path": "data/author-jobs/ep66/latest.json",
+          "sha256": null,
+          "bytes": null,
+          "json_pointer": "/updated_at"
+        },
+        "waiting": {
+          "status": "NOT_RECORDED",
+          "producer_status": null,
+          "next_action": null,
+          "duration_ms": null,
+          "evidence": {
+            "path": "data/author-jobs/ep66/latest.json",
+            "sha256": null,
+            "bytes": null,
+            "json_pointer": "/status"
+          },
+          "next_evidence": "缺等待起訖事件；updated_at 只是觀測時間，不用現在減它推算等待。"
+        },
+        "pipeline_wall_duration_ms": null,
+        "native_app_model_duration_ms": null
+      },
+      "gaps": [
+        {
+          "code": "JOB_RECEIPT_MISSING",
+          "path": "data/author-jobs/ep66/latest.json",
+          "sha256": null,
+          "bytes": null,
+          "json_pointer": "",
+          "next_evidence": "取得此 lane 的原 producer latest.json；缺件不當成零成本。"
+        }
+      ],
+      "started_model_calls": 0,
+      "missing_usage_calls": 0,
+      "known_model_duration_ms": 0,
+      "known_provider_model_duration_ms": 0,
+      "known_parent_model_attempt_duration_ms": 0,
+      "duration_missing_calls": 0,
+      "known_cost_usd": null
+    },
+    "delivery": {
+      "applicable": true,
+      "status": "NO_RECEIPT",
+      "sources": [
+        {
+          "path": "data/delivery-jobs/ep66/latest.json",
+          "sha256": null,
+          "bytes": null,
+          "status": "MISSING"
+        }
+      ],
+      "issues": [],
+      "calls": [],
+      "attempt_coverage": {
+        "declared_attempts": 0,
+        "verified_inherited_attempts": 0,
+        "observed_attempt_numbers": [],
+        "missing_attempt_ranges": [],
+        "basis": "budget_attempt_presence_not_history_row_count_or_native_calls",
+        "evidence": {
+          "declared_attempts": {
+            "path": "data/delivery-jobs/ep66/latest.json",
+            "sha256": null,
+            "bytes": null,
+            "json_pointer": "/attempt"
+          },
+          "history": {
+            "path": "data/delivery-jobs/ep66/latest.json",
+            "sha256": null,
+            "bytes": null,
+            "json_pointer": "/model_usage_history"
+          },
+          "inherited_attempts": {
+            "path": "data/delivery-jobs/ep66/latest.json",
+            "sha256": null,
+            "bytes": null,
+            "json_pointer": "/inherited_attempts"
+          }
+        }
+      },
+      "legacy_unmeasured": false,
+      "in_flight_unmeasured": false,
+      "usage_complete": false,
+      "model_call_count_status": "PARTIAL_OR_UNKNOWN",
+      "timing": {
+        "latest_receipt_interval": {
+          "started_at": null,
+          "finished_at": null,
+          "duration_ms": null,
+          "evidence": {
+            "started_at": {
+              "path": "data/delivery-jobs/ep66/latest.json",
+              "sha256": null,
+              "bytes": null,
+              "json_pointer": "/started_at"
+            },
+            "finished_at": {
+              "path": "data/delivery-jobs/ep66/latest.json",
+              "sha256": null,
+              "bytes": null,
+              "json_pointer": "/finished_at"
+            }
+          }
+        },
+        "observed_at": null,
+        "observed_at_evidence": {
+          "path": "data/delivery-jobs/ep66/latest.json",
+          "sha256": null,
+          "bytes": null,
+          "json_pointer": "/updated_at"
+        },
+        "waiting": {
+          "status": "NOT_RECORDED",
+          "producer_status": null,
+          "next_action": null,
+          "duration_ms": null,
+          "evidence": {
+            "path": "data/delivery-jobs/ep66/latest.json",
+            "sha256": null,
+            "bytes": null,
+            "json_pointer": "/status"
+          },
+          "next_evidence": "缺等待起訖事件；updated_at 只是觀測時間，不用現在減它推算等待。"
+        },
+        "pipeline_wall_duration_ms": null,
+        "native_app_model_duration_ms": null
+      },
+      "gaps": [
+        {
+          "code": "JOB_RECEIPT_MISSING",
+          "path": "data/delivery-jobs/ep66/latest.json",
+          "sha256": null,
+          "bytes": null,
+          "json_pointer": "",
+          "next_evidence": "取得此 lane 的原 producer latest.json；缺件不當成零成本。"
+        }
+      ],
+      "started_model_calls": 0,
+      "missing_usage_calls": 0,
+      "known_model_duration_ms": 0,
+      "known_provider_model_duration_ms": 0,
+      "known_parent_model_attempt_duration_ms": 0,
+      "duration_missing_calls": 0,
+      "known_cost_usd": null
+    },
+    "cards": {
+      "applicable": true,
+      "status": "NO_RECEIPT",
+      "sources": [
+        {
+          "path": "data/card-jobs/ep66/latest.json",
+          "sha256": null,
+          "bytes": null,
+          "status": "MISSING"
+        }
+      ],
+      "issues": [],
+      "calls": [],
+      "attempt_coverage": {
+        "declared_attempts": 0,
+        "verified_inherited_attempts": 0,
+        "observed_attempt_numbers": [],
+        "missing_attempt_ranges": [],
+        "basis": "budget_attempt_presence_not_history_row_count_or_native_calls",
+        "evidence": {
+          "declared_attempts": {
+            "path": "data/card-jobs/ep66/latest.json",
+            "sha256": null,
+            "bytes": null,
+            "json_pointer": "/attempt"
+          },
+          "history": {
+            "path": "data/card-jobs/ep66/latest.json",
+            "sha256": null,
+            "bytes": null,
+            "json_pointer": "/model_usage_history"
+          },
+          "inherited_attempts": {
+            "path": "data/card-jobs/ep66/latest.json",
+            "sha256": null,
+            "bytes": null,
+            "json_pointer": "/inherited_attempts"
+          }
+        }
+      },
+      "legacy_unmeasured": false,
+      "in_flight_unmeasured": false,
+      "usage_complete": false,
+      "model_call_count_status": "PARTIAL_OR_UNKNOWN",
+      "timing": {
+        "latest_receipt_interval": {
+          "started_at": null,
+          "finished_at": null,
+          "duration_ms": null,
+          "evidence": {
+            "started_at": {
+              "path": "data/card-jobs/ep66/latest.json",
+              "sha256": null,
+              "bytes": null,
+              "json_pointer": "/started_at"
+            },
+            "finished_at": {
+              "path": "data/card-jobs/ep66/latest.json",
+              "sha256": null,
+              "bytes": null,
+              "json_pointer": "/finished_at"
+            }
+          }
+        },
+        "observed_at": null,
+        "observed_at_evidence": {
+          "path": "data/card-jobs/ep66/latest.json",
+          "sha256": null,
+          "bytes": null,
+          "json_pointer": "/updated_at"
+        },
+        "waiting": {
+          "status": "NOT_RECORDED",
+          "producer_status": null,
+          "next_action": null,
+          "duration_ms": null,
+          "evidence": {
+            "path": "data/card-jobs/ep66/latest.json",
+            "sha256": null,
+            "bytes": null,
+            "json_pointer": "/status"
+          },
+          "next_evidence": "缺等待起訖事件；updated_at 只是觀測時間，不用現在減它推算等待。"
+        },
+        "pipeline_wall_duration_ms": null,
+        "native_app_model_duration_ms": null
+      },
+      "gaps": [
+        {
+          "code": "JOB_RECEIPT_MISSING",
+          "path": "data/card-jobs/ep66/latest.json",
+          "sha256": null,
+          "bytes": null,
+          "json_pointer": "",
+          "next_evidence": "取得此 lane 的原 producer latest.json；缺件不當成零成本。"
+        }
+      ],
+      "started_model_calls": 0,
+      "missing_usage_calls": 0,
+      "known_model_duration_ms": 0,
+      "known_provider_model_duration_ms": 0,
+      "known_parent_model_attempt_duration_ms": 0,
+      "duration_missing_calls": 0,
+      "known_cost_usd": null
+    },
+    "research_mainline": {
+      "applicable": true,
+      "status": "NO_RECEIPT",
+      "sources": [
+        {
+          "path": "data/mainline-jobs/ep66/state.json",
+          "sha256": null,
+          "bytes": null,
+          "status": "MISSING"
+        }
+      ],
+      "issues": [],
+      "calls": [],
+      "model_call_count_status": "PARTIAL_OR_UNKNOWN",
+      "recorded_model_attempts": 0,
+      "native_billable_model_calls": null,
+      "usage_complete": false,
+      "legacy_unmeasured": false,
+      "in_flight_unmeasured": false,
+      "scheduler_observations": null,
+      "adopted_stages_with_unmeasured_prior_work": [],
+      "timing": {
+        "latest_receipt_interval": {
+          "started_at": null,
+          "finished_at": null,
+          "duration_ms": null,
+          "evidence": {
+            "started_at": {
+              "path": "data/mainline-jobs/ep66/state.json",
+              "sha256": null,
+              "bytes": null,
+              "json_pointer": "/started_at"
+            },
+            "finished_at": {
+              "path": "data/mainline-jobs/ep66/state.json",
+              "sha256": null,
+              "bytes": null,
+              "json_pointer": "/finished_at"
+            }
+          }
+        },
+        "observed_at": null,
+        "observed_at_evidence": {
+          "path": "data/mainline-jobs/ep66/state.json",
+          "sha256": null,
+          "bytes": null,
+          "json_pointer": "/updated_at"
+        },
+        "waiting": {
+          "status": "NOT_RECORDED",
+          "producer_status": "NO_RECEIPT",
+          "next_action": null,
+          "duration_ms": null,
+          "evidence": {
+            "path": "data/mainline-jobs/ep66/state.json",
+            "sha256": null,
+            "bytes": null,
+            "json_pointer": "/status"
+          },
+          "next_evidence": "缺等待起訖事件；updated_at 只是觀測時間，不用現在減它推算等待。"
+        },
+        "pipeline_wall_duration_ms": null,
+        "native_app_model_duration_ms": null,
+        "model_parent_active_union_ms": null,
+        "model_parent_active_union_basis": "completed_attempt_intervals_only_not_pipeline_wall_time"
+      },
+      "gaps": [
+        {
+          "code": "MAINLINE_USAGE_NOT_PERSISTED",
+          "path": "data/mainline-jobs/ep66/state.json",
+          "sha256": null,
+          "bytes": null,
+          "json_pointer": "/stages",
+          "next_evidence": "由原 producer 另版保存可綁定每次 attempt 的原 launcher usage 回執；本輪只投影現存 state。"
+        }
+      ],
+      "started_model_calls": 0,
+      "missing_usage_calls": 0,
+      "known_model_duration_ms": 0,
+      "known_provider_model_duration_ms": 0,
+      "known_parent_model_attempt_duration_ms": 0,
+      "duration_missing_calls": 0,
+      "known_cost_usd": null
+    },
+    "app_B": {
+      "applicable": false,
+      "status": "NOT_APPLICABLE",
+      "sources": [],
+      "issues": [],
+      "calls": [],
+      "submissions": [],
+      "usage_complete": true,
+      "legacy_unmeasured": false,
+      "in_flight_unmeasured": false,
+      "model_call_count_status": "NO_APP_CONTRACT_FOR_EPISODE",
+      "gaps": [
+        {
+          "code": "APP_CONTRACT_EP65_ONLY",
+          "path": "tools/ep65-app-intake.py",
+          "next_evidence": "現有 app intake 固定 ep65；新集須先有已驗的 producer 來源契約，不讀 EP65 充作本集。"
+        }
+      ],
+      "started_model_calls": 0,
+      "missing_usage_calls": 0,
+      "known_model_duration_ms": 0,
+      "known_provider_model_duration_ms": 0,
+      "known_parent_model_attempt_duration_ms": 0,
+      "duration_missing_calls": 0,
+      "known_cost_usd": null
+    }
+  },
+  "applicability_source": {
+    "path": "episode-registry.json",
+    "sha256": "8bc8add195310003b8430af3d53f5d8f3a1ebe0380a0d6ca6d56c137c73e8b6e",
+    "bytes": 7151,
+    "status": "RECORDED"
+  },
+  "measured_model_calls": 0,
+  "measured_model_calls_basis": "persisted_job_history_and_mainline_attempts_not_native_billable_calls",
+  "not_started_calls": 0,
+  "missing_usage_calls": 0,
+  "unknown_model_call_count_lanes": [
+    "author",
+    "delivery",
+    "cards",
+    "research_mainline"
+  ],
+  "legacy_unmeasured_lanes": [],
+  "in_flight_unmeasured_lanes": [],
+  "incomplete_usage_lanes": [
+    "author",
+    "delivery",
+    "cards",
+    "research_mainline"
+  ],
+  "unpriced_calls": 0,
+  "known_cost_usd": null,
+  "total_cost_usd": null,
+  "known_model_duration_ms": 0,
+  "known_provider_model_duration_ms": 0,
+  "known_parent_model_attempt_duration_ms": 0,
+  "pipeline_wall_duration_ms": null,
+  "waiting_duration_ms": null,
+  "native_app_model_duration_ms": null,
+  "duration_missing_calls": 0,
+  "known_tokens": {
+    "claude_prompt_including_cache": 0,
+    "claude_output": 0,
+    "codex_total": 0
+  }
+}

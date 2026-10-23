@@ -1,0 +1,86 @@
+✖ Pi C07: real CLI preserves known costs but rejects middle and tail attempt gaps without deleting real calls (90.896124ms)
+✖ Pi C07: real CLI exempts only verified inherited attempt prefix and still detects a new scoped gap (83.621789ms)
+✖ Pi C07: real CLI groups B by episode subject and preserves conflicting revision submission observations (80.386682ms)
+✖ Pi C07: real CLI retains a valid four-second mainline attempt when scheduler runs has wrong shape (82.471653ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 0
+ℹ fail 4
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 467.615339
+
+✖ failing tests:
+
+test at podcast/tools/report-podcast-production-cost.test.mjs:189:1
+✖ Pi C07: real CLI preserves known costs but rejects middle and tail attempt gaps without deleting real calls (90.896124ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0.4 !== null
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.test.mjs:203:12)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.start (node:internal/test_runner/test:1000:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0.4,
+    expected: null,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/report-podcast-production-cost.test.mjs:220:1
+✖ Pi C07: real CLI exempts only verified inherited attempt prefix and still detects a new scoped gap (83.621789ms)
+  TypeError: Cannot read properties of undefined (reading 'missing_attempt_ranges')
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.test.mjs:233:62)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+
+test at podcast/tools/report-podcast-production-cost.test.mjs:244:1
+✖ Pi C07: real CLI groups B by episode subject and preserves conflicting revision submission observations (80.386682ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  2 !== 1
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.test.mjs:255:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 2,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at podcast/tools/report-podcast-production-cost.test.mjs:280:1
+✖ Pi C07: real CLI retains a valid four-second mainline attempt when scheduler runs has wrong shape (82.471653ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/report-podcast-production-cost.test.mjs:286:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1103:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:785:18)
+      at Test.postRun (node:internal/test_runner/test:1232:19)
+      at Test.run (node:internal/test_runner/test:1160:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:785:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
