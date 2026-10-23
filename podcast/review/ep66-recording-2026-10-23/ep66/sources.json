@@ -428,5 +428,181 @@
   "files": 80,
   "bytes_and_sha_match": 80,
   "note": "integrity only; not a content or formal gate pass"
+ },
+ "ticket_EP66_U30_U35": {
+  "schema": "ep66-u30-u35-source-append/1",
+  "exact_base": "2bced0aaf63d1878036e3b07c71ec8411b79af16",
+  "note": "Appended block only; all keys above are historical R1/I2/U29 records and are unchanged.",
+  "inputs_read_at_base": [
+   {
+    "path": "podcast/review/system-completion-2026-10-23/requirements.json",
+    "bytes": 46737,
+    "sha256": "764bb8e5cf3b309b4e3d89908439836340f43d1791ef338fd0469b754e101404"
+   },
+   {
+    "path": "podcast/review/system-completion-2026-10-23/requirements-U33-U35-new-owner-instructions.json",
+    "bytes": 1640,
+    "sha256": "1430d6b4666b1c43a7a2ebb27aca4b4a1f15531e417e768aed3c87193eae72de"
+   },
+   {
+    "path": "podcast/review/ep66-recording-2026-10-23/editorial-direction.md",
+    "bytes": 3232,
+    "sha256": "6fa700eb1e154cab00427dc117c4183ca0241859423a98a31b9972f9ae45da7e"
+   },
+   {
+    "path": "podcast/review/ep66-recording-2026-10-23/prior-debt.md",
+    "bytes": 5359,
+    "sha256": "ad45ab3477b5edae92cb2941f53f36b5366a2359dff10450d536096f55c462dd"
+   },
+   {
+    "path": "podcast/review/ep66-recording-2026-10-23/owner-confirmed-trades.md",
+    "bytes": 560,
+    "sha256": "fdc16bf5ec68fe6dfb15c1febab7273a0853066cb7b416d62d7afc7698c24047"
+   },
+   {
+    "path": "podcast/review/ep66-recording-2026-10-23/ep66-U29-root-final-acceptance.json",
+    "bytes": 4447,
+    "sha256": "0cd2bac4a494937e3895253d8058794fc0219d62253e818c0539c0ad49f95b4d"
+   },
+   {
+    "path": "podcast/review/ep66-recording-2026-10-23/packet/source-manifest.json",
+    "bytes": 50073,
+    "sha256": "56a97617e0c1413f313b732e69386501bcfd430a9a8d90b2d0cf1e2cdb6f4ab8"
+   },
+   {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-prior-call-audit/audit.md",
+    "bytes": 4810,
+    "sha256": "4559205b3bb79b16f828ee013fcf51dfbabd6a8ac193acbd7b0bf33c8f601983"
+   },
+   {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-prior-call-audit/audit.json",
+    "bytes": 34195,
+    "sha256": "41126dca06bfe38d438aa9d7f5670cd5b05d97ed77112405887764e858b89d35"
+   },
+   {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-public-readback/program-lookup/lookup-receipt.json",
+    "bytes": 2800,
+    "sha256": "6ace370b9f17c383c39d4dae17c25aa08d511af2f1627177b2f1abb4a987939b"
+   },
+   {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/result.md",
+    "bytes": 3230,
+    "sha256": "544ad0f84e26ffecace707a94961c95d4d591c45cc75810edbf00250722b21d1"
+   },
+   {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U30-IG-Claude-readonly/result.json",
+    "bytes": 2280,
+    "sha256": "93023d06abd730cc4f378446bcb17feb8e29813eb3c3482503468263755dc374"
+   },
+   {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U34-Wistron-primary-check/check.md",
+    "bytes": 6239,
+    "sha256": "ddd79f16a63f9609b73b0406b8f6050867b79b32c7d04417c33d4b87f162833c"
+   },
+   {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U34-Wistron-primary-check/provenance.json",
+    "bytes": 12459,
+    "sha256": "ac57725f8cc4e0d3584db4f44912362b1bef59b3576d6155ab2fd547f20bdba6"
+   },
+   {
+    "path": "cloud/EP66-U32-GTC-pi-research/report.md",
+    "bytes": 15703,
+    "sha256": "649aba5a907854611ef81795f77c4751efac116d7e754aeb92fb5f1cd1d43851"
+   },
+   {
+    "path": "cloud/EP66-U32-GTC-pi-research/dsx-official-visible-text.md",
+    "bytes": 12039,
+    "sha256": "468404dcf855e16c6a085148e4f161d2dd574a71639c57909ac99d5338c5241f"
+   },
+   {
+    "path": "cloud/EP66-U32-GTC-pi-research/web-read-receipt.json",
+    "bytes": 2307,
+    "sha256": "1a87d19ab9def6dddf05edc4e3966b9d219e4570302d9606f7bf74180da9d6b9"
+   },
+   {
+    "path": "cloud/EP66-U32-GTC-pi-research/U34-U35-addendum.md",
+    "bytes": 10443,
+    "sha256": "7c0e21d21705b1a73a5b31968b3408566dd781d331cbaa24d93df9376acfd37e"
+   },
+   {
+    "path": "cloud/EP66-U32-GTC-pi-research/U34-U35-manifest.json",
+    "bytes": 1700,
+    "sha256": "86dbd0cdadef1e8817ee62838cc2a120acc13c5a466558f088914de77c14bcde"
+   },
+   {
+    "path": "cloud/EP66-U32-GTC-pi-research/technical-scope-addendum.md",
+    "bytes": 2839,
+    "sha256": "b2502ff12a6c1316113e0e856380bb7aba9ad8c7e3aaff5f16b9166a98d29627"
+   },
+   {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/EP66-U35-DSX-technical-root-native.json",
+    "bytes": 17488,
+    "sha256": "72d574abc539e0c578d5e21dfa7e963e52d006d7dcb3ea62733687531352f23f"
+   },
+   {
+    "path": "podcast/tools/lib/recording-draft-parser.mjs",
+    "bytes": 1400,
+    "sha256": "3da67161e1bb1bf84f361cb15e0efeeefa4cfaf0d1d571641c9f54b800295325"
+   }
+  ],
+  "official_web_sources": [
+   {
+    "url": "https://nvidianews.nvidia.com/news/nvidia-introduces-dsx-pod-ai-factories-to-accelerate-europes-infrastructure-deployment",
+    "published": "2026-10-21",
+    "event": "GTC Berlin 2026-10-21 (Wed)",
+    "claims_used": [
+     "DSX POD reference design: compute, networking, cabling, rack-level power, liquid cooling integrated and validated in factory before delivery",
+     "prepared site deployment from six months to as little as 14 days (site power/cooling/networking prepared)",
+     "work takes place separately from site preparation",
+     "early 2027 worldwide delivery target",
+     "partner list incl. Delta, Wistron, Foxconn (Ingrasys), Quanta Cloud Technology (QCT); LITEON not listed in this release"
+    ],
+    "read_by": [
+     "Pi HTTP 200 full text 2026-10-23T09:03Z (web-read-receipt.json); derived visible text dsx-official-visible-text.md:56-69 — derived text, not raw HTML"
+    ],
+    "this_session": "NOT OPENED by Claude in this session; uses Pi-retained derived visible text"
+   },
+   {
+    "url": "https://developer.nvidia.com/blog/achieve-productive-ai-capacity-faster-and-more-predictably-with-nvidia-dsx-pod/",
+    "published": "2026-10-21",
+    "claims_used": [
+     "conventional build: install racks and cables, validate incrementally; delays push back bring-up (L33)",
+     "Power delivery L68: standard input 800 VDC power design at core container electrical input through protection, distribution, grounding, rack connections, controls, telemetry; upstream generation/conversion engineered by partners",
+     "L74-76: site connects to prepared water/heat rejection; does not eliminate facility infrastructure",
+     "L83-87: site preparation in parallel; onsite hookup and commissioning remain; does not remove onsite work"
+    ],
+    "does_not_establish": [
+     "Delta or LITEON BOM/order/qualification",
+     "mass production",
+     "same product/timetable as Aug-2026 hybrid power rack for existing facilities"
+    ],
+    "read_by": [
+     "root delegated primary-source worker actual web open (EP66-U35-DSX-technical-root-native.json; JSON string = tool response text, parsed and read by line, not raw HTML)",
+     "Pi technical-scope-addendum.md adopts it (not re-read by Pi)"
+    ],
+    "this_session": "NOT OPENED by Claude in this session"
+   },
+   {
+    "url": "https://www.wistron.com/ch/Newsroom/2026-10-13",
+    "claims_used": [],
+    "read_by": [
+     "U34 primary check"
+    ],
+    "this_session": "NOT OPENED; not used in script"
+   }
+  ],
+  "not_used_in_public_script": {
+   "reason": "owner U34 hearsay not verified: Berlin video v-NGxyPjcrE and DSX segment R3x_MFzpUTQ officially linked, but caption URLs HTTP 200/0 bytes and get_transcript 400 FAILED_PRECONDITION (root readback in U34 check.md); generic transcript.md is 2026-03-16, not Berlin",
+   "items": [
+    "Huang praising Wistron / only-for-NVIDIA / dedicated to racks",
+    "four months to two weeks",
+    "seven racks per shipment",
+    "504 GPU",
+    "purity vs Quanta/Foxconn"
+   ]
+  },
+  "u30_sources_layering": "audit.md/json price observations (sector-board.preclose.json 10/16→10/22) used only in internal draft; IG 429 (dev host program) = fetch failure, Cloud CONNECT 403 = request never reached IG; neither proves non-publication; no IG/FinMind refetch",
+  "network_this_session": "none (no web, API, FinMind, model, ASR calls by Claude in this ticket)",
+  "not_a_source_freeze": true
  }
 }

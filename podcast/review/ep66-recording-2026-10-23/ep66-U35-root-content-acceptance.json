@@ -1,0 +1,121 @@
+{
+  "schema": "p3-ep66-u35-gtc-root-content-acceptance/v1",
+  "at": "2026-10-23T09:45:12.846192+00:00",
+  "decision": "ACCEPT_U35_GTC_MANUAL_CONTENT_ONLY_U30_PENDING",
+  "source_base": "2bced0aaf63d1878036e3b07c71ec8411b79af16",
+  "native_first": "8cc62bc4b60d0e2c32ff44ff7253e8012f34ddf0",
+  "native_final": "935ca7fdd6519c7078eec7e8de5385e585119613",
+  "native_session": "session_01YD6C6rAM2uQTRyRjxhzcD3",
+  "files": [
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+      "before": {
+        "bytes": 11081,
+        "sha256": "46a5eef915d8669195808f20f930e8202029248970259f666d706967dfa2a540"
+      },
+      "after": {
+        "bytes": 13775,
+        "sha256": "d3ab6503929234193c50a59be87dedbb021ad4164adf5bd9131267045fe98387"
+      },
+      "native_bytes_exact": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "before": {
+        "bytes": 10608,
+        "sha256": "c094f27be3dd4d8db6bef2abdd312db28bf2bde3179fc2f4aadfcca789da7202"
+      },
+      "after": {
+        "bytes": 13302,
+        "sha256": "f6a0a1589263c9972e4f05cb185288a14c1a965231b0db359d06963ad6741f67"
+      },
+      "native_bytes_exact": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/candidate-review.md",
+      "before": {
+        "bytes": 34201,
+        "sha256": "fb62e9f54e2d1a6470e0e149cc5748fbaef2ddebc1228c04ddd1ed6fcedb16f1"
+      },
+      "after": {
+        "bytes": 56084,
+        "sha256": "38d259e364995eca49de3fafb2e0d5d19ef46d92b5779998688ade0ead4e9b61"
+      },
+      "native_bytes_exact": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/title-and-description.md",
+      "before": {
+        "bytes": 5149,
+        "sha256": "7468ab73864d14dd52ac03d3fad0ca7d9af92510916cea746fd7fbf714ee452a"
+      },
+      "after": {
+        "bytes": 5884,
+        "sha256": "fccb54a30497af8f93ceb1db228e8e2528e198f399a6fe3b8d1764472638d9cc"
+      },
+      "native_bytes_exact": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/recording-guide.md",
+      "before": {
+        "bytes": 3415,
+        "sha256": "2559c52e6a4b4e4bf1b1c8926c373f4c2956c4d7b66394ba01c1d5e807be8ead"
+      },
+      "after": {
+        "bytes": 5683,
+        "sha256": "5e4c6cc512a9c093357b8af045f780f0a148a21ad19463aea2d641d3b36ecff6"
+      },
+      "native_bytes_exact": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/sources.json",
+      "before": {
+        "bytes": 16340,
+        "sha256": "c97e9382ecc4f8fe2d0f26d3490b93801b2dd3f2da2f638614b25ac0278e2b3d"
+      },
+      "after": {
+        "bytes": 24428,
+        "sha256": "e11db2bf41dd9bc95108c301704aeb20a660c30e6bdaf8148cd1bbd528f98d6c"
+      },
+      "native_bytes_exact": true
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/U30-prior-calls-internal-draft.md",
+      "before": null,
+      "after": {
+        "bytes": 5317,
+        "sha256": "346a1a59dfa14119c8d9751b198afe3b95876b4e590be4dbb2cc1856c6d1fdcb"
+      },
+      "native_bytes_exact": true
+    }
+  ],
+  "content_review": {
+    "root_read_whole_first_revision": true,
+    "root_checked_final_two_clause_diff": true,
+    "author_current_four_questions": "candidate-review.md section13.5",
+    "history_and_peer_comparison": true,
+    "old_new_remaining_bottlenecks": true,
+    "industry_and_customer_impacts_conditional": true,
+    "forecast_not_negative_shipment_fact": true,
+    "warranty_cost_allocation_depends_on_contract": true,
+    "prepared_site_and_early2027_retained": true,
+    "fixed_first_third_and_outlook_tail_exact": true,
+    "historical_review_and_sources_preserved": true,
+    "MD_TXT_controller_projection_exact": true
+  },
+  "current_source_checks": "R1 native five checks exit0; title unchanged so previous known description disclaimer finding retained; no fullCI/recording gate claim",
+  "main_exact": true,
+  "unresolved": [
+    "U30_PUBLIC_MOTHER_UNVERIFIED",
+    "U30_Q2_Q3_TAIEX_TOTAL_RETURN_MISSING",
+    "U30_FORMAL_WINDOW_SETTLEMENT_MISSING",
+    "U34_exact_quote_only_four_months_seven_racks_unverified",
+    "original formal and actual transcript gaps"
+  ],
+  "owner_adopted": false,
+  "recorded": false,
+  "published": false,
+  "system_recording_ready": false,
+  "formal": false,
+  "new_integration_round": false
+}

@@ -21,7 +21,7 @@ GitHub：[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)，疊在
 | C12 | O1 防第三稿、錄完停止、原修訂／nonce 預算保留 | 原生自然 timer／通知與真目的地讀回 |
 | C13 | 五份舊 source archives 經私人 draft GitHub 保存／全下載核 SHA 後，精確回收 1,407,329,988 bytes；原六小時清理 timer 有自然執行 | 持續保留 latest／驗收原件／鎖，低容量警報不改為成功；不碰持倉看板 |
 | C14 | ee1f967 舊四 required CI 原證保留；本輪原生刷新證 old b761 operator 已成功，P3 lane 改跑另一舊版 08424695，新 jobs 排隊，非 VM 掛掉 | 新樹封版／全 closure pins／一次完整同樹 required CI，再沿原 native／staging／手機／正式／自然交付驗收 |
-| C15 | U29真Claude6e25f884的33處自然用語／兩句財務措辭已核；最新U30–U35要求已保存，EP64五檔audit與GTC官方／獨立Pi研究已交回，真Claude本集補寫已派session_018DWUkgNAd1d3y1xiuL16c1 | 最新正文尚未完成；U30公開母體及total-return基準具名缺口保留；尚待本人採用／錄音；formal gate／發布依舊具名缺項，圖卡不倒灌讀稿阻擋；I1/I2、原R0/R1/I2／U29原件保留、不再開第三整合 |
+| C15 | 真Claude本次補稿8cc與唯一兩句fidelity修正935ca7fd已回收；root全文／精確差分／MD→TXT投影核對後，接受GTC與U35內容並更新本人讀稿檔；原U29自然用語與開收尾／持倉／排序保留 | U30公開母體／加權報酬指數／正式窗口仍缺，五檔僅內部逐筆草段未補造命中；尚待本人採用／錄音；formal gate／發布依舊具名缺項，圖卡不倒灌讀稿阻擋；I1/I2、原R0/R1/I2／U29原件保留、不再開第三整合 |
 
 維護分工依 R045／R049：三支口吻程式由 Code 維護；有具體候選時，Claude Code 在有實錄後提詞庫及回看流程窄 diff，Codex 核歸屬／實錄。binding 可作證據，並非新增前置門檻；不要求每集硬提。原 R036 誤引已用 R070／R071 append 更正，沒有新造本人裁示。
 
@@ -44,3 +44,7 @@ GitHub：[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)，疊在
 - C08初審G1為140/140 isolated，G2為5組通過／3組真反例失敗，不能拼成全CI綠燈。原Pi REJECT與owner原planned139/140失敗保留；僅派一次兩檔R1，與新增文案／U33稿後調查分開。
 
 U35永久標準已直接依本人原話追加R073（不取代R072），單一正文在editorial-method.md〈數字與技術要有比較、瓶頸與影響〉，voice只指回。root保留main既有editorial差異，只插新節；沒有新增keyword gate、欄位或審查輪。新版Skill0.4.2 ZIP 160116 bytes／SHA99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c；帳號安裝／真往返仍待驗。EP66初補稿8cc62bc4已回收但未套稿，因交付目標被寫成否定現況、保固責任分攤兩句需收斂，唯一窄R1已真派session_01YD6C6rAM2uQTRyRjxhzcD3；待精確回收後更新讀稿檔，U30三具名缺口照留。
+
+EP66本次GTC／U35內容已於935ca7fd完成唯一窄R1並由root接受（ep66-U35-root-content-acceptance.json），TXT13302 bytes／SHAf6a0a1589263c9972e4f05cb185288a14c1a965231b0db359d06963ad6741f67，main已更新。原8cc兩個過度斷言、所有失敗／controller argv錯誤保留；U30仍缺公開母體／total-return／正式窗口，未宣稱整集全部要求已滿足。現在開始U33稿後原因調查，真Claude與Pi以原producer→brief→author→review及公開母體路徑追證，尚未用假說結案。
+
+C08唯一R1真Claude d9139052已回收（2owned＋8raw、4readonly exact），root僅套兩檔APPLIED_NOT_ACCEPTED；Pi原thread1c9c0a84正在唯一同點複驗。Cloud Node22 direct22/22與isolated123＋25是作者原件，與Pi/CI/實際帳號分開；binding原生及D1–D3/canonical仍WAITING，不據此簽正式。

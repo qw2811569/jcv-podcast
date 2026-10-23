@@ -1,0 +1,100 @@
+{
+  "at_utc": "2026-10-23T09:40:20.348534+00:00",
+  "base": "8cc62bc4b60d0e2c32ff44ff7253e8012f34ddf0",
+  "head": "935ca7fdd6519c7078eec7e8de5385e585119613",
+  "branch": "refs/heads/claude/ep66-broadcast-script-fidelity-4abl02",
+  "session_exact": true,
+  "direct_parent_exact": true,
+  "isolated_git_dir": "/tmp/ep66-u30-u35-native-recovery-2hhzw79q/repo.git",
+  "integration_git_mutated": false,
+  "operations": [
+    {
+      "argv": [
+        "git",
+        "--git-dir",
+        "/tmp/ep66-u30-u35-native-recovery-2hhzw79q/repo.git",
+        "update-ref",
+        "refs/heads/recovery-initial",
+        "8cc62bc4b60d0e2c32ff44ff7253e8012f34ddf0"
+      ],
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--git-dir",
+        "/tmp/ep66-u30-u35-native-recovery-2hhzw79q/repo.git",
+        "fetch",
+        "--no-tags",
+        "--depth=2",
+        "https://github.com/qw2811569/jcv-podcast.git",
+        "refs/heads/claude/ep66-broadcast-script-fidelity-4abl02"
+      ],
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "From https://github.com/qw2811569/jcv-podcast\n * branch              claude/ep66-broadcast-script-fidelity-4abl02 -> FETCH_HEAD\n"
+    },
+    {
+      "argv": [
+        "git",
+        "--git-dir",
+        "/tmp/ep66-u30-u35-native-recovery-2hhzw79q/repo.git",
+        "rev-parse",
+        "FETCH_HEAD"
+      ],
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+      "exit": 0,
+      "stdout": "935ca7fdd6519c7078eec7e8de5385e585119613\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--git-dir",
+        "/tmp/ep66-u30-u35-native-recovery-2hhzw79q/repo.git",
+        "show",
+        "-s",
+        "--format=%P",
+        "935ca7fdd6519c7078eec7e8de5385e585119613"
+      ],
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+      "exit": 0,
+      "stdout": "8cc62bc4b60d0e2c32ff44ff7253e8012f34ddf0\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "--git-dir",
+        "/tmp/ep66-u30-u35-native-recovery-2hhzw79q/repo.git",
+        "show",
+        "-s",
+        "--format=%B",
+        "935ca7fdd6519c7078eec7e8de5385e585119613"
+      ],
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+      "exit": 0,
+      "stdout": "EP66 U35 copy R1: soften delivery-target and after-sales responsibility sentences [skip ci]\n\nOnly two sentences change in broadcast-script.md (A: MD57/TXT49, B: MD73/TXT65);\nEP66-口播稿.txt regenerated with the existing formatter. candidate-review.md keeps\nits 49,221-byte prefix and appends section 13 with the R1 reasons, pins and a\nfresh four-question read. Native receipts under ep66-U30-U35-receipts/R1/native/.\n\nCo-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>\nClaude-Session: https://claude.ai/code/session_01YD6C6rAM2uQTRyRjxhzcD3\n\n",
+      "stderr": ""
+    }
+  ],
+  "full_diff_argv": [
+    "git",
+    "--git-dir",
+    "/tmp/ep66-u30-u35-native-recovery-2hhzw79q/repo.git",
+    "diff",
+    "--binary",
+    "--full-index",
+    "--no-renames",
+    "8cc62bc4b60d0e2c32ff44ff7253e8012f34ddf0",
+    "935ca7fdd6519c7078eec7e8de5385e585119613"
+  ],
+  "full_diff_exit": 0,
+  "full_diff_stderr": "",
+  "full_diff_bytes": 58151,
+  "full_diff_sha256": "36f711a66a1c98228845aa98cd9b69f1668e01bc925d20c816e231e91d7fa653"
+}

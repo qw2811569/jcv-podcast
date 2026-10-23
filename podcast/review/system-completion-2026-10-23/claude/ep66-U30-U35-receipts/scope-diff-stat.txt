@@ -1,0 +1,8 @@
+ .../EP66-\345\217\243\346\222\255\347\250\277.txt" |  30 ++--
+ .../ep66/U30-prior-calls-internal-draft.md         |  41 +++++
+ .../ep66/broadcast-script.md                       |  30 ++--
+ .../ep66/candidate-review.md                       |  84 ++++++++++
+ .../ep66/recording-guide.md                        |  19 ++-
+ .../ep66-recording-2026-10-23/ep66/sources.json    | 176 +++++++++++++++++++++
+ .../ep66/title-and-description.md                  |   5 +-
+ 7 files changed, 359 insertions(+), 26 deletions(-)

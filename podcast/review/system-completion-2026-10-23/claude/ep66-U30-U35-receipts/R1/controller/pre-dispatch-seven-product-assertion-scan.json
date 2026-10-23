@@ -1,0 +1,80 @@
+{
+  "base": "8cc62bc4b60d0e2c32ff44ff7253e8012f34ddf0",
+  "searched_files": [
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+      "bytes": 13649,
+      "sha256": "069cf5a15da2c56ffbedec871a3f941d81441f610d80e8db2e93dabcb0994597"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "bytes": 13176,
+      "sha256": "356557344c97d2d17de2d062a9ef2078711641e26dd8a5da891a2b027e99f314"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/candidate-review.md",
+      "bytes": 49221,
+      "sha256": "97207bd983463f0b5b525ed23a43c6365f4898ac530347027628e4d4fb08b63e"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/title-and-description.md",
+      "bytes": 5884,
+      "sha256": "fccb54a30497af8f93ceb1db228e8e2528e198f399a6fe3b8d1764472638d9cc"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/recording-guide.md",
+      "bytes": 5683,
+      "sha256": "5e4c6cc512a9c093357b8af045f780f0a148a21ad19463aea2d641d3b36ecff6"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/sources.json",
+      "bytes": 24428,
+      "sha256": "e11db2bf41dd9bc95108c301704aeb20a660c30e6bdaf8148cd1bbd528f98d6c"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/U30-prior-calls-internal-draft.md",
+      "bytes": 5317,
+      "sha256": "346a1a59dfa14119c8d9751b198afe3b95876b4e590be4dbb2cc1856c6d1fdcb"
+    }
+  ],
+  "regex": "沒有量產|未量產|還沒.{0,8}(?:量產|出貨)|自己負責|自己承擔|備料.{0,30}庫存",
+  "matches": [
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+      "line": 57,
+      "text": "輝達的說法是，場地的電力、冷卻、網路先準備好，現場部署可以從六個月，縮到最快十四天。這個數字有兩個限制。第一，十四天算的是場地備妥以後、現場這一段；從一塊空地開始，整地、拉電這些前置工程不算在裡面。第二，輝達講的是明年初開始在全球交付，這是目標，現在還沒有量產出貨。東西到了現場，也還要接外面的電、水跟網路，再驗收一次；工作沒有消失，是搬到工廠先做。",
+      "action": "MD/TXT只修A/B；review原件保留，追加本票current校正；其他歷史/正確限制不改"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
+      "line": 73,
+      "text": "那工作搬進工廠，生意會怎麼變？如果這條路走得通，整合、測試、液冷跟電力一起協作的能力，可能更值錢。可是代價也一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後也要自己負責。整櫃的單價高，營收先出來，毛利不一定跟著出來。",
+      "action": "MD/TXT只修A/B；review原件保留，追加本票current校正；其他歷史/正確限制不改"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "line": 49,
+      "text": "輝達的說法是，場地的電力、冷卻、網路先準備好，現場部署可以從六個月，縮到最快十四天。這個數字有兩個限制。第一，十四天算的是場地備妥以後、現場這一段；從一塊空地開始，整地、拉電這些前置工程不算在裡面。第二，輝達講的是明年初開始在全球交付，這是目標，現在還沒有量產出貨。東西到了現場，也還要接外面的電、水跟網路，再驗收一次；工作沒有消失，是搬到工廠先做。",
+      "action": "MD/TXT只修A/B；review原件保留，追加本票current校正；其他歷史/正確限制不改"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
+      "line": 65,
+      "text": "那工作搬進工廠，生意會怎麼變？如果這條路走得通，整合、測試、液冷跟電力一起協作的能力，可能更值錢。可是代價也一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後也要自己負責。整櫃的單價高，營收先出來，毛利不一定跟著出來。",
+      "action": "MD/TXT只修A/B；review原件保留，追加本票current校正；其他歷史/正確限制不改"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/candidate-review.md",
+      "line": 264,
+      "text": "5. **公司／產業與客戶影響〔條件推論〕**：TXT 55 競爭改看整套交付；TXT 65 能力可能更值錢、代價（備料、庫存、良率、保固售後）；TXT 67 零件被取代、低壓方案；TXT 69 開放生態系、總整合商或客戶不一定讓利；TXT 71 客戶少等、早開機、價格要看成本跟競爭。",
+      "action": "MD/TXT只修A/B；review原件保留，追加本票current校正；其他歷史/正確限制不改"
+    },
+    {
+      "path": "podcast/review/ep66-recording-2026-10-23/ep66/candidate-review.md",
+      "line": 289,
+      "text": "2. **sequence：每節為何接下一節。** 800V 機制（TXT 45，電送不送得進去）→柏林交付方法（TXT 47，整套怎麼交）→數字限制（TXT 49）→兩者關聯與不能畫等號（TXT 51）→名單（TXT 53）→所以競爭改看什麼（TXT 55）→兩家各在哪一關（TXT 57–63）→生意與代價（TXT 65–69）→客戶（TXT 71）→股價（TXT 73）→三問（TXT 75–81）→升級條件（TXT 83）→排序（TXT 85–95）。每一段回訪舊題都有新用途：八月路線圖從主角降成背景一句，660kW 換成「這禮拜又出現在 DSX POD 的合作名單上」的新證據層。剩下的重疊：TXT 65 一般性的「保固跟售後也要自己負責」與 TXT 69 台達特定的「驗收、庫存、售後的成本，也可能比較多攬在自己身上」有部分重疊；後者是原反例與排序依據，保留，前者是產業層面的代價，兩者主詞不同。",
+      "action": "MD/TXT只修A/B；review原件保留，追加本票current校正；其他歷史/正確限制不改"
+    }
+  ],
+  "meaning": "source-only scan of native candidate, not product edits or source truth verdict"
+}

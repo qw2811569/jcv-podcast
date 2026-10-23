@@ -5,7 +5,7 @@
 
 [Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)持續真commit/push。已推a5d11be8：C03唯一R1、C05/C06唯一R1、C10唯一R1各有真Cloud差異與Pi同點窄接受；C10原五反例關閉、owned81/81，最新Skill0.4.2從已接受c630c956的比較／瓶頸／影響規範及R073建包，root精確核12entry／8canonical／9裁示、21/21；舊包與原件保留。原失敗／限制保留，未把source／ZIP接受當部署。C08 normal真Claude103bfee已回收，Pi初審REJECT：跨root額度、same-bytes parent、完成原件完整性及週五pair合同四阻點，原六檔尚未接受，唯一兩檔R1已真派session_019xrzBJsXMKvpCTnrJLQquo，待回收。原比較線v2仍隔離，沒有啟用不安全proof。
 
-EP66 U29去英文直譯已由真Claude6e25f884完成並更新[本人讀稿檔](../ep66-recording-2026-10-23/recording-status.md)。最新U30–U35還要補上一個週五EP64五檔開獎、10/21–22 GTC新進度，並依同業／過往比較、舊瓶頸／新改法／產業客戶影響重整敘述，故目前正文不是最新要求的完成版。五檔audit已交；IG帳號已知 @jiucaivoice，程式429／本地橋未連線／真Cloud CONNECT403均有原件，未讀到公開卡面及完整total-return基準，不補造命中。GTC官方及獨立Pi已核DSX工廠預整合、prepared-site六個月→最快14天、2027初交付目標；台達／緯創／QCT／Ingrasys同列夥伴，不代表排他或訂單。U34的專屬稱讚／四個月／七台精確原聲未取得，與可用事實分列。先完成可核內容，再依U33由真Claude/Pi查原因並納入原施工與正式驗收。
+EP66最新GTC／U35內容已由真Claude8cc補稿及唯一兩句fidelity修正935ca7fd完成；root全文／差分與真MD→TXT投影核對後已更新[本人讀稿檔](../ep66-recording-2026-10-23/recording-status.md)。原U29自然用語與本人開收尾／持倉保留。最新U30–U35還要補上一個週五EP64五檔開獎、10/21–22 GTC新進度，並依同業／過往比較、舊瓶頸／新改法／產業客戶影響重整敘述，GTC與U35已寫入正文，U30五檔開獎仍待公開母體與判定資料，未宣稱整集要求全部完成。五檔audit已交；IG帳號已知 @jiucaivoice，程式429／本地橋未連線／真Cloud CONNECT403均有原件，未讀到公開卡面及完整total-return基準，不補造命中。GTC官方及獨立Pi已核DSX工廠預整合、prepared-site六個月→最快14天、2027初交付目標；台達／緯創／QCT／Ingrasys同列夥伴，不代表排他或訂單。U34的專屬稱讚／四個月／七台精確原聲未取得，與可用事實分列。可核GTC內容已交付，現在依U33由真Claude/Pi查原因並納入原施工與正式驗收。
 
 正式active為EP66/fri；EP65已發布及錄完marker保全，不重寫。本人已確認10/21之後無新交易，不再重問。正式可錄gate、公開母體、真W08、EP65 actual、Notion／圖卡、本人手機採用與自然通知等具名缺項仍待；Firstory CONNECT403使EP65下載／ASR零，description不冒充實錄。I1/I2既定兩輪已用，不以新增本人要求重設formal額度，也不開第三工程整合。
 

@@ -1,0 +1,19 @@
+{
+  "at_utc": "2026-10-23T09:33:06.493161+00:00",
+  "kind": "controller read-only exact formatter projection verification",
+  "argv": [
+    "node",
+    "--input-type=module",
+    "-",
+    "/tmp/ep66-u30-u35-native-recovery-2hhzw79q/repo.git",
+    "2bced0aaf63d1878036e3b07c71ec8411b79af16",
+    "8cc62bc4b60d0e2c32ff44ff7253e8012f34ddf0"
+  ],
+  "stdin_source": "import fs from 'node:fs';\nimport crypto from 'node:crypto';\nimport { execFileSync } from 'node:child_process';\nimport { visibleLines } from '/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/lib/recording-draft-parser.mjs';\nconst [bare,base,head]=process.argv.slice(1);\nconst prefix='podcast/review/ep66-recording-2026-10-23/ep66/';\nfunction project(src){const kept=visibleLines(src).map(l=>l.text).filter(t=>!/^\\s*#{1,6}\\s/u.test(t));const paras=[];let cur=[];for(const t of kept){if(t.trim()===''){if(cur.length){paras.push(cur.join('\\n'));cur=[]}}else cur.push(t.trimEnd())}if(cur.length)paras.push(cur.join('\\n'));return Buffer.from(paras.join('\\n\\n')+'\\n')}\nconst out=[];\nfor(const [side,ref] of [['before',base],['after',head]]){const md=execFileSync('git',['--git-dir',bare,'show',ref+':'+prefix+'broadcast-script.md']);const txt=execFileSync('git',['--git-dir',bare,'show',ref+':'+prefix+'EP66-口播稿.txt']);const p=project(md.toString());out.push({side,ref,bytes:p.length,sha256:crypto.createHash('sha256').update(p).digest('hex'),byte_identical:p.equals(txt)});}\nprocess.stdout.write(JSON.stringify(out)+'\\n');if(out.some(x=>!x.byte_identical))process.exitCode=1;\n",
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+  "exit": 1,
+  "stdout": "",
+  "stderr": "fatal: not a git repository: '-'\nnode:internal/errors:985\n  const err = new Error(message);\n              ^\n\nError: Command failed: git --git-dir - show /tmp/ep66-u30-u35-native-recovery-2hhzw79q/repo.git:podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md\nfatal: not a git repository: '-'\n\n    at genericNodeError (node:internal/errors:985:15)\n    at wrappedFn (node:internal/errors:539:14)\n    at checkExecSyncError (node:child_process:925:11)\n    at execFileSync (node:child_process:961:15)\n    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/[eval1]:9:68\n    at ModuleJob.run (node:internal/modules/esm/module_job:430:25)\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:268:26)\n    at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:265:20)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5) {\n  status: 128,\n  signal: null,\n  output: [\n    null,\n    Buffer(0) [Uint8Array] [],\n    Buffer(33) [Uint8Array] [\n      102,  97, 116,  97, 108,  58,  32, 110,\n      111, 116,  32,  97,  32, 103, 105, 116,\n       32, 114, 101, 112, 111, 115, 105, 116,\n      111, 114, 121,  58,  32,  39,  45,  39,\n       10\n    ]\n  ],\n  pid: 2452430,\n  stdout: Buffer(0) [Uint8Array] [],\n  stderr: Buffer(33) [Uint8Array] [\n    102,  97, 116,  97, 108,  58,  32, 110,\n    111, 116,  32,  97,  32, 103, 105, 116,\n     32, 114, 101, 112, 111, 115, 105, 116,\n    111, 114, 121,  58,  32,  39,  45,  39,\n     10\n  ]\n}\n\nNode.js v24.13.1\n",
+  "parser_sha256": "3da67161e1bb1bf84f361cb15e0efeeefa4cfaf0d1d571641c9f54b800295325",
+  "not_cloud_native_command": true
+}

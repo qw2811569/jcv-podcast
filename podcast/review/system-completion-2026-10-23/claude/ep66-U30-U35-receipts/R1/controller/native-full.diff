@@ -1,0 +1,472 @@
+diff --git "a/podcast/review/ep66-recording-2026-10-23/ep66/EP66-\345\217\243\346\222\255\347\250\277.txt" "b/podcast/review/ep66-recording-2026-10-23/ep66/EP66-\345\217\243\346\222\255\347\250\277.txt"
+index 4abbb2425bdc329adc9e0ebd2b0d46e741680183..e56ac4785c65745ce5311631ad8286b9fc28e22e 100644
+--- "a/podcast/review/ep66-recording-2026-10-23/ep66/EP66-\345\217\243\346\222\255\347\250\277.txt"
++++ "b/podcast/review/ep66-recording-2026-10-23/ep66/EP66-\345\217\243\346\222\255\347\250\277.txt"
+@@ -46,7 +46,7 @@
+ 
+ 柏林這次多出來的，是交付的方法。以前蓋 AI 機房，機櫃運到現場，才一櫃一櫃裝、拉線、接水管，最後整座再驗一次；電、冷卻、網路互相牽動，哪一段慢了，整座就晚開機。DSX POD 是輝達給合作廠商的一套參考設計，運算、網路、配線、機櫃的電源跟液冷，先在工廠裝進模組化的貨櫃裡，接好、測好再出貨；工廠在做的時候，現場可以同時整地、拉電。
+ 
+-輝達的說法是，場地的電力、冷卻、網路先準備好，現場部署可以從六個月，縮到最快十四天。這個數字有兩個限制。第一，十四天算的是場地備妥以後、現場這一段；從一塊空地開始，整地、拉電這些前置工程不算在裡面。第二，輝達講的是明年初開始在全球交付，這是目標，現在還沒有量產出貨。東西到了現場，也還要接外面的電、水跟網路，再驗收一次；工作沒有消失，是搬到工廠先做。
++輝達的說法是，場地的電力、冷卻、網路先準備好，現場部署可以從六個月，縮到最快十四天。這個數字有兩個限制。第一，十四天算的是場地備妥以後、現場這一段；從一塊空地開始，整地、拉電這些前置工程不算在裡面。第二，輝達講的是明年初開始在全球交付，這是對外公開的目標；實際交貨跟不跟得上，還要再看。東西到了現場，也還要接外面的電、水跟網路，再驗收一次；工作沒有消失，是搬到工廠先做。
+ 
+ 那跟八百伏特有什麼關係？輝達同一天的技術文章寫，DSX POD 核心貨櫃的電力輸入，標準設計就是八百伏特直流，從保護、配電到接上機櫃都包在裡面。這說明介面定下來了；誰供應哪一台設備、什麼時候量產，要等各家公司自己的資料。它跟八月那個給既有機房用的混合式電源櫃，也不能當成同一個產品、同一張時程表。
+ 
+@@ -62,7 +62,7 @@
+ 
+ 展示、元件合格、客戶交貨，是三個不同的里程碑。我比的是到目前為止，兩家的公開資料各自證明到哪一步，技術誰強誰弱，這幾份資料比不出來。台達電公開的整合資料比較完整，所以我拿它當主角；生意做到哪一步，下禮拜看法說有沒有新的資訊。
+ 
+-那工作搬進工廠，生意會怎麼變？如果這條路走得通，整合、測試、液冷跟電力一起協作的能力，可能更值錢。可是代價也一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後也要自己負責。整櫃的單價高，營收先出來，毛利不一定跟著出來。
++那工作搬進工廠，生意會怎麼變？如果這條路走得通，整合、測試、液冷跟電力一起協作的能力，可能更值錢。可是代價也可能一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後的責任也可能變多；這些到底誰扛哪一段，要看合約怎麼分，還有公司自己怎麼講。整櫃的單價高，營收先出來，毛利不一定跟著出來。
+ 
+ 電源架構換了，客戶付的錢也不一定都進電源廠的口袋。機櫃裡原本那些一段一段轉電壓的零件，有一部分會被拿掉，原本花在這些零件上的錢，會改花在整櫃的電源系統上，有人多賺，也有人少賺。客戶也可能先繼續用成熟的低壓方案，等新架構穩了再換。
+ 
+diff --git a/podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md b/podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md
+index cd88f4baf5ef30470938621dc9e5dec3818435a7..e6b05cc11934903ff01f1b4d975324bec1e3b40a 100644
+--- a/podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md
++++ b/podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md
+@@ -54,7 +54,7 @@
+ 
+ 柏林這次多出來的，是交付的方法。以前蓋 AI 機房，機櫃運到現場，才一櫃一櫃裝、拉線、接水管，最後整座再驗一次；電、冷卻、網路互相牽動，哪一段慢了，整座就晚開機。DSX POD 是輝達給合作廠商的一套參考設計，運算、網路、配線、機櫃的電源跟液冷，先在工廠裝進模組化的貨櫃裡，接好、測好再出貨；工廠在做的時候，現場可以同時整地、拉電。
+ 
+-輝達的說法是，場地的電力、冷卻、網路先準備好，現場部署可以從六個月，縮到最快十四天。這個數字有兩個限制。第一，十四天算的是場地備妥以後、現場這一段；從一塊空地開始，整地、拉電這些前置工程不算在裡面。第二，輝達講的是明年初開始在全球交付，這是目標，現在還沒有量產出貨。東西到了現場，也還要接外面的電、水跟網路，再驗收一次；工作沒有消失，是搬到工廠先做。
++輝達的說法是，場地的電力、冷卻、網路先準備好，現場部署可以從六個月，縮到最快十四天。這個數字有兩個限制。第一，十四天算的是場地備妥以後、現場這一段；從一塊空地開始，整地、拉電這些前置工程不算在裡面。第二，輝達講的是明年初開始在全球交付，這是對外公開的目標；實際交貨跟不跟得上，還要再看。東西到了現場，也還要接外面的電、水跟網路，再驗收一次；工作沒有消失，是搬到工廠先做。
+ 
+ 那跟八百伏特有什麼關係？輝達同一天的技術文章寫，DSX POD 核心貨櫃的電力輸入，標準設計就是八百伏特直流，從保護、配電到接上機櫃都包在裡面。這說明介面定下來了；誰供應哪一台設備、什麼時候量產，要等各家公司自己的資料。它跟八月那個給既有機房用的混合式電源櫃，也不能當成同一個產品、同一張時程表。
+ 
+@@ -70,7 +70,7 @@
+ 
+ 展示、元件合格、客戶交貨，是三個不同的里程碑。我比的是到目前為止，兩家的公開資料各自證明到哪一步，技術誰強誰弱，這幾份資料比不出來。台達電公開的整合資料比較完整，所以我拿它當主角；生意做到哪一步，下禮拜看法說有沒有新的資訊。
+ 
+-那工作搬進工廠，生意會怎麼變？如果這條路走得通，整合、測試、液冷跟電力一起協作的能力，可能更值錢。可是代價也一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後也要自己負責。整櫃的單價高，營收先出來，毛利不一定跟著出來。
++那工作搬進工廠，生意會怎麼變？如果這條路走得通，整合、測試、液冷跟電力一起協作的能力，可能更值錢。可是代價也可能一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後的責任也可能變多；這些到底誰扛哪一段，要看合約怎麼分，還有公司自己怎麼講。整櫃的單價高，營收先出來，毛利不一定跟著出來。
+ 
+ 電源架構換了，客戶付的錢也不一定都進電源廠的口袋。機櫃裡原本那些一段一段轉電壓的零件，有一部分會被拿掉，原本花在這些零件上的錢，會改花在整櫃的電源系統上，有人多賺，也有人少賺。客戶也可能先繼續用成熟的低壓方案，等新架構穩了再換。
+ 
+diff --git a/podcast/review/ep66-recording-2026-10-23/ep66/candidate-review.md b/podcast/review/ep66-recording-2026-10-23/ep66/candidate-review.md
+index c68b4ec43ae8a4ae42abf766eeef0378d189a2e7..7ec3858a580226f8172c7b68ae273a674e5db8a8 100644
+--- a/podcast/review/ep66-recording-2026-10-23/ep66/candidate-review.md
++++ b/podcast/review/ep66-recording-2026-10-23/ep66/candidate-review.md
+@@ -310,3 +310,49 @@
+ - U34 轉述未核：Berlin 影片 `v-NGxyPjcrE`／DSX 段 `R3x_MFzpUTQ` 字幕 200／0 bytes、get_transcript 400 FAILED_PRECONDITION；稱讚原話、only／dedicated 主詞、四個月口徑、一次七台機櫃未核，不代表本人聽錯。
+ - root 回收與本人讀稿；U33 原因調查（root 另接）。
+ - 第 7、9、10、11 節「仍未完」各項照留，本節不新增也不消除。狀態：`GTC_CONTENT_UPDATED_U30_SOURCE_GAP_PENDING_ROOT_REVIEW`。
++
++## 13. 本次新 U35 文案票唯一窄 R1（2026-10-23，exact base `8cc62bc4b60d0e2c32ff44ff7253e8012f34ddf0`）
++
++本節只追加；第 1–12 節 49,221 bytes 前綴逐 byte 保留（SHA `97207bd9…94597`）。這不是整稿、不開 I3、不 reset 任何 formal R0／R1／I2／attempt／usage／state，也不替 root 宣告採用。只有這一輪。
++
++### 13.1 root 全文審兩個理由（原文照錄要旨）
++
++- **A**：「明年初開始在全球交付，這是目標，現在還沒有量產出貨」——primary 只證 early 2027 是目標，不證當下全部未量產／未出貨；改成「目標＋實際交付待核」，不作否定實績。
++- **B**：「保固跟售後也要自己負責」——整合前移可能增加備料／庫存／良率／保固售後風險，但未揭合約分攤，不能無條件斷言全由某廠自己負責；保留條件風險，責任由合約／公司資料再核。
++
++### 13.2 修正位置與 exact 兩句 diff（其他字、段落、數字、條件原樣）
++
++- **A** MD 57／TXT 49：
++  - 前：「第二，輝達講的是明年初開始在全球交付，這是目標，現在還沒有量產出貨。」
++  - 後：「第二，輝達講的是明年初開始在全球交付，這是對外公開的目標；實際交貨跟不跟得上，還要再看。」
++  - 同段 prepared site、六個月→最快十四天、非空地全案、到場仍接電水網與驗收，逐字未動；不說已量產／已出貨，也不補另一個未知事實。
++- **B** MD 73／TXT 65：
++  - 前：「可是代價也一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後也要自己負責。」
++  - 後：「可是代價也可能一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後的責任也可能變多；這些到底誰扛哪一段，要看合約怎麼分，還有公司自己怎麼講。」
++  - 前句「如果這條路走得通……可能更值錢。」與後句「整櫃的單價高，營收先出來，毛利不一定跟著出來。」逐字保留。
++
++### 13.3 7 檔同類搜尋（對 8cc 7 份候選產品）
++
++- 搜「量產／出貨／交付／自己負責／售後／保固／攬在／備料／庫存／良率／2027」及英文 not yet／warranty／inventory／responsib 等：A／B 同類無條件斷言只在 MD 57／73、TXT 49／65 兩句，加上本檔第 289 行（§12.5 第 2 問）引用的 B 舊片語。
++- `recording-guide.md` 67「不要說成已量產」、`title-and-description.md` 21「未載明個別供應商、訂單或量產」、`sources.json` `early 2027 worldwide delivery target`／`does_not_establish`：皆正確的不外推，不是 A 的否定實績，也無 B 的責任斷言，**原樣不改**。title、U30 內部草段原樣。
++- **§12.5（第 286–299 行，第 2 問在第 289 行）是 8cc 舊版四問，已被本 R1 取代**：其第 2 問所引「保固跟售後也要自己負責」已不在現行稿，綁定的 MD `069cf5a1…`／TXT `35655734…` 也已不是 current。歷史內容保留不覆寫，僅以本節 13.5 為現行四問。
++
++### 13.4 本版 pins 與重產
++
++- `broadcast-script.md` 13,775 bytes，SHA `d3ab6503929234193c50a59be87dedbb021ad4164adf5bd9131267045fe98387`
++- `EP66-口播稿.txt` 13,302 bytes，SHA `f6a0a1589263c9972e4f05cb185288a14c1a965231b0db359d06963ad6741f67`：既有 formatter（`0e4dcab0…`，parser `3da67161…` 未變）從新 MD 重產，非手改；同 formatter 先對 8cc MD 重產得 8cc TXT 13,176B／`35655734…` byte 相同。
++- `title-and-description.md` 5,884 bytes `fccb54a3…cc` 未變；`sources.json` 24,428 bytes `e11db2bf…6c` 未變；`recording-guide.md` `5e4c6cc5…af`、`U30-prior-calls-internal-draft.md` `346a1a59…fe` 未變。
++- 機械檢查各一次（cwd `podcast/`，收據 `system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/`）：check-cowork-style MD＋TXT exit 0；lint-deliverable MD exit 0、TXT exit 0；check-humanizer MD＋TXT exit 0；check-script-repetition MD exit 0。本輪無失敗輪；title 未變不重跑。機械 PASS 不等於內容、錄音或正式通過。
++
++### 13.5 最後全稿通讀後的四問（實讀本版 TXT `f6a0a158…` 全文 101 行）
++
++1. **promise。** 第一段仍收在 TXT 27「那 AI 機房的電源，八月就有消息了，為什麼這週才值得拿出來講？」，TXT 55「所以這週值得講的，除了電壓的路線圖，還有整套東西怎麼交。」作答；結尾 TXT 97 兩件事未動。A 改後，TXT 49「這是對外公開的目標；實際交貨跟不跟得上，還要再看。」正好接 TXT 77「輝達說的明年初是平台的目標，要聽的是公司自己講哪個產品、什麼時候交、客戶驗收了沒有」，承諾從「現在沒出貨」的否定改成下禮拜要驗的待核項，前後一致。
++2. **sequence。** 800V 機制（TXT 45）→柏林交付方法（47）→數字兩個限制（49）→介面與時程不能畫等號（51）→名單（53）→競爭改看什麼（55）→兩家各在哪關（57–63）→生意與代價（65–69）→客戶（71）→股價（73）→三問（75–81）→升級條件（83）→排序（85–95）。B 改後，TXT 65「這些到底誰扛哪一段，要看合約怎麼分，還有公司自己怎麼講」成為 TXT 81「測試、安裝、保固的成本落在誰身上」這個法說問題的鋪墊；TXT 69「台達電整合的範圍大，驗收、庫存、售後的成本，也可能比較多攬在自己身上」也是條件句，兩處不再一斷言一條件。殘留觀察：TXT 65 一句內兩個「也可能」、TXT 69 再一個，口語可接受，未為此再改字。
++3. **listener。** 新名詞仍只有 DSX POD、GTC，先解釋再講細節；數字仍是「六個月」「十四天」「明年初」三個。A 句沒有內部查找工序字眼，聽眾聽到的是「目標」對「實際交貨」；B 句用「誰扛哪一段」「合約怎麼分」，第一次聽能懂責任要看分工，不必知道資料出處。
++4. **delivery。** 不自稱可錄。固定句逐字：TXT 1「大家好，歡迎收聽韭菜之聲，我是奎叔。」、TXT 99 持倉句、TXT 101「韭菜之聲，祝大家買進就漲停，賣出就跌停。我是奎叔，下禮拜三見。」；日曆、排序、改判點、U29、標題未動。五檔不判命中／失準，不拿 PNG 當公開母體，內部草段未串入口播。
++
++### 13.6 本 R1 後仍未完（具名）
++
++- `U30_PUBLIC_MOTHER_UNVERIFIED`、`U30_Q2_Q3_TAIEX_TOTAL_RETURN_MISSING`、`U30_FORMAL_WINDOW_SETTLEMENT_MISSING` 照留。
++- §12.7 的 U34 轉述未核、U33 原因調查（root 另接）、第 7、9、10、11 節各項照留，本節不新增也不消除。
++- candidate 僅供 root 驗收：owner_adopted／recorded／published／formal／system_recording_ready 皆 false。root 回收後決定是否採用。
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/cowork-style.argv b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/cowork-style.argv
+new file mode 100644
+index 0000000000000000000000000000000000000000..4cb8ee4643bb65034469524296484b289f40a071
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/cowork-style.argv
+@@ -0,0 +1,2 @@
++cwd=/home/user/jcv-podcast/podcast
++node tools/check-cowork-style.mjs review/ep66-recording-2026-10-23/ep66/broadcast-script.md review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/cowork-style.exit b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/cowork-style.exit
+new file mode 100644
+index 0000000000000000000000000000000000000000..573541ac9702dd3969c9bc859d2b91ec1f7e6e56
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/cowork-style.exit
+@@ -0,0 +1 @@
++0
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/cowork-style.stderr b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/cowork-style.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/cowork-style.stdout b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/cowork-style.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..8a5e00a0123632180e82d4fa731fc53cf086072d
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/cowork-style.stdout
+@@ -0,0 +1,47 @@
++{
++  "ok": true,
++  "audits": [
++    {
++      "schema_version": "cowork-style-audit/v1",
++      "file": "review/ep66-recording-2026-10-23/ep66/broadcast-script.md",
++      "profile": "script",
++      "scope": "mechanical-style-only",
++      "ok": true,
++      "metrics": {
++        "characters": 4556,
++        "em_dash_groups": 0,
++        "bold_spans": 0,
++        "bold_characters": 0,
++        "bold_spans_per_1000_chars": 0,
++        "phrase_occurrences": 0,
++        "phrases_per_1000_chars": 0,
++        "han_characters": 3981,
++        "voice_occurrences": 4,
++        "voice_per_10000_han_chars": 10,
++        "voice_density_severity": "review"
++      },
++      "findings": []
++    },
++    {
++      "schema_version": "cowork-style-audit/v1",
++      "file": "review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt",
++      "profile": "metadata",
++      "scope": "mechanical-style-only",
++      "ok": true,
++      "metrics": {
++        "characters": 4440,
++        "em_dash_groups": 0,
++        "bold_spans": 0,
++        "bold_characters": 0,
++        "bold_spans_per_1000_chars": 0,
++        "phrase_occurrences": 0,
++        "phrases_per_1000_chars": 0,
++        "han_characters": 3891,
++        "voice_occurrences": 4,
++        "voice_per_10000_han_chars": 10.3,
++        "voice_density_severity": "review"
++      },
++      "findings": []
++    }
++  ]
++}
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/humanizer.argv b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/humanizer.argv
+new file mode 100644
+index 0000000000000000000000000000000000000000..cb093e27055ffa717ba575cd2499d807a59a94cb
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/humanizer.argv
+@@ -0,0 +1,2 @@
++cwd=/home/user/jcv-podcast/podcast
++node tools/check-humanizer.mjs review/ep66-recording-2026-10-23/ep66/broadcast-script.md review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/humanizer.exit b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/humanizer.exit
+new file mode 100644
+index 0000000000000000000000000000000000000000..573541ac9702dd3969c9bc859d2b91ec1f7e6e56
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/humanizer.exit
+@@ -0,0 +1 @@
++0
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/humanizer.stderr b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/humanizer.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/humanizer.stdout b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/humanizer.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..5526133d4cad83f6477f190edef451d768ce4205
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/humanizer.stdout
+@@ -0,0 +1 @@
++PASS：0 項（掃 2 檔·翻案形 8·路標 6·黑話 25·抒情詞 11）
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/lint-md.argv b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/lint-md.argv
+new file mode 100644
+index 0000000000000000000000000000000000000000..4a0c69f1d78761309a205f41e037911fb6c7b718
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/lint-md.argv
+@@ -0,0 +1,2 @@
++cwd=/home/user/jcv-podcast/podcast
++node tools/lint-deliverable.mjs review/ep66-recording-2026-10-23/ep66/broadcast-script.md
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/lint-md.exit b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/lint-md.exit
+new file mode 100644
+index 0000000000000000000000000000000000000000..573541ac9702dd3969c9bc859d2b91ec1f7e6e56
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/lint-md.exit
+@@ -0,0 +1 @@
++0
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/lint-md.stderr b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/lint-md.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/lint-md.stdout b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/lint-md.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..e23ebeabb847f026b13669185918b7f3c4e5557e
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/lint-md.stdout
+@@ -0,0 +1 @@
++PASS：0 項（profile=podcast·檔數 1·比喻表 38 詞）
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/lint-txt.argv b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/lint-txt.argv
+new file mode 100644
+index 0000000000000000000000000000000000000000..4fd666b89d1061a43734e5d59697a466503b5d68
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/lint-txt.argv
+@@ -0,0 +1,2 @@
++cwd=/home/user/jcv-podcast/podcast
++node tools/lint-deliverable.mjs review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/lint-txt.exit b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/lint-txt.exit
+new file mode 100644
+index 0000000000000000000000000000000000000000..573541ac9702dd3969c9bc859d2b91ec1f7e6e56
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/lint-txt.exit
+@@ -0,0 +1 @@
++0
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/lint-txt.stderr b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/lint-txt.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/lint-txt.stdout b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/lint-txt.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..e23ebeabb847f026b13669185918b7f3c4e5557e
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/lint-txt.stdout
+@@ -0,0 +1 @@
++PASS：0 項（profile=podcast·檔數 1·比喻表 38 詞）
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/repetition.argv b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/repetition.argv
+new file mode 100644
+index 0000000000000000000000000000000000000000..13ec535876a7d2882f8a387fcad89f18e67e1669
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/repetition.argv
+@@ -0,0 +1,2 @@
++cwd=/home/user/jcv-podcast/podcast
++node tools/check-script-repetition.mjs review/ep66-recording-2026-10-23/ep66/broadcast-script.md
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/repetition.exit b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/repetition.exit
+new file mode 100644
+index 0000000000000000000000000000000000000000..573541ac9702dd3969c9bc859d2b91ec1f7e6e56
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/repetition.exit
+@@ -0,0 +1 @@
++0
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/repetition.stderr b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/repetition.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/repetition.stdout b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/repetition.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..7d2e88d34572ffecbfb95ca4b3aedc1245e1006d
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/checks/repetition.stdout
+@@ -0,0 +1 @@
++PASS review/ep66-recording-2026-10-23/ep66/broadcast-script.md repetition scan；語意取捨仍須依 editorial-method.md〈同集論點重複〉完成內容互審。
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/edit.py b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/edit.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..37ef6a7f429fdc0e9ebe2a463c9c1a69c4ac61d0
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/edit.py
+@@ -0,0 +1,8 @@
++import sys
++p=sys.argv[1]; s=open(p,encoding='utf-8').read()
++A0='第二，輝達講的是明年初開始在全球交付，這是目標，現在還沒有量產出貨。'
++A1='第二，輝達講的是明年初開始在全球交付，這是對外公開的目標；實際交貨跟不跟得上，還要再看。'
++B0='可是代價也一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後也要自己負責。'
++B1='可是代價也可能一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後的責任也可能變多；這些到底誰扛哪一段，要看合約怎麼分，還有公司自己怎麼講。'
++assert s.count(A0)==1 and s.count(B0)==1
++s=s.replace(A0,A1).replace(B0,B1); open(p,'w',encoding='utf-8').write(s)
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/pins-after.txt b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/pins-after.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..2b88d981555ca6cd022494f861c278b27d02cf5a
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/pins-after.txt
+@@ -0,0 +1,8 @@
++13775 d3ab6503929234193c50a59be87dedbb021ad4164adf5bd9131267045fe98387 podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md
++13302 f6a0a1589263c9972e4f05cb185288a14c1a965231b0db359d06963ad6741f67 podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt
++56084 38d259e364995eca49de3fafb2e0d5d19ef46d92b5779998688ade0ead4e9b61 podcast/review/ep66-recording-2026-10-23/ep66/candidate-review.md
++5884 fccb54a30497af8f93ceb1db228e8e2528e198f399a6fe3b8d1764472638d9cc podcast/review/ep66-recording-2026-10-23/ep66/title-and-description.md
++5683 5e4c6cc512a9c093357b8af045f780f0a148a21ad19463aea2d641d3b36ecff6 podcast/review/ep66-recording-2026-10-23/ep66/recording-guide.md
++24428 e11db2bf41dd9bc95108c301704aeb20a660c30e6bdaf8148cd1bbd528f98d6c podcast/review/ep66-recording-2026-10-23/ep66/sources.json
++5317 346a1a59dfa14119c8d9751b198afe3b95876b4e590be4dbb2cc1856c6d1fdcb podcast/review/ep66-recording-2026-10-23/ep66/U30-prior-calls-internal-draft.md
++candidate-review prefix49221 sha=97207bd983463f0b5b525ed23a43c6365f4898ac530347027628e4d4fb08b63e
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/pins-before.txt b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/pins-before.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..8dc701fa764409bcee5f393c1a3f71a5e86e5fdb
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/pins-before.txt
+@@ -0,0 +1,8 @@
++cwd=/home/user/jcv-podcast base=8cc62bc4b60d0e2c32ff44ff7253e8012f34ddf0 HEAD_before=8cc62bc4b60d0e2c32ff44ff7253e8012f34ddf0
++13649 069cf5a15da2c56ffbedec871a3f941d81441f610d80e8db2e93dabcb0994597 podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md
++13176 356557344c97d2d17de2d062a9ef2078711641e26dd8a5da891a2b027e99f314 podcast/review/ep66-recording-2026-10-23/ep66/EP66-口播稿.txt
++49221 97207bd983463f0b5b525ed23a43c6365f4898ac530347027628e4d4fb08b63e podcast/review/ep66-recording-2026-10-23/ep66/candidate-review.md
++5884 fccb54a30497af8f93ceb1db228e8e2528e198f399a6fe3b8d1764472638d9cc podcast/review/ep66-recording-2026-10-23/ep66/title-and-description.md
++5683 5e4c6cc512a9c093357b8af045f780f0a148a21ad19463aea2d641d3b36ecff6 podcast/review/ep66-recording-2026-10-23/ep66/recording-guide.md
++24428 e11db2bf41dd9bc95108c301704aeb20a660c30e6bdaf8148cd1bbd528f98d6c podcast/review/ep66-recording-2026-10-23/ep66/sources.json
++5317 346a1a59dfa14119c8d9751b198afe3b95876b4e590be4dbb2cc1856c6d1fdcb podcast/review/ep66-recording-2026-10-23/ep66/U30-prior-calls-internal-draft.md
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/projection/projection.txt b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/projection/projection.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..b03c880e8fc55877fd03d0bc32fbb8ccc89ca430
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/projection/projection.txt
+@@ -0,0 +1,7 @@
++formatter=podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/projection/formatter.mjs sha256=0e4dcab08045b88885df628042d28541bcca898e6d410972783db64161970a9a
++parser=podcast/tools/lib/recording-draft-parser.mjs sha256=3da67161e1bb1bf84f361cb15e0efeeefa4cfaf0d1d571641c9f54b800295325 (8cc blob: 3da67161e1bb1bf84f361cb15e0efeeefa4cfaf0d1d571641c9f54b800295325)
++[before] cwd=/home/user/jcv-podcast argv=node podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/projection/formatter.mjs <scratch>/base.md (git show 8cc62bc4:podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md)
++  exit=0 stderr_bytes=0 out_bytes=13176 out_sha=356557344c97d2d17de2d062a9ef2078711641e26dd8a5da891a2b027e99f314 cmp_vs_8cc_TXT=IDENTICAL
++[after] cwd=/home/user/jcv-podcast argv=node podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/projection/formatter.mjs podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md
++  exit=0 stderr_bytes=0 out_bytes=13302 out_sha=f6a0a1589263c9972e4f05cb185288a14c1a965231b0db359d06963ad6741f67 cmp_vs_committed_TXT=IDENTICAL
++note: committed TXT was written by the first after-run (stdout redirect to scratch, then cp); this second run is the verification.
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/result.json b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/result.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..c3a80b29bd94e8a9c2c9c1d5b96ab505203eba61
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/result.json
+@@ -0,0 +1,29 @@
++{
++ "schema": "ep66-u30-u35-u35copy-r1-native/1",
++ "exact_base": "8cc62bc4b60d0e2c32ff44ff7253e8012f34ddf0",
++ "source_branch": "claude/ep66-chapter-two-revision-bjrbl7",
++ "branch": "claude/ep66-broadcast-script-fidelity-4abl02",
++ "commit": "(see git log; this file is part of the commit)",
++ "round": "R1_ONLY_NO_FURTHER_ROUND",
++ "edits": {
++  "A": {"md_line": 57, "txt_line": 49,
++   "before": "第二，輝達講的是明年初開始在全球交付，這是目標，現在還沒有量產出貨。",
++   "after": "第二，輝達講的是明年初開始在全球交付，這是對外公開的目標；實際交貨跟不跟得上，還要再看。"},
++  "B": {"md_line": 73, "txt_line": 65,
++   "before": "可是代價也一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後也要自己負責。",
++   "after": "可是代價也可能一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後的責任也可能變多；這些到底誰扛哪一段，要看合約怎麼分，還有公司自己怎麼講。"}
++ },
++ "after_pins": {
++  "broadcast-script.md": {"bytes": 13775, "sha256": "d3ab6503929234193c50a59be87dedbb021ad4164adf5bd9131267045fe98387"},
++  "EP66-口播稿.txt": {"bytes": 13302, "sha256": "f6a0a1589263c9972e4f05cb185288a14c1a965231b0db359d06963ad6741f67"},
++  "candidate-review.md": {"bytes": 56084, "sha256": "38d259e364995eca49de3fafb2e0d5d19ef46d92b5779998688ade0ead4e9b61", "prefix_49221_sha256": "97207bd983463f0b5b525ed23a43c6365f4898ac530347027628e4d4fb08b63e"},
++  "title-and-description.md": "unchanged",
++  "recording-guide.md": "unchanged",
++  "sources.json": "unchanged",
++  "U30-prior-calls-internal-draft.md": "unchanged"
++ },
++ "checks": {"cowork-style": 0, "lint-md": 0, "lint-txt": 0, "humanizer": 0, "repetition": 0, "first_failure": null},
++ "original_71_receipts_unchanged": true,
++ "named_gaps": ["U30_PUBLIC_MOTHER_UNVERIFIED", "U30_Q2_Q3_TAIEX_TOTAL_RETURN_MISSING", "U30_FORMAL_WINDOW_SETTLEMENT_MISSING"],
++ "owner_adopted": false, "recorded": false, "published": false, "formal": false, "system_recording_ready": false
++}
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/result.md b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/result.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..bccb5bde022cc6a3f4abbd2a4eb3bb72747020b6
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/result.md
+@@ -0,0 +1,11 @@
++# EP66 U30–U35 本次新 U35 文案票唯一窄 R1 — native result
++
++- exact base `8cc62bc4b60d0e2c32ff44ff7253e8012f34ddf0`（= origin/claude/ep66-chapter-two-revision-bjrbl7 head，fetch 核 full40）；工作分支 `claude/ep66-broadcast-script-fidelity-4abl02`，自 8cc 起（不採 default/root latest）。
++- 7 產品 before pins 全部吻合（`pins-before.txt`）；after 見 `pins-after.txt`。
++- 改動：`broadcast-script.md` 僅 A（MD57）、B（MD73）兩句；`EP66-口播稿.txt` 用既有 formatter 重產（`projection/projection.txt`：8cc MD→8cc TXT 13,176B `35655734…` IDENTICAL；新 MD→新 TXT 13,302B `f6a0a158…` IDENTICAL）。兩句 diff：`two-sentence.diff`、`two-sentence.word.diff`；編輯腳本 `edit.py`（exact-once assert）。
++- `candidate-review.md`：49,221B 前綴逐 byte 保留（prefix SHA `97207bd9…`），只追加 §13（理由、位置、pins、檢查、新四問、未完；指明 §12.5／第 289 行 B 舊引言已被取代）。
++- 同類搜尋 `search-7-products.txt`：只 MD/TXT 兩句＋review 289 舊引言；guide/title/sources/U30 草段的「不要說已量產／未載明量產」屬正確不外推，原樣。
++- 檢查各一次（`checks/`）：cowork-style MD+TXT 0；lint-deliverable MD 0、TXT 0；humanizer MD+TXT 0；repetition MD 0。無失敗輪；title 未跑（未變）。機械 PASS ≠ 內容／錄音／正式通過。
++- 原 71 份 receipts、result.md/json、scope-diff.patch、舊 checks 未變（`git diff 8cc -- receipts ':!R1'` 空）。scope 外 0 檔。
++- 仍未完：U30_PUBLIC_MOTHER_UNVERIFIED／U30_Q2_Q3_TAIEX_TOTAL_RETURN_MISSING／U30_FORMAL_WINDOW_SETTLEMENT_MISSING；§12.7 其餘照留；root 回收與本人讀稿。
++- owner_adopted／recorded／published／formal／system_recording_ready = false。未做：取料、IG、API、FinMind、ASR、影音、模型/agent、Notion、Artifact、VM、full CI、install、U33 調查。只此一輪 R1。
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/search-7-products.txt b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/search-7-products.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..acb72557463292314c36b1fafbe0d12159159d6a
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/search-7-products.txt
+@@ -0,0 +1,18 @@
++cwd=/home/user/jcv-podcast; run against 8cc blobs via git show (pre-edit content)
++== broadcast-script.md
++57:輝達的說法是，場地的電力、冷卻、網路先準備好，現場部署可以從六個月，縮到最快十四天。這個數字有兩個限制。第一，十四天算的是場地備妥以後、現場這一段；從一塊空地開始，整地、拉電這些前置工程不算在裡面。第二，輝達講的是明年初開始在全球交付，這是目標，現在還沒有量產出貨。東西到了現場，也還要接外面的電、水跟網路，再驗收一次；工作沒有消失，是搬到工廠先做。
++73:那工作搬進工廠，生意會怎麼變？如果這條路走得通，整合、測試、液冷跟電力一起協作的能力，可能更值錢。可是代價也一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後也要自己負責。整櫃的單價高，營收先出來，毛利不一定跟著出來。
++77:最強的反例，在輝達八月那篇文章裡。這套規格是開放的，八十多家業者一起參與；DSX POD 的合作名單也是一長串。客戶有很多家可以挑，展示得再漂亮，訂單還是要一家一家去搶，負責總整合的廠商或客戶，也不一定讓供應商多分利潤。光寶有可能先拿到可以交貨的案子；台達電整合的範圍大，驗收、庫存、售後的成本，也可能比較多攬在自己身上。所以我不會拿整個 AI 機房要砸多少錢，去推算電源廠分得到多少營收，要看公司自己報出來，新產品占營收多少。
++== EP66-口播稿.txt
++49:輝達的說法是，場地的電力、冷卻、網路先準備好，現場部署可以從六個月，縮到最快十四天。這個數字有兩個限制。第一，十四天算的是場地備妥以後、現場這一段；從一塊空地開始，整地、拉電這些前置工程不算在裡面。第二，輝達講的是明年初開始在全球交付，這是目標，現在還沒有量產出貨。東西到了現場，也還要接外面的電、水跟網路，再驗收一次；工作沒有消失，是搬到工廠先做。
++65:那工作搬進工廠，生意會怎麼變？如果這條路走得通，整合、測試、液冷跟電力一起協作的能力，可能更值錢。可是代價也一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後也要自己負責。整櫃的單價高，營收先出來，毛利不一定跟著出來。
++69:最強的反例，在輝達八月那篇文章裡。這套規格是開放的，八十多家業者一起參與；DSX POD 的合作名單也是一長串。客戶有很多家可以挑，展示得再漂亮，訂單還是要一家一家去搶，負責總整合的廠商或客戶，也不一定讓供應商多分利潤。光寶有可能先拿到可以交貨的案子；台達電整合的範圍大，驗收、庫存、售後的成本，也可能比較多攬在自己身上。所以我不會拿整個 AI 機房要砸多少錢，去推算電源廠分得到多少營收，要看公司自己報出來，新產品占營收多少。
++== candidate-review.md
++289:2. **sequence：每節為何接下一節。** 800V 機制（TXT 45，電送不送得進去）→柏林交付方法（TXT 47，整套怎麼交）→數字限制（TXT 49）→兩者關聯與不能畫等號（TXT 51）→名單（TXT 53）→所以競爭改看什麼（TXT 55）→兩家各在哪一關（TXT 57–63）→生意與代價（TXT 65–69）→客戶（TXT 71）→股價（TXT 73）→三問（TXT 75–81）→升級條件（TXT 83）→排序（TXT 85–95）。每一段回訪舊題都有新用途：八月路線圖從主角降成背景一句，660kW 換成「這禮拜又出現在 DSX POD 的合作名單上」的新證據層。剩下的重疊：TXT 65 一般性的「保固跟售後也要自己負責」與 TXT 69 台達特定的「驗收、庫存、售後的成本，也可能比較多攬在自己身上」有部分重疊；後者是原反例與排序依據，保留，前者是產業層面的代價，兩者主詞不同。
++== title-and-description.md
++21:2026-10-23(Fri) 颱風臨時休市，台股指數、廣度、上市三大法人金額、個股週報酬與外資個股張數皆為 2026-10-16(Fri) 收盤至 2026-10-22(Thu) 收盤，四個交易日；個股報酬為除權息還原總報酬。上市法人金額來自盤後 provisional market pack，口播只講約數與方向。美超微數字為公司 2026-10-20(Tue) 美東時間發布、截至 2026-09-30(Wed) 季度之未查核初估，正式財報預定 2026-11-03(Tue) 美東時間。輝達 800VDC 路線為公司 2026-08-11(Tue) 公布之計畫時程；台達電 OCP 整合展示為 2026-10-15(Thu) 公告；Wolfspeed 與光寶 SiC 資格驗證為 2026-08-06(Thu) 公告。輝達 DSX POD 為 2026-10-21(Wed) GTC Berlin 官方新聞稿與同日官方技術文章：六個月縮至最快 14 天，限電力、冷卻、網路等已備妥之場地的現場部署；全球交付為 2027 年初目標；技術文章 Power delivery 段載明核心貨櫃採標準 800VDC 輸入設計，未載明個別供應商、訂單或量產。合作名單含台達電、緯創、Foxconn（Ingrasys）、QCT 等；名單只表示合作，未載明訂單、分工或金額。下週法說：穩懋 2026-10-28(Wed) 14:00（公司官方 IR 現行登記）、台達電 2026-10-29(Thu) 15:00（公司官方 IR）、光寶科 2026-10-30(Fri) 14:00（公開資訊觀測站法人說明會一覽表，2026-10-22(Thu) 18:32 讀取）。聯準會 2026-10-27(Tue)–28(Wed) 美國時間開會，決策公布為美東 10/28 14:00，即台灣 2026-10-29(Thu) 02:00。十月營收依證交法第36條於 2026-11-10(Tue) 前申報；第三季財報依各公司公告。2026-10-26(Mon) 為官方年度日曆列明之補假休市。持倉只報本人確認的事實：2026-10-21(Wed) 確認賣出奇鋐、英業達，買進南亞，仍持有緯創；本人 2026-10-23(Fri) 確認此後沒有新交易，成交日與數量未提供。
++== recording-guide.md
++67:- 柏林 DSX POD 的數字只講「場地先準備好、現場部署最快十四天」與「明年初開始交付是目標」；不要說成從空地兩週蓋好機房、不要說成已量產，也不要說柏林證實台達電八百伏特已量產。合作名單不是訂單。
++== sources.json
++557:     "early 2027 worldwide delivery target",
++== U30-prior-calls-internal-draft.md
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/two-sentence.diff b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/two-sentence.diff
+new file mode 100644
+index 0000000000000000000000000000000000000000..e6c4b2aefa874f347bd1f79c1075b904c6b9efa6
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/two-sentence.diff
+@@ -0,0 +1,44 @@
++diff --git "a/podcast/review/ep66-recording-2026-10-23/ep66/EP66-\345\217\243\346\222\255\347\250\277.txt" "b/podcast/review/ep66-recording-2026-10-23/ep66/EP66-\345\217\243\346\222\255\347\250\277.txt"
++index 4abbb24..e56ac47 100644
++--- "a/podcast/review/ep66-recording-2026-10-23/ep66/EP66-\345\217\243\346\222\255\347\250\277.txt"
+++++ "b/podcast/review/ep66-recording-2026-10-23/ep66/EP66-\345\217\243\346\222\255\347\250\277.txt"
++@@ -46,7 +46,7 @@
++ 
++ 柏林這次多出來的，是交付的方法。以前蓋 AI 機房，機櫃運到現場，才一櫃一櫃裝、拉線、接水管，最後整座再驗一次；電、冷卻、網路互相牽動，哪一段慢了，整座就晚開機。DSX POD 是輝達給合作廠商的一套參考設計，運算、網路、配線、機櫃的電源跟液冷，先在工廠裝進模組化的貨櫃裡，接好、測好再出貨；工廠在做的時候，現場可以同時整地、拉電。
++ 
++-輝達的說法是，場地的電力、冷卻、網路先準備好，現場部署可以從六個月，縮到最快十四天。這個數字有兩個限制。第一，十四天算的是場地備妥以後、現場這一段；從一塊空地開始，整地、拉電這些前置工程不算在裡面。第二，輝達講的是明年初開始在全球交付，這是目標，現在還沒有量產出貨。東西到了現場，也還要接外面的電、水跟網路，再驗收一次；工作沒有消失，是搬到工廠先做。
+++輝達的說法是，場地的電力、冷卻、網路先準備好，現場部署可以從六個月，縮到最快十四天。這個數字有兩個限制。第一，十四天算的是場地備妥以後、現場這一段；從一塊空地開始，整地、拉電這些前置工程不算在裡面。第二，輝達講的是明年初開始在全球交付，這是對外公開的目標；實際交貨跟不跟得上，還要再看。東西到了現場，也還要接外面的電、水跟網路，再驗收一次；工作沒有消失，是搬到工廠先做。
++ 
++ 那跟八百伏特有什麼關係？輝達同一天的技術文章寫，DSX POD 核心貨櫃的電力輸入，標準設計就是八百伏特直流，從保護、配電到接上機櫃都包在裡面。這說明介面定下來了；誰供應哪一台設備、什麼時候量產，要等各家公司自己的資料。它跟八月那個給既有機房用的混合式電源櫃，也不能當成同一個產品、同一張時程表。
++ 
++@@ -62,7 +62,7 @@
++ 
++ 展示、元件合格、客戶交貨，是三個不同的里程碑。我比的是到目前為止，兩家的公開資料各自證明到哪一步，技術誰強誰弱，這幾份資料比不出來。台達電公開的整合資料比較完整，所以我拿它當主角；生意做到哪一步，下禮拜看法說有沒有新的資訊。
++ 
++-那工作搬進工廠，生意會怎麼變？如果這條路走得通，整合、測試、液冷跟電力一起協作的能力，可能更值錢。可是代價也一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後也要自己負責。整櫃的單價高，營收先出來，毛利不一定跟著出來。
+++那工作搬進工廠，生意會怎麼變？如果這條路走得通，整合、測試、液冷跟電力一起協作的能力，可能更值錢。可是代價也可能一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後的責任也可能變多；這些到底誰扛哪一段，要看合約怎麼分，還有公司自己怎麼講。整櫃的單價高，營收先出來，毛利不一定跟著出來。
++ 
++ 電源架構換了，客戶付的錢也不一定都進電源廠的口袋。機櫃裡原本那些一段一段轉電壓的零件，有一部分會被拿掉，原本花在這些零件上的錢，會改花在整櫃的電源系統上，有人多賺，也有人少賺。客戶也可能先繼續用成熟的低壓方案，等新架構穩了再換。
++ 
++diff --git a/podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md b/podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md
++index cd88f4b..e6b05cc 100644
++--- a/podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md
+++++ b/podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md
++@@ -54,7 +54,7 @@
++ 
++ 柏林這次多出來的，是交付的方法。以前蓋 AI 機房，機櫃運到現場，才一櫃一櫃裝、拉線、接水管，最後整座再驗一次；電、冷卻、網路互相牽動，哪一段慢了，整座就晚開機。DSX POD 是輝達給合作廠商的一套參考設計，運算、網路、配線、機櫃的電源跟液冷，先在工廠裝進模組化的貨櫃裡，接好、測好再出貨；工廠在做的時候，現場可以同時整地、拉電。
++ 
++-輝達的說法是，場地的電力、冷卻、網路先準備好，現場部署可以從六個月，縮到最快十四天。這個數字有兩個限制。第一，十四天算的是場地備妥以後、現場這一段；從一塊空地開始，整地、拉電這些前置工程不算在裡面。第二，輝達講的是明年初開始在全球交付，這是目標，現在還沒有量產出貨。東西到了現場，也還要接外面的電、水跟網路，再驗收一次；工作沒有消失，是搬到工廠先做。
+++輝達的說法是，場地的電力、冷卻、網路先準備好，現場部署可以從六個月，縮到最快十四天。這個數字有兩個限制。第一，十四天算的是場地備妥以後、現場這一段；從一塊空地開始，整地、拉電這些前置工程不算在裡面。第二，輝達講的是明年初開始在全球交付，這是對外公開的目標；實際交貨跟不跟得上，還要再看。東西到了現場，也還要接外面的電、水跟網路，再驗收一次；工作沒有消失，是搬到工廠先做。
++ 
++ 那跟八百伏特有什麼關係？輝達同一天的技術文章寫，DSX POD 核心貨櫃的電力輸入，標準設計就是八百伏特直流，從保護、配電到接上機櫃都包在裡面。這說明介面定下來了；誰供應哪一台設備、什麼時候量產，要等各家公司自己的資料。它跟八月那個給既有機房用的混合式電源櫃，也不能當成同一個產品、同一張時程表。
++ 
++@@ -70,7 +70,7 @@
++ 
++ 展示、元件合格、客戶交貨，是三個不同的里程碑。我比的是到目前為止，兩家的公開資料各自證明到哪一步，技術誰強誰弱，這幾份資料比不出來。台達電公開的整合資料比較完整，所以我拿它當主角；生意做到哪一步，下禮拜看法說有沒有新的資訊。
++ 
++-那工作搬進工廠，生意會怎麼變？如果這條路走得通，整合、測試、液冷跟電力一起協作的能力，可能更值錢。可是代價也一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後也要自己負責。整櫃的單價高，營收先出來，毛利不一定跟著出來。
+++那工作搬進工廠，生意會怎麼變？如果這條路走得通，整合、測試、液冷跟電力一起協作的能力，可能更值錢。可是代價也可能一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後的責任也可能變多；這些到底誰扛哪一段，要看合約怎麼分，還有公司自己怎麼講。整櫃的單價高，營收先出來，毛利不一定跟著出來。
++ 
++ 電源架構換了，客戶付的錢也不一定都進電源廠的口袋。機櫃裡原本那些一段一段轉電壓的零件，有一部分會被拿掉，原本花在這些零件上的錢，會改花在整櫃的電源系統上，有人多賺，也有人少賺。客戶也可能先繼續用成熟的低壓方案，等新架構穩了再換。
++ 
+diff --git a/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/two-sentence.word.diff b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/two-sentence.word.diff
+new file mode 100644
+index 0000000000000000000000000000000000000000..b10dcf6867c71b3492aafe69f097041ed74ba2ce
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/claude/ep66-U30-U35-receipts/R1/native/two-sentence.word.diff
+@@ -0,0 +1,16 @@
++diff --git "a/podcast/review/ep66-recording-2026-10-23/ep66/EP66-\345\217\243\346\222\255\347\250\277.txt" "b/podcast/review/ep66-recording-2026-10-23/ep66/EP66-\345\217\243\346\222\255\347\250\277.txt"
++index 4abbb24..e56ac47 100644
++--- "a/podcast/review/ep66-recording-2026-10-23/ep66/EP66-\345\217\243\346\222\255\347\250\277.txt"
+++++ "b/podcast/review/ep66-recording-2026-10-23/ep66/EP66-\345\217\243\346\222\255\347\250\277.txt"
++@@ -49 +49 @@
++[-輝達的說法是，場地的電力、冷卻、網路先準備好，現場部署可以從六個月，縮到最快十四天。這個數字有兩個限制。第一，十四天算的是場地備妥以後、現場這一段；從一塊空地開始，整地、拉電這些前置工程不算在裡面。第二，輝達講的是明年初開始在全球交付，這是目標，現在還沒有量產出貨。東西到了現場，也還要接外面的電、水跟網路，再驗收一次；工作沒有消失，是搬到工廠先做。-]{+輝達的說法是，場地的電力、冷卻、網路先準備好，現場部署可以從六個月，縮到最快十四天。這個數字有兩個限制。第一，十四天算的是場地備妥以後、現場這一段；從一塊空地開始，整地、拉電這些前置工程不算在裡面。第二，輝達講的是明年初開始在全球交付，這是對外公開的目標；實際交貨跟不跟得上，還要再看。東西到了現場，也還要接外面的電、水跟網路，再驗收一次；工作沒有消失，是搬到工廠先做。+}
++@@ -65 +65 @@
++[-那工作搬進工廠，生意會怎麼變？如果這條路走得通，整合、測試、液冷跟電力一起協作的能力，可能更值錢。可是代價也一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後也要自己負責。整櫃的單價高，營收先出來，毛利不一定跟著出來。-]{+那工作搬進工廠，生意會怎麼變？如果這條路走得通，整合、測試、液冷跟電力一起協作的能力，可能更值錢。可是代價也可能一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後的責任也可能變多；這些到底誰扛哪一段，要看合約怎麼分，還有公司自己怎麼講。整櫃的單價高，營收先出來，毛利不一定跟著出來。+}
++diff --git a/podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md b/podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md
++index cd88f4b..e6b05cc 100644
++--- a/podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md
+++++ b/podcast/review/ep66-recording-2026-10-23/ep66/broadcast-script.md
++@@ -57 +57 @@
++[-輝達的說法是，場地的電力、冷卻、網路先準備好，現場部署可以從六個月，縮到最快十四天。這個數字有兩個限制。第一，十四天算的是場地備妥以後、現場這一段；從一塊空地開始，整地、拉電這些前置工程不算在裡面。第二，輝達講的是明年初開始在全球交付，這是目標，現在還沒有量產出貨。東西到了現場，也還要接外面的電、水跟網路，再驗收一次；工作沒有消失，是搬到工廠先做。-]{+輝達的說法是，場地的電力、冷卻、網路先準備好，現場部署可以從六個月，縮到最快十四天。這個數字有兩個限制。第一，十四天算的是場地備妥以後、現場這一段；從一塊空地開始，整地、拉電這些前置工程不算在裡面。第二，輝達講的是明年初開始在全球交付，這是對外公開的目標；實際交貨跟不跟得上，還要再看。東西到了現場，也還要接外面的電、水跟網路，再驗收一次；工作沒有消失，是搬到工廠先做。+}
++@@ -73 +73 @@
++[-那工作搬進工廠，生意會怎麼變？如果這條路走得通，整合、測試、液冷跟電力一起協作的能力，可能更值錢。可是代價也一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後也要自己負責。整櫃的單價高，營收先出來，毛利不一定跟著出來。-]{+那工作搬進工廠，生意會怎麼變？如果這條路走得通，整合、測試、液冷跟電力一起協作的能力，可能更值錢。可是代價也可能一起搬過來：要先備料、壓庫存，還得顧良率，保固跟售後的責任也可能變多；這些到底誰扛哪一段，要看合約怎麼分，還有公司自己怎麼講。整櫃的單價高，營收先出來，毛利不一定跟著出來。+}
