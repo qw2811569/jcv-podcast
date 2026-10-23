@@ -1,0 +1,26 @@
+{
+  "schema": "root-skill-package-acceptance/v1",
+  "version": "0.4.0",
+  "verdict": "ACCEPT_BUILT_ONLY_NOT_INSTALLED",
+  "source_commit": "e6247f8d37a921f9bd52e3cb03e64c02c05a714f",
+  "source_files": {
+    "podcast/skills/desktop-writer/SKILL.md": "a203cf7cf330a69c3201e356d25b660d04c0a58668be40f2b5f7e50194c89dca",
+    "podcast/skills/desktop-writer/references/delivery-contract.md": "99c2d3b4f7a644ae69b19ccfe71b1c54ecae3c3c31c77bfbba9891d417c900f6",
+    "podcast/skills/desktop-writer/references/source-manifest.json": "2436ec7324d5771537cc10f3713c771d1f1aa107fecee43bb521452eb8bcebbc"
+  },
+  "zip_sha256": "ddcb41eeb22e7ce4993a66c03b182fc5cabd103988af2625ae5ac6bb8225f6c4",
+  "pi_review_sha256": "d1b8c4877e0e4c92a5cd359dfc466736989aadca5b839c971db9bf4744b5e580",
+  "pi_thread": "85097975-3309-46f1-902e-d11291bb655e",
+  "native_tests": {
+    "passed": 21,
+    "exit": 0,
+    "rerun_by_root": false
+  },
+  "exclusive_rebuilds": 2,
+  "canonical_8_and_ruling_7_original_bytes_unchanged": true,
+  "account_install": false,
+  "native_web_runtime": false,
+  "c08_complete": false,
+  "native_artifact_version3_accepted_separately": true,
+  "at": "2026-10-23T06:39:06.849073+00:00"
+}

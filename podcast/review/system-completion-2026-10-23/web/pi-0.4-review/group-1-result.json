@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "direct_tests": 21,
+  "test_invocations": 1,
+  "real_cli_builds": 2,
+  "exclusive_new_paths": true,
+  "rebuilds_equal_delivered_zip": true,
+  "historical_desktop_unchanged": true,
+  "extra_negative_groups": 0,
+  "network_or_model_calls": 0
+}

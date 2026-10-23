@@ -1,0 +1,62 @@
+{
+  "schema": "p3-u27-skill-independent-review/v1",
+  "verdict": "ACCEPT_BUILT_ONLY",
+  "version": "0.4.0",
+  "reviewed_integration_head": "ec73290ba667d5dfaa6628ea28c4aaa46f10b555",
+  "source_commit": "e6247f8d37a921f9bd52e3cb03e64c02c05a714f",
+  "source_base": "c7f988c26f8fa74f236c4b48afe6b7ffe1a45df2",
+  "source_session": "session_01Ny2L6c9ryY22QAxgkS4PCw",
+  "blockers": [],
+  "groups": [
+    {
+      "id": 1,
+      "status": "PASS",
+      "raw": "pi-0.4-review/group-1-result.json",
+      "integrity": "pi-0.4-review/integrity.json",
+      "recovery_files_exact": 14,
+      "zip_entries_exact": 12,
+      "canonical_exact_repo_and_0_3": 8,
+      "ruling_original_lines_exact_repo_and_0_3": 7,
+      "builder_test_exact_0_3": true,
+      "tests": {"invocations": 1, "passed": 21, "exit": 0, "wall_seconds_reported": 2.781, "command_receipt": "pi-0.4-review/tests.command.json", "stdout": "pi-0.4-review/tests.stdout", "stderr": "pi-0.4-review/tests.stderr"},
+      "real_exclusive_cli_builds": 2,
+      "build_command_receipts": ["pi-0.4-review/build-1.command.json", "pi-0.4-review/build-2.command.json"],
+      "rebuilt_zip_bytes": 157736,
+      "rebuilt_zip_sha256": "ddcb41eeb22e7ce4993a66c03b182fc5cabd103988af2625ae5ac6bb8225f6c4",
+      "rebuilds_equal_delivered_zip": true,
+      "historical_desktop_evidence_unchanged": true,
+      "custom_tmp_rebuild_fixture_created": false
+    },
+    {
+      "id": 2,
+      "status": "PASS_SEMANTICS_ONLY",
+      "web_primary_desktop_portable": true,
+      "candidate_not_formal_writer_switch": true,
+      "canonical_wins_conflicts": true,
+      "normal_existing_generic_inbox_adapter_pending": true,
+      "comparison_two_arms_gate_revision_nonce_recorded_protection_preserved": true,
+      "r045_r049_r070_r071_chain_preserved": true,
+      "no_per_episode_manual_transfer_requirement": true,
+      "no_new_binding_prerequisite": true,
+      "org_cloud_owner_web_capabilities_separate": true,
+      "runtime_comparison_revalidated": false,
+      "prior_c08_r1_reject_waived": false
+    }
+  ],
+  "completion_lines": {
+    "candidate_package": "ACCEPT_BUILT_ONLY_NOT_INSTALLED",
+    "native_artifact": "RECOVERED_VERSION_3_PUBLICATION_AND_READBACK_EVIDENCE_ONLY_NOT_REEXECUTED",
+    "web_runtime": "NOT_VERIFIED"
+  },
+  "author_and_reviewer_are_native_cloud_viewer": false,
+  "new_model_calls": 0,
+  "network_calls": 0,
+  "account_install_or_settings_changed": false,
+  "provider_changed": false,
+  "native_viewer_invoked": false,
+  "fullsuite_or_ci_run": false,
+  "producer_transport_engineering_reopened": false,
+  "native_tablet_phone_formal_signed": false,
+  "c08_complete": false,
+  "not_proven": ["packet producer", "transport", "normal inbox adapter", "intake compatibility", "owner web permissions and real round trip", "native viewer", "tablet", "phone", "formal"]
+}

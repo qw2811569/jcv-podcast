@@ -1,0 +1,26 @@
+test_drifted_canonical_and_stale_ref_hash_refuse (__main__.DesktopSkill.test_drifted_canonical_and_stale_ref_hash_refuse) ... ok
+test_existing_output_or_receipt_never_replaced (__main__.DesktopSkill.test_existing_output_or_receipt_never_replaced) ... ok
+test_extract_missing_id_or_edited_line_refuses (__main__.DesktopSkill.test_extract_missing_id_or_edited_line_refuses) ... ok
+test_frontmatter_rejects_bad_name_description_or_missing_trigger (__main__.DesktopSkill.test_frontmatter_rejects_bad_name_description_or_missing_trigger) ... ok
+test_install_format_frontmatter_and_links (__main__.DesktopSkill.test_install_format_frontmatter_and_links) ... ok
+test_missing_canonical_refuses (__main__.DesktopSkill.test_missing_canonical_refuses) ... ok
+test_output_inside_skill_source_or_bad_suffix_refuses (__main__.DesktopSkill.test_output_inside_skill_source_or_bad_suffix_refuses) ... ok
+test_output_into_exchange_outbox_with_originals_refuses (__main__.DesktopSkill.test_output_into_exchange_outbox_with_originals_refuses) ... ok
+test_oversize_file_refuses_before_pin_check (__main__.DesktopSkill.test_oversize_file_refuses_before_pin_check) ... ok
+test_package_holds_only_listed_files_no_repo_tree_or_credentials (__main__.DesktopSkill.test_package_holds_only_listed_files_no_repo_tree_or_credentials) ... ok
+test_real_build_inspect_rehash_and_rebuild_same_bytes (__main__.DesktopSkill.test_real_build_inspect_rehash_and_rebuild_same_bytes) ... ok
+test_route_content_structure_not_quality (__main__.DesktopSkill.test_route_content_structure_not_quality) ... ok
+test_sensitive_files_and_content_refuse (__main__.DesktopSkill.test_sensitive_files_and_content_refuse) ... ok
+test_temp_root_and_real_repo_root_yield_identical_zip (__main__.DesktopSkill.test_temp_root_and_real_repo_root_yield_identical_zip) ... ok
+test_unlisted_files_in_skill_source_refuse (__main__.DesktopSkill.test_unlisted_files_in_skill_source_refuse) ... ok
+test_unsafe_paths_and_symlinks_refuse (__main__.DesktopSkill.test_unsafe_paths_and_symlinks_refuse) ... ok
+test_wrong_episode_contract_refuses (__main__.DesktopSkill.test_wrong_episode_contract_refuses) ... ok
+test_cli_normal_artifact_dir_builds_twice_same_bytes_against_canonical (__main__.DesktopSkillCli.test_cli_normal_artifact_dir_builds_twice_same_bytes_against_canonical) ... ok
+test_cli_outbox_ancestor_originals_untouched_and_old_refusals_hold (__main__.DesktopSkillCli.test_cli_outbox_ancestor_originals_untouched_and_old_refusals_hold) ... ok
+test_cli_receipt_into_outbox_refuses_before_zip_is_written (__main__.DesktopSkillCli.test_cli_receipt_into_outbox_refuses_before_zip_is_written) ... ok
+test_cli_zip_into_empty_outbox_root_revision_or_deeper_refuses_without_writing (__main__.DesktopSkillCli.test_cli_zip_into_empty_outbox_root_revision_or_deeper_refuses_without_writing) ... ok
+
+----------------------------------------------------------------------
+Ran 21 tests in 2.781s
+
+OK

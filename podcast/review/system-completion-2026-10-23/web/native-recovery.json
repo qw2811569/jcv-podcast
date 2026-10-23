@@ -1,0 +1,95 @@
+{
+  "schema": "native-claude-source-recovery/v1",
+  "commit": "e6247f8d37a921f9bd52e3cb03e64c02c05a714f",
+  "base": "c7f988c26f8fa74f236c4b48afe6b7ffe1a45df2",
+  "session": "session_01Ny2L6c9ryY22QAxgkS4PCw",
+  "branch": "claude/web-primary-entry-6os06p",
+  "status": "RECOVERED_NOT_ACCEPTED",
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/artifact/web-v3/browser-check.json",
+      "bytes": 3103,
+      "sha256": "954980c96bd8baacf62c05e6fd0bb6efa56f169c77244673560cc741982b2aa3",
+      "previous_sha256": null
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/artifact/web-v3/native-readback.html",
+      "bytes": 33886,
+      "sha256": "9fe27921a640a1904b2b61eeb2597c0030d7d091418ce53f89c1443e6a6d90c4",
+      "previous_sha256": null
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/artifact/web-v3/native-receipt.json",
+      "bytes": 3190,
+      "sha256": "6ea08a7a3102b7a54e15190aab839f19d615801d4caacff40c724bb47203a1fe",
+      "previous_sha256": null
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/artifact/web-v3/native-tool-results.md",
+      "bytes": 3877,
+      "sha256": "95125f5c765e75d952b01aae06213a531b5f2216193fa84ac83416bb93854217",
+      "previous_sha256": null
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/artifact/web-v3/product-walkthrough-v3.html",
+      "bytes": 33340,
+      "sha256": "14c386223e003f204a5282d21b2730ba73fffc929a3bcfb03f7d661b9cf49841",
+      "previous_sha256": null
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/artifact/web-v3/result.md",
+      "bytes": 4457,
+      "sha256": "94e2125a33e8c780de5f19ffb01d9234bde590221a8c46ccf16a208ca33cd99a",
+      "previous_sha256": null
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/web/build-receipt.json",
+      "bytes": 4551,
+      "sha256": "b216a9cbe7bac266eb882f51bec0bf9fea09f12179120c3a4e04fed4c1ecf373",
+      "previous_sha256": null
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/web/jcv-podcast-writer-0.4.0.zip",
+      "bytes": 157736,
+      "sha256": "ddcb41eeb22e7ce4993a66c03b182fc5cabd103988af2625ae5ac6bb8225f6c4",
+      "previous_sha256": null
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/web/native-capabilities-readonly.json",
+      "bytes": 3471,
+      "sha256": "663ad25e3b05533031fe323b8951bd3b9bee747679c7382cdcb3c9170f69a8b9",
+      "previous_sha256": null
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/web/skill-result.json",
+      "bytes": 4386,
+      "sha256": "d2dc298adb06865bece192a2b0f63cf77b02b39a0199d117af63b773a3239dda",
+      "previous_sha256": null
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/web/skill-result.md",
+      "bytes": 6883,
+      "sha256": "db1667bc580bc02fff30f7a3db936cf6c3882da46c5496b7c06dde5255d13589",
+      "previous_sha256": null
+    },
+    {
+      "path": "podcast/skills/desktop-writer/SKILL.md",
+      "bytes": 8796,
+      "sha256": "a203cf7cf330a69c3201e356d25b660d04c0a58668be40f2b5f7e50194c89dca",
+      "previous_sha256": "6be7a3bdd0b1ad7b01a09da8257a092dd57374fd3a69a06b7645c46afe92ec1d"
+    },
+    {
+      "path": "podcast/skills/desktop-writer/references/delivery-contract.md",
+      "bytes": 5386,
+      "sha256": "99c2d3b4f7a644ae69b19ccfe71b1c54ecae3c3c31c77bfbba9891d417c900f6",
+      "previous_sha256": "61075af98c240010ec8a17f4de3e0faa4ebd2b990619e8d650e1e79e6198396b"
+    },
+    {
+      "path": "podcast/skills/desktop-writer/references/source-manifest.json",
+      "bytes": 4367,
+      "sha256": "2436ec7324d5771537cc10f3713c771d1f1aa107fecee43bb521452eb8bcebbc",
+      "previous_sha256": "ccdc420d1bc9cc15392faaf279eb8bcc1d43a794132322418e8e3ceef9c03801"
+    }
+  ],
+  "at": "2026-10-23T06:33:08.579503+00:00"
+}

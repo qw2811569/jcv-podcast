@@ -1,0 +1,23 @@
+{
+  "schema": "p3-bounded-integration-rounds/v1",
+  "maximum": 2,
+  "rounds": [
+    {
+      "id": "I1",
+      "scope": "C02 recursively immutable verified snapshot",
+      "result": "ACCEPT_NARROW_IMMUTABLE_SNAPSHOT",
+      "commit": "ec73290ba667d5dfaa6628ea28c4aaa46f10b555"
+    },
+    {
+      "id": "I2",
+      "scope": "EP66 three exact remaining corrections and actual Claude self-review",
+      "status": "PREPARED_NOT_DISPATCHED",
+      "new_full_script_generation_allowed": false,
+      "extra_independent_voice_review_allowed": false
+    }
+  ],
+  "canonical_author_budget_mutations": 0,
+  "future_rounds_allowed": 0,
+  "no_product_completion_claim": true,
+  "at": "2026-10-23T06:36:31.611370+00:00"
+}

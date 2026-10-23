@@ -1,0 +1,821 @@
+{
+  "schema_version": "p3-current-ci-admission-diagnostic/v1",
+  "ticket": "C14",
+  "at": "2026-10-23T06:35:56.020Z",
+  "status": "DIAGNOSED_WAITING_FOR_OCCUPIED_P3_LANE",
+  "integration_root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+  "controller_host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+  "subject_head": "ec73290ba667d5dfaa6628ea28c4aaa46f10b555",
+  "scope": "Read-only current controller/admission/GitHub runner/VM diagnostic. Not final same-tree CI acceptance.",
+  "observation_window": {
+    "github_targets": "2026-10-23T06:31:55Z/2026-10-23T06:31:56Z",
+    "controller_vm": "2026-10-23T06:32:38Z/2026-10-23T06:32:39Z",
+    "active_job_and_log": "2026-10-23T06:33:34Z/2026-10-23T06:33:35Z",
+    "timezone": "UTC; Asia/Taipei +08:00",
+    "not_atomic_snapshot": true
+  },
+  "shared_context": {
+    "check": {
+      "status": "PASS",
+      "revision": 84,
+      "stateSha256": "a4c0e1ae6ab4498a5daa5a0eec080f766848939e27a0e9bfef0495cccec675d0",
+      "root": "/home/chenkuichen/.config/jcv-development",
+      "verifiedAt": "2026-10-15T17:02:13.931312+00:00"
+    },
+    "check_command": [
+      "python3",
+      "/home/chenkuichen/.config/jcv-development/shared-context.py",
+      "check"
+    ],
+    "exit": 0,
+    "physical_cwd_and_host_stdout": "{\"status\": \"PASS\", \"revision\": 84, \"stateSha256\": \"a4c0e1ae6ab4498a5daa5a0eec080f766848939e27a0e9bfef0495cccec675d0\", \"root\": \"/home/chenkuichen/.config/jcv-development\", \"verifiedAt\": \"2026-10-15T17:02:13.931312+00:00\"}\n/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023\njcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal\n"
+  },
+  "source_pins": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/docs/ops/ci-p3.md",
+      "bytes": 3018,
+      "sha256": "3df2901e2cd81a1abc37247570d0d77586cacdc3e451db880f856c077a1bba24"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/.github/workflows/podcast-ci.yml",
+      "bytes": 7638,
+      "sha256": "3514ab84f67259a04809372633763f5ea68944eeb0cade68b59d2abc0d5a97f4"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/.github/workflows/friday-operator-ci.yml",
+      "bytes": 13218,
+      "sha256": "311807dcbbf0ad55daa74a284cea81da1d6ce466ca105f501177057706098c94"
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/scripts/ci/p3-wake.py",
+      "bytes": 6088,
+      "sha256": "a7add3d632396e9edfa25eae0f5a1e6288c15201f2afc55a7b3b5f564b681101"
+    },
+    {
+      "path": "/home/chenkuichen/.config/jcv-development/AI_CONTEXT.md",
+      "bytes": 38365,
+      "sha256": "ce8c31ef847c29393e84fd514faf3e670de0d57405dc35b033f337bec9968a26"
+    },
+    {
+      "path": "/home/chenkuichen/.local/share/jcv-ci-control/wake.py",
+      "bytes": 11450,
+      "sha256": "7c3c45fc30c92466c8e824f6735bbada57621188aa124a1bb8d1041d5c8207ec"
+    },
+    {
+      "path": "/home/chenkuichen/.local/share/jcv-ci-control/per-repo-20261017-g1/p3-wake.py",
+      "bytes": 6088,
+      "sha256": "a7add3d632396e9edfa25eae0f5a1e6288c15201f2afc55a7b3b5f564b681101"
+    },
+    {
+      "path": "/home/chenkuichen/.config/systemd/user/jcv-ci-wake.service",
+      "bytes": 351,
+      "sha256": "25ec0a64ec1d1effc479a452fa42ff25ec538b5cde8dd067e3d91aaf026d236b"
+    },
+    {
+      "path": "/home/chenkuichen/.config/systemd/user/jcv-ci-wake.timer",
+      "bytes": 187,
+      "sha256": "1d36ea75cd94cd516878a1e9198231c5000fbd3a0ec9a006a508117239fcb6de"
+    }
+  ],
+  "evidence_groups": [
+    {
+      "id": "G1",
+      "scope": "Native GitHub target run/job state, repo runner inventory, then bounded active-run/job expansion to identify busy runner owner.",
+      "receipts": [
+        {
+          "name": "run_podcast",
+          "argv": [
+            "gh",
+            "api",
+            "--method",
+            "GET",
+            "repos/qw2811569/jcv-podcast/actions/runs/39910936665"
+          ],
+          "started_at": "2026-10-23T06:31:55.822637+00:00",
+          "ended_at": "2026-10-23T06:31:56.317791+00:00",
+          "exit": 0,
+          "stdout": "{\"id\":39910936665,\"name\":\"podcast-ci\",\"node_id\":\"WFR_kwLOU--gxs8AAAAJSuCQWQ\",\"head_branch\":\"p3/system-completion-20261023\",\"head_sha\":\"ec73290ba667d5dfaa6628ea28c4aaa46f10b555\",\"path\":\".github/workflows/podcast-ci.yml\",\"display_title\":\"Podcast 網頁協作接線、研究與口吻修正及 EP66 製作\",\"run_number\":126,\"event\":\"pull_request\",\"status\":\"queued\",\"conclusion\":null,\"workflow_id\":383044682,\"check_suite_id\":108173685804,\"check_suite_node_id\":\"CS_kwDOU--gxs8AAAAZL6d0LA\",\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39910936665\",\"html_url\":\"https://github.com/qw2811569/jcv-podcast/actions/runs/39910936665\",\"pull_requests\":[{\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/pulls/32\",\"id\":4978000035,\"number\":32,\"head\":{\"ref\":\"p3/system-completion-20261023\",\"sha\":\"ec73290ba667d5dfaa6628ea28c4aaa46f10b555\",\"repo\":{\"id\":1408213190,\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast\",\"name\":\"jcv-podcast\"}},\"base\":{\"ref\":\"p3/b3-r2-completion-20261022\",\"sha\":\"ee1f967dab3a0c369d6616fac52178a30d437eaf\",\"repo\":{\"id\":1408213190,\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast\",\"name\":\"jcv-podcast\"}}}],\"created_at\":\"2026-10-23T06:20:57Z\",\"updated_at\":\"2026-10-23T06:21:00Z\",\"actor\":{\"login\":\"qw2811569\",\"id\":46075776,\"node_id\":\"MDQ6VXNlcjQ2MDc1Nzc2\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/46075776?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/qw2811569\",\"html_url\":\"https://github.com/qw2811569\",\"followers_url\":\"https://api.github.com/users/qw2811569/followers\",\"following_url\":\"https://api.github.com/users/qw2811569/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/qw2811569/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/qw2811569/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/qw2811569/subscriptions\",\"organizations_url\":\"https://api.github.com/users/qw2811569/orgs\",\"repos_url\":\"https://api.github.com/users/qw2811569/repos\",\"events_url\":\"https://api.github.com/users/qw2811569/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/qw2811569/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"run_attempt\":1,\"referenced_workflows\":[],\"run_started_at\":\"2026-10-23T06:20:57Z\",\"triggering_actor\":{\"login\":\"qw2811569\",\"id\":46075776,\"node_id\":\"MDQ6VXNlcjQ2MDc1Nzc2\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/46075776?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/qw2811569\",\"html_url\":\"https://github.com/qw2811569\",\"followers_url\":\"https://api.github.com/users/qw2811569/followers\",\"following_url\":\"https://api.github.com/users/qw2811569/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/qw2811569/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/qw2811569/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/qw2811569/subscriptions\",\"organizations_url\":\"https://api.github.com/users/qw2811569/orgs\",\"repos_url\":\"https://api.github.com/users/qw2811569/repos\",\"events_url\":\"https://api.github.com/users/qw2811569/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/qw2811569/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"jobs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39910936665/jobs\",\"logs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39910936665/logs\",\"check_suite_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/check-suites/108173685804\",\"artifacts_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39910936665/artifacts\",\"cancel_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39910936665/cancel\",\"rerun_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39910936665/rerun\",\"previous_attempt_url\":null,\"workflow_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/workflows/383044682\",\"head_commit\":{\"id\":\"ec73290ba667d5dfaa6628ea28c4aaa46f10b555\",\"tree_id\":\"43046d15f1333b2f5d00b93c3b1da267736b4e59\",\"message\":\"fix(podcast): verify closure sources and freeze accepted snapshots\",\"timestamp\":\"2026-10-23T06:20:42Z\",\"author\":{\"name\":\"qw2811569\",\"email\":\"qw2811569@gmail.com\"},\"committer\":{\"name\":\"qw2811569\",\"email\":\"qw2811569@gmail.com\"}},\"repository\":{\"id\":1408213190,\"node_id\":\"R_kgDOU--gxg\",\"name\":\"jcv-podcast\",\"full_name\":\"qw2811569/jcv-podcast\",\"private\":true,\"owner\":{\"login\":\"qw2811569\",\"id\":46075776,\"node_id\":\"MDQ6VXNlcjQ2MDc1Nzc2\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/46075776?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/qw2811569\",\"html_url\":\"https://github.com/qw2811569\",\"followers_url\":\"https://api.github.com/users/qw2811569/followers\",\"following_url\":\"https://api.github.com/users/qw2811569/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/qw2811569/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/qw2811569/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/qw2811569/subscriptions\",\"organizations_url\":\"https://api.github.com/users/qw2811569/orgs\",\"repos_url\":\"https://api.github.com/users/qw2811569/repos\",\"events_url\":\"https://api.github.com/users/qw2811569/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/qw2811569/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"html_url\":\"https://github.com/qw2811569/jcv-podcast\",\"description\":null,\"fork\":false,\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast\",\"forks_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/forks\",\"keys_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/keys{/key_id}\",\"collaborators_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/collaborators{/collaborator}\",\"teams_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/teams\",\"hooks_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/hooks\",\"issue_events_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues/events{/number}\",\"events_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/events\",\"assignees_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/assignees{/user}\",\"branches_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/branches{/branch}\",\"tags_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/tags\",\"blobs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/blobs{/sha}\",\"git_tags_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/tags{/sha}\",\"git_refs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/refs{/sha}\",\"trees_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/trees{/sha}\",\"statuses_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/statuses/{sha}\",\"languages_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/languages\",\"stargazers_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/stargazers\",\"contributors_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/contributors\",\"subscribers_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/subscribers\",\"subscription_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/subscription\",\"commits_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/commits{/sha}\",\"git_commits_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/commits{/sha}\",\"comments_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/comments{/number}\",\"issue_comment_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues/comments{/number}\",\"contents_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/contents/{+path}\",\"compare_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/compare/{base}...{head}\",\"merges_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/merges\",\"archive_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/{archive_format}{/ref}\",\"downloads_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/downloads\",\"issues_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues{/number}\",\"pulls_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/pulls{/number}\",\"milestones_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/milestones{/number}\",\"notifications_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/notifications{?since,all,participating}\",\"labels_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/labels{/name}\",\"releases_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/releases{/id}\",\"deployments_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/deployments\"},\"head_repository\":{\"id\":1408213190,\"node_id\":\"R_kgDOU--gxg\",\"name\":\"jcv-podcast\",\"full_name\":\"qw2811569/jcv-podcast\",\"private\":true,\"owner\":{\"login\":\"qw2811569\",\"id\":46075776,\"node_id\":\"MDQ6VXNlcjQ2MDc1Nzc2\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/46075776?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/qw2811569\",\"html_url\":\"https://github.com/qw2811569\",\"followers_url\":\"https://api.github.com/users/qw2811569/followers\",\"following_url\":\"https://api.github.com/users/qw2811569/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/qw2811569/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/qw2811569/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/qw2811569/subscriptions\",\"organizations_url\":\"https://api.github.com/users/qw2811569/orgs\",\"repos_url\":\"https://api.github.com/users/qw2811569/repos\",\"events_url\":\"https://api.github.com/users/qw2811569/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/qw2811569/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"html_url\":\"https://github.com/qw2811569/jcv-podcast\",\"description\":null,\"fork\":false,\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast\",\"forks_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/forks\",\"keys_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/keys{/key_id}\",\"collaborators_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/collaborators{/collaborator}\",\"teams_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/teams\",\"hooks_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/hooks\",\"issue_events_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues/events{/number}\",\"events_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/events\",\"assignees_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/assignees{/user}\",\"branches_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/branches{/branch}\",\"tags_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/tags\",\"blobs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/blobs{/sha}\",\"git_tags_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/tags{/sha}\",\"git_refs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/refs{/sha}\",\"trees_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/trees{/sha}\",\"statuses_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/statuses/{sha}\",\"languages_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/languages\",\"stargazers_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/stargazers\",\"contributors_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/contributors\",\"subscribers_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/subscribers\",\"subscription_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/subscription\",\"commits_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/commits{/sha}\",\"git_commits_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/commits{/sha}\",\"comments_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/comments{/number}\",\"issue_comment_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues/comments{/number}\",\"contents_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/contents/{+path}\",\"compare_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/compare/{base}...{head}\",\"merges_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/merges\",\"archive_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/{archive_format}{/ref}\",\"downloads_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/downloads\",\"issues_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues{/number}\",\"pulls_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/pulls{/number}\",\"milestones_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/milestones{/number}\",\"notifications_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/notifications{?since,all,participating}\",\"labels_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/labels{/name}\",\"releases_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/releases{/id}\",\"deployments_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/deployments\"}}",
+          "stderr": ""
+        },
+        {
+          "name": "jobs_podcast",
+          "argv": [
+            "gh",
+            "api",
+            "--method",
+            "GET",
+            "repos/qw2811569/jcv-podcast/actions/runs/39910936665/jobs?filter=latest&per_page=100"
+          ],
+          "started_at": "2026-10-23T06:31:55.823045+00:00",
+          "ended_at": "2026-10-23T06:31:56.355278+00:00",
+          "exit": 0,
+          "stdout": "{\"total_count\":3,\"jobs\":[{\"id\":120273544127,\"run_id\":39910936665,\"workflow_name\":\"podcast-ci\",\"head_branch\":\"p3/system-completion-20261023\",\"run_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39910936665\",\"run_attempt\":1,\"node_id\":\"CR_kwDOU--gxs8AAAAcANyjvw\",\"head_sha\":\"ec73290ba667d5dfaa6628ea28c4aaa46f10b555\",\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/jobs/120273544127\",\"html_url\":\"https://github.com/qw2811569/jcv-podcast/actions/runs/39910936665/job/120273544127\",\"status\":\"queued\",\"conclusion\":null,\"created_at\":\"2026-10-23T06:21:00Z\",\"started_at\":\"2026-10-23T06:21:00Z\",\"completed_at\":null,\"name\":\"bug45\",\"steps\":[],\"check_run_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/check-runs/120273544127\",\"labels\":[\"self-hosted\",\"jcv-ci-1\",\"jcv-podcast\"],\"runner_id\":0,\"runner_name\":\"\",\"runner_group_id\":0,\"runner_group_name\":\"\"},{\"id\":120273544387,\"run_id\":39910936665,\"workflow_name\":\"podcast-ci\",\"head_branch\":\"p3/system-completion-20261023\",\"run_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39910936665\",\"run_attempt\":1,\"node_id\":\"CR_kwDOU--gxs8AAAAcANykww\",\"head_sha\":\"ec73290ba667d5dfaa6628ea28c4aaa46f10b555\",\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/jobs/120273544387\",\"html_url\":\"https://github.com/qw2811569/jcv-podcast/actions/runs/39910936665/job/120273544387\",\"status\":\"queued\",\"conclusion\":null,\"created_at\":\"2026-10-23T06:21:00Z\",\"started_at\":\"2026-10-23T06:21:00Z\",\"completed_at\":null,\"name\":\"fast\",\"steps\":[],\"check_run_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/check-runs/120273544387\",\"labels\":[\"self-hosted\",\"jcv-ci-1\",\"jcv-podcast\"],\"runner_id\":0,\"runner_name\":\"\",\"runner_group_id\":0,\"runner_group_name\":\"\"},{\"id\":120273544473,\"run_id\":39910936665,\"workflow_name\":\"podcast-ci\",\"head_branch\":\"p3/system-completion-20261023\",\"run_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39910936665\",\"run_attempt\":1,\"node_id\":\"CR_kwDOU--gxs8AAAAcANylGQ\",\"head_sha\":\"ec73290ba667d5dfaa6628ea28c4aaa46f10b555\",\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/jobs/120273544473\",\"html_url\":\"https://github.com/qw2811569/jcv-podcast/actions/runs/39910936665/job/120273544473\",\"status\":\"queued\",\"conclusion\":null,\"created_at\":\"2026-10-23T06:21:00Z\",\"started_at\":\"2026-10-23T06:21:00Z\",\"completed_at\":null,\"name\":\"friday-cards\",\"steps\":[],\"check_run_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/check-runs/120273544473\",\"labels\":[\"self-hosted\",\"jcv-ci-1\",\"jcv-podcast\"],\"runner_id\":0,\"runner_name\":\"\",\"runner_group_id\":0,\"runner_group_name\":\"\"}]}",
+          "stderr": ""
+        },
+        {
+          "name": "run_operator",
+          "argv": [
+            "gh",
+            "api",
+            "--method",
+            "GET",
+            "repos/qw2811569/jcv-podcast/actions/runs/39910936582"
+          ],
+          "started_at": "2026-10-23T06:31:55.824095+00:00",
+          "ended_at": "2026-10-23T06:31:56.397946+00:00",
+          "exit": 0,
+          "stdout": "{\"id\":39910936582,\"name\":\"friday-operator-ci\",\"node_id\":\"WFR_kwLOU--gxs8AAAAJSuCQBg\",\"head_branch\":\"p3/system-completion-20261023\",\"head_sha\":\"ec73290ba667d5dfaa6628ea28c4aaa46f10b555\",\"path\":\".github/workflows/friday-operator-ci.yml\",\"display_title\":\"Podcast 網頁協作接線、研究與口吻修正及 EP66 製作\",\"run_number\":20,\"event\":\"pull_request\",\"status\":\"queued\",\"conclusion\":null,\"workflow_id\":388633346,\"check_suite_id\":108173685508,\"check_suite_node_id\":\"CS_kwDOU--gxs8AAAAZL6dzBA\",\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39910936582\",\"html_url\":\"https://github.com/qw2811569/jcv-podcast/actions/runs/39910936582\",\"pull_requests\":[{\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/pulls/32\",\"id\":4978000035,\"number\":32,\"head\":{\"ref\":\"p3/system-completion-20261023\",\"sha\":\"ec73290ba667d5dfaa6628ea28c4aaa46f10b555\",\"repo\":{\"id\":1408213190,\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast\",\"name\":\"jcv-podcast\"}},\"base\":{\"ref\":\"p3/b3-r2-completion-20261022\",\"sha\":\"ee1f967dab3a0c369d6616fac52178a30d437eaf\",\"repo\":{\"id\":1408213190,\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast\",\"name\":\"jcv-podcast\"}}}],\"created_at\":\"2026-10-23T06:20:57Z\",\"updated_at\":\"2026-10-23T06:20:57Z\",\"actor\":{\"login\":\"qw2811569\",\"id\":46075776,\"node_id\":\"MDQ6VXNlcjQ2MDc1Nzc2\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/46075776?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/qw2811569\",\"html_url\":\"https://github.com/qw2811569\",\"followers_url\":\"https://api.github.com/users/qw2811569/followers\",\"following_url\":\"https://api.github.com/users/qw2811569/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/qw2811569/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/qw2811569/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/qw2811569/subscriptions\",\"organizations_url\":\"https://api.github.com/users/qw2811569/orgs\",\"repos_url\":\"https://api.github.com/users/qw2811569/repos\",\"events_url\":\"https://api.github.com/users/qw2811569/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/qw2811569/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"run_attempt\":1,\"referenced_workflows\":[],\"run_started_at\":\"2026-10-23T06:20:57Z\",\"triggering_actor\":{\"login\":\"qw2811569\",\"id\":46075776,\"node_id\":\"MDQ6VXNlcjQ2MDc1Nzc2\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/46075776?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/qw2811569\",\"html_url\":\"https://github.com/qw2811569\",\"followers_url\":\"https://api.github.com/users/qw2811569/followers\",\"following_url\":\"https://api.github.com/users/qw2811569/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/qw2811569/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/qw2811569/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/qw2811569/subscriptions\",\"organizations_url\":\"https://api.github.com/users/qw2811569/orgs\",\"repos_url\":\"https://api.github.com/users/qw2811569/repos\",\"events_url\":\"https://api.github.com/users/qw2811569/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/qw2811569/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"jobs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39910936582/jobs\",\"logs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39910936582/logs\",\"check_suite_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/check-suites/108173685508\",\"artifacts_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39910936582/artifacts\",\"cancel_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39910936582/cancel\",\"rerun_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39910936582/rerun\",\"previous_attempt_url\":null,\"workflow_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/workflows/388633346\",\"head_commit\":{\"id\":\"ec73290ba667d5dfaa6628ea28c4aaa46f10b555\",\"tree_id\":\"43046d15f1333b2f5d00b93c3b1da267736b4e59\",\"message\":\"fix(podcast): verify closure sources and freeze accepted snapshots\",\"timestamp\":\"2026-10-23T06:20:42Z\",\"author\":{\"name\":\"qw2811569\",\"email\":\"qw2811569@gmail.com\"},\"committer\":{\"name\":\"qw2811569\",\"email\":\"qw2811569@gmail.com\"}},\"repository\":{\"id\":1408213190,\"node_id\":\"R_kgDOU--gxg\",\"name\":\"jcv-podcast\",\"full_name\":\"qw2811569/jcv-podcast\",\"private\":true,\"owner\":{\"login\":\"qw2811569\",\"id\":46075776,\"node_id\":\"MDQ6VXNlcjQ2MDc1Nzc2\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/46075776?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/qw2811569\",\"html_url\":\"https://github.com/qw2811569\",\"followers_url\":\"https://api.github.com/users/qw2811569/followers\",\"following_url\":\"https://api.github.com/users/qw2811569/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/qw2811569/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/qw2811569/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/qw2811569/subscriptions\",\"organizations_url\":\"https://api.github.com/users/qw2811569/orgs\",\"repos_url\":\"https://api.github.com/users/qw2811569/repos\",\"events_url\":\"https://api.github.com/users/qw2811569/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/qw2811569/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"html_url\":\"https://github.com/qw2811569/jcv-podcast\",\"description\":null,\"fork\":false,\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast\",\"forks_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/forks\",\"keys_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/keys{/key_id}\",\"collaborators_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/collaborators{/collaborator}\",\"teams_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/teams\",\"hooks_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/hooks\",\"issue_events_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues/events{/number}\",\"events_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/events\",\"assignees_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/assignees{/user}\",\"branches_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/branches{/branch}\",\"tags_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/tags\",\"blobs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/blobs{/sha}\",\"git_tags_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/tags{/sha}\",\"git_refs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/refs{/sha}\",\"trees_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/trees{/sha}\",\"statuses_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/statuses/{sha}\",\"languages_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/languages\",\"stargazers_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/stargazers\",\"contributors_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/contributors\",\"subscribers_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/subscribers\",\"subscription_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/subscription\",\"commits_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/commits{/sha}\",\"git_commits_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/commits{/sha}\",\"comments_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/comments{/number}\",\"issue_comment_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues/comments{/number}\",\"contents_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/contents/{+path}\",\"compare_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/compare/{base}...{head}\",\"merges_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/merges\",\"archive_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/{archive_format}{/ref}\",\"downloads_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/downloads\",\"issues_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues{/number}\",\"pulls_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/pulls{/number}\",\"milestones_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/milestones{/number}\",\"notifications_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/notifications{?since,all,participating}\",\"labels_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/labels{/name}\",\"releases_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/releases{/id}\",\"deployments_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/deployments\"},\"head_repository\":{\"id\":1408213190,\"node_id\":\"R_kgDOU--gxg\",\"name\":\"jcv-podcast\",\"full_name\":\"qw2811569/jcv-podcast\",\"private\":true,\"owner\":{\"login\":\"qw2811569\",\"id\":46075776,\"node_id\":\"MDQ6VXNlcjQ2MDc1Nzc2\",\"avatar_url\":\"https://avatars.githubusercontent.com/u/46075776?v=4\",\"gravatar_id\":\"\",\"url\":\"https://api.github.com/users/qw2811569\",\"html_url\":\"https://github.com/qw2811569\",\"followers_url\":\"https://api.github.com/users/qw2811569/followers\",\"following_url\":\"https://api.github.com/users/qw2811569/following{/other_user}\",\"gists_url\":\"https://api.github.com/users/qw2811569/gists{/gist_id}\",\"starred_url\":\"https://api.github.com/users/qw2811569/starred{/owner}{/repo}\",\"subscriptions_url\":\"https://api.github.com/users/qw2811569/subscriptions\",\"organizations_url\":\"https://api.github.com/users/qw2811569/orgs\",\"repos_url\":\"https://api.github.com/users/qw2811569/repos\",\"events_url\":\"https://api.github.com/users/qw2811569/events{/privacy}\",\"received_events_url\":\"https://api.github.com/users/qw2811569/received_events\",\"type\":\"User\",\"user_view_type\":\"public\",\"site_admin\":false},\"html_url\":\"https://github.com/qw2811569/jcv-podcast\",\"description\":null,\"fork\":false,\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast\",\"forks_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/forks\",\"keys_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/keys{/key_id}\",\"collaborators_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/collaborators{/collaborator}\",\"teams_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/teams\",\"hooks_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/hooks\",\"issue_events_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues/events{/number}\",\"events_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/events\",\"assignees_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/assignees{/user}\",\"branches_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/branches{/branch}\",\"tags_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/tags\",\"blobs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/blobs{/sha}\",\"git_tags_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/tags{/sha}\",\"git_refs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/refs{/sha}\",\"trees_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/trees{/sha}\",\"statuses_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/statuses/{sha}\",\"languages_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/languages\",\"stargazers_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/stargazers\",\"contributors_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/contributors\",\"subscribers_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/subscribers\",\"subscription_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/subscription\",\"commits_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/commits{/sha}\",\"git_commits_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/git/commits{/sha}\",\"comments_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/comments{/number}\",\"issue_comment_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues/comments{/number}\",\"contents_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/contents/{+path}\",\"compare_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/compare/{base}...{head}\",\"merges_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/merges\",\"archive_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/{archive_format}{/ref}\",\"downloads_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/downloads\",\"issues_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/issues{/number}\",\"pulls_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/pulls{/number}\",\"milestones_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/milestones{/number}\",\"notifications_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/notifications{?since,all,participating}\",\"labels_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/labels{/name}\",\"releases_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/releases{/id}\",\"deployments_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/deployments\"}}",
+          "stderr": ""
+        },
+        {
+          "name": "jobs_operator",
+          "argv": [
+            "gh",
+            "api",
+            "--method",
+            "GET",
+            "repos/qw2811569/jcv-podcast/actions/runs/39910936582/jobs?filter=latest&per_page=100"
+          ],
+          "started_at": "2026-10-23T06:31:55.824854+00:00",
+          "ended_at": "2026-10-23T06:31:56.356906+00:00",
+          "exit": 0,
+          "stdout": "{\"total_count\":1,\"jobs\":[{\"id\":120273534111,\"run_id\":39910936582,\"workflow_name\":\"friday-operator-ci\",\"head_branch\":\"p3/system-completion-20261023\",\"run_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39910936582\",\"run_attempt\":1,\"node_id\":\"CR_kwDOU--gxs8AAAAcANx8nw\",\"head_sha\":\"ec73290ba667d5dfaa6628ea28c4aaa46f10b555\",\"url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/jobs/120273534111\",\"html_url\":\"https://github.com/qw2811569/jcv-podcast/actions/runs/39910936582/job/120273534111\",\"status\":\"queued\",\"conclusion\":null,\"created_at\":\"2026-10-23T06:20:58Z\",\"started_at\":\"2026-10-23T06:20:58Z\",\"completed_at\":null,\"name\":\"friday-operator\",\"steps\":[],\"check_run_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/check-runs/120273534111\",\"labels\":[\"self-hosted\",\"jcv-ci-1\",\"jcv-podcast\"],\"runner_id\":0,\"runner_name\":\"\",\"runner_group_id\":0,\"runner_group_name\":\"\"}]}",
+          "stderr": ""
+        },
+        {
+          "name": "repo_runners",
+          "argv": [
+            "gh",
+            "api",
+            "--method",
+            "GET",
+            "repos/qw2811569/jcv-podcast/actions/runners?per_page=100"
+          ],
+          "started_at": "2026-10-23T06:31:55.825981+00:00",
+          "ended_at": "2026-10-23T06:31:56.430829+00:00",
+          "exit": 0,
+          "stdout": "{\"total_count\":1,\"runners\":[{\"id\":127,\"name\":\"jcv-ci-1-p3\",\"os\":\"Linux\",\"status\":\"online\",\"busy\":true,\"version\":\"2.338.0\",\"labels\":[{\"id\":0,\"name\":\"self-hosted\",\"type\":\"read-only\"},{\"id\":0,\"name\":\"Linux\",\"type\":\"read-only\"},{\"id\":0,\"name\":\"X64\",\"type\":\"read-only\"},{\"id\":0,\"name\":\"jcv-ci-1\",\"type\":\"custom\"},{\"id\":0,\"name\":\"jcv-podcast\",\"type\":\"custom\"}]}]}",
+          "stderr": ""
+        },
+        {
+          "name": "active_p3_runs",
+          "argv": [
+            "gh",
+            "api",
+            "--method",
+            "GET",
+            "repos/qw2811569/jcv-podcast/actions/runs?status=in_progress&per_page=10",
+            "--jq",
+            "{total_count:.total_count,workflow_runs:[.workflow_runs[]|{id,name,head_sha,status,conclusion,run_attempt,created_at,updated_at,html_url,jobs_url}]}"
+          ],
+          "started_at": "2026-10-23T06:32:38.116739+00:00",
+          "ended_at": "2026-10-23T06:32:38.649066+00:00",
+          "exit": 0,
+          "stdout": "{\"total_count\":1,\"workflow_runs\":[{\"conclusion\":null,\"created_at\":\"2026-10-23T05:15:41Z\",\"head_sha\":\"b761ef09ee05fbce12b46bb62d1fa2ffe76d917c\",\"html_url\":\"https://github.com/qw2811569/jcv-podcast/actions/runs/39904772925\",\"id\":39904772925,\"jobs_url\":\"https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39904772925/jobs\",\"name\":\"friday-operator-ci\",\"run_attempt\":1,\"status\":\"in_progress\",\"updated_at\":\"2026-10-23T06:20:33Z\"}]}\n",
+          "stderr": ""
+        },
+        {
+          "name": "active_operator_jobs",
+          "argv": [
+            "gh",
+            "api",
+            "--method",
+            "GET",
+            "https://api.github.com/repos/qw2811569/jcv-podcast/actions/runs/39904772925/jobs?filter=latest&per_page=100",
+            "--jq",
+            "{total_count:.total_count,jobs:[.jobs[]|{id,run_id,head_sha,name,status,conclusion,created_at,started_at,completed_at,runner_id,runner_name,labels,html_url,steps}]}"
+          ],
+          "started_at": "2026-10-23T06:33:34.556965+00:00",
+          "ended_at": "2026-10-23T06:33:35.093307+00:00",
+          "exit": 0,
+          "stdout": "{\"jobs\":[{\"completed_at\":null,\"conclusion\":null,\"created_at\":\"2026-10-23T05:15:42Z\",\"head_sha\":\"b761ef09ee05fbce12b46bb62d1fa2ffe76d917c\",\"html_url\":\"https://github.com/qw2811569/jcv-podcast/actions/runs/39904772925/job/120254064175\",\"id\":120254064175,\"labels\":[\"self-hosted\",\"jcv-ci-1\",\"jcv-podcast\"],\"name\":\"friday-operator\",\"run_id\":39904772925,\"runner_id\":127,\"runner_name\":\"jcv-ci-1-p3\",\"started_at\":\"2026-10-23T06:20:32Z\",\"status\":\"in_progress\",\"steps\":[{\"completed_at\":\"2026-10-23T06:20:37Z\",\"conclusion\":\"success\",\"name\":\"Set up job\",\"number\":1,\"started_at\":\"2026-10-23T06:20:34Z\",\"status\":\"completed\"},{\"completed_at\":\"2026-10-23T06:20:55Z\",\"conclusion\":\"success\",\"name\":\"Run actions/checkout@v4\",\"number\":2,\"started_at\":\"2026-10-23T06:20:37Z\",\"status\":\"completed\"},{\"completed_at\":\"2026-10-23T06:21:05Z\",\"conclusion\":\"success\",\"name\":\"Run actions/setup-node@v4\",\"number\":3,\"started_at\":\"2026-10-23T06:20:55Z\",\"status\":\"completed\"},{\"completed_at\":\"2026-10-23T06:21:16Z\",\"conclusion\":\"success\",\"name\":\"Run actions/setup-python@v5\",\"number\":4,\"started_at\":\"2026-10-23T06:21:05Z\",\"status\":\"completed\"},{\"completed_at\":\"2026-10-23T06:21:17Z\",\"conclusion\":\"success\",\"name\":\"Native P3 runner loaded budget and source\",\"number\":5,\"started_at\":\"2026-10-23T06:21:16Z\",\"status\":\"completed\"},{\"completed_at\":\"2026-10-23T06:23:05Z\",\"conclusion\":\"success\",\"name\":\"Pinned source and complete synthetic transactions\",\"number\":6,\"started_at\":\"2026-10-23T06:21:17Z\",\"status\":\"completed\"},{\"completed_at\":\"2026-10-23T06:23:06Z\",\"conclusion\":\"success\",\"name\":\"Native trust contracts\",\"number\":7,\"started_at\":\"2026-10-23T06:23:05Z\",\"status\":\"completed\"},{\"completed_at\":\"2026-10-23T06:23:10Z\",\"conclusion\":\"success\",\"name\":\"Native complete Capture contracts\",\"number\":8,\"started_at\":\"2026-10-23T06:23:06Z\",\"status\":\"completed\"},{\"completed_at\":\"2026-10-23T06:23:12Z\",\"conclusion\":\"success\",\"name\":\"Native WAL and filesystem transactions\",\"number\":9,\"started_at\":\"2026-10-23T06:23:10Z\",\"status\":\"completed\"},{\"completed_at\":\"2026-10-23T06:23:13Z\",\"conclusion\":\"success\",\"name\":\"Native fixed entry and adapter contracts\",\"number\":10,\"started_at\":\"2026-10-23T06:23:12Z\",\"status\":\"completed\"},{\"completed_at\":\"2026-10-23T06:23:13Z\",\"conclusion\":\"success\",\"name\":\"Native timer protocol contracts\",\"number\":11,\"started_at\":\"2026-10-23T06:23:13Z\",\"status\":\"completed\"},{\"completed_at\":\"2026-10-23T06:23:31Z\",\"conclusion\":\"success\",\"name\":\"Native manager and restore protocol counterexamples\",\"number\":12,\"started_at\":\"2026-10-23T06:23:13Z\",\"status\":\"completed\"},{\"completed_at\":\"2026-10-23T06:23:32Z\",\"conclusion\":\"success\",\"name\":\"Native original FD lock and churn contracts\",\"number\":13,\"started_at\":\"2026-10-23T06:23:31Z\",\"status\":\"completed\"},{\"completed_at\":\"2026-10-23T06:23:33Z\",\"conclusion\":\"success\",\"name\":\"Native sealed owner observer contracts\",\"number\":14,\"started_at\":\"2026-10-23T06:23:32Z\",\"status\":\"completed\"},{\"completed_at\":\"2026-10-23T06:23:38Z\",\"conclusion\":\"success\",\"name\":\"Native bounded backup streaming contracts\",\"number\":15,\"started_at\":\"2026-10-23T06:23:33Z\",\"status\":\"completed\"},{\"completed_at\":\"2026-10-23T06:23:39Z\",\"conclusion\":\"success\",\"name\":\"Native canonical fast-forward contracts\",\"number\":16,\"started_at\":\"2026-10-23T06:23:38Z\",\"status\":\"completed\"},{\"completed_at\":\"2026-10-23T06:23:41Z\",\"conclusion\":\"success\",\"name\":\"Native Git metadata fast-forward contracts\",\"number\":17,\"started_at\":\"2026-10-23T06:23:39Z\",\"status\":\"completed\"},{\"completed_at\":\"2026-10-23T06:23:42Z\",\"conclusion\":\"success\",\"name\":\"Native owned Git metadata undo contracts\",\"number\":18,\"started_at\":\"2026-10-23T06:23:41Z\",\"status\":\"completed\"},{\"completed_at\":\"2026-10-23T06:23:42Z\",\"conclusion\":\"success\",\"name\":\"Native marker and Git race contracts\",\"number\":19,\"started_at\":\"2026-10-23T06:23:42Z\",\"status\":\"completed\"},{\"completed_at\":\"2026-10-23T06:24:16Z\",\"conclusion\":\"success\",\"name\":\"Native canonical restore contracts\",\"number\":20,\"started_at\":\"2026-10-23T06:23:42Z\",\"status\":\"completed\"},{\"completed_at\":null,\"conclusion\":null,\"name\":\"Native full typed restore and primitive boundary contracts\",\"number\":21,\"started_at\":\"2026-10-23T06:24:16Z\",\"status\":\"in_progress\"},{\"completed_at\":null,\"conclusion\":null,\"name\":\"Actual checkout and complete source tree\",\"number\":22,\"started_at\":null,\"status\":\"pending\"},{\"completed_at\":null,\"conclusion\":null,\"name\":\"Post Run actions/setup-python@v5\",\"number\":42,\"started_at\":null,\"status\":\"pending\"},{\"completed_at\":null,\"conclusion\":null,\"name\":\"Post Run actions/setup-node@v4\",\"number\":43,\"started_at\":null,\"status\":\"pending\"},{\"completed_at\":null,\"conclusion\":null,\"name\":\"Post Run actions/checkout@v4\",\"number\":44,\"started_at\":null,\"status\":\"pending\"}]}],\"total_count\":1}\n",
+          "stderr": ""
+        }
+      ]
+    },
+    {
+      "id": "G2",
+      "scope": "Known local controller unit/hold/log read and explicit native GCP describe of the shared-context CI VM; no wake or registration.",
+      "receipts": [
+        {
+          "name": "controller_units",
+          "argv": [
+            "systemctl",
+            "--user",
+            "show",
+            "jcv-ci-wake.timer",
+            "jcv-ci-wake.service",
+            "-p",
+            "Id",
+            "-p",
+            "LoadState",
+            "-p",
+            "ActiveState",
+            "-p",
+            "SubState",
+            "-p",
+            "Result",
+            "-p",
+            "ExecMainStatus",
+            "-p",
+            "LastTriggerUSec",
+            "-p",
+            "NextElapseUSecRealtime",
+            "-p",
+            "StateChangeTimestamp",
+            "-p",
+            "ActiveEnterTimestamp",
+            "-p",
+            "ExecMainExitTimestamp"
+          ],
+          "started_at": "2026-10-23T06:32:38.115626+00:00",
+          "ended_at": "2026-10-23T06:32:38.129488+00:00",
+          "exit": 0,
+          "stdout": "NextElapseUSecRealtime=\nLastTriggerUSec=Fri 2026-10-23 14:31:03 CST\nResult=success\nId=jcv-ci-wake.timer\nLoadState=loaded\nActiveState=active\nSubState=waiting\nStateChangeTimestamp=Fri 2026-10-23 14:31:49 CST\nActiveEnterTimestamp=Wed 2026-10-14 21:00:56 CST\n\nResult=success\nExecMainExitTimestamp=Fri 2026-10-23 14:31:49 CST\nExecMainStatus=0\nId=jcv-ci-wake.service\nLoadState=loaded\nActiveState=inactive\nSubState=dead\nStateChangeTimestamp=Fri 2026-10-23 14:31:49 CST\nActiveEnterTimestamp=\n",
+          "stderr": ""
+        },
+        {
+          "name": "ci_vm_describe",
+          "argv": [
+            "gcloud",
+            "compute",
+            "instances",
+            "describe",
+            "jcv-ci-1",
+            "--account=joyce.lee@cctech-support.com",
+            "--project=jcv-code-dev-20261005",
+            "--zone=asia-east1-b",
+            "--format=json(id,name,status,zone,lastStartTimestamp,lastStopTimestamp,machineType)"
+          ],
+          "started_at": "2026-10-23T06:32:38.116115+00:00",
+          "ended_at": "2026-10-23T06:32:39.855845+00:00",
+          "exit": 0,
+          "stdout": "{\n  \"id\": \"955611109486997079\",\n  \"lastStartTimestamp\": \"2026-10-22T19:42:06.444-07:00\",\n  \"lastStopTimestamp\": \"2026-10-22T12:17:20.672-07:00\",\n  \"machineType\": \"https://www.googleapis.com/compute/v1/projects/jcv-code-dev-20261005/zones/asia-east1-b/machineTypes/t2d-standard-8\",\n  \"name\": \"jcv-ci-1\",\n  \"status\": \"RUNNING\",\n  \"zone\": \"https://www.googleapis.com/compute/v1/projects/jcv-code-dev-20261005/zones/asia-east1-b\"\n}\n",
+          "stderr": ""
+        }
+      ],
+      "known_holds": [
+        {
+          "path": "/home/chenkuichen/.local/share/jcv-ci-control/wake-stop.json",
+          "exists": false,
+          "symlink": false
+        },
+        {
+          "path": "/home/chenkuichen/.local/share/jcv-ci-control/per-repo-20261017-g1/p3-hold.json",
+          "exists": false,
+          "symlink": false
+        }
+      ],
+      "controller_log": {
+        "path": "/home/chenkuichen/.local/share/jcv-ci-control/controller-receipts.jsonl",
+        "read_at": "2026-10-23T06:33:35.094420+00:00",
+        "file_bytes_observed": 12528750,
+        "selection": "last 8 JSON records, scalar status fields and counts only; raw log unchanged",
+        "events": [
+          {
+            "original_line_bytes": 2611,
+            "original_line_sha256": "f152d99a9258207ad8170dbed9970066be35eaf50a7d8a746acc8fef86c97c54",
+            "safe_fields": {
+              "event": "p3-runner-active",
+              "at": "2026-10-23(Fri) 06:26:17 UTC",
+              "demand_count": 12,
+              "job_ids": [
+                120273544127,
+                120273544387,
+                120273544473,
+                120273534111,
+                120272833321,
+                120267185048,
+                120266609276,
+                120263196043,
+                120260977293,
+                120259174593,
+                120256237375,
+                120254997174
+              ]
+            }
+          },
+          {
+            "original_line_bytes": 2643,
+            "original_line_sha256": "6094a3e6285e31ef7745116a81d13ba1499e0fe003fcce0e39dd79c3f3495821",
+            "safe_fields": {
+              "event": "extra-repos-admitted",
+              "at": "2026-10-23(Fri) 06:26:17 UTC",
+              "demand_counts": {
+                "p3": 12,
+                "p4": 0,
+                "p2": 0
+              }
+            }
+          },
+          {
+            "original_line_bytes": 2611,
+            "original_line_sha256": "467a488dd77935f69d410962fd275342796e186bddad086c8f7fb87c3bf576b7",
+            "safe_fields": {
+              "event": "p3-runner-active",
+              "at": "2026-10-23(Fri) 06:28:12 UTC",
+              "demand_count": 12,
+              "job_ids": [
+                120273544127,
+                120273544387,
+                120273544473,
+                120273534111,
+                120272833321,
+                120267185048,
+                120266609276,
+                120263196043,
+                120260977293,
+                120259174593,
+                120256237375,
+                120254997174
+              ]
+            }
+          },
+          {
+            "original_line_bytes": 2643,
+            "original_line_sha256": "da3e900182364910f20d37afe1d7698e586d3260beddae93bb6294f04b3cce88",
+            "safe_fields": {
+              "event": "extra-repos-admitted",
+              "at": "2026-10-23(Fri) 06:28:12 UTC",
+              "demand_counts": {
+                "p3": 12,
+                "p4": 0,
+                "p2": 0
+              }
+            }
+          },
+          {
+            "original_line_bytes": 2611,
+            "original_line_sha256": "2fbd086b35d84cf184a53d5d68228be2c4d3657cb49c5c5d6064c480d002f9ce",
+            "safe_fields": {
+              "event": "p3-runner-active",
+              "at": "2026-10-23(Fri) 06:29:58 UTC",
+              "demand_count": 12,
+              "job_ids": [
+                120273544127,
+                120273544387,
+                120273544473,
+                120273534111,
+                120272833321,
+                120267185048,
+                120266609276,
+                120263196043,
+                120260977293,
+                120259174593,
+                120256237375,
+                120254997174
+              ]
+            }
+          },
+          {
+            "original_line_bytes": 2643,
+            "original_line_sha256": "e892be08bf749a0089ebe47122d1ebfb9e07b08a08e8839da3192879ace37dbe",
+            "safe_fields": {
+              "event": "extra-repos-admitted",
+              "at": "2026-10-23(Fri) 06:29:58 UTC",
+              "demand_counts": {
+                "p3": 12,
+                "p4": 0,
+                "p2": 0
+              }
+            }
+          },
+          {
+            "original_line_bytes": 2611,
+            "original_line_sha256": "fb7ed8deb7cdef4f5947d0b83347644089c428685653c05b1e3c01f786ab0fac",
+            "safe_fields": {
+              "event": "p3-runner-active",
+              "at": "2026-10-23(Fri) 06:31:49 UTC",
+              "demand_count": 12,
+              "job_ids": [
+                120273544127,
+                120273544387,
+                120273544473,
+                120273534111,
+                120272833321,
+                120267185048,
+                120266609276,
+                120263196043,
+                120260977293,
+                120259174593,
+                120256237375,
+                120254997174
+              ]
+            }
+          },
+          {
+            "original_line_bytes": 2643,
+            "original_line_sha256": "2e4b65d39d6b7eaf210b29f167987ef53161ee05637a1d981b8e54a22d8c6b6a",
+            "safe_fields": {
+              "event": "extra-repos-admitted",
+              "at": "2026-10-23(Fri) 06:31:49 UTC",
+              "demand_counts": {
+                "p3": 12,
+                "p4": 0,
+                "p2": 0
+              }
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "target_jobs": [
+    {
+      "id": 120273544127,
+      "run_id": 39910936665,
+      "name": "bug45",
+      "head_sha": "ec73290ba667d5dfaa6628ea28c4aaa46f10b555",
+      "status": "queued",
+      "conclusion": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "steps": [],
+      "labels": [
+        "self-hosted",
+        "jcv-ci-1",
+        "jcv-podcast"
+      ],
+      "html_url": "https://github.com/qw2811569/jcv-podcast/actions/runs/39910936665/job/120273544127"
+    },
+    {
+      "id": 120273544387,
+      "run_id": 39910936665,
+      "name": "fast",
+      "head_sha": "ec73290ba667d5dfaa6628ea28c4aaa46f10b555",
+      "status": "queued",
+      "conclusion": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "steps": [],
+      "labels": [
+        "self-hosted",
+        "jcv-ci-1",
+        "jcv-podcast"
+      ],
+      "html_url": "https://github.com/qw2811569/jcv-podcast/actions/runs/39910936665/job/120273544387"
+    },
+    {
+      "id": 120273544473,
+      "run_id": 39910936665,
+      "name": "friday-cards",
+      "head_sha": "ec73290ba667d5dfaa6628ea28c4aaa46f10b555",
+      "status": "queued",
+      "conclusion": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "steps": [],
+      "labels": [
+        "self-hosted",
+        "jcv-ci-1",
+        "jcv-podcast"
+      ],
+      "html_url": "https://github.com/qw2811569/jcv-podcast/actions/runs/39910936665/job/120273544473"
+    },
+    {
+      "id": 120273534111,
+      "run_id": 39910936582,
+      "name": "friday-operator",
+      "head_sha": "ec73290ba667d5dfaa6628ea28c4aaa46f10b555",
+      "status": "queued",
+      "conclusion": null,
+      "runner_id": 0,
+      "runner_name": "",
+      "steps": [],
+      "labels": [
+        "self-hosted",
+        "jcv-ci-1",
+        "jcv-podcast"
+      ],
+      "html_url": "https://github.com/qw2811569/jcv-podcast/actions/runs/39910936582/job/120273534111"
+    }
+  ],
+  "repo_runner_inventory": {
+    "total_count": 1,
+    "runners": [
+      {
+        "id": 127,
+        "name": "jcv-ci-1-p3",
+        "os": "Linux",
+        "status": "online",
+        "busy": true,
+        "version": "2.338.0",
+        "labels": [
+          {
+            "id": 0,
+            "name": "self-hosted",
+            "type": "read-only"
+          },
+          {
+            "id": 0,
+            "name": "Linux",
+            "type": "read-only"
+          },
+          {
+            "id": 0,
+            "name": "X64",
+            "type": "read-only"
+          },
+          {
+            "id": 0,
+            "name": "jcv-ci-1",
+            "type": "custom"
+          },
+          {
+            "id": 0,
+            "name": "jcv-podcast",
+            "type": "custom"
+          }
+        ]
+      }
+    ]
+  },
+  "active_occupying_job": {
+    "completed_at": null,
+    "conclusion": null,
+    "created_at": "2026-10-23T05:15:42Z",
+    "head_sha": "b761ef09ee05fbce12b46bb62d1fa2ffe76d917c",
+    "html_url": "https://github.com/qw2811569/jcv-podcast/actions/runs/39904772925/job/120254064175",
+    "id": 120254064175,
+    "labels": [
+      "self-hosted",
+      "jcv-ci-1",
+      "jcv-podcast"
+    ],
+    "name": "friday-operator",
+    "run_id": 39904772925,
+    "runner_id": 127,
+    "runner_name": "jcv-ci-1-p3",
+    "started_at": "2026-10-23T06:20:32Z",
+    "status": "in_progress",
+    "steps": [
+      {
+        "completed_at": "2026-10-23T06:20:37Z",
+        "conclusion": "success",
+        "name": "Set up job",
+        "number": 1,
+        "started_at": "2026-10-23T06:20:34Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-23T06:20:55Z",
+        "conclusion": "success",
+        "name": "Run actions/checkout@v4",
+        "number": 2,
+        "started_at": "2026-10-23T06:20:37Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-23T06:21:05Z",
+        "conclusion": "success",
+        "name": "Run actions/setup-node@v4",
+        "number": 3,
+        "started_at": "2026-10-23T06:20:55Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-23T06:21:16Z",
+        "conclusion": "success",
+        "name": "Run actions/setup-python@v5",
+        "number": 4,
+        "started_at": "2026-10-23T06:21:05Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-23T06:21:17Z",
+        "conclusion": "success",
+        "name": "Native P3 runner loaded budget and source",
+        "number": 5,
+        "started_at": "2026-10-23T06:21:16Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-23T06:23:05Z",
+        "conclusion": "success",
+        "name": "Pinned source and complete synthetic transactions",
+        "number": 6,
+        "started_at": "2026-10-23T06:21:17Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-23T06:23:06Z",
+        "conclusion": "success",
+        "name": "Native trust contracts",
+        "number": 7,
+        "started_at": "2026-10-23T06:23:05Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-23T06:23:10Z",
+        "conclusion": "success",
+        "name": "Native complete Capture contracts",
+        "number": 8,
+        "started_at": "2026-10-23T06:23:06Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-23T06:23:12Z",
+        "conclusion": "success",
+        "name": "Native WAL and filesystem transactions",
+        "number": 9,
+        "started_at": "2026-10-23T06:23:10Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-23T06:23:13Z",
+        "conclusion": "success",
+        "name": "Native fixed entry and adapter contracts",
+        "number": 10,
+        "started_at": "2026-10-23T06:23:12Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-23T06:23:13Z",
+        "conclusion": "success",
+        "name": "Native timer protocol contracts",
+        "number": 11,
+        "started_at": "2026-10-23T06:23:13Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-23T06:23:31Z",
+        "conclusion": "success",
+        "name": "Native manager and restore protocol counterexamples",
+        "number": 12,
+        "started_at": "2026-10-23T06:23:13Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-23T06:23:32Z",
+        "conclusion": "success",
+        "name": "Native original FD lock and churn contracts",
+        "number": 13,
+        "started_at": "2026-10-23T06:23:31Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-23T06:23:33Z",
+        "conclusion": "success",
+        "name": "Native sealed owner observer contracts",
+        "number": 14,
+        "started_at": "2026-10-23T06:23:32Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-23T06:23:38Z",
+        "conclusion": "success",
+        "name": "Native bounded backup streaming contracts",
+        "number": 15,
+        "started_at": "2026-10-23T06:23:33Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-23T06:23:39Z",
+        "conclusion": "success",
+        "name": "Native canonical fast-forward contracts",
+        "number": 16,
+        "started_at": "2026-10-23T06:23:38Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-23T06:23:41Z",
+        "conclusion": "success",
+        "name": "Native Git metadata fast-forward contracts",
+        "number": 17,
+        "started_at": "2026-10-23T06:23:39Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-23T06:23:42Z",
+        "conclusion": "success",
+        "name": "Native owned Git metadata undo contracts",
+        "number": 18,
+        "started_at": "2026-10-23T06:23:41Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-23T06:23:42Z",
+        "conclusion": "success",
+        "name": "Native marker and Git race contracts",
+        "number": 19,
+        "started_at": "2026-10-23T06:23:42Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": "2026-10-23T06:24:16Z",
+        "conclusion": "success",
+        "name": "Native canonical restore contracts",
+        "number": 20,
+        "started_at": "2026-10-23T06:23:42Z",
+        "status": "completed"
+      },
+      {
+        "completed_at": null,
+        "conclusion": null,
+        "name": "Native full typed restore and primitive boundary contracts",
+        "number": 21,
+        "started_at": "2026-10-23T06:24:16Z",
+        "status": "in_progress"
+      },
+      {
+        "completed_at": null,
+        "conclusion": null,
+        "name": "Actual checkout and complete source tree",
+        "number": 22,
+        "started_at": null,
+        "status": "pending"
+      },
+      {
+        "completed_at": null,
+        "conclusion": null,
+        "name": "Post Run actions/setup-python@v5",
+        "number": 42,
+        "started_at": null,
+        "status": "pending"
+      },
+      {
+        "completed_at": null,
+        "conclusion": null,
+        "name": "Post Run actions/setup-node@v4",
+        "number": 43,
+        "started_at": null,
+        "status": "pending"
+      },
+      {
+        "completed_at": null,
+        "conclusion": null,
+        "name": "Post Run actions/checkout@v4",
+        "number": 44,
+        "started_at": null,
+        "status": "pending"
+      }
+    ],
+    "current_steps": [
+      {
+        "completed_at": null,
+        "conclusion": null,
+        "name": "Native full typed restore and primitive boundary contracts",
+        "number": 21,
+        "started_at": "2026-10-23T06:24:16Z",
+        "status": "in_progress"
+      }
+    ],
+    "completed_steps": 20
+  },
+  "vm_native": {
+    "id": "955611109486997079",
+    "lastStartTimestamp": "2026-10-22T19:42:06.444-07:00",
+    "lastStopTimestamp": "2026-10-22T12:17:20.672-07:00",
+    "machineType": "https://www.googleapis.com/compute/v1/projects/jcv-code-dev-20261005/zones/asia-east1-b/machineTypes/t2d-standard-8",
+    "name": "jcv-ci-1",
+    "status": "RUNNING",
+    "zone": "https://www.googleapis.com/compute/v1/projects/jcv-code-dev-20261005/zones/asia-east1-b"
+  },
+  "assessment": {
+    "github_queue": "Both requested runs are queued. All four jobs have runner_id=0 and steps=[]; there is no target test execution or CI result yet.",
+    "runner_capacity": "The only repository runner is id127 jcv-ci-1-p3 online/busy. The active operator job120254064175 of run39904772925 uses that same runner id127 at older head b761ef09ee05fbce12b46bb62d1fa2ffe76d917c.",
+    "active_work": "The active job started 06:20:32Z. At 06:33:35Z step21 Native full typed restore and primitive boundary contracts was in_progress, started06:24:16Z; its complete checkout/tree witness step22 was still pending. No hang/failure conclusion is inferred.",
+    "controller": "jcv-ci-wake.timer loaded/active/waiting; last service result=success, ExecMainStatus=0 at14:31:49 CST. Known wake-stop.json and p3-hold.json absent. Four recent poll cycles report p3-runner-active with12 demand entries including all four target jobs.",
+    "vm": "gcloud describe of jcv-ci-1 in jcv-code-dev-20261005/asia-east1-b with the context/account pin succeeded and returned RUNNING, instance id955611109486997079. This is VM power-state evidence, not guest-health or workload success.",
+    "blocker": "The observations establish occupied single-P3 runner capacity as the current admission constraint. GitHub queued state is consistent with a working controller detecting an already-active P3 worker; there is no observed controller read-auth failure or VM power failure.",
+    "permissions_boundary": "GitHub read APIs and compute.instances describe succeeded. Registration-token mint, serial/SSH admission, guest cleanup and successor registration were not invoked or tested.",
+    "source_boundary": "These queued jobs are tied to ec73290b and the running old operator to b761ef09. They do not accept the final source tree, which root says remains unfrozen."
+  },
+  "missing": [
+    "Final conclusions and complete steps/checkouts for the four ec73290b target jobs.",
+    "A fresh exact final frozen source head with all four required jobs completed together; no cross-head/test-result composition.",
+    "Direct guest systemd/cgroup/worker/loaded budget/boot identity readback was not collected. The active job's step5 status is success, but its raw readback log was not fetched.",
+    "Successor ephemeral registration/serial/cleanup capability and exact next-job scheduling order/ETA are untested; no claim it will immediately run next.",
+    "The controller log is a bounded last8 status-field projection with original line bytes/SHA, not an exhaustive controller/account-quota audit. Twelve demand records are controller observations; other queued jobs were not independently expanded."
+  ],
+  "next_legal_steps": [
+    "Keep existing runs/jobs and controller/locks unchanged. Let the active operator job finish naturally; this diagnostic performs no cancellation, rerun, wake, restart or hold removal.",
+    "The CI owner may read back the current active job and target four job assignments/steps after the natural completion, to verify ephemeral release and admission. If it exceeds the already configured budget or fails cleanup, first collect exact job plus native guest/controller evidence; any mutation is outside this read-only ticket.",
+    "After root freezes the final integrated source, obtain one complete required four-job CI on that exact source with checkout/tree witness. Existing queued/running observations and any previous-head green result do not replace it."
+  ],
+  "non_actions": {
+    "probe_groups": 2,
+    "tests_or_fullsuite_runs": 0,
+    "models": 0,
+    "web_research": 0,
+    "git_or_index_operations": 0,
+    "external_checkout_access": 0,
+    "job_dispatches": 0,
+    "job_cancellations": 0,
+    "job_reruns": 0,
+    "vm_start_stop_restart": 0,
+    "controller_start_stop_or_lock_changes": 0,
+    "credential_login_config_or_key_changes": 0,
+    "source_changes": 0,
+    "holdings_dashboard_operations": 0
+  },
+  "collection_notes": [
+    "Native queries used existing gh/gcloud and the known local controller entry, not guessed projects/endpoints or credential/env dumps.",
+    "The initial broad local log projection exceeded tool display limits; the complete native command receipt prefix was retained and the same local log was then read as last8 scalar fields plus original line SHA. Native commands were not rerun to recover that projection."
+  ],
+  "diagnostic_complete": true,
+  "final_source_frozen": false,
+  "final_same_tree_ci_accepted": false,
+  "formal_operations": 0
+}
+

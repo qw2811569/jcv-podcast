@@ -1,0 +1,91 @@
+{
+  "schema": "p3-c11-browser-check/v1",
+  "at": "2026-10-23",
+  "scope": "local Chromium (Playwright 1.56.1) rendering of product-walkthrough-v3.html wrapped in the same 531-byte skeleton prefix and suffix the publish step adds (prefix copied from the v2 native readback); this is NOT the claude.ai native viewer",
+  "native_viewer_tested": false,
+  "native_viewer_gap": "this cloud session has no browser signed in to claude.ai and no desktop/phone computer-use or Claude-in-Chrome tool; the native desktop/phone viewer was not opened or clicked",
+  "tool": "playwright chromium (local file, NOT the claude.ai native viewer)",
+  "browser_version": "141.0.7390.37",
+  "source_bytes": 33340,
+  "source_sha256": "14c386223e003f204a5282d21b2730ba73fffc929a3bcfb03f7d661b9cf49841",
+  "interactions": "each viewport: initial load, tabs use/week/research/today, Wed/Fri switch, timeline step, three research cases, four today filters, phone/desktop width toggle",
+  "forbidden_patterns_checked": [
+    "40-64 hex",
+    "nonce",
+    "Permit",
+    "CONNECT",
+    "task id",
+    "錢變貴",
+    "資金變貴",
+    "session packet",
+    "SHA"
+  ],
+  "runs": [
+    {
+      "viewport": {
+        "name": "desktop",
+        "width": 1280,
+        "height": 900
+      },
+      "checks": {
+        "title": "韭菜之聲工作台｜成品導覽",
+        "initial_visible_views": [
+          "v-use"
+        ],
+        "overflow_use": 0,
+        "toast_hidden_initially": true,
+        "setup_steps": 3,
+        "use_text_has_web": true,
+        "week_visible": "v-week",
+        "wed_window": "15:01",
+        "fri_window": "15:30",
+        "step3_block": "卡點：網頁版要真的接通、測過可以用，才會換成網頁版主筆。現在還沒接通。",
+        "overflow_week": 0,
+        "liteon_known": "驗證認證\n已知",
+        "overflow_research": 0,
+        "today_all": 13,
+        "today_ok": 4,
+        "today_wip": 8,
+        "today_host": 1,
+        "overflow_today": 0,
+        "phone_class": true,
+        "forbidden_text_hits": [],
+        "console_errors": []
+      },
+      "non_font_requests": []
+    },
+    {
+      "viewport": {
+        "name": "phone",
+        "width": 390,
+        "height": 844
+      },
+      "checks": {
+        "title": "韭菜之聲工作台｜成品導覽",
+        "initial_visible_views": [
+          "v-use"
+        ],
+        "overflow_use": 0,
+        "toast_hidden_initially": true,
+        "setup_steps": 3,
+        "use_text_has_web": true,
+        "week_visible": "v-week",
+        "wed_window": "15:01",
+        "fri_window": "15:30",
+        "step3_block": "卡點：網頁版要真的接通、測過可以用，才會換成網頁版主筆。現在還沒接通。",
+        "overflow_week": 0,
+        "liteon_known": "驗證認證\n已知",
+        "overflow_research": 0,
+        "today_all": 13,
+        "today_ok": 4,
+        "today_wip": 8,
+        "today_host": 1,
+        "overflow_today": 0,
+        "phone_class": true,
+        "forbidden_text_hits": [],
+        "console_errors": []
+      },
+      "non_font_requests": []
+    }
+  ]
+}
