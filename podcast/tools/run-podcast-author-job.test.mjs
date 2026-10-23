@@ -2441,3 +2441,36 @@ test('R059 author 寫稿提示：EP62+ 週三選 brief 投影及分層法人日�
   assert.doesNotMatch(writingBriefText({ ...options, slotType: 'fri' }), /R059/u)
   assert.doesNotMatch(writingBriefText({ ...options, episode: 'ep61' }), /R059/u)
 })
+
+// C08-U27-WEB-NORMAL-1：freezeResearchSources 抽到 lib/podcast-source-freeze.mjs 後，原 caller 的
+// 收據欄位與順序、step、rollback 責任與 accepted C05 public context 原碼都不變（pin = base 4007cca）。
+test('C08 共用 source-freeze 抽出後：主筆收據欄位／step 順序不變，C05 public context 原碼 byte-identical', async t => {
+  const f = fixture(t)
+  f.stage.raw()
+  const result = await runAuthorJob(f.options)
+  assert.equal(result.status, 'SELF_REVIEWED_DRAFT', result.error)
+  assert.equal(result.public_release_context.podcast, 'read')
+  const briefBytes = fs.readFileSync(path.join(f.root, f.ep, 'cowork/brief.research.json'))
+  const freeze = JSON.parse(fs.readFileSync(path.join(f.root, f.ep, 'cowork/source-freeze.json'), 'utf8'))
+  assert.deepEqual(Object.keys(freeze), ['schema_version', 'episode', 'air_date', 'brief_research_sha256', 'created_at', 'created_by', 'window', 'attempt', 'note'])
+  assert.deepEqual({ ...freeze, created_at: null }, {
+    schema_version: 'podcast-source-freeze/v1', episode: f.ep, air_date: FRI,
+    brief_research_sha256: crypto.createHash('sha256').update(briefBytes).digest('hex'), created_at: null,
+    created_by: 'claude-code-author', window: '16:30', attempt: 1,
+    note: '主筆開始消費研究 brief 後，盤後 producer 不得自動重抓或覆寫本集研究原料。',
+  })
+  const labels = stateOf(f).steps.map(step => step.label)
+  assert.ok(labels.indexOf('source-freeze') >= 0 && labels.indexOf('source-freeze') < labels.indexOf('author-research'), labels.join(','))
+  assert.deepEqual(stateOf(f).steps.find(step => step.label === 'source-freeze').path, `${f.ep}/cowork/source-freeze.json`)
+  const source = fs.readFileSync(path.join(import.meta.dirname, 'run-podcast-author-job.mjs'), 'utf8')
+  assert.match(source, /from '\.\/lib\/podcast-source-freeze\.mjs'/u)
+  for (const leftover of ['freezeBoundMethods(', "created_by: 'claude-code-author'", "const SOURCE_FREEZE_SCHEMA = "]) {
+    assert.equal(source.includes(leftover), false, `author job 不得保留第二份凍結實作：${leftover}`)
+  }
+  const region = (start, end) => { const a = source.indexOf(start); const b = source.indexOf(end); assert.ok(a >= 0 && b > a, start); return source.slice(a, b) }
+  const pin = text => crypto.createHash('sha256').update(text).digest('hex')
+  assert.equal(pin(region('  const publicContextIdentity = (context, expectedReceipt = null) => {', '  // 接手自己上一輪留下的 marker')),
+    '87a126069e860791091881d18c398c4647a4ee90825df9c9a245124f1d957783', 'C05 ensurePublicContext 區塊須與 accepted base 逐位元相同')
+  assert.equal(pin(region('function readPublicReleaseContext(', 'export class AuthorJobError')),
+    '6eec1ab99f4bdf562a015d1def588e46855da6e991804b98639df22520e2487f', 'readPublicReleaseContext 須與 accepted base 逐位元相同')
+})
