@@ -1,0 +1,15 @@
+{
+  "argv": [
+    "python3",
+    "podcast/tools/build-desktop-writer-skill.test.py"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+  "exit": 0,
+  "at": "2026-10-23T08:37:55.468878+00:00",
+  "duration_seconds": 4.762797378003597,
+  "test_before_sha256": "c1cc67e0880c197f029ee229998c36ec96a00fedd63bb9a6dc24fcd1c35175c1",
+  "test_after_sha256": "3cd45c1a0a16364829a58f100cca185313d6b56672be06e45d96a6ab2691717a",
+  "scope": "only expected exact ruling list appends owner R072; no assertions removed or implementation changed",
+  "initial_21_tests_two_failures_preserved": true,
+  "further_targeted_fix_allowed": false
+}

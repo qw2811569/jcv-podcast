@@ -1,0 +1,36 @@
+{
+  "schema": "jcv-skill-0.4.1-root-build-acceptance/v1",
+  "status": "ACCEPT_BUILT_ONLY_NOT_INSTALLED",
+  "at": "2026-10-23T08:38:17.494064+00:00",
+  "canonical_base_commit": "e96666685ade8656bb17371c8a59c4ffd56ebb10",
+  "version": "0.4.1",
+  "zip_bytes": 158665,
+  "zip_sha256": "00074a7eeda273f3981abec74a766289e667ab01f177ddce75bc507b602fc172",
+  "package_entries": 12,
+  "canonical_entries_exact_against_accepted_git": 8,
+  "exact_ruling_ids": [
+    "R043",
+    "R044",
+    "R045",
+    "R049",
+    "R069",
+    "R070",
+    "R071",
+    "R072"
+  ],
+  "exact_root_readback": true,
+  "deterministic_archive_bytes_recomputed_in_memory": true,
+  "unit_tests_current": {
+    "tests": 21,
+    "pass": 21,
+    "exit": 0
+  },
+  "historical_two_expected_rulings_failures_preserved": true,
+  "expected_test_change_only_R072_append": true,
+  "builder_router_delivery_provenance_unchanged": true,
+  "pi_source_review": "C10 R1 accepted exact canonical voice/R072; previous 0.4.0 packaging mechanism reviewed",
+  "independent_pi_rebuild_of_0_4_1": false,
+  "account_install": false,
+  "native_web_round_trip": false,
+  "formal": false
+}

@@ -14,9 +14,9 @@ GitHub：[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)，疊在
 | C05 | 真 Cloud 唯一 R1 六檔回收；Pi 關閉 raw SHA／當週日期／空 refs 三反例，synthetic research83／writing84 inputs 真 build→freeze→check→context 通過，root exact pins 接受，commit4007ccae | 真 W08 採用未提供；EP64九refs仍缺exact原件／遠端POST401；不以synthetic或先前原件缺留推論正式不存在 |
 | C06 | 同窗capture1跨phase沿用，跨集inner body拒用／合法刷新與unavailable、舊history保留；真EP65已錄marker擋住capture/model，C05/C06唯一R1接受 | prior-debt canonical producer仍未接、EP65 actual缺；U29新增EP66用語修訂已真Cloud回收並接受供本人讀稿，最新6e25f884；未代採用或實錄 |
 | C07 | 成本票一次修正 25/25，Pi 原三反例及正向 ACCEPT_NARROW，commit 5be514ec | runtime closure、同條件前後耗時 |
-| C08 | Skill 0.4 網頁入口建包、21/21、Pi 兩次重建逐 byte 一致，ACCEPT_BUILT_ONLY，commit 9b8fc9a5；一次設定說明已交 | 未安裝／未驗實際帳號；C05已接受，新full base4007ccae的normal packet/raw3/同額度候選已真Cloud派送session_01WMUanK3mCk1bCHnEzaNASp，尚未回收，真私人範圍／網頁讀取／原件回傳 D1–D3 待驗 |
+| C08 | Skill 0.4舊Pi兩次重建原件保留；新版0.4.1從已接受commit e9666668的voice／R072精確建包，root核12entries／8canonical／8裁示，當前21/21，ACCEPT_BUILT_ONLY；新ZIP與一次設定說明已備。新版沒有另宣稱Pi重建 | 未安裝／未驗實際帳號；C05已接受，新full base4007ccae的normal packet/raw3/同額度候選已真Cloud派送session_01WMUanK3mCk1bCHnEzaNASp，16:27:37 Git觀察尚無本票新branch，不推測session失敗或額度；真私人範圍／網頁讀取／原件回傳 D1–D3 待驗 |
 | C09 | 真 Cloud 初版被拒，一次修正後獨立 8 probes／9 真 caller ACCEPT_NARROW，commit 3e4dc736 | 原桌面建議→本集原句→錄後實錄閉環，不自動入詞庫 |
-| C10 | U29唯一真Cloud R1精確回收；Pi原thread同點28contexts／112真CLI關閉原5RED，23原正例無退化，當前owned suites只跑一次81/81、exit0；root七pins窄接受，R069／舊rulings／原件保全並同步本人工作樹 | 原Cloud80/81、exit1與初次import失敗保留；Pi舊driver未讀Node spec計數的暫判也保留，只讀回同stdout更正。Skill待依已接受canonical更新；語意長距離等仍靠整稿互審，正式生效待部署；0 further fix／0I3 |
+| C10 | U29唯一真Cloud R1精確回收；Pi原thread同點28contexts／112真CLI關閉原5RED，23原正例無退化，當前owned suites只跑一次81/81、exit0；root七pins窄接受並push e9666668，R069／舊rulings／原件保全並同步本人工作樹；新版Skill0.4.1已納入 | 原Cloud80/81、exit1與初次import失敗保留；Pi舊driver未讀Node spec計數的暫判也保留，只讀回同stdout更正。語意長距離等仍靠整稿互審，正式生效待部署；0 further fix／0I3 |
 | C11 | 同私人原生 Artifact Version3 已發布／逐 byte 讀回；Cloud 1280／390 互動實測，原 URL 不變 | native viewer／本人手機、正式圖卡雙審未證；展示與 runtime 分列 |
 | C12 | O1 防第三稿、錄完停止、原修訂／nonce 預算保留 | 原生自然 timer／通知與真目的地讀回 |
 | C13 | 五份舊 source archives 經私人 draft GitHub 保存／全下載核 SHA 後，精確回收 1,407,329,988 bytes；原六小時清理 timer 有自然執行 | 持續保留 latest／驗收原件／鎖，低容量警報不改為成功；不碰持倉看板 |
@@ -31,5 +31,5 @@ GitHub：[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)，疊在
 - C05/C06 初版：`task_e_6adafedba91483239d1262b665d5c493`，53,596 bytes／六檔；Pi thread ffc1e903-d327-45d2-b82a-cfa01d4f074d REJECT，原反例、命令與限制全部保留。空 dispatch task_e_6adafe217d48832390b22f1dd2e6d8d0 不當實作。唯一R1 task_e_6adb09664d148323b8580285090a98fe full248,183bytes已回收，Pi同thread ACCEPT_NARROW；斷線僅使原call envelope未落盤，同thread唯讀completion回收、md/json及六pins精確核對後root commit4007ccae接受。
 - EP64 CASH 九 refs 正例仍缺 exact sector bytes；歷史 native metadata 顯示原檔存在、1,741,145 bytes、SHA exact；原 readback caller 未留存；本輪已由真P2路由與顯式remote target找回入口，GET sessions 200但唯一POST terminal/create 401，未執行遠端讀檔、不重試或借未綁定憑證。這是原生terminal授權缺口，不推論原件不存在、不刪refs或補造原文。
 - EP65 ASR 真 Cloud 因 Firstory CONNECT403，音訊下載／轉錄零；公開 description 僅作公開文字。五 calls 未有公開版本，不補中獎。
-- Skill 0.4 ZIP／同 URL Artifact V3 已完成分層接受；U28 設定未核實，請依 [一次設定說明](web/one-time-setup.md) 操作。帳號、私人範圍與真往返仍未驗。
+- 新版Skill 0.4.1 ZIP／同 URL Artifact V3 各自完成建包與展示接受；原0.4.0 Pi重建原件保留，新版由root精確讀回，不混稱新Pi驗證。U28設定未核實，請依 [一次設定說明](web/one-time-setup.md) 操作。帳號、私人範圍與真往返仍未驗。
 - 整合 I1／I2 兩輪已用；不以另開輪次替舊 RED 或 native 缺口變綠。本人 10/21 之後沒有新交易已入帳，不再重問；持倉看板由他方處理。

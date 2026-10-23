@@ -19,7 +19,7 @@ builder = importlib.util.module_from_spec(spec); spec.loader.exec_module(builder
 SKILL = REPO/builder.SKILL_DIR
 MANIFEST = json.loads((SKILL/'references/source-manifest.json').read_bytes())
 SKILL_ID = MANIFEST['skill_id']
-RULINGS = ['R043', 'R044', 'R045', 'R049', 'R069', 'R070', 'R071']
+RULINGS = ['R043', 'R044', 'R045', 'R049', 'R069', 'R070', 'R071', 'R072']
 CLI = P/'build-desktop-writer-skill.py'
 
 
