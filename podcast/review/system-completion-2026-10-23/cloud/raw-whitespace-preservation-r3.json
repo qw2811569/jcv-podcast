@@ -1,0 +1,55 @@
+{
+  "schema": "review-raw-whitespace-classification/v1",
+  "at": "2026-10-23T07:24:53.463960+00:00",
+  "all_staged_check_exit": 2,
+  "all_staged_check_reported_clean": false,
+  "non_original_paths_check_exit": 0,
+  "original_files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-seed-code.patch",
+      "bytes": 40081,
+      "sha256": "73a810b767495b744a4c559db8a17b8ede0fd47d350a2cc36d8c497037ad959c",
+      "diagnostics": [
+        "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-seed-code.patch:7: trailing whitespace.",
+        "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-seed-code.patch:30: trailing whitespace.",
+        "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-seed-code.patch:81: trailing whitespace.",
+        "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-seed-code.patch:86: trailing whitespace.",
+        "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-seed-code.patch:108: trailing whitespace.",
+        "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-seed-code.patch:116: trailing whitespace.",
+        "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-seed-code.patch:168: trailing whitespace.",
+        "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-seed-code.patch:187: trailing whitespace.",
+        "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-seed-code.patch:209: trailing whitespace.",
+        "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-seed-code.patch:223: trailing whitespace.",
+        "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-seed-code.patch:235: trailing whitespace.",
+        "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-seed-code.patch:242: trailing whitespace.",
+        "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-seed-code.patch:251: trailing whitespace.",
+        "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-seed-code.patch:284: trailing whitespace.",
+        "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-seed-code.patch:321: trailing whitespace.",
+        "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-seed-code.patch:461: trailing whitespace.",
+        "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-seed-code.patch:519: trailing whitespace.",
+        "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-seed-code.patch:527: trailing whitespace.",
+        "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-seed-code.patch:537: trailing whitespace.",
+        "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-seed-code.patch:554: trailing whitespace."
+      ]
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C14-current-ci-admission-refresh.json",
+      "bytes": 40721,
+      "sha256": "ebdf5b792e5aa90c82ad4bbb4b5c303351a20f194d82cefaba7682302a625570",
+      "diagnostics": [
+        "podcast/review/system-completion-2026-10-23/cloud/C14-current-ci-admission-refresh.json:773: new blank line at EOF."
+      ]
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C14-current-ci-admission-refresh.md",
+      "bytes": 3021,
+      "sha256": "eafd7c334601f82404b89175261a37fc0cdc94d39ea2cc56d7627b82059d5abb",
+      "diagnostics": [
+        "podcast/review/system-completion-2026-10-23/cloud/C14-current-ci-admission-refresh.md:37: new blank line at EOF."
+      ]
+    }
+  ],
+  "classification": "Exact original seed patch context whitespace and SHA-pinned C14 refresh evidence final blank lines preserved. No content normalization or Git config weakening.",
+  "source_or_assertion_changes": false,
+  "final_ci_claimed": false
+}

@@ -1,0 +1,40 @@
+{
+  "id": "N2_NULL_RECEIPT_ESCAPES_NONBLOCKING_HOOK",
+  "faultInjection": "producer exits 0 after writing valid JSON null; actual 303e597 consumer and unmodified build-transcript caller execute",
+  "consumer": {
+    "exitCode": 1,
+    "result": {
+      "threw": {
+        "name": "TypeError",
+        "message": "Cannot read properties of null (reading 'schema')"
+      }
+    },
+    "stdout": "__REVIEW_RESULT__{\"threw\":{\"name\":\"TypeError\",\"message\":\"Cannot read properties of null (reading 'schema')\"}}\n",
+    "stderr": ""
+  },
+  "caller": {
+    "command": [
+      "node",
+      "tools/build-transcript.mjs",
+      "ep99",
+      "--srt",
+      "ep99/fixture.srt"
+    ],
+    "exitCode": 1,
+    "stdout": "=== EP99 逐字稿 ===\n字幕末句 00:10（10 秒）· 1 句 · 收斂重複 4 句\nASR 修正命中 0/0 條\n\n寫出 ep99/ep99-逐字稿.md\n寫出 ep99/transcript-timing.json\n寫出 ep99/collapsed-cues.json\n已自動產生短影音候選 ep99/shorts-candidates.json（不等於已定案或已進 Notion）\n寫出 ep99/transcript-receipt.json（review_status=asr_draft；未綁原音檔）\n",
+    "stderr": "file:///tmp/p3-c09-review-9j0fwp1h/null-receipt/tools/lib/post-transcript-voice.mjs:43\n  if (receipt.schema !== 'voice-lexicon-candidates/1' || receipt.episode !== episode ||\n              ^\n\nTypeError: Cannot read properties of null (reading 'schema')\n    at runPostTranscriptVoice (file:///tmp/p3-c09-review-9j0fwp1h/null-receipt/tools/lib/post-transcript-voice.mjs:43:15)\n    at file:///tmp/p3-c09-review-9j0fwp1h/null-receipt/tools/build-transcript.mjs:489:1\n    at ModuleJob.run (node:internal/modules/esm/module_job:430:25)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:661:26)\n    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:101:5)\n\nNode.js v24.13.1\n",
+    "transcriptWritten": true,
+    "transcriptReceiptWritten": true,
+    "voiceReceipt": "null"
+  },
+  "expected": "hook returns ok:false/GAP without throw; build-transcript remains exit 0 with GAP receipt",
+  "expectedMet": false,
+  "baselineCallerControl": {
+    "commit": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+    "consumerSha256": "aa77ebbd0b3feb3316c0ead31f6c290deb5cc1cc94845676919600fa7953d738",
+    "exitCode": 0,
+    "stdout": "=== EP99 逐字稿 ===\n字幕末句 00:10（10 秒）· 1 句 · 收斂重複 4 句\nASR 修正命中 0/0 條\n\n寫出 ep99/ep99-逐字稿.md\n寫出 ep99/transcript-timing.json\n寫出 ep99/collapsed-cues.json\n已自動產生短影音候選 ep99/shorts-candidates.json（不等於已定案或已進 Notion）\n寫出 ep99/transcript-receipt.json（review_status=asr_draft；未綁原音檔）\n",
+    "stderr": "",
+    "sameNullProducer": true
+  }
+}

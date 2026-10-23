@@ -1,0 +1,8 @@
+{
+  "unchanged": true,
+  "checked_files": 80,
+  "changed": [],
+  "child_environment": "clean; no credentials",
+  "network": "Linux x86_64 seccomp socket/connect/socketpair EPERM; global fetch throwing tripwire",
+  "unshare": "unavailable: write /proc/self/uid_map Operation not permitted; not used"
+}

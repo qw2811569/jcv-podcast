@@ -1,0 +1,287 @@
+{
+  "at": "2026-10-23T07:20:59.231Z",
+  "scope": "READ_ONLY_METADATA_NOT_CLAUDE_WEB_PROOF",
+  "search": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Action completed."
+      }
+    ],
+    "structuredContent": {
+      "results": [
+        {
+          "url": "https://drive.google.com/drive/folders/1pKgS0K3mCEx7cQ3X9wxkyteS0sSiaOhf",
+          "title": "韭菜之聲",
+          "id": "1pKgS0K3mCEx7cQ3X9wxkyteS0sSiaOhf",
+          "mime_type": "application/vnd.google-apps.folder",
+          "size": null,
+          "file_or_folder": "folder",
+          "created_at": "2026-04-08T18:59:23.728Z",
+          "updated_at": "2026-06-25T08:46:06.929Z",
+          "viewedByMeTime": "2026-10-23T04:27:35.863Z",
+          "display_title": "韭菜之聲",
+          "display_url": "https://drive.google.com/drive/folders/1pKgS0K3mCEx7cQ3X9wxkyteS0sSiaOhf",
+          "parent_ids": [
+            "0AEhv6IUhpRMjUk9PVA"
+          ],
+          "shared": true,
+          "can_download": true,
+          "can_list_children": true
+        },
+        {
+          "url": "https://drive.google.com/drive/folders/1C1gQKLdD0GihhFyzX6De0_JY_vsDkrOc",
+          "title": "韭菜之聲 EP43 圖卡（待審）",
+          "id": "1C1gQKLdD0GihhFyzX6De0_JY_vsDkrOc",
+          "mime_type": "application/vnd.google-apps.folder",
+          "size": null,
+          "file_or_folder": "folder",
+          "created_at": "2026-08-04T18:32:38.368Z",
+          "updated_at": "2026-08-04T18:32:38.368Z",
+          "viewedByMeTime": "2026-08-05T09:19:19.705Z",
+          "display_title": "韭菜之聲 EP43 圖卡（待審）",
+          "display_url": "https://drive.google.com/drive/folders/1C1gQKLdD0GihhFyzX6De0_JY_vsDkrOc",
+          "parent_ids": [
+            "0AEhv6IUhpRMjUk9PVA"
+          ],
+          "shared": false,
+          "can_download": true,
+          "can_list_children": true
+        },
+        {
+          "url": "https://drive.google.com/drive/folders/1twrFszkVF3_b2PrTmEI0XaMHHJfBe3Rq",
+          "title": "韭菜之聲 EP42 圖卡（待審）",
+          "id": "1twrFszkVF3_b2PrTmEI0XaMHHJfBe3Rq",
+          "mime_type": "application/vnd.google-apps.folder",
+          "size": null,
+          "file_or_folder": "folder",
+          "created_at": "2026-07-30T12:16:52.396Z",
+          "updated_at": "2026-07-30T12:16:52.396Z",
+          "viewedByMeTime": "2026-08-05T03:58:12.634Z",
+          "display_title": "韭菜之聲 EP42 圖卡（待審）",
+          "display_url": "https://drive.google.com/drive/folders/1twrFszkVF3_b2PrTmEI0XaMHHJfBe3Rq",
+          "parent_ids": [
+            "0AEhv6IUhpRMjUk9PVA"
+          ],
+          "shared": false,
+          "can_download": true,
+          "can_list_children": true
+        },
+        {
+          "url": "https://drive.google.com/drive/folders/1bsPEeLIshcYCf8oOs5fEl8B2v66w9-PJ",
+          "title": "韭菜之聲 EP28 圖卡（待審）",
+          "id": "1bsPEeLIshcYCf8oOs5fEl8B2v66w9-PJ",
+          "mime_type": "application/vnd.google-apps.folder",
+          "size": null,
+          "file_or_folder": "folder",
+          "created_at": "2026-06-16T22:09:54.871Z",
+          "updated_at": "2026-06-16T22:09:54.871Z",
+          "viewedByMeTime": "2026-06-16T23:07:27.054Z",
+          "display_title": "韭菜之聲 EP28 圖卡（待審）",
+          "display_url": "https://drive.google.com/drive/folders/1bsPEeLIshcYCf8oOs5fEl8B2v66w9-PJ",
+          "parent_ids": [
+            "0AEhv6IUhpRMjUk9PVA"
+          ],
+          "shared": false,
+          "can_download": true,
+          "can_list_children": true
+        },
+        {
+          "url": "https://drive.google.com/drive/folders/1IMPoAaLS2-GZHa7PknflSqu4lM06dqMN",
+          "title": "韭菜之聲-raw-備份",
+          "id": "1IMPoAaLS2-GZHa7PknflSqu4lM06dqMN",
+          "mime_type": "application/vnd.google-apps.folder",
+          "size": null,
+          "file_or_folder": "folder",
+          "created_at": "2026-07-30T08:30:14.953Z",
+          "updated_at": "2026-07-30T08:30:14.953Z",
+          "viewedByMeTime": null,
+          "display_title": "韭菜之聲-raw-備份",
+          "display_url": "https://drive.google.com/drive/folders/1IMPoAaLS2-GZHa7PknflSqu4lM06dqMN",
+          "parent_ids": [
+            "0AEhv6IUhpRMjUk9PVA"
+          ],
+          "shared": false,
+          "can_download": true,
+          "can_list_children": true
+        },
+        {
+          "url": "https://drive.google.com/drive/folders/1MN0s00MeWKaNjs5K3G0RKmJ9hXz8PM02",
+          "title": "podcast-韭菜之聲",
+          "id": "1MN0s00MeWKaNjs5K3G0RKmJ9hXz8PM02",
+          "mime_type": "application/vnd.google-apps.folder",
+          "size": null,
+          "file_or_folder": "folder",
+          "created_at": "2026-10-14T14:43:49.172Z",
+          "updated_at": "2026-10-14T15:10:18.712Z",
+          "viewedByMeTime": "2026-10-14T15:19:31.385Z",
+          "display_title": "podcast-韭菜之聲",
+          "display_url": "https://drive.google.com/drive/folders/1MN0s00MeWKaNjs5K3G0RKmJ9hXz8PM02",
+          "shared": true,
+          "shared_with_me_time": "2026-10-14T15:17:31.098Z",
+          "can_download": true,
+          "can_list_children": true
+        },
+        {
+          "url": "https://drive.google.com/drive/folders/18pN8lqhRk4eiEBjLcy5-oT-ViW4jq2qu",
+          "title": "韭菜之聲",
+          "id": "18pN8lqhRk4eiEBjLcy5-oT-ViW4jq2qu",
+          "mime_type": "application/vnd.google-apps.folder",
+          "size": null,
+          "file_or_folder": "folder",
+          "created_at": "2026-09-28T11:40:28.809Z",
+          "updated_at": "2026-09-29T06:03:24.063Z",
+          "viewedByMeTime": "2026-10-23T04:37:43.506Z",
+          "display_title": "韭菜之聲",
+          "display_url": "https://drive.google.com/drive/folders/18pN8lqhRk4eiEBjLcy5-oT-ViW4jq2qu",
+          "shared": true,
+          "shared_with_me_time": "2026-09-30T04:59:20.568Z",
+          "can_download": true,
+          "can_list_children": true
+        },
+        {
+          "url": "https://drive.google.com/drive/folders/1pusyhGRq5vz08XC850JMFW-z-k6GiB8P",
+          "title": "韭菜之聲",
+          "id": "1pusyhGRq5vz08XC850JMFW-z-k6GiB8P",
+          "mime_type": "application/vnd.google-apps.folder",
+          "size": null,
+          "file_or_folder": "folder",
+          "created_at": "2026-09-15T04:41:03.176Z",
+          "updated_at": "2026-09-15T04:47:04.023Z",
+          "viewedByMeTime": "2026-09-16T14:19:58.745Z",
+          "display_title": "韭菜之聲",
+          "display_url": "https://drive.google.com/drive/folders/1pusyhGRq5vz08XC850JMFW-z-k6GiB8P",
+          "shared": true,
+          "shared_with_me_time": "2026-09-15T13:26:04.006Z",
+          "can_download": true,
+          "can_list_children": true
+        }
+      ]
+    },
+    "isError": false
+  },
+  "candidates": [
+    {
+      "id": "1pKgS0K3mCEx7cQ3X9wxkyteS0sSiaOhf",
+      "metadata": {
+        "status": "fulfilled",
+        "value": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Action completed."
+            }
+          ],
+          "structuredContent": {
+            "id": "1pKgS0K3mCEx7cQ3X9wxkyteS0sSiaOhf",
+            "title": "韭菜之聲",
+            "mime_type": "application/vnd.google-apps.folder",
+            "size": null,
+            "url": "https://drive.google.com/drive/folders/1pKgS0K3mCEx7cQ3X9wxkyteS0sSiaOhf",
+            "display_url": "https://drive.google.com/drive/folders/1pKgS0K3mCEx7cQ3X9wxkyteS0sSiaOhf",
+            "file_or_folder": "folder",
+            "created_time": null,
+            "modified_time": "2026-06-25T08:46:06.929Z",
+            "parent_ids": [
+              "0AEhv6IUhpRMjUk9PVA"
+            ],
+            "drive_id": null,
+            "current_user_can_share": true,
+            "has_augmented_permissions": null,
+            "shared": true,
+            "permissions": [
+              {
+                "type": "anyone",
+                "role": "reader",
+                "emailAddress": null,
+                "domain": null,
+                "displayName": null,
+                "allowFileDiscovery": false
+              },
+              {
+                "type": "user",
+                "role": "owner",
+                "emailAddress": null,
+                "domain": null,
+                "displayName": null,
+                "allowFileDiscovery": null
+              }
+            ],
+            "source_visibility_status": "permission_metadata_available"
+          },
+          "isError": false
+        }
+      }
+    },
+    {
+      "id": "1MN0s00MeWKaNjs5K3G0RKmJ9hXz8PM02",
+      "metadata": {
+        "status": "fulfilled",
+        "value": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Action completed."
+            }
+          ],
+          "structuredContent": {
+            "id": "1MN0s00MeWKaNjs5K3G0RKmJ9hXz8PM02",
+            "title": "podcast-韭菜之聲",
+            "mime_type": "application/vnd.google-apps.folder",
+            "size": null,
+            "url": "https://drive.google.com/drive/folders/1MN0s00MeWKaNjs5K3G0RKmJ9hXz8PM02",
+            "display_url": "https://drive.google.com/drive/folders/1MN0s00MeWKaNjs5K3G0RKmJ9hXz8PM02",
+            "file_or_folder": "folder",
+            "created_time": null,
+            "modified_time": "2026-10-14T15:10:18.712Z",
+            "parent_ids": null,
+            "drive_id": null,
+            "current_user_can_share": false,
+            "has_augmented_permissions": null,
+            "shared": true,
+            "permissions": null,
+            "source_visibility_status": "access_not_verified"
+          },
+          "isError": false
+        }
+      }
+    },
+    {
+      "id": "18pN8lqhRk4eiEBjLcy5-oT-ViW4jq2qu",
+      "metadata": {
+        "status": "fulfilled",
+        "value": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Action completed."
+            }
+          ],
+          "structuredContent": {
+            "id": "18pN8lqhRk4eiEBjLcy5-oT-ViW4jq2qu",
+            "title": "韭菜之聲",
+            "mime_type": "application/vnd.google-apps.folder",
+            "size": null,
+            "url": "https://drive.google.com/drive/folders/18pN8lqhRk4eiEBjLcy5-oT-ViW4jq2qu",
+            "display_url": "https://drive.google.com/drive/folders/18pN8lqhRk4eiEBjLcy5-oT-ViW4jq2qu",
+            "file_or_folder": "folder",
+            "created_time": null,
+            "modified_time": "2026-09-29T06:03:24.063Z",
+            "parent_ids": null,
+            "drive_id": null,
+            "current_user_can_share": false,
+            "has_augmented_permissions": null,
+            "shared": true,
+            "permissions": null,
+            "source_visibility_status": "access_not_verified"
+          },
+          "isError": false
+        }
+      }
+    }
+  ],
+  "mutations": 0,
+  "selection": null,
+  "web_connector_verified": false,
+  "conclusion": "Existing main folder has anyone-reader link permission; two shared folders have unverified ACL. No existing folder selected as private exchange, no credentials moved, no folder/file created or sharing changed."
+}

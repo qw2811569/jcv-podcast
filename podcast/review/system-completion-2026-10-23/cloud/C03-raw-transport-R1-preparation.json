@@ -1,0 +1,537 @@
+{
+  "schema": "p3-c03-raw-transport-r1-preparation/v1",
+  "ticket": "C03-RAW-TRANSPORT-ONLY-R1",
+  "status": "PREPARED_NOT_DISPATCHED_NEW_FULL_BASE_REQUIRED",
+  "created_at": "2026-10-23T07:20:06.429842+00:00",
+  "original_task": "task_e_6adb0570f87483238fee1602b73ec78f",
+  "original_pi_decision": "REJECT",
+  "actual_pi_tool_envelope_thread_id": "3ccec60f-e62c-4073-ac9b-380da162b48f",
+  "actual_thread_id_found_in_envelope": true,
+  "original_review_self_threadId": null,
+  "review_null_not_overwritten": true,
+  "selfreport_43_suites_is_not_pi_acceptance": true,
+  "root_to_fill": {
+    "new_full_base_commit": "__ROOT_ACTUAL_FULL40HEX__",
+    "new_base_source_pins": null,
+    "r1_dispatch_task_id": null
+  },
+  "dispatch_ready": false,
+  "new_base_requirement": "Root replaces placeholder with actual full40hex; no inferred/selfreferential commit. Remote base includes exact old six evidence files, code remains recovery before bytes.",
+  "full_seed": {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-initial-diff-terminal.stdout",
+    "bytes": 56027,
+    "sha256": "d7c16a3dd94a5a17f1ebff2f9ebdb4aa0dae24ac1b91e15d93895df8bd92aa02",
+    "chunks": 10,
+    "apply_forbidden": true,
+    "reason": "Contains six evidence already present on new base; do not apply full10-file seed."
+  },
+  "code_seed": {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-seed-code.patch",
+    "bytes": 40081,
+    "sha256": "73a810b767495b744a4c559db8a17b8ede0fd47d350a2cc36d8c497037ad959c",
+    "chunk_count": 4,
+    "exact_filtered_original_chunks": true,
+    "original_order_preserved": true,
+    "chunk_inventory": [
+      {
+        "path": "podcast/tools/collect-research-news.mjs",
+        "full_diff_chunk_index": 6,
+        "chunk_bytes": 9089,
+        "chunk_sha256": "f337a408e3d1f194cf3ce8a00d018c1e71b8250728943ba1d953cc4a87e2cf8e"
+      },
+      {
+        "path": "podcast/tools/collect-research-news.test.mjs",
+        "full_diff_chunk_index": 7,
+        "chunk_bytes": 6193,
+        "chunk_sha256": "8444ec6da0c4c0247406c11c02c817ecf8dabdfd2b5ece2036c6ec47652aa671"
+      },
+      {
+        "path": "podcast/tools/lib/research-news-sources.mjs",
+        "full_diff_chunk_index": 8,
+        "chunk_bytes": 17141,
+        "chunk_sha256": "59e0a5cd0d1a6de0ec15b1ac4a5249de56eb5b91c428f97a722440534801234b"
+      },
+      {
+        "path": "podcast/tools/lib/research-news-sources.test.mjs",
+        "full_diff_chunk_index": 9,
+        "chunk_bytes": 7658,
+        "chunk_sha256": "881fb9fa314dac23c0bc96e1f30066f0fb295859aac2423cb957d1c2c6dededd"
+      }
+    ],
+    "apply_count_permitted": 1,
+    "applied_in_preparation": false
+  },
+  "four_code_recovery_pins": [
+    {
+      "path": "podcast/tools/lib/research-news-sources.mjs",
+      "before_bytes": 10543,
+      "before_sha256": "7d459f989af4628be1c1f62ad9934583ad8476bf79a6b60909e2e93ee5a2b913",
+      "after_bytes": 15395,
+      "after_sha256": "b67c7e3493491c5b94ab7e25e145629ec2122d262bdfe87b75905e3e8f5c9d00"
+    },
+    {
+      "path": "podcast/tools/lib/research-news-sources.test.mjs",
+      "before_bytes": 6265,
+      "before_sha256": "1558dcd767c37f054ba76593c6bad34ca63be063693b5943fe0766e21a53fa38",
+      "after_bytes": 9485,
+      "after_sha256": "6c7a3159395e59fbf68077c5613e4a5414df5af53b945c91a864a7854d674521"
+    },
+    {
+      "path": "podcast/tools/collect-research-news.mjs",
+      "before_bytes": 26215,
+      "before_sha256": "275db2806ec69d9407d19f270599e4b70de7b22c57aaa5d026d4216c691d7a1b",
+      "after_bytes": 27971,
+      "after_sha256": "10412abcdab2f048ccc5db8d307635fa5e8db1b43cf616863887262960cfb2d8"
+    },
+    {
+      "path": "podcast/tools/collect-research-news.test.mjs",
+      "before_bytes": 34219,
+      "before_sha256": "a267e91f7336afcba38f8d51df9ec2e1504fb7381e0a9ed4688179f8cac88cfd",
+      "after_bytes": 36125,
+      "after_sha256": "9d61d03c42eb187aba206d99686138d9b87f30e2cda56ca2eddbd2532409db49"
+    }
+  ],
+  "original_recovery_base_history_only": "2cf743515e3c09f7bbe012ea97e09977aa6063ae",
+  "six_old_evidence": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/report.md",
+      "full_diff_chunk_index": 0,
+      "chunk_bytes": 2573,
+      "chunk_sha256": "461c59ac233fc4f21a40903e89281838d195ad30c2b212f1f3d05a5b8f68b94e",
+      "expected_bytes": 2160,
+      "expected_sha256": "e3a1165cff918ec660b137159f8e20044baf9b18dc36efcfcbf6e73a0c6da4c6",
+      "local_readback": [
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+          "exists_regular": true,
+          "bytes": 2160,
+          "sha256": "e3a1165cff918ec660b137159f8e20044baf9b18dc36efcfcbf6e73a0c6da4c6",
+          "matches_original_added_bytes": true
+        },
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast",
+          "exists_regular": true,
+          "bytes": 2160,
+          "sha256": "e3a1165cff918ec660b137159f8e20044baf9b18dc36efcfcbf6e73a0c6da4c6",
+          "matches_original_added_bytes": true
+        }
+      ]
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/result.json",
+      "full_diff_chunk_index": 1,
+      "chunk_bytes": 1838,
+      "chunk_sha256": "b2fdcaec4cf6e8174ab46430682ed54c0884af5c1ed47d56ae58c14ef57a9990",
+      "expected_bytes": 1420,
+      "expected_sha256": "3f9b8c3e3c11f6dd179b7855346083e20922b6733dc0a98e73a2bec8974deb51",
+      "local_readback": [
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+          "exists_regular": true,
+          "bytes": 1420,
+          "sha256": "3f9b8c3e3c11f6dd179b7855346083e20922b6733dc0a98e73a2bec8974deb51",
+          "matches_original_added_bytes": true
+        },
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast",
+          "exists_regular": true,
+          "bytes": 1420,
+          "sha256": "3f9b8c3e3c11f6dd179b7855346083e20922b6733dc0a98e73a2bec8974deb51",
+          "matches_original_added_bytes": true
+        }
+      ]
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/test.argv",
+      "full_diff_chunk_index": 2,
+      "chunk_bytes": 521,
+      "chunk_sha256": "6565c35a67df74f93a8c6cae2358a723db8d72575c134323ddfcdfc5e28047a7",
+      "expected_bytes": 127,
+      "expected_sha256": "555d8050a2755628d073985ff66815c6628bd9d928c267904e8e7ccb706bbd0a",
+      "local_readback": [
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+          "exists_regular": true,
+          "bytes": 127,
+          "sha256": "555d8050a2755628d073985ff66815c6628bd9d928c267904e8e7ccb706bbd0a",
+          "matches_original_added_bytes": true
+        },
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast",
+          "exists_regular": true,
+          "bytes": 127,
+          "sha256": "555d8050a2755628d073985ff66815c6628bd9d928c267904e8e7ccb706bbd0a",
+          "matches_original_added_bytes": true
+        }
+      ]
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/test.exit",
+      "full_diff_chunk_index": 3,
+      "chunk_bytes": 396,
+      "chunk_sha256": "ca6889072bb48f75fa8e43a227ed84acbc194ada59d808de23d116cc186e9d3e",
+      "expected_bytes": 2,
+      "expected_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "local_readback": [
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+          "exists_regular": true,
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "matches_original_added_bytes": true
+        },
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast",
+          "exists_regular": true,
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "matches_original_added_bytes": true
+        }
+      ]
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/test.stderr",
+      "full_diff_chunk_index": 4,
+      "chunk_bytes": 285,
+      "chunk_sha256": "cf664b50adbcdd766fff76f81ee6a3fa2a757c617351766af5b5fdf8a728c570",
+      "expected_bytes": 0,
+      "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "local_readback": [
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+          "exists_regular": true,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "matches_original_added_bytes": true
+        },
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast",
+          "exists_regular": true,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "matches_original_added_bytes": true
+        }
+      ]
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/test.stdout",
+      "full_diff_chunk_index": 5,
+      "chunk_bytes": 10333,
+      "chunk_sha256": "2d1331173101f847d29eb2616fb14535d22d1e4553a9e854ca9ca025d89203bc",
+      "expected_bytes": 9662,
+      "expected_sha256": "da5298afde21d71fde7378b229afa613250aa7b6d5ae0f8b246293e22a4f6cce",
+      "local_readback": [
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+          "exists_regular": true,
+          "bytes": 9662,
+          "sha256": "da5298afde21d71fde7378b229afa613250aa7b6d5ae0f8b246293e22a4f6cce",
+          "matches_original_added_bytes": true
+        },
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast",
+          "exists_regular": true,
+          "bytes": 9662,
+          "sha256": "da5298afde21d71fde7378b229afa613250aa7b6d5ae0f8b246293e22a4f6cce",
+          "matches_original_added_bytes": true
+        }
+      ]
+    }
+  ],
+  "original_full_inventory": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/report.md",
+      "full_diff_chunk_index": 0,
+      "chunk_bytes": 2573,
+      "chunk_sha256": "461c59ac233fc4f21a40903e89281838d195ad30c2b212f1f3d05a5b8f68b94e",
+      "expected_bytes": 2160,
+      "expected_sha256": "e3a1165cff918ec660b137159f8e20044baf9b18dc36efcfcbf6e73a0c6da4c6",
+      "local_readback": [
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+          "exists_regular": true,
+          "bytes": 2160,
+          "sha256": "e3a1165cff918ec660b137159f8e20044baf9b18dc36efcfcbf6e73a0c6da4c6",
+          "matches_original_added_bytes": true
+        },
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast",
+          "exists_regular": true,
+          "bytes": 2160,
+          "sha256": "e3a1165cff918ec660b137159f8e20044baf9b18dc36efcfcbf6e73a0c6da4c6",
+          "matches_original_added_bytes": true
+        }
+      ]
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/result.json",
+      "full_diff_chunk_index": 1,
+      "chunk_bytes": 1838,
+      "chunk_sha256": "b2fdcaec4cf6e8174ab46430682ed54c0884af5c1ed47d56ae58c14ef57a9990",
+      "expected_bytes": 1420,
+      "expected_sha256": "3f9b8c3e3c11f6dd179b7855346083e20922b6733dc0a98e73a2bec8974deb51",
+      "local_readback": [
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+          "exists_regular": true,
+          "bytes": 1420,
+          "sha256": "3f9b8c3e3c11f6dd179b7855346083e20922b6733dc0a98e73a2bec8974deb51",
+          "matches_original_added_bytes": true
+        },
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast",
+          "exists_regular": true,
+          "bytes": 1420,
+          "sha256": "3f9b8c3e3c11f6dd179b7855346083e20922b6733dc0a98e73a2bec8974deb51",
+          "matches_original_added_bytes": true
+        }
+      ]
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/test.argv",
+      "full_diff_chunk_index": 2,
+      "chunk_bytes": 521,
+      "chunk_sha256": "6565c35a67df74f93a8c6cae2358a723db8d72575c134323ddfcdfc5e28047a7",
+      "expected_bytes": 127,
+      "expected_sha256": "555d8050a2755628d073985ff66815c6628bd9d928c267904e8e7ccb706bbd0a",
+      "local_readback": [
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+          "exists_regular": true,
+          "bytes": 127,
+          "sha256": "555d8050a2755628d073985ff66815c6628bd9d928c267904e8e7ccb706bbd0a",
+          "matches_original_added_bytes": true
+        },
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast",
+          "exists_regular": true,
+          "bytes": 127,
+          "sha256": "555d8050a2755628d073985ff66815c6628bd9d928c267904e8e7ccb706bbd0a",
+          "matches_original_added_bytes": true
+        }
+      ]
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/test.exit",
+      "full_diff_chunk_index": 3,
+      "chunk_bytes": 396,
+      "chunk_sha256": "ca6889072bb48f75fa8e43a227ed84acbc194ada59d808de23d116cc186e9d3e",
+      "expected_bytes": 2,
+      "expected_sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "local_readback": [
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+          "exists_regular": true,
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "matches_original_added_bytes": true
+        },
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast",
+          "exists_regular": true,
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+          "matches_original_added_bytes": true
+        }
+      ]
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/test.stderr",
+      "full_diff_chunk_index": 4,
+      "chunk_bytes": 285,
+      "chunk_sha256": "cf664b50adbcdd766fff76f81ee6a3fa2a757c617351766af5b5fdf8a728c570",
+      "expected_bytes": 0,
+      "expected_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "local_readback": [
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+          "exists_regular": true,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "matches_original_added_bytes": true
+        },
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast",
+          "exists_regular": true,
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "matches_original_added_bytes": true
+        }
+      ]
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/test.stdout",
+      "full_diff_chunk_index": 5,
+      "chunk_bytes": 10333,
+      "chunk_sha256": "2d1331173101f847d29eb2616fb14535d22d1e4553a9e854ca9ca025d89203bc",
+      "expected_bytes": 9662,
+      "expected_sha256": "da5298afde21d71fde7378b229afa613250aa7b6d5ae0f8b246293e22a4f6cce",
+      "local_readback": [
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+          "exists_regular": true,
+          "bytes": 9662,
+          "sha256": "da5298afde21d71fde7378b229afa613250aa7b6d5ae0f8b246293e22a4f6cce",
+          "matches_original_added_bytes": true
+        },
+        {
+          "root": "/home/chenkuichen/app/jcv-podcast",
+          "exists_regular": true,
+          "bytes": 9662,
+          "sha256": "da5298afde21d71fde7378b229afa613250aa7b6d5ae0f8b246293e22a4f6cce",
+          "matches_original_added_bytes": true
+        }
+      ]
+    },
+    {
+      "path": "podcast/tools/collect-research-news.mjs",
+      "full_diff_chunk_index": 6,
+      "chunk_bytes": 9089,
+      "chunk_sha256": "f337a408e3d1f194cf3ce8a00d018c1e71b8250728943ba1d953cc4a87e2cf8e"
+    },
+    {
+      "path": "podcast/tools/collect-research-news.test.mjs",
+      "full_diff_chunk_index": 7,
+      "chunk_bytes": 6193,
+      "chunk_sha256": "8444ec6da0c4c0247406c11c02c817ecf8dabdfd2b5ece2036c6ec47652aa671"
+    },
+    {
+      "path": "podcast/tools/lib/research-news-sources.mjs",
+      "full_diff_chunk_index": 8,
+      "chunk_bytes": 17141,
+      "chunk_sha256": "59e0a5cd0d1a6de0ec15b1ac4a5249de56eb5b91c428f97a722440534801234b"
+    },
+    {
+      "path": "podcast/tools/lib/research-news-sources.test.mjs",
+      "full_diff_chunk_index": 9,
+      "chunk_bytes": 7658,
+      "chunk_sha256": "881fb9fa314dac23c0bc96e1f30066f0fb295859aac2423cb957d1c2c6dededd"
+    }
+  ],
+  "before_dispatch_preflight": [
+    "HEAD equals root-filled exact40hex base",
+    "full original seed byte/hash/count10 and code seed byte/hash/count4 match",
+    "Git base blobs and worktree four code files match recovery before pins",
+    "Git base blobs and worktree six existing evidence match exact original added bytes listed here",
+    "No prior code seed application; do not accept already-after pins as permission to apply twice",
+    "git apply --check code-only patch then apply code-only patch once",
+    "Immediately compare four worktree code files to recovery after pins before any R1 edits"
+  ],
+  "required_diff": "Full output diff relative to the new exact base includes seed four-code implementation + R1 correction + new R1 evidence; not an incremental diff against rejected post-seed bytes. Old six evidence unchanged.",
+  "ownership": {
+    "production": [
+      "podcast/tools/lib/research-news-sources.mjs",
+      "podcast/tools/collect-research-news.mjs"
+    ],
+    "tests": [
+      "podcast/tools/lib/research-news-sources.test.mjs",
+      "podcast/tools/collect-research-news.test.mjs"
+    ],
+    "report_root": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1",
+    "report_max_bytes": 1048576,
+    "other_source_policy_ci_p1_p2_changes": false
+  },
+  "only_findings": [
+    {
+      "id": "R1",
+      "fix": "Independent typed new-governed origin binding in source/manifest contract, not an optional descriptor transport_ref. Remove ref/rebind descriptor references with identity/dates/rows/governed origin unchanged => reject; preserve legal legacy and immutable original outer pins. No cryptographic/source-auth claims."
+    },
+    {
+      "id": "R2",
+      "fix": "Cache intact must validate added supplemental raw/descriptor chain. Unchanged manifest/pins plus body drift cannot return cacheHit complete=true. Consumed/frozen cache fails closed before RSS/FinMind refetch/write/budget spend; do not repair tampered evidence or overwrite consumed manifest."
+    },
+    {
+      "id": "R3",
+      "fix": "Every supported clone side path, including no-reader/arrayBuffer pending, settles within 8s and respects 2MiB bound; original governor error wins. Unknown/unbounded reader may fail closed as raw capture gap, never unbounded materialization masked by after-read size check. Keep clone-only fault injection explicitly separated from normal native Response."
+    }
+  ],
+  "tests_contract": {
+    "probe_groups_max": 2,
+    "owned_suites_invocations": 1,
+    "owned_suite_argv": [
+      "node",
+      "--test",
+      "--test-concurrency=1",
+      "podcast/tools/lib/research-news-sources.test.mjs",
+      "podcast/tools/collect-research-news.test.mjs"
+    ],
+    "minimum_real_consumers": [
+      "unaltered pinned P1 governor/registry/error/abort snapshots in isolated fixture",
+      "actual collector -> validator -> offline pin consumer"
+    ],
+    "core_query_governor_registry_classifier_mocked": false,
+    "old_review_harness_gap": "Original G2 symlink setup failed permission before collector; keep gap, do not relabel as pass or source failure. New run can only claim cases actually executed.",
+    "live_finmind": 0,
+    "real_upstream_network": 0,
+    "models": 0
+  },
+  "scope_preserved": [
+    "pin-only/default requestBudget0",
+    "Wed/Fri/any today airdate/bad registry gates before FinMind import/query/capture",
+    "P1 options/signal/HTTP-payload-schema-error/cooldown/silentDrop precedence",
+    "one query/base fetch without refetch/refund retry",
+    "legacy pin-only valid, new typed cannot downgrade",
+    "exact body -> descriptor -> fullreadback -> manifest-last",
+    "immutable writer and consumed freeze protection",
+    "RSS/O2/v1/old N1-R1/RED histories"
+  ],
+  "recovery_review": "Controller recovers actual CLI status/full diff/raw argv/stdout/stderr/exit/source pins; independent Pi reviews exact candidate against same three original REDs. This R1 is the sole same-point fix. Any remaining RED/gap is preserved; no second fix or third integration.",
+  "done": "Narrow engineering only with exact source/CLI/test/Pi evidence. No source expansion/live/native/formal/web/recording acceptance.",
+  "rollback": "Do not promote rejected source. Withdraw only own R1/seed code against new accepted base as controller directs; preserve other owners, original six evidence/Pi/raw/selfreport and all new negative receipts. No old-base whole-file restore, lock/state deletion or counter reset.",
+  "protected_original_pins": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-initial-diff-terminal.stdout",
+      "sha256": "d7c16a3dd94a5a17f1ebff2f9ebdb4aa0dae24ac1b91e15d93895df8bd92aa02",
+      "bytes": 56027,
+      "authoritative_local_copy": "integration"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-initial-recovery.json",
+      "sha256": "de7802d41a3eedffe4f7cb4bca3b27d00f9129381f1bf3504112e2627259bfc1",
+      "bytes": 1714,
+      "authoritative_local_copy": "integration"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-pi-review.md",
+      "sha256": "ff93360d5fbca046d4c2c9ec9559f652746b9a67346fac19faaae87e15a07932",
+      "bytes": 8929,
+      "authoritative_local_copy": "integration"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-pi-review.json",
+      "sha256": "1dc668e5f2d4b6fa9d0ed50a00311531b2c7dd12b71e885fcb1f8ba798c6f401",
+      "bytes": 5226,
+      "authoritative_local_copy": "integration"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-pi-native.json",
+      "sha256": "2bc987adc491f0e5c68a1429d71461eb1a7579f6fb79e1b71e5434c4f8aa676b",
+      "bytes": 1886,
+      "authoritative_local_copy": "integration"
+    }
+  ],
+  "preparation_execution": {
+    "source_modified": false,
+    "patch_applied": false,
+    "dispatch": false,
+    "tests": false,
+    "git_operations": false,
+    "network": false,
+    "models": false,
+    "logical_documents": 3,
+    "mirrors": [
+      "integration",
+      "main"
+    ],
+    "local_six_evidence_bytes_verified": true,
+    "remote_new_base_verified": false,
+    "four_current_code_pins_verified": false
+  },
+  "work_order": {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-work-order.md",
+    "bytes": 11785,
+    "sha256": "516454119790b7dc8f904b0d25ab528c689632959c3b1050fb86f248ccd3c072",
+    "actual_base_supplied_in_controller_prompt_only": true,
+    "tracked_placeholder_not_rewritten_for_selfreferential_commit": true
+  }
+}

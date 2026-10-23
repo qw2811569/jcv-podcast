@@ -1,0 +1,15 @@
+{
+  "schema": "native-cloud-dispatch/v1",
+  "base": "a0d401e7e40f883ac375613879afbd88ac38730d",
+  "branch": "p3/system-completion-20261023",
+  "env": "6ad1968ccfd48191988f35f28ba7b8a8",
+  "attempts": 1,
+  "work_order_sha256": "3a8d9127fb876dbf2699b460c0cef5f3b852e840739297d0173d24a026b045ed",
+  "prompt_sha256": "40fc560cd73c85f2ab2cba1c5f6c5aaaf51d1b12be451093ce424112911a6132",
+  "prompt_bytes": 59034,
+  "at": "2026-10-23T07:14:41.179795+00:00",
+  "status": "NATIVE_SUBMITTED",
+  "exit_code": 0,
+  "task_id": "task_e_6adb09664d148323b8580285090a98fe",
+  "native_url": "https://chatgpt.com/codex/tasks/task_e_6adb09664d148323b8580285090a98fe"
+}

@@ -1,0 +1,68 @@
+{
+  "schema": "cloud-source-recovery/v1",
+  "head": "034b8b13f421303938c5448d7db8ddfb0865be3e",
+  "files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/desktop/desktop-skill-fix-result.json",
+      "bytes": 8280,
+      "sha256": "1456c34b8e078e02de65f919249b81fb840f4ac73782fe6ebe527c78d03bc8ea"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/desktop/desktop-skill-fix-result.md",
+      "bytes": 7205,
+      "sha256": "83c398a8c24fdbfcab115c7ca21819e40347c8f487ee24ffc003360ed504310e"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/desktop/desktop-skill-result.json",
+      "bytes": 7599,
+      "sha256": "ad0464b028a6d5feeec8488ec103c7de5e1c794f9e7d9a13fe39ede097efd8fb"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/desktop/desktop-skill-result.md",
+      "bytes": 6549,
+      "sha256": "8016e6d416a822c81046191858134c43dbdd079310ef29d251068f3dc7399ea4"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/desktop/jcv-podcast-desktop-writer-0.2.0.zip",
+      "bytes": 155531,
+      "sha256": "3524bdea811d1d26ca64d5e2148b522a50af82f3663675fcf018ad715a9561cb"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/desktop/jcv-podcast-desktop-writer.zip",
+      "bytes": 155079,
+      "sha256": "0b7da908a037a88ea2b05ef9ce75a9f0733a5cb2f58f74555d62d6ed7f3778c1"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/desktop/native-capabilities-cloud.json",
+      "bytes": 6625,
+      "sha256": "c25f2e915f2a944245c2c505b71896e4666bfb3dff2d5f71e41c9694f730a75a"
+    },
+    {
+      "path": "podcast/skills/desktop-writer/SKILL.md",
+      "bytes": 7221,
+      "sha256": "5c1ec9dd4c9ab8ddee3f8e01a266087ae15f5d49a652ac990f0e1e3561c6521d"
+    },
+    {
+      "path": "podcast/skills/desktop-writer/references/delivery-contract.md",
+      "bytes": 3697,
+      "sha256": "61075af98c240010ec8a17f4de3e0faa4ebd2b990619e8d650e1e79e6198396b"
+    },
+    {
+      "path": "podcast/skills/desktop-writer/references/source-manifest.json",
+      "bytes": 3823,
+      "sha256": "9989f012909debffd7f9b24cafa763c2ec6a6827346521ce22c42f1441f26448"
+    },
+    {
+      "path": "podcast/tools/build-desktop-writer-skill.py",
+      "bytes": 15387,
+      "sha256": "29cfc4f65a414a48e06fa2fc267f98337a8887710abf2616e6409000ae2e3ba5"
+    },
+    {
+      "path": "podcast/tools/build-desktop-writer-skill.test.py",
+      "bytes": 22330,
+      "sha256": "bc48cfbdf7be5d71353f676ad8fac30ab60183cb9e170c01ae2a68eb98822dfe"
+    }
+  ],
+  "status": "APPLIED_FOR_INDEPENDENT_REVIEW_NOT_ACCEPTED",
+  "formal": false
+}

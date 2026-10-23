@@ -1,0 +1,34 @@
+{
+  "id": "P2_REAL_AD_SPEAKER_BINDING_DRIFT_EXCLUSIONS",
+  "consumer": {
+    "exitCode": 0,
+    "result": {
+      "returned": {
+        "ok": false,
+        "exit": 0,
+        "status": "GAP"
+      }
+    },
+    "stdout": "VOICE_CANDIDATES_GAP ep3 pairs=0 candidates=0 filtered=56 path=data/voice-lexicon-candidates/ep3.json auto_promote=false\n__REVIEW_RESULT__{\"returned\":{\"ok\":false,\"exit\":0,\"status\":\"GAP\"}}\n",
+    "stderr": ""
+  },
+  "observed": {
+    "status": "GAP",
+    "eligible": [],
+    "excluded": [
+      {
+        "episode": "ep1",
+        "reason": "上架音檔可能含廣告，未分離前不進歸屬"
+      },
+      {
+        "episode": "ep2",
+        "reason": "訪談講者未分離，不作奎叔詞彙歸屬"
+      },
+      {
+        "episode": "ep3",
+        "reason": "current cowork/staged/broadcast-script.md 與錄音 binding 不同，禁止用錄後改稿判拒唸"
+      }
+    ]
+  },
+  "expectedMet": true
+}
