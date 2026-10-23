@@ -1,0 +1,41 @@
+{
+  "schema": "native-cloud-source-recovery/v1",
+  "task": "task_e_6adb0570f87483238fee1602b73ec78f",
+  "base": "2cf743515e3c09f7bbe012ea97e09977aa6063ae",
+  "status": "APPLIED_NOT_ACCEPTED",
+  "self_reported_acceptance_is_not_independent_review": true,
+  "diff_bytes": 56027,
+  "diff_sha256": "d7c16a3dd94a5a17f1ebff2f9ebdb4aa0dae24ac1b91e15d93895df8bd92aa02",
+  "scope_exact_four_code_six_evidence": true,
+  "files": [
+    {
+      "path": "podcast/tools/lib/research-news-sources.mjs",
+      "before_bytes": 10543,
+      "before_sha256": "7d459f989af4628be1c1f62ad9934583ad8476bf79a6b60909e2e93ee5a2b913",
+      "after_bytes": 15395,
+      "after_sha256": "b67c7e3493491c5b94ab7e25e145629ec2122d262bdfe87b75905e3e8f5c9d00"
+    },
+    {
+      "path": "podcast/tools/lib/research-news-sources.test.mjs",
+      "before_bytes": 6265,
+      "before_sha256": "1558dcd767c37f054ba76593c6bad34ca63be063693b5943fe0766e21a53fa38",
+      "after_bytes": 9485,
+      "after_sha256": "6c7a3159395e59fbf68077c5613e4a5414df5af53b945c91a864a7854d674521"
+    },
+    {
+      "path": "podcast/tools/collect-research-news.mjs",
+      "before_bytes": 26215,
+      "before_sha256": "275db2806ec69d9407d19f270599e4b70de7b22c57aaa5d026d4216c691d7a1b",
+      "after_bytes": 27971,
+      "after_sha256": "10412abcdab2f048ccc5db8d307635fa5e8db1b43cf616863887262960cfb2d8"
+    },
+    {
+      "path": "podcast/tools/collect-research-news.test.mjs",
+      "before_bytes": 34219,
+      "before_sha256": "a267e91f7336afcba38f8d51df9ec2e1504fb7381e0a9ed4688179f8cac88cfd",
+      "after_bytes": 36125,
+      "after_sha256": "9d61d03c42eb187aba206d99686138d9b87f30e2cda56ca2eddbd2532409db49"
+    }
+  ],
+  "at": "2026-10-23T07:06:15.277867+00:00"
+}

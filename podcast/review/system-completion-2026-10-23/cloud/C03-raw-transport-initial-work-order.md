@@ -1,0 +1,21 @@
+立即執行C03既有具名依賴的初次governed raw transport實作，不是寫計畫、不再派工。Exact full source base由controller native CLI前綴提供；root已push，先核完整commit及下面source SHA。你不是唯一工作者，不碰他人的builder/author/Skill/EP66等source，不改P1/P2 checkout、credentials、policy、schedule或formal。
+
+這是先前未實作的raw capture/持久化依賴，現已從P1既有fetchImpl介面確認可由P3完成。不是重開已接受N1/R1反例，不重跑封存probes、不重命名budget讓舊RED過；原pin-only accepted commit a39a8dca、full pipeline合成正例與原失敗都保留。初次transport一輪實作/一輪獨立反證/最多一次精確同點修正，不能自開下一輪。
+
+讀cloud/C03-raw-transport-feasibility.md/json（完整設計/正反例）與cloud/C03-governor-readonly-source/manifest.json。本票只在隔離Cloudsource/static fixtures，禁止VM/GCP/外repo/真FinMind/其他模型。共用context由root原生check84 PASS且可由controller附snapshot；Cloud缺本機共用頁如實記missing，不作環境操作，不伪造Cloud PASS，純程式工作照範圍進行。
+
+Ownership最多四個code檔：podcast/tools/lib/research-news-sources.mjs、podcast/tools/collect-research-news.mjs；既有direct tests lib/research-news-sources.test.mjs、collect-research-news.test.mjs。其餘全唯讀，不改schema/vendor/builder/金融主張/runtime manifest/package/CI。新增證據僅cloud/C03-raw-transport/：report.md、result.json、真argv/stdout/stderr/exit與≤1MB必要probe，不在其他位置加source或清舊資料。兩production初始SHA7d459f989af4628be1c1f62ad9934583ad8476bf79a6b60909e2e93ee5a2b913、275db2806ec69d9407d19f270599e4b70de7b22c57aaa5d026d4216c691d7a1b。
+
+必須保持：default pin-only/requestBudget0、研究v1 envelope/RSS/O2去重、老descriptor pins與N1/R1 raw→events/quarantine/source語意重播、config/SHA真CLI、consumed brief/manifest pin、原週三/週五/任何當日airdate/registry錯誤在FinMind import/query/capture之前拒絕。今天2026-10-23週五，真FinMind必為0；collector可能先做RSS，請勿把零FinMind誇為整支零RSS。不得新API endpoint直接fetch繞governor或改P1 request/cooldown錯誤。
+
+實作同一次governor query傳scoped fetchImpl：clone同一Response立刻回原Response、旁路有界讀clone（2MiB、有界時間、取消clone不await tee死鎖、不cancel original、不替換headers/options/signal、不加HEAD/refetch），side error自己settle不throw回governor。P1先完成其HTTP/payload/schema/abort/network分類，原query錯誤優先且cooldown/silentDrop不變。query成功後才要求完整raw，缺/超時/超限/解碼/持久化失敗是P3 required evidence gap complete=false，不假HTTP500、不成功空資料、不退款補抓。原counter語意保留，另分query attempts/base-fetch invocations，不冒wire exchanges。
+
+沿collector現有content-addressed raw writer傳窄callback，先exact成功body bytes（Response解碼JSON之前body，不宣稱壓縮wire），再descriptor pin（dataset/code/start_date/end_date/retrieved_at/rows），加versioned無憑證transport ref/來源種別。真reader重讀body按Response.json等價UTF8/BOM語意驗data與query rows一致，再重播既有語意；不能由rows stringify冒raw。新governed型pin/manifest/預期source metadata必須綁transport ref，刪ref/錯body/descriptor/identity/date/bytes應拒；legacy descriptor-only仍合法但不能冒HTTP raw已存證。既有pinned source identity/consumed freeze不能被換；不宣稱任意改全部自述格式再重算SHA能提供外部來源身分認證。
+
+安全持久化用既有writer路徑；原件regular-file/containment/祖先leaf symlink守門、create-only或samebytes NOOP、已存在同名drift拒、不覆修原件，fullreadback後manifest-last。中途可留orphanraw但不能發布complete或重抓。不記request headers/Authorization/env/accountconfig。已存descriptor仍可offline pin-only replay，零governor import/fetch、既有v1 refs與eligible/empty/failed/quarantine語意不變。
+
+測試必須真P1 query consumer：repo cloud/C03-governor-readonly-source 6份.source是root逐byte只讀snapshot，manifest所有SHA可核。只在新/tmp重建副本/package.json type module，不能import真正/home/chenkuichen/app/test、不能執行原env bootstrap。原governor/configregistry/error/abort完整bytes不得改。Node24 registerHooks已原生可用，可在隔離child fixture只對兩個**非被驗業務**邊界代換：(a) recordSilentDrop I/O sink只記sanitized spy，禁止寫真local/GCS；(b) registry的datetime依賴只提供storageDateDaysAgo throwing export以證明explicit-window news query從未用它，不載不相關UI/seed依賴。所有用例明給start/end，不得stub query/governor/registry/coreclassifier成ok:true。這是fixture，不是live。loader必child結束/解除hook、不得改production模組。無法安全隔離就交精確剩餘依賴，不為假綠改P1。
+
+兩個owneddirect suites完成一次（node --test --test-concurrency=1 libhelper.test+collector.test），可先test-name-pattern定位；不跑full npm/CI/外repo tests。按可行性列的正反cases，至少真Response非重序列化/BOM/null/empty/invalid/schema/402/429/cachedblock/abort、clone/readsize/timeout/truncated/streamerror/error優先/無hang與unhandled、budget0/dedupecode/已有pin、unsafe/differentexisting/rawdrift/transportref移除/manifest-last/crash、實際collector→pin-only reader同語意與0network。記原件完整argv/exit/stdout、source前後/原件before-after、attempt/fetch/model/network計數。不以selfreported tests或schema pass替producer-consumer證據。
+
+交最多4code diff＋指定證據；root回收真CLI READY/full diff後獨立審，不merge/deploy/啟用排程。工程可ACCEPT_NARROW，不得寫live source expansion/formal/web runtime/EP66已可錄。Rollback只保留pin-only及原unsupported capability gate、撤本票transport code，保留所有raw/pin/RED/錯誤收據；不刪locks/state或改cooldown/usage。

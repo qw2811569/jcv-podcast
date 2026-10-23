@@ -1,0 +1,221 @@
+{
+  "schema_version": "c05-c06-retained-ep64-source-retrieval/v1",
+  "status": "ENTRYPOINT_NOT_RETAINED",
+  "written_at": "2026-10-23T15:07:09.137945+08:00",
+  "scope": "C05/C06 EP64 v3 CASH ninth source reference; one exact source only; no policy acceptance",
+  "target": {
+    "relative_path": "ep64/editorial-intake-sources/preclose/sector-board.preclose.json",
+    "expected_sha256": "0ddf1a36f600b2cd6857cc8f3fe86912e4bc5089f868b0b36988194e94f877c6",
+    "known_bytes": 1741145,
+    "authorized_single_file_cap_bytes": 2097152
+  },
+  "environment": {
+    "shared_context_check": "PASS",
+    "shared_context_revision": 84,
+    "state_sha256": "a4c0e1ae6ab4498a5daa5a0eec080f766848939e27a0e9bfef0495cccec675d0",
+    "authority": "/home/chenkuichen/.config/jcv-development/AI_CONTEXT.md:4,16,22-31",
+    "physical_cwd": "/home/chenkuichen/app/jcv-podcast",
+    "current_host": "jcv-code-dev.asia-east1-b.c.serious-courage-498515-g0.internal",
+    "current_project": "serious-courage-498515-g0",
+    "formal_host": "jcv-dev",
+    "formal_project": "jcv-dev-joyce-20260605",
+    "project_account": "joyce.lee@cctech-support.com",
+    "account_note": "Shared authority account only; no gcloud invocation or credential inspection in this task."
+  },
+  "lookup_budget": {
+    "maximum_groups": 2,
+    "group_1": "Read exact existing extractor/transport/request and relevant retained work-order references; complete. Pi packet/canonical inventory not repeated.",
+    "group_2": "Root/desktop_contract completed the bounded retained-caller lookup; exact operator-terminal caller absent. No remote request was issued. Both groups exhausted; no P2 candidate lookup or third group.",
+    "no_third_group": true
+  },
+  "prior_native_witness": {
+    "path": "podcast/review/system-completion-2026-10-23/ep66-source-readback-native.json",
+    "json_pointer": "/documents/ep64~1editorial-intake-sources~1preclose~1sector-board.preclose.json",
+    "fetched_at": "2026-10-23T12:45:16.575069+08:00",
+    "identity": {
+      "instance/name": "jcv-dev",
+      "project/project-id": "jcv-dev-joyce-20260605"
+    },
+    "entry": {
+      "origin": "formal-native",
+      "path": "ep64/editorial-intake-sources/preclose/sector-board.preclose.json",
+      "exists": true,
+      "bytes": 1741145,
+      "sha256": "0ddf1a36f600b2cd6857cc8f3fe86912e4bc5089f868b0b36988194e94f877c6",
+      "mtime": "2026-10-15T23:18:53.293702+08:00",
+      "gap": "per_file_1MiB_limit",
+      "metadata_only_projection": {
+        "top_level_keys": [
+          "schema_version",
+          "episode",
+          "window",
+          "scan_contract",
+          "universe",
+          "taxonomy",
+          "source_evidence",
+          "board",
+          "rows"
+        ],
+        "scalar_top_level": {
+          "schema_version": "sector-board/v1",
+          "episode": 64
+        },
+        "array_lengths": {
+          "source_evidence": 11,
+          "rows": 1968
+        }
+      }
+    },
+    "sha_matches_expected": true,
+    "contains_exact_bytes": false
+  },
+  "existing_extractor_protocol": {
+    "payload_paths": [
+      {
+        "path": "podcast/review/system-completion-2026-10-23/ep66-source-readback-probe.py",
+        "bytes": 5157,
+        "sha256": "99f11b684e4e1c05b8ecf85840e7f9739fca6f36ae4945f27380d55812a12c5b"
+      },
+      {
+        "path": "podcast/review/system-completion-2026-10-23/ep66-source-readback-probe-r2.py",
+        "bytes": 5360,
+        "sha256": "38824c3f0c7ff97fb39e2185fe448187da113f9545ba101be1e8040b73e2b88d"
+      }
+    ],
+    "formal_root": "/home/chenkuichen/app/jcv-podcast/podcast",
+    "identity_probe": "GCP metadata instance/name and project/project-id; asserts jcv-dev and jcv-dev-joyce-20260605",
+    "path_checks": "Reject absolute/parent-traversal paths and symlinks; require regular file.",
+    "returned_fields": [
+      "path",
+      "exists",
+      "bytes",
+      "sha256",
+      "mtime",
+      "base64"
+    ],
+    "original_extractor_action": "Not executed: original R1 traverses dependency references; R2 requests 42 files; both exceed this ticket scope.",
+    "single_file_reuse": "Only the requested path, 2 MiB maximum, metadata identity verification and expected SHA comparison; unchanged originals."
+  },
+  "prior_transports": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/ep66-source-readback-native-transport.json",
+      "at": "2026-10-23T04:45:19.078Z",
+      "base": "https://34-80-207-76.sslip.io/agent-bridge",
+      "name": "codex-p3-env-ep66-source-readback-native-32cd218c",
+      "sessionId": "proc_codex-p3-env-ep66-source-readback-native-32cd218c_1792730716461",
+      "sourceSha256": "99f11b684e4e1c05b8ecf85840e7f9739fca6f36ae4945f27380d55812a12c5b",
+      "closedObserved": true,
+      "exitCode": 0,
+      "outputBytes": 7057873,
+      "tokenPrinted": false,
+      "pinPrinted": false,
+      "cookiePrinted": false,
+      "dashboardLoginStatus": 200,
+      "method": "existing authenticated production Bridge operator terminal; no model dispatch, no credential copying"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/ep66-source-readback-native-r2-transport.json",
+      "at": "2026-10-23T04:47:42.351Z",
+      "base": "https://34-80-207-76.sslip.io/agent-bridge",
+      "name": "codex-p3-env-ep66-source-readback-native-r2-0353bff6",
+      "sessionId": "proc_codex-p3-env-ep66-source-readback-native-r2-0353bff6_1792730861680",
+      "sourceSha256": "38824c3f0c7ff97fb39e2185fe448187da113f9545ba101be1e8040b73e2b88d",
+      "closedObserved": true,
+      "exitCode": 0,
+      "outputBytes": 6603045,
+      "tokenPrinted": false,
+      "pinPrinted": false,
+      "cookiePrinted": false,
+      "dashboardLoginStatus": 200,
+      "method": "existing authenticated production Bridge operator terminal; no model dispatch, no credential copying"
+    }
+  ],
+  "evidence_files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/ep66-source-readback-probe.py",
+      "bytes": 5157,
+      "sha256": "99f11b684e4e1c05b8ecf85840e7f9739fca6f36ae4945f27380d55812a12c5b"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/ep66-source-readback-probe-r2.py",
+      "bytes": 5360,
+      "sha256": "38824c3f0c7ff97fb39e2185fe448187da113f9545ba101be1e8040b73e2b88d"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/ep66-source-readback-native.json",
+      "bytes": 7057873,
+      "sha256": "a0f5860d499f4a549efece68559bb375b15369aff1208639d231ae6c750cc6a5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/ep66-source-readback-native-transport.json",
+      "bytes": 621,
+      "sha256": "fec58ad0be806b804dbf6789c2068c4f9e743889fa1e7de69f6edc1a1bc82537"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/ep66-source-readback-native-r2-transport.json",
+      "bytes": 627,
+      "sha256": "a8f4c5300bf9d12a24da332df7d593c843beacf8fe36591f7a5ac50d860ecbe5"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/ep66-source-readback-request-r2.json",
+      "bytes": 3760,
+      "sha256": "80252a3857fe136eddbf111133ab11115bdb2a295b882a54902998861bc4a22f"
+    }
+  ],
+  "current_retrieval": {
+    "remote_requests": 0,
+    "exact_raw_retrieved": false,
+    "bytes_downloaded_from_formal": 0,
+    "caller": "NOT_RETAINED_IN_INSPECTED_ARTIFACTS",
+    "pending": null,
+    "result": "ENTRYPOINT_NOT_RETAINED; metadata exact, bytes missing; no remote connection attempted."
+  },
+  "gap": {
+    "code": "ENTRYPOINT_NOT_RETAINED",
+    "state": "CLOSED_NAMED_GAP",
+    "missing": "Callable authenticated production Bridge operator-terminal client or documented exact request/response protocol; historic base/session receipts alone are not a callable interface.",
+    "does_not_imply": [
+      "source did not exist",
+      "expected SHA is incorrect",
+      "retained-source policy is defective"
+    ],
+    "next_owner": "Root may recover the exact original successful toolcall outside this closed lookup; only an already-existing authenticated operator-terminal caller may resume this single-file readback. No new protocol, permissions or scan is authorized by this receipt."
+  },
+  "guardrails": {
+    "formal_mutation": false,
+    "vm_lifecycle_action": false,
+    "unrelated_scan": false,
+    "archive_extraction": false,
+    "source_reconstruction": false,
+    "credentials_read_or_printed": false,
+    "models_tests_asr_finmind_notion": false,
+    "git_write": false,
+    "packet_overwritten": false
+  },
+  "closed_at": "2026-10-23T15:07:57.947867+08:00",
+  "peer_caller_lookup": {
+    "evidence_kind": "Current collaboration message from /root/desktop_contract, confirmed by /root; no duplicate source inspection by this agent.",
+    "inspected_non_substitutes": [
+      {
+        "path": "/home/chenkuichen/app/test/scripts/bridge-remote-dispatch.sh:100",
+        "finding": "/api/workers/dispatch with AGENT_BRIDGE_REMOTE_TOKEN bearer is a worker dispatch interface, not an operator-terminal caller; not invoked."
+      },
+      {
+        "path": "/home/chenkuichen/app/test/scripts/resolve-bridge-url.sh:3",
+        "finding": "Base URL normalization only; no operator-terminal request contract."
+      },
+      {
+        "path": "/home/chenkuichen/app/test/scripts/extract-bridge-auth-token.mjs",
+        "finding": "podcast-cron htpasswd purpose; not operator-terminal authentication; no credential read here."
+      }
+    ],
+    "uninspected_candidates_not_claimed_usable": [
+      "/home/chenkuichen/app/test/scripts/capture-coercion-receipt.mjs",
+      "/home/chenkuichen/app/test/scripts/vm-deploy-release.mjs",
+      "/home/chenkuichen/app/test/scripts/validate-local-llm-stack.sh"
+    ],
+    "p2_explicit_root": "/home/chenkuichen/app/jcv-agent-bridge",
+    "p2_read": false,
+    "p2_reason": "Two bounded groups exhausted; no further candidate inspection."
+  }
+}

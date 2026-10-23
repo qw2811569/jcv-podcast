@@ -1,0 +1,15 @@
+{
+  "schema": "native-codex-cloud-dispatch/v1",
+  "work_order": "C03-raw-transport-initial-work-order.md",
+  "source_sha": "2cf743515e3c09f7bbe012ea97e09977aa6063ae",
+  "environment": "6ad1968ccfd48191988f35f28ba7b8a8",
+  "prompt_bytes": 45223,
+  "prompt_sha256": "1e217c50eed332e44d4c6cef849656e02ac36122dc3f8dee3b649830ae9209a2",
+  "at": "2026-10-23T06:57:54.738822+00:00",
+  "exit": 0,
+  "stdout": "https://chatgpt.com/codex/tasks/task_e_6adb0570f87483238fee1602b73ec78f\n",
+  "stderr": "",
+  "status": "SUBMITTED_NOT_ACCEPTED",
+  "live_finmind_authorized": false,
+  "outside_checkout_mutations_authorized": false
+}

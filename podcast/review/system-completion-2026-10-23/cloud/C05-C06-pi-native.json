@@ -1,0 +1,13 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "**REJECT**。已保存報告與可重跑原件：\n\n`podcast/review/system-completion-2026-10-23/cloud/C05-C06-pi-review.md`  \n同目錄 `.json` 與 `C05-C06-pi-review/`。\n\n主要反例：\n- raw SHA 漂移後，T−1 仍報 READY，真 resolver 卻拒收。\n- W08 接受改標的 9 月舊結果及空 source refs。\n\nEP65 無 binding 的已錄保護通過。六檔 pins、1691 個原檔均未變；缺證與 suite 執行限制已具名記錄。未改 source、Git、派模型、連網或操作正式。"
+    }
+  ],
+  "structuredContent": {
+    "threadId": "ffc1e903-d327-45d2-b82a-cfa01d4f074d",
+    "content": "**REJECT**。已保存報告與可重跑原件：\n\n`podcast/review/system-completion-2026-10-23/cloud/C05-C06-pi-review.md`  \n同目錄 `.json` 與 `C05-C06-pi-review/`。\n\n主要反例：\n- raw SHA 漂移後，T−1 仍報 READY，真 resolver 卻拒收。\n- W08 接受改標的 9 月舊結果及空 source refs。\n\nEP65 無 binding 的已錄保護通過。六檔 pins、1691 個原檔均未變；缺證與 suite 執行限制已具名記錄。未改 source、Git、派模型、連網或操作正式。"
+  },
+  "isError": false
+}

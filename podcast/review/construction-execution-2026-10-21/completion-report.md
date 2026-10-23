@@ -1,9 +1,9 @@
 # 2026-10-21 P3 施工執行與接續
 
 <!-- SYSTEM-COMPLETION-20261023-BEGIN -->
-**10/23 Claude網頁協作施工與 EP66 並行進行；全系統尚未完工。** 已保存28筆原話，含「講錯，是要錄ep66」、「10/21之後沒有新交易」與最新「claude網頁版」，73舊ID與16施工包不遺漏，28/16/73及15個負例的覆蓋檢查通過。[施工計畫](../../../docs/superpowers/plans/2026-10-23-podcast-desktop-completion.md)、[原話及驗收對照](../system-completion-2026-10-23/requirements.md)、[逐包進度](../system-completion-2026-10-23/progress.md)、[網頁主要入口](../system-completion-2026-10-23/web-primary-entry.md)。Claude網頁版為主要使用入口，未來桌面相容保留，不再以Mac/Windows資料夾授權作本輪前提。
+**10/23 Claude網頁協作施工與 EP66 並行進行；全系統尚未完工。** 已保存28筆原話，含「講錯，是要錄ep66」、「10/21之後沒有新交易」、「claude網頁版」與最新「還沒設定／不確定」，73舊ID與16施工包不遺漏，28/16/73及15個負例的覆蓋檢查通過。[施工計畫](../../../docs/superpowers/plans/2026-10-23-podcast-desktop-completion.md)、[原話及驗收對照](../system-completion-2026-10-23/requirements.md)、[逐包進度](../system-completion-2026-10-23/progress.md)、[網頁主要入口](../system-completion-2026-10-23/web-primary-entry.md)。Claude網頁版為主要使用入口，未來桌面相容保留，不再以Mac/Windows資料夾授權作本輪前提。
 
-[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)已真commit/push，最新程式 ec73290b：R069台灣用語、已錄/deadline保護、新聞去重及pin-only原文語意重播/真CLI接線、錄後口吻consumer、成本缺口與休市來源/不可變snapshot。新聞live raw-capable governor、全consumer fresh fencing仍未完成；窄接受不等正式生效。Skill0.4網頁入口已真建包、21/21及Pi兩次獨立重建逐byte一致，commit9b8fc9a5；帳號未安裝，真網頁收讀/交稿未證。新合版完整CI、staging與正式切換仍待，不借ee1f舊四綠。
+[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)已真commit/push，已接受程式至 ec73290b，最新內容與設定交付 commit 2cf74351：R069台灣用語、已錄/deadline保護、新聞去重及pin-only原文語意重播/真CLI接線、錄後口吻consumer、成本缺口與休市來源/不可變snapshot。新聞raw-capable governed transport真Cloud初版已回收四個code檔與原測試收據，Pi正在獨立反證，尚未接受；今天零live FinMind。C05/C06初版已被Pi抓到來源／當週日期／cache內文三類反例，唯一R1準備中。全consumer fresh fencing仍未完成，窄接受不等正式生效。Skill0.4網頁入口已真建包、21/21及Pi兩次獨立重建逐byte一致，commit9b8fc9a5；帳號未安裝，真網頁收讀/交稿未證。新合版完整CI、staging與正式切換仍待，不借ee1f舊四綠。
 
 正式active為EP66/fri；EP65已發布、錄完marker保全。EP66兩份獨立研究、80檔真來源、Pi與原桌面文案建議一次互審已回收；Claude f0cb4e9f 的唯一R1完整三段稿/純文字/自審/標題/速查8檔已收回，最後integration I2真Cloud6cead9af僅改預定三處，主筆已實讀重做當版自審，root逐byte投影及精確差分核對通過，已交[本人讀稿採用](../ep66-recording-2026-10-23/recording-status.md)；尚未代簽正式可錄gate、錄完或發布。本人10/21之後無新交易已入帳，不再重問。EP65雲端ASR被Firstory CONNECT403擋住，下載/轉錄0；公開description僅作公開文字，不冒充實錄。
 

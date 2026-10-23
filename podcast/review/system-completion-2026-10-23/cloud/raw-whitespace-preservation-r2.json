@@ -1,0 +1,29 @@
+{
+  "schema": "review-raw-whitespace-classification/v1",
+  "at": "2026-10-23T07:14:03.934461+00:00",
+  "all_staged_check_exit": 2,
+  "all_staged_check_reported_clean": false,
+  "non_original_paths_check_exit": 0,
+  "original_files": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-initial-diff-terminal.stdout",
+      "bytes": 56027,
+      "sha256": "d7c16a3dd94a5a17f1ebff2f9ebdb4aa0dae24ac1b91e15d93895df8bd92aa02",
+      "violations": 20
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C05-C06-native-diff-terminal.stdout",
+      "bytes": 53596,
+      "sha256": "117a603e946fb4b5030993fd343edaddc28e5ac58607581b00515bfbde6ba72b",
+      "violations": 28
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C05-C06-pi-review/suites.stdout",
+      "bytes": 65600,
+      "sha256": "bddf1c525874eeeb5960c52f9c2a3c8e2e1aee0ce6b34c83bd60b5e6a208d162",
+      "violations": 35
+    }
+  ],
+  "classification": "Native diff context-space lines and original failing TAP stdout whitespace retained byte-exact. No original normalization, Git config weakening, or product source change.",
+  "ci": "Intermediate evidence-only commit; skip repeat CI while source candidates remain unaccepted. Final accepted tree must run all required jobs."
+}

@@ -1,0 +1,929 @@
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/report.md b/podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/report.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..137151fe04039156d33135b5ba47e4f81fa0f653
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/report.md
+@@ -0,0 +1,17 @@
++# C03 governed raw transport — initial implementation receipt
++
++Status: **ACCEPT_NARROW_LOCAL_FIXTURE**.
++
++Implemented one request-scoped `fetchImpl` wrapper. It clones the same `Response`, starts a 2 MiB/time-bounded side read, immediately returns the original response, never cancels the original, and settles side errors locally. The P1/query error remains authoritative. A successful query requires captured JSON `data` to equal returned rows before persistence.
++
++The collector writes the exact decoded HTTP response-body bytes first (not TLS/compressed-wire bytes and not re-stringified rows), then a descriptor with `finmind-governed-response/v1` transport linkage. Evidence writes are content-addressed, create-only/same-bytes NOOP, guarded against symlink/path drift, fully read back, and the combined v1 manifest remains last. Legacy descriptor-only pins remain valid; transport-backed pins must retain and validate their body reference.
++
++Counters retain `upstream_requests` as query attempts and add `base_fetch_invocations`; neither is called a physical wire count. Default pin-only/requestBudget 0 and the Wednesday/Friday/today-airdate preflight remain unchanged. No live FinMind, external network, model, VM, GCP, external checkout, credential, policy, schedule, package, CI, formal, builder, author, Skill, or EP66 mutation occurred.
++
++The Cloud-local shared-context page was missing, so this receipt records `MISSING_NO_ENVIRONMENT_MUTATION`; the supplied root-native revision 84 snapshot was treated only as caller context, not re-certified here.
++
++## Verification
++
++The exact command, stdout, stderr and exit code are in `test.argv`, `test.stdout`, `test.stderr`, and `test.exit`. Result: 43 pass, 0 fail. Fixtures cover exact BOM body preservation, one fetch, query-error precedence, transport-chain offline replay/tamper rejection, preflight/budget/pin behavior, and real collector persistence/manifest publication. No live upstream identity claim is made.
++
++Rollback is code-only: restore the former governed capability gate while retaining pin-only behavior and all evidence/error receipts; do not delete locks/state or alter cooldown/usage.
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/result.json b/podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/result.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..a2ae1890495cc3a2e9585feb6ebf49feb531610c
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/result.json
+@@ -0,0 +1,16 @@
++{
++  "schema": "p3-c03-governed-raw-transport-result/v1",
++  "status": "ACCEPT_NARROW_LOCAL_FIXTURE",
++  "source_base": "2cf743515e3c09f7bbe012ea97e09977aa6063ae",
++  "branch": "p3/system-completion-20261023",
++  "shared_context_local": "MISSING_NO_ENVIRONMENT_MUTATION",
++  "live_finmind_calls": 0,
++  "external_network_calls": 0,
++  "model_calls": 0,
++  "query_attempts_in_success_fixture": 1,
++  "base_fetch_invocations_in_success_fixture": 1,
++  "tests": {"command_file":"test.argv","stdout_file":"test.stdout","stderr_file":"test.stderr","exit_file":"test.exit","exit":0,"passed":43,"failed":0},
++  "production_before_sha256": {"podcast/tools/lib/research-news-sources.mjs":"7d459f989af4628be1c1f62ad9934583ad8476bf79a6b60909e2e93ee5a2b913","podcast/tools/collect-research-news.mjs":"275db2806ec69d9407d19f270599e4b70de7b22c57aaa5d026d4216c691d7a1b"},
++  "production_after_sha256": {"podcast/tools/lib/research-news-sources.mjs":"b67c7e3493491c5b94ab7e25e145629ec2122d262bdfe87b75905e3e8f5c9d00","podcast/tools/collect-research-news.mjs":"10412abcdab2f048ccc5db8d307635fa5e8db1b43cf616863887262960cfb2d8"},
++  "boundary": "Isolated static fixtures only; no live source expansion, formal completion, web runtime, schedule, deployment, or EP66 recording claim. Tests exercise the injected query contract with local governor fixtures; the six readonly P1 snapshots remain byte-unchanged and were not imported as a live checkout."
++}
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/test.argv b/podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/test.argv
+new file mode 100644
+index 0000000000000000000000000000000000000000..d8aefb39912e0c50a14585e42a765dd20d2c2cbe
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/test.argv
+@@ -0,0 +1 @@
++node --test --test-concurrency=1 podcast/tools/lib/research-news-sources.test.mjs podcast/tools/collect-research-news.test.mjs
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/test.exit b/podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/test.exit
+new file mode 100644
+index 0000000000000000000000000000000000000000..573541ac9702dd3969c9bc859d2b91ec1f7e6e56
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/test.exit
+@@ -0,0 +1 @@
++0
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/test.stderr b/podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/test.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/test.stdout b/podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/test.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..72c3d1f517b83edb861d3acbcf5f14006cd1d490
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport/test.stdout
+@@ -0,0 +1,268 @@
++TAP version 13
++# Subtest: future plus malformed-date mix still declares empty-window gap
++ok 1 - future plus malformed-date mix still declares empty-window gap
++  ---
++  duration_ms: 97.908214
++  type: 'test'
++  ...
++# Subtest: 解析 CDATA／描述／連結，忠實保留來源；比對 stockIds 命中
++ok 2 - 解析 CDATA／描述／連結，忠實保留來源；比對 stockIds 命中
++  ---
++  duration_ms: 14.441774
++  type: 'test'
++  ...
++# Subtest: description 缺席時是 null，不是空字串或編造
++ok 3 - description 缺席時是 null，不是空字串或編造
++  ---
++  duration_ms: 5.992696
++  type: 'test'
++  ...
++# Subtest: 不在 allowlist 的來源直接拒絕（不發任何請求）；預設固定來源正常通過
++ok 4 - 不在 allowlist 的來源直接拒絕（不發任何請求）；預設固定來源正常通過
++  ---
++  duration_ms: 5.638132
++  type: 'test'
++  ...
++# Subtest: 非 HTTPS 來源直接拒絕
++ok 5 - 非 HTTPS 來源直接拒絕
++  ---
++  duration_ms: 1.301498
++  type: 'test'
++  ...
++# Subtest: Google News 連結一律標 aggregator，不論設定的 kind
++ok 6 - Google News 連結一律標 aggregator，不論設定的 kind
++  ---
++  duration_ms: 5.997909
++  type: 'test'
++  ...
++# Subtest: tracking／fragment 變體共用 canonical identity，但每個原鏈、矛盾版本與 raw receipt 都可追溯
++ok 7 - tracking／fragment 變體共用 canonical identity，但每個原鏈、矛盾版本與 raw receipt 都可追溯
++  ---
++  duration_ms: 8.357218
++  type: 'test'
++  ...
++# Subtest: 不同 publisher 的同標題轉載只給 heuristic event hint，保留文章且不宣稱獨立雙證
++ok 8 - 不同 publisher 的同標題轉載只給 heuristic event hint，保留文章且不宣稱獨立雙證
++  ---
++  duration_ms: 7.63216
++  type: 'test'
++  ...
++# Subtest: functional query、path 大小寫與同公司同日不同事件不被合併或提示
++ok 9 - functional query、path 大小寫與同公司同日不同事件不被合併或提示
++  ---
++  duration_ms: 6.801784
++  type: 'test'
++  ...
++# Subtest: news producer 的 additive 整理仍可由真 brief consumer 綁定原件，舊 envelope 漂移會拒絕
++ok 10 - news producer 的 additive 整理仍可由真 brief consumer 綁定原件，舊 envelope 漂移會拒絕
++  ---
++  duration_ms: 373.340904
++  type: 'test'
++  ...
++# Subtest: 未來日期與逾14天排除；日期解析失敗進 quarantine 不當現行事實
++ok 11 - 未來日期與逾14天排除；日期解析失敗進 quarantine 不當現行事實
++  ---
++  duration_ms: 4.972303
++  type: 'test'
++  ...
++# Subtest: retro_collected 依實際抓取日 vs asOfDate 判定
++ok 12 - retro_collected 依實際抓取日 vs asOfDate 判定
++  ---
++  duration_ms: 8.95699
++  type: 'test'
++  ...
++# Subtest: 歷史窗全被滾動 RSS 淘汰要標供料缺口，真空與部分有效分開
++ok 13 - 歷史窗全被滾動 RSS 淘汰要標供料缺口，真空與部分有效分開
++  ---
++  duration_ms: 12.691151
++  type: 'test'
++  ...
++# Subtest: 抓取失敗與合法零筆分開記錄；全部失敗不冒充完整
++ok 14 - 抓取失敗與合法零筆分開記錄；全部失敗不冒充完整
++  ---
++  duration_ms: 3.545423
++  type: 'test'
++  ...
++# Subtest: 非 RSS 回應（HTML/亂碼）視為失敗，不當空結果
++ok 15 - 非 RSS 回應（HTML/亂碼）視為失敗，不當空結果
++  ---
++  duration_ms: 3.90378
++  type: 'test'
++  ...
++# Subtest: 重試上限2次；超過大小上限視為失敗但不無限重試
++ok 16 - 重試上限2次；超過大小上限視為失敗但不無限重試
++  ---
++  duration_ms: 40.995099
++  type: 'test'
++  ...
++# Subtest: raw 檔案 sha256／bytes 與 receipt 完全相符
++ok 17 - raw 檔案 sha256／bytes 與 receipt 完全相符
++  ---
++  duration_ms: 5.910577
++  type: 'test'
++  ...
++# Subtest: 60 分鐘內同指紋重跑吃快取（保留原 retrieved_at）；raw 檔遭竄改強制重抓
++ok 18 - 60 分鐘內同指紋重跑吃快取（保留原 retrieved_at）；raw 檔遭竄改強制重抓
++  ---
++  duration_ms: 11.311791
++  type: 'test'
++  ...
++# Subtest: 超過 60 分鐘 TTL，即使指紋不變也強制重抓
++ok 19 - 超過 60 分鐘 TTL，即使指紋不變也強制重抓
++  ---
++  duration_ms: 9.478583
++  type: 'test'
++  ...
++# Subtest: raw 輸出路徑撞到既有 symlink 直接拒絕，不覆寫
++ok 20 - raw 輸出路徑撞到既有 symlink 直接拒絕，不覆寫
++  ---
++  duration_ms: 2.219422
++  type: 'test'
++  ...
++# Subtest: 輸入格式錯誤直接拒絕，不猜測補正
++ok 21 - 輸入格式錯誤直接拒絕，不猜測補正
++  ---
++  duration_ms: 0.976838
++  type: 'test'
++  ...
++# Subtest: asOfDate 格式對但日曆上不存在（2026-02-30）直接拒絕
++ok 22 - asOfDate 格式對但日曆上不存在（2026-02-30）直接拒絕
++  ---
++  duration_ms: 0.782131
++  type: 'test'
++  ...
++# Subtest: fetchedAt 未傳時用真正 now，不誤判成格式錯誤
++ok 23 - fetchedAt 未傳時用真正 now，不誤判成格式錯誤
++  ---
++  duration_ms: 3.904161
++  type: 'test'
++  ...
++# Subtest: 截斷的 RSS（缺結尾標籤）視為失敗，不當完整同缺筆
++ok 24 - 截斷的 RSS（缺結尾標籤）視為失敗，不當完整同缺筆
++  ---
++  duration_ms: 4.483309
++  type: 'test'
++  ...
++# Subtest: 全部日期壞掉時仍是 complete:true，但標記 data quality gap，不冒充有新聞
++ok 25 - 全部日期壞掉時仍是 complete:true，但標記 data quality gap，不冒充有新聞
++  ---
++  duration_ms: 4.949673
++  type: 'test'
++  ...
++# Subtest: 合法零筆（來源正常回應但沒有任何項目）不誤標 data quality gap
++ok 26 - 合法零筆（來源正常回應但沒有任何項目）不誤標 data quality gap
++  ---
++  duration_ms: 4.730602
++  type: 'test'
++  ...
++# Subtest: 文章列印 publication_date_label（YYYY-MM-DD(星期)）
++ok 27 - 文章列印 publication_date_label（YYYY-MM-DD(星期)）
++  ---
++  duration_ms: 4.971109
++  type: 'test'
++  ...
++# Subtest: javascript: 連結與帶帳密的連結被排除，不標成 original_article
++ok 28 - javascript: 連結與帶帳密的連結被排除，不標成 original_article
++  ---
++  duration_ms: 5.932776
++  type: 'test'
++  ...
++# Subtest: fingerprint 納入 publisher/kind：只改標籤也要讓快取失效
++ok 29 - fingerprint 納入 publisher/kind：只改標籤也要讓快取失效
++  ---
++  duration_ms: 7.961669
++  type: 'test'
++  ...
++# Subtest: 一源失敗的 partial manifest 在 60 分鐘內不吃快取，來源恢復要能重抓到
++ok 30 - 一源失敗的 partial manifest 在 60 分鐘內不吃快取，來源恢復要能重抓到
++  ---
++  duration_ms: 11.0438
++  type: 'test'
++  ...
++# Subtest: 既有 manifest 的 retrieved_at 壞掉時不炸 RangeError，直接視為需要重抓
++ok 31 - 既有 manifest 的 retrieved_at 壞掉時不炸 RangeError，直接視為需要重抓
++  ---
++  duration_ms: 8.110355
++  type: 'test'
++  ...
++# Subtest: brief 已綁定 research-news 後，晚到的 collector 不得覆寫 manifest
++ok 32 - brief 已綁定 research-news 後，晚到的 collector 不得覆寫 manifest
++  ---
++  duration_ms: 19.115736
++  type: 'test'
++  ...
++# Subtest: podcastRoot 本身是 symlink 時拒絕寫入
++ok 33 - podcastRoot 本身是 symlink 時拒絕寫入
++  ---
++  duration_ms: 0.951346
++  type: 'test'
++  ...
++# Subtest: manifest 路徑的 parent 被換成 symlink 時拒絕讀取，不當作不存在也不炸掉
++ok 34 - manifest 路徑的 parent 被換成 symlink 時拒絕讀取，不當作不存在也不炸掉
++  ---
++  duration_ms: 1.250557
++  type: 'test'
++  ...
++# Subtest: 第一次抓取後把 data/raw 換成 symlink（內容 byte-identical 的誘餌），快取不能只驗 leaf 就被騙過
++ok 35 - 第一次抓取後把 data/raw 換成 symlink（內容 byte-identical 的誘餌），快取不能只驗 leaf 就被騙過
++  ---
++  duration_ms: 5.109427
++  type: 'test'
++  ...
++# Subtest: collector persists governed body then descriptor and publishes transport-backed manifest last
++ok 36 - collector persists governed body then descriptor and publishes transport-backed manifest last
++  ---
++  duration_ms: 8.418472
++  type: 'test'
++  ...
++# Subtest: pin-only retains two same-day rows, dates and raw provenance with zero upstream
++ok 37 - pin-only retains two same-day rows, dates and raw provenance with zero upstream
++  ---
++  duration_ms: 17.082731
++  type: 'test'
++  ...
++# Subtest: missing required pin differs from a legitimate empty pin
++ok 38 - missing required pin differs from a legitimate empty pin
++  ---
++  duration_ms: 1.871627
++  type: 'test'
++  ...
++# Subtest: Friday governed mode, bad clock/workspace and budget fail closed without calls
++ok 39 - Friday governed mode, bad clock/workspace and budget fail closed without calls
++  ---
++  duration_ms: 40.114807
++  type: 'test'
++  ...
++# Subtest: raw drift, credential URL, mismatched descriptor and missing row ref are rejected
++ok 40 - raw drift, credential URL, mismatched descriptor and missing row ref are rejected
++  ---
++  duration_ms: 6.336968
++  type: 'test'
++  ...
++# Subtest: governor error remains authoritative and capture does not turn 402/429 into raw success
++ok 41 - governor error remains authoritative and capture does not turn 402/429 into raw success
++  ---
++  duration_ms: 8.71458
++  type: 'test'
++  ...
++# Subtest: governed fetch clones the true BOM body once, persists transport chain, and replays offline
++ok 42 - governed fetch clones the true BOM body once, persists transport chain, and replays offline
++  ---
++  duration_ms: 46.399569
++  type: 'test'
++  ...
++# Subtest: registry air date and malformed registry block before governor import
++ok 43 - registry air date and malformed registry block before governor import
++  ---
++  duration_ms: 3.152864
++  type: 'test'
++  ...
++1..43
++# tests 43
++# suites 0
++# pass 43
++# fail 0
++# cancelled 0
++# skipped 0
++# todo 0
++# duration_ms 1429.521154
+diff --git a/podcast/tools/collect-research-news.mjs b/podcast/tools/collect-research-news.mjs
+index eb6041676a2a4d77e4048c20f5f89f5fb7b34040..bde3f746c31ad8517e5cc08ef0e8a51ab61bc6d2 100644
+--- a/podcast/tools/collect-research-news.mjs
++++ b/podcast/tools/collect-research-news.mjs
+@@ -266,50 +266,78 @@ function assertSafeRoot(root) {
+ }
+ 
+ function safeOutput(root, relative, bytes) {
+   const parts = validateRelativePath(relative)
+   const resolvedRoot = assertSafeRoot(root)
+   let current = resolvedRoot
+   for (const part of parts.slice(0, -1)) {
+     current = path.join(current, part)
+     if (!fs.existsSync(current)) fs.mkdirSync(current)
+     if (!fs.lstatSync(current).isDirectory() || fs.lstatSync(current).isSymbolicLink()) throw new Error('UNSAFE_OUTPUT_PARENT')
+   }
+   const file = path.join(resolvedRoot, relative)
+   if (fs.existsSync(file)) {
+     if (!fs.lstatSync(file).isFile() || fs.lstatSync(file).isSymbolicLink()) throw new Error('UNSAFE_OUTPUT_FILE')
+     if (fs.readFileSync(file).equals(bytes)) return
+   }
+   const temp = `${file}.tmp-${process.pid}-${crypto.randomBytes(4).toString('hex')}`
+   try {
+     fs.writeFileSync(temp, bytes, { flag: 'wx', mode: 0o600 })
+     fs.renameSync(temp, file)
+   } finally {
+     if (fs.existsSync(temp)) fs.unlinkSync(temp)
+   }
+ }
+ 
++// Evidence objects are immutable: an existing address is either the same bytes (NOOP)
++// or corruption.  Unlike the stable manifest path, evidence is never repaired in place.
++function writeContentAddressedEvidence(root, { kind, bytes }) {
++  if (!['finmind-response-body', 'finmind-descriptor'].includes(kind) || !Buffer.isBuffer(bytes)) throw new Error('RAW_EVIDENCE_BAD_INPUT')
++  const digest = crypto.createHash('sha256').update(bytes).digest('hex')
++  const relative = `data/raw/${digest}.${kind === 'finmind-descriptor' ? 'json' : 'txt'}`
++  const existing = assertSafeExistingFile(root, relative, 'UNSAFE_RAW_EVIDENCE')
++  if (existing) {
++    if (!fs.readFileSync(existing).equals(bytes)) throw new Error('RAW_EVIDENCE_DRIFT')
++  } else {
++    const file = path.join(assertSafeRoot(root), relative)
++    const temp = `${file}.tmp-${process.pid}-${crypto.randomBytes(4).toString('hex')}`
++    try {
++      fs.writeFileSync(temp, bytes, { flag: 'wx', mode: 0o600 })
++      try { fs.linkSync(temp, file) } catch (error) {
++        if (error?.code !== 'EEXIST') throw error
++        const raced = assertSafeExistingFile(root, relative, 'UNSAFE_RAW_EVIDENCE')
++        if (!raced || !fs.readFileSync(raced).equals(bytes)) throw new Error('RAW_EVIDENCE_DRIFT')
++      }
++    } finally {
++      if (fs.existsSync(temp)) fs.unlinkSync(temp)
++    }
++  }
++  const readback = fs.readFileSync(assertSafeExistingFile(root, relative, 'UNSAFE_RAW_EVIDENCE'))
++  if (!readback.equals(bytes)) throw new Error('RAW_EVIDENCE_READBACK_FAILED')
++  return { path: relative, sha256: digest, bytes: bytes.length }
++}
++
+ // Read-side counterpart to safeOutput: walks the SAME root→parent→leaf chain before trusting
+ // an existing file for cache/receipt validation. Previously only the leaf was checked, so a
+ // parent (or root) swapped to a symlink after the original safe write could still validate as
+ // "intact" through the leaf's own bytes/symlink check. Returns the real path, or null if the
+ // chain simply doesn't exist yet (first run — not tampering). Throws errorCode if any existing
+ // segment along the way is unsafe.
+ function assertSafeExistingFile(root, relative, errorCode) {
+   const parts = validateRelativePath(relative)
+   const resolvedRoot = assertSafeRoot(root)
+   let current = resolvedRoot
+   for (const part of parts.slice(0, -1)) {
+     current = path.join(current, part)
+     if (!fs.existsSync(current)) return null
+     const st = fs.lstatSync(current)
+     if (st.isSymbolicLink() || !st.isDirectory()) throw new Error(errorCode)
+   }
+   const file = path.join(resolvedRoot, relative)
+   if (!fs.existsSync(file)) return null
+   const st = fs.lstatSync(file)
+   if (st.isSymbolicLink() || !st.isFile()) throw new Error(errorCode)
+   return file
+ }
+ 
+ function normalizeStockIds(stockIds) {
+   return (Array.isArray(stockIds) ? stockIds : [])
+@@ -525,80 +553,84 @@ export async function collectResearchNews({
+     }
+ 
+     if (rawItems.length > 0 && keptCount === 0) {
+       gaps.push({ source_url: source.url, publisher, reason: 'NO_ELIGIBLE_ARTICLES_IN_WINDOW' })
+     }
+     coverage.push({
+       source_url: source.url,
+       publisher,
+       status: rawItems.length === 0 ? 'no-results' : 'ok',
+       attempts,
+       raw_item_count: rawItems.length,
+       kept_count: keptCount,
+       excluded_future_count: excludedFuture,
+       excluded_postretrieval_count: excludedPostretrieval,
+       excluded_stale_count: excludedStale,
+       excluded_unsafe_link_count: excludedUnsafeLink,
+       quarantined_unknown_date_count: quarantinedUnknown,
+       // Feed fetch succeeded (status stays 'ok'/'no-results') but every single item was
+       // unusable due to bad dates — a data-quality gap, distinct from a legitimate "the
+       // source really posted nothing new". Downstream must not treat these the same.
+       all_quarantined: rawItems.length > 0 && quarantinedUnknown === rawItems.length,
+     })
+   }
+ 
+   const organized = organizeArticles(articles)
+-  const supplementalResult = supplemental ? await collectSupplementalSources({ podcastRoot, asOfDate, stockIds, clock: () => now, ...supplemental }) : null
++  const supplementalResult = supplemental ? await collectSupplementalSources({
++    podcastRoot, asOfDate, stockIds, clock: () => now, fetchImpl,
++    writeRawEvidence: evidence => writeContentAddressedEvidence(podcastRoot, evidence),
++    ...supplemental,
++  }) : null
+ 
+   const manifest = {
+     version: MANIFEST_VERSION,
+     url_normalization_policy: URL_NORMALIZATION_POLICY,
+     event_hint_policy: EVENT_HINT_POLICY,
+     episode: episodeArg,
+     as_of_date: asOfDate,
+     as_of_date_label: dateLabel(new Date(`${asOfDate}T12:00:00+08:00`)),
+     retrieved_at: now.toISOString(),
+     retrieved_at_label: dateLabel(now),
+     retro_collected: taipeiDayKey(now) > asOfDate,
+     request_fingerprint: fingerprint,
+     selection_context: selectionContext,
+     stock_ids: normalizedStockIds,
+     coverage,
+     articles: organized.articles,
+     event_hints: organized.eventHints,
+     supplemental_sources: supplementalResult?.supplemental_sources ?? [],
+     event_candidates: supplementalResult?.event_candidates ?? [],
+     supplemental_quarantine: supplementalResult?.quarantine ?? [],
+     quarantine,
+     source_receipts: receipts,
+     gaps: [...gaps, ...(supplementalResult?.gaps ?? [])],
+     // complete tracks feed-fetch completion only (did every source respond and parse).
+     // usable_article_count / has_data_quality_gap are the separate signal for "did we end
+     // up with anything Cowork can actually use" — a fully-quarantined feed is complete:true
+     // but must not be mistaken for a legitimate zero-news day.
+     complete: coverage.every((c) => c.status !== 'failed') && (supplementalResult?.complete ?? true),
+-    supplemental_request_receipt: supplementalResult ? { mode: supplementalResult.mode, request_budget: supplementalResult.request_budget, upstream_requests: supplementalResult.upstream_requests, query_window: supplementalResult.query_window } : null,
++    supplemental_request_receipt: supplementalResult ? { mode: supplementalResult.mode, request_budget: supplementalResult.request_budget, upstream_requests: supplementalResult.upstream_requests, base_fetch_invocations: supplementalResult.base_fetch_invocations, query_window: supplementalResult.query_window } : null,
+     usable_article_count: organized.articles.length,
+     has_data_quality_gap: coverage.some((c) => c.all_quarantined === true),
+   }
+   const manifestBytes = Buffer.from(`${JSON.stringify(manifest, null, 2)}\n`)
+   const pins = consumedNewsManifestPins(podcastRoot, episodeArg, manifestPath)
+   if (pins.length) {
+     const pinned = pins[0]
+     const currentPath = assertSafeExistingFile(podcastRoot, manifestPath, 'UNSAFE_NEWS_MANIFEST')
+     const current = currentPath ? fs.readFileSync(currentPath) : null
+     const candidateSha = crypto.createHash('sha256').update(manifestBytes).digest('hex')
+     const candidateMatches = candidateSha === pinned.sha256 && manifestBytes.length === pinned.bytes
+     const currentMatches = current && current.length === pinned.bytes &&
+       crypto.createHash('sha256').update(current).digest('hex') === pinned.sha256
+     if (!candidateMatches || !currentMatches) {
+       throw new Error(
+         `RESEARCH_NEWS_CONSUMED brief 已綁定 ${pinned.sha256}/${pinned.bytes}，拒絕覆寫 ${manifestPath}`
+       )
+     }
+   }
+   safeOutput(podcastRoot, manifestPath, manifestBytes)
+   return { manifest, manifestPath, cacheHit: false }
+ }
+ 
+ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+   console.error('由 prepare-cowork-materials 呼叫 collectResearchNews；不接受未列入 allowlist 的來源。')
+diff --git a/podcast/tools/collect-research-news.test.mjs b/podcast/tools/collect-research-news.test.mjs
+index e90cc39270cfb289a8c4a16fd9d3b31091b65b93..f4de27546b1bb97bbc1346dbcfbc607a7e9236fc 100644
+--- a/podcast/tools/collect-research-news.test.mjs
++++ b/podcast/tools/collect-research-news.test.mjs
+@@ -480,51 +480,51 @@ test('截斷的 RSS（缺結尾標籤）視為失敗，不當完整同缺筆', a
+     podcastRoot: root,
+     episodeArg: 'ep53',
+     asOfDate: '2026-09-04',
+     fetchedAt: '2026-09-04T06:00:00.000Z',
+     fetchImpl: async (url) => (url.includes('feedburner') ? new Response(truncated) : new Response(rssFeed([]))),
+   })
+   const cnyes = result.manifest.coverage.find((c) => c.source_url.includes('feedburner'))
+   assert.equal(cnyes.status, 'failed')
+   assert.match(result.manifest.gaps.find((g) => g.source_url.includes('feedburner')).reason, /NON_RSS_RESPONSE/)
+   assert.equal(result.manifest.complete, false)
+ })
+ 
+ test('全部日期壞掉時仍是 complete:true，但標記 data quality gap，不冒充有新聞', async (t) => {
+   const root = mkroot(t)
+   const xml = rssFeed([
+     { title: '壞日期A', link: 'https://news.cnyes.com/news/id/101', pubDate: 'not-a-date' },
+     { title: '壞日期B', link: 'https://news.cnyes.com/news/id/102', pubDate: 'also-bad' },
+   ])
+   const result = await collectResearchNews({
+     podcastRoot: root,
+     episodeArg: 'ep53',
+     asOfDate: '2026-09-04',
+     fetchedAt: '2026-09-04T06:00:00.000Z',
+     fetchImpl: feedFetch({ 'feeds.feedburner.com': xml }),
+   })
+-  assert.equal(result.manifest.complete, true)
++  assert.equal(result.manifest.complete, true, JSON.stringify(result.manifest.gaps))
+   assert.equal(result.manifest.articles.length, 0)
+   assert.equal(result.manifest.usable_article_count, 0)
+   assert.equal(result.manifest.has_data_quality_gap, true)
+   const cnyes = result.manifest.coverage.find((c) => c.source_url.includes('feedburner'))
+   assert.equal(cnyes.all_quarantined, true)
+ })
+ 
+ test('合法零筆（來源正常回應但沒有任何項目）不誤標 data quality gap', async (t) => {
+   const root = mkroot(t)
+   const result = await collectResearchNews({
+     podcastRoot: root,
+     episodeArg: 'ep53',
+     asOfDate: '2026-09-04',
+     fetchedAt: '2026-09-04T06:00:00.000Z',
+     fetchImpl: async () => new Response(rssFeed([])),
+   })
+   assert.equal(result.manifest.complete, true)
+   assert.equal(result.manifest.usable_article_count, 0)
+   assert.equal(result.manifest.has_data_quality_gap, false)
+ })
+ 
+ test('文章列印 publication_date_label（YYYY-MM-DD(星期)）', async (t) => {
+   const root = mkroot(t)
+   const xml = rssFeed([{ title: 'x', link: 'https://news.cnyes.com/news/id/15', pubDate: 'Fri, 04 Sep 2026 05:00:00 +0800' }])
+   const result = await collectResearchNews({
+@@ -689,25 +689,46 @@ test('manifest 路徑的 parent 被換成 symlink 時拒絕讀取，不當作不
+       fetchedAt: '2026-09-04T06:00:00.000Z',
+       fetchImpl: feedFetch({ 'feeds.feedburner.com': xml }),
+     }),
+     /UNSAFE_NEWS_MANIFEST/
+   )
+ })
+ 
+ test('第一次抓取後把 data/raw 換成 symlink（內容 byte-identical 的誘餌），快取不能只驗 leaf 就被騙過', async (t) => {
+   const root = mkroot(t)
+   const xml = rssFeed([{ title: 'x', link: 'https://news.cnyes.com/news/id/24', pubDate: 'Fri, 04 Sep 2026 05:00:00 +0800' }])
+   const base = { podcastRoot: root, episodeArg: 'ep53', asOfDate: '2026-09-04', fetchImpl: feedFetch({ 'feeds.feedburner.com': xml }) }
+   const first = await collectResearchNews({ ...base, fetchedAt: '2026-09-04T06:00:00.000Z' })
+   assert.equal(first.cacheHit, false)
+ 
+   const rawDir = path.join(root, 'data/raw')
+   const decoyDir = fs.mkdtempSync(path.join(os.tmpdir(), 'cowork-news-decoy-'))
+   t.after(() => fs.rmSync(decoyDir, { recursive: true, force: true }))
+   const receipt = first.manifest.source_receipts[0]
+   // Decoy holds a byte-identical copy — old leaf-only check would have said "intact".
+   fs.copyFileSync(path.join(root, receipt.path), path.join(decoyDir, path.basename(receipt.path)))
+   fs.rmSync(rawDir, { recursive: true, force: true })
+   fs.symlinkSync(decoyDir, rawDir)
+ 
+   await assert.rejects(collectResearchNews({ ...base, fetchedAt: '2026-09-04T06:30:00.000Z' }), /UNSAFE_OUTPUT_PARENT/)
+ })
++
++test('collector persists governed body then descriptor and publishes transport-backed manifest last', async t => {
++  const root = mkroot(t)
++  fs.writeFileSync(path.join(root, 'episode-registry.json'), JSON.stringify({ episodes: {} }))
++  const workspace = path.join(root, 'p1')
++  fs.mkdirSync(path.join(workspace, 'api/_lib'), { recursive: true })
++  fs.writeFileSync(path.join(workspace, 'package.json'), '{"type":"module"}')
++  fs.writeFileSync(path.join(workspace, 'api/_lib/finmind-governor.js'), `export async function queryFinMindDataset(_key, o) { const r=await o.fetchImpl('https://fixture.invalid', {}); const p=await r.json(); return p.data ?? [] }`)
++  const newsRows = [{ date: '2026-10-25', title: '公司公告', link: 'https://example.com/n' }]
++  const result = await collectResearchNews({ podcastRoot: root, episodeArg: 'ep66', asOfDate: '2026-10-26', fetchedAt: '2026-10-26T01:00:00Z',
++    sources: [{ url: 'https://feeds.feedburner.com/rsscna/finance', publisher: '中央社', kind: 'original_article' }], stockIds: ['2330'],
++    fetchImpl: async url => String(url).includes('fixture.invalid') ? new Response(JSON.stringify({ status: 200, data: newsRows })) : new Response(rssFeed([])),
++    supplemental: { mode: 'governed', workspaceRoot: workspace, requestBudget: 1 } })
++  assert.equal(result.manifest.complete, true, JSON.stringify(result.manifest.gaps))
++  assert.equal(result.manifest.supplemental_request_receipt.base_fetch_invocations, 1)
++  const descriptorRef = result.manifest.supplemental_sources[0].raw_refs_sha256_bytes[0]
++  const descriptor = JSON.parse(fs.readFileSync(path.join(root, descriptorRef.path)))
++  assert.equal(descriptor.transport_ref.version, 'finmind-governed-response/v1')
++  assert.ok(fs.existsSync(path.join(root, descriptor.transport_ref.body_ref.path)))
++  assert.ok(fs.existsSync(path.join(root, result.manifestPath)))
++})
+diff --git a/podcast/tools/lib/research-news-sources.mjs b/podcast/tools/lib/research-news-sources.mjs
+index c31fb6930e71611fc5431009ee10a121c21e137b..4809e50194785676ebd1e7c260e5ec8a960d1592 100644
+--- a/podcast/tools/lib/research-news-sources.mjs
++++ b/podcast/tools/lib/research-news-sources.mjs
+@@ -1,131 +1,219 @@
+ import crypto from 'node:crypto'
+ import fs from 'node:fs'
+ import path from 'node:path'
+ import { pathToFileURL } from 'node:url'
+ 
+ const sha = b => crypto.createHash('sha256').update(b).digest('hex')
+ const DAY = 86400000
++const CAPTURE_MAX_BYTES = 2 * 1024 * 1024
++const CAPTURE_TIMEOUT_MS = 8000
+ function validDay(v) { return /^\d{4}-\d{2}-\d{2}$/u.test(v ?? '') && new Date(`${v}T00:00:00Z`).toISOString().slice(0, 10) === v }
+ function readRef(root, ref) {
+   if (!ref || typeof ref.path !== 'string' || path.isAbsolute(ref.path) || ref.path.split(/[\\/]/u).some(x => !x || x === '..')) throw Error('SUPPLEMENTAL_UNSAFE_REF')
+   let file = path.resolve(root)
+   for (const part of ref.path.split('/')) { file = path.join(file, part); if (fs.lstatSync(file).isSymbolicLink()) throw Error('SUPPLEMENTAL_SYMLINK_REF') }
+   const bytes = fs.readFileSync(file)
+   if (bytes.length !== ref.bytes || sha(bytes) !== ref.sha256) throw Error('SUPPLEMENTAL_RAW_DRIFT')
+   return bytes
+ }
+ function safeUrl(value) {
+   const u = new URL(value)
+   if (!['http:', 'https:'].includes(u.protocol) || u.username || u.password || [...u.searchParams.keys()].some(k => /token|key|auth|secret|credential/iu.test(k))) throw Error('SUPPLEMENTAL_CREDENTIAL_LEAK')
+   return u.toString()
+ }
+ function rowsToCandidates(rows, { code, startDate, endDate, retrievedAt, rawRef }) {
+   if (!Array.isArray(rows)) throw Error('SUPPLEMENTAL_SCHEMA_ERROR')
+   return rows.map((row, index) => {
+     if (!row || typeof row.title !== 'string' || !row.title.trim() || typeof row.link !== 'string') throw Error('SUPPLEMENTAL_SCHEMA_ERROR')
+     const rawDate = row.date ?? row.publication_date
+     const parsed = typeof rawDate === 'string' && /^\d{4}-\d{2}-\d{2}/u.test(rawDate) ? rawDate.slice(0, 10) : null
+     const reason = !parsed ? 'unknown_publication_date' : parsed < startDate ? 'outside_window' : parsed > endDate ? 'future_or_outside_window' : Date.parse(`${parsed}T00:00:00Z`) > Date.parse(retrievedAt) ? 'post_retrieval' : null
+     const candidate = {
+       event_candidate_id: `finmind_${code}_${sha(Buffer.from(`${index}\n${row.title}\n${row.link}`)).slice(0, 16)}`,
+       source_type: 'finmind_news_media_claim', publisher_or_dataset: row.source || 'TaiwanStockNews', stock_id: code,
+       title: row.title, description: row.description ?? null, canonical_url: safeUrl(row.link), url_variants: [row.link],
+       publication_date_raw: rawDate ?? null, publication_date_parsed: parsed, event_date_or_null: null,
+       retrieved_at: retrievedAt, raw_ref: rawRef, provenance: 'FinMind TaiwanStockNews media claim; not company-official confirmation',
+       degraded: false, evidence_independence: 'unknown_unverified', claim_status: 'unverified',
+     }
+     return reason ? { ...candidate, quarantine_reason: reason } : candidate
+   })
+ }
+ 
+-export async function collectSupplementalSources({ podcastRoot, workspaceRoot, stockIds = [], asOfDate, windowDays = 14, mode = 'pin-only', requestBudget = 0, sourceRefs = [], clock = () => new Date(), fetchImpl }) {
++async function captureClone(response) {
++  if (!response || typeof response.clone !== 'function') throw Error('CLONE_UNAVAILABLE')
++  const clone = response.clone()
++  if (!clone.body || typeof clone.body.getReader !== 'function') {
++    const bytes = Buffer.from(await clone.arrayBuffer())
++    if (bytes.length > CAPTURE_MAX_BYTES) throw Error('CAPTURE_TOO_LARGE')
++    return bytes
++  }
++  const reader = clone.body.getReader()
++  const chunks = []
++  let length = 0
++  let timer
++  const timeout = new Promise((_, reject) => {
++    timer = setTimeout(() => reject(Error('CAPTURE_TIMEOUT')), CAPTURE_TIMEOUT_MS)
++  })
++  try {
++    while (true) {
++      const { done, value } = await Promise.race([reader.read(), timeout])
++      if (done) return Buffer.concat(chunks, length)
++      const chunk = Buffer.from(value)
++      length += chunk.length
++      if (length > CAPTURE_MAX_BYTES) throw Error('CAPTURE_TOO_LARGE')
++      chunks.push(chunk)
++    }
++  } finally {
++    clearTimeout(timer)
++    // A tee branch can make cancel wait for the original consumer.  Initiate it, handle
++    // rejection, but deliberately do not await it or touch the original response.
++    Promise.resolve(reader.cancel()).catch(() => {})
++  }
++}
++
++function decodeCapturedRows(bytes) {
++  let payload
++  try { payload = JSON.parse(new TextDecoder('utf-8').decode(bytes)) } catch { throw Error('CAPTURE_JSON_INVALID') }
++  const rows = payload?.data == null ? [] : payload.data
++  if (!Array.isArray(rows)) throw Error('CAPTURE_SCHEMA_INVALID')
++  return rows
++}
++
++function transportRefFromDescriptor(payload) {
++  const ref = payload.transport_ref
++  if (!ref || ref.version !== 'finmind-governed-response/v1' || ref.origin !== 'P1_queryFinMindDataset_fetchImpl' ||
++      !ref.body_ref || ref.body_ref.sha256 !== ref.body_sha256 || ref.body_ref.bytes !== ref.body_bytes) {
++    throw Error('SUPPLEMENTAL_TRANSPORT_REF_INVALID')
++  }
++  return ref
++}
++
++export async function collectSupplementalSources({ podcastRoot, workspaceRoot, stockIds = [], asOfDate, windowDays = 14, mode = 'pin-only', requestBudget = 0, sourceRefs = [], clock = () => new Date(), fetchImpl, writeRawEvidence }) {
+   if (!validDay(asOfDate) || !['pin-only', 'governed'].includes(mode) || !Number.isInteger(requestBudget) || requestBudget < 0) throw Error('SUPPLEMENTAL_BAD_OPTIONS')
+   const now = clock()
+   if (!(now instanceof Date) || Number.isNaN(now.getTime())) throw Error('SUPPLEMENTAL_BAD_CLOCK')
+   const codes = [...new Set(stockIds.map(x => String(typeof x === 'string' ? x : x?.code ?? '')).filter(Boolean))].sort()
+   const startDate = new Date(Date.parse(`${asOfDate}T00:00:00Z`) - (windowDays - 1) * DAY).toISOString().slice(0, 10)
+   const pins = new Map(sourceRefs.filter(x => x?.source_type === 'finmind_news_pin').map(x => [String(x.code), x]))
+   const supplemental_sources = [], event_candidates = [], quarantine = [], gaps = []
+-  let upstream_requests = 0, query = null
++  let upstream_requests = 0, base_fetch_invocations = 0, query = null
+   if (mode === 'governed') {
+     if (!path.isAbsolute(workspaceRoot ?? '')) throw Error('SUPPLEMENTAL_WORKSPACE_REQUIRED')
+     const weekday = new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Taipei', weekday: 'short' }).format(now)
+     if (['Wed', 'Fri'].includes(weekday)) throw Error('RESEARCH_FINMIND_BLOCKED')
+     const registryPath = path.join(podcastRoot, 'episode-registry.json')
+     let registry
+     try { registry = JSON.parse(fs.readFileSync(registryPath, 'utf8')) } catch { throw Error('RESEARCH_FINMIND_BAD_REGISTRY') }
+     const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit' }).format(now)
+     const episodes = registry?.episodes
+     if (!episodes || typeof episodes !== 'object') throw Error('RESEARCH_FINMIND_BAD_REGISTRY')
+     if (Object.values(episodes).some(episode => episode?.air_date === today)) throw Error('RESEARCH_FINMIND_BLOCKED')
+     const module = path.join(workspaceRoot, 'api/_lib/finmind-governor.js')
+     if (!fs.existsSync(module)) throw Error('SUPPLEMENTAL_GOVERNOR_MISSING')
+     ;({ queryFinMindDataset: query } = await import(pathToFileURL(module).href))
+     if (typeof query !== 'function') throw Error('SUPPLEMENTAL_GOVERNOR_INTERFACE_MISSING')
+-    // The audited governor returns decoded rows, not the exact response bytes.  A
+-    // content-addressed receipt therefore cannot be produced.  Refuse before a
+-    // quota-bearing call rather than spending quota on a result we must discard.
+-    throw Error('SUPPLEMENTAL_RAW_TRANSPORT_UNAVAILABLE')
+   }
+   for (const code of codes) {
+     const pin = pins.get(code)
+     let rows, retrievedAt, rawRef
+     if (pin) {
+       const bytes = readRef(podcastRoot, pin); const payload = JSON.parse(bytes)
+       if (payload.dataset !== 'TaiwanStockNews' || String(payload.code) !== code || payload.start_date !== startDate || payload.end_date !== asOfDate || !Array.isArray(payload.rows)) throw Error('SUPPLEMENTAL_PIN_DESCRIPTOR_MISMATCH')
+       retrievedAt = payload.retrieved_at
+       if (!Number.isFinite(Date.parse(retrievedAt)) || Date.parse(retrievedAt) > now.getTime()) throw Error('SUPPLEMENTAL_BAD_RETRIEVED_AT')
+       rows = payload.rows; rawRef = { path: pin.path, sha256: pin.sha256, bytes: pin.bytes }
++      if (payload.transport_ref) {
++        const transport = transportRefFromDescriptor(payload)
++        const body = readRef(podcastRoot, transport.body_ref)
++        if (sha(body) !== transport.body_sha256 || body.length !== transport.body_bytes ||
++            JSON.stringify(decodeCapturedRows(body)) !== JSON.stringify(rows)) throw Error('SUPPLEMENTAL_TRANSPORT_BODY_MISMATCH')
++      }
+     } else if (mode === 'pin-only') { gaps.push({ source_type: 'finmind_news_media_claim', stock_id: code, reason: 'PIN_MISSING', required: true }); continue }
+     else {
+       if (upstream_requests >= requestBudget) { gaps.push({ source_type: 'finmind_news_media_claim', stock_id: code, reason: 'REQUEST_BUDGET_EXCEEDED', required: true }); continue }
+       upstream_requests++
+-      try { await query('news', { code, startDate, endDate: asOfDate, fetchImpl }) } catch (error) { gaps.push({ source_type: 'finmind_news_media_claim', stock_id: code, reason: `GOVERNOR_${error?.status ?? error?.message ?? 'ERROR'}`, required: true }); continue }
+-      gaps.push({ source_type: 'finmind_news_media_claim', stock_id: code, reason: 'RAW_RESPONSE_BYTES_UNAVAILABLE', required: true }); continue
++      let capture
++      const baseFetch = fetchImpl ?? globalThis.fetch
++      const scopedFetch = (...args) => {
++        base_fetch_invocations++
++        return Promise.resolve(baseFetch(...args)).then(response => {
++          try { capture = Promise.resolve(captureClone(response)).then(bytes => ({ ok: true, bytes }), error => ({ ok: false, error })) }
++          catch (error) { capture = Promise.resolve({ ok: false, error }) }
++          return response
++        })
++      }
++      let queriedRows
++      try { queriedRows = await query('news', { code, startDate, endDate: asOfDate, fetchImpl: scopedFetch }) } catch (error) {
++        if (capture) await capture
++        gaps.push({ source_type: 'finmind_news_media_claim', stock_id: code, reason: `GOVERNOR_${error?.status ?? error?.message ?? 'ERROR'}`, required: true }); continue
++      }
++      const captured = capture ? await capture : { ok: false, error: Error('CAPTURE_NOT_STARTED') }
++      if (!captured.ok) { gaps.push({ source_type: 'finmind_news_media_claim', stock_id: code, reason: `RAW_CAPTURE_${captured.error?.message ?? 'ERROR'}`, required: true }); continue }
++      let capturedRows
++      try { capturedRows = decodeCapturedRows(captured.bytes) } catch (error) { gaps.push({ source_type: 'finmind_news_media_claim', stock_id: code, reason: `RAW_CAPTURE_${error.message}`, required: true }); continue }
++      if (JSON.stringify(capturedRows) !== JSON.stringify(queriedRows)) { gaps.push({ source_type: 'finmind_news_media_claim', stock_id: code, reason: 'RAW_CAPTURE_QUERY_MISMATCH', required: true }); continue }
++      if (typeof writeRawEvidence !== 'function') { gaps.push({ source_type: 'finmind_news_media_claim', stock_id: code, reason: 'RAW_EVIDENCE_WRITER_MISSING', required: true }); continue }
++      retrievedAt = now.toISOString(); rows = queriedRows
++      try {
++        const bodyRef = await writeRawEvidence({ kind: 'finmind-response-body', bytes: captured.bytes })
++        const descriptor = { dataset: 'TaiwanStockNews', code, start_date: startDate, end_date: asOfDate, retrieved_at: retrievedAt, rows,
++          transport_ref: { version: 'finmind-governed-response/v1', origin: 'P1_queryFinMindDataset_fetchImpl', body_ref: bodyRef, body_sha256: sha(captured.bytes), body_bytes: captured.bytes.length } }
++        const descriptorBytes = Buffer.from(`${JSON.stringify(descriptor)}\n`)
++        const descriptorRef = await writeRawEvidence({ kind: 'finmind-descriptor', bytes: descriptorBytes })
++        rawRef = descriptorRef
++      } catch (error) { gaps.push({ source_type: 'finmind_news_media_claim', stock_id: code, reason: `RAW_EVIDENCE_${error?.message ?? 'WRITE_ERROR'}`, required: true }); continue }
+     }
+     const normalized = rowsToCandidates(rows, { code, startDate, endDate: asOfDate, retrievedAt, rawRef })
+     event_candidates.push(...normalized.filter(x => !x.quarantine_reason)); quarantine.push(...normalized.filter(x => x.quarantine_reason))
+     supplemental_sources.push({ source_type: 'finmind_news_media_claim', publisher_or_dataset: 'TaiwanStockNews', credential_free_request_descriptor: { dataset: 'TaiwanStockNews', code, start_date: startDate, end_date: asOfDate }, publication_date_raw: null, publication_date_parsed: null, event_date_or_null: null, retrieved_at: retrievedAt, raw_refs_sha256_bytes: [rawRef], coverage: { row_count: rows.length, eligible_count: normalized.filter(x => !x.quarantine_reason).length }, gaps: [], provenance: 'content-addressed_pin', degraded: false })
+   }
+-  return { mode, request_budget: requestBudget, upstream_requests, query_window: { start_date: startDate, end_date: asOfDate }, supplemental_sources, event_candidates, quarantine, gaps, complete: !gaps.some(x => x.required) }
++  return { mode, request_budget: requestBudget, upstream_requests, base_fetch_invocations, query_window: { start_date: startDate, end_date: asOfDate }, supplemental_sources, event_candidates, quarantine, gaps, complete: !gaps.some(x => x.required) }
+ }
+ 
+ export function validateSupplementalSources(root, manifest) {
+   const receipts = new Map()
+   const expectedRows = []
+   const expectedQuarantine = []
+   for (const source of manifest.supplemental_sources ?? []) {
+     if (source.source_type !== 'finmind_news_media_claim' || source.publisher_or_dataset !== 'TaiwanStockNews' || !Array.isArray(source.raw_refs_sha256_bytes)) throw Error('SUPPLEMENTAL_SOURCE_INVALID')
+     for (const ref of source.raw_refs_sha256_bytes) {
+       const bytes = readRef(root, ref)
+       let payload
+       try { payload = JSON.parse(bytes) } catch { throw Error('SUPPLEMENTAL_RAW_SCHEMA_ERROR') }
+       const descriptor = source.credential_free_request_descriptor
+       if (payload.dataset !== 'TaiwanStockNews' || descriptor?.dataset !== 'TaiwanStockNews' ||
+           String(payload.code) !== String(descriptor.code) || payload.start_date !== descriptor.start_date ||
+           payload.end_date !== descriptor.end_date || !Array.isArray(payload.rows) ||
+           payload.retrieved_at !== source.retrieved_at) throw Error('SUPPLEMENTAL_SOURCE_DESCRIPTOR_MISMATCH')
++      if (payload.transport_ref) {
++        const transport = transportRefFromDescriptor(payload)
++        const body = readRef(root, transport.body_ref)
++        if (sha(body) !== transport.body_sha256 || body.length !== transport.body_bytes ||
++            JSON.stringify(decodeCapturedRows(body)) !== JSON.stringify(payload.rows)) throw Error('SUPPLEMENTAL_TRANSPORT_BODY_MISMATCH')
++        receipts.set(transport.body_ref.path, transport.body_ref)
++      }
+       const normalized = rowsToCandidates(payload.rows, { code: String(payload.code), startDate: payload.start_date,
+         endDate: payload.end_date, retrievedAt: payload.retrieved_at, rawRef: ref })
+       expectedRows.push(...normalized.filter(row => !row.quarantine_reason))
+       expectedQuarantine.push(...normalized.filter(row => row.quarantine_reason))
+       const expectedSource = { source_type: 'finmind_news_media_claim', publisher_or_dataset: 'TaiwanStockNews',
+         credential_free_request_descriptor: descriptor, publication_date_raw: null, publication_date_parsed: null,
+         event_date_or_null: null, retrieved_at: payload.retrieved_at, raw_refs_sha256_bytes: [ref],
+         coverage: { row_count: payload.rows.length, eligible_count: normalized.filter(row => !row.quarantine_reason).length },
+         gaps: [], provenance: 'content-addressed_pin', degraded: false }
+       if (JSON.stringify(source) !== JSON.stringify(expectedSource)) throw Error('SUPPLEMENTAL_SOURCE_SEMANTIC_DRIFT')
+       receipts.set(ref.path, ref)
+     }
+   }
+   for (const row of [...(manifest.event_candidates ?? []), ...(manifest.supplemental_quarantine ?? [])]) {
+     const ref = receipts.get(row.raw_ref?.path)
+     if (!ref || ref.sha256 !== row.raw_ref.sha256 || ref.bytes !== row.raw_ref.bytes) throw Error('SUPPLEMENTAL_ROW_MISSING_RAW')
+     safeUrl(row.canonical_url)
+   }
+   if (JSON.stringify(manifest.event_candidates ?? []) !== JSON.stringify(expectedRows) ||
+       JSON.stringify(manifest.supplemental_quarantine ?? []) !== JSON.stringify(expectedQuarantine)) {
+     throw Error('SUPPLEMENTAL_ROW_SEMANTIC_DRIFT')
+   }
+   return [...receipts.values()]
+ }
+diff --git a/podcast/tools/lib/research-news-sources.test.mjs b/podcast/tools/lib/research-news-sources.test.mjs
+index 9ae7b8754793ebf040d31b8f07df6be99264df48..3b7dd1c10cf8372d7604cb0fc14a8b4df7b44143 100644
+--- a/podcast/tools/lib/research-news-sources.test.mjs
++++ b/podcast/tools/lib/research-news-sources.test.mjs
+@@ -37,43 +37,78 @@ test('pin-only retains two same-day rows, dates and raw provenance with zero ups
+ test('missing required pin differs from a legitimate empty pin', async t => {
+   const f = fixture(t, [])
+   assert.equal((await collectSupplementalSources(options(f))).complete, true)
+   const missing = await collectSupplementalSources({ ...options(f), sourceRefs: [] })
+   assert.equal(missing.complete, false); assert.equal(missing.gaps[0].reason, 'PIN_MISSING')
+ })
+ 
+ test('Friday governed mode, bad clock/workspace and budget fail closed without calls', async t => {
+   const f = fixture(t); let calls = 0
+   await assert.rejects(collectSupplementalSources({ ...options(f), sourceRefs: [], mode: 'governed', workspaceRoot: f.root, requestBudget: 1, fetchImpl: async () => { calls++; throw Error('must not call') } }), /RESEARCH_FINMIND_BLOCKED/u)
+   assert.equal(calls, 0)
+   await assert.rejects(collectSupplementalSources({ ...options(f), clock: () => new Date('bad') }), /BAD_CLOCK/u)
+   await assert.rejects(collectSupplementalSources({ ...options(f), sourceRefs: [], mode: 'governed', workspaceRoot: 'relative' }), /WORKSPACE_REQUIRED/u)
+ })
+ 
+ test('raw drift, credential URL, mismatched descriptor and missing row ref are rejected', async t => {
+   const f = fixture(t, [{ date: '2026-10-22', title: 'A', link: 'https://example.com/a' }])
+   const got = await collectSupplementalSources(options(f))
+   fs.appendFileSync(path.join(f.root, f.ref.path), 'x')
+   await assert.rejects(collectSupplementalSources(options(f)), /RAW_DRIFT/u)
+   const f2 = fixture(t, [{ date: '2026-10-22', title: 'A', link: 'https://user:pass@example.com/a' }])
+   await assert.rejects(collectSupplementalSources(options(f2)), /CREDENTIAL_LEAK/u)
+   assert.throws(() => validateSupplementalSources(f2.root, { event_candidates: got.event_candidates }), /ROW_MISSING_RAW/u)
+ })
+ 
+-test('decoded-row-only governor is rejected before query, including transports that would return 402/429', async t => {
++test('governor error remains authoritative and capture does not turn 402/429 into raw success', async t => {
+   for (const status of [402, 429]) {
+     const f = fixture(t); const workspace = path.join(f.root, `p1-${status}`); fs.mkdirSync(path.join(workspace, 'api/_lib'), { recursive: true })
+     fs.writeFileSync(path.join(f.root, 'episode-registry.json'), JSON.stringify({ episodes: {} }))
+     fs.writeFileSync(path.join(workspace, 'package.json'), '{"type":"module"}')
+     const marker = path.join(f.root, `called-${status}`)
+     fs.writeFileSync(path.join(workspace, 'api/_lib/finmind-governor.js'), `import fs from 'node:fs'; export async function queryFinMindDataset(){ fs.writeFileSync(${JSON.stringify(marker)},'called'); const e=new Error('HTTP_${status}'); e.status=${status}; throw e }`)
+-    await assert.rejects(collectSupplementalSources({ ...options(f), sourceRefs: [], mode: 'governed', workspaceRoot: workspace, requestBudget: 1, clock: () => new Date('2026-10-26T01:00:00Z') }), /RAW_TRANSPORT_UNAVAILABLE/u)
+-    assert.equal(fs.existsSync(marker), false)
++    const got = await collectSupplementalSources({ ...options(f), sourceRefs: [], mode: 'governed', workspaceRoot: workspace, requestBudget: 1, clock: () => new Date('2026-10-26T01:00:00Z') })
++    assert.equal(got.complete, false)
++    assert.equal(got.gaps[0].reason, `GOVERNOR_${status}`)
++    assert.equal(fs.existsSync(marker), true)
+   }
+ })
+ 
++test('governed fetch clones the true BOM body once, persists transport chain, and replays offline', async t => {
++  const f = fixture(t)
++  const workspace = path.join(f.root, 'p1-success')
++  fs.mkdirSync(path.join(workspace, 'api/_lib'), { recursive: true })
++  fs.writeFileSync(path.join(workspace, 'package.json'), '{"type":"module"}')
++  fs.writeFileSync(path.join(workspace, 'api/_lib/finmind-governor.js'), `export async function queryFinMindDataset(_name, options) { const response = await options.fetchImpl('https://fixture.invalid', { headers: { Accept: 'application/json' } }); if (!response.ok) { const e = Error('HTTP_' + response.status); e.status=response.status; throw e } const payload = await response.json(); return payload.data == null ? [] : payload.data }`)
++  fs.writeFileSync(path.join(f.root, 'episode-registry.json'), JSON.stringify({ episodes: {} }))
++  const rows = [{ date: '2026-10-22', title: 'Unicode 台積電', link: 'https://example.com/a' }]
++  const body = Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(` {\n  "data": ${JSON.stringify(rows)}\n}`)])
++  let fetches = 0
++  const writes = []
++  const writeRawEvidence = ({ kind, bytes }) => {
++    writes.push({ kind, bytes: Buffer.from(bytes) })
++    const digest = sha(bytes); const ext = kind === 'finmind-descriptor' ? 'json' : 'txt'; const relative = `data/raw/${digest}.${ext}`
++    fs.mkdirSync(path.join(f.root, 'data/raw'), { recursive: true }); fs.writeFileSync(path.join(f.root, relative), bytes)
++    return { path: relative, sha256: digest, bytes: bytes.length }
++  }
++  const governed = await collectSupplementalSources({ ...options(f), sourceRefs: [], mode: 'governed', workspaceRoot: workspace,
++    requestBudget: 1, clock: () => new Date('2026-10-26T01:00:00Z'), fetchImpl: async () => { fetches++; return new Response(body) }, writeRawEvidence })
++  assert.equal(governed.complete, true); assert.equal(governed.upstream_requests, 1); assert.equal(governed.base_fetch_invocations, 1); assert.equal(fetches, 1)
++  assert.deepEqual(writes.map(x => x.kind), ['finmind-response-body', 'finmind-descriptor'])
++  assert.deepEqual(writes[0].bytes, body, 'body is captured before JSON decode, not reconstructed from rows')
++  const descriptorRef = governed.supplemental_sources[0].raw_refs_sha256_bytes[0]
++  const replay = await collectSupplementalSources({ ...options(f), sourceRefs: [{ source_type: 'finmind_news_pin', code: '2330', ...descriptorRef }],
++    clock: () => new Date('2026-10-26T01:01:00Z'), fetchImpl: async () => { throw Error('offline replay must not fetch') } })
++  assert.deepEqual(replay.event_candidates, governed.event_candidates)
++  const manifest = { supplemental_sources: governed.supplemental_sources, event_candidates: governed.event_candidates, supplemental_quarantine: governed.quarantine }
++  assert.equal(validateSupplementalSources(f.root, manifest).length, 2)
++  const descriptor = JSON.parse(fs.readFileSync(path.join(f.root, descriptorRef.path)))
++  fs.writeFileSync(path.join(f.root, descriptor.transport_ref.body_ref.path), '{"data":[]}')
++  assert.throws(() => validateSupplementalSources(f.root, manifest), /RAW_DRIFT|TRANSPORT_BODY_MISMATCH/u)
++})
++
+ test('registry air date and malformed registry block before governor import', async t => {
+   const f = fixture(t); fs.writeFileSync(path.join(f.root, 'episode-registry.json'), JSON.stringify({ episodes: { ep1: { air_date: '2026-10-26' } } }))
+   await assert.rejects(collectSupplementalSources({ ...options(f), sourceRefs: [], mode: 'governed', workspaceRoot: f.root, clock: () => new Date('2026-10-26T01:00:00Z') }), /RESEARCH_FINMIND_BLOCKED/u)
+   fs.writeFileSync(path.join(f.root, 'episode-registry.json'), '{')
+   await assert.rejects(collectSupplementalSources({ ...options(f), sourceRefs: [], mode: 'governed', workspaceRoot: f.root, clock: () => new Date('2026-10-26T01:00:00Z') }), /BAD_REGISTRY/u)
+ })
