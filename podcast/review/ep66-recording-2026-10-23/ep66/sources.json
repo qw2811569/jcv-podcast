@@ -1,8 +1,8 @@
 {
  "schema": "ep66-manual-candidate-sources/1",
  "episode": "ep66",
- "computed_by": "build_receipts.py (sha256 of on-disk bytes)",
- "repo_head": "084246953f12948cff387ddf87c154f6bad22ed2",
+ "computed_by": "R1 build_sources.py (sha256 of on-disk bytes at base 8c606df)",
+ "repo_head": "8c606df2d1d80d4f9daf259b19a1fc41aa2ba899",
  "research_and_packet_inputs": [
   {
    "path": "podcast/review/ep66-recording-2026-10-23/research-claude.md",
@@ -180,6 +180,48 @@
    "bytes": 22666,
    "sha256": "9793b7bef04ebe34bd415ac52ab5902325d715d6594bf5fbbcd801d61825dc98",
    "role": "latest paired actual transcript (script-vs-delivery)"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/pi-script-review-native.json",
+   "bytes": 17288,
+   "sha256": "aff73751854a28b1c1e48baa53a7aa849e961b93d1360b8c098ab5c3884de7aa",
+   "role": "Pi same-version source/inference review: ACCEPT_EDITORIAL_WITH_REQUIRED_FIXES (R1 fix basis 1)"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/voice-advice-application-review.md",
+   "bytes": 76686,
+   "sha256": "c994eaef546fd6b130101305babd1f595678fe3ef34c8ba680f2f1d9ca0d9b36",
+   "role": "independent copy/voice review CHANGES_REQUESTED, 31+16 items (R1 fix basis 2; 1/1 used)"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/voice-advice-application-review.json",
+   "bytes": 200544,
+   "sha256": "7330a2db2654c50fa13fd32fdca6a07a1f280b2e9f95499512d3c387ac04ebd7",
+   "role": "same review, structured"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/root-calendar-fact-check.md",
+   "bytes": 1899,
+   "sha256": "590626c85322663175c53d3c8b023fe7ec5ec8a09fab99a06eab02d4a71a8347",
+   "role": "root official Fed Oct calendar time; Act 36; 11/14 deadline not confirmed"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/public-ep64-65-rss-readback.json",
+   "bytes": 6576,
+   "sha256": "c61f7bb5baf1cc77c0c5b9603147ea4ffbb3868b4f4113fc0287849ab5c8b250",
+   "role": "fresh official RSS public description readback (not actual)"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/public-ep64-65-rss.xml",
+   "bytes": 524642,
+   "sha256": "860d6f63c7d64ba2d22416ddb6be006962574233c977780bc7a8708dfb56103d",
+   "role": "official Firstory RSS XML; sha matches readback"
+  },
+  {
+   "path": "podcast/review/ep66-recording-2026-10-23/ep66-native-recovery.json",
+   "bytes": 1831,
+   "sha256": "e7277fb4238cad25f92d2d4c664f251f2df86d31c9ca6e06237cafb976a8aba1",
+   "role": "root recovery of original 7 files with exact SHA"
   }
  ],
  "methods": [
@@ -221,8 +263,8 @@
   },
   {
    "path": "podcast/decisions/owner-rulings.jsonl",
-   "bytes": 57583,
-   "sha256": "c176988bedb648ac8a5fcf135f3054587ecfaa3b6231d2019ccc807305b3319f",
+   "bytes": 58598,
+   "sha256": "6fa389932d1f580c59d16cb07f09cc81f407c500844652c113de85402b4461c8",
    "role": "canonical method (current)"
   },
   {
@@ -257,7 +299,7 @@
     "root (owner-update.md)",
     "Pi HTTP 200 full text"
    ],
-   "this_session": "NOT OPENED: curl CONNECT tunnel 403"
+   "this_session": "NOT OPENED in R1 session; relies on root/Pi recorded full-text reads"
   },
   {
    "url": "https://www.delta-americas.com/en-US/news/delta-highlights-collaboration-with-nvidia-in-advancing-energy-efficient-800-vdc-power-and-cooling-solutions-for-ai-data-centers-at-ocp-global-summit-2026",
@@ -272,7 +314,7 @@
     "Pi HTTP 200 full text",
     "Codex S2 full text"
    ],
-   "this_session": "NOT OPENED: curl 403"
+   "this_session": "NOT OPENED in R1 session; relies on root/Pi recorded full-text reads"
   },
   {
    "url": "https://investor.wolfspeed.com/news/news-details/2026/Wolfspeed-and-LITEON-Partner-to-Support-Hyperscale-AI-Data-Center-Deployments-with-800-VDC-Power-Solutions/default.aspx",
@@ -285,7 +327,7 @@
     "Pi via Jina of official URL (direct 403)",
     "Codex S7 full text"
    ],
-   "this_session": "NOT OPENED: curl 403"
+   "this_session": "NOT OPENED in R1 session; relies on root/Pi recorded full-text reads"
   },
   {
    "url": "https://www.supermicro.com/ko/pressreleases/supermicro-provides-first-quarter-fiscal-year-2027-preliminary-business-update",
@@ -299,7 +341,7 @@
     "root",
     "Pi HTTP 200 full text"
    ],
-   "this_session": "NOT OPENED: curl 403"
+   "this_session": "NOT OPENED in R1 session; relies on root/Pi recorded full-text reads"
   },
   {
    "url": "https://www.deltaww.com/en-US/investors/analyst-meeting",
@@ -310,7 +352,7 @@
     "root",
     "Pi HTTP 200"
    ],
-   "this_session": "NOT OPENED: curl 403; WebFetch ENOTFOUND",
+   "this_session": "NOT OPENED in R1 session; relies on root/Pi recorded full-text reads",
    "also_in_packet": "MOPS sii list"
   },
   {
@@ -320,18 +362,18 @@
     "root: 502 (index extract only)",
     "Pi: SSL failure"
    ],
-   "this_session": "NOT OPENED: curl 403; WebFetch ENOTFOUND",
-   "note": "10/30 14:00 used only via packet MOPS sii list; spoken script says 下午 only"
+   "this_session": "NOT OPENED in R1 session; relies on root/Pi recorded full-text reads",
+   "note": "10/30 14:00 only via packet MOPS sii list (SHA 66e69adb...); spoken script says 下午 only"
   },
   {
    "url": "https://www.winfoundry.com/zh-TW/Invest/invest_quarter_reports?year=2026",
    "claims_used": [
-    "Q3 report 10/28 14:00"
+    "Q3 conference 10/28 14:00 (current official IR registration)"
    ],
    "read_by": [
-    "Pi HTTP 200"
+    "Pi HTTP 200 full text (pi-script-review-native.json)"
    ],
-   "this_session": "NOT OPENED: curl 403",
+   "this_session": "NOT OPENED in R1 session; relies on root/Pi recorded full-text reads",
    "also_in_packet": "MOPS otc list"
   },
   {
@@ -343,8 +385,48 @@
     "Pi HTTP 200",
     "research-claude (official calendar)"
    ],
+   "this_session": "NOT OPENED in R1 session; relies on root/Pi recorded full-text reads"
+  },
+  {
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "claims_used": [
+    "2026 Oct FOMC 10/27-28 two days"
+   ],
+   "read_by": [
+    "root full text (root-calendar-fact-check.md)",
+    "Pi HTTP 200"
+   ],
+   "this_session": "NOT OPENED"
+  },
+  {
+   "url": "https://www.federalreserve.gov/newsevents/2026-october.htm",
+   "claims_used": [
+    "10/28 14:00 ET decision = Taiwan 10/29 02:00"
+   ],
+   "read_by": [
+    "root full text (root-calendar-fact-check.md)"
+   ],
+   "this_session": "NOT OPENED"
+  },
+  {
+   "url": "https://law.fsc.gov.tw/LawContent.aspx?id=FL007009",
+   "claims_used": [
+    "monthly revenue by the 10th of next month (11/10)",
+    "Q3 deadline 11/14 Saturday: NOT used as an exact deadline"
+   ],
+   "read_by": [
+    "root full text",
+    "Pi HTTP 200"
+   ],
    "this_session": "NOT OPENED"
   }
  ],
- "network_this_session": "all official URLs blocked (proxy CONNECT 403; WebFetch DNS ENOTFOUND); no page read by this session"
+ "network_this_session": "R1 session opened no official page; all official facts carried from root/Pi recorded reads",
+ "revision": "R1",
+ "original_candidate_commit": "1b80c5d9cd9a9d0874cae6436c3eb522144e9022",
+ "packet_manifest_check": {
+  "files": 80,
+  "bytes_and_sha_match": 80,
+  "note": "integrity only; not a content or formal gate pass"
+ }
 }
