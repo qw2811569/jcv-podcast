@@ -1,0 +1,8 @@
+FAIL deleted-call Error: PRIOR_DEBT_BLOCKED generated projection semantic drift
+    at fail (file:///workspace/jcv-podcast/podcast/tools/prepare-prior-debt.mjs:13:33)
+    at readBoundPriorDebt (file:///workspace/jcv-podcast/podcast/tools/prepare-prior-debt.mjs:195:59)
+    at priorDebtIndex (file:///workspace/jcv-podcast/podcast/tools/lib/podcast-author-context.mjs:226:17)
+    at authorContext (file:///workspace/jcv-podcast/podcast/tools/lib/podcast-author-context.mjs:282:25)
+    at file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-R1/probes.mjs:89:19
+    at probe (file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-R1/probes.mjs:62:24)
+    at file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-R1/probes.mjs:87:1

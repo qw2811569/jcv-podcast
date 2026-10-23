@@ -1,0 +1,12 @@
+file:///workspace/jcv-podcast/podcast/tools/prepare-prior-debt.mjs:13
+const fail = message => { throw Error(`PRIOR_DEBT_BLOCKED ${message}`) }
+                                ^
+
+Error: PRIOR_DEBT_BLOCKED generated projection semantic drift
+    at fail (file:///workspace/jcv-podcast/podcast/tools/prepare-prior-debt.mjs:13:33)
+    at readBoundPriorDebt (file:///workspace/jcv-podcast/podcast/tools/prepare-prior-debt.mjs:195:59)
+    at priorDebtReceipts (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:1023:17)
+    at buildCoworkBrief (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:2204:23)
+    at file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C06-prior-debt-runtime-R1/builder-probe.mjs:47:19
+
+Node.js v22.22.2

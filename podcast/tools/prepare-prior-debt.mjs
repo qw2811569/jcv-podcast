@@ -90,10 +90,8 @@ function validateIdentity(parent, published, frozen, contracts) {
   }
 }
 
-function projection(root, episode) {
+function projectSelected(root, episode, selected) {
   const { entry, parent } = registryContract(root, episode)
-  const selected = canonicalSources(root, parent) ?? packetSources(root, episode, entry.air_date, parent)
-  if (!selected) fail(`no canonical or declared packet sources for ${parent}`)
   const read = selected.sources.map(source => jsonAt(root, source.relative, source.expected))
   const [published, frozen, contracts] = read.map(item => item.value)
   validateIdentity(parent, published, frozen, contracts)
@@ -138,6 +136,33 @@ function projection(root, episode) {
   }
 }
 
+function projection(root, episode) {
+  const { entry, parent } = registryContract(root, episode)
+  const canonical = canonicalSources(root, parent)
+  const packet = packetSources(root, episode, entry.air_date, parent)
+  if (!canonical && !packet) fail(`no canonical or declared packet sources for ${parent}`)
+  // A reviewed packet is a historical obligation, not a substitute formal
+  // population.  Prefer canonical only when it carries the same population;
+  // an empty/disclosure-only later version must not erase packet call IDs.
+  if (packet) {
+    const historical = projectSelected(root, episode, packet)
+    if (!canonical) return historical
+    try {
+      const current = projectSelected(root, episode, canonical)
+      const currentIds = current.calls.map(row => row.call_id).sort()
+      const historicalIds = historical.calls.map(row => row.call_id).sort()
+      if (JSON.stringify(currentIds) === JSON.stringify(historicalIds)) return current
+      historical.gaps.push(`canonical formal population differs from reviewed historical packet (${currentIds.length} vs ${historicalIds.length}); formal population was not changed`)
+      return historical
+    } catch (error) {
+      if (!String(error.message).includes('call population differs')) throw error
+      historical.gaps.push('canonical disclosure/population differs from reviewed historical packet; formal population was not changed')
+      return historical
+    }
+  }
+  return projectSelected(root, episode, canonical)
+}
+
 export function renderPriorDebt(value) {
   const summary = value.calls.map(call => `- ${call.call_id}｜${call.code} ${call.name}｜${call.direction}｜${call.window.start}～${call.window.end}｜待驗：${call.unresolved.join('、')}`).join('\n')
   return `# 前集欠帳（機械投影）\n\n證據層級：\`${value.evidence_kind}\`。這不是 actual、公開卡面、正式結算、命中率或 READY 宣告。\n\n${summary}\n\n- CASH：${value.cash ? `${value.cash.state}（與股票 calls 分帳）` : '原 research issuance 未提供 CASH 記錄'}\n- gaps：${value.gaps.join('；')}\n\n\`\`\`prior-debt/v1\n${JSON.stringify(value, null, 2)}\n\`\`\`\n`
@@ -152,7 +177,22 @@ export function readBoundPriorDebt(root, input) {
   try { value = JSON.parse(match[1]) } catch (error) { fail(`generated document JSON invalid: ${error.message}`) }
   if (value.schema_version !== PRIOR_DEBT_SCHEMA || value.episode !== input.episode || value.air_date !== input.air_date || value.evidence_kind !== 'contextual_historical_source_review') fail('generated document identity mismatch')
   if (!Array.isArray(value.calls) || !value.calls.length || new Set(value.calls.map(call => call.call_id)).size !== value.calls.length) fail('generated call population invalid')
-  for (const receipt of value.source_receipts ?? []) bytesAt(root, receipt.path, { ...receipt, exists: true })
+  const receipts = value.source_receipts
+  if (!Array.isArray(receipts)) fail('generated source receipts missing')
+  const roles = ['prior_published_calls', 'prior_frozen_calls', 'prior_forecast_contracts']
+  if (roles.some(role => receipts.filter(row => row.role === role).length !== 1)) fail('generated source receipt roles incomplete')
+  for (const receipt of receipts) bytesAt(root, receipt.path, { ...receipt, exists: true })
+  const { parent } = registryContract(root, input.episode)
+  if (value.parent_friday !== parent) fail('generated parent Friday identity mismatch')
+  const byRole = role => receipts.find(row => row.role === role)
+  const manifest = receipts.find(row => row.role === 'prior_source_manifest') ?? null
+  const selected = {
+    level: value.source_level,
+    manifest,
+    sources: roles.map(role => ({ relative: byRole(role).path, expected: { ...byRole(role), exists: true } })),
+  }
+  const expected = projectSelected(root, input.episode, selected)
+  if (JSON.stringify(value) !== JSON.stringify(expected)) fail('generated projection semantic drift')
   return value
 }
 
@@ -161,18 +201,24 @@ export function preparePriorDebt({ podcastDir = ROOT, episodeArg = 'auto', phase
   const registry = jsonAt(root, 'episode-registry.json').value
   const episode = episodeArg === 'auto' ? registry.active_episode : episodeArg
   if (!['research', 'writing'].includes(phase)) fail('phase must be research or writing')
-  const expected = projection(root, episode)
-  const relative = `review/${episode}-recording-${expected.air_date}/prior-debt.generated.md`
+  const { entry } = registryContract(root, episode)
+  const relative = `review/${episode}-recording-${entry.air_date}/prior-debt.generated.md`
   const target = path.join(root, relative)
-  const rendered = renderPriorDebt(expected)
   if (fs.existsSync(target)) {
     const current = fs.readFileSync(regular(root, relative), 'utf8')
-    const input = { path: relative, bytes: Buffer.byteLength(current), sha256: sha(current), episode, air_date: expected.air_date }
-    readBoundPriorDebt(root, input)
+    const input = { path: relative, bytes: Buffer.byteLength(current), sha256: sha(current), episode, air_date: entry.air_date }
+    const bound = readBoundPriorDebt(root, input)
+    // Writing consumes the research-bound version.  It must never reselect
+    // ambient canonical/actual files which arrived after the research brief.
+    if (phase === 'writing') return { status: 'UNCHANGED', episode, path: relative, bytes: input.bytes, sha256: input.sha256, value: bound }
+    const expected = projection(root, episode)
+    const rendered = renderPriorDebt(expected)
     if (current !== rendered) fail(`existing generated content/source differs ${relative}`)
     return { status: 'UNCHANGED', episode, path: relative, bytes: input.bytes, sha256: input.sha256, value: expected }
   }
   if (phase === 'writing') fail(`writing cannot create missing research projection ${relative}`)
+  const expected = projection(root, episode)
+  const rendered = renderPriorDebt(expected)
   if (!write) return { status: 'WOULD_WRITE', episode, path: relative, value: expected }
   fs.mkdirSync(path.dirname(target), { recursive: true })
   const manual = path.join(path.dirname(target), 'prior-debt.md')
