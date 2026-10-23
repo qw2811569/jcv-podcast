@@ -1,0 +1,197 @@
+{
+  "schema": "jcv-desktop-skill-fix/1",
+  "ticket": "C08 desktop-writer Skill outbox boundary fix",
+  "status": "BUILT_NOT_INSTALLED",
+  "native_desktop": "unknown",
+  "account_install_performed": false,
+  "artifact_published": false,
+  "credentials_read": false,
+  "base": {
+    "branch": "p3/system-completion-20261023",
+    "commit": "084246953f12948cff387ddf87c154f6bad22ed2"
+  },
+  "seed": {
+    "commit": "7edd4851b4068a014f6e2398795be4b54ca7b98c",
+    "branch": "claude/desktop-writer-skill-ofntij",
+    "files": 9,
+    "recovered_as": "exact bytes, no merge",
+    "recover_commit": "6c2f278062f161f3e1271fc054481bc07acf1888"
+  },
+  "rejection_addressed": {
+    "review": "pi-desktop-skill-native.json",
+    "thread": "85097975-3309-46f1-902e-d11291bb655e",
+    "verdict": "REJECT",
+    "blocker": "check_output only checked the direct parent for original file names; empty outbox/r0 and deeper paths accepted"
+  },
+  "fix": {
+    "rule": "zip and receipt share check_output: no symlink in output chain; then no lexical or resolved ancestor named outbox (casefold), and no ancestor holding broadcast-script.md/title-and-description.md/candidate-review.md/submission.json; both outputs checked before any write; exclusive create unchanged",
+    "refusal_code": "OUTPUT_IN_EXCHANGE_OUTBOX:<ancestor>",
+    "still_allowed": "ordinary artifact directories, including one named r0 outside any outbox"
+  },
+  "previous_evidence_kept_unchanged": {
+    "desktop-skill-result.md": "8016e6d416a822c81046191858134c43dbdd079310ef29d251068f3dc7399ea4",
+    "desktop-skill-result.json": "ad0464b028a6d5feeec8488ec103c7de5e1c794f9e7d9a13fe39ede097efd8fb",
+    "native-capabilities-cloud.json": "c25f2e915f2a944245c2c505b71896e4666bfb3dff2d5f71e41c9694f730a75a",
+    "jcv-podcast-desktop-writer.zip": "0b7da908a037a88ea2b05ef9ce75a9f0733a5cb2f58f74555d62d6ed7f3778c1"
+  },
+  "skill": {
+    "skill_id": "jcv-podcast-desktop-writer",
+    "skill_version_before": "0.1.0",
+    "skill_version": "0.2.0",
+    "manifest_base_commit": "084246953f12948cff387ddf87c154f6bad22ed2",
+    "owner_rulings_extract": [
+      "R043",
+      "R044",
+      "R045",
+      "R069",
+      "R070"
+    ],
+    "maintenance_reference": "R045 (supersedes R036); R070 corrects R069's trailing R036 citation; R070 is a citation correction, not a new owner ruling",
+    "canonical_repinned": false,
+    "canonical_note": "all 8 canonical files byte-identical to 0.1.0 pins at this base"
+  },
+  "zip": {
+    "path": "podcast/review/system-completion-2026-10-23/desktop/jcv-podcast-desktop-writer-0.2.0.zip",
+    "bytes": 155531,
+    "sha256": "3524bdea811d1d26ca64d5e2148b522a50af82f3663675fcf018ad715a9561cb",
+    "rebuild_identical": true
+  },
+  "code_sha256": {
+    "podcast/tools/build-desktop-writer-skill.py": "29cfc4f65a414a48e06fa2fc267f98337a8887710abf2616e6409000ae2e3ba5",
+    "podcast/tools/build-desktop-writer-skill.test.py": "bc48cfbdf7be5d71353f676ad8fac30ab60183cb9e170c01ae2a68eb98822dfe"
+  },
+  "tests": {
+    "command": "python3 -I podcast/tools/build-desktop-writer-skill.test.py -v",
+    "ran": 21,
+    "result": "OK",
+    "new_cli_tests": 4,
+    "mutation_check": "new CLI tests run against the rejected 7edd485 builder: 3 of 4 FAIL (outbox cases); normal-build CLI test passes on both"
+  },
+  "cloud_snapshot_only": "19 account Skills / 51 Artifacts in native-capabilities-cloud.json are a cloud-session listing, not desktop evidence",
+  "not_done": [
+    "account install and ListSkills readback",
+    "native desktop trigger and folder read/write",
+    "session packet / exchange producer and transport (DT1/DT3)",
+    "intake adapter: ep65-app-intake.py still rejects this Skill",
+    "CI wiring of this test"
+  ],
+  "build_receipt": {
+    "schema": "jcv-desktop-skill-build/1",
+    "status": "BUILT_NOT_INSTALLED",
+    "skill_id": "jcv-podcast-desktop-writer",
+    "skill_version": "0.2.0",
+    "zip_name": "jcv-podcast-desktop-writer-0.2.0.zip",
+    "zip_bytes": 155531,
+    "zip_sha256": "3524bdea811d1d26ca64d5e2148b522a50af82f3663675fcf018ad715a9561cb",
+    "skill_md_sha256": "5c1ec9dd4c9ab8ddee3f8e01a266087ae15f5d49a652ac990f0e1e3561c6521d",
+    "source_manifest_sha256": "9989f012909debffd7f9b24cafa763c2ec6a6827346521ce22c42f1441f26448",
+    "file_count": 12,
+    "files": [
+      {
+        "path": "SKILL.md",
+        "origin": "authored",
+        "bytes": 7221,
+        "sha256": "5c1ec9dd4c9ab8ddee3f8e01a266087ae15f5d49a652ac990f0e1e3561c6521d"
+      },
+      {
+        "path": "references/canonical/EPISODE-PLAYBOOK.md",
+        "origin": "canonical",
+        "source_repo_path": "podcast/EPISODE-PLAYBOOK.md",
+        "transform": "exact bytes",
+        "bytes": 77768,
+        "sha256": "eef594d0e394cbe02b4a48e049292526da37650bc7d08d3a637f00b26997bfd5"
+      },
+      {
+        "path": "references/canonical/audience-and-tone.md",
+        "origin": "canonical",
+        "source_repo_path": "podcast/audience-and-tone.md",
+        "transform": "exact bytes",
+        "bytes": 34030,
+        "sha256": "a109526688dc05fd9744404e2c829adbb0b35561d3a1c8a6257aae9014f9eb45"
+      },
+      {
+        "path": "references/canonical/cowork-workflow.md",
+        "origin": "canonical",
+        "source_repo_path": "podcast/cowork-workflow.md",
+        "transform": "exact bytes",
+        "bytes": 78534,
+        "sha256": "87acb2e541e4e410def0e62b802a319d56298a1df3a1c46bca32a5f93e467d04"
+      },
+      {
+        "path": "references/canonical/editorial-method.md",
+        "origin": "canonical",
+        "source_repo_path": "podcast/editorial-method.md",
+        "transform": "exact bytes",
+        "bytes": 35950,
+        "sha256": "6b8f4f7f5a346d90d249682f3de02d93f41c1e85ec85199380ed03f534c9751d"
+      },
+      {
+        "path": "references/canonical/owner-rulings-excerpt.jsonl",
+        "origin": "canonical-extract",
+        "source_repo_path": "podcast/decisions/owner-rulings.jsonl",
+        "transform": "exact JSONL lines selected by id, listed order",
+        "bytes": 7345,
+        "sha256": "a8f58aff0e475ff06bb6d10aeb9045a28a28fc05687eb16eb544c4dfe8fd5328"
+      },
+      {
+        "path": "references/canonical/pre-write-transcript-review.md",
+        "origin": "canonical",
+        "source_repo_path": "podcast/pre-write-transcript-review.md",
+        "transform": "exact bytes",
+        "bytes": 6861,
+        "sha256": "7c5d38b36bdc923979cb8d0d23af7783a67ee3153f49d4ea876497a9046d7d9a"
+      },
+      {
+        "path": "references/canonical/production-guideline.md",
+        "origin": "canonical",
+        "source_repo_path": "podcast/production-guideline.md",
+        "transform": "exact bytes",
+        "bytes": 31787,
+        "sha256": "f67df8dab2de03d557b1f325c769ca3e986d919c17da7c99a2de09d1c92e001f"
+      },
+      {
+        "path": "references/canonical/voice-lexicon-奎叔.md",
+        "origin": "canonical",
+        "source_repo_path": "podcast/voice-lexicon-奎叔.md",
+        "transform": "exact bytes",
+        "bytes": 13744,
+        "sha256": "b116635df541a57e2bcc8c981258b6ff8b9064a55475772b6ffc73c2c5913942"
+      },
+      {
+        "path": "references/canonical/voice-profile-奎叔.md",
+        "origin": "canonical",
+        "source_repo_path": "podcast/voice-profile-奎叔.md",
+        "transform": "exact bytes",
+        "bytes": 30480,
+        "sha256": "907a360a06f78e849a50b4de036667577591cd53771fd3bf7a5165170ab7a660"
+      },
+      {
+        "path": "references/delivery-contract.md",
+        "origin": "authored",
+        "bytes": 3697,
+        "sha256": "61075af98c240010ec8a17f4de3e0faa4ebd2b990619e8d650e1e79e6198396b"
+      },
+      {
+        "path": "references/source-manifest.json",
+        "origin": "authored",
+        "bytes": 3823,
+        "sha256": "9989f012909debffd7f9b24cafa763c2ec6a6827346521ce22c42f1441f26448"
+      }
+    ],
+    "provenance": [
+      {
+        "source_repo_path": "podcast/review/system-completion-2026-10-23/desktop/desktop-contract.md",
+        "bytes": 25058,
+        "sha256": "cd3e73beaf3fbaefa59c4080da74f04007fa0b04da531ef48986050f8343c990",
+        "packaged": false
+      }
+    ],
+    "episode_binding": "PROGRAM_PROVIDED_SESSION_PACKET",
+    "account_install_performed": false,
+    "native_desktop_verified": false,
+    "toolchain": {
+      "python": "3.13.16",
+      "zlib": "1.3"
+    }
+  }
+}

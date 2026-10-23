@@ -1,0 +1,45 @@
+{
+  "schema": "desktop-skill-integration-review-subject/v1",
+  "status": "PENDING_PI_R2_BUILT_NOT_INSTALLED",
+  "cloud_source": "034b8b13f421303938c5448d7db8ddfb0865be3e",
+  "integration_base": "408fb90dcfcab136532770a2e7d0524be72ca36c",
+  "version": "0.3.0",
+  "semantic_delta": "R049/R071 effective maintenance chain; no binding-completion prerequisite, no forced per-episode proposal",
+  "ruling_ids": [
+    "R043",
+    "R044",
+    "R045",
+    "R049",
+    "R069",
+    "R070",
+    "R071"
+  ],
+  "canonical_bytes_changed": false,
+  "files": [
+    {
+      "path": "podcast/tools/build-desktop-writer-skill.py",
+      "bytes": 15387,
+      "sha256": "29cfc4f65a414a48e06fa2fc267f98337a8887710abf2616e6409000ae2e3ba5"
+    },
+    {
+      "path": "podcast/tools/build-desktop-writer-skill.test.py",
+      "bytes": 22508,
+      "sha256": "c1cc67e0880c197f029ee229998c36ec96a00fedd63bb9a6dc24fcd1c35175c1"
+    },
+    {
+      "path": "podcast/skills/desktop-writer/SKILL.md",
+      "bytes": 7364,
+      "sha256": "6be7a3bdd0b1ad7b01a09da8257a092dd57374fd3a69a06b7645c46afe92ec1d"
+    },
+    {
+      "path": "podcast/skills/desktop-writer/references/source-manifest.json",
+      "bytes": 4023,
+      "sha256": "ccdc420d1bc9cc15392faaf279eb8bcc1d43a794132322418e8e3ceef9c03801"
+    }
+  ],
+  "build_receipt": "desktop-skill-integration-build.json",
+  "cloud_original_and_fix_zip_preserved": true,
+  "account_installed": false,
+  "native_desktop_verified": false,
+  "formal": false
+}
