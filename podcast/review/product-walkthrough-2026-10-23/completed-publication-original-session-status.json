@@ -1,0 +1,23 @@
+{
+  "at": "2026-10-23T02:53:24.209826+00:00",
+  "session": "session_0129dDTbMcNRnM9sQ94UCmUj",
+  "status": "active",
+  "worker": "idle",
+  "connection": "connected",
+  "lastEvent": "2026-10-23T02:53:18.111896Z",
+  "summary": {
+    "description": "",
+    "is_noteworthy": false,
+    "needs_action": "grant Artifact publish permission for request ee4b1916-f4c0-46bb-8e89-f37e04db78a5",
+    "recent_action": "",
+    "status_category": "need_input",
+    "status_detail": "Artifact publish stuck on permission ee4b1916; agent halted",
+    "title": ""
+  },
+  "branches": {
+    "": "claude/p3-b3-r2-native-source-0tu08o"
+  },
+  "containerVersion": "2.1.309",
+  "lastServedModel": "claude-opus-5-5",
+  "actions": []
+}

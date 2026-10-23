@@ -1,0 +1,19 @@
+{
+  "at": "2026-10-23T02:45:24.331697+00:00",
+  "task": "Recover already-authorized private native Artifact publication",
+  "sessionId": "session_018JGmaUSTdwc5VDcEZGAmBY",
+  "url": "https://claude.ai/code/session_018JGmaUSTdwc5VDcEZGAmBY",
+  "branch": "claude/product-walkthrough-artifact-896hgw",
+  "nativeCreationOutput": "Created cloud session: 產品導覽 Artifact\nView: https://claude.ai/code/session_018JGmaUSTdwc5VDcEZGAmBY?from=cli&m=0\nResume with: claude --teleport session_018JGmaUSTdwc5VDcEZGAmBY",
+  "exit": 0,
+  "cliVersion": "2.1.309",
+  "workOrder": "native-publish-recovery-work-order.md",
+  "workOrderSha256": "221a72c733a94ebce9449d68bb95c7f1ede23adc8c1ee925307f18699782b084",
+  "transport": "official native Claude Cloud creation, same established dispatch transport",
+  "noLocalInference": true,
+  "sourceCommit": "b522eaba7ee2ce4fe7d3bfd6d69c0202feb8c2ad",
+  "sourceSha256": "65105c2f9968302251041a5b4b6ce8d94787376ef36a3701b4b5b17f0a4b1044",
+  "prePublishDiagnosticCheckpointRequired": true,
+  "permissionsChanged": false,
+  "publicSharingAuthorized": false
+}

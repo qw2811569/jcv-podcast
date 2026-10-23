@@ -1,0 +1,5 @@
+Root 已讀到 MCP send_message 也停在28ffd825的確認，因此這條清理路徑目前同樣沒有可操作入口。不要再呼叫MCP send_message或interrupt/archive/delete，不要再追求取消舊request而新增其他呼叫；不要publish或變更已完成Artifact。
+
+Root 已改用原本正式CLI既有cloud-message.py transport直接通知原作者：成品已完成、舊publish被取代、不要重試、後續沿用JwKwfRgV3kDdDZZMWNjYeC；原來源與對話保留。發佈/私人/真readback/Root簽收已完成，本人現在可用真原生網址。
+
+若你能正常讀到這則訊息，只保存「舊request及本次MCP message未代答、收尾清理不支援而保留、Root已另途徑發送通知」的精確紀錄並commit/push後結束。不要進行新的控制工具呼叫。若舊pending已使此訊息只能queued，Root會如實保存native狀態，不會要求本人找不存在的Allow。本成品交付不再被這條可選清理路徑阻擋。

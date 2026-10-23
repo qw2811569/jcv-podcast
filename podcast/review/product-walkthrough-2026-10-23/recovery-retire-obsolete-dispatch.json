@@ -1,0 +1,10 @@
+{
+  "at": "2026-10-23T02:50:42.968774+00:00",
+  "exit": 0,
+  "nativeResponse": {
+    "ok": true,
+    "session_id": "session_018JGmaUSTdwc5VDcEZGAmBY",
+    "url": "https://claude.ai/code/session_018JGmaUSTdwc5VDcEZGAmBY?from=cli&m=0"
+  },
+  "noLocalInference": true
+}

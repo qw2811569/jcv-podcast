@@ -1,0 +1,37 @@
+{
+  "at": "2026-10-23T02:53:46.964194+00:00",
+  "session": "session_018JGmaUSTdwc5VDcEZGAmBY",
+  "status": "active",
+  "worker": "requires_action",
+  "connection": "connected",
+  "lastEvent": "2026-10-23T02:53:23.361413Z",
+  "summary": {
+    "description": "",
+    "is_noteworthy": false,
+    "needs_action": "Approve or deny claude-code-remote — Send Message",
+    "recent_action": "",
+    "status_category": "need_input",
+    "status_detail": "Waiting on permission: claude-code-remote — Send Message",
+    "title": ""
+  },
+  "branches": {
+    "": "claude/product-walkthrough-artifact-896hgw"
+  },
+  "containerVersion": "2.1.309",
+  "lastServedModel": "claude-opus-5-5",
+  "actions": [
+    {
+      "action_description": "",
+      "display_tool_name": "Send Message",
+      "input": {
+        "message": "【收尾通知，請只確認收到】這份成品已經由 session_018JGmaUSTdwc5VDcEZGAmBY 正常發佈成原生私人 Artifact：\n- URL：https://claude.ai/artifact/JwKwfRgV3kDdDZZMWNjYeC\n- id：914131ca-ff45-4016-b72f-3860f91c74c9\n- version：1792723564-ca5a\n- 權限：private\n- 讀回：原生 readback 46128 bytes／SHA256 ec7441c5b0a61fe45043d2c5b90d966d4a38f8e5771bfc25e642516631e3e80a；去掉工具外殼後的核心 45582 bytes，與 source SHA256 65105c2f9968302251041a5b4b6ce8d94787376ef36a3701b4b5b17f0a4b1044 完全一致\n- 簽收：Root 已簽收 ACCEPT_NATIVE_PRIVATE_ARTIFACT_EXACT_READBACK\n- 證據：分支 claude/product-walkthrough-artifact-896hgw，commit 788f3ed\n\n你之前待確認的 Artifact publish（request ee4b1916-f4c0-46bb-8e89-f37e04db78a5）已經過時。請不要再 publish，也請忽略先前要你重試發佈的指示。不要修改工程、文件或 Artifact，回一句確認收到即可。來源與原對話歷史都會保留。之後這份成品一律使用上面的原 URL。",
+        "session_id": "session_0129dDTbMcNRnM9sQ94UCmUj"
+      },
+      "permission_suggestions": [],
+      "raw_command": "",
+      "request_id": "28ffd825-f152-47a7-b85a-55342f49d4dd",
+      "tool_name": "mcp__claude-code-remote__send_message",
+      "tool_use_id": "toolu_01YAVHZsiPKz8EwnNN3jNp4R"
+    }
+  ]
+}

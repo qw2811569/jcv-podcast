@@ -1,0 +1,25 @@
+# 比對命令與 exit（2026-10-23，cwd=/home/user/jcv-podcast）
+# 讀回來源：Artifact read(url=JwKwfRgV3kDdDZZMWNjYeC, path=index.html) 工具自己存的檔 /tmp/claude-0/-home-user-jcv-podcast/bacb9542-bccb-50a4-b9f5-e5e3c4c99652/scratchpad/artifact-files/914131ca-ff45-4016-b72f-3860f91c74c9/index.html（mtime 2026-10-23 02:46:08.468796763 +0000）
+# 複製：cp --preserve=mode <tool file> podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/raw/native-readback.html
+$ sha256sum /tmp/claude-0/-home-user-jcv-podcast/bacb9542-bccb-50a4-b9f5-e5e3c4c99652/scratchpad/artifact-files/914131ca-ff45-4016-b72f-3860f91c74c9/index.html podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/raw/native-readback.html /tmp/claude-0/-home-user-jcv-podcast/bacb9542-bccb-50a4-b9f5-e5e3c4c99652/scratchpad/product-walkthrough.html
+ec7441c5b0a61fe45043d2c5b90d966d4a38f8e5771bfc25e642516631e3e80a  /tmp/claude-0/-home-user-jcv-podcast/bacb9542-bccb-50a4-b9f5-e5e3c4c99652/scratchpad/artifact-files/914131ca-ff45-4016-b72f-3860f91c74c9/index.html
+ec7441c5b0a61fe45043d2c5b90d966d4a38f8e5771bfc25e642516631e3e80a  podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/raw/native-readback.html
+65105c2f9968302251041a5b4b6ce8d94787376ef36a3701b4b5b17f0a4b1044  /tmp/claude-0/-home-user-jcv-podcast/bacb9542-bccb-50a4-b9f5-e5e3c4c99652/scratchpad/product-walkthrough.html
+exit=0
+$ wc -c /tmp/claude-0/-home-user-jcv-podcast/bacb9542-bccb-50a4-b9f5-e5e3c4c99652/scratchpad/artifact-files/914131ca-ff45-4016-b72f-3860f91c74c9/index.html podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/raw/native-readback.html /tmp/claude-0/-home-user-jcv-podcast/bacb9542-bccb-50a4-b9f5-e5e3c4c99652/scratchpad/product-walkthrough.html
+ 46128 /tmp/claude-0/-home-user-jcv-podcast/bacb9542-bccb-50a4-b9f5-e5e3c4c99652/scratchpad/artifact-files/914131ca-ff45-4016-b72f-3860f91c74c9/index.html
+ 46128 podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/raw/native-readback.html
+ 45582 /tmp/claude-0/-home-user-jcv-podcast/bacb9542-bccb-50a4-b9f5-e5e3c4c99652/scratchpad/product-walkthrough.html
+137838 total
+exit=0
+$ cmp /tmp/claude-0/-home-user-jcv-podcast/bacb9542-bccb-50a4-b9f5-e5e3c4c99652/scratchpad/artifact-files/914131ca-ff45-4016-b72f-3860f91c74c9/index.html podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/raw/native-readback.html
+exit=0
+$ sh -c tail -c +532 podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/raw/native-readback.html | head -c 45582 | cmp - /tmp/claude-0/-home-user-jcv-podcast/bacb9542-bccb-50a4-b9f5-e5e3c4c99652/scratchpad/product-walkthrough.html
+exit=0
+$ sh -c head -c 531 podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/raw/native-readback.html | cmp - podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/raw/readback-wrapper-prefix.html
+exit=0
+$ sh -c tail -c 15 podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/raw/native-readback.html | cmp - podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/raw/readback-wrapper-suffix.html
+exit=0
+$ sh -c git show b522eaba7ee2ce4fe7d3bfd6d69c0202feb8c2ad:podcast/review/product-walkthrough-2026-10-23/product-walkthrough.html | sha256sum
+65105c2f9968302251041a5b4b6ce8d94787376ef36a3701b4b5b17f0a4b1044  -
+exit=0

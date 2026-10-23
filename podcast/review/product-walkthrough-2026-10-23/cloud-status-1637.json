@@ -1,0 +1,13 @@
+{
+  "at": "2026-10-22T16:39:12.775868+00:00",
+  "session": "session_0129dDTbMcNRnM9sQ94UCmUj",
+  "native": {
+    "id": "cse_0129dDTbMcNRnM9sQ94UCmUj",
+    "worker_status": "running",
+    "environment_kind": "anthropic_cloud",
+    "last_event_at": "2026-10-22T16:39:00.925564Z",
+    "title": "P3 B3/R2 native source"
+  },
+  "configModel": "claude-opus-5-5",
+  "servedModel": "claude-opus-5-5"
+}

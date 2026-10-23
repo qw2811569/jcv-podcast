@@ -1,0 +1,1 @@
+補充最新官方文件：https://code.claude.com/docs/en/artifacts 。原生工具名稱是 Artifact，發布後合法網址也可能是 https://claude.ai/code/artifact/<實際ID>；不必拘泥舊 /artifact/ 形式，請忠實交付實際原生URL。請檢查此Cloud session是否提供 Artifact 工具並用它發布、readback；只寫HTML不算原生發布。保持private、無connectors/downloads/runtime能力，避免不必要權限提示。官方指出 scripted -p 通常預設不啟用Artifacts，此次 -p 僅用於傳送到你現有Cloud session，請回報Cloud內實際工具可用性；不可因此誤認本地HTML是Artifact。請繼續製作及交付。

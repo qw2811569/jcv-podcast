@@ -1,14 +1,20 @@
 {
   "schema": "jcv-native-artifact-receipt/v1",
-  "status": "NOT_PUBLISHED",
-  "detail": "WAITING_NATIVE_PUBLISH_AFTER_FINAL_FIX",
-  "reason": "定點修正後的最終 HTML 已 commit；接著以 Artifact publish 發布並讀回。",
+  "status": "PUBLISHED_PRIVATE",
+  "detail": "NATIVE_PUBLISH_READBACK_AND_ROOT_CORE_COMPARE_PASSED",
+  "reason": "新Claude Cloud工單以正常scratchpad原件發佈成功，沒有permission prompt；Root已獨立核對真工具讀回的完整HTML。舊工單確認原因仍未知，沒有推論網頁必有Allow。",
   "artifact": {
-    "id": null,
-    "url": null,
-    "version": null,
-    "privacy": null,
-    "readbackSha256": null
+    "url": "https://claude.ai/artifact/JwKwfRgV3kDdDZZMWNjYeC",
+    "id": "914131ca-ff45-4016-b72f-3860f91c74c9",
+    "version": 1,
+    "versionId": "1792723564-ca5a",
+    "privacy": "private",
+    "ownership": "owned by you",
+    "readbackSha256": "ec7441c5b0a61fe45043d2c5b90d966d4a38f8e5771bfc25e642516631e3e80a",
+    "readbackBytes": 46128,
+    "coreSha256": "65105c2f9968302251041a5b4b6ce8d94787376ef36a3701b4b5b17f0a4b1044",
+    "coreBytes": 45582,
+    "nativeCapabilities": []
   },
   "intendedPublish": {
     "tool": "Artifact (action publish)",
@@ -18,18 +24,6 @@
     "privacy": "private（預設，不改分享設定）",
     "capabilities": "none（無 connectors、downloads、runtime 能力）",
     "newArtifact": true
-  },
-  "toolAvailabilityInThisCloudSession": {
-    "Artifact": "可用；本 session 已實際呼叫 list、quickstart、read",
-    "list": "成功，49 筆，無同名「成品導覽」artifact",
-    "read": {
-      "url": "https://claude.ai/artifact/PaXFXZa1gVENN8WeiCzkGg",
-      "title": "韭菜之聲｜週三週五 Podcast 製作流程圖",
-      "version": "1790785243-fe95",
-      "privacy": "private",
-      "decision": "內容是 9/30 的靜態流程說明圖，不是成品導覽，不沿用其 ID，也未修改"
-    },
-    "publish": "第一次（source 28e11ac8）停在原生權限請求；最終版即將呼叫"
   },
   "pinnedSource": {
     "head": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
@@ -41,5 +35,60 @@
     "result": "原生權限請求（requires_action）未完成，沒有產生 artifact",
     "evidence": "Root 保存原 requires_action；本 session 在 worker 重啟後沒有該次呼叫的 tool result，因此未產生也不猜 ID／URL",
     "note": "先前 receipt 寫『未呼叫 publish』不精確：第一次 publish 曾提出原生權限請求但未完成"
-  }
+  },
+  "updatedAt": "2026-10-23T02:54:51.818333+00:00",
+  "previousReceipt": {
+    "sourceCommit": "b522eaba7ee2ce4fe7d3bfd6d69c0202feb8c2ad",
+    "path": "podcast/review/product-walkthrough-2026-10-23/native-artifact-receipt.json",
+    "sha256": "8417f2d23e7d412a7e1cb05c995a9242cea61499ea6518280683ca1c8acf0adf",
+    "status": "NOT_PUBLISHED",
+    "preservedByOriginalGitCommit": true
+  },
+  "publication": {
+    "sourceAuthorSession": "session_0129dDTbMcNRnM9sQ94UCmUj",
+    "publisherSession": "session_018JGmaUSTdwc5VDcEZGAmBY",
+    "publisherBranch": "claude/product-walkthrough-artifact-896hgw",
+    "diagnosisCommit": "731fe9b0dbc00ef7574c1338afa12d95effe7a19",
+    "publicationCommit": "b7e381830dfbb385de12fc904199ddb86287c567",
+    "nativeReadbackCommit": "788f3edf701ab706261842def520a32121d2be9f",
+    "sourceCommit": "b522eaba7ee2ce4fe7d3bfd6d69c0202feb8c2ad",
+    "permissionPrompt": false,
+    "permissionsChanged": false,
+    "sharingChanged": false,
+    "nativeToolResults": "native-publish-recovery/raw/native-tool-results.md",
+    "fullReadback": "native-publish-recovery/raw/native-readback.html",
+    "rootAcceptance": "root-native-publication-acceptance.json"
+  },
+  "historicalAuthorSessionTools": {
+    "Artifact": "可用；本 session 已實際呼叫 list、quickstart、read",
+    "list": "成功，49 筆，無同名「成品導覽」artifact",
+    "read": {
+      "url": "https://claude.ai/artifact/PaXFXZa1gVENN8WeiCzkGg",
+      "title": "韭菜之聲｜週三週五 Podcast 製作流程圖",
+      "version": "1790785243-fe95",
+      "privacy": "private",
+      "decision": "內容是 9/30 的靜態流程說明圖，不是成品導覽，不沿用其 ID，也未修改"
+    },
+    "publish": "第一次（source 28e11ac8）停在原生權限請求；最終版即將呼叫"
+  },
+  "toolAvailabilityInThisCloudSession": {
+    "session": "session_018JGmaUSTdwc5VDcEZGAmBY",
+    "Artifact": "native list/quickstart/publish/read completed",
+    "result": "private owned by you Version1; no runtime capabilities declared"
+  },
+  "originalAuthorPending": {
+    "requestId": "ee4b1916-f4c0-46bb-8e89-f37e04db78a5",
+    "status": "SUPERSEDED_ORIGINAL_IDLE_NO_ACTIVE_ACTIONS_AT_READBACK",
+    "sourceSha256": "65105c2f9968302251041a5b4b6ce8d94787376ef36a3701b4b5b17f0a4b1044",
+    "instruction": "Do not approve or republish; use existing JwKwfRgV3kDdDZZMWNjYeC URL",
+    "evidence": "obsolete-publication-cleanup-status.json"
+  },
+  "limitations": {
+    "demoOnly": true,
+    "formalDeployment": false,
+    "nativeViewerBrowserTested": false,
+    "ownerPhoneTested": false,
+    "durableWakeSubscription": "mint_failed; publishing and reading work, not subscribed"
+  },
+  "optionalSessionCleanup": "Send Message permission prompt retained; no interrupt/archive/delete; direct official CLI notices accepted; not required to use published Artifact"
 }

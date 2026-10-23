@@ -1,0 +1,19 @@
+{
+  "at": "2026-10-23T02:43:18.798335+00:00",
+  "previousVersion": "2.1.306",
+  "currentVersion": "2.1.309 (Claude Code)",
+  "nativeUpdater": "claude update",
+  "updateExit": 0,
+  "nativeUpdateOutput": [
+    "Current version: 2.1.306",
+    "Checking for updates to latest version...",
+    "Updating to 2.1.309...",
+    "Successfully updated from 2.1.306 to version 2.1.309"
+  ],
+  "cloudAttachAfterUpgrade": {
+    "exit": 1,
+    "error": "Attaching to an existing cloud session is not enabled for your account."
+  },
+  "noLocalInference": true,
+  "permissionsChanged": false
+}

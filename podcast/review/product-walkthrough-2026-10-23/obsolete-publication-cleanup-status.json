@@ -1,0 +1,40 @@
+{
+  "at": "2026-10-23T02:54:51.818333+00:00",
+  "publication": "COMPLETE_PRIVATE_NATIVE_EXACT_READBACK",
+  "oldPublication": {
+    "requestId": "ee4b1916-f4c0-46bb-8e89-f37e04db78a5",
+    "supersededBy": "https://claude.ai/artifact/JwKwfRgV3kDdDZZMWNjYeC",
+    "workerAtReadback": "idle",
+    "activeActionsAtReadback": 0,
+    "postTurnSummary": {
+      "description": "",
+      "is_noteworthy": false,
+      "needs_action": "grant Artifact publish permission for request ee4b1916-f4c0-46bb-8e89-f37e04db78a5",
+      "recent_action": "",
+      "status_category": "need_input",
+      "status_detail": "Artifact publish stuck on permission ee4b1916; agent halted",
+      "title": ""
+    },
+    "limits": "idle and empty active action list observed; old summary still says permission needed; not a native cancel-tool receipt"
+  },
+  "optionalCleanup": {
+    "status": "NATIVE_CONTROL_INTERFACE_UNAVAILABLE",
+    "publisherWorker": "requires_action",
+    "tool": "mcp__claude-code-remote__send_message",
+    "requestId": "28ffd825-f152-47a7-b85a-55342f49d4dd",
+    "toolMessageSent": false,
+    "interruptSessionExecuted": false,
+    "archiveOrDeleteExecuted": false,
+    "rootFallback": "official CLI message accepted by original and publisher sessions; acceptance is delivery ACK, not proof that agents processed it",
+    "authorNotification": "publication-complete-author-notice-dispatch.json",
+    "publisherNotification": "publication-complete-publisher-notice-dispatch.json"
+  },
+  "noFurtherPublicationRetries": true,
+  "noOwnerActionRequiredForPublishedPage": true,
+  "permissionPolicyChanged": false,
+  "evidence": [
+    "completed-publication-original-session-status.json",
+    "completed-publication-publisher-session-status.json"
+  ],
+  "boundary": "This optional session-control cleanup is not Artifact publication or P3 engineering acceptance."
+}

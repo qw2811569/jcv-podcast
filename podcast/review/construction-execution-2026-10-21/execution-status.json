@@ -335,7 +335,7 @@
     "receipt": "resume-20261021/root-acceptance-final.json"
   },
   "latestContinuation": {
-    "at": "2026-10-22T17:12:40.713313+00:00",
+    "at": "2026-10-23T02:54:51.818333+00:00",
     "status": "r2-b1b2-20261022/active-state.json",
     "report": "completion-report.md",
     "sourceHead": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
@@ -352,7 +352,7 @@
     "CIreceipt": "r2-b1b2-20261022/CI-sixth-native-consumer/final-ci-acceptance.json",
     "stagingReceipt": "r2-b1b2-20261022/native-stage-sixth-20261023/preflight-complete.json",
     "stagingHandoff": "r2-b1b2-20261022/native-stage-sixth-20261023/native-install-handoff.md",
-    "demo": "b522/HTML65105 source accepted; nativeArtifact publish awaiting UI Allow"
+    "demo": "Native private Artifact complete: https://claude.ai/artifact/JwKwfRgV3kDdDZZMWNjYeC Version1; actual native readback core45582/SHA65105 Root exact. Optional stale-session control is unavailable and retained honestly; page usable."
   },
   "historicalContinuation_20261021T1635": {
     "at": "2026-10-21T16:35:43.584533+00:00",

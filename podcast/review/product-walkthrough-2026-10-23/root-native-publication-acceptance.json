@@ -1,0 +1,131 @@
+{
+  "at": "2026-10-23T02:50:05.152301+00:00",
+  "status": "ACCEPT_NATIVE_PRIVATE_ARTIFACT_EXACT_READBACK",
+  "artifact": {
+    "url": "https://claude.ai/artifact/JwKwfRgV3kDdDZZMWNjYeC",
+    "id": "914131ca-ff45-4016-b72f-3860f91c74c9",
+    "version": 1,
+    "versionId": "1792723564-ca5a",
+    "privacy": "private",
+    "ownership": "owned by you"
+  },
+  "source": {
+    "commit": "b522eaba7ee2ce4fe7d3bfd6d69c0202feb8c2ad",
+    "bytes": 45582,
+    "sha256": "65105c2f9968302251041a5b4b6ce8d94787376ef36a3701b4b5b17f0a4b1044"
+  },
+  "nativeReadback": {
+    "cloudCommit": "788f3edf701ab706261842def520a32121d2be9f",
+    "path": "podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/raw/native-readback.html",
+    "bytes": 46128,
+    "sha256": "ec7441c5b0a61fe45043d2c5b90d966d4a38f8e5771bfc25e642516631e3e80a",
+    "coreOffset": 531,
+    "coreBytes": 45582,
+    "coreSha256": "65105c2f9968302251041a5b4b6ce8d94787376ef36a3701b4b5b17f0a4b1044",
+    "exactCoreMatch": true,
+    "occurrences": 1,
+    "prefixBytes": 531,
+    "suffixBytes": 15
+  },
+  "retrievedFiles": [
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/artifact-receipt.md",
+      "gitBlob": "f40e548f82b9045ca1ee54e85bd692d2ce9f3b03",
+      "bytes": 1726,
+      "sha256": "ad563db922f514fb6d41cf378ea8a62e207e486046e6f442e2ca2fcc3b29c934"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/diagnosis-before-publish.md",
+      "gitBlob": "3c43cf5fa14f3602aa991708271b5a86949bd2b9",
+      "bytes": 1917,
+      "sha256": "26c03ee8ddfd14c50395c028e779346fd42e6c648ae1cf6575df5ea9e625aaed"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/raw/artifact-publish-readback.md",
+      "gitBlob": "ed3001a89cbedf0fd32eb01cbddf29c96d769f25",
+      "bytes": 2385,
+      "sha256": "c396bbd0c109be02f1a376a18fcb67f21cc495d6448acaad5ffde8950f59b5c3"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/raw/artifact-tool-pre-publish.md",
+      "gitBlob": "18f663c6fdbfbb8f14d8292aa0d5856646160c97",
+      "bytes": 3153,
+      "sha256": "cf816e9c96cb49f7ea2f9c498670c768c57592fbd41a1e7185440a9440dc9721"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/raw/compare-commands.txt",
+      "gitBlob": "6ec119ee2acc777a6a3819b36e599be2f1116940",
+      "bytes": 3370,
+      "sha256": "4ae1af7de3ee4ab0f11785f90f9e4c26cb7f9de89ee90e1219575adc50ff34a8"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/raw/native-readback.html",
+      "gitBlob": "9058d30bab5228f89a94ce0ccbefaa556743dfaf",
+      "bytes": 46128,
+      "sha256": "ec7441c5b0a61fe45043d2c5b90d966d4a38f8e5771bfc25e642516631e3e80a"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/raw/native-tool-results.md",
+      "gitBlob": "a9c70fe30b7ee02e6b1707d2f83e4fb02cfee6c2",
+      "bytes": 5582,
+      "sha256": "fa010c172875f67cec59e2c2fe78b963b2f4645a5637cb4e41032dbe60e4d9a9"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/raw/readback-wrapper-prefix.html",
+      "gitBlob": "ad09a3cf62c633c191212f61066da51b24dad8fb",
+      "bytes": 531,
+      "sha256": "bdfa9db9d7c9b0e44f73f2df956c17310614a07299c21c98edcbe1ea3092adb2"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/raw/readback-wrapper-suffix.html",
+      "gitBlob": "c20b863dce6b2ae114190b6945cd0d28c9e06d5e",
+      "bytes": 15,
+      "sha256": "75927c062dd5e067be29e56d121e356bfe76692a2ea6a640fa77db2320118b8e"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/raw/source-extract.txt",
+      "gitBlob": "7bb029ee000a631c67946def3d60a75f84733448",
+      "bytes": 839,
+      "sha256": "a75860420b8039c7e51d0f58a667b7446186d81a409dd16c95476f800ca1ccaa"
+    }
+  ],
+  "frozenEngineeringSource": {
+    "head": "ee1f967dab3a0c369d6616fac52178a30d437eaf",
+    "sixFilesExact": [
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_entry.py",
+        "sha256": "001ab9274bd9900d328248c604b2411f8762edae93888b2f7d5790aad593369a"
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_adapter.py",
+        "sha256": "ce844b95c67a3dd2840115038edfd137d35847930c52b43393dee63c370374e6"
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_capture.py",
+        "sha256": "f6916b61ea18279d1247f5624cc1c0325f46f49eb92439cc9ac703994535f47d"
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_trust.py",
+        "sha256": "daaf57be80b595b293b4875fbdc55dc84367304935a948fc94c9aadc0daea6c9"
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_transaction.py",
+        "sha256": "9c4e919e15cbd090ac022a073c6702f6e9a9bcc9bf72e95372d57059869c935e"
+      },
+      {
+        "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022/scripts/friday-operator/native_systemd.py",
+        "sha256": "20e345f351c9377eb5d4cfdbbfcf18de4963292d6fe09c96d9f988431fc21c89"
+      }
+    ]
+  },
+  "mainHeadUnchanged": true,
+  "mainIndexUnchanged": true,
+  "nativePublicationEvidence": "Full publish and file-save read tool results; privacy header excerpt; actual native HTML independently compared by Root; fresh native Cloud session completion readback",
+  "nativeViewerBrowserTested": false,
+  "ownerPhoneTested": false,
+  "formalDeployed": false,
+  "demoOnly": true,
+  "policyChanged": false,
+  "obsoleteAuthorRequest": "Superseded, original now idle/activeActions=[]; old post-turn summary retained. Optional publisher Send Message request remains unapproved. No native cancel/interrupt/archive/delete executed.",
+  "sessionCleanupStatus": "obsolete-publication-cleanup-status.json"
+}

@@ -1,0 +1,30 @@
+{
+  "commit": "d7523fa38456579a91d41b73dc2ba16dfccfd254",
+  "files": [
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/raw/local-browser-check/desktop1280-dark.png",
+      "bytes": 133975,
+      "sha256": "59ae1cc97566287db1e01c9c859fd13e0cc935f013c9209cee005fbe7c6c1ce9"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/raw/local-browser-check/phone390-light.png",
+      "bytes": 86771,
+      "sha256": "fb127572dae866ed0d25893d58e662380f34662c5c6c68dd596301c52e4d0c7b"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/raw/local-browser-check/run.js",
+      "bytes": 5445,
+      "sha256": "d483c7cebaa1acd1de4c0479aaffd6e9fd2f024d04bfc392be9c862674c79114"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/raw/local-browser-check/run.log",
+      "bytes": 6802,
+      "sha256": "afdb53821c8218d42e071f14f5eaddfd9d2202bc0eb4d8c3015b68d23f659d18"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/raw/local-browser-check/tested-wrapped-page.sha256",
+      "bytes": 65,
+      "sha256": "4849eb7653bc01efc1413268d870a4720bec76489900dfca26c126bd5e2d9bfe"
+    }
+  ]
+}

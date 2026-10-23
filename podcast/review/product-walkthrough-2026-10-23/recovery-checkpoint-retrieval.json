@@ -1,0 +1,27 @@
+{
+  "at": "2026-10-23T02:46:50.574717+00:00",
+  "checkpoint": "731fe9b0dbc00ef7574c1338afa12d95effe7a19",
+  "files": [
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/diagnosis-before-publish.md",
+      "gitBlob": "3c43cf5fa14f3602aa991708271b5a86949bd2b9",
+      "bytes": 1917,
+      "sha256": "26c03ee8ddfd14c50395c028e779346fd42e6c648ae1cf6575df5ea9e625aaed"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/raw/artifact-tool-pre-publish.md",
+      "gitBlob": "18f663c6fdbfbb8f14d8292aa0d5856646160c97",
+      "bytes": 3153,
+      "sha256": "cf816e9c96cb49f7ea2f9c498670c768c57592fbd41a1e7185440a9440dc9721"
+    },
+    {
+      "path": "podcast/review/product-walkthrough-2026-10-23/native-publish-recovery/raw/source-extract.txt",
+      "gitBlob": "7bb029ee000a631c67946def3d60a75f84733448",
+      "bytes": 839,
+      "sha256": "a75860420b8039c7e51d0f58a667b7446186d81a409dd16c95476f800ca1ccaa"
+    }
+  ],
+  "readAllThreeCheckpointFiles": true,
+  "limits": "tool-pre-publish file is Claude-authored excerpt/summary, not a full native transcript; final native publication not yet evidenced",
+  "sourceSha256": "65105c2f9968302251041a5b4b6ce8d94787376ef36a3701b4b5b17f0a4b1044"
+}
