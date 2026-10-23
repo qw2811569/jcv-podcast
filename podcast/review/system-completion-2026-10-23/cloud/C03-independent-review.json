@@ -1,0 +1,864 @@
+{
+  "schema_version": "c03-independent-review/v1",
+  "reviewer": "Codex cloud_dispatch; not C03 author",
+  "started_at": "2026-10-23T05:34:15.575238+00:00",
+  "completed_at": "2026-10-23T05:34:17.010609+00:00",
+  "integration_tree": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+  "maximum_probe_groups": 2,
+  "source_before": [
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "bytes": 148281,
+      "sha256": "b96e2042b0ad7e1df0ef2226d9233b7bf8ca26119637b9efd450ac716c9f66aa"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.test.mjs",
+      "bytes": 244490,
+      "sha256": "85d7c82e5506976b0fd11ba7ec16532c9eb14e52c234d06bf709c9967db1ac91"
+    },
+    {
+      "path": "podcast/tools/collect-research-news.mjs",
+      "bytes": 26215,
+      "sha256": "275db2806ec69d9407d19f270599e4b70de7b22c57aaa5d026d4216c691d7a1b"
+    },
+    {
+      "path": "podcast/tools/lib/research-news-sources.mjs",
+      "bytes": 8369,
+      "sha256": "0b5ffd30c51f7e75b5d9b7c28294a51282510b449ddb31de49d827ac5162fe9a"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "bytes": 21356,
+      "sha256": "6fefd04c9e29419e343c6d61205294778046cb2ae5bc075dc0442831986c9c67"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-author-context.mjs",
+      "bytes": 13309,
+      "sha256": "29d7e14a8b91cb381dc12f7b9a9a1011d3163ebc5591c99fab15e9468db1eda3"
+    }
+  ],
+  "source_after": [
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "bytes": 148281,
+      "sha256": "b96e2042b0ad7e1df0ef2226d9233b7bf8ca26119637b9efd450ac716c9f66aa"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.test.mjs",
+      "bytes": 244490,
+      "sha256": "85d7c82e5506976b0fd11ba7ec16532c9eb14e52c234d06bf709c9967db1ac91"
+    },
+    {
+      "path": "podcast/tools/collect-research-news.mjs",
+      "bytes": 26215,
+      "sha256": "275db2806ec69d9407d19f270599e4b70de7b22c57aaa5d026d4216c691d7a1b"
+    },
+    {
+      "path": "podcast/tools/lib/research-news-sources.mjs",
+      "bytes": 8369,
+      "sha256": "0b5ffd30c51f7e75b5d9b7c28294a51282510b449ddb31de49d827ac5162fe9a"
+    },
+    {
+      "path": "podcast/tools/prepare-cowork-materials.mjs",
+      "bytes": 21356,
+      "sha256": "6fefd04c9e29419e343c6d61205294778046cb2ae5bc075dc0442831986c9c67"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-author-context.mjs",
+      "bytes": 13309,
+      "sha256": "29d7e14a8b91cb381dc12f7b9a9a1011d3163ebc5591c99fab15e9468db1eda3"
+    }
+  ],
+  "source_unchanged": true,
+  "argv": [
+    "node",
+    "--input-type=module"
+  ],
+  "exit": 1,
+  "stdout": "C03_INDEPENDENT_RESULT {\"reused_completed_N1\":true,\"fixture_method\":\"Author fixture constructors loaded in-memory with test registrations disabled; reviewer constructs independent pins/mutations. Production modules unmodified.\",\"fixture_source_sha256\":\"85d7c82e5506976b0fd11ba7ec16532c9eb14e52c234d06bf709c9967db1ac91\",\"groups\":[{\"id\":\"N1\",\"description\":\"Untouched raw; event title/date/stock/valid alternate source ref tampering through true buildCoworkBrief and authorContext\",\"cases\":[{\"id\":\"title\",\"expected\":\"reject\",\"rejected\":false,\"raw_before\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"builder_accepted\":true,\"author_accepted\":true,\"projected_event\":{\"event_candidate_id\":\"finmind_2330_4ad51ab27eadcc61\",\"source_type\":\"finmind_news_media_claim\",\"publisher_or_dataset\":\"N1 media A\",\"stock_id\":\"2330\",\"title\":\"INVENTED: company officially confirms guaranteed profit\",\"description\":\"independent original\",\"canonical_url\":\"https://example.com/n1-2330\",\"url_variants\":[\"https://example.com/n1-2330\"],\"publication_date_raw\":\"2026-09-09\",\"publication_date_parsed\":\"2026-09-09\",\"event_date_or_null\":null,\"retrieved_at\":\"2026-09-09T06:00:00Z\",\"raw_ref\":{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\",\"bytes\":297},\"provenance\":\"FinMind TaiwanStockNews media claim; not company-official confirmation\",\"degraded\":false,\"evidence_independence\":\"unknown_unverified\",\"claim_status\":\"unverified\"},\"raw_after\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"raw_unchanged\":true,\"pass\":false},{\"id\":\"date\",\"expected\":\"reject\",\"rejected\":false,\"raw_before\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"builder_accepted\":true,\"author_accepted\":true,\"projected_event\":{\"event_candidate_id\":\"finmind_2330_4ad51ab27eadcc61\",\"source_type\":\"finmind_news_media_claim\",\"publisher_or_dataset\":\"N1 media A\",\"stock_id\":\"2330\",\"title\":\"N1 original 2330 media claim\",\"description\":\"independent original\",\"canonical_url\":\"https://example.com/n1-2330\",\"url_variants\":[\"https://example.com/n1-2330\"],\"publication_date_raw\":\"2099-12-31\",\"publication_date_parsed\":\"2099-12-31\",\"event_date_or_null\":\"2099-12-31\",\"retrieved_at\":\"2026-09-09T06:00:00Z\",\"raw_ref\":{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\",\"bytes\":297},\"provenance\":\"FinMind TaiwanStockNews media claim; not company-official confirmation\",\"degraded\":false,\"evidence_independence\":\"unknown_unverified\",\"claim_status\":\"unverified\"},\"raw_after\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"raw_unchanged\":true,\"pass\":false},{\"id\":\"stock\",\"expected\":\"reject\",\"rejected\":false,\"raw_before\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"builder_accepted\":true,\"author_accepted\":true,\"projected_event\":{\"event_candidate_id\":\"finmind_2330_4ad51ab27eadcc61\",\"source_type\":\"finmind_news_media_claim\",\"publisher_or_dataset\":\"N1 media A\",\"stock_id\":\"9999\",\"title\":\"N1 original 2330 media claim\",\"description\":\"independent original\",\"canonical_url\":\"https://example.com/n1-2330\",\"url_variants\":[\"https://example.com/n1-2330\"],\"publication_date_raw\":\"2026-09-09\",\"publication_date_parsed\":\"2026-09-09\",\"event_date_or_null\":null,\"retrieved_at\":\"2026-09-09T06:00:00Z\",\"raw_ref\":{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\",\"bytes\":297},\"provenance\":\"FinMind TaiwanStockNews media claim; not company-official confirmation\",\"degraded\":false,\"evidence_independence\":\"unknown_unverified\",\"claim_status\":\"unverified\"},\"raw_after\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"raw_unchanged\":true,\"pass\":false},{\"id\":\"valid_alternate_source_ref\",\"expected\":\"reject\",\"rejected\":false,\"raw_before\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"builder_accepted\":true,\"author_accepted\":true,\"projected_event\":{\"event_candidate_id\":\"finmind_2330_4ad51ab27eadcc61\",\"source_type\":\"finmind_news_media_claim\",\"publisher_or_dataset\":\"N1 media A\",\"stock_id\":\"2330\",\"title\":\"N1 original 2330 media claim\",\"description\":\"independent original\",\"canonical_url\":\"https://example.com/n1-2330\",\"url_variants\":[\"https://example.com/n1-2330\"],\"publication_date_raw\":\"2026-09-09\",\"publication_date_parsed\":\"2026-09-09\",\"event_date_or_null\":null,\"retrieved_at\":\"2026-09-09T06:00:00Z\",\"raw_ref\":{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\",\"bytes\":288},\"provenance\":\"FinMind TaiwanStockNews media claim; not company-official confirmation\",\"degraded\":false,\"evidence_independence\":\"unknown_unverified\",\"claim_status\":\"unverified\"},\"raw_after\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"raw_unchanged\":true,\"pass\":false},{\"id\":\"invalid_ref_hash_control\",\"expected\":\"reject\",\"rejected\":true,\"raw_before\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"error\":\"SUPPLEMENTAL_ROW_MISSING_RAW\",\"raw_after\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"raw_unchanged\":true,\"pass\":true}],\"baseline\":{\"accepted\":true,\"event_count\":2,\"upstream_requests\":0,\"all_raw_in_brief\":true},\"pass\":false},{\"id\":\"N2\",\"description\":\"Configured required failure, actual CLI supply and missing-registry stub-governor guard\",\"cases\":[{\"id\":\"required_missing_pin_true_prepare_pipeline\",\"producer_complete\":false,\"producer_gaps\":[{\"source_type\":\"finmind_news_media_claim\",\"stock_id\":\"2317\",\"reason\":\"PIN_MISSING\",\"required\":true},{\"source_type\":\"finmind_news_media_claim\",\"stock_id\":\"3037\",\"reason\":\"PIN_MISSING\",\"required\":true},{\"source_type\":\"finmind_news_media_claim\",\"stock_id\":\"6669\",\"reason\":\"PIN_MISSING\",\"required\":true}],\"consumer_error\":\"research_news context 越出本集已綁研究範圍\",\"upstream_requests\":0,\"financial_io_stub_calls\":1,\"real_news_calls\":1,\"pass\":false},{\"id\":\"required_missing_direct_collector_consumer_control\",\"producer_complete\":false,\"producer_gaps\":[{\"source_type\":\"finmind_news_media_claim\",\"stock_id\":\"2330\",\"reason\":\"PIN_MISSING\",\"required\":true},{\"source_type\":\"finmind_news_media_claim\",\"stock_id\":\"2454\",\"reason\":\"PIN_MISSING\",\"required\":true}],\"consumer_complete\":false,\"consumer_gaps\":[{\"source_type\":\"finmind_news_media_claim\",\"stock_id\":\"2330\",\"reason\":\"PIN_MISSING\",\"required\":true},{\"source_type\":\"finmind_news_media_claim\",\"stock_id\":\"2454\",\"reason\":\"PIN_MISSING\",\"required\":true}],\"pass\":true},{\"id\":\"legitimate_empty_pins_control\",\"producer_complete\":true,\"consumer_complete\":true,\"event_count\":0,\"gaps\":[],\"pass\":true},{\"id\":\"actual_cli_supplemental_flag\",\"argv\":[\"/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/prepare-cowork-materials.mjs\",\"--episode\",\"ep53\",\"--podcast-dir\",\"ISOLATED_FIXTURE\",\"--write\",\"--supplemental-news\",\"source-manifest.json\"],\"exit\":1,\"stdout\":\"\",\"stderr\":\"COWORK_MATERIALS_BLOCKED 未知參數 --supplemental-news\\n\",\"available\":false,\"pass\":true,\"meaning\":\"Unknown flag safely rejected; this is not an exposed supplemental configuration entry.\"},{\"id\":\"actual_cli_default_pipeline\",\"argv\":[\"/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/prepare-cowork-materials.mjs\",\"--episode\",\"ep53\",\"--podcast-dir\",\"ISOLATED_FIXTURE\",\"--write\"],\"exit\":0,\"stdout\":\"COWORK_MATERIALS_COLLECTED ep53 candidates=3 path=isolated-financial-io-stub\\nFINANCIAL_COVERAGE unknown；缺少候選覆蓋資料，未宣稱財務完整。\\nNEWS_DISCOVERY articles=1 gaps=0 path=ep53/editorial-intake-sources/research/research-news.json; RSS 僅為研究線索，完整觀點由研究者補讀原文\\n本集機械課綱的同層席位與本週估值範圍、持倉揭露與追蹤池的聯集；這是研究原料，教學順序與持倉身分都不當作買進訊號，也不改寫正式選股池。\\n\",\"stderr\":\"\",\"supplemental_request_receipt\":null,\"supplemental_sources\":[],\"gaps\":[],\"complete\":true,\"pass\":true,\"meaning\":\"Actual main CLI has null supplementalNews; unrelated financial I/O stubbed; only local RSS responses.\"},{\"id\":\"missing_registry_governor_guard\",\"registry_exists\":false,\"injected_fixture_clock\":\"2026-10-26T01:00:00Z\",\"stub_governor_query_calls\":[{\"dataset\":\"news\",\"code\":\"2330\"}],\"declared_upstream_requests\":1,\"actual_external_finmind_requests\":0,\"producer_complete\":false,\"producer_gaps\":[{\"source_url\":\"https://feeds.feedburner.com/rsscna/finance\",\"publisher\":\"中央社\",\"reason\":\"NO_ELIGIBLE_ARTICLES_IN_WINDOW\"},{\"source_type\":\"finmind_news_media_claim\",\"stock_id\":\"2330\",\"reason\":\"RAW_RESPONSE_BYTES_UNAVAILABLE\",\"required\":true}],\"expected_stub_calls\":0,\"pass\":false,\"meaning\":\"Local fake module only; no external P1 import or real query. A Monday fixture isolates missing registry from the Friday guard.\"}],\"behavior_checks_pass\":false,\"runtime_supplemental_supply_available\":false,\"pass\":false,\"gap\":\"JS configured missing pins propagate correctly; main CLI only forwards podcastRoot/episodeArg/replay. Missing registry guard and raw unavailable behavior remain separately demonstrated.\"}],\"network_events\":[{\"pid\":1237061,\"kind\":\"unrelated_financial_module_stub\",\"target\":\"file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/collect-candidate-financials.mjs\"},{\"pid\":1237061,\"kind\":\"rss_stub\",\"target\":\"https://feeds.feedburner.com/rsscna/finance\"},{\"pid\":1237061,\"kind\":\"rss_stub\",\"target\":\"https://money.udn.com/rssfeed/news/1001/5591\"}],\"blocked_external_attempts\":0,\"external_requests_sent\":0,\"finmind_requests_sent\":0,\"group_count\":2,\"overall_pass\":false}\n",
+  "stderr": "",
+  "probe_source": "\nimport fs from 'node:fs';\nimport path from 'node:path';\nimport os from 'node:os';\nimport crypto from 'node:crypto';\nimport {pathToFileURL} from 'node:url';\nimport {spawnSync} from 'node:child_process';\nconst root=process.cwd(), tools=path.join(root,'podcast/tools');\nconst sha=b=>crypto.createHash('sha256').update(b).digest('hex');\nconst scratch=fs.mkdtempSync(path.join(os.tmpdir(),'c03-independent-review-'));\nconst networkLog=path.join(scratch,'network.jsonl');\nconst rss='<rss><channel><item><title>N1 RSS baseline</title><link>https://example.com/n1-rss</link><pubDate>Wed, 09 Sep 2026 05:00:00 GMT</pubDate><description>independent fixture RSS claim</description></item></channel></rss>';\nconst feed='https://feeds.feedburner.com/rsscna/finance';\nconst financialURL=pathToFileURL(path.join(tools,'collect-candidate-financials.mjs')).href;\nconst guardSource=[\n\"import fs from 'node:fs';import http from 'node:http';import https from 'node:https';import net from 'node:net';import {registerHooks} from 'node:module';\",\n\"const record=(kind,target)=>fs.appendFileSync(process.env.C03_REVIEW_NET_LOG,JSON.stringify({pid:process.pid,kind,target:String(target)})+'\\\\n');\",\n\"const denied=(kind)=>(...args)=>{record(kind,args[0]);throw Error('C03_REVIEW_NETWORK_FORBIDDEN')};\",\n\"globalThis.fetch=async(input)=>{const url=String(input?.url??input);if(\"+JSON.stringify([feed,'https://money.udn.com/rssfeed/news/1001/5591'])+\".includes(url)){record('rss_stub',url);return new Response(\"+JSON.stringify(rss)+\",{status:200,headers:{'content-type':'application/rss+xml'}})}record('blocked_fetch',url);throw Error('C03_REVIEW_NETWORK_FORBIDDEN')};\",\n\"http.request=denied('blocked_http');http.get=denied('blocked_http_get');https.request=denied('blocked_https');https.get=denied('blocked_https_get');net.connect=denied('blocked_net');net.createConnection=denied('blocked_net_create');net.Socket.prototype.connect=denied('blocked_socket');\",\n\"registerHooks({resolve(specifier,context,nextResolve){if(specifier.startsWith('ajv/'))return nextResolve('file:///home/chenkuichen/app/jcv-podcast/node_modules/'+specifier,context);return nextResolve(specifier,context)},load(url,context,nextLoad){if(url===\"+JSON.stringify(financialURL)+\"){record('unrelated_financial_module_stub',url);return{format:'module',shortCircuit:true,source:\\\"export async function collectCandidateFinancials(){return {manifest:{candidates:[],cache:{hit:false}},manifestPath:'isolated-financial-io-stub'}}\\\"}}return nextLoad(url,context)}});\"\n].join('\\n');\nconst guardURL='data:text/javascript;base64,'+Buffer.from(guardSource).toString('base64');\nprocess.env.C03_REVIEW_NET_LOG=networkLog;\nprocess.env.NODE_OPTIONS=[process.env.NODE_OPTIONS??'','--import='+guardURL].filter(Boolean).join(' ');\nawait import(guardURL);\nlet fixtureSource=fs.readFileSync(path.join(tools,'build-cowork-brief.test.mjs'),'utf8');\nconst fixtureSourceSha=sha(Buffer.from(fixtureSource));\nfixtureSource=fixtureSource.replace(\"import test from 'node:test'\",\"const test = Object.assign(() => {}, {skip:()=>{},todo:()=>{}})\");\nfixtureSource=fixtureSource.replace(/from\\s+(['\"])(\\.\\.?\\/[^'\"]+)\\1/gu,(_,q,rel)=>'from '+q+pathToFileURL(path.resolve(tools,rel)).href+q);\nfixtureSource=fixtureSource.replace(/import\\(\\s*(['\"])(\\.\\.?\\/[^'\"]+)\\1\\s*\\)/gu,(_,q,rel)=>'import('+q+pathToFileURL(path.resolve(tools,rel)).href+q+')');\nfixtureSource=fixtureSource.replaceAll('import.meta.dirname',JSON.stringify(tools));\nfixtureSource+='\\nexport {makeCodeFirstWedFixture};\\n';\nconst {makeCodeFirstWedFixture}=await import('data:text/javascript;base64,'+Buffer.from(fixtureSource).toString('base64'));\nconst {collectResearchNews}=await import(pathToFileURL(path.join(tools,'collect-research-news.mjs')));\nconst {prepareCoworkMaterials}=await import(pathToFileURL(path.join(tools,'prepare-cowork-materials.mjs')));\nconst {buildCoworkBrief,writeCoworkBrief}=await import(pathToFileURL(path.join(tools,'build-cowork-brief.mjs')));\nconst {authorContext}=await import(pathToFileURL(path.join(tools,'lib/podcast-author-context.mjs')));\nconst cleanups=[],t={after:fn=>cleanups.push(fn)};\nconst results={reused_completed_N1:true,fixture_method:'Author fixture constructors loaded in-memory with test registrations disabled; reviewer constructs independent pins/mutations. Production modules unmodified.',fixture_source_sha256:fixtureSourceSha,groups:[]};\nconst net=()=>fs.existsSync(networkLog)?fs.readFileSync(networkLog,'utf8').trim().split('\\n').filter(Boolean).map(x=>JSON.parse(x)):[];\nconst makeFixture=()=>{const f=makeCodeFirstWedFixture(t);fs.writeFileSync(path.join(f.root,'holdings-disclosure-ledger.json'),JSON.stringify({states:['持倉','已下車'],events:[{code:'3037',state:'已下車',effective_date:'2026-09-01',episode:'EP51',source:'isolated-independent-review-fixture-only'}]}));return f;};\nconst newsPath=f=>path.join(f.root,f.episodeArg,'editorial-intake-sources/research/research-news.json');\nfunction pin(f,code,rows){\n const payload=Buffer.from(JSON.stringify({dataset:'TaiwanStockNews',code,start_date:'2026-08-27',end_date:'2026-09-09',retrieved_at:'2026-09-09T06:00:00Z',rows}));\n const digest=sha(payload),relative='data/raw/'+digest+'.json';fs.mkdirSync(path.join(f.root,'data/raw'),{recursive:true});fs.writeFileSync(path.join(f.root,relative),payload);\n return{source_type:'finmind_news_pin',code,path:relative,sha256:digest,bytes:payload.length};\n}\nfunction consume(f){\n const brief=buildCoworkBrief({podcastDir:f.root,episodeArg:f.episodeArg,phase:'research'});writeCoworkBrief({podcastDir:f.root,brief});\n return{brief,context:authorContext(f.root,f.episodeArg,'research')};\n}\nasync function collect(f,refs){\n return collectResearchNews({podcastRoot:f.root,episodeArg:f.episodeArg,asOfDate:'2026-09-09',stockIds:['2330','2454'],fetchedAt:'2026-09-09T07:00:00Z',sources:[{url:feed,publisher:'中央社',kind:'original_article'}],fetchImpl:async()=>new Response(rss),supplemental:{mode:'pin-only',requestBudget:0,sourceRefs:refs}});\n}\ntry{\n results.groups.push({\"id\":\"N1\",\"description\":\"Untouched raw; event title/date/stock/valid alternate source ref tampering through true buildCoworkBrief and authorContext\",\"cases\":[{\"id\":\"title\",\"expected\":\"reject\",\"rejected\":false,\"raw_before\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"builder_accepted\":true,\"author_accepted\":true,\"projected_event\":{\"event_candidate_id\":\"finmind_2330_4ad51ab27eadcc61\",\"source_type\":\"finmind_news_media_claim\",\"publisher_or_dataset\":\"N1 media A\",\"stock_id\":\"2330\",\"title\":\"INVENTED: company officially confirms guaranteed profit\",\"description\":\"independent original\",\"canonical_url\":\"https://example.com/n1-2330\",\"url_variants\":[\"https://example.com/n1-2330\"],\"publication_date_raw\":\"2026-09-09\",\"publication_date_parsed\":\"2026-09-09\",\"event_date_or_null\":null,\"retrieved_at\":\"2026-09-09T06:00:00Z\",\"raw_ref\":{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\",\"bytes\":297},\"provenance\":\"FinMind TaiwanStockNews media claim; not company-official confirmation\",\"degraded\":false,\"evidence_independence\":\"unknown_unverified\",\"claim_status\":\"unverified\"},\"raw_after\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"raw_unchanged\":true,\"pass\":false},{\"id\":\"date\",\"expected\":\"reject\",\"rejected\":false,\"raw_before\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"builder_accepted\":true,\"author_accepted\":true,\"projected_event\":{\"event_candidate_id\":\"finmind_2330_4ad51ab27eadcc61\",\"source_type\":\"finmind_news_media_claim\",\"publisher_or_dataset\":\"N1 media A\",\"stock_id\":\"2330\",\"title\":\"N1 original 2330 media claim\",\"description\":\"independent original\",\"canonical_url\":\"https://example.com/n1-2330\",\"url_variants\":[\"https://example.com/n1-2330\"],\"publication_date_raw\":\"2099-12-31\",\"publication_date_parsed\":\"2099-12-31\",\"event_date_or_null\":\"2099-12-31\",\"retrieved_at\":\"2026-09-09T06:00:00Z\",\"raw_ref\":{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\",\"bytes\":297},\"provenance\":\"FinMind TaiwanStockNews media claim; not company-official confirmation\",\"degraded\":false,\"evidence_independence\":\"unknown_unverified\",\"claim_status\":\"unverified\"},\"raw_after\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"raw_unchanged\":true,\"pass\":false},{\"id\":\"stock\",\"expected\":\"reject\",\"rejected\":false,\"raw_before\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"builder_accepted\":true,\"author_accepted\":true,\"projected_event\":{\"event_candidate_id\":\"finmind_2330_4ad51ab27eadcc61\",\"source_type\":\"finmind_news_media_claim\",\"publisher_or_dataset\":\"N1 media A\",\"stock_id\":\"9999\",\"title\":\"N1 original 2330 media claim\",\"description\":\"independent original\",\"canonical_url\":\"https://example.com/n1-2330\",\"url_variants\":[\"https://example.com/n1-2330\"],\"publication_date_raw\":\"2026-09-09\",\"publication_date_parsed\":\"2026-09-09\",\"event_date_or_null\":null,\"retrieved_at\":\"2026-09-09T06:00:00Z\",\"raw_ref\":{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\",\"bytes\":297},\"provenance\":\"FinMind TaiwanStockNews media claim; not company-official confirmation\",\"degraded\":false,\"evidence_independence\":\"unknown_unverified\",\"claim_status\":\"unverified\"},\"raw_after\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"raw_unchanged\":true,\"pass\":false},{\"id\":\"valid_alternate_source_ref\",\"expected\":\"reject\",\"rejected\":false,\"raw_before\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"builder_accepted\":true,\"author_accepted\":true,\"projected_event\":{\"event_candidate_id\":\"finmind_2330_4ad51ab27eadcc61\",\"source_type\":\"finmind_news_media_claim\",\"publisher_or_dataset\":\"N1 media A\",\"stock_id\":\"2330\",\"title\":\"N1 original 2330 media claim\",\"description\":\"independent original\",\"canonical_url\":\"https://example.com/n1-2330\",\"url_variants\":[\"https://example.com/n1-2330\"],\"publication_date_raw\":\"2026-09-09\",\"publication_date_parsed\":\"2026-09-09\",\"event_date_or_null\":null,\"retrieved_at\":\"2026-09-09T06:00:00Z\",\"raw_ref\":{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\",\"bytes\":288},\"provenance\":\"FinMind TaiwanStockNews media claim; not company-official confirmation\",\"degraded\":false,\"evidence_independence\":\"unknown_unverified\",\"claim_status\":\"unverified\"},\"raw_after\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"raw_unchanged\":true,\"pass\":false},{\"id\":\"invalid_ref_hash_control\",\"expected\":\"reject\",\"rejected\":true,\"raw_before\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"error\":\"SUPPLEMENTAL_ROW_MISSING_RAW\",\"raw_after\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"raw_unchanged\":true,\"pass\":true}],\"baseline\":{\"accepted\":true,\"event_count\":2,\"upstream_requests\":0,\"all_raw_in_brief\":true},\"pass\":false});\n const group2={id:'N2',description:'Configured required failure, actual CLI supply and missing-registry stub-governor guard',cases:[]};results.groups.push(group2);\n try{\n  const f=makeFixture();let financialCalls=0,newsCalls=0;\n  const prepared=await prepareCoworkMaterials({podcastRoot:f.root,episodeArg:f.episodeArg,fetchedAt:'2026-09-09T07:00:00Z',\n   collect:async()=>{financialCalls++;return{manifest:{candidates:[],cache:{hit:false}},manifestPath:'isolated-financial-io-stub'};},\n   collectNews:async options=>{newsCalls++;return collectResearchNews({...options,sources:[{url:feed,publisher:'中央社',kind:'original_article'}],fetchImpl:async()=>new Response(rss)});},\n   supplementalNews:{mode:'pin-only',requestBudget:0,sourceRefs:[]}});\n  const m=prepared.newsResult.manifest;let missing=null,prepareConsumerError=null;try{missing=consume(f);}catch(e){prepareConsumerError=e.message;}\n  group2.cases.push({id:'required_missing_pin_true_prepare_pipeline',producer_complete:m.complete,producer_gaps:m.gaps,consumer_error:prepareConsumerError,consumer_complete:missing?.context.supplemental_news_index.complete,consumer_gaps:missing?.context.supplemental_news_index.gaps,upstream_requests:m.supplemental_request_receipt.upstream_requests,financial_io_stub_calls:financialCalls,real_news_calls:newsCalls,pass:m.complete===false&&m.gaps.some(g=>g.reason==='PIN_MISSING'&&g.required===true)&&missing?.context.supplemental_news_index.complete===false&&missing?.context.supplemental_news_index.gaps.some(g=>g.reason==='PIN_MISSING')});\n  const directFixture=makeFixture();const directResult=await collect(directFixture,[]);const directContext=consume(directFixture);group2.cases.push({id:'required_missing_direct_collector_consumer_control',producer_complete:directResult.manifest.complete,producer_gaps:directResult.manifest.gaps,consumer_complete:directContext.context.supplemental_news_index.complete,consumer_gaps:directContext.context.supplemental_news_index.gaps,pass:directResult.manifest.complete===false&&directContext.context.supplemental_news_index.complete===false&&directContext.context.supplemental_news_index.gaps.some(g=>g.reason==='PIN_MISSING')});\n  const e=makeFixture(),emptyRefs=[pin(e,'2330',[]),pin(e,'2454',[])];const emptyResult=await collect(e,emptyRefs),empty=consume(e);\n  group2.cases.push({id:'legitimate_empty_pins_control',producer_complete:emptyResult.manifest.complete,consumer_complete:empty.context.supplemental_news_index.complete,event_count:empty.context.supplemental_news_index.event_candidates.length,gaps:empty.context.supplemental_news_index.gaps,pass:emptyResult.manifest.complete===true&&empty.context.supplemental_news_index.complete===true&&empty.context.supplemental_news_index.event_candidates.length===0});\n  const cliFixture=makeFixture(),cli=path.join(tools,'prepare-cowork-materials.mjs');\n  const invalid=spawnSync(process.execPath,[cli,'--episode',cliFixture.episodeArg,'--podcast-dir',cliFixture.root,'--write','--supplemental-news','source-manifest.json'],{encoding:'utf8',timeout:15000,env:process.env});\n  group2.cases.push({id:'actual_cli_supplemental_flag',argv:[cli,'--episode',cliFixture.episodeArg,'--podcast-dir','ISOLATED_FIXTURE','--write','--supplemental-news','source-manifest.json'],exit:invalid.status,stdout:invalid.stdout,stderr:invalid.stderr,available:invalid.status===0,pass:invalid.status!==0&&invalid.stderr.includes('未知參數 --supplemental-news'),meaning:'Unknown flag safely rejected; this is not an exposed supplemental configuration entry.'});\n  const plain=spawnSync(process.execPath,[cli,'--episode',cliFixture.episodeArg,'--podcast-dir',cliFixture.root,'--write'],{encoding:'utf8',timeout:15000,env:process.env});\n  const cliNews=fs.existsSync(newsPath(cliFixture))?JSON.parse(fs.readFileSync(newsPath(cliFixture))):null;\n  group2.cases.push({id:'actual_cli_default_pipeline',argv:[cli,'--episode',cliFixture.episodeArg,'--podcast-dir','ISOLATED_FIXTURE','--write'],exit:plain.status,stdout:plain.stdout,stderr:plain.stderr,supplemental_request_receipt:cliNews?.supplemental_request_receipt,supplemental_sources:cliNews?.supplemental_sources,gaps:cliNews?.gaps,complete:cliNews?.complete,pass:plain.status===0&&cliNews?.supplemental_request_receipt===null&&(cliNews?.supplemental_sources?.length??-1)===0,meaning:'Actual main CLI has null supplementalNews; unrelated financial I/O stubbed; only local RSS responses.'});\n  const missingRoot=path.join(scratch,'missing-registry');fs.mkdirSync(missingRoot);\n  const stubWorkspace=path.join(scratch,'stub-p1');fs.mkdirSync(path.join(stubWorkspace,'api/_lib'),{recursive:true});fs.writeFileSync(path.join(stubWorkspace,'package.json'),'{\"type\":\"module\"}');\n  const callFile=path.join(scratch,'stub-governor-calls.jsonl');\n  fs.writeFileSync(path.join(stubWorkspace,'api/_lib/finmind-governor.js'),\"import fs from 'node:fs';export async function queryFinMindDataset(dataset,options){fs.appendFileSync(\"+JSON.stringify(callFile)+\",JSON.stringify({dataset,code:options.code})+'\\\\n');return []}\");\n  const governed=await collectResearchNews({podcastRoot:missingRoot,episodeArg:'ep53',asOfDate:'2026-10-23',stockIds:['2330'],fetchedAt:'2026-10-26T01:00:00Z',sources:[{url:feed,publisher:'中央社',kind:'original_article'}],fetchImpl:async()=>new Response(rss),supplemental:{mode:'governed',workspaceRoot:stubWorkspace,requestBudget:1,sourceRefs:[]}});\n  const calls=fs.existsSync(callFile)?fs.readFileSync(callFile,'utf8').trim().split('\\n').filter(Boolean).map(JSON.parse):[];\n  group2.cases.push({id:'missing_registry_governor_guard',registry_exists:fs.existsSync(path.join(missingRoot,'episode-registry.json')),injected_fixture_clock:'2026-10-26T01:00:00Z',stub_governor_query_calls:calls,declared_upstream_requests:governed.manifest.supplemental_request_receipt.upstream_requests,actual_external_finmind_requests:0,producer_complete:governed.manifest.complete,producer_gaps:governed.manifest.gaps,expected_stub_calls:0,pass:calls.length===0,meaning:'Local fake module only; no external P1 import or real query. A Monday fixture isolates missing registry from the Friday guard.'});\n  group2.behavior_checks_pass=group2.cases.every(x=>x.pass);group2.runtime_supplemental_supply_available=false;group2.pass=false;\n  group2.gap='JS configured missing pins propagate correctly; main CLI only forwards podcastRoot/episodeArg/replay. Missing registry guard and raw unavailable behavior remain separately demonstrated.';\n }catch(e){group2.harness_error=e.stack;group2.pass=false;}\n results.network_events=net();results.blocked_external_attempts=results.network_events.filter(x=>x.kind.startsWith('blocked_')).length;results.external_requests_sent=0;results.finmind_requests_sent=0;\n results.group_count=results.groups.length;results.overall_pass=results.groups.every(x=>x.pass)&&results.blocked_external_attempts===0;\n console.log('C03_INDEPENDENT_RESULT '+JSON.stringify(results));process.exitCode=results.overall_pass?0:1;\n}finally{for(const fn of cleanups.reverse())try{fn()}catch{}fs.rmSync(scratch,{recursive:true,force:true});}\n",
+  "probe_source_sha256": "9afc7206baa2651cb982516627b97832381b0306bd1e32438e15336e5097c7ac",
+  "result": {
+    "reused_completed_N1": true,
+    "fixture_method": "Author fixture constructors loaded in-memory with test registrations disabled; reviewer constructs independent pins/mutations. Production modules unmodified.",
+    "fixture_source_sha256": "85d7c82e5506976b0fd11ba7ec16532c9eb14e52c234d06bf709c9967db1ac91",
+    "groups": [
+      {
+        "id": "N1",
+        "description": "Untouched raw; event title/date/stock/valid alternate source ref tampering through true buildCoworkBrief and authorContext",
+        "cases": [
+          {
+            "id": "title",
+            "expected": "reject",
+            "rejected": false,
+            "raw_before": [
+              {
+                "path": "data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json",
+                "sha256": "f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77"
+              },
+              {
+                "path": "data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json",
+                "sha256": "667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc"
+              }
+            ],
+            "builder_accepted": true,
+            "author_accepted": true,
+            "projected_event": {
+              "event_candidate_id": "finmind_2330_4ad51ab27eadcc61",
+              "source_type": "finmind_news_media_claim",
+              "publisher_or_dataset": "N1 media A",
+              "stock_id": "2330",
+              "title": "INVENTED: company officially confirms guaranteed profit",
+              "description": "independent original",
+              "canonical_url": "https://example.com/n1-2330",
+              "url_variants": [
+                "https://example.com/n1-2330"
+              ],
+              "publication_date_raw": "2026-09-09",
+              "publication_date_parsed": "2026-09-09",
+              "event_date_or_null": null,
+              "retrieved_at": "2026-09-09T06:00:00Z",
+              "raw_ref": {
+                "path": "data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json",
+                "sha256": "f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77",
+                "bytes": 297
+              },
+              "provenance": "FinMind TaiwanStockNews media claim; not company-official confirmation",
+              "degraded": false,
+              "evidence_independence": "unknown_unverified",
+              "claim_status": "unverified"
+            },
+            "raw_after": [
+              {
+                "path": "data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json",
+                "sha256": "f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77"
+              },
+              {
+                "path": "data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json",
+                "sha256": "667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc"
+              }
+            ],
+            "raw_unchanged": true,
+            "pass": false
+          },
+          {
+            "id": "date",
+            "expected": "reject",
+            "rejected": false,
+            "raw_before": [
+              {
+                "path": "data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json",
+                "sha256": "f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77"
+              },
+              {
+                "path": "data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json",
+                "sha256": "667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc"
+              }
+            ],
+            "builder_accepted": true,
+            "author_accepted": true,
+            "projected_event": {
+              "event_candidate_id": "finmind_2330_4ad51ab27eadcc61",
+              "source_type": "finmind_news_media_claim",
+              "publisher_or_dataset": "N1 media A",
+              "stock_id": "2330",
+              "title": "N1 original 2330 media claim",
+              "description": "independent original",
+              "canonical_url": "https://example.com/n1-2330",
+              "url_variants": [
+                "https://example.com/n1-2330"
+              ],
+              "publication_date_raw": "2099-12-31",
+              "publication_date_parsed": "2099-12-31",
+              "event_date_or_null": "2099-12-31",
+              "retrieved_at": "2026-09-09T06:00:00Z",
+              "raw_ref": {
+                "path": "data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json",
+                "sha256": "f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77",
+                "bytes": 297
+              },
+              "provenance": "FinMind TaiwanStockNews media claim; not company-official confirmation",
+              "degraded": false,
+              "evidence_independence": "unknown_unverified",
+              "claim_status": "unverified"
+            },
+            "raw_after": [
+              {
+                "path": "data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json",
+                "sha256": "f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77"
+              },
+              {
+                "path": "data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json",
+                "sha256": "667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc"
+              }
+            ],
+            "raw_unchanged": true,
+            "pass": false
+          },
+          {
+            "id": "stock",
+            "expected": "reject",
+            "rejected": false,
+            "raw_before": [
+              {
+                "path": "data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json",
+                "sha256": "f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77"
+              },
+              {
+                "path": "data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json",
+                "sha256": "667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc"
+              }
+            ],
+            "builder_accepted": true,
+            "author_accepted": true,
+            "projected_event": {
+              "event_candidate_id": "finmind_2330_4ad51ab27eadcc61",
+              "source_type": "finmind_news_media_claim",
+              "publisher_or_dataset": "N1 media A",
+              "stock_id": "9999",
+              "title": "N1 original 2330 media claim",
+              "description": "independent original",
+              "canonical_url": "https://example.com/n1-2330",
+              "url_variants": [
+                "https://example.com/n1-2330"
+              ],
+              "publication_date_raw": "2026-09-09",
+              "publication_date_parsed": "2026-09-09",
+              "event_date_or_null": null,
+              "retrieved_at": "2026-09-09T06:00:00Z",
+              "raw_ref": {
+                "path": "data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json",
+                "sha256": "f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77",
+                "bytes": 297
+              },
+              "provenance": "FinMind TaiwanStockNews media claim; not company-official confirmation",
+              "degraded": false,
+              "evidence_independence": "unknown_unverified",
+              "claim_status": "unverified"
+            },
+            "raw_after": [
+              {
+                "path": "data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json",
+                "sha256": "f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77"
+              },
+              {
+                "path": "data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json",
+                "sha256": "667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc"
+              }
+            ],
+            "raw_unchanged": true,
+            "pass": false
+          },
+          {
+            "id": "valid_alternate_source_ref",
+            "expected": "reject",
+            "rejected": false,
+            "raw_before": [
+              {
+                "path": "data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json",
+                "sha256": "f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77"
+              },
+              {
+                "path": "data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json",
+                "sha256": "667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc"
+              }
+            ],
+            "builder_accepted": true,
+            "author_accepted": true,
+            "projected_event": {
+              "event_candidate_id": "finmind_2330_4ad51ab27eadcc61",
+              "source_type": "finmind_news_media_claim",
+              "publisher_or_dataset": "N1 media A",
+              "stock_id": "2330",
+              "title": "N1 original 2330 media claim",
+              "description": "independent original",
+              "canonical_url": "https://example.com/n1-2330",
+              "url_variants": [
+                "https://example.com/n1-2330"
+              ],
+              "publication_date_raw": "2026-09-09",
+              "publication_date_parsed": "2026-09-09",
+              "event_date_or_null": null,
+              "retrieved_at": "2026-09-09T06:00:00Z",
+              "raw_ref": {
+                "path": "data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json",
+                "sha256": "667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc",
+                "bytes": 288
+              },
+              "provenance": "FinMind TaiwanStockNews media claim; not company-official confirmation",
+              "degraded": false,
+              "evidence_independence": "unknown_unverified",
+              "claim_status": "unverified"
+            },
+            "raw_after": [
+              {
+                "path": "data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json",
+                "sha256": "f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77"
+              },
+              {
+                "path": "data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json",
+                "sha256": "667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc"
+              }
+            ],
+            "raw_unchanged": true,
+            "pass": false
+          },
+          {
+            "id": "invalid_ref_hash_control",
+            "expected": "reject",
+            "rejected": true,
+            "raw_before": [
+              {
+                "path": "data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json",
+                "sha256": "f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77"
+              },
+              {
+                "path": "data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json",
+                "sha256": "667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc"
+              }
+            ],
+            "error": "SUPPLEMENTAL_ROW_MISSING_RAW",
+            "raw_after": [
+              {
+                "path": "data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json",
+                "sha256": "f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77"
+              },
+              {
+                "path": "data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json",
+                "sha256": "667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc"
+              }
+            ],
+            "raw_unchanged": true,
+            "pass": true
+          }
+        ],
+        "baseline": {
+          "accepted": true,
+          "event_count": 2,
+          "upstream_requests": 0,
+          "all_raw_in_brief": true
+        },
+        "pass": false
+      },
+      {
+        "id": "N2",
+        "description": "Configured required failure, actual CLI supply and missing-registry stub-governor guard",
+        "cases": [
+          {
+            "id": "required_missing_pin_true_prepare_pipeline",
+            "producer_complete": false,
+            "producer_gaps": [
+              {
+                "source_type": "finmind_news_media_claim",
+                "stock_id": "2317",
+                "reason": "PIN_MISSING",
+                "required": true
+              },
+              {
+                "source_type": "finmind_news_media_claim",
+                "stock_id": "3037",
+                "reason": "PIN_MISSING",
+                "required": true
+              },
+              {
+                "source_type": "finmind_news_media_claim",
+                "stock_id": "6669",
+                "reason": "PIN_MISSING",
+                "required": true
+              }
+            ],
+            "consumer_error": "research_news context 越出本集已綁研究範圍",
+            "upstream_requests": 0,
+            "financial_io_stub_calls": 1,
+            "real_news_calls": 1,
+            "pass": false
+          },
+          {
+            "id": "required_missing_direct_collector_consumer_control",
+            "producer_complete": false,
+            "producer_gaps": [
+              {
+                "source_type": "finmind_news_media_claim",
+                "stock_id": "2330",
+                "reason": "PIN_MISSING",
+                "required": true
+              },
+              {
+                "source_type": "finmind_news_media_claim",
+                "stock_id": "2454",
+                "reason": "PIN_MISSING",
+                "required": true
+              }
+            ],
+            "consumer_complete": false,
+            "consumer_gaps": [
+              {
+                "source_type": "finmind_news_media_claim",
+                "stock_id": "2330",
+                "reason": "PIN_MISSING",
+                "required": true
+              },
+              {
+                "source_type": "finmind_news_media_claim",
+                "stock_id": "2454",
+                "reason": "PIN_MISSING",
+                "required": true
+              }
+            ],
+            "pass": true
+          },
+          {
+            "id": "legitimate_empty_pins_control",
+            "producer_complete": true,
+            "consumer_complete": true,
+            "event_count": 0,
+            "gaps": [],
+            "pass": true
+          },
+          {
+            "id": "actual_cli_supplemental_flag",
+            "argv": [
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/prepare-cowork-materials.mjs",
+              "--episode",
+              "ep53",
+              "--podcast-dir",
+              "ISOLATED_FIXTURE",
+              "--write",
+              "--supplemental-news",
+              "source-manifest.json"
+            ],
+            "exit": 1,
+            "stdout": "",
+            "stderr": "COWORK_MATERIALS_BLOCKED 未知參數 --supplemental-news\n",
+            "available": false,
+            "pass": true,
+            "meaning": "Unknown flag safely rejected; this is not an exposed supplemental configuration entry."
+          },
+          {
+            "id": "actual_cli_default_pipeline",
+            "argv": [
+              "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/prepare-cowork-materials.mjs",
+              "--episode",
+              "ep53",
+              "--podcast-dir",
+              "ISOLATED_FIXTURE",
+              "--write"
+            ],
+            "exit": 0,
+            "stdout": "COWORK_MATERIALS_COLLECTED ep53 candidates=3 path=isolated-financial-io-stub\nFINANCIAL_COVERAGE unknown；缺少候選覆蓋資料，未宣稱財務完整。\nNEWS_DISCOVERY articles=1 gaps=0 path=ep53/editorial-intake-sources/research/research-news.json; RSS 僅為研究線索，完整觀點由研究者補讀原文\n本集機械課綱的同層席位與本週估值範圍、持倉揭露與追蹤池的聯集；這是研究原料，教學順序與持倉身分都不當作買進訊號，也不改寫正式選股池。\n",
+            "stderr": "",
+            "supplemental_request_receipt": null,
+            "supplemental_sources": [],
+            "gaps": [],
+            "complete": true,
+            "pass": true,
+            "meaning": "Actual main CLI has null supplementalNews; unrelated financial I/O stubbed; only local RSS responses."
+          },
+          {
+            "id": "missing_registry_governor_guard",
+            "registry_exists": false,
+            "injected_fixture_clock": "2026-10-26T01:00:00Z",
+            "stub_governor_query_calls": [
+              {
+                "dataset": "news",
+                "code": "2330"
+              }
+            ],
+            "declared_upstream_requests": 1,
+            "actual_external_finmind_requests": 0,
+            "producer_complete": false,
+            "producer_gaps": [
+              {
+                "source_url": "https://feeds.feedburner.com/rsscna/finance",
+                "publisher": "中央社",
+                "reason": "NO_ELIGIBLE_ARTICLES_IN_WINDOW"
+              },
+              {
+                "source_type": "finmind_news_media_claim",
+                "stock_id": "2330",
+                "reason": "RAW_RESPONSE_BYTES_UNAVAILABLE",
+                "required": true
+              }
+            ],
+            "expected_stub_calls": 0,
+            "pass": false,
+            "meaning": "Local fake module only; no external P1 import or real query. A Monday fixture isolates missing registry from the Friday guard."
+          }
+        ],
+        "behavior_checks_pass": false,
+        "runtime_supplemental_supply_available": false,
+        "pass": false,
+        "gap": "JS configured missing pins propagate correctly; main CLI only forwards podcastRoot/episodeArg/replay. Missing registry guard and raw unavailable behavior remain separately demonstrated."
+      }
+    ],
+    "network_events": [
+      {
+        "pid": 1237061,
+        "kind": "unrelated_financial_module_stub",
+        "target": "file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/collect-candidate-financials.mjs"
+      },
+      {
+        "pid": 1237061,
+        "kind": "rss_stub",
+        "target": "https://feeds.feedburner.com/rsscna/finance"
+      },
+      {
+        "pid": 1237061,
+        "kind": "rss_stub",
+        "target": "https://money.udn.com/rssfeed/news/1001/5591"
+      }
+    ],
+    "blocked_external_attempts": 0,
+    "external_requests_sent": 0,
+    "finmind_requests_sent": 0,
+    "group_count": 2,
+    "overall_pass": false
+  },
+  "formal": false,
+  "accepted": false,
+  "code_changed": false,
+  "git_operations": false,
+  "setup_attempts": [
+    {
+      "started_at": "2026-10-23T05:32:33.760341+00:00",
+      "completed_at": "2026-10-23T05:32:33.995550+00:00",
+      "exit": 1,
+      "stderr": "node:internal/modules/package_json_reader:301\n  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);\n        ^\n\nError [ERR_MODULE_NOT_FOUND]: Cannot find package 'ajv' imported from /home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/prepare-industry-map.mjs\n    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:301:9)\n    at packageResolve (node:internal/modules/esm/resolve:769:81)\n    at moduleResolve (node:internal/modules/esm/resolve:860:18)\n    at defaultResolve (node:internal/modules/esm/resolve:992:11)\n    at #cachedDefaultResolve (node:internal/modules/esm/loader:719:20)\n    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:736:38)\n    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:765:52)\n    at #resolve (node:internal/modules/esm/loader:701:17)\n    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:621:35)\n    at ModuleJob.syncLink (node:internal/modules/esm/module_job:160:33) {\n  code: 'ERR_MODULE_NOT_FOUND'\n}\n\nNode.js v24.13.1\n",
+      "probe_source_sha256": "ce2ac903c1460f7b1399a783d7df35875647907ad735ca0e84c46f96ae0c22c6"
+    }
+  ],
+  "fixture_attempt_receipts": [
+    {
+      "exit": 1,
+      "stdout": "C03_INDEPENDENT_RESULT {\"reused_completed_N1\":true,\"fixture_method\":\"Author fixture constructors loaded in-memory with test registrations disabled; reviewer constructs independent pins/mutations. Production modules unmodified.\",\"fixture_source_sha256\":\"85d7c82e5506976b0fd11ba7ec16532c9eb14e52c234d06bf709c9967db1ac91\",\"groups\":[{\"id\":\"N1\",\"description\":\"Untouched raw; event title/date/stock/valid alternate source ref tampering through true buildCoworkBrief and authorContext\",\"cases\":[{\"id\":\"title\",\"expected\":\"reject\",\"rejected\":false,\"raw_before\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"builder_accepted\":true,\"author_accepted\":true,\"projected_event\":{\"event_candidate_id\":\"finmind_2330_4ad51ab27eadcc61\",\"source_type\":\"finmind_news_media_claim\",\"publisher_or_dataset\":\"N1 media A\",\"stock_id\":\"2330\",\"title\":\"INVENTED: company officially confirms guaranteed profit\",\"description\":\"independent original\",\"canonical_url\":\"https://example.com/n1-2330\",\"url_variants\":[\"https://example.com/n1-2330\"],\"publication_date_raw\":\"2026-09-09\",\"publication_date_parsed\":\"2026-09-09\",\"event_date_or_null\":null,\"retrieved_at\":\"2026-09-09T06:00:00Z\",\"raw_ref\":{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\",\"bytes\":297},\"provenance\":\"FinMind TaiwanStockNews media claim; not company-official confirmation\",\"degraded\":false,\"evidence_independence\":\"unknown_unverified\",\"claim_status\":\"unverified\"},\"raw_after\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"raw_unchanged\":true,\"pass\":false},{\"id\":\"date\",\"expected\":\"reject\",\"rejected\":false,\"raw_before\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"builder_accepted\":true,\"author_accepted\":true,\"projected_event\":{\"event_candidate_id\":\"finmind_2330_4ad51ab27eadcc61\",\"source_type\":\"finmind_news_media_claim\",\"publisher_or_dataset\":\"N1 media A\",\"stock_id\":\"2330\",\"title\":\"N1 original 2330 media claim\",\"description\":\"independent original\",\"canonical_url\":\"https://example.com/n1-2330\",\"url_variants\":[\"https://example.com/n1-2330\"],\"publication_date_raw\":\"2099-12-31\",\"publication_date_parsed\":\"2099-12-31\",\"event_date_or_null\":\"2099-12-31\",\"retrieved_at\":\"2026-09-09T06:00:00Z\",\"raw_ref\":{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\",\"bytes\":297},\"provenance\":\"FinMind TaiwanStockNews media claim; not company-official confirmation\",\"degraded\":false,\"evidence_independence\":\"unknown_unverified\",\"claim_status\":\"unverified\"},\"raw_after\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"raw_unchanged\":true,\"pass\":false},{\"id\":\"stock\",\"expected\":\"reject\",\"rejected\":false,\"raw_before\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"builder_accepted\":true,\"author_accepted\":true,\"projected_event\":{\"event_candidate_id\":\"finmind_2330_4ad51ab27eadcc61\",\"source_type\":\"finmind_news_media_claim\",\"publisher_or_dataset\":\"N1 media A\",\"stock_id\":\"9999\",\"title\":\"N1 original 2330 media claim\",\"description\":\"independent original\",\"canonical_url\":\"https://example.com/n1-2330\",\"url_variants\":[\"https://example.com/n1-2330\"],\"publication_date_raw\":\"2026-09-09\",\"publication_date_parsed\":\"2026-09-09\",\"event_date_or_null\":null,\"retrieved_at\":\"2026-09-09T06:00:00Z\",\"raw_ref\":{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\",\"bytes\":297},\"provenance\":\"FinMind TaiwanStockNews media claim; not company-official confirmation\",\"degraded\":false,\"evidence_independence\":\"unknown_unverified\",\"claim_status\":\"unverified\"},\"raw_after\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"raw_unchanged\":true,\"pass\":false},{\"id\":\"valid_alternate_source_ref\",\"expected\":\"reject\",\"rejected\":false,\"raw_before\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"builder_accepted\":true,\"author_accepted\":true,\"projected_event\":{\"event_candidate_id\":\"finmind_2330_4ad51ab27eadcc61\",\"source_type\":\"finmind_news_media_claim\",\"publisher_or_dataset\":\"N1 media A\",\"stock_id\":\"2330\",\"title\":\"N1 original 2330 media claim\",\"description\":\"independent original\",\"canonical_url\":\"https://example.com/n1-2330\",\"url_variants\":[\"https://example.com/n1-2330\"],\"publication_date_raw\":\"2026-09-09\",\"publication_date_parsed\":\"2026-09-09\",\"event_date_or_null\":null,\"retrieved_at\":\"2026-09-09T06:00:00Z\",\"raw_ref\":{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\",\"bytes\":288},\"provenance\":\"FinMind TaiwanStockNews media claim; not company-official confirmation\",\"degraded\":false,\"evidence_independence\":\"unknown_unverified\",\"claim_status\":\"unverified\"},\"raw_after\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"raw_unchanged\":true,\"pass\":false},{\"id\":\"invalid_ref_hash_control\",\"expected\":\"reject\",\"rejected\":true,\"raw_before\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"error\":\"SUPPLEMENTAL_ROW_MISSING_RAW\",\"raw_after\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"raw_unchanged\":true,\"pass\":true}],\"baseline\":{\"accepted\":true,\"event_count\":2,\"upstream_requests\":0,\"all_raw_in_brief\":true},\"pass\":false},{\"id\":\"N2\",\"description\":\"Configured required failure, actual CLI supply and missing-registry stub-governor guard\",\"cases\":[],\"harness_error\":\"Error: holdings-disclosure-ledger 缺 events\\n    at parseDisclosureLedger (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/lib/disclosure-ledger.mjs:51:11)\\n    at resolveMaterialCandidates (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/prepare-cowork-materials.mjs:180:49)\\n    at prepareCoworkMaterials (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/prepare-cowork-materials.mjs:270:21)\\n    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/[eval1]:61:24\\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\",\"pass\":false}],\"network_events\":[],\"blocked_external_attempts\":0,\"external_requests_sent\":0,\"finmind_requests_sent\":0,\"group_count\":2,\"overall_pass\":false}\n",
+      "stderr": "",
+      "probe_source_sha256": "f8664d4d6437d2cd10effa7a0fe23395a919bcd594874a37a55545cf1961124e",
+      "reason": "N1 completed once; N2 fixture needed its required ledger before prepare. Final run reuses N1 result and executes only N2."
+    },
+    {
+      "exit": 1,
+      "stdout": "C03_INDEPENDENT_RESULT {\"fixture_method\":\"Author fixture constructors loaded in-memory with test registrations disabled; reviewer constructs independent pins/mutations. Production modules unmodified.\",\"fixture_source_sha256\":\"85d7c82e5506976b0fd11ba7ec16532c9eb14e52c234d06bf709c9967db1ac91\",\"groups\":[{\"id\":\"N1\",\"description\":\"Untouched raw; event title/date/stock/valid alternate source ref tampering through true buildCoworkBrief and authorContext\",\"cases\":[{\"id\":\"title\",\"expected\":\"reject\",\"rejected\":false,\"raw_before\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"builder_accepted\":true,\"author_accepted\":true,\"projected_event\":{\"event_candidate_id\":\"finmind_2330_4ad51ab27eadcc61\",\"source_type\":\"finmind_news_media_claim\",\"publisher_or_dataset\":\"N1 media A\",\"stock_id\":\"2330\",\"title\":\"INVENTED: company officially confirms guaranteed profit\",\"description\":\"independent original\",\"canonical_url\":\"https://example.com/n1-2330\",\"url_variants\":[\"https://example.com/n1-2330\"],\"publication_date_raw\":\"2026-09-09\",\"publication_date_parsed\":\"2026-09-09\",\"event_date_or_null\":null,\"retrieved_at\":\"2026-09-09T06:00:00Z\",\"raw_ref\":{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\",\"bytes\":297},\"provenance\":\"FinMind TaiwanStockNews media claim; not company-official confirmation\",\"degraded\":false,\"evidence_independence\":\"unknown_unverified\",\"claim_status\":\"unverified\"},\"raw_after\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"raw_unchanged\":true,\"pass\":false},{\"id\":\"date\",\"expected\":\"reject\",\"rejected\":false,\"raw_before\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"builder_accepted\":true,\"author_accepted\":true,\"projected_event\":{\"event_candidate_id\":\"finmind_2330_4ad51ab27eadcc61\",\"source_type\":\"finmind_news_media_claim\",\"publisher_or_dataset\":\"N1 media A\",\"stock_id\":\"2330\",\"title\":\"N1 original 2330 media claim\",\"description\":\"independent original\",\"canonical_url\":\"https://example.com/n1-2330\",\"url_variants\":[\"https://example.com/n1-2330\"],\"publication_date_raw\":\"2099-12-31\",\"publication_date_parsed\":\"2099-12-31\",\"event_date_or_null\":\"2099-12-31\",\"retrieved_at\":\"2026-09-09T06:00:00Z\",\"raw_ref\":{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\",\"bytes\":297},\"provenance\":\"FinMind TaiwanStockNews media claim; not company-official confirmation\",\"degraded\":false,\"evidence_independence\":\"unknown_unverified\",\"claim_status\":\"unverified\"},\"raw_after\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"raw_unchanged\":true,\"pass\":false},{\"id\":\"stock\",\"expected\":\"reject\",\"rejected\":false,\"raw_before\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"builder_accepted\":true,\"author_accepted\":true,\"projected_event\":{\"event_candidate_id\":\"finmind_2330_4ad51ab27eadcc61\",\"source_type\":\"finmind_news_media_claim\",\"publisher_or_dataset\":\"N1 media A\",\"stock_id\":\"9999\",\"title\":\"N1 original 2330 media claim\",\"description\":\"independent original\",\"canonical_url\":\"https://example.com/n1-2330\",\"url_variants\":[\"https://example.com/n1-2330\"],\"publication_date_raw\":\"2026-09-09\",\"publication_date_parsed\":\"2026-09-09\",\"event_date_or_null\":null,\"retrieved_at\":\"2026-09-09T06:00:00Z\",\"raw_ref\":{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\",\"bytes\":297},\"provenance\":\"FinMind TaiwanStockNews media claim; not company-official confirmation\",\"degraded\":false,\"evidence_independence\":\"unknown_unverified\",\"claim_status\":\"unverified\"},\"raw_after\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"raw_unchanged\":true,\"pass\":false},{\"id\":\"valid_alternate_source_ref\",\"expected\":\"reject\",\"rejected\":false,\"raw_before\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"builder_accepted\":true,\"author_accepted\":true,\"projected_event\":{\"event_candidate_id\":\"finmind_2330_4ad51ab27eadcc61\",\"source_type\":\"finmind_news_media_claim\",\"publisher_or_dataset\":\"N1 media A\",\"stock_id\":\"2330\",\"title\":\"N1 original 2330 media claim\",\"description\":\"independent original\",\"canonical_url\":\"https://example.com/n1-2330\",\"url_variants\":[\"https://example.com/n1-2330\"],\"publication_date_raw\":\"2026-09-09\",\"publication_date_parsed\":\"2026-09-09\",\"event_date_or_null\":null,\"retrieved_at\":\"2026-09-09T06:00:00Z\",\"raw_ref\":{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\",\"bytes\":288},\"provenance\":\"FinMind TaiwanStockNews media claim; not company-official confirmation\",\"degraded\":false,\"evidence_independence\":\"unknown_unverified\",\"claim_status\":\"unverified\"},\"raw_after\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"raw_unchanged\":true,\"pass\":false},{\"id\":\"invalid_ref_hash_control\",\"expected\":\"reject\",\"rejected\":true,\"raw_before\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"error\":\"SUPPLEMENTAL_ROW_MISSING_RAW\",\"raw_after\":[{\"path\":\"data/raw/f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77.json\",\"sha256\":\"f7d727e416a3089f8e741d4a4d9196bca1ee4928bda96b883f0b9c671c90ed77\"},{\"path\":\"data/raw/667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc.json\",\"sha256\":\"667ef0eb7c266d0e01bdc169e60be9f786d05a1509b09c7ab4bc045f14cf95fc\"}],\"raw_unchanged\":true,\"pass\":true}],\"baseline\":{\"accepted\":true,\"event_count\":2,\"upstream_requests\":0,\"all_raw_in_brief\":true},\"pass\":false},{\"id\":\"N2\",\"description\":\"Configured required failure, actual CLI supply and missing-registry stub-governor guard\",\"cases\":[],\"harness_error\":\"Error: ENOENT: no such file or directory, lstat '/tmp/cowork-brief-wed-AKei1F/docs/self-media/podcast/holdings-disclosure-ledger.json'\\n    at Object.lstatSync (node:fs:1700:25)\\n    at readSource (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/prepare-cowork-materials.mjs:50:12)\\n    at resolveMaterialCandidates (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/prepare-cowork-materials.mjs:178:20)\\n    at prepareCoworkMaterials (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/prepare-cowork-materials.mjs:270:21)\\n    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/[eval1]:85:24\\n    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)\",\"pass\":false}],\"network_events\":[],\"blocked_external_attempts\":0,\"external_requests_sent\":0,\"finmind_requests_sent\":0,\"group_count\":2,\"overall_pass\":false}\n",
+      "stderr": "",
+      "probe_source_sha256": "5630bd3b5fa511b3a28057d0c830cc86e3d8ba188944b4f5756b8424f288aa90",
+      "reason": "N1 completed once; N2 fixture needed its required ledger before prepare. Final run reuses N1 result and executes only N2."
+    }
+  ],
+  "readonly_dependency_resolution": {
+    "package": "ajv",
+    "version": "8.20.0",
+    "path": "/home/chenkuichen/app/jcv-podcast/node_modules/ajv",
+    "method": "in-memory resolve hook to existing same-P3 install; no install or symlink"
+  },
+  "decision": "REJECT",
+  "probe_groups_completed": 2,
+  "additional_probe_groups_executed": 0,
+  "read_only_scope": "Production source hashes checked before and after; all fixtures in OS temp dirs; only this review md/json written in integration checkout.",
+  "memory_network_guard": "All fetch/http/https/net calls blocked except two allowlisted RSS URLs answered from in-memory bytes; no external request attempts occurred.",
+  "coverage": [
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"project\":\"podcast-runtime-review\",\"nodes\":8127,\"edges\":28270,\"status\":\"ready\",\"root_path\":\"/home/chenkuichen/app/jcv-podcast/podcast/tools\",\"indexed_at\":\"2026-10-07T14:05:35Z\",\"parse_partial\":{\"files\":[],\"count\":0,\"truncated\":false},\"parse_unusable\":{\"files\":[],\"count\":0,\"truncated\":false},\"skipped\":{\"files\":[],\"count\":0,\"truncated\":false},\"not_indexed\":{\"dirs\":[\"fixtures\",\"vendor\"],\"dirs_count\":2,\"files\":[{\"path\":\"backup-raw.test.mjs\",\"reason\":\"fast-pattern\"},{\"path\":\"biaotai-preview-binding.test.mjs\",\"reason\":\"fast-pattern\"},{\"path\":\"bind-recording.test.mjs\",\"reason\":\"fast-pattern\"},{\"path\":\"browser/card-qa-color-rhythm.browser.test.mjs\",\"reason\":\"fast-pattern\"},{\"path\":\"browser/chromium-smoke.test.mjs\",\"reason\":\"fast-pattern\"}],\"files_count\":188,\"truncated\":true,\"files_omitted\":183,\"note\":\"Purposely not indexed — excluded BY DESIGN via gitignore/.cbmignore/skip-lists (see each file's reason). Not an error: change the ignore rules and re-index to include them.\"}}"
+          }
+        ],
+        "structuredContent": {
+          "project": "podcast-runtime-review",
+          "nodes": 8127,
+          "edges": 28270,
+          "status": "ready",
+          "root_path": "/home/chenkuichen/app/jcv-podcast/podcast/tools",
+          "indexed_at": "2026-10-07T14:05:35Z",
+          "parse_partial": {
+            "files": [],
+            "count": 0,
+            "truncated": false
+          },
+          "parse_unusable": {
+            "files": [],
+            "count": 0,
+            "truncated": false
+          },
+          "skipped": {
+            "files": [],
+            "count": 0,
+            "truncated": false
+          },
+          "not_indexed": {
+            "dirs": [
+              "fixtures",
+              "vendor"
+            ],
+            "dirs_count": 2,
+            "files": [
+              {
+                "path": "backup-raw.test.mjs",
+                "reason": "fast-pattern"
+              },
+              {
+                "path": "biaotai-preview-binding.test.mjs",
+                "reason": "fast-pattern"
+              },
+              {
+                "path": "bind-recording.test.mjs",
+                "reason": "fast-pattern"
+              },
+              {
+                "path": "browser/card-qa-color-rhythm.browser.test.mjs",
+                "reason": "fast-pattern"
+              },
+              {
+                "path": "browser/chromium-smoke.test.mjs",
+                "reason": "fast-pattern"
+              }
+            ],
+            "files_count": 188,
+            "truncated": true,
+            "files_omitted": 183,
+            "note": "Purposely not indexed — excluded BY DESIGN via gitignore/.cbmignore/skip-lists (see each file's reason). Not an error: change the ignore rules and re-index to include them."
+          }
+        },
+        "isError": false
+      }
+    },
+    {
+      "status": "fulfilled",
+      "value": {
+        "content": [
+          {
+            "type": "text",
+            "text": "{\"project\":\"jcv-podcast-temp-review\",\"signal\":\"best_effort\",\"indexed_at\":\"2026-10-07T03:37:38Z\",\"metadata\":{\"generation\":\"2026-10-07T03:37:38Z\",\"index_mode\":\"fast\",\"recorded_at\":\"2026-10-07T03:38:29Z\",\"recording_status\":\"complete\",\"ignored_files_stored\":796,\"ignored_files_total\":796,\"hash_records_complete\":true,\"coverage_version\":3,\"generation_matches\":true},\"paths\":[{\"requested_path\":\"podcast/tools/build-cowork-brief.mjs\",\"path\":\"podcast/tools/build-cowork-brief.mjs\",\"status\":\"excluded\",\"freshness\":\"not_tracked\",\"recommended_action\":\"read_source_and_reindex\",\"coverage\":[{\"path\":\"podcast/tools\",\"kind\":\"not_indexed_dir\",\"match\":\"ancestor\",\"detail\":\"excluded subtree\"}]},{\"requested_path\":\"podcast/tools/build-cowork-brief.test.mjs\",\"path\":\"podcast/tools/build-cowork-brief.test.mjs\",\"status\":\"excluded\",\"freshness\":\"not_tracked\",\"recommended_action\":\"read_source_and_reindex\",\"coverage\":[{\"path\":\"podcast/tools\",\"kind\":\"not_indexed_dir\",\"match\":\"ancestor\",\"detail\":\"excluded subtree\"}]},{\"requested_path\":\"podcast/tools/lib/research-news-sources.mjs\",\"path\":\"podcast/tools/lib/research-news-sources.mjs\",\"status\":\"excluded\",\"freshness\":\"missing\",\"recommended_action\":\"read_source_and_reindex\",\"coverage\":[{\"path\":\"podcast/tools\",\"kind\":\"not_indexed_dir\",\"match\":\"ancestor\",\"detail\":\"excluded subtree\"}]},{\"requested_path\":\"podcast/tools/collect-research-news.mjs\",\"path\":\"podcast/tools/collect-research-news.mjs\",\"status\":\"excluded\",\"freshness\":\"not_tracked\",\"recommended_action\":\"read_source_and_reindex\",\"coverage\":[{\"path\":\"podcast/tools\",\"kind\":\"not_indexed_dir\",\"match\":\"ancestor\",\"detail\":\"excluded subtree\"}]},{\"requested_path\":\"podcast/tools/prepare-cowork-materials.mjs\",\"path\":\"podcast/tools/prepare-cowork-materials.mjs\",\"status\":\"excluded\",\"freshness\":\"not_tracked\",\"recommended_action\":\"read_source_and_reindex\",\"coverage\":[{\"path\":\"podcast/tools\",\"kind\":\"not_indexed_dir\",\"match\":\"ancestor\",\"detail\":\"excluded subtree\"}]},{\"requested_path\":\"podcast/tools/lib/podcast-author-context.mjs\",\"path\":\"podcast/tools/lib/podcast-author-context.mjs\",\"status\":\"excluded\",\"freshness\":\"not_tracked\",\"recommended_action\":\"read_source_and_reindex\",\"coverage\":[{\"path\":\"podcast/tools\",\"kind\":\"not_indexed_dir\",\"match\":\"ancestor\",\"detail\":\"excluded subtree\"}]}],\"path_total\":6,\"path_returned\":6,\"path_has_more\":false,\"scopes\":[{\"requested_scope\":\"podcast/tools\",\"scope\":\"podcast/tools\",\"total\":1,\"returned\":1,\"truncated\":false,\"entries\":[{\"path\":\"podcast/tools\",\"kind\":\"not_indexed_dir\",\"detail\":\"excluded subtree\"}],\"status\":\"known_gaps\"}],\"scope_total\":1,\"scope_returned\":1,\"scope_truncated\":false,\"has_more\":false,\"caveat\":\"Best-effort signal only. No recorded issue does not prove graph or source completeness; read flagged source and qualify claims when metadata is changed or unavailable.\"}"
+          }
+        ],
+        "structuredContent": {
+          "project": "jcv-podcast-temp-review",
+          "signal": "best_effort",
+          "indexed_at": "2026-10-07T03:37:38Z",
+          "metadata": {
+            "generation": "2026-10-07T03:37:38Z",
+            "index_mode": "fast",
+            "recorded_at": "2026-10-07T03:38:29Z",
+            "recording_status": "complete",
+            "ignored_files_stored": 796,
+            "ignored_files_total": 796,
+            "hash_records_complete": true,
+            "coverage_version": 3,
+            "generation_matches": true
+          },
+          "paths": [
+            {
+              "requested_path": "podcast/tools/build-cowork-brief.mjs",
+              "path": "podcast/tools/build-cowork-brief.mjs",
+              "status": "excluded",
+              "freshness": "not_tracked",
+              "recommended_action": "read_source_and_reindex",
+              "coverage": [
+                {
+                  "path": "podcast/tools",
+                  "kind": "not_indexed_dir",
+                  "match": "ancestor",
+                  "detail": "excluded subtree"
+                }
+              ]
+            },
+            {
+              "requested_path": "podcast/tools/build-cowork-brief.test.mjs",
+              "path": "podcast/tools/build-cowork-brief.test.mjs",
+              "status": "excluded",
+              "freshness": "not_tracked",
+              "recommended_action": "read_source_and_reindex",
+              "coverage": [
+                {
+                  "path": "podcast/tools",
+                  "kind": "not_indexed_dir",
+                  "match": "ancestor",
+                  "detail": "excluded subtree"
+                }
+              ]
+            },
+            {
+              "requested_path": "podcast/tools/lib/research-news-sources.mjs",
+              "path": "podcast/tools/lib/research-news-sources.mjs",
+              "status": "excluded",
+              "freshness": "missing",
+              "recommended_action": "read_source_and_reindex",
+              "coverage": [
+                {
+                  "path": "podcast/tools",
+                  "kind": "not_indexed_dir",
+                  "match": "ancestor",
+                  "detail": "excluded subtree"
+                }
+              ]
+            },
+            {
+              "requested_path": "podcast/tools/collect-research-news.mjs",
+              "path": "podcast/tools/collect-research-news.mjs",
+              "status": "excluded",
+              "freshness": "not_tracked",
+              "recommended_action": "read_source_and_reindex",
+              "coverage": [
+                {
+                  "path": "podcast/tools",
+                  "kind": "not_indexed_dir",
+                  "match": "ancestor",
+                  "detail": "excluded subtree"
+                }
+              ]
+            },
+            {
+              "requested_path": "podcast/tools/prepare-cowork-materials.mjs",
+              "path": "podcast/tools/prepare-cowork-materials.mjs",
+              "status": "excluded",
+              "freshness": "not_tracked",
+              "recommended_action": "read_source_and_reindex",
+              "coverage": [
+                {
+                  "path": "podcast/tools",
+                  "kind": "not_indexed_dir",
+                  "match": "ancestor",
+                  "detail": "excluded subtree"
+                }
+              ]
+            },
+            {
+              "requested_path": "podcast/tools/lib/podcast-author-context.mjs",
+              "path": "podcast/tools/lib/podcast-author-context.mjs",
+              "status": "excluded",
+              "freshness": "not_tracked",
+              "recommended_action": "read_source_and_reindex",
+              "coverage": [
+                {
+                  "path": "podcast/tools",
+                  "kind": "not_indexed_dir",
+                  "match": "ancestor",
+                  "detail": "excluded subtree"
+                }
+              ]
+            }
+          ],
+          "path_total": 6,
+          "path_returned": 6,
+          "path_has_more": false,
+          "scopes": [
+            {
+              "requested_scope": "podcast/tools",
+              "scope": "podcast/tools",
+              "total": 1,
+              "returned": 1,
+              "truncated": false,
+              "entries": [
+                {
+                  "path": "podcast/tools",
+                  "kind": "not_indexed_dir",
+                  "detail": "excluded subtree"
+                }
+              ],
+              "status": "known_gaps"
+            }
+          ],
+          "scope_total": 1,
+          "scope_returned": 1,
+          "scope_truncated": false,
+          "has_more": false,
+          "caveat": "Best-effort signal only. No recorded issue does not prove graph or source completeness; read flagged source and qualify claims when metadata is changed or unavailable."
+        },
+        "isError": false
+      }
+    }
+  ],
+  "n1_reproduction_recipe": {
+    "fixture": "makeCodeFirstWedFixture from exact build-cowork-brief.test.mjs SHA in source_before; author test registration disabled in memory.",
+    "producer": "collectResearchNews with asOfDate=2026-09-09, fetchedAt=2026-09-09T07:00:00Z, stockIds=['2330','2454'], injected RSS only, supplemental pin-only requestBudget=0.",
+    "pin_envelope": {
+      "dataset": "TaiwanStockNews",
+      "start_date": "2026-08-27",
+      "end_date": "2026-09-09",
+      "retrieved_at": "2026-09-09T06:00:00Z"
+    },
+    "pins": [
+      {
+        "code": "2330",
+        "rows": [
+          {
+            "date": "2026-09-09",
+            "title": "N1 original 2330 media claim",
+            "description": "independent original",
+            "link": "https://example.com/n1-2330",
+            "source": "N1 media A"
+          }
+        ]
+      },
+      {
+        "code": "2454",
+        "rows": [
+          {
+            "date": "2026-09-09",
+            "title": "N1 other company 2454",
+            "description": "different original",
+            "link": "https://example.com/n1-2454",
+            "source": "N1 media B"
+          }
+        ]
+      }
+    ],
+    "mutations": [
+      {
+        "path": "event_candidates[0].title",
+        "value": "INVENTED: company officially confirms guaranteed profit"
+      },
+      {
+        "paths": [
+          "event_candidates[0].publication_date_raw",
+          "event_candidates[0].publication_date_parsed",
+          "event_candidates[0].event_date_or_null"
+        ],
+        "value": "2099-12-31"
+      },
+      {
+        "path": "event_candidates[0].stock_id",
+        "value": "9999"
+      },
+      {
+        "path": "event_candidates[0].raw_ref",
+        "value": "Second valid 2454 pin ref, preserving first candidate title/code"
+      },
+      {
+        "control": "event_candidates[0].raw_ref.sha256 = 64 zeroes"
+      }
+    ],
+    "each_case": "Reset original producer manifest, mutate manifest only, run true buildCoworkBrief/writeCoworkBrief/authorContext, compare original two raw SHA unchanged."
+  },
+  "limitations": [
+    "Final probe_source reuses completed N1 result, then completes N2; original N1 raw stdout is retained in fixture_attempt_receipts. N1 was not rerun after completion.",
+    "N2 missing-registry uses explicit Monday fixture clock and local fake governor, not a claim of Friday live request.",
+    "True prepare fixture stops at existing selection_context bound-source boundary; do not attribute this unrelated consumer error to the required-pin gap or claim full Wednesday production coverage.",
+    "Redirect/per-request research guard is a static source concern only, no additional probe was run.",
+    "CLI financial I/O module is locally stubbed; CLI parser/prepare/news modules remain actual code. Zero FinMind/production operations."
+  ],
+  "next_owner": "Root decides at most one targeted fix and true Cloud correction; reviewer does not modify or dispatch.",
+  "cloud_origin": {
+    "task_id": "task_e_6adaec8e4e248323b8a174fbb656188c",
+    "base": "67f95b2ab7f4fff30b12a3a1e7ad0ee08b64b76e",
+    "full_diff_sha256": "eb16f552ba419c1a9a698c7ca05e541cbacfb55041cc977905f0493a178ab162"
+  },
+  "readiness": {
+    "pin_only_direct_fixture": true,
+    "raw_ref_integrity": true,
+    "missing_vs_empty_gap_visibility": true,
+    "semantic_raw_reconstruction": false,
+    "actual_cli_supplemental_supply": false,
+    "governed_missing_registry_fail_closed": false,
+    "complete_prepare_consumer_proof": false,
+    "live": false,
+    "formal": false
+  },
+  "markdown_companion": {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C03-independent-review.md",
+    "bytes": 7472,
+    "sha256": "01ecc1254a7bacc8edfae49d8e0144ece0712e26c9f4a49288dc7f43586e2c9d"
+  }
+}

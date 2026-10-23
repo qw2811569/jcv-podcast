@@ -1,0 +1,77 @@
+{
+  "schema": "plan-coverage-review/v1",
+  "at": "2026-10-23T05:39:08.862453+00:00",
+  "positive": {
+    "status": "PLAN_COVERAGE_PASS",
+    "requirements": 26,
+    "work_orders": 16,
+    "legacy_entries": 73,
+    "product_accepted": false
+  },
+  "negative_cases": [
+    {
+      "case": "missing_requirement",
+      "rejected": true,
+      "error": "REQUIREMENT_COUNT"
+    },
+    {
+      "case": "missing_legacy_id",
+      "rejected": true,
+      "error": "LEGACY_COUNT"
+    },
+    {
+      "case": "empty_owner",
+      "rejected": true,
+      "error": "EMPTY_OWNER:C00"
+    },
+    {
+      "case": "done_without_proof",
+      "rejected": true,
+      "error": "DONE_WITHOUT_PROOF:C01"
+    },
+    {
+      "case": "lost_EP66_correction",
+      "rejected": true,
+      "error": "EP66_CORRECTION_LOST"
+    },
+    {
+      "case": "changed_owner_quote",
+      "rejected": true,
+      "error": "QUOTE_CHANGED:U01"
+    },
+    {
+      "case": "lost_U26_no_new_trades",
+      "rejected": true,
+      "error": "REQUIREMENT_COUNT"
+    },
+    {
+      "case": "changed_U26_no_new_trades",
+      "rejected": true,
+      "error": "QUOTE_CHANGED:U26"
+    }
+  ],
+  "source_refs": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/check-plan.py",
+      "bytes": 2946,
+      "sha256": "11dbfd7e4d5e7852494533d25c54f65bc83d6d76bd29d4d3cfbaaf3cc05aaed8"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/requirements.json",
+      "bytes": 39891,
+      "sha256": "e72b0d1b7e464f37bc3f5498e6bf19a5119608e3e9b1fe95564376b7cab1ae46"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/legacy-ledger-source.json",
+      "bytes": 908844,
+      "sha256": "e8a6029db796c5a04ba7c3e5a3137f9ff6549e784fc80d12f10c144bf3998a99"
+    },
+    {
+      "path": "podcast/review/bug-ledger.json",
+      "bytes": 908844,
+      "sha256": "e8a6029db796c5a04ba7c3e5a3137f9ff6549e784fc80d12f10c144bf3998a99"
+    }
+  ],
+  "legacy_original_identical_to_retained_snapshot": true,
+  "product_accepted": false
+}

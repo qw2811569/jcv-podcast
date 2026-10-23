@@ -1,0 +1,1 @@
+{"id":"3","calls":[{"label":"ancestor symlink sources -> sibling outside fixture root","expected":"SOURCE_PATH_ESCAPE or symlink rejection before writes","actual":{"status":"WRITTEN","generation":"150fadc7d47459270f08de37b98c5aee36dcd9c2d72290573a0a049c14f1c5bb"},"mutation":true}],"receipt":"/tmp/C02b-independent-r8t1d0qi/receipt-3.json"}
