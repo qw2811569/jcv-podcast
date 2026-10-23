@@ -1,0 +1,14 @@
+{
+  "schema": "claude-native-cloud-dispatch/v1",
+  "session_id": "session_01PTBQre6LgZ5SjUejQbeA8P",
+  "url": "https://claude.ai/code/session_01PTBQre6LgZ5SjUejQbeA8P",
+  "base": "084246953f12948cff387ddf87c154f6bad22ed2",
+  "original_candidate": "7edd4851b4068a014f6e2398795be4b54ca7b98c",
+  "correction_round": 1,
+  "work_order": "podcast/review/system-completion-2026-10-23/claude/desktop-skill-fix-work-order.md",
+  "native_entry": "claude --cloud real PTY",
+  "original_result": "REJECT",
+  "local_inference": false,
+  "installed": false,
+  "formal": false
+}

@@ -1,0 +1,257 @@
+{
+  "schema_version": "codex-native-cloud-dispatch/v1",
+  "name": "C02b",
+  "environment_id": "6ad1968ccfd48191988f35f28ba7b8a8",
+  "branch": "p3/system-completion-20261023",
+  "source_head": "084246953f12948cff387ddf87c154f6bad22ed2",
+  "remote_base_evidence": "Exact remote SHA supplied by root after push; controller performs no Git operations; Cloud instructed to verify checkout HEAD.",
+  "prompt_path": "podcast/review/system-completion-2026-10-23/cloud/C02b-work-order.md",
+  "prompt_sha256": "793b360c3f75e762672d4e4e577725401cf6406a26167bf0053d4d64b0f1519e",
+  "prompt_bytes": 12830,
+  "status": "READY_FULL_DIFF_RECOVERED",
+  "implementation_rounds": 1,
+  "counterexample_rounds": 1,
+  "max_targeted_corrections": 1,
+  "targeted_corrections_used": 0,
+  "local_implementation": false,
+  "controller_git_operations": false,
+  "formal": false,
+  "accepted": false,
+  "prepared_at": "2026-10-23T05:20:06.357232+00:00",
+  "submitted_at": "2026-10-23T05:20:18.914782+00:00",
+  "native_argv_prefix": [
+    "codex",
+    "cloud",
+    "exec",
+    "--env",
+    "6ad1968ccfd48191988f35f28ba7b8a8",
+    "--branch",
+    "p3/system-completion-20261023",
+    "--attempts",
+    "1"
+  ],
+  "native_query_source": "podcast/review/system-completion-2026-10-23/cloud/C02b-work-order.md",
+  "submission_attempts": 1,
+  "submission_stdout_path": "podcast/review/system-completion-2026-10-23/cloud/C02b-submit-20261023T052018Z.stdout",
+  "submission_stdout_sha256": "6aad400b2ea9bc5c0e833a7f96341de758cdc45c9fa3ff512b5d0ca075c52a79",
+  "submission_stderr_path": "podcast/review/system-completion-2026-10-23/cloud/C02b-submit-20261023T052018Z.stderr",
+  "submission_stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "submission_exit": 0,
+  "submission_completed_at": "2026-10-23T05:20:25.197945+00:00",
+  "task_id": "task_e_6adaee976b4c832391c93f4bd69d2e67",
+  "url": "https://chatgpt.com/codex/tasks/task_e_6adaee976b4c832391c93f4bd69d2e67",
+  "status_readbacks": [
+    {
+      "at": "2026-10-23T05:20:52.170438+00:00",
+      "argv": [
+        "codex",
+        "cloud",
+        "status",
+        "task_e_6adaee976b4c832391c93f4bd69d2e67"
+      ],
+      "exit": 1,
+      "stdout": "[PENDING] Create new source-bundle contract\njcv-p3-review  •  29s ago\nno diff\n",
+      "stderr": "",
+      "stdout_path": "podcast/review/system-completion-2026-10-23/cloud/C02b-status-20261023T052052Z.stdout",
+      "stdout_sha256": "e4691ee265e784f773103ba4b390fb5abced49063ba3a532349f46fe3539ed65",
+      "stderr_path": "podcast/review/system-completion-2026-10-23/cloud/C02b-status-20261023T052052Z.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "at": "2026-10-23T05:21:58.075870+00:00",
+      "argv": [
+        "codex",
+        "cloud",
+        "status",
+        "task_e_6adaee976b4c832391c93f4bd69d2e67"
+      ],
+      "exit": 1,
+      "native_status": "PENDING",
+      "stdout": "[PENDING] Create new source-bundle contract\njcv-p3-review  •  1m ago\nno diff\n",
+      "stderr": "",
+      "stdout_path": "podcast/review/system-completion-2026-10-23/cloud/C02b-status-20261023T052158Z.stdout",
+      "stdout_sha256": "753025f8799c060e1ec9e87015a30877e7998b98fc4adfcec2d0b038dcb55926",
+      "stderr_path": "podcast/review/system-completion-2026-10-23/cloud/C02b-status-20261023T052158Z.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "at": "2026-10-23T05:22:55.184096+00:00",
+      "argv": [
+        "codex",
+        "cloud",
+        "status",
+        "task_e_6adaee976b4c832391c93f4bd69d2e67"
+      ],
+      "exit": 1,
+      "native_status": "PENDING",
+      "stdout": "[PENDING] Create new source-bundle contract\njcv-p3-review  •  2m ago\nno diff\n",
+      "stderr": "",
+      "stdout_path": "podcast/review/system-completion-2026-10-23/cloud/C02b-status-20261023T052255Z.stdout",
+      "stdout_sha256": "56b3fa9b58096dd4c531a61107074545caefe855732a8c25b30390e1ce720e5f",
+      "stderr_path": "podcast/review/system-completion-2026-10-23/cloud/C02b-status-20261023T052255Z.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "at": "2026-10-23T05:23:58.759405+00:00",
+      "argv": [
+        "codex",
+        "cloud",
+        "status",
+        "task_e_6adaee976b4c832391c93f4bd69d2e67"
+      ],
+      "exit": 1,
+      "native_status": "PENDING",
+      "stdout": "[PENDING] Create new source-bundle contract\njcv-p3-review  •  3m ago\nno diff\n",
+      "stderr": "",
+      "stdout_path": "podcast/review/system-completion-2026-10-23/cloud/C02b-status-20261023T052358Z.stdout",
+      "stdout_sha256": "50d1ed99091f7a3f8d6ef29bb96a8e55ab2670f7685ec87af8c7e10592628de3",
+      "stderr_path": "podcast/review/system-completion-2026-10-23/cloud/C02b-status-20261023T052358Z.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "at": "2026-10-23T05:24:17.026624+00:00",
+      "argv": [
+        "codex",
+        "cloud",
+        "status",
+        "task_e_6adaee976b4c832391c93f4bd69d2e67"
+      ],
+      "exit": 1,
+      "native_status": "PENDING",
+      "stdout": "[PENDING] Create new source-bundle contract\njcv-p3-review  •  3m ago\nno diff\n",
+      "stderr": "",
+      "stdout_path": "podcast/review/system-completion-2026-10-23/cloud/C02b-status-20261023T052417Z.stdout",
+      "stdout_sha256": "50d1ed99091f7a3f8d6ef29bb96a8e55ab2670f7685ec87af8c7e10592628de3",
+      "stderr_path": "podcast/review/system-completion-2026-10-23/cloud/C02b-status-20261023T052417Z.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "at": "2026-10-23T05:24:59.224714+00:00",
+      "argv": [
+        "codex",
+        "cloud",
+        "status",
+        "task_e_6adaee976b4c832391c93f4bd69d2e67"
+      ],
+      "exit": 0,
+      "native_status": "READY",
+      "stdout": "[READY] Create new source-bundle contract\njcv-p3-review  •  4m ago\n+644/-5 • 7 files\n",
+      "stderr": "",
+      "stdout_path": "podcast/review/system-completion-2026-10-23/cloud/C02b-status-20261023T052459Z.stdout",
+      "stdout_sha256": "53d53ad26e81cffdba6ea60c0726a7b404f1b1edbd3c595f4120051d50eef44d",
+      "stderr_path": "podcast/review/system-completion-2026-10-23/cloud/C02b-status-20261023T052459Z.stderr",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "last_readback": {
+    "at": "2026-10-23T05:24:59.224714+00:00",
+    "argv": [
+      "codex",
+      "cloud",
+      "status",
+      "task_e_6adaee976b4c832391c93f4bd69d2e67"
+    ],
+    "exit": 0,
+    "native_status": "READY",
+    "stdout": "[READY] Create new source-bundle contract\njcv-p3-review  •  4m ago\n+644/-5 • 7 files\n",
+    "stderr": "",
+    "stdout_path": "podcast/review/system-completion-2026-10-23/cloud/C02b-status-20261023T052459Z.stdout",
+    "stdout_sha256": "53d53ad26e81cffdba6ea60c0726a7b404f1b1edbd3c595f4120051d50eef44d",
+    "stderr_path": "podcast/review/system-completion-2026-10-23/cloud/C02b-status-20261023T052459Z.stderr",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native_status": "READY",
+  "full_diff": {
+    "at": "2026-10-23T05:25:16.612764+00:00",
+    "argv": [
+      "codex",
+      "cloud",
+      "diff",
+      "task_e_6adaee976b4c832391c93f4bd69d2e67"
+    ],
+    "exit": 0,
+    "stdout_bytes": 57985,
+    "stderr": "",
+    "paths": [
+      "docs/contracts/trading-calendar-sources-v2.md",
+      "podcast/review/system-completion-2026-10-23/cloud/C02b-report.md",
+      "podcast/tools/lib/closure-witness.mjs",
+      "podcast/tools/lib/closure-witness.test.mjs",
+      "podcast/tools/lib/market-closure.mjs",
+      "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "podcast/tools/prepare-research-mainline-calendar.test.mjs"
+    ],
+    "stdout_path": "podcast/review/system-completion-2026-10-23/cloud/C02b-diff-20261023T052516Z.stdout",
+    "stdout_sha256": "b38459589658d970ff0d9da5508c6fb1b9a5edeeb36cf233fb0a27bbc50029a9",
+    "stderr_path": "podcast/review/system-completion-2026-10-23/cloud/C02b-diff-20261023T052516Z.stderr",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "readonly_review": {
+    "at": "2026-10-23T05:26:44.330401+00:00",
+    "execution": "source diff only; no code apply, no controller probe, no Git",
+    "scope_disposition": "PARTIAL_REJECT_FULL_WORK_ORDER",
+    "cloud_test_claim": "15/15 self-reported isolated fixture tests, not independent runtime proof",
+    "forbidden_C03_paths_changed": false,
+    "missing_required_behavior": [
+      "Actual scheduled manifest supply",
+      "Actual paired-market last-complete-date producer/checker",
+      "Actual intake/scanner/reveal/mainline consumers",
+      "Shared append/pin/issue writer fencing and barrier race evidence",
+      "C03-owned brief pin glue"
+    ],
+    "source_findings": [
+      {
+        "path": "podcast/tools/lib/closure-witness.mjs",
+        "lines": [
+          10,
+          15
+        ],
+        "finding": "regularFile checks only final component lstat; no ancestor symlink/realpath containment verification."
+      },
+      {
+        "path": "podcast/tools/lib/closure-witness.mjs",
+        "lines": [
+          30,
+          38
+        ],
+        "finding": "Date metadata uses prefix checks; fixed raw SHA but independent text can carry another matching hash and weak substring semantics. No audited TWSE native text SHA match or TPEx raw-derived content equality."
+      },
+      {
+        "path": "podcast/tools/lib/closure-witness.mjs",
+        "lines": [
+          46,
+          49
+        ],
+        "finding": "annual_sha256 only validated as hex, without original annual bytes/path reference verification."
+      },
+      {
+        "path": "podcast/tools/lib/closure-witness.mjs",
+        "lines": [
+          80,
+          94
+        ],
+        "finding": "Read verifies bundle bytes/hash and thin shape only, no fresh raw/text validation; no trusted factory/brand boundary in closure helper."
+      },
+      {
+        "path": "podcast/tools/lib/closure-witness.test.mjs",
+        "lines": [
+          49,
+          64
+        ],
+        "finding": "Test title says body contradiction but mutators cover only issuer/one-market/path; no actual altered text/annual contradiction case."
+      },
+      {
+        "path": "podcast/tools/lib/closure-witness.test.mjs",
+        "lines": [
+          66,
+          90
+        ],
+        "finding": "Two concurrent identical append CLI processes with success-or-busy acceptance do not test a consumer acquiring a pin between check and mutation."
+      }
+    ],
+    "runtime_counterexamples_executed": false,
+    "targeted_correction_dispatch_authorized_by_root_pending": true,
+    "formal": false,
+    "accepted": false
+  }
+}

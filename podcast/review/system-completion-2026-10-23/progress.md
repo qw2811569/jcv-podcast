@@ -13,7 +13,7 @@ GitHub：[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)，疊在
 | C04 | 兩獨立EP66 memo＋NVIDIA/Delta/Wolfspeed原文＋Pi研究方向接受 | 最後正文逐主張及訂單階段核對 |
 | C05 | 本週power-rack題與下週台達10/29法說對齊，研究觀察不當買進排序 | 課表前向更新與正式主線新集完整供料 |
 | C06 | prior-debt原件盤點；EP64五calls未有公開版，EP65 actual仍缺 | 不以DRAFT/RSS補實錄；最後正文的增量與回收例句 |
-| C07 | 成本報告初版被Pi拒；一次修正25/25，原三CLI反例重現已改 | Pi同thread複核、runtime closure、同條件前後耗時 |
+| C07 | 成本報告初版被Pi拒；一次修正25/25，Pi重跑原三反例＋正向接受ACCEPT_NARROW | runtime closure、同條件前後耗時 |
 | C08 | 真Cloud Skill包建成但未安裝；原生帳號能力只讀回執；DT1 fail-closed候選未接受 | Skill Pi抓到空outbox可寫；C08只讀舊包live registry進位回歸與dangling marker，須修；EP66 native proof/transport仍未通 |
 | C09 | 真Cloud原303e被拒，05e47dc一次修正；獨立8 probes/9真caller ACCEPT_NARROW並已commit | 原桌面建議→本集句子→錄後實錄完整閉環；不自動入詞庫 |
 | C10 | R069共用linter/口播/圖卡，79相關測試；R070更正沿用舊R036引用，實際依R045 | 新合版CI、正式受控生效 |
@@ -23,6 +23,6 @@ GitHub：[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)，疊在
 | C14 | ee1f967既有四required CI原證保留 | 新整合樹一次完整required CI、原生B3/staging/手機/正式/自然交付；不借舊綠 |
 | C15 | active EP66/fri正式registry、EP65已發布RSS；80檔原料逐hash；兩memo與Pi方向；本人新交易答覆已核 | 真Claude完整三段稿/純文字/自審/標題/速查→兩方當版反證；manual可錄與system gate分列 |
 
-維護分工依既有 R045：三支口吻程式由Code維護，詞庫及回看流程由Claude Code錄後提窄diff、Codex核歸屬/實錄/binding。本輪未動詞庫及舊五檔 bytes；先前誤引用R036已用append更正，沒有新造本人裁示。
+維護分工依既有 R045／R049：三支口吻程式由Code維護，有具體候選時Claude Code在有實錄後提詞庫及回看流程窄diff、Codex核歸屬/實錄；binding可作證據，並非新增前置門檻。本輪未動詞庫及舊五檔 bytes；先前誤引用R036及未帶入R049已用R070/R071 append更正，沒有新造本人裁示。
 
 EP66內容的獨立缺口分別保留：EP65 actual未取回；五筆Q2–Q4公開版本未證；正式issuance/settlement未完成。不能據此造中獎、當日行情或訂單。持倉本輪已收到明確答覆，該項不再待本人。
