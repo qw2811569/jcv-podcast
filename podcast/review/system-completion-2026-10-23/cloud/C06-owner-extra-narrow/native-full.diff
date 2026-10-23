@@ -1,0 +1,1227 @@
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/b1-result.json b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/b1-result.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..4a02b32bbf3e7d470b8ba3f841efcfa05e6d3702
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/b1-result.json
+@@ -0,0 +1,71 @@
++{
++  "node": "v22.22.2",
++  "argv": [
++    "/root/.nvm/versions/node/v22.22.2/bin/node",
++    "/workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/red-b1-driver.mjs"
++  ],
++  "root": "/tmp/c06-r1-b1-consumer-VYYwS7",
++  "manifest": {
++    "path": "review/ep66-recording-2026-10-23/packet/source-manifest.json",
++    "bytes": 50073,
++    "sha256": "56a97617e0c1413f313b732e69386501bcfd430a9a8d90b2d0cf1e2cdb6f4ab8"
++  },
++  "rawPins": [
++    {
++      "path": "review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/published-calls.json",
++      "bytes": 7827,
++      "sha256": "2f7645bbda1641902ffd15ece424798121ab5d0a1b4bcb43fcbc2906bd99b308"
++    },
++    {
++      "path": "review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/frozen-calls.json",
++      "bytes": 4826,
++      "sha256": "b0c6a82aefd4f046bac2ed0bb302be99642ffd163845710fb4bda1f86c6314e4"
++    },
++    {
++      "path": "review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/forecast-contracts.json",
++      "bytes": 4781,
++      "sha256": "991f95fc0cc2d794fb07ca56a91a8f844e655ccc6bf1742c3293d8c3334dd847"
++    },
++    {
++      "path": "review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/research-mainline-shadow-issuance.json",
++      "bytes": 9475,
++      "sha256": "274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24"
++    }
++  ],
++  "generated": {
++    "path": "review/ep66-recording-2026-10-23/prior-debt.generated.md",
++    "bytes": 8558,
++    "sha256": "1a300c818eb78adff4814b48b1aca1cbbb373617ffa17be603c68aaf4c0fbc4f",
++    "calls": 5,
++    "cash": {
++      "state": "FROZEN_CASH",
++      "source_path": "review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/research-mainline-shadow-issuance.json",
++      "source_sha256": "274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24"
++    },
++    "gaps": [
++      "optional actual transcript/proof is not bound",
++      "exact public proof is unresolved",
++      "formal settlement and any hit rate are not asserted",
++      "canonical formal population differs from reviewed historical packet (0 vs 5); formal population was not changed"
++    ]
++  },
++  "canonicalPins": [
++    {
++      "path": "ep64/published-calls.json",
++      "sha256": "d7e760bc21641481bda0ec2262bad489de7aeb8ba48dd15c9a1ef24d28b9fb72"
++    },
++    {
++      "path": "ep64/frozen-calls.json",
++      "sha256": "adf9ccab04fb3eb3022d4267807edc2478e9a7a1dfea327978ae3b8465da4b43"
++    },
++    {
++      "path": "ep64/forecast-contracts.json",
++      "sha256": "42d76fbf967fff2d21c850bdccdc41ca7c727b25c2d99194273f43714de76652"
++    },
++    {
++      "path": "ep64/research-mainline-shadow-issuance.json",
++      "sha256": "274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24"
++    }
++  ],
++  "pass": true
++}
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/builder-chain-attempt.exit b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/builder-chain-attempt.exit
+new file mode 100644
+index 0000000000000000000000000000000000000000..d00491fd7e5bb6fa28c517a0bb32b8b506539d4d
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/builder-chain-attempt.exit
+@@ -0,0 +1 @@
++1
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/builder-chain-attempt.stderr b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/builder-chain-attempt.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..d6d355936f9b508bc48090293293f93ea7b1cce2
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/builder-chain-attempt.stderr
+@@ -0,0 +1,17 @@
++file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:107
++  throw new CoworkBriefError(message)
++        ^
++
++CoworkBriefError: staged_research_pack 缺檔或無法讀取：ep52/cowork/staged/research-pack.md（ENOENT: no such file or directory, lstat '/tmp/cowork-brief-fri-diQM0t/docs/self-media/podcast/ep52/cowork/staged'）
++    at fail (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:107:9)
++    at resolveRegularInput (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:258:7)
++    at receiptFor (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:372:20)
++    at makeReceipt (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:2129:25)
++    at file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:2205:49
++    at Array.map (<anonymous>)
++    at buildCoworkBrief (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:2205:18)
++    at file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/builder-probe.mjs:47:24 {
++  code: 'COWORK_BRIEF_BLOCKED'
++}
++
++Node.js v22.22.2
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/builder-chain-attempt.stdout b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/builder-chain-attempt.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..0a78520fe297dcd7f6d0ae953a6cd19071dc7469
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/builder-chain-attempt.stdout
+@@ -0,0 +1 @@
++BASELINE {"root":"/tmp/cowork-brief-fri-diQM0t/docs/self-media/podcast","forecastExists":false,"calls":5,"check":{"ok":true,"errors":[],"inputCount":26,"relativePath":"ep52/cowork/brief.research.json"}}
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/builder-probe.mjs b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/builder-probe.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..f04e8c2727efa7b010acbeafcf80c4c4c38cbf8f
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/builder-probe.mjs
+@@ -0,0 +1,56 @@
++import assert from 'node:assert/strict'
++import fs from 'node:fs'
++import os from 'node:os'
++import path from 'node:path'
++import crypto from 'node:crypto'
++import { pathToFileURL } from 'node:url'
++const candidate = '/workspace/jcv-podcast'
++const tools = `${candidate}/podcast/tools`
++const load = p => import(pathToFileURL(`${tools}/${p}`))
++const { buildCoworkBrief, writeCoworkBrief } = await load('build-cowork-brief.mjs')
++const { checkCoworkBrief } = await load('check-cowork-brief.mjs')
++const { checkEditorialIntake } = await load('check-editorial-intake.mjs')
++const { preparePriorDebt, renderPriorDebt } = await load('prepare-prior-debt.mjs')
++const text = fs.readFileSync(`${tools}/build-cowork-brief.test.mjs`, 'utf8')
++// Reuse only existing fixture constructors, never the test callbacks or a mocked
++// implementation of producer/builder/checker. No imports of a test suite.
++const names = ['writeText', 'writeJson', 'sha256File', 'writePostCloseWitness', 'makePodcastRoot', 'baseDocs', 'sourceReceipt', 'writeEditorialIntakePreclose', 'writeEditorialIntakePostclose', 'makeFriFixture']
++const functions = names.map(name => {
++  const start = text.indexOf(`function ${name}(`)
++  assert.ok(start >= 0)
++  return text.slice(start, text.indexOf('\n}\n', start) + 2)
++}).join('\n')
++const methods = ['cowork-workflow.md','production-guideline.md','ep-planning-checklist.md','EPISODE-PLAYBOOK.md','card-format-system.md','short-video-tagging.md','handoff-gate.md'].map(p => ['',p])
++const voice = ['voice-lexicon-奎叔.md','pre-write-transcript-review.md'].map(p => ['',p])
++const makeFixture = new Function('fs','os','path','crypto','assert','EPISODE_TYPES','METHOD_CANONICAL_FILES','VOICE_CALIBRATION_FILES','checkEditorialIntake', `${functions}\nreturn makeFriFixture`)(fs,os,path,crypto,assert,`${tools}/episode-types.json`,methods,voice,checkEditorialIntake)
++let cleanup
++const fixture = makeFixture({ after: f => { cleanup = f } })
++const root = fixture.root
++const put = (p,v) => { fs.mkdirSync(path.dirname(`${root}/${p}`),{recursive:true}); fs.writeFileSync(`${root}/${p}`, typeof v === 'string' ? v : JSON.stringify(v)) }
++try {
++  const registry = JSON.parse(fs.readFileSync(`${root}/episode-registry.json`))
++  registry.episodes.ep50 = { episode: 50, air_date: '2026-08-28', weekday:'fri', slot_type:'fri', status:'published', previous_published_episode:'ep49', exception:null }
++  put('episode-registry.json',registry)
++  const calls = ['甲公司','乙公司','丙公司','丁公司','戊公司'].map((name,i) => ({call_id:`EP50-${3374+i}`,name,group:name,code:String(3374+i),scored:true,contract_profile:'q2',direction:'two_stage_no_chase',window:{start:'2026-08-31',end:'2026-09-04'}}))
++  put('ep50/published-calls.json',{episode:'EP50',calls})
++  put('ep50/frozen-calls.json',{episode:'EP50',calls})
++  put('ep50/forecast-contracts.json',{episode:'EP50',parent_population:'published-calls.json',contracts:calls.map(c => ({...c,stance:'原提醒：不要追高'})),profile_snapshots:{q2:{direction:'two_stage_no_chase'}}})
++  put('ep52/verdicts.computed.json',{episode:'ep52',parent_population:'ep50/published-calls.json',source_contracts:'ep50/forecast-contracts.json',results:calls.map(c => ({call_id:c.call_id,issuance_profile:'q2',profile:'q2'}))})
++  const made = preparePriorDebt({podcastDir:root,episodeArg:'ep52',write:true})
++  const opts = { podcastDir:root, episodeArg:'ep52',phase:'research',dailyAnalysis:fixture.daily,priorDebtRef:made.path }
++  const before = buildCoworkBrief(opts); writeCoworkBrief({podcastDir:root,brief:before})
++  const baseline = checkCoworkBrief(opts)
++  console.log('BASELINE',JSON.stringify({root,forecastExists:fs.existsSync(`${root}/ep52/forecast-contracts.json`),calls:made.value.calls.length,check:baseline}))
++  assert.equal(baseline.ok,true)
++  made.value.calls.pop(); put(made.path,renderPriorDebt(made.value))
++  // Let the real builder create a fresh brief, not a manually edited receipt.
++  try {
++  const changed = buildCoworkBrief(opts); writeCoworkBrief({podcastDir:root,brief:changed})
++  const checked = checkCoworkBrief(opts)
++  console.log('DELETED_CALL_REBUILT',JSON.stringify({check:checked,generated:changed.required_inputs.find(r=>r.role==='previous_review_context_generated')}))
++  assert.equal(checked.ok,false,'checker must reject projection deletion despite freshly rebuilt receipts')
++  } catch (error) {
++    if (!/PRIOR_DEBT_BLOCKED generated projection semantic drift/u.test(error.message)) throw error
++    console.log(`EARLY_REJECTION builder ${error.message}`)
++  }
++} finally { cleanup?.() }
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/builder.exit b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/builder.exit
+new file mode 100644
+index 0000000000000000000000000000000000000000..573541ac9702dd3969c9bc859d2b91ec1f7e6e56
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/builder.exit
+@@ -0,0 +1 @@
++0
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/builder.stderr b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/builder.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/builder.stdout b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/builder.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..f20a0239e516682f4a72d58ca5fa9a2a4e393853
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/builder.stdout
+@@ -0,0 +1,2 @@
++BASELINE {"root":"/tmp/cowork-brief-fri-4sVHNF/docs/self-media/podcast","forecastExists":false,"calls":5,"check":{"ok":true,"errors":[],"inputCount":26,"relativePath":"ep52/cowork/brief.research.json"}}
++EARLY_REJECTION builder PRIOR_DEBT_BLOCKED generated projection semantic drift
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/context.exit b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/context.exit
+new file mode 100644
+index 0000000000000000000000000000000000000000..573541ac9702dd3969c9bc859d2b91ec1f7e6e56
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/context.exit
+@@ -0,0 +1 @@
++0
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/context.stderr b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/context.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/context.stdout b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/context.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..f9b38cf4b2d5233a0de97cd74bedc949d0aca6e8
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/context.stdout
+@@ -0,0 +1,22 @@
++TAP version 13
++# Subtest: author context exposes typed, bound prior-review index
++ok 1 - author context exposes typed, bound prior-review index
++  ---
++  duration_ms: 38.033844
++  type: 'test'
++  ...
++# Subtest: shared Friday consumer reports each omitted bound name and passes complete literal coverage
++ok 2 - shared Friday consumer reports each omitted bound name and passes complete literal coverage
++  ---
++  duration_ms: 38.269905
++  type: 'test'
++  ...
++1..2
++# tests 2
++# suites 0
++# pass 2
++# fail 0
++# cancelled 0
++# skipped 0
++# todo 0
++# duration_ms 338.49519
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/fixture-seed.json b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/fixture-seed.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..76389391c7f5fcf1c1556dca124b538cb7cda945
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/fixture-seed.json
+@@ -0,0 +1,9 @@
++{
++  "review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/research-mainline-shadow-issuance.json": "{\n  \"contract_version\": \"research-mainline-shadow-issuance-v3\",\n  \"strategy_id\": \"research-mainline-shadow-v1\",\n  \"episode\": \"ep64\",\n  \"cohort_kind\": \"WEEKLY\",\n  \"sequence\": 7,\n  \"status\": \"FROZEN\",\n  \"selection_date\": \"2026-10-16\",\n  \"issued_at\": \"2026-10-16T16:59:40+08:00\",\n  \"evidence_as_of\": \"2026-10-16\",\n  \"policy_ref\": {\n    \"path\": \"data/strategy-evaluation/research-mainline-shadow-policy-v3.json\",\n    \"version\": \"research-mainline-shadow-v3\",\n    \"sha256\": \"17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84\"\n  },\n  \"execution\": {\n    \"entry_date\": \"2026-10-19\",\n    \"entry_timing\": \"FIRST_TRADING_DAY_OPEN\",\n    \"exit_date\": \"2026-10-23\",\n    \"skipped_closed_dates\": [],\n    \"friday_close_entry_allowed\": false\n  },\n  \"calls\": [\n    {\n      \"kind\": \"CASH\",\n      \"reason\": \"r2 提案 CASH（零檔），回應 ep64/research-mainline-mutual-review-2026-10-16.md 中 Codex 追加互審的三項拒簽理由；Codex 已明示支持零檔 CASH，爭點只在語氣與因果範圍，本版不改結論、不換來源、不湊檔。窗口由 v3 官方日曆 ep64/research-mainline-trading-calendar-2026-10-16.json 推導：2026-10-19(Mon) 開盤進場、2026-10-23(Fri) 收盤出場，窗口內無休市；這是預定觀察窗，不是已發生的成交或報酬。lane 只用 MARKET＝sector-board.preclose.json 回讀的 2026-10-08(Thu) 收盤→2026-10-15(Thu) 收盤，未含選股日 2026-10-16(Fri)，屬研究用暫定 lane，不是正式資格簽核。【CASH 的範圍】本決策只主張：在本輪已研究且已取得證據的候選中（穎崴 6515、鴻勁 7769 兩檔深挖，及旺矽 6223、穩懋 3105、杰力 5299、鴻海 2317、曜越 3540 等比較／初篩），沒有任何一檔同時取得「窗口內、有日期、可能產生新資訊的催化」與「已驗、市場尚未反映的事實型預期差」，因此沒有一檔有足以承擔風險、排在現金前面的正面證據。這不是普遍否定證明：多數名冊公司未完整研究，未研究不是證偽；2026-10-15 18:33 之後新增的 MOPS 場次未看到；不宣稱全市場不存在機會，也不宣稱已研究的候選下週不會上漲（回應拒簽第 3 點）。【穎崴 6515】有窗口內 2026-10-19(Mon) 至 2026-10-21(Wed) 國泰海外 NDR，lane 5,615→5,055 為 −9.97% 反轉；但 2026-Q2 對 2025-Q2 營收年增 131.44%（兩期原額重算；公司稿 131.47%，口徑差異未單方定論，公開引用另核），毛利率 38.33% 對 48.97%、營益率 23.42% 對 30.22% 下滑，9 月營收月減 26.69%；凍結 MOPS 摘要只寫說明營運概況。本輪沒有證據顯示路演會交付新的獲利指引，這只表示重估假說尚未證成，不證明路演必無新資訊。【鴻勁 7769】lane 5,925→5,225 為 −11.81% 反轉，2026-Q2 營收年增 100.4%，但毛利率 56.09% 對 58.64%、營益率 48.47% 對 52.92% 年減。元大美國 NDR 2026-10-13(Tue) 至 2026-10-20(Tue) 選股前已開始，窗口只重疊 2026-10-19(Mon)、2026-10-20(Tue) 尾段，美國場次時區未核清。淘汰理由限定為：本輪未驗到尾段會揭露的公司層級新增資訊，也未驗到市場尚未反映的預期差。凍結名冊列的附檔名 776920260730M001.pdf 只證明名冊當時列的是該檔，不證明之後沒有新簡報、口頭指引或其他公開資訊；「尾段不可能產生新資訊」不是本決策的主張（回應拒簽第 2 點）。候選池 7769 reason 中「窗口內無新資訊事件」「2026-06 以來股價自高點約 −36% 顯示市場在定價週期／估值收縮」是 Claude memo 的研究判斷紀錄，本 r2 不把它們當作 CASH 的事實依據，只讀作「本輪未驗得」；−36% 來自 FinMind 未還原日線，公司行動未核，不能識別下跌成因。9 月營收與台積電 2026-10-15(Thu) 盤後第四季財測（Claude 讀 SEC 官方原文，Codex 互審另開確認發布日）只用來確認「這些資訊在進場前已公開」的時間先後；不推定 2026-10-16(Fri) 或 2026-10-19(Mon) 開盤已反映多少，也不據此推論鴻勁需求或全部重估路徑。Claude memo 提出的反彈假說（本週跌勢屬總經恐慌、若退潮則基本面較硬的設備股先反彈）依賴尚未驗證的總經推論：總經敘事只來自新聞標題與搜尋摘要，沒有具名共識、完整公司事件覆蓋或讀過全文的總經證據；它不是已驗利空成因，也不是剩餘上漲路徑的定論，只是本輪未取得足以選 STOCK 的公司層級證據（回應拒簽第 1 點，撤回 v1「剩下的上漲路徑是總經恐慌退潮，不是可驗的研究路徑」的排他寫法）。【同業比較】旺矽 6223 過去同期利潤率最穩（毛利率 58.37% 對 58.29%、營益率 34.43% 對 32.77%），但窗口內無場次，且只比較過去獲利品質，不代表較便宜或未來報酬較高；穩懋 3105 本業由虧轉盈（營益率 14.11% 對 −3.15%），但第三季法說 2026-10-23(Fri) 14:00 晚於出場 13:30 收盤，當次結果來不及在持有期驗證，不斷言沒有會前行情，只是本輪未取得可驗預期差與相對價格；杰力 5299 以本業衰退淘汰（營益率 10.91% 對 21.04%），2026-10-21(Wed) 15:00 法說在窗口內、其後仍有兩個交易日可反應，不以流動性淘汰；曜越 3540 暫定 lane +5.04% 屬動能，只能叫趨勢股；雅特力-KY、瀚宇博、精成科場次晚於出場收盤；鴻海 2317 未驗到新財測或訂單增量，Claude 的 90 個五日窗口頻率只是 scratch 探索，不作排除依據。大中 6435、宏捷科 8086 同期財務未取得，缺資料只限制選 STOCK，不升格為已驗證劣於現金。【cash_comparison】現金勝過本輪已研究的每一檔，是因為它們都缺少足以承擔風險的正面證據，而不是已證明它們都不會漲；現金不會達成 >10% 目標，這是承擔的機會成本。Claude 的流動性（2026-10-15 成交額 < 0.5 億）與大型低波動判斷是自訂判斷、非 policy 門檻，本 CASH 不依賴它們。【數字口徑】本提案引用的 lane 與三率只代表原件內部一致與 Python 重算相符，尚未完成官方 raw 重播與當日新聞雙證，不替公開稿、卡面或任何 STOCK lane 預先簽通過。【已知缺口】ep64 未封存任何候選財報原件，同期三率只來自兩方讀回且相互一致的 MOPS 舊季數字；未做具名共識、前瞻估值、法人 flow＋stock 交叉；大中、宏捷科同期財務與久正 6167 行情缺；截點口徑為資訊上限 2026-10-16(Fri) 13:30、實際盤後研究，未宣稱盤前凍結。這些缺口限制能否選 STOCK，與主動 CASH 共存。\",\n      \"reentry_checkpoint\": \"2026-10-19(Mon) 至 2026-10-21(Wed) 穎崴 NDR：是否有可定時、公開的新獲利／產能利用或毛利指引，若只重述舊營收與長期展望＝重估假說未獲支持。2026-10-20(Tue) 鴻勁 NDR 結束前：是否有公開、可定時的新出貨、接單看法或新簡報；本輪未驗到不等於不存在，若後續查得，只供下一個選股週研究，無則短期催化假說到期。2026-10-21(Wed) 15:00 杰力法說：是否交付具體訂單、產品組合與本業利潤路徑，只有業外淨利＝不升級。2026-10-23(Fri) 14:00 穩懋第三季法說：已在本週出場後，只供下一個選股週研究。這些都是未來驗證計畫，不是已發生資訊；本週 CASH 不得事後改成事前 STOCK，新證據只供下一個選股週五在自己的新截點重新研究，屆時須依 checker 定義重驗 lane（≤3%）、同期三率、窗口內具名催化與同層比較。\"\n    }\n  ],\n  \"source_refs\": [\n    {\n      \"role\": \"MAINLINE\",\n      \"path\": \"data/strategy-evaluation/research-mainline-shadow-v1.md\",\n      \"sha256\": \"6072e81af63387ba71feaf4962d7998c26f1d0da7912ddfc7cab17729093f929\"\n    },\n    {\n      \"role\": \"UNIVERSE\",\n      \"path\": \"ep64/research-mainline-candidate-universe-2026-10-16.json\",\n      \"sha256\": \"697756278f8d994b2a4c0b9d21354d0fbc25607ff78d9f39fa384acfc3d4388d\"\n    },\n    {\n      \"role\": \"CATALYST\",\n      \"path\": \"ep64/editorial-intake-sources/preclose/mops-conferences-sii-202610.json\",\n      \"sha256\": \"a7d0a138d1603fff93bd1746586e9682ca86244f4beb01795e701922dc418f42\"\n    },\n    {\n      \"role\": \"CATALYST\",\n      \"path\": \"ep64/editorial-intake-sources/preclose/mops-conferences-otc-202610.json\",\n      \"sha256\": \"58dcb677f431a9b55e9f4cb730fe57e33002afccf370917f1408d5e7ae6a6da3\"\n    },\n    {\n      \"role\": \"MARKET\",\n      \"path\": \"ep64/editorial-intake-sources/preclose/sector-board.preclose.json\",\n      \"sha256\": \"0ddf1a36f600b2cd6857cc8f3fe86912e4bc5089f868b0b36988194e94f877c6\"\n    },\n    {\n      \"role\": \"CODEX_MEMO\",\n      \"path\": \"ep64/research-mainline-codex-2026-10-16.md\",\n      \"sha256\": \"e3e989caa2966d4d9157238e4ac827db91ef3afefa1430cc85a9d27d70d8c3f8\"\n    },\n    {\n      \"role\": \"CLAUDE_MEMO\",\n      \"path\": \"ep64/research-mainline-claude-2026-10-16.md\",\n      \"sha256\": \"bfd5ca88b53eedf14d4b29e5558fbd2efc93f4af1edc9f889b7c0bd4c93466e1\"\n    },\n    {\n      \"role\": \"MUTUAL_REVIEW\",\n      \"path\": \"ep64/research-mainline-mutual-review-r2-2026-10-16.md\",\n      \"sha256\": \"00b7ebacf38de3092c2cb7a9a3d36bd7060703eb345acc19aacbdb0de749d679\"\n    },\n    {\n      \"role\": \"CALENDAR\",\n      \"path\": \"ep64/research-mainline-trading-calendar-2026-10-16.json\",\n      \"sha256\": \"7644c1a8af784c09f54670fd7413f536b13eb76c54d658058e8873d1aee32117\"\n    }\n  ]\n}\n",
++  "review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/published-calls.json": "{\n  \"episode\": \"EP64\",\n  \"issued_at\": \"2026-10-18\",\n  \"card_source\": \"ep64/下週族群風向/EP64-下週族群風向.html\",\n  \"card_html_sha256\": \"7bdf5be5b8e472f28f7e009e834347d1ef8fb62820b7dd86b50bd1ebc5d6c3d3\",\n  \"forecast_role_policy\": \"quadrants-v2\",\n  \"scoring_basis\": \"計分只算卡④點名的正式預測；證據頁只補理由，卡③只回顧已發生的籌碼，都不會多算一檔。\",\n  \"benchmark\": \"profile-specific：①研究主線採首個交易日開盤→最後交易日收盤絕對總報酬；②③④依各自 contract profile\",\n  \"window\": {\n    \"start\": \"2026-10-19\",\n    \"end\": \"2026-10-23\",\n    \"source\": \"reviewed formal accepted visible range\"\n  },\n  \"reveal_episode\": null,\n  \"published_at\": null,\n  \"published_urls\": [],\n  \"published_versions\": [],\n  \"assets\": [\n    {\n      \"file\": \"EP64-下週族群風向-01-封面.png\",\n      \"sha256\": \"a8c9bff6fbece52603c8d6bfbd00278a3af56421dcb0036ba81215fb63c305ae\",\n      \"bytes\": 80515\n    },\n    {\n      \"file\": \"EP64-下週族群風向-02-上週開獎.png\",\n      \"sha256\": \"76477c550da5fb0b2027223cafa6a1bdefaaabdbf61706f3636d5bdcf6223222\",\n      \"bytes\": 135796\n    },\n    {\n      \"file\": \"EP64-下週族群風向-03-籌碼矩陣.png\",\n      \"sha256\": \"e20952764ca8c37bcd6d1ba184b1fede5cd96358ab6f5423dace9106f30ba105\",\n      \"bytes\": 112301\n    },\n    {\n      \"file\": \"EP64-下週族群風向-04-排行.png\",\n      \"sha256\": \"008118e5aa20101457b927b1116cc85efb54015dc2c181a8a011166b79001e44\",\n      \"bytes\": 97963\n    }\n  ],\n  \"calls\": [\n    {\n      \"call_id\": \"EP64-6278\",\n      \"code\": \"6278\",\n      \"name\": \"台表科\",\n      \"card_role\": \"quadrants\",\n      \"quadrant\": 2,\n      \"slot\": \"已發動 · 追高別上\",\n      \"price_at_issue\": null,\n      \"signal\": \"\",\n      \"source_status\": \"新訊號\",\n      \"source_status_code\": \"new_signal\",\n      \"evaluation_basis\": \"quadrants-v2 profile-specific benchmark/return band\",\n      \"issuance_qualifiers\": [],\n      \"scored\": true,\n      \"attribution\": {\n        \"q\": 0.152684,\n        \"foreign_lots\": 22117.441,\n        \"trust_lots\": 5185,\n        \"recent2_foreign\": 8105.557,\n        \"recent2_trust\": 4959,\n        \"price_state\": \"expressed\",\n        \"raw_return_pct\": 20.362903,\n        \"excess_pct_points\": 24.828582,\n        \"avg_daily_volume_lots\": 33959.065,\n        \"industry\": \"光電\",\n        \"q2_entry_class\": \"new\",\n        \"q2_entry_rule_id\": \"q2_new_raw_weekly_return_gt_20\",\n        \"q2_entry_gate_pass\": true\n      }\n    },\n    {\n      \"call_id\": \"EP64-8210\",\n      \"code\": \"8210\",\n      \"name\": \"勤誠\",\n      \"card_role\": \"quadrants\",\n      \"quadrant\": 3,\n      \"slot\": \"雙賣，流出要避\",\n      \"price_at_issue\": null,\n      \"signal\": \"\",\n      \"source_status\": \"流出要避\",\n      \"source_status_code\": \"flow_out_avoid\",\n      \"evaluation_basis\": \"quadrants-v2 profile-specific benchmark/return band\",\n      \"issuance_qualifiers\": [],\n      \"scored\": true,\n      \"attribution\": {\n        \"q\": -0.566158,\n        \"foreign_lots\": -826.266,\n        \"trust_lots\": -160,\n        \"recent2_foreign\": -343.181,\n        \"recent2_trust\": -18,\n        \"price_state\": \"building\",\n        \"raw_return_pct\": -4.576659,\n        \"excess_pct_points\": -0.11098,\n        \"avg_daily_volume_lots\": 1459.426,\n        \"industry\": \"電腦及週邊設備\",\n        \"q2_entry_class\": null,\n        \"q2_entry_rule_id\": null,\n        \"q2_entry_gate_pass\": null\n      }\n    },\n    {\n      \"call_id\": \"EP64-3131\",\n      \"code\": \"3131\",\n      \"name\": \"弘塑\",\n      \"card_role\": \"quadrants\",\n      \"quadrant\": 3,\n      \"slot\": \"雙賣，流出要避\",\n      \"price_at_issue\": null,\n      \"signal\": \"\",\n      \"source_status\": \"流出要避\",\n      \"source_status_code\": \"flow_out_avoid\",\n      \"evaluation_basis\": \"quadrants-v2 profile-specific benchmark/return band\",\n      \"issuance_qualifiers\": [],\n      \"scored\": true,\n      \"attribution\": {\n        \"q\": -0.956788,\n        \"foreign_lots\": -338.728,\n        \"trust_lots\": -31.069,\n        \"recent2_foreign\": -131.696,\n        \"recent2_trust\": -0.401,\n        \"price_state\": \"building\",\n        \"raw_return_pct\": -11.156187,\n        \"excess_pct_points\": -4.957597,\n        \"avg_daily_volume_lots\": 354.026,\n        \"industry\": \"半導體\",\n        \"q2_entry_class\": null,\n        \"q2_entry_rule_id\": null,\n        \"q2_entry_gate_pass\": null\n      }\n    },\n    {\n      \"call_id\": \"EP64-6526\",\n      \"code\": \"6526\",\n      \"name\": \"達發\",\n      \"card_role\": \"quadrants\",\n      \"quadrant\": 4,\n      \"slot\": \"看戲別當佈局\",\n      \"price_at_issue\": null,\n      \"signal\": \"\",\n      \"source_status\": \"看戲別當佈局\",\n      \"source_status_code\": \"divergence_watch_only\",\n      \"evaluation_basis\": \"quadrants-v2 profile-specific benchmark/return band\",\n      \"issuance_qualifiers\": [],\n      \"scored\": true,\n      \"attribution\": {\n        \"q\": -0.283047,\n        \"foreign_lots\": -451.189,\n        \"trust_lots\": 563,\n        \"recent2_foreign\": -198.059,\n        \"recent2_trust\": 246,\n        \"price_state\": \"latent\",\n        \"raw_return_pct\": -2.247191,\n        \"excess_pct_points\": 2.218488,\n        \"avg_daily_volume_lots\": 1594.043,\n        \"industry\": \"半導體\",\n        \"q2_entry_class\": null,\n        \"q2_entry_rule_id\": null,\n        \"q2_entry_gate_pass\": null\n      }\n    },\n    {\n      \"call_id\": \"EP64-8112\",\n      \"code\": \"8112\",\n      \"name\": \"至上\",\n      \"card_role\": \"quadrants\",\n      \"quadrant\": 4,\n      \"slot\": \"看戲別當佈局\",\n      \"price_at_issue\": null,\n      \"signal\": \"\",\n      \"source_status\": \"看戲別當佈局\",\n      \"source_status_code\": \"divergence_watch_only\",\n      \"evaluation_basis\": \"quadrants-v2 profile-specific benchmark/return band\",\n      \"issuance_qualifiers\": [],\n      \"scored\": true,\n      \"attribution\": {\n        \"q\": -0.32972,\n        \"foreign_lots\": 2154.376,\n        \"trust_lots\": -1801.997,\n        \"recent2_foreign\": 855.613,\n        \"recent2_trust\": -994.165,\n        \"price_state\": \"latent\",\n        \"raw_return_pct\": -1.175088,\n        \"excess_pct_points\": 3.290591,\n        \"avg_daily_volume_lots\": 5465.233,\n        \"industry\": \"電子通路\",\n        \"q2_entry_class\": null,\n        \"q2_entry_rule_id\": null,\n        \"q2_entry_gate_pass\": null\n      }\n    }\n  ],\n  \"disclosure\": [\n    {\n      \"code\": \"6278\",\n      \"name\": \"台表科\",\n      \"card_role\": \"matrix\",\n      \"layer\": \"retrospective\",\n      \"nature\": \"② 已發動\",\n      \"scored\": false,\n      \"is_recommendation\": false,\n      \"note\": \"卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）\"\n    },\n    {\n      \"code\": \"8210\",\n      \"name\": \"勤誠\",\n      \"card_role\": \"matrix\",\n      \"layer\": \"retrospective\",\n      \"nature\": \"③ 雙賣風險\",\n      \"scored\": false,\n      \"is_recommendation\": false,\n      \"note\": \"卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）\"\n    },\n    {\n      \"code\": \"3131\",\n      \"name\": \"弘塑\",\n      \"card_role\": \"matrix\",\n      \"layer\": \"retrospective\",\n      \"nature\": \"③ 雙賣風險\",\n      \"scored\": false,\n      \"is_recommendation\": false,\n      \"note\": \"卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）\"\n    },\n    {\n      \"code\": \"6526\",\n      \"name\": \"達發\",\n      \"card_role\": \"matrix\",\n      \"layer\": \"retrospective\",\n      \"nature\": \"④ 法人分歧\",\n      \"scored\": false,\n      \"is_recommendation\": false,\n      \"note\": \"卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）\"\n    },\n    {\n      \"code\": \"8112\",\n      \"name\": \"至上\",\n      \"card_role\": \"matrix\",\n      \"layer\": \"retrospective\",\n      \"nature\": \"④ 法人分歧\",\n      \"scored\": false,\n      \"is_recommendation\": false,\n      \"note\": \"卡③籌碼矩陣＝回顧已發生法人籌碼，不是下週承諾（§2.2.6 R14）\"\n    }\n  ]\n}\n",
++  "review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/frozen-calls.json": "{\n  \"episode\": \"EP64\",\n  \"status\": \"FROZEN — 尚未對外發布\",\n  \"note\": \"Q1＝research-mainline 正式 CASH（無個股）；Q2–Q4＝ep64/biaotai-scan.json 原名單原順序。\",\n  \"q1_research_issuance\": {\n    \"lane\": \"research_mainline\",\n    \"state\": \"CASH\",\n    \"verified_empty\": true,\n    \"issuance_ref\": {\n      \"path\": \"ep64/research-mainline-shadow-issuance.json\",\n      \"sha256\": \"274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24\"\n    },\n    \"research_mainline_status\": \"FROZEN_CASH\",\n    \"release_blocker\": null,\n    \"note\": \"正式 research-mainline issuance（index 已登記、FROZEN）為單筆 CASH：本週研究主線不選股。Q1 空格來自正式發行，不回退 scanner main_ranking。\"\n  },\n  \"hybrid_selection_authority\": {\n    \"contract_version\": \"research-q1-scanner-q234-v2\",\n    \"copy_bindings\": {\n      \"cover_kicker\": {\n        \"metric\": \"both_markets_advancing_share_pct\",\n        \"value\": 62.3\n      },\n      \"cover_non_q1_count\": {\n        \"metric\": \"hybrid_roster_non_q1_count\",\n        \"value\": 5\n      },\n      \"cover_q1_count\": {\n        \"metric\": \"hybrid_roster_q1_count\",\n        \"value\": 0\n      }\n    },\n    \"q1\": {\n      \"lane\": \"research_mainline\",\n      \"capacity\": 2,\n      \"stock_ids\": [],\n      \"cash_slots\": 2,\n      \"issuance_ref\": {\n        \"path\": \"ep64/research-mainline-shadow-issuance.json\",\n        \"sha256\": \"274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24\"\n      },\n      \"policy_ref\": {\n        \"path\": \"data/strategy-evaluation/research-mainline-shadow-policy-v3.json\",\n        \"version\": \"research-mainline-shadow-v3\",\n        \"sha256\": \"17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84\"\n      }\n    },\n    \"q2_q4\": {\n      \"lane\": \"formal_scanner\",\n      \"stock_ids_by_quadrant\": {\n        \"q2\": [\n          \"6278\"\n        ],\n        \"q3\": [\n          \"8210\",\n          \"3131\"\n        ],\n        \"q4\": [\n          \"6526\",\n          \"8112\"\n        ]\n      },\n      \"finalization_ref\": {\n        \"path\": \"ep64/selection-finalization.json\",\n        \"sha256\": \"6a62c293cdd43160f2f8569b701a4847a84586e61c8d7e7d27cf1e6e78dc1cb0\"\n      }\n    }\n  },\n  \"roster_source\": {\n    \"path\": \"ep64/biaotai-scan.json\",\n    \"sha256\": \"e0a351c3a1b17c6bb9728709d20e317e0c730a7835d4c73ca9ba49cb5bdc07f9\",\n    \"mapping\": {\n      \"expressed_ranking\": \"q2\",\n      \"flow_out_ranking\": \"q3\",\n      \"divergence_ranking\": \"q4\"\n    }\n  },\n  \"calls\": [\n    {\n      \"call_id\": \"EP64-6278\",\n      \"code\": \"6278\",\n      \"group\": \"台表科\",\n      \"unit\": \"stock\",\n      \"named_constituents\": [\n        \"6278 台表科\"\n      ],\n      \"direction\": \"已發動 · 追高別上\",\n      \"quadrant\": 2,\n      \"window\": {\n        \"start\": \"2026-10-19\",\n        \"end\": \"2026-10-23\"\n      },\n      \"contract_profile\": \"quadrants-v2.q2-no-chase@2\",\n      \"source_status\": \"新訊號\",\n      \"source_array\": \"expressed_ranking\"\n    },\n    {\n      \"call_id\": \"EP64-8210\",\n      \"code\": \"8210\",\n      \"group\": \"勤誠\",\n      \"unit\": \"stock\",\n      \"named_constituents\": [\n        \"8210 勤誠\"\n      ],\n      \"direction\": \"雙賣，流出要避\",\n      \"quadrant\": 3,\n      \"window\": {\n        \"start\": \"2026-10-19\",\n        \"end\": \"2026-10-23\"\n      },\n      \"contract_profile\": \"quadrants-v2.q3-flow-out@1\",\n      \"source_status\": \"流出要避\",\n      \"source_array\": \"flow_out_ranking\"\n    },\n    {\n      \"call_id\": \"EP64-3131\",\n      \"code\": \"3131\",\n      \"group\": \"弘塑\",\n      \"unit\": \"stock\",\n      \"named_constituents\": [\n        \"3131 弘塑\"\n      ],\n      \"direction\": \"雙賣，流出要避\",\n      \"quadrant\": 3,\n      \"window\": {\n        \"start\": \"2026-10-19\",\n        \"end\": \"2026-10-23\"\n      },\n      \"contract_profile\": \"quadrants-v2.q3-flow-out@1\",\n      \"source_status\": \"流出要避\",\n      \"source_array\": \"flow_out_ranking\"\n    },\n    {\n      \"call_id\": \"EP64-6526\",\n      \"code\": \"6526\",\n      \"group\": \"達發\",\n      \"unit\": \"stock\",\n      \"named_constituents\": [\n        \"6526 達發\"\n      ],\n      \"direction\": \"看戲別當佈局\",\n      \"quadrant\": 4,\n      \"window\": {\n        \"start\": \"2026-10-19\",\n        \"end\": \"2026-10-23\"\n      },\n      \"contract_profile\": \"quadrants-v2.q4-divergence-avoid@3\",\n      \"source_status\": \"看戲別當佈局\",\n      \"source_array\": \"divergence_ranking\"\n    },\n    {\n      \"call_id\": \"EP64-8112\",\n      \"code\": \"8112\",\n      \"group\": \"至上\",\n      \"unit\": \"stock\",\n      \"named_constituents\": [\n        \"8112 至上\"\n      ],\n      \"direction\": \"看戲別當佈局\",\n      \"quadrant\": 4,\n      \"window\": {\n        \"start\": \"2026-10-19\",\n        \"end\": \"2026-10-23\"\n      },\n      \"contract_profile\": \"quadrants-v2.q4-divergence-avoid@3\",\n      \"source_status\": \"看戲別當佈局\",\n      \"source_array\": \"divergence_ranking\"\n    }\n  ],\n  \"issued\": \"2026-10-18T08:25:10.323Z\"\n}\n",
++  "review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/forecast-contracts.json": "{\n  \"schema_version\": \"forecast-contracts-v2\",\n  \"episode\": \"EP64\",\n  \"note\": \"\",\n  \"window\": {\n    \"start\": \"2026-10-19\",\n    \"end\": \"2026-10-23\"\n  },\n  \"profile_snapshots\": {\n    \"quadrants-v2.q2-no-chase@2\": {\n      \"direction\": \"two_stage_no_chase\",\n      \"note\": \"②法人買＋價已動：觀察窗期末跑贏報酬指數算失準，沒有跑贏算中。\",\n      \"stage_b_threshold\": {\n        \"metric\": \"excess_return_vs_taiex_total_return_pp\",\n        \"hit\": \"excess <= 0\",\n        \"miss\": \"excess > 0\",\n        \"partial\": \"無平手帶\"\n      }\n    },\n    \"quadrants-v2.q3-flow-out@1\": {\n      \"direction\": \"underperform\",\n      \"note\": \"③流出要避：發卡週股價仍撐著；觀察窗期末轉為落後大盤才算警語說對。\",\n      \"threshold\": {\n        \"metric\": \"excess_return_vs_taiex_total_return_pp\",\n        \"hit\": \"excess < -2\",\n        \"partial\": \"-2 <= excess <= +2\",\n        \"miss\": \"excess > +2\"\n      }\n    },\n    \"quadrants-v2.q4-divergence-avoid@3\": {\n      \"direction\": \"risk_reward_no_position_return_band\",\n      \"supersedes\": \"quadrants-v2.q4-divergence-avoid@2\",\n      \"issued_for_new_calls_from\": \"EP50\",\n      \"note\": \"④看戲別當佈局改按聽眾是否錯過值得進場的個股總報酬評分；公司行動一律採官方事件還原後、保留小數六位的 adj_pct，卡面 published_return_pct／raw return 只作顯示與附註。\",\n      \"tie_policy\": \"published_total_return_band\",\n      \"large_hit_policy\": \"none\",\n      \"threshold\": {\n        \"metric\": \"individual_total_return_adjusted_pct\",\n        \"hit_lt\": 5,\n        \"tie_gte\": 5,\n        \"tie_lte\": 10,\n        \"miss_gt\": 10\n      },\n      \"falsifiability_guard\": \"用 reveal row 保留小數六位的 adj_pct 判定：個股還原總報酬低於 5% 算中；5% 至 10%（含兩端）算平手；超過 10% 必須判失準。不得改用卡面四位或一位顯示值，也不得再用超額報酬升級大中。\"\n    }\n  },\n  \"profile_snapshot_sources\": {\n    \"quadrants-v2.q2-no-chase@2\": \"ep62/forecast-contracts.json\",\n    \"quadrants-v2.q3-flow-out@1\": \"ep62/forecast-contracts.json\",\n    \"quadrants-v2.q4-divergence-avoid@3\": \"ep62/forecast-contracts.json\"\n  },\n  \"contracts\": [\n    {\n      \"call_id\": \"EP64-6278\",\n      \"contract_profile\": \"quadrants-v2.q2-no-chase@2\",\n      \"stance\": \"已發動 · 追高別上\"\n    },\n    {\n      \"call_id\": \"EP64-8210\",\n      \"contract_profile\": \"quadrants-v2.q3-flow-out@1\",\n      \"stance\": \"雙賣，流出要避\"\n    },\n    {\n      \"call_id\": \"EP64-3131\",\n      \"contract_profile\": \"quadrants-v2.q3-flow-out@1\",\n      \"stance\": \"雙賣，流出要避\"\n    },\n    {\n      \"call_id\": \"EP64-6526\",\n      \"contract_profile\": \"quadrants-v2.q4-divergence-avoid@3\",\n      \"stance\": \"看戲別當佈局\"\n    },\n    {\n      \"call_id\": \"EP64-8112\",\n      \"contract_profile\": \"quadrants-v2.q4-divergence-avoid@3\",\n      \"stance\": \"看戲別當佈局\"\n    }\n  ],\n  \"benchmark\": \"profile-specific：①研究主線採首個交易日開盤→最後交易日收盤絕對總報酬；②③④依各自 contract profile\",\n  \"evaluation_order\": [\n    \"data_pending\",\n    \"invalidation\",\n    \"threshold\",\n    \"large_hit_upgrade\"\n  ],\n  \"selection_policy\": {\n    \"hybrid_selection_authority\": {\n      \"contract_version\": \"research-q1-scanner-q234-v2\",\n      \"copy_bindings\": {\n        \"cover_kicker\": {\n          \"metric\": \"both_markets_advancing_share_pct\",\n          \"value\": 62.3\n        },\n        \"cover_non_q1_count\": {\n          \"metric\": \"hybrid_roster_non_q1_count\",\n          \"value\": 5\n        },\n        \"cover_q1_count\": {\n          \"metric\": \"hybrid_roster_q1_count\",\n          \"value\": 0\n        }\n      },\n      \"q1\": {\n        \"lane\": \"research_mainline\",\n        \"capacity\": 2,\n        \"stock_ids\": [],\n        \"cash_slots\": 2,\n        \"issuance_ref\": {\n          \"path\": \"ep64/research-mainline-shadow-issuance.json\",\n          \"sha256\": \"274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24\"\n        },\n        \"policy_ref\": {\n          \"path\": \"data/strategy-evaluation/research-mainline-shadow-policy-v3.json\",\n          \"version\": \"research-mainline-shadow-v3\",\n          \"sha256\": \"17d2f226b121c23360c6b818adecb4ba28f778eb118d407f9d4256f37264db84\"\n        }\n      },\n      \"q2_q4\": {\n        \"lane\": \"formal_scanner\",\n        \"stock_ids_by_quadrant\": {\n          \"q2\": [\n            \"6278\"\n          ],\n          \"q3\": [\n            \"8210\",\n            \"3131\"\n          ],\n          \"q4\": [\n            \"6526\",\n            \"8112\"\n          ]\n        },\n        \"finalization_ref\": {\n          \"path\": \"ep64/selection-finalization.json\",\n          \"sha256\": \"6a62c293cdd43160f2f8569b701a4847a84586e61c8d7e7d27cf1e6e78dc1cb0\"\n        }\n      }\n    }\n  },\n  \"issued_at\": \"2026-10-18T08:25:10.323Z\"\n}\n",
++  "review/ep66-recording-2026-10-23/packet/source-manifest.json": "{\n  \"schema\": \"ep66-manual-cloud-author-input/v1\",\n  \"source_readback_sha256\": \"ddee369ab5f511a92554d5c8ce0bffb6b489a14fd93f7dd8d2f222e938fef356\",\n  \"episode\": \"ep66\",\n  \"air_date\": \"2026-10-23\",\n  \"slot\": \"fri\",\n  \"market_as_of\": \"2026-10-22\",\n  \"calendar_gap\": \"formal annual calendar lacks 10/23 typhoon closure; no fake 10/23 prices or settlement\",\n  \"ep65_actual_transcript\": {\n    \"status\": \"GAP\",\n    \"formal_draft_and_transcript_paths_absent\": true,\n    \"local_review_scripts_included_as\": \"DRAFT\",\n    \"Notion_page_id\": \"40041c31-5276-80b6-95f2-cd14d14e6f00\",\n    \"Notion_page_has_text\": true,\n    \"Notion_actual_or_ASR_provenance\": false,\n    \"local_real_ASR_scopes_checked\": [\n      {\n        \"path\": \"podcast/ep65\",\n        \"exists\": false\n      },\n      {\n        \"path\": \"podcast/data/transcript-proofread/ep65\",\n        \"exists\": false\n      },\n      {\n        \"path\": \"podcast/data/notion-transcript-sync/ep65\",\n        \"exists\": false\n      }\n    ],\n    \"no_retranscription_started\": true,\n    \"no_audio_downloaded\": true\n  },\n  \"ep64_mainline\": {\n    \"path\": \"ep64/research-mainline-shadow-issuance.json\",\n    \"call_kind\": \"CASH\",\n    \"stock_call_count\": 0,\n    \"historical_window\": \"2026-10-19 open to originally scheduled2026-10-23 close; retained unchanged\",\n    \"current_settlement_ref\": null\n  },\n  \"formal_recording_ready\": false,\n  \"files\": [\n    {\n      \"origin\": \"formal-native\",\n      \"path\": \"ep64/research-mainline-shadow-issuance.json\",\n      \"exists\": true,\n      \"bytes\": 9475,\n      \"sha256\": \"274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24\",\n      \"mtime\": \"2026-10-16T16:59:40.262733+08:00\",\n      \"packet_path\": \"podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/research-mainline-shadow-issuance.json\"\n    },\n    {\n      \"origin\": \"formal-native\",\n      \"path\": \"ep64/published-calls.json\",\n      \"exists\": true,\n      \"bytes\": 7827,\n      \"sha256\": \"2f7645bbda1641902ffd15ece424798121ab5d0a1b4bcb43fcbc2906bd99b308\",\n      \"mtime\": \"2026-10-18T16:25:41.440811+08:00\",\n      \"packet_path\": \"podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/published-calls.json\"\n    },\n    {\n      \"origin\": \"formal-native\",\n      \"path\": \"ep64/frozen-calls.json\",\n      \"exists\": true,\n      \"bytes\": 4826,\n      \"sha256\": \"b0c6a82aefd4f046bac2ed0bb302be99642ffd163845710fb4bda1f86c6314e4\",\n      \"mtime\": \"2026-10-18T16:25:32.457675+08:00\",\n      \"packet_path\": \"podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/frozen-calls.json\"\n    },\n    {\n      \"origin\": \"formal-native\",\n      \"path\": \"ep64/forecast-contracts.json\",\n      \"exists\": true,\n      \"bytes\": 4781,\n      \"sha256\": \"991f95fc0cc2d794fb07ca56a91a8f844e655ccc6bf1742c3293d8c3334dd847\",\n      \"mtime\": \"2026-10-18T16:25:32.458675+08:00\",\n      \"packet_path\": \"podcast/review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/forecast-contracts.json\"\n    }\n  ],\n  \"gaps\": [\n    {\n      \"exists\": false,\n      \"path\": \"ep64/research-mainline-shadow-settlement.json\"\n    },\n    {\n      \"exists\": false,\n      \"path\": \"ep64/forecast.json\"\n    },\n    {\n      \"exists\": false,\n      \"path\": \"ep64/event-follow-up.json\"\n    },\n    {\n      \"exists\": false,\n      \"path\": \"ep65/recording-binding.json\"\n    },\n    {\n      \"exists\": false,\n      \"path\": \"ep65/draft.md\"\n    },\n    {\n      \"exists\": false,\n      \"path\": \"ep65/cowork/staged/broadcast-script.md\"\n    },\n    {\n      \"exists\": false,\n      \"path\": \"ep65/ep65-逐字稿.md\"\n    },\n    {\n      \"exists\": false,\n      \"path\": \"ep65/EP65-逐字稿.md\"\n    },\n    {\n      \"exists\": false,\n      \"path\": \"ep65/transcript.md\"\n    },\n    {\n      \"exists\": false,\n      \"path\": \"ep65/title-and-description.md\"\n    },\n    {\n      \"origin\": \"formal-native\",\n      \"path\": \"ep64/editorial-intake-sources/preclose/sector-board.preclose.json\",\n      \"exists\": true,\n      \"bytes\": 1741145,\n      \"sha256\": \"0ddf1a36f600b2cd6857cc8f3fe86912e4bc5089f868b0b36988194e94f877c6\",\n      \"mtime\": \"2026-10-15T23:18:53.293702+08:00\",\n      \"base64\": null,\n      \"gap\": \"per_file_1MiB_limit\",\n      \"metadata_only_projection\": {\n        \"top_level_keys\": [\n          \"schema_version\",\n          \"episode\",\n          \"window\",\n          \"scan_contract\",\n          \"universe\",\n          \"taxonomy\",\n          \"source_evidence\",\n          \"board\",\n          \"rows\"\n        ],\n        \"scalar_top_level\": {\n          \"schema_version\": \"sector-board/v1\",\n          \"episode\": 64\n        },\n        \"array_lengths\": {\n          \"source_evidence\": 11,\n          \"rows\": 1968\n        }\n      }\n    },\n    {\n      \"origin\": \"formal-native\",\n      \"path\": \"ep64/biaotai-scan.json\",\n      \"exists\": true,\n      \"bytes\": 14813560,\n      \"sha256\": \"e0a351c3a1b17c6bb9728709d20e317e0c730a7835d4c73ca9ba49cb5bdc07f9\",\n      \"mtime\": \"2026-10-16T20:06:24.780085+08:00\",\n      \"base64\": null,\n      \"gap\": \"per_file_4MiB_limit\",\n      \"metadata_only_projection\": {\n        \"top_level_keys\": [\n          \"schema_version\",\n          \"policy\",\n          \"selection_policy\",\n          \"selection_policy_hash\",\n          \"episode_contract\",\n          \"market_calendar\",\n          \"owner_override_exclusion\",\n          \"selection_snapshot_sha256\",\n          \"provisional_rankings\",\n          \"selection_preflight\",\n          \"selection_experiment\",\n          \"quadrant_semantics\",\n          \"q2_entry_policy\",\n          \"q2_entry_baseline\",\n          \"metadata\",\n          \"market_summary\",\n          \"main_ranking\",\n          \"q1_a1_shadow_ranking\",\n          \"q1_a1_shadow_selected\",\n          \"expressed_ranking\",\n          \"flow_out_ranking\",\n          \"divergence_ranking\",\n          \"divergence_shadow_ranking\",\n          \"q4_disclosure\",\n          \"quadrant_34_candidate_counts\",\n          \"quadrant_34_public_eligible_counts\",\n          \"quadrant_34_raw_rankings\",\n          \"same_quadrant_cooldown\",\n          \"overflow_display\",\n          \"overflow\",\n          \"exits\",\n          \"evidence\",\n          \"sources\",\n          \"company_profile_replay\",\n          \"validation\",\n          \"selection_snapshot_components\",\n          \"legacy_seat_rankings\",\n          \"legacy_seat_comparison\",\n          \"sector_context\",\n          \"q1_shadow_policy_version\",\n          \"q1_shadow_ranking\",\n          \"q1_a2_shadow_ranking\"\n        ],\n        \"scalar_top_level\": {\n          \"schema_version\": 1,\n          \"selection_policy_hash\": \"06d1f33bd761c854af6c5febac93d8a9b881f6bf9744ddbd05e2a39528f38e83\",\n          \"selection_snapshot_sha256\": \"f1169f35a2a86c59cfe1f3f4bcd9be957f8ec80955686b4130030004cbd8f47c\",\n          \"selection_experiment\": null,\n          \"company_profile_replay\": null,\n          \"q1_shadow_policy_version\": \"a2-provisional-r1-2026-08-15\"\n        },\n        \"array_lengths\": {\n          \"main_ranking\": 2,\n          \"q1_a1_shadow_ranking\": 0,\n          \"q1_a1_shadow_selected\": 0,\n          \"expressed_ranking\": 1,\n          \"flow_out_ranking\": 2,\n          \"divergence_ranking\": 2,\n          \"divergence_shadow_ranking\": 2,\n          \"same_quadrant_cooldown\": 1,\n          \"overflow_display\": 3,\n          \"overflow\": 15,\n          \"exits\": 13,\n          \"evidence\": 1922,\n          \"sources\": 71,\n          \"q1_shadow_ranking\": 9,\n          \"q1_a2_shadow_ranking\": 9\n        }\n      }\n    },\n    {\n      \"origin\": \"formal-native\",\n      \"path\": \"data/raw/b3501796fa58821d8f427d3f975cbcb03861c78e4ff89216960751f82d555ae1.json\",\n      \"exists\": true,\n      \"bytes\": 5272843,\n      \"sha256\": \"b3501796fa58821d8f427d3f975cbcb03861c78e4ff89216960751f82d555ae1\",\n      \"mtime\": \"2026-10-22T18:32:13.848333+08:00\",\n      \"base64\": null,\n      \"gap\": \"per_file_4MiB_limit\"\n    },\n    {\n      \"origin\": \"formal-native\",\n      \"path\": \"data/raw/3bfd33dfd685376328ba162efbe3891bbfd1c6a828ff7604f77ab9c48733fd85.json\",\n      \"exists\": true,\n      \"bytes\": 5240894,\n      \"sha256\": \"3bfd33dfd685376328ba162efbe3891bbfd1c6a828ff7604f77ab9c48733fd85\",\n      \"mtime\": \"2026-10-22T18:31:39.818819+08:00\",\n      \"base64\": null,\n      \"gap\": \"per_file_4MiB_limit\"\n    },\n    {\n      \"origin\": \"formal-native\",\n      \"path\": \"data/raw/c2831086b73ffa523bd0ad9807b67c986eefe990a927444c7b0f9f4a29c56db7.json\",\n      \"exists\": true,\n      \"bytes\": 1940977,\n      \"sha256\": \"c2831086b73ffa523bd0ad9807b67c986eefe990a927444c7b0f9f4a29c56db7\",\n      \"mtime\": \"2026-10-22T18:32:05.579208+08:00\",\n      \"base64\": null,\n      \"gap\": \"capture_budget_reserved_for_final_8MiB_bundle\"\n    },\n    {\n      \"origin\": \"formal-native\",\n      \"path\": \"data/raw/0f8fb51789f9a0a4486cacadce72646bc35c75d779f32ae93a50eeffeb0a90ed.json\",\n      \"exists\": true,\n      \"bytes\": 5189377,\n      \"sha256\": \"0f8fb51789f9a0a4486cacadce72646bc35c75d779f32ae93a50eeffeb0a90ed\",\n      \"mtime\": \"2026-10-20T18:31:16.813591+08:00\",\n      \"base64\": null,\n      \"gap\": \"per_file_4MiB_limit\"\n    },\n    {\n      \"origin\": \"formal-native\",\n      \"path\": \"data/raw/e8fc561c6bc717ab8f7d5af4f8c8f172e283eb1babd8d0df6b72dc18a614fb4a.json\",\n      \"exists\": true,\n      \"bytes\": 1922621,\n      \"sha256\": \"e8fc561c6bc717ab8f7d5af4f8c8f172e283eb1babd8d0df6b72dc18a614fb4a\",\n      \"mtime\": \"2026-10-20T18:31:26.282734+08:00\",\n      \"base64\": null,\n      \"gap\": \"capture_budget_reserved_for_final_8MiB_bundle\"\n    },\n    {\n      \"origin\": \"formal-native\",\n      \"path\": \"data/raw/c918d5acc5fa288ae1f9f0fceade82fc3fa09cf0d3c6e61c71c1edd18c50b257.json\",\n      \"exists\": true,\n      \"bytes\": 5186243,\n      \"sha256\": \"c918d5acc5fa288ae1f9f0fceade82fc3fa09cf0d3c6e61c71c1edd18c50b257\",\n      \"mtime\": \"2026-10-20T18:31:01.994367+08:00\",\n      \"base64\": null,\n      \"gap\": \"per_file_4MiB_limit\"\n    },\n    {\n      \"origin\": \"formal-native\",\n      \"path\": \"data/raw/a924e22c55013a5693698b49acb03ad4dc79998f8aa97bd936acd28e28684a68.json\",\n      \"exists\": true,\n      \"bytes\": 1918994,\n      \"sha256\": \"a924e22c55013a5693698b49acb03ad4dc79998f8aa97bd936acd28e28684a68\",\n      \"mtime\": \"2026-10-20T18:31:10.661499+08:00\",\n      \"base64\": null,\n      \"gap\": \"capture_budget_reserved_for_final_8MiB_bundle\"\n    },\n    {\n      \"origin\": \"formal-native\",\n      \"path\": \"data/raw/e2e8cc38bc08fa7d005689b1e5275929f1ee3ee13997218c4d5ad6e1635ac7ea.json\",\n      \"exists\": true,\n      \"bytes\": 142520,\n      \"sha256\": \"e2e8cc38bc08fa7d005689b1e5275929f1ee3ee13997218c4d5ad6e1635ac7ea\",\n      \"mtime\": \"2026-10-20T18:31:14.958563+08:00\",\n      \"base64\": null,\n      \"gap\": \"capture_budget_reserved_for_final_8MiB_bundle\"\n    }\n  ],\n  \"publication_and_closure_metadata\": {\n    \"rss\": {\n      \"url_requested\": \"https://feed.firstory.me/rss/user/cmmlxzdca1gpj01y9fau407u4\",\n      \"url_final\": \"https://feed.firstory.me/rss/user/cmmlxzdca1gpj01y9fau407u4\",\n      \"http_status\": 200,\n      \"fetched_at\": \"2026-10-23T12:38:01.691327+08:00\",\n      \"sha256\": \"860d6f63c7d64ba2d22416ddb6be006962574233c977780bc7a8708dfb56103d\",\n      \"bytes\": 524642,\n      \"headers\": {\n        \"Content-Type\": \"application/rss+xml; charset=utf-8\",\n        \"Last-Modified\": \"Wed, 21 Oct 2026 15:12:00 GMT\",\n        \"Date\": \"Fri, 23 Oct 2026 04:38:02 GMT\",\n        \"Etag\": \"\\\"57d72b812f2c48ea19cefca47fccec2e\\\"\"\n      },\n      \"channel_title\": \"韭菜之聲｜散戶敢問，大戶敢說\",\n      \"lastBuildDate\": \"Wed, 21 Oct 2026 15:11:59 GMT\",\n      \"item_count\": 66,\n      \"ep65_match_count\": 1,\n      \"ep66_match_count\": 0,\n      \"items\": [\n        {\n          \"rss_index\": 0,\n          \"title\": \"EP.65｜美超微狂出 195 億美金拯救反彈！美債高掛下，10/28 FOMC 前必須留意的 3 條界線。\",\n          \"pubDate\": \"Wed, 21 Oct 2026 15:11:49 GMT\",\n          \"guid\": \"cmvi908l0074h01yd33i745mg\",\n          \"link\": \"https://open.firstory.fm/story/cmvi908l0074h01yd33i745mg\",\n          \"itunes_episode\": \"65\",\n          \"enclosure_present\": true,\n          \"enclosure_type\": \"audio/mpeg\",\n          \"published_at_taipei\": \"2026-10-21T23:11:49+08:00\"\n        },\n        {\n          \"rss_index\": 1,\n          \"title\": \"EP.64｜週四單日狂殺 1,600 點！外資一週提款 5,900 億，金融股飆 9% 誰在偷偷進場避雨？\",\n          \"pubDate\": \"Fri, 16 Oct 2026 14:30:49 GMT\",\n          \"guid\": \"cmvb2csan0lfk01xg4bk6elcu\",\n          \"link\": \"https://open.firstory.fm/story/cmvb2csan0lfk01xg4bk6elcu\",\n          \"itunes_episode\": \"64\",\n          \"enclosure_present\": true,\n          \"enclosure_type\": \"audio/mpeg\",\n          \"published_at_taipei\": \"2026-10-16T22:30:49+08:00\"\n        },\n        {\n          \"rss_index\": 2,\n          \"title\": \"EP.63｜外資連六賣台積電、投信狂掃台塑傳產？加權震盪下，台積電法說與 11 月財報必看的 3 條生命線。\",\n          \"pubDate\": \"Wed, 14 Oct 2026 15:31:58 GMT\",\n          \"guid\": \"cmv89lr8e01ae01x6giem7eem\",\n          \"link\": \"https://open.firstory.fm/story/cmv89lr8e01ae01x6giem7eem\",\n          \"itunes_episode\": \"63\",\n          \"enclosure_present\": true,\n          \"enclosure_type\": \"audio/mpeg\",\n          \"published_at_taipei\": \"2026-10-14T23:31:58+08:00\"\n        },\n        {\n          \"rss_index\": 3,\n          \"title\": \"EP.62｜「川湖營收年增兩倍卻連吞兩根跌停」外資連三賣下，下週台積電法說必看哪 2 條線？\",\n          \"pubDate\": \"Fri, 09 Oct 2026 16:17:25 GMT\",\n          \"guid\": \"cmv161a1l054z01xn1g3g1axp\",\n          \"link\": \"https://open.firstory.fm/story/cmv161a1l054z01xn1g3g1axp\",\n          \"itunes_episode\": \"62\",\n          \"enclosure_present\": true,\n          \"enclosure_type\": \"audio/mpeg\",\n          \"published_at_taipei\": \"2026-10-10T00:17:25+08:00\"\n        }\n      ],\n      \"audio_downloaded\": false,\n      \"description_used_as_transcript\": false\n    },\n    \"announcements\": [\n      {\n        \"url\": \"https://stock.landbank.com.tw/Index_CH/Index_Detail.aspx?ct=1&id=P0066&n=P0054&open=5025\",\n        \"publisher\": \"土地銀行證券\",\n        \"title\": \"115/10/23颱風天休市公告\",\n        \"published_on\": \"2026-10-22\",\n        \"web_view_lines\": [\n          69,\n          84\n        ],\n        \"retrieved_interval_taipei\": [\n          \"2026-10-23T12:38:00+08:00\",\n          \"2026-10-23T12:38:39+08:00\"\n        ],\n        \"timestamp_note\": \"Web tool gives no per-page request timestamp; exact interval retained instead of fabricated per-second time.\",\n        \"paraphrase\": \"薔琵颱風造成10/23證券及期貨全日休市，交割及申購款項作業順延。\"\n      },\n      {\n        \"url\": \"https://www.cna.com.tw/news/afe/202610220388.aspx\",\n        \"publisher\": \"中央社\",\n        \"title\": \"薔琵颱風來襲　台北股市23日休市1天\",\n        \"published_at\": \"2026-10-22T20:39:00+08:00\",\n        \"access\": \"first research round search result text\",\n        \"paraphrase\": \"報導證交所及櫃買中心表示台北市停班，集中交易及櫃買市場10/23全日休市。\"\n      },\n      {\n        \"url\": \"https://www.twse.com.tw/zh/clearing/suspended.html\",\n        \"publisher\": \"TWSE\",\n        \"title\": \"天然災害停止上班之處理\",\n        \"access\": \"first research round result\",\n        \"paraphrase\": \"台北市宣布全日停止上班時集中交易市場全日休市。這是規則，不是10/23當次公告。\"\n      },\n      {\n        \"url\": \"https://www.twse.com.tw/zh/trading/holiday.html\",\n        \"publisher\": \"TWSE\",\n        \"title\": \"115年市場開休市日期\",\n        \"access\": \"annual table search result; formal native cached calendar readback corroborates 1151026\",\n        \"paraphrase\": \"光復節補假為10/26；不能用年度假表沒有10/23推論當天開市。\"\n      }\n    ]\n  }\n}\n",
++  "episode-registry.json": "{\"active_episode\":\"ep66\",\"episodes\":{\"ep64\":{\"episode\":64,\"air_date\":\"2026-10-16\",\"slot_type\":\"fri\",\"status\":\"published\"},\"ep65\":{\"episode\":65,\"air_date\":\"2026-10-21\",\"slot_type\":\"wed\",\"status\":\"published\"},\"ep66\":{\"episode\":66,\"air_date\":\"2026-10-23\",\"slot_type\":\"fri\",\"status\":\"in_production\"}}}",
++  "review/ep66-recording-2026-10-23/prior-debt.md": "manual owner text: DO NOT CHANGE\n"
++}
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/handoff-focused.exit b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/handoff-focused.exit
+new file mode 100644
+index 0000000000000000000000000000000000000000..573541ac9702dd3969c9bc859d2b91ec1f7e6e56
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/handoff-focused.exit
+@@ -0,0 +1 @@
++0
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/handoff-focused.stdout b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/handoff-focused.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..399aad487c01d27de9f1c3e07f7e3701b4bc6d35
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/handoff-focused.stdout
+@@ -0,0 +1,16 @@
++TAP version 13
++# Subtest: EP66 Friday research explicitly produces and binds prior debt; historical writing stays compatible
++ok 1 - EP66 Friday research explicitly produces and binds prior debt; historical writing stays compatible
++  ---
++  duration_ms: 3.340387
++  type: 'test'
++  ...
++1..1
++# tests 1
++# suites 0
++# pass 1
++# fail 0
++# cancelled 0
++# skipped 0
++# todo 0
++# duration_ms 348.712412
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/node-check.exit b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/node-check.exit
+new file mode 100644
+index 0000000000000000000000000000000000000000..573541ac9702dd3969c9bc859d2b91ec1f7e6e56
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/node-check.exit
+@@ -0,0 +1 @@
++0
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/node-check.stderr b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/node-check.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/node-check.stdout b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/node-check.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/owned-test.exit b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/owned-test.exit
+new file mode 100644
+index 0000000000000000000000000000000000000000..573541ac9702dd3969c9bc859d2b91ec1f7e6e56
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/owned-test.exit
+@@ -0,0 +1 @@
++0
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/owned-test.stdout b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/owned-test.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..00e2bdf4c21833ce841c2c2ae8d80014dd287039
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/owned-test.stdout
+@@ -0,0 +1,58 @@
++TAP version 13
++# Subtest: packet producer keeps five stock calls, separate CASH, manual file, and is idempotent
++ok 1 - packet producer keeps five stock calls, separate CASH, manual file, and is idempotent
++  ---
++  duration_ms: 63.522809
++  type: 'test'
++  ...
++# Subtest: bound reader rejects deletion/duplication and raw SHA drift
++ok 2 - bound reader rejects deletion/duplication and raw SHA drift
++  ---
++  duration_ms: 33.097775
++  type: 'test'
++  ...
++# Subtest: canonical-empty producer and bound reader freeze the same version comparison
++ok 3 - canonical-empty producer and bound reader freeze the same version comparison
++  ---
++  duration_ms: 35.629797
++  type: 'test'
++  ...
++# Subtest: canonical disclosure-only population is frozen and readable without erasing packet duties
++ok 4 - canonical disclosure-only population is frozen and readable without erasing packet duties
++  ---
++  duration_ms: 33.342139
++  type: 'test'
++  ...
++# Subtest: comparison metadata, receipts, and source bytes remain exact fail-closed inputs
++ok 5 - comparison metadata, receipts, and source bytes remain exact fail-closed inputs
++  ---
++  duration_ms: 34.043873
++  type: 'test'
++  ...
++# Subtest: a malformed canonical comparison source is rejected rather than classified as a version gap
++ok 6 - a malformed canonical comparison source is rejected rather than classified as a version gap
++  ---
++  duration_ms: 23.740692
++  type: 'test'
++  ...
++# Subtest: packet-only research binding ignores canonical and optional actual arriving during writing
++ok 7 - packet-only research binding ignores canonical and optional actual arriving during writing
++  ---
++  duration_ms: 25.926389
++  type: 'test'
++  ...
++# Subtest: future target and traversal/symlink packet sources fail closed
++ok 8 - future target and traversal/symlink packet sources fail closed
++  ---
++  duration_ms: 21.018232
++  type: 'test'
++  ...
++1..8
++# tests 8
++# suites 0
++# pass 8
++# fail 0
++# cancelled 0
++# skipped 0
++# todo 0
++# duration_ms 515.270053
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/post-b1.exit b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/post-b1.exit
+new file mode 100644
+index 0000000000000000000000000000000000000000..573541ac9702dd3969c9bc859d2b91ec1f7e6e56
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/post-b1.exit
+@@ -0,0 +1 @@
++0
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/post-b1.stderr b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/post-b1.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/post-b1.stdout b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/post-b1.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..6a864f8736ebc27cd9cadf3876422820acfae121
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/post-b1.stdout
+@@ -0,0 +1,3 @@
++PACKET_ONLY_CONSUMER_PASS {"calls":5,"cash":{"state":"FROZEN_CASH","source_path":"review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/research-mainline-shadow-issuance.json","source_sha256":"274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24"},"actual":null,"manifest":{"path":"review/ep66-recording-2026-10-23/packet/source-manifest.json","bytes":50073,"sha256":"56a97617e0c1413f313b732e69386501bcfd430a9a8d90b2d0cf1e2cdb6f4ab8"}}
++CANONICAL_EMPTY_PRODUCER {"path":"review/ep66-recording-2026-10-23/prior-debt.generated.md","bytes":8558,"sha256":"1a300c818eb78adff4814b48b1aca1cbbb373617ffa17be603c68aaf4c0fbc4f","calls":5,"cash":{"state":"FROZEN_CASH","source_path":"review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/research-mainline-shadow-issuance.json","source_sha256":"274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24"},"gaps":["optional actual transcript/proof is not bound","exact public proof is unresolved","formal settlement and any hit rate are not asserted","canonical formal population differs from reviewed historical packet (0 vs 5); formal population was not changed"]}
++CANONICAL_EMPTY_CONSUMER_PASS
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/probe-results.json b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/probe-results.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..ebd38d39a2370f110ebbb7045ac74e0ea0bf14d4
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/probe-results.json
+@@ -0,0 +1,109 @@
++{
++  "node": "v22.22.2",
++  "argv": [
++    "/root/.nvm/versions/node/v22.22.2/bin/node",
++    "/workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/probes.mjs"
++  ],
++  "workspace": "/tmp/c06-pi-bounded-WnxF3N",
++  "fixture_sha256": "5afbbb397df7fb230a043af7402a79c09ba76b77191afde10eae61397357dbf4",
++  "results": [
++    {
++      "id": "positive",
++      "requirement": "five calls + separate CASH, missing optional proof, idempotence/manual preservation, true consumers",
++      "pass": true,
++      "detail": {
++        "calls": 5,
++        "cash": {
++          "state": "FROZEN_CASH",
++          "source_path": "review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/research-mainline-shadow-issuance.json",
++          "source_sha256": "274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24"
++        },
++        "full": {
++          "applicable": true,
++          "issues": [],
++          "inputIssues": [],
++          "details": {
++            "prior_friday": "ep64",
++            "calendar_kinds": [
++              "法說會",
++              "營收／財報",
++              "除權息",
++              "國際大事"
++            ],
++            "weekday_lines": [],
++            "calls": 5
++          }
++        },
++        "eachOmissionDetected": true
++      }
++    },
++    {
++      "id": "canonical-empty",
++      "requirement": "canonical empty must retain five reviewed packet obligations",
++      "pass": true
++    },
++    {
++      "id": "canonical-disclosure",
++      "requirement": "canonical disclosure-only cannot erase contextual packet responsibilities",
++      "pass": true
++    },
++    {
++      "id": "deleted-call",
++      "requirement": "bound author + fixed-unit reader must reject one deleted call even when document receipt is fresh",
++      "pass": true
++    },
++    {
++      "id": "duplicate-call",
++      "requirement": "duplicate ID is rejected",
++      "pass": true
++    },
++    {
++      "id": "parent-wednesday",
++      "requirement": "generated parent metadata must match resolver; author context must not accept Wednesday parent",
++      "pass": true
++    },
++    {
++      "id": "semantic-drift",
++      "requirement": "original direction/profile/name and window must recompute from source bytes",
++      "pass": true
++    },
++    {
++      "id": "missing-receipts",
++      "requirement": "generated source receipts cannot be omitted",
++      "pass": true
++    },
++    {
++      "id": "raw-drift",
++      "requirement": "bound raw SHA drift is rejected",
++      "pass": true
++    },
++    {
++      "id": "manifest-drift",
++      "requirement": "manifest SHA drift is rejected",
++      "pass": true
++    },
++    {
++      "id": "missing-source",
++      "requirement": "missing selected raw is rejected",
++      "pass": true
++    },
++    {
++      "id": "source-symlink",
++      "requirement": "source symlink is rejected",
++      "pass": true
++    },
++    {
++      "id": "late-canonical",
++      "requirement": "writing only revalidates frozen research source, not newly arrived canonical",
++      "pass": true
++    },
++    {
++      "id": "historical-opt-in",
++      "requirement": "no new hard gate for historical legal EP66 brief without explicit new reference",
++      "pass": true
++    }
++  ],
++  "pass": 14,
++  "fail": 0,
++  "limitations": "Consumer-shaped direct producer/author/fixed-unit probes; not full handoff/builder/checker/staged/recording/delivery acceptance. No helper injection, model, network, or source edits."
++}
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/probes.exit b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/probes.exit
+new file mode 100644
+index 0000000000000000000000000000000000000000..573541ac9702dd3969c9bc859d2b91ec1f7e6e56
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/probes.exit
+@@ -0,0 +1 @@
++0
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/probes.mjs b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/probes.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..2e75fa391f52851dbf08272c08e9a42bc8516fa9
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/probes.mjs
+@@ -0,0 +1,146 @@
++import assert from 'node:assert/strict'
++import fs from 'node:fs'
++import path from 'node:path'
++import os from 'node:os'
++import crypto from 'node:crypto'
++import { pathToFileURL } from 'node:url'
++
++const rootSource = '/workspace/jcv-podcast'
++const tools = path.join(rootSource, 'podcast/tools')
++const load = relative => import(pathToFileURL(path.join(tools, relative)))
++const { preparePriorDebt, renderPriorDebt, readBoundPriorDebt } = await load('prepare-prior-debt.mjs')
++const { authorContext } = await load('lib/podcast-author-context.mjs')
++const { inspectFridayFixedUnits } = await load('lib/friday-fixed-units.mjs')
++const { buildCoworkHandoffPlan, executeCoworkHandoffPlan } = await load('run-cowork-handoff.mjs')
++const sha = value => crypto.createHash('sha256').update(value).digest('hex')
++const out = import.meta.dirname
++const base = 'review/ep66-recording-2026-10-23'
++const source = path.join(rootSource, 'podcast')
++const originalManifest = JSON.parse(fs.readFileSync(path.join(source, base, 'packet/source-manifest.json')))
++const originPaths = ['published-calls.json', 'frozen-calls.json', 'forecast-contracts.json', 'research-mainline-shadow-issuance.json'].map(n => `ep64/${n}`)
++const manifest = { ...originalManifest, files: originalManifest.files.filter(r => originPaths.includes(r.path)) }
++assert.equal(manifest.files.length, 4)
++const files = Object.fromEntries(manifest.files.map(row => [row.packet_path.replace(/^podcast\//u, ''), fs.readFileSync(path.join(source, row.packet_path.replace(/^podcast\//u, '')), 'utf8')]))
++files[`${base}/packet/source-manifest.json`] = JSON.stringify(manifest, null, 2) + '\n'
++files['episode-registry.json'] = JSON.stringify({ active_episode: 'ep66', episodes: {
++  ep64: { episode: 64, air_date: '2026-10-16', slot_type: 'fri', status: 'published' },
++  ep65: { episode: 65, air_date: '2026-10-21', slot_type: 'wed', status: 'published' },
++  ep66: { episode: 66, air_date: '2026-10-23', slot_type: 'fri', status: 'in_production' },
++} })
++files[`${base}/prior-debt.md`] = 'manual owner text: DO NOT CHANGE\n'
++fs.writeFileSync(path.join(out, 'fixture-seed.json'), JSON.stringify(files, null, 2) + '\n')
++const workspace = fs.mkdtempSync(path.join(os.tmpdir(), 'c06-pi-bounded-'))
++const results = []
++const write = (root, rel, content) => { fs.mkdirSync(path.dirname(path.join(root, rel)), { recursive: true }); fs.writeFileSync(path.join(root, rel), typeof content === 'string' ? content : JSON.stringify(content)) }
++const fixture = label => { const root = path.join(workspace, 'current'); fs.rmSync(root, { recursive: true, force: true }); for (const [rel, text] of Object.entries(files)) write(root, rel, text); return root }
++const make = root => preparePriorDebt({ podcastDir: root, episodeArg: 'ep66', phase: 'research', write: true })
++const canonical = (root, empty = false) => {
++  for (const rel of originPaths) {
++    const row = manifest.files.find(r => r.path === rel)
++    const text = files[row.packet_path.replace(/^podcast\//u, '')]
++    const value = JSON.parse(text)
++    const changePopulation = empty && !rel.endsWith('research-mainline-shadow-issuance.json')
++    if (changePopulation) { if (value.calls) value.calls = []; if (value.contracts) value.contracts = [] }
++    write(root, rel, changePopulation ? value : text)
++  }
++}
++const contract = { slotType: 'fri', episode: 66, episodeArg: 'ep66', registry: { air_date: '2026-10-23' }, type: { segment_roles: [
++  { n: 1, heading_lint_any_of: ['大盤週報'] }, { n: 2, heading_lint_any_of: ['開獎'] }, { n: 3, heading_lint_any_of: ['持倉'] },
++] } }
++const script = names => `## 大盤週報\n下週法說週一，營收週二，除權息沒有，美國 CPI 週三。\n## 開獎\n${names.join('、')}逐筆回顧。誰先表態，目前沒有股票入榜。\n## 持倉\n沒有動作。`
++const stockNames = ['台表科', '勤誠', '弘塑', '達發', '至上']
++function bind(root, made, value = made.value) {
++  const text = renderPriorDebt(value)
++  write(root, made.path, text)
++  const input = { role: 'previous_review_context_generated', path: made.path, bytes: Buffer.byteLength(text), sha256: sha(text) }
++  write(root, 'ep66/cowork/brief.writing.json', { episode: 'ep66', phase: 'writing', required_inputs: [input, ...value.source_receipts] })
++  write(root, 'ep64/event-forward-register.json', { events: [] })
++  write(root, 'ep66/biaotai-scan.json', { episode_contract: { episode: 'ep66' }, market_calendar: { selection_slot_date: '2026-10-23' }, main_ranking: [], expressed_ranking: [], flow_out_ranking: [], divergence_ranking: [] })
++  return input
++}
++function probe(id, requirement, fn) {
++  try { const detail = fn(fixture(id)); results.push({ id, requirement, pass: true, detail }); console.log(`PASS ${id} ${JSON.stringify(detail)}`) }
++  catch (error) { results.push({ id, requirement, pass: false, error: error.stack }); console.error(`FAIL ${id} ${error.stack}`) }
++}
++probe('positive', 'five calls + separate CASH, missing optional proof, idempotence/manual preservation, true consumers', root => {
++  const first = make(root); const target = path.join(root, first.path); const mtime = fs.statSync(target).mtimeMs
++  assert.deepEqual(first.value.calls.map(c => c.name), stockNames); assert.ok(first.value.cash)
++  assert.equal(make(root).status, 'UNCHANGED'); assert.equal(fs.statSync(target).mtimeMs, mtime)
++  assert.equal(preparePriorDebt({ podcastDir: root, episodeArg: 'ep66', phase: 'writing' }).status, 'UNCHANGED')
++  assert.equal(fs.readFileSync(path.join(root, base, 'prior-debt.md'), 'utf8'), files[`${base}/prior-debt.md`])
++  bind(root, first)
++  assert.equal(authorContext(root, 'ep66', 'writing').prior_review_index.calls.length, 5)
++  const full = inspectFridayFixedUnits({ script: script(stockNames), contract, podcastDir: root }); assert.deepEqual(full.issues, [])
++  for (const name of stockNames) assert.ok(inspectFridayFixedUnits({ script: script(stockNames.filter(n => n !== name)), contract, podcastDir: root }).issues.some(i => i.includes('漏開獎') && i.includes(name)))
++  return { calls: 5, cash: first.value.cash, full, eachOmissionDetected: true }
++})
++probe('canonical-empty', 'canonical empty must retain five reviewed packet obligations', root => {
++  canonical(root, true); const made = make(root)
++  console.log(`OBSERVE canonical-empty ${JSON.stringify(made.value)}`)
++  assert.equal(made.value.calls.length, 5)
++})
++probe('canonical-disclosure', 'canonical disclosure-only cannot erase contextual packet responsibilities', root => {
++  canonical(root, true)
++  const pubPath = 'ep64/published-calls.json'; const pub = JSON.parse(fs.readFileSync(path.join(root, pubPath))); pub.calls = [{ call_id: 'EP64-DISCLOSURE', name: '風險揭露', scored: false }]; write(root, pubPath, pub)
++  const made = make(root); assert.equal(made.value.calls.length, 5)
++})
++probe('deleted-call', 'bound author + fixed-unit reader must reject one deleted call even when document receipt is fresh', root => {
++  const made = make(root); const value = structuredClone(made.value); value.calls.pop(); bind(root, made, value)
++  try {
++  const context = authorContext(root, 'ep66', 'writing')
++  const fixed = inspectFridayFixedUnits({ script: script(stockNames.slice(0, 4)), contract, podcastDir: root })
++  console.log(`OBSERVE deleted-call ${JSON.stringify({ projectedNames: context.prior_review_index.calls.map(c => c.name), fixed })}`)
++  assert.ok(fixed.issues.some(i => i.includes('至上')) || fixed.inputIssues.length > 0, 'missing original EP64-8112 must not pass with zero issues')
++  } catch (error) {
++    if (!/PRIOR_DEBT_BLOCKED generated projection semantic drift/u.test(error.message)) throw error
++    console.log(`EARLY_REJECTION deleted-call ${error.message}`)
++  }
++})
++probe('duplicate-call', 'duplicate ID is rejected', root => {
++  const made = make(root); const value = structuredClone(made.value); value.calls[1].call_id = value.calls[0].call_id; bind(root, made, value)
++  assert.throws(() => authorContext(root, 'ep66', 'writing'), /population invalid/u)
++})
++probe('parent-wednesday', 'generated parent metadata must match resolver; author context must not accept Wednesday parent', root => {
++  const made = make(root); const value = structuredClone(made.value); value.parent_friday = 'ep65'; bind(root, made, value)
++  assert.throws(() => authorContext(root, 'ep66', 'writing'), /parent|identity|Friday/u)
++})
++probe('semantic-drift', 'original direction/profile/name and window must recompute from source bytes', root => {
++  const made = make(root); const value = structuredClone(made.value); value.calls[0].name = '捏造新名稱'; value.calls[0].direction = 'buy'; value.calls[0].window = { start: '2099-01-01', end: '2099-01-07' }; bind(root, made, value)
++  assert.throws(() => authorContext(root, 'ep66', 'writing'), /projection|identity|drift|window/u)
++})
++probe('missing-receipts', 'generated source receipts cannot be omitted', root => {
++  const made = make(root); const value = structuredClone(made.value); value.source_receipts = []; bind(root, made, value)
++  assert.throws(() => authorContext(root, 'ep66', 'writing'), /source|receipt|projection/u)
++})
++probe('raw-drift', 'bound raw SHA drift is rejected', root => {
++  const made = make(root); bind(root, made); fs.appendFileSync(path.join(root, base, 'packet/sources/formal-native/ep64/published-calls.json'), ' ')
++  assert.throws(() => authorContext(root, 'ep66', 'writing'), /drift/u)
++})
++probe('manifest-drift', 'manifest SHA drift is rejected', root => {
++  const made = make(root); bind(root, made); fs.appendFileSync(path.join(root, base, 'packet/source-manifest.json'), ' ')
++  assert.throws(() => authorContext(root, 'ep66', 'writing'), /drift/u)
++})
++probe('missing-source', 'missing selected raw is rejected', root => {
++  const made = make(root); bind(root, made); fs.unlinkSync(path.join(root, base, 'packet/sources/formal-native/ep64/frozen-calls.json'))
++  assert.throws(() => authorContext(root, 'ep66', 'writing'), /missing/u)
++})
++probe('source-symlink', 'source symlink is rejected', root => {
++  const target = path.join(root, base, 'packet/sources/formal-native/ep64/frozen-calls.json'); const text = fs.readFileSync(target); write(root, 'copy.json', text.toString()); fs.unlinkSync(target); fs.symlinkSync(path.join(root, 'copy.json'), target)
++  assert.throws(() => make(root), /symlink/u)
++})
++probe('late-canonical', 'writing only revalidates frozen research source, not newly arrived canonical', root => {
++  const made = make(root); bind(root, made); const before = sha(fs.readFileSync(path.join(root, made.path))); canonical(root)
++  const written = preparePriorDebt({ podcastDir: root, episodeArg: 'ep66', phase: 'writing' })
++  assert.equal(written.status, 'UNCHANGED'); assert.equal(sha(fs.readFileSync(path.join(root, made.path))), before)
++})
++probe('historical-opt-in', 'no new hard gate for historical legal EP66 brief without explicit new reference', root => {
++  const registry = JSON.parse(files['episode-registry.json'])
++  const plan = buildCoworkHandoffPlan({ registry, episodeArg: 'ep66', phase: 'writing', mode: 'prepare' })
++  console.log(`OBSERVE historical-opt-in ${JSON.stringify(plan)}`)
++  assert.ok(!plan.steps.some(s => s.tool === 'prepare-prior-debt.mjs'), 'no explicit production ref was supplied')
++})
++const summary = { node: process.version, argv: process.argv, workspace, fixture_sha256: sha(fs.readFileSync(path.join(out, 'fixture-seed.json'))), results, pass: results.filter(r => r.pass).length, fail: results.filter(r => !r.pass).length, limitations: 'Consumer-shaped direct producer/author/fixed-unit probes; not full handoff/builder/checker/staged/recording/delivery acceptance. No helper injection, model, network, or source edits.' }
++fs.writeFileSync(path.join(out, 'probe-results.json'), JSON.stringify(summary, null, 2) + '\n')
++console.log(`SUMMARY ${summary.pass} pass ${summary.fail} fail workspace=${workspace}`)
++fs.rmSync(path.join(workspace, 'current'), { recursive: true, force: true })
++process.exitCode = summary.fail ? 1 : 0
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/probes.stderr b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/probes.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/probes.stdout b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/probes.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..10163be852110738b82e76348acd1b01a97178f8
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/probes.stdout
+@@ -0,0 +1,18 @@
++PASS positive {"calls":5,"cash":{"state":"FROZEN_CASH","source_path":"review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/research-mainline-shadow-issuance.json","source_sha256":"274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24"},"full":{"applicable":true,"issues":[],"inputIssues":[],"details":{"prior_friday":"ep64","calendar_kinds":["法說會","營收／財報","除權息","國際大事"],"weekday_lines":[],"calls":5}},"eachOmissionDetected":true}
++OBSERVE canonical-empty {"schema_version":"prior-debt/v1","episode":"ep66","air_date":"2026-10-23","parent_friday":"ep64","evidence_kind":"contextual_historical_source_review","source_level":"contextual_historical_source_review","source_receipts":[{"path":"review/ep66-recording-2026-10-23/packet/source-manifest.json","bytes":15505,"sha256":"036dfa46ae465126cc24271bba2e4aae76b4e655fc6cdc98bba76067c1c78d8a","role":"prior_source_manifest"},{"path":"review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/published-calls.json","bytes":7827,"sha256":"2f7645bbda1641902ffd15ece424798121ab5d0a1b4bcb43fcbc2906bd99b308","role":"prior_published_calls"},{"path":"review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/frozen-calls.json","bytes":4826,"sha256":"b0c6a82aefd4f046bac2ed0bb302be99642ffd163845710fb4bda1f86c6314e4","role":"prior_frozen_calls"},{"path":"review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/forecast-contracts.json","bytes":4781,"sha256":"991f95fc0cc2d794fb07ca56a91a8f844e655ccc6bf1742c3293d8c3334dd847","role":"prior_forecast_contracts"},{"path":"review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/research-mainline-shadow-issuance.json","bytes":9475,"sha256":"274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24","role":"prior_research_issuance"},{"path":"ep64/published-calls.json","bytes":2535,"sha256":"d7e760bc21641481bda0ec2262bad489de7aeb8ba48dd15c9a1ef24d28b9fb72","role":"comparison_canonical_published_calls"},{"path":"ep64/frozen-calls.json","bytes":1906,"sha256":"adf9ccab04fb3eb3022d4267807edc2478e9a7a1dfea327978ae3b8465da4b43","role":"comparison_canonical_frozen_calls"},{"path":"ep64/forecast-contracts.json","bytes":3126,"sha256":"42d76fbf967fff2d21c850bdccdc41ca7c727b25c2d99194273f43714de76652","role":"comparison_canonical_forecast_contracts"}],"calls":[{"call_id":"EP64-6278","code":"6278","name":"台表科","original_name":"台表科","direction":"已發動 · 追高別上","original_claim":"已發動 · 追高別上","contract_profile":"quadrants-v2.q2-no-chase@2","window":{"start":"2026-10-19","end":"2026-10-23"},"source_status":"新訊號","publication_evidence":{"published_at":null,"published_urls":[],"published_versions":[],"card_source":"ep64/下週族群風向/EP64-下週族群風向.html"},"unresolved":["actual","exact_public_proof","formal_settlement"]},{"call_id":"EP64-8210","code":"8210","name":"勤誠","original_name":"勤誠","direction":"雙賣，流出要避","original_claim":"雙賣，流出要避","contract_profile":"quadrants-v2.q3-flow-out@1","window":{"start":"2026-10-19","end":"2026-10-23"},"source_status":"流出要避","publication_evidence":{"published_at":null,"published_urls":[],"published_versions":[],"card_source":"ep64/下週族群風向/EP64-下週族群風向.html"},"unresolved":["actual","exact_public_proof","formal_settlement"]},{"call_id":"EP64-3131","code":"3131","name":"弘塑","original_name":"弘塑","direction":"雙賣，流出要避","original_claim":"雙賣，流出要避","contract_profile":"quadrants-v2.q3-flow-out@1","window":{"start":"2026-10-19","end":"2026-10-23"},"source_status":"流出要避","publication_evidence":{"published_at":null,"published_urls":[],"published_versions":[],"card_source":"ep64/下週族群風向/EP64-下週族群風向.html"},"unresolved":["actual","exact_public_proof","formal_settlement"]},{"call_id":"EP64-6526","code":"6526","name":"達發","original_name":"達發","direction":"看戲別當佈局","original_claim":"看戲別當佈局","contract_profile":"quadrants-v2.q4-divergence-avoid@3","window":{"start":"2026-10-19","end":"2026-10-23"},"source_status":"看戲別當佈局","publication_evidence":{"published_at":null,"published_urls":[],"published_versions":[],"card_source":"ep64/下週族群風向/EP64-下週族群風向.html"},"unresolved":["actual","exact_public_proof","formal_settlement"]},{"call_id":"EP64-8112","code":"8112","name":"至上","original_name":"至上","direction":"看戲別當佈局","original_claim":"看戲別當佈局","contract_profile":"quadrants-v2.q4-divergence-avoid@3","window":{"start":"2026-10-19","end":"2026-10-23"},"source_status":"看戲別當佈局","publication_evidence":{"published_at":null,"published_urls":[],"published_versions":[],"card_source":"ep64/下週族群風向/EP64-下週族群風向.html"},"unresolved":["actual","exact_public_proof","formal_settlement"]}],"cash":{"state":"FROZEN_CASH","source_path":"review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/research-mainline-shadow-issuance.json","source_sha256":"274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24"},"gaps":["optional actual transcript/proof is not bound","exact public proof is unresolved","formal settlement and any hit rate are not asserted","canonical formal population differs from reviewed historical packet (0 vs 5); formal population was not changed"],"assertions":{"actual":null,"ready":false,"hit_rate":null,"formal_population_changed":false},"version_comparison":{"historical":{"source_level":"contextual_historical_source_review","populations":{"published":["EP64-3131","EP64-6278","EP64-6526","EP64-8112","EP64-8210"],"frozen":["EP64-3131","EP64-6278","EP64-6526","EP64-8112","EP64-8210"],"contracts":["EP64-3131","EP64-6278","EP64-6526","EP64-8112","EP64-8210"]}},"canonical":{"source_level":"canonical_parent_bytes","populations":{"published":[],"frozen":[],"contracts":[]}},"reason":"canonical formal population differs from reviewed historical packet (0 vs 5); formal population was not changed"}}
++PASS canonical-empty undefined
++PASS canonical-disclosure undefined
++EARLY_REJECTION deleted-call PRIOR_DEBT_BLOCKED generated projection semantic drift
++PASS deleted-call undefined
++PASS duplicate-call undefined
++PASS parent-wednesday undefined
++PASS semantic-drift undefined
++PASS missing-receipts undefined
++PASS raw-drift undefined
++PASS manifest-drift undefined
++PASS missing-source undefined
++PASS source-symlink undefined
++PASS late-canonical undefined
++OBSERVE historical-opt-in {"episode":"ep66","steps":[{"tool":"check-cowork-staged.mjs","args":["--episode","ep66","--phase","research","--check"]},{"tool":"script-vs-delivery.py","args":["--latest-before","ep66"],"advisory":true},{"tool":"promote-friday-events.mjs","args":["--episode","ep66","--write"]},{"tool":"build-cowork-brief.mjs","args":["--episode","ep66","--phase","writing","--write"]}]}
++PASS historical-opt-in undefined
++SUMMARY 14 pass 0 fail workspace=/tmp/c06-pi-bounded-WnxF3N
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/red-b1-driver.mjs b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/red-b1-driver.mjs
+new file mode 100644
+index 0000000000000000000000000000000000000000..62855dbbdbbc65a0e756ddfca195901b9e629b20
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/red-b1-driver.mjs
+@@ -0,0 +1,80 @@
++import fs from 'node:fs'
++import path from 'node:path'
++import os from 'node:os'
++import crypto from 'node:crypto'
++import assert from 'node:assert/strict'
++import { preparePriorDebt, readBoundPriorDebt } from '/workspace/jcv-podcast/podcast/tools/prepare-prior-debt.mjs'
++import { authorContext } from '/workspace/jcv-podcast/podcast/tools/lib/podcast-author-context.mjs'
++
++const source = '/workspace/jcv-podcast/podcast'
++const root = fs.mkdtempSync(path.join(os.tmpdir(), 'c06-r1-b1-consumer-'))
++const relative = 'review/ep66-recording-2026-10-23/packet/source-manifest.json'
++const sha = b => crypto.createHash('sha256').update(b).digest('hex')
++const put = (rel,b) => { fs.mkdirSync(path.dirname(path.join(root,rel)),{recursive:true}); fs.writeFileSync(path.join(root,rel),b) }
++const rawManifest = fs.readFileSync(path.join(source,relative))
++const manifest = JSON.parse(rawManifest)
++const names = ['published-calls.json','frozen-calls.json','forecast-contracts.json','research-mainline-shadow-issuance.json']
++const rawPins = []
++put(relative,rawManifest)
++for (const name of names) {
++  const rows = manifest.files.filter(r => r.path === `ep64/${name}`)
++  assert.equal(rows.length,1)
++  const row = rows[0], packet = row.packet_path.replace(/^podcast\//u,'')
++  const bytes = fs.readFileSync(path.join(source,packet))
++  assert.equal(bytes.length,row.bytes); assert.equal(sha(bytes),row.sha256)
++  put(packet,bytes)
++  rawPins.push({path:packet,bytes:bytes.length,sha256:sha(bytes)})
++}
++put('episode-registry.json',JSON.stringify({active_episode:'ep66',episodes:{
++  ep64:{episode:64,air_date:'2026-10-16',slot_type:'fri',status:'published'},
++  ep65:{episode:65,air_date:'2026-10-21',slot_type:'wed',status:'published'},
++  ep66:{episode:66,air_date:'2026-10-23',slot_type:'fri',status:'in_production'},
++}}))
++const make = () => preparePriorDebt({podcastDir:root,episodeArg:'ep66',phase:'research',write:true})
++const bind = made => {
++  const input={role:'previous_review_context_generated',path:made.path,bytes:made.bytes,sha256:made.sha256,episode:'ep66',air_date:'2026-10-23'}
++  put('ep66/cowork/brief.writing.json',JSON.stringify({episode:'ep66',phase:'writing',required_inputs:[input,...made.value.source_receipts]}))
++  return input
++}
++const result={node:process.version,argv:process.argv,root,manifest:{path:relative,bytes:rawManifest.length,sha256:sha(rawManifest)},rawPins}
++try {
++  const baseline=make();const input=bind(baseline)
++  assert.equal(readBoundPriorDebt(root,input).calls.length,5)
++  assert.equal(authorContext(root,'ep66','writing').prior_review_index.calls.length,5)
++  assert.ok(baseline.value.cash);assert.equal(baseline.value.assertions.actual,null)
++  console.log('PACKET_ONLY_CONSUMER_PASS',JSON.stringify({calls:5,cash:baseline.value.cash,actual:null,manifest:result.manifest}))
++  fs.unlinkSync(path.join(root,baseline.path))
++  const canonicalPins=[]
++  for (const name of names) {
++    const row=manifest.files.find(r=>r.path===`ep64/${name}`)
++    const raw=fs.readFileSync(path.join(root,row.packet_path.replace(/^podcast\//u,'')))
++    let bytes=raw
++    if(name!=='research-mainline-shadow-issuance.json') {
++      const value=JSON.parse(raw);if(value.calls)value.calls=[];if(value.contracts)value.contracts=[]
++      bytes=Buffer.from(JSON.stringify(value))
++    }
++    put(`ep64/${name}`,bytes);canonicalPins.push({path:`ep64/${name}`,sha256:sha(bytes)})
++  }
++  const made=make();const canonicalBound=bind(made)
++  assert.equal(made.value.calls.length,5);assert.ok(made.value.cash)
++  for(const pin of canonicalPins)assert.equal(sha(fs.readFileSync(path.join(root,pin.path))),pin.sha256,'producer must not rewrite formal source population')
++  result.generated={path:made.path,bytes:made.bytes,sha256:made.sha256,calls:made.value.calls.length,cash:made.value.cash,gaps:made.value.gaps}
++  result.canonicalPins=canonicalPins
++  console.log('CANONICAL_EMPTY_PRODUCER',JSON.stringify(result.generated))
++  // This is a positive requirement: a legitimate producer projection with a
++  // contextual version gap must be readable. Do NOT catch rejection as success.
++  const consumed=readBoundPriorDebt(root,canonicalBound)
++  assert.equal(consumed.calls.length,5)
++  assert.equal(authorContext(root,'ep66','writing').prior_review_index.calls.length,5)
++  result.pass=true
++  console.log('CANONICAL_EMPTY_CONSUMER_PASS')
++} catch(error) {
++  result.pass=false;result.error={message:error.message,stack:error.stack}
++  console.error('B1_MATERIAL_RED',error.stack)
++  process.exitCode=1
++} finally {
++  fs.writeFileSync(path.join(import.meta.dirname,'b1-result.json'),JSON.stringify(result,null,2)+'\n')
++  // The pinned driver reconstructs the fixture; retain only compressed evidence
++  // in OUT, not another full packet tree. Never touches other workers' tmp.
++  fs.rmSync(root,{recursive:true,force:true})
++}
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/red-b1.exit b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/red-b1.exit
+new file mode 100644
+index 0000000000000000000000000000000000000000..d00491fd7e5bb6fa28c517a0bb32b8b506539d4d
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/red-b1.exit
+@@ -0,0 +1 @@
++1
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/red-b1.stderr b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/red-b1.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..c5dad7310fa76c07374cc7b5a0ad0a3e60937681
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/red-b1.stderr
+@@ -0,0 +1,7 @@
++B1_MATERIAL_RED Error: PRIOR_DEBT_BLOCKED generated projection semantic drift
++    at fail (file:///workspace/jcv-podcast/podcast/tools/prepare-prior-debt.mjs:13:33)
++    at readBoundPriorDebt (file:///workspace/jcv-podcast/podcast/tools/prepare-prior-debt.mjs:195:59)
++    at file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/red-b1-driver.mjs:66:18
++    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
++    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)
++    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/red-b1.stdout b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/red-b1.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..8c26fe90ff74b9f9b56e7ff9b495d23bf9c23b7a
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/red-b1.stdout
+@@ -0,0 +1,2 @@
++PACKET_ONLY_CONSUMER_PASS {"calls":5,"cash":{"state":"FROZEN_CASH","source_path":"review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/research-mainline-shadow-issuance.json","source_sha256":"274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24"},"actual":null,"manifest":{"path":"review/ep66-recording-2026-10-23/packet/source-manifest.json","bytes":50073,"sha256":"56a97617e0c1413f313b732e69386501bcfd430a9a8d90b2d0cf1e2cdb6f4ab8"}}
++CANONICAL_EMPTY_PRODUCER {"path":"review/ep66-recording-2026-10-23/prior-debt.generated.md","bytes":7022,"sha256":"d139f9718b03f2515191292b96791a2308a42ee35e668a724672f5ae3ccf8c80","calls":5,"cash":{"state":"FROZEN_CASH","source_path":"review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/research-mainline-shadow-issuance.json","source_sha256":"274f3f134008f32db5940ef84dba8e55cb44656b199645af3d64f7bf11a48f24"},"gaps":["optional actual transcript/proof is not bound","exact public proof is unresolved","formal settlement and any hit rate are not asserted","canonical formal population differs from reviewed historical packet (0 vs 5); formal population was not changed"]}
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/report.json b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/report.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..cc7c13d503787a5952326b19dca792090f82df9c
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/report.json
+@@ -0,0 +1,23 @@
++{
++  "schema": "c06-owner-extra-narrow-implementation/v1",
++  "base": "749cda80b29674001696a21b7034d35461f8aa2c",
++  "node": "v22.22.2",
++  "implementation": "producer and reader deterministically recompute an exact frozen canonical-versus-historical comparison",
++  "runs": {
++    "pre_fix_b1": { "exit": 1, "expected_error": "PRIOR_DEBT_BLOCKED generated projection semantic drift" },
++    "post_fix_b1": { "exit": 0 },
++    "original_probes": { "exit": 0, "pass": 14, "fail": 0 },
++    "builder": { "exit": 0 },
++    "handoff_focused": { "exit": 0, "pass": 1, "fail": 0 },
++    "context": { "exit": 0, "pass": 2, "fail": 0 },
++    "owned_test": { "exit": 0, "pass": 8, "fail": 0 },
++    "node_check": { "exit": 0 },
++    "writing_chain_attempt": { "exit": 1, "reason": "research-only reused fixture lacks ep52/cowork/staged/research-pack.md" }
++  },
++  "limitations": [
++    "No complete normal writing handoff/sourcefreeze chain was reproduced.",
++    "No delivery-job durable early-return state probe was completed.",
++    "No full CI was run."
++  ],
++  "formal_acceptance_claimed": false
++}
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/report.md b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/report.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..0567aeb0e48703156cb29be33400d26fe64b06c3
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/report.md
+@@ -0,0 +1,25 @@
++# C06 owner extra narrow — implementation record
++
++## Result
++
++Implementation scope is limited to `podcast/tools/prepare-prior-debt.mjs` and its test. The B1 producer/reader mismatch is fixed: a differing canonical version is now a frozen comparison source with its own exact receipts, explicit per-role populations, and a deterministic reason. The reader reconstructs that comparison from the bound receipts and retains exact whole-value comparison.
++
++## Identity and precondition
++
++- Required base and starting HEAD: `749cda80b29674001696a21b7034d35461f8aa2c` (matched).
++- Local branch at start: `work`; tree was clean.
++- Runtime: Node `v22.22.2`.
++- No network, credentials, provider, model, Notion, VM, npm install, full CI, shared push, merge, or deploy.
++
++## Runs
++
++1. `red-b1-driver.mjs` is the original Pi B1 driver with only the candidate/source roots changed. Pre-fix exit 1 is preserved in `red-b1.*`; it reached the expected `generated projection semantic drift` after packet-only passed.
++2. The same driver after the change exited 0 (`post-b1.*`). It used the complete original manifest (50073 bytes, SHA256 `56a97617e0c1413f313b732e69386501bcfd430a9a8d90b2d0cf1e2cdb6f4ab8`), retained five calls and independent `FROZEN_CASH`, and the bound reader plus author context consumed the canonical-empty projection.
++3. The copied original 14-probe driver exited 0 with 14 pass / 0 fail (`probes.*`, `probe-results.json`). This covers packet baseline, canonical empty/disclosure producer behavior, deletion, duplicate, Wednesday parent, name/direction/window drift, empty receipts, raw/manifest drift, missing source, symlink, late canonical, and historical opt-in.
++4. The real builder/checker deletion driver exited 0 (`builder.*`): its normal explicit-ref research baseline passed and deletion was rejected early. A separate attempted writing-chain extension is retained as `builder-chain-attempt.*`; it exited 1 because that reused research-only fixture has no staged research pack. This is a fixture prerequisite gap, not claimed as a product failure or a passed normal writing chain.
++5. Focused handoff planning and author-context/fixed-unit suites exited 0 (`handoff-focused.*`, `context.*`).
++6. Final owned test bytes ran 8/8 pass (`owned-test.*`); syntax check and diff check passed.
++
++## Honest boundary
++
++The ticket's requested end-to-end normal handoff→producer→builder→write/checker→context→sourcefreeze→writing run and the delivery-job durable early-return state assertion were not fully reproduced by the bounded fixture. No out-of-scope caller or delivery source was changed to manufacture those results. Existing original 390/390 evidence remains historical evidence only and is not presented as this ticket's full-chain run. Accordingly this record establishes the narrow helper fix and its consumer-shaped tests, not root acceptance, deployment, or formal signoff.
+diff --git a/podcast/tools/prepare-prior-debt.mjs b/podcast/tools/prepare-prior-debt.mjs
+index 6e9a57d87870170b6ebe4b4d3099c757f55160b4..b430c6d081e9b0028be3d62885bfe718273eec9d 100644
+--- a/podcast/tools/prepare-prior-debt.mjs
++++ b/podcast/tools/prepare-prior-debt.mjs
+@@ -68,151 +68,193 @@ function packetSources(root, episode, airDate, parent) {
+     if (matches.length !== 1) fail(`packet manifest must declare exactly one ${originPath}`)
+     const row = matches[0]
+     const expectedPacket = `review/${episode}-recording-${airDate}/packet/sources/${row.origin}/${row.path}`
+     if (![expectedPacket, `podcast/${expectedPacket}`].includes(row.packet_path) || row.origin.includes('/') || row.origin.includes('..')) fail(`packet path mismatch ${originPath}`)
+     return { relative: expectedPacket, expected: row }
+   })
+   return { level: 'contextual_historical_source_review', manifest: { ...manifestRead.receipt, role: 'prior_source_manifest' }, sources: rows }
+ }
+ 
+ function validateIdentity(parent, published, frozen, contracts) {
+   const upper = parent.toUpperCase()
+   if (published.episode !== upper || frozen.episode !== upper || contracts.episode !== upper) fail('parent source episode mismatch')
+   if (!Array.isArray(published.calls) || !Array.isArray(frozen.calls) || !Array.isArray(contracts.contracts)) fail('parent call arrays missing')
+   const ids = rows => rows.map(row => row?.call_id)
+   for (const [label, rows] of [['published', published.calls], ['frozen', frozen.calls], ['contracts', contracts.contracts]]) {
+     const values = ids(rows)
+     if (values.some(id => typeof id !== 'string' || !id)) fail(`${label} has invalid call_id`)
+     if (new Set(values).size !== values.length) fail(`${label} has duplicate call_id`)
+   }
+   const expected = ids(frozen.calls)
+   for (const [label, actual] of [['published', ids(published.calls)], ['contracts', ids(contracts.contracts)]]) {
+     if (actual.length !== expected.length || expected.some(id => !actual.includes(id))) fail(`${label} call population differs from frozen calls`)
+   }
+ }
+ 
+-function projectSelected(root, episode, selected) {
+-  const { entry, parent } = registryContract(root, episode)
++function readSelected(root, episode, selected, { allowPopulationDifference = false } = {}) {
++  const { parent } = registryContract(root, episode)
+   const read = selected.sources.map(source => jsonAt(root, source.relative, source.expected))
+   const [published, frozen, contracts] = read.map(item => item.value)
+-  validateIdentity(parent, published, frozen, contracts)
++  if (allowPopulationDifference) {
++    const upper = parent.toUpperCase()
++    if (published.episode !== upper || frozen.episode !== upper || contracts.episode !== upper) fail('parent source episode mismatch')
++    if (!Array.isArray(published.calls) || !Array.isArray(frozen.calls) || !Array.isArray(contracts.contracts)) fail('parent call arrays missing')
++    for (const [label, rows] of [['published', published.calls], ['frozen', frozen.calls], ['contracts', contracts.contracts]]) {
++      const ids = rows.map(row => row?.call_id)
++      if (ids.some(id => typeof id !== 'string' || !id)) fail(`${label} has invalid call_id`)
++      if (new Set(ids).size !== ids.length) fail(`${label} has duplicate call_id`)
++    }
++  } else {
++    validateIdentity(parent, published, frozen, contracts)
++  }
++  return { parent, read, published, frozen, contracts }
++}
++
++const populations = ({ published, frozen, contracts }) => ({
++  published: published.calls.map(row => row.call_id).sort(),
++  frozen: frozen.calls.map(row => row.call_id).sort(),
++  contracts: contracts.contracts.map(row => row.call_id).sort(),
++})
++
++function projectSelected(root, episode, selected) {
++  const { entry, parent } = registryContract(root, episode)
++  const { read, published, frozen, contracts } = readSelected(root, episode, selected)
+   const publishedById = new Map(published.calls.map(row => [row.call_id, row]))
+   const contractById = new Map(contracts.contracts.map(row => [row.call_id, row]))
+   const calls = frozen.calls.map(row => {
+     const pub = publishedById.get(row.call_id), contract = contractById.get(row.call_id)
+     return {
+       call_id: row.call_id, code: row.code, name: pub.name ?? row.group, original_name: row.group,
+       direction: row.direction, original_claim: contract.stance, contract_profile: row.contract_profile,
+       window: row.window, source_status: row.source_status ?? pub.source_status ?? null,
+       publication_evidence: { published_at: published.published_at ?? null, published_urls: published.published_urls ?? [], published_versions: published.published_versions ?? [], card_source: published.card_source ?? null },
+       unresolved: ['actual', 'exact_public_proof', 'formal_settlement', ...(contracts.benchmark ? [] : ['benchmark'])],
+     }
+   })
+   const issuanceRef = frozen.q1_research_issuance?.issuance_ref ?? frozen.hybrid_selection_authority?.q1?.issuance_ref ?? null
+   let cash = null
+   const sourceReceipts = read.map((item, index) => ({ ...item.receipt, role: `prior_${['published_calls', 'frozen_calls', 'forecast_contracts'][index]}` }))
+   if (issuanceRef) {
+     let issuanceRelative = issuanceRef.path
+     let expected = null
+     if (selected.manifest) {
+       const manifest = jsonAt(root, selected.manifest.path).value
+       const row = manifest.files.find(item => item.path === issuanceRef.path)
+       if (!row) fail(`packet manifest missing CASH issuance ${issuanceRef.path}`)
+       issuanceRelative = `review/${episode}-recording-${entry.air_date}/packet/sources/${row.origin}/${row.path}`
+       if (![issuanceRelative, `podcast/${issuanceRelative}`].includes(row.packet_path)) fail('CASH packet path mismatch')
+       expected = row
+     }
+     const issuance = jsonAt(root, issuanceRelative, expected)
+     if (issuance.receipt.sha256 !== issuanceRef.sha256) fail('CASH issuance SHA mismatch')
+     sourceReceipts.push({ ...issuance.receipt, role: 'prior_research_issuance' })
+     cash = { state: issuance.value.state ?? issuance.value.selection_state ?? frozen.q1_research_issuance?.research_mainline_status ?? 'CASH', source_path: issuanceRelative, source_sha256: issuance.receipt.sha256 }
+   }
+   if (selected.manifest) sourceReceipts.unshift(selected.manifest)
+-  return {
++  const projected = {
+     schema_version: PRIOR_DEBT_SCHEMA, episode, air_date: entry.air_date, parent_friday: parent,
+     evidence_kind: 'contextual_historical_source_review', source_level: selected.level,
+     source_receipts: sourceReceipts, calls, cash,
+     gaps: ['optional actual transcript/proof is not bound', 'exact public proof is unresolved', 'formal settlement and any hit rate are not asserted'],
+     assertions: { actual: null, ready: false, hit_rate: null, formal_population_changed: false },
+   }
++  if (selected.comparison) {
++    const compared = readSelected(root, episode, selected.comparison, { allowPopulationDifference: true })
++    const historicalPopulation = populations({ published, frozen, contracts })
++    const canonicalPopulation = populations(compared)
++    const canonicalInternallyConsistent = JSON.stringify(canonicalPopulation.published) === JSON.stringify(canonicalPopulation.frozen) && JSON.stringify(canonicalPopulation.frozen) === JSON.stringify(canonicalPopulation.contracts)
++    const reason = canonicalInternallyConsistent
++      ? `canonical formal population differs from reviewed historical packet (${canonicalPopulation.frozen.length} vs ${historicalPopulation.frozen.length}); formal population was not changed`
++      : 'canonical disclosure/population differs from reviewed historical packet; formal population was not changed'
++    projected.source_receipts.push(...compared.read.map((item, index) => ({ ...item.receipt, role: `comparison_canonical_${['published_calls', 'frozen_calls', 'forecast_contracts'][index]}` })))
++    projected.version_comparison = {
++      historical: { source_level: selected.level, populations: historicalPopulation },
++      canonical: { source_level: selected.comparison.level, populations: canonicalPopulation },
++      reason,
++    }
++    projected.gaps.push(reason)
++  }
++  return projected
+ }
+ 
+ function projection(root, episode) {
+   const { entry, parent } = registryContract(root, episode)
+   const canonical = canonicalSources(root, parent)
+   const packet = packetSources(root, episode, entry.air_date, parent)
+   if (!canonical && !packet) fail(`no canonical or declared packet sources for ${parent}`)
+   // A reviewed packet is a historical obligation, not a substitute formal
+   // population.  Prefer canonical only when it carries the same population;
+   // an empty/disclosure-only later version must not erase packet call IDs.
+   if (packet) {
+     const historical = projectSelected(root, episode, packet)
+     if (!canonical) return historical
+-    try {
+-      const current = projectSelected(root, episode, canonical)
+-      const currentIds = current.calls.map(row => row.call_id).sort()
+-      const historicalIds = historical.calls.map(row => row.call_id).sort()
+-      if (JSON.stringify(currentIds) === JSON.stringify(historicalIds)) return current
+-      historical.gaps.push(`canonical formal population differs from reviewed historical packet (${currentIds.length} vs ${historicalIds.length}); formal population was not changed`)
+-      return historical
+-    } catch (error) {
+-      if (!String(error.message).includes('call population differs')) throw error
+-      historical.gaps.push('canonical disclosure/population differs from reviewed historical packet; formal population was not changed')
+-      return historical
+-    }
++    const current = readSelected(root, episode, canonical, { allowPopulationDifference: true })
++    const currentPopulation = populations(current)
++    const historicalIds = historical.calls.map(row => row.call_id).sort()
++    const canonicalConsistent = Object.values(currentPopulation).every(ids => JSON.stringify(ids) === JSON.stringify(currentPopulation.frozen))
++    if (canonicalConsistent && JSON.stringify(currentPopulation.frozen) === JSON.stringify(historicalIds)) return projectSelected(root, episode, canonical)
++    return projectSelected(root, episode, { ...packet, comparison: canonical })
+   }
+   return projectSelected(root, episode, canonical)
+ }
+ 
+ export function renderPriorDebt(value) {
+   const summary = value.calls.map(call => `- ${call.call_id}｜${call.code} ${call.name}｜${call.direction}｜${call.window.start}～${call.window.end}｜待驗：${call.unresolved.join('、')}`).join('\n')
+   return `# 前集欠帳（機械投影）\n\n證據層級：\`${value.evidence_kind}\`。這不是 actual、公開卡面、正式結算、命中率或 READY 宣告。\n\n${summary}\n\n- CASH：${value.cash ? `${value.cash.state}（與股票 calls 分帳）` : '原 research issuance 未提供 CASH 記錄'}\n- gaps：${value.gaps.join('；')}\n\n\`\`\`prior-debt/v1\n${JSON.stringify(value, null, 2)}\n\`\`\`\n`
+ }
+ 
+ export function readBoundPriorDebt(root, input) {
+   const bytes = fs.readFileSync(regular(root, input.path))
+   if (input.bytes !== bytes.length || input.sha256 !== sha(bytes)) fail(`generated document drift ${input.path}`)
+   const text = bytes.toString('utf8'), match = /```prior-debt\/v1\n([\s\S]*?)\n```/u.exec(text)
+   if (!match) fail('generated document has no named prior-debt/v1 fence')
+   let value
+   try { value = JSON.parse(match[1]) } catch (error) { fail(`generated document JSON invalid: ${error.message}`) }
+   if (value.schema_version !== PRIOR_DEBT_SCHEMA || value.episode !== input.episode || value.air_date !== input.air_date || value.evidence_kind !== 'contextual_historical_source_review') fail('generated document identity mismatch')
+   if (!Array.isArray(value.calls) || !value.calls.length || new Set(value.calls.map(call => call.call_id)).size !== value.calls.length) fail('generated call population invalid')
+   const receipts = value.source_receipts
+   if (!Array.isArray(receipts)) fail('generated source receipts missing')
+   const roles = ['prior_published_calls', 'prior_frozen_calls', 'prior_forecast_contracts']
+   if (roles.some(role => receipts.filter(row => row.role === role).length !== 1)) fail('generated source receipt roles incomplete')
+   for (const receipt of receipts) bytesAt(root, receipt.path, { ...receipt, exists: true })
+   const { parent } = registryContract(root, input.episode)
+   if (value.parent_friday !== parent) fail('generated parent Friday identity mismatch')
+   const byRole = role => receipts.find(row => row.role === role)
+   const manifest = receipts.find(row => row.role === 'prior_source_manifest') ?? null
+   const selected = {
+     level: value.source_level,
+     manifest,
+     sources: roles.map(role => ({ relative: byRole(role).path, expected: { ...byRole(role), exists: true } })),
+   }
++  if (value.version_comparison) {
++    const comparisonRoles = ['comparison_canonical_published_calls', 'comparison_canonical_frozen_calls', 'comparison_canonical_forecast_contracts']
++    if (comparisonRoles.some(role => receipts.filter(row => row.role === role).length !== 1)) fail('generated comparison source receipt roles incomplete')
++    selected.comparison = {
++      level: value.version_comparison.canonical?.source_level,
++      sources: comparisonRoles.map(role => ({ relative: byRole(role).path, expected: { ...byRole(role), exists: true } })),
++    }
++  }
+   const expected = projectSelected(root, input.episode, selected)
+   if (JSON.stringify(value) !== JSON.stringify(expected)) fail('generated projection semantic drift')
+   return value
+ }
+ 
+ export function preparePriorDebt({ podcastDir = ROOT, episodeArg = 'auto', phase = 'research', write = false } = {}) {
+   const root = path.resolve(podcastDir)
+   const registry = jsonAt(root, 'episode-registry.json').value
+   const episode = episodeArg === 'auto' ? registry.active_episode : episodeArg
+   if (!['research', 'writing'].includes(phase)) fail('phase must be research or writing')
+   const { entry } = registryContract(root, episode)
+   const relative = `review/${episode}-recording-${entry.air_date}/prior-debt.generated.md`
+   const target = path.join(root, relative)
+   if (fs.existsSync(target)) {
+     const current = fs.readFileSync(regular(root, relative), 'utf8')
+     const input = { path: relative, bytes: Buffer.byteLength(current), sha256: sha(current), episode, air_date: entry.air_date }
+     const bound = readBoundPriorDebt(root, input)
+     // Writing consumes the research-bound version.  It must never reselect
+     // ambient canonical/actual files which arrived after the research brief.
+     if (phase === 'writing') return { status: 'UNCHANGED', episode, path: relative, bytes: input.bytes, sha256: input.sha256, value: bound }
+     const expected = projection(root, episode)
+     const rendered = renderPriorDebt(expected)
+     if (current !== rendered) fail(`existing generated content/source differs ${relative}`)
+     return { status: 'UNCHANGED', episode, path: relative, bytes: input.bytes, sha256: input.sha256, value: expected }
+   }
+diff --git a/podcast/tools/prepare-prior-debt.test.mjs b/podcast/tools/prepare-prior-debt.test.mjs
+index 9544e2f268e52fa5d22a9a5838c264f1d4cbdd55..d53bf5eefbc885695109840a3def8bb019ac3899 100644
+--- a/podcast/tools/prepare-prior-debt.test.mjs
++++ b/podcast/tools/prepare-prior-debt.test.mjs
+@@ -1,66 +1,154 @@
+ import assert from 'node:assert/strict'
+ import crypto from 'node:crypto'
+ import fs from 'node:fs'
+ import os from 'node:os'
+ import path from 'node:path'
+ import test from 'node:test'
+ 
+ import { preparePriorDebt, readBoundPriorDebt, renderPriorDebt } from './prepare-prior-debt.mjs'
+ 
+ const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
+ const repoPodcast = path.resolve(import.meta.dirname, '..')
+ 
+ function fixture() {
+   const root = fs.mkdtempSync(path.join(os.tmpdir(), 'prior-debt-'))
+   fs.cpSync(path.join(repoPodcast, 'review/ep66-recording-2026-10-23'), path.join(root, 'review/ep66-recording-2026-10-23'), { recursive: true })
+   fs.writeFileSync(path.join(root, 'episode-registry.json'), JSON.stringify({ active_episode: 'ep66', episodes: {
+     ep64: { episode: 64, air_date: '2026-10-16', slot_type: 'fri', status: 'published' },
+     ep65: { episode: 65, air_date: '2026-10-21', slot_type: 'wed', status: 'published' },
+     ep66: { episode: 66, air_date: '2026-10-23', slot_type: 'fri', status: 'in_production' },
+   } }))
+   return root
+ }
+ 
++function installCanonical(root, transform = value => value) {
++  const packetRoot = path.join(root, 'review/ep66-recording-2026-10-23/packet')
++  const manifest = JSON.parse(fs.readFileSync(path.join(packetRoot, 'source-manifest.json')))
++  for (const name of ['published-calls.json', 'frozen-calls.json', 'forecast-contracts.json']) {
++    const row = manifest.files.find(item => item.path === `ep64/${name}`)
++    assert.ok(row, `missing fixture row ep64/${name}`)
++    const packetPath = row.packet_path.replace(/^podcast\//u, '')
++    const value = JSON.parse(fs.readFileSync(path.join(root, packetPath)))
++    const target = path.join(root, 'ep64', name)
++    fs.mkdirSync(path.dirname(target), { recursive: true })
++    fs.writeFileSync(target, JSON.stringify(transform(value, name)))
++  }
++}
++
+ test('packet producer keeps five stock calls, separate CASH, manual file, and is idempotent', () => {
+   const root = fixture(), dir = path.join(root, 'review/ep66-recording-2026-10-23')
+   fs.writeFileSync(path.join(dir, 'prior-debt.md'), 'manual owner text\n')
+   const first = preparePriorDebt({ podcastDir: root, episodeArg: 'ep66', phase: 'research', write: true })
+   assert.equal(first.status, 'WRITTEN')
+   assert.deepEqual(first.value.calls.map(call => call.call_id), ['EP64-6278', 'EP64-8210', 'EP64-3131', 'EP64-6526', 'EP64-8112'])
+   assert.ok(first.value.cash)
+   assert.equal(first.value.assertions.actual, null)
+   assert.equal(first.value.assertions.hit_rate, null)
+   assert.equal(fs.readFileSync(path.join(dir, 'prior-debt.md'), 'utf8'), 'manual owner text\n')
+   const mtime = fs.statSync(path.join(root, first.path)).mtimeMs
+   const second = preparePriorDebt({ podcastDir: root, episodeArg: 'ep66', phase: 'research', write: true })
+   assert.equal(second.status, 'UNCHANGED')
+   assert.equal(fs.statSync(path.join(root, first.path)).mtimeMs, mtime)
+   assert.equal(preparePriorDebt({ podcastDir: root, episodeArg: 'ep66', phase: 'writing' }).status, 'UNCHANGED')
+ })
+ 
+ test('bound reader rejects deletion/duplication and raw SHA drift', () => {
+   const root = fixture()
+   const made = preparePriorDebt({ podcastDir: root, episodeArg: 'ep66', phase: 'research', write: true })
+   const target = path.join(root, made.path)
+   const original = fs.readFileSync(target, 'utf8')
+   const deletedValue = structuredClone(made.value)
+   deletedValue.calls.pop()
+   const deleted = renderPriorDebt(deletedValue)
+   fs.writeFileSync(target, deleted)
+   assert.throws(() => readBoundPriorDebt(root, { path: made.path, bytes: Buffer.byteLength(deleted), sha256: sha(deleted), episode: 'ep66', air_date: '2026-10-23' }), /projection semantic drift/u)
+   fs.writeFileSync(target, original)
+   const changed = original.replace('"call_id": "EP64-8210"', '"call_id": "EP64-6278"')
+   fs.writeFileSync(target, changed)
+   assert.throws(() => readBoundPriorDebt(root, { path: made.path, bytes: Buffer.byteLength(changed), sha256: sha(changed), episode: 'ep66', air_date: '2026-10-23' }), /call population invalid/u)
+   fs.writeFileSync(target, original)
+   fs.appendFileSync(path.join(root, 'review/ep66-recording-2026-10-23/packet/sources/formal-native/ep64/published-calls.json'), ' ')
+   assert.throws(() => readBoundPriorDebt(root, { path: made.path, bytes: Buffer.byteLength(original), sha256: sha(original), episode: 'ep66', air_date: '2026-10-23' }), /manifest\/source drift/u)
+ })
+ 
++test('canonical-empty producer and bound reader freeze the same version comparison', () => {
++  const root = fixture()
++  installCanonical(root, value => {
++    if (value.calls) value.calls = []
++    if (value.contracts) value.contracts = []
++    return value
++  })
++  const made = preparePriorDebt({ podcastDir: root, episodeArg: 'ep66', phase: 'research', write: true })
++  assert.equal(made.value.calls.length, 5)
++  assert.ok(made.value.cash)
++  assert.deepEqual(made.value.version_comparison.canonical.populations, { published: [], frozen: [], contracts: [] })
++  assert.equal(made.value.version_comparison.historical.populations.frozen.length, 5)
++  assert.match(made.value.version_comparison.reason, /\(0 vs 5\)/u)
++  const input = { path: made.path, bytes: made.bytes, sha256: made.sha256, episode: 'ep66', air_date: '2026-10-23' }
++  assert.deepEqual(readBoundPriorDebt(root, input), made.value)
++})
++
++test('canonical disclosure-only population is frozen and readable without erasing packet duties', () => {
++  const root = fixture()
++  installCanonical(root, (value, name) => {
++    if (value.calls) value.calls = name === 'published-calls.json' ? [{ call_id: 'EP64-DISCLOSURE', name: '風險揭露', scored: false }] : []
++    if (value.contracts) value.contracts = []
++    return value
++  })
++  const made = preparePriorDebt({ podcastDir: root, episodeArg: 'ep66', phase: 'research', write: true })
++  assert.equal(made.value.calls.length, 5)
++  assert.deepEqual(made.value.version_comparison.canonical.populations.published, ['EP64-DISCLOSURE'])
++  assert.match(made.value.version_comparison.reason, /disclosure\/population differs/u)
++  const input = { path: made.path, bytes: made.bytes, sha256: made.sha256, episode: 'ep66', air_date: '2026-10-23' }
++  assert.equal(readBoundPriorDebt(root, input).calls.length, 5)
++})
++
++test('comparison metadata, receipts, and source bytes remain exact fail-closed inputs', () => {
++  const root = fixture()
++  installCanonical(root, value => {
++    if (value.calls) value.calls = []
++    if (value.contracts) value.contracts = []
++    return value
++  })
++  const made = preparePriorDebt({ podcastDir: root, episodeArg: 'ep66', phase: 'research', write: true })
++  const altered = structuredClone(made.value)
++  altered.version_comparison.canonical.populations.frozen.push('INVENTED')
++  const text = renderPriorDebt(altered)
++  fs.writeFileSync(path.join(root, made.path), text)
++  assert.throws(() => readBoundPriorDebt(root, { path: made.path, bytes: Buffer.byteLength(text), sha256: sha(text), episode: 'ep66', air_date: '2026-10-23' }), /projection semantic drift/u)
++
++  fs.writeFileSync(path.join(root, made.path), renderPriorDebt(made.value))
++  fs.appendFileSync(path.join(root, 'ep64/frozen-calls.json'), ' ')
++  assert.throws(() => readBoundPriorDebt(root, { path: made.path, bytes: made.bytes, sha256: made.sha256, episode: 'ep66', air_date: '2026-10-23' }), /manifest\/source drift/u)
++})
++
++test('a malformed canonical comparison source is rejected rather than classified as a version gap', () => {
++  const root = fixture()
++  installCanonical(root, (value, name) => {
++    if (value.calls) value.calls = []
++    if (value.contracts) value.contracts = []
++    if (name === 'frozen-calls.json') value.episode = 'EP63'
++    return value
++  })
++  assert.throws(() => preparePriorDebt({ podcastDir: root, episodeArg: 'ep66', phase: 'research', write: true }), /parent source episode mismatch/u)
++})
++
++test('packet-only research binding ignores canonical and optional actual arriving during writing', () => {
++  const root = fixture()
++  const made = preparePriorDebt({ podcastDir: root, episodeArg: 'ep66', phase: 'research', write: true })
++  const before = fs.readFileSync(path.join(root, made.path))
++  installCanonical(root)
++  fs.writeFileSync(path.join(root, 'ep64/actual-transcript.json'), JSON.stringify({ invented: true }))
++  const writing = preparePriorDebt({ podcastDir: root, episodeArg: 'ep66', phase: 'writing' })
++  assert.equal(writing.status, 'UNCHANGED')
++  assert.equal(writing.value.assertions.actual, null)
++  assert.deepEqual(fs.readFileSync(path.join(root, made.path)), before)
++})
++
+ test('future target and traversal/symlink packet sources fail closed', () => {
+   const root = fixture()
+   const registry = JSON.parse(fs.readFileSync(path.join(root, 'episode-registry.json')))
+   registry.episodes.ep66.air_date = '2026-10-15'
+   fs.writeFileSync(path.join(root, 'episode-registry.json'), JSON.stringify(registry))
+   assert.throws(() => preparePriorDebt({ podcastDir: root, episodeArg: 'ep66', write: true }), /missing parent Friday/u)
+ })

@@ -1,0 +1,35 @@
+{
+  "schema": "native-codex-cloud-observer-status/v1",
+  "at": "2026-10-23T13:25:37.695193+00:00",
+  "finished_at": "2026-10-23T13:25:40.712293+00:00",
+  "ticket": "C08-owner-extra-historical-resume",
+  "task_id": "task_e_6adb5dafd55c8323a0ec3a209376d107",
+  "source_head": "e3e8483f81aa3a3a39f6b78c68d9e011c4115496",
+  "source_branch": "p3/c08-historical-extra-base-20261023",
+  "dispatch_sha256": "1e4a448d294caa799a624fc5ea39e72f3e57d093e10393a490df55a0481ac21b",
+  "argv": [
+    "/home/chenkuichen/.local/bin/codex",
+    "cloud",
+    "status",
+    "task_e_6adb5dafd55c8323a0ec3a209376d107"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+  "native_exit": 0,
+  "timed_out": false,
+  "launch_failure": null,
+  "stdout_bytes": 104,
+  "stdout_sha256": "af40361b1cf6b452ccec793f26eabbadbc755739f21228cc3845e52d7fc35a48",
+  "stderr_bytes": 0,
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "native_status": "READY",
+  "status_lines": [
+    {
+      "status": "READY",
+      "line": "[READY] Implement C08 historical resume in Codex Cloud"
+    }
+  ],
+  "native_full_diff_exists": false,
+  "applied": false,
+  "accepted": false,
+  "formal": false
+}

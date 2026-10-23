@@ -1,0 +1,22 @@
+TAP version 13
+# Subtest: author context exposes typed, bound prior-review index
+ok 1 - author context exposes typed, bound prior-review index
+  ---
+  duration_ms: 38.033844
+  type: 'test'
+  ...
+# Subtest: shared Friday consumer reports each omitted bound name and passes complete literal coverage
+ok 2 - shared Friday consumer reports each omitted bound name and passes complete literal coverage
+  ---
+  duration_ms: 38.269905
+  type: 'test'
+  ...
+1..2
+# tests 2
+# suites 0
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 338.49519

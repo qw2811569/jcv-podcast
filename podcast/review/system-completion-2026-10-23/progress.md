@@ -99,3 +99,5 @@ C03沿既有四accepted pins的export做單一既有中央社RSS真上游窄驗�
 C03真單一RSS原文讀回 **root ACCEPT_SINGLE_SOURCE_RAW_READBACK_NARROW**：actualNode24.13.1沿既有collectResearchNews export（不是不存在的CLI flags），中央社既定URL HTTP200／無redirect，native fetch1／helper attempt1，20items／20articles、單feed complete=true／gaps=[]；raw13993B／SHA2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060，原raw及manifest逐byte讀回exact，四source pins未變，own/tmp清除。FinMind／supplemental paid provider／Podcast模型皆0，不冒全feeds、FinMind或formal。原件C03-live-rss-20261023/共109996B，root決定cloud/C03-live-rss-root-decision.json。
 
 事件R1已真READY、native full250658B／SHAfd5b6f6039270f9adc49d4225da5eba8e2390b6f9124d217b50045a33dc80667，45paths、179752B作者原件；實際2prod＋3test改動，作者report寫3paths之差照native核。新isolated R1 candidate無rejected C06，已送原Pi9d27bfef一次同點複驗七原點；Node24用同lock Ajv8.20.0的已核ajv-only mapping，不install或重開初審。source仍未採用。
+
+C06／C08本人核准的兩張extra已真READY並回收full diff：C06 131519B／SHAc353b3f8，C08 95198B／SHA3cd4342a。兩者均只有helper＋test兩檔source變更，原Pi各一次同點複驗進行中，C06補完整正常caller／durable、C08補合法研究更新後歷史r0續接。事件R1與兩extra的所有native作者原件逐byte保存於各票native-author/並附原path映射，沒有採用source；作者自含diff與controller CLI full.diff分開保存。

@@ -1,0 +1,17 @@
+file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:107
+  throw new CoworkBriefError(message)
+        ^
+
+CoworkBriefError: staged_research_pack 缺檔或無法讀取：ep52/cowork/staged/research-pack.md（ENOENT: no such file or directory, lstat '/tmp/cowork-brief-fri-diQM0t/docs/self-media/podcast/ep52/cowork/staged'）
+    at fail (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:107:9)
+    at resolveRegularInput (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:258:7)
+    at receiptFor (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:372:20)
+    at makeReceipt (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:2129:25)
+    at file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:2205:49
+    at Array.map (<anonymous>)
+    at buildCoworkBrief (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:2205:18)
+    at file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/builder-probe.mjs:47:24 {
+  code: 'COWORK_BRIEF_BLOCKED'
+}
+
+Node.js v22.22.2

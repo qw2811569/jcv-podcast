@@ -1,0 +1,31 @@
+TAP version 13
+# Subtest: event runtime scope is bound by research and inherited unchanged by writing
+not ok 1 - event runtime scope is bound by research and inherited unchanged by writing
+  ---
+  duration_ms: 64.827649
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/build-cowork-brief.test.mjs:3158:1'
+  failureType: 'testCodeFailure'
+  error: 'episode-registry.episodes.ep56.weekday 不合法：friday'
+  code: 'EPISODE_CONTRACT_INVALID'
+  name: 'EpisodeContractError'
+  stack: |-
+    fail (file:///workspace/jcv-podcast/podcast/tools/lib/episode-contract.mjs:15:9)
+    validateRegistryEntry (file:///workspace/jcv-podcast/podcast/tools/lib/episode-contract.mjs:269:41)
+    loadEpisodeContract (file:///workspace/jcv-podcast/podcast/tools/lib/episode-contract.mjs:467:5)
+    buildCoworkBrief (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:2103:20)
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.test.mjs:3188:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 821.522547

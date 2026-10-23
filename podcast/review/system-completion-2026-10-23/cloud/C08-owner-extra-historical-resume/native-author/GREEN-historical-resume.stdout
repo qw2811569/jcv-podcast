@@ -1,0 +1,51 @@
+{
+  "node": "v22.22.2",
+  "fixtures": "LOCAL SYNTHETIC",
+  "rows": [
+    {
+      "case": "SIGKILL_pristine_cross_output_control",
+      "killed": "SIGKILL",
+      "writing_checker_ok": null,
+      "current_source": "SOURCE_READY",
+      "historical_packet": "8fde1ec1b214242623bb4cbe68156a8128df9a66b4aa1a87ecc7a42dff43ec25",
+      "new_packet": null,
+      "historical_context": "81b916a82be45e93f414d720f2679343911068250ed251d34c5737e6882f0b49",
+      "resume_old_packet": "CANDIDATE_STAGED_FOR_REVIEW",
+      "resume_old_errors": [],
+      "resume_new_packet": null,
+      "reservation_bytes_preserved": true,
+      "reservation_files": [
+        "r0.json"
+      ],
+      "authority_tree_preserved": false,
+      "readback_status": "LINEAGE_READ",
+      "completed": [
+        true,
+        false
+      ]
+    },
+    {
+      "case": "SIGKILL_then_valid_late_research_reprepare_and_review",
+      "killed": "SIGKILL",
+      "writing_checker_ok": true,
+      "current_source": "SOURCE_READY",
+      "historical_packet": "0bc9695fcfd7bfa85cdddc4997763211e92e5e9e850c0250448b083f9bd8b00f",
+      "new_packet": "ca5e0515f684404e534a308d36a2bf20abed044bc93205f62c466082a4144cda",
+      "historical_context": "ff3e423d96228da175adbbad2446daeabde5211e0f96aa4af3ec6d5f9b7cf2dc",
+      "resume_old_packet": "CANDIDATE_STAGED_FOR_REVIEW",
+      "resume_old_errors": [],
+      "resume_new_packet": "STALE_PACKET",
+      "reservation_bytes_preserved": true,
+      "reservation_files": [
+        "r0.json"
+      ],
+      "authority_tree_preserved": false,
+      "readback_status": "LINEAGE_READ",
+      "completed": [
+        true,
+        false
+      ]
+    }
+  ],
+  "historical_resume_blocked": false
+}

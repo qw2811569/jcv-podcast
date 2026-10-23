@@ -1,0 +1,30 @@
+TAP version 13
+# Subtest: event runtime scope is bound by research and inherited unchanged by writing
+not ok 1 - event runtime scope is bound by research and inherited unchanged by writing
+  ---
+  duration_ms: 159.798673
+  type: 'test'
+  location: '/workspace/jcv-podcast/podcast/tools/build-cowork-brief.test.mjs:3158:1'
+  failureType: 'testCodeFailure'
+  error: "ENOENT: no such file or directory, lstat '/tmp/cowork-brief-fri-Nlpdos/docs/self-media/podcast/ep58/cowork/source-freeze.json'"
+  code: 'ENOENT'
+  stack: |-
+    Object.lstatSync (node:fs:1722:25)
+    regularWithin (file:///workspace/jcv-podcast/podcast/tools/lib/bound-method-snapshots-read.mjs:21:21)
+    readActiveBoundMethodSnapshots (file:///workspace/jcv-podcast/podcast/tools/lib/bound-method-snapshots-read.mjs:75:45)
+    buildCoworkBrief (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.mjs:2131:7)
+    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/build-cowork-brief.test.mjs:3195:19)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+1..1
+# tests 1
+# suites 0
+# pass 0
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 896.776328

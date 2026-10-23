@@ -1,0 +1,23 @@
+{
+  "schema": "c06-owner-extra-narrow-implementation/v1",
+  "base": "749cda80b29674001696a21b7034d35461f8aa2c",
+  "node": "v22.22.2",
+  "implementation": "producer and reader deterministically recompute an exact frozen canonical-versus-historical comparison",
+  "runs": {
+    "pre_fix_b1": { "exit": 1, "expected_error": "PRIOR_DEBT_BLOCKED generated projection semantic drift" },
+    "post_fix_b1": { "exit": 0 },
+    "original_probes": { "exit": 0, "pass": 14, "fail": 0 },
+    "builder": { "exit": 0 },
+    "handoff_focused": { "exit": 0, "pass": 1, "fail": 0 },
+    "context": { "exit": 0, "pass": 2, "fail": 0 },
+    "owned_test": { "exit": 0, "pass": 8, "fail": 0 },
+    "node_check": { "exit": 0 },
+    "writing_chain_attempt": { "exit": 1, "reason": "research-only reused fixture lacks ep52/cowork/staged/research-pack.md" }
+  },
+  "limitations": [
+    "No complete normal writing handoff/sourcefreeze chain was reproduced.",
+    "No delivery-job durable early-return state probe was completed.",
+    "No full CI was run."
+  ],
+  "formal_acceptance_claimed": false
+}

@@ -1,0 +1,1045 @@
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-historical-resume.argv b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-historical-resume.argv
+new file mode 100644
+index 0000000000000000000000000000000000000000..c2b3ea517a80e79ee007e96492e11345202e79c1
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-historical-resume.argv
+@@ -0,0 +1 @@
++node podcast/review/system-completion-2026-10-23/cloud/C08-B1-B3-owner-approved-pi-review/historical-resume.mjs /workspace/jcv-podcast 
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-historical-resume.exit b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-historical-resume.exit
+new file mode 100644
+index 0000000000000000000000000000000000000000..573541ac9702dd3969c9bc859d2b91ec1f7e6e56
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-historical-resume.exit
+@@ -0,0 +1 @@
++0
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-historical-resume.stderr b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-historical-resume.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-historical-resume.stdout b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-historical-resume.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..7bcb200afc335692a301bdf68f60021f95d5cdd3
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-historical-resume.stdout
+@@ -0,0 +1,51 @@
++{
++  "node": "v22.22.2",
++  "fixtures": "LOCAL SYNTHETIC",
++  "rows": [
++    {
++      "case": "SIGKILL_pristine_cross_output_control",
++      "killed": "SIGKILL",
++      "writing_checker_ok": null,
++      "current_source": "SOURCE_READY",
++      "historical_packet": "8fde1ec1b214242623bb4cbe68156a8128df9a66b4aa1a87ecc7a42dff43ec25",
++      "new_packet": null,
++      "historical_context": "81b916a82be45e93f414d720f2679343911068250ed251d34c5737e6882f0b49",
++      "resume_old_packet": "CANDIDATE_STAGED_FOR_REVIEW",
++      "resume_old_errors": [],
++      "resume_new_packet": null,
++      "reservation_bytes_preserved": true,
++      "reservation_files": [
++        "r0.json"
++      ],
++      "authority_tree_preserved": false,
++      "readback_status": "LINEAGE_READ",
++      "completed": [
++        true,
++        false
++      ]
++    },
++    {
++      "case": "SIGKILL_then_valid_late_research_reprepare_and_review",
++      "killed": "SIGKILL",
++      "writing_checker_ok": true,
++      "current_source": "SOURCE_READY",
++      "historical_packet": "0bc9695fcfd7bfa85cdddc4997763211e92e5e9e850c0250448b083f9bd8b00f",
++      "new_packet": "ca5e0515f684404e534a308d36a2bf20abed044bc93205f62c466082a4144cda",
++      "historical_context": "ff3e423d96228da175adbbad2446daeabde5211e0f96aa4af3ec6d5f9b7cf2dc",
++      "resume_old_packet": "CANDIDATE_STAGED_FOR_REVIEW",
++      "resume_old_errors": [],
++      "resume_new_packet": "STALE_PACKET",
++      "reservation_bytes_preserved": true,
++      "reservation_files": [
++        "r0.json"
++      ],
++      "authority_tree_preserved": false,
++      "readback_status": "LINEAGE_READ",
++      "completed": [
++        true,
++        false
++      ]
++    }
++  ],
++  "historical_resume_blocked": false
++}
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test-final.argv b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test-final.argv
+new file mode 100644
+index 0000000000000000000000000000000000000000..030e9d11e1fa0885e3f10bd37130d00cea73f312
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test-final.argv
+@@ -0,0 +1 @@
++node --test podcast/tools/lib/podcast-web-session.test.mjs 
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test-final.stderr b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test-final.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test-final.stdout b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test-final.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test-final2.argv b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test-final2.argv
+new file mode 100644
+index 0000000000000000000000000000000000000000..030e9d11e1fa0885e3f10bd37130d00cea73f312
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test-final2.argv
+@@ -0,0 +1 @@
++node --test podcast/tools/lib/podcast-web-session.test.mjs 
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test-final2.exit b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test-final2.exit
+new file mode 100644
+index 0000000000000000000000000000000000000000..573541ac9702dd3969c9bc859d2b91ec1f7e6e56
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test-final2.exit
+@@ -0,0 +1 @@
++0
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test-final2.stderr b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test-final2.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test-final2.stdout b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test-final2.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..76e6f210bbceb392de4eebf6c0b4e0d558dc2e7e
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test-final2.stdout
+@@ -0,0 +1,207 @@
++TAP version 13
++# C08_WED_GENUINE_PASS {"packet_id":"c04d03537539980d6e8ef3f426db4fe1a84ae3fa8c18e23e09662376b0585bb8","files":70,"r0":"855335be6de3ef8711c45353d422b65ba74fa16da8caa172a0261d8666ee994f","r1":"edc35042538e059d64b50168bbfaa87c7c0499c8e1d2fe21673ed833ed98774d","subject":"e05f926b93d4671f1321b889cc7394da143f35e53250d1c78b5c000348110677"}
++# Subtest: 預設關閉：未明示 enabled 不寫任何檔；tick／inbox／author 不 import 本 helper
++ok 1 - 預設關閉：未明示 enabled 不寫任何檔；tick／inbox／author 不 import 本 helper
++  ---
++  duration_ms: 10.11548
++  type: 'test'
++  ...
++# Subtest: 週三 EP58 真 producer→freeze→checker：packet 原件 SHA／bytes readback，r0 候選、同意圖 NOOP、exact-parent r1、r2 拒絕
++ok 2 - 週三 EP58 真 producer→freeze→checker：packet 原件 SHA／bytes readback，r0 候選、同意圖 NOOP、exact-parent r1、r2 拒絕
++  ---
++  duration_ms: 2356.756827
++  type: 'test'
++  ...
++# Subtest: 週五 stub fixture 不是正例：stubVerifier 報告與無效兩事件只得 WAITING／GAP，注入 checker 被拒，零寫入
++ok 3 - 週五 stub fixture 不是正例：stubVerifier 報告與無效兩事件只得 WAITING／GAP，注入 checker 被拒，零寫入
++  ---
++  duration_ms: 283.972577
++  type: 'test'
++  ...
++# Subtest: 研究／凍結未齊即具名 WAITING：不先凍結 active 原料，寫稿三原件不能代替研究
++ok 4 - 研究／凍結未齊即具名 WAITING：不先凍結 active 原料，寫稿三原件不能代替研究
++  ---
++  duration_ms: 1473.394983
++  type: 'test'
++  ...
++# Subtest: 來源 fail closed：method snapshot／brief／required input 竄改、packet 副本竄改、舊 packet 均不消耗額度
++ok 5 - 來源 fail closed：method snapshot／brief／required input 竄改、packet 副本竄改、舊 packet 均不消耗額度
++  ---
++  duration_ms: 1102.600699
++  type: 'test'
++  ...
++# Subtest: raw3／自審 fail closed：缺件、BOM、fence 非唯一、缺主筆欄、SHA 不符、anchor 編造、blocking finding、未來時間、缺散文
++ok 6 - raw3／自審 fail closed：缺件、BOM、fence 非唯一、缺主筆欄、SHA 不符、anchor 編造、blocking finding、未來時間、缺散文
++  ---
++  duration_ms: 2481.159717
++  type: 'test'
++  ...
++# Subtest: output root 隔離：相對、不存在、symlink、alias、與 podcast root／repo 重疊都拒絕
++ok 7 - output root 隔離：相對、不存在、symlink、alias、與 podcast root／repo 重疊都拒絕
++  ---
++  duration_ms: 258.939151
++  type: 'test'
++  ...
++# Subtest: crash 注入：reservation／raw3／derived／receipt 邊界中斷後以同一原件精確續接，不重買額度；換內容與外來改動 fail closed
++ok 8 - crash 注入：reservation／raw3／derived／receipt 邊界中斷後以同一原件精確續接，不重買額度；換內容與外來改動 fail closed
++  ---
++  duration_ms: 7116.561692
++  type: 'test'
++  ...
++# C08_RACE_PASS ["CANDIDATE_STAGED_FOR_REVIEW","RACE_LOST_PRESERVED"]
++# C08_R1_B1_PASS {"authority":"/tmp/cowork-brief-wed-V1Sxw9/docs/.jcv-podcast-state/web-normal-authorities/2d0c123a6129dd29d0443050c029e6969c1ef433cd9511d5dd882bc63273935c","attempts":["REJECTED_REVISION_CAP","REJECTED_REVISION_CAP","REJECTED_REVISION_CAP"],"reservations":["r0.json","r1.json"]}
++# Subtest: 競收：同一 reservation 只有一個贏家（in-process 插隊與兩個真 process 同時送）
++ok 9 - 競收：同一 reservation 只有一個贏家（in-process 插隊與兩個真 process 同時送）
++  ---
++  duration_ms: 3032.532849
++  type: 'test'
++  ...
++# Subtest: 既有保護不因 staging 繞過：錄完（無音檔）、錄音綁定、inbox／author 交易（含 dangling）、guard BUSY、跨日
++ok 10 - 既有保護不因 staging 繞過：錄完（無音檔）、錄音綁定、inbox／author 交易（含 dangling）、guard BUSY、跨日
++  ---
++  duration_ms: 741.197941
++  type: 'test'
++  ...
++# Subtest: 身分與分流：actor／replay 拒收，非 EP65 comparison 回 GAP，EP65 不由 staging 初始化或採用
++ok 11 - 身分與分流：actor／replay 拒收，非 EP65 comparison 回 GAP，EP65 不由 staging 初始化或採用
++  ---
++  duration_ms: 709.996326
++  type: 'test'
++  ...
++# Subtest: 切換規劃：固定 authority 共同 0→1 上限、缺 binding 具名 WAITING；漏列 root 不隱藏、舊式 per-root counter 即拒絕
++ok 12 - 切換規劃：固定 authority 共同 0→1 上限、缺 binding 具名 WAITING；漏列 root 不隱藏、舊式 per-root counter 即拒絕
++  ---
++  duration_ms: 1654.428103
++  type: 'test'
++  ...
++# Subtest: subject 只由 episode＋date＋slot 決定（跨 slot packet 互用見 genuineFridayCli 正例）
++ok 13 - subject 只由 episode＋date＋slot 決定（跨 slot packet 互用見 genuineFridayCli 正例）
++  ---
++  duration_ms: 0.722401
++  type: 'test'
++  ...
++# Subtest: D1–D3 native 依賴只回 WAITING：Artifact、GitHub sync、CLI fixture、actor code、replay 都不升格
++ok 14 - D1–D3 native 依賴只回 WAITING：Artifact、GitHub sync、CLI fixture、actor code、replay 都不升格
++  ---
++  duration_ms: 0.722097
++  type: 'test'
++  ...
++# Subtest: R1-B1 無固定 binding：export／stage 在任何寫入前 WAITING；caller 另指 authority、不符 binding、overlap 全拒且零寫入
++ok 15 - R1-B1 無固定 binding：export／stage 在任何寫入前 WAITING；caller 另指 authority、不符 binding、overlap 全拒且零寫入
++  ---
++  duration_ms: 1722.035278
++  type: 'test'
++  ...
++# Subtest: R1-B1 有效 binding：A root 用完 r0＋r1 後，B root／新 ID／新 session／新 packet 版本／新內容都不能新 r0；plan 漏列 root 仍見同一 cap
++ok 16 - R1-B1 有效 binding：A root 用完 r0＋r1 後，B root／新 ID／新 session／新 packet 版本／新內容都不能新 r0；plan 漏列 root 仍見同一 cap
++  ---
++  duration_ms: 2392.553692
++  type: 'test'
++  ...
++# C08_R1_CROSS_ROOT_RACE_PASS {"results":[{"code":0,"signal":null,"stdout":"{\\"status\\":\\"RACE_LOST_PRESERVED\\",\\"revision\\":null}","stderr":""},{"code":0,"signal":null,"stdout":"{\\"status\\":\\"CANDIDATE_STAGED_FOR_REVIEW\\",\\"revision\\":0}","stderr":""}],"reservations":["r0.json"]}
++# C08_R1_B2_PASS {"wrong":["REJECTED_WRONG_PARENT","REJECTED_STALE_PARENT","REJECTED_STALE_PARENT"]}
++# C08_R1_B3_PASS [{"name":"pi-envelope-script","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"pi-receipt-reservation-sha","retry":"LINEAGE_RECEIPT_INVALID_PRESERVED","r1":"LINEAGE_RECEIPT_INVALID_PRESERVED","readback":"LINEAGE_RECEIPT_INVALID_PRESERVED","plan":"LINEAGE_RECEIPT_INVALID_PRESERVED"},{"name":"pi-subject-cap","retry":"LINEAGE_SUBJECT_INVALID_PRESERVED","r1":"LINEAGE_SUBJECT_INVALID_PRESERVED","readback":"LINEAGE_SUBJECT_INVALID_PRESERVED","plan":"LINEAGE_SUBJECT_INVALID_PRESERVED"},{"name":"missing-derived","retry":"LINEAGE_COMPLETED_MISSING_PRESERVED","r1":"LINEAGE_COMPLETED_MISSING_PRESERVED","readback":"LINEAGE_COMPLETED_MISSING_PRESERVED","plan":"LINEAGE_COMPLETED_MISSING_PRESERVED"},{"name":"merged-drift","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"receipt-parent","retry":"LINEAGE_RECEIPT_INVALID_PRESERVED","r1":"LINEAGE_RECEIPT_INVALID_PRESERVED","readback":"LINEAGE_RECEIPT_INVALID_PRESERVED","plan":"LINEAGE_RECEIPT_INVALID_PRESERVED"},{"name":"receipt-packet","retry":"LINEAGE_RECEIPT_INVALID_PRESERVED","r1":"LINEAGE_RECEIPT_INVALID_PRESERVED","readback":"LINEAGE_RECEIPT_INVALID_PRESERVED","plan":"LINEAGE_RECEIPT_INVALID_PRESERVED"},{"name":"receipt-subject","retry":"LINEAGE_RECEIPT_INVALID_PRESERVED","r1":"LINEAGE_RECEIPT_INVALID_PRESERVED","readback":"LINEAGE_RECEIPT_INVALID_PRESERVED","plan":"LINEAGE_RECEIPT_INVALID_PRESERVED"},{"name":"receipt-cap","retry":"LINEAGE_RECEIPT_INVALID_PRESERVED","r1":"LINEAGE_RECEIPT_INVALID_PRESERVED","readback":"LINEAGE_RECEIPT_INVALID_PRESERVED","plan":"LINEAGE_RECEIPT_INVALID_PRESERVED"},{"name":"missing-receipt-after-complete","retry":"LINEAGE_COMPLETED_MISSING_PRESERVED","r1":"LINEAGE_COMPLETED_MISSING_PRESERVED","readback":"LINEAGE_COMPLETED_MISSING_PRESERVED","plan":"LINEAGE_COMPLETED_MISSING_PRESERVED"},{"name":"receipt-rehashed-envelope","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"}]
++# C08_R1_KILL_PASS {"status":null,"signal":"SIGKILL","stdout":"","stderr":"","resumed":"CANDIDATE_STAGED_FOR_REVIEW"}
++# C08_R1_B4_FRI_GENUINE_PASS {"packet_id":"34d1c560f1e9ed3cfc1f31f8502c1594b37a17b55985183bd57bbbc47455ceb7","files":101,"r0":"5f17360cd63bc15d251ef84cd6cde84ffd36f3e2487dc84c395f35ebe94e1730","selection_cli":{"argv":["/root/.nvm/versions/node/v22.22.2/bin/node","/workspace/jcv-podcast/podcast/tools/selection-validation.mjs","--episode","ep58","--write","--podcast-dir","/tmp/cowork-brief-fri-nfzsG9/docs/self-media/podcast"],"status":0,"stdout":"SELECTION_VALIDATION_PASS ep58 DO_NOT_PROMOTE\\n","stderr":""},"writing_prepare_cli":{"argv":["/root/.nvm/versions/node/v22.22.2/bin/node","/workspace/jcv-podcast/podcast/tools/run-cowork-handoff.mjs","--episode","ep58","--phase","writing","--mode","prepare","--podcast-dir","/tmp/cowork-brief-fri-nfzsG9/docs/self-media/podcast"],"status":0,"stdout":"COWORK_STAGED_PASS ep58 phase=research path=ep58/cowork/staged/research-pack.md\\nCOWORK_TRANSCRIPT_REVIEW_GAP ep58 exit=1 summary_target=ep58/cowork/review.md\\nFRIDAY_EVENTS_PROMOTE_PASS ep58 state=promoted files=ep58/event-review-verdicts.json,ep58/event-forward-register.json\\nCOWORK_BRIEF_WRITTEN ep58 phase=writing inputs=80 path=ep58/cowork/brief.writing.json\\nCOWORK_HANDOFF_PREPARE_PASS ep58 phase=writing steps=4\\nCOWORK_HANDOFF_RECONCILE_SKIPPED ep58 trigger=writing-prepare post-close cowork 交接收據不存在，reconcile 不代 producer 生收據：/tmp/cowork-brief-fri-nfzsG9/docs/self-media/podcast/.tmp/post-close/cowork-handoff-latest.json\\n","stderr":"缺件：EP58 之前找不到「稿與逐字稿都有」的集數，無法比對。\\n缺件只記進本集 review，不阻擋寫稿。\\n已檢查（/tmp/cowork-brief-fri-nfzsG9/docs/self-media/podcast）：\\n  ep56: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep56/ep56-逐字稿.md）\\n  ep54: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep54/ep54-逐字稿.md）\\n  ep52: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep52/ep52-逐字稿.md）\\n  ep51: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep51/ep51-逐字稿.md）\\n  ep50: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep50/ep50-逐字稿.md）\\n  ep48: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep48/ep48-逐字稿.md）\\n  ep46: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep46/ep46-逐字稿.md）\\n  ep44: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep44/ep44-逐字稿.md）\\n  ep42: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep42/ep42-逐字稿.md）\\n  ep40: 缺 稿（draft.md／cowork/staged/broadcast-script.md 都沒有）、逐字稿（ep40/ep40-逐字稿.md）\\n"}}
++# C08_R1_B4_NEGATIVES [{"name":"no-writing-prepare","export":"WAITING_WRITING_PREPARE","submit":"WAITING_WRITING_PREPARE","errors":[]},{"name":"missing-staged-event-review-verdicts.json","export":"WAITING_RESEARCH","submit":"WAITING_RESEARCH","errors":["研究階段原件 event-review-verdicts.json：ENOENT: no such file or directory, lstat '/tmp/cowork-brief-fri-npWc2C/docs/self-media/podcast/ep58/cowork/staged/event-review-verdicts.json'"]},{"name":"missing-staged-event-forward-register.json","export":"WAITING_RESEARCH","submit":"WAITING_RESEARCH","errors":["研究階段原件 event-forward-register.json：ENOENT: no such file or directory, lstat '/tmp/cowork-brief-fri-0lTwyB/docs/self-media/podcast/ep58/cowork/staged/event-forward-register.json'"]},{"name":"staged-differs-event-review-verdicts.json","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 與 staged 內容不同（event-review-verdicts.json），不覆寫既有 canonical；要改事件裁決請先移除 canonical 再重跑，或以 canonical 為準修 staged"]},{"name":"staged-differs-event-forward-register.json","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 與 staged 內容不同（event-forward-register.json），不覆寫既有 canonical；要改事件裁決請先移除 canonical 再重跑，或以 canonical 為準修 staged"]},{"name":"direct-brief-invalid-schema(WRITTEN)","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 內容不過驗（與 check-friday-events 同一套規則，未驗口播 marker）：\\n- event-review-verdicts.json.schema_version 必須是 friday-event-review/v3"]},{"name":"direct-brief-invalid-date(WRITTEN)","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 內容不過驗（與 check-friday-events 同一套規則，未驗口播 marker）：\\n- event-forward-register.json.air_date 必須是 2026-09-04"]},{"name":"direct-brief-invalid-roster(WRITTEN)","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 內容不過驗（與 check-friday-events 同一套規則，未驗口播 marker）：\\n- prior event roster 不相等：expected=next-week-test-event actual=not-in-prior-register\\n- review.events[0].event_id 必須沿用 source_event_id，不得另取 slug\\n- review.events[0] source event 必須是 object"]},{"name":"direct-brief-invalid-source_register(WRITTEN)","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 內容不過驗（與 check-friday-events 同一套規則，未驗口播 marker）：\\n- source_register.sha256 drift：actual=8c489ee54384c0fdafb3dd9fd63f5a52b8f7cba4db9c653aaee4da02743f3c01"]},{"name":"canonical-rebound-without-prepare","export":"WAITING_WRITING_PREPARE","submit":"WAITING_WRITING_PREPARE","errors":["SHA 漂移 role=event_review_verdicts expected=8c731aea9744faec9312baf7d5e4b7e4024249224f41b891abde0a1a7cfba5f6 actual=9ac5bb572d153515685188a4a9e0fc0893f937309a51abb381090a1f9be46f57"]}]
++# C08_B1_LAYOUT_PASS {"podcast_root":"/tmp/cowork-brief-wed-OU9Zcs/docs/self-media/podcast","repo_root":"/tmp/cowork-brief-wed-OU9Zcs/docs/self-media","repo_identity":"qw2811569/jcv-podcast","authority_root":"/tmp/cowork-brief-wed-OU9Zcs/docs/.jcv-podcast-state/web-normal-authorities/f39be34ea54ee0d72c8a4e9263f097a2875f7ad9162080426403060c5b172ed1"}
++# C08_B1_PROVISION_PASS [{"name":"idempotent","status":"AUTHORITY_ALREADY_PROVISIONED"},{"name":"conflict","status":"AUTHORITY_PROVISION_CONFLICT"},{"name":"binding-removed-reprovision","status":"AUTHORITY_PARTIAL_INITIALIZATION"},{"name":"partial-after-anchor","status":"AUTHORITY_PARTIAL_INITIALIZATION"},{"name":"unknown-nonempty","status":"AUTHORITY_ROOT_NOT_EMPTY_UNKNOWN"},{"name":"existing-v1-binding","status":"AUTHORITY_MIGRATION_REQUIRED"},{"name":"existing-other-v2-binding","status":"AUTHORITY_MIGRATION_REQUIRED"}]
++# Subtest: R1-B1 跨 root 兩個真 process 同時送不同內容：同一 authority 只有一個 r0 reservation
++ok 17 - R1-B1 跨 root 兩個真 process 同時送不同內容：同一 authority 只有一個 r0 reservation
++  ---
++  duration_ms: 1971.335336
++  type: 'test'
++  ...
++# Subtest: R1-B2 同 bytes 重送仍核 exact parent：r0/null、r1/exact-parent 換 ID 才 NOOP；錯／null／舊 parent 拒絕且不改原件；r2 拒絕
++ok 18 - R1-B2 同 bytes 重送仍核 exact parent：r0/null、r1/exact-parent 換 ID 才 NOOP；錯／null／舊 parent 拒絕且不改原件；r2 拒絕
++  ---
++  duration_ms: 2117.985318
++  type: 'test'
++  ...
++# Subtest: R1-B3 完成後 subject／reservation／raw／derived／receipt 任一漂移：retry、r1 前置、readback、plan 全 fail closed 且保全原 bytes；未改版仍 NOOP
++ok 19 - R1-B3 完成後 subject／reservation／raw／derived／receipt 任一漂移：retry、r1 前置、readback、plan 全 fail closed 且保全原 bytes；未改版仍 NOOP
++  ---
++  duration_ms: 15090.54188
++  type: 'test'
++  ...
++# Subtest: R1-B3 合法 partial（真 child SIGKILL 於 reservation 後）與完成後 foreign mutation 分開：精確續接一次、截斷 reservation 保全並阻擋
++ok 20 - R1-B3 合法 partial（真 child SIGKILL 於 reservation 後）與完成後 foreign mutation 分開：精確續接一次、截斷 reservation 保全並阻擋
++  ---
++  duration_ms: 2176.577425
++  type: 'test'
++  ...
++# Subtest: R1-B4 真週五正例：selection producer→writing prepare CLI（promote）→真 checker 後才有 packet／r0；週三一件路徑不回歸、跨 slot packet 不互用
++ok 21 - R1-B4 真週五正例：selection producer→writing prepare CLI（promote）→真 checker 後才有 packet／r0；週三一件路徑不回歸、跨 slot packet 不互用
++  ---
++  duration_ms: 4511.852175
++  type: 'test'
++  ...
++# Subtest: R1-B4 週五負例在 packet／reservation 前拒絕：缺件、staged≠canonical、直接 build brief 綁無效 pair（schema／date／roster／source_register）、canonical 換版未重跑 prepare、未跑 prepare
++ok 22 - R1-B4 週五負例在 packet／reservation 前拒絕：缺件、staged≠canonical、直接 build brief 綁無效 pair（schema／date／roster／source_register）、canonical 換版未重跑 prepare、未跑 prepare
++  ---
++  duration_ms: 29703.349735
++  type: 'test'
++  ...
++# Subtest: B1 固定選址：A 只由 P 推出；非 R/podcast、無 .git、.git symlink、外層 repo、origin 不符都拒；override 不收
++ok 23 - B1 固定選址：A 只由 P 推出；非 R/podcast、無 .git、.git symlink、外層 repo、origin 不符都拒；override 不收
++  ---
++  duration_ms: 736.575422
++  type: 'test'
++  ...
++# Subtest: B1 provision：一次發佈、同設定只重讀、衝突／partial／非空未知 A／既有他處 binding 都具名拒絕且不建空 A
++ok 24 - B1 provision：一次發佈、同設定只重讀、衝突／partial／非空未知 A／既有他處 binding 都具名拒絕且不建空 A
++  ---
++  duration_ms: 3133.369243
++  type: 'test'
++  ...
++# C08_B1_PROVISION_RACE_PASS [{"status":"AUTHORITY_PROVISION_CONFLICT","writes":0},{"status":"AUTHORITY_PROVISIONED","writes":2}]
++# C08_B1_SWAP_PASS {"rows":[{"name":"swap-binding-anchor-authority","export":"AUTHORITY_MIGRATION_REQUIRED","stage_new_r0":"AUTHORITY_MIGRATION_REQUIRED","readback":"AUTHORITY_MIGRATION_REQUIRED","plan":"AUTHORITY_MIGRATION_REQUIRED"},{"name":"same-A-new-binding-id","stage_new_r0":"PACKET_NOT_FOUND","readback":"LINEAGE_RESERVATION_INVALID_PRESERVED","plan":"LINEAGE_RESERVATION_INVALID_PRESERVED"}],"other_subject_r0":"CANDIDATE_STAGED_FOR_REVIEW"}
++# C08_B3_ATTACK_MATRIX [{"name":"d22-merged-prose-receipt-rehash","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"d24-envelope-self-review-receipt-rehash","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"envelope-review-append-receipt-rehash","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"envelope-prior-adopted-receipt-rehash","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"merged-observed-at-receipt-rehash","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"context-prior-adopted-in-place","retry":"LINEAGE_CONTEXT_INVALID_PRESERVED","r1":"LINEAGE_CONTEXT_INVALID_PRESERVED","readback":"LINEAGE_CONTEXT_INVALID_PRESERVED","plan":"LINEAGE_CONTEXT_INVALID_PRESERVED"},{"name":"context-missing","retry":"LINEAGE_CONTEXT_MISSING_PRESERVED","r1":"LINEAGE_CONTEXT_MISSING_PRESERVED","readback":"LINEAGE_CONTEXT_MISSING_PRESERVED","plan":"LINEAGE_CONTEXT_MISSING_PRESERVED"},{"name":"context-research-blob","retry":"LINEAGE_CONTEXT_INVALID_PRESERVED","r1":"LINEAGE_CONTEXT_INVALID_PRESERVED","readback":"LINEAGE_CONTEXT_INVALID_PRESERVED","plan":"LINEAGE_CONTEXT_INVALID_PRESERVED"},{"name":"context-merge-base-rehashed-chain","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"context-core-packet-rehashed-chain","retry":"LINEAGE_CONTEXT_INVALID_PRESERVED","r1":"LINEAGE_CONTEXT_INVALID_PRESERVED","readback":"LINEAGE_CONTEXT_INVALID_PRESERVED","plan":"LINEAGE_CONTEXT_INVALID_PRESERVED"},{"name":"context-writing-brief-rehashed-chain","retry":"LINEAGE_CONTEXT_INVALID_PRESERVED","r1":"LINEAGE_CONTEXT_INVALID_PRESERVED","readback":"LINEAGE_CONTEXT_INVALID_PRESERVED","plan":"LINEAGE_CONTEXT_INVALID_PRESERVED"},{"name":"context-research-receipt-rehashed-chain","retry":"LINEAGE_CONTEXT_INVALID_PRESERVED","r1":"LINEAGE_CONTEXT_INVALID_PRESERVED","readback":"LINEAGE_CONTEXT_INVALID_PRESERVED","plan":"LINEAGE_CONTEXT_INVALID_PRESERVED"},{"name":"raw3-script-mutated","retry":"RAW3_READBACK_MISMATCH","r1":"RAW3_READBACK_MISMATCH","readback":"RAW3_READBACK_MISMATCH","plan":"RAW3_READBACK_MISMATCH"},{"name":"reservation-context-digest-swapped","retry":"LINEAGE_CONTEXT_MISSING_PRESERVED","r1":"LINEAGE_CONTEXT_MISSING_PRESERVED","readback":"LINEAGE_CONTEXT_MISSING_PRESERVED","plan":"LINEAGE_CONTEXT_MISSING_PRESERVED"}]
++# C08_B3_PRISTINE_PASS {"r0":{"status":"CANDIDATE_STAGED_FOR_REVIEW","revision":0,"raw3_digest":"855335be6de3ef8711c45353d422b65ba74fa16da8caa172a0261d8666ee994f","context_digest":"26c03e23ebe02ebcd146d196d5648cb4d2a995e2e403ed5d70f801ccf5e8213d"},"r1":{"status":"CANDIDATE_STAGED_FOR_REVIEW","revision":1,"raw3_digest":"b13e76cb9d6b40aef6083167250a64d53c2dd5f759b5ea72b5197cc24116ad19","context_digest":"26c03e23ebe02ebcd146d196d5648cb4d2a995e2e403ed5d70f801ccf5e8213d"},"contexts":["26c03e23ebe02ebcd146d196d5648cb4d2a995e2e403ed5d70f801ccf5e8213d","26c03e23ebe02ebcd146d196d5648cb4d2a995e2e403ed5d70f801ccf5e8213d"]}
++# C08_B3_WINNER_RESUME_PASS {"outer":"CANDIDATE_STAGED_FOR_REVIEW","inner":"WINNER_CRASH","killed":"SIGKILL","resumed":"CANDIDATE_STAGED_FOR_REVIEW","request":"b3-killed"}
++# C08_B3_LEGACY_PASS {"same_bytes":"LEGACY_REVISION_CONTEXT_UNAVAILABLE","new_r1":"LEGACY_REVISION_CONTEXT_UNAVAILABLE","readback":"LEGACY_REVISION_CONTEXT_UNAVAILABLE","plan":"LEGACY_REVISION_CONTEXT_UNAVAILABLE","shared_cap":{"max_revision":1,"reserved_through":0,"remaining_revisions":1}}
++# Subtest: B1 provision 兩個真 process 競跑：恰一個 PROVISIONED，另一個具名不寫，結果可被 consumer 綁定
++ok 25 - B1 provision 兩個真 process 競跑：恰一個 PROVISIONED，另一個具名不寫，結果可被 consumer 綁定
++  ---
++  duration_ms: 1170.228389
++  type: 'test'
++  ...
++# Subtest: B1 同點攻擊：同 P 用盡 r0／r1 後換自述 binding＋anchor＋authority，stage／readback／plan 全拒且無新 reservation；另一合法 subject 正常 r0
++ok 26 - B1 同點攻擊：同 P 用盡 r0／r1 後換自述 binding＋anchor＋authority，stage／readback／plan 全拒且無新 reservation；另一合法 subject 正常 r0
++  ---
++  duration_ms: 2827.755073
++  type: 'test'
++  ...
++# Subtest: B3 同點攻擊矩陣：d22／d24 同型 foreign 變更＋receipt 重 hash 與 context／raw3／source／merge-base／priorAdopted／packet tamper，retry／r1／readback／plan 四出口全拒且保全
++ok 27 - B3 同點攻擊矩陣：d22／d24 同型 foreign 變更＋receipt 重 hash 與 context／raw3／source／merge-base／priorAdopted／packet tamper，retry／r1／readback／plan 四出口全拒且保全
++  ---
++  duration_ms: 23201.343134
++  type: 'test'
++  ...
++# Subtest: B3 新版 pristine r0／r1：跨 process、跨 output、重建 current source 後按歷史 context 讀回；derived 由 context 精確重建
++ok 28 - B3 新版 pristine r0／r1：跨 process、跨 output、重建 current source 後按歷史 context 讀回；derived 由 context 精確重建
++  ---
++  duration_ms: 3754.356457
++  type: 'test'
++  ...
++# Subtest: B3 勝者續接：同 bytes 輸家以勝者 reservation 的時間／request／context 生成；SIGKILL-after-reservation 精確續接不另買
++ok 29 - B3 勝者續接：同 bytes 輸家以勝者 reservation 的時間／request／context 生成；SIGKILL-after-reservation 精確續接不另買
++  ---
++  duration_ms: 3925.472575
++  type: 'test'
++  ...
++# Subtest: B3 legacy v1：無可認證 context 的 v1 reservation 回 LEGACY_REVISION_CONTEXT_UNAVAILABLE，保留原 cap／bytes，不再 reserve／NOOP／LINEAGE_READ
++ok 30 - B3 legacy v1：無可認證 context 的 v1 reservation 回 LEGACY_REVISION_CONTEXT_UNAVAILABLE，保留原 cap／bytes，不再 reserve／NOOP／LINEAGE_READ
++  ---
++  duration_ms: 1220.982805
++  type: 'test'
++  ...
++1..30
++# tests 30
++# suites 0
++# pass 30
++# fail 0
++# cancelled 0
++# skipped 0
++# todo 0
++# duration_ms 121518.202136
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test.argv b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test.argv
+new file mode 100644
+index 0000000000000000000000000000000000000000..030e9d11e1fa0885e3f10bd37130d00cea73f312
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test.argv
+@@ -0,0 +1 @@
++node --test podcast/tools/lib/podcast-web-session.test.mjs 
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test.exit b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test.exit
+new file mode 100644
+index 0000000000000000000000000000000000000000..d00491fd7e5bb6fa28c517a0bb32b8b506539d4d
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test.exit
+@@ -0,0 +1 @@
++1
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test.stderr b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test.stdout b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..c158c560f2ac0ba6ddf225408b51f40ccffa1ce8
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/GREEN-owned-test.stdout
+@@ -0,0 +1,229 @@
++TAP version 13
++# C08_WED_GENUINE_PASS {"packet_id":"9b96af9bdce57590a1e27fadec4836c5fd44c821bb66aa6cf9bc421489f236e6","files":70,"r0":"855335be6de3ef8711c45353d422b65ba74fa16da8caa172a0261d8666ee994f","r1":"edc35042538e059d64b50168bbfaa87c7c0499c8e1d2fe21673ed833ed98774d","subject":"e05f926b93d4671f1321b889cc7394da143f35e53250d1c78b5c000348110677"}
++# Subtest: 預設關閉：未明示 enabled 不寫任何檔；tick／inbox／author 不 import 本 helper
++ok 1 - 預設關閉：未明示 enabled 不寫任何檔；tick／inbox／author 不 import 本 helper
++  ---
++  duration_ms: 8.514882
++  type: 'test'
++  ...
++# Subtest: 週三 EP58 真 producer→freeze→checker：packet 原件 SHA／bytes readback，r0 候選、同意圖 NOOP、exact-parent r1、r2 拒絕
++ok 2 - 週三 EP58 真 producer→freeze→checker：packet 原件 SHA／bytes readback，r0 候選、同意圖 NOOP、exact-parent r1、r2 拒絕
++  ---
++  duration_ms: 2243.033037
++  type: 'test'
++  ...
++# Subtest: 週五 stub fixture 不是正例：stubVerifier 報告與無效兩事件只得 WAITING／GAP，注入 checker 被拒，零寫入
++ok 3 - 週五 stub fixture 不是正例：stubVerifier 報告與無效兩事件只得 WAITING／GAP，注入 checker 被拒，零寫入
++  ---
++  duration_ms: 245.592463
++  type: 'test'
++  ...
++# Subtest: 研究／凍結未齊即具名 WAITING：不先凍結 active 原料，寫稿三原件不能代替研究
++ok 4 - 研究／凍結未齊即具名 WAITING：不先凍結 active 原料，寫稿三原件不能代替研究
++  ---
++  duration_ms: 1354.806792
++  type: 'test'
++  ...
++# Subtest: 來源 fail closed：method snapshot／brief／required input 竄改、packet 副本竄改、舊 packet 均不消耗額度
++ok 5 - 來源 fail closed：method snapshot／brief／required input 竄改、packet 副本竄改、舊 packet 均不消耗額度
++  ---
++  duration_ms: 1070.664159
++  type: 'test'
++  ...
++# Subtest: raw3／自審 fail closed：缺件、BOM、fence 非唯一、缺主筆欄、SHA 不符、anchor 編造、blocking finding、未來時間、缺散文
++ok 6 - raw3／自審 fail closed：缺件、BOM、fence 非唯一、缺主筆欄、SHA 不符、anchor 編造、blocking finding、未來時間、缺散文
++  ---
++  duration_ms: 2627.609046
++  type: 'test'
++  ...
++# Subtest: output root 隔離：相對、不存在、symlink、alias、與 podcast root／repo 重疊都拒絕
++ok 7 - output root 隔離：相對、不存在、symlink、alias、與 podcast root／repo 重疊都拒絕
++  ---
++  duration_ms: 209.458487
++  type: 'test'
++  ...
++# Subtest: crash 注入：reservation／raw3／derived／receipt 邊界中斷後以同一原件精確續接，不重買額度；換內容與外來改動 fail closed
++ok 8 - crash 注入：reservation／raw3／derived／receipt 邊界中斷後以同一原件精確續接，不重買額度；換內容與外來改動 fail closed
++  ---
++  duration_ms: 6920.559716
++  type: 'test'
++  ...
++# C08_RACE_PASS ["CANDIDATE_STAGED_FOR_REVIEW","RACE_LOST_PRESERVED"]
++# C08_R1_B1_PASS {"authority":"/tmp/cowork-brief-wed-Y0OuYz/docs/.jcv-podcast-state/web-normal-authorities/fe6fee7e5a03adf1e3b044b99c7a53d8efeb4b64e5bc47d84e1574ad8bec4257","attempts":["REJECTED_REVISION_CAP","REJECTED_REVISION_CAP","REJECTED_REVISION_CAP"],"reservations":["r0.json","r1.json"]}
++# Subtest: 競收：同一 reservation 只有一個贏家（in-process 插隊與兩個真 process 同時送）
++ok 9 - 競收：同一 reservation 只有一個贏家（in-process 插隊與兩個真 process 同時送）
++  ---
++  duration_ms: 2831.368092
++  type: 'test'
++  ...
++# Subtest: 既有保護不因 staging 繞過：錄完（無音檔）、錄音綁定、inbox／author 交易（含 dangling）、guard BUSY、跨日
++ok 10 - 既有保護不因 staging 繞過：錄完（無音檔）、錄音綁定、inbox／author 交易（含 dangling）、guard BUSY、跨日
++  ---
++  duration_ms: 744.640374
++  type: 'test'
++  ...
++# Subtest: 身分與分流：actor／replay 拒收，非 EP65 comparison 回 GAP，EP65 不由 staging 初始化或採用
++ok 11 - 身分與分流：actor／replay 拒收，非 EP65 comparison 回 GAP，EP65 不由 staging 初始化或採用
++  ---
++  duration_ms: 706.323028
++  type: 'test'
++  ...
++# Subtest: 切換規劃：固定 authority 共同 0→1 上限、缺 binding 具名 WAITING；漏列 root 不隱藏、舊式 per-root counter 即拒絕
++ok 12 - 切換規劃：固定 authority 共同 0→1 上限、缺 binding 具名 WAITING；漏列 root 不隱藏、舊式 per-root counter 即拒絕
++  ---
++  duration_ms: 1581.539584
++  type: 'test'
++  ...
++# Subtest: subject 只由 episode＋date＋slot 決定（跨 slot packet 互用見 genuineFridayCli 正例）
++ok 13 - subject 只由 episode＋date＋slot 決定（跨 slot packet 互用見 genuineFridayCli 正例）
++  ---
++  duration_ms: 0.634837
++  type: 'test'
++  ...
++# Subtest: D1–D3 native 依賴只回 WAITING：Artifact、GitHub sync、CLI fixture、actor code、replay 都不升格
++ok 14 - D1–D3 native 依賴只回 WAITING：Artifact、GitHub sync、CLI fixture、actor code、replay 都不升格
++  ---
++  duration_ms: 0.820826
++  type: 'test'
++  ...
++# Subtest: R1-B1 無固定 binding：export／stage 在任何寫入前 WAITING；caller 另指 authority、不符 binding、overlap 全拒且零寫入
++ok 15 - R1-B1 無固定 binding：export／stage 在任何寫入前 WAITING；caller 另指 authority、不符 binding、overlap 全拒且零寫入
++  ---
++  duration_ms: 1519.616362
++  type: 'test'
++  ...
++# Subtest: R1-B1 有效 binding：A root 用完 r0＋r1 後，B root／新 ID／新 session／新 packet 版本／新內容都不能新 r0；plan 漏列 root 仍見同一 cap
++ok 16 - R1-B1 有效 binding：A root 用完 r0＋r1 後，B root／新 ID／新 session／新 packet 版本／新內容都不能新 r0；plan 漏列 root 仍見同一 cap
++  ---
++  duration_ms: 2048.337962
++  type: 'test'
++  ...
++# C08_R1_CROSS_ROOT_RACE_PASS {"results":[{"code":0,"signal":null,"stdout":"{\\"status\\":\\"CANDIDATE_STAGED_FOR_REVIEW\\",\\"revision\\":0}","stderr":""},{"code":0,"signal":null,"stdout":"{\\"status\\":\\"RACE_LOST_PRESERVED\\",\\"revision\\":null}","stderr":""}],"reservations":["r0.json"]}
++# C08_R1_B2_PASS {"wrong":["REJECTED_WRONG_PARENT","REJECTED_STALE_PARENT","REJECTED_STALE_PARENT"]}
++# C08_R1_B3_PASS [{"name":"pi-envelope-script","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"pi-receipt-reservation-sha","retry":"LINEAGE_RECEIPT_INVALID_PRESERVED","r1":"LINEAGE_RECEIPT_INVALID_PRESERVED","readback":"LINEAGE_RECEIPT_INVALID_PRESERVED","plan":"LINEAGE_RECEIPT_INVALID_PRESERVED"},{"name":"pi-subject-cap","retry":"LINEAGE_SUBJECT_INVALID_PRESERVED","r1":"LINEAGE_SUBJECT_INVALID_PRESERVED","readback":"LINEAGE_SUBJECT_INVALID_PRESERVED","plan":"LINEAGE_SUBJECT_INVALID_PRESERVED"},{"name":"missing-derived","retry":"LINEAGE_COMPLETED_MISSING_PRESERVED","r1":"LINEAGE_COMPLETED_MISSING_PRESERVED","readback":"LINEAGE_COMPLETED_MISSING_PRESERVED","plan":"LINEAGE_COMPLETED_MISSING_PRESERVED"},{"name":"merged-drift","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"receipt-parent","retry":"LINEAGE_RECEIPT_INVALID_PRESERVED","r1":"LINEAGE_RECEIPT_INVALID_PRESERVED","readback":"LINEAGE_RECEIPT_INVALID_PRESERVED","plan":"LINEAGE_RECEIPT_INVALID_PRESERVED"},{"name":"receipt-packet","retry":"LINEAGE_RECEIPT_INVALID_PRESERVED","r1":"LINEAGE_RECEIPT_INVALID_PRESERVED","readback":"LINEAGE_RECEIPT_INVALID_PRESERVED","plan":"LINEAGE_RECEIPT_INVALID_PRESERVED"},{"name":"receipt-subject","retry":"LINEAGE_RECEIPT_INVALID_PRESERVED","r1":"LINEAGE_RECEIPT_INVALID_PRESERVED","readback":"LINEAGE_RECEIPT_INVALID_PRESERVED","plan":"LINEAGE_RECEIPT_INVALID_PRESERVED"},{"name":"receipt-cap","retry":"LINEAGE_RECEIPT_INVALID_PRESERVED","r1":"LINEAGE_RECEIPT_INVALID_PRESERVED","readback":"LINEAGE_RECEIPT_INVALID_PRESERVED","plan":"LINEAGE_RECEIPT_INVALID_PRESERVED"},{"name":"missing-receipt-after-complete","retry":"LINEAGE_COMPLETED_MISSING_PRESERVED","r1":"LINEAGE_COMPLETED_MISSING_PRESERVED","readback":"LINEAGE_COMPLETED_MISSING_PRESERVED","plan":"LINEAGE_COMPLETED_MISSING_PRESERVED"},{"name":"receipt-rehashed-envelope","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"}]
++# C08_R1_KILL_PASS {"status":null,"signal":"SIGKILL","stdout":"","stderr":"","resumed":"CANDIDATE_STAGED_FOR_REVIEW"}
++# C08_R1_B4_NEGATIVES [{"name":"no-writing-prepare","export":"WAITING_WRITING_PREPARE","submit":"WAITING_WRITING_PREPARE","errors":[]},{"name":"missing-staged-event-review-verdicts.json","export":"WAITING_RESEARCH","submit":"WAITING_RESEARCH","errors":["研究階段原件 event-review-verdicts.json：ENOENT: no such file or directory, lstat '/tmp/cowork-brief-fri-pF98iX/docs/self-media/podcast/ep58/cowork/staged/event-review-verdicts.json'"]},{"name":"missing-staged-event-forward-register.json","export":"WAITING_RESEARCH","submit":"WAITING_RESEARCH","errors":["研究階段原件 event-forward-register.json：ENOENT: no such file or directory, lstat '/tmp/cowork-brief-fri-cfLYSB/docs/self-media/podcast/ep58/cowork/staged/event-forward-register.json'"]},{"name":"staged-differs-event-review-verdicts.json","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 與 staged 內容不同（event-review-verdicts.json），不覆寫既有 canonical；要改事件裁決請先移除 canonical 再重跑，或以 canonical 為準修 staged"]},{"name":"staged-differs-event-forward-register.json","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 與 staged 內容不同（event-forward-register.json），不覆寫既有 canonical；要改事件裁決請先移除 canonical 再重跑，或以 canonical 為準修 staged"]},{"name":"direct-brief-invalid-schema(WRITTEN)","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 內容不過驗（與 check-friday-events 同一套規則，未驗口播 marker）：\\n- event-review-verdicts.json.schema_version 必須是 friday-event-review/v3"]},{"name":"direct-brief-invalid-date(WRITTEN)","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 內容不過驗（與 check-friday-events 同一套規則，未驗口播 marker）：\\n- event-forward-register.json.air_date 必須是 2026-09-04"]},{"name":"direct-brief-invalid-roster(WRITTEN)","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 內容不過驗（與 check-friday-events 同一套規則，未驗口播 marker）：\\n- prior event roster 不相等：expected=next-week-test-event actual=not-in-prior-register\\n- review.events[0].event_id 必須沿用 source_event_id，不得另取 slug\\n- review.events[0] source event 必須是 object"]},{"name":"direct-brief-invalid-source_register(WRITTEN)","export":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","submit":"SOURCE_GAP_FRIDAY_EVENT_CONTRACT","errors":["canonical 內容不過驗（與 check-friday-events 同一套規則，未驗口播 marker）：\\n- source_register.sha256 drift：actual=8c489ee54384c0fdafb3dd9fd63f5a52b8f7cba4db9c653aaee4da02743f3c01"]},{"name":"canonical-rebound-without-prepare","export":"WAITING_WRITING_PREPARE","submit":"WAITING_WRITING_PREPARE","errors":["SHA 漂移 role=event_review_verdicts expected=8c731aea9744faec9312baf7d5e4b7e4024249224f41b891abde0a1a7cfba5f6 actual=9ac5bb572d153515685188a4a9e0fc0893f937309a51abb381090a1f9be46f57"]}]
++# C08_B1_LAYOUT_PASS {"podcast_root":"/tmp/cowork-brief-wed-zK7rUE/docs/self-media/podcast","repo_root":"/tmp/cowork-brief-wed-zK7rUE/docs/self-media","repo_identity":"qw2811569/jcv-podcast","authority_root":"/tmp/cowork-brief-wed-zK7rUE/docs/.jcv-podcast-state/web-normal-authorities/276993022131e74b3a1fec9aff37de9c0eafda94cae53d1ccd7b0fb9244e4c4e"}
++# C08_B1_PROVISION_PASS [{"name":"idempotent","status":"AUTHORITY_ALREADY_PROVISIONED"},{"name":"conflict","status":"AUTHORITY_PROVISION_CONFLICT"},{"name":"binding-removed-reprovision","status":"AUTHORITY_PARTIAL_INITIALIZATION"},{"name":"partial-after-anchor","status":"AUTHORITY_PARTIAL_INITIALIZATION"},{"name":"unknown-nonempty","status":"AUTHORITY_ROOT_NOT_EMPTY_UNKNOWN"},{"name":"existing-v1-binding","status":"AUTHORITY_MIGRATION_REQUIRED"},{"name":"existing-other-v2-binding","status":"AUTHORITY_MIGRATION_REQUIRED"}]
++# Subtest: R1-B1 跨 root 兩個真 process 同時送不同內容：同一 authority 只有一個 r0 reservation
++ok 17 - R1-B1 跨 root 兩個真 process 同時送不同內容：同一 authority 只有一個 r0 reservation
++  ---
++  duration_ms: 1966.639216
++  type: 'test'
++  ...
++# Subtest: R1-B2 同 bytes 重送仍核 exact parent：r0/null、r1/exact-parent 換 ID 才 NOOP；錯／null／舊 parent 拒絕且不改原件；r2 拒絕
++ok 18 - R1-B2 同 bytes 重送仍核 exact parent：r0/null、r1/exact-parent 換 ID 才 NOOP；錯／null／舊 parent 拒絕且不改原件；r2 拒絕
++  ---
++  duration_ms: 2023.188737
++  type: 'test'
++  ...
++# Subtest: R1-B3 完成後 subject／reservation／raw／derived／receipt 任一漂移：retry、r1 前置、readback、plan 全 fail closed 且保全原 bytes；未改版仍 NOOP
++ok 19 - R1-B3 完成後 subject／reservation／raw／derived／receipt 任一漂移：retry、r1 前置、readback、plan 全 fail closed 且保全原 bytes；未改版仍 NOOP
++  ---
++  duration_ms: 15329.930304
++  type: 'test'
++  ...
++# Subtest: R1-B3 合法 partial（真 child SIGKILL 於 reservation 後）與完成後 foreign mutation 分開：精確續接一次、截斷 reservation 保全並阻擋
++ok 20 - R1-B3 合法 partial（真 child SIGKILL 於 reservation 後）與完成後 foreign mutation 分開：精確續接一次、截斷 reservation 保全並阻擋
++  ---
++  duration_ms: 2206.488742
++  type: 'test'
++  ...
++# Subtest: R1-B4 真週五正例：selection producer→writing prepare CLI（promote）→真 checker 後才有 packet／r0；週三一件路徑不回歸、跨 slot packet 不互用
++not ok 21 - R1-B4 真週五正例：selection producer→writing prepare CLI（promote）→真 checker 後才有 packet／r0；週三一件路徑不回歸、跨 slot packet 不互用
++  ---
++  duration_ms: 4730.847299
++  type: 'test'
++  location: '/workspace/jcv-podcast/podcast/tools/lib/podcast-web-session.test.mjs:1573:1'
++  failureType: 'testCodeFailure'
++  error: |-
++    Expected values to be strictly equal:
++    + actual - expected
++    
++    + 'REJECTED_PACKET_MISMATCH'
++    - 'STALE_PACKET'
++    
++  code: 'ERR_ASSERTION'
++  name: 'AssertionError'
++  expected: 'STALE_PACKET'
++  actual: 'REJECTED_PACKET_MISMATCH'
++  operator: 'strictEqual'
++  stack: |-
++    TestContext.<anonymous> (file:///workspace/jcv-podcast/podcast/tools/lib/podcast-web-session.test.mjs:1605:10)
++    Test.runInAsyncScope (node:async_hooks:214:14)
++    Test.run (node:internal/test_runner/test:1047:25)
++    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
++    Test.postRun (node:internal/test_runner/test:1173:19)
++    Test.run (node:internal/test_runner/test:1101:12)
++    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
++    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
++  ...
++# Subtest: R1-B4 週五負例在 packet／reservation 前拒絕：缺件、staged≠canonical、直接 build brief 綁無效 pair（schema／date／roster／source_register）、canonical 換版未重跑 prepare、未跑 prepare
++ok 22 - R1-B4 週五負例在 packet／reservation 前拒絕：缺件、staged≠canonical、直接 build brief 綁無效 pair（schema／date／roster／source_register）、canonical 換版未重跑 prepare、未跑 prepare
++  ---
++  duration_ms: 30899.400171
++  type: 'test'
++  ...
++# Subtest: B1 固定選址：A 只由 P 推出；非 R/podcast、無 .git、.git symlink、外層 repo、origin 不符都拒；override 不收
++ok 23 - B1 固定選址：A 只由 P 推出；非 R/podcast、無 .git、.git symlink、外層 repo、origin 不符都拒；override 不收
++  ---
++  duration_ms: 744.936634
++  type: 'test'
++  ...
++# Subtest: B1 provision：一次發佈、同設定只重讀、衝突／partial／非空未知 A／既有他處 binding 都具名拒絕且不建空 A
++ok 24 - B1 provision：一次發佈、同設定只重讀、衝突／partial／非空未知 A／既有他處 binding 都具名拒絕且不建空 A
++  ---
++  duration_ms: 3446.970563
++  type: 'test'
++  ...
++# C08_B1_PROVISION_RACE_PASS [{"status":"AUTHORITY_PROVISIONED","writes":2},{"status":"AUTHORITY_PROVISION_RACE_LOST","writes":0}]
++# C08_B1_SWAP_PASS {"rows":[{"name":"swap-binding-anchor-authority","export":"AUTHORITY_MIGRATION_REQUIRED","stage_new_r0":"AUTHORITY_MIGRATION_REQUIRED","readback":"AUTHORITY_MIGRATION_REQUIRED","plan":"AUTHORITY_MIGRATION_REQUIRED"},{"name":"same-A-new-binding-id","stage_new_r0":"PACKET_NOT_FOUND","readback":"LINEAGE_RESERVATION_INVALID_PRESERVED","plan":"LINEAGE_RESERVATION_INVALID_PRESERVED"}],"other_subject_r0":"CANDIDATE_STAGED_FOR_REVIEW"}
++# C08_B3_ATTACK_MATRIX [{"name":"d22-merged-prose-receipt-rehash","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"d24-envelope-self-review-receipt-rehash","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"envelope-review-append-receipt-rehash","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"envelope-prior-adopted-receipt-rehash","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"merged-observed-at-receipt-rehash","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"context-prior-adopted-in-place","retry":"LINEAGE_CONTEXT_INVALID_PRESERVED","r1":"LINEAGE_CONTEXT_INVALID_PRESERVED","readback":"LINEAGE_CONTEXT_INVALID_PRESERVED","plan":"LINEAGE_CONTEXT_INVALID_PRESERVED"},{"name":"context-missing","retry":"LINEAGE_CONTEXT_MISSING_PRESERVED","r1":"LINEAGE_CONTEXT_MISSING_PRESERVED","readback":"LINEAGE_CONTEXT_MISSING_PRESERVED","plan":"LINEAGE_CONTEXT_MISSING_PRESERVED"},{"name":"context-research-blob","retry":"LINEAGE_CONTEXT_INVALID_PRESERVED","r1":"LINEAGE_CONTEXT_INVALID_PRESERVED","readback":"LINEAGE_CONTEXT_INVALID_PRESERVED","plan":"LINEAGE_CONTEXT_INVALID_PRESERVED"},{"name":"context-merge-base-rehashed-chain","retry":"LINEAGE_DERIVED_INVALID_PRESERVED","r1":"LINEAGE_DERIVED_INVALID_PRESERVED","readback":"LINEAGE_DERIVED_INVALID_PRESERVED","plan":"LINEAGE_DERIVED_INVALID_PRESERVED"},{"name":"context-core-packet-rehashed-chain","retry":"LINEAGE_CONTEXT_INVALID_PRESERVED","r1":"LINEAGE_CONTEXT_INVALID_PRESERVED","readback":"LINEAGE_CONTEXT_INVALID_PRESERVED","plan":"LINEAGE_CONTEXT_INVALID_PRESERVED"},{"name":"context-writing-brief-rehashed-chain","retry":"LINEAGE_CONTEXT_INVALID_PRESERVED","r1":"LINEAGE_CONTEXT_INVALID_PRESERVED","readback":"LINEAGE_CONTEXT_INVALID_PRESERVED","plan":"LINEAGE_CONTEXT_INVALID_PRESERVED"},{"name":"context-research-receipt-rehashed-chain","retry":"LINEAGE_CONTEXT_INVALID_PRESERVED","r1":"LINEAGE_CONTEXT_INVALID_PRESERVED","readback":"LINEAGE_CONTEXT_INVALID_PRESERVED","plan":"LINEAGE_CONTEXT_INVALID_PRESERVED"},{"name":"raw3-script-mutated","retry":"RAW3_READBACK_MISMATCH","r1":"RAW3_READBACK_MISMATCH","readback":"RAW3_READBACK_MISMATCH","plan":"RAW3_READBACK_MISMATCH"},{"name":"reservation-context-digest-swapped","retry":"LINEAGE_CONTEXT_MISSING_PRESERVED","r1":"LINEAGE_CONTEXT_MISSING_PRESERVED","readback":"LINEAGE_CONTEXT_MISSING_PRESERVED","plan":"LINEAGE_CONTEXT_MISSING_PRESERVED"}]
++# C08_B3_PRISTINE_PASS {"r0":{"status":"CANDIDATE_STAGED_FOR_REVIEW","revision":0,"raw3_digest":"855335be6de3ef8711c45353d422b65ba74fa16da8caa172a0261d8666ee994f","context_digest":"8dbc3fe0fe7dfac9082adfb942492e472452acb4f3f906742bda1fd7b24be9dc"},"r1":{"status":"CANDIDATE_STAGED_FOR_REVIEW","revision":1,"raw3_digest":"b13e76cb9d6b40aef6083167250a64d53c2dd5f759b5ea72b5197cc24116ad19","context_digest":"8dbc3fe0fe7dfac9082adfb942492e472452acb4f3f906742bda1fd7b24be9dc"},"contexts":["8dbc3fe0fe7dfac9082adfb942492e472452acb4f3f906742bda1fd7b24be9dc","8dbc3fe0fe7dfac9082adfb942492e472452acb4f3f906742bda1fd7b24be9dc"]}
++# C08_B3_WINNER_RESUME_PASS {"outer":"CANDIDATE_STAGED_FOR_REVIEW","inner":"WINNER_CRASH","killed":"SIGKILL","resumed":"CANDIDATE_STAGED_FOR_REVIEW","request":"b3-killed"}
++# C08_B3_LEGACY_PASS {"same_bytes":"LEGACY_REVISION_CONTEXT_UNAVAILABLE","new_r1":"LEGACY_REVISION_CONTEXT_UNAVAILABLE","readback":"LEGACY_REVISION_CONTEXT_UNAVAILABLE","plan":"LEGACY_REVISION_CONTEXT_UNAVAILABLE","shared_cap":{"max_revision":1,"reserved_through":0,"remaining_revisions":1}}
++# Subtest: B1 provision 兩個真 process 競跑：恰一個 PROVISIONED，另一個具名不寫，結果可被 consumer 綁定
++ok 25 - B1 provision 兩個真 process 競跑：恰一個 PROVISIONED，另一個具名不寫，結果可被 consumer 綁定
++  ---
++  duration_ms: 1341.224342
++  type: 'test'
++  ...
++# Subtest: B1 同點攻擊：同 P 用盡 r0／r1 後換自述 binding＋anchor＋authority，stage／readback／plan 全拒且無新 reservation；另一合法 subject 正常 r0
++ok 26 - B1 同點攻擊：同 P 用盡 r0／r1 後換自述 binding＋anchor＋authority，stage／readback／plan 全拒且無新 reservation；另一合法 subject 正常 r0
++  ---
++  duration_ms: 3181.632602
++  type: 'test'
++  ...
++# Subtest: B3 同點攻擊矩陣：d22／d24 同型 foreign 變更＋receipt 重 hash 與 context／raw3／source／merge-base／priorAdopted／packet tamper，retry／r1／readback／plan 四出口全拒且保全
++ok 27 - B3 同點攻擊矩陣：d22／d24 同型 foreign 變更＋receipt 重 hash 與 context／raw3／source／merge-base／priorAdopted／packet tamper，retry／r1／readback／plan 四出口全拒且保全
++  ---
++  duration_ms: 23137.575382
++  type: 'test'
++  ...
++# Subtest: B3 新版 pristine r0／r1：跨 process、跨 output、重建 current source 後按歷史 context 讀回；derived 由 context 精確重建
++ok 28 - B3 新版 pristine r0／r1：跨 process、跨 output、重建 current source 後按歷史 context 讀回；derived 由 context 精確重建
++  ---
++  duration_ms: 3898.737175
++  type: 'test'
++  ...
++# Subtest: B3 勝者續接：同 bytes 輸家以勝者 reservation 的時間／request／context 生成；SIGKILL-after-reservation 精確續接不另買
++ok 29 - B3 勝者續接：同 bytes 輸家以勝者 reservation 的時間／request／context 生成；SIGKILL-after-reservation 精確續接不另買
++  ---
++  duration_ms: 3793.138925
++  type: 'test'
++  ...
++# Subtest: B3 legacy v1：無可認證 context 的 v1 reservation 回 LEGACY_REVISION_CONTEXT_UNAVAILABLE，保留原 cap／bytes，不再 reserve／NOOP／LINEAGE_READ
++ok 30 - B3 legacy v1：無可認證 context 的 v1 reservation 回 LEGACY_REVISION_CONTEXT_UNAVAILABLE，保留原 cap／bytes，不再 reserve／NOOP／LINEAGE_READ
++  ---
++  duration_ms: 1208.757693
++  type: 'test'
++  ...
++1..30
++# tests 30
++# suites 0
++# pass 29
++# fail 1
++# cancelled 0
++# skipped 0
++# todo 0
++# duration_ms 122665.075385
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/RED-historical-resume.argv b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/RED-historical-resume.argv
+new file mode 100644
+index 0000000000000000000000000000000000000000..711b980e937433f13f17f7c7e5512f5a92f77eff
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/RED-historical-resume.argv
+@@ -0,0 +1 @@
++node /workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C08-B1-B3-owner-approved-pi-review/historical-resume.mjs /workspace/jcv-podcast 
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/RED-historical-resume.exit b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/RED-historical-resume.exit
+new file mode 100644
+index 0000000000000000000000000000000000000000..d00491fd7e5bb6fa28c517a0bb32b8b506539d4d
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/RED-historical-resume.exit
+@@ -0,0 +1 @@
++1
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/RED-historical-resume.stderr b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/RED-historical-resume.stderr
+new file mode 100644
+index 0000000000000000000000000000000000000000..e69de29bb2d1d6434b8b29ae775ad8c2e48c5391
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/RED-historical-resume.stdout b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/RED-historical-resume.stdout
+new file mode 100644
+index 0000000000000000000000000000000000000000..8f6693f2a1600923afa92f496493c256377c66c1
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/RED-historical-resume.stdout
+@@ -0,0 +1,53 @@
++{
++  "node": "v22.22.2",
++  "fixtures": "LOCAL SYNTHETIC",
++  "rows": [
++    {
++      "case": "SIGKILL_pristine_cross_output_control",
++      "killed": "SIGKILL",
++      "writing_checker_ok": null,
++      "current_source": "SOURCE_READY",
++      "historical_packet": "cdcfb8898235aa7c69ac25f374c53c3247ff1de6621ce8504ed9b446ee127142",
++      "new_packet": null,
++      "historical_context": "197c3fe6f677c838687956406f2ca284116056d4e01f1a8e9525a346ddee2699",
++      "resume_old_packet": "CANDIDATE_STAGED_FOR_REVIEW",
++      "resume_old_errors": [],
++      "resume_new_packet": null,
++      "reservation_bytes_preserved": true,
++      "reservation_files": [
++        "r0.json"
++      ],
++      "authority_tree_preserved": false,
++      "readback_status": "LINEAGE_READ",
++      "completed": [
++        true,
++        false
++      ]
++    },
++    {
++      "case": "SIGKILL_then_valid_late_research_reprepare_and_review",
++      "killed": "SIGKILL",
++      "writing_checker_ok": true,
++      "current_source": "SOURCE_READY",
++      "historical_packet": "3ad7dc4822eb963ca156b716148082878ad037945f87561f33eb9f9d1536c847",
++      "new_packet": "2013602e7e835dedd41ce0b8d737bd7c6123e343e9150914361a6d9947559c4f",
++      "historical_context": "afa9157b8faed3d5fe525bf766a9626ada04225659464222513468ee2982c354",
++      "resume_old_packet": "STALE_PACKET",
++      "resume_old_errors": [
++        "packet 3ad7dc4822eb963ca156b716148082878ad037945f87561f33eb9f9d1536c847 不是現行來源版本 2013602e7e835dedd41ce0b8d737bd7c6123e343e9150914361a6d9947559c4f"
++      ],
++      "resume_new_packet": "REJECTED_PACKET_MISMATCH",
++      "reservation_bytes_preserved": true,
++      "reservation_files": [
++        "r0.json"
++      ],
++      "authority_tree_preserved": true,
++      "readback_status": "LINEAGE_READ",
++      "completed": [
++        false,
++        false
++      ]
++    }
++  ],
++  "historical_resume_blocked": true
++}
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/node-version.txt b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/node-version.txt
+new file mode 100644
+index 0000000000000000000000000000000000000000..a3745049aade2dfe5d154d7af54cbaca976d51e7
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/node-version.txt
+@@ -0,0 +1 @@
++v22.22.2
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/pins-after.sha256 b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/pins-after.sha256
+new file mode 100644
+index 0000000000000000000000000000000000000000..fd50d18242c0be4c7fa76748be5c515f7c5edf61
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/pins-after.sha256
+@@ -0,0 +1,6 @@
++bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e  podcast/tools/lib/podcast-source-freeze.mjs
++781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4  podcast/tools/lib/podcast-source-freeze.test.mjs
++cdb5ae4a0f4420601b01438968684feb58f1d4dee37d9462c612dc9bc27fc495  podcast/tools/lib/podcast-web-session.mjs
++237068cab5427a3a2f0ba3f64abda8e7d1b446b8a1993dbbe51196db72800eb2  podcast/tools/lib/podcast-web-session.test.mjs
++9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc  podcast/tools/run-podcast-author-job.mjs
++2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f  podcast/tools/run-podcast-author-job.test.mjs
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/pins-before.sha256 b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/pins-before.sha256
+new file mode 100644
+index 0000000000000000000000000000000000000000..2184e0f5bef7b0d8cbd307e6e8a1df7c96273df3
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/pins-before.sha256
+@@ -0,0 +1,6 @@
++bfd573339d94c2094384b3c613d052198b968040fac1eb94192a2a204e939c7e  podcast/tools/lib/podcast-source-freeze.mjs
++781daf353028b43afd52229c4e4f7025a576c4c2a0e03290e8f31fd6b4266fc4  podcast/tools/lib/podcast-source-freeze.test.mjs
++f932840ce59e9d873d4e41b9934c05a50375aa13058cf580aa6402467b695a93  podcast/tools/lib/podcast-web-session.mjs
++f08315fd61825a0e18daeded074f24fced18713c4fb999d09c5fef82d38c4e7f  podcast/tools/lib/podcast-web-session.test.mjs
++9d20d1cd81c3990604e31f4638d714f2fca400ad4448a1e76c34ed3883c158dc  podcast/tools/run-podcast-author-job.mjs
++2bad44f47cfc12591bd628cd55cbc9527b922c2645c0440b3e9de548101f586f  podcast/tools/run-podcast-author-job.test.mjs
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/report.json b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/report.json
+new file mode 100644
+index 0000000000000000000000000000000000000000..36b9d7faf97d50df90842404e0d01cc0e58ccd7c
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/report.json
+@@ -0,0 +1,23 @@
++{
++  "schema": "c08-owner-extra-historical-resume-report/v1",
++  "status": "IMPLEMENTED_PENDING_ORIGINAL_PI_REVIEW",
++  "base": "e3e8483f81aa3a3a39f6b78c68d9e011c4115496",
++  "owner_decision": "核准兩張各一次窄修",
++  "scope": ["podcast/tools/lib/podcast-web-session.mjs", "podcast/tools/lib/podcast-web-session.test.mjs"],
++  "behavioral_red": {"driver": "original Pi historical-resume.mjs", "exit": 1, "historical_resume_blocked": true},
++  "green": [
++    {"driver": "original Pi historical-resume.mjs", "exit": 0, "historical_resume_blocked": false},
++    {"command": "node --test podcast/tools/lib/podcast-web-session.test.mjs", "exit": 0, "tests": 30, "pass": 30, "fail": 0}
++  ],
++  "preserved_failed_run": {"command": "node --test podcast/tools/lib/podcast-web-session.test.mjs", "exit": 1, "tests": 30, "pass": 29, "fail": 1, "reason": "completed cross-packet status regression corrected from REJECTED_PACKET_MISMATCH to STALE_PACKET"},
++  "non_behavioral_attempt": "GREEN-owned-test-final background attempt ended without streams/exit; retained and not counted",
++  "node": "v22.22.2",
++  "readonly_pins_unchanged": true,
++  "implementation_rounds_used": 1,
++  "further_fixes_authorized": 0,
++  "original_R1_I1_I2_reset": false,
++  "new_models_or_subagents": 0,
++  "network_or_live_calls": 0,
++  "source_adopted": false,
++  "not_verified": ["original Pi follow-up review", "123 author suite", "combined source-freeze suite", "full attack driver", "full CI", "D1-D3", "canonical", "native web", "formal deployment"]
++}
+diff --git a/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/report.md b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/report.md
+new file mode 100644
+index 0000000000000000000000000000000000000000..294fe961c1f79f16d4ac1207604f4701cdc7be5d
+--- /dev/null
++++ b/podcast/review/system-completion-2026-10-23/cloud/C08-owner-extra-historical-resume/report.md
+@@ -0,0 +1,22 @@
++# C08 owner-extra historical reservation resume
++
++**狀態：IMPLEMENTED_PENDING_ORIGINAL_PI_REVIEW。** 本次只改 helper 與其 test；原 R1／I1／I2、舊 REJECT 與負證不變，未宣稱 source 採用、D1–D3、canonical、native web 或 formal 完成。
++
++## 修正
++
++- revision context 現在把當時 writing brief exact bytes 與 research／merge base 一起存入 content-addressed blobs；續接與 derived preflight 從 winner 綁定的 immutable blob 讀 brief，不再要求 podcast root 的 current brief 倒退。
++- 已有同 raw3 digest reservation 時，先按 reservation packet_id 判斷續接；歷史 packet 可在 current packet 換版後完成。未完成 reservation 的 current packet 仍回 `REJECTED_PACKET_MISMATCH`，完成後回 `STALE_PACKET`；新 reservation 仍只接受 current packet。
++- test 以真 child `SIGKILL` 留下 r0，之後追加合法 research、真 build/write/check writing brief 與新 review，再由另一 output 的歷史 packet 完成；並核 winner request、reservation bytes、brief blob、單一 r0、無重買與 current packet 拒絕。
++
++## 實測與證據
++
++- RED historical driver：exit 1；控制成功，晚到合法來源案例 old packet=`STALE_PACKET`、new packet=`REJECTED_PACKET_MISMATCH`、completed=false。完整 streams 在 `RED-historical-resume.*`。
++- GREEN 同一原 Pi historical driver：exit 0；兩案例 old packet 都完成，晚到案例的新 current packet 不混入（完成後 `STALE_PACKET`），readback completed=true。完整 streams 在 `GREEN-historical-resume.*`。
++- helper test 最終 bytes：30/30 pass，exit 0，Node v22.22.2。完整 streams 在 `GREEN-owned-test-final2.*`。
++- `GREEN-owned-test.*` 是第一次修改後的實跑，29/30：舊 B4 對完成 revision 的 cross-packet 狀態預期 `STALE_PACKET`，實際為 `REJECTED_PACKET_MISMATCH`。依舊契約把完成 revision 保持 `STALE_PACKET` 後再跑最終 30/30。
++- `GREEN-owned-test-final.*` 是一次背景啟動嘗試；非互動 shell 結束時沒有留下測試 stream／exit，未計為行為結果，原樣保留說明。`GREEN-owned-test-final2.*` 才是最後完整 run。
++- 六 pins 見 `pins-before.sha256`／`pins-after.sha256`；四 readonly 檔逐 byte 不變。fixture 只有 `/tmp` 自有 git metadata；無 network、provider、credential、ASR、Notion、VM、npm install、full CI、push、merge 或 deploy。
++
++## 限制與交接
++
++這是一次核准實作，等待原 Pi 一次同點複驗；若該複驗 RED，依 owner 決定停止且 0 further fixes。未跑原 123 author suite、source-freeze 合併 suite或完整 attack driver；舊不可變證據不覆寫，也不借其綠燈宣稱本輪結果。
+diff --git a/podcast/tools/lib/podcast-web-session.mjs b/podcast/tools/lib/podcast-web-session.mjs
+index ca143aa00277e631096f1e0a0d22f89ae7be74e9..5235d27862206aeed58080628894a4c6667b8470 100644
+--- a/podcast/tools/lib/podcast-web-session.mjs
++++ b/podcast/tools/lib/podcast-web-session.mjs
+@@ -703,95 +703,96 @@ function loadReservations(root, paths, subject, identity) {
+ 
+ const receiptOf = item => ({ path: item.path, sha256: item.sha256, bytes: item.bytes })
+ const sameReceipt = (a, b) => exactKeys(a, ['path', 'sha256', 'bytes']) && a.path === b?.path && a.sha256 === b?.sha256 && a.bytes === b?.bytes
+ 
+ // 新 reservation 前從真來源（podcast root）讀：research／merge base exact bytes、prior_adopted、writing brief。
+ // 不從待驗 derived 反抄；research 與 brief bytes 必須仍等於 inspect 當下 core 的收據。
+ function captureRevisionContext({ root, core, packetId, subject, identity }) {
+   const researchItem = core.research_stage[0]
+   const research = podcastRegular(root, researchItem.path)
+   if (sha(research) !== researchItem.sha256 || research.length !== researchItem.bytes) fail('SOURCE_GAP_DRIFT', 'research-pack 在 inspect 後變動')
+   const brief = podcastRegular(root, core.writing_brief.path)
+   if (sha(brief) !== core.writing_brief.sha256 || brief.length !== core.writing_brief.bytes) fail('SOURCE_GAP_DRIFT', 'writing brief 在 inspect 後變動')
+   const mergeRelative = `${core.episode}/cowork/review.md`
+   const mergeBase = lexists(path.join(root, mergeRelative)) ? podcastRegular(root, mergeRelative) : null
+   const priorAdopted = Object.fromEntries(PRIOR_ADOPTED_FILES.map(name => {
+     const relative = `${core.episode}/cowork/staged/${name}`
+     return [name, lexists(path.join(root, relative)) ? sha(podcastRegular(root, relative)) : null]
+   }))
+   const document = {
+     schema: WEB_NORMAL_CONTEXT_SCHEMA, subject_id: subject.id, subject_key: subject.key, authority_binding_id: identity.authority_binding_id,
+     packet_id: packetId, core, research: receiptOf(researchItem),
+     merge_base: mergeBase ? { path: mergeRelative, sha256: sha(mergeBase), bytes: mergeBase.length } : { path: mergeRelative, absent: true },
+     prior_adopted: priorAdopted, writing_brief: receiptOf(core.writing_brief),
+   }
+   const bytes = jsonBytes(document)
+-  return { document, bytes, digest: sha(bytes), research, mergeBase }
++  return { document, bytes, digest: sha(bytes), research, mergeBase, writingBrief: brief }
+ }
+ 
+ function writeRevisionContext(paths, context) {
+   const blobs = stagingDir(paths.dir, ['blobs'])
+-  for (const bytes of [context.research, context.mergeBase].filter(Boolean)) writeOnce(path.join(blobs, sha(bytes)), bytes)
++  for (const bytes of [context.research, context.mergeBase, context.writingBrief].filter(Boolean)) writeOnce(path.join(blobs, sha(bytes)), bytes)
+   writeOnce(path.join(stagingDir(paths.dir, ['contexts']), `${context.digest}.json`), context.bytes)
+ }
+ 
+ function readBlob(root, paths, receipt, label) {
+   const file = path.join(paths.dir, 'blobs', receipt.sha256)
+   if (!lexists(file)) fail('LINEAGE_CONTEXT_MISSING_PRESERVED', `blobs/${receipt.sha256} (${label})`)
+   const bytes = readRegularIn(root, file)
+   if (sha(bytes) !== receipt.sha256 || bytes.length !== receipt.bytes) fail('LINEAGE_CONTEXT_INVALID_PRESERVED', `blobs/${receipt.sha256} (${label})`)
+   return bytes
+ }
+ 
+ // context 唯讀驗證：檔名＝digest＝reservation 綁定、exact 序列化、packet core 自證 packet_id、
+ // research／brief 收據等於 core、merge base 與 research 歷史 bytes 重 hash。
+ function loadRevisionContext(root, paths, reservation, subject, identity) {
+   const label = `r${reservation.revision} context ${reservation.context_digest}`
+   const file = path.join(paths.dir, 'contexts', `${reservation.context_digest}.json`)
+   if (!lexists(file)) fail('LINEAGE_CONTEXT_MISSING_PRESERVED', label)
+   const bytes = readRegularIn(root, file)
+   let document
+   try { document = JSON.parse(bytes) } catch { fail('LINEAGE_CONTEXT_INVALID_PRESERVED', label) }
+   const core = document?.core
+   const researchItem = core?.research_stage?.[0]
+   const merge = document?.merge_base
+   const mergePath = `${identity.episode}/cowork/review.md`
+   const mergeOk = merge && (merge.absent === true ? exactKeys(merge, ['path', 'absent']) && merge.path === mergePath
+     : exactKeys(merge, ['path', 'sha256', 'bytes']) && merge.path === mergePath && SHA_RE.test(merge.sha256) && Number.isInteger(merge.bytes))
+   const priorOk = exactKeys(document?.prior_adopted, PRIOR_ADOPTED_FILES) &&
+     PRIOR_ADOPTED_FILES.every(name => document.prior_adopted[name] === null || SHA_RE.test(String(document.prior_adopted[name])))
+   if (sha(bytes) !== reservation.context_digest || !exactKeys(document, CONTEXT_KEYS) || !bytes.equals(jsonBytes(document)) ||
+       document.schema !== WEB_NORMAL_CONTEXT_SCHEMA || document.subject_id !== subject.id || document.subject_key !== subject.key ||
+       document.authority_binding_id !== identity.authority_binding_id || document.packet_id !== reservation.packet_id ||
+       !core || typeof core !== 'object' || webNormalPacketId(core) !== reservation.packet_id ||
+       core.episode !== identity.episode || core.air_date !== identity.air_date || core.slot_type !== identity.slot_type ||
+       !researchItem || !sameReceipt(document.research, researchItem) || !sameReceipt(document.writing_brief, core.writing_brief) ||
+       !mergeOk || !priorOk) fail('LINEAGE_CONTEXT_INVALID_PRESERVED', label)
+   return {
+     document, digest: reservation.context_digest,
+     research: readBlob(root, paths, document.research, 'research'),
+     mergeBase: merge.absent === true ? null : readBlob(root, paths, merge, 'merge_base'),
++    writingBrief: readBlob(root, paths, document.writing_brief, 'writing_brief'),
+   }
+ }
+ 
+ // 唯一 deterministic 生成器：已驗 raw3＋context＋（勝者）reservation → merged／envelope bytes。
+ // 重用原 completeSelfReview 與 mergeReviewMarkdown；主筆四問／anchor／lessons／時間／findings／散文逐字保留，
+ // 只補原契約 metadata（schema／episode／sources、request_id、brief、prior_adopted）。
+ function buildRevisionDerived({ raw, context, reservation }) {
+   const { core } = context.document
+   const research = context.research.toString('utf8')
+   const script = raw['broadcast-script.md'].toString('utf8'), title = raw['title-and-description.md'].toString('utf8')
+   const completed = completeSelfReview({ reviewText: raw['candidate-review.md'].toString('utf8'), episode: core.episode, research, script, title })
+   let merged
+   try {
+     merged = mergeReviewMarkdown({ existing: context.mergeBase ? context.mergeBase.toString('utf8') : '', episode: core.episode,
+       selfReview: completed.selfReview, reviewAppend: completed.reviewAppend,
+       requestId: `web-normal-${reservation.subject_id.slice(0, 12)}-r${reservation.revision}`, observedAt: reservation.observed_at })
+   } catch (error) { fail('SELF_REVIEW_MERGE_REJECTED', error.message) }
+   const envelope = {
+     schema_version: INBOX_SCHEMA_VERSION, request_id: reservation.reserving_request_id, episode: core.episode, air_date: core.air_date,
+     phase: 'writing', brief_sha256: context.document.writing_brief.sha256, prior_adopted: { ...context.document.prior_adopted },
+     files: { 'broadcast-script.md': script, 'title-and-description.md': title },
+     self_review: completed.selfReview, review_append: completed.reviewAppend,
+   }
+   return { completed, research, merged, mergedBytes: Buffer.from(merged, 'utf8'), envelope, envelopeBytes: jsonBytes(envelope) }
+ }
+@@ -908,113 +909,117 @@ function completeRevision({ authorityRoot, paths, reservation, raw, derived, fau
+ }
+ 
+ export function stageWebNormalRaw3({
+   enabled = WEB_NORMAL_ENABLED_BY_DEFAULT, podcastDir, outputRoot, protectedRoots = [], packetId, raw3,
+   parentDigest = null, requestId = null, now = new Date(), mode = 'normal', actor, replay, faults = null, ...overrides
+ }) {
+   if (enabled !== true) return { status: 'DISABLED_BY_DEFAULT', writes: 0 }
+   const stagingRoot = resolveStagingRoot({ outputRoot, podcastDir, protectedRoots })
+   const refused = refuseOverrides(overrides)
+   if (refused) return { ...refused, writes: 0 }
+   const root = fs.realpathSync(path.resolve(podcastDir))
+   const source = inspectWebNormalSource({ podcastDir: root, now, mode, actor, replay })
+   if (source.status !== 'SOURCE_READY') return { ...source, writes: 0 }
+   // 額度 namespace 只有固定 authority；缺 binding 在 packet 讀取、journal、reservation 之前回 WAITING。
+   const authority = resolveLineageAuthority({ podcastDir: root, stagingRoot, protectedRoots })
+   if (authority.status !== 'AUTHORITY_BOUND') return authority
+   const { core } = source
+   const subject = normalSubject({ episode: core.episode, airDate: core.air_date, slotType: core.slot_type })
+   const identity = { episode: core.episode, air_date: core.air_date, slot_type: core.slot_type, authority_binding_id: authority.binding_id }
+   const reject = (status, errors) => ({ status, subject_id: subject.id, authority_root: authority.root, errors: [].concat(errors), budget_consumed: false,
+     native: { ...NATIVE_DEPENDENCIES }, claims: { ...CLAIMS } })
+   // 1. packet 必須是本 output root 內、與現行來源同版的那一份；舊包不消耗額度。packet 只是副本。
+   let packet
+   try { packet = readWebNormalPacket({ stagingRoot, episode: core.episode, packetId }) }
+   catch (error) { if (!(error instanceof WebSessionError)) throw error; return reject(error.code, error.message) }
+-  if (packetId !== webNormalPacketId(core)) return reject('STALE_PACKET', `packet ${packetId} 不是現行來源版本 ${webNormalPacketId(core)}`)
+   // 2. raw3 形狀與自審完整性；任何錯誤都在 reservation 之前，不能鑄額度。
+   let raw, completed
+   const researchBytes = podcastRegular(root, core.research_stage[0].path)
+   if (sha(researchBytes) !== core.research_stage[0].sha256) return reject('SOURCE_GAP_DRIFT', 'research-pack 在 inspect 後變動')
+   const research = researchBytes.toString('utf8')
+   try {
+     raw = normalizeRaw3(raw3)
+     completed = completeSelfReview({ reviewText: raw['candidate-review.md'].toString('utf8'), episode: core.episode, research,
+       script: raw['broadcast-script.md'].toString('utf8'), title: raw['title-and-description.md'].toString('utf8') })
+   } catch (error) { if (!(error instanceof WebSessionError)) throw error; return reject(error.code, error.message) }
+   if (Object.hasOwn(completed.selfReview, 'voice_revision')) {
+     return reject('GAP_VOICE_REVISION_UNSUPPORTED', 'voice-only revision 需在同集 cowork/ 內比對原稿；staging 不寫 podcast root')
+   }
+   const digest = raw3Digest(raw)
+   const paths = lineagePaths(authority.root, subject, core.episode, false)
+   const validate = () => validateLineage(authority.root, paths, subject, identity)
+   let state
+   try { state = validate() }
+   catch (error) { if (!(error instanceof WebSessionError)) throw error; return reject(error.code, error.message) }
+   // v1 lineage 沒有可認證的歷史 context：保留原 cap／bytes，不 NOOP、不續接、不再 reserve。
+   if (state.legacy) return reject(LEGACY_CONTEXT_UNAVAILABLE, 'v1 reservation／subject 沒有 revision context；不遷移、不改寫、不再 reserve')
+   const { reservations } = state
+   const noopResult = (current, revision) => {
+     appendJournal(paths.dir, { event: 'NOOP_SAME_INTENT', revision, raw3_digest: digest, request_id: requestId })
+     return { status: 'NOOP_SAME_INTENT', subject_id: subject.id, authority_root: authority.root, revision, raw3_digest: digest,
+       budget_consumed: false, receipt: current.receipts[revision], native: { ...NATIVE_DEPENDENCIES }, claims: { ...CLAIMS } }
+   }
+   // 3. 同一 logical intent（同 bytes）不論 request ID 都是同一 revision；但 parent 仍須 exact（r0=null、r1=r0），
+   //    錯／null／舊 parent 即使 bytes 相同也拒絕，不以 NOOP 或續接繞過 CAS。
+   const sameIndex = reservations.findIndex(item => item?.raw3_digest === digest)
+   let reservation = sameIndex >= 0 ? reservations[sameIndex] : null
+   let target
+   if (reservation) {
+     target = reservation.revision
+     const expectedParent = target === 0 ? null : reservations[0].raw3_digest
+     if (parentDigest !== expectedParent) {
+       return reject(target === 0 || parentDigest === null ? 'REJECTED_WRONG_PARENT' : 'REJECTED_STALE_PARENT',
+         `同一原件 r${target} 的 parent 必須 exact 為 ${expectedParent}；同 bytes 重送不略過 CAS`)
+     }
+-    if (reservation.packet_id !== packetId) return reject('REJECTED_PACKET_MISMATCH', '同一原件已綁另一 packet；不重綁')
++    if (reservation.packet_id !== packetId) {
++      return reject(state.completed[target] ? 'STALE_PACKET' : 'REJECTED_PACKET_MISMATCH', '同一原件已綁另一 packet；不重綁')
++    }
+     if (state.completed[target]) return noopResult(state, target)
+   } else if (!reservations[0]) {
++    if (packetId !== webNormalPacketId(core)) return reject('STALE_PACKET', `packet ${packetId} 不是現行來源版本 ${webNormalPacketId(core)}`)
+     if (parentDigest !== null) return reject('REJECTED_WRONG_PARENT', 'r0 不得帶 parent')
+     target = 0
+   } else if (!reservations[1]) {
+     if (!state.completed[0]) return reject('RESERVATION_INCOMPLETE_RESUME_REQUIRED', 'r0 reservation 未完成；以同一 r0 原件續接，不能改送新內容')
+     if (parentDigest !== reservations[0].raw3_digest) return reject(parentDigest === null ? 'REJECTED_WRONG_PARENT' : 'REJECTED_STALE_PARENT', `r1 parent 必須 exact 等於 r0 ${reservations[0].raw3_digest}`)
+     target = 1
+   } else return reject('REJECTED_REVISION_CAP', 'normal lineage 已用 r0＋r1；r2 拒絕，新 ID／session／packet／content／output root 不重設')
++  if (!reservation && packetId !== webNormalPacketId(core)) {
++    return reject('STALE_PACKET', `packet ${packetId} 不是現行來源版本 ${webNormalPacketId(core)}`)
++  }
+   // 4. context：續接既有 reservation 只用它自己保存的 context；新 reservation 才從現行真來源擷取。
+   let context = reservation ? state.contexts[target] : null
+   if (!context) {
+     try { context = captureRevisionContext({ root, core, packetId, subject, identity }) }
+     catch (error) { if (!(error instanceof WebSessionError)) throw error; return reject(error.code, error.message) }
+   }
+   const draft = reservation ?? { subject_id: subject.id, revision: target, observed_at: now.toISOString(), reserving_request_id: requestId }
+   let derived
+   try { derived = buildRevisionDerived({ raw, context, reservation: draft }) }
+   catch (error) { if (!(error instanceof WebSessionError)) throw error; return reject(error.code, error.message) }
+   // 真 consumer preflight：context 綁定的 writing brief、research 歷史 bytes、合併後 review 走 checkStagedContent。
+-  const briefBytes = podcastRegular(root, context.document.writing_brief.path)
+-  if (sha(briefBytes) !== context.document.writing_brief.sha256) return reject('SOURCE_GAP_DRIFT', 'writing brief 與 revision context 不同版')
++  const briefBytes = context.writingBrief
+   const preflight = checkStagedContent({ root, brief: JSON.parse(briefBytes), phase: 'writing', research: derived.research,
+     script: raw['broadcast-script.md'].toString('utf8'), title: raw['title-and-description.md'].toString('utf8'), reviewText: derived.merged, now })
+   if (preflight.errors.length) {
+     appendJournal(lineagePaths(authority.root, subject, core.episode).dir, { event: 'PREFLIGHT_REJECTED', raw3_digest: digest, request_id: requestId, errors: preflight.errors.slice(0, 20) })
+     return reject('REJECTED_PREFLIGHT', preflight.errors)
+   }
+   // 5. context（content-addressed write-once）→ reservation：authority 內 O_EXCL 唯一贏家；
+   //    輸家同 bytes 視為同一 intent，不同 bytes 拒絕且不覆寫。
+   lineagePaths(authority.root, subject, core.episode)
+   writeSubject(paths, subject, identity)
+   let noop = Boolean(reservation)
+   if (!reservation) {
+     try { writeRevisionContext(paths, context) }
+     catch (error) { if (!(error instanceof WebSessionError)) throw error; return reject(error.code, error.message) }
+     const candidate = {
+       schema: WEB_NORMAL_LINEAGE_SCHEMA, subject_id: subject.id, subject_key: subject.key, authority_binding_id: authority.binding_id,
+       revision: target, parent_digest: target === 0 ? null : reservations[0].raw3_digest, raw3_digest: digest,
+       raw3: RAW3_FILES.map(name => ({ name, sha256: sha(raw[name]), bytes: raw[name].length })),
+       packet_id: packetId, context_digest: context.digest, observed_at: draft.observed_at, reserving_request_id: requestId,
+     }
+     faults?.('before-reserve')
+     try {
+       // 'existing' = 同一呼叫者以逐位元相同的 reservation 重放：仍是同一 intent，不另計額度。
+       noop = writeOnce(path.join(paths.reservations, `r${target}.json`), jsonBytes(candidate)) === 'existing'
+     }
+diff --git a/podcast/tools/lib/podcast-web-session.test.mjs b/podcast/tools/lib/podcast-web-session.test.mjs
+index c29a469d22fa77c7296e2d47b6d69511043d2453..62c496cd64bfc1a510dd77c586dd831e9082df33 100644
+--- a/podcast/tools/lib/podcast-web-session.test.mjs
++++ b/podcast/tools/lib/podcast-web-session.test.mjs
+@@ -2079,67 +2079,80 @@ it('B3 勝者續接：同 bytes 輸家以勝者 reservation 的時間／request
+     fs.writeFileSync(reviewFile, '# EP58 研究與寫稿協作紀錄\n\n勝者當時的 review 基底。\n')
+     try { run.submit(id, raw, { requestId: 'b3-winner', now: winnerNow, faults: point => { if (point === 'reserved') throw Error('WINNER_CRASH') } }) }
+     catch (error) { inner = error.message }
+   } })
+   assert.match(inner, /WINNER_CRASH/u)
+   assert.equal(outer.status, 'CANDIDATE_STAGED_FOR_REVIEW', JSON.stringify(outer)); assert.equal(outer.resumed, true); assert.equal(outer.budget_consumed, false)
+   const dir = lineageDir(authority, f)
+   const reservation = JSON.parse(fs.readFileSync(path.join(dir, 'reservations/r0.json'), 'utf8'))
+   assert.equal(reservation.reserving_request_id, 'b3-winner'); assert.equal(reservation.observed_at, winnerNow.toISOString())
+   const envelope = JSON.parse(fs.readFileSync(path.join(dir, 'revisions/r0/derived/envelope.json'), 'utf8'))
+   assert.equal(envelope.request_id, 'b3-winner', '不沿用輸家 request')
+   const merged = fs.readFileSync(path.join(dir, 'revisions/r0/derived/review.merged.md'), 'utf8')
+   assert.ok(merged.includes(winnerNow.toISOString()), '不沿用輸家 observed_at')
+   assert.ok(merged.includes('勝者當時的 review 基底。'), '用勝者 context 的 merge base，不是輸家擷取的版本')
+   assert.equal(outer.context_digest, reservation.context_digest)
+   assert.equal(fs.readdirSync(path.join(dir, 'contexts')).length, 2, '輸家 orphan context 保留、不被引用')
+   assert.equal(readbackStatus(f), 'LINEAGE_READ')
+   // 勝者完成後再送同 bytes：第二 NOOP 仍經同一驗證器。
+   assert.equal(run.submit(id, raw, { requestId: 'b3-after' }).status, 'NOOP_SAME_INTENT')
+ 
+   // SIGKILL-after-reservation：child 被殺於 reservation 後，另一 output 以不同 now 續接，仍用 child 的時間／context。
+   const g = genuineEpisode(t, 'wed')
+   const gAuthority = provisionAuthority(t, g)
+   const out = stagingRoot(t)
+   const { packet_id: gid } = stage(g, out).exportPacket()
++  const resumeOut = stagingRoot(t)
++  assert.equal(stage(g, resumeOut).exportPacket().packet_id, gid, '續接 output 先保留同一歷史 packet')
+   const scratch = stagingRoot(t, 'c08-b3-kill-')
+   const driver = path.join(scratch, 'kill.mjs')
+   fs.writeFileSync(driver, `import { stageWebNormalRaw3 } from ${JSON.stringify(path.join(import.meta.dirname, 'podcast-web-session.mjs'))}
+ const args = JSON.parse(process.argv[2])
+ stageWebNormalRaw3({ ...args, enabled: true, now: new Date(args.now), faults: at => { if (at === 'reserved') process.kill(process.pid, 'SIGKILL') } })
+ `)
+   const killedNow = new Date(g.now.getTime() - 1_800_000).toISOString()
+   const killed = spawnSync(process.execPath, [driver, JSON.stringify({ podcastDir: g.root, outputRoot: out, packetId: gid, raw3: authorRaw3(g), now: killedNow, requestId: 'b3-killed' })], { encoding: 'utf8' })
+   assert.equal(killed.signal, 'SIGKILL', killed.stderr)
+   const gDir = lineageDir(gAuthority, g)
+   const before = fs.readFileSync(path.join(gDir, 'reservations/r0.json'))
+-  const resumer = stage(g, stagingRoot(t))
+-  assert.equal(resumer.exportPacket().packet_id, gid)
++  const historicalContext = JSON.parse(fs.readFileSync(path.join(gDir, 'contexts', `${JSON.parse(before).context_digest}.json`), 'utf8'))
++  const historicalBrief = fs.readFileSync(path.join(gDir, 'blobs', historicalContext.writing_brief.sha256))
++  fs.appendFileSync(path.join(g.root, 'ep58/cowork/staged/research-pack.md'), '\n晚到合法研究，不得污染歷史 revision。\n')
++  const rebuiltBrief = buildCoworkBrief({ podcastDir: g.root, episodeArg: g.ep, phase: 'writing' })
++  writeCoworkBrief({ podcastDir: g.root, brief: rebuiltBrief })
++  assert.equal(checkCoworkBrief({ podcastDir: g.root, episodeArg: g.ep, phase: 'writing' }).ok, true)
++  fs.writeFileSync(path.join(g.root, 'ep58/cowork/review.md'), '# 晚到 review，不是 winner merge base\n')
++  const resumer = stage(g, resumeOut)
++  const newPacket = resumer.exportPacket()
++  assert.notEqual(newPacket.packet_id, gid)
++  assert.equal(resumer.submit(newPacket.packet_id, authorRaw3(g), { requestId: 'b3-current-packet-before-resume' }).status, 'REJECTED_PACKET_MISMATCH')
+   assert.equal(resumer.submit(gid, authorRaw3(g, { scriptSuffix: '\n不能重買。' })).status, 'RESERVATION_INCOMPLETE_RESUME_REQUIRED')
+   const resumed = resumer.submit(gid, authorRaw3(g), { requestId: 'b3-resumer' })
+   assert.equal(resumed.status, 'CANDIDATE_STAGED_FOR_REVIEW'); assert.equal(resumed.resumed, true); assert.equal(resumed.budget_consumed, false)
++  assert.equal(resumer.submit(newPacket.packet_id, authorRaw3(g), { requestId: 'b3-current-packet' }).status, 'STALE_PACKET')
+   assert.ok(fs.readFileSync(path.join(gDir, 'reservations/r0.json')).equals(before))
++  assert.ok(fs.readFileSync(path.join(gDir, 'blobs', historicalContext.writing_brief.sha256)).equals(historicalBrief))
+   const gEnvelope = JSON.parse(fs.readFileSync(path.join(gDir, 'revisions/r0/derived/envelope.json'), 'utf8'))
+   assert.equal(gEnvelope.request_id, 'b3-killed')
+   assert.ok(fs.readFileSync(path.join(gDir, 'revisions/r0/derived/review.merged.md'), 'utf8').includes(killedNow))
+   assert.deepEqual(reservationFiles(gAuthority, g), ['r0.json'])
+   assert.equal(readbackStatus(g), 'LINEAGE_READ')
+   console.log(`C08_B3_WINNER_RESUME_PASS ${JSON.stringify({ outer: outer.status, inner, killed: killed.signal, resumed: resumed.status, request: gEnvelope.request_id })}`)
+ })
+ 
+ it('B3 legacy v1：無可認證 context 的 v1 reservation 回 LEGACY_REVISION_CONTEXT_UNAVAILABLE，保留原 cap／bytes，不再 reserve／NOOP／LINEAGE_READ', t => {
+   const f = genuineEpisode(t, 'wed')
+   const authority = provisionAuthority(t, f)
+   const run = stage(f, stagingRoot(t))
+   const { packet_id: id } = run.exportPacket()
+   // LOCAL SYNTHETIC v1 形狀原件（R1 前 schema，無 context_digest）；只證明「不認證、不遷移」，不宣稱可驗。
+   const subject = normalSubject({ episode: f.ep, airDate: f.entry.air_date, slotType: f.slot })
+   const dir = lineageDir(authority, f)
+   fs.mkdirSync(path.join(dir, 'reservations'), { recursive: true })
+   const raw = authorRaw3(f)
+   const meta = RAW3_FILES.map(name => ({ name, sha256: sha(Buffer.from(raw[name], 'utf8')), bytes: Buffer.byteLength(raw[name]) }))
+   const legacy = { schema: 'podcast-web-normal-staging/v1', subject_id: subject.id, subject_key: subject.key, authority_binding_id: '0'.repeat(64), revision: 0,
+     parent_digest: null, raw3_digest: sha(Buffer.from(JSON.stringify(meta.map(item => [item.name, item.sha256, item.bytes])), 'utf8')), raw3: meta,
+     packet_id: id, observed_at: f.now.toISOString(), reserving_request_id: 'legacy-v1' }
+   fs.writeFileSync(path.join(dir, 'reservations/r0.json'), `${JSON.stringify(legacy, null, 2)}\n`)
+   const before = treeHash(authority)
+   const statuses = {

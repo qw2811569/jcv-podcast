@@ -1,0 +1,7 @@
+B1_MATERIAL_RED Error: PRIOR_DEBT_BLOCKED generated projection semantic drift
+    at fail (file:///workspace/jcv-podcast/podcast/tools/prepare-prior-debt.mjs:13:33)
+    at readBoundPriorDebt (file:///workspace/jcv-podcast/podcast/tools/prepare-prior-debt.mjs:195:59)
+    at file:///workspace/jcv-podcast/podcast/review/system-completion-2026-10-23/cloud/C06-owner-extra-narrow/red-b1-driver.mjs:66:18
+    at ModuleJob.run (node:internal/modules/esm/module_job:343:25)
+    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:665:26)
+    at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
