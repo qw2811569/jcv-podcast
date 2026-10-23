@@ -1,0 +1,911 @@
+{
+  "version": "research-news/v1",
+  "url_normalization_policy": "remove_fragment_and_explicit_tracking_params/v1",
+  "event_hint_policy": "heuristic_exact_normalized_title_same_publication_day/v1",
+  "episode": "ep66",
+  "as_of_date": "2026-10-23",
+  "as_of_date_label": "2026-10-23(Fri)",
+  "retrieved_at": "2026-10-23T13:20:40.593Z",
+  "retrieved_at_label": "2026-10-23(Fri)",
+  "retro_collected": false,
+  "request_fingerprint": "74b89bbf374308ff220b1234eb56807ff72562116340ed7f6530ed7805ae755b",
+  "selection_context": null,
+  "stock_ids": [],
+  "coverage": [
+    {
+      "source_url": "https://feeds.feedburner.com/rsscna/finance",
+      "publisher": "中央社",
+      "status": "ok",
+      "attempts": 1,
+      "raw_item_count": 20,
+      "kept_count": 20,
+      "excluded_future_count": 0,
+      "excluded_postretrieval_count": 0,
+      "excluded_stale_count": 0,
+      "excluded_unsafe_link_count": 0,
+      "quarantined_unknown_date_count": 0,
+      "all_quarantined": false
+    }
+  ],
+  "articles": [
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "115年非典工作者占比14年新低 有子女婦女勞參率逼近8成",
+      "description": "（中央社記者潘姿羽台北23日電）主計總處今天公布最新人力運用調查統計，結果顯示，115年5月非典型（部分時間、臨時性或人力派遣）工作者計79.3萬人，占全體就業人數6.82%，為102年以來最低水準。另外，主計總處也指出，政策支持托育之下，有子女婦女勞動力參與率已接近8成，創波段新高。",
+      "publication_date_raw": "Fri, 23 Oct 2026 19:52:35 +0800",
+      "publication_date_iso": "2026-10-23T11:52:35.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202610230225.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+        "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+        "bytes": 13993
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610230225.aspx",
+      "article_id": "article_3a5c4532c78cea68",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "115年非典工作者占比14年新低 有子女婦女勞參率逼近8成",
+          "description": "（中央社記者潘姿羽台北23日電）主計總處今天公布最新人力運用調查統計，結果顯示，115年5月非典型（部分時間、臨時性或人力派遣）工作者計79.3萬人，占全體就業人數6.82%，為102年以來最低水準。另外，主計總處也指出，政策支持托育之下，有子女婦女勞動力參與率已接近8成，創波段新高。",
+          "publication_date_raw": "Fri, 23 Oct 2026 19:52:35 +0800",
+          "publication_date_iso": "2026-10-23T11:52:35.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/afe/202610230225.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+            "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+            "bytes": 13993
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610230225.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "出國熱潮帶動 民眾前9月網路投保保費收入年增近2成",
+      "description": "（中央社記者蘇思云台北23日電）金管會公布2026年前9月網路投保情形，產險業與壽險業前9月網路投保件數合計833.5萬件，年成長17.79%，保費收入新台幣54.36億元，年增18.17%。金管會表示，最主要是民眾出國旅遊增加，帶動旅平險、旅行不便險網路投保較去年同期增加。",
+      "publication_date_raw": "Fri, 23 Oct 2026 19:03:22 +0800",
+      "publication_date_iso": "2026-10-23T11:03:22.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202610230219.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+        "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+        "bytes": 13993
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610230219.aspx",
+      "article_id": "article_099f04b3a910d7f4",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "出國熱潮帶動 民眾前9月網路投保保費收入年增近2成",
+          "description": "（中央社記者蘇思云台北23日電）金管會公布2026年前9月網路投保情形，產險業與壽險業前9月網路投保件數合計833.5萬件，年成長17.79%，保費收入新台幣54.36億元，年增18.17%。金管會表示，最主要是民眾出國旅遊增加，帶動旅平險、旅行不便險網路投保較去年同期增加。",
+          "publication_date_raw": "Fri, 23 Oct 2026 19:03:22 +0800",
+          "publication_date_iso": "2026-10-23T11:03:22.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/afe/202610230219.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+            "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+            "bytes": 13993
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610230219.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "回應美國川普政府要求 日本研議擴大防衛費計算範圍",
+      "description": "（中央社東京23日綜合外電報導）為因應2027年度以後增加防衛費的需求，日本政府正研議擴大防衛費的計算範圍，將更多項目納入。此舉是為了顧及美國川普（Donald Trump）政府要求大幅提高防衛費的立場。",
+      "publication_date_raw": "Fri, 23 Oct 2026 19:00:17 +0800",
+      "publication_date_iso": "2026-10-23T11:00:17.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/aopl/202610230217.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+        "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+        "bytes": 13993
+      },
+      "canonical_url": "https://www.cna.com.tw/news/aopl/202610230217.aspx",
+      "article_id": "article_4aa2d337988f75f9",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "回應美國川普政府要求 日本研議擴大防衛費計算範圍",
+          "description": "（中央社東京23日綜合外電報導）為因應2027年度以後增加防衛費的需求，日本政府正研議擴大防衛費的計算範圍，將更多項目納入。此舉是為了顧及美國川普（Donald Trump）政府要求大幅提高防衛費的立場。",
+          "publication_date_raw": "Fri, 23 Oct 2026 19:00:17 +0800",
+          "publication_date_iso": "2026-10-23T11:00:17.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/aopl/202610230217.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+            "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+            "bytes": 13993
+          },
+          "canonical_url": "https://www.cna.com.tw/news/aopl/202610230217.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "9月汽機車零售回溫年增20.3% 經部預估後市溫和成長",
+      "description": "（中央社記者曾筠庭台北23日電）經濟部統計處今天公布9月批發、零售及餐飲業營業額統計，其中汽機車零售業因車市買氣回溫，年增20.3%，創歷年同月新高。經濟部統計處副處長陳玉芳表示，除部分進口車交車數增加，國內車商也有新車款上市，加上業者持續推出促銷方案，預估接下來車市零售可望呈現溫和成長態勢。",
+      "publication_date_raw": "Fri, 23 Oct 2026 18:48:10 +0800",
+      "publication_date_iso": "2026-10-23T10:48:10.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202610230213.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+        "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+        "bytes": 13993
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610230213.aspx",
+      "article_id": "article_9b2940517cde824a",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "9月汽機車零售回溫年增20.3% 經部預估後市溫和成長",
+          "description": "（中央社記者曾筠庭台北23日電）經濟部統計處今天公布9月批發、零售及餐飲業營業額統計，其中汽機車零售業因車市買氣回溫，年增20.3%，創歷年同月新高。經濟部統計處副處長陳玉芳表示，除部分進口車交車數增加，國內車商也有新車款上市，加上業者持續推出促銷方案，預估接下來車市零售可望呈現溫和成長態勢。",
+          "publication_date_raw": "Fri, 23 Oct 2026 18:48:10 +0800",
+          "publication_date_iso": "2026-10-23T10:48:10.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/afe/202610230213.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+            "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+            "bytes": 13993
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610230213.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "9月製造業生產低於預期 經部：伺服器產品組合變動影響",
+      "description": "（中央社記者曾筠庭台北23日電）經濟部原先預估，9月製造業生產指數介於146.03至150.03，但今天公布9月製造業生產指數143.31，表現低於預期。經濟部統計處副處長陳玉芳表示，主因9月電腦、電子產品及光學製品業生產呈現月減，其中伺服器受到廠商產品組合變動影響。",
+      "publication_date_raw": "Fri, 23 Oct 2026 18:18:51 +0800",
+      "publication_date_iso": "2026-10-23T10:18:51.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202610230204.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+        "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+        "bytes": 13993
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610230204.aspx",
+      "article_id": "article_b823ffb94e6be750",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "9月製造業生產低於預期 經部：伺服器產品組合變動影響",
+          "description": "（中央社記者曾筠庭台北23日電）經濟部原先預估，9月製造業生產指數介於146.03至150.03，但今天公布9月製造業生產指數143.31，表現低於預期。經濟部統計處副處長陳玉芳表示，主因9月電腦、電子產品及光學製品業生產呈現月減，其中伺服器受到廠商產品組合變動影響。",
+          "publication_date_raw": "Fri, 23 Oct 2026 18:18:51 +0800",
+          "publication_date_iso": "2026-10-23T10:18:51.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/afe/202610230204.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+            "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+            "bytes": 13993
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610230204.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "玉晶光引資3M股價逆勢 自結9月每股盈餘3.85元",
+      "description": "（中央社記者潘姿羽台北23日電）玉晶光近日宣布與全球科技創新巨擘3M集團達成戰略合作，3M參與認購私募股權，激勵玉晶光股價強漲，達公布注意交易資訊標準。玉晶光今天公告自結9月歸屬母公司淨利新台幣4.34億元，年減15%，每股盈餘3.85元。",
+      "publication_date_raw": "Fri, 23 Oct 2026 18:06:38 +0800",
+      "publication_date_iso": "2026-10-23T10:06:38.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202610230198.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+        "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+        "bytes": 13993
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610230198.aspx",
+      "article_id": "article_9f72739907b84e03",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "玉晶光引資3M股價逆勢 自結9月每股盈餘3.85元",
+          "description": "（中央社記者潘姿羽台北23日電）玉晶光近日宣布與全球科技創新巨擘3M集團達成戰略合作，3M參與認購私募股權，激勵玉晶光股價強漲，達公布注意交易資訊標準。玉晶光今天公告自結9月歸屬母公司淨利新台幣4.34億元，年減15%，每股盈餘3.85元。",
+          "publication_date_raw": "Fri, 23 Oct 2026 18:06:38 +0800",
+          "publication_date_iso": "2026-10-23T10:06:38.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/afe/202610230198.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+            "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+            "bytes": 13993
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610230198.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "颱風薔琵全台逾10萬戶曾停電 2.5萬戶仍待復電",
+      "description": "（中央社記者梁家柔台北23日電）颱風薔琵來襲，根據台電最新統計，截至今天下午4時，全台曾停電戶數10萬2419戶，其中7萬7181戶已修復，復電逾7成5；目前尚有2萬5238戶未復電，以彰化縣戶數最多。",
+      "publication_date_raw": "Fri, 23 Oct 2026 17:52:31 +0800",
+      "publication_date_iso": "2026-10-23T09:52:31.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/ahel/202610230195.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+        "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+        "bytes": 13993
+      },
+      "canonical_url": "https://www.cna.com.tw/news/ahel/202610230195.aspx",
+      "article_id": "article_e874a6fa1585e74a",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "颱風薔琵全台逾10萬戶曾停電 2.5萬戶仍待復電",
+          "description": "（中央社記者梁家柔台北23日電）颱風薔琵來襲，根據台電最新統計，截至今天下午4時，全台曾停電戶數10萬2419戶，其中7萬7181戶已修復，復電逾7成5；目前尚有2萬5238戶未復電，以彰化縣戶數最多。",
+          "publication_date_raw": "Fri, 23 Oct 2026 17:52:31 +0800",
+          "publication_date_iso": "2026-10-23T09:52:31.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/ahel/202610230195.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+            "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+            "bytes": 13993
+          },
+          "canonical_url": "https://www.cna.com.tw/news/ahel/202610230195.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "歐元區10月PMI降至51.9 企業活動成長放緩",
+      "description": "（中央社布魯塞爾23日綜合外電報導）根據今天公布的標普全球（S&P Global）歐元區綜合採購經理人指數（PMI），歐元區10月份企業活動仍呈現成長，但成長速度較前一個月放慢。",
+      "publication_date_raw": "Fri, 23 Oct 2026 17:39:24 +0800",
+      "publication_date_iso": "2026-10-23T09:39:24.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/aopl/202610230192.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+        "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+        "bytes": 13993
+      },
+      "canonical_url": "https://www.cna.com.tw/news/aopl/202610230192.aspx",
+      "article_id": "article_90573fe30ac8d0c8",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "歐元區10月PMI降至51.9 企業活動成長放緩",
+          "description": "（中央社布魯塞爾23日綜合外電報導）根據今天公布的標普全球（S&P Global）歐元區綜合採購經理人指數（PMI），歐元區10月份企業活動仍呈現成長，但成長速度較前一個月放慢。",
+          "publication_date_raw": "Fri, 23 Oct 2026 17:39:24 +0800",
+          "publication_date_iso": "2026-10-23T09:39:24.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/aopl/202610230192.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+            "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+            "bytes": 13993
+          },
+          "canonical_url": "https://www.cna.com.tw/news/aopl/202610230192.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "雅特力第4季營收估季減30%至35% 今年增逾1倍",
+      "description": "（中央社記者張建中新竹23日電）微控制器（MCU）廠雅特力-KY董事長王國雍今天表示，因客戶訂單加速於第3季出貨影響，第4季出貨減少，季營收將季減30%至35%，不過，2026年總營收將成長超過1倍，2027年營收可望再成長2位數。",
+      "publication_date_raw": "Fri, 23 Oct 2026 16:49:29 +0800",
+      "publication_date_iso": "2026-10-23T08:49:29.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202610230167.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+        "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+        "bytes": 13993
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610230167.aspx",
+      "article_id": "article_e81ce8d8e3edf1b5",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "雅特力第4季營收估季減30%至35% 今年增逾1倍",
+          "description": "（中央社記者張建中新竹23日電）微控制器（MCU）廠雅特力-KY董事長王國雍今天表示，因客戶訂單加速於第3季出貨影響，第4季出貨減少，季營收將季減30%至35%，不過，2026年總營收將成長超過1倍，2027年營收可望再成長2位數。",
+          "publication_date_raw": "Fri, 23 Oct 2026 16:49:29 +0800",
+          "publication_date_iso": "2026-10-23T08:49:29.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/afe/202610230167.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+            "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+            "bytes": 13993
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610230167.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "亞股收盤互有漲跌 科技股收復早盤部分失土",
+      "description": "（中央社香港23日綜合外電報導）亞洲股市今天收盤互有漲跌，科技股在歷經艱困的一週後，受逢低買盤帶動，成功收復早盤部分失土。與此同時，市場普遍瀰漫謹慎氣氛，傳統避險資產表現受惠。",
+      "publication_date_raw": "Fri, 23 Oct 2026 16:47:27 +0800",
+      "publication_date_iso": "2026-10-23T08:47:27.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202610230166.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+        "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+        "bytes": 13993
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610230166.aspx",
+      "article_id": "article_0fab0e3fd8eeef0a",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "亞股收盤互有漲跌 科技股收復早盤部分失土",
+          "description": "（中央社香港23日綜合外電報導）亞洲股市今天收盤互有漲跌，科技股在歷經艱困的一週後，受逢低買盤帶動，成功收復早盤部分失土。與此同時，市場普遍瀰漫謹慎氣氛，傳統避險資產表現受惠。",
+          "publication_date_raw": "Fri, 23 Oct 2026 16:47:27 +0800",
+          "publication_date_iso": "2026-10-23T08:47:27.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/afe/202610230166.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+            "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+            "bytes": 13993
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610230166.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "立陶宛台商會首辦商貿論壇 聚焦市場拓展與金融支持",
+      "description": "（中央社記者游堯茹維爾紐斯23日專電）立陶宛台灣商會聯合會21日在維爾紐斯舉行「台立商業與貿易論壇」，聚焦雙邊市場拓展與貿易融資討論。台商會會長葉緯表示，台立雙方已有良好的合作基礎，接下來應將民間友好關係轉化為實質貿易成果。",
+      "publication_date_raw": "Fri, 23 Oct 2026 16:46:25 +0800",
+      "publication_date_iso": "2026-10-23T08:46:25.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/aopl/202610230165.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+        "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+        "bytes": 13993
+      },
+      "canonical_url": "https://www.cna.com.tw/news/aopl/202610230165.aspx",
+      "article_id": "article_2486ca7f4b46fc3a",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "立陶宛台商會首辦商貿論壇 聚焦市場拓展與金融支持",
+          "description": "（中央社記者游堯茹維爾紐斯23日專電）立陶宛台灣商會聯合會21日在維爾紐斯舉行「台立商業與貿易論壇」，聚焦雙邊市場拓展與貿易融資討論。台商會會長葉緯表示，台立雙方已有良好的合作基礎，接下來應將民間友好關係轉化為實質貿易成果。",
+          "publication_date_raw": "Fri, 23 Oct 2026 16:46:25 +0800",
+          "publication_date_iso": "2026-10-23T08:46:25.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/aopl/202610230165.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+            "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+            "bytes": 13993
+          },
+          "canonical_url": "https://www.cna.com.tw/news/aopl/202610230165.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "畢業生投入職場 9月失業率3.36%創26年同月最低",
+      "description": "（中央社記者潘姿羽台北23日電）畢業生尋職潮告一段落，主計總處今天公布9月失業率為3.36%，終止連續3個月走揚，較8月下滑0.05個百分點，並創下26年同月最低水準；經季節調整後的失業率則為3.33%，微增0.01個百分點。",
+      "publication_date_raw": "Fri, 23 Oct 2026 16:35:16 +0800",
+      "publication_date_iso": "2026-10-23T08:35:16.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202610230161.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+        "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+        "bytes": 13993
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610230161.aspx",
+      "article_id": "article_38da5761ec3acb53",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "畢業生投入職場 9月失業率3.36%創26年同月最低",
+          "description": "（中央社記者潘姿羽台北23日電）畢業生尋職潮告一段落，主計總處今天公布9月失業率為3.36%，終止連續3個月走揚，較8月下滑0.05個百分點，並創下26年同月最低水準；經季節調整後的失業率則為3.33%，微增0.01個百分點。",
+          "publication_date_raw": "Fri, 23 Oct 2026 16:35:16 +0800",
+          "publication_date_iso": "2026-10-23T08:35:16.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/afe/202610230161.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+            "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+            "bytes": 13993
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610230161.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "美光桃園工會堅持分潤制 協商因颱風延至27日",
+      "description": "（中央社記者張建中新竹23日電）台灣美光晶圓工會（桃園工會）今天公布會員對於美光（Micron）提出方案投票的統計結果，共有1633名會員反對公司提出的方案，占全體會員近7成，占絕對多數，將持續堅持分潤制訴求。",
+      "publication_date_raw": "Fri, 23 Oct 2026 16:28:09 +0800",
+      "publication_date_iso": "2026-10-23T08:28:09.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202610230158.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+        "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+        "bytes": 13993
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610230158.aspx",
+      "article_id": "article_58fc96fa93d800a3",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "美光桃園工會堅持分潤制 協商因颱風延至27日",
+          "description": "（中央社記者張建中新竹23日電）台灣美光晶圓工會（桃園工會）今天公布會員對於美光（Micron）提出方案投票的統計結果，共有1633名會員反對公司提出的方案，占全體會員近7成，占絕對多數，將持續堅持分潤制訴求。",
+          "publication_date_raw": "Fri, 23 Oct 2026 16:28:09 +0800",
+          "publication_date_iso": "2026-10-23T08:28:09.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/afe/202610230158.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+            "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+            "bytes": 13993
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610230158.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "Volvo宣布全球裁員2500人 因應美國關稅和中國競爭衝擊",
+      "description": "（中央社斯德哥爾摩23日綜合外電報導）瑞典富豪汽車（Volvo Cars）今天表示，受美國關稅和中國品牌競爭激烈影響，導致第3季出現赤字，將在全球裁員約2500人，持續在極其艱困的環境中營運。",
+      "publication_date_raw": "Fri, 23 Oct 2026 16:26:07 +0800",
+      "publication_date_iso": "2026-10-23T08:26:07.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/aopl/202610230157.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+        "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+        "bytes": 13993
+      },
+      "canonical_url": "https://www.cna.com.tw/news/aopl/202610230157.aspx",
+      "article_id": "article_ee24415c7fb5e056",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "Volvo宣布全球裁員2500人 因應美國關稅和中國競爭衝擊",
+          "description": "（中央社斯德哥爾摩23日綜合外電報導）瑞典富豪汽車（Volvo Cars）今天表示，受美國關稅和中國品牌競爭激烈影響，導致第3季出現赤字，將在全球裁員約2500人，持續在極其艱困的環境中營運。",
+          "publication_date_raw": "Fri, 23 Oct 2026 16:26:07 +0800",
+          "publication_date_iso": "2026-10-23T08:26:07.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/aopl/202610230157.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+            "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+            "bytes": 13993
+          },
+          "canonical_url": "https://www.cna.com.tw/news/aopl/202610230157.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "匈牙利加強電池廠監管 撤銷韓商許可環境審查趨嚴",
+      "description": "（中央社記者劉郁葶布拉格23日專電）匈牙利境內亞洲電池與電動車產業的投資案，正面臨日益升高的環境監管壓力。近期，南韓電池材料業者Dongwha Electrolyte的工廠整合環境使用許可遭撤銷；中國電池製造商寧德時代（CATL）及恩捷新材料也面臨安全與環境評估的疑慮。",
+      "publication_date_raw": "Fri, 23 Oct 2026 16:18:03 +0800",
+      "publication_date_iso": "2026-10-23T08:18:03.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/aopl/202610230155.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+        "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+        "bytes": 13993
+      },
+      "canonical_url": "https://www.cna.com.tw/news/aopl/202610230155.aspx",
+      "article_id": "article_9774b38345ffdd74",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "匈牙利加強電池廠監管 撤銷韓商許可環境審查趨嚴",
+          "description": "（中央社記者劉郁葶布拉格23日專電）匈牙利境內亞洲電池與電動車產業的投資案，正面臨日益升高的環境監管壓力。近期，南韓電池材料業者Dongwha Electrolyte的工廠整合環境使用許可遭撤銷；中國電池製造商寧德時代（CATL）及恩捷新材料也面臨安全與環境評估的疑慮。",
+          "publication_date_raw": "Fri, 23 Oct 2026 16:18:03 +0800",
+          "publication_date_iso": "2026-10-23T08:18:03.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/aopl/202610230155.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+            "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+            "bytes": 13993
+          },
+          "canonical_url": "https://www.cna.com.tw/news/aopl/202610230155.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "AI需求暢旺 9月工業生產指數年增19.17%、連31紅",
+      "description": "（中央社記者曾筠庭台北23日電）受惠AI、高效能運算及雲端資料服務等應用需求暢旺，經濟部今天公布9月工業生產指數為140.76，年增19.17%，其中製造業生產指數143.31，年增20.21%，指數皆為歷年同月新高，連續31個月正成長。",
+      "publication_date_raw": "Fri, 23 Oct 2026 16:13:58 +0800",
+      "publication_date_iso": "2026-10-23T08:13:58.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202610230153.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+        "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+        "bytes": 13993
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610230153.aspx",
+      "article_id": "article_5c344cab413dd048",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "AI需求暢旺 9月工業生產指數年增19.17%、連31紅",
+          "description": "（中央社記者曾筠庭台北23日電）受惠AI、高效能運算及雲端資料服務等應用需求暢旺，經濟部今天公布9月工業生產指數為140.76，年增19.17%，其中製造業生產指數143.31，年增20.21%，指數皆為歷年同月新高，連續31個月正成長。",
+          "publication_date_raw": "Fri, 23 Oct 2026 16:13:58 +0800",
+          "publication_date_iso": "2026-10-23T08:13:58.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/afe/202610230153.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+            "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+            "bytes": 13993
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610230153.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "颱風薔琵影響逾7萬戶停電 台電搶修逾75%復電",
+      "description": "（中央社記者梁家柔台北23日電）颱風薔琵影響全台，根據台電最新統計，截至今天下午2時，全台曾停電戶數7萬7498戶，其中5萬8469戶已修復，復電逾7成5，目前尚有1萬9029戶未復電。",
+      "publication_date_raw": "Fri, 23 Oct 2026 15:18:23 +0800",
+      "publication_date_iso": "2026-10-23T07:18:23.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202610230137.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+        "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+        "bytes": 13993
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610230137.aspx",
+      "article_id": "article_32a1d6f9128f750c",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "颱風薔琵影響逾7萬戶停電 台電搶修逾75%復電",
+          "description": "（中央社記者梁家柔台北23日電）颱風薔琵影響全台，根據台電最新統計，截至今天下午2時，全台曾停電戶數7萬7498戶，其中5萬8469戶已修復，復電逾7成5，目前尚有1萬9029戶未復電。",
+          "publication_date_raw": "Fri, 23 Oct 2026 15:18:23 +0800",
+          "publication_date_iso": "2026-10-23T07:18:23.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/afe/202610230137.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+            "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+            "bytes": 13993
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610230137.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "AI投資疑慮加劇美科技股重挫 油價上漲拖累日股收低",
+      "description": "（中央社東京23日綜合外電報導）由於市場對人工智慧（AI）投資永續性的疑慮加劇，引發美股科技股暴跌，加上油價上揚進一步打擊市場情緒，日本股市隨之收低。",
+      "publication_date_raw": "Fri, 23 Oct 2026 14:49:04 +0800",
+      "publication_date_iso": "2026-10-23T06:49:04.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202610230128.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+        "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+        "bytes": 13993
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610230128.aspx",
+      "article_id": "article_1bba0acb7d258c46",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "AI投資疑慮加劇美科技股重挫 油價上漲拖累日股收低",
+          "description": "（中央社東京23日綜合外電報導）由於市場對人工智慧（AI）投資永續性的疑慮加劇，引發美股科技股暴跌，加上油價上揚進一步打擊市場情緒，日本股市隨之收低。",
+          "publication_date_raw": "Fri, 23 Oct 2026 14:49:04 +0800",
+          "publication_date_iso": "2026-10-23T06:49:04.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/afe/202610230128.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+            "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+            "bytes": 13993
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610230128.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "颱風薔琵來襲 經長：與地方協作應變、防範災情",
+      "description": "（中央社記者梁家柔台北23日電）颱風薔琵來襲，經濟部長龔明鑫今天視導經濟部災害緊急應變小組。龔明鑫表示，颱風自今天起至明天上午風雨影響最劇，經濟部各單位務必做好準備，並主動聯繫地方政府，盡可能縮小災害範圍。",
+      "publication_date_raw": "Fri, 23 Oct 2026 13:46:29 +0800",
+      "publication_date_iso": "2026-10-23T05:46:29.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202610230113.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+        "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+        "bytes": 13993
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610230113.aspx",
+      "article_id": "article_e095de8b1dbeaca8",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "颱風薔琵來襲 經長：與地方協作應變、防範災情",
+          "description": "（中央社記者梁家柔台北23日電）颱風薔琵來襲，經濟部長龔明鑫今天視導經濟部災害緊急應變小組。龔明鑫表示，颱風自今天起至明天上午風雨影響最劇，經濟部各單位務必做好準備，並主動聯繫地方政府，盡可能縮小災害範圍。",
+          "publication_date_raw": "Fri, 23 Oct 2026 13:46:29 +0800",
+          "publication_date_iso": "2026-10-23T05:46:29.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/afe/202610230113.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+            "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+            "bytes": 13993
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610230113.aspx"
+        }
+      ]
+    },
+    {
+      "source": "中央社",
+      "publisher": "中央社",
+      "title": "颱風薔琵來襲 央行不打烊提供外幣資金5.85億美元",
+      "description": "（中央社記者潘姿羽台北23日電）颱風薔琵來襲，全台多縣市停班停課，不過國際金融市場持續運作，中央銀行颱風天也不打烊，今天仍派員辦理國際金融交易及交割，並向國內外匯指定銀行及國銀海外分行提供5.85億美元外幣資金，以維持銀行正常運作。",
+      "publication_date_raw": "Fri, 23 Oct 2026 12:15:34 +0800",
+      "publication_date_iso": "2026-10-23T04:15:34.000Z",
+      "publication_date_label": "2026-10-23(Fri)",
+      "link": "https://www.cna.com.tw/news/afe/202610230088.aspx",
+      "link_kind": "original_article",
+      "related_stock_ids": [],
+      "full_text_available": false,
+      "use_policy": "whitelisted_source_media_claim_unverified",
+      "raw_ref": {
+        "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+        "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+        "bytes": 13993
+      },
+      "canonical_url": "https://www.cna.com.tw/news/afe/202610230088.aspx",
+      "article_id": "article_83cca4fe31476d0c",
+      "variants": [
+        {
+          "source": "中央社",
+          "publisher": "中央社",
+          "title": "颱風薔琵來襲 央行不打烊提供外幣資金5.85億美元",
+          "description": "（中央社記者潘姿羽台北23日電）颱風薔琵來襲，全台多縣市停班停課，不過國際金融市場持續運作，中央銀行颱風天也不打烊，今天仍派員辦理國際金融交易及交割，並向國內外匯指定銀行及國銀海外分行提供5.85億美元外幣資金，以維持銀行正常運作。",
+          "publication_date_raw": "Fri, 23 Oct 2026 12:15:34 +0800",
+          "publication_date_iso": "2026-10-23T04:15:34.000Z",
+          "publication_date_label": "2026-10-23(Fri)",
+          "link": "https://www.cna.com.tw/news/afe/202610230088.aspx",
+          "link_kind": "original_article",
+          "related_stock_ids": [],
+          "full_text_available": false,
+          "use_policy": "whitelisted_source_media_claim_unverified",
+          "raw_ref": {
+            "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+            "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+            "bytes": 13993
+          },
+          "canonical_url": "https://www.cna.com.tw/news/afe/202610230088.aspx"
+        }
+      ]
+    }
+  ],
+  "event_hints": [],
+  "supplemental_sources": [],
+  "event_candidates": [],
+  "supplemental_quarantine": [],
+  "quarantine": [],
+  "source_receipts": [
+    {
+      "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+      "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+      "bytes": 13993,
+      "source_url": "https://feeds.feedburner.com/rsscna/finance",
+      "fetched_at": "2026-10-23T13:20:40.593Z"
+    }
+  ],
+  "gaps": [],
+  "complete": true,
+  "supplemental_request_receipt": null,
+  "usable_article_count": 20,
+  "has_data_quality_gap": false
+}

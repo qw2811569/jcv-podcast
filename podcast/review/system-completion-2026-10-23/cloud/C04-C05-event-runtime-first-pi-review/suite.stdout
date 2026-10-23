@@ -1,0 +1,82 @@
+node:internal/modules/package_json_reader:301
+  throw new ERR_MODULE_NOT_FOUND(packageName, fileURLToPath(base), null);
+        ^
+
+Error [ERR_MODULE_NOT_FOUND]: Cannot find package 'ajv' imported from /home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-combined-review-20261023/podcast/tools/prepare-industry-map.mjs
+    at Object.getPackageJSONURL (node:internal/modules/package_json_reader:301:9)
+    at packageResolve (node:internal/modules/esm/resolve:769:81)
+    at moduleResolve (node:internal/modules/esm/resolve:860:18)
+    at defaultResolve (node:internal/modules/esm/resolve:992:11)
+    at #cachedDefaultResolve (node:internal/modules/esm/loader:719:20)
+    at #resolveAndMaybeBlockOnLoaderThread (node:internal/modules/esm/loader:736:38)
+    at ModuleLoader.resolveSync (node:internal/modules/esm/loader:765:52)
+    at #resolve (node:internal/modules/esm/loader:701:17)
+    at ModuleLoader.getOrCreateModuleJob (node:internal/modules/esm/loader:621:35)
+    at ModuleJob.syncLink (node:internal/modules/esm/module_job:160:33) {
+  code: 'ERR_MODULE_NOT_FOUND'
+}
+
+Node.js v24.13.1
+✖ podcast/tools/build-cowork-brief.test.mjs (267.312758ms)
+✔ 週五 brief 只容忍前一集週三發布狀態變更，仍擋日期或收據身分漂移 (13.353774ms)
+✔ current brief 通過 schema、registry 與所有 receipt readback；daily path 由 air_date 自證 (834.853036ms)
+✔ negative：required input SHA／bytes 漂移即 BLOCK (725.185525ms)
+✔ negative：brief 建立後必要輸入缺檔即 BLOCK (561.576697ms)
+✔ negative：brief 內 slot/air_date 不得覆蓋 registry 唯一值 (602.991676ms)
+✔ negative：research brief 偷帶 audience／voice input 即 BLOCK (706.427684ms)
+✔ W3 negative：forbidden canonical 新增、改寫或刪除都使 baseline BLOCK (1482.827121ms)
+✔ negative：required input 的 producer_lane 被改寫即 BLOCK (625.797489ms)
+✔ negative：required input 省略 producer_lane 即 schema BLOCK (521.48747ms)
+✔ negative：post_close_witness 摘要被改寫即 BLOCK (654.730966ms)
+✔ negative：brief 省略 post_close_witness 即 schema BLOCK (523.808106ms)
+✔ negative：普通 witness 模式不得夾帶 recording_resume 或用 null 取代 witness (644.251812ms)
+✔ 寫稿 brief 只差早版晚到才算 late preview；夾帶其他差異或方向相反都不算 (0.917731ms)
+✔ expired known event remains unresolved until reviewed (10.635429ms)
+✔ future event preserves original stance and source receipts (6.609751ms)
+✔ matched review resolves event without inventing editorial adoption (4.310871ms)
+✔ unknown date remains named unknown rather than today (2.86615ms)
+✔ feed complete does not claim unknown-event coverage (3.023525ms)
+✔ MOPS and PDF scope names readable receipts without claiming PDF was read (4.629971ms)
+✔ durable writer is byte-idempotent and strict reader replays semantics (7.840487ms)
+✔ strict reader rejects deleted event even when attacker rehashes target receipt (5.774889ms)
+✔ strict reader rejects changed source SHA and source symlink (6.413563ms)
+✔ duplicate identity, cross-episode review, unsafe path and parent ambiguity reject (27.3831ms)
+✔ does not call unknown global event search or treat curriculum as importance (2.670334ms)
+✔ unknown existing target is preserved rather than repaired (2.754343ms)
+✔ author context projects the exact brief-bound event runtime semantics (16.08783ms)
+✔ legacy unbound context stays null, while a bound source drift is rejected (5.343397ms)
+✔ 接棒候補進入時仍供原主線資料，不把舊同業只留在散文 (24.672286ms)
+✔ 載板深化週自動加入三家ABF原料，封測僅作前次備查 (12.877224ms)
+✔ EP53 單一 prepare 會交同批來源给 news producer，EP52 保留舊流程 (77.244635ms)
+✔ 既有候選池不會吃掉當週課綱同層：universe＋課綱＋ledger＋tracking 取聯集 (11.372179ms)
+✔ 海外同業不被台股四碼 parser 拒絕，也不混進台股 collector：保留官方研究參照與缺口 (14.022484ms)
+✔ chain_ref 是 null 的支線週照樣供料：研究名單改由本週估值範圍決定 (11.00428ms)
+✔ 支線週的 state 還留著 chain_ref 就 fail closed，不得借別條鏈的教材身分 (8.578129ms)
+✔ 完整候選含排除案例，沒有硬編 EP52 股票 (4.563177ms)
+✔ 週三同層＋ledger持倉＋追蹤，1120風控價和2026年份不解析成股票 (8.323258ms)
+✔ Friday 未發研究池能先產原料，不把既有強弱樣本當成新的四象限預測 (2.538013ms)
+✔ present-invalid universe 不得降級 fallback (1.697622ms)
+✔ 來源改變會留下不同 SHA 供 cache 指紋使用 (3.924565ms)
+✔ 研究 brief 被主筆消費後，prepare fail-closed 不得晚到覆寫 (2.727233ms)
+✔ writes durable event runtime scope consumed by research brief adapter later (7.230457ms)
+✔ recording marker blocks before collectors and before event projection write (2.224576ms)
+✔ 單一 prepare 真會呼叫文件 producer：只用 MOPS 公告檔名，不猜 URL (8.493767ms)
+✔ prepare → 真文件collector：保留原PDF bytes與SHA，預設零文字擷取／OCR衍生檔 (67.367367ms)
+✔ 研究補件擴充同業，保留正式候選池且補件SHA入快取 (3.493177ms)
+✔ MOPS 官方 PPT/PPTX 原檔名保留且重複公告去重，不改成 PDF (3.718488ms)
+✔ MOPS 新格式仍拒絕跨公司、路徑穿越與非允許副檔名 (5.211862ms)
+✔ supplemental config is root-contained, regular, non-symlink and SHA-bound (2.994556ms)
+ℹ tests 49
+ℹ suites 0
+ℹ pass 48
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8212.213834
+
+✖ failing tests:
+
+test at podcast/tools/build-cowork-brief.test.mjs:1:1
+✖ podcast/tools/build-cowork-brief.test.mjs (267.312758ms)
+  'test failed'

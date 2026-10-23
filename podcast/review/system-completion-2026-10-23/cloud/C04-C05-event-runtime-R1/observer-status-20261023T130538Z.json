@@ -1,0 +1,11 @@
+{
+  "task_id": "task_e_6adb5a651f9883239b9b6a3d757542c4",
+  "at": "20261023T130538Z",
+  "native_exit": 1,
+  "stdout_sha256": "0c14528e2058bf99870faa4fc74c9dbe4fb02c8d5e63effb8ad8475ab69c299e",
+  "stdout_bytes": 85,
+  "stderr_bytes": 0,
+  "ready": false,
+  "applied": false,
+  "accepted": false
+}

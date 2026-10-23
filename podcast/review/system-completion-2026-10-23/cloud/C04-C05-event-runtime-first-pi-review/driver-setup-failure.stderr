@@ -1,0 +1,9 @@
+<anonymous_script>:67
+function writeEditorialIntakePostclose(root, episodeArg = 'ep52') {
+^^^^^^^^
+
+SyntaxError: Unexpected token 'function'
+    at new Function (<anonymous>)
+    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C04-C05-event-runtime-first-pi-review/drivers.mjs:34:22
+
+Node.js v24.13.1

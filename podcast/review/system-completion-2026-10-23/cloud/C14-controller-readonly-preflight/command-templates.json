@@ -1,0 +1,294 @@
+{
+  "schema": "c14-controller-future-command-templates/v1",
+  "prepared_only": true,
+  "executed": false,
+  "repository": "qw2811569/jcv-podcast",
+  "help_support": "Installed /usr/bin/gh 2.95.0 help only; remote authentication and API outcomes unobserved.",
+  "blocking_preconditions": [
+    "Root must first decide the only accepted source and exact closure pins; C06 R1 and C08 remain REJECT per root task. These templates clear neither blocker.",
+    "Create final 40-character source H and tree T only after accepted source/pins are frozen. Neither exists as this ticket's final seal.",
+    "Before dispatch, establish by native readback that a real remote branch or tag FROZEN_REF_POINTING_TO_H points to H and contains both workflow_dispatch definitions. --ref help documents branch/tag, not a raw commit SHA.",
+    "Final exporter WT binding to H/T must be rechecked at final execution; current receipt covers only specified already-existing 85fb commit.",
+    "Obtain each real workflow run ID from its actual dispatch result/native metadata. Help says a created run URL is returned only if available; do not guess a run ID when absent.",
+    "Preserve SOURCE28/native36/Permit/job45/loaded50 contracts. Do not invoke historical hardcoded repinner or assemble different-source CI greens."
+  ],
+  "placeholders": {
+    "H": "Final accepted source commit, 40 lowercase hex; not filled in this ticket.",
+    "T": "Final source H tree; not the automatically equivalent of any CI merge tree.",
+    "FROZEN_REF_POINTING_TO_H": "Real remote branch or tag whose native observed commit is H; ref creation/update not authorized here.",
+    "PODCAST_RUN_ID": "Actual native run ID for podcast-ci, not necessarily operator run ID.",
+    "OPERATOR_RUN_ID": "Actual native run ID for friday-operator-ci.",
+    "PODCAST_ATTEMPT": "Actual positive numeric attempt of podcast-ci selected run.",
+    "OPERATOR_ATTEMPT": "Actual positive numeric attempt of operator selected run.",
+    "FAST_JOB_ID": "Actual Actions job ID for fast from the selected run/attempt; not guessed equal to a check-run ID.",
+    "FRIDAY_CARDS_JOB_ID": "Actual Actions job ID for friday-cards.",
+    "BUG45_JOB_ID": "Actual Actions job ID for bug45.",
+    "OPERATOR_JOB_ID": "Actual Actions job ID for friday-operator.",
+    "CHECK_RUN_ID": "Native check-run ID, independently bound to P3_CHECK_RUN_ID output; not a supported standalone gh run view --json top-level field.",
+    "M": "Actual CI checkoutHead, separately recorded from source H.",
+    "U": "Actual CI checkout tree, separately recorded from source tree T.",
+    "OUTPUT_DIR": "New exclusive evidence directory chosen at final authorized execution; do not overwrite prior receipts."
+  },
+  "commands": [
+    {
+      "id": "final-local-commit-type",
+      "kind": "future_local_readonly_git",
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022",
+      "argv": [
+        "git",
+        "cat-file",
+        "-t",
+        "<H>"
+      ],
+      "expect_stdout": "commit\n"
+    },
+    {
+      "id": "final-local-commit",
+      "kind": "future_local_readonly_git",
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022",
+      "argv": [
+        "git",
+        "rev-parse",
+        "--verify",
+        "<H>^{commit}"
+      ],
+      "expect_stdout": "<H>\n"
+    },
+    {
+      "id": "final-local-tree",
+      "kind": "future_local_readonly_git",
+      "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-b3-r2-completion-20261022",
+      "argv": [
+        "git",
+        "rev-parse",
+        "--verify",
+        "<H>^{tree}"
+      ],
+      "expect_stdout": "<T>\n"
+    },
+    {
+      "id": "dispatch-podcast",
+      "kind": "future_mutating_workflow_dispatch_not_authorized_now",
+      "argv": [
+        "/usr/bin/gh",
+        "workflow",
+        "run",
+        "podcast-ci.yml",
+        "--repo",
+        "qw2811569/jcv-podcast",
+        "--ref",
+        "<FROZEN_REF_POINTING_TO_H>"
+      ],
+      "required_jobs": [
+        "fast",
+        "friday-cards",
+        "bug45"
+      ],
+      "inputs": "none declared"
+    },
+    {
+      "id": "dispatch-operator",
+      "kind": "future_mutating_workflow_dispatch_not_authorized_now",
+      "argv": [
+        "/usr/bin/gh",
+        "workflow",
+        "run",
+        "friday-operator-ci.yml",
+        "--repo",
+        "qw2811569/jcv-podcast",
+        "--ref",
+        "<FROZEN_REF_POINTING_TO_H>"
+      ],
+      "required_jobs": [
+        "friday-operator"
+      ],
+      "inputs": "none declared"
+    },
+    {
+      "id": "podcast-run-metadata",
+      "kind": "future_remote_readonly_not_executed",
+      "argv": [
+        "/usr/bin/gh",
+        "run",
+        "view",
+        "<PODCAST_RUN_ID>",
+        "--repo",
+        "qw2811569/jcv-podcast",
+        "--attempt",
+        "<PODCAST_ATTEMPT>",
+        "--json",
+        "attempt,conclusion,createdAt,databaseId,displayTitle,event,headBranch,headSha,jobs,name,number,startedAt,status,updatedAt,url,workflowDatabaseId,workflowName"
+      ]
+    },
+    {
+      "id": "operator-run-metadata",
+      "kind": "future_remote_readonly_not_executed",
+      "argv": [
+        "/usr/bin/gh",
+        "run",
+        "view",
+        "<OPERATOR_RUN_ID>",
+        "--repo",
+        "qw2811569/jcv-podcast",
+        "--attempt",
+        "<OPERATOR_ATTEMPT>",
+        "--json",
+        "attempt,conclusion,createdAt,databaseId,displayTitle,event,headBranch,headSha,jobs,name,number,startedAt,status,updatedAt,url,workflowDatabaseId,workflowName"
+      ]
+    },
+    {
+      "id": "fast-complete-job-log",
+      "kind": "future_remote_readonly_not_executed",
+      "argv": [
+        "/usr/bin/gh",
+        "run",
+        "view",
+        "<PODCAST_RUN_ID>",
+        "--repo",
+        "qw2811569/jcv-podcast",
+        "--attempt",
+        "<PODCAST_ATTEMPT>",
+        "--job",
+        "<FAST_JOB_ID>",
+        "--log"
+      ],
+      "capture": {
+        "stdout": "<OUTPUT_DIR>/fast.log.stdout",
+        "stderr": "<OUTPUT_DIR>/fast.log.stderr",
+        "receipt": "<OUTPUT_DIR>/fast.log.json"
+      },
+      "must_be_full": true
+    },
+    {
+      "id": "friday-cards-complete-job-log",
+      "kind": "future_remote_readonly_not_executed",
+      "argv": [
+        "/usr/bin/gh",
+        "run",
+        "view",
+        "<PODCAST_RUN_ID>",
+        "--repo",
+        "qw2811569/jcv-podcast",
+        "--attempt",
+        "<PODCAST_ATTEMPT>",
+        "--job",
+        "<FRIDAY_CARDS_JOB_ID>",
+        "--log"
+      ],
+      "capture": {
+        "stdout": "<OUTPUT_DIR>/friday-cards.log.stdout",
+        "stderr": "<OUTPUT_DIR>/friday-cards.log.stderr",
+        "receipt": "<OUTPUT_DIR>/friday-cards.log.json"
+      },
+      "must_be_full": true
+    },
+    {
+      "id": "bug45-complete-job-log",
+      "kind": "future_remote_readonly_not_executed",
+      "argv": [
+        "/usr/bin/gh",
+        "run",
+        "view",
+        "<PODCAST_RUN_ID>",
+        "--repo",
+        "qw2811569/jcv-podcast",
+        "--attempt",
+        "<PODCAST_ATTEMPT>",
+        "--job",
+        "<BUG45_JOB_ID>",
+        "--log"
+      ],
+      "capture": {
+        "stdout": "<OUTPUT_DIR>/bug45.log.stdout",
+        "stderr": "<OUTPUT_DIR>/bug45.log.stderr",
+        "receipt": "<OUTPUT_DIR>/bug45.log.json"
+      },
+      "must_be_full": true
+    },
+    {
+      "id": "friday-operator-complete-job-log",
+      "kind": "future_remote_readonly_not_executed",
+      "argv": [
+        "/usr/bin/gh",
+        "run",
+        "view",
+        "<OPERATOR_RUN_ID>",
+        "--repo",
+        "qw2811569/jcv-podcast",
+        "--attempt",
+        "<OPERATOR_ATTEMPT>",
+        "--job",
+        "<OPERATOR_JOB_ID>",
+        "--log"
+      ],
+      "capture": {
+        "stdout": "<OUTPUT_DIR>/friday-operator.log.stdout",
+        "stderr": "<OUTPUT_DIR>/friday-operator.log.stderr",
+        "receipt": "<OUTPUT_DIR>/friday-operator.log.json"
+      },
+      "must_be_full": true
+    }
+  ],
+  "capture_contract": {
+    "raw": "Capture the actual unfiltered subprocess stdout/stderr bytes and native exit for every command, record argv/cwd/at, bytes and SHA256. Exclusive new outputs only.",
+    "metadata": "Keep full JSON stdout including jobs; require the actual selected run/attempt/workflow/event/headSha/URL and every required job's native completed/success conclusion. Do not infer nested jobs schema from help.",
+    "job_identity": "Record actual Actions job ID and native check-run ID separately; help alone does not prove their equality or expose a top-level check_run_id JSON selector.",
+    "complete_logs": "Use --log, never --log-failed as the sole complete evidence. gh help admits fallback per-job API requests and UNKNOWN STEP prefixes. Preserve complete CLI output before any extraction.",
+    "no_server_zip_claim": "--log output is a native gh full-log stdout capture; this ticket does not prove it equals an untouched server ZIP or give a server archive bytes/SHA. If literal server log payload is required, retrieval remains a separate final native evidence gap.",
+    "no_success_from_exit_only": "gh run view --exit-status may exit zero for pending or passed per help. Require status completed and conclusion success, plus required-job native success, full witnesses and exact source relation.",
+    "command_count": "Templates are not a poll loop. No actual commands beyond the local receipt/help were executed here."
+  },
+  "required_witness": {
+    "identity_schema": "p3-ci-checkout/v1",
+    "identity_fields": [
+      "repository",
+      "job",
+      "run_id",
+      "attempt",
+      "check_run_id",
+      "sourceHead",
+      "checkoutHead",
+      "parents",
+      "tree"
+    ],
+    "row_prefix": "P3_TREE_ROW ",
+    "row_fields": [
+      "path",
+      "mode",
+      "type",
+      "blob",
+      "bytes",
+      "sha256"
+    ],
+    "seal_schema": "p3-ci-tree-seal/v1",
+    "seal_additional_fields": [
+      "entries",
+      "bytes",
+      "rowsSha256"
+    ],
+    "accepted_source_relation": "M == H OR M has exactly two parents and H is one parent; witness does not itself prove source tree T equals checkout tree U.",
+    "across_four_jobs": "Same source H and actual checkout M/U plus complete equal tracked rows/seals; different workflows may legitimately have different run IDs.",
+    "artifact_relation": "Before any whole export, root must choose artifact A and prove its full tree/rows match tested M/U; H archive cannot be relabelled as merge bytes when trees differ.",
+    "native_runner": "Retain native budget/identity evidence; current workflow text is not loaded service or runner proof.",
+    "limits": {
+      "SOURCE_files": 28,
+      "native_bundle_files": 36,
+      "job_minutes": 45,
+      "loaded_service_minutes": 50
+    }
+  },
+  "not_done": [
+    "dispatch",
+    "API",
+    "authentication check",
+    "CI",
+    "run polling",
+    "log download",
+    "archive",
+    "exporter execution",
+    "tests",
+    "models",
+    "Git mutation",
+    "final freeze"
+  ]
+}

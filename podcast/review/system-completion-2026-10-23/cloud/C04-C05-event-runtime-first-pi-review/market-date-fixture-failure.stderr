@@ -1,0 +1,11 @@
+file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-combined-review-20261023/podcast/tools/collect-reveal-scan.mjs:49
+  throw new RevealScanError(message)
+        ^
+
+RevealScanError: TWSE MI_INDEX 2026-10-08 stat=OK 但每日收盤行情缺表／空表
+    at fail (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-combined-review-20261023/podcast/tools/collect-reveal-scan.mjs:49:9)
+    at parseTwseDay (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-combined-review-20261023/podcast/tools/collect-reveal-scan.mjs:407:5)
+    at buildResearchMarketHistory (file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-event-runtime-combined-review-20261023/podcast/tools/build-research-market-history.mjs:218:77)
+    at file:///home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C04-C05-event-runtime-first-pi-review/market-date-probe.mjs:22:21
+
+Node.js v24.13.1

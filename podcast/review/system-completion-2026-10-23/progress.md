@@ -81,3 +81,21 @@ C04/C05 consumer adapter已真派送task_e_6adb519fee3483239d13654c139d244c（�
 C04 core＋adapter已完成event-only隔離組裝：baseline85fb2707，componentdiff122095B／SHAba13e38c9c1cc192c8b3fc7b1ab9f958c7b72a001f6e2fd8403008790c75d610。三檔六處3way衝突僅排除rejected C06 imports/options/projection，未改native event邏輯；新C06helper不存在。原兩native diff與assembly receipt保留，C04首次Pi進行中，source仍不採。
 
 兩張額度用完票的最後窄提案已備並透過async問本人：每票helper＋test、一次Codex實作＋原Pi複驗，不增Claude，失敗即停且不重置I1/I2；狀態WAITING_OWNER_REPLY，未派。詳cloud/C06-C08-extra-narrow-approval-proposal.md／approval-status.json；未收到明示同意前不做依賴施工，其他原已授權線持續。
+
+C04/C05事件元件首次Pi **REJECT**，native API thread真值9d27bfef-e818-4cc8-99b6-2c05c1cd6f55（agent自身報告看不到API ID，原文保留，controller envelope有值）。一次bounded review收齊B1真intake格式不相容、B2省來源角色＋人口後真builder重簽洗白、B3target行情日混淆、B4非法／pending review清未解、B5I/O與nested/duplicate邊界、B6缺件硬門／空件無gap、B7manual/doc/RSS品質範圍遺漏。Node24唯一五檔suite48pass＋builder test-file缺ajv載入失敗；不是event assertion failure，未重跑。root決定cloud/C04-C05-event-runtime-first-root-decision.json。
+
+原包唯一R1已備cloud/C04-C05-event-runtime-R1-work-order.md，controller seed950e174937b7fc9c432d4218223199c81912a5b2（event-only＋unchanged Pi evidence，不含rejected C06）。依原授權派真Codex，不待C06/C08新裁示、不重置I1/I2；R1後0進一步修正。另已在P3 main找到同lock Ajv8.20.0，正核最小ajv-only映射供新R1 Node24 review使用；不install、不改舊候選、不重跑初審suite。
+
+事件唯一R1真native task_e_6adb5a651f9883239b9b6a3d757542c4已SUBMITTED，exactbase950e1749／ref p3/event-runtime-r1-base-20261023；接回後同Pi只複驗七原點及guards，不再開第二R1。C06／C08兩張額外窄提案仍WAITING_OWNER_REPLY，尚未派送；C06 rejected source已封成可重現controller749cda80／ref p3/c06-prior-debt-r1-rejected-20261023，只為保存與未來exactseed，不是新implementation或接受。
+
+C14 controller純讀準備窄採：舊exporter WT與integration同git-common-dir／正確origin，85fb2707及tree b8817340可讀；gh2.95.0本機help／placeholder模板已核。只是非final object與語法，未觸發CI／auth查詢／log取得／serverZIP，final H及四同版checkout rows/seals仍待。原SOURCE28／native36／job45／loaded50保留；見cloud/C14-controller-readonly-root-adoption.json。
+
+本人對額外兩張窄修明示回答「核准兩張各一次窄修」（async call_a6f47cbcd8c44c72b0ce9f3c3732b0d8 item0）。狀態已改APPROVED：C06／C08各一次真Codex Cloud helper＋test實作、原Pi一次同點複驗，不新增Claude、不重置I1/I2、失敗即停。只此核准新增的兩輪，不把舊REJECT改簽。
+
+本人核准後兩張已真Codex平行派送：C06 task_e_6adb5dafdb648323b2ea86678c19f467／base749cda80／原Pi f1b7c9ec；C08 task_e_6adb5dafd55c8323a0ec3a209376d107／basee3e8483f（parent真Claude11e source exact）／原Pi52d1fe01。兩者只helper＋test、各一次實作＋原Pi一次複驗、0 further fix／0 newClaude／不重置I1/I2。C04原唯一R1 task_e_6adb5a651f9883239b9b6a3d757542c4並行；所有source尚未採用。
+
+C03沿既有四accepted pins的export做單一既有中央社RSS真上游窄驗收，限定一次native fetch、manual redirect、既有8s／2MiB，helper第二attempt不得出網；supplemental／FinMind／paid provider／Podcast模型皆0，own/tmp原件讀回，不冒所有feeds或FinMind已驗。可行性在cloud/C03-live-rss-feasibility/，新原件在C03-live-rss-20261023/；結果未回前不宣稱通過。
+
+C03真單一RSS原文讀回 **root ACCEPT_SINGLE_SOURCE_RAW_READBACK_NARROW**：actualNode24.13.1沿既有collectResearchNews export（不是不存在的CLI flags），中央社既定URL HTTP200／無redirect，native fetch1／helper attempt1，20items／20articles、單feed complete=true／gaps=[]；raw13993B／SHA2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060，原raw及manifest逐byte讀回exact，四source pins未變，own/tmp清除。FinMind／supplemental paid provider／Podcast模型皆0，不冒全feeds、FinMind或formal。原件C03-live-rss-20261023/共109996B，root決定cloud/C03-live-rss-root-decision.json。
+
+事件R1已真READY、native full250658B／SHAfd5b6f6039270f9adc49d4225da5eba8e2390b6f9124d217b50045a33dc80667，45paths、179752B作者原件；實際2prod＋3test改動，作者report寫3paths之差照native核。新isolated R1 candidate無rejected C06，已送原Pi9d27bfef一次同點複驗七原點；Node24用同lock Ajv8.20.0的已核ajv-only mapping，不install或重開初審。source仍未採用。

@@ -1,0 +1,161 @@
+{
+  "schema": "c03-live-rss-narrow-result/v1",
+  "at": "2026-10-23T13:20:41.877499+00:00",
+  "status": "RSS_SINGLE_SOURCE_RAW_READBACK_PASS_NARROW",
+  "rootDecision": "parent/root retains final acceptance authority",
+  "caller": "direct existing export; not existing CLI flags",
+  "repository": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023",
+  "acceptedFourPinsUnchanged": true,
+  "observation": {
+    "schema": "c03-live-rss-export-observation/v1",
+    "at": "2026-10-23T13:20:40.550Z",
+    "node": "v24.13.1",
+    "executable": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "physicalBinary": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "caller": "direct existing collectResearchNews export; no existing CLI flags",
+    "podcastRoot": "/tmp/c03-live-rss-zeek3zv7",
+    "exactSource": "https://feeds.feedburner.com/rsscna/finance",
+    "configuredDefaultSourceCount": 2,
+    "helperInvocations": 1,
+    "helperFetchCalls": 1,
+    "nativeFetchDelegations": 1,
+    "blockedHelperRetries": 0,
+    "forbiddenGlobalFetchCalls": 0,
+    "supplementalCalls": 0,
+    "finmindCalls": 0,
+    "paidProviderCalls": 0,
+    "modelCalls": 0,
+    "native": [
+      {
+        "requestedUrl": "https://feeds.feedburner.com/rsscna/finance",
+        "nativeDelegation": 1,
+        "helperAttempt": 1,
+        "redirect": "manual",
+        "method": "GET",
+        "startedAt": "2026-10-23T13:20:40.597Z",
+        "httpStatus": 200,
+        "responseUrl": "https://feeds.feedburner.com/rsscna/finance",
+        "contentType": "text/xml; charset=utf-8",
+        "dateHeader": "Fri, 23 Oct 2026 13:20:41 GMT",
+        "error": null,
+        "headersAt": "2026-10-23T13:20:41.763Z",
+        "redirected": false,
+        "responseType": "basic"
+      }
+    ],
+    "collector": {
+      "manifestPath": "ep66/editorial-intake-sources/research/research-news.json",
+      "cacheHit": false,
+      "version": "research-news/v1",
+      "episode": "ep66",
+      "asOfDate": "2026-10-23",
+      "retrievedAt": "2026-10-23T13:20:40.593Z",
+      "retroCollected": false,
+      "requestFingerprint": "74b89bbf374308ff220b1234eb56807ff72562116340ed7f6530ed7805ae755b",
+      "coverage": [
+        {
+          "source_url": "https://feeds.feedburner.com/rsscna/finance",
+          "publisher": "中央社",
+          "status": "ok",
+          "attempts": 1,
+          "raw_item_count": 20,
+          "kept_count": 20,
+          "excluded_future_count": 0,
+          "excluded_postretrieval_count": 0,
+          "excluded_stale_count": 0,
+          "excluded_unsafe_link_count": 0,
+          "quarantined_unknown_date_count": 0,
+          "all_quarantined": false
+        }
+      ],
+      "articles": 20,
+      "usableArticleCount": 20,
+      "eventHints": 0,
+      "quarantine": 0,
+      "gaps": [],
+      "complete": true,
+      "hasDataQualityGap": false,
+      "sourceReceipts": [
+        {
+          "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+          "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+          "bytes": 13993,
+          "source_url": "https://feeds.feedburner.com/rsscna/finance",
+          "fetched_at": "2026-10-23T13:20:40.593Z"
+        }
+      ],
+      "supplementalSources": 0,
+      "eventCandidates": 0,
+      "supplementalQuarantine": 0,
+      "supplementalRequestReceipt": null
+    },
+    "error": null,
+    "finishedAt": "2026-10-23T13:20:41.822Z"
+  },
+  "nativeExit": 0,
+  "timedOut": false,
+  "executionGaps": [],
+  "rawReadback": [
+    {
+      "receipt": {
+        "path": "data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+        "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+        "bytes": 13993,
+        "source_url": "https://feeds.feedburner.com/rsscna/finance",
+        "fetched_at": "2026-10-23T13:20:40.593Z"
+      },
+      "preservedPath": "isolated-root/data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+      "actualBytes": 13993,
+      "actualSha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+      "matches": true
+    }
+  ],
+  "preservedFiles": [
+    {
+      "path": "isolated-root/data/raw/2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060.txt",
+      "bytes": 13993,
+      "sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+      "byteForByteReadbackMatches": true,
+      "readbackSha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060"
+    },
+    {
+      "path": "isolated-root/ep66/editorial-intake-sources/research/research-news.json",
+      "bytes": 53064,
+      "sha256": "0e648e836bd76ae18db17d6786976f5025537f8401443020c083e4da5e535712",
+      "byteForByteReadbackMatches": true,
+      "readbackSha256": "0e648e836bd76ae18db17d6786976f5025537f8401443020c083e4da5e535712"
+    }
+  ],
+  "ownTmpCleanup": {
+    "at": "2026-10-23T13:20:41.875262+00:00",
+    "root": "/tmp/c03-live-rss-zeek3zv7",
+    "physicalRootBeforeCleanup": "/tmp/c03-live-rss-zeek3zv7",
+    "removed": true,
+    "error": null
+  },
+  "selectedSourceCount": 1,
+  "configuredDefaultSourceCount": 2,
+  "fullConfiguredFeedCoverage": false,
+  "finmindEvidence": false,
+  "zeroScope": [
+    "FinMind",
+    "supplemental",
+    "paid_provider",
+    "credentials_reads",
+    "Podcast_models",
+    "VM",
+    "Git",
+    "install",
+    "tests",
+    "source_changes"
+  ],
+  "budget": {
+    "nativeFetchDelegationCap": 1,
+    "helperAttemptsCap": 2,
+    "perAttemptTimeoutMs": 8000,
+    "maxBodyBytes": 2097152,
+    "redirect": "manual",
+    "receiptCapBytes": 3145728
+  },
+  "evidenceBoundary": "Only this selected RSS branch and local byte readback. Does not establish all feeds, useful research, FinMind transport, native formal, production, recording or release acceptance."
+}

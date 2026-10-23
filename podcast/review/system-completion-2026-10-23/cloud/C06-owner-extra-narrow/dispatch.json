@@ -1,0 +1,27 @@
+{
+  "schema": "native-codex-cloud-dispatch/v1",
+  "ticket": "C06-owner-extra-narrow",
+  "source_head": "749cda80b29674001696a21b7034d35461f8aa2c",
+  "source_branch": "p3/c06-prior-debt-r1-rejected-20261023",
+  "work_order": "C06-owner-extra-narrow-work-order.md",
+  "review_thread": "f1b7c9ec-ccff-4a62-9db9-221b0adce723",
+  "mutable_source_scope": [
+    "podcast/tools/prepare-prior-debt.mjs",
+    "podcast/tools/prepare-prior-debt.test.mjs"
+  ],
+  "environment_id": "6ad1968ccfd48191988f35f28ba7b8a8",
+  "prompt_sha256": "adbe102d46ce61bd1ff4aa8a608d4b785c2269b2dadb3af38ced1fc37f029f9c",
+  "status": "SUBMITTED",
+  "at": "2026-10-23T13:14:19.703794+00:00",
+  "owner_reply": "核准兩張各一次窄修",
+  "owner_question_reference": "call_a6f47cbcd8c44c72b0ce9f3c3732b0d8 item0",
+  "implementation_rounds": 1,
+  "Pi_reviews": 1,
+  "further_automatic_fixes": 0,
+  "new_Claude_sessions": 0,
+  "I1_I2_reset": false,
+  "source_accepted": false,
+  "formal": false,
+  "submission_exit": 0,
+  "task_id": "task_e_6adb5dafdb648323b2ea86678c19f467"
+}

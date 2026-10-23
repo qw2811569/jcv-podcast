@@ -1,0 +1,18 @@
+{
+  "schema": "controller-event-R1-base/v1",
+  "controller_commit": "950e174937b7fc9c432d4218223199c81912a5b2",
+  "tree": "96ca3d4f79f34546a5fd40c3f31e0f93a4fed429",
+  "parent": "85fb27079441e92135b4d77e3b37083032fa4652",
+  "branch": "p3/event-runtime-r1-base-20261023",
+  "component_diff_bytes": 122095,
+  "component_diff_sha256": "ba13e38c9c1cc192c8b3fc7b1ab9f958c7b72a001f6e2fd8403008790c75d610",
+  "source_pins_exact_first_Pi": true,
+  "Pi_negative_evidence_copied_unchanged": true,
+  "native_reviewer_thread_from_API": "9d27bfef-e818-4cc8-99b6-2c05c1cd6f55",
+  "C06_rejected_source_included": false,
+  "C04_source_accepted": false,
+  "R1_allowed_by_original_work_order": true,
+  "further_fixes_after_R1": 0,
+  "integration_source_changed": false,
+  "main_source_changed": false
+}

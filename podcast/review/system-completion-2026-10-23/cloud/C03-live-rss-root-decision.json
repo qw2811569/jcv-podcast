@@ -1,0 +1,40 @@
+{
+  "schema": "c03-live-RSS-root-adoption/v1",
+  "decision": "ACCEPT_SINGLE_SOURCE_RAW_READBACK_NARROW",
+  "scope": "Only existing DEFAULT_SOURCES[0] central-news RSS through accepted collectResearchNews export",
+  "support": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-live-rss-20261023/report.md",
+      "bytes": 2077,
+      "sha256": "73c932d4d8d5baf9fa71c93ff5201cdd1580f123b457cd65217607891199482c"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C03-live-rss-20261023/report.json",
+      "bytes": 5892,
+      "sha256": "d694c65d26d12f59c71fa0ddca94f1e2e5f0f7eba0f21815517cb6fa4b8c5512"
+    }
+  ],
+  "actual_node": "v24.13.1",
+  "native_requests": 1,
+  "helper_attempts": 1,
+  "HTTP_status": 200,
+  "redirected": false,
+  "HTTP_date": "Fri, 23 Oct 2026 13:20:41 GMT",
+  "content_type": "text/xml; charset=utf-8",
+  "items": 20,
+  "articles": 20,
+  "single_feed_complete": true,
+  "gaps": [],
+  "raw_bytes": 13993,
+  "raw_sha256": "2b7f3f94ba61c270ed981d6139bf2cec6349a94c494dd1dcaf767bd0fe012060",
+  "local_saved_raw_and_manifest_readback_exact": true,
+  "four_accepted_source_pins_unchanged": true,
+  "FinMind_requests": 0,
+  "supplemental_paid_provider_requests": 0,
+  "Podcast_model_calls": 0,
+  "source_changes": false,
+  "whole_configured_feed_coverage_claimed": false,
+  "existing_CLI_flag_claimed": false,
+  "formal": false,
+  "final_CI": false
+}
