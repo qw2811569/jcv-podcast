@@ -1,0 +1,7 @@
+{
+  "base": "bb4c4a2af25ed6fa352061a7b7375dab823acf2b",
+  "branch": "codex/c06-prior-debt-runtime",
+  "input_pins_verified": true,
+  "scope": "C06 prior-debt producer/caller runtime only",
+  "not_claimed": ["EP66 formal supply", "native recording", "deployment", "whole-system completion"]
+}

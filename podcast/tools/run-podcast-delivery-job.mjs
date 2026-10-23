@@ -17,6 +17,7 @@ import { podcastAuthorRole, AUTHOR_TRANSACTION_RELATIVE } from './lib/podcast-au
 import { withProductionLock } from './lib/production-lock.mjs'
 import { runAndNotify, episodeHintFromRegistry, notifyLaneResult } from './lib/production-notify.mjs'
 import { inspectWednesdayFixedUnits } from './lib/wednesday-sector-board.mjs'
+import { inspectFridayFixedUnits } from './lib/friday-fixed-units.mjs'
 import { lineDiff, renderHunks, factTokens, headings, renderRevisionDiff, REVISION_DIFF_FILES } from './lib/revision-diff.mjs'
 import { parseModelUsage, readModelLogSlice } from './lib/model-usage.mjs'
 import { voiceDefenseCandidates } from './lib/voice-defense-candidates.mjs'
@@ -801,6 +802,23 @@ export async function runDeliveryJob({ podcastDir = ROOT, workspaceRoot = resolv
       acceptedSha256: state.accepted_sha256, inputs, attempt: state.attempts, clock,
       prepared: state.audience_revision_prepared ?? null,
       onPrepared: ref => { state.audience_revision_prepared = ref; persist() }, rounds: state.rounds })
+    const adoptedScript = fs.readFileSync(path.join(root, ep, 'draft.md'), 'utf8')
+    const priorDebtFixed = inspectFridayFixedUnits({ script: adoptedScript, contract, podcastDir: root })
+    if (priorDebtFixed.applicable) {
+      const writingBrief = `${ep}/cowork/brief.writing.json`
+      state.prior_debt_check = {
+        script: { path: `${ep}/draft.md`, sha256: sha(adoptedScript) },
+        brief: { path: writingBrief, sha256: fingerprint(root, writingBrief) },
+        issues: priorDebtFixed.issues.filter(issue => /漏開獎|prior debt/u.test(issue)),
+        checked_call_count: priorDebtFixed.details?.calls ?? 0,
+      }
+      persist()
+      if (state.prior_debt_check.issues.length) {
+        state.status = 'RECORDING_REPAIR_REQUIRED'; state.review_issues = state.prior_debt_check.issues; persist()
+        note(`錄前欠帳逐筆驗收未過：${state.prior_debt_check.issues.join('；')}`)
+        return state
+      }
+    }
     state.status = 'CHECKING_RECORDING'; persist()
     if (!await exec('recording-ready', process.execPath, [path.join(root, 'tools/check-recording-ready.mjs'), ep, '--podcast-dir', root])) {
       state.status = 'RECORDING_REPAIR_REQUIRED'; persist()

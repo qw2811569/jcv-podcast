@@ -10,6 +10,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { readCompletePreview } from './biaotai-preview-complete.mjs'
 import { ambiguousPriorFridayMessage, resolvePriorFriday } from './previous-friday.mjs'
+import { readBoundPriorDebt } from '../prepare-prior-debt.mjs'
 
 import { publicStyleText } from './public-style-rules.mjs'
 import { headingOf, nameVariants, selectSegments } from './wednesday-sector-board.mjs'
@@ -80,7 +81,21 @@ export function fridayInputReadiness({ contract, podcastDir, inputs = null }) {
     if (!Array.isArray(value)) inputIssues.push(`讀不到上一個週五（${priorFriday ?? '未知'}）的 ${rel}，無法核對開獎`)
     return Array.isArray(value) ? value : []
   }
-  const calls = inputs?.calls ?? required('published-calls.json', (doc) => doc.calls)
+  let boundDebtCalls = null
+  if (!inputs?.calls) {
+    for (const phase of ['writing', 'research']) {
+      const brief = readJson(path.join(podcastDir, contract.episodeArg, 'cowork', `brief.${phase}.json`))
+      const bound = brief?.required_inputs?.find(input => input.role === 'previous_review_context_generated')
+      if (!bound) continue
+      try {
+        const debt = readBoundPriorDebt(podcastDir, { ...bound, episode: contract.episodeArg, air_date: contract.registry.air_date })
+        if (debt.parent_friday !== priorFriday) inputIssues.push(`prior debt parent ${debt.parent_friday} 與 resolver ${priorFriday} 不一致`)
+        else boundDebtCalls = debt.calls
+      } catch (error) { inputIssues.push(`prior debt 當版原件無法驗證：${error.message}`) }
+      break
+    }
+  }
+  const calls = inputs?.calls ?? boundDebtCalls ?? required('published-calls.json', (doc) => doc.calls)
   const events = inputs?.events ?? required('event-forward-register.json', (doc) => doc.events)
   // 每週台股大小事是 companion 系列，前集沒做就沒有預告可開；有檔才要求 marker。
   // 「沒做」和「做了但檔壞了」要分開：存在卻讀不到 slots 就擋，不能靜默當成沒有。

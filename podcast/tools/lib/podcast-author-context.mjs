@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import crypto from 'node:crypto'
+import { readBoundPriorDebt } from '../prepare-prior-debt.mjs'
 
 export const AUTHOR_CONTEXT_SCHEMA = 'podcast-author-context/v1'
 const sha = bytes => crypto.createHash('sha256').update(bytes).digest('hex')
@@ -219,6 +220,39 @@ function supplementalNewsIndex(root, inputs) {
     warning: '補充來源是可追原件的事件候選索引；FinMind 是媒體主張，PDF metadata 不是已讀原文或公司事件已確認。' }
 }
 
+export function priorDebtIndex(root, inputs) {
+  const input = inputs.find(item => item.role === 'previous_review_context_generated')
+  if (!input || input.consumable === false) return null
+  const value = readBoundPriorDebt(root, { ...input, episode: valueEpisode(input.path), air_date: valueDate(input.path) })
+  return {
+    source_path: input.path,
+    source_sha256: input.sha256,
+    evidence_kind: value.evidence_kind,
+    source_level: value.source_level,
+    parent_friday: value.parent_friday,
+    calls: value.calls.map(call => ({
+      call_id: call.call_id, code: call.code, name: call.name, original_name: call.original_name,
+      original_claim: call.original_claim, direction: call.direction, contract_profile: call.contract_profile,
+      window: call.window, source_status: call.source_status, publication_evidence: call.publication_evidence,
+      unresolved: call.unresolved,
+    })),
+    cash: value.cash,
+    gaps: value.gaps,
+    warning: '逐筆名稱只驗 literal coverage；未結算不等於不能口述，也不是命中率或正式人口。',
+  }
+}
+
+function valueEpisode(relative) {
+  const match = /^review\/(ep\d+)-recording-/u.exec(relative)
+  if (!match) throw Error('AUTHOR_CONTEXT_PRIOR_DEBT_PATH_INVALID')
+  return match[1]
+}
+function valueDate(relative) {
+  const match = /^review\/ep\d+-recording-(\d{4}-\d{2}-\d{2})\/prior-debt\.generated\.md$/u.exec(relative)
+  if (!match) throw Error('AUTHOR_CONTEXT_PRIOR_DEBT_PATH_INVALID')
+  return match[1]
+}
+
 // Only machine hashes and byte lengths are omitted from the model view. Every
 // semantic field, including future source_policy and consumable flags, stays.
 // The original brief remains the sole authority and must pass its checker.
@@ -245,6 +279,7 @@ export function authorContext(root, episode, phase, expectedBriefSha = null) {
     contract: { ...brief, required_inputs: projected },
     document_index: documentIndex(root, inputs),
     supplemental_news_index: supplementalNewsIndex(root, inputs),
+    prior_review_index: priorDebtIndex(root, inputs),
     sector_board_index: phase === 'research' || brief.wednesday_market_projection?.status === 'READY' ? safeSectorBoardIndex(root, inputs) : null,
   }
   if (context.contract.required_inputs.length !== inputs.length) throw Error('AUTHOR_CONTEXT_SOURCE_COUNT_DRIFT')

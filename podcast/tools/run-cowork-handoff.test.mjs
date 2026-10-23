@@ -551,6 +551,17 @@ test('EP54 Friday research prepare 在 build-cowork-brief 之前跑 selection-va
   )
 })
 
+test('EP66 Friday true prepare runs prior-debt producer before builder; writing only revalidates', () => {
+  const registry = { episodes: { ep66: { episode: 66, air_date: '2026-10-23', slot_type: 'fri' } } }
+  for (const phase of ['research', 'writing']) {
+    const plan = buildCoworkHandoffPlan({ registry, episodeArg: 'ep66', phase, mode: 'prepare' })
+    const producer = plan.steps.find(step => step.tool === 'prepare-prior-debt.mjs')
+    assert.ok(producer)
+    assert.ok(plan.steps.indexOf(producer) < plan.steps.findIndex(step => step.tool === 'build-cowork-brief.mjs'))
+    assert.equal(producer.args.includes('--write'), phase === 'research')
+  }
+})
+
 test('selection-validation 只掛 Friday research prepare，且 EP52 及更早不追溯', () => {
   assert.equal(planTools({ episodeArg: 'ep52' }).includes('selection-validation.mjs'), false)
   assert.equal(planTools({ episodeArg: 'ep53' }).includes('selection-validation.mjs'), false)

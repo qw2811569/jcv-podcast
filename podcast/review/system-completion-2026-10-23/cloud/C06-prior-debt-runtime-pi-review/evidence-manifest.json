@@ -1,0 +1,179 @@
+{
+  "schema": "c06-pi-evidence-inventory/v1",
+  "files": [
+    {
+      "path": "after-pins.json",
+      "bytes": 7427,
+      "sha256": "6075a2f856728691b058a38b97df48c3249ba30ba42469f85b02e7e10a72eb34"
+    },
+    {
+      "path": "before-pins.json",
+      "bytes": 5908,
+      "sha256": "b70091026aa201131f37c19db0fb1bd927e158ec065ee99f255820217c1902d6"
+    },
+    {
+      "path": "builder-probe.mjs",
+      "bytes": 4383,
+      "sha256": "cd25c10ba2bfe56a2479cf7d80ffdab1b7e6761cf7af4bb2992ac9eae90945ed"
+    },
+    {
+      "path": "builder-probe.mjs.v1.gz",
+      "bytes": 1999,
+      "sha256": "dbbb3eec0a826ca0fdffbac9856f99013fc4a4c38685d4d833f4c5065b26159a"
+    },
+    {
+      "path": "builder-probe.mjs.v2.gz",
+      "bytes": 1999,
+      "sha256": "67cb3a9c12e429efe2c2cfb3380b25132b82c04cdabe3af01f8c61a570c7bf7c"
+    },
+    {
+      "path": "builder.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "builder.exit.v1.gz",
+      "bytes": 22,
+      "sha256": "288118306e4c7cb89d91b48edff339671496aa31d362532219909f9c370e0f78"
+    },
+    {
+      "path": "builder.exit.v2.gz",
+      "bytes": 22,
+      "sha256": "288118306e4c7cb89d91b48edff339671496aa31d362532219909f9c370e0f78"
+    },
+    {
+      "path": "builder.stderr",
+      "bytes": 542,
+      "sha256": "f1f08090c147288ff44342a2b5c7ea312449df5ffcc0a9000072af4a047db704"
+    },
+    {
+      "path": "builder.stderr.v1.gz",
+      "bytes": 290,
+      "sha256": "4a6ddb349324ffa91f9488165982ee05d591faea5e7a2c06cd090e058fe82a50"
+    },
+    {
+      "path": "builder.stderr.v2.gz",
+      "bytes": 418,
+      "sha256": "67b86f3fdad41095398d845b41e7dc1acae31061818360ba6963e63e2c1ee831"
+    },
+    {
+      "path": "builder.stdout",
+      "bytes": 558,
+      "sha256": "489fb555513b849ba8ebf26f57c1df06f0e8d5c4269822748975461e240fbbb2"
+    },
+    {
+      "path": "builder.stdout.v1.gz",
+      "bytes": 20,
+      "sha256": "59869db34853933b239f1e2219cf7d431da006aa919635478511fabbfc8849d2"
+    },
+    {
+      "path": "builder.stdout.v2.gz",
+      "bytes": 20,
+      "sha256": "59869db34853933b239f1e2219cf7d431da006aa919635478511fabbfc8849d2"
+    },
+    {
+      "path": "fixture-seed.json.gz",
+      "bytes": 13507,
+      "sha256": "90d108ee9e2129fae4358e2c138b9f227d65c4e90ac8bdbd1caef5cf7e3c2513"
+    },
+    {
+      "path": "probe-results.json",
+      "bytes": 9981,
+      "sha256": "d78ed164350a77089b907553d75f95c322a761d3359c10d7785bcb94d9e27ef5"
+    },
+    {
+      "path": "probe-results.json.v1.gz",
+      "bytes": 1865,
+      "sha256": "1796e8e1c4f43d69425a7fb46c609574a5958eae171734c2ede79db454469541"
+    },
+    {
+      "path": "probe-results.json.v2.gz",
+      "bytes": 1896,
+      "sha256": "4a6ac64ec3f01928bc38cab4f5a8be59aa3d1489ffe117f6222c5ecadcaed853"
+    },
+    {
+      "path": "probes.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "probes.exit.v1.gz",
+      "bytes": 22,
+      "sha256": "288118306e4c7cb89d91b48edff339671496aa31d362532219909f9c370e0f78"
+    },
+    {
+      "path": "probes.exit.v2.gz",
+      "bytes": 22,
+      "sha256": "288118306e4c7cb89d91b48edff339671496aa31d362532219909f9c370e0f78"
+    },
+    {
+      "path": "probes.mjs",
+      "bytes": 11806,
+      "sha256": "c5b03d1898434c2701330bebd2f43b65b0a27a9f78046d6bd018f8639f72a770"
+    },
+    {
+      "path": "probes.mjs.v1.gz",
+      "bytes": 3975,
+      "sha256": "d17f94597a3acc2045c390da846938a57804ecfe291aedbe6724ebad7633d673"
+    },
+    {
+      "path": "probes.mjs.v2.gz",
+      "bytes": 3993,
+      "sha256": "16aff62412d9f6bb29e2395e9c0b4e1976362fd7dbef1e3174fe62c74bdb6253"
+    },
+    {
+      "path": "probes.stderr",
+      "bytes": 6464,
+      "sha256": "4f11a3abba1c376d2f621d01618298a484fb8b43cd65363d8a124a6801021c1b"
+    },
+    {
+      "path": "probes.stderr.v1.gz",
+      "bytes": 662,
+      "sha256": "719ac2c81ee0abd260164f7b4c42c533e59d2e0b964e43142962e82700efd3e5"
+    },
+    {
+      "path": "probes.stderr.v2.gz",
+      "bytes": 715,
+      "sha256": "f415b3b3829f82bb79a5750c4915fbdcfac0c530bf5a2ec448b9264b52b09f5f"
+    },
+    {
+      "path": "probes.stdout",
+      "bytes": 2756,
+      "sha256": "ef59635971ed492cc246e0b07fc40b3886fe3cf5689950ee97adf3a567ee4c0a"
+    },
+    {
+      "path": "probes.stdout.v1.gz",
+      "bytes": 765,
+      "sha256": "fa9703b7ad7716cadd4118bc22463ddd8d43ede464685b960c4a8fb9961551e3"
+    },
+    {
+      "path": "probes.stdout.v2.gz",
+      "bytes": 764,
+      "sha256": "fdb80800aa693b188822ac51ad0150750621051aa275ba94499c6fc2cee75275"
+    },
+    {
+      "path": "report.json",
+      "bytes": 8688,
+      "sha256": "7f3df8c48923b69ca5e21364db3615477a5c9c2bfe9477d997555304cd009b1e"
+    },
+    {
+      "path": "report.md",
+      "bytes": 13043,
+      "sha256": "d50b0846f0b5e9511017af759398c997efba8d04f04f801701588a2a01b33449"
+    }
+  ],
+  "files_excluding_this_manifest_bytes": 104536,
+  "total_including_this_manifest_bytes": 109958,
+  "limit_bytes": 131072,
+  "candidate_pins_and_status_final_unchanged": true,
+  "probe_argv": [
+    "node <OUT>/probes.mjs",
+    "node <OUT>/builder-probe.mjs"
+  ],
+  "shell_cwd": "/home/chenkuichen/app/jcv-podcast",
+  "exit_codes": [
+    1,
+    1
+  ],
+  "note": "gz artifacts preserve earlier fixture-driver/raw revisions. Current raw is final; fixture seed is retained compressed. Inventory excludes its own hash."
+}

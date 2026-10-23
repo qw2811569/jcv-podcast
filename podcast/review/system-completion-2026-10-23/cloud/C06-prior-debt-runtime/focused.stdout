@@ -1,0 +1,40 @@
+TAP version 13
+# Subtest: author context exposes typed, bound prior-review index
+ok 1 - author context exposes typed, bound prior-review index
+  ---
+  duration_ms: 133.34497
+  type: 'test'
+  ...
+# Subtest: shared Friday consumer reports each omitted bound name and passes complete literal coverage
+ok 2 - shared Friday consumer reports each omitted bound name and passes complete literal coverage
+  ---
+  duration_ms: 109.583711
+  type: 'test'
+  ...
+# Subtest: packet producer keeps five stock calls, separate CASH, manual file, and is idempotent
+ok 3 - packet producer keeps five stock calls, separate CASH, manual file, and is idempotent
+  ---
+  duration_ms: 128.095938
+  type: 'test'
+  ...
+# Subtest: bound reader rejects deletion/duplication and raw SHA drift
+ok 4 - bound reader rejects deletion/duplication and raw SHA drift
+  ---
+  duration_ms: 89.469199
+  type: 'test'
+  ...
+# Subtest: future target and traversal/symlink packet sources fail closed
+ok 5 - future target and traversal/symlink packet sources fail closed
+  ---
+  duration_ms: 78.010103
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1147.009495
