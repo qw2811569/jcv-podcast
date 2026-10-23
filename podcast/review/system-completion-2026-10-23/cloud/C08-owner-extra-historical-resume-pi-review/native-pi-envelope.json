@@ -1,0 +1,13 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "**REJECT（spec／quality）**。\n\n- 原 H1 兩例、123＋33 tests、三個原攻擊均通過。\n- Source 仍會先以 current research 比對 raw3 的歷史 SHA，可能在讀 winner context 前拒絕續接。\n- 此阻點為 source 判定；補充 witness 因自有 harness 錯誤未驗成，已保留 raw、未放寬斷言或重跑。\n\n未改 source/test、未補修。報告位於 `cloud/C08-owner-extra-historical-resume-pi-review/report.md`、`report.json`；共 80,905 B。"
+    }
+  ],
+  "structuredContent": {
+    "threadId": "52d1fe01-207c-4d96-b44d-65571a3e72a4",
+    "content": "**REJECT（spec／quality）**。\n\n- 原 H1 兩例、123＋33 tests、三個原攻擊均通過。\n- Source 仍會先以 current research 比對 raw3 的歷史 SHA，可能在讀 winner context 前拒絕續接。\n- 此阻點為 source 判定；補充 witness 因自有 harness 錯誤未驗成，已保留 raw、未放寬斷言或重跑。\n\n未改 source/test、未補修。報告位於 `cloud/C08-owner-extra-historical-resume-pi-review/report.md`、`report.json`；共 80,905 B。"
+  },
+  "isError": false
+}

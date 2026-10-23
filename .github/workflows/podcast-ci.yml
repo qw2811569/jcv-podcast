@@ -9,6 +9,18 @@ on:
     paths:
       - 'podcast/tools/**'
       - 'podcast/tests/**'
+      - 'podcast/skills/desktop-writer/**'
+      - 'podcast/cowork-workflow.md'
+      - 'podcast/editorial-method.md'
+      - 'podcast/EPISODE-PLAYBOOK.md'
+      - 'podcast/audience-and-tone.md'
+      - 'podcast/production-guideline.md'
+      - 'podcast/pre-write-transcript-review.md'
+      - 'podcast/voice-profile-奎叔.md'
+      - 'podcast/voice-lexicon-奎叔.md'
+      - 'podcast/decisions/owner-rulings.jsonl'
+      - 'podcast/review/system-completion-2026-10-23/desktop/desktop-contract.md'
+      - 'podcast/review/system-completion-2026-10-23/web-primary-entry.md'
       - 'podcast/review/claude-app-skills-pilot-2026-10-16/**'
       - 'scripts/ci/**'
       - 'scripts/**'
@@ -20,6 +32,18 @@ on:
     paths:
       - 'podcast/tools/**'
       - 'podcast/tests/**'
+      - 'podcast/skills/desktop-writer/**'
+      - 'podcast/cowork-workflow.md'
+      - 'podcast/editorial-method.md'
+      - 'podcast/EPISODE-PLAYBOOK.md'
+      - 'podcast/audience-and-tone.md'
+      - 'podcast/production-guideline.md'
+      - 'podcast/pre-write-transcript-review.md'
+      - 'podcast/voice-profile-奎叔.md'
+      - 'podcast/voice-lexicon-奎叔.md'
+      - 'podcast/decisions/owner-rulings.jsonl'
+      - 'podcast/review/system-completion-2026-10-23/desktop/desktop-contract.md'
+      - 'podcast/review/system-completion-2026-10-23/web-primary-entry.md'
       - 'podcast/review/claude-app-skills-pilot-2026-10-16/**'
       - 'scripts/ci/**'
       - 'scripts/**'
@@ -68,6 +92,8 @@ jobs:
         run: npm run test:podcast-runtime:isolated
       - name: Browser regressions
         run: npm run test:browser
+      - name: Claude writer skill contracts
+        run: python3 podcast/tools/build-desktop-writer-skill.test.py
       - name: Historical phone sandbox upgrade safety
         run: |
           python3 podcast/review/claude-app-skills-pilot-2026-10-16/web-entry-runtime/feedback-deploy.test.py

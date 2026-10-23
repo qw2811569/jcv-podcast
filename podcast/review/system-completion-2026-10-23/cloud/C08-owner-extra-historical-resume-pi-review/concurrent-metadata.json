@@ -1,0 +1,47 @@
+{
+  "scope": "metadata only; not a content review or operation of other tickets",
+  "snapshot_start_mtime": 1792764268.191789,
+  "newer_files": [
+    {
+      "path": "cloud/C06-owner-extra-narrow-root-source-acceptance.json",
+      "bytes": 10400,
+      "mtime_ns": 1792764305607766406
+    },
+    {
+      "path": "cloud/C14-controller-live-readonly-workflows/pr32-metadata.json",
+      "bytes": 18723,
+      "mtime_ns": 1792764621159670375
+    },
+    {
+      "path": "cloud/C14-controller-live-readonly-workflows/pr32-metadata.stderr",
+      "bytes": 0,
+      "mtime_ns": 1792764621159670375
+    },
+    {
+      "path": "cloud/C14-controller-live-readonly-workflows/pr32-readback-receipt.json",
+      "bytes": 834,
+      "mtime_ns": 1792764621164081687
+    },
+    {
+      "path": "cloud/C14-controller-live-readonly-workflows/receipt.json",
+      "bytes": 969,
+      "mtime_ns": 1792764488227342331
+    },
+    {
+      "path": "cloud/C14-controller-live-readonly-workflows/stderr.txt",
+      "bytes": 0,
+      "mtime_ns": 1792764488226820484
+    },
+    {
+      "path": "cloud/C14-controller-live-readonly-workflows/stdout.json",
+      "bytes": 210,
+      "mtime_ns": 1792764488226820484
+    },
+    {
+      "path": "progress.md",
+      "bytes": 25610,
+      "mtime_ns": 1792764387986540067
+    }
+  ],
+  "warning": "mtime is not an exact before/after content diff; global integration aggregate drift recorded separately"
+}

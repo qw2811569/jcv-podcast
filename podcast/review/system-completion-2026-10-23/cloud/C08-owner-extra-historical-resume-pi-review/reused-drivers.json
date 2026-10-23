@@ -1,0 +1,23 @@
+{
+  "drivers": [
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C08-B1-B3-owner-approved-pi-review/historical-resume.mjs",
+      "bytes": 6675,
+      "sha256": "64b5c3bd11f81a57aaa80565bfb7f643afd2353c4a2b3b3288b0bc8c02869aba",
+      "modified": false
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c08-historical-extra-review-20261023/podcast/review/system-completion-2026-10-23/cloud/C08-B1-B3-owner-approved/native/c08-b1b3-attack-matrix.mjs",
+      "bytes": 9821,
+      "sha256": "1535088cab73587d6f885dc79b22317fd8f588350d6d5a387057a8b2191a561d",
+      "modified": false
+    },
+    {
+      "path": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-c08-historical-extra-review-20261023/podcast/review/system-completion-2026-10-23/cloud/C08-B1-B3-owner-approved/native/run-author-isolated.mjs",
+      "bytes": 2884,
+      "sha256": "3132d236bb86c4e166559e4f6738c2d22c4a8373168df649df73d7f93c1157bb",
+      "modified": false
+    }
+  ],
+  "historical_driver_source_root_change": "argv only; driver bytes unchanged"
+}

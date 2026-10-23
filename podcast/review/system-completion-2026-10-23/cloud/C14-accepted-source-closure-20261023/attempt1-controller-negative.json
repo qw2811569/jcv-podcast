@@ -1,0 +1,8 @@
+{
+  "state": "CONTROLLER_ASSERT_BEFORE_PRODUCT_WRITE",
+  "error": "AssertionError at controller line22",
+  "diagnosis": "Anticipated CODE insertion anchor prepare-research-mainline-calendar.mjs is absent. Actual unique prepare-industry-map.mjs anchor confirmed.",
+  "product_files_changed": false,
+  "source_review_or_product_fix_round_consumed": false,
+  "preexisting_four_C14_snapshots_preserved": true
+}

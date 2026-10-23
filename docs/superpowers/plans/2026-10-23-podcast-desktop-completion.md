@@ -167,7 +167,7 @@ C08唯一R1 `d9139052` 已由同一Pi thread複驗REJECT：B1換自述authority�
 
 本人其後明確核准額外一次兩檔窄票，真Claude11e0117c與唯一Pi52d1fe01-207c-4d96-b44d-65571a3e72a4已完成，仍REJECT：原三攻擊全拒、Node24 suites123/123與33/33，但SIGKILL後合法晚到研究／writing brief使歷史r0無法續接。依該票約定保存即止、零自動補修／第二覆核；C14仍不納這版。原件／root決定在cloud/C08-B1-B3-owner-approved-root-decision.json，未啟動剩餘條件在C08-extra-rejected-next-work-order.md。帳號本人最新仍答「尚未完成／不確定」，不冒D1–D3完成。
 
-本人最新核准後C08再一次窄票真Codex task_e_6adb5dafd55c8323a0ec3a209376d107已READY／full95198B，同原Pi一次複驗已排入；只helper＋test處理合法新研究下歷史revision續接，0 further fixes／0新Claude，不重置舊額度。尚未採source，不將原H1負證改綠。
+本人最新核准C08窄票真Codex task_e_6adb5dafd55c8323a0ec3a209376d107／full95198B已由原Pi完成REJECT。原H1兩例及Node24 suites／三攻擊通，但合法explicit historical research SHA在winner lookup之前仍對current research比對，root與Pi靜態讀證一致；補充dynamic harness失敗不當產品RED。0 further fixes／0第二Pi／0新Claude，不採六source、不重置舊額度；root決定與未啟動條件在cloud/C08-owner-extra-historical-resume-root-decision.json。
 
 ### C09 口吻與文案技巧維護（Claude Cloud 接線＋錄後原件核對）
 
@@ -230,6 +230,8 @@ U33／U35併入原C14的驗收差額（待實作與當版驗證，不增加新�
 | C06/C14/C15真接線 | canonical debt實輸出→真caller→builder/checker/context→同版issues／delivery state，合法optional仍optional；不沿舊knownblock冒當版已驗，中文日期真缺與checker誤判可辨 | 只有reader／fixture ref、跨集body、raw／cache漂移、未解issue消失、manual冒READY、只缺圖卡／ASR全擋稿均不接受；不新增owner-ID或缺receipt就卡人工的新硬門，真交易／已錄保護不變 |
 
 根因證據在本輪cloud/U33-omission-cause-Codex/、U33-omission-cause-Pi/及U33-omission-cause-Claude/。沒有當時原件的部分不升格已證；這些驗收條目尚不是測試通過收據。
+
+C14當前僅形成accepted-source-only候選：依既有source接受／排除程序，明示排除C04／C08全部退件production source，用已接受Git author與最新C06。root必要closure511rows／82test入口已定，將固定唯一H/T做四required source CI及一次archive/readback；不能由此關閉C04／C08、原B3 native RED、M2／staging／formal或全系統。六C08與main並行WIP保全，0 source補修／I3，原20/28/36/45/50契約不變。
 
 ### C15 今天 EP66（Cloud研究/主筆＋root＋Pi）
 
