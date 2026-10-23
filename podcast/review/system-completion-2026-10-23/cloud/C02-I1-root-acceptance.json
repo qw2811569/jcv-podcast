@@ -1,0 +1,65 @@
+{
+  "schema": "root-narrow-source-acceptance/v1",
+  "at": "2026-10-23T06:20:34.886602+00:00",
+  "verdict": "ACCEPT_NARROW_C02_SOURCE_AND_IMMUTABLE_SNAPSHOT",
+  "source": {
+    "podcast/tools/lib/closure-witness.mjs": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932",
+    "podcast/tools/lib/closure-witness.test.mjs": "03776c8f377c46c06d5213b22d7db4e86883ccac7659e692f73aae762e2b08c6",
+    "docs/contracts/trading-calendar-sources-v2.md": "345f5f28e3eace7884ebee1082fd2127b813909fb5c752442924a69a20517073",
+    "podcast/review/system-completion-2026-10-23/cloud/C02b-report.md": "3950b0e1f2c8ef4291d14753dad0fa1eec6a55a5a320a77cf149e6911a945a4c",
+    "podcast/tools/lib/market-closure.mjs": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412",
+    "podcast/tools/prepare-research-mainline-calendar.mjs": "4763638b7e078c9541794cba36d3648ca71bd8e13f8f6fd3f1665cb02d629850",
+    "podcast/tools/prepare-research-mainline-calendar.test.mjs": "43fbb13a7b0312101420920ed9259a5eb1240d13dea4d454ba2edb6309923ff1"
+  },
+  "independent_review": {
+    "thread": "05a23126-0698-47a3-a147-e0cd01493812",
+    "path": "cloud/C02-I1-pi-review.json",
+    "sha256": "aa4570b8b44c79f98d0f49730e3349d4ee74f0f6d6d2580ea19b4236b8c9b272",
+    "native_exit": 0
+  },
+  "integration_round_used": "I1 of max 2; not a second Cloud R1",
+  "root_red": {
+    "at": "2026-10-23T06:11:08.987289+00:00",
+    "argv": [
+      "node",
+      "--test",
+      "--test-name-pattern=verified closure snapshot",
+      "podcast/tools/lib/closure-witness.test.mjs"
+    ],
+    "exit": 1,
+    "stdout_sha256": "68012818ec3b157d1a13b75aac8ad3df0021e44e7f800dfcbb78b64b5d37b08b",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_helper_sha256": "94f31ab2aeeb5ddd39711fe24e48e5899291789dff376fe92c4a563030de2bc9",
+    "boundary": "Original R1 Pi counterexample, integration correction round 1 of 2; no formal mutation"
+  },
+  "root_green": {
+    "at": "2026-10-23T06:11:20.446718+00:00",
+    "argv": [
+      "node",
+      "--test",
+      "podcast/tools/lib/closure-witness.test.mjs",
+      "podcast/tools/prepare-research-mainline-calendar.test.mjs"
+    ],
+    "exit": 0,
+    "stdout_sha256": "61f2be7b820421ed6faf2bd923b819d5a28af95ca58589358d2a96d799e4163e",
+    "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "source_helper_sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932",
+    "source_test_sha256": "03776c8f377c46c06d5213b22d7db4e86883ccac7659e692f73aae762e2b08c6",
+    "boundary": "Scoped integration correction I1; not native/formal or full consumer generation fencing"
+  },
+  "accepted_scope": [
+    "C02b-R1 exact raw/text/annual source trust and ancestor path checks",
+    "I1 recursively immutable branded in-memory snapshot",
+    "verified static 2026-10-23 closure uses last complete session 2026-10-22"
+  ],
+  "original_R1_REJECT_retained": true,
+  "remaining": [
+    "all-consumer generation pin and fresh fencing",
+    "formal calendar authority adoption",
+    "same-tree required CI",
+    "native/staging/formal end-to-end"
+  ],
+  "native_accepted": false,
+  "formal_accepted": false,
+  "episode_recording_ready": false
+}

@@ -1,0 +1,40 @@
+{
+  "fixedSeven": [
+    {
+      "path": "docs/contracts/trading-calendar-sources-v2.md",
+      "sha256": "345f5f28e3eace7884ebee1082fd2127b813909fb5c752442924a69a20517073",
+      "unchanged": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C02b-report.md",
+      "sha256": "3950b0e1f2c8ef4291d14753dad0fa1eec6a55a5a320a77cf149e6911a945a4c",
+      "unchanged": true
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.mjs",
+      "sha256": "94f31ab2aeeb5ddd39711fe24e48e5899291789dff376fe92c4a563030de2bc9",
+      "unchanged": true
+    },
+    {
+      "path": "podcast/tools/lib/closure-witness.test.mjs",
+      "sha256": "ccfedb9fc7f5891f3aac5f5d468389fdca246a14aee61a0c63eeeaf6309a18fa",
+      "unchanged": true
+    },
+    {
+      "path": "podcast/tools/lib/market-closure.mjs",
+      "sha256": "b04f8e315ecb1928f2023fd356b493f6e665a5ca53946a9d1a3b03a8d128f412",
+      "unchanged": true
+    },
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.mjs",
+      "sha256": "4763638b7e078c9541794cba36d3648ca71bd8e13f8f6fd3f1665cb02d629850",
+      "unchanged": true
+    },
+    {
+      "path": "podcast/tools/prepare-research-mainline-calendar.test.mjs",
+      "sha256": "43fbb13a7b0312101420920ed9259a5eb1240d13dea4d454ba2edb6309923ff1",
+      "unchanged": true
+    }
+  ],
+  "all91DependencySourcesUnchanged": true
+}

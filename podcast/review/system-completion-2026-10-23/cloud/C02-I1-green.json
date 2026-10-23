@@ -1,0 +1,15 @@
+{
+  "at": "2026-10-23T06:11:20.446718+00:00",
+  "argv": [
+    "node",
+    "--test",
+    "podcast/tools/lib/closure-witness.test.mjs",
+    "podcast/tools/prepare-research-mainline-calendar.test.mjs"
+  ],
+  "exit": 0,
+  "stdout_sha256": "61f2be7b820421ed6faf2bd923b819d5a28af95ca58589358d2a96d799e4163e",
+  "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "source_helper_sha256": "aec70c85ed89c5c0480b65fa7e22ee026fc35581a078b4a283c22bcefc3e7932",
+  "source_test_sha256": "03776c8f377c46c06d5213b22d7db4e86883ccac7659e692f73aae762e2b08c6",
+  "boundary": "Scoped integration correction I1; not native/formal or full consumer generation fencing"
+}

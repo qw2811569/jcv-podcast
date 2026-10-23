@@ -1,0 +1,13 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "## REJECT\n\n原三項信任反例已擋住，但仍有 **1 項阻擋**：\n\n合法 reader 回傳的物件可被修改；把日期改成 **10/26**、`full_day=false`、清空 sources、刪除 annual、generation 改為全零後，真 adapter 仍回：\n\n```json\n{\"last_complete_session\":null,\"reason\":\"官方臨時全日休市\",\"source_generation\":\"0000000000000000000000000000000000000000000000000000000000000000\"}\n```\n\n原因：`closure-witness.mjs:160–164` 的 WeakSet 只記身分，`market-closure.mjs:18–20` 未綁住已驗內容。\n\n### 兩組實測\n- `node review.mjs 1`：**exit 1**，上述反例穿透；其餘原信任負例均拒絕。\n- `node review.mjs 2`：**exit 0**；真 CLI 正向、各來源負例、合法雙程序競爭、static 日期與既有 `buildPostcloseDelta` 讀回均符合 assertions。\n- static **10/23→10/22** 可單獨窄接受；不代表整包通過。\n\n固定七檔 SHA 前後一致；指定 diff、helper、calendar SHA 均核對相符。未改 source、未第二次修正。\n\n完整 source/hash、命令、真 exits/returns、input hashes、mutation 與界線：\n`/tmp/C02b-R1-pi-review-xvLiLC6w/REVIEW.md`\n\n**native formal、正式 authority 採用、全 consumer generation pin／fresh fencing 仍缺；維持 partial，不可 signednative。**"
+    }
+  ],
+  "structuredContent": {
+    "threadId": "05a23126-0698-47a3-a147-e0cd01493812",
+    "content": "## REJECT\n\n原三項信任反例已擋住，但仍有 **1 項阻擋**：\n\n合法 reader 回傳的物件可被修改；把日期改成 **10/26**、`full_day=false`、清空 sources、刪除 annual、generation 改為全零後，真 adapter 仍回：\n\n```json\n{\"last_complete_session\":null,\"reason\":\"官方臨時全日休市\",\"source_generation\":\"0000000000000000000000000000000000000000000000000000000000000000\"}\n```\n\n原因：`closure-witness.mjs:160–164` 的 WeakSet 只記身分，`market-closure.mjs:18–20` 未綁住已驗內容。\n\n### 兩組實測\n- `node review.mjs 1`：**exit 1**，上述反例穿透；其餘原信任負例均拒絕。\n- `node review.mjs 2`：**exit 0**；真 CLI 正向、各來源負例、合法雙程序競爭、static 日期與既有 `buildPostcloseDelta` 讀回均符合 assertions。\n- static **10/23→10/22** 可單獨窄接受；不代表整包通過。\n\n固定七檔 SHA 前後一致；指定 diff、helper、calendar SHA 均核對相符。未改 source、未第二次修正。\n\n完整 source/hash、命令、真 exits/returns、input hashes、mutation 與界線：\n`/tmp/C02b-R1-pi-review-xvLiLC6w/REVIEW.md`\n\n**native formal、正式 authority 採用、全 consumer generation pin／fresh fencing 仍缺；維持 partial，不可 signednative。**"
+  },
+  "isError": false
+}

@@ -1,0 +1,29 @@
+✔ official audit bytes form a typed dual-market, append-only generation and rerun is a no-op (28.202312ms)
+✔ verified closure snapshot cannot acquire different claims after readback (12.616392ms)
+✔ wrong hash, issuer, one market, path escape and body contradiction fail closed before output (14.215293ms)
+✔ two independent CLI processes cannot replace a generation (140.707105ms)
+✔ annual hex alone and independently hashed contradictory text are rejected without output (9.525785ms)
+✔ read freshly revalidates annual/raw/text and adapter rejects thin, direct, or spread-forged objects (14.142081ms)
+✔ input and output ancestor symlinks fail before mkdir, lock, temp, or append (8.983901ms)
+✔ 外部公告只能形成衝突，不合成 TWSE raw，原 bytes 保持不變 (47.340426ms)
+✔ 具名 official revision 對未消費集做 CAS refresh、保存舊原件，重跑 exact no-op (55.154906ms)
+▶ 真檔案中的 brief/issuance SHA pin 擋 refresh，不呼叫來源、不改 bytes
+  ✔ ep60/cowork/brief.research.json (10.316042ms)
+  ✔ ep60/research-mainline-shadow-issuance.json (9.980429ms)
+✔ 真檔案中的 brief/issuance SHA pin 擋 refresh，不呼叫來源、不改 bytes (21.503689ms)
+▶ fetch 期間新增 consumed pin 或改 registry 都 fail closed，不覆寫
+  ✔ pin (12.621448ms)
+  ✔ registry (13.182614ms)
+✔ fetch 期間新增 consumed pin 或改 registry 都 fail closed，不覆寫 (26.666774ms)
+✔ 不可達、redirect、錯 content-type/year/損毀皆不假 READY 且不覆寫 (44.316754ms)
+✔ symlink calendar path 與不完整 control 皆拒絕 (13.912544ms)
+✔ 缺日曆也先驗休市衝突／control；拒絕前零 fetch、零寫入 (16.788541ms)
+✔ state／brief／receipt 損毀、未知 shape 或已有 consumer 歷史，都不能證明未消費 (70.333038ms)
+ℹ tests 19
+ℹ suites 0
+ℹ pass 19
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 468.383068
