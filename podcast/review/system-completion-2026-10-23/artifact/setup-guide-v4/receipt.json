@@ -1,0 +1,123 @@
+{
+  "schema": "p3-setup-guide-v4-native-receipt/v1",
+  "at": "2026-10-23",
+  "revision": "V4.1",
+  "requester_words": "claude 網頁版設定，讓他做成原生網站要圖文並茂盡可能白話，不然這樣我看不懂",
+  "authorization": "root message (same conversation): native Artifact publish approved (sequence354); declaring only the official downloads capability is allowed for the ZIP download; other capabilities and private/sharing unchanged",
+  "frozen_source_H": "f121923dbff2d12d067d3d3b47c8538159008307 (read with git show only; not checked out/merged)",
+  "inputs_from_H": {
+    "web/one-time-setup.md": {
+      "bytes": 2108,
+      "sha256": "d27386225a146404f9799cb3c8b0fa91cc0a4123ba09fa89ff527998e4dc04c9"
+    },
+    "web/jcv-podcast-writer-0.4.2.zip": {
+      "bytes": 160116,
+      "sha256": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c"
+    },
+    "artifact/web-v3/product-walkthrough-v3.html": {
+      "bytes": 33340,
+      "sha256": "14c386223e003f204a5282d21b2730ba73fffc929a3bcfb03f7d661b9cf49841"
+    },
+    "artifact/web-v3/native-receipt.json": {
+      "bytes": 3190,
+      "sha256": "6ea08a7a3102b7a54e15190aab839f19d615801d4caacff40c724bb47203a1fe"
+    }
+  },
+  "artifact": {
+    "url": "https://claude.ai/artifact/JwKwfRgV3kDdDZZMWNjYeC",
+    "id": "914131ca-ff45-4016-b72f-3860f91c74c9",
+    "version_history_this_ticket": [
+      {
+        "version": "1792736594-e25e",
+        "label": "Version 3",
+        "role": "pre-update live = accepted V3"
+      },
+      {
+        "version": "1792771650-6dad",
+        "label": "Version 4",
+        "role": "V4.0 publish; returned downloads-not-declared warning; kept in history and in v4.0-published/"
+      },
+      {
+        "version": "1792771998-0c27",
+        "label": "Version 5",
+        "role": "V4.1 current"
+      }
+    ],
+    "new_version": "1792771998-0c27",
+    "publish_label": "V4.1 下載寫稿包走官方存檔",
+    "privacy_after": "private, owned by user (read header)",
+    "sharing_changed": false,
+    "runtime_capabilities_after": {
+      "downloads": {}
+    },
+    "contract_after": "0.2.89",
+    "other_capabilities": "none",
+    "publish_warning": "none on V4.1 (V4.0 warning text kept in v4.0-published/native-tool-results.md)",
+    "icon_passed": false,
+    "force_used": false,
+    "new_artifact_created": false,
+    "watch_subscription": "not registered; not claimed"
+  },
+  "source": {
+    "path": "podcast/review/system-completion-2026-10-23/artifact/setup-guide-v4/setup-guide-v4.html",
+    "bytes": 291936,
+    "sha256": "34efbcce2249cec4baf6512fe7bbd78c71e573ce801b8b924c5626eebf32cacd",
+    "v3_preserved": "V3 bytes from line 5 to end (33019 B) embedded verbatim in #page-tour; lines 1–4 (title/meta/fonts) carried by the page head",
+    "zip_embedded": "original ZIP bytes as base64; size + SHA-256 checked in page before handing over; not rebuilt",
+    "download_path": "native: claude.use('downloads').save({filename, data: Blob}) → Claude shows its own save confirmation; local browser without window.claude: Blob anchor fallback",
+    "direct_links": [
+      "https://claude.ai/settings/capabilities",
+      "https://claude.ai/customize/skills",
+      "https://claude.ai/customize/connectors"
+    ]
+  },
+  "readback": {
+    "path": "podcast/review/system-completion-2026-10-23/artifact/setup-guide-v4/native-readback.html",
+    "bytes": 292482,
+    "sha256": "cdabdac7db8ca6bf49519ba75d14aea714dcb7b9aa3c63ae8824bd94641d6220",
+    "skeleton_prefix_bytes": 531,
+    "skeleton_suffix": "\\n</body></html>",
+    "core_bytes": 291936,
+    "core_sha256": "34efbcce2249cec4baf6512fe7bbd78c71e573ce801b8b924c5626eebf32cacd",
+    "core_equals_source": true
+  },
+  "browser_check": {
+    "file": "podcast/review/system-completion-2026-10-23/artifact/setup-guide-v4/browser-result.json",
+    "runner": "chromium 141.0.7390.37",
+    "target": "native-readback.html as file:// (local Chromium; not the claude.ai viewer)",
+    "desktop_1280": "68/68",
+    "mobile_390": "68/68",
+    "console_errors_or_warnings": 0,
+    "page_errors": 0,
+    "external_requests": "Google Fonts only",
+    "plain_download_verified": {
+      "filename": "jcv-podcast-writer-0.4.2.zip",
+      "bytes": 160116,
+      "sha256": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c"
+    },
+    "simulated_host_download": {
+      "note": "stubbed window.claude.use(\"downloads\") — simulation, not the native viewer",
+      "saves": [
+        {
+          "filename": "jcv-podcast-writer-0.4.2.zip",
+          "size": 160116,
+          "hex": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c"
+        }
+      ],
+      "plainDownloads": 0,
+      "status": "你按了同意，檔案已交給你的瀏覽器存檔：jcv-podcast-writer-0.4.2.zip。到「下載」資料夾找它。",
+      "ok": true
+    }
+  },
+  "native_viewer_verified": false,
+  "native_viewer_gap": "no claude.ai-signed-in browser, desktop app or phone in this cloud session; the real save-confirmation prompt, viewer clicks and phone rendering are not observed",
+  "account_settings_detected": false,
+  "claims_not_made": [
+    "account switches turned on",
+    "skill installed",
+    "Google Drive connected",
+    "data read / delivery working",
+    "automatic drafting, Notion, notification, wrap-up",
+    "C08 runtime or whole-system completion"
+  ]
+}

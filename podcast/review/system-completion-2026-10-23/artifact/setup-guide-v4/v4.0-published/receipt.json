@@ -1,0 +1,94 @@
+{
+  "schema": "p3-setup-guide-v4-native-receipt/v1",
+  "at": "2026-10-23",
+  "requester_words": "claude 網頁版設定，讓他做成原生網站要圖文並茂盡可能白話，不然這樣我看不懂",
+  "frozen_source_H": "f121923dbff2d12d067d3d3b47c8538159008307 (read with git show only; not checked out/merged)",
+  "inputs_from_H": {
+    "web/one-time-setup.md": {
+      "bytes": 2108,
+      "sha256": "d27386225a146404f9799cb3c8b0fa91cc0a4123ba09fa89ff527998e4dc04c9"
+    },
+    "web/jcv-podcast-writer-0.4.2.zip": {
+      "bytes": 160116,
+      "sha256": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c"
+    },
+    "artifact/web-v3/product-walkthrough-v3.html": {
+      "bytes": 33340,
+      "sha256": "14c386223e003f204a5282d21b2730ba73fffc929a3bcfb03f7d661b9cf49841"
+    },
+    "artifact/web-v3/native-receipt.json": {
+      "bytes": 3190,
+      "sha256": "6ea08a7a3102b7a54e15190aab839f19d615801d4caacff40c724bb47203a1fe"
+    }
+  },
+  "artifact": {
+    "url": "https://claude.ai/artifact/JwKwfRgV3kDdDZZMWNjYeC",
+    "id": "914131ca-ff45-4016-b72f-3860f91c74c9",
+    "pre_update_live_version": "1792736594-e25e",
+    "pre_update_is_accepted_v3": true,
+    "conflict_found": false,
+    "new_version": "1792771650-6dad",
+    "new_version_label": "Version 4",
+    "publish_label": "V4 第一次設定導覽",
+    "privacy_before": "private, owned by user",
+    "privacy_after": "private, owned by user",
+    "sharing_changed": false,
+    "runtime_capabilities_before": "none declared",
+    "runtime_capabilities_after": "none declared",
+    "contract_pin": "none",
+    "icon_passed": false,
+    "force_used": false,
+    "new_artifact_created": false,
+    "watch_subscription": "not registered (mint_failed); not claimed",
+    "earlier_versions": "Version 1–3 remain in service history; not deleted"
+  },
+  "source": {
+    "path": "podcast/review/system-completion-2026-10-23/artifact/setup-guide-v4/v4.0-published/setup-guide-v4.html",
+    "bytes": 290374,
+    "sha256": "1005d37d9457fa0a212b4a23df3580c6290ec7b9450f899756027ba42f636ef8",
+    "v3_preserved": "V3 bytes from line 5 to end (33019 B; title/meta/font link lines 1–4 dropped because the page head now carries them) embedded verbatim in #page-tour",
+    "zip_embedded": "original ZIP bytes as base64; decoded and checked (size + SHA-256) in page before download; not rebuilt"
+  },
+  "readback": {
+    "path": "not kept as a file (space); it was byte-identical to the 531-byte publish skeleton + this source + '\\n</body></html>' (sha256 above, cmp-checked against the tool-saved copy at the time)",
+    "bytes": 290920,
+    "sha256": "8a9458f064dfb18f7653e81b546b886c178676c6750689f7676e2c47ae710083",
+    "skeleton_prefix_bytes": 531,
+    "skeleton_suffix": "\\n</body></html>",
+    "core_bytes": 290374,
+    "core_sha256": "1005d37d9457fa0a212b4a23df3580c6290ec7b9450f899756027ba42f636ef8",
+    "core_equals_source": true
+  },
+  "browser_check": {
+    "file": "podcast/review/system-completion-2026-10-23/artifact/setup-guide-v4/v4.0-published/browser-result.json (screenshots of V4.0 not kept; V4.1 screenshots in ../screenshots)",
+    "runner": "chromium 141.0.7390.37",
+    "target": "native-readback.html opened as file:// (local; not the claude.ai viewer)",
+    "desktop_1280": "67/67",
+    "mobile_390": "67/67",
+    "console_errors": 0,
+    "page_errors": 0,
+    "external_requests": "Google Fonts only",
+    "download_verified": {
+      "filename": "jcv-podcast-writer-0.4.2.zip",
+      "bytes": 160116,
+      "sha256": "99cc87d371131cc51a12ebe6d11eb5490640b19c47c3c4f1b4b4e9895c915f5c"
+    }
+  },
+  "native_viewer_verified": false,
+  "native_viewer_gap": "no claude.ai-signed-in browser, desktop app or phone in this cloud session; clicks inside the native viewer not performed",
+  "download_in_native_viewer": "EXPECTED BLOCKED: the viewer sandbox blocks blob/data downloads; page calls claude.use('downloads') which returns null because the capability is not declared (the request forbade changing runtime capabilities). Page shows the fallback: say「寫稿包下載不了」in the original conversation. Declaring {downloads:{}} is the requester's decision.",
+  "account_settings_detected": false,
+  "claims_not_made": [
+    "account switches turned on",
+    "skill installed",
+    "Google Drive connected",
+    "data read / delivery working",
+    "automatic drafting, Notion, notification, wrap-up",
+    "C08 runtime or whole-system completion"
+  ],
+  "superseded_by": {
+    "version": "1792771998-0c27",
+    "label": "Version 5 (V4.1)",
+    "reason": "publish returned a warning that claude.use('downloads') was referenced but not declared; the viewer sandbox blocks blob/data downloads, so V4.0's download button would not work in the native viewer"
+  }
+}
