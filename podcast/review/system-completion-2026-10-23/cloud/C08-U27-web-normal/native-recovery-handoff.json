@@ -1,0 +1,56 @@
+{
+  "schema": "p3-c08-native-recovery-handoff/v1",
+  "at": "2026-10-23T08:30:36.203768+00:00",
+  "status": "DISPATCHED_NATIVE_GIT_DELIVERY_NOT_YET_OBSERVED",
+  "ticket": "C08-U27-WEB-NORMAL-1",
+  "actual_session": "session_01WMUanK3mCk1bCHnEzaNASp",
+  "url": "https://claude.ai/code/session_01WMUanK3mCk1bCHnEzaNASp",
+  "accepted_full_base": "4007ccae9346d9bab18d9ca03f5e3fd75c13f62d",
+  "target_ref": "p3/system-completion-20261023",
+  "actual_dispatch_exit": 0,
+  "actual_native_owner_branch": null,
+  "actual_native_owner_commit": null,
+  "last_actual_git_observation": {
+    "at": "2026-10-23T08:27:37.634971+00:00",
+    "receipt": "native-head-observation-09.json",
+    "C08_new_branch_observed": false
+  },
+  "whole_repository_branch_discovery": {
+    "at": "2026-10-23T08:22:33.712251+00:00",
+    "actual_heads": 66,
+    "receipt": "native-all-heads-discovery-01.json",
+    "C08_new_branch_observed": false
+  },
+  "preflight_complete": {
+    "source_paths": 20,
+    "four_new_absences_git_and_local": true,
+    "contexts": 6,
+    "context_bytes": 136841,
+    "same_accepted_git_and_local_bytes": true,
+    "cloud_context_readback": "NOT_YET_OBSERVED"
+  },
+  "controller": {
+    "path": "native-recovery-controller.py",
+    "bytes": 6530,
+    "sha256": "8433fce57ae43c1c47453b7f657e7520775aecdd758b67e691ec53c8a73f6849",
+    "finite_static_receipt": "native-recovery-controller-static-check.json",
+    "executed": false
+  },
+  "next": [
+    "Await actual session update or a newly observed native branch; root has a pending user status question. Do not re-dispatch, guess quota, retry teleport, or poll Git at high frequency.",
+    "Only after actual branch/commit observed: read-only fetch exact actual ref, inspect commit ancestry and whole changed-path list versus same full base; no guessed branch or endpoint.",
+    "Controller defaults to inspection only; it validates 3+3 source ownership, unchanged local owned before pins/four absence, regular Git files, evidence conflicts and total <=1MiB. Use --apply only for same exact candidate after scope check. No integration Git stage/commit/push.",
+    "Retain complete native Git diff and full owner tests/stdout/stderr/exit plus exact source/context readback. APPLIED_NOT_ACCEPTED remains until original independent Pi; one implementation/one review/max one same-point correction, no I3.",
+    "Keep D1 private identity, D2 web source read, D3 raw3 transport and canonical lineage binding named WAITING. Do not claim native web/account/formal/recording ready."
+  ],
+  "not_performed": {
+    "product_edits": true,
+    "source_recovery_or_apply": true,
+    "tests_or_local_models": true,
+    "git_stage_commit_push": true,
+    "P1_P2_or_VM_operations": true,
+    "EP66_edits": true,
+    "extra_implementation_or_review": true
+  },
+  "protected_history": "Original workorder/optional/preflight, C05/C03 accepted code/receipts, EP65/v2 REJECT and other owners remain untouched."
+}

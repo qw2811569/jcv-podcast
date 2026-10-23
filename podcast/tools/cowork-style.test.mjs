@@ -20,6 +20,37 @@ test('口播與標題擋錢變貴類直譯，保留具體利率與估值說法',
   }
 })
 
+test('兩種 Cowork profile 只攔高信心金融「新錢」直譯，保留日常用法', () => {
+  const positives = [
+    '先對上禮拜。新錢這邊，上禮拜的方向是先保留現金。',
+    '手上有一筆新錢，現在要買哪一檔股票？',
+    '如果你有一筆新的錢，要投入股票還是先留現金？',
+    '新錢先別急著進場。',
+    '<h2>有一筆新<span class="o">錢</span>，要買哪檔股票？</h2>',
+    '一筆新的<span>錢</span>，先留現金。',
+  ]
+  const negatives = [
+    '這一筆新錢是過年換鈔包紅包用的。', '這一筆新的錢是過年換鈔包紅包用的。',
+    '換好新錢之後買哪個禮盒？', '新錢拿來買哪個便當？',
+    '過年換新錢發紅包。', '我買了新錢包。', '這是新錢幣的圖案。',
+    '買了新錢包，再看股票。', '過年換新錢，剩下的拿去投資股票。',
+    '有可投入的資金，先比較股票與現金。', '目前還沒投入的資金先留著。',
+  ]
+  for (const profile of ['script', 'metadata']) {
+    for (const source of positives) {
+      const result = analyzeCoworkStyle(`前言。\n${source}`, { label: `${profile}.md`, profile })
+      const finding = result.findings.find(item => item.rule === 'new-money-calque')
+      assert.equal(result.ok, false, source)
+      assert.deepEqual([finding?.file, finding?.line, finding?.severity], [`${profile}.md`, 2, 'error'], source)
+    }
+    for (const source of negatives) assert.equal(analyzeCoworkStyle(source, { profile }).ok, true, source)
+    assert.equal(analyzeCoworkStyle('<!-- 一筆新錢要買股票 -->可投入的資金先留著。', { profile }).ok, true)
+    assert.equal(analyzeCoworkStyle('<!-- lint-ignore-start -->一筆新的錢要投入股票<!-- lint-ignore-end -->可投入的資金先留著。', { profile }).ok, true)
+    const outside = analyzeCoworkStyle('<!-- 一筆新錢要買股票 -->一筆新的錢先留現金。', { profile })
+    assert.ok(outside.findings.some(item => item.rule === 'new-money-calque'))
+  }
+})
+
 test('破折號與報告式宣告列出檔名行號，不把負號或英文連字符當破折號', () => {
   const result = analyzeCoworkStyle('CoWoS-L，2026-09-16，-3%。\n這週——轉弱。\n那我就要問了', { label: '稿.md' })
   assert.equal(result.ok, false)

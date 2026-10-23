@@ -1,0 +1,536 @@
+C08-U27-WEB-NORMAL-1 — implement isolated web normal staging on the accepted full Git base.
+
+This is an actual authorized implementation, not a plan-only request. Work in the connected qw2811569/jcv-podcast repository using EXACT base 4007ccae9346d9bab18d9ca03f5e3fd75c13f62d on p3/system-completion-20261023. Create/keep your own cloud branch based exactly on this commit; do not merge any PR. You are not alone in the codebase: preserve others' changes, never revert to an older base. Root exclusively stages/commits/pushes the integration tree; you may commit and push your own native Claude branch so root can recover your full diff.
+
+CURRENT AUTHORITY PREFIX OVERRIDES HISTORICAL PREPARATION STATUS ONLY: C05 initial implementation correct ID is task_e_6adafedba91483239d1262b665d5c493 (the original work-order has typo task_e_6adafedba91483238fee1602b665d5c493). Its unique R1 is task_e_6adb09664d148323b8580285090a98fe, Pi ACCEPT_NARROW, accepted and pushed at this full base. C03 unique R1 also accepted narrowly, committed 4487b6f3 (full commit in manifest) and present in this base. Therefore C08's dependency gate is now satisfied. Do not edit historical workorder/optional/preflight documents to rewrite their old status, and do not run a second review or upstream fix.
+
+No code seed is needed or allowed. Never apply rejected C08 v2, EP65, C03, or other patch. Your ownership is exactly the original three production and three direct test paths below. Preserve ALL accepted C05 ensurePublicContext changes; author job changes are solely semantic-equivalent extraction of freezeResearchSources to common helper/import. C03 pins must remain unchanged. Do not modify EP66, U29 style, Skill, package/workflow/manifest, role/actor/tick/provider, Drive/HTTP platform, P1/P2, credentials, active/canonical/formal roots or protected EP65.
+
+Before editing, verify exact HEAD/base source pins, four planned-new path absences, and read ALL six exact context files from accepted Git base. Report actual readback SHA/bytes and full base in your native evidence; merely saying paths were available is insufficient. Original complete work-order text is inline below, and all context files are readable in this accepted Git commit. The two audit JSON files are historical context only, never current source authority. If any Git/readback mismatch or missing essential genuine producer fixture, STOP with named SOURCE_GAP and preserve evidence rather than fabricate. Missing local shared-context file in your Cloud container means local-environment check unavailable: no environment operations, and never fabricate shared-context PASS.
+
+Execute one bounded implementation and the three owned test files only. No npm install, full CI, live/network data, FinMind, VM/remote operations, nested model calls or fake okBrief/checker acceptance. Existing author suite includes a pinned local-launcher fixture that needs explicit PODCAST_WORKSPACE_ROOT through the existing isolated runtime routing; do not delete, skip, rename or weaken that test. If it fails from missing workspace, preserve raw failure and report it, do not call the entire suite green. Use installed dependencies only; any necessary source fixture must be isolated and accurately labeled local synthetic, exercised through genuine prepare/research(Wed1/Fri3)/brief/checker/freeze consumers.
+
+Implementation/reports only; independent Pi is performed later by root (one review plus at most one same-point correction). No I3/integration3. D1/D2/D3 remain individually WAITING and no canonical binding proof is invented. Off by default; no canonical authority, no ADOPTED/READY. Durable episode/normal-author lineage must share one 0→1 cap across candidate and future canonical, prohibit new ID/session/content resets, exact parent r1 only, retain crash/race reservation and immutable raw3 originals.
+
+All finite owner evidence, full test stdout/stderr/exit, pin/readback reports and result.md/json must be under podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/ with TOTAL directory <=1MiB including preexisting optional-preparation.json. Preserve existing files. Do not duplicate the huge source tree or full private fixture packet there. Provide final result with your actual branch/full commit, status, full 6-file diff recoverable from exact base, exact source pins, test command/results and named limitations. Native Claude Git completion/full diff is required; a plan or empty diff is not implementation completion.
+
+ACTUAL DISPATCH MANIFEST (exact source/context pins verified locally against accepted Git full base; Cloud must independently readback):
+{
+  "schema": "p3-c08-claude-cloud-actual-dispatch-manifest/v1",
+  "at": "2026-10-23T08:05:34.331670+00:00",
+  "ticket": "C08-U27-WEB-NORMAL-1",
+  "status": "BASE_AND_LOCAL_PINS_VERIFIED_CLOUD_DISPATCH_PENDING",
+  "accepted_full_base": "4007ccae9346d9bab18d9ca03f5e3fd75c13f62d",
+  "repository": "https://github.com/qw2811569/jcv-podcast.git",
+  "target_ref": "p3/system-completion-20261023",
+  "cloud_owner": "Claude cloud C08 isolated staging owner",
+  "local_owner": "/root/web_normal_cloud; root sole integration Git stager/committer/pusher",
+  "corrections": {
+    "correct_initial_C05_task": "task_e_6adafedba91483239d1262b665d5c493",
+    "C05_C06_R1_task": "task_e_6adb09664d148323b8580285090a98fe",
+    "stale_original_task_typo": "task_e_6adafedba91483238fee1602b665d5c493",
+    "original_preparation_and_preflight_preserved": true
+  },
+  "accepted_C03_commit": "4487b6f3322eea55220fef8165021943e3468c04",
+  "source_pin_manifest": [
+    {
+      "path": "podcast/tools/lib/podcast-web-session.mjs",
+      "role": "owned production",
+      "state": "absent",
+      "git_absent": true,
+      "local_absent": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.mjs",
+      "role": "owned production",
+      "state": "absent",
+      "git_absent": true,
+      "local_absent": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.mjs",
+      "bytes": 87705,
+      "sha256": "fba570ac03668ac4be7d42513790a909110981869893bb40108f95edb0ab697c",
+      "git_blob": "3df2a8995a90ffa3f29849609c258ecd5dacb45d",
+      "git_local_equal": true,
+      "role": "owned production",
+      "state": "existing"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-web-session.test.mjs",
+      "role": "owned direct test",
+      "state": "absent",
+      "git_absent": true,
+      "local_absent": true
+    },
+    {
+      "path": "podcast/tools/lib/podcast-source-freeze.test.mjs",
+      "role": "owned direct test",
+      "state": "absent",
+      "git_absent": true,
+      "local_absent": true
+    },
+    {
+      "path": "podcast/tools/run-podcast-author-job.test.mjs",
+      "bytes": 141517,
+      "sha256": "fd9573b525962a8dfcb268997bc946e97c08c9e6b3cefb83d51285f840ea195b",
+      "git_blob": "8a5aac453d645e8f59c5d530ec83fcef70428822",
+      "git_local_equal": true,
+      "role": "owned direct test",
+      "state": "existing"
+    },
+    {
+      "path": "podcast/tools/run-cowork-handoff.mjs",
+      "bytes": 23150,
+      "sha256": "6d3f233a3f1f3ab22b1d284b00423b588cd1cdc19ae5b094aed3bad57ad7f449",
+      "git_blob": "0722407cfc8f3cea452c219262129e0f6220c818",
+      "git_local_equal": true,
+      "role": "read-only source/checker/protection context",
+      "state": "existing"
+    },
+    {
+      "path": "podcast/tools/build-cowork-brief.mjs",
+      "bytes": 153540,
+      "sha256": "50f789595582ff244a1c66a94caa6c99dcbfb516e5b99f06c7f9df0513efe082",
+      "git_blob": "26be7cd4b0ac1ac99694809b424082662f19863b",
+      "git_local_equal": true,
+      "role": "read-only source/checker/protection context",
+      "state": "existing"
+    },
+    {
+      "path": "podcast/tools/check-cowork-brief.mjs",
+      "bytes": 13430,
+      "sha256": "67f579443a0559131ca9b548b6ade0722654882d6aafc2e19cdc3b4ca923ef28",
+      "git_blob": "62016f69aca784eda113232941ff84ebcf553ec3",
+      "git_local_equal": true,
+      "role": "read-only source/checker/protection context",
+      "state": "existing"
+    },
+    {
+      "path": "podcast/tools/check-cowork-staged.mjs",
+      "bytes": 23535,
+      "sha256": "ebab97ebc8a740e21b1dea50de695294ee9f917e1d1350959418ba66aa2b82f6",
+      "git_blob": "ddc1a059f19ecda9553c71169ef46867d153a857",
+      "git_local_equal": true,
+      "role": "read-only source/checker/protection context",
+      "state": "existing"
+    },
+    {
+      "path": "podcast/tools/run-podcast-inbox-job.mjs",
+      "bytes": 41141,
+      "sha256": "d354bf865d0f476f0afd2c7cd7727a9395584d7159ba9fbf0cc8e03313358698",
+      "git_blob": "8675ee550c3d44bd424f2bc7440865b5d68391bb",
+      "git_local_equal": true,
+      "role": "read-only source/checker/protection context",
+      "state": "existing"
+    },
+    {
+      "path": "podcast/tools/lib/bound-method-snapshots.mjs",
+      "bytes": 4050,
+      "sha256": "ba3fefcc5daed72d60964d984c84fd1757bf55f6eeff6a8dd70a779b04e54f67",
+      "git_blob": "d175ea5bf0afdb9eb096afde2d1a7eecf7097a1a",
+      "git_local_equal": true,
+      "role": "read-only source/checker/protection context",
+      "state": "existing"
+    },
+    {
+      "path": "podcast/tools/lib/bound-method-snapshots-read.mjs",
+      "bytes": 5048,
+      "sha256": "b89ff1e4a76454e975e1f80a1edc0b19c679a7156cb965b6b5e595a35ea2b8a2",
+      "git_blob": "8ff89381daeea689dc64b303005c2a5aed2508e2",
+      "git_local_equal": true,
+      "role": "read-only source/checker/protection context",
+      "state": "existing"
+    },
+    {
+      "path": "podcast/tools/lib/bound-method-roles.mjs",
+      "bytes": 2097,
+      "sha256": "5bb2d89db3fb8cae2a5341ea5bd1eec49174b12b74ddf553619d5b0e958c5c30",
+      "git_blob": "9560f983797ddb0d1c88fa74129e3ca166ca7e7e",
+      "git_local_equal": true,
+      "role": "read-only source/checker/protection context",
+      "state": "existing"
+    },
+    {
+      "path": "podcast/tools/lib/cowork-editorial-review.mjs",
+      "bytes": 6870,
+      "sha256": "6aef1564df45952156e2544abdd28ff3628af6cf19911fcb18d362b4d87bff0e",
+      "git_blob": "75f049e48bed7e306635a699a495e28c4966dcf3",
+      "git_local_equal": true,
+      "role": "read-only source/checker/protection context",
+      "state": "existing"
+    },
+    {
+      "path": "podcast/tools/lib/podcast-author-policy.mjs",
+      "bytes": 693,
+      "sha256": "a0c23cff57a34001cc6f152c01748dc5300389604c757a3862209432dbac84ba",
+      "git_blob": "fcfe20d9d395c969eebeecbcebc2a215c465d8f8",
+      "git_local_equal": true,
+      "role": "read-only source/checker/protection context",
+      "state": "existing"
+    },
+    {
+      "path": "podcast/tools/cowork-session-guard.mjs",
+      "bytes": 15104,
+      "sha256": "394c7ddf3a09975923e34695edec151c0c81a4e6bc49f1703552ae2a7b30ec1e",
+      "git_blob": "754f14a83cd7ee271f8f925176764b9fa47b1063",
+      "git_local_equal": true,
+      "role": "read-only source/checker/protection context",
+      "state": "existing"
+    },
+    {
+      "path": "podcast/tools/run-podcast-production-tick.mjs",
+      "bytes": 10073,
+      "sha256": "26d3811b522e94f4ff57e866c9f3c1cd9dc3a1a4d8fa796c3f014372c842a730",
+      "git_blob": "e6ad7731d93523068e36897e2f0faf86e5d29e01",
+      "git_local_equal": true,
+      "role": "read-only source/checker/protection context",
+      "state": "existing"
+    },
+    {
+      "path": "podcast/tools/lib/episode-contract.mjs",
+      "bytes": 20287,
+      "sha256": "e7c38dc10affa9485b7163544db7d498a29b68e83fd1251e3bf3dea64f782e55",
+      "git_blob": "391f8407605ac26fa67811a1c69198f7b0478892",
+      "git_local_equal": true,
+      "role": "read-only source/checker/protection context",
+      "state": "existing"
+    },
+    {
+      "path": "podcast/tools/episode-types.json",
+      "bytes": 5014,
+      "sha256": "5593041fe7ee9486e938a9c7f109029dab43cc5d57dab8cc1d2f90268f1ea150",
+      "git_blob": "79eef063d75b37a703327c7f5f574f4ddc41311e",
+      "git_local_equal": true,
+      "role": "read-only source/checker/protection context",
+      "state": "existing"
+    }
+  ],
+  "context_manifest": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal-work-order.md",
+      "bytes": 9403,
+      "sha256": "3ee7f4f0dc8d5cc792b943c59d86b745010878b255171ac171a0a9b84ca58a8c",
+      "git_blob": "ea11a6e7d2be9ecafa25fb665cc02beb1c6d2273",
+      "git_local_equal": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/optional-preparation.json",
+      "bytes": 5754,
+      "sha256": "4e7de666d44a42efc0b1695f830b6f7a00ff587b4b560158e471c8f9eaec02d3",
+      "git_blob": "519dfe2c8ef15962793475929b740dac1dde13de",
+      "git_local_equal": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/desktop/C08-web-primary-existing-route.md",
+      "bytes": 18111,
+      "sha256": "a7229e8c98a7d8c0dd1b4cd922779cfdebd134d49911d6986413dc8ea33112e8",
+      "git_blob": "2e20c1c675fcf9c2b13ce5087ca1ebd6c8d4af35",
+      "git_local_equal": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/desktop/C08-web-primary-existing-route.json",
+      "bytes": 83925,
+      "sha256": "a33b45066ad7e392a79c1dd2569a23d541070774b00e8e3ab5ac139e2990b078",
+      "git_blob": "f3482c690780d0376eaef0c720f14961a800be14",
+      "git_local_equal": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/desktop/C08-web-primary-authority-and-staging.md",
+      "bytes": 7732,
+      "sha256": "2ac4c93029fe75f6276cd198eb89133e8900da33d5af2367f0bdf819be5b9b75",
+      "git_blob": "eb8341f9848b614347ee59d75653e80f28c3f9b3",
+      "git_local_equal": true
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/desktop/C08-web-primary-authority-and-staging.json",
+      "bytes": 11916,
+      "sha256": "424411d374876b5dead1ff158091882db8757e22fccad8da4272474965a6771f",
+      "git_blob": "dd7dfb66f4eb86b7cfad898b266eedd50476f853",
+      "git_local_equal": true
+    }
+  ],
+  "context_total_bytes": 136841,
+  "context_delivery": {
+    "mode": "exact files tracked in accepted Git base, instructions and exact pin manifest inline",
+    "git_local_verified": true,
+    "cloud_readback_status": "REQUIRED_IN_NATIVE_OWNER_REPORT_NOT_YET_VERIFIED"
+  },
+  "upstream_acceptance": {
+    "C05_C06": {
+      "root_receipt": {
+        "path": "podcast/review/system-completion-2026-10-23/cloud/C05-C06-R1-root-source-acceptance.json",
+        "bytes": 7558,
+        "sha256": "ba4799543a2481add145503c65ee62be1d7cdae4952da36d8abe816ecc107081",
+        "git_blob": "4fb2187d85a088d1ea1d7aeb28946697ee5d12f1",
+        "git_local_equal": true
+      },
+      "verdict": "ACCEPT_NARROW_SOURCE",
+      "task": "task_e_6adb09664d148323b8580285090a98fe",
+      "pi_thread": "ffc1e903-d327-45d2-b82a-cfa01d4f074d",
+      "source_pins": [
+        {
+          "path": "podcast/tools/build-cowork-brief.mjs",
+          "bytes": 153540,
+          "sha256": "50f789595582ff244a1c66a94caa6c99dcbfb516e5b99f06c7f9df0513efe082",
+          "git_blob": "26be7cd4b0ac1ac99694809b424082662f19863b",
+          "git_local_equal": true
+        },
+        {
+          "path": "podcast/tools/build-cowork-brief.test.mjs",
+          "bytes": 248365,
+          "sha256": "32cfb3d79fa9ca0c45a35ca55d4436b9c76c394f078b7657ea278e073be7e2ba",
+          "git_blob": "30457fd726f0f242e8844ab5212d74a2a1d133d3",
+          "git_local_equal": true
+        },
+        {
+          "path": "podcast/tools/check-industry-q4-due.mjs",
+          "bytes": 3527,
+          "sha256": "9d897baf0540cb231f6dbc9e2c0290bdd3b9e6e7a498d4717fd52e99cca2c39c",
+          "git_blob": "1a00f4fe9bfd3e78d8252dd0db3b83f57c347ffd",
+          "git_local_equal": true
+        },
+        {
+          "path": "podcast/tools/industry-q4-binding.test.mjs",
+          "bytes": 15450,
+          "sha256": "99fa441806aeec76846f7bba2e46c0ffb3b902d7cfedf13925845c222ae7e92d",
+          "git_blob": "b0741d98120513bd942ceb45af1e80683f72e33b",
+          "git_local_equal": true
+        },
+        {
+          "path": "podcast/tools/run-podcast-author-job.mjs",
+          "bytes": 87705,
+          "sha256": "fba570ac03668ac4be7d42513790a909110981869893bb40108f95edb0ab697c",
+          "git_blob": "3df2a8995a90ffa3f29849609c258ecd5dacb45d",
+          "git_local_equal": true
+        },
+        {
+          "path": "podcast/tools/run-podcast-author-job.test.mjs",
+          "bytes": 141517,
+          "sha256": "fd9573b525962a8dfcb268997bc946e97c08c9e6b3cefb83d51285f840ea195b",
+          "git_blob": "8a5aac453d645e8f59c5d530ec83fcef70428822",
+          "git_local_equal": true
+        }
+      ],
+      "evidence_pins": [
+        {
+          "path": "podcast/review/system-completion-2026-10-23/cloud/C05-C06-R1-pi-review.md",
+          "bytes": 8577,
+          "sha256": "9f1d2535f9c52171138cca46fc2fcddcb53f29864f6f7670be42375d2f075414",
+          "git_blob": "82e4a026f508a5d51e556668944541f704834429",
+          "git_local_equal": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-23/cloud/C05-C06-R1-pi-review.json",
+          "bytes": 26874,
+          "sha256": "d88bba60d2a8ce973e0e2562f0fe084494f11ee7c2fda12ab89edd742be634b0",
+          "git_blob": "0608a08d151bc2e444d15625dd094051bd63fb48",
+          "git_local_equal": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-23/cloud/C05-C06-R1-pi-completion-recovery-native.json",
+          "bytes": 3298,
+          "sha256": "dfd88aa8610ec1ea84afed8a7bf672fe2f4923d7ccf9e27d5c72dad4fe1bb907",
+          "git_blob": "26bcff443fdde256c52795a76201f4cc9117d149",
+          "git_local_equal": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-23/cloud/C05-C06-R1-root-recovery.json",
+          "bytes": 1792,
+          "sha256": "ec56dba5f34e64b2254ff245718497536d1de8e8a6805542711952509afd69f9",
+          "git_blob": "9584070670c1e803ea332dd1569cb21e1a695be9",
+          "git_local_equal": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-23/cloud/C05-C06-R1-diff-terminal.stdout",
+          "bytes": 248183,
+          "sha256": "ea5a4a8a95550509d8927bb4d809e6282beeba36eb7ebdd8c68b50d72132359e",
+          "git_blob": "0e54ff225789ab063aadd94a2e1d478c74867a99",
+          "git_local_equal": true
+        }
+      ]
+    },
+    "C03": {
+      "root_receipt": {
+        "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-root-source-acceptance.json",
+        "bytes": 3580,
+        "sha256": "f74fcfcadc140097952ffe9bc40ee53965059d414df46df34b26c48c6abc055b",
+        "git_blob": "1782f73b77a3138f07b8048d41b9f7448e38bbd4",
+        "git_local_equal": true
+      },
+      "verdict": "ACCEPT_NARROW_SOURCE",
+      "task": "task_e_6adb0be42490832383c8701f437259e4",
+      "pi_thread": "3ccec60f-e62c-4073-ac9b-380da162b48f",
+      "source_pins": [
+        {
+          "path": "podcast/tools/lib/research-news-sources.mjs",
+          "bytes": 16361,
+          "sha256": "8a5ca116595054a8be3d76fc34dfdc3cef729b59fd4b8878e9768d11355a1d2d",
+          "git_blob": "1fd618d22f769e100e19a732c4e1dbfef7bfcef6",
+          "git_local_equal": true
+        },
+        {
+          "path": "podcast/tools/collect-research-news.mjs",
+          "bytes": 28537,
+          "sha256": "877051c2aced3df0b34e18363bd7edb70ec995930a3b5307ea5d481556e6b0e4",
+          "git_blob": "3a57113ced0b4dedbc86e4e825f95e2508a748aa",
+          "git_local_equal": true
+        },
+        {
+          "path": "podcast/tools/lib/research-news-sources.test.mjs",
+          "bytes": 10544,
+          "sha256": "8442a690c12e9b9e016d85fba1055b7300b41009fcb96bd72f86337424b1faf5",
+          "git_blob": "961c494687c76f7d1a41e55cf20d722721e35524",
+          "git_local_equal": true
+        },
+        {
+          "path": "podcast/tools/collect-research-news.test.mjs",
+          "bytes": 36851,
+          "sha256": "a489e7ee252261cac98784be9491280452192a1c85db7793d1c8077b755f4e09",
+          "git_blob": "72526978d4e0c4bd219171edc76c0bc5c1fa9208",
+          "git_local_equal": true
+        }
+      ],
+      "evidence_pins": [
+        {
+          "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-pi-review.md",
+          "bytes": 8958,
+          "sha256": "a115a5a70f82e7045093031bfccd3184633539fcd27b2a7e353e82e9ac293e61",
+          "git_blob": "5313d811d3696208a15452990de18483cef76141",
+          "git_local_equal": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-pi-review.json",
+          "bytes": 5542,
+          "sha256": "5f6ecc9c6a5f099b6e7d3fb116f1f560de776f66038488f76aace86ca58ecbfe",
+          "git_blob": "d83f11a499ea6c9850223af8d59a22cd91aa0fb5",
+          "git_local_equal": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-pi-native.json",
+          "bytes": 1658,
+          "sha256": "1e81e399bddade0d810cc526638c0d324738558ac0b10c3b4e19e2227ae76bfa",
+          "git_blob": "5c616e281f3c062e1575d86830f797c8749afbfc",
+          "git_local_equal": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-diff-terminal.stdout",
+          "bytes": 203373,
+          "sha256": "d9e62705c3037adc2b53935d3f3e4285d1395f77cbe0d28d3d824107e5398a6c",
+          "git_blob": "4dc5b9e7e7cec85096eea1114058e0e147480ae2",
+          "git_local_equal": true
+        },
+        {
+          "path": "podcast/review/system-completion-2026-10-23/cloud/C03-raw-transport-R1-root-recovery.json",
+          "bytes": 3147,
+          "sha256": "db0b3797924c00f50fd156305118684f7714a6fd0cf9511d54e8b468d7d657b2",
+          "git_blob": "c258aa30ce164d3aec90899aafb033758dbf0e4a",
+          "git_local_equal": true
+        }
+      ]
+    }
+  },
+  "no_code_seed": true,
+  "new_integration_tree": false,
+  "caps": {
+    "production": 3,
+    "direct_tests": 3,
+    "implementation_rounds": 1,
+    "independent_pi_rounds": 1,
+    "same_point_fix_rounds": 1,
+    "integration3": false,
+    "evidence_directory_total_max_bytes": 1048576
+  },
+  "initial_runtime_dependencies": {
+    "D1": "WAITING_PRIVATE_DRIVE_IDENTITY",
+    "D2": "WAITING_WEB_SOURCE_READ",
+    "D3": "WAITING_RAW3_TRANSPORT",
+    "canonical_binding": "WAITING_CANONICAL_LINEAGE_BINDING"
+  },
+  "no_native_or_formal_acceptance": true,
+  "dispatch_method": {
+    "program": "claude",
+    "argv_template": [
+      "claude",
+      "--cloud",
+      "<exact prompt.txt contents>"
+    ],
+    "python_launcher": "os.execvp",
+    "tty": true,
+    "local_model_execution": false,
+    "actual_native_session": "pending"
+  }
+}
+
+ORIGINAL WORK ORDER (sole construction正文; apply current prefix corrections above):
+# C08-U27-WEB-NORMAL-1｜預設關閉的 web normal staging
+
+狀態：**工單準備完成，未派送；Done 只到可 review staging 工程。** U24 三方合作要求合併 U27「claude網頁版」已授權前向工程，不重問本人；現行 canonical writer、guard、role 與 formal 不變。本票不是 native web 接通、帳號 installed 或 recording-ready。
+
+## 上游真狀態與 dispatch gate
+
+- C05 真 implementation 為 `task_e_6adafedba91483238fee1602b665d5c493`，**Pi REJECT**；C05/C06 R1 尚待接受。
+- 原 audit 的 `task_e_6adafe217d48832390b22f1dd2e6d8d0` 是**空 dispatch**，不是 accepted implementation/base。原 audit 歷史不覆寫。
+- root 接受 C05/C06 R1、整合後填 `optional-preparation.json` 的 `accepted_full_base`、accepted source pins／回收／Pi receipts。**未填不得把本票當已核 base 派完整三檔施工。** 新 helper 的獨立設計可先準備，但不得同時寫活躍 owner 的 author job。
+- 必須等新 full base，才序列抽 source-freeze 與改 author import；保留 C05 `ensurePublicContext` 全部 accepted 改動。不得用舊 HEAD、空 dispatch、未審 diff 拼 base，不開第三個 integration 樹。
+
+## Owner 與上限
+
+root 指派一位 P3 producer/inbox owner。你不是唯一工作者；不 revert／覆寫他人，不共寫 author 檔，不改 main role 文件、P1/P2、credentials、provider、Drive/HTTP 平台、排程、package/workflow 或 formal。
+
+| 精確 ownership | 工作 |
+|---|---|
+| 新 `podcast/tools/lib/podcast-web-session.mjs` | 共用 staging packet／展開來源、raw3、自審、normal durable 0→1 lineage；沿既有 validator／merge／envelope，不建另一個 inbox。 |
+| 新 `podcast/tools/lib/podcast-source-freeze.mjs` | 等 accepted full base 後抽原 freeze 閉包並沿 `freezeBoundMethods`；純相同 semantics，不新增主筆權限或新的 proof。 |
+| `podcast/tools/run-podcast-author-job.mjs` | 只改用共用 freeze helper；原 role、launcher、source-freeze receipt、guard／transaction、額度及 publiccontext 語意不變。 |
+| 新 `podcast/tools/lib/podcast-web-session.test.mjs` | 真來源、原 consumer、自審／raw3／budget／crash-race fixture。 |
+| 新 `podcast/tools/lib/podcast-source-freeze.test.mjs` | 純抽取前後同語意、真 brief／method／source pins、拒絕 drift。 |
+| `podcast/tools/run-podcast-author-job.test.mjs` | 既有 author caller 行為與 accepted C05 publiccontext 保全。 |
+
+上限 **3 production＋3 direct test 檔**。報告、有限 probe 來源／argv／全文收據只放 `podcast/review/system-completion-2026-10-23/cloud/C08-U27-web-normal/`，該目錄總量 **≤1MiB**。不複製巨大 source snapshot／完整私有資料包；超限或缺必要 source 原件就具名交 root，不換平台或刪負例騰空間。
+
+## 必做接線
+
+1. **Off by default**：既有 tick 不 import／呼叫 helper，沒有自動掃件／live inbox drop／local model／provider call／active staged/canonical/source-freeze 寫入。只寫明示隔離 output root，拒相對／symlink／alias 到 source、active、其他 repo 或 formal。可唯讀已有效的 source-freeze；缺件回 `WAITING_SOURCE_FREEZE`，不得先凍結 active 原料。
+2. **真 producer/consumer**：沿原 prepare→research artifact→brief→freeze/method snapshots→checker。週三 research 一件、週五 research-pack＋兩事件 JSON 三件，經原 research contract／writing prepare 後才產 writing packet。不能手造「已採用」事實、用 `okBrief` 取代真 checker，或以三份寫稿原件代替研究。fixtures 明示 local，不冒充 native；缺完整原件就 `WAITING_RESEARCH`／具體 SOURCE_GAP。
+3. **Packet 與 raw3**：真 required-input bytes、brief、freeze、method manifest 的 SHA/bytes 完整 readback，輸出可讀原件與 manifest。raw3 為 `broadcast-script.md`、`title-and-description.md`、`candidate-review.md`；exact UTF8 bytes immutable。程式代算 SHA／填完整性欄／合併唯一合法 self-review fence；四問 answer/anchor、lessons、reviewed_at、blocking findings 與 prose 由實際主筆交，不代簽。
+4. **一條 normal budget lineage**：穩定 key 綁 episode／normal-author 工作，不能用 session/request/package/contentSHA 當新額度。r0→一次 exact-parent r1；同 revision/parent/bytes 重試（含換 request ID）NOOP，同一 logical intent 不二次計數；r2、錯 parent／舊 CAS 拒絕。不同 content 也不能靠新 ID 重設。並行只有一個 reservation 可贏；partial/crash 保留 reservation／原件／journal，精確恢復，不刪鎖、不靠重建 status reset。
+5. **切換不可第二 counter**：candidate、canonical 預留沿同一 frozen subject/lineage/budget receipt 與共同 0→1 上限。staging 不是另送一份 canonical 新額度。將來受控切換須驗同 receipt／reservation，不能 copy raw 後初始化另一個 counter；若欠 canonical binding 證據就具名 WAITING，不宣稱可採用。本票不啟用 canonical consumer。
+6. **維持安全分流**：只交既有 schema 的可 review envelope/plan 與候選收據，不冒稱 ACCEPTED/ADOPTED/READY。當前 inbox role／guard 仍可擋住；不得用 `actor:'code'`／replay 繞過。Normal 不強制 A/B；原 EP65 comparison／兩臂 gates／nonce 本人採用／額度與 v2 REJECT 不動；非 EP65 comparison 回 `GAP_COMPARISON_UNSUPPORTED`，不冒用 EP65。
+7. **Native 未具先 WAITING**：D1 private identity/ACL→`WAITING_PRIVATE_DRIVE_IDENTITY`；D2 web 同版來源讀取→`WAITING_WEB_SOURCE_READ`；D3 真 raw3 transport／full readback→`WAITING_RAW3_TRANSPORT`。不假定 GitHub sync 回寫、不以 Artifact demo 或 CLI fixture 證明 native；不讓主持人長期搬檔／抄 SHA。不得為填缺口新建 provider/Drive/HTTP 平台。
+
+## 正反測與命令
+
+全在隔離 fixtures、無 network／模型／credential；不得觸 active／formal。
+
+正測：
+
+- 用完整真 prepare/research/brief/checker/freeze 路徑驗 packet 原件與 self-review/raw3，原 source SHA/bytes readback。新 frozen/accepted 事實只可來自真 producer receipt；fixture 區別 native。
+- 同 intent/raw3 重送與新 request ID 均 NOOP；合法 r1 exact parent 只一次；budget/原件/journal 逐筆 readback。
+- crash 注入在 reservation/raw3/receipt 邊界，race 兩 consumer 只有一個成功；保留原 reservation 恢復，不重買額度。candidate→切換規劃用同 lineage/common cap；缺 canonical binding 明確 WAITING。
+- 原 author 抽取前後 receipt/source-freeze／guard/額度語意等價，accepted C05 publiccontext 保留；現有 role/tick/inbox 未啟用。隔離 output 外的受保護檔案前後 hash 不變。
+
+負測：
+
+- 缺／舊／改 byte 的 brief/freeze/method/source、raw3 缺件／自審不完整／anchor或hash不符、跨集/date/slot/root、output alias/symlink，全 fail closed，不補造原件或 owner／native 證明。
+- 新 ID/session/packet/contentSHA 重開 r0、r2、錯 parent/stale CAS、競收／半寫／foreign mutation，均不 reset／覆寫他人 lineage、不清 reservation。
+- recording-completed（即使無audio binding）、recording-binding、author/inbox transaction dangling/unreadable、guard BUSY，保留既有保護，不能因 staging mode 繞過。
+- D1–D3 缺、假 actor/code/replay、只有 Artifact/GitHub read sync、非 EP65 comparison，均只回對應 WAITING/GAP，不變 canonical success、不擴 EP65 或啟 v2。
+
+計畫執行（本次準備未跑）：
+
+```sh
+node --test podcast/tools/lib/podcast-web-session.test.mjs podcast/tools/lib/podcast-source-freeze.test.mjs podcast/tools/run-podcast-author-job.test.mjs
+```
+
+不得 full CI/npm install、呼叫本機模型或改既有測試使 guard/source 紅例變綠；不同 base 的綠燈不可拼成同版通過。
+
+## CLI 回收、獨立 Pi、Done／回退
+
+- root 以已驗的既有 Cloud CLI/launcher 派送；本文件不另造 CLI 子命令。本次**不派送**。回收真 task ID、原 argv/exit、完整完成 status、完整 diff/source hash、owned test 全文／exit 與 accepted full-base pins；空 dispatch／網站顯示／空 diff 不等於實作完成。
+- 將 exact 回收 candidate/diff＋本工單送**獨立 Pi review**，查 same source／off-default／3＋3 ownership／額度 lineage／保護／C05 publiccontext 保全。Pi REJECT 保留原件；**最多一次同點修正**後回收同樣 CLI 原件再審。再 RED 或新阻點就封 REJECT＋下一依賴，不另開第三 integration、不拓範圍。
+- Done 僅「accepted full base 上的可 review staging 工程＋真 CLI 原件＋獨立 Pi 結果」，D1–D3/native 缺件仍具名 WAITING；不得寫 live 接通／installed／recording-ready／formal。切換另依 same-source/native 驗收與 root 受控整合，不在此默改 role 文檔。
+- 回退不啟用 helper；如需撤碼，只對本票 accepted diff 的 helper/import 精確撤回，保留 C05 publiccontext／其他 owner 編輯，不能 whole-file restore 到舊 base。保留 raw3／freeze／budget/reservation／負例／CLI/Pi 收據，不刪鎖、不重寫已錄史。
+
+依據：已封 desktop 原 audit 與 authority-and-staging md/json。新 full base／accepted pins **待 root 填**；歷史 task 狀態只以本輪 root 更正為準，不回寫舊 audit。
+

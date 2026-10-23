@@ -1,0 +1,14 @@
+{
+  "argv": [
+    "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin/node",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/tools/lint-deliverable.mjs",
+    "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/pi-r1-review/fixtures/gift-which-report.md",
+    "--profile",
+    "report"
+  ],
+  "cwd": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/pi-r1-review/fixtures",
+  "envOverrides": {
+    "PATH": "/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.local/bin:/home/chenkuichen/.local/bin:/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.bun/bin:/home/chenkuichen/.codex/tmp/arg0/codex-arg0MlPk02:/home/chenkuichen/.vscode-server/cli/servers/Stable-6d62b1d5dace93a33b3a6d3eca1317bd5e15bcb1/server/bin/remote-cli:/home/chenkuichen/.local/bin:/home/chenkuichen/.local/bin:/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.bun/bin:/home/chenkuichen/.local/bin:/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.bun/bin:/home/chenkuichen/.local/bin:/home/chenkuichen/.local/bin:/home/chenkuichen/.local/share/node-v24.13.1-linux-x64/bin:/home/chenkuichen/.bun/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/games:/usr/local/games:/snap/bin:/home/chenkuichen/.vscode-server/extensions/openai.chatgpt-26.51007.21434-linux-x64/bin/linux-x86_64",
+    "TMPDIR": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/pi-r1-review/suite-tmp"
+  }
+}

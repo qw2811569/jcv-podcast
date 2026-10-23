@@ -6,7 +6,7 @@
 import { readFileSync } from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { findMoneyCostCalque, hasForbiddenDash, publicStyleText } from './lib/public-style-rules.mjs';
+import { findMoneyCostCalque, findNewMoneyCalque, hasForbiddenDash, publicStyleText } from './lib/public-style-rules.mjs';
 import { hasBoundSourceFreeze, readActiveBoundMethodSnapshots } from './lib/bound-method-snapshots.mjs';
 
 const toolsDir = path.dirname(fileURLToPath(import.meta.url));
@@ -164,7 +164,10 @@ for (const file of files) {
   // 從路徑推集號（ep39/draft.md → 39）。推不出來就當最新集，所有規則都跑。
   const epMatch = file.match(/\bep(\d+)\b/i);
   const episodeNo = epMatch ? Number(epMatch[1]) : null;
-  const visible = publicStyleText(readFileSync(file, 'utf8'), { htmlComments: profile !== 'card' });
+  const source = readFileSync(file, 'utf8');
+  const visible = publicStyleText(source, { htmlComments: profile !== 'card' });
+  // 新增的自然用語規則一律排除 HTML 註解；保留 card 其他既有規則的掃描範圍。
+  const naturalLanguageLines = publicStyleText(source).text.split('\n');
   const lines = visible.text.split('\n');
   if (profile === 'podcast') {
     const count = (visible.text.match(/非投資建議|不是投資建議|不構成投資建議/g) || []).length;
@@ -207,6 +210,8 @@ for (const file of files) {
     if (hasForbiddenDash(line)) at('破折號', '——');
     const moneyCalque = findMoneyCostCalque(scanLine);
     if (moneyCalque) at('英文直譯', `「${moneyCalque[0]}」依 voice §8.5 禁用；按來源寫清公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息`);
+    const newMoneyCalque = findNewMoneyCalque(naturalLanguageLines[idx]);
+    if (newMoneyCalque) at('新錢直譯', `「${newMoneyCalque[0]}」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源`);
 
     // 5. 個股全名（台積→台積電；代號同列除外）
     const tsmc = line.match(/台積(?![電體])/);

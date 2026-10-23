@@ -1,7 +1,7 @@
 # 2026-10-21 P3 施工執行與接續
 
 <!-- SYSTEM-COMPLETION-20261023-BEGIN -->
-**10/23 Claude網頁協作施工與 EP66 並行進行；全系統尚未完工。** 已保存29筆原話，含「講錯，是要錄ep66」、「10/21之後沒有新交易」、「claude網頁版」與最新「還沒設定／不確定」，73舊ID與16施工包不遺漏，28/16/73及15個負例的覆蓋檢查通過。[施工計畫](../../../docs/superpowers/plans/2026-10-23-podcast-desktop-completion.md)、[原話及驗收對照](../system-completion-2026-10-23/requirements.md)、[逐包進度](../system-completion-2026-10-23/progress.md)、[網頁主要入口](../system-completion-2026-10-23/web-primary-entry.md)。Claude網頁版為主要使用入口，未來桌面相容保留，不再以Mac/Windows資料夾授權作本輪前提。
+**10/23 Claude網頁協作施工與 EP66 並行進行；全系統尚未完工。** 已保存29筆原話，含「講錯，是要錄ep66」、「10/21之後沒有新交易」、「claude網頁版」與最新「還沒設定／不確定」，73舊ID與16施工包不遺漏，29/16/73及18個負例的覆蓋檢查通過。[施工計畫](../../../docs/superpowers/plans/2026-10-23-podcast-desktop-completion.md)、[原話及驗收對照](../system-completion-2026-10-23/requirements.md)、[逐包進度](../system-completion-2026-10-23/progress.md)、[網頁主要入口](../system-completion-2026-10-23/web-primary-entry.md)。Claude網頁版為主要使用入口，未來桌面相容保留，不再以Mac/Windows資料夾授權作本輪前提。
 
 [Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)持續真commit/push，最新程式4007ccae：C03 governed raw transport唯一R1已由Pi以真query／collector→pin兩組30cases關閉三個反例，root四exact pins窄接受。原REJECT及作者symlink permission gap保留；今天零live FinMind。C05/C06唯一R1真Cloud task_e_6adb09664d148323b8580285090a98fe六檔已回收、Pi同點窄接受，root核exact pins後commit4007ccae已push。R069、deadline、新聞pin-only、錄後口吻、成本與C02 immutable snapshot維持各自窄接受。Skill0.4已建包、21/21與Pi逐byte重建，未代簽帳號安裝或網頁真收讀/交稿。新合版完整CI、staging與正式切換仍待，不借ee1f舊四綠。
 
@@ -12,7 +12,7 @@ C08-R1舊比較線的來源反例仍REJECT，8檔source已還原/隔離，不啟
 五份舊source壓縮檔已存私人draft GitHub release、全下載核SHA，再精確回收1,407,329,988 bytes（約1.31GiB）；最新ee1f與驗收原件保留。原六小時清理timer持續執行，status2是資料碟低容量警報。持倉看板由他方處理，本線不操作。手機本人採用、Notion全文、staging、正式與自然通知仍按原界線待驗；本人錄音/發布不代填。
 
 本人U28回覆帳號「還沒設定／不確定」，先備[一次設定說明](../system-completion-2026-10-23/web/one-time-setup.md)與已驗ZIP；不假定Google Drive、程式執行或Skill已開啟，其他工程繼續。
-本人U29斷線後要求接續原工、EP66去英文直譯；原話已完整納入29項／16包／73舊ID，R6與18負例通過。EP66去「新錢」等用語已由真Claude原835bc與唯一2句修正6e25f884完成；root差分／真MD→TXT逐byte核對後已更新本人讀稿。共用文案初版被Pi抓到5個語境反例，唯一CodexCloud R1 task_e_6adb185c92348323aff3b3045213433c在跑，未當完成。C08 normal staging已真派Claude session_01WMUanK3mCk1bCHnEzaNASp，待回收。
+本人U29斷線後要求接續原工、EP66去英文直譯；原話已完整納入29項／16包／73舊ID，R6與18負例通過。EP66去「新錢」等用語已由真Claude原835bc與唯一2句修正6e25f884完成；root差分／真MD→TXT逐byte核對後已更新本人讀稿。共用文案唯一CodexCloud R1已獲Pi原thread同點窄接受：28語境／112真CLI關閉原5反例，當前owned81/81；root七pins核對並同步本人工作樹，原Cloud80/81失敗原件保留。新版Skill待建，不等同已安裝或正式生效。C08 normal staging已真派Claude session_01WMUanK3mCk1bCHnEzaNASp，待回收。
 <!-- SYSTEM-COMPLETION-20261023-END -->
 
 <!-- DEV-STORAGE-20261022 -->

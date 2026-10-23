@@ -1,0 +1,34 @@
+{
+  "schema": "c10-r1-work-order-preparation/v1",
+  "status": "WAITING_ROOT_BASE",
+  "at": "2026-10-23T08:17:36.070454+00:00",
+  "original_cloud_task_id": "task_e_6adb14a7ff5c8323a0d5d7f5977f09b0",
+  "pi_thread_id": "68f88c43-2582-4641-9531-f960715c7998",
+  "pi_verdict": "REJECT",
+  "pi_report_sha256": "c18be9e2a0a96889f046d717ba23ebe7f3432cabeb1f45aaae3cf7d7a5a95acc",
+  "root_new_base": null,
+  "root_new_base_verified": false,
+  "cloud_r1_dispatched": false,
+  "work_order_sha256": "cad3c993aaa6f8d809ad1da25c4928f49dc633b30747263c0b8a4c062419fce9",
+  "code_only_seed": {
+    "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/seed-code-only.patch",
+    "bytes": 66495,
+    "sha256": "36b84b0ed3a9178a93fa86d8896748c707c684ca6f0c0ae265894a353febb934",
+    "source_chunks": 7,
+    "evidence_chunks": 0,
+    "hunks": 8,
+    "exact_native_chunk_order_preserved": true
+  },
+  "three_r1_fix_paths": [
+    "podcast/tools/lib/public-style-rules.mjs",
+    "podcast/tools/cowork-style.test.mjs",
+    "podcast/tools/lint-deliverable.test.mjs"
+  ],
+  "seed_source_file_count": 7,
+  "r1_edit_file_count": 3,
+  "red_contexts": 5,
+  "implementation_retries_allowed": 1,
+  "independent_reply": "same original Pi thread only",
+  "integration3_allowed": false,
+  "actual_checkout_source_writes": 0
+}

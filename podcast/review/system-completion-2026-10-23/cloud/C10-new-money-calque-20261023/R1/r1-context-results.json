@@ -1,0 +1,2772 @@
+[
+  {
+    "id": "ep66-retain",
+    "text": "先對上禮拜。新錢這邊，上禮拜的方向是先保留現金。",
+    "expected": {
+      "newMoney": true,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": true,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "new-money-calque",
+              "severity": "error",
+              "file": "ep66-retain.md",
+              "line": 2,
+              "excerpt": "先對上禮拜。新錢這邊，上禮拜的方向是先保留現金。",
+              "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+            }
+          ]
+        },
+        "metadata": {
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "new-money-calque",
+              "severity": "error",
+              "file": "ep66-retain.md",
+              "line": 2,
+              "excerpt": "先對上禮拜。新錢這邊，上禮拜的方向是先保留現金。",
+              "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+            }
+          ]
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/ep66-retain-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/ep66-retain-podcast.md:2: [新錢直譯] 「新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=podcast·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/ep66-retain-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/ep66-retain-card.html:2: [新錢直譯] 「新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/ep66-retain-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/ep66-retain-caption.md:2: [新錢直譯] 「新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/ep66-retain-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/ep66-retain-report.md:2: [新錢直譯] 「新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=report·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "ep66-ranking",
+    "text": "那下禮拜，如果只有一筆新的錢，我的排序是這樣。",
+    "expected": {
+      "newMoney": true,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": true,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "new-money-calque",
+              "severity": "error",
+              "file": "ep66-ranking.md",
+              "line": 2,
+              "excerpt": "那下禮拜，如果只有一筆新的錢，我的排序是這樣。",
+              "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+            }
+          ]
+        },
+        "metadata": {
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "new-money-calque",
+              "severity": "error",
+              "file": "ep66-ranking.md",
+              "line": 2,
+              "excerpt": "那下禮拜，如果只有一筆新的錢，我的排序是這樣。",
+              "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+            }
+          ]
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/ep66-ranking-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/ep66-ranking-podcast.md:2: [新錢直譯] 「一筆新的錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=podcast·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/ep66-ranking-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/ep66-ranking-card.html:2: [新錢直譯] 「一筆新的錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/ep66-ranking-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/ep66-ranking-caption.md:2: [新錢直譯] 「一筆新的錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/ep66-ranking-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/ep66-ranking-report.md:2: [新錢直譯] 「一筆新的錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=report·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "finance-stock",
+    "text": "手上有一筆新錢，現在要買哪一檔股票？",
+    "expected": {
+      "newMoney": true,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": true,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "new-money-calque",
+              "severity": "error",
+              "file": "finance-stock.md",
+              "line": 2,
+              "excerpt": "手上有一筆新錢，現在要買哪一檔股票？",
+              "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+            }
+          ]
+        },
+        "metadata": {
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "new-money-calque",
+              "severity": "error",
+              "file": "finance-stock.md",
+              "line": 2,
+              "excerpt": "手上有一筆新錢，現在要買哪一檔股票？",
+              "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+            }
+          ]
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/finance-stock-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/finance-stock-podcast.md:2: [新錢直譯] 「一筆新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=podcast·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/finance-stock-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/finance-stock-card.html:2: [新錢直譯] 「一筆新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/finance-stock-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/finance-stock-caption.md:2: [新錢直譯] 「一筆新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/finance-stock-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/finance-stock-report.md:2: [新錢直譯] 「一筆新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=report·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "finance-allocation",
+    "text": "如果你有一筆新的錢，要投入股票還是先留現金？",
+    "expected": {
+      "newMoney": true,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": true,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "new-money-calque",
+              "severity": "error",
+              "file": "finance-allocation.md",
+              "line": 2,
+              "excerpt": "如果你有一筆新的錢，要投入股票還是先留現金？",
+              "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+            }
+          ]
+        },
+        "metadata": {
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "new-money-calque",
+              "severity": "error",
+              "file": "finance-allocation.md",
+              "line": 2,
+              "excerpt": "如果你有一筆新的錢，要投入股票還是先留現金？",
+              "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+            }
+          ]
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/finance-allocation-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/finance-allocation-podcast.md:2: [新錢直譯] 「一筆新的錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=podcast·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/finance-allocation-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/finance-allocation-card.html:2: [新錢直譯] 「一筆新的錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/finance-allocation-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/finance-allocation-caption.md:2: [新錢直譯] 「一筆新的錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/finance-allocation-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/finance-allocation-report.md:2: [新錢直譯] 「一筆新的錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=report·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "finance-entry",
+    "text": "新錢先別急著進場。",
+    "expected": {
+      "newMoney": true,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": true,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "new-money-calque",
+              "severity": "error",
+              "file": "finance-entry.md",
+              "line": 2,
+              "excerpt": "新錢先別急著進場。",
+              "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+            }
+          ]
+        },
+        "metadata": {
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "new-money-calque",
+              "severity": "error",
+              "file": "finance-entry.md",
+              "line": 2,
+              "excerpt": "新錢先別急著進場。",
+              "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+            }
+          ]
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/finance-entry-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/finance-entry-podcast.md:2: [新錢直譯] 「新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=podcast·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/finance-entry-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/finance-entry-card.html:2: [新錢直譯] 「新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/finance-entry-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/finance-entry-caption.md:2: [新錢直譯] 「新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/finance-entry-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/finance-entry-report.md:2: [新錢直譯] 「新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=report·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "span-stock",
+    "text": "<h2>有一筆新<span class=\"o\">錢</span>，要買哪檔股票？</h2>",
+    "expected": {
+      "newMoney": true,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": true,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "new-money-calque",
+              "severity": "error",
+              "file": "span-stock.md",
+              "line": 2,
+              "excerpt": "<h2>有一筆新<span class=\"o\">錢</span>，要買哪檔股票？</h2>",
+              "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+            }
+          ]
+        },
+        "metadata": {
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "new-money-calque",
+              "severity": "error",
+              "file": "span-stock.md",
+              "line": 2,
+              "excerpt": "<h2>有一筆新<span class=\"o\">錢</span>，要買哪檔股票？</h2>",
+              "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+            }
+          ]
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/span-stock-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/span-stock-podcast.md:2: [新錢直譯] 「一筆新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=podcast·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/span-stock-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/span-stock-card.html:2: [新錢直譯] 「一筆新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/span-stock-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/span-stock-caption.md:2: [新錢直譯] 「一筆新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/span-stock-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/span-stock-report.md:2: [新錢直譯] 「一筆新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=report·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "span-cash",
+    "text": "一筆新的<span>錢</span>，先留現金。",
+    "expected": {
+      "newMoney": true,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": true,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "new-money-calque",
+              "severity": "error",
+              "file": "span-cash.md",
+              "line": 2,
+              "excerpt": "一筆新的<span>錢</span>，先留現金。",
+              "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+            }
+          ]
+        },
+        "metadata": {
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "new-money-calque",
+              "severity": "error",
+              "file": "span-cash.md",
+              "line": 2,
+              "excerpt": "一筆新的<span>錢</span>，先留現金。",
+              "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+            }
+          ]
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/span-cash-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/span-cash-podcast.md:2: [新錢直譯] 「一筆新的錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=podcast·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/span-cash-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/span-cash-card.html:2: [新錢直譯] 「一筆新的錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/span-cash-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/span-cash-caption.md:2: [新錢直譯] 「一筆新的錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/span-cash-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/span-cash-report.md:2: [新錢直譯] 「一筆新的錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=report·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "wallet",
+    "text": "我買了新錢包。",
+    "expected": {
+      "newMoney": false,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": false,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        },
+        "metadata": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/wallet-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=podcast·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/wallet-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/wallet-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/wallet-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=report·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "wallet-finance",
+    "text": "買了新錢包，再看股票與投資。",
+    "expected": {
+      "newMoney": false,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": false,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        },
+        "metadata": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/wallet-finance-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=podcast·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/wallet-finance-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/wallet-finance-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/wallet-finance-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=report·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "newyear",
+    "text": "過年換新錢發紅包。",
+    "expected": {
+      "newMoney": false,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": false,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        },
+        "metadata": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/newyear-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=podcast·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/newyear-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/newyear-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/newyear-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=report·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "newyear-finance",
+    "text": "過年換新錢，剩下的拿去投資股票。",
+    "expected": {
+      "newMoney": false,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": false,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        },
+        "metadata": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/newyear-finance-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=podcast·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/newyear-finance-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/newyear-finance-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/newyear-finance-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=report·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "coins",
+    "text": "這是新錢幣的圖案。",
+    "expected": {
+      "newMoney": false,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": false,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        },
+        "metadata": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/coins-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=podcast·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/coins-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/coins-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/coins-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=report·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "coins-finance",
+    "text": "新錢幣的圖案和股票投資無關。",
+    "expected": {
+      "newMoney": false,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": false,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        },
+        "metadata": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/coins-finance-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=podcast·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/coins-finance-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/coins-finance-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/coins-finance-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=report·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "red-envelope-quantity",
+    "text": "這一筆新錢是過年換鈔包紅包用的。",
+    "expected": {
+      "newMoney": false,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": false,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        },
+        "metadata": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/red-envelope-quantity-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=podcast·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/red-envelope-quantity-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/red-envelope-quantity-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/red-envelope-quantity-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=report·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "red-envelope-quantity-de",
+    "text": "這一筆新的錢是過年換鈔包紅包用的。",
+    "expected": {
+      "newMoney": false,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": false,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        },
+        "metadata": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/red-envelope-quantity-de-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=podcast·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/red-envelope-quantity-de-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/red-envelope-quantity-de-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/red-envelope-quantity-de-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=report·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "gift-which",
+    "text": "換好新錢之後買哪個禮盒？",
+    "expected": {
+      "newMoney": false,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": false,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        },
+        "metadata": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/gift-which-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=podcast·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/gift-which-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/gift-which-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/gift-which-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=report·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "consumer-which",
+    "text": "新錢拿來買哪個便當？",
+    "expected": {
+      "newMoney": false,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": false,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        },
+        "metadata": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/consumer-which-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/consumer-which-podcast.md:2: [舊比喻] 便當\n\nFAIL：1 項（profile=podcast·比喻表 38 詞動態載入）\n",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/consumer-which-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/consumer-which-card.html:2: [舊比喻] 便當\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/consumer-which-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/consumer-which-caption.md:2: [舊比喻] 便當\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/consumer-which-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/consumer-which-report.md:2: [舊比喻] 便當\n\nFAIL：1 項（profile=report·比喻表 38 詞動態載入）\n",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "natural",
+    "text": "有可投入的資金，先比較股票與現金。",
+    "expected": {
+      "newMoney": false,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": false,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        },
+        "metadata": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/natural-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=podcast·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/natural-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/natural-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/natural-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=report·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "natural-uninvested",
+    "text": "目前還沒投入的資金先留著。",
+    "expected": {
+      "newMoney": false,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": false,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        },
+        "metadata": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/natural-uninvested-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=podcast·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/natural-uninvested-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/natural-uninvested-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/natural-uninvested-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=report·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "comment",
+    "text": "<!-- 一筆新錢要買股票 -->可投入的資金先留著。",
+    "expected": {
+      "newMoney": false,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": false,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        },
+        "metadata": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/comment-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=podcast·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/comment-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/comment-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/comment-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=report·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "ignore",
+    "text": "<!-- lint-ignore-start -->一筆新的錢要投入股票<!-- lint-ignore-end -->可投入的資金先留著。",
+    "expected": {
+      "newMoney": false,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": false,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        },
+        "metadata": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/ignore-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=podcast·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/ignore-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/ignore-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/ignore-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=report·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "outside-comment",
+    "text": "<!-- 一筆新錢要買股票 -->一筆新的錢先留現金。",
+    "expected": {
+      "newMoney": true,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": true,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "new-money-calque",
+              "severity": "error",
+              "file": "outside-comment.md",
+              "line": 2,
+              "excerpt": "<!-- 一筆新錢要買股票 -->一筆新的錢先留現金。",
+              "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+            }
+          ]
+        },
+        "metadata": {
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "new-money-calque",
+              "severity": "error",
+              "file": "outside-comment.md",
+              "line": 2,
+              "excerpt": "<!-- 一筆新錢要買股票 -->一筆新的錢先留現金。",
+              "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+            }
+          ]
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/outside-comment-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/outside-comment-podcast.md:2: [新錢直譯] 「一筆新的錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=podcast·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/outside-comment-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/outside-comment-card.html:2: [新錢直譯] 「一筆新的錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/outside-comment-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/outside-comment-caption.md:2: [新錢直譯] 「一筆新的錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/outside-comment-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/outside-comment-report.md:2: [新錢直譯] 「一筆新的錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=report·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "outside-ignore",
+    "text": "<!-- lint-ignore-start -->一筆新錢要買股票<!-- lint-ignore-end -->新錢先別急著進場。",
+    "expected": {
+      "newMoney": true,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": true,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "new-money-calque",
+              "severity": "error",
+              "file": "outside-ignore.md",
+              "line": 2,
+              "excerpt": "<!-- lint-ignore-start -->一筆新錢要買股票<!-- lint-ignore-end -->新錢先別急著進場。",
+              "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+            }
+          ]
+        },
+        "metadata": {
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "new-money-calque",
+              "severity": "error",
+              "file": "outside-ignore.md",
+              "line": 2,
+              "excerpt": "<!-- lint-ignore-start -->一筆新錢要買股票<!-- lint-ignore-end -->新錢先別急著進場。",
+              "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+            }
+          ]
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/outside-ignore-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/outside-ignore-podcast.md:2: [新錢直譯] 「新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=podcast·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/outside-ignore-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/outside-ignore-card.html:2: [新錢直譯] 「新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/outside-ignore-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/outside-ignore-caption.md:2: [新錢直譯] 「新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/outside-ignore-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/outside-ignore-report.md:2: [新錢直譯] 「新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：1 項（profile=report·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "unclosed",
+    "text": "<!-- lint-ignore-start -->一筆新錢要買股票",
+    "expected": {
+      "newMoney": false,
+      "oldMoney": false,
+      "boundary": true
+    },
+    "observed": {
+      "helper": true,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": true,
+          "findings": [
+            {
+              "rule": "internal-boundary",
+              "severity": "error",
+              "file": "unclosed.md",
+              "line": 1,
+              "excerpt": "前言。",
+              "detail": "內部註解或 lint-ignore 邊界未成對，請補齊後再驗公開文字。"
+            },
+            {
+              "rule": "new-money-calque",
+              "severity": "error",
+              "file": "unclosed.md",
+              "line": 2,
+              "excerpt": "<!-- lint-ignore-start -->一筆新錢要買股票",
+              "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+            }
+          ]
+        },
+        "metadata": {
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": true,
+          "findings": [
+            {
+              "rule": "internal-boundary",
+              "severity": "error",
+              "file": "unclosed.md",
+              "line": 1,
+              "excerpt": "前言。",
+              "detail": "內部註解或 lint-ignore 邊界未成對，請補齊後再驗公開文字。"
+            },
+            {
+              "rule": "new-money-calque",
+              "severity": "error",
+              "file": "unclosed.md",
+              "line": 2,
+              "excerpt": "<!-- lint-ignore-start -->一筆新錢要買股票",
+              "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+            }
+          ]
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/unclosed-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/unclosed-podcast.md:1: [內部邊界] HTML 註解或 lint-ignore 未成對\n/tmp/c10-r1-probe-d5km9J/unclosed-podcast.md:2: [新錢直譯] 「一筆新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：2 項（profile=podcast·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": true
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/unclosed-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/unclosed-card.html:1: [內部邊界] HTML 註解或 lint-ignore 未成對\n/tmp/c10-r1-probe-d5km9J/unclosed-card.html:2: [新錢直譯] 「一筆新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：2 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": true
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/unclosed-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/unclosed-caption.md:1: [內部邊界] HTML 註解或 lint-ignore 未成對\n/tmp/c10-r1-probe-d5km9J/unclosed-caption.md:2: [新錢直譯] 「一筆新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：2 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": true
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/unclosed-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/unclosed-report.md:1: [內部邊界] HTML 註解或 lint-ignore 未成對\n/tmp/c10-r1-probe-d5km9J/unclosed-report.md:2: [新錢直譯] 「一筆新錢」依 voice §8.5 禁用；按意思寫可投入、還沒投入或另外準備投入的資金，不自動替換或補造來源\n\nFAIL：2 項（profile=report·比喻表 38 詞動態載入）\n",
+          "newMoney": true,
+          "oldMoney": false,
+          "boundary": true
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "old-money",
+    "text": "錢變貴了。",
+    "expected": {
+      "newMoney": false,
+      "oldMoney": true,
+      "boundary": false
+    },
+    "observed": {
+      "helper": false,
+      "oldHelper": true,
+      "cowork": {
+        "script": {
+          "newMoney": false,
+          "oldMoney": true,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "money-cost-calque",
+              "severity": "error",
+              "file": "old-money.md",
+              "line": 2,
+              "excerpt": "錢變貴了。",
+              "detail": "依 voice-profile §8.5，禁用「錢變貴」類英文直譯；按來源說清楚公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息。"
+            }
+          ]
+        },
+        "metadata": {
+          "newMoney": false,
+          "oldMoney": true,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "money-cost-calque",
+              "severity": "error",
+              "file": "old-money.md",
+              "line": 2,
+              "excerpt": "錢變貴了。",
+              "detail": "依 voice-profile §8.5，禁用「錢變貴」類英文直譯；按來源說清楚公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息。"
+            }
+          ]
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/old-money-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/old-money-podcast.md:2: [英文直譯] 「錢變貴」依 voice §8.5 禁用；按來源寫清公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息\n\nFAIL：1 項（profile=podcast·比喻表 38 詞動態載入）\n",
+          "newMoney": false,
+          "oldMoney": true,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/old-money-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/old-money-card.html:2: [英文直譯] 「錢變貴」依 voice §8.5 禁用；按來源寫清公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": false,
+          "oldMoney": true,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/old-money-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/old-money-caption.md:2: [英文直譯] 「錢變貴」依 voice §8.5 禁用；按來源寫清公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": false,
+          "oldMoney": true,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/old-money-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/old-money-report.md:2: [英文直譯] 「錢變貴」依 voice §8.5 禁用；按來源寫清公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息\n\nFAIL：1 項（profile=report·比喻表 38 詞動態載入）\n",
+          "newMoney": false,
+          "oldMoney": true,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "old-capital",
+    "text": "資金變貴了。",
+    "expected": {
+      "newMoney": false,
+      "oldMoney": true,
+      "boundary": false
+    },
+    "observed": {
+      "helper": false,
+      "oldHelper": true,
+      "cowork": {
+        "script": {
+          "newMoney": false,
+          "oldMoney": true,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "money-cost-calque",
+              "severity": "error",
+              "file": "old-capital.md",
+              "line": 2,
+              "excerpt": "資金變貴了。",
+              "detail": "依 voice-profile §8.5，禁用「錢變貴」類英文直譯；按來源說清楚公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息。"
+            }
+          ]
+        },
+        "metadata": {
+          "newMoney": false,
+          "oldMoney": true,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "money-cost-calque",
+              "severity": "error",
+              "file": "old-capital.md",
+              "line": 2,
+              "excerpt": "資金變貴了。",
+              "detail": "依 voice-profile §8.5，禁用「錢變貴」類英文直譯；按來源說清楚公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息。"
+            }
+          ]
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/old-capital-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/old-capital-podcast.md:2: [英文直譯] 「資金變貴」依 voice §8.5 禁用；按來源寫清公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息\n\nFAIL：1 項（profile=podcast·比喻表 38 詞動態載入）\n",
+          "newMoney": false,
+          "oldMoney": true,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/old-capital-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/old-capital-card.html:2: [英文直譯] 「資金變貴」依 voice §8.5 禁用；按來源寫清公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": false,
+          "oldMoney": true,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/old-capital-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/old-capital-caption.md:2: [英文直譯] 「資金變貴」依 voice §8.5 禁用；按來源寫清公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": false,
+          "oldMoney": true,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/old-capital-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/old-capital-report.md:2: [英文直譯] 「資金變貴」依 voice §8.5 禁用；按來源寫清公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息\n\nFAIL：1 項（profile=report·比喻表 38 詞動態載入）\n",
+          "newMoney": false,
+          "oldMoney": true,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "old-span",
+    "text": "<h2>錢<span>變貴了</span></h2>",
+    "expected": {
+      "newMoney": false,
+      "oldMoney": true,
+      "boundary": false
+    },
+    "observed": {
+      "helper": false,
+      "oldHelper": true,
+      "cowork": {
+        "script": {
+          "newMoney": false,
+          "oldMoney": true,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "money-cost-calque",
+              "severity": "error",
+              "file": "old-span.md",
+              "line": 2,
+              "excerpt": "<h2>錢<span>變貴了</span></h2>",
+              "detail": "依 voice-profile §8.5，禁用「錢變貴」類英文直譯；按來源說清楚公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息。"
+            }
+          ]
+        },
+        "metadata": {
+          "newMoney": false,
+          "oldMoney": true,
+          "boundary": false,
+          "findings": [
+            {
+              "rule": "money-cost-calque",
+              "severity": "error",
+              "file": "old-span.md",
+              "line": 2,
+              "excerpt": "<h2>錢<span>變貴了</span></h2>",
+              "detail": "依 voice-profile §8.5，禁用「錢變貴」類英文直譯；按來源說清楚公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息。"
+            }
+          ]
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/old-span-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/old-span-podcast.md:2: [英文直譯] 「錢變貴」依 voice §8.5 禁用；按來源寫清公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息\n\nFAIL：1 項（profile=podcast·比喻表 38 詞動態載入）\n",
+          "newMoney": false,
+          "oldMoney": true,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/old-span-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/old-span-card.html:2: [英文直譯] 「錢變貴」依 voice §8.5 禁用；按來源寫清公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": false,
+          "oldMoney": true,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/old-span-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/old-span-caption.md:2: [英文直譯] 「錢變貴」依 voice §8.5 禁用；按來源寫清公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息\n\nFAIL：1 項（profile=card·比喻表 38 詞動態載入）\n",
+          "newMoney": false,
+          "oldMoney": true,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/old-span-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 1,
+          "stdout": "",
+          "stderr": "/tmp/c10-r1-probe-d5km9J/old-span-report.md:2: [英文直譯] 「錢變貴」依 voice §8.5 禁用；按來源寫清公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息\n\nFAIL：1 項（profile=report·比喻表 38 詞動態載入）\n",
+          "newMoney": false,
+          "oldMoney": true,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  },
+  {
+    "id": "old-valid",
+    "text": "公債殖利率上升。借款利息增加。公司融資成本提高。股票變貴了。",
+    "expected": {
+      "newMoney": false,
+      "oldMoney": false,
+      "boundary": false
+    },
+    "observed": {
+      "helper": false,
+      "oldHelper": false,
+      "cowork": {
+        "script": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        },
+        "metadata": {
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false,
+          "findings": []
+        }
+      },
+      "cli": {
+        "podcast": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/old-valid-podcast.md",
+            "--profile",
+            "podcast"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=podcast·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "card": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/old-valid-card.html",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "caption": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/old-valid-caption.md",
+            "--profile",
+            "card"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=card·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        },
+        "report": {
+          "argv": [
+            "/root/.nvm/versions/node/v22.22.2/bin/node",
+            "/workspace/jcv-podcast/podcast/tools/lint-deliverable.mjs",
+            "/tmp/c10-r1-probe-d5km9J/old-valid-report.md",
+            "--profile",
+            "report"
+          ],
+          "exit": 0,
+          "stdout": "PASS：0 項（profile=report·檔數 1·比喻表 38 詞）\n",
+          "stderr": "",
+          "newMoney": false,
+          "oldMoney": false,
+          "boundary": false
+        }
+      }
+    },
+    "pass": true
+  }
+]

@@ -1,0 +1,218 @@
+{
+  "schema": "c10-r1-exact-native-inspection/v1",
+  "status": "EXACT_RECONSTRUCTED_NOT_APPLIED",
+  "at": "2026-10-23T08:24:10.010818+00:00",
+  "base": "20847e42c38bbfa453592764afdbdecfc3f411f5",
+  "task_id": "task_e_6adb185c92348323aff3b3045213433c",
+  "native_diff": {
+    "bytes": 215496,
+    "sha256": "a10e1676d0c6ce86476042ae5f1b055a943f7445182a72fc4492c3bf5c907c22"
+  },
+  "reconstruction_dir": "/tmp/p3-c10-r1-exact-recovery-j4fk5ren",
+  "source": [
+    {
+      "path": "podcast/decisions/owner-rulings.jsonl",
+      "bytes": 60120,
+      "sha256": "3a36f505c53fdd655ab7a35f75811c79fb0fe3c4a2f1fa1c650ea72e1acdab45"
+    },
+    {
+      "path": "podcast/tools/cowork-style.test.mjs",
+      "bytes": 13545,
+      "sha256": "0e24d73a72aace3a3744ac62e1c9e0fdfc1f6a5049c080ab5cedbe47de8028df"
+    },
+    {
+      "path": "podcast/tools/lib/cowork-style.mjs",
+      "bytes": 7638,
+      "sha256": "d71ded61d99d97f600a55fc8a0839b348b9e1f0e624aebf3a03a489e45037f5d"
+    },
+    {
+      "path": "podcast/tools/lib/public-style-rules.mjs",
+      "bytes": 2300,
+      "sha256": "720f04b055fd07460ae612555043b9acba3f249db8a75e67f9fbd2dc9dbfaba0"
+    },
+    {
+      "path": "podcast/tools/lint-deliverable.mjs",
+      "bytes": 29308,
+      "sha256": "a3d76f31e53fdf16b5e09130089a2610225e2381701d2fd48ad5d8728fc0192f"
+    },
+    {
+      "path": "podcast/tools/lint-deliverable.test.mjs",
+      "bytes": 19622,
+      "sha256": "6913488663ca0dd7a2bfa27cc2b9e299a0470afe05016bc6a0b799d648ae44f4"
+    },
+    {
+      "path": "podcast/voice-profile-奎叔.md",
+      "bytes": 31134,
+      "sha256": "254c26fa561f0188d2f1bac69aeec68a73845b3faac111e0e7438175095eda41"
+    }
+  ],
+  "new_evidence": [
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/after-r1-7pins.json",
+      "bytes": 1879,
+      "sha256": "9aea2db42165f3a82bad4cfdd7ade1b3d56283f0434c10ab5a10d05283971496"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/owned-tests.argv",
+      "bytes": 88,
+      "sha256": "ea5cd797d651a2ce02dff1cdd6fe81db85b41194343e1f84bc43e9ac66d5cd44"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/owned-tests.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/owned-tests.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/owned-tests.stdout",
+      "bytes": 15392,
+      "sha256": "13da07d11b2f3b1db33fb26e7252a57b772aa87c71a68e42c8f313a770da4bac"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/postseed-7pins.json",
+      "bytes": 1513,
+      "sha256": "606824a70fed4d65290361dc1d7cb96bc700297f193aba72cbf14c790af48ff9"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/preseed-7pins.json",
+      "bytes": 1944,
+      "sha256": "35b68f3226ea09f3f74f78781dd736daa4939225888849692259e0d16ff73e37"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/preseed-head.argv",
+      "bytes": 19,
+      "sha256": "4efde96313ab618b31843815582cd27c102485c5ee9a4c9c66e907855a202017"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/preseed-head.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/preseed-head.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/preseed-head.stdout",
+      "bytes": 41,
+      "sha256": "8475f226413ea019590f6053b1128704f606ad1ce85eae124e55b6d65d7e3394"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/r1-context-results.json",
+      "bytes": 100757,
+      "sha256": "32af8a08456633f8196f2afd33890e19e21744710cef00a8da685abc14309871"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/r1-probe-attempt1.argv",
+      "bytes": 101,
+      "sha256": "d6071a97ad975d84ad1a7cfb3be350f1fcca78083bf63aa0cc3f501756514128"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/r1-probe-attempt1.exit",
+      "bytes": 2,
+      "sha256": "4355a46b19d348dc2f57c046f8ef63d4538ebb936000f3c9ee954a27460dd865"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/r1-probe-attempt1.stderr",
+      "bytes": 945,
+      "sha256": "8fe5f06aaccb0131a2d5ac792c35e1fa733303558a9e66d0b77d6ead28a50412"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/r1-probe-attempt1.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/r1-probe.argv",
+      "bytes": 101,
+      "sha256": "d6071a97ad975d84ad1a7cfb3be350f1fcca78083bf63aa0cc3f501756514128"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/r1-probe.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/r1-probe.mjs",
+      "bytes": 3349,
+      "sha256": "fdeb39aa521571ad3dd762557d7fdd317674ced82ed5cc4e67041c853b8b2b97"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/r1-probe.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/r1-probe.stdout",
+      "bytes": 429,
+      "sha256": "7e79a727e249f0a7897cad438b6c449b5b62c686b71afdaa396bed78de17ebbe"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/report.md",
+      "bytes": 2360,
+      "sha256": "03998389f6cca1cc70b0311600d238f7be0b1bccc42fecf2db17087bc58f0cbb"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/result.json",
+      "bytes": 1489,
+      "sha256": "94f325f581a36e09ccce59ad1f9ae5c1894aa86c6fb7604351e7cb21893d1592"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/seed-apply.argv",
+      "bytes": 111,
+      "sha256": "c999c9e232a46687afee91c3aa0a7380734a6411e21711eab6b1f4c94df6c006"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/seed-apply.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/seed-apply.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/seed-apply.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/seed-check.argv",
+      "bytes": 119,
+      "sha256": "03e8ca812e315e921e7e68e53a1c479cb217e8714e045d2d0ca67310f036c2ac"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/seed-check.exit",
+      "bytes": 2,
+      "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/seed-check.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/R1/seed-check.stdout",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "new_evidence_bytes": 130649,
+  "four_nonfix_sources_match_initial_after": true,
+  "old_six_evidence_exact": true,
+  "real_source_writes": 0,
+  "apply_check": {
+    "exit_code": 0,
+    "stderr": ""
+  },
+  "apply": {
+    "exit_code": 0,
+    "stderr": "/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/r1-diff-terminal.stdout:223: trailing whitespace.\n    \n/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/r1-diff-terminal.stdout:225: trailing whitespace.\n    \n/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/r1-diff-terminal.stdout:226: trailing whitespace.\n    \n/home/chenkuichen/app/jcv-podcast.worktrees/p3-system-completion-20261023/podcast/review/system-completion-2026-10-23/cloud/C10-new-money-calque-20261023/r1-diff-terminal.stdout:228: trailing whitespace.\n    \nwarning: 4 lines add whitespace errors.\n"
+  }
+}

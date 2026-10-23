@@ -1,5 +1,5 @@
 // 可量測的口播風格檢查；只攔明文禁用項，密度提供定位而非冒充敘事評分。
-import { findMoneyCostCalque, hasForbiddenDash, publicStyleText } from './public-style-rules.mjs'
+import { findMoneyCostCalque, findNewMoneyCalque, hasForbiddenDash, publicStyleText } from './public-style-rules.mjs'
 export const COWORK_STYLE_FIRST_EPISODE = 55
 
 const PHRASES = [
@@ -42,6 +42,10 @@ export function analyzeCoworkStyle(source, { label = 'broadcast-script.md', prof
     if (findMoneyCostCalque(line)) {
       add('money-cost-calque', 'error', index, line,
         '依 voice-profile §8.5，禁用「錢變貴」類英文直譯；按來源說清楚公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息。')
+    }
+    if (findNewMoneyCalque(line)) {
+      add('new-money-calque', 'error', index, line,
+        '依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。')
     }
     if (line.includes('那我就要問了')) {
       add('stage-announcement', 'error', index, line, '刪去上台報告式宣告，直接接問題。')

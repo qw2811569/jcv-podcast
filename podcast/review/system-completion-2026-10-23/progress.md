@@ -2,7 +2,7 @@
 
 狀態：施工中，未完工、未部署。Claude 網頁版為主要入口；本人 U28「還沒設定／不確定」保留為帳號設定尚未核實，不假定已啟用。本輪 29 筆原話、16 施工包、73 舊 ID 已逐項對照，R6 覆蓋檢查及 18 個負例通過；這是計畫完整性，不是產品驗收。
 
-GitHub：[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)，疊在 PR29。最新已 push 的程式 commit `4007ccae9346d9bab18d9ca03f5e3fd75c13f62d` 為 C05/C06 唯一 R1 六檔窄接受；C03 raw transport 在 `4487b6f3`。斷線後從同 Pi thread 只讀回收已完成報告，沒有再審或重跑；兩票原 REJECT 與作者環境失敗均保留。EP66 I2原接受保留，U29真Claude原版835bc與唯一兩句同點修正6e25已回收；root完整差分／真TXT projection核對後接受供本人讀稿，main/integration已更新。所有接受均限隔離整合樹及各票證據，不當正式使用。
+GitHub：[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)，疊在 PR29。C05/C06 唯一 R1 六檔窄接受已 push `4007ccae9346d9bab18d9ca03f5e3fd75c13f62d`；C03 raw transport 在 `4487b6f3`。斷線後從同 Pi thread 只讀回收已完成報告，沒有再審或重跑；兩票原 REJECT 與作者環境失敗均保留。EP66 U29最終稿已 push `92401742`、main/integration已更新，接受供本人讀稿，尚未代採用或實錄。C10唯一R1也已獲Pi同點窄接受，root七pins核對與本人工作樹同步完成，詳票內 root-r1-source-acceptance.json；所有 source 接受不當正式部署。
 
 | 包 | 目前可核結果 | 仍須完成 |
 |---|---|---|
@@ -16,7 +16,7 @@ GitHub：[Draft PR32](https://github.com/qw2811569/jcv-podcast/pull/32)，疊在
 | C07 | 成本票一次修正 25/25，Pi 原三反例及正向 ACCEPT_NARROW，commit 5be514ec | runtime closure、同條件前後耗時 |
 | C08 | Skill 0.4 網頁入口建包、21/21、Pi 兩次重建逐 byte 一致，ACCEPT_BUILT_ONLY，commit 9b8fc9a5；一次設定說明已交 | 未安裝／未驗實際帳號；C05已接受，新full base4007ccae的normal packet/raw3/同額度候選已真Cloud派送session_01WMUanK3mCk1bCHnEzaNASp，尚未回收，真私人範圍／網頁讀取／原件回傳 D1–D3 待驗 |
 | C09 | 真 Cloud 初版被拒，一次修正後獨立 8 probes／9 真 caller ACCEPT_NARROW，commit 3e4dc736 | 原桌面建議→本集原句→錄後實錄閉環，不自動入詞庫 |
-| C10 | R069原用語攔截保留；U29真CodexCloud初版81/81，Pi獨立28語境抓到5RED（保留現金漏報、換鈔／一般消費誤報），原件完整保留 | 唯一R1 task_e_6adb185c92348323aff3b3045213433c已派，限matcher＋兩tests；未接受、不更新Skill到候選canonical，正式生效待後續部署 |
+| C10 | U29唯一真Cloud R1精確回收；Pi原thread同點28contexts／112真CLI關閉原5RED，23原正例無退化，當前owned suites只跑一次81/81、exit0；root七pins窄接受，R069／舊rulings／原件保全並同步本人工作樹 | 原Cloud80/81、exit1與初次import失敗保留；Pi舊driver未讀Node spec計數的暫判也保留，只讀回同stdout更正。Skill待依已接受canonical更新；語意長距離等仍靠整稿互審，正式生效待部署；0 further fix／0I3 |
 | C11 | 同私人原生 Artifact Version3 已發布／逐 byte 讀回；Cloud 1280／390 互動實測，原 URL 不變 | native viewer／本人手機、正式圖卡雙審未證；展示與 runtime 分列 |
 | C12 | O1 防第三稿、錄完停止、原修訂／nonce 預算保留 | 原生自然 timer／通知與真目的地讀回 |
 | C13 | 五份舊 source archives 經私人 draft GitHub 保存／全下載核 SHA 後，精確回收 1,407,329,988 bytes；原六小時清理 timer 有自然執行 | 持續保留 latest／驗收原件／鎖，低容量警報不改為成功；不碰持倉看板 |

@@ -1,0 +1,50 @@
+{
+  "schema": "p3-claude-cloud-native-dispatch/v1",
+  "ticket": "C08-U27-WEB-NORMAL-1",
+  "status": "DISPATCHED_NOT_RECOVERED",
+  "base": "4007ccae9346d9bab18d9ca03f5e3fd75c13f62d",
+  "source_ref": "p3/system-completion-20261023",
+  "session": "session_01WMUanK3mCk1bCHnEzaNASp",
+  "url": "https://claude.ai/code/session_01WMUanK3mCk1bCHnEzaNASp",
+  "cli_version": "2.1.309",
+  "prompt": {
+    "path": "dispatch-prompt.txt",
+    "bytes": 32134,
+    "sha256": "7d22b41640c34326321c0fcf98a0a9108652349e49b870891d1e5315212599ed"
+  },
+  "manifest": {
+    "path": "actual-dispatch-manifest.json",
+    "bytes": 18002,
+    "sha256": "be4bba50cd6b720392e7c371c8ce39785e659c19b98a9bd8be245120cdd1e71f"
+  },
+  "native_cli": {
+    "argv": [
+      "claude",
+      "--cloud",
+      "<exact dispatch-prompt.txt contents>"
+    ],
+    "tty": true,
+    "launcher": "python3 os.execvp",
+    "initial": {
+      "chunk_id": "f59a99",
+      "wall_time_seconds": 1.001545255,
+      "session_id": 22894,
+      "original_token_count": 4,
+      "output": "\u001b7\u001b[r\u001b8\u001b[?25h"
+    },
+    "completion": {
+      "chunk_id": "80ab5a",
+      "wall_time_seconds": 2.277110931,
+      "exit_code": 0,
+      "original_token_count": 99,
+      "output": "\u001b[?25l\u001b[?2004h\u001b[?2031h\u001b[?1004h\u001b[>0q\u001b[?u\u001b]7501;?\u0007\u001b[c\u001b[>4m\u001b[<u\u001b[?1004l\u001b[?2031l\u001b[?2004lCreated cloud session: Web normal staging\r\nView: https://claude.ai/code/session_01WMUanK3mCk1bCHnEzaNASp?from=cli&m=0\r\nResume with: claude --teleport session_01WMUanK3mCk1bCHnEzaNASp\r\n\u001b[?1006l\u001b[?1003l\u001b[?1002l\u001b[?1000l\u001b(B\u000f\u001b[?1016l\u001b[?1006l\u001b[?1003l\u001b[?1002l\u001b[?1000l\u001b[>4m\u001b[?1004l\u001b[?2031l\u001b[?2004l\u001b[<u\u001b[?25h\u001b7\u001b[r\u001b8\u001b]0;\u0007"
+    }
+  },
+  "recovery": {
+    "native_branch": null,
+    "full_completion_status": null,
+    "full_diff": null,
+    "independent_pi": null
+  },
+  "boundary": "Native dispatch proof only. Cloud implementation completion, context readback, source recovery and Pi acceptance remain unproven."
+}

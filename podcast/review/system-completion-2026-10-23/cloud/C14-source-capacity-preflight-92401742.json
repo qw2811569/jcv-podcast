@@ -1,0 +1,30 @@
+{
+  "schema": "p3-final-source-capacity-preflight/v1",
+  "status": "PREPARATION_ONLY_NOT_FINAL_SOURCE_FREEZE",
+  "at": "2026-10-23T08:31:29.820897+00:00",
+  "head": "92401742b1d5d83d8e74c8238ddb2988935ffa56",
+  "tree": "9ebf2a3d9a367b0e7c90cc66bd1a8d9ce832c273",
+  "tracked_rows": 9233,
+  "raw_bytes": 876015033,
+  "max_blob_bytes": 16851596,
+  "limits": {
+    "max_blobs": 20000,
+    "raw_bytes": 1073741824,
+    "max_blob_bytes": 67108864
+  },
+  "mode_counts": {
+    "100644": 9225,
+    "100755": 8
+  },
+  "non_blob_paths": [],
+  "non_regular_paths": [],
+  "within_existing_exporter_caps": true,
+  "archive_created": false,
+  "native_or_CI_acceptance": false,
+  "remaining_changes": [
+    "C10 R1 pending Pi acceptance",
+    "Skill 0.4.1 after accepted canonical commit",
+    "C08 normal web source not recovered",
+    "C14 closure pins and final CI wiring"
+  ]
+}

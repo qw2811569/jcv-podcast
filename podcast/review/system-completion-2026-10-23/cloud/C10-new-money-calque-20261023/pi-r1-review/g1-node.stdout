@@ -1,0 +1,1652 @@
+[
+  {
+    "id": "ep66-retain",
+    "rawHelper": "新錢",
+    "helper": "新錢",
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "ep66-retain.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 27,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 23,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "new-money-calque",
+            "severity": "error",
+            "file": "ep66-retain.md",
+            "line": 2,
+            "excerpt": "先對上禮拜。新錢這邊，上禮拜的方向是先保留現金。",
+            "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+          }
+        ]
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "ep66-retain.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 27,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 23,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "new-money-calque",
+            "severity": "error",
+            "file": "ep66-retain.md",
+            "line": 2,
+            "excerpt": "先對上禮拜。新錢這邊，上禮拜的方向是先保留現金。",
+            "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ep66-ranking",
+    "rawHelper": "一筆新的錢",
+    "helper": "一筆新的錢",
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "ep66-ranking.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 26,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 22,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "new-money-calque",
+            "severity": "error",
+            "file": "ep66-ranking.md",
+            "line": 2,
+            "excerpt": "那下禮拜，如果只有一筆新的錢，我的排序是這樣。",
+            "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+          }
+        ]
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "ep66-ranking.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 26,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 22,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "new-money-calque",
+            "severity": "error",
+            "file": "ep66-ranking.md",
+            "line": 2,
+            "excerpt": "那下禮拜，如果只有一筆新的錢，我的排序是這樣。",
+            "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "finance-stock",
+    "rawHelper": "一筆新錢",
+    "helper": "一筆新錢",
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "finance-stock.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 21,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 18,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "new-money-calque",
+            "severity": "error",
+            "file": "finance-stock.md",
+            "line": 2,
+            "excerpt": "手上有一筆新錢，現在要買哪一檔股票？",
+            "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+          }
+        ]
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "finance-stock.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 21,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 18,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "new-money-calque",
+            "severity": "error",
+            "file": "finance-stock.md",
+            "line": 2,
+            "excerpt": "手上有一筆新錢，現在要買哪一檔股票？",
+            "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "finance-allocation",
+    "rawHelper": "一筆新的錢",
+    "helper": "一筆新的錢",
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "finance-allocation.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 25,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 22,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "new-money-calque",
+            "severity": "error",
+            "file": "finance-allocation.md",
+            "line": 2,
+            "excerpt": "如果你有一筆新的錢，要投入股票還是先留現金？",
+            "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+          }
+        ]
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "finance-allocation.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 25,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 22,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "new-money-calque",
+            "severity": "error",
+            "file": "finance-allocation.md",
+            "line": 2,
+            "excerpt": "如果你有一筆新的錢，要投入股票還是先留現金？",
+            "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "finance-entry",
+    "rawHelper": "新錢",
+    "helper": "新錢",
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "finance-entry.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 12,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 10,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "new-money-calque",
+            "severity": "error",
+            "file": "finance-entry.md",
+            "line": 2,
+            "excerpt": "新錢先別急著進場。",
+            "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+          }
+        ]
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "finance-entry.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 12,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 10,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "new-money-calque",
+            "severity": "error",
+            "file": "finance-entry.md",
+            "line": 2,
+            "excerpt": "新錢先別急著進場。",
+            "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "span-stock",
+    "rawHelper": "一筆新錢",
+    "helper": "一筆新錢",
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "span-stock.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 47,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 13,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "new-money-calque",
+            "severity": "error",
+            "file": "span-stock.md",
+            "line": 2,
+            "excerpt": "<h2>有一筆新<span class=\"o\">錢</span>，要買哪檔股票？</h2>",
+            "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+          }
+        ]
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "span-stock.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 47,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 13,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "new-money-calque",
+            "severity": "error",
+            "file": "span-stock.md",
+            "line": 2,
+            "excerpt": "<h2>有一筆新<span class=\"o\">錢</span>，要買哪檔股票？</h2>",
+            "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "span-cash",
+    "rawHelper": "一筆新的錢",
+    "helper": "一筆新的錢",
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "span-cash.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 27,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 11,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "new-money-calque",
+            "severity": "error",
+            "file": "span-cash.md",
+            "line": 2,
+            "excerpt": "一筆新的<span>錢</span>，先留現金。",
+            "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+          }
+        ]
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "span-cash.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 27,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 11,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "new-money-calque",
+            "severity": "error",
+            "file": "span-cash.md",
+            "line": 2,
+            "excerpt": "一筆新的<span>錢</span>，先留現金。",
+            "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "wallet",
+    "rawHelper": null,
+    "helper": null,
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "wallet.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 10,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 8,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "wallet.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 10,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 8,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      }
+    ]
+  },
+  {
+    "id": "wallet-finance",
+    "rawHelper": null,
+    "helper": null,
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "wallet-finance.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 17,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 14,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "wallet-finance.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 17,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 14,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      }
+    ]
+  },
+  {
+    "id": "newyear",
+    "rawHelper": null,
+    "helper": null,
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "newyear.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 12,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 10,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "newyear.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 12,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 10,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      }
+    ]
+  },
+  {
+    "id": "newyear-finance",
+    "rawHelper": null,
+    "helper": null,
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "newyear-finance.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 19,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 16,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "newyear-finance.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 19,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 16,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      }
+    ]
+  },
+  {
+    "id": "coins",
+    "rawHelper": null,
+    "helper": null,
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "coins.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 12,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 10,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "coins.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 12,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 10,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      }
+    ]
+  },
+  {
+    "id": "coins-finance",
+    "rawHelper": null,
+    "helper": null,
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "coins-finance.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 17,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 15,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "coins-finance.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 17,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 15,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      }
+    ]
+  },
+  {
+    "id": "red-envelope-quantity",
+    "rawHelper": null,
+    "helper": null,
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "red-envelope-quantity.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 19,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 17,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "red-envelope-quantity.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 19,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 17,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      }
+    ]
+  },
+  {
+    "id": "red-envelope-quantity-de",
+    "rawHelper": null,
+    "helper": null,
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "red-envelope-quantity-de.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 20,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 18,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "red-envelope-quantity-de.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 20,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 18,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      }
+    ]
+  },
+  {
+    "id": "gift-which",
+    "rawHelper": null,
+    "helper": null,
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "gift-which.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 15,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 13,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "gift-which.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 15,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 13,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      }
+    ]
+  },
+  {
+    "id": "consumer-which",
+    "rawHelper": null,
+    "helper": null,
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "consumer-which.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 13,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 11,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "consumer-which.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 13,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 11,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      }
+    ]
+  },
+  {
+    "id": "natural",
+    "rawHelper": null,
+    "helper": null,
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "natural.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 20,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 17,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "natural.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 20,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 17,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      }
+    ]
+  },
+  {
+    "id": "natural-uninvested",
+    "rawHelper": null,
+    "helper": null,
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "natural-uninvested.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 16,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 14,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "natural-uninvested.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 16,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 14,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      }
+    ]
+  },
+  {
+    "id": "comment",
+    "rawHelper": null,
+    "helper": null,
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "comment.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 13,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 11,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "comment.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 13,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 11,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      }
+    ]
+  },
+  {
+    "id": "ignore",
+    "rawHelper": "一筆新的錢",
+    "helper": null,
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "ignore.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 13,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 11,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "ignore.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 13,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 11,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      }
+    ]
+  },
+  {
+    "id": "outside-comment",
+    "rawHelper": "一筆新的錢",
+    "helper": "一筆新的錢",
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "outside-comment.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 13,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 11,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "new-money-calque",
+            "severity": "error",
+            "file": "outside-comment.md",
+            "line": 2,
+            "excerpt": "<!-- 一筆新錢要買股票 -->一筆新的錢先留現金。",
+            "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+          }
+        ]
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "outside-comment.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 13,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 11,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "new-money-calque",
+            "severity": "error",
+            "file": "outside-comment.md",
+            "line": 2,
+            "excerpt": "<!-- 一筆新錢要買股票 -->一筆新的錢先留現金。",
+            "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "outside-ignore",
+    "rawHelper": "一筆新錢",
+    "helper": "新錢",
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "outside-ignore.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 12,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 10,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "new-money-calque",
+            "severity": "error",
+            "file": "outside-ignore.md",
+            "line": 2,
+            "excerpt": "<!-- lint-ignore-start -->一筆新錢要買股票<!-- lint-ignore-end -->新錢先別急著進場。",
+            "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+          }
+        ]
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "outside-ignore.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 12,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 10,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "new-money-calque",
+            "severity": "error",
+            "file": "outside-ignore.md",
+            "line": 2,
+            "excerpt": "<!-- lint-ignore-start -->一筆新錢要買股票<!-- lint-ignore-end -->新錢先別急著進場。",
+            "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unclosed",
+    "rawHelper": "一筆新錢",
+    "helper": "一筆新錢",
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "unclosed.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 11,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 10,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "internal-boundary",
+            "severity": "error",
+            "file": "unclosed.md",
+            "line": 1,
+            "excerpt": "前言。",
+            "detail": "內部註解或 lint-ignore 邊界未成對，請補齊後再驗公開文字。"
+          },
+          {
+            "rule": "new-money-calque",
+            "severity": "error",
+            "file": "unclosed.md",
+            "line": 2,
+            "excerpt": "<!-- lint-ignore-start -->一筆新錢要買股票",
+            "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+          }
+        ]
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "unclosed.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 11,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 10,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "internal-boundary",
+            "severity": "error",
+            "file": "unclosed.md",
+            "line": 1,
+            "excerpt": "前言。",
+            "detail": "內部註解或 lint-ignore 邊界未成對，請補齊後再驗公開文字。"
+          },
+          {
+            "rule": "new-money-calque",
+            "severity": "error",
+            "file": "unclosed.md",
+            "line": 2,
+            "excerpt": "<!-- lint-ignore-start -->一筆新錢要買股票",
+            "detail": "依 voice-profile §8.5，金融語境不要用「新錢／一筆新的錢」直譯；按意思寫可投入、還沒投入或另外準備投入的資金，勿自行補造資金來源或因果。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "old-money",
+    "rawHelper": null,
+    "helper": null,
+    "oldHelper": "錢變貴",
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "old-money.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 8,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 6,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "money-cost-calque",
+            "severity": "error",
+            "file": "old-money.md",
+            "line": 2,
+            "excerpt": "錢變貴了。",
+            "detail": "依 voice-profile §8.5，禁用「錢變貴」類英文直譯；按來源說清楚公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息。"
+          }
+        ]
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "old-money.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 8,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 6,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "money-cost-calque",
+            "severity": "error",
+            "file": "old-money.md",
+            "line": 2,
+            "excerpt": "錢變貴了。",
+            "detail": "依 voice-profile §8.5，禁用「錢變貴」類英文直譯；按來源說清楚公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "old-capital",
+    "rawHelper": null,
+    "helper": null,
+    "oldHelper": "資金變貴",
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "old-capital.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 9,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 7,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "money-cost-calque",
+            "severity": "error",
+            "file": "old-capital.md",
+            "line": 2,
+            "excerpt": "資金變貴了。",
+            "detail": "依 voice-profile §8.5，禁用「錢變貴」類英文直譯；按來源說清楚公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息。"
+          }
+        ]
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "old-capital.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 9,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 7,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "money-cost-calque",
+            "severity": "error",
+            "file": "old-capital.md",
+            "line": 2,
+            "excerpt": "資金變貴了。",
+            "detail": "依 voice-profile §8.5，禁用「錢變貴」類英文直譯；按來源說清楚公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "old-span",
+    "rawHelper": null,
+    "helper": null,
+    "oldHelper": "錢變貴",
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "old-span.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 29,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 6,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "money-cost-calque",
+            "severity": "error",
+            "file": "old-span.md",
+            "line": 2,
+            "excerpt": "<h2>錢<span>變貴了</span></h2>",
+            "detail": "依 voice-profile §8.5，禁用「錢變貴」類英文直譯；按來源說清楚公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息。"
+          }
+        ]
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "old-span.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": false,
+        "metrics": {
+          "characters": 29,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 6,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": [
+          {
+            "rule": "money-cost-calque",
+            "severity": "error",
+            "file": "old-span.md",
+            "line": 2,
+            "excerpt": "<h2>錢<span>變貴了</span></h2>",
+            "detail": "依 voice-profile §8.5，禁用「錢變貴」類英文直譯；按來源說清楚公債殖利率、借款利息、融資成本或股票估值的變化，不自動替換成升息。"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "old-valid",
+    "rawHelper": null,
+    "helper": null,
+    "oldHelper": null,
+    "audits": [
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "old-valid.md",
+        "profile": "script",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 33,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 28,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      },
+      {
+        "schema_version": "cowork-style-audit/v1",
+        "file": "old-valid.md",
+        "profile": "metadata",
+        "scope": "mechanical-style-only",
+        "ok": true,
+        "metrics": {
+          "characters": 33,
+          "em_dash_groups": 0,
+          "bold_spans": 0,
+          "bold_characters": 0,
+          "bold_spans_per_1000_chars": 0,
+          "phrase_occurrences": 0,
+          "phrases_per_1000_chars": 0,
+          "han_characters": 28,
+          "voice_occurrences": 0,
+          "voice_per_10000_han_chars": 0,
+          "voice_density_severity": "review"
+        },
+        "findings": []
+      }
+    ]
+  }
+]

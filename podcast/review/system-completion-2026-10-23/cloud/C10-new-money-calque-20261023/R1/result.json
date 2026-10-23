@@ -1,0 +1,57 @@
+{
+  "schema": "c10-new-money-calque-r1-result/v1",
+  "status": "SOURCE_CANDIDATE_NOT_ACCEPTED",
+  "base": "20847e42c38bbfa453592764afdbdecfc3f411f5",
+  "seed": {
+    "check_exit": 0,
+    "apply_exit": 0,
+    "preseed_all_7_before_pins": true,
+    "postseed_all_7_initial_after_pins": true
+  },
+  "scope": {
+    "only_three_fix_files_changed_from_postseed": true,
+    "money_cost_helper_unchanged": true
+  },
+  "five_red": [
+    {
+      "id": "ep66-retain",
+      "pass": true
+    },
+    {
+      "id": "red-envelope-quantity",
+      "pass": true
+    },
+    {
+      "id": "red-envelope-quantity-de",
+      "pass": true
+    },
+    {
+      "id": "gift-which",
+      "pass": true
+    },
+    {
+      "id": "consumer-which",
+      "pass": true
+    }
+  ],
+  "regression": {
+    "contexts": 28,
+    "passing": 28,
+    "cli_calls": 112,
+    "exit": 0
+  },
+  "owned_tests": {
+    "argv": "node --test podcast/tools/cowork-style.test.mjs podcast/tools/lint-deliverable.test.mjs",
+    "tests": 81,
+    "pass": 80,
+    "fail": 1,
+    "exit": 1,
+    "note": "consumer-which 正確沒有新錢規則，但既有便當規則令 CLI exit 1；測試已改為逐規則斷言，依工單 G1 只跑一次，未重跑。"
+  },
+  "evidence_bytes": 130649,
+  "evidence_limit_bytes": 1048576,
+  "preservation": {
+    "original_evidence_untouched": true,
+    "remaining_gap": "owned suite 的單次實跑仍留有 1 個測試斷言失敗；修正後未重跑，候選須由 root 回同一 Pi thread 複驗。"
+  }
+}
