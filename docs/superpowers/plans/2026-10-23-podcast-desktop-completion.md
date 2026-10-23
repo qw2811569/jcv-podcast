@@ -1,10 +1,10 @@
-# Podcast 桌面協作、研究與交付完工施工計畫
+# Podcast 網頁協作、研究與交付完工施工計畫
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking. 本人已指定立即平行施工，不重問執行方式。
 
-**Goal:** 完成由腳本、程式與 Claude 桌面版協作、可恢復且有真實交付證據的 Podcast 製作系統；本日內容線為 EP66。
+**Goal:** 完成由腳本、程式與 Claude 網頁版為主要入口協作、可恢復且有真實交付證據的 Podcast 製作系統；未來桌面相容仍保留，本日內容線為 EP66。
 
-**Architecture:** 沿用既有 collector、來源凍結、主筆、自審、雙稿 intake、gate、本人採用及發布程式。程式整理資料與控制狀態，Claude 桌面處理研究和文案，主持人決定交易事實、採用、錄音與發布；不另建第二套調度平台。
+**Architecture:** 沿用既有 collector、來源凍結、主筆、自審、雙稿 intake、gate、本人採用及發布程式。程式整理資料與控制狀態，Claude 網頁版處理研究和文案，主持人決定交易事實、採用、錄音與發布；不另建第二套調度平台。
 
 **Tech Stack:** 現有 Node.js／Python 工具、原生 Codex Cloud／Claude Cloud、Pi、既有 P2 受信任通道、Claude 桌面授權 folder／原生能力。
 
@@ -12,7 +12,9 @@
 
 ## Global Constraints
 
-- U01–U26 保留原話；U25「講錯，是要錄ep66」更正 U24 的集數，EP65 原件及已發布事實保全。
+- U27「claude網頁版」為主要入口；[網頁能力與接線驗收](../../../podcast/review/system-completion-2026-10-23/web-primary-entry.md)。桌面相容保留，但Mac／Windows資料夾授權不再是本輪主要門檻。normal flow沿既有generic inbox；比較intent存在時才套原兩臂、本人採用與原預算，不能藉前端改變繞過舊RED。
+
+- U01–U27 保留原話；U25「講錯，是要錄ep66」更正 U24 的集數，EP65 原件及已發布事實保全。
 - U12「你這邊不用管持倉看板」優先於 U11；本計畫不操作其 repo 或約 50G 證據。
 - 固定工程基底 `ee1f967dab3a0c369d6616fac52178a30d437eaf`，整合後重新封版；既有四套綠燈不替新合版背書。
 - 本機協作代理、真 Cloud、Pi、元件測試、CI、桌面、手機、正式與自然觸發證據分開；不以假 B、空 diff、schema 或畫面展示代驗。
@@ -33,9 +35,9 @@
 
 ## 完工交付與日常使用
 
-成品沿既有工作台展示「目前集數、資料截至日、研究/稿件/圖卡狀態、卡點與下一動作」。桌面版開啟授權工作資料夾及入口 skill 後，可以讀同版研究包、寫三份原件並交給程式檢查及續接；主持人不必每集搬檔、判 SHA 或重跑 checker。程式繪製表格/圖卡、保存來源、執行限次與恢復；AI 決定證據支持什麼、怎麼說才好懂。原生 Artifact 導覽保留私人，展示與真製作分別標示。
+成品沿既有工作台展示「目前集數、資料截至日、研究/稿件/圖卡狀態、卡點與下一動作」。Claude網頁版啟用入口Skill與授權私人交換區後，可以讀同版研究包、寫三份原件並交給程式檢查及續接；主持人不必每集搬檔、判 SHA 或重跑 checker。程式繪製表格/圖卡、保存來源、執行限次與恢復；AI 決定證據支持什麼、怎麼說才好懂。原生 Artifact 導覽保留私人，展示與真製作分別標示。
 
-**真正完工：** 下列 C00–C15 各有 owner、來源版本、正反測試、當版審查及必要原生回執；原 73 項逐項有沿用或新增證據。桌面從讀包到合法回收原件至少完成一個真未錄集，手機本人採用、Notion 全文讀回、正式 timer/通知自然觸發及測後關機完成。主持人尚未錄音/選稿/發布的項目留待本人，不代填完成。
+**真正完工：** 下列 C00–C15 各有 owner、來源版本、正反測試、當版審查及必要原生回執；原 73 項逐項有沿用或新增證據。Claude網頁版從讀包到合法回收原件至少完成一個真未錄集，手機本人採用、Notion 全文讀回、正式 timer/通知自然觸發及測後關機完成。主持人尚未錄音/選稿/發布的項目留待本人，不代填完成。
 
 ## 時間點與責任
 
@@ -58,9 +60,9 @@
 ### C00 原話、範圍與證據總表（root＋Pi）
 
 - 檔案：本計畫、`requirements.json`／`.md`、本輪 progress 與驗收回執。
-- [x] 保存 26 筆原話與 EP66 更正，原 73 ID 全量 carry-forward，不改舊 ledger。
+- [x] 保存 27 筆原話與 EP66 更正，原 73 ID 全量 carry-forward，不改舊 ledger。
 - [ ] 每筆 Uxx 對到施工包、測試與完成證據；每個舊 ID 保留原 work order 與當前狀態。
-- 正例：全部 U01–U26 及 73 個原 ID 可追；反例：刪一筆、空 owner、無證據寫 done 必須拒絕。
+- 正例：全部 U01–U27 及 73 個原 ID 可追；反例：刪一筆、空 owner、無證據寫 done 必須拒絕。
 - 完成：Pi 獨立對照原文無遺漏；本機與真雲端派工數分開。
 
 ### C01 真雲端分工（Cloud controller＋root）
@@ -117,12 +119,12 @@
 - 正例：單一 raw/receipt writer、partial failure 可續接；反例：Promise.all 覆寫來源、舊凍結包被換、unknown 記零、平行耗時相加作交稿時間均退。
 - 完成：同條件前後量測，不預填節省百分比；無變更不重抓/重叫模型。
 
-### C08 Claude 桌面三方協作（桌面契約線＋Claude/工程）
+### C08 Claude 網頁主要入口與桌面相容三方協作（桌面契約線＋Claude/工程）
 
 - 沿用 `ep65-app-receive.mjs`、app-intake、flow/adapter/consumer、P2可信actor、既有 skill router；先盤點再改，禁止重建已有 intake。
 - [ ] 精確設計新集泛化：現有 flow/intent/date/slot/proof 硬綁 EP65，只能另版支援 EP66/Friday，不刪已錄保護或機械全 repo 改名。
-- [ ] 程式供固定研究包、桌面原生讀/寫三原件、受信任收件、當版 gate、本人採用、原受控交付；斷線恢復沿同包/同額度。
-- 正例：真桌面 session 可完成讀包→研究/成稿→回收，主持人不用每集搬檔；反例：假 app 原件、舊 subject/nonce、未授權 folder、換包重置額度、默採另一稿皆退。
+- [ ] 程式供固定研究包、網頁原生讀/寫三原件、受信任收件、當版 gate、本人採用、原受控交付；斷線恢復沿同包/同額度。
+- 正例：真Claude網頁session 可完成讀包→研究/成稿→回收，主持人不用每集搬檔；反例：假 app 原件、舊 subject/nonce、未授權 folder、換包重置額度、默採另一稿皆退。
 - 完成：帳號與版本真能力讀回＋桌面原件與 server 回執；單有產品文件、CLI、mock 或示範 Artifact 均不足。
 
 ### C09 口吻與文案技巧維護（Claude Cloud 接線＋錄後原件核對）

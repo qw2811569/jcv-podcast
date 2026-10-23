@@ -1,0 +1,22 @@
+{
+  "schema": "p3-c11-root-native-publication-review/v1",
+  "at": "2026-10-23T06:07:35.228623+00:00",
+  "verdict": "ACCEPT_NATIVE_PRIVATE_PUBLICATION_ONLY",
+  "cloud_commit": "965b30b595cf80e7dbfd0975e5a67163e150528a",
+  "source_base": "003eb2d2e892eee164976c32437ff970a8c8c389",
+  "session": "session_01GTwpuYsfbQSCd65kewjJuz",
+  "url": "https://claude.ai/artifact/JwKwfRgV3kDdDZZMWNjYeC",
+  "artifact_id": "914131ca-ff45-4016-b72f-3860f91c74c9",
+  "version": "1792734855-a569",
+  "source_bytes": 30822,
+  "source_sha256": "a64bffe48341e3eae44012ff4c5adb1b1391292d51c8c5ce8949d5209943c52c",
+  "readback_bytes": 31368,
+  "readback_sha256": "9230a6abc32b49207ecb6cf4a557d249b7fddd91695277c09ee3d5c90da1cd9f",
+  "root_exact_core_compare": true,
+  "native_tool_results_sha256": "e188d8b475bcf2ea7c691b529d3354f23b6cfef7ae2c0b79b52a5471f7de3d3f",
+  "native_viewer_verified": false,
+  "root_visual_review": false,
+  "runtime_connected": false,
+  "new_user_primary_entry": "claude_web",
+  "next": "Update entry wording for new U27; v2 remains a real published snapshot, not account installation or live production."
+}

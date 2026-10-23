@@ -1,0 +1,18 @@
+{
+  "schema": "native-claude-cloud-dispatch/v1",
+  "session_id": "session_01R3Fs2NXmJqMR4thnFuUaSS",
+  "url": "https://claude.ai/code/session_01R3Fs2NXmJqMR4thnFuUaSS",
+  "native_cli_exit": 0,
+  "source_base": "8c606df2d1d80d4f9daf259b19a1fc41aa2ba899",
+  "tty": true,
+  "work_order": "ep66-author-R1-work-order.md",
+  "status": "SUBMITTED_NOT_RECOVERED",
+  "native_result": {
+    "chunk_id": "75ddb8",
+    "wall_time_seconds": 0.000021755,
+    "exit_code": 0,
+    "original_token_count": 101,
+    "output": "\u001b7\u001b[r\u001b8\u001b[?25h\u001b[?25l\u001b[?2004h\u001b[?2031h\u001b[?1004h\u001b[>0q\u001b[?u\u001b]7501;?\u0007\u001b[c\u001b[>4m\u001b[<u\u001b[?1004l\u001b[?2031l\u001b[?2004lCreated cloud session: EP66 主稿 R1\r\nView: https://claude.ai/code/session_01R3Fs2NXmJqMR4thnFuUaSS?from=cli&m=0\r\nResume with: claude --teleport session_01R3Fs2NXmJqMR4thnFuUaSS\r\n\u001b[?1006l\u001b[?1003l\u001b[?1002l\u001b[?1000l\u001b(B\u000f\u001b[?1016l\u001b[?1006l\u001b[?1003l\u001b[?1002l\u001b[?1000l\u001b[>4m\u001b[?1004l\u001b[?2031l\u001b[?2004l\u001b[<u\u001b[?25h\u001b7\u001b[r\u001b8\u001b]0;\u0007"
+  },
+  "formal": false
+}

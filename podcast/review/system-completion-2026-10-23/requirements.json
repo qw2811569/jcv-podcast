@@ -324,6 +324,21 @@
         "podcast/review/ep66-recording-2026-10-23/owner-confirmed-trades.md"
       ],
       "quote_sha256": "2253097502f67ab4710ca231b090bd019823cd91e07da4a1ec99300c578ec2ae"
+    },
+    {
+      "id": "U27",
+      "quote": "claude網頁版",
+      "source": "本對話本人直接回答主要Claude操作入口提問；優先Claude網頁版，桌面相容仍保留",
+      "work_orders": [
+        "C08",
+        "C11",
+        "C15"
+      ],
+      "status": "captured",
+      "proof": [
+        "podcast/review/system-completion-2026-10-23/web-primary-entry.md"
+      ],
+      "quote_sha256": "e8461d676c6b8acc5174301d2ee0af7d2effea88a65c3e8bdc5c348194794018"
     }
   ],
   "work_orders": [
@@ -437,7 +452,8 @@
         "U08",
         "U13",
         "U14",
-        "U24"
+        "U24",
+        "U27"
       ],
       "status": "running",
       "proof": [],
@@ -475,7 +491,8 @@
       "requirements": [
         "U13",
         "U15",
-        "U24"
+        "U24",
+        "U27"
       ],
       "status": "pending",
       "proof": [],
@@ -531,7 +548,8 @@
       "requirements": [
         "U24",
         "U25",
-        "U26"
+        "U26",
+        "U27"
       ],
       "status": "running",
       "proof": [],
@@ -1209,5 +1227,7 @@
     "真native/cloud/desktop/phone/production分層驗收",
     "未知成本不記零，缺來源不補造",
     "無新證據不重跑已完成工作"
-  ]
+  ],
+  "primary_claude_entry": "claude_web",
+  "primary_entry_requirement": "U27"
 }
